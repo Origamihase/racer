@@ -691,7 +691,7 @@ export const CHAT = {
   // der Chat will einen Gruß – kurz danach winkt Mini Adam (game/wave.js, Anlass „chat“)
   winkMal: ['Wink mal! 👋', 'Mini Adam, wink mal!', 'Einmal winken bitte! 👋', 'Wink mal in die Kamera!'],
   nearMiss: ['WAS WAR DAS 😱', 'Knapp!!!', 'Millimeterarbeit', 'CLIP!', 'Clip it!', 'Puh…', 'Mutig!', 'Zentimeter! 📏',
-    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Der hat nicht mal geblinkt 😅', 'Herzinfarkt-TV 😂', 'Präzise wie ein Uhrwerk ⏱️',
+    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Der hat nicht mal geblinkt 😅', 'Präzise wie ein Uhrwerk ⏱️',
     'Ich hab die Luft angehalten', 'Mini Adam fädelt ein wie Oma die Nadel 🪡', 'Das Plüsch hat Nerven aus Stahl'],
   // mehrere haarscharfe Manöver kurz hintereinander (Game.onNearMiss, MANOEUVRE): der Chat rastet aus
   nearMissSerie: ['Der ist heute nicht zu bremsen 🔥', 'Slalom-Weltmeister! 🏆', 'CLIP IT, CLIP IT, CLIP IT 🎬',

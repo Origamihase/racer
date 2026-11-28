@@ -1493,15 +1493,22 @@ function frame(now) {
   last = now;
   if (DEBUG && window.__MA && window.__MA.frozen) return;
   if (!(dt > 0)) dt = 1 / 60;
-  dt = Math.min(dt, 1 / 20);
+  // Ein Schritt rechnet höchstens 1/20 s (Lenkung, Physik und Kurs sind darauf abgestimmt). Dauert ein Bild länger
+  // (schwache Grafik, unter 20 Bildern je Sekunde), rechnet es mehrere solche Schritte und zeichnet nur den letzten –
+  // so läuft das Spiel nicht mehr in Zeitlupe (Audit 3, Befund 9). Über 1/4 s (Tab im Hintergrund, Ruckler beim
+  // Laden) zählt nicht mehr: Das wäre ein Sprung.
+  const real = Math.min(dt, 1 / 4);
+  const steps = Math.max(1, Math.ceil(real * 20 - 1e-6));
+  dt = real / steps;
   const mapOpen = menus.current === 'karte'; // die große Karte deckt alles zu: dahinter kein 3D-Bild
   // Qualität „Auto“ vor dem Zeichnen: Sie misst das Bild davor (dt ist seine Dauer) und stellt die Schärfe für dieses
   // ein. Eine neue Schärfe legt die Zeichenfläche neu an, und die ist dann leer – erst danach gezeichnet, steht das
   // Bild; davor gezeichnet (so war es früher), blieb der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
   // (ein Fehler in einem Bild steht im Fehlerkasten am Rand; das nächste Bild versucht es wieder)
   try {
-    if (drawn && !mapOpen) adaptResolution(dt);
-    step(dt, { render: !mapOpen });
+    // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s)
+    if (drawn && !mapOpen) adaptResolution(Math.min(real, 1 / 20));
+    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1 });
     drawn = !mapOpen;
   } catch (e) {
     reportError(e, 'Bild');
