@@ -1223,6 +1223,27 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Aus dem Supermarkt in Gifhorn: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
   { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
   { voice: 'turbo', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier' },
+  // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
+  // (Sprachdurchsagen: Adams Mama wartet in Siegen, der Bahnchef, der Hodenkobold, der Geheimdienst ohne den echten Namen; Brüll-William sagt
+  // „tra-ley-la“ statt „tralala“). Den Liedtext liest keine Stimme vor, Politik und Werbung bleiben draußen.
+  { voice: 'amtlich', text: 'Hundert Stück Ein-Cent-Briefmarken werden gedruckt.' },
+  { voice: 'kassandra', text: 'Jemand möchte einen Platz im Pizzaautomaten-Restaurant reservieren.' },
+  { voice: 'amtlich', text: 'Sie können sich gerne mit der Stadtpolizei unterhalten.' },
+  { voice: 'william', text: 'Bauer Horst, Bauer Horst!' },
+  { voice: 'turbo', text: 'Warnung! Batterie eins überhitzt!' },
+  { voice: 'karla', text: 'Mini Adam ist sehr zärtlich zu euch.' },
+  { voice: 'weronika', text: 'Hallo Mini Adam, hier ist deine Mama. Ich warte in Siegen auf dich.' },
+  { voice: 'karla', text: 'Hier ist deine Mama aus Siegen. Hast du schon den Wachturm verteilt?' },
+  { voice: 'amtlich', text: 'Hier spricht der Bahnchef. Ihr Zug hat heute leider Verspätung.' },
+  { voice: 'amtlich', text: 'Hier spricht der Geheimdienst. Mini Adam ist in Wahrheit unser Agent.' },
+  { voice: 'fluester', text: 'Hier spricht der Hodenkobold. Ich grüße alle im Chat.' },
+  { voice: 'william', text: 'Tra-ley-la! Tra-ley-la! Ich sage es extra falsch.' },
+  // „Der alte Mini Adam würde …“ (Eigentümer, 28.11.2026: auch so eine Durchsage aus dem Stream)
+  { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab' },
+  { voice: 'karla', text: 'Der alte Mini Adam würde an der Ladesäule erst mal Popcorn machen.', when: 'geladen' },
+  { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt laut Schöner Brunnen rufen.', when: 'folge' },
+  { voice: 'turbo', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },
+  { voice: 'kassandra', text: 'Der alte Mini Adam würde sich erst mal einen Bananensaft holen.', when: 'akku' },
 ];
 
 export const DURCHSAGEN_REGEN = [
