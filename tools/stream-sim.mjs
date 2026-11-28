@@ -36,11 +36,12 @@ export const DRIVERS = {
  * endet nicht, wenn nach einer Folge niemand bietet: Game.endless), start (Knoten des Startorts, game/starts.js;
  * Standard Erlensee), wallet (das Guthaben des Spielstands vor dem Stream, auch im Minus; Standard 0), charge (der Akku
  * leert sich wirklich, und der Fahrer plant bei jeder Warnung OMIs den Ladestopp, den sie nennt – wie der Lader der
- * journey-test; sonst steht der Akku nach jedem Bild wieder auf 100).
+ * journey-test; sonst steht der Akku nach jedem Bild wieder auf 100), live (die Live-Memes an, wie im Spiel: Glücksrad,
+ * Streamabbruch, Knöllchen, Wischwasser, Übertragungswagen).
  * Liefert { game, trip, p, log, step(secs), state() }; log.chat/log.say/log.toast: [{ t, text, name|voice, at }],
  * at = state() im Moment der Meldung; Chatzeilen der Running Gags (gags.js) tragen gag: true.
  */
-export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false, start, wallet = 0, charge = false } = {}) {
+export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false, start, wallet = 0, charge = false, live = false } = {}) {
   Math.random = mulberry32(seed);
   const trip = new Trip({ rng: Math.random, start });
   const arrival = new Arrival();
@@ -53,6 +54,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     return { t: game ? game.t : 0, kind: sec.kind, kmh: game ? game.player.kmh : 0, rain: game ? game.weather.level : 0, funkloch: game ? game.funkloch > 0 : false, tv: !!(game && game.tv), stopping: !!(game && game.navi.stopping), target: game && game.navi.target ? game.navi.target.name : null, phase: game ? game.auction.phase : 'offen', stuck: !!(game && game.stuck), charging: !!(game && game.charging), secs: game && game.navi.target ? game.navi.driveSecs() : Infinity, n: game && game.tv ? game.tv.n : 0, facts: game ? Object.keys(FACTS).filter((k) => FACTS[k](game)) : [] };
   };
   let ids = 0;
+  const requests = [];
   const ui = loose({
     chat: (m) => log.chat.push({ t: game.t, name: m.name, text: m.text, bot: m.bot || null, gag: !!m.gag, at: state() }),
     toast: (text, kind, key) => log.toast.push({ t: game.t, text, kind, key, at: state() }),
@@ -67,7 +69,19 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   });
   game = new Game({
     traffic: traffic || loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
-    scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
+    // (die Bestellungen stehen wie in world/scenery.js in requests: Der Übertragungswagen der Live-Memes sieht dort nach,
+    // ob die Welt ihn aufstellen konnte; was weit hinter dem Wagen liegt, ist abgeräumt)
+    scenery: loose({
+      requests,
+      request: (kind, s, opts) => {
+        const r = { id: ++ids, type: kind, s, opts };
+        requests.push(r);
+        if (requests.length > 40 && game) requests.splice(0, requests.length, ...requests.filter((q) => q.s > game.player.s - 500));
+        return r.id;
+      },
+      landmarkSpot: (s) => s,
+      placed: () => null,
+    }),
     road: loose(),
     sky: loose(),
     rain: loose(),
@@ -81,9 +95,13 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     world: { trip: () => trip, stopping: () => !!arrival.pending, release: () => arrival.reset(), square: () => null, town: () => null },
   });
   game.endless = endless;
+  // live: die Memes, die in Gebote, Geld und das Ende eingreifen (Glücksrad, Streamabbruch, Knöllchen, Wischwasser,
+  // Übertragungswagen), wie im Spiel selbst (main.js setzt memes.live)
+  game.memes.live = live;
   game.stammSeed = seed; // (Stammgäste: wie die Gags mit der Saat)
   game.start({ upgrades, best: {}, wallet });
   game.gags.reset(seed); // (im Spiel würfeln die Gags je Stream neu – hier mit der Saat, damit jeder Lauf gleich ist)
+  game.memes.reset(seed); // (ebenso die Memes: sonst säte sie die Uhrzeit, und kein Lauf glich dem anderen)
   const p = game.player;
   p.s = trip.s;
   p.x = trip.x;

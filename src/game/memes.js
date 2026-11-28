@@ -37,8 +37,12 @@ export const RAD = { first: 420, every: [600, 1080], minBid: 20, drive: 90, shar
  */
 export const WALTE_RULE = { chance: 0.35, ask: 2.5, reward: [2, 6] };
 
-/** Streamabbruch (ABBRUCH): frühestens after Sekunden Stream, je Prüfung (alle check Sekunden) mit chance. */
-export const ABBRUCH_RULE = { after: 7200, check: 600, chance: 0.25 };
+/**
+ * Streamabbruch (ABBRUCH): frühestens after Sekunden Stream, je Prüfung (alle check Sekunden) mit chance; die Sammlung
+ * hat eine Gegenseite (Weiterfahren, economy.js contraShare) und läuft höchstens frist Sekunden. Fällt sie aus, kommt
+ * die nächste frühestens again Sekunden später.
+ */
+export const ABBRUCH_RULE = { after: 7200, check: 600, chance: 0.25, frist: 180, again: 1800 };
 
 /** Knöllchen am Ladepark (KNOELLCHEN): nach so vielen Ladestopps je mit chance, höchstens einmal je Stream. */
 export const KNOELLCHEN_RULE = { chance: 0.3 };
@@ -529,6 +533,11 @@ export class Memes {
   // --- Streamabbruch ----------------------------------------------------------------------------------------------
   updateAbbruch() {
     const g = this.g;
+    // die Frist ist um, ohne dass die Sammlung voll wurde: Es geht weiter, die nächste frühestens in again Sekunden
+    if (g.sammel && g.sammel.id === 'abbruch' && g.t > g.sammel.until) {
+      g.failAbbruch('frist');
+      return;
+    }
     if (!this.live || this.abbruch || g.t < this.abbruchT || g.sammel || this.scene()) return;
     this.abbruchT = g.t + ABBRUCH_RULE.check;
     if (!this.chance(ABBRUCH_RULE.chance)) return;

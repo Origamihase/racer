@@ -156,10 +156,16 @@ export const WALTE = {
  */
 export const ABBRUCH = {
   name: 'Streamabbruch',
-  start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel}. Wird sie voll, ist für heute Schluss 🌙',
+  start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel} in {frist} Minuten. Wird sie voll, ist für heute Schluss 🌙 Wer weiterfahren will, zahlt dagegen!',
   chat: ['Nein, nicht abbrechen! 😭', 'Ich zahl dagegen!', 'Doch, ab ins Bett 😴', 'Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂'],
   voll: 'Die Sammelaktion ist voll: Technik kaputt, dunkel, kalt, reicht für heute. Gute Nacht! 🌙',
   omi: 'Der Chat hat entschieden: Für heute ist Schluss. Danke fürs Zuschauen.',
+  // fällt aus: die Gegenseite war zuerst voll, oder die Frist ist um
+  dagegen: 'Der Chat hat dagegen gezahlt: Kein Streamabbruch, es geht weiter! 🚗',
+  frist: 'Die Zeit ist um, und die Sammelaktion »Streamabbruch« ist nicht voll geworden: Wir fahren weiter! 🚗',
+  toast: '🚗 Kein Streamabbruch: Es geht weiter!',
+  weiter: ['WEITERFAHREN! 🚗', 'Ich wusste es, der Chat lässt dich nicht ins Bett 😂', 'Technik hält durch 💪', 'Noch ein Brunnen! ⛲'],
+  omiWeiter: 'Der Chat will weiterfahren. Die Technik hält durch.',
 };
 
 /** Countdown-Ampeln mit QR-Code „Grün kaufen“ (Jerewan 24.05.2025: Adams Idee). Der Chat bietet natürlich 5 Cent. */
