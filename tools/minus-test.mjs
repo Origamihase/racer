@@ -7,7 +7,7 @@
 //    gespeicherte und die Kasse des Streams zusammen.
 // 2. Im Minus ist der Shop zu: der Grund steht oben, jeder Kauf-Knopf ist gesperrt, der Kauf in main.js wird abgelehnt –
 //    und ist das Guthaben wieder im Plus, geht es wieder; nichts anderes gibt Guthaben aus.
-// 3. Laden kostet Geld und geht immer: Bei 5 % Akku, −500 € Guthaben und −300 € in der Kasse beginnt der Ladestopp an
+// 3. Laden kostet Geld und geht immer: Bei 5 % Akku, −500 € Guthaben und tief im Minus in der Kasse beginnt der Ladestopp an
 //    der eingeplanten Säule eines Orts und im Ladepark an der Autobahn, endet voll und bucht die geladenen kWh zum Preis
 //    des Ladeplatzes (map/ladepreis.js; der Prüfstand ladepreis-test prüft die Preise selbst)
 //    (Rand, James, Runde, Abrechnung, Abspann); übersprungen ebenso; endet der Stream mitten im Laden, zählt der Strom
@@ -327,7 +327,7 @@ let parkLine = '';
       const near = out.post >= 0 ? sec.kind === 'stadt' && sec.place === out.post : sec.kind === 'park';
       if (!out.c && near) {
         p.battery = 5;
-        g.money = -300;
+        g.money = -1000;
       }
       S.step(1 / 30);
       if (!out.c && g.charging) {
@@ -365,7 +365,7 @@ let parkLine = '';
   const voll = a.toasts.find((x) => x.key === 'ladestrom');
   ok(voll && voll.text === `🔋 Akku voll${NB}· 71,3${NB}kWh Ladestrom −${fmtCent(want.euro)}` && voll.kind === 'good' && voll.parts.at(-1)[1] === 'minus' && near(voll.t, a.t1, 0.05), `a: Rand ${JSON.stringify(voll)}`);
   const james = a.S.log.chat.find((m) => m.bot === 'james' && /^Ladestrom/.test(m.text));
-  // (die Kasse stand bei −300 €; während des Ladens kamen Spenden dazu)
+  // (die Kasse stand bei −1000 €, damit die Spenden während des Ladens sie nicht ins Plus heben)
   ok(james && aPreis.cur === 'EUR' && james.text.startsWith(`Ladestrom (${a.c.name}): 71,3${NB}kWh × ${aPreis.label} = ${fmtCent(want.euro)} – die Stream-Kasse steht jetzt bei −`) && new RegExp(`−[\\d.]+,\\d\\d${NB}€\\.$`).test(james.text), `a: James ${james && james.text}`);
   // die Runde am nächsten Ziel nennt den Ladestrom in einer eigenen Zeile
   const card = a.toasts.find((x) => x.key === 'rechnung' && x.t > a.t1);
@@ -380,7 +380,7 @@ let parkLine = '';
   menus.render_over(over, { ...g.over, route: null, quote: null, wallet: -500 + g.over.money, best: 0, newRecord: false, photos: [] });
   const row = all(over).find((n) => n.classList.contains('bd') && /^Ladestrom/.test(n.kids[0]?.textContent || ''));
   ok(row && row.classList.contains('minus') && row.kids[0].textContent === `Ladestrom (${ladeCount(g.over.laden.n, g.over.laden.kwh, ladePreisText(g.over.laden))})` && row.kids[1].textContent === '−' + fmtCent(g.over.laden.amount), `a: Abspann ${row && row.textContent}`);
-  laden = `Ladestopp bei ${a.c.from.toFixed(2)} %, Guthaben −500 €, Kasse −300 €: ${fmtKwh(want.kwh)} für ${fmtCent(want.euro)} (${a.c.name}, ${(a.t1 - a.t0).toFixed(1)} s)`;
+  laden = `Ladestopp bei ${a.c.from.toFixed(2)} %, Guthaben −500 €, Kasse −1000 €: ${fmtKwh(want.kwh)} für ${fmtCent(want.euro)} (${a.c.name}, ${(a.t1 - a.t0).toFixed(1)} s)`;
   // b) übersprungen nach 2 s: dieselbe Rechnung, voll geladen
   const b = charge({ seed: 3, skip: 2 });
   ok(b.c && b.battery === 100 && b.t1 - b.t0 < 3 && b.g.ladeBill.n === 1 && b.g.ladeBill.amount === ladeKosten(100 - b.c.from, 75, b.c.price.euro).euro, `b: übersprungen ${JSON.stringify(b.g.ladeBill)}, Akku ${b.battery}`);

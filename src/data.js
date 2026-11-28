@@ -1223,6 +1223,20 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Aus dem Supermarkt in Gifhorn: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
   { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
   { voice: 'turbo', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier' },
+  // … und echte Durchsagen aus dem Stream: die der Eigentümer kennt (28.11.2026) und die häufigen aus dem Wiki
+  // (Sprachdurchsagen: Adams Mama wartet in Siegen, der Bahnchef, der Hodenkobold, Zukunftsadam; Brüll-William sagt
+  // „tra-ley-la“ statt „tralala“). Den Liedtext liest keine Stimme vor, Politik und Werbung bleiben draußen.
+  { voice: 'amtlich', text: 'Hundert Stück Ein-Cent-Briefmarken werden gedruckt.' },
+  { voice: 'kassandra', text: 'Jemand möchte einen Platz im Pizzaautomaten-Restaurant reservieren.' },
+  { voice: 'amtlich', text: 'Sie können sich gerne mit der Stadtpolizei unterhalten.' },
+  { voice: 'william', text: 'Bauer Horst, Bauer Horst!' },
+  { voice: 'turbo', text: 'Warnung! Batterie eins überhitzt!' },
+  { voice: 'karla', text: 'Mini Adam ist sehr zärtlich zu euch.' },
+  { voice: 'weronika', text: 'Hallo Mini Adam, hier ist deine Mama. Ich warte in Siegen auf dich.' },
+  { voice: 'amtlich', text: 'Hier spricht der Bahnchef. Ihr Zug hat heute leider Verspätung.' },
+  { voice: 'fluester', text: 'Hier spricht der Hodenkobold. Ich grüße alle im Chat.' },
+  { voice: 'kassandra', text: 'Hier spricht Zukunftsadam. Ich kann verraten: Siegen wird wieder überboten.' },
+  { voice: 'william', text: 'Tra-ley-la! Tra-ley-la! Ich sage es extra falsch.' },
 ];
 
 export const DURCHSAGEN_REGEN = [
