@@ -39,6 +39,11 @@ let enabled = true;
 export function setRowCull(on) {
   enabled = !!on;
 }
+// dasselbe für das Weglassen von hinten (nur Kameras mit userData.rowFirst): aus zeichnen sie ab der ersten Instanz
+let fromBack = true;
+export function setRowFirst(on) {
+  fromBack = !!on;
+}
 
 const BOX = 6; // minx, miny, minz, maxx, maxy, maxz
 const OPEN = 0; // Kugel dieses Stands noch nicht gerechnet
@@ -144,7 +149,18 @@ export class RowCull {
     let row = this.n - 1;
     while (row >= 0 && !this.rowSeen(row)) row--;
     pass.last = row;
+    // Kameras, die nur einen Kasten um den Wagen sehen (die weite Schattenkarte, camera.userData.rowFirst), lassen
+    // auch hinten die Reihen weg, die sie nicht sehen können: siehe cullByRows
+    let first = 0;
+    if (enabled && fromBack && camera.userData.rowFirst) while (first <= row && !this.rowSeen(first)) first++;
+    pass.first = first;
     return row;
+  }
+
+  /** Erste Reihe, die diese Kamera im letzten last() sehen konnte (0, wenn sie nicht von hinten weglässt). */
+  first(camera) {
+    const pass = this.passes.get(camera);
+    return pass ? pass.first : 0;
   }
 
   rowSeen(row) {
@@ -198,28 +214,72 @@ export class RowCull {
   }
 }
 
+// Von hinten weglassen: three.js zeichnet von einem InstancedMesh immer die Instanzen 0 … count − 1. Damit ein
+// Durchgang auch vorne in der Liste (hinten auf der Straße) beginnen kann, liegen die Lagen der Instanzen in einem
+// InstancedInterleavedBuffer, und der Durchgang bekommt eine zweite Sicht auf denselben Speicher, die um die
+// weggelassenen Instanzen später beginnt: derselbe Puffer auf der Grafikkarte, nur ein anderer Anfang beim Binden.
+// Für alle, die das Netz füllen, verhält sich instanceMatrix wie zuvor (array, count, needsUpdate, setUsage,
+// addUpdateRange, clearUpdateRanges, setMatrixAt).
+class RowMatrix extends THREE.InterleavedBufferAttribute {
+  setUsage(usage) {
+    this.data.setUsage(usage);
+    return this;
+  }
+  get usage() {
+    return this.data.usage;
+  }
+  addUpdateRange(start, count) {
+    this.data.addUpdateRange(start, count);
+  }
+  clearUpdateRanges() {
+    this.data.clearUpdateRanges();
+  }
+  get updateRanges() {
+    return this.data.updateRanges;
+  }
+}
+
 /**
  * Ein InstancedMesh, dessen Instanzen nach Reihen sortiert sind, zeichnet in jedem Durchgang nur bis zur letzten
  * sichtbaren Reihe. mesh.userData.rowStart[row] = erste Instanz der Reihe (Länge Reihen + 1, am Ende alle),
  * mesh.userData.rowTotal = alle Instanzen; beides setzt, wer das Netz füllt.
  */
 export function cullByRows(mesh, cull) {
-  const upTo = (row) => {
+  let base = null;
+  let view = null;
+  if (mesh.instanceMatrix) {
+    const im = mesh.instanceMatrix;
+    const data = new THREE.InstancedInterleavedBuffer(im.array, 16, 1);
+    data.setUsage(im.usage);
+    base = mesh.instanceMatrix = new RowMatrix(data, 16, 0);
+    view = base;
+  }
+  const upTo = (row, camera) => {
     const total = mesh.userData.rowTotal;
     const start = mesh.userData.rowStart;
     const n = row < 0 ? 0 : row + 1 < start.length ? Math.min(total, start[row + 1]) : total;
-    rowStats.drawn += n;
+    let s = 0;
+    if (base && row >= 0 && camera.userData.rowFirst) {
+      const f = cull.first(camera);
+      if (f > 0) s = Math.min(n, f < start.length ? start[f] : total);
+    }
+    rowStats.drawn += n - s;
     rowStats.total += total;
-    mesh.count = n;
+    mesh.count = n - s;
+    if (base) {
+      if (view.offset !== s * 16) view = s ? new RowMatrix(base.data, 16, s * 16) : base;
+      mesh.instanceMatrix = view;
+    }
   };
   const all = () => {
     mesh.count = mesh.userData.rowTotal;
+    if (base) mesh.instanceMatrix = base;
   };
   mesh.userData.rowStart = new Uint32Array(1);
   mesh.userData.rowTotal = 0;
-  mesh.onBeforeRender = (renderer, scene, camera) => upTo(cull.last(renderer, camera, mesh));
+  mesh.onBeforeRender = (renderer, scene, camera) => upTo(cull.last(renderer, camera, mesh), camera);
   mesh.onAfterRender = all;
-  mesh.onBeforeShadow = (renderer, object, camera, shadowCamera) => upTo(cull.last(renderer, shadowCamera, mesh));
+  mesh.onBeforeShadow = (renderer, object, camera, shadowCamera) => upTo(cull.last(renderer, shadowCamera, mesh), shadowCamera);
   mesh.onAfterShadow = all;
   return mesh;
 }

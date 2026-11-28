@@ -27,6 +27,8 @@ export class FarShadow {
     this.camera = new THREE.OrthographicCamera(-FAR.u / 2, FAR.u / 2, FAR.v / 2, -FAR.v / 2, FAR.near, FAR.depth);
     this.camera.up.set(0, 0, -1); // wie die Schattenkamera der Sonne: v wächst in Fahrtrichtung
     this.camera.layers.set(FAR_LAYER);
+    // sieht nur den Kasten um den Wagen: Bewuchs und Häuser auch hinten erst ab der ersten Reihe darin (rowcull.js)
+    this.camera.userData.rowFirst = true;
     this.camera.matrixAutoUpdate = false;
     this.material = new THREE.MeshDepthMaterial({ side: THREE.BackSide });
     this.material.colorWrite = false;

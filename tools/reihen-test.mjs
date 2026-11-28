@@ -533,6 +533,19 @@ function shadowBox(center, dir) {
   c.updateMatrixWorld(true);
   return c;
 }
+/**
+ * Kasten der weiten Schattenkarte wie world/farshadow.js (520 × 800 m, reicht 90 m hinter den Wagen), aus Richtung
+ * dir; wie dort mit userData.rowFirst: Sie lässt auch hinten die Reihen weg, die sie nicht sehen kann.
+ */
+function farBox(center, dir) {
+  const c = new THREE.OrthographicCamera(-260, 260, 400, -400, 10, 1500);
+  c.up.set(0, 0, -1);
+  c.position.set(center[0] + dir[0] * 700, center[1] + dir[1] * 700, center[2] + dir[2] * 700);
+  c.lookAt(...center);
+  c.updateMatrixWorld(true);
+  c.userData.rowFirst = true;
+  return c;
+}
 // die Kameras von main.js am Wagen bei Querlage x
 const SIDE_FOV = (2 * Math.atan(Math.tan((100 * Math.PI) / 360) / (384 / 72)) * 180) / Math.PI;
 const CAMS = {
@@ -699,15 +712,18 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
   // die Hüllen dieses Stands (last() erkennt neue Bahn und neue Lage)
   newFrame();
   const lasts = cams.map(([, cam]) => cull.last(renderer, cam, live[0]));
+  const firsts = cams.map(([, cam]) => cull.first(cam));
   /** So viele Instanzen zeichnet das Netz in einem Durchgang mit dieser Kamera. */
   const drawnBy = (mesh, cam) => {
     const shadow = cam.isOrthographicCamera;
     if (shadow) mesh.onBeforeShadow(renderer, mesh, null, cam);
     else mesh.onBeforeRender(renderer, null, cam);
     const n = mesh.count;
+    const at = mesh.instanceMatrix.offset / 16;
     if (shadow) mesh.onAfterShadow();
     else mesh.onAfterRender();
-    return n;
+    if (mesh.instanceMatrix.offset !== 0) miss(acc.hooks, () => 'nach dem Durchgang beginnt instanceMatrix nicht wieder bei der ersten Instanz');
+    return [n, at];
   };
   const planes = cams.map(([, cam]) => frustumOf(cam).planes.map((p) => [p.normal.x, p.normal.y, p.normal.z, p.constant]));
   for (let c = 0; c < cams.length; c++) {
@@ -724,9 +740,12 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
     const visible = new Uint8Array(cams.length);
     for (let c = 0; c < cams.length; c++) {
       const s = acc.cams[cams[c][0]];
-      const want = lasts[c] < 0 ? 0 : st[lasts[c] + 1];
-      const drawn = drawnBy(mesh, cams[c][1]);
+      const from = lasts[c] < 0 ? 0 : Math.min(st[firsts[c]], st[lasts[c] + 1]);
+      const want = lasts[c] < 0 ? 0 : st[lasts[c] + 1] - from;
+      const [drawn, at] = drawnBy(mesh, cams[c][1]);
       if (drawn !== want) miss(acc.hooks, () => `${cams[c][0]}: das Netz zeichnet ${drawn} statt ${want} Instanzen`);
+      if (at !== from) miss(acc.hooks, () => `${cams[c][0]}: der Durchgang beginnt bei Instanz ${at} statt ${from}`);
+      if (firsts[c] && !cams[c][1].userData.rowFirst) miss(acc.hooks, () => `${cams[c][0]}: lässt hinten weg, obwohl sie es nicht soll`);
       if (mesh.count !== mesh.userData.rowTotal) miss(acc.hooks, () => `${cams[c][0]}: nach dem Durchgang gelten ${mesh.count} statt ${mesh.userData.rowTotal} Instanzen`);
       s.drawn += drawn;
       s.total += mesh.userData.rowTotal;
@@ -762,6 +781,7 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
             visible[c] = 1;
             acc.cams[cams[c][0]].visible++;
             if (row > lasts[c]) miss(acc.seen, () => `${cams[c][0]}: Instanz ${i} der Reihe ${row} ist zu sehen, gezeichnet wird nur bis Reihe ${lasts[c]}`);
+            if (row < firsts[c]) miss(acc.seen, () => `${cams[c][0]}: Instanz ${i} der Reihe ${row} ist zu sehen, gezeichnet wird erst ab Reihe ${firsts[c]}`);
           }
         }
       }
@@ -782,6 +802,7 @@ function camsAt(rnd, x, extra = 3) {
   // die Sonne steht mit dem Kurs der Straße überall
   const a = rnd() * Math.PI * 2;
   const h = 0.35 + rnd() * 0.5;
+  list.push(['weite Schattenkarte', farBox([x * 0.5, 0, -310], [Math.cos(a) * Math.sqrt(1 - h * h), h, Math.sin(a) * Math.sqrt(1 - h * h)])]);
   list.push(['Schattenkarte, Sonne beliebig', shadowBox([x + (rnd() - 0.5) * 20, 0, -48 + (rnd() - 0.5) * 60], [Math.cos(a) * Math.sqrt(1 - h * h), h, Math.sin(a) * Math.sqrt(1 - h * h)])]);
   return list;
 }
