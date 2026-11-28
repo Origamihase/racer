@@ -92,18 +92,61 @@ export function bauLaneClosed(lane, u) {
 }
 
 /**
- * Gelbe Markierung der Baustelle (der Eigentümer, 28.11.2026: „Bei Baustellen fehlt die gelbe Fahrbahnmarkierung“),
- * wie in einer deutschen Autobahnbaustelle: Gelb gilt, die weißen Linien bleiben darunter sichtbar. Je eine
- * durchgezogene gelbe Fahrbahnbegrenzung an beiden Rändern der Gasse (links neben den Baken, rechts vor dem
- * Standstreifen bzw. den rechten Baken) und dazwischen eine gelbe Leitlinie zwischen den beiden schmalen Spuren.
+ * Markierung der Baustelle (der Eigentümer, 28.11.2026: „Bei Baustellen fehlt die gelbe Fahrbahnmarkierung“ und
+ * „Bitte passe es dem entsprechenden Land an. Nicht jedes Land soll eine deutsche Autobahn bekommen.“): Je eine
+ * durchgezogene Fahrbahnbegrenzung an beiden Rändern der Gasse (links neben den Baken, rechts vor dem Standstreifen
+ * bzw. den rechten Baken) und dazwischen eine Leitlinie zwischen den beiden schmalen Spuren – in Farbe und Umgang
+ * mit den alten weißen Linien so, wie es das Land der Autobahn macht (bauStil).
  * edge: Abstand der Randlinien (Mitte) vom Rand der Gasse, w/wMid: Breite der Linien, mid: die Leitlinie liegt über
  * der weißen zwischen Spur 2 und 3 (x ohne Verschwenkung), dash/period/at: 6 m Strich, 12 m Lücke wie die weißen
- * (textures.js, roadTexture: ein weißer Strich liegt bei s mod 18 = 11,9 … 17,9), etwas länger, damit jeder gelbe
+ * (textures.js, roadTexture: ein weißer Strich liegt bei s mod 18 = 11,9 … 17,9), etwas länger, damit jeder neue
  * Strich in den geraden Stücken einen weißen ganz zudeckt, step: auf so viele Meter genau wird der Beginn der
  * Baustelle dafür gerundet (ein Bauteil je Rundung), piece: so lang ist ein Stück höchstens (die Straße biegt sich
- * dazwischen nicht).
+ * dazwischen nicht), old: x der alten weißen Leitlinien (zugedeckt, wo das Land sie abklebt oder abfräst), wOld:
+ * so breit deckt das Klebeband bzw. die Frässpur sie zu, oldEdge/wEdge: dasselbe für die alte rechte
+ * Fahrbahnbegrenzung (30 cm bei 7,5 … 7,8 m), wo die Gasse schmaler ist (sonst läge neben der neuen eine zweite).
  */
-export const GELB = { edge: 0.12, w: 0.15, wMid: 0.19, mid: ROAD.laneWidth, dash: 6.5, period: 18, at: 11.65, step: 0.25, piece: 3 };
+export const GELB = {
+  edge: 0.12, w: 0.15, wMid: 0.19, mid: ROAD.laneWidth, dash: 6.5, period: 18, at: 11.65, step: 0.25, piece: 3,
+  old: [-ROAD.laneWidth, 0, ROAD.laneWidth], wOld: 0.24, oldEdge: 7.65, wEdge: 0.34,
+};
+
+/** Farben der Markierung (sRGB): Baustellengelb, Orange (Österreich, Schweiz, Tschechien, Ontario), Weiß, schwarzes
+ * Abdeckband, Frässpur (etwas dunkler als der Asphalt). */
+export const BAU_FARBE = { gelb: '#f6be12', orange: '#f57a1c', weiss: '#f2f1ea', band: '#2a2a2d', fraese: '#5f5d59' };
+
+/**
+ * Wie markiert das Land cc eine Baustelle? { left, mid, right }: Farben der neuen Linien, cover: was mit den alten
+ * weißen Leitlinien geschieht (null: bleiben sichtbar, die neue Farbe gilt · 'band': schwarz abgeklebt · 'fraese':
+ * abgefräst, eine dunkle Spur bleibt). Belegt: Deutschland (gelb, Weiß bleibt), Österreich (BoMaVO § 2: vorübergehende
+ * Markierungen orange), Schweden (TRVK Apv: gelb, alte Markierung abgedeckt oder entfernt), Dänemark (gelb, Weiß darf
+ * bleiben, wenn Gelb es klar aufhebt), Großbritannien (neue weiße Linien, die alten schwarz abgeklebt), USA (MUTCD:
+ * gewohnte Farben, links Gelb, Widersprüchliches entfernt), Schweiz und Kanada/Ontario (orange). Die übrigen nach der
+ * Gepflogenheit der Nachbarn (Gelb in fast ganz Europa); unbekannte Länder bekommen Gelb über Weiß.
+ */
+const STIL = {
+  gelb: { left: 'gelb', mid: 'gelb', right: 'gelb', cover: null },
+  gelbDeckt: { left: 'gelb', mid: 'gelb', right: 'gelb', cover: 'band' },
+  orange: { left: 'orange', mid: 'orange', right: 'orange', cover: null },
+  weiss: { left: 'weiss', mid: 'weiss', right: 'weiss', cover: 'band' },
+  amerika: { left: 'gelb', mid: 'weiss', right: 'weiss', cover: 'fraese' },
+  japan: { left: 'weiss', mid: 'weiss', right: 'weiss', cover: 'fraese' },
+};
+const LAND_STIL = {
+  AT: 'orange', CH: 'orange', LI: 'orange', CZ: 'orange', CA: 'orange', LT: 'orange',
+  SE: 'gelbDeckt', NO: 'gelbDeckt', FI: 'gelbDeckt',
+  GB: 'weiss', IE: 'weiss', MT: 'weiss',
+  US: 'amerika', MX: 'amerika',
+  JP: 'japan',
+};
+/** Name des Stils für das Land cc (Schlüssel für Bauteile und Prüfbilder). */
+export function bauStilName(cc) {
+  return LAND_STIL[cc] || 'gelb';
+}
+/** Der Stil (siehe STIL) für das Land cc oder einen Stilnamen. */
+export function bauStil(ccOrName) {
+  return STIL[ccOrName] || STIL[bauStilName(ccOrName)];
+}
 
 /** Die Leitlinie: von hier (Ende der Verengung) bis hier (Beginn des Endes der Sperrung). */
 const MID_FROM = U1;
@@ -115,43 +158,69 @@ export function gelbPhase(s0) {
   return q >= GELB.period ? 0 : q;
 }
 
-/** Ein Linienzug von u0 bis u1 (x(u)) in kurzen Stücken { ua, xa, ub, xb, w } nach out. */
-function pieces(out, u0, u1, x, w) {
+/** Ein Linienzug von u0 bis u1 (x(u)) in kurzen Stücken { ua, xa, ub, xb, w, col } nach out. */
+function pieces(out, u0, u1, x, w, col) {
   for (let u = u0; u < u1 - 1e-6; u += GELB.piece) {
     const ub = Math.min(u1, u + GELB.piece);
-    out.push({ ua: u, xa: x(u), ub, xb: x(ub), w });
+    out.push({ ua: u, xa: x(u), ub, xb: x(ub), w, col });
   }
 }
 
-/**
- * Die beiden gelben Randlinien zwischen u0 und u1 (Meter ab Beginn) als kurze Stücke { ua, xa, ub, xb, w }: von
- * (ua, xa) nach (ub, xb), w breit. Ohne Zufall, jedes 100-m-Stück jeder Baustelle sieht gleich aus.
- */
-export function gelbRand(u0, u1) {
-  const out = [];
-  const a = Math.max(0, u0);
-  const b = Math.min(BAU_LEN, u1);
-  const g = { left: 0, right: 0 };
-  pieces(out, a, b, (u) => bauGasse(u, g).left + GELB.edge, GELB.w);
-  pieces(out, a, b, (u) => bauGasse(u, g).right - GELB.edge, GELB.w);
-  return out;
-}
-
-/**
- * Die gelbe Leitlinie zwischen u0 und u1, Stücke wie bei gelbRand. phase (gelbPhase): Lage des Beginns im weißen
- * Strichmuster, damit die gelben Striche auf den weißen liegen.
- */
-export function gelbLeit(u0, u1, phase) {
-  const out = [];
-  const a = Math.max(MID_FROM, u0);
-  const b = Math.min(MID_TO, u1);
-  const x = (u) => GELB.mid + bauShift(u);
-  // Strich-Anfänge bei u ≡ at − phase (mod period)
+/** Striche im weißen Muster (phase wie bei gelbLeit) zwischen a und b: fn(da, db) je Strich. */
+function dashes(a, b, phase, fn) {
   const off = GELB.at - phase;
   for (let d = Math.floor((a - off) / GELB.period) * GELB.period + off; d < b; d += GELB.period) {
     const da = Math.max(d, a);
     const db = Math.min(d + GELB.dash, b);
-    if (db > da) pieces(out, da, db, x, GELB.wMid);
+    if (db > da) fn(da, db);
+  }
+}
+
+/**
+ * Die beiden Randlinien zwischen u0 und u1 (Meter ab Beginn) als kurze Stücke { ua, xa, ub, xb, w, col }: von
+ * (ua, xa) nach (ub, xb), w breit, in der Farbe col (Schlüssel von BAU_FARBE). stil: bauStil. Ohne Zufall.
+ */
+export function gelbRand(u0, u1, stil = STIL.gelb) {
+  const out = [];
+  const a = Math.max(0, u0);
+  const b = Math.min(BAU_LEN, u1);
+  const g = { left: 0, right: 0 };
+  pieces(out, a, b, (u) => bauGasse(u, g).left + GELB.edge, GELB.w, stil.left);
+  pieces(out, a, b, (u) => bauGasse(u, g).right - GELB.edge, GELB.w, stil.right);
+  return out;
+}
+
+/**
+ * Die Leitlinie zwischen u0 und u1, Stücke wie bei gelbRand. phase (gelbPhase): Lage des Beginns im weißen
+ * Strichmuster, damit die neuen Striche auf den weißen liegen.
+ */
+export function gelbLeit(u0, u1, phase, stil = STIL.gelb) {
+  const out = [];
+  const x = (u) => GELB.mid + bauShift(u);
+  dashes(Math.max(MID_FROM, u0), Math.min(MID_TO, u1), phase, (da, db) => pieces(out, da, db, x, GELB.wMid, stil.mid));
+  return out;
+}
+
+/**
+ * Wo das Land die alten weißen Leitlinien zudeckt (stil.cover): über jedem ihrer Striche in der ganzen Baustelle ein
+ * Stück Band bzw. Frässpur, gerade (die alten Linien schwenken nicht mit). Leer, wo Weiß sichtbar bleibt.
+ */
+export function gelbDecke(u0, u1, phase, stil = STIL.gelb) {
+  const out = [];
+  if (!stil.cover) return out;
+  const a = Math.max(0, u0);
+  const b = Math.min(BAU_LEN, u1);
+  for (const x of GELB.old) dashes(a, b, phase, (da, db) => pieces(out, da, db, () => x, GELB.wOld, stil.cover));
+  // die alte rechte Begrenzung, wo die neue rechte Randlinie nach innen gerückt ist
+  const g = { left: 0, right: 0 };
+  let from = null;
+  for (let u = a; u <= b + 1e-6; u += 1) {
+    const inside = u < b && bauGasse(u, g).right < BAU.roadRight - 0.15;
+    if (inside && from === null) from = u;
+    if (!inside && from !== null) {
+      pieces(out, from, u, () => GELB.oldEdge, GELB.wEdge, stil.cover);
+      from = null;
+    }
   }
   return out;
 }

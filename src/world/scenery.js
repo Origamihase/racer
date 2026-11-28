@@ -17,7 +17,7 @@ import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
 import { dropInGeo } from './kit/nature.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
-import { bakenBetween, gelbRand, gelbLeit } from './baustelle-plan.js';
+import { bakenBetween, gelbRand, gelbLeit, gelbDecke, bauStil, BAU_FARBE } from './baustelle-plan.js';
 import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
 import { LAYER } from './xxl/ground.js';
@@ -931,12 +931,20 @@ export class Scenery {
         obj = this.acquire('baken:' + r.data.k, () => this.makeBaken(r.data.k));
         obj.position.set(0, 0, z);
         break;
-      // die gelbe Leitlinie des Stücks: hängt (anders als Baken und Randlinien) davon ab, wo im weißen Strichmuster
-      // die Baustelle beginnt (data.phase)
-      case 'bauLeit':
-        obj = this.acquire(`bauLeit:${r.data.k}:${r.data.phase}`, () => this.makeBauGelb(gelbLeit(r.data.k * 100, (r.data.k + 1) * 100, r.data.phase), r.data.k) || new THREE.Group());
+      // die Markierung des Stücks (Randlinien, Leitlinie, abgedeckte alte Linien): hängt vom Land ab (data.stil,
+      // world/baustelle-plan.js, bauStil) und davon, wo im weißen Strichmuster die Baustelle beginnt (data.phase)
+      case 'bauLeit': {
+        const { k, phase, stil = 'gelb' } = r.data;
+        obj = this.acquire(`bauLeit:${k}:${phase}:${stil}`, () => {
+          const st = bauStil(stil);
+          const u0 = k * 100;
+          // (zuerst das Abdecken, darüber die neuen Linien: gezeichnet wird in dieser Reihenfolge)
+          const all = [...gelbDecke(u0, u0 + 100, phase, st), ...gelbRand(u0, u0 + 100, st), ...gelbLeit(u0, u0 + 100, phase, st)];
+          return this.makeBauGelb(all, k) || new THREE.Group();
+        });
         obj.position.set(0, 0, z);
         break;
+      }
       case 'bauSchild':
         obj = this.acquire('bauSchild', () => this.makeBauSchild());
         obj.position.set(0, 0, z);
@@ -1304,8 +1312,6 @@ export class Scenery {
       lamps.push(move(lamp, { at: [b.x, 1.38, z] }));
     }
     const g = new THREE.Group();
-    const gelb = this.makeBauGelb(gelbRand(k * 100, (k + 1) * 100), k);
-    if (gelb) g.add(gelb);
     if (!plates.length) return g;
     g.add(new THREE.Mesh(mergeGeometries(plates.flat()), this.mats.bake));
     g.add(new THREE.Mesh(fuse(feet), this.mats.bakeFoot));
@@ -1314,17 +1320,20 @@ export class Scenery {
   }
 
   /**
-   * Gelbe Linien (Stücke aus world/baustelle-plan.js, gelbRand oder gelbLeit) des k-ten 100-m-Stücks als ein flaches
-   * Mesh knapp über dem Asphalt. Jede Linie ist ein viermal so breites Band, dessen Textur nur in der Mitte gelb ist: So wird sie in
-   * der Ferne über die Mipmaps weich dünner, statt wie eine hauchdünne Fläche zu flimmern und abzureißen.
+   * Linien der Baustelle (Stücke aus world/baustelle-plan.js: gelbRand, gelbLeit, gelbDecke, jedes mit seiner Farbe
+   * col) des k-ten 100-m-Stücks als ein flaches Mesh knapp über dem Asphalt. Jede Linie ist ein viermal so breites
+   * Band, dessen Textur nur in der Mitte deckt: So wird sie in der Ferne über die Mipmaps weich dünner, statt wie eine
+   * hauchdünne Fläche zu flimmern und abzureißen. Die Farbe steckt in den Ecken (ein Material für alle Länder).
    */
   makeBauGelb(pieces, k) {
     if (!pieces.length) return null;
     const mat = this.bauGelbMat();
     const pos = [];
     const uv = [];
+    const col = [];
     const idx = [];
     const Y = 0.006;
+    const c = new THREE.Color();
     for (const p of pieces) {
       const za = -(p.ua - k * 100);
       const zb = -(p.ub - k * 100);
@@ -1338,12 +1347,15 @@ export class Scenery {
       const n = pos.length / 3;
       pos.push(p.xa - nx, Y, za - nz, p.xa + nx, Y, za + nz, p.xb - nx, Y, zb - nz, p.xb + nx, Y, zb + nz);
       uv.push(0, 0, 1, 0, 0, 1, 1, 1);
+      c.set(BAU_FARBE[p.col] || BAU_FARBE.gelb);
+      for (let i = 0; i < 4; i++) col.push(c.r, c.g, c.b);
       idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(pos.length).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     geo.setIndex(idx);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
@@ -1351,7 +1363,7 @@ export class Scenery {
     return mesh;
   }
 
-  /** Material der gelben Markierung (einmal; main.js übersetzt es beim Laden vor, damit die erste Baustelle nicht ruckelt). */
+  /** Material der Baustellenmarkierung (einmal; main.js übersetzt es beim Laden vor, damit die erste Baustelle nicht ruckelt). */
   bauGelbMat() {
     if (this.mats.bauGelb) return this.mats.bauGelb;
     // (eigene Textur, nicht im Zwischenspeicher von canvasTex: der wirft alte Texturen hinaus)
@@ -1359,17 +1371,17 @@ export class Scenery {
     c.width = 64;
     c.height = 4;
     const ctx = c.getContext('2d');
-    // die Mitte (ein Viertel) in Baustellengelb, zum Rand je ein Pixel weich, sonst durchsichtig
-    ctx.fillStyle = 'rgba(246,190,18,0.5)';
+    // die Mitte (ein Viertel) deckend weiß (die Farbe bringen die Ecken mit), zum Rand je ein Pixel weich, sonst durchsichtig
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
     ctx.fillRect(23, 0, 18, 4);
-    ctx.fillStyle = '#f6be12';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(24, 0, 16, 4);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     tex.wrapT = THREE.RepeatWrapping;
     this.mats.bauGelb = W.std({
-      map: tex, transparent: true, depthWrite: false, roughness: 0.62, metalness: 0,
+      map: tex, vertexColors: true, transparent: true, depthWrite: false, roughness: 0.62, metalness: 0,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6,
     });
     this.mats.bauGelb.userData.dry = this.mats.bauGelb.color.clone();
@@ -1377,7 +1389,7 @@ export class Scenery {
     return this.mats.bauGelb;
   }
 
-  /** Nässe 0…1 (Regen): Die gelbe Farbe der Baustelle wird mit dem Asphalt dunkler (road.js, wetAsphalt). */
+  /** Nässe 0…1 (Regen): Die Markierung der Baustelle wird mit dem Asphalt dunkler (road.js, wetAsphalt). */
   setWet(w) {
     this.wet = w;
     const m = this.mats.bauGelb;

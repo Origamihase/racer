@@ -15,7 +15,7 @@ import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { startMemory, episodeMemory, rekordMemory } from '../src/game/gedaechtnis.js';
 import { WETTE } from '../src/game/wetten.js';
-import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase } from '../src/world/baustelle-plan.js';
+import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName } from '../src/world/baustelle-plan.js';
 import { ROAD } from '../src/textures.js';
 
 let fails = 0;
@@ -178,6 +178,14 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       ok(open === 0, `weiße Striche nicht gelb zugedeckt (Beginn ${s0}): ${open}`);
       ok(leit.every((p) => p.ub - p.ua <= GELB.piece + 1e-9), 'Stücke der Leitlinie zu lang');
     }
+    // je Land (28.11.2026: „Nicht jedes Land soll eine deutsche Autobahn bekommen“)
+    ok(bauStilName('DE') === 'gelb' && !gelbDecke(0, BAU_LEN, 0, bauStil('DE')).length, 'Deutschland: Gelb über Weiß');
+    ok(bauStil('AT').mid === 'orange' && bauStil('CH').left === 'orange', 'Österreich/Schweiz: orange');
+    ok(bauStil('SE').mid === 'gelb' && gelbDecke(0, BAU_LEN, 0, bauStil('SE')).length > 0, 'Schweden: gelb, alte Linien abgedeckt');
+    ok(bauStil('GB').mid === 'weiss' && bauStil('GB').cover === 'band', 'Großbritannien: weiß, alte Linien abgeklebt');
+    ok(bauStil('US').left === 'gelb' && bauStil('US').right === 'weiss' && bauStil('US').cover === 'fraese', 'USA: links gelb, sonst weiß, alte abgefräst');
+    ok(bauStilName('XX') === 'gelb', 'unbekanntes Land: Gelb');
+    ok(gelbLeit(0, BAU_LEN, 0, bauStil('GB')).every((p) => p.col === 'weiss') && gelbRand(0, 100, bauStil('AT')).every((p) => p.col === 'orange'), 'Farben der Stücke');
   }
   ok(/case 'baken':/.test(sc) && /case 'bauSchild':/.test(sc) && /makeBaken\(k\)/.test(sc), 'Szenerie: Baken oder Schild fehlen');
 
