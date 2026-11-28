@@ -350,7 +350,9 @@ let parkLine = '';
     return out;
   };
   // a) eingeplante Säule, voll geladen, tief im Minus
-  const a = charge({ seed: 3, after: 1200 });
+  // (Saat 4: Mit Saat 3 wird seit den Durchsagen vom 28.11.2026 vor der nächsten Ankunft ein zweiter Ladestopp fällig;
+  // die Runde zählt dann beide zusammen, richtig, aber hier geht es um die Zeile des einen)
+  const a = charge({ seed: 4, after: 1200 });
   const g = a.g;
   const want = ladeKosten(100 - (a.c ? a.c.from : 0), g.player.capacity, a.c ? a.c.price.euro : 0);
   const aPreis = a.c && a.c.price;
@@ -359,7 +361,7 @@ let parkLine = '';
   ok(Math.abs(want.kwh - 0.95 * 75) < 0.01 && aPreis && aPreis.euro >= 0.46 && want.euro === Math.round(71.25 * aPreis.euro * 100) / 100, `a: Rechnung ${JSON.stringify(want)} statt 71,25 kWh zum Preis der Säule (${aPreis && aPreis.label})`);
   const first = g.ladeBill.n >= 1 ? g.ladeBill : null;
   const strom = Math.round((g.breakdown.Ladestrom || 0) * 100) / 100;
-  ok(first && g.ladeBill.n === g.stats.parkCharges && strom <= -want.euro && Math.abs(strom + g.ladeBill.amount) < 0.005, `a: Abrechnung Ladestrom ${strom} €, ${JSON.stringify(g.ladeBill)}`);
+  ok(first && g.ladeBill.n === g.stats.parkCharges && strom <= -want.euro && Math.abs(strom + g.ladeBill.amount) < 0.005, `a: Abrechnung Ladestrom ${strom} €, ${JSON.stringify(g.ladeBill)}, Stopps ${g.stats.parkCharges}`);
   const pop = a.pops.find((x) => x.label === 'Ladestrom');
   ok(pop && pop.v === -want.euro && near(pop.t, a.t1, 0.05), `a: am Guthaben ${JSON.stringify(pop)}`);
   const voll = a.toasts.find((x) => x.key === 'ladestrom');
