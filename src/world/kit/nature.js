@@ -705,7 +705,7 @@ def('strommast', 'farm', () => {
   for (let i = 0; i < levels.length - 1; i++) {
     const [y0, y1] = [levels[i], levels[i + 1]];
     const [a, b] = [half(y0), half(y1)];
-    for (const [ux, uz] of [[1, 0], [0, 1]]) {
+    for (const [ux] of [[1, 0], [0, 1]]) {
       for (const s of [1, -1]) {
         const flip = i % 2 ? 1 : -1;
         const p = (h, k, y) => (ux ? [k * h * flip, y, s * h] : [s * h, y, k * h * flip]);

@@ -407,7 +407,6 @@ let stream12 = [];
   ok(waves.length === chatWaves.length + crashWaves.length, `weitere Grüße: ${waves.length - chatWaves.length - crashWaves.length}`);
 
   // kein anderer Weg im Code: winken nur über die Regel
-  const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
   const main = mainSource();
   const gameSrc = gameSource();
   const reasons = [...main.matchAll(/waveAt\('(\w+)'/g), ...gameSrc.matchAll(/waveAt\('(\w+)'/g), ...main.matchAll(/waves\.ask\('(\w+)'/g)].map((m) => m[1]);

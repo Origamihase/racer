@@ -1056,7 +1056,7 @@ defs.busShelter = {
 defs.maypole = {
   kind: 'village', far: true, fade: 3,
   make(b) {
-    const { F, G } = b;
+    const { F } = b;
     const near = b.lod === 0;
     const h = 15;
     F.cyl(0, 0, 0, 0.5, 0.42, 0.5, PAL.stone, { seg: 8 });
@@ -1318,7 +1318,7 @@ defs.station = {
 defs.school = {
   kind: 'town', tints: tints(0, 1, 5, 2), far: true,
   make(b) {
-    const { T, F, G } = b;
+    const { T, F } = b;
     const near = b.lod === 0;
     const w = 22;
     const d = 12;

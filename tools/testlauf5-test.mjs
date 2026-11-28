@@ -315,7 +315,7 @@ console.log('3. Blitzer im Ort und auf der Landstraße:');
     const { W } = await import('../src/curve.js');
     const { createCityKit } = await import('../src/world/kit/city.js');
     const { townPlan } = await import('../src/world/xxl/towns.js');
-    const { poleBlockers, aabb } = await import('../src/world/kit/layout.js');
+    const { poleBlockers } = await import('../src/world/kit/layout.js');
     const K = createCityKit(W);
     const towns = list.filter((c) => c.kind === 'stadt').slice(0, 4);
     let blocked = 0;
@@ -520,7 +520,7 @@ console.log('5. Ortsbilder:');
 // --- 6. Ladesäule vor oder hinter dem Brunnen -------------------------------------------------------------------------
 console.log('6. Ladesäule vor oder hinter dem Brunnen:');
 {
-  const { postAt, POST, POST_AFTER } = await import('../src/map/parks.js');
+  const { postAt, POST } = await import('../src/map/parks.js');
   const { townLen, spotIn } = await import('../src/map/graph.js');
   const { W } = await import('../src/curve.js');
   const { createCityKit } = await import('../src/world/kit/city.js');

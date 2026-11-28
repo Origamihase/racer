@@ -12,7 +12,7 @@
 //
 // Lizenzen: ESA WorldCover 2021 (CC BY 4.0, © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
 // (2021) processed by ESA WorldCover consortium), Terrain Tiles (Mapzen, AWS Open Data; Hinweise in credits.js).
-import { fromUrl, fromFile } from 'geotiff';
+import { fromUrl } from 'geotiff';
 import { PNG } from 'pngjs';
 import { deflateRawSync } from 'node:zlib';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

@@ -4,7 +4,6 @@
 // behalten ihre Form.
 import * as THREE from 'three';
 import { lerp, clamp, mulberry32 } from '../util.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ball, box, rod, cone, prism, fuse, move } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
 import { VIEW_BEHIND } from './road.js';

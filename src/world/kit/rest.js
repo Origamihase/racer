@@ -325,7 +325,7 @@ const ISLANDS = [-4, -12];
 defs.rasthof_canopy = {
   kind: 'rest', far: true,
   make(b) {
-    const { F, G, L } = b;
+    const { F, L } = b;
     const near = !b.lod;
     F.rbox(0, 5.0, -8, 36, 0.9, 16, 0.3, C.cream, { seg: near ? 3 : 1, ks: [0.86, 1] });
     soffit(L, 0, 5.0, -8, 36, 16, 0.3, near ? 3 : 1);

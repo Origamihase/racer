@@ -1,6 +1,5 @@
 // BrunnenTV am Navi-Ziel: Einstellungen, Megafon, Album-Standbild – aus main.js gelöst. Was die Folge vom Spiel
 // braucht, holt sie über den Szenen-Kontext m (scenes/context.js).
-import { Game } from '../game/game.js';
 import * as THREE from 'three';
 import { TV, ONE_SIDED, dollyFor, megaphoneAt, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, windowAt } from '../world/xxl/brunnentv.js';
 import { goalKind } from '../world/kit/layout.js';

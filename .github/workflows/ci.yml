@@ -2,6 +2,7 @@
 # - die Kartendaten (src/map/data.js, shapes.js) sind genau das, was `npm run map` aus tools/map/netz.json erzeugt,
 # - das Spiel-Bundle docs/game.js wird hier aus src/ gebaut (`npm run build`); es liegt nicht im Repo,
 #   damit Pull Requests sich nicht mehr gegenseitig in dieser einen großen Datei in die Quere kommen,
+# - ESLint findet nichts (`npm run lint`),
 # - alle Prüfstände (`npm test`) laufen durch,
 # - und, als eigener Job daneben, das gebaute Spiel startet in Chromium und fährt (`npm run smoke`).
 # Nur wenn beides auf main grün ist, geht genau dieses gebaute docs/ live (Job Pages).
@@ -46,6 +47,9 @@ jobs:
             git diff --stat -- src/map/data.js src/map/shapes.js
             exit 1
           fi
+
+      - name: ESLint (unbenutzte Namen, Tippfehler in Namen)
+        run: npm run lint
 
       - name: Spiel bauen (docs/game.js)
         run: npm run build

@@ -7,7 +7,7 @@
 // in ihren eigenen Farben; als Standbild färbt der Brunnen sie danach ein (fountains.js: Bronze, Gold, Stein oder
 // bemalt), darum zählen hier vor allem die Helligkeiten. Stil wie die ganze Miniaturwelt: rund, weich, freundlich.
 import { PAL, CITY, mix } from './citycore.js';
-import { plushFigure, helmet, strawHat, flatCap, facing } from './people.js';
+import { plushFigure, helmet, strawHat, facing } from './people.js';
 
 const TAU = Math.PI * 2;
 const INK = CITY.ink;

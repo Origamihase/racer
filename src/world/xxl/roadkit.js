@@ -1038,7 +1038,6 @@ function islandInto(solid, cobble, x, z, r, h) {
  * RAIL_U. An Übergängen zu Abschnitten ohne Planken enden sie mit einem abgesenkten Endstück.
  */
 function railSpans(sec, prev, next, sa, sb) {
-  const P = VIS[sec.profile];
   const has = (q) => !!q && q.kind !== 'ab' && VIS[q.profile].rails;
   let l0 = sec.s0;
   let l1 = sec.s1;
