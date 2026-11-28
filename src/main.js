@@ -29,7 +29,7 @@ import { Cockpit, EYE } from './cockpit/cockpit.js';
 import { Facecam } from './cockpit/facecam.js';
 import { flushLiveCanvases } from './cockpit/livecanvas.js';
 import { AutoViews, AUTO_MIRROR } from './autoquality.js';
-import { rowStats, setRowCull } from './world/rowcull.js';
+import { rowStats, setRowCull, setRowFirst } from './world/rowcull.js';
 import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
 import { Audio } from './audio.js';
@@ -2086,6 +2086,10 @@ if (DEBUG) {
     },
     set rowCull(on) {
       setRowCull(on);
+    },
+    // rowFirst = false: die weite Schattenkarte zeichnet wieder ab der ersten Instanz (hinten nichts weggelassen)
+    set rowFirst(on) {
+      setRowFirst(on);
     },
     // Qualität „Auto“ (adaptResolution): Sparstufe (Rückspiegel-Takt, Seitenfenster) und Schärfe; inside: Der Stand
     // der Bilder mit Cockpit ist an der Reihe, trial und wait gehören zu ihm
