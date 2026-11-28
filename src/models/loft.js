@@ -55,8 +55,20 @@ export function sideArches(bottomWithArches, from = 0.5, to = 0.72) {
   };
 }
 
+/**
+ * Mulde in der Oberseite (optional crown(u) → Tiefe in m): Die Mitte liegt tiefer als die Kanten daneben, so
+ * entstehen Kotflügel-Kämme links und rechts einer Motorhaube. Nur oben (Y > 0) und innerhalb |X| < 0,72.
+ */
+function crownDip(crown, u, X, Y) {
+  if (!crown || Y <= 0) return 0;
+  const c = crown(u);
+  if (c <= 0) return 0;
+  const q = Math.max(0, 1 - (X / 0.72) ** 2);
+  return c * q * q * Y * Y * Y;
+}
+
 /** Punkt auf einer Loft-Oberfläche (gleiche Formel wie loft), phi: -π/2 unten, 0 rechts, π/2 oben. */
-export function loftPoint({ w, b, t, tw = 0.9, bw = 0.96, n = 4, L = 4.7, bx = null }, u, phi, target = new THREE.Vector3()) {
+export function loftPoint({ w, b, t, tw = 0.9, bw = 0.96, n = 4, L = 4.7, bx = null, crown = null }, u, phi, target = new THREE.Vector3()) {
   const e = 2 / n;
   const c = Math.cos(phi);
   const s = Math.sin(phi);
@@ -64,7 +76,7 @@ export function loftPoint({ w, b, t, tw = 0.9, bw = 0.96, n = 4, L = 4.7, bx = n
   const Y = Math.sign(s) * Math.pow(Math.abs(s), e);
   const bSec = b(u);
   const tt = Math.max(t(u), bSec + 0.002);
-  let y = bSec + ((Y + 1) / 2) * (tt - bSec);
+  let y = bSec + ((Y + 1) / 2) * (tt - bSec) - crownDip(crown, u, X, Y);
   if (bx) y = Math.max(y, Math.min(bx(u, X, bSec), tt));
   const wf = Y > 0 ? lerp(1, tw, Y) : lerp(1, bw, -Y);
   return target.set(X * w(u) * wf, y, u - L / 2);
@@ -153,7 +165,7 @@ export const ringPhi = (k, ring) => (k / ring) * Math.PI * 2 - Math.PI / 2;
 
 export function loft({
   u0, u1, w, b, t, tw = 0.9, bw = 0.96, n = 4, segs: segsIn = 80, ring = 28, L = 4.7, H = 1.5, caps = true,
-  sampleEnds = 0.55, bx = null, capDome = 0, extraUs = null,
+  sampleEnds = 0.55, bx = null, capDome = 0, extraUs = null, crown = null,
 }) {
   const pos = [];
   const uv = [];
@@ -175,7 +187,7 @@ export function loft({
     const tt = Math.max(tSec, bSec + 0.002);
     for (const [X, Y] of ringXY) {
       // bx: Radlauf-Ausschnitt je nach Querposition (nur außen); angehoben wird nur, was darunter liegt
-      let y = bSec + ((Y + 1) / 2) * (tt - bSec);
+      let y = bSec + ((Y + 1) / 2) * (tt - bSec) - crownDip(crown, u, X, Y);
       if (bx) y = Math.max(y, Math.min(bx(u, X, bSec), tt));
       const wf = Y > 0 ? lerp(1, tw, Y) : lerp(1, bw, -Y);
       const x = X * ww * wf;

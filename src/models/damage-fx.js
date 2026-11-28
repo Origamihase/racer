@@ -404,7 +404,7 @@ const LAMPS = {
 const MIRROR = [null, { droop: 0.07, fold: 0.12 }, { droop: 0.2, fold: 0.28 }, { droop: 0.5, fold: 0.62 }];
 
 /**
- * @param {object} h Haken aus tesla.js (damageHooks): root, body, slots, sticker, plateF, plateR, mirrors (Gehäuse,
+ * @param {object} h Haken aus tesla.js (damageHooks): root, body, slots, seams (Fugen), sticker, plateF, plateR, mirrors (Gehäuse,
  *   Glas), mirrorZ, bodyPoint(u, φ, v), sidePhi(s, φ), L, n, lampUV { head(s), drl(s), tail(s) } (je (a, t) → [u, φ])
  */
 export class TeslaDamage {
@@ -418,7 +418,7 @@ export class TeslaDamage {
       const g = m.geometry;
       return { m, g, pos0: g.attributes.position.array.slice(), nrm0: g.attributes.normal ? g.attributes.normal.array.slice() : null };
     };
-    this.deformables = [h.body, h.slots, h.sticker].filter(Boolean).map(keep);
+    this.deformables = [h.body, h.slots, h.seams, h.sticker].filter(Boolean).map(keep);
     this.mirrors = (h.mirrors || []).map(keep);
     this.plates = [h.plateF, h.plateR].filter(Boolean).map((m) => ({ m, p0: m.position.clone(), r0: m.rotation.clone() }));
     const atlas = atlasTexture();
