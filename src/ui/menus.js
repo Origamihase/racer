@@ -59,6 +59,8 @@ const REASONS = {
   // niemand hat nach einer Folge geboten (game.js streamOver)
   stream: { title: 'Keine Gebote mehr', sub: 'Nach der letzten Folge wollte niemand mehr bieten – der Chat sagt Gute Nacht.' },
   // die Sammelaktion Streamabbruch ist voll (game/memes.js, Moseltour 13.02.2021)
+  // in einem anderen Tab hat ein Stream begonnen (main.js, storage): dieser ist beendet und gebucht
+  tab: { title: 'Weiter im anderen Tab', sub: 'In einem anderen Tab läuft jetzt ein Stream. Was dieser hier eingebracht hat, ist gebucht.' },
   abbruch: { title: 'Reicht für heute', sub: 'Technik kaputt, dunkel, kalt: Der Chat hat für den Streamabbruch gesammelt. Gute Nacht!' },
 };
 

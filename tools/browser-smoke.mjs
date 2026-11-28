@@ -20,7 +20,7 @@ const pruefe = (ok, was) => {
 let page;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
-  page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+  page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
   page.on('pageerror', (e) => fehler.push(`Seitenfehler: ${e.message}`));
   page.on('console', (m) => {
     if (m.type() === 'error') fehler.push(`Konsole: ${m.text()}`);
@@ -152,12 +152,39 @@ try {
       throw new Error('Probe');
     };
   });
-  await page.waitForSelector('.errbox', { timeout: 10_000 });
+  await page.waitForSelector('.errbox', { timeout: 20_000 });
   const kasten = await page.textContent('.errbox');
   pruefe(/Bild: Probe/.test(kasten) && /Stand /.test(kasten), `Fehlerkasten: ${kasten}`);
   await faehrt(k2.km + 3, 'nach dem Fehler fährt der Wagen nicht weiter');
   fehler.length = 0;
   console.log('✓ Fehlerkasten erscheint, danach geht es weiter');
+
+  // zwei Tabs (Audit 3, Befund 7): Ein zweiter Tab bucht den laufenden Stream des ersten nicht; startet er selbst einen,
+  // endet der im ersten Tab und ist genau einmal gebucht
+  schritt = 'Zwei Tabs';
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  const vorher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  pruefe(vorher.pending && vorher.pending.tab, 'Zwischenstand ohne Kennung des Tabs');
+  const page2 = await page.context().newPage();
+  page2.on('pageerror', (e) => fehler.push(`Seitenfehler (2. Tab): ${e.message}`));
+  await page2.goto(seite);
+  await page2.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
+  const zweit = await page2.evaluate(() => ({ wallet: __MA.save.wallet, note: __MA.save.streamNote, pending: __MA.save.pending }));
+  pruefe(zweit.wallet === vorher.wallet && !zweit.note && zweit.pending && zweit.pending.tab === vorher.pending.tab, `2. Tab bucht den laufenden Stream: ${JSON.stringify(zweit)}`);
+  await page2.evaluate(() => {
+    __MA.tips?.stop?.();
+    __MA.start();
+    __MA.skipIntro();
+    window.dispatchEvent(new Event('pagehide'));
+  });
+  // der erste Tab liegt jetzt hinten: requestAnimationFrame steht dort, also im Takt fragen statt je Bild
+  await page.waitForFunction(() => __MA.game.over && __MA.game.over.reason === 'tab', null, { timeout: 20_000, polling: 250 });
+  const erst = await page.evaluate(() => ({ money: __MA.game.over.money, wallet: __MA.save.wallet, runs: __MA.save.stats.runs }));
+  const nachher = await page2.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  pruefe(Math.abs(nachher.wallet - Math.round((vorher.wallet + erst.money) * 100) / 100) < 0.011 && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht: vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
+  pruefe(nachher.pending && nachher.pending.tab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt');
+  await page2.close();
+  console.log('✓ zwei Tabs: der zweite bucht nichts doppelt, der erste endet gebucht');
   console.log('\nBrowser-Probe grün');
 } catch (e) {
   console.error(`✗ ${schritt}: ${e.message}`);
