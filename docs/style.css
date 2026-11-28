@@ -1108,3 +1108,9 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .errbox-row { padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.12); margin-top: 4px; word-break: break-word; }
 .errbox-count { color: #ffb3b8; }
 .errbox-at { font-family: ui-monospace, monospace; color: #ffb3b8; font-size: 11px; }
+
+/* --- Sammlung im Shop (Vitrine, data-sammlung.js) ---------------------------- */
+.vitrine-head { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
+.vitrine-count { font-weight: 700; color: var(--gold); }
+.shop-item.sammel { padding-top: 10px; }
+.sammel-bild { width: 100%; max-width: 280px; aspect-ratio: 280 / 170; height: auto; border-radius: 10px; align-self: center; display: block; }

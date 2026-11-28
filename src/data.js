@@ -1,6 +1,7 @@
 // Alle Texte, Insider und Spieldaten an einem Ort.
 // Quellen der Insider: SkylineTV LIVE Wiki (siehe INSIDER.md im Repo).
 import { pick, randInt, chance, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
+import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 
 // Der Name des Spiels ist „Mini Adam – Navi ferngesteuert BrunnenTV XXL“ (GAME_NAME: Über das Spiel, Seitentitel und
 // README sagen es so). Auf dem Titelbildschirm steht er unter dem großen „Mini Adam“: GAME_SUBTITLE, dahinter GAME_XXL
@@ -1481,6 +1482,8 @@ export const SHOP = [
     desc: 'Knallt bei jedem erreichten Ziel. Ein paar Schnipsel kleben danach an der Scheibe – wie 2022.',
     effect: () => 'Konfetti bei Navi-Zielen',
   },
+  // die Sammlung (data-sammlung.js): je ein Stück, Preis von damals mal tausend; der Shop zeigt sie in der Vitrine
+  ...SAMMLUNG.map((s) => ({ id: s.id, icon: s.icon, name: s.name, cat: 'Sammlung', prices: [sammlerwert(s)], desc: s.desc, effect: () => SAMMLUNG_TEXT.effect(s), sammel: s })),
 ];
 
 export const UPGRADE_LIMITS = Object.fromEntries(SHOP.map((s) => [s.id, s.prices.length]));

@@ -269,8 +269,10 @@ const NB = ' ';
   const minus = shopAt(-512.34);
   ok(minus.lock && minus.lock.textContent === SHOP_LOCK && /Guthaben im Minus/.test(SHOP_LOCK) && /ins Plus/.test(SHOP_LOCK), `Shop im Minus: Grund ${minus.lock && minus.lock.textContent}`);
   ok(minus.buys.length === SHOP.length && minus.buys.every((b) => b.disabled && b.classList.contains('poor') && /^🔒 Gesperrt · \d/.test(b.textContent)), `Shop im Minus: Knöpfe ${minus.buys.map((b) => b.textContent + (b.disabled ? '' : ' (frei)')).join(' | ')}`);
-  const plus = shopAt(5000);
-  ok(!plus.lock && plus.buys.every((b) => !b.disabled && /^Kaufen · /.test(b.textContent)), 'Shop mit 5.000 €: gesperrt');
+  // (genug für das teuerste Stück: seit der Sammlung, data-sammlung.js, sind das 42.000 €)
+  const top = Math.max(...SHOP.map((x) => shopPrice(x, 0)));
+  const plus = shopAt(top);
+  ok(!plus.lock && plus.buys.every((b) => !b.disabled && /^Kaufen · /.test(b.textContent)), `Shop mit ${top} €: gesperrt`);
   const some = shopAt(150);
   ok(!some.lock && some.buys.some((b) => !b.disabled) && some.buys.some((b) => b.disabled && / · fehlt noch /.test(b.textContent)), 'Shop mit 150 €: „fehlt noch“ fehlt oder alles gesperrt');
   // Titel, Pause und Abspann führen in denselben Shop: Nur Titel und Abspann haben den Knopf, die Pause keinen

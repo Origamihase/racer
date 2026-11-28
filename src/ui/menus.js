@@ -1,5 +1,7 @@
 // Menüs: Titel, Pause („Kappandramäßige Zusammenfassung“), Abspann, Shop, Steuerung,
 // Einstellungen, „Über das Spiel“ und die große Karte (src/ui/mapscreen.js). Alles per Maus, Tastatur (Pfeile + Enter + Esc) und Gamepad.
+import { SAMMLUNG_TEXT } from '../data-sammlung.js';
+import { drawSammel } from './sammlung-bild.js';
 import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK } from '../data.js';
 import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
@@ -682,17 +684,37 @@ export class Menus {
     const locked = shopLocked(d.wallet);
     if (locked) el('p', 'shop-lock', card, SHOP_LOCK);
     const grid = el('div', 'shop-grid', card);
-    for (const it of SHOP) {
+    // die Sammlung (data-sammlung.js) steht unter den Upgrades in der Vitrine: mit Bild, Herkunft und Zähler
+    const items = SHOP.filter((it) => !it.sammel);
+    const sammel = SHOP.filter((it) => it.sammel);
+    let vitrine = null;
+    if (sammel.length) {
+      const head2 = el('div', 'shop-head vitrine-head', card);
+      el('h2', '', head2, SAMMLUNG_TEXT.title);
+      el('div', 'vitrine-count', head2, SAMMLUNG_TEXT.have(sammel.filter((it) => d.upgrades[it.id]).length, sammel.length));
+      el('p', 'sub', card, SAMMLUNG_TEXT.sub);
+      vitrine = el('div', 'shop-grid vitrine', card);
+    }
+    for (const it of [...items, ...sammel]) {
       const lvl = d.upgrades[it.id] || 0;
       const max = UPGRADE_LIMITS[it.id];
-      const c = el('div', 'shop-item' + (lvl >= max ? ' maxed' : ''), grid);
+      const c = el('div', 'shop-item' + (it.sammel ? ' sammel' : '') + (lvl >= max ? ' maxed' : ''), it.sammel ? vitrine : grid);
+      if (it.sammel) {
+        const pic = el('canvas', 'sammel-bild', c);
+        pic.setAttribute('role', 'img');
+        pic.setAttribute('aria-label', it.name);
+        drawSammel(pic, it.id, lvl >= max);
+      }
       const top = el('div', 'shop-top', c);
       el('span', 'shop-icon', top, it.icon);
       const t = el('div', 'shop-title', top);
       el('div', 'shop-name', t, it.name);
       el('div', 'shop-cat', t, it.cat);
-      const pips = el('div', 'pips', c);
-      for (let i = 0; i < max; i++) el('span', 'pip' + (i < lvl ? ' on' : ''), pips);
+      // (ein Sammelstück gibt es nur einmal: keine Stufen)
+      if (!it.sammel) {
+        const pips = el('div', 'pips', c);
+        for (let i = 0; i < max; i++) el('span', 'pip' + (i < lvl ? ' on' : ''), pips);
+      }
       el('p', 'shop-desc', c, it.desc);
       const eff = el('div', 'shop-eff', c);
       if (lvl > 0) el('div', 'now', eff, 'Aktuell: ' + it.effect(lvl));
@@ -711,7 +733,7 @@ export class Menus {
         const b = button(c, label, 'buy', ok ? 'buy' : 'buy poor');
         b.dataset.id = it.id;
         if (!ok) b.disabled = true;
-      } else el('div', 'maxed-tag', c, 'Ausgebaut ✔');
+      } else el('div', 'maxed-tag', c, it.sammel ? SAMMLUNG_TEXT.owned : 'Ausgebaut ✔');
     }
     const menu = el('div', 'menu row', card);
     button(menu, '← Zurück', 'back', 'back primary');
