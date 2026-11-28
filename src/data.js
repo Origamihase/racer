@@ -1180,7 +1180,7 @@ export const DURCHSAGEN = [
   // … und zur Lage: Autobahn, Ort, Landstraße, später Abend …
   { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab' },
   { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
-  { voice: 'weronika', text: 'Mini Adam, auf der Landstraße kein Funkloch, bitte. Die SIM-Karten sind gewarnt.', when: 'land' },
+  { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
   { voice: 'fluester', text: 'Auf der Landstraße ist es so dunkel. Wo ist der Kameramann mit der Laternen-Superkraft?', when: 'land' },
   { voice: 'turbo', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'amtlich', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
