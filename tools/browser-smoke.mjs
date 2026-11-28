@@ -138,6 +138,25 @@ try {
 
   schritt = 'Seite ohne Fehler';
   pruefe(!fehler.length, `${fehler.length} Fehler`);
+  pruefe(!(await page.isVisible('.errbox')), 'Der Fehlerkasten ist zu sehen');
+
+  // (zuletzt: Der Fehlerkasten erscheint, wenn ein Bild wirft, und das Spiel fährt danach weiter – src/ui/errorbox.js)
+  schritt = 'Fehlerkasten';
+  const k2 = await lies();
+  await page.evaluate(() => {
+    const g = __MA.game;
+    const u = g.update;
+    g.update = () => {
+      throw new Error('Probe');
+    };
+    setTimeout(() => (g.update = u), 600);
+  });
+  await page.waitForSelector('.errbox', { timeout: 10_000 });
+  const kasten = await page.textContent('.errbox');
+  pruefe(/Bild: Probe/.test(kasten) && /Stand /.test(kasten), `Fehlerkasten: ${kasten}`);
+  await faehrt(k2.km + 3, 'nach dem Fehler fährt der Wagen nicht weiter');
+  fehler.length = 0;
+  console.log('✓ Fehlerkasten erscheint, danach geht es weiter');
   console.log('\nBrowser-Probe grün');
 } catch (e) {
   console.error(`✗ ${schritt}: ${e.message}`);

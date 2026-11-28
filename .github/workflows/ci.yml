@@ -53,6 +53,14 @@ jobs:
       - name: Prüfstände
         run: npm test
 
+      # (Audit 3, Befund 12: game.js und style.css tragen den Commit, damit kein Browser nach einem Update alt und neu mischt)
+      - name: Versionsmarke für game.js und style.css
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i "s|s.src = 'game.js';|s.src = 'game.js?v=$v';|; s|href=\"style.css\"|href=\"style.css?v=$v\"|" docs/index.html
+          grep -q "game.js?v=$v" docs/index.html && grep -q "style.css?v=$v" docs/index.html
+
       - name: docs/ für GitHub Pages bereitlegen
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4

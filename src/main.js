@@ -1,6 +1,8 @@
 // Mini Adam – Navi ferngesteuert BrunnenTV XXL
 // Hauptprogramm: Renderer, Bildkomposition (Welt → Regentropfen/Effekte → Cockpit), Kameras
 // (Cockpit, Drohne, Szenen), Zustände und Menüs.
+// (zuerst: Der Fehlerkasten sieht so auch Fehler beim Aufbau der übrigen Module)
+import { reportError } from './ui/errorbox.js';
 import * as THREE from 'three';
 import { W, curveTable, curveAt, curveOffset, cloudSunAt } from './curve.js';
 import { Course, MapPlanner, PROBE_MARKS } from './game/course.js';
@@ -1496,9 +1498,14 @@ function frame(now) {
   // Qualität „Auto“ vor dem Zeichnen: Sie misst das Bild davor (dt ist seine Dauer) und stellt die Schärfe für dieses
   // ein. Eine neue Schärfe legt die Zeichenfläche neu an, und die ist dann leer – erst danach gezeichnet, steht das
   // Bild; davor gezeichnet (so war es früher), blieb der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
-  if (drawn && !mapOpen) adaptResolution(dt);
-  step(dt, { render: !mapOpen });
-  drawn = !mapOpen;
+  // (ein Fehler in einem Bild steht im Fehlerkasten am Rand; das nächste Bild versucht es wieder)
+  try {
+    if (drawn && !mapOpen) adaptResolution(dt);
+    step(dt, { render: !mapOpen });
+    drawn = !mapOpen;
+  } catch (e) {
+    reportError(e, 'Bild');
+  }
 }
 
 function step(dt, { render = true } = {}) {
@@ -2217,7 +2224,15 @@ function teleport(sNew) {
 }
 
 // die Landschaft der Karte (Relief, Wald, Siedlungen) erst auspacken: Karte, Navi und Welt bauen darauf
-loadLandscape().catch((e) => console.warn('Landschaft nicht geladen', e)).finally(boot);
+loadLandscape()
+  .catch((e) => console.warn('Landschaft nicht geladen', e))
+  .finally(() => {
+    try {
+      boot();
+    } catch (e) {
+      reportError(e, 'Start');
+    }
+  });
 
 // --- Autoradio (src/radio.js) ------------------------------------------------------------------
 /** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
