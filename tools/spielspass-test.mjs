@@ -15,7 +15,7 @@ import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { startMemory, episodeMemory, rekordMemory } from '../src/game/gedaechtnis.js';
 import { WETTE } from '../src/game/wetten.js';
-import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween } from '../src/world/baustelle-plan.js';
+import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase } from '../src/world/baustelle-plan.js';
 import { ROAD } from '../src/textures.js';
 
 let fails = 0;
@@ -160,6 +160,25 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const baken = bakenBetween(0, BAU_LEN + 1);
   ok(baken.length > 100 && baken.every((b, i) => i === 0 || b.u >= baken[i - 1].u) && baken.every((b) => b.x > ROAD.left && b.x < ROAD.right), `Baken: ${baken.length}`);
   const sc = src('world/scenery.js');
+  // gelbe Markierung (28.11.2026): Randlinien in der Gasse, Leitlinie deckt in den geraden Stücken die weißen Striche zu
+  {
+    const rand = gelbRand(0, BAU_LEN);
+    ok(rand.length > 0 && rand.every((p) => { const G = bauGasse(p.ua); return p.xa > G.left && p.xa < G.right; }), 'gelbe Randlinien liegen nicht in der Gasse');
+    for (const s0 of [1000, 1007.3, 2011.9]) {
+      const ph = gelbPhase(s0);
+      const leit = gelbLeit(0, BAU_LEN, ph);
+      // jeder weiße Strich (s mod 18 in 11,9 … 17,9) in den geraden Stücken über Spur 2|3 bzw. 1|2 ist gelb zugedeckt
+      let open = 0;
+      for (let s = s0 + 130; s < s0 + 660; s += 0.1) {
+        const u = s - s0;
+        const m = ((s % 18) + 18) % 18;
+        if (m < 11.9 || m > 17.9 || (u > 225 && u < 345) || (u > 455 && u < 575)) continue;
+        if (!leit.some((p) => p.ua <= u && p.ub >= u)) open++;
+      }
+      ok(open === 0, `weiße Striche nicht gelb zugedeckt (Beginn ${s0}): ${open}`);
+      ok(leit.every((p) => p.ub - p.ua <= GELB.piece + 1e-9), 'Stücke der Leitlinie zu lang');
+    }
+  }
   ok(/case 'baken':/.test(sc) && /case 'bauSchild':/.test(sc) && /makeBaken\(k\)/.test(sc), 'Szenerie: Baken oder Schild fehlen');
 
   // im Stream: angekündigt, mit Schild, Tempo 80 und Baken; der brave Fahrer kommt sauber durch

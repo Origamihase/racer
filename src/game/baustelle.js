@@ -5,7 +5,7 @@
 // streift (oder sich von der Verengung schieben lässt), schrammt wie an der Leitplanke, und der Chat lacht. Wer ohne
 // eine einzige Berührung durchkommt, wird gefeiert – das Sprachstudio lobt, und manchmal spendet jemand.
 import { BAUSTELLE_LINES } from '../data.js';
-import { BAU_LEN, bauGasse, bauShift } from '../world/baustelle-plan.js';
+import { BAU_LEN, bauGasse, bauShift, gelbPhase } from '../world/baustelle-plan.js';
 import { mulberry32 } from '../util.js';
 
 /**
@@ -127,7 +127,11 @@ export class Baustelle {
     const sc = g.scenery;
     sc.request('bauSchild', s0 - BAUSTELLE.sign);
     sc.request('speed', s0 - BAUSTELLE.limit, { limit: BAUSTELLE.zone });
-    for (let k = 0; k * 100 < BAU_LEN; k++) sc.request('baken', s0 + k * 100, { k });
+    const phase = gelbPhase(s0);
+    for (let k = 0; k * 100 < BAU_LEN; k++) {
+      sc.request('baken', s0 + k * 100, { k });
+      sc.request('bauLeit', s0 + k * 100, { k, phase });
+    }
     sc.request('speed', s0 + BAU_LEN + 20, { limit: 'ende' });
     // Blitzer, Brunnen, Elsa und Elefanten kommen erst dahinter
     const S = g.S;

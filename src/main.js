@@ -1755,6 +1755,7 @@ function step(dt, { render = true } = {}) {
     road.update(s, dt, simT, L.glow || 0, L.open && L.timer < 10 ? 1 : 0);
     curveSigns.update(course, s, xxlSignShear);
     road.setWet(w);
+    scenery.setWet(w);
     scenery.update(s, dt);
     sky.setOvercast(cloud * 0.95);
     rain.update(dt, simT, { speed: p.speed, s, camX: camera.position.x, intensity: w });
@@ -2009,12 +2010,13 @@ function boot() {
   // hier kurz da sein: das offene Fahrerfenster (eigenes Programm, BrunnenTV) und der Vorpass der nassen Scheibe
   tesla.setWindow(0.01);
   // was nicht an jedem Ladepark des Titels liegt (die Karte entscheidet, ob dort Äcker oder ein Dorf mit Kirche sind):
-  // Äcker der Landstraße und der Autobahn, Schmuck der Dorfkirche – je ein unsichtbar kleines Stück zum Übersetzen
+  // Äcker der Landstraße und der Autobahn, Schmuck der Dorfkirche, gelbe Markierung der Baustelle – je ein unsichtbar
+  // kleines Stück zum Übersetzen
   const fieldGeo = new THREE.BufferGeometry();
   fieldGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, -50, 0, 0.01, -50, 0, 0, -50, 0.01], 3));
   fieldGeo.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
   fieldGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
-  const fieldWarm = [xxl.mats.field, scenery.mats.field, W.lambert({ vertexColors: true })].map((m) => {
+  const fieldWarm = [xxl.mats.field, scenery.mats.field, W.lambert({ vertexColors: true }), scenery.bauGelbMat()].map((m) => {
     const mesh = new THREE.Mesh(fieldGeo, m);
     mesh.frustumCulled = false;
     scene.add(mesh);
