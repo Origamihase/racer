@@ -717,8 +717,12 @@ export class Menus {
       }
       el('p', 'shop-desc', c, it.desc);
       const eff = el('div', 'shop-eff', c);
-      if (lvl > 0) el('div', 'now', eff, 'Aktuell: ' + it.effect(lvl));
-      if (lvl < max) el('div', 'next', eff, (lvl > 0 ? 'Nächste Stufe: ' : 'Bringt: ') + it.effect(lvl + 1));
+      // (ein Sammelstück: nur seine Herkunft)
+      if (it.sammel) el('div', lvl > 0 ? 'now' : 'next', eff, it.effect(1));
+      else {
+        if (lvl > 0) el('div', 'now', eff, 'Aktuell: ' + it.effect(lvl));
+        if (lvl < max) el('div', 'next', eff, (lvl > 0 ? 'Nächste Stufe: ' : 'Bringt: ') + it.effect(lvl + 1));
+      }
       if (lvl < max) {
         const price = shopPrice(it, lvl);
         // mit Rabattcode (die Plüschbrause: Code ADAM): der Code, daneben der alte Preis durchgestrichen

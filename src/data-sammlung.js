@@ -59,7 +59,7 @@ export const SAMMLUNG = [
 /** Steht beides in der Sammlung, unterhalten sich Kaktus und Papagei – dafür hat Adam den Papagei ja gekauft. */
 export const SAMMLUNG_PAAR = {
   ids: ['kaktus', 'papagei'],
-  chat: ['Kaktus und Papagei unterhalten sich wieder 🌵🦜', 'Der Kaktus wiederholt den Papagei, der Papagei den Kaktus. Endlosschleife 😂', 'Endlich hat der Kaktus jemanden zum Reden 🌵🦜'],
+  chat: ['Kaktus und Papagei unterhalten sich wieder 🌵🦜', 'Kaktus wiederholt Papagei, Papagei wiederholt Kaktus 😂', 'Endlich hat der Kaktus jemanden zum Reden 🌵🦜'],
 };
 
 /** Sammlerwert: der Preis von damals mal tausend, auf den Euro. */

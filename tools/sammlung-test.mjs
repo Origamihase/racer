@@ -1,0 +1,151 @@
+// Die Sammlung (src/data-sammlung.js, Audit 3, Befund 6): acht Originale aus den Streams als langes Ziel für das Geld.
+// Geprüft:
+// - jedes Stück hat Herkunft (Ort, Datum), Text und Chatzeilen; Sammlerwert = Preis von damals × 1000; im Shop als
+//   Rubrik „Sammlung“ mit genau einer Stufe; zusammen deutlich mehr als alle Upgrades (der Shop reicht länger)
+// - keine verbotenen Themen in den Texten (Gesundheit, Tod, Politik, echte Marken)
+// - jedes Stück hat ein Bild (sammlung-bild.js), das ohne Fehler zeichnet
+// - der Shop zeigt die Vitrine: Kopf mit Zähler, je Stück ein Bild und ein Kauf-Knopf, gekauft „In der Sammlung ✔“
+// - im Stream schreibt der Chat einmal etwas zu einem Stück der Sammlung, ohne Sammlung nie
+//   node tools/sammlung-test.mjs
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    console.error('FEHLER: ' + msg);
+  }
+};
+
+// --- ein kleines DOM samt Zeichenfläche, die Aufrufe zählt --------------------------------------------------------
+const calls = { fill: 0, stroke: 0, text: 0, bad: 0 };
+function ctx2d() {
+  const num = (...a) => a.every((x) => typeof x !== 'number' || Number.isFinite(x)) || calls.bad++;
+  const grad = { addColorStop: () => {} };
+  return new Proxy({}, {
+    get: (t, k) => {
+      if (k in t) return t[k];
+      if (k === 'fill') return () => calls.fill++;
+      if (k === 'fillRect') return (...a) => (num(...a), calls.fill++);
+      if (k === 'stroke' || k === 'strokeRect') return () => calls.stroke++;
+      if (k === 'fillText') return (s, ...a) => (num(...a), calls.text++);
+      if (k === 'createLinearGradient' || k === 'createRadialGradient') return (...a) => (num(...a), grad);
+      return (...a) => num(...a);
+    },
+    set: (t, k, v) => ((t[k] = v), true),
+  });
+}
+function node(tag) {
+  const n = { tag, kids: [], dataset: {}, style: {}, className: '', disabled: false, own: '', attrs: {} };
+  const has = (c) => n.className.split(/\s+/).includes(c);
+  n.classList = { contains: has, add: (c) => !has(c) && (n.className = (n.className + ' ' + c).trim()), remove: () => {}, toggle: () => {} };
+  n.appendChild = (c) => (n.kids.push(c), c);
+  n.append = (...cs) => cs.forEach((c) => n.kids.push(c));
+  Object.defineProperty(n, 'textContent', {
+    get: () => n.own + n.kids.map((c) => c.textContent || '').join(''),
+    set: (v) => {
+      n.own = String(v);
+      n.kids = [];
+    },
+  });
+  n.querySelector = () => null;
+  n.querySelectorAll = () => [];
+  n.addEventListener = n.removeEventListener = () => {};
+  n.setAttribute = (k, v) => (n.attrs[k] = v);
+  if (tag === 'canvas') {
+    const c = ctx2d();
+    n.getContext = () => c;
+  }
+  return n;
+}
+const all = (n) => [n, ...n.kids.flatMap(all)];
+globalThis.document = { createElement: node };
+globalThis.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+};
+
+const { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_TEXT, sammlerwert } = await import('../src/data-sammlung.js');
+const { SHOP, UPGRADE_LIMITS, shopPrice } = await import('../src/data.js');
+const { drawSammel, SAMMEL_BILDER, BILD } = await import('../src/ui/sammlung-bild.js');
+const { Menus } = await import('../src/ui/menus.js');
+const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
+
+// --- Daten -------------------------------------------------------------------------------------------------------
+ok(SAMMLUNG.length === 8, `${SAMMLUNG.length} Sammelstücke`);
+ok(new Set(SAMMLUNG.map((s) => s.id)).size === SAMMLUNG.length, 'zwei Sammelstücke teilen sich eine Kennung');
+const BANNED = /krank|tod|tot\b|stirb|herz(infarkt|still)|krankenhaus|verletz|politik|partei|afd|wahl|zukunftsadam|maaßen|rettich|hochzeit|deutsche bahn|aldi|nestl|lego|instagram|capri/i;
+for (const s of SAMMLUNG) {
+  const it = SHOP.find((x) => x.id === s.id);
+  ok(it && it.cat === 'Sammlung' && it.sammel === s && UPGRADE_LIMITS[s.id] === 1, `${s.id}: nicht als Sammelstück im Shop`);
+  ok(it && shopPrice(it, 0) === Math.round(s.damals * 1000) && sammlerwert(s) === it.prices[0], `${s.id}: Sammlerwert ${it && it.prices[0]} statt ${s.damals} × 1000`);
+  ok(/^\d\d\.\d\d\.20\d\d$/.test(s.wann) && s.wo.length > 3, `${s.id}: Herkunft ${s.wo}, ${s.wann}`);
+  ok(s.desc.length > 60 && s.desc.length < 260, `${s.id}: Text ${s.desc.length} Zeichen`);
+  ok(s.chat.length >= 3 && s.chat.every((l) => l.length <= 70), `${s.id}: Chatzeilen`);
+  for (const t of [s.name, s.desc, ...s.chat]) ok(!BANNED.test(t), `${s.id}: verbotenes Thema in „${t}“`);
+  ok(it && it.effect(1).includes(s.wann), `${s.id}: Herkunft fehlt im Shop`);
+}
+for (const t of SAMMLUNG_PAAR.chat) ok(!BANNED.test(t) && t.length <= 70, `Kaktus und Papagei: „${t}“`);
+ok(SAMMLUNG_PAAR.ids.every((id) => SAMMLUNG.some((s) => s.id === id)), 'Kaktus und Papagei fehlen in der Sammlung');
+const sammel = SHOP.filter((x) => x.sammel).reduce((a, x) => a + x.prices[0], 0);
+const upgrades = SHOP.filter((x) => !x.sammel).reduce((a, x) => a + x.prices.reduce((b, c) => b + c, 0), 0);
+ok(sammel > 4 * upgrades, `Sammlung ${sammel} € gegen Upgrades ${upgrades} €: reicht nicht länger`);
+const sorted = SAMMLUNG.map((s) => s.damals);
+ok(sorted.every((v, i) => !i || v >= sorted[i - 1]), 'die Sammlung steht nicht vom günstigsten zum teuersten');
+
+// --- Bilder ------------------------------------------------------------------------------------------------------
+ok(SAMMEL_BILDER.length === SAMMLUNG.length && SAMMLUNG.every((s) => SAMMEL_BILDER.includes(s.id)), `Bilder für ${SAMMEL_BILDER.join(', ')}`);
+for (const s of SAMMLUNG) {
+  const before = { ...calls };
+  const cv = node('canvas');
+  let fine = false;
+  try {
+    fine = drawSammel(cv, s.id, true) && drawSammel(cv, s.id, false);
+  } catch (e) {
+    ok(false, `${s.id}: Bild wirft ${e.message}`);
+  }
+  ok(fine && cv.width === BILD.w && cv.height === BILD.h, `${s.id}: Bild nicht gezeichnet`);
+  ok(calls.fill - before.fill > 15 && calls.bad === 0, `${s.id}: Bild mit ${calls.fill - before.fill} Flächen, ${calls.bad} ungültige Zahlen`);
+}
+ok(drawSammel(node('canvas'), 'gibtsnicht') === false && drawSammel(null, SAMMLUNG[0].id) === false, 'Bild ohne Stück oder Zeichenfläche');
+
+// --- Vitrine im Shop ----------------------------------------------------------------------------------------------
+const menus = Object.create(Menus.prototype);
+const shop = (upgradesHave, wallet) => {
+  const s = node('div');
+  menus.render_shop(s, { wallet, upgrades: upgradesHave, refund: 0 });
+  return all(s);
+};
+{
+  const n = shop({ kaktus: 1 }, 100000);
+  const vit = n.find((x) => x.classList.contains('vitrine'));
+  ok(vit && vit.kids.length === SAMMLUNG.length, `Vitrine mit ${vit && vit.kids.length} Stücken`);
+  ok(vit && vit.kids.every((c) => c.kids[0].tag === 'canvas' && c.classList.contains('sammel')), 'Vitrine: ein Stück ohne Bild');
+  const head = n.find((x) => x.classList.contains('vitrine-count'));
+  ok(head && head.textContent === SAMMLUNG_TEXT.have(1, SAMMLUNG.length), `Zähler: ${head && head.textContent}`);
+  const kaktus = vit && vit.kids.find((c) => c.textContent.includes('Sprechender Kaktus'));
+  ok(kaktus && kaktus.textContent.includes(SAMMLUNG_TEXT.owned) && !all(kaktus).some((x) => x.tag === 'button'), 'gekaufter Kaktus: kein „In der Sammlung“ oder noch ein Knopf');
+  const krawatte = vit && vit.kids.find((c) => c.textContent.includes('Krawatte'));
+  ok(krawatte && all(krawatte).some((x) => x.tag === 'button' && /^Kaufen · 42\.000/.test(x.textContent)), `Krawatte: ${krawatte && krawatte.textContent}`);
+  // die Upgrades stehen weiter oben im gewohnten Raster, ohne Sammelstücke
+  const grid = n.find((x) => x.classList.contains('shop-grid') && !x.classList.contains('vitrine'));
+  ok(grid && grid.kids.length === SHOP.length - SAMMLUNG.length && !grid.kids.some((c) => c.classList.contains('sammel')), 'Upgrades und Sammlung vermischt');
+}
+
+// --- Chat im Stream ----------------------------------------------------------------------------------------------
+const chatLines = (have) => {
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 6, upgrades: have });
+  sim.step(15 * 60);
+  return sim.log.chat.map((m) => m.text);
+};
+{
+  const lines = SAMMLUNG.flatMap((s) => s.chat).concat(SAMMLUNG_PAAR.chat);
+  const none = chatLines({});
+  ok(!none.some((t) => lines.includes(t)), 'ohne Sammlung redet der Chat von Sammelstücken');
+  const one = chatLines({ pandamuetze: 1 });
+  const hits = one.filter((t) => lines.includes(t));
+  ok(hits.length === 1 && SAMMLUNG.find((s) => s.id === 'pandamuetze').chat.includes(hits[0]), `mit der Pandamütze: ${JSON.stringify(hits)}`);
+}
+
+console.log(fails ? `sammlung-test: ${fails} Fehler (${checks} Prüfungen)` : `sammlung-test: alles gut (${checks} Prüfungen, Sammlung ${sammel} € gegen Upgrades ${upgrades} €)`);
+if (fails) process.exit(1);

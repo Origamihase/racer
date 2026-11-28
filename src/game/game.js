@@ -9,6 +9,7 @@ import {
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
 import { Player } from './player.js';
+import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
 import { WorldNavi } from './navi.js';
 import { Economy, BONTANA } from './economy.js';
@@ -154,6 +155,14 @@ export class Game {
     // der Streckenrekord aller Streams, sagt es das einmal
     const memo = startMemory(save);
     this.later(MEMORY_AT, () => this.studio.remember(memo));
+    // die Sammlung (data-sammlung.js): Einmal je Stream schreibt jemand etwas zu einem Stück, das schon in der Vitrine
+    // steht – stehen Kaktus und Papagei beide darin, unterhalten sie sich
+    const mine = SAMMLUNG.filter((x) => up[x.id]);
+    if (mine.length) {
+      const paar = SAMMLUNG_PAAR.ids.every((id) => up[id]);
+      const lines = paar && chance(0.4) ? SAMMLUNG_PAAR.chat : pick(mine).chat;
+      this.later(rand(SAMMLUNG_CHAT.from, SAMMLUNG_CHAT.to), () => this.chat(this.chatLine(lines)));
+    }
     this.rekordSaid = !((save.best?.reise || 0) >= GEDAECHTNIS.rekordKm * 1000);
     this.route = new RouteLog();
     this.travel = null; // Fahrt, Stelle und Kilometerzähler beim letzten Schritt (travelStep)

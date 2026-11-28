@@ -50,6 +50,7 @@ import { Radio } from './radio.js';
 import { WAVE, walkerToWave } from './game/wave.js';
 import { Chassis, CHASSIS } from './game/chassis.js';
 import { Pickups } from './game/pickups.js';
+import { buildSchranke } from './world/xxl/schranke.js';
 import { UI } from './ui/ui.js';
 import * as sicht from './ui/sicht.js';
 import { Menus } from './ui/menus.js';
@@ -2036,6 +2037,24 @@ function boot() {
     scene.add(mesh);
     return mesh;
   });
+  // was erst unterwegs entsteht (Audit 3, Befund 3: mitten in der Fahrt kamen 13 Programme dazu, jedes ein Ruckler):
+  // je ein Stück jeder Sorte aus der Landschaft, die Bezahlschranke eines Orts und ein Koriander – sichtbar und ohne
+  // Sichtprüfung, so dass auch der Schattenwurf (Tiefen-Programme mit Textur oder Alphatest) beim Start übersetzt wird
+  const warmScenery = scenery.warmSamples();
+  const warmGate = buildSchranke().group;
+  const warmPickup = pickups.warmSample();
+  const warmGroup = new THREE.Group();
+  warmGroup.add(warmGate);
+  scene.add(warmGroup);
+  const unculled = [];
+  for (const root of [...warmScenery, warmGate, warmPickup]) {
+    root.traverse((o) => {
+      if (o.isMesh && o.frustumCulled) {
+        o.frustumCulled = false;
+        unculled.push(o);
+      }
+    });
+  }
   try {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
     // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt
@@ -2061,6 +2080,10 @@ function boot() {
     renderer.setRenderTarget(null);
   }
   tesla.setWindow(0);
+  for (const o of unculled) o.frustumCulled = true;
+  scene.remove(warmGroup);
+  scenery.warmDone(warmScenery);
+  pickups.warmDone(warmPickup);
   for (const m of fieldWarm) scene.remove(m);
   fieldGeo.dispose();
   performance.mark('ma:compiled');

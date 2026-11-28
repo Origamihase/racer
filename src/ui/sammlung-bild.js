@@ -210,9 +210,9 @@ const ZEICHNE = {
     vitrine(c, 84);
     // Mütze: weiße Wollkuppel mit schwarzen Ohren, Augenflecken und Strickbund
     for (const s of [-1, 1]) {
-      ell(c, 140 + s * 44, 40, 17, 16);
+      ell(c, 140 + s * 40, 64, 17, 16);
       fill(c, '#1b1c20');
-      ell(c, 140 + s * 44, 41, 8, 7);
+      ell(c, 140 + s * 40, 65, 8, 7);
       fill(c, '#3a3b42');
     }
     c.beginPath();
