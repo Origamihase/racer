@@ -189,7 +189,12 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   };
   const [p8, p5, p3, p1] = [0.8, 0.5, 0.3, 0.1].map(none);
   ok(p8 < 0.03 && p5 > 0.05 && p5 < 0.14 && p3 > 0.15 && p1 > p3 && p3 > p5 && p5 > p8, `Bieterfenster: niemand bietet bei 0,8 ${pct(p8)}, 0,5 ${pct(p5)}, 0,3 ${pct(p3)}, 0,1 ${pct(p1)}`);
-  ok(/stream: \{ title: 'Keine Gebote mehr'/.test(read('src/ui/menus.js')), 'menus.js: Abspann für das Streamende ohne Gebot fehlt');
+  {
+    // (am Abspann selbst geprüft, nicht am Quelltext: Audit 3, Befund 10)
+    const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
+    const a = renderAbspann(await overAus({ reason: 'stream' }));
+    ok(a.nodes.some((n) => n.tag === 'h2' && n.textContent === 'Keine Gebote mehr'), `Abspann für das Streamende ohne Gebot: ${a.nodes.find((n) => n.tag === 'h2')?.textContent}`);
+  }
 
   // nach der ersten Folge bietet niemand: Das Fenster läuft ab, James und der Chat verabschieden sich, OMI sagt Gute Nacht
   const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1 });
@@ -263,7 +268,12 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   };
   const axes = [28, 83, 300, 1500, 4500].map(axis);
   ok(axes.join(' | ') === '0:00 0:28 | 0:00 1:23 | 0:00 5:00 | 0:00 13 min 25 min | 0:00 38 min 1:15 h', `Einschaltquote: Zeitachse ${axes.join(' | ')}`);
-  ok(/quoteBlock\(card, o\.quote\)/.test(read('src/ui/menus.js')), 'menus.js: Abspann zeigt die Einschaltquote nicht');
+  {
+    const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
+    const over = await overAus({ secs: 180 });
+    const box = renderAbspann(over).nodes.find((n) => n.classList.contains('over-quote'));
+    ok(over.quote.v.length > 1 && box && box.textContent.startsWith('Einschaltquote') && box.kids.some((k) => k.kids.some((c) => c.tag === 'canvas')), 'Abspann zeigt die Einschaltquote nicht');
+  }
   console.log(`  Zuschauer: eine Zahl am 👁 · Einschaltquote ${o.v.length} Werte, Spitze ${peak.v}, ${o.tv.length} Folgen markiert · Zeitachse ${axes.join(' | ')}`);
 }
 
@@ -486,7 +496,6 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(memes.every((l) => !others.includes(untag(l))) && new Set(memes).size === memes.length, 'Running Gags: eine Zeile gibt es schon');
   ok(!memes.concat(events).some((l) => /Rettich|Hüttler|Trier|Weil es so geil|Drachen|Emskirchen/i.test(l)), 'Running Gags: etwas aus der Sperrliste');
   ok(memes.concat(events).filter((l) => /Betrüger/.test(l)).every((l) => /Navi|Funkloch/.test(l)), 'Running Gags: „Tschüss du Betrüger“ nur gegen Dinge');
-  const shown = new Set(memes.map(untag));
   console.log(`  Running Gags: ${memes.length} Zeilen mit Anlass (${[...new Set(memes.flatMap(tags))].length} Stichworte) und ${events.length} bei Ereignissen · im Spiel ${sum.meme} gezeigt, jede zur rechten Zeit`);
   console.log(`  Ansagen: ${audited} Sätze der allgemeinen Vorräte und Durchsagen durchgesehen · im Spiel ${sum.lines} Sätze, ${sum.tagged} mit Stichwort (${Object.entries(sum.keys).map(([k, n]) => k + ' ' + n).join(', ')}; ${sum.durch} Durchsagen), alle zur rechten Zeit · ${sum.funk} Funklöcher, keins in einer Szene · ${sum.studio} Studio-Anlässe „nah“/„Stau“ geprüft`);
 }

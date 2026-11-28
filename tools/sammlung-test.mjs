@@ -17,53 +17,9 @@ const ok = (c, msg) => {
   }
 };
 
-// --- ein kleines DOM samt Zeichenfläche, die Aufrufe zählt --------------------------------------------------------
-const calls = { fill: 0, stroke: 0, text: 0, bad: 0 };
-function ctx2d() {
-  const num = (...a) => a.every((x) => typeof x !== 'number' || Number.isFinite(x)) || calls.bad++;
-  const grad = { addColorStop: () => {} };
-  return new Proxy({}, {
-    get: (t, k) => {
-      if (k in t) return t[k];
-      if (k === 'fill') return () => calls.fill++;
-      if (k === 'fillRect') return (...a) => (num(...a), calls.fill++);
-      if (k === 'stroke' || k === 'strokeRect') return () => calls.stroke++;
-      if (k === 'fillText') return (s, ...a) => (num(...a), calls.text++);
-      if (k === 'createLinearGradient' || k === 'createRadialGradient') return (...a) => (num(...a), grad);
-      return (...a) => num(...a);
-    },
-    set: (t, k, v) => ((t[k] = v), true),
-  });
-}
-function node(tag) {
-  const n = { tag, kids: [], dataset: {}, style: {}, className: '', disabled: false, own: '', attrs: {} };
-  const has = (c) => n.className.split(/\s+/).includes(c);
-  n.classList = { contains: has, add: (c) => !has(c) && (n.className = (n.className + ' ' + c).trim()), remove: () => {}, toggle: () => {} };
-  n.appendChild = (c) => (n.kids.push(c), c);
-  n.append = (...cs) => cs.forEach((c) => n.kids.push(c));
-  Object.defineProperty(n, 'textContent', {
-    get: () => n.own + n.kids.map((c) => c.textContent || '').join(''),
-    set: (v) => {
-      n.own = String(v);
-      n.kids = [];
-    },
-  });
-  n.querySelector = () => null;
-  n.querySelectorAll = () => [];
-  n.addEventListener = n.removeEventListener = () => {};
-  n.setAttribute = (k, v) => (n.attrs[k] = v);
-  if (tag === 'canvas') {
-    const c = ctx2d();
-    n.getContext = () => c;
-  }
-  return n;
-}
-const all = (n) => [n, ...n.kids.flatMap(all)];
-globalThis.document = { createElement: node };
-globalThis.ResizeObserver = class {
-  observe() {}
-  disconnect() {}
-};
+// ein kleines DOM samt Zeichenfläche, die Aufrufe zählt (tools/lib/fakedom.mjs)
+import { calls, node, all, installDom } from './lib/fakedom.mjs';
+installDom();
 
 const { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_TEXT, sammlerwert } = await import('../src/data-sammlung.js');
 const { SHOP, UPGRADE_LIMITS, shopPrice } = await import('../src/data.js');

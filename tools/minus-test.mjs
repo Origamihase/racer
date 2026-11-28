@@ -233,7 +233,9 @@ const NB = ' ';
   const game = src('src/game/game.js');
   ok(!/nichts zu holen/.test(game + src('src/game/parts/ziel.js') + src('src/save.js')), 'Der Satz „im Minus gibt es nichts zu holen“ steht noch im Code');
   ok(!/Math\.max\(this\.money, 0\)/.test(game), 'Game.fine kappt noch am Kassenstand');
-  ok(!/Math\.max\(0, Math\.round\(\(save\.wallet/.test(src('src/save.js')), 'settleStream kappt das Guthaben noch bei null');
+  const deep = { ...DEFAULT_SAVE, wallet: 20, stats: { ...DEFAULT_SAVE.stats }, best: { ...DEFAULT_SAVE.best } };
+  settleStream(deep, { money: -70.5, distance: 100 });
+  ok(deep.wallet === -50.5, `settleStream kappt das Guthaben noch bei null: 20 € − 70,50 € → ${deep.wallet}`);
 }
 
 // --- 2. Im Minus ist der Shop zu ----------------------------------------------------------------------------------
