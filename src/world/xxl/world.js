@@ -8,17 +8,22 @@
 // - die Orte der Karte an ihren Ortsdurchfahrten aus dem Stadtbaukasten (towns.js): Häuser, Plätze, Brunnen, Menschen
 //   und Wahrzeichen, solange ein Stück ihres Abschnitts im Sichtbereich liegt,
 // - die Tafeln (signs.js nach signplan.js: Vorwegweiser, Entfernungstafeln, Ortstafeln …, alle Texte aus der Fahrt),
-// - der eine Boden (ground.js).
+// - die Brücken über Flüsse und Seen, wo die Karte den Weg über Wasser führt (bridges.js), mit Wasser und Ufern,
+// - der eine Boden (ground.js), mit Löchern über dem Wasser.
 // Jeder Zufall hängt an stabilen Schlüsseln der Abschnitte (Art, Knoten, Kante, Ort …), nie an IDs: ein neu
 // geplanter Zweig sieht genauso aus wie vorher.
 import * as THREE from 'three';
 import { Trip, J, R as rampR, dR as rampSlope } from '../../game/trip.js';
 import { hashString, mulberry32 } from '../../util.js';
 import { FramePool } from './frames.js';
-import { Ground, LAYER } from './ground.js';
+import { Ground, LAYER, HOLES } from './ground.js';
 import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H, crossSection, curveShift, linShift, stubOf } from './roadkit.js';
 import { Towns } from './towns.js';
-import { PropSet, PROP, addProp, forestSide, openSide, fieldSide, houseSide } from './forest.js';
+import { Bridges, bridgesOf, inWater } from './bridges.js';
+import { RiverBands, bandsOf, inBand } from './riverbands.js';
+import { PropSet, PROP, addProp, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
+import { sectionCover, coverKindAt } from './landcover.js';
+import { fieldsOf, inField } from './fieldplan.js';
 import { Junctions, closeLine } from './junction.js';
 import { Signs } from './signs.js';
 import { tableAt, tableS } from './signplan.js';
@@ -57,6 +62,7 @@ export class XxlWorld {
     this.scenery = scenery;
     scenery.keepOut = (x, s) => this.sceneryKeepOut(x, s);
     scenery.noCross = (s0, s1) => this.sceneryNoCross(s0, s1);
+    scenery.coverKind = (s, side) => this.sceneryCover(s, side);
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt
     scenery.gantryTexts = (s) => this.gantryTexts(s);
     this.ground = new Ground(this.root);
@@ -80,6 +86,15 @@ export class XxlWorld {
     this.arrival = new Arrival();
     // Orte und Brunnen aus dem Stadtbaukasten
     this.towns = new Towns(this.root);
+    // Brücken mit Wasser und Ufern (Materialien und Wasser des Stadtbaukastens)
+    this.bridges = new Bridges(this.towns.kit, this.root);
+    // Flüsse neben der Straße (riverbands.js), mit denselben Böschungen
+    this.bands = new RiverBands(this.towns.kit, this.bridges.bankMat, this.bridges.plugMat);
+    this.viewBands = []; // Flüsse neben der gezeichneten Autobahn (bandplan.js), für die Szenerie
+    this.holeList = [];
+    this.brSpans = [];
+    this.viewBridges = []; // Brücken der gezeichneten Autobahn (bridgeplan.js), für Szenerie und Road
+    this.roadSpans = []; // die Straßen der Welt je Rahmen [{frame, s0, s1}] (Bridges.update: Wasser endet davor)
     /**
      * Haken für das Spiel: baut den Brunnen eines Brunnenplatzes, fn({r, place, seed, heading}) → Object3D mit
      * Ursprung in der Mitte am Boden, Vorderseite +z (zum haltenden Wagen). Standard: der Hauptbrunnen des Orts aus
@@ -111,6 +126,8 @@ export class XxlWorld {
     for (const p of this.pieces.values()) this.dropPiece(p);
     this.pieces.clear();
     this.towns.reset();
+    this.bridges.reset();
+    this.bands.reset();
     this.trip = new Trip({ start });
     this.s = this.trip.s;
     this.arrival.reset();
@@ -172,10 +189,39 @@ export class XxlWorld {
     this.frames.byId.forEach(this.placeView);
     this.ground.update(s, wet);
     this.mats.setWet(wet);
-    this.towns.update(s, this.shear, time, wet);
+    this.towns.update(s, this.shear, time, wet, T.cur);
+    this.bridges.update(s, this.shear, this.roadSpans);
+    this.bands.update(s, this.shear, this.roadSpans);
+    this.ground.setHoles(this.towns.band, this.mergeHoles());
     this.updateRoad(s);
     this.junctions.update(s, wet);
     if (this.maskAutobahn !== this.maskOn) this.setMask(this.maskAutobahn);
+  }
+
+  /**
+   * Die Löcher der Brücken und der Flüsse neben der Straße zusammen, nach Nähe; die fernsten bleiben zu (eines hält
+   * der Fluss eines Orts frei). Was nicht alle seine Löcher bekommt, zeigt das Navi nicht (reachOf).
+   */
+  mergeHoles() {
+    const all = this.holeList;
+    all.length = 0;
+    for (const h of this.bridges.holes) all.push(h);
+    for (const h of this.bands.holes) all.push(h);
+    all.sort((p, q) => p.d - q.d);
+    // je Brücke bzw. Fluss alle seine Löcher oder keines: ein halb gelochter Fluss zeigte Wasser ohne Arme
+    const need = new Map();
+    for (const h of all) need.set(h.it, (need.get(h.it) || 0) + 1);
+    let free = HOLES - 1;
+    for (const [it, n] of need) {
+      it.holed = n <= free;
+      if (it.holed) free -= n;
+    }
+    let j = 0;
+    for (const h of all) if (h.it.holed) all[j++] = h;
+    all.length = j;
+    // ein Fluss ohne Loch bleibt ganz unsichtbar (seine Wiesen an den Ecken lägen sonst auf dem Boden)
+    this.bands.showHoled();
+    return all;
   }
 
   /**
@@ -231,6 +277,12 @@ export class XxlWorld {
       }
     }
     this.road.setZones(d0, t0, d1, t1, isFinite(v.s0) ? v.s0 - s : -1e6, isFinite(v.s1) ? v.s1 - s : 1e6);
+    // die Brücken der gezeichneten Autobahn: dort kein Bankett (die Kappen liegen darüber); die vor dem Auto zuerst
+    const br = this.brSpans;
+    br.length = 0;
+    for (const b of this.viewBridges) br.push([b.c0 - s, b.c1 - s]);
+    br.sort((p, q) => (p[1] < -20 ? 1e5 - p[1] : p[0]) - (q[1] < -20 ? 1e5 - q[1] : q[0]));
+    this.road.setBridges(br);
   }
 
   // --- Abgleich -----------------------------------------------------------------------------------------------
@@ -250,12 +302,16 @@ export class XxlWorld {
     want.clear();
     const signGroups = view ? [[view.secs, view.secs]] : [];
     this.towns.begin();
+    this.bridges.begin();
+    this.bands.begin();
+    const drawnSecs = new Set();
     eachPiece(
       T,
       view,
       (key, path, sec, prev, next, ch, forest) => {
         want.add(key);
         if (kitTown(sec)) this.towns.need(sec, path);
+        drawnSecs.add(sec);
         const p = this.pieces.get(key);
         if (!p) this.pieces.set(key, this.buildPiece(key, path, sec, prev, next, ch, forest));
         else {
@@ -273,6 +329,24 @@ export class XxlWorld {
       this.pieces.delete(key);
     }
     this.towns.sweep();
+    // Brücken: auf allen gezeichneten Straßen (fremde Wege eingeschlossen: ihr Wasser endet vor unserer Straße)
+    for (const sec of drawnSecs) {
+      this.bridges.need(sec, lo, hi);
+      this.bands.need(sec, lo, hi);
+    }
+    this.viewBridges = [];
+    this.viewBands = [];
+    if (view) {
+      for (const c of view.secs) {
+        if (c.kind !== 'ab') continue;
+        this.bridges.need(c, Math.max(lo, view.s0), Math.min(hi, view.s1), view.frame);
+        for (const b of bridgesOf(c)) if (b.c1 > view.s0 && b.c0 < view.s1) this.viewBridges.push(b);
+        this.bands.need(c, Math.max(lo, view.s0), Math.min(hi, view.s1), view.frame);
+        for (const b of bandsOf(c)) if (b.c1 > view.s0 && b.c0 < view.s1) this.viewBands.push(b);
+      }
+    }
+    this.bridges.sweep();
+    this.bands.sweep();
     // Tafeln (und ihre Stellen am Rand der gezeichneten Autobahn, an denen die Szenerie Platz lässt)
     this.signs.sync(T, signGroups, lo, hi + 400, hi);
     this.boards.length = 0;
@@ -302,6 +376,8 @@ export class XxlWorld {
     for (const p of this.pieces.values()) keep.add(p.frame);
     for (const id of this.junctions.frames()) keep.add(id);
     for (const id of this.signs.frames()) keep.add(id);
+    for (const id of this.bridges.frames()) keep.add(id);
+    for (const id of this.bands.frames()) keep.add(id);
     for (const id of keep) this.frames.acquire(id);
     // Road und Szenerie hängen in der Ansicht der gezeichneten Autobahn
     if (view) {
@@ -322,6 +398,18 @@ export class XxlWorld {
     }
     this.junctions.attach();
     this.signs.attach();
+    this.bridges.attach(this.frames);
+    this.bands.attach(this.frames);
+    // die Straßen je Rahmen für das Wasser der Brücken
+    // (aneinanderstoßende Stücke eines Rahmens zusammengefasst; eine Lücke bleibt Lücke, dort darf das Wasser hin)
+    const ps = [...this.pieces.values()].sort((p, q) => (p.frame < q.frame ? -1 : p.frame > q.frame ? 1 : p.a - q.a));
+    this.roadSpans = [];
+    let q = null;
+    for (const p of ps) {
+      if (q && q.frame === p.frame && p.a <= q.s1 + 1) q.s1 = Math.max(q.s1, p.b);
+      else this.roadSpans.push((q = { frame: p.frame, s0: p.a, s1: p.b }));
+    }
+    if (view) this.roadSpans.push({ frame: view.frame, s0: Math.max(view.s0, lo), s1: Math.min(view.s1, hi) });
     if (this.maskOn) this.setMask(true);
     if (this.afterSync) this.afterSync();
     // Bewuchs je Rahmen neu sammeln, wenn sich seine Stücke geändert haben
@@ -412,14 +500,27 @@ export class XxlWorld {
         const left = X.aL + off(s);
         return (e + left) / 2 + 1.5;
       },
-      // im Stummel und seinen Ecken wächst nichts (sein Ende verschwindet unten zwischen eigens gesetzten Bäumen)
+      // im Stummel und seinen Ecken wächst nichts (sein Ende verschwindet unten zwischen eigens gesetzten Bäumen), im
+      // Wasser und an den Ufern unter einer Brücke auch nicht
       blocked: (x, s, r) => {
+        if (wet.length && inWater(wet, x, s, r + 3)) return true;
+        // auf den Äckern wächst nichts (nur an ihren Rainen, siehe unten)
+        if (fields.length) {
+          const eR = ctx.edge(s, 1); // rechnet X für s
+          const side = x < (X.aL + X.aR) / 2 + off(s) ? -1 : 1;
+          const e = side > 0 ? eR : ctx.edge(s, -1);
+          if (inField(fields, side, side * (x - e), s, r)) return true;
+        }
+        if (banks.length && inBand(banks, x, s, r + 2)) return true;
         if (!st || x > Math.max(st.near, st.far)) return false;
         if (s > st.s - st.w / 2 - 3 - r && s < st.s + st.w / 2 + 3 + r && x > st.x1 - 9) return true;
         return s > st.a - 2 - r && s < st.b + 2 + r && x > Math.min(st.near, st.far) - st.R - 3 - r;
       },
     };
     const st = stubOf(sec, prev, next);
+    const fields = fieldsOf(sec);
+    const wet = bridgesOf(sec);
+    const banks = bandsOf(sec);
     const inForest = (a, b) => forest.filter((r) => r.s1 > a && r.s0 < b).map((r) => [Math.max(a, r.s0), Math.min(b, r.s1)]);
     const segs = [];
     let at = ch.a;
@@ -461,16 +562,37 @@ export class XxlWorld {
         else addProp(out, PROP.bench, x - 0.3, s1, 1, 1, 1, -Math.PI / 2, 0xffffff);
       }
     }
+    // Landschaft der Karte neben der Straße (landcover.js): Wald, Dorf, Acker, Wiese je Seite, wie das Navi sie zeigt
+    const base = sec.orig || sec;
+    const cover = !town && sec.kind !== 'ramp' && sec.kind !== 'auf' ? sectionCover(base) : null;
+    const alley = sec.kind === 'land' && rnd() < 0.4;
     for (const [a, b, wood] of kit ? [] : segs) {
       for (const side of [-1, 1]) {
         if (wood) forestSide(out, rnd, ctx, a, b, side, 22);
         else if (town) houseSide(out, rnd, ctx, a, b, side);
         else if (sec.kind === 'ramp' || sec.kind === 'auf') openSide(out, rnd, ctx, a, b, side, false);
-        else {
-          openSide(out, rnd, ctx, a, b, side, sec.kind === 'land' && rnd() < 0.4);
+        else if (cover) {
+          for (const [r0, r1, kind] of side < 0 ? cover.left : cover.right) {
+            const ra = Math.max(a, base.s0 + r0);
+            const rb = Math.min(b, base.s0 + r1);
+            if (rb - ra < 1) continue;
+            if (kind === 'wald') forestSide(out, rnd, ctx, ra, rb, side, 22);
+            else if (kind === 'dorf') hamletSide(out, rnd, ctx, ra, rb, side);
+            else if (kind === 'feld') {
+              openSide(out, rnd, ctx, ra, rb, side, alley);
+              fieldSide(out, rnd, ctx, ra, rb, side);
+            } else {
+              openSide(out, rnd, ctx, ra, rb, side, alley);
+              meadowSide(out, rnd, ctx, ra, rb, side);
+            }
+          }
+        } else {
+          openSide(out, rnd, ctx, a, b, side, alley);
           fieldSide(out, rnd, ctx, a, b, side);
         }
       }
+      // Hecken und Bäume an den Rainen zwischen den Äckern, eine Baumreihe dahinter
+      if (!wood && fields.length) fieldHedges(out, rnd, ctx, fields, a, b);
       // Lichtungen mit kleinen Freuden im Wald: ein Reh, ein Hochsitz, eine Bank
       if (wood && b - a > 120) {
         const s1 = a + 40 + rnd() * (b - a - 80);
@@ -489,6 +611,9 @@ export class XxlWorld {
   sceneryKeepOut(x, s) {
     const v = this.view;
     if (!v || s > v.s1 - 2 || s < v.s0 + 2) return true;
+    // Wasser und Ufer an den Brücken
+    if (this.viewBridges.length && inWater(this.viewBridges, x, s, 12)) return true;
+    if (this.viewBands.length && inBand(this.viewBands, x, s, 6)) return true;
     // Tafeln am Rand: davor, dahinter und dahinter im Grünen nichts (Bäume, Büsche, Häuser)
     if (x > AB_EDGE && x < AB_EDGE + 12) for (let i = 0; i < this.boards.length; i++) if (Math.abs(s - this.boards[i]) < 9) return true;
     for (let i = 0; i < this.zones.length; i++) {
@@ -499,10 +624,22 @@ export class XxlWorld {
     }
     return false;
   }
+  /** Landschaft der Karte neben der gezeichneten Autobahn bei s (landcover.js): Art, null (keine Daten) oder undefined (dort noch keine Strecke). */
+  sceneryCover(s, side) {
+    const v = this.view;
+    if (!v) return undefined;
+    for (const c of v.secs) {
+      if (s < c.s0 || s >= c.s1) continue;
+      const base = c.orig || c;
+      return coverKindAt(base, s - base.s0, side);
+    }
+    return undefined;
+  }
   /** true, wenn im Stück [s0, s1] keine Brücken, Schilderbrücken oder Wände stehen dürfen. */
   sceneryNoCross(s0, s1) {
     const v = this.view;
     if (!v || s1 > v.s1 - 60 || s0 < v.s0 + 60) return true;
+    for (const b of this.viewBridges) if (s1 > b.c0 - 80 && s0 < b.c1 + 80) return true;
     for (let i = 0; i < this.boards.length; i++) if (this.boards[i] > s0 && this.boards[i] < s1) return true;
     for (let i = 0; i < this.zones.length; i++) {
       const z = this.zones[i];
@@ -591,5 +728,31 @@ export class XxlWorld {
       view: v ? { role: v.role, frame: v.frame, s0: v.s0, s1: v.s1 } : null,
       pieces: this.pieces.size, frames: this.frames.byId.size, towns: this.towns.items.size,
     };
+  }
+}
+
+/**
+ * Hecken an den Rainen der Äcker (fieldplan.js) im Stück [a, b]: quer an jedem zweiten Ende eines Felds, dazu hinter
+ * tiefen Feldern eine lockere Baumreihe. Nur Büsche und Bäume aus forest.js; ctx.blocked hält sie von den Flächen fern.
+ */
+function fieldHedges(out, rnd, ctx, fields, a, b) {
+  for (const f of fields) {
+    const sh = f.s1 + 1.4;
+    if (sh >= a && sh < b && rnd() < 0.55) {
+      for (let d = f.d0 + 1; d < f.d1 - 1; d += 2.2 + rnd() * 0.8) {
+        const x = ctx.edge(sh, f.side) + f.side * d;
+        const k = 0.75 + rnd() * 0.45;
+        if (rnd() < 0.12) addProp(out, PROP.decid, x, sh + (rnd() - 0.5) * 0.6, k * 1.3, k * 1.35, k * 1.3, rnd() * 6.3, 0xffffff);
+        else addProp(out, PROP.bush, x, sh + (rnd() - 0.5) * 0.6, k * 1.1, k * (0.85 + rnd() * 0.3), k * 1.1, rnd() * 6.3, 0xffffff);
+      }
+    }
+    // Baumreihe hinter dem Feld
+    if (rnd() < 0.4) {
+      for (let s = Math.max(a, f.s0); s < Math.min(b, f.s1); s += 7 + rnd() * 6) {
+        const x = ctx.edge(s, f.side) + f.side * (f.d1 + 3 + rnd() * 2);
+        const k = 1.1 + rnd() * 0.4;
+        addProp(out, rnd() < 0.75 ? PROP.decid : PROP.conifer, x, s, k, k * (0.9 + rnd() * 0.2), k, rnd() * 6.3, 0xffffff);
+      }
+    }
   }
 }

@@ -2,6 +2,7 @@
 // Display und zwei weißen, abgerundeten Augen. Dreht sich beim Sprechen zum Fahrer.
 import * as THREE from 'three';
 import { damp, clamp } from '../util.js';
+import { LiveCanvas } from './livecanvas.js';
 
 const S = 256;
 
@@ -13,8 +14,9 @@ export class Nomi {
     this.canvas.width = S;
     this.canvas.height = S;
     this.ctx = this.canvas.getContext('2d');
-    this.tex = new THREE.CanvasTexture(this.canvas);
-    this.tex.colorSpace = THREE.SRGBColorSpace;
+    // das Gesicht ändert sich beim Blinzeln und Sprechen: über LiveCanvas auf die Grafikkarte (siehe dort)
+    this.upload = new LiveCanvas(this.canvas);
+    this.tex = this.upload.texture;
 
     const R = 0.066;
     const base = new THREE.Mesh(
@@ -92,7 +94,19 @@ export class Nomi {
     this.glanceTimer = dur;
   }
 
-  update(dt, t, driverYaw) {
+  /**
+   * Was das Bild zeigt, als Schlüssel: gleich → das letzte Bild gilt noch. null, solange es sich von selbst bewegt
+   * (Herz, Spirale, Sprechen).
+   */
+  drawKey() {
+    const m = this.mood;
+    if (m === 'love' || m === 'dizzy' || this.talk > 0.01) return null;
+    const blink = m === 'idle' || m === 'talk' ? Math.round(this.blink * 50) : 0;
+    return `${m}|${blink}|${Math.round(this.lookX * 34 * 4)}`;
+  }
+
+  /** visible: Cockpit zu sehen (sonst sieht OMI keiner, und die Leinwand bleibt, wie sie ist). */
+  update(dt, t, driverYaw, visible = true) {
     if (this.moodTimer > 0) {
       this.moodTimer -= dt;
       if (this.moodTimer <= 0) this.mood = 'idle';
@@ -120,11 +134,16 @@ export class Nomi {
     }
     this.blink = Math.max(0, this.blink - dt * 7);
 
-    // ~30 fps neu zeichnen
-    if (t - this.lastDraw > 1 / 30) {
+    // höchstens ~30-mal je Sekunde neu zeichnen, und nur, wenn man es sieht und sich etwas geändert hat (der
+    // Weichzeichner der Augen ist teuer)
+    if (visible && t - this.lastDraw > 1 / 30) {
       this.lastDraw = t;
-      this.draw(t);
-      this.tex.needsUpdate = true;
+      const key = this.drawKey();
+      if (key === null || key !== this.drawnKey) {
+        this.drawnKey = key;
+        this.draw(t);
+        this.upload.needsUpdate = true;
+      }
     }
   }
 

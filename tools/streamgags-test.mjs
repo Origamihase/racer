@@ -17,6 +17,7 @@ import { thanksGroups } from '../src/ui/abspann.js';
 import { UI } from '../src/ui/ui.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from '../src/world/xxl/schranke.js';
 import { places } from '../src/map/graph.js';
+import { WALTE, UEWAGEN, KNOELLCHEN, WISCHWASSER, INSELRADIO, ABBRUCH } from '../src/data-memes.js';
 import { STREET } from '../src/world/kit/layout.js';
 
 let fails = 0;
@@ -531,7 +532,7 @@ function fakeGame(secs, { gate = true } = {}) {
     standAt(g, town.s0 + u, 4);
     ok(g.gags.mitleid.n === 0, `Mitleidskauf ${why}`);
   }
-  for (const [what, set] of [['in einer Folge', (g) => (g.tv = { place: 165 })], ['beim Laden', (g) => (g.charging = {})], ['am Haltepunkt', (g) => (g.halt = {})], ['ohne Geld', (g) => (g.money = 1)], ['im Rollen', (g) => (g.player.speed = 0.6)]]) {
+  for (const [what, set] of [['in einer Folge', (g) => (g.tv = { place: 165 })], ['beim Laden', (g) => (g.charging = {})], ['am Haltepunkt', (g) => (g.halt = {})], ['ohne Geld', (g) => (g.money = 1)], ['mit Guthaben im Minus (−500 €, Kasse 100 €)', (g) => (g.save = { wallet: -500 })], ['im Rollen', (g) => (g.player.speed = 0.6)]]) {
     const { g, town } = mk();
     g.t = 100;
     g.player.s = town.s0 + 205;
@@ -539,8 +540,16 @@ function fakeGame(secs, { gate = true } = {}) {
     for (let i = 0; i < 40; i++) g.step(0.1);
     ok(g.gags.mitleid.n === 0, `Mitleidskauf ${what}`);
   }
+  // trägt die Kasse dieses Streams die Schulden ab, kauft er wieder (data.js canBuy: Guthaben samt Kasse)
+  {
+    const { g, town } = mk();
+    g.t = 100;
+    g.save = { wallet: -50 };
+    standAt(g, town.s0 + 207, 2);
+    ok(g.gags.mitleid.n === 1, 'Mitleidskauf mit 50 € Schulden und 100 € in der Kasse: nichts gekauft');
+  }
   ok(/if \(o\.gags\?\.mitleid\.n\) line\('Mitleidskäufe', fmtNum\(o\.gags\.mitleid\.n\) \+ ' · ' \+ fmtCent\(o\.gags\.mitleid\.sum\)\)/.test(read('src/ui/menus.js')), 'menus.js: die Statistik zählt die Mitleidskäufe nicht');
-  ok(read('src/data.js').includes("export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Mitleidskäufe'];"), 'data.js: Mitleidskäufe nicht bei den Abzügen');
+  ok(read('src/data.js').includes("export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Ladestrom', 'Mitleidskäufe'];"), 'data.js: Mitleidskäufe nicht bei den Abzügen');
   // ohne Plan des Orts (die Prüfstände) gibt es keine
   const sim = makeStream({ driver: DRIVERS.troedler, seed: 4, endless: true });
   sim.step(600);
@@ -588,6 +597,10 @@ function fakeGame(secs, { gate = true } = {}) {
   // kurz wie jeder Hinweis am Rand
   const longest = M.inhalt.map(([, w]) => `🎁 Mysterybox: ${w}`).sort((a, b) => chars(b) - chars(a))[0];
   ok(chars(longest) <= chars(LONGEST_NOTICE), `Mysterybox: „${longest}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
+  // die Hinweise der Memes (memes.js, stream.js) ebenso: mit der längsten Taste und dem höchsten Betrag
+  for (const t of [WALTE.tipp.replace('{taste}', 'Leertaste'), UEWAGEN.gesehen.replace('{taste}', 'Leertaste'), KNOELLCHEN.toast.replace('{betrag}', '100 €'), WISCHWASSER.voll, `📻 ${INSELRADIO.name}: ${INSELRADIO.gruss}`, `🎉 Sammelaktion geschafft: ${ABBRUCH.name}`]) {
+    ok(chars(t) <= chars(LONGEST_NOTICE), `Memes: „${t}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
+  }
   // den Witz erzählt der Schenker im Chat, gleich nach dem Auspacken
   {
     const sim = makeStream({ seed: 2 });
@@ -879,6 +892,69 @@ function fakeGame(secs, { gate = true } = {}) {
   const gags = a.log.chat.filter((m) => m.gag).length;
   ok(gags > 0, 'In 15 Minuten kein einziger Gag');
   console.log(`  Grundregel: 15 Minuten mit ${gags} Gag-Zeilen, sonst Zeile für Zeile derselbe Stream (${pa.length} Zeilen, ${a.tv} Folgen)`);
+}
+
+// --- Konfetti an der Scheibe (cockpit.js addConfetti) ----------------------------------------------------------------
+// Nach gut sechs Zielen ist die Scheibe voll (400 Schnipsel). Danach ersetzen neue Schnipsel die ältesten, statt dass
+// jede weitere Kanone und jedes Ziel ohne Konfetti bleibt; das Leeren beim Fahrtstart fängt wieder vorn an.
+{
+  const THREE = await import('three');
+  const { Cockpit } = await import('../src/cockpit/cockpit.js');
+  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.012, 0.008), new THREE.MeshBasicMaterial(), 400);
+  mesh.count = 0;
+  const ck = { confetti: mesh, confettiNext: 0, rigOnGlass: [] };
+  const at = (i) => mesh.instanceMatrix.array.slice(i * 16, i * 16 + 16).join();
+  for (let k = 0; k < 7; k++) Cockpit.prototype.addConfetti.call(ck, 70);
+  ok(mesh.count === 400, `Konfetti: ${mesh.count} Schnipsel nach 7 Zielen`);
+  const next = ck.confettiNext ?? 0;
+  const slots = Array.from({ length: 30 }, (_, i) => (next + i) % 400);
+  const before = slots.map(at);
+  Cockpit.prototype.addConfetti.call(ck, 30);
+  ok(mesh.count === 400 && slots.every((j, i) => at(j) !== before[i]), 'Konfetti: Bei voller Scheibe kommt nichts mehr dazu (die ältesten bleiben)');
+  ok(ck.confettiNext === (next + 30) % 400, `Konfetti: Ring steht bei ${ck.confettiNext} statt ${(next + 30) % 400}`);
+  Cockpit.prototype.clearConfetti.call(ck);
+  ok(mesh.count === 0 && ck.confettiNext === 0, 'Konfetti: Leeren setzt den Ring nicht zurück');
+}
+
+// --- 10d. OMI zeichnet nur, wenn man sie sieht und sich etwas ändert --------------------------------------------------
+{
+  const { Nomi } = await import('../src/cockpit/nomi.js');
+  let draws = 0;
+  const ctx = new Proxy({}, {
+    get: (t, k) => (k in t ? t[k] : k === 'clearRect' ? () => draws++ : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}),
+    set: (t, k, v) => ((t[k] = v), true),
+  });
+  const doc0 = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => ctx, width: 0, height: 0 }) };
+  const n = new Nomi();
+  globalThis.document = doc0;
+  const run = (sec, visible) => {
+    const d0 = draws;
+    const steps = Math.round(sec * 60);
+    for (let i = 0; i < steps; i++) n.update(1 / 60, (tt += 1 / 60), -0.16, visible);
+    return draws - d0;
+  };
+  let tt = 0;
+  n.nextBlink = 99; // kein Blinzeln dazwischen
+  run(2, true); // eingeschwungen
+  const hidden = run(3, false);
+  ok(hidden === 0, `OMI: in der Drohnenansicht ${hidden}-mal gezeichnet`);
+  const still = run(3, true);
+  ok(still <= 1, `OMI: ruhig im Cockpit ${still}-mal in 3 s gezeichnet (nichts hat sich geändert)`);
+  n.speak(1);
+  const talking = run(1, true);
+  ok(talking >= 25, `OMI: beim Sprechen nur ${talking}-mal in 1 s gezeichnet`);
+  run(2, true);
+  n.nextBlink = 0;
+  const blink = run(0.5, true);
+  ok(blink >= 3, `OMI: Blinzeln nur ${blink}-mal gezeichnet`);
+  n.setMood('love', 1);
+  ok(run(0.5, true) >= 12, 'OMI: das pochende Herz steht still');
+  n.setMood('happy', 5);
+  run(0.2, true);
+  ok(run(1, true) === 0, 'OMI: fröhliche Augen werden ohne Änderung neu gezeichnet');
+  ok(/visible: cockpitOn,/.test(read('src/main.js')) && /this\.nomi\.update\(dt, t, -0\.16, st\.visible !== false\)/.test(read('src/cockpit/cockpit.js')), 'OMI erfährt nicht, ob das Cockpit zu sehen ist');
+  console.log(`  OMI: unsichtbar ${hidden}, ruhig ${still} in 3 s, sprechend ${talking} in 1 s`);
 }
 
 console.log(fails ? `streamgags-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `streamgags-test: alle ${checks} Prüfungen bestanden`);

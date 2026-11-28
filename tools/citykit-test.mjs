@@ -28,6 +28,14 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const L = await import('../src/world/kit/layout.js');
+const BP = await import('../src/world/kit/brunnenpass.js');
+// der Name sagt den Brunnen: mit Figur oder als echter Brunnen nach dem Pass (Bergmannsbrunnen, Gerechtigkeitsbrunnen),
+// sonst nach der Art (Gänseliesel → Figur, Markt → Säule, Löwe → Löwen …)
+const nameFits = (place, kind) => {
+  const pass = BP.passOf(place);
+  const name = L.fountainName(place);
+  return pass.name ? name === pass.name && (pass.real || BP.FIG_NAMES[pass.fig] === name) : L.kindOfName(name) === kind;
+};
 const L_ = L;
 const dataPath = process.argv[2] ? pathToFileURL(resolve(process.argv[2])).href : new URL('../src/map/data.js', import.meta.url).href;
 // Die Kartendaten (src/map/data.js) kommen mit dem Karten-Paket; ohne sie den Pfad als erstes Argument angeben
@@ -83,7 +91,7 @@ function checkLayout(plan, where) {
   }
   plan.squares.forEach((q, i) => {
     const s = L.squares[i];
-    const tiles = plan.items.filter((it) => it.name === 'plaza' && it.x > s.x0 && it.x < s.x1 && it.z > s.z0 && it.z < s.z1);
+    const tiles = plan.items.filter((it) => it.name.startsWith('plaza') && it.x > s.x0 && it.x < s.x1 && it.z > s.z0 && it.z < s.z1);
     const hull = [Math.min(...tiles.map((t) => t.x - 4)), Math.max(...tiles.map((t) => t.x + 4)), Math.min(...tiles.map((t) => t.z - 4)), Math.max(...tiles.map((t) => t.z + 4))];
     ok(tiles.length && near(hull[0], s.x0) && near(hull[1], s.x1) && near(hull[2], s.z0) && near(hull[3], s.z1), `${where}: Platz ${i} im Lageplan ${[s.x0, s.x1, s.z0, s.z1]} statt Pflaster ${hull}`);
   });
@@ -132,7 +140,7 @@ for (const [key, name, lat, lon, cc, n, pop] of PLACES) {
         // Im Becken steht nichts
         const fb = box(plan.items.find((it) => it.fountain === f.id).fp);
         for (const it of plan.items) {
-          if (it.fountain === f.id || GROUND.has(it.name)) continue;
+          if (it.fountain === f.id || GROUND.has(it.name.split(':')[0])) continue;
           ok(!overlap(fb, box(it.fp), 0.05), `${where}: ${it.name} steht im Brunnen ${f.kind}`);
         }
         if (f === main) {
@@ -190,7 +198,7 @@ for (const size of SIZES) {
       ok(g.cam.pos[1] > 1.1 && g.cam.pos[1] < 1.5, `${where}: Kamerahöhe ${g.cam.pos[1]}`);
       // freie Sicht von der Kamera auf den Brunnen, nichts steht im Becken oder auf der Kamera
       for (const it of g.items) {
-        if (it.fountain === 0 || GROUND.has(it.name)) continue;
+        if (it.fountain === 0 || GROUND.has(it.name.split(':')[0])) continue;
         ok(!L.segHitsBox(g.cam.pos[0], g.cam.pos[2], g.cam.look[0], g.cam.look[2], it.fp, 0.1) || it.fp.h <= 0.95, `${where}: ${it.name} verstellt die Nahaufnahme`);
         ok(!overlap(fb, box(it.fp), 0.05), `${where}: ${it.name} steht im Brunnen`);
       }
@@ -215,8 +223,7 @@ for (const row of PLACES) {
   ok((city.info(kind).special === 'ursprung') === (place.name === 'Augsburg') && (city.info(kind).special === 'endgegner') === (place.name === 'Nürnberg'), `${place.name}: Sonderbrunnen ${kind}`);
   ok(ri >= 2.5 && ri <= L.ISLAND.max && L.FOUNTAIN_R[kind] + L.ISLAND.kerb <= ri + 1e-9, `${place.name}: ${kind} passt nicht auf die Insel (${ri} m)`);
   ok(L.goalKind(place) === kind, `${place.name}: Hauptbrunnen nicht reproduzierbar`);
-  // der Name sagt die Art (Gänseliesel → Figur, Markt → Säule, Löwe → Löwen …)
-  ok(L.kindOfName(L.fountainName(place)) === kind && L.goalName(place) === `${L.fountainName(place)}, ${place.name}`, `${place.name}: Name „${L.fountainName(place)}“ passt nicht zur Art ${kind}`);
+  ok(nameFits(place, kind) && L.goalName(place) === `${L.fountainName(place)}, ${place.name}`, `${place.name}: Name „${L.fountainName(place)}“ passt nicht zur Art ${kind}`);
 }
 // Abwechslung: viele Arten, und benachbarte Orte sehen selten gleich aus (die drei nächsten Orte jedes Orts)
 {
@@ -236,6 +243,101 @@ for (const row of PLACES) {
   ok(used >= 12 && same / pairs < 0.15, `Brunnen zu gleichförmig: ${used} Arten, ${(100 * same / pairs).toFixed(1)} % gleiche Nachbarn`);
   console.log(`Hauptbrunnen: ${used} Arten, ${new Set(all.map((p) => L.fountainName(p))).size} Namen; gleiche Art bei den drei nächsten Orten: ${(100 * same / pairs).toFixed(1)} %`);
 }
+// Jeder Ort sein eigener Brunnen (Besitzer, 27.11.2026: „Ist es möglich jeder Stadt ihren eigenen Brunnen zu geben?
+// Jede Stadt sollte individuell und einzigartig werden.“): kein Paar aus Art, Figur und Stein kommt zweimal vor, die
+// Figur passt zum Steckbrief (Zeche → Bergmann …), die echten Brunnen stehen, wo sie hingehören, Nachbarn meiden die
+// Figur des anderen, und jeder Pass lässt sich bauen (Figur und Stein gibt es).
+{
+  const { places: all } = await import('../src/map/graph.js');
+  const { FIGURES } = await import('../src/world/kit/brunnenfiguren.js');
+  const table = BP.allPasses();
+  const seen = new Map();
+  const figs = new Map();
+  let withFig = 0;
+  for (const p of all) {
+    const pass = table.get(p.key);
+    ok(pass && pass === BP.passOf(p) && pass.kind === L.goalKind(p), `${p.name}: kein fester Brunnenpass`);
+    if (!pass) continue;
+    ok(pass.fig === null || FIGURES[pass.fig], `${p.name}: Figur ${pass.fig} fehlt`);
+    ok(pass.stone in BP.STONES && BP.MATS.includes(pass.mat) && pass.crest.length === 2, `${p.name}: Pass unvollständig ${JSON.stringify(pass)}`);
+    if (L.SPECIAL[p.key]) continue;
+    const id = `${pass.kind}|${pass.fig}|${pass.stone}`;
+    ok(!seen.has(id), `${p.name}: Brunnen gleicht dem in ${seen.get(id)} (${id})`);
+    seen.set(id, p.name);
+    if (pass.fig) {
+      withFig++;
+      figs.set(pass.fig, (figs.get(pass.fig) ?? 0) + 1);
+    }
+  }
+  const real = (name) => table.get(all.find((p) => p.name === name).key);
+  ok(real('Frankfurt am Main').fig === 'justitia' && real('Brüssel').fig === 'manneken' && real('Genf').extra === 'hochstrahl' && real('Hanau').name === 'Märchenbrunnen', 'echte Brunnen fehlen');
+  ok(real('Ahlen').fig === 'bergmann', `Zechenstadt Ahlen ohne Bergmann: ${real('Ahlen').fig}`);
+  ok(real('Tokio').kind === 'fountainBamboo' && !['kaiser', 'justitia', 'madonna'].includes(real('Tokio').fig), 'Tokio: Figur passt nicht');
+  ok(!all.some((p) => table.get(p.key).fig === 'manneken' && p.name !== 'Brüssel'), 'Manneken Pis gibt es nur in Brüssel');
+  const top = Math.max(...figs.values());
+  ok(withFig >= all.length * 0.9 && figs.size >= 30 && top <= all.length * 0.12, `Figuren zu gleichförmig: ${withFig} mit Figur, ${figs.size} verschiedene, häufigste ${top}×`);
+  console.log(`Ortsbrunnen: ${seen.size} verschiedene (Art|Figur|Stein) bei ${all.length} Orten, ${withFig} mit Figur aus ${figs.size} Figuren (häufigste ${top}×)`);
+}
+// Nebenbrunnen (Besitzer, 27.11.2026: „Mehr Abwechslung ist immer gut.“): Trinkbrunnen, Teich und Wasserspiel haben
+// Spielarten mit derselben Grundfläche wie ihre Art; über die Orte kommt jede vor, Nachbarorte haben selten dieselbe.
+{
+  const { places: all } = await import('../src/map/graph.js');
+  const NB = await import('../src/world/kit/nebenbrunnen.js');
+  for (const [kind, list] of Object.entries(NB.EXTRA_VARIANTS)) {
+    const base = city.info(kind);
+    const seen = new Set();
+    list.forEach((v, i) => {
+      const name = NB.variantName(kind, i);
+      const info = city.info(name);
+      ok(info && info.r === base.r && info.w === base.w && info.d === base.d && info.title === v.t && NB.baseKind(name) === kind, `${name}: Grundfläche oder Titel weicht ab`);
+      // die Maße ohne Bau (für den Plan in Raten) sind die nach dem Bau
+      if (i) {
+        const built = city.fountains.geo(name).info;
+        ok(['w', 'd', 'h', 'r', 'title', 'water', 'size'].every((k) => built[k] === info[k]), `${name}: Maße ohne Bau ${JSON.stringify(info)} ≠ gebaut ${JSON.stringify(built)}`);
+      }
+    });
+    for (const p of all) seen.add(NB.extraVariant(p.key, kind, L.profileOf(p).looks.map(([l]) => l), L.hashKey));
+    ok(seen.size === list.length, `${kind}: nur ${seen.size} von ${list.length} Spielarten in den Orten`);
+  }
+  // im Plan steht die Spielart, die Art bleibt in plan.fountains
+  const p = all.find((q) => q.name === 'Frankfurt am Main');
+  const plan = city.planTown({ key: p.key, name: p.name, lat: p.lat, cc: p.cc, pop: p.pop }, { seed: 1, size: 'gross' });
+  const extras = plan.fountains.filter((f) => ['fountainDrink', 'fountainPond', 'fountainJets'].includes(f.kind) && !f.goal);
+  ok(extras.length > 0 && extras.every((f) => plan.items.some((it) => it.fountain === f.id && NB.baseKind(it.name) === f.kind && it.name === NB.extraVariant(p.key, f.kind, L.profileOf(p).looks.map(([l]) => l), L.hashKey))), 'Nebenbrunnen im Plan ohne ihre Spielart');
+  console.log(`Nebenbrunnen: ${Object.entries(NB.EXTRA_VARIANTS).map(([k, l]) => `${k} ${l.length} Spielarten`).join(', ')}; Frankfurt: ${extras.map((f) => f.title).join(', ')}`);
+}
+// Der Brunnen passt zum Ort (Besitzer, 27.11.2026: „Das Spiel braucht noch mehr Arten von Brunnen“): Jede Art des
+// Hauptbrunnens kommt aus den Brunnen seiner Bauweisen (layout.js STYLE_KINDS) oder dem allgemeinen Angebot seiner
+// Größe; im Ausland nie ein typisch deutscher (Gänseliesel, Frosch, Ziehbrunnen, Dorftrog); jede Art der dritten
+// Familie steht in mindestens einem Ort; Japan hat Bambus, die Alpen Holzbrunnen, die Platte Pilzbrunnen.
+{
+  const { places: all } = await import('../src/map/graph.js');
+  const GERMAN = new Set(['fountainGoose', 'fountainFrog', 'fountainWell', 'fountainTrough']);
+  const THIRD = ['fountainGothic', 'fountainPump', 'fountainSphere', 'fountainCascade', 'fountainObelisk', 'fountainPilz', 'fountainWood', 'fountainTempel', 'fountainWallace', 'fountainDolphin', 'fountainStar', 'fountainBamboo'];
+  const count = new Map();
+  const byLook = new Map();
+  for (const p of all) {
+    const k = L.goalKind(p);
+    count.set(k, (count.get(k) ?? 0) + 1);
+    const looks = L.profileOf(p).looks.map(([l]) => l);
+    for (const l of looks) {
+      if (!byLook.has(l)) byLook.set(l, new Set());
+      byLook.get(l).add(k);
+    }
+    if (k === 'fountainOrigin' || k === 'fountainBoss') continue;
+    const choices = L.fountainChoices(p).map(([c]) => c);
+    const own = ['Rom', 'Tokio', 'Osaka', 'Baden-Baden'].includes(p.key);
+    ok(own || choices.includes(k), `${p.name}: ${k} gehört weder zu seiner Bauweise noch zu seiner Größe`);
+    ok(L.FOUNTAIN_R[k] <= L.islandRadius(p) - L.ISLAND.kerb + 1e-9, `${p.name}: ${k} passt nicht auf seine Insel`);
+    if (p.cc !== 'DE') ok(!GERMAN.has(k) || looks.some((l) => L.STYLE_KINDS[l]?.includes(k)), `${p.name} (${p.cc}): deutscher Brunnen ${k} im Ausland`);
+  }
+  for (const k of THIRD) ok((count.get(k) ?? 0) >= 1, `Brunnenart ${k} steht in keinem Ort`);
+  for (const [look, k] of [['japanese', 'fountainBamboo'], ['alpine', 'fountainWood'], ['platte', 'fountainPilz'], ['nachkrieg', 'fountainPilz'], ['med', 'fountainDolphin'], ['haussmann', 'fountainObelisk'], ['kurort', 'fountainTempel'], ['fachwerk', 'fountainGothic'], ['american', 'fountainWallace']]) {
+    ok(byLook.get(look)?.has(k), `Bauweise ${look}: kein ${k}`);
+  }
+  ok(L.goalKind({ key: 'Tokio', name: 'Tokio', cc: 'JP', pop: 14000000, lat: 35.7, lon: 139.7 }) === 'fountainBamboo', 'Tokio hat keinen Bambusbrunnen');
+  console.log(`Brunnen nach Bauweise: ${THIRD.map((k) => k.slice(8) + ' ' + (count.get(k) ?? 0)).join(', ')}`);
+}
 
 // Orte in der XXL-Welt (src/world/xxl/towns.js): der Straßenbau baut Fahrbahn, Bordstein, Gehweg und die Insel des
 // Zielbrunnens, der Plan kennt sie. Für jeden Ort der Karte mit der Insel, wie der Straßenbau sie legt: genau ein
@@ -251,6 +353,24 @@ for (const row of PLACES) {
 // Park. Am Start (nur Erlensee hat dort den Supercharger) steht keine Popcorn-Maschine.
 const { places, townLen } = await import('../src/map/graph.js');
 const { townPlan, islandOf, naviLayout } = await import('../src/world/xxl/towns.js');
+const fans = { n: 0, ok: 0 };
+function fansFree(plan, where) {
+  if (!plan.squares[0]) return;
+  fans.n++;
+  const spot = L.fanSpot(plan, city.fanExt());
+  ok(spot, `${where}: kein Platz für die Fangruppe`);
+  if (!spot) return;
+  const e = city.fanExt();
+  const fb = [spot.x + e[0], spot.x + e[1], spot.z + e[2], spot.z + e[3]];
+  const bad = plan.items.filter((it) => it.fp && it.fp.h > 0.3 && !/^(pavement|plaza)/.test(it.name) && overlap(fb, box(it.fp), 0.05));
+  ok(!bad.length, `${where}: Fangruppe steht in ${bad.map((it) => it.name).join(', ')}`);
+  // und sie verstellt den Brunnen nicht: von jeder Stelle der Anfahrt aus frei zu sehen (layout.js viewPoints)
+  const f = plan.fountains[0];
+  const fp = { cx: (fb[0] + fb[1]) / 2, cz: (fb[2] + fb[3]) / 2, hw: (fb[1] - fb[0]) / 2, hd: (fb[3] - fb[2]) / 2, ang: 0 };
+  const hides = L.viewPoints(f).some(([x, z]) => L.segHitsBox(x, z, f.x, -f.u, fp, 0));
+  ok(!hides, `${where}: Fangruppe verstellt den Brunnen`);
+  if (!bad.length && !hides) fans.ok++;
+}
 const { squareOf, SIDE_VIEW } = await import('../src/world/xxl/plan.js');
 const { J } = await import('../src/game/trip.js');
 const { POST } = await import('../src/map/parks.js');
@@ -280,7 +400,7 @@ for (const p of places) {
   ok(side > 55 && side < 75 && main.x + isl.r < J.L0 - 1.2, `${where}: am Halt nicht im Seitenfenster (${side.toFixed(0)}°)`);
   const halt = L.sightBlockers(plan, main, [eye]);
   ok(halt.length === 0, `${where}: am Halt verstellt ${halt.map((i) => plan.items[i].name).join(', ')} den Brunnen`);
-  ok(L.goalName(p) === `${L.fountainName(p)}, ${p.name}` && L.kindOfName(L.fountainName(p)) === main.kind, `${where}: Navi-Ziel „${L.goalName(p)}“ ist nicht der Brunnen`);
+  ok(L.goalName(p) === `${L.fountainName(p)}, ${p.name}` && nameFits(p, main.kind), `${where}: Navi-Ziel „${L.goalName(p)}“ ist nicht der Brunnen`);
   ok(plan.fountains.slice(1).every((f) => Math.abs(f.u - isl.u) >= 40 && !f.special), `${where}: zweiter Brunnen neben dem Zielbrunnen`);
   const lay = plan.layout;
   ok(lay.goal && near(lay.goal.x, isl.x) && near(lay.goal.z, -isl.u) && lay.squares[lay.goal.square].kind === 'island' && lay.squares[lay.goal.square].fountain === 0, `${where}: Lageplan zeigt nicht auf die Insel`);
@@ -297,7 +417,7 @@ for (const p of places) {
     const lit = f.island ? Math.max(f.r, isl.r - L.ISLAND.kerb - L.ISLAND.ring) : f.r;
     ok(plan.items.some((it) => it.name.startsWith('lamp') && Math.hypot(it.x - f.x, it.z - f.z) <= lit + 6), `${where}: keine Laterne am Brunnen ${f.kind}`);
     const fb = box(plan.items.find((it) => it.fountain === f.id).fp);
-    for (const it of plan.items) if (it.fountain !== f.id && !GROUND.has(it.name)) ok(!overlap(fb, box(it.fp), 0.05), `${where}: ${it.name} steht im Brunnen ${f.kind}`);
+    for (const it of plan.items) if (it.fountain !== f.id && !GROUND.has(it.name.split(':')[0])) ok(!overlap(fb, box(it.fp), 0.05), `${where}: ${it.name} steht im Brunnen ${f.kind}`);
   }
   // linke Bordsteinkante: geweitet neben der Insel, sonst wie überall
   const kerbL = (u) => (u > isl.u0 && u < isl.u1 ? isl.kerb(u) : L.STREET.curbL);
@@ -353,6 +473,27 @@ for (const p of places) {
   const ns = naviLayout(first, { plan: sp });
   ok(naviLayout(first) === null && ns && near(ns.fountain.s, first.s0 + sm.u) && near(ns.fountain.x, sm.x), `${where}: am Start zeigt das Navi den Brunnen woanders`);
   ok(ns && ns.square.x - ns.square.r >= L.STREET.curbR - 0.01 && Math.hypot(ns.fountain.s - ns.square.s, ns.fountain.x - ns.square.x) + sm.r <= ns.square.r + 0.01, `${where}: am Start liegt der Platz des Navis nicht um den Brunnen rechts der Straße`);
+  // die Fangruppe am Brunnen steht frei: in keinem Café, keiner Laterne, keinem Kind, keiner Bank (am Start und am Ziel)
+  for (const [pl, what] of [[sp, 'am Start'], [plan, 'am Ziel']]) fansFree(pl, `${where} ${what}`);
+}
+// Die Fangruppe im gebauten Ort steht genau dort, wo fanSpot sie plant (Erlensee am Start)
+{
+  const p = places.find((q) => q.key === 'Erlensee');
+  const sec = { kind: 'stadt', place: p.i, s0: -300, s1: -300 + Math.max(townLen(p.pop), 500), start: true, spotS: 0 };
+  const plan = townPlan(city, sec);
+  const g = city.buildTown(plan, { lazy: true });
+  const fan = g.children.find((c) => c.name === 'fanGroup');
+  const spot = L.fanSpot(plan, city.fanExt());
+  ok(fan && spot && near(fan.position.x, spot.x, 1e-9) && near(fan.position.z, spot.z, 1e-9), 'Fangruppe in Erlensee nicht an ihrem geplanten Platz');
+  if (fan) {
+    fan.updateMatrixWorld(true);
+    const { Box3 } = await import('three');
+    const b = new Box3().setFromObject(fan);
+    const e = city.fanExt();
+    ok(near(b.min.x - fan.position.x, e[0], 1e-6) && near(b.max.z - fan.position.z, e[3], 1e-6), 'Fangruppe: ausgemessene Grundfläche passt nicht zur gebauten');
+  }
+  city.release(g);
+  console.log(`Fangruppe: frei an ${fans.ok} von ${fans.n} Brunnen (Erlensee bei x ${spot && spot.x.toFixed(1)}, u ${spot && (-spot.z).toFixed(1)})`);
 }
 ok(xxl.posts === xxl.towns && xxl.posts > 400, `Ladesäulen: ${xxl.posts} in ${xxl.towns} Orten`);
 
@@ -364,7 +505,8 @@ ok(xxl.posts === xxl.towns && xxl.posts > 400, `Ladesäulen: ${xxl.posts} in ${x
   const { chargeOf, rollPose, ROLL_T, CHARGE } = await import('../src/world/xxl/charge.js');
   // Maße des Wagens (models/tesla.js TESLA; das Modell selbst braucht WebGL): Spur, halbe Breite, halbe Länge
   const CAR = { track: 0.79, half: 0.93, front: 2.345 };
-  const p = places.find((q) => q.key === CHARGE.place);
+  // (Erlensee: dort beginnt der erste Stream, game/starts.js; die anderen Startorte haben denselben Park)
+  const p = places.find((q) => q.key === 'Erlensee');
   const len = townLen(p.pop);
   const info = city.info(CHARGE.kind);
   ok(near(info.bays[info.hero][0], CHARGE.bay[0], 1e-9) && near(info.bays[info.hero][1], CHARGE.bay[1], 1e-9) && near(info.posts[info.heroPost][0], CHARGE.post[0], 1e-9) && near(info.posts[info.heroPost][1], CHARGE.post[1], 1e-9) && info.w === 2 * CHARGE.half, 'Ladepark: Bucht oder Säule anders als im Baustein');
@@ -582,10 +724,30 @@ const { Towns } = await import('../src/world/xxl/towns.js');
   const u = towns.of(sec);
   ok(u && u.group.visible && u.group.pending === 0, 'XXL-Ort: mitten im Ort nicht sofort fertig');
   const textsBuilt = towns.kit.core.textMats.size;
+  // die Instanzen (Arme der Fangruppe) gehen mit: three.js gibt ihre Puffer nur beim dispose frei
+  const inst = [];
+  root.traverse((o) => o.isInstancedMesh && inst.push(o));
+  let instFreed = 0;
+  for (const o of inst) o.addEventListener('dispose', () => instFreed++);
+  const keep0 = towns.kit.core.textKeep.size;
+  const freed = [];
+  for (const m of towns.kit.core.textMats.values()) m.addEventListener('dispose', () => freed.push(m));
   towns.reset();
   ok(towns.items.size === 0 && root.children.length === 0, 'XXL-Ort: nach reset nicht leer');
   // abgeräumt gehen auch seine Schilder (Ortstafel, Wegweiser …), die niemand sonst nutzt
   ok(textsBuilt > texts0 && towns.kit.core.textMats.size === texts0, `XXL-Ort: Textmaterialien vor dem Ort ${texts0}, gebaut ${textsBuilt}, abgeräumt ${towns.kit.core.textMats.size}`);
+  ok(inst.length > 0 && instFreed === inst.length, `XXL-Ort: ${instFreed} von ${inst.length} InstancedMesh entsorgt`);
+  // … aber je Seite bleibt eins ohne Leinwand, sonst warfe three.js das Programm der Tafeln weg (Neuübersetzung im
+  // nächsten Ort, mitten in der Fahrt)
+  const kept = [...towns.kit.core.textKeep.values()];
+  ok(kept.length > 0 && kept.every((m) => !freed.includes(m) && m.map && !m.map.image), `XXL-Ort: kein Textmaterial hält das Programm (${kept.length} behalten)`);
+  ok(freed.length === textsBuilt - texts0 - (kept.length - keep0), `XXL-Ort: freigegeben ${freed.length}, gebaut ${textsBuilt - texts0}, neu behalten ${kept.length - keep0}`);
+  const keptBefore = kept.slice();
+  towns.begin();
+  towns.need(sec, null);
+  towns.update(S0 + 300, new Map([[7, { a: 0, b: 0 }]]), 0, 0);
+  towns.reset();
+  ok([...towns.kit.core.textKeep.values()].every((m, i) => m === keptBefore[i]) && towns.kit.core.textMats.size === texts0, 'XXL-Ort: beim zweiten Ort wächst der Vorrat der behaltenen Textmaterialien');
   xxl.parts = total;
 }
 
@@ -799,6 +961,48 @@ console.log(`Hauptbrunnen frei zu sehen ab: mindestens ${stats.sight.min} m, im 
 console.log('Lageplan gegen Meshes:', meshChecks.join(' · '));
 console.log('Rastanlagen:', restChecks.join(' · '));
 console.log(`Bausteine: ${blocks} Fassungen, Geometrie im Rahmen von info (Ursprung, w, d, h); ${terrainEdges.length} Gelände ohne offene Ränder`);
+// Wahrzeichen: Ihre Maße stehen in landmark-dims.js, der Ortsplan baut sie nicht (Frankfurt sonst 40–70 ms am Stück)
+{
+  const { createLandmarkKit } = await import('../src/world/kit/landmarks.js');
+  const fresh = createLandmarkKit(W);
+  const names = fresh.list('landmark');
+  const told = names.map((n) => fresh.info(n));
+  ok(names.every((n) => !fresh.built(n) && !fresh.built(n, true)), `Wahrzeichen: kit.info baut (${names.filter((n) => fresh.built(n)).join(', ')})`);
+  const stale = names.filter((n, i) => {
+    const { tris, ...built } = fresh.geo(n).info;
+    return JSON.stringify(Object.entries(built).sort()) !== JSON.stringify(Object.entries(told[i]).sort());
+  });
+  ok(!stale.length, `Wahrzeichen: Maße in landmark-dims.js passen nicht zum Bau (${stale.join(', ')}): node tools/landmark-dims.mjs`);
+  // ein Ort mit Wahrzeichen in Raten: planen und alle Fernfassungen bauen, ohne dass die nahe entsteht
+  const town = createCityKit(W);
+  const ffm = places.find((q) => q.name === 'Frankfurt am Main');
+  const plan = town.planTown(ffm, { len: townLen(ffm.pop), goal: 200 });
+  const marks = plan.items.filter((it) => town.landmarks.list('landmark').includes(it.name)).map((it) => it.name);
+  const g = town.buildTown(plan, { lazy: true });
+  while (g.pendingFar > 0) g.step();
+  ok(marks.length > 0 && marks.every((n) => town.landmarks.built(n, true) && !town.landmarks.built(n)), `Wahrzeichen: Plan und Ferne bauen schon die nahe Fassung (${marks.filter((n) => town.landmarks.built(n)).join(', ')})`);
+  while (g.step());
+  ok(marks.every((n) => town.landmarks.built(n)), 'Wahrzeichen: aus der Nähe fehlt die nahe Fassung');
+  // abgeräumt verlassen sie den Cache – aber erst, wenn kein anderes Stück mehr steht
+  const other = town.landmarks.build(marks[0]);
+  town.release(g);
+  ok(town.landmarks.built(marks[0]) && marks.slice(1).every((n) => !town.landmarks.built(n) && !town.landmarks.built(n, true)), `Wahrzeichen: nach dem Abräumen noch im Cache (${marks.filter((n) => town.landmarks.built(n) || town.landmarks.built(n, true)).join(', ')})`);
+  town.release(other);
+  ok(!town.landmarks.built(marks[0]) && !town.landmarks.built(marks[0], true), `Wahrzeichen: ${marks[0]} bleibt nach dem letzten Stück im Cache`);
+  // mit drehenden Teilen (Riesenrad, Mühle): auch die Teile gehen
+  let spun = "";
+  const spinner = town.landmarks.list('landmark').find((n) => town.landmarks.list('part').some((p) => p.startsWith(n + ':spin')));
+  if (spinner) {
+    const sg = town.landmarks.build(spinner);
+    const parts = town.landmarks.list('part').filter((p) => p.startsWith(spinner + ':spin'));
+    const builtParts = parts.filter((p) => town.landmarks.built(p));
+    town.release(sg);
+    spun = `${spinner} mit ${builtParts.length} drehenden Teilen`;
+    ok(builtParts.length > 0 && parts.every((p) => !town.landmarks.built(p)), `Wahrzeichen: drehende Teile von ${spinner} bleiben im Cache`);
+  }
+  console.log(`Wahrzeichen: ${names.length} mit Maßen ohne Bauen; Frankfurt in Raten (${marks.join(', ')}): nah erst bei der Anfahrt; abgeräumt aus dem Cache, auch ${spun}`);
+}
+
 console.log('Zielbrunnen-Arten:', Object.entries(goalKinds).map(([k, v]) => `${k} ${v}`).join(', '));
 console.log(`Orte in der XXL-Welt: ${xxl.towns} mit Insel und als Startort, ${xxl.houses} Häuser, ${xxl.fountains} Brunnen, je einer davon das Ziel auf der Insel, ${xxl.posts} Ladesäulen mit Popcorn-Maschine, am Halt im Seitenfenster bei ${xxl.side.map((d) => d.toFixed(1)).join('–')}°; Lebenslauf: ${xxl.parts} Teile in Schritten gebaut, starr im gescherten Rahmen; Plan in Raten: ${xxl.calls} Aufrufe für Hanau, derselbe Plan`);
 console.log('Hauptbrunnen der Orte (auf der Insel am Ziel):', Object.entries(islands).map(([k, v]) => `${k} ${v}`).join(', '));

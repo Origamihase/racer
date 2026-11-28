@@ -1,7 +1,7 @@
 // Menüs: Titel, Pause („Kappandramäßige Zusammenfassung“), Abspann, Shop, Steuerung,
 // Einstellungen, „Über das Spiel“ und die große Karte (src/ui/mapscreen.js). Alles per Maus, Tastatur (Pfeile + Enter + Esc) und Gamepad.
-import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, MEGAFON_ERSTATTET, STREAM_GEBUCHT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice } from '../data.js';
-import { fmtNum, fmtCent, fmtEuro, fmtSpan } from '../util.js';
+import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK } from '../data.js';
+import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
 import { renderDriveSettings, driveSettings } from './drive-settings.js';
 import { MapScreen, visitLine } from './mapscreen.js';
@@ -15,6 +15,7 @@ import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
 import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken } from './fullscreen.js';
 import { controlRows, keysOf, padOf } from './controls.js';
 import { thanksGroups } from './abspann.js';
+import { nextStart, startName } from '../game/starts.js';
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -55,6 +56,8 @@ const REASONS = {
   quit: { title: 'Stream beendet', sub: 'Mini Adam hat den Stream vorzeitig beendet.' },
   // niemand hat nach einer Folge geboten (game.js streamOver)
   stream: { title: 'Keine Gebote mehr', sub: 'Nach der letzten Folge wollte niemand mehr bieten – der Chat sagt Gute Nacht.' },
+  // die Sammelaktion Streamabbruch ist voll (game/memes.js, Moseltour 13.02.2021)
+  abbruch: { title: 'Reicht für heute', sub: 'Technik kaputt, dunkel, kalt: Der Chat hat für den Streamabbruch gesammelt. Gute Nacht!' },
 };
 
 // Zeilen der Abrechnung: erst alles, was das Publikum gegeben hat (Reihenfolge wie in INCOME), ganz unten die Abzüge
@@ -99,9 +102,10 @@ export class Menus {
       this.action(b.dataset.action, b);
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
-    // Vollbild an oder aus (Knopf, Taste F oder Esc): die Knöpfe sagen, was ein Klick jetzt tut
+    // Vollbild an oder aus (Knopf, Taste F oder Esc): die Knöpfe sagen, was ein Klick jetzt tut. Nur die Vollbild-Knöpfe:
+    // das Radio in der Pause trägt fs-btn nur für sein Aussehen und behält seine Aufschrift
     onFullscreenChange(() => {
-      for (const b of this.root.querySelectorAll('.fs-btn')) b.textContent = fullscreenLabel();
+      for (const b of this.root.querySelectorAll('.fs-btn[data-action="vollbild"]')) b.textContent = fullscreenLabel();
     });
   }
 
@@ -356,11 +360,14 @@ export class Menus {
     button(menu, 'ℹ️  Über das Spiel', 'about');
     feedbackLink(menu);
     const stats = el('div', 'title-stats', card);
-    el('span', '', stats, '💶 ' + fmtCent(d.wallet) + ' Guthaben');
+    // im Minus mit Minuszeichen und in der Farbe der Abzüge (Schäden und Bußgelder dürfen es unter null ziehen)
+    el('span', kontoMinus(d.wallet) ? 'minus' : '', stats, '💶 ' + fmtKonto(d.wallet) + ' Guthaben');
     // Rekord und Summe in Reisekilometern, dazu die besuchten Orte (dieselbe Zahl wie auf der großen Karte)
     el('span', '', stats, '🏆 Rekord ' + fmtOdo((d.best.reise || 0) / 1000));
     el('span', '', stats, '🛣️ ' + fmtOdo(d.stats.reiseKm || 0) + ' gesamt');
     el('span', '', stats, '❤️ ' + visitLine(d.visits));
+    // wo der nächste Stream beginnt (game/starts.js; dort steht der Wagen schon im Ladepark)
+    el('span', '', stats, '📍 Start ' + startName(nextStart(d.start)));
     // das gekaufte Megafon ist erstattet worden (save.js refundMegafon): die Zeile steht bis zum ersten Besuch im Shop
     if (d.megafonNote) el('p', 'refund-note', card, MEGAFON_ERSTATTET(fmtEuro(d.megafonNote)));
     // der letzte Stream endete ohne Abspann (Seite zu, Absturz): Er ist gebucht, bis zur nächsten Fahrt steht es hier
@@ -382,16 +389,19 @@ export class Menus {
     el('h2', '', head, '⏸ Pause');
     const tools = el('div', 'pause-tools', head);
     feedbackLink(tools);
+    // das Autoradio (Taste R): ein Klick schaltet weiter, aus → JAM FM → Bayern 1 → aus
+    if (this.h?.radioLabel) button(tools, this.h.radioLabel(), 'radio', 'fs-btn radio-btn');
     if (canFullscreen()) button(tools, fullscreenLabel(), 'vollbild', 'fs-btn');
     el('p', 'sub', card, 'Kappandramäßige Zusammenfassung für alle, die gerade erst reingekommen sind:');
     const grid = el('div', 'summary-grid', card);
-    const item = (k, v) => {
+    const item = (k, v, cls = '') => {
       const r = el('div', 'sum', grid);
       el('span', 'k', r, k);
-      el('span', 'v', r, v);
+      el('span', cls ? 'v ' + cls : 'v', r, v);
     };
     item('Strecke', fmtOdo(g.odometer / 1000));
-    item('Einnahmen dieser Fahrt', signedCent(g.money).replace(/^\+/, ''));
+    // im Minus mit Minuszeichen in der Farbe der Abzüge wie die Posten der Kasse darunter (nie „−0,00 €“)
+    item('Einnahmen dieser Fahrt', fmtKonto(g.money), kontoMinus(g.money) ? 'minus' : '');
     // ein echter Ort – oder, zwischen Ankunft und erstem Gebot der Runde, was gerade gilt (WorldNavi.label)
     item('Navi-Ziel', g.navi.label);
     item('Navi-Gebote', fmtNum(g.stats.naviChanges));
@@ -435,11 +445,15 @@ export class Menus {
     el('span', 'lbl', dist, o.newRecord ? '🏆 Neuer Rekord!' : 'Rekord: ' + strecke(o.best));
     const mon = el('div', 'over-money' + (o.money < 0 ? ' minus' : ''), big);
     el('span', 'num', mon, signedCent(o.money));
-    el('span', 'lbl', mon, 'Guthaben · jetzt ' + fmtCent(o.wallet));
+    const now = el('span', 'lbl', mon, 'Guthaben · jetzt ');
+    el('span', 'konto' + (kontoMinus(o.wallet) ? ' minus' : ''), now, fmtKonto(o.wallet));
     const menu = el('div', 'menu row over-menu', card);
     button(menu, '↻ Nochmal fahren', 'restart', 'primary');
     button(menu, '🛒 Shop', 'shop');
     button(menu, '🏠 Hauptmenü', 'menu');
+    // Vollbild wie im Titel und in der Pause: Der Knopf sagt, was ein Klick jetzt tut („Vollbild“ / „Vollbild beenden“),
+    // und wechselt mit jedem fullscreenchange (onFullscreenChange oben, auch nach Esc oder Taste F)
+    if (canFullscreen()) button(menu, fullscreenLabel(), 'vollbild', 'fs-btn');
     // die Route des Tages auf der Karte, daneben die Summen
     this.routeObs?.disconnect();
     this.quoteObs?.disconnect();
@@ -451,8 +465,10 @@ export class Menus {
     el('h3', '', left, 'Abrechnung');
     for (const [k, v] of breakdownRows(o.breakdown)) {
       const row = el('div', 'bd' + (v < 0 ? ' minus' : ''), left);
-      // die Schäden mit ihrer Zahl: „Schäden (2 Rempler · 1 Kratzer)“
-      const count = k === 'Schäden' && o.damage ? damageCount(o.damage.hits, o.damage.marks) : '';
+      // die Schäden mit ihrer Zahl: „Schäden (2 Rempler · 1 Kratzer)“, der Ladestrom mit dem Preis der Säulen:
+      // „Ladestrom (1 Ladestopp · 71,3 kWh à 0,52 €/kWh)“
+      const count = k === 'Schäden' && o.damage ? damageCount(o.damage.hits, o.damage.marks, o.damage.front || 0)
+        : k === 'Ladestrom' && o.laden && o.laden.n ? ladeCount(o.laden.n, o.laden.kwh, ladePreisText(o.laden)) : '';
       el('span', '', row, count ? `${k} (${count})` : k);
       el('span', '', row, (v < 0 ? '−' : '+') + fmtCent(Math.abs(v)));
     }
@@ -477,6 +493,11 @@ export class Menus {
     // die Running Gags (game/gags.js); der Verein steht weder hier noch im Abspann (Eigentümer, 24.11.2026)
     if (o.gags?.mitleid.n) line('Mitleidskäufe', fmtNum(o.gags.mitleid.n) + ' · ' + fmtCent(o.gags.mitleid.sum));
     line('Wischer: gezuckt / gewischt', fmtNum(st.twitches) + ' / ' + fmtNum(st.wipes));
+    // die Memes aus Wiki, Medien und Podcast (game/memes.js): nur, was es in diesem Stream gab
+    const M = o.memes;
+    if (M?.zooms) line('Zooms gezählt', fmtNum(M.zooms));
+    if (M?.tv) line('Kurz im Fernsehen', M.tv === 1 ? 'einmal' : fmtNum(M.tv) + '-mal');
+    if (M?.walte) line('Walte gefunden', M.walte === 1 ? 'einmal' : fmtNum(M.walte) + '-mal');
     line('Sendezeit', fmtSpan(o.air) + ' (bis ' + o.clock + ' Uhr)');
     const beruf = el('div', 'beruf', right);
     el('div', 'beruf-k', beruf, 'Erlogene Berufsbezeichnung des Tages');
@@ -503,15 +524,20 @@ export class Menus {
     // die Leute des Streams, mit ausgedachten Berufen, und die BrunnenTV-Folgen der Reise
     const folgen = st.brunnenTV === 1 ? '1 Folge' : fmtNum(st.brunnenTV || 0) + ' Folgen';
     for (const [k, v, wide] of ABSPANN_REISE) if (st.brunnenTV || !v.includes('{folgen}')) credit(crew, k, [fillTemplate(v, { folgen })], wide === 'wide');
-    // Wie im echten Abspann danach die Unterstützenden, alle mit Namen: die größte Spende, dann je Art (src/ui/abspann.js)
+    // Trier, 2021 zweimal verfehlt (game/memes.js): Kam Mini Adam diesmal an, steht es hier
+    if (o.memes?.trier) credit(crew, 'Trier', ['endlich erreicht 🍷'], true);
+    // eine stille Zeile (Stuttgarter Zeitung, 20.10.2026: mobile Streams seit 2013)
+    el('p', 'seit2013', card, SEIT_2013);
+    // Wie im echten Abspann danach die Unterstützenden, alle mit Namen, je Art (src/ui/abspann.js); eine eigene Zeile
+    // „Größte Spende“ gibt es nicht mehr (Besitzer, 25.11.: „Den Punkt sollte es auch gar nicht mehr geben“), die Spender
+    // stehen nach ihrer Summe sortiert unter „Spenden“
     // jeder, der gespendet, geboten, Abos verschenkt hat, neu VIP wurde oder geraidet hat – die Karte scrollt, so weit es
     // nötig ist
     const F = o.fans;
     const groups = thanksGroups(F);
-    if (F?.top || groups.length) {
+    if (groups.length) {
       const thanks = el('div', 'crew thanks', card);
       el('h3', '', thanks, 'Danke an');
-      if (F.top) credit(thanks, 'Größte Spende', [`${nameBreak(F.top.name)} (${fmtCent(F.top.amount)})`]);
       for (const g of groups) {
         const box = el('div', 'crew-row wide thanks-group', thanks);
         box.dataset.group = g.id;
@@ -549,7 +575,7 @@ export class Menus {
       el('i', 'lg-' + cls, e, mark);
       e.append(text);
     };
-    lg('start', '', 'Start Erlensee');
+    lg('start', '', places[R.home] ? 'Start ' + places[R.home].name : 'Start');
     lg('tv', '1', 'BrunnenTV-Folge');
     lg('park', '', 'Ladestopp');
     const tv = R.marks.filter((m) => m.type === 'brunnen');
@@ -562,11 +588,13 @@ export class Menus {
       el('span', 'rt-v', r, v);
       el('span', 'rt-k', r, k);
     };
+    // Besitzer, 25.11.: Die Einnahmen stehen schon groß oben auf der Karte, eine zweite Kachel dafür entfällt. „Brunnen
+    // besucht“ und „BrunnenTV-Folgen“ zeigten fast immer dieselbe Zahl (jede Folge spielt an einem Brunnen) – eine Kachel;
+    // nur wenn ein Brunnen zwei Folgen bekam, sagt sie, an wie vielen Brunnen es waren
     item('🛣️', fmtOdo(R.km), 'gefahren');
-    item('⛲', fmtNum(towns), 'Brunnen besucht');
-    item('📺', fmtNum(tv.length), tv.length === 1 ? 'BrunnenTV-Folge' : 'BrunnenTV-Folgen');
+    const folgen = tv.length === 1 ? 'BrunnenTV-Folge' : 'BrunnenTV-Folgen';
+    item('📺', fmtNum(tv.length), towns < tv.length ? `${folgen} an ${fmtNum(towns)} Brunnen` : folgen);
     item('🔌', fmtNum(stops), stops === 1 ? 'Ladestopp' : 'Ladestopps');
-    item('💶', signedCent(o.money), 'eingenommen');
     const draw = () => {
       const w = Math.round(wrap.clientWidth);
       const h = Math.round(wrap.clientHeight);
@@ -647,9 +675,12 @@ export class Menus {
     const card = el('div', 'card shop-card', s);
     const head = el('div', 'shop-head', card);
     el('h2', '', head, '🛒 Shop');
-    el('div', 'wallet', head, '💶 ' + fmtCent(d.wallet));
+    el('div', 'wallet' + (kontoMinus(d.wallet) ? ' minus' : ''), head, '💶 ' + fmtKonto(d.wallet));
     el('p', 'sub', card, 'Upgrades für den schwarzen Model 3 Long Range AWD. Bezahlt wird mit den Stream-Einnahmen: Spenden, Abos, Navi-Gebote.');
     if (d.refund) el('p', 'refund-note', card, MEGAFON_ERSTATTET(fmtEuro(d.refund)));
+    // im Minus ist der Shop zu: der Grund oben, jeder Kauf-Knopf gesperrt (Spielen und Laden gehen weiter)
+    const locked = shopLocked(d.wallet);
+    if (locked) el('p', 'shop-lock', card, SHOP_LOCK);
     const grid = el('div', 'shop-grid', card);
     for (const it of SHOP) {
       const lvl = d.upgrades[it.id] || 0;
@@ -674,9 +705,10 @@ export class Menus {
           el('span', 'shop-code-tag', code, `Code ${it.code.name} −${it.code.off}\u00a0%`);
           el('s', '', code, fmtEuro(it.prices[lvl]));
         }
-        const ok = d.wallet >= price;
-        // reicht das Guthaben nicht, steht da, wie viel noch fehlt
-        const b = button(c, ok ? 'Kaufen · ' + fmtEuro(price) : fmtEuro(price) + ' · fehlt noch ' + fmtCent(price - d.wallet), 'buy', ok ? 'buy' : 'buy poor');
+        const ok = canBuy(d.wallet, price);
+        // reicht das Guthaben nicht, steht da, wie viel noch fehlt; im Minus nur der Preis mit dem Schloss
+        const label = ok ? 'Kaufen · ' + fmtEuro(price) : locked ? '🔒 Gesperrt · ' + fmtEuro(price) : fmtEuro(price) + ' · fehlt noch ' + fmtCent(price - d.wallet);
+        const b = button(c, label, 'buy', ok ? 'buy' : 'buy poor');
         b.dataset.id = it.id;
         if (!ok) b.disabled = true;
       } else el('div', 'maxed-tag', c, 'Ausgebaut ✔');
@@ -753,6 +785,16 @@ export class Menus {
     range.step = '0.05';
     range.value = String(d.volume);
     range.addEventListener('input', () => this.h.setting('volume', parseFloat(range.value)));
+    // das Autoradio (Taste R) für sich: leiser oder lauter als der Rest
+    const radioRow = el('div', 'set-row', list);
+    el('span', '', radioRow, '📻 Radio');
+    const radio = el('input', 'range', radioRow);
+    radio.type = 'range';
+    radio.min = '0';
+    radio.max = '1';
+    radio.step = '0.05';
+    radio.value = String(d.radioVolume ?? 0.5);
+    radio.addEventListener('input', () => this.h.setting('radioVolume', parseFloat(radio.value)));
     const qr = el('div', 'set-row', list);
     el('span', '', qr, 'Grafik');
     const qs = el('div', 'seg', qr);
@@ -783,7 +825,7 @@ export class Menus {
     const card = el('div', 'card about-card', s);
     el('h2', '', card, 'ℹ️ Über das Spiel');
     const p = (t) => el('p', '', card, t);
-    p(`„${GAME_NAME}“ ist ein liebevolles, nicht-kommerzielles Fan-Spiel rund um SkylineTV LIVE. Mini Adam – der Plüsch-Adam mit Kappe, Bart und LIVE-Shirt – fährt den schwarzen Tesla Model 3 Long Range AWD mit 75-kWh-Akku vom Supercharger in Erlensee über echte Autobahnen, Landstraßen und Ortsdurchfahrten, während der Chat das Navi fernsteuert.`);
+    p(`„${GAME_NAME}“ ist ein liebevolles, nicht-kommerzielles Fan-Spiel rund um SkylineTV LIVE. Mini Adam – der Plüsch-Adam mit Kappe, Bart und LIVE-Shirt – fährt den schwarzen Tesla Model 3 Long Range AWD mit 75-kWh-Akku vom Supercharger in Erlensee (und jeden weiteren Stream von einem anderen Ort) über echte Autobahnen, Landstraßen und Ortsdurchfahrten, während der Chat das Navi fernsteuert.`);
     p('Jedes Navi-Ziel ist der Hauptbrunnen eines echten Orts, und jedes Gebot legt mindestens einen Zehner drauf. Steht Mini Adam am Brunnen, bevor wieder jemand überbietet, kurbelt er das Fenster herunter und macht mit dem Megafon BrunnenTV aus dem Auto – jede Folge kommt ins Album. Geladen wird in den Ladeparks an den Ausfahrten.');
     p('Fast alle Witze stammen aus dem SkylineTV LIVE Wiki: die freigeschaltete linke Spur, das Navi-Bieten, BrunnenTV mit Herrn Schönnbrun, Elsa, die Polizei Gifhorn, Meister Pünktlich (kommt gleich), Walte, die Farbe der Bank, Rahmen aus dem Live-Bereich, Sprachdurchsagen von Fräulein Kassandra und Brüll-William, das Sprachstudio in Mini Adams Ohr, Bananensaft statt Koriander, „You had 5 Jobs“ und die erlogenen Berufsbezeichnungen im Abspann.');
     p('Geld gibt es wie im echten Stream nur vom Publikum: Spenden, Ortsspenden, Abos, VIPs und Navi-Gebote. Wie der Chat gerade gelaunt ist, steht nirgends – das Sprachstudio sagt es Mini Adam ins Ohr.');

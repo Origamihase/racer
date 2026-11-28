@@ -3,6 +3,8 @@
 // und Wahrzeichen am Rand (Brunnen für BrunnenTV, Elsa).
 // Die Welt ist in 100-m-Segmente geteilt, die vor dem Spieler neu gebaut werden.
 import * as THREE from 'three';
+import { FAR_LAYER } from './farshadow.js';
+import { windGeo, windMaterials } from './wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
 import {
@@ -15,11 +17,30 @@ import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
 import { dropInGeo } from './kit/nature.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
+import { bakenBetween } from './baustelle-plan.js';
+import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
+import { CROPS } from './xxl/fieldplan.js';
+import { LAYER } from './xxl/ground.js';
+import { ROW, RowCull, cullByRows } from './rowcull.js';
 
 export const SEG = 100;
+// Äcker neben der Autobahn (XXL, wo die Karte Ackerland zeigt): Felder in Zellen längs der Strecke (Länge FC.len mit
+// festem Zufall, über Abschnittsgrenzen hinweg), zwei Reihen tief, ab x0 von der Fahrbahnmitte; Raine dazwischen
+const FC = { len: 140, jit: 0.4, rain: 3, x0: [37, 19], depth: [55, 130], quads: 900 };
+const fhash = (i, j) => {
+  let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(j + 0x632be5ab, 0xc2b2ae35);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+};
+/** Grenze der Feldzelle i (Strecke s). */
+const fcEdge = (i) => i * FC.len + (fhash(i, 7) - 0.5) * FC.jit * FC.len;
 const AHEAD = 17;
 const BEHIND = 2;
 const NSLOTS = AHEAD + BEHIND + 1;
+// Reihen der Instanzen je Abschnitt (rowcull.js)
+const SUB = Math.round(SEG / ROW);
+// leerer Platz im Vorrat der Bäume und Häuser (Größe 0)
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 
 // Elsa-Statue: aus Mini Adams Sicht deckt der Innenspiegel rechts oben etwa 17–41° ab. Nah hinter der
 // Leitplanke (der Sockel bleibt gut einen halben Meter hinter den Leitpfosten) und etwas größer als früher
@@ -33,7 +54,8 @@ const LANDMARK_OFFSET = 75;
 // draußen), Blitzer, Tempo-Schild (zwei Pfosten: rechts und am Mittelstreifen)
 const FOUNTAIN_X = ROAD.right + 9;
 const LANDMARK_X = [FOUNTAIN_X, ELSA_STATUE.x, ELSA_FAR.x];
-const REQUEST_X = { brunnen: [FOUNTAIN_X], elsa: [ELSA_STATUE.x, ELSA_FAR.x], blitzer: [ROAD.right + 1.6], speed: [ROAD.right + 1.3, MEDIAN_X] };
+const UEWAGEN_X = ROAD.right + 4.5; // Übertragungswagen (Memes): gleich hinter der Leitplanke
+const REQUEST_X = { uewagen: [UEWAGEN_X], brunnen: [FOUNTAIN_X], elsa: [ELSA_STATUE.x, ELSA_FAR.x], blitzer: [ROAD.right + 1.6], speed: [ROAD.right + 1.3, MEDIAN_X], bauSchild: [ROAD.right + 1.3, MEDIAN_X] };
 const WAVE_T = 2.6; // so lange winkt Elsa zurück (s)
 
 // Bildseiten von Schildern, Tafeln und Fenstern vor einer Fläche: Die Tiefenauflösung reicht in 450 m
@@ -46,7 +68,7 @@ const FRONT = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits
 const WALL_X = ROAD.right + 2.35;
 // Vor Wahrzeichen rechts der Fahrbahn bleibt die Wand offen: ab 140 m davor, damit man sie aus dem Cockpit schon
 // aus ≈ 250 m sieht, bis 25 m dahinter. Kürzere Reststücke als 20 m entfallen.
-const WALL_GAP = new Set(['brunnen', 'elsa']);
+const WALL_GAP = new Set(['brunnen', 'elsa', 'uewagen']);
 const GAP_BEFORE = 140;
 const GAP_AFTER = 25;
 const WALL_MIN = 20;
@@ -168,11 +190,16 @@ export class Scenery {
       glassBlue: W.std({ color: 0x5f7fa3, metalness: 0.8, roughness: 0.15, envMapIntensity: 1.2 }),
     };
     this.mats.grass.color = GRASS_TINT;
+    this.mats.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
     // Gebiete anderer Straßen (Keil an Knotenpunkten, vor dem Anfang und hinter dem Ende der Autobahn) bleiben frei
     // (setzt die Welt). keepOut(x, s) → true: dort steht nichts · noCross(s0, s1) → true: keine Brücken,
     // Schilderbrücken und Lärmschutzwände in diesem Stück. null = alles erlaubt.
     this.keepOut = null;
     this.noCross = null;
+    // XXL: Landschaft der Karte neben der Autobahn (world/xxl/landcover.js): coverKind(s, side) → 'wald' | 'dorf' |
+    // 'feld' | 'wiese' oder null (keine Daten: dann Zufall wie früher), undefined (dort ist noch keine Strecke geplant). Wald und Dörfer stehen so, wie das Navi sie zeigt.
+    this.coverKind = null;
+    this.kindCache = new Map();
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
     this.gantryTexts = () => null;
@@ -183,32 +210,96 @@ export class Scenery {
   /** XXL: Abschnitte ab Strecke sFrom beim nächsten update neu bauen (neue Knotenpunkte in der Ferne). */
   invalidate(sFrom) {
     for (const slot of this.slots) if (slot.k * SEG >= sFrom) slot.k = -1;
+    for (const k of [...this.kindCache.keys()]) if (k * SEG >= sFrom - SEG) this.kindCache.delete(k);
   }
 
   makeInstanced() {
     const mat = W.lambert({ vertexColors: true });
+    // Bäume und Büsche wiegen sich im Wind (wind.js), Häuser und Dächer nicht
+    const plant = windMaterials();
     const defs = {
-      conifer: [coniferGeo(), 90],
-      decid: [decidGeo(), 60],
-      bush: [bushGeo(), 50],
+      conifer: [windGeo(coniferGeo()), 150],
+      decid: [windGeo(decidGeo()), 110],
+      bush: [windGeo(bushGeo()), 50],
       house: [houseGeo(), 34],
       roof: [roofGeo(), 34],
     };
     this.inst = {};
-    const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+    // Jeder Abschnitt hat feste Plätze (cap je Art) in einem Vorrat (mat, col); gezeichnet werden davon nur die besetzten
+    // der gebauten Abschnitte, dicht hintereinander (pack). Früher liefen alle Plätze durch die Grafikkarte, die leeren
+    // als Punkt ohne Größe: gut 1,2 Mio. Dreiecke je Durchgang (Sicht, Rückspiegel, Schatten), obwohl meist nur ein
+    // Viertel bis ein Drittel davon steht.
+    // Die besetzten liegen in Reihen entlang der Straße, hinten zuerst (rowcull.js): Rückspiegel, Schattenkarte und
+    // Seitenfenster zeichnen nur bis zur letzten Reihe, die bei ihnen vorkommen kann. slotRows merkt sich die Hüllen
+    // der Reihen je Abschnitt (SUB Reihen), cull bekommt sie beim Legen in der Reihenfolge der Strecke.
+    // (Nach reset liegt in Plätzen, die die neue Fahrt noch nicht gebaut hat, der Bewuchs der alten. Er hat keine Reihe
+    // und bleibt draußen, bis sein Abschnitt neu gebaut ist: Eine neue Fahrt beginnt wie nach frischem Laden. Vor den
+    // Reihen wurde er bis dahin mitgezeichnet: nach einer Fahrt von weniger als gut 2 km auf den ersten 200 m der
+    // nächsten, knapp 2 km voraus im Dunst. Dasselbe gilt für einen Abschnitt, den invalidate verwirft, während er
+    // außerhalb des Baufensters liegt – das gibt es nur auf den ersten 200 m nach Rückwärtsfahren: Auch er fehlt, bis
+    // er neu gebaut ist, weiter voraus, als der Dunst reicht.)
+    this.slotRows = new RowCull();
+    this.slotRows.reset(NSLOTS * SUB);
+    this.cull = new RowCull();
     for (const [name, [geo, cap]] of Object.entries(defs)) {
-      const m = name === 'house' ? W.lambert({ vertexColors: true }) : mat;
-      const mesh = new THREE.InstancedMesh(geo, m, cap * NSLOTS);
+      const m = name === 'house' ? W.lambert({ vertexColors: true }) : name === 'roof' ? mat : plant.mat;
+      const mesh = cullByRows(new THREE.InstancedMesh(geo, m, cap * NSLOTS), this.cull);
+      if (m === plant.mat) mesh.customDepthMaterial = plant.depth;
       mesh.frustumCulled = false;
       mesh.castShadow = true;
+      mesh.layers.enable(FAR_LAYER);
       mesh.receiveShadow = name === 'house' || name === 'roof';
-      for (let i = 0; i < cap * NSLOTS; i++) {
-        mesh.setMatrixAt(i, zero);
-        mesh.setColorAt(i, new THREE.Color(1, 1, 1));
-      }
+      mesh.setColorAt(0, new THREE.Color(1, 1, 1));
+      mesh.count = 0;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       this.track.add(mesh);
-      this.inst[name] = { mesh, cap };
+      // (sub: Reihe des Platzes in seinem Abschnitt, ball: Hüllkugel der Form)
+      const store = { mat: new Float32Array(cap * NSLOTS * 16), col: new Float32Array(cap * NSLOTS * 3).fill(1), sub: new Uint8Array(cap * NSLOTS) };
+      for (let i = 0; i < cap * NSLOTS; i++) ZERO.toArray(store.mat, i * 16);
+      geo.computeBoundingSphere();
+      this.inst[name] = { mesh, cap, ball: geo.boundingSphere, ...store };
+    }
+    this.instDirty = false;
+  }
+
+  /** Die besetzten Plätze der gebauten Abschnitte dicht in die Netze legen (nach jeder Änderung, vor dem nächsten Bild). */
+  pack() {
+    this.instDirty = false;
+    // die Abschnitte in der Reihenfolge der Strecke (die Plätze selbst laufen im Kreis), je Abschnitt SUB Reihen
+    const order = [];
+    for (let i = 0; i < NSLOTS; i++) if (this.slots[i].k >= 0) order.push(i);
+    order.sort((a, b) => this.slots[a].k - this.slots[b].k);
+    const rows = order.length * SUB;
+    this.cull.reset(rows);
+    for (let r = 0; r < rows; r++) this.cull.take(r, this.slotRows, order[(r / SUB) | 0] * SUB + (r % SUB));
+    for (const def of Object.values(this.inst)) {
+      const { mesh, mat, col, sub, cap } = def;
+      const M = mesh.instanceMatrix;
+      const C = mesh.instanceColor;
+      const start = new Uint32Array(rows + 1);
+      let n = 0;
+      for (let r = 0; r < rows; r++) {
+        start[r] = n;
+        const q = r % SUB;
+        const i0 = order[(r / SUB) | 0] * cap;
+        for (let i = i0; i < i0 + cap; i++) {
+          const o = i * 16;
+          if (sub[i] !== q || (mat[o] === 0 && mat[o + 1] === 0 && mat[o + 2] === 0)) continue; // andere Reihe, leerer Platz
+          M.array.set(mat.subarray(o, o + 16), n * 16);
+          C.array.set(col.subarray(i * 3, i * 3 + 3), n * 3);
+          n++;
+        }
+      }
+      start[rows] = n;
+      mesh.userData.rowStart = start;
+      mesh.count = mesh.userData.rowTotal = n;
+      // hochgeladen wird nur, was gezeichnet wird
+      M.clearUpdateRanges();
+      M.addUpdateRange(0, Math.max(1, n) * 16);
+      M.needsUpdate = true;
+      C.clearUpdateRanges();
+      C.addUpdateRange(0, Math.max(1, n) * 3);
+      C.needsUpdate = true;
     }
   }
 
@@ -252,6 +343,7 @@ export class Scenery {
 
   /** Alles abbauen (neue Fahrt beginnt wieder bei 0 km). */
   reset() {
+    this.kindCache.clear();
     for (const slot of this.slots) {
       for (const it of slot.items) this.release(it);
       slot.items = [];
@@ -262,6 +354,7 @@ export class Scenery {
 
   // --- Segment-Aufbau ------------------------------------------------------
   update(s, dt) {
+    this.updating = true;
     this.time += dt;
     this.track.position.z = s;
     const kNow = Math.floor(s / SEG);
@@ -278,6 +371,8 @@ export class Scenery {
     }
     // alte Anfragen aufräumen
     if (this.requests.length > 40) this.requests = this.requests.filter((r) => r.s > s - 500);
+    this.updating = false;
+    if (this.instDirty) this.pack();
   }
 
   buildSlot(slotIdx, k) {
@@ -285,6 +380,7 @@ export class Scenery {
     for (const it of slot.items) this.release(it);
     slot.items = [];
     slot.k = k;
+    for (let q = 0; q < SUB; q++) this.slotRows.clearRow(slotIdx * SUB + q);
     const rnd = mulberry32(k * 7919 + 17);
     const s0 = k * SEG;
     const z0 = -s0;
@@ -295,18 +391,31 @@ export class Scenery {
     const sc = new THREE.Vector3();
     const col = new THREE.Color();
     const up = new THREE.Vector3(0, 1, 0);
+    // Äcker dieses Abschnitts (je Seite, wo die Karte Ackerland zeigt): Rechtecke [x0, x1, s0, s1]
+    const fields = this.planFields(k);
+    const inFields = (x, z, r) => {
+      const ss = -z;
+      for (const f of fields) if (x > f[0] - r && x < f[1] + r && ss > f[2] - r && ss < f[3] + r) return true;
+      return false;
+    };
     const put = (name, x, y, z, scale, rotY, color, sx, sy, sz) => {
       const def = this.inst[name];
       const n = counts[name];
       if (n >= def.cap) return false;
       if (this.keepOut && this.keepOut(x, -z)) return false;
+      if (fields.length && name !== 'house' && name !== 'roof' && inFields(x, z, 2.5)) return false;
       counts[name]++;
       q.setFromAxisAngle(up, rotY);
       sc.set(sx ?? scale, sy ?? scale, sz ?? scale);
       m4.compose(v.set(x, y, z), q, sc);
       const i = slotIdx * def.cap + n;
-      def.mesh.setMatrixAt(i, m4);
-      def.mesh.setColorAt(i, col.setHex(color));
+      m4.toArray(def.mat, i * 16);
+      col.setHex(color).toArray(def.col, i * 3);
+      // Reihe im Abschnitt nach dem Fußpunkt; ihre Hülle wächst um die Kugel der Form an dieser Stelle
+      const row = Math.min(SUB - 1, Math.max(0, Math.floor((-z - s0) / ROW)));
+      def.sub[i] = row;
+      v.copy(def.ball.center).applyMatrix4(m4);
+      this.slotRows.add(slotIdx * SUB + row, v.x, v.y, v.z, def.ball.radius * Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z)));
       return true;
     };
 
@@ -314,13 +423,16 @@ export class Scenery {
     const village = this.villageSide(k);
     for (const side of [1, -1]) {
       const seed = side > 0 ? 11 : 23;
-      const forest = smoothstep(0.05, 0.38, fbm1(k / 9, seed));
+      // Landschaft der Karte (XXL) oder, ohne Daten, ein ruhiges Rauschen
+      const kind = this.kinds(k)[side > 0 ? 1 : 0];
+      const forest = kind ? (kind === 'wald' ? 1 : kind === 'wiese' ? 0.22 : 0.08) : smoothstep(0.05, 0.38, fbm1(k / 9, seed));
       const xMin = side > 0 ? 17 : 34;
       if (village === side) continue;
-      // Wald
-      const nForest = Math.floor(forest * 46);
+      // Wald: wo die Karte Wald zeigt ein dichter Bestand bis an den Rand, sonst Baumgruppen in der Flur
+      const wood = kind === 'wald';
+      const nForest = Math.floor(forest * (wood ? 120 : 46));
       for (let i = 0; i < nForest; i++) {
-        const x = side * (xMin + 4 + Math.pow(rnd(), 0.7) * 120);
+        const x = side * (xMin + (wood ? 1.5 : 4) + Math.pow(rnd(), wood ? 0.85 : 0.7) * 120);
         const z = z0 - rnd() * SEG;
         const s = 0.75 + rnd() * 0.65;
         if (rnd() < 0.62) put('conifer', x, 0, z, s, rnd() * 6, TREE_TINTS[Math.floor(rnd() * TREE_TINTS.length)]);
@@ -408,6 +520,7 @@ export class Scenery {
         }
       }
     }
+    if (fields.length) this.buildFields(slot, fields);
     // Lärmschutzwand am Dorf (mit Lücken vor Wahrzeichen)
     const cross = !this.noCross || !this.noCross(s0 - 60, s0 + SEG + 60);
     if (this.hasWall(k) && cross) this.buildWall(slot);
@@ -467,15 +580,129 @@ export class Scenery {
 
     for (const name of Object.keys(this.inst)) {
       const def = this.inst[name];
-      const zero = new THREE.Matrix4().makeScale(0, 0, 0);
-      for (let n = counts[name]; n < def.cap; n++) def.mesh.setMatrixAt(slotIdx * def.cap + n, zero);
-      def.mesh.instanceMatrix.needsUpdate = true;
-      if (def.mesh.instanceColor) def.mesh.instanceColor.needsUpdate = true;
+      for (let n = counts[name]; n < def.cap; n++) ZERO.toArray(def.mat, (slotIdx * def.cap + n) * 16);
     }
+    this.instDirty = true;
+  }
+
+  /**
+   * Äcker im Abschnitt k: je Seite mit Ackerland (kinds) die Feldzellen, die ihn berühren, auf ihn zugeschnitten, in
+   * zwei Reihen quer zur Straße: [[x0, x1, s0, s1, Feldfrucht, längs]]. Rein aus Zahlen (fester Zufall je Zelle), so
+   * passen die Stücke zweier Abschnitte aneinander.
+   */
+  planFields(k) {
+    const out = [];
+    const kinds = this.kinds(k);
+    const s0 = k * SEG;
+    const s1 = s0 + SEG;
+    if (this.villageSide(k)) return out;
+    for (const side of [-1, 1]) {
+      if (kinds[side > 0 ? 1 : 0] !== 'feld') continue;
+      const sd = side > 0 ? 1 : 2;
+      let i = Math.floor(s0 / FC.len) - 1;
+      while (fcEdge(i + 1) <= s0) i++;
+      for (; fcEdge(i) < s1; i++) {
+        const a = Math.max(s0, fcEdge(i) + FC.rain / 2);
+        const b = Math.min(s1, fcEdge(i + 1) - FC.rain / 2);
+        if (b - a < 0.5) continue;
+        const x0 = FC.x0[side > 0 ? 1 : 0] + fhash(i, sd * 11) * 4;
+        const d1 = FC.depth[0] + fhash(i, sd * 13) * (FC.depth[1] - FC.depth[0]);
+        const d2 = FC.depth[0] + fhash(i, sd * 17) * (FC.depth[1] - FC.depth[0]);
+        const crop = (r) => {
+          let w = r * CROPS.reduce((q, c) => q + c.w, 0);
+          for (let c = 0; c < CROPS.length; c++) if ((w -= CROPS[c].w) <= 0) return c;
+          return 0;
+        };
+        const rows = [[x0, x0 + d1, crop(fhash(i, sd * 19)), fhash(i, sd * 23) < 0.6]];
+        if (fhash(i, sd * 29) < 0.75) rows.push([x0 + d1 + FC.rain, x0 + d1 + FC.rain + d2, crop(fhash(i, sd * 31)), fhash(i, sd * 37) < 0.6]);
+        for (const [n0, n1, c, along] of rows) {
+          const xa = side * n0;
+          const xb = side * n1;
+          out.push([Math.min(xa, xb), Math.max(xa, xb), a, b, c, along, i * 2 + (n0 > x0 ? 1 : 0)]);
+        }
+      }
+    }
+    return out;
+  }
+
+  /** Die Äcker eines Abschnitts als eine Fläche (gebogen wie alles: alle 10 m längs, alle 20 m quer eine Stütze). */
+  buildFields(slot, fields) {
+    const m = this.acquire('fields', () => {
+      const geo = new THREE.BufferGeometry();
+      const nv = FC.quads * 4;
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nv * 2), 2).setUsage(THREE.DynamicDrawUsage));
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nv * 3), 3).setUsage(THREE.DynamicDrawUsage));
+      const idx = new Uint32Array(FC.quads * 6);
+      for (let q = 0; q < FC.quads; q++) idx.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6);
+      geo.setIndex(new THREE.BufferAttribute(idx, 1));
+      const nrm = geo.attributes.normal;
+      for (let v = 0; v < nv; v++) nrm.setXYZ(v, 0, 1, 0);
+      const mesh = new THREE.Mesh(geo, this.mats.field);
+      mesh.frustumCulled = false;
+      mesh.receiveShadow = true;
+      mesh.name = 'Äcker';
+      return mesh;
+    });
+    const geo = m.geometry;
+    const P = geo.attributes.position;
+    const U = geo.attributes.uv;
+    const C = geo.attributes.color;
+    const col = new THREE.Color();
+    let q = 0;
+    for (const [x0, x1, a, b, c, along, id] of fields) {
+      const cr = CROPS[c];
+      const j = fhash(id, 41);
+      col.setRGB(cr.rgb[0] * (0.92 + j * 0.14), cr.rgb[1] * (0.92 + j * 0.12), cr.rgb[2] * (0.94 + j * 0.1), THREE.SRGBColorSpace);
+      const ns = Math.max(1, Math.ceil((b - a) / 10));
+      const nx = Math.max(1, Math.ceil((x1 - x0) / 20));
+      for (let iz = 0; iz < ns; iz++) {
+        for (let ix = 0; ix < nx; ix++) {
+          if (q >= FC.quads) break;
+          const sA = a + ((b - a) * iz) / ns;
+          const sB = a + ((b - a) * (iz + 1)) / ns;
+          const xA = x0 + ((x1 - x0) * ix) / nx;
+          const xB = x0 + ((x1 - x0) * (ix + 1)) / nx;
+          const corners = [[xA, sA], [xB, sA], [xB, sB], [xA, sB]];
+          for (let v = 0; v < 4; v++) {
+            const [x, ss] = corners[v];
+            const vi = q * 4 + v;
+            P.setXYZ(vi, x, -0.02, -ss);
+            const d = Math.abs(x);
+            U.setXY(vi, along ? d / cr.row : ss / cr.row, along ? ss / FIELD_V : d / FIELD_V);
+            C.setXYZ(vi, col.r, col.g, col.b);
+          }
+          q++;
+        }
+      }
+    }
+    geo.setDrawRange(0, q * 6);
+    P.needsUpdate = true;
+    U.needsUpdate = true;
+    C.needsUpdate = true;
+    slot.items.push(m);
+  }
+
+  /** Landschaft der Karte im Abschnitt k: [links, rechts] (Art oder null), zwischengespeichert. */
+  kinds(k) {
+    let v = this.kindCache.get(k);
+    if (!v) {
+      const s = k * SEG + SEG / 2;
+      v = this.coverKind ? [this.coverKind(s, -1), this.coverKind(s, 1)] : [null, null];
+      // undefined: die Strecke dort ist noch nicht geplant – nicht merken, später noch einmal fragen
+      if (v[0] === undefined || v[1] === undefined) return [v[0] ?? null, v[1] ?? null];
+      this.kindCache.set(k, v);
+      if (this.kindCache.size > 400) this.kindCache.delete(this.kindCache.keys().next().value);
+    }
+    return v;
   }
 
   villageSide(k) {
     if (k < 4) return 0;
+    // XXL mit Landschaft der Karte: Dörfer stehen nur dort, wo die Karte Siedlung zeigt
+    const [l, r] = this.kinds(k);
+    if (l || r) return r === 'dorf' ? 1 : l === 'dorf' ? -1 : 0;
     if (k % 37 === 5 || k % 37 === 6) return 1;
     if (k % 53 === 20 || k % 53 === 21) return -1;
     return 0;
@@ -623,24 +850,23 @@ export class Scenery {
 
   /** Bäume und Büsche (oder names) entfernen, deren Fußpunkt (x, z) test erfüllt – nur in Segment slotIdx oder überall. */
   clearPlants(test, slotIdx = -1, names = ['conifer', 'decid', 'bush']) {
-    const m = new THREE.Matrix4();
-    const zero = new THREE.Matrix4().makeScale(0, 0, 0);
     for (const name of names) {
-      const { mesh, cap } = this.inst[name];
+      const { mat, cap } = this.inst[name];
       const i0 = slotIdx < 0 ? 0 : slotIdx * cap;
       const i1 = slotIdx < 0 ? cap * NSLOTS : i0 + cap;
       let hit = false;
       for (let i = i0; i < i1; i++) {
-        mesh.getMatrixAt(i, m);
-        const e = m.elements;
-        if (e[0] === 0 && e[1] === 0 && e[2] === 0) continue; // leerer Platz
-        if (test(e[12], e[14])) {
-          mesh.setMatrixAt(i, zero);
+        const o = i * 16;
+        if (mat[o] === 0 && mat[o + 1] === 0 && mat[o + 2] === 0) continue; // leerer Platz
+        if (test(mat[o + 12], mat[o + 14])) {
+          ZERO.toArray(mat, o);
           hit = true;
         }
       }
-      if (hit) mesh.instanceMatrix.needsUpdate = true;
+      if (hit) this.instDirty = true;
     }
+    // außerhalb von update (eine Bestellung mitten im Bild) gleich neu legen, sonst am Ende von update
+    if (this.instDirty && !this.updating) this.pack();
   }
 
   /** Grundfläche eines angefragten Orts, auf der keine Bäume stehen dürfen, als Test (x, z), sonst null. */
@@ -684,6 +910,11 @@ export class Scenery {
         this.animated.add(obj);
         break;
       }
+      // Übertragungswagen (Memes, memes.js): längs der Straße, die Schrift zur Fahrbahn, die Kamera auf den Wagen
+      case 'uewagen':
+        obj = this.acquire('uewagen', () => this.makeUeWagen());
+        obj.position.set(UEWAGEN_X, 0, z);
+        break;
       case 'blitzer':
         obj = this.acquire('blitzer', () => this.makeBlitzer());
         obj.userData.flash.material.color.setScalar(1); // falls eine Fahrt mitten im Blitz endete
@@ -694,6 +925,16 @@ export class Scenery {
         obj.position.set(0, 0, z);
         break;
       }
+      // Baustelle (world/baustelle-plan.js): die Leitbaken eines Stücks (data.k: das wievielte 100-m-Stück ab dem
+      // Beginn; jedes Stück sieht in jeder Baustelle gleich aus) und das Warnschild davor
+      case 'baken':
+        obj = this.acquire('baken:' + r.data.k, () => this.makeBaken(r.data.k));
+        obj.position.set(0, 0, z);
+        break;
+      case 'bauSchild':
+        obj = this.acquire('bauSchild', () => this.makeBauSchild());
+        obj.position.set(0, 0, z);
+        break;
       default:
         return;
     }
@@ -1011,6 +1252,218 @@ export class Scenery {
       sign.position.set(x, 2.5, 0.1);
       g.add(post, sign);
     }
+    return g;
+  }
+
+  /**
+   * Die Leitbaken des k-ten 100-m-Stücks einer Baustelle: rot-weiß gestreifte Tafeln auf schwarzem Fuß, oben eine
+   * gelbe Warnleuchte – alles in drei Meshes (Tafeln, Füße, Leuchten). Die Streifen fallen zur Fahrbahn hin ab.
+   */
+  makeBaken(k) {
+    if (!this.mats.bake) {
+      const tex = this.canvasTex('leitbake', 64, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#f4f4f0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#d0202a';
+        for (let i = -2; i < 8; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, i * 40);
+          ctx.lineTo(w, i * 40 + 34);
+          ctx.lineTo(w, i * 40 + 54);
+          ctx.lineTo(0, i * 40 + 20);
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#9a9a96';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(0, 0, w, h);
+      });
+      this.mats.bake = W.std({ map: tex, roughness: 0.45, side: THREE.DoubleSide });
+      this.mats.bakeFoot = W.std({ vertexColors: true, roughness: 0.85 });
+      this.mats.bakeLamp = W.basic({ color: 0xffc21a });
+    }
+    const plates = [];
+    const feet = [];
+    const lamps = [];
+    const plate = new THREE.PlaneGeometry(0.25, 1.0);
+    plate.translate(0, 0.78, 0);
+    const foot = box(0.42, 0.1, 0.62, { col: 0x1c1c1e });
+    const post = box(0.05, 0.3, 0.05, { col: 0x2a2a2c });
+    const lamp = new THREE.CylinderGeometry(0.09, 0.09, 0.07, 10);
+    lamp.rotateX(Math.PI / 2);
+    for (const b of bakenBetween(k * 100, (k + 1) * 100)) {
+      const z = -(b.u - k * 100);
+      // (die Streifen fallen nach außen hin ab: links gespiegelt)
+      plates.push(move(plate, { at: [b.x, 0, z], s: [b.side < 0 ? -1 : 1, 1, 1] }));
+      feet.push(move([foot, post], { at: [b.x, 0, z] }));
+      lamps.push(move(lamp, { at: [b.x, 1.38, z] }));
+    }
+    const g = new THREE.Group();
+    if (!plates.length) return g;
+    g.add(new THREE.Mesh(mergeGeometries(plates.flat()), this.mats.bake));
+    g.add(new THREE.Mesh(fuse(feet), this.mats.bakeFoot));
+    g.add(new THREE.Mesh(mergeGeometries(lamps.flat()), this.mats.bakeLamp));
+    return g;
+  }
+
+  /** Warnschild „Baustelle“ (Zeichen 123) rechts und am Mittelstreifen, mit dem Zusatz „1 km“ darunter. */
+  makeBauSchild() {
+    const tex = this.canvasTex('bauSchild', 256, 300, (ctx, w) => {
+      ctx.clearRect(0, 0, w, 300);
+      ctx.fillStyle = '#c8102e';
+      ctx.beginPath();
+      ctx.moveTo(128, 6);
+      ctx.lineTo(250, 220);
+      ctx.lineTo(6, 220);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(128, 40);
+      ctx.lineTo(220, 202);
+      ctx.lineTo(36, 202);
+      ctx.closePath();
+      ctx.fill();
+      // der Arbeiter mit der Schaufel am Haufen
+      ctx.fillStyle = '#111';
+      ctx.strokeStyle = '#111';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(112, 108, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.moveTo(108, 122);
+      ctx.lineTo(118, 158);
+      ctx.lineTo(104, 190);
+      ctx.moveTo(118, 158);
+      ctx.lineTo(132, 188);
+      ctx.moveTo(110, 128);
+      ctx.lineTo(140, 150);
+      ctx.stroke();
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(128, 136);
+      ctx.lineTo(160, 176);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(150, 194);
+      ctx.quadraticCurveTo(176, 160, 200, 194);
+      ctx.closePath();
+      ctx.fill();
+      // Zusatzzeichen
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(58, 232, 140, 60);
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(58, 232, 140, 60);
+      ctx.fillStyle = '#111';
+      ctx.font = 'bold 40px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1 km', 128, 263);
+    });
+    const mat = W.std({ ...FRONT, map: tex, transparent: true, alphaTest: 0.4, roughness: 0.5 });
+    const g = new THREE.Group();
+    for (const x of [ROAD.right + 1.3, MEDIAN_X]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.9, 6), this.mats.steel);
+      post.position.set(x, 1.45, 0);
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.4), mat);
+      sign.position.set(x, 2.45, 0.1);
+      g.add(post, sign);
+    }
+    return g;
+  }
+
+  /**
+   * Übertragungswagen eines Lokalsenders (Memes: Adam schlich sich in Quizshow, Bundesliga und Lokalzeit): weißer
+   * Kastenwagen (6,2 m, Front in Fahrtrichtung, −z), Sat-Schüssel auf dem Dach, Aufschrift „LOKAL-TV · LIVE“ zur
+   * Fahrbahn (−x), davor eine Kamera auf dem Stativ mit rotem Licht, die auf die Straße zielt. Keine echte Marke.
+   */
+  makeUeWagen() {
+    const g = new THREE.Group();
+    const white = W.std({ color: 0xf1f1ee, roughness: 0.45, metalness: 0.1 });
+    const dark = W.std({ color: 0x24262b, roughness: 0.6 });
+    const glass = W.std({ color: 0x1b2430, roughness: 0.15, metalness: 0.6 });
+    // Kasten und Fahrerhaus
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.5, 4.4), white);
+    body.position.set(0, 1.65, 0.8);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.8, 1.8), white);
+    cab.position.set(0, 1.3, -2.3);
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 0.6), white);
+    hood.position.set(0, 0.85, -3.4);
+    const wind = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), W.std({ ...FRONT, color: 0x1b2430, roughness: 0.15, metalness: 0.6 }));
+    wind.position.set(0, 1.75, -3.21);
+    wind.rotation.set(-0.35, Math.PI, 0);
+    const side = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), glass);
+    side.position.set(-1.06, 1.75, -2.4);
+    side.rotation.y = -Math.PI / 2;
+    const wheels = [];
+    for (const [x, z] of [[-1.0, -2.7], [1.0, -2.7], [-1.0, 1.9], [1.0, 1.9]]) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 14), dark);
+      w.rotation.z = Math.PI / 2;
+      w.position.set(x, 0.42, z);
+      wheels.push(w);
+    }
+    // Aufschrift auf der Seite zur Fahrbahn und hinten
+    const tex = this.canvasTex('uewagen', 512, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#f1f1ee';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#1f5fbf';
+      ctx.fillRect(0, h * 0.68, w, h * 0.14);
+      ctx.fillStyle = '#e5483a';
+      ctx.fillRect(0, h * 0.84, w, h * 0.05);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#1f5fbf';
+      ctx.font = 'bold 92px Arial Black, Arial, sans-serif';
+      fitTextCenter(ctx, 'LOKAL-TV', w / 2, h * 0.3, w - 40);
+      ctx.fillStyle = '#e5483a';
+      ctx.font = 'bold 54px Arial, sans-serif';
+      fitTextCenter(ctx, '● LIVE', w / 2, h * 0.56, w - 40);
+    });
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.1), W.std({ ...FRONT, map: tex, roughness: 0.5 }));
+    label.position.set(-1.105, 1.65, 0.8);
+    label.rotation.y = -Math.PI / 2;
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.0), W.std({ ...FRONT, map: tex, roughness: 0.5 }));
+    back.position.set(0, 1.9, 3.005);
+    // ausgefahrener Teleskopmast mit Sat-Schüssel: ragt weit über das Dach, so sieht man den Wagen schon von fern
+    // (auch über Innenspiegel und Bildschirm hinweg)
+    const mast = new THREE.Group();
+    for (const [r, y0, y1] of [[0.11, 2.9, 5.2], [0.08, 5.2, 7.2], [0.06, 7.2, 8.6]]) {
+      const seg = new THREE.Mesh(new THREE.CylinderGeometry(r, r, y1 - y0, 10), this.mats.steel);
+      seg.position.y = (y0 + y1) / 2;
+      mast.add(seg);
+    }
+    mast.position.set(0.3, 0, 1.8);
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.95, 20, 8, 0, Math.PI * 2, 0, 0.75), W.std({ color: 0xe9eaec, roughness: 0.35, side: THREE.DoubleSide }));
+    dish.position.set(0.3, 8.75, 1.8);
+    dish.rotation.set(0.5, 0, -0.9);
+    const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 6), this.mats.steel);
+    feed.position.set(0.0, 8.9, 2.05);
+    feed.rotation.set(0.5, 0, -0.9);
+    // rote Warnleuchte oben am Mast
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), W.basic({ color: 0xff3020 }));
+    beacon.position.set(0.3, 8.66, 1.8);
+    // Kamera auf dem Stativ vor dem Wagen, zielt schräg auf die Fahrbahn
+    const cam = new THREE.Group();
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.45, 6), dark);
+      leg.position.set(Math.sin(a) * 0.22, 0.7, Math.cos(a) * 0.22);
+      leg.rotation.set(Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3);
+      cam.add(leg);
+    }
+    const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.6), dark);
+    camBody.position.set(0, 1.55, 0);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.3, 12), glass);
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(0, 1.55, -0.42);
+    const tally = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), W.basic({ color: 0xff3020 }));
+    tally.position.set(0, 1.76, -0.18);
+    cam.add(camBody, lens, tally);
+    cam.position.set(-0.4, 0, -4.7);
+    cam.rotation.y = 2.3;
+    g.add(body, cab, hood, wind, side, ...wheels, label, back, mast, dish, feed, beacon, cam);
     return g;
   }
 

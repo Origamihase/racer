@@ -283,13 +283,16 @@ for (const scale of SCALES) {
 // höchstens 400 m Weg um mehr als 150 Grad. Gewollte Wenden im Kreisverkehr einer Ortsdurchfahrt zählen nicht.
 // Die Prüfung hängt an ihren 16 Fahrten: die Ziele kommen aus den Reisekilometern (15–150 km), mit anderen
 // Startwerten findet sie Haarnadeln, die in der Zeichnung der Karte liegen (LOG.md der Bahn, Eintrag 8, OPEN).
+// Seit den Autobahnringen (26.11.2026) und dem weiten Bogen, wenn der Anschluss hinter dem Stift liegt
+// (navroute.js sectionPieces), finden je 16 Fahrten mit sechs Startwerten zusammen 10 statt 30 Haarnadeln; die alten
+// Startwerte ab 505 treffen davon sechs (Auffahrt Görlitz, Füssen, Schaffhausen), die ab 3505 keine.
 {
   let pins = 0;
   let km = 0;
   const towns = new Set();
   const where = [];
   for (let r = 0; r < 16; r++) {
-    const R = rng(505 + r);
+    const R = rng(3505 + r);
     const demo = new MapDemo({ start: Math.floor(R() * nodes.length), rng: R });
     // nahe Ziele (15–150 km), damit viele Orte angefahren werden
     const near = () => {
@@ -575,10 +578,12 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   // Ohne Ziel nennt das Navi nur eine Stelle, die die Straße erzwingt: das Autobahnende auf dem eigenen Weg – an der
   // Gabelung der Fahrt, mit dem Text des Schilds dort, ab 1000 m mit den Pfeilen aller Spuren, und die Nahansicht
   // führt dort die Rampe hinaus. Sonst nennt es keine Stelle, nur wo die Fahrt gerade ist (die erste Fahrt beginnt
-  // wie die XXL-Welt in Erlensee).
+  // wie die XXL-Welt in Erlensee). 100 Fahrten: seit den Autobahnringen enden weniger Autobahnen in den Städten, und
+  // seit die Ausfahrt Aachen-Brand (richtig) in Deutschland liegt, verschiebt sich die Auswahl der Startorte: 60 Fahrten
+  // trafen nur noch zwei Enden.
   {
     const e = { trips: 0, ends: 0, said: 0, lanes: 0, scenes: 0, quiet: 0, onramp: 0 };
-    for (let t = 0; t < 40; t++) {
+    for (let t = 0; t < 100; t++) {
       const demo = new MapDemo({ start: t ? starts[Math.floor(r() * starts.length)] : undefined, rng: rng(300 + t) });
       const trip = demo.trip;
       e.trips++;
@@ -790,8 +795,9 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     const { Course, MapPlanner } = await import('../src/game/course.js');
     const G = await import('../src/map/graph.js');
     const shapes = await import('../src/map/shapes.js');
+    const { sectionWater } = await import('../src/map/crossings.js');
     const { roadAhead, setRoadAhead, closeScene, curvePoint, STEP } = await import('../src/map/roadahead.js');
-    const course = new Course({ planner: new MapPlanner({ graph: G, shapes }) });
+    const course = new Course({ planner: new MapPlanner({ graph: G, shapes, water: sectionWater }) });
     setRoadAhead((trip, s, dMax) => course.preview(trip, s, dMax));
     cur = null;
     const k2 = { frames: 0, lines: 0, bad: 0, nan: 0, dpsi: [] };
@@ -928,11 +934,11 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       navi.drawBanner(ctx, { turn: 'arrive', dist: 1900, head: goalName(p), short: name, sub: 'Halt am Brunnen in der Ortsmitte', lanes: null }, W, 'light', null);
       if (texts.includes(goalName(p))) e.bannerGoal++;
       else if (!texts.includes(name)) wrong.push(`${name}: Ansage der Ankunft zeigt „${texts.find((q) => q.includes(name.slice(0, 3)))}“`);
-      // Nebenzeile vor der Ausfahrt des Ziels, neben fünf Spurpfeilen
+      // die Zeile der Ansage vor einer Ausfahrt mit dem Namen des Orts und einer zweistelligen Nummer, in einem Satz
       texts.length = 0;
-      navi.drawBanner(ctx, { turn: 'exit', dist: 950, head: 'Ausfahrt', sub: 'dann zum Ziel ' + name, lanes: { n: 5, use: [4], exit: true } }, W, 'light', null);
-      const sub = texts.find((q) => q.startsWith('dann zum Ziel '));
-      if (!sub || !shown(sub, i)) wrong.push(`${name}: Nebenzeile zeigt „${sub}“`);
+      navi.drawBanner(ctx, { turn: 'exit', dist: 950, say: '950 m', head: 'Ausfahrt ' + name, no: 37, sub: '', lanes: { n: 5, use: [4], exit: true } }, W, 'light', null);
+      const sub = texts.find((q) => q.includes(name.slice(0, keepLen[i])));
+      if (!texts.includes('In 950 m') || !texts.includes('37') || !sub || !shown(sub, i)) wrong.push(`${name}: Zeile der Ausfahrt zeigt „${texts.join(' ')}“`);
       else if (!sub.includes(name)) e.subCut++;
       // Routenstreifen (Orte unterwegs, höchstens 150 Bildpunkte)
       ctx.font = '600 16px x';
@@ -974,6 +980,45 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   globalThis.OffscreenCanvas = keep.O;
   globalThis.Path2D = keep.P;
   Warp.create = keep.create;
+}
+
+// --- Kacheln der großen Karte: gedeckelter Speicher, beim Schließen frei ---------------------------------------
+{
+  const { MapPainter, TILE_BYTES } = await import('../src/map/mapview.js');
+  const O = globalThis.OffscreenCanvas;
+  const made = [];
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  globalThis.OffscreenCanvas = class {
+    constructor(w, h) {
+      this.width = w;
+      this.height = h;
+      made.push(this);
+    }
+    getContext() {
+      return ctx;
+    }
+  };
+  const painter = new MapPainter({ theme: 'light', look: 'menu' });
+  painter.renderStatic = () => {}; // gezählt wird nur der Speicher, nicht gemalt
+  const live = () => made.reduce((a, c) => a + c.width * c.height * 4, 0);
+  // großer Bildschirm (1920 × 1080 bei doppelter Pixeldichte: 512er-Kacheln), quer über die Karte geschoben
+  const v = new View().set(0, 0, 40, 0, 1920, 1080);
+  let most = 0;
+  let screen = 0;
+  for (let f = 0; f < 400; f++) {
+    v.set(-300 + f * 1.5, -200 + (f % 50) * 2, 40, 0, 1920, 1080);
+    painter.drawTiles(ctx, v, 2, Infinity);
+    most = Math.max(most, live());
+    if (!screen) screen = painter.tiles.size;
+  }
+  const MB = (b) => (b / 1048576).toFixed(0) + ' MB';
+  ok(most <= TILE_BYTES + 8 * 512 * 512 * 4 + screen * 512 * 512 * 4, `große Karte: bis ${MB(most)} Kacheln (Bild ${screen} Kacheln)`);
+  ok(most <= 110 * 1048576, `große Karte: ${MB(most)} Kacheln auf 1920 × 1080 (Bild mit Ring rund 90 MB, vorher über 200 MB)`);
+  painter.trim(0);
+  ok(painter.tiles.size === 0 && live() === 0, `große Karte: nach dem Schließen noch ${MB(live())} Kacheln`);
+  ok(/stop\(\) \{\s*this\.painter\.trim\(0\);/.test(readFileSync(new URL('../src/ui/mapscreen.js', import.meta.url), 'utf8')), 'große Karte: stop() gibt die Kacheln nicht frei');
+  globalThis.OffscreenCanvas = O;
+  console.log(`  Kacheln der großen Karte: höchstens ${MB(most)} auf 1920 × 1080 (Bild ${screen} Kacheln), geschlossen 0`);
 }
 
 // --- Spielstand: alte Stände laden mit leeren Besuchen, Besuche zählen -----------------------------------------

@@ -1,7 +1,7 @@
 # Die Karte von „Navi ferngesteuert XXL“
 
-`netz.json` ist die Quelle der Spielkarte: 426 Orte aus dem SkylineTV-LIVE-Wiki, 603 Knoten (Ausfahrten, Kreuze,
-Endpunkte), 251 Straßen und 808 Etappen mit zusammen rund 65.900 km Autobahnen und Landstraßen von Lappland bis
+`netz.json` ist die Quelle der Spielkarte: 426 Orte aus dem SkylineTV-LIVE-Wiki, 892 Knoten (Ausfahrten, Kreuze,
+Endpunkte, 236 Rasthöfe), 256 Straßen und 1096 Etappen mit zusammen rund 65.900 km Autobahnen und Landstraßen von Lappland bis
 Malta, in den USA und Japan, dazu Fähren, Autozüge und Luftfracht ab Frankfurt.
 
     npm run map     # netz.json → src/map/data.js und src/map/shapes.js (kompakte Daten für das Spiel)
@@ -45,7 +45,8 @@ wiederholbar):
     python3 -I tools/map/quelle/verlauf.py --daten <Kartendaten> --arbeit <Arbeitsordner>
     npm run map
 
-`<Kartendaten>` enthält `ne/ne_10m_roads.geojson` (Natural Earth 1:10m Roads), `world-atlas/package/*.json`
+`<Kartendaten>` enthält `ne/ne_10m_roads.geojson` (Natural Earth 1:10m Roads), für die Uferstraßen
+`ne/ne_10m_rivers_lake_centerlines.geojson` und `ne/ne_10m_rivers_europe.geojson`, `world-atlas/package/*.json`
 (Natural Earth Land und Staaten als TopoJSON) und `terrain/{z}/{x}/{y}.png` (Zwischenspeicher der Höhenkacheln;
 fehlende Kacheln lädt `hoehen.py` höflich nach: höchstens 2000 Kacheln im ganzen Speicher, 4 Anfragen je Sekunde;
 Zoom 8, in den Alpen Zoom 9). Rohdaten und Kacheln gehören nicht ins Repository. Der Lauf dauert mit geladenen
@@ -100,6 +101,17 @@ Die Schritte:
    von Ort zu Ort durch die Täler, auf einem Raster im Korridor um den Handverlauf, an Land und mit Abstand zu
    den Ersatzwegen anderer Straßen; im flachen Land der geglättete Handverlauf mit deterministischen Mäandern
    (Seed = Kante) von wenigen Prozent der Länge, an Land gehalten.
+   **Uferstraßen** (`ufer.py`): Wo Natural Earth eine Straße am Fluss nicht kennt (B9 und B42 im Mittelrheintal,
+   B42 im Rheingau, am Hochrhein die Etappe Lörrach–Schaffhausen), läge ihr Ersatzverlauf mal links, mal rechts des
+   Flusses, und die Karte zeigte Brücken, die es nicht gibt. Diese Etappen folgen der Flusslinie 0,4 km neben ihr
+   auf ihrem Ufer (links und rechts in Fließrichtung, Liste `UFERSTRASSEN`; am Hochrhein nur von Rheinfelden bis
+   Waldshut, dann landeinwärts durch den Klettgau). Orte am Ufer (Bad Salzig, St. Goar, Bacharach, St. Goarshausen,
+   Rüdesheim, Eltville) rücken mit ihrem Knoten an dieselbe Linie, denn die Karte zeigt die Flusslinie von Natural
+   Earth: Bad Salzig lag mit gerundeten Koordinaten im Fluss, Eltville jenseits der Linie, die dort zwischen den
+   Inseln verläuft.
+   `export.mjs` vereinfacht Uferstraßen fein (80 m statt 1,5 km), sonst schnitte die grobe Linie die
+   Flussbögen. Weil der Grobverlauf einer Uferstraße den Korridor ihrer Nachbaretappen mitbestimmt, braucht eine
+   Änderung der Liste zwei Läufe, bis `netz.json` wieder byte-gleich bleibt.
 7. **Fähren** (`faehren.py`): Natural-Earth-Fährlinien, wo sie passen, sonst ein Weg übers Wasser: A* auf einem
    Wasserraster (1 km, an den Häfen 0,4 km, Zufahrt bis 25 km vom Hafenknoten, damit auch Lübeck an der Trave
    aufs Meer findet), Kosten steigen nahe der Küste; danach gestrafft, ohne Land zu berühren, und die Ecken mit
@@ -228,13 +240,62 @@ einen Weg übers Wasser. Jede Entscheidung mit Grund steht in `verlauf.log`.
   zurück (A5 in Frankfurt und Heidelberg): der Knoten bleibt am Ort (ROUTES §3.2), die Ecken halten den
   Mindestradius. Solche Etappen zählen oft nur als teilweise abgeglichen.
 
+### Rasthöfe und Ladeparks (Reicht der Akku überall?)
+
+Ladeparks stehen an den Ausfahrten der Autobahnen, alle 40 bis 70 km je Autobahn (`src/map/parks.js`), dazu hat jeder
+Ort seine Ladesäule. Das allein ließ Lücken: Im Ausland liegen die Knoten oft 100 bis 400 km auseinander (Spanien,
+Skandinavien, Polen, die USA), Landstraßen hatten gar keine Parks, und in Städteknäueln wie dem Rhein-Main-Gebiet
+wechselt die Route die Autobahn, bevor deren nächster Park kommt. `src/map/ladenetz.js` rechnet für jede Stelle des
+Netzes, wie viel Akku es zwischen zwei Ladeplätzen, die OMI kennt, mindestens braucht (vorher bis über 200 %, jetzt
+höchstens 86 %; `tools/laden-test.mjs` hält es unter 90 %). Zwei Werkzeuge schließen die Lücken:
+
+1. `rasthoefe.mjs` teilt lange Etappen an Rasthöfen (Knoten der Art `rast`, mit Ladepark; an der Landstraße liegt er
+   gleich an der Straße). Der Teilungspunkt liegt auf einem geraden, trockenen Stück des Verlaufs, fern von anderen
+   Knoten; benannt wird er nach einem Ort in der Nähe aus dem Ortsverzeichnis `cities500` von GeoNames (als Datei
+   übergeben, gehört nicht ins Repository). Gestauchte Etappen behalten ihre Spiellänge (`spielKm`), so ändert sich
+   die Fahrzeit nicht. Mit `--luecken` teilt er zusätzlich die Etappen, auf denen das Ladenetz noch zu viel verlangt.
+2. `ladeparks.mjs` setzt Parks an weitere Ausfahrten, wo das Netz sonst zu viel verlangt (`"ladeparks"` in
+   `netz.json`, in `data.js` als `LADEPARKS`).
+
+Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
+
+    node tools/map/rasthoefe.mjs <cities500.json>
+    npm run map
+    node tools/map/ladeparks.mjs
+    npm run map
+    node tools/map/rasthoefe.mjs <cities500.json> --luecken
+    npm run map
+    node tools/map/ladeparks.mjs
+    npm run map
+
 ### Quellen und Lizenzen
 
 - Straßenverläufe: Natural Earth (gemeinfrei)
 - Höhendaten: Terrain Tiles (Mapzen/AWS Open Data); Quellen u. a. SRTM, GMTED2010 und ETOPO1 (gemeinfrei) sowie
   EU-DEM: Produced using Copernicus data and information funded by the European Union – EU-DEM layers
 - Küsten und Grenzen der Prüfbilder: Natural Earth (gemeinfrei), als TopoJSON aus dem Paket world-atlas
-- Orte: GeoNames (CC BY 4.0)
+- Orte und Namen der Rasthöfe: GeoNames (CC BY 4.0)
+- Wald, Siedlungen, Äcker, Fels und Eis: ESA WorldCover 2021 v200 (CC BY 4.0): © ESA WorldCover project 2021 /
+  Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+
+## Landschaft (`landschaft.mjs` → `src/map/landscape-data.js`)
+
+Relief, Wald, Siedlungsflächen, Äcker sowie Fels und Eis der großen Karte und des Navis, und dieselben Daten für die
+Welt: Wald, Dörfer, Wiesen und Felder neben der Straße (`src/world/xxl/landcover.js`, `fieldplan.js`), der Horizont
+mit den Bergen der Gegend (`src/map/skyline.js`). COMMON.md §9: das Navi zeigt nur, was die Welt hat.
+
+    node tools/map/landschaft.mjs --arbeit <Zwischenspeicher>
+
+- **Bedeckung**: ESA WorldCover 2021 v200 (10 m, Cloud Optimized GeoTIFF auf AWS Open Data), gelesen über HTTP-Range
+  aus den Übersichtsstufen der 3°-Kacheln (`geotiff`, nur Entwicklungsabhängigkeit). Je Zelle des Rasters die Anteile
+  Wald (Klasse 10), Siedlung (50), Acker (40) und Fels/Eis (60, 70), in einem Byte: Bits 0–1 Wald 0..3, 2–3 Siedlung
+  0..3, 4 überwiegend Acker, 5 Fels/Eis.
+- **Höhen**: Terrain Tiles (Terrarium, z6/z5, `pngjs`), gespeichert als √(h/4800)·255, zeilenweise als Differenzen.
+- Zwei Raster in Kartenkoordinaten: fein über Mitteleuropa (Länge 2–20°, Breite 44,5–56°; Bedeckung 1/40, Höhe 1/24
+  Einheit), grob über Europa (Länge −11–31°, Breite 35–70°; 1/12 und 1/8 Einheit). Alles gepackt (deflate-raw,
+  base64, rund 490 KB), im Spiel einmal beim Start ausgepackt (`src/map/landscape.js`).
+- Die Schwellen der Karte (`src/map/landpaint.js` FOREST_T, URBAN_T) sind so gewählt, dass die gemalte Waldfläche
+  dem Waldanteil von WorldCover entspricht; `tools/landschaft-test.mjs` prüft das.
 
 ## Küsten, Grenzen und Länder (`land.mjs` → `src/map/land.js`)
 

@@ -15,10 +15,15 @@ import { GRASS_RGB, ROAD, asphaltBase, guardrailTexture } from '../../textures.j
 import { mulberry32 } from '../../util.js';
 import { ASPHALT, wetAsphalt } from '../road.js';
 import { LAYER, meadowTexture } from './ground.js';
-import { STREET } from '../kit/layout.js';
+import { STREET, profileOf } from '../kit/layout.js';
+import { PAVES } from '../kit/steckbrief.js';
+import { places } from '../../map/graph.js';
 import { PAVEMENT } from '../kit/street.js';
 import { squareOf, squareWeight, kitTown } from './plan.js';
 import { chargeOf, kerbAt } from './charge.js';
+import { bridgeCuts } from './bridgeplan.js';
+import { fieldsOf, CROPS } from './fieldplan.js';
+import { fieldTexture, FIELD_V } from './fieldtex.js';
 
 export const AB_EDGE = 10.5; // Asphaltrand der Autobahn (ROAD.right)
 export const AB_RAIL = 11.05; // Schutzplanke der Autobahn (ROAD.right + 0.55)
@@ -261,6 +266,8 @@ function tilesTexture(colors, cols, rows) {
   t.anisotropy = 8;
   return t;
 }
+const GROUND_Y_FIELD = -0.02; // auf Höhe des Bodens (ground.js GROUND_Y), der Polygon-Versatz hebt die Äcker darüber
+
 /** Meter je Kachel längs: zwei Pflasterreihen von 0,5 m bzw. zwei Platten von 1 m; quer liegen drei Platten. */
 const STRIP_TILE = 1;
 const WALK_TILE = 2;
@@ -371,9 +378,24 @@ export class RoadMaterials {
     // Gehweg der Orte: matt und in den Farben des Stadtbaukastens, wie dessen Plätze (auch im Regen)
     this.strip = W.lambert({ map: tilesTexture(PAVEMENT.cobble, 1, 2) });
     this.walk = W.lambert({ map: tilesTexture(PAVEMENT.slab, 2, 2) });
+    // je Pflaster der Steckbriefe (kit/steckbrief.js PAVES) ein Paar, erst wenn ein Ort es braucht
+    this.paveMats = new Map([['platten', { strip: this.strip, walk: this.walk }]]);
     this.cobble = W.std({ map: cobbleTexture(), roughness: 0.82, envMapIntensity: 0.6 });
     this.solid = W.std({ vertexColors: true, roughness: 0.6, metalness: 0.1 });
+    // Äcker (fieldplan.js): Farbe der Feldfrucht je Ecke, Reihen aus der Textur
+    this.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
     this.wet = 0;
+  }
+
+  /** Pflasterstreifen und Plattenweg im Pflaster key (PAVES), z. B. Klinker im Norden, Basalt in der Eifel. */
+  pave(key) {
+    let m = this.paveMats.get(key);
+    if (!m) {
+      const P = PAVES[key] ?? PAVES.platten;
+      m = { strip: W.lambert({ map: tilesTexture(P.cobble, 1, 2) }), walk: W.lambert({ map: tilesTexture(P.slab, 2, 2) }) };
+      this.paveMats.set(key, m);
+    }
+    return m;
   }
 
   /** Nässe wie Road.setWet: Asphalt dunkler und spiegelnder, Gras dunkler. */
@@ -387,6 +409,7 @@ export class RoadMaterials {
     this.cobble.envMapIntensity = 0.6 + w * 0.8;
     this.rail.roughness = 0.38 - w * 0.2;
     this.grass.color.setScalar(1 - w * 0.25);
+    this.field.color.setScalar(1 - w * 0.3);
     this.mark.roughness = this.mark2.roughness = 0.62 - w * 0.4;
   }
 }
@@ -511,6 +534,10 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   // Einfahrt des Ladeparks (charge.js): der Bordstein rechts ist dort abgesenkt, mit Übergängen davor und dahinter
   const dw = chargeOf(sec)?.drive ?? null;
   if (dw) extra.push(dw.s0 - dw.ramp, dw.s0, dw.s1, dw.s1 + dw.ramp);
+  // Brücken (bridgeplan.js): dort liegen statt der Bankette die Kappen
+  const cuts = sec.kind === 'stadt' ? [] : bridgeCuts(sec);
+  for (const [c0, c1] of cuts) extra.push(c0, c0 + 0.01, c1 - 0.01, c1);
+  const onBridge = (s) => cuts.some(([c0, c1]) => s > c0 + 0.005 && s < c1 - 0.005);
   if (extra.length) {
     for (const e of extra) if (e > sa + 0.005 && e < sb - 0.005 && !ss.some((q) => Math.abs(q - e) < 0.005)) ss.push(e);
     ss.sort((a, b) => a - b);
@@ -648,9 +675,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
       }
     };
     // rechts
-    strip((i) => X[i].aR + O[i] - 0.02, (i) => X[i].aR + O[i] + X[i].verge);
+    strip((i) => X[i].aR + O[i] - 0.02, (i) => X[i].aR + O[i] + X[i].verge, (i) => !onBridge(ss[i]));
     // links (im Bogen nur bis zur Winkelhalbierenden des Keils)
-    strip((i) => (inCurve ? Math.max(X[i].aL + O[i] - X[i].verge, wedge(ss[i])) : X[i].aL - X[i].verge), (i) => X[i].aL + O[i] + 0.02, (i) => X[i].vergeL);
+    strip((i) => (inCurve ? Math.max(X[i].aL + O[i] - X[i].verge, wedge(ss[i])) : X[i].aL - X[i].verge), (i) => X[i].aL + O[i] + 0.02, (i) => X[i].vergeL && !onBridge(ss[i]));
   }
 
   // --- Gehweg und Bordstein (Ortsdurchfahrt) ---------------------------------------------------------------------
@@ -738,7 +765,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
     const k0 = Math.ceil(sa / 50);
     for (let k = k0; k * 50 < sb; k++) {
       const s = k * 50;
-      if (s - sec.s0 < 8 || sec.s1 - s < 8) continue;
+      if (s - sec.s0 < 8 || sec.s1 - s < 8 || onBridge(s)) continue;
       const x = crossSection(sec, prev, next, s, {});
       const inMouth = st && s > st.a - 3 && s < st.b + 3;
       const o = off(s);
@@ -748,6 +775,44 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         if (side < 0 && inMouth) continue;
         const xp = side < 0 ? x.aL - (x.rails ? 1.0 : 0.75) : x.aR + (x.rails ? 1.0 : 0.75);
         delineator(solid, xp + o, z, side);
+      }
+    }
+  }
+
+  // --- Äcker neben Landstraße und Zubringer (fieldplan.js) ---------------------------------------------------------
+  const fieldBuf = new GeoBuf({ color: true });
+  {
+    const XF = {};
+    const tone = new THREE.Color();
+    for (const f of fieldsOf(sec)) {
+      const a = Math.max(f.s0, sa);
+      const b = Math.min(f.s1, sb);
+      if (b - a < 0.25) continue;
+      const C = CROPS[f.crop];
+      // jedes Feld etwas anders: Helligkeit und Ton aus seiner Lage
+      const h = Math.sin(f.s0 * 12.9898 + f.d0 * 78.233) * 43758.5453;
+      const jit = h - Math.floor(h);
+      tone.setRGB(C.rgb[0] * (0.92 + jit * 0.14), C.rgb[1] * (0.92 + jit * 0.12), C.rgb[2] * (0.94 + jit * 0.1), THREE.SRGBColorSpace);
+      const step = inCurve ? 3 : 8;
+      let last = -1;
+      for (let s = a; ; s = Math.min(b, s + step)) {
+        crossSection(sec, prev, next, s, XF);
+        const band = XF.kerb ? KERB.pave + KERB.garden : XF.rails ? Math.max(VERGE, 1.6) : XF.verge;
+        const edge = (f.side < 0 ? XF.aL - band : XF.aR + band) + off(s);
+        const x0 = edge + f.side * f.d0;
+        const x1 = edge + f.side * f.d1;
+        const z = -(s - sRef);
+        const u0 = f.along ? f.d0 / C.row : s / C.row;
+        const u1 = f.along ? f.d1 / C.row : s / C.row;
+        const v0 = f.along ? s / FIELD_V : f.d0 / FIELD_V;
+        const v1 = f.along ? s / FIELD_V : f.d1 / FIELD_V;
+        const i0 = fieldBuf.vert(x0, GROUND_Y_FIELD, z, 0, 1, 0, u0, v0);
+        const i1 = fieldBuf.vert(x1, GROUND_Y_FIELD, z, 0, 1, 0, u1, v1);
+        fieldBuf.color(tone.r, tone.g, tone.b);
+        fieldBuf.color(tone.r, tone.g, tone.b);
+        if (last >= 0) fieldBuf.quad(last, last + 1, i1, i0);
+        last = i0;
+        if (s >= b) break;
       }
     }
   }
@@ -767,11 +832,14 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   add(asph, mats.asphalt);
   add(under, mats.asphaltUnder);
   add(grass, mats.grass);
-  add(strip, mats.strip);
-  add(walk, mats.walk);
+  // Gehweg im Pflaster des Orts (Steckbrief), sonst den Platten des Stadtbaukastens
+  const pm = sec.kind === 'stadt' && sec.place >= 0 && places[sec.place] ? mats.pave(profileOf(places[sec.place]).paveKey) : mats.pave('platten');
+  add(strip, pm.strip);
+  add(walk, pm.walk);
   add(cobble, mats.cobble);
   add(marks, mats.mark);
   add(rails, mats.rail);
+  add(fieldBuf, mats.field);
   const sg = solid.build();
   if (sg) {
     const m = new THREE.Mesh(sg, mats.solid);

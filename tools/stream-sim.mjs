@@ -33,13 +33,16 @@ export const DRIVERS = {
 
 /**
  * Baut einen Stream. opts: driver (DRIVERS), seed, upgrades, traffic (Ersatz für den Verkehr), endless (der Stream
- * endet nicht, wenn nach einer Folge niemand bietet: Game.endless).
+ * endet nicht, wenn nach einer Folge niemand bietet: Game.endless), start (Knoten des Startorts, game/starts.js;
+ * Standard Erlensee), wallet (das Guthaben des Spielstands vor dem Stream, auch im Minus; Standard 0), charge (der Akku
+ * leert sich wirklich, und der Fahrer plant bei jeder Warnung OMIs den Ladestopp, den sie nennt – wie der Lader der
+ * journey-test; sonst steht der Akku nach jedem Bild wieder auf 100).
  * Liefert { game, trip, p, log, step(secs), state() }; log.chat/log.say/log.toast: [{ t, text, name|voice, at }],
  * at = state() im Moment der Meldung; Chatzeilen der Running Gags (gags.js) tragen gag: true.
  */
-export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false } = {}) {
+export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false, start, wallet = 0, charge = false } = {}) {
   Math.random = mulberry32(seed);
-  const trip = new Trip({ rng: Math.random });
+  const trip = new Trip({ rng: Math.random, start });
   const arrival = new Arrival();
   arrival.hold = true;
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
@@ -54,10 +57,12 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     chat: (m) => log.chat.push({ t: game.t, name: m.name, text: m.text, bot: m.bot || null, gag: !!m.gag, at: state() }),
     toast: (text, kind, key) => log.toast.push({ t: game.t, text, kind, key, at: state() }),
     nomi: (text) => log.speak.push({ t: game.t, who: 'nomi', text, at: state() }),
+    naviDurchsage: (text) => log.speak.push({ t: game.t, who: 'navi', text, label: 'Navi-Durchsage', at: state() }),
     studio: (text) => log.speak.push({ t: game.t, who: 'studio', text, at: state() }),
     megafon: (text, dur, buyer, label) => log.speak.push({ t: game.t, who: 'megafon', text, label: label || 'Megafon-Wunsch von ' + buyer, at: state() }),
     durchsage: (voice, text) => log.speak.push({ t: game.t, who: 'durchsage', text, voice, at: state() }),
-    brunnenTV: (n, name) => log.tv.push({ t: game.t, n, name }),
+    brunnenTV: (n, name, rubrik) => log.tv.push({ t: game.t, n, name, rubrik: rubrik || '' }),
+    brunnenAntwort: (text, dur, label) => (log.speak.push({ t: game.t, who: 'quelle', text, label, at: state() }), { text }),
     funkloch: (on) => log.funk.push({ t: game.t, on, at: state() }),
   });
   game = new Game({
@@ -76,7 +81,8 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     world: { trip: () => trip, stopping: () => !!arrival.pending, release: () => arrival.reset(), square: () => null, town: () => null },
   });
   game.endless = endless;
-  game.start({ upgrades, best: {} });
+  game.stammSeed = seed; // (Stammgäste: wie die Gags mit der Saat)
+  game.start({ upgrades, best: {}, wallet });
   game.gags.reset(seed); // (im Spiel würfeln die Gags je Stream neu – hier mit der Saat, damit jeder Lauf gleich ist)
   const p = game.player;
   p.s = trip.s;
@@ -87,6 +93,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false };
   const DT = 1 / 30;
   let waitUntil = -1;
+  let warned = 0;
   const sim = { game, trip, p, log, arrival, state, driver, DT };
   /** secs Sekunden fahren (oder bis der Stream vorbei ist). Gibt false zurück, sobald game.over gesetzt ist. */
   sim.step = (secs) => {
@@ -102,13 +109,20 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
         want = 5.625;
         if (f && !f.taken && f.s - trip.s < J.decel - 10 && (f.forced || trip.planFor(f) === 'exit')) want = J.L0;
       }
+      // (in der Baustelle mitten in der Gasse – ein braver Fahrer streift keine Bake, game/baustelle.js steer)
+      want = game.bau.steer(want, p.s);
       const dx = want - (p.x + p.vx * AUTO.look);
       ctl.steer = Math.abs(dx) > AUTO.tol ? Math.max(-1, Math.min(1, dx * AUTO.gain)) : 0;
-      const v = Math.min(lim.vmax, driver.cruise / 3.6);
+      // (die 80 der Baustelle hält er ein, game/baustelle.js zoneLimit)
+      const v = Math.min(lim.vmax, driver.cruise / 3.6, game.bau.zoneLimit(p.s));
       const idle = game.t < waitUntil;
       ctl.throttle = !idle && p.speed < v - 0.5 ? 1 : 0;
       ctl.brake = idle ? 1 : p.speed > v + 3 ? 0.4 : 0;
       game.offAutobahn = sec.kind !== 'ab';
+      if (charge) {
+        if (game.akku.warns > warned && trip.stop < 0 && trip.post < 0 && !game.charging) game.akku.planStop();
+        warned = game.akku.warns;
+      }
       const tvBefore = game.tv;
       game.update(DT, ctl, camera);
       if (tvBefore && !game.tv && driver.dawdle) waitUntil = game.t + driver.dawdle;
@@ -117,7 +131,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
       for (let k = 0; k < evs.length; k++) game.onTrip(evs[k]);
       const rest = arrival.update(trip, evs, p.speed);
       if (rest) game.onTrip(rest);
-      p.battery = 100;
+      if (!charge) p.battery = 100;
     }
     return !game.over;
   };

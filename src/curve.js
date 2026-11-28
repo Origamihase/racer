@@ -30,6 +30,111 @@ TEX.generateMipmaps = false;
 export const curveUniforms = {
   uCurve: { value: TEX },
 };
+// --- Wolkenschatten -------------------------------------------------------------------------------------------
+// Weiche Flecken, die mit dem Wind über das Land ziehen: Wo einer liegt, kommt weniger Sonne an (das Himmelslicht
+// bleibt, der Schatten ist also bläulich wie jeder andere). Eine Abfrage je Bildpunkt in einer kleinen Kachel, die
+// sich schräg zur Straße wiederholt (Winkel mit tan ≈ 0,618, dem goldenen Schnitt: Entlang der Straße kommt die
+// Kachel erst nach gut 13 km wieder auf 60 m an dieselbe Stelle). Die Flecken liegen in der
+// ungebogenen Welt fest wie die Wiese (der Boden rückt mit s nach +z). Zwischen den Punkten der Kachel wird weich
+// überblendet (smoothstep statt geradlinig): Geradlinig gäbe an jeder Punktreihe einen Knick im Verlauf, und den
+// sieht man auf der Wiese als feine schräge Linien.
+// Ränder der beiden Schattenkarten als Anteil ihres Kastens, kurz an den Seiten, lang an der fernen Kante: SHADOW_FADE
+// für die feine (getShadow in sky.js), FAR_EDGE und FAR_FAR für die weite (SUN_FAR unten)
+export const SHADOW_FADE = { edge: '0.040', far: '0.290' };
+const FAR_EDGE = '0.040';
+const FAR_FAR = '0.250';
+export const CLOUD = {
+  n: 512, // Kachel in Punkten
+  tile: 1400, // und in Metern
+  turn: 0.554, // Drehung der Kachel gegen die Straße (rad)
+  strength: 0.42, // so viel Sonne nimmt die Mitte eines Flecks
+  wind: [2.2, 4.5], // m/s nach rechts und entgegen der Fahrt
+  end: 0.3, // ab dieser Bewölkung ist der Himmel zu: keine einzelnen Schatten mehr
+};
+/** Die Kachel: Deckung 0 … 255 je Punkt, an den Rändern nahtlos. */
+export function cloudField(n = CLOUD.n) {
+  let seed = 9173;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const f = new Float32Array(n * n);
+  for (let b = 0; b < 15; b++) {
+    const cx = rnd() * n;
+    const cy = rnd() * n;
+    const r = (0.085 + rnd() * 0.11) * n;
+    const sx = 0.75 + rnd() * 0.7;
+    const rx = Math.ceil(r * sx);
+    const ry = Math.ceil(r);
+    for (let j = -ry; j <= ry; j++) {
+      const y = Math.round(cy) + j;
+      const dy = y - cy;
+      const row = (((y % n) + n) % n) * n;
+      for (let i = -rx; i <= rx; i++) {
+        const x = Math.round(cx) + i;
+        const dx = (x - cx) / sx;
+        const d2 = (dx * dx + dy * dy) / (r * r);
+        if (d2 < 1) f[row + (((x % n) + n) % n)] += (1 - d2) * (1 - d2);
+      }
+    }
+  }
+  const data = new Uint8Array(n * n);
+  for (let i = 0; i < n * n; i++) {
+    const v = Math.min(1, Math.max(0, (f[i] - 0.18) / 0.62));
+    data[i] = Math.round(v * v * (3 - 2 * v) * 255);
+  }
+  return data;
+}
+const CLOUD_DATA = cloudField();
+const CLOUD_TEX = new THREE.DataTexture(CLOUD_DATA, CLOUD.n, CLOUD.n, THREE.RedFormat, THREE.UnsignedByteType);
+CLOUD_TEX.wrapS = CLOUD_TEX.wrapT = THREE.RepeatWrapping;
+CLOUD_TEX.minFilter = THREE.LinearMipmapLinearFilter;
+CLOUD_TEX.magFilter = THREE.LinearFilter;
+CLOUD_TEX.generateMipmaps = true;
+CLOUD_TEX.unpackAlignment = 1;
+CLOUD_TEX.needsUpdate = true;
+// uCloudM: Lage (x, z) in der ungebogenen Welt → Kachel (zwei Zeilen einer Matrix) · uCloud: Versatz in Kacheln
+// (x, y) und Stärke
+// dazu die weite Schattenkarte (world/farshadow.js): uFarMap, uFarM: gebogene Welt → Karte (0 … 1) und Tiefe,
+// uFar: Stärke (0 aus), Luft in der Tiefe, Blick längs der Straße (+1 voraus … −1 zurück), ein Punkt der Karte
+export const sunUniforms = {
+  uFarMap: { value: null },
+  uFarM: { value: new THREE.Matrix4() },
+  uFar: { value: new THREE.Vector4(0, 0, 1, 1) },
+  uCloudTex: { value: CLOUD_TEX },
+  uCloudM: { value: new THREE.Vector4(Math.cos(CLOUD.turn) / CLOUD.tile, -Math.sin(CLOUD.turn) / CLOUD.tile, Math.sin(CLOUD.turn) / CLOUD.tile, Math.cos(CLOUD.turn) / CLOUD.tile) },
+  uCloud: { value: new THREE.Vector3(0, 0, 0) },
+};
+const frac = (v) => v - Math.floor(v);
+/**
+ * Stellt die Wolkenschatten für dieses Bild: s = gefahrene Meter, t = Zeit des Winds in Sekunden, k = Anteil der
+ * Stärke (0 aus … 1 schönes Wetter).
+ */
+export function setCloudShadows(s, t, k) {
+  const M = sunUniforms.uCloudM.value;
+  const C = sunUniforms.uCloud.value;
+  const wx = CLOUD.wind[0] * t;
+  const wz = CLOUD.wind[1] * t - s;
+  C.x = frac(M.x * wx + M.y * wz);
+  C.y = frac(M.z * wx + M.w * wz);
+  C.z = CLOUD.strength * Math.min(Math.max(k, 0), 1);
+}
+/** Anteil der Sonne (1 − Stärke … 1) an der Stelle (x, z) der ungebogenen Welt: dieselbe Rechnung wie im Shader. */
+export function cloudSunAt(x, z) {
+  const M = sunUniforms.uCloudM.value;
+  const C = sunUniforms.uCloud.value;
+  const n = CLOUD.n;
+  const u = frac(M.x * x + M.y * z + C.x) * n - 0.5;
+  const v = frac(M.z * x + M.w * z + C.y) * n - 0.5;
+  const i = Math.floor(u);
+  const j = Math.floor(v);
+  const fu = (u - i) * (u - i) * (3 - 2 * (u - i));
+  const fv = (v - j) * (v - j) * (3 - 2 * (v - j));
+  const at = (a, b) => CLOUD_DATA[(((b % n) + n) % n) * n + (((a % n) + n) % n)];
+  const c = (at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv;
+  return 1 - (C.z * c) / 255;
+}
+
+// zählt die Stände der Tabelle (commit): Wer etwas aus ihr errechnet und aufhebt, erkennt daran, ob es noch gilt
+let stamp = 0;
+export const curveStamp = () => stamp;
 
 /** Schreibzugriff für den Kurs (course.fill): Stützstelle j setzen, danach commit(). */
 export const curveTable = {
@@ -54,6 +159,7 @@ export const curveTable = {
   },
   /** Neue Werte zur Grafikkarte; mit renderer sofort (die Schattenkarte entsteht vor allem anderen im Bild). */
   commit(renderer) {
+    stamp++;
     TEX.needsUpdate = true;
     if (renderer) renderer.initTexture(TEX);
   },
@@ -178,8 +284,12 @@ vec4 mvPosition = vec4( transformed, 1.0 );
 #endif
 #ifdef USE_INSTANCING
   mvPosition = instanceMatrix * mvPosition;
+  // CW_WIND
 #endif
 vec4 cwPos = modelMatrix * mvPosition;
+#ifdef CW_SUN
+  vCwSunUv = vec2( dot( uCloudM.xy, cwPos.xz ), dot( uCloudM.zw, cwPos.xz ) ) + uCloud.xy;
+#endif
 #ifdef CW_NORMALS
   cwPos = curveWorldN( cwPos, transformedNormal );
   #ifndef FLAT_SHADED
@@ -187,6 +297,9 @@ vec4 cwPos = modelMatrix * mvPosition;
   #endif
 #else
   cwPos = curveWorld( cwPos );
+#endif
+#ifdef CW_SUN
+  vCwFar = ( uFarM * cwPos ).xyz;
 #endif
 mvPosition = viewMatrix * cwPos;
 gl_Position = projectionMatrix * mvPosition;
@@ -212,11 +325,65 @@ for (const lib of [THREE.ShaderLib.depth, THREE.ShaderLib.distanceRGBA]) {
 }
 
 /** Macht ein eingebautes three.js-Material „kurvig“. */
+// Der Anteil der Sonne im Fragment-Shader: cwSunK steht ab <lights_fragment_begin> bereit und ist dort schon in das
+// Licht der Sonne eingerechnet (three.js' Baustein, um eine Zeile ergänzt). Wer das Licht der Sonne selbst liest
+// (directionalLights[0].color), nimmt cwSunK dazu oder fragt vorher mit cwSunAt() selbst, siehe kit/citycore.js.
+const SUN_AT = '#include <lights_fragment_begin>';
+const SUN_LIGHT = 'getDirectionalLightInfo( directionalLight, directLight );';
+const SUN_VERT = '#define CW_SUN\nuniform vec4 uCloudM;\nuniform vec3 uCloud;\nuniform mat4 uFarM;\nvarying vec2 vCwSunUv;\nvarying vec3 vCwFar;\n';
+const SUN_FRAG = /* glsl */ `#define CW_SUN
+uniform sampler2D uCloudTex;
+uniform vec3 uCloud;
+uniform highp sampler2DShadow uFarMap;
+uniform vec4 uFar;
+varying vec2 vCwSunUv;
+varying vec3 vCwFar;
+float cwFarLit = 1.0;
+float cwSunAt() {
+  vec2 q = vCwSunUv * ${CLOUD.n}.0 + 0.5;
+  vec2 i = floor( q );
+  vec2 f = q - i;
+  f = f * f * ( 3.0 - 2.0 * f );
+  return 1.0 - uCloud.z * texture2D( uCloudTex, ( i + f - 0.5 ) / ${CLOUD.n}.0 ).r;
+}
+`;
+// Weite Schattenkarte: cwFarLit ist ihr Anteil der Sonne (an ihren eigenen Rändern läuft sie aus). Mit der feinen
+// Karte gilt sie dort, wo diese ausläuft, linear überblendet (getShadow in world/sky.js, mit demselben Gewicht): Wo
+// beide Schatten sehen, bleibt es ein voller Schatten. Ohne feine Karte (Schatten aus) ist auch die weite aus; für
+// den Fall rechnet sie hier selbst in cwSunK. cwSunK selbst bleibt sonst der Anteil unter den Wolken.
+const SUN_FAR = /* glsl */ `
+{
+  float cwW = uFar.x * smoothstep( 0.0, ${FAR_EDGE}, vCwFar.x ) * smoothstep( 0.0, ${FAR_EDGE}, 1.0 - vCwFar.x )
+    * smoothstep( 0.0, mix( ${FAR_EDGE}, ${FAR_FAR}, max( - uFar.z, 0.0 ) ), vCwFar.y )
+    * smoothstep( 0.0, mix( ${FAR_EDGE}, ${FAR_FAR}, max( uFar.z, 0.0 ) ), 1.0 - vCwFar.y );
+  if ( cwW > 0.0 ) {
+    // vier Abfragen, jede mittelt selbst vier Punkte: Die groben Punkte der weiten Karte gäben sonst Treppen
+    vec3 cwC = vec3( vCwFar.xy, vCwFar.z - uFar.y );
+    vec2 cwD = vec2( 0.75, 0.25 ) * uFar.w;
+    float cwLit = texture( uFarMap, cwC + vec3( cwD.x, cwD.y, 0.0 ) ) + texture( uFarMap, cwC + vec3( - cwD.y, cwD.x, 0.0 ) )
+      + texture( uFarMap, cwC + vec3( - cwD.x, - cwD.y, 0.0 ) ) + texture( uFarMap, cwC + vec3( cwD.y, - cwD.x, 0.0 ) );
+    cwFarLit = mix( 1.0, cwLit * 0.25, cwW );
+  }
+  #if ! ( defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0 )
+    cwSunK *= cwFarLit;
+  #endif
+}
+`;
+const SUN_BEGIN = 'float cwSunK = cwSunAt();\n' + SUN_FAR
+  + THREE.ShaderChunk.lights_fragment_begin.replace(SUN_LIGHT, SUN_LIGHT + '\n\t\tdirectLight.color *= cwSunK;');
+if (!SUN_BEGIN.includes('directLight.color *= cwSunK;')) throw new Error('curve.js: three.js hat lights_fragment_begin geändert');
+
 export function curve(material) {
   material.userData.curved = true;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uCurve = curveUniforms.uCurve;
     shader.vertexShader = patchVertex(shader.vertexShader);
+    // alles, was die Sonne beleuchtet, bekommt den Anteil cwSunK der Sonne an seiner Stelle (Wolkenschatten)
+    if (shader.fragmentShader.includes(SUN_AT)) {
+      Object.assign(shader.uniforms, sunUniforms);
+      shader.vertexShader = SUN_VERT + shader.vertexShader;
+      shader.fragmentShader = SUN_FRAG + shader.fragmentShader.replace(SUN_AT, SUN_BEGIN);
+    }
   };
   material.customProgramCacheKey = () => 'curved-world';
   return material;
@@ -330,6 +497,140 @@ THREE.Frustum.prototype.intersectsObject = function (object) {
   _sph.radius = r * (1.1 + k * (Math.abs(f - c.xr) + r));
   return this.intersectsSphere(_sph);
 };
+
+/** Querlage zur Bezugslinie nach der Stauchung (wie curveOffset): t = x − xr vorher, Ergebnis f − xr. */
+function squeezed(t, k) {
+  const u = -t * k;
+  return u <= U0 ? t : -(1 - (1 - U0) * Math.exp((U0 - u) / (1 - U0))) / k;
+}
+
+/**
+ * Hüllkugel in der gebogenen Welt, sicher statt knapp (für world/rowcull.js: dort entscheidet sie, ob ganze Reihen
+ * von Bäumen und Häusern in einem Durchgang fehlen dürfen, die Faustregel oben reicht dafür nicht).
+ *
+ * sphere.center: Mitte eines Quaders in der geraden Welt der Simulation (schon mit der Matrix des Objekts), ex, ey,
+ * ez: seine halben Kanten quer, hoch und längs (ohne Angabe: der Würfel um die Kugel sphere). Danach ist sphere eine
+ * Kugel, in der nach dem Biegen alles liegt, was vorher im Quader lag.
+ *
+ * Ein Punkt (x, y, d) erscheint bei B(d) + o · N(d): B = Q + xr · N ist die Bezugslinie, o seine Querlage zu ihr nach
+ * der Stauchung (squeezed; ohne Stauchung o = x − xr). o wächst mit der Querlage vorher und mit kappa, liegt für den
+ * ganzen Quader also zwischen squeezed(kleinste Querlage, kleinstes kappa) und squeezed(größte Querlage, größtes
+ * kappa): Tief innen in einer Kurve bleibt davon ein schmaler Streifen nahe am Kurvenmittelpunkt, auch wenn der
+ * Quader in der geraden Welt hunderte Meter neben der Straße liegt.
+ *
+ * Um die Linie mit fester Querlage m, C(d) = B(d) + m · N(d), liegt dann alles höchstens w = größter Abstand |o − m|
+ * quer. Sie selbst läuft über die halbe Länge ez höchstens l = ez · (max|1 + m · kappa| + |xr'| + (|xr| + |m|) · v)
+ * weit, denn ihre Ableitung ist (1 + m · kappa + (xr + m) · (th' − kappa)) · T + xr' · N: außen in der Kurve länger,
+ * innen kürzer als die Straße. v ist, was der Kurs sich zwischen zwei Stützstellen schneller oder langsamer dreht, als
+ * kappa dort sagt (siehe unten); weit neben der Straße zählt das. Beides steht fast senkrecht aufeinander (die Straße
+ * dreht sich über ez um höchstens t = ez · (max|kappa| + v)): Der Abstand zu C(d der Mitte) ist höchstens
+ * Wurzel((l² + w²) · (1 + t / 2)); wo xr springt, schlicht l + w. Geprüft werden m = 0 (die Bezugslinie: Ihre Länge
+ * hängt nicht von kappa ab) und die Mitte des Streifens (kleinstes w).
+ *
+ * Die Höhe ist y · fx + Y(d): ohne Stauchung die eigene, mit Stauchung (fx < 1) schrumpft sie höchstens bis zum Boden.
+ *
+ * kappa, xr und g laufen zwischen den Stützstellen gerade: Ihre Grenzen über [d − ez, d + ez] stehen an den
+ * Stützstellen, die das Stück einschließen (jenseits der Tabelle geht es gerade und eben weiter). Der Kurs th ist
+ * dazwischen ein kubischer Bogen durch die Kurse der beiden Stützstellen mit kappa als Steigung an den Enden. Seine
+ * Steigung ist kappa (gerade verbunden) + 6 · t · (1 − t) · e, mit e = (Unterschied der Kurse) / DS − Mittel der
+ * beiden kappa: also höchstens v = 1,5 · |e| neben kappa. e ist 0, wenn die Kurse genau die Trapezsumme von kappa
+ * sind. course.fill schreibt aber den genauen Kurs des Straßenprofils (5-m-Raster) in ein 7,5-m-Raster: Wo die
+ * Krümmung sich biegt (Anfang und Ende eines Übergangs), bleibt ein e von bis zu 0,13 mrad je Meter.
+ *
+ * Kann im Quader die Rückfaltung greifen (cwSink: bis FOLD.sink Meter hinab), reicht die Kugel entsprechend tiefer.
+ */
+export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex) {
+  const p = sphere.center;
+  const d = -p.z;
+  const u0 = (d - ez - CURVE_D0) / CURVE_DS;
+  const u1 = (d + ez - CURVE_D0) / CURVE_DS;
+  const j0 = Math.min(Math.max(Math.floor(u0), 0), CURVE_N - 1);
+  const j1 = Math.min(Math.max(Math.ceil(u1), 0), CURVE_N - 1);
+  // (ragt der Quader über die Tabelle hinaus, gehört die Gerade dort dazu)
+  const beyond = u0 < 0 || u1 > CURVE_N - 1;
+  let kmin = beyond ? 0 : Infinity;
+  let kmax = beyond ? 0 : -Infinity;
+  let xmin = Infinity; // Bezugslinie xr
+  let xmax = -Infinity;
+  let g = 0;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  let dxr = 0; // größte Änderung von xr zwischen zwei Stützstellen
+  let dev = 0; // größtes |e|: so viel dreht der Kurs zwischen zwei Stützstellen neben kappa (je Meter, im Mittel)
+  let xr0 = DATA[(CURVE_N + j0) * 4 + 1];
+  let k0 = 0;
+  let th0 = 0;
+  for (let j = j0, a = j0 * 4 + 3, b = (CURVE_N + j0) * 4; j <= j1; j++, a += 4, b += 4) {
+    const k = DATA[b];
+    if (k < kmin) kmin = k;
+    if (k > kmax) kmax = k;
+    const th = DATA[a - 1];
+    if (j > j0) {
+      const e = Math.abs((th - th0) / CURVE_DS - (k + k0) / 2);
+      if (e > dev) dev = e;
+    }
+    k0 = k;
+    th0 = th;
+    const xr = DATA[b + 1];
+    if (xr < xmin) xmin = xr;
+    if (xr > xmax) xmax = xr;
+    if (Math.abs(xr - xr0) > dxr) dxr = Math.abs(xr - xr0);
+    xr0 = xr;
+    const s = Math.abs(DATA[b + 2]);
+    if (s > g) g = s;
+    const y = DATA[a];
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  // der Streifen der Querlagen nach der Stauchung
+  const tmin = p.x - ex - xmax;
+  const tmax = p.x + ex - xmin;
+  const oMin = squeezed(tmin, kmin);
+  const oMax = squeezed(tmax, kmax);
+  const jump = dxr / CURVE_DS;
+  const turn = 1.5 * dev;
+  const xra = Math.max(Math.abs(xmin), Math.abs(xmax));
+  const skew = Math.sqrt(1 + (ez * (Math.max(kmax, -kmin) + turn)) / 2);
+  let m = 0;
+  let across = 0;
+  for (let i = 0; i < 2; i++) {
+    const mi = i ? (oMin + oMax) / 2 : 0;
+    const l = ez * (Math.max(Math.abs(1 + mi * kmin), Math.abs(1 + mi * kmax)) + (xra + Math.abs(mi)) * turn + jump);
+    const w = Math.max(oMax - mi, mi - oMin);
+    const q = jump > 0 ? l + w : Math.sqrt(l * l + w * w) * skew;
+    if (i && q >= across) break;
+    m = mi;
+    across = q;
+  }
+  // Höhe: gestaucht wird, wo (xr − x) · kappa über U0 liegt (am größten an einer Ecke der Bereiche)
+  let lo = p.y - ey;
+  let hi = p.y + ey;
+  if (Math.max(-tmin * kmax, -tmin * kmin, -tmax * kmax, -tmax * kmin) > U0) {
+    lo = Math.min(lo, 0);
+    hi = Math.max(hi, 0);
+  }
+  // (zwischen den Stützstellen ist Y ein kubischer Bogen: Er schwingt höchstens 8/27 · DS · g über sie hinaus)
+  lo += y0 - 0.3 * CURVE_DS * g;
+  hi += y1 + 0.3 * CURVE_DS * g;
+  const c = curveAt(d, _fr);
+  const f = c.xr + m;
+  p.x = c.x + f * Math.cos(c.th);
+  p.z = c.z - f * Math.sin(c.th);
+  p.y = (lo + hi) / 2;
+  // (etwas Luft: Die Grafikkarte rechnet mit float32, zwischen den Stützstellen ist die Bahn ein kubischer Bogen, und
+  // course.fill dreht den Kurs zuletzt um einen winzigen Rest, dem die Linie nicht folgt: gemessen bis 0,11 mrad (auf
+  // der Landstraße, wo zwei Gegenbögen aufeinandertreffen), die Luft trägt das Neunfache; tools/reihen-test.mjs prüft
+  // beides)
+  // Math.sqrt statt Math.hypot: hypot legt in V8 bei jedem Aufruf Speicher an, und das hier läuft für jede Hülle in
+  // jedem Bild
+  const half = (hi - lo) / 2;
+  sphere.radius = Math.sqrt(across * across + half * half) * 1.02 + 0.25;
+  if (d + ez >= FOLD.d && Math.sqrt(p.x * p.x + p.z * p.z) - sphere.radius < FOLD.hi * (d + ez)) {
+    p.y -= FOLD.sink / 2;
+    sphere.radius += FOLD.sink / 2;
+  }
+  return sphere;
+}
 
 /** Material-Fabrik für die Welt: alle Materialien sind automatisch gebogen. */
 export const W = {

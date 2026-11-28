@@ -5,6 +5,8 @@ import { places, nodes } from '../../map/graph.js';
 import { W } from '../../curve.js';
 import { J } from '../../game/trip.js';
 import { autoTarget } from './plan.js';
+import { camerasAlong } from './blitzer.js';
+import { bridgesOf } from './bridgeplan.js';
 
 const FRAME_COLORS = [0xff6b6b, 0x4dabf7, 0x51cf66, 0xfcc419, 0xcc5de8, 0xff922b, 0x22b8cf];
 
@@ -143,6 +145,18 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
       if (jump > 20 && hooks.afterWarp) hooks.afterWarp(p);
       return { s: +p.s.toFixed(3), x: +p.x.toFixed(3), view: world.view ? world.view.frame : null };
     },
+    /**
+     * Brücken auf dem eigenen Weg bis ahead Meter voraus (bridgeplan.js): [{ sc (Mitte, Meter der Fahrt), name, kind,
+     * cls, half, drop, ang, key }], nach Lage geordnet.
+     */
+    bridges(ahead = 5000) {
+      const T = world.trip;
+      const out = [];
+      for (const c of T.cur.sections) {
+        for (const b of bridgesOf(c)) if (b.sc > T.s - 200 && b.sc < T.s + ahead) out.push({ sc: b.sc, name: b.name, kind: b.kind, cls: b.cls, half: b.half, drop: b.drop, ang: b.w.ang, key: b.key, c0: b.c0, c1: b.c1 });
+      }
+      return out.sort((a, b) => a.sc - b.sc);
+    },
     /** Autopilot an/aus (folgt dem Navi, hält die Spur und das Tempolimit). */
     auto: false,
     /**
@@ -202,6 +216,16 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
       return world.signsLog().filter((e) => e.s - s <= ahead).map((e) => ({ ...e, s: Math.round(e.s * 10) / 10, d: Math.round(e.s - s) }));
     },
     /**
+     * Blitzer im Ort und auf der Landstraße auf dem Weg voraus (blitzer.js, dieselben, die das Spiel prüft): {art, s, d
+     * (s − Wagen), x, limit, ort}. ahead: so weit voraus (der Weg reicht nur so weit, wie die Fahrt ihn schon kennt).
+     */
+    cameras(ahead = 5000) {
+      const T = world.trip;
+      return camerasAlong(T.cur.sections, T.s, T.s + ahead).map((c) => ({
+        art: c.kind, s: Math.round(c.s * 10) / 10, d: Math.round(c.s - T.s), x: c.x, limit: c.limit, ort: places[c.place] ? places[c.place].name : null,
+      }));
+    },
+    /**
      * Brunnenplatz des Navi-Ziels bzw. des eben erreichten Orts als einfache Daten (world.square ohne Abschnitt):
      * {ort, s, x, r, heading, stop, world: {x, y, z, yaw}, brunnen: gebaut?} oder null.
      */
@@ -221,6 +245,8 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
         brunnen: t.plan.fountains.map((f) => ({ art: f.kind, titel: f.title, u: Math.round(f.u), x: Math.round(f.x * 10) / 10, ziel: f.goal })),
         ziel: t.plan.layout.goal, plaetze: t.plan.layout.squares.length,
         wahrzeichen: t.plan.landmarks.filter((l) => l.placed).map((l) => l.name),
+        // wo sie stehen (u längs der Straße, view: Mitte der Sichtlücke) für Prüfbilder
+        lage: t.plan.landmarks.filter((l) => l.placed).map((l) => ({ name: l.name, slot: l.slot, u: l.u ?? null, view: l.view ?? null })),
       }));
     },
     /** Die letzten Ereignisse der Welt (Art:Ort), z. B. arrive:Hanau, rest:Hanau. */

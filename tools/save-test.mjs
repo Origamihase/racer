@@ -178,17 +178,17 @@ for (const [what, raw] of [
   storeSave(b);
   const c = loadSave();
   ok(c.pending === null && same(c.streamNote, b.streamNote), 'Hinweis oder erledigter Zwischenstand gehen beim Speichern verloren');
-  // ein abgebrochener Stream im Minus: Der Titel nennt, was wirklich vom Guthaben abging
+  // ein abgebrochener Stream im Minus: Der Titel nennt, was wirklich vom Guthaben abging – ganz, auch unter null
   const m = loadSave();
   m.wallet = 120;
   m.pending = { money: -325, distance: 23400, peakViewers: 1, naviReached: 0, crashes: 3 };
   settlePending(m);
-  ok(m.wallet === 0 && same(m.streamNote, { money: -120, distance: 23400 }), `Abbruch im Minus: Guthaben ${m.wallet}, Hinweis ${JSON.stringify(m.streamNote)}`);
-  // ein Stream im Minus (Schäden): Das Guthaben fällt nie unter null
+  ok(m.wallet === -205 && same(m.streamNote, { money: -325, distance: 23400 }), `Abbruch im Minus: Guthaben ${m.wallet}, Hinweis ${JSON.stringify(m.streamNote)}`);
+  // ein Stream im Minus (Schäden, Bußgelder): Das Guthaben geht unter null, und die Schulden bleiben stehen
   const d = loadSave();
   d.wallet = 10;
   settleStream(d, { money: -325, distance: 800, peakViewers: 300, naviReached: 0, crashes: 3 });
-  ok(d.wallet === 0, `Stream im Minus: Guthaben ${d.wallet} statt 0`);
+  ok(d.wallet === -315, `Stream im Minus: Guthaben ${d.wallet} statt −315`);
   // der Rekord zählt erst ab 50 Reisemetern
   const e = loadSave();
   e.best.reise = 0;
@@ -225,6 +225,7 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   for (const lead of ['Europe', 'Global ETOPO1', 'United States 3DEP']) ok(TERRAIN_NOTICES.some((n) => n.text.startsWith(lead)), `Hinweis „${lead} …“ fehlt`);
   ok(MAP_SOURCES.some((q) => q.name === 'GeoNames' && /geonames\.org/.test(q.url) && q.license === 'CC BY 4.0' && /creativecommons\.org\/licenses\/by\/4\.0/.test(q.licenseUrl) && q.changed), 'GeoNames ohne Link, Lizenz oder Hinweis auf die Anpassung');
   ok(MAP_SOURCES.some((q) => q.name === 'Natural Earth' && /naturalearthdata\.com/.test(q.url)) && MAP_SOURCES.some((q) => q.name === 'Terrain Tiles'), 'Natural Earth oder Terrain Tiles fehlen');
+  ok(MAP_SOURCES.some((q) => /WorldCover/.test(q.name) && q.license === 'CC BY 4.0' && /creativecommons/.test(q.licenseUrl) && /Copernicus Sentinel/.test(q.by) && q.changed), 'ESA WorldCover ohne Nachweis, Lizenz oder Hinweis auf die Anpassung');
   console.log(`Kartendaten: ${TERRAIN_NOTICES.length} Hinweise der Höhenquellen passen zur Karte (${cc.size} Länder, nördlichster Knoten ${north.toFixed(1)}°)`);
 }
 

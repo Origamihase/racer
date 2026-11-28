@@ -66,13 +66,15 @@ const HOUSING = { x: -0.08, hb: 0.038, hw: 0.045, v0: 0.695, v1: 0.795, t0: 0.01
 const GRIP_WIDE = 1.2;
 const GRIP_TALL = 0.8;
 // Arme: Schulter–Handgelenk sind 0,59–0,73 m (je nach Griff und Lenkeinschlag) – länger als Mini Adams eigene
-// Plüscharme, deshalb sind sie dehnbar: Ober- und Unterarm (Grundlängen) werden jedes Bild bis zum Ellbogen gestreckt.
-// Der Ellbogen liegt knapp vor der Mitte und hängt etwas nach unten und außen durch (nie im Bild der Ich-Perspektive,
-// aber aus freien Kameras wirken die Arme so weich statt wie Stangen). Der T-Shirt-Ärmel wird nicht gestreckt.
-const UPPER_LEN = 0.3;
-const FORE_LEN = 0.36;
-const SLEEVE_LEN = 0.13;
-const ELBOW = { at: 0.45, down: 0.06, out: 0.035 };
+// Plüscharme, deshalb ist der Oberarm dehnbar (Grundlänge, jedes Bild bis zum Ellbogen gestreckt). Der Unterarm ist
+// kurz wie beim Plüsch: Der Ellbogen sitzt FORE_REACH hinter dem Handgelenk und hängt etwas nach unten und außen
+// durch. So ist er unten im Bild der Ich-Perspektive, und knapp darüber endet der kurze T-Shirt-Ärmel (SLEEVE_GAP vor
+// dem Ellbogen, mit dem Oberarm gestreckt) – Mini Adam sieht seine eigenen Ärmel.
+const UPPER_LEN = 0.52;
+const FORE_LEN = 0.115;
+const FORE_REACH = 0.11;
+const SLEEVE_GAP = 0.03;
+const ELBOW = { down: 0.025, out: 0.02 };
 // Schultern: wo Mini Adams Schultern im Sitz sind (unter und hinter dem Auge; dort sitzen sie auch bei der Figur,
 // die freie Kameras zu sehen bekommen, siehe showDriver)
 const SHOULDER = { dx: 0.165, y: 0.93, z: 0.36 };
@@ -332,6 +334,11 @@ export class Cockpit {
     this.skinMat.vertexColors = true;
     this.shirtMat = plush(COLORS.shirt, false);
     this.shirtMat.vertexColors = true;
+    // Stoffglanz wie am Shirt der Figur (dort aus der Stofffarbe mit Flausch 0,6, siehe plushMaterial): sonst wirkt
+    // das Schwarz der Ärmel aus der Nähe grau
+    const sc = new THREE.Color(COLORS.shirt);
+    const grey = (sc.r + sc.g + sc.b) * 0.33;
+    this.shirtMat.sheenColor.copy(sc).multiplyScalar(0.65).addScalar(0.35 * grey + 0.02).multiplyScalar(0.6);
 
     // weiche Schatten unter allem, was auf dem Armaturenbrett steht
     this.shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, map: softDotTexture(), transparent: true, opacity: 0.6, depthWrite: false });
@@ -464,10 +471,10 @@ export class Cockpit {
     this.gripTarget = GRIP_WIDE;
     this.gripSet = false;
     this.placeHands();
-    // Arme wie beim Plüsch: kurzer schwarzer T-Shirt-Ärmel an der Schulter, darunter der hautfarbene Plüscharm mit
-    // weichem Ellbogen bis in die Hand (placeArms richtet sie jedes Bild aus)
+    // Arme wie beim Plüsch: kurzer schwarzer T-Shirt-Ärmel (derselbe Stoff wie an der Figur) über dem Oberarm,
+    // darunter der hautfarbene Plüscharm mit weichem Ellbogen bis in die Hand (placeArms richtet sie jedes Bild aus)
     const upperGeo = upperArmGeometry(UPPER_LEN);
-    const sleeveGeo = sleeveGeometry(SLEEVE_LEN);
+    const sleeveGeo = sleeveGeometry(UPPER_LEN - SLEEVE_GAP);
     this.arms = [-1, 1].map((s) => {
       const upper = new THREE.Mesh(upperGeo, this.skinMat);
       const fore = new THREE.Mesh(forearmGeometry(FORE_LEN, s), this.skinMat);
@@ -561,8 +568,8 @@ export class Cockpit {
       m.multiplyMatrices(this.wheelPivot.matrix, this.wheel.matrix).multiply(hand.matrix);
       w.copy(WRIST).applyMatrix4(m);
       const a = this.arms[i];
-      e.lerpVectors(a.shoulder, w, ELBOW.at).add(a.sag);
-      aimAlong(a.sleeve, a.shoulder, e);
+      e.subVectors(a.shoulder, w).setLength(FORE_REACH).add(w).add(a.sag);
+      aimAlong(a.sleeve, a.shoulder, e, UPPER_LEN);
       aimAlong(a.upper, a.shoulder, e, UPPER_LEN);
       aimAlong(a.fore, w, e, FORE_LEN);
     }
@@ -763,8 +770,19 @@ export class Cockpit {
     const cGeo = new THREE.PlaneGeometry(0.012, 0.008);
     this.confetti = new THREE.InstancedMesh(cGeo, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.6 }), 400);
     this.confetti.count = 0;
+    this.confettiNext = 0; // nächster Platz im Ring: Ist die Scheibe voll, ersetzen neue Schnipsel die ältesten
     this.confetti.frustumCulled = false;
     this.root.add(this.confetti);
+
+    // Knöllchen (Memes): ein Zettel außen unter dem geparkten Beifahrerwischer, nach einem Ladestopp
+    this.ticket = buildTicket();
+    this.ticket.visible = false;
+    this.root.add(this.ticket);
+  }
+
+  /** Knöllchen unter dem Wischer zeigen oder wegnehmen (Memes: nach dem Ladestopp, weht nach einer Weile weg). */
+  setTicket(v) {
+    this.ticket.visible = !!v;
   }
 
   addConfetti(n = 40) {
@@ -784,7 +802,8 @@ export class Cockpit {
       ...this.rigOnGlass,
     ];
     const blocked = (x, u) => busy.some(([x0, x1, u0, u1]) => x > x0 && x < x1 && u > u0 && u < u1);
-    for (let i = 0, tries = 0; i < n && this.confetti.count < 400 && tries < n * 4; tries++) {
+    const max = this.confetti.instanceMatrix.count;
+    for (let i = 0, tries = 0; i < n && tries < n * 4; tries++) {
       const u = Math.random() * W.length * 0.9 + 0.03;
       const half = W.halfBase + (W.halfTop - W.halfBase) * (u / W.length) - 0.05;
       const x = (Math.random() * 2 - 1) * half;
@@ -796,7 +815,10 @@ export class Cockpit {
       zq.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.random() * Math.PI);
       q.copy(qBase).multiply(zq);
       m.compose(p, q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.7 + Math.random() * 0.8));
-      const idx = this.confetti.count++;
+      // voll (nach gut sechs Zielen): weiter im Ring über die ältesten, damit jede Kanone und jedes Ziel sichtbar bleibt
+      const idx = this.confettiNext;
+      this.confettiNext = (idx + 1) % max;
+      this.confetti.count = Math.min(max, this.confetti.count + 1);
       this.confetti.setMatrixAt(idx, m);
       this.confetti.setColorAt(idx, c.setHex(colors[idx % colors.length]));
     }
@@ -806,6 +828,7 @@ export class Cockpit {
 
   clearConfetti() {
     this.confetti.count = 0;
+    this.confettiNext = 0;
   }
 
   setElsa(v) {
@@ -879,7 +902,7 @@ export class Cockpit {
       this.sun.position.copy(this.root.position).addScaledVector(st.sunDir, 10);
       this.sun.target.position.copy(this.root.position);
     }
-    this.sun.intensity = LIGHT.sun * (1 - o * 0.85);
+    this.sun.intensity = LIGHT.sun * (1 - o * 0.85) * (st.sun ?? 1); // st.sun: Anteil der Sonne unter Wolkenschatten
     this.hemi.intensity = LIGHT.hemi - o * 0.4;
     this.back.intensity = LIGHT.back - o * 0.25;
     // Spiegelnde Teile bekommen die Umgebung direkt (mit eigener Stärke), sobald main.js sie setzt oder tauscht
@@ -894,8 +917,63 @@ export class Cockpit {
     // Mit eigener envMap gilt die Drehung des Materials, nicht die der Szene: mit dem Kurs mitdrehen wie die Welt
     for (const m of this.mirrorish) m.envMapRotation.copy(this.scene.environmentRotation);
     if (this.driver && this.driver.root.visible) this.driver.animate(t, st.adam || { steer: st.steer });
-    this.nomi.update(dt, t, -0.16);
+    this.nomi.update(dt, t, -0.16, st.visible !== false);
     this.screen.update(dt, st.screen);
     this.rear.update(dt, !!st.rear, st.steer);
   }
+}
+
+/**
+ * Das Knöllchen: ein leicht gewellter Zettel (A5, 14 × 20 cm) außen auf der Scheibe, links vor dem Fahrer, unten vom
+ * Wischblatt gehalten (seine Unterkante liegt auf der Linie des Armaturenbretts, darüber ist er ganz zu sehen). Zum
+ * Fahrer hin lesbar: Kopf „VERWARNUNG“, ein paar Zeilen, der Betrag.
+ */
+function buildTicket() {
+  const W = WINDSHIELD;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 180;
+  const x = c.getContext('2d');
+  x.fillStyle = '#f4f1e6';
+  x.fillRect(0, 0, 128, 180);
+  x.fillStyle = '#c8322b';
+  x.fillRect(0, 0, 128, 30);
+  x.fillStyle = '#fff';
+  x.font = 'bold 17px sans-serif';
+  x.textAlign = 'center';
+  x.fillText('VERWARNUNG', 64, 21);
+  x.fillStyle = '#2a2a2a';
+  x.font = '12px sans-serif';
+  x.fillText('Ordnungsamt', 64, 48);
+  x.fillStyle = '#9a9a9a';
+  for (let i = 0; i < 6; i++) x.fillRect(14, 62 + i * 13, i % 2 ? 72 : 100, 3);
+  x.fillStyle = '#2a2a2a';
+  x.font = 'bold 22px sans-serif';
+  x.fillText('50 €', 64, 160);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const TW = 0.14;
+  const TH = 0.196;
+  const geo = new THREE.PlaneGeometry(TW, TH, 6, 6);
+  // leicht gewellt und an der Unterkante vom Wischblatt angedrückt
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const px = pos.getX(i);
+    const pv = pos.getY(i);
+    const k = (pv + TH / 2) / TH;
+    pos.setZ(i, -(0.005 * Math.sin(px * 30) * k + 0.008 * k * k)); // lokal −z: von der Scheibe weg nach außen
+  }
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat);
+  // Scheibenkoordinaten: x quer, U die Scheibe hinauf, N nach außen; die Vorderseite (lokal +z) zeigt zum Fahrer
+  // hinein (−N), so bleibt die Basis rechtshändig und die Schrift lesbar
+  const m = new THREE.Matrix4().makeBasis(W.X, W.U, W.N.clone().negate());
+  const zq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -0.12);
+  mesh.quaternion.setFromRotationMatrix(m).multiply(zq);
+  mesh.position.copy(W.base).addScaledVector(W.U, 0.36).addScaledVector(W.N, 0.006);
+  mesh.position.x = -0.58;
+  mesh.renderOrder = 2;
+  return mesh;
 }

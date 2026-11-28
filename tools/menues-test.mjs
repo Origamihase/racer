@@ -70,9 +70,14 @@ ok(rowOf('gas')[0].touch.includes(TOUCH_LABELS.gas) && rowOf('brake')[0].touch.i
 const realKeys = new Set([...Object.keys(ACTIONS), FULLSCREEN_KEY].map(keyName));
 const realPad = new Set([...Object.keys(PAD_BUTTONS).map((i) => padName(+i)), ...PAD_DRIVE.gas.map(padName), ...PAD_DRIVE.brake.map(padName), '✚', '←', '→']);
 if (PAD_DRIVE.stick === 0 || PAD_DRIVE.stick === 2) realPad.add(PAD_DRIVE.stick === 0 ? 'Linker Stick' : 'Rechter Stick');
-// Touch: die Knöpfe der Liste, Lenken und Pedale und drei Dinge, die es im Spiel wirklich gibt (Quelle geprüft)
-const realTouch = new Set([...TOUCH_BUTTONS.map((t) => touchOf(t.action)), ...TOUCH_BUTTONS.filter((t) => t.now).map((t) => touchNowOf(t.action)), ...Object.values(TOUCH_LABELS), '⛶ im Menü', '✕ am Tipp']);
+// Touch: die Knöpfe der Liste, Lenken und Pedale und Dinge, die es im Spiel wirklich gibt (Quelle geprüft)
+const realTouch = new Set([...TOUCH_BUTTONS.map((t) => touchOf(t.action)), ...TOUCH_BUTTONS.filter((t) => t.now).map((t) => touchNowOf(t.action)), ...Object.values(TOUCH_LABELS), '⛶ im Menü', '✕ am Tipp', '📻 in der Pause']);
+ok(/radioLabel\(\), 'radio'/.test(src('src/ui/menus.js')), 'Radio-Knopf 📻 in der Pause fehlt');
+// fullscreenchange schreibt nur die Vollbild-Knöpfe um, nicht das Radio daneben (sonst zweimal „Vollbild beenden“, 27.11.)
+ok(/onFullscreenChange\([\s\S]{0,300}querySelectorAll\('\.fs-btn\[data-action="vollbild"\]'\)/.test(src('src/ui/menus.js')), 'Vollbild-Wechsel benennt auch das Radio um');
 ok(/⛶/.test(src('src/ui/fullscreen.js')) && /fs-btn/.test(src('src/ui/menus.js')), 'Vollbild-Knopf ⛶ im Menü fehlt');
+// auch im Abspann (Akku leer, Stream vorbei): neben „Nochmal fahren“, „Shop“ und „Hauptmenü“
+ok(/render_over[\s\S]*?over-menu[\s\S]{0,600}?'vollbild', 'fs-btn'[\s\S]*?this\.routeBlock/.test(src('src/ui/menus.js')), 'Vollbild-Knopf im Abspann fehlt');
 ok(/hint-close', card, '✕'/.test(src('src/ui/drive-hint.js')), 'das ✕ am Tipp fehlt');
 ok(/renderer\.domElement\.addEventListener\('pointerdown'[\s\S]{0,120}anyKey = true/.test(mainSource()), 'Tipp aufs Bild überspringt keine Szene mehr');
 for (const r of rows) {
@@ -134,6 +139,27 @@ for (const device of ['keyboard', 'gamepad']) {
   buttons[PAD_DRIVE.gas[0]].value = 1;
   input.poll((t += 16));
   ok(input.throttle === 1, 'RT gibt keinen Strom');
+  buttons[PAD_DRIVE.gas[0]].value = 0;
+  // Steuerkreuz gehalten, dann das Pad getrennt: die Lenkung lässt los (es kommt kein Loslassen mehr vom Pad)
+  buttons[PAD_DRIVE.left].pressed = true;
+  input.poll((t += 16));
+  input.poll((t += 16));
+  ok(input.steer === -1, 'Steuerkreuz links lenkt nicht');
+  pad.connected = false;
+  input.poll((t += 16));
+  input.poll((t += 16));
+  ok(input.steer === 0 && !Object.keys(input.padSteer).length, `Pad getrennt bei gehaltenem Steuerkreuz: lenkt weiter (${input.steer})`);
+  // wieder verbunden, Steuerkreuz noch gehalten: lenkt wieder; releaseAll lässt es los, gehalten lenkt es danach weiter
+  pad.connected = true;
+  input.poll((t += 16));
+  input.poll((t += 16));
+  ok(input.steer === -1, 'Pad wieder verbunden: Steuerkreuz lenkt nicht');
+  input.releaseAll(t);
+  ok(!Object.keys(input.padSteer).length, 'releaseAll: Steuerkreuz bleibt gemerkt');
+  buttons[PAD_DRIVE.left].pressed = false;
+  input.poll((t += 16));
+  input.poll((t += 16));
+  ok(input.steer === 0, 'Steuerkreuz losgelassen: lenkt weiter');
   delete globalThis.navigator.getGamepads;
 }
 // Back schaltet die Tipps der ersten Minuten ab wie Enter (main.js: take('confirm')); die Übersicht, „So steuerst du“
@@ -250,11 +276,9 @@ let credits = '';
     e.n += n;
     m.set(name, e);
   };
-  let biggest = 0;
   const donate = g.donate;
   g.donate = function (name, amount, ...rest) {
     add(want.spenden, name, amount);
-    biggest = Math.max(biggest, amount);
     return donate.call(this, name, amount, ...rest);
   };
   const earn = g.earn;
@@ -303,7 +327,7 @@ let credits = '';
     ok(grp.names.every((x, i) => i === 0 || id === 'vips' || id === 'abos' || m.get(grp.names[i - 1].name).sum >= m.get(x.name).sum), `Danke an, ${id}: nicht nach Summe geordnet`);
   }
   ok(byId.raids?.names.every((x) => x.name === 'König Knolli'), 'Raids: nur König Knolli raidet');
-  ok(F.top && F.top.amount === biggest && want.spenden.has(F.top.name), `Größte Spende: ${F.top && F.top.amount} statt ${biggest}`);
+  ok(!('top' in F), 'keine eigene Zeile „Größte Spende“ mehr (Besitzer, 25.11.)');
   const sum = (m) => [...m.values()].reduce((a, e) => a + e.sum, 0);
   ok(byId.spenden.sub.endsWith(fmtBetrag(Math.round(sum(want.spenden) * 100) / 100)), `Spenden: Summe ${byId.spenden.sub}`);
   // der Abspann zeigt jede Gruppe ganz (kein „und N weitere“), danach als Letztes die Zeile des Gedenkens
@@ -350,6 +374,16 @@ let credits = '';
   globalThis.document = keep;
   // die Karte öffnet ohne Schwung, Flug oder Doppeltipp vom letzten Mal
   ok(/mount\(s, d\) \{[^}]*this\.vel = \[0, 0\];\s*this\.fly = null;\s*this\.zoom = null;\s*this\.lastTap = null;/.test(src('src/ui/mapscreen.js')), 'Karte: mount setzt Schwung und Flug nicht zurück');
+}
+
+// Rundenbilanz (Besitzer, 25.11.): die Einnahmen nur einmal (groß oben), eine Kachel für BrunnenTV-Folgen statt zwei
+{
+  const m = src('src/ui/menus.js');
+  const route = m.slice(m.indexOf('  routeBlock(card, o) {'), m.indexOf('const draw = () =>', m.indexOf('  routeBlock(card, o) {')));
+  ok(!/'eingenommen'/.test(route), 'Rundenbilanz: keine zweite Kachel „eingenommen“');
+  ok(!/Brunnen besucht/.test(route), 'Rundenbilanz: keine Kachel „Brunnen besucht“ neben den BrunnenTV-Folgen');
+  ok((route.match(/item\(/g) || []).length === 3, 'Rundenbilanz: drei Kacheln (gefahren, Folgen, Ladestopps)');
+  ok(/over-money[\s\S]{0,120}signedCent\(o\.money\)/.test(m), 'Rundenbilanz: die Einnahmen stehen groß oben');
 }
 
 console.log(fails ? `menues-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `menues-test: alles grün (${checks} Prüfungen: Steuerung aus ${rows.length} Zeilen, jede Belegung genannt; Feedback als Link zu GitHub; ${credits})`);

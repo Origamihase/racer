@@ -5,6 +5,7 @@
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
+  frontalCost, damageCost, BUSSGELD, RADIO_LINES,
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
 import { Player } from './player.js';
@@ -15,7 +16,15 @@ import { Satisfaction } from './satisfaction.js';
 import { RouteLog } from './routelog.js';
 import { WaveRule, WAVE, chatGap } from './wave.js';
 import { StreamGags } from './gags.js';
+import { Memes } from './memes.js';
+import { Stammgaeste } from './stamm.js';
+import { Wetten } from './wetten.js';
+import { Baustelle } from './baustelle.js';
+import { Verkehrsmuster } from './muster.js';
+import { startMemory, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
 import { Akku } from './akku.js';
+import { Studio } from './studio.js';
+import { Durchsagen, DS } from './durchsagen.js';
 import { SpurWetterPart } from './parts/spur-wetter.js';
 import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
 import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
@@ -25,6 +34,18 @@ export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
 export { ELEFANT, FACTS, RADAR, ZONE_LEAD } from './parts/ereignisse.js';
 export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
+
+/**
+ * Gelungene Manöver spüren (der Eigentümer, 27.11.2026: „ein Feedback für ein gutes Manöver fehlt“ – ohne Zischen):
+ * Jedes haarscharfe Überholen gibt einen kurzen Impuls (Gamepad, Handy: rumble [Stärke, ms]), einen leisen hellen
+ * Ton und eine Zeile im Chat, das Sprachstudio lobt es (mit Abstand). Kommen serie Manöver innerhalb von window
+ * Sekunden, ist es eine Serie: Der Chat rastet aus, der Rand oben sagt es, und das Studio lobt sie immer. Eine neue
+ * Höchstgeschwindigkeit ab praiseKmh lobt es auch.
+ */
+export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
+/** So viele Sekunden nach dem Start erinnert das Sprachstudio an frühere Streams (nach Gruß und ersten Geboten). */
+const MEMORY_AT = 40;
+const ZAHLWORT = ['null', 'eins', 'zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf'];
 
 export class Game {
   /**
@@ -44,7 +65,7 @@ export class Game {
     this.eco = new Economy();
     // die sichtbare Zufriedenheit des Chats (wie zügig es von Ziel zu Ziel geht; satisfaction.js)
     this.zufrieden = new Satisfaction();
-    this.tally = { income: 0, hits: 0, marks: 0 };
+    this.tally = { income: 0, hits: 0, marks: 0, front: 0, extra: 0, laden: 0, kwh: 0 };
     this.ecoIn = { kmh: 0, limit: false, stuck: false, leftOpen: false, inLeft: false, funkloch: false };
     this.seenAhead = new WeakSet();
     this.running = false;
@@ -59,14 +80,28 @@ export class Game {
     this.waves = new WaveRule();
     // die Running Gags aus dem Stream des Eigentümers (gags.js): mit eigenem Zufall, damit der Stream sonst gleich verläuft
     this.gags = new StreamGags(this);
+    // die Memes aus Wiki, Medien und Podcast (memes.js): ebenso mit eigenem Zufall; Glücksrad und Streamabbruch nur im
+    // Spiel selbst (main.js setzt memes.live)
+    this.memes = new Memes(this);
+    // die Stammzuschauer mit Gedächtnis (stamm.js): eigener Zufall, ihr Gedächtnis steht im Spielstand (save.stamm)
+    this.stamm = new Stammgaeste(this);
+    this.wetten = new Wetten(this);
+    this.bau = new Baustelle(this);
+    this.muster = new Verkehrsmuster(this);
+    // die Sprachdurchsagen der Zuschauer: Stapel, Momente und eigener Zufall je Stream (durchsagen.js)
+    this.ds = new Durchsagen(this);
     // Akku und Ladestopps (akku.js): eigener Zustand, liest vom Spiel nur AKKU_HOST
     this.akku = new Akku(this);
+    // das Sprachstudio (studio.js): eigener Zustand, liest vom Spiel nur STUDIO_HOST
+    this.studio = new Studio(this);
     // BrunnenTV am Navi-Ziel: Hier hängt sich die Szene ein (siehe startBrunnenTV)
     this.onBrunnenTV = () => {};
     // Ladestopp im Park: Hier hängt sich die Szene ein (siehe akku.js start)
     this.onCharge = () => {};
     // Reise: eine Marke der Route des Streams (Folge, Ladestopp); main.js trägt ihre Lage auf der Karte nach
     this.onRouteMark = () => {};
+    // ein kurzer Impuls am Gamepad oder Handy (main.js: input.rumble) – Stärke 0 … 1, Dauer in ms
+    this.onFeel = () => {};
   }
 
   /** Der laufende Ladestopp (akku.js start) oder null: Szenen, Ereignisse und Gags ruhen, solange er läuft. */
@@ -84,12 +119,17 @@ export class Game {
     this.t = 0;
     this.money = 0;
     this.breakdown = {};
-    // Reise: was die laufende Runde eingebracht und gekostet hat (Rempler, Kratzspuren bis dahin; settleRound)
-    this.tally = { income: 0, hits: 0, marks: 0 };
+    // Reise: was die laufende Runde eingebracht und gekostet hat (Rempler, Kratzspuren bis dahin; settleRound); front:
+    // die frontalen unter den Remplern, extra: was sie mehr kosten als ein gewöhnlicher (data.js frontalCost); laden und
+    // kwh: der Ladestrom der Runde (payCharge)
+    this.tally = { income: 0, hits: 0, marks: 0, front: 0, extra: 0, laden: 0, kwh: 0 };
     // alle abgebuchten Schäden des Streams (Abrechnung im Abspann: „Schäden (N Rempler · M Kratzer)“) und die
     // Rechnung, die gerade unterwegs ist (payBill kommt 3,2 s nach der Ankunft; endet der Stream vorher, bucht end)
-    this.damageBill = { hits: 0, marks: 0, amount: 0 };
+    this.damageBill = { hits: 0, marks: 0, front: 0, amount: 0 };
     this.billDue = null;
+    // der Ladestrom des Streams (Abrechnung im Abspann: „Ladestrom (N Ladestopps · X kWh à 0,52 €/kWh)“, payCharge);
+    // preis: der Preis der Säulen, solange alle Stopps denselben hatten, sonst leer
+    this.ladeBill = { n: 0, kwh: 0, amount: 0, preis: '' };
     this.viewersUpT = -1;
     this.over = null;
     this.running = true;
@@ -98,6 +138,23 @@ export class Game {
     // Reise: Beginn des Streams (Datum im BrunnenTV-Album) und seine Route für den Abspann (routelog.js)
     this.streamT = Date.now();
     this.gags.reset(this.streamT);
+    this.memes.reset(this.streamT);
+    this.raidT = -1e9; // wann König Knolli zuletzt raidete (FACTS.raid)
+    this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
+    this.tvLastRubrik = null;
+    this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
+    // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfeln die Stammgäste je Stream neu)
+    this.stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17);
+    // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
+    this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
+    this.ui.wette(null);
+    this.bau.reset((this.stammSeed ?? this.streamT) ^ 0xba57);
+    this.muster.reset((this.stammSeed ?? this.streamT) ^ 0x7a11);
+    // das Gedächtnis des Sprachstudios (gedaechtnis.js): nach der Begrüßung erinnert es an frühere Streams, und fällt
+    // der Streckenrekord aller Streams, sagt es das einmal
+    const memo = startMemory(save);
+    this.later(MEMORY_AT, () => this.studio.remember(memo));
+    this.rekordSaid = !((save.best?.reise || 0) >= GEDAECHTNIS.rekordKm * 1000);
     this.route = new RouteLog();
     this.travel = null; // Fahrt, Stelle und Kilometerzähler beim letzten Schritt (travelStep)
     this.eco.reset(up);
@@ -111,6 +168,8 @@ export class Game {
     this.quote = { dt: QUOTE_DT, v: [], tv: [], next: 0 };
     this.recordShown = false;
     this.lastHorn = -99;
+    // die haarscharfen Manöver der letzten MANOEUVRE.window Sekunden (Spielzeit), für die Serie
+    this.manoeuvres = [];
     // wann OMI zuletzt „zu schnell für die Kurve“ und den Rückwärtsgang gesagt hat und der Chat ihn kommentiert hat
     // (Spielzeit: die beginnt in jedem Stream bei 0)
     this.understeerSaid = this.reverseSaid = this.reverseChat = -99;
@@ -131,18 +190,13 @@ export class Game {
     this.trafficT = 0;
     this.stuck = false;
     this.stuckChatT = 0;
-    // Stimmen: bis wann OMI oder eine Durchsage zu hören ist und bis wann das Sprachstudio (Spielzeit)
+    // Stimmen: bis wann OMI oder eine Durchsage zu hören ist (Spielzeit; das Sprachstudio: studio.until)
     this.voiceUntil = 0;
-    this.studioUntil = 0;
-    // Sprachstudio: wann es zuletzt gesprochen und zuletzt die Stimmung angesagt hat, wohin sie gerade gekippt ist
-    // (trend), der zuletzt genannte Anlass (why), was es sonst noch loswerden will (extra), wen es gleich begrüßt
-    // (greet), die nächste runde Summe für den Kassensturz (mark) und welche Sätze gerade erst dran waren (used)
-    this.studio = { last: -99, moodT: -99, trend: null, why: null, extra: null, extraT: -99, greet: null, mark: 500, used: {}, voices: 0 };
     this.sammel = null;
     this.duel = null;
     // für den Abspann: die größte Spende, wer wie viel gespendet und geboten hat (Summe und Anzahl je Name), wer wie
     // viele Abos verschenkt hat, wer neu VIP geworden ist und wer mit wie vielen Leuten geraidet hat
-    this.fans = { top: null, gifts: {}, vips: [], donors: {}, bids: {}, raids: {} };
+    this.fans = { gifts: {}, vips: [], donors: {}, bids: {}, raids: {} };
     this.stats = {
       leftLaneTime: 0, naviReached: 0, nearMisses: 0, maxSpeedKmh: 0, bananas: 0, cleanDistance: 0, naviChanges: 0,
       maxViewers: 0, distance: 0, blitzerClean: 0, rainDistance: 0, crashes: 0, koriander: 0, fines: 0,
@@ -174,21 +228,28 @@ export class Game {
     // Wetter: der erste Schauer kommt erst nach einem trockenen Start (cool, siehe updateWeather)
     this.weather = { level: 0, target: 0, active: false, dur: 0, cool: rand(100, 140), announced: false, twitches: 0, laughT: 0, sky: 0, front: 0, next: 0, calm: 0, crashes: 0 };
     // Ereignis-Uhren (Sekunden) und Strecken-Marken (Meter); das erste Navi-Gebot plant die Stream-Kasse (siehe unten)
-    this.T = {
+    // (die beiden Uhren des Sprachstudios laufen bei ihm, studio.js countdown; gewürfelt werden sie hier zwischen den
+    // anderen, damit der Zufall des Streams derselbe bleibt)
+    const { studio, greet, ...T } = {
       bid: 0, durchsage: rand(28, 40), rahmen: rand(70, 100), funkloch: rand(110, 170), frog: rand(160, 260),
       trunk: rand(120, 200), numbers: rand(80, 130), police: rand(200, 300), wiperChat: 0, sammel: rand(75, 110),
       studio: rand(26, 34), greet: rand(100, 170), cent5: rand(100, 160),
     };
+    this.T = T;
+    this.studio.reset(studio, greet);
     // „5 Cent, wenn du …“: welche Angebote in diesem Stream schon kamen (keins doppelt), wer zuletzt geboten hat, wie
     // lange die Straße schon geradeaus läuft (Meter) und wann zuletzt ein Ziel erreicht wurde (für Angebote zur Lage)
     this.cent5 = { used: new Set(), name: '', straightS: 0, arrivedT: -99, lage: chance(LAGE_SHARE) };
     this.S = { blitzer: rand(3000, 3800), elefant: rand(ELEFANT.first[0], ELEFANT.first[1]), landmark: rand(1400, 2000), koriander: rand(2200, 2800) };
     this.elefantT = 0;
     this.blitzer = null;
+    // Blitzer im Ort und auf der Landstraße (roadCameras): schon passierte und schon angesagte, wo der Wagen zuletzt
+    // war, vor welchem der Radarwarner gerade warnt
+    this.cam = { seen: new Set(), warned: new Set(), prev: null, alarm: null };
     this.landmark = null;
     this.funkloch = 0;
     this.funklochT = -99; // wann das letzte Funkloch begann (FACTS.netz)
-    this.said = { t: -99, voice: null }; // die letzte Sprachdurchsage (FACTS.durchsage)
+    this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
     this.policeCar = null;
     this.shoulderWarned = false;
     // Trödeladam (TROEDEL): Sekunden im Stand und unter dem Tempo des Navis, wann der Chat ihn zuletzt so nannte
@@ -236,6 +297,8 @@ export class Game {
     this.later(68, () => {
       if (!this.allJobsPaid) this.chat(`Und wenn du alle fünf Jobs schaffst, lege ich ${fmtBetrag(this.allJobs.pledge)} drauf! 🏆`, this.allJobs.pledger);
     });
+    // der Stapel der Sprachdurchsagen mit eigenem Zufall (gesät aus dem des Streams: in den Prüfständen wiederholbar)
+    this.ds.reset(Math.floor(Math.random() * 4294967296));
   }
 
   /** Eine Antwort des Chats auf Mini Adams Gruß: gleich, wenn er gegrüßt hat, sonst gleich nach seinem Gruß (greet). */
@@ -367,15 +430,19 @@ export class Game {
     }
   }
 
-  /** OMI spricht (mit Gong, Untertitel und Augen-Animation). */
-  say(text, mood = 'talk', { priority = true, scene = false } = {}) {
+  /**
+   * OMI spricht (mit Gong, Untertitel und Augen-Animation). navi: die Navi-Durchsage zu einem neuen Ziel (ziel.js
+   * announceTarget) – eigener Gong, großer Untertitel, veraltet nie in der Warteschlange.
+   */
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     if (!scene && (this.charging || this.tv)) {
-      if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood]);
+      if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi]);
       return;
     }
-    this.audio.nomiChime();
+    if (navi) this.audio.naviGong();
+    else this.audio.nomiChime();
     const nomi = this.cockpit.nomi;
     nomi.setMood(mood, 3.2);
     const go = () => {
@@ -385,9 +452,10 @@ export class Game {
       const dur = this.speech.say(text, 'board', {
         priority,
         episode: scene && !!this.tv,
+        ...(navi ? { stale: Infinity } : {}),
         onStart: (d) => {
           nomi.speak(d);
-          line = this.ui.nomi(text, d + 0.8);
+          line = navi ? this.ui.naviDurchsage(text, d + 1.5) : this.ui.nomi(text, d + 0.8);
         },
         onDrop: () => line && (line.t = 0),
       });
@@ -396,17 +464,15 @@ export class Game {
     // OMI hat das Wort: Das Sprachstudio verstummt mitten im Satz und wartet, bis sie fertig ist – sein Untertitel
     // geht mit (wie bei jedem abgebrochenen Satz), statt nach ihrem halb gesagt wieder dazustehen
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
-    if (this.t < this.studioUntil) {
-      this.studioUntil = this.t;
-      if (/^sprachstudio/.test(this.speech.current?.voiceKey || '')) this.speech.cancelCurrent(true);
-    }
-    if (this.running) this.later(0.35, go);
+    this.studio.hush();
+    // (die Navi-Durchsage beginnt nach ihrem Gong)
+    if (this.running) this.later(navi ? 1.3 : 0.35, go);
     else go();
   }
 
   /** Nach einer Szene: was OMI darin Wichtiges sagen wollte (say hielt es zurück), der Reihe nach. */
   sayHeld() {
-    this.heldSay.forEach(([text, mood], i) => this.later(0.5 + 3.5 * i, () => this.say(text, mood)));
+    this.heldSay.forEach(([text, mood, navi], i) => this.later(0.5 + 3.5 * i, () => this.say(text, mood, { navi })));
     this.heldSay.length = 0;
   }
 
@@ -435,7 +501,7 @@ export class Game {
   /** Warnt der Radarwarner gerade? Von seiner Ansage bis zum Blitzer – und nie, wenn die Fahrt vorbei ist. */
   get radarAlarm() {
     const b = this.blitzer;
-    return this.running && !!b && b.announced && !b.checked;
+    return this.running && ((!!b && b.announced && !b.checked) || !!this.cam.alarm);
   }
 
   /** Einnahme verbuchen. label: Zeile der Abrechnung (siehe INCOME) · silent: ohne Einblendung am Guthaben */
@@ -451,13 +517,17 @@ export class Game {
     return amount;
   }
 
+  /**
+   * Bußgeld oder Verwarngeld abbuchen, immer ganz (Besitzer, 25.11.2026: „Ich möchte, dass Schäden, Bußgelder etc das
+   * Guthaben ins Minus ziehen kann.“): Die Stream-Kasse darf dafür ins Minus gehen, am Guthaben und in der Abrechnung
+   * steht der ganze Betrag.
+   */
   fine(amount, label) {
-    const v = Math.min(this.money, amount);
-    this.money -= v;
-    this.breakdown[label] = (this.breakdown[label] || 0) - v;
-    this.stats.fines += v;
-    // nur zeigen, was wirklich abgebucht wurde (bei leerem Konto gibt es nichts zu holen)
-    if (v > 0) this.ui.money(-v, label);
+    if (!(amount > 0)) return;
+    this.money -= amount;
+    this.breakdown[label] = (this.breakdown[label] || 0) - amount;
+    this.stats.fines += amount;
+    this.ui.money(-amount, label);
     this.audio.bad();
   }
 
@@ -470,7 +540,6 @@ export class Game {
     this.bot('james', line || `${name} hat ${fmtCent(amount)} ${what ? 'für »' + what + '« ' : ''}gespendet!`);
     this.audio.pling();
     this.stats.donations++;
-    if (!(this.fans.top?.amount >= amount)) this.fans.top = { name, amount };
     this.thank('donors', name, amount);
     // die Alter-Skala: Ab 100 € ruft der ganze Chat, darunter kommentiert er nur ab und zu (sonst wird es ein Sprechchor –
     // bei bester Laune kommen Mittelalter im Minutentakt)
@@ -481,10 +550,10 @@ export class Game {
     else if (amount === 4 && chance(0.5)) this.later(0.7, () => this.chat(this.chatLine(CHAT.einblendung)));
     this.eco.donated(amount);
     this.onMood('donation', clamp(amount / 20, 0.25, 1));
-    // eine richtig große Spende gibt das Sprachstudio gern weiter, sobald es Luft hat (die größte zuerst) – und ab
-    // 100 € ruft es sofort „Alter!“, so wie das echte Sprachstudio
-    const S = this.studio;
-    if (amount >= 50 && !(S.extra?.amount >= amount)) S.extra = { kind: amount >= 100 ? 'alter' : 'thanks', name, amount, until: this.t + 20 };
+    // eine richtig große Spende gibt das Sprachstudio gern weiter (studio.js donated)
+    this.studio.donated(name, amount);
+    // … und die Zuschauer danken in einer Sprachdurchsage mit (nicht für die Durchsage selbst)
+    if (amount >= DS.big && what !== 'Sprachdurchsage') this.dsMoment('spende', name);
     return amount;
   }
 
@@ -523,6 +592,8 @@ export class Game {
     }
 
     // --- Fahren ------------------------------------------------------------
+    // die Baustelle (baustelle.js): Ihre Baken sind die Grenzen des Wagens in diesem Bild
+    this.bau.update();
     const sBefore = p.s;
     // Krümmung und Steigung unter dem Wagen (Kurven-Paket, sonst 0); den Rückwärtsgang gibt es nur auf die eigenen
     // Eingaben des Spielers (ctl.reverse aus main.js) und nie, während die Welt den Wagen am Brunnen anhält
@@ -531,13 +602,15 @@ export class Game {
     for (const e of p.events) {
       if (e.type === 'rail') {
         this.audio.scrape();
+        // in der Baustelle war es eine Bake (baustelle.js rail): Die zählt der Chat selbst
+        const bake = this.bau.rail(e);
         this.fx.shake(e.hard ? 0.5 : 0.2);
         // wer an der Leitplanke entlangschrammt, verstimmt den Chat nicht mit jedem Funken neu
         if (this.t - this.scrapeT > 1.5) {
           this.scrapeT = this.t;
           this.eco.cheer(e.hard ? 'scrapeHard' : 'scrape');
         }
-        if (e.hard && chance(0.4)) this.chat(pick(['Leitplanke! 😬', 'Uff, die Leitplanke', 'Kratz kratz']));
+        if (e.hard && !bake && chance(0.4)) this.chat(pick(['Leitplanke! 😬', 'Uff, die Leitplanke', 'Kratz kratz']));
       } else if (e.type === 'understeer' && this.t > (this.understeerSaid ?? -99) + 25) {
         // zu schnell für die Kurve: OMI sagt es freundlich (höchstens alle 25 s)
         this.understeerSaid = this.t;
@@ -550,12 +623,17 @@ export class Game {
     this.route.add(this.world.trip().section, go.m);
     const dm = go.m;
     st.distance = this.odometer;
+    if (!this.rekordSaid && st.distance > this.save.best.reise) {
+      this.rekordSaid = true;
+      this.studio.remember(rekordMemory(this.save.best.reise));
+    }
     st.maxSpeedKmh = Math.max(st.maxSpeedKmh, p.kmh);
     // neue Höchstgeschwindigkeit dieser Fahrt: Der Chat schaut auf den Tacho
     const mark = this.eco.speedMark(p.kmh);
     if (mark) {
       this.chat(fillTemplate(pick(CHAT.speedMark), { kmh: mark }));
       this.thrill('topSpeed', `${mark} km/h`);
+      if (mark >= MANOEUVRE.praiseKmh) this.studio.praise('tempo', { kmh: mark });
     }
     st.cleanDistance += dm;
     if (W.level > 0.3) st.rainDistance += dm;
@@ -564,6 +642,12 @@ export class Game {
     this.megafonCd = Math.max(0, this.megafonCd - dt);
     // die Running Gags (gags.js) mit eigenem Zufall: Bezahlschranke, Verein, Paketsuche, Mitleidskauf …
     this.gags.update(dt);
+    // die Memes aus Wiki, Medien und Podcast (memes.js): Chatzeilen, Glücksrad, Lach-Schwall …
+    this.memes.update(dt);
+    // Spontan-Wetten: ein Angebot am Rand, die laufende Wette in der Jobliste
+    this.wetten.update(dt);
+    // Verkehrsmuster (muster.js): Wohnmobil-Kolonne, Drängler, Schwertransport
+    this.muster.update();
 
     // --- Eingaben ------------------------------------------------------------
     if (ctl.device) this.device = ctl.device;
@@ -590,6 +674,7 @@ export class Game {
     for (const e of tev) {
       if (e.type === 'crash') this.onCrash(e);
       else if (e.type === 'nearMiss') this.onNearMiss(e);
+      else if (e.type === 'passSchwer') this.muster.passed();
       else if (e.type === 'passPolice') {
         this.chat(pick(['Polizei überholt?! Mutig! 😅', 'Tschüss Polizei Gifhorn 👋', 'Das gibt einen Eintrag ins Fahrtenbuch']));
       }
@@ -608,14 +693,17 @@ export class Game {
     // der Ladestopp und danach der Zuckerschub des Bananensafts
     this.akku.tick();
     if (this.tv) this.tickBrunnenTV();
+    // ein offener Wunsch aus dem Wunschbrunnen (rubriken.js)
+    if (this.wunschOffen) this.wunschTick();
     else if (this.navi.stopping) this.tickHalt(dt);
     this.updateNavi(dt);
     this.exitCall();
+    this.studio.countdown(dt);
     this.updateEvents(dt, camera);
     this.updatePickups(dt, camera);
     this.updateViewers(dt);
     this.updateChat(dt, ctl.kappa || 0);
-    this.updateStudio();
+    this.studio.update();
     this.updateJobs();
 
     // Standstreifen
@@ -626,9 +714,9 @@ export class Game {
     }
     if (p.shoulderTime > 4.5) {
       p.shoulderTime = 0;
-      this.fine(10, 'Verwarngeld');
+      this.fine(BUSSGELD.verwarn, 'Verwarngeld');
       this.eco.cheer('fine');
-      this.ui.toast('🚓 Standstreifen: 10\u00a0€ Verwarngeld', 'bad');
+      this.ui.toast(`🚓 Standstreifen: ${BUSSGELD.verwarn}\u00a0€ Verwarngeld`, 'bad');
       this.callPolice('STANDSTREIFEN? NEIN!');
     }
     if (p.shoulderTime <= 0) this.shoulderWarned = false;
@@ -640,9 +728,29 @@ export class Game {
   }
 
   // --- Tasten ---------------------------------------------------------------------------
-  honk() {
+  /**
+   * Mini Adam hat das Autoradio umgeschaltet (main.js, src/radio.js; id: Sender oder null für aus): Der Chat hört mit,
+   * aber nicht bei jedem schnellen Weiterschalten (höchstens alle 8 Sekunden).
+   */
+  onRadio(id) {
+    if (this.t - (this.radioT ?? -99) < 8) return;
+    this.radioT = this.t;
+    const lines = RADIO_LINES[id || 'aus'];
+    if (lines) this.later(1.2, () => this.burst(lines, id ? 2 : 1, 2));
+  }
+
+  /**
+   * Die Hupe. byChat: Ein Zuschauer hat „Einmal hupen“ gekauft – das ist nicht Mini Adams Antwort auf ein Wettangebot
+   * (sonst nähme die gekaufte Hupe eine Wette an, die der Spieler gar nicht wollte).
+   */
+  honk(byChat = false) {
     this.audio.horn();
     this.lastHorn = this.t;
+    // steht ein Wettangebot am Rand, gilt die Wette (wetten.js horn); der reisende Brunnen freut sich über den Gruß
+    if (!byChat && this.wetten.horn()) return;
+    if (this.muster.horn()) return;
+    // steht ein Übertragungswagen am Rand, ist Mini Adam jetzt kurz im Fernsehen (memes.js)
+    if (this.memes.honk()) return;
     this.onMood('startled', 0.45);
     if (chance(0.12)) this.chat(pick(['Bimmel hurra! 📯', 'HUP HUP', 'Hupkonzert!']));
   }
@@ -671,18 +779,28 @@ export class Game {
     this.gags.fail('rempler');
     this.stats.crashes++;
     this.tally.hits++;
+    // frontal in den Gegenverkehr: teurer, je schneller beide aufeinander zu fuhren (Rechnung bei der Ankunft)
+    const front = !!(e.car.oncoming && e.headOn);
+    if (front) {
+      this.tally.front++;
+      this.tally.extra += frontalCost(e.closing * 3.6) - REPARATUR.bump;
+    }
     this.stats.cleanDistance = 0;
-    this.eco.cheer('crash');
+    this.eco.cheer('crash', front ? 1.5 : 1);
     this.audio.crash(e.zone, e.power);
     this.fx.shake(1, e.zone);
-    this.onMood('ouch', 1);
+    // frontal erschrickt Mini Adam (der verlegene Gruß danach folgt der Regel in wave.js wie nach jedem Rempler)
+    this.onMood(front ? 'startled' : 'ouch', 1);
     this.cockpit.nomi.setMood('dizzy', 3);
     const left = p.maxHits - p.hits;
     this.ui.damage();
-    // OMI tröstet (nie über Verletzungen): erster Rempler, weitere, der letzte Punkt
-    if (left > 0) this.later(0.6, () => this.say(damageLine(left === 1 ? 'last' : p.hits === 1 ? 'first' : 'more', e.zone), left === 1 ? 'worried' : 'talk', { priority: false }));
+    // OMI tröstet (nie über Verletzungen): erster Rempler, weitere, der letzte Punkt; frontal mit eigenen Sätzen (den
+    // letzten Punkt sagt dann der Rand)
+    const kind = front ? 'frontal' : left === 1 ? 'last' : p.hits === 1 ? 'first' : 'more';
+    if (left > 0) this.later(0.6, () => this.say(damageLine(kind, e.zone), left === 1 || front ? 'worried' : 'talk', { priority: false }));
     if (e.car.behavior === 'polizei') this.chat('Ausgerechnet die Polizei Gifhorn 😱');
-    this.burst(CHAT.crash, 3, 2);
+    this.burst(front ? CHAT.frontal : CHAT.crash, 3, 2);
+    this.dsMoment('rempler');
     if (left <= 0) {
       // (den verlegenen Gruß nach dem letzten Rempler gibt es im Abspann: main.js)
       this.end('werkstatt');
@@ -690,14 +808,34 @@ export class Game {
     }
     // nach dem Schreck ein kleiner, verlegener Gruß in die Kamera (wave.js)
     this.later(WAVE.afterCrash, () => this.waveAt('unfall'));
-    this.ui.toast(left === 1 ? '🧸 Rempler! Nur noch ein Karosserie-Punkt!' : `🧸 Rempler! Noch ${left} Karosserie-Punkte`, 'bad');
+    const what = front ? '🧸 Frontal-Rempler!' : '🧸 Rempler!';
+    this.ui.toast(left === 1 ? `${what} Nur noch ein Karosserie-Punkt!` : `${what} Noch ${left} Karosserie-Punkte`, 'bad');
   }
 
+  /** Haarscharf überholt (MANOEUVRE): Impuls, Ton, Chat und Lob – und nach mehreren kurz hintereinander die Serie. */
   onNearMiss(e) {
+    const M = MANOEUVRE;
     this.stats.nearMisses++;
+    const list = (this.manoeuvres = this.manoeuvres.filter((t) => this.t - t < M.window));
+    list.push(this.t);
+    const n = list.length;
     this.thrill('nearMiss', 'dieses Manöver');
     this.onMood('startled', 0.75);
-    if (chance(0.5)) this.chat(pick(CHAT.nearMiss));
+    this.onFeel(Math.min(1, M.rumble[0] + 0.12 * (n - 1)), M.rumble[1]);
+    this.audio.clip(n);
+    if (n >= M.serie && n % M.serie === 0) {
+      // eine Serie: einmal je volle serie Manöver (3, 6, 9 …), danach zählt sie weiter
+      this.thrill('nearMissSerie', `${n} Manöver am Stück`);
+      this.ui.toast(`🔥 ${n}× haarscharf in Folge!`, 'good', 'serie');
+      if (n === M.serie) this.chat('HATTRICK 🎩🎩🎩');
+      this.burst(CHAT.nearMissSerie, n === M.serie ? 3 : 4, 2.2);
+      this.studio.praise('serie', { n: ZAHLWORT[n] || String(n) });
+      this.onMood('proud', 0.8);
+      return;
+    }
+    this.chat(this.chatLine(CHAT.nearMiss));
+    if (chance(M.second)) this.later(rand(0.5, 1.3), () => this.chat(this.chatLine(CHAT.nearMiss)));
+    this.studio.praise('knapp');
   }
 
   // --- Ende ------------------------------------------------------------------------------------
@@ -707,11 +845,15 @@ export class Game {
     const p = this.player;
     // was noch offen ist, geht nicht verloren: die Rechnung, die gerade unterwegs war, und die Schäden der laufenden
     // Runde (auch der letzte Rempler vor der Werkstatt) stehen mit in der Abrechnung
-    if (this.billDue) this.chargeDamage(this.billDue.hits, this.billDue.marks);
+    const B = this.billDue;
+    if (B) this.chargeDamage(B.hits, B.marks, B.extra, B.front);
     this.billDue = null;
-    this.chargeDamage(this.tally.hits, scratchMarks(p.damage) - this.tally.marks);
-    this.tally.hits = 0;
-    this.tally.marks = scratchMarks(p.damage);
+    const T = this.tally;
+    this.chargeDamage(T.hits, scratchMarks(p.damage) - T.marks, T.extra, T.front);
+    T.hits = T.front = T.extra = 0;
+    T.marks = scratchMarks(p.damage);
+    // mitten im Laden beendet: der Strom, der bis dahin geflossen ist
+    this.akku.cutShort();
     const km = p.s / 1000; // der Beruf des Tages richtet sich nach den Metern der Straße (keine Zahl auf dem Schirm)
     this.over = {
       reason,
@@ -725,12 +867,15 @@ export class Game {
       money: Math.round(this.money * 100) / 100,
       breakdown: { ...this.breakdown },
       damage: { ...this.damageBill },
+      laden: { ...this.ladeBill },
       jobs: this.jobs.map((j) => ({ text: j.text, done: j.done, pledge: j.pledge, pledger: j.pledger })),
       fans: this.supporters(),
       stats: { ...this.stats },
       peakViewers: Math.round(this.peakViewers),
       // was die Running Gags zur Abrechnung beitragen (gags.js report: der Verein …)
       gags: this.gags.report(),
+      // … und die Memes (memes.js report: Trier erreicht, Fernsehauftritte, Walte, Zooms)
+      memes: this.memes.report(),
       beruf: berufFor(km),
       clock: fmtClock(this.clock),
     };
@@ -747,9 +892,11 @@ export class Game {
    * Runde), Strecke, Zuschauerspitze, erreichte Ziele und Rempler. Ändert nichts am Spiel.
    */
   interim() {
-    const cost = (hits, marks) => Math.max(0, REPARATUR.bump * hits + REPARATUR.mark * marks);
-    let open = cost(this.tally.hits, scratchMarks(this.player.damage) - this.tally.marks);
-    if (this.billDue) open += cost(this.billDue.hits, this.billDue.marks);
+    const cost = (hits, marks, extra) => Math.max(0, damageCost(hits, marks, extra));
+    let open = cost(this.tally.hits, scratchMarks(this.player.damage) - this.tally.marks, this.tally.extra);
+    if (this.billDue) open += cost(this.billDue.hits, this.billDue.marks, this.billDue.extra);
+    // der Strom eines laufenden Ladestopps (end bucht ihn so, Akku.cutShort)
+    open += this.akku.openCharge();
     return {
       money: Math.round((this.money - open) * 100) / 100,
       distance: this.odometer,
@@ -778,7 +925,7 @@ export class Game {
     const F = this.fans;
     const gifters = Object.entries(F.gifts).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
     const list = (m) => Object.entries(m).sort((a, b) => b[1].sum - a[1].sum).map(([name, e]) => ({ name, sum: e.sum, n: e.n }));
-    return { top: F.top, donors: list(F.donors), bidders: list(F.bids), gifters, vips: [...new Set(F.vips)], raids: list(F.raids), verein: this.gags.report().verein };
+    return { donors: list(F.donors), bidders: list(F.bids), gifters, vips: [...new Set(F.vips)], raids: list(F.raids), verein: this.gags.report().verein };
   }
 
   /**

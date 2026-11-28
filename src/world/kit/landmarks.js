@@ -11,12 +11,14 @@
 // Alles liegt in den Eimern F (matt) und G (Scheiben, Bänder, Gold), Wasser in W: höchstens vier Draw Calls je Stück.
 // Jedes Stück hat eine Fernfassung (kit.build(name, { far: true })) mit weniger Teilung und ohne Kleinteile.
 // Sakralbauten und Denkmäler erscheinen neutral und respektvoll als Architektur; nichts wird verulkt.
+import { LANDMARK_DIMS } from './landmark-dims.js';
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, compose } from './citycore.js';
 import { arch, archWin, clock } from './town.js';
 import { ballTree } from './parts.js';
 import { sizeOf, regionOf, hashKey } from './layout.js';
 import { registerAbroad } from './abroad.js';
+import { registerHeimat } from './heimat.js';
 
 const TAU = Math.PI * 2;
 
@@ -257,6 +259,15 @@ const QUAY = 0xc7b9a6;
 const defs = {};
 /** Ortsschlüssel → Namen der Wahrzeichen, die zu ihm gehören (in der Reihenfolge der Anmeldung). */
 const BY_PLACE = new Map();
+/**
+ * Was make(b, lod) selbst meldet (Breite, Tiefe, Höhe …), ohne die Angaben, die der Baukasten und landmark() dazutun:
+ * so steht es in landmark-dims.js (tools/landmark-dims.mjs).
+ */
+const ADDED = new Set(['name', 'kind', 'tints', 'weight', 'far', 'places', 'slot', 'title', 'animated', 'tris']);
+export function landmarkDims(info) {
+  return Object.fromEntries(Object.entries(info).filter(([k]) => !ADDED.has(k)));
+}
+
 /** Name → { places, slot, far, title }: ohne Bauen abfragbar (für Ortsplan und Node-Test). */
 const META = {};
 /** Name des Wahrzeichens, das gerade gebaut wird (für terrainEdges). */
@@ -288,6 +299,8 @@ function landmark(name, meta, make) {
       }
     },
     extras: meta.extras,
+    // Maße ohne Bauen (kit.info): der Ortsplan fragt danach, die nahe Fassung entsteht erst, wenn man hinfährt
+    dims: LANDMARK_DIMS[name] && { ...LANDMARK_DIMS[name], places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins },
   };
   if (!meta.spins) return;
   meta.spins.forEach((sp, i) => {
@@ -1000,14 +1013,31 @@ landmark('hohenzollernbruecke', { places: ['Köln'], slot: 'river', title: 'Hohe
   const len = 70;
   const zc = -len / 2;
   const y = 3.6;
-  river(b, half, len, y, 16, 0xa39686);
+  const xs = [-204.6, -85.7, 82.0, 204.6].map((x) => x * s);
+  // Länge der Rampen hinter den Brückenköpfen; das Ufer reicht bis an ihr Ende
+  const ramp = 24;
+  river(b, half, len, y, xs[3] + 4 + ramp - half, 0xa39686);
   const deckY = y + 1.4;
   const D = 29.5 * s; // Breite der drei Brückenzüge
   // Pfeiler und Fahrbahn
-  const xs = [-204.6, -85.7, 82.0, 204.6].map((x) => x * s);
   for (const x of xs.slice(1, 3)) prism(F, rrect(9, D + 4, 4, 2, x, zc), 0, deckY, 0x756a62, { smooth: 0.7, g: [0.7, 1] });
   F.box(0, deckY - 1.6, zc, xs[3] - xs[0] + 8, 1.6, D, 0x5f666b, { g: [0.85, 1] });
   F.box(0, deckY, zc, xs[3] - xs[0] + 8, 0.12, D - 1, 0x9a948a, { skip: 'b' });
+  // Rampen an beiden Brückenköpfen: das Gleisbett läuft zwischen Stützmauern sacht auf das Ufer hinab, statt über ihm
+  // abzubrechen (am Fluss eines Orts liegt das Ufer knapp unter dem Boden: die Rampe taucht in den Uferweg ein)
+  for (const sx of [-1, 1]) {
+    const xa = sx * (xs[3] + 4);
+    const xb = xa + sx * ramp;
+    const ya = deckY + 0.12;
+    const za = zc + D / 2;
+    const zb = zc - D / 2;
+    const top = [[xa, ya, za], [xb, y, za], [xb, y, zb], [xa, ya, zb]];
+    F.quad(...(sx > 0 ? top : top.reverse()), 0x9a948a);
+    for (const [z, front] of [[za, true], [zb, false]]) {
+      const wall = [[Math.min(xa, xb), y, z], [Math.max(xa, xb), y, z], [xa, ya, z]];
+      F.tri(...(front ? wall : wall.reverse()), 0x756a62, { g: [0.8, 1] });
+    }
+  }
   // Bögen: je Feld drei Bogenebenen (außen und Mitte), Kreisbögen mit Stich f, Hänger alle 8,4 m (× s)
   const spans = [[xs[0], xs[1], 17], [xs[1], xs[2], 25], [xs[2], xs[3], 17.5]];
   const planes = [zc + D / 2 - 0.5, zc, zc - D / 2 + 0.5];
@@ -1055,7 +1085,7 @@ landmark('hohenzollernbruecke', { places: ['Köln'], slot: 'river', title: 'Hohe
       for (let w = 0; w < 4; w++) G.rect(x - 4.4 + w * 2.9, deckY + 2.1, zc + 1.42, 1.8, 0.9, GLASS);
     }
   }
-  return { w: 2 * half + 32, d: len, h: deckY + 25 * s + 1.5, river: { half, len, y: 0.05 } };
+  return { w: 2 * (xs[3] + 4 + ramp), d: len, h: deckY + 25 * s + 1.5, river: { half, len, y: 0.05 } };
 });
 
 // =============================================================================================================
@@ -1251,10 +1281,16 @@ function crane(b, raised = false) {
   // Warnlichter
   L.ball(0, 65.4, -44, 0.5, 0xff5a4a, { ws: 6, hs: 3 });
   L.ball(0, 57.6, -12, 0.4, 0xff5a4a, { ws: 6, hs: 3 });
-  return { w: 36, d: 122, h: raised ? 110 : 66 };
+  return { w: 36, d: 122, h: raised ? 110 : 66, rail: 22 };
 }
 
-landmark('containerCrane', { places: ['Hamburg', 'Bremen', 'Kiel'], slot: 'open', title: 'Containerbrücke' }, (b) => crane(b));
+landmark('containerCrane', { places: ['Hamburg', 'Bremen', 'Kiel'], slot: 'open', title: 'Containerbrücke' }, (b) => {
+  // Kaiplatte unter beiden Schienen: wo sie ohne Hafen steht (am Rand eines Orts), steht sie nicht auf der Wiese.
+  // overhang: bis zur Platte hängt das Heck nur in der Luft – dort beginnt ihr Grundriss (kit/layout.js footprint)
+  const slab = { z: -37, d: 40 };
+  b.F.box(0, 0, slab.z, 36, 0.06, slab.d, 0xa8a49c, { skip: 'b' });
+  return { ...crane(b), overhang: -slab.z - slab.d / 2 };
+});
 landmark('containerStack', { places: [], slot: 'open', title: 'Containerstapel' }, (b) => {
   containers(b, 0, -3, 3, 2, 4, 3);
   return { w: 38, d: 6, h: 10.4 };
@@ -1263,32 +1299,38 @@ landmark('containerStack', { places: [], slot: 'open', title: 'Containerstapel' 
 landmark('hamburgHafen', { places: ['Hamburg'], slot: 'river', far: true, title: 'Containerhafen' }, (b) => {
   const { F, W } = b;
   const near = !b.lod;
-  // Kai (1,5 m) mit Kante, dahinter Wasser bis zum Ende der Ausleger und ein Schiff am Kai
-  F.box(0, 0, -29, 200, 1.5, 58, 0xa8a49c, { g: [0.85, 1] });
-  F.box(0, 1.5, -57.6, 200, 0.4, 0.8, 0xd8d3c8);
+  // Kai mit Kante, dahinter Wasser bis zum Ende der Ausleger und ein Schiff am Kai. Der Kai liegt q Meter über dem
+  // Wasser und ist kd Meter tief: so hoch wie das Ufer der Elbe im Ort (map/rivers.js), an dem er steht
+  const q = 3.2;
+  const kd = 58;
+  F.box(0, 0, -kd / 2, 200, q, kd, 0xa8a49c, { g: [0.85, 1] });
+  F.box(0, q, -kd + 0.4, 200, 0.4, 0.8, 0xd8d3c8);
   W.poolRect(0, 0.05, -100, 200, 84, WATER, { rings: 0.1 });
-  b.at(-60, 1.5, 0, 0, () => crane(b));
-  b.at(-8, 1.5, 0, 0, () => crane(b, true));
-  b.at(44, 1.5, 0, 0, () => crane(b));
-  b.at(0, 1.5, 0, 0, () => {
+  b.at(-60, q, 0, 0, () => crane(b));
+  b.at(-8, q, 0, 0, () => crane(b, true));
+  b.at(44, q, 0, 0, () => crane(b));
+  b.at(0, q, 0, 0, () => {
     containers(b, -30, -8, 3, 3, 3, 2);
     containers(b, 30, -10, 3, 4, 4, 5);
     containers(b, 82, -6, 2, 2, 2, 9);
   });
-  // Containerschiff: dunkler Rumpf mit rotem Unterwasserschiff, weißes Deckshaus hinten, bunte Ladung
+  // Containerschiff: dunkler Rumpf, weißes Deckshaus hinten, bunte Ladung. Es liegt beladen im Wasser: Vom roten
+  // Unterwasserschiff schaut nur ein Streifen von red Metern über die Wasserlinie, das Deck liegt deck Meter hoch
   const len = 150;
   const hull = [[-len / 2, -6], [len / 2 - 14, -6], [len / 2, 0], [len / 2 - 14, 6], [-len / 2, 6]];
   const shipZ = -76;
+  const red = 0.6;
+  const deck = 10.6;
   b.at(0, 0, shipZ, 0, () => {
-    prism(F, hull, 0, 3, 0xb5443a);
-    prism(F, hull, 3, 13, 0x3f4a5c, { g: [0.9, 1.05] });
-    F.box(-len / 2 + 10, 13, 0, 12, 14, 11, 0xf4f1ea, { g: [0.9, 1.02] });
-    F.box(-len / 2 + 10, 27, 0, 14, 1, 12, 0xf4f1ea);
-    F.box(-len / 2 + 4, 13, 0, 3, 22, 3, 0x3f4a5c);
-    if (near) for (let i = 0; i < 6; i++) b.G.rect(-len / 2 + 5 + i * 2, 24.5, 5.52, 1.4, 1.2, GLASS);
-    b.at(10, 13, 0, 0, () => containers(b, 0, 0, 8, 4, 3, 4));
+    prism(F, hull, 0, red, 0xb5443a);
+    prism(F, hull, red, deck, 0x3f4a5c, { g: [0.9, 1.05] });
+    F.box(-len / 2 + 10, deck, 0, 12, 14, 11, 0xf4f1ea, { g: [0.9, 1.02] });
+    F.box(-len / 2 + 10, deck + 14, 0, 14, 1, 12, 0xf4f1ea);
+    F.box(-len / 2 + 4, deck, 0, 3, 22, 3, 0x3f4a5c);
+    if (near) for (let i = 0; i < 6; i++) b.G.rect(-len / 2 + 5 + i * 2, deck + 11.5, 5.52, 1.4, 1.2, GLASS);
+    b.at(10, deck, 0, 0, () => containers(b, 0, 0, 8, 4, 3, 4));
   });
-  return { w: 200, d: 142, h: 124 };
+  return { w: 200, d: 142, h: q + 122.5, quay: { d: kd, y: q } };
 });
 
 // =============================================================================================================
@@ -3165,7 +3207,7 @@ landmark('langeAnna', { places: ['Helgoland'], slot: 'skyline', far: true, title
 // =============================================================================================================
 const ALP = { rock: 0x9a958d, rock2: 0xb1aba2, rockDark: 0x7b766f, snow: 0xf4f6f8, meadow: 0x8db86a, forest: 0x557e4c, cross: 0x7a5a3e };
 
-landmark('alpenGipfel', { places: [], slot: 'skyline', far: true, title: 'Gipfelkreuz' }, (b) => {
+landmark('alpenGipfel', { places: ['Schwangau'], slot: 'skyline', far: true, title: 'Gipfelkreuz' }, (b) => {
   const { F } = b;
   const near = !b.lod;
   const C = ALP;
@@ -3508,6 +3550,11 @@ registerAbroad({
   antenna, dial, galleryMill, millSails, gothicSpire, pinnacle, lancet, merlons, castleHouse, roundTower, containers, crane,
   cargoPlane, strandkorb, wheelStand, wheelRotor, robedFigure,
 });
+// die zweite Runde für Orte in Deutschland steht in heimat.js
+registerHeimat({ landmark, loft, prism, spire, chamfer, rrect, ngon, circle, lancet, flatArch, goldDial, baroqueHelm, voluteGable, roundTower, terrain, gridLines });
+// Schwangau: erst das Schloss auf seinem Fels (nah hinter der Zeile, mit Sichtlücke), dann die Alpen dahinter; in der
+// Reihenfolge der Anmeldung käme der Berg zuerst und schöbe das Schloss in eine Reihe hinter sich
+BY_PLACE.set('Schwangau', ['neuschwanstein', 'alpenGipfel']);
 
 // =============================================================================================================
 // Auswahl je Ort
@@ -3521,13 +3568,14 @@ const EXTRA = {
   'Perth (Schottland)': ['burgBerg'], Marburg: ['burgBerg'], Passau: ['burgBerg'], Landshut: ['burgBerg'], Koblenz: ['burgBerg'],
   Siegen: ['burgBerg'], Bacharach: ['burgBerg'], 'St. Goar': ['burgBerg'], 'St. Goarshausen': ['burgBerg'], 'Bingen am Rhein': ['burgBerg'],
   Lahnstein: ['burgBerg'], 'Traben-Trarbach': ['burgBerg'], 'Eltville am Rhein': ['burgBerg'], 'Rüdesheim': ['burgBerg'],
-  Eisenach: ['burgBerg'], Coburg: ['burgBerg'], 'Königstein im Taunus': ['burgBerg'], Schwangau: ['burgBerg'],
+  Eisenach: ['burgBerg'], Coburg: ['burgBerg'], 'Königstein im Taunus': ['burgBerg'],
   'Singen (Hohentwiel)': ['burgBerg'], 'Staufen im Breisgau': ['burgBerg'], 'Lörrach': ['burgBerg'], Kleve: ['burgBerg'],
   Edertal: ['burgBerg'], Schriesheim: ['burgBerg'], Hilpoltstein: ['burgBerg'], Ellwangen: ['burgBerg'], 'Bad Godesberg': ['burgBerg'],
   // Residenzschloss mit Garten
-  Potsdam: ['schloss'], Ludwigsburg: ['schloss'], Karlsruhe: ['schloss'], Mannheim: ['schloss'], Celle: ['schloss'],
-  Braunschweig: ['schloss'], Bayreuth: ['schloss'], Aschaffenburg: ['schloss'], Hanau: ['schloss'], Wolfsburg: ['schloss'],
-  Erlangen: ['schloss'], 'Saarbrücken': ['schloss'], 'Münster': ['schloss'], Bonn: ['schloss'], Darmstadt: ['schloss'],
+  // (Mannheim, Hanau und Darmstadt: das Schloss steht dort neben ihrem eigenen Wahrzeichen, siehe abroad.js schloss)
+  Potsdam: ['schloss'], Ludwigsburg: ['schloss'], Karlsruhe: ['schloss'], Celle: ['schloss'],
+  Braunschweig: ['schloss'], Bayreuth: ['schloss'], Aschaffenburg: ['schloss'], Wolfsburg: ['schloss'],
+  Erlangen: ['schloss'], 'Saarbrücken': ['schloss'], 'Münster': ['schloss'], Bonn: ['schloss'],
   Weimar: ['schloss'], 'Osnabrück': ['schloss'], Schwetzingen: ['schloss'], Bruchsal: ['schloss'], Rastatt: ['schloss'],
   'Bad Arolsen': ['schloss'], 'Jüchen': ['schloss'], Eichenzell: ['schloss'], 'Wächtersbach': ['schloss'], 'Prien am Chiemsee': ['schloss'],
   // Kurhaus, römische Arena, Hafen, Leuchtturm, Zeche, Rummel, Skyline, Karibik, Küste

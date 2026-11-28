@@ -2,15 +2,17 @@
 // Hauptprogramm: Renderer, Bildkomposition (Welt → Regentropfen/Effekte → Cockpit), Kameras
 // (Cockpit, Drohne, Szenen), Zustände und Menüs.
 import * as THREE from 'three';
-import { W, curveTable, curveAt, curveOffset } from './curve.js';
+import { W, curveTable, curveAt, curveOffset, cloudSunAt } from './curve.js';
 import { Course, MapPlanner, PROBE_MARKS } from './game/course.js';
 import * as mapGraph from './map/graph.js';
 import * as mapShapes from './map/shapes.js';
+import { sectionWater } from './map/crossings.js';
 import { setMaxAnisotropy } from './textures.js';
 import { Road } from './world/road.js';
 import { XxlWorld, ROAD_OPTS, autoTarget, autoDrive, AUTO } from './world/xxl/world.js';
 import { installDebug } from './world/xxl/debug.js';
 import { Gegenverkehr } from './world/xxl/gegenverkehr.js';
+import { camerasAlong } from './world/xxl/blitzer.js';
 import { Sky } from './world/sky.js';
 import { Scenery } from './world/scenery.js';
 import { CurveSigns, gridBusy, profileLayout } from './world/kit/curvesigns.js';
@@ -19,11 +21,15 @@ import { cityKit, naviLayout } from './world/xxl/towns.js';
 import { SCENE, chargeOf } from './world/xxl/charge.js';
 import { squareOf } from './world/xxl/plan.js';
 import { shotAt, windowAt, stillShot, STILL } from './world/xxl/brunnentv.js';
+import { PopStand, POP_STAND } from './world/xxl/popstand.js';
 import { Traffic } from './world/traffic.js';
 import { prewarmVehicles } from './models/vehicles.js';
 import { buildTesla } from './models/tesla.js';
 import { Cockpit, EYE } from './cockpit/cockpit.js';
 import { Facecam } from './cockpit/facecam.js';
+import { flushLiveCanvases } from './cockpit/livecanvas.js';
+import { AutoViews, AUTO_MIRROR } from './autoquality.js';
+import { rowStats, setRowCull, setRowFirst } from './world/rowcull.js';
 import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
 import { Audio } from './audio.js';
@@ -38,6 +44,7 @@ import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
 import { loadSave, storeSave, resetSave, refundMegafon, megafonNoteSeen, storePicture, loadPictures, PIC_MAX, settleStream, settlePending } from './save.js';
 import { Game } from './game/game.js';
+import { Radio } from './radio.js';
 import { WAVE, walkerToWave } from './game/wave.js';
 import { Chassis, CHASSIS } from './game/chassis.js';
 import { Pickups } from './game/pickups.js';
@@ -45,9 +52,12 @@ import { UI } from './ui/ui.js';
 import * as sicht from './ui/sicht.js';
 import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
-import { SHOP, UPGRADE_LIMITS, shopPrice } from './data.js';
+import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy } from './data.js';
 import { NavModel } from './map/navroute.js';
-import { setRoadAhead, setTownLayout } from './map/roadahead.js';
+import { loadLandscape } from './map/landscape.js';
+import { skyline } from './map/skyline.js';
+import { nextStart, startNode } from './game/starts.js';
+import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach } from './map/roadahead.js';
 import { recordVisit } from './ui/mapscreen.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
@@ -56,7 +66,7 @@ import { ORBIT, createOrbitCam } from './camera/orbit.js';
 import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargePlug, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
-import { tvRun, sceneSkip, tvTick, tvStop, tvPlace, hookTv } from './scenes/tv.js';
+import { tvRun, sceneSkip, tvTick, tvStop, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
 
 // Ladezeit: Marken für die Messung (performance.mark ma:…, zu lesen mit performance.getEntriesByType('mark')): alle
 // Module ausgewertet
@@ -76,6 +86,8 @@ const megafonBack = refundMegafon(save);
 // zur nächsten Fahrt, was er gebracht hat (save.streamNote)
 const recovered = settlePending(save);
 if (megafonBack || recovered) storeSave(save);
+// Startort des nächsten Streams (game/starts.js): nie der vom letzten Mal; im Titel wartet der Wagen schon dort
+let startId = nextStart(save.start);
 let shopRefund = 0;
 let mapHudT = 0; // die Navi-Zeile des HUD folgt der Fahrt viermal je Sekunde
 let turnIns = null; // ihre letzte Ansage (NavModel.instruction), auch für die Tipps der ersten Minuten
@@ -84,6 +96,7 @@ let turnIns = null; // ihre letzte Ansage (NavModel.instruction), auch für die 
 const app = document.getElementById('app');
 const loadingEl = document.getElementById('loading');
 let settings = save.settings;
+let tempoFeel = true; // Tempo-Gefühl aus den Fahr-Einstellungen (applyDrive, speedFov)
 
 function qualityPreset() {
   const q = settings.quality;
@@ -125,6 +138,7 @@ const rearCam = new THREE.PerspectiveCamera(21, 0.245 / 0.072, 0.6, 700);
 const photoCam = new THREE.PerspectiveCamera(24, 16 / 9, 0.2, 900);
 
 const sky = new Sky(renderer, scene, { shadows: quality.shadows, shadowSize: quality.shadowSize });
+sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
 const road = new Road(scene, ROAD_OPTS);
 const scenery = new Scenery(scene);
 // die Welt der Reise (src/world/xxl): Autobahnen, Ausfahrten, Rampen, Landstraßen und Orte aus der echten Karte
@@ -155,13 +169,17 @@ sky.onEnv = (tex) => {
 // xxl.trip, siehe xxlStart): Autobahn, Landstraße und Ortszufahrt biegen und steigen, wie die Karte sie zeigt; rund um
 // Ausfahrten, Einfädelpunkte und Enden bleibt es gerade.
 // Prüfstand: __MA.course.drive(kurs, fahrt, tick) fährt einen Kurs über eine Fahrt (trip.js), tick(s) vor jedem Bild
-let course = new Course({ planner: new MapPlanner({ graph: mapGraph, shapes: mapShapes }) });
+// Über Wasser der Karte führt die Straße auf einer Brücke (map/crossings.js): dort gerade und eben
+let course = new Course({ planner: new MapPlanner({ graph: mapGraph, shapes: mapShapes, water: sectionWater }) });
 let courseTrip = null;
 let courseTick = null;
 // die Straße voraus des Navis: der Verlauf, den die Welt zeichnet (preview reicht 4 km weit)
 setRoadAhead((trip, s, dMax) => course.preview(trip, s, Math.min(dMax, 4000)));
 // und die Orte der Welt in seiner Nahansicht: Brunnenplatz und Zielbrunnen dort, wo die Welt sie baut
 setTownLayout((trip, sec) => naviLayout(sec, xxl.town(sec)));
+// und das Wasser unter den Brücken so weit, wie die Welt es gerade zeigt
+setBridgeReach((key) => xxl.bridges.reachOf(key));
+setBandReach((key) => xxl.bands.reachOf(key));
 // Kurvenschilder rücken von Möbeln am Rand weg: vom Raster der Landschaft und von Blitzern, Tempo-Schildern und
 // Elsa, die das Spiel dort bestellt hat
 const EDGE_REQUESTS = new Set(['blitzer', 'speed', 'elsa']);
@@ -171,7 +189,8 @@ const curveSigns = new CurveSigns(scene, {
   busy(s) {
     if (gridBusy(s)) return true;
     for (const r of scenery.requests) if (EDGE_REQUESTS.has(r.type) && Math.abs(r.s - s) < 8) return true;
-    return false;
+    // und von den Blitzern auf Landstraßen und in Orten (world/xxl/blitzer.js)
+    return courseTrip ? camerasAlong(courseTrip.cur.sections, s - 8, s + 8).length > 0 : false;
   },
   // jede neue Bestellung kommt hinten an die Liste
   edge: () => (scenery.requests.length ? scenery.requests[scenery.requests.length - 1].id : ''),
@@ -199,8 +218,22 @@ const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
 const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true });
 facecam.setSideView(sideRT.texture);
+// Qualität „Auto“: Sparstufe und Schärfe, je ein Stand für Bilder mit und ohne Cockpit (autoquality.js, dort steht die
+// Regel; adaptResolution setzt sie um)
+const auto = new AutoViews(quality.pr);
 // (in „Auto“ schaltet adaptResolution es auf langsamen Geräten ab, bevor das Bild unschärfer wird)
-const sideOn = () => settings.quality !== 'niedrig' && !(quality.auto && autoLevel >= 2);
+const sideOn = () => settings.quality !== 'niedrig' && !(quality.auto && auto.level >= 2);
+// Popcorn-Stand der Ladeszene (world/xxl/popstand.js): Nach der Szene geht er nur, wo ihn keine der Kameras sieht, die
+// gerade Welt zeigen – die Hauptkamera, mit Cockpit der Rückspiegel (auch in der Heckscheibe der Facecam), ihr
+// Seitenfenster und in R die Rückfahrkamera
+const popStand = new PopStand();
+const STAND_CAMS = [{ cam: camera, far: 0 }, { cam: null, far: POP_STAND.far }, { cam: null, far: POP_STAND.far }, { cam: null, far: 0 }];
+function standCams(cockpitOn) {
+  STAND_CAMS[1].cam = cockpitOn ? rearCam : null;
+  STAND_CAMS[2].cam = cockpitOn && sideOn() ? sideCam : null;
+  STAND_CAMS[3].cam = (cockpitOn && cockpit.rear.on && cockpit.rear.cam) || null;
+  return STAND_CAMS;
+}
 const compMat = createCompositeMaterial(worldRT.texture, windshield);
 const compScene = new THREE.Scene();
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), compMat);
@@ -290,6 +323,8 @@ let albumLast = null; // zuletzt aufgenommen (Prüfbilder, __MA.album): { n, pos
 
 // --- Ton, Sprache, Eingabe, Oberfläche ---------------------------------------------
 const audio = new Audio();
+// das Autoradio (src/radio.js): zuerst aus, Taste R oder der Knopf in der Pause schaltet weiter
+const radio = new Radio();
 audio.enabled = settings.sound;
 audio.volume = settings.volume;
 const speech = new Speech();
@@ -371,6 +406,7 @@ const uiFacade = {
   noticeBusy: () => ui.noticeBusy(),
   naviNews: () => ui.naviNews(),
   nomi: (t, d) => ui.nomi(t, d),
+  naviDurchsage: (t, d) => ui.naviDurchsage(t, d),
   studio: (t, d) => ui.studio(t, d),
   money: (a, l) => ui.money(a, l),
   durchsage: (l, t, d, b) => ui.durchsage(l, t, d, b),
@@ -380,10 +416,12 @@ const uiFacade = {
   damage: () => ui.damage(),
   jobs: (j) => ui.jobs(j),
   jobDone: (text) => ui.jobDone(text),
-  photo: (kmh, clock) => {
-    photoRequest = { kmh, clock };
+  wette: (row) => ui.wette(row),
+  photo: (kmh, clock, limit) => {
+    photoRequest = { kmh, clock, limit };
   },
-  brunnenTV: (n, name) => ui.brunnenTV(n, name),
+  brunnenTV: (n, name, rubrik) => ui.brunnenTV(n, name, rubrik),
+  brunnenAntwort: (t, d, l) => ui.brunnenAntwort(t, d, l),
 };
 
 // Das Spiel bietet auf echte Orte und braucht dafür die Fahrt der Welt (jedes Gebot setzt ihr Ziel), den Halt am
@@ -398,11 +436,15 @@ const gameWorld = {
   charge: (v) => xxl.arrival.charge(xxl.trip, v),
   // die Bezahlschranke eines Orts (gags.js, world/xxl/schranke.js): 0 zu … 1 offen
   gate: (sec, k) => xxl.towns.gate(sec, k),
+  // Blitz an den Blitzern im Ort und auf der Landstraße (world/xxl/blitzer.js, gebaut von signs.js)
+  flashCamera: (on) => xxl.signs.flashCameras(on),
 };
 // (touchUI: Auf Handy und Tablet zeigt das Bild die Touch-Knöpfe – von Anfang an, nicht erst nach dem ersten Tipp)
 const game = new Game({ traffic, scenery, windshield, cockpit, audio, speech, ui: uiFacade, fx, pickups, world: gameWorld, touchUI: IS_TOUCH });
 // Mini Adams Gruß zu Beginn kommt von hier (streamStart): Der Chat grüßt erst danach zurück (Game.greet)
 game.greetFirst = true;
+// die Memes greifen im Spiel selbst auch in Gebote, Geld und Stimmen ein (memes.js live; in den Prüfständen nur Chat)
+game.memes.live = true;
 // Ankunft, Halt am Brunnen, Ausfahrten und verpasste Abzweige der Fahrt gehen ans Spiel (Ziel erreicht, BrunnenTV,
 // Mimik, Chat); jeder Ort, durch dessen Mitte der Spieler fährt, zählt als Besuch auf der großen Karte
 xxl.on((e) => {
@@ -497,6 +539,8 @@ function adamMood(name, k = 1, o = null) {
   }
 }
 game.onMood = adamMood;
+// haarscharf überholt (Game.onNearMiss): ein kurzer Impuls am Gamepad oder Handy
+game.onFeel = (k, ms) => input.rumble(k, ms);
 
 // Fußgänger auf dem Gehweg eines Orts: alle 0,25 s nachsehen, ob gleich einer vorbeizieht – dann winkt Mini Adam ihm
 // zu (zum Gehweg hin geschaut), einmal je Durchfahrt, frühestens WAVE.cool Sekunden nach dem letzten Gruß und nur im
@@ -567,7 +611,7 @@ const menus = new Menus(app, {
     audio.init();
     audio.click();
   },
-  action: (a) => {
+  action: (a, b) => {
     if (a === 'start' || a === 'restart') startRun();
     else if (a === 'resume') resume();
     else if (a === 'quit') {
@@ -575,8 +619,13 @@ const menus = new Menus(app, {
       menus.hide();
       game.end('quit');
     } else if (a === 'menu') toTitle();
+    else if (a === 'radio') {
+      radioCycle();
+      if (b) b.textContent = radioButtonLabel();
+    }
   },
   back: () => {},
+  radioLabel: () => radioButtonLabel(),
   dataFor: (name, data) => {
     if (name === 'shop' && save.megafonNote) {
       shopRefund = megafonNoteSeen(save);
@@ -586,7 +635,7 @@ const menus = new Menus(app, {
     if (name === 'settings') return { ...settings, speechSupported: speech.supported };
     if (name === 'title') return save;
     if (name === 'pause') return game;
-    if (name === 'karte') return { save, nav: xxlNav, odo: paused ? game.odometer : null };
+    if (name === 'karte') return { save, nav: xxlNav, odo: paused ? game.odometer : null, home: startId };
     // BrunnenTV-Album: Folgen aus dem Spielstand, Bilder unter ihrem eigenen Schlüssel (frisch gelesen)
     if (name === 'album') return { save, pics: loadPictures(), tab: 'folgen' };
     // Guthaben frisch, falls im Shop aus dem Abspann heraus eingekauft wurde
@@ -598,7 +647,8 @@ const menus = new Menus(app, {
     const lvl = save.upgrades[id] || 0;
     if (!it || lvl >= UPGRADE_LIMITS[id]) return false;
     const price = shopPrice(it, lvl);
-    if (save.wallet < price) {
+    // im Minus ist der Shop zu (data.js canBuy), sonst reicht das Guthaben für den Preis oder nicht
+    if (!canBuy(save.wallet, price)) {
       audio.bad();
       return false;
     }
@@ -642,6 +692,7 @@ function applyDrive() {
   const ds = driveSettings(settings);
   game.player.configure(playerOptions(ds));
   input.vibration = ds.vibration;
+  tempoFeel = ds.tempoFeel;
   touch.configure(ds);
 }
 
@@ -657,7 +708,7 @@ function applySettings(key) {
   if (!key || key === 'quality') {
     const before = quality;
     quality = qualityPreset();
-    autoLevel = 0;
+    auto.reset(quality.pr);
     pixelRatio = quality.pr;
     if (before.shadows !== quality.shadows) {
       renderer.shadowMap.enabled = quality.shadows;
@@ -666,6 +717,7 @@ function applySettings(key) {
         if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => (m.needsUpdate = true));
       });
     }
+    sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
     // neue Schattenauflösung: alte Schattenkarte verwerfen, three.js legt sie passend neu an
     const sh = sky.sun.shadow;
     if (sh.mapSize.x !== quality.shadowSize) {
@@ -691,6 +743,7 @@ function toTitle() {
   ui.show(false);
   speech.stopAll();
   game.startTitle();
+  startId = nextStart(save.start);
   xxlStart(true);
   applyCosmetics();
   menus.hide();
@@ -719,6 +772,9 @@ function startRun() {
   // „Neustart“ aus der Pause: Der laufende Stream wird abgerechnet wie beim Beenden (Einnahmen und Schäden zählen)
   if (streamOpen()) settleStream(save, game.interim());
   save.streamNote = null;
+  // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause im nächsten)
+  startId = nextStart(save.start);
+  save.start = startId;
   storeSave(save);
   interimT = INTERIM_EVERY;
   menus.hide();
@@ -732,7 +788,7 @@ function startRun() {
   fxState.fade = 1;
   cockpit.shake = 0;
   chassis.reset();
-  // jede Fahrt beginnt mit der Startszene am Supercharger in Erlensee (ohne Ladepark gleich am Steuer)
+  // jede Fahrt beginnt mit der Startszene im Ladepark des Startorts (ohne Ladepark gleich am Steuer)
   Object.assign(chargeRun, { hello: false, said: false, waveT: -1, greetT: Infinity });
   chargeRun.id++;
   state = 'charge';
@@ -766,8 +822,9 @@ function finishRun() {
   const { newRecord } = settleStream(save, { money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes });
   storeSave(save);
   if (newRecord) adamMood('proud');
-  // zur Route des Streams der gefahrene Weg des Navis (Kartenpunkte, ausgedünnt), für die Karte im Abspann
-  const route = { ...o.route, line: thinLine(xxlNav.trail, 3000) };
+  // zur Route des Streams der gefahrene Weg des Navis (Kartenpunkte, ausgedünnt) und der Startort, für die Karte im
+  // Abspann
+  const route = { ...o.route, line: thinLine(xxlNav.trail, 3000), home: xxl.trip.home };
   lastOver = { ...o, route, newRecord, best: save.best.reise, wallet: save.wallet, photos: ui.photos.slice() };
 }
 
@@ -817,6 +874,19 @@ function updateLookAhead(dt, p) {
   const k = 1 - Math.exp(-dt / 0.42);
   lookAhead.yaw += (yaw - lookAhead.yaw) * k;
   lookAhead.pitch += (pitch - lookAhead.pitch) * k;
+}
+
+/**
+ * Tempo-Gefühl (Einstellung „Tempo-Gefühl“): Ab from km/h weitet sich der Blick im Cockpit langsam um bis zu add Grad
+ * (voll ab full km/h) – so wirkt 230 schneller als 130. Weich nachgeführt (tau s), damit Bremsen nicht ruckt.
+ */
+export const TEMPO_FOV = { from: 150, full: 240, add: 6, tau: 0.6 };
+let fovAdd = 0;
+function speedFov(kmh, dt) {
+  const T = TEMPO_FOV;
+  const want = tempoFeel ? clamp((kmh - T.from) / (T.full - T.from), 0, 1) ** 1.5 * T.add : 0;
+  fovAdd += (want - fovAdd) * (1 - Math.exp(-dt / T.tau));
+  return fovAdd;
 }
 
 function setFov(vfovCockpit) {
@@ -1088,6 +1158,9 @@ setSceneContext({
   get placeScene() {
     return placeScene;
   },
+  get popStand() {
+    return popStand;
+  },
   get renderer() {
     return renderer;
   },
@@ -1168,49 +1241,32 @@ window.addEventListener('resize', onResize);
 onResize();
 
 /**
- * Qualität „Auto“: Wird das Bild zu langsam (unter 45 Bildern je Sekunde), spart das Spiel zuerst, wo man es kaum sieht
- * – die Welt im Rückspiegel nur jedes zweite, dann jedes dritte Bild (AUTO_MIRROR) und das Seitenfenster der Facecam
- * gemalt statt gefilmt (sideOn) –, und erst danach an der Schärfe des ganzen Bilds (pixelRatio). Läuft es wieder
- * flüssig (über 75 je Sekunde), kommt alles in umgekehrter Reihenfolge zurück.
+ * Qualität „Auto“ (autoquality.js): Wird das Bild zu langsam (unter 45 Bildern je Sekunde), spart das Spiel zuerst, wo
+ * man es kaum sieht – die Welt im Rückspiegel nur jedes zweite, dann jedes dritte Bild (AUTO_MIRROR) und das
+ * Seitenfenster der Facecam gemalt statt gefilmt (sideOn) –, und erst danach an der Schärfe des ganzen Bilds
+ * (pixelRatio). Läuft es wieder flüssig, kommt alles Schritt für Schritt in umgekehrter Reihenfolge zurück. Bilder mit
+ * und ohne Cockpit haben je ihren eigenen Stand: Beim Wechsel der Ansicht kann die Schärfe springen.
+ *
+ * frame ruft das vor dem Zeichnen: dt, shownInside, state und die Facecam beschreiben hier das Bild davor.
  */
-const AUTO_MIRROR = [1, 2, 3];
-let autoLevel = 0;
-const mirrorEvery = () => (quality.auto ? AUTO_MIRROR[autoLevel] : quality.mirrorEvery);
-const perf = { acc: 0, n: 0, cool: 3 };
+const mirrorEvery = () => (quality.auto ? AUTO_MIRROR[auto.level] : quality.mirrorEvery);
 function adaptResolution(dt) {
-  if (!quality.auto || state === 'loading') return;
-  perf.acc += dt;
-  perf.n++;
-  perf.cool -= dt;
-  if (perf.n < 40) return;
-  const avg = perf.acc / perf.n;
-  perf.acc = 0;
-  perf.n = 0;
-  if (perf.cool > 0) return;
-  const maxPR = Math.min(window.devicePixelRatio || 1, 1.5);
-  if (avg > 1 / 45) {
-    if (autoLevel < AUTO_MIRROR.length - 1) {
-      autoLevel++;
-      perf.cool = 1.5;
-    } else if (pixelRatio > 0.55) {
-      pixelRatio = Math.max(0.55, pixelRatio - 0.12);
-      perf.cool = 1.5;
-      onResize();
-    }
-  } else if (avg < 1 / 75) {
-    if (pixelRatio < maxPR) {
-      pixelRatio = Math.min(maxPR, pixelRatio + 0.06);
-      perf.cool = 3;
-      onResize();
-    } else if (autoLevel > 0) {
-      autoLevel--;
-      perf.cool = 3;
-    }
+  // (in der Pause steht die Welt, und die Facecam wird nicht neu gefilmt: Das sagt nichts über das Bild beim Fahren)
+  if (!quality.auto || state === 'loading' || paused) return;
+  // Cockpit ohne die Facecam, die beim Fahren dazugehört (Startszene, Ende der Fahrt, ein Hinweis liegt auf ihrem
+  // Platz): leichter als sonst, also nur sparen, nichts zurückholen
+  const light = shownInside && (state !== 'drive' || ui.facecamAway);
+  if (!auto.tick(dt, Math.min(window.devicePixelRatio || 1, 1.5), shownInside, light)) return;
+  if (auto.pixelRatio !== pixelRatio) {
+    pixelRatio = auto.pixelRatio;
+    onResize();
   }
 }
 
 // --- Rendern --------------------------------------------------------------------------
 let frameNo = 0;
+let shownInside = false; // das letzte Bild war eines mit Cockpit (für die Qualität „Auto“ und __MA.redraw)
+let redrawAll = false; // __MA.redraw: jeden Durchgang neu zeichnen, auch die mit eigenem Takt
 // Lage der Facecam in diesem Bild (ui.placeFacecam) oder null
 let facecamBox = null;
 function renderWorld(cam, { cockpitOn, drops }) {
@@ -1229,8 +1285,14 @@ function renderWorld(cam, { cockpitOn, drops }) {
 
 function renderFrame(cockpitOn) {
   frameNo++;
+  // neue Bilder von Mittelbildschirm und OMI auf die Grafikkarte, bevor der erste Durchgang beginnt
+  flushLiveCanvases(renderer);
+  // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
+  sky.far.render(renderer, scene, tesla.root);
+  // (__MA.redraw: Rückspiegel und Rückfahrkamera laufen vor renderWorld und läsen sonst die Schattenkarte des Bilds davor)
+  if (redrawAll) renderer.shadowMap.needsUpdate = quality.shadows;
   // Innen- und Außenspiegel: immer das Spiegelbild der Straße (die Kofferraum-Kamera zeigt der Mittelbildschirm)
-  if (cockpitOn && frameNo % mirrorEvery() === 0) {
+  if (cockpitOn && (redrawAll || frameNo % mirrorEvery() === 0)) {
     // Rückspiegel: Blick nach hinten
     rearCam.position.copy(localToWorld(tmpV2.set(0, 1.32, 0.9)));
     rearCam.lookAt(localToWorld(tmpV2.set(0, 1.05, 40)));
@@ -1241,7 +1303,7 @@ function renderFrame(cockpitOn) {
   // Rückfahrkamera für den Mittelbildschirm: nur in R und nur mit Cockpit (cockpit.rear.on), in halber Bildrate
   if (cockpitOn && cockpit.rear.on) {
     tesla.root.visible = false;
-    cockpit.rear.render(renderer, scene, localToWorld, simT, settings.quality);
+    cockpit.rear.render(renderer, scene, localToWorld, simT, settings.quality, redrawAll);
   }
   if (photoRequest) {
     takePhoto(photoRequest);
@@ -1272,7 +1334,7 @@ function renderFrame(cockpitOn) {
     const fc = facecamBox;
     if (fc) {
       // (nach einem Zeitsprung – Pause, Test – sofort, damit nie ein altes Bild stehen bleibt)
-      const due = !paused && (frameNo % Math.max(2, mirrorEvery()) === 0 || Math.abs(simT - facecam.shotT) > 0.3);
+      const due = redrawAll || (!paused && (frameNo % Math.max(2, mirrorEvery()) === 0 || Math.abs(simT - facecam.shotT) > 0.3));
       if (!facecam.ready || due) {
         if (sideOn()) renderSide();
         facecam.render(renderer, fc, settings.quality === 'auto' ? 'hoch' : settings.quality);
@@ -1313,8 +1375,8 @@ function postPass() {
   renderer.render(postScene, compCam);
 }
 
-/** Blitzerfoto: der Tesla von vorne, Mini Adam hinterm Steuer, im Blitzlicht. */
-function takePhoto({ kmh, clock }) {
+/** Blitzerfoto: der Tesla von vorne, Mini Adam hinterm Steuer, im Blitzlicht (limit: das Tempolimit am Blitzer). */
+function takePhoto({ kmh, clock, limit = 120 }) {
   // immer 4:3 (wie das Polaroid), auch auf dem Handy hochkant: das Bild wird dafür verzerrt gerendert
   // und beim Kopieren ins 4:3-Foto wieder entzerrt
   photoCam.aspect = 4 / 3;
@@ -1336,7 +1398,7 @@ function takePhoto({ kmh, clock }) {
   photoCtx.fillStyle = '#ffd21f';
   photoCtx.font = 'bold 17px "Courier New", monospace';
   photoCtx.textAlign = 'left';
-  photoCtx.fillText(`${kmh} km/h   ${clock}   ERLAUBT 120`, 10, 260);
+  photoCtx.fillText(`${kmh} km/h   ${clock}   ERLAUBT ${limit}`, 10, 260);
   let url = null;
   try {
     url = photoCanvas.toDataURL('image/jpeg', 0.82);
@@ -1422,6 +1484,7 @@ function pollMenuPad(active) {
   }
 }
 
+let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000;
@@ -1430,8 +1493,12 @@ function frame(now) {
   if (!(dt > 0)) dt = 1 / 60;
   dt = Math.min(dt, 1 / 20);
   const mapOpen = menus.current === 'karte'; // die große Karte deckt alles zu: dahinter kein 3D-Bild
+  // Qualität „Auto“ vor dem Zeichnen: Sie misst das Bild davor (dt ist seine Dauer) und stellt die Schärfe für dieses
+  // ein. Eine neue Schärfe legt die Zeichenfläche neu an, und die ist dann leer – erst danach gezeichnet, steht das
+  // Bild; davor gezeichnet (so war es früher), blieb der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
+  if (drawn && !mapOpen) adaptResolution(dt);
   step(dt, { render: !mapOpen });
-  if (!mapOpen) adaptResolution(dt);
+  drawn = !mapOpen;
 }
 
 function step(dt, { render = true } = {}) {
@@ -1455,6 +1522,7 @@ function step(dt, { render = true } = {}) {
     ui.toast(settings.sound ? '🔊 Ton an' : '🔇 Ton aus', 'info');
     menus.refresh('settings');
   }
+  if (input.take('radio')) radioCycle();
   if (input.take('chat')) {
     settings.chat = !settings.chat;
     applySettings('chat');
@@ -1464,7 +1532,7 @@ function step(dt, { render = true } = {}) {
 
   switch (state) {
     case 'title': {
-      // (ohne Ladepark – den hat Erlensee immer – steht der Wagen am Start, die Kamera kreist um ihn)
+      // (ohne Ladepark – den hat jeder Startort – steht der Wagen am Start, die Kamera kreist um ihn)
       if (chargeRun.parked) chargeTitle();
       else {
         updateCarMatrix();
@@ -1532,6 +1600,8 @@ function step(dt, { render = true } = {}) {
         STOP_CTL.device = input.lastDevice;
         p.speed = 0;
         game.update(dt, STOP_CTL, camera);
+        // Wo ist Walte? Hupen, wenn er im Bild ist (die Hupe selbst bleibt in der Folge stumm)
+        if (input.take('horn')) tvHorn();
         tvTick();
         if (tvRun.on) break;
         // vorbei: ab dem nächsten Bild fährt der Spieler, die Kamera ist schon seine
@@ -1548,6 +1618,8 @@ function step(dt, { render = true } = {}) {
         view = view === 'cockpit' ? 'drone' : 'cockpit';
         drone.init = false;
         ui.cameraLabel(view === 'cockpit' ? '🎥 Cockpit' : '🎥 Drohne');
+        // der Chat zählt die Zooms mit (Memes: der Zoom-Zähler)
+        game.memes.zoom();
       }
       ctl = {
         // Lenktasten mit Zeitstempel (steerLog) und Tastenstand am Bildende, Stick/Touch-Zug, Wisch-Spurwechsel
@@ -1599,7 +1671,7 @@ function step(dt, { render = true } = {}) {
         camera.rotateOnWorldAxis(UP_AXIS, lookAhead.yaw * 0.5);
         camera.rotateOnAxis(RIGHT_AXIS, lookAhead.pitch * 0.45);
         jolt.apply(camera, carMatrix);
-        setFov(58);
+        setFov(58 + speedFov(p.kmh, dt));
         cockpitOn = true;
       } else placeDrone(dt, 'follow');
       if (game.over) {
@@ -1668,11 +1740,14 @@ function step(dt, { render = true } = {}) {
       const st = course.fill(courseTrip, s, curveTable, dt);
       courseEnv.kappa = st.kappa;
       courseEnv.grade = st.grade;
-      sky.turn(st.psi);
+      // Prüfstand: Blickrichtung des Horizonts festhalten (__MA.horizonAt)
+      sky.turn(DEBUG && window.__MA && window.__MA.skyPsi != null ? window.__MA.skyPsi : st.psi);
       skyView.mapX = st.mapX;
       skyView.mapZ = st.mapZ;
     }
     curveTable.commit(renderer);
+    // der Popcorn-Stand geht nach der Ladeszene nur, wo keine Kamera hinsieht (Kamera und Krümmung stehen jetzt)
+    popStand.tick(standCams(cockpitOn));
     // die Hügelkette am Horizont steigt und sinkt mit der Straße, wo sie im Dunst verschwindet
     skyView.hillY = clamp(curveAt(1500).y * 0.7, -90, 90);
     cockpit.scene.environmentRotation.copy(sky.envRotation);
@@ -1693,11 +1768,21 @@ function step(dt, { render = true } = {}) {
     const adamOpts = adamFrame(dt, { steer: p.wheel, wave: adamWave, look: adamLook, megafon: adamMegafon });
     tesla.adam.animate(simT, adamOpts);
     facecam.adam.animate(simT, adamOpts);
-    facecam.update({ t: simT, dt, steer: p.wheel, overcast: cloud, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
-    tesla.cabinLight.intensity = cockpitOn ? 0 : stopRun.on || tvRun.on || state === 'title' || state === 'charge' || state === 'ending' || state === 'over' ? 3.2 : 0.9;
+    // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
+    const sunHere = cloudSunAt(p.x, 0);
+    facecam.update({ t: simT, dt, steer: p.wheel, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
+    const showcase = stopRun.on || tvRun.on || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
+    tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
+    sky.cloudShade = showcase ? 0 : 1;
     tesla.setGroundShade(w);
     windshield.update(dt, { speed: p.speed, camera, carMatrix });
-    const scr = game.screenState ? safeScreen() : null;
+    // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): der Mittelbildschirm zeichnet dafür weiter, und jedes
+    // neue Bild landet dort (onDraw) – im Cockpit, in Szenen und außerhalb der Fahrt ist das Kärtchen aus
+    const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun.on && !tvRun.on;
+    ui.droneHud.show(droneHudOn);
+    cockpit.screen.hudOut = ui.droneHud.on;
+    // den Zustand des Mittelbildschirms nur bauen, wenn er in diesem Bild zeichnet (höchstens 15-mal je Sekunde)
+    const scr = game.screenState && cockpit.screen.due(dt, cockpitOn) ? safeScreen() : null;
     // Ladestopp: das Display zeigt den Gang des Wagens der Szene (in R mit dem Bild der Rückfahrkamera)
     if (scr && stopRun.on) scr.gear = stopRun.gear;
     if (scr && tvRun.on) scr.gear = 'P';
@@ -1719,25 +1804,22 @@ function step(dt, { render = true } = {}) {
       xxlScreenRoad.autobahn = !game.offAutobahn;
       scr.road = xxlScreenRoad;
       scr.nav.visited = save.visits;
-      if ((mapHudT -= dt) <= 0) {
-        mapHudT = 0.25;
-        turnIns = state === 'drive' ? scr.nav.model.instruction() : null;
-        ui.setTurn(turnIns);
-      }
     }
-    // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): der Mittelbildschirm zeichnet dafür weiter, und jedes
-    // neue Bild landet dort (onDraw) – im Cockpit, in Szenen und außerhalb der Fahrt ist das Kärtchen aus
-    const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun.on && !tvRun.on;
-    ui.droneHud.show(droneHudOn);
-    cockpit.screen.hudOut = ui.droneHud.on;
+    if ((mapHudT -= dt) <= 0) {
+      mapHudT = 0.25;
+      turnIns = state === 'drive' ? xxlNav.instruction() : null;
+      ui.setTurn(turnIns);
+    }
     cockpit.update({
       dt, t: simT, steer: p.wheel, latAcc: p.latAccSm, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
-      sunDir: sky.sunDir, overcast: cloud, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
-      screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || stopRun.rev),
+      sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
+      screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || stopRun.rev), visible: cockpitOn,
     });
     if (fxState.trunk > 0) fxState.trunk = Math.max(0, fxState.trunk - dt);
   }
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
+  // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft; ohne Ton stumm)
+  radio.update(dt, { sound: settings.sound, duck: game.t < game.voiceUntil || !!game.tv, gain: settings.radioVolume * settings.volume });
   audio.update(dt, {
     speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
@@ -1761,18 +1843,22 @@ function step(dt, { render = true } = {}) {
   document.body.classList.toggle('drone', view === 'drone');
   // Facecam-Rahmen vor dem Rendern setzen, damit Bild und Rahmen im selben Bild an derselben Stelle sind
   facecamBox = ui.placeFacecam(paused ? 0 : dt, state === 'drive' && cockpitOn);
-  if (render) renderFrame(cockpitOn);
+  if (render) renderFrame((shownInside = cockpitOn));
   // in der Pause bleiben Banner, Geld-Anzeigen und Funkloch stehen
   ui.update(paused ? 0 : dt, state === 'drive' || state === 'charge' ? game : null, cockpit.screen.live || cockpit.screen.hudOut ? cockpit.screen.kmh : null);
   input.endFrame();
 }
 
 function safeScreen() {
+  let st;
   try {
-    return game.running || game.over ? game.screenState() : idleScreen();
+    st = game.running || game.over ? game.screenState() : idleScreen();
   } catch (e) {
-    return idleScreen();
+    st = idleScreen();
   }
+  // (das Radio gehört zum Wagen, nicht zur Fahrt: oben in der Leiste, solange es an ist)
+  st.radio = radio.label;
+  return st;
 }
 
 /** Mittelbildschirm ohne laufenden Stream (Titel): Navi ohne Gebot, Akku voll. */
@@ -1792,8 +1878,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause();
     audio.suspend();
+    radio.hold(true);
     storeInterim();
-  } else audio.resume();
+  } else {
+    audio.resume();
+    radio.hold(false);
+  }
 });
 // (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen)
 window.addEventListener('pagehide', storeInterim);
@@ -1809,10 +1899,10 @@ let xxlNav = null;
 const xxlScreenNav = { model: null, bidder: '', bid: '', bar: '', wait: '', clockMin: 0, visible: false, visited: null };
 // und von der Straße für die Spuransicht (st.road, src/cockpit/screen.js)
 const xxlScreenRoad = { lanes: null, extraLane: null, autobahn: true };
-/** Neue Fahrt (Erlensee) bzw. Titel: der Titel fährt gleich auf der ersten Autobahn (die Kamera kreist dort). */
+/** Neue Fahrt bzw. Titel im Startort startId (game/starts.js): im Titel wartet der Wagen schon in dessen Ladepark. */
 function xxlStart(title) {
   const p = game.player;
-  xxl.reset();
+  xxl.reset(startNode(startId));
   // am Navi-Ziel bleibt der Wagen am Brunnen stehen, bis das Spiel ihn weiterfahren lässt (BrunnenTV)
   xxl.arrival.hold = !title;
   courseTrip = xxl.trip;
@@ -1821,16 +1911,18 @@ function xxlStart(title) {
   gegen.reset();
   pickups.reset();
   xxlTrafficFrame = null;
-  // die Fahrt beginnt am Supercharger in Erlensee: Dort wartet der Wagen schon im Titel
+  // die Fahrt beginnt im Ladepark des Startorts (die erste am Supercharger in Erlensee): Dort wartet der Wagen schon im Titel
   const atCharger = title && !!chargeOf(xxl.trip.section);
   chargeRun.parked = false;
   stopRun.on = false;
   stopRun.fadeT = 0;
+  popStand.reset();
   tvStop();
   p.x = xxl.trip.x;
   p.speed = title ? 0 : 40 / 3.6;
   xxl.update(p.s, p.x, 0);
   xxlNav.update(0);
+  xxlHorizon(true);
   p.setLimits(xxl.limitsFor(xxlLimits));
   scenery.reset();
   if (atCharger) chargeRun.parked = chargePlug();
@@ -1847,10 +1939,26 @@ function xxlSignShear(sec, path) {
   } else if (!path || !xxl.trip.visible(sec, path)) return null; // ohne Weg: längst zurückgelassen
   return xxl.shear.get(sec.frame) || null;
 }
+// Horizont der Gegend (map/skyline.js): neu gerechnet, sobald der Wagen ein Stück weiter ist (Kartenmaß), der Himmel
+// führt die Hügelketten dann in einigen Sekunden weich in die neue Form
+const HORIZON = { km: 2.5, n: 180 };
+const horizonAt = { x: NaN, y: NaN };
+function xxlHorizon(snap = false) {
+  if (DEBUG && window.__MA && window.__MA.skyPsi != null) return;
+  const P = xxlNav.pose;
+  const kpu = 111.32 * Math.cos(2 * Math.atan(Math.exp((-P.y * Math.PI) / 180)) - Math.PI / 2);
+  if (!snap && Math.hypot(P.x - horizonAt.x, P.y - horizonAt.y) * kpu < HORIZON.km) return;
+  const sk = skyline(P.x, P.y, HORIZON.n);
+  if (!sk) return;
+  horizonAt.x = P.x;
+  horizonAt.y = P.y;
+  sky.setSkyline(sk, snap);
+}
 /** Einmal pro Bild nach der Bewegung: Strecke und Navi fortschreiben, Grenzen setzen, Verkehr und Sammelsachen einordnen. */
 function xxlStep(p, w, dt) {
   xxl.update(p.s, p.x, w, p.speed, simT);
   xxlNav.update(dt);
+  xxlHorizon();
   p.setLimits(xxl.limitsFor(xxlLimits));
   const v = xxl.view;
   const frame = v ? v.frame : null;
@@ -1882,7 +1990,8 @@ function xxlStep(p, w, dt) {
 function xxlAuto(p, ctl) {
   let k = 0;
   for (let d = 0; d <= AUTO.ahead; d += 20) k = Math.max(k, Math.abs(curveAt(d).k));
-  autoDrive(ctl, p, autoTarget(xxl.trip, xxl.choice), xxlLimits.vmax, k);
+  // (in einer Baustelle mitten durch die Gasse und mit ihren 80: game/baustelle.js)
+  autoDrive(ctl, p, game.bau.steer(autoTarget(xxl.trip, xxl.choice), p.s), Math.min(xxlLimits.vmax, game.bau.zoneLimit(p.s)), k);
 }
 
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */
@@ -1896,20 +2005,48 @@ function boot() {
   // Ein paar Bilder vorab rendern (Shader kompilieren), dann Titel zeigen
   updateCarMatrix();
   placeDrone(0.016, 'orbit');
+  // compile geht auch an unsichtbaren Teilen vorbei (Schadensbild, Wölkchen); nur was erst später entsteht, muss
+  // hier kurz da sein: das offene Fahrerfenster (eigenes Programm, BrunnenTV) und der Vorpass der nassen Scheibe
+  tesla.setWindow(0.01);
+  // was nicht an jedem Ladepark des Titels liegt (die Karte entscheidet, ob dort Äcker oder ein Dorf mit Kirche sind):
+  // Äcker der Landstraße und der Autobahn, Schmuck der Dorfkirche – je ein unsichtbar kleines Stück zum Übersetzen
+  const fieldGeo = new THREE.BufferGeometry();
+  fieldGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, -50, 0, 0.01, -50, 0, 0, -50, 0.01], 3));
+  fieldGeo.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
+  fieldGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
+  const fieldWarm = [xxl.mats.field, scenery.mats.field, W.lambert({ vertexColors: true })].map((m) => {
+    const mesh = new THREE.Mesh(fieldGeo, m);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  });
   try {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
     // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt
+    sky.far.warm(renderer, scene, tesla.root);
     renderer.setRenderTarget(worldRT);
     renderer.compile(scene, camera);
+    // Spiegel, Seitenfenster und Rückfahrkamera zeigen die Welt ohne den eigenen Wagen, also ohne seine
+    // Innenraumleuchte: eine Lichtquelle weniger, für three.js je Material ein anderes Programm
+    const shown = tesla.root.visible;
+    tesla.root.visible = false;
+    renderer.setRenderTarget(mirrorRT);
+    renderer.compile(scene, rearCam);
+    tesla.root.visible = shown;
     renderer.setRenderTarget(facecam.rt);
     renderer.compile(facecam.scene, facecam.camera);
     renderer.setRenderTarget(null);
     renderer.compile(cockpit.scene, camera);
     renderer.compile(facecam.quadScene, facecam.quadCam);
     renderer.compile(compScene, compCam);
+    renderer.compile(postScene, compCam);
+    windshield.warm(renderer);
   } catch (e) {
     renderer.setRenderTarget(null);
   }
+  tesla.setWindow(0);
+  for (const m of fieldWarm) scene.remove(m);
+  fieldGeo.dispose();
   performance.mark('ma:compiled');
   state = 'title';
   menus.show('title', save);
@@ -1940,9 +2077,25 @@ if (DEBUG) {
     get state() {
       return state;
     },
-    // Qualität „Auto“ (adaptResolution): Sparstufe (Rückspiegel-Takt, Seitenfenster) und Schärfe
+    // Reihen der Bäume und Häuser (world/rowcull.js): gezeichnete und vorhandene Instanzen seit dem letzten Abruf;
+    // rowCull = false zeichnet in jedem Durchgang alle, in derselben Reihenfolge (für Vergleichsbilder und Messungen)
+    get rows() {
+      const r = { ...rowStats };
+      rowStats.drawn = rowStats.total = rowStats.bounds = 0;
+      return r;
+    },
+    set rowCull(on) {
+      setRowCull(on);
+    },
+    // rowFirst = false: die weite Schattenkarte zeichnet wieder ab der ersten Instanz (hinten nichts weggelassen)
+    set rowFirst(on) {
+      setRowFirst(on);
+    },
+    // Qualität „Auto“ (adaptResolution): Sparstufe (Rückspiegel-Takt, Seitenfenster) und Schärfe; inside: Der Stand
+    // der Bilder mit Cockpit ist an der Reihe, trial und wait gehören zu ihm
     get autoQuality() {
-      return { level: autoLevel, mirrorEvery: mirrorEvery(), side: sideOn(), pixelRatio };
+      const q = auto.now;
+      return { inside: q === auto.inside, level: auto.level, mirrorEvery: mirrorEvery(), side: sideOn(), pixelRatio, trial: !!q.trial, wait: Math.max(0, q.wait) };
     },
     // der Ladestopp im Park (stopBegin … stopTick): on, c (game.charging), q (Lage des Wagens), skipT
     get stop() {
@@ -1955,7 +2108,7 @@ if (DEBUG) {
     /** BrunnenTV-Folge: Szene (tvRun) und Zustand für Prüfbilder: Zeit, Kamera, Fenster, Megafon. */
     get tv() {
       const t = game.brunnenT();
-      return { on: tvRun.on, t: +t.toFixed(2), shot: tvRun.on ? shotAt(t) : null, window: +windowAt(t).toFixed(2), megafon: tesla.adam.megaphoneShown, seat: !tesla.adam.megaphoneShown, game: game.tv ? { n: game.tv.n, goal: game.tv.goal, said: game.tv.said } : null, released: !xxl.arrival.held };
+      return { on: tvRun.on, t: +t.toFixed(2), shot: tvRun.on ? shotAt(t, tvRun.shots) : null, plan: tvRun.on && tvRun.shots ? tvRun.shots.plan : null, window: +windowAt(t).toFixed(2), megafon: tesla.adam.megaphoneShown, seat: !tesla.adam.megaphoneShown, game: game.tv ? { n: game.tv.n, goal: game.tv.goal, said: game.tv.said } : null, released: !xxl.arrival.held, walteView: !!tvRun.walteView };
     },
     /** BrunnenTV-Album: Folgen im Spielstand, gespeicherte Bilder, zuletzt aufgenommenes Standbild. */
     get album() {
@@ -1973,6 +2126,17 @@ if (DEBUG) {
     step: (seconds, dt = 1 / 30) => {
       const n = Math.round(seconds / dt);
       for (let i = 0; i < n; i++) step(dt, { render: i === n - 1 });
+    },
+    // denselben Stand noch einmal zeichnen, ohne dass die Welt weiterläuft (Vergleichsbilder): Jeder Durchgang läuft
+    // neu, mit neuer Schattenkarte – auch Rückspiegel und Rückfahrkamera, die sonst ihren eigenen Takt haben, und
+    // Facecam und Seitenfenster, die sonst nur jedes zweite oder dritte Bild und in der Pause gar nicht gefilmt werden
+    redraw: () => {
+      redrawAll = true;
+      try {
+        renderFrame(shownInside);
+      } finally {
+        redrawAll = false;
+      }
     },
     setState: (s, t = 0) => {
       state = s;
@@ -2021,12 +2185,23 @@ if (DEBUG) {
     },
   };
   installDebug(window.__MA, xxl, () => game.player, {
-    afterWarp: () => { traffic.reset(); gegen.reset(); pickups.reset(); scenery.reset(); },
+    afterWarp: () => { traffic.reset(); gegen.reset(); pickups.reset(); scenery.reset(); xxlNav.update(0); xxlHorizon(true); },
     // ein Sprung plant den Kurs unterwegs wie eine Fahrt mit 30 m/s (ohne die Tabelle des Shaders zu schreiben)
     eachStep: (s, step) => course.fill(xxl.trip, s, null, step / 30),
   });
   window.__MA.kit = { ...window.__MA.kit, nature: createNatureKit(W) };
   window.__MA.gegen = gegen;
+  window.__MA.pose = () => xxlNav && { ...xxlNav.pose };
+  // Horizont von (lat, lon) mit Blick nach bearing (Grad, im Uhrzeigersinn ab Norden); null: wieder der Fahrt folgen
+  window.__MA.horizonAt = (lat, lon, bearing) => {
+    if (lat == null) {
+      window.__MA.skyPsi = null;
+      return xxlHorizon(true);
+    }
+    const y = -Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * (180 / Math.PI);
+    window.__MA.skyPsi = (-bearing * Math.PI) / 180;
+    sky.setSkyline(skyline(lon, y, HORIZON.n), true);
+  };
 }
 
 /** Prüfstand: den Spieler an die Stelle s setzen (Verkehr, Sammelsachen und Landschaft neu). */
@@ -2039,4 +2214,22 @@ function teleport(sNew) {
   scenery.update(sNew, 0);
 }
 
-boot();
+// die Landschaft der Karte (Relief, Wald, Siedlungen) erst auspacken: Karte, Navi und Welt bauen darauf
+loadLandscape().catch((e) => console.warn('Landschaft nicht geladen', e)).finally(boot);
+
+// --- Autoradio (src/radio.js) ------------------------------------------------------------------
+/** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
+function radioCycle() {
+  audio.init();
+  const S = radio.cycle();
+  ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio');
+  if (game.running) game.onRadio(S && S.id);
+}
+
+/** Beschriftung des Radio-Knopfs in der Pause. */
+function radioButtonLabel() {
+  return '📻 ' + (radio.station ? radio.station.name : 'Radio aus');
+}
+radio.onChange = (r) => {
+  if (r.status === 'kein Empfang') ui.toast(`📻 ${r.station.name}: kein Empfang`, 'warn', 'radio');
+};

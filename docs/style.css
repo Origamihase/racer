@@ -79,6 +79,7 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
   box-shadow: inset 0 0 0 1px rgba(120, 180, 255, 0.55); white-space: nowrap; }
 .cruise-badge.hidden { display: none; }
 .stat-val:has(+ .stat-label) { min-width: 0; }
+.stat-val.minus { color: #ff8a80; }
 .money-slot { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; align-self: stretch; }
 .money-slot .stat-label { transition: opacity 0.3s; }
 .money-slot.popping .stat-label { opacity: 0; transition: none; }
@@ -102,6 +103,15 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .job-text { flex: 1; min-width: 0; }
 .job-bar { flex-basis: 100%; height: 3px; margin-left: 20px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden; }
 .job-fill { display: block; height: 100%; background: var(--blue); }
+/* die laufende Spontan-Wette (game/wetten.js) unter den Jobs */
+.wette-mini { display: none; margin-top: 6px; padding: 4px 6px; border-radius: 6px; background: rgba(255, 196, 64, 0.12); border: 1px solid rgba(255, 196, 64, 0.35); max-width: 250px; font-size: 12px; color: #ffe7a8; }
+.wette-mini.on { display: block; }
+.wette-top { display: flex; gap: 8px; align-items: baseline; }
+.wette-text { flex: 1; min-width: 0; }
+.wette-left { font-variant-numeric: tabular-nums; color: var(--sub); white-space: nowrap; }
+.wette-left.eng { color: #ffb347; font-weight: 700; }
+.wette-bar { display: block; margin: 4px 0 0; }
+.wette-bar .job-fill { background: var(--gold); }
 
 /* --- Freie Sicht (src/ui/sicht.js): Über der Bildmitte liegt nichts, solange gefahren wird. Was das Navi sagt und
    ein Hinweis nach dem anderen stehen im Streifen oben zwischen Info-Feld und Chat, wer spricht und BrunnenTV im
@@ -152,6 +162,10 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 /* eine Zeile in Teilen (Runde abgerechnet): jeder Teil bleibt beisammen, umbrochen wird zwischen ihnen */
 .toast > span { white-space: nowrap; }
 /* Mysterybox (game/gags.js): die Box wackelt, springt auf, dann erscheint, was drin war */
+.toast > .rad { display: inline-block; }
+.toast > .rad-spin { animation: rad-spin 0.5s linear infinite; }
+.toast > .rad-name { color: var(--gold); font-weight: 800; }
+@keyframes rad-spin { to { transform: rotate(360deg); } }
 .toast > .mystery-box { display: inline-block; animation: mystery-shake 0.2s ease-in-out 8 alternate, mystery-pop 0.4s ease-out 1.6s both; }
 .toast > .mystery-what { display: inline-block; white-space: normal; color: var(--gold); font-weight: 800; animation: mystery-in 0.45s ease-out 1.6s both; }
 @keyframes mystery-shake { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
@@ -177,13 +191,21 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
   font-size: 16px; line-height: 1.3; font-weight: 600; box-shadow: 0 0 20px rgba(80,130,255,0.25); animation: subin 0.25s; }
 @keyframes subin { from { opacity: 0; transform: translateY(8px); } }
 .sub-sign { display: none; flex: none; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; font-size: 19px; line-height: 1; }
-.sub-nomi > .nomi-eyes, .sub-studio > .studio-icon, .sub-durchsage > .durchsage-icon, .sub-megafon > .megafon-icon, .sub-adam > .adam-icon { display: inline-flex; }
+.sub-nomi > .nomi-eyes, .sub-studio > .studio-icon, .sub-durchsage > .durchsage-icon, .sub-megafon > .megafon-icon, .sub-adam > .adam-icon, .sub-navi > .navi-icon, .sub-quelle > .quelle-icon { display: inline-flex; }
+.quelle-icon { background: radial-gradient(circle at 35% 30%, #2f8fd6, #06233d 70%); }
 .nomi-eyes { gap: 4px; background: radial-gradient(circle at 35% 30%, #3b3d44, #070708 70%); }
 .nomi-eyes i { width: 7px; height: 10px; border: 2px solid #fff; border-radius: 3px; animation: blink 2.6s infinite; }
 .studio-icon { background: radial-gradient(circle at 35% 30%, #54401f, #17110a 70%); }
 .durchsage-icon { background: radial-gradient(circle at 35% 30%, #6a3a9c, #1d0c2e 70%); }
 .megafon-icon { background: radial-gradient(circle at 35% 30%, #a35a14, #2b1503 70%); }
 .adam-icon { background: radial-gradient(circle at 35% 30%, #2f6a4a, #0a1d13 70%); }
+.navi-icon { width: 42px; height: 42px; font-size: 23px; background: radial-gradient(circle at 35% 30%, #ff5a6e, #6d0716 70%); }
+/* die Navi-Durchsage (ein neues Ziel, wer es geboten hat): ein großes Ding, rot wie früher der Bieterbalken im Navi,
+   größer als jeder andere Untertitel, mit einem Aufleuchten zu Beginn – unten am Rand wie alle Untertitel */
+.sub-navi { background: linear-gradient(180deg, rgba(200, 16, 46, 0.96), rgba(130, 8, 28, 0.96)); border: 2px solid rgba(255, 215, 120, 0.85);
+  padding: 8px 18px; font-size: 21px; box-shadow: 0 0 28px rgba(255, 60, 80, 0.55); animation: subin 0.25s, navipop 1.4s ease-out; }
+.sub-navi .sub-label { color: #ffe29a; font-size: 12px; }
+@keyframes navipop { 0% { box-shadow: 0 0 0 rgba(255, 215, 120, 0); } 20% { box-shadow: 0 0 46px rgba(255, 215, 120, 0.95); } 100% { box-shadow: 0 0 28px rgba(255, 60, 80, 0.55); } }
 .sub-words { min-width: 0; }
 .sub-label { display: block; font-size: 11px; font-weight: 700; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.08em; }
 .sub-label:empty { display: none; }
@@ -199,6 +221,10 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .sub-adam { border-color: rgba(120, 230, 160, 0.5); box-shadow: 0 0 20px rgba(90, 210, 140, 0.25); }
 .sub-adam .sub-label { color: #9ff0bf; }
 .sub-adam .sub-text { font-style: italic; }
+/* der Brunnen antwortet im Interview (game/rubriken.js): wasserblau, kursiv wie jedes Zitat */
+.sub-quelle { background: rgba(4, 30, 52, 0.94); border-color: rgba(120, 200, 255, 0.6); box-shadow: 0 0 20px rgba(80, 170, 255, 0.3); }
+.sub-quelle .sub-label { color: #a8dcff; font-size: 12px; text-transform: none; letter-spacing: 0.01em; }
+.sub-quelle .sub-text { font-style: italic; }
 /* BrunnenTV am Navi-Ziel (XXL): die Bauchbinde der Folge, wie eine Sendung ihren Titel einblendet – der Brunnen in
    der Bildmitte bleibt zu sehen. Wer spricht, hat den Streifen: Die Bauchbinde wartet so lange. Nur in breiten
    Fenstern bleibt sie neben einem kurzen Satz stehen („Neues Ziel: Brunnen in Hanau!“; ui.js setzt .short). */
@@ -214,6 +240,8 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .brunnentv-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: 2px; }
 .brunnentv-episode { font-size: 12px; font-weight: 800; line-height: 1.3; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 .brunnentv-place { font-size: 14px; font-weight: 700; line-height: 1.3; color: #dff3ff; }
+.brunnentv-rubrik { font-size: 12px; font-weight: 800; line-height: 1.3; color: var(--gold); white-space: nowrap; }
+.brunnentv-rubrik:empty { display: none; }
 .bottom-strip:has(> .sub-bar:not(.hidden)) > .brunnentv { display: none; }
 /* in der Folge am Brunnen (ui.js: Streifen .tv) steht der Wagen, und fast immer spricht jemand – das Navi, Mini Adam
    durchs Megafon, OMI: Dort wartet die Bauchbinde nicht, sie steht über dem Untertitel, in jedem Format am Rand */
@@ -573,6 +601,11 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
    iPhone stattdessen eine Zeile unter den Zahlen */
 .fs-corner { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); padding: 8px 14px; font-size: 15px;
   background: rgba(10, 11, 14, 0.55); backdrop-filter: blur(4px); }
+/* im Titel liegt der Knopf auf dem hellen Himmel: dunkel und deckend mit hellem Rand, sonst ist er fast weiß auf weiß
+   (Eigentümer, 24.11.2026); .btn steht weiter unten und setzt sonst den durchscheinenden Grund */
+.btn.fs-corner { background: rgba(14, 15, 19, 0.86); border: 2px solid rgba(255, 255, 255, 0.85); font-weight: 700; padding: 9px 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.btn.fs-corner:hover:not([disabled]), .btn.fs-corner:focus-visible { background: rgba(14, 15, 19, 0.95); border-color: #fff; }
 .pause-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 6px; }
 .pause-head h2 { margin: 0; }
 .pause-head .fs-btn { padding: 7px 13px; font-size: 15px; }
@@ -585,6 +618,8 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* einmal nach der Erstattung des gekauften Megafons (save.js refundMegafon): eine freundliche Zeile auf dem Titel und im Shop */
 .refund-note { margin: 12px 0 0; max-width: min(520px, calc(100vw - 56px)); color: #ffe39a; font-size: 14px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
 .shop-card > .refund-note { margin: 0 0 14px; max-width: none; font-size: 15px; text-shadow: none; }
+/* der Shop im Minus: der Grund in der Farbe der Abzüge, über den gesperrten Artikeln */
+.shop-lock { margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; color: #ff8a80; background: rgba(255, 90, 79, 0.12); border: 1px solid rgba(255, 90, 79, 0.45); font-size: 15px; font-weight: 700; line-height: 1.35; }
 
 .btn { font: inherit; font-size: 17px; font-weight: 600; padding: 11px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07);
   color: #fff; cursor: pointer; text-align: left; transition: background 0.15s, transform 0.1s, border-color 0.15s; }
@@ -634,6 +669,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .sum { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; }
 .sum .k { font-size: 12px; color: var(--sub); }
 .sum .v { font-weight: 700; font-size: 16px; }
+.sum .v.minus { color: #ff8a80; }
 /* Pause: woher das Geld bisher kam, als eine fortlaufende Zeile (Posten und Betrag bleiben zusammen) */
 .kasse { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #cfd5e2; }
 .kasse-k { color: var(--sub); }
@@ -651,6 +687,8 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .over-dist .num, .over-money .num { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .over-money .num { color: #6dff9c; }
 .over-money.minus .num { color: var(--bad); }
+/* das Guthaben im Minus (Schäden, Bußgelder und Ladestrom dürfen es unter null ziehen): Titel, Shop, Abspann, HUD */
+.over-money .konto.minus, .title-stats .minus { color: #ff8a80; }
 .over-dist .lbl, .over-money .lbl { color: var(--sub); font-weight: 600; }
 .over-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
 /* Ziffern gleich breit nur im Wert – im Text machte das die Bindestriche breit („Navi - Ziele“) */
@@ -681,6 +719,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .thanks-names li { break-inside: avoid; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
 .thanks-what { font-weight: 500; color: var(--sub); white-space: nowrap; }
 /* Abspann der Reise: ganz am Ende eine leise Zeile des Gedenkens, allein, mit einem kurzen Strich davor */
+.seit2013 { margin: 14px auto 4px; text-align: center; font-size: 13px; color: var(--sub); letter-spacing: 0.02em; }
 .gedenken { margin: 26px auto 2px; max-width: 560px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--sub); font-style: italic; text-wrap: balance; }
 .gedenken::before { content: ''; display: block; width: 48px; height: 1px; margin: 0 auto 14px; background: var(--line); }
 
@@ -688,6 +727,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* schmal: das Guthaben rutscht unter den Titel, statt Titel und Betrag zu zerbrechen */
 .shop-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
 .wallet { font-size: 22px; font-weight: 800; color: #6dff9c; background: rgba(53, 200, 106, 0.12); padding: 6px 14px; border-radius: 10px; white-space: nowrap; }
+.wallet.minus { color: #ff8a80; background: rgba(255, 90, 79, 0.14); }
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 10px; }
 .shop-item { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 7px; }
 .shop-item.maxed { border-color: rgba(53, 200, 106, 0.45); }
@@ -854,7 +894,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 /* hochkant ist der Blick auf die Straße klein: die Jobs stehen dann im Pausenmenü, und der Chat ist breiter (quer
    bliebe mit einem so breiten Chat kein Platz für den Streifen zwischen den Feldern) */
 @media (max-width: 760px) and (orientation: portrait) {
-  .jobs-mini { display: none; }
+  .jobs-mini, .wette-mini.on { display: none; }
   .chat { width: 42vw; }
   .hint-card, .hint-card.tip { width: 42vw; }
   /* das Info-Feld endet vor dem Chat: Wird eine seiner Zeilen dafür zu lang (vierstellige Zuschauerzahl, Tempomat
@@ -865,10 +905,10 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 /* Tablets hochkant (bis 900 px breit, sicht.js PORTRAIT_W): Der Streifen steht wie auf dem Handy unter den Feldern,
    und die Jobs stehen im Pausenmenü – so bleibt über der Straße mehr als ein Drittel des Bildes frei */
 @media (min-width: 761px) and (max-width: 900px) and (orientation: portrait) {
-  .jobs-mini { display: none; }
+  .jobs-mini, .wette-mini.on { display: none; }
 }
 @media (max-height: 560px) {
-  .jobs-mini { display: none; }
+  .jobs-mini, .wette-mini.on { display: none; }
   /* Blitzerfoto oben rechts auf dem Chat-Feld, damit es unten nicht abgeschnitten wird */
   .photo { top: 14px; bottom: auto; width: min(220px, 34vh); z-index: 6; }
   .photo-cap, .photo-sub { white-space: normal; }
@@ -930,6 +970,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .brunnentv-line { gap: 0 6px; margin-top: 0; }
   .brunnentv-episode { font-size: 10px; }
   .brunnentv-place { font-size: 12px; }
+  .brunnentv-rubrik { font-size: 10px; }
   .camera-hint { padding: 4px 10px; font-size: 13px; line-height: 17px; }
   .funkloch { padding: 6px 10px 8px; font-size: 12px; gap: 8px; }
   .funkloch-icon { font-size: 20px; }

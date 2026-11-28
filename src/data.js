@@ -1,6 +1,6 @@
 // Alle Texte, Insider und Spieldaten an einem Ort.
 // Quellen der Insider: SkylineTV LIVE Wiki (siehe INSIDER.md im Repo).
-import { pick, randInt, chance, fmtEuro, fmtCent } from './util.js';
+import { pick, randInt, chance, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
 
 // Der Name des Spiels ist „Mini Adam – Navi ferngesteuert BrunnenTV XXL“ (GAME_NAME: Über das Spiel, Seitentitel und
 // README sagen es so). Auf dem Titelbildschirm steht er unter dem großen „Mini Adam“: GAME_SUBTITLE, dahinter GAME_XXL
@@ -26,6 +26,16 @@ export const INSIDER_ORTE = {
   Eisenach: { note: 'Zur Wartburg: Dort gibt es einen Automaten mit 0-Euro-Geldscheinen.' },
   Haunetal: { note: 'Zur Burg Hauneck, dem ersten Ziel, das 2022 wirklich erreicht wurde.' },
   Beverungen: { note: 'Zum Weser-Skywalk: Aussicht mit Wackelfaktor.' },
+  // die Memes aus Wiki, Medien und Podcast (data-memes.js): Trier wurde 2021 zweimal angesteuert und nie erreicht
+  // (wird geboten wie Siegen, setzt sich selten durch), in Hamburg wartet Rollstuhl-Holger aus den Sprachdurchsagen
+  Trier: { special: 'trier', note: 'Zweimal versucht, nie angekommen: Schlössertour und Moseltour 2021.' },
+  Hamburg: { special: 'holger', note: 'Rollstuhl-Holger abholen. Er wartet seit 2018.' },
+  Fulda: { note: 'Vorsicht am Weihnachtsmarkt. Seit 2021 gibt es dort Glühwein zur Versöhnung.' },
+  Konstanz: { note: 'Hier hat das Sprachstudio 2017 seinen Namen bekommen.' },
+  Bonn: { note: 'Der KiBa für den Herrn aus Bonn ist immer noch offen.' },
+  Köln: { note: 'Hier saß Adam früher im Studiopublikum von TV Total.' },
+  Lübeck: { note: 'Gleich nebenan Travemünde: Goldschmied wäre sein Handwerk geworden.' },
+  Sylt: { note: 'Moin! 2020 gab es hier ein Interview bei Radio Nordfriesland.' },
 };
 
 // ---------------------------------------------------------------------------
@@ -45,6 +55,112 @@ export function viewerName() {
 export function viewerNameAt(n) {
   return NAME_A[(n * 7 + 3) % NAME_A.length] + NAME_B[(n * 5 + 1) % NAME_B.length];
 }
+
+// Stammzuschauer (game/stamm.js): frei erfundene Stammgäste, die sich an frühere Streams erinnern. spruch: ihr eigener
+// Gruß, wenn sie wieder da sind
+export const STAMM = [
+  { name: 'RingtennisRudi', spruch: 'Rudi meldet sich zum Dienst. Ringtennisschläger liegt bereit 🏓' },
+  { name: 'KaffeekassenKarin', spruch: 'Kaffee ist gekocht, ich bin da ☕' },
+  { name: 'HandkäsHorst', spruch: 'Mit Musik! Horst ist wieder da 🧀' },
+  { name: 'Blinkerfreund77', spruch: 'Blinker links, Chat rein. Hallo zusammen!' },
+  { name: 'AkkuAnke', spruch: 'Anke hier. Wie viel Prozent haben wir? 🔋' },
+  { name: 'RasthofRalf', spruch: 'Ralf ist da, Bockwurst steht bereit 🌭' },
+  { name: 'WischerWilma', spruch: 'Wilma ist da. Zuckt der Wischer noch? 🌧️' },
+  { name: 'PommesPaule', spruch: 'Paule mit Pommes, wie immer 🍟' },
+  { name: 'ElsaEdith', spruch: 'Edith hier, Elsa sitzt neben mir 👑🐟' },
+  { name: 'NaviNadine', spruch: 'Nadine meldet sich. Wohin heute? 🧭' },
+  { name: 'PlüschopaGerd', spruch: 'Opa Gerd hat den Fernseher wieder lauter gestellt 📺' },
+  { name: 'BrunnenBine', spruch: 'Bine ist da. Ich will heute mindestens einen Brunnen sehen ⛲' },
+];
+export const STAMM_LINES = {
+  // Gruß beim Vorbeischauen: erst zum ersten Mal da · wieder ({n}: Streams, {m}: Monate) · letzter ({last}: der zuletzt
+  // gemeinsam besuchte Ort) · orte ({ort}: einer davon)
+  hallo: {
+    erst: ['Zum ersten Mal hier, aber bestimmt nicht zum letzten Mal 👋', 'Hab gerade abonniert. Was ist BrunnenTV?? 😄',
+      'Neu hier! Mein Kumpel sagt, hier gibt es Brunnen.', 'Hallo! Erster Stream für mich, ich bin gespannt 🤩'],
+    wieder: ['Stream Nummer {n} für mich! 🫡', 'Wieder da! {m} Monate dabei und kein bisschen müde', 'Bin wieder da, hab ich was verpasst?',
+      'Hallo Mini Adam! Das ist schon mein {n}. Stream 🥳', '{m} Monate Abo und immer noch Gänsehaut beim Intro'],
+    letzter: ['Letztes Mal ging es bis {last}. Wohin heute?', 'Seit {last} hab ich auf diesen Stream gewartet!',
+      'In {last} war es so schön. Heute bitte wieder so ⛲', 'Ich hab das Bild aus {last} als Hintergrund 😄'],
+    orte: ['Weißt du noch, {ort}? Da war ich dabei!', 'Ich denk noch oft an {ort} 🥲', '{ort} war mein Lieblingsstream bisher'],
+  },
+  // nach einer Folge BrunnenTV: rund ({b}: so viele Folgen hat er gesehen) · wieder ({ort}: dort war er schon mit
+  // Mini Adam) · zaehlt (er zählt mit)
+  folge: {
+    rund: ['Das war meine {b}. Folge BrunnenTV! 🎉⛲', '{b} Brunnen hab ich jetzt mit dir gesehen. Jubiläum! 🥳',
+      'Folge Nummer {b} für mich. Darauf einen Bananensaft 🍌'],
+    wieder: ['{ort}! Da war ich schon mal mit dir ⛲', 'Wieder in {ort}, ich erkenne den Brunnen 😍', '{ort} kennen wir doch! Schön wie beim letzten Mal',
+      'Der Brunnen in {ort} sieht noch genauso schön aus wie damals'],
+    zaehlt: ['Brunnen Nummer {b} für mich ⛲', 'Ich zähle mit: {b} Brunnen 📋', '{b}. Brunnen. Und jeder ist schöner',
+      'Strichliste: Brunnen {b} ✅'],
+  },
+};
+
+// Das Autoradio (src/radio.js, Game.onRadio): Was der Chat sagt, wenn Mini Adam umschaltet – je Sender und fürs Ausschalten
+export const RADIO_LINES = {
+  jamfm: ['JAM FM! Da war Adam doch auch 📻', 'Ahh, JAM FM, die alte Heimat ❤', 'JAM FM im Wagen, so muss das', 'Lauter! 🔊',
+    'Grüße an JAM FM aus dem Tesla 👋', 'Endlich Musik zum Fahren 🎶'],
+  bayern1: ['Bayern 1, jetzt wird es gemütlich 😄', 'Oldies für die Autobahn 🎶', 'Bayern 1? Respekt, Mini Adam', 'Die Musik von früher, schön ❤',
+    'Jetzt noch eine Brotzeit dazu 🥨', 'Mitsingen ist Pflicht'],
+  aus: ['Radio aus, Ohren auf den Motor 🤫', 'Ruhe im Wagen', 'Schade, war gerade ein gutes Lied', 'Okay, jetzt hören wir den Chat'],
+};
+
+// Verkehrsmuster (game/muster.js): kolonne Wohnmobile · draengler klebt hinten (omiDraengler) · platz Mini Adam macht
+// gleich Platz · endlich erst nach einer Weile · schwer der reisende Brunnen (omiSchwer) · gruss angehupt · tschuess
+// vorbei
+export const MUSTER_LINES = {
+  kolonne: ['Urlaubszeit! 🚐🚐🚐', 'Wohnmobil-Konvoi 😄', 'Die fahren bestimmt alle an die Nordsee', 'Campingstühle on tour 🏕️',
+    'Vier Wohnmobile, ein Ziel: Gardasee', 'Kolonne! Schön vorbei, Mini Adam'],
+  draengler: ['Drängler! 😤', 'Der klebt ja an der Stoßstange 😬', 'Links blinken, ganz klassisch 🙄', 'Ruhig bleiben, Mini Adam 🧘',
+    'Hat der es eilig 😅', 'Abstand! 📏'],
+  omiDraengler: 'Hinter uns drängelt jemand. Ruhig bleiben, wenn rechts frei ist, lassen wir ihn vorbei.',
+  platz: ['Souverän, lass ihn ziehen 👍', 'Platz gemacht. So geht das 🫡', 'Mini Adam bleibt entspannt 😎', 'Der ist weg, wir haben Zeit'],
+  endlich: ['Na endlich ist der vorbei 😅', 'Tschüss, Drängler 👋', 'Und weg ist er'],
+  omiSchwer: 'Achtung, Schwertransport voraus auf der rechten Spur. Da ist ein Brunnen drauf.',
+  schwer: ['Ein Brunnen auf Reisen! ⛲🚛', 'Zieht Herr Schönnbrun um? 😂', 'BrunnenTV unterwegs-Edition', 'Hupen! Der Brunnen will gegrüßt werden 📯',
+    'Wie viele Brunnen passen auf einen Lkw? Einer.', 'Das ist der schönste Lkw der Welt 😍'],
+  gruss: ['Der Brunnen grüßt zurück ⛲👋', 'Gruß angekommen! 📯', 'Schönster Gruß des Tages', 'Der Fahrer winkt! 😄'],
+  tschuess: ['Tschüss, reisender Brunnen 👋⛲', 'Gute Reise, Brunnen!', 'Der Brunnen kommt hoffentlich gut an 🙏'],
+};
+
+// Baustelle (game/baustelle.js): omi kündigt sie an (das Schild steht einen Kilometer davor) · chatSign danach ·
+// chatStart an den ersten Baken · touch eine Bake gestreift · clean sauber durch (cleanFast: mit Tempo) · messy mit
+// Berührungen ({n}: so viele)
+export const BAUSTELLE_LINES = {
+  omi: 'Achtung, Baustelle in einem Kilometer. Die linken Spuren sind gesperrt, bitte rechts einordnen.',
+  chatSign: ['Baustelle 🚧', 'Oh nein, eine Baustelle 😩', 'Jetzt wird es eng 😬', 'Baken-Slalom! 🚧🚧🚧', 'Rechts rüber, Mini Adam!'],
+  chatStart: ['Ganz ruhig jetzt 🙏', 'Nicht die Baken küssen 😅', 'Präzisionsarbeit gefragt 🎯', 'Schön in der Gasse bleiben',
+    'Ich halte die Luft an 😮‍💨'],
+  touch: ['Bake! 🚧😬', 'Die Bake hat gewackelt 😂', 'Kratz kratz 🚧', 'Bauarbeiter sind sauer 👷', 'Ups, das war eng'],
+  clean: ['Sauber durch! 👏', 'Keine Bake berührt 🫡', 'Wie auf Schienen 🚆', 'Präzise! 🎯', 'Baustellen-Profi 👷‍♂️'],
+  cleanFast: ['Und das mit Tempo! 🔥', 'Sauber UND schnell 😱', 'Baustellen-Rennfahrer 🏁', 'Keine Bake, volles Tempo 👏'],
+  messy: ['{n} Baken umarmt 😂', 'Die Baustelle hat Spuren hinterlassen: {n} Mal Kratz 🚧', 'Nächstes Mal ohne Baken-Kuscheln 😅',
+    'Die Bauarbeiter schicken eine Rechnung 👷📄'],
+};
+
+// Spontan-Wetten (game/wetten.js): text je Wette ({k}, {secs}, {kmh}, {ort}, {min}, {dauer}) · angebot im Chat
+// ({text}, {betrag}) · top: angenommen · feige: das Angebot verfällt · verloren: der Wettende verliert (Mini Adam hat
+// es geschafft) · zahlt: James sagt die Spende an ({name}, {betrag}, {text}) · gewonnen: der Wettende hat recht
+// behalten · trost: der Chat tröstet · geplatzt: neues Navi-Ziel. Eigenes Geld steht nie auf dem Spiel.
+export const WETTEN_LINES = {
+  text: {
+    haarscharf: '{k}× haarscharf in {secs} Sekunden',
+    sauber: '{dauer} ohne Kratzer und Rempler',
+    tempo: 'In {secs} Sekunden auf {kmh} km/h',
+    ziel: '{ort} in unter {dauer}',
+  },
+  angebot: ['Ich wette {betrag}: {text}. Das schaffst du nie! 😏', 'Wette! {text}, und ich zahle {betrag} 🎲',
+    '{betrag} sagen: {text} klappt nicht. Hup, wenn du dich traust 📯', 'Kleine Wette gefällig? {text}. Einsatz {betrag} 🤝'],
+  top: ['Top, die Wette gilt! 🤝', 'Er hat gehupt! Die Wette läuft 😬', 'Angenommen! Ich hab den Geldbeutel schon in der Hand 👀',
+    'Mutig! Dann zeig mal 🎲'],
+  feige: ['Keine Antwort ist auch eine Antwort 🐔', 'Na gut, dann eben nicht 😄', 'Angebot verfällt. Feigling! 😂'],
+  verloren: ['Okay, okay, ich zahle 😅', 'Wie hat er das gemacht?! Respekt 🫡', 'Wette verloren. Und ich freu mich trotzdem 😂',
+    'Das kostet mich was, aber das war es wert 🤑'],
+  zahlt: ['{name} verliert die Wette und zahlt {betrag}: »{text}« geschafft!', 'Wettschulden sind Ehrenschulden: {name} zahlt {betrag} für »{text}«'],
+  gewonnen: ['Hab ich doch gesagt 😎', 'Knapp daneben ist auch vorbei 😏', 'Mein Geld bleibt bei mir 🤑', 'Nächstes Mal vielleicht 😄'],
+  trost: ['Trotzdem stark gefahren 💪', 'Egal, Hauptsache Brunnen ⛲', 'Kopf hoch, Mini Adam!', 'Die nächste Wette gewinnst du'],
+  geplatzt: ['Neues Ziel? Dann ist die Wette geplatzt 🤷', 'Das Navi hat meine Wette gerettet 😅', 'Wette ungültig, das Navi war schuld'],
+};
 
 /**
  * Für schmale Chats (Handy hochkant): eine Umbruchstelle zwischen den beiden Namensteilen, damit ein langer Name
@@ -90,9 +206,10 @@ export const INCOME = {
   Aktionen: 'Aktion',
   Sammelaktionen: 'Sammelaktion',
   Challenges: 'Challenge',
+  Wetten: 'Wette',
 };
 // Abzüge stehen in der Abrechnung ganz unten
-export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Mitleidskäufe'];
+export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Ladestrom', 'Mitleidskäufe'];
 
 /**
  * Reise: An jedem erreichten Ziel kommt die Werkstatt-Rechnung der Runde (game.js settleRound). bump: Euro je
@@ -101,9 +218,54 @@ export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Mitleidskäufe'];
  * Ende des Streams noch offen ist, auch (Abrechnung „Schäden“). Wann die Fahrt in der Werkstatt endet (keine Punkte
  * mehr), bleibt, wie es ist.
  */
-export const REPARATUR = { bump: 150, mark: 25 };
-/** „2 Rempler · 1 Kratzer“: was eine Werkstatt-Rechnung zählt (Rundenzeile, James, Abrechnung im Abspann). */
-export const damageCount = (hits, marks) => [hits ? `${hits} Rempler` : '', marks ? `${marks} Kratzer` : ''].filter(Boolean).join(' · ');
+// Der Besitzer am 25.11.: „Ein Rempler kann ruhig 400€ bis 500€ kosten.“ (vorher 210 €, Kratzer 35 €)
+export const REPARATUR = { bump: 450, mark: 75 };
+/**
+ * Bußgelder (der Besitzer am 24.11.: „Die Kosten sind generell noch ein wenig zu günstig“): geblitzt (Autobahn, Ort,
+ * Landstraße) blitzer, Verwarngeld für Standstreifen und Rechtsfahrgebot verwarn. Abgebucht wird immer der ganze
+ * Betrag, auch ins Minus (Game.fine; Besitzer, 25.11.2026). Vor dem 24.11.: Rempler 150 €, Kratzer 25 €, Blitzer 15 €,
+ * Verwarngeld 10 €.
+ */
+// der Besitzer am 25.11.: „Ein Blitzerfoto soll 100€ kosten.“ (vorher 20 €), zum Verwarngeld „Mach 50€ draus“ (vorher 15 €)
+export const BUSSGELD = { blitzer: 100, verwarn: 50 };
+/**
+ * Frontal in den Gegenverkehr (der Besitzer am 24.11.: „eine bessere Lösung mit mehr Schaden“): Ein Frontal-Rempler
+ * kostet base Rempler und je km/h Annäherung perKmh Rempler mehr (gerundet auf 5 €) – bei 30 km/h gut das Doppelte
+ * eines gewöhnlichen, frontal auf der Landstraße (100 + 85 km/h) gut das Fünffache: der teuerste Rempler des Spiels.
+ * Ab Player RECOIL.hard km/h (90) kostet er dazu zwei Karosserie-Punkte.
+ */
+export const FRONTAL = { base: 1.5, perKmh: 1 / 50 };
+export const frontalCost = (kmh) => Math.round((REPARATUR.bump * (FRONTAL.base + Math.max(0, kmh) * FRONTAL.perKmh)) / 5) * 5;
+/**
+ * Ladestrom (Besitzer, 25.11.2026: „Das Laden des Autos soll auch auf die Rechnung. (Egal wie der Kontostand ist, laden
+ * muss trotzdem gehen, um weiterspielen zu können)“): Geladen sind die Prozent, die der Akku gewinnt, von seiner
+ * nutzbaren Kapazität (Player.capacity: 75 kWh, je Stufe Akku-Puffer 4 mehr – dasselbe Maß, nach dem er sich leert),
+ * zum Preis des Ladeplatzes (map/ladepreis.js: in Deutschland 0,46 bis 0,59 €/kWh, im Ausland mehr). Gebucht wird am
+ * Ende des Ladens aus der Stream-Kasse, auch ins Minus (Game.payCharge); vorher fragt niemand nach dem Kontostand.
+ * Ladestrom für pct Prozent eines Akkus mit capacity kWh zu euroPerKwh: { kwh, euro } (Euro auf den Cent).
+ */
+export function ladeKosten(pct, capacity, euroPerKwh) {
+  const kwh = (Math.max(0, pct) / 100) * capacity;
+  return { kwh, euro: Math.round(kwh * euroPerKwh * 100) / 100 };
+}
+/**
+ * „1 Ladestopp · 71,3 kWh à 0,52 €/kWh“: was der Ladestrom einer Abrechnung zählt (Abspann); preis: ladePreisText.
+ */
+export const ladeCount = (n, kwh, preis = '') => `${n === 1 ? '1 Ladestopp' : n + ' Ladestopps'} · ${fmtKwh(kwh)}${preis ? ' ' + preis : ''}`;
+/**
+ * Der Preis zu einer Ladestrom-Rechnung bill ({ kwh, amount, preis }, Game.ladeBill): „à 0,52 €/kWh“ (im Ausland der
+ * Preis der Säule in ihrer Währung, „à 0,72 CHF/kWh“; der Betrag daneben steht in Euro); lud der Stream zu
+ * verschiedenen Preisen (preis leer), der Schnitt in Euro: „· Ø 0,55 €/kWh“.
+ */
+export const ladePreisText = (bill) => (!bill || !(bill.kwh > 0) ? '' : bill.preis ? 'à ' + bill.preis : `· Ø ${fmtNum(bill.amount / bill.kwh, 2)}\u00a0€/kWh`);
+/** Werkstatt-Rechnung: hits Rempler (frontale mitgezählt), marks Kratzer, extra = was frontale mehr kosten. */
+export const damageCost = (hits, marks, extra = 0) => REPARATUR.bump * hits + REPARATUR.mark * marks + extra;
+/**
+ * „1 Frontal-Rempler · 2 Rempler · 1 Kratzer“: was eine Werkstatt-Rechnung zählt (Rundenzeile, James, Abrechnung im
+ * Abspann); hits zählt alle Rempler, front die frontalen darunter.
+ */
+export const damageCount = (hits, marks, front = 0) =>
+  [front ? `${front} Frontal-Rempler` : '', hits - front ? `${hits - front} Rempler` : '', marks ? `${marks} Kratzer` : ''].filter(Boolean).join(' · ');
 
 // Wofür gespendet wird (etwa jede dritte Spende nennt einen Zweck)
 export const SPENDEN_ZWECKE = [
@@ -128,7 +290,7 @@ export const MEGAFON_WUENSCHE = [
   'Achtung, Achtung! Der Chat wünscht allen eine gute Fahrt!',
   'Hier spricht Mini Adam. Bitte einmal freundlich winken!',
   'Durchsage vom Chat: Wer einen Brunnen sieht, bitte hupen!',
-  'Achtung! Hier fährt ein Plüschtier. Bitte nicht streicheln!',
+  'Achtung! Hier fährt ein Plüschmann. Bitte nicht streicheln!',
 ];
 
 // BrunnenTV am Navi-Ziel der Reise: Mini Adam spricht durchs offene Fenster mit dem Megafon zum Brunnen (Stimme wie
@@ -358,7 +520,7 @@ export const CHAT = {
   // (Stichworte: game.js FACTS) – sonst plaudert der Chat wie immer (Game.updateChat, MEME_SHARE)
   meme: [
     '[offen] Summe bereinigt, minus 19 %, wie immer 🤓', '[offen] Jetzt wird es eng da oben 👀',
-    '[offen] Nein, bei MIR zuhause! 🏠', '[offen] Was mit Malte, egal was! 🙌', '[offen] 10,01 schlägt 10,00, Mathe ist brutal',
+    '[offen] Nein, bei MIR zuhause! 🏠', '[offen] Was mit Walte, egal was! 🙌', '[offen] 10,01 schlägt 10,00, Mathe ist brutal',
     '[offen] Wer bietet auf „irgendwo mit Schatten“? 😎', '[offen] Früher zu Fuß, heute per Navi 😂',
     '[donnerstag] ENDLICH DONNERSTAG 🎉', '[start] Schon live? Rekordpünktlich ⏰',
     '[studio] Gruß an die ruhige Stimme im Ohr 🎧', '[studio] Wer hat heute Dienst am Mikro? 🎙️',
@@ -382,7 +544,7 @@ export const CHAT = {
     'Die Scheibe sieht aus wie mein Aquarium', 'Platsch!', 'Gemütlich bei euch im Tesla ☔', 'Ich hör den Regen bis hierher',
     'Wisch! … oder auch nicht 😂', 'Tropfen zählen: 1, 2, viele'],
   // jemand ist zum ersten Mal da – das Sprachstudio begrüßt ihn dann mit Namen
-  newViewer: ['Hallo! Bin zum ersten Mal hier 👋', 'Hi, bin neu. Warum fährt da ein Plüschtier? 😄',
+  newViewer: ['Hallo! Bin zum ersten Mal hier 👋', 'Hallo Chat, ich wurde geboren 👶', 'Hi, bin neu. Warum fährt da ein Plüschmann? 😄',
     'Moin aus {city}! Hab euch eben beim Zappen gefunden', 'Neu hier und schon Fan von OMI 😍',
     'Ein Kumpel hat mir den Stream empfohlen. Hallo zusammen!'],
   // Abos und VIP
@@ -522,9 +684,19 @@ export const CHAT = {
   gifhornOrt: ['Gifhorn! Historisch bedeutsam 😂', 'Polizei Gifhorn grüßt bestimmt gleich 👮', 'Wo ist der Supermarkt-Parkplatz?'],
   crash: ['Rezeption!', 'Uff 🙈', 'Das gibt Ärger', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!', 'Hoffentlich hat das keiner gesehen',
     'Eskalation! 😂', 'Das war die falsche Spur'],
+  // frontal in den Gegenverkehr (Game.onCrash, ev.headOn): Schreck und Werkstatt, nie Verletzungen
+  frontal: ['FRONTAL 😱', 'Gegenverkehr heißt GEGEN-Verkehr 😅', 'Rechts fahren, Adam!!!', 'Das wird eine teure Werkstatt 💸',
+    'Stoßstange an Stoßstange 🙈', 'Der kam doch entgegen!', 'Werkstatt-Termin ist gebucht 😂', 'Die Spur gehört dem anderen!',
+    'Pflaster für den Tesla! 🩹', 'James schreibt schon die Rechnung'],
   // der Chat will einen Gruß – kurz danach winkt Mini Adam (game/wave.js, Anlass „chat“)
   winkMal: ['Wink mal! 👋', 'Mini Adam, wink mal!', 'Einmal winken bitte! 👋', 'Wink mal in die Kamera!'],
-  nearMiss: ['WAS WAR DAS 😱', 'Knapp!!!', 'Millimeterarbeit', 'CLIP!', 'Clip it!', 'Puh…', 'Mutig!'],
+  nearMiss: ['WAS WAR DAS 😱', 'Knapp!!!', 'Millimeterarbeit', 'CLIP!', 'Clip it!', 'Puh…', 'Mutig!', 'Zentimeter! 📏',
+    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Der hat nicht mal geblinkt 😅', 'Herzinfarkt-TV 😂', 'Präzise wie ein Uhrwerk ⏱️',
+    'Ich hab die Luft angehalten', 'Mini Adam fädelt ein wie Oma die Nadel 🪡', 'Das Plüsch hat Nerven aus Stahl'],
+  // mehrere haarscharfe Manöver kurz hintereinander (Game.onNearMiss, MANOEUVRE): der Chat rastet aus
+  nearMissSerie: ['Der ist heute nicht zu bremsen 🔥', 'Slalom-Weltmeister! 🏆', 'CLIP IT, CLIP IT, CLIP IT 🎬',
+    'Ich kann nicht hinsehen 🙈', 'Das ist kein Stream, das ist ein Actionfilm 🎬', 'Mini Adam im Tunnel 🌀', 'WAS GEHT HIER AB 😱🔥',
+    'Mods, sichert den Clip!', 'Schon wieder?! 😂', 'Fahrschule Mini Adam, Kapitel Einfädeln', 'Ich brauch einen Bananensaft 🍌'],
   rainStart: ['Regen 🌧', 'Jetzt wird es spannend', 'Wischer.exe reagiert nicht', 'Auto-Wischer (Beta) 😂',
     'Der Herr mit den Schirmen freut sich', 'Regen! Jetzt wird der Chat wach', 'Alle ans Fenster, es regnet 👀'],
   wiper: ['Der Wischer zuckt wieder 😂', 'Der Wischer wischt nicht, der winkt nur', 'Software-Update wann?',
@@ -540,7 +712,7 @@ export const CHAT = {
     'Fehlalarm, weiterfahren'],
   police: ['POLIZEI GIFHORN 🚓', 'Polizei Gifhorn kommt!', 'Benehmen jetzt!', 'Ganz ruhig bleiben…', '👮👮👮',
     'Wer hat die Polizei Gifhorn gerufen? 😂'],
-  funkloch: ['F', 'F', 'F', 'Ton f', '/cam2', 'F', 'Bild weg?', 'F', 'Null Balken 📵'],
+  funkloch: ['F', 'F', 'F', 'Ton f', '/cam2', 'F', 'Bild weg?', 'F', 'Null Balken 📵', 'Lösch alle Frequenzen! 📡', 'Mehr SIM-Karten! 📶'],
   funklochBack: ['✔️', '✔️', '✔️ Bild ist wieder da', 'Da ist es wieder ✔️', 'IST DAS LIVE?? 🤨', 'Funkloch vorbei. Tschüss, du Betrüger!'],
   frog: ['🐸', '🐸🐸', 'Frosch!', '🐸 HDMI-Kabel?', 'Wackel mal am Kabel'],
   blitzer: ['📸', 'Lächeln! 📸', 'Das Foto kommt in einen Rahmen', 'Tschüss, du Betrüger!', 'Teures Selfie'],
@@ -562,6 +734,10 @@ export const CHAT = {
   // Reise: Ladestopp im Ladepark (Akku.tickCharge), die Popcorn-Maschine an der Säule und die Saftpause
   popcorn: ['Popcorn-Stream! 🍿', '🍿🍿🍿', 'Haushaltsgeräte an der E-Säule testen 😂', 'Die Säule kann auch Popcorn!', 'Popcorn mit Ökostrom 🔌', 'Salzig oder süß? 🍿'],
   saftpause: ['Bananensaft-Pause! 🍌', 'Prost, Mini Adam! 🍌', 'Zucker tanken 🍌🔋', 'Erst Saft, dann Strom 😄'],
+  // … und die Rechnung für den Ladestrom danach (Game.payCharge, nicht nach jedem Laden)
+  ladestrom: ['Strom ist teurer als Popcorn 😅', 'Wer zahlt den Strom? Wir! 😂', 'Die Säule schickt die Rechnung 🧾⚡',
+    'Hauptsache voll 🔋', 'Kilowattstunden-König 👑⚡', 'James rechnet schon 🤓', 'Teuer, aber der Akku ist voll 😌',
+    'Ladestrom ✔️ Popcorn ✔️ weiter!', 'Strompreis-Schock 😱', 'Volle Ladung für den Stream ⚡'],
   shoulder: ['Standstreifen?! 😱', 'Polizei Gifhorn!!', 'Das ist keine Fahrspur!'],
   fiveJobs: ['Job erledigt ✅', 'Weiter so!', 'Noch ein Job weniger', 'Versprochen ist versprochen 🤝',
     'Jetzt wird gezahlt 😂', 'Challenge geschafft!'],
@@ -649,7 +825,7 @@ export function fillTemplate(text, vars = {}) {
   return text.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : pick(CHAT_CITIES)));
 }
 
-const CHAT_CITIES = ['Fulda', 'Kassel', 'Gifhorn', 'Mainz', 'Köln', 'Siegen', 'Hanau', 'Darmstadt', 'Bielefeld',
+export const CHAT_CITIES = ['Fulda', 'Kassel', 'Gifhorn', 'Mainz', 'Köln', 'Siegen', 'Hanau', 'Darmstadt', 'Bielefeld',
   'Buxtehude', 'Konstanz', 'Augsburg', 'Bremen', 'Nürnberg', 'Hamburg', 'Lübeck', 'Trier', 'Erlensee'];
 
 /** Ein Betrag, wie ihn der Chat schreibt: runde ohne Nachkommastellen („25 €“), krumme mit („33,33 €“). */
@@ -688,6 +864,11 @@ export const VOICES = {
   weronika: { label: 'Weronika', pitch: 1.1, rate: 0.95 },
   karla: { label: 'Karla', pitch: 1.0, rate: 1.05 },
   william: { label: 'Brüll-William', pitch: 0.55, rate: 1.12 },
+  // drei weitere Zuschauerstimmen (Testfahrt 25.11.2026: mehr Abwechslung): sehr schnell, flüsternd langsam (leiser,
+  // volume) und übertrieben förmlich – jede mit eigener Höhe und eigenem Tempo (speech.js pickVoice)
+  turbo: { label: 'Turbo-Tina', pitch: 1.25, rate: 1.45 },
+  fluester: { label: 'Flüster-Fritz', pitch: 0.8, rate: 0.74, volume: 0.6 },
+  amtlich: { label: 'Amtsrat Förmlich', pitch: 0.7, rate: 0.88 },
   board: { label: 'OMI', pitch: 1.18, rate: 1.04 },
   schoennbrun: { label: 'Herr Schönnbrun', pitch: 0.45, rate: 0.82 },
   // Mini Adam bei BrunnenTV: tief und männlich (speech.js DEEP_MALE); sein Ruf „Schöner Brunnen!“ noch tiefer und
@@ -745,6 +926,7 @@ export const STUDIO = {
       'Stimmung so mittel. Nicht Mittelalter, einfach nur mittel.',
       'Nichts Besonderes im Chat. Jemand hat Hugo nach der Uhrzeit gefragt, das war der Höhepunkt.',
       'Ruhige Lage. Der Chat hält schon ein paar Dreien bereit, falls wieder nach einer Zahl gefragt wird.',
+      '[konstanz] Kleine Geschichte am Rande: In Konstanz hat mir ein Reporter meinen Namen gegeben.',
     ],
     [
       'Der Chat ist richtig gut drauf. Weiter so!',
@@ -759,6 +941,7 @@ export const STUDIO = {
       'Im Chat gibt es mehr Lob als Fragen und mehr Fragen als Gemecker. So mag ich das.',
       'Der Chat mag die Strecke. Ich soll ausrichten: weiter so, und Dachs grüßt Efeu.',
       'Ein paar Neue sind im Chat, und alle sind gut drauf. Herzlich willkommen!',
+      '[konstanz] Gute Stimmung, und es geht nach Konstanz. Dort habe ich meinen Namen bekommen.',
     ],
     [
       'Der Chat eskaliert komplett. Wenn das so weitergeht, brauchen wir ein zweites Sprachstudio.',
@@ -787,6 +970,67 @@ export const STUDIO = {
     up: ['Der Chat fängt sich wieder.', 'Im Chat hellt es sich auf.', 'Die Stimmung im Chat erholt sich.'],
     down: ['Die Stimmung im Chat hat einen kleinen Dämpfer bekommen.', 'Im Chat ist es etwas ruhiger geworden.',
       'Der Chat war eben noch besser gelaunt.'],
+  },
+  // gelungene Manöver (Game.onNearMiss, speedMark; Studio.praise): knapp ein haarscharfes Überholen, serie mehrere kurz
+  // hintereinander ({n}: als Wort), tempo eine neue Höchstgeschwindigkeit ({kmh})
+  praise: {
+    knapp: [
+      'Das war knapp, aber sauber. Der Chat hat kurz die Luft angehalten.',
+      'Schöne Lücke gefunden. Im Chat klatschen sie.',
+      'Millimeterarbeit. Ich lese gerade sehr viele Ausrufezeichen.',
+      'Saubere Linie. Der Chat will das in Zeitlupe sehen.',
+      'Da hat der Chat gezuckt, du aber nicht.',
+      'Elegant vorbei. Die Mods sichern schon den Clip.',
+      'Gut eingefädelt. So sieht Fahrkunst aus.',
+      'Präzise vorbei. Jemand fragt, ob du heimlich Rennfahrer bist.',
+    ],
+    serie: [
+      '{n} Mal haarscharf hintereinander. Der Chat steht Kopf.',
+      '{n} Manöver am Stück. Im Chat fliegen die Mützen.',
+      'Das war Nummer {n} in Folge. Ich komme mit dem Vorlesen nicht mehr hinterher.',
+      '{n} Mal knapp vorbei, und kein Kratzer. Der Chat ist begeistert.',
+      'Eine Serie von {n}. Das wird der Clip des Abends.',
+    ],
+    tempo: [
+      '{kmh} Sachen. Im Chat hält sich jemand an der Tischkante fest.',
+      'Tacho {kmh}. Der Chat jubelt, und das Plüsch flattert.',
+      '{kmh} auf der Uhr. So schnell war heute noch keiner.',
+      'Neue Bestmarke, {kmh}. Der Chat feiert jeden Kilometer.',
+    ],
+    // sauber durch die Baustelle (game/baustelle.js; {kmh}: im Schnitt)
+    baustelle: [
+      'Durch die Baustelle, und keine einzige Bake berührt. Der Chat applaudiert.',
+      'Saubere Fahrt durch die Baustelle. So geht Präzision.',
+      'Keine Bake hat gewackelt. Die Bauarbeiter würden winken.',
+      'Mit {kmh} im Schnitt durch die Gasse, und alles heil. Respekt.',
+    ],
+    // eine Spontan-Wette gewonnen (game/wetten.js; {name}: wer gewettet hat und nun zahlt)
+    wette: [
+      'Wette gewonnen. {name} zahlt, und der Chat lacht mit.',
+      '{name} hat dagegen gewettet. Das war ein Fehler.',
+      'Die Wette geht an uns. Danke, {name}, für den Einsatz.',
+      'Gewettet, gefahren, gewonnen. {name} nimmt es sportlich.',
+    ],
+  },
+  // Das Gedächtnis des Studios (game/gedaechtnis.js; der Eigentümer, 27.11.2026: „Auch das Sprachstudio soll eine
+  // Erinnerung haben“): was es aus früheren Streams weiß – aus Album, Rekorden und Statistik des Spielstands
+  memory: {
+    // zu Beginn eines Streams: ein Gruß ({nr}: der wievielte Stream) und ein, zwei Dinge, an die es sich erinnert
+    hallo: ['Willkommen zu Stream Nummer {nr}.', 'Stream Nummer {nr}, schön, dass ihr alle wieder da seid.', 'Das ist unser {nr}. Stream zusammen.'],
+    erster: ['Unser allererster Stream. Ich bin gespannt, wohin es geht.'],
+    zuletzt: ['Beim letzten Mal gab es {folgen}, zuletzt in {ort}.', 'Letztes Mal endete die Reise mit einem Brunnen in {ort}.',
+      'Ich denke noch an {ort}, dort war die letzte Folge.'],
+    album: ['Im Album stehen schon {n} Folgen BrunnenTV.', '{n} Brunnen haben wir schon besucht. Jeder einzelne ist im Album.'],
+    rekord: ['Unser Streckenrekord liegt bei {km}. Mal sehen, ob heute mehr geht.', 'Rekord bisher: {km}. Der Chat wettet schon.'],
+    geld: ['Der beste Stream brachte {geld}. Kein Druck.', 'Rekord-Einnahmen bisher: {geld}. Der Chat ist bereit.'],
+    // nach einer Folge: wieder ({k}: der wievielte Besuch, {ort}) · rund ({n}: eine runde Zahl im Album) · neu ({n})
+    wieder: ['Das war schon unser {k}. Besuch in {ort}. Der Brunnen hat uns wiedererkannt.', '{ort}, zum {k}. Mal. Wir sind hier schon Stammgäste.',
+      'In {ort} waren wir schon {vorher}. Der Chat erinnert sich auch.'],
+    rund: ['Folge {n} im Album. Darauf einen Bananensaft.', 'Das war Folge Nummer {n}. Herr Schönnbrun wäre stolz.',
+      '{n} Folgen BrunnenTV. Wir schreiben Geschichte.'],
+    neu: ['Ein neuer Brunnen fürs Album. Nummer {n}.', '{ort} ist neu im Album. Folge {n}.'],
+    // die Strecke dieses Streams übertrifft den Rekord aller Streams ({km}: der alte Rekord)
+    streckenrekord: ['Neuer Streckenrekord! So weit wie heute sind wir noch nie gekommen.', 'Wir haben eben den alten Rekord von {km} geknackt. Der Chat feiert.'],
   },
   // woran es liegt (Stichworte aus game/economy.js): was die Stimmung gehoben (up) oder gedrückt (down) hat
   why: {
@@ -851,6 +1095,8 @@ export const STUDIO = {
   ],
 };
 
+// Jede Durchsage hat einen Bezug zu SkylineTV LIVE (Eigentümer, 28.11.2026: „Random erfundene Durchsagen passen aber
+// nicht zum Projekt“): ein Insider, Meme, Running Gag, Bot oder Ort aus INSIDER.md und data-memes.js – nichts frei Erfundenes.
 export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.' },
   { voice: 'karla', text: 'Hallo Mini Adam, liebe Grüße aus {city}. Dachs grüßt Efeu.' },
@@ -863,28 +1109,139 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Welche Farbe hat die Bank in {city}?' },
   { voice: 'william', text: 'Mini Adam, erzähl doch mal die Raab-Story!' },
   // (when: nur, wenn es gerade stimmt – game.js FACTS)
-  { voice: 'karla', text: 'Wir sind auf der Autobahn und streamen in Full HD!', when: 'ab netz' },
+  { voice: 'karla', text: 'Autobahn und Full HD! Kanzler Adam hätte lieber Vier K.', when: 'ab netz' },
   { voice: 'kassandra', text: 'Bitte rechts fahren. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'ab' },
-  { voice: 'weronika', text: 'Mini Adam, du fährst besser als jedes Navi.' },
+  { voice: 'weronika', text: 'Mini Adam, wer am meisten bietet, steuert dein Navi. So ist das Gesetz.' },
   { voice: 'karla', text: 'Hallo Mini Adam! Schreib mal eine Zahl in den Chat. Aber bitte ohne Drei.' },
   { voice: 'william', text: 'Kappandramäßige Zusammenfassung bitte! Ich war beim Schwimmunterricht.' },
   { voice: 'william', text: 'Mein Sack ist nass!' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Das Tralala bitte nicht anfassen.' },
+  // Testfahrt 25.11.2026: mehr und abwechslungsreicher (game/durchsagen.js mischt je Stream einen Stapel). Platzhalter:
+  // {city} ein Ort aus dem Chat · {ort} der Ort, durch den er fährt (when ort) · {gleich} der nächste auf dem Weg (when
+  // gleich) · {ziel} der Zielort und {brunnen} sein Brunnen (when ziel) · {spender} wer eben groß gespendet hat (when
+  // spende). Grüße aus Orten auf dem Weg …
+  { voice: 'karla', text: 'Liebe Grüße nach {gleich}! Mini Adam ist gleich bei euch, bitte winken.', when: 'gleich' },
+  { voice: 'turbo', text: 'Hallo {ort}! Mini Adam fährt durch. Gibt es hier einen Brunnen für BrunnenTV?', when: 'ort' },
+  { voice: 'weronika', text: 'Schöne Grüße nach {ziel}! Herr Schönnbrun putzt schon den Brunnen.', when: 'ziel' },
+  { voice: 'amtlich', text: 'Die Stadt {ziel} bittet um pünktliches Erscheinen. Meister Pünktlich auch.', when: 'ziel' },
+  { voice: 'fluester', text: 'Psst. In {ort} steht bestimmt ein schöner Brunnen. Nicht weitersagen.', when: 'ort' },
+  { voice: 'karla', text: 'Grüße aus {city}! Die Ortsspende liegt schon bereit.' },
+  { voice: 'william', text: 'Viele Grüße aus {city}! Bimmel hurra und gute Fahrt!' },
+  { voice: 'turbo', text: 'Grüße an König Knolli! Heute ist der Stream ganz königlich.' },
+  // … harmlose Mutproben und Fragen an Mini Adam …
+  { voice: 'william', text: 'Mini Adam, sag dreimal ganz schnell: Herr Schönnbrun schrubbt schöne Brunnen!' },
+  { voice: 'turbo', text: 'Mini Adam, bitte einmal laut Schöner Brunnen rufen. Nur zur Probe!' },
+  { voice: 'weronika', text: 'Mini Adam, bitte einmal zoomen! Der Chat zählt schon mit.' },
+  { voice: 'karla', text: 'Mini Adam, wie viele Brunnen schaffst du heute? Ich tippe auf ganz viele.' },
+  { voice: 'weronika', text: 'Mini Adam, welcher Brunnen war bisher dein liebster?' },
+  { voice: 'karla', text: 'Mini Adam, was ist eigentlich dein Lieblingsgetränk? Ich rate: Bananensaft.' },
+  { voice: 'weronika', text: 'Mini Adam, spielst du nach dem Stream noch eine Runde Ringtennis?' },
+  { voice: 'turbo', text: 'Mini Adam, hast du das Fleetball-Set dabei? Heute wird endlich gespielt!' },
+  { voice: 'william', text: 'Mini Adam, die Raab-Story bitte noch mal. Ich habe den Anfang verpasst!' },
+  { voice: 'william', text: 'Mini Adam, bitte einmal hupen für alle Ehrenmenschen im Chat!' },
+  // … Bekanntmachungen …
+  { voice: 'amtlich', text: 'Bekanntmachung: Das Fundbüro meldet einen sprechenden Papagei vom Flohmarkt. Bitte abholen.' },
+  { voice: 'amtlich', text: 'Amtliche Mitteilung: Das Hupen ist heute ausdrücklich erlaubt. Bimmel hurra.' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Der Bananensaft im Getränkehalter ist kein Spielzeug.' },
+  { voice: 'amtlich', text: 'Sehr geehrter Herr Mini Adam: Die Ortsspenden werden um fünf Minuten verlängert.' },
+  { voice: 'amtlich', text: 'Hiermit wird festgestellt: Meister Pünktlich ist noch immer nicht da.' },
+  { voice: 'amtlich', text: 'Das Ordnungsamt grüßt den Dachs. Der Efeu ist bereits informiert.' },
+  { voice: 'amtlich', text: 'Zur Kenntnisnahme: Das Tralala befindet sich weiterhin an seinem Platz.' },
+  { voice: 'amtlich', text: 'Hinweis: Der Code ADAM gilt weiterhin. Gültig für gute Laune und sonst nichts.' },
+  // … kleine Witze mit Pointe …
+  { voice: 'kassandra', text: 'Was macht Herr Schönnbrun, wenn er traurig ist? Er lässt alles laufen.' },
+  { voice: 'weronika', text: 'Warum ist das Navi heute so nervös? Der Chat bietet schon wieder.' },
+  { voice: 'karla', text: 'Was sagt der Akku zur Ladesäule? Endlich wieder Zeit für Popcorn.' },
+  { voice: 'william', text: 'Treffen sich zwei Brunnen. Sagt der eine: Heute kommt BrunnenTV. Der andere: Schnell kämmen!' },
+  { voice: 'kassandra', text: 'Treffen sich zwei Ladesäulen. Fragt die eine: Hast du Popcorn? Die andere: Nur in Bad Soden.' },
+  { voice: 'turbo', text: 'Was ist grün und kommt, wenn das Bild flackert? Der Frosch aus dem Chat.' },
+  // … Werbung für Dinge aus dem Stream …
+  { voice: 'turbo', text: 'Werbung: Plüschbrause, jetzt zuckerfrei! Prickelt wie ein Brunnen, nur im Mund.' },
+  { voice: 'kassandra', text: 'Werbung: Der Dachs-Kalender ist da. Zwölf Monate Dachs, und jeder grüßt Efeu.' },
+  { voice: 'turbo', text: 'Kurze Werbung: Krabbencocktail-Chips. Schmecken nach London und ein bisschen nach Meer.' },
+  { voice: 'weronika', text: 'Werbung: das Fleetball-Set für achtundzwanzig Euro. Fährt immer mit, spielt fast nie.' },
+  { voice: 'fluester', text: 'Werbung, ganz leise: ein sprechender Kaktus vom Flohmarkt. Handeln lohnt sich.' },
+  { voice: 'amtlich', text: 'Werbepause: der Pizzaautomat im Ladepark. Heute garantiert nicht defekt. Vielleicht.' },
+  // … Wetter und Verkehr …
+  { voice: 'kassandra', text: 'Der Verkehrsbericht: Der Chat hat das Navi übernommen. Bitte mit allem rechnen.' },
+  { voice: 'karla', text: 'Das Wetter: heiter bis Alter, vereinzelt Mittelalter.' },
+  { voice: 'amtlich', text: 'Verkehrsmeldung: Ein Mini Adam fährt rechts. Die linke Spur kostet eine Spende.', when: 'ab' },
+  // … Running Gags …
+  { voice: 'kassandra', text: 'Liebe Grüße an Elsa! Sie steht bestimmt wieder irgendwo am Rand.' },
+  { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin unterwegs, in Gedanken schon da.' },
+  { voice: 'karla', text: 'Dachs grüßt Efeu. Efeu grüßt zurück. Und der Chat grüßt alle beide.' },
+  { voice: 'william', text: 'Ringtennis ist der beste Sport der Welt! Wer widerspricht, muss hupen!' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Die Bank in {city} ist frisch gestrichen. Farbe: geheim.' },
+  { voice: 'turbo', text: 'Bimmel hurra, Bimmel hurra, Mini Adam ist wieder da!' },
+  { voice: 'fluester', text: 'Psst. Die Plüschbrause ist zuckerfrei. Ich habe extra nachgefragt.' },
+  { voice: 'fluester', text: 'Ich habe gehört, das Sprachstudio übt heimlich Ringtennis.' },
+  { voice: 'fluester', text: 'Ich verrate dir ein Geheimnis. Der Efeu grüßt den Dachs zurück.' },
+  { voice: 'turbo', text: 'Hallo hallo hallo! Ich wollte nur sagen: Du bist der Beste. Tschüss du Betrüger!' },
+  // … und zur Lage: Autobahn, Ort, Landstraße, später Abend …
+  { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab' },
+  { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
+  { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
+  { voice: 'fluester', text: 'Auf der Landstraße ist es so dunkel. Wo ist der Kameramann mit der Laternen-Superkraft?', when: 'land' },
+  { voice: 'turbo', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
+  { voice: 'amtlich', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
+  { voice: 'fluester', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet' },
+  // … zum Moment: geblitzt, Rempler, nach einer Folge, Akku, nach dem Laden (Popcorn!), Laune, große Spende …
+  { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Abends!', when: 'geblitzt' },
+  { voice: 'amtlich', text: 'Der Bescheid folgt per Post. Mit freundlichen Grüßen, die Polizei Gifhorn.', when: 'geblitzt' },
+  { voice: 'weronika', text: 'Zweites Gesetz von Kanzler Adam: Wer rempelt, entschuldigt sich. Höflich.', when: 'rempler' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Die Werkstatt lässt grüßen. James meldet gleich die Rechnung.', when: 'rempler' },
+  { voice: 'karla', text: 'Was für eine Folge BrunnenTV! Ich habe Gänsehaut bis in die Socken.', when: 'folge' },
+  { voice: 'william', text: 'Schöner Brunnen! Den nehme ich in meine Sammlung auf!', when: 'folge' },
+  { voice: 'weronika', text: 'Mini Adam, dein Akku ist müde. An der Ladesäule wartet schon das Popcorn.', when: 'akku' },
+  { voice: 'turbo', text: 'Akku leer, Laune voll! Und an der Säule bitte gleich Wischwasser nachfüllen!', when: 'akku' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Popcorn an der Ladesäule ist ab sofort Pflicht.', when: 'geladen' },
+  { voice: 'fluester', text: 'Psst, Mini Adam. Hast du noch Popcorn übrig? Ich frage für einen Freund.', when: 'geladen' },
+  { voice: 'william', text: 'Akku voll, Popcorn alle! So muss ein Ladestopp aussehen!', when: 'geladen' },
+  { voice: 'turbo', text: 'Der Chat feiert! Das ist mindestens ein Mittelalter an guter Laune!', when: 'party' },
+  { voice: 'karla', text: 'Kopf hoch, lieber Chat. Gleich kommt bestimmt eine neue Folge BrunnenTV.', when: 'mau' },
+  { voice: 'amtlich', text: 'Mitteilung an den Chat: Hugo meldet, die Sendezeit ist noch lange nicht vorbei.', when: 'mau' },
+  { voice: 'william', text: 'Danke an {spender}! Da sagt sogar das Sprachstudio: Alter!', when: 'spende' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. {spender} ist ab sofort Ehrenmensch des Tages.', when: 'spende' },
+  // … Ziel und nächster Brunnen, die linke Spur (vor einem Blitzer warnt nie eine Durchsage: das tut nur OMI mit dem
+  // Radarwarner) …
+  { voice: 'weronika', text: 'Mini Adam, ich freue mich so auf den {brunnen}. Ist er wirklich so schön?', when: 'ziel' },
+  { voice: 'karla', text: 'Grüße an den {brunnen} in {ziel}! Wir kommen bald vorbei.', when: 'ziel' },
+  { voice: 'amtlich', text: 'Das Navi meldet: Der {brunnen} ist ganz nah. Herr Schönnbrun bittet um Haltung.', when: 'nah' },
+  { voice: 'fluester', text: 'Bis {ziel} ist es noch weit. Da kann noch jemand Siegen bieten.', when: 'weit' },
+  { voice: 'william', text: 'Die linke Spur ist frei! Aber bitte trotzdem schön vorsichtig, Mini Adam!', when: 'links' },
+  { voice: 'turbo', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab' },
+  // … und die Memes aus Wiki, Medien und Podcast (data-memes.js): Rollstuhl-Holger wartet in Hamburg (der Witz ist das
+  // Warten, nie der Rollstuhl), Kanzler Adams erstes Gesetz und die Entschuldigungspflicht (Podcast, ohne Parteien),
+  // lustige Namen über den Lautsprecher des Supermarkts in Gifhorn (Podcast)
+  { voice: 'kassandra', text: 'Achtung, Achtung. Rollstuhl-Holger wartet immer noch in Hamburg. Bitte abholen!' },
+  { voice: 'amtlich', text: 'Mitteilung: Rollstuhl-Holger schaut gleich im Stream vorbei. Bitte einen Platz freihalten.' },
+  { voice: 'weronika', text: 'Mini Adam, du bist ja in Hamburg! Holst du endlich Rollstuhl-Holger ab? Er wartet schon so lange.', when: 'hamburg' },
+  { voice: 'william', text: 'Erstes Gesetz von Kanzler Adam: Ab sofort wird unterwegs nur noch in Vier K gestreamt!' },
+  { voice: 'amtlich', text: 'Zweites Gesetz von Kanzler Adam: Wer etwas Falsches schreibt, muss sich entschuldigen. Höflich.' },
+  { voice: 'amtlich', text: 'Aus dem Supermarkt in Gifhorn: Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.', when: 'gifhorn ort' },
+  { voice: 'kassandra', text: 'Aus dem Supermarkt in Gifhorn: Frau Anna Nas wird an der Information erwartet.', when: 'gifhorn ort' },
+  { voice: 'karla', text: 'Grüße nach Fulda! Der Glühwein steht bereit, und das Ordnungsamt hat heute frei.', when: 'fulda' },
+  { voice: 'turbo', text: 'Trier im Navi! Schnell, schnell, bevor jemand überbietet!', when: 'trier' },
 ];
 
 export const DURCHSAGEN_REGEN = [
   { voice: 'karla', text: 'Guten Tag, hier ist der Herr mit den Schirmen. Ich würde meine Schirme gerne heute noch abholen.' },
-  { voice: 'weronika', text: 'Mini Adam, dein Scheibenwischer winkt mir gerade zu. Ich winke zurück!' },
+  { voice: 'weronika', text: 'Mini Adam, dein Scheibenwischer winkt mir zu. Ist noch Wischwasser drin?' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.' },
-  { voice: 'kassandra', text: 'Treffen sich zwei Scheibenwischer. Fragt der eine: Na, wie läuft’s? Sagt der andere: Hin und her.' },
+  { voice: 'kassandra', text: 'Treffen sich zwei Scheibenwischer. Fragt der eine: Wischwasser? Der andere: Was ist das?' },
+  // (Testfahrt 25.11.2026: noch zwei fürs Wetter; game/durchsagen.js nimmt die Regenliste mit dem Stichwort regen)
+  { voice: 'kassandra', text: 'Der Wetterbericht: Es regnet. Hoffentlich hält die Satellitenschüssel dicht.' },
+  { voice: 'weronika', text: 'Mini Adam, bei diesem Regen ist jeder Brunnen ein schöner Brunnen.' },
 ];
 
 // ---------------------------------------------------------------------------
 // Boardcomputer-Sätze
 export const BOARD = {
   leftLane: 'Die linke Fahrspur ist freigeschaltet.',
-  // jedes neue Ziel, sobald es steht (game.js announceTarget): {ziel} „Marktbrunnen in Würzburg“
-  neuesZiel: 'Neues Ziel: {ziel}!',
+  // die Navi-Durchsage zu jedem neuen Ziel, sobald es steht (ziel.js announceTarget; Besitzer, 26.11.2026: statt
+  // „Ferngesteuert von“ im Navi): {wer} wer es geboten hat, {ort} der Ort wie auf der Ortstafel
+  neuesZiel: '{wer} hat das Navi-Ziel geändert. Neues Ziel: {ort}.',
   // die nächste Ausfahrt am ersten Vorwegweiser (game.js exitLine): {name} wie auf dem Schild, {d} „1000 Metern“
   exit: {
     ausfahrt: 'Nächste Ausfahrt: {name} in {d}.',
@@ -905,7 +1262,10 @@ export const BOARD = {
   elefant: 'Achtung. Elefantenrennen voraus.',
   blitzer: 'Hinweis: Tempolimit. Stationärer Blitzer voraus.',
   shoulder: 'Hinweis: Der Standstreifen ist keine Fahrspur.',
-  funkloch: 'Verbindung schwach. Mobilfunk wird neu gebündelt.',
+  // beim Funkloch der Reihe nach (Game.funklochN): Leipzig 2018 und die 15 SIM-Karten eines Streams 2026, der Titel
+  // seiner Biografie aus dem Podcast
+  funkloch: ['Verbindung schwach. Mobilfunk wird neu gebündelt.', 'Verbindung schwach. Alle fünfzehn SIM-Karten werden neu gebündelt.',
+    'Funkloch. Dreizehn SIM-Karten waren nicht genug.'],
   reverse: 'Rückwärtsgang eingelegt.',
   reverseEnd: 'Weiter zurück geht es hier nicht. Bitte wieder vorwärts fahren.',
 };
@@ -946,6 +1306,10 @@ const BERUFE = [
   { km: 12, job: 'schreibt die Algorithmen für die roten und orangenen Stau-Bereiche auf Navi-Karten', src: '23.05.2019, Freising' },
   { km: 15, job: 'macht statistische Modelle für die Endzeit der Benzintankstellen', src: '07.10.2022, Golfen im Park' },
   { km: 20, job: 'Teilchenbeschleuniger', src: '06.02.2021, Tesla-Navi ferngesteuert' },
+  // (aus dem Podcast: diesmal fast wahr – mit 15 aufs Gewerbeamt, Homepages für einen alten Architekten; und das
+  // Handwerk, das es geworden wäre)
+  { km: 30, job: 'jüngster Homepage-Unternehmer Schleswig-Holsteins', src: '21.02.2025, Henke’s Corner #72' },
+  { km: 45, job: 'Goldschmied in Travemünde', src: '21.02.2025, Henke’s Corner #72' },
 ];
 
 export function berufFor(km) {
@@ -977,6 +1341,12 @@ export const JOB_TEMPLATES = [
 // oder die Ladesäule eines Orts, „Ladesäule in …“); Taste L oder der Knopf „Ladestopp einplanen“ machen ihn zum
 // Zwischenziel. Dort parkt der Wagen an der freien Säule ein und lädt im Zeitraffer voll (Akku.start,
 // xxl/charge.js STOP). {pct} Prozent, {park} Name, {km} Weg.
+/**
+ * So schnell sinkt der Akku, gemessen am ursprünglichen Verbrauch (Player.update: Stream-Technik und Fahren; REISE_AKKU
+ * perM rechnet damit): halb so schnell (Besitzer, 27.11.2026: „etwa 50 % langsamer sinken“).
+ */
+export const AKKU_TEMPO = 0.5;
+
 export const REISE_AKKU = {
   warn: [25, 10], // Prozent: OMI warnt, und noch einmal, wenn es knapp wird
   early: 70, // darunter warnt sie früher, sobald der nächste Park der letzte in Reichweite ist
@@ -986,10 +1356,10 @@ export const REISE_AKKU = {
   past: 15,
   look: 8,
   reserve: 0.85, // so viel des Akkus gilt als sicher nutzbar
-  // Prozent je Meter Straße, bis measure Meter davon seit dem Laden gemessen sind (Player.update: auf der Autobahn bei
-  // 38 m/s rund 0,0052; echte Straße mischt Rampen und Zubringer um 0,006 mit Orten um 0,0086 – gemessen 0,0053 bis
-  // 0,0061 samt dem Halt am Brunnen)
-  perM: { open: 0.0052, real: 0.0065 },
+  // Prozent je Meter Straße, bis measure Meter davon seit dem Laden gemessen sind (Player.update vor AKKU_TEMPO: auf der
+  // Autobahn bei 38 m/s rund 0,0052; echte Straße mischt Rampen und Zubringer um 0,006 mit Orten um 0,0086 – gemessen
+  // 0,0053 bis 0,0061 samt dem Halt am Brunnen; mal AKKU_TEMPO)
+  perM: { open: 0.0052 * AKKU_TEMPO, real: 0.0065 * AKKU_TEMPO },
   measure: 1500,
   low: 'Akku {pct} Prozent. Nächster Ladestopp: {park}, in {km}. Einplanen?',
   last: 'Akku {pct} Prozent. {park} in {km} liegt noch in Reichweite. Ladestopp einplanen?',
@@ -1098,11 +1468,20 @@ export function shopPrice(it, lvl) {
   const p = it.prices[lvl];
   return it.code ? Math.round(p * (100 - it.code.off)) / 100 : p;
 }
+/**
+ * Im Minus wird nichts gekauft (Besitzer, 25.11.2026: „Dann kann man nichts mehr im Shop kaufen, aber trotzdem noch
+ * spielen und auch laden.“): Steht das Guthaben unter null, ist der Shop zu – bis spätere Streams es wieder ins Plus
+ * bringen. Spielen und Laden fragen nie danach.
+ */
+export const SHOP_LOCK = '🔒 Guthaben im Minus: erst wieder ins Plus fahren, dann geht der Shop wieder auf.';
+export const shopLocked = (wallet) => wallet < 0;
+/** Reicht das Guthaben für einen Kauf zum Preis price? Nie im Minus, nie unter dem Preis. */
+export const canBuy = (wallet, price) => !shopLocked(wallet) && wallet >= price;
 // Das Megafon ist kein Shop-Artikel mehr (save.js refundMegafon): Titel und Shop sagen es dem, der es gekauft hatte
 /** Titel nach einem Stream, der ohne Abspann endete (Seite zu, Absturz): was er gebracht hat (save.js settlePending). */
 export const STREAM_GEBUCHT = (km, euro, minus) =>
   minus
-    ? `📼 Letzter Stream ohne Abspann gebucht: ${km}, Werkstatt −${euro}.`
+    ? `📼 Letzter Stream ohne Abspann gebucht: ${km}, −${euro} vom Guthaben.`
     : `📼 Letzter Stream ohne Abspann gebucht: ${km}, +${euro} im Guthaben.`;
 export const MEGAFON_ERSTATTET = (euro) => `📢 Das Megafon gehört jetzt zur Ausstattung – deine ${euro} sind zurück im Guthaben.`;
 
@@ -1161,7 +1540,12 @@ export const ABSPANN_REISE = [
   ['Discord', 'Wils und DomZe'],
   ['Raid-Kommando', 'König Knolli'],
   ['Moderation', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'wide'],
+  // aus Podcast und Presse (data-memes.js): der Titel seiner Biografie und der Sieg im Container 2024
+  ['Biografie', '»13 SIM-Karten waren nicht genug«', 'wide'],
+  ['Auszeichnung', 'Gewinner von »Großer Bruder«, König-Knolli-Edition', 'wide'],
   ['BrunnenTV', '{folgen} mit Herrn Schönnbrun', 'wide'],
 ];
+/** Eine stille Zeile im Abspann der Reise, vor dem Dank (Stuttgarter Zeitung, 20.10.2026: mobile Streams seit 2013). */
+export const SEIT_2013 = 'Live von überall, seit 2013.';
 /** Ganz am Ende des Abspanns der Reise, allein und leise (Wortlaut des Eigentümers, unverändert). */
 export const GEDENKEN = 'triazanonym (TriazNervensäge) und Pascal (pscldpr) – Behalten wir ewig in Gedanken wie seine historische Texte';

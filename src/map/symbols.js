@@ -324,6 +324,30 @@ export function drawFlag(ctx, x, y, k = 1, pole = '#1d1f22') {
   ctx.restore();
 }
 
+/**
+ * Name eines Flusses auf seinem Wasser: Mitte bei x, y, längs der Richtung a (Bogenmaß; die Schrift steht nie kopf),
+ * schräg gesetzt wie Gewässernamen auf Karten. size = Schriftgröße, color = Schrift, water = Farbe des Wassers als
+ * Saum (ist der Fluss schmaler als die Schrift, steht sie so in einer kleinen Bucht statt auf dem Land).
+ */
+export function drawRiverName(ctx, name, x, y, a, size, color, water) {
+  let r = Math.atan2(Math.sin(a), Math.cos(a));
+  if (r > Math.PI / 2) r -= Math.PI;
+  else if (r < -Math.PI / 2) r += Math.PI;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(r);
+  ctx.font = `italic 600 ${size}px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(3, size * 0.3);
+  ctx.strokeStyle = water;
+  ctx.strokeText(name, 0, 0);
+  ctx.fillStyle = color;
+  ctx.fillText(name, 0, 0);
+  ctx.restore();
+}
+
 /** Herz (besuchter Ort), Mitte bei x, y, r ≈ halbe Breite; ring = Randfarbe (oder null). */
 export function drawHeart(ctx, x, y, r, color, ring = null) {
   ctx.save();

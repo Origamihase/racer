@@ -1,6 +1,6 @@
 // Teil der Regie einer Fahrt (Game, game.js): Linke Spur (Sperrung und Freigabe) und Wetter (Regen, Wischer).
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, BOARD, viewerName, fillTemplate } from '../../data.js';
+import { CHAT, BOARD, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
 import { clamp, rand, chance, pick, damp } from '../../util.js';
 
 
@@ -11,7 +11,11 @@ export class SpurWetterPart {
     const p = this.player;
     if (!L.open) {
       if (!this.offAutobahn) L.next -= dt;
-      if (L.next <= 0) this.openLeftLane();
+      // (nicht in einer Baustelle: Dort sind die linken Spuren gesperrt, eine Freischaltung wartet bis dahinter)
+      if (L.next <= 0) {
+        if (this.bau?.active) L.next = 10;
+        else this.openLeftLane();
+      }
     } else if (this.offAutobahn) {
       // abseits der Autobahn gibt es keine linke Spur: Die Freischaltung endet an der Ausfahrt (sonst bettelt der Chat
       // im Ort darum, sie zu nutzen)
@@ -53,9 +57,9 @@ export class SpurWetterPart {
       if (L.rg > 15) {
         L.rg = 0;
         L.rgWarned = false;
-        this.fine(10, 'Verwarngeld');
+        this.fine(BUSSGELD.verwarn, 'Verwarngeld');
         this.eco.cheer('fine');
-        this.ui.toast('🚓 Rechtsfahrgebot missachtet: 10\u00a0€ Verwarngeld', 'bad');
+        this.ui.toast(`🚓 Rechtsfahrgebot missachtet: ${BUSSGELD.verwarn}\u00a0€ Verwarngeld`, 'bad');
       }
     } else {
       L.rg = Math.max(0, L.rg - dt * 2);
@@ -76,6 +80,7 @@ export class SpurWetterPart {
     this.audio.chime();
     this.later(0.2, () => this.donate(L.donor, this.eco.laneDonation(), 'Linke Spur freischalten', { label: 'Aktionen' }));
     this.burst(CHAT.leftLane, 3, 3);
+    this.dsMoment('links');
   }
 
   closeLeftLane() {
@@ -158,6 +163,8 @@ export class SpurWetterPart {
     if (type === 'wipe') {
       A.wiperSweep();
       this.stats.wipes++;
+      // jeder Wisch kostet Wischwasser (memes.js): leer schmiert er nur noch
+      if (this.running) this.memes.wiped();
       // mit früher Firmware ist ein ganzer Wisch ein kleines Wunder
       if (wet && this.windshield.firmware < 2 && chance(0.5)) this.later(1.3, () => this.chat(pick(CHAT.wiperWipe)));
     } else if (type === 'twitch') {

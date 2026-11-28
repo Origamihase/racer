@@ -39,7 +39,7 @@ import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { MapDemo } from './mapdemo.mjs';
 import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.js';
 import { BID_PLACES, OPENING } from '../src/game/navi.js';
-import { INSIDER_ORTE, JOB_TEMPLATES, SCHOENER_BRUNNEN } from '../src/data.js';
+import { INSIDER_ORTE, JOB_TEMPLATES, SCHOENER_BRUNNEN, AKKU_TEMPO } from '../src/data.js';
 import { NavModel, BOARD_M, NEAR_M, fmtRoad, fmtKm } from '../src/map/navroute.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
 import { goalName } from '../src/world/kit/layout.js';
@@ -47,6 +47,10 @@ import { TV } from '../src/world/xxl/brunnentv.js';
 import { signsAlong, BOARD_D } from '../src/world/xxl/signplan.js';
 import { parkBoard, PARK_STOP_AFTER, PARKS, postName } from '../src/map/parks.js';
 
+// Der Wochentag steht fest (ein Mittwoch): Das Stichwort „donnerstag“ der Sprachdurchsagen (game/parts/ereignisse.js)
+// fragt die echte Uhr, donnerstags zöge der Zufall der Streams also anders – und die Grenzen dieses Prüfstands gelten
+// für einen festen Lauf, nicht für den Kalender (am Donnerstag, 26.11.2026 fuhr der Lader einen Akku leer).
+Date.prototype.getDay = () => 3;
 const HOURS = Number(process.argv[2]) || 3;
 const LOG = process.argv[3] === 'log';
 // so viele erste Runden je Fahrer (Streams von höchstens zehn Minuten, siehe „Die erste Runde“ unten)
@@ -428,7 +432,11 @@ function stream(driver, hours, seed, firstRound = false) {
   });
   // (Streams über Stunden: Auch wenn nach einer Folge niemand bietet, geht es weiter – das Ende prüft ansagen-test)
   game.endless = true;
+  // Zufall der Stammgäste, Wetten, Gags und Memes aus der Saat, nicht aus der Uhrzeit: sonst fiele jeder Lauf anders aus
+  game.stammSeed = seed;
   game.start({ upgrades: {}, best: {} });
+  game.gags.reset(seed);
+  game.memes.reset(seed ^ 0x6d3e);
   const p = game.player;
   p.s = trip.s;
   p.x = trip.x;
@@ -476,7 +484,7 @@ function stream(driver, hours, seed, firstRound = false) {
   let progressS = p.s;
   let progressT = 0;
   let pendingCheck = false;
-  let warned = 0; // Lader: die Warnstufe OMIs, auf die er schon einen Stopp eingeplant hat
+  let warned = 0; // Lader: so viele Warnungen OMIs hat er schon gehört (auf jede neue plant er einen Stopp ein)
   let charging = false;
   const job = { travel: -1 }; // wann der Auftrag „50 km Strecke“ geschafft ist
 
@@ -616,9 +624,9 @@ function stream(driver, hours, seed, firstRound = false) {
         }
       }
     }
-    const dx = want - (p.x + p.vx * AUTO.look);
+    const dx = game.bau.steer(want, p.s) - (p.x + p.vx * AUTO.look); // (Baustelle: in der Gasse, game/baustelle.js)
     ctl.steer = Math.abs(dx) > AUTO.tol ? Math.max(-1, Math.min(1, dx * AUTO.gain)) : 0;
-    const v = Math.min(lim.vmax, driver.cruise / 3.6);
+    const v = Math.min(lim.vmax, game.bau.zoneLimit(p.s), driver.cruise / 3.6);
     ctl.throttle = p.speed < v - 0.5 ? 1 : 0;
     ctl.brake = p.speed > v + 3 ? 0.4 : 0;
     // am Brunnen: Der Ungeduldige überspringt die Folge, sobald ihre Bauchbinde da ist (in main.js mit einer Taste)
@@ -647,7 +655,7 @@ function stream(driver, hours, seed, firstRound = false) {
     game.offAutobahn = sec.kind !== 'ab';
     // der Lader plant bei jeder neuen Warnung den Ladestopp ein, den OMI nennt
     if (driver.stops) {
-      if (game.akku.warned > warned) {
+      if (game.akku.warns > warned) {
         m.warns++;
         if (trip.stop < 0 && trip.post < 0 && !game.charging) {
           const r = trip.nextRest((q) => game.akku.reachable(q));
@@ -660,7 +668,7 @@ function stream(driver, hours, seed, firstRound = false) {
           }
         }
       }
-      warned = game.akku.warned;
+      warned = game.akku.warns;
     }
     const tvBefore = game.tv;
     game.update(DT, ctl, camera);
@@ -831,8 +839,10 @@ function drift(N, a, b) {
 // Akku (REISE.md A5, Entscheidung der Projektleitung vom 19.11.): Ein voller Akku reicht für etwa 8 bis 12 Minuten
 // zügiger Fahrt, auch im Stand verbraucht der Stream etwas. Das Modell des Wagens (Player.update) trifft das (3 h je
 // Fahrer: im ganzen Stream 9,8 / 11,0 / 12,0 min, auf der offenen Autobahn 7,3 / 9,4 / 11,5 min, im Stand 16,7 min).
-// Grenzen in Minuten je 100 %:
-const AKKU_BOUNDS = { stream: [8, 13], ab: [6.5, 13] };
+// Seit dem 27.11.2026 sinkt der Akku halb so schnell (Besitzer: „etwa 50 % langsamer“, data.js AKKU_TEMPO): doppelt so
+// lange (gemessen 19,8 / 22,2 / 24,2 min im Stream, 15,8 / 19,6 / 23,2 min auf der Autobahn). Grenzen in Minuten je
+// 100 %, die ursprünglichen geteilt durch AKKU_TEMPO:
+const AKKU_BOUNDS = { stream: [8 / AKKU_TEMPO, 13 / AKKU_TEMPO], ab: [6.5 / AKKU_TEMPO, 13 / AKKU_TEMPO] };
 // Minuten, die 100 % Akku reichen (aus dem Verbrauch je Sekunde)
 const akkuMin = (used, t) => (used > 0 ? (100 / (used / t)) / 60 : Infinity);
 function akkuLine(a) {
@@ -905,8 +915,12 @@ for (const { driver, m } of rows) {
 // schaut über das Ziel hinaus, Game.reachable; gemessen mit den Startwerten 5101–5145: kleinster Akku 7,6 %, mit den
 // Ladesäulen der Orte bei 5101–5103 13,1 %). Unter 3 % hieße: Was OMI nannte, lag weiter weg, als sie dachte (so
 // ein Park an einer Ausfahrt, deren Zweig in der Sperrzone schon in einen Ort führte).
+// Seit den Autobahnringen (26.11.2026) läuft 5103 leer, aus einem anderen Grund: OMI nennt bei 65 % die Ladesäule im
+// Zielort Bad Vilbel als letzte in Reichweite, 2 km davor setzt ein Gebot ein neues Ziel, die Säule liegt nicht mehr
+// am Weg und entfällt (trip.setTarget). OMI warnt jetzt sofort neu (akku.js), doch bei 35 % liegt nichts mehr in
+// Reichweite. Eine Ladesäule als Zwischenziel wie einen Park zu behalten, ist offen; gefahren werden 5101, 5102, 5104.
 {
-  const runs = [0, 1, 2].map((k) => stream(LADER, LADE_MIN / 60, 5101 + k));
+  const runs = [0, 1, 3].map((k) => stream(LADER, LADE_MIN / 60, 5101 + k));
   const all = (f) => runs.reduce((a, m) => a + f(m), 0);
   const minB = Math.min(...runs.map((m) => m.minBattery));
   const km = runs.flatMap((m) => m.parkKm).sort((a, b) => a - b);

@@ -7,12 +7,18 @@ import { W, curvePoint } from '../../curve.js';
 import { places } from '../../map/graph.js';
 import { createCityKit } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
+import { passOf } from '../kit/brunnenpass.js';
 import { XXL_BEHIND, squareOf, squareWeight, secSeedKey } from './plan.js';
 import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
+import { camerasOf } from './blitzer.js';
+import { TOWN_SIGN_X } from './signplan.js';
 import { PARKS, PARK } from '../../map/parks.js';
+import { ladePreis } from '../../map/ladepreis.js';
+import { riverOfSec, riverAt } from '../../map/rivers.js';
+import { RIVER_KIT } from '../kit/river.js';
 
 let kit = null;
 /**
@@ -38,6 +44,7 @@ const BUILD_NEAR = 900;
 const PLAN_MS = 5;
 // Bis in diese Entfernung regt sich ein Ort (Fangruppe, Mühlenflügel, Riesenrad)
 const ALIVE = 400;
+const PT = [0, 0];
 
 /**
  * Insel des Zielbrunnens einer Ortsdurchfahrt für den Ortsplaner (kit/layout.js planTown, island), in Ortskoordinaten
@@ -63,22 +70,33 @@ export function townPlan(K, sec, budget = Infinity) {
   const p = places[sec.place];
   const island = islandOf(sec);
   const charge = chargeOf(sec);
+  const poles = camerasOf(sec).map((c) => ({ u: c.u, x: c.x }));
+  // die Tafel der Ladesäule, wenn sie hinter dem Brunnenplatz im Ort steht (parks.js postAt, signplan.js)
+  if (sec.postAt && sec.postAt.after) poles.push({ u: sec.postAt.u - sec.postAt.sign, x: TOWN_SIGN_X });
+  // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
+  const river = riverOfSec(sec, places);
   return K.planTown(p, {
     budget, len: sec.s1 - sec.s0, mainKind: goalKind(p), pavement: false, signs: false, signName: p.name,
     ...(island ? { island } : sec.start ? { goal: START_GOAL - sec.s0 } : {}),
     // die Ladesäule des Orts (charge.js; in Erlensee am Start der Supercharger, an dem jede Fahrt beginnt): Stecker und
     // Kabel bringt der Ort mit (Towns.lay, chargerig.js), auf der Ortsdurchfahrt steht die Popcorn-Maschine auf der Säule
-    // und vor dem Park die Stele (der Plan hält ihr Platz und Sichtlinie frei)
-    ...(charge ? { charge: { u: charge.u, kind: CHARGE.kindStart, stop: !charge.start, stele: steleOf(sec) } } : {}),
+    // und vor dem Park die Stele (der Plan hält ihr Platz und Sichtlinie frei); die Bildschirme der Säulen zeigen den
+    // Preis der Säule des Orts (map/ladepreis.js, derselbe, den der Ladestopp dort bucht)
+    ...(charge ? { charge: { u: charge.u, kind: CHARGE.kindStart, stop: !charge.start, stele: steleOf(sec), price: ladePreis({ post: sec.place }) } } : {}),
+    // der Blitzer des Orts (blitzer.js) und die Tafel einer Säule hinter dem Brunnen (die stellt der Schilderplan): ihr
+    // Platz im Streifen bleibt frei
+    ...(poles.length ? { poles } : {}),
+    ...(river ? { river } : {}),
   });
 }
 
 /**
  * Plan des Ladeparks eines Abschnitts 'park' (kit/layout.js planPark): derselbe für denselben Park, benannt wie seine
- * Schilder, der Ladepark mit der Mitte bei PARK.u (dort hält der Wagen neben der freien Heldenbucht, PARK.halt).
+ * Schilder, der Ladepark mit der Mitte bei PARK.u (dort hält der Wagen neben der freien Heldenbucht, PARK.halt), auf
+ * den Bildschirmen seiner Säulen sein Preis (map/ladepreis.js).
  */
 export function parkPlan(K, sec) {
-  return K.planPark({ title: PARKS[sec.park].name, len: sec.s1 - sec.s0, u: PARK.u, kind: CHARGE.kindStart });
+  return K.planPark({ title: PARKS[sec.park].name, len: sec.s1 - sec.s0, u: PARK.u, kind: CHARGE.kindStart, price: ladePreis({ park: sec.park }) });
 }
 
 /**
@@ -117,6 +135,12 @@ export class Towns {
     // steht (update)
     this.items = new Map();
     this.want = new Set();
+    /**
+     * Das Flussband für den Boden der Welt (ground.js setHoles), im Raum vor der Krümmung wie die Rahmen: on, Punkt
+     * der Achse (x, z), Einheitsvektor quer zum Fluss (nx, nz), halbe Breite des Lochs und seine halbe Länge. Je Bild
+     * neu aus dem nächsten Ort mit gebautem Fluss auf dem Weg des Wagens (update); ein Objekt für alle Bilder.
+     */
+    this.band = { on: false, x: 0, z: 0, nx: 0, nz: 1, half: 0, reach: 0, d: 0 };
   }
 
   /**
@@ -131,8 +155,10 @@ export class Towns {
     let kind = p ? goalKind(p) : BY_SIZE[0];
     // die Insel richtet sich nach dem Brunnen (plan.js FOUNTAIN.radius); passt er trotzdem nicht, der größte, der passt
     if (FOUNTAIN_R[kind] > r + 1e-6) kind = BY_SIZE.filter((k) => !K.info(k).special && FOUNTAIN_R[k] <= r + 1e-6).pop() ?? BY_SIZE[0];
-    // (ein kleinerer Brunnen bekommt auf seiner Insel einen Garten, fountains.js GARDEN)
-    const obj = K.fountains.onIsland(kind, r);
+    // (ein kleinerer Brunnen bekommt auf seiner Insel einen Garten, fountains.js GARDEN); jeder Ort hat seinen eigenen
+    // Brunnen (brunnenpass.js: Stein, Figur, Wappen), solange die Art auf die Insel passt
+    const pass = p ? passOf(p) : null;
+    const obj = pass && pass.kind === kind ? K.fountains.forPlace(pass, p.key, r) : K.fountains.onIsland(kind, r);
     obj.userData.dispose = () => K.release(obj);
     return obj;
   }
@@ -219,7 +245,14 @@ export class Towns {
 
   /**
    * Einmal je Bild: Orte planen, in ihre Rahmen stellen, weiterbauen, bewegen. s: Ort des Wagens, shear: Scherungen
-   * der Rahmen (trip.shearsInto), t: Spielzeit in Sekunden, rain: Regen 0 … 1 (Wasser der Brunnen).
+   * der Rahmen (trip.shearsInto), t: Spielzeit in Sekunden, rain: Regen 0 … 1 (Wasser der Brunnen), cur: der Weg des
+   * Wagens (trip.cur).
+   *
+   * Wasser hat die Welt nur auf dem Weg des Wagens: das Band eines Flusses reicht quer weit über seinen Ort hinaus und
+   * läge sonst unter der Autobahn, die an ihm vorbeiführt – dort zeigt die Karte Land, und eine Brücke hat nur die
+   * Ortsstraße. Der Fluss eines Orts am Abzweig voraus oder am verlassenen Abzweig bleibt deshalb weg (Wasser, Ufer,
+   * Geländer) und der Boden ganz; er erscheint samt seinem Loch, sobald der Wagen die Ausfahrt nimmt – dann liegt er
+   * über einen Kilometer voraus im Dunst.
    *
    * Ein Rahmen mit Scherung {a, b} zeigt seine Straße geschert (x' = x + a + b·d, die Tiefe bleibt). Häuser sollen
    * dabei rechtwinklige Kästen bleiben: der Ort wird stattdessen um den Winkel der Scherung gedreht, längs wie die
@@ -228,10 +261,12 @@ export class Towns {
    * Winkel bleiben rechte. Bezug ist die Mitte der eigenen Spur. Im eigenen Rahmen (b = 0, alles näher als die
    * nächste Gabelung) ist das eine reine Verschiebung.
    */
-  update(s, shear, t, rain) {
+  update(s, shear, t, rain, cur) {
     this.kit.setWater(t, rain);
     const xr = STREET.lane;
     let planning = false;
+    const band = this.band;
+    band.on = false;
     for (const it of this.items.values()) {
       const d0 = it.sec.s0 - s;
       // hinter dem Wagen zählt ein Ort, solange sein Ende im Sichtbereich liegt
@@ -258,7 +293,46 @@ export class Towns {
         else if (g.pendingFar || d0 < BUILD_NEAR) g.step();
       }
       if (here && d0 < ALIVE) g.update(t);
+      if (g.river) {
+        g.river.visible = it.path === cur;
+        if (g.river.visible && g.visible) this.riverBand(g, it.plan.river, d0);
+      }
     }
+  }
+
+  /**
+   * Trägt den Fluss rv des Orts g (dessen Matrix steht, d0 Meter voraus beginnt er) als Band für den Boden ein, wenn
+   * kein näherer schon dasteht. Die Matrix dreht und streckt den Ort in fremden Rahmen ein wenig: das Band entsteht
+   * deshalb aus drei mitgeführten Punkten (Achse, 100 m flussab, Wasserkante), nicht aus dem Winkel des Plans.
+   */
+  riverBand(g, rv, d0) {
+    const band = this.band;
+    const d = Math.abs(d0 + rv.u);
+    if (band.on && band.d <= d) return;
+    const e = g.matrix.elements;
+    const at = (X, D) => {
+      riverAt(rv, X, D, PT);
+      const x = PT[0];
+      const z = -PT[1];
+      PT[0] = e[0] * x + e[8] * z + e[12];
+      PT[1] = e[2] * x + e[10] * z + e[14];
+    };
+    at(0, 0);
+    const ax = PT[0];
+    const az = PT[1];
+    at(100, 0);
+    const tx = PT[0] - ax;
+    const tz = PT[1] - az;
+    const tl = Math.hypot(tx, tz);
+    at(0, rv.half + RIVER_KIT.hole);
+    band.on = true;
+    band.d = d;
+    band.x = ax;
+    band.z = az;
+    band.nx = -tz / tl;
+    band.nz = tx / tl;
+    band.half = Math.abs((PT[0] - ax) * band.nx + (PT[1] - az) * band.nz);
+    band.reach = (rv.reach * tl) / 100;
   }
 
   /**

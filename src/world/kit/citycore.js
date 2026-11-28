@@ -10,6 +10,7 @@
 // Alle Farben stecken in den Eckpunkten, samt weicher „Umgebungsschatten“ (unten und unter Traufen dunkler).
 // Text von Läden und Schildern kommt aus einem einzigen Atlas, deshalb kostet Schrift keinen eigenen Draw Call.
 import * as THREE from 'three';
+import { FAR_LAYER } from '../farshadow.js';
 import { PAL } from './palette.js';
 
 export { PAL };
@@ -571,7 +572,11 @@ const SOFT_GLSL = /* glsl */ `#include <lights_fragment_end>
   vec3 ckSun = directionalLights[0].direction;
   vec3 ckFill = normalize(ckUp * (dot(ckSun, ckUp) + 0.3) - ckSun);
   float ckDown = max(-dot(normal, ckUp), 0.0);
-  reflectedLight.indirectDiffuse += directionalLights[0].color * (0.27 * max(dot(normal, ckFill), 0.0) + 0.13 * ckDown) * BRDF_Lambert(material.diffuseColor);
+  vec3 ckSunColor = directionalLights[0].color;
+  #ifdef CW_SUN
+    ckSunColor *= cwSunK; // unter einer Wolke wirft auch der Boden weniger Sonne zurück
+  #endif
+  reflectedLight.indirectDiffuse += ckSunColor * (0.27 * max(dot(normal, ckFill), 0.0) + 0.13 * ckDown) * BRDF_Lambert(material.diffuseColor);
 }
 #endif
 `;
@@ -653,11 +658,19 @@ if (vKind > 0.5 && vKind < 2.5) {
   totalEmissiveRadiance += vec3(0.22, 0.27, 0.32) * (0.35 + 0.65 * ckF * ckF);
 }
 #if NUM_DIR_LIGHTS > 0
+{
+float ckSunK = 1.0;
+#ifdef CW_SUN
+  // unter einer Wolke glitzert weniger (cwSunK gibt es hier noch nicht); außerhalb der Verzweigung gelesen, weil die
+  // Kachel Mipmaps hat und die Ableitungen in einer Verzweigung je Bildpunkt nicht feststehen
+  ckSunK = cwSunAt();
+#endif
 if (vKind < 0.5) {
   // Glitzern in der Sonne: wenige helle Punkte, die aufblitzen und wandern
   vec2 q = vWuv;
   float ckG = sin(q.x * 23.0 + uWater.x * 2.3) * sin(q.y * 27.0 - uWater.x * 1.9) * sin((q.x - q.y) * 11.0 + uWater.x * 3.1);
-  totalEmissiveRadiance += directionalLights[0].color * (0.16 * smoothstep(0.62, 0.95, ckG));
+  totalEmissiveRadiance += directionalLights[0].color * (0.16 * ckSunK * smoothstep(0.62, 0.95, ckG));
+}
 }
 #endif
 `;
@@ -689,6 +702,8 @@ export function cityCore(F) {
       glow: F.basic({ vertexColors: true }),
       uWater,
       textMats: new Map(),
+      // je Seite (vorn / beidseitig) das zuletzt freigegebene Textmaterial, ohne Leinwand (siehe release)
+      textKeep: new Map(),
       /** Wasser bewegen: t = Zeit in Sekunden (steht sie, steht das Wasser), rain = Regenstärke 0 … 1. */
       setWater(t, rain = 0) {
         uWater.value.set(t % 3600, rain);
@@ -715,7 +730,7 @@ export function textMaterial(core, key, w, h, draw, { side = THREE.FrontSide } =
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
     m = soften(core.F.lambert({ map: t, side, ...FRONT }));
-    Object.assign(m.userData, { textKey: key, textMats: core.textMats, users: 0 });
+    Object.assign(m.userData, { textKey: key, textMats: core.textMats, textKeep: core.textKeep, users: 0 });
     core.textMats.set(key, m);
   }
   m.userData.users++;
@@ -803,7 +818,9 @@ class Part {
    * Nur Wasser: o.kind (Art der Bewegung), o.flow ([x, y, z, w] für alle Eckpunkte) oder FL (je Eckpunkt vier Werte).
    */
   _tris(P, N, idx, col, o, K, UV, FL) {
-    const rgb = lin(col);
+    // b.recol: Farben beim Bauen umfärben (Ortsbrunnen: Stein der Gegend, Figur in Bronze oder Gold; nie das Wasser)
+    const rc = this.bau.recol;
+    const rgb = lin(rc && !this.fl && typeof col === 'number' ? rc(col) : col);
     const B = this.bau;
     const e = B.m.elements;
     const q = B.nm.elements;
@@ -1132,7 +1149,7 @@ class Part {
   /**
    * Vieleck pts = [[x, y], …] in der xy-Ebene, von z0 bis z1 gezogen (z1 > z0; Deckel bei z1 schaut nach +z).
    * o.holes: Löcher, o.caps: 'fb' (vorne/hinten), o.sides: false lässt die Mantelfläche weg, o.down: Farbe der Flächen, die nach
-   * unten schauen.
+   * unten schauen, o.downTo: Teil für sie (Standard dieses; die Dachflächen in b.R lassen ihre Untersicht ungefärbt in b.F).
    */
   extrude(pts, z0, z1, col, o = {}) {
     const area = (p) => {
@@ -1203,7 +1220,7 @@ class Part {
           idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
         }
         this._tris(P, N, idx, o.sideCol ?? col, o);
-        if (D.length) this._tris(D, null, dIdx, o.down, { k: o.k });
+        if (D.length) (o.downTo ?? this)._tris(D, null, dIdx, o.down, { k: o.k });
       }
     }
     return this;
@@ -1439,11 +1456,15 @@ export class Bau {
     this.nm = new THREE.Matrix3();
     this.flip = false;
     this.stack = [];
+    this.recol = null;
     this.T = new Part(this, false);
     this.F = new Part(this, false);
     this.G = new Part(this, true);
     this.W = new Part(this, true, true);
     this.L = new Part(this, false);
+    // Dachflächen in Weiß (nur Schattierung): ihre Farbe kommt beim Verschmelzen dazu, je Haus die Dachfarbe seines
+    // Orts (Steckbrief) oder sonst info.roofCol – so braucht nicht jede Dachfarbe eine eigene Geometrie
+    this.R = new Part(this, false);
   }
 
   shade(y) {
@@ -1682,16 +1703,18 @@ export class Bau {
     const ye = y - oe * sl + lift;
     const yr = y + rh + lift;
     const prof = [[-span - oe, ye], [0, yr], [span + oe, ye], [span + oe, ye - t], [0, yr - t * 1.1], [-span - oe, ye - t]];
+    // o.part: Teil, in das die Dachfläche kommt (b.R: Farbe erst beim Verschmelzen, col ist dann Weiß)
+    const P = o.part ?? this.F;
     this.at(x, 0, z, alongX ? Math.PI / 2 : 0, () => {
-      this.F.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT });
-      if (this.lod === 0 && o.ridge !== false) this.F.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 });
+      P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT, downTo: this.F });
+      if (this.lod === 0 && o.ridge !== false) P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 });
     });
     return this;
   }
 
   /** Walmdach (bei quadratischem Grundriss ein Zeltdach) über w × d um (x, z), Traufe bei y. */
   hip(x, y, z, w, d, rh, col, o = {}) {
-    const F = this.F;
+    const F = o.part ?? this.F;
     const oe = o.oe ?? 0.4;
     const t = o.t ?? 0.22;
     const a = w / 2 + oe;
@@ -1720,7 +1743,7 @@ export class Bau {
     F.quad(lo(B), lo(C), C, B, col, { k: 0.8 });
     F.quad(lo(C), lo(D), D, C, col, { k: 0.8 });
     F.quad(lo(D), lo(A), A, D, col, { k: 0.8 });
-    F.quad(lo(A), lo(D), lo(C), lo(B), o.soffit ?? SOFFIT);
+    this.F.quad(lo(A), lo(D), lo(C), lo(B), o.soffit ?? SOFFIT);
     return this;
   }
 
@@ -1739,8 +1762,9 @@ export class Bau {
     const gloss = this.G.geometry();
     const water = this.W.geometry();
     const light = this.L.geometry();
-    const tris = (this.T.p.length + this.F.p.length + this.G.p.length + this.W.p.length + this.L.p.length) / 9;
-    return { tint, fixed, gloss, water, light, info: { ...info, tris } };
+    const roof = this.R.geometry();
+    const tris = (this.T.p.length + this.F.p.length + this.G.p.length + this.W.p.length + this.L.p.length + this.R.p.length) / 9;
+    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris } };
   }
 }
 
@@ -1749,7 +1773,8 @@ const ONE = [1, 1, 1];
 
 /**
  * Viele gesetzte Bausteine zu höchstens vier Geometrien verschmelzen: matt, glänzend, Wasser und Leuchtendes.
- * items: [{ g: Ergebnis von kit.geo(), x, y, z, ry, s, tint }] (tint als sRGB-Hex). Fehlt eine Art, ist sie null.
+ * items: [{ g: Ergebnis von kit.geo(), x, y, z, ry, s, tint, roof }] (tint und roof als sRGB-Hex; roof färbt die
+ * Dachflächen, Standard info.roofCol). Fehlt eine Art, ist sie null.
  */
 export function composeGeo(items) {
   let nm = 0;
@@ -1758,7 +1783,7 @@ export function composeGeo(items) {
   let nl = 0;
   const count = (g) => (g ? g.attributes.position.count : 0);
   for (const it of items) {
-    nm += count(it.g.tint) + count(it.g.fixed);
+    nm += count(it.g.tint) + count(it.g.fixed) + count(it.g.roof);
     ng += count(it.g.gloss);
     nw += count(it.g.water);
     nl += count(it.g.light);
@@ -1822,6 +1847,7 @@ export function composeGeo(items) {
   for (const it of items) {
     put(M, it.g.tint, it, lin(it.tint ?? (it.g.info.tints ? it.g.info.tints[0] : 0xffffff)));
     put(M, it.g.fixed, it, ONE);
+    put(M, it.g.roof, it, lin(it.roof ?? it.g.info.roofCol ?? 0xffffff));
     put(G, it.g.gloss, it, ONE);
     put(Wt, it.g.water, it, ONE);
     put(L, it.g.light, it, ONE);
@@ -1862,6 +1888,7 @@ export function compose(core, items, { shadows = true } = {}) {
     if (!g) return;
     const m = new THREE.Mesh(g, mat);
     m.castShadow = cast;
+    if (cast) m.layers.enable(FAR_LAYER);
     m.receiveShadow = shadows;
     group.add(m);
   };
@@ -1883,15 +1910,34 @@ export function compose(core, items, { shadows = true } = {}) {
 export function release(obj) {
   obj.traverse((o) => {
     if (o.geometry && o.geometry.userData.merged) o.geometry.dispose();
+    // Fangruppe, Riesenrad: die Puffer der Instanzen (Lage, Farbe) gibt three.js nur beim dispose frei; die
+    // Geometrie selbst teilen sie mit allen anderen
+    if (o.isInstancedMesh) o.dispose();
+    // ein Wahrzeichen weniger in der Welt (kit.build): beim letzten verlässt es den Cache des Baukastens
+    if (o.userData.unref) {
+      const unref = o.userData.unref;
+      o.userData.unref = null;
+      unref();
+    }
     const m = o.material;
     if (!m || !m.userData || !m.userData.textMats || o.userData.textFreed) return;
     o.userData.textFreed = true;
     if (--m.userData.users > 0) return;
     if (m.userData.textMats.get(m.userData.textKey) === m) m.userData.textMats.delete(m.userData.textKey);
     m.map.dispose();
+    // Das Programm der Texttafeln (lambert + Bild + Kurve) nutzt sonst keiner: Ginge das letzte Material, warfe
+    // three.js es weg und übersetzte es im nächsten Ort mitten in der Fahrt neu. Eins je Seite bleibt deshalb,
+    // mit einem leeren Bild statt der Leinwand (dasselbe Programm, kein Speicher).
+    const keep = m.userData.textKeep;
+    if (keep && !keep.has(m.side)) {
+      m.map = KEEP_MAP;
+      keep.set(m.side, m);
+      return;
+    }
     m.dispose();
   });
 }
+const KEEP_MAP = new THREE.Texture();
 
 /**
  * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, make(b, lod) → info,
@@ -1900,6 +1946,7 @@ export function release(obj) {
 export function makeKit(F, defs) {
   const core = cityCore(F);
   const cache = new Map();
+  const refs = new Map(); // Wahrzeichen → Zahl der gebauten, noch nicht freigegebenen Stücke (build / release)
   const kit = {
     core,
     matte: core.matte,
@@ -1928,7 +1975,15 @@ export function makeKit(F, defs) {
     info(name) {
       const def = defs[name];
       if (!def) throw new Error('Baustein fehlt: ' + name);
-      return def.make ? kit.geo(name).info : { name, kind: def.kind, ...def.info };
+      if (!def.make) return { name, kind: def.kind, ...def.info };
+      // bekannte Maße (Wahrzeichen, landmark-dims.js): dieselben Angaben wie nach dem Bau, ohne zu bauen
+      if (def.dims) return { name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...def.dims };
+      return kit.geo(name).info;
+    },
+    /** Ist die Fassung schon gebaut (im Cache)? */
+    built(name, far = false) {
+      const def = defs[name];
+      return cache.has(name + '|' + (far && def && def.far ? 1 : 0));
     },
     /** Namen aller Bausteine einer Art (ohne Angabe: alle). */
     list(kind) {
@@ -1942,13 +1997,35 @@ export function makeKit(F, defs) {
       if (def.build) group = def.build(kit, opts);
       else {
         const g = kit.geo(name, !!opts.far);
-        group = compose(core, [{ g, tint: opts.tint }]);
+        group = compose(core, [{ g, tint: opts.tint, roof: opts.roof }]);
         group.userData.info = g.info;
         for (const m of kit.extras(name, opts)) group.add(m);
       }
       group.name = name;
       group.userData.info = { name, kind: def.kind, ...group.userData.info };
+      if (def.kind === 'landmark') {
+        refs.set(name, (refs.get(name) || 0) + 1);
+        group.userData.unref = () => kit.unref(name);
+      }
       return group;
+    },
+    /**
+     * Ein Stück des Wahrzeichens name freigegeben (release): Steht keins mehr in der Welt, gehen seine Fassungen
+     * (nah, fern, drehende Teile) aus dem Cache. Ein Wahrzeichen gehört einem Ort, die nächste Gegend braucht es nicht
+     * (Frankfurt allein hält rund 2 MB); kommt man wieder hin, entsteht es neu.
+     */
+    unref(name) {
+      const n = (refs.get(name) || 0) - 1;
+      if (n > 0) {
+        refs.set(name, n);
+        return;
+      }
+      refs.delete(name);
+      for (const key of [...cache.keys()]) if (key.startsWith(name + '|') || key.startsWith(name + ':spin')) cache.delete(key);
+    },
+    /** Ein Stück eines Bausteins mehr in der Welt, das unref wieder freigibt (Ortsbrunnen: je Ort ein eigener). */
+    hold(name) {
+      refs.set(name, (refs.get(name) || 0) + 1);
     },
     /** Zusätzliche Meshes eines Bausteins (Tafeln mit freiem Text), in dessen eigenen Koordinaten. */
     extras(name, opts = {}) {

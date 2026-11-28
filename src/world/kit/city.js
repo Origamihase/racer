@@ -9,13 +9,16 @@ import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
 import { createPeopleKit } from './people.js';
 import { createLandmarkKit, landmarkFor } from './landmarks.js';
-import { createRestKit, restGround } from './rest.js';
-import { planTown, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, STREET, REST } from './layout.js';
+import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
+import { buildRiver } from './river.js';
+import { planTown, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
 
 // Ein Ort wird in Stücke von 100 m Straße verschmolzen: wenige Draw Calls, und was hinter der Kamera liegt, fällt weg
 const CHUNK = 100;
 // Ab dieser Entfernung zeigt ein Stück die sparsamen Fernfassungen
 const FAR_AT = 260;
+// Fangruppe am Zielbrunnen (people.js fanGroup): zehn Fans auf 7 × 3 m
+export const FAN_GROUP = { n: 10, seed: 7, w: 7, d: 3 };
 // Die Welt wird im Shader gebogen: Hüllkugeln großzügiger, damit nichts am Bildrand zu früh verschwindet
 const BEND_PAD = 14;
 
@@ -26,6 +29,18 @@ export function createCityKit(F, { bend = null } = {}) {
   const street = createStreetKit(F);
   const fountains = createFountainKit(F);
   const people = createPeopleKit(F);
+  // Grundfläche der Fangruppe um ihren Aufstellpunkt (so gedreht, wie sie steht), einmal ausgemessen
+  let fanBox = null;
+  const fanExt = () => {
+    if (fanBox) return fanBox;
+    const g = people.build('fanGroup', FAN_GROUP);
+    g.rotation.y = -Math.PI / 2;
+    g.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(g);
+    g.traverse((o) => o.isInstancedMesh && o.dispose());
+    fanBox = [b.min.x, b.max.x, b.min.z, b.max.z];
+    return fanBox;
+  };
   const landmarks = createLandmarkKit(F);
   const rest = createRestKit(F);
   const owner = new Map();
@@ -111,6 +126,7 @@ export function createCityKit(F, { bend = null } = {}) {
     street,
     fountains,
     people,
+    fanExt,
     landmarks,
     rest,
     /** Name → Baukasten, info eines beliebigen Bausteins. */
@@ -165,7 +181,10 @@ export function createCityKit(F, { bend = null } = {}) {
      * Geplanten Ort aufbauen. Ergebnis: Group in Ortskoordinaten (x seitlich wie im Straßenprofil, z = −u), vom
      * Straßenbau bei z = −s0 in die Strecke gehängt. Dazu group.fountains (Brunnenliste), fountainsInView,
      * watchFountains, resetFountains (siehe attachFountains), group.update(t) für die Fangruppe am Ziel und
-     * group.layout, der Lageplan für das Navi (layout.js townLayout, im selben Rahmen).
+     * group.layout, der Lageplan für das Navi (layout.js townLayout, im selben Rahmen); an einer Säule mit Ladestopp
+     * group.popcornStand (LOD mit Maschine und Eimer, versteckt: rest.js POPCORN_STAND), group.walte (Walte hinter dem
+     * Zielbrunnen, versteckt: nur in einer Folge mit ihm, scenes/tv.js); mit plan.river group.river
+     * (Wasser, Kaimauern und Straßenbrücke, river.js).
      * lazy: die verschmolzenen Stücke und die Wahrzeichen entstehen erst mit group.step() (eines je Aufruf, zuerst
      * alle Fernfassungen, dann die nahen vom Ortsbeginn an; true, solange noch etwas fehlt; group.pending zählt den
      * Rest, group.pendingFar die fehlenden Fernfassungen): eine Großstadt braucht am Stück über 100 ms, in Schritten
@@ -179,20 +198,41 @@ export function createCityKit(F, { bend = null } = {}) {
       const chunks = new Map();
       const solo = [];
       const marks = [];
+      const stand = [];
+      const walte = [];
       for (const it of plan.items) {
         // der Brunnen auf der Insel der Straße gehört dem Straßenbau (layout.js planTown, island)
         if (it.external) continue;
+        // Wahrzeichen zuerst: ihre nahe Fassung entsteht erst in ihrem eigenen Schritt (nearJobs), nicht schon hier
+        if (info(it.name).kind === 'landmark') {
+          marks.push(it);
+          continue;
+        }
         if (!kitOf(it.name).geo(it.name)) {
           solo.push(it);
           continue;
         }
-        if (info(it.name).kind === 'landmark') {
-          marks.push(it);
+        // Popcorn-Maschine und Eimer an der Säule bringt Mini Adam erst zum Laden mit (rest.js POPCORN_STAND)
+        if (POPCORN_STAND.has(it.name)) {
+          stand.push(it);
+          continue;
+        }
+        // Walte hinter dem Zielbrunnen zeigt nur eine Folge, in der er sich versteckt (Memes, scenes/tv.js)
+        if (it.name === 'walte') {
+          walte.push(it);
           continue;
         }
         const ci = Math.floor(-it.z / CHUNK);
         if (!chunks.has(ci)) chunks.set(ci, []);
         chunks.get(ci).push(it);
+      }
+      // der Fluss des Orts (river.js): ein Stück für den ganzen Ort und sein erster Schritt – der Boden der Welt bekommt
+      // sein Loch erst, wenn group.river dasteht (xxl/towns.js)
+      if (plan.river) {
+        farJobs.push(() => {
+          root.river = buildRiver(core, plan.river, plan.riverside);
+          root.add(root.river);
+        });
       }
       const cx = (STREET.curbL + STREET.curbR) / 2;
       // eine Stufe (nah bei 0, fern ab farAt) in ihre LOD hängen; mit nur einer Stufe zeigt die LOD diese
@@ -203,7 +243,7 @@ export function createCityKit(F, { bend = null } = {}) {
       };
       for (const [ci, list] of [...chunks].sort((a, b) => a[0] - b[0])) {
         const cz = -(ci + 0.5) * CHUNK;
-        const make = (far) => compose(core, list.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint })));
+        const make = (far) => compose(core, list.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof })));
         const lod = new THREE.LOD();
         lod.name = 'Ortsstück ' + ci;
         lod.position.set(cx, 0, cz);
@@ -218,7 +258,34 @@ export function createCityKit(F, { bend = null } = {}) {
           }
         });
       }
-      for (const it of solo) root.add(placeGroup(kitOf(it.name).build(it.name, { tint: it.tint }), it));
+      // Popcorn-Stand: ein eigenes Stück wie ein Ortsstück (nah und fern), Ursprung in der Mitte seiner Teile; versteckt,
+      // bis die Ladeszene ihn zeigt (world/xxl/popstand.js) – so muss kein Ortsstück je neu verschmolzen werden
+      if (stand.length) {
+        const sx = stand.reduce((a, it) => a + it.x, 0) / stand.length;
+        const sz = stand.reduce((a, it) => a + it.z, 0) / stand.length;
+        const make = (far) => compose(core, stand.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - sx, y: it.y, z: it.z - sz, ry: it.ry, tint: it.tint })));
+        const lod = new THREE.LOD();
+        lod.name = 'Popcorn-Stand';
+        lod.position.set(sx, 0, sz);
+        lod.visible = false;
+        root.add(lod);
+        root.popcornStand = lod;
+        farJobs.push(() => level(lod, make(true), farAt));
+        nearJobs.push(() => level(lod, make(false), 0));
+      }
+      if (walte.length) {
+        const it = walte[0];
+        const lod = new THREE.LOD();
+        lod.name = 'Walte';
+        lod.position.set(it.x, it.y, it.z);
+        lod.visible = false;
+        root.add(lod);
+        root.walte = lod;
+        const make = (far) => compose(core, [{ g: kitOf(it.name).geo(it.name, far), x: 0, y: 0, z: 0, ry: it.ry, tint: it.tint }]);
+        farJobs.push(() => level(lod, make(true), farAt));
+        nearJobs.push(() => level(lod, make(false), 0));
+      }
+      for (const it of solo) root.add(placeGroup(kitOf(it.name).build(it.name, { tint: it.tint, roof: it.roof }), it));
       // Wahrzeichen: eigene Stufen nah/fern, gemessen von ihrem eigenen Ursprung (sie stehen weit hinter der Zeile)
       const anim = [];
       for (const it of marks) {
@@ -247,9 +314,10 @@ export function createCityKit(F, { bend = null } = {}) {
       // Fangruppe am Ziel: neben dem Hauptbrunnen, hinter dem Gehweg, schaut zur Straße
       const main = plan.fountains[0];
       const sq = plan.squares[0];
-      if (fans && main && sq) {
-        const g = people.build('fanGroup', { n: 10, seed: 7, w: 7, d: 3 });
-        g.position.set(STREET.curbR + sq.d0 + 2.2, STREET.top, -(sq.u1 - 4.5));
+      const spot = fans && main && sq ? fanSpot(plan, fanExt()) : null;
+      if (spot) {
+        const g = people.build('fanGroup', FAN_GROUP);
+        g.position.set(spot.x, STREET.top, spot.z);
         g.rotation.y = -Math.PI / 2;
         root.add(g);
         anim.push(g);
@@ -276,11 +344,11 @@ export function createCityKit(F, { bend = null } = {}) {
       group.position.set(x, y, z);
       group.rotation.y = heading;
       const pieces = g.items.filter((it) => kitOf(it.name).geo(it.name));
-      const merged = compose(core, pieces.map((it) => ({ g: kitOf(it.name).geo(it.name), x: it.x, y: it.y, z: it.z, ry: it.ry, tint: it.tint })));
+      const merged = compose(core, pieces.map((it) => ({ g: kitOf(it.name).geo(it.name), x: it.x, y: it.y, z: it.z, ry: it.ry, tint: it.tint, roof: it.roof })));
       padBounds(merged);
       group.add(merged);
       for (const it of g.items) {
-        if (!kitOf(it.name).geo(it.name)) group.add(placeGroup(kitOf(it.name).build(it.name, { tint: it.tint }), it));
+        if (!kitOf(it.name).geo(it.name)) group.add(placeGroup(kitOf(it.name).build(it.name, { tint: it.tint, roof: it.roof }), it));
         const ex = extrasOf(it);
         if (ex) group.add(ex);
       }
@@ -324,7 +392,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const gb = new Bau({ fade: 0.2, low: 1 });
       restGround(gb, plan.ground);
       const ground = gb.done({});
-      const make = (far) => compose(core, [{ g: ground, x: -cx, z: -cz }, ...plan.items.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint }))]);
+      const make = (far) => compose(core, [{ g: ground, x: -cx, z: -cz }, ...plan.items.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof }))]);
       const lod = new THREE.LOD();
       lod.name = 'Rastanlage';
       lod.position.set(cx, 0, cz);

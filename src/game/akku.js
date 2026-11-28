@@ -1,9 +1,10 @@
 // Akku und Ladestopps einer Reise: Verbrauch messen, OMIs Warnungen, Reichweite, den Stopp planen, laden, die Akku-Karte
 // des Mittelbildschirms und der Zuckerschub danach. Eine eigene Klasse mit eigenem Zustand; vom Spiel (Game, game.js)
 // liest sie nur, was AKKU_HOST nennt (die Prüfstände halten die Liste ehrlich: stopp-test).
-import { CHAT, REISE_AKKU, fillTemplate } from '../data.js';
-import { clamp, pick } from '../util.js';
+import { CHAT, REISE_AKKU, fillTemplate, ladeKosten } from '../data.js';
+import { clamp, pick, fmtCent, fmtKwh } from '../util.js';
 import { stopPlan, STOP } from '../world/xxl/charge.js';
+import { ladePreis } from '../map/ladepreis.js';
 import { WAY } from './parts/ziel.js';
 
 /** Entfernung für OMIs Ansage: „39 Kilometern“, unter 10 km mit einer Nachkommastelle („4,5 Kilometern“). */
@@ -29,18 +30,21 @@ export function akkuLevel(pct) {
  * Strecke und echter Straße; s und b sind Bandmeter und Akku der letzten Messung (NaN: noch keine); park: der nächste
  * Ladepark für die Akku-Karte (Name, Kilometerstand der Reise dort, eingeplant?), sobald sie kommen kann.
  */
+/** So viele Meter je Sekunde muss der Wagen fahren, damit die Akku-Messung die Sekunde zählt (journeyBattery). */
+export const AKKU_MOVING = 2;
 export const meterAkku = () => ({ next: 0, s: NaN, b: 0, open: { m: 0, pct: 0 }, real: { m: 0, pct: 0 }, park: null });
 /** Ein Weg, den kein Akku schafft (Akku.reachable): kein Ziel oder kein Park dahinter. */
 const NOWHERE = { m: Infinity, realM: 0 };
 
 /**
  * Was der Akku vom Spiel liest oder aufruft (und sonst nichts): der Wagen, die Welt mit der Reise, die Spielzeit, ob und
- * welche Szene läuft, OMI, Chat, Rand oben, Töne, Ökonomie, Statistik, die Hooks der Ladeszene und der Route, und ob der
- * Wagen auf der Autobahn ist (Zuckerschub). Geschrieben wird nur in player (Akku, empty, sugar) und stats.
+ * welche Szene läuft, OMI, Chat, Rand oben, Töne, Ökonomie, Statistik, die Hooks der Ladeszene und der Route, ob der
+ * Wagen auf der Autobahn ist (Zuckerschub) und die Kasse für den Ladestrom (payCharge). Geschrieben wird nur in player
+ * (Akku, empty, sugar) und stats. Nach dem Kontostand fragt der Akku nie: Laden geht immer, auch tief im Minus.
  */
 export const AKKU_HOST = [
   'player', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'ui', 'audio', 'eco', 'stats',
-  'say', 'sayHeld', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge',
+  'say', 'sayHeld', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes',
 ];
 
 export class Akku {
@@ -62,6 +66,8 @@ export class Akku {
     this.sugarDue = false;
     this.meter = meterAkku();
     this.warned = 0;
+    this.warns = 0;
+    this.hadPlan = false;
     this.low = { lvl: 0, t: 0 };
     this.hint = false;
     this.hintT = 0;
@@ -107,8 +113,8 @@ export class Akku {
    * Entfernung (trip.nextRest: auf dem Weg, sonst der nächste Park über Straßen, ein Abstecher). Schon früher, unter
    * REISE_AKKU.early, warnt sie, sobald er der letzte in Reichweite ist (reachable): Der übernächste und das Ziel liegen
    * weiter weg, wer an ihm vorbeifährt, kommt nicht mehr an. Ist ein Stopp geplant, sagt sie nur, wie weit es bis dorthin
-   * ist. warned: 1 früh, 2 bei 25 %, 3 bei 10 %; nach dem Laden wieder 0. Einmal je Sekunde misst sie dazu den
-   * Verbrauch je Meter Straße (meter, perM).
+   * ist. warned: 1 früh, 2 bei 25 %, 3 bei 10 %; nach dem Laden wieder 0, ebenso, wenn ein geplanter Stopp entfällt
+   * (warns zählt alle Warnungen). Einmal je Sekunde misst sie dazu den Verbrauch je Meter Straße (meter, perM).
    */
   journeyBattery() {
     const p = this.g.player;
@@ -118,9 +124,10 @@ export class Akku {
     const trip = this.g.world.trip();
     a.next = this.g.t + 1;
     // gemessen wird, wo der Wagen fährt: auf der offenen Strecke (Zeitraffer) oder auf echter Straße (1:1); ein Sprung auf
-    // dem Band zählt nicht
+    // dem Band zählt nicht, der Stand auch nicht (Stream-Technik bei BrunnenTV, im Bieterfenster oder an der Ampel
+    // kostet Akku ohne einen Meter – je Meter gerechnet, hielte die Prognose jeden Ladeplatz für zu weit)
     const ds = p.s - a.s;
-    if (ds < 120) {
+    if (ds >= AKKU_MOVING && ds < 120) {
       const k = trip.scale > 1 ? a.open : a.real;
       k.m += Math.max(0, ds);
       k.pct += Math.max(0, a.b - p.battery);
@@ -134,6 +141,11 @@ export class Akku {
       a.park = q ? { name: q.name, at: trip.km + q.km, planned: q.planned } : null;
     }
     if (p.battery > A.early + 5) this.warned = 0;
+    // ein geplanter Stopp ist ohne Laden entfallen (neues Ziel, dessen Weg nicht an der Säule vorbeiführt, oder an der
+    // Ausfahrt des Parks vorbei): OMI sieht neu nach und nennt, was jetzt in Reichweite liegt
+    const planned = trip.stop >= 0 || trip.post >= 0;
+    if (this.hadPlan && !planned) this.warned = 0;
+    this.hadPlan = planned;
     const lvl = p.battery < A.warn[1] ? 3 : p.battery < A.warn[0] ? 2 : 0;
     if (lvl && lvl <= this.warned) return;
     if (!lvl && (this.warned || p.battery > A.early)) return;
@@ -147,6 +159,7 @@ export class Akku {
     const beyond = () => open || rests.some((q) => q.km >= r.km + A.past && fits(q)) || fits(trip.pastTarget() ?? NOWHERE);
     if (!lvl && (!r || r.planned || (fits(r) && beyond()))) return;
     this.warned = lvl || 1;
+    this.warns++;
     const vars = { pct: Math.round(p.battery), park: r ? r.name : '', km: r ? kmWords(r.km) : '' };
     const text = !r ? A.none : r.planned ? A.planned : lvl === 3 ? A.veryLow : lvl || !fits(r) ? A.low : A.last;
     this.g.say(fillTemplate(text, vars), 'worried');
@@ -273,14 +286,18 @@ export class Akku {
    * einstecken, im Zeitraffer laden, Popcorn und Bananensaft, ausstecken, ausparken. Das Spiel führt die Zeit, den Akku,
    * Chat, OMI und Spenden; main.js zeigt dazu Wagen, Kabel, Kamera (onCharge) und lässt den Wagen am Ende in die Spur
    * rollen. Ohne Szene (Node-Tests) läuft derselbe Fahrplan, der Wagen wartet bis zum Ausparken an seinem Halt.
+   * price: der Preis dieses Ladeplatzes (map/ladepreis.js, derselbe, den seine Säulen zeigen) für die Rechnung.
    */
   start(e) {
     if (this.charging) return;
     const p = this.g.player;
     const plan = stopPlan(e.sec, p.s, p.x);
-    this.charging = { t0: this.g.t, from: p.battery, park: e.park, post: e.post ?? -1, name: e.name, sec: e.sec, plan, said: 0 };
+    const post = e.post ?? -1;
+    this.charging = { t0: this.g.t, from: p.battery, park: e.park, post, name: e.name, sec: e.sec, plan, said: 0, price: ladePreis({ park: e.park, post }) };
     this.g.routeMark('laden', e.post >= 0 ? { post: e.post } : { park: e.park });
     this.g.onCharge(this.charging);
+    // im Ladepark: Pizzaautomat (defekt), Wischwasser nachfüllen (memes.js)
+    this.g.memes.chargeStart();
   }
 
   /** Sekunden seit dem Halt im Park (Fahrplan des Ladestopps). */
@@ -337,6 +354,23 @@ export class Akku {
     if (this.charging) this.charging.skip = true;
   }
 
+  /**
+   * Der Stream endet mitten im Ladestopp (Game.end): Der Strom, der bis dahin geflossen ist, kommt auf die Rechnung –
+   * einmal, ohne Chat. Der Stopp selbst bleibt, wie er ist (die Szene läuft in den Abspann).
+   */
+  cutShort() {
+    const c = this.charging;
+    if (!c || c.billed) return;
+    c.billed = true;
+    this.g.payCharge(this.g.player.battery - c.from, { name: c.name, quiet: true, price: c.price });
+  }
+
+  /** Was der laufende Ladestopp bis jetzt an Strom gekostet hat (Euro; Game.interim), sonst 0. */
+  openCharge() {
+    const c = this.charging;
+    return c && !c.billed ? ladeKosten(this.g.player.battery - c.from, this.g.player.capacity, c.price.euro).euro : 0;
+  }
+
   finishCharge() {
     const c = this.charging;
     const p = this.g.player;
@@ -347,8 +381,16 @@ export class Akku {
     this.g.stats.parkCharges++;
     this.meter = meterAkku();
     this.warned = 0;
-    this.g.ui.toast('🔋 Akku voll', 'good');
+    // voll geladen, und der Strom kommt auf die Rechnung (Besitzer, 25.11.2026) – ohne Blick auf den Kontostand; am Rand
+    // ein Hinweis für beides
+    const bill = c.billed ? { kwh: 0, euro: 0 } : this.g.payCharge(100 - c.from, { name: c.name, price: c.price });
+    if (bill.euro > 0) {
+      const parts = [['🔋 Akku voll', 'plus'], ['\u00a0· '], [`${fmtKwh(bill.kwh)} Ladestrom −${fmtCent(bill.euro)}`, 'minus']];
+      this.g.ui.toast(parts.map((x) => x[0]).join(''), 'good', 'ladestrom', parts);
+    } else this.g.ui.toast('🔋 Akku voll', 'good');
     this.g.sayHeld();
+    // selten ein Knöllchen unter dem Wischer (memes.js)
+    this.g.memes.chargeEnd();
     // der Zuckerschub des Bananensafts, sobald der Wagen wieder auf der Autobahn ist (im Park und auf dem Zubringer
     // gilt ohnehin ein Tempolimit)
     this.sugarDue = true;

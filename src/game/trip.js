@@ -28,7 +28,8 @@ import {
   nodes, edges, places, K, deEdge, deTo, deFrom, deRev, deKind, deRoad, deTowards, straight, edgeLen, routeTo, routeFrom,
   stateOfNode, transitions, townLen, zubLen, spotIn, visitList, nodeTitle, exitNumber, dePos, turnAngle, PACE,
 } from '../map/graph.js';
-import { PARK, PARK_STOP_AFTER, PARKS, POST, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks } from '../map/parks.js';
+import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks } from '../map/parks.js';
+import { zubWaterLen } from '../map/crossings.js';
 
 /** So weit (Reisekilometer) sucht nextRest geradeaus nach dem nächsten Ladepark. */
 const WALK_KM = 1500;
@@ -170,7 +171,9 @@ export class Trip {
     this.home = pl; // der Ort, in dem die Fahrt begonnen hat (−1: keiner)
     const len = pl >= 0 ? townLen(places[pl].pop) : 300;
     this.add(path, 'stadt', Math.max(len, 500), { node: startNode, place: pl, start: true, spotS: 0 });
-    this.add(path, 'zub', J.feed, { node: startNode, place: pl, back: true });
+    // führt er über Wasser (kein Startort der Spiele, starts.js; aber jeder Knoten kann Start sein), so lang, dass die
+    // Brücke Platz hat (map/crossings.js)
+    this.add(path, 'zub', Math.max(J.feed, pl >= 0 ? zubWaterLen(pl, startNode, true) : 0), { node: startNode, place: pl, back: true, start: true });
     path.frontier = { t: 'node', n: startNode, via: -1 };
     this.country = nd.cc;
     this.extendAll();
@@ -275,7 +278,9 @@ export class Trip {
     const here = pol && pol.place >= 0 && places[pol.place].node === fork.node;
     let visits = [];
     if (here) visits = this.visitList(fork.node, pol.place);
-    else if (this.planFor(fork) !== 'exit' && nd.places.length) visits = [nd.places[0].place];
+    // ohne Plan in den Ort an der Ausfahrt; am Ende der Autobahn (forced) immer: die Straße führt hinein, und seine
+    // Ladesäule liegt am Weg (am Ende einer Autobahn gibt es keinen Ladepark, parks.js parkCandidate)
+    else if ((fork.forced || this.planFor(fork) !== 'exit') && nd.places.length) visits = [nd.places[0].place];
     return { visits, sig: 'v' + visits.join(',') + (visits.length ? '' : ':' + this.pickLeave(fork.node, fork.de).key) };
   }
   /** Orte, die auf dem Abstecher zum Ziel durchfahren werden: erst der Ort an der Ausfahrt, dann das Ziel. */
@@ -320,15 +325,21 @@ export class Trip {
    */
   addVisits(path, node, visits, fromKm) {
     let km = fromKm;
+    let from = -1;
     for (const pi of visits) {
       const p = places[pi];
       const far = Math.max(p.zubKm - km, 0);
-      const zl = zubLen(far);
-      this.add(path, 'zub', zl, { node, place: pi, kmPerM: far * 1000 > zl ? far / zl : J.real });
+      // führt der Zubringer über Wasser, ist er so lang, dass seine Brücken Platz haben (map/crossings.js); from: der
+      // Ort davor, wenn er nicht am Knoten beginnt (von Ort zu Ort)
+      const zl = Math.max(zubLen(far), zubWaterLen(pi, node, false, from));
+      this.add(path, 'zub', zl, { node, place: pi, kmPerM: far * 1000 > zl ? far / zl : J.real, from });
+      from = pi;
       const tl = townLen(p.pop);
       const town = this.add(path, 'stadt', tl, { node, place: pi });
       town.spotS = town.s0 + spotIn(tl);
-      town.postS = town.s0 + POST.halt - PARK_STOP_AFTER;
+      // die Ladesäule des Orts, vor oder hinter dem Brunnenplatz (parks.js postAt)
+      town.postAt = postAt(pi, tl, spotIn(tl));
+      town.postS = town.s0 + town.postAt.halt - PARK_STOP_AFTER;
       km = p.zubKm;
     }
     this.add(path, 'zub', J.back, { node, place: visits[visits.length - 1], back: true });
@@ -450,18 +461,24 @@ export class Trip {
     }
   }
 
-  /** Landstraße bis zum nächsten Knoten, dort gleich die Ortsdurchfahrt. */
+  /** Landstraße bis zum nächsten Knoten, dort gleich die Ortsdurchfahrt (oder der Ladepark eines Rasthofs). */
   addLand(path, de) {
     const e = deEdge(de);
     const len = edgeLen(e);
     const h = deTo(de);
     this.border(this.add(path, 'land', len, { de, node: h, kmPerM: e.km / len }));
     const town = nodes[h].places.find((p) => p.zubKm < 1.5);
-    if (town) {
+    const pk = parkAt(h);
+    if (pk >= 0) {
+      // Rasthof an der Landstraße (parks.js): der Ladepark gleich an der Straße; gehalten wird nur mit geplantem Stopp
+      const sec = this.add(path, 'park', PARK.len, { node: h, park: pk, inline: true });
+      sec.spotS = sec.s0 + PARK.halt - PARK_STOP_AFTER;
+    } else if (town) {
       const tl = townLen(places[town.place].pop);
       const sec = this.add(path, 'stadt', tl, { node: h, place: town.place, inline: true });
       sec.spotS = sec.s0 + spotIn(tl);
-      sec.postS = sec.s0 + POST.halt - PARK_STOP_AFTER;
+      sec.postAt = postAt(town.place, tl, spotIn(tl));
+      sec.postS = sec.s0 + sec.postAt.halt - PARK_STOP_AFTER;
     }
     path.frontier = { t: 'node', n: h, via: de };
   }
@@ -631,7 +648,9 @@ export class Trip {
       // Ziel- oder Ortsmitte passiert?
       if (sec.spotS !== undefined && !sec.spotDone && s0 < sec.spotS && this.s >= sec.spotS) {
         sec.spotDone = true;
-        if (sec.kind === 'park') {
+        if (sec.kind === 'park' && sec.inline && sec.park !== this.stop) {
+          // am Ladepark eines Rasthofs an der Landstraße ohne Plan vorbei: kein Halt (laden ginge mit L)
+        } else if (sec.kind === 'park') {
           // geladen wird an jedem Park: ein geplanter Ladestopp ist damit erledigt
           ev.push({ type: 'park', park: sec.park, sec, planned: sec.park === this.stop });
           if (this.stop >= 0) this.setStop(-1);
@@ -1147,8 +1166,10 @@ export class Trip {
       if (sec.s1 <= this.s) continue;
       // im Zweig zum geplanten Ladestopp: der Halt an der freien Säule
       if (sec.kind === 'park' && sec.park === this.stop && !sec.spotDone) return { ...base, type: 'stop', dist: sec.spotS - this.s, toKm: this.reach(sec.spotS).km, sec, park: sec.park, post: -1 };
-      // im Ort mit der geplanten Ladesäule: ihr Halt (vor dem Brunnen des Orts)
-      if (sec.kind === 'stadt' && this.post >= 0 && sec.place === this.post && sec.postS !== undefined && !sec.postDone) return { ...base, type: 'stop', dist: sec.postS - this.s, toKm: this.reach(sec.postS).km, sec, park: -1, post: sec.place };
+      // im Ort mit der geplanten Ladesäule: ihr Halt – steht sie im Zielort hinter dem Brunnenplatz (map/parks.js postAt),
+      // erst der Brunnen
+      const spotFirst = sec.place === this.target && !sec.spotDone && sec.spotS < sec.postS;
+      if (sec.kind === 'stadt' && this.post >= 0 && sec.place === this.post && sec.postS !== undefined && !sec.postDone && !spotFirst) return { ...base, type: 'stop', dist: sec.postS - this.s, toKm: this.reach(sec.postS).km, sec, park: -1, post: sec.place };
       if (sec.kind === 'stadt' && sec.place === this.target && !sec.spotDone) return { ...base, type: 'arrive', dist: sec.spotS - this.s, toKm: all.km, sec };
       const f = sec.fork;
       if (f && !f.taken && this.planFor(f) === 'exit') {

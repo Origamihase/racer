@@ -1,0 +1,152 @@
+// Rubriken von BrunnenTV: Manche Folgen haben ein eigenes Format (der Besitzer am 28.11.2026 zur Probe-Rubrik: „ja,
+// gerne“). Die erste ist das Brunnen-Interview: Mini Adam stellt dem Brunnen durchs Megafon eine Frage, ruft wie in
+// jeder Folge „Schöner Brunnen!“, dann antwortet der Brunnen – er plätschert –, und OMI übersetzt.
+//
+// Der Ruf „Schöner Brunnen!“ bleibt in jeder Rubrik, wie er ist (der Besitzer, 27.11.: „‚Schöner Brunnen‘ muss
+// wirklich immer sein, sonst ist es kein BrunnenTV“): Eine Rubrik ersetzt nur den Gruß davor und OMIs Satz danach.
+//
+// Längen wie in brunnentexte.js: Die Frage ersetzt den Gruß und muss vor dem Ruf zu Ende sein (höchstens gut 38
+// Zeichen), OMIs Übersetzung bleibt unter 91 Zeichen (tools/rubriken-test.mjs prüft beides an jedem Ort).
+// Platzhalter wie in brunnentexte.js fuelle: {brunnen}, {ort}, {stein}, {n}.
+// Reine Daten und Logik ohne Grafik (läuft unter Node).
+
+/** Wann die Antwort des Brunnens kommt (Sekunden der Folge): nach dem Ruf, vor OMIs Übersetzung (TV.nomi). */
+export const ANTWORT_T = 8.6;
+
+export const INTERVIEW = {
+  key: 'interview',
+  name: 'Brunnen-Interview',
+  icon: '🎤',
+  // (Anteil der Folgen ab der zweiten; nie dieselbe Rubrik zweimal hintereinander)
+  chance: 0.2,
+  // q: die Frage durchs Megafon, a: was OMI daraus übersetzt (sie beginnt immer mit „Übersetzung:“)
+  fragen: [
+    {
+      q: 'Lieber Brunnen, wie geht es dir?',
+      a: ['Übersetzung: „Danke, gut. Nur die Tauben könnten mal anklopfen.“', 'Übersetzung: „Mir geht es fließend.“', 'Übersetzung: „Gut. Seit {n} Folgen wollte ich das schon sagen.“'],
+    },
+    {
+      q: 'Brunnen, woraus bist du gemacht?',
+      a: ['Übersetzung: „Aus {stein}. Und aus sehr viel Geduld.“', 'Übersetzung: „Außen {stein}, innen ein weicher Kern.“'],
+    },
+    {
+      q: 'Brunnen, was ist dein Lieblingswetter?',
+      a: ['Übersetzung: „Regen. Dann bin ich nicht der Einzige, der nass ist.“', 'Übersetzung: „Sonne. Dann kommen Kinder und halten die Hände rein.“'],
+    },
+    {
+      q: 'Brunnen, hast du Hobbys?',
+      a: ['Übersetzung: „Plätschern. Und Münzen zählen. Heute: drei Cent.“', 'Übersetzung: „Leute beobachten. Ich stehe ja den ganzen Tag hier.“'],
+    },
+    {
+      q: 'Brunnen, was wünschst du dir?',
+      a: ['Übersetzung: „Dass öfter mal jemand Schöner Brunnen ruft. Danke!“', 'Übersetzung: „Einen Kalkentferner. Und mehr Folgen BrunnenTV.“'],
+    },
+    {
+      q: 'Brunnen, wie alt bist du eigentlich?',
+      a: ['Übersetzung: „So alt, wie ich mich fühle. Also frisch.“', 'Übersetzung: „Das fragt man einen Brunnen nicht. Nächste Frage.“'],
+    },
+    {
+      q: 'Brunnen, magst du {ort}?',
+      a: ['Übersetzung: „{ort} ist meine Heimat. Ich würde nie wegfließen.“', 'Übersetzung: „Sehr. Und {ort} mag mich auch, glaube ich.“'],
+    },
+    {
+      q: 'Brunnen, kennst du BrunnenTV?',
+      a: ['Übersetzung: „Natürlich. Ich habe alle {n} Folgen gesehen.“', 'Übersetzung: „Ja. Meine Cousine war schon in Folge 1.“'],
+    },
+    {
+      q: 'Brunnen, was machst du nachts?',
+      a: ['Übersetzung: „Ich plätschere leiser. Die Nachbarn wollen schlafen.“', 'Übersetzung: „Ich träume vom Meer. Aber nur ein bisschen.“'],
+    },
+    {
+      q: 'Brunnen, ein Gruß an den Chat?',
+      a: ['Übersetzung: „Hallo Chat! Bleibt flüssig.“', 'Übersetzung: „Liebe Grüße an alle, die gerade nicht trinken.“'],
+    },
+  ],
+  // was im Untertitel steht, während der Brunnen antwortet (er spricht nicht, er plätschert)
+  blubb: ['Blubb … plätscher … gluck.', 'Plitsch. Platsch. Blubb blubb.', 'Gluck gluck … plätscher … blubb!', 'Plätscher, plätscher … blubb.'],
+  // der Chat: zur Frage, zur Antwort des Brunnens, nach der Übersetzung
+  chatFrage: ['EIN INTERVIEW! 🎤', 'Jetzt wird es investigativ 🎤', 'Brunnen-Interview, mein Lieblingsformat 🎙️', 'Ob er antwortet? 👀'],
+  chatAntwort: ['ER ANTWORTET!! 😱', 'Was hat er gesagt? 👀', 'OMI, übersetzen bitte!', 'Ich verstehe nur Blubb 😂', 'Fließend Brunnisch 💦'],
+  chatNach: ['Weise Worte 🙏', 'Das erklärt einiges 😂', 'Bester Interviewgast bisher', 'OMI spricht Brunnisch?! 😳', 'Der Brunnen hat mehr Charisma als ich'],
+};
+
+// Der Wunschbrunnen (der Besitzer am 28.11.2026: „Das klingt interessant“): Mini Adam ruft dazu auf, ein Zuschauer
+// wirft eine Münze und wünscht sich etwas, „Schöner Brunnen!“ wie immer, der Brunnen nimmt die Münze, OMI erklärt die
+// Regel. Manchmal (WUNSCH.chance) erfüllt sich der Wunsch in der nächsten Runde, wirklich im Spiel: Ein Schauer zieht
+// auf, König Knolli raidet, oder Geld regnet in die Stream-Kasse. Sonst merkt der Chat, dass es nicht geklappt hat.
+export const WUNSCHBRUNNEN = {
+  key: 'wunsch',
+  name: 'Wunschbrunnen',
+  icon: '🪙',
+  chance: 0.15,
+  // Mini Adams Aufruf statt des Grußes (vor dem Ruf zu Ende: höchstens gut 38 Zeichen)
+  aufruf: ['Wunschbrunnen! Wer wünscht sich was?', 'Münze rein, Wunsch raus!', 'Heute ist das hier ein Wunschbrunnen!', 'Wünsch dir was, Chat!'],
+  // was im Untertitel steht, während der Brunnen die Münze nimmt
+  blubb: ['Pling! … plätscher … blubb.', 'Plopp. Gluck gluck. Pling!', 'Pling … blubb blubb … plätscher.'],
+  // OMIs Satz danach ({wunsch}: kurz, was gewünscht ist)
+  omi: [
+    'Münze ist drin. Wünsche erfüllen sich hier manchmal in der nächsten Runde.',
+    'Wunsch notiert: {wunsch}. Ich gebe keine Garantie, ich bin nur das Navi.',
+    'Der Brunnen hat die Münze angenommen. Ob er liefert, zeigt die nächste Runde.',
+    'Registriert. Wunschbrunnen erfüllen nur manche Wünsche. Viel Glück!',
+  ],
+  chatAufruf: ['Ich hab eine Münze! 🪙', 'WUNSCHBRUNNEN 🪙✨', 'Darf ich auch was wünschen?', 'Augen zu und wünschen 🤞'],
+  chatNach: ['Daumen drücken 🤞', 'Bitte bitte bitte 🙏', 'Das klappt nie 😂', 'Ich glaub dran ✨'],
+};
+
+/**
+ * Was sich der Chat wünschen kann (Game.wunschTick erfüllt es): wunsch – die Zeile im Chat („Ich wünsche mir …“),
+ * kurz – für OMI und den Hinweis am Rand, erfuellt / nicht – was der Chat dazu sagt.
+ */
+export const WUENSCHE = {
+  regen: {
+    wunsch: 'Regen, damit der Wischer zuckt! 🌧️',
+    kurz: 'Regen für den Wischer',
+    erfuellt: ['WUNSCH ERFÜLLT! Es regnet! 🌧️⛲', 'Der Wunschbrunnen liefert 🌧️', 'Jetzt zuckt er gleich 😂🌧️'],
+  },
+  raid: {
+    wunsch: 'einen Raid von König Knolli! 👑',
+    kurz: 'ein Raid von König Knolli',
+    erfuellt: ['WUNSCH ERFÜLLT! Knolli ist da 👑⛲', 'Der Wunschbrunnen hat Knolli bestellt 😱', 'Hat jemand gewünscht? 👑'],
+  },
+  geld: {
+    wunsch: 'einen Geldregen für die Stream-Kasse! 💶',
+    kurz: 'Geldregen',
+    erfuellt: ['WUNSCH ERFÜLLT! 💶⛲', 'Der Wunschbrunnen zahlt aus 💶', 'Geldregen, wie bestellt 💶✨'],
+  },
+};
+export const WUNSCH = {
+  // wie oft sich ein Wunsch erfüllt, und wann (Sekunden nach dem Ende der Folge)
+  chance: 0.6,
+  delay: [45, 120],
+  // Geldregen in Euro (in Fünfern)
+  geld: [10, 40],
+  // ein Raid nur, wenn der letzte eine Weile her ist und der nächste ohnehin bald käme (Sekunden; der Wunsch holt ihn
+  // nur nach vorn, Game.raidWish)
+  raidGap: 300,
+  raidSoon: 600,
+  // was der Chat sagt, wenn sich nichts erfüllt ({ort}: wo die Münze liegt)
+  nicht: ['Der Wunschbrunnen in {ort} hat wohl geschlafen 😴', 'Meine Münze in {ort} war wohl zu klein 😢', 'Wunschbrunnen {ort}: 0 von 1 Wünschen erfüllt 😂'],
+  // OMI, wenn er sich erfüllt ({wunsch} kurz, {ort})
+  omi: ['Der Wunschbrunnen in {ort} hat geliefert: {wunsch}.', 'Wunsch erfüllt: {wunsch}. Danke, Brunnen in {ort}!'],
+};
+
+/** Alle Rubriken. */
+export const RUBRIKEN = [INTERVIEW, WUNSCHBRUNNEN];
+
+/**
+ * Welche Rubrik Folge n hat (oder null für eine gewöhnliche Folge). R: der Zufall der Folge (game.js startBrunnenTV),
+ * last: die Rubrik der Folge davor, abroad: im Ausland grüßt er mit eigenem Gag (data-memes.js MEGAFON_AUSLAND) – der
+ * bleibt. force: eine Rubrik erzwingen (Debug, Prüfstände).
+ */
+export function rubrikFor(n, R, { last = null, abroad = false, force = null } = {}) {
+  if (force) return RUBRIKEN.find((r) => r.key === force) ?? null;
+  if (n < 2 || abroad) return null;
+  const roll = R();
+  let sum = 0;
+  for (const r of RUBRIKEN) {
+    sum += r.chance;
+    if (roll < sum) return r === last ? null : r;
+  }
+  return null;
+}

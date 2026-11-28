@@ -9,6 +9,15 @@
 // (Bäume, Autos, Buden, Menschen), wird nach dem Planen aus den Sichtlinien geräumt; sightBlockers() prüft das
 // und wird vom Planer und vom Node-Test (tools/citykit-test.mjs) gleichermaßen benutzt.
 
+import { resolveProfile, weighted } from './steckbrief.js';
+import { STECKBRIEFE as DE } from './steckbriefe-de.js';
+import { STECKBRIEFE as AUSLAND } from './steckbriefe-ausland.js';
+import { riverSpan, riverHits, riverAt } from '../../map/rivers.js';
+import { passOf } from './brunnenpass.js';
+import { extraVariant } from './nebenbrunnen.js';
+
+const STECKBRIEFE = { ...DE, ...AUSLAND };
+
 export const STREET = {
   lane: 9.0, // eigene Spur
   other: 5.75, // Gegenspur
@@ -44,6 +53,89 @@ export function regionOf(place) {
   return 'default';
 }
 
+/**
+ * Ortsbilder (der Besitzer am 24.11.2026: „Gestalte die Orte noch unterschiedlicher, damit sie nicht alle gleich
+ * aussehen“): wie die Häuser eines Orts gekleidet sind (town.js DRESS, name@ortsbild) und was zwischen den Laternen
+ * steht. Ein Ort hat immer dasselbe – aus seinen Daten (Land, Lage, Name, Größe), sonst aus seinem Namen gezogen.
+ * cars: Anteil der Laternenfelder mit parkenden Autos statt eines Baums, old: alte Laternen auch in der Stadt, blocks:
+ * Anteil der Wohnblöcke und Bürohäuser, die bleiben (sonst ein Bürgerhaus der Bauweise; ohne Angabe bleiben alle).
+ */
+export const LOOKS = {
+  default: { title: 'Bunt gemischt', cars: 0.55, old: false },
+  fachwerk: { title: 'Fachwerk', cars: 0.45, old: true },
+  schiefer: { title: 'Schiefer', cars: 0.5, old: true },
+  kurort: { title: 'Kurort', cars: 0.25, old: true },
+  gruenderzeit: { title: 'Gründerzeit', cars: 0.8, old: false },
+  sandstein: { title: 'Sandstein', cars: 0.5, old: true },
+  brick: { title: 'Backstein', cars: 0.55, old: false },
+  alpine: { title: 'Alpenland', cars: 0.45, old: true },
+  barock: { title: 'Barock', cars: 0.5, old: true },
+  platte: { title: 'Plattenbau', cars: 0.75, old: false },
+  nachkrieg: { title: 'Wiederaufbau', cars: 0.7, old: false },
+  baeder: { title: 'Bäderarchitektur', cars: 0.35, old: true },
+  schwarzwald: { title: 'Schwarzwald', cars: 0.4, old: true },
+  dutch: { title: 'Grachten', cars: 0.35, old: true, blocks: 0.25 },
+  med: { title: 'Mittelmeer', cars: 0.5, old: true },
+  nordic: { title: 'Skandinavien', cars: 0.45, old: false },
+  british: { title: 'Britisch', cars: 0.6, old: true, blocks: 0.3 },
+  american: { title: 'Amerika', cars: 0.85, old: false },
+  japanese: { title: 'Japan', cars: 0.4, old: false, blocks: 0.4 },
+  haussmann: { title: 'Haussmann', cars: 0.7, old: true, blocks: 0.15 },
+  laube: { title: 'Lauben', cars: 0.3, old: true, blocks: 0 },
+  levante: { title: 'Levante', cars: 0.5, old: false, blocks: 0.45 },
+  kolonial: { title: 'Kolonialstil', cars: 0.55, old: true, blocks: 0.2 },
+  altstadt: { title: 'Altstadt Mitteleuropas', cars: 0.35, old: true, blocks: 0.1 },
+};
+// Ersatz für einen Block, der nicht ins Stadtbild passt (blocks = Anteil, der bleibt)
+const BLOCK_SWAP = new Map([
+  ['apartment', ['townHouse1', 'townHouse2', 'townHouse3', 'townHouse4']],
+  ['office', ['townHouse2', 'townHouse4', 'shopBank']],
+]);
+// Fachwerkstädte der Karte (ihre Altstadt ist berühmt dafür), Schiefer im Bergischen Land, Siegerland und Sauerland,
+// roter Buntsandstein an Main, Neckar und Rhein (Aschaffenburg, Mainz, Heidelberg, Speyer, Würzburg)
+const FACHWERK = new Set(['Gelnhausen', 'Idstein', 'Alsfeld', 'Schlüchtern', 'Marburg', 'Fritzlar', 'Celle', 'Wetzlar', 'Bensheim']);
+const SCHIEFER = { s: 50.4, n: 51.5, w: 7.0, e: 8.45 };
+const SANDSTEIN = { s: 49.0, n: 50.05, w: 7.5, e: 10.0 };
+const inBox = (b, lat, lon) => lat > b.s && lat < b.n && lon > b.w && lon < b.e;
+
+/**
+ * Ortsbild eines Orts (Schlüssel in LOOKS bzw. town.js REGIONS): die erste Bauweise seines Steckbriefs (steckbrief.js),
+ * außerhalb Deutschlands die Gegend (regionOf).
+ */
+export function lookOf(place) {
+  return profileOf(place).looks[0][0];
+}
+
+const PROFILES = new Map();
+/** Aufgelöster Steckbrief eines Orts (steckbrief.js resolveProfile), je Ort einmal gerechnet. */
+export function profileOf(place) {
+  const key = (place.key ?? place.name ?? '') + '|' + place.cc;
+  let pr = PROFILES.get(key);
+  if (!pr) {
+    pr = resolveProfile(place, STECKBRIEFE, regionOf(place), ruleLook(place));
+    PROFILES.set(key, pr);
+  }
+  return pr;
+}
+
+/** Ortsbild nach Regeln (vor den Steckbriefen; jetzt nur noch Rückfall für einen deutschen Ort ohne Eintrag). */
+function ruleLook(place) {
+  const region = regionOf(place);
+  if (place.cc !== 'DE' || region !== 'default') return region;
+  const name = place.name ?? place.key ?? '';
+  const size = sizeOf(place.pop ?? 0);
+  const lat = place.lat ?? 50;
+  const lon = place.lon ?? 9;
+  if (/^Bad /.test(name)) return 'kurort';
+  if (FACHWERK.has(name)) return 'fachwerk';
+  if (size !== 'gross' && inBox(SCHIEFER, lat, lon)) return 'schiefer';
+  const h = hashKey('Ortsbild ' + (place.key ?? name));
+  // im Sandsteinland statt der Gründerzeit (Städte) bzw. neben Fachwerk (kleine Orte)
+  const red = inBox(SANDSTEIN, lat, lon);
+  if (size === 'stadt' || size === 'gross') return h % 4 === 0 ? 'default' : red ? 'sandstein' : 'gruenderzeit';
+  return h % 5 < 2 ? 'fachwerk' : red && h % 5 === 2 ? 'sandstein' : 'default';
+}
+
 // Plätze je Größe: Breite entlang der Straße (S) und Tiefe hinter dem Gehweg (D), beides Vielfache der 8-m-Pflasterkachel
 const SQUARE = { dorf: [24, 16], klein: [32, 16], stadt: [40, 24], gross: [48, 24] };
 // Hauptbrunnen je Größe (Auswahl nach Zufall des Ortes), dazu weitere in größeren Orten
@@ -54,17 +146,22 @@ const MAIN = {
   gross: ['fountainGrand', 'fountainBowls', 'fountainJets'],
 };
 const EXTRA = { dorf: [], klein: ['fountainDrink'], stadt: ['fountainPond', 'fountainDrink'], gross: ['fountainPond', 'fountainJets', 'fountainDrink'] };
-const SPECIAL = { Augsburg: 'fountainOrigin', 'Nürnberg': 'fountainBoss' };
+export const SPECIAL = { Augsburg: 'fountainOrigin', 'Nürnberg': 'fountainBoss' };
 // Radius der Brunnen, die Hauptbrunnen eines Orts sein können (info.r aus fountains.js; tools/citykit-test.mjs prüft,
 // dass beide übereinstimmen): damit lässt sich die Insel eines Zielbrunnens ohne Grafik planen
 export const FOUNTAIN_R = {
   fountainTrough: 2.8, fountainMarket: 4.2, fountainBowls: 4.3, fountainJets: 4.6, fountainGrand: 7.5, fountainOrigin: 4.5, fountainBoss: 7.3,
   fountainPond: 5.6, fountainWell: 2.4, fountainFrog: 2.7, fountainGoose: 2.8, fountainFish: 2.8, fountainLion: 2.8, fountainCube: 2.8, fountainRing: 4.1,
+  fountainGothic: 4.2, fountainPump: 1.9, fountainSphere: 2.6, fountainCascade: 4.2, fountainObelisk: 4.2, fountainPilz: 4.2, fountainWood: 2.6,
+  fountainTempel: 3.4, fountainWallace: 1.9, fountainDolphin: 4.0, fountainStar: 2.8, fountainBamboo: 2.6,
 };
 // Namen derselben Brunnen (info.title, ebenso geprüft): so heißt die Art im Album
 export const FOUNTAIN_TITLE = {
   fountainTrough: 'Dorfbrunnen', fountainMarket: 'Marktbrunnen', fountainBowls: 'Schalenbrunnen', fountainJets: 'Wasserspiel', fountainGrand: 'Prachtbrunnen', fountainOrigin: 'Der Ursprung', fountainBoss: 'Der Endgegner',
   fountainPond: 'Fontäne im Teich', fountainWell: 'Ziehbrunnen', fountainFrog: 'Froschbrunnen', fountainGoose: 'Gänselieselbrunnen', fountainFish: 'Fischbrunnen', fountainLion: 'Löwenbrunnen', fountainCube: 'Wassertisch', fountainRing: 'Rundbecken',
+  fountainGothic: 'Gotischer Brunnen', fountainPump: 'Schwengelpumpe', fountainSphere: 'Kugelbrunnen', fountainCascade: 'Wassertreppe', fountainObelisk: 'Obeliskbrunnen',
+  fountainPilz: 'Pilzbrunnen', fountainWood: 'Holzbrunnen', fountainTempel: 'Brunnentempel', fountainWallace: 'Wallace-Brunnen', fountainDolphin: 'Delfinbrunnen',
+  fountainStar: 'Sternbrunnen', fountainBamboo: 'Bambusbrunnen',
 };
 // Die Namen, die ein Hauptbrunnen tragen kann, je Art: Jeder Brunnen bekommt aus seiner Kennung (dem Ort) einen Namen,
 // und der Name bestimmt, wie er aussieht – ein Gänselieselbrunnen hat seine Figur, ein Marktbrunnen die Säule, ein
@@ -84,6 +181,18 @@ export const FOUNTAIN_NAMES = {
   fountainJets: ['Wasserspiel', 'Fontänenfeld', 'Sprudelplatz'],
   fountainPond: ['Fontäne im Teich', 'Teichfontäne', 'Parkfontäne'],
   fountainGrand: ['Prachtbrunnen', 'Schlossbrunnen', 'Kurbrunnen'],
+  fountainGothic: ['Gotischer Brunnen', 'Fialenbrunnen', 'Turmbrunnen'],
+  fountainPump: ['Schwengelpumpe', 'Straßenpumpe', 'Stadtpumpe'],
+  fountainSphere: ['Kugelbrunnen', 'Granitkugel', 'Steinkugelbrunnen'],
+  fountainCascade: ['Wassertreppe', 'Kaskade', 'Stufenbrunnen'],
+  fountainObelisk: ['Obeliskbrunnen', 'Nadelbrunnen', 'Pyramidenbrunnen'],
+  fountainPilz: ['Pilzbrunnen', 'Betonpilze', 'Schirmbrunnen'],
+  fountainWood: ['Holzbrunnen', 'Almbrunnen', 'Baumstammbrunnen'],
+  fountainTempel: ['Brunnentempel', 'Quelltempel', 'Heilquelle'],
+  fountainWallace: ['Wallace-Brunnen', 'Karyatidenbrunnen', 'Gusseisenbrunnen'],
+  fountainDolphin: ['Delfinbrunnen', 'Muschelbrunnen', 'Fontana'],
+  fountainStar: ['Sternbrunnen', 'Kachelbrunnen', 'Patiobrunnen'],
+  fountainBamboo: ['Bambusbrunnen', 'Steinbecken', 'Wasserbambus'],
 };
 // Welche Arten zur Größe eines Orts passen (gewählt wird nur, was auch auf die Insel seines Platzes passt, slotKind)
 const KINDS = {
@@ -92,6 +201,108 @@ const KINDS = {
   stadt: ['fountainBowls', 'fountainJets', 'fountainMarket', 'fountainRing', 'fountainCube', 'fountainLion', 'fountainGoose', 'fountainFish', 'fountainFrog'],
   gross: ['fountainGrand', 'fountainBowls', 'fountainJets', 'fountainRing', 'fountainPond', 'fountainCube', 'fountainLion', 'fountainGoose', 'fountainFish', 'fountainMarket'],
 };
+// Die dritte Familie (27.11.2026) passt nicht überall hin: in welche Ortsgrößen jede Art gehört
+const NEW_SIZES = {
+  fountainGothic: ['dorf', 'klein', 'stadt', 'gross'],
+  fountainPump: ['dorf', 'klein', 'stadt'],
+  fountainSphere: ['klein', 'stadt', 'gross'],
+  fountainCascade: ['klein', 'stadt', 'gross'],
+  fountainObelisk: ['klein', 'stadt', 'gross'],
+  fountainPilz: ['klein', 'stadt', 'gross'],
+  fountainWood: ['dorf', 'klein'],
+  fountainTempel: ['dorf', 'klein', 'stadt'],
+  fountainWallace: ['dorf', 'klein', 'stadt', 'gross'],
+  fountainDolphin: ['klein', 'stadt', 'gross'],
+  fountainStar: ['dorf', 'klein', 'stadt'],
+  fountainBamboo: ['dorf', 'klein', 'stadt', 'gross'],
+};
+const sizeFits = (k, size) => KINDS[size].includes(k) || (NEW_SIZES[k] ?? []).includes(size);
+/**
+ * Brunnen, die zu einer Bauweise gehören (Steckbrief s, steckbrief.js LOOK_KEYS): Der Besitzer am 27.11.2026: „Das
+ * Spiel braucht noch mehr Arten von Brunnen“ – und sie sollen zum Ort passen: Gotik und Röhrbrunnen in der
+ * Fachwerkstadt, Holztrog in den Alpen, Pilzbrunnen vor der Platte, Brunnentempel im Kurort, Wallace-Brunnen in Paris,
+ * Delfine in Italien, Kacheln in Spanien, Bambus in Japan. Jede Bauweise hat mehrere, damit Nachbarorte gleicher
+ * Bauweise verschiedene bekommen.
+ */
+export const STYLE_KINDS = {
+  default: ['fountainPump', 'fountainMarket', 'fountainLion', 'fountainBowls', 'fountainGoose', 'fountainFrog', 'fountainRing', 'fountainFish'],
+  fachwerk: ['fountainGothic', 'fountainTrough', 'fountainGoose', 'fountainLion', 'fountainMarket', 'fountainWell', 'fountainFish'],
+  schiefer: ['fountainGothic', 'fountainTrough', 'fountainPump', 'fountainLion', 'fountainWell'],
+  kurort: ['fountainTempel', 'fountainCascade', 'fountainWallace', 'fountainBowls', 'fountainSphere', 'fountainGrand', 'fountainRing', 'fountainFrog'],
+  gruenderzeit: ['fountainPump', 'fountainBowls', 'fountainObelisk', 'fountainRing', 'fountainMarket', 'fountainLion', 'fountainWallace'],
+  sandstein: ['fountainGothic', 'fountainLion', 'fountainMarket', 'fountainBowls', 'fountainTrough'],
+  brick: ['fountainPump', 'fountainFish', 'fountainMarket', 'fountainSphere', 'fountainGothic', 'fountainRing'],
+  alpine: ['fountainWood', 'fountainTrough', 'fountainWell', 'fountainMarket'],
+  barock: ['fountainCascade', 'fountainObelisk', 'fountainTempel', 'fountainBowls', 'fountainLion', 'fountainDolphin'],
+  platte: ['fountainPilz', 'fountainSphere', 'fountainPump', 'fountainCube', 'fountainJets', 'fountainRing'],
+  nachkrieg: ['fountainPilz', 'fountainSphere', 'fountainCube', 'fountainPump', 'fountainJets', 'fountainRing'],
+  baeder: ['fountainTempel', 'fountainWallace', 'fountainCascade', 'fountainSphere', 'fountainRing', 'fountainFish'],
+  schwarzwald: ['fountainWood', 'fountainTrough', 'fountainWell'],
+  dutch: ['fountainPump', 'fountainFish', 'fountainSphere', 'fountainCube'],
+  med: ['fountainDolphin', 'fountainStar', 'fountainObelisk', 'fountainBowls', 'fountainLion'],
+  nordic: ['fountainSphere', 'fountainCube', 'fountainPump', 'fountainJets', 'fountainFish'],
+  british: ['fountainWallace', 'fountainPump', 'fountainObelisk', 'fountainBowls', 'fountainLion'],
+  american: ['fountainWallace', 'fountainSphere', 'fountainJets', 'fountainRing', 'fountainBowls', 'fountainPond'],
+  japanese: ['fountainBamboo', 'fountainSphere', 'fountainCube'],
+  haussmann: ['fountainWallace', 'fountainObelisk', 'fountainCascade', 'fountainBowls', 'fountainGrand'],
+  laube: ['fountainGothic', 'fountainLion', 'fountainTrough', 'fountainMarket', 'fountainWood'],
+  levante: ['fountainStar', 'fountainDolphin', 'fountainObelisk', 'fountainCube'],
+  kolonial: ['fountainDolphin', 'fountainStar', 'fountainObelisk', 'fountainBowls', 'fountainRing'],
+  altstadt: ['fountainGothic', 'fountainMarket', 'fountainObelisk', 'fountainLion', 'fountainGoose'],
+};
+// Gewicht der Bauweise gegen das allgemeine Angebot der Ortsgröße (im Ausland eigene Brunnen fast immer: Der
+// Besitzer am 25.11.: „Gerade das Ausland sollte sich doch von Deutschland abheben“)
+const STYLE_W = { DE: 0.8, abroad: 0.95 };
+// was im Ausland neben den Brunnen der Bauweise in Frage kommt: nichts typisch Deutsches
+// Orte, deren Brunnen jeder kennt: die Art steht fest (wenn sie auf den Platz passt)
+export const OWN_KIND = { Rom: 'fountainDolphin', Tokio: 'fountainBamboo', Osaka: 'fountainBamboo', 'Baden-Baden': 'fountainTempel' };
+// Arten, die nur in ihre Gegend gehören (Länder): Kacheln dorthin, wo die Mauren und ihre Erben bauten, Bambus nach Japan
+const ONLY_IN = {
+  fountainStar: new Set(['ES', 'PT', 'MT', 'JO', 'MX', 'DO', 'CV']),
+  fountainBamboo: new Set(['JP']),
+};
+// Namen, die nur in ihre Gegend passen (sonst trägt der Brunnen einen seiner anderen Namen)
+const NAME_ONLY = {
+  'Wallace-Brunnen': new Set(['FR', 'MC', 'BE', 'LU', 'CH']),
+  Fontana: new Set(['IT', 'VA', 'MT', 'CH']),
+};
+// kleinster Anteil, den der Brunnen vom Radius seiner Insel einnimmt
+const MIN_FILL = 0.5;
+const NEUTRAL = new Set(['fountainBowls', 'fountainRing', 'fountainJets', 'fountainCube', 'fountainGrand', 'fountainPond', 'fountainMarket']);
+
+/**
+ * Brunnenarten, die für den Hauptbrunnen eines Orts in Frage kommen, mit Gewicht: die seiner Bauweisen (nach ihrem
+ * Anteil im Steckbrief) und, schwächer, das allgemeine Angebot seiner Größe; nur Arten, die zur Größe passen und auf
+ * die Insel seines Platzes. Ergebnis: [[Art, Gewicht], …] in fester Reihenfolge.
+ */
+export function fountainChoices(place, size = sizeOf(place.pop ?? 0)) {
+  const slot = FOUNTAIN_R[slotKind(place, size)];
+  // nicht zu klein für die Insel: Eine Schwengelpumpe ginge mitten auf dem Platz einer Stadt im Garten unter
+  const fits = (k) => FOUNTAIN_R[k] <= slot && FOUNTAIN_R[k] >= slot * MIN_FILL && sizeFits(k, size) && (!ONLY_IN[k] || ONLY_IN[k].has(place.cc));
+  const home = place.cc === 'DE' || !place.cc;
+  const sw = home ? STYLE_W.DE : STYLE_W.abroad;
+  const w = new Map();
+  const add = (k, v) => w.set(k, (w.get(k) ?? 0) + v);
+  const looks = profileOf(place).looks;
+  let styled = 0;
+  for (const [look, share] of looks) {
+    // die ersten Arten einer Bauweise sind ihre typischsten: mehr Gewicht; was nicht passt, gibt sein Gewicht an das
+    // allgemeine Angebot ab (sonst bekäme ein kleiner Platz immer dieselbe eine Art, die passt)
+    const list = STYLE_KINDS[look] ?? [];
+    const ws = list.map((_, i) => 1 / (1 + i * 0.45));
+    const sum = ws.reduce((a, c) => a + c, 0);
+    list.forEach((k, i) => {
+      if (!fits(k)) return;
+      add(k, (sw * share * ws[i]) / sum);
+      styled += (share * ws[i]) / sum;
+    });
+  }
+  const base = KINDS[size].filter((k) => fits(k) && (home || NEUTRAL.has(k)));
+  const rest = 1 - sw * styled;
+  for (const k of base) add(k, rest / base.length);
+  return [...w.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+}
+
 // Insel des Zielbrunnens im Straßenbau: Bordstein und ein schmaler Pflasterring um das Becken, höchstens 8 m Radius
 export const ISLAND = { kerb: 0.45, ring: 0.35, max: 8 };
 // Tiefes Standbild einer Folge (world/xxl/brunnentv.js stillShot): die Kamera steht neben dem Becken, um a (Bogenmaß)
@@ -138,12 +349,27 @@ function slotKind(place, size) {
  * Name des Hauptbrunnens eines Orts: aus seiner Kennung (dem Ort) gezogen unter den Namen der Arten, die zur Größe des
  * Orts passen und auf die Insel seines Platzes passen; der Ursprung und der Endgegner heißen, wie sie heißen.
  */
+/** Feste Art eines Orts (OWN_KIND), wenn sie auf seine Insel und zu seiner Größe passt, sonst null. */
+export function ownKind(place, size = sizeOf(place.pop ?? 0)) {
+  const own = OWN_KIND[place.key ?? place.name];
+  return own && FOUNTAIN_R[own] <= FOUNTAIN_R[slotKind(place, size)] && sizeFits(own, size) ? own : null;
+}
+
 export function fountainName(place, size = sizeOf(place.pop ?? 0)) {
   const special = SPECIAL[place.key] ?? SPECIAL[place.name];
   if (special) return FOUNTAIN_TITLE[special];
-  const slot = FOUNTAIN_R[slotKind(place, size)];
-  const names = KINDS[size].filter((k) => FOUNTAIN_R[k] <= slot).flatMap((k) => FOUNTAIN_NAMES[k]);
-  return names[hashKey('Brunnenname ' + (place.key ?? place.name)) % names.length];
+  // jeder Ort hat seinen eigenen Brunnen (brunnenpass.js): benannt nach seiner Figur oder wie der echte Brunnen
+  const pass = passOf(place);
+  return pass.name ?? kindName(place, pass.kind);
+}
+
+/** Name nach der Art allein (Brunnen ohne Figur): einer der Namen der Art, aus dem Ort gezogen. */
+function kindName(place, kind) {
+  const key = place.key ?? place.name;
+  const all = FOUNTAIN_NAMES[kind];
+  const names = all.filter((n) => !NAME_ONLY[n] || NAME_ONLY[n].has(place.cc ?? 'DE'));
+  const list = names.length ? names : all;
+  return list[hashKey('Brunnenname ' + key) % list.length];
 }
 
 /** Art eines Brunnens nach seinem Namen (FOUNTAIN_NAMES, Sonderbrunnen nach ihrem Titel) oder null. */
@@ -154,11 +380,11 @@ export function kindOfName(name) {
 }
 
 /**
- * Art des Hauptbrunnens eines Orts, an dem auch jede Fahrt dorthin endet: die beiden Sonderbrunnen in Augsburg und
- * Nürnberg, sonst die Art, die sein Name sagt (fountainName). Für denselben Ort immer dieselbe, unabhängig vom übrigen Plan.
+ * Art des Hauptbrunnens eines Orts, an dem auch jede Fahrt dorthin endet: aus seinem Brunnenpass (brunnenpass.js; die
+ * beiden Sonderbrunnen in Augsburg und Nürnberg). Für denselben Ort immer dieselbe, unabhängig vom übrigen Plan.
  */
-export function goalKind(place, size = sizeOf(place.pop ?? 0)) {
-  return kindOfName(fountainName(place, size));
+export function goalKind(place) {
+  return passOf(place).kind;
 }
 /** Radius der Insel, auf der der Zielbrunnen eines Orts mitten im Brunnenplatz der Straße steht. */
 export function islandRadius(place) {
@@ -207,8 +433,11 @@ export function footprint(it, info) {
   const front = FRONT_KINDS.has(info.kind) && !info.centre;
   const c = Math.cos(it.ry);
   const s = Math.sin(it.ry);
-  const off = front ? -info.d / 2 : 0;
-  const fp = { cx: it.x + s * off, cz: it.z + c * off, hw: info.w / 2, hd: info.d / 2, ang: it.ry, h: info.h };
+  // overhang: so viele Meter seiner Tiefe hängt ein Stück vorn nur in der Luft (das Heck der Containerbrücke, 46 m
+  // hoch) – sein Grundriss beginnt erst dahinter, wie der einer Laterne an ihrem Mast und nicht an ihrem Arm
+  const air = front ? info.overhang || 0 : 0;
+  const off = front ? -(info.d + air) / 2 : 0;
+  const fp = { cx: it.x + s * off, cz: it.z + c * off, hw: info.w / 2, hd: (info.d - air) / 2, ang: it.ry, h: info.h };
   // Laternen, Ampeln und Bäume verdecken in Augenhöhe nur mit Mast oder Stamm (Arm und Krone hängen darüber)
   if (THIN.has(info.kind)) fp.thin = { cx: it.x, cz: it.z, hw: 0.25, hd: 0.25, ang: 0 };
   return fp;
@@ -222,6 +451,37 @@ export function aabb(fp) {
   const hz = fp.hw * s + fp.hd * c;
   return [fp.cx - hx, fp.cx + hx, fp.cz - hz, fp.cz + hz];
 }
+/**
+ * Platz der Fangruppe am Zielbrunnen (buildTown): auf dem Platz neben dem Brunnen, so nah wie möglich an ihrer alten
+ * Stelle (2,2 m hinter dem Gehweg, 4,5 m vor dem Ende des Platzes), aber in nichts, was der Plan dort aufgestellt hat
+ * (Café, Laterne, Kind, Bank, Brunnen), und nie vor dem Brunnen: Sie steht hinter ihm (in Fahrtrichtung oder von der
+ * Straße aus gesehen), damit er von der Straße aus frei zu sehen bleibt. ext: ihre Grundfläche [x0, x1, z0, z1] um den
+ * Aufstellpunkt. Liefert {x, z} (z = −u) oder null ohne Platz.
+ */
+export function fanSpot(plan, ext) {
+  const sq = plan.squares[0];
+  const f = plan.fountains[0];
+  if (!sq || !f) return null;
+  const solid = plan.items.filter((it) => it.fp && it.fp.h > FAN_CLEAR && !/^(pavement|plaza)/.test(it.name)).map((it) => aabb(it.fp));
+  const x0 = STREET.curbR + sq.d0;
+  const home = [x0 + 2.2, sq.u1 - 4.5];
+  let best = null;
+  let bestD = Infinity;
+  for (let dd = 2.2; x0 + dd + ext[1] <= STREET.curbR + sq.d1; dd += 0.5) {
+    for (let u = sq.u1 + ext[2]; u - ext[3] >= sq.u0; u -= 0.5) {
+      const x = x0 + dd;
+      const b = [x + ext[0], x + ext[1], -u + ext[2], -u + ext[3]];
+      // hinter dem Brunnen: ganz nach ihm (u) oder ganz weiter weg von der Straße (x)
+      if (!(-b[3] >= f.u + f.r + 0.3 || b[0] >= f.x + f.r + 0.3)) continue;
+      if (solid.some((a) => touches(a, b))) continue;
+      const d = Math.hypot(x - home[0], u - home[1]);
+      if (d < bestD) [best, bestD] = [{ x, z: -u }, d];
+    }
+  }
+  return best;
+}
+// so hoch darf etwas sein, in dem die Fangruppe stehen darf (Pflaster, Beet, Tauben)
+const FAN_CLEAR = 0.3;
 const touches = (a, b) => a[0] < b[1] - 0.05 && b[0] < a[1] - 0.05 && a[2] < b[3] - 0.05 && b[2] < a[3] - 0.05;
 
 /** Schneidet die Strecke (ax, az)–(bx, bz) den gedrehten Grundriss f? (Liang–Barsky im Rahmen des Grundrisses) */
@@ -336,6 +596,24 @@ export function steleBlockers(plan, st, infoOf, points = steleViews(st)) {
   return out;
 }
 
+/**
+ * Was auf dem Platz eines Masts im Streifen steht (cm = { u, x }: ein Blitzer, xxl/blitzer.js, oder die Tafel einer
+ * Ladesäule): Indizes in plan.items – alles Hohe, dessen Grundriss (bei Bäumen die Krone, sonst der Mast) in seine
+ * 1,8 × 2 m reicht.
+ */
+export function poleBlockers(plan, cm, infoOf) {
+  const spot = [cm.x - 0.9, cm.x + 0.9, -cm.u - 1.0, -cm.u + 1.0];
+  const out = [];
+  for (let i = 0; i < plan.items.length; i++) {
+    const it = plan.items[i];
+    const fp = it.fp;
+    if (it.external || fp.h <= STREET.top + 0.01) continue;
+    const body = infoOf(it.name).kind === 'tree' ? fp : (fp.thin ?? fp);
+    if (touches(spot, aabb(body))) out.push(i);
+  }
+  return out;
+}
+
 /** Wie weit vor dem Brunnen (in Metern, bis max) ist seine Mitte vom Fahrersitz aus ununterbrochen frei zu sehen? */
 export function sightDistance(plan, f, max = 120) {
   let free = 0;
@@ -359,8 +637,9 @@ export function sightDistance(plan, f, max = 120) {
  * Häuser an der zurückgesetzten Flucht hinter dem geweiteten Gehweg (squares: kind 'island').
  * Ergebnis: { place, size, region, len, items, fountains, squares, texts, goal, landmarks }. Wahrzeichen: 'square' wird
  * Rückwand des Hauptplatzes (der Platz wächst mit), 'skyline' steht links hinter der Häuserzeile, mit einer Lücke in
- * der Zeile, durch die man es sieht; 'river' und 'open' stehen nur in plan.landmarks (placed = false) und bleiben dem
- * Streckenbau überlassen.
+ * der Zeile, durch die man es sieht. 'river' und 'open' stehen am Fluss des Orts (opts.river, Abschnitt 0): eine Brücke
+ * quer im Strom links der Straße, der Hafen am jenseitigen Ufer rechts, Containerbrücken auf einem Kai links – oder,
+ * 'open' ohne Fluss, am Ortsende hinter der rechten Zeile. 'river' ohne Fluss bleibt ungesetzt (placed = false).
  * items: { name, x, y, z, ry, tint?, fp } in Ortskoordinaten; fountains: { id, kind, title, x, y, z, u, ry, r, h,
  * place, special, goal, island (nur auf der Insel des Straßenbaus), cam: { pos, look } } (cam in Ortskoordinaten, für
  * die Nahaufnahme aus 2–4 m).
@@ -371,14 +650,29 @@ export function planTown(place, opts = {}) {
   const len = opts.len ?? TOWN_LEN[size];
   const rnd = rng(opts.seed ?? hashKey(place.key ?? place.name ?? 'Ort'));
   const top = STREET.top;
-  const plan = { place: { key: place.key, name: place.name ?? place.key, cc: place.cc }, size, region: regionOf(place), len, items: [], fountains: [], squares: [], texts: [], goal: opts.goal ?? opts.island?.u ?? null, landmarks: [] };
+  const plan = { place: { key: place.key, name: place.name ?? place.key, cc: place.cc }, size, region: regionOf(place), look: lookOf(place), len, items: [], fountains: [], squares: [], texts: [], goal: opts.goal ?? opts.island?.u ?? null, landmarks: [] };
+  const look = LOOKS[plan.look] ?? LOOKS.default;
+  // Steckbrief des Orts (steckbrief.js): Bauweisen, Farben, Bäume, Laternen, Pflaster, Stadtfarben
+  const prof = profileOf(place);
+  plan.pave = prof.paveKey;
+  plan.note = prof.note;
+  // eigener Zufall für Stil und Farben: der Plan des Orts (Plätze, Brunnen, Lücken) bleibt davon unberührt
+  const srnd = rng(hashKey('Ortsstil ' + (place.key ?? place.name ?? 'Ort')));
   const marks = opts.landmarks ?? [];
-  // regionale Spielart eines Hauses, wenn es sie gibt (town.js: name@gegend)
+  // Spielart eines Hauses nach einer Bauweise des Orts (Anteile laut Steckbrief), wenn es sie gibt (town.js:
+  // name@bauweise; 'default' sind die Grundhäuser)
   const reg = (name) => {
-    if (plan.region === 'default' || !opts.has) return name;
-    const r = name + '@' + plan.region;
+    const lk = weighted(prof.looks, srnd());
+    if (lk === 'default' || !opts.has) return name;
+    // Wohnblöcke und Bürohäuser gibt es überall; wo sie nicht ins Stadtbild passen (Pariser Boulevard, Lauben,
+    // Altstadt), steht meist ein Bürgerhaus der Bauweise an ihrer Stelle
+    if (BLOCK_SWAP.has(name) && LOOKS[lk]?.blocks !== undefined && srnd() >= LOOKS[lk].blocks) name = pick(srnd, BLOCK_SWAP.get(name));
+    const r = name + '@' + lk;
     return opts.has(r) ? r : name;
   };
+  const trees = prof.trees;
+  const plazaKind = prof.paveKey === 'platten' || !opts.has || !opts.has('plaza:' + prof.paveKey) ? 'plaza' : 'plaza:' + prof.paveKey;
+  const tree = (alt) => (trees.length ? pick(srnd, trees) : alt);
   const squareMark = marks.find((m) => m.slot === 'square');
   const busy = []; // belegte Grundrisse (Häuser, Plätze), um Überschneidungen zu vermeiden
 
@@ -386,6 +680,15 @@ export function planTown(place, opts = {}) {
     const info = infoOf(name);
     const it = { name, x, y, z, ry, ...o };
     if (o.tint === undefined && info.tints && info.tints.length > 1) it.tint = pick(rnd, info.tints);
+    // Häuser in den Farben des Orts: Putz und Gefache aus seinen Paletten; Baustoffe (Backstein, Schiefer, Sandstein,
+    // Holz) behalten ihre Töne, je Ort nur zwei, drei davon. Dächer in seinen Dachfarben, Reet bleibt Reet.
+    if (o.tint === undefined && PAINTED.has(info.kind)) {
+      if (info.material && info.tints && info.tints.length > 1) {
+        const k = hashKey('Baustoff ' + name.slice(name.indexOf('@') + 1) + (place.key ?? place.name ?? ''));
+        it.tint = info.tints[(k + Math.floor(srnd() * 3)) % info.tints.length];
+      } else if (prof.walls.length) it.tint = pick(srnd, prof.walls);
+    }
+    if (o.roof === undefined && info.roofCol !== undefined && info.roofCol !== THATCH && prof.roofs.length) it.roof = weighted(prof.roofs, srnd());
     it.fp = footprint(it, info);
     plan.items.push(it);
     return it;
@@ -394,6 +697,82 @@ export function planTown(place, opts = {}) {
   const sx = (side, d) => (side > 0 ? STREET.curbR + d : STREET.curbL - d);
   const toRoad = (side) => (side > 0 ? -Math.PI / 2 : Math.PI / 2);
   const lineD = STREET.pave; // Häuserflucht
+
+  // --- 0. Fluss quer durch den Ort (opts.river, map/rivers.js riverOf): sein Band samt Uferweg bleibt frei. Häuser,
+  // Plätze und Sichtlücken weichen ihm aus (busy: so tief, wie die tiefsten Häuser der Zeile reichen), auf Streifen
+  // und Gehweg (wet) stehen dort nur die Laternen der Brücke
+  const river = opts.river ?? null;
+  const wet = [];
+  const band = {}; // sein Band je Seite (1 rechts, −1 links): Wahrzeichen am Ufer weiten es
+  const taken = []; // Uferstücke { sg (Ufer, 0 = beide), X0, X1 }, die ein Wahrzeichen belegt: dort kein Baum, keine Bank
+  if (river) {
+    plan.river = river;
+    // was der Flussbau für die Wahrzeichen am Ufer braucht (river.js buildRiver): Kaiflächen und offene Uferstücke
+    plan.riverside = { aprons: [], open: [] };
+    for (const side of [1, -1]) {
+      const [u0, u1] = riverSpan(river, sx(side, 0), sx(side, lineD + 40), river.bank);
+      band[side] = { side, u0, u1 };
+      busy.push(band[side]);
+      const [w0, w1] = riverSpan(river, sx(side, 0), sx(side, lineD), river.bank);
+      wet.push({ side, u0: w0, u1: w1 });
+    }
+    // Wahrzeichen am Wasser, in Flusskoordinaten gesetzt und wie der Fluss gedreht. hw: halbe Breite der Straße samt
+    // Gehwegen; stX: wo die Straßenmitte die Lage D quer zum Fluss kreuzt (sie läuft schräg über die Ufer – der
+    // Abstand zur Straße gilt deshalb für den ganzen Kasten eines Stücks, vom Land bis über den Strom)
+    const hw = (STREET.curbR - STREET.curbL) / 2 + STREET.pave;
+    const stX = (D) => (D * river.sin) / river.cos;
+    const put = (m, X, D, y, ry, side) => {
+      const [x, u] = riverAt(river, X, D);
+      const it = add(m.name, x, y, -u, ry, { river: true });
+      // die Zeile dieser Seite bleibt neben dem Stück frei
+      const [, , z0, z1] = aabb(it.fp);
+      band[side].u0 = Math.min(band[side].u0, -z1 - 4);
+      band[side].u1 = Math.max(band[side].u1, -z0 + 4);
+      return Math.round(u);
+    };
+    for (const m of marks) {
+      const info = infoOf(m.name);
+      if (m.slot === 'river' && info.river && Math.abs(info.river.half - river.half) < 0.01) {
+        // Brücke: ihr Flussstück (so breit wie der Fluss) liegt quer im Strom links der Straße, die Schauseite zur
+        // Straßenbrücke; ihr Wasser liegt knapp unter dem des Flusses, ihr Ufer unter dem Uferweg
+        const X0 = Math.min(stX(-river.half), stX(river.half)) - hw - RIVER_MARK.bridge;
+        const u = put(m, X0, 0, -river.drop - RIVER_MARK.sink, river.ang + Math.PI / 2, -1);
+        taken.push({ sg: 0, X0: X0 - info.d - 3, X1: X0 + 3 });
+        // reicht ihr Ufer (mit den Rampen der Eisenbahnbrücke) hinter den Uferweg, liegt dort ein gepflasterter
+        // Vorplatz bis an den Gehweg der Straße: aus ihm steigt die Rampe, sein Pflaster deckt den Uferblock
+        const far = info.w / 2 + RIVER_MARK.court;
+        if (far > river.half + river.bank + RIVER_MARK.court) {
+          for (const sg of [-1, 1]) plan.riverside.aprons.push({ lx: -hw, X: X0 - info.d - RIVER_MARK.court, D0: sg * (river.half + river.bank), D1: sg * far });
+        }
+        plan.landmarks.push({ name: m.name, slot: m.slot, placed: true, u });
+      } else if (m.slot === 'river' && info.quay) {
+        // Hafen: der Kai am jenseitigen Ufer rechts der Straße (seine Oberkante knapp über dem Boden), Schiff und
+        // Ausleger im Strom; bis zum Gehweg pflastert der Flussbau, Uferkante und Uferweg setzen vor dem Kai aus
+        const D = river.half + info.quay.d;
+        const X0 = Math.max(stX(D - info.d), stX(D)) + hw + RIVER_MARK.beside;
+        const u = put(m, X0 + info.w / 2, D, RIVERSIDE.y + 0.03 - info.quay.y, river.ang + Math.PI, 1);
+        plan.riverside.open.push({ side: 1, X0, X1: X0 + info.w });
+        plan.riverside.aprons.push({ lx: hw, X: X0, D0: river.half + river.bank, D1: D });
+        taken.push({ sg: 1, X0: X0 - 3, X1: X0 + info.w + 3 });
+        plan.landmarks.push({ name: m.name, slot: m.slot, placed: true, u });
+      } else if (m.slot === 'open') {
+        // Containerbrücken: auf einem Kai am jenseitigen Ufer links der Straße, die Ausleger über dem Strom
+        const D = river.half + RIVER_MARK.quay;
+        const X1 = Math.min(stX(D - info.d), stX(D)) - hw - RIVER_MARK.beside;
+        let u = 0;
+        for (let k = 0; k < RIVER_MARK.cranes; k++) u = put(m, X1 - info.w / 2 - k * (info.w + RIVER_MARK.gap), D, RIVERSIDE.y, river.ang + Math.PI, -1);
+        const X0 = X1 - RIVER_MARK.cranes * (info.w + RIVER_MARK.gap);
+        plan.riverside.aprons.push({ lx: -hw, X: X0, D0: river.half + river.bank, D1: D + 4 });
+        taken.push({ sg: 1, X0: X0 - 3, X1: 0 });
+        plan.landmarks.push({ name: m.name, slot: m.slot, placed: true, u, n: RIVER_MARK.cranes });
+      }
+    }
+  }
+  // ragt der Grundriss eines Stücks ins Band des Flusses (pad Meter über die Wasserkante hinaus)?
+  const inRiver = (it, pad) => {
+    const [x0, x1, z0, z1] = aabb(it.fp);
+    return riverHits(river, x0, x1, -z1, -z0, pad);
+  };
 
   // --- 1. Hauptplatz mit Brunnen, rechts an der Straße, beim Ziel (60 % wie das Ziel im Straßenbau) ---------------
   const isl = opts.island ?? null;
@@ -413,10 +792,11 @@ export function planTown(place, opts = {}) {
   plan.squares.push(sq);
   const fountains = [];
   const fountainAt = (kind, x, y, u, ry, o = {}) => {
-    const info = infoOf(kind);
+    // o.def: eine Spielart der Art (nebenbrunnen.js, gleiche Grundfläche), sonst die Art selbst
+    const info = infoOf(o.def ?? kind);
     const z = -u;
     const id = fountains.length;
-    const it = add(kind, x, y, z, ry, o.external ? { fountain: id, external: true } : { fountain: id });
+    const it = add(o.def ?? kind, x, y, z, ry, o.external ? { fountain: id, external: true } : { fountain: id });
     const c = Math.cos(ry);
     const s = Math.sin(ry);
     const tr = ([px, py, pz]) => [x + px * c + pz * s, y + py, z - px * s + pz * c];
@@ -437,11 +817,22 @@ export function planTown(place, opts = {}) {
     : placeFountain(mainKind, 1, md, uc, 0, { goal: opts.goal != null });
   if (centre) add(centre, sx(1, md), top, -uc, 0);
   // Pflaster des Platzes
-  for (let u = sq.u0 + 4; u < sq.u1; u += 8) for (let d = lineD + 4; d < sq.d1; d += 8) add('plaza', sx(1, d), 0, -u, 0);
+  for (let u = sq.u0 + 4; u < sq.u1; u += 8) for (let d = lineD + 4; d < sq.d1; d += 8) add(plazaKind, sx(1, d), 0, -u, 0);
   // Vor dem Platz eine kleine Grünfläche ohne Haus: der Brunnen ist schon von weitem zu sehen
-  busy.push({ side: 1, u0: sq.u0 - 14, u1: sq.u1 });
+  // Steht ein Wahrzeichen an der Rückwand, bleibt davor ein längerer Rasen frei: aus dem Cockpit sieht man es schon
+  // beim Heranfahren schräg über den Rasen, nicht erst im Vorbeifahren (der Ortsanfang und ein Ladepark davor bleiben)
+  let sight = 0;
+  if (squareMark) {
+    const c = opts.charge;
+    const cEnd = c && c.u < sq.u0 ? c.u + infoOf(c.kind).w / 2 + 2 : 0;
+    sight = Math.max(0, Math.min(96, Math.floor((sq.u0 - 14 - Math.max(24, cEnd)) / 8) * 8));
+  }
+  const greenU0 = sq.u0 - 14 - sight;
+  busy.push({ side: 1, u0: greenU0, u1: sq.u1 });
   add('flowerBed', sx(1, lineD + 2.2), top, -(sq.u0 - 7), 0);
   add('bench', sx(1, lineD + 4.2), top, -(sq.u0 - 10.5), -Math.PI / 2);
+  for (let u = greenU0 + 4; u + 4 <= sq.u0 - 14 + 0.01; u += 8) for (const d of [4, 12]) add('lawn', sx(1, lineD + d), 0, -u, 0);
+  for (let u = greenU0 + 10; u < sq.u0 - 18; u += 16) add('flowerBed', sx(1, lineD + 2.4), top, -u, 0);
 
   // Rückwand des Platzes: ein Wahrzeichen oder ein großes Haus quer, schaut zur Straße
   const backName = pick(rnd, BACK[size]);
@@ -453,7 +844,9 @@ export function planTown(place, opts = {}) {
   else add(reg(pick(rnd, ROWS[size].mid)), sx(1, sq.d1), 0, -uc, toRoad(1));
 
   // Laternen am Brunnen: hinter ihm (weiter weg von der Straße) und nach ihm (in Fahrtrichtung)
-  const lamp = size === 'dorf' || size === 'klein' ? 'lampOld' : 'lampModern';
+  const lamp = prof.lamp ?? (size === 'dorf' || size === 'klein' || look.old ? 'lampOld' : 'lampModern');
+  const cars = prof.cars ?? look.cars;
+  const tram = prof.tram ?? size === 'gross';
   const fx = centre ? sx(1, md) : main.f.x;
   add(lamp, fx + mr + 1.4, top, -(uc - mr * 0.7), 0);
   add(lamp, fx - mr * 0.5, top, -(uc + mr + 1.6), 0);
@@ -462,7 +855,7 @@ export function planTown(place, opts = {}) {
   add('benchPark', fx, top, -(uc + mr + 1.6) + 0.0, Math.PI);
   add('flowerTub', fx + mr + 1.0, top, -(uc - mr - 1.2), 0);
   add('flowerTub', fx - mr - 0.4, top, -(uc + mr + 1.4), 0);
-  for (const du of [-S / 2 + 3, S / 2 - 3]) add(pick(rnd, ['streetTree', 'streetTree2']), sx(1, sq.d1 - 3), top, -(uc + du), rnd() * 6);
+  for (const du of [-S / 2 + 3, S / 2 - 3]) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), sx(1, sq.d1 - 3), top, -(uc + du), rnd() * 6);
   for (let i = 0; i < 3; i++) add(i % 2 ? 'pigeonPeck' : 'pigeon', fx - mr - 0.8 - rnd() * 0.8, top, -(uc + (rnd() - 0.5) * mr), rnd() * 6.28);
   // Dorf: Maibaum hinten; Kleinstadt und größer: Marktstände hinter dem Brunnen, Café nach dem Brunnen
   if (size === 'dorf') {
@@ -479,6 +872,23 @@ export function planTown(place, opts = {}) {
     add(pick(rnd, ['kind_wave', 'kind_cheer']), fx - mr * 0.2, top, -(uc + mr + 3.0), Math.PI * 0.9);
     add(pick(rnd, ['mann_stand', 'frau_stand', 'frau2_stand']), fx + mr + 2.6, top, -(uc - 2), -Math.PI / 2);
   }
+
+  // Countdown-Ampel (Memes) ab der Kleinstadt: am Bordstein rechts, wo der Brunnenplatz beginnt (dort stehen keine
+  // Laternen), zur ankommenden Straße gedreht; mit QR-Schild „Grün kaufen“ und Tombola-Zettel. plan.ampel: ihre Lage
+  if (size !== 'dorf') {
+    const au = sq.u0 + 1.5;
+    add('countdownAmpel', sx(1, 0.45), top, -au, 0);
+    plan.ampel = { u: au };
+  }
+
+  // Walte (Memes, „Wo ist Walte?“): halb hinter dem Zielbrunnen, vom haltenden Wagen aus gesehen, und filmt zum Wagen
+  // (an der Insel hält der Wagen rechts von ihr: Walte steht drüben am Gehweg, gut 6 m vor dem Brunnen – so steht er
+  // klein am Bildrand der Brunnen-Kamera, brunnentv.js tvShots, und wer genau hinschaut, findet ihn). Versteckt gebaut (city.js group.walte), zu sehen nur in einer Folge, in der er
+  // sich versteckt (scenes/tv.js); zieht keinen Zufall. Er kommt erst ganz am Ende in den Plan: Die Regeln, die um den
+  // Brunnen und seine Sichtlinien freiräumen, gelten ihm nicht
+  const walteAt = isl
+    ? [isl.kerb(main.f.u - 6.3) - 0.7, top, -(main.f.u - 6.3), toRoad(-1)]
+    : [main.f.x + main.f.r + 0.7, top, -(main.f.u - main.f.r * 0.2), toRoad(1)];
 
   // --- 1b. Insel des Zielbrunnens: links weitet sich die Straße, der Straßenbau pflastert bis zur zurückgesetzten
   // Flucht. Dort stehen Häuser mit Blick auf den Brunnen, davor Bänke, Laternen und Blumen, in den Ecken Bäume
@@ -509,7 +919,7 @@ export function planTown(place, opts = {}) {
       add(lamp, xb + 2.4, top, -(isl.u + sg * (isl.r + 7)), Math.PI / 2);
       add('bench', xb + 0.9, top, -(isl.u + sg * 3.4), toRoad(-1));
       add('flowerTub', xb + 0.8, top, -(isl.u + sg * 6.2), 0);
-      add(pick(rnd, ['streetTree', 'streetTree2']), xb + 2.8, top, -(isl.u + sg * (isl.r + 20)), rnd() * 6);
+      add(tree(pick(rnd, ['streetTree', 'streetTree2'])), xb + 2.8, top, -(isl.u + sg * (isl.r + 20)), rnd() * 6);
     }
     if (people) {
       add('oma_sit', xb + 0.9, top + 0.03, -(isl.u + 3.4), toRoad(-1));
@@ -518,17 +928,21 @@ export function planTown(place, opts = {}) {
     }
   }
 
-  // --- 1c. Ladepark, wo der Straßenbau ihn bestellt (charge = { u: Mitte längs der Straße, kind }, siehe
+  // --- 1c. Ladepark, wo der Straßenbau ihn bestellt (charge = { u: Mitte längs der Straße, kind, price }, siehe
   // xxl/charge.js): rechts an der Häuserflucht, zur Straße gedreht wie die Häuser. Davor senkt der Straßenbau den
   // Bordstein zur Einfahrt ab; auf Streifen und Gehweg vor dem Park steht nichts (keep). Drei Buchten belegen
-  // Elektroautos, rückwärts eingeparkt; die Heldenbucht und ihre Nachbarn bleiben frei.
-  const keep = [];
+  // Elektroautos, rückwärts eingeparkt; die Heldenbucht und ihre Nachbarn bleiben frei. price: der Preis, den die
+  // Bildschirme seiner Säulen zeigen (map/ladepreis.js, rest.js priceScreens).
+  const keep = [...wet];
   if (opts.charge) {
     const c = opts.charge;
     const info = infoOf(c.kind);
     const x0 = sx(1, lineD);
-    const park = add(c.kind, x0, 0, -c.u, toRoad(1));
-    const span = { side: 1, u0: c.u - info.w / 2 - 1, u1: c.u + info.w / 2 + 1 };
+    const park = add(c.kind, x0, 0, -c.u, toRoad(1), c.price ? { extras: { price: c.price } } : {});
+    // gleich vor dem Park der Pizzaautomat, wie immer defekt (Memes): sein Platz gehört mit zum freien Stück
+    // (vor dem Park, nicht dahinter: dahinter kann am Ortsende die Containerbrücke stehen)
+    const span = { side: 1, u0: c.u - info.w / 2 - 3, u1: c.u + info.w / 2 + 1 };
+    add('pizza_automat', x0 + 1.0, 0, -(c.u - info.w / 2 - 1.7), toRoad(1));
     busy.push(span);
     keep.push(span);
     for (const [i, car] of info.parked) {
@@ -547,13 +961,16 @@ export function planTown(place, opts = {}) {
 
   // --- 2. Weitere Brunnen in größeren Orten: auf eigenen kleinen Plätzen links ------------------------------------
   const extras = special && size === 'gross' ? EXTRA.gross.slice(1) : EXTRA[size];
-  let side2u = len * 0.25;
+  // am Fluss liegt der erste 100 m vor dem Ufer; einer, der ins Band fiele, rückt hinter den Fluss
+  const bandL = band[-1];
+  let side2u = bandL ? Math.min(len * 0.25, bandL.u0 - 100) : len * 0.25;
   for (const kind of extras) {
     const info = infoOf(kind);
     const r = info.r ?? info.w / 2;
     const w2 = Math.ceil((2 * r + 6) / 8) * 8;
     const d2 = Math.ceil((2 * r + 4) / 8) * 8;
-    const u2 = Math.round(side2u + w2 / 2);
+    let u2 = Math.round(side2u + w2 / 2);
+    if (bandL && u2 + w2 / 2 > bandL.u0 - 8 && u2 - w2 / 2 < bandL.u1 + 8) u2 = Math.ceil(bandL.u1 + 8 + w2 / 2);
     if (u2 + w2 / 2 > len - 40) break;
     if (Math.abs(u2 - uc) < S / 2 + w2 / 2 + 20) {
       side2u = uc + S / 2 + 30;
@@ -562,8 +979,9 @@ export function planTown(place, opts = {}) {
     const sq2 = { kind: 'extra', side: -1, u0: u2 - w2 / 2, u1: u2 + w2 / 2, d0: lineD, d1: lineD + d2 };
     plan.squares.push(sq2);
     busy.push({ side: -1, u0: sq2.u0, u1: sq2.u1 });
-    for (let u = sq2.u0 + 4; u < sq2.u1; u += 8) for (let d = lineD + 4; d < sq2.d1; d += 8) add('plaza', sx(-1, d), 0, -u, 0);
-    placeFountain(kind, -1, lineD + d2 / 2, u2);
+    for (let u = sq2.u0 + 4; u < sq2.u1; u += 8) for (let d = lineD + 4; d < sq2.d1; d += 8) add(plazaKind, sx(-1, d), 0, -u, 0);
+    // jeder Ort seine eigene Spielart (Trinkbrunnen in Farbe mit Figürchen, Schwanenteich, Kugel-Wasserspiel …)
+    placeFountain(kind, -1, lineD + d2 / 2, u2, 0, { def: extraVariant(place.key ?? place.name, kind, profileOf(place).looks.map(([l]) => l), hashKey) });
     add(lamp, sx(-1, lineD + d2 / 2 + r + 1.3), top, -(u2 - r * 0.5), 0);
     add('bench', sx(-1, lineD + d2 - 1.0), top, -(u2 + r * 0.4), Math.PI / 2);
     // Baum in der hinteren Ecke, wenn seine Krone den Brunnen nicht berührt; sonst ein Blumenkübel
@@ -578,6 +996,7 @@ export function planTown(place, opts = {}) {
   // --- 3. Wahrzeichen hinter der linken Zeile, je mit einer Lücke (Grünstreifen), durch die man es sieht -------------
   const skyBoxes = [];
   const views = []; // Sichtlücken: dort kein Straßenbaum vor dem Wahrzeichen
+  if (sight) views.push({ side: 1, u0: greenU0, u1: sq.u0 });
   const free = (side, u0, u1) => busy.every((b) => b.side !== side || u1 <= b.u0 || u0 >= b.u1);
   // Reihe um Reihe: vor dem Platz beginnend in Fahrtrichtung; was hinter dem Ortsende anfinge, kommt in eine Reihe
   // weiter hinten (Türme dürfen über das Ortsende hinaus stehen, sie sind von weitem zu sehen)
@@ -590,7 +1009,23 @@ export function planTown(place, opts = {}) {
   let inRow = 0;
   for (const m of marks) {
     if (m.slot !== 'skyline') {
-      if (m.slot !== 'square') plan.landmarks.push({ name: m.name, slot: m.slot, placed: false });
+      // 'square' steht am Hauptplatz, 'river' und 'open' am Fluss (Abschnitt 0)
+      if (m.slot === 'square' || plan.landmarks.some((l) => l.name === m.name)) continue;
+      if (m.slot === 'open') {
+        // ohne Fluss (Containerbrücke in Bremen, Bremerhaven, Kiel): am Ortsende rechts, die Straße ist ihre Kaistraße –
+        // die landseitige Schiene liegt gleich hinter dem Gehweg, der Ausleger zeigt vom Ort weg, und das Heck mit dem
+        // Maschinenhaus ragt 46 m hoch über die Fahrbahn, wie über die Fahrspuren eines Terminals. Neben der Straße
+        // verdecken die Häuser der Zeile jedes Stück, das weiter als ein paar Meter hinter dem Gehweg steht, bis kurz
+        // davor; über der Straße sieht man das Heck vom Auto aus schon von weitem, die Beine ab der Lücke der Zeile
+        const info = infoOf(m.name);
+        const u = len - OPEN_MARK.end - info.w / 2;
+        busy.push({ side: 1, u0: u - info.w / 2 - OPEN_MARK.view, u1: len });
+        views.push({ side: 1, u0: u - info.w / 2 - OPEN_MARK.view, u1: len });
+        add(m.name, sx(1, lineD + OPEN_MARK.rail) - info.rail, 0, -u, toRoad(1));
+        plan.landmarks.push({ name: m.name, slot: m.slot, placed: true, u });
+        continue;
+      }
+      plan.landmarks.push({ name: m.name, slot: m.slot, placed: false });
       continue;
     }
     const info = infoOf(m.name);
@@ -608,8 +1043,9 @@ export function planTown(place, opts = {}) {
     ahead += info.w + 70;
     back = Math.max(back, deep + info.d);
     inRow++;
-    // Lücke in der Zeile vor dem Stück (im Ort); liegt dort ein Nebenplatz, daneben
-    const gc = Math.min(Math.max(u, 44), len - 40);
+    // Lücke in der Zeile vor dem Stück (im Ort), so weit vor seiner Mitte, dass man es von dort schräg nach vorn sieht
+    // (knapp 30° neben der Fahrtrichtung: mitten im Bild, nicht quer zur Seite oder unter den Tafeln am Rand); liegt dort ein Nebenplatz, daneben
+    const gc = Math.min(Math.max(Math.round(u - 1.9 * (deep + info.d / 2 - 6)), 44), len - 40);
     let gu = null;
     for (const du of [0, 30, -30, 60, -60]) {
       if (free(-1, gc + du - half, gc + du + half) && gc + du - half > 20 && gc + du + half < len - 16) {
@@ -627,7 +1063,7 @@ export function planTown(place, opts = {}) {
     for (let du = -half + 4; du <= half - 4; du += 8) for (const d of [4, 12]) add('lawn', sx(-1, lineD + d), 0, -(gu + du), 0);
     for (let du = -half + 12; du <= half - 12; du += 12) add('flowerBed', sx(-1, lineD + 2.4), top, -(gu + du), 0);
     for (const du of [-6, 6]) add('bench', sx(-1, lineD + 5.2), top, -(gu + du), toRoad(-1));
-    for (const du of [-half + 3, half - 3]) add(pick(rnd, ['streetTree', 'streetTree2']), sx(-1, lineD + 3), top, -(gu + du), rnd() * 6);
+    for (const du of [-half + 3, half - 3]) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), sx(-1, lineD + 3), top, -(gu + du), rnd() * 6);
   }
 
   // --- 4. Häuserzeilen auf beiden Seiten --------------------------------------------------------------------------
@@ -685,7 +1121,7 @@ export function planTown(place, opts = {}) {
       const it = add(pick(rnd, towers), sx(side, lineD + 32 + (k % 3) * 24 + rnd() * 8), 0, -u, toRoad(side));
       // nicht in ein Wahrzeichen und nicht in ein tiefes Haus der Zeile (Messe 34 m, Kaufhaus 20 m)
       const tb = aabb(it.fp);
-      if (skyBoxes.some((b) => touches(b, tb)) || plan.items.some((o) => o !== it && HOUSE_KINDS.has(infoOf(o.name).kind) && touches(aabb(o.fp), tb))) plan.items.pop();
+      if (skyBoxes.some((b) => touches(b, tb)) || (river && inRiver(it, river.bank)) || plan.items.some((o) => o !== it && HOUSE_KINDS.has(infoOf(o.name).kind) && touches(aabb(o.fp), tb))) plan.items.pop();
     }
   }
 
@@ -704,16 +1140,19 @@ export function planTown(place, opts = {}) {
     let u = 14 + rnd() * 8;
     let k = 0;
     let lampNo = 0;
+    let lampK = 0;
     while (u < len - 12) {
       if (!onSquare(u)) {
         // Laterne am Bordstein, Arm über die Fahrbahn
         add(lamp, sx(side, 0.45), top, -u, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+        // Fahnen in den Stadtfarben an jeder zweiten Laterne (ab der Kleinstadt)
+        if (prof.flag && size !== 'dorf' && lampK++ % 2 === 0) add('lampBanner', sx(side, 0.45), top, -u, side > 0 ? -Math.PI / 2 : Math.PI / 2, { tint: prof.flag[0], roof: prof.flag[1] });
         const a = u + 6;
         const b = u + 24;
         // zwischen zwei Laternen: Straßenbahnhalt (Großstadt), Baum oder Autos (ab Kleinstadt), sonst Grün
-        if (size === 'gross' && TRAM_AT.has(lampNo++) && !onSquare(u + 10) && !onSquare(u + 16) && u + 20 < len - 3) {
+        if (tram && TRAM_AT.has(lampNo++) && !onSquare(u + 10) && !onSquare(u + 16) && u + 20 < len - 3) {
           add('tramStop', sx(side, 1.15), top, -(u + 13), toRoad(side));
-        } else if (size !== 'dorf' && rnd() < 0.55) {
+        } else if (size !== 'dorf' && rnd() < cars) {
           let cu = a + 1;
           while (cu + 4.6 < b) {
             const car = pick(rnd, ['carSmall', 'carCompact', 'carCompact', 'carVan']);
@@ -724,7 +1163,9 @@ export function planTown(place, opts = {}) {
           }
         } else if (u + 13 < len - 3 && !onSquare(u + 13) && !views.some((v) => v.side === side && u + 13 > v.u0 - 3 && u + 13 < v.u1 + 3)) {
           // Krone (bis 2 m Radius) bleibt über dem Gehweg; vor einer Sichtlücke steht keiner
-          add(pick(rnd, ['streetTree', 'streetTree2', 'streetTreeTall']), sx(side, 2.05), top, -(u + 13), rnd() * 6.28);
+          // der Straßenbaum des Orts; wo keiner steht (enge Altstadt), ein Blumenkübel
+          const alt = pick(rnd, ['streetTree', 'streetTree2', 'streetTreeTall']);
+          add(trees.length ? tree(alt) : 'flowerTub', sx(side, trees.length ? 2.05 : 1.2), top, -(u + 13), rnd() * 6.28);
         }
         // Kleinkram am Rand des Gehwegs (nah an der Hauswand stört er niemanden)
         const small = ['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter'];
@@ -757,6 +1198,36 @@ export function planTown(place, opts = {}) {
     plan.texts.push({ name: 'townExit', x: sx(1, 0.9), y: top, z: -(len - 8), ry: 0, text: sign, next: opts.nextName ?? '' });
   }
   add('bollards3', sx(1, 1.0), top, -(uc - S / 2 - 2), Math.PI / 2);
+  // Laternen der Brücke: je Seite in gleichem Abstand von Ufer zu Ufer, am Bordstein wie im übrigen Ort
+  if (river) {
+    for (const side of [1, -1]) {
+      const x = sx(side, 0.45);
+      const [u0, u1] = riverSpan(river, x, x);
+      const n = Math.round((u1 - u0) / 30);
+      for (let i = 0; i <= n; i++) add(lamp, x, top, -(u0 + ((u1 - u0) * i) / n), side > 0 ? -Math.PI / 2 : Math.PI / 2, { river: true });
+    }
+    // Uferwege (river.js pflastert sie): an beiden Ufern links und rechts der Straße eine Reihe Bäume längs des Flusses
+    // und Bänke mit Blick aufs Wasser. lx: Abstand seitlich von der Straßenmitte (die Straße kreuzt das Ufer schräg)
+    // (wo ein Wahrzeichen am Ufer steht, bleiben sie weg: taken)
+    const hw = (STREET.curbR - STREET.curbL) / 2 + STREET.pave;
+    const bank = (lx, sg, d) => {
+      const D = sg * (river.half + d);
+      const X = (lx + D * river.sin) / river.cos;
+      return taken.some((t) => (t.sg === 0 || t.sg === sg) && X > t.X0 && X < t.X1) ? null : riverAt(river, X, D);
+    };
+    for (const sg of [-1, 1]) {
+      for (const dir of [-1, 1]) {
+        for (let k = 0; k < RIVERSIDE.trees; k++) {
+          const at = bank(dir * (hw + 7 + k * RIVERSIDE.step), sg, river.bank - 2.6);
+          if (at) add(tree(pick(rnd, ['streetTree', 'streetTree2'])), at[0], RIVERSIDE.y, -at[1], rnd() * 6.28);
+        }
+        for (let k = 0; k < RIVERSIDE.benches; k++) {
+          const at = bank(dir * (hw + 7 + (k * 2 + 0.5) * RIVERSIDE.step), sg, 3.1);
+          if (at) add('bench', at[0], RIVERSIDE.y, -at[1], river.ang + (sg < 0 ? Math.PI : 0));
+        }
+      }
+    }
+  }
 
   // --- 6. Sichtlinien zum Brunnen freiräumen (Regel, nicht Zufall), und im Becken steht nichts --------------------
   plan.fountains = fountains;
@@ -773,9 +1244,42 @@ export function planTown(place, opts = {}) {
     const drop = new Set(steleBlockers(plan, st, infoOf));
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
   }
+  // --- 8. Masten im Streifen (opts.poles = [{ u, x }]: Blitzer, xxl/blitzer.js, und die Tafel einer Ladesäule hinter
+  // dem Brunnenplatz, xxl/signplan.js): auf ihrem Platz steht nichts anderes (Regel, nicht Zufall: der Plan bleibt sonst
+  // derselbe)
+  for (const cm of opts.poles || []) {
+    const drop = new Set(poleBlockers(plan, cm, infoOf));
+    if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
+  }
+  // --- 9. Im Fluss steht nichts (Regel, nicht Zufall): was mit seinem Grundriss ins Wasser oder auf die Uferkante
+  // ragte, entfällt – bis auf das, was zum Fluss gehört (river: Laternen der Brücke) und die Wahrzeichen (die setzt der
+  // Plan mit Abstand, tools/fluesse-test.mjs prüft es)
+  if (river) plan.items = plan.items.filter((it) => it.river || infoOf(it.name).kind === 'landmark' || !inRiver(it, RIVER_CLEAR));
+  // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
+  if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
+  add('walte', ...walteAt);
   plan.layout = townLayout(plan, infoOf);
   return plan;
 }
+
+// Was die Farben des Orts trägt (Häuser; Hochhäuser, Wahrzeichen und Glastürme behalten ihre), Reet bleibt Reet
+const PAINTED = new Set(['village', 'shop', 'town']);
+const THATCH = 0xb2915e;
+
+// so weit hinter der Wasserkante eines Flusses steht nichts (dort liegt seine Uferkante aus Stein)
+const RIVER_CLEAR = 1;
+// Uferweg eines Flusses: Bäume je Reihe, ihr Abstand, Bänke je Reihe, Höhe des Pflasters (river.js RIVER_KIT.pave)
+const RIVERSIDE = { trees: 9, step: 16, benches: 4, y: 0.03 };
+// Wahrzeichen am Fluss. sink: so tief liegt das Wasser einer Brücke unter dem des Flusses · bridge: Abstand ihres
+// Flussstücks vom Gehweg der Straßenbrücke · court: so weit reicht das Pflaster des Vorplatzes über ihr Ufer hinaus,
+// wo es hinter dem Uferweg hervorkäme · beside: Abstand von Hafenkai und Containerbrücken zum Gehweg · quay: Tiefe
+// des Kais der Containerbrücken (wie der des Hafens: die Schienen liegen 6 und 36 m hinter der Wasserkante) · cranes:
+// so viele Containerbrücken, gap Meter Luft dazwischen (so viel, dass sich auch ihre achsparallelen Hüllen nicht
+// berühren: sie stehen um den Winkel des Flusses gedreht)
+const RIVER_MARK = { sink: 0.09, bridge: 12, court: 1, beside: 6, quay: 58, cranes: 2, gap: 18 };
+// Containerbrücke ohne Fluss: end Meter vor dem Ortsende (hinter dem Ladepark), ihre landseitige Schiene rail Meter
+// hinter der Häuserflucht (so reicht ihr Heck genau über Fahrbahn und Gehwege), davor view Meter ohne Haus und Baum
+const OPEN_MARK = { end: 20, rail: 5, view: 40 };
 
 const r1 = (v) => Math.round(v * 100) / 100;
 const HOUSE_KINDS = new Set(['village', 'shop', 'town', 'city', 'region']);
@@ -1102,7 +1606,8 @@ export function planPark(opts = {}) {
   const pi = infoOf('ladepark');
   // Punkt (lx, lz) im Rahmen des Parks → Ortskoordinaten
   const P = (lx, lz) => [x0 - lz, -u + lx];
-  const park = add(kind, x0, 0, -u, FACE);
+  // (die Bildschirme der Säulen zeigen den Preis des Parks, opts.price: map/ladepreis.js)
+  const park = add(kind, x0, 0, -u, FACE, opts.price ? { extras: { price: opts.price } } : {});
   for (const [i, car] of pi.parked) {
     const [bx, bz] = pi.bays[i];
     add(car, x0 - bz + 0.2, pi.ground, -(u - bx), Math.PI / 2);
@@ -1118,6 +1623,8 @@ export function planPark(opts = {}) {
   // kleines Rasthaus hinter dem Park, Picknickwiese daneben
   const kiosk = add('shopKiosk', x0, 0, -(u + pi.w / 2 + 6), FACE);
   const uk = u + pi.w / 2 + 6;
+  // vor dem Rasthaus der Pizzaautomat, wie immer defekt (Memes)
+  add('pizza_automat', x0 + 1.3, 0, -(uk - infoOf('shopKiosk').w / 2 - 1.4), FACE);
   for (const [dx, du] of [[5.5, 19], [9, 25], [5.5, 31]]) add('picknick', x0 + dx, 0, -(uk + du), Math.PI / 2);
   add('bin', x0 + 2.2, 0, -(uk + 13), FACE);
   add('bench', x0 + 1.4, 0, -(uk + 37), FACE);

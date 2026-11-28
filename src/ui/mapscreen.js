@@ -11,14 +11,15 @@ import {
   MapPainter, View, THEMES, PLACE_BY_INDEX, bucketOf, bucketScale, dotRadius, menuLayoutOf, pickPlace, project,
   countryName, badgesAt, badgeTotals, badgesVersion,
 } from '../map/mapview.js';
-import { places, nodes, routeFrom, stateOfNode } from '../map/graph.js';
-import { drawCar, drawFlag, drawHeart } from '../map/symbols.js';
+import { places, routeFrom, stateOfNode } from '../map/graph.js';
+import { FONT, drawCar, drawFlag, drawHeart, drawRiverName } from '../map/symbols.js';
 import { fmtNum } from '../util.js';
-import { fmtKm, fmtOdo } from '../map/navroute.js';
+import { fmtKm, fmtOdo, waterAlong, waterLabelOk } from '../map/navroute.js';
+import { startNode, startName } from '../game/starts.js';
 
 const MIN_SCALE = 2.6; // ganze Welt
 const MAX_SCALE = 9000; // Straßen in den Orten
-const HOME = 'Erlensee'; // Start jeder Fahrt: von hier misst die Ortskarte ohne laufende Fahrt
+const HOME = 'Erlensee'; // Start, falls keiner genannt ist: von hier misst die Ortskarte ohne laufende Fahrt
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
 function el(tag, cls, parent, text) {
@@ -29,6 +30,11 @@ function el(tag, cls, parent, text) {
   return e;
 }
 
+/**
+ * Namen der Flüsse auf der großen Karte in Bildpunkten: font = Schriftgröße, pad = so weit bleibt der Name vom Weg
+ * entfernt, den der Fluss kreuzt.
+ */
+const RIVER_PX = { font: 12, pad: 14 };
 const CELL = 64;
 function addSeg(map, ax, ay, bx, by) {
   const i0 = Math.floor(Math.min(ax, bx) / CELL);
@@ -125,6 +131,8 @@ export class MapScreen {
   mount(s, d) {
     this.save = d.save;
     this.nav = d.nav || null;
+    // Startort des Streams (game/starts.js, Kennung des Knotens): ohne laufende Fahrt misst die Ortskarte von dort
+    this.start = d.home || HOME;
     this.dist = null; // Straßenkilometer ab hier: beim nächsten Antippen neu
     // kein Schwung, kein Flug und kein halber Doppeltipp vom letzten Öffnen
     this.vel = [0, 0];
@@ -177,8 +185,12 @@ export class MapScreen {
     this.raf = requestAnimationFrame(this.frame);
   }
 
-  /** Aushängen: Schleife und Horcher beenden (die Kacheln bleiben für das nächste Öffnen). */
+  /**
+   * Aushängen: Schleife und Horcher beenden und die Kacheln freigeben (sie lägen sonst neben dem Spiel im Speicher,
+   * auf großen Bildschirmen bis 64 MB; beim nächsten Öffnen entstehen sie in wenigen Bildern neu).
+   */
   stop() {
+    this.painter.trim(0);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.off?.();
@@ -442,7 +454,7 @@ export class MapScreen {
     row('📺', p.n === 1 ? '1 Stream laut Wiki' : `${fmtNum(p.n)} Streams laut Wiki`);
     row(n ? '❤️' : '🤍', n ? (n === 1 ? 'Einmal besucht' : `${fmtNum(n)}-mal besucht`) : 'Noch nicht besucht', n ? 'mc-visited' : '');
     const km = this.roadKm(i);
-    if (km !== null) row('🛣️', km < 1 ? 'Du bist hier' : `${fmtKm(km)} Straßenweg ${this.nav ? 'von hier' : 'ab ' + HOME}`);
+    if (km !== null) row('🛣️', km < 1 ? 'Du bist hier' : `${fmtKm(km)} Straßenweg ${this.nav ? 'von hier' : 'ab ' + startName(this.start)}`);
     for (const b of badgesAt(i)) row(b.icon, b.text);
     // Ort nicht unter der Karte verstecken
     requestAnimationFrame(() => {
@@ -468,7 +480,7 @@ export class MapScreen {
     try {
       if (!this.dist) {
         const trip = this.nav && this.nav.trip;
-        this.dist = trip ? trip.distances() : routeFrom(stateOfNode(nodes.findIndex((n) => n.id === HOME)));
+        this.dist = trip ? trip.distances() : routeFrom(stateOfNode(startNode(this.start)));
       }
       // zum Navi-Ziel dieselbe Zahl wie im Navi (trip.reach), zu anderen Orten die Schätzung der Karte
       const trip = this.nav && this.nav.trip;
@@ -632,6 +644,7 @@ export class MapScreen {
       ctx.lineWidth = w;
       ctx.stroke(p);
     }
+    for (const r of m.rivers) this.riverName(ctx, v, T, r);
     this.relabel(ctx, v, T);
     if (m.trip && m.trip.target >= 0) {
       const q = PLACE_BY_INDEX[m.trip.target];
@@ -647,6 +660,23 @@ export class MapScreen {
     ctx.arc(o[0], o[1], size * 0.62, 0, Math.PI * 2);
     ctx.stroke();
     drawCar(ctx, o[0], o[1], Math.atan2(m.pose.dx, -m.pose.dy), size, null);
+  }
+
+  /**
+   * Name von Fluss oder See, wo der Weg darüber führt (navroute.js waterMarks; das Wasser liegt in den Kacheln): neben
+   * der Brücke auf dem Wasser, längs des Flusses – sobald er dort lang genug im Bild liegt.
+   */
+  riverName(ctx, v, T, r) {
+    ctx.font = `italic 600 ${RIVER_PX.font}px ${FONT}`;
+    if (!waterLabelOk(r, v.scale)) return;
+    const room = (RIVER_PX.pad + ctx.measureText(r.name).width / 2) / v.scale;
+    const at = waterAlong(r, room) || waterAlong(r, -room);
+    if (r.ri >= 0 && !at) return;
+    const P = at || { x: r.x, y: r.y + room * 0.6, dx: 1, dy: 0 };
+    const o = [0, 0];
+    const [bx, by] = v.toScreen(P.x, P.y, o);
+    const [cx, cy] = v.toScreen(P.x + P.dx * room * 0.2, P.y + P.dy * room * 0.2, [0, 0]);
+    drawRiverName(ctx, r.name, bx, by, Math.atan2(cy - by, cx - bx), RIVER_PX.font, T.seaText, T.sea);
   }
 
   /** Ortsnamen, über die Route oder gefahrener Weg laufen, noch einmal obenauf (wie in den Kacheln). */

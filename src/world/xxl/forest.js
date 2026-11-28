@@ -6,6 +6,8 @@
 // Ein Straßenstück plant seine Pflanzen einmal (planProps, deterministisch aus seinem Samen), die Rahmenansicht
 // sammelt die Pläne aller ihrer Stücke in je einem InstancedMesh pro Art (PropSet): wenige Zeichenaufrufe.
 import * as THREE from 'three';
+import { FAR_LAYER } from '../farshadow.js';
+import { windGeo, windMaterials } from '../wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../../curve.js';
 import { colorize } from '../../models/loft.js';
@@ -13,6 +15,7 @@ import { coniferGeo, decidGeo, bushGeo } from '../scenery.js';
 import { PAL } from '../kit/palette.js';
 import { GeoBuf, boxInto } from './roadkit.js';
 import { mulberry32 } from '../../util.js';
+import { ROW, RowCull, cullByRows } from '../rowcull.js';
 
 export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'house', 'roof', 'deer', 'hide', 'bench', 'win0', 'win1', 'win2', 'win3', 'gable'];
 const T = Object.fromEntries(TYPES.map((t, i) => [t, i]));
@@ -316,16 +319,25 @@ function upTri3(buf, a, b, c, n) {
   else buf.tri(a, c, b);
 }
 
+const PLANTS = new Set(['conifer', 'decid', 'bush', 'fern']);
 let shared = null;
 function sharedGeo() {
   if (shared) return shared;
   const mat = W.lambert({ vertexColors: true });
   const walls = W.lambert({ vertexColors: true });
+  // Bäume, Büsche und Farn wiegen sich im Wind (wind.js), Häuser, Tiere, Hochsitze und Bänke nicht
+  const plant = windMaterials();
   shared = {
-    geo: [coniferGeo(), decidGeo(), bushGeo(), fernGeo(), wallGeo(), townRoofGeo(), deerGeo(), hideGeo(), benchGeo(), ...HOUSES.map(windowsGeo), gableGeo()],
-    mat: TYPES.map((t) => (t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : mat)),
+    geo: [windGeo(coniferGeo()), windGeo(decidGeo()), windGeo(bushGeo()), windGeo(fernGeo()), wallGeo(), townRoofGeo(), deerGeo(), hideGeo(), benchGeo(), ...HOUSES.map(windowsGeo), gableGeo()],
+    mat: TYPES.map((t) => (t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : mat)),
+    depth: TYPES.map((t) => (PLANTS.has(t) ? plant.depth : undefined)),
     shadow: TYPES.map((t) => t !== 'fern' && !t.startsWith('win')),
   };
+  // Hüllkugel jeder Form (für die Reihen, siehe PropSet.fill)
+  shared.ball = shared.geo.map((g) => {
+    g.computeBoundingSphere();
+    return g.boundingSphere;
+  });
   return shared;
 }
 
@@ -335,20 +347,36 @@ export function addProp(out, type, x, s, sx, sy, sz, rot, color, y = 0) {
   out.push(type, x, y, s, sx, sy, sz, rot, color);
 }
 
-/** Instanzen aller Stücke eines Rahmens, je Art ein InstancedMesh. */
+/**
+ * Instanzen aller Stücke eines Rahmens, je Art ein InstancedMesh. Die Instanzen liegen in Reihen entlang der Straße
+ * (rowcull.js): So zeichnen Rückspiegel, Schattenkarte und Seitenfenster nur, was bei ihnen überhaupt vorkommen kann.
+ */
 export class PropSet {
   constructor(parent) {
     this.group = new THREE.Group();
     this.group.name = 'XXL-Bewuchs';
     parent.add(this.group);
     this.meshes = new Array(TYPES.length).fill(null);
+    this.cull = new RowCull();
   }
 
   /** lists: Pläne (siehe addProp); sRef: Bezugspunkt (die Instanzen stehen relativ dazu, kleine Zahlen). */
   fill(lists, sRef) {
     const S = sharedGeo();
     const counts = new Array(TYPES.length).fill(0);
-    for (const L of lists) for (let i = 0; i < L.length; i += STRIDE) counts[L[i]]++;
+    // Reihen: ROW Meter Strecke je Reihe, die erste dort, wo das hinterste Stück beginnt
+    let row0 = Infinity;
+    let row1 = -Infinity;
+    for (const L of lists) {
+      for (let i = 0; i < L.length; i += STRIDE) {
+        counts[L[i]]++;
+        const row = Math.floor(L[i + 3] / ROW);
+        if (row < row0) row0 = row;
+        if (row > row1) row1 = row;
+      }
+    }
+    const rows = row1 >= row0 ? row1 - row0 + 1 : 0;
+    this.cull.reset(rows);
     for (let t = 0; t < TYPES.length; t++) {
       let m = this.meshes[t];
       if (m && m.instanceMatrix.count < counts[t]) {
@@ -359,27 +387,45 @@ export class PropSet {
       if (!m && counts[t] > 0) {
         let cap = 64;
         while (cap < counts[t]) cap *= 2;
-        m = this.meshes[t] = new THREE.InstancedMesh(S.geo[t], S.mat[t], cap);
+        m = this.meshes[t] = cullByRows(new THREE.InstancedMesh(S.geo[t], S.mat[t], cap), this.cull);
         m.frustumCulled = false;
         m.castShadow = S.shadow[t];
+        if (S.depth[t]) m.customDepthMaterial = S.depth[t];
+        if (S.shadow[t]) m.layers.enable(FAR_LAYER);
         m.receiveShadow = true;
         m.name = 'XXL-' + TYPES[t];
         m.setColorAt(0, _c.setRGB(1, 1, 1));
         this.group.add(m);
       }
-      if (m) m.count = 0;
+      if (!m) continue;
+      m.count = m.userData.rowTotal = counts[t];
+      // erste Instanz jeder Reihe: zuerst zählen (um eins versetzt), dann aufsummieren
+      m.userData.rowStart = new Uint32Array(rows + 1);
     }
+    for (const L of lists) for (let i = 0; i < L.length; i += STRIDE) this.meshes[L[i]].userData.rowStart[Math.floor(L[i + 3] / ROW) - row0 + 1]++;
+    const next = this.meshes.map((m) => {
+      if (!m) return null;
+      const st = m.userData.rowStart;
+      for (let r = 1; r <= rows; r++) st[r] += st[r - 1];
+      return st.slice(0, rows);
+    });
     this.group.position.z = -sRef;
     for (const L of lists) {
       for (let i = 0; i < L.length; i += STRIDE) {
-        const m = this.meshes[L[i]];
+        const t = L[i];
+        const m = this.meshes[t];
+        const row = Math.floor(L[i + 3] / ROW) - row0;
+        const at = next[t][row]++;
         _p.set(L[i + 1], L[i + 2], -(L[i + 3] - sRef));
         _q.setFromAxisAngle(_y, L[i + 7]);
         _s.set(L[i + 4], L[i + 5], L[i + 6]);
         _m.compose(_p, _q, _s);
-        m.setMatrixAt(m.count, _m);
-        m.setColorAt(m.count, _c.setHex(L[i + 8]));
-        m.count++;
+        m.setMatrixAt(at, _m);
+        m.setColorAt(at, _c.setHex(L[i + 8]));
+        // Hülle der Reihe: die Kugel der Form, mit der Instanz gedreht, verschoben und um ihr größtes Maß gestreckt
+        const ball = S.ball[t];
+        _v.copy(ball.center).applyMatrix4(_m);
+        this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * Math.max(Math.abs(L[i + 4]), Math.abs(L[i + 5]), Math.abs(L[i + 6])));
       }
     }
     for (const m of this.meshes) {
@@ -390,6 +436,7 @@ export class PropSet {
   }
 }
 const _p = new THREE.Vector3();
+const _v = new THREE.Vector3();
 const _s = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _y = new THREE.Vector3(0, 1, 0);
@@ -583,4 +630,79 @@ function houseSide(out, rnd, ctx, s0, s1, side) {
   }
 }
 
-export { forestSide, openSide, fieldSide, houseSide, spot };
+/**
+ * Dorf am Rand einer Landstraße (wo die Karte Siedlung zeigt, landcover.js): Gruppen aus zwei bis vier Häusern, mal
+ * näher, mal weiter von der Straße, Schauseite zur Straße, Gärten mit Bäumen dahinter, zwischen den Gruppen Wiese
+ * mit Obstbäumen. Dieselben Häuser wie houseSide, nur lockerer (dort steht eine geschlossene Reihe).
+ */
+function hamletSide(out, rnd, ctx, s0, s1, side) {
+  let s = s0 + 6 + rnd() * 14;
+  while (s < s1 - 10) {
+    const n = 2 + Math.floor(rnd() * 3);
+    const back = 2.5 + rnd() * 9; // Vorgarten
+    for (let i = 0; i < n && s < s1 - 8; i++) {
+      const k = rnd() < 0.12 ? 3 : Math.floor(rnd() * 3);
+      const { w, d, h } = HOUSES[k];
+      const sc = s + w / 2;
+      if (sc + w / 2 > s1) break;
+      const x = spotSpan(ctx, sc, w, side, back + (rnd() - 0.5) * 2 + d / 2);
+      if (x !== null && !ctx.blocked(x, sc, Math.max(w, d) / 2 + 0.5)) {
+        const wall = pickOf(rnd, PAL.wall);
+        const roof = pickOf(rnd, PAL.roof);
+        const rh = 0.32 * d + rnd() * 0.14 * d;
+        const rot = side < 0 ? 0 : Math.PI;
+        addProp(out, T.house, x, sc, d, h, w, rot, wall);
+        addProp(out, T.gable, x, sc, d, rh, w, rot, wall, h);
+        addProp(out, T.roof, x, sc, d, rh, w, rot, roof, h);
+        addProp(out, T['win' + k], x, sc, 1, 1, 1, rot, 0xffffff);
+        // Garten hinter dem Haus: ein, zwei Bäume, vorn mal ein Busch
+        for (let t = 0; t < 1 + Math.floor(rnd() * 2); t++) {
+          const gx = x + side * (d / 2 + 3 + rnd() * 6);
+          const gs = sc + (rnd() - 0.5) * w;
+          if (ctx.blocked(gx, gs, 2)) continue;
+          const kk = 0.8 + rnd() * 0.45;
+          addProp(out, rnd() < 0.75 ? T.decid : T.conifer, gx, gs, kk, kk, kk, rnd() * 6.3, tint(rnd));
+        }
+        if (rnd() < 0.5) {
+          const bx = x - side * (d / 2 + 1.2);
+          const bs = sc + (rnd() - 0.5) * w * 0.8;
+          const kk = 0.55 + rnd() * 0.3;
+          if (!ctx.blocked(bx, bs, 1)) addProp(out, T.bush, bx, bs, kk, kk, kk, rnd() * 6.3, tint(rnd));
+        }
+      }
+      s += w + 3 + rnd() * 6;
+    }
+    // Lücke mit Obstwiese
+    const gap = 18 + rnd() * 40;
+    for (let t = s + 4; t < Math.min(s + gap - 4, s1); t += 7 + rnd() * 5) {
+      const x = spot(ctx, t, side, 5 + rnd() * 16);
+      if (x === null || ctx.blocked(x, t, 3)) continue;
+      const kk = 0.75 + rnd() * 0.3;
+      addProp(out, T.decid, x, t, kk, kk * 0.9, kk, rnd() * 6.3, tint(rnd));
+    }
+    s += gap;
+  }
+}
+
+/**
+ * Offene Wiese (wo die Karte weder Wald noch Acker noch Dorf zeigt): Weideland mit einzelnen Bäumen, Buschgruppen und
+ * ab und zu einer Baumreihe am Bach, ohne die Feldhecken der Äcker.
+ */
+function meadowSide(out, rnd, ctx, s0, s1, side) {
+  for (let s = s0 + rnd() * 60; s < s1; s += 45 + rnd() * 110) {
+    const x = spot(ctx, s, side, 12 + rnd() * 40);
+    if (x === null || ctx.blocked(x, s, 4)) continue;
+    const k = 1.2 + rnd() * 0.6;
+    addProp(out, T.decid, x, s, k, k * (0.9 + rnd() * 0.2), k, rnd() * 6.3, tint(rnd));
+    // ein paar Büsche um den Baum
+    for (let b = 0; b < Math.floor(rnd() * 4); b++) {
+      const bs = s + (rnd() - 0.5) * 10;
+      const bx = x + (rnd() - 0.5) * 8;
+      if (bs < s0 || bs >= s1 || ctx.blocked(bx, bs, 1.5)) continue;
+      const kk = 0.6 + rnd() * 0.5;
+      addProp(out, T.bush, bx, bs, kk, kk, kk, rnd() * 6.3, tint(rnd));
+    }
+  }
+}
+
+export { forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide, spot };

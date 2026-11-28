@@ -1,4 +1,5 @@
 // Spielstand im Browser (localStorage). Alles in try/catch, falls Speicher gesperrt ist.
+import { cleanStamm } from './game/stamm.js';
 const KEY = 'mini-adam-tesla-navi-v1';
 
 export const DEFAULT_SAVE = {
@@ -6,7 +7,7 @@ export const DEFAULT_SAVE = {
   upgrades: {},
   best: { earned: 0, viewers: 0, reise: 0 }, // reise: Rekord der Strecke eines Streams in Reisemetern
   stats: { runs: 0, naviReached: 0, crashes: 0, reiseKm: 0 },
-  settings: { sound: true, speech: true, chat: true, facecam: true, quality: 'auto', volume: 0.8 },
+  settings: { sound: true, speech: true, chat: true, facecam: true, quality: 'auto', volume: 0.8, radioVolume: 0.5 },
   // besuchte Orte der großen Karte: Wiki-Name → Zahl der Besuche
   visits: {},
   // das gekaufte Megafon ist erstattet (refundMegafon): so viele Euro, einmal; 0: nichts erstattet
@@ -23,6 +24,10 @@ export const DEFAULT_SAVE = {
   // so viel änderte der zuletzt abgebrochene Stream am Guthaben (settlePending), bis zur nächsten Fahrt sagt es der Titel;
   // null: nichts
   streamNote: null,
+  // Startort des letzten Streams (Kennung aus game/starts.js STARTS): der nächste beginnt im Ort danach; null: noch keiner
+  start: null,
+  // Stammzuschauer (game/stamm.js): je Name Streams, Abo-Monate, gemeinsame Folgen und Orte
+  stamm: {},
 };
 
 /** Ein gespeicherter Teil-Spielstand (best, stats, …) – oder nichts, wenn dort etwas anderes steht als ein Objekt. */
@@ -48,6 +53,7 @@ const SETTING_OK = {
   facecam: (v) => typeof v === 'boolean',
   quality: (v) => ['auto', 'hoch', 'mittel', 'niedrig'].includes(v),
   volume: (v) => Number.isFinite(v) && v >= 0 && v <= 1,
+  radioVolume: (v) => Number.isFinite(v) && v >= 0 && v <= 1,
 };
 export function cleanSettings(raw) {
   const s = { ...DEFAULT_SAVE.settings, ...part(raw) };
@@ -66,7 +72,8 @@ export function loadSave() {
     const save = {
       ...structuredClone(DEFAULT_SAVE),
       ...data,
-      // (das Guthaben wird addiert: Steht dort keine Zahl, begänne die Kasse lieber bei null als bei „12,5“ + 3)
+      // (das Guthaben wird addiert, auch eins im Minus: Steht dort keine Zahl, begänne die Kasse lieber bei null als bei
+      // „12,5“ + 3)
       wallet: Number.isFinite(data.wallet) ? data.wallet : DEFAULT_SAVE.wallet,
       best: { ...DEFAULT_SAVE.best, ...part(data.best) },
       stats: { ...DEFAULT_SAVE.stats, ...part(data.stats) },
@@ -76,6 +83,8 @@ export function loadSave() {
       album: cleanAlbum(data.album),
       pending: cleanStream(data.pending),
       streamNote: cleanNote(data.streamNote),
+      start: typeof data.start === 'string' ? data.start : null,
+      stamm: cleanStamm(data.stamm),
     };
     for (const k of RETIRED.top) delete save[k];
     for (const k of RETIRED.best) delete save.best[k];
@@ -107,8 +116,10 @@ const cleanNote = (raw) => (raw && typeof raw === 'object' && Number.isFinite(ra
 
 /**
  * Einen Stream ins Guthaben, die Rekorde und die Statistik buchen (am Ende jedes Streams, und für einen abgebrochenen
- * beim nächsten Start). Ein Stream im Minus (die Schäden) geht vom Guthaben ab, unter null fällt es nie. Der offene
- * Zwischenstand ist danach erledigt. Ergebnis: { newRecord, best } (Rekord der Strecke in Reisemetern).
+ * beim nächsten Start). Ein Stream im Minus (Schäden, Bußgelder, Ladestrom) geht ganz vom Guthaben ab, auch unter null
+ * (Besitzer, 25.11.2026: „Ich möchte, dass Schäden, Bußgelder etc das Guthaben ins Minus ziehen kann.“): Die Schulden
+ * bleiben stehen, bis spätere Streams sie abtragen. Der offene Zwischenstand ist danach erledigt. Ergebnis: { newRecord,
+ * best } (Rekord der Strecke in Reisemetern).
  */
 export function settleStream(save, r) {
   const s = cleanStream(r);
@@ -116,7 +127,7 @@ export function settleStream(save, r) {
   if (!s) return { newRecord: false, best: save.best.reise || 0 };
   const best = save.best.reise || 0;
   const newRecord = s.distance > best && s.distance > 50;
-  save.wallet = Math.max(0, Math.round((save.wallet + s.money) * 100) / 100);
+  save.wallet = Math.round((save.wallet + s.money) * 100) / 100;
   save.best.reise = Math.max(best, s.distance);
   save.best.earned = Math.max(save.best.earned || 0, s.money);
   save.best.viewers = Math.max(save.best.viewers || 0, s.peakViewers);
@@ -136,7 +147,7 @@ export function settlePending(save) {
   if (!s) return null;
   const before = save.wallet;
   settleStream(save, s);
-  // (der Hinweis nennt, was sich am Guthaben getan hat: Ein Minus zieht es nie unter null)
+  // (der Hinweis nennt, was sich am Guthaben getan hat – ein Minus ganz, auch unter null)
   save.streamNote = { money: Math.round((save.wallet - before) * 100) / 100, distance: s.distance };
   return s;
 }

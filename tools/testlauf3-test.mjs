@@ -25,6 +25,7 @@ import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as G from '../src/map/graph.js';
 import * as shapes from '../src/map/shapes.js';
+import { sectionWater } from '../src/map/crossings.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { Player } from '../src/game/player.js';
 import { Course, MapPlanner } from '../src/game/course.js';
@@ -81,7 +82,7 @@ function drive(trip, metres, who, { park = false } = {}) {
   p.x = trip.x;
   p.speed = 40 / 3.6;
   if (who === 'tempomat') p.cruiseSet = AUTO.cruise;
-  const course = new Course({ planner: new MapPlanner({ graph: G, shapes }) });
+  const course = new Course({ planner: new MapPlanner({ graph: G, shapes, water: sectionWater }) });
   const env = { kappa: 0, grade: 0 };
   course.fill(trip, p.s, curveTable, DT);
   const lim = {};
@@ -381,7 +382,7 @@ let stream12 = [];
     limitsFor(trip, lim, arrival.stop(trip));
     p.setLimits(lim);
     const want = autoTarget(trip);
-    const dx = want - (p.x + p.vx * AUTO.look);
+    const dx = game.bau.steer(want, p.s) - (p.x + p.vx * AUTO.look); // (Baustelle: in der Gasse, game/baustelle.js)
     ctl.steer = Math.abs(dx) > AUTO.tol ? Math.max(-1, Math.min(1, dx * AUTO.gain)) : 0;
     ctl.throttle = p.speed < Math.min(lim.vmax, 120 / 3.6) - 0.5 ? 1 : 0;
     game.offAutobahn = trip.section.kind !== 'ab';
@@ -585,18 +586,36 @@ let stream12 = [];
   globalThis.document = doc0;
 
   // der Mittelbildschirm: zeichnet in der Drohnenansicht für das Kärtchen weiter (ohne Hochladen), sonst wie bisher
-  const fake = { acc: 0, spin: 0, live: false, hudOut: false, onDraw: null, texture: { needsUpdate: false }, drawn: 0, draw() { this.drawn++; } };
+  const fake = { acc: 0, spin: 0, live: false, hudOut: false, onDraw: null, upload: { needsUpdate: false }, drawn: 0, draw() { this.drawn++; } };
   const up = (visible) => CenterScreen.prototype.update.call(fake, 0.1, { nav: { visible } });
   let got = 0;
   up(false);
-  ok(fake.drawn === 0 && !fake.texture.needsUpdate, 'ohne Cockpit und ohne Kärtchen ruht der Bildschirm');
+  ok(fake.drawn === 0 && !fake.upload.needsUpdate, 'ohne Cockpit und ohne Kärtchen ruht der Bildschirm');
   fake.onDraw = () => got++;
   fake.hudOut = true;
   up(false);
-  ok(fake.drawn === 1 && got === 1 && !fake.texture.needsUpdate, 'Drohnenansicht: zeichnen und ans Kärtchen geben, nicht hochladen');
+  ok(fake.drawn === 1 && got === 1 && !fake.upload.needsUpdate, 'Drohnenansicht: zeichnen und ans Kärtchen geben, nicht hochladen');
   fake.hudOut = false;
   up(true);
-  ok(fake.drawn === 2 && got === 1 && fake.texture.needsUpdate, 'Cockpit: zeichnen und hochladen, das Kärtchen bekommt nichts');
+  ok(fake.drawn === 2 && got === 1 && fake.upload.needsUpdate, 'Cockpit: zeichnen und hochladen, das Kärtchen bekommt nichts');
+  // den Zustand dafür baut main.js nur, wenn der Bildschirm in diesem Bild zeichnet (due): bei 60 Bildern je Sekunde
+  // 15-mal im Cockpit, nie ohne Cockpit und Kärtchen; sonst bekommt update null und zählt nur die Zeit
+  const scr = new CenterScreen();
+  scr.draw = () => {};
+  const second = (live, hudOut) => {
+    scr.hudOut = hudOut;
+    let built = 0;
+    for (let i = 0; i < 60; i++) {
+      const st = scr.due(1 / 60, live) ? (built++, { nav: { visible: live } }) : null;
+      scr.update(1 / 60, st);
+    }
+    return built;
+  };
+  const builtCockpit = second(true, false);
+  const builtHud = second(false, true);
+  const builtNone = second(false, false);
+  ok(builtCockpit >= 14 && builtCockpit <= 15 && builtHud >= 14 && builtHud <= 15 && builtNone === 0 && !scr.live, `Zustand des Mittelbildschirms je Sekunde: Cockpit ${builtCockpit}, Kärtchen ${builtHud}, ohne beides ${builtNone}`);
+  ok(/const scr = game\.screenState && cockpit\.screen\.due\(dt, cockpitOn\) \? safeScreen\(\) : null;/.test(mainSource()), 'main.js baut den Zustand des Mittelbildschirms in jedem Bild');
 
   // nur in der Drohnenansicht während der Fahrt (main.js), im Cockpit nie (style.css); HUD und Kärtchen nennen dieselbe Zahl
   const main = mainSource();

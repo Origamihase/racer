@@ -11,6 +11,11 @@ import { places, nodes, edges, roads, project, distKm } from './graph.js';
 import { Q, LAND, PATCHES, REGIONS, COUNTRIES, SEAS } from './land.js';
 import { FONT, drawShield, drawTransitBadge, drawHeart } from './symbols.js';
 import { Warp } from './warp.js';
+import { waterData, WATER_CLASS } from './water.js';
+import { makeDisplacer, overRuns } from './waterdraw.js';
+import { paintLandscape } from './landpaint.js';
+import { coverAt } from './landscape.js';
+const COV = { forest: 0, urban: 0, crop: 0, rock: 0 };
 
 export { project, REGIONS, COUNTRIES, SEAS };
 /** Deutscher Name eines Lands des Spiels nach Kürzel ('DE' → 'Deutschland'). */
@@ -586,6 +591,41 @@ export function placeLabels(view, cands, { dots = [], avoid = [], pad = 4, gap =
 export function placeFont(p) {
   return p.imp >= 8 ? [14, 700] : p.imp >= 7 ? [13, 700] : p.imp >= 5.5 ? [12, 600] : [11, 500];
 }
+/** Name eines Orts als Kasten für die Beschriftung (Maßstab bs der Stufe, measure wie bei menuLayout); r: Punkt. */
+function placeCand(p, bs, measure) {
+  const [size, weight] = placeFont(p);
+  const font = `${weight} ${size}px ${FONT}`;
+  return { kind: 'place', i: p.i, text: p.name, font, x: p.x, y: p.y, w: measure(p.name, font) + 2, h: size + 3, r: dotRadius(p, bs) };
+}
+/**
+ * Ortsname wie in menuLayout.labels für einen Ort, den die Stufe nicht beschriftet (die Route des Tages zeigt die Orte,
+ * durch die der Wagen fuhr): rechts neben dem Punkt, ausweichen muss, wer ihn setzt. measure: Standard Browser.
+ */
+export function placeLabel(i, bucket, measure = measureText) {
+  const p = PLACE_BY_INDEX[i];
+  const c = placeCand(p, bucketScale(bucket), measure);
+  const [x0, y0] = spotBox(0, 0, c.r, 3, c.w, c.h, 0);
+  return { kind: 'place', text: c.text, font: c.font, x: c.x, y: c.y, dx: x0, dy: y0, w: c.w, h: c.h, i: c.i };
+}
+/**
+ * Landschaften der großen Karte (Name, Länge, Breite, Rang): 0 Hochgebirge Europas, 1 die großen Mittelgebirge, 2 die
+ * kleineren. Sie stehen dort, wo landpaint.js Relief und Wald malt, gesperrt und kursiv wie in einem Atlas.
+ */
+export const LANDSCAPES = [
+  ['Alpen', 10.6, 46.75, 0], ['Pyrenäen', 0.6, 42.7, 0], ['Karpaten', 24.6, 47.6, 0], ['Apennin', 13.4, 42.4, 0], ['Skandinavisches Gebirge', 14.6, 65.4, 0],
+  ['Dinarisches Gebirge', 17.6, 43.9, 0], ['Zentralmassiv', 2.9, 45.3, 0],
+  ['Schwarzwald', 8.15, 48.25, 1], ['Harz', 10.75, 51.75, 1], ['Bayerischer Wald', 13.15, 48.95, 1], ['Erzgebirge', 13.05, 50.6, 1], ['Thüringer Wald', 10.75, 50.65, 1],
+  ['Schwäbische Alb', 9.45, 48.42, 1], ['Fränkische Alb', 11.35, 49.25, 1], ['Vogesen', 7.05, 48.1, 1], ['Eifel', 6.7, 50.3, 1], ['Sauerland', 8.1, 51.2, 1],
+  ['Hunsrück', 7.25, 49.85, 1], ['Rhön', 10.05, 50.4, 1], ['Ardennen', 5.6, 50.05, 1], ['Jura', 6.3, 46.85, 1], ['Riesengebirge', 15.65, 50.75, 1],
+  ['Böhmerwald', 13.6, 48.9, 2], ['Taunus', 8.3, 50.25, 2], ['Spessart', 9.4, 50.0, 2], ['Odenwald', 8.95, 49.6, 2], ['Vogelsberg', 9.25, 50.52, 2],
+  ['Westerwald', 7.85, 50.6, 2], ['Pfälzerwald', 7.8, 49.3, 2], ['Teutoburger Wald', 8.55, 52.02, 2], ['Weserbergland', 9.45, 51.95, 2],
+  ['Fichtelgebirge', 11.85, 50.05, 2], ['Frankenwald', 11.5, 50.35, 2], ['Elbsandsteingebirge', 14.1, 50.9, 2], ['Lüneburger Heide', 10.1, 53.1, 2],
+  ['Hohe Tauern', 12.7, 47.1, 2], ['Allgäuer Alpen', 10.3, 47.4, 2], ['Berchtesgadener Alpen', 12.9, 47.55, 2],
+].map(([name, lon, lat, rank]) => [name, lon, -Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * (180 / Math.PI), rank]);
+/** Je Rang: Maßstab von–bis (Bildpunkte je Einheit), Schriftgröße, Sperrung. */
+/** Ausweichlagen eines Landschaftsnamens: Anteil seiner Breite quer, Bildpunkte hoch und runter. */
+const LANDSCAPE_SHIFT = [[0, 0], [0, -16], [0, 16], [-0.3, 0], [0.3, 0], [-0.25, -14], [0.25, 14], [0.25, -14], [-0.25, 14], [0, -30], [0, 30], [-0.6, 0], [0.6, 0], [-0.5, -24], [0.5, 24], [0.5, -24], [-0.5, 24]];
+const LANDSCAPE_STYLE = [[[3, 48], 13, 4], [[22, 520], 11, 2.5], [[44, 520], 10, 1.5]];
 const SHIELD_H = 16; // Höhe der Autobahnschilder in der großen Karte
 const BADGE_R = 10; // Halbmesser der Bildzeichen an Fähren, Autozügen und Flügen
 const layoutCache = new Map();
@@ -598,7 +638,7 @@ const layoutCache = new Map();
  * ganz weg (näher heran erscheint er). Vorrang: wichtige Orte, Länder, Meere, Überfahrten, Schilder, die übrigen Orte.
  * measure(text, font, spacing) → Breite in Bildpunkten (unter Node genügt eine Schätzung).
  * Liefert {labels, shown}: shown = Set der Orte mit Punkt; labels = [{kind, text, font, x, y, dx, dy, w, h, i}] mit kind
- * 'place' | 'country' | 'sea' | 'shield' | 'faehre' | 'zug' | 'flug', (x, y) Anker in Kartenkoordinaten, (dx, dy) linke
+ * 'place' | 'country' | 'sea' | 'land' | 'shield' | 'faehre' | 'zug' | 'flug', (x, y) Anker in Kartenkoordinaten, (dx, dy) linke
  * obere Ecke des Kastens zum Anker in Bildpunkten, i = Ortsindex (Orte).
  */
 export function menuLayout(bucket, measure) {
@@ -626,7 +666,7 @@ export function menuLayout(bucket, measure) {
       const y1 = y0 + c.h;
       if (taken.hits(x0, y0, x1, y1) || (strict && dots.hits(x0, y0, x1, y1))) continue;
       taken.add(x0 - 2, y0 - 1, x1 + 2, y1 + 1);
-      labels.push({ kind: c.kind, text: c.text, font: c.font, x: c.x, y: c.y, dx: x0 - sx, dy: y0 - sy, w: c.w, h: c.h, i: c.i });
+      labels.push({ kind: c.kind, text: c.text, font: c.font, sp: c.sp, x: c.x, y: c.y, dx: x0 - sx, dy: y0 - sy, w: c.w, h: c.h, i: c.i });
       return true;
     }
     return false;
@@ -634,9 +674,7 @@ export function menuLayout(bucket, measure) {
   const place = (p) => {
     const box = dotBox(p);
     if (taken.hits(...box)) return; // ein wichtigerer Name liegt schon hier
-    const [size, weight] = placeFont(p);
-    const font = `${weight} ${size}px ${FONT}`;
-    const c = { kind: 'place', i: p.i, text: p.name, font, x: p.x, y: p.y, w: measure(p.name, font) + 2, h: size + 3, r: dotRadius(p, bs) };
+    const c = placeCand(p, bs, measure);
     if (put(c, true) || put(c, false)) {
       taken.add(...box);
       shown.add(p.i);
@@ -688,6 +726,19 @@ export function menuLayout(bucket, measure) {
     }
   }
   for (const p of minor) place(p);
+  // Landschaften: gesperrt und kursiv, zuletzt, nur wo nach Orten und Schildern noch Platz ist
+  for (const [name, x, y, rank] of LANDSCAPES) {
+    const [[b0, b1], size, sp] = LANDSCAPE_STYLE[rank];
+    if (bs < b0 || bs >= b1) continue;
+    const text = rank ? name : name.toUpperCase();
+    const font = `italic 600 ${size}px ${FONT}`;
+    const w = measure(text, font, sp) + 2;
+    // in der Mitte der Landschaft, sonst ein Stück daneben (die Orte liegen oft genau dort); alle Orte stehen schon,
+    // also genügt der Abstand zu dem, was gesetzt ist
+    for (const [ox, oy] of LANDSCAPE_SHIFT) {
+      if (put({ kind: 'land', text, font, sp, x: x + (ox * w) / s, y: y + oy / s, w, h: size + 4, r: 0 }, false)) break;
+    }
+  }
   out = { labels, shown };
   layoutCache.set(bucket, out);
   return out;
@@ -755,7 +806,7 @@ export const THEMES = {
     road: '#ffffff', roadCase: '#cdc5b8', hwy: '#ffd36a', hwyCase: '#d9a640', ferry: '#4d86c6', rail: '#6d7078',
     flight: '#7b74c9', route: '#2f6fe4', routeCase: '#1e4fb0', routeGlow: 'rgba(47,111,228,0.18)', driven: '#9aaccb',
     drivenCase: '#7d8fae', text: '#1d1f22', sub: '#4b5058', halo: 'rgba(250,248,244,0.92)', dot: '#ffffff',
-    dotRing: '#5f646c', city: '#3a3e45', cityRing: '#ffffff', seaText: '#4f7fa6', countryText: '#86778f',
+    dotRing: '#5f646c', city: '#3a3e45', cityRing: '#ffffff', seaText: '#4f7fa6', countryText: '#86778f', landText: '#7d6a4b', landHalo: 'rgba(250,247,240,0.75)',
     badge: '#ffffff', heart: '#e5486a', check: '#2e9d5b',
   },
   dark: {
@@ -765,7 +816,7 @@ export const THEMES = {
     road: '#4a4e55', roadCase: '#2c2e33', hwy: '#9c7b30', hwyCase: '#664f1f', ferry: '#5d8cc4', rail: '#8a8e96',
     flight: '#8f88dd', route: '#4c8dff', routeCase: '#2a5fc0', routeGlow: 'rgba(76,141,255,0.22)', driven: '#56657e',
     drivenCase: '#3e4a5d', text: '#f2f3f5', sub: '#b7bcc4', halo: 'rgba(30,32,36,0.92)', dot: '#d9dce1',
-    dotRing: '#1b1c1f', city: '#f2f3f5', cityRing: '#1b1c1f', seaText: '#7fa6c8', countryText: '#a796b3',
+    dotRing: '#1b1c1f', city: '#f2f3f5', cityRing: '#1b1c1f', seaText: '#7fa6c8', countryText: '#a796b3', landText: '#b7a684', landHalo: 'rgba(24,26,30,0.7)',
     badge: '#2b2d32', heart: '#ff6f8e', check: '#55c985',
   },
 };
@@ -795,8 +846,29 @@ const MARGIN = 40; // Rand um einen Ausschnitt in CSS-Bildpunkten: Striche an de
 const TILT_TILE = 512;
 
 /** Bildpunkte je Kilometer bei Maßstab s (Bildpunkte je Einheit) in der Kartenhöhe y. */
-const pxPerKm = (s, y) => s / kmPerUnit(y);
+export const pxPerKm = (s, y) => s / kmPerUnit(y);
 /** Linienbreite einer Straßenart in Bildpunkten bei k Bildpunkten je Kilometer (look 'navi' etwas kräftiger). */
+/** Breite (Bildpunkte) einer Straße, die MapPainter.keep zeichnet, wo ihre Stufe sie weglässt. */
+const KEEP_W = 1;
+/**
+ * Welche Straßen renderStatic zeichnet, bei k Bildpunkten je km und den Orten mit Punkt (vis): Breiten wa, wl, wz
+ * (Autobahn, Landstraße, Zubringer) und je ein Filter für Landstraßen (land(l), l.edge = Kante) und Zubringer (zub(l),
+ * l.place = Ort), null: keine. Autobahnen immer. Zubringer nur zu Orten, deren Punkt oder Fläche zu sehen ist; was keep
+ * verlangt (MapPainter.keep), auch wo die Stufe es weglässt, dann mindestens KEEP_W breit.
+ */
+export function roadsShown(k, vis, keep = null, navi = false) {
+  const wa = roadWidth('ab', k, navi);
+  let wl = roadWidth('land', k, navi);
+  let wz = roadWidth('zub', k, navi);
+  const kz = (l) => !!keep && keep.places.has(l.place);
+  const zub = wz > 0.7 ? (l) => kz(l) || vis.has(l.place) || townKm(PLACE_BY_INDEX[l.place].pop) * k >= 2.5 : keep ? kz : null;
+  const land = wl > 0.5 ? () => true : keep ? (l) => keep.edges.has(l.edge) : null;
+  if (keep) {
+    wz = Math.max(wz, KEEP_W);
+    wl = Math.max(wl, KEEP_W);
+  }
+  return { wa, wl, wz, zub, land };
+}
 export function roadWidth(kind, k, navi = false) {
   const z = Math.log2(Math.max(k, 1e-3));
   const f = navi ? 1.35 : 1;
@@ -814,6 +886,8 @@ function measureText(text, font, spacing = 0) {
   return MEASURE.measureText(text).width;
 }
 
+/** Höchstens so viele Bytes Kacheln der großen Karte (64 MB: 64 Kacheln zu 512², 256 zu 256²; das Bild geht vor). */
+export const TILE_BYTES = 64 * 1024 * 1024;
 function newCanvas(w, h) {
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : document.createElement('canvas');
   c.width = w;
@@ -944,13 +1018,131 @@ function tileGeo(lod) {
   };
   return GEO[lod];
 }
+let WATERGEO = null;
+/** Seen in Stücken, zum Zuschneiden auf Kacheln (die Flüsse: displacedRiverPaths). */
+function waterGeo() {
+  if (WATERGEO) return WATERGEO;
+  const lakes = waterData().lakes.map((l) => {
+    const c = chunked(l.pts);
+    return { pts: l.pts, box: c.box, chunks: c.chunks };
+  });
+  WATERGEO = { lakes };
+  return WATERGEO;
+}
+/** Breite eines Flusses der Klasse c auf der Karte (Bildpunkte) bei k Bildpunkten je km: nah so breit wie in echt. */
+export function riverPx(c, k) {
+  const C = WATER_CLASS[c];
+  return Math.max(C.px[0] + (C.px[1] - C.px[0]) * clamp(Math.log2(k / Math.max(C.from, 0.1)) / 5, 0, 1), C.km * k);
+}
+/** Ganze Breite des Strichs einer Straße (mit Rand) wie in renderStatic, in Bildpunkten. */
+function roadStroke(kind, k, navi) {
+  const w = roadWidth(kind, k, navi);
+  if (kind === 'ab') return w + (w > 1.6 ? 1.8 : 0);
+  return w + (kind === 'land' ? 1.6 : 1.4);
+}
+const DISPLACED = new Map();
+let RIVERCHUNKS = null;
+let ROADLINES = null;
+/** Autobahnen, Landstraßen und Zubringer der Karte als Linien für die Verdrängung der Flüsse (einmal). */
+function roadLines() {
+  if (ROADLINES) return ROADLINES;
+  const N = netData();
+  ROADLINES = [];
+  for (const l of N.lines) if (l.kind === 'ab' || l.kind === 'land') ROADLINES.push({ kind: l.kind, pts: l.pts, y: (l.box[1] + l.box[3]) / 2 });
+  for (const f of N.feeders) ROADLINES.push({ kind: 'zub', pts: f.pts, y: f.pts[1], f });
+  return ROADLINES;
+}
+/** Die Flüsse von water.js in Stücken (Rechtecke zum Zuschneiden), einmal. */
+function riverChunks() {
+  if (!RIVERCHUNKS) RIVERCHUNKS = waterData().rivers.map((r) => Object.assign(chunked(r.pts), { cls: r.cls, river: r.i }));
+  return RIVERCHUNKS;
+}
+/**
+ * Verdränger für einen Maßstab (waterdraw.js): die Straßen, die renderStatic bei ihm zeichnet, mit ihren Breiten.
+ * Gerechnet wird je Viertelstufe des Maßstabs (abgerundet: eher etwas mehr Abstand) und je Stufe der Ortspunkte (die
+ * Zubringer hängen an ihnen); die letzten zwölf bleiben gemerkt, je mit den schon gerechneten Flussstücken.
+ */
+function displacerFor(css, b, navi) {
+  const q = Math.floor(Math.log2(css) * 4);
+  const key = `${q}|${b}|${navi ? 1 : 0}`;
+  let hit = DISPLACED.get(key);
+  if (hit) {
+    DISPLACED.delete(key);
+    DISPLACED.set(key, hit);
+    return hit;
+  }
+  const cs = 2 ** (q / 4);
+  const vis = navi ? visiblePlaces(b) : menuLayoutOf(b).shown;
+  const kAt = (y) => pxPerKm(cs, y);
+  // immer dieselben Linien (das Gitter der Straßen bleibt), was bei diesem Maßstab fehlt, mit w = 0
+  const lines = roadLines();
+  const roads = lines.map((l) => {
+    const k = kAt(l.y);
+    const R = roadsShown(k, vis, null, navi);
+    const on = l.kind === 'ab' || (l.kind === 'land' ? !!R.land : !!R.zub && R.zub(l.f));
+    return { pts: l.pts, w: on ? roadStroke(l.kind, k, navi) : 0 };
+  });
+  roads.lines = lines;
+  hit = { D: makeDisplacer(roads, cs, (c, y) => riverPx(c, kAt(y))), done: new Map(), roads, css: cs, kAt };
+  DISPLACED.set(key, hit);
+  if (DISPLACED.size > 12) DISPLACED.delete(DISPLACED.keys().next().value);
+  return hit;
+}
+/** Stück ci des Flusses R verdrängt: { pts, over } von seinem ersten bis zu seinem letzten Punkt. */
+function displacedChunk(X, R, ci) {
+  const id = R.river * 4096 + ci;
+  let c = X.done.get(id);
+  if (c) return c;
+  const C = R.chunks;
+  // mit je einem Stück davor und danach rechnen: die Mitte ist dann dieselbe wie am ganzen Fluss
+  const a = C[Math.max(0, ci - 1)].i0;
+  const z = C[Math.min(C.length - 1, ci + 1)].i1;
+  const res = X.D.run(R.pts.subarray(a * 2, z * 2 + 2), R.cls);
+  const s0 = res.orig[C[ci].i0 - a];
+  const s1 = res.orig[C[ci].i1 - a];
+  c = { pts: res.pts.slice(s0 * 2, s1 * 2 + 2), over: res.over ? res.over.slice(s0, s1 + 1) : null };
+  X.done.set(id, c);
+  return c;
+}
+/** Für die Prüfungen (tools/flusskarte-test.mjs). */
+export const RIVER_DRAW = { displacerFor, displacedChunk, riverChunks };
+
+/**
+ * Die Flüsse der Klasse cls im Rechteck r, neben die Straßen dieses Maßstabs gerückt: Pfad darunter (under) und Pfad
+ * der Läufe, die über den Straßen liegen (over, zwischen zwei Uferstraßen; waterdraw.js).
+ */
+export function displacedRiverPaths(css, b, navi, cls, r) {
+  const X = displacerFor(css, b, navi);
+  const under = new Path2D();
+  const over = new Path2D();
+  for (const R of riverChunks()) {
+    if (R.cls !== cls || isOut(R.box, r[0], r[1], r[2], r[3])) continue;
+    let open = false;
+    R.chunks.forEach((ch, ci) => {
+      if (isOut(ch.box, r[0], r[1], r[2], r[3])) {
+        open = false;
+        return;
+      }
+      const c = displacedChunk(X, R, ci);
+      const P = c.pts;
+      if (!open) under.moveTo(P[0], P[1]);
+      for (let i = 2; i < P.length; i += 2) under.lineTo(P[i], P[i + 1]);
+      open = true;
+      for (const Q of overRuns(P, c.over)) {
+        over.moveTo(Q[0], Q[1]);
+        for (let i = 2; i < Q.length; i += 2) over.lineTo(Q[i], Q[i + 1]);
+      }
+    });
+  }
+  return { under, over };
+}
 let NETGEO = null;
 /** Straßennetz in Stücken, nach Art (Zubringer mit ihrem Ort). */
 function netGeo() {
   if (NETGEO) return NETGEO;
   const N = netData();
   const by = { ab: [], land: [], faehre: [], zug: [], flug: [], zub: [] };
-  for (const l of N.lines) by[l.kind].push(chunked(l.pts));
+  for (const l of N.lines) by[l.kind].push(Object.assign(chunked(l.pts), { edge: l.i }));
   for (const f of N.feeders) by.zub.push(Object.assign(chunked(f.pts), { place: f.place }));
   NETGEO = by;
   return by;
@@ -1051,6 +1243,10 @@ export class MapPainter {
     this.jobs = [null, null]; // … und die nächsten im Bau
     this.jobCanvas = [null, null];
     this.stats = { tiles: 0, cache: 0, ms: 0 };
+    // Was renderStatic auf jeden Fall zeichnet, auch wo die Stufe es weglässt (die Route des Tages, routemap.js): die
+    // Orte, durch die der Wagen fuhr, mit Punkt und Zubringer, und die Landstraßen, auf denen er fuhr
+    // ({ places: Set Ortsindex, edges: Set Kante } oder null)
+    this.keep = null;
   }
   get T() {
     return THEMES[this.theme];
@@ -1058,7 +1254,7 @@ export class MapPainter {
   setTheme(theme) {
     if (theme === this.theme) return;
     this.theme = theme;
-    this.tiles.clear();
+    this.trim(0);
     this.cache = null;
     this.lv = [null, null];
     this.jobs = [null, null];
@@ -1110,7 +1306,13 @@ export class MapPainter {
       ctx.fill(landPath(c.rings, r[0], r[1], r[2], r[3]), 'nonzero');
     }
     ctx.globalAlpha = 1;
+    // Landschaft (landpaint.js): Relief, Wald, Siedlungsflächen, Fels und Eis – unter Orten, Wasser und Straßen
+    paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, this.theme, kmPerUnit(wy + ch / s / 2), this.navi);
+    ctx.setTransform(s, 0, 0, s, dx - wx * s, dy - wy * s);
     if (k >= 1.5) this.renderTowns(ctx, wx, wy, cw / s, ch / s, k, u);
+    // Flüsse und Seen der ganzen Karte (water.js): je Klasse ab ihrem Maßstab, nah so breit wie in echt
+    // Grenzen unter dem Wasser: Wo ein Fluss die Grenze ist (Oberrhein, Hochrhein, Inn, Oder, Neiße), bleibt er zu
+    // sehen, und das Band der Grenze liegt zu beiden Seiten
     ctx.strokeStyle = T.borderUnder;
     ctx.lineWidth = clamp(2 + Math.log2(k * 4), 2, 6) * u;
     ctx.stroke(solidPath(G.borders, r));
@@ -1119,6 +1321,20 @@ export class MapPainter {
     ctx.setLineDash([5 * u, 3.5 * u]);
     strokeDashed(ctx, G.borders, r);
     ctx.setLineDash([]);
+    const WG = waterGeo();
+    ctx.fillStyle = T.sea;
+    ctx.fill(landPath(WG.lakes, r[0], r[1], r[2], r[3]), 'nonzero');
+    ctx.strokeStyle = T.sea;
+    // die Flüsse so weit neben den gezeichneten Straßen, dass sie bei diesem Maßstab zu sehen sind (waterdraw.js)
+    const DR = WATER_CLASS.map((C, c) => (k < C.from ? null : displacedRiverPaths(css, b, this.navi, c, r)));
+    for (let c = WATER_CLASS.length - 1; c >= 0; c--) {
+      const C = WATER_CLASS[c];
+      if (!DR[c]) continue;
+      ctx.globalAlpha = C.from > 0 ? clamp((k - C.from) / C.from, 0, 1) : 1;
+      ctx.lineWidth = riverPx(c, k) * u;
+      ctx.stroke(DR[c].under);
+    }
+    ctx.globalAlpha = 1;
     ctx.restore();
     ctx.strokeStyle = T.coast;
     ctx.lineWidth = clamp(0.6 + 0.25 * Math.log2(k * 8), 0.6, 1.6) * u;
@@ -1126,9 +1342,9 @@ export class MapPainter {
     // Verkehrswege: Fähren, Züge (und in der Weltansicht Flüge) gestrichelt, dann Straßen (erst alle Ränder)
     const NG = netGeo();
     const vis = this.navi ? visiblePlaces(b) : menuLayout(b, measureText).shown;
-    const wa = roadWidth('ab', k, this.navi);
-    const wl = roadWidth('land', k, this.navi);
-    const wz = roadWidth('zub', k, this.navi);
+    const keep = this.keep;
+    const R = roadsShown(k, vis, keep, this.navi);
+    const { wa, wl, wz } = R;
     ctx.lineWidth = clamp(1 + 0.3 * Math.log2(k * 8), 1, 2.4) * u;
     ctx.setLineDash([5 * u, 4 * u]);
     ctx.strokeStyle = T.ferry;
@@ -1144,9 +1360,8 @@ export class MapPainter {
       ctx.globalAlpha = 1;
     }
     ctx.setLineDash([]);
-    // Zubringer nur zu Orten, deren Punkt oder Fläche zu sehen ist
-    const zub = wz > 0.7 ? solidPath(NG.zub, r, (l) => vis.has(l.place) || townKm(PLACE_BY_INDEX[l.place].pop) * k >= 2.5) : null;
-    const lan = wl > 0.5 ? solidPath(NG.land, r) : null;
+    const zub = R.zub ? solidPath(NG.zub, r, R.zub) : null;
+    const lan = R.land ? solidPath(NG.land, r, R.land) : null;
     const ab = solidPath(NG.ab, r);
     if (zub) {
       ctx.strokeStyle = T.roadCase;
@@ -1176,10 +1391,21 @@ export class MapPainter {
       ctx.lineWidth = wa * u;
       ctx.stroke(ab);
     }
+    // Flussläufe, die bei diesem Maßstab nicht neben die Straßen passen (zwischen zwei Uferstraßen): über ihnen
+    ctx.strokeStyle = T.sea;
+    for (let c = WATER_CLASS.length - 1; c >= 0; c--) {
+      const C = WATER_CLASS[c];
+      if (!DR[c]) continue;
+      ctx.globalAlpha = C.from > 0 ? clamp((k - C.from) / C.from, 0, 1) : 1;
+      ctx.lineWidth = riverPx(c, k) * u;
+      ctx.stroke(DR[c].over);
+    }
+    ctx.globalAlpha = 1;
     // Ortspunkte
     const bs = bucketScale(b);
     const big = this.navi ? 1.3 : 1;
-    for (const i of vis) {
+    const dots = keep ? [...vis, ...[...keep.places].filter((i) => !vis.has(i))] : vis;
+    for (const i of dots) {
       const p = PLACE_BY_INDEX[i];
       const rr = dotRadius(p, bs) * big * u;
       if (p.x + rr < wx || p.y + rr < wy || p.x - rr > wx + cw / s || p.y - rr > wy + ch / s) continue;
@@ -1200,14 +1426,15 @@ export class MapPainter {
 
   /**
    * Eingebrannte Beschriftung der großen Karte (menuLabels), soweit sie in das Rechteck ragt. at(l, x0, y0) → [x0, y0]
-   * oder null darf einen Kasten verschieben oder weglassen (linke obere Ecke in Bildpunkten der Leinwand).
+   * oder null darf einen Kasten verschieben oder weglassen (linke obere Ecke in Bildpunkten der Leinwand); extra: weitere
+   * Namen (placeLabel).
    */
-  renderLabels(ctx, wx, wy, s, cw, ch, ps, b, dx = 0, dy = 0, at = null) {
+  renderLabels(ctx, wx, wy, s, cw, ch, ps, b, dx = 0, dy = 0, at = null, extra = []) {
     const T = this.T;
     ctx.lineJoin = 'round';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    for (const l of menuLayout(b, measureText).labels) {
+    for (const l of [...menuLayout(b, measureText).labels, ...extra]) {
       let x0 = (l.x - wx) * s + l.dx * ps;
       let y0 = (l.y - wy) * s + l.dy * ps;
       if (x0 > cw || y0 > ch || x0 + l.w * ps < 0 || y0 + l.h * ps < 0) continue;
@@ -1221,15 +1448,15 @@ export class MapPainter {
       else if (l.kind === 'faehre' || l.kind === 'zug' || l.kind === 'flug') drawTransitBadge(ctx, l.kind, l.w / 2, l.h / 2, BADGE_R, T.badge);
       else {
         ctx.font = l.font;
-        ctx.letterSpacing = l.kind === 'country' ? '2px' : l.kind === 'sea' ? '1px' : '0px';
+        ctx.letterSpacing = l.kind === 'country' ? '2px' : l.kind === 'sea' ? '1px' : l.kind === 'land' ? `${l.sp}px` : '0px';
         ctx.textAlign = l.kind === 'place' ? 'left' : 'center';
         const x = l.kind === 'place' ? 1 : l.w / 2;
-        if (l.kind === 'place') {
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = T.halo;
+        if (l.kind === 'place' || l.kind === 'land') {
+          ctx.lineWidth = l.kind === 'land' ? 2.5 : 3;
+          ctx.strokeStyle = l.kind === 'land' ? T.landHalo : T.halo;
           ctx.strokeText(l.text, x, l.h / 2);
         }
-        ctx.fillStyle = l.kind === 'country' ? T.countryText : l.kind === 'sea' ? T.seaText : T.text;
+        ctx.fillStyle = l.kind === 'country' ? T.countryText : l.kind === 'sea' ? T.seaText : l.kind === 'land' ? T.landText : T.text;
         ctx.fillText(l.text, x, l.h / 2);
         ctx.letterSpacing = '0px';
       }
@@ -1244,6 +1471,8 @@ export class MapPainter {
       const R = townKm(p.pop) / kmPerUnit(p.y);
       if (p.x + R < wx || p.y + R < wy || p.x - R > wx + ww || p.y - R > wy + wh) continue;
       if (townKm(p.pop) * k < 2.5) continue;
+      // wo die Landschaft die echte Siedlungsfläche zeigt (landpaint.js), braucht der Ort keinen gedachten Fleck
+      if (coverAt(p.x, p.y, COV).urban > 0.4) continue;
       // leicht unrunder Fleck: zehn Stützpunkte mit festem Zufall je Ort, weich verbunden
       const pts = [];
       for (let j = 0; j < 10; j++) {
@@ -1345,7 +1574,7 @@ export class MapPainter {
     let b = Math.round(bz);
     if (L[0] && Math.abs(bz - L[0].b) < 0.75) b = L[0].b;
     if (J[0] && (!front || J[0].b !== b || !inside(J[0], box, 0))) J[0] = null;
-    if (front && !J[0] && !(L[0] && L[0].b === b && inside(L[0], box, side * 0.07))) J[0] = this.tiltJob(0, box, b, ps, vel);
+    if (front && !J[0] && !(L[0] && !L[0].stale && L[0].b === b && inside(L[0], box, side * 0.07))) J[0] = this.tiltJob(0, box, b, ps, vel);
     // Reserve, nur wenn sie deutlich gröber ist als die Ansicht (sonst bleibt die alte, wie sie ist)
     let rbox = null;
     if (reserve > 0 && reserve < view.scale * 0.7) {
@@ -1353,7 +1582,7 @@ export class MapPainter {
       rbox = [view.x + (box[0] - view.x) * f, view.y + (box[1] - view.y) * f, view.x + (box[2] - view.x) * f, view.y + (box[3] - view.y) * f];
       const br = Math.round(Math.log2(reserve) * 2);
       if (J[1] && (J[1].b !== br || !inside(J[1], rbox, 0))) J[1] = null;
-      if (!J[1] && !(L[1] && L[1].b === br && inside(L[1], rbox, side * f * 0.07))) J[1] = this.tiltJob(1, rbox, br, ps, null);
+      if (!J[1] && !(L[1] && !L[1].stale && L[1].b === br && inside(L[1], rbox, side * f * 0.07))) J[1] = this.tiltJob(1, rbox, br, ps, null);
     } else J[1] = null;
     // Arbeit im Zeitbudget: zuerst die Reserve, wenn sie den Boden nach dem Hinauszoomen noch nicht deckt, sonst vorn;
     // alles in einem Bild nur, wenn gar nichts den Boden deckt
@@ -1496,13 +1725,25 @@ export class MapPainter {
         }
       }
     }
-    // alte Kacheln verwerfen: höchstens gut zwei Bildschirme voll im Speicher
-    const keep = Math.max(24, Math.ceil((i1 - i0 + 3) * (j1 - j0 + 3) * 2.5));
-    if (this.tiles.size > keep + 8) {
-      const old = [...this.tiles].sort((a, c) => a[1].used - c[1].used).slice(0, this.tiles.size - keep);
-      for (const [key] of old) this.tiles.delete(key);
-    }
+    // alte Kacheln verwerfen: gut zwei Bildschirme voll, aber höchstens TILE_BYTES (bei 512er-Kacheln auf einem großen
+    // Bildschirm wären das sonst über 200 MB); das Bild samt Ring bleibt immer
+    const ring = (i1 - i0 + 3) * (j1 - j0 + 3);
+    const keep = Math.max(24, ring, Math.min(Math.ceil(ring * 2.5), Math.floor(TILE_BYTES / (size * size * 4))));
+    if (this.tiles.size > keep + 8) this.trim(keep);
     return done;
+  }
+
+  /**
+   * Kacheln freigeben, bis n übrig sind (die zuletzt gebrauchten bleiben). Die Leinwand einer verworfenen Kachel wird
+   * sofort leer: Safari zählt den Speicher jeder Leinwand gegen eine feste Grenze, bis sie aufgeräumt ist.
+   */
+  trim(n = 0) {
+    if (this.tiles.size <= n) return;
+    const old = [...this.tiles].sort((a, c) => a[1].used - c[1].used).slice(0, this.tiles.size - n);
+    for (const [key, t] of old) {
+      this.tiles.delete(key);
+      t.canvas.width = t.canvas.height = 0;
+    }
   }
   fillGap(ctx, ps, size, b, wx, wy, tw, sx, sy) {
     for (const db of [-1, 1, -2, 2, -3, 3, -4, 4]) {
