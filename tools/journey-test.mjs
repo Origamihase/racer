@@ -432,7 +432,11 @@ function stream(driver, hours, seed, firstRound = false) {
   });
   // (Streams über Stunden: Auch wenn nach einer Folge niemand bietet, geht es weiter – das Ende prüft ansagen-test)
   game.endless = true;
+  // Zufall der Stammgäste, Wetten, Gags und Memes aus der Saat, nicht aus der Uhrzeit: sonst fiele jeder Lauf anders aus
+  game.stammSeed = seed;
   game.start({ upgrades: {}, best: {} });
+  game.gags.reset(seed);
+  game.memes.reset(seed ^ 0x6d3e);
   const p = game.player;
   p.s = trip.s;
   p.x = trip.x;
