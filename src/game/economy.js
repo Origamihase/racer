@@ -426,23 +426,17 @@ export class Economy {
     }
     const S = this.sammel;
     if (S) {
-      C.sammel -= dt * pace;
+      // (für den Streamabbruch zahlen nur Trolle und Unzufriedene, im Chat und im Lurk: je besser die Laune, desto
+      // seltener – bei bester Laune ein Siebtel so oft wie sonst, im Keller anderthalbmal so oft; grumpyPace)
+      C.sammel -= dt * pace * (S.grumpy ? this.grumpyPace() : 1);
       if (C.sammel <= 0) {
         C.sammel = this.rand(...EVERY.sammel);
         const amount = this.pick(SAMMEL_VALUES);
-        // eine Sammlung mit Gegenseite (Streamabbruch): Wer gut gelaunt ist, zahlt lieber fürs Weiterfahren (contraShare)
-        if (S.contra && this.chance(this.contraShare())) {
-          S.against = cent(S.against + amount);
-          const stop = S.against >= S.goal;
-          ev.push({ type: 'sammel', against: true, amount, sum: S.sum, contra: S.against, goal: S.goal, done: false, stopped: stop });
-          if (stop) this.sammel = null;
-        } else {
-          const before = S.sum;
-          S.sum = cent(S.sum + amount);
-          const done = S.sum >= S.goal;
-          ev.push({ type: 'sammel', amount, sum: S.sum, contra: S.against, goal: S.goal, half: before < S.goal / 2 && S.sum >= S.goal / 2 && !done, done });
-          if (done) this.sammel = null;
-        }
+        const before = S.sum;
+        S.sum = cent(S.sum + amount);
+        const done = S.sum >= S.goal;
+        ev.push({ type: 'sammel', amount, sum: S.sum, goal: S.goal, half: before < S.goal / 2 && S.sum >= S.goal / 2 && !done, done });
+        if (done) this.sammel = null;
       }
     }
     return ev;
@@ -774,20 +768,15 @@ export class Economy {
 
   // --- Sammelaktion -------------------------------------------------------------------
   /** Aktions-Bot Claudia eröffnet eine Sammelaktion; die Beiträge kommen dann über update(). */
-  startSammel({ contra = false } = {}) {
-    this.sammel = { goal: this.pick(SAMMEL_GOALS), sum: 0, contra, against: 0 };
+  startSammel({ goal = this.pick(SAMMEL_GOALS), grumpy = false } = {}) {
+    this.sammel = { goal, sum: 0, grumpy };
     this.clock.sammel = this.rand(4, 9);
     return this.sammel.goal;
   }
 
-  /**
-   * Bei einer Sammlung mit Gegenseite (der Streamabbruch, memes.js): so viele der Beiträge gehen an die Gegenseite.
-   * Bei bester Laune will der Chat weiterfahren (fast drei Viertel), im Keller lieber ins Bett (ein Fünftel); bei
-   * neutraler Laune ein gutes Drittel, beim Streamstart (MOOD_START) knapp die Hälfte. Gutes Fahren hält den Stream
-   * so am Leben.
-   */
-  contraShare() {
-    return clamp(0.2 + 0.75 * (this.#mood - 0.3), 0.2, 0.72);
+  /** Wie oft Trolle und Unzufriedene in eine Sammlung zahlen (der Streamabbruch), gegen die übrigen Sammlungen. */
+  grumpyPace() {
+    return 0.15 + 1.35 * (1 - this.#mood);
   }
 
   // --- Challenges ---------------------------------------------------------------------

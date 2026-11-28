@@ -151,21 +151,18 @@ export const WALTE = {
 
 /**
  * Sammelaktion Streamabbruch (Moseltour 13.02.2021: „Technik kaputt, dunkel, kalt, reicht für heute“ füllte die
- * Aktion). Claudia startet sie selten, und nur nach einer langen Fahrt; wird sie voll, endet der Stream liebevoll mit
- * dem Abspann.
+ * Aktion). Claudia startet sie sehr selten, nur nach einer langen Fahrt und höchstens einmal je Stream, mit einem Ziel
+ * weit über den anderen Sammelaktionen (memes.js ABBRUCH_RULE); wird sie voll, endet der Stream liebevoll mit dem
+ * Abspann. Dagegen zahlen kann niemand (Besitzer, 29.11.2026: „Dagegen zahlen soll nicht ins Spiel“).
  */
 export const ABBRUCH = {
   name: 'Streamabbruch',
-  start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel} in {frist} Minuten. Wird sie voll, ist für heute Schluss 🌙 Wer weiterfahren will, zahlt dagegen!',
-  chat: ['Nein, nicht abbrechen! 😭', 'Ich zahl dagegen!', 'Doch, ab ins Bett 😴', 'Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂'],
+  start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel}. Wird sie voll, ist für heute Schluss 🌙',
+  chat: ['Nein, nicht abbrechen! 😭', 'Doch, ab ins Bett 😴', 'Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂', 'Das wird teuer, das schafft ihr nie 😂'],
   voll: 'Die Sammelaktion ist voll: Technik kaputt, dunkel, kalt, reicht für heute. Gute Nacht! 🌙',
   omi: 'Der Chat hat entschieden: Für heute ist Schluss. Danke fürs Zuschauen.',
-  // fällt aus: die Gegenseite war zuerst voll, oder die Frist ist um
-  dagegen: 'Der Chat hat dagegen gezahlt: Kein Streamabbruch, es geht weiter! 🚗',
-  frist: 'Die Zeit ist um, und die Sammelaktion »Streamabbruch« ist nicht voll geworden: Wir fahren weiter! 🚗',
-  toast: '🚗 Kein Streamabbruch: Es geht weiter!',
-  weiter: ['WEITERFAHREN! 🚗', 'Ich wusste es, der Chat lässt dich nicht ins Bett 😂', 'Technik hält durch 💪', 'Noch ein Brunnen! ⛲'],
-  omiWeiter: 'Der Chat will weiterfahren. Die Technik hält durch.',
+  // wer einzahlt (Besitzer, 29.11.2026: „Trolle und unzufriedene Leute im Chat oder im Lurk“); sonst ein Name aus dem Chat
+  zahler: ['Ein Lurker', 'Jemand aus dem Lurk', 'Ein stiller Mitleser', 'Ein Troll', 'Ein unzufriedener Zuschauer', 'Anonym aus dem Lurk'],
 };
 
 /** Countdown-Ampeln mit QR-Code „Grün kaufen“ (Jerewan 24.05.2025: Adams Idee). Der Chat bietet natürlich 5 Cent. */

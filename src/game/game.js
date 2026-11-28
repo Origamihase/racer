@@ -80,7 +80,7 @@ export class Game {
     this.waves = new WaveRule();
     // die Running Gags aus dem Stream des Eigentümers (gags.js): mit eigenem Zufall, damit der Stream sonst gleich verläuft
     this.gags = new StreamGags(this);
-    // die Memes aus Wiki, Medien und Podcast (memes.js): ebenso mit eigenem Zufall; Glücksrad und Streamabbruch nur im
+    // die Memes aus Wiki, Medien und Podcast (memes.js): ebenso mit eigenem Zufall; Glücksrad, Knöllchen und Co. nur im
     // Spiel selbst (main.js setzt memes.live)
     this.memes = new Memes(this);
     // die Stammzuschauer mit Gedächtnis (stamm.js): eigener Zufall, ihr Gedächtnis steht im Spielstand (save.stamm)

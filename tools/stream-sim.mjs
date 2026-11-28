@@ -95,7 +95,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     world: { trip: () => trip, stopping: () => !!arrival.pending, release: () => arrival.reset(), square: () => null, town: () => null },
   });
   game.endless = endless;
-  // live: die Memes, die in Gebote, Geld und das Ende eingreifen (Glücksrad, Streamabbruch, Knöllchen, Wischwasser,
+  // live: die Memes, die in Gebote, Geld und Stimmen eingreifen (Glücksrad, Knöllchen, Wischwasser,
   // Übertragungswagen), wie im Spiel selbst (main.js setzt memes.live)
   game.memes.live = live;
   game.stammSeed = seed; // (Stammgäste: wie die Gags mit der Saat)

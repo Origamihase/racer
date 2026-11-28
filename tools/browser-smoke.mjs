@@ -146,10 +146,11 @@ try {
   await page.evaluate(() => {
     const g = __MA.game;
     const u = g.update;
+    // genau ein Bild wirft (eine feste Zeit reichte auf der langsamen Software-Grafik der CI nicht immer für ein Bild)
     g.update = () => {
+      g.update = u;
       throw new Error('Probe');
     };
-    setTimeout(() => (g.update = u), 600);
   });
   await page.waitForSelector('.errbox', { timeout: 10_000 });
   const kasten = await page.textContent('.errbox');
