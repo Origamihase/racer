@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { smoothstep, clamp, lerp } from '../util.js';
 import { fillet, skin, sweep, ring, pillow, rbox, lathe, tube, place, prep, roundedRect, stitches, v3 } from './parts.js';
 import { tileUV } from './cabinTextures.js';
-import { curve1 } from '../models/loft.js';
+import { loftPoint } from '../models/loft.js';
+import { BODY, L } from '../models/teslaShape.js';
 
 const V3 = THREE.Vector3;
 
@@ -673,22 +674,16 @@ export function buildCabin(S, W) {
 
 // --- Motorhaube -------------------------------------------------------------------------------------
 // Durch den unteren Teil der Frontscheibe sieht man die schwarze Motorhaube bis zu ihrer Kuppe (vom Fahrerauge
-// gut 12° unter der Waagerechten), dahinter beginnt die Straße. Form wie beim Außenmodell (tesla.js: topLine,
-// halfWidth, Querschnitt als Superellipse). Sie beginnt unter dem Scheibenfuß und liegt weiter weg als die
+// gut 12° unter der Waagerechten), dahinter beginnt die Straße. Form genau wie beim Außenmodell (teslaShape.js: dieselbe
+// Seitenlinie, Breite und Mulde zwischen den Kotflügeln). Sie beginnt unter dem Scheibenfuß und liegt weiter weg als die
 // Wischer samt ihrer Leiste auf dem Glas.
-const HOOD_TOP = curve1([[-2.345, 0.5], [-2.315, 0.56], [-2.245, 0.625], [-2.145, 0.675], [-1.895, 0.73], [-1.545, 0.79], [-1.145, 0.86], [-0.9, 0.886]]);
-const HOOD_HALF = curve1([[-2.345, 0.6], [-2.265, 0.77], [-2.095, 0.86], [-1.745, 0.905], [-1.145, 0.925], [-0.9, 0.925]]);
-const HOOD_N = 4.6;
+// Unterkante 0,25 statt des echten Unterbodens (man sieht nur die Oberseite); der Rest ist dieselbe Loft-Beschreibung
+const HOOD = { ...BODY, b: () => 0.25, bx: null };
+const _hp = new THREE.Vector3();
 
 function hoodPoint(z, phi) {
-  const e = 2 / HOOD_N;
-  const c = Math.cos(phi);
-  const s = Math.sin(phi);
-  const X = Math.sign(c) * Math.abs(c) ** e;
-  const Y = Math.sign(s) * Math.abs(s) ** e;
-  const b = 0.25;
-  const t = HOOD_TOP(z);
-  return v3(X * HOOD_HALF(z) * lerp(1, 0.9, Math.max(0, Y)), b + ((Y + 1) / 2) * (t - b), z);
+  loftPoint(HOOD, z + L / 2, phi, _hp);
+  return v3(_hp.x, _hp.y, _hp.z);
 }
 
 export function buildHood(S) {
