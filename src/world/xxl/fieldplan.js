@@ -24,7 +24,7 @@ export const CROPS = [
 const CROP_W = CROPS.reduce((s, c) => s + c.w, 0);
 
 /** Maße: near (Abstand vom Rand des Straßenbands bis zum Feld), depth (Tiefe quer), len (Länge längs), rain (Rain). */
-export const FIELD = { near: [5, 9], depth: [45, 110], len: [55, 150], rain: [2.2, 4.5], minRun: 50, ends: 220, bridge: 60, band: 30 };
+export const FIELD = { near: [5, 9], depth: [45, 110], len: [55, 150], rain: [2.2, 4.5], minRun: 50, ends: 220, bridge: 25, band: 30 };
 /** Nur an Landstraßen und Zubringern (an Autobahn, Rampen und in Orten liegt anderes am Rand). */
 const KINDS = new Set(['land', 'zub']);
 
@@ -48,7 +48,7 @@ export function fieldsOf(sec) {
   if (c && KINDS.has(base.kind)) {
     // frei bleiben: die Enden des Abschnitts (Knoten, Stummel, Ortstafeln), Brücken und Flüsse neben der Straße
     const free = [[-Infinity, base.s0 + FIELD.ends, 0], [base.s1 - FIELD.ends, Infinity, 0]];
-    for (const b of bridgesOf(base)) free.push([b.c0 - FIELD.bridge, b.c1 + FIELD.bridge, 0]);
+    for (const b of bridgesOf(base)) free.push([b.e0 - FIELD.bridge, b.e1 + FIELD.bridge, 0]);
     for (const b of bandsOf(base)) free.push([b.c0 - FIELD.band, b.c1 + FIELD.band, b.sg]);
     const clear = (side, a, b) => free.every(([f0, f1, sg]) => (sg && sg !== side) || b <= f0 || a >= f1);
     for (const [side, runs] of [[-1, c.left], [1, c.right]]) {

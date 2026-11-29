@@ -11,7 +11,7 @@ import { places, nodes, edges, roads, project, distKm } from './graph.js';
 import { Q, LAND, PATCHES, REGIONS, COUNTRIES, SEAS } from './land.js';
 import { FONT, drawShield, drawTransitBadge } from './symbols.js';
 import { Warp } from './warp.js';
-import { waterData, WATER_CLASS } from './water.js';
+import { waterData, WATER_CLASS, WATER_RANK, DRAW_KEYS, drawKey } from './water.js';
 import { makeDisplacer, overRuns } from './waterdraw.js';
 import { paintLandscape } from './landpaint.js';
 import { coverAt } from './landscape.js';
@@ -801,6 +801,7 @@ export function badgeTotals() {
 export const THEMES = {
   light: {
     sea: '#a9d3ec', shallow: '#b9dcf0', shallow2: '#c9e5f4', land: '#ebe8e1', coast: '#bdb3a2', town: '#efdccd',
+    river: '#5e9fd3', lakeEdge: '#7fb4de',
     townEdge: '#e0c2ae', border: '#9a86a6', borderUnder: 'rgba(154,134,166,0.2)',
     tints: ['#f6e4c8', '#dfebcf', '#f2dbe0', '#e3def0', '#f2ecc6'],
     road: '#ffffff', roadCase: '#cdc5b8', hwy: '#ffd36a', hwyCase: '#d9a640', ferry: '#4d86c6', rail: '#6d7078',
@@ -811,6 +812,7 @@ export const THEMES = {
   },
   dark: {
     sea: '#1d3550', shallow: '#21405f', shallow2: '#254869', land: '#26282c', coast: '#41464e', town: '#3a3533',
+    river: '#3f78ad', lakeEdge: '#336592',
     townEdge: '#4a423d', border: '#8a7896', borderUnder: 'rgba(138,120,150,0.22)',
     tints: ['#34302a', '#2b322b', '#342d31', '#2e2c36', '#33322a'],
     road: '#4a4e55', roadCase: '#2c2e33', hwy: '#9c7b30', hwyCase: '#664f1f', ferry: '#5d8cc4', rail: '#8a8e96',
@@ -1029,10 +1031,41 @@ function waterGeo() {
   WATERGEO = { lakes };
   return WATERGEO;
 }
-/** Breite eines Flusses der Klasse c auf der Karte (Bildpunkte) bei k Bildpunkten je km: nah so breit wie in echt. */
-export function riverPx(c, k) {
-  const C = WATER_CLASS[c];
-  return Math.max(C.px[0] + (C.px[1] - C.px[0]) * clamp(Math.log2(k / Math.max(C.from, 0.1)) / 5, 0, 1), C.km * k);
+/**
+ * Breite eines Flusses der Zeichengruppe g (water.js drawKey: Rang und Klasse) auf der Karte (Bildpunkte) bei k
+ * Bildpunkten je km: nach seinem Rang, nah so breit wie in echt (nach seiner Klasse, wie das Wasser der Welt).
+ */
+export function riverPx(g, k, navi = false) {
+  const C = WATER_RANK[Math.floor(g / 3)];
+  const px = C.px[0] + (C.px[1] - C.px[0]) * clamp(Math.log2(k / Math.max(C.from, 0.1)) / 5, 0, 1);
+  return Math.max(px * (navi ? RIVER_NAVI : 1), WATER_CLASS[g % 3].km * k);
+}
+/** Im Navi (schräg, verkleinert auf dem Mittelbildschirm) sind die Flüsse so viel kräftiger, wie die Straßen auch. */
+export const RIVER_NAVI = 1.35;
+/**
+ * Farbe eines Flusses von w Bildpunkten Breite: schmal im kräftigen Blau der Flüsse (T.river), breit (nah, so breit
+ * wie in echt) im Blau der Seen und des Meeres wie das Wasser unter den Brücken im Navi; dazu, wie kräftig sein Ufer
+ * (T.lakeEdge) zu sehen ist (0 – 1).
+ */
+const RIVER_TINT = new Map();
+export function riverColor(T, w) {
+  const t = clamp((w - 3) / 4, 0, 1);
+  const key = T.river + T.sea + Math.round(t * 16);
+  let c = RIVER_TINT.get(key);
+  if (!c) {
+    const a = parseInt(T.river.slice(1), 16);
+    const b = parseInt(T.sea.slice(1), 16);
+    const f = Math.round(t * 16) / 16;
+    const ch = (sh) => Math.round(((a >> sh) & 255) * (1 - f) + ((b >> sh) & 255) * f);
+    c = `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+    RIVER_TINT.set(key, c);
+  }
+  return { col: c, edge: t };
+}
+/** Deckkraft der Flüsse vom Rang der Zeichengruppe g bei k Bildpunkten je km (0: noch nicht gezeichnet). */
+export function riverAlpha(g, k) {
+  const C = WATER_RANK[Math.floor(g / 3)];
+  return C.from > 0 ? clamp((k - C.from) / C.from, 0, 1) : 1;
 }
 /** Ganze Breite des Strichs einer Straße (mit Rand) wie in renderStatic, in Bildpunkten. */
 function roadStroke(kind, k, navi) {
@@ -1054,7 +1087,7 @@ function roadLines() {
 }
 /** Die Flüsse von water.js in Stücken (Rechtecke zum Zuschneiden), einmal. */
 function riverChunks() {
-  if (!RIVERCHUNKS) RIVERCHUNKS = waterData().rivers.map((r) => Object.assign(chunked(r.pts), { cls: r.cls, river: r.i }));
+  if (!RIVERCHUNKS) RIVERCHUNKS = waterData().rivers.map((r) => Object.assign(chunked(r.pts), { key: drawKey(r), river: r.i }));
   return RIVERCHUNKS;
 }
 /**
@@ -1083,7 +1116,7 @@ function displacerFor(css, b, navi) {
     return { pts: l.pts, w: on ? roadStroke(l.kind, k, navi) : 0 };
   });
   roads.lines = lines;
-  hit = { D: makeDisplacer(roads, cs, (c, y) => riverPx(c, kAt(y))), done: new Map(), roads, css: cs, kAt };
+  hit = { D: makeDisplacer(roads, cs, (c, y) => riverPx(c, kAt(y), navi)), done: new Map(), roads, css: cs, kAt };
   DISPLACED.set(key, hit);
   if (DISPLACED.size > 12) DISPLACED.delete(DISPLACED.keys().next().value);
   return hit;
@@ -1097,7 +1130,7 @@ function displacedChunk(X, R, ci) {
   // mit je einem Stück davor und danach rechnen: die Mitte ist dann dieselbe wie am ganzen Fluss
   const a = C[Math.max(0, ci - 1)].i0;
   const z = C[Math.min(C.length - 1, ci + 1)].i1;
-  const res = X.D.run(R.pts.subarray(a * 2, z * 2 + 2), R.cls);
+  const res = X.D.run(R.pts.subarray(a * 2, z * 2 + 2), R.key);
   const s0 = res.orig[C[ci].i0 - a];
   const s1 = res.orig[C[ci].i1 - a];
   c = { pts: res.pts.slice(s0 * 2, s1 * 2 + 2), over: res.over ? res.over.slice(s0, s1 + 1) : null };
@@ -1108,15 +1141,15 @@ function displacedChunk(X, R, ci) {
 export const RIVER_DRAW = { displacerFor, displacedChunk, riverChunks };
 
 /**
- * Die Flüsse der Klasse cls im Rechteck r, neben die Straßen dieses Maßstabs gerückt: Pfad darunter (under) und Pfad
- * der Läufe, die über den Straßen liegen (over, zwischen zwei Uferstraßen; waterdraw.js).
+ * Die Flüsse der Zeichengruppe key (water.js drawKey) im Rechteck r, neben die Straßen dieses Maßstabs gerückt: Pfad
+ * darunter (under) und Pfad der Läufe, die über den Straßen liegen (over, zwischen zwei Uferstraßen; waterdraw.js).
  */
-export function displacedRiverPaths(css, b, navi, cls, r) {
+export function displacedRiverPaths(css, b, navi, key, r) {
   const X = displacerFor(css, b, navi);
   const under = new Path2D();
   const over = new Path2D();
   for (const R of riverChunks()) {
-    if (R.cls !== cls || isOut(R.box, r[0], r[1], r[2], r[3])) continue;
+    if (R.key !== key || isOut(R.box, r[0], r[1], r[2], r[3])) continue;
     let open = false;
     R.chunks.forEach((ch, ci) => {
       if (isOut(ch.box, r[0], r[1], r[2], r[3])) {
@@ -1310,7 +1343,7 @@ export class MapPainter {
     paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, this.theme, kmPerUnit(wy + ch / s / 2), this.navi);
     ctx.setTransform(s, 0, 0, s, dx - wx * s, dy - wy * s);
     if (k >= 1.5) this.renderTowns(ctx, wx, wy, cw / s, ch / s, k, u);
-    // Flüsse und Seen der ganzen Karte (water.js): je Klasse ab ihrem Maßstab, nah so breit wie in echt
+    // Flüsse und Seen der ganzen Karte (water.js): je Rang ab seinem Maßstab, nah so breit wie in echt
     // Grenzen unter dem Wasser: Wo ein Fluss die Grenze ist (Oberrhein, Hochrhein, Inn, Oder, Neiße), bleibt er zu
     // sehen, und das Band der Grenze liegt zu beiden Seiten
     ctx.strokeStyle = T.borderUnder;
@@ -1322,18 +1355,38 @@ export class MapPainter {
     strokeDashed(ctx, G.borders, r);
     ctx.setLineDash([]);
     const WG = waterGeo();
+    const lakes = landPath(WG.lakes, r[0], r[1], r[2], r[3]);
     ctx.fillStyle = T.sea;
-    ctx.fill(landPath(WG.lakes, r[0], r[1], r[2], r[3]), 'nonzero');
-    ctx.strokeStyle = T.sea;
-    // die Flüsse so weit neben den gezeichneten Straßen, dass sie bei diesem Maßstab zu sehen sind (waterdraw.js)
-    const DR = WATER_CLASS.map((C, c) => (k < C.from ? null : displacedRiverPaths(css, b, this.navi, c, r)));
-    for (let c = WATER_CLASS.length - 1; c >= 0; c--) {
-      const C = WATER_CLASS[c];
-      if (!DR[c]) continue;
-      ctx.globalAlpha = C.from > 0 ? clamp((k - C.from) / C.from, 0, 1) : 1;
-      ctx.lineWidth = riverPx(c, k) * u;
-      ctx.stroke(DR[c].under);
-    }
+    ctx.fill(lakes, 'nonzero');
+    // Ufer der Seen fein im Blau der Flüsse: Flüsse, die in einen See münden, laufen an seinem Rand weiter
+    ctx.strokeStyle = T.lakeEdge;
+    ctx.lineWidth = clamp(0.5 + 0.2 * Math.log2(k * 2), 0.5, 1) * u;
+    ctx.stroke(lakes);
+    // die Flüsse so weit neben den gezeichneten Straßen, dass sie bei diesem Maßstab zu sehen sind (waterdraw.js);
+    // die kleinen zuerst, Ströme obenauf; breite erst alle mit Ufer, dann das Wasser (Mündungen ohne Ufer quer)
+    const DR = [];
+    for (let g = 0; g < DRAW_KEYS; g++) DR.push(riverAlpha(g, k) > 0 ? displacedRiverPaths(css, b, this.navi, g, r) : null);
+    const strokeRivers = (part) => {
+      for (let g = DRAW_KEYS - 1; g >= 0; g--) {
+        if (!DR[g]) continue;
+        const w = riverPx(g, k, this.navi);
+        const { edge } = riverColor(T, w);
+        if (!(edge > 0)) continue;
+        ctx.globalAlpha = riverAlpha(g, k) * edge;
+        ctx.strokeStyle = T.lakeEdge;
+        ctx.lineWidth = (w + 1.2) * u;
+        ctx.stroke(DR[g][part]);
+      }
+      for (let g = DRAW_KEYS - 1; g >= 0; g--) {
+        if (!DR[g]) continue;
+        const w = riverPx(g, k, this.navi);
+        ctx.globalAlpha = riverAlpha(g, k);
+        ctx.strokeStyle = riverColor(T, w).col;
+        ctx.lineWidth = w * u;
+        ctx.stroke(DR[g][part]);
+      }
+    };
+    strokeRivers('under');
     ctx.globalAlpha = 1;
     ctx.restore();
     ctx.strokeStyle = T.coast;
@@ -1392,14 +1445,7 @@ export class MapPainter {
       ctx.stroke(ab);
     }
     // Flussläufe, die bei diesem Maßstab nicht neben die Straßen passen (zwischen zwei Uferstraßen): über ihnen
-    ctx.strokeStyle = T.sea;
-    for (let c = WATER_CLASS.length - 1; c >= 0; c--) {
-      const C = WATER_CLASS[c];
-      if (!DR[c]) continue;
-      ctx.globalAlpha = C.from > 0 ? clamp((k - C.from) / C.from, 0, 1) : 1;
-      ctx.lineWidth = riverPx(c, k) * u;
-      ctx.stroke(DR[c].over);
-    }
+    strokeRivers('over');
     ctx.globalAlpha = 1;
     // Ortspunkte
     const bs = bucketScale(b);

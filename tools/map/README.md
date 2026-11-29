@@ -277,6 +277,47 @@ Der ganze Lauf (wiederholbar, ausgehend vom Netz ohne Rasthöfe):
 - Orte und Namen der Rasthöfe: GeoNames (CC BY 4.0)
 - Wald, Siedlungen, Äcker, Fels und Eis: ESA WorldCover 2021 v200 (CC BY 4.0): © ESA WorldCover project 2021 /
   Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+- Flüsse in Europa: OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), über Overture Maps; `src/map/water-data.js`
+  ist eine daraus abgeleitete Datenbank und steht damit unter der Open Database License
+  (https://opendatacommons.org/licenses/odbl/). Seen und die Flüsse außerhalb Europas: Natural Earth (gemeinfrei)
+
+## Flüsse und Seen (`wasser.mjs` → `src/map/water-data.js`)
+
+Das Wasser der großen Karte, des Navis und der Welt (Brücken, Flussbänder neben der Straße) ist eine Wahrheit:
+Was die Karte als Flussquerung zeigt, ist in der Welt eine Brücke, und umgekehrt (`src/map/crossings.js`,
+`riverside.js`).
+
+    python3 -I tools/map/quelle/osm-fluesse.py --arbeit <Arbeitsordner>     # → <Arbeitsordner>/osm-fluesse.geojson
+    node tools/map/wasser.mjs <Natural-Earth-Ordner> <Arbeitsordner>/osm-fluesse.geojson [--stats]
+
+- **Flüsse in Europa** aus OpenStreetMap, gelesen aus Overture Maps (Thema base/water, GeoParquet auf S3, öffentlich;
+  `pyarrow` und `numpy`, `Pillow` für den Weg durch Seen). `osm-fluesse.py` liest waterway=river (und Kanäle als
+  Verbinder) aus ganz Europa (rund 7 GB, gut 5 Minuten, zwischengespeichert in `osm-wege.pkl`), dazu die benannten
+  waterway=stream (noch einmal so viel, `osm-baeche.pkl`: der Rhin, die Baunach, die Wern sind in OSM ganz oder zum
+  Teil Bäche), setzt die Wege jedes Flusses über Namen und gemeinsame Enden zusammen, schließt Lücken (über andere
+  Flusswege und Kanäle, höchstens 1 km auf einem Fluss anderen Namens; durch Wasserflächen wie die Havelseen, kurze
+  gerade), nimmt den Hauptlauf und lässt Altarme weg. Deutsche Namen, wo OpenStreetMap name:de führt; Kyrillisch und
+  Griechisch in Umschrift. Ein ganzer Lauf dauert gut 40 Minuten; `--weiter` rechnet ab den gespeicherten Läufen
+  (`osm-laeufe.pkl`) nur den letzten Schritt neu. Die Natural-Earth-Ergänzung, die vorher die kleineren Flüsse lieferte, kannte nur
+  Stücke (Nahe 31 statt 125 km, Aller 105 statt 260 km, Havel, Lech, Altmühl gar nicht).
+- **Auswahl** (`wasser.mjs`): in Europa jeder Fluss ab 150 km Länge, ab 45 km, wenn er dem Straßennetz näher als
+  60 km kommt; kleine Flüsse nur bis 100 km ums Netz. Klasse (Strom, Fluss, kleiner Fluss: Breite unter den Brücken
+  und ganz nah auf der Karte) wie bisher nach dem Rang der Natural-Earth-Linie, an der der Fluss zur Hälfte liegt.
+  Rang auf der Karte (wann und wie kräftig er erscheint, `water.js` WATER_RANK) wie in einem Straßenatlas nach Klasse
+  und Länge: Ströme immer, Flüsse und alle ab 200 km (Neckar, Saale, Havel, Isar) schon in der Übersicht, ab 100 km
+  näher, die übrigen erst nah. Flüsse enden am Ufer der Seen der Karte. Vereinfacht auf 0,12 km bis 3 km ums Netz
+  (dort sitzen Brücken und Uferbänder), 0,5 km bis 25 km, sonst 1,2 km: `water-data.js` 423 kB (gzip 291 kB).
+- **Uferstraßen** (`ufer.py`, netz.json "ufer"): B9, B42 und die Etappe am Hochrhein laufen 0,4 km neben der
+  Rheinlinie von Natural Earth, und die liegt im Rheingau bis 1,5 km nördlich des echten Stroms. Wie im Abgleich
+  rückt das Wasser, nie die Straße: wo der Rhein neben einer Uferstraße läuft (bis 2,5 km weit, höchstens 30° schräg),
+  kommt er 0,4 km neben sie auf ihr Ufer, an den Grenzen sanft auslaufend; zwischen B9 und B42 im Mittelrheintal
+  bleibt er, wo er ist. Zuflüsse, die am alten Lauf enden, reichen bis zum neuen. Ein neuer Lauf von `verlauf.py` mit
+  dem Rhein aus OpenStreetMap in `ufer.py` machte das überflüssig.
+- **Seen** und die Flüsse in den USA und Japan aus Natural Earth (`ne_10m_lakes`, `ne_10m_lakes_europe`,
+  `ne_10m_rivers_lake_centerlines`, `ne_10m_rivers_europe` für deutsche Namen; GeoJSON aus
+  github.com/nvkelso/natural-earth-vector).
+- Danach der Abgleich mit dem Straßennetz (`wasser-netz.mjs`: Wasser, das nur über vereinfachte Straßen pendelt,
+  rückt beiseite; Knoten bleiben 1,1 km, Orte 0,4 km weit trocken) und das Packen.
 
 ## Landschaft (`landschaft.mjs` → `src/map/landscape-data.js`)
 

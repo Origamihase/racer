@@ -201,6 +201,10 @@ const RIDES = [
   ['Innsbruck', 'Rattenberg'], // Inn an der A12
   ['Hanau', 'Würzburg'], // Main an der A3
   ['Lörrach', 'Büsingen am Hochrhein'], // Hochrhein
+  // seit den Flüssen aus OpenStreetMap: Uferstraßen in Flusstälern, die Natural Earth zu grob zeigte
+  ['Hameln', 'Beverungen'], // Weser an der B83
+  ['Wetzlar', 'Marburg'], // Lahn von Gießen an
+  ['Landsberg am Lech', 'Schwangau'], // Lech
 ];
 for (const [a, b] of RIDES) drive(node(a), byName(b), `${a} → ${b}`);
 

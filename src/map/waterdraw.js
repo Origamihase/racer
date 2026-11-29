@@ -15,6 +15,8 @@
 //
 // Kartenkoordinaten wie project() in graph.js; Abstände der Rechnung in Karteneinheiten, Breiten in Bildpunkten.
 
+import { drawKey } from './water.js';
+
 /** Luft zwischen Straßenrand und Fluss (Bildpunkte) und so weit (Vielfache des Abstands) blendet eine Kreuzung aus. */
 export const DISPLACE = { gap: 1, taper: [1.2, 3], step: 0.5, smooth: 2, rounds: 5 };
 
@@ -76,8 +78,9 @@ class SegGrid {
 
 /**
  * Verdränger für einen Maßstab: roads = [{ pts: Float64Array [x, y, …], w }] die gezeichneten Straßen mit der ganzen
- * Breite ihres Strichs w (Bildpunkte, mit Rand), css = Bildpunkte je Karteneinheit, riverPx(cls, y) = Breite eines
- * Flusses in Bildpunkten in der Kartenhöhe y. Liefert run(pts, cls) → { pts, over, orig }: der verdrängte Linienzug
+ * Breite ihres Strichs w (Bildpunkte, mit Rand), css = Bildpunkte je Karteneinheit, riverPx(key, y) = Breite eines
+ * Flusses der Zeichengruppe key (water.js drawKey) in Bildpunkten in der Kartenhöhe y. Liefert run(pts, key) →
+ * { pts, over, orig }: der verdrängte Linienzug
  * (nahe an Straßen dichter geteilt), je Punkt 1, wo er über den Straßen zu zeichnen ist (oder null), und je Punkt
  * des alten Linienzugs seine Nummer im neuen. Die Rechnung ist örtlich: Ein Ausschnitt des Flusses gibt in seiner
  * Mitte dieselben Punkte wie der ganze Fluss (mapview.js rechnet nur, was ein Bild braucht).
@@ -97,9 +100,9 @@ export function makeDisplacer(roads, css, riverPx, opt = {}) {
   const ids = [];
   return {
     u,
-    run: (pts, cls) => {
+    run: (pts, key) => {
       grid.W = W;
-      return displaceOne(pts, (y) => riverPx(cls, y), wMax, grid, u, O, seen, ids);
+      return displaceOne(pts, (y) => riverPx(key, y), wMax, grid, u, O, seen, ids);
     },
   };
 }
@@ -123,7 +126,7 @@ function gridOf(roads) {
 /** Alle Flüsse auf einmal (für die Prüfungen): je Fluss { pts, over, orig }. */
 export function displaceRivers(rivers, roads, css, riverPx, opt = {}) {
   const D = makeDisplacer(roads, css, riverPx, opt);
-  return rivers.map((r) => D.run(r.pts, r.cls));
+  return rivers.map((r) => D.run(r.pts, drawKey(r)));
 }
 
 function displaceOne(P0, rpAt, wMax, grid, u, O, seen, ids) {

@@ -2,8 +2,8 @@
 // der Wagen über eine Brücke – Fluss, Ufer und Brücke stehen an der Stelle, die bridgeplan.js festlegt. Die Straße
 // selbst bleibt, wie Road (Autobahn) und roadkit (alles andere) sie bauen; die Brücke ist alles darunter und daneben:
 // Kappen aus Beton mit Geländer statt der Bankette, die Ansichtsfläche des Überbaus, seine Untersicht, Widerlager mit
-// Flügelwänden, Pfeiler im Wasser. Dazu das Wasser und die Böschungen bis in den Dunst und ein Loch im Boden der
-// Welt darüber (ground.js setHoles).
+// Flügelwänden, Pfeiler im Wasser, davor und dahinter die Böschungen des Damms durch die Aue (bridgeplan.js). Dazu das
+// Wasser, die Böschungen und die Aue bis in den Dunst und ein Loch im Boden der Welt darüber (ground.js setHoles).
 //
 // Jede Brücke hängt in der Spur ihres Rahmens (frames.js) bei z = −sc und hat nur kleine Koordinaten. Ihr Wasser
 // reicht quer weit über die Straße hinaus (BRIDGE.reach); liegt dort eine andere Straße der Welt (ein Abzweig, die
@@ -18,8 +18,8 @@ import { Bau, compose, mix, textPanel, fitFont } from '../kit/citycore.js';
 import { riverWater } from '../kit/river.js';
 import { ONCOMING } from '../road.js';
 import { meadowTexture, GROUND_Y, HOLES } from './ground.js';
-import { VIS } from './roadkit.js';
-import { bridgesOf, DECK, terrainAt } from './bridgeplan.js';
+import { VIS, VERGE } from './roadkit.js';
+import { bridgesOf, DECK, terrainAt, profileOf } from './bridgeplan.js';
 
 export { bridgesOf, bridgeCuts, inWater, DECK } from './bridgeplan.js';
 
@@ -27,10 +27,24 @@ const CONCRETE = 0xc4c0b7;
 const CAP_TOP = 0xd3d0c9;
 const UNDER = 0x9c988f;
 const PIER = 0xb3ada2;
-const STEEL = [0x4e7a5f, 0x56708a, 0x7b8086, 0x6f6a5f];
+// Anstrich der Geländer: blaugrau, anthrazit, grau, taubenblau – kein Grün, das vor Wiese und Wald verschwände
+const STEEL = [0x56708a, 0x48525c, 0x737a82, 0x4d6f8f];
 const MUD = [0.5, 0.45, 0.36];
+// Auwiese: satter und dunkler als das Land ringsum, so liegt der Fluss als Band in der Landschaft
+const AUE_TINT = [0.8, 0.9, 0.78];
+/** Farbe der Böschung bei D: Schlamm am Wasser, oben Auwiese, zum Rand der Aue die Wiese des Bodens. */
+const mudAt = (b, D) => {
+  const a = Math.abs(D);
+  const t = Math.min(1, Math.max(0, (a - b.half) / b.bank));
+  const u = b.aue ? Math.min(1, Math.max(0, (a - b.half - b.bank) / b.aue)) : 1;
+  const top = AUE_TINT.map((v) => v + (1 - v) * u * u);
+  const k = t * t;
+  return [0, 1, 2].map((i) => MUD[i] + (top[i] - MUD[i]) * k);
+};
 // Stützstellen des Wassers längs des Flusses je Seite (Meter von der Straße): an ihnen endet es, wenn es muss
 const STATIONS = [0, 34, 70, 110, 160, 230, 320, 440, 600, 800, 1050, 1300, BRIDGE.reach];
+// so weit innerhalb des Rands der Aue endet das Loch im Boden (dort liegt die Aue weniger als 1 cm tiefer)
+const HOLE_IN = 1.5;
 // so viel Abstand hält das Wasser von einer fremden Straße (ihr halber Querschnitt und Luft)
 const CLEAR = 46;
 // Teilung der langen Teile längs der Straße (m): die Krümmung (curve.js) biegt nur Ecken, ein Streifen von Ende zu Ende
@@ -45,15 +59,80 @@ const cuts = (a, b) => {
 // Orts, world.js mergeHoles); weitere bleiben zu (reachOf: null)
 export const MAX_HOLES = HOLES - 1;
 
-/** Querschnitt der Straße an der Brücke b (Abschnittsart kind, Profil profile): Asphaltränder, Kappen, Mittelstreifen. */
+// Damm in der Aue: hinter dem Bankett ein ebener Streifen (dort stehen Tafeln und Pfosten), dann die Böschung
+const BERM = 1.6;
+const DAM_SLOPE = 1.6; // waagerecht je Meter Höhe
+/**
+ * Querschnitt der Straße an der Brücke b (Abschnittsart kind, Profil profile): Asphaltränder, Kappen, Mittelstreifen,
+ * vL/vR: dort beginnt neben dem Bankett die Böschung des Damms.
+ */
 function crossOf(b, profile) {
   if (b.kind === 'ab') {
     const eR = ROAD.right;
     const eL = ONCOMING(ROAD.right);
-    return { eL, eR, xL: eL - DECK.capAb, xR: eR + DECK.capAb, median: [ONCOMING(ROAD.left), ROAD.left], ab: true };
+    return { eL, eR, xL: eL - DECK.capAb, xR: eR + DECK.capAb, vL: eL - VERGE - BERM, vR: eR + VERGE + BERM, median: [ONCOMING(ROAD.left), ROAD.left], ab: true };
   }
   const V = VIS[profile] || VIS.land;
-  return { eL: V.aL, eR: V.aR, xL: V.aL - DECK.cap, xR: V.aR + DECK.cap, median: null, ab: false };
+  const v = V.verge || VERGE;
+  return { eL: V.aL, eR: V.aR, xL: V.aL - DECK.cap, xR: V.aR + DECK.cap, vL: V.aL - v - BERM, vR: V.aR + v + BERM, median: null, ab: false };
+}
+
+/**
+ * Fuß der Dammböschung der Seite sg (+1 rechts) in der Zeile z (Ortskoordinaten der Brücke): wo die Böschung von vX
+ * (Höhe −0,04) mit DAM_SLOPE die Aue trifft. [x, y] oder null, wo die Aue nicht mehr tiefer liegt.
+ */
+function damFoot(b, sg, vX, z) {
+  const DofZ = (x) => -z * b.cos - x * b.sin;
+  let x = vX;
+  let y = terrainAt(b, DofZ(x));
+  if (y > -0.06) return null;
+  for (let k = 0; k < 4; k++) {
+    x = vX + sg * DAM_SLOPE * (-0.04 - y);
+    y = terrainAt(b, DofZ(x));
+  }
+  return [x, y];
+}
+
+/**
+ * Dammböschungen der Straße in der Aue (vor und hinter den Kappen, je Seite): Zeilen quer zur Straße im Abstand STEP,
+ * vom Rand der Kappe unter dem Bankett über den ebenen Streifen bis unter die Aue. Gras wie die Böschungen.
+ */
+function damGeo(b, X) {
+  const pos = [];
+  const col = [];
+  const uv = [];
+  const idx = [];
+  const L = b.sc - b.c0;
+  const E = b.sc - b.e0;
+  for (const zs of [1, -1]) {
+    for (const [sg, x0, vX] of [[1, X.xR, X.vR], [-1, X.xL, X.vL]]) {
+      let prev = -1;
+      for (const za of cuts(L, E)) {
+        const z = zs * za;
+        const foot = damFoot(b, sg, vX, z);
+        const i0 = pos.length / 3;
+        const row = foot
+          ? [[x0, -0.04], [vX, -0.04], [foot[0], foot[1]], [foot[0] + sg * 2, foot[1] - 0.25]]
+          : [[x0, -0.04], [vX, -0.04], [vX + sg * 0.5, -0.06], [vX + sg * 2.5, -0.3]];
+        for (const [x, y] of row) {
+          pos.push(x, y, z);
+          col.push(1, 1, 1);
+          uv.push(x / 7, -z / 7);
+        }
+        if (prev >= 0) for (let j = 0; j < 3; j++) idx.push(prev + j, i0 + j, prev + j + 1, prev + j + 1, i0 + j, i0 + j + 1);
+        prev = i0;
+        if (!foot) break;
+      }
+    }
+  }
+  orient(pos, idx, 1);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
 /** Viereck mit Vorderseite nach n (der Umlauf wird danach gerichtet). */
@@ -104,7 +183,7 @@ function structure(b, X) {
 
   // --- Ansichtsfläche (außen): über dem Wasser bis zur Untersicht, an den Flügelwänden bis in die Böschung ----------
   const Dab = b.abut;
-  const slope = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => b.half + t * b.bank);
+  const slope = profileOf(b).map((f) => b.half + f * (b.edge - b.half));
   for (const [x, side] of [[X.xR, 1], [X.xL, -1]]) {
     const Dfar = DofZ(x, -L);
     const Dnear = DofZ(x, L);
@@ -127,6 +206,17 @@ function structure(b, X) {
       quadTo(F, [xo, capH - 0.32, za], [xo, capH - 0.32, zb], [xo, capH + 0.06, zb], [xo, capH + 0.06, za], [side, 0, 0], CAP_TOP);
       quadTo(F, [x, capH + 0.06, za], [xo, capH + 0.06, za], [xo, capH + 0.06, zb], [x, capH + 0.06, zb], UP, CAP_TOP);
       quadTo(F, [x, capH - 0.32, za], [xo, capH - 0.32, za], [xo, capH - 0.32, zb], [x, capH - 0.32, zb], DOWN, CONCRETE, { k: 0.8 });
+    }
+  }
+
+  // Stirn der Flügelwand am Ende der Kappen: schließt unter dem Bankett bis zum Fuß des Damms (zum Wasser hin)
+  for (const zs of [1, -1]) {
+    for (const [sg, x0, vX] of [[1, X.xR, X.vR], [-1, X.xL, X.vL]]) {
+      const z = zs * L;
+      const foot = damFoot(b, sg, vX, z);
+      if (!foot) continue;
+      const yb = terrainAt(b, DofZ(x0, z)) - 0.45;
+      quadTo(F, [x0, -0.04, z], [vX, -0.04, z], [foot[0], foot[1] - 0.3, z], [x0, yb, z], [0, 0, -zs], CONCRETE, { k: 0.9 });
     }
   }
 
@@ -175,11 +265,13 @@ function structure(b, X) {
 
   // --- Geländer an den Kappen, Schutzplanke an der Landstraße ---------------------------------------------------
   {
-    const h = 1.05;
+    // kräftig genug, dass man es aus dem Wagen schon 100 m vorher sieht: dicke Pfosten, breiter Handlauf, Füllstäbe
+    // über die ganze Höhe
+    const h = 1.1;
     const zA = L - 0.4;
     const zB = -L + 0.4;
     const len = zA - zB;
-    const n = Math.max(2, Math.round(len / 2.2));
+    const n = Math.max(2, Math.round(len / 1.8));
     // lange Holme in Stücken (Stirnseiten nur an den Enden)
     const zr = cuts(zA, zB);
     const rail = (x, y, w, hh, col) => {
@@ -189,11 +281,12 @@ function structure(b, X) {
       }
     };
     for (const [x, side] of [[X.xR - 0.32, 1], [X.xL + 0.32, -1]]) {
-      for (let i = 0; i <= n; i++) F.box(x, capH, zA - (len * i) / n, 0.07, h, 0.07, steel);
-      rail(x, capH + h, 0.1, 0.06, mix(steel, 0xffffff, 0.15));
-      for (const yy of [0.18, 0.55]) rail(x, capH + yy, 0.04, 0.05, steel);
-      // Füllstäbe: dichte Stäbe als ein dunkles, durchscheinend wirkendes Band zwischen den Holmen
-      for (let i = 0; i < n * 3; i++) F.box(x, capH + 0.23, zA - (len * (i + 0.5)) / (n * 3), 0.025, 0.32, 0.025, mix(steel, 0x000000, 0.2));
+      for (let i = 0; i <= n; i++) F.box(x, capH, zA - (len * i) / n, 0.1, h, 0.1, steel, { skip: 'b' });
+      rail(x, capH + h, 0.14, 0.1, mix(steel, 0xffffff, 0.1));
+      for (const yy of [0.1, 0.52]) rail(x, capH + yy, 0.06, 0.06, steel);
+      // Füllstäbe vom Fuß- bis zum Handlauf: aus der Ferne ein dunkles, durchscheinendes Band
+      const m = n * 5;
+      for (let i = 0; i < m; i++) if (i % 5) F.box(x, capH + 0.16, zA - (len * i) / m, 0.04, h - 0.16, 0.04, mix(steel, 0x000000, 0.2), { skip: 'tb' });
       if (!X.ab) {
         // Schutzplanke vor dem Geländer (an der Autobahn hat Road ihre eigenen)
         const xg = (side > 0 ? X.eR : X.eL) + side * 0.6;
@@ -256,14 +349,15 @@ function sideGeos(b, sx, capX) {
   const c = b.cos;
   const sn = b.sin;
   const P = (Xr, D, y) => [Xr * c - D * sn, y, -(Xr * sn + D * c)];
-  const hb = b.half + b.bank;
+  const hb = b.edge;
+  const prof = profileOf(b);
   // Wasser: ein Band, uv = Meter längs und quer (Wellen wie im Fluss der Orte)
   const wp = [];
   const wuv = [];
   const wi = [];
   // Böschungen: Profil quer von unter dem Wasser bis unter den Boden
   // Beträge von D, vom Boden hinter der Kante bis unter den Wasserspiegel
-  const mags = [hb + 0.9, ...[1, 0.9, 0.75, 0.6, 0.45, 0.3, 0.15, 0].map((t) => b.half + t * b.bank), b.half - 0.5];
+  const mags = [hb + 0.9, ...prof.map((f) => b.half + f * (hb - b.half)).reverse(), b.half - 0.5];
   const yOf = (D) => (Math.abs(D) < b.half ? -b.drop - 0.3 : Math.abs(D) > hb ? GROUND_Y - 0.12 : terrainAt(b, D));
   const bp = [];
   const bn = [];
@@ -275,11 +369,6 @@ function sideGeos(b, sx, capX) {
   const puv = [];
   const pi = [];
   const ranges = { water: [0], bank: [0], plug: [0] };
-  const cols = (D) => {
-    const t = Math.min(1, Math.max(0, (Math.abs(D) - b.half) / b.bank));
-    const k = t * t;
-    return [MUD[0] + (1 - MUD[0]) * k, MUD[1] + (1 - MUD[1]) * k, MUD[2] + (1 - MUD[2]) * k];
-  };
   for (let i = 0; i < STATIONS.length; i++) {
     const Xr = sx * STATIONS[i];
     // Wasser
@@ -301,7 +390,7 @@ function sideGeos(b, sx, capX) {
         const p = P(Xr, D, yOf(D));
         bp.push(...p);
         bn.push(0, 1, 0);
-        bc.push(...cols(D));
+        bc.push(...mudAt(b, D));
         buv.push(p[0] / 7, -p[2] / 7);
       }
     }
@@ -323,14 +412,14 @@ function sideGeos(b, sx, capX) {
   // Oberkante der Böschung (ho) auf zwei Ellipsen, die äußere bis an die Stützstelle, die innere eine Böschung früher;
   // außen bleibt Wiese bis an den Rand des Lochs im Boden. Die Böschungen reichen dann nur bis zur Stützstelle cut[i],
   // ab dort übernimmt das Ende; das Wasser darunter verdeckt das Bett.
-  const tl = [1, 0.9, 0.75, 0.6, 0.45, 0.3, 0.15, 0];
+  const tl = [...prof].reverse();
   const ell = (x, a) => (x >= a ? 0 : Math.sqrt(1 - (x / a) * (x / a)));
   ranges.cut = [0];
   for (let i = 1; i < STATIONS.length; i++) {
     const Xe = STATIONS[i];
     const Xs = Math.min(Math.max(capX, Xe - 1.2 * hb), Xe - 20);
     const len = Xe - Xs;
-    const Bx = Math.min(b.bank, len / 2);
+    const Bx = Math.min(hb - b.half, len / 2);
     let j = 0;
     for (let k = 0; k < i; k++) if (STATIONS[k] <= Xs) j = k;
     ranges.cut.push(j);
@@ -353,12 +442,10 @@ function sideGeos(b, sx, capX) {
           let y = -b.drop - 0.3;
           if (m > hb + 1e-6) y = GROUND_Y - 0.12;
           else if (m >= ho - 1e-9) y = GROUND_Y;
-          else if (m >= hs) y = terrainAt(b, b.half + (b.bank * (m - hs)) / w);
+          else if (m >= hs) y = terrainAt(b, b.half + ((hb - b.half) * (m - hs)) / w);
           const p = P(sx * X0, sg * m, y);
           pp.push(...p);
-          const t = w > 1e-9 ? Math.min(1, Math.max(0, (m - hs) / w)) : 1;
-          const k2 = t * t;
-          pc.push(MUD[0] + (1 - MUD[0]) * k2, MUD[1] + (1 - MUD[1]) * k2, MUD[2] + (1 - MUD[2]) * k2);
+          pc.push(...(m > hb + 1e-6 || m >= ho - 1e-9 ? [1, 1, 1] : mudAt(b, m >= hs ? b.half + ((hb - b.half) * (m - hs)) / w : 0)));
           puv.push(p[0] / 7, -p[2] / 7);
         }
       }
@@ -463,7 +550,7 @@ export class Bridges {
   /** Die Brücken des Abschnitts sec im Rahmen frame behalten bzw. bauen, soweit sie in [lo, hi] liegen. */
   need(sec, lo, hi, frame = sec.frame) {
     for (const b of bridgesOf(sec)) {
-      if (b.c1 < lo || b.c0 > hi) continue;
+      if (b.e1 < lo || b.e0 > hi) continue;
       const key = b.key + '@' + Math.round(b.sc);
       this.want.add(key);
       let it = this.items.get(key);
@@ -499,6 +586,10 @@ export class Bridges {
     const group = compose(core, [{ g: structure(b, X), x: 0, y: 0, z: 0, ry: 0 }]);
     group.name = 'Brücke ' + (b.name || '') + ' ' + key;
     group.position.z = -b.sc;
+    const dam = new THREE.Mesh(damGeo(b, X), this.bankMat);
+    dam.receiveShadow = true;
+    dam.geometry.userData.merged = true;
+    group.add(dam);
     const sides = [];
     const capX = (Math.max(-X.xL, X.xR) + 2) / b.cos;
     for (const sx of [-1, 1]) {
@@ -530,7 +621,7 @@ export class Bridges {
       });
     }
     for (const m of group.children) m.frustumCulled = false;
-    const it = { key, b, sec, frame: sec.frame, group, sides, X, reach: [BRIDGE.reach, BRIDGE.reach] };
+    const it = { key, b, sec, frame: sec.frame, group, sides, dam, X, reach: [BRIDGE.reach, BRIDGE.reach] };
     this.setReach(it, STATIONS.length - 1, STATIONS.length - 1);
     return it;
   }
@@ -538,6 +629,7 @@ export class Bridges {
   drop(it) {
     if (it.group.parent) it.group.parent.remove(it.group);
     for (const s of it.sides) for (const m of [s.water, s.bank, s.plug]) m.geometry.dispose();
+    it.dam.geometry.dispose();
     this.kit.release(it.group);
   }
 
@@ -580,7 +672,7 @@ export class Bridges {
       const dc = b.sc - s;
       // fremde Straßen im Band des Wassers: so nah endet es je Seite
       let lim = [BRIDGE.reach, BRIDGE.reach];
-      const H = (b.wing + CLEAR) / b.cos;
+      const H = (b.edge + CLEAR) / b.cos;
       for (const r of roads) {
         if (r.frame === it.frame) continue;
         const o = shear.get(r.frame);
@@ -618,7 +710,9 @@ export class Bridges {
         return Math.max(n, nMin);
       };
       this.setReach(it, nOf(lim[0]), nOf(lim[1]));
-      // Loch im Boden: drei Punkte durch die Scherung (Achse, 100 m flussab, Böschungskante)
+      // Loch im Boden: drei Punkte durch die Scherung (Achse, 100 m flussab, Rand der Aue). Der Rand liegt HOLE_IN
+      // innerhalb der Aue, wo sie schon fast auf Bodenhöhe ist: Boden und Aue überlappen dort, sonst bliebe an der
+      // flachen Kante (Boden und Netz unterschiedlich gekrümmt) eine gepunktete Fuge zum Himmel
       const cam = (Xr, D) => {
         const x = Xr * b.cos - D * b.sin;
         const z = -(Xr * b.sin + D * b.cos) - dc; // Rahmen: z = −d
@@ -626,7 +720,7 @@ export class Bridges {
       };
       const [ax, az] = cam(0, 0);
       const [px, pz] = cam(100, 0);
-      const [ex, ez] = cam(0, b.half + b.bank);
+      const [ex, ez] = cam(0, b.edge - HOLE_IN);
       const tl = Math.hypot(px - ax, pz - az);
       const tx = (px - ax) / tl;
       const tz = (pz - az) / tl;

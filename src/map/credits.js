@@ -1,14 +1,20 @@
 // Woher die Daten der Karte kommen und was ihre Lizenzen verlangen – für „Über das Spiel“ (src/ui/menus.js).
-// Quellen und Wege stehen in tools/map/README.md („Quellen und Lizenzen“). Drei der vier Quellen bitten um einen
+// Quellen und Wege stehen in tools/map/README.md („Quellen und Lizenzen“). Vier der fünf Quellen bitten um einen
 // Nachweis dort, wo die Daten benutzt werden: GeoNames und ESA WorldCover (CC BY 4.0: Quelle und Lizenz nennen und
-// sagen, dass die Daten angepasst wurden) und die Quellen der Höhenkacheln mit ihren Hinweisen im Wortlaut.
+// sagen, dass die Daten angepasst wurden), OpenStreetMap (ODbL: „© OpenStreetMap-Mitwirkende“ mit Link und Lizenz;
+// die Flüsse in water-data.js sind eine abgeleitete Datenbank) und die Quellen der Höhenkacheln mit ihren Hinweisen
+// im Wortlaut.
 
 /**
  * Die Quellen der Karte: was (what), von wem (name, url), unter welcher Lizenz (license, optional mit licenseUrl) und
  * was das Spiel daran geändert hat (changed).
  */
 export const MAP_SOURCES = [
-  { what: 'Straßenverläufe, Küsten und Grenzen', name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', license: 'gemeinfrei' },
+  { what: 'Straßenverläufe, Küsten, Grenzen und Seen', name: 'Natural Earth', url: 'https://www.naturalearthdata.com/', license: 'gemeinfrei' },
+  {
+    what: 'Flüsse', name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', by: '© OpenStreetMap-Mitwirkende, über Overture Maps',
+    license: 'ODbL', licenseUrl: 'https://opendatacommons.org/licenses/odbl/', changed: 'zu Flussläufen zusammengesetzt, vereinfacht und ans Straßennetz angepasst',
+  },
   {
     what: 'Orte (Lage und Einwohnerzahlen)', name: 'GeoNames', url: 'https://www.geonames.org/',
     license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/deed.de', changed: 'Auswahl und Namen fürs Spiel angepasst',

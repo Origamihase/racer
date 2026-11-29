@@ -942,11 +942,13 @@ for (const t of table) {
 // 2,3–2,5 km etwas, auf den groben Platzhalter-Polygonen (ein Knick an jedem Knoten, mehr Hügel) ähnlich oft: ab 2,2 km.
 // Seit den Rasthöfen (tools/map/rasthoefe.mjs: lange Etappen geteilt, damit der Akku bis zum nächsten Ladepark reicht)
 // hat das Netz rund 230 Knoten mehr, jeder mit seiner Ruhezone: gemessen 64–65 % gerade und ein Erlebnis alle 2,0–2,1 km
-// (jede Hälfte einer geteilten Etappe bekommt ihre eigenen). Darum bis 66 % und ab 2,0 km.
+// (jede Hälfte einer geteilten Etappe bekommt ihre eigenen). Darum bis 66 % und ab 2,0 km. Seit den Flüssen aus
+// OpenStreetMap (tools/map/wasser.mjs) quert die Autobahn gut doppelt so viele Flüsse, und jede Brücke ist eine gerade
+// Ruhezone: gemessen 66–67 % gerade. Darum bis 68 %.
 for (const t of table.filter((q) => q.kind === 'ab')) {
   ok(t.edges >= 30, `${t.name}: weniger als 30 Kanten in der Statistik`);
   const share = (100 * t.straight) / t.km;
-  ok(share >= 35 && share <= 66, `Autobahn (${t.name}): ${fix(share, 0)} % gerade statt 35–66 %`);
+  ok(share >= 35 && share <= 68, `Autobahn (${t.name}): ${fix(share, 0)} % gerade statt 35–68 %`);
   ok(t.sweep / Math.max(1, t.bends) > 0.5, `Autobahn (${t.name}): die meisten Bögen sollten lange Bögen sein`);
   const every = t.km / Math.max(1, t.ev);
   ok(every >= 2.0 && every <= 5, `Autobahn (${t.name}): ein Erlebnis alle ${fix(every)} km`);

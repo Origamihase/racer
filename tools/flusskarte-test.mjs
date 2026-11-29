@@ -8,9 +8,10 @@
 //    versteckt waren und wie viele jetzt.
 // 3. Kein Punkt rückt weiter als nötig: höchstens so weit, wie der breiteste Strich samt Fluss und Luft verlangt.
 // 4. Die Karte rechnet nur die Stücke, die ein Bild braucht (displacedChunk): Sie stimmen mit dem ganzen Fluss überein.
+// 5. Kein Fluss läuft mehr als eine Mündung weit (2 km) auf der Linie eines Flusses anderen Namens (Lückenschlüsse).
 globalThis.document = undefined;
-const { RIVER_DRAW, bucketOf, kmPerUnit } = await import('../src/map/mapview.js');
-const { waterData, WATER_CLASS } = await import('../src/map/water.js');
+const { RIVER_DRAW, RIVER_NAVI, bucketOf, kmPerUnit } = await import('../src/map/mapview.js');
+const { waterData, WATER_CLASS, WATER_RANK, drawKey } = await import('../src/map/water.js');
 
 let fails = 0;
 let checks = 0;
@@ -131,9 +132,9 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
   for (const r of W.rivers) {
     const y = r.pts[1];
     const k = X.kAt(y);
-    if (k < WATER_CLASS[r.cls].from) continue;
-    const rp = Math.max(1, WATER_CLASS[r.cls].px[0]);
-    const res = X.D.run(r.pts, r.cls);
+    if (k < WATER_RANK[r.rank].from) continue;
+    const rp = Math.max(1, WATER_RANK[r.rank].px[0] * RIVER_NAVI); // Verdränger des Navis (kräftigere Flüsse)
+    const res = X.D.run(r.pts, drawKey(r));
     // 1. dieselben Kreuzungen, je Straße gleich oft
     const a = crossSeq(r.pts, G).join(',');
     const z = crossSeq(res.pts, G).join(',');
@@ -145,7 +146,7 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
     after += hiddenKm(res.pts, res.over, G, u, rp, along);
     // 3. nicht weiter als nötig: jeder alte Punkt liegt an seinem neuen Ort höchstens so weit weg, wie der breiteste
     //    Strich samt dem breitesten Fluss verlangt (der Fluss wird nah so breit wie in echt)
-    const rpMax = Math.max(...WATER_CLASS.map((C) => Math.max(C.px[1], C.km * k)));
+    const rpMax = Math.max(...WATER_RANK.map((C) => C.px[1] * RIVER_NAVI), ...WATER_CLASS.map((C) => C.km * k));
     const lim = (wMax / 2 + rpMax / 2 + 1.5) * u;
     for (let i = 0; i < r.pts.length / 2; i++) {
       const j = res.orig[i];
@@ -168,7 +169,7 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
     let worst = 0;
     for (const R of chunks) {
       if (R.chunks.length < 3) continue;
-      const full = X.D.run(R.pts, R.cls);
+      const full = X.D.run(R.pts, R.key);
       R.chunks.forEach((ch, ci) => {
         const c = RIVER_DRAW.displacedChunk(X, R, ci);
         const s0 = full.orig[ch.i0];
@@ -181,6 +182,64 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
     ok(worst < 0.5, `Maßstab ${css}: Stücke weichen bis ${worst.toFixed(2)} px vom ganzen Fluss ab`);
     report.push(`Stücke bei ${css}: größte Abweichung zum ganzen Fluss ${worst.toFixed(3)} px`);
   }
+}
+
+// 5. Kein Fluss liegt auf einem anderen: Ein Lückenschluss in tools/map/quelle/osm-fluesse.py ließ früher einen Fluss
+//    weit auf der Linie eines anderen laufen (der Lignon 34 km auf der Loire, der Foron 25 km auf der Arve). Jeder
+//    Fluss darf höchstens FREMD.km am Stück näher als FREMD.near km an einem Fluss anderen Namens liegen – so viel
+//    braucht eine Mündung, die lang neben dem anderen herläuft (die Ilm bei Vohburg, die Erla bei Enns gut 1,5 km; der
+//    Auszug schneidet ab 1 km, die Karte vereinfacht danach auf 0,12 km genau).
+{
+  const FREMD = { km: 2, near: 0.1, step: 0.05 };
+  const cell = 0.02; // Karteneinheiten (≈ 1,4 km in Deutschland)
+  const grid = new Map();
+  W.rivers.forEach((r, ri) => {
+    const P = r.pts;
+    // jede Strecke auch in die Nachbarzellen, die näher als FREMD.near an ihr liegen (gefragt wird nur die eigene Zelle)
+    for (let k = 0; k + 3 < P.length; k += 2) {
+      const m = FREMD.near / kmPerUnit(P[k + 1]);
+      for (let i = Math.floor((Math.min(P[k], P[k + 2]) - m) / cell); i <= Math.floor((Math.max(P[k], P[k + 2]) + m) / cell); i++)
+        for (let j = Math.floor((Math.min(P[k + 1], P[k + 3]) - m) / cell); j <= Math.floor((Math.max(P[k + 1], P[k + 3]) + m) / cell); j++) {
+          const key = i * 100003 + j;
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push([P[k], P[k + 1], P[k + 2], P[k + 3], ri]);
+        }
+    }
+  });
+  const segD = (px, py, ax, ay, bx, by) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+  };
+  const worst = [];
+  for (const r of W.rivers) {
+    const P = r.pts;
+    let run = 0;
+    let best = 0;
+    for (let k = 0; k + 3 < P.length; k += 2) {
+      const ku = kmPerUnit(P[k + 1]);
+      const L = Math.hypot(P[k + 2] - P[k], P[k + 3] - P[k + 1]) * ku;
+      const n = Math.max(1, Math.ceil(L / FREMD.step));
+      for (let t = 0; t < n; t++) {
+        const x = P[k] + ((P[k + 2] - P[k]) * (t + 0.5)) / n;
+        const y = P[k + 1] + ((P[k + 3] - P[k + 1]) * (t + 0.5)) / n;
+        let on = false;
+        for (const s of grid.get(Math.floor(x / cell) * 100003 + Math.floor(y / cell)) || [])
+          if (W.rivers[s[4]].name !== r.name && segD(x, y, s[0], s[1], s[2], s[3]) * ku < FREMD.near) {
+            on = true;
+            break;
+          }
+        run = on ? run + L / n : 0;
+        best = Math.max(best, run);
+      }
+    }
+    if (best > 0.5) worst.push([best, r.name, r.i]);
+    ok(best <= FREMD.km, `${r.name} (${r.i}) liegt ${best.toFixed(1)} km am Stück auf einem Fluss anderen Namens`);
+  }
+  worst.sort((a, b) => b[0] - a[0]);
+  report.push(`Auf anderen Flüssen (km am Stück): ${worst.slice(0, 8).map(([km, n]) => `${n} ${km.toFixed(1)}`).join(', ') || 'keiner über 0,5 km'}`);
 }
 
 console.log(report.join('\n'));

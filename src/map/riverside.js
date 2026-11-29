@@ -5,7 +5,8 @@
 // (map/roadahead.js zeigt dasselbe Band).
 //
 // Auf der Karte: Die Linie der Kante wird alle STEP_KM abgetastet; zu jeder Stelle der nächste Fluss, wenn er näher als
-// near km liegt und ungefähr in Richtung der Straße läuft (höchstens deg Grad dagegen). Stellen am selben Fluss auf
+// near km liegt und ungefähr in Richtung der Straße läuft (höchstens deg Grad dagegen, gemessen über DIR_KM Flusslauf
+// je Seite, so dass ein Knick der Flusslinie den Lauf nicht zerreißt). Stellen am selben Fluss auf
 // derselben Seite bilden einen Lauf; Läufe ab minKm Kartenweg zählen.
 //
 // In der Welt: Der Lauf liegt auf dem Abschnitt an der Stelle seines Anteils am Kartenweg (wie die Brücken,
@@ -33,6 +34,28 @@ import { BRIDGE, sectionWater } from './crossings.js';
 export const SHORE = { step: 0.2, near: 0.75, deg: 35, minKm: 1.5, hole: 2, gap: 6, drop: [2.6, 2.2, 1.8], far: 340, near0: 0.4, win: 40, clear: 40, min: 160 };
 
 const RIVER_CLS_MAX = 2;
+/** Richtung des Flusses: Sehne über so viel Flusslauf je Seite (km) – ein Knick der Flusslinie zählt nicht als Abbiegen. */
+const DIR_KM = 0.4;
+
+/** Punkt des Linienzugs R, w Einheiten vom Punkt (Strecke j, Anteil t) flussab (w > 0) oder flussauf (w < 0). */
+function along(R, j, t, w) {
+  let x = R[j * 2] + (R[j * 2 + 2] - R[j * 2]) * t;
+  let y = R[j * 2 + 1] + (R[j * 2 + 3] - R[j * 2 + 1]) * t;
+  const dir = w > 0 ? 1 : -1;
+  let rest = Math.abs(w);
+  let k = dir > 0 ? j + 1 : j;
+  while (k >= 0 && k * 2 + 1 < R.length) {
+    const nx = R[k * 2];
+    const ny = R[k * 2 + 1];
+    const l = Math.hypot(nx - x, ny - y);
+    if (l >= rest) return [x + ((nx - x) * rest) / l, y + ((ny - y) * rest) / l];
+    rest -= l;
+    x = nx;
+    y = ny;
+    k += dir;
+  }
+  return [x, y];
+}
 
 function unit(x, y) {
   const l = Math.hypot(x, y);
@@ -118,6 +141,7 @@ export function edgeShores(i) {
     return list;
   });
   const cosMax = Math.cos((SHORE.deg * Math.PI) / 180);
+  const dirW = DIR_KM / kpu;
   // Abtastung: je Stelle der nächste Fluss, der nah genug und gleichläufig ist
   const n = Math.max(2, Math.ceil(len / step) + 1);
   const samples = [];
@@ -135,9 +159,16 @@ export function edgeShores(i) {
       const r = cand[ci];
       if (px < r.box[0] - near || px > r.box[2] + near || py < r.box[1] - near || py > r.box[3] + near) continue;
       const b = { d2: near * near, hit: false };
-      for (const R of runs[ci]) nearestOn(R, px, py, b);
-      if (!b.hit) continue;
-      const [rx, ry] = unit(b.vx, b.vy);
+      let RB = null;
+      for (const R of runs[ci]) {
+        b.hit = false;
+        nearestOn(R, px, py, b);
+        if (b.hit) RB = R;
+      }
+      if (!RB) continue;
+      const [ux, uy] = along(RB, b.j, b.t, -dirW);
+      const [wx, wy] = along(RB, b.j, b.t, dirW);
+      const [rx, ry] = unit(wx - ux, wy - uy);
       if (Math.abs(rx * dx + ry * dy) < cosMax) continue;
       if (!pick || b.d2 < pick.d2) pick = { d2: b.d2, ri: r.i, side: b.qx * -dy + b.qy * dx >= 0 ? 1 : -1 };
     }

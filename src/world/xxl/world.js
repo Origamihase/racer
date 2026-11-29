@@ -63,6 +63,7 @@ export class XxlWorld {
     this.road = road;
     this.scenery = scenery;
     scenery.keepOut = (x, s) => this.sceneryKeepOut(x, s);
+    scenery.wet = (x, s) => (this.viewBridges.length > 0 && inWater(this.viewBridges, x, s, 3)) || (this.viewBands.length > 0 && inBand(this.viewBands, x, s, 2));
     scenery.noCross = (s0, s1) => this.sceneryNoCross(s0, s1);
     scenery.coverKind = (s, side) => this.sceneryCover(s, side);
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt
@@ -353,7 +354,7 @@ export class XxlWorld {
       for (const c of view.secs) {
         if (c.kind !== 'ab') continue;
         this.bridges.need(c, Math.max(lo, view.s0), Math.min(hi, view.s1), view.frame);
-        for (const b of bridgesOf(c)) if (b.c1 > view.s0 && b.c0 < view.s1) this.viewBridges.push(b);
+        for (const b of bridgesOf(c)) if (b.e1 > view.s0 && b.e0 < view.s1) this.viewBridges.push(b);
         this.bands.need(c, Math.max(lo, view.s0), Math.min(hi, view.s1), view.frame);
         for (const b of bandsOf(c)) if (b.c1 > view.s0 && b.c0 < view.s1) this.viewBands.push(b);
       }
