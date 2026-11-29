@@ -165,8 +165,11 @@ try {
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   const vorher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   pruefe(vorher.pending && vorher.pending.tab, 'Zwischenstand ohne Kennung des Tabs');
+  const stand = (pg) => pg.evaluate(() => ({ state: __MA.state, over: __MA.game.over && __MA.game.over.reason, running: __MA.game.running, paused: __MA.paused, pending: __MA.save.pending && __MA.save.pending.tab, ls: (JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending || {}).tab }));
   const page2 = await page.context().newPage();
   page2.on('pageerror', (e) => fehler.push(`Seitenfehler (2. Tab): ${e.message}`));
+  // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
+  await page2.bringToFront();
   await page2.goto(seite);
   await page2.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
   const zweit = await page2.evaluate(() => ({ wallet: __MA.save.wallet, note: __MA.save.streamNote, pending: __MA.save.pending }));
@@ -175,10 +178,16 @@ try {
     __MA.tips?.stop?.();
     __MA.start();
     __MA.skipIntro();
-    window.dispatchEvent(new Event('pagehide'));
   });
+  // der Zwischenstand gilt erst für einen laufenden Stream (die Fahrt beginnt im nächsten Bild)
+  await page2.waitForFunction(() => __MA.state === 'drive' && __MA.game.running, null, { timeout: 180_000, polling: 250 }).catch(async (e) => {
+    throw new Error(`2. Tab fährt nicht los: ${e.message.split('\n')[0]} · ${JSON.stringify(await stand(page2))}`);
+  });
+  await page2.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   // der erste Tab liegt jetzt hinten: requestAnimationFrame steht dort, also im Takt fragen statt je Bild
-  await page.waitForFunction(() => __MA.game.over && __MA.game.over.reason === 'tab', null, { timeout: 20_000, polling: 250 });
+  await page.waitForFunction(() => __MA.game.over && __MA.game.over.reason === 'tab', null, { timeout: 120_000, polling: 250 }).catch(async (e) => {
+    throw new Error(`${e.message.split('\n')[0]} · 1. Tab ${JSON.stringify(await stand(page))} · 2. Tab ${JSON.stringify(await stand(page2))}`);
+  });
   const erst = await page.evaluate(() => ({ money: __MA.game.over.money, wallet: __MA.save.wallet, runs: __MA.save.stats.runs }));
   const nachher = await page2.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   pruefe(Math.abs(nachher.wallet - Math.round((vorher.wallet + erst.money) * 100) / 100) < 0.011 && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht: vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);

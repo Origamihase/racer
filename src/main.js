@@ -86,6 +86,7 @@ const save = loadSave();
 const TAB = Math.random().toString(36).slice(2, 12);
 // läuft der Stream gerade in einem anderen Tab, ist er hier pausiert und schreibt keinen Zwischenstand
 let elsewhere = false; // (bis zum nächsten Stream: der hier ist beendet)
+let runSince = 0; // Beginn des laufenden Streams (ms): Bei zwei Tabs endet der ältere, nie der neuere
 // Das Megafon gehört jetzt zur Ausstattung: Wer es gekauft hatte, bekommt den Preis einmal zurück (save.js); der Titel
 // sagt es bis zum ersten Besuch im Shop (save.megafonNote), der Shop dann in dieser Sitzung (shopRefund)
 const megafonBack = refundMegafon(save);
@@ -770,7 +771,7 @@ let interimT = INTERIM_EVERY;
 function storeInterim() {
   if (!streamOpen() || elsewhere) return;
   interimT = INTERIM_EVERY;
-  save.pending = { ...game.interim(), tab: TAB, at: Date.now() };
+  save.pending = { ...game.interim(), tab: TAB, at: Date.now(), since: runSince };
   storeSave(save);
 }
 
@@ -780,12 +781,14 @@ function startRun() {
   // „Neustart“ aus der Pause: Der laufende Stream wird abgerechnet wie beim Beenden (Einnahmen und Schäden zählen)
   if (streamOpen()) settleStream(save, { ...game.interim(), tab: TAB });
   elsewhere = false;
+  runSince = Date.now();
   save.streamNote = null;
   // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause im nächsten)
   startId = nextStart(save.start);
   save.start = startId;
   storeSave(save);
-  interimT = INTERIM_EVERY;
+  // der erste Zwischenstand gleich nach dem Losfahren: Ein anderer Tab mit offenem Stream erfährt so bald davon
+  interimT = 1;
   menus.hide();
   paused = false;
   game.start(save);
@@ -1953,7 +1956,8 @@ window.addEventListener('storage', (e) => {
   save.pending = theirs || own;
   // ein anderer Tab hat einen Stream gestartet: Hier endet der offene, und er ist gleich gebucht (dieser Tab kommt
   // vielleicht nie wieder nach vorn); der Abspann sagt, warum (menus.js REASONS.tab)
-  if (theirs && streamOpen()) {
+  // (nur, wenn dessen Stream nach diesem begann: Sonst erführe jeder vom anderen, und es endete womöglich der neue)
+  if (theirs && streamOpen() && (theirs.since || 0) > runSince) {
     elsewhere = true;
     game.end('tab');
     bookRun(game.over);

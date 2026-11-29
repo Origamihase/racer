@@ -7,7 +7,8 @@ export const SAVE_KEY = KEY;
  * Zwei Tabs (Audit 3, Befund 7): Jeder Zwischenstand trägt die Kennung seines Tabs (tab) und seine Zeit (at, ms). Ist er
  * jünger als PENDING_LIVE_MS, läuft der Stream in jenem Tab noch – dann bucht ihn kein anderer Tab beim Start
  * (livePending), und eine Abrechnung in einem anderen Tab lässt ihn stehen (settleStream). Der Zwischenstand kommt alle
- * 15 Sekunden neu.
+ * 15 Sekunden neu (der erste gleich nach dem Losfahren), mit dem Beginn seines Streams (since, ms): Startet ein Tab
+ * einen Stream, endet der ältere in einem anderen Tab, nie der neuere.
  */
 export const PENDING_LIVE_MS = 45000;
 
@@ -121,6 +122,7 @@ export function cleanStream(raw) {
     crashes: Math.max(0, Math.round(num(raw.crashes))),
     ...(typeof raw.tab === 'string' && raw.tab.length <= 24 ? { tab: raw.tab } : {}),
     ...(Number.isFinite(raw.at) ? { at: raw.at } : {}),
+    ...(Number.isFinite(raw.since) ? { since: raw.since } : {}),
   };
 }
 
