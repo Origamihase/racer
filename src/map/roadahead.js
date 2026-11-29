@@ -22,6 +22,7 @@ import { places } from './graph.js';
 import { riverOfSec, riverAt } from './rivers.js';
 import { bridgesOf } from '../world/xxl/bridgeplan.js';
 import { bandsOf, centreline } from '../world/xxl/bandplan.js';
+import { anschluesseOf } from '../world/xxl/anschlussplan.js';
 
 /** Abtastung der Linie in Metern. */
 export const STEP = 10;
@@ -265,6 +266,16 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       }
       scene.roads.push({ kind: 'ab', role: av.role, fade, pts });
       for (const c of av.secs) if (c.kind === 'ab') waters(c, a, b, av.role !== 'ghost');
+      // Anlagen der Anschlussstellen (anschlussplan.js): Querstraße bzw. kreuzende Autobahn und die Rampen der
+      // Gegenrichtung, genau die Stränge, die die Welt baut, im Rahmen der Autobahn (quer zur Fahrt: ohne Linien)
+      for (const an of anschluesseOf(av.secs, a, b)) {
+        if (an.sc < av.s0 || an.sc > av.s1) continue;
+        for (const st of an.navi) {
+          const q = [];
+          for (const p of st.pts) if (p[0] >= lo - 200 && p[0] <= hi + 200) q.push(p[0] - s, p[1] + f.a + f.b * (p[0] - s));
+          if (q.length >= 4) scene.roads.push({ kind: st.kind, role: av.role, fade, pts: q, noLines: true, over: st.over });
+        }
+      }
     }
   }
 
