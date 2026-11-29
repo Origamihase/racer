@@ -20,6 +20,15 @@ const ok = (c, msg) => {
 // ein kleines DOM samt Zeichenfläche, die Aufrufe zählt (tools/lib/fakedom.mjs)
 import { calls, node, all, installDom } from './lib/fakedom.mjs';
 installDom();
+// Gegenprobe des kleinen DOM: classList verhält sich wie im Browser (remove und toggle taten früher nichts)
+{
+  const d = node('div');
+  d.className = 'screen hidden';
+  d.classList.remove('hidden');
+  const an = d.classList.toggle('dim');
+  d.classList.toggle('screen', true);
+  ok(d.className === 'screen dim' && an && !d.classList.toggle('dim') && !d.classList.contains('dim'), `kleines DOM: classList stimmt nicht („${d.className}“)`);
+}
 
 const { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_TEXT, sammlerwert } = await import('../src/data-sammlung.js');
 const { SHOP, UPGRADE_LIMITS, shopPrice } = await import('../src/data.js');

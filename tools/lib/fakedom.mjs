@@ -23,8 +23,23 @@ export function ctx2d() {
 
 export function node(tag) {
   const n = { tag, kids: [], dataset: {}, style: {}, className: '', disabled: false, own: '', attrs: {}, clientWidth: 0, clientHeight: 0 };
-  const has = (c) => n.className.split(/\s+/).includes(c);
-  n.classList = { contains: has, add: (c) => !has(c) && (n.className = (n.className + ' ' + c).trim()), remove: () => {}, toggle: () => {} };
+  // classList wie im Browser (Gemini-Prüfauftrag 29.11.2026: remove und toggle taten vorher nichts – ein Prüfstand, der
+  // nach „hidden“ fragt, hätte nie bemerkt, dass eine Seite wieder sichtbar wird)
+  const list = () => n.className.split(/\s+/).filter(Boolean);
+  const has = (c) => list().includes(c);
+  const add = (...cs) => {
+    for (const c of cs) if (!has(c)) n.className = [...list(), c].join(' ');
+  };
+  const remove = (...cs) => {
+    n.className = list().filter((c) => !cs.includes(c)).join(' ');
+  };
+  const toggle = (c, force) => {
+    const on = force === undefined ? !has(c) : !!force;
+    if (on) add(c);
+    else remove(c);
+    return on;
+  };
+  n.classList = { contains: has, add, remove, toggle };
   n.appendChild = (c) => (n.kids.push(c), c);
   n.append = (...cs) => cs.forEach((c) => n.kids.push(typeof c === 'string' ? Object.assign(node('#text'), { own: c }) : c));
   Object.defineProperty(n, 'textContent', {
