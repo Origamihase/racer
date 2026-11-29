@@ -211,7 +211,7 @@ export class StreamGags {
       }
       return;
     }
-    if (g.t < this.gateT || g.tv || g.charging) return;
+    if (g.t < this.gateT || g.tv || g.charging || g.automat) return;
     for (const sec of trip.cur.sections) {
       const sc = sec.s1 > s ? schrankeOf(sec) : null;
       if (!sc || sc.s - s > GATE.look) continue;
@@ -253,7 +253,7 @@ export class StreamGags {
     const g = this.g;
     const V = this.verein;
     if (g.t < V.due) return;
-    if (g.tv || g.charging) {
+    if (g.tv || g.charging || g.automat) {
       V.due = g.t + VEREIN.wait;
       return;
     }
@@ -285,7 +285,7 @@ export class StreamGags {
     const g = this.g;
     if (g.t < this.codeT) return;
     this.codeT = g.t + this.between(...CODE.every);
-    if (g.tv || g.charging) return;
+    if (g.tv || g.charging || g.automat) return;
     const C = GAGS.code;
     this.say(this.pick(C.chat));
     if (this.chance(CODE.reply)) {
@@ -299,7 +299,7 @@ export class StreamGags {
   updateTracker() {
     const g = this.g;
     const T = GAGS.tracker;
-    const scene = g.tv || g.charging;
+    const scene = g.tv || g.charging || g.automat;
     const next = this.nextTown();
     const key = next ? next.sec.place + '@' + Math.round(next.sec.s0) : null;
     if (key && key !== this.trackedKey) {
@@ -349,7 +349,7 @@ export class StreamGags {
       return;
     }
     if (g.t < P.due) return;
-    if (g.tv || g.charging) {
+    if (g.tv || g.charging || g.automat) {
       P.due = g.t + PAKET.wait;
       return;
     }
@@ -411,7 +411,7 @@ export class StreamGags {
   updateMitleid(dt) {
     const g = this.g;
     const M = this.mitleid;
-    if (g.player.kmh >= MITLEID.kmh || g.tv || g.charging || g.halt || g.navi.stopping || g.world.stopping()) {
+    if (g.player.kmh >= MITLEID.kmh || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || g.world.stopping()) {
       M.still = 0;
       return;
     }
@@ -451,7 +451,7 @@ export class StreamGags {
   updateMystery() {
     const g = this.g;
     if (g.t < this.boxT) return;
-    if (g.tv || g.charging) {
+    if (g.tv || g.charging || g.automat) {
       this.boxT = g.t + MYSTERY.wait;
       return;
     }

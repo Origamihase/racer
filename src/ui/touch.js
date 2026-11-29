@@ -10,7 +10,7 @@ import { dragToAnalog, swipeDir, TOUCH } from './touch-model.js';
 /**
  * Die Touch-Knöpfe am Rand (main.js baut sie, src/ui/controls.js nennt sie in der Steuerungsübersicht): Aktion, Inhalt,
  * Klasse; when: nur zu sehen, solange das Spiel sie anbietet (Ladestopp einplanbar oder Ladesäule neben dem Wagen,
- * Brunnen auf dem Weg); now: so heißt der Knopf, solange er gleich hier lädt (neben einer Säule oder Bucht).
+ * Brunnen auf dem Weg, Kaugummiautomat neben dem Wagen oder Runde daran); now: so heißt der Knopf, solange er gleich hier lädt (neben einer Säule oder Bucht).
  */
 export const TOUCH_BUTTONS = [
   { action: 'horn', label: '📯', cls: 't-small t-horn' },
@@ -20,6 +20,7 @@ export const TOUCH_BUTTONS = [
   { action: 'pause', label: '⏸', cls: 't-small t-pause' },
   { action: 'ladestopp', icon: '🔌', label: 'Ladestopp einplanen', now: 'Jetzt laden', cls: 't-stop', when: true },
   { action: 'brunnen', icon: '⛲', label: 'BrunnenTV hier', cls: 't-way', when: true },
+  { action: 'kaugummi', icon: '🍬', label: 'Kaugummi ziehen', cls: 't-kg', when: true },
 ];
 /** Lenken und Pedale (Beschriftung wie auf dem Schirm). */
 export const TOUCH_LABELS = { left: '◀', right: '▶', drag: '◀ ziehen ▶', brake: 'Bremse', gas: 'Strom' };

@@ -82,7 +82,7 @@ export class ZielPart {
       this.exitSaid = nx.fork;
       return;
     }
-    if (this.charging || this.tv || this.t < this.voiceUntil) return;
+    if (this.charging || this.tv || this.automat || this.t < this.voiceUntil) return;
     if (!nx.exit && this.t - this.exitSaidT < EXIT_CALL.gap) {
       this.exitSaid = nx.fork;
       return;
@@ -651,7 +651,7 @@ export class ZielPart {
    * anderen Szene (Folge, Ladestopp, Halt am Ziel, Funkloch).
    */
   wayOffer() {
-    if (!this.running || this.over || this.tv || this.charging || this.halt || this.funkloch > 0 || !this.world.hold) return null;
+    if (!this.running || this.over || this.tv || this.charging || this.automat || this.halt || this.funkloch > 0 || !this.world.hold) return null;
     if (Math.abs(this.player.speed) > WAY.still) return null;
     const trip = this.world.trip();
     const sec = trip && trip.section;
@@ -891,7 +891,7 @@ export class ZielPart {
   wunschTick() {
     const w = this.wunschOffen;
     if (!w || this.t < w.at) return;
-    if (this.tv || this.charging || this.funkloch > 0) {
+    if (this.tv || this.charging || this.automat || this.funkloch > 0) {
       w.at = this.t + 5;
       return;
     }

@@ -12,6 +12,8 @@ import { sectionSigns } from './signplan.js';
 import { CHARGE } from './charge.js';
 import { drawTurnIcon } from '../../map/symbols.js';
 import { cityKit } from './towns.js';
+import { buildAutomat } from '../../models/kaugummiautomat.js';
+import { STREET } from '../kit/layout.js';
 
 const FONT = '"DIN Alternate", "Arial Narrow", Arial, sans-serif';
 const BLUE = '#1452a8';
@@ -501,7 +503,7 @@ function textureOf(e, L) {
 }
 
 /** Arten, die diese Klasse selbst baut (die übrigen stehen nur im Log). */
-const BUILDS = new Set(['vorweg', 'tafel', 'ladepark', 'ausfahrt', 'auffahrt', 'ort', 'ortsende', 'ladesaeule', 'ladestele', 'blitzer']);
+const BUILDS = new Set(['vorweg', 'tafel', 'ladepark', 'ausfahrt', 'auffahrt', 'ort', 'ortsende', 'ladesaeule', 'ladestele', 'blitzer', 'kaugummi']);
 
 /**
  * Blitzer im Ort und auf der Landstraße (blitzer.js): die Säule des Stadtbaukastens (kit/street.js speedCamera, zwei
@@ -541,6 +543,7 @@ export class Signs {
 
   drop(it) {
     if (it.group.parent) it.group.parent.remove(it.group);
+    if (it.automat) it.automat.dispose();
     if (it.mat) {
       if (it.mat.map) it.mat.map.dispose();
       it.mat.dispose();
@@ -598,6 +601,7 @@ export class Signs {
   /** Eine Tafel auf zwei Pfosten, Vorderseite zum heranfahrenden Wagen (+z), Ursprung am Boden unter der Mitte. */
   build(e) {
     if (e.kind === 'blitzer') return this.buildCamera(e);
+    if (e.kind === 'kaugummi') return this.buildAutomat(e);
     const L = layout(e);
     const g = new THREE.Group();
     g.name = 'XXL-Tafel ' + e.kind;
@@ -624,6 +628,22 @@ export class Signs {
     lens.visible = false;
     g.add(lens);
     return { entry: e, frame: e.frame, group: g, mat: null, lens };
+  }
+
+  /**
+   * Ein Kaugummiautomat (world/xxl/kaugummi.js, models/kaugummiautomat.js): auf dem Streifen, die Front zum
+   * heranfahrenden Wagen. Die Ziehung (scenes/kaugummi.js) findet ihn über automat(key).
+   */
+  buildAutomat(e) {
+    const A = buildAutomat(e.automat);
+    A.group.position.set(e.x, STREET.top, -e.s);
+    return { entry: e, frame: e.frame, group: A.group, mat: null, automat: A };
+  }
+
+  /** Der gebaute Automat mit dem Schlüssel key (automatOf(sec).key) oder null. */
+  automat(key) {
+    for (const it of this.items.values()) if (it.automat && it.entry.automat.key === key) return it.automat;
+    return null;
   }
 
   /** Schilder-Log: alles, was gerade im Sichtbereich steht (Einträge wie signplan, dazu built: von hier gebaut). */

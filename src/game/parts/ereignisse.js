@@ -74,7 +74,7 @@ export const FACTS = {
   lange: (g) => g.t > 3600,
   weit: (g) => !!g.navi.target && g.navi.driveSecs() > 600,
   nah: (g) => !!g.navi.target && g.navi.driveSecs() < 60,
-  steht: (g) => g.player.kmh < 3 && !g.tv && !g.charging,
+  steht: (g) => g.player.kmh < 3 && !g.tv && !g.charging && !g.automat,
   laden: (g) => !!g.charging,
   tv: (g) => !!g.tv,
   folge2: (g) => !!g.tv && g.tv.n >= 2,
@@ -224,7 +224,7 @@ export class EreignissePart {
    * Vorrang).
    */
   dsQuiet(quietFrom) {
-    if (this.tv || this.charging || this.halt || this.navi.stopping || this.funkloch > 0) return false;
+    if (this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.funkloch > 0) return false;
     if (this.navi.target && this.navi.driveSecs() < DS.goal) return false;
     if (this.speech.busy || this.speech.queue.length) return false;
     if (this.t - this.said.t < DS.min) return false;
@@ -252,7 +252,7 @@ export class EreignissePart {
     if (!this.tv && D.wasTv) this.dsMoment('folge');
     D.wasCharging = !!this.charging;
     D.wasTv = !!this.tv;
-    if (T.durchsage <= 0 && !D.pending && this.t >= this.studio.until && !this.tv && !this.charging) {
+    if (T.durchsage <= 0 && !D.pending && this.t >= this.studio.until && !this.tv && !this.charging && !this.automat) {
       T.durchsage = D.gap();
       const i = D.draw((d) => this.dsFits(d));
       if (i >= 0) {
@@ -331,7 +331,7 @@ export class EreignissePart {
       }
     }
     // (nie mitten in einer Szene – Folge, Ladestopp, Halt am Brunnen: Das Funkloch wartet, bis sie vorbei ist)
-    if (T.funkloch <= 0 && p.s > 1500 && !this.tv && !this.charging && !this.halt && !this.navi.stopping) {
+    if (T.funkloch <= 0 && p.s > 1500 && !this.tv && !this.charging && !this.automat && !this.halt && !this.navi.stopping) {
       T.funkloch = rand(120, 220);
       if (!this.up.starlink) {
         this.funkloch = rand(2.2, 3.2);
@@ -357,7 +357,7 @@ export class EreignissePart {
 
     // Aktion aus dem Live-Bereich: Kofferraum öffnen, hupen lassen oder ein Wunsch fürs Megafon
     // (Aktionen warten, bis die Szene vorbei ist: Der Megafon-Wunsch soll nicht in die Folge platzen)
-    if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging) {
+    if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat) {
       T.trunk = rand(140, 220);
       const a = pick(AKTIONEN.filter((x) => !x.needs || this.up[x.needs]));
       const name = viewerName();
@@ -377,7 +377,7 @@ export class EreignissePart {
         // (nicht Stimme an Stimme mit einer Sprachdurchsage: Spricht eine, wartet der Wunsch, bis sie verklungen ist)
         this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
           // hat inzwischen eine Szene begonnen (Folge, Ladestopp), entfällt er: Dort spricht nur die Szene
-          if (this.tv || this.charging) return;
+          if (this.tv || this.charging || this.automat) return;
           this.audio.megafon();
           // Mini Adam ruft den Wunsch durchs Megafon – mit seiner Stimme
           let line = null;

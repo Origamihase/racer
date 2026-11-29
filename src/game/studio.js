@@ -13,7 +13,7 @@ import { untag } from './parts/stream.js';
  */
 export const STUDIO_HOST = [
   't', 'money', 'chat', 'chatLine', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging', 'voiceUntil', 'speech',
-  'audio', 'ui',
+  'audio', 'ui', 'automat',
 ];
 
 /**
@@ -164,7 +164,7 @@ export class Studio {
     const greet = !alter && !mood && !cheer && this.greet && g.t - this.last > 10 && this.due > 6;
     if (!alter && !mood && !cheer && !greet && !(x && g.t - this.extraT > 75 && g.t - this.last > 15 && this.due > 10)) return;
     // (in einer Szene – Folge, Ladestopp – schweigt das Studio und spricht danach)
-    if (g.funkloch > 0 || g.tv || g.charging || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.speech.busy || g.speech.queue.length) return;
+    if (g.funkloch > 0 || g.tv || g.charging || g.automat || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.speech.busy || g.speech.queue.length) return;
     let text;
     if (mood) {
       // Woran es liegt, sagt es gern dazu: bei guter Laune das Schöne, bei schlechter den Kummer – und in der Mitte

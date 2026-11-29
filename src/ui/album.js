@@ -2,7 +2,8 @@
 // zuerst, mit Nummer, Ort, Brunnenart, Datum des Streams und der Uhr der Reise, wie das HUD sie zeigte, und dem
 // Standbild der Brunnen-Kamera (oder einer gezeichneten Karte, wo keins gespeichert ist); dazu die Zahl der Folgen und,
 // im zweiten Reiter, die Orte, deren Brunnen noch fehlt. Die große Karte zeigt dieselbe Sammlung als Abzeichen
-// (albumBadges, Ringe an Orten mit Folge). Daten: src/game/album.js, Bilder: src/save.js loadPictures.
+// (albumBadges, Ringe an Orten mit Folge). Daten: src/game/album.js, Bilder: src/save.js loadPictures. Im dritten Reiter
+// das Kaugummi-Heft: was Mini Adam an den Kaugummiautomaten gezogen hat (game/kaugummi.js, save.kaugummi).
 import { albumOf, albumCounts, missingPlaces, missingLine, episodeTitle, fmtStreamDate, placeOf, episodesByPlace } from '../game/album.js';
 import { BRUNNEN_DEBATTE, SCHOENNBRUN } from '../data.js';
 import { schoennbrunBadge } from './schoennbrun.js';
@@ -10,6 +11,8 @@ import { fountainCard } from './fountaincard.js';
 import { fmtNum, fmtClock } from '../util.js';
 import { addBadges, countryName } from '../map/mapview.js';
 import { places } from '../map/graph.js';
+import { heftOf, heftCounts, dingName } from '../game/kaugummi.js';
+import { KAMMER, FARBE, BALL, ECHT } from '../world/xxl/kaugummi.js';
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -30,14 +33,14 @@ function button(parent, text, action, cls = '') {
 export const folgen = (n) => (n === 1 ? '1 Folge' : `${fmtNum(n)} Folgen`);
 
 /**
- * Die Seite in den Abschnitt s zeichnen. d = { save, pics (Map Folge → Bild), tab ('folgen' | 'fehlen') }.
+ * Die Seite in den Abschnitt s zeichnen. d = { save, pics (Map Folge → Bild), tab ('folgen' | 'fehlen' | 'kaugummi') }.
  * Die Reiter sind Knöpfe (data-action 'albumtab'), Menus.action zeichnet die Seite mit dem anderen Reiter neu.
  */
 export function renderAlbum(s, d) {
   s.textContent = '';
   const album = albumOf(d.save);
   const c = albumCounts(album);
-  const tab = d.tab === 'fehlen' ? 'fehlen' : 'folgen';
+  const tab = d.tab === 'fehlen' || d.tab === 'kaugummi' ? d.tab : 'folgen';
   const card = el('div', 'card album-card', s);
   // die Sendung von Herrn Schönnbrun: sein Logo vor dem Titel, darunter sein Name
   const head = el('div', 'album-head', card);
@@ -55,13 +58,14 @@ export function renderAlbum(s, d) {
   chip('⛲', `${fmtNum(c.fountains)} von ${fmtNum(c.total)} Brunnen`);
   chip('🔎', missingLine(c.missing), 'miss');
   const tabs = el('div', 'seg album-tabs', card);
-  for (const [k, label] of [['folgen', '📺 Folgen'], ['fehlen', '🔎 Fehlen noch']]) {
+  for (const [k, label] of [['folgen', '📺 Folgen'], ['fehlen', '🔎 Fehlen noch'], ['kaugummi', '🍬 Kaugummi-Heft']]) {
     const b = button(tabs, label, 'albumtab', k === tab ? 'on' : 'off');
     b.dataset.value = k;
     b.setAttribute('aria-pressed', String(k === tab));
   }
   if (tab === 'folgen') episodeList(card, album, d.pics || new Map());
-  else missingList(card, album);
+  else if (tab === 'fehlen') missingList(card, album);
+  else kaugummiHeft(card, d.save);
   const menu = el('div', 'menu row', card);
   button(menu, '← Zurück', 'back', 'primary');
   if (tab === 'fehlen') button(menu, '🗺️ Auf der Karte', 'karte');
@@ -158,6 +162,75 @@ function missingList(card, album) {
     list.forEach((p, i) => {
       if (i) names.append(' ');
       el('span', 'miss-name', names, i < list.length - 1 ? `${p.name} ·` : p.name);
+    });
+  }
+}
+
+/** „1 Ziehung“ / „12 Ziehungen“ */
+const ziehungen = (n) => (n === 1 ? '1 Ziehung' : `${fmtNum(n)} Ziehungen`);
+
+/**
+ * Das Kaugummi-Heft: Zähler (Ziehungen, Scambetrug, gewonnene Wetten, benutzte Automaten), je Kammer die Farben und
+ * Dinge, die schon gezogen wurden (noch nicht gezogene als leerer Kreis), die drei echten Automaten des Wikis und die
+ * Orte, an deren Automaten gezogen wurde.
+ */
+export function kaugummiHeft(card, save) {
+  const h = heftOf(save);
+  const c = heftCounts(h);
+  const box = el('div', 'kg-heft', card);
+  el('p', 'sub kg-sub', box, 'Was Mini Adam an den Kaugummiautomaten gezogen hat. Seit Dillich (24.03.2022) weiß der Chat: Ein Scambetrug liegt vor, wenn trotz eingeworfener Münze kein Automateninhalt gezogen werden kann.');
+  const chips = el('div', 'album-chips', box);
+  const chip = (icon, text) => {
+    const e = el('span', 'album-chip kg-chip', chips);
+    el('span', 'album-chip-icon', e, icon);
+    el('span', '', e, text);
+  };
+  chip('🍬', ziehungen(c.z));
+  chip('🚨', c.s === 1 ? '1 Scambetrug' : `${fmtNum(c.s)} Scambetrüge`);
+  chip('🎲', c.w === 1 ? '1 Wette gewonnen' : `${fmtNum(c.w)} Wetten gewonnen`);
+  chip('🏪', `${fmtNum(c.benutzt)} von ${fmtNum(c.automaten)} Automaten`);
+  chip('🎨', `${fmtNum(c.sorten)} von ${fmtNum(c.alle)} Sorten`);
+  if (!c.z) el('p', 'album-empty', box, 'Noch leer. In jedem dritten deutschen Ort steht ein Kaugummiautomat am Straßenrand: daneben anhalten und K drücken (auf dem Handy der Knopf „Kaugummi ziehen“).');
+  // je Kammer: was schon gezogen wurde
+  const grid = el('div', 'kg-sorten', box);
+  for (const [k, K] of Object.entries(KAMMER)) {
+    const sec = el('section', 'kg-sorte', grid);
+    el('h3', '', sec, `${K.name} · ${K.preis === 0.1 ? '10' : '20'} Cent`);
+    const row = el('div', 'kg-dinge', sec);
+    for (const f of Object.keys(K.farben)) {
+      const n = h.f[k + ':' + f] || 0;
+      const d = el('span', 'kg-ding' + (n ? '' : ' leer'), row);
+      const dot = el('span', 'kg-dot', d);
+      if (n) dot.style.background = BALL[f];
+      const name = k === 'cola' ? K.ding : FARBE[f];
+      el('span', 'kg-name', d, n ? `${name} ×${fmtNum(n)}` : name);
+      d.title = n ? `${dingName(k, f)}: ${fmtNum(n)}` : 'noch nicht gezogen';
+    }
+  }
+  // die drei echten Automaten
+  const echt = el('section', 'kg-echt', box);
+  el('h3', '', echt, 'Die echten Automaten aus dem Wiki');
+  const ECHT_TEXT = {
+    gifhorn: 'Gifhorn, 06.02.2022: Der ferngesteuerte Tesla-Stream endete mit Kanalpunktewetten am Kaugummiautomaten beim Supermarkt.',
+    alsfeld: 'Alsfeld, 12.02.2022: Kanalpunktewetten am Automaten, die rechte Ausgabesäule war defekt.',
+    dillich: 'Borken (Hessen), Ortsteil Dillich, 24.03.2022: der Siebenfach-Automat mit sechs Wetten, alle gingen auf „Nein“ aus.',
+  };
+  const list = el('ul', 'kg-echt-list', echt);
+  for (const [key, e] of Object.entries(ECHT)) {
+    const n = h.o[key] || 0;
+    const li = el('li', n ? 'on' : '', list);
+    el('span', 'kg-echt-mark', li, n ? '✅' : '◻️');
+    el('span', '', li, ECHT_TEXT[e.echt] + (n ? ` Hier gezogen: ${ziehungen(n)}.` : ''));
+  }
+  // Orte, an deren Automaten gezogen wurde (die meisten Ziehungen zuerst)
+  const used = Object.entries(h.o).map(([key, n]) => [places.find((p) => p.key === key), n]).filter(([p]) => p).sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name, 'de'));
+  if (used.length) {
+    const orte = el('section', 'kg-orte', box);
+    el('h3', '', orte, 'Gezogen in');
+    const names = el('p', 'miss-names', orte);
+    used.forEach(([p, n], i) => {
+      if (i) names.append(' ');
+      el('span', 'miss-name', names, `${p.name} (${fmtNum(n)})${i < used.length - 1 ? ' ·' : ''}`);
     });
   }
 }

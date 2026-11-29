@@ -454,13 +454,14 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .touch .t-small { width: 54px; height: 54px; font-size: 22px; bottom: 140px; }
 .touch .t-horn { right: 18px; } .touch .t-wiper { right: 80px; } .touch .t-megafon { right: 142px; } .touch .t-camera { left: 18px; } .touch .t-pause { left: 80px; }
 /* Reise: „Ladestopp einplanen“ (Taste L), eine Pille in der Reihe der kleinen Knöpfe, nur wenn das Spiel sie anbietet */
-.touch .t-stop, .touch .t-way { display: none; left: 142px; bottom: 140px; width: 118px; height: 54px; border-radius: 27px; padding: 0 8px;
+.touch .t-stop, .touch .t-way, .touch .t-kg { display: none; left: 142px; bottom: 140px; width: 118px; height: 54px; border-radius: 27px; padding: 0 8px;
   background: rgba(20,82,168,0.62); font-family: var(--font); font-size: 12px; font-weight: 700; line-height: 1.15; }
-.touch .t-stop span, .touch .t-way span { font-family: var(--emoji); font-size: 16px; }
-.touch .t-stop.show, .touch .t-way.show { display: block; }
+.touch .t-stop span, .touch .t-way span, .touch .t-kg span { font-family: var(--emoji); font-size: 16px; }
+.touch .t-stop.show, .touch .t-way.show, .touch .t-kg.show { display: block; }
 /* „BrunnenTV hier“ (Taste B) an derselben Stelle, solange der Wagen neben einem Brunnen auf dem Weg steht: Er geht vor */
 .touch .t-way { background: rgba(14,128,150,0.7); }
-.touch:has(.t-way.show) .t-stop { display: none; }
+.touch .t-kg { background: rgba(196,40,72,0.72); }
+.touch:has(.t-way.show) .t-stop, .touch:has(.t-kg.show) .t-stop, .touch:has(.t-way.show) .t-kg { display: none; }
 @media (pointer: coarse) { body.playing .touch { display: block; } }
 /* schmale Handys hochkant: Knöpfe kleiner, damit „Bremse“ nicht über dem Pfeil liegt */
 @media (max-width: 480px) {
@@ -473,7 +474,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-small { width: 48px; height: 48px; font-size: 20px; bottom: calc(var(--tb) * 1.14 + 40px); }
   .touch .t-camera { left: 12px; } .touch .t-pause { left: 66px; }
   .touch .t-horn { right: 12px; } .touch .t-wiper { right: 66px; } .touch .t-megafon { right: 120px; }
-  .touch .t-stop, .touch .t-way { left: 120px; width: calc(100vw - 300px); max-width: 118px; height: 48px; bottom: calc(var(--tb) * 1.14 + 40px); font-size: 11px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 120px; width: calc(100vw - 300px); max-width: 118px; height: 48px; bottom: calc(var(--tb) * 1.14 + 40px); font-size: 11px; }
 }
 /* Handy quer: unten rechts liegt im Cockpit der Mittelbildschirm – Pfeile und Pedale kleiner und tiefer, rechts nur so
    viele kleine Knöpfe, wie neben den Bildschirm passen: das Megafon steht links, auf schmalen Handys auch der Scheibenwischer.
@@ -488,7 +489,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-small { bottom: 108px; }
   .touch .t-horn { right: 14px; } .touch .t-wiper { right: 76px; }
   .touch .t-camera { left: 14px; } .touch .t-pause { left: 76px; } .touch .t-megafon { right: auto; left: 138px; }
-  .touch .t-stop, .touch .t-way { left: 200px; bottom: 108px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 200px; bottom: 108px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) and (max-aspect-ratio: 2.08/1) {
   :root { --touch-top: 152px; }
@@ -496,7 +497,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   .touch .t-brake { width: 76px; height: 76px; right: 104px; }
   .touch .t-small { width: 44px; height: 44px; font-size: 19px; bottom: 100px; }
   .touch .t-pause { left: 64px; } .touch .t-megafon { left: 114px; } .touch .t-wiper { right: auto; left: 164px; }
-  .touch .t-stop, .touch .t-way { left: 214px; bottom: 100px; height: 44px; }
+  .touch .t-stop, .touch .t-way, .touch .t-kg { left: 214px; bottom: 100px; height: 44px; }
 }
 
 /* --- Touch-Lenkung (src/ui/touch.js) ------------------------------------------ */
@@ -1040,6 +1041,19 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .miss-group h3 { margin: 12px 0 4px; }
 .miss-names { margin: 0; font-size: 14px; line-height: 1.6; color: #dfe2e8; }
 .miss-name { white-space: nowrap; }
+/* Reiter „Kaugummi-Heft“: Zähler, je Kammer die gezogenen Farben und Dinge, die echten Automaten, die Orte */
+.kg-sub { max-width: 760px; font-size: 14px; }
+.kg-sorten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; margin: 8px 0 4px; }
+.kg-sorte { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 8px 10px; }
+.kg-sorte h3, .kg-echt h3, .kg-orte h3 { margin: 4px 0 6px; font-size: 15px; }
+.kg-dinge { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.kg-ding { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #e3e8f0; white-space: nowrap; }
+.kg-ding.leer { color: var(--sub); }
+.kg-dot { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 1px 2px rgba(0, 0, 0, 0.4); }
+.kg-ding.leer .kg-dot { background: transparent; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.3) inset; }
+.kg-echt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #dfe2e8; max-width: 760px; }
+.kg-echt-list li { display: flex; gap: 8px; align-items: baseline; }
+.kg-echt-mark { font-family: var(--font), var(--emoji); flex: none; }
 @media (max-width: 480px) {
   .ep { grid-template-columns: 128px minmax(0, 1fr); gap: 6px 10px; }
   .ep-pic { width: 128px; height: 72px; }

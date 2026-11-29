@@ -70,6 +70,8 @@ export const CHEER = {
   mitleid: [0.04, 15, 'spass'], // Mitleidskauf in einem kleinen Laden (game/gags.js)
   baustelle: [0.05, 40, 'manoever'], // durch die Baustelle, ohne eine Bake zu streifen (game/baustelle.js)
   wetteGewonnen: [0.04, 40, 'spass'], // eine Spontan-Wette gewonnen (game/wetten.js)
+  kaugummi: [0.03, 25, 'spass'], // eine Runde am Kaugummiautomaten (game/kaugummi.js)
+  scambetrug: [0.01, 10, 'spass'], // Münze weg, nichts kam: Der Chat liebt den Scambetrug
   wetteVerloren: [-0.015, 10], // … verloren: Der Chat lacht, ein bisschen enttäuscht ist er doch
   // und was ihn verstimmt
   scrape: [-0.03, 0, 'blech'], // Leitplanke gestreift
