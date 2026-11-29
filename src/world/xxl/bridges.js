@@ -8,7 +8,7 @@
 // Jede Brücke hängt in der Spur ihres Rahmens (frames.js) bei z = −sc und hat nur kleine Koordinaten. Ihr Wasser
 // reicht quer weit über die Straße hinaus (BRIDGE.reach); liegt dort eine andere Straße der Welt (ein Abzweig, die
 // verlassene Autobahn, der weitere Weg), endet es je Seite vorher (update: an den Stützstellen der Wasserflächen,
-// dort schließt eine Stirnwand aus Erde den Graben). Über Wasser liegt so nur, was in der Karte eine Brücke hat.
+// davor läuft das Bett rund zu wie das Ende eines Altarms). Über Wasser liegt so nur, was in der Karte eine Brücke hat.
 import * as THREE from 'three';
 import { W } from '../../curve.js';
 import { ROAD } from '../../textures.js';
@@ -33,6 +33,14 @@ const MUD = [0.5, 0.45, 0.36];
 const STATIONS = [0, 34, 70, 110, 160, 230, 320, 440, 600, 800, 1050, 1300, BRIDGE.reach];
 // so viel Abstand hält das Wasser von einer fremden Straße (ihr halber Querschnitt und Luft)
 const CLEAR = 46;
+// Teilung der langen Teile längs der Straße (m): die Krümmung (curve.js) biegt nur Ecken, ein Streifen von Ende zu Ende
+// bliebe in der Kurve eine gerade Sehne neben der Fahrbahn
+const STEP = 4;
+/** Stellen von a bis b im Abstand höchstens STEP (beide Enden dabei). */
+const cuts = (a, b) => {
+  const n = Math.max(1, Math.ceil(Math.abs(b - a) / STEP));
+  return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
+};
 // so viele Löcher im Boden bekommen Brücken und Flüsse neben der Straße zusammen (eines bleibt für den Fluss eines
 // Orts, world.js mergeHoles); weitere bleiben zu (reachOf: null)
 export const MAX_HOLES = HOLES - 1;
@@ -79,14 +87,20 @@ function structure(b, X) {
   const steel = STEEL[hashString(b.key) % STEEL.length];
 
   // --- Kappen: erhöhte Ränder aus Beton über die ganze Länge, senkrecht zur Straße abgeschnitten --------------------
+  const zs = cuts(L, -L);
   const capRun = (x0, x1, h, inner) => {
-    quadTo(F, [x0, h, L], [x1, h, L], [x1, h, -L], [x0, h, -L], UP, CAP_TOP);
-    for (const x of inner) quadTo(F, [x, 0, L], [x, h, L], [x, h, -L], [x, 0, -L], [x === x0 ? -1 : 1, 0, 0], CONCRETE, { k: 0.92 });
+    for (let i = 0; i + 1 < zs.length; i++) {
+      const [za, zb] = [zs[i], zs[i + 1]];
+      quadTo(F, [x0, h, za], [x1, h, za], [x1, h, zb], [x0, h, zb], UP, CAP_TOP);
+      for (const x of inner) quadTo(F, [x, -0.1, za], [x, h, za], [x, h, zb], [x, -0.1, zb], [x === x0 ? -1 : 1, 0, 0], CONCRETE, { k: 0.92 });
+    }
     for (const z of [L, -L]) quadTo(F, [x0, -0.05, z], [x1, -0.05, z], [x1, h, z], [x0, h, z], [0, 0, Math.sign(z)], CONCRETE, { k: 0.88 });
   };
   capRun(X.eR, X.xR, capH, [X.eR]);
   capRun(X.xL, X.eL, capH, [X.eL]);
   if (X.median) capRun(X.median[0], X.median[1], capH * 0.7, [X.median[0], X.median[1]]);
+  // Platte knapp unter der Fahrbahn: Deren Sehnen sind länger als STEP, außen in der Kurve bliebe sonst ein Spalt zum Wasser
+  for (let i = 0; i + 1 < zs.length; i++) quadTo(F, [X.xL, -0.1, zs[i]], [X.xR, -0.1, zs[i]], [X.xR, -0.1, zs[i + 1]], [X.xL, -0.1, zs[i + 1]], UP, CONCRETE, { k: 0.8 });
 
   // --- Ansichtsfläche (außen): über dem Wasser bis zur Untersicht, an den Flügelwänden bis in die Böschung ----------
   const Dab = b.abut;
@@ -94,7 +108,9 @@ function structure(b, X) {
   for (const [x, side] of [[X.xR, 1], [X.xL, -1]]) {
     const Dfar = DofZ(x, -L);
     const Dnear = DofZ(x, L);
-    const Ds = [...new Set([Dnear, Dfar, -Dab, Dab, ...slope.flatMap((d) => [d, -d]), b.wing, -b.wing])].filter((d) => d >= Dnear - 1e-6 && d <= Dfar + 1e-6).sort((p, q) => p - q);
+    const D0s = [...new Set([Dnear, Dfar, -Dab, Dab, ...slope.flatMap((d) => [d, -d]), b.wing, -b.wing])].filter((d) => d >= Dnear - 1e-6 && d <= Dfar + 1e-6).sort((p, q) => p - q);
+    // dazwischen höchstens STEP längs der Straße
+    const Ds = D0s.flatMap((d, i) => (i ? cuts(D0s[i - 1], d).slice(1) : [d]));
     for (let i = 0; i + 1 < Ds.length; i++) {
       const D0 = Ds[i];
       const D1 = Ds[i + 1];
@@ -105,18 +121,22 @@ function structure(b, X) {
       quadTo(F, [x, bot(D0), z0], [x, bot(D1), z1], [x, capH + 0.04, z1], [x, capH + 0.04, z0], [side, 0, 0], CONCRETE, { g: [0.78, 1], gy: [-dd, capH] });
     }
     // Gesims: ein Band oben, etwas vorstehend
-    quadTo(F, [x + side * 0.08, capH - 0.32, L], [x + side * 0.08, capH - 0.32, -L], [x + side * 0.08, capH + 0.06, -L], [x + side * 0.08, capH + 0.06, L], [side, 0, 0], CAP_TOP);
-    quadTo(F, [x, capH + 0.06, L], [x + side * 0.08, capH + 0.06, L], [x + side * 0.08, capH + 0.06, -L], [x, capH + 0.06, -L], UP, CAP_TOP);
-    quadTo(F, [x, capH - 0.32, L], [x + side * 0.08, capH - 0.32, L], [x + side * 0.08, capH - 0.32, -L], [x, capH - 0.32, -L], DOWN, CONCRETE, { k: 0.8 });
+    const xo = x + side * 0.08;
+    for (let i = 0; i + 1 < zs.length; i++) {
+      const [za, zb] = [zs[i], zs[i + 1]];
+      quadTo(F, [xo, capH - 0.32, za], [xo, capH - 0.32, zb], [xo, capH + 0.06, zb], [xo, capH + 0.06, za], [side, 0, 0], CAP_TOP);
+      quadTo(F, [x, capH + 0.06, za], [xo, capH + 0.06, za], [xo, capH + 0.06, zb], [x, capH + 0.06, zb], UP, CAP_TOP);
+      quadTo(F, [x, capH - 0.32, za], [xo, capH - 0.32, za], [xo, capH - 0.32, zb], [x, capH - 0.32, zb], DOWN, CONCRETE, { k: 0.8 });
+    }
   }
 
   // --- Untersicht des Überbaus und Widerlager ------------------------------------------------------------------------
   {
-    const a = [X.xL, -dd, zOf(X.xL, -Dab)];
-    const bb = [X.xR, -dd, zOf(X.xR, -Dab)];
-    const cc = [X.xR, -dd, zOf(X.xR, Dab)];
-    const d = [X.xL, -dd, zOf(X.xL, Dab)];
-    quadTo(F, a, bb, cc, d, DOWN, UNDER);
+    const Du = cuts(-Dab, Dab);
+    for (let i = 0; i + 1 < Du.length; i++) {
+      const [D0, D1] = [Du[i], Du[i + 1]];
+      quadTo(F, [X.xL, -dd, zOf(X.xL, D0)], [X.xR, -dd, zOf(X.xR, D0)], [X.xR, -dd, zOf(X.xR, D1)], [X.xL, -dd, zOf(X.xL, D1)], DOWN, UNDER);
+    }
     for (const sg of [-1, 1]) {
       const D = sg * Dab;
       const y0 = terrainAt(b, D) - 0.8;
@@ -160,10 +180,18 @@ function structure(b, X) {
     const zB = -L + 0.4;
     const len = zA - zB;
     const n = Math.max(2, Math.round(len / 2.2));
+    // lange Holme in Stücken (Stirnseiten nur an den Enden)
+    const zr = cuts(zA, zB);
+    const rail = (x, y, w, hh, col) => {
+      for (let i = 0; i + 1 < zr.length; i++) {
+        const skip = (i ? 'f' : '') + (i + 2 < zr.length ? 'k' : '');
+        F.box(x, y, (zr[i] + zr[i + 1]) / 2, w, hh, zr[i] - zr[i + 1], col, skip ? { skip } : undefined);
+      }
+    };
     for (const [x, side] of [[X.xR - 0.32, 1], [X.xL + 0.32, -1]]) {
       for (let i = 0; i <= n; i++) F.box(x, capH, zA - (len * i) / n, 0.07, h, 0.07, steel);
-      F.box(x, capH + h, (zA + zB) / 2, 0.1, 0.06, len, mix(steel, 0xffffff, 0.15));
-      for (const yy of [0.18, 0.55]) F.box(x, capH + yy, (zA + zB) / 2, 0.04, 0.05, len, steel);
+      rail(x, capH + h, 0.1, 0.06, mix(steel, 0xffffff, 0.15));
+      for (const yy of [0.18, 0.55]) rail(x, capH + yy, 0.04, 0.05, steel);
       // Füllstäbe: dichte Stäbe als ein dunkles, durchscheinend wirkendes Band zwischen den Holmen
       for (let i = 0; i < n * 3; i++) F.box(x, capH + 0.23, zA - (len * (i + 0.5)) / (n * 3), 0.025, 0.32, 0.025, mix(steel, 0x000000, 0.2));
       if (!X.ab) {
@@ -171,7 +199,7 @@ function structure(b, X) {
         const xg = (side > 0 ? X.eR : X.eL) + side * 0.6;
         const m = Math.max(2, Math.round(len / 4));
         for (let i = 0; i <= m; i++) F.box(xg + side * 0.12, capH, zA - (len * i) / m, 0.1, 0.62, 0.07, 0x8e9398);
-        F.box(xg, capH + 0.42, (zA + zB) / 2, 0.05, 0.3, len, 0xb9bdc0);
+        rail(xg, capH + 0.42, 0.05, 0.3, 0xb9bdc0);
       }
     }
   }
@@ -220,8 +248,11 @@ function drawWaterSign(ctx, w, h, name) {
   ctx.fillText(name, (tx + w - h * 0.2) / 2, h * 0.53);
 }
 
-/** Wasser, Böschungen und Stirnwände einer Seite (sx = +1 rechts, −1 links) als drei Geometrien, je Stützstelle geordnet. */
-function sideGeos(b, sx) {
+/**
+ * Wasser, Böschungen und Enden einer Seite (sx = +1 rechts, −1 links) als drei Geometrien, je Stützstelle geordnet;
+ * capX: so weit reichen die Kappen der Brücke (dahinter erst darf das Bett zulaufen).
+ */
+function sideGeos(b, sx, capX) {
   const c = b.cos;
   const sn = b.sin;
   const P = (Xr, D, y) => [Xr * c - D * sn, y, -(Xr * sn + D * c)];
@@ -240,7 +271,6 @@ function sideGeos(b, sx) {
   const buv = [];
   const bi = [];
   const pp = [];
-  const pn = [];
   const pc = [];
   const puv = [];
   const pi = [];
@@ -288,26 +318,79 @@ function sideGeos(b, sx) {
       }
       ranges.bank.push(bi.length);
     }
-    // Stirnwand an dieser Stützstelle (nur gezeichnet, wo das Wasser endet)
-    if (i > 0) {
-      const p0 = pp.length / 3;
-      const inner = mags.filter((m) => m <= hb + 1e-6);
-      const Ds = [...inner.map((m) => -m), ...inner.map((m) => m).reverse()];
-      for (const D of Ds) {
-        for (const y of [yOf(D) - 0.05, GROUND_Y]) {
-          pp.push(...P(Xr, D, y));
-          pn.push(-sx * c, 0, sx * sn);
-          const k = y > -0.5 ? 0.85 : 0.62;
-          pc.push(MUD[0] * k + 0.25, MUD[1] * k + 0.2, MUD[2] * k + 0.12);
-          puv.push(D / 7, y / 7);
+  }
+  // Enden: Endet das Wasser an der Stützstelle i, läuft das Bett davor rund zu: das Ufer (halbe Breite hs) und die
+  // Oberkante der Böschung (ho) auf zwei Ellipsen, die äußere bis an die Stützstelle, die innere eine Böschung früher;
+  // außen bleibt Wiese bis an den Rand des Lochs im Boden. Die Böschungen reichen dann nur bis zur Stützstelle cut[i],
+  // ab dort übernimmt das Ende; das Wasser darunter verdeckt das Bett.
+  const tl = [1, 0.9, 0.75, 0.6, 0.45, 0.3, 0.15, 0];
+  const ell = (x, a) => (x >= a ? 0 : Math.sqrt(1 - (x / a) * (x / a)));
+  ranges.cut = [0];
+  for (let i = 1; i < STATIONS.length; i++) {
+    const Xe = STATIONS[i];
+    const Xs = Math.min(Math.max(capX, Xe - 1.2 * hb), Xe - 20);
+    const len = Xe - Xs;
+    const Bx = Math.min(b.bank, len / 2);
+    let j = 0;
+    for (let k = 0; k < i; k++) if (STATIONS[k] <= Xs) j = k;
+    ranges.cut.push(j);
+    const rings = [[STATIONS[j], b.half, hb]];
+    if (Xs > STATIONS[j] + 0.5) rings.push([Xs, b.half, hb]);
+    // zur Spitze hin dichter (dort biegen die Ellipsen am stärksten)
+    const n = Math.max(16, Math.ceil(len / 5));
+    for (let k = 1; k <= n; k++) {
+      const x = len * Math.sin((Math.PI / 2) * (k / n));
+      // hinter der Spitze des Ufers liegt es gedacht unter null: so steigt auch die Mitte bis zur Stützstelle an
+      const hs = x < len - Bx ? b.half * ell(x, len - Bx) : len - Bx - x;
+      rings.push([Xs + x, hs, hb * ell(x, len)]);
+    }
+    const p0 = pp.length / 3;
+    for (const [X0, hs, ho] of rings) {
+      const w = ho - hs;
+      for (const sg of [-1, 1]) {
+        for (const m0 of [hb + 0.9, hb, ...tl.map((t) => hs + t * w), hs - 0.5]) {
+          const m = Math.max(0, m0);
+          let y = -b.drop - 0.3;
+          if (m > hb + 1e-6) y = GROUND_Y - 0.12;
+          else if (m >= ho - 1e-9) y = GROUND_Y;
+          else if (m >= hs) y = terrainAt(b, b.half + (b.bank * (m - hs)) / w);
+          const p = P(sx * X0, sg * m, y);
+          pp.push(...p);
+          const t = w > 1e-9 ? Math.min(1, Math.max(0, (m - hs) / w)) : 1;
+          const k2 = t * t;
+          pc.push(MUD[0] + (1 - MUD[0]) * k2, MUD[1] + (1 - MUD[1]) * k2, MUD[2] + (1 - MUD[2]) * k2);
+          puv.push(p[0] / 7, -p[2] / 7);
         }
       }
-      for (let j = 0; j + 1 < Ds.length; j++) {
-        const a = p0 + j * 2;
-        pi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
-      }
-      ranges.plug.push(pi.length);
     }
+    const M = tl.length + 3;
+    for (let r = 1; r < rings.length; r++) {
+      for (let s = 0; s < 2; s++) {
+        for (let q = 0; q + 1 < M; q++) {
+          const a = p0 + ((r - 1) * 2 + s) * M + q;
+          const d = p0 + (r * 2 + s) * M + q;
+          pi.push(a, d, a + 1, a + 1, d, d + 1);
+        }
+      }
+    }
+    // Saum knapp unter dem Boden über das Ende des Lochs hinaus, fein quer geteilt: Der Boden biegt sich je Bildpunkt,
+    // die langen Kanten der Spitze nur an ihren Ecken; dazwischen bliebe sonst ein Spalt in den Himmel
+    const q0 = pp.length / 3;
+    const Dq = cuts(-hb - 0.9, hb + 0.9);
+    for (const X0 of [Xe - 1.5, Xe + 1.5]) {
+      for (const D of Dq) {
+        const p = P(sx * X0, D, GROUND_Y - 0.08);
+        pp.push(...p);
+        pc.push(1, 1, 1);
+        puv.push(p[0] / 7, -p[2] / 7);
+      }
+    }
+    for (let q = 0; q + 1 < Dq.length; q++) {
+      const a = q0 + q;
+      const d = a + Dq.length;
+      pi.push(a, d, a + 1, a + 1, d, d + 1);
+    }
+    ranges.plug.push(pi.length);
   }
   const geo = (pos, idx, extra) => {
     const g = new THREE.BufferGeometry();
@@ -323,9 +406,9 @@ function sideGeos(b, sx) {
   orient(bp, bi, 1);
   const bank = geo(bp, bi, [['normal', bn, 3], ['color', bc, 3], ['uv', buv, 2]]);
   bank.computeVertexNormals();
-  // Stirnwände zur Straße hin richten
-  orientTo(pp, pi, [-sx * c, 0, sx * sn]);
-  const plug = geo(pp, pi, [['normal', pn, 3], ['color', pc, 3], ['uv', puv, 2]]);
+  orient(pp, pi, 1);
+  const plug = geo(pp, pi, [['color', pc, 3], ['uv', puv, 2]]);
+  plug.computeVertexNormals();
   return { water, bank, plug, ranges };
 }
 
@@ -337,21 +420,6 @@ function orient(P, I, sgn) {
     const c = I[t + 2] * 3;
     const ny = (P[c + 0] - P[a + 0]) * (P[b + 2] - P[a + 2]) - (P[b + 0] - P[a + 0]) * (P[c + 2] - P[a + 2]);
     if (ny * sgn < 0) [I[t + 1], I[t + 2]] = [I[t + 2], I[t + 1]];
-  }
-}
-function orientTo(P, I, n) {
-  for (let t = 0; t < I.length; t += 3) {
-    const a = I[t] * 3;
-    const b = I[t + 1] * 3;
-    const c = I[t + 2] * 3;
-    const ux = P[b] - P[a];
-    const uy = P[b + 1] - P[a + 1];
-    const uz = P[b + 2] - P[a + 2];
-    const vx = P[c] - P[a];
-    const vy = P[c + 1] - P[a + 1];
-    const vz = P[c + 2] - P[a + 2];
-    const d = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
-    if (d < 0) [I[t + 1], I[t + 2]] = [I[t + 2], I[t + 1]];
   }
 }
 
@@ -432,8 +500,9 @@ export class Bridges {
     group.name = 'Brücke ' + (b.name || '') + ' ' + key;
     group.position.z = -b.sc;
     const sides = [];
+    const capX = (Math.max(-X.xL, X.xR) + 2) / b.cos;
     for (const sx of [-1, 1]) {
-      const G = sideGeos(b, sx);
+      const G = sideGeos(b, sx, capX);
       const water = new THREE.Mesh(G.water, riverWater(core));
       water.receiveShadow = true;
       const bank = new THREE.Mesh(G.bank, this.bankMat);
@@ -476,16 +545,17 @@ export class Bridges {
     }
   }
 
-  /** Wasser je Seite bis zur Stützstelle nL bzw. nR zeigen (Index in STATIONS), dort die Stirnwand. */
+  /** Wasser je Seite bis zur Stützstelle nL bzw. nR zeigen (Index in STATIONS), davor das runde Ende. */
   setReach(it, nL, nR) {
     for (const sd of it.sides) {
       const n = sd.sx < 0 ? nL : nR;
       if (sd.n === n) continue;
       sd.n = n;
       sd.water.geometry.setDrawRange(0, sd.ranges.water[n]);
-      sd.bank.geometry.setDrawRange(0, sd.ranges.bank[n]);
+      const end = n > 0 && n < STATIONS.length - 1;
+      sd.bank.geometry.setDrawRange(0, sd.ranges.bank[end ? sd.ranges.cut[n] : n]);
       const r = sd.ranges.plug;
-      sd.plug.visible = n > 0 && n < STATIONS.length - 1;
+      sd.plug.visible = end;
       sd.plug.geometry.setDrawRange(r[n - 1] ?? 0, n > 0 ? r[n] - r[n - 1] : 0);
     }
     it.reach = [STATIONS[nL], STATIONS[nR]];

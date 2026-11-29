@@ -1277,8 +1277,9 @@ defs.fountainRing = {
         const a = (i / 4) * TAU + Math.PI / 4;
         tub(b, Math.sin(a) * 3.72, by, Math.cos(a) * 3.72, 0.3, [BLOOM[i % 6], BLOOM[(i + 2) % 6]]);
       }
-      bench(b, Math.sin(Math.PI - 0.55) * 3.75, by, Math.cos(Math.PI - 0.55) * 3.75, -0.55, { w: 1.5 });
-      bench(b, Math.sin(Math.PI + 0.55) * 3.75, by, Math.cos(Math.PI + 0.55) * 3.75, 0.55, { w: 1.5 });
+      // Bänke zwischen den beiden hinteren Kübeln (bei π ± π/4), mit Abstand zu ihnen
+      bench(b, Math.sin(Math.PI - 0.4) * 3.75, by, Math.cos(Math.PI - 0.4) * 3.75, -0.4, { w: 1.5 });
+      bench(b, Math.sin(Math.PI + 0.4) * 3.75, by, Math.cos(Math.PI + 0.4) * 3.75, 0.4, { w: 1.5 });
       pigeon(b, Math.sin(1.9) * (R - 0.1), by + 0.5, Math.cos(1.9) * (R - 0.1), 3);
       pigeon(b, Math.sin(-1.2) * (R + 0.4), by, Math.cos(-1.2) * (R + 0.4), 1.1, 0xb8bec6);
     }

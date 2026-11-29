@@ -45,6 +45,20 @@ const FADE = /* glsl */ `
   // nur das erste Vorkommen: getShadow (Richtungslicht); das zweite gehört zu getPointShadow
   if (chunk.includes(end)) THREE.ShaderChunk.shadowmap_pars_fragment = chunk.replace(end, FADE.trim());
 }
+// Versatz der Schattenabfrage längs der Normalen mal (1 − |cos|) des Lichteinfalls: Flächen, die die Sonne
+// streift, brauchen viel davon (dort ändert sich die Tiefe über ein Texel um Meter), der Boden und alles, was zur
+// Sonne schaut, kaum, sonst lösen sich die Schatten vom Fuß. Die Sonnenrichtung steckt in der Tiefen-Zeile der
+// Schattenmatrix. Zur beschienenen Seite hin (sign): auch die Rückseite doppelseitiger Flächen bleibt hell.
+{
+  const C = THREE.ShaderChunk;
+  const nb = 'shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias, 0 );';
+  if (!C.shadowmap_vertex.includes(nb)) throw new Error('sky.js: shadowmap_vertex hat sich geändert');
+  C.shadowmap_vertex = C.shadowmap_vertex.replace(nb, `{
+				vec3 shSun = - normalize( vec3( directionalShadowMatrix[ i ][ 0 ].z, directionalShadowMatrix[ i ][ 1 ].z, directionalShadowMatrix[ i ][ 2 ].z ) );
+				float shCos = dot( shadowWorldNormal, shSun );
+				shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * ( sign( shCos ) * ( 1.0 - abs( shCos ) ) * directionalLightShadows[ i ].shadowNormalBias ), 0 );
+			}`);
+}
 // Hinter dem Wagen hört die Welt nach VIEW_BEHIND (140 m) auf: Fahrbahn, Planken und Wiese brachen dort im
 // Vorspann-Schwenk und im Innenspiegel mit harter Kante vor dem hellen Dunst ab (der Nebel beginnt erst bei 300 m).
 // Rückwärts wird der Nebel darum schon vorher dicht: zur Sichtweite kommt die Lage hinter dem Spieler (Welt-z, der
@@ -62,6 +76,16 @@ const BACK_FAR = (VIEW_BEHIND - 5).toFixed(1);
   C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogBack = ( ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix ) ).z;');
   C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `fogFactor = max( fogFactor, smoothstep( ${BACK_NEAR}, ${BACK_FAR}, vFogBack ) * ( 1.0 - smoothstep( ${BACK_NEAR}, ${BACK_FAR}, cameraPosition.z ) ) );\n\tgl_FragColor.rgb = mix(`);
 }
+// Der Himmel dahinter (Hügel, Dörfer, Windräder, Kuppel) hat keinen Nebel: Ohne Gegenstück stünden hinter den
+// verblassten Bäumen und Häusern wieder klare Hügel, darüber blauer Himmel (wie ein Dunstvorhang mit harter Oberkante).
+// Darum verschwinden nach hinten auch die Ketten im Dunst, und der Dunst über dem Horizont reicht dort höher hinauf.
+// Gewicht nach der Peilung (d in Weltlage): 0 quer zur Straße, 1 ab gut 25° nach hinten; wie oben nicht für eine
+// Kamera weit hinter dem Spieler.
+const SKY_BACK = /* glsl */ `
+float skyBack(vec3 d) {
+  float z = d.z / max(length(d.xz), 1e-4);
+  return smoothstep(0.0, 0.45, z) * (1.0 - smoothstep(${BACK_NEAR}, ${BACK_FAR}, cameraPosition.z));
+}`;
 const _dir = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
 const _m4 = new THREE.Matrix4();
@@ -114,14 +138,16 @@ uniform vec3 uRainTop;
 uniform vec3 uRainLow;
 varying vec3 vDir;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+${SKY_BACK}
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
   float t = clamp(h, 0.0, 1.0);
   vec3 col = mix(uLow, uMid, smoothstep(0.0, 0.3, t));
   col = mix(col, uZenith, smoothstep(0.2, 0.95, t));
-  // warmer Dunst über dem Horizont
+  // warmer Dunst über dem Horizont, nach hinten höher (siehe SKY_BACK)
   col = mix(col, uHaze, exp(-t * 13.0));
+  col = mix(col, uHaze, skyBack(d) * 0.9 * exp(-t * 9.0));
   float sd = max(dot(d, uSunDir), 0.0);
   float clear = 1.0 - uOvercast;
   // Sonne: weiter Schein, Hof, Scheibe
@@ -323,7 +349,9 @@ attribute float aHaze;
 varying vec3 vColor;
 varying float vHaze;
 varying float vUp;
+varying float vBack;
 ${SKY_VERT_LIB}
+${SKY_BACK}
 void main() {
   vColor = color;
   vHaze = aHaze;
@@ -332,7 +360,9 @@ void main() {
     p = instanceMatrix * p;
   #endif
   vUp = p.y;
-  gl_Position = skyProject(modelMatrix * p);
+  vec4 w = modelMatrix * p;
+  vBack = skyBack(w.xyz - cameraPosition);
+  gl_Position = skyProject(w);
 }`;
 
 const HILL_FRAG = /* glsl */ `
@@ -341,9 +371,10 @@ uniform float uOvercast;
 varying vec3 vColor;
 varying float vHaze;
 varying float vUp;
+varying float vBack;
 void main() {
-  // bei Regen verschwindet alles im Grau
-  float haze = clamp(vHaze + uOvercast * 1.1, 0.0, 1.0);
+  // bei Regen verschwindet alles im Grau, nach hinten im Dunst wie die Welt davor (SKY_BACK)
+  float haze = clamp(max(vHaze + uOvercast * 1.1, vBack), 0.0, 1.0);
   // die untersten Meter stecken ganz im Bodendunst: so geht der ferne, verblasste Boden ohne Kante in die Hügel über
   haze = max(haze, 1.0 - smoothstep(0.0, 16.0, vUp));
   gl_FragColor = vec4(mix(vColor, uFog, haze), 1.0);
@@ -461,8 +492,10 @@ export class Sky {
     c.up.set(0, 0, -1);
     c.near = 10;
     c.far = 400;
-    this.sun.shadow.bias = -0.0005;
-    this.sun.shadow.normalBias = 0.04;
+    // Tiefen-Bias (≈ 8 cm bei 390 m Tiefe) plus Versatz längs der Normalen, je streifender das Licht, desto mehr
+    // (Größe setzt shadowBox, die Neigung kommt in shadowmap_vertex dazu, siehe oben). Vorher 20 cm Tiefe und feste
+    // 4 cm: Auf großen glatten Wänden, die die Sonne fast streift (Giebel in Paris), lagen breite schräge Streifen.
+    this.sun.shadow.bias = -0.0002;
     // Achsen des Schattenbilds (wie three.js sie mit lookAt bildet): eU quer (ohne z-Anteil), eV längs
     this.far = new FarShadow(); // Schatten der Landschaft; Größe setzt main.js mit der Qualität
     this.eU = new THREE.Vector3();
@@ -975,6 +1008,8 @@ export class Sky {
       cam.bottom = (-SHADOW.v * k) / 2;
       cam.top = (SHADOW.v * k) / 2;
       cam.updateProjectionMatrix();
+      // dreieinhalb Texel längs (der längeren Seite): „hoch“ 30 cm, „mittel“ 42 cm, mal (1 − cos) des Lichteinfalls
+      sh.normalBias = (3.5 * SHADOW.v * k) / sh.mapSize.x;
     }
     return k;
   }

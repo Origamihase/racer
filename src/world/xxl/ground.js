@@ -23,6 +23,29 @@ export const LAYER = {
   mark2: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 },
 };
 
+// Bankette laufen in den Boden aus: dieselbe Kachel an derselben Stelle wie der Boden (Lage vor der Krümmung, wie die
+// Flusslöcher), Ton und Nässe von dessen Material. Gesetzt von Ground; die Kachel gleitet mit ihm (offset = s / TILE).
+const BLEND_U = { uGroundMap: { value: null }, uGroundOff: { value: 0 }, uGroundTint: { value: new THREE.Color(1, 1, 1) } };
+/**
+ * Material auf den Boden überblenden: share ist ein GLSL-Ausdruck (0 = eigenes Gras, 1 = genau der Boden), attr: der
+ * Anteil kommt je Ecke aus dem Attribut aGround (sonst aus dem Fragment-Code davor, z. B. road.js zonePatch).
+ */
+export function blendGround(material, share, attr = false) {
+  const base = material.onBeforeCompile;
+  const key = material.customProgramCacheKey;
+  material.onBeforeCompile = (sh, renderer) => {
+    base(sh, renderer);
+    Object.assign(sh.uniforms, BLEND_U);
+    sh.vertexShader = (attr ? 'attribute float aGround;\nvarying float vGround;\n' : '') + 'uniform float uGroundOff;\nvarying vec2 vGroundUv;\n'
+      + sh.vertexShader.replace(HOLE_AT, HOLE_AT + `\nvGroundUv = vec2(cwPos.x / ${TILE.toFixed(1)}, -cwPos.z / ${TILE.toFixed(1)} + uGroundOff);` + (attr ? '\nvGround = aGround;' : ''));
+    sh.fragmentShader = (attr ? 'varying float vGround;\n' : '') + 'uniform sampler2D uGroundMap;\nuniform vec3 uGroundTint;\nvarying vec2 vGroundUv;\n'
+      + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  diffuseColor.rgb = mix(diffuseColor.rgb, uGroundTint * texture2D(uGroundMap, vGroundUv).rgb, clamp(${share}, 0.0, 1.0));`);
+  };
+  material.customProgramCacheKey = () => key.call(material) + '|boden';
+  return material;
+}
+
 /** Feine, weiche Wiese ohne Richtung (kachelbar). */
 export function meadowTexture(base = GRASS_RGB, seed = 31) {
   const S = 256;
@@ -119,6 +142,8 @@ export class Ground {
   constructor(parent) {
     this.tex = meadowTexture();
     this.mat = W.lambert({ map: this.tex, ...LAYER.ground });
+    BLEND_U.uGroundMap.value = this.tex;
+    BLEND_U.uGroundTint.value = this.mat.color;
     // Flussbänder im Raum vor der Krümmung (siehe HOLE_FRAG); Breite 0 = kein Loch
     this.uHoleA = { value: Array.from({ length: HOLES }, () => new THREE.Vector4(0, 0, 1, 0)) };
     this.uHoleB = { value: Array.from({ length: HOLES }, () => new THREE.Vector4(0, 0, 0, 0)) };
@@ -148,6 +173,7 @@ export class Ground {
 
   update(s, wet) {
     this.tex.offset.y = (s / TILE) % 1;
+    BLEND_U.uGroundOff.value = this.tex.offset.y;
     this.mat.color.setScalar(1 - wet * 0.27);
   }
 
