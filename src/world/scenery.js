@@ -558,8 +558,11 @@ export class Scenery {
       const zEnd = z0 - SEG + edge(k + 1);
       if (rnd() < 0.8) {
         const ch = this.acquire('church', () => this.makeChurch());
-        // (mit Überführung hinter dem Querweg, am Ende des Wegs von der Brücke)
-        ch.position.set(side * ((bridge ? 125 : 70) + rnd() * (bridge ? 40 : 60)), 0, z0 - 50);
+        // (mit Überführung hinter dem Querweg, am Ende des Wegs von der Brücke; gemessen ab der Wandvorderseite, die
+        // links weiter außen liegt)
+        const xf = side > 0 ? BRIDGE.face : ONCOMING(BRIDGE.face);
+        const xc = bridge ? xf + side * (BRIDGE.join + 19 + rnd() * 40) : side * (70 + rnd() * 60);
+        ch.position.set(xc, 0, z0 - 50);
         ch.rotation.y = rnd() * 0.5;
         slot.items.push(ch);
         const r = ch.rotation.y;
@@ -808,7 +811,11 @@ export class Scenery {
     if (!this.keepOut) return true;
     for (let u = 0; u <= BRIDGE.end; u += 8) {
       const d = u < BRIDGE.foot ? BRIDGE.crown + 1.5 * damTop(u) : u > BRIDGE.join - 8 ? BRIDGE.cross : BRIDGE.path;
-      for (const x of [BRIDGE.face + u, ONCOMING(BRIDGE.face) - u]) for (const dz of [-d, 0, d]) if (this.keepOut(x, s + dz)) return false;
+      // quer höchstens 8 m zwischen den Proben (sonst rutscht ein schmaler Flussarm durch)
+      const n = Math.ceil(d / 8);
+      for (const x of [BRIDGE.face + u, ONCOMING(BRIDGE.face) - u]) {
+        for (let i = -n; i <= n; i++) if (this.keepOut(x, s + (d * i) / n)) return false;
+      }
     }
     return true;
   }
