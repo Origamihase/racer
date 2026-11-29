@@ -391,7 +391,6 @@ function bridgeParts(a, B) {
   // Widerlager: Auflagerbank unter dem Ende des Überbaus, davor die gepflasterte Böschung hinunter zum Pfeiler,
   // an den Ecken Böschungskegel aus Gras, die in die Dämme übergehen
   for (const [xe, dir] of [[x1, -1], [x0, 1]]) {
-    const yb = Y - thick(xe);
     // Böschung unter dem Ende des Überbaus (wie die Dämme geneigt, aus Gras) zwischen den beiden Kegeln
     const zc0 = roadHalf + DAM.berm;
     const R0 = DECK_Y * DAM.slope + 0.7;

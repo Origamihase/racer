@@ -601,7 +601,6 @@ export function abgleich(rivers, lakes, net) {
           const area = (idx, p, q) => ringArea([[p.x, p.y], ...idx.map((i) => W[i]), [q.x, q.y]]);
           const capIs1 = area(A1, c1, c2) <= area(A2, c2, c1);
           if ((capIs1 ? A1 : A2).some(bucht)) continue;
-          const rest = capIs1 ? A2 : A1;
           // Seite des übrigen Sees: die seines Punkts gleich an der ersten Kreuzung (weiter weg kann sich die Straße
           // schon gewunden haben)
           const Wr = capIs1 ? W[c1.k] : W[(c1.k + 1) % n];

@@ -5,7 +5,7 @@ import { Vehicle, randomKind, setVehicleLights } from '../models/vehicles.js';
 import { ROAD } from '../textures.js';
 import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
-import { clamp, lerp, rand, chance, pick, smoothstep } from '../util.js';
+import { clamp, lerp, rand, chance, smoothstep } from '../util.js';
 import { BAU_LEN, bauShift, bauLeftLogical } from './baustelle-plan.js';
 
 const LANE_SPEEDS = [

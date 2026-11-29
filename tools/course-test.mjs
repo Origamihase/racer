@@ -11,7 +11,7 @@ import * as G from '../src/map/graph.js';
 import * as shapes from '../src/map/shapes.js';
 import { sectionWater } from '../src/map/crossings.js';
 import { Trip, J } from '../src/game/trip.js';
-import { Course, MapPlanner, JX, KINDS, DS, R_CREST, R_SAG, SIGN_R, ADVISE_R, PROBE, PROBE_MARKS } from '../src/game/course.js';
+import { Course, MapPlanner, JX, KINDS, DS, R_CREST, R_SAG, SIGN_R, ADVISE_R, PROBE_MARKS } from '../src/game/course.js';
 import { curveTable, curveAt, curveOffset, curveShrink, curvePoint, CURVE_N, CURVE_D0, CURVE_DS } from '../src/curve.js';
 
 /** Name der Verläufe aus src/map/shapes.js: die echten aus Paket K1 (abgeglichen) oder der Platzhalter. */
@@ -633,7 +633,7 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
   ok(calmBad === 0, `${label}: ${calmBad} Ruhezonen verletzt`);
   // Profile: Grenzen, weiche Übergänge, gerade und ebene Enden, lückenlose Kette
   const byKind = {};
-  for (const { sec, prof: P } of secs) {
+  for (const { prof: P } of secs) {
     const spec = KINDS[P.kind];
     const kk = (byKind[P.kind] ||= { n: 0, km: 0 });
     kk.n++;

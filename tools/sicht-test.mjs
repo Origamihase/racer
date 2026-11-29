@@ -14,7 +14,7 @@ const check = (ok, text) => {
 };
 const px = (r) => `${Math.round(r.left)}–${Math.round(r.right)} × ${Math.round(r.top)}–${Math.round(r.bottom)}`;
 
-// Formate aus SICHT.md Abschnitt 4: Name, Breite, Höhe, Touch, Streifen unter den Feldern?
+// Formate aus plan/SICHT.md Abschnitt 4: Name, Breite, Höhe, Touch, Streifen unter den Feldern?
 const FORMATS = [
   ['Desktop 16:9', 1280, 720, false, false],
   ['Desktop 16:9', 1920, 1080, false, false],

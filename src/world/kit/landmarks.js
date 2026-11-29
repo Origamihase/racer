@@ -700,7 +700,7 @@ const ROEMER = { plaster: 0xebd3c4, sand: 0xcf9680, coping: 0xe8dccb, slate: 0x6
  * mit Bogenportalen (portals), Fensterreihen, Satteldach aus Schiefer quer zur Front. Ursprung Mitte der Vorderkante.
  */
 function roemerHouse(b, w, top, o = {}) {
-  const { F, G } = b;
+  const { F } = b;
   const near = !b.lod;
   const d = o.d ?? 15;
   const eave = 11;
@@ -1501,7 +1501,7 @@ landmark('brandenburgerTor', { places: ['Berlin'], slot: 'square', title: 'Brand
 // München: Frauenkirche
 // =============================================================================================================
 landmark('frauenkirche', { places: ['München'], slot: 'skyline', title: 'Frauenkirche' }, (b) => {
-  const { F, G } = b;
+  const { F } = b;
   const near = !b.lod;
   const brick = 0xd08b67;
   const tuff = 0xeaddbf;
@@ -2426,7 +2426,7 @@ const BRE = { stone: 0xd7cab2, light: 0xebe1cc, brick: 0x9c5a46, copper: 0x7da99
 
 /** Volutengiebel in der Wandebene: Breite w, Fuß y0, Höhe h, k Stufen mit Schnecken, Fenster darin. */
 function voluteGable(b, w, y0, h, k, col) {
-  const { F, G } = b;
+  const { F } = b;
   const pts = [[-w / 2, y0]];
   for (let i = 0; i < k; i++) {
     const t0 = i / k;
@@ -2558,7 +2558,6 @@ function letterU(b, w, h, t, col) {
 
 landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, title: 'Dortmunder U' }, (b) => {
   const { F, G } = b;
-  const near = !b.lod;
   const C = DOU;
   // Unterbau, Turm mit Lisenen und schmalen Fenstern, das U-Gerüst mit vier goldenen Us
   F.box(0, 0, -20, 62, 24, 36, C.wall, { g: [0.84, 1.02] });
@@ -2801,7 +2800,7 @@ function stairTower(b, x, z, r, y1, ch, col, roof) {
 }
 
 landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Martin' }, (b) => {
-  const { F, G } = b;
+  const { F } = b;
   const near = !b.lod;
   const C = MZ;
   b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {

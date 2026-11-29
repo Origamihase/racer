@@ -285,7 +285,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(k.length === 4 && k.every((c) => c.kind === 'wohnmobil' && c.lane === 3 && c.behavior === 'kolonne'), `Kolonne: ${k.map((c) => c.kind + c.lane).join(',')}`);
     let t = drive(tr, P, 40, 1);
     ok(k.every((c) => c.lane === 3 && !c.change && c.behavior === 'kolonne'), 'Kolonne wechselt die Spur');
-    t = drive(tr, P, 35, t);
+    drive(tr, P, 35, t);
     ok(k.every((c) => c.behavior === 'normal'), 'Kolonne endet nicht');
   }
 
@@ -302,7 +302,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(close, `Drängler klebt nicht (Abstand ${(P.s - d.s).toFixed(1)} m)`);
     P.x = ROAD.laneCenter(2);
     let passed = false;
-    t = drive(tr, P, 15, t, () => (passed = passed || d.s > P.s + 10));
+    drive(tr, P, 15, t, () => (passed = passed || d.s > P.s + 10));
     ok(d.free && passed, `Drängler zieht nicht vorbei (frei ${d.free}, ${(d.s - P.s).toFixed(0)} m)`);
   }
 

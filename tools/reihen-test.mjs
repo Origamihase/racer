@@ -984,7 +984,7 @@ console.log('Scenery.pack (Rand der Autobahn) auf echten Fahrten, mit den Kamera
     }
   };
   let n = 0;
-  for (const [name, target, seed, metres] of FAHRTEN) {
+  for (const [, target, seed, metres] of FAHRTEN) {
     const trip = new Trip({ rng: rng(seed) });
     trip.setTarget(G.findPlace(target));
     sc.reset();

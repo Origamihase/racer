@@ -27,7 +27,6 @@
 // Fahrbahnoberfläche. Ein Strang: {kind: 'land' | 'rampe' | 'ab', w (Asphaltbreite), pts: [[s, x, y], …] im
 // Abstand von höchstens STEP Metern, centre: 'dash' | null, gaps: [[a, b]] (Stücke längs, in Metern ab dem Anfang,
 // ohne Randlinie: dort mündet etwas ein), taper: [Meter am Anfang, Meter am Ende], auf denen die Breite auf 0 läuft}.
-import { J } from '../../game/trip.js';
 import { nodes, deTo, deFrom } from '../../map/graph.js';
 import { parkAt } from '../../map/parks.js';
 import { hashString, mulberry32 } from '../../util.js';

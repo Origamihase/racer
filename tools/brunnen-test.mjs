@@ -20,7 +20,7 @@ import { PerspectiveCamera } from 'three';
 import { places, townLen } from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
 import { Game, AUKTION, WAY } from '../src/game/game.js';
-import { TV, windowAt, megaphoneAt, lookAt, shotAt, tvShots, shotPose, dollyFor, stillShot, stillKind, STILL, tvPlan, POOL, CLASSIC, SLOTS, ONE_SIDED } from '../src/world/xxl/brunnentv.js';
+import { TV, windowAt, megaphoneAt, lookAt, shotAt, tvShots, shotPose, dollyFor, stillShot, stillKind, STILL, tvPlan, POOL, CLASSIC, ONE_SIDED } from '../src/world/xxl/brunnentv.js';
 import { squareOf, Arrival, autoTarget } from '../src/world/xxl/plan.js';
 import { Economy } from '../src/game/economy.js';
 import { albumOf } from '../src/game/album.js';

@@ -1,6 +1,8 @@
 // Mini Adam – Navi ferngesteuert BrunnenTV XXL
 // Hauptprogramm: Renderer, Bildkomposition (Welt → Regentropfen/Effekte → Cockpit), Kameras
 // (Cockpit, Drohne, Szenen), Zustände und Menüs.
+// (zuerst: Der Fehlerkasten sieht so auch Fehler beim Aufbau der übrigen Module)
+import { reportError } from './ui/errorbox.js';
 import * as THREE from 'three';
 import { W, curveTable, curveAt, curveOffset, cloudSunAt } from './curve.js';
 import { Course, MapPlanner, PROBE_MARKS } from './game/course.js';
@@ -42,12 +44,13 @@ import { FirstTips, loadTips, storeTips } from './ui/first-tips.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
-import { loadSave, storeSave, resetSave, refundMegafon, megafonNoteSeen, storePicture, loadPictures, PIC_MAX, settleStream, settlePending } from './save.js';
+import { loadSave, storeSave, resetSave, refundMegafon, megafonNoteSeen, storePicture, loadPictures, PIC_MAX, settleStream, settlePending, livePending, SAVE_KEY } from './save.js';
 import { Game } from './game/game.js';
 import { Radio } from './radio.js';
 import { WAVE, walkerToWave } from './game/wave.js';
 import { Chassis, CHASSIS } from './game/chassis.js';
 import { Pickups } from './game/pickups.js';
+import { buildSchranke } from './world/xxl/schranke.js';
 import { UI } from './ui/ui.js';
 import * as sicht from './ui/sicht.js';
 import { Menus } from './ui/menus.js';
@@ -79,12 +82,18 @@ const QUALITY = {
 };
 const DEBUG = /[?&]debug/.test(location.search);
 const save = loadSave();
+// dieser Tab (zwei Tabs teilen sich den Spielstand: save.js livePending, der storage-Hörer unten)
+const TAB = Math.random().toString(36).slice(2, 12);
+// läuft der Stream gerade in einem anderen Tab, ist er hier pausiert und schreibt keinen Zwischenstand
+let elsewhere = false; // (bis zum nächsten Stream: der hier ist beendet)
+let runSince = 0; // Beginn des laufenden Streams (ms): Bei zwei Tabs endet der ältere, nie der neuere
 // Das Megafon gehört jetzt zur Ausstattung: Wer es gekauft hatte, bekommt den Preis einmal zurück (save.js); der Titel
 // sagt es bis zum ersten Besuch im Shop (save.megafonNote), der Shop dann in dieser Sitzung (shopRefund)
 const megafonBack = refundMegafon(save);
 // Endete die Seite zuletzt mitten im Stream (Tab zu, Absturz, Handy-Akku), bucht der Start ihn jetzt: Der Titel sagt bis
 // zur nächsten Fahrt, was er gebracht hat (save.streamNote)
-const recovered = settlePending(save);
+// (… aber nicht, wenn er in einem anderen Tab noch läuft: Den bucht jener Tab selbst)
+const recovered = livePending(save, TAB) ? null : settlePending(save);
 if (megafonBack || recovered) storeSave(save);
 // Startort des nächsten Streams (game/starts.js): nie der vom letzten Mal; im Titel wartet der Wagen schon dort
 let startId = nextStart(save.start);
@@ -760,9 +769,9 @@ const streamOpen = () => (state === 'drive' || state === 'charge') && game.runni
 const INTERIM_EVERY = 15;
 let interimT = INTERIM_EVERY;
 function storeInterim() {
-  if (!streamOpen()) return;
+  if (!streamOpen() || elsewhere) return;
   interimT = INTERIM_EVERY;
-  save.pending = game.interim();
+  save.pending = { ...game.interim(), tab: TAB, at: Date.now(), since: runSince };
   storeSave(save);
 }
 
@@ -770,13 +779,16 @@ function startRun() {
   performance.mark('ma:start');
   audio.init();
   // „Neustart“ aus der Pause: Der laufende Stream wird abgerechnet wie beim Beenden (Einnahmen und Schäden zählen)
-  if (streamOpen()) settleStream(save, game.interim());
+  if (streamOpen()) settleStream(save, { ...game.interim(), tab: TAB });
+  elsewhere = false;
+  runSince = Date.now();
   save.streamNote = null;
   // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause im nächsten)
   startId = nextStart(save.start);
   save.start = startId;
   storeSave(save);
-  interimT = INTERIM_EVERY;
+  // der erste Zwischenstand gleich nach dem Losfahren: Ein anderer Tab mit offenem Stream erfährt so bald davon
+  interimT = 1;
   menus.hide();
   paused = false;
   game.start(save);
@@ -816,11 +828,18 @@ function pause() {
   menus.show('pause', game);
 }
 
+/** Den beendeten Stream o buchen (einmal: o.booked merkt es sich). Ergebnis: { newRecord }. */
+function bookRun(o) {
+  if (o.booked) return o.booked;
+  // Guthaben, Rekord (Reisemeter) und Statistik; der Zwischenstand des Streams ist damit erledigt (save.js)
+  o.booked = settleStream(save, { money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes, tab: TAB });
+  storeSave(save);
+  return o.booked;
+}
+
 function finishRun() {
   const o = game.over;
-  // Guthaben, Rekord (Reisemeter) und Statistik; der Zwischenstand des Streams ist damit erledigt (save.js)
-  const { newRecord } = settleStream(save, { money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes });
-  storeSave(save);
+  const { newRecord } = bookRun(o);
   if (newRecord) adamMood('proud');
   // zur Route des Streams der gefahrene Weg des Navis (Kartenpunkte, ausgedünnt) und der Startort, für die Karte im
   // Abspann
@@ -1399,13 +1418,34 @@ function takePhoto({ kmh, clock, limit = 120 }) {
   photoCtx.font = 'bold 17px "Courier New", monospace';
   photoCtx.textAlign = 'left';
   photoCtx.fillText(`${kmh} km/h   ${clock}   ERLAUBT ${limit}`, 10, 260);
-  let url = null;
-  try {
-    url = photoCanvas.toDataURL('image/jpeg', 0.82);
-  } catch (e) {
-    url = null;
-  }
-  ui.photo(url, kmh, clock);
+  // kodiert wird abseits des Bildes (Audit 3, Befund 13): toBlob nimmt den Inhalt jetzt, das JPEG kommt ein paar ms später
+  encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => ui.photo(url, kmh, clock));
+}
+
+/**
+ * Leinwand als data:-URL, ohne das laufende Bild aufzuhalten: toBlob kodiert im Hintergrund (der Inhalt gilt ab dem
+ * Aufruf), FileReader macht daraus die URL. Ohne toBlob wie früher mit toDataURL. Klappt es nicht: null.
+ * Ein Browser ohne WebP liefert PNG; dann bleibt es bei null, und der Aufrufer nimmt JPEG.
+ */
+function encodePicture(canvas, type, q) {
+  return new Promise((done) => {
+    try {
+      if (!canvas.toBlob) {
+        const url = canvas.toDataURL(type, q);
+        done(url.startsWith('data:' + type) ? url : null);
+        return;
+      }
+      canvas.toBlob((blob) => {
+        if (!blob || blob.type !== type) return done(null);
+        const fr = new FileReader();
+        fr.onload = () => done(typeof fr.result === 'string' ? fr.result : null);
+        fr.onerror = () => done(null);
+        fr.readAsDataURL(blob);
+      }, type, q);
+    } catch (e) {
+      done(null);
+    }
+  });
 }
 
 /**
@@ -1436,23 +1476,24 @@ function takeAlbumShot(r) {
   const ctx = albumCanvas.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, P.w, P.h);
-  let url = null;
-  try {
-    for (const q of P.q) {
-      url = albumCanvas.toDataURL('image/webp', q);
-      if (!url.startsWith('data:image/webp')) url = albumCanvas.toDataURL('image/jpeg', q);
-      if (url.length <= PIC_MAX) break;
-    }
-  } catch (e) {
-    url = null;
-  }
-  // gespeichert wird, sobald der Browser Luft hat (alle Bilder lesen und schreiben kostet ein paar ms); bis dahin null
-  const shot = { n: r.tv.n, pose: pose.kind, chars: url ? url.length : 0, type: url ? url.slice(5, url.indexOf(';')) : null, stored: url ? null : false, ms: Math.round(performance.now() - t0) };
+  const shot = { n: r.tv.n, pose: pose.kind, chars: 0, type: null, stored: null, ms: Math.round(performance.now() - t0) };
   albumLast = shot;
-  if (!url) return;
-  const keep = () => (shot.stored = storePicture(shot.n, url));
-  if (window.requestIdleCallback) requestIdleCallback(keep, { timeout: 1500 });
-  else setTimeout(keep, 0);
+  // kodiert wird abseits des Bildes (Audit 3, Befund 13), gespeichert, sobald der Browser Luft hat (alle Bilder lesen
+  // und schreiben kostet ein paar ms); bis dahin stored null
+  (async () => {
+    let url = null;
+    for (const q of P.q) {
+      url = (await encodePicture(albumCanvas, 'image/webp', q)) || (await encodePicture(albumCanvas, 'image/jpeg', q));
+      if (!url || url.length <= PIC_MAX) break;
+    }
+    if (url && url.length > PIC_MAX) url = null;
+    shot.chars = url ? url.length : 0;
+    shot.type = url ? url.slice(5, url.indexOf(';')) : null;
+    if (!url) return void (shot.stored = false);
+    const keep = () => (shot.stored = storePicture(shot.n, url));
+    if (window.requestIdleCallback) requestIdleCallback(keep, { timeout: 1500 });
+    else setTimeout(keep, 0);
+  })();
 }
 
 // --- Hauptschleife ----------------------------------------------------------------------
@@ -1491,14 +1532,26 @@ function frame(now) {
   last = now;
   if (DEBUG && window.__MA && window.__MA.frozen) return;
   if (!(dt > 0)) dt = 1 / 60;
-  dt = Math.min(dt, 1 / 20);
+  // Ein Schritt rechnet höchstens 1/20 s (Lenkung, Physik und Kurs sind darauf abgestimmt). Dauert ein Bild länger
+  // (schwache Grafik, unter 20 Bildern je Sekunde), rechnet es mehrere solche Schritte und zeichnet nur den letzten –
+  // so läuft das Spiel nicht mehr in Zeitlupe (Audit 3, Befund 9). Über 1/4 s (Tab im Hintergrund, Ruckler beim
+  // Laden) zählt nicht mehr: Das wäre ein Sprung.
+  const real = Math.min(dt, 1 / 4);
+  const steps = Math.max(1, Math.ceil(real * 20 - 1e-6));
+  dt = real / steps;
   const mapOpen = menus.current === 'karte'; // die große Karte deckt alles zu: dahinter kein 3D-Bild
   // Qualität „Auto“ vor dem Zeichnen: Sie misst das Bild davor (dt ist seine Dauer) und stellt die Schärfe für dieses
   // ein. Eine neue Schärfe legt die Zeichenfläche neu an, und die ist dann leer – erst danach gezeichnet, steht das
   // Bild; davor gezeichnet (so war es früher), blieb der Schirm bei jedem Schritt der Schärfe ein Bild lang schwarz
-  if (drawn && !mapOpen) adaptResolution(dt);
-  step(dt, { render: !mapOpen });
-  drawn = !mapOpen;
+  // (ein Fehler in einem Bild steht im Fehlerkasten am Rand; das nächste Bild versucht es wieder)
+  try {
+    // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s)
+    if (drawn && !mapOpen) adaptResolution(Math.min(real, 1 / 20));
+    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1 });
+    drawn = !mapOpen;
+  } catch (e) {
+    reportError(e, 'Bild');
+  }
 }
 
 function step(dt, { render = true } = {}) {
@@ -1888,6 +1941,29 @@ document.addEventListener('visibilitychange', () => {
 });
 // (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen)
 window.addEventListener('pagehide', storeInterim);
+// Zwei Tabs (Audit 3, Befund 7): Schreibt ein anderer Tab den Spielstand, liest dieser ihn neu – sonst schriebe er beim
+// nächsten Speichern ein altes Guthaben zurück. Läuft dort ein Stream, während hier einer offen ist, pausiert dieser
+// und schreibt keinen Zwischenstand mehr, bis er weiterfährt (dann pausiert der andere).
+window.addEventListener('storage', (e) => {
+  if (e.key !== SAVE_KEY || !e.newValue) return;
+  const fresh = loadSave();
+  const own = save.pending && save.pending.tab === TAB ? save.pending : null;
+  const theirs = fresh.pending && fresh.pending.tab && fresh.pending.tab !== TAB ? fresh.pending : null;
+  // (die Einstellungen bleiben die dieses Tabs: Sie gelten hier, und settings zeigt auf sie)
+  fresh.settings = settings;
+  for (const k of Object.keys(save)) delete save[k];
+  Object.assign(save, fresh);
+  save.pending = theirs || own;
+  // ein anderer Tab hat einen Stream gestartet: Hier endet der offene, und er ist gleich gebucht (dieser Tab kommt
+  // vielleicht nie wieder nach vorn); der Abspann sagt, warum (menus.js REASONS.tab)
+  // (nur, wenn dessen Stream nach diesem begann: Sonst erführe jeder vom anderen, und es endete womöglich der neue)
+  if (theirs && streamOpen() && (theirs.since || 0) > runSince) {
+    elsewhere = true;
+    game.end('tab');
+    bookRun(game.over);
+    if (paused) resume();
+  }
+});
 
 // --- XXL-Welt ------------------------------------------------------------------
 const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, hold: Infinity, holdDecel: 0, posted: 0, slack: 0, closing: 0 };
@@ -2022,6 +2098,24 @@ function boot() {
     scene.add(mesh);
     return mesh;
   });
+  // was erst unterwegs entsteht (Audit 3, Befund 3: mitten in der Fahrt kamen 13 Programme dazu, jedes ein Ruckler):
+  // je ein Stück jeder Sorte aus der Landschaft, die Bezahlschranke eines Orts und ein Koriander – sichtbar und ohne
+  // Sichtprüfung, so dass auch der Schattenwurf (Tiefen-Programme mit Textur oder Alphatest) beim Start übersetzt wird
+  const warmScenery = scenery.warmSamples();
+  const warmGate = buildSchranke().group;
+  const warmPickup = pickups.warmSample();
+  const warmGroup = new THREE.Group();
+  warmGroup.add(warmGate);
+  scene.add(warmGroup);
+  const unculled = [];
+  for (const root of [...warmScenery, warmGate, warmPickup]) {
+    root.traverse((o) => {
+      if (o.isMesh && o.frustumCulled) {
+        o.frustumCulled = false;
+        unculled.push(o);
+      }
+    });
+  }
   try {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
     // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt
@@ -2047,6 +2141,10 @@ function boot() {
     renderer.setRenderTarget(null);
   }
   tesla.setWindow(0);
+  for (const o of unculled) o.frustumCulled = true;
+  scene.remove(warmGroup);
+  scenery.warmDone(warmScenery);
+  pickups.warmDone(warmPickup);
   for (const m of fieldWarm) scene.remove(m);
   fieldGeo.dispose();
   performance.mark('ma:compiled');
@@ -2217,7 +2315,15 @@ function teleport(sNew) {
 }
 
 // die Landschaft der Karte (Relief, Wald, Siedlungen) erst auspacken: Karte, Navi und Welt bauen darauf
-loadLandscape().catch((e) => console.warn('Landschaft nicht geladen', e)).finally(boot);
+loadLandscape()
+  .catch((e) => console.warn('Landschaft nicht geladen', e))
+  .finally(() => {
+    try {
+      boot();
+    } catch (e) {
+      reportError(e, 'Start');
+    }
+  });
 
 // --- Autoradio (src/radio.js) ------------------------------------------------------------------
 /** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */

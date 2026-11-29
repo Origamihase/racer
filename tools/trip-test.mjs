@@ -1,6 +1,6 @@
 // Prüft Karte, Routen und Streckenlogik ohne Grafik: node tools/trip-test.mjs [Anzahl Zufallsfahrten]
 import * as G from '../src/map/graph.js';
-import { Trip, J, R, dR, BETA, PROFILES } from '../src/game/trip.js';
+import { Trip, J, R, dR, BETA } from '../src/game/trip.js';
 import { PARKS, PARK, PARK_STOP_AFTER, parkAt, placeParks, parkCandidate, parkZub, postAt } from '../src/map/parks.js';
 
 let fails = 0;
@@ -139,7 +139,6 @@ function drive(trip, metres, decide, opts = {}) {
         const w = lastSh.get(id);
         if (!w) continue;
         // Punkt 0 m und 300 m voraus
-        const j0 = Math.abs(v.a - w.a + (v.b - w.b) * 0 - w.b * 0);
         const near = Math.abs(v.a - (w.a + w.b * step));
         const far = Math.abs(v.a + v.b * 300 - (w.a + w.b * (300 + step)));
         ok(near < 0.02 * step + 1e-6 && far < 1.3 * step, `Rahmen springt (nah ${near.toFixed(3)}, fern ${far.toFixed(3)}) in ${trip.section.kind} bei s=${s.toFixed(0)}`);

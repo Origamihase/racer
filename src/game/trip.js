@@ -25,7 +25,7 @@
 // darum fällt die Entfernung zum Ziel um genau das, was der Zähler steigt. Auch die Uhr des Spiels läuft in diesem
 // Maßstab (game.js), also gilt überall: Tacho × Uhr = Reisekilometer.
 import {
-  nodes, edges, places, K, deEdge, deTo, deFrom, deRev, deKind, deRoad, deTowards, straight, edgeLen, routeTo, routeFrom,
+  nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deTowards, straight, edgeLen, routeTo, routeFrom,
   stateOfNode, transitions, townLen, zubLen, spotIn, visitList, nodeTitle, exitNumber, dePos, turnAngle, PACE,
 } from '../map/graph.js';
 import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks } from '../map/parks.js';
@@ -207,7 +207,6 @@ export class Trip {
 
   // --- Abschnitte bauen -----------------------------------------------------------------
   add(path, kind, len, extra = {}) {
-    const prev = path.sections[path.sections.length - 1];
     const sec = {
       id: ++uid,
       path: path.id,
@@ -628,7 +627,6 @@ export class Trip {
     this.far = Math.max(far, s);
     const ev = (this.events = []);
     const s0 = this.s;
-    let prev = this.cur.at(s0);
     this.x = x;
     // Kilometerzähler und Abschnittswechsel
     let guard = 0;
@@ -686,7 +684,6 @@ export class Trip {
         ev.push({ type: 'country', from: this.country, to: nodes[nxt.node].cc, sec: nxt });
         this.country = nodes[nxt.node].cc;
       }
-      prev = sec;
       this.s = sec.s1;
       if (s <= sec.s1) break;
     }

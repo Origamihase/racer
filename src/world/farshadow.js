@@ -61,7 +61,6 @@ export class FarShadow {
     if (!this.on) return;
     camera.getWorldDirection(_dir);
     const len = Math.hypot(_dir.x, _dir.z);
-    const fx = len > 1e-3 ? _dir.x / len : 0;
     const fz = len > 1e-3 ? _dir.z / len : -1;
     const halfZ = FAR.v / 2 / -eV.z;
     const x = camera.position.x * 0.5;

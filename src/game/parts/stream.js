@@ -1,8 +1,9 @@
 // Teil der Regie einer Fahrt (Game, game.js): Zuschauer, Spenden und Chat: Zufriedenheit, Trödeladam, Sammelaktionen,
 // Crew, „5 Cent, wenn du …“, Jobs.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, CREW, CREW_LINES, SPENDEN_ZWECKE, viewerName, viewerNameAt, fillTemplate, fmtBetrag } from '../../data.js';
 import { ABBRUCH } from '../../data-memes.js';
+import { ABBRUCH_RULE } from '../memes.js';
+import { CHAT, CREW, CREW_LINES, SPENDEN_ZWECKE, viewerName, viewerNameAt, fillTemplate, fmtBetrag } from '../../data.js';
 import { clamp, rand, randInt, chance, pick, shuffle, fmtCent, fmtEuro, fmtNum } from '../../util.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { WAVE, chatGap } from '../wave.js';
@@ -203,7 +204,8 @@ export class StreamPart {
       case 'sammel': {
         const S = this.sammel;
         if (!S) break;
-        const name = viewerName();
+        // (in den Streamabbruch zahlen Trolle und Unzufriedene, oft still aus dem Lurk: ABBRUCH.zahler)
+        const name = S.id === 'abbruch' && chance(0.55) ? pick(ABBRUCH.zahler) : viewerName();
         // der letzte Beitrag schießt meist übers Ziel hinaus: dann kein „22,00 € von 20 €“, sondern Jubel
         const now = e.done ? 'Ziel erreicht! 🎯' : `jetzt ${fmtCent(e.sum)} von ${fmtEuro(e.goal)}`;
         this.donate(name, e.amount, '', { label: 'Sammelaktionen', line: `Sammelaktion: ${name} legt ${fmtCent(e.amount)} dazu – ${now}` });
@@ -229,13 +231,14 @@ export class StreamPart {
   }
 
   /**
-   * Die Sammelaktion Streamabbruch (memes.js, ABBRUCH): Claudia eröffnet sie wie jede andere; wird sie voll, endet der
-   * Stream mit dem Abspann. Läuft schon eine Sammelaktion, gibt es keine (false).
+   * Die Sammelaktion Streamabbruch (memes.js, ABBRUCH): Claudia eröffnet sie wie jede andere, nur mit dem hohen Ziel
+   * ABBRUCH_RULE.goal; wird sie voll, endet der Stream mit dem Abspann. Läuft schon eine Sammelaktion, gibt es keine
+   * (false).
    */
   startAbbruch() {
     if (this.sammel || this.eco.sammel || !this.running) return false;
     this.sammel = { id: 'abbruch', name: ABBRUCH.name };
-    const goal = this.eco.startSammel();
+    const goal = this.eco.startSammel({ goal: ABBRUCH_RULE.goal, grumpy: true });
     this.bot('claudia', fillTemplate(ABBRUCH.start, { name: ABBRUCH.name, ziel: fmtEuro(goal) }));
     this.burst(ABBRUCH.chat, 3, 3);
     return true;

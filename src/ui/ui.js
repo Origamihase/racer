@@ -661,6 +661,11 @@ export class UI {
     return this.speak('adam', '»' + text + '«', Math.max(2.2, dur), 'Mini Adam');
   }
 
+  /** Eine Durchsage des Sprachstudios, so groß wie die Navi-Durchsage (studio.js announce: „Keine Gebote mehr“). */
+  studioDurchsage(text, dur) {
+    return this.speak('navi', text, Math.max(4, dur), 'Sprachstudio');
+  }
+
   /** Das Sprachstudio spricht: derselbe Untertitel-Platz wie bei OMI, aber klar als Sprachstudio erkennbar. */
   studio(text, dur = 3) {
     return this.speak('studio', text, Math.max(2.2, dur), 'Sprachstudio');

@@ -328,7 +328,7 @@ const HAIR_TUFTS = [
   [2.85, -0.06, 0.028, 0.015], [Math.PI, 0.0, 0.03, 0.015], [Math.PI, -0.085, 0.026, 0.014],
 ];
 const HAIR_PUFFS = HAIR_TUFTS.map(([a, y, r, lift]) => {
-  const [cx, cy, cz, rx, ry, rz] = SKULL;
+  const [, cy, cz, rx, ry, rz] = SKULL;
   const k = Math.sqrt(1 - ((y - cy) / ry) ** 2);
   const px = rx * k * Math.sin(a);
   const pz = cz + rz * k * Math.cos(a);

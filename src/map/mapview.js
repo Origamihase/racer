@@ -9,7 +9,7 @@
 // Kartenkoordinaten: project() aus graph.js (Mercator, x = Länge, y nach Süden, Einheit = Grad Länge am Äquator).
 import { places, nodes, edges, roads, project, distKm } from './graph.js';
 import { Q, LAND, PATCHES, REGIONS, COUNTRIES, SEAS } from './land.js';
-import { FONT, drawShield, drawTransitBadge, drawHeart } from './symbols.js';
+import { FONT, drawShield, drawTransitBadge } from './symbols.js';
 import { Warp } from './warp.js';
 import { waterData, WATER_CLASS } from './water.js';
 import { makeDisplacer, overRuns } from './waterdraw.js';

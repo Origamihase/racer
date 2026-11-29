@@ -22,7 +22,7 @@ function b64bytes(s) {
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
-  return new Uint8Array(Buffer.from(s, 'base64'));
+  return new Uint8Array(globalThis.Buffer.from(s, 'base64'));
 }
 
 /** Packt die Daten aus (einmal; weitere Aufrufe liefern dasselbe Versprechen). */

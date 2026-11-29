@@ -282,7 +282,7 @@ for (const scale of SCALES) {
 // verlässt die Autobahn also hinter ihr), Wenden an Kreuzen, Start im Ort. Eine Haarnadel: der Kurs dreht sich auf
 // höchstens 400 m Weg um mehr als 150 Grad. Gewollte Wenden im Kreisverkehr einer Ortsdurchfahrt zählen nicht.
 // Die Prüfung hängt an ihren 16 Fahrten: die Ziele kommen aus den Reisekilometern (15–150 km), mit anderen
-// Startwerten findet sie Haarnadeln, die in der Zeichnung der Karte liegen (LOG.md der Bahn, Eintrag 8, OPEN).
+// Startwerten findet sie Haarnadeln, die in der Zeichnung der Karte liegen (beim Ausbau im Integrationsprotokoll als offen vermerkt, 19.11.2026).
 // Seit den Autobahnringen (26.11.2026) und dem weiten Bogen, wenn der Anschluss hinter dem Stift liegt
 // (navroute.js sectionPieces), finden je 16 Fahrten mit sechs Startwerten zusammen 10 statt 30 Haarnadeln; die alten
 // Startwerte ab 505 treffen davon sechs (Auffahrt Görlitz, Füssen, Schaffhausen), die ab 3505 keine.

@@ -151,15 +151,18 @@ export const WALTE = {
 
 /**
  * Sammelaktion Streamabbruch (Moseltour 13.02.2021: „Technik kaputt, dunkel, kalt, reicht für heute“ füllte die
- * Aktion). Claudia startet sie selten, und nur nach einer langen Fahrt; wird sie voll, endet der Stream liebevoll mit
- * dem Abspann.
+ * Aktion). Claudia startet sie sehr selten, nur nach einer langen Fahrt und höchstens einmal je Stream, mit einem Ziel
+ * weit über den anderen Sammelaktionen (memes.js ABBRUCH_RULE); wird sie voll, endet der Stream liebevoll mit dem
+ * Abspann. Dagegen zahlen kann niemand (Besitzer, 29.11.2026: „Dagegen zahlen soll nicht ins Spiel“).
  */
 export const ABBRUCH = {
   name: 'Streamabbruch',
   start: 'Sammelaktion gestartet: »{name}« – Ziel: {ziel}. Wird sie voll, ist für heute Schluss 🌙',
-  chat: ['Nein, nicht abbrechen! 😭', 'Ich zahl dagegen!', 'Doch, ab ins Bett 😴', 'Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂'],
+  chat: ['Nein, nicht abbrechen! 😭', 'Doch, ab ins Bett 😴', 'Dunkel und kalt ist es wirklich', 'Technik kaputt? Läuft doch 😂', 'Das wird teuer, das schafft ihr nie 😂'],
   voll: 'Die Sammelaktion ist voll: Technik kaputt, dunkel, kalt, reicht für heute. Gute Nacht! 🌙',
   omi: 'Der Chat hat entschieden: Für heute ist Schluss. Danke fürs Zuschauen.',
+  // wer einzahlt (Besitzer, 29.11.2026: „Trolle und unzufriedene Leute im Chat oder im Lurk“); sonst ein Name aus dem Chat
+  zahler: ['Ein Lurker', 'Jemand aus dem Lurk', 'Ein stiller Mitleser', 'Ein Troll', 'Ein unzufriedener Zuschauer', 'Anonym aus dem Lurk'],
 };
 
 /** Countdown-Ampeln mit QR-Code „Grün kaufen“ (Jerewan 24.05.2025: Adams Idee). Der Chat bietet natürlich 5 Cent. */

@@ -10,7 +10,7 @@ import { Trip, J } from '../src/game/trip.js';
 import { findPlace } from '../src/map/graph.js';
 import { Arrival, limitsFor, AUTO, POST_ZONE } from '../src/world/xxl/plan.js';
 import { Game } from '../src/game/game.js';
-import { PARK, PARKS, POST, postAt, parkAt, postName } from '../src/map/parks.js';
+import { PARK, PARKS, POST, postAt, postName } from '../src/map/parks.js';
 import { dockHalt } from '../src/world/xxl/charge.js';
 import { mulberry32 } from './stream-sim.mjs';
 import { TOUCH_BUTTONS } from '../src/ui/touch.js';
