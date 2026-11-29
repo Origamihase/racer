@@ -258,6 +258,8 @@ export class RiverBands {
     const water = riverWater(this.kit.core);
     const add = (g, mat) => {
       const m = new THREE.Mesh(g, mat);
+      // (Namen für die Prüfstände, wie an den Brücken)
+      m.name = mat === water ? 'Wasser' : mat === this.bankMat ? 'Böschung' : 'Stirn';
       m.receiveShadow = true;
       m.frustumCulled = false;
       g.userData.merged = true;

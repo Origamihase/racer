@@ -1,0 +1,204 @@
+// Welt-Probe: fährt das gebaute Spiel in Chromium über die feste Rundfahrt (tools/lib/rundfahrt.mjs: jede Art von
+// Straße, Brücken über Flüsse, Orte, Brunnenplätze) und prüft an jedem Halt, was sich nur am fertigen Bild der Welt
+// zeigt. Entstanden aus der Glitch-Suche vom 29.11.2026: 14 Glitches, und keiner hätte einen Prüfstand rot gemacht –
+// die Prüfstände ohne Grafik kennen die Welt nur als Plan, und die Browser-Probe schaut nur an den Start.
+//
+//   npm run welt                          (braucht docs/game.js: npm run build)
+//   npm run welt -- --bilder ORDNER       legt zusätzlich von jedem Halt ein Bild ab (vier Ansichten nebeneinander)
+//   npm run welt -- --docs ORDNER         ein anderer gebauter Stand (z. B. main, für tools/bilderbogen.mjs)
+//   npm run welt -- --nur-bilder          nur fahren und Bilder ablegen, nichts prüfen
+//   npm run welt -- --halte 8             nur die ersten 8 Halte (zum Ausprobieren)
+//
+// Geprüft wird:
+// 1. Rundfahrt: Jedes Ziel wird erreicht, jede Art von Halt kommt vor, die Seite wirft unterwegs keinen Fehler.
+// 2. Bild: Jede Ansicht jedes Halts zeigt etwas (kein schwarzes, weißes oder einfarbiges Bild).
+// 3. Stützpunkte: Kein Bauteil läuft in einer Kurve sichtbar gerade weiter (tools/lib/stuetzpunkte.mjs) – so standen
+//    die Brücken über Flüsse neben ihrer Straße.
+// 4. Last: Dreiecke und Zeichenaufrufe je Bild bleiben unter den Grenzen (GRENZEN). Die Zahlen hängen nicht vom
+//    Rechner ab; wer die Welt mit Absicht reicher macht, hebt die Grenze im selben Pull Request an und sagt, warum.
+// 5. Bestand: Geometrien, Texturen und Shader-Programme wachsen über die Rundfahrt nicht über ihre Grenzen (was je
+//    Ort oder Abschnitt liegen bleibt, fanden die Audits jedes Mal erst beim Lesen des Codes).
+// 6. Freie Sicht: Keine Einblendung des HUD ragt in die Bildmitte oder über ein anderes Teil (tools/sicht-check.js,
+//    die Regel des Eigentümers vom 19.11.2026), im Cockpit und in der Drohnensicht, breit und im Handyformat. Was
+//    heute schon abweicht, steht in BEKANNT; neu dazukommen darf nichts.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
+import { rundfahrt, KAMERA } from './lib/rundfahrt.mjs';
+import { stuetzFehler } from './lib/stuetzpunkte.mjs';
+
+const arg = (name) => {
+  const i = process.argv.indexOf('--' + name);
+  return i < 0 ? null : process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : true;
+};
+const BILDER = arg('bilder');
+const NUR_BILDER = !!arg('nur-bilder');
+const DOCS = arg('docs') || undefined;
+const HALTE = Number(arg('halte')) || Infinity;
+
+// Last je Bild (alle Durchgänge zusammen: Schatten, Rückspiegel, Seitenfenster, Facecam) und Bestand über die Fahrt.
+// Gemessen am 29.11.2026 auf main: siehe die Zeile „Last“ und „Bestand“ am Ende jedes Laufs. Luft: rund ein Viertel.
+export const GRENZEN = {
+  cockpit: { dreiecke: 4_100_000, aufrufe: 700 }, // gemessen: 3.287.154 und 555
+  aussen: { dreiecke: 3_300_000, aufrufe: 610 }, // gemessen: 2.644.881 und 488
+  geometrien: 700, // gemessen: 531
+  texturen: 180, // gemessen: 141
+  programmeNeu: 18, // gemessen: 14 (Audit 3, Befund 3: Ziel ist 0 – wer welche vorwärmt, senkt die Grenze)
+};
+// ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung
+const STUETZ = { hinten: 100, vorn: 300, fehler: 0.4, winkel: 0.006 };
+// was dabei nicht zählt, mit Grund
+const STUETZ_AUSSER = [
+  [/XXL-Boden/, 'der Boden ist eine große flache Fläche, auf der nichts steht, was sich an ihr ausrichtet'],
+  [/^(Wasser|Böschung|Stirn) < Brücke/, 'Wasser und Böschung unter einer Brücke liegen flach und biegen sich gemeinsam grob (dieselben Stützpunkte)'],
+];
+// Freie Sicht: Abweichungen, die es am 29.11.2026 auf main schon gab (gemeldet, noch nicht entschieden). Neue fallen durch.
+const BEKANNT = [
+  'BrunnenTV und OMI · BrunnenTV',
+  'Streifen oben, voll · Hinweis',
+  'Streifen oben, Warnung · Hinweis (Warnung)',
+  'erster Start · So steuerst du',
+  // nur mit der breiten Schrift (DejaVu Sans): die längste Sprachdurchsage bricht neben dem Rosenrahmen in drei Zeilen
+  // und ragt 16 Pixel über den unteren Rand der freien Mitte (gefunden am 29.11.2026, als die CI andere Schriften hatte)
+  'Rahmen und Durchsage · Untertitel durchsage',
+];
+// Freie Sicht: in diesen Schriften gemessen, damit das Ergebnis nicht von den Schriften des Rechners abhängt. Beide
+// bringt `npx playwright install --with-deps` mit. Liberation Sans hat die Maße von Arial (Windows), DejaVu Sans ist
+// breit wie die Schrift vieler Linux-Rechner: Was dort umbricht, wird höher und rückt zur Mitte.
+const SCHRIFTEN = ['Liberation Sans', 'DejaVu Sans'];
+
+let failed = 0;
+const ok = (cond, msg) => {
+  if (cond) return true;
+  failed++;
+  console.error('✗ ' + msg);
+  return false;
+};
+const sek = (t) => `${((Date.now() - t) / 1000).toFixed(0)} s`;
+
+// die Formel der Biegung steht in stuetzpunkte.mjs noch einmal (in der Seite gibt es curvePoint nicht): Die Konstante
+// muss dieselbe sein
+ok(/const U0 = 0\.7;/.test(readFileSync(new URL('../src/curve.js', import.meta.url), 'utf8')), 'src/curve.js: U0 ist nicht mehr 0,7 – tools/lib/stuetzpunkte.mjs (bieg) anpassen');
+
+/** Wie viele Farbtöne (je Kanal 16 Stufen) ein Bild hat: ein leeres hat eine Handvoll. */
+function farben(b) {
+  const s = new Set();
+  for (let i = 0; i < b.data.length; i += 16) s.add((b.data[i] >> 4) * 256 + (b.data[i + 1] >> 4) * 16 + (b.data[i + 2] >> 4));
+  return s.size;
+}
+
+const t0 = Date.now();
+if (BILDER) mkdirSync(BILDER, { recursive: true });
+const s = await oeffne({ keim: 3, docs: DOCS });
+console.log(`Spiel geladen und gestartet (${sek(t0)})`);
+const start = await s.ev(() => ({ programme: __MA.renderer.info.programs.map((p) => p.cacheKey) }));
+const bekannt = new Set(start.programme);
+const last = { cockpit: { dreiecke: 0, aufrufe: 0 }, aussen: { dreiecke: 0, aufrufe: 0 } };
+const bestand = { geometrien: 0, texturen: 0 };
+const ANSICHTEN = [['cockpit', 'cockpit', null], ['drohne', 'drone', null], ['zurück', 'drone', KAMERA.zurueck], ['hoch', 'drone', KAMERA.hoch]];
+
+let halte = [];
+try {
+  halte = await rundfahrt(s, async (h) => {
+    const th = Date.now();
+    const wo = `Halt ${h.nr} (${h.art}${h.name ? ' ' + h.name : ''}, auf dem Weg nach ${h.ziel})`;
+    const reihe = [];
+    for (const [name, sicht, kam] of ANSICHTEN) {
+      await s.ev((v) => {
+        __MA.view = v;
+      }, sicht);
+      await s.kamera(kam);
+      await s.schritt(1 / 30);
+      const b = await s.bild(sicht === 'cockpit' ? 2 : 1);
+      reihe.push(b);
+      if (NUR_BILDER) continue;
+      ok(farben(b) > 20, `${wo}, Ansicht ${name}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+      if (name === 'cockpit' || name === 'drohne') {
+        const L = await s.ev(() => {
+          const r = __MA.renderer.info;
+          r.autoReset = false;
+          r.reset();
+          __MA.redraw();
+          const out = { dreiecke: r.render.triangles, aufrufe: r.render.calls };
+          r.autoReset = true;
+          return out;
+        });
+        const art = name === 'cockpit' ? 'cockpit' : 'aussen';
+        last[art].dreiecke = Math.max(last[art].dreiecke, L.dreiecke);
+        last[art].aufrufe = Math.max(last[art].aufrufe, L.aufrufe);
+        ok(L.dreiecke <= GRENZEN[art].dreiecke, `${wo}, Ansicht ${name}: ${L.dreiecke.toLocaleString('de')} Dreiecke je Bild (Grenze ${GRENZEN[art].dreiecke.toLocaleString('de')})`);
+        ok(L.aufrufe <= GRENZEN[art].aufrufe, `${wo}, Ansicht ${name}: ${L.aufrufe} Zeichenaufrufe je Bild (Grenze ${GRENZEN[art].aufrufe})`);
+      }
+    }
+    await s.kamera(null);
+    // der Name ohne laufende Nummer der Fahrt: Kommt ein Halt dazu oder fällt einer weg, bleiben die übrigen vergleichbar
+    if (BILDER) writeFileSync(join(BILDER, `${h.art}-${h.zahl}${h.name ? '-' + h.name.replace(/[^\wäöüÄÖÜß]+/g, '-').replace(/-$/, '') : ''}.png`), alsPng(nebeneinander(reihe)));
+    if (!NUR_BILDER) {
+      const st = (await s.ev(stuetzFehler, [STUETZ.hinten, STUETZ.vorn, null])).filter((x) => x.fehler > STUETZ.fehler && x.winkel > STUETZ.winkel && x.weit <= STUETZ.vorn * 1.5 && !STUETZ_AUSSER.some(([re]) => re.test(x.name)));
+      ok(!st.length, `${wo}: gerade in der Kurve –\n${st.slice(0, 6).map((x) => `    ${x.name}: Kante von ${x.lang} m weicht ${x.fehler} m ab, ${x.weit} m vor der Kamera (${x.stoff}, ${x.dreiecke} Dreiecke)`).join('\n')}`);
+      const m = await s.ev(() => ({ ...__MA.renderer.info.memory }));
+      bestand.geometrien = Math.max(bestand.geometrien, m.geometries);
+      bestand.texturen = Math.max(bestand.texturen, m.textures);
+    }
+    console.log(`✓ ${wo} (${sek(th)})`);
+    if (h.nr >= HALTE) throw new Error('genug');
+  }, HALTE < Infinity ? { muss: {} } : {});
+} catch (e) {
+  if (e.message !== 'genug') ok(false, e.message);
+}
+
+if (!NUR_BILDER) {
+  ok(bestand.geometrien <= GRENZEN.geometrien, `Bestand: bis zu ${bestand.geometrien} Geometrien auf der Rundfahrt (Grenze ${GRENZEN.geometrien})`);
+  ok(bestand.texturen <= GRENZEN.texturen, `Bestand: bis zu ${bestand.texturen} Texturen auf der Rundfahrt (Grenze ${GRENZEN.texturen})`);
+  const neu = (await s.ev(() => __MA.renderer.info.programs.map((p) => p.cacheKey))).filter((k) => !bekannt.has(k));
+  ok(neu.length <= GRENZEN.programmeNeu, `${neu.length} Shader-Programme erst unterwegs übersetzt (Grenze ${GRENZEN.programmeNeu}): jedes ruckelt beim ersten Auftreten`);
+  console.log(`Last: Cockpit bis ${last.cockpit.dreiecke.toLocaleString('de')} Dreiecke und ${last.cockpit.aufrufe} Aufrufe je Bild; außen bis ${last.aussen.dreiecke.toLocaleString('de')} und ${last.aussen.aufrufe}`);
+  console.log(`Bestand: bis ${bestand.geometrien} Geometrien, ${bestand.texturen} Texturen; ${neu.length} Shader-Programme unterwegs neu (nach ${bekannt.size} beim Laden)`);
+}
+ok(!s.fehler.length, `Die Seite meldet Fehler:\n    ${s.fehler.slice(0, 8).join('\n    ')}`);
+await s.zu();
+
+// --- 6. Freie Sicht: eigene Seite mit HUD ---------------------------------------------------------------------------
+if (!NUR_BILDER && HALTE === Infinity) {
+  const ts = Date.now();
+  const h = await oeffne({ keim: 3, docs: DOCS, hud: true, breite: 1280, hoehe: 720 });
+  await h.page.addScriptTag({ content: readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8') });
+  const gesehen = new Set();
+  let zeilen = 0;
+  for (const schrift of SCHRIFTEN) {
+    const stil = await h.page.addStyleTag({ content: `:root { --font: "${schrift}" !important; }` });
+    // fehlt die Schrift, nähme der Browser still eine andere: Dann wäre es nicht die Messung, die es sein soll
+    const da = await h.ev((f) => {
+      const c = document.createElement('canvas').getContext('2d');
+      const breite = (ff) => ((c.font = `40px ${ff}`), c.measureText('Schöner Brunnen! Hin und her, Walte.').width);
+      return breite(`"${f}", monospace`) !== breite('monospace');
+    }, schrift);
+    ok(da, `Freie Sicht: Die Schrift „${schrift}“ fehlt auf diesem Rechner (npx playwright install --with-deps chromium)`);
+    for (const [w, hh] of [[1280, 720], [844, 390]]) {
+      await h.page.setViewportSize({ width: w, height: hh });
+      for (const v of ['cockpit', 'drone']) {
+        await h.ev((x) => {
+          __MA.view = x;
+        }, v);
+        await h.schritt(1 / 30);
+        const r = await h.ev(() => window.__sichtCheck());
+        zeilen += r.rows.length;
+        ok(r.rows.length > 30, `Freie Sicht ${schrift}, ${w} × ${hh}, ${v}: nur ${r.rows.length} Einblendungen gemessen`);
+        for (const row of r.rows.filter((x) => !x.ok)) {
+          const key = `${row.szene} · ${row.was}`;
+          gesehen.add(key);
+          ok(BEKANNT.includes(key), `Freie Sicht ${schrift}, ${w} × ${hh}, ${v}: „${key}“ (${row.platz}) liegt bei ${row.kasten}${row.frei === false ? ', ragt in die freie Bildmitte ' + r.free : ''}${row.andere && row.andere.length ? ', überdeckt ' + row.andere.join(', ') : ''}`);
+        }
+      }
+    }
+    await stil.evaluate((e) => e.remove());
+  }
+  const weg = BEKANNT.filter((k) => !gesehen.has(k));
+  ok(!weg.length, `Freie Sicht: in BEKANNT steht, was nicht mehr abweicht – bitte dort streichen: ${weg.join(' | ')}`);
+  ok(!h.fehler.length, `Freie Sicht: Die Seite meldet Fehler:\n    ${h.fehler.slice(0, 8).join('\n    ')}`);
+  console.log(`${failed ? '–' : '✓'} Freie Sicht: ${zeilen} Einblendungen in vier Ansichten und ${SCHRIFTEN.length} Schriften gemessen, ${gesehen.size} bekannte Abweichungen (${sek(ts)})`);
+  await h.zu();
+}
+
+console.log(failed ? `\nWelt-Probe: ${failed} Befunde (${sek(t0)})` : `\nWelt-Probe grün: ${halte.length || HALTE} Halte (${sek(t0)})`);
+process.exit(failed ? 1 : 0);

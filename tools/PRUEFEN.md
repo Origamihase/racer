@@ -1,0 +1,67 @@
+# Prüfen: was welchen Fehler abfängt
+
+Drei Audits (22.11., 23.11. und 28.11.2026), die Testfahrten des Eigentümers und die Glitch-Suche vom 29.11.2026 haben
+Fehler gefunden, die vorher durch alle Prüfungen liefen. Diese Seite ordnet sie nach Art und sagt, welche Prüfung eine
+solche Art heute von selbst findet – und ehrlich auch, welche nicht.
+
+**Die Regel:** Jeder Fehler, der gefunden wird, bekommt mit seiner Korrektur eine Prüfung, die ihn künftig von selbst
+findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. Geht das nicht, steht hier, warum.
+
+## Die vier Stufen
+
+| Befehl | Was läuft | Dauer | In der CI |
+| --- | --- | --- | --- |
+| `npm test` | alle Prüfstände ohne Grafik (`tools/*-test.mjs`), parallel | rund 5 Minuten | Job „Build und Prüfstände“ |
+| `npm run smoke` | das gebaute Spiel startet in Chromium, fährt, pausiert, verliert den Grafik-Kontext | 2 Minuten | Job „Browser-Probe“ |
+| `npm run welt` | die feste Rundfahrt in Chromium, an jedem Halt Prüfungen am Bild der Welt | rund 15 Minuten | Job „Welt-Probe“ |
+| Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
+
+Nur wenn die ersten drei auf `main` grün sind, geht das Spiel live.
+
+## Fehlerarten und ihre Prüfung
+
+| Art | Beispiele aus Audits und Glitch-Suche | Fängt heute ab |
+| --- | --- | --- |
+| Gerade Bauteile in der gebogenen Welt | Brücken über Flüsse standen in der Kurve neben ihrer Straße; Wasser ragte aus der Böschung | Welt-Probe, „Stützpunkte“ (`tools/lib/stuetzpunkte.mjs`): misst an jedem Halt für jede Kante jedes gebogenen Netzes, wie weit sie nach dem Biegen neben ihrer Kurve liegt. Am Stand vor der Glitch-Suche schlägt sie an beiden Kurvenbrücken der Rundfahrt an. |
+| Etwas sieht anders aus als vorher, ohne dass es jemand wollte | Bankette mit fremdem Grünton an Rampen, Dunst nach hinten, Schattenstreifen auf Wänden, Bänke im Blumenkübel, Haus im Damm der Überführung | Bilderbogen: zeigt jeden Halt der Rundfahrt, der anders aussieht als auf `main` (vier Ansichten: Cockpit mit Rückspiegel, Drohne, Blick zurück, von oben). Er urteilt nicht, er zeigt, wo jemand hinsehen muss. |
+| Die Welt wird je Bild teurer | Audit 1: Welt bis zu dreimal je Bild gezeichnet; Audit 2: Wahrzeichen, Verkehr | Welt-Probe, „Last“: Dreiecke und Zeichenaufrufe je Bild mit festen Grenzen (`GRENZEN` in `tools/welt-probe.mjs`). Die Zahlen hängen nicht vom Rechner ab. |
+| Etwas bleibt je Ort oder Abschnitt liegen | Audit 2: Geometrie der Fangruppe nie entsorgt, Baustein-Cache wächst; Audit 3: Shader erst unterwegs übersetzt | Welt-Probe, „Bestand“: Geometrien, Texturen und neue Shader-Programme über sieben Orte und 70 km. Ohne Grafik: Dauerlauf (Listen, Maps und Sets im Zustand des Spiels wachsen nicht ohne Ende). |
+| Einblendung in der Bildmitte oder über einem anderen Teil | Regel des Eigentümers vom 19.11.; Audit 2: Verkehr taucht mitten im Bild auf | Welt-Probe, „Freie Sicht“: `tools/sicht-check.js` löst jede Einblendung aus und misst ihren Kasten, im Cockpit und in der Drohnensicht, breit und im Handyformat, in einer schmalen und einer breiten Schrift (Liberation Sans, DejaVu Sans), damit das Ergebnis nicht von den Schriften des Rechners abhängt. Das Werkzeug gab es, es lief aber nie von selbst. |
+| Zustand kippt nach langer Zeit | Audit 3: Live-Memes brachen den Simulator ab; Audit 2: Bußgeld schrieb im Minus Geld gut, gefahrener Weg wurde zur Geraden | `dauerlauf-test`: zwölf Streams zu je einer Stunde, vier Fahrertypen, voller und leerer Shop, Guthaben im Minus; nach jeder Spielsekunde: kein NaN im Zustand, kein kaputter Text, kein Softlock, kein Wachstum ohne Ende, der Abspann geht auf. |
+| Text bricht eine Regel des Eigentümers | „Malte“ statt „Walte“, „Herzinfarkt-TV“, „Plüschtier“, echte Marken | `regeln-test`: jede Zeichenkette jeder Datei unter `src/` gegen die Regeln (mit Datum und Grund in der Datei). Eine neue Datei mit Texten zählt von selbst mit. |
+| Text mit leerem Platzhalter | Audit 2: `fillTemplate` füllt Lücken still | `regeln-test` (im Quelltext) und `dauerlauf-test` (in allem, was ein Stream wirklich sagt und schreibt) |
+| Navi und Welt passen nicht zusammen | Blitzer nach der Ausfahrt noch scharf, Brücke nur auf der Karte | `bruecken-test`, `fluesse-test`, `ufer-test`, `anschluss-test`, `journey-test`, `radar-test` (gab es schon) |
+| Ein Prüfstand läuft gar nicht mit | ein neuer `-test.mjs` fehlt in der Liste; zwei Pull Requests ändern dieselbe Zeile der Liste | `tools/pruefstaende.mjs` findet jeden `tools/*-test.mjs` von selbst. Ein Prüfstand, der hängt, wird nach 15 Minuten mit Namen abgebrochen. |
+| Die Seite wirft einen Fehler | Audit 3: kein Fehlerkasten | Browser-Probe und Welt-Probe sammeln jeden Fehler der Seite; die Welt-Probe über alle Straßenarten statt nur am Start. |
+
+## Was keine Prüfung von selbst findet
+
+Fehler an der Form eines Modells, die nur ein Mensch als falsch erkennt: der helle Schlitz im Radhaus, die volle
+Platte am eisernen Balkon, eine Laternenscheibe mit dem Rücken nach außen. Für sie gilt: Der Bilderbogen zeigt, **dass**
+sich das Bild an einem Halt geändert hat, aber nicht, ob es vorher schon falsch war. Ein Versuch, Flächen zu zählen,
+die man von hinten sieht, schlug in jedem Ort hundertfach an (Markisen, Dachkanten, Schilder sind mit Absicht offen)
+und ist deshalb nicht dabei. Eine Glitch-Suche mit Augen bleibt sinnvoll; mit `tools/lib/spielseite.mjs` und
+`tools/lib/rundfahrt.mjs` liegt das Werkzeug dafür jetzt im Repo, statt nach jeder Suche verloren zu gehen.
+
+## Einen Prüfstand anlegen
+
+- Ohne Grafik: eine Datei `tools/<name>-test.mjs`, die mit Exit 1 endet, wenn etwas nicht stimmt. Sie läuft bei
+  `npm test` von selbst mit. Am Ende eine Gegenprobe einbauen: Die Regel muss an einem Beispiel anschlagen, sonst
+  bleibt ein Tippfehler im Muster für immer grün.
+- Mit Bild: `oeffne()` aus `tools/lib/spielseite.mjs` lädt das Spiel wiederholbar (fester Zufall, stehende Uhr),
+  `rundfahrt()` aus `tools/lib/rundfahrt.mjs` hält an jeder Art von Stelle. Eine neue Prüfung am Bild kommt als
+  weiterer Schritt in `tools/welt-probe.mjs`.
+- Vor dem Einbau am alten Stand beweisen: den Stand vor der Korrektur bauen (`git worktree add ../alt <commit>`,
+  dort `node build.mjs`) und `npm run welt -- --docs ../alt/docs` laufen lassen. Die neue Prüfung muss dort rot sein.
+
+## Grenzen anheben
+
+Wer die Welt mit Absicht reicher macht (mehr Dreiecke, mehr Texturen), hebt die Zahl in `GRENZEN` im selben Pull
+Request an und schreibt in die Beschreibung, warum. Die gemessenen Werte stehen am Ende jedes Laufs der Welt-Probe.
+
+## Den Bilderbogen lesen
+
+In der Zusammenfassung des CI-Laufs steht eine Tabelle der Halte, die anders aussehen als auf `main`. Im Artefakt
+„bilderbogen“ liegt je Halt ein Streifen: oben `main`, in der Mitte der neue Stand, unten der Unterschied in Magenta.
+Lokal: `npm run welt -- --bilder a` auf dem einen Stand, `--bilder b` auf dem anderen, dann
+`npm run bilderbogen -- a b bogen`.
