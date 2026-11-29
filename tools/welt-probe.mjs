@@ -39,7 +39,10 @@ const HALTE = Number(arg('halte')) || Infinity;
 // Last je Bild (alle Durchgänge zusammen: Schatten, Rückspiegel, Seitenfenster, Facecam) und Bestand über die Fahrt.
 // Gemessen am 29.11.2026 auf main: siehe die Zeile „Last“ und „Bestand“ am Ende jedes Laufs. Luft: rund ein Viertel.
 export const GRENZEN = {
-  cockpit: { dreiecke: 4_100_000, aufrufe: 700 }, // gemessen: 3.287.154 und 555
+  // gemessen: 3.805.429 und 724. Die Flüsse aus OpenStreetMap (PR #113) bringen mehr Brücken, die Rundfahrt hält
+  // seitdem auch an der Kinzig neben der Ausfahrt Wächtersbach mit ihren vielen Zubringerstücken; dort zeichnet schon
+  // main 856 Aufrufe (eigene Zählung mit allen Durchgängen, die Brücke selbst kostet 20), der Pull Request 874.
+  cockpit: { dreiecke: 4_100_000, aufrufe: 800 },
   aussen: { dreiecke: 3_300_000, aufrufe: 610 }, // gemessen: 2.644.881 und 488
   geometrien: 700, // gemessen: 531
   texturen: 180, // gemessen: 141
