@@ -80,6 +80,32 @@ const ROOF_OVER = 0.56;
 const HOUSE_GAP = 1.2;
 const DECID_CROWN = 3.35;
 const TREE_ROOM = 6;
+// Überführung (makeBridge): Vorderseite der Widerlager (rechts; links gespiegelt), Wandstärke, Krone, Plateau des
+// Damms, dahinter die Rampe (Länge, Kosinus-Verlauf) mit der Fahrbahn der Platte (halbe Breite road), am Fuß ein
+// Feldweg (halbe Breite path) way Meter ins Land bis zu einem Querweg längs der Autobahn (cross Meter zu jeder
+// Seite). Alle Längen ab der Wandvorderseite nach außen.
+const BRIDGE = { face: 34, wall: 0.9, top: 6.9, crown: 5.9, plateau: 3, ramp: 42, road: 4.1, path: 1.75, way: 26, cross: 40 };
+BRIDGE.foot = BRIDGE.wall + BRIDGE.plateau + BRIDGE.ramp;
+BRIDGE.join = BRIDGE.foot + BRIDGE.way;
+BRIDGE.end = BRIDGE.join + BRIDGE.path;
+/** Höhe der Dammkrone u Meter hinter der Wandvorderseite (Plateau 5 cm unter der Wandkrone, dann die Rampe). */
+function damTop(u) {
+  const h = BRIDGE.top - 0.05;
+  const t = (u - BRIDGE.wall - BRIDGE.plateau) / BRIDGE.ramp;
+  return t <= 0 ? h : t >= 1 ? 0 : (h * (1 + Math.cos(Math.PI * t))) / 2;
+}
+/**
+ * Stehen Damm oder Weg einer Überführung an (x, dz) (dz quer zur Brückenmitte), mit m Metern Rand? Unter der Platte
+ * zählt nur, was die Dämme selbst überdecken.
+ */
+function onBridgeLand(x, dz, m) {
+  const u = x > MEDIAN_X ? x - BRIDGE.face : ONCOMING(BRIDGE.face) - x;
+  if (u < -m || u > BRIDGE.end + m) return false;
+  const a = Math.abs(dz);
+  if (a < (u < BRIDGE.foot + 4 ? BRIDGE.road : BRIDGE.path) + m) return true;
+  if (u > BRIDGE.join - BRIDGE.path - m && a < BRIDGE.cross + m) return true;
+  return u < BRIDGE.foot + m && a < BRIDGE.crown + 1.5 * damTop(Math.max(0, u)) + m;
+}
 
 const BANNERS = [
   'Grüße an Mini Adam!', 'Linke Spur freischalten: jetzt!', 'BrunnenTV Fanclub', 'Walte Walte Walte', 'Elsa ❤',
@@ -155,6 +181,55 @@ function lotDist(P, x, z) {
     if (t > 0) d2 += t * t;
   }
   return Math.sqrt(d2);
+}
+
+// Querschnitt der Wege an der Überführung: Anteil der halben Breite, Höhe, Farbe als Asphalt, Farbe als Feldweg
+const WAY_PROFILE = (() => {
+  const A = PAL.asphalt;
+  const E = tone(A, 0.9);
+  const [GRAVEL, RUT, MID, EDGE] = [0xa69676, 0x8a7b62, 0x86a34e, 0x7d8f4c];
+  return [
+    [-1.06, -0.14, E, EDGE], [-1, 0, A, GRAVEL], [-0.5, 0, A, RUT], [-0.18, 0, A, GRAVEL], [0, 0, A, MID],
+    [0.18, 0, A, GRAVEL], [0.5, 0, A, RUT], [1, 0, A, GRAVEL], [1.06, -0.14, E, EDGE],
+  ];
+})();
+/**
+ * Weg als Band über Stationen [x, y, z, ax, az, w, k] (Mitte, Richtung quer, halbe Breite, 0 Asphalt … 1 Feldweg):
+ * oben nach WAY_PROFILE, die schrägen Kanten 30 cm breit. Ohne Index, mit Normalen und Vertex-Farben (wie sweep).
+ */
+function wayStrip(st) {
+  const n = WAY_PROFILE.length;
+  const pos = [];
+  const col = [];
+  const ca = new THREE.Color();
+  const cb = new THREE.Color();
+  for (const [x, y, z, ax, az, w, k] of st) {
+    for (const [f, dy, a, b] of WAY_PROFILE) {
+      const d = Math.sign(f) * (Math.abs(f) > 1 ? w + 0.3 : Math.abs(f) * w);
+      pos.push(x + ax * d, y + dy, z + az * d);
+      ca.setHex(a).lerp(cb.setHex(b), k);
+      col.push(ca.r, ca.g, ca.b);
+    }
+  }
+  const idx = [];
+  const P = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+  for (let i = 0; i < st.length - 1; i++) {
+    for (let j = 0; j < n - 1; j++) {
+      const a = i * n + j;
+      const b = a + n;
+      // Umlauf so, dass die Fläche nach oben schaut
+      const [p, q, r] = [P(a), P(a + 1), P(b)];
+      const up = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]);
+      if (up > 0) idx.push(a, a + 1, b, a + 1, b + 1, b);
+      else idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g.toNonIndexed();
 }
 
 const TREE_TINTS = [0xffffff, 0xe0f0e0, 0xc8e0c8, 0xf0ffe0, 0xd0e8d8, 0xfff4dc];
@@ -419,6 +494,13 @@ export class Scenery {
       return true;
     };
 
+    // Was über die Fahrbahn reicht (keine Brücken über die Fahrbahn an Knotenpunkten); die Überführung nur, wo ihre
+    // Dämme und Wege auf eigenem Gebiet liegen
+    const cross = !this.noCross || !this.noCross(s0 - 60, s0 + SEG + 60);
+    const furn = this.furniture(k);
+    const zb = z0 - 50;
+    const bridge = furn === 'bridge' && cross && this.bridgeFits(-zb);
+
     // Charakter des Abschnitts
     const village = this.villageSide(k);
     for (const side of [1, -1]) {
@@ -476,13 +558,22 @@ export class Scenery {
       const zEnd = z0 - SEG + edge(k + 1);
       if (rnd() < 0.8) {
         const ch = this.acquire('church', () => this.makeChurch());
-        ch.position.set(side * (70 + rnd() * 60), 0, z0 - 50);
+        // (mit Überführung hinter dem Querweg, am Ende des Wegs von der Brücke)
+        ch.position.set(side * ((bridge ? 125 : 70) + rnd() * (bridge ? 40 : 60)), 0, z0 - 50);
         ch.rotation.y = rnd() * 0.5;
         slot.items.push(ch);
         const r = ch.rotation.y;
         const cx = ch.position.x + Math.sin(r) * CHURCH_LOT.z;
         const cz = ch.position.z + Math.cos(r) * CHURCH_LOT.z;
         lots.push(lot(cx, cz, CHURCH_LOT.hx, CHURCH_LOT.hz, r));
+      }
+      // Damm und Wege der Überführung: Häuser mit Vorgärten zu den Wegen, Bäume nur daneben
+      if (bridge) {
+        const xf = side > 0 ? BRIDGE.face : ONCOMING(BRIDGE.face);
+        const hd = BRIDGE.crown + 1.5 * BRIDGE.top + 1;
+        lots.push(lot(xf + (side * BRIDGE.foot) / 2, zb, BRIDGE.foot / 2, hd, 0));
+        lots.push(lot(xf + (side * (BRIDGE.foot + BRIDGE.join)) / 2, zb, BRIDGE.way / 2 + 4, BRIDGE.road + 3, 0));
+        lots.push(lot(xf + side * BRIDGE.join, zb, BRIDGE.path + 3, BRIDGE.cross + 1, 0));
       }
       const n = 14 + Math.floor(rnd() * 14);
       for (let i = 0; i < n; i++) {
@@ -522,7 +613,6 @@ export class Scenery {
     }
     if (fields.length) this.buildFields(slot, fields);
     // Lärmschutzwand am Dorf (mit Lücken vor Wahrzeichen)
-    const cross = !this.noCross || !this.noCross(s0 - 60, s0 + SEG + 60);
     if (this.hasWall(k) && cross) this.buildWall(slot);
 
     // Kilometerschild (alle 500 m)
@@ -538,23 +628,21 @@ export class Scenery {
       slot.items.push(n);
     }
     // Schilderbrücke mit Entfernungstafeln aus der Fahrt
-    // (keine Brücken über die Fahrbahn an Knotenpunkten)
-    const furn = this.furniture(k);
     const gTexts = furn === 'gantry' && cross ? this.gantryTexts(s0 + 50) : null;
     if (gTexts) {
       const g = this.acquire('gantry', () => this.makeGantry());
       this.labelGantryWith(g, gTexts, s0 + 50);
       g.position.set(0, 0, z0 - 50);
       slot.items.push(g);
-    } else if (furn === 'bridge' && cross) {
+    } else if (bridge) {
       const b = this.acquire('bridge', () => this.makeBridge());
       this.labelBridge(b, rnd);
-      b.position.set(0, 0, z0 - 50);
+      b.position.set(0, 0, zb);
       slot.items.push(b);
-      // keine Bäume unter der Platte und in den Dämmen, keine Häuser in den Dämmen (bis 14,2 m hinter den
-      // Widerlagern, 16,2 m zu den Seiten; Häuser sind bis 15 m groß)
-      this.clearPlants((x, z) => x > -70 && x < 52 && Math.abs(z - (z0 - 50)) < 20, slotIdx);
-      this.clearPlants((x, z) => x > -74 && x < 56 && Math.abs(z - (z0 - 50)) < 24, slotIdx, ['house', 'roof']);
+      // keine Bäume unter der Platte, auf Dämmen und Wegen, keine Häuser darauf (Häuser sind bis 15 m groß; die
+      // im Dorf halten schon beim Bauen Abstand)
+      this.clearPlants((x, z) => (x > -70 && x < 52 && Math.abs(z - zb) < 20) || onBridgeLand(x, z - zb, 3.8), slotIdx);
+      this.clearPlants((x, z) => onBridgeLand(x, z - zb, 8), slotIdx, ['house', 'roof']);
     }
 
     // Angefragte Orte (auch schon einmal gebaute: invalidate baut ihren Abschnitt neu, und der Abbau oben hat sie
@@ -713,6 +801,16 @@ export class Scenery {
     if (k % 13 === 7) return 'gantry';
     if (k % 23 === 15) return 'bridge';
     return null;
+  }
+
+  /** Liegen Dämme und Wege einer Überführung bei Strecke s ganz auf eigenem Gebiet (keepOut)? */
+  bridgeFits(s) {
+    if (!this.keepOut) return true;
+    for (let u = 0; u <= BRIDGE.end; u += 8) {
+      const d = u < BRIDGE.foot ? BRIDGE.crown + 1.5 * damTop(u) : u > BRIDGE.join - 8 ? BRIDGE.cross : BRIDGE.path;
+      for (const x of [BRIDGE.face + u, ONCOMING(BRIDGE.face) - u]) for (const dz of [-d, 0, d]) if (this.keepOut(x, s + dz)) return false;
+    }
+    return true;
   }
 
   /** Hat Elsa bei Strecke s nah an der Leitplanke Platz (kein Schild, keine Brücke, keine Wand, kein anderer Ort)? */
@@ -1086,7 +1184,7 @@ export class Scenery {
     }
     const g = new THREE.Group();
     // Die Platte reicht von Widerlager zu Widerlager (Vorderseiten symmetrisch zur Mittelleitplanke)
-    const x1 = 34;
+    const x1 = BRIDGE.face;
     const x0 = ONCOMING(x1);
     const n = 20;
     // Querschnitt der 1,1 m dicken Platte (halb, von der Mitte der Unterseite zur Mitte der Fahrbahn): unten weich
@@ -1144,12 +1242,13 @@ export class Scenery {
     });
     for (const u of [-0.42, 0.05, 0.5]) flowerBox.push(ball(0.1, { s: [1.4, 1, 0.6], at: [u, -0.06, 0.17], col: [tone(PAL.crown[0], 0.8), PAL.crown[0]], ao: 0 }));
     for (const x of [18, 25.5, -37, -44.5]) parts.push(move(flowerBox, { at: [x, 7.55, 5.62] }));
+    // Widerlager: Sandsteinwand zur Autobahn, dahinter ein Damm mit Grasböschungen und der Fahrbahn darauf
+    const ends = [this.makeAbutment(x1, 1), this.makeAbutment(x0, -1)];
+    for (const e of ends) parts.push(e[2]);
     const body = new THREE.Mesh(fuse(parts), this.mats.bridge);
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
-    // Widerlager: Sandsteinwand zur Autobahn, dahinter ein Damm mit Grasböschungen
-    const ends = [this.makeAbutment(x1, 1), this.makeAbutment(x0, -1)];
     const wall = new THREE.Mesh(mergeGeometries(ends.map((e) => e[0])), this.mats.masonry);
     const bank = new THREE.Mesh(mergeGeometries(ends.map((e) => e[1])), this.mats.grass);
     for (const m of [wall, bank]) {
@@ -1195,14 +1294,15 @@ export class Scenery {
 
   /**
    * Widerlager am Brückenende: Sandsteinwand mit der Vorderseite bei x = xf (zur Autobahn hin), oben so breit wie die
-   * Platte, an den Seiten mit der Böschung (1 : 1,5) abgeschrägt; dahinter (Richtung dir) der Damm, oben ein
-   * kurzes Plateau knapp unter der Wandkrone, nach hinten und zu den Seiten Grasböschungen bis zum Boden.
-   * Gibt die Geometrien [Wand, Damm] zurück (makeBridge fasst beide Enden zusammen).
+   * Platte, an den Seiten mit der Böschung (1 : 1,5) abgeschrägt; dahinter (Richtung dir) der Damm: ein kurzes
+   * Plateau knapp unter der Wandkrone, dann die Rampe bis zum Boden (BRIDGE, damTop), zu den Seiten Grasböschungen.
+   * Auf ihm läuft die Fahrbahn der Platte hinunter und wird am Fuß ein Feldweg ins Land.
+   * Gibt die Geometrien [Wand, Damm, Weg] zurück (makeBridge fasst die Enden zusammen; der Weg trägt Vertex-Farben).
    */
   makeAbutment(xf, dir) {
-    const T = 0.9; // Wandstärke
-    const top = 6.9; // Wandkrone = Oberseite der Platte
-    const hw = 5.9; // halbe Kronenbreite (Platte: 5,5)
+    const T = BRIDGE.wall; // Wandstärke
+    const top = BRIDGE.top; // Wandkrone = Oberseite der Platte
+    const hw = BRIDGE.crown; // halbe Kronenbreite (Platte: 5,5)
     const run = 1.5 * top;
     const X = (u) => xf + dir * u;
     const face = (u) => [[X(u), 0, -(hw + run)], [X(u), 0, hw + run], [X(u), top, hw], [X(u), top, -hw]];
@@ -1223,28 +1323,50 @@ export class Scenery {
       return [x / S, Math.hypot(top - y, Math.abs(z) - hw) / S];
     };
     const wall = polyGeometry(wallPolys, wallUv);
-    // Damm: Plateau 5 cm unter der Wandkrone (keine gleich hohen Flächen), 3 m tief
-    const h = top - 0.05;
-    const L = 3;
-    const r = 1.5 * h;
-    const P = (u, y, z) => [X(u), y, z];
-    const t1 = P(T, h, -hw);
-    const t2 = P(T, h, hw);
-    const t3 = P(T + L, h, hw);
-    const t4 = P(T + L, h, -hw);
-    const b1 = P(T, 0, -(hw + r));
-    const b2 = P(T, 0, hw + r);
-    const b3 = P(T + L + r, 0, hw + r);
-    const b4 = P(T + L + r, 0, -(hw + r));
-    const bankPolys = [
-      { pts: [t1, t2, t3, t4], out: [0, 1, 0] },
-      { pts: [t2, b2, b3, t3], out: [0, 1, 1] },
-      { pts: [t4, t3, b3, b4], out: [dir, 1, 0] },
-      { pts: [t1, t4, b4, b1], out: [0, 1, -1] },
-    ];
+    // Damm in Stationen längs: Krone (Plateau 5 cm unter der Wandkrone, dann die Rampe), Böschungen 1 : 1,5 zu den
+    // Seiten; die letzte Station liegt am Boden
+    const us = [T, T + BRIDGE.plateau];
+    for (let i = 1; i <= 10; i++) us.push(T + BRIDGE.plateau + (BRIDGE.ramp * i) / 10);
+    const bankPolys = [];
+    for (let i = 0; i < us.length - 1; i++) {
+      const [ua, ub] = [us[i], us[i + 1]];
+      const [ya, yb] = [damTop(ua), damTop(ub)];
+      bankPolys.push({ pts: [[X(ua), ya, -hw], [X(ua), ya, hw], [X(ub), yb, hw], [X(ub), yb, -hw]], out: [0, 1, 0] });
+      for (const sz of [1, -1]) {
+        const pts = [[X(ua), ya, sz * hw], [X(ua), 0, sz * (hw + 1.5 * ya)], [X(ub), 0, sz * (hw + 1.5 * yb)]];
+        if (yb > 0) pts.push([X(ub), yb, sz * hw]);
+        bankPolys.push({ pts, out: [0, 1, sz] });
+      }
+    }
     // Gras wie am Bankett (6 m pro Kachel); auf den Böschungen entlang der Falllinie gemessen
-    const uvFn = ([x, y, z], out) => (out[0] === 0 && out[2] === 0 ? [x / 6, z / 6] : out[2] !== 0 ? [x / 6, (y * 1.8) / 6] : [z / 6, (y * 1.8) / 6]);
-    return [wall, polyGeometry(bankPolys, uvFn)];
+    const uvFn = ([x, y, z], out) => (out[2] === 0 ? [x / 6, z / 6] : [x / 6, (y * 1.8) / 6]);
+    return [wall, polyGeometry(bankPolys, uvFn), this.bridgeWay(X, dir)];
+  }
+
+  /**
+   * Fahrbahn auf dem Damm (Asphalt wie auf der Platte, 7 cm über der Krone, Kanten schräg ins Gras), am Fuß der Rampe
+   * schmaler werdend der Feldweg (Schotter mit zwei Fahrspuren und Grasstreifen) bis zum Querweg, der 3 cm höher
+   * darüber liegt, die Enden sanft abgeschrägt. X(u): x u Meter hinter der Wandvorderseite.
+   */
+  bridgeWay(X, dir) {
+    const B = BRIDGE;
+    const st = [];
+    const us = [0, B.wall + B.plateau];
+    for (let i = 1; i <= 10; i++) us.push(B.wall + B.plateau + (B.ramp * i) / 10);
+    for (let u = B.foot + 4; u < B.join; u += 6) us.push(u);
+    us.push(B.join);
+    for (const u of us) {
+      // Breite: Fahrbahn bis kurz vor dem Fuß, dann der Feldweg; Farben gleiten dort vom Asphalt zum Schotter
+      const k = smoothstep(B.foot - 12, B.foot + 6, u);
+      st.push([X(u), damTop(Math.max(u, B.wall)) + 0.07, 0, 0, 1, B.road + (B.path - B.road) * k, k]);
+    }
+    const cross = [];
+    const L = B.cross;
+    for (const z of [-L - 0.6, -L, -L / 2, 0, L / 2, L, L + 0.6]) {
+      const end = Math.abs(z) > L;
+      cross.push([X(B.join), end ? -0.1 : 0.1, z, dir, 0, B.path + (end ? 0.25 : 0), 1]);
+    }
+    return mergeGeometries([wayStrip(st), wayStrip(cross)]);
   }
 
   makeSpeedSign(limit) {
