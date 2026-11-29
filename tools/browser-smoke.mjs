@@ -171,7 +171,8 @@ try {
   // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
   await page2.bringToFront();
   await page2.goto(seite);
-  await page2.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
+  // (beide Tabs auf Software-Grafik: der zweite lädt in der CI deutlich langsamer als der erste)
+  await page2.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
   const zweit = await page2.evaluate(() => ({ wallet: __MA.save.wallet, note: __MA.save.streamNote, pending: __MA.save.pending }));
   pruefe(zweit.wallet === vorher.wallet && !zweit.note && zweit.pending && zweit.pending.tab === vorher.pending.tab, `2. Tab bucht den laufenden Stream: ${JSON.stringify(zweit)}`);
   await page2.evaluate(() => {
