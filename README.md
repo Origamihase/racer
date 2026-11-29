@@ -79,7 +79,8 @@ es mit <kbd>F</kbd> oder dem Knopf „Vollbild“ (auf dem iPhone über Teilen �
   dürfen das Guthaben ins Minus ziehen (im HUD steht es mit den Einnahmen des laufenden Streams, im Minus rot); dann
   bleibt der Shop zu, bis spätere Streams es wieder ins Plus bringen – gespielt und geladen wird trotzdem.
 - **Abspann** mit Abrechnung, Statistik, Blitzerfotos, erlogener Berufsbezeichnung des Tages und einem
-  „Danke an“ – größte Spende, wer Abos verschenkt hat und wer neu VIP geworden ist.
+  „Danke an“ – alle, die gespendet oder aufs Navi geboten haben (mit Summe je Name), wer Abos verschenkt hat, wer neu
+  VIP geworden ist und wer mit einem Raid kam.
 
 ## Steuerung
 
@@ -117,9 +118,14 @@ npm run dev     # baut bei jeder Änderung neu (mit Sourcemap)
 npm run serve   # startet einen kleinen Webserver auf Port 8080
 npm test        # alle Prüfstände, parallel (npm test -- xxl geld: nur diese)
 npm run smoke   # Browser-Probe: lädt docs/index.html in Chromium und fährt kurz an
+npm run welt    # Welt-Probe: feste Rundfahrt in Chromium, prüft das Bild der Welt (rund 15 Minuten)
 ```
 
-Für `npm run smoke` braucht es einmal `npx playwright install chromium`.
+Für `npm run smoke` und `npm run welt` braucht es einmal `npx playwright install chromium`.
+
+Was welche Prüfung abfängt, wie man einen neuen Prüfstand anlegt und wie der Bilderbogen eines Pull Requests zu lesen
+ist, steht in [`tools/PRUEFEN.md`](tools/PRUEFEN.md). Die Regel dazu: **Jeder Fehler, der gefunden wird, bekommt mit
+seiner Korrektur eine Prüfung, die ihn künftig von selbst findet.**
 
 `docs/game.js` wird **nicht** eingecheckt (steht in `.gitignore`): Es ist ein gebautes Bundle, und als eine einzige
 große Datei im Repo hat es fast jedem zweiten Pull Request nach einem fremden Merge einen Konflikt beschert. Lokal
@@ -131,6 +137,9 @@ Die CI (`.github/workflows/ci.yml`) prüft jeden Pull Request und jeden Stand vo
 Spiel in Chromium, startet eine Fahrt, pausiert sie und simuliert einen Grafikverlust. Fällt einer der Schritte durch, nennt die CI den Befehl, der fehlt.
 Auf `main` veröffentlicht der Job „Pages“ danach genau dieses gebaute `docs/` – nur, wenn alles grün ist. Dafür steht
 unter *Settings → Pages → Build and deployment* die Source auf „GitHub Actions“.
+
+Als dritter Job fährt die Welt-Probe (`npm run welt`) die feste Rundfahrt über alle Straßenarten, Brücken und Orte; in
+Pull Requests zeigt der Bilderbogen dazu, welche Halte anders aussehen als auf `main`.
 
 | Ordner | Inhalt |
 | --- | --- |

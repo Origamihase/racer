@@ -3,8 +3,11 @@
 # - das Spiel-Bundle docs/game.js wird hier aus src/ gebaut (`npm run build`); es liegt nicht im Repo,
 #   damit Pull Requests sich nicht mehr gegenseitig in dieser einen großen Datei in die Quere kommen,
 # - alle Prüfstände (`npm test`) laufen durch,
-# - und, als eigener Job daneben, das gebaute Spiel startet in Chromium und fährt (`npm run smoke`).
-# Nur wenn beides auf main grün ist, geht genau dieses gebaute docs/ live (Job Pages).
+# - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`),
+# - und als dritter Job: die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und
+#   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
+#   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“).
+# Nur wenn alle drei auf main grün sind, geht genau dieses gebaute docs/ live (Job Pages).
 # Dafür muss unter Settings → Pages → Build and deployment die Source auf „GitHub Actions“ stehen.
 name: CI
 
@@ -91,9 +94,71 @@ jobs:
           path: browser-probe.png
           if-no-files-found: ignore
 
+  welt:
+    name: Welt-Probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Pull Request: den Stand von main daneben bauen (mit den Werkzeugen dieses Stands gefahren, damit beide Runden
+      # dieselben Halte und Kameras haben)
+      - name: Stand von main bauen
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "${{ github.base_ref }}"
+          git worktree add ../basis FETCH_HEAD
+          ln -s "$PWD/node_modules" ../basis/node_modules
+          (cd ../basis && node build.mjs)
+
+      # beide Runden gleichzeitig auf demselben Rechner: gleiche Software-Grafik, also vergleichbare Bilder
+      - name: Rundfahrt
+        run: |
+          if [ -d ../basis/docs ]; then
+            node tools/welt-probe.mjs --nur-bilder --docs ../basis/docs --bilder bilder/main > welt-main.log 2>&1 &
+            MAIN=$!
+          fi
+          npm run welt -- --bilder bilder/neu
+          if [ -n "${MAIN:-}" ]; then
+            wait "$MAIN" || { echo "::warning::Die Rundfahrt mit dem Stand von main ist gescheitert (kein Bilderbogen)"; tail -n 20 welt-main.log; rm -rf bilder/main; }
+          fi
+
+      - name: Bilderbogen (was sieht anders aus als auf main)
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          if [ -d bilder/main ] && [ -d bilder/neu ]; then
+            node tools/bilderbogen.mjs bilder/main bilder/neu bilder/bogen --bericht bilderbogen.md
+            cat bilderbogen.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Bilder der Rundfahrt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilderbogen
+          path: |
+            bilder/bogen
+            bilder/neu
+            bilderbogen.md
+          if-no-files-found: ignore
+
   pages:
     name: Pages
-    needs: [pruefen, browser]
+    needs: [pruefen, browser, welt]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

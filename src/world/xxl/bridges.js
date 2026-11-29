@@ -508,6 +508,10 @@ export class Bridges {
       const bank = new THREE.Mesh(G.bank, this.bankMat);
       bank.receiveShadow = true;
       const plug = new THREE.Mesh(G.plug, this.plugMat);
+      // (Namen für die Prüfstände: tools/welt-probe.mjs misst Wasser und Böschung anders als das Bauwerk)
+      water.name = 'Wasser';
+      bank.name = 'Böschung';
+      plug.name = 'Stirn';
       for (const m of [water, bank, plug]) {
         m.frustumCulled = false;
         m.geometry.userData.merged = true;

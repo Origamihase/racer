@@ -1,0 +1,108 @@
+// Prüft die Regeln des Eigentümers für alles, was Spieler lesen oder hören – in jeder Zeichenkette jeder Datei unter
+// src/ (tools/lib/quelltexte.mjs), in docs/index.html, README.md und INSIDER.md: node tools/regeln-test.mjs
+//
+// Woher das kommt: Die Audits fanden solche Stellen jedes Mal von Hand („Malte“ statt „Walte“ im Chat, 23.11.;
+// „Herzinfarkt-TV“, 28.11.), und die Prüfstände davor sahen nur in eine feste Liste von Dateien – eine neue Datei mit
+// Texten (Memes, Rubriken, Brunnentexte, Sammlung) lief daran vorbei. Hier zählt jede Datei von selbst mit.
+//
+// Eine Regel greift nur, wo sie gemeint ist: Was im Code intern so heißen darf (nomi, 'malte' als Schlüssel), steht
+// als Ausnahme bei der Regel, mit Grund.
+import { readFileSync } from 'node:fs';
+import { alleTexte } from './lib/quelltexte.mjs';
+
+let failed = 0;
+let checks = 0;
+const ok = (cond, msg) => {
+  checks++;
+  if (!cond) {
+    failed++;
+    console.error('✗ ' + msg);
+  }
+};
+
+const REGELN = [
+  {
+    name: 'Der Moderator heißt Walte',
+    warum: 'Crew-Liste des Eigentümers: echte Personen nur mit Parodienamen (Audit 2, H5)',
+    muster: /\bMalte\b/,
+  },
+  {
+    name: 'Der Bordcomputer heißt OMI',
+    warum: 'Testfahrt 20.11.: überall, wo Spieler ihn lesen oder hören, OMI',
+    muster: /\bNOMI\b|\bNomi\b/,
+    // Namen im Code: three.js-Objekte und Klassen heißen intern Nomi
+    ausser: (t) => /^(Nomi|NomiFace|Nomi[A-Z]\w*)$/.test(t.text),
+  },
+  {
+    name: 'Mini Adam ist ein Plüschmann',
+    warum: 'Eigentümer 28.11.: nie „Plüschtier“ (er ist kein Tier), auch kein herrenloser Plüschbär',
+    muster: /Plüschtier|Plüschbär|Stofftier|Kuscheltier/i,
+  },
+  {
+    name: 'Kein „Zukunftsadam“',
+    warum: 'Eigentümer 28.11.: tut ihm weh, kommt nirgends vor',
+    muster: /Zukunfts-?adam/i,
+  },
+  {
+    name: 'Keine Witze über Krankheit, Verletzung und Tod',
+    warum: 'Tribut-Ton: Adam ist im Oktober 2026 verstorben (Audit 3: „Herzinfarkt-TV“ im Chat)',
+    muster: /Infarkt|Schlaganfall|Krematorium|Beerdigung|\bSarg\b|\bgestorben|\bverstorben|\bLeiche|Todesfall|Friedhof|Notarzt|Intensivstation|\bRIP\b/i,
+  },
+  {
+    name: 'Keine Politik',
+    warum: 'Eigentümer 28.11. zu den Durchsagen: kein Maaßen, keine Politik',
+    muster: /Maaßen|\bAfD\b|\bCDU\b|\bCSU\b|\bSPD\b|\bFDP\b|Bundeskanzler|Merkel|Scholz\b|Trump|Putin/,
+  },
+  {
+    name: 'Keine echten Marken und keine herausgenommenen Personen',
+    warum: 'Eigentümer 24.11./28.11./29.11.: Plüschbrause ohne „Holy“, „Elektronische Bucht“ statt des Markennamens; Jana ist raus',
+    muster: /\beBay\b|\bHoly\b|\bJana\b|Coca-?Cola|Pepsi|McDonald|Burger King|Red Bull|Haribo/i,
+  },
+  {
+    name: 'Kein „Dagegen zahlen“ beim Streamabbruch',
+    warum: 'Eigentümer 29.11.: „soll nicht ins Spiel“',
+    muster: /Dagegen zahlen|Gegen-?Topf/i,
+  },
+  {
+    name: 'Abspann ohne „Größte Spende“ und „Großbieter vom Dienst“, Navi ohne „Ferngesteuert von“',
+    warum: 'Eigentümer 24.11./25.11./26.11.',
+    muster: /Größte Spende|Großbieter vom Dienst|Ferngesteuert von/i,
+  },
+  {
+    name: 'Kein Text zeigt einen leeren Platzhalter',
+    warum: 'Audit 2 (fillTemplate) und Audit 3 (Dauerlauf): „undefined“, „NaN“ oder „[object Object]“ in einem Satz',
+    muster: /\bundefined\b|\bNaN\b|\[object /,
+    // genau das Wort allein ist ein Vergleich im Code (typeof x === 'undefined'), kein Satz
+    ausser: (t) => /^(undefined|NaN)$/.test(t.text),
+  },
+];
+
+const texte = alleTexte().filter((t) => {
+  // gepackte Daten (Karte, Landschaft, Wasser): lange Ketten ohne Leerzeichen sind keine Sätze
+  if (t.text.length > 200 && !/\s/.test(t.text.slice(0, 200))) return false;
+  return true;
+});
+ok(texte.length > 15000, `nur ${texte.length} Zeichenketten in src/ gefunden: liest tools/lib/quelltexte.mjs noch richtig?`);
+// der Leser selbst: Er muss die Sätze finden, an denen die Regeln hängen (sonst prüfte dieser Prüfstand nichts)
+for (const [datei, satz] of [['src/data.js', 'Schöner Brunnen'], ['src/data-memes.js', 'Rollstuhl-Holger'], ['src/game/brunnentexte.js', 'Brunnen'], ['src/ui/menus.js', 'Shop']]) {
+  ok(texte.some((t) => t.datei === datei && t.text.includes(satz)), `${datei}: „${satz}“ nicht unter den gelesenen Zeichenketten`);
+}
+
+const seiten = ['docs/index.html', 'README.md', 'INSIDER.md'].map((datei) => ({ datei, text: readFileSync(new URL('../' + datei, import.meta.url), 'utf8') }));
+for (const r of REGELN) {
+  const treffer = texte.filter((t) => r.muster.test(t.text) && !(r.ausser && r.ausser(t)));
+  ok(!treffer.length, `${r.name} (${r.warum}):\n${treffer.slice(0, 12).map((t) => `    ${t.datei}:${t.zeile}  „${t.text.replace(/\s+/g, ' ').slice(0, 100)}“  → ${(t.text.match(r.muster) || [])[0]}`).join('\n')}${treffer.length > 12 ? `\n    … und ${treffer.length - 12} weitere` : ''}`);
+  for (const s of seiten) {
+    // (die Anleitungen dürfen über einen Platzhalter schreiben; die übrigen Regeln gelten auch dort)
+    if (r.name.startsWith('Kein Text zeigt')) continue;
+    const m = s.text.match(r.muster);
+    ok(!m, `${s.datei}: ${r.name} → „${m && m[0]}“`);
+  }
+}
+
+// Gegenprobe: Jede Regel schlägt an einem Beispiel an (ein Muster mit Tippfehler fände nie etwas und bliebe grün)
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Herr Maaßen', 'bei eBay', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
+REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausser({ text: BEISPIELE[i] })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht`));
+
+console.log(failed ? `\n${failed} von ${checks} Prüfungen durchgefallen` : `Regeln der Texte: ${REGELN.length} Regeln über ${texte.length} Zeichenketten aus src/ und ${seiten.length} Seiten, ${checks} Prüfungen grün`);
+process.exit(failed ? 1 : 0);
