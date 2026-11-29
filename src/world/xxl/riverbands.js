@@ -24,6 +24,8 @@ const CLEAR = 46;
 // Querschnitt einer fremden Straße in ihrem Rahmen (Landstraße 3 … 11, Autobahn samt Gegenfahrbahn −29 … 11), mit Luft
 const FOREIGN = [-31, 14];
 const ARC = 12;
+// Breite einer Spalte des Wassers (Meter)
+const WCOL = 12;
 
 /** Höhe im Querschnitt bei D (wie terrainAt an den Brücken, außen unter dem Boden). */
 function yOf(b, D) {
@@ -94,22 +96,29 @@ function sweep(b, pts, sm, plugs, inward) {
   const pi = [];
   const ranges = { water: [0], bank: [0], plug: [0] };
   const m = mags.length;
+  // das Wasser quer in Spalten von höchstens WCOL Metern: ein Viereck über die ganze Breite schert im Bogen die Wellen
+  // zu Keilen auf, und die Krümmung der Welt braucht Stützpunkte (sonst ragt die feiner gebogene Böschung hinein)
+  const wn = Math.max(2, Math.ceil((2 * b.half + 0.8) / WCOL));
+  const wD = Array.from({ length: wn + 1 }, (_, k) => (k / wn - 0.5) * (2 * b.half + 0.8));
+  // Ecken C der Bögen: dort endet die Böschung der Innenseite (dahinter läge sie gespiegelt jenseits von C)
+  const corners = [b.s0, b.s1].map((s) => [s, b.xC]);
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i];
     const w0 = wp.length / 3;
-    for (const D of [-b.half - 0.4, b.half + 0.4]) {
+    for (const D of wD) {
       wp.push(...P(p, D, -b.drop));
       wuv.push(p.u, D);
     }
     if (i > 0) {
-      const a = w0 - 2;
-      wi.push(a, a + 1, w0 + 1, a, w0 + 1, w0);
+      const a = w0 - wn - 1;
+      for (let k = 0; k < wn; k++) wi.push(a + k, a + k + 1, w0 + k + 1, a + k, w0 + k + 1, w0 + k);
     }
     ranges.water.push(wi.length);
     const r0 = bp.length / 3;
+    const atC = corners.some(([s, x]) => Math.hypot(p.s + p.ns * b.hb - s, p.x + p.nx * b.hb - x) < 1e-3);
     for (const sg of [-1, 1]) {
       for (const mg of mags) {
-        const D = sg * mg;
+        const D = sg * (sg > 0 && atC ? Math.min(mg, b.hb) : mg);
         const q = P(p, D, yOf(b, D));
         bp.push(...q);
         bn.push(0, 1, 0);
