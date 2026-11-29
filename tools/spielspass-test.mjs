@@ -15,7 +15,8 @@ import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { startMemory, episodeMemory, rekordMemory } from '../src/game/gedaechtnis.js';
 import { WETTE } from '../src/game/wetten.js';
-import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase } from '../src/world/baustelle-plan.js';
+import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName, bauGeraet, bauSchildArt } from '../src/world/baustelle-plan.js';
+import { tempoArt, tempoZahl } from '../src/world/tempo-land.js';
 import { ROAD } from '../src/textures.js';
 
 let fails = 0;
@@ -178,8 +179,21 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       ok(open === 0, `weiße Striche nicht gelb zugedeckt (Beginn ${s0}): ${open}`);
       ok(leit.every((p) => p.ub - p.ua <= GELB.piece + 1e-9), 'Stücke der Leitlinie zu lang');
     }
+    // je Land (28.11.2026: „Nicht jedes Land soll eine deutsche Autobahn bekommen“)
+    ok(bauStilName('DE') === 'gelb' && !gelbDecke(0, BAU_LEN, 0, bauStil('DE')).length, 'Deutschland: Gelb über Weiß');
+    ok(bauStil('AT').mid === 'orange' && bauStil('CH').left === 'orange', 'Österreich/Schweiz: orange');
+    ok(bauStil('SE').mid === 'gelb' && gelbDecke(0, BAU_LEN, 0, bauStil('SE')).length > 0, 'Schweden: gelb, alte Linien abgedeckt');
+    ok(bauStil('GB').mid === 'weiss' && bauStil('GB').cover === 'band', 'Großbritannien: weiß, alte Linien abgeklebt');
+    ok(bauStil('US').left === 'gelb' && bauStil('US').right === 'weiss' && bauStil('US').cover === 'fraese', 'USA: links gelb, sonst weiß, alte abgefräst');
+    ok(bauStilName('XX') === 'gelb', 'unbekanntes Land: Gelb');
+    ok(bauGeraet('DE') === 'bake' && bauGeraet('GB') === 'kegel' && bauGeraet('US') === 'fass' && bauGeraet('XX') === 'bake', 'Leitgeräte je Land');
+    ok(bauSchildArt('DE') === 'dreieck' && bauSchildArt('SE') === 'dreieckGelb' && bauSchildArt('US') === 'usText' && bauSchildArt('IE') === 'rauteGelb', 'Warnschilder je Land');
+    ok(tempoArt('DE') === 'eu' && tempoArt('SE') === 'gelb' && tempoArt('GB') === 'gb' && tempoArt('US') === 'us' && tempoArt('XX') === 'eu', 'Tempo-Schilder je Land');
+    ok(tempoZahl(80, 'us') === 50 && tempoZahl(120, 'gb') === 75 && tempoZahl(80, 'eu') === 80 && tempoZahl('ende', 'us') === 'ende', 'Tempo in mph nur in GB und USA');
+    ok(/makeKegel\(k, geraet\)/.test(src('world/scenery.js')) && /bauSchild:' \+ art/.test(src('world/scenery.js')), 'Szenerie: Kegel, Fässer, Schilder je Land');
+    ok(gelbLeit(0, BAU_LEN, 0, bauStil('GB')).every((p) => p.col === 'weiss') && gelbRand(0, 100, bauStil('AT')).every((p) => p.col === 'orange'), 'Farben der Stücke');
   }
-  ok(/case 'baken':/.test(sc) && /case 'bauSchild':/.test(sc) && /makeBaken\(k\)/.test(sc), 'Szenerie: Baken oder Schild fehlen');
+  ok(/case 'baken':/.test(sc) && /case 'bauSchild':/.test(sc) && /makeBaken\(k[,)]/.test(sc), 'Szenerie: Baken oder Schild fehlen');
 
   // im Stream: angekündigt, mit Schild, Tempo 80 und Baken; der brave Fahrer kommt sauber durch
   const S = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });

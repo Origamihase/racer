@@ -9,6 +9,7 @@ import { EYE } from '../../cockpit/cockpit.js';
 import { ELSA_STATUE } from '../../world/scenery.js';
 import { curvePoint } from '../../curve.js';
 import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
+import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, ALL as DS_ALL } from '../durchsagen.js';
 import { places } from '../../map/graph.js';
 
@@ -419,10 +420,13 @@ export class EreignissePart {
     if (!this.blitzer && p.s > this.S.blitzer && !this.offAutobahn && this.notBlocked('blitzer', BLITZER_END + ROADSIDE.after)) {
       const s = p.s;
       this.blitzer = { limitS: s + 520, camS: s + 1120, endS: s + BLITZER_END, announced: false, checked: false };
+      // (die Schilder wie im Land der Autobahn: world/tempo-land.js; gemessen wird weiter in km/h)
+      const tr = this.world.trip ? this.world.trip() : null;
+      const art = tempoArt((tr && tr.country) || 'DE');
       this.blitzer.ids = [
-        this.scenery.request('speed', this.blitzer.limitS, { limit: 120 }),
+        this.scenery.request('speed', this.blitzer.limitS, { limit: tempoZahl(120, art), art }),
         this.scenery.request('blitzer', this.blitzer.camS),
-        this.scenery.request('speed', this.blitzer.endS, { limit: 'ende' }),
+        this.scenery.request('speed', this.blitzer.endS, { limit: 'ende', art }),
       ];
     }
     // Kann die Welt ein Teil davon nicht aufstellen (es fiele auf eine Rampe oder hinter das Ende der Autobahn), gibt

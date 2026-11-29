@@ -17,7 +17,7 @@ import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
 import { dropInGeo } from './kit/nature.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
-import { bakenBetween, gelbRand, gelbLeit } from './baustelle-plan.js';
+import { bakenBetween, gelbRand, gelbLeit, gelbDecke, bauStil, BAU_FARBE } from './baustelle-plan.js';
 import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
 import { LAYER } from './xxl/ground.js';
@@ -1025,25 +1025,35 @@ export class Scenery {
         obj.userData.flash.material.color.setScalar(1); // falls eine Fahrt mitten im Blitz endete
         obj.position.set(ROAD.right + 1.6, 0, z);
         break;
+      // Tempo-Schild wie im Land (data.art, world/tempo-land.js; data.limit schon in der Einheit des Landes)
       case 'speed': {
-        obj = this.acquire('speed:' + r.data.limit, () => this.makeSpeedSign(r.data.limit));
+        const { limit, art = 'eu', bau = false } = r.data;
+        obj = this.acquire(`speed:${limit}:${art}${bau ? ':bau' : ''}`, () => this.makeSpeedSign(limit, art, bau));
         obj.position.set(0, 0, z);
         break;
       }
       // Baustelle (world/baustelle-plan.js): die Leitbaken eines Stücks (data.k: das wievielte 100-m-Stück ab dem
       // Beginn; jedes Stück sieht in jeder Baustelle gleich aus) und das Warnschild davor
       case 'baken':
-        obj = this.acquire('baken:' + r.data.k, () => this.makeBaken(r.data.k));
+        obj = this.acquire(`baken:${r.data.k}:${r.data.geraet || 'bake'}`, () => this.makeBaken(r.data.k, r.data.geraet));
         obj.position.set(0, 0, z);
         break;
-      // die gelbe Leitlinie des Stücks: hängt (anders als Baken und Randlinien) davon ab, wo im weißen Strichmuster
-      // die Baustelle beginnt (data.phase)
-      case 'bauLeit':
-        obj = this.acquire(`bauLeit:${r.data.k}:${r.data.phase}`, () => this.makeBauGelb(gelbLeit(r.data.k * 100, (r.data.k + 1) * 100, r.data.phase), r.data.k) || new THREE.Group());
+      // die Markierung des Stücks (Randlinien, Leitlinie, abgedeckte alte Linien): hängt vom Land ab (data.stil,
+      // world/baustelle-plan.js, bauStil) und davon, wo im weißen Strichmuster die Baustelle beginnt (data.phase)
+      case 'bauLeit': {
+        const { k, phase, stil = 'gelb' } = r.data;
+        obj = this.acquire(`bauLeit:${k}:${phase}:${stil}`, () => {
+          const st = bauStil(stil);
+          const u0 = k * 100;
+          // (zuerst das Abdecken, darüber die neuen Linien: gezeichnet wird in dieser Reihenfolge)
+          const all = [...gelbDecke(u0, u0 + 100, phase, st), ...gelbRand(u0, u0 + 100, st), ...gelbLeit(u0, u0 + 100, phase, st)];
+          return this.makeBauGelb(all, k) || new THREE.Group();
+        });
         obj.position.set(0, 0, z);
         break;
+      }
       case 'bauSchild':
-        obj = this.acquire('bauSchild', () => this.makeBauSchild());
+        obj = this.acquire('bauSchild:' + (r.data.schild || 'dreieck'), () => this.makeBauSchild(r.data.schild));
         obj.position.set(0, 0, z);
         break;
       default:
@@ -1376,9 +1386,9 @@ export class Scenery {
     return mergeGeometries([wayStrip(st), wayStrip(cross)]);
   }
 
-  makeSpeedSign(limit) {
+  makeSpeedSign(limit, art = 'eu', bau = false) {
     const g = new THREE.Group();
-    const tex = speedSignTexture(limit);
+    const tex = speedSignTexture(limit, art, bau);
     const mat = W.std({ ...FRONT, map: tex, transparent: true, alphaTest: 0.4, roughness: 0.5 });
     for (const x of [ROAD.right + 1.3, MEDIAN_X]) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6), this.mats.steel);
@@ -1393,8 +1403,11 @@ export class Scenery {
   /**
    * Die Leitbaken des k-ten 100-m-Stücks einer Baustelle: rot-weiß gestreifte Tafeln auf schwarzem Fuß, oben eine
    * gelbe Warnleuchte – alles in drei Meshes (Tafeln, Füße, Leuchten). Die Streifen fallen zur Fahrbahn hin ab.
+   * geraet (world/baustelle-plan.js, bauGeraet): in Großbritannien, Irland, Malta und Japan Leitkegel, in Nordamerika
+   * Fässer (makeKegel) an denselben Stellen.
    */
-  makeBaken(k) {
+  makeBaken(k, geraet = 'bake') {
+    if (geraet === 'kegel' || geraet === 'fass') return this.makeKegel(k, geraet);
     if (!this.mats.bake) {
       const tex = this.canvasTex('leitbake', 64, 256, (ctx, w, h) => {
         ctx.fillStyle = '#f4f4f0';
@@ -1433,8 +1446,6 @@ export class Scenery {
       lamps.push(move(lamp, { at: [b.x, 1.38, z] }));
     }
     const g = new THREE.Group();
-    const gelb = this.makeBauGelb(gelbRand(k * 100, (k + 1) * 100), k);
-    if (gelb) g.add(gelb);
     if (!plates.length) return g;
     g.add(new THREE.Mesh(mergeGeometries(plates.flat()), this.mats.bake));
     g.add(new THREE.Mesh(fuse(feet), this.mats.bakeFoot));
@@ -1443,17 +1454,57 @@ export class Scenery {
   }
 
   /**
-   * Gelbe Linien (Stücke aus world/baustelle-plan.js, gelbRand oder gelbLeit) des k-ten 100-m-Stücks als ein flaches
-   * Mesh knapp über dem Asphalt. Jede Linie ist ein viermal so breites Band, dessen Textur nur in der Mitte gelb ist: So wird sie in
-   * der Ferne über die Mipmaps weich dünner, statt wie eine hauchdünne Fläche zu flimmern und abzureißen.
+   * Leitkegel (geraet 'kegel': rot-orange mit weißem Rückstrahlband auf schwarzem Fuß, gut 75 cm) oder Fässer ('fass':
+   * die orange-weiß gestreiften Tonnen Nordamerikas, 95 cm) des k-ten 100-m-Stücks, an den Stellen der Baken – ein
+   * Mesh mit Eckfarben (dasselbe Material wie die Füße der Baken, kein neuer Shader). Fässer stehen etwas weiter
+   * draußen, damit sie nicht auf der Randlinie stehen.
+   */
+  makeKegel(k, geraet) {
+    if (!this.mats.bakeFoot) this.makeBaken(0);
+    const parts = [];
+    const one = [];
+    const orange = geraet === 'fass' ? 0xf0661c : 0xe2431f;
+    const white = 0xf4f4ee;
+    const black = 0x1c1c1e;
+    if (geraet === 'fass') {
+      one.push(rod(0.36, 0.36, 0.07, { seg: 14, top: true, col: black }));
+      const bands = [[0.07, 0.3, orange], [0.3, 0.45, white], [0.45, 0.6, orange], [0.6, 0.75, white], [0.75, 0.92, orange]];
+      for (const [y0, y1, col] of bands) one.push(move(rod(0.285 - y0 * 0.03, 0.285 - y1 * 0.03, y1 - y0, { seg: 14, col }), { at: [0, y0, 0] }));
+      one.push(move(rod(0.257, 0.2, 0.05, { seg: 14, top: true, col: orange }), { at: [0, 0.92, 0] }));
+    } else {
+      one.push(box(0.4, 0.04, 0.4, { col: black }));
+      // Kegelmantel in drei Stücken: unten Orange, das weiße Band, oben Orange bis zur Spitze
+      const r = (y) => 0.17 - (y - 0.04) * 0.19;
+      for (const [y0, y1, col] of [[0.04, 0.44, orange], [0.44, 0.6, white], [0.6, 0.76, orange]]) {
+        one.push(move(rod(r(y0), r(y1), y1 - y0, { seg: 12, top: y1 > 0.7, col }), { at: [0, y0, 0] }));
+      }
+    }
+    const out = geraet === 'fass' ? 0.16 : 0;
+    for (const b of bakenBetween(k * 100, (k + 1) * 100)) {
+      const z = -(b.u - k * 100);
+      parts.push(move(one, { at: [b.x + b.side * out, 0, z] }));
+    }
+    const g = new THREE.Group();
+    if (!parts.length) return g;
+    g.add(new THREE.Mesh(fuse(parts), this.mats.bakeFoot));
+    return g;
+  }
+
+  /**
+   * Linien der Baustelle (Stücke aus world/baustelle-plan.js: gelbRand, gelbLeit, gelbDecke, jedes mit seiner Farbe
+   * col) des k-ten 100-m-Stücks als ein flaches Mesh knapp über dem Asphalt. Jede Linie ist ein viermal so breites
+   * Band, dessen Textur nur in der Mitte deckt: So wird sie in der Ferne über die Mipmaps weich dünner, statt wie eine
+   * hauchdünne Fläche zu flimmern und abzureißen. Die Farbe steckt in den Ecken (ein Material für alle Länder).
    */
   makeBauGelb(pieces, k) {
     if (!pieces.length) return null;
     const mat = this.bauGelbMat();
     const pos = [];
     const uv = [];
+    const col = [];
     const idx = [];
     const Y = 0.006;
+    const c = new THREE.Color();
     for (const p of pieces) {
       const za = -(p.ua - k * 100);
       const zb = -(p.ub - k * 100);
@@ -1467,12 +1518,15 @@ export class Scenery {
       const n = pos.length / 3;
       pos.push(p.xa - nx, Y, za - nz, p.xa + nx, Y, za + nz, p.xb - nx, Y, zb - nz, p.xb + nx, Y, zb + nz);
       uv.push(0, 0, 1, 0, 0, 1, 1, 1);
+      c.set(BAU_FARBE[p.col] || BAU_FARBE.gelb);
+      for (let i = 0; i < 4; i++) col.push(c.r, c.g, c.b);
       idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(pos.length).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     geo.setIndex(idx);
     const mesh = new THREE.Mesh(geo, mat);
     mesh.receiveShadow = true;
@@ -1480,7 +1534,7 @@ export class Scenery {
     return mesh;
   }
 
-  /** Material der gelben Markierung (einmal; main.js übersetzt es beim Laden vor, damit die erste Baustelle nicht ruckelt). */
+  /** Material der Baustellenmarkierung (einmal; main.js übersetzt es beim Laden vor, damit die erste Baustelle nicht ruckelt). */
   bauGelbMat() {
     if (this.mats.bauGelb) return this.mats.bauGelb;
     // (eigene Textur, nicht im Zwischenspeicher von canvasTex: der wirft alte Texturen hinaus)
@@ -1488,17 +1542,17 @@ export class Scenery {
     c.width = 64;
     c.height = 4;
     const ctx = c.getContext('2d');
-    // die Mitte (ein Viertel) in Baustellengelb, zum Rand je ein Pixel weich, sonst durchsichtig
-    ctx.fillStyle = 'rgba(246,190,18,0.5)';
+    // die Mitte (ein Viertel) deckend weiß (die Farbe bringen die Ecken mit), zum Rand je ein Pixel weich, sonst durchsichtig
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
     ctx.fillRect(23, 0, 18, 4);
-    ctx.fillStyle = '#f6be12';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(24, 0, 16, 4);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     tex.wrapT = THREE.RepeatWrapping;
     this.mats.bauGelb = W.std({
-      map: tex, transparent: true, depthWrite: false, roughness: 0.62, metalness: 0,
+      map: tex, vertexColors: true, transparent: true, depthWrite: false, roughness: 0.62, metalness: 0,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6,
     });
     this.mats.bauGelb.userData.dry = this.mats.bauGelb.color.clone();
@@ -1506,7 +1560,7 @@ export class Scenery {
     return this.mats.bauGelb;
   }
 
-  /** Nässe 0…1 (Regen): Die gelbe Farbe der Baustelle wird mit dem Asphalt dunkler (road.js, wetAsphalt). */
+  /** Nässe 0…1 (Regen): Die Markierung der Baustelle wird mit dem Asphalt dunkler (road.js, wetAsphalt). */
   setWet(w) {
     this.wet = w;
     const m = this.mats.bauGelb;
@@ -1515,28 +1569,74 @@ export class Scenery {
     m.roughness = 0.62 - w * 0.4;
   }
 
-  /** Warnschild „Baustelle“ (Zeichen 123) rechts und am Mittelstreifen, mit dem Zusatz „1 km“ darunter. */
-  makeBauSchild() {
-    const tex = this.canvasTex('bauSchild', 256, 300, (ctx, w) => {
+  /**
+   * Warnschild „Baustelle“ rechts und am Mittelstreifen, einen Kilometer vor der Sperrung, so wie im Land
+   * (world/baustelle-plan.js, bauSchildArt): 'dreieck' Zeichen 123 (weiß, roter Rand) mit dem Zusatz „1 km“,
+   * 'dreieckGelb' dasselbe auf gelbem Grund, 'gb' mit dem Zusatz „Roadworks“, 'usText' die orange Raute „ROAD WORK
+   * AHEAD“, 'raute' / 'rauteGelb' die orange bzw. gelbe Raute mit dem Arbeiter und „1 km“.
+   */
+  makeBauSchild(art = 'dreieck') {
+    const tex = this.canvasTex('bauSchild:' + art, 256, 300, (ctx, w) => {
       ctx.clearRect(0, 0, w, 300);
-      ctx.fillStyle = '#c8102e';
-      ctx.beginPath();
-      ctx.moveTo(128, 6);
-      ctx.lineTo(250, 220);
-      ctx.lineTo(6, 220);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.moveTo(128, 40);
-      ctx.lineTo(220, 202);
-      ctx.lineTo(36, 202);
-      ctx.closePath();
-      ctx.fill();
-      // der Arbeiter mit der Schaufel am Haufen
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const raute = art === 'usText' || art === 'raute' || art === 'rauteGelb';
+      const grund = art === 'dreieckGelb' || art === 'rauteGelb' ? '#f5c400' : raute ? '#f08a1c' : '#ffffff';
+      if (raute) {
+        // auf der Spitze stehendes Quadrat: schwarzer Rand, Grund, feiner schwarzer Innenrand
+        const diamond = (r) => {
+          ctx.beginPath();
+          ctx.moveTo(128, 116 - r);
+          ctx.lineTo(128 + r, 116);
+          ctx.lineTo(128, 116 + r);
+          ctx.lineTo(128 - r, 116);
+          ctx.closePath();
+        };
+        ctx.fillStyle = '#111';
+        diamond(114);
+        ctx.fill();
+        ctx.fillStyle = grund;
+        diamond(108);
+        ctx.fill();
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 3;
+        diamond(100);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#c8102e';
+        ctx.beginPath();
+        ctx.moveTo(128, 6);
+        ctx.lineTo(250, 220);
+        ctx.lineTo(6, 220);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = grund;
+        ctx.beginPath();
+        ctx.moveTo(128, 40);
+        ctx.lineTo(220, 202);
+        ctx.lineTo(36, 202);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (art === 'usText') {
+        ctx.fillStyle = '#111';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 29px sans-serif';
+        ctx.fillText('ROAD', 128, 84);
+        ctx.fillText('WORK', 128, 116);
+        ctx.fillText('AHEAD', 128, 148);
+        return;
+      }
+      // der Arbeiter mit der Schaufel am Haufen (in der Raute etwas größer und höher)
+      ctx.save();
+      if (raute) {
+        ctx.translate(128, 116);
+        ctx.scale(1.05, 1.05);
+        ctx.translate(-141, -146);
+      }
       ctx.fillStyle = '#111';
       ctx.strokeStyle = '#111';
-      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(112, 108, 9, 0, Math.PI * 2);
       ctx.fill();
@@ -1560,17 +1660,20 @@ export class Scenery {
       ctx.quadraticCurveTo(176, 160, 200, 194);
       ctx.closePath();
       ctx.fill();
-      // Zusatzzeichen
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(58, 232, 140, 60);
+      ctx.restore();
+      // Zusatzzeichen (auf gelbem bzw. orangem Grund in dessen Farbe)
+      const text = art === 'gb' ? 'Roadworks' : '1 km';
+      const pw = art === 'gb' ? 196 : 140;
+      ctx.fillStyle = grund;
+      ctx.fillRect(128 - pw / 2, 236, pw, 58);
       ctx.strokeStyle = '#111';
       ctx.lineWidth = 4;
-      ctx.strokeRect(58, 232, 140, 60);
+      ctx.strokeRect(128 - pw / 2, 236, pw, 58);
       ctx.fillStyle = '#111';
-      ctx.font = 'bold 40px sans-serif';
+      ctx.font = art === 'gb' ? 'bold 34px sans-serif' : 'bold 40px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('1 km', 128, 263);
+      ctx.fillText(text, 128, 266);
     });
     const mat = W.std({ ...FRONT, map: tex, transparent: true, alphaTest: 0.4, roughness: 0.5 });
     const g = new THREE.Group();
