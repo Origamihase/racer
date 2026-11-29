@@ -1578,13 +1578,17 @@ export class Scenery {
     return this.mats.bauGelb;
   }
 
-  /** Nässe 0…1 (Regen): Die Markierung der Baustelle wird mit dem Asphalt dunkler (road.js, wetAsphalt). */
+  /**
+   * Nässe 0…1 (Regen): Die Markierung der Baustelle wird mit dem Asphalt dunkler (road.js, wetAsphalt), aber weniger
+   * als er (Farbe auf dem Belag saugt kein Wasser) und glänzt nur halb so stark: sonst spiegelt sie den grauen Himmel,
+   * und Gelb und Orange werden blass beige.
+   */
   setWet(w) {
     this.wet = w;
     const m = this.mats.bauGelb;
     if (!m) return;
-    m.color.copy(m.userData.dry).multiplyScalar(1 - w * 0.35);
-    m.roughness = 0.62 - w * 0.4;
+    m.color.copy(m.userData.dry).multiplyScalar(1 - w * 0.2);
+    m.roughness = 0.62 - w * 0.2;
   }
 
   /**
