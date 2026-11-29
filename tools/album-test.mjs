@@ -159,6 +159,16 @@ const pic = (n, len) => 'data:image/webp;base64,' + String(n % 10).repeat(len - 
   ok(storePicture(1, pic(1, 12000)) && loadPictures().get(1) === pic(1, 12000), 'Ein Bild wird nicht gespeichert');
   ok(!storePicture(2, pic(2, PIC_MAX + 1)) && !loadPictures().has(2), 'Ein zu großes Bild wird gespeichert');
   ok(!storePicture(3, 'javascript:alert(1)') && !storePicture(3.5, pic(3, 100)), 'Ein Bild, das keins ist, wird gespeichert');
+  // nur die Rasterformate, die das Spiel selbst kodiert (Gemini-Prüfauftrag 29.11.2026: vorher genügte „data:image/“)
+  const svg = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString('base64');
+  ok(!storePicture(3, svg) && !storePicture(3, 'data:image/svg+xml,<svg/>') && !storePicture(3, 'data:image/webp,roh') && !loadPictures().has(3), 'Ein SVG oder ein Bild ohne base64 wird gespeichert');
+  for (const t of ['jpeg', 'png']) {
+    const url = `data:image/${t};base64,` + '7'.repeat(500);
+    ok(storePicture(7, url) && loadPictures().get(7) === url, `Ein ${t.toUpperCase()}-Bild wird nicht gespeichert`);
+  }
+  // ein SVG, das schon im Speicher steht (von Hand oder einem fremden Stand), lädt das Album nicht
+  box.set(PIC_KEY, JSON.stringify({ ...JSON.parse(box.get(PIC_KEY)), 8: svg }));
+  ok(!loadPictures().has(8) && loadPictures().has(1), 'Ein gespeichertes SVG wird geladen');
   // Grenze für alle Bilder: die ältesten gehen zuerst, das neue bleibt
   const each = 30000;
   const n = Math.ceil(PIC_BUDGET / each) + 6;

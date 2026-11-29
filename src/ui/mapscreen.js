@@ -129,6 +129,8 @@ export class MapScreen {
    * die Karte aus der Pause kommt)}.
    */
   mount(s, d) {
+    // (noch eingehängt: erst Schleife, Horcher und Beobachter des alten Einhängens beenden, sonst liefen sie doppelt)
+    if (this.raf || this.off) this.stop();
     this.save = d.save;
     this.nav = d.nav || null;
     // Startort des Streams (game/starts.js, Kennung des Knotens): ohne laufende Fahrt misst die Ortskarte von dort

@@ -11,7 +11,7 @@
 // Lenkung selbst gemessen), aber nie kürzer als ein natürlicher Tipp (40–60 ms) und nie länger als 150 ms; dazu ±12 %
 // Streuung. Nach jedem Tipp wartet er, bis er die Wirkung sieht.
 //
-//   node tools/fine-test.mjs [--fahrer=20] [--verbose]
+//   node tools/fine-mess.mjs [--fahrer=20] [--verbose]
 import { Player, KMH } from '../src/game/player.js';
 import { STEER, LANE_ASSIST } from '../src/game/steering.js';
 import { ROAD } from '../src/textures.js';
