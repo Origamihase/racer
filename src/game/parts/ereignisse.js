@@ -117,6 +117,13 @@ export const FACTS = {
   koeln: (g) => hier(g, 'Köln'),
   konstanz: (g) => hier(g, 'Konstanz'),
   luebeck: (g) => hier(g, 'Lübeck'),
+  // Fischbrötchen, Scambetrug und die Bürstenfrau (data-memes.js)
+  innsbruck: (g) => hier(g, 'Innsbruck'),
+  bremen: (g) => hier(g, 'Bremen'),
+  laboe: (g) => hier(g, 'Laboe'),
+  leipzig: (g) => hier(g, 'Leipzig'),
+  berlin: (g) => hier(g, 'Berlin'),
+  hannover: (g) => hier(g, 'Hannover'),
   polen: (g) => imLand(g, 'PL'),
   frankreich: (g) => imLand(g, 'FR'),
   raid: (g) => g.t - g.raidT < 90,

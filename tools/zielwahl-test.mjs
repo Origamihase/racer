@@ -18,6 +18,7 @@ import { ETAPPEN, etappeKm } from '../src/game/navi.js';
 
 const N = Number(process.argv[2]) || 24;
 const MIN = Number(process.argv[3]) || 75;
+const KEIM = Number(process.env.KEIM) || 500; // erster Keim (KEIM=600 node … prüft andere Streams)
 const LOG = process.argv[4] === 'log';
 
 // Grenzen (gemessen am 29.11.2026, siehe Ausgabe; wer an ETAPPEN dreht, liest die Zahlen dort ab)
@@ -27,7 +28,7 @@ const GRENZEN = {
   kurz: [0.12, 0.45], // Anteil der Gebote ab Etappe 1 unter 45 km
   weit: 0.06, // höchstens so viele über 400 km
   zurueck: 0.12, // Anteil der Ankünfte im Umkreis eines früheren Ziels (nicht des letzten)
-  album: 0.6, // Wiederkehr mit Album höchstens so viel wie ohne
+  album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne
 };
 
 let fails = 0;
@@ -62,7 +63,7 @@ function stream(driver, seed, album = null) {
   const overbid = nv.overbid.bind(nv);
   nv.overbid = (s, bidder, inc, target) => {
     const km = sim.trip.distances(true).toPlace(target.place).km;
-    out.bids.push({ km, etappe: nv.etappe });
+    out.bids.push({ km, etappe: nv.etappe, place: target.place });
     ok(!been.has(target.place), `Keim ${seed}: Gebot auf ${target.name}, dort stand der Wagen schon (oder der Stream begann dort)`);
     return overbid(s, bidder, inc, target);
   };
@@ -92,9 +93,9 @@ const fahrer = [DRIVERS.mittel, DRIVERS.zuegig, DRIVERS.gemuetlich, DRIVERS.troe
 const t0 = Date.now();
 const runs = [];
 for (let n = 0; n < N; n++) {
-  const r = stream(fahrer[n % 4], 500 + n);
+  const r = stream(fahrer[n % 4], KEIM + n);
   runs.push(r);
-  if (LOG) console.log(`Keim ${500 + n} ${fahrer[n % 4].name}: ` + r.legs.map((l) => `${places[l.place].name} ${fmt(l.km)} km ${fmt(l.min, 1)} min`).join(' → '));
+  if (LOG) console.log(`Keim ${KEIM + n} ${fahrer[n % 4].name}: ` + r.legs.map((l) => `${places[l.place].name} ${fmt(l.km)} km ${fmt(l.min, 1)} min`).join(' → '));
 }
 
 // 2. Steigerung
@@ -143,16 +144,23 @@ ok(leer === 0, `Akku leer: ${leer} Sekunden ohne Ladestrom`);
 let mit = 0;
 let ohne = 0;
 let ziele = 0;
-const AN = Math.min(N - 3, 12);
+let gOhne = 0;
+let gMit = 0;
+const AN = N - 3; // alle Streams, die drei Nachfolger haben
 for (let n = 0; n < AN; n++) {
   const vorher = [1, 2, 3].flatMap((k) => runs[n + k].legs.map((l) => ({ p: places[l.place].key })));
   const keys = new Set(vorher.map((e) => e.p));
-  const b = stream(fahrer[n % 4], 500 + n, vorher).legs;
+  const bs = stream(fahrer[n % 4], KEIM + n, vorher);
+  const b = bs.legs;
   ohne += runs[n].legs.filter((l) => keys.has(places[l.place].key)).length;
   mit += b.filter((l) => keys.has(places[l.place].key)).length;
   ziele += b.length;
+  gOhne += runs[n].bids.filter((x) => keys.has(places[x.place].key)).length / Math.max(1, runs[n].bids.length);
+  gMit += bs.bids.filter((x) => keys.has(places[x.place].key)).length / Math.max(1, bs.bids.length);
 }
-ok(mit <= GRENZEN.album * ohne, `Album: mit ${mit}, ohne ${ohne} Ziele aus früheren Streams`);
+// (gemessen an den Geboten, nicht an den Ankünften: Gut 30 Ankünfte schwanken mit jeder neuen Chatzeile oder
+// Durchsage um ein Drittel, 29.11.2026 – die über tausend Gebote zeigen die Wirkung des Albums verlässlich)
+ok(gMit <= GRENZEN.album * gOhne, `Album: ${fmt((100 * gMit) / AN, 1)} % der Gebote auf Orte aus früheren Streams, ohne Album ${fmt((100 * gOhne) / AN, 1)} %`);
 
 const ank = runs.reduce((s, r) => s + r.legs.length, 0);
 const zeile = [];
@@ -164,6 +172,6 @@ console.log(`Zielwahl: ${N} Streams zu ${MIN} min in ${fmt((Date.now() - t0) / 1
 console.log(`  Etappen (Median Kartenkilometer vom vorigen Ziel / Dauer der Runde): ${zeile.join(' · ')}`);
 console.log(`  Etappen 1–2: ${fmt(kmF)} km, ${fmt(minF, 1)} min · Etappen 4–6: ${fmt(kmS)} km, ${fmt(q(spaet.map((l) => l.min), 0.5), 1)} min`);
 console.log(`  Gebote ab Etappe 1: ${bids.length}, unter ${ETAPPEN.kurzKm[1]} km ${fmt(100 * kurz)} %, über 400 km ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.km), 0.5))} km (10 % ${fmt(q(bids.map((b) => b.km), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.km), 0.9))})`);
-console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
+console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Gebote auf frühere Orte mit Album ${fmt((100 * gMit) / AN, 1)} %, ohne ${fmt((100 * gOhne) / AN, 1)} %, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
 console.log(fails ? `${fails} Fehler` : 'alles in Ordnung');
 process.exit(fails ? 1 : 0);
