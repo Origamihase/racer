@@ -190,8 +190,9 @@ const DE_NAMES = {
   // zweisprachig: in OpenStreetMap je nach Landesteil anders benannt, hier ein Fluss (Doppel siehe ohneDoppel)
   Zenne: 'Senne', Lys: 'Leie',
 };
-// in OpenStreetMap trägt der Rhein überall name:de; Rhin heißt dort der Fluss in Brandenburg (nicht der französische Rhein)
-const OSM_EIGEN = new Set(['Rhin']);
+// in OpenStreetMap tragen Rhein und Oder überall name:de; Rhin heißt dort der Fluss in Brandenburg (nicht der
+// französische Rhein), Odra der Fluss bei Burgos und der bei Zagreb (nicht die polnische Oder)
+const OSM_EIGEN = new Set(['Rhin', 'Odra']);
 const enDe = { river: new Map(), lake: new Map() };
 const nameOf = (pr, kind = 'river') => {
   const n = pr.name_de || DE_NAMES[pr.name] || enDe[kind].get(pr.name_en || pr.name) || pr.name || '';

@@ -195,13 +195,16 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
   const grid = new Map();
   W.rivers.forEach((r, ri) => {
     const P = r.pts;
-    for (let k = 0; k + 3 < P.length; k += 2)
-      for (let i = Math.floor(Math.min(P[k], P[k + 2]) / cell); i <= Math.floor(Math.max(P[k], P[k + 2]) / cell); i++)
-        for (let j = Math.floor(Math.min(P[k + 1], P[k + 3]) / cell); j <= Math.floor(Math.max(P[k + 1], P[k + 3]) / cell); j++) {
+    // jede Strecke auch in die Nachbarzellen, die näher als FREMD.near an ihr liegen (gefragt wird nur die eigene Zelle)
+    for (let k = 0; k + 3 < P.length; k += 2) {
+      const m = FREMD.near / kmPerUnit(P[k + 1]);
+      for (let i = Math.floor((Math.min(P[k], P[k + 2]) - m) / cell); i <= Math.floor((Math.max(P[k], P[k + 2]) + m) / cell); i++)
+        for (let j = Math.floor((Math.min(P[k + 1], P[k + 3]) - m) / cell); j <= Math.floor((Math.max(P[k + 1], P[k + 3]) + m) / cell); j++) {
           const key = i * 100003 + j;
           if (!grid.has(key)) grid.set(key, []);
           grid.get(key).push([P[k], P[k + 1], P[k + 2], P[k + 3], ri]);
         }
+    }
   });
   const segD = (px, py, ax, ay, bx, by) => {
     const dx = bx - ax;
