@@ -590,9 +590,9 @@ section('Fahr-Einstellungen (alte Spielstände)');
 }
 
 // --- 9b. Feinmotorik (Nachtrag 11:23): nur Tipps, ±0,2 m um eine Ziellinie, alt gegen neu ------------------------
-section('Feinmotorik (tools/fine-test.mjs, 10 Fahrer)');
+section('Feinmotorik (tools/fine-mess.mjs, 10 Fahrer)');
 {
-  const { fineStats, TASKS, VARIANTS } = await import('./fine-test.mjs');
+  const { fineStats, TASKS, VARIANTS } = await import('./fine-mess.mjs');
   const [old, , neu] = VARIANTS;
   for (const key of Object.keys(TASKS)) {
     const a = fineStats(old, TASKS[key], 10);

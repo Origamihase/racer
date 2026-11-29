@@ -1,5 +1,7 @@
 # Fremde Pakete der Karten-Skripte in diesem Ordner (alles andere ist die Standardbibliothek von Python 3).
 # Sie laufen nicht im Build und nicht in der CI, nur von Hand (siehe tools/map/README.md):
 #   python3 -m pip install -r tools/map/quelle/requirements.txt
-numpy        # abgleich, faehren, geo, hoehen, qa_bilder, qa_karte, tal, verlauf
-Pillow       # geo, hoehen, qa_bilder, qa_karte (Höhenkacheln lesen, Prüfbilder zeichnen)
+# Fest auf die Versionen, mit denen die Skripte am 29.11.2026 geprüft wurden (nur diese zwei, keine mitgezogenen
+# Pakete): Ein Lauf soll byte-gleich wiederholbar bleiben. Wer sie anhebt, prüft das mit einem Lauf von verlauf.py.
+numpy==2.5.3     # abgleich, faehren, geo, hoehen, qa_bilder, qa_karte, tal, verlauf
+Pillow==13.0.0   # geo, hoehen, qa_bilder, qa_karte (Höhenkacheln lesen, Prüfbilder zeichnen)

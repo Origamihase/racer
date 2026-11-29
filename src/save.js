@@ -225,12 +225,20 @@ export const PIC_MAX = 40000;
 /** … und für alle Bilder zusammen (rund 1,5 MB): Darüber gehen die Bilder der ältesten Folgen. */
 export const PIC_BUDGET = 1500000;
 
+/**
+ * Ein Bild des Albums: nur die Rasterformate, die das Spiel selbst kodiert (main.js encodePicture: WebP, sonst JPEG; PNG
+ * für ältere Stände), als data:-Adresse mit base64. Kein SVG und nichts anderes (Gemini-Prüfauftrag 29.11.2026: vorher
+ * genügte „data:image/“).
+ */
+export const PICTURE_TYPES = ['image/webp', 'image/jpeg', 'image/png'];
+export const isPicture = (v) => typeof v === 'string' && PICTURE_TYPES.some((t) => v.startsWith(`data:${t};base64,`));
+
 /** Alle gespeicherten Bilder: Map Folge → data:-Adresse (leer, wenn nichts da oder der Speicher gesperrt ist). */
 export function loadPictures() {
   const out = new Map();
   try {
     const raw = part(JSON.parse(localStorage.getItem(PIC_KEY) || '{}'));
-    for (const [k, v] of Object.entries(raw)) if (typeof v === 'string' && v.startsWith('data:image/')) out.set(+k, v);
+    for (const [k, v] of Object.entries(raw)) if (isPicture(v)) out.set(+k, v);
   } catch (e) {
     /* keine Bilder: das Album zeichnet seine Karten */
   }
@@ -243,7 +251,7 @@ export function loadPictures() {
  * gespeichert ist (sonst zeigt das Album für diese Folge die gezeichnete Karte).
  */
 export function storePicture(n, url) {
-  if (!Number.isInteger(n) || typeof url !== 'string' || !url.startsWith('data:image/') || url.length > PIC_MAX) return false;
+  if (!Number.isInteger(n) || !isPicture(url) || url.length > PIC_MAX) return false;
   const pics = loadPictures();
   pics.set(n, url);
   const keys = [...pics.keys()].sort((a, b) => a - b);
