@@ -297,12 +297,12 @@ Was die Karte als Flussquerung zeigt, ist in der Welt eine Brücke, und umgekehr
   Wasserflächen wie die Havelseen, kurze gerade), nimmt den Hauptlauf und lässt Altarme weg. Deutsche Namen, wo
   OpenStreetMap name:de führt. Die Natural-Earth-Ergänzung, die vorher die kleineren Flüsse lieferte, kannte nur
   Stücke (Nahe 31 statt 125 km, Aller 105 statt 260 km, Havel, Lech, Altmühl gar nicht).
-- **Auswahl** (`wasser.mjs`): in Europa jeder Fluss ab 150 km Länge, ab 20 km, wenn er dem Straßennetz näher als
+- **Auswahl** (`wasser.mjs`): in Europa jeder Fluss ab 150 km Länge, ab 40 km, wenn er dem Straßennetz näher als
   60 km kommt; kleine Flüsse nur bis 100 km ums Netz. Klasse (Strom, Fluss, kleiner Fluss: Breite und Sichtbarkeit
   auf der Karte, Breite unter den Brücken) wie bisher nach dem Rang der Natural-Earth-Linie, an der der Fluss zur
   Hälfte liegt. Flüsse enden am Ufer der Seen der Karte. Vereinfacht auf 0,12 km bis 3 km ums Netz (dort sitzen
-  Brücken und Uferbänder), 0,5 km bis 25 km, sonst 1,2 km: `water-data.js` wächst damit von 149 auf 535 kB (gzip 103
-  auf 353 kB).
+  Brücken und Uferbänder), 0,5 km bis 25 km, sonst 1,2 km: `water-data.js` wächst damit von 149 auf 408 kB (gzip 103
+  auf 277 kB).
 - **Uferstraßen** (`ufer.py`, netz.json "ufer"): B9, B42 und die Etappe am Hochrhein laufen 0,4 km neben der
   Rheinlinie von Natural Earth, und die liegt im Rheingau bis 1,5 km nördlich des echten Stroms. Wie im Abgleich
   rückt das Wasser, nie die Straße: wo der Rhein neben einer Uferstraße läuft (bis 2,5 km weit, höchstens 30° schräg),

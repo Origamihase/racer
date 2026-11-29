@@ -45,7 +45,10 @@ const Q = 5000; // Schritte je Karteneinheit (1 Einheit = 1 Grad Länge; in Deut
 const KM_PER_UNIT = 111.32;
 const EUROPE = [-26, 33.5, 46, 72]; // Länge, Breite: Flüsse aus OpenStreetMap (wie EUROPA in osm-fluesse.py)
 const KM_FAR = 150; // so lang ist in Europa jeder Fluss der Karte …
-const KM_NET = 20; // … und so lang, wenn er dem Netz näher als NET_KM kommt (dann als kleiner Fluss nur bis CUT_KM)
+// … und so lang, wenn er dem Netz näher als NET_KM kommt (dann als kleiner Fluss nur bis CUT_KM). Ab 20 km zeigte die
+// Karte jeden Bach (die Wisper bei Lorch): die Autobahn querte dreimal so viele Flüsse wie vorher, und die vielen geraden
+// Brückenzonen nahmen dem Kurs die Kurven der Karte (tools/course-test.mjs Karten-Treue)
+const KM_NET = 40;
 const NET_KM = 60;
 const CUT_KM = 100;
 const NE_KM = 1.5; // so nah an einer Linie von Natural Earth zählt ein Fluss als ihr Gegenstück (Klasse)
