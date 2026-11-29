@@ -4,3 +4,6 @@ node_modules/
 
 # gebaut von npm run build; GitHub Pages baut es selbst (Workflow CI, Job Pages)
 docs/game.js
+
+# Python-Zwischenspeicher der Karten-Skripte (tools/map/quelle)
+__pycache__/
