@@ -16,8 +16,11 @@
 // 3. Klasse: 0 = Strom (Rhein, Donau, Elbe, Oder …), 1 = Fluss (Main, Mosel, Weser, Inn …), 2 = kleiner Fluss
 //    (Neckar, Saale, Lahn, Altmühl …). Wie bisher nach dem Rang in Natural Earth: Ein OSM-Fluss, der zur Hälfte (oder
 //    NE_NAME_KM an einer desselben Namens) an einer Natural-Earth-Linie vom Rang ≤ 5 liegt, ist ein Strom, an einer vom
-//    Rang 6 – 9 ein Fluss, sonst ein kleiner Fluss. Die Klasse bestimmt Breite und Sichtbarkeit auf der Karte und die
-//    Breite des Wassers unter den Brücken der Welt (src/map/water.js WATER_CLASS).
+//    Rang 6 – 9 ein Fluss, sonst ein kleiner Fluss. Die Klasse bestimmt die Breite des Wassers unter den Brücken der
+//    Welt (crossings.js BRIDGE) und, ganz nah, auf der Karte (src/map/water.js WATER_CLASS).
+//    Rang auf der Karte, wie in einem Straßenatlas nach Klasse und Länge (src/map/water.js WATER_RANK): 0 = Strom, 1 =
+//    Fluss oder ab RANG_KM[1] lang (Neckar, Saale, Havel, Spree, Isar: schon in der Übersicht), 2 = ab RANG_KM[2]
+//    (Nahe, Tauber, Altmühl), 3 = die übrigen (erst nah). Der Rang ändert nur das Bild der Karte, nie die Welt.
 // 4. Uferstraßen (netz.json "ufer"): der Rhein rückt 0,4 km neben die B9, die B42 und die Etappe am Hochrhein (siehe
 //    UFER unten).
 // 5. Vereinfachen (Douglas-Peucker): 0,12 km bis FINE_KM ums Netz (dort kreuzen Straßen, die Brücke muss sitzen, und
@@ -47,12 +50,15 @@ const EUROPE = [-26, 33.5, 46, 72]; // Länge, Breite: Flüsse aus OpenStreetMap
 const KM_FAR = 150; // so lang ist in Europa jeder Fluss der Karte …
 // … und so lang, wenn er dem Netz näher als NET_KM kommt (dann als kleiner Fluss nur bis CUT_KM). Ab 20 km zeigte die
 // Karte jeden Bach (die Wisper bei Lorch): die Autobahn querte dreimal so viele Flüsse wie vorher, und die vielen geraden
-// Brückenzonen nahmen dem Kurs die Kurven der Karte (tools/course-test.mjs Karten-Treue)
-const KM_NET = 40;
+// Brückenzonen nahmen dem Kurs die Kurven der Karte (tools/course-test.mjs Karten-Treue). Seit osm-fluesse.py auch die
+// als Bach erfassten Stücke eines Flusses nimmt, sind die Längen vollständig (Selz, Seeve, Parthe über 40 km): 45 km
+// gibt wieder so viele Querungen wie vorher 40 (1225 statt 1149, mit 40 waren es 1306 und die Treue fiel unter 88 %)
+const KM_NET = 45;
 const NET_KM = 60;
 const CUT_KM = 100;
 const NE_KM = 1.5; // so nah an einer Linie von Natural Earth zählt ein Fluss als ihr Gegenstück (Klasse)
 const NE_NAME_KM = 50; // so lang an einer Linie desselben Namens: deren Klasse, auch unter der Hälfte des Laufs
+const RANG_KM = [Infinity, 200, 100]; // Rang auf der Karte: so lang mindestens für Rang 1 und 2 (siehe oben)
 const FINE_KM = 3; // so nah am Netz wird fein vereinfacht (Brücken, Flüsse neben der Straße) …
 const MID_KM = 25; // … so nah mittel (die Karte in der Nähe der Straßen), weiter weg grob
 const TOL = { fine: 0.12, mid: 0.5, coarse: 1.2 }; // km
@@ -179,9 +185,13 @@ const DE_NAMES = {
   Wisła: 'Weichsel', Odra: 'Oder', Labe: 'Elbe', Dunaj: 'Donau', Duna: 'Donau', Dunărea: 'Donau', Dunav: 'Donau',
   Meuse: 'Maas', Moselle: 'Mosel', Sarre: 'Saar', Adige: 'Etsch', Ticino: 'Tessin', Drava: 'Drau', Dráva: 'Drau',
   Mura: 'Mur', Tisza: 'Theiß', Escaut: 'Schelde', Rijn: 'Rhein', 'Nysa Łużycka': 'Lausitzer Neiße',
+  // georgisch (osm-fluesse.py schreibt nur Kyrillisch und Griechisch um)
+  'ალაზანი': 'Alasani',
   // zweisprachig: in OpenStreetMap je nach Landesteil anders benannt, hier ein Fluss (Doppel siehe ohneDoppel)
   Zenne: 'Senne', Lys: 'Leie',
 };
+// in OpenStreetMap trägt der Rhein überall name:de; Rhin heißt dort der Fluss in Brandenburg (nicht der französische Rhein)
+const OSM_EIGEN = new Set(['Rhin']);
 const enDe = { river: new Map(), lake: new Map() };
 const nameOf = (pr, kind = 'river') => {
   const n = pr.name_de || DE_NAMES[pr.name] || enDe[kind].get(pr.name_en || pr.name) || pr.name || '';
@@ -309,7 +319,7 @@ for (const ft of JSON.parse(readFileSync(osmFile, 'utf8')).features) {
     // ein Arm gehört zum Fluss davor (die Datei führt den Hauptlauf zuerst)
     const last = [...osm.values()].pop();
     last.lines.push(pts);
-  } else osm.set(key, { name: DE_NAMES[name] || name, km, lines: [pts] });
+  } else osm.set(key, { name: (OSM_EIGEN.has(name) ? name : DE_NAMES[name]) || name, km, lines: [pts] });
 }
 const runs = [];
 const dropped = { short: 0, far: 0, lake: 0 };
@@ -348,12 +358,14 @@ for (const r of osm.values()) {
   const big = (c) => at[c] >= 0.5 * len || same[c] >= NE_NAME_KM;
   const cls = big(0) ? 0 : big(1) ? 1 : 2;
   classes[cls]++;
+  const lang = RANG_KM.findIndex((km) => r.km >= km);
+  const rank = Math.min(cls < 2 ? cls : 3, lang >= 0 ? lang : 3);
   for (const L of r.lines) {
     // nur in Europa, und nicht durch die Seen der Karte: Stücke enden genau am Rand bzw. am Ufer
     const wet = L.map((p) => !inEurope(p[0], p[2]) || inLake(p[0], p[1]));
     let cur = [];
     const flush = () => {
-      if (cur.length >= 2) runs.push({ name: r.name, cls, pts: cur });
+      if (cur.length >= 2) runs.push({ name: r.name, cls, rank, pts: cur });
       cur = [];
     };
     const edge = (a, b, aWet) => {
@@ -400,7 +412,7 @@ for (const l of neLines) {
   if (l.src !== 'main') continue;
   let cur = [];
   const flush = () => {
-    if (cur.length >= 2) runs.push({ name: l.name, cls: l.cls, pts: cur });
+    if (cur.length >= 2) runs.push({ name: l.name, cls: l.cls, rank: l.cls, pts: cur });
     cur = [];
   };
   for (const p of l.pts) {
@@ -473,7 +485,7 @@ function despike(P) {
       const keep = parts.filter((q) => q.length >= 2);
       cut += r.pts.length - keep.reduce((m, q) => m + q.length, 0);
       r.pts = keep.length ? keep[0] : [];
-      for (const q of keep.slice(1)) runs.push({ name: r.name, cls: r.cls, pts: q });
+      for (const q of keep.slice(1)) runs.push({ name: r.name, cls: r.cls, rank: r.rank, pts: q });
     }
   }
   for (let i = runs.length - 1; i >= 0; i--) if (runs[i].pts.length < 2) runs.splice(i, 1);
@@ -731,7 +743,7 @@ const nid = (n) => {
 };
 const R = rivers.map((r) => {
   const p = packLine(r.pts, false);
-  return p.n >= 2 ? [nid(r.name), r.cls, p.s] : null;
+  return p.n >= 2 ? [nid(r.name), r.cls, r.rank, p.s] : null;
 }).filter(Boolean);
 const LK = lakes.map((l) => {
   const p = packLine(l.pts, true);
@@ -747,7 +759,7 @@ const js =
   `/* eslint-disable */\n` +
   `export const WQ = ${Q};\n` +
   `export const WNAMES = ${JSON.stringify(names)};\n` +
-  `// [Name, Klasse (0 Strom, 1 Fluss, 2 kleiner Fluss), Linie]\n` +
+  `// [Name, Klasse (0 Strom, 1 Fluss, 2 kleiner Fluss), Rang auf der Karte (0 – 3), Linie]\n` +
   `export const WRIVERS = [\n${R.map((r) => '  ' + JSON.stringify(r)).join(',\n')},\n];\n` +
   `// [Name, Umriss (geschlossen)]\n` +
   `export const WLAKES = [\n${LK.map((r) => '  ' + JSON.stringify(r)).join(',\n')},\n];\n`;
@@ -762,4 +774,7 @@ if (STATS) {
   const by = {};
   for (const r of rivers) by[r.cls] = (by[r.cls] || 0) + r.pts.length;
   console.log('Punkte je Klasse', by);
+  const rk = {};
+  for (const r of rivers) rk[r.rank] = (rk[r.rank] || 0) + 1;
+  console.log('Stücke je Rang auf der Karte', rk);
 }

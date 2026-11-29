@@ -14,14 +14,15 @@ import { goalName } from '../world/kit/layout.js';
 import { riverOfSec, riverSpan } from './rivers.js';
 import { sectionWater, zubLine, townEdgeDir, townRiverOnMap, lineWater } from './crossings.js';
 export { waterAlong } from './crossings.js';
-import { WATER_CLASS } from './water.js';
+import { WATER_RANK, waterData } from './water.js';
 /**
  * Steht der Name des Wassers r (NavModel.rivers) beim Maßstab scale (Bildpunkte je Karteneinheit) auf der Karte? Erst,
- * wenn sein Fluss deutlich gezeichnet ist (mapview.js: ab WATER_CLASS[cls].from), und nie weiter weg als 0,5 px/km.
+ * wenn sein Fluss deutlich gezeichnet ist (mapview.js: ab WATER_RANK[rank].from), und nie weiter weg als 0,5 px/km.
  */
 export function waterLabelOk(r, scale) {
   const k = scale / kmPerUnit(r.y);
-  return k >= Math.max(0.5, r.cls < 3 ? WATER_CLASS[r.cls].from * 2 : 0);
+  const rank = r.ri >= 0 ? waterData().rivers[r.ri].rank : r.cls < 3 ? r.cls : -1;
+  return k >= Math.max(0.5, rank >= 0 ? WATER_RANK[rank].from * 2 : 0);
 }
 
 const NODE_XY = nodes.map((n) => project(n.lat, n.lon));

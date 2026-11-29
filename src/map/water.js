@@ -9,14 +9,26 @@ import { WQ, WNAMES, WRIVERS, WLAKES } from './water-data.js';
 
 /**
  * Klassen der Flüsse: 0 = Strom (Rhein, Donau, Elbe, Oder …), 1 = Fluss (Main, Mosel, Weser, Inn …), 2 = kleiner
- * Fluss (Neckar, Saale, Spree, Fulda …). px: Breite auf der Karte in CSS-Bildpunkten [weit, nah] und ab welchem
- * Maßstab (Bildpunkte je km) er erscheint; km: echte Breite (so breit wird er ganz nah gezeichnet).
+ * Fluss (Neckar, Saale, Spree, Fulda …). km: echte Breite (so breit wird er ganz nah gezeichnet, wie das Wasser unter
+ * den Brücken der Welt, crossings.js BRIDGE).
  */
-export const WATER_CLASS = [
-  { px: [1.8, 3.4], from: 0, km: 0.3 },
-  { px: [1.3, 2.6], from: 0.35, km: 0.12 },
-  { px: [1.0, 1.9], from: 1.2, km: 0.06 },
+export const WATER_CLASS = [{ km: 0.3 }, { km: 0.12 }, { km: 0.06 }];
+
+/**
+ * Rang auf der Karte (tools/map/wasser.mjs, wie ein Straßenatlas nach Klasse und Länge): 0 = Strom, 1 = Fluss oder
+ * ab 200 km (Neckar, Saale, Havel, Isar), 2 = ab 100 km (Nahe, Tauber), 3 = die übrigen. px: Breite auf der Karte in
+ * CSS-Bildpunkten [weit, nah], from: ab welchem Maßstab (Bildpunkte je km) er erscheint (bis zum Doppelten blendet er
+ * ein). Ströme und Flüsse stehen schon in der Übersicht Europas bzw. Deutschlands, die kleinen kommen beim Näherkommen.
+ */
+export const WATER_RANK = [
+  { px: [2.2, 3.4], from: 0 },
+  { px: [1.3, 2.6], from: 0.2 },
+  { px: [1.0, 2.0], from: 0.8 },
+  { px: [0.9, 1.7], from: 2 },
 ];
+/** Zeichengruppe eines Flusses (Rang und Klasse; mapview.js zeichnet je Gruppe einen Pfad): rank · 3 + cls. */
+export const drawKey = (r) => r.rank * 3 + r.cls;
+export const DRAW_KEYS = WATER_RANK.length * WATER_CLASS.length;
 
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const DIGIT = new Int8Array(128).fill(-1);
@@ -65,12 +77,12 @@ function boxOf(P) {
 }
 
 let DATA = null;
-/** Alle Flüsse und Seen (einmal dekodiert): { rivers: [{i, name, cls, pts, box}], lakes: [{i, name, pts, box}] }. */
+/** Alle Flüsse und Seen (einmal dekodiert): { rivers: [{i, name, cls, rank, pts, box}], lakes: [{i, name, pts, box}] }. */
 export function waterData() {
   if (DATA) return DATA;
-  const rivers = WRIVERS.map(([n, cls, s], i) => {
+  const rivers = WRIVERS.map(([n, cls, rank, s], i) => {
     const pts = decodeLine(s);
-    return { i, name: WNAMES[n], cls, pts, box: boxOf(pts) };
+    return { i, name: WNAMES[n], cls, rank, pts, box: boxOf(pts) };
   });
   const lakes = WLAKES.map(([n, s], i) => {
     const pts = decodeLine(s);

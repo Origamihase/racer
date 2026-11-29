@@ -292,17 +292,21 @@ Was die Karte als Flussquerung zeigt, ist in der Welt eine Brücke, und umgekehr
 
 - **Flüsse in Europa** aus OpenStreetMap, gelesen aus Overture Maps (Thema base/water, GeoParquet auf S3, öffentlich;
   `pyarrow` und `numpy`, `Pillow` für den Weg durch Seen). `osm-fluesse.py` liest waterway=river (und Kanäle als
-  Verbinder) aus ganz Europa (rund 7 GB, gut 5 Minuten, zwischengespeichert in `osm-wege.pkl`), setzt die Wege jedes
-  Flusses über Namen und gemeinsame Enden zusammen, schließt Lücken (über andere Flusswege und Kanäle, durch
-  Wasserflächen wie die Havelseen, kurze gerade), nimmt den Hauptlauf und lässt Altarme weg. Deutsche Namen, wo
-  OpenStreetMap name:de führt. Die Natural-Earth-Ergänzung, die vorher die kleineren Flüsse lieferte, kannte nur
+  Verbinder) aus ganz Europa (rund 7 GB, gut 5 Minuten, zwischengespeichert in `osm-wege.pkl`), dazu die benannten
+  waterway=stream (noch einmal so viel, `osm-baeche.pkl`: der Rhin, die Baunach, die Wern sind in OSM ganz oder zum
+  Teil Bäche), setzt die Wege jedes Flusses über Namen und gemeinsame Enden zusammen, schließt Lücken (über andere
+  Flusswege und Kanäle, höchstens 1 km auf einem Fluss anderen Namens; durch Wasserflächen wie die Havelseen, kurze
+  gerade), nimmt den Hauptlauf und lässt Altarme weg. Deutsche Namen, wo OpenStreetMap name:de führt; Kyrillisch und
+  Griechisch in Umschrift. Ein ganzer Lauf dauert gut 40 Minuten; `--weiter` rechnet ab den gespeicherten Läufen
+  (`osm-laeufe.pkl`) nur den letzten Schritt neu. Die Natural-Earth-Ergänzung, die vorher die kleineren Flüsse lieferte, kannte nur
   Stücke (Nahe 31 statt 125 km, Aller 105 statt 260 km, Havel, Lech, Altmühl gar nicht).
-- **Auswahl** (`wasser.mjs`): in Europa jeder Fluss ab 150 km Länge, ab 40 km, wenn er dem Straßennetz näher als
-  60 km kommt; kleine Flüsse nur bis 100 km ums Netz. Klasse (Strom, Fluss, kleiner Fluss: Breite und Sichtbarkeit
-  auf der Karte, Breite unter den Brücken) wie bisher nach dem Rang der Natural-Earth-Linie, an der der Fluss zur
-  Hälfte liegt. Flüsse enden am Ufer der Seen der Karte. Vereinfacht auf 0,12 km bis 3 km ums Netz (dort sitzen
-  Brücken und Uferbänder), 0,5 km bis 25 km, sonst 1,2 km: `water-data.js` wächst damit von 149 auf 408 kB (gzip 103
-  auf 277 kB).
+- **Auswahl** (`wasser.mjs`): in Europa jeder Fluss ab 150 km Länge, ab 45 km, wenn er dem Straßennetz näher als
+  60 km kommt; kleine Flüsse nur bis 100 km ums Netz. Klasse (Strom, Fluss, kleiner Fluss: Breite unter den Brücken
+  und ganz nah auf der Karte) wie bisher nach dem Rang der Natural-Earth-Linie, an der der Fluss zur Hälfte liegt.
+  Rang auf der Karte (wann und wie kräftig er erscheint, `water.js` WATER_RANK) wie in einem Straßenatlas nach Klasse
+  und Länge: Ströme immer, Flüsse und alle ab 200 km (Neckar, Saale, Havel, Isar) schon in der Übersicht, ab 100 km
+  näher, die übrigen erst nah. Flüsse enden am Ufer der Seen der Karte. Vereinfacht auf 0,12 km bis 3 km ums Netz
+  (dort sitzen Brücken und Uferbänder), 0,5 km bis 25 km, sonst 1,2 km: `water-data.js` 423 kB (gzip 291 kB).
 - **Uferstraßen** (`ufer.py`, netz.json "ufer"): B9, B42 und die Etappe am Hochrhein laufen 0,4 km neben der
   Rheinlinie von Natural Earth, und die liegt im Rheingau bis 1,5 km nördlich des echten Stroms. Wie im Abgleich
   rückt das Wasser, nie die Straße: wo der Rhein neben einer Uferstraße läuft (bis 2,5 km weit, höchstens 30° schräg),
