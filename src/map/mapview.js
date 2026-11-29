@@ -1370,7 +1370,7 @@ export class MapPainter {
       for (let g = DRAW_KEYS - 1; g >= 0; g--) {
         if (!DR[g]) continue;
         const w = riverPx(g, k, this.navi);
-        const { col, edge } = riverColor(T, w);
+        const { edge } = riverColor(T, w);
         if (!(edge > 0)) continue;
         ctx.globalAlpha = riverAlpha(g, k) * edge;
         ctx.strokeStyle = T.lakeEdge;
