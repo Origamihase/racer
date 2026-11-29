@@ -509,13 +509,52 @@ export function fitTextCenter(ctx, text, x, y, maxW) {
 }
 
 // Tempolimit-Schild (rund, roter Rand)
-export function speedSignTexture(limit) {
+/**
+ * Tempo-Schild (256×256, durchsichtig außerhalb des Schilds). limit: Zahl in der Einheit des Landes oder 'ende';
+ * art: Aussehen im Land (world/tempo-land.js, tempoArt); bau: am Ende einer Baustelle (nur bei 'us'/'ca' anders).
+ */
+export function speedSignTexture(limit, art = 'eu', bau = false) {
   const S = 256;
   const c = canvas(S, S);
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, S, S);
-  if (limit === 'ende') {
-    ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const ende = limit === 'ende';
+  if (art === 'us' || art === 'ca') {
+    // weiße Tafel (hochkant, 24 × 30 Zoll) mit schwarzem Rand; die Zahl in schmaler, fetter Schrift
+    const x0 = 28, y0 = 0, w = 200, h = 250;
+    ctx.fillStyle = '#f4f4f0';
+    roundRect(ctx, x0, y0 + 3, w, h, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 7;
+    roundRect(ctx, x0 + 9, y0 + 12, w - 18, h - 18, 10);
+    ctx.stroke();
+    ctx.fillStyle = '#111';
+    const word = (txt, y, px) => {
+      ctx.font = `bold ${px}px "Arial Narrow", Arial, sans-serif`;
+      ctx.fillText(txt, 128, y, w - 40);
+    };
+    if (ende) {
+      const lines = bau ? ['END', 'WORK ZONE', 'SPEED', 'LIMIT'] : ['END', 'SPEED', 'ZONE'];
+      const step = bau ? 48 : 60;
+      const y1 = 128 - ((lines.length - 1) * step) / 2;
+      lines.forEach((l, i) => word(l, y1 + i * step, bau ? 40 : 48));
+    } else if (art === 'us') {
+      word('SPEED', 50, 44);
+      word('LIMIT', 96, 44);
+      word(String(limit), 180, 112);
+    } else {
+      word('MAXIMUM', 46, 36);
+      word(String(limit), 132, 108);
+      word('km/h', 210, 34);
+    }
+    return tex(c);
+  }
+  const grund = art === 'gelb' ? '#f6c61a' : '#fff';
+  if (ende) {
+    ctx.fillStyle = grund;
     ctx.beginPath();
     ctx.arc(128, 128, 120, 0, Math.PI * 2);
     ctx.fill();
@@ -526,29 +565,42 @@ export function speedSignTexture(limit) {
     ctx.beginPath();
     ctx.arc(128, 128, 116, 0, Math.PI * 2);
     ctx.clip();
-    ctx.strokeStyle = '#333';
-    ctx.lineWidth = 8;
-    for (let i = -5; i <= 5; i++) {
+    if (art === 'gb') {
+      // Nationales Tempolimit: ein breiter schwarzer Balken von links unten nach rechts oben
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 46;
       ctx.beginPath();
-      ctx.moveTo(40 + i * 14, 236);
-      ctx.lineTo(236 + i * 14, 40);
+      ctx.moveTo(30, 226);
+      ctx.lineTo(226, 30);
       ctx.stroke();
+    } else {
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 8;
+      for (let i = -5; i <= 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(40 + i * 14, 236);
+        ctx.lineTo(236 + i * 14, 40);
+        ctx.stroke();
+      }
     }
     ctx.restore();
-  } else {
-    ctx.fillStyle = '#d4141b';
-    ctx.beginPath();
-    ctx.arc(128, 128, 122, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(128, 128, 92, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#111';
-    ctx.font = 'bold 92px "DIN Alternate", Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(limit), 128, 134);
+    return tex(c);
+  }
+  ctx.fillStyle = '#d4141b';
+  ctx.beginPath();
+  ctx.arc(128, 128, 122, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = grund;
+  ctx.beginPath();
+  ctx.arc(128, 128, art === 'gb' ? 96 : 92, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = art === 'jp' ? '#1d3f9e' : '#111';
+  const unit = art === 'kmh';
+  ctx.font = `bold ${unit ? 84 : 92}px "DIN Alternate", Arial, sans-serif`;
+  ctx.fillText(String(limit), 128, unit ? 118 : 134);
+  if (unit) {
+    ctx.font = 'bold 30px Arial, sans-serif';
+    ctx.fillText('km/h', 128, 182);
   }
   return tex(c);
 }

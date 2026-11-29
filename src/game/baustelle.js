@@ -5,6 +5,7 @@
 // streift (oder sich von der Verengung schieben lässt), schrammt wie an der Leitplanke, und der Chat lacht. Wer ohne
 // eine einzige Berührung durchkommt, wird gefeiert – das Sprachstudio lobt, und manchmal spendet jemand.
 import { BAUSTELLE_LINES } from '../data.js';
+import { tempoArt, tempoZahl } from '../world/tempo-land.js';
 import { BAU_LEN, bauGasse, bauShift, gelbPhase, bauStilName, bauGeraet, bauSchildArt } from '../world/baustelle-plan.js';
 import { mulberry32 } from '../util.js';
 
@@ -133,12 +134,13 @@ export class Baustelle {
     this.zone.stil = stil;
     this.zone.geraet = geraet;
     sc.request('bauSchild', s0 - BAUSTELLE.sign, { schild: bauSchildArt(cc) });
-    sc.request('speed', s0 - BAUSTELLE.limit, { limit: BAUSTELLE.zone });
+    const art = tempoArt(cc);
+    sc.request('speed', s0 - BAUSTELLE.limit, { limit: tempoZahl(BAUSTELLE.zone, art), art });
     for (let k = 0; k * 100 < BAU_LEN; k++) {
       sc.request('baken', s0 + k * 100, { k, geraet });
       sc.request('bauLeit', s0 + k * 100, { k, phase, stil });
     }
-    sc.request('speed', s0 + BAU_LEN + 20, { limit: 'ende' });
+    sc.request('speed', s0 + BAU_LEN + 20, { limit: 'ende', art, bau: true });
     // Blitzer, Brunnen, Elsa und Elefanten kommen erst dahinter
     const S = g.S;
     S.blitzer = Math.max(S.blitzer, s0 + BAU_LEN + 200);

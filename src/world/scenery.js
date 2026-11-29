@@ -920,8 +920,10 @@ export class Scenery {
         obj.userData.flash.material.color.setScalar(1); // falls eine Fahrt mitten im Blitz endete
         obj.position.set(ROAD.right + 1.6, 0, z);
         break;
+      // Tempo-Schild wie im Land (data.art, world/tempo-land.js; data.limit schon in der Einheit des Landes)
       case 'speed': {
-        obj = this.acquire('speed:' + r.data.limit, () => this.makeSpeedSign(r.data.limit));
+        const { limit, art = 'eu', bau = false } = r.data;
+        obj = this.acquire(`speed:${limit}:${art}${bau ? ':bau' : ''}`, () => this.makeSpeedSign(limit, art, bau));
         obj.position.set(0, 0, z);
         break;
       }
@@ -1255,9 +1257,9 @@ export class Scenery {
     return [wall, polyGeometry(bankPolys, uvFn)];
   }
 
-  makeSpeedSign(limit) {
+  makeSpeedSign(limit, art = 'eu', bau = false) {
     const g = new THREE.Group();
-    const tex = speedSignTexture(limit);
+    const tex = speedSignTexture(limit, art, bau);
     const mat = W.std({ ...FRONT, map: tex, transparent: true, alphaTest: 0.4, roughness: 0.5 });
     for (const x of [ROAD.right + 1.3, MEDIAN_X]) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6), this.mats.steel);
