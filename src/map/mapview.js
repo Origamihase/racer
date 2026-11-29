@@ -1035,10 +1035,13 @@ function waterGeo() {
  * Breite eines Flusses der Zeichengruppe g (water.js drawKey: Rang und Klasse) auf der Karte (Bildpunkte) bei k
  * Bildpunkten je km: nach seinem Rang, nah so breit wie in echt (nach seiner Klasse, wie das Wasser der Welt).
  */
-export function riverPx(g, k) {
+export function riverPx(g, k, navi = false) {
   const C = WATER_RANK[Math.floor(g / 3)];
-  return Math.max(C.px[0] + (C.px[1] - C.px[0]) * clamp(Math.log2(k / Math.max(C.from, 0.1)) / 5, 0, 1), WATER_CLASS[g % 3].km * k);
+  const px = C.px[0] + (C.px[1] - C.px[0]) * clamp(Math.log2(k / Math.max(C.from, 0.1)) / 5, 0, 1);
+  return Math.max(px * (navi ? RIVER_NAVI : 1), WATER_CLASS[g % 3].km * k);
 }
+/** Im Navi (schräg, verkleinert auf dem Mittelbildschirm) sind die Flüsse so viel kräftiger, wie die Straßen auch. */
+export const RIVER_NAVI = 1.35;
 /**
  * Farbe eines Flusses von w Bildpunkten Breite: schmal im kräftigen Blau der Flüsse (T.river), breit (nah, so breit
  * wie in echt) im Blau der Seen und des Meeres wie das Wasser unter den Brücken im Navi; dazu, wie kräftig sein Ufer
@@ -1113,7 +1116,7 @@ function displacerFor(css, b, navi) {
     return { pts: l.pts, w: on ? roadStroke(l.kind, k, navi) : 0 };
   });
   roads.lines = lines;
-  hit = { D: makeDisplacer(roads, cs, (c, y) => riverPx(c, kAt(y))), done: new Map(), roads, css: cs, kAt };
+  hit = { D: makeDisplacer(roads, cs, (c, y) => riverPx(c, kAt(y), navi)), done: new Map(), roads, css: cs, kAt };
   DISPLACED.set(key, hit);
   if (DISPLACED.size > 12) DISPLACED.delete(DISPLACED.keys().next().value);
   return hit;
@@ -1366,7 +1369,7 @@ export class MapPainter {
     const strokeRivers = (part) => {
       for (let g = DRAW_KEYS - 1; g >= 0; g--) {
         if (!DR[g]) continue;
-        const w = riverPx(g, k);
+        const w = riverPx(g, k, this.navi);
         const { col, edge } = riverColor(T, w);
         if (!(edge > 0)) continue;
         ctx.globalAlpha = riverAlpha(g, k) * edge;
@@ -1376,7 +1379,7 @@ export class MapPainter {
       }
       for (let g = DRAW_KEYS - 1; g >= 0; g--) {
         if (!DR[g]) continue;
-        const w = riverPx(g, k);
+        const w = riverPx(g, k, this.navi);
         ctx.globalAlpha = riverAlpha(g, k);
         ctx.strokeStyle = riverColor(T, w).col;
         ctx.lineWidth = w * u;

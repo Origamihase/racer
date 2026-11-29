@@ -10,7 +10,7 @@
 // 4. Die Karte rechnet nur die Stücke, die ein Bild braucht (displacedChunk): Sie stimmen mit dem ganzen Fluss überein.
 // 5. Kein Fluss läuft mehr als eine Mündung weit (2 km) auf der Linie eines Flusses anderen Namens (Lückenschlüsse).
 globalThis.document = undefined;
-const { RIVER_DRAW, bucketOf, kmPerUnit } = await import('../src/map/mapview.js');
+const { RIVER_DRAW, RIVER_NAVI, bucketOf, kmPerUnit } = await import('../src/map/mapview.js');
 const { waterData, WATER_CLASS, WATER_RANK, drawKey } = await import('../src/map/water.js');
 
 let fails = 0;
@@ -133,7 +133,7 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
     const y = r.pts[1];
     const k = X.kAt(y);
     if (k < WATER_RANK[r.rank].from) continue;
-    const rp = Math.max(1, WATER_RANK[r.rank].px[0]);
+    const rp = Math.max(1, WATER_RANK[r.rank].px[0] * RIVER_NAVI); // Verdränger des Navis (kräftigere Flüsse)
     const res = X.D.run(r.pts, drawKey(r));
     // 1. dieselben Kreuzungen, je Straße gleich oft
     const a = crossSeq(r.pts, G).join(',');
@@ -146,7 +146,7 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
     after += hiddenKm(res.pts, res.over, G, u, rp, along);
     // 3. nicht weiter als nötig: jeder alte Punkt liegt an seinem neuen Ort höchstens so weit weg, wie der breiteste
     //    Strich samt dem breitesten Fluss verlangt (der Fluss wird nah so breit wie in echt)
-    const rpMax = Math.max(...WATER_RANK.map((C) => C.px[1]), ...WATER_CLASS.map((C) => C.km * k));
+    const rpMax = Math.max(...WATER_RANK.map((C) => C.px[1] * RIVER_NAVI), ...WATER_CLASS.map((C) => C.km * k));
     const lim = (wMax / 2 + rpMax / 2 + 1.5) * u;
     for (let i = 0; i < r.pts.length / 2; i++) {
       const j = res.orig[i];
