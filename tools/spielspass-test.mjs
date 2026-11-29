@@ -15,7 +15,7 @@ import { MANOEUVRE } from '../src/game/game.js';
 import { Stammgaeste, cleanStamm, STAMM_CFG } from '../src/game/stamm.js';
 import { startMemory, episodeMemory, rekordMemory } from '../src/game/gedaechtnis.js';
 import { WETTE } from '../src/game/wetten.js';
-import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName } from '../src/world/baustelle-plan.js';
+import { BAU, BAU_LEN, bauGasse, bauShift, bauLaneClosed, bakenBetween, GELB, gelbRand, gelbLeit, gelbPhase, gelbDecke, bauStil, bauStilName, bauGeraet, bauSchildArt } from '../src/world/baustelle-plan.js';
 import { ROAD } from '../src/textures.js';
 
 let fails = 0;
@@ -185,9 +185,12 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     ok(bauStil('GB').mid === 'weiss' && bauStil('GB').cover === 'band', 'Großbritannien: weiß, alte Linien abgeklebt');
     ok(bauStil('US').left === 'gelb' && bauStil('US').right === 'weiss' && bauStil('US').cover === 'fraese', 'USA: links gelb, sonst weiß, alte abgefräst');
     ok(bauStilName('XX') === 'gelb', 'unbekanntes Land: Gelb');
+    ok(bauGeraet('DE') === 'bake' && bauGeraet('GB') === 'kegel' && bauGeraet('US') === 'fass' && bauGeraet('XX') === 'bake', 'Leitgeräte je Land');
+    ok(bauSchildArt('DE') === 'dreieck' && bauSchildArt('SE') === 'dreieckGelb' && bauSchildArt('US') === 'usText' && bauSchildArt('IE') === 'rauteGelb', 'Warnschilder je Land');
+    ok(/makeKegel\(k, geraet\)/.test(src('world/scenery.js')) && /bauSchild:' \+ art/.test(src('world/scenery.js')), 'Szenerie: Kegel, Fässer, Schilder je Land');
     ok(gelbLeit(0, BAU_LEN, 0, bauStil('GB')).every((p) => p.col === 'weiss') && gelbRand(0, 100, bauStil('AT')).every((p) => p.col === 'orange'), 'Farben der Stücke');
   }
-  ok(/case 'baken':/.test(sc) && /case 'bauSchild':/.test(sc) && /makeBaken\(k\)/.test(sc), 'Szenerie: Baken oder Schild fehlen');
+  ok(/case 'baken':/.test(sc) && /case 'bauSchild':/.test(sc) && /makeBaken\(k[,)]/.test(sc), 'Szenerie: Baken oder Schild fehlen');
 
   // im Stream: angekündigt, mit Schild, Tempo 80 und Baken; der brave Fahrer kommt sauber durch
   const S = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });

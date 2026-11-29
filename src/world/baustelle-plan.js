@@ -139,6 +139,30 @@ const LAND_STIL = {
   US: 'amerika', MX: 'amerika',
   JP: 'japan',
 };
+/**
+ * Leitgeräte und Warnschild der Baustelle je Land (der Eigentümer, 29.11.2026, über das Projekt: auch Leitbaken,
+ * Fässer und Warnschilder sollen zum Land passen). geraet: 'bake' (rot-weiße Leitbake, Kontinentaleuropa),
+ * 'kegel' (Leitkegel mit weißem Band: Großbritannien, Irland, Malta, Japan), 'fass' (orange-weiß gestreifte Fässer:
+ * USA, Kanada, Mexiko). schild: 'dreieck' (weißes Dreieck mit rotem Rand, Zeichen 123 und seine Geschwister),
+ * 'dreieckGelb' (dasselbe auf gelbem Grund: Skandinavien, Polen, Tschechien, Italien, Spanien, Baltikum), 'gb'
+ * (Dreieck mit dem Zusatz „Roadworks“), 'usText' (orange Raute „ROAD WORK AHEAD“, MUTCD W20-1), 'raute' (orange
+ * Raute mit dem Arbeiter: Kanada, Mexiko), 'rauteGelb' (gelbe Raute mit dem Arbeiter: Irland, Japan).
+ */
+const LAND_GERAET = { GB: 'kegel', IE: 'kegel', MT: 'kegel', JP: 'kegel', US: 'fass', CA: 'fass', MX: 'fass' };
+const LAND_SCHILD = {
+  SE: 'dreieckGelb', NO: 'dreieckGelb', FI: 'dreieckGelb', PL: 'dreieckGelb', CZ: 'dreieckGelb', IT: 'dreieckGelb',
+  ES: 'dreieckGelb', LT: 'dreieckGelb', GB: 'gb', MT: 'gb', US: 'usText', CA: 'raute', MX: 'raute', IE: 'rauteGelb',
+  JP: 'rauteGelb',
+};
+/** Leitgerät für das Land cc ('bake' | 'kegel' | 'fass'). */
+export function bauGeraet(cc) {
+  return LAND_GERAET[cc] || 'bake';
+}
+/** Warnschild für das Land cc (siehe oben). */
+export function bauSchildArt(cc) {
+  return LAND_SCHILD[cc] || 'dreieck';
+}
+
 /** Name des Stils für das Land cc (Schlüssel für Bauteile und Prüfbilder). */
 export function bauStilName(cc) {
   return LAND_STIL[cc] || 'gelb';
