@@ -1,0 +1,230 @@
+# Befunde Paket 24
+
+## LIVE-Aufzeichnung | München | 30.3.17 | mit Chirley und Impro-Ramona (jxYlIGuXPlo, 2017-03-31, video)
+https://youtu.be/jxYlIGuXPlo
+Kurzinhalt: Livestream Nr. 9, Start am Münchner Hauptbahnhof (Vorplatz/Karstadt), mit Zuschauerin Chirley Bubble Tea trinken, Jackpot-Spiele (Kofferpacken), Gang über Stachus, Sendlinger Tor, Marienplatz, Residenz, Hofgarten bis zum Englischen Garten/Eisbach; dort Impro-Spiele mit Ramona (Impro-Theater) und Zuschauer David, Böller zum 101. Zuschauer. Nächste Stadt per Gebot: Erfurt.
+- [Gag] 0:00 – Begrüßung „hey Party People, herzlich willkommen zum Livestream Nummer 9“ (Party People = Anrede für Zuschauer, auch 0:41, 2:25:31)
+- [Mechanik] 0:00 – Zuschauer „Lupferkönig“ hat 50 € geboten, deshalb München; „das ist ungefähr die Hinfahrt“
+- [Person] 0:15 – Team: Regie „CF“, Kamera diesmal Dominik (statt Tom, der sonst „um den halben Erdball“ fahren müsste), Schnitt Adam
+- [Person] 0:41 – erster Gast Kevin, arbeitet im Süden Münchens, wohnt bei Augsburg, Pendler mit Zug
+- [Gag] 0:50 – Adam sucht Startplatz: Baustelle – 5 m weiter Straßenbahn – 5 m weiter Alkoholkonsum („wird sympathischer, je weiter man nach vorne geht“)
+- [Gag] 1:39 – Running Gag Chat-Frage „Gibt es in München einen Ringtennisverein?“ (kommt jedes Mal, auch 14:39, 3:14:37 Koblenz)
+- [Mechanik] 3:23 – Erklärung: jedes Mal andere Stadt, bis 21 Uhr spenden, wer am meisten spendet, bestimmt die nächste Stadt
+- [Gag] 3:38 – Kevin: „Hast du eine Zigarette?“ – Adam: Nichtraucher, Chat soll eine per Kurier schicken
+- [Fakt] 3:47 – Kamera-Equipment kam per Kurier schon 7:10 Uhr statt 8–12 Uhr, Adam noch im Bett
+- [Fakt] 4:38 – Adam wollte kleine Awards drucken lassen, Druckdatei fehlerhaft
+- [Ort] 5:03 – Tipps: Marienplatz, Hofbräuhaus (Touristenattraktion), Englischer Garten (15–20 Min. zu Fuß)
+- [Ort] 5:44 – Verabredung 19:30 Uhr vor dem amerikanischen Konsulat („Liebe Behörden, wir machen keine Pranks“)
+- [Person] 6:09 – Chirley (Chery) kommt, muss 19:50 mit dem Fernbus zurück nach Hamburg; Adam: „wer Chirley kennenlernen will, bucht schnell ein Ticket für 45 €“
+- [Ort] 6:55 – Augsburg laut Kevin: Augsburger Puppenkiste, Mozarthaus, Rathausplatz, „Fuggerstadt“
+- [Gag] 7:26 – Adams Idee: Eisdiele mit Eissorte „Urmel aus dem Eis“, Plastikfigur drin („Was wollt ihr denn, ist doch Urmel aus dem Eis“)
+- [Mechanik] 7:42 – drei Jackpot-Spiele vorbereitet, gegen 19:30; Adam muss zum Geldautomaten, Chat soll Sparkasse finden („Schwarmintelligenz des Chats“)
+- [Gag] 7:59 – Baukran einer Supermarktkette am Bahnhof: „in Kooperation mit SkylineTV, damit das LTE noch besser wird“ (Marke: [kein Gag] als Werbung)
+- [Ort] 8:16 – Münchner Hauptbahnhof: Riesenbaustelle für die nächsten Jahre
+- [Fakt] 8:41 – Passant mit Nachbarschaftsproblemen spricht Adam an, Adam verweist freundlich auf Hilfsstellen; danach erfährt er, dass am Bahnhofsvorplatz die Drogenszene ist [kein Gag]
+- [Fakt] 10:12 – Adam wohnt im Frankfurter Bahnhofsviertel, solche Begegnungen gewohnt
+- [Fakt] 10:47 – Equipment: Kamera mit Halterung, Kameralicht, „Cube“, LTE-Stick, manchmal Verstärkerantenne, Funkmikro-Empfänger („Balanceakt“)
+- [Mechanik] 11:10 – künftig sucht Adam Kameraleute vor Ort („Party People“ aus der Umgebung), Regie ist ortsunabhängig
+- [Gag] 11:42 – Running Gag: Kameramann muss rückwärts laufen – Chat fragt, ob er schon Laufband auf negativen Wert gestellt hat
+- [Gag] 12:29 – Chirley: „Ich liebe wirklich Bananen“ (mehrfach wiederholt, 13:28, 16:24)
+- [Gag] 13:04 – Chat freut sich, dass Chirley keine Perücke trägt; Adam: hinter ihm stehe ein imaginärer Mensch, der pöbelt
+- [Person] 13:20 – Chirley wohnt in Hamburg, war seit Montag bei einer Freundin (kennengelernt in Paris auf einer koreanischen Convention „KCON“), K-Pop/BTS-Gruppenbestellungs-Managerin, tanzt K-Pop
+- [Gag] 15:05 – Regie CF sagt angeblich „Hey du kleine Maus“ – Adam hat es ihm in den Mund gelegt
+- [Gag] 15:29 – „Vorsicht Laterne“ (Warnrufe an Kameramann, siehe unten Kategorien)
+- [Fakt] 19:22 – KakaoTalk = koreanisches WhatsApp; viele Twitter-Benachrichtigungen bei Chirley
+- [Gag] 21:12 – Chirley fährt 15 Std. über Nacht; Adam: „das kenne ich, wenn ich dreimal im Kreis von München nach Hamburg fahre“
+- [Fakt] 22:16 – Fernbus hin 19 €, zurück 29 € (Nachtfahrt teurer); Chat diskutiert, warum
+- [Gag] 23:09 – „Vorsicht Stufe“ – sagt Adam sonst zum Kameramann, heute zu Chirley; „sonst mach ich Bodycheck“
+- [Gag] 23:31 – „in München ist man früher in der Zelle, als man sich wünscht“
+- [Fakt] 24:11 – Adam hat Laptop auf Raten gekauft (1399 €) zum Rendern, zu groß für die Tasche, im Originalkarton ins Schließfach Nr. 2537 gesperrt („falls jemand einen nagelneuen Laptop braucht …“ 25:24)
+- [Mechanik] 25:46 – üblich: freitags 22 Uhr Zusammenfassung plus Rohschnitt des Livestreams mit Chat; alter Laptop durchgebrannt („meine Gurke zu Hause“)
+- [Fakt] 26:16 – Chirley schwärmt von koreanischem Essen (schwarzer Reis, Glasnudeln)
+- [Fakt] 27:31 – Chirley hat sich vom Freund ein Ohrloch stechen lassen (drei Ausgänge); Chat fragt, wie viel sie zusammenlegen müssen, damit Adam sich ein Loch stechen lässt (30:22)
+- [Fakt] 29:10 – Adam: „Ich verfüge über ein Vermögen von 12 € in bar“
+- [Gag] 30:04 – „München ist Hexenschuss-Kessel, große Hexenschuss-Statistik“ (Chirley hatte Hexenschuss) [kein Gag: Gesundheit Dritter]
+- [Fakt] 30:38 – Adam mochte Bubble Tea, sein Frankfurter Laden ging pleite (neben fünf anderen), seitdem keinen „Kontakt mehr zu Bubble“
+- [Ort] 35:46 – Bubble-Tea-Laden nahe Hbf, drin nicht filmen erlaubt; Adam bestellt „Green Apple“ mit Mango-Poppings, L kostet nur 30 Cent mehr („da lass ich mich nicht lumpen“)
+- [Gag] 37:37 – Adam: „ich bin heute auf Ausgabe, so wie an jedem Abend, wo Livestream ist“
+- [Mechanik] 38:35 – Nightbot wieder da: Höchstgebot 6 € für Eisenhüttenstadt; gern auch Stadtteile; Adam kontaktiert Höchstbietende in der Woche danach zur Planung
+- [Gag] 40:28 – Chat: Brüderschaft trinken mit Bubble Tea
+- [Fakt] 41:05 – Erklärung Bubble Tea: Toppings (zäh, Tapioka) vs. Poppings (platzen)
+- [Gag] 41:46 – Adam: „Ich war natürlich schon in Asien, Auslandssemester“ – dann: war in der Türkei, über die Bosporusbrücke
+- [Mechanik] 43:15 – neues Gebot: Jena führt; „dann gehen wir nächsten Donnerstag um 18 Uhr nach Jena“
+- [Gag] 44:19 – ständig hupen Autos („heute werden wir angehupt“ 49:19)
+- [Gag] 45:34 – Freundin will nicht ins Bild/gehört werden: „wir nehmen eine Computerstimme und blenden das drüber“
+- [Gag] 45:41 – Running Gag Chat-Frage: „Welche Farbe haben die Sparkassen?“ („die jedes Mal kommt“)
+- [Mechanik] 48:11 – bis 21 Uhr spenden, auch Sachspenden per Post (z. B. riesiger Rucksack für den Laptop)
+- [Gag] 48:28 – „Logo einblenden, da kriegen wir immer ganz gut Geld für“
+- [Fakt] 50:00 – Adam wollte in Hamburg Hbf-Apotheke Taschentücher, 20er-Pack 4,50 €, nebenan Drogerie 2,30 € – nicht gekauft
+- [Gag] 51:43 – Lupferkönig dirigiert per Chat, „ein ganz Feiner“
+- [Fakt] 53:20 – Adam hat Mikro-Schaumstoff-Windschutze von großen TV-Sendern bei eBay ersteigert, wollte Scherze machen, rechtlich keine gute Idee
+- [Ort] 53:44 – Weg zum Sendlinger Tor, dann Marienplatz
+- [Gag] 54:13 – Warnrufe als Kategorien: „Vorsicht, stehende Fahrradfahrer – Kategorie Nummer 6“, „Stange mit Parkscheinschild Nummer 3“, „Baustellenabsperrung des Jahres 2013“, „Vorsicht Frau der Kategorie 3“ (56:00)
+- [Fakt] 54:38 – Chirley erzählt Kindheits-Baustellenabenteuer (Sandberg, Leiter)
+- [Fakt] 56:40 – Saarbrücken: Adam allein mit Zuschauer „Smash“ in der Telefonzelle, „kam es zu einer Rangelei“
+- [Fakt] 58:07 – Adam holt Kontoauszüge, 35 Seiten wegen vieler Transaktionen
+- [Gag] 58:45 – Automat-/Spielautomaten-Anekdote: „drei Zitronen, aber ich habe alles verloren“
+- [Gag] 59:42 – „wenn hinter ihm jemand steht … Kategorie 3, dann hat er keine Wahl als sie zu überrennen und für Schadensersatzansprüche gegen SkylineTV zu sorgen“
+- [Fakt] 1:01:29 – Passant fragt „Sky TV?“ – Adam erklärt: verschiedene Städte, rumgehen, Sachen angucken
+- [Fakt] 1:03:04 – Chirley hat in einem Jahr vier Handys verloren/geschrottet/geklaut
+- [Gag] 1:04:26 – Chat fragt, ob sie schon einen Urbayern mit Lederhose gesehen haben
+- [Gag] 1:07:22 – Chirley wollte ein Lied singen; stattdessen „Hypnose“: Chirley sagt „mein Freund mein Freund …“, Adam schickt sie hypnotisiert zum Fernbus (1:08:33)
+- [Mechanik] 1:09:06 – Ausland bieten möglich ab ca. 500 € (z. B. Polen); Adam wundert sich, dass niemand auf Grenzstädte bietet (Flensburg → Dänemark zu Fuß)
+- [Mechanik] 1:10:31 – Jackpot-Spiele: Spieler kann nichts verlieren, nur gewinnen; diesmal 20 €, jedes Mal 10 € höher
+- [Gag] 1:11:23 – Passant diskutiert philosophisch-verwirrend über „Ehre“ und „das Allgemeine“ statt mitzuspielen
+- [Person] 1:14:55 – Chatter „Elten“; Witz, ob es „der Elten“ eines bekannten YouTubers sei
+- [Gag] 1:15:42 – „Hier ist noch ein kleiner Saturn, das finde ich sehr urig“ (Marke: [kein Gag] als Werbung)
+- [Fakt] 1:17:04 – Adam kauft statt 100 g Gummibärchen lieber im Frozen-Yogurt-Laden einzeln zum „Vorzugspreis von 4,44 € für 100 g“
+- [Mechanik] 1:17:53 – Angebot aus dem Chat: 10 €, wenn Adam ein Schild in Comic Sans findet; Chat fragt nach Schildern mit Rechtschreibfehlern
+- [Gag] 1:18:29 – Passant behauptet, er arbeite in der Qualitätssicherung für Schilder (eigentlich Telemarketing)
+- [Gag] 1:21:55 – Passanten wird „Skyline Fernsehen“ genannt statt SkylineTV (damit sie nicht wiederfinden; auch 2:51:19 „für Skyline Fernsehen, nicht SkylineTV“)
+- [Gag] 1:22:54 – Verabschiedung „Tschüss, du Betrüger!“ – Adam erklärt: „eine Klausel, die ich öfters benutze, um Leute gebührend zu verabschieden“ (Running Gag, auch 1:27:59, 1:45:50, 1:58:53, 2:00:56, 3:34:54, 3:43:35, 3:45:42)
+- [Gag] 1:23:47 – „Kofferpacken ist vielleicht nicht das kreativste Spiel, aber ich wollte es mal spielen“; drittes Spiel braucht Würfel – vergessen
+- [Mechanik] 1:24:12 – Gebotsregeln: Link in der Beschreibung; Höchstgebot (gerade 10 € Jena) mit 1 Cent mehr überbieten bis 21 Uhr; neues Gebot in den letzten 5 Minuten verlängert um 5 Minuten; dann nächsten Donnerstag 18 Uhr
+- [Fakt] 1:24:59 – Adam bastelt an Homepage, will „einen Fuffi in Facebook-Werbung“ stecken; erwartet steigende Gebote
+- [Mechanik] 1:26:25 – Nightbot soll alle 5 Min. Bescheid sagen, Befehl „!stadt“; „ein bisschen quengelig heute, der Bot“
+- [Mechanik] 1:27:11 – Kofferpacken-Regeln: abwechselnd, Reihenfolge korrekt, kein Wort doppelt, max. 5 Sekunden; Gewinn 20 € (Jackpot); Adam zahlt pro Spiel 10 € aus eigener Tasche („ungefähr die Hälfte von dem, was ich am Abend einnehme“); er nimmt den Regie-Knopf aus dem Ohr gegen Schummelvorwurf
+- [Gag] 1:28:39 – Koffer: Schuh, Bikini, Briefkasten, Hose, Baustellenabsperrung, Hemd, Auto – Mitspielerin scheitert am Auto; Jackpot jetzt 30 € (1:30:53)
+- [Ort] 1:31:17 – Straßenmusiker spielen Klassik: „das ist halt München“
+- [Mechanik] 1:32:30 – Zuschauer „Metendo“ bietet 23 € für Celle; Adam war als Kind in Celle
+- [Mechanik] 1:32:55 – 3 € Spende = „ungefähr Datenvolumen für 35 Minuten“
+- [Mechanik] 1:33:11 – Klorollen-Spiel vom letzten Mal: Adam fragt Chat, ob er es wiederholen soll (hat inzwischen geübt)
+- [Gag] 1:34:43 – Italienische Touristen spielen mit; Adam: „not Skyline Fernsehen, just SkylineTV“ (1:36:57)
+- [Fakt] 1:37:30 – Adam war früher in einer älteren Beziehung länger in München, Weihnachtsmarkt am Platz [kein Gag: privat]
+- [Fakt] 1:38:51 – Chat-Anrufe geplant, aber „bitte nicht anrufen, wenn ihr Stress mit der Nachbarin habt“
+- [Person] 1:39:41 – Besucher aus Lübeck: „wenige Supermärkte in München“
+- [Fakt] 1:40:55 – „in München benutzt man Stadtsparkassen“
+- [Mechanik] 1:41:12 – an Texler: der wöchentliche Stream „ist auf unendlich gelegt, bis ich keine Kohle mehr habe“, mind. noch 2–3 Mal
+- [Gag] 1:41:53 – Lederhose für 145 €; „falls jemand 145 € schickt (nicht zweckgebunden), zieh ich sie an“; Halstuch 250 €
+- [Fakt] 1:43:39 – Sushi für 5 €, Adam muss Geld sparen
+- [Gag] 1:45:50 – „Tradition jedes Mal im Livestream, dass wir Gedenksteine finden“ (Brücken usw.)
+- [Person] 1:46:34 – Zuschauer David will mit dem Rad vorbeikommen (ca. 21:30 Ramona „ablösen“)
+- [Gag] 1:47:40 – „Wer hat jemals einen QR-Code gescannt? Billige Masche“
+- [Gag] 1:47:56 – Frankfurter Taxistand: erstes Taxi nie besetzt, Fahrer kommt aus der Ecke gerannt
+- [Gag] 1:49:21 – Adams These: Touristenläden haben immer krumme Preise (59,90)
+- [Person] 1:49:38 – Ramona vom Improvisationstheater; letzte Woche Spiele mit einem Lars gespielt
+- [Gag] 1:50:08 – „im Livestream wird es Gewohnheit, dass Leute Essen aktiv einfordern“
+- [Fakt] 1:51:15 – Würfel vergessen; Würfel-App ginge, aber Leute würden Manipulation vermuten, „weil ich Apps programmieren kann“
+- [Fakt] 1:51:49 – Hütchenspieler-Gag in Frankfurt: Ordnungsamt kam und hielt es für echt
+- [Mechanik] 1:52:35 – skylinetv.com/tour: bisherige Aufzeichnungen, seit letzter Woche jedes Mal Live-Mitschnitt plus Highlight-Video, aktuelle Stadtspenden live; Gebot mind. 20 € mit „Stadt <Name>“, Username frei wählbar
+- [Gag] 1:53:15 – Wunsch Koblenz → Abstecher in die Schweiz, „Schweiz, Deutschland, Schweiz – wie in den Simpsons“
+- [Gag] 1:53:48 – jemand will Adam in eine Stadt ohne Rückfahrt schicken: „Konzept funktioniert, schick einfach das Geld“
+- [Gag] 1:54:11 – Laden „Weiberwirtschaft“: „wegen der Frauenquote eingeführt“
+- [Mechanik] 1:54:33 – Radi spendet 1 € „einfach so bitteschön“
+- [Gag] 1:55:56 – „Ramona, verifiziere dich bitte: erwähne das dritte Wort unseres gestrigen Telefonats“
+- [Ort] 1:56:12 – Platz erinnert an Köln (Rathauspassage); „die ganze Scheiße sieht doch eh immer gleich aus“, „Arkaden“
+- [Gag] 1:57:00 – Zeitungsboxen als „Altkleidersammlung mit Zeitungen für Bedürftige“
+- [Gag] 1:58:37 – Kinoplakat: erfundener Lieblingsfilm „Familientag“ als „Psychoterrorfilm“ über gefaltete Geldscheine; Adam will spoilern
+- [Fakt] 1:59:17 – Rundfunklizenz-Debatte: betrifft nur redaktionell aufbereitete Dauerprogramme/ab 500 Zuschauern; „guckt euch diesen Stream an, was habe ich hier geplant“
+- [Fakt] 2:01:14 – Livestreams kann man nirgends prominent bewerben, „selbst mit ganz vielen Dollars“
+- [Gag] 2:02:11 – Bekannter versteht „Leitung zurzeit nicht besetzt“ als gutes Zeichen; Adam in der Grundschule: „Wie ist die Arbeit ausgefallen?“ – „sie ist doch nicht ausgefallen“
+- [Mechanik] 2:03:08 – Herbert G. spendet 24 €: „Adam wählt die Stadt selbst“ – Adam wählt Görlitz (2:03:41); Herbert schaut aus der Schweiz (2:37:20)
+- [Ort] 2:04:30 – Ramona zeigt die „bayerische Uhr“, die rückwärts läuft (Ziffernblatt gespiegelt); Adam: „wie unser Kameramann“
+- [Mechanik] 2:06:41 – 101 Zuschauer: normalerweise Böller zünden; Chat soll abstimmen, ob echter Silvesterknaller asozial ist
+- [Gag] 2:07:32 – „dann tue ich das, was ihr sagt, weil ich keine eigene Meinung habe“
+- [Person] 2:09:26 – Ramonas Gruppe „Kaipiranhas“, Auftritt am nächsten Abend 20 Uhr in der Disco im Olympiadorf; Proben jeden Dienstag 19 Uhr; München „die Impro-Stadt“
+- [Fakt] 2:09:52 – Stream bewusst um 18 Uhr, „gegen 22 Uhr sind die Leute zu betrunken“; Gag: YouTube schließt ab 22 Uhr für Minderjährige (auch 3:22:55)
+- [Gag] 2:11:06 – Dialekt: „ratschen“ / „schnacken“ / „klönschnack“ vs. bayerisch „schnackseln“
+- [Fakt] 2:11:38 – Adam will künftig ein Megafon mitnehmen für Werbebotschaften
+- [Mechanik] 2:11:52 – Akkuwechsel: „Bluescreen, nicht wundern, 20 Sekunden“
+- [Gag] 2:12:09 – Ramona: berühmteste Pflastersteine Münchens, von Römern handgeklopft, Maut fürs Drüberlaufen, nur in Gulden zahlbar
+- [Ort] 2:13:23 – Marienplatz; Ramonas „Fun Fact“: Mariensäule zweimal gestohlen; neues Rathaus sieht älter aus als das alte (2:14:10)
+- [Gag] 2:14:24 – „Schicki Micki“ München, Boutiquen
+- [Ort] 2:15:54 – Fahrradparkstation mit zweiter Ebene
+- [Ort] 2:16:50 – berühmtes Feinkosthaus aus der Werbung (Marke: [kein Gag]); 2:18:00 Mond zwischen den Türmen, romantisch
+- [Mechanik] 2:18:14 – Gebot 77,77 € von „Dödel 0815“ für Erfurt; „die Stadt muss mindestens genauso schön sein“
+- [Gag] 2:19:11 – Adam prahlt ironisch mit Luxus-Handtaschen, Gürteln, Schal (Marke: [kein Gag])
+- [Ort] 2:19:37 – Bayerische Staatsoper (eigentlich Ballett), Residenz mit Weihnachtsmarkt (2:22:44)
+- [Fakt] 2:21:05 – Ramona aus dem Allgäu, seit 7 Jahren in München; „Kuh Gerlinde mit pinker Glocke“ im Garten (Impro-Gag), „Milchsteuer 18 %“
+- [Ort] 2:23:17 – Feldherrnhalle und Ausweichgasse aus der NS-Zeit [kein Gag: Politik/Geschichte]
+- [Gag] 2:24:02 – Theatinerkirche: dort gehe man hin, wenn man ein Kind will; „Tina-Turner-Kirche“ (2:25:23); Adam: „Kind machen steht in meinem Kalender auf Wiedervorlage“
+- [Gag] 2:26:28 – Hofgarten: „ein sogenanntes Hofgarten-Gebot“; Dianatempel: „Diana-Gebot, damit wird man ewig gut tanzen“
+- [Mechanik] 2:26:50 – Adam kann für Gebote die Umsatzsteuer ausweisen (als Marketing, Namensnennung, z. B. kleines Radio)
+- [Fakt] 2:27:27 – Tom ruft an; Adam kann nicht rangehen, sonst bricht die Verbindung ab
+- [Mechanik] 2:29:29 – Zuschauerin „Kitzi“ bietet 20 €, wenn Adam auf der Eisbachwelle surft – abgelehnt (Erkältung „normalerweise alle zwei Jahre“, Nachtzug in nassen Sachen)
+- [Mechanik] 2:30:27 – 77,77 € für Erfurt ist final; PayPal nimmt bei 1 € fast die Hälfte
+- [Gag] 2:31:33 – „Welches Gesetz würdest du für Bayern erlassen?“ – Ramona: Banner „Ramona ist toll“ jeden Morgen, alle müssen sie anfeuern
+- [Gag] 2:33:15 – Fernsehaffe aus einer Münchner Serie habe jetzt einen YouTube-Kanal „Monkeyline TV“; Adam googelte Affen als Haustier, Auto mit „Affenkindersitz“ schon gemietet
+- [Gag] 2:34:11 – Gebäude „sieht aus wie ein Bahnhof“ → Impro: kleiner ICE fährt Abgeordnete herum (Politik: [kein Gag])
+- [Ort] 2:35:47 – Schild Kurfürst Karl Theodor am Englischen Garten: nicht durch „ewiges Grüßen“ beschwerlich fallen – „gegrüßt wird nicht!“
+- [Ort] 2:37:43 – Eisbach, Eisbachwelle, Disco P1 (Promi-Disco, teuer, Türsteher)
+- [Person] 2:37:27 – Zuschauer „Siss“ schaut aus Prag
+- [Mechanik] 2:39:33 – Ziel 1000 Abonnenten („1000 €“ versprochen, korrigiert); dann „nach Berlin fahren und YouTube die Hand schütteln“
+- [Ort] 2:40:06 – Treffpunkt amerikanisches Konsulat am Englischen Garten
+- [Gag] 2:41:59 – Impro-Stadtführung: „München ist bankenarm“, „keine Toiletten“; Frankfurter Weserstraße „ein ganz langes Urinal“
+- [Gag] 2:42:31 – Spielbuch-Prinzip „Wähle A, B oder C“; Königinstraße „weil Queen die Dritte dort ging“; Englischer Garten von Herrn Rumford (2:43:09)
+- [Fakt] 2:45:16 – Adams Mutter nimmt Tabletten, Kopfstoß (in der Wien-Folge erzählt) [kein Gag: Familie/Gesundheit]
+- [Gag] 2:45:47 – Landschaftsschutzgebiet: „unsere Vögel sprechen Fremdsprachen und machen Selfies von oben“
+- [Ort] 2:47:36 – Toilette am Chinesischen Turm, japanisches Teehaus
+- [Gag] 2:47:17 – „München ist die Stadt der Singles, deshalb keine Liebesschlösser“
+- [Mechanik] 2:49:16 – Impro-Spielbuch: Chat wählt Nummer; „Sträflingslauf“ (2:50:31): im Kreis laufen, bei Klatschen Richtung wechseln
+- [Mechanik] 2:52:55 – Impro „beschränkte Sprache“ mit Passant Tobi; Chat-Vorgabe Gegenstand: Essiggurke (2:54:50)
+- [Gag] 2:55:48 – Szene: Gewürzgurke kostet „25, Münchner Preise“, „Bitcoins“, Tanz als Bezahlung, „Ihre Hoheit“
+- [Gag] 2:59:58 – Szene im Schwimmbad: kleiner Bruder, Hater, Gegenstand Waschlotion; „Schwimmbecken 3 schließt in 5 Minuten“ als Durchsage (3:03:36)
+- [Gag] 3:05:00 – Szene in Reimform an der Eisbachwelle mit David, Gegenstand Dreirad: „ist dieses Dreirad elektrischer Natur? – denn es ist elektrisch pur“ (3:08:38)
+- [Gag] 3:15:17 – Eisbachwelle abgestellt: „ihr habt die Surfmaut nicht gezahlt“
+- [Gag] 3:16:19 – Adam schaltet Hotspot aus „weil SMS vom Hodenarzt kam“ (Quatsch) [kein Gag: Gesundheit]
+- [Person] 3:14:15 – David wohnt seit 18 Jahren in München (Unterhaching/Fasanenpark-Gegend), kennt Steffen Kolb vom Koblenz-Stream
+- [Gag] 3:16:53 – Chat: „Ramona du Reim-Monster, reime auf Orange“ – Rebecca im Chat: „Branche“; „das gildet“
+- [Fakt] 3:17:53 – Adam ist 13.523 Schritte gelaufen
+- [Mechanik] 3:19:24 – Böller erst bei 100/101 Zuschauern; 95 → „fünf Leute müssen ihrer Großmutter Bescheid sagen“
+- [Gag] 3:21:44 – Böller in Eiswaffel/Eistüte gezündet; Waffel bleibt ganz: „wenn ihr mal im Krieg seid, versteckt euch unter der Eiswaffel“ (3:22:46)
+- [Fakt] 3:23:32 – erstes Mal Böller im Stream (vorher Sprühfeuerwerk in Saarbrücken); für 200 Zuschauer „Pyrotechnik vorbereitet“
+- [Gag] 3:25:15 – Ramona spielt 55-jährigen bayerischen Polizisten: „Böller zünden zu der Uhrzeit, dann kommt der Kerker“
+- [Mechanik] 3:25:56 – Chatter „kcon“ spendet 1,11 €, wenn Adam das Böller-Eis isst – Adam: „ihr müsst das vorher mit mir absprechen“, isst es dann doch
+- [Ort] 3:27:21 – „verrückter Eismacher“ in München mit Weißwurst-, Bier-Eis; Idee „Böllereis“/„Pyroeis“
+- [Mechanik] 3:30:35 – Smash spendet 1,09 € für das gegessene Eis
+- [Gag] 3:32:01 – Szene Einkaufsstraße: Ehepaar Herbert und Harald, 35 Handtaschen, erfundenes Bibelzitat „Jesaja 15 Vers 3: höret auf, euer Schuhwerk in Massen zu beschaffen“, „Heiden aus Heide in Holstein“
+- [Mechanik] 3:35:03 – 3,30 € für „Massenprügelei“ → gespielte Schlägerei in Zeitlupe; Lupferkönig 5 € „für die verrückten Leute“
+- [Mechanik] 3:37:48 – capconio 1,23 €: Adam als „junge Stute“ frisst Davids Tic Tacs aus der Hand; „1,23 € = 13 Sekunden Datenvolumen Full HD“ (3:43:14)
+- [Fakt] 3:38:36 – Zug nach Frankfurt 22:52, Ankunft 5 Uhr; Ende wegen Überstunden Kameramann
+- [Person] 3:43:59 – Dank: Dominik an der Kamera, Tom fürs geliehene Equipment, CF Regie („muss nicht immer durchscrollen“)
+- [Mechanik] 3:44:39 – nächsten Donnerstag Erfurt ab 18 Uhr; Gebote für die nächste Stadt ab sofort
+- [Brunnen] – keine Brunnenerwähnung im Transkript
+- [Idee] Durchsage „Vorsicht! Stehender Fahrradfahrer der Kategorie 6“ als Warnhinweis für Hindernisse im Spiel
+- [Idee] Chatzeile „Gibt es hier einen Ringtennisverein?“ / „Welche Farbe haben die Sparkassen?“ als Running-Gag-Chat
+- [Idee] Weltobjekt „bayerische Uhr“, die rückwärts läuft (Timer läuft kurz rückwärts)
+- [Idee] Spielmechanik: Ab 101 Zuschauern Böller-Effekt; Eiswaffel als unzerstörbares Objekt
+- [Idee] Abschiedsspruch-Durchsage „Tschüss, du Betrüger!“ beim Verlassen eines Ortes
+- [Idee] Spendenumrechnung „3 € = 35 Minuten Datenvolumen“ als Anzeige im Spiel
+
+## LIVE-Aufzeichnung | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (nDh92KoOLdU, 2017-04-07, video)
+https://youtu.be/nDh92KoOLdU
+Kurzinhalt: Vollaufzeichnung (3:45:54) des Erfurt-Streams; kein Transkript vorhanden.
+- kein Transkript
+- [Mechanik] Beschreibung – „Und das mache ich jeden Donnerstag LIVE“; Infos, nächste Stadt bestimmen, alle Städte unter skylinetv.com/live; Unterstützung per Streamtip „Jeder Euro zählt (und zwar 1€!)“
+- [Fakt] Beschreibung – Twitter @Adam_Wolke_FFM, Facebook „skylinetvdieshow“ und privates Adam-Profil für Handy-Streams; „Folgt noch nicht auf instagram“
+
+## LIVE-Highlights | Erfurt | 6.4.17 | Frühlingsfest und Tom von Zentrum TV (w1QhkSRIuxc, 2017-04-07, video)
+https://youtu.be/w1QhkSRIuxc
+Kurzinhalt: 17-minütige Highlights aus Erfurt (Livestream Nr. 10, per Gebot gewählt): Jackpot-Spiele, Gast Tom von „Zentrum TV“ mit Produktionsanekdoten, „Schweinedrücker“-Gag in der Altstadt, Erfurter Frühlingsfest mit Autoscooter, Karussell und Tombola.
+- [Mechanik] 0:00 – „Im Livestream Nr. 10 macht Adam Erfurt wie von den Zuschauern gewünscht unsicher und beginnt mit den Jackpot-Spielen“
+- [Mechanik] 0:07 – Jackpot-Spiel: „kannst nicht verlieren, nur gewinnen“; Spiel mit einem Ding auf dem Kopf, das auf … fallen soll; aus Mitleid gibt Adam eine Bonus-Chance (0:35)
+- [Gag] 0:59 – Adam: „Ich gebe den Leuten immer zu viel von …“ (ärgert sich über die geschenkte Extrachance)
+- [Gag] 1:07 – Gewinner bekommt zum Glückwunsch eine Klorolle geschenkt; „Adam entsorgt die übrigen Klorollen“ (Klorollen-Spiel aus München angekündigt)
+- [Mechanik] 2:05 – Spiel um 5 €: wer (nicht) ins Mikrofon spricht, hat verloren (unklar, Hörfehler); Wiederaufnahme 5:56 „wer ins Mikrofon spricht, verloren“
+- [Mechanik] 2:57 – Spiel „anschauen und nicht lachen“ – Adam gewinnt und verteidigt den Jackpot
+- [Mechanik] 3:35 – nach dem dritten gewonnenen Spiel geht der Jackpot in den nächsten Donnerstag
+- [Person] 4:27 – „Tom von Zentrum TV“ findet Zeit, mit Adam über Produktionserfahrungen zu sprechen
+- [Fakt] 4:50 – Tom über Promi-Partys mit Sponsoren, Presse/Fernsehen hinter der Bühne; „liebe Zuschauer von SkylineTV, die sind so wie sie sind“
+- [Fakt] 5:23 – Tom: bei einem Musiker-Interview rausgeschmissen, weil betrunken – fünf Stunden gewartet, acht Bier; „wurde nie gesendet“
+- [Gag] 6:46 – Stoff-/Spielzeugschwein, das grunzt, wenn man draufdrückt, lockt Touristen an; Adam lässt Passanten drücken: „du bist ein echter Schweinedrücker“ (8:10)
+- [Gag] 8:01 – „Die Leute in Erfurt mögen das Schwein auch, und denken sich: was ist das für ein gestörter Mensch“
+- [Gag] 8:33 – „Viel Spaß und immer ordentlich drücken – nicht nur auf der Toilette“
+- [Mechanik] 7:11 – 150 (Cent/€?) wurden für eine bestimmte Ansage gespendet (Hörfehler, unklar)
+- [Ort] 8:40 – Erfurt: „pseudomäßiger Sightseeing-Part“ zum Rathaus, dann Erfurter Altstadt-Frühlingsfest (8:48–8:55)
+- [Fakt] 9:07 – Schokobananen in Erdbeere, Himbeere usw. auf dem Fest; Standbetreiberin nimmt sonst nur Geldspenden
+- [Ort] 10:27 – Schießbude: Adam schießt Rosen, um sie einer Dame zu schenken; „los ging's, leider verloren“ (11:14)
+- [Gag] 11:52 – „Ein ernst gemeintes Geschenk“; Adam fährt Autoscooter: „Ich bin alleine hier, natürlich“
+- [Gag] 12:54 – Im Karussell: „Ich denke viel über mein Leben nach … das Ding geht nur im Kreis“ (philosophischer Monolog, 13:06)
+- [Mechanik] 13:36 – „Wenig los, Adam kauft weitere 33 Lose zum Vorzugspreis“; zwei Polinnen helfen ihm vor dem Festgelände (13:43)
+- [Gag] 13:59 – Niemandem fällt auf, dass Adam die 10 Punkte noch in der Hand hält, nicht eingelöst; er tauscht gegen Hello-Kitty-Gewinn (14:18)
+- [Gag] 14:51 – lange Geschichte, warum er rote Rose vs. Hello Kitty wählte
+- [Fakt] 15:26 – „Ich habe unter 1000 Abonnenten“
+- [Mechanik] 16:42 – Abschluss: „Tschüss Betrüger“-Anklang; „nächsten Donnerstag geht es weiter, wie immer live ab 18 Uhr“ (16:51)
+- [Brunnen] – keine Brunnenerwähnung im Transkript
+- [Idee] Weltobjekt „Grunzschwein“, das man drücken kann; Chatzeile „Schweinedrücker!“
+- [Idee] Durchsage „Viel Spaß und immer ordentlich drücken!“ beim Hupen/Boost
+- [Idee] Klorolle als Trostpreis-Item; Jackpot, der um 10 € pro Spiel steigt
+
+FERTIG: 3 Videos gelesen

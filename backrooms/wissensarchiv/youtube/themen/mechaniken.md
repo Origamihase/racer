@@ -1,0 +1,767 @@
+# SkylineTV – Stream-Mechaniken
+
+Spenden, Ortsgebote, Durchsagen, Wetten, Spiele, Technik und Formate von SkylineTV LIVE: von den ersten Live-Touren 2017 über die Donnerstags-Shows bis zu den Twitch-Streams der 2020er Jahre. Quelle: die Mechanik-Befunde aus allen 583 Transkripten. Die Belege sind chronologisch sortiert. Bei Preisen und Regeln zeigt jeder Eintrag, wie sie sich verändert haben.
+
+Markierungen: **[kein Gag]** steht bei Politik, echten Marken als Werbung, Gesundheit echter Menschen, Spott über echte Personen und Ähnlichem.
+
+---
+
+## 1. Ortsgebote: „Adam ist dort, wo ihr ihn hinschickt“
+
+### Ortsgebot – das Grundprinzip
+Das Kernstück des Live-Formats: Zuschauer bieten mit Spenden auf den nächsten Drehort, und das höchste Gebot entscheidet. Das Prinzip entstand auf der Live-Tour im Januar 2017 als „Adamsche Auktion“ („Mafia-Auktion“); überbotenes Geld ist weg. Ab Februar 2017 heißt es: Wer am meisten spendet, bestimmt die Stadt. Daraus wird der Slogan „Jeden Donnerstag ist Adam dort, wo ihr ihn hinschickt“. Ein Ersteigerer wird angeschrieben, und jedes Mal kommt ein anderer Ort dran.
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=4155 · „Adamsche Auktion“: Wer am meisten bietet, wählt die nächste Stadt
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=95 · Saarbrücken wurde ersteigert
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=529 · Konzept erklärt: Wer am meisten spendet, bestimmt die Stadt
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=290 · Regel: Alle deutschen Städte sind erlaubt, „auch Käffer“; eine Woche Vorbereitung, auf Wunsch mit Empfang
+- 2017-08-02 · https://youtu.be/z7IzBZJT8Yg?t=1155 · „Jeden Donnerstag ist Adam dort, wo ihr ihn hinschickt“
+- 2017-07-29 · https://youtu.be/th6np8QXaNY?t=13502 · Jedes Mal ein anderer Ort, der Ersteigerer wird angeschrieben
+- 2018-02-28 · https://youtu.be/igKN8Pbw2cg · Beschreibung: „jeden Donnerstag in Full HD, immer da, wo ihr mich hinschickt“
+- 2018-06-22 · https://youtu.be/NBVLj5IbtZ0?t=1851 · Outro: „Orte auf der ganzen Welt“
+- insgesamt über 60 Erwähnungen (Gebotsduelle, Siegerorte, Regelerklärungen)
+
+### Bietschluss 21 Uhr und 5-Minuten-Verlängerung
+Geboten wird bis 21 Uhr. Kommt in den letzten fünf Minuten ein Gebot, verlängert sich die Frist um fünf Minuten (Anti-Sniping). Diese Regel gilt schon auf der Live-Tour im Januar 2017 und bleibt bis 2018 gleich. Später wird sie präzisiert: genau „300 Sekunden“, plus Transaktionszeit für PayPal. Die Auktion endet erst, wenn fünf Minuten lang weder ein Gebot noch eine Transaktion kommt. Theoretisch kann sie deshalb endlos laufen; Adam nennt das „wetten-dass-mäßig überziehen“. Wer 21 Uhr verpasst, bietet für den nächsten Donnerstag.
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=4521 · Live-Tour: Bieten bis 21 Uhr, +5 Minuten Anti-Sniping, Annahme bis 22 Uhr
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=2968 · Korrektur: bis Donnerstag 21 Uhr +5 Minuten, über Streamtip/PayPal mit „Stadt <Name>“
+- 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=7951 · Verlängerung ist theoretisch endlos
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=8786 · Spenden ohne Stadt sind immer möglich; nach 21 Uhr zählt der nächste Donnerstag
+- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=12404 · Städtewettkampf über skylinetv.live: Verlängerung exakt 300 Sekunden
+- 2017-07-29 · https://youtu.be/th6np8QXaNY?t=8627 · „wetten-dass-mäßig überziehen“
+- 2017-07-29 · https://youtu.be/th6np8QXaNY?t=13852 · Regel: +5 Minuten plus Transaktionszeit
+- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=6907 · „wie ProSieben im Abspann die Gewinnspiele“: 21 Uhr +5
+- 2018-06-25 · https://youtu.be/GRBA3CXbrhk?t=13868 · Ende, wenn fünf Minuten lang kein Gebot und keine Transaktion kommt
+- insgesamt 15 Erwähnungen
+
+### Gebotsregeln im Detail (Entwicklung 2017–2018)
+Das Gebot braucht das Format „Stadt Leerzeichen Name“; ohne „Stadt“ zählt es nicht. Wer überbieten will, legt mindestens 1 Cent drauf, bei Gleichstand gewinnt das ältere Gebot. Am Zielort muss flächendeckendes LTE verfügbar sein, Stadtteile und Dörfer sind erlaubt. Mit der Zeit kommen weitere Regeln dazu:
+- März 2018: Zusätze „in Klammern“ für Wünsche wie „Wolfsburg (Autostadt)“
+- Mai 2018: Inseln, Kolonien und Überseegebiete sind ausgeschlossen
+- Juli 2018: Spenden zählen nur bis etwa 10 Minuten nach Streamende
+
+Überbotene Gebote gelten als Spenden. Verfehlt der Sieger das Auslandsminimum, gewinnt der Zweite.
+
+Belege:
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=497 · Regel: Am Zielort muss flächendeckend LTE verfügbar sein
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=7405 · Ein Gebot ohne „Stadt“ zählt nicht
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=5052 · Überbieten mit 1 Cent mehr
+- 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=3221 · Überbotenes Geld ist weg („sind ja Spenden“)
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=7253 · Bei Gleichstand gewinnt das ältere Gebot
+- 2018-03-14 · https://youtu.be/mfL9SKugyqo?t=104 · Neu: Zusätze „in Klammern“
+- 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=5877 · Neu: Wird das Minimum verfehlt, gewinnt der Zweite oder Dritte
+- 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=1127 · Neu: Nur Kontinent, keine Inseln oder Kolonien; Sonderfall Büsingen
+- 2018-07-21 · https://youtu.be/6d8w-vcrk18?t=1337 · Neu: Spenden zählen nur bis etwa 10 Minuten nach Streamende
+- insgesamt 25 Erwähnungen
+
+### Mindestbeträge fürs Ausland (Entwicklung)
+Ein deutscher Ort kostet nichts außer den Gebühren: ab 0 €, in der Praxis ab 90 Cent. Für das Ausland gelten feste Mindestsummen, die sich nach Reisekosten richten und mehrfach angepasst werden:
+
+| Zeitpunkt | Mindestsumme |
+|---|---|
+| März 2017 | Polen ca. 400 €, New York 3000 € |
+| Ende März 2017 | ca. 500 € |
+| Mai 2017 | Nachbarländer ca. 300 €, Kapstadt 700–900 €, Hawaii ca. 3900 € |
+| Juli 2017 | polnische Grenze auf ca. 240 € gesenkt |
+| August 2017 | Österreich 500 €, Schweiz ähnlich; ISS 75.000 € und Nordkorea achtstellig als Witz |
+| März 2018 | Südafrika ca. 1000 €, nach Recherche gesenkt; London 500 € |
+| Juni 2018 | Schottland ca. 500 €, Malta (Minimum erreicht, 9-€-Flug ab Memmingen) |
+| Juli 2018 | „Mindestlohn 400 €“, Russland 270 € |
+
+Belege:
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=3097 · Polnische Städte und Ausland ab ca. 400 €, New York 3000 €
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=3542 · Deutschland ab 0 €, andere Länder mit festen Mindestbeträgen
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=4146 · Ausland ab ca. 500 € (Polen)
+- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=10447 · Nachbarländer ca. 300 €, Hawaii ca. 3900 €
+- 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=646 · Polnische Grenze auf ca. 240 € gesenkt (FAQ)
+- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=1771 · ISS 75.000 €, Nordkorea achtstellig
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=699 · Südafrika ca. 1000 €, mit PayPal-Käuferschutz; Kapstadt vorher gesenkt (2018-03-11 · https://youtu.be/fssRLdvwYOA?t=101)
+- 2018-07-21 · https://youtu.be/6d8w-vcrk18?t=941 · Ausland: „Mindestlohn 400 €“
+- insgesamt 20 Erwähnungen (dazu 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=2744 London 500 €, 2018-06-25 · https://youtu.be/GRBA3CXbrhk?t=2045 Schottland ca. 500 €, 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=12399 „Minimum überschritten – Südafrika!“)
+
+### Rekord- und Großspenden
+Die Gebote liegen meist zwischen 90 Cent und rund 150 €. Bekannt sind „krumme“ Gebote (33,33; 66,66; 77,77), mit denen sich Bieter gegenseitig um einen Cent schlagen. Große Ausreißer: Chris mit 350 € für Kapstadt (Rekordspende, März 2018) und Meister Proper mit 1000 €, im September 2018 die höchste Einzelspende.
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=2673 · Erste Spende der Live-Tour: 5 € aus Bonn, „Verkehrsfunk-Moment“
+- 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=10133 · „Sonnenritter“ 33,33 €
+- 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=9287 · 66,66 € für Reihen bei Sinsheim
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=8294 · 77,77 € für Erfurt
+- 2017-09-22 · https://youtu.be/CwcATwClfWg?t=13575 · Bamberg gewinnt mit 8 Cent Vorsprung
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=5107 · Rekordspende: Chris, 350 € für Kapstadt
+- 2018-09-22 · https://youtu.be/K-63iuFbHcc?t=861 · Meister Proper 1000 €, die höchste Einzelspende 2018
+- 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=9410 · 99,99 € unter dem Nick „Boris Becker“ für Warschau [kein Gag: echte Person nur als Nickname]
+
+### Glücksradspende und Blind Booking
+Spätere Varianten des Ortsgebots:
+- **Blind Booking** (Sommer 2018): Gesammelt wird für ein unbekanntes Ziel in der Welt, Adam rät vor Ort, wo er ist (z. B. Turin).
+- **Glücksradspende** (Oktober 2018): Das Glücksrad wählt zufällig einen aus allen Orten, die jemals Spenden bekommen haben.
+- 2018-06-27 · https://youtu.be/ynEnKRIm_c0?t=65 · Blind Booking als Alternative vorgestellt
+- 2018-07-21 · https://youtu.be/6d8w-vcrk18?t=9962 · Kampagne „Blind Booking Welt“
+- 2018-07-21 · https://youtu.be/6d8w-vcrk18?t=13934 · Blind Booking führt, Minimum erreicht
+- 2018-08-28 · https://youtu.be/XR29m9NQlMQ?t=6 · Blind Booking: raten, wo man ist (Turin)
+- 2018-10-24 · https://youtu.be/IiaUppeq5as?t=109 · Glücksradspende: Zufallsort aus allen jemals gespendeten Orten
+
+---
+
+## 2. Geld: Spendenwege, Finanzierung, Kosten
+
+### Zahlungswege und Spendenplattformen (Entwicklung)
+Wie Spenden ankommen, ändert sich mit den Jahren:
+
+| Zeit | Spendenweg |
+|---|---|
+| 2015–2016 | Paywall auf skylinetv.com |
+| Januar 2017 | Streamtip mit Bot im Chat, Mindestbefehl 90 Cent |
+| bis April 2017 | nur PayPal |
+| ab 29.04.2017 | Sofortüberweisung (Verwendungszweck Nickname + Stadt) |
+| Mai 2017 | neue Homepage skylinetv.live: Gebote, automatische Verlängerung, Dankes-E-Mail; Paysafecard abgelehnt |
+| Juni 2018 | Guthabenkonto für Durchsagen (19 % USt, Adam „hasst PayPal“) |
+| 2022+ | Twitch-Bits, Subs und Kanalpunkte |
+| später | laut Beschreibung auch Bitcoin und ETH |
+
+Kleinstbeträge sind ein Dauerthema: PayPal nimmt bei 1 € fast die Hälfte, daher das Minimum von 90 Cent.
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=151 · Live-Tour: Bot und Streamtip ab 80 Cent, 30–37 Zuschauer
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=5126 · Befehl „mach“ mit 90 Cent Minimum
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=9027 · PayPal nimmt bei 1 € fast die Hälfte
+- 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=76 · Letzter Stream nur mit PayPal, ab nächster Woche Sofortüberweisung
+- 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=760 · Erstmals Sofortüberweisung, Verwendungszweck Nickname + Stadt
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=1056 · Neue Homepage skylinetv.live: „im Kollektiv sammeln“
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=8949 · Mindestbetrag 90 Cent wegen Gebühren
+- 2018-06-19 · https://youtu.be/i18ttNga9wE?t=2093 · Guthabenkonto mit 19 % USt, Adam „hasst PayPal“
+- insgesamt 20 Erwähnungen (dazu Beschreibung 2015-10-01 · https://youtu.be/gC2jEAu5Mo4: PayPal/Bitcoin/ETH)
+
+### Vor dem Live-Format: Paywall und Spendenampel (2015–2016)
+Vor den Livestreams finanziert sich SkylineTV über skylinetv.com. Neue Folgen kosten dort 90 Cent und erscheinen 14 Tage früher als auf YouTube. Ein Schieberegler zeigt die Käuferzahl (etwa 45). Die „Spendenampel“ zeigt den Stand der Finanzierung; sie ist zeitweise defekt, steht später auf Gelb und bei Holger auf Rot. Die eingeblendeten Käufermeldungen („Stefan87 hat für 90 Cent gekauft“) sind ein Vorläufer der späteren Spendendurchsagen.
+- 2015-05-12 · https://youtu.be/5LuiPJK5fo4?t=2750 · Paywall: 90 Cent, 14 Tage vor YouTube
+- 2015-05-12 · https://youtu.be/5LuiPJK5fo4?t=2601 · Spendenampel defekt
+- 2015-09-16 · https://youtu.be/sm9oJbms3vQ?t=2868 · Ampel repariert und auf Gelb, Schieberegler mit ca. 45 Käufern
+- 2015-09-16 · https://youtu.be/sm9oJbms3vQ?t=2919 · „Stefan87 hat für 90 Cent gekauft“
+- 2015-12-24 · https://youtu.be/3n14fD85WqY?t=26 · Paywall-Hinweis
+- 2016-05-28 · https://youtu.be/YZihvspMOrk?t=2890 · Weiterhin 90 Cent
+
+### Crowdfunding
+Im Januar 2017 läuft ein Startnext-Crowdfunding (u. a. für Untertitel und Audiodeskription). Die Belohnungen: ab 500 € die nächste Drehstadt weltweit, 50 € eine Postkarte, dazu „einen Freund anrufen“. Ab März 2019 gibt es den Live-Bereich skylinetv.live/dabei, in dem für Reisen gesammelt wird; die erste Sammelaktion (New York) ist sofort gedeckt.
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=11463 · Crowdfunding bei 48 €
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3337 · Startnext für Untertitel und Audiodeskription (blinder Zuschauer Basti) [kein Gag: Behinderung eines echten Menschen]
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3591 · Ab 500 € die nächste Drehstadt, Postkarte ab 50 € (2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3791)
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=2131 · Startnext-Belohnungen: Stadt weltweit, Postkarte, Freund anrufen
+- 2019-03-10 · https://youtu.be/8nqhlYVrPUo?t=0 · Live-Bereich skylinetv.live/dabei
+- 2019-03-10 · https://youtu.be/8nqhlYVrPUo?t=7 · Erste Sammelaktion für New York gedeckt
+
+### Datenvolumen als Spendenzweck
+Mobilfunk-Datenvolumen über mehrere Provider ist der größte laufende Kostenpunkt, und Adam rechnet Spenden gern in Sendeminuten um:
+
+| Spende | Gegenwert |
+|---|---|
+| 3 € | 35 Minuten |
+| 1,23 € | 13 Sekunden |
+| 10 € | 40 Minuten |
+| 25 € | 4,5–5 GB |
+| 1 GB | 27 Minuten Full HD (5 Mbit) |
+| 14 € | 2 Sekunden in der Schweiz |
+| 50 € | eine halbe Stunde Licht |
+
+Anfang 2018 nennt er etwa 280 € pro Monat für vier Provider; die Verträge liegen bei 42 GB (Vodafone) und 12 GB (T-Mobile).
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=2343 · Spenden finanzieren das Datenvolumen (Vodafone/T-Mobile)
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=5575 · 3 € = 35 Minuten Datenvolumen
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=13394 · 1,23 € = 13 Sekunden
+- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=9592 · 14 € = 2 Sekunden in der Schweiz
+- 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=8819 · 25 € für 4,5–5 GB
+- 2018-01-22 · https://youtu.be/Qz9DnFgWqE4?t=985 · Vier Provider, ca. 280 €
+- 2018-03-20 · https://youtu.be/lO2fVi53ztY?t=370 · 1 GB = 27 Minuten Full HD bei 5 Mbit
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=4828 · 10 € = 40 Minuten Stream
+- insgesamt 12 Erwähnungen (dazu 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=9132 50 € = halbe Stunde Licht, Beschreibung 2017-11-08 · https://youtu.be/9gUbPeF9DaI „Kampf gegen Datenvolumenkosten“)
+
+### Spendenaktionen „vorher absprechen“ und Geld an Passanten
+Zuschauer schicken Geld für Aufgaben, Käufe oder zur Weitergabe an Passanten. Weil Gebühren, PayPal-Käuferschutz und die Umsatzsteuer Probleme machen, gilt ab Mai 2017 die Regel: Spendenaktionen vorher absprechen. Später heißt es außerdem: keine unaufgeforderten Zahlungen und kaum Weiterleitungen. Geld zurück gibt es, wenn eine Aufgabe nicht „5 € wert“ war oder eine Nachricht nicht vorgelesen wurde.
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=2820 · Geld an Passanten weitergeben, PayPal-Käuferschutz als Problem
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=3289 · Weitergabe-Spenden vorher absprechen, Gebühren
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=9341 · „Hört auf, Adam einfach Geld zu schicken … vorher absprechen“
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=8810 · Umsatzsteuer muss ausgewiesen werden
+- 2017-10-08 · https://youtu.be/tsrvTDiWvLI?t=1828 · Geld zurück, wenn eine Nachricht nicht vorgelesen wurde
+- 2018-03-20 · https://youtu.be/lO2fVi53ztY?t=6162 · „bitte nicht unaufgefordert“
+- 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=9100 · Spendenaktionen absprechen
+- 2018-07-15 · https://youtu.be/gdjDsYByafw?t=393 · Spenden werden kaum weitergeleitet [kein Gag]
+
+### Aufgaben gegen Spende und Spendenwetten
+Ein festes Element der Donnerstags-Shows: Zuschauer bezahlen Aufgaben, z. B. Rasieren (20 €), Papierflieger (10 €), eine Minute singen (20 €) oder Bart-Wachsen (20 € pro cm). Oft läuft das als Wette mit Quote („Top, die Wette gilt“). Typisch ist der „Schluck pro Spende“. Bei Twitch übernehmen ab 2022 Kanalpunkte und Bits diese Rolle.
+- 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=12737 · Limbo-Wette mit Quote 1,85, „Top, die Wette gilt“
+- 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=3402 · Currywurst-Schärfe-Challenge mit gestaffelten Geboten [Gesundheit: Stufe 7 nicht gegessen]
+- 2017-08-13 · https://youtu.be/M79r0QA5ZJU?t=6296 · Papierflieger für 10 €
+- 2017-08-31 · https://youtu.be/-o6f2Zr1xNM?t=5310 · Bart-Aktion 20 € pro cm, 100 € fürs Vollbad
+- 2018-01-02 · https://youtu.be/98W60YgYYrU?t=266 · Eine Minute singen für 20 €
+- 2018-03-14 · https://youtu.be/mfL9SKugyqo?t=3358 · Ein Schluck pro Spende
+- 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=10753 · Frisbee-Wette 100 €
+- 2018-05-29 · https://youtu.be/fiau61aDQOI?t=78 · Helikopter-Wette 100 €
+- insgesamt über 25 Erwähnungen
+
+---
+
+## 3. Durchsagen, Stimmen, Sounds
+
+### Sprachdurchsagen über den Lautsprecher („Kassandra“)
+Seit März 2018 wird eine Spende mit Text über ein Formular auf der Homepage von einer Computerstimme („Frau/Fräulein Kassandra“, später auch „Veronika“) laut über die Bluetooth-Box auf Adams Schulter vorgelesen. Weil die Box die ersten Worte verschluckt, steht „Achtung“ davor. Ein Vorläufer: 2017 wurden Spendentexte am Laptop vorgelesen. Die ungefilterten Durchsagen führen zu Filtern und Pausen [kein Gag: Naziparolen und Hitlergruß werden gefiltert].
+- 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=2406 · Premiere: Formular und Computerstimme „Frau Kassandra“
+- 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=2732 · Erste vorgelesene Spende
+- 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=6366 · Mindestspende 2 € als „Schutzgebühr“
+- 2018-05-20 · https://youtu.be/3Bz2WAeyeXI?t=251 · „Achtung“ vor jeder Durchsage
+- 2018-05-01 · https://youtu.be/GxoBgkmQ68M?t=9663 · Bug: Durchsagen ungefiltert
+- 2018-06-25 · https://youtu.be/GRBA3CXbrhk?t=4764 · „Naziparolen für 8 Euro“ [kein Gag]
+- 2018-07-21 · https://youtu.be/6d8w-vcrk18?t=5598 · Hitlergruß wird gefiltert [kein Gag]
+- 2020-01-28 · https://youtu.be/TPQiP8jZ2Xo?t=140 · Durchsagen helfen bei den Kosten (2020)
+- insgesamt über 40 Erwähnungen (Durchsagen an Passanten, im Kaufhaus, ans Navi, ans Boot)
+
+### Preis der Durchsage (Entwicklung)
+Der Preis schwankt 2018 stark:
+
+| Zeitpunkt | Preis / Regel |
+|---|---|
+| März 2018 | Mindestens 2 € als „Schutzgebühr“ |
+| Mai 2018 | Box für ca. 2 € „käuflich“; Durchsagen „ab 2 €“ |
+| Juni 2018 | Wegen Missbrauch erst 6 €, dann 8,50 €, mit dem Versprechen „nächste Woche 2“; Kinderstimmen sind teurer lizenziert; Witzpreis 1,87 € |
+| 19.06.2018 | Chat-Vorschlag: ungefiltert 10 €, moderiert 2 € |
+| Juli 2018 | Zurück auf 3 €, sobald es den moderierten Modus gibt |
+| 2022+ | Twitch-Bits-TTS (z. B. 300 Bits = „Held des Tages“) |
+| 2023 | „kleine Box“ mit KI-Stimmen über Kanalpunkte und Subs |
+
+Belege:
+- 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=7283 · Durchsagen „käuflich für 2 €“
+- 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=216 · Stimmen ab 2 €
+- 2018-06-24 · https://youtu.be/SrPchdojOIc?t=641 · Preis 8,50 €
+- 2018-06-25 · https://youtu.be/GRBA3CXbrhk?t=8386 · Preis von 6 auf 8,50 €, nächste Woche wieder 2
+- 2018-06-25 · https://youtu.be/GRBA3CXbrhk?t=9307 · 1,87 €
+- 2018-06-19 · https://youtu.be/i18ttNga9wE?t=2474 · Chat-Vorschlag: ungefiltert 10 €, moderiert 2 €
+- 2018-07-21 · https://youtu.be/6d8w-vcrk18?t=5293 · Wieder 3 €, wenn der moderierte Modus kommt
+- 2023-01-22 · https://youtu.be/8JEVx0MEb7U?t=554 · 300 Bits = „Held des Tages“
+
+### Stimmenvielfalt der Box
+Auf die erste Computerstimme folgen schnell weitere:
+- englische Stimmen (April 2018)
+- Kinderstimmen „Kevin“ und „Lisa“ (Juni 2018)
+- etwa 80 Stimmen mit Akzenten und Animationen sowie Adams eigene Stimme (September 2018)
+- schottische (Oktober 2018) und österreichische Stimme (Dezember 2018)
+- Schweizerdeutsch (Juni 2019) und „Brüll-William“ (Juli 2019)
+
+2023 kommen KI-Stimmen dazu (auch eine KI-Alexa; „20 Minuten Material = Stimme“). Die Lizenzen kosten Geld, z. B. 99 Dollar im Monat für Clips.
+- 2018-04-12 · https://youtu.be/PWikA-k9R48?t=165 · Botschaften mit englischen Stimmen
+- 2018-06-24 · https://youtu.be/SrPchdojOIc?t=111 · Kinderstimmen Kevin und Lisa
+- 2018-09-13 · https://youtu.be/ds_lgZJZjbI?t=40 · Ca. 80 Stimmen, Kinder, Akzente, Animationen
+- 2018-09-13 · https://youtu.be/ds_lgZJZjbI?t=66 · Politiker-Parodiestimme [kein Gag: Politik]
+- 2018-09-22 · https://youtu.be/K-63iuFbHcc?t=6 · Eigene Adam-Stimme
+- 2018-10-16 · https://youtu.be/EKN2RsHfVj0?t=200 · Schottische Stimme
+- 2019-06-14 · https://youtu.be/DJvHJpLwkvs?t=116 · Schweizerdeutsche Stimmen
+- 2019-07-14 · https://youtu.be/w3pM--t_NQc?t=228 · Brüll-William
+- insgesamt 14 Erwähnungen (dazu 2018-12-04 · https://youtu.be/-h7CoEofYqk?t=419 österreichische Stimme, 2023-06-09 · https://youtu.be/bpzrwyqJ38g?t=634 KI-Alexa-TTS [Marke], 2023-10-02 · https://youtu.be/MxbZsz6V8Lo?t=1494 kleine Box mit KI-Stimmen)
+
+### Twitch-Sounds: Bits, Spendengeräusch, Soundalerts, Hypetrain
+In der Twitch-Ära lösen Bits Text-to-Speech aus, eingehende Spenden machen ein Geräusch, und über Soundalerts spielt der Chat für Kanalpunkte Sounds ab (Air-Horn, „Kasse“). Schon 2018 gab es einen Alarm-Sound bei größeren Spenden.
+- 2018-01-19 · https://youtu.be/2jat3eDIIN8?t=1408 · Alarm-Sound bei größeren Spenden (2018)
+- 2021-10-14 · https://youtu.be/yRfbcfxJWC4?t=230 · Spendengeräusch
+- 2022-04-14 · https://youtu.be/tuHA0o8rMTY?t=125 · TTS-Spende mit Bits
+- 2022-04-16 · https://youtu.be/O5l2BqdxN4k?t=330 · Bits-TTS auf dem Trödelmarkt
+- 2024-03-29 · https://youtu.be/Prc_B7Q2AHw?t=147 · Soundalerts: Knöpfe und TTS gegen Kanalpunkte [kein Gag: Werbung]
+- 2024-03-29 · https://youtu.be/Prc_B7Q2AHw?t=788 · Der Chat spielt dem DJ das Air-Horn ab
+- 2025-03-07 · https://youtu.be/5WrMvEulhHk?t=1729 · „Wir sind Level 11 im Hypetrain“, Adam muss tanzen
+- 2026-02-05 · https://youtu.be/HZXryfBKSO8?t=52 · Idee: Bits lassen eine Murmel rollen
+
+---
+
+## 4. Technik und Regie
+
+### Regie und „Sprachstudio“: Knopf im Ohr
+Seit dem 23. März 2017 trägt Adam einen Knopf im Ohr. Die Regie (anfangs CF, „Sprachstudio“ in Hamburg) liest ihm den Chat vor und gibt Anweisungen, manchmal „wirre“. Im Mai 2018 erklärt er das Regie-Setup: API, Stadtspenden-Tabelle, Admin-Chat. Die Regie bannt Trolls und meldet Stream-Tipps, wenn der Alarm kaputt ist. Später entscheiden Regie und Chat auch, ob eine Aufgabe zählt.
+- 2017-03-21 · https://youtu.be/iPUmC-Zl2oE?t=32 · Der Chat wird vorgelesen
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=118 · Full HD und Regie im Ohr
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=10765 · Die Regie bannt einen Troll
+- 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=186 · Wirre Anweisungen über den Knopf im Ohr
+- 2017-08-13 · https://youtu.be/M79r0QA5ZJU?t=6632 · „Sprachstudio“ = Sprachausgabe am PC
+- 2018-03-20 · https://youtu.be/lO2fVi53ztY?t=50 · Knopf im Ohr, Sprachstudio in Hamburg
+- 2018-05-02 · https://youtu.be/TaCnWAZNG8k?t=40 · Regie-Setup: API, Tabelle (2018-05-02 · https://youtu.be/TaCnWAZNG8k?t=66), Admin-Chat (2018-05-02 · https://youtu.be/TaCnWAZNG8k?t=114)
+- 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=8866 · Making-of: Sprachstudio seit dem 23. März 2017
+- insgesamt 12 Erwähnungen
+
+### Übertragungstechnik: Modems, Full HD, Streaming-Box
+- 2017: Stream mit „Full HD“ über eine Streaming-Box (Opera-Browser, OBS).
+- 2018: mehrere LTE-Verträge.
+- 2021: 15 Modems für den ferngesteuerten Tesla (mit Schutz gegen Cyber-DoS).
+- 2024: 14 Modems mit 4G/5G plus Schiffs-WLAN bei Kreuzfahrt-Streams.
+- 2023: parallele Hochkant-Streams für TikTok/Instagram mit zweiter Regie (vier Streams gleichzeitig).
+
+Stream-Aufzeichnungen laufen mit synchronem Chat.
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=118 · Full HD und Regie
+- 2018-05-02 · https://youtu.be/TaCnWAZNG8k?t=73 · Opera-Browser, Streaming-Box, OBS
+- 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=5675 · Datenverträge: Vodafone 42 GB, T-Mobile 12 GB
+- 2021-11-14 · https://youtu.be/Yvqz_c9Wwtg?t=33 · 15 Modems, Cyber-DoS
+- 2023-08-01 · https://youtu.be/Te9kVD0Xcw4?t=38 · Hochkant für TikTok/Insta parallel, zweite Regie, vier Streams
+- 2024-05-30 · https://youtu.be/TDqd2fxMuJs?t=41 · 14 Modems mit 4G/5G plus Schiffs-WLAN
+- 2018-01-21 · https://youtu.be/Z-eX-SwT8Is?t=91 · Chat synchron auf der Aufzeichnung
+- 2024-08-10 · https://youtu.be/hA0KKxJvyhM?t=379 · „Wir sind wieder zu professionell“: Mit Kameramann darf nicht gefilmt werden, also streamt Adam mit dem Handy
+
+### Navi und Tesla fernsteuern
+Der Chat steuert Adams Weg. Auf der Live-Tour 2017 bestimmt er die Richtung („Fernsteuerung“). 2018 kommen Navi-Befehle per Durchsage, die wörtlich genommen werden („Kontrastprogramm“), dazu ein ferngesteuertes Car2Go. Im März 2021 wird ein Wagen über ein Zielfeld ferngesteuert, ab Juni 2021 der Bordcomputer und das Navi. Im Juli 2021 folgt „Tesla ferngesteuert“ auf Twitch: Zuschauer stellen das Navi-Ziel um.
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=280 · Der Chat bestimmt die Richtung (Frühform des Navis)
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=10536 · „Fernsteuerung“
+- 2018-05-02 · https://youtu.be/TaCnWAZNG8k?t=233 · Car2Go fernsteuern
+- 2018-07-21 · https://youtu.be/6d8w-vcrk18?t=2306 · Navi-Befehle werden wörtlich genommen („Kontrastprogramm“)
+- 2021-03-24 · https://youtu.be/Gm4Esnbc5Uo?t=0 · Wagen fernsteuern über ein Zielfeld (Ronneburg)
+- 2021-06-10 · https://youtu.be/YUT22t-VCOg?t=39 · Bordcomputer und Navi fernsteuern, „letzte Monate rege“
+- 2021-07-30 · https://youtu.be/rOg_4XE_da4?t=0 · Tesla ferngesteuert über Twitch-Navi
+- 2021-07-30 · https://youtu.be/rOg_4XE_da4?t=58 · Navi-Ziel umgestellt auf Schanzenstraße 22 („Schlag den Star“)
+- insgesamt 11 Erwähnungen (dazu 2021-11-14 · https://youtu.be/Yvqz_c9Wwtg?t=42 Navi-Ziel)
+
+### GPS-„Live-Stalking“
+Ab Mai 2017 zeigt skylinetv.live Adams Live-Position per GPS (Glympse), damit Zuschauer vor Ort dazukommen können. Adam nennt das „Live-Stalking“, später gibt es eine „Stalking-Karte“.
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=5412 · GPS-Live-Position auf skylinetv.live
+- 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=10791 · Glympse
+- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=11989 · GPS-Tracking läuft weiter
+- 2017-08-03 · https://youtu.be/pybrIitrUk8?t=7510 · „Live stalken“
+- 2017-09-22 · https://youtu.be/CwcATwClfWg?t=901 · Stalking-Karte
+- 2018-01-23 · https://youtu.be/UpscqyLN138?t=6729 · Livestalking
+- 2018-02-20 · https://youtu.be/yrzjiFv1ucU?t=3082 · GPS
+
+### Universalfernbedienung
+Mit einer Universalfernbedienung schaltet Adam fremde Fernseher in Schaufenstern und Museen um, 2018 zum Beispiel im Gutenberg-Museum. 2022 sucht er an einem Schaufenster-TV den passenden Code und spielt seinen Stream darauf ab.
+- 2018-04-12 · https://youtu.be/bdOKRYb-va4?t=1089 · Universalfernbedienung
+- 2018-04-20 · https://youtu.be/00_TUR7pJ64?t=597 · Fernbedienung mit griechischer Anzeige
+- 2018-05-01 · https://youtu.be/aYZgTYqSG70?t=828 · Gutenberg-Museum, Hotspot „SkylineTV_2“ [kein Gag: Erwachseneninhalt]
+- 2022-03-25 · https://youtu.be/80jJ5wVKZ_c?t=199 · Code-Suche
+- 2022-03-25 · https://youtu.be/80jJ5wVKZ_c?t=698 · Stream läuft auf dem Schaufenster-TV
+
+### Nightbot, Chat-Regeln und Moderation
+Ab 2017 moderiert ein Bot den Chat (Nightbot und Streamtip-Bot mit Spamfilter; „Darmstadt“ scheitert am Filter wegen „Darm“). Das Chat-Regelwerk vom August 2017 sieht gelbe und rote Verwarnungen vor; bei Hakenkreuzen gibt es sofort einen Bann. Weitere Regeln: keine Witze über den Ort, und der Chat soll still sein, wenn Konzentration gebraucht wird.
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=474 · Nightbot
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=10025 · Bot mit Spamfilter
+- 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=10993 · „Darmstadt“ hängt im Filter fest
+- 2017-08-31 · https://youtu.be/-o6f2Zr1xNM?t=590 · Chat-Regelwerk mit gelben und roten Verwarnungen
+- 2017-08-31 · https://youtu.be/-o6f2Zr1xNM?t=2726 · Mehrere Chancen, aber bei Hakenkreuz sofort raus [kein Gag]
+- 2018-03-11 · https://youtu.be/fssRLdvwYOA?t=37 · Chat-Regel: keine Witze über den Ort
+- 2018-01-23 · https://youtu.be/UpscqyLN138?t=9954 · Grundkonfiguration des Nightbots
+- 2023-11-20 · https://youtu.be/ms02yf1GnKk?t=15 · „Chat ruhig, nicht schreien“ (2023)
+
+---
+
+## 5. Sendetermin und Rahmen
+
+### Sendetermin und Formatrahmen (Entwicklung)
+
+| Zeit | Termin und Rahmen |
+|---|---|
+| Jan./Feb. 2017 | Live-Tour mit wechselnden Zielen |
+| ab 21.03.2017 | Fester Termin: jeden Donnerstag 18–22 Uhr; Freitag 22 Uhr Aufzeichnung plus 10-Minuten-Best-of |
+| Mai 2017 | Zeitweise „18 bis 21 Uhr“ genannt |
+| 2017–2018 | Bonusstreams (z. B. Samstag 22:30, Social Eating) |
+| Juni 2018 | Vier Stunden auf Twitch und YouTube, 20-minütige Zusammenfassung |
+| Juli 2020 | Zusätzlich Schlaf-Streams samstags um 23 Uhr |
+| Februar 2021 | Samstags tagsüber, Push-Benachrichtigung per ICS und Telegram-Bot |
+| ab 2021 | Twitch-Kanal skylinetvlive |
+
+Belege:
+- 2017-03-21 · https://youtu.be/iPUmC-Zl2oE?t=0 · Fester Termin Donnerstag 18–22 Uhr
+- 2017-03-21 · https://youtu.be/iPUmC-Zl2oE?t=258 · Aufzeichnung plus 10-Minuten-Best-of am Freitag um 22 Uhr
+- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=9330 · „jeden Donnerstag 18 bis 21 Uhr“
+- 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=12532 · Bonusstream am Samstag um 22:30
+- 2018-05-01 · https://youtu.be/SEtlRc4L1Oo?t=542 · Trailer: „seit über einem Jahr jeden Donnerstag“
+- 2018-06-12 · https://youtu.be/hwIbo9D8WAI?t=31 · Vier Stunden Twitch und YouTube, 20-minütige Zusammenfassung
+- 2020-07-10 · https://youtu.be/zgxmrvG9Q5Q?t=62 · Schlaf-Streams am Samstag um 23 Uhr
+- 2021-02-05 · https://youtu.be/WEuggo31JQY?t=88 · Samstags tagsüber, ICS und Telegram-Bot
+- insgesamt 15 Erwähnungen (dazu Beschreibung 2021-05-17 · https://youtu.be/EuKB80FoAXM: Twitch skylinetvlive)
+
+### Begrüßung „Party People“
+„Party People“ ist von 2017 bis heute die Standard-Anrede, oft mit der aktuellen Zuschauerzahl („Hallo liebe 128 Party People“). Neue Formate werden ebenfalls so eröffnet („Party People, herzlich willkommen bei Quiztaxi“).
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=3337 · „Party People“ (Januar 2017)
+- 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=2626 · „Hallo liebe 128 Party People“
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=6761 · „Hallo 120 Leute“
+- 2024-04-25 · https://youtu.be/4Fkmi5RofwM?t=1 · „Party People!“
+- 2024-05-10 · https://youtu.be/p7tEgGT_PJ0?t=0 · Standard-Begrüßung
+- 2024-12-12 · https://youtu.be/VGor_yKgVxs?t=32 · „Party People, herzlich willkommen zu Lieblingsstück“
+- 2025-04-05 · https://youtu.be/IVH_07Yz3CE?t=0 · „… herzlich willkommen bei Quiztaxi“
+- 2025-04-13 · https://youtu.be/yVze3D9XdtA?t=1199 · Verabschiedung: „Party People, vielen Dank fürs Möglichmachen“
+
+### VIP-Bereich und Standard-Outro
+Schon früh gibt es VIP/Premium mit zweiter Kamera (laut Beschreibung). 2021 gibt es exklusive Making-ofs für VIPs. Im August 2022 startet skylinetv.live/vip für Streams, die nicht Twitch-konform sind (z. B. aus dem FSK-18-Bereich). Ab 2024 endet fast jeder Stream mit demselben Satz: „Als VIP auf skylinetv.live genießt du Zugriff auf alle Stream-Aufzeichnungen der Vergangenheit, auch auf diesen Stream.“ 2026 kommt der mitlaufende Chat dazu.
+- 2015-10-01 · https://youtu.be/gC2jEAu5Mo4 · Beschreibung: VIP/Premium mit zweiter Kamera
+- 2021-05-17 · https://youtu.be/EuKB80FoAXM · Beschreibung: VIP mit exklusiven Making-ofs
+- 2022-08-12 · https://youtu.be/RGOHCQ-RCEI?t=3 · VIP-Stream auf skylinetv.live/vip, weil nicht Twitch-konform
+- 2024-07-08 · https://youtu.be/j9L6xqmoIOM?t=1485 · VIP-Stream um 18:30 Uhr aus dem FSK-18-Bereich
+- 2024-04-21 · https://youtu.be/GXPLNB7VssQ?t=1951 · Standard-Outro „Als VIP auf skylinetv.live …“
+- 2025-03-07 · https://youtu.be/5WrMvEulhHk?t=2416 · Standard-Outro
+- 2025-06-01 · https://youtu.be/scseaZ5VoeQ?t=1850 · Standard-Outro
+- 2026-03-19 · https://youtu.be/1id6oxNrd5k?t=1252 · VIP: alle Aufzeichnungen mit mitlaufendem Chat
+- insgesamt über 30 Erwähnungen (Standard-Outro in fast allen Streams 2024–2026)
+
+### Aufzeichnungen, Wiki und Highlights
+- 2017: Highlight-Fassungen mit Off-Sprecher; die Zusammenfassung erscheint Freitag um 22 Uhr, dazu ein Rohschnitt.
+- 2018: Aufzeichnungen mit Chat, und zu jedem Stream ein Wiki-Artikel. Regel: Immer nur ein Zuschauer schreibt gleichzeitig.
+- 2021–2022: wöchentliche Clip-Compilations.
+- 2023: neues Format „Liebes Tagebuch“, „bei dem der Chef noch selbst schneidet“.
+- 2017-03-25 · https://youtu.be/_A-5RB2Xbgo?t=0 · Off-Sprecher-Format für Highlights
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=1546 · Freitag 22 Uhr Zusammenfassung und Rohschnitt
+- 2018-03-08 · https://youtu.be/NCXEO4sbsfk · Beschreibung: Aufzeichnungen mit Chat, Wiki-Artikel pro Stream
+- 2018-06-12 · https://youtu.be/hwIbo9D8WAI?t=6584 · Wiki-Regel: nur ein Zuschauer gleichzeitig
+- 2021-09-30 · https://youtu.be/elpaet-AfqA · Beschreibung: Clip-Compilation
+- 2022-05-10 · https://youtu.be/umCEly-B8Qg?t=928 · Clips wieder als Compilation
+- 2023-08-20 · https://youtu.be/szUfE6uucqg?t=0 · „Liebes Tagebuch“
+
+### Schlaf-, Bonus- und Sonderstreams
+Neben den regulären Shows gibt es zusätzliche Streams:
+- Bonusstreams 2017 (Social Eating, vier Big Macs für 20 €)
+- Talk- und Anruf-Abende statt einer Stadt
+- Zuschauertreffen und ein Neujahrstreffen
+- Schlaf-Streams in der Corona-Zeit 2020
+
+Ab 2024 kommt der jährliche „Weihnachtsmarkt-Marathon“ dazu.
+- 2017-07-06 · https://youtu.be/wJGwctgE_lU · Beschreibung: Bonusstream Social Eating
+- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=11960 · Big-Mac-Bonusstream für 20 €
+- 2017-12-02 · https://youtu.be/uBEI3SSfbCA · Beschreibung: Talk-Abend statt Stadt, Anruf-Format
+- 2018-10-24 · https://youtu.be/IiaUppeq5as?t=518 · Neujahrstreffen am 3.1.2019
+- 2019-05-24 · https://youtu.be/ja5iKCngI3M?t=16 · Zuschauertreffen in Gifhorn
+- 2020-07-10 · https://youtu.be/zgxmrvG9Q5Q?t=62 · Schlaf-Streams am Samstag um 23 Uhr
+- 2024-11-29 · https://youtu.be/hTPANuVQmSE?t=0 · Ankündigung „Weihnachtsmarkt-Marathon“ („früher, als euch lieb ist“)
+
+---
+
+## 6. Rituale und Spiele der Donnerstags-Shows (2017–2019)
+
+### Jackpot-Spiele
+2017 gibt es pro Show drei Jackpot-Spiele mit Passanten (Vier gewinnt, Kofferpacken, Tennisball in den Eimer, Kicker „Schlag den Raab“ …). Gewinnt Adam, steigt der Jackpot um 10 €; der Passant kann nichts verlieren. Am 29.04.2017 verliert Adam nach sechs Siegen zum ersten Mal und muss 70 € auszahlen. Anschließend wird diskutiert, ob der Jackpot wieder bei 10 € beginnt. Rückblickend 2018 heißt es: In Reihen gingen damals 80 € verloren. Die Angaben widersprechen sich also: 70 € (2017) gegen 80 € (2018 erinnert).
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=5421 · Jackpot-Spiele: +10 € pro Sieg, „1 Million“
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=462 · Drei Jackpot-Spiele, Geldautomat, „Schwarmintelligenz“
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=4231 · Der Spieler kann nichts verlieren, +10 €
+- 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=1367 · Regeln: drei Spiele pro Sendung, +10 €, bei einer Niederlage ist der Jackpot weg; heute 30 €
+- 2017-04-07 · https://youtu.be/w1QhkSRIuxc?t=215 · Nach drei gewonnenen Spielen geht der Jackpot in den nächsten Donnerstag
+- 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=4612 · Tennisball in den Eimer: Adam verliert erstmals 70 € nach sechs Siegen
+- 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=5080 · Debatte: Jackpot wieder bei 10 € starten?
+- 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=1288 · Rückblick: In Reihen gingen damals 80 € verloren
+- insgesamt 18 Erwähnungen
+
+### Feuerwerk bei 100 Zuschauern und andere Meilensteine
+Ab Februar 2017 gilt: Bei 100 Live-Zuschauern zündet Adam Feuerwerk oder Böller. Am 01.02.2017 ist es bei 105 Zuschauern zum ersten Mal so weit. Weil dabei einmal fast „ein Ohr abgeflogen“ wäre, gibt es ab Mai 2017 Wunderkerzen statt Raketen; später wird die Schwelle angehoben (135, 150 Zuschauer). Weitere Meilensteine:
+- 1000 Abonnenten (22.04.2017)
+- 2000 Abos, gefeiert mit Holi-Pulver (August 2017)
+- 300 Zuschauer Rekord (13.08.2017) und eine Rekordfeier mit 238 Zuschauern (September 2017)
+
+In der Twitch-Ära nennt Adam 5000–6600 Live-Zuschauer („Zuschauerflex“).
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=624 · Feuerwerk bei 100 Zuschauern
+- 2017-02-01 · https://youtu.be/UOBSMzpMcIM?t=9531 · Feuerwerk gezündet bei 105 Zuschauern
+- 2017-05-14 · https://youtu.be/DzLLyDbcqIA?t=2290 · Bei 100 Zuschauern Wunderkerzen statt Raketen („Ohr abgeflogen“)
+- 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=453 · Böller bei 100, dann 135/140 (2017-07-25 · https://youtu.be/XPobwL75B_Q?t=1770), 150 (2017-07-25 · https://youtu.be/XPobwL75B_Q?t=3119)
+- 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=2444 · 1000 Abonnenten erreicht
+- 2017-08-02 · https://youtu.be/z7IzBZJT8Yg?t=291 · Holi zu 2000 Abos
+- 2017-08-13 · https://youtu.be/M79r0QA5ZJU?t=13694 · Rekord mit 300 Zuschauern
+- 2024-04-21 · https://youtu.be/GXPLNB7VssQ?t=500 · „Zuschauerflex“: ca. 6600 live
+- insgesamt 16 Erwähnungen
+
+### Standardfragen an Passanten
+In fast jeder Stadt stellt Adam die gleichen Pflichtfragen:
+- Gibt es hier einen Ringtennisverein? (Siegen wird zur „Ringtennis-Welthauptstadt“)
+- Gibt es ein Kolonialdenkmal?
+- Welche Farbe hat die Sparkasse?
+- Fahren hier Busse, gab es Unfälle?
+- „Magst du gerne Äpfel?“ (nach eigener Aussage aus dem KiKA übernommen)
+
+Ab 2023 kommen die „Umfragefrage des Tages“ und die Frage nach der Toilettensituation dazu.
+- 2017-04-16 · https://youtu.be/raFqj8-ygZ0?t=425 · Pflichtfragen: Ringtennisverein und Kolonialdenkmal
+- 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=6351 · Standardfragen: Ringtennis, Busse, Kolonialdenkmal, Äpfel, Sparkassenfarbe
+- 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=7034 · 37 € für Siegen, die „Ringtennis-Welthauptstadt“
+- 2017-04-29 · https://youtu.be/DpMZB71JMDM?t=853 · Standardfragen an eine Bäckerin, Sparkassenfarbe
+- 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=2344 · Sparkassenfarben als Running Gag
+- 2017-07-25 · https://youtu.be/XPobwL75B_Q?t=977 · Busse, Ringtennis, „Ist das Licht dabei?“
+- 2017-10-08 · https://youtu.be/tsrvTDiWvLI?t=11163 · Tennisverein, Straßenbahn
+- 2023-07-06 · https://youtu.be/zjr7m1sXgDo?t=245 · „Magst du gerne Äpfel?“ stammt aus dem KiKA
+- insgesamt 14 Erwähnungen
+
+### Start am Hauptbahnhof, Guides vor Ort
+Ein Stream beginnt „traditionell“ am Hauptbahnhof. Ab Folge 2 begleitet ein lokaler Guide aus der Zuschauerschaft (zunächst bei SkylineTV, ab 2017 im Live-Format). Ab 2017 bewirbt man sich über eine Liste auf der Spendenseite. Die Regeln:
+- höchstens drei Leute
+- später nur ein Guide, der sich vorher anmeldet
+- 2019 formal „drei Guide-Regeln“
+- 2015-05-12 · https://youtu.be/5LuiPJK5fo4?t=289 · Lokaler Guide in jeder Folge ab Folge 2
+- 2017-07-29 · https://youtu.be/th6np8QXaNY?t=759 · Guides auf der Spendenseite
+- 2017-08-23 · https://youtu.be/dlHhuuqDtjI?t=5093 · Höchstens drei Leute als Guides
+- 2018-05-01 · https://youtu.be/GxoBgkmQ68M?t=10893 · Guide-Regel: ein einziger Guide, vorher anmelden
+- 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=68 · Start am Hauptbahnhof als Tradition
+- 2018-05-20 · https://youtu.be/3Bz2WAeyeXI?t=32 · „traditionell“ am Bahnhof
+- 2018-09-22 · https://youtu.be/K-63iuFbHcc?t=14 · Ein-Guide-Regel wurde missachtet
+- 2019-06-18 · https://youtu.be/l0wdWS7X-gU?t=25 · Ein-Guide-Regel, drei Guide-Regeln
+
+### Full-HD-Hymne
+Seit März 2018 läuft die „Full-HD-Hymne“ als Erkennungsmusik der Shows, u. a. in Melle und als Abschlussmusik. Daraus entsteht die „Full-HD-Stiftung“ für ein Gemeinschaftsbild.
+- 2018-03-20 · https://youtu.be/lO2fVi53ztY?t=13934 · Full-HD-Hymne
+- 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=1354 · Full-HD-Hymne
+- 2018-04-01 · https://youtu.be/Lj-wsEu6bNQ?t=287 · Full-HD-Hymne in Melle
+- 2018-09-13 · https://youtu.be/4hRfJtky5UQ?t=161 · Gemeinschaftsbild der „Full-HD-Stiftung“
+
+### „Der Boden ist Lava“
+Das Kinderspiel taucht ab 2017 immer wieder auf: Adam darf den Boden nicht berühren, 2022 gibt es sogar die Variante „Das Boot ist Lava“.
+- 2017-06-04 · https://youtu.be/Ki-YHZHriUw?t=847 · „Der Boden ist Lava“
+- 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=1937 · Lava
+- 2018-06-24 · https://youtu.be/SrPchdojOIc?t=92 · Lava
+- 2022-04-19 · https://youtu.be/WR8rOduG4tA?t=565 · „Das Boot ist Lava“
+
+### Souvenirs: Magnet, Münzpresse, Stromkasten der Woche
+Ab 2018 kauft Adam in jeder Stadt einen Magneten und prägt Münzen in der Münzpresse („in jeder Stadt“). Er kürt auch den „Stromkasten der Woche“.
+- 2018-05-01 · https://youtu.be/RaxZ46YXOaU?t=7407 · Münzpresse „in jeder Stadt“
+- 2018-09-13 · https://youtu.be/4hRfJtky5UQ?t=56 · Magnet aus jeder Stadt
+- 2018-09-13 · https://youtu.be/4hRfJtky5UQ?t=444 · Stromkasten der Woche
+- 2018-10-16 · https://youtu.be/EKN2RsHfVj0?t=514 · Magnet
+- 2020-01-08 · https://youtu.be/9Wi3KmwuPUA?t=139 · Magnete in Vilnius und Riga
+- 2023-08-15 · https://youtu.be/01MnQ0igURQ?t=119 · Souvenir-Challenge (2023)
+
+### Tippspiele: Taxipreis, Pizza-Lieferzeit, Einkaufssumme
+Der Chat schätzt Taxipreise, Pizza-Lieferzeiten oder Einkaufssummen. 2018 gibt es als Preis „Tombola-Ramsch“.
+- 2017-05-28 · https://youtu.be/EDj1s8gKIN8?t=3768 · Taxipreis schätzen
+- 2017-12-24 · https://youtu.be/H-UyQWIEqDo?t=415 · Tippspiel zur Pizza-Lieferzeit
+- 2018-06-19 · https://youtu.be/dETFBlka8cc?t=868 · Taxi-Tippspiel 25,30 €
+- 2018-06-19 · https://youtu.be/i18ttNga9wE?t=7543 · Taxi-Tippspiel 23,25 €, „Tombola-Ramsch“ als Preis
+- 2025-06-05 · https://youtu.be/-aQL1RtnzYk?t=320 · Einkaufssumme tippen: 380 € getippt, 270 € tatsächlich
+
+### Versteckte-Kamera-Rollen per Abstimmung (2015–2017)
+Schon zur YouTube-Zeit stimmen die Zuschauer ab, welche Rolle Adam bei versteckter Kamera spielt (Rastermann oder Technomann, Frühstücker oder Zeitreisender). Im Januar 2017 werden die Gewinner von 2016 gekürt: Frühstücker, Kistenträger, Technoparty-Typ.
+- 2015-09-16 · https://youtu.be/sm9oJbms3vQ?t=2976 · Rastermann oder Technomann
+- 2016-05-28 · https://youtu.be/YZihvspMOrk?t=2424 · Frühstücker oder Zeitreisender
+- 2017-01-24 · https://youtu.be/ooln78a8Hw0?t=4092 · Gewinner 2016: Frühstücker, Kistenträger, Technoparty-Typ
+
+### Impro-Spiele und „Fakten“-Rubriken
+2017 spielt Adam Impro-Spiele nach einer 15-seitigen PDF bzw. einem Spielbuch, aus dem der Chat die Nummer wählt („Ja genau“, „Nur Fragen“). Dazu kommen Fakten-Rubriken: „Faktencheck“ (2014), eine Fakten-Challenge mit 15/15 und „20 Fakten“ über eine Stadt mit eigener Datenbank.
+- 2014-11-25 · https://youtu.be/EjWo2ABRBrI?t=32 · Rubrik „Faktencheck“ (2014)
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=3672 · Impro „Ja genau“ aus einer 15-seitigen PDF
+- 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=4478 · Impro „Nur Fragen“
+- 2017-03-31 · https://youtu.be/jxYlIGuXPlo?t=10156 · Impro-Spielbuch, der Chat wählt die Nummer
+- 2017-09-22 · https://youtu.be/CwcATwClfWg?t=202 · Fakten-Challenge 15/15
+- 2017-09-22 · https://youtu.be/Ug-_17YMpTw?t=21 · Fakten-Datenbank
+- 2017-12-02 · https://youtu.be/7eHTOjdFKI0?t=36 · 20 Fakten über Berchtesgaden
+- 2017-08-13 · https://youtu.be/M79r0QA5ZJU?t=2419 · Wissensquiz [kein Gag: Politikfragen]
+
+---
+
+## 7. Spiele und Rituale der Twitch-Ära (2021–2026)
+
+### Mystery-Box / „Scam-Betrugstüte“
+Ein Running Format seit 2022: Auf Messen kauft Adam die teuerste Surprise Bag oder Mystery Box und bewertet live, ob sie „Scam“ ist (z. B. „Scam-Skala von 0 bis 10: drei oder vier“). Die Preise reichen von 20 € bis 120 €, in der Schweiz 35–150 Franken. Seine Faustregeln: „Man bezahlt halt vor allem für die Überraschung“ und „40 % Aufpreis für die Überraschung“. Den Inhalt verschenkt er meist. Das Wort „Scam“ überträgt er auf Automaten, Busse („Scambus-Tour“) und Spielhallen.
+- 2022-08-30 · https://youtu.be/yx7f3nEqOGQ?t=962 · Mystery-Box für 40 €, „kein Betrug, Chat“
+- 2022-10-23 · https://youtu.be/kGGewwvJBLs?t=1246 · Tüte für 150 Franken
+- 2022-11-09 · https://youtu.be/v5Zmh-mwekU?t=544 · Scam-Betrugstüten in Japan
+- 2023-08-31 · https://youtu.be/-3HImjquuss?t=1154 · 55-€-Box: „Scam-Skala von 0 bis 10: drei oder vier“
+- 2023-10-23 · https://youtu.be/x76mW1qgVns?t=266 · Running Format: die teuerste Box einer Messe; Regel „nichts über 500 Franken“ (2023-10-23 · https://youtu.be/x76mW1qgVns?t=306)
+- 2024-09-10 · https://youtu.be/SVFe344yKxM?t=1171 · Surprise-Bag für 29 €, „lustigste Tüte der Messe“
+- 2024-09-12 · https://youtu.be/dxQ0-CeHdpg?t=994 · Lucky Bag für 100 €: „40 % Aufpreis – es ist ein Erlebnis“
+- 2026-02-19 · https://youtu.be/H8FS-SJu4rQ?t=15 · Retouren-Mystery-Tüten ab 20 € (2026)
+- insgesamt über 20 Erwähnungen (dazu 2022-11-12 · https://youtu.be/KnjQ5gSVLlI?t=373 Mini-Scam-Betrugsautomaten, 2024-02-22 · https://youtu.be/SCftwqZKT1U?t=90 „Scam-Betrugs-Automat“, 2024-01-23 · https://youtu.be/ci4FQHyDId4?t=7 „Scambus-Tour als große Institution unserer Liveshows“)
+
+### Der eigene „Scambetrugsstand“
+Aus dem Running Gag wird ein eigenes Produkt: Auf Messen betreibt Adam einen eigenen Stand mit selbst gepackten Tüten in den Größen klein, mittel und groß.
+- 2024: große Tüte 45 €, eine pro Person; nur Kartenzahlung, und das Terminal scheitert dauernd. Zu jedem Gegenstand erzählt er die Geschichte aus dem Stream.
+- 2025: „Pole Position“, kleine Tüte 20 €, und das passende Stream-Video wird eingeblendet.
+- 2023-10-23 · https://youtu.be/x76mW1qgVns?t=541 · Ankündigung: „bald auch im Shop: Adam-Surprise-Boxen, Wert 200 €“
+- 2024-04-14 · https://youtu.be/jKAoJwmRK3o?t=8 · Eigener Stand, große Tüte 45 €, Kartenterminal scheitert
+- 2024-04-14 · https://youtu.be/jKAoJwmRK3o?t=53 · Zu jedem Gegenstand eine Geschichte aus dem Stream
+- 2025-10-23 · https://youtu.be/qprz8VpPekI?t=0 · Stand 2025 mit „Pole Position“
+- 2025-10-23 · https://youtu.be/qprz8VpPekI?t=91 · „Ich hab doch nur 20 € bezahlt. Warum kommt da noch so viel raus? – Das ist der Scam dabei.“
+- 2025-10-23 · https://youtu.be/qprz8VpPekI?t=1350 · Die letzte Tüte bekommt, wer das ältere Handy hat
+
+### Kanalpunkte-Wetten
+In Twitch-Streams wettet der Chat mit Kanalpunkten auf Adams Erfolg, etwa beim Greifautomaten, bei Rennen, bei der Frage, ob ein Automat einen zerknitterten Schein nimmt, oder beim Einpacken in 90 Sekunden. Adam bedankt sich bei allen, „die Kanalpunkte auf mich gesetzt haben“.
+- 2022-10-15 · https://youtu.be/Sj7YzOXpNjc?t=1768 · 10.000 Kanalpunkte für eine Ess-Pause (2022)
+- 2024-03-24 · https://youtu.be/d4tPwPF9q9k?t=1169 · Wette, ob er am Greifautomaten etwas zieht; danach die zweite Wette (2024-03-24 · https://youtu.be/d4tPwPF9q9k?t=1241)
+- 2024-05-01 · https://youtu.be/0V_p1Y-0-hQ?t=1644 · „Danke an alle, die Kanalpunkte auf mich gesetzt haben“
+- 2024-05-14 · https://youtu.be/rLplHgzMCDk?t=659 · Wette, ob Annika aufs Forschungsschiff kommt
+- 2024-06-17 · https://youtu.be/qiWidVrKN8c?t=344 · Nimmt der Automat den zerknitterten Schein?
+- 2024-08-29 · https://youtu.be/gnnqAqx1kZc?t=250 · Wette auf die „Five Jobs“-Challenge
+- 2024-11-29 · https://youtu.be/hTPANuVQmSE?t=985 · Wette war drei Minuten vorher abgelaufen
+- 2025-01-16 · https://youtu.be/yuyxIz-n-ik?t=1273 · Alles in 90 Sekunden zurück in die Tüten
+- insgesamt 11 Erwähnungen
+
+### Chat-Abstimmungen: „Eins in den Chat“
+Der Chat entscheidet laufend mit: Umfragen in Prozent (z. B. 64 % Linksverkehr, 53 % Dinopark) und Abstimmungen per „1 in den Chat“ oder „eins für ja, zwei für nein“. So wird über Mützen, Getränke, Bubble Tea, Ziele und Bewerbungen bei „Dein Super Stream“ abgestimmt. Schon 2017 bestimmt der Chat Einkäufe (Birne, Pizza).
+- 2017-01-23 · https://youtu.be/sczCF5oOubM?t=1024 · Der Chat bestimmt einen Kauf (Birne, 2017)
+- 2018-03-27 · https://youtu.be/lwxJ23KDycI?t=272 · Mützen-Abstimmung „Panda“
+- 2018-06-29 · https://youtu.be/Kw387jcei5E?t=77 · Umfrage: 64 % Linksverkehr
+- 2022-10-23 · https://youtu.be/kGGewwvJBLs?t=402 · Der Chat entscheidet über Bubble Tea
+- 2024-06-17 · https://youtu.be/qiWidVrKN8c?t=612 · Umfrage: 53 % Dinopark
+- 2025-03-25 · https://youtu.be/t0DozIeITSU?t=749 · „Eins in den Chat, wenn wir drüber reden können, zwei, wenn ihr mich trollen wollt“
+- 2025-04-12 · https://youtu.be/AwuLCNC75Bk?t=0 · „Eins für ja, zwei für nein“ bei den Castings
+- 2025-12-09 · https://youtu.be/fdNcPGvbTWA?t=358 · „Eins in den Chat, wenn ihr glaubt, Adam schafft es hoch“
+- insgesamt über 25 Erwähnungen
+
+### Mitleidskauf
+Ein Chat-Ritual seit Dezember 2022: In leeren Läden oder an leeren Ständen schreibt der Chat „Mitleidskauf“, und Adam soll aus Mitleid etwas kaufen. Es gibt sogar eine „Mitleidskauf-Regel“ mit 5 €. 2024 erklärt Adam: „Deshalb höre ich nicht mehr drauf, wenn ihr Mitleidskauf schreibt.“
+- 2022-12-07 · https://youtu.be/rJJsTw6PGz8?t=256 · Mitleidskauf
+- 2022-12-07 · https://youtu.be/rJJsTw6PGz8?t=628 · Ladenhüter
+- 2022-12-19 · https://youtu.be/ynuKJTaPL-g?t=438 · Mitleidskauf-Regel 5 €
+- 2024-03-02 · https://youtu.be/7Gos6aPOktI?t=987 · Kauft Verlosungssachen bei leeren Ständen
+- 2024-04-01 · https://youtu.be/72rvW29AtHM?t=538 · Mitleidskauf, am Ende „höre ich nicht mehr drauf“
+
+### Tombola, Lose und Glücksräder an Ständen
+„Halt mich weg von der Tombola, ich mache immer Tombola.“ Auf Messen, Märkten und Volksfesten dreht Adam an jedem Glücksrad und kauft Lose, oft für den guten Zweck (70 Lose = 140 € als Spende; Tombola für Wohnungslose). Er hofft dabei oft, nichts Sperriges zu gewinnen.
+- 2023-07-09 · https://youtu.be/c5ParSIlrFY?t=264 · „jede Tombola“
+- 2023-12-08 · https://youtu.be/Rk8wBt3yK2A?t=889 · 70 Lose für 140 € als Spende
+- 2024-04-14 · https://youtu.be/jKAoJwmRK3o?t=1552 · Dreht 20-mal und öfter, um „Orange“ für das Witzebuch zu treffen
+- 2024-06-22 · https://youtu.be/3H5WEmxqjsU?t=115 · „Halt mich weg von der Tombola“
+- 2024-09-28 · https://youtu.be/gK0q0L6rGmc?t=121 · Gratis-Spin, „exklusiv beim Stream mit tausenden Zuschauern“
+- 2024-10-23 · https://youtu.be/hhPOoKabqu0?t=610 · Tombola für die Weihnachtsfeier für Wohnungslose in Hannover
+- 2025-02-26 · https://youtu.be/NvhLmC7ekZk?t=994 · „Einer der besten Glücksradgewinne“ (Hundesnacks)
+- 2025-07-31 · https://youtu.be/pgo5rmDcsbI?t=1638 · Hofft, kein „Riesenferkel durch Hamburg tragen“ zu müssen
+- insgesamt über 20 Erwähnungen
+
+### „Besieg Adam“ / „Schlag den Adam“ / Duelle
+Seit 2018 gibt es ein Duell-Konzept nach dem Vorbild von „Schlag den Raab“ („Schlag den Adam“, mit Location). 2022 läuft daraus die Serie „Besieg Adam“ mit Minispielen (Folge 5). Später verweist Adam darauf („Besieg Adam Fußgängeredition“), und Passanten werden in Minispielen herausgefordert.
+- 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=11260 · Kicker-Jackpot „Schlag den Raab“ (2017)
+- 2018-06-12 · https://youtu.be/hwIbo9D8WAI?t=11709 · Konzept „Schlag den Adam“
+- 2018-06-25 · https://youtu.be/GRBA3CXbrhk?t=13257 · Location für „Schlag den Adam“
+- 2022-01-18 · https://youtu.be/pdYIRI0_Klg?t=16 · Duell mit Minispielen, Folge 5
+- 2024-04-14 · https://youtu.be/jKAoJwmRK3o?t=492 · „Besiege Adam“: Lola gibt einen Gewinn zurück
+- 2025-02-16 · https://youtu.be/G0QXAtFdkSM?t=47 · „Besieg Adam Fußgängeredition“
+
+### Format „5 Jobs“ / „Five Jobs“
+Fünf Aufgaben in 90 Minuten mit Timer, z. B. auf der Buchmesse: ein Buch signieren lassen, ein slowenisches Buch finden, zwei Goethe-Zitate von einer Person hören. Regie und Chat entscheiden, ob eine Aufgabe gilt, und der Chat kann gegen Adam wetten. 2023 kehrt das Format nach einer langen Pause zurück.
+- 2023-11-01 · https://youtu.be/er_-avMUSic · Beschreibung: nach langer Pause wieder gespielt
+- 2023-11-01 · https://youtu.be/er_-avMUSic?t=7 · Buchmesse: fünf Aufgaben, Wetten gegen Adam
+- 2023-11-01 · https://youtu.be/er_-avMUSic?t=222 · Goethe-Zitate
+- 2024-08-29 · https://youtu.be/gnnqAqx1kZc?t=170 · „Five Jobs“ mit Timer, Regie und Chat entscheiden
+
+### „Dein Super Stream“ (2025)
+Adam schenkt einem kleinen Streamer (Durchschnitt unter 100 Zuschauern) einen „völlig unnötig groß“ produzierten Stream mit Regie, Drohne und mehreren Kameramännern. Der Ablauf:
+1. Bewerbung per Video (max. 120 Sekunden) über dein-super-stream.com
+2. Live-Castings; der Chat bewertet in Prozent
+3. aus über 240 Bewerbungen werden 120 im Casting, dann 16 Finalisten, dann die Top 4
+
+Im September 2025 läuft das Finale im Freizeitpark mit Rauschbrille, Free Fall und Holzachterbahn. Präsentiert wird das Ganze von einem Getränkesponsor [kein Gag: Werbung].
+- 2025-02-25 · https://youtu.be/JKtuxcQRuME?t=17 · Ankündigung, Bewerbung per Video von max. 120 Sekunden
+- 2025-03-25 · https://youtu.be/t0DozIeITSU?t=731 · „Die Bewerbungsstreams starten jetzt“
+- 2025-04-06 · https://youtu.be/ACqVdhEDOm4?t=621 · Kriterium: Durchschnitt unter 100 Zuschauern
+- 2025-04-07 · https://youtu.be/4qq7M2erKg0?t=2204 · Ziel: ein „geiler Tag mit einem hochprofessionell produzierten Stream“
+- 2025-04-12 · https://youtu.be/AwuLCNC75Bk?t=0 · 240 Bewerbungen, 120, 16 Finalisten
+- 2025-09-13 · https://youtu.be/mPaU8NPaKMs?t=0 · Bewerbungsdatenbank, automatische Abstimmung, Top 16, Top 4
+- 2025-09-13 · https://youtu.be/mPaU8NPaKMs?t=360 · Challenges im Freizeitpark
+- 2025-09-13 · https://youtu.be/mPaU8NPaKMs?t=731 · „Das war dein Superstream 2025“
+
+### Weitere Showformate: Lieblingsstück, Quiztaxi, Werwolfabend
+- **„Lieblingsstück“** (Dezember 2024): Sammlershow mit drei Challenges (Schätzfragen, „Deal Collector“ mit 8500 € Spielgeld, „Venom Nom Time“). Preisgeld 500/350/150 €.
+- **„Quiztaxi“** (April 2025): „Der Quizmaster weiß die Antwort selbst nicht.“
+- **Werwolfabend** (September 2025): moderiert von Nici Stemmler, Adam ist Kandidat.
+- 2024-12-12 · https://youtu.be/VGor_yKgVxs?t=32 · „Lieblingsstück, neue Show, Folge 1“
+- 2024-12-12 · https://youtu.be/VGor_yKgVxs?t=1596 · Preisgeld 500/350/150 €
+- 2024-12-12 · https://youtu.be/VGor_yKgVxs?t=2171 · „Deal Collector“
+- 2024-12-12 · https://youtu.be/VGor_yKgVxs?t=2882 · „Venom Nom Time“
+- 2025-04-05 · https://youtu.be/IVH_07Yz3CE?t=0 · „Quiztaxi“
+- 2025-09-17 · https://youtu.be/XfaO0-Ur9kQ?t=0 · Werwolfabend am 25.09.2025
+
+### Umfragefrage und Frage des Tages
+Seit 2023 stellt Adam vielen Gesprächspartnern dieselbe „Umfragefrage des Tages“ oder „Tagesfrage“ (z. B. was man mit 2,5 Millionen machen würde). 2025 folgen „Die Frage des Tages: Was ist es?“ und Chatfragen wie „Was ist der ungewöhnlichste Ort, an dem ihr gerade den Stream guckt?“.
+- 2023-04-08 · https://youtu.be/ilw0ITu5QWE?t=203 · Umfragefrage als Interview-Ritual
+- 2023-06-09 · https://youtu.be/bpzrwyqJ38g?t=99 · Umfragefrage auf dem Festival
+- 2023-06-17 · https://youtu.be/oRo9NaOM4OU?t=210 · Umfragefrage zu 2,5 Millionen
+- 2023-07-06 · https://youtu.be/zjr7m1sXgDo?t=15 · Tagesfrage
+- 2025-06-01 · https://youtu.be/scseaZ5VoeQ?t=872 · „Die Frage des Tages: Was ist es?“
+- 2025-04-17 · https://youtu.be/FrBEZYdThPc?t=291 · Ungewöhnlichster Ort zum Schauen
+
+### Geld anbieten: Platz in der Schlange, 5-€-Spiel, Tattoo-Wette
+Adam bietet Passanten Geld für ungewöhnliche Dinge:
+- 100 €, damit sich eine Frau „Mama“ tätowieren lässt (sie macht es)
+- das „5-€-Spiel“ in jedem Land: Wer ihn auf Deutsch versteht, bekommt 5 €
+- 50–80 € für einen Platz in der Schlange; einer nimmt nach etwa fünf Stunden Warten an, Adam bekommt ein schlechtes Gewissen und holt ihn zurück
+- 2023-08-22 · https://youtu.be/elqhzjupvdU?t=167 · Tattoo-Wette: 100 € für „Mama“
+- 2024-01-12 · https://youtu.be/XRwjv__9TuI?t=126 · Das 5-€-Spiel in jedem Land
+- 2024-01-12 · https://youtu.be/XRwjv__9TuI?t=1054 · Regel: „Wer mich versteht, bekommt 5 €“
+- 2025-04-06 · https://youtu.be/SbeZ5-eOt4w?t=0 · 50 € abgelehnt („Lieber Döner“), bei 80 € nimmt ein Junge an
+- 2025-04-08 · https://youtu.be/39ekFFBPZ04?t=1762 · Platz in der Schlange für 80 €, Adam holt ihn zurück
+- 2025-05-25 · https://youtu.be/kAsOQGDuzSE?t=856 · Platz gegen einen halben Liter Wasser getauscht
+
+### Verlosungen und Verschenk-Aktionen
+Adam verlost oder verschenkt regelmäßig, was er geschenkt bekommt oder gewinnt: Ballonfahrt-Gutscheine, Kinotickets für einen 11-Jährigen und seine Mutter („Traum eines kleinen Jungen erfüllt“), Goldbarren, einen PlayStation-Controller und sogar benutzte Socken. Unter dem Titel „Adam ist barmherzig“ verschenkt er zu viel gekauftes Merch.
+- 2023-09-21 · https://youtu.be/vjdKsrctiBo?t=1840 · Ballonfahrt-Gutscheine verschenkt, „heute sind so viele Subs reingekommen“
+- 2024-07-24 · https://youtu.be/QtIUi7hYbXo?t=944 · „Adam ist barmherzig“ („AB“)
+- 2024-08-02 · https://youtu.be/rtDAI7r3cHI?t=1038 · Kinotickets: Überraschung für den 11-Jährigen
+- 2024-06-26 · https://youtu.be/WKf7t7L58ug?t=23 · Verlosung eines von der Nationalmannschaft signierten Balls
+- 2024-09-16 · https://youtu.be/8NhQ1MFGqrM?t=620 · Socken-Verlosung
+- 2025-03-02 · https://youtu.be/1icj1i8DIMk?t=331 · Goldbarren-Verlosung (2 × 2 g)
+- 2025-10-10 · https://youtu.be/jrDdSK-KP8A?t=1832 · PlayStation-Controller im Chat verlost
+- 2024-08-29 · https://youtu.be/gnnqAqx1kZc?t=822 · Ankündigung: Überraschungstüten öffnen und verschenken
+
+### Sidequest „Wurfmaterial“ (Karneval 2025)
+Beim Karneval sucht Adam „das geilste Wurfmaterial“, das von den Wagen kommt, und lässt den Chat abstimmen (am Ende gewinnt die Blume). Schon 2023 sammelte er Kamelle.
+- 2023-02-22 · https://youtu.be/pCal9GzbbYg?t=377 · Kamelle werfen (2023)
+- 2025-03-07 · https://youtu.be/5WrMvEulhHk?t=408 · Sidequest Wurfmaterial
+- 2025-03-07 · https://youtu.be/5WrMvEulhHk?t=875 · Die Blume hat gewonnen
+- 2025-03-09 · https://youtu.be/vi9jLkqra8A?t=990 · „Unsere Sidequest beginnt heute mit dieser Packung“
+
+### Hänge-Challenge und Messe-Mitmachspiele
+Die „häufigste Messe-Challenge“: an einer Stange hängen. Adam scheitert regelmäßig nach 20–38 Sekunden und hat Ausreden (linke Hand, „psychischer Stress“, „man braucht große Hände“). Dazu kommen Glücksräder, Boxautomaten, Bierpong und Simulatoren.
+- 2024-04-21 · https://youtu.be/GXPLNB7VssQ?t=360 · Hang-Challenge, „wir haben gerade 6000 Leute hier live“
+- 2024-04-21 · https://youtu.be/GXPLNB7VssQ?t=1316 · Zweite Runde, Rekord 2:25
+- 2026-04-26 · https://youtu.be/V0KkmYixWr0?t=873 · „Häufigste Messe-Challenge“, Adam scheitert nach ca. 30–35 Sekunden
+- 2026-04-26 · https://youtu.be/V0KkmYixWr0?t=1261 · Zweiter Versuch: 38 Sekunden
+- 2023-08-18 · https://youtu.be/l80IyDfGOuA?t=382 · Camp mit Glücksrad und Bierpong
+- 2026-06-05 · https://youtu.be/ioMFRR0NN_8?t=2142 · Bierpong: „gegen den Rand bist du machtlos“
+
+### Prime-Sub-Appell und Sub-Dank
+Der wiederkehrende Aufruf, ein kostenloses Twitch-Prime-Abo zu nutzen: „Twitch Prime ist kostenlos … Kameramann-Kosten, Hotelkosten … was ist los in Deutschland, meine Damen und Herren?“ Dazu kommen der Dank für Subs mitten im Geschehen und der Gag mit dem roten Abo-Button. 2025 setzt Adam für jeden neuen Sub eine weitere Kappe auf („Kappe 30“).
+- 2024-10-23 · https://youtu.be/hhPOoKabqu0?t=213 · Prime-Sub-Appell („Herr Wolke, gestatten Sie eine Zwischenfrage“)
+- 2024-11-13 · https://youtu.be/dcHRftNgLNA?t=30 · Sub-Dank mitten im Maze
+- 2025-02-09 · https://youtu.be/eeNhLNjw0gU?t=377 · „Rot ist gefährlich, trotzdem Abo“
+- 2025-09-19 · https://youtu.be/ZZD8PeUuVGM?t=398 · „Captain Balu, ganz lieben Dank für die fünf Subs“
+- 2025-10-23 · https://youtu.be/qprz8VpPekI?t=387 · Eine Kappe pro Sub, „Kappe 30“
+- 2025-09-24 · https://youtu.be/0BlF0w639no?t=1323 · Im Rollenspiel erklärt er sein Einkommen über Subs
+
+### Mikrofon-Flip
+Das Mikrofon wird als Belohnung oder Geste gedreht. 2024 gibt es dazu die Aktion „jede Kündigung beim Arbeitgeber ein Mikrofon-Flip“.
+- 2024-03-02 · https://youtu.be/7Gos6aPOktI?t=101 · Mikrofon-Flip
+- 2024-03-02 · https://youtu.be/7Gos6aPOktI?t=575 · „Jede Kündigung beim Arbeitgeber ein Mikrofon-Flip“
+
+### Werbeblöcke mit Rabattcode „ADAM“ [kein Gag: echte Marken]
+Ab 2024 enthalten viele Streams Werbeblöcke mit Rabattcodes:
+- ein Getränkesponsor: Code ADAM für 10 %, ADAM5 für 5 € beim Erstkauf; wechselnde Sorten zu Valentinstag, Halloween und Weihnachten
+- ein Kleidungssponsor: Code ADAM20, „im Big-Brother-Haus kennengelernt“
+- veganes Gulasch und Soundalerts
+
+Adam baut die Werbung gern in Gags ein (Gedankenlese-Trick, „Holy-Booster eingesetzt“).
+- 2024-05-01 · https://youtu.be/0V_p1Y-0-hQ?t=956 · Werbeblock Getränkesponsor
+- 2024-05-30 · https://youtu.be/TDqd2fxMuJs?t=442 · Code ADAM 10 %, ADAM5
+- 2024-06-22 · https://youtu.be/3H5WEmxqjsU?t=921 · Kleidungssponsor ADAM20
+- 2024-07-08 · https://youtu.be/j9L6xqmoIOM?t=411 · Veganes Gulasch, Code Adam
+- 2024-06-30 · https://youtu.be/fY5BlgRN4Mk?t=1940 · Gedankenlese-Trick als Werbung
+- 2025-06-01 · https://youtu.be/scseaZ5VoeQ?t=1518 · „Ha, dies ist keine Produktplatzierung. Also schon …“
+- 2025-10-18 · https://youtu.be/0SByy30PVz0?t=1825 · „Er hat Holy-Booster eingesetzt“ (im Spiel-Kommentar)
+- 2025-11-27 · https://youtu.be/ECO7ILiDVKM?t=871 · Black Week, Verlosung für den ersten Kommentar mit dem Code
+- insgesamt über 20 Erwähnungen 2024–2026
+
+---
+
+## 8. Einzelstücke
+
+- **Glas des Monats:** 1200 € Glas, 600 Gläser – frühe Rubrik der YouTube-Zeit · 2014-12-11 · https://youtu.be/YNwSxj95R34?t=2734
+- **DateControl 1.0:** Parodie-Software zur Dating-Kontrolle · 2015-06-11 · https://youtu.be/DAZmc1heU9A?t=32
+- **Freundlichkeitsmodus:** „Taste 1“ für Freundlichkeit · 2016-03-30 · https://youtu.be/-OTqxaePerY?t=119
+- **Werbefläche Pappschild:** 10 Cent pro cm² auf Adams Schild · 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=6905
+- **Sprechendes Kamel spielt Schach** für 50 € (Wunschliste) · 2017-04-22 · https://youtu.be/Sjnbu_zuts4?t=5365
+- **Lebenszeit-Abos:** verworfene Idee, 100 Lebenszeit-Abos zu je 100 € · 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=9210
+- **Kindergeburtstag buchen:** Adam für einen Kindergeburtstag · 2017-03-25 · https://youtu.be/LGfQ7_gUVdw?t=8986
+- **Rubbellose nur zweckgebunden:** aus juristischen Gründen · 2017-10-08 · https://youtu.be/tsrvTDiWvLI?t=1502
+- **Adams Island:** eine Insel in Neuseeland für „80 Milliarden“ · 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=8728
+- **Spendenhochtreiber:** 50 € für Ravensburg · 2017-05-20 · https://youtu.be/Kj4ybwL1-0Y?t=9889
+- **Keine Stunts nach Alkohol:** aus Versicherungsgründen · 2017-05-28 · https://youtu.be/-G9wmvZePkU?t=757
+- **Ampel-Wette:** Rotphase für 2 € · 2018-05-20 · https://youtu.be/aNI0JC6-m9M?t=10952
+- **Anonymitäts-Trick:** Spender 1/2 · 2018-03-14 · https://youtu.be/mfL9SKugyqo?t=9638
+- **Fake-5000:** angebliche Riesenspende · 2018-03-14 · https://youtu.be/mfL9SKugyqo?t=11255
+- **Arrestzelle Gifhorn:** Spenden aus der Zelle · 2018-06-25 · https://youtu.be/GRBA3CXbrhk?t=3109
+- **Geschenkideen-Formular:** kostenlos auf der Homepage · 2018-10-24 · https://youtu.be/IiaUppeq5as?t=141
+- **20-Uhr-Tagesschau:** Neujahrstreffen 3.1.2019 angekündigt · 2018-10-24 · https://youtu.be/IiaUppeq5as?t=518
+- **Casino-Sammelpott:** 100 Dollar verzockt, Roulette per Umfrage · 2019-12-02 · https://youtu.be/arrJ95BIPWs?t=875
+- **0-€-Scheine signiert** · 2023-01-14 · https://youtu.be/j-thOAKXj7Y?t=50
+- **Sondersendung mit Jurist:** „moralischer Wächter der Twitch-Bubble“ · 2023-04-13 · https://youtu.be/7egdG4gxRYs?t=8
+- **Einschlaf-Ritual „Lisa“** · 2022-11-20 · https://youtu.be/qB0bojQho3Y?t=723
+- **Times-Square-Werbewand:** Erst geplant, dann gebucht: „Like to thank my community“, „Das bin ich! Wir sind auf dem Times Square!“ · 2024-03-07 · https://youtu.be/kXc8jkQ2MP0?t=1313, 2024-03-17 · https://youtu.be/9PUvPoFZeWc?t=489
+- **Ballonfahrer-Taufe:** Haarlocke angezündet, Adam wird „Baron“ · 2023-09-21 · https://youtu.be/vjdKsrctiBo?t=1327
+- **Kiel-Stream gespammt:** Zuschauer fordern im Stadt-Stream „let Adam in“, die Stadt antwortet · 2024-05-23 · https://youtu.be/AtOnP6baL8c?t=607
+- **Fake-Schalte:** Adam tut so, als spreche er mit der Regie, bis die Security ihn reinlässt · 2024-05-23 · https://youtu.be/AtOnP6baL8c?t=321
+- **Gravur mit dem unvorteilhaftesten Foto:** Er trägt es wie versprochen ein Jahr am Schlüsselbund · 2024-08-31 · https://youtu.be/DEDUCnEXSjw?t=844, 2024-09-12 · https://youtu.be/dxQ0-CeHdpg?t=781
+- **Charity-Versteigerung:** Adam bietet mit, hofft überboten zu werden, landet bei ca. 450 · 2024-08-31 · https://youtu.be/DEDUCnEXSjw?t=531
+- **Manipulierte Glückskekse** mit eigenen Sprüchen und Spickzettel · 2025-01-12 · https://youtu.be/5UPO34y5bkY?t=0
+- **„Was wäre die Mindestmenge?“ / „Ist das lootbar?“** · 2025-01-16 · https://youtu.be/yuyxIz-n-ik?t=126
+- **„Probiergröße“:** Mini-Portionen überall, „dass ich viel zahlen kann, aber wenig bekommen“ · 2025-01-31 · https://youtu.be/7EESxS1l9fA?t=8
+- **Autoscooter-Durchsagen:** „die nächste Fahrt gleich rückwärts“, „Vorsicht, fester Blitzer“ · 2025-06-30 · https://youtu.be/N8Bt2GhCdHg?t=2601
+- **Riesenrad steuern:** „sogar auf die 12 – Cheat Code“ · 2025-07-31 · https://youtu.be/pgo5rmDcsbI?t=640
+- **Entenrennen:** „Ist die Manipulation der Enten ausgeschlossen?“ · 2025-07-25 · https://youtu.be/3B4N3bsBl7s?t=15
+- **Hubwagen-Challenge:** „Adam fährt wie ein Carrera-Rennfahrer“ · 2024-11-19 · https://youtu.be/Y9PHiBktB7o?t=817
+- **Vernetzte Murmelbahn:** Bits sollen eine Murmel rollen lassen · 2026-02-05 · https://youtu.be/HZXryfBKSO8?t=52
+- **Polizei Hannover:** findet den Stream, macht bei Liegestützen mit · 2026-09-02 · https://youtu.be/bRmQVkJgmsk?t=796
+- **Handzeichen an die Managerin:** Daumen hoch für Kontaktdaten, Cap nach hinten für Anfragen anderer Influencer · 2024-09-28 · https://youtu.be/gK0q0L6rGmc?t=314
+- **Adams eigene Stage:** Folie „für diese Leute habe ich bisher Livestreams gemacht“ · 2024-09-10 · https://youtu.be/SVFe344yKxM?t=674

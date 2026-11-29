@@ -1,0 +1,336 @@
+# Befunde Paket 30
+
+## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | komplette Aufzeichnung (th6np8QXaNY, 2017-07-29 hochgeladen, Stream vom 20.7.2017, Video/komplette Aufzeichnung 3:51:43)
+https://youtu.be/th6np8QXaNY
+Kurzinhalt: Weil der Heide-Park Soltau eine Drehgenehmigung abgelehnt hat, streamt Adam in der ersten Stunde "illegal" allein mit Selfie-Stick im fast leeren Park bis zur Schließung um 19 Uhr. Danach geht es im Taxi mit Überraschungsgast CF (Kamera: Chris) bei Wolkenbruch in die exklusiv gemietete Kinder-Spielhalle "Heidewitzka" in Soltau, wo Adam und CF ein Zehn-Spiele-Duell austragen (Airhockey, Billard, Kicker, Tischtennis, Turmbauen, Rollstuhlrennen, Rodeo-Bulle, Rutschen-Finale). Adam gewinnt.
+- [Gag] 0:22 – Begrüßung: „Willkommen live auf Skyline TV live um 18 Uhr wie immer pünktlich am Donnerstagabend.“ Adam geht dahin, wo der Chat ihn hinschickt, auch wenn er die Entscheidung selbst nicht versteht.
+- [Fakt] 0:37 – Die Abstimmung der Vorwoche fiel auf Heidepark Soltau; Adam hatte schon gewarnt: Privatgelände und um 19 Uhr Schluss.
+- [Gag] 1:00–2:12 – Adam liest die Absage des Heide-Parks vor: Dreharbeiten seien „großer Aufwand für das gesamte Team“ (Adam: „jetzt gerade bin ich alleine“), nur für TV und YouTuber mit großer Abonnentenzahl. „Die haben mir indirekt gesagt, dass ich zu klein bin.“ (1:48)
+- [Gag] 1:25 – Das „gesamte Team“: „vom Pommesbecker bis hin zur Schwanenfamilie“.
+- [Gag] 1:32 – „Ich unterbreche mich selbst beim Vorlesen immer. Das ist eine Neigung.“
+- [Gag] 1:55 – Adam hat nachgeschaut, was 10.000 YouTube-Abonnenten bei eBay kosten: „ein bisschen teuer“.
+- [Gag] 2:37 – „Herzlich willkommen aus dem Heidepark Soltau – illegal. Sowas von illegal.“ Er streamt, „bis ich rausgeworfen werde“.
+- [Fakt] 3:09 – Eintrittskarte zwei Tage vorher gebucht; die Absage kam vorgestern.
+- [Fakt] 3:19 – Neues Equipment und Mikrofon von den Spenden der letzten „Spendeneskalation“ gekauft.
+- [Person] 4:00 – Team heute: Kamera zunächst Adam selbst, ab ca. 19 Uhr Chris (von MG), Regie Thomas (im Ohr, fasst den Chat zusammen).
+- [Mechanik] 5:06 – Städteabstimmung bis 21 Uhr, wohin es nächste Woche geht; Spenden für Städte (z. B. 10 € von Timo für Stuttgart, 10 € für Dortmund, Kapandra-Spende).
+- [Gag] 6:29–7:11 – Weitere Absagen vorgelesen: Europa-Park (Frau aus der Aufnahmeleitung Medienproduktion will sich „auf den Parkbetrieb konzentrieren“, Adam: „Ihr Kerngeschäft ist es, meine Anfrage zu bestätigen?“) und Phantasialand („viel Erfolg mit ihrem Projekt“).
+- [Fakt] 7:11 – Adam hatte zu der Zeit etwa 1.720 Abonnenten.
+- [Ort] 7:18 – Heide-Park: Tuk-Tuk-Bahn, Drachengrotte, Küchenhintereingang (5:41), „Luckyland“ (8:04), Krake (geschlossen, 15:25), Flug der Dämonen (zu), Kolossus (ganzjährig gesperrt), Bucht der Piraten, Ghostbusters 5D, Aussichtsturm.
+- [Fakt] 8:04 – Bahnübergänge haben Adam als Kind immer gereizt.
+- [Fakt] 9:45 – Adam hatte auch den offiziellen Heide-Park-Fanclub angefragt, keine Antwort.
+- [Gag] 10:07 – „Ende der Welt“: Wege, die mittendrin aufhören, nur ein Schild für den 20-€-Premium-Pass gegen Anstehen.
+- [Gag] 10:40 – Zum Feierabend: „Alles muss raus! Alles muss raus heute hier im Heidepark.“ (wiederholt 12:14)
+- [Gag] 12:06 – Chat glaubt, Regie-Thomas sei Thomas von MG: „Ich kenn auch viele Thomasse.“
+- [Mechanik] 12:39 – Auf der Spendenseite listet Adam, welche Guides an welchem Donnerstag Zeit haben.
+- [Fakt] 13:03 – Heide-Park-Hotelzimmer kosten ab ca. 300 € (Familie zahlte ca. 350 € für das „Ghost“-Zimmer, 23:45).
+- [Person] 13:12 – Zwei Jungs (aus Salzgitter/Hannover) erzählen von 4,5 Stunden Zugverspätung wegen Baum auf den Gleisen. Adam: „Das waren meine Ersatzguides. Alle 5 Minuten neuer Guide.“ (14:27)
+- [Mechanik] 14:56 – Chat-Abstimmung über das Design der neuen SkylineTV-Visitenkarte bis 19 Uhr auf der Startseite; drei Designs, teils unaufgefordert zugeschickt. Adam verteilt Karten an Passanten (17:57, 27:08); bei 1:23:27 wird die neue Visitenkarte in die Kamera gehalten, sie ist zu gewinnen.
+- [Gag] 17:00 – „Leute, ich brauche ein Slush für 3,90 €.“
+- [Gag] 17:10–22:44 – Basketball-Wurfbude (1 Ball 2 €, 3 Bälle 5 €): Der Korb ist oval, der Budenbetreiber gibt offen zu, dass es präpariert ist („wir machen unser Geld ja damit, damit man nicht trifft“). Adam: „Wenn sie gewinnen … dann fresse ich meinen Schuh.“ (18:04). Später nennt er ihn „den ehrlichen Betrüger, der vorher sagt, dass er betrügt“ (52:08), er ist extern angestellt. Adam spielt angeblich mit „Damenbasketbällen“.
+- [Gag] 20:23 – „Okay, also bevor ich jetzt spielsüchtig werde …“
+- [Person] 25:46 – Eine Familie aus Frankfurt am Main, wie Adam („in der Nähe des Bahnhofsviertels“).
+- [Fakt] 26:18 – Die Kamera kostet ca. 400 €, das Mikrofon darauf ca. 200 € (bei einem Elektronikmarkt in Hamburg gekauft) [kein Gag, Marke].
+- [Gag] 27:29 – Leerer Park: „Wenn das hier alles Zuschauer wären einer regulären Skyline TV Ausgabe.“
+- [Gag] 27:39 – Zur Regie im Ohr: Vielleicht solle er ihm eine Tüte Chips bestellen, damit er ihn im Hintergrund knistern hört und weiß, dass das Signal noch da ist.
+- [Gag] 28:07 – „Party People“ als Anrede (häufig, z. B. „190 Party People“, „Bahnübergang Party People“ 28:46).
+- [Gag] 29:14 – Wanted-Fotoautomat: „Wer denkt sich in einem Park … hey Schatz, wir machen jetzt ein Foto?“
+- [Fakt] 30:37 – Viele Leute finden den Park „mega abgeranzt“; Kolossus das ganze Jahr gesperrt, Ghostbusters 5D laut Stammgästen „ungefähr jeden Tag kaputt“ (37:51); Wartezeiten 1,5–2 Stunden; Park schließt schon um 19 statt 20 Uhr (37:15).
+- [Gag] 31:42 – So tun, als säße man in der Achterbahn, Close-up, damit es jemand „bei Twitter einzeln hochladen“ kann.
+- [Person] 32:25 – Julian war in Solingen und Dortmund dabei; Dortmund gab es schon mal, aber noch nicht als reguläre Donnerstagsshow.
+- [Gag] 34:40 – Adam springt „illegal“ in einen Karton: „Ich mache das ab und zu mal ganz gerne. Das ist so ein Tick.“ – „Heidepark, das ist für die Ablehnung.“
+- [Gag] 35:13 – Running Gag „Dafür streamen wir in HD!“ (später „in 25 Frames pro Sekunde“ 54:00, „Wir streamen in HD“ mehrfach gesungen ab 2:25:57, „in Full HD“ 2:33:41, „Ultra Zero Delay jetzt neu bei Skyline TV Live“ 2:25:14).
+- [Gag] 36:00 – „Jo, das ist Adam. Das ist Heidepark um 18:32 Uhr.“
+- [Gag] 37:15 – Adam spricht wie ein Reportage-Sprecher: „Hier genießt man den Sommertag … ohne die Besucher. Man treibt sie schon vorher alle raus.“
+- [Gag] 38:17 – „Jo, lass mal 24-Stunden-Challenge.“ (55:00: „Challenge bis 19 Uhr im Heidepark … dann ganz viele Klicks“)
+- [Gag] 39:32 – „Hey Party People, habt ihr Bock auf All you can eat and drink mit lauter Musik?“ – ein Container versperrt den Weg; Running Gag „Container Nummer 5“ (Taxi-Witz 47:29, „Bei Container Nummer 5 gibt's die besten Freunde“ 48:37, „Container 5 steht halt immer in der falschen Richtung“).
+- [Brunnen] 40:01 – „Oh, Leute, BrunnenTV für unseren Kanal BrunnenTV“ – kurzer Heide-Park-Brunnen (beim „Weißen Haus“), „kurz und bündig“, weil er Angst hat, verfolgt zu werden.
+- [Gag] 40:44 – Sich in der Toilette einschließen? Durchsage: „Wir schließen jetzt in 20 Sekunden die Toilette.“
+- [Gag] 41:13 – Lautsprecherboxen alle 200 m mit fröhlicher Musik, die laut wird und wieder leise, obwohl niemand stehen bleibt; „Ich wette, das ist dasselbe Lied.“ (47:48)
+- [Gag] 43:29 – „Die warten draußen mit einem Auto, damit die Flucht sofort fortgeführt werden kann. Stattdessen rutsche ich hier in der Ruhe.“
+- [Gag] 44:05–44:56 – Chat will, dass er rutscht: Adam rutscht mit Rucksack und Equipment und bleibt stecken. „Es ist schon nicht leicht, Leute, das Leben eines Streamers.“ (44:30) – „Jo, Peace out.“
+- [Fakt] 45:11 – O2-Netz sendet zeitversetzt.
+- [Gag] 46:13 – Mitarbeiter auf dem Fahrrad zeigt den Weg („weißer Turm, dann links halten“); Adam will das Fahrrad leihen.
+- [Gag] 51:28 – „Adam rennt“ wäre ein schöner deutscher Filmtitel aus den 90ern.
+- [Gag] 53:19 – „Jetzt habe ich doch komplett verschissen … ich kriege doch jetzt jahrelang Parkverbot.“ (1:53:28: „Ich hab bald in der ganzen Stadt überall verschissen.“)
+- [Gag] 54:08 – Optische Täuschung am Spielplatz „sieht total aus wie reingerendert. Rendern ist halt harte Arbeit.“
+- [Fakt] 55:33 – Adam ist heute etwa 15 km gelaufen; es ist heiß (22–23 °C).
+- [Gag] 55:40–57:08 – Kurz vor Schluss ruft Adam selbst durch den Park: „Alle raus! Alle raus! Der Park schließt in 2 Minuten.“ Ein Junge macht mit („Du links, ich rechts“). Adam: „Kann ich dich einstellen?“
+- [Gag] 57:31 – Absperrschilder: „Verkaufe ich euch für 20 €.“
+- [Gag] 58:30 – Ruft „Chantal! Jeremy! Jacqueline!“, um so zu tun, als müsse er seine Kinder einsammeln: „Man braucht immer einen Vorwand.“
+- [Gag] 59:01–59:08 – Punkt 19 Uhr noch im Park: „Diesen Moment möchte ich historisch festhalten.“ – „Yolo Heidepark!“ Danach steht er am Straßenrand: „Jetzt können sie mir gar nichts mehr.“
+- [Gag] 1:00:34 – Im Taxi: „Bitte Taxifahrer nicht filmen.“ Der Fahrer versteht kaum Deutsch, Adam erklärt sich mit „Shopping, Duty free“ (1:02:52).
+- [Fakt] 1:01:56 – Heute mit 4 MBit gestreamt.
+- [Gag] 1:02:06 – „Wenn ihr euch eine Pizza holen wollt … jetzt kommt wirklich gar kein Content.“ Er erzählt von einer Kundenfirma, die 87 Kontakte in eine WhatsApp-Gruppe gepackt hat, um eine Nummernänderung mitzuteilen.
+- [Fakt] 1:03:30 – In Düsseldorf wurde die Kirmes geschlossen, deshalb plante Adam eine Alternative.
+- [Gag] 1:04:14 – „Ich erzähle euch in zwei Minuten, was ich gebucht habe“, wird immer wieder verschoben; GPS zeigt, als fahre er rückwärts.
+- [Mechanik] 1:05:04 – Zuschauer FP will Anfang September „eine nennenswerte Summe“ für den Neckar spenden und als Guide dabei sein.
+- [Ort] 1:05:24–1:07:45 – „Heidewitzka“: Kinder-Spielhalle in Soltau (ca. 3 km vom Heide-Park), exklusiv nach Feierabend gemietet – Kicker, Tischtennis, Billard, grüne und rote Rutsche, Schaukeln („die gelbe ist momentan in Wartung so wie Kolossus“).
+- [Gag] 1:05:57 – Gäste: „mein Gast, der Drive-Now-Taxifahrer und ich“.
+- [Gag] 1:07:36–1:17:05 – Wolkenbruch bei der Ankunft, Kindersicherung im Taxi, Regenschirm, „komplett nass von den 2 Sekunden“; „Ich ziehe das an wie die Mücken, dieses Wetter.“ (1:08:01); Seitenhieb auf den Wetterdienst, der richtig Regen angesagt hatte.
+- [Mechanik] 1:09:21 ff. – Städtespenden laufen im Stream: u. a. 2 € von Holger für Emskirchen, Pinneberg (Nussstulle, Scary 3,33 €), Julius 2,22 €, 10 € für St. Peter-Ording, 50 € von Jonas für Zürich (2:04:38, Ausland: „Auslandsregel“, Grenze steht auf der Homepage), 100 € von „Kekslover“ für Pömmelte bei Magdeburg (2:35:49), 30 € für Stuttgart (2:20:15), 4,38 € von „Skydaddy“ („Danke, Papa“, 2:37:54), 50 € von „100 Akku“ für Stuttgart (2:52:15, „davon kaufe ich einen halben Akku“), 200 € Spende am Ende (3:43:52).
+- [Fakt] 1:10:10 – Auf die Frage, ob es in einem Dorf LTE gibt: „Ich werde es herausfinden, wenn jemand dafür bietet.“
+- [Person] 1:19:07 – Überraschungsgast CF (Streamer mit Twitch-Kanal und Sprachstudio, kommt aus Hamburg, fährt abends „zur Schanze“ zurück). CF: „Adam, wo hast du mich hingeschleppt?“ Der Chat hatte ihn schon erraten.
+- [Fakt] 1:20:19 / 1:24:34 – Adam trägt immer weiße T-Shirts; CF trägt extra „Kampffarbe“ als Kontrast.
+- [Gag] 1:21:40–1:23:09 – Adams Kleidung kommt in den Trockner der Spielhalle; er trägt CFs kurze Hose, die ständig rutscht (Running Gag „Meine Hose!“, Einblendung, dass es nicht seine Hose ist; 2:26:58 „Ich trag sonst sowas nicht“).
+- [Gag] 1:28:58 – Gürtel-Regel: Wer gerade führt, bekommt CFs Gürtel. Adam: „Das war eine ganz dumme Idee von mir.“ (1:36:20)
+- [Fakt] 1:27:01 – Adam nimmt eine Capri-Sonne Orange, „obwohl sie sich umbenannt hat, eigentlich möchte ich sie boykottieren“ [kein Gag, Marke]; Preis vor Ort 80 Cent (3:31:31).
+- [Gag] 1:28:38 – Chat sorgt sich, die Getränke seien abgelaufen („haltbar bis 2016 – ah nee, das ist eine Acht“).
+- [Mechanik] 1:29:11 – Duell-Regel: zehn Spiele, wer die meisten gewinnt, hat gewonnen; Adam blendet den Punktestand per Laptop ein; Preis für den Gewinner denkt sich der Chat aus, CF hat etwas für den Verlierer dabei.
+- [Gag] 1:30:54 – „Ab 2019 gehört es mir komplett.“ / 1:47:53: „Der Gewinner bekommt diesen Park.“
+- [Gag] 1:32:06 – Die platte Hüpfburg „trägt den Namen Kolossus und steht bis Ende des Jahres nicht mehr zur Verfügung“.
+- [Gag] 1:33:07 – Chat schreibt „laggt“, es leckt aber von der Decke: „Die meinen gar nicht den Stream.“
+- [Gag] 1:39:45 – Greifautomat: „Man gewinnt garantiert, weil das Loch nämlich oval ist.“
+- [Gag] 1:42:16 – CF zeigt das volle Kleingeldfach „für alle Skyline-TV-Zuschauer aus Hamburg: Der Adam, der schmeißt nichts weg.“
+- [Gag] 1:45:12 – Airhockey: „Du machst gar kein Tor, weil du moderierst.“ – „Ich muss moderieren!“
+- [Gag] 1:46:28 – CF gibt ein Statement wie ein Fußballer nach dem EM-Spiel ab.
+- [Person] 1:47:45 – Regie-Thomas heißt im Chat „Eisspitze“ und wird zum Moderator gemacht; er macht sich nebenbei Tee.
+- [Gag] 1:51:43 – Bei großen Sendungen mit Minispielen gehe man erst durchs Gelände und mache 15 Werbepausen.
+- [Mechanik] 1:52:41 – Chat stimmt ab, welches Spiel als nächstes kommt (Billard).
+- [Gag] 1:55:47 – CF beim Klettern: in Solingen am Hauptbahnhof habe er bei den Buchstaben keine Probleme gehabt.
+- [Mechanik] 2:01:40 – Chris spendet 20 €, damit Adam nächsten Donnerstag zum „Helene Beach Festival“ in Frankfurt geht („ach so, nichts mit Fischer“).
+- [Gag] 2:02:05 – „Exklusive Kandra-Zusammenfassung für Chris“: illegal im Heide-Park, Absage vorgelesen, verlaufen, um 19:01 Uhr noch drin.
+- [Mechanik] 2:03:07–2:05:42 – Chatregel: Beleidigungen werden gesperrt; „Heul leise“ ist ab sofort gesperrt, weil es auf den Gefühlen anderer herumtrampelt. „Wir machen jetzt alles, was nicht lieb ist: Chat wird entfernt.“ (2:11:31)
+- [Fakt] 2:04:55 – Adam schaut sich später die Aufzeichnung an und ärgert sich, dass er sich nicht dicker bedankt hat.
+- [Gag] 2:06:19 – CF parodiert eine Gewinnspiel-Moderation: „drei Honda Civics zu gewinnen“; 3:01:44: „ruft an unter 0900, es gibt noch zwei Skoda zu gewinnen“.
+- [Gag] 2:06:34 / 2:27:47 / 3:26:37 – CF-Spruch: „Das ist ein Tier, der Adam! Ein Tier.“
+- [Gag] 2:09:21 – CF: „Adam, der denkt aber auch nicht mit. Der denkt nie mit.“ CF fährt ständig mit Kinderfahrzeugen weg statt zu spielen.
+- [Fakt] 2:11:39 – Ca. 250 Zuschauer (2:02:58: 245).
+- [Gag] 2:12:15 – Chat: „treuer Zuschauer seit 2005“ – „als die ersten Straßenstreams noch waren“; 2:37:22 CF: „2005 bei Folge 1 schon in HD“.
+- [Person] 2:12:25 – Zuschauer Reiner Winkler („Mel“/„Metal“) entscheidet, wer beim Billard anfängt.
+- [Gag] 2:14:34 – Adam versenkt beim Billard sofort die schwarze Acht; Streit, ob das ein Sieg ist. „Wenn noch irgendjemand sagt, Adam hat verloren, dann, liebe Regie, sofort bannen.“ (2:15:47)
+- [Gag] 2:16:28 – Werbesprecher-Parodie über die Limo: „ein Genuss, perlend …“
+- [Gag] 2:17:54 – Wortspiele zu Eskalation: „Konfrontation“, „Provokation“, „Restauration“, Chat ergänzt immer neue „-ation“-Wörter.
+- [Fakt] 2:18:58 – Adams neues Ladegerät (letzten Samstag gekauft) ist sehr langsam.
+- [Fakt] 2:19:48 – Der Stream-Titel lautet noch „Heidepark Soltau live“ und wird geändert in „Spielhalle komplett für uns live“.
+- [Gag] 2:22:05 – Über einen derben Chatvorschlag: „Das ist auch so das Niveau von Skyline TV Live.“
+- [Mechanik] 2:23:29 – Städtegebote laufen bis 21 Uhr und werden verlängert, wenn Gebote kommen; „wetten-dass-mäßig überziehen“ (2:23:47).
+- [Gag] 2:26:08 – Adam singt Reime: „In dem Dorf war kein Empfang …“, „Der CF, der gerne die Kugel stieß.“
+- [Gag] 2:29:53 – Ankündigung: Am Sonntag ist Adam bei CF auf Twitch.
+- [Brunnen] 2:31:29 – „Stimmt, wir hatten heute schon einen Brunnen.“ CF: „Am Sonntag werde ich etwas für BrunnenTV ankündigen.“
+- [Fakt] 2:34:17 – Chat meldet den Tod eines bekannten Rocksängers; CF und Adam wollen die Meldung erst selbst lesen [kein Gag].
+- [Mechanik] 2:37:31 / 3:50:52 – Regel der Städteabstimmung auf skylinetv.live: normalerweise Schluss um 21 Uhr; kommt in den letzten 5 Minuten ein Gebot, verlängert sich die Zeit um 5 Minuten plus ein paar Sekunden Transaktionszeit (z. B. für PayPal); man muss vor Ablauf gestartet haben.
+- [Gag] 2:38:58 – CF: „Ich mag es einfach, Wörter wahllos anders zu betonen. Tomatensalat.“
+- [Fakt] 2:39:06 – Adam hatte für Tischtennis Vereine in Emskirchen und Hude angefragt; er fragt „ständig irgendwelche Firmen“ an.
+- [Gag] 2:45:10 – Zuschauer „Kevin James“ beschwert sich über falsche Tischtennisregeln: „Ab sofort Kevin-James-Regeln.“
+- [Gag] 2:46:36 – Chat warnt, auf das geliehene Mikro aufzupassen, weil Adam „reihenweise Sachen kaputt macht“.
+- [Person] 2:51:12 / 3:11:57 – Tom Knoll hat das Mikrofon geliehen und schaut zu.
+- [Mechanik] 2:48:47 – Spenderliste auf der Homepage: ganz oben Pömmelte (Kekslover), dahinter Stuttgart; ausdrücklich: „Ihr müsst die Homepage benutzen, dann wird es auch richtig gezählt“ (nicht nur per Streamtip, 2:50:00).
+- [Fakt] 2:52:22 – Kamera ist eine Sony; ein Akku brach ihm beim Herausfinden ab, warum er immer herausfiel.
+- [Gag] 2:53:27–2:54:33 – Turmbauen eskaliert: CF und Adam werfen sich die harten Schaumstoffklötze an, „Ich ruf meine Mama an, ich spiel nicht mehr mit dir!“ – Unentschieden. Spende von „Rudi aus Buddeln“ (2:54:18).
+- [Gag] 2:55:28 – „Falls euch das gefallen hat, eine Jahreskarte kostet 75 €. Einfach 75 € spenden mit dem Hashtag Jahreskarte.“
+- [Fakt] 2:56:13 – CF wollte schon ewig das Finale von „Takeshi's Castle“ (Buggys mit Papierschild und Wasserpistole) nachstellen.
+- [Gag] 2:58:41 – CF: „Ein kleiner Tipp fürs Leben: Man muss lernen aufzugeben, bevor das Leben dich aufgibt.“
+- [Gag] 2:58:58 – Riesen-Vier-gewinnt erinnert an den „Super Toy Club“.
+- [Fakt] 3:01:56 – Adam hat Kicker in den Schulpausen immer gewonnen; Adam gilt als stark in Kicker und Tischtennis.
+- [Gag] 3:04:44 – „Ich bedanke mich mit diesen Wunden. Gibt's eigentlich Schmerzensgeld?“
+- [Gag] 3:05:00 – „Das Bullenreiten wird aktiviert, Leute!“
+- [Gag] 3:05:34 – Für eine Spende: „Das spende ich an den Verein, den ich nicht kenne, weil ich habe ihn ja gerade erfunden.“
+- [Gag] 3:09:28 – CF: „Adam, du bist echt so ein Raab-Verschnitt“ (fragt tausendmal nach Regeln).
+- [Mechanik] 3:13:37–3:17:45 – Rodeo-Bulle: eine Mitarbeiterin erklärt die Steuerung (Trotter, Spin, Rock, Stufen); Regel: jede Minute eine Stufe höher, bis man fällt.
+- [Gag] 3:23:11 / 3:25:14 / 3:34:19 – CF zählt Rodeo-Stufen als „Currywurst Stufe 2“, „Stufe 3 ist wie die Currywurst aus Dresden, absolut nichts wert“, „Currywurst Stufe 6“.
+- [Gag] 3:24:42 – CF als Sportreporter: „Herzlich willkommen bei den olympischen Rodeo-Teilnahmen … Adam Wolke auf dem Rodeo.“
+- [Fakt] 3:28:54 – Rodeo-Ergebnis: CF 3:25 min, Adam 4:11 min (bis Stufe 5/7, Fuß schon am Boden); „13.000 Muskeln angespannt“, „du bietest Content“ (3:29:42).
+- [Fakt] 3:30:58 – Endstand ca. 6:3 für Adam; CF: „Im Prinzip hat Adam gewonnen“; Adam gewinnt auch das Rutschen-Finale (Wellenrutsche, auf der man nicht rutschen kann, 3:41:26).
+- [Mechanik] 3:29:56 – Der Spenden-Bot muss heute alle paar Minuten manuell neu gestartet werden; Spender mit Namen „scheiß Hater“ (3:30:35).
+- [Gag] 3:33:28–3:35:30 – Verliererpreis: ein extrem scharfer Schoko-Mutproben-Riegel (ab 16); „ekelhaft“, „als hätte man das in Currywurst Stufe 6 getunkt“ [Marke, kein Gag].
+- [Fakt] 3:36:17 – Die letzten Wochen hatten fast immer Regen.
+- [Person] 3:37:12 – Sonntag 18 Uhr: Adam bei CF auf Twitch, spielt das Retro-Spiel „Age of Empires 2 HD“; Chatspiele.
+- [Brunnen] 3:37:58–3:38:32 – Geplant: ein BrunnenTV-Bonusstream im August in einer „bestimmten Lokalität, in der sehr viele Brunnen auf einem Ort sind“. BrunnenTV wird als „unser Trollkanal“ auf YouTube beschrieben, wo einzelne Ausschnitte hochgeladen werden.
+- [Mechanik] 3:38:53 – #AnkündigungsAdam: Stream-Idee „Adam Wolke bewertet Webseiten“ – Zuschauer nennen Webseiten, Adam zählt auf, was man besser machen könnte (z. B. Formulare, die schon beim Tippen „ungültiges Format“ melden); „Eskalation nur auf einer technischen Ebene“; evtl. in CFs Studio.
+- [Gag] 3:39:58 – „Grüße machen wir hier nicht … Okay, dann grüßen wir alle. Alle herzlichen Grüße.“
+- [Fakt] 3:40:21 – Adam lacht oft erst beim Anschauen der Aufzeichnung über lustige Spendennamen.
+- [Mechanik] 3:44:15 – Große Spenden prüft Adam per Mail (Sofortüberweisung gilt als echt); die 200 € sind „zu 98 % valide“.
+- [Mechanik] 3:45:02–3:46:44 – Regel: Jedes Mal ein anderer Ort. Wer eine Stadt ersteigert, wird von Adam angeschrieben und nach dem Hintergrund gefragt und auf dem Laufenden gehalten (wie beim Heide-Park).
+- [Fakt] 3:45:40 – Erwähnung einer früheren Emskirchen-Folge „wie bei Sinsheim“, mit Anspielungen auf einen anderen Streamer; Adam lehnte eine zu harte Idee bewusst ab [kein Gag, Spott über reale Person].
+- [Fakt] 3:47:00 – Die Kamera hat Adam heute „per Amazon Prime“ günstig gekauft, wofür er kritisiert wurde [Marke].
+- [Fakt] 3:47:42 – Laptop geliehen; eigener Laptop hatte Flüssigkeit in der Tastatur (nach einem früheren Stream), Reparatur 145 €.
+- [Gag] 3:48:16 – Chat: „500 €, wenn Adam seine verdammte Hose holt.“
+- [Gag] 3:48:54 – CF: „Da merkt man wieder, wie kurz 3 Stunden sein können … und wie sehr man Muskelkater morgen haben kann.“
+- [Gag] 3:51:15 – Verabschiedung: „Macht es gut, lieben Dank. Bis bald. Tschüss.“
+- [Idee] Durchsage „Wir schließen jetzt in 20 Sekunden die Toilette“ / „Alle raus! Alle raus!“ als Parkschließungs-Event (Sprachdurchsage, Zeitlimit-Level).
+- [Idee] „Container Nummer 5“ als wiederkehrendes Weltobjekt, das immer in der falschen Richtung steht.
+- [Idee] Wurfbude mit ovalem Korb als Minispiel („ehrlicher Betrüger“), Gewinn nie möglich.
+- [Idee] Rodeo-Bulle mit „Currywurst-Stufen“ als Minispiel; Chatzeile „Das ist ein Tier, der Adam!“
+- [Idee] Chatzeilen „Wir streamen in HD!“, „Ultra Zero Delay“, „Alles muss raus“, „Yolo Heidepark“.
+- [Idee] Musikbox-Weltobjekt, die alle 200 m dasselbe fröhliche Lied laut und wieder leise spielt.
+
+## Stuttgart (S21-Forum, Farbkanone, Karaokebistro) | 27.7.17 | Zusammenfassung (z7IzBZJT8Yg, 2017-08-02, Video/Zusammenfassung 0:19:36)
+https://youtu.be/z7IzBZJT8Yg
+Kurzinhalt: Zusammenfassung mit Sprecherstimme vom Stuttgart-Stream: Adam beginnt auf der Aussichtsplattform des Stuttgart-21-Forums und interviewt zwei Mitarbeiter, feiert dann in der Fußgängerzone 2.000 Abonnenten mit einer Holi-Farbkanone, sucht ein Open-Air und landet in einem Restaurant mit Karaoke. Das Transkript ist stark verstümmelt.
+- [Ort] 0:05 – Stuttgart; Start auf der Aussichtsplattform des Forums „Stuttgart 21“ (Turmforum am Hauptbahnhof), Blick auf die Baustelle; die Gleise sollen künftig unterirdisch und um 90 Grad gedreht verlaufen, „Lichtaugen“ bringen Licht auf die Bahnsteige.
+- [Person] 0:13 – Zwei Mitarbeiter des Forums (u. a. „David“) erklären das Bahnprojekt und den Dialog mit Besuchern.
+- [Fakt] 2:41–4:00 – Gespräch über Neubaustrecke, Bürgerproteste und Unterschriftenaktion zu Stuttgart 21 [kein Gag, Politik].
+- [Fakt] 4:07 – Im Forum gibt es eine VR-Brille mit Filmen zum Tunnelbau (Tunnelvortriebsmaschine, Sprengungen); auf der Baustelle muss man aus Sicherheitsgründen Helm und Gummistiefel tragen (4:36).
+- [Mechanik] 4:51–5:08 – Holi-Farbkanone: Ein Zuschauer hatte sie Adam früher geschickt und heute zusätzlich gespendet; Anlass ist die Feier von 2.000 Abonnenten.
+- [Gag] 5:16 – Adam bekommt die Verpackung der Farbkanone nicht auf und braucht eine Schere; eine Passantin hilft.
+- [Fakt] 5:57 – Adam will noch ein kürzlich erworbenes Spiel durchspielen (Bär muss springen); es klappt erst nach mehreren Anläufen (7:13).
+- [Fakt] 7:56 – Gefeiert werden 2.000 Abonnenten, live schauen 423 Zuschauer zu.
+- [Gag] 8:29 – Nach dem Schuss der Farbkanone ist jemand blau geworden: „Diese Mine ist blau geworden.“
+- [Gag] 9:37 – Adam bezeichnet sich in Farbe als „wie Papa Schlumpf“.
+- [Fakt] 9:46 – Laut Sprecher sind die Leute in Stuttgart heute wenig gesprächig; Adam fragt nach einem Open-Air, angeblich am Wilhelmsplatz.
+- [Gag] 10:35 – Adam hat Probleme, mit Stuttgartern zu reden: Wenn er nach dem Weg fragt, laufen sie weg.
+- [Mechanik] 12:52 – Ergebnis der Abstimmung: Nächsten Donnerstag geht es nach Bad Kreuznach.
+- [Gag] 13:01 – Adam folgt der Musik, um zum Veranstaltungsort zu kommen.
+- [Fakt] 13:37–14:05 – Mitarbeiter (vom Lokal) sind von Adams Streamingtechnik begeistert, „schließlich streamt Adam in Full HD“.
+- [Gag] 14:30 – Adam spricht versehentlich zu laut über die Lautsprecheranlage: „ich Vollidiot, peinlich“.
+- [Ort] 15:04 – Restaurant mit Karaoke (Karaokebistro), der Chef stellt sein Lokal und die Musik vor.
+- [Fakt] 18:53 – Der Chef will unbedingt, dass Adam ein Interview mit den Gästen macht.
+- [Fakt] 19:08 – Der eigentlich eingeplante Fernsehturm wurde nicht mehr besucht.
+- [Mechanik] 19:15 – Outro: „Jeden Donnerstag ist Adam dort, wo ihr ihn hinschickt.“ Abonnieren und „auf das wunderschöne Glocken-Icon“ klicken, um den Donnerstags-Stream live anzuschauen und zu beeinflussen.
+- [Idee] Farbkanone als Feier-Event bei Abonnenten-Meilensteinen (Spielmechanik, Weltobjekt).
+- [Idee] Passanten, die beim Wegfragen weglaufen, als kleines Stadt-Hindernis.
+
+## Stuttgart (S21, Farbkanone, Karaokebistro) | 27.7.17 | komplette Aufzeichnung (pybrIitrUk8, 2017-08-03, Video/komplette Aufzeichnung 3:48:03)
+https://youtu.be/pybrIitrUk8
+Kurzinhalt: Donnerstagsstream in Stuttgart: Führung durch das Stuttgart-21-Turmforum im Hauptbahnhof (Aussichtsplattform, Modelle, Leuchtboden, VR-Brille), danach in der Innenstadt Holi-Farbkanone zur Feier von 2.000 Abonnenten (Adam wird blau), Pop-up-Piratenspiel mit Passanten, vergebliche Suche nach einem Open-Air am Wilhelmsplatz, Abstecher in ein italienisches Restaurant mit Karaoke in der Nadlerstraße und zum Schluss BrunnenTV am Schlossplatz. Kamera: Peter, Regie: CF, Chat-Moderation: Christine.
+- [Gag] 0:22 – Begrüßung: „Hey Party People, willkommen zu Skyline TV Live, 18 Uhr.“ Kamera Peter, Regie CF.
+- [Ort] 0:32 – Stuttgart Hauptbahnhof, Turmforum Stuttgart 21 (Ausstellung über mehrere Etagen, 56 m hoher Bahnhofsturm mit Aussichtsplattform, 16:05).
+- [Person] 0:53 – Forums-Mitarbeiter David und Philipp führen durch die Ausstellung.
+- [Gag] 1:01 – Adam stellt sich als „langjähriger BahnCard-100-Inhaber“ vor, der sich S21 seit Jahren anschaut.
+- [Fakt] 1:28 – Das Forum hat jährlich ca. 260.000 Besucher, ist nach zwei Automuseen das drittmeistbesuchte Museum Stuttgarts und kostenlos.
+- [Ort] 1:52 – Liebesschlösser am Geländer der Aussichtsplattform.
+- [Ort] 4:28 – Blick auf die Kessellage Stuttgarts (schlechte Luft), Königstraße, Staatstheater, Oper, die 16 Gleise, Hotel, Schlossgarten, Fernsehturm.
+- [Ort] 7:56 – Der Mercedes-Stern auf dem Bahnhofsturm (laut Chat seit 1952), mit Netzen gesichert [Marke, kein Gag].
+- [Gag] 8:17 – Adam: Er war mal mit einem „kriminellen Freund“ befreundet, der gerne Autosterne mitnahm – „der hätte hier aber einiges zu schleppen“.
+- [Fakt] 9:31–10:31 – Erste „Kelchstütze“ unter gelber Plane; die Gleise sollen unterirdisch und um 90 Grad gedreht verlaufen; der Fildertunnel zum Flughafen wird 9,5 km lang und laut Mitarbeitern drittlängster Bahntunnel Deutschlands.
+- [Gag] 10:49 – „Die Schwarmintelligenz ist immer ganz praktisch“: Mit Chatwissen könne man Mädels imponieren, beim zweiten Date ohne Regie fliege man auf.
+- [Fakt] 12:27 – Turmführung 5 € (ermäßigt 3 €), Baustellenführung 20 € (2,5–3 Std.); auf der Baustelle Helm, Weste und Gummistiefel Pflicht (1:10:35).
+- [Fakt] 16:05 – Mitarbeiter: „Du kommst aus Frankfurt, für dich ist das ja nichts“ (56 m).
+- [Fakt] 17:29–18:53 – Juchtenkäfer: wegen der geschützten Käfer in Bäumen am Schlossgarten wurde ein Tunnel versetzt. Adam: „Ich bin ein Tierfreund“; 22:05: „Wahrscheinlich haben sie da ihre Base.“ 1:23:16: „Es kommen keine Juchtenkäfer zu Schaden.“
+- [Fakt] 22:53 – Geplante Fertigstellung damals Dezember 2021; „S21“ steht laut Mitarbeiter für ein Projekt des 21. Jahrhunderts.
+- [Fakt] 25:04 – Modell der Tunnelvortriebsmaschine: 2.000 t, 120 m lang, Tunneldurchmesser ca. 10,8 m; Kosten laut Chat 30–100 Mio. € (unbestätigt).
+- [Fakt] 26:39 – Architekt des Bahnhofs aus Düsseldorf, Architekturpreis 1997; offizieller Baustart Februar 2010 (Prellbock versetzt), Graben im Schlossgarten ab August 2014.
+- [Gag] 30:46 – Die Lichtaugen des neuen Bahnhofs sehen aus „wie das Haus der Teletubbies“.
+- [Gag] 33:06–36:08 – Begehbarer Leuchtboden mit Stuttgart-Luftbild: Adam traut sich kaum draufzutreten, Chat ruft „Der Boden ist Lava“, Tic-Tac-Toe-Idee, Vergleich mit einem Kinder-TV-Spiel. „Wie ein kleines Kind.“ (35:48)
+- [Gag] 37:53 – Gewichtsgrenze für den Boden? „Solange du keine Stöckelschuhe anhast.“ – „Nee, heute nicht. Wochenende dann wieder Frankfurter Bahnhofsviertel.“
+- [Fakt] 38:46 – Chat: Musik wie letzte Woche im Heide-Park aus den Blumenkübeln.
+- [Fakt] 39:42–46:43 – Neubaustrecke Wendlingen–Ulm: Geislinger Steige bisher max. ca. 70 km/h; Fahrzeit Stuttgart–Ulm soll von 56 auf 28 Minuten sinken; Hbf–Flughafen künftig 8–10 statt ca. 25 Minuten; neuer Regionalbahnhof Merklingen auf der Schwäbischen Alb.
+- [Person] 44:42 – Zuschauer „Bimbam“ fragt, ob der neue Bahnhof freies WLAN haben wird.
+- [Fakt] 49:52 – Adam „als Nichtraucher“ findet die Wartezeit beim Kopfbahnhof unnötig; kennt den Kopfbahnhof aus Frankfurt.
+- [Fakt] 52:59 – Stuttgart gilt als Stauhauptstadt Deutschlands (Navi-Auswertungen); Neckartor mit Spitzen-Feinstaubwerten.
+- [Gag] 55:14 – „Wenn so eine Kamera abstürzt, hat man ja das Livesignal. Die Leute sehen wenigstens, wie das Ding abkackt. Das war's wert.“
+- [Fakt] 56:16 – Öffnungszeiten Forum: Do 10–21:15 Uhr, Mo–Mi 9–18 Uhr, Wochenende 10–18 Uhr, Aussichtsplattform im Sommer bis 21 Uhr.
+- [Fakt] 58:18 – Adam vergleicht einen Mann im Infofilm mit einem bekannten Satiriker/Politiker [kein Gag].
+- [Gag] 59:51 – „Gut, ich bin halt auch schon alter Sack.“ (3:35:33: „Ne, bin schon alter Knochen.“)
+- [Fakt] 59:37–1:04:23 – Gespräch über Volksabstimmung 2011, Proteste und Bürgerdialog [kein Gag, Politik].
+- [Fakt] 1:06:10 – Transrapid: Adam wäre gern mal mit dem Transrapid gefahren.
+- [Fakt] 1:07:18 – VR-Brille: drei Filme über Tunnelvortrieb (Maschine, Sprengung, Meißel); man muss sich hinsetzen, weil manchen schwindlig wird.
+- [Fakt] 1:11:59 – Adams Schuhgröße: 43 („43 kaufe ich normalerweise“).
+- [Gag] 1:12:11–1:13:43 – Adam setzt den Bauhelm auf („tolles Thumbnail“), begrüßt eine Baustellengruppe: „Hallo Kollegen, ich mache die nächste Schicht.“ – Sieht „hausmeistermäßig“ aus.
+- [Mechanik] 1:14:56 – Zwei Holi-Farbkanonen dabei; eine hatte Adam schon in der Nähe von Ravensburg gezündet, die zweite hat ihm Zuschauer Chris geschickt.
+- [Fakt] 1:15:11 – „Tradition für Skyline TV“: Der Stream beginnt immer am Bahnhof.
+- [Mechanik] 1:15:15 / 1:24:12 – „Jackpot-Spiel“: Pop-up-Piratenspiel („Hobby Bobby“), für 4,99 € in einem Billigladen gekauft, soll mit Passanten gespielt werden.
+- [Mechanik] 1:16:05–1:16:57 – Auslandsstädte haben Mindestsummen: Österreich 500 € (Kameraleute dort teuer, Schweiz ähnlich); alternativ eine „abgespeckte Variante“ allein mit Selfie-Stick wie im Heide-Park; Polen-Grenze wurde gesenkt.
+- [Mechanik] 1:17:30–1:18:43 – Homepage skylinetv.live: Liveabstimmung bis 21 Uhr mit Verlängerung, Liste der verfügbaren Guides (Katrin und ihr Bruder für Bad Kreuznach, Vivi in Saarbrücken, Julian „kann immer“, Thomas für Lüneburg mit einer Liste von Dingen, die mit „Lüne-“ anfangen, ein Zuschauer in Düsseldorf). Zwischenstand: Emskirchen vor Wacken, Bad Kreuznach dank Chris auf Platz 3; Feedback-Bonusstream am Dienstag.
+- [Fakt] 1:18:10 – Wacken: Adam hat keine Festivalkarte und fürchtet schlechten Empfang.
+- [Mechanik] 1:18:51 – Spende von Benjo für Shanghai (Transrapid), Shanghai steht auf der Auslandsliste; 2 € für Warnemünde (1:15:40, 1:19:10).
+- [Fakt] 1:19:28–1:20:31 – Für Stuttgart angefragt, aber ohne Erfolg: ein bekannter Tech-Blogger (in Taiwan), ein Stuttgarter, der bis 22 Uhr arbeiten musste, eine Gruppe ohne Antwort, ein Puppentheater, ein E-Sport-Center.
+- [Fakt] 1:20:47 – 2.000 Abonnenten erreicht; 700 neue in den letzten 28 Tagen.
+- [Gag] 1:21:21 – „Deswegen gibt es Spiele und Glückwünsche und Duftballons und Partyschlangen.“
+- [Gag] 1:22:07 – Die Kanone verschießt angeblich in 5 m Höhe biologisch abbaubares Pulver: „Und ich will, dass die Leute sagen: Holy, holy Canoni.“
+- [Gag] 1:22:22 – Wenn jetzt viele deabonnieren: „Dann würde ich das Pulver wieder in die Kanone zusammensammeln, nach Hause fahren und weinen.“ – „2000, und das ist alles, was zählt, zumindest wenn es beim Heidepark um eine Drehgenehmigung geht.“
+- [Fakt] 1:23:24 – Adam reist meistens allein an; der Kameramann kommt aus der Region (Peter aus Stuttgart).
+- [Gag] 1:25:11 – „Ich bin seit 10 Minuten auf Sendung, krieg das Ding nicht auf.“ Eine Dame leiht ihm eine Schere; Adam verspricht, dafür gleich einen Crêpe zu kaufen (kommt nie dazu, Schlange zu lang).
+- [Gag] 1:30:29 – Chat: „Adam nur noch Wunderkerzen geben, alles andere überfordert ihn.“
+- [Gag] 1:30:49 – Spender „Handvoll Leute“ spendet eine Handvoll Euro – „sofern du zwei Finger hast“.
+- [Gag] 1:31:17 / 1:33:00 – Wetten, dass Adam verkackt: Er zählt Wettanbieter auf, der Chat schlägt vor, „Adam Bet 365“ als eigenen Buchmacher aufzuziehen.
+- [Mechanik] 1:31:39 – „Leute, bitte nichts schicken“ – er hat noch genug Sachen.
+- [Person] 1:33:12–1:39:21 – Ein Tourist aus Palästina spielt auf Englisch mit, das Spiel funktioniert nicht; er schenkt Adam ein Spielzeugauto. Adam: „Sorry, the game was broken … It's German technology.“
+- [Gag] 1:42:14 – „Heute lege ich mich echt mit dem Chat an. Normalerweise habe ich mit dem Chat immer Frieden.“ 1:43:36: „Ich bin nachtragend für 3 Minuten.“
+- [Person] 1:45:23 – Christine moderiert heute den Chat; Johannes Lemon spricht die Zusammenfassung/Highlights (die er am Wochenende schneidet; neues Studio, 3:46:34).
+- [Brunnen] 1:45:59 – Chat ruft „Brunnen“ beim Drehorgelspieler; „Wir haben noch keinen Brunnen hier gehabt.“
+- [Brunnen] 1:46:43 – Für eine „fette Spende“ von „Meister Proper“ für Bad Kreuznach: „Dafür bekommt er auch einen Brunnen.“ Bimbam wird mit BrunnenTV verbunden.
+- [Person] 1:48:17 – Ein arabischsprachiger Tourist (drei Monate Urlaub) spielt mit; Adam will jeden Tag ein arabisches Wort lernen.
+- [Gag] 1:51:24 – „Ich werde immer mehr ballastlos. Es ist so befreiend.“
+- [Fakt] 1:51:38 – Gefeiert werden 2.000 Abonnenten bei 222 Zuschauern.
+- [Gag] 1:52:28–1:57:13 – Die Farbkanone knallt sehr laut („Mein Ohr!“), Adam und ein Helfer werden blau. Helfer: „Meine Damen und Herren, dieser Mann ist blau geworden.“ – „Achtung, Achtung, jemand ist blau geworden.“ Die Kanone geht nur einmal: „Es geht alles nur einmal im Leben.“
+- [Gag] 1:54:32 – „Lieber Tom … es tut mir leid, dass ich alle deine Sachen kaputt mache, nacheinander.“
+- [Gag] 1:57:16 / 1:58:06 – „Hinterher ist man immer schlauer“ – „Hinterher ist man immer blauer.“
+- [Gag] 1:57:52 / 1:58:35 / 2:09:52 – Running Gag blauer Adam: Spender „Schlumpf Adam“, „Haben Sie Papa Schlumpf gesehen?“, Schlumpfeis (2:17:12), „Farbe von Avatar“ (2:55:50), „Ich wollte heute als Avatar-Männchen gehen“; im Restaurant wünscht er sich Musik „von den Schlümpfen, weil ich so blau bin“ (3:13:05).
+- [Gag] 2:00:42 – „Das trage ich, den Look, jeden Tag, jeden zweiten, so Montag, Donnerstag, Samstag.“
+- [Fakt] 2:00:07 – Wieder Seitenhieb auf die Wettervorhersage: 80 % Regenwahrscheinlichkeit, dann kein Regen.
+- [Gag] 2:01:31 – Keine Sparkasse in Sicht: „Da gehe ich zur anderen Bank und zahl 5 €. Yolo. Was kostet die Welt?“ Später versagt ein Automat bei allen Karten, am Ende 4,90 € Auszahlungsentgelt (2:06:57).
+- [Gag] 2:02:15 – „Endlich mal jemand, der sich in einer Großstadt auch auskennt und mich dirigieren kann. Danke schön, Vögelchen.“
+- [Fakt] 2:03:00 – „Ich mache immer irgendwas falsch bei diesen Spielzeugen und am Ende sagt der Chat dann immer: Ja, Adam, das war doch völlig klar.“
+- [Gag] 2:04:43 – „Da habe ich zu viel versprochen, als ich angefragt habe für ein seriöses Unterhaltungsformat.“
+- [Mechanik] 2:05:10 – Auf skylinetv.live gibt es den Menüpunkt „Live stalken“ mit Adams aktueller Position.
+- [Fakt] 2:05:32 – Adam hat den Chat im Ohr; die Regie nennt er „Sprachstudio“, weil eine Zeitung das mal so geschrieben hat; die Regie ist heute CF.
+- [Fakt] 2:07:43–2:09:43 – Drehgenehmigung für den Fernsehturm erhalten, aber Test vorab: oben kaum LTE (Funkexperte „Videomax“ aus Berlin, bekannt aus dem Hennickendorf-Stream, erklärt: LTE-Antennen strahlen nach unten). Mit einem Netz gar kein Signal, mit einem anderen schwankend ca. 1,5 Mbit (die Hälfte von dem, was HD braucht). Adam nennt den Turm versehentlich „Olympiaturm“: „Ich Idiot.“ Der Turm wird am Ende nicht besucht.
+- [Gag] 2:09:25 – Ob er sich in das WLAN von Flugzeugen hacken kann.
+- [Gag] 2:11:28 – Adam verspricht sich bei der Adresse mit einer TV-Show-Webseite, bevor er skylinetv.live nennt.
+- [Mechanik] 2:11:37 – Zwischenstand: Bad Kreuznach führt (Guides Katrin und Patrick), Wacken Platz 2, Emskirchen Platz 3 („Emskirchen war schon, Wacken noch nicht“), Aachen und Shanghai abgeschlagen.
+- [Fakt] 2:13:08 – Im Rucksack: externe Festplatte, Klamotten, Kabel, Equipment für ca. 500 €.
+- [Gag] 2:13:27 – Adam hält das Bahn-Kundenmagazin hoch und tut so, als sei es eine Jubiläumsausgabe zu seinem YouTube-Erfolg („Da sieht man den 2000. Abonnenten“).
+- [Fakt] 2:15:53 – Rückfahrt nach Frankfurt nachts per Zug (0:22 Uhr ab, ca. 2:40 Uhr Frankfurt Hbf).
+- [Gag] 2:17:56 – „2000 Abonnenten. Chaka!“
+- [Gag] 2:18:36–2:22:00 – In einem Burgerladen: Personal fragt „Hast du Graffiti?“; Adam probiert Mate („der neue Trend“) und Ingwer-Zitrone; Kassiererin verwechselt Skyline TV mit dem Sportsender: „Das dauert noch ein bisschen, bis ich bei Sky bin.“
+- [Gag] 2:22:54 – Ein Getränk schmeckt „wie Abspülwasser. Ich habe als Kind so viel Abspülwasser getrunken … sagen zumindest meine Eltern.“
+- [Person] 2:23:27–2:27:37 – Kameramann Peter: in Tschechien geboren, mit zwei Jahren nach Deutschland, dann Stuttgart, Augsburg, London, 20 Jahre San Francisco, zehn Jahre als QA-Engineer bei einer Softwarefirma, heute Imagefilme, Luft- und Drohnenaufnahmen, Bandvideos; über 2 m groß (3:32:51). Adam: „Holla die Waldfee. Da musst du mein Guide werden für San Francisco.“
+- [Fakt] 2:27:03 – Um 21 Uhr sagen Kameraleute normalerweise: „Jetzt könnte ich auch gut aufhören.“
+- [Fakt] 2:28:28 – Laptop angeblich wegen Wasserschaden kaputt (nach dem nassen Hennickendorf-Stream); „mein ganzes Leben im Rucksack. Ich lebe ja nirgendswo, außer in der Bahn.“
+- [Gag] 2:29:55 – Chat: „Hol dir ein MacBook“ – „Da kam noch keine Spende dafür rein.“
+- [Gag] 2:30:23 – „Dass man gerade auf so einem Turm auf einmal kaum LTE hat, ist eine Frechheit.“
+- [Gag] 2:32:54 – Wenn der Chat einen QR-Code sieht, will er, dass Adam ihn abfilmt.
+- [Gag] 2:34:20 – Eine Tüte hängt im Baum: „Hier wächst der Müll noch an Bäumen“ – oder ein Brauch, „muss man da so gegenboxen, und dann fallen Süßigkeiten raus?“
+- [Fakt] 2:34:06 / 2:35:10 – Adam hat Probleme, mit Stuttgartern ins Gespräch zu kommen: „Die laufen immer weg.“
+- [Person] 2:36:19–2:44:26 – Passant Said aus Tübingen wartet auf seine Freundin; Adam setzt sich dazu, die Kellnerin weist auf den Restaurantbereich hin („Ich will keine Prügelei mit dir“). Chat spult zurück, um zu prüfen, ob zwei Frauen ohne Zahlen gegangen sind; Said: „Vor den Chats muss man hier Angst haben, die sind schlimmer als die Polizisten.“
+- [Fakt] 2:39:02 – Die Aufzeichnung kommt zwei bis drei Tage nach dem Stream; die Highlights am Montag.
+- [Fakt] 2:40:12 – Zuschauer aus ganz Deutschland, manchmal Österreich und Schweiz, heute ca. 220.
+- [Fakt] 2:41:15 – Adam überlegt, sich eine Cappy zuzulegen, weil er immer weniger Haare hat („meine ganze Familie hat prächtiges Haar“) [neutral].
+- [Fakt] 2:42:08 / 3:15:56 / 3:28:14 – Adam trinkt normalerweise keinen Alkohol und eigentlich kein Bier; im Restaurant macht er eine Ausnahme.
+- [Gag] 2:45:14 – „Ich würde so gerne irgendwann im Stream All you can eat machen“ – „Ich habe 10.000 Abonnenten, einmal kostenlos.“
+- [Fakt] 2:46:05 – „Ich esse sehr lange und ich esse sehr viel, weil ich dann meistens drei Tage vorher nichts gegessen habe“ – All you can eat würde ca. 4 Stunden dauern.
+- [Mechanik] 2:46:56 – Ergebnis: Nächster Donnerstag Bad Kreuznach, mit Katrin und ihrem Bruder Patrick als Guides; nicht Wacken, nicht Emskirchen. „In Bad Kreuznach können wir auf jeden Fall pünktlich anfangen.“
+- [Gag] 2:48:56 – „Mein Mobiltelefon wird in 30 Sekunden runtergefahren!“ – Rettung mit Powerbank; billiges Kabel mit Wackelkontakt; „Schön, wenn so eine Powerbank 2 kg schwer ist“ (2:51:54).
+- [Gag] 2:49:48 – Ob ihn ein Taxi voller Holi-Pulver mitnimmt: „Es gibt doch eine Beförderungspflicht, oder?“
+- [Gag] 2:52:16 – „Fake Club“, der so tut, als sei er ein Open-Air, weil er Musik auf die Straße spielt (3:34:00 „Fake-Restaurant“).
+- [Gag] 2:52:53 – Chat-Befehl: „Schrei dreimal laut Apfelmark“ – Adam tut es: „Apfelmark, Apfelmark, Apfelmark. Was soll das bringen?“
+- [Gag] 2:53:46 – „Ich sehe immer so aus, nicht wundern, das gehört dazu. Das ist Arbeit eigentlich. Also, ich rechne das ab.“
+- [Gag] 2:54:39 – „Das geile ist dieses schwarze Entführungstaxi.“
+- [Ort] 2:55:45 – Italienisches Restaurant mit Holzofen in der Nadlerstraße, Stuttgart (das „Karaokebistro“). Der Chef holt Adam herein, spendiert Cocktails („Karibik Ananas“), Spieße, Antipasti, Bier.
+- [Fakt] 2:56:22 – Musik im Hintergrund ist Adam eher unlieb, weil YouTube Videos mit lizenzierter Musik sperrt; ironisch am Ende: „YouTube wird garantiert nichts striken“ (3:46:28).
+- [Gag] 2:57:00 – „Ja, ich bin noch der echte Adam.“
+- [Gag] 2:57:59 – „Die letzten fünf Male, wenn ich zu einem Getränk eingeladen wurde, saß mir jemand Weibliches gegenüber, aber ich will halt auch mal was Neues ausprobieren.“
+- [Gag] 2:58:18 – „Gleich kommt der Chef und sagt, ich mache ihm ein Angebot, das er nicht ablehnen kann.“
+- [Fakt] 2:58:52 – Heidelberg und Karlsruhe gab es noch nicht; Heidelberg findet Adam privat wunderschön, Karlsruhe war zwei-, dreimal in der Abstimmung.
+- [Fakt] 2:59:25 – Ein Passant kennt das Video aus Buxtehude.
+- [Gag] 3:00:42 – Adam macht beim Handy des Wirts das Internet aus: „Wir streamen in HD, spart Energie.“
+- [Fakt] 3:01:02 – Bei der YouTube-Suche wird „Skyline TV“ noch nicht vorgeschlagen: „Ich arbeite noch daran.“
+- [Gag] 3:01:27 – „Wenn Sie Ihre ganze Familie anrufen, dann habe ich doppelt so viele Zuschauer.“
+- [Gag] 3:02:05–3:02:22 – Der Kellner soll den Chat nicht sehen: „Gut, dass ich Bauchreden gelernt habe.“ Dann merkt Adam, dass man ihn über die Lautsprecher hört: „Ich Vollidiot. Peinlich, peinlich.“
+- [Fakt] 3:04:51 – Der Wirt witzelt, das Holz für den Holzofen komme direkt vom russischen Präsidenten [kein Gag, Politik].
+- [Gag] 3:06:14 – Acht Pizzen passen in den Ofen; Adam: Bei seiner Hochzeit könne man die Leute „in den Steinofen schießen wie die Hexe bei Hänsel und Gretel“.
+- [Fakt] 3:06:29–3:08:57 – Im Restaurant ist freitags und samstags ab 23 Uhr Après-Ski-artige Party („fliegende Pizzen“, „Bananenparty“, Rauchmaschine, „dann kommt Feuerwehr und wir machen Feierabend“); heute „Privatparty nur wegen euch“.
+- [Gag] 3:09:13 – „Bist du Künstler? Hast du Fische gemalt?“ – „Ich hab's versucht. Fische und fliegende Pizzen.“
+- [Fakt] 3:09:24 – Adams Wunschlied im Restaurant: ein bekanntes Kinderlied mit Nonsens-Silben (der Wirt warnt, die Gäste würden gehen).
+- [Person] 3:14:41 – Kellner Angelo singt angeblich nach Feierabend, verweigert aber vor der Kamera („Wenn keine Kamera da ist, singt er wie Pavarotti“); der Chef hält sich für den „bekanntesten DJ in Stuttgart“, der an der Atmung der Gäste sieht, welche Musik sie wollen (3:16:20).
+- [Fakt] 3:19:38 / 3:27:01 – Adams Musikgeschmack: Hamburger Hip-Hop („das, was ich gerne höre“), „aggressive deutsche Rapmusik … aber ich glaube nicht, dass ich das, was ich höre, in die Tat umsetze“; die Charts findet er „sehr discomäßig“.
+- [Person] 3:22:48 – Stammgäste aus Göppingen erzählen; Adam ist heute „abgefüllt mit Gratisgetränken“.
+- [Fakt] 3:31:26 – Trinkgeld vergessen; Adam will privat noch einmal hingehen, um sich zu bedanken.
+- [Gag] 3:32:35 – „Das ist Hardcore Reality TV. Das Brot schmeckt ein bisschen bläulich.“
+- [Fakt] 3:33:03 – Peter filmt heute mit Einbeinstativ (im Gegensatz zu Landshut), das Bild ist ca. 40 cm höher.
+- [Gag] 3:33:32 – „2000 Abos und wir streamen in HD! Wir streamen in HD!“; Adam hätte das gern als Karaoke gesungen.
+- [Idee] 3:34:54 – Stuttgart Teil 2: dreieinhalb Stunden beim Italiener, die letzte halbe Stunde auf dem Fernsehturm, „alle Pizzas durchtesten“.
+- [Fakt] 3:35:49 – Rückblick Augsburg: zwei Stunden Regen, Adam saß im veganen Restaurant und dachte: „Bitte lass diesen Stream vorbei sein.“
+- [Mechanik] 3:37:11–3:37:31 – Guide-Liste auf der Homepage: Zuschauer sollen per E-Mail mitteilen, an welchem Donnerstag sie dabei sein könnten; Adam merkt sich nicht immer, wer woher kommt.
+- [Gag] 3:38:02 – Running Gag Müllwagen: „Das ist der Berliner Müllwagen … kommt immer einmal in der Folge irgendein Müllwagen.“
+- [Gag] 3:38:35 – Chat: „Kölsch ist kein Alk.“
+- [Brunnen] 3:38:56–3:39:40 – „Oh ja, wir hatten keinen Brunnen heute.“ BrunnenTV erklärt: der Bonuskanal, für den jedes Mal neue Brunnen „mit dreckigen Stimmen“ aufgenommen werden („wie Dirty Talk“).
+- [Fakt] 3:41:01 – Die Akkulaufzeit wird immer kürzer; in Solingen war nach ca. 4 Std. 10 Min. Schluss.
+- [Mechanik] 3:41:14–3:42:54 – Chatter fragt, warum Adam nur eine Jeans hat: wird von Moderatorin Christine für 300 Sekunden blockiert. Adam: „Ich werde jetzt nämlich zum Diktator seit den 2000 Abos.“
+- [Brunnen] 3:43:01–3:43:54 – BrunnenTV am Schlossplatz Stuttgart: „Für den Kanal BrunnenTV, den wir jedes Mal mit neuem Material bestücken … irgendein User schneidet dann davon was raus.“ Mit komischer Stimme: „Schöner Brunnen. Schönes Licht. Schönes Brunnen. Stuttgart.“ – „Jeder, der einfach auf BrunnenTV stößt, denkt sich: What the fuck?“
+- [Brunnen] 3:45:44 – „Ein wirklich schöner Brunnen, nicht so eine ästhetische Misshandlung wie der in Konstanz.“
+- [Gag] 3:45:12 – Über einen lauten Mann am Schlossplatz: „Der schreit nur rum, so wie ich immer rumschrei. Der macht gerade Stream … feiert 1000 Abonnenten.“
+- [Idee] 3:45:27 – Holi-Pulver nächstes Mal mit einer neuen Kanone verschießen.
+- [Gag] 3:45:55 – „Das sind Freunde der Sonne.“
+- [Fakt] 3:47:16 – Dank an einen Herrn, der die Drehgenehmigung (Fernsehturm/Forum) vermittelt hat, und an das Forums-Personal; Adam will S21 nicht bewerten, „das muss man selbst entscheiden“.
+- [Gag] 3:47:25 – Verabschiedung: „Macht es gut, schlaft gut, nehmt euch die Decke in den Arm, den Partner in den Arm, irgendwas. Genießt den Abend … Bis nächsten Donnerstag in Bad Kreuznach … in HD. Tschüss, ihr Betrüger.“
+- [Idee] Sprachdurchsage „Achtung, Achtung, jemand ist blau geworden!“ nach einer Farbkanonen-Aktion; danach ist die Figur blau (Schlumpf-/Avatar-Gags).
+- [Idee] Chat-Befehl „Schrei dreimal laut Apfelmark“ als zufälliges Chat-Ritual.
+- [Idee] Leuchtboden „Der Boden ist Lava“ als Minispiel oder Weltobjekt im Bahnhofsforum.
+- [Idee] Running Gag Müllwagen: in jedem Level taucht genau einmal ein Müllwagen auf.
+- [Idee] BrunnenTV-Rubrik mit „komischer Stimme“: „Schöner Brunnen. Schönes Licht.“
+- [Idee] Funkloch auf hohen Türmen als Spielmechanik (Stream bricht oben ab, weil LTE-Antennen nach unten strahlen).
+
+FERTIG: 3 Videos gelesen

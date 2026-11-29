@@ -1,0 +1,262 @@
+# Befunde Paket 22
+
+## LIVE-Tour | Di. 31.1.17 | Saarbrücken | Tag 5 (UOBSMzpMcIM, 2017-02-01, Video / Live-Aufzeichnung 4:02:29)
+https://youtu.be/UOBSMzpMcIM
+Kurzinhalt: Tag 5 der ersten Live-Tour, vier Stunden zu Fuß durch die Saarbrücker Innenstadt (Eurobahnhof, Fußgängerzone, Alte Brücke, Schloss, Rathaus, Fressmeile, Lokal „Baker Street“, Saarbahn) mit Guide Smash (Forum Massengeschmack) und dessen Freundin, Kameramann Tom. Hauptgags: das „Propeller-Flugzeug“ aus dem Ramschladen, das Adam für 5 € weiterverkaufen will, die Städte-Versteigerung mit Fake-Bot und Holger-Anruf, Feuerwerk bei 100 Zuschauern.
+- [Gag] 0:00 – Begrüßung: „hey willkommen beim Livestream pünktlich um 18:01 Uhr hier ist Skyline TV, die Live-Tour aus Saarbrücken“
+- [Ort] 0:16 – Start am „Eurobahnhof“ Saarbrücken; Adam dachte erst, „Eurobahnhof“ sei ein Stadtteil.
+- [Person] 0:30 – Guide „Smash“ (mit E), User aus dem Massengeschmack-Forum; seine PNs mit Vorschlägen waren „länger, als der Webmaster in der Datenbank vorgesehen hat“.
+- [Person] 0:30 – Smashs Freundin begleitet als „Co-Moderatorin“, will nur „so Mittelding“ ins Bild (5:14). Laut 46:49 sind die beiden 18 und 20; laut 2:17:05 zusammen seit „ein Jahr, ein Monat und 12 Tage“.
+- [Mechanik] 1:35 – Saarbrücken wurde von einem anderen User ersteigert (Name „irgendwas mit Video“, evtl. „Video 96“, 38:46); Smash hatte ihn per Forum-PN gesucht.
+- [Fakt] 2:16 – Rückfahrt für Adam um 4 Uhr morgens mit dem Regionalzug, 3 Stunden bis Frankfurt (wiederholt 2:46:57).
+- [Ort] 2:45 – „Roland Schmuckladen“, Gag: benannt nach dem „großen Idol der Skyline-TV-Bremen-Folge“ (Roland).
+- [Gag] 3:02 – Running Gag aus den Vortagen: Frage, ob die Stadt einen Ringtennisverein hat (wieder 2:19:03).
+- [Fakt] 3:56 – Temperaturrekord der Tour: erstmals Plusgrade (ca. 2–4 °C), Adam will Jacke und Pulli ausziehen, „immens heiß“.
+- [Gag] 4:26 – Nähe zur französischen Grenze: angeblich die Hälfte der Passanten Franzosen; Idee, Adam soll Franzose spielen, „darf nur nicht grinsen“.
+- [Fakt] 5:33 – Chat fragt nach Pandamützen-Verkäufern; Adam konnte seine Pandamütze in Hamburg noch nicht abholen, trägt sie privat gern (Pandamütze = Tour-Markenzeichen).
+- [Fakt] 6:11 – Adam wollte als Gag einen großen Zylinder mit US-Flagge mitbringen; beim Waschen nach Jahren im Schrank ist er „total zerfleddert“.
+- [Gag] 6:27 – Hotline-Gag: Zuschauer können anrufen, „zwischen Tür und Angel“ werden auch ernste Probleme vermittelt, „durchstellen zum Psychologen“.
+- [Gag] 6:50 – „Thema der Sendung: Brücken“ – „Kennt ihr Brücken? Ist es eine sinnvolle Investition? Habt ihr schon mal unter einer Brücke geschlafen?“ (wieder 40:23, 1:02:40).
+- [Mechanik] 7:54 – Der Nightbot soll die nächste Stadt im Chat ansagen, muss neu gestartet werden, „verhält sich verdächtig ruhig“; startet erst, wenn der Livestream läuft.
+- [Mechanik] 8:17 – Regel: Die gebotene Stadt muss flächendeckendes LTE haben („diverse saarländische Käffer gehen da schon mal nicht“).
+- [Mechanik] 8:49 – Konzept: Wer im laufenden Stream am meisten spendet, bestimmt die deutsche Stadt der nächsten Übertragung (Freitag). Anleitung auf skylinetv.com/tour.
+- [Fakt] 9:16 – Coburg (Tag davor) war kleiner als gedacht, knapp 30.000 Einwohner; Smashs Heimatgemeinde hat 20.000.
+- [Ort] 10:16 – Fußgängerzone Saarbrücken: Primark, Lego Store.
+- [Mechanik] 10:24 – Adam hat Feuerwerk dabei, das bei 100 Zuschauern gezündet wird (vgl. 2:41:20).
+- [Fakt] 10:56 – LTE-Probleme zwischen hohen Gebäuden; Bild stockt; 17:05: angeblich stören französische Handys bzw. das Handy wählt sich ins französische Netz ein.
+- [Ort] 12:13 – Chat-Spruch: Luft im Saarland „die beste ever“, „besonders in Völklingen“ (ironisch).
+- [Fakt] 12:13 – Tatort Saarbrücken lief am Sonntag zuvor; Adam selbst schaut keinen Tatort.
+- [Fakt] 13:30 – Chatfrage zu Lafontaine, Smash antwortet ausweichend [kein Gag, Politik].
+- [Gag] 14:01 – Smash soll Passanten mit saarländischem Dialekt „eins zu eins auf Hochdeutsch“ übersetzen, ist aber selbst „nicht der perfekte Hochdeutsch-Redner“.
+- [Ort] 14:41 – Saarlandhalle (Konzerte, Catering-Frage aus dem Chat).
+- [Gag] 15:20 – Smash: „das Saarland ist so das Hobbingen von Deutschland“, gechillt, ländlich.
+- [Gag] 16:50 – Chatter knuffchat: das Internet „kommt ja schon fast an [Kirchen] ran“ (Bezug zu einer früheren Stadt mit schlechtem Netz).
+- [Gag] 17:53 – Chat zu den Rucklern: „alle 30 bis 40 Sekunden eine Sekunde Lag, ihr verwöhntes Pack“ / „schlimm, nur 59 FPS“.
+- [Gag] 18:07 – Chat lässt Adam eine Passantin fragen, warum hier Stroh rumliegt; das war eine Chat-Verarsche mit Anspielung auf ein Video (Adam: „wurde ich da verarscht im Chat?“).
+- [Fakt] 19:01 – Adam über virale Videos: Werbeagenturen wollen „ein virales Video“, das kann man nicht planen.
+- [Gag] 19:18 – Chat: „Frankfurt ist scheiße“ (Anspielung auf den schwierigen Frankfurt-Stream).
+- [Fakt] 19:26 – Smash erklärt den „Schwenker“: saarländisches Nationalgericht Schwenkbraten auf einem Dreibein mit Rost überm Feuer; auch die Person heißt Schwenker. Zitat: „Der Schwenker schwenkt am Schwenker.“
+- [Gag] 20:17 – Smash am Fußgängerüberweg: „man darf nur bei Rot über die Straße“.
+- [Mechanik] 20:28 – Chat-Grüße an Passanten („grüß bitte Sissi von Niklas“); Adam 23:41: „seit dem letzten Livestream denken die Leute, dass sie andere Leute grüßen können“.
+- [Gag] 21:09 – „Premium-Laden“ = 1-Euro-Laden. Ein Passant kauft dort Gummibärchen; Adam gibt ihm Kräuterbonbons aus der 1. Klasse der Bahn und überredet ihn, für eine „Meinungsumfrage“ zu sagen, sie schmecken „scheiße, Würgereiz“, um zu testen, wie „manipulierbar“ die Saarbrücker sind.
+- [Fakt] 23:15 – Chatfrage zum EU-Roaming; die neuen Roaming-Regeln gelten ab Juni 2017.
+- [Fakt] 24:19 – 50 FPS getestet, maximal sind 25 FPS möglich; Stream in Full HD mit 25 FPS.
+- [Fakt] 26:16 – Warum im Winter? „ich musste das trotzdem machen, weil wir Geld brauchten“; Leute arbeiten bis 17 Uhr, daher Start um 18 Uhr.
+- [Ort] 27:12 – Marktplatz/Altstadt: Bar an Bar, Weihnachtsmarkt reicht fast bis zum Bahnhof.
+- [Gag] 27:43 – „wir sind gerade im Plus – finanziell natürlich nicht, ich meine nur die Temperaturen“.
+- [Fakt] 28:06 – Saarländische Spezialitäten laut Smash: Schwenkbraten, Lyoner (Fleischwurstring), Kartoffelgerichte, „Hoorische mit Specksoße“; Rieslingschorle, Moselweine, französische Weine (das Saarland gehörte einmal zu Frankreich).
+- [Gag] 29:34 – Running Gag: Der Guide soll sonst immer etwas sagen, „was der Drachenlord ab und zu sagt“; diesmal „Saarländer-Edition“: Smash soll den Begriff „Kirch“ erklären (Brotkruste / Knäppchen).
+- [Fakt] 30:30 – „wenn man sich einfach so verquatscht, vier Stunden während des Livestreams, das geht ziemlich schnell“.
+- [Fakt] 31:40 – Saarbrücken hat keine U-Bahn, nur eine „U-Zone“.
+- [Gag] 32:26 – Chat (kuriso) fragt, was der weibliche Gast von blauen Haaren hält; sie hatte schon viele Farben; Idee: der Chat stimmt über ihre nächste Haarfarbe ab.
+- [Gag] 33:37 – Chat meldet eine kaputte Laterne, die vor Ort keiner bemerkt hat.
+- [Mechanik] 35:16 – Ohne funktionierenden Bot sagt Adam selbst an: aktuell Stuttgart für 5 €; überbieten mit mindestens 5,01 €; Liste auf skylinetv.com/tour; Freitag „zur Primetime“.
+- [Mechanik] 35:31 – Crowdfunding auf Startnext für neue reguläre Folgen. Belohnungen: die nächste Stadt der regulären Folge bestimmen (auch weltweit), eine Postkarte, oder Adam ruft Freund/Freundin an und behauptet, mit dem Gegenpart geschlafen zu haben.
+- [Ort] 36:43 – Shisha-Laden mit Alkohol und Klamotten; Preise 17–40 €; „Berliner Luft“ (Likör), Adam kannte nur Dosen mit echter Luft drin.
+- [Brunnen] 37:57 – Im Shisha-Laden: „das ist ein Absinthbrunnen“ mit vier Zapfhähnen, „kann sich an jeden der vier Zapfhähne einer drunterlegen“ (36:59: praktisch für Familienfeste, wenn man sich ums Einschenken streitet).
+- [Fakt] 38:15 – Chat fragt, ob Adam russische Verwandtschaft hat: „nein“.
+- [Gag] 38:15 – Moderatoren-Tausch: „ich halte das Mikrofon, ich bin der Moderator“ / „jetzt bist du der Moderator“.
+- [Mechanik] 39:03 – Die Spenden finanzieren das Datenvolumen von Vodafone und T-Mobile; „alles quasi gut angelegt, für einen guten Zweck“.
+- [Ort] 39:35 – Leerstehendes „Gasthaus Zahm seit 1911“, ab 15. Februar „wieder alles beim Alten“; Diskussion über Großschreibung des nominalisierten „Alten“.
+- [Mechanik] 40:23 – Zuschauer können anrufen, die Nummer blendet der Bot regelmäßig ein (laut 3:19:07 auch in der Beschreibung); bis 1:02:40 hatte noch keiner angerufen.
+- [Fakt] 41:01 – Adam liest normalerweise keine Beleidigungen aus dem Chat vor.
+- [Ort] 41:33 – Die Alte Brücke Saarbrücken: auf einer Seite breiter, auf der anderen schmaler, von oben „Flaschenform“ (48:47).
+- [Gag] 41:41 – Kaugummiautomat: Adam zieht einen „Jawbreaker“, will wissen, ob das „Beschiss“ ist – „und jetzt sehen wir, dass es Beschiss ist“; heraus kommt ein „Auge“, das „weint“.
+- [Fakt] 42:55 – Saarländisch „Schnäkes“ für alles, was süß ist.
+- [Ort] 43:03 – Staatstheater Saarbrücken (Plakat „Katja Kabanova“).
+- [Mechanik] 43:25 – Chatter Tobi: „wenn du einen Jungspund mit roten Schuhen siehst, spende ich 2,50 €“.
+- [Person] 44:30 – Plakat: Webstar Katja Krasavice tritt am Freitag in einer Saarbrücker Disko auf (echte Person, nur Fakt).
+- [Fakt] 46:02 – Chat-Lob (Tobi): „Adam, ich liebe dieses Format“; Adam: „bestell dir eine Pizza und guck, wie wir bei plus 2 Grad durch die Gegend laufen“.
+- [Gag] 46:34 – Smash auf der Brücke: „hier gehe ich oft hin um nachzudenken“.
+- [Fakt] 47:21 – Adam hat diese Brücke fürs Titelbild genommen. Er hat sich Sonntagabend den Bart abrasiert, den er über einen Monat wachsen ließ, „damit ich nicht ganz wie ein Urmensch aussehe“; Schnitte von einer neuen, „ungewöhnlich scharfen“ Klinge (52:05).
+- [Fakt] 47:44 – Smash schätzte Adam auf 25–30 Jahre.
+- [Mechanik] 48:32 – Adam bittet um eine 90-Cent-Testspende, um zu sehen, ob der Bot reguläre Spenden oder Städtespenden anzeigt; knuffchat hilft (50:53).
+- [Gag] 49:11 – Alter Saarland-Witz: „Nenne einen saarländischen Fluss mit 13 Buchstaben: Stadtautobahn“; bei Hochwasser steht die Stadtautobahn unter Wasser, „die erste Wasserautobahn Deutschlands“.
+- [Gag] 50:18 – Chat fragt Smash, seit wann er berühmt ist: „eigentlich schon immer, seit 15 … 16 Jahren“.
+- [Fakt] 51:16 – Adams Haare: sein Vater hat noch volles Haar, Adam fühlt sich „genetisch gut gesegnet“, Geheimratsecken fangen an; Haare wachsen schnell, ohne Bart „Pilzfrisur“.
+- [Person] 52:37 – Chatter „Henry“ ist Smashs Schwippschwager („ihr steckt alle unter einer Decke hier“).
+- [Ort] 53:00 – Saarbrücker Schloss (unbeleuchtet), „bekannt aus der Deutschland-Edition von Monopoly“, wo es die User auf die Schlossallee gewählt haben.
+- [Gag] 53:34 – Vegetarischer Laden „Tomate 2“: „ich habe mich immer schon gefragt, wo Tomate 1 eigentlich ist“; Chat soll es in die Kommentare schreiben.
+- [Gag] 54:09 – Catchphrase: „und nicht zu vergessen: sprengt den Like-Button“ (auch „sprengt den Teilen-Button“ 2:21:32, „ich sprenge den F5-Button“ 1:11:41).
+- [Fakt] 54:09 – Saarbrücken hat laut Chat etwa 173.669 Einwohner.
+- [Ort] 54:33 – Bücher-Tauschbibliothek in einer alten Telefonzelle (Adam kennt so etwas sonst nur aus Wiesbaden); Witz: „früher bin ich hier mit Modem ins Internet gegangen, an den Hörer gekoppelt“.
+- [Gag] 56:47 – Chatter Matthias wünscht ein Buch für die Studiokulisse; Adam greift ein Sachbuch über Sex aus den 70ern („mit 84 Illustrationen“) und trägt es den ganzen Abend mit sich herum („Kulissenelement“). Später liest er daraus beim Essen vor (2:08:29, „herzlich willkommen bei Social Eating TV“).
+- [Fakt] 58:21 – Passant kennt „Familie Heinz Becker“ (saarländische Kultserie, läuft an Silvester/Weihnachten); Chat: Silvester-Tradition „wie Dinner for One“.
+- [Ort] 59:25 – Zigarren- und Schnapsladen in der Fürstenstraße.
+- [Person] 59:40 – Gespräch über den saarländischen Rapper DCVDNS (guter Platz beim ESC-Vorentscheid) und die Rapgruppe „2zg“ (echte Personen, nur Fakt).
+- [Mechanik] 1:00:27 – Zuschauerstand 74, Tischfeuerwerk bei 100.
+- [Gag] 1:01:23 – Zwei Halteverbotsschilder mit Abstand: „die haben sich auseinandergelebt“.
+- [Fakt] 1:02:55 – Adams Tour-Bilanz der Passanten: Frankfurt war problematisch; Coburg, Dortmund, Berlin nett, „Berlin war ganz nett bis auf die Rosenverkäufer“.
+- [Gag] 1:03:29 – Das Sexbuch so in die Tasche stecken, „dass die Brust oben sichtbar ist“.
+- [Gag] 1:05:55 – Chat: Adam soll mal wieder ein paar Zeilen aus „Bambule“ bringen; „wann macht MC Adam eine EP?“ (MC Adam = Adams Rapper-Alter-Ego).
+- [Person] 1:06:34 – Viele wünschen sich Hamburg; spekuliert wird, wann Holger Kreymeier (Massengeschmack-Chef) für Hamburg bietet. Chatgag 1:08:08: „wenn Holger spendet, leuchtet die Spendenampel dauerhaft rot“.
+- [Mechanik] 1:06:57 – Bieten bis 21 Uhr; kommt kurz vor 21 Uhr ein Gebot, verlängert sich die Frist um 5 Minuten, bis 5 Minuten lang keins mehr kommt (erklärt 1:09:18 und 2:46:24). Gebot per Streamtip mit dem Text „Stadt Leerzeichen Name“.
+- [Ort] 1:07:12 – „sehr beliebter Fußgängerkreisel“.
+- [Fakt] 1:07:21 – Frage nach Arnis (kleinste Stadt Deutschlands); jede Stadt geht, wenn LTE vorhanden ist, „wir haben zwei Netze“.
+- [Gag] 1:08:22 – Neues Gebot 5,01 € für Bielefeld: „ich freue mich auf die Leute, wenn wir sagen: Bielefeld gibt's gar nicht“.
+- [Fakt] 1:10:40 – Bei PayPal-Spenden sieht Adam Name, E-Mail und Adresse, behält das aber für sich und ordnet es nicht zu; Spender sollen Nicknames nutzen.
+- [Fakt] 1:11:33 – Die Frankfurt-Aufzeichnung braucht noch etwa anderthalb Tage Schnitt, weil vieles angepasst werden muss.
+- [Gag] 1:12:04 – Umfrage an der Bushaltestelle: „Finden Sie den saarländischen Dialekt so schön, dass er bundesweit eingeführt werden sollte?“ – die Passantin findet Bayerisch am schönsten.
+- [Mechanik] 1:13:24 – Chatter „walnussknacker“ bietet 5,51 € für einen Ort namens „Pups“ bei Rosenheim (LTE müsste geprüft werden, zur Not Hotspot als Backup); 1:20:15: 6,50 € für Leipzig.
+- [Ort] 1:13:40 – Holocaust-Mahnmal „Der unterbrochene Wald“ an der Treppe zum Rabbiner-Rülf-Platz (2013) [kein Gag].
+- [Person] 1:15:18 – Chatter „Herbert G.“ bietet wie schon in früheren Streams für Bochum (6 €) und „hat immer so ein bisschen Pech“ (Running Gag).
+- [Gag] 1:16:30 – Ein Stromkasten sieht aus wie ein Mülleimer: „Ein Fall für Mülleimer TV“; Chat: „Mülleimer TV wäre das beste Format, 200 Folgen“, Pilotfolge vor Ort.
+- [Gag] 1:17:03 – Es gibt zwei „Rigatoni-Männer“ nebeneinander, Einheimische schwören je auf einen. Idee: „erst zum falschen gehen, dann weglaufen“ wie „die beste Stelle im Livestream in Dortmund“ (Klingel-Wegrennen).
+- [Gag] 1:18:47 – Chat-Witz: Die Noppen am Denkmal ergeben in Blindenschrift „Skyline TV“.
+- [Gag] 1:22:21 – Adam bewertet die Zeichensetzung eines Ladenschilds: „kein Plural-Apostroph, die Leertaste war auch kaputt, ich gebe eine Zwei … Zwei minus“.
+- [Fakt] 1:22:45 – Münzschieber-Automaten hat er in England „leidenschaftlich bespielt“, dort fallen echte Münzen heraus; im Transkript fällt der Satz „ich bin ja glücksspielsüchtig seit 2014“ (wohl ironisch, unklar wer) [kein Gag].
+- [Gag] 1:24:17 – Fitnessstudio direkt über einem McDonald's in Saarbrücken-Ost: „die Kilos, die man sich abtrainiert hat, unten drunter gleich wieder reinschieben“; 1:26:35: All-you-can-eat-Buffets unten, oben der „Abstrampeltempel“.
+- [Gag] 1:25:02 – Anrufer mit zwei Stunden Stream-Verzögerung: „bei ihm ist es dann erst 17:27“.
+- [Fakt] 1:25:22 – Saarländische Begrüßung auf der Straße: einfach „Tag“.
+- [Fakt] 1:25:37 – Die Spenden decken die Gesamtkosten wieder nicht (Bahntickets ins Saarland). Adams BahnCard 100 (1. Klasse) lief Ende Januar ab, daher hat er vorher noch einen Werbespot gedreht. Er nutzt sie, weil er viel Familie in Norddeutschland hat und etwa zweimal pro Woche in Hamburg arbeitet; im Sommer fährt er im klimatisierten Zug nach Berlin und zurück, um zu arbeiten.
+- [Ort] 1:27:38 – Der „Parkdeck-Döner“ ist Kult, Saarländer fahren weite Wege dafür; 1:56:39: Passant dort befragt.
+- [Ort] 1:28:03 – Ramschladen „City Markt“: Gürtel, Handys 2,99 €, Kinderroller (59 € angeschrieben, auf 18–20 € verhandelt), Leopardentasche.
+- [Gag] 1:29:23 – Chatter Tobi: „ich muss eigentlich kacken, will aber nichts verpassen“; Adam 1:31:05: „Skyline TV guckt kaum jemand, aber wenn es jemand guckt, dann richtig – die Leute gehen nicht mal kacken.“
+- [Fakt] 1:29:39 – Smash findet Saarlouis die schönste Stadt im Saarland (dort aufgewachsen und zur Schule gegangen).
+- [Gag] 1:34:10 – Adam erklärt einem Passanten den Stream: „eigentlich setz ich mich zu Hause hin und les Kommentare vor, aber das WLAN war so gut, dass ich meinem Kameramann gesagt hab: nimm mal das Handy in die Hand“.
+- [Gag] 1:35:00 – Kauf des Abends: ein lautes, buntes Schiebe-Spielzeug-Propellerflugzeug für 4,99 € („mein Propeller“, später „Hubschrauber“ oder „Helikopter“), wohl aus einem Disney-Kinderfilm (1:36:23). Es rattert ohrenbetäubend.
+- [Gag] 1:39:05 – Adam führt es einem Passanten vor: „rat mal, was es gekostet hat – 100 €“, ja „fast“: 4,99 €. Bezug zum 8-€-Ballon in Frankfurt, einem „Pferd mit nur zwei Beinen“ (1:31:31, 1:37:21, 2:35:43).
+- [Mechanik] 1:40:28 – Neuer Tour-Gag: Adam will den Propeller für 5 € weiterverkaufen. Dann spenden angeblich fünf User je 5 € („Multiplikator wie bei der Slotmaschine“, 3:44:45). Er bietet ihn den ganzen Abend Passanten an.
+- [Gag] 1:40:44 – Chat-Idee: „im Rathaus läuft gerade ein Vortrag, den mal crashen“, mit dem Propeller hineinrollen. „alles, was unter 100 Zuschauern ist, bleibt unter uns“.
+- [Fakt] 1:42:28 – Der Vortrag im Rathaus handelte von NS-Zwangssterilisation bzw. Euthanasie. Die Veranstaltung war beim Eintreffen schon vorbei, Adam ist froh, „dass es 2 Minuten zu spät war“ [kein Gag].
+- [Gag] 1:44:38 – Chat-Witz: Der Oberbürgermeister sei das Pokémon Gengar.
+- [Ort] 1:47:37 – Im Rathaus: Trauzimmer, Hinweisschild für Hochzeitsgäste.
+- [Gag] 1:53:30 – Passanten wollen nicht ins Bild. Adam: „wir arbeiten ja auch für den größten amerikanischen Geheimdienst: Google“.
+- [Fakt] 1:53:47 – Den langen Selfiestick will Adam in Hamburg zusammen mit der Pandamütze abholen; Gefahr: Er könnte an einen Funkmast oder eine Stromleitung kommen.
+- [Fakt] 1:55:07 – Spenden laufen über Streamtip, weil dort Rückbuchungen schwer sind (Blacklists, kein Käuferschutz bei klarer Spende).
+- [Gag] 1:57:30 – Chat: „Döner TV“; Adam würde es „freiwillig für nichts“ moderieren. „wie viele wissen, bin ich ja Veganer und esse nur Döner“.
+- [Gag] 1:58:29 – Ein Passant würde den Propeller für 4,80 € nehmen, Adam schlägt fast ein. „das ist unprofessionell, dafür entschuldige ich mich im Namen aller Beteiligten, die nichts damit zu tun haben“.
+- [Gag] 2:00:13 – Marktschreier-Versteigerung an einer Wartegruppe: „5 €, 5 €, nur für 5 €!“
+- [Gag] 2:01:55 – Rigatoni-Bude: Der Chat schreit „falscher Laden“, Smash isst bei der einen Bude, die Gruppe holt Pizza bei der anderen.
+- [Mechanik] 2:03:25 – 7,50 € von „Alex“ für Hamburg (Spekulation „Holger Alex“); 2:04:52: Gebot ohne „Stadt“ davor zählt nicht.
+- [Fakt] 2:04:11 – Adam über Massengeschmack-Livestreams: Seine LTE-Verbindung sei „vierfach so gut“ wie deren Festnetz; Chat: „Livestream im Testbetrieb“, „10 Jahre lang Beta“.
+- [Mechanik] 2:05:39 – Der Chat wählt die Pizza (Margherita, Funghi, Salami …; Scherz „al Arabi mit Ananas“). Adam bekommt Pizza Funghi mit Cola bzw. Bio-Limo (Bananen- oder Ananassaft gab es nicht), Smash spendiert. Tipp: Pizza vom Rand zuerst essen (2:10:27).
+- [Gag] 2:08:10 – „so vier Stunden Stream, da ist man immer ganz dankbar, wenn es mal eine kurze Sitzgelegenheit gibt“.
+- [Person] 2:11:27 – Chatter „Bimbam“ (Massengeschmack-User, „immer mit dabei“), stellt den ganzen Abend Saarbrücken-Fragen.
+- [Gag] 2:12:03 – Chat-Insider „Galgersteine“: Keiner weiß, was das ist, der Fragende verlässt beleidigt den Chat. Adam: „deshalb sind's Insider, sonst wären es ja Outsider“; Chat: „Gallensteine kenn ich“ (2:18:06).
+- [Ort] 2:13:05 – Tipp von Jackie: „Kalinski“-Currywurst.
+- [Fakt] 2:13:25 – Stream läuft „live in Full HD mit vollen FPS“ (25); Seitenhieb: der Massengeschmack-Stream nur in halbem HD.
+- [Mechanik] 2:17:40 – Weitere Gebote: Jonas 10 € Freiburg, Potsdam 9 € und 11 € (Gangster Roby 98, „der User, den ich immer als Beispiel erwähne“), Simon 15 € „Waldkraiburg“ (2:23:47), Köln 8 € (1:57:56), Osnabrück 7 € (1:32:24), Dominik 21 € Freiburg (2:31:02).
+- [Gag] 2:18:46 – „das Interessanteste, was man sich an einem ruhigen Dienstagabend anschauen kann: Personen, die essen“.
+- [Ort] 2:19:59 – Sehenswürdigkeiten laut Smash: Schloss, Johanneskirche, Rathaus, Ludwigskirche, Staden, das Blockheizkraftwerk.
+- [Fakt] 2:20:25 – Die SPD Saar teilte den Stream-Link; Adam: „wir distanzieren uns von jeglichen politischen Aktivisten“ [kein Gag, Politik].
+- [Ort] 2:23:08 – „Zwiebelbaum“ (gekeimte Zwiebelpflanze) mitten in Saarbrücken.
+- [Gag] 2:24:20 – Verkaufsargument an einen Passanten: „Frauen stehen auf den Scheiß … du sagst: hey, ich habe einen riesen Propeller, und dann holst du den halt raus – und die Frauen lieben Lärm.“
+- [Gag] 2:24:55 – Running Gag der Tour: „Wir haben jedes Mal das Phänomen, dass wir jemanden in kurzer Hose oder T-Shirt finden, bei maximal 2 Grad“; 2:44:54: Chat will den kurzhosigen Läufer interviewen.
+- [Ort] 2:25:42 – Crêpe-Stand beim Rigatoni-Toni: Crêpe mit Puderzucker 1,20 €, Joghurt 1,60 €, Kinderriegel 2,50 €, Nutella-Zimt-Banane, Marzipan. Spruch des Mitarbeiters: „alles bleibt so, wie es ist“.
+- [Mechanik] 2:27:48 – Akkuwechsel bei genau 100 Zuschauern; Adam: „in 30 Sekunden einfach noch mal F5 drücken“.
+- [Gag] 2:28:50 – Ein Passant mit Thunfisch-Crêpe mit Mais (1,50 €): Adam ruft ihm entsetzt hinterher.
+- [Gag] 2:29:51 – Die Preistafel des Crêpe-Stands ist in Comic Sans: „der Traum eines jeden Designers“; Adam verspricht dem Chef eine neue Tafel mit schönen Schriftarten (2:36:15).
+- [Gag] 2:30:54 – Tauschgeschäft-Idee: zwei Crêpes gegen das Propellerflugzeug.
+- [Gag] 2:32:30 – Flirtversuch mit dem Propeller bei einer Passantin: „eigentlich ist der Plan, dass ich damit jemanden aufreißen soll … hast du schon mal gesehen, wie ich damit vorgefahren komme?“ Dann eine Delle im Boden: „das habe ich bei den Proben halt nicht gehabt“.
+- [Gag] 2:34:15 – Verwirrung über die 5-€-Rechnung: „du bist doch nicht meine Zuhälterin“.
+- [Gag] 2:35:02 – Adams Flunkerei: Er sei aus Frankfurt nur wegen des Crêpes hergefahren, weil er kostenlos fahren kann. Die BahnCard 100 sei „mein Endjoker, um Mädels zu beeindrucken“, „Saarbrücken ist mein Testballon“.
+- [Mechanik] 2:37:28 – Echte Gebote haben im Chat einen Haken des Nightbots; ein Fake-Bot postet falsche Gebote (2:43:43, 2:52:59), Adam blockiert ihn und sperrt dabei versehentlich Chatter Marius (2:55:24).
+- [Mechanik] 2:38:51 – 105 Zuschauer, das Feuerwerk wird gezündet (2:41:20): ein Handfeuerwerk („mindestens 6 m entfernen“, ab 18), etwa 10 Sekunden lang, mit bulgarischen Passanten. Adam hat „noch eine komplette Silvestertüte für die nächsten 100“.
+- [Gag] 2:42:24 – Mülleimer suchen: „wo ist der fucking Müll … ich blindes Huhn“; „wenn wir auf dem Rückweg einen brennenden Mülleimer sehen, wissen wir, dass wir nichts damit zu tun haben“.
+- [Fakt] 2:42:41 – „noch gut am Rauchen, so wie mein Vater, der ist auch immer am Rauchen“.
+- [Person] 2:45:29 – Kameramann Tom kommt aus Berlin, ist extra hergefahren und „Co-Produzent von Skyline TV“; laut 3:51:38 war er lange bei RTL. Thema Berliner Gemüsedöner.
+- [Mechanik] 2:47:23 – Chatter bietet 50 € für Bonn-Tannenbusch an; Gebote müssen über das verlinkte Streamtip-Portal laufen.
+- [Fakt] 2:47:47 – Gebote finanzieren Datenvolumen: grob „dreieinhalb Stunden Datenvolumen in Full HD“ für ein Gebot.
+- [Ort] 2:48:04 – Lokal „Baker Street“ (viktorianisch-britisch eingerichtet, dunkelrote Ledersessel, Kamin, britisches Bier, viele Teesorten). Gag 3:03:12: „deshalb heißt die Baker Street in London so, die haben sich nach diesem Lokal benannt“.
+- [Gag] 2:48:52 – Adam zum Barkeeper: „wir müssen uns betrinken im laufenden Livestream“, er sei „Gelegenheitsalkoholiker“. Getränk: ein fruchtiger Longdrink (englischer Likör mit Ginger, Sprite, „Gürkchen und Zitrönchen“).
+- [Fakt] 2:50:03 – Innen im Lokal kein Empfang („Betonwände wie letztes Mal“), am Fenster geht es.
+- [Mechanik] 2:51:33 – Potsdam 70 € (User „hdgdl“), dann 110 € (2:56:30), „einmal hin und zurück für mich“; höchstes Gebot der Tour bis dahin (Saarbrücken lag bei etwa 66 €).
+- [Mechanik] 2:53:51 – Chat schlägt Getränke vor (Zombie, Piña Colada, Bananenweizen für Smash), Cocktails gibt es nicht.
+- [Fakt] 2:54:44 – Die SPD Saar bietet 101 € für Neunkirchen, „damit ist das Datenvolumen für diese Woche zusammen“ [kein Gag, Politik].
+- [Person] 2:59:13 – Chat: Adam hat „fast so viel eingenommen wie Holgers legendäre Spendennacht“, „und seine Haare sind nicht mehr blau“ (Spendennacht bei Massengeschmack, laut Adam 4–5000 €).
+- [Fakt] 3:00:07 – Smash trinkt „Zwickel“ (Bier der saarländischen Brauerei Bruch); Saarländer rufen sonst „Urpils“, Smash mag Keller- und Landbier (3:11:59).
+- [Mechanik] 3:01:13 – 150 € für Hamburg unter dem Namen „Holger Kreymeier“. Adam ruft Holger live an (3:04:04): „hast du geboten?“ – „nein“. Dann meldet sich der echte Spender mit 1 € Bestätigung; es war Philipesco aus der Schweiz (3:15:24, „habe schon Dortmund ersteigert“, Beruf laut Chat „Philanthrop“). Freitag geht es nach Hamburg.
+- [Fakt] 3:04:44 – Adam würde wahnsinnig gerne mal live Tischkicker spielen, mit Live-Quoten zum Wetten; Bimbam: „Tischkicker, mein jahrelang gewollter Favorit bei Holger“.
+- [Gag] 3:07:45 – Anruf aus Bückeburg, Tontest „wie beim Skype-Testservice“: „Fischers Fritz fischt frische Fische“. Der Anrufer schlägt vor, den Helikopter als Bezahlung für die Getränke anzubieten.
+- [Gag] 3:10:02 – Chat: Den Propeller lieber der SPD schenken, mit Aufklebern als Werbung, „aber gegen 5 € natürlich nur“ [Politik, nur Fakt].
+- [Gag] 3:10:40 – Chat schwärmt vom „lasziven Blick des Hubschraubers“ (gezupfte Wimpern, Zunge raus), „das kecke Schwein“.
+- [Gag] 3:11:50 – Chat: „Adam, warum laberst du so viel Müll?“ – „weil wir keinen Tischkicker hier haben“.
+- [Gag] 3:12:42 – Wie viel Alkohol hat der Latte? „mindestens 1000 Prozent“.
+- [Fakt] 3:13:06 – Drei Smartphones auf dem Tisch; Smash hatte jahrelang ein S3 und hat sich ein Mate 9 gegönnt.
+- [Fakt] 3:14:02 – Nächste Folge Freitag 18 Uhr Hamburg; Adam will Holger (Fernsehkritiker) gewinnen, der um 18 Uhr noch Sendung hat; Idee, die Sendung mit dem Helikopter zu „crashen“ oder den Stream als Zuschauer im Studio zu beginnen (3:15:51).
+- [Fakt] 3:15:42 – Chat: Freitag ist doch FKTV live. Adam: „da ist aber auch Skyline TV live … live haben wir mehr Zuschauer“.
+- [Fakt] 3:16:15 – Adam packt den Crêpe ein, „wie letztes Mal den Döner, den ich vier Stunden später gegessen hab … ein guter Döner schmeckt nämlich auch kalt“; den Crêpe will er später im Waschbecken waschen (3:30:21).
+- [Gag] 3:17:00 – Chat: „Adam sollte generell einmal pro Monat einen Stream machen, bei dem Geld, was heute reingekommen ist“.
+- [Gag] 3:19:47 – Bester Deppenapostroph laut Adam: ein Grill namens „Alex's Holzkohlengrill“.
+- [Person] 3:20:11 – Chatter „kalumbo85“ grüßt „willkommen bei den Drachis“; macht laut Chat IT-Support.
+- [Fakt] 3:21:34 – Smash ist selbständig und Informatikstudent. Adams Trick: „ich sag, ich bin Taxifahrer, dann fragen die Leute höchstens nach dem Weg … und dann sag ich, ich bin nicht von hier“.
+- [Fakt] 3:24:33 – Saarländisches Wort „buppern“ („da buppert das Herz“), Adam kennt es aus einer Anekdote mit der Familie einer Ex-Freundin [kein Gag, private Details Dritter].
+- [Gag] 3:30:36 – Adams Liste der „neuen Kommunikationsmittel“: SMS, Faxnummer, ICQ, Usenet-Beitrag, MSN „mit erweitertem Emoticon-Set“, Yahoo Messenger, „Quick Messenger“; Chat: Rauchzeichen. Er hat angeblich eine fünfstellige ICQ-Nummer für 120 € bei eBay gekauft.
+- [Fakt] 3:31:57 – Der Saarbrücken-Stream geht nach etwa 24 Stunden online (Rendern), weil „nette Leute, da muss man nichts rausschneiden“.
+- [Fakt] 3:33:03 – Der Frankfurt-Stream war zäh: Adam fand kaum nette Leute und landete am Ende in Bonames, einem „vermeintlich gefährlichen“ Stadtteil, wo er mit einem netten Kind sprach. Die Aufzeichnung kann aus rechtlichen Gründen nicht ungelistet hochgeladen werden (3:34:09). Laut Chat wurden dort auch Altkleidercontainer begutachtet (3:34:17).
+- [Fakt] 3:35:06 – Adam merkt bei Alkohol einen „Tick“, ständig zu prüfen, ob das Portemonnaie eingesteckt ist; sein Rucksack ist „halb verrottet“ mit großem Loch (1:40:04).
+- [Fakt] 3:35:42 – Die BahnCard 100 erste Klasse sei „so ein schönes Lebensgefühl“, „du kriegst den roten Teppich ausgerollt“, Lounge für 1.-Klasse-Gäste. Er kann damit in Frankfurt und Hamburg den Nahverkehr nutzen und „sogar Taxi fahren“, zu sehen in der Werbung der regulären Bremen-Folge.
+- [Fakt] 3:36:59 – Adam hatte früher auch eine Homepage „mit Schneeflocken und JavaScript“.
+- [Mechanik] 3:39:17 – Ton und Bild asynchron nach Betondecke, Stream wird neu gestartet (dauert im Idealfall 20 Sekunden); Zuschauer melden Fehler per SMS.
+- [Gag] 3:40:01 – Gruß an „die beste Schwiegermutter“, die den Propeller aus Solidarität kaufen würde; laut 3:54:32 wollte Smashs Mutter ihn „aus Mitleid“.
+- [Gag] 3:40:34 – „heute ist Flohmarkt bei Skyline TV“; „ich bettel nie bei Frauen“.
+- [Ort] 3:41:15 – SR1 (regionaler öffentlich-rechtlicher Sender), Radio Salü (3:42:35).
+- [Fakt] 3:41:36 – Smash nutzt Windows 10, Linux im Studium, „alles ist sowieso besser als Mac“.
+- [Gag] 3:43:49 – Verkaufsrede an zwei junge Frauen: „ich bin käuflich sozusagen“, „wunderschöne Augen, fast so schöne Augen wie ihr sie habt“, „ihr habt es in der Hand, ihr könnt die Welt bewegen“.
+- [Gag] 3:45:15 – Uralter Fahrkartenautomat: „zum Umwählen Wabennummer eingeben“, Adam will das mehrfach von der „Regie“ eingeblendet haben; „vielleicht Informatik-Standort, aber kein Rechtschreib-Standort“.
+- [Fakt] 3:45:53 – Adam freut sich, „wie sich das Verb ‚eskalieren‘ schon im Sprachgebrauch der 100 Party People breitgemacht hat“.
+- [Gag] 3:46:15 – Am Ende kauft Smash den Propeller für 5 € (per PayPal verrechnet). Chat: „Schiebung“, „gecheatet“; Bimbam will „ein Autogramm auf den Hubschrauber“.
+- [Fakt] 3:47:27 – Saarländisch „Backen“ für Wangen.
+- [Ort] 3:48:48 – Saarbahn-Ticket Wabe 111, „zufälligerweise wie die Postleitzahl 66111“.
+- [Gag] 3:50:08 – Adam kauft nur ein Ticket für Tom: „ich fahr schwarz, ich will den Leuten noch mal was bieten“; Chat/Adam 3:51:15: „ihr fahrt gar nicht schwarz, das ist nur Satire“.
+- [Gag] 3:51:31 – „jeder denkt sofort RTL“, „Skyline TV klingt auch wie ein eigener Fernsehsender“.
+- [Gag] 3:53:07 – Adams Pseudo-Stadtgeschichte: Die Stadt hieß ursprünglich „Saarbrücke“ mit nur einer Brücke, „da das doof klang, hat man später noch ein paar Brücken dazugebaut, damit man sie in Saarbrücken umbenennen konnte“. Chat: „ich habe nur eine einzige Brücke gesehen, ich will mein Geld zurück“.
+- [Gag] 3:54:23 – Adam will das Propellergeräusch als Klingelton aufnehmen.
+- [Gag] 3:54:47 – Lichtschau am Schloss gibt es nur manchmal: „heute war die Dunkelschau“.
+- [Mechanik] 3:55:05 – Zweiter Anruf bei Holger: Er dreht noch, Einladung für Freitag 18–22 Uhr in Hamburg, „wir holen dich ab“.
+- [Gag] 3:57:07 – MC Adam rappt Freestyle-Zeilen über Saarbrücken, Reime auf „Brücken – Krücken – drücken“; „er war vorher in Bremen und danach in Berlin“.
+- [Gag] 3:57:54 – „Skyline live trifft auf MG live – das hat gutes Potenzial“.
+- [Ort] 3:58:42 – Graffiti „BTN“ (Berlin Tag und Nacht).
+- [Fakt] 3:59:04 – Es folgen noch zwei bis drei Live-Folgen der Tour; Mitschnitt nach etwa 24 Stunden auf dem Kanal.
+- [Gag] 3:59:59 – Chat-Insider: „Adam ist ein Hund, deswegen kommt immer ein Hund am Ende“, und es lief tatsächlich ein Hund durchs Bild.
+- [Fakt] 4:00:46 – Adam hat ausgemessen: „wir sehen immer so schnell aus, aber in Wirklichkeit laufen wir nur 2 km/h“.
+- [Mechanik] 4:01:11 – Chat-Ritual zum Schluss: „Kameramann loben“.
+- [Gag] 4:01:35 – Verabschiedung: Skyline TV gibt es auf Twitter und Facebook, „nicht aber auf Instagram, und zwar aus rechtlichen Gründen: ich habe nämlich noch nicht genug Essen, was ich fotografieren kann“; „mummelt euch weiter zu Hause ein“.
+- [Idee] Propeller-Flugzeug als Weltobjekt oder Power-up: laut, rasselnd, „rat mal was es gekostet hat – 100 €“; Nebenmission „für 5 € verkaufen“ an Passanten-NPCs.
+- [Idee] Durchsage: „Thema der Sendung heute: Brücken. Habt ihr schon mal unter einer Brücke geschlafen?“ (Brückenstadt-Level).
+- [Idee] Brunnen-Rubrik: der „Absinthbrunnen mit vier Zapfhähnen“ als Kuriosbrunnen.
+- [Idee] Chatzeilen: „Frankfurt ist scheiße“, „ihr verwöhntes Pack“, „Schiebung!“, „Kameramann loben“, „ich muss kacken, will aber nichts verpassen“, „Bielefeld gibt's gar nicht“.
+- [Idee] Mechanik Fake-Bot: falsche Gebote ohne Haken im Chat, die der Spieler erkennen und blockieren muss.
+- [Idee] Weltobjekt „Ein Fall für Mülleimer TV“ (Stromkasten, der wie ein Mülleimer aussieht); Comic-Sans-Preistafel; Fahrkartenautomat „Wabennummer zum Umwählen“.
+
+## LIVE-Tour | Fr. 3.2.17 | Hamburg | Tag 6 (AMnB8bdbpdM, 2017-02-21, Video / Live-Aufzeichnung 4:03:38)
+https://youtu.be/AMnB8bdbpdM
+Kurzinhalt: kein Transkript. Laut Beschreibung: Tag 6 der Live-Tour in Hamburg, Adam „begann leider zu kränkeln“, die Folge enthält viele Insider über das Portal massengeschmack.tv.
+- [Fakt] Beschreibung – Adam war an Tag 6 angeschlagen bzw. krank [kein Gag].
+- [Fakt] Beschreibung – Massengeschmack.tv wird beschrieben als „so wie Netflix, nur selbstgemacht und skurril“.
+- [Fakt] Beschreibung – Das Intro ist von „Polarstorm“; Unterstützung „auch nach der ersten Tour“ über Streamtip.
+
+## SkylineTV LIVE regelmäßig (oha) (iPUmC-Zl2oE, 2017-03-21, Video / Trailer 4:41)
+https://youtu.be/iPUmC-Zl2oE
+Kurzinhalt: Ankündigungstrailer: Nach der Februar-Tour gibt es SkylineTV LIVE jeden Donnerstag von 18 bis 22 Uhr. Zusammengeschnittene Szenen aus der Tour (Saarbrücken, Hamburg, Frankfurt u. a.).
+- [Mechanik] 0:00 – Neuer fester Termin: jeden Donnerstag 18–22 Uhr SkylineTV Live; neben den vorbereiteten Studio-Folgen.
+- [Gag] 0:07 – Begrüßung: „hey willkommen beim Livestream, pünktlich um 18 Uhr … wir sind übrigens auch heute Full HD unterwegs“.
+- [Fakt] 0:24 – „komplett live durch doppelt LTE mit den Menschen vor Ort“.
+- [Mechanik] 0:32 – Adam liest den Live-Chat ständig vor und folgt ihm; Beispiel: „kannst ein paar Sachen raussuchen, die wir dem Chat anbieten, und dann stimmt der Chat ab“.
+- [Mechanik] 0:47 – Chatter Marco: „Kauf zwei, ich spende das andere, und ihr kämpft eine Runde“; Clip eines Spielkampfs, „das ist der Sieg“.
+- [Mechanik] 0:54 – Jedes Mal aus einer anderen Stadt, die der Chat bestimmen kann.
+- [Ort] 1:02 – Clip: Saarbrücker Schloss „bekannt aus der Deutschland-Edition von Monopoly“.
+- [Ort] 1:08 – „komplett Hamburg in 360-Grad-Ansicht“.
+- [Mechanik] 1:16 – „vor Ort mit wechselnden Gästen für fancy Gespräche und atemberaubende Spiele“; Tauschgeschäft-Clip („hätte jetzt nicht für die blöde Cola getauscht“).
+- [Fakt] 1:38 – Live-Musik-Clips (bekannte Lieder werden gesungen, Hamburg-Bezug).
+- [Gag] 1:50 – „Live einkaufen“: der Pferdeballon für 8 €: „haben Sie Pferde mit mehr Beinen? Weil der hat nur zwei Beine – haben Sie welche mit vier?“
+- [Gag] 2:05 – Clip: „hallo, ich möchte diese blauen Handschuhe käuflich erwerben – ich bin Handschuhvertreter und sehe eine Absatzmöglichkeit“.
+- [Gag] 2:13 – „Live Straftaten“: Schwarzfahr-Clip, „das ist nur Satire“.
+- [Gag] 2:30 – Panne-Clip: „au scheiße, ist nicht dein Ernst jetzt, Alter – sorry sorry sorry Jungs“.
+- [Gag] 2:37 – Propeller-Clip aus Saarbrücken: „rat mal, was es gekostet hat – 100 €“.
+- [Gag] 2:44 – „im Rathaus geht im Moment ein Vortrag, den mal crashen“.
+- [Gag] 2:53 – Comic-Sans-Clip: „was ist denn hier mit der Schrift? Comic Sans – und seitdem kann er mich mal kreuzweise“.
+- [Gag] 3:01 – Clip: „große Portion“ – „oh, falsche Bude, die sagen falsche Bude … Bude-Entschuldigung“ (Rigatoni-Buden Saarbrücken).
+- [Gag] 3:17 – „Live Menschen kennenlernen“, Passanten-Clips (Lob für günstiges, leckeres Essen mit gutem Service).
+- [Gag] 3:33 – „12 Grad aktuell, Patrick?“ – „es geht ja noch, kurze Hose“ – „was zum Teufel ist hier los, wie ertragen Sie das?“ (Kurze-Hose-Running-Gag).
+- [Gag] 3:40 – „Live flirten“: Propeller-Flirt aus Saarbrücken („eigentlich ist der Plan, dass ich damit jemanden aufreißen soll“, „Delle, das hatte ich bei den Proben nicht“), „fast so schöne Augen wie ihr sie habt“.
+- [Gag] 4:02 – Werbespruch: „sei dabei, solange die Server von YouTube noch frei sind“; Feuerwerk-Clip „wir haben jetzt 100 Zuschauer live – oh holy“.
+- [Gag] 4:09 – „ich habe es einmal angehustet, aber ansonsten …“.
+- [Mechanik] 4:18 – Nach der „erfolgreichen Tour im Februar“: donnerstags 18 Uhr live auf SkylineTV bei YouTube. Die Aufzeichnung mit Chat und ein 10-Minuten-Best-of erscheinen am nächsten Tag (Freitag) jeweils um 22 Uhr.
+- [Fakt] 4:33 – Adam: „ich war übrigens der Erste, der damit angefangen hat, von den Straßen live mit Kameramann zu streamen“.
+- [Fakt] Beschreibung – Bisherige Streams und Infos auf skylinetv.live; Spenden über Streamtip finanzieren „Live-Stream und LTE-Paket“.
+- [Idee] Ladebildschirm- bzw. Werbe-Durchsage: „Sei dabei, solange die Server noch frei sind!“
+- [Idee] Rubriken-Einblender im Stil des Trailers: „Live einkaufen“, „Live Straftaten (nur Satire)“, „Live Menschen kennenlernen“, „Live flirten“.
+
+FERTIG: 3 Videos gelesen

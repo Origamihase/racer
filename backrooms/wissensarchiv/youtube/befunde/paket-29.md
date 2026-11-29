@@ -1,0 +1,268 @@
+# Befunde Paket 29
+
+## Landshuter Tribünenfest | 13.7.17 | Highlights (zpNCJGnCemE, 2017-07-25, video, 20:00)
+https://youtu.be/zpNCJGnCemE
+Kurzinhalt: Englisch untertitelte Highlights des Donnerstags-Streams in Landshut während der "Landshuter Hochzeit" (Tribünenfest). Adam zieht mit dem 26-jährigen Guide Max und einer Zuschauer-Geschenkbox durch Altstadt und Isarufer, verschenkt Sachen, mixt Kirsch-Banane, Konfetti-Eskalation, Spendenbrief von Chris.
+- [Mechanik] 0:05 – Adam wurde per Abstimmung nach Landshut „geschickt“ (Abstimmung auf skylinetv.live in der Woche davor, 6:03).
+- [Gag] 0:09 – Begrüßung „Hey partypeople! On time as usual“ (pünktlich wie immer) – wiederkehrende Begrüßung „Partypeople“.
+- [Person] 0:13 – Max, 26, lokaler Guide in Landshut; später erzählt er von geplanter Wohnwagenreise durch Ost-/Nordeuropa (15:35).
+- [Mechanik] 0:13 – Zuschauer-Geschenkbox mit „unverbrauchten Items“, die Adam herumträgt und an Passanten verteilt (Cowboyhut, komische Unterhose, Wasserpistole, Wunderknete/Hüpfknete, magischer Sand, Wunderkerzen, Brille).
+- [Ort] 0:28 – Landshuter Hochzeit: nur alle vier Jahre, erinnert an Hochzeit von 1475, eines der größten Feste Europas im Mittelalter; dauert 3 Wochen / 4 Wochenenden (0:55).
+- [Gag] 0:55 – Adam fragt Passanten: „Ich sammle Pfandflaschen für meinen Lebensunterhalt – kann man davon in Landshut leben?“ – Antwort: ja, gerade jetzt beim Fest.
+- [Ort] 1:03 – St. Martin (Landshut) mit dem höchsten Backsteinturm der Welt (130 m, 15:01); Adam: „I love brick towers.“
+- [Ort] 1:13 – Isarufer in Landshut.
+- [Gag] 1:40 – Panne: Ein Geschenk (Brennglas/Feuerzeug-Objekt) fällt ins Gebüsch, Frage „Habt ihr Ameisen verbrannt?“ – „Versehentlich.“
+- [Gag] 2:19 – Box-Inhalt lag 6 Monate im Auto; Sauerkirsch- und Bananennektar entdeckt.
+- [Mechanik] 2:43 – Zuschauer (aus NRW) hat Geld geschickt, damit Adam mit einem Mann zusammen Kirsch-Banane trinkt – „romantisches Date“ mit Kerzen und Blättern.
+- [Gag] 2:51 – „Das Einzige, was ich wirklich gut kann, ist Kirsch-Banane mixen“ – und mixt es falsch („so mixt man es NICHT“, 3:01). Fazit des Dates: „Schmeckt nach Plastik.“ (3:22)
+- [Gag] 4:30 – Adam mixt Kirsch-Banane „live im Mund“.
+- [Person] 3:50 – Chatter „Polarstorm“ erklärt magischen Sand; magischer Sand gesponsert von „Bittersweet“, treuer Zuschauer (4:19).
+- [Gag] 4:10 – „Eine Aufmerksamkeit des Hauses.“
+- [Gag] 4:47 – Wunderkerzen: „Wooo. Silvester!“
+- [Gag] 5:07 – Adam verschenkt die leere Box samt Deckel an Passanten.
+- [Gag] 5:24 – Wasserpistolen-Schlacht angeboten, Gegner flieht während Adam auffüllt.
+- [Gag] 5:46 – Erotikshop-Schild in der Kinder-Festmeile.
+- [Fakt] 6:14 – Laut Passant verkauft McDonald’s während der Landshuter Hochzeit sogar Bier (zumindest vor 8 Jahren). [kein Gag – Marke]
+- [Gag] 6:51 – Passant merkt Kamera nicht: „Du dachtest, ich rede normal mit dir, halte aber ein Mikro?“
+- [Mechanik] 7:13 – Versteigerung einer Brille für 10 Cent „für den guten Zweck – zur Finanzierung des Streams, weil ich drei Provider habe“.
+- [Fakt] 7:22 – „Wetter.com sagt, die Sonne kommt.“
+- [Gag] 8:45 – Adam imitiert, wie er mit zugeklebtem Mikro klingen würde: unverständliches Gebrabbel „Tschüss, du Betrüger“.
+- [Gag] 9:22 – Passant: „Das Netz ist überlastet“ – Adam: „Er hat kein Netz, aber wir streamen in HD!“ als Mitsing-Chor (9:29).
+- [Gag] 9:42 – „Regie, wie viele Zuschauer haben wir gerade?“ – „166.000“ (Scherz).
+- [Gag] 10:24 – Käse auf dem Tisch: Edamer und Camembert.
+- [Gag] 10:43 – Mädchen bringen Adam den Knicks bei; „Das sieht erbärmlich aus“, „Ein Mann macht das gar nicht“ (11:09). Adam: „Ich mach jeden Tag Beintraining.“
+- [Gag] 11:27 – „Woher kommst du? – Frankfurt. – Oh, das ist weit weg.“ – Adam: „Ihr verweigert mir meine Chancen, nur weil ich aus Frankfurt bin?!“
+- [Brunnen] 11:46 – „Wir gehen gleich rüber zum Brunnen und spielen das Angelspiel“ (Kinder-Angelspiel am Brunnen).
+- [Ort] 12:06 – Sehenswürdigkeiten: St. Martin, Burg Trausnitz.
+- [Fakt] 12:24 – In Bayern trinkt man bei der Arbeit Bier? – „Früher vielleicht.“
+- [Gag] 12:45 – Konfetti-Eskalation mit Max auf der Festmeile: „He escalates“, Polizei fährt vorbei (13:34); Chat: „Ist Papier, Adam, umweltfreundlich.“
+- [Fakt] 13:17 – Gruß bei der Landshuter Hochzeit: „Hallooo!“ (Hallo-Ruf).
+- [Gag] 13:45 – Kameraleute wollen am wenigsten interviewt werden: „No interview!“
+- [Person] 14:05 – Martin (Begleiter/Kameramann?) geht versehentlich verloren.
+- [Ort] 14:23 – Tipps: Biergärten, Isar, Bar „Tigerlilly“ (Chatempfehlung); gelbe „Sparkasse“-Fassade, die keine ist (14:31).
+- [Fakt] 14:41 – Sonntags zwei Sicherheitszonen, Straßen mit Müllwagen als Barrieren gesperrt. [kein Gag]
+- [Gag] 15:11 – Bairischer Spruch „Wir san vorn, und wo mir san, is vorn“ sinngemäß – Adam lässt übersetzen.
+- [Fakt] 15:44 – Max spricht über Trennung/Ex. [kein Gag – privat Dritter]
+- [Gag] 16:25 – Adam räumt seinen Rucksack aus: alte Ohrstöpsel, Rechnung vom Restaurant „Jam Jam“ in Hamburg, viele Center-Shock-Kaugummis, die er an Max verteilt (7, 8, 9 Stück).
+- [Fakt] 16:58 – Technik im Rucksack: Laptop-Ladekabel, zweites LTE-Modem, WLAN-Hotspot, Laptop.
+- [Fakt] 17:07 – Adam erzählt von Heiraten bei den Zeugen Jehovas (oft sehr früh, mit 18, nach 6–8 Monaten Kennenlernen). [kein Gag – Religion/privat]
+- [Fakt] 17:53 – Adam lebte fast mit Ex-Freundin zusammen (sie saß hinter ihm auf dem Sofa, während er an Bachelorarbeit schrieb). [kein Gag – privat]
+- [Mechanik] 18:20 – Umschlag von Zuschauer Chris, wochenlang herumgetragen: „Städtespende für die Stadt auf Platz 3 beim Öffnen“; Klausel: bei ausländischer Stadt geht sie an die nächste deutsche → Warschau war 3., Spende ging an Düsseldorf (18:42, „größte Kirmes am Rhein“).
+- [Mechanik] 18:51 – Spenden gingen an dem Abend „unverschämt hoch“; Städte-Abstimmung über Spenden.
+- [Gag] 19:01 – Wunderkerzen-Finale misslingt: nacheinander angezündet, erste schon abgebrannt.
+- [Fakt] 19:33 – Format: jeden Donnerstag 18–22 Uhr LIVE von einem Ort, über den abgestimmt wird.
+- [Idee] Durchsage „Hey Partypeople, pünktlich wie immer!“ als Startdurchsage; Weltobjekt „höchster Backsteinturm der Welt“; Minispiel „Kirsch-Banane mixen“.
+- [Idee] Chatzeile „Er hat kein Netz, aber wir streamen in HD!“
+
+## Heide-Park und eigene Spielhölle in Soltau | 20.7.17 | Zusammenfassung (7hCendUFLXc, 2017-07-29, video, 23:21)
+https://youtu.be/7hCendUFLXc
+Kurzinhalt: Abstimmung fiel auf den Heide-Park Soltau, der eine Drehgenehmigung absagte; Adam filmt trotzdem „illegal“ die letzte Stunde bis Parkschluss um 19 Uhr, wird hinauskomplimentiert. Danach mietet er eine Spielhalle („Heidewitzka“) und spielt mit Gast CF zehn Spiele gegeneinander; Verlierer CF isst einen scharfen Chili-Keks.
+- [Gag] 0:05 – „Willkommen live auf SkylineTV Live, um 18 Uhr wie immer pünktlich am Donnerstagabend, ich geh dahin, wo ihr mich hinschickt.“
+- [Gag] 0:13 – „Manchmal gibt’s Entscheidungen, die ich selbst nicht versteh, aber ich muss es ja nicht verstehen.“
+- [Mechanik] 0:13 – Abstimmung letzter Donnerstag fiel auf Heide-Park Soltau.
+- [Fakt] 0:28 – Heide-Park schrieb Absage „aus Kapazitätsgründen“; auch andere deutsche Freizeitparks lehnten ab (1:06); Park schließt um 19 Uhr.
+- [Gag] 0:50 – „Herzlich willkommen aus dem Heide-Park Soltau – illegal, sowas von illegal“, deshalb ohne Kameramann.
+- [Gag] 1:06 – „Vielleicht werde ich auch gleich rausgeworfen, dieser Schlingel.“
+- [Gag] 1:22 – Adam sorgt sich ständig um den Ausgang: „Weißt du, wo der Ausgang ist? – Ich auch nicht.“
+- [Gag] 2:02 – Basketball-Wurfbude: ein Treffer gewinnt riesigen Hund; Adam scheitert; Budenbesitzer: „Heute umgedreht: wenig eingenommen und zu viele Preise“ (2:36), 5 €.
+- [Gag] 3:25 – Adams Gewohnheit: in einen Pappkartonhaufen springen („Jo, das ist Adam, das ist Heide-Park um 18:32 Uhr“).
+- [Gag] 4:02 – Adam lästert über sporadische Musikboxen alle 200 m, die kurz laut und dann leise sind.
+- [Ort] 5:21 – Heruntergekommene, „im Boden versunkene“ Attraktion.
+- [Gag] 5:28 – Countdown „9 Minuten bis 19 Uhr – sie schließen, sie schließen!“; Adam ruft Besuchern „Sie schließen!“ zu.
+- [Gag] 6:10 – Adam spielt Mitarbeiter: „Alle raus, alle raus, der Park schließt in 2 Minuten, wir müssen gleich durchwischen!“
+- [Gag] 6:01 – „Challenge bis 19:01 im Heide-Park – das lad ich dann hoch, ganz viele Klicks.“
+- [Gag] 6:49 – „Es ist 19 Uhr. Yolo Heide-Park, yolo!“; „Illegal gefilmt, ihr könnt mir gar nichts mehr“ – steht dann auf einer fünfspurigen Straße (7:12). „Das habt ihr davon, wer mir eine Drehgenehmigung verweigert.“
+- [Gag] 2:46/6:34/8:02 – Wiederkehrend „falsche Bude“ (Running Gag des Streams).
+- [Ort] 7:28 – Transfer in die Stadt Soltau; Regen setzt ein (8:10).
+- [Ort] 8:24 – Gemietete Spielhalle/Indoor-Spielplatz „Heidewitzka“ in Soltau mit Kicker, Tischtennis, Billard, grüner und roter Rutsche.
+- [Gag] 9:33 – Adam nach 2 Sekunden Regen „klitschnass“, Hagel draußen (10:19); bekommt kurze Hose geliehen.
+- [Person] 10:35 – Gast und Gegner „CF“ (Zuschauer/Streamer-Gast), probiert vor jedem Spiel erst anderes aus.
+- [Mechanik] 10:27 – Zehn Spiele, wer die meisten gewinnt; zehntes ist „die Burg“; Verlierer muss Bestrafung einlösen.
+- [Gag] 10:53 – Greifautomat: „man gewinnt garantiert, weil das Loch oval ist“ – tut es nicht.
+- [Gag] 11:51 – Airhockey: „Du moderierst und baust dich hier auf“ – Adam: „Ich muss moderieren!“
+- [Gag] 13:42 – Billard: Adam versenkt mit erstem Zug die Schwarze/gewinnt kurios, muss fair sein, „sonst gibt’s Shitstorm vom Reiner und anderen Usern im Chat“ (13:58).
+- [Person] 13:58 – „Reiner“, Chat-User.
+- [Gag] 14:14 – „Tut mir leid Leute, 10 Jahre vorbereitet und dann sowas.“
+- [Gag] 15:44 – Lego-/Bausteinturm-Wettbauen; gegenseitiges Umstoßen, „Ich ruf meine Mama, ich spiel nicht mehr mit dir“ (17:07) – Unentschieden.
+- [Gag] 18:15 – Rollstuhl-Wettrennen (CF: „Ich kann nicht lenken“).
+- [Gag] 18:23 – Rodeo-Reiten mit Stufenerhöhung pro Minute; Chat verlangt einhändig; Adam hält bis Stufe 7 durch, 4:11 Min. – „Das ist ein Tier!“ (19:11), Fuß schon am Boden, „grenzwertig“.
+- [Mechanik] 18:57 – Nebenher: „in 3 Minuten endet die Abstimmung“ (Städtewahl).
+- [Fakt] 21:00 – Endstand 6:3 für Adam.
+- [Gag] 21:08 – Bestrafung: Mutprobe-Schokokeks mit Chili („ab 16“), „als hätte man das in Currywurst Stufe 6 getunt“ (21:41).
+- [Gag] 22:12 – Letztes Spiel: Rutschen-Wettrennen, wer zuerst die orange Matte berührt.
+- [Mechanik] 22:40 – Nachstreamzeit im Auto: Spenden für Streamkosten zählen gleichzeitig als Abstimmung für die nächste Stadt; Stuttgart setzt sich gegen zweiten Besuch in Emskirchen durch (22:48).
+- [Gag] 22:57 – Outro: „Abonniere SkylineTV, falls du das Live-Format interessant oder sogar sexuell erregend findest.“
+- [Idee] Spielmechanik „Parkschluss-Countdown“: Fahrer muss vor 19 Uhr den Ausgang finden; Durchsage „Sie schließen! Alle raus, wir müssen durchwischen!“
+- [Idee] Weltobjekt Pappkartonhaufen, in den Mini-Adam springen kann; Chatzeile „falsche Bude“.
+
+## Landshuter Tribünenfest | 13.7.17 | Aufzeichnung (XPobwL75B_Q, 2017-07-25, video, 4:12:34)
+https://youtu.be/XPobwL75B_Q
+Kurzinhalt: Komplette Aufzeichnung des Donnerstags-Streams aus Landshut während der Landshuter Hochzeit (Tribünenfest). Adam mit Guide Max (26), Markus an der Kamera, CF in der Regie, Christine als Chat-Moderatorin; Geschenkbox von Polarstorm/Julia & Co. wird an Isar/Mühleninsel und Tribünen „abgearbeitet“ (Böller, Kiba-Date, magischer Sand, Hüpfknete, Angelspiel am Brunnen, Konfetti, Wunderkerzen), zwei BrunnenTV-Takes, Rucksack-Ausräumen, Städte-Spendenschlacht (Heide-Park Soltau vs. St. Peter-Ording vs. Warschau/Düsseldorf), lange Gespräche über Zeugen Jehovas und Speed-Dating.
+- [Gag] 0:21 – Begrüßung „Hey Party People, pünktlich wie immer, willkommen heute aus Landshut“; dachte erst, es heiße „Land Rut“, schlug im Diercke-Weltatlas vom Erdkundekurs 1996 nach (0:29).
+- [Person] 0:38 – Team: Markus an der Kamera, CF in der Regie, Christine moderiert zusätzlich den Chat; später Guide Max.
+- [Fakt] 1:04 – 3 Minuten Verspätung wegen Notarzteinsatz am Gleis, „Alex“-Zug ab München Hbf fuhr nicht los.
+- [Gag] 1:13 – Dank an wetter.com für „16–18 Grad“: Adam schleppt unnötig Jacke und Kapuzenpulli (wiederkehrend: 1:09:50 „wetter.com, eure zuverlässige Prognose: nehmt keine Jacke mit“; 2:57:05).
+- [Mechanik] 1:28 – Zuschauerpakete: Polarstorm schickte schon in Solingen ein Paket, dann in Berlin wieder; Adam bittet lieber um Geld statt großer Pakete, weil er Datenvolumen und Tickets vorfinanziert. Julia hat die Polarstorm-/„Capconio“-Geschenkekiste nachgeschickt (2:35), anonym mitfinanziert.
+- [Person] 3:11 – Max, 26 (10:02), heute letzte Prüfung (Abschlussprüfung) gehabt, wird oft auf 18 geschätzt, kann zwischen Bairisch und Hochdeutsch wechseln.
+- [Person] 4:21 – Chatterin Jasmin grüßt von ihrer Familie; war letzte Woche (Emskirchen) dabei; regt Wuppertal-Besuch an (1:16:41).
+- [Gag] 5:36 – „Ich krieg jedes Mal Geschenke, obwohl ich das gar nicht will.“
+- [Gag] 6:01 – „Wir können uns richtig anziehen wie süße Motherfucker.“
+- [Gag] 6:33 – Passant mit Böller in der Hosentasche (im Auto gefunden); Kinderknaller heißen „Knallteufel“, Adam ruft „Taliban, Taliban“ beim Zünden (wiederholt 2:28:00). [kein Gag – Begriff politisch heikel]
+- [Ort] 7:27 – Mühleninsel an der Isar (Adam versteht „Müllinsel“, Running Gag 18:26: „Die Müllinsel sieht ganz schön sauber aus für eine Müllinsel“).
+- [Mechanik] 7:33 – Bei 100 Zuschauern wird gefeiert/Böller gezündet; Schwellen 135/140 (29:30), 150 (51:59) mit „großem Böller“. Adam: „Ich warte zukünftig mit technischen Problemen, bis wir die 100 erreicht haben.“
+- [Gag] 8:48 – „Geschenke muss man verböllern.“
+- [Fakt] 8:17 – Selbstbeschreibung: „eigentlich nur ein richtig primitiver Livestream, aber man sieht was von der Gegend, ich rede mit den Leuten, manchmal mit dem Kameramann.“
+- [Ort] 9:47 – Landshut: höchster Backstein-Kirchturm der Welt (St. Martin), 130 m (bzw. 131 m), 100 Jahre gebaut, um 1500 fertig (2:34:11–2:35:01); zwei Ziffernblätter, eines inaktiv; Führungen, man kann hochsteigen.
+- [Mechanik] 10:46 – Städte-Abstimmung für nächste Woche bis 21 Uhr + 5 Minuten + Transaktionszeit; Polen-Grenze diesmal auf ca. 240 € gesenkt (steht in den FAQ), weil Adam danach aus Frankfurt (Oder) weiterfahren könnte; diesmal „ist nicht Mallorca günstiger“.
+- [Fakt] 11:11 – Landshuter Hochzeit: nur alle vier Jahre, Hochzeit 1475 (Georg der Reiche), eines der größten Feste Europas im Mittelalter; 3 Wochen / 4 Wochenenden. Ohne Erbfolgekrieg wäre Landshut evtl. Landeshauptstadt statt München (12:13). Einwohner ca. 60.000 (12:39). Braut kam aus Polen – „politische Hochzeit“ (3:59:05). 600.000 Besuche erwartet (2:33:46).
+- [Gag] 11:49 – Als Adam „Landshut“ in der Ergebnisliste sah: „What the …“.
+- [Fakt] 12:56 – Adam ist zum ersten Mal in seinem Leben in Landshut.
+- [Fakt] 13:26 – Passant schimpft über München („hochnäsig“). [kein Gag – Spott Dritter]
+- [Gag] 14:47 – Idee eines „Rückfahrkamera-Beauftragten“, der Bescheid sagt, wenn der Kameramann irgendwo gegenläuft.
+- [Fakt] 15:22 – Adam muss nach dem Zug immer Hände waschen („macht man bei uns in Hessen so“).
+- [Mechanik] 16:17 – Standardfragen der Zuschauer an Einheimische: „Fahren hier Busse?“ und „Gibt’s einen Ringtennisverein?“ (niemand weiß, was Ringtennis ist). Später: Chat überlegt, „Ist das Licht dabei?“ als Standardfrage aufzunehmen (4:01:42).
+- [Person] 16:50 – Martin, Pfandflaschensammler und früher LKW-Fahrer/Gerüstbauer, begleitet die Gruppe lange; Landshuter Hochzeit sei Hochsaison zum Sammeln. [kein Gag – Privatperson, keine Spötteleien]
+- [Brunnen] 19:02 – Erster BrunnenTV-Take an der Mühleninsel: Adam erklärt, er mache jedes Mal einen Brunnen-Take, „findige Zuschauer“ schneiden ihn aus und laden ihn auf den Kanal BrunnenTV hoch; wer BrunnenTV sieht, weiß nicht, dass es von SkylineTV kommt. Take (19:43): „Willkommen Leute, jetzt sind wir hier in Landshut – schöner Brunnen, schön schön schön, guckt euch an, wie viele Spritzer da sind.“ – „BrunnenTV, mein Lieblings-YouTube-Kanal noch vor SkylineTV“ (19:57).
+- [Brunnen] 20:06 – Chat bietet 6 €, wenn Adam in den Brunnen steigt; Witz „Wenn ich selber pinkle, ist es dann BrunnenTV?“; in der Altstadt sei noch ein Brunnen (20:21).
+- [Ort] 20:29 – Silbern angemalter Mann (lebende Statue) als lokale Legende.
+- [Ort] 23:14 – Tribünen für den Festzug am Sonntag; unter der Woche „Tribünenfest“ mit selbst mitgebrachter Brotzeit; bestes Eis in der Zweibrückenstraße (Chat-Tipp, 23:31).
+- [Mechanik] 23:50 – Chat-Spende 5 € für einen Passanten: Adam gibt sie „abzüglich PayPal-Transaktionskosten … Spaß, ich mach’s brutto“.
+- [Mechanik] 25:02 – Böller-Auswahl durch den Chat: Premium-Wunderkerzen, Blitzknallerbälle, „dicke Brummer“, Knallerbsen, Silberwirbel, Partyknaller; Chat-Mehrheit für „dicke Brummer“. Packungstext „Abgabe an Personen unter 12 verboten“ – „da bin ich beruhigt“.
+- [Gag] 26:59 – „Ich hätte es vielleicht nicht ins Gebüsch reinpacken sollen“; „als alter Peter Hase“ (27:14).
+- [Gag] 28:40 – Böller fällt zu Ameisen: „Der Böller hat sich die Ameisen gesucht – lieber Tierschutz, ich hab nichts!“; Passant: „Habt ihr Ameisen verbrannt? – Aus Versehen.“ „Nein danke – wie höflich.“ (29:05)
+- [Gag] 30:43 – Blindgänger nach halbem Jahr im Auto: „ein sogenannter Landshuter Fakeböller“.
+- [Mechanik] 31:55 – Spenden ordnen sich Städten zu (Tübingen, Heide-Park Soltau, Düsseldorf, Warschau, St. Peter-Ording, Göppingen, Nuuk/Grönland „Klassiker“).
+- [Gag] 32:20 – Kiba-Date: In NRW wurde Geld geschickt, damit Adam mit einem Herrn Kirsch-Banane trinkt; romantische 5 Minuten mit Kerzen und (künstlichen) Blütenblättern; „Ich labere viel, wenn der Tag lang ist, aber eins bin ich: ein Kiba-Mixer“ (34:06) – mixt es falsch („so macht man eben kein Kiba“, 34:39); Kirschsaft zuerst einschenken, weil Bananensaft schwerer ist.
+- [Gag] 36:28 – Spende 1,11 €: Adam soll zehnmal in die Luft springen und „holgermäßig“ sagen – verzählt sich.
+- [Gag] 37:39 – Date-Fazit: „Schmeckt so schön nach Plastik.“ Martin mag keine Bananen (musste sie im Kindergarten essen); Karottensaft-Trauma (37:54).
+- [Gag] 38:29 – „Wenn’s mit uns nichts wird, dann vielleicht Kameramann, und dann such ich halt wieder.“
+- [Person] 38:48 – Chatter „global beam“ mag Karottensaft – „Christine wird dich des Raumes verweisen“; soll beim nächsten Frankfurt-Stream Karottensaft mitbringen (42:13).
+- [Person] 35:17 – Gruß von „Marco“ (der originale Marco, Domian-Fan) im Chat.
+- [Fakt] 39:28 – Rätselraten, wo der Heide-Park liegt (Niedersachsen, zwischen Hamburg und Hannover); Adam überlegt, live eine Drehanfrage anzurufen.
+- [Gag] 40:00 – Chat bietet 5 €, wenn Adam das Teelicht austrinkt – „so haben wir nicht gewettet, vorher Bescheid sagen“.
+- [Gag] 41:17 – Magischer Sand: Adam liest die Packung vor („Tedi GmbH & Co. KG“, made in China, 100 g = 83 Cent, Strichcode beginnt nicht mit 4 – „unseriös“); Spinne im Sand muss „erst rausklettern, sonst hab ich ein Problem“ (43:06); Fazit „Der Sand kann in einem Livestream von SkylineTV Live auf dem Boden bleiben“ (44:08). [Marke nur Fakt]
+- [Gag] 44:58 – Chat-Frage: für wie viel Euro Kerzenwachs über die Nippel? – „280 €, wobei selbst das wär’s mir nicht wert.“ „Das sind die Zuschauer, die haben immer so perverse Fantasien.“
+- [Gag] 45:30 – „Heute fangen alle mit M an: Markus, Martin, Max … ich bin Madam.“
+- [Gag] 48:14 – Smash bemerkt: Bei YouTube „Skyline Fernsehen“ eingeben, kommt SkylineTV.
+- [Gag] 48:48 – Mitsingen: „Ich bin ein echter Country Boy“ (Adam singt vor); dann „Kiba live im Mund“ mixen (49:15).
+- [Fakt] 50:28 – T-Shirt-Größe: Adam behauptet S („betont die Figur beim Date“), Etikett sagt M – „dann hab ich die Leute angelogen“.
+- [Fakt] 51:41 – Powerbank bei 0 %, zweite bei 44 %.
+- [Person] 51:50 – „Dream Beats Bakery“ kommentierte ein Video.
+- [Gag] 52:39 – Chatfrage „Wann geht’s zur Schanze?“ – kein LTE dort, Stream würde abbrechen.
+- [Gag] 54:51 – Böller in der Packung blubbert: „Silvester!“; Adam: „Lieber 100 €, wenn ich das jetzt trinke“ – sofort zurückgezogen, „bitte nicht schicken, lieber für Polen oder Heide-Park spenden“.
+- [Fakt] 55:35 – Streaming heute mit drei Netzen, dank Spende von Christopher nun auch Vodafone; Abbruch käme nur vom Kamera-Akku; nur „billig-HD“ (720 hochskaliert).
+- [Gag] 56:39 – Lange Story: Prepaid-SIM brauchte Postident per Webcam (im Restaurant in Emskirchen versucht), O2-Hotline um 22:41 Uhr: Sprachsteuerung erkennt die Nummer nicht, „Entschuldigung, mein Fehler“, nach 4 Minuten „Servicecenter nicht besetzt“; am nächsten Tag redete der Mitarbeiter mit ihm „wie ich mit meiner Mutter, wenn sie nicht zuhört“. „Morgen ist Donnerstag, die Leute erwarten Eskalation, und ich kann keine Eskalation mit nur zwei Netzprovidern machen.“ [Marke nur Fakt]
+- [Gag] 59:47 – „Feuer in der Unterhose“ – die Scherz-Unterhose fängt Feuer; „Dieses Feuerwerk wurde präsentiert von spendablen Paketversendern“ (59:57).
+- [Gag] 1:00:50 – Brennende Unterhose im Wasser erinnert an Breaking-Bad-Teddy-Szene.
+- [Gag] 1:02:03 – Riesiger Müllcontainer: „ein sogenannter Berliner-Hauptbahnhof-Mülleimer“.
+- [Gag] 1:02:54 – Adam verschenkt die leere Box: „Geschenke soll man weiterschenken … in den Paketen sind wieder Pakete.“
+- [Mechanik] 1:05:55 – Hinweis: Bonusstream zwischen den Donnerstagen; Glocke aktivieren. Später festgelegt: Samstag 22:30 Uhr Bonus-/Teststream mit CF vor Ort (3:28:52), vielleicht Montag aus Frankfurt; dabei BrunnenTV-Take in Wandsbek nachholen (3:29:16), Spenden werden aufgelöst, neue Gebotsphase.
+- [Person] 1:05:46 – Chatter Vasco und Heiko bekommen „einen Bonus“ für den richtigen Tipp.
+- [Gag] 1:08:13 – Chatfrage, ob man Adam ein komplett weißes T-Shirt ohne Text schicken darf.
+- [Gag] 1:10:21 – Ansage an „Hater“: „Wenn ihr ein Problem habt, kommt zu mir: Neuschauerberg 37a, in 999 999“ (Fantasieadresse).
+- [Gag] 1:11:01 – „Denk nicht an Wasserfall, denk nicht an Brunnen“ (Adam muss dringend auf Toilette).
+- [Fakt] 1:12:00 – Max hat die Aufzeichnung vom letzten Mal heruntergeladen; Anspielung auf „DVD der Atombombenbox“.
+- [Gag] 1:12:26 – „159 Party People … jetzt der spannendste Zeitpunkt des Abends: ich geh auf Toilette – Toiletten-TV“; „Es geht in 12 Sekunden weiter“; braucht 11 Sekunden (1:15:00); ohne Hut sei seriöser auf Herrentoiletten.
+- [Mechanik] 1:15:25 – Jackpot-Spiele gibt es noch, sind aber zu groß zum Mitnehmen; nächste Woche wieder dabei.
+- [Gag] 1:16:10 – „Emskirchen-und-Sinsheim-Syndrom“: alle Leute weg, man muss die einzige Person ansprechen.
+- [Fakt] 1:16:58 – Stange im Rucksack „zur Selbstverteidigung, aus Emskirchen mitgebracht“; kein Platz für Flitzball-WM-Spielzeug.
+- [Gag] 1:17:46 – Adam hat kleine Verkehrsschilder im Rucksack; stellt „Kinder“-Schild vor einen Erotikshop (1:18:12); Verkäufer outet sich mit Anekdote.
+- [Gag] 1:19:12 – Plüsch-„Schweinchen“ muss an Kinder verschenkt werden – „wir sind auf Kindersuche“ (bitte nur neutral). Wird später an ein Kind verschenkt (1:23:40, „mein Lieblingsartikel“).
+- [Gag] 1:22:16 – „Wir von SkylineTV Live zeigen euch die ganze Bandbreite von Besuchern, die einfach auf der Bank sitzen.“
+- [Fakt] 1:22:31 – McDonald’s/Bäckerei verkaufen während der Hochzeit Bier (vor 8 Jahren so). [Marke nur Fakt]
+- [Ort] 1:24:25 – Flyer-Tausch: „Fresh Flash Splash“-Party am 14.7. (Weißbierkarussell, Partyzelt, 7 € Eintritt); Codewort „SkylineTV“.
+- [Mechanik] 1:26:35 – Abstimmung über Visitenkartenentwürfe (Entwurf von Bittersweet und „Gesela“, eigener Entwurf; Voting auf skylinetv.live ab 23:30 Uhr, eine Woche lang, 2:42:15–2:46:16).
+- [Mechanik] 1:27:28 – Versteigerung der Plastikbrille: 10 Cent geboten, „für einen guten Zweck – für den Stream, weil ich drei Provider habe“; leere Verpackung für 5 Cent.
+- [Brunnen] 1:27:20 – Angel(spiel) „hätte am Brunnen benutzt werden müssen“ – Angelspiel am Brunnen wird mehrfach angekündigt (1:28:54).
+- [Gag] 1:29:03 – Springknete „kann Verfärbungen verursachen“, riecht „nach Pampers“; verschenkt an Kinder (gelb ist Lieblingsfarbe, 1:30:50).
+- [Gag] 1:31:05 – Adams Selbsterklärung an Passanten: „Ich geh jedes Mal durch eine andere Stadt, sprech mit den Leuten, krieg immer komische Sachen, die ich ausprobieren muss.“ Variante 1:50:25 und 2:03:41 („live, aber es gucken nicht so viele, aber bald mehr – vielleicht in 10 Jahren“).
+- [Ort] 1:34:44 – Sonntags Festzug: Plätze ab 5–6 Uhr früh reservieren; Sitzplätze ca. 12–20 €.
+- [Gag] 1:36:16 – Wie Adam mit zugeklebtem Mikro klingen würde – Zuschauer hörten nur Gebrabbel und „Tschüss, du Betrüger“ (Catchphrase „Tschüss, du Betrüger“ wiederkehrend: 3:42:32, 4:10:12).
+- [Gag] 1:37:03 – Wasserpistolenrache: „Auge auf, Auge auf … Strafe muss sein.“
+- [Person] 1:37:36 – Jugendliche Alina und Freund „Michi Schweißer“ (mit Doppel-s) wollen Instagram-Namen sagen. [Privatpersonen, nur neutral]
+- [Gag] 1:38:40 – „Das Netz ist überlastet – und wir streamen in HD! Alle im Chat: Er hat kein Netz, aber HD-Stream!“ (Adam feiert das noch 3:43:38).
+- [Gag] 1:39:47 – „Regie, wie viele Zuschauer?“ – „166.000 – sorry, 1000 zu viel gesagt: 166.“ Rechnung: 10 % Follower = 16,6 – „Kommawert gibt Fehlermeldung“.
+- [Gag] 1:43:51 – „Wir sind jetzt die Brillenbrudis“; Adams Brille habe „Sehstärke 100, im Teleshopping für 9,90 gekauft“.
+- [Mechanik] 1:45:48 – Insider: Kamera zoomt immer zu Omas/Opas am Fenster („das sind so die Insider, Markus“).
+- [Gag] 1:48:36 – Leute „verstecken ihren Scheiß-Käse auf den Bänken“ – „Ofenkäse“ (Running Gag des Abends, 1:49:21).
+- [Gag] 1:51:57 – Name falsch verstanden: „Ich hab so jede Stunde 10 Sekunden einen gewissen Roxana-Blackout.“ Max als „mein Mehrwertsammler“ (1:52:05).
+- [Fakt] 1:51:29 – Tribünen sind nach Buchstaben benannt, es gibt kein J.
+- [Gag] 1:53:02 – Mädchen bringen Adam den Hofknicks bei: „Ich trainier jeden Tag Beine“ – „Das war falsch, weil du ein Mann bist.“
+- [Gag] 1:54:24 – „Nur weil ich aus Frankfurt komme, hab ich keine Chancen mehr bei dir?“
+- [Fakt] 1:54:31 – Adam fährt nachts mit dem Nachtzug durch nach Hamburg, Sendung in Hamburg am nächsten Tag; Zug „Alex“ über Regensburg (2:47:11); liebt es, im geschlossenen Abteil Pizza zu essen.
+- [Gag] 1:55:29 – Adam versucht Max zu verkuppeln („jede Frau würde mit dir shoppen gehen“).
+- [Brunnen] 1:56:40 – „Wie weit ist der Brunnen? – Gleich links“ → Angelspiel mit Kind Finn am Brunnen (1:57:13–2:03:02); 10-Sekunden-Timer; „sprechender Krebs“ (Spielzeug-Krebs): „Hallo, ich bin der Krebs“ – „Das ist ja die BrunnenTV-Stimme!“ (2:00:44). Chat: „Wir haben im Trüben gefischt“ (2:02:31).
+- [Mechanik] 1:59:25 – Spende 30 € für St. Peter-Ording von Chris; „ausführliche Dankesrede“ angekündigt.
+- [Fakt] 2:01:44 – Adam liebt Weintrauben.
+- [Fakt] 2:02:08 – Kind erzählt von lila Qualle in St. Peter-Ording.
+- [Gag] 2:06:03 – „Nicht weglaufen, sonst verfolge ich euch bis ans Lebensende wie so ein mieser Stalker.“
+- [Ort] 2:04:44 – Landshuter Clubs laut Jugendlichen: „Flux“ (ab 16, „scheiße“), „Trixi“ (ab 18) – „Trixi Schneider klingt wie eine Ex-Frau“ (2:06:28); „Stars“ in Ergolding.
+- [Fakt] 2:07:33 – Adam: „Wie alt bin ich? … 88“ – Jahrgang 1988 angedeutet (geschätzt 26).
+- [Fakt] 2:09:42 – Adam: „Endlich mal ein Ort, wo Flohmarkt wirklich Flohmarkt heißt und nicht Trödelmarkt oder Bedarfsbörse.“
+- [Fakt] 2:10:43 – Mitwirken beim Festzug nur über „Vitamin B“; beim polnischen Hofadel angeblich 10.000 € (Essen für alle spendieren).
+- [Gag] 2:11:25 – „Nee danke, ich trinke nicht während der Arbeit“; Bier bei der Arbeit in Bayern „früher vielleicht“.
+- [Brunnen] 2:13:22 – Zweiter BrunnenTV-Take: „Willkommen Leben – was ist das denn für ein schöner Brunnen, das ist ja ein richtig schöner Brunnen! … der Brunnen Landshut“; abgebrochen, „weil die Leute schon blöd gucken“; „gerne rausschneiden und auf BrunnenTV gucken“.
+- [Gag] 2:14:03 – Döner für 2,99 €: „Seit wann kosten Döner eine ungerade Summe?“ – „Damit’s dir billig vorkommt.“
+- [Mechanik] 2:16:52 – Live-Blick auf skylinetv.live: Heide-Park Soltau und St. Peter-Ording gleichauf auf Platz 1, danach Düsseldorf („größte Kirmes am Rhein“), Tübingen; Tipp: „nächstes Mal 2,99 € spenden, damit es krumm wird“.
+- [Fakt] 2:18:53 – Unveröffentlichte SkylineTV-Folge aus Italien soll im Herbst erscheinen; Tom drängt auf reguläre Folge und will schneiden/zahlen.
+- [Fakt] 2:20:02 – „7 € gibt’s zwei Bier oder eine Zigarettenschachtel – ich gebe das Geld lieber für 1–2 GB bei O2.“
+- [Person] 2:20:47 – Spender: Crash85, Christian Steifen („netter Mann“), User „Düsseldorf ist doof“, Elforenz, Nusstulle, Ingo, Capandra, Kgah („Waschmaschinen leben länger mit Kgah“), Juhui, „Steffi Graf“, Meister Proper (12,12 €), Jonas, Nordlicht, Alexander (80 €), Sprechplanet (20 €), Kit, User „Max“ (30 €), Andrej Agassi (10,10 €), „Der Adamsapfel von Stuttgart“ (130 €), Überlänge (20 €), „CF stinkt“-Spender, „CF-New-X-Hasser“ (0,90 €), Kirzi. (Nicknames, nur als Fakt)
+- [Gag] 2:21:40 – Konfetti-Eskalation durch Martin: „Er eskaliert“, Polizei fährt links vorbei; Chat: „Adam, das ist Papier, umweltfreundlich“; Adam nennt Martin „Eskalator“ (2:26:02).
+- [Fakt] 2:24:29 – „Hallo!“ ist der Gruß, der am Sonntag geschrien wird.
+- [Gag] 2:26:09 – Presse-Kameramann: „Kameramänner sind immer die, die am wenigsten interviewt werden wollen.“
+- [Mechanik] 2:26:59 – Spende 36,36 € für St. Peter-Ording; krumme Summen gegen Unentschieden. Adam zahlte 25 € für 4,5–5 GB.
+- [Gag] 2:27:30 – „Knallerbsen-Tanz“ vor die Füße.
+- [Mechanik] 2:29:16 – 172 Zuschauer; 2:34:28 Regeln: offizielle Gebotsphase endet um 22 Uhr, jedes Gebot verlängert um 5 Minuten plus Transaktionszeit.
+- [Ort] 2:29:48 – Tipps: Biergarten an der Isar, Bar „Tiger Lilly“.
+- [Gag] 2:30:15 – Adams Idee „Licht-Theater/Leinwand“ für die Tribünen – Max: würde die Gemütlichkeit zerstören.
+- [Gag] 2:30:51 – Chat: „gelbe Sparkasse“ – das Haus ist gelb, aber es ist eine „Spasse“.
+- [Fakt] 2:32:24 – Sonntags zwei Sicherheitsgürtel, Müllautos der Stadtwerke als Sperren. [kein Gag]
+- [Gag] 2:33:53 – „Ein schöner Kontrast zu Emskirchen.“
+- [Mechanik] 2:36:50 – User „Boris Becker“ spendet 99,99 € für Warschau; später „Boris Becker im Kassenbüro“ 100 € für Heide-Park (3:24:55) – Adam sagt „unter Vorbehalt“, prüft auf Fake-Gebote (3:16:56).
+- [Gag] 2:38:23 – Jugendlicher grüßt auf Hochdeutsch: „Sehr geehrte Damen und Herren, ich grüße meine Mutter, meinen Vater und den Herrn hier, weil der echt korrekt ist.“ – „die vorteilhafteste Grußbotschaft, die es gibt“.
+- [Person] 2:39:43 – Max plant mit Wohnmobil-Kumpel 3 Wochen / 4500 km durch Ost- und Nordeuropa (Berlin, Warschau, Baltikum, Danzig, Fähre Malmö, Kopenhagen, Flensburg, Hamburg); Kaliningrad-Visum 80 €, zu kompliziert. Chat fordert „drei Wochen Dauerstream“.
+- [Gag] 2:50:39 – Spendenschlacht: „Kein Kopf-an-Kopf-Rennen, das ist ein Kopf-an-Kopf-an-motherfucking-Kopf-Rennen“ (2:56:30).
+- [Mechanik] 2:51:03 – Julia nach Warschau mitnehmen für 11,11 €; Kit: „Ich komme mit, aber du musst zahlen“ – 240-€-Grenze berücksichtigt keine zweite Person.
+- [Gag] 2:52:17 – „Abgeguckt vom großen Streamer“ (Vergleich mit anderem Streamer).
+- [Fakt] 2:52:48 – Adam hat zweimal einen Tanzkurs gemacht, zweites Mal umsonst, weil Männermangel.
+- [Gag] 2:58:34 – „Ich liebe das, ich kann’s immer abfrühstücken, indem ich einfach eine Karte reiche.“
+- [Gag] 2:59:30 – Licht am Kamera-Rig fehlt eine Schraube – lange Suche, „wahrscheinlich ist die Schraube wieder in der Kamera, wie in Hannover“ (3:02:37); Einbein-Stativ und loser Akku.
+- [Gag] 3:00:47 – Adam zum Heide-Park-Druck: „Vielleicht seid ihr ein bisschen sadistisch“; plant, im leeren Park jemanden „an die Angel zu bekommen“, der Kindheitserinnerungen erzählt.
+- [Gag] 3:02:09 – „Nächstes Mal hab ich Budget für einen anderen Kameramann – das hab ich nicht gesagt!“ (Scherz, während Markus nicht zuhört).
+- [Gag] 3:07:41 – Rucksack-Ausräumen („wie in einer Frauenhandtasche“, „wie ein Clownsauto“, 3:09:59): Briefkastenschlüssel, SIM-Karten-Fach, kaputte Kopfhörer (Darmstadt), Quittung „Yam Yam“ Hamburg (Essen mit CF, Bewirtungsbeleg nie ausgefüllt), Best-Western-Hotel-Quittung, Rewe-Sammeltüte mit Stickern, Center Shocks (an Max: 6, 7, 8, 9 Stück), Deo, Kopfschmerztabletten, Mini-Powerbank (5 €), Zahncreme (weil Hotels nie welche haben), externe Festplatte, Maus, geliehener Laptop (eigener MSI hat kaputte Tastatur), zwei LTE-Modems + WiFi-Hotspot, „Cube“, Tape, Müllsäcke, Emskirchen-Flyer, Ersatz-T-Shirts. Rucksack wiegt ca. 15 kg, Kameramann trägt weitere 15 kg (3:23:17). „Besser als die Amazon-Überraschungsbox“ (3:10:45). [Marken nur Fakt]
+- [Fakt] 3:09:35 – Adam übernachtet nur im Notfall in Hotels.
+- [Fakt] 3:12:58 – Adam hat sonst nie Kopfschmerzen.
+- [Mechanik] 3:13:22 – Umschläge von Chris mit Öffnungsanweisungen („bitte erst am Ende des Streams öffnen“, „zwischen 20:40 und 20:50 Uhr“).
+- [Fakt] 3:16:24 – Adam macht einen missglückten Vergleich („eure Partnerin stirbt zu Hause“) und entschuldigt sich. [kein Gag]
+- [Fakt] 3:19:21 – Perücke dabei, weil Männer bei der Landshuter Hochzeit lange Haare tragen müssen (Mindesthaarlänge).
+- [Fakt] 3:20:17 – Bedienung braucht eine halbe Stunde – „das Fünffache von dem, was ich in Emskirchen gewohnt bin“.
+- [Fakt] 3:23:40 – Adam trug eine Zeit lang einen in Solingen gekauften Gag-Artikel im Rucksack herum. [kein Gag]
+- [Gag] 3:26:03 – Rucksack ausräumen bringt Zuschauer – Chatter: „Ich film mich nächstes Mal auch eine Stunde beim Auspacken.“
+- [Fakt] 3:27:06 – Adam hat eine To-do-/Packliste für jede Batterie, die Schraube fehlte darauf.
+- [Person] 3:27:13 – Chatter Elon (Elten) hat in zwei Stunden Geburtstag; Center Shocks gegen frankierten Rückumschlag.
+- [Gag] 3:29:24 – 360°-Kamera-Idee: Streaming-Kasten koste 3.800 Dollar.
+- [Mechanik] 3:30:29 – „Wumbo“, angeblich Maskottchen des Heide-Parks, spendet 40 € für den Heide-Park.
+- [Fakt] 3:31:46 – Adam ist bei den Zeugen Jehovas aufgewachsen; lange Erzählung über frühe Ehen, Regeln (kein Rauchen, Alkohol erlaubt, Fleisch erlaubt, Bluttransfusion „inzwischen Gewissensfrage“), Ausschluss, Kongresse jeden Sommer im Volksparkstadion Hamburg (ca. „80 Mal“), Spendenkasten statt Klingelbeutel, Frauen dürfen keine Vorträge halten. Adam vergleicht das Mitmach-Prinzip mit SkylineTV-Live-Chat (3:47:27). [kein Gag – Religion/Familie]
+- [Fakt] 3:33:51 – Adam war nach einer Trennung beim Speed-Dating in Frankfurt („deute ich jeden achten Stream an“); schrieb nach der Trennung ein digitales, PGP-verschlüsseltes Tagebuch (3:57:28). [kein Gag – privat]
+- [Gag] 3:41:40 – „Double-Time“-Rapper-Gag: Adam will gleichzeitig reden und Chatnachrichten hören, „wie so ein Schwachkopf“; „Woran erkennt man einen Langredner? Am vollen Glas und am vollen Teller“ (3:42:20).
+- [Fakt] 3:43:06 – Kameramann Markus war bis 22 Uhr gebucht; Adam: „fettes Trinkgeld“.
+- [Fakt] 3:43:30 – „Ich bin gerade hyperaktiv – liegt an zwei Mini-Schlucken Alkohol.“
+- [Gag] 3:49:33 – 5 € geboten, wenn Adam 15 Wunderkerzen im Mund anzündet: „Das ist zu wenig – wenn hier 430 € für St. Peter-Ording kommen … 50 € mindestens – Spaß.“
+- [Fakt] 3:51:10 – Adam nennt Spender nur mit ihrem selbst gewählten Spendennamen, nie mit PayPal-Klarnamen (Datenschutz).
+- [Fakt] 3:52:05 – Insgesamt ca. 1.000 € an dem Abend zusammengekommen; Kosten des Tages gedeckt.
+- [Mechanik] 3:53:01 – Umschlag von Chris: 50-€-Schein als Städtespende für Platz 3 beim Öffnen; Klausel: ausländische Stadt → nächste deutsche → Warschau 3., also Düsseldorf. Bargeld wird in die Datenbank eingetragen (3:58:13). „Wenn ich frage, wo der Fuffi ist: hintere Tasche im Rucksack“ (3:56:06).
+- [Gag] 3:54:33 – „Ein suspekter Auftraggeber gibt mir eine Kamera mit losem Akku“ (aus Sicht des Kameramanns).
+- [Mechanik] 3:56:29 – Spende 5 € „gegen das Rauchen“ mit Text „CF stinkt“.
+- [Gag] 3:58:17 – „Die Leute werden immer jünger … die Alten sind schon im Bett.“
+- [Mechanik] 4:00:12 – 157 Zuschauer (Schätzung 170).
+- [Gag] 4:04:06 – Wunderkerzen-Finale an der Tribüne: Adams Spruch für Fragende „Das ist der Abschluss, wir sind live auf YouTube, ich gehe jedes Mal live durch eine andere Stadt“ – „Live ist live“; Verteilen dauert viel zu lange („Ich versage“, 4:06:52), die kurzen Kerzen brennen vorher ab.
+- [Mechanik] 4:10:20 – Letzter Umschlag von Chris: 100 € in bar; „Ich schäume vor Begeisterung.“
+- [Fakt] 4:11:37 – Outro: Dank an CF (Regie), Markus (Kamera), Chat-Moderatorin; „Wir sehen uns nächste Woche im Heide-Park Soltau“ – Heide-Park gewann die Abstimmung.
+- [Idee] Spielmechanik „Städte-Gebotsschlacht“ mit 5-Minuten-Verlängerung pro Gebot und „krummen Summen“ gegen Gleichstand; Umschlag-Mechanik „Spende für Platz 3, aber nur deutsche Stadt“.
+- [Idee] Brunnen-Rubrik-Durchsage „Willkommen Leute – schöner Brunnen, schön schön schön, guckt euch an, wie viele Spritzer!“ und „BrunnenTV – mein Lieblingskanal noch vor SkylineTV“.
+- [Idee] Weltobjekt „Müllinsel, die erstaunlich sauber ist“; Sammelobjekt „Center Shock“ aus dem Rucksack; Rucksack-Inventar als Gag-Menü („wie ein Clownsauto“).
+- [Idee] Chatzeilen: „Er hat kein Netz, aber wir streamen in HD!“, „Tschüss, du Betrüger“, „Ist das Licht dabei?“, „Fahren hier Busse? Gibt’s einen Ringtennisverein?“, „wetter.com sagt 16 Grad“.
+- [Idee] Zuschauer-Schwellen-Feier: bei 100/150 Zuschauern zündet Mini-Adam einen „großen Böller“ (im Spiel z. B. Konfetti-Effekt).
+- [Idee] Durchsage „Toiletten-TV: Es geht in 12 Sekunden weiter“.
+
+FERTIG: 3 Videos gelesen

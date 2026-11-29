@@ -1,0 +1,384 @@
+# Befunde Paket 36
+
+## Meine privaten TV Total-Highlights (Axxps5NeolI, 2015-12-19, video)
+https://youtu.be/Axxps5NeolI
+Kurzinhalt: Parodie-Zusammenschnitt zum Abschied von Stefan Raab: Adam kündigt "seine persönlichen TV-Total-Highlights" an, das Video besteht dann fast nur aus "äh", "ähm", "und" und einer Kette von "ja ja ja". Ausschnitt aus Folge 6 der frühen Sendung SkylineTV.
+- [Fakt] Beschreibung – Adam ist mit TV Total aufgewachsen, erinnert sich an gemeinsame Abende bei "Schlag den Raab".
+- [Fakt] Beschreibung – frühe Ära: "Folge 6 von SkylineTV, erhältlich für 90 kleine Eurocent auf www.skylinetv.com" (bezahlte Folgen, Domain skylinetv.com).
+- [Gag] Beschreibung – Selbstironie: "Brainpool, wenn ihr das sperrt, habt ihr kein Herz und hasst wohl Flüchtlinge wie mich :(".
+- [Gag] 0:16 – kündigt an, er habe "sehr sehr viel Mühe investiert", wie Fan-Kompilationen auf YouTube.
+- [Gag] 0:40–4:00 – die "Highlights" bestehen nur aus Füllwörtern ("äh", "ähm", "und und und") = Anti-Kompilation.
+- [Gag] 3:59 – „Entschuldigung, ich wollte nur mal gucken, wann der erste aufsteht und geht.“
+- [Gag] 4:15 – betont, „jedes Ähm ist individuell, ich habe da nichts gedoppelt“.
+- [Gag] 4:34–5:07 – Finale: endlose "ja ja ja ja"-Kette.
+- [Idee] Durchsage "Adams persönliche Highlights": nur Füllwörter "äh ähm und und" als Pausen-/Ladebildschirm-Gag.
+- [Idee] Chatzeile: "Jedes Ähm ist individuell!"
+
+## Herzinfarkt durch Polizei?! Mann regt sich nicht | Stream aus Dresden (EuKB80FoAXM, 2021-05-17, video)
+https://youtu.be/EuKB80FoAXM
+Kurzinhalt: Dokumentarischer Zusammenschnitt aus dem Twitch-Stream vom 13.3.21 in Dresden: Adam wollte die Stadt erkunden, gerät in eine verbotene Corona-Maßnahmenkritiker-Versammlung und filmt, wie ein älterer Mann von der Polizei zum Wagen gebracht wird; danach Stellungnahme der Polizei. [kein Gag] (Politik/Demo)
+- [Ort] 0:00 – Dresden; Altmarkt (6:48, Ort der polizeilichen Abarbeitung, ca. 200 m vom Ursprungsort).
+- [Fakt] 0:00 – Ausschnitt lief später gekürzt in der Tagesschau, „sogar mit meinem Logo auf dem Pulli“ (Adam trägt SkylineTV-Logo-Pulli). [kein Gag]
+- [Fakt] 0:07 – Lockdown-Zeit: nicht mal Außengastronomie offen. [kein Gag]
+- [Fakt] 4:19 – Adam wollte eigentlich Dresden erkunden, war getestet, wusste bei der Planung nichts von der Demo. [kein Gag]
+- [Fakt] 4:27 – Adam wurde auch selbst von der Polizei angesprochen und weggeschickt; nimmt sich vor, nicht mit der Polizei herumzudiskutieren. [kein Gag]
+- [Fakt] 5:51 – Adam hat bei der Polizei Dresden offiziell angefragt und deren Stellungnahme vorgelesen (Mann ließ sich fallen, Vitalwerte in Ordnung, verließ Fahrzeug lächelnd). Journalistische Arbeitsweise. [kein Gag]
+- [Fakt] 7:13 – Erwähnt eine Klimastreik-Demo in Frankfurt in einem anderen Stream. [kein Gag]
+- [Mechanik] Beschreibung – 2021 streamt Adam auf Twitch (skylinetvlive); Angebote: PayPal, Push-Benachrichtigung "skylinetv.live/dabei", Telegram, Kalenderdienst (.ics), VIP mit exklusiven Streams und Making-of-Streams.
+
+## Kapstadt (mit Cynthia am Boo Cap; Bonusstream) | 20.1.18 | komplette Aufzeichnung (Qz9DnFgWqE4, 2018-01-22, video)
+https://youtu.be/Qz9DnFgWqE4
+Kurzinhalt: Bonusstream in Kapstadt (Südafrika) bei großer Hitze: Adam und Begleiterin/Kamerafrau Cynthia laufen durch das bunte Viertel Bo-Kaap, essen etwas, verteilen Getränke an eine Gruppe Jungs und fahren mit einem Uber zur Waterfront; der Stream endet, weil ein Kabel in der Hitze durchschmort.
+- [Ort] 0:18 – Start am Restaurant, wo der vorige Stream geendet hatte; Innenstadt Kapstadt mit "ein paar kleinen Wolkenkratzern".
+- [Ort] 2:46 – Bo-Kaap ("Boo Cap"/"Bug Cup"): die bunten Häuser; Adam erzählt (Wikipedia), das Viertel sei von Menschen aufgebaut, die sich von der Sklaverei befreit hatten, ein Name bedeute übersetzt "Islam-Viertel".
+- [Ort] 2:18 – Rückbezug: "gestern von oben gesehen ... von dem wir heruntergeworfen worden" (am Vortag irgendwo oben rausgeschmissen worden).
+- [Ort] 15:44 – Tafelberg als Orientierungspunkt; Vergleich: in Frankfurt sind die Wolkenkratzer die "völlig natürlichen Orientierungspunkte".
+- [Ort] 12:11 – Hermanus wäre nächster Stopp auf der Garden Route (Wale), aber 2 Stunden Autofahrt, zu weit.
+- [Ort] 33:23 – Adam war schon zweimal oben auf dem Tafelberg, hat nie Affen gesehen, nur "springbockartige Tiere".
+- [Ort] 56:07 – Ziel: V&A Waterfront, danach Bustour; Riesenrad an der Waterfront (1:07:20).
+- [Person] Titel/0:59 – Cynthia ("sind ja" im Transkript): Begleiterin, die die Kamera übernimmt, "große Beschützerin", wohnt dort; Chat lobt "Kamerafrau macht einen sehr guten Job".
+- [Gag] 1:25 – „Ich glaube, du bist jetzt schon besser als der Kameramann in Ramsloh.“
+- [Person] 1:39 – Chat fragt nach "erster Kamerafrau"; Adam: nein, Julia war schon z. B. in Hennigsdorf Kamerafrau.
+- [Gag] 1:08 – Cynthia soll ins Bild, „sonst glauben die Leute, das ist Greenscreen“; Greenscreen-Vorwurf als wiederkehrender Chat-Witz (8:00, 11:32 „31 Grad ... gefakt“).
+- [Gag] 1:47 – „Nein, das ist live – live is life.“
+- [Gag] 6:41 – Chat: „Was in Kapstadt passiert, bleibt in Kapstadt.“
+- [Gag] 7:03 – Chat feiert "Adams Nasen-Großaufnahme"; Adam: muss sich zu Hause angucken, wie groß seine Nase ist, im Verhältnis 1:15 umrechnen.
+- [Person] 6:54 – "Kameramann der Herzen" im Chat erwähnt, der in Süddeutschland ehrenamtlich die Kamera macht.
+- [Fakt] 0:02 – Gleichzeitig schwerer Sturm in Deutschland (Januar 2018); Adam spottet liebevoll über die Unwetterbilder, „Menschen flogen durch die Gegend, manchmal kombiniert mit einer Kuh“ (12:59).
+- [Fakt] 3:40 – Witz: Bei euch ist es auch schön warm, weil ihr die Heizung so hoch gedreht habt.
+- [Fakt] 4:58 – Wäsche trocknet hier in 20 Minuten; Adam ist vor Abflug in die Wäscherei gefahren, weil er keinen Trockner zu Hause hat, um viele T-Shirts mitzunehmen.
+- [Fakt] 5:15/10:22 – Rucksack mit 12 kg Equipment: zwei riesige Laptop-Powerbanks, Handyband, Kabel, Batterien fürs Mikro; Cynthia trägt ihn zeitweise.
+- [Fakt] 8:09 – Trägt lange Hose als Sonnenschutz; wurde gewarnt, war "naiv" ohne Sonnenschutz angereist.
+- [Fakt] 9:01 – Haitauchen mit Weißen Haien lehnt Adam ab: Anfüttern = „Tierquälerei, deswegen möchte ich so was nicht unterstützen“.
+- [Fakt] 11:40 – Trägt die Sportschuhe, mit denen er im Winter in Frankfurt zum Flughafen gefahren ist.
+- [Fakt] 13:14 – Müllsack-Problem: weiß nicht wohin mit dem Müll, vermutet hohe Strafen fürs Wegwerfen.
+- [Fakt] 14:19 – Chat fragt nach Drogenangeboten; Hinweis, dass es dort Drogenhandel gibt (nur als Fakt).
+- [Mechanik] 16:25 – Internet: Bündelung von vier Providern (u. a. Vodacom/"Telkom"-ähnlich, MTN-artig), bisher ca. 280 Euro für Datenvolumen ausgegeben.
+- [Mechanik] 9:45 – Spenden für Orte zählen erst für übernächsten Donnerstag; Dank an Spender für Datenvolumen-Finanzierung.
+- [Mechanik] 1:03:47 – Abstimmung: nächste Woche Düsseldorf; 1:08:10 für die übernächste Woche bereits ca. 230 Euro zusammengekommen.
+- [Mechanik] Beschreibung – Donnerstag 18–22 Uhr live, Orts-Abstimmung per Spende auf skylinetv.live, GPS-Position; "Kampf gegen die Datenvolumenkosten"; Streamtip mit Grußbotschaft; Instagram "hungry_adam_ffm", Twitter "Adam_Wolke_FFM", private "primitive Handy-Streams" auf Facebook.
+- [Fakt] 17:07 – Adam-Theorie: Jedes Haus muss eine individuelle Farbe haben, die beim Skatabend ausgewürfelt wird.
+- [Fakt] 17:30 – Adam will zurückhaltend sein, nicht herumrufen.
+- [Fakt] 18:08 – Kauft ein Teilchen (Blätterteig/Käse), "fassbar günstig".
+- [Fakt] 21:23 – Erzählt die Story vom orange angemalten Haus in Baden-Württemberg, das umgestrichen werden musste: „Das ist Deutschland, deswegen bin ich weggefahren.“
+- [Fakt] 23:01 – Hat für Südafrika eine Art Knie-/Knetstativ gekauft, nutzt es aber wegen Gewicht nicht.
+- [Fakt] 27:22 – Chat fragt "was ist nun mit der Klospülung" (Wasserknappheit Kapstadt 2018): Wasser aus Eimer, mit dem Fuß spülen.
+- [Gag] 30:18 – Witz-Schlagzeile: „Adam W., der große Star aus Deutschland, vor Gericht.“
+- [Fakt] 46:05 – Kauft Getränke für eine Gruppe Jungs, "weil sie kooperiert haben, nett waren und genauso Durst haben wie wir"; danach kommen immer mehr („am Ende kommen sie halt alle“, 48:27).
+- [Gag] 47:15 – Hält das Mikrofon zwischen Arm und Bauch geklemmt, „jetzt habe ich eine Sache mehr zu halten, oh Gott“.
+- [Gag] 50:16 – Einer der Jungs ist Boxer und zeigt das vor der Kamera.
+- [Fakt] 51:18 – Uber "Premium" kostet ca. 10 Rand mehr, Adam fragt sich was daran premium ist (Klimaanlage). Bestellt Uber XL, kommt aber ein VW Polo (57:23).
+- [Gag] 57:33 – Will beweisen, „dass ich die Lippen synchron bewege“ (gegen Nachsynchron-Vorwurf).
+- [Gag] 58:52 – nennt Cynthia scherzhaft „meine Maskenbildnerin“.
+- [Fakt] 1:02:45 – Taxi ohne Festpreise, deshalb Uber günstiger.
+- [Fakt] 1:03:38/1:05:25 – Linksverkehr, „wie ungewohnt“.
+- [Fakt] 1:07:33 – Chat-Ermahnung „Passt auf euch auf, Südafrika ist nicht ungefährlich“.
+- [Gag] 1:08:18 – Panne: „In diesem Moment schmorte ein Kabel wegen der Hitze komplett ab“ – Stream endet, Bonusstream danach am gleichen Ort.
+- [Idee] Weltobjekt "Bo-Kaap-Straße" mit bunten Häusern; Spielevent "Hitzewelle: Kabel schmort durch" (Stream-Ausfall-Mechanik).
+- [Idee] Chatzeile: "Greenscreen!!" / "Ist das Nase in Großaufnahme?" ; Durchsage "Was in Kapstadt passiert, bleibt in Kapstadt."
+
+## ÜBERTRAGUNSWAGEN Tour | Battle Of The Socials BTS | 30 Kameras, 75 Mitarbeiter für die Produktion! (Te9kVD0Xcw4, 2023-08-01, video)
+https://youtu.be/Te9kVD0Xcw4
+Kurzinhalt: Im Behind-the-Scenes-Stream beim Fußball-Event "Battle of the Socials" in Mainz bekommt Adam eine Führung durch den Übertragungswagen der Produktionsfirma (TVN): Regie, Streaming-Regie, Ingenieure, Tonregie, Rüstwagen und Live-Drohne, die Adam sogar kurz steuern darf.
+- [Gag] Beschreibung – Begrüßung „Hallo Partypeople, hier ist euer Party Adam.“
+- [Ort] 8:15 – Stadion in Mainz ("mit dem Feld vor der Tür" einfache Drohnengenehmigung); Vergleich Bochum schwierig.
+- [Fakt] 0:07 – Ü-Wagen "U6" = sechste Generation; "wie eine kleine Stadt"; ausgefahren über 100 m² Regiefläche (2:35).
+- [Person] 0:38 – Regisseur "Michi", vom Team als "bester Regisseur der Welt" vorgestellt; Ton-Regie bei "Mike" (5:16); ein Pressesprecher/Fuhrparkverantwortlicher führt (8:40).
+- [Mechanik] 0:38/2:35 – Hochkant-Streams für TikTok und Insta parallel zu Twitch und YouTube; zweite Regie ist reine Streaming-Regie mit vier Streams.
+- [Fakt] 1:20 – Slomo-Operator, Grafik in letzter Reihe, Bildtechniker sorgen dafür, dass der Rasen aus jeder Kamera gleich grün ist (2:00).
+- [Fakt] 3:56 – Derselbe Ü-Wagen war im Vormonat beim Champions-League-Finale in Istanbul (ZDF saß in diesem Raum); Adam: „Entschuldigung, meine Euphorie“ (4:20).
+- [Fakt] 4:28 – Nach dem Abbau fährt der Wagen nach Wacken (Festival-Produktion).
+- [Gag] 2:52 – Chat fordert eine Karte, „damit man sich nicht verläuft“.
+- [Gag] 4:44 – „Ich habe gedacht, das wäre vorbei – nee, seid ihr naiv.“ (noch ein Raum)
+- [Fakt] 5:40 – Im Rüstwagen sitzt eine dritte Regie für den Stream eines Boulevardportals.
+- [Fakt] 6:02 – Live-Drohnen: große Kopter-Drohne als "Flaggschiff", fünf große in der Flotte, UHD-Funkstrecke nahezu ohne Delay, ca. 30 Minuten Flugzeit (7:42), Kosten "fünfstellig" (7:58).
+- [Gag] 6:11 – Adam zur Drohne: „Ich habe Angst, ich habe Angst.“
+- [Gag] 9:30 – Kamera der Drohne steuern sei „wie GTA spielen: schwenken, neigen, Zoom“.
+- [Fakt] 10:43 – Chat fragt Adams Puls beim Steuern: ca. 118–120, „ultra krass“.
+- [Gag] 12:02 – „Fliegende Spinne“; „Wir sind live – die Drohne ist live.“ Adam: am professionellen Set fehle nur jemand, „der panische Kommentare macht“ (12:09).
+- [Fakt] 10:51 – Knapp 30 Kameras, vier Captain-Cams (jeder Kapitän eigener Stream), 7 drahtlose Kameras, 75 Leute am Set (12:57).
+- [Person] 14:33 – Kapitäne u. a. Knossi.
+- [Fakt] 14:09 – Aufbau Freitag, Samstag Probentag, Sonntag Event.
+- [Fakt] 13:44 – Chat fragt nach SIM-Karten (Adam bekannt für Mehrfach-SIM-Bündelung); redundante Leitungen.
+- [Idee] Weltobjekt "Ü-Wagen" am Stadion mit Drohne; Minispiel "Drohnenkamera steuern wie GTA".
+
+## Was riecht hier denn so? Knossi zeigt uns seine 2. Heimat (Amsterdam) (UjbooTZ-VTk, 2022-07-21, video)
+https://youtu.be/UjbooTZ-VTk
+Kurzinhalt: Adam und der Streamer Knossi ziehen durch die Amsterdamer Innenstadt und das Rotlichtviertel: Coffeeshop "Greenhouse", Automatenrestaurant, Souvenirläden mit Holzschuhen, Gespräch mit Frauen über Wegerecht in Hamburg vs. Amsterdam, Fun-Factory-Shop. Kamera Thomas Weberruß, Schnitt shocki5.
+- [Person] Knossi – Twitch-Streamer, "brüllt sehr viel" (17:52), hängt mit Sido und Pietro Lombardi rum (18:08); spielt Farming Simulator (0:00). Am Ende: „Adam, I love you, dein Gästezimmer ist bei mir zu Hause immer bereit“ (23:31).
+- [Person] Beschreibung – Kameramann Thomas Weberruß, Cutter shocki5.
+- [Ort] Amsterdam – Coffeeshop Greenhouse (2:38, „berühmt, Bilder von Snoop Dogg“), Automatenrestaurant (8:00, FEBO-artig), Rotlichtviertel, Souvenirläden.
+- [Gag] 0:00 – Adam: „Es ist so ungewohnt vor der Kamera ... ich muss flüchten.“
+- [Gag] 1:38 – Holländische Kinder erkennen Figuren aus "New Kids" (Gerrie van Boven, Richard Batsbak).
+- [Gag] 3:54 – Videotitel-Witz: „Knossi zeigt seine zweite Heimat, in Klammern Amsterdam“ – Knossi war erst zweimal da; „Ich zeig dir mein Amsterdam – ich hab doch selber keine Ahnung“ (5:37).
+- [Gag] 5:29 – Passant wird „NPC“ genannt.
+- [Gag] 6:18 – Knossi ruft seine Frau an und fragt höflich um Erlaubnis für eine Show "aus Recherchezwecken"; Adam fürchtet, als „der gefährliche Kumpel“ zu gelten (7:15). Antwort per Sprachnachricht am Ende (22:36).
+- [Fakt] 9:02 – Adam hat früher recherchiert, welche FEBO-Filiale seinem Heimatort am nächsten ist: Maastricht, ca. 500 km – nur weil er Lust auf das frittierte Essen hatte; vegetarisch, „der absolute Burner“.
+- [Gag] 11:56 – Knossi kauft Holzschuhe (45 € runtergehandelt auf 30 €) und läuft mit seinen „verschwitzten Füßen im Souvenir“.
+- [Fakt] 13:50 – Knossi war mit 16 an Silvester mit vier Jugendlichen in einer "Bruchbude" ganz oben in einem Hotel am Ende der Straße.
+- [Fakt] 15:44 – „Amsterdamer sind knallharte Händler.“
+- [Fakt] 16:08 – Gespräch mit Besucherinnen: in Hamburg (Herbertstraße) dürfen Frauen nicht durch, in Amsterdam schon; Adam: „gleiches Recht für alle“ (17:25).
+- [Gag] 21:00 – Aschenbecher-Verkaufsgag: Kippe drücken, weg.
+- [Gag] 21:41 – Foto von beiden im Laden: „Im Herzen des Rotlichts – da wollten wir doch schon immer hängen, und zwar für immer.“
+- [Gag] 22:09 – Haschisch-Lolli: „die beste Täuschung, seit es Scam gibt“.
+- [Idee] Chatzeile "Knossi zeigt seine 2. Heimat (Amsterdam)"; Weltobjekt Automaten-Snackwand in NL.
+
+## Mainz | 19.4.18 | Zusammenfassung (aYZgTYqSG70, 2018-05-01, video)
+https://youtu.be/aYZgTYqSG70
+Kurzinhalt: Vier-Stunden-Donnerstagsstream in Mainz, hier zusammengefasst: Start am Hauptbahnhof, Mainzelmännchen-Ampel, Bibelturm-Debatte am Gutenberg-Museum, Adam stellt mit Universal-Fernbedienung und eigenem Hotspot einen Schaufenster-Fernseher um, Ende an der Brücke nach Mainz-Kastel. Zentral ist der Schulter-Lautsprecher, über den Zuschauer beliebige Texte vorlesen lassen.
+- [Gag] 0:07 – Begrüßung „He Party People, willkommen aus Mainz, live wieder vier Stunden am Stück SkylineTV Live“.
+- [Gag] 0:16 – „Ich habe eben schon meinen Kreislauf verloren, weil es hier einfach keine Bank gibt“; fragt Passanten nach Petition für mehr Bänke am Mainzer Hauptbahnhof.
+- [Ort] 0:16 – „Wir starten traditionell am Hauptbahnhof“ (Ritual).
+- [Mechanik] 0:24 – Lautsprecher an der Schulter: Zuschauer können live beliebige Texte (Text-to-Speech) vorlesen lassen; viele derbe/kritische Botschaften („Es wird nicht die einzige kritische Aussage bleiben“, 1:43). Adam: „Ich bin ein Lautsprecher an einer Schulter“ (1:09). Viele Durchsagen sind beleidigend, hier nicht zitiert.
+- [Gag] 1:01 – TTS-Durchsage: „Ich bin eine Geisel, rufen Sie die Polizei!“
+- [Gag] 4:07 – TTS: „Achtung, Achtung, ich bin ein Kind“ (wiederholt).
+- [Gag] 15:55 – TTS: „Achtung, Achtung, der Typ manipuliert die Glotze!“ – Adam: „Ihr könnt mich doch nicht verraten mit euren Durchsagen ... ich dachte, wir machen eine gemeinsame Klassenfahrt jeden Donnerstag von 18 bis 22 Uhr“ (21:45–22:02).
+- [Ort] 1:16/2:31 – Deutschlands erste Mainzelmännchen-Ampel (eingeweiht unter ZDF-Intendant), inzwischen mehrere in Mainz; Adam erzählt erfunden-witzig, Leute hätten sich als Mainzelmännchen verkleidet, damit die Ampel für sie gilt (3:12).
+- [Brunnen] 3:20 – „Ist schon echt ein schöner Brunnen, das muss man schon sagen“ (an der Mainzelmännchen-Ampel).
+- [Brunnen] 10:47 – „Hier guck mal, Brunnen der Mainzer ...“ – Adam hat Durst, aber keinen Bock zurückzukehren.
+- [Ort] 3:45 – Geschäftsstelle eines Mainzelmännchen-Vereins mit GMX-Adresse, geöffnet "Donnerstag 15 bis 18 Uhr"; Mainzelmännchen werden noch per Hand gezeichnet (3:54).
+- [Gag] 4:07 – „Hallo, ich bin Adam, ich streame in Full HD.“
+- [Gag] 5:47 – Wiederkehrendes Wort „Staubsaugerpy“ (Chat-Insider); Zuschauer schickt Adam in einen Friseurladen, Grüße "von der Firma" ausrichten (5:38, 6:34): „Ich bin so ein fancy YouTuber“.
+- [Gag] 6:11 – „Thai Country“: in Mainz heiße alles "Country" (Gummibär Country, BMW Country).
+- [Person] 7:05 – Ein Helfer begleitet, der Adam zwischendurch die Zuschauerzahl sagt; „du arbeitest ja für mich jetzt“.
+- [Fakt] 8:05 – Mainz liegt in Rheinland-Pfalz, Mainz-Kastel gehört zu Wiesbaden/Hessen; Rhein = Landesgrenze (25:38).
+- [Gag] 9:18 – Quiz: „Schreibt schnell, welche bekannte Comicfigur ihr als Nächstes seht“ – Micky Maus groß.
+- [Gag] 9:34 – „Mein Lieblingsladen: Holz – alles aus Holz, sonst würde es ja nicht dranstehen.“
+- [Gag] 10:01/26:38 – Steigt in falsche Busse: „Falsche Bude!“ (Running Gag).
+- [Ort] 11:04 – Mainzelmännchen-Laden: Figur 5 €, Kissen 45 €.
+- [Mechanik] 11:26 – Chat-Spiel „Alles außer Wasser ist Lava“ / Bibelturm-Thema vom Chat angeregt.
+- [Ort] 12:06 – Gutenberg-Museum, Bibelturm-Debatte (Bürgerentscheid abgelehnt; drei Platanen hätten gefällt werden müssen, rote Linie auf dem Platz) – Passanten erklären.
+- [Gag] 13:04 – Quiz „Welches Restaurant ist besser besucht – A oder B?“
+- [Gag] 11:51 – Fake-Angebot: „Ich bin mit meinem Audi A4 Quattro hier, ich hol Sie ab“ (Fahrgemeinschaft).
+- [Mechanik] 13:48 – Adams Universal-Fernbedienung ("wieder dabei"): stellt großen Samsung-Fernseher in einem Schaufenster am Gutenberg-Museum um, verbindet ihn mit seinem Hotspot "SkylineTV_2" (Adam führt Sticks und mehrere Hotspots mit, 16:36), macht Software-Update („Ich bin nach Mainz gekommen, um alles sicher zu machen“, 17:28), zeigt den eigenen Stream (Bild im Bild: „Ich bin im Fernsehen“, 18:48), dann auf Chatwunsch Erwachseneninhalt; spielt danach vor Passanten den Ahnungslosen; löscht später Verlauf und meldet sich zur Korrektur (25:00).
+- [Fakt] 14:51 – Passantin aus Berlin trägt selbstgeschneiderten Rock, Stoff 50 €.
+- [Gag] 15:47 – Chat: „Soll ich meine Schwester vorbeischicken?“ – Adam: „Sind wir hier auf dem Viehhandel?“
+- [Gag] 19:52 – Im Gebäude ist "noch eine Werkstatt"; Adam sorgt sich um Presse am nächsten Tag (20:15).
+- [Fakt] 25:30 – Wollte eigentlich vor zwei Stunden zum Beachclub.
+- [Ort] 26:00 – Mainzelmännchen-Silhouetten im Wasser; ZDF-Studie über Werbetrenner; Brücke Mainz–Kastel: „Dieses Lichtkonzept ist für'n Arsch“, nur 5 % beleuchtet (26:24).
+- [Fakt] 27:04 – Zuschauerzahl: ca. 200 bei YouTube und 54 bei Twitch (2018 parallel).
+- [Fakt] 27:42 – Unter der Brücke schlief jemand; Adam: „Wir haben ihn ja nicht genervt.“
+- [Mechanik] 28:32 – Nächste Woche Greifswald.
+- [Gag] 28:39 – Outro: „Abonniere, solange Adam es noch zulässt, dass man gesetzlich fragwürdige Inhalte durch den Lautsprecher schickt“.
+- [Mechanik] Beschreibung – Mailadresse "für exe-Dateien, Feedback und Co"; Wiki-Artikel zum Stream auf skylinetv.live/wiki.
+- [Idee] Spielmechanik "Schulter-Lautsprecher": Zuschauer kaufen TTS-Durchsagen (gefiltert), z. B. „Achtung, Achtung, ich bin ein Kind“; Event "Falsche Bude!" beim Einsteigen in falschen Bus; Weltobjekt Mainzelmännchen-Ampel mit Brunnen-Kommentar.
+
+## Greifswald | 26.4.18 | komplette Aufzeichnung (aNI0JC6-m9M, 2018-05-20, live)
+https://youtu.be/aNI0JC6-m9M
+Kurzinhalt: Vierstündiger Donnerstagsstream in Greifswald mit Guide Malte, der dort Jura studiert hat: Bahnhof, Uni-Gebäude und alter Hörsaal, Regen und Hagel, Marktplatz, Freifunk-Turm mit Jörg, Rubenow-Denkmal, Autofahrt zum Fusionsexperiment Wendelstein 7-X, Wieck mit Klappbrücke, Sperrwerk; Abstimmung für nächste Woche gewinnt Magdeburg (Guide Tim).
+- [Gag] 0:12 – Intro: „Halli hallo hallo, hey, ich bin Adam, ich mache so einen Kanal, der nennt sich SkylineTV ... ich besuche immer so lustige Orte, die Buxtehude heißen oder Reihen bei Sinsheim oder Greifswald.“
+- [Fakt] 0:37 – Stream läuft live auf YouTube (und Twitch-artig), auf YouNow derzeit nicht mehr.
+- [Person] 0:53 – Kamera: Chris aus Hamburg ("Christoph's Hamburg"/"Chris MG"), ehrenamtlich; Chatmoderation u. a. "Eisregen"; CF macht Regie/"Sprachstudio" ehrenamtlich ("Ehrenmann CF", 2:27:46).
+- [Person] 1:40 – Guide Malte (im Chat auch "Walter", 1:50:10/2:08:00): hat die Abstimmung für Greifswald gepusht, 5 Jahre dort gelebt, ab 2012 Jura studiert, 2017 Abschluss, dann nach Augsburg gezogen; eingeschrieben als Promotionsstudent (24:05); trinkt keinen Alkohol mehr (1:28:23); Chat nennt ihn „bestenfalls zweitbester Guide der Welt“ (1:38:41). Heimatstadt Werne (NRW) mit eingleisiger Bahnstrecke, deren Damm seit über 100 Jahren für ein zweites Gleis breit genug ist (3:57:02).
+- [Mechanik] 3:36 – Lautsprecher: Zuschauer tippen auf der Homepage Nachrichten ein, die von verschiedenen Stimmen vorgelesen werden; ab 2 Euro Spende. Stimme "Kassandra"/"Fräulein Kassandra" (2:55:13, 3:45:16). Englische Texte können in Englisch vorgelesen werden, "special Stimmen" geplant (1:45:46).
+- [Mechanik] 1:03:42–1:06:12 – Panne/Hintergrund: Die Bluetooth-Box verschluckte die erste Silbe, darum setzte Adam automatisch "Achtung" vor jede Durchsage; nach Boxwechsel blieb das "Achtung" – deshalb beginnen alle Durchsagen mit „Achtung“.
+- [Gag] 4:41/44:47/1:41:04/2:16:16 – Running Gag per TTS: „Treffen sich zwei Unterhosen, fragt die eine: Warst du im Urlaub? Du bist so braun.“ Adam: kommt jedes Mal; beim Schnitt von Mainz war es der fünfte/sechste Unterhosenwitz und hat ihm Spaß gemacht (45:10).
+- [Ort] 4:33 – Lokales Fernsehen in Greifswald und Studentenfernsehen "moritz tv" (benannt nach Uni-Namenspatron).
+- [Fakt] 5:09 – Umbenennungsdebatte der Uni (Ernst-Moritz-Arndt) ausführlich von Malte erklärt. [kein Gag] (Politik)
+- [Ort] 9:49 – Start am Bahnhof Greifswald: „erinnert mich ein bisschen an Mainz letzte Woche, nur ohne Leute“, Vorplatz ohne Bank; es gibt noch einen Südbahnhof.
+- [Gag] 10:05 – Quiz: Welche deutsche Stadt hat zwei Hauptbahnhöfe? Antwort Mönchengladbach (Gladbach und Rheydt) (12:03).
+- [Fakt] 11:20 – „Ich liebe Aldi Nord, Aldi Süd ist voll so ein Ramschladen“ (Markenmeinung, nur Fakt).
+- [Fakt] 12:19 – Nachspiel Mainz-TV-Aktion: Adam hat das Pornomaterial-Video an einen Leserreporter-Dienst einer Boulevardzeitung geschickt, um 250 Euro abzugreifen, bevor er auflöst; Malte diskutiert Anfechtung/arglistige Täuschung („keine Rechtsberatung“).
+- [Gag] 15:23 – Adam: „Warum seid ihr Juristen immer so, ihr fechtet immer alles an?“
+- [Mechanik] 16:50 – Spiel: Zuschauer schicken Grüße per Lautsprecher, um Malte vor Bekannten peinlich zu machen.
+- [Mechanik] 18:47 – Spenden für Städte: Deutschland hat kein Minimum (schon 3,45 € möglich), Ausland mit Mindestbeträgen; Debatte Büsingen am Hochrhein (Exklave in der Schweiz) (19:21); Inseln, Kolonien, Überseegebiete ausgeschlossen, nur Kontinentalgebiet; Frage nach Helgoland und Französisch-Guayana (45:57–46:46).
+- [Mechanik] 21:28 – Spende für Reihen bei Sinsheim: Adam würde wieder die Bäckersfrau suchen, die alten Leute zum Kegeln reaktivieren, Papierschiff basteln, nochmal das Jackpot-Spiel (damals 80 € verloren).
+- [Ort] 22:15 – Uni-Gebäude verstreut in der Stadt, alte Augenklinik, alte Frauenklinik (Maltes mündliche Examensprüfung), alte Universitätsbibliothek, Audimax, historischer Hörsaal mit Holzbänken (36:11).
+- [Fakt] 34:39 – Adam: Er macht Umwege von bis zu 1,3 km, um über Spielplatz-Fallschutzboden zu gehen, „die Kinder denken, ich versuche rhythmisch Andeutungen zu machen“.
+- [Mechanik] 35:39 – Spende 8,50 € für Magdeburg; Vorschlag von Tim, der dort Guide sein würde.
+- [Gag] 41:21 – Adam nimmt im Hörsaal einen Outro-Clip auf: „Wenn euch das Video gefallen hat, abonniert ... und vergesst nicht die Glocke“; „ich habe nur zwölf Abonnenten hoch drei“ (43:59).
+- [Fakt] 48:11 / 1:35:23 – Adams Körpergröße ca. 1,87–1,88 m (Messung am Hörsaal/Limbo-Stange).
+- [Mechanik] 52:22 – Neu: Zuschauer können Werbe-/Guide-Bewerbungsclips einsenden, die im Stream eingespielt werden; Lizenz dafür 99 Dollar pro Monat. Tims Clip für Magdeburg: Johanniskirche, Rathausplatz, Hundertwasserhaus, Dom, abends scharfe Currywurst "wer mehr aushält"; Alternative: Abend bei ihm mit Lego-Star-Wars-Sammlung (53:03–54:06, 3:55:26).
+- [Fakt] 58:43 – Lange Zahlenkolonne per TTS (Chat-Spam).
+- [Ort] 59:58 – St.-Nikolai-Dom (evangelisch), Erstsemesterbegrüßung; ehemalige Juristische Fakultät, Greifswald war zeitweise schwedisch, Uni zeitweise älteste Schwedens (1:00:54).
+- [Ort] 1:02:07 – Strandbad Eldena (2–3 € Eintritt), schöner Strand bei Lubmin (ehem. AKW).
+- [Ort] 1:04:45 – Historisches Rathaus (rot), Marktplatz mit Stilmix, „sieht ein bisschen aus wie Frankfurt – der Römer“ (1:08:47).
+- [Gag] 1:09:46 – Chat: „Adam oder Malte, springt wie ein Kind in der Pfütze“ – Adam springt, Wasser im Schuh; Witz der zwei Betrunkenen auf dem Bahngleis: „Schau mal, da hinten ist eine Weiche“ (1:10:16).
+- [Gag] 1:10:08/3:08:12/3:12:32 – Wiederkehrende Floskel „so wie bei meiner Nachbarin“.
+- [Fakt] 1:13:08 – Greifswald hat nur drei Stadtbuslinien (nach der Wende 13), "Fahrradhauptstadt" (1:43:20).
+- [Person] 1:14:22 – Jörg vom Freifunk Greifswald, alter Bekannter von Malte; ca. 100 Hotspots; Antenne auf dem Technischen Rathaus (ehem. Post, Kosten ca. 16 Mio., "Greifswalder BER", 1:21:43); Funkstörung mit Amateurfunkern am Dom (1:26:05).
+- [Fakt] 1:19:12 – Adams Idee: WLAN-Antenne auf Frankfurter Dach, um ein ganzes Viertel zu bestrahlen; inspiriert von einem witzigen WLAN-Namen (1:20:36).
+- [Mechanik] 1:34:35 – Adams Datenvolumen: diverse Verträge (Vodafone ca. 42 GB inkl. Partnerkarte, T-Mobile 12 GB, weitere), mehrere SIM-Karten.
+- [Ort] 1:30:47 – Live-Sonnenuntergang vom Turm des Technischen Rathauses „in Full HD“; Schmetterling oben im Turm (1:48:24).
+- [Gag] 1:37:13 – „Planetarium TV mit Adam Wolke“ – keiner war je drin.
+- [Mechanik] 1:49:38 – Chat-Abstimmung, wohin: Wendelstein 7-X (16) vs. Strand (14); Adam scherzt über Maltes "Demokratieverständnis" (abstimmen, bis das Ergebnis passt, 1:50:10).
+- [Gag] 1:50:45 – Erstes vorproduziertes "Making-of" im Livestream angekündigt.
+- [Fakt] 1:56:38–2:06:12 – Lange Diskussion DSGVO (ab Mai 2018): Sorge, Passanten nicht mehr ohne schriftliche Einwilligung filmen zu dürfen; Frage, ob SkylineTV als Presse gilt („Stefan Raab macht ja auch viel Blödsinn“).
+- [Gag] 1:58:18 – Passanten-Spiel mit Hamburgern: Stadtteile aufzählen; Adam: „HafenCity – nennt es doch einfach Hafenstadt, eine Silbe weniger.“
+- [Fakt] 1:59:19 – Rückblick Kieler Woche: Genehmigung für Heißluftballonfahrt, dann Unwetter, Bahn eingestellt.
+- [Fakt] 2:03:06/2:24:03 – Chat fragt nach Adams Format "Netzprediger" auf Massengeschmack (inaktiv, "Kreativpause").
+- [Fakt] 2:07:02 – Döner vs. Kebab: hier heißt es Kebab, 3,15 €, „normal“.
+- [Ort] 2:07:59 – Lost Place: künftiger Ein-Euro-Laden mit schon bestückten Regalen; Bettler-Situation (50-Cent-Stücke).
+- [Gag] 2:09:41 – Hochkant-Werbebildschirm im Dom-Center: verpixelt, Bilder nicht hochkant, Farbverlaufsbalken – Adam lästert über Hochkant-Format.
+- [Brunnen] 2:12:27 – Am Rubenow-Denkmal: „Ist das hier ein Brunnen? Das ist nur Boden ... wo man die Füße ...“ (Bodenfontäne/Bodenplatten).
+- [Brunnen] 2:14:15 – „Die Leute schreien wieder nach Brunnen“ (Chat will Brunnen sehen).
+- [Ort] 2:12:44 – Rubenow-Denkmal (Heinrich Rubenow, Bürgermeister, gründete die Uni vor ca. 560 Jahren selbst), Ernst Moritz Arndt als Figur darauf.
+- [Ort] 2:15:35 – Oberverwaltungsgericht, Verwaltungsgericht, Landesverfassungsgericht MV in Greifswald; Siegel auf Stasi-Unterlagen zur Wendezeit; bunte Häuser „wie in Kapstadt“ (2:16:57).
+- [Gag] 2:21:31 – Nach Hansa-Rostock-Aufklebern: TTS-„Ansage gegen Hansa Rostock: Ihr werdet verlieren!“ Adam: „Ich habe aus Malente gelernt“ (Shitstorm nach angeblich beleidigendem Zusammenschnitt, 2:21:42).
+- [Mechanik] 2:25:28 – Spenden für "Adams Island" (Kiwi 50 €, später 2 € und 2,01 €); Witz: Mindestsumme Neuseeland „80 Milliarden Euro“; Adam vermutet Prora/Rügen als "seine Insel".
+- [Mechanik] 2:26:51 – YouTube-Playlist "Making of": erstes Video zur Südafrika-Reise; geplant: Speicherkarten, Technik usw.
+- [Mechanik] 2:27:46 – Making-of-Clip "Sprachstudio": Seit 23. März (2017) lässt sich Adam den Chat über Knopf im Ohr vorlesen; CF übernahm eine Woche später fast ohne Unterbrechung (Vertretung Julian, Thomas); Setup: Titel-Hauptbildschirm, API-Chataufzeichnung (fällt 3–4x pro Sendung aus), Stadtspenden-Tabelle, Opera-Browser für Twitch, YouNow, Periscope, Facebook (Zuschauerzahlen), Weboberfläche der "SkylineTV Streaming Box", OBS; liefert nach jedem Stream eine 4–5-stündige Regie-Datei. Früher manuell: Spenden eintragen, Taxi rufen, Adam „fernsteuern“ (2:31:12). Südkurier-Artikel vom 29.5.2017 zitiert.
+- [Gag] 2:32:17 – Rückblende: Chaos beim "Führerschein-Test" mit Chat-Ansagen links/rechts.
+- [Fakt] 2:35:15 – Adam fährt ein geliehenes Auto; „alle zwei Wochen ein anderes Fahrzeug“.
+- [Gag] 2:36:45 – „Wir sitzen in Greifswald im fremden Auto und streamen in Full HD.“
+- [Fakt] 2:38:41 – Netto: in Ostdeutschland der „dänische Netto“ vs. "schwarzer Netto".
+- [Ort] 2:39:37 – Wendelstein 7-X (Kernfusions-Versuchsanlage), Elisen Park (Einkaufszentrum mit Media Markt).
+- [Gag] 2:43:41 – Adams Fake-Erklärung: „der berühmte Greifswalder Acker 7-X, größter Testacker in MV“ (Rüben, Kartoffeln, Rapsfelder).
+- [Gag] 2:46:19 – TTS-Durchsagen als Fahrprüfer: „Die Prüfung ist beendet, bitte fahren Sie zurück zur Fahrschule, Sie sind durchgefallen“; „Achtung, Öltemperatur hoch, sofort anhalten“; „Scheibenwischwasser nachfüllen“.
+- [Mechanik] 2:42:32 – Abstimmungsphase verlängert sich um 5 Minuten, wenn nach 21 Uhr kurzfristig ein Gebot kommt; Magdeburg führte zwischenzeitlich mit einem Cent (2:47:14); ca. 200 Zuschauer.
+- [Autobahn] 2:48:29 – Malte: Erste Autobahnfahrt nach MV, die A20 war plötzlich "eine rote Autobahn" (roter Belag), Baustellen, Umleitung durch Dorf bei Tribsees, zwei Stunden zu spät; Adam spottet „Rote Autobahn GmbH“; Adam selbst kam per Bahn (Regio ohne Steckdosen, Handy neu gestartet).
+- [Gag] 2:53:01 – Begrüßung „Partypeople“, „193 Partypeople schauen mit viel Fleiß“.
+- [Gag] 2:53:26 – Wortwitz: „Ich war in Greifswald, nicht im Wald“ (Oldenburg in Oldenburg, Halle an der Saale).
+- [Gag] 2:56:01 – „Diesen schönen leuchtenden Rucksack, der schon mit Plutonium versetzt ist.“
+- [Gag] 2:58:25 – Spende "728 Euro" (tatsächlich 7,28 €) beim Fahren vorgelesen; Adam: „Ich muss rechts ranfahren“ bei jeder Spende (Running Gag 3:00:04, 3:01:27).
+- [Mechanik] 3:02:32 – Wette: „Wie lange ist diese Ampel rot? Für zwei Euro verlängert sich die Rotphase“; TTS „Ansage gegen Ampel“.
+- [Fakt] 3:06:29 – Malte: Fahrradschlauch in Augsburg ständig platt – TTS „Ansage an meinen Fahrradschlauch“.
+- [Ort] 3:08:45 – Wieck: altes Fischerdorf am Fluss Ryck; historische Klappbrücke (Denkmalschutz) mit massivem Stahlpoller aus Italien, gegen den Ortsfremde gefahren sind (3:11:25–3:13:42); Greifswalder Bodden; Fischerfest; Hafenamt "wie Filmrequisite" (3:18:00).
+- [Mechanik] 3:09:16 – Spenden 22 € Magdeburg, Spender gewann 20 € und spendete davon (3:10:13).
+- [Gag] 3:19:04 – Versprechen: Wenn heute Prora gewinnt, springt Adam nackt am Strand ins Wasser, um zu beweisen, dass er sich nicht erkältet (wie angeblich nach Nürnberg).
+- [Ort] 3:21:40 – Sturmflut-Sperrwerk Greifswald (fertig zwischen 2012 und 2017); Adam liest Führungstext vor „mit der Stimme, mit der ich in der Schule meine Lehrer verärgert habe“ (3:22:13); ruft die Telefonnummer an, Bandansage unverständlich; spielt „Rudolf Scharping von der Werbeagentur“ (3:26:15).
+- [Gag] 3:31:33 – TTS-Callcenter-Parodie: „Wir verstehen garantiert nur drei verschiedene Anliegen, damit Sie möglichst spät durchgestellt werden.“
+- [Fakt] 3:27:41 – Plattdeutsch: Adam versteht kein Wort; komisches Hessisch in einer Enklave.
+- [Ort] 3:37:10 – Restaurant-Speisekarte: Garnelen 14 €, Baumkuchen mit Rhabarber 14 €.
+- [Mechanik] 3:39:30 – Adam programmiert Chat-Replay-Schnittstelle, die auch Twitch-Kommentare zeigt; seine Technik kann Anfang beliebig kürzen, „besser als YouTube“ (3:43:35).
+- [Fakt] 3:40:36 – Adam isst seit Wochen zu Hause keine Wurst mehr, nur Soja-/vegetarische Wurst vom Discounter, die „krass nach Wurst“ schmeckt; will im Stream mal eine „Zehner-Wurst reinziehen“.
+- [Gag] 3:46:27 – TTS-Lied: „Meine kleine Biene namens Adam, Adam ist eine kleine Biene“ – fleißig an seinen Skripten.
+- [Gag] 3:47:07 – „Mond in Full HD, Malte in Full HD, Adam in Full HD.“
+- [Gag] 3:48:24 – Im Lautsprecher stecken getötete Stechmücken: „Wenn Amazon das Ding zurückbekommt, kommen 530 Stechmücken raus.“
+- [Gag] 3:51:05 – Wortwitze: „Auf der Oder schwimmt kein Graf“; „7 mal 7 = ganz feiner Sand“ (Adam brauchte 10 Jahre, um es zu verstehen).
+- [Mechanik] 3:53:17 – Ergebnis: Magdeburg gewinnt (mit Tim); Büsingen verloren.
+- [Gag] 3:59:16 – CF: „Never change a running system“; Outro: „ab 18 Uhr live in Full HD, macht's gut“.
+- [Idee] Durchsage-Präfix „Achtung,“ vor jeder Sprachdurchsage (echter Hintergrund: Bluetooth-Box); Running-Gag-Durchsage Unterhosenwitz; Event „Rote Autobahn“ (rote Fahrbahn, Stau); Fahrprüfer-Durchsagen beim Fahren („Sie sind durchgefallen“); Mechanik „Ampel-Rotphase verlängern für 2 €“; Weltobjekt Klappbrücke mit Poller.
+
+## meine EIGENE COMPUTERSTIMME programmiert und für euch nutzbar uiuiui (ds_lgZJZjbI, 2018-09-13, video)
+https://youtu.be/ds_lgZJZjbI
+Kurzinhalt: Kurzes Werbe-/Erklärvideo: Adam stellt die Computerstimmen seiner Lautsprecher-Durchsagen vor und präsentiert seine selbst gebaute synthetische Adam-Stimme, die Zuschauer ab dem heutigen Stream für Durchsagen nutzen können.
+- [Gag] 0:00 – „Hey, ich bin Adam, und ich bin jeden Donnerstag live im Stream überall unterwegs, auch auf Gewässern.“
+- [Mechanik] 0:07 – Lautsprecherbox finanziert das Projekt: Nachrichten in verschiedenen Computerstimmen vorlesen lassen; „Ich will das Projekt nicht beenden, deshalb brauche ich jeden Euro“ (0:24).
+- [Mechanik] 0:40 – Kein anderer Stream biete so viele Stimmen für Spendendurchsagen: Kinderstimmen, Stimmen mit Akzent (ca. 80 Stimmen?), für einige (z. B. Kinderstimmen) eigene gezeichnete Vorschau-Animationen (0:48).
+- [Mechanik] 1:06 – Weitere Stimmen sind Personen aus Berichterstattungen nachempfunden (u. a. eine Politiker-Parodiestimme) [kein Gag: Politik].
+- [Fakt] 1:22 – Für die Umsetzung der Stimmen eine dreistellige Stundenzahl für Recherche, Zensierung (Filter), Programmierung und Einbindung.
+- [Fakt] 1:30 – Eigene Computerstimme: nächtelang Referenzmaterial eingesprochen, alle Laute in Dutzenden Intonationen.
+- [Gag] 1:48 – Erste Testsätze der Adam-Stimme sind Nonsens: „Warum gab die Limousine Zwetschgen? 23 Frauen beim Handball sind zu viel.“
+- [Gag] 2:14 – „Ab dem heutigen Stream könnt ihr mit meiner Computerstimme ... Dinge sagen, die ich sonst niemals freiwillig sagen würde“; Demo: „Schaut her, wie klein mein Pimmel ist“ (2:21, derb).
+- [Gag] 2:36 – „Diesen Satz habe ich nie so eingesprochen, er wurde synthetisch erzeugt“ (wiederholt).
+- [Mechanik] 2:45 – Englische Variante „mit meinem schönen deutschen Akzent“ in Produktion; Arbeit an "verantwortungsvollen" Stimmnutzungen von YouTube-Kollegen (3:00).
+- [Fakt] Beschreibung – PayPal-Direktlink paypal.me/skylinetvlive; Mail jetzt adam@skylinetv.live.
+- [Idee] Sprachdurchsagen im Spiel mit „Adam-Computerstimme“ (Parodie-Synthesestimme) und Vorschau-Animation pro Stimme; Durchsage „Diesen Satz habe ich nie so eingesprochen.“
+
+## So WITZIG kann eine Buchmesse sein?! Wir spielen 5 Jobs | Frankfurter Buchmesse (er_-avMUSic, 2023-11-01, video)
+https://youtu.be/er_-avMUSic
+Kurzinhalt: Adam spielt auf der Frankfurter Buchmesse 2023 sein Format "5 Jobs" (fünf Aufgaben in 90 Minuten) und schlendert danach über die Messe: Rätselbuch mit 10.000 € Preis, Lektorenverband, Krimi-Komödie, Sexbuch-Stand, Langenscheidt-Dialekte, KI-Stand.
+- [Gag] Beschreibung – „Hallo Partypeople!“
+- [Mechanik] 0:07 – Format "5 Jobs": ein Buch signieren lassen; eine Buchseite mit mindestens vier Absätzen vorlesen; ein slowenisches Buch finden (Gastland Slowenien); vor die Harry-Potter-Treppe stellen; jemanden finden, der zwei Goethe-Zitate aufsagen kann. Zuschauer können gegen Adam wetten (1:44: „Jetzt verstehe ich mein eigenes Konzept wieder ... es gibt Leute, die gesagt haben, ich schaffe es gar nicht“).
+- [Gag] 0:39 – „Das ist auch meine geheime Taktik im Privatleben: Solange ich renne, fragt keiner nach Foto.“
+- [Gag] 0:56 – Pärchen, Lea hat Geburtstag: Adam singt „Happy Birthday, liebe Lea“.
+- [Gag] 3:04 – Liest einer Fremden aus einem englischen Journaling-Buch vor: „Ich lese nicht so gut Englisch, aber das ist nicht schlimm.“
+- [Mechanik] 3:42 – Goethe-Zitate: Er braucht beide von einer Person; Chat soll sich absprechen; Passantin: „Warum in die Ferne schweifen, das Gute liegt so nah“.
+- [Gag] 4:19 – Ein Zuschauer/Informatikstudent hat am Slowenien-Stand Adams Livestream auf einen großen Fernseher geschaltet (Paint-Zeichnung), Adam sieht sich selbst im Hintergrund.
+- [Person] 4:35 – Erwähnung: Cornelia Funke kommt am Stand vorbei.
+- [Gag] 6:22 – Streit, ob das gefundene Buch slowenisch oder kyrillisch/russisch ist; Adam fragt ChatGPT; Mods sagen „gilt“; ADAC-Länderkarte Slowenien; „der übliche Streit ist ausgebrochen“ (7:06).
+- [Gag] 7:30 – „Die Polizei soll Platz machen, hier kommt Adam.“
+- [Gag] 7:47 – Kinderbuch „Der Hund namens Hund“.
+- [Ort] 8:12 – Harry-Potter-Treppe am Carlsen-Stand: „Hier hat Harry Potter gewohnt.“
+- [Gag] 8:38 – Autor signiert Buch "Die Marionetten": „Adam – genau, der von Eva.“ Danach „noch eins für die Statistik / für die Datenbank“ (9:05).
+- [Fakt] 9:30 – Nervennahrung: Gratis-Fruchtgummi am Stand eines Rätselbuchs: im Buch versteckte Rätsel (verschiedene Tinten, UV, nachtleuchtend), erster Löser bekommt 10.000 €; Autor anonym (9:46–11:14).
+- [Fakt] 11:31 – Adam über den Duden: bildet gesprochene Sprache ab, nicht umgekehrt.
+- [Gag] 12:13 – Wunsch für Ratgeber "Innerer Schweinehund": mitten auf der Seite „Jetzt stehen Sie auf und machen den Abwasch!“
+- [Fakt] 12:22–14:03 – Verband freier Lektoren: Lektoren suchen "Filmfehler in Büchern" (Anschlussfehler, Endlossätze), Korrektoren Rechtschreibung; KI-Texte brauchen Lektorat. Adam: „mein komplettes Leben lang den Job der Lektoren falsch verstanden“.
+- [Fakt] 14:28 – Krimikomödie "Der Mann, der sein Glück in einer Urne fand" (Jogger landet im Wohnmobil-Klo und in Holland); Adam kauft es; Buchpreisbindung.
+- [Gag] 15:39 – Bücherstapel als „Brillenersatz – ich fühle mich intellektuell ... ich lese auch, ich bin einer von euch“.
+- [Gag] 15:46 – Erotik-Buch am Stand: „leider nicht Twitch-geeignet“; Faktenbuch über Sex nach Ländern (17:01) – derb, nur Fakt.
+- [Gag] 16:26 – Will am Stand eines Magazins einen Jutebeutel: „Je hässlicher, desto lustiger, auch für den Chat“.
+- [Fakt] 17:59 – Langenscheidt-Spaßwörterbücher (Mario Barth "Deutsch–Frau"), Dialekt-Minis (Wienerisch, Bayerisch, Plattdeutsch, Frankfurterisch).
+- [Fakt] 18:49–22:46 – KI-Stand: KI-generierte Buchcover (Kafka, Harry Potter), erfundene Buchkritiken; 80 % der Literaturwelt hat Bedenken; Goethe-Bild per KI gealtert/animiert, Fail-Video mit vielen Schafen („richtig Horror“, 22:08).
+- [Ort] Frankfurter Buchmesse 2023 (Frankfurt, Adams Heimatstadt), Halle 3 Gastland Slowenien.
+- [Idee] Minispiel "5 Jobs in 90 Minuten" als Missionsmodus mit Zuschauerwetten; Chatzeile „gilt!“ / „gilt nicht!“ (Mods-Streit).
+
+## Adam wühlt mit Obdachlosen in Spanien im Müll rum - Containern gezeigt bekommen (gdjDsYByafw, 2018-07-15, video)
+https://youtu.be/gdjDsYByafw
+Kurzinhalt: Ausschnitt aus dem Valencia-Stream (14.6.2018): Adam trifft auf der Straße lebende Männer, die mehrere Sprachen sprechen (u. a. Deutsch, früher in Hamburg/Kiel gelebt) und ihm Containern zeigen; man findet originalverpackten Salat und frisch gepressten Orangensaft. [kein Gag] (Privatpersonen in schwieriger Lage, kein Spott)
+- [Ort] Valencia, Spanien (Stream 14.06.2018), Müllcontainer hinter Geschäften.
+- [Person] 0:18 – Gesprächspartner sprechen Spanisch, Englisch, Deutsch; einer hat in Hamburg und Kiel gelebt, fand Deutschland "sehr anstrengend" (0:31–1:00). [kein Gag]
+- [Fakt] 1:51 – Containern ist dort verboten, "gehört zum Geschäft". [kein Gag]
+- [Fakt] 3:52 – Adam: „Ich würde diesen Salat nicht essen, das sage ich ganz ehrlich ... der ist ja sogar originalverpackt, noch kalt – warum schmeißen die Leute das weg?“
+- [Fakt] 4:35 – Fund: frisch gepresster Orangensaft.
+- [Fakt] 6:12 – Adam: „unfassbar nette, sympathische Typen“.
+- [Fakt] 6:26 – Adam hat bewusst kein Wasser mitgenommen, es ist sehr heiß, Rucksack schwer.
+- [Mechanik] 6:33 – Chat will spenden; Adam: Spenden über den Stream kämen nach Gebühren/Umsatzsteuer kaum an, ihm wurde abgeraten, Spenden weiterzuleiten; er hätte von eigenem Geld gegeben, aber der Mann lehnte Geld ab (7:06). [kein Gag]
+- [Mechanik] Beschreibung – Spenden "für einen Ort oder eine Durchsage" (Lautsprecher-Durchsagen kostenpflichtig); Wiki-Artikel 14.06.2018_Valencia.
+
+## Also für den LIVE-Stream morgen habt ihr für Malente abgestimmt. (igKN8Pbw2cg, 2018-02-28, video)
+https://youtu.be/igKN8Pbw2cg
+Kurzinhalt: Satirischer Vorab-Trailer für den Donnerstagsstream in Bad Malente-Gremsmühlen (Schleswig-Holstein): eine Computerstimme und Adam preisen den Ort mit absurd übertriebenen "Attraktionen" an. (Später als städtebeleidigend aufgefasst, vgl. Greifswald 2:21:42 „aus Malente gelernt“.)
+- [Mechanik] 0:00 – Computerstimme als Erzählerin des Trailers; Adam hat Drehanfragen gestellt und sich vorab umgesehen.
+- [Ort] 0:15 – Hauptort Bad Malente-Gremsmühlen; Adam verballhornt den Namen: „Gremsdings“ (0:44), „Gremsbumms“ (3:25).
+- [Gag] 0:18 – Bahnhof mit Fahrkartenautomat „und immer mindestens einem Bahnhofs-Chiller“.
+- [Gag] 0:33 – „Eine Regionalbahn nimmt jeden Dienstag den Kunststoffmüll mit. Der Ort verfügt außerdem über eine Landebahn.“
+- [Gag] 0:40 – „Als Kurort ist Bad Malente ein Ort der offenen Türen“ (geschlossene Läden).
+- [Gag] 1:01 – „Auf dem Bahnhofsvorplatz ist Platz für genau zwei Taxen.“
+- [Gag] 1:16 – Erfundene Statistik: „Etwa 10 % der Einwohner, also 10 Leute, sind spiegelverkehrtsichtig“ – darum hängen Schriften verkehrt herum.
+- [Gag] 1:33 – Glasfaser-Werbung: „kabellose Geschwindigkeiten aus dem kabellosen Glasfaserkabel“; „Das Internet ist vollständig in Malente angekommen.“
+- [Ort] 1:56 – Plattenbauten am Dieksee, "Schöfferhofer-Park": „Dort wachsen Schöfferhofer-Becher am Hefe-Boden und können im Frühling gefüllt geerntet werden“ (2:02).
+- [Gag] 2:18 – „Zahlreiche Wegweiser weisen den Weg zum nächsten Wegweiser.“
+- [Ort] 2:22 – Wegweiser-Ziele: WC "Tews-Kate", Jugenddorf, Wunderwelt, Restaurant auf dem „75 Meter hohen Wolkenkratzer“ (Turm), FKK-Strandbad am Dieksee, das „Labyrinth“ genannte Straßennetz.
+- [Gag] 2:47 – Anspielung: „Statt dass ich in Papphausen springen soll ...“ (frühere Ortsidee).
+- [Gag] 3:03 – „Steine mit extrem hohem Alter, direkt aus der IKEA-Kollektion Småland.“
+- [Gag] 3:14 – „Ich möchte euch mitnehmen auf eine Reise voller ... Malente.“ / 3:22 „Oh, die Bahn kommt. Endlich.“
+- [Mechanik] Beschreibung – „Abonniere und drücke diese Glocke daneben, das ist gut!“; „Ich streame jeden Donnerstag in Full HD, immer da, wo ihr mich hinschickt.“
+- [Idee] Ortsbeschreibungs-Durchsagen im Stil des Malente-Trailers für Kleinstädte im Spiel („Wegweiser weisen den Weg zum nächsten Wegweiser“) – aber liebevoll, nicht abwertend.
+
+## Elend (Nordharz) | 28.12.17 | Zusammenfassung (jlebPSIgQMI, 2018-03-02, video)
+https://youtu.be/jlebPSIgQMI
+Kurzinhalt: Winterstream aus Elend im Harz bei bis zu −13 °C: Ferienwohnung als "Studio", Begleiter mit China-Böllern, Harzer Schmalspurbahn, die statt Dampflok einen Triebwagen schickt, geschlossene Gaststätten, Feuerwerks-Panne im Zimmer.
+- [Gag] 0:07 – Begrüßung „Herzlich willkommen, hier ist SkylineTV aus Elend, und es ist bitterkalt“; Beschreibung: „Eskalation jeden Donnerstagabend“.
+- [Ort] 0:29 – Ferienwohnung: für 90 € war nichts anderes frei, Toilette nur mit Schiebetür; „Hier ist unser Wohnzimmer, wenn ihr Party machen wollt“.
+- [Ort] 0:52 – Elend: „Hauptverkehrsader“, ca. 465–500 Einwohner, kleinste Holzkirche Deutschlands (Fakt fünfmal bei Recherche gehört).
+- [Ort] 1:16 – Harzer Schmalspurbahnen (HSB), Dampflok; Ticket nicht über Bahnsuche erhältlich.
+- [Person] 1:54 – Begleiter bringt China-Böller mit; Adam bringt Kabel, Capri-Sonne und echten Harzer Käse (2:10).
+- [Mechanik] 3:08 – Lautsprecher-Box für Passanten: „Die habe ich programmiert, als mir mal langweilig war – drücken Sie einfach auf Ansage“ (Fake-Sprachassistent „Okay Google, wann fährt die Bahn morgen?“).
+- [Gag] 3:27 – Es kommt keine Dampflok, sondern ein Triebwagen: „Das ist doch nicht alles! ... Das ist ein Fiasko, ich habe mir das ganz anders vorgestellt“ (3:52–4:16).
+- [Ort] 4:48 – Freibadschenke neben einem maroden Freibad; Tante-Emma-Kiosk ab 16 Uhr zu, Friseur den ganzen Tag zu.
+- [Person] 5:03 – „Herr Hunger“ als „Highlight, was die Persönlichkeiten dieses Ortes angeht“ – Verabredung platzt, er ist schon losgefahren; Adam bedauert: „das hätte wirklich eine seriöse Sendung ergeben“ (15:49).
+- [Fakt] 6:21 – Veranstaltungshallen in Nachbardörfern schließen an Silvester um 16 Uhr.
+- [Gag] 6:37 – Schilder-Kritik: Cliparts gespiegelt, „Leute auf Grafiken sollten immer in Richtung der Schrift gucken“; Ortsname Drei Annen Hohne.
+- [Gag] 7:11 – Uraltes Schild „DSF aktiv“ (alter Sportsender).
+- [Fakt] 7:33 – „Die meisten Gaststätten sind generell einfach zu.“
+- [Ort] 9:20 – Gefallenendenkmal im Kreisverkehr; Geopark (9:35); −13 Grad (9:58).
+- [Fakt] 10:15 – Kreide, die Adam einmal in Buxtehude gekauft hat; Staubsauger im Auto.
+- [Gag] 10:44–12:15 – Panne in der Ferienwohnung: etwas fällt runter, kleiner Riss, Fernseher hat „ein bisschen was abbekommen“; Feuerwerk-Experiment mit Tape im Zimmer, Angst vor Rauchmelder/Rezeption („innerhalb von zehn Minuten draußen“).
+- [Fakt] 13:07 – Zimmerpreis: 75 € bei Booking, 90 € auf der Homepage.
+- [Fakt] 14:56 – Wiedergutmachungsgeschenk: Sachen aus dem Krakau-Stream; polnische Linsen-Bonbons; Adam putzt: „Ich mache immer gerne sauber“, schlechtes Gewissen (15:13).
+- [Gag] 16:03 – Ende: „Ich habe mich noch nie so über einen Lkw gefreut“ – es ist die Polizei.
+- [Idee] Weltobjekt Harzer Schmalspurbahn, die statt Dampflok einen Triebwagen schickt (Enttäuschungs-Event); Durchsage „Das ist doch nicht alles?!“
+
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | Zusammenfassung (yrzbjK958EI, 2018-03-19, video)
+https://youtu.be/yrzbjK958EI
+Kurzinhalt: Donnerstagsstream in Nürnberg mit Guide MrMonsterjamer (Florian, technischer Modellbauer): Kaiserburg, Schöner Brunnen mit BrunnenTV-Einspieler, Lego-Laden mit Sicherungschip-Panne, autonome U-Bahn, Ehekarussell, Umsonstladen, russische Süßigkeiten.
+- [Gag] 0:05 – „Ich stehe gerade live in Nürnberg, SkylineTV Live heute aus Nürnberg in Full HD.“
+- [Person] 0:14 – Guide MrMonsterjamer (Florian) wartet auf der Kaiserburg; Adam hat ihm ein nachträgliches Geburtstagsgeschenk mitgebracht; Beruf (2:19, Chat rät): technischer Modellbauer für Anschauungsmodelle („kein Miniatur-Wunderland-Besucher“); baut Lego, Lieblings-Lego-Technic.
+- [Ort] 1:21 – Kaiserburg: Legende vom Reiter, der mit dem Pferd über die Mauer sprang, Hufabdruck; Hufeisen gesucht; „ein Wolkenkratzer und ein Fernsehturm“.
+- [Gag] 0:56 – „Ich treffe mich jeden Tag zwischen 8 und 20 Uhr mit jemand anderem“ (Verdreher von 18–22 Uhr, wiederkehrend).
+- [Gag] 1:30 – „Wir sind in Nürnberg und stehen in Full HD, Stream in Full HD, Stream in Full HD“ (Running Gag).
+- [Brunnen] 2:51 – Hauptmarkt: „So ein goldenes großes Ding – das ist ein Brunnen, ist schöner Brunnen“: Schöner Brunnen (vollendet 1396, 19 m hohe gotische Steinpyramide, Figuren: Philosophie und sieben freie Künste, Evangelisten, Kirchenväter, Kurfürsten); Adam liest die Infotafel vor und verhaspelt sich (3:47).
+- [Brunnen] 3:07–5:09 – Goldener Ring im Gitter: Nürnberger drehen am goldenen Ring, andere sagen am eisernen; Legende vom Lehrling, der den Ring für die Meisterstochter einschmiedete; wenn eine Frau dreimal dreht, wird sie schwanger/heiratet; siebenjähriges Mädchen dreht dreimal.
+- [Brunnen] 5:41–7:00 – **BrunnenTV-Ursprung erklärt** (Off-Text): „In vielen Livestreams nutzte Adam bereits die Präsenz eines Brunnens am jeweiligen Ort, um mit einer anderen Stimme einen kleinen Ausschnitt zu produzieren, den Zuschauer einzeln ausgeschnitten als BrunnenTV bei YouTube hochladen. Der Brunnen mit dem Namen Schöner Brunnen gibt Adams erfundenem Charakter heute den Rest.“ Monolog der Figur: viele Brunnen gesehen, manche kaputt, lange gesucht nach dem schönen Brunnen, der ihn verzaubert, „die große Liebe“; sonst liefen die Leute weg, doch diesmal sagen alle: „Ja, schöner Brunnen“ – „wirklich, wirklich, wirklich ...“ (emotionaler Höhepunkt).
+- [Ort] 7:25 – Lebkuchen Schmidt / älteste Lebküchnerei (1610), leider geschlossen.
+- [Fakt] 7:35 – Adam versucht eine Verkäuferin zu trollen, zieht es aber nicht durch, weil sie freundlich ist (schlechtes Gewissen).
+- [Gag] 8:20 – Laden "Cotton Mexico"/Cocktailbar triggert den Chat.
+- [Ort] 8:30 – Lego-Store; Nürnberg hat die einzige autonome (fahrerlose) U-Bahn Deutschlands (8:38).
+- [Mechanik] 8:39 – Adam muss bei Hintergrundmusik aufpassen, dass die GEMA den Stream nicht sperren lässt – vor einem "GEMA"-Schild.
+- [Gag] 9:34–11:33 – Panne: Adam probiert eine Bommelmütze an und läuft mit Sicherungschip aus dem Laden, Chat fand es nicht gut („Ich habe nichts geklaut“); Idee „Bring die Mütze zurück, behalte den Chip“; geht zurück, damit sie den Chip entfernen; fragt danach im Lego-Laden nach Drehgenehmigung.
+- [Fakt] 13:07 – Lego-Modelle: knapp 100 € / 120 € für Architektur-Set, sechs Stunden Bauzeit; einmal im Monat abgestaubt.
+- [Ort] 15:07 – Ehekarussell (Brunnen am Weißen Turm): „Ist das ein schöner Brunnen? Das sind keine schönen ...“ – „Szenen einer Ehe ... Tanzen auf einem riesigen Maiskolben“; schöner U-Bahn-Eingang Weißer Turm.
+- [Gag] 15:52 – Running Gag: „Das reicht schon für Deutschland.“
+- [Gag] 17:10 – In der autonomen U-Bahn in die falsche Richtung gefahren.
+- [Ort] 17:50 – Umsonstladen (alles umsonst), Betreiber sehr nett.
+- [Fakt] 18:24 – Pommes bestellt; Nudeln stinken.
+- [Person] 12:09/14:02 – MrMonsterjamer bringt russische Süßigkeiten („Nilpferd“), so hart, dass man nicht abbeißen kann (20:30–20:38); Geschenk mit Aufschrift „Mister Monster Jam ist Adams meisterhafte monstermäßige Fähigkeiten-Challenge“ (20:22).
+- [Fakt] 12:18 – Erinnerung: Kapstadt, „auf dem großen Berg, wo man auf die ganze Stadt hinabguckt“ (Tafelberg).
+- [Gag] 21:09 – „Das ist mein neues Werbegesicht.“
+- [Gag] 21:25 – Outro: „Abonnieren, um jeden Donnerstag ab 18 Uhr live mit Adam durch die Straßen zu ziehen, immer woanders.“
+- [Idee] BrunnenTV-Rubrik mit Figur, die lebenslang den „schönen Brunnen“ sucht und in Nürnberg findet (Finale einer Brunnen-Sammelquest); Minievent „Ring am Brunnengitter dreimal drehen“; Ehekarussell als Weltobjekt.
+
+FERTIG: 13 Videos gelesen

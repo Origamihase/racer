@@ -1,0 +1,133 @@
+<meta charset="utf-8">
+<title>SkylineTV-Wissensarchiv</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: Archiv-Karteikasten. Kopfleiste mit Suche, darunter Filterleiste, dann Fundstellen als Karteizeilen mit Zeitstempel-Reiter. */
+:root{
+  --bg:#f3f5f8; --paper:#ffffff; --ink:#18202b; --muted:#5d6878; --line:#d9dee6;
+  --accent:#1f5fbf; --accent-soft:#e3ecfa; --warn:#a3561a; --warn-soft:#f8ebdf;
+  --t0:#c2410c; --t1:#2563a8; --t2:#7c3aed; --t3:#0f766e; --t4:#b45309; --t5:#0e7490; --t6:#be185d;
+  --display:"Archivo Narrow","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --paper:#1a2029; --ink:#e7ebf1; --muted:#9aa5b5; --line:#2c3541;
+  --accent:#7fb0ff; --accent-soft:#1e2b40; --warn:#f0a868; --warn-soft:#3a2a1c;
+  --t0:#fb923c; --t1:#7fb0ff; --t2:#b69cff; --t3:#4fd1c0; --t4:#fbbf24; --t5:#67d3ea; --t6:#f472b6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --paper:#1a2029; --ink:#e7ebf1; --muted:#9aa5b5; --line:#2c3541;
+  --accent:#7fb0ff; --accent-soft:#1e2b40; --warn:#f0a868; --warn-soft:#3a2a1c;
+  --t0:#fb923c; --t1:#7fb0ff; --t2:#b69cff; --t3:#4fd1c0; --t4:#fbbf24; --t5:#67d3ea; --t6:#f472b6; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+header h1{font:700 2rem/1.1 var(--display);margin:0;letter-spacing:.01em;text-wrap:balance}
+header p{color:var(--muted);margin:.4rem 0 0;max-width:65ch}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font:400 .82rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;border-bottom:1px solid var(--line);margin-top:18px;display:grid;gap:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=search]{flex:1 1 260px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+input[type=search]:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select{font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.chip{font:600 .85rem var(--body);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip .n{font:400 .75rem var(--mono);color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.info{font-size:.9rem;color:var(--muted)}
+.info button{font:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.vhead{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px}
+.vhead h2{font:700 1.25rem/1.2 var(--display);margin:0 0 4px}
+.vhead .k{color:var(--muted);font-size:.92rem}
+ol.list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.e{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.e .tag{font:600 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:4px;color:var(--paper);align-self:start;margin-top:3px}
+.e .txt{min-width:0;overflow-wrap:anywhere}
+.e .meta{grid-column:2;font-size:.85rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.e .meta a{color:var(--accent)}
+.e .meta button{font:inherit;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted}
+.ts{font:400 .8rem var(--mono)}
+.kg{font-size:.75rem;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:1px 6px}
+mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px}
+.more{margin:16px auto 0;display:block;font:600 .95rem var(--body);padding:10px 18px;border-radius:6px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.empty{padding:30px 0;color:var(--muted)}
+@media (max-width:520px){header h1{font-size:1.6rem}.e{grid-template-columns:1fr}.e .meta{grid-column:1}}
+</style>
+<div class="wrap">
+<header>
+  <h1>SkylineTV-Wissensarchiv</h1>
+  <p>Alles, was in den Transkripten der Videos auf dem YouTube-Kanal SkylineTV steht: Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken, jeweils mit Video und Zeitstempel. Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p>
+  <div class="stats" id="stats">Archiv wird geladen …</div>
+</header>
+<div class="bar">
+  <div class="row">
+    <input type="search" id="q" placeholder="Suchen, z. B. Brunnen, Kaugummi, Gifhorn, Malte" aria-label="Archiv durchsuchen">
+    <select id="jahr" aria-label="Jahr"><option value="">Alle Jahre</option></select>
+    <select id="art" aria-label="Art"><option value="">Alle Arten</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option></select>
+  </div>
+  <div class="row" id="chips"></div>
+  <div class="info" id="info"></div>
+</div>
+<div id="vhead"></div>
+<ol class="list" id="list"></ol>
+<button class="more" id="more" hidden>Weitere 150 anzeigen</button>
+</div>
+<script>
+const TAGCOL=['--t0','--t1','--t2','--t3','--t4','--t5','--t6'];
+const TAGNAME={Gag:'Gag',Fakt:'Fakt',Mechanik:'Mechanik',Ort:'Ort',Person:'Person',Brunnen:'Brunnen',Idee:'Idee'};
+let D=null, sel=new Set(), vid=null, shown=150, res=[];
+const $=id=>document.getElementById(id);
+function secs(t){if(!t)return 0;return t.split(':').reduce((a,b)=>a*60+(+b||0),0)}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function fmtDate(d){if(!d)return '';const [y,m,dd]=d.split('-');return dd+'.'+m+'.'+y}
+fetch('archiv.json').then(r=>r.json()).then(d=>{
+  D=d; d.e.forEach(e=>e.push(norm(e[3]+' '+(d.v[e[1]]?.[0]||''))));
+  const years=[...new Set(Object.values(d.v).map(v=>v[1].slice(0,4)).filter(Boolean))].sort().reverse();
+  years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;$('jahr').appendChild(o)});
+  const nv=Object.keys(d.v).length;
+  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${nv} Videos ausgewertet</span><span>Stand 29.11.2026</span>`;
+  d.tags.forEach((t,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed','false');b.dataset.i=i;
+    const n=d.e.filter(e=>e[0]===i).length;
+    b.innerHTML=`<span class="dot" style="background:var(${TAGCOL[i]})"></span>${TAGNAME[t]}<span class="n">${n.toLocaleString('de-DE')}</span>`;
+    b.onclick=()=>{sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',sel.has(i));run()};$('chips').appendChild(b)});
+  run();
+}).catch(()=>{$('stats').textContent='Das Archiv konnte nicht geladen werden. Seite neu laden.'});
+let tmr; $('q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(run,180)});
+$('jahr').onchange=run; $('art').onchange=run;
+$('more').onclick=()=>{shown+=150;render()};
+function run(){
+  const q=norm($('q').value.trim()); const words=q.split(/\s+/).filter(Boolean);
+  const y=$('jahr').value, a=$('art').value;
+  res=D.e.filter(e=>{const v=D.v[e[1]]||['','','',''];
+    if(vid&&e[1]!==vid)return false;
+    if(sel.size&&!sel.has(e[0]))return false;
+    if(y&&!v[1].startsWith(y))return false;
+    if(a&&v[2]!==a)return false;
+    return words.every(w=>e[5].includes(w));});
+  if(!vid) res.sort((p,q2)=>(D.v[q2[1]]?.[1]||'').localeCompare(D.v[p[1]]?.[1]||'')||secs(p[2])-secs(q2[2]));
+  else res.sort((p,q2)=>secs(p[2])-secs(q2[2]));
+  shown=150; render();
+}
+function hl(s,words){let h=esc(s);words.forEach(w=>{if(w.length<2)return;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');h=h.replace(re,'<mark>$1</mark>')});return h}
+function render(){
+  const words=$('q').value.trim().split(/\s+/).filter(Boolean);
+  const v=vid&&D.v[vid];
+  $('vhead').innerHTML=v?`<div class="vhead"><h2>${esc(v[0])}</h2><div class="k">${fmtDate(v[1])} · ${v[2]==='live'?'Live-Aufzeichnung':v[2]==='short'?'Short':'Video'} · <a href="https://youtu.be/${vid}" target="_blank" rel="noopener">auf YouTube ansehen</a></div>${v[3]?`<p>${esc(v[3])}</p>`:''}</div>`:'';
+  $('info').innerHTML=`${res.length.toLocaleString('de-DE')} Treffer`+(vid?` in einem Video · <button type="button" id="back">alle Videos</button>`:'');
+  if(vid) $('back').onclick=()=>{vid=null;run()};
+  const L=$('list'); L.innerHTML='';
+  if(!res.length){L.innerHTML='<li class="empty">Keine Einträge gefunden. Weniger Suchwörter oder andere Filter versuchen.</li>'}
+  const frag=document.createDocumentFragment();
+  res.slice(0,shown).forEach(e=>{const vv=D.v[e[1]]||['?','','',''];const li=document.createElement('li');li.className='e';
+    const t=secs(e[2]);
+    li.innerHTML=`<span class="tag" style="background:var(${TAGCOL[e[0]]})">${D.tags[e[0]]}</span><div class="txt">${hl(e[3],words)} ${e[4]?'<span class="kg">kein Gag</span>':''}</div>
+    <div class="meta">${e[2]?`<a class="ts" href="https://youtu.be/${e[1]}?t=${t}" target="_blank" rel="noopener">▶ ${e[2]}</a>`:''}${vid?'':`<button type="button" data-v="${e[1]}">${esc(vv[0])}</button>`}<span>${fmtDate(vv[1])}</span></div>`;
+    frag.appendChild(li)});
+  L.appendChild(frag);
+  L.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{vid=b.dataset.v;run();window.scrollTo(0,0)});
+  $('more').hidden=res.length<=shown;
+}
+</script>

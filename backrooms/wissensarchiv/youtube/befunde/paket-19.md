@@ -1,0 +1,370 @@
+# Befunde Paket 19
+
+## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | Zusammenfassung (NCXEO4sbsfk, 2018-03-08, Video/Zusammenfassung)
+https://youtu.be/NCXEO4sbsfk
+Kurzinhalt: Erster Stream 2018 in Saarbrücken: "offizieller Neujahrsempfang" bei Zuschauerinnen zu Hause (drei Mädels), danach Busfahrt und Ess-Challenge in einem Buffet-Restaurant, bei dem nach Gewicht gezahlt wird. Wiki-Artikel "04.01.2018 Saarbrücken (Neujahrsempfang)".
+- [Fakt] Beschreibung – Eskalation jeden Donnerstagabend 18–22 Uhr live, Zuschauer bestimmen den Ort per Spende auf skylinetv.live (GPS-Position, Orts-Abstimmung); Spenden finanzieren "Kampf gegen die Datenvolumenkosten"; Mailadresse "für exe-Dateien, Feedback und Co"; Instagram-Name "hungry_adam_ffm"; Twitter "Adam_Wolke_FFM".
+- [Mechanik] Beschreibung – Aufzeichnungen gibt es auch "mit mitlaufendem Chat" auf der Homepage, zu jedem Stream ein Wiki-Artikel.
+- [Ort] 0:04 – Saarbrücken, Neujahrsempfang in einer Privatwohnung; der Ort wurde von den Zuschauern "für Neujahr" abgestimmt.
+- [Gag] 0:12 – Gastgeberinnen haben "Gaben auf den Tisch gestellt": Süßigkeiten, die in jedem Bundesland anders heißen.
+- [Gag] 0:29 – „eine Banane für drei Leute“.
+- [Gag] 0:38 – Neujahrsvorsätze-Runde: Vorsatz "nicht zu besoffen zum Zug" hat gleich geklappt; Adam: gesünder essen, "weniger essen" – wird im selben Stream gebrochen (6:04).
+- [Gag] 1:16 – Neujahrsanstoßen mit Schnaps; Diskussion über Kinder-/Billig-Sekt ("Robby Bubble") und Prozentzahlen.
+- [Gag] 1:49 – Spiel: Gastgeberin soll "die fünfte CD aus der dritten Reihe" zeigen; Frage nach dem Lieblingsalbum; Adams Lieblingsalbum hat er nur auf Schallplatte, von einer lokalen Band.
+- [Gag] 2:48 – Alle schick in Silber/Schwarz angezogen, "wie beim Neujahrsempfang des Bundespräsidenten".
+- [Fakt] 3:12 – Über der Tür hängt eine Flagge mit Unterschrift eines ehemaligen saarländischen Ministerpräsidenten; zweite Flagge: Nauru ("kleinster Inselstaat", Phosphat-Vorkommen aus Vogelkot) – Adam doziert Länderwissen.
+- [Person] 4:14 – Gastgeberin: ihr Highlight der letzten Zeit war der Eskalationsstream mit Malte. (Malte = wiederkehrende Figur/Mod, im Spiel "Walte")
+- [Gag] 4:22 – „hey, der Bus wartet nicht“ – Aufbruch im Laufschritt zum Bus.
+- [Gag] 4:45 – Adam an der Bushaltestelle zu Unbekanntem: „wartest du auch auf den Bus? magst du gerne Äpfel?“
+- [Gag] 5:21 – Busfahrt "in Full HD".
+- [Mechanik] 6:04 – Ess-Challenge im Restaurant: wer am meisten isst, gewinnt; der Chat soll mitbestimmen; bezahlt wird nach Tellergewicht (7:38 "einmal ein Teller wiegen").
+- [Gag] 6:20 – Bedienung bringt Gerichte, die keiner bestellt hat, Verwirrung, wer was bekommt.
+- [Fakt] 9:10 – Statistik vorgelesen: Saarländer kaufen angeblich doppelt so viel (Liter-Flaschen) wie der Rest der deutschen Haushalte.
+- [Gag] 11:25 – Essen landet bei der Biotonne.
+- [Gag] 12:23 – Jemand klaut Adam das Essen vom Teller: „da kann ich einfach mein Essen klauen“.
+- [Gag] 13:01 – „ich bin der Gewinner der Herzen aufgrund von Diebstahl“ / „zweiter Gewinner der Herzen“; Chat meint "Adam hat gewonnen".
+- [Mechanik] 13:17 – Challenge-Regel (mit "Rechtsanwaltskanzlei" geklärt): was vom eigenen Teller verschwindet und gegessen wird, wird abgezogen.
+- [Gag] 13:42 – „das ist als würde es uns nicht schon schlecht genug gehen“ – alle überfressen.
+- [Idee] Durchsage/Chatzeile: „Gewinner der Herzen aufgrund von Diebstahl!“ (z. B. wenn ein Gegner einem den Platz klaut).
+- [Idee] Weltobjekt: Neujahrs-Flagge von Nauru an einer Haustür; Mini-Event "Ess-Challenge nach Tellergewicht".
+
+## Auschwitz | 11.1.18 | Zusammenfassung (qbkuRuKslQg, 2018-03-10, Video/Zusammenfassung)
+https://youtu.be/qbkuRuKslQg
+Kurzinhalt: Zusammenfassung des Donnerstagsstreams in der Stadt Oświęcim (Auschwitz), Südpolen, mit Sprechertexten aus dem Off: Bahnhof, Buffet-Imbiss, Kaffee am Automaten, Autofahrt mit dem Kameramann durch die Stadt, Altstadt mit Fontäne, Bar mit Tischkicker, am Ende geschlossene Dönerbude. Vollständige Aufzeichnung: fssRLdvwYOA (siehe unten, dort ausführlich).
+- [Fakt] [kein Gag] 0:04 – Der Ort wurde von den Zuschauern abgestimmt; Adam will zeigen, dass Oświęcim eine normale Stadt ist (Image-Problem der Stadt, Gedenkstätte, Fabrikgelände der IG Farben 4:54, Häftlingsbauten 5:19). Neutral als Fakt.
+- [Gag] 0:13 – „ausnahmsweise lässt mich dieses Fahrzeug am Zebrastreifen durch“ – Zebrastreifen in Polen „zeigt höchstens an, dass man überfahren werden kann“.
+- [Fakt] 0:20 – PKP = polnisches Pendant zur Deutschen Bahn.
+- [Gag] 0:28 – Bahnhofsschrank mit Reinigungsmitteln: „ich hätte gerne geputzt, hab noch Muskelkater vom letzten Mal“.
+- [Gag] 1:11 – Adam versteht Polnisch „zu 15 Prozent – das ist eine gute Quote“.
+- [Gag] 1:35 – „der lustigste Bahnübergang, den ich jemals gesehen habe“: Frau im Bauarbeiterkostüm winkt den Zug durch, guckt ihm hinterher, lässt dann die Leute rüber.
+- [Gag] 2:00 – Taxi nur drei Minuten schneller als der Bus.
+- [Ort] 2:08 – Am Bahnhof: Hühnchen-Laden mit Automaten und ein Buffet-Imbiss (Preis pro 100 g), in dem Adam trotz Nachfrage am Nachmittag erst Probleme bekommt.
+- [Gag] 3:41 – Moderation "am coolsten Pult"; 3:50 Adam hat vor Jahren einmal Kaffee probiert, fand ihn fürchterlich – trinkt hier Automatenkaffee auf ex.
+- [Person] 4:38 – Kameramann stellt sich als Fahrer zur Verfügung.
+- [Gag] 6:00 – Töpfe werden "pro 100 Gramm" verkauft – Adam: kann man dann auch Autos nach 100-g-Preis kaufen?
+- [Brunnen] 6:32 – Fontäne in der Altstadt mit Schild "Wasser nicht zum Trinken"; „ein bisschen wie bei mir im Garten, da muss man erst mal suchen, wo das Wasser herkommt“.
+- [Gag] 6:40 – Adam "übersetzt" polnische Lieder aus dem Lautsprecher frei und erfindet absurde Inhalte.
+- [Brunnen] 7:19 – Adam gibt dem Chatwunsch nach und spricht wieder "mit komischer Stimme" für den Insider BrunnenTV, für den gleichnamigen YouTube-Kanal; „ich bin in Auschwitz, da darf man doch auch von Brunnen berichten“ (sinngemäß).
+- [Gag] 7:50 – typischer Briefkasten, „nur leider steht hier kein Haus mehr“.
+- [Gag] 7:59 – Polnische Sonderzeichen ("Kringel") – Chat soll sie googeln.
+- [Ort] 8:07 – Bubble-Tea-Laden, Gericht, Laden mit "originalen chemischen Sachen aus Deutschland" (Drogerieartikel).
+- [Gag] 9:06 – Getränk bestellt, „was wie Zombie heißt, aber etwas ganz anderes ist“, schmeckt „ein bisschen wie Apfelwein“.
+- [Mechanik] 9:24 – Beleuchteter Tischkicker in der Bar: Adam sucht Gegner; wer gewinnt, bekommt deutsche Süßigkeiten (9:36), Adam soll so tun, als hätten die anderen gewonnen.
+- [Gag] 10:06 – polnische Süßigkeiten mit süßem Motiv: „man muss den Kopf brechen“.
+- [Fakt] 11:13 – Polen in Deutschland vor allem in Köln, Düsseldorf, Duisburg.
+- [Gag] 12:09 – Shots in der Bar, z. B. nach Cartoon-Serie "Powerpuff Girls" benannt; 15 bis 25 (Złoty) pro Stück.
+- [Mechanik] 13:08 – Zuschauer fordern, dass Adam zum Schluss zur Dönerbude geht – die ist zu: „ich hab's versucht, tschüssi“.
+- [Idee] Chatzeile/Durchsage: „Ich verstehe 15 Prozent – das ist eine gute Quote!“; Weltobjekt: Bahnübergangs-Lotsin, die per Handzeichen den Zug "durchwinkt".
+
+## Auschwitz | 11.1.18 | komplette Aufzeichnung (fssRLdvwYOA, 2018-03-11, Video/komplette Aufzeichnung 3:47:12)
+https://youtu.be/fssRLdvwYOA
+Kurzinhalt: Kompletter vierstündiger Donnerstagsstream aus Oświęcim (Südpolen) bei Regen und später Schnee: Bahnhof, Buffet-Imbiss, Automatenkaffee, Autotour mit dem polnischen Kameramann Jurek, Altstadt mit Fontäne/BrunnenTV, Bar mit Tischkicker und Shots, Spendenrennen um Kapstadt (Südafrika) – das Minimum wird erreicht, der nächste Stream geht nach Kapstadt. Ende vor der geschlossenen Dönerbude.
+- [Gag] 0:21 – Begrüßung: „hey Party People … an diesem feuchtfröhlichen Januar“ (Transkript "hey bibel"); "party people" ist Adams Dauer-Anrede an die Zuschauer (z. B. 1:20:28 "Party Bibel", 13:34).
+- [Person] 0:30 – Chat-Moderation: "TF"/Sprachstudie (Mod, "fasst mir den Chat zusammen", Adam bekommt Kommentare per Knopf im Ohr), Christine/Christina "schwingt den Bannhammer"; 3:45:59 Dank an Sprachstudie, Christina, Malte (hat mitmoderiert) und Christine.
+- [Mechanik] 0:37 – Chat-Regeln: keine Witze über den Ort, keine Beleidigungen von Usern – sonst Bann.
+- [Person] 1:02 – Kameramann heute: Jurek, polnischer Kameramann, arbeitet normalerweise für (polnische) Fernsehsender – „Professionalität wird heute gutgeschrieben“; fährt später das Auto.
+- [Fakt] 1:19 – Technik: mehrere Mobilfunkkarten gleichzeitig gebündelt – heute Orange, Play, Plus(?), Vodafone (Homing-Vertrag) und Telekom Deutschland.
+- [Mechanik] 1:41 – Orts-Abstimmung für nächsten Donnerstag: Südafrika (Kapstadt) zur Auswahl; Mindestsumme, die Adam nach Recherche zu Flug und Hotel heruntergesetzt hat; wird erreicht, wird noch am Abend live gebucht. Alternativ Deutschland/andere Stadt.
+- [Ort] 2:22 – "Traditionell" Start am Bahnhof; die meisten Besucher kommen nur wegen des Lagers [kein Gag].
+- [Gag] 2:38 – „ausnahmsweise lässt mich dieses Fahrzeug am Zebrastreifen durch – das ist eine Seltenheit“.
+- [Fakt] 3:01 – PKP = polnische Bahn, "das Pendant zur Deutschen Bahn"; Polen hat ein ausgedehntes Fernbusnetz.
+- [Gag] 4:50 – Für jedes Transportunternehmen braucht man ein eigenes Ticket: „ihr sagt immer, Deutsche Bahn soll auch mal Konkurrenz bekommen – das kommt dabei raus“.
+- [Gag] 4:34 – Polnische Fahrpläne mit "minutengenauen komischen Zeiten" (z. B. 17:40).
+- [Gag] 5:28 – Schrank mit Reinigungsmitteln im Bahnhof; Adam hat noch Muskelkater, weil er letzte Woche das ganze Apartment in Elend (Harz, letzter Stream) geputzt hat; hat dort etwas im Schrank vergessen.
+- [Mechanik] 6:22 – Spende 49,99 € von einem User mit Promi-Nick ("Nelson Mandela") für Südafrika – "Anfang gemacht"; Adam: ob er für ein Interview bereit wäre, wenn ich in Kapstadt bin?
+- [Fakt] 6:40 – Nachmittags SIM-Karten in der "Galeria" (Einkaufszentrum) gekauft; in Polen heißt alles "Galeria irgendwas".
+- [Gag] 7:31 – „das müssen wir wegschneiden – wahrscheinlich ganz viel, was heute Abend passiert“.
+- [Gag] 10:58 – „ich verstehe die Leute zu 15 Prozent, das ist eine gute Quote“; versteht polnische Wörter falsch (eine Frau sagt etwas, Adam denkt, sie muss kotzen).
+- [Mechanik] 11:39 – Erklärung: jeden Donnerstag 18–22 Uhr, Ort per Gebot; manche Orte haben Mindestsumme (Südafrika ca. 1000 €), PayPal-Käuferschutz-Hinweis; Spenden über skylinetv.live "nächsten Ort bestimmen".
+- [Gag] 12:26 – „ihr seht den Atem“ – es ist kalt; Kommentare wie "stellt man einen Zug auch" (Adam hat mit solchen Kommentaren gerechnet).
+- [Gag] 13:02 – Der lustigste Bahnübergang: keine Schranken, eine Frau im Bauarbeiter-/Warnwestenkostüm mit "PKP" winkt wie Adams fünfjährige Schwester früher, wartet, bis der Zug vorbei ist, schaut ihm hinterher, lässt dann die Traube von acht Leuten durch – „das hätten wir auch selbst erledigen können“ (wird am Ende als Tages-Highlight genannt, 3:42:15).
+- [Mechanik] 13:58 – Spende 2,03 € "für das Kochstudio mit DVD" (Ortsoption Frankfurt).
+- [Fakt] 14:12 – Frage, ob es Döner in Polen gibt – ja; Chat will den ganzen Abend Döner.
+- [Gag] 15:18 – Regionalzug "der neuesten Generation von 2013"; später (3:32:14) „Züge, die 2013 abgelaufen sind, Mindesthaltbarkeitsdatum überschritten“.
+- [Gag] 17:26 – QR-Code auf Schild – „ein Running Gag in unserer Episode, ein QR-Code“ (auch 1:38:35 Briefkasten "da hätte noch ein QR-Code hingehört").
+- [Gag] 17:43 – Taxi nur drei Minuten schneller als der Bus.
+- [Ort] 18:16 – Essen am Bahnhof: Hühnchen-Laden mit Automaten und Buffet-Imbiss ("Grimasse"), Preis 2,49 (Zł) pro 100 g; Adam hatte nachmittags um Drehgenehmigung gefragt ("passt").
+- [Gag] 24:21 – Adam wollte eigentlich drei Kilo essen; das Personal ist skeptisch, die Lage angespannt; „ich muss einfach nur beweisen, dass ich nichts tue“ (26:46).
+- [Gag] 28:58 – „ich bin einfach mit der Gesamtsituation unzufrieden“.
+- [Fakt] 29:50 – In Polen Tradition, etwas auf dem Teller übrig zu lassen, sonst gibt es Nachschlag.
+- [Fakt] 32:22 – Adam trägt einen warmen Pullover, den Malte ihm geschickt hat („vom warmen Malte“); 1:53:21 Fans schicken ihm unaufgefordert Klamotten, die er im Stream trägt; ein flüssigkeitsabweisendes T-Shirt hat er dabei.
+- [Gag] 32:46 – Getränkeautomat: "Cappuccino" für 48 Cent – kommt Kaffee raus („das riecht nach Kaffee, Scheiße“), Becher so heiß, dass er ihn zwischen den Händen wechseln muss.
+- [Fakt] 36:46 – Adam hat vor Jahren einmal Kaffee probiert, fand ihn fürchterlich; er mag Tiramisu, aber keinen Kaffee (37:25); "ohne Zucker" bestellt; trinkt den Kaffee am Ende auf ex (38:04).
+- [Gag] 34:46 – Überlegt, dem misstrauischen Typen den Kaffee zu schenken – lässt es lieber.
+- [Gag] 36:02 – „für diese Moderation stelle ich mich einfach an das Pult, weil man am coolsten am Pult moderiert“.
+- [Mechanik] Zuschauerzahlen im Verlauf: 156 (13:34), 216 (36:02), 209 (49:42), 227 (3:30:50), "200 noch was" (3:09:39).
+- [Person] 38:30 – Kameramann fährt mit dem eigenen Auto, hat Adam nachmittags die Stadt gezeigt – „erspart mir fünf Stunden Recherche“; mit Kamera hält jedes Auto am Zebrastreifen.
+- [Ort] 39:40 – Döner/Kebab-Laden in der Stadt, offen bis 20 Uhr, mit Telefonnummer.
+- [Fakt] [kein Gag] 41:07 – Stadt mit ca. 40.000 Einwohnern; Jüngere ziehen weg; Image-Problem, Investoren halten sich zurück; Leute aus Nordpolen fragen "kann man da wohnen?" (Zitate aus Zeitungsartikeln); Disco in historischem Gebäude sorgte für Presseaufruhr; Gedenkstätte steuerfinanziert, Stadt klagt über fehlende Einnahmen; Debatte um Umbenennung. Nur neutral.
+- [Mechanik] 42:51 – GPS-gesteuerte Position wird live auf der Homepage abgebildet.
+- [Fakt] 44:51 – Ganzes Apartment für 29 € pro Nacht; kaum ein Tourist übernachtet in der Stadt.
+- [Gag] 45:40 – Adam will "lokale Geldautomaten fördern" und Geld bei möglichst verrückten Automaten abheben – der Automat war außer Betrieb.
+- [Gag] 48:35 – „ich liebe Läden, die so heißen wie ich“ – Laden namens "Adam", leider bis 17 Uhr offen; „öffnet um 10 – will wohl ausschlafen“.
+- [Gag] 49:13 – Chat fragt nach Automaten-Sprengen: Anspielung auf Wüstenrot, wo Adam (angeblich) Automaten "gesprengt" hat – „die wollten wirklich geben“; Silvester in Krakau war ruhig.
+- [Person] 50:30 – Früher gab es schon eine Kamerafrau: Julia (Berlin/Hennigsdorf).
+- [Fakt] 50:39 – Adam war beim Hennigsdorf-Stream sicher, der Stream ist vorbei, weil er gegen etwas gelaufen war.
+- [Gag] 52:13 – Kommentar "du hast weder Kopfhörer noch Handy" – Adam: „ich mache ein Hologramm vor mir … ich weiß doch, was von euch kommt“.
+- [Gag] 53:14 – Vorschlag, den Abend bei McDonald's mit Chicken McNuggets zu verbringen.
+- [Fakt] 53:59 – Tempolimit Polen: Autobahn 140, Schnellstraße 120 (sinngemäß).
+- [Fakt] 58:04 – Stream wechselt evtl. nach ca. 1:10 h die Verbindung (geplant).
+- [Fakt] 59:20 – Polnisches Fernsehen: Filme werden nicht synchronisiert, sondern ein einziger "Lektor" spricht über alles drüber (Beispiel "8 Mile" auf YouTube); nur Zeichentrick wird richtig synchronisiert; Kino meist mit Untertiteln (1:19:34).
+- [Mechanik] 59:04 – Idee: Stream in Adams Krakauer Apartment, gemeinsam polnisches Pay-TV mit tausenden Sendern gucken, Zuschauer bestimmen das Programm per Gebot (3:20:02, geplant für Februar).
+- [Ort] 1:00:29 – Eissporthalle; das Eishockeyteam der Stadt war mehrmals polnischer Meister; Schwimmbad, Sporthallen.
+- [Person] 1:02:31 – Chat-Tipp: Skispringer Kamil Stoch.
+- [Gag] 1:05:35 – Überall Fahrschulautos (mit "L" auf dem Dach, 1:06:27); das Fahrschulauto vor ihnen säuft ab – „steht unter besonderem Druck, wenn man in Full HD streamt“; Running Gag des Abends (1:10:36, 1:16:28, 1:18:11).
+- [Fakt] 1:06:57 – Chat nennt "Familie Popolski".
+- [Fakt] 1:07:30 – Führerschein in Polen: Gerücht, dass Deutsche ihn dort günstiger machen; Theorie-Fragen teils mehrsprachig.
+- [Mechanik] 1:09:01 – Spende 40 € für einen neuen Ort ("unfassbare 40 Euro").
+- [Person] 1:10:23 – Heiko (Chat) macht den Gag schon vorher – „die arbeiten Hand in Hand“.
+- [Person] 1:13:27 – Patrick (Chat) fragt nach Teamspeak – Adam plant eine Community-Plattform, um abends "einer von euch" zu sein.
+- [Gag] 1:14:40 – Krankenhäuser seien ein "mystischer Platz", weil 24-Stunden-Betrieb.
+- [Gag] 1:15:40 – Töpfe werden pro 100 g verkauft (180 pro 100 g) – Adam will das "zukünftig im Stream" auch machen; „kann man Autos zum 100-Gramm-Preis kaufen?“
+- [Fakt] 1:16:52 – Adam hat sich nach Saarbrücken (großer Fraß) noch nicht gewogen: „ich bin entschuldigt“.
+- [Fakt] 1:17:24 – Er lädt die Aufnahme (ca. 40 GB) hoch; GEMA/Musik-Schnitt ist "jedes Mal eine Mega-Arbeit".
+- [Mechanik] 1:20:28 – Spende 10 € für Südafrika von User "100 Gramm" ("entspricht ungefähr 40 Minuten Stream").
+- [Fakt] 1:21:36 – Powerbanks: mit Spendenüberschuss mehrere kaufen, um auch länger als vier Stunden zu streamen; Schulterhalterung für Kamera bestellt.
+- [Gag] 1:22:19 – Ein Auto klingelt/piept vor der Bank – Chat: "Adam in Polen angekommen, schon klingelt das Auto".
+- [Brunnen] 1:22:42 – Brunnen ist abgesperrt: „bei abgesperrtem Brunnen kann man gar kein BrunnenTV machen, unser kleiner Insider“ – Kamera schwenkt weg, „tut mir sehr sehr leid“.
+- [Mechanik] 1:23:27 – Spenden: User mit Promi-Nick für Kapstadt; 2 € für Mettmann nach Düsseldorf ("geschwungene Linien", Adam hat Lust hinzufahren); Chris.
+- [Mechanik] 1:25:07 – Rekordspende: Chris spendet 350 € für Kapstadt; Adam ist "sprachlos, sprachlos und sprachlos", „ich bin gerührt“; er will Chris dafür einen geliehenen Gegenstand vom Oktoberfest zurückschicken, den er seit Wochen vergessen hat.
+- [Fakt] 1:26:26 – Adam hielt 500 € für Südafrika für unwahrscheinlich.
+- [Brunnen] 1:26:42 – Schild: "Das Wasser aus der Fontäne ist nicht zum Trinken gedacht" – „eine schöne Fontäne, ein bisschen wie bei mir im Garten, da muss man erst mal suchen, wo das Wasser herkommt“; 1:37:47 „so sehen die Fontänen aus, die kein Trinkwasser sind“.
+- [Fakt] 1:27:35 – Kapstadt-Planung: Recherche "Wissen macht Ah"; LTE in Downtown bei vier Providern (27:46); Berg mit Aussicht (Tafelberg) soll LTE haben; Ankunft Dienstag, Mittwoch Netztests; Provider mit Vodafone-Logo, aber anderem Namen; Prepaid erschwinglich.
+- [Gag] 1:29:11 – Adam "übersetzt" frei polnische Lieder aus dem Lautsprecher (Weihnachtslied, Sängerin fühlt sich benachteiligt, "jetzt schweigt sie, weil sie nach Wort bezahlt wird" 1:31:24, Plattenvertrag-Story 1:35:18) – Running Gag.
+- [Brunnen] 1:31:24 – "Der Brunnenverein" spendet 10 €; Adam erklärt BrunnenTV: wenn irgendwo ein Brunnen zu sehen ist, wird er im Chat erinnert ("Brunnen TV" mit fünf Ausrufezeichen), dann macht er eine kleine Sequenz mit komischer Stimme; pfiffige User (mit seinem Einverständnis) schneiden das aus und laden es auf einem YouTube-Kanal hoch, auf dem nur Brunnen-Ausschnitte sind; „das gäbe es längst nicht mehr, wenn es nicht den Rückhalt der Live-Community gäbe“; „das Peinlichste an diesem Abend“, es auf dem leeren Parkplatz zu machen.
+- [Brunnen] 1:34:31 – BrunnenTV-Sequenz gemacht: „Hut ab an alle, die gerade erst eingeschaltet haben, als ich die Stimme gewechselt habe“.
+- [Gag] 1:38:12 – Chat fragt, warum BrunnenTV auf einmal peinlich ist; es regnet wieder.
+- [Gag] 1:38:27 – Typischer Briefkasten, aber kein Haus mehr dahinter.
+- [Gag] 1:38:52 – Polnisches Sonderzeichen ("dieser komische Kringel") – Chat soll es googeln; „komplizierter als Polnisch“.
+- [Ort] 1:39:35 – Bubble-Tea-Laden: wegen Krankheit geschlossen.
+- [Fakt] 1:41:00 – Adam hat einmal versucht, bei einer deutschen Bank in Polen ein Konto zu eröffnen – dort sprach keiner Deutsch.
+- [Ort] 1:41:18 – Drogerieladen mit "originalen chemischen Sachen aus Deutschland".
+- [Fakt] [kein Gag] 1:41:44 – Adam hatte in Krakau Druck auf den Ohren und war bei einer HNO-Ärztin im Hinterhof.
+- [Fakt] 1:42:45 – Technik: neue Box mit neuem Server, der vier Verbindungen gleichzeitig bündelt.
+- [Gag] 1:43:46 – Running Gag Fernseher: ständig sieht man Fernseher mit Schluss/Kein Signal – Adam will sich eine Universalfernbedienung kaufen, „ein Investment in die Zukunft“.
+- [Gag] 1:47:10 – Friseurläden heißen in Polen nicht "Haarspalterei" o. Ä., sondern einfach Friseur – „deswegen ist mir dieses Land sympathisch“.
+- [Gag] 1:47:35 – „immer alles geschlossen, too late – das Pech habe ich jetzt öfters“.
+- [Mechanik] 1:48:10 – Spende 85 für Mettmann–Düsseldorf ("sehr interessanter Kampf"); zweiter Platz bei 102 €; Mindestsumme-"Sicherheitslücke"-Diskussion.
+- [Gag] 1:51:51 – Chat: Adam habe eine sehr einseitige Ernährung.
+- [Fakt] 1:52:05 – Zuschauer ("Kraft Dracula") bietet kostenlose Übernachtung bei Hamburg an; Adam quälte sich sonst mit dem IC, der um vier Uhr morgens in Hamburg-Altona ankommt – „was man mit seinem Leben anfängt, wenn man nachts um vier in Hamburg rumsteht“.
+- [Fakt] 1:52:45 – Seit die Mailadresse in der Beschreibung steht, bekommt er Spam ("we have seen your website").
+- [Fakt] 1:55:18 – Adam trinkt eigentlich keinen Alkohol gern, alle wollen, dass er in Polen Wodka trinkt.
+- [Gag] 1:56:40 – In der Bar Getränk bestellt, „was wie Zombie heißt, aber etwas ganz anderes ist“ – „typisch Auschwitzer Spezialität, wahrscheinlich ein ganz normales Softgetränk“; schmeckt wie Apfelwein, nach "Kupfer, Nickel".
+- [Gag] 1:58:31 – Kellnerin nennt ihn Klaus – „ich heiße Klaus“ (2:00:07).
+- [Gag] 2:01:28 – „Reise nach Jerusalem“: Adam wechselt alle zwei Minuten den Platz, damit mehr Leute im Bild sind.
+- [Gag] 2:03:13 – Rucksack wird durch Modems/WLAN warm – die mitgebrachten Ferrero Küsschen (zum Verschenken) sind geschmolzen; „Ferrero Küsschen trinken“.
+- [Fakt] 2:05:51 – Im Südafrika-Minimum ist ein neuer Rucksack eingerechnet (Reißverschluss kaputt, Kühlung nötig).
+- [Fakt] 2:06:54 – Adam hasst Raucherlokale (Rauch und Kamera).
+- [Fakt] 2:08:43 – GEMA: Musik in Lokalen führt zu "GEMA-Strikes" – deswegen raus aus Bars mit Musik.
+- [Mechanik] 2:10:47 – Chat-Ritual "Döner, Döner, Kicker": der Chat will lieber Döner als Stadt oder "schön beleuchteten Brunnen".
+- [Mechanik] 2:12:08 – Beleuchteter Tischkicker: Adam sucht Gegner, Gewinner bekommen deutsche Süßigkeiten, Adam soll die anderen gewinnen lassen (2:21:28).
+- [Gag] 2:25:04 – Polnische Süßigkeiten mit süßem Motiv; der Rucksack ist „so voll, verdammte Axt“.
+- [Gag] 2:32:15 – Frau am Tisch: „meine Arbeit ist es zu trinken“ – Adam: „das wäre doch ein genialer Job“.
+- [Gag] 2:54:42 – Shots, benannt nach einer Cartoon-Network-Serie (Powerpuff Girls), 15–25 pro Stück; „bitte lass es nicht die schlimmsten sein“.
+- [Gag] 2:59:25 – Shot namens "BMW", umgerechnet 22.
+- [Gag] 3:06:47 – „ich darf meine Mütze nicht schon wieder verlieren“ (Mütze vom Kameramann).
+- [Gag] 3:08:26 – Dönerladen heißt offiziell nicht "Döner", sondern so ähnlich wie "Donau".
+- [Fakt] 3:09:31 – Adam will den Rekord an unangenommenen Facebook-Freundschaftsanfragen brechen (ca. 202), hat ja eine normale Seite.
+- [Mechanik] 3:11:21 – Spendenflut für Kapstadt (u. a. "Torfhaus im Harz" 2,31; 50 €; Julia 2,68; 6,66; 4,50 für Nürnberg; 2,44).
+- [Fakt] 3:12:02 – Upload-Plan: seit 1. Januar jeden Tag um 18 Uhr eine Aufzeichnung oder Highlights, danach eine Making-of-Reihe.
+- [Person] 3:12:27 – User mit Nick "meine Mutter" hat gespendet.
+- [Gag] 3:12:42 – Es fängt an zu schneien.
+- [Fakt] 3:13:38 – Vorsätze: Adam hat seine Vorsätze längst gebrochen; Idee mit dem Rauchen anzufangen verworfen; private Challenge: zwei Tage auf Schnaps verzichten („morgen früh kann ich doch saufen gehen“).
+- [Gag] 3:14:23 – Spende 300 € "Auf nach Südafrika" – Adam behauptet, er habe den Schnee extra bestellt, als Dankeschön (Kameramann habe ihn auf einen polnischen Geheimcode hin bestellt).
+- [Fakt] 3:15:27 – Ein neuer Zuschauer fand den Stream über vorgeschlagene Videos – "ein Grund mehr, alle Insider laut Regelwerk zu verbieten" (ironisch).
+- [Gag] 3:16:17 – Video könnte man als Weihnachtsvideo verkaufen ("hier feiert man ein bisschen später").
+- [Gag] 3:17:51 – Zungenbrecher "Supercalifragilisticexpialigetisch" – Adam scheitert minutenlang daran, „komplizierter als Polnisch“, „ich gehe nicht weg, bis …“.
+- [Fakt] 3:20:52 – Polnisches Pay-TV: von jedem Kanal zehn Editionen, Discovery zigfach; "Lektor" spricht über alles.
+- [Fakt] 3:22:10 – Eine Deutsch sprechende Frau (Zuschauerin) ist bis Mitte Februar in Krakau, wäre beim TV-Stream dabei.
+- [Mechanik] 3:23:03 – Deutschland ist als Ort auch "ab 0 Euro" möglich; "ihr bestimmt".
+- [Person] 3:24:07 – Sofia (2 €), evtl. die Sofia, die damals in Ravensburg dabei war.
+- [Mechanik] 3:25:20 – Spende von Alexej (10 €) mit WM-Song-Anspielung "Waka Waka" – Adam scherzt, dann müsste er zu jedem Afrikaner gehen.
+- [Gag] 3:26:05 – „es gibt keinen Döner, also ja, anscheinend“.
+- [Mechanik] 3:26:39 – Mindestsumme für Kapstadt überschritten: „dann geht's nach Südafrika!“ – Freude "komplett eskaliert".
+- [Mechanik] 3:26:57 – Bonusstream am Samstag geplant (mit Powerbanks, länger herumlaufen, weniger Inszenierung).
+- [Ort] 3:27:52 – Spende 20 € "Eskalation mit David und Patrick in Koblenz".
+- [Fakt] 3:28:11 – Zeitverschiebung Kapstadt nur eine Stunde, Adam hat nie Jetlag; Start dort 19 Uhr; Januar = Sommer, lange hell; Sonnenuntergang vom Berg aus geplant.
+- [Ort] 3:29:08 – Rückmeldung zum Heide Park Soltau.
+- [Fakt] 3:30:27 – Reisepass vorhanden, Standardimpfungen reichen.
+- [Gag] 3:30:50 – Flug ab Frankfurt; „227 Leute könnten wir durchaus im Flieger vertragen“; Wunsch: offizielle Eskalations-Hymne zum Start im Flugzeug singen, Flug mit Internet (Lufthansa); "Capri-Sonne an Bord".
+- [Gag] 3:32:06 – Zusammenfassung des Abends: „wo die Leute mich mit offenen Armen begrüßt haben“ (ironisch), Züge mit abgelaufenem MHD, Security-Frau mit glänzender Weste am Bahnübergang.
+- [Fakt] 3:33:01 – Reise Dienstag bis Samstag, 12 Stunden Flug, Rückflug nach Frankfurt.
+- [Fakt] 3:34:25 – Kapstadt: kriminelle Ecken, schöne Strände; vorsichtig sein, "sich annähern".
+- [Gag] 3:36:10 – „wie damals, als meine Lehrerin sagte: wachen Sie bitte auf“ – vom verschneiten Auschwitz ins warme Südafrika (19–21 Grad laut Wetterseite).
+- [Person] 3:37:10 – "Der Schmusekater" (Chat) fordert 16 Stunden Stream.
+- [Fakt] 3:37:49 – Im SkylineTV-Wiki gibt es einen Artikel zu Auslandsdatenverbindungen mit Netzabdeckungskarten.
+- [Fakt] 3:39:16 – Neue Box: Stream passt sich der Bandbreite an statt abzubrechen – dann gibt es Artefakte, "violette Quadrate im Gesicht".
+- [Gag] 3:39:46 – Chat: "kannst du mir was nach Südafrika schmuggeln?".
+- [Gag] 3:40:47 – Der Dönermann ist zu, doppelt abgeschlossen, Rost am Schloss: „ich habe es versucht, es tut mir wirklich leid“; „ich wäre so gerne mit euch Döner essen gegangen“.
+- [Fakt] 3:42:15 – Adams Tages-Highlight: der Bahnhof (Bahnübergang).
+- [Gag] 3:42:31 – Abschlussmoderation vor dem Bahnhof.
+- [Ort] 3:44:40 – Buslinie 140 mit angeblicher Verspätung.
+- [Gag] 3:44:49 – Zuschauer wollen ihn am Flughafen Frankfurt verabschieden (Dienstagabend).
+- [Gag] 3:45:13 – Fake-Spende "2000 Euro" von Sprachstudie – Adam fällt drauf rein: „alter, alter, alter“.
+- [Gag] 3:46:31 – Verabschiedung: „wir sehen uns nächsten Donnerstag live … aus Kapstadt, ich glaube es noch gar nicht“.
+- [Idee] Durchsage: „Achtung, Bahnübergang: Bitte warten Sie auf das Handzeichen der Lotsin!“
+- [Idee] Brunnen-Rubrik: "Abgesperrter Brunnen – BrunnenTV leider nicht möglich" und "Fontäne – kein Trinkwasser!" als Schilder-Objekt.
+- [Idee] Weltobjekt: Fahrschulauto mit "L" auf dem Dach, das an der Ampel absäuft; Töpfe/Autos "pro 100 Gramm" im Shop.
+- [Idee] Chatzeilen: "Döner, Döner, Kicker!", "BRUNNEN TV!!!!!", "Adam in Polen angekommen, schon klingelt das Auto".
+- [Idee] Mechanik: Spendenziel mit Mindestsumme für Fernreise (Kapstadt), Freudenausbruch beim Erreichen; Spenden "pro 100 Gramm = 40 Minuten Stream".
+
+## Kapstadt | 18.-20.1.18 | Zusammenfassung über ALLE 3 STREAMS (KgxbC_v_Z24, 2018-03-13, Video/Zusammenfassung)
+https://youtu.be/KgxbC_v_Z24
+Kurzinhalt: Zusammenfassung der drei Kapstadt-Streams (Hauptstream am Donnerstag, Bonusstream mit Cynthia, Bonusstream Sightseeing am Samstag): Signal Hill über der Stadt, Gespräche über Wasserknappheit und Kriminalität, Sea Point, Restaurant mit afrikanischen Gerichten und Live-Band, Bo-Kaap, Hop-on-Hop-off-Bustour, Waterfront, Century City. Beschreibung verweist auf Trailer und Making-of.
+- [Fakt] Beschreibung – Drei Streams: Hauptstream, "1. Bonusstream mit Cynthia", "2. Bonusstream Sightseeing"; eigener Trailer und Making-of; Spendenaufruf "um die erweiterten Kosten reinzuholen"; Slogan "Jedes Mal woanders!".
+- [Gag] 0:06 – Begrüßung: „Party People, es ist Schneesturm in Deutschland, der Bahnverkehr wurde heute komplett eingestellt … ich weiß, es ist wirklich hart, aber zusammen schaffen wir das“ – „willkommen Afrika, SkylineTV live aus Kapstadt“.
+- [Gag] 1:00 – Gefühlte 25 Grad am Abend, mittags 33 Grad (Kontrast zum verschneiten Auschwitz).
+- [Person] 0:45 – Begleiterin, die in Kapstadt wohnt (laut Beschreibung Cynthia) – "meine bezaubernde …"; 1:08 Niklas, Deutscher, schon länger in Kapstadt.
+- [Ort] 0:30 – Hauptstream "über den Dächern der Stadt" (Signal Hill), im Hintergrund zirpen zahlreiche Grillen – „keine Störung“.
+- [Ort] 1:16 – Tafelberg (Table Mountain) mit Wolken; Aufstieg ca. vier Stunden hoch und runter.
+- [Ort] 1:47 – Stadtzentrum relativ klein, Stadt aber extrem weitläufig; Hauptbahnhof, kaum Bahnverkehr als öffentliches Verkehrsmittel.
+- [Fakt] [kein Gag] 1:54 – Wasserknappheit in Kapstadt: Sparkampagne schon am Flughafen; Stausee bei 27 %, Restriktionslevel 6, ca. 40 (bis 87) Liter pro Person/Tag statt bis zu 120 in Deutschland; "Tag null" (4:15) am 29. April – dann Wasserausgabe durch Militär an 200 Stationen, 25 Liter pro Person; Kritik an fehlender Entsalzungsanlage.
+- [Gag] 3:18 – Zwei Parkaufseher unterbrechen das Gespräch: ohne Genehmigung darf Adam am Signal Hill nicht drehen – er kommt ohne Strafe davon.
+- [Ort] 3:27 – Lion's Head: heißt so, weil der Berg mit Signal Hill aus der Ferne wie ein liegender Löwe aussieht.
+- [Fakt] 3:51 – Begleiterin hat den Linksverkehr drauf; bleibt bis Anfang April.
+- [Fakt] [kein Gag] 5:04 – Anekdote der Begleiter: an einer Grenze verlangt ein Polizist Strafe ("Nacht im Gefängnis oder zahlen", 1000 Rand, dann 800) – Bestechungsversuch.
+- [Ort] 6:08 – Mit zunehmender Dunkelheit auf Rat von Einwohnern zum Sea Point und in ein Restaurant (für Touristen sicher).
+- [Fakt] [kein Gag] 6:41 – Kriminalität: Adam kontrolliert regelmäßig, ob sich jemand von hinten nähert; Berichte über Überfälle auf Touristen und Freiwillige (Messer, Strand). Nur neutral.
+- [Gag] 8:23 – Chat: „ich komme gleich komplett runter von der Palme“.
+- [Gag] 8:40 – „der Boden ist Lava“ – Adam steht auf Holz; findet eine violette Muschel am Strand und will sie verschenken.
+- [Fakt] 9:05 – Chat: angeblich sind deutsche Promis gerade in Kapstadt; ein Restaurant, in dem alle Deutsch sprechen.
+- [Fakt] 9:45 – Geld: am Automaten nur 200-Rand-Scheine (ca. 12 €), die kaum jemand annimmt; bei 3000 Rand bekommt man 30 Scheine.
+- [Fakt] 10:29 – Afrikaans "lekker" heißt einfach gut/toll und wird für alles benutzt, auch für die Aussicht.
+- [Fakt] 11:05 – Biltong (getrocknetes Fleisch verschiedener Tiere) gibt es überall als Snack; "Döner in Afrika" gibt es, aber kein richtiger.
+- [Fakt] 11:37 – Live-Musik mit Xylophon: „ich liebe Xylophon“.
+- [Fakt] 11:53 – Parkwächter überall in der Stadt, damit Autos nicht aufgebrochen werden; Adam wollte erst „Betrüger“ sagen.
+- [Fakt] 12:40 – Anschnallpflicht; Anekdote einer Begleiterin über Polizeikontrolle auf dem Weg nach Lesotho (Polizist glaubte nicht, dass sie 27 ist).
+- [Ort] 13:44 – Restaurant: Tisch im ruhigen Raum organisiert; Straußenmedaillons und afrikanische Beilagen probiert.
+- [Gag] 14:57 – Klick-Laute lernen: Zunge schnalzen (Xhosa); Begleiterin brachte Kindern das zwei Stunden bei.
+- [Fakt] 16:46 – Big Mac in Südafrika ca. 40 Rand = zwei Euro.
+- [Fakt] 18:01 – "Big Five" auf den Rand-Scheinen (Elefant, Löwe, Leopard …); Tiere, die bei Jagd auf Angreifer zulaufen; Nilpferde töten viele Menschen; Nelson Mandela auf den Scheinen.
+- [Mechanik] 20:15 – Zuschauer bekommen den ersehnten Tanz zur Live-Band (Adam tanzt).
+- [Fakt] 21:02 – Begleiterin hat dual in Villingen-Schwenningen studiert.
+- [Ort] 21:27 – "Deutschland erholt sich von Aufbauarbeiten des schweren Sturms" – in Kapstadt wieder sehr heiß; Bo-Kaap mit bunten Häusern (viele Bewohner muslimisch).
+- [Fakt] 21:44 – Tauchen mit Weißen Haien hält Adam für eine schlechte Idee (Anfüttern mit Fleisch).
+- [Fakt] 28:02 – Typischer einheimischer Sammelbus (Minibus-Taxi): Fahrer ruft raus, man steigt im Fahren ein.
+- [Ort] 25:31 – Hafen/Waterfront: Fähre zur Insel, auf der Nelson Mandela gefangen war (Robben Island); Denkmal für portugiesischen Seefahrer (Kap der Guten Hoffnung).
+- [Ort] 26:19 – Long Street: bunte, nicht zueinander passende Gebäude, Cocktailbars.
+- [Ort] 27:05 – Seilbahn auf den Tafelberg seit 1929, ca. 300.000 Fahrgäste pro Jahr.
+- [Mechanik] 28:34 – Ticket für Hop-on-Hop-off-Bustour; Adam hat Sonnenbrand.
+- [Fakt] 29:39 – Zeitsignal-Kanone/-Ball um 13 Uhr für die Schifffahrt.
+- [Gag] 29:48 – Adam testet, wie lange er die Kamera stehen lassen und wegrennen kann.
+- [Fakt] 30:12 – Aufblasbares Nackenkissen für lange Flüge gekauft.
+- [Ort] 30:38 – Statuen der vier südafrikanischen Nobelpreisträger an der Waterfront, Selfie mit Nelson-Mandela-Statue.
+- [Ort] 31:03 – Großer gelber Bilderrahmen für Touristenfotos.
+- [Gag] 32:01 – Straßenkünstler/Verkäufer mit absurdem Fitness-Sprech („mein bester Freund hat alles geschluckt … du musst natürlich trainieren“).
+- [Gag] 32:56 – Adam fragt sich, wann sein Essen von den Vögeln gefressen wird.
+- [Gag] 34:57 – Angeblicher Taschendieb – Adam ist sich nicht sicher.
+- [Ort] 35:07 – Century City: Freizeitpark (1999 eröffnet, wird zurückgebaut), moderne Wohnungen, zweitgrößtes Einkaufszentrum Südafrikas – nach Ladenschluss von außen gezeigt.
+- [Mechanik] 35:54 – Abspann: „abonnieren, um mit Adam live um die Welt zu reisen … Eskalation jeden Donnerstag 18–22 Uhr“.
+- [Idee] Durchsage: „Achtung, Tag Null: Bitte nur 40 Liter pro Person!“ (Wasser-Sparmodus fürs Tesla-Waschwasser – ohne echte Notlage zu verspotten, eher Hinweis-Schild).
+- [Idee] Weltobjekt: großer gelber Bilderrahmen als Fotopunkt; Parkwächter in Warnweste neben parkenden Autos; Tafelberg mit "Tischtuch"-Wolken.
+- [Idee] Chatzeile: „lekker!“ für alles; „der Boden ist Lava!“.
+
+## Düsseldorf (Japan-Shop, Kneipe; mit Zuschauer hollaender) | 25.1.18 | komplette Aufzeichnung (mfL9SKugyqo, 2018-03-14, Video/komplette Aufzeichnung 3:57:47)
+https://youtu.be/mfL9SKugyqo
+Kurzinhalt: Kompletter Donnerstagsstream in Düsseldorf bei Dauerregen, eine Woche nach Kapstadt. Mit dem Zuschauer "Holländer" (Lehrer, in Leverkusen geboren) als Guide: Immermannstraße/Japan-Viertel, Asia-Supermarkt mit japanischen Süßigkeiten, Raterunde, Kö, Kö-Bogen-Baustelle, Tesla- und Apple-Store, Altstadt mit Kneipe und dem scharfen Düsseldorfer Getränk "Stress", Lego-Geschenk eines Spenders, Rheinturm-Lichtuhr; Spendenrennen gewinnt "Nürnberg mit Mister Monster Jam".
+- [Gag] 0:23 – Begrüßung: „Party People, wenn ihr euch wünscht, dass es nach Düsseldorf geht, dann fliege ich einfach mal zwölfeinhalb Stunden von Kapstadt nach Düsseldorf – und zwei Tage später wieder zurück“.
+- [Gag] 0:30 – Seine Jacke hat er "vom Sperrmüll zurückgeholt".
+- [Person] 0:46 – CF/Sprachstudie (Mod) fasst ihm den Chat "im Ohr" zusammen und sagt Bescheid, wenn es Brunnen zu filmen gibt („ich habe einen Mann im Ohr“); ehrenamtliche Chat-Moderatoren Malte und Christine – „Ehrenamtsfrauen, Ehrenamtsmänner“.
+- [Person] 1:20 – Kameramann: "ein ganz frischer Ehrenmann", zum ersten Mal an der Kamera (im Transkript Jurik/Yorick; Student, Grüße von Kommilitonen Joel und Steffen 3:17:30); Adam lobt ihn 3:02:26 als besser als bezahlte Kameraleute (frühere Pannen: Kamera fast kaputt, Pinkelpause nach zehn Minuten).
+- [Mechanik] 1:44 – Neue Orts-Mechanik: Zuschauer stimmen nicht nur für eine Stadt, sondern können "in Klammern" etwas dazuschreiben, was Adam dort machen oder wen er dabeihaben soll – diesmal "(Holländer)": der Zuschauer wurde eingeladen und ist Guide.
+- [Person] 2:00 – Holländer: erstmals vor der Kamera statt im Chat ("aufregend und anders"); Eltern aus den Niederlanden, er in Leverkusen geboren, spricht beide Sprachen; Gymnasiallehrer (Chat rät Fächer: Mathe & Physik, 11:45); wohnt seit ca. zehn Jahren in Düsseldorf.
+- [Fakt] 2:17 – Adam besitzt "genau eine SIM-Karte" (Witz); heute zweimal Telekom, Vodafone, O2.
+- [Ort] 4:16 – Start "tendenziell wie immer am Hauptbahnhof", dann Immermannstraße (Japan-Viertel).
+- [Fakt] 5:05 – Stadtsparkasse Düsseldorf hat einen Japan-Counter mit japanischen Schriftzeichen; Adam hat diesmal genug Geld abgehoben, weil er "die Kosten eines Streams immer unterschätzt" hat.
+- [Ort] 5:39 – Bubble-Tea-Laden (in Frankfurt seien die vor sechs Jahren alle eingegangen), immer voll; Treffen mit Julian (aus dem Solingen-Stream).
+- [Ort] 9:01 – Japanische Buchhandlung "Nippon"; 16:10 Düsseldorf hat die größte japanische Community Deutschlands, vielleicht Europas.
+- [Fakt] 9:50 – Adam rennt immer: hat gelesen, kleine und mittelgroße Menschen leben lange, wenn sie schnell rennen – „deswegen renne ich wie ein Gestörter durch Frankfurt“.
+- [Mechanik] 10:55 – Chat-Raten: welche Fächer unterrichtet der Holländer? Format "Fach & Fach", Adam sucht mit Strg+F; Gewinner bekommt "die japanische Buchhandlung komplett" (Witz).
+- [Gag] 14:46 – Frage, ob er Schüler schon mal rausgeworfen hat: „das dürfen wir nicht mehr, die Regeln haben sich verschärft“; Nachsitzen gibt es nicht mehr.
+- [Fakt] 15:35 – Düsseldorfer Fußgängerampeln haben ein gelbes Licht als Warnung vor Rot – „noch nie gesehen in meinem Leben“.
+- [Gag] 16:33 – Kamera putzen im Regen: „ich kriege einen Putzfimmel“; 1:11:17 Kamera mit Taschentüchern putzen „wie kein Zweiter“.
+- [Ort] 17:48 – Asia-Supermarkt: Verkäuferin ruft erst den Chef an, Drehgenehmigung; tausend Sorten Instantnudeln; Chat-Wünsche: Spardose, Winkekatze.
+- [Gag] 29:59 – Japanisches KitKat (4,95): „wir haben extra KitKat aus Japan einfliegen lassen“.
+- [Gag] 30:28 – Adam stellt sich japanische Werbung vor und will das Video mit Regenbögen nachbearbeiten.
+- [Fakt] 33:18 – Kaufkriterium: alles muss leicht sein (Gewicht im Rucksack); Super-Mario-Süßigkeit, Schoko-Pilze, Hello-Kitty-Nudeln.
+- [Gag] 34:37 – Umsatzsteuer-/Geschäftskunden-Gag beim Süßigkeitenkauf; Kassenbon mit 19 % (43:46).
+- [Gag] 36:01 – Japanische DIY-Bastel-Süßigkeit (Mini-Sushi/Pizza aus Pulver, Wasser, Pipette): niemand versteht die Anleitung; Chat findet über den QR-Code eine englische Anleitung (49:04) – „ihr seid unsere Rettung“; QR-Code-Running-Gag.
+- [Fakt] 39:32 – Tipp: Google-Übersetzer-App mit Kamera für japanische Schrift.
+- [Fakt] 42:44 – Adam will seine übrigen südafrikanischen Rand loswerden.
+- [Fakt] 44:36 – Gerstengetränk schmeckt wie Kaffee: „das mag ich nicht“ (Adam mag keinen Kaffee, auch 2:31:26).
+- [Person] 44:52 – Martin (aus Ravensburg-Stream dazugekommen) – Adam will seinen Namen nicht mit dem Geschmack verknüpfen.
+- [Fakt] 45:52 – Adam: „ich bin kerngesund“, seine Blutwerte seien laut Hausärztin überdurchschnittlich gut.
+- [Mechanik] 55:00 – 196 Zuschauer ("Party People"), über 200 (55:07, 210 bei 2:11:14, 117 bei 2:02:20 laut Transkript).
+- [Mechanik] 55:58 – Für jede Spende muss der Holländer einen Schluck des ekligen Getränks trinken.
+- [Gag] 56:31 – Stream-Titel kurz scherzhaft auf "Tokio/Korea" geändert, wieder entfernt.
+- [Mechanik] 56:47 – Konzepterklärung: jeden Donnerstag dort, wohin die Spender ihn schicken, auch ins Ausland, wenn das Minimum erreicht ist; alles live auf der Homepage.
+- [Mechanik] 59:15 – Spenden: je 3,33 € für einen Ort "irgendwas mit Holger K." ("3,33 Cent pro Minute"), 2,50 € für "das Gekaufte zusammenbauen in FFM", Idee "großer Lego-Abend".
+- [Mechanik] 1:00:19 – "Alter-Spende": Spenden, bei denen Adam "Alter!" sagen muss – Definition wird diskutiert („manchmal sind zwei Euro viel“); 3:03:37 er sieht nur "alter alter alter alter".
+- [Mechanik] 1:01:21 – Hugo spendet 15 €; Spenden für "Nürnberg mit Mister Monster Jam" (4 €, 11,11 €, 2,22 € von Mabuse …) – wird zum Siegerort.
+- [Fakt] 1:03:58 – In Saarbrücken wurde eine Excel-Tabelle (Spendenliste) gemacht; Einblendungen kommen beim Schnitt dazu.
+- [Gag] 1:06:38 – „wenn wir über Los ziehen, spendet er 2000 Euro“ (Monopoly-Gag).
+- [Gag] 1:07:10 – Hebt eine verlorene Hotelkarte auf, statt sie liegen zu lassen ("Umweltverschmutzung").
+- [Fakt] 1:07:46 – Vodafone-100-GB-Aktion, die er auf allen Verträgen nutzt; 1:08:04 Witz: bei der Commerzbank 21.000 € Kredit für Streaming-Box mit Satellitenanbindung.
+- [Fakt] 1:09:02 – Adam hat Krav Maga gelernt (Chat fragt nach Selbstverteidigung).
+- [Ort] 1:12:00 – Beliebter Nudelladen (Takumi) überfüllt, Leute warten draußen; Laden sagt nein (1:14:46); später "Nudelhaus nachholen" (3:55:49).
+- [Mechanik] 1:15:09 – "Doppelmeister-Raterunde": drei "Geldpakete", Teilnahme per Spende (49 Cent bzw. 2 € pro Versuch), Zufallsgenerator-Skript, das Adam programmiert hat, zieht einen Namen; Aufgabe: japanische Schriftzeichen eines Ladens erraten; „Geldpaket ist mein Lieblingswort, ich habe zwei Jahre darauf gewartet, es zu benutzen“.
+- [Gag] 1:17:34 – Das letzte japanische Schriftzeichen "nennt man auch das WLAN-Zeichen, weil es guten Empfang signalisiert" (erfunden).
+- [Gag] 1:18:11 – „hier haben wir den Kölner Dom zu unserer Rechten“ (in Düsseldorf).
+- [Gag] 1:18:51 – Roter Knopf am Garagentor gedrückt – „bestimmt ein stiller Alarm für Polizei und Feuerwehr“.
+- [Ort] 1:20:26 – Kö (Königsallee) und Tunnel: „wir haben unseren eigenen Tunnel“.
+- [Ort] 1:21:56 – "Beste Pizza Düsseldorfs" als Ziel; Chat-Kritik: „die ganze Zeit nur am Fressen“.
+- [Fakt] [kein Gag] 1:22:55 – Langes Gespräch mit dem Lehrer über Schule, Helikopter-Eltern, Noten; Adam erzählt: Mutter ließ ihm viele Freiheiten, er ging ab der ersten Klasse allein zur Schule; am ersten Schultag wurde eine Schultüte improvisiert (Taschenlampe, Apfel); er war unsportlich, bekam in Sport aber für Anstrengung eine 2–3 (1:31:06); Deutschlehrerin-Anekdote mit "Unterm Rad" und Fußnoten-Ausgabe (1:32:55), Buch auf den Boden geworfen (1:55:44).
+- [Fakt] 1:36:22 – Hinweis auf ein Talkformat "Endlich Montag" auf YouTube, wo Bildungsthemen besser passen würden.
+- [Ort] 1:37:32 – Riesige Vodafone-Werbewand an der Kö-Bogen-II-Baustelle (Vodafone ist Düsseldorfer Unternehmen, 1:48:33; testet 5G in Düsseldorf).
+- [Gag] 1:38:06 – Schild ohne Schildfläche; 1:39:10 umgelegtes Baustellen-Tempo-Schild: Adam fantasiert, alle Passanten seien deshalb mit falscher Geschwindigkeit (10 km/h) durch die Fußgängerzone gegangen.
+- [Gag] 1:42:11 – Passanten-Erklärung: „ich bin jedes Mal in einer anderen Stadt, letzte Woche war ich tatsächlich in Kapstadt“; „das Konzept macht im Winter nicht ganz so viel Sinn“.
+- [Fakt] 1:43:00 – Adam ist "auf dem Dorf irgendwo in Norddeutschland" groß geworden, fuhr mit 16 zum ersten Mal U-Bahn und fand Großstädte "cool cool cool"; wohnt jetzt in Frankfurt.
+- [Ort] 1:45:05 – Leuchtende Bänke (wechseln die Farbe).
+- [Ort] 1:47:26 – Palmen bei Peek & Cloppenburg – „da kann ich so tun, als wäre ich in Kapstadt“.
+- [Ort] 1:48:48 – Neben dem Apple Store ist ein Tesla-Store: Adam wusste nicht, dass Tesla eigene Läden hat; Idee, ins Auto zu setzen und zu filmen, Laden schließt aber um 20 Uhr (1:51:58).
+- [Gag] 1:52:40 – Idee "versteckte Kamera" im Apple Store – verworfen, Store schließt.
+- [Gag] 1:54:08 – „hier kann man mit der Polizei noch Deutsch reden und muss nicht 200 Rand aushandeln“ (Rückbezug Kapstadt).
+- [Ort] 1:54:15 – Galeria Kaufhof an der Kö, Steigenberger-Hotel; 1:58:40 Ratinger Straße (Kneipenmeile).
+- [Fakt] 2:03:11 – Adam mag Kneipen und Discos nicht: zu laut, zu voll, zu teuer, zu verraucht; Anekdote Frankfurter Disco/Hochhaus mit drei Stunden Wartezeit.
+- [Mechanik] 2:04:16 – Es gibt eine SkylineTV-Telegram-Gruppe (Vorschläge kommen von dort oder aus dem Chat).
+- [Mechanik] 2:04:30 – "Stress": scharfes Düsseldorfer Kneipengetränk/Shot, laut Chat "das Stadtgetränk" (2:11:22); Zuschauer spenden, damit Adam Stress trinkt; Adam: „das Schlimmste, was ich jemals in meinem Leben getrunken habe“ (2:30:44); verzieht automatisch das Gesicht; „habt ihr Bananensaft? das ist mir lieber“ (2:25:23).
+- [Gag] 2:05:53 – Spende 3,33 €, die Sprachstudie nicht vorlesen wollte: Zungenbrecher „Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid“.
+- [Fakt] 2:08:39 – Adams Wunschlokal: draußen, aber überdacht, mit Stühlen und freundlichen Kellnerinnen – „ich liebe große Ansprüche“.
+- [Mechanik] 2:08:10 – Spende 5 € für Ort "Coco Loco Pizzeria" bzw. Pizza; Adam: warum schickt ihr immer Geld fürs Essen?; Pizza wird am Ende vergessen (3:21:17), er will sie nachholen, Foto auf Instagram als Beweis gegen PayPal-Käuferschutz-Anträge (3:54:09).
+- [Ort] 2:09:29 – Brauerei Kürzer in der Altstadt.
+- [Gag] 2:17:03 – Regenschirm nicht benutzt: „ich will halt lieber rumheulen, dass es regnet“.
+- [Gag] 2:19:13 – „es gibt nichts gegen trockene Party People“.
+- [Fakt] 2:19:35 – Musik in der Kneipe (Country) – YouTube-Algorithmus/GEMA würde den Stream sperren, deshalb draußen am Tisch.
+- [Gag] 2:20:14 – Zahlt mit Rand-Schein mit Nelson Mandela: „ich arbeite ja bei der Bundesbank, was viele nicht wissen“.
+- [Mechanik] 2:29:27 – Fernseher in der Kneipe (ZDF-HD-Krimi) als "Vorgeschmack" auf die Option "vier Stunden polnisches Fernsehen" (Adam würde dann in Polen bleiben).
+- [Gag] 2:31:16 – Chat-Vorschlag: jeden Neuen mit einem Bananen-Getränk begrüßen, nicht mit Stress.
+- [Fakt] 2:32:48 – Das geschenkte wasserabweisende T-Shirt: in Afrika wäre Wasserverbrauch das Problem gewesen.
+- [Mechanik] 2:34:25 – Ein großer Spender (Nick "Meister Proper"; "Lego"-Spender) schickt ein Geschenk in Geschenkpapier (mit SkylineTV-Logo, 2:45:43 „ist ja alles eine Familie“): Chat stimmt ab, ob klein oder groß zuerst geöffnet wird; drin Lego-Creator-Sets (Helikopter, Roboter 3-in-1). Adam hatte nie Lego als Kind (2:39:12).
+- [Mechanik] 2:40:38 – Anonymitäts-Trick: der Chat schreibt "1" oder "2" (sagen/nicht sagen, wer der Spender ist), damit der echte Spender nicht auffällt.
+- [Mechanik] 2:43:10 – Neue Ortsoption "Lego aufbauen in Krakau"; Tim schlägt einen 20–30-stündigen Stream vor, um den Lego-Millennium-Falcon aufzubauen.
+- [Fakt] 2:47:32 – Holländer hat eine 1 m hohe Lego-Saturn-V-Rakete im Wohnzimmer.
+- [Fakt] 2:49:56 – Hotel in Düsseldorf ab 95 €; Adam konnte bei einem Hotelportal einen Bonus (zehnte Nacht) einlösen.
+- [Mechanik] 2:50:23 – Ab 21 Uhr "Transaktionsverarbeitung": Abstimmung für nächsten Donnerstag; Spenden für Elmshorn (Schleswig-Holstein), Danzig, Lego in Krakau, Amsterdam "mit dem Kasten/Longboard" (3:45:07).
+- [Gag] 2:51:37 – Stress-Fläschchen zum Mitnehmen mit absurdem Karten-Text ("Wir werden Sie nicht strafrechtlich belangen, falls Sie diese Karte Ihren Freunden, Chefs, Postboten … zeigen").
+- [Fakt] 2:52:47 – Herkunft des Nicks/Insiders "Polizei gefordert/gefahren": in einem früheren Stream (famila-Parkplatz) beobachtete eine Frau Adam, rief die Polizei, die mit zwei Streifenwagen kam; Adam will die Frau ausfindig machen (3:14:13).
+- [Fakt] 2:54:05 – Großspender "Meister Proper" greift oft Ideen anderer Spender auf und legt drauf.
+- [Person] 3:04:16 – YouTuber "Sonstiges TV" schaut zu – „herzlich willkommen“; Grüße nach Stade.
+- [Mechanik] 3:05:41 – 100-€-Spenden; 3:07:35 Andi versucht Fake-Spende über 5000 € ("netter Versuch").
+- [Fakt] 3:06:06 – Adams "Lieblingsrolle momentan": der Bauer (Paul-Panzer-mäßig), er braucht noch Hosenträger.
+- [Gag] 3:09:38 – Zungenbrecher "Nürnberg mit Mister Monster Jam" – „jeder denkt, es ist einfach, aber probiert es mal aus“.
+- [Fakt] 3:11:10 – Kapstadt war teurer als das Minimum: Adam hat 100 € draufgelegt (Datenvolumen, Fahrten am Samstag); legt Kassenzettel als Ausgabennachweis offen.
+- [Fakt] 3:15:10 – Bestellt Apfelkorn: „ich bin so mädchenmäßig unterwegs“.
+- [Fakt] 3:15:53 – Kosten Internet: mehrere Handyverträge (u. a. Vodafone 20 GB); für Auslandsstreams kauft er lokale SIM-Karten (z. B. Österreich) und führt eine Excel-Tabelle.
+- [Gag] 3:18:51 – In Krakau fanden die Modems zwei Netze nicht – eine Woche später schickte Vodafone die Umfrage „Wie bewerten Sie Ihr Roaming-Erlebnis?“.
+- [Mechanik] 3:20:06 – Christa spendet 30 € mit Präfix "finanziert Japan-Viertel-Torte".
+- [Ort] 3:24:21 – Die Stress-Kneipe wird oft als "Mutprobe"/typisch Düsseldorf empfohlen, war aber fast leer.
+- [Person] 3:27:05 – Passant probiert das übrige Asia-Gerstengetränk, findet es gut („wie Cornflakes“), erzählt von seiner Musik.
+- [Fakt] 3:46:35 – In Buxtehude haben sie eine Sportart kennengelernt (Bälle aus dem Wasser holen), Chat findet sie super.
+- [Ort] 3:48:15 – Große Kirmes auf der anderen Rheinseite.
+- [Mechanik] 3:48:24 – Panne Abstimmung: eine PayPal-Session blieb lange offen; Regel: Transaktion muss innerhalb fünf Minuten abgeschlossen sein, danach sperrt das Formular; Abstimmung verlängert sich nach jeder Spende um fünf Minuten (3:49:32).
+- [Ort] 3:50:51 – Rheinturm mit Lichtzeitpegel (Lichtuhr): Adam entschlüsselt live die Anzeige (Stunden, Minuten, Sekunden in Zehner/Einer) – „ach so einfach ist das“.
+- [Gag] 3:53:47 – „zum Glück ist Kevin nicht vorbeigekommen – das ist die beste Botschaft des Abends“.
+- [Mechanik] 3:57:02 – Verabschiedung: „wir sehen uns nächsten Donnerstag … höchstwahrscheinlich in Nürnberg“.
+- [Idee] Spielmechanik: Ortsgebot mit "Klammer-Zusatz" (z. B. "Düsseldorf (Holländer)") – der Zusatz wird als Mitfahrer/Aufgabe im Level umgesetzt.
+- [Idee] Durchsage: „Achtung, gleich Rot!“ (gelbe Fußgängerampel Düsseldorf); „Blaukraut bleibt Blaukraut …“ als Zungenbrecher-Durchsage.
+- [Idee] Weltobjekt: Rheinturm-Lichtuhr, leuchtende Bänke, Tesla-Store neben Apple-Store, umgelegtes Tempo-Schild; Item "Stress"-Fläschchen (Bildschirm wackelt/rot); "Geldpaket"-Bonus aus der Raterunde.
+- [Idee] Chatzeilen: "ALTER ALTER ALTER", "Nürnberg mit Mister Monster Jam", "habt ihr Bananensaft?", "Geldpaket!".
+
+FERTIG: 5 Videos gelesen
