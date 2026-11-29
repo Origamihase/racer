@@ -1629,9 +1629,10 @@ export function planPark(opts = {}) {
   add('bin', x0 + 2.2, 0, -(uk + 13), FACE);
   add('bench', x0 + 1.4, 0, -(uk + 37), FACE);
   if (opts.people !== false) add(pick(rnd, ['mann_stand', 'frau_stand']), x0 + 8.2, 0, -(uk + 22), Math.PI / 2);
-  // Laternen am Streifen rechts (nicht vor dem Park) und links
-  for (const du of [30, 70, 160, 205, 240]) if (du < len - 4) add('lampModern', STREET.curbR + 0.45, top, -du, -Math.PI / 2);
-  for (const du of [50, 130, 215]) if (du < len - 4) add('lampModern', STREET.curbL - 0.45, top, -du, Math.PI / 2);
+  // Laternen am Streifen rechts (nicht vor dem Park) und links, nicht dort, wo sich der Gehweg am Ende einrundet
+  // (xxl/roadkit.js paveW)
+  for (const du of [30, 70, 160, 205, 240]) if (du < len - 10) add('lampModern', STREET.curbR + 0.45, top, -du, -Math.PI / 2);
+  for (const du of [50, 130, 215]) if (du < len - 10) add('lampModern', STREET.curbL - 0.45, top, -du, Math.PI / 2);
   // Bäume: rechts vor dem Park und hinter Kiosk und Wiese an der Flucht, dahinter eine lockere Reihe; links zwei Reihen
   const trees = ['parkTree', 'parkTree2'];
   for (let du = 26; du < u - pi.w / 2 - 4; du += 13) add(pick(rnd, trees), x0 + 3.5 + rnd(), 0, -du, rnd() * 6.28);

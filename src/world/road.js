@@ -123,6 +123,25 @@ function zonePatch(material, kind, uniforms, Z) {
         if (xxlW0 >= 0.0 && vXxlX > (${Z.wedgeSum.toFixed(3)} + xxlR(xxlW0)) * 0.5) discard;
         if (xxlW1 >= 0.0 && vXxlX > (${Z.wedgeSum.toFixed(3)} + xxlR(xxlW1)) * 0.5) discard;
       }`;
+      // Anteil des Bodens (xxl/ground.js blendGround): außen, an Anfang und Ende der Fahrbahn und an den Kanten zum
+      // Gebiet der Rampe läuft das Bankett in den Boden aus, wie die Bankette der Rampen (xxl/roadkit.js)
+      if (Z.verge) {
+        const keep = 1.4;
+        const fade = 12;
+        const R = ROAD.right;
+        const L = ONCOMING(ROAD.right);
+        frag += /* glsl */ `
+      float xxlG = max(clamp((vXxlX - ${(R + keep).toFixed(2)}) / ${(Z.verge - keep).toFixed(2)}, 0.0, 1.0), clamp((${(L - keep).toFixed(2)} - vXxlX) / ${(Z.verge - keep).toFixed(2)}, 0.0, 1.0));
+      xxlG = max(xxlG, 1.0 - smoothstep(0.0, ${fade.toFixed(1)}, min(vXxlD - uXxlClip.x, uXxlClip.y - vXxlD)));
+      if (vXxlX > ${R.toFixed(2)}) {
+        for (int i = 0; i < 2; i++) {
+          float w = i == 0 ? xxlW0 : xxlW1;
+          if (w < -${fade.toFixed(1)}) continue;
+          float across = smoothstep(0.0, 1.5, (${Z.wedgeSum.toFixed(3)} + xxlR(w)) * 0.5 - vXxlX);
+          xxlG = max(xxlG, (1.0 - across) * (w >= 0.0 ? 1.0 : 1.0 - smoothstep(0.0, ${fade.toFixed(1)}, -w)));
+        }
+      }`;
+      }
     } else if (kind === 'rail') {
       frag += /* glsl */ `
       if (vXxlX > ${ROAD.right.toFixed(2)} && ((xxlW0 >= 0.0 && xxlW0 < ${Z.railGap.toFixed(2)}) || (xxlW1 >= 0.0 && xxlW1 < ${Z.railGap.toFixed(2)}))) discard;`;
@@ -290,7 +309,7 @@ export class Road {
     this.group.add(delin);
     this.zoneU = { uXxlJ: { value: new THREE.Vector4(1e6, 0, 1e6, 0) }, uXxlClip: { value: new THREE.Vector2(-1e6, 1e6) }, uXxlBr: { value: Array.from({ length: BR_SLOTS / 2 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) } };
     zonePatch(this.roadMat, 'road', this.zoneU, opts.zone);
-    zonePatch(this.grassMat, 'verge', this.zoneU, opts.zone);
+    zonePatch(this.grassMat, 'verge', this.zoneU, opts.zone && { ...opts.zone, verge: opts.verge });
     for (const m of [this.railMat, postMat, whiteMat, blackMat, reflMat]) zonePatch(m, 'rail', this.zoneU, opts.zone);
     this.posts.customDepthMaterial = zoneDepth(this.zoneU, opts.zone);
 

@@ -469,7 +469,7 @@ export class Junctions {
     signPanel(g, solid, this.signMats[1], EDGE_SIGN_X, z(fs - END_SIGN_D), 1.5);
     // dahinter die Wendeschleife zur Gegenfahrbahn
     const asph = new GeoBuf();
-    const grass = new GeoBuf();
+    const grass = new GeoBuf({ ground: true });
     turnLoopInto(asph, grass, marks, s1, 1, s1);
     this.addMesh(g, asph, mats.asphaltUnder, false);
     this.addMesh(g, grass, mats.grass, false);
@@ -496,7 +496,7 @@ export class Junctions {
     signPanel(g, solid, this.signMats[0], EDGE_SIGN_X, -(ms + BEGIN_SIGN_U - s0), 1.5);
     // davor die Wendeschleife von der Gegenfahrbahn
     const asph = new GeoBuf();
-    const grass = new GeoBuf();
+    const grass = new GeoBuf({ ground: true });
     const marks = new GeoBuf({ mark: true, uv: false });
     turnLoopInto(asph, grass, marks, s0, -1, s0);
     this.addMesh(g, asph, mats.asphaltUnder, false);

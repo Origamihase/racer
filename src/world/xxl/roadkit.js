@@ -14,7 +14,7 @@ import { J, BETA, R as rampR, taperLen } from '../../game/trip.js';
 import { GRASS_RGB, ROAD, asphaltBase, guardrailTexture } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
 import { ASPHALT, wetAsphalt } from '../road.js';
-import { LAYER, meadowTexture } from './ground.js';
+import { LAYER, blendGround, meadowTexture } from './ground.js';
 import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
 import { places } from '../../map/graph.js';
@@ -28,6 +28,8 @@ import { fieldTexture, FIELD_V } from './fieldtex.js';
 export const AB_EDGE = 10.5; // Asphaltrand der Autobahn (ROAD.right)
 export const AB_RAIL = 11.05; // Schutzplanke der Autobahn (ROAD.right + 0.55)
 export const VERGE = 3.5; // gemähter Grünstreifen neben dem Asphalt (auch an der Autobahn, siehe Road flat)
+const VERGE_KEEP = 1.4; // so weit behält das Bankett seinen Ton, dann läuft es bis zur Außenkante in den Boden aus
+const VERGE_FADE = 12; // über so viele Meter blendet es an einem freien Abschnittsende aus
 const EXIT_T = 60; // so lang wird aus dem Standstreifen die Rampe (und am Ende der Auffahrt umgekehrt)
 
 /**
@@ -48,6 +50,9 @@ const SHOULDER = { aL: 7.8, aR: AB_EDGE, eL: 7.65, eR: 10.25, ewL: 0.3, ewR: 0.2
 // Laternen und Menschen darauf stehen: Bordstein w mit runder Kante (bevel), Pflasterstreifen bis strip, Plattenweg
 // bis pave (dort beginnt die Häuserflucht). garden: Vorgärten dahinter, nur wo noch Platzhalterhäuser stehen.
 export const KERB = { h: STREET.top, w: STREET.kerb, bevel: 0.035, strip: STREET.strip, pave: STREET.pave, garden: 2.4 };
+const PAVE_ROUND = KERB.pave - KERB.w; // Halbmesser, mit dem sich der Gehweg an einem Ortsende zum Bordstein einrundet
+/** Nachbar q hat Bordstein und Gehweg (dort gehen sie ohne Ende weiter). */
+const kerbedNb = (q) => !!q && q.kind !== 'ab' && !!VIS[q.profile].kerb;
 const RAIL_OUT = 0.45; // Planke so weit neben dem Asphaltrand
 
 // --- Stummel: einmündende kleine Straße links --------------------------------------------------------------------
@@ -372,7 +377,8 @@ export class RoadMaterials {
     this.mark2 = markMaterial(LAYER.mark2);
     // Bankette der XXL-Straßen: die Wiese des Bodens, eine Spur dunkler
     this.grassTex = meadowTexture(GRASS_RGB.map((c) => Math.round(c * 0.93)), 9);
-    this.grass = W.lambert({ map: this.grassTex, ...LAYER.verge });
+    // am Außenrand und an den Enden geht es in den Boden über (aGround, siehe buildPiece)
+    this.grass = blendGround(W.lambert({ map: this.grassTex, ...LAYER.verge }), 'vGround', true);
     this.railTex = guardrailTexture();
     this.rail = W.std({ map: this.railTex, metalness: 0.75, roughness: 0.38, envMapIntensity: 0.9, side: THREE.DoubleSide });
     // Gehweg der Orte: matt und in den Farben des Stadtbaukastens, wie dessen Plätze (auch im Regen)
@@ -423,6 +429,7 @@ export class GeoBuf {
     this.nrm = [];
     this.uv = opts.uv === false ? null : [];
     this.col = opts.color ? [] : null;
+    this.gnd = opts.ground ? [] : null; // Anteil des Bodens je Ecke (Bankette, siehe blendGround)
     this.mark = opts.mark ? [] : null;
     this.mark2 = opts.mark ? [] : null;
     this.idx = [];
@@ -430,10 +437,11 @@ export class GeoBuf {
   get count() {
     return this.pos.length / 3;
   }
-  vert(x, y, z, nx, ny, nz, u = 0, v = 0) {
+  vert(x, y, z, nx, ny, nz, u = 0, v = 0, gnd = 0) {
     this.pos.push(x, y, z);
     this.nrm.push(nx, ny, nz);
     if (this.uv) this.uv.push(u, v);
+    if (this.gnd) this.gnd.push(gnd);
     return this.pos.length / 3 - 1;
   }
   color(r, g, b) {
@@ -457,6 +465,7 @@ export class GeoBuf {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nrm, 3));
     if (this.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     if (this.col) g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    if (this.gnd) g.setAttribute('aGround', new THREE.Float32BufferAttribute(this.gnd, 1));
     if (this.mark) {
       g.setAttribute('aMark', new THREE.Float32BufferAttribute(this.mark, 4));
       g.setAttribute('aMark2', new THREE.Float32BufferAttribute(this.mark2, 2));
@@ -534,6 +543,13 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   // Einfahrt des Ladeparks (charge.js): der Bordstein rechts ist dort abgesenkt, mit Übergängen davor und dahinter
   const dw = chargeOf(sec)?.drive ?? null;
   if (dw) extra.push(dw.s0 - dw.ramp, dw.s0, dw.s1, dw.s1 + dw.ramp);
+  // gerundete Gehwegenden (Ortsenden, siehe paveW)
+  if (VIS[sec.profile].kerb) {
+    for (const k of [0.04, 0.1, 0.18, 0.28, 0.4, 0.55, 0.75]) {
+      if (!kerbedNb(prev)) extra.push(sec.s0 + k * PAVE_ROUND);
+      if (!kerbedNb(next)) extra.push(sec.s1 - k * PAVE_ROUND);
+    }
+  }
   // Brücken (bridgeplan.js): dort liegen statt der Bankette die Kappen
   const cuts = sec.kind === 'stadt' ? [] : bridgeCuts(sec);
   for (const [c0, c1] of cuts) extra.push(c0, c0 + 0.01, c1 - 0.01, c1);
@@ -548,7 +564,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
   const Z = ss.map((s) => -(s - sRef));
   const asph = new GeoBuf();
   const under = new GeoBuf();
-  const grass = new GeoBuf();
+  const grass = new GeoBuf({ ground: true });
   const marks = new GeoBuf({ mark: true, uv: false });
   const rails = new GeoBuf();
   const solid = new GeoBuf({ color: true, uv: false });
@@ -659,32 +675,51 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
 
   // --- Bankette ----------------------------------------------------------------------------------------------------
   if (X[0].verge > 0) {
-    const strip = (l, r, on = null) => {
-      let prevPair = null;
+    // Außen läuft das Bankett in den Boden aus (aGround 1), ebenso an einem Abschnittsende, hinter dem kein Bankett
+    // weitergeht (Ort mit Gehweg, Autobahn: deren Bankett blendet selbst aus, road.js) – sonst stünde dort eine Kante
+    const ends = (q) => !q || q.kind === 'ab' || !(VIS[q.profile].verge > 0);
+    const endA = ends(prev);
+    const endB = ends(next);
+    const fade = (s) => {
+      const d = Math.min(endA ? s - sec.s0 : 1e9, endB ? sec.s1 - s : 1e9) / VERGE_FADE;
+      const t = Math.max(0, Math.min(1, d));
+      return 1 - t * t * (3 - 2 * t);
+    };
+    // in: Kante am Asphalt, out: Außenkante; dazwischen eine Reihe, bis zu der das Bankett seinen Ton behält
+    const strip = (side, inner, outer, on) => {
+      let prev3 = null;
       for (let i = 0; i < n; i++) {
-        const xl = l(i);
-        const xr = r(i);
-        if (!(xr > xl + 0.01) || (on && !on(i))) {
-          prevPair = null;
+        const xi = inner(i);
+        const xo = outer(i);
+        if (!(side * (xo - xi) > 0.01) || !on(i)) {
+          prev3 = null;
           continue;
         }
+        const xm = xi + side * Math.min(VERGE_KEEP, side * (xo - xi) * 0.4);
         const v = (ss[i] - gBase) / 7;
-        const pair = [grass.vert(xl, 0, Z[i], 0, 1, 0, (xl - O[i]) / 7, v), grass.vert(xr, 0, Z[i], 0, 1, 0, (xr - O[i]) / 7, v)];
-        if (prevPair) grass.quad(prevPair[0], prevPair[1], pair[1], pair[0]);
-        prevPair = pair;
+        const f = fade(ss[i]);
+        const row = [[xi, f], [xm, f], [xo, 1]].map(([x, gnd]) => grass.vert(x, 0, Z[i], 0, 1, 0, (x - O[i]) / 7, v, gnd));
+        if (prev3) for (let k = 0; k < 2; k++) upQuad(grass, prev3[k], prev3[k + 1], row[k + 1], row[k]);
+        prev3 = row;
       }
     };
     // rechts
-    strip((i) => X[i].aR + O[i] - 0.02, (i) => X[i].aR + O[i] + X[i].verge, (i) => !onBridge(ss[i]));
+    strip(1, (i) => X[i].aR + O[i] - 0.02, (i) => X[i].aR + O[i] + X[i].verge, (i) => !onBridge(ss[i]));
     // links (im Bogen nur bis zur Winkelhalbierenden des Keils)
-    strip((i) => (inCurve ? Math.max(X[i].aL + O[i] - X[i].verge, wedge(ss[i])) : X[i].aL - X[i].verge), (i) => X[i].aL + O[i] + 0.02, (i) => X[i].vergeL && !onBridge(ss[i]));
+    strip(-1, (i) => X[i].aL + O[i] + 0.02, (i) => (inCurve ? Math.max(X[i].aL + O[i] - X[i].verge, wedge(ss[i])) : X[i].aL - X[i].verge), (i) => X[i].vergeL && !onBridge(ss[i]));
   }
 
   // --- Gehweg und Bordstein (Ortsdurchfahrt) ---------------------------------------------------------------------
   if (X[0].kerb) {
     // Bordstein und Gehweg steigen an den Ortsenden auf 4 m aus dem Boden (zwischen zwei Ortsstücken nicht)
-    const kerbed = (q) => !!q && q.kind !== 'ab' && !!VIS[q.profile].kerb;
+    const kerbed = kerbedNb;
     const rise = (s) => KERB.h * Math.max(0, Math.min(1, kerbed(prev) ? 1 : (s - sec.s0) / 4, kerbed(next) ? 1 : (sec.s1 - s) / 4));
+    // dort endet auch der Gehweg nicht mit einem geraden Schnitt in der Wiese: er rundet sich zum Bordstein hin ein
+    const paveW = (s) => {
+      const d = Math.min(kerbed(prev) ? 1e9 : s - sec.s0, kerbed(next) ? 1e9 : sec.s1 - s);
+      const t = 1 - Math.max(0, Math.min(1, d / PAVE_ROUND));
+      return KERB.w + (KERB.pave - KERB.w) * Math.sqrt(1 - t * t);
+    };
     const wide = !!sq && kitTown(sec);
     // Platten quer: gezählt ab dem Rand des Pflasterstreifens der ungeweiteten Straße, so bleiben sie am Brunnenplatz
     // gerade liegen, wo der Bordstein schräg läuft
@@ -699,10 +734,11 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         const x0 = edge; // Bordsteinkante zur Fahrbahn
         const xb = edge + side * bv;
         const x1 = edge + side * KERB.w; // Bordstein oben
-        const x2 = edge + side * KERB.strip; // Pflasterstreifen außen
+        const pw = paveW(s);
+        const x2 = edge + side * Math.min(KERB.strip, pw); // Pflasterstreifen außen
         // Plattenweg außen: die Häuserflucht. Am Brunnenplatz eines Orts aus dem Stadtbaukasten reicht er links über
         // den ganzen Platz bis zur zurückgesetzten Flucht (dort stehen dessen Häuser, kit/layout.js planTown island)
-        const x3 = wide && side < 0 && s >= sq.s0 && s <= sq.s1 ? sq.aL - KERB.pave : edge + side * KERB.pave;
+        const x3 = wide && side < 0 && s >= sq.s0 && s <= sq.s1 ? sq.aL - KERB.pave : edge + side * pw;
         const z = Z[i];
         // Bordstein: Stirn, runde Kante und Oberseite (vertex-farbig), Pflasterstreifen, Plattenweg, Außenkante
         const row = {
@@ -738,8 +774,8 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
       let prevPair = null;
       for (let i = 0; i < n; i++) {
         const edge = side < 0 ? X[i].aL : X[i].aR;
-        const xa = edge + side * (KERB.pave - 0.02);
-        const xb = edge + side * (KERB.pave + KERB.garden);
+        const xa = edge + side * (paveW(ss[i]) - 0.02);
+        const xb = xa + side * (KERB.garden + 0.02);
         const l = Math.min(xa, xb);
         const r = Math.max(xa, xb);
         const v = (ss[i] - gBase) / 7;

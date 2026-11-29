@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { Trip, J, R as rampR, dR as rampSlope } from '../../game/trip.js';
 import { hashString, mulberry32 } from '../../util.js';
 import { FramePool } from './frames.js';
-import { Ground, LAYER, HOLES } from './ground.js';
+import { Ground, LAYER, HOLES, blendGround } from './ground.js';
 import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H, crossSection, curveShift, linShift, stubOf } from './roadkit.js';
 import { Towns } from './towns.js';
 import { Bridges, bridgesOf, inWater } from './bridges.js';
@@ -66,6 +66,8 @@ export class XxlWorld {
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt
     scenery.gantryTexts = (s) => this.gantryTexts(s);
     this.ground = new Ground(this.root);
+    // das Bankett der Autobahn läuft in den Boden aus (Anteil xxlG aus road.js zonePatch)
+    blendGround(road.grassMat, 'xxlG');
     this.frames = new FramePool(this.root);
     this.frames.onRelease = (v) => {
       if (v.props) v.props.fill([], 0);
