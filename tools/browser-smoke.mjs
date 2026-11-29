@@ -166,6 +166,9 @@ try {
   const vorher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   pruefe(vorher.pending && vorher.pending.tab, 'Zwischenstand ohne Kennung des Tabs');
   const stand = (pg) => pg.evaluate(() => ({ state: __MA.state, over: __MA.game.over && __MA.game.over.reason, running: __MA.game.running, paused: __MA.paused, pending: __MA.save.pending && __MA.save.pending.tab, ls: (JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending || {}).tab }));
+  // der erste Tab hält seine Bilder an (__MA.frozen), sonst teilen sich zwei Spiele die Software-Grafik der CI und der
+  // zweite lädt minutenlang; was hier geprüft wird, hängt nicht an Bildern: Der Spielstand und sein storage-Ereignis
+  await page.evaluate(() => (__MA.frozen = true));
   const page2 = await page.context().newPage();
   page2.on('pageerror', (e) => fehler.push(`Seitenfehler (2. Tab): ${e.message}`));
   // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
@@ -190,7 +193,8 @@ try {
     throw new Error(`${e.message.split('\n')[0]} · 1. Tab ${JSON.stringify(await stand(page))} · 2. Tab ${JSON.stringify(await stand(page2))}`);
   });
   const erst = await page.evaluate(() => ({ money: __MA.game.over.money, wallet: __MA.save.wallet, runs: __MA.save.stats.runs }));
-  const nachher = await page2.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  // (gelesen im ersten Tab, der gebucht hat: Andere Tabs sehen localStorage erst etwas später)
+  const nachher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   pruefe(Math.abs(nachher.wallet - Math.round((vorher.wallet + erst.money) * 100) / 100) < 0.011 && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht: vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
   pruefe(nachher.pending && nachher.pending.tab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt');
   await page2.close();
