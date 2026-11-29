@@ -1,0 +1,333 @@
+# Befunde Paket 26
+
+## LIVE-Aufzeichnung | Darmstadt | 20.4.17 (Sjnbu_zuts4, 2017-04-22, video, 3:55:12)
+https://youtu.be/Sjnbu_zuts4
+Kurzinhalt: Donnerstags-Stream in Darmstadt mit den Gästen/Guides Patrick (Mathe-Master, Informatiker) und seiner Schwester Katrin (Industriekauffrau-Azubi). Während des Streams knackt der Kanal die 1000 Abonnenten; gefeiert wird mit Knallerbsen, Wunderkerzen und zwei Silvesterraketen. Dazu Eis-Desaster, Pappkarton-Haufen vor "Blue Velvet", Hund-Kunststück-Challenge, Uni-Klavier, Automaten im Café Chaos, Kicker-Jackpot-Spiel und Abwasch-Tutorial in Patricks WG.
+- [Gag] 0:02 – Begrüßung: „hallo Party People willkommen heute in Darmstadt“ (Standard-Eröffnung, Highlights hören es als „hallo war die bibel“)
+- [Fakt] 0:10 – Adam erinnert an letztes Mal: zwei Stunden geschlafen, Stream trotzdem gelobt; heute sehr gestresst, „muss erstmal mental reinkommen“
+- [Gag] 0:27 – „hey hast du Lust geil zu sein“ – „natürlich“ (Begrüßung der Gäste)
+- [Mechanik] 0:50 – Städtegebot: 35 € für Darmstadt war billiger als 25 € für Dresden(?); Adam freut sich, wenn sich Leute „gegenseitig triezen“
+- [Mechanik] 0:58 – 1-€-Gebote (z. B. für Bochum, Goslar, Hannover); Gebote bis 21 Uhr; man kann „immer um einen Cent erhöhen“
+- [Person] 1:08 – „Herbert G.“ (Zuschauer, spendet öfter „aus Spaß“ für Orte, in denen er gar nicht wohnt; 10:12)
+- [Mechanik] 1:16 – Letzter Stream, in dem nur PayPal geht; ab nächster Woche auch Sofortüberweisung über neue Homepage
+- [Gag] 1:32 – „nächste Woche steigen die ganzen Medienkonzerne ein … sichert euch Schnäppchen heute beim Städtegebot“
+- [Ort] 1:46 – Fahrt mit der Straßenbahn vom Hauptbahnhof Richtung Stadtmitte; Ticket-Frage aus dem Chat (Adam hat keins vorbereitet)
+- [Ort] 3:49 – Hinter dem Hauptbahnhof: Kontrollzentrum der ESA („Gebäude mit europäischen Flaggen“)
+- [Fakt] 4:38 – Darmstadt = „leichte Anreise“, Adam ist am gleichen Abend wieder zu Hause (Frankfurt); 34:56 – mit der S-Bahn ca. 20 Min, Eurocity ca. 15 Min
+- [Fakt] 5:09 – Bei 1-€-Geboten kommen nach PayPal-Gebühren nur ca. 40 Cent an („ist keine Beschwerde“)
+- [Gag] 5:24 – Frankfurt 22 Uhr: „du berührst einen noch nicht mal und der dann immer: kein Stress, kein Stress“
+- [Person] 5:48 – Team: Regie CF (am Telefon/Skype), Kamera Tom, Schnitt: Wasted Time Factory, Sprecher Johannes Lemon
+- [Person] 6:25 – Zuschauer „videomx“ (Darmstädter, heute in Berlin); 1:47:07 erneut
+- [Gag] 7:38 – Adams „Kundin“, die bei TeamViewer-Installation im Windows-Dialog auf „Nein“ klickt
+- [Gag] 8:03 – Gerücht, Adam stelle SkylineTV hinter eine Paywall – „da ist nichts dran“
+- [Mechanik] 8:29 – Gebot von „bittersweet“ (bitter Suet) für „Reihen bei Sinsheim“ – es wird geprüft, ob das eine echte Gegend ist
+- [Person] 9:49 – „Holga K. Grünemeier“: 26 € für Bad Kreuznach; später gewinnt Katrin mit 38 € für Bad Kreuznach (2:26:00)
+- [Fakt] 9:26 – Adam braucht Kopfhörer, weil die Regie ständig Störgeräusche hat
+- [Gag] 10:35 – Im Rucksack stecken Stöcke (für die 1000-Abo-Feier, eigentlich zwei Raketen); eine Frau sagt, er treffe ständig Leute damit; ein Stock brach ab, als er gegen jemanden rannte – „Achtung Schwertransport“ (11:49)
+- [Fakt] 11:13 – In Darmstadt gibt es keine Schließfächer (deshalb alles im Rucksack)
+- [Person] 11:21 – Chatterin „Elten“ (Ostergeld); 1:24:29 warnt, Adam werde sonst krank
+- [Ort] 12:30 – Luisenplatz mit Monument „Langer Lui“ („Louis W.“)
+- [Gag] 13:10 – Adam hat Böller und Knalldinger dabei; hoffte, wieder „eine Eisschale“ zu finden, die man beschädigen kann
+- [Gag] 13:28 – Chat fordert Verdauungswitze / Wortspiele mit „Darmstadt“ (später „Darmstadion“, 2:46:11)
+- [Fakt] 14:22 – Frage nach dem Sinn des Kanals: „wir machen eigentlich das, was andere Youtuber auch machen: einfach Livestream, und dann labern wir Unfug“
+- [Ort] 14:40 – „Café Chaos“ als Ziel (Automatenmuseum, siehe 2:41:55)
+- [Mechanik] 14:54 – Gebot 35 € für „Kuhschnappel bei Chemnitz“; Adam prüft vorher LTE; Dorf mit „Bahnhof, drei vier Häusern und LTE“ wäre ok
+- [Gag] 16:03 – Passant empfiehlt „den Pakistaner“: „beste Kopfhörer, beste Qualität, sind nach zwei Tagen kaputt“, „jeder Tag kostet 1 €“ – wird zum Running Gag des Abends („der Pakistani“)
+- [Fakt] 16:50 – Abostand 992 → Ziel 1000 Abonnenten
+- [Gag] 17:48 – Chat: in den Apple Store gehen; Adam spottet über „dekadente Beats by Dr. Dre“
+- [Gag] 18:33 – Chatter „Quantum Greek“: wenn man denkt, es wird voll asi, entlockt Adam den Leuten noch normale Sätze
+- [Fakt] 19:58 – „nach SkylineTV-Budget“: 1-€-Laden, da hat Adam weniger schlechtes Gewissen
+- [Gag] 20:41 – Patricks Masterarbeit-Titel über drei Zeilen; Adam: mehr Punkte, je länger der Titel
+- [Gag] 21:41 – Wohnhäuser mitten in der Innenstadt „wie in China“, Leute weigern sich vor dem Bulldozer
+- [Gag] 22:09 – Spielhaus aus Plastik (Kinder-Spielhaus vor einem Laden): Adam schiebt es, fragt Kinder „macht es Spaß hier zu wohnen“, quetscht sich rein („ich hör immer zu wenig auf die Leute, wenn die sagen geh da nicht rein“)
+- [Ort] 25:44 – Darmstadt-Alleinstellungsmerkmale laut Patrick: Hochzeitsturm („Fingerturm“), Gebäude in der Mitte, Fußballclub SV Darmstadt 98
+- [Ort] 26:37 – Elektronikmarkt (Saturn) – drei Stockwerke; Adam kauft Kopfhörer mit Mikro für 25 €
+- [Gag] 30:14 – Telefonat mit der Regie: „du bist voll laut – nein du machst leiser“; Adam hat jetzt vier Kopfhörer und weiß nicht, welches wohin gehört
+- [Gag] 30:44 – Eis-Kauf: Adam bestellt Joghurt und Himmelblau („Schlumpfeis“) in der Waffel, 3,80 €; „zwei Kugeln im Livestream gar nicht so einfach zu essen“; Katrin lehnt Eis ab („zu kalt“)
+- [Gag] 31:56 – Chatter „tschüss du Betrüger“ (Nutzername; später eigener Youtube-Kanal dieses Namens, 46:22)
+- [Gag] 35:31 – „Wie schmeckt Schlumpfeis?“ – „nach Schlumpf“; wenn es blau sein soll, müsse jemand seinen Bildschirm kalibrieren
+- [Mechanik] 36:46 – Wiederkehrende Idee: Vorlesung „stürmen“ (Audimax / Unikino 19:30 Uhr)
+- [Fakt] 37:44 – Vorschlag Katrin: einfach sagen „Skyline TV, was erwartet euch“
+- [Mechanik] 38:08 – Logo-Wettbewerb: Zuschauer haben Logovorschläge eingesandt; Video mit Entwürfen folgt (2:49:45 ausführlich), eine Woche für Feedback, kein Abstimmungstool, Adam entscheidet am Ende selbst; Logo für „Skyline TV Live“ getrennt von der regulären Show
+- [Fakt] 38:54 – Bonusmaterial zu einer Folge war für Februar angekündigt, „kommt bald“
+- [Fakt] 39:26 – Haarfarbe-Diskussion mit Katrin (rotbraun / dunkelbraun)
+- [Gag] 40:19 – „Lecktechnik“: Adam isst Eis in Häppchen, „absolut unerotisch“; Taschentücher „immer dabei für den Notfall“
+- [Mechanik] 40:44 – 1000 Abonnenten erreicht! Chat: „1000 Abonnenten – zünde!“; Feier soll mit Böllern stattfinden
+- [Gag] 41:48 – Anspielung auf München: Böller aus dem Eis starten (dort war der Böller „schon im Park mit eingebaut“)
+- [Gag] 44:06 – „darf man nicht wegschmeißen, weil Kinder in Afrika“ – wiederkehrendes Motiv: Adam kann es nicht leiden, wenn Essen weggeschmissen wird (1:38:22, 3:33:13)
+- [Person] 45:18 – „Tim“, der in Bochum Essen wegwarf → Shitstorm im Chat und auf Twitter
+- [Fakt] 45:54 – Auf Adams Handy: Super Mario Run, Ersatz-Streaming-App für 4,99 €
+- [Gag] 46:22 – Verabschiedungsformel: Adam stellt neue Variante vor, geklaut von seiner Mutter: „ja dann bleiben wir in Kontakt“ – „für sensiblere Menschen“ als „tschüss du Betrüger“; ab hier sagt er fast jedem Passanten „wir bleiben in Kontakt“ (1:01:03, 1:19:59, 1:26:32, 2:05:04, 2:29:29, 2:49:05, 3:29:03, 3:55:08)
+- [Gag] 50:03 – „ich bin ein Klecker“; beim Rasieren geschnitten, alles voller Blut
+- [Fakt] 51:06 – Mitgebracht: Brotdose und ein Teddy, den Adam für 5 € zugunsten einer AIDS-Stiftung am Hamburger Hauptbahnhof gekauft hat – soll an ein Kind verschenkt werden („das vier Sprachen spricht“)
+- [Fakt] 51:58 – Silvester-Reste: Wunderkerzen (10 Stück), „Smashing Stars“ (50 Teile), „Kobold Snapper“ (Knallerbsen, „ca. 50 Teile“, „Pacman-Verarsche, grün angelaufen“); Patrick zählt nach: genau 50
+- [Mechanik] 53:41 – Überbotene Gebote: Geld ist weg, Adam kann nicht den ganzen Abend Beträge zurückschicken – „sind ja Spenden“
+- [Gag] 55:24 – Adam ruft beim Feuerwerkshersteller an (Anrufbeantworter) und beschwert sich, dass auf der Packung „ca. 50 Teile“ steht, obwohl exakt 50 drin sind – „dann würde ich sagen bleiben wir in Kontakt und tschüss“ (auch Highlight)
+- [Gag] 56:03 – „Smashing Stars, so heißen normalerweise nur die Slotmachines in der Merkur-Spielothek, wo ich mein Geld verpfeffer“; Streichhölzer „von der Merkur-Spielothek“ (1:36:10)
+- [Gag] 56:51 – „ich bin so ein Streichholztyp“ – kriegt aber nichts angezündet; fragt Raucher nach Feuer (1:00:39)
+- [Fakt] 57:09 – ca. 95 Zuschauer bei der 1000-Abo-Feier; später 107 (1:18:49), 101 (1:35:54), 108 am Ende
+- [Gag] 58:02 – Fremder will „die Veranstaltung crashen“; Adam erinnert an Saarbrücken (Veranstaltung mit „sensiblem Thema“, [kein Gag])
+- [Gag] 1:01:39 – Knallerbsen- und Wunderkerzen-Verteilung an Kinder am Platz: „heute ist Verkauf“, „kauf dir mal ein Eis davon“; Kinder nehmen alles mit; Adam bekommt Angst vor den Kindern, „wir müssen sie abhängen“ (1:14:30); später Paranoia „rufen Sie die Polizei“ (1:26:56) [Achtung: Passanten/Kinder, nur neutral]
+- [Gag] 1:04:32 – Adam will den Knall in der Zusammenfassung „völlig übertrieben“ nachsynchronisieren
+- [Gag] 1:05:18 – „du verstehst das Prinzip dieses Kanals“
+- [Gag] 1:06:04 – Chat-Vorschlag: beim Pakistani Besen und Schaufel kaufen und alles auffegen
+- [Gag] 1:07:32 – Teddy-Taufe mit Chat-Namen: „Global Beam“, „Kits“, „Wasted Time Factory“, „Klaus“, „Hosenkaka“ („so heißt halt jemand im Chat“), „Rabenpoet“ → Kind nennt ihn „Wasser“ → „Wasserkuschel“; Teddy „spricht“ (Adam-Bauchrednerei: „ich bin hier mit meinen Homies am abhängen“)
+- [Fakt] 1:08:39 – Mikro-Technik: man spricht rein, sendet ohne Kabel an die Kamera; Ausschalten kostet 10 Sekunden, „in 10 Sekunden gehen viele Zuschauer verloren“
+- [Fakt] 1:12:51 – Regiemikrofon ist nur ein Handy mit Skype
+- [Person] 1:16:09 – „Unbekannter Teilnehmer Nummer eins“: Freund von Patrick, kam spontan dazu, nennt nie seinen Vornamen (3:54:01)
+- [Gag] 1:16:47 – Video aus der Hosentasche: Adam hat ein Loch in der linken Hosentasche „in HD sogar“
+- [Gag] 1:18:33 – Adam ruft Passanten zu: „ich habe 1000 Abonnenten!“ („alles alte Leute, die wissen nicht was da abgeht“); Megafon konnte er leider nicht mitnehmen
+- [Person] 1:19:23 – Kamerateam des HR (Hessischer Rundfunk) zufällig vor Ort: Adam bietet ein O-Ton an; Witz, sie dokumentieren sein „skrupelloses Format“; „sind leider nicht von RTL“
+- [Brunnen] 1:21:10 – „dein Eis läuft auf den Brunnen“ – Eis tropft in einen Brunnen am Platz
+- [Brunnen] 1:22:41 – Chat-Gebote: 5 € bzw. 10 €, wenn Adam in den Brunnen springt; „kein Trinkwasser“-Schild am Brunnen; Gebot 10 € für 0,3 l Brunnenwasser trinken (1:25:28) – Adam lehnt ab (sonst krank, „dann gibt's nächste Woche keinen Stream“), fragt stattdessen Passanten (1:26:16)
+- [Gag] 1:22:49 – „5 € ist immer so eine Grenze, wo ich sogar …“ [kein Gag: Holocaust-Erwähnung; in den Highlights zu „Existenz von Teflon, China, dem Mond und des Sandmännchens leugnen“ umgedichtet]
+- [Fakt] 1:24:38 – Bei einer früheren Tour war Adam „leicht angedetscht“ krank – „echt unangenehm“
+- [Mechanik] 1:27:46 – Challenge: 10 €, wenn Adam in 15 Minuten einen Hund findet, der Kunststücke vorführt; Adam: hat Hunden „echt viel Blödsinn“ beigebracht, Grundkunststück „bleib“
+- [Gag] 1:28:25 – „WC Damen“-Eingang; Frau davor sagt „ist zu“ – „Sie sehen aber gar nicht so aus wie eine Klofrau“
+- [Mechanik] 1:29:25 – Chat-Gebot 50 €, wenn Adam binnen einer Stunde ein sprechendes Kamel findet und mit ihm Schach spielt
+- [Fakt] 1:30:35 – „mein Lieblingssatz hier: Adam, wenn du scharfe Currywurst essen willst …“ (Chat-Empfehlung)
+- [Ort] 1:31:14 – Böllenfalltor („Böllerfalltor – haben sie aktuell umbenannt“), Galeria Kaufhof
+- [Ort] 1:32:26 – „Blue Velvet“ (Club/Laden) vor der Zeitarbeitsfirma: Papp-Karton-Haufen auf dem Gehweg; Adam leiht sich Pappe für ein Schild, will Jenga mit den Kartons spielen (1:33:09, Highlights: „der weltgrößte Jengaturm“)
+- [Mechanik] 1:34:05 – Gebot 5 € (später +15 €, dann 10 €), wenn Katrin das Schild bis Sendeende um den Hals trägt; Adam: „ich beteilige dich mit 3,33 €“ – „interner Verrechnungssatz“; Katrin lehnt ab; Patrick trägt es am Ende (3:51:44)
+- [Gag] 1:35:54 – „wir sind über 100 Zuschauer, dann gelten andere Regeln“
+- [Gag] 1:37:26 – Adam springt in den Pappkarton-Haufen; Ladenbesitzer kommt raus: „ich find's wirklich keinen Spaß hier, machen Sie bitte ordentlich“; Adam: „da bin ich Meister drin“ (1:39:40); Paranoia, Polizei werde gerufen, „wegen Sky TV ist mein Ruf in jeder deutschen Stadt ruiniert“ (1:42:01)
+- [Gag] 1:41:47 – Adam fragt den Chat nach Rechtslage: gehört Müll auf der Straße noch dem Eigentümer? „keine Rechtsabteilung“
+- [Ort] 1:43:08 – Gefundener „Pakistani“ = Handy-/Callshop mit Kopfhörern für 7 € („Sonderpreis“); Adam bereut den 25-€-Kauf; Schlange zu lang
+- [Mechanik] 1:44:26 – Regelmäßige Rubrik: Schilder analysieren (Grün-Orange = Bio, Garten, Heilpraktiker; Karotte als Semikolon, 22,5° geneigt; fehlendes Leerzeichen bei „einmal essen nie vergessen“)
+- [Mechanik] 1:45:51 – Standardfragen an Katrin: „Gibt es einen Ringtennisverein?“ – nein; „Gibt's hier Busse?“; „Gibt's ein Kolonialdenkmal?“; „Magst du gerne Äpfel?“ (3:49:12: nein, Birnen; Adam mag Granatapfel); „Farbe der Sparkasse“ – Katrin sagt „lila“ (1:47:07)
+- [Ort] 1:47:16 – Auto mit Absperrband rundum („Tatort“) – „so markiert man in Darmstadt einen eigenen Parkplatz“
+- [Ort] 1:48:02 – Herrengarten (Park), Universität, Amtsgericht (1:51:56)
+- [Gag] 1:49:46 – Ratespiel: 1 € für den, der errät, was Adam hinter der Ecke hervorholt (Antworten: Basketball, Banane, Sattel, Pappe, obdachloser Luftballon …); es ist ein Schild/Pappe einer Rechtsanwaltskanzlei – „okay okay okay“
+- [Fakt] 1:52:23 – 10 € entsprechen ca. 20 Minuten Stream (Datenkosten, abhängig von Full HD)
+- [Gag] 1:53:44 – Pizzakarton-Auswahl vor Studentenwohnheim: „willkommen bei Müll TV“; Zeugen-Jehova-Flyer als Option
+- [Mechanik] 1:55:05 – Werbefläche auf dem Pappschild kaufen: 10 Cent pro Quadratzentimeter, in zwei Farben (unbemalt oder schwarzer Edding), mit Widmung, Bezahlung über Streamtip
+- [Mechanik] 1:56:38 – Chat-Gebot: 30 €, wenn Adam einen Wangenkuss von einem Kerl bekommt, 15 € von einem Mädel (Anwesende zählen nicht); Ausrede-Idee: „ich bin vom Junggesellenabschied … oder das ist Satire“
+- [Mechanik] 1:57:14 – Gebot 37 € von „Blue Texon“ für „Ringtennis-Welthauptstadt Siegen“ – „wenn da kein Ringtennis ist, breche ich den Stream ab“
+- [Gag] 1:57:48 – „ich mache immer so einen Interviewer-Fehler: meine Fragen kann man mit Ja oder Nein beantworten“
+- [Ort] 1:58:14 – Spielplatz im Herrengarten (Klettergerüst als „sibirische Wespenspinne“/Elefant, Kettenkarussell); Gebot 5 €, wenn Adam sich am Kettenkarussell „drosselt“ – Adam lehnt ab, Leute sollen „vor Abspringen“ nicht schicken (2:05:30)
+- [Fakt] 1:59:15 – Sonnenuntergang in Darmstadt 20:27 Uhr (laut Chatter „Patrick“)
+- [Gag] 2:00:20 – Hunde-Challenge: Adam bringt einem fremden Hund „hoch“ (Hochspringen an der Hand) bei: „jawohl, ganz fein“; „Youtube findet sowas immer ganz lustig, wenn ich mit fremden Tieren operiere“; bekommt „Wangenkuss vom Hund“ (2:05:04), Chat-Debatte, ob es zählt
+- [Gag] 2:06:21 – Desinfektionstücher geliehen, „der Hund hatte echt ziemlich starke Karies“; „ich rieche als käme ich vom Damen-WC“
+- [Person] 2:06:49 – Chatter „Walnussknacker“: 5,74 €, damit sein Name auf die Pappe kommt; Schreibweise-Chaos („W-a-h-l“, „Nuss = Nintendo Update Server“, 2:11:30); Schild: „Walnussknacker – Skyline TV – 1000 Abos“ mit hässlichem Stern; Haus vom Nikolaus „in 3D“
+- [Gag] 2:07:28 – Eiswaffel verloren; Bitte an Zuschauer, die Aufzeichnung in 0,25-facher Geschwindigkeit zu prüfen (würde „nur 8 Stunden“ dauern); Ergebnis: im zweiten Anlauf auf dem Papphaufen verloren (2:13:42)
+- [Mechanik] 2:08:01 – Jackpot-Spiele: Adam hat die vorbereitete Tüte vergessen; ein Spiel (Kicker) wird gespielt, Jackpot steht bei 70 € (3:48:31)
+- [Ort] 2:12:42 – Uni-Gebäude mit Klavier im ersten Stock; Patrick spielt Klavier (u. a. Ludovico Einaudi, „Pirates“); Tanzgruppe im Raum wird kurz „vertrieben“; Stream geht offline („Ruhe bewahren, keine Panik“, 2:26:24)
+- [Gag] 2:13:16 – „Ramsamsam auf dem Klavier“, „vierhändig, achthändig“
+- [Fakt] 2:22:44 – Adresse: skylinetv.com/live (alte Homepage); Stream am Donnerstag um 18 Uhr
+- [Gag] 2:25:05 – Trick: Adam sammelt von Katrin Infos über Patrick (Narbe am Knie: „Sportunfall ohne Sport zu machen“)
+- [Gag] 2:30:06 – „das veröffentlichen wir in Skyline TV plus“
+- [Gag] 2:33:38 – Erste Rakete aus einem Mülleimer-Aschenbecher; Adam zählt auf, was alles verboten ist („erstens Knaller außerhalb von Silvester, zweitens auf Privatgrundstück, drittens aus einem Mülleimer, viertens – das war's“); danach Flucht: „oh das ist laut, wir müssen weg, das gibt Ärger … das war Satire“ (2:36:19)
+- [Mechanik] 2:34:47 – Neues Gebot 66,66 € von bittersweet für „Reihen bei Sinsheim“ → gewinnt (2:54:31; nachgetragen, kam 20:39 Uhr)
+- [Fakt] 2:39:55 – Adams Hotspot heißt „Zugverspätung_ist_okay“ (Passwort im Stream genannt); zu Hause heißt sein WLAN „Starbucks Kassel“; im Regionalexpress fand er „Murat 12 cm“; Hashtag-Idee #WLANHotspotNamen
+- [Fakt] 2:41:23 – Adam hat „ein Terabyte LTE-Datenvolumen“; Domains: Mailadresse bei skylinetv.com, „scar.tv“ war nicht verfügbar
+- [Ort] 2:41:55 – Café Chaos: Automatenmuseum mit historischen, echt befüllten Automaten (Hollandautomat, Feuerzeuge, Süßigkeiten); Adam zieht für 1 € spanische saure Gurken/„Pepinillos“ mit Datum „CAD 01 2017“
+- [Ort] 2:44:14 – Bayerischer Hof, Darmstadium (Kongresszentrum mit eingebauter alter Stadtmauer), Veranstaltung „Schnittstellen für Fenster und Fassade“
+- [Gag] 2:46:11 – „Darmstadion – Darm Stadion, ist das ein schöner Name?“
+- [Gag] 2:48:07 – Adam hält das Walnussknacker-Schild gegen die Scheibe des Darmstadiums, Leute drinnen sehen nichts; „das war das neueste Modell“
+- [Mechanik] 2:51:49 – Akku 10 %; Adam erwähnt den „komischen Dönermann ohne Steckdosen“
+- [Mechanik] 2:53:43 – 21 Uhr: Städtegebot endet; zunächst Bad Kreuznach (Katrin) angezeigt, dann korrigiert: Reihen bei Sinsheim (66,66 €, bittersweet)
+- [Ort] 2:56:24 – Kiosk „Oase“: Adam kauft Naschtüte, Cola-Fläschchen, Gummipilze (7 Stück), Airwaves-Kaugummis („bin nämlich starker Raucher“ – ironisch), 1,45 €; „Pilze sind wirklich der wahre Shit“
+- [Gag] 3:00:47 – Gäste sollen über Amöben reden; Adam erzählt traurige Pantoffeltierchen-Geschichte: „ich bin bekannt für lustige Geschichten, bei denen keiner lacht“
+- [Mechanik] 3:07:40 – Jackpot-Spiel: Adam fordert Pärchen zum Kicker heraus, Einsatz 60 € (dann 70 €) plus die Gurken; Gegner gewinnt nicht, Adam gewinnt; Vergleich mit „Schlag den Raab“; 1 Spiel 1 €, 4 Spiele 2 €
+- [Ort] 3:17:06 – Patricks WG (zwei Mitbewohnerinnen) 50 m vom Café Chaos; Balkon mit „wunderschönem Ausblick auf die Straße“
+- [Gag] 3:20:01 – 5 € fürs Abwaschen: „Tutorial: einfach abwaschen mit Adam“ – Parodie-Werbung für Spülmittel, Barcode vorgelesen, „Gerät Nummer 13 bei mir im McFit“, Chat weist auf vorhandene Spülmaschine hin („habt ihr mich verarscht?“), „dort war ich Tellerwäscher, bevor ich Millionär wurde“, „gibt doch einen Daumen nach oben“ [echte Marken nicht übernehmen]
+- [Gag] 3:22:17 – Chat: „Die Uhr hängt schief“ – Patrick: „ich glaub das ist ein Running Gag“
+- [Fakt] 3:22:25 – Kanal zeigt jetzt „Skyline TV 1000 Abonnenten“
+- [Fakt] 3:31:23 – Adams Mutter schließt immer von innen ab und macht überall Licht aus „wegen den Banditen“ – „Licht aus gleich Banditen raus“ [Familie, nur Fakt]
+- [Gag] 3:33:05 – Katrin als „Eskalationsmotivator“ buchen
+- [Fakt] 3:34:00 – Chat streitet, ob 5 € für 2 Min Abwasch Mindestlohn sind
+- [Gag] 3:36:12 – Gefakte „Zuhälterschelle“ für Patrick per Chat-Abstimmung, mehrere Takes („3, 2, 1“); Klatsch-Sound soll in der Zusammenfassung eingebaut werden
+- [Gag] 3:37:55 – Adam verspricht den Namen von „Kitzi/Kitschi“; Parodie-Format „Adam fährt zu Kitzi, um zu sagen, dass sie nicht Kitschi heißt“ (Samstag 18 Uhr)
+- [Ort] 3:38:19 – Ludwig-Metzger-Platz, Volkshochschule („Kurse wie Pyrotechnik für Anfänger“), Stadtbibliothek
+- [Gag] 3:39:37 – „wie schon die alten Römer gesagt haben: Yolo“
+- [Gag] 3:40:04 – Zweite Rakete aus einem Gulli gestartet („bester Chatkommentar des Abends“); Fahrradfahrer „sind selbst schuld, Schrittgeschwindigkeit“
+- [Gag] 3:44:25 – „ich habe ungefähr 2000 deutsche Städte angefragt“ für Feuerwerk bei 2000 Abonnenten; „sagt euren Großmüttern Bescheid“
+- [Ort] 3:45:06 – Zentralstation (ehem. Bahnhof, heute Veranstaltungsort/Kneipe); Adam: „als ich noch kein Deutsch konnte, vorletztes Jahr“ (Witz)
+- [Ort] 3:46:24 – Nächste Woche: Reihen bei Sinsheim („zwischen Heidelberg und Heilbronn“), Donnerstag 18 Uhr
+- [Fakt] 3:47:59 – Stream jede Woche Donnerstag 18–22 Uhr; „Entertainment vom Feinsten, monatelang vorbereitet und nicht improvisiert“ – „wenn ihr sagt tschüss du Betrüger, dann könnt ihr eigentlich auch abonnieren, weil dann ist es genau mein Humor“
+- [Fakt] 3:48:40 – Jackpot liegt bei 70 €; Adam hofft, dass ihn keiner gewinnt
+- [Gag] 3:50:41 – Rückkehr zum Papphaufen: Adam fiel hinein „wie eine Schildkröte, die auf dem Panzer gelandet ist“; findet die Eiswaffel wieder; „mein Arsch ist zu groß für diesen Kram“
+- [Gag] 3:51:30 – Chatter „Hosenkaka“: Schild dort hinterlassen
+- [Gag] 3:53:13 – Eiswaffel wird auf dem Pappberg „angezündet“/zurückgelassen; Adam will mit dem Blue-Velvet-Besitzer „Granatapfel essen gehen“
+- [Gag] 3:53:45 – Verabschiedung: Dank an Chat, Tom an der Kamera („ohne ständigen Zoom“), CF in der Regie, Gäste; „gute Nacht … tschüss, wir bleiben in Kontakt“
+- [Idee] „Pakistani“-Laden als Weltobjekt: „beste Kopfhörer, halten zwei Tage, jeder Tag 1 €“ (Shop am Straßenrand mit Wegwerf-Upgrades)
+- [Idee] Sprachdurchsage „Wir bleiben in Kontakt!“ als Abschiedsfloskel, Chat-Gegenstück „tschüss du Betrüger“
+- [Idee] Brunnen-Rubrik: „Kein Trinkwasser“-Brunnen mit Gebot „0,3 l trinken für 10 €“ (Herr Schönnbrun lehnt ab)
+- [Idee] Mechanik „ca. 50 Teile“-Beschwerdeanruf als Popup-Gag; Pappkarton-Haufen als Hindernis, das einen „Platzwart“ ruft
+- [Idee] Abo-Meilenstein-Feier: bei 1000 erreichten Punkten Knallerbsen-/Wunderkerzen-Effekt, Durchsage „Ich habe 1000 Abonnenten!“
+
+## LIVE-Highlights | Darmstadt | 20.4.17 (-6Vceruwfqc, 2017-04-26, video, 0:13:12)
+https://youtu.be/-6Vceruwfqc
+Kurzinhalt: 13-minütige Zusammenfassung des Darmstadt-Streams, geschnitten von Wasted Time Factory / Polarstorm mit erfundener Erzählerstimme (Johannes Lemon), die den Abend als Flucht vor der „Mafia“ und vor „El Topo“ dramatisiert.
+- [Person] Beschreibung – Schnitt: Wasted Time Factory / Polarstorm; Guides Patrick und Kathrin
+- [Gag] 0:06 – Ankündigung: „sinnlose Gewalt, Action, Drama … wirklich der wahre Chef und Rock'n'Roll“
+- [Gag] 0:28 – Adam = „unser Eskalationsspezialist“ auf der „Flucht vor der Mafia“, begleitet von den „coolsten Homies der Stadt“
+- [Gag] 1:18 – „nach einer Überdosis Schlumpfeis“ Kontakt zum örtlichen „Sprengstofffabrikanten“ (Anruf ca.-50-Teile)
+- [Person] 2:13 – Patrick als „ehemaliger Schauspieler und Teilzeit-Darmstädter Pianist“
+- [Person] 2:45 – Erfundene Figur „El Topo“, „der stets in Blau gekleidete“ (= der genervte Ladenbesitzer am Papphaufen), „Adams alter Arbeitgeber“
+- [Gag] 2:52 – „geistesgegenwärtig, aber mit voller Hose ergreift unsere Gruppe die Flucht“
+- [Gag] 3:14 – Umgedichtet: Adam leugne „die Existenz von Teflon, China, dem Mond und des Sandmännchens“; „heute ausnahmsweise nicht die Füße im Grünen waschen“ (Brunnen-Challenge abgelehnt)
+- [Brunnen] 3:22 – Brunnen-Szene als „sich die Füße im Grünen waschen“ zusammengefasst
+- [Gag] 3:47 – Hunde-Challenge zusammengefasst, „jawohl super, ganz fein“
+- [Gag] 4:48 – Adams „viertliebste Beschäftigung“: den Knallern Feuer geben; „der weltgrößte Jengaturm“
+- [Gag] 7:39 – Sprung in den Kartonhaufen als „wunderschöner eingesprungener doppelter Flachkörper“, ruft „den Schiedsrichter“ auf den Plan
+- [Gag] 8:48 – „durch diesen völlig unerwarteten Flirt-Erfolg“ („hey, lass uns doch mal treffen“ zu Katrin) wird Adam übermütig
+- [Gag] 9:16 – „Und nun zu etwas völlig anderem“ – Logovorschläge
+- [Gag] 9:48 – 21 Uhr nächste Station: „irgendwo in Ostdeutschland“ (Reihen bei Sinsheim)
+- [Gag] 10:10 – Abwasch-Tutorial; 10:54 – „wird noch ein wenig Schildkröte gespielt“
+- [Person] 11:25 – Erzähler dankt „den Guides Mama und dem Weihnachtsmann“; „mein Name ist Johannes Lemon“ (Sprecher-Signatur)
+- [Gag] 11:40 – Abspann: „ach ja, und da war noch was: 1000 Abonnenten“ mit Musik und Zündszene
+- [Idee] Erzählerstimme im Stil „Mein Name ist Johannes Lemon, und das war Skyline TV“ als Outro-Durchsage
+- [Idee] Gegnerfigur „El Topo, der stets in Blau Gekleidete“ als Parodie-Verfolger im Spiel
+
+## LIVE-Aufzeichnung | Reihen bei Sinsheim | 27.4.17 (DpMZB71JMDM, 2017-04-29, video, 4:02:13)
+https://youtu.be/DpMZB71JMDM
+Kurzinhalt: Erstmals ein Dorf bei SkylineTV Live: Zuschauer „bittersweet“ (Marco Schirmer, früher dort wohnhaft) hat Reihen bei Sinsheim ersteigert, erscheint aber nicht als Guide. Adam ist ohne Guide und fast ohne Netz unterwegs (nur Vodafone, Regie per Telefon), besucht Bäckerei im Mini-Edeka, Post mit einer Stunde Öffnungszeit, Bach mit Papierschiff, Sportplatz, Feuerwehr, Pension/Metzgerei „Adler“ mit Essen und Kegelbahn. Jackpot (70 €) wird erstmals verloren. Nächste Stadt: Augsburg.
+- [Gag] 0:28 – Begrüßung: „willkommen bei Skyline TV Live aus Reihen bei Sinsheim, einem Dorf nahe einer kleinen Stadt“
+- [Person] 1:19 – Kamera Tom, Regie CF „aus Hamburg“; Dorf ersteigert von „bittersweet“ (Marco Schirmer) – „erstmals ein Dorf in der Geschichte von Skyline TV Live“
+- [Fakt] 1:54 – Running Gag: Adam sagt vorab „der Stream wird total scheiße“ (Erfurt: zwei Stunden geschlafen; Darmstadt: Stress mit Projekt) – dann wird's doch gut; „Guide-Distanzierung“ steht auf seinem Skript (1:12:07)
+- [Gag] 2:27 – „bittersweet, du Heini … dieses Dorf ersteigerst und dann noch nicht mal als Guide zur Verfügung stellst – das vergesse ich nie“
+- [Fakt] 3:14 – Chat diesmal nicht synchronisiert: Adam hat keinen YouTube-Zugang, mit T-Mobile „nur EDGE“; nur Vodafone funktioniert („wenn Vodafone mal Sponsoring anfragt…“) [echte Marke, nur Fakt]
+- [Ort] 4:04 – Dorfpension: Zimmer 35 € inkl. Frühstück, Kreditkarte möglich (später 37 €)
+- [Fakt] 5:01 – Vorab angefragt: Tischtennisverein, Sänger u. a. – keine brauchbaren Antworten
+- [Ort] 5:30 – „Meine Lieblings-Poststelle“: Postfiliale geöffnet Montag–Samstag 11–12 Uhr – „das ist wirklich eine Stunde“ (auch Highlight)
+- [Gag] 6:08 – „Reihen bei Sinsheim … Simsdorf … Sims 3 mit Reihen“ (später „Sims 4“, 1:00:01)
+- [Gag] 6:45 – Adam schleppt einen Kindereimer für die Jackpot-Spiele herum: „wie ein Volltrottel … ich wünsche mir halt Kinder“
+- [Ort] 6:22 – Mini-Edeka („halber Edeka“, „Edeka-Verarsche“, „günstige Kopie aus Fernost – also aus Baden-Württemberg“) mit Bäckerei-Theke, offen bis 19 Uhr; Verkäuferin bestätigt: Original Edeka, kleine Variante (21:02)
+- [Gag] 7:15 – Rollenspiel an der Theke: „ich bin Ihnen schon seit 30 Jahren treu … mit meiner Arthrose im Bein“
+- [Mechanik] 7:47 – Chat entscheidet Essen: Erdbeerkuchen (Tortenboden 4,50 € ganz links als Alternative), heiße Schokolade 1,90 €; Adam gibt 2 € („hätte es 1,40 gekostet, hätte ich trotzdem 2 € gegeben“)
+- [Fakt] 10:00 – „ich bin so ein intoleranter Mensch geworden gegenüber Laktose“ (scherzhaft)
+- [Mechanik] 12:40 – Neu: Städtegebot erstmals per Sofortüberweisung (freier Verwendungszweck: Nickname + Stadt), Regie wertet aus; Gebote bis 21 Uhr; Gebote kurz vor Schluss verlängern um 5 Min (2:22:56); Nightbot zeigt Höchstgebote im Chat (28:59)
+- [Mechanik] 14:13 – Standardfragen an die Bäckerin: Busse (ja, stündlich, plus S-Bahn), Ringtennisverein (nein – „Kuchenverein“, „in Norddeutschland bezeichnen die das als Sport“), lokale Biermarke, Apotheke (keine), Sparkassenfarbe (rot; Raiffeisen blau, 24:30 – Adam kennt violette und „schleimgrüne“)
+- [Fakt] 15:22 – Bäckerei-Produktion in Sinsheim, 17 Filialen; eröffnet 2000/2001
+- [Gag] 16:05 – Idee „Paralleltournee“: alle Städte erneut besuchen, dieselben Orte, „und dann reden wir über alte Zeiten, als ich hier als Jungspund aufgetaucht bin“
+- [Fakt] 17:18 – Dorf-Kaffeeklatsch jeden Morgen; Themen: wer neu baut, wer umzieht
+- [Ort] 22:13 – Autobahnanschluss A6 (viele Unfälle, Ausweichverkehr übers Land)
+- [Gag] 22:56 – Adam will mit der Bäckerin eine Apotheke eröffnen: „die erste Apotheke, die um 17:30 Uhr schließt“ (Highlight)
+- [Gag] 24:19 – „ich fülle immer meinen Mund und dann beschwer ich mich, dass ich mich nicht unterhalten kann“
+- [Mechanik] 25:41 – Gebote: 90 Cent Dresden, 2,12 € Hannover („Liberaler“), 2,15 € „Niemandsland“, 10 € Kuhschnappel (bittersweet), 25,25 € Marbach am Neckar (Wavambo/„unser Tim“), Berlin-Reinickendorf, 26,26 € Oberbillig (Chris, Grenze zu Luxemburg), 50 € Köln (Chris; „Kevin will immer, dass ich zu Karneval nach Köln komme“), 76,45 € Augsburg („Hans Wurst“) → Augsburg gewinnt (3:07:08)
+- [Mechanik] 27:14 – bittersweet schickt 60 €, damit Adam nach Sinsheim und zurück fährt (nicht umgesetzt)
+- [Fakt] 31:42 – reihen.de nennt den Ort „Stadt der bekanntesten Krematorium-Bauruine“; Bau wegen Protesten eingestellt [kein Gag: Tod/Leichen, nur als Ortsfakt]; Adam kommt immer wieder darauf zurück; reihen.de-Motto „Frage nicht, was tut Reihen für mich, frage, was tue ich für Reihen“ (1:13:54), „Nostalgie und bis vor kurzem heile Welt“, „exakt über dem Mittelpunkt der Erde“
+- [Person] 36:21 – 10 € Spende „Trinkgeld für die nette Bedienung“ von „Dietmar Hopp“ (vermutlich Fake-Name); Adam rundet wegen PayPal-Gebühren auf; Gag-Angebot an SAP für Livestream-Integration („ich evaluiere ein Meeting für Dienstag 17 Uhr“) [echte Person/Firma, nur Fakt]
+- [Fakt] 39:42 – 84 Zuschauer; „es gab schon spannendere Orte, aber Reihen muss ja auch mal besucht werden“; später 95, 112 (2:48:28)
+- [Ort] 41:40 – Schwarzes Brett: Wohnungsgesuche, Fahrrad-Zeichnung mit zwei Lichtern, Plakate übereinandergeklebt („macht die Natur“)
+- [Person] 46:16 – „Der Sänger“: älterer Stammkunde, früher Maschinenbau in Frankfurt, Jagdpächter (Reviere ca. 500 ha), Ehrennadel für 50 Jahre Mitgliedschaft, singt in einem von vier Chören (katholisch, evangelisch, Männerchor), zwei Hunde im Auto (Pudel und „Englisch“), Hundepfeife „hört man bis 3 km“; kennt „Aramsamsam“ nicht
+- [Gag] 44:07 – „Mon Chéri auf den Tisch werfen“ – der Jäger „schießt sich abends gegen 18 Uhr beim Edeka mit Mon Chéri ab“ (1:53:14) [echte Marke]
+- [Gag] 47:22 – „wir können 16 Stunden am Stück streamen, wir sind geduldig“ (Wildschwein-Hochsitz)
+- [Fakt] 50:15 – Adam fragt den Jäger, wie das Dorf mit Homosexualität umgeht [kein Gag, nur Fakt]
+- [Gag] 48:20 – bittersweet fragt nach „Sektenkirche hinterm Sportplatz“ = alte Jugend-Hütte, wo Bier getrunken wurde
+- [Fakt] 54:38 – Adam war einmal bei Eintracht Frankfurt im Stadion, filmte jemanden, der gegen den Zaun tritt und umfällt
+- [Fakt] 53:27 – Erfurt-Rückblick: Kirmes („Kirchweih“), Leute wollten „kein Geld von mir haben“ bei Jackpot-Spielen
+- [Gag] 57:05 – Übrige Brötchen gehen an Tafel/Caritas – Adam: „ich dachte, die Brötchen kommen ins Krematorium“ [kein Gag]
+- [Mechanik] 58:10 – Gebot 2,50 €, wenn Adam unbemerkt ein Brötchen klaut (zu spät)
+- [Gag] 59:36 – Tipp an den Jäger: „die Hunde brauchen Sie nicht im Auto lassen, packen Sie sie hier rein“ (Kühltheke)
+- [Gag] 1:01:51 – Verabschiedung wieder „wir bleiben in Kontakt“ (auch 1:02:48, 1:22:46, 2:03:04, 2:10:17, 3:49:01, 3:55:47)
+- [Gag] 1:03:13 – Chat: „ohne Bier aufs Dorffest ist sozialer Selbstmord“
+- [Mechanik] 1:04:03 – Ausland bieten: Mindestbeträge auf skylinetv.com/tour („weil irgendein Lustmolch mich nach Hawaii schickt und dafür 35 € schickt“); günstig: Polen, Dänemark, Niederlande („von allem spreche ich ein bisschen die Sprache: zwei Worte“); Syrien nicht in der Liste [kein Gag]
+- [Gag] 1:05:28 – „gefährliche Kreuzung, oh Gott oh Gott, ich habe Angst“
+- [Gag] 1:06:18 – „Fake House number one, totally Greenscreen“ – Dorf sehe gefakt aus, „alles Textur, alles reingerendert“ (Highlight)
+- [Ort] 1:08:11 – Bürgermeisteramt/Verwaltungsstelle (Bürgermeister hat auf Anfrage nicht geantwortet)
+- [Mechanik] 1:09:01 – Jackpot-Spiele mitgebracht: Tic-Tac-Dose (Tic Tacs mit dem Mund fangen), Tennisball + Eimer, „Packesel“ (in Sinsheim gekauft, eingeschweißt, „um 1 € vergünstigt“)
+- [Ort] 1:09:17 – Schild „Sehenswürdigkeiten in Reihen“: Kirchen, alte Ziegelei, historische Bogenbrücke, Fachwerkhaus, Köllersche Mühle, alter Bahnhof – „beschrieben wie Warnhinweise auf Zigaretten“
+- [Ort] 1:10:21 – „Wasserfall“ (Wehr am Bach Elsenz), Brücke, Feuerwehr, Fußballplatz
+- [Gag] 1:11:25 – „kennt ihr das, wenn ihr so eine Schwanzmeise vor der Tür habt“ – neuer Nickname für Kumpels (Vogelschild)
+- [Gag] 1:14:47 – „ich fühle mich einsam … feel in Reihen lonely“ (keine Verbindung zur Außenwelt außer Regie)
+- [Mechanik] 1:16:52 – Jackpot-Spiel Tennisball in Eimer (zweimal aufkommen, dann im Eimer landen; später einmal): Passant gewinnt 70 € – erstmals verliert Adam den Jackpot nach sechs Siegen in Folge; „laber nicht“; Gewinner bekommt auch den Eimer; Chat feiert sein Gesicht (Highlight: „es geht mittlerweile um 70 fucking Euro“)
+- [Mechanik] 1:24:40 – Debatte: Jackpot jedes Mal bei 10 € neu starten (Vorschlag „Smash“)
+- [Fakt] 1:20:23 – Tom kam aus Berlin; Adam fährt morgen nach Hamburg
+- [Gag] 1:25:22 – Chatterin „Elten“: „morgen ist Adam im Dorf das Gesprächsthema“
+- [Mechanik] 1:26:15 – Feuerwerk bei 100 Zuschauern: Adam hat kein Feuerwerk mehr; Aufruf, Silvesterreste zu sammeln und mitzubringen, „über das ganze Jahr portionieren“
+- [Gag] 1:27:29 – Chat-Wortspiel „Wo fahren die ganzen Autos hin? – hinterher“; Sportplatz leer: „die haben mich verarscht, da trainiert gar keiner“
+- [Mechanik] 1:29:22 – Chat-Insider: im Restaurant fragen, ob es Süßkartoffeln gibt (Adam versteht den Witz nicht; Antwort: nein, 2:45:37); „klingt kompliziert, da muss mindestens 100 € geschickt werden“
+- [Gag] 1:30:11 – Pension mit Metzgerei, Restaurant und Hotel „klingt wie ein Horrorfilm“
+- [Gag] 1:32:02 – Papierschiff-Tutorial für neuen Fake-Kanal „Basteltipps 24“, „Zielgruppe vorwiegend weiblich“, Papier = Manuskript; „DIN C4 aus Tschechien funktioniert nicht“, „Vergleich Abbildung 1“; Packesel-Stäbchen als Stabilisatoren; Chat: „das war ein Floß, kein Schiff“ / „sah aus wie ein Zettel im Wasser“ (Highlight)
+- [Fakt] 1:35:17 – Mikro kostet 1000 €
+- [Gag] 1:38:30 – „Dorfpreise“: Cola 1,50 € – Adam will so viel konsumieren wie er in Frankfurt ausgeben würde („Frankfurt kostet Cola ungefähr 15 €“); „in Frankfurt bekommst du zu einer Cola eine Aktie“
+- [Ort] 1:38:15 – Kennzeichen mit „1899“ (TSG-Hoffenheim-Fieber)
+- [Fakt] 1:39:30 – bittersweet: „Stufe 7 Currywurst“ (gibt es hier nicht) – Adam hätte sie genommen
+- [Fakt] 1:41:02 – In Sinsheim gesehen: 14,50-€-Friseur
+- [Gag] 1:41:31 – „Mein Lieblingsgebäude … hier gehe ich oft hin, um nachzudenken über mein eigenes Leben und warum das mit dem Haus nichts wurde und alle es für ein Krematorium gehalten haben“
+- [Gag] 1:42:00 – Kartenzahlungsschilder: „nicht nur Eurocard Mastercard, sondern auch Mastercard“ – zehn Kreditkarten, jede wiederholt sich zweieinhalbmal (3:49:09)
+- [Ort] 1:42:31 – Preise im Gasthaus: Cola 1,50 €, Traubensaft 1,80 €, 1 Liter Wasser 3 €; Polnische Würste 4 €; kein PayPal, keine Bitcoins
+- [Mechanik] 1:45:08 – Essensgeld aus dem Chat: 24 € für zweimal Rumpsteak mit Zwiebeln (für Adam und Tom), Katharina zahlt „zwei Polnische“; „20 Euro entsprechen ungefähr dem Datenvolumen, das wir beim Essen verbrauchen“ (2:09:46)
+- [Gag] 1:48:07 – „Tom hat gar keine Füße, das wusstet ihr noch gar nicht“
+- [Person] 1:52:19 – Aushilfe aus Ruhpolding (Oberbayern), springt für kranke Tochter ein [Privates Dritter, nur Fakt]; Wirt: Jagdtrophäen vom Schützenverein des Vaters
+- [Fakt] 1:56:10 – Pension: prominente Gäste beim Hockenheim-Rennen (Franziska van Almsick, Jens Weißflog u. a.); Arbeiter/Monteure; Badewelt Sinsheim 3 km
+- [Fakt] 2:00:09 – Wirt erklärt schlechten T-Mobile-Empfang: Antenne Richtung Stadion gedreht
+- [Gag] 2:05:18 – „wer mich privat kennt, der weiß: ich liebe Fleisch, jeden Tag“
+- [Gag] 2:05:53 – Ketchup-Drama: Chat sagt, Ketchup zur Wurst sei unhöflich; Adam bringt ihn feierlich zurück, will ihn später für die Pommes wieder (2:55:16) – „das mit dem Ketchup ist ein schwieriges Thema zwischen uns“
+- [Gag] 2:07:13 – Fortsetzung der Spülmittel-Parodiewerbung („Spülmittel Ultra … wie das Produkt einen schon anlächelt“), Werbegeschenk an den Wirt (3:44:09) [echte Marke nicht übernehmen]
+- [Fakt] 2:07:52 – Adam gibt monatlich „fast dreistellige Summen“ für zwei Handyverträge aus, damit zwei Provider verfügbar sind
+- [Gag] 2:08:39 – Mikro im leeren Glas abstellen (fällt fast auf die zwei Polnischen)
+- [Gag] 2:11:22 – Chat: Wurst in die Kamera halten und sagen, wie sie schmeckt – „Stufe 6 ungefähr“
+- [Fakt] 2:13:07 – Kegeln erklärt: 9 Kegel im Quadrat statt 10 Pins im Dreieck, Kugel ohne Löcher; Bahn kostet 7 €/Stunde; Komplettanlage 25–30.000 €, braucht 27 m („wie ein ICE“)
+- [Fakt] 2:15:07 – Hausbier: Palmbräu aus Eppingen – Braumeister brachte 1832 Palmen aus Italien mit
+- [Fakt] 2:17:03 – „ich bin so eine Diva, die Ruhe braucht“ – überlegte, zehn Zimmer zu nehmen
+- [Gag] 2:20:28 – „Badenser“ als Beleidigung? / „Gelbfüßler“ für Badener
+- [Gag] 2:24:46 – „das schnellste Social Eating, was es gibt“ / „unser Social-Eating-Service – man hört alle Geräusche“
+- [Person] 2:27:49 – Übernachtungsgast aus Landshut verkauft Wasseraufbereitungsanlagen für die Landwirtschaft (Kühe riechen Wasser auf 3–400 m, Anlagen 7–20.000 €); Adam: „oh ich liebe Wasseraufbereitungsanlagen“; „ich habe mich jahrelang geschämt für meinen Apfelsaftkonsum“
+- [Brunnen] 2:30:10 – Wasseraufbereitung meist für Brunnenwasser (Eisen, Kalk) für Tiere
+- [Gag] 2:35:24 – Wirt räumt Brot ab, während Adam noch Wurst isst: „ich bin ein Fuchsteufelswild“; komplizierte Bestellung (Pommes, Salat, „Kartoffelwaffeln“): „die schwierigste Bestellung der Staffel“
+- [Gag] 2:40:32 – „ich rede mit mir selbst … multiple Persönlichkeit“
+- [Gag] 2:41:42 – Tom isst keine Wurst: „bei den 1000 Bratwürsten nie was genommen“
+- [Mechanik] 2:42:02 – Spende 6,99 € von „Reiner“ einfach so
+- [Fakt] 2:46:30 – Adams nächtlicher „Hungerflash“: nachts um 3 eine Polnische; ignoriert „nachts nichts essen“; Angst vor Bierbauch mit 40–50, obwohl er kein Bier trinkt; Wurst wird eingepackt
+- [Fakt] 2:49:17 – Spontane Handy-Livestreams nur auf Facebook (Adam Wolke privat), „YouTube müll ich nicht zu“; SkylineTV auf Instagram „kommt in Kürze“, Adam hat „Instagram mehrere Monate studiert“, viele Essensfotos mit 15 Hashtags
+- [Gag] 2:53:46 – Für 50 € bekommt man hier „fast 30 Gläser Cola“
+- [Fakt] 2:57:08 – Technik-Turm: Kamera auf Bierdeckeln, Akku, Schiene, Licht, „Cube“, LTE-Stick, Verlängerungsantenne
+- [Mechanik] 2:58:13 – Gebot 10 € für Spülmittel auf die Pommes – Adam lehnt ab (Warnsymbol); liebt Mayonnaise
+- [Gag] 3:01:43 – „die Leute gucken zu, wie ich esse … ich kann es manchmal selbst nicht erklären, das Konzept“; in Großstädten „springe ich in Pappkartons, aber die Polizei ist noch nicht vorbeigekommen, weil ich schneller bin“
+- [Fakt] 3:04:25 – Gespräch über Rundfunklizenz für Livestreams (kleine Lizenz ~30 €/Monat, ab 5000 Zuschauern große)
+- [Mechanik] 3:05:11 – Gebot von „Kitzi“: 30 Pommes in den Mund stopfen – Abbruch bei 14; weitere Kitzi-Gebote: 10 € Typ füttern, 15 € drei Strikes beim Kegeln, 15 € Wirtin zum Veganismus bekehren (Adam „bekehrt“ sie zum Vegetarier „für einen Tag“, 3:16:37)
+- [Person] 3:09:56 – Gast mit eigenem Afrika-/Ghana-YouTube-Kanal (71 → 75 Abonnenten während des Gesprächs); Adam: „thematisch vielfältiger als Schmink-Tutorials“
+- [Gag] 3:15:04 – Gebot: Mayonnaise auf den Kopf schütten – abgelehnt; „2 € wenn du eine Atombombe baust“ = Spaßgebote ignorieren
+- [Mechanik] 3:20:50 – Kegeln mit dem Wirt: Fachbegriffe Kranz, „Alle Neune“, Asphalt (Fehlwurf), Bande; Adam erfindet „Omnimus Kalisus“ („zwei von sechs weg“) und „Omnimus Bacterius“ („alle abräumen auf einmal“); „wer hat von mir noch nicht auf die Fresse bekommen beim Kegeln“ (Highlight: „Lokalmatador“ gegen Adam)
+- [Gag] 3:36:19 – „ich bin so ein Zwirbelhy“ (Zwirbelwürfe)
+- [Person] 3:45:07 – Wirt/Gast zeigt Fotos: Schafe einer bedrohten Rasse („noch 12 Bucklinien“), Hühner, Oldtimer-Restauration mit selbst gebauten Reparaturblechen aus Betonformen; Einladung für nächstes Mal
+- [Ort] 3:51:21 – Kaputte Luxor-Waschmaschine und Fernseher am Straßenrand; „Döner zum Ochsen“ handschriftlich, Pizzeria: „falsche Bude“ (Adam ist pappsatt)
+- [Gag] 3:52:08 – Chat schlägt anstößige Suche vor; Adam weist das zurück („völlig unnötiger Ausdruck“)
+- [Ort] 3:53:57 – Marco Schirmers ehemaliges Wohnhaus gegenüber dem Torbogen; Adam: „Marco Schirmer hat ein Telegramm geschickt: I love you“; „wir sind hier von Bimmelbingo von Pro7“ (Parodie)
+- [Gag] 3:55:56 – „die Leute, die diese Stadt ersteigern, haben VIP-Status; die Zweitmeistbietenden haben leider gar nichts – das ist eine kapitalistische Welt hier bei Skyline TV Live“
+- [Fakt] 3:56:33 – April war anstrengend, wenig Schlaf; Adam zahlt die Differenz aus eigenem Verdienst, Differenz wird geringer dank Unterstützung
+- [Person] 3:57:45 – Dank: CF (Regie, Chat-Moderation), Tom (Kamera), Polarstorm (Highlights, „sehr eigener Stil“); Logovorschläge von Polarstorm, Chris aus Hamburg, Julia u. a.; weitere Entwürfe an Adams Mailadresse
+- [Fakt] 3:59:56 – Wunschziele: Grenzstädte (Sprung ins Ausland, SIM auslandsfähig), Inseln, neue Bundesländer, Stuttgart, Köln
+- [Gag] 4:00:55 – Kindheitsanekdote: absichtlich in fremde Hotelzimmer gegangen und „aus Versehen“ gesagt; „ist das Windows-Update fertig?“
+- [Fakt] 4:01:20 – Lob von Elten: „du machst aus jedem Ort etwas“; Adam bekommt „fünfminütige Grübelanfälle“ vor Streams
+- [Gag] 4:01:53 – Abschied: „gute Nacht, und dann bleiben wir ein bisschen in Kontakt“
+- [Idee] Weltobjekt „Post mit einer Stunde Öffnungszeit (11–12 Uhr)“ als Dorf-Station; Durchsage „Die erste Apotheke, die um 17:30 schließt“
+- [Idee] Dorf-Level „Reihen bei Simsheim“ mit Greenscreen-Kulisse („Fake House number one“) und Sehenswürdigkeiten-Schild im Warnhinweis-Stil
+- [Idee] Jackpot-Minispiel: Tennisball in Eimer (zweimal aufkommen lassen), Jackpot steigt pro Sieg um 10 €
+- [Idee] Chatzeilen: „Süßkartoffel?“, „Stufe 7 Currywurst!“, „Ketchup ist unhöflich!“, „Omnimus Kalisus!“
+- [Idee] Brunnen-Rubrik: Wasseraufbereitungsanlagen-Vertreter, der jeden Brunnen auf Eisen und Kalk prüft
+
+## LIVE-Highlights | Reihen bei Sinsheim | 27.4.17 | Schnitt: Polarstorm (WXSHYSEPMj8, 2017-05-01, video, 0:14:59)
+https://youtu.be/WXSHYSEPMj8
+Kurzinhalt: Polarstorms 15-Minuten-Zusammenfassung des Dorf-Streams mit Erzählerstimme (Johannes Lemon): Post, Bäckerei-Apotheke, Greenscreen-Dorf, verlorener 70-€-Jackpot, Essen in der Pension, Kegeln gegen den „Lokalmatador“, Papierschiff im Abspann.
+- [Gag] 0:17 – Intro-Parodie: „Willkommen … Life of Brian bei Sinsheim, einem Dorf nahe einer kleinen Stadt“
+- [Fakt] 0:44 – Regie per Telefon, nur EDGE, nur Vodafone funktioniert
+- [Ort] 1:14 – „meine Lieblingsstelle“: Post 11–12 Uhr
+- [Gag] 1:36 – „danach geht es zum örtlichen Bäcker, Erdbeerkuchen essen und neue Geschäftsideen besprechen“ (Apotheke)
+- [Gag] 2:26 – „anschließend wird Adams Gehör erprobt“ (Hundepfeife des Jägers)
+- [Gag] 3:07 – Greenscreen-Dorf-Szene: „das zum Thema Fake-Stadt … alles Textur, alles reingerendert“
+- [Fakt] 3:31 – reihen.de: „Ort der bekanntesten Krematorium-Bauruine“ [kein Gag]
+- [Mechanik] 3:55 – Jackpot-Spiel: „es geht mittlerweile um 70 fucking Euro“ – Gewinner kann sein Glück kaum fassen, berichtet seinen Freunden
+- [Gag] 4:59 – „nachdem noch das Auto einer jungen Dame mit einem gelben Eimer komplettiert wurde“ (Eimer verschenkt)
+- [Mechanik] 5:15 – 30-Pommes-Challenge („rund 30 Mundstücke“)
+- [Gag] 6:24 – „natürlich darf auch in dieser Folge eine gute Produktplatzierung nicht fehlen“ (Spülmittel-Running-Gag)
+- [Gag] 6:31 – „auf Geheiß des Chats muss die Gretchenfrage geklärt werden“ (Ketchup/Veganismus)
+- [Person] 7:18 – Kegeln gegen den Besitzer der Pension, „Lokalmatador“ (vom Erzähler mit einem Fußballernamen verwechselt, 10:07: „Jörg … doch Keeper Jörg Butt“ – Outtake)
+- [Gag] 7:39 – „Adams Fachwissen kennt keine Grenzen“: „das ist wenn man zwei von sechs weg macht“; „wer hat von mir noch nicht auf die Fresse bekommen“
+- [Gag] 8:04 – Wiedergutmachung „in Form eines schönen Werbegeschenks“ (Spülmittel an den Wirt)
+- [Person] 9:27 – „begrüßen Sie die abendlichen Besucher hier“ – Abschluss
+- [Ort] 9:37 – Nächster Donnerstag 18 Uhr: Augsburg, vier Stunden
+- [Gag] 9:53 – Outro „mein Name ist Johannes Lemon, und das war Skyline TV – gute Nacht. Ach ja, abonnieren“; Outtakes mit Versprechern (10:21)
+- [Gag] 11:43 – Abspann: Papierschiff-Tutorial „Basteltipps 24“
+- [Idee] Outro-Durchsage im Johannes-Lemon-Stil inklusive Versprecher-Outtakes
+
+## LIVE-Aufzeichnung | Augsburg | 4.5.17 | Regen und Donner (EX5z_mABKS4, 2017-05-05, video, 4:01:10)
+https://youtu.be/EX5z_mABKS4
+Kurzinhalt: kein Transkript. Laut Beschreibung „der Regen-Stream“, Adam sitzt deshalb erst die ganze Zeit drinnen; Highlights unter https://youtu.be/g9CFsU0o6gQ.
+- [Fakt] Beschreibung – Instagram jetzt vorhanden: @hungry_adam_ffm (ab den Videos vom 1.5.17 in der Beschreibung)
+- [Ort] Beschreibung – Augsburg, 4.5.17, Regen und Donner
+
+FERTIG: 5 Videos gelesen

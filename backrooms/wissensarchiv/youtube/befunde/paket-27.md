@@ -1,0 +1,389 @@
+# Befunde Paket 27
+
+## LIVE-Highlights | Augsburg | 4.5.17 | Regen und Donner (g9CFsU0o6gQ, 2017-05-06, Highlights-Video 15 min)
+https://youtu.be/g9CFsU0o6gQ
+Kurzinhalt: Zusammenschnitt des Augsburg-Streams bei Gewitter und Regen, mit Sprecherin aus dem Off. Adam isst in einem vegetarischen Lokal, legt ein Instagram-Profil an, sieht sich die Stadt an (Sparkasse, Brunnen, Rummel), spielt ein Jackpot-Spiel und verliert zwischendurch die Internetverbindung.
+- [Fakt] Beschreibung: „Der Regen-Stream. Naja.“ Schnitt: Polarstorm / Wasted Time Factory, Sprecherin: Julia. Die Spenden liefen damals über Streamtip („Jeder Euro zählt (und zwar 1€!)“), und auf skylinetv.com/live konnte man die nächste Stadt bestimmen.
+- [Fakt] Social-Media-Kanäle laut Beschreibung: Twitter Adam_Wolke_FFM, Facebook „skylinetvdieshow“, privater Facebook-Kanal „AdamWolkePrivat“ für Handy-Streams, Instagram @hungry_adam_ffm.
+- [Gag] 0:00 – Die Highlights beginnen mit einer Stimme aus dem Off, die das Wetter beschreibt: Gewitter in Augsburg, „ungefähr 100 von 100 Leuten haben einen Schirm“.
+- [Mechanik] 0:25 – Die Erzählerin nennt die Sendung einen „Eskalationstrip“ und Adam den „Eskalationsspezialisten“. Die Highlight-Videos ironisieren also das Geschehen aus dem Off.
+- [Ort] 0:32 – Augsburg, ein vegetarisches Lokal (Name im Transkript unklar, „13“).
+- [Gag] 0:32–1:05 – Ein „sadistisches Modegetränk“ schäumt über. Adam: Je mehr er trinke, desto mehr „bestraft es mich und läuft über“.
+- [Ort] 1:13 – Die Kellnerin erklärt Kunstgegenstände im Lokal und die Geschichte Augsburgs, irgendetwas mit Augustinern und einer Burg. Das Transkript ist hier stark verhört.
+- [Gag] 2:08 – Erzählerin, ironisch: Die „Eskalation“ sei damals „live übertragen“ worden, „nach München durch eine Blechtrommel-Leitung“.
+- [Fakt] 2:25 – Die Kellnerin erklärt vegetarische Ernährung. Adam gibt zu, dass er „komplexe Sachverhalte manchmal nicht verstehe“.
+- [Mechanik] 3:21–4:31 – Adam stellt Fragen aus dem Chat, die „jedes Mal, wenn ich in die Stadt fahre“ geklärt werden müssen, also die wiederkehrenden Standardfragen an Einheimische.
+- [Mechanik] 4:31 – Der Chat bestimmt, welcher Kuchen es werden soll. Weil es keine Fleischkarte gibt, wird es ein Süßkartoffelkuchen.
+- [Fakt] 5:13–6:48 – Adam hat in diesem Stream ein Instagram-Profil angelegt („hungry_adam_ffm“), weil er „dazu genötigt“ wurde. Dort postet er Essensbilder. Der Chat soll „dekadente sinnlose Hashtags“ vorschlagen, vorgeschlagen wird „Süßkartoffel“.
+- [Gag] 6:17 – Instagram-Hashtag-Weisheit, verhört: „Wenn das Leben dir … schlägt, …“. Adam parodiert Instagram-Posen.
+- [Idee] Durchsage oder Chatzeile: „Hashtag Süßkartoffel“ oder „Hashtag Eskalation“ als Instagram-Parodie im Spiel, zum Beispiel ein Food-Foto-Moment an der Raststätte.
+- [Ort] 7:21 – Erste Station in der Stadt, die Adam „besonders am Herzen“ liegt: „die weiße Sparkasse“. Gemeint ist der Running Gag mit den Sparkassen-Farben (siehe Bad Godesberg).
+- [Brunnen] 8:04 – „Kurze Zeit später überkommt es Adam an einem Brunnen (‚schönbronn‘), er lässt seinen Gefühlen freien Lauf.“ Das ist ein Brunnen-Moment in Augsburg und sehr früh ein Vorläufer von BrunnenTV. In Bad Godesberg (DzLLyDbcqIA, 1:33:03) erwähnt Adam diesen „letzten Brunnen in Augsburg“ ausdrücklich.
+- [Mechanik] 8:20–9:01 – Ein Jackpot-Spiel mit Passanten, bei dem die Regeln unklar sind, offenbar ein Fangspiel mit Punkten. Genannt werden die Zahlen „48“ und „Ziel 35 Euro“.
+- [Gag] 8:20 – Erzählerin: „Doch irgendwie ist nicht ganz klar, wie es eigentlich laufen soll.“
+- [Mechanik] 9:29 – Der Chat wünscht sich einen Auftritt von „MC Adam“ (verhört als „ncr ems“) mit seinen „krassen Reims“. Adam rappt einen Freestyle über Augsburg, darin unter anderem „in jeder Stadt woanders“ und „der Adam, der Fußballkicker, der Beste, den es gibt“.
+- [Idee] Ein „MC-Adam-Freestyle“ als Sprachdurchsage oder Bonus-Event, das der Chat auslöst.
+- [Fakt] 10:09–11:32 – Adam redet lange über Partnervermittlungen, die Gebühren für Persönlichkeitstests bei Kündigung (80–90 Euro) und unauthentische Werbefotos. [kein Gag: echte Marke]
+- [Gag] 11:39–13:12 – Das Handy fällt aus, und Adam glaubt, die Verbindung zu den Zuschauern verloren zu haben („Ich weiß nicht, ob ihr überhaupt noch da seid … ganz ruhig, ganz ruhig“). Er kämpft mit SIM- und MicroSD-Karte, bis er jubelt: „Mobile Daten gehen!“
+- [Idee] Spielereignis „Funkloch“: Das Navi fällt aus, und Mini-Adam murmelt „ganz ruhig, ganz ruhig“, bis „Mobile Daten gehen!“ kommt.
+- [Ort] 13:22 – Ein Rummel bzw. Jahrmarkt in Augsburg, wo Adam Zuckerwatte isst.
+- [Gag] 13:30 – Adam bekommt die Zuckerwatte gratis und kann es kaum glauben. Danach staunt er, die Portion sei „30 Zentimeter hoch“ gewesen.
+- [Fakt] 14:38 – Abschluss der Highlights: Dank an „alle Zuschauer, … und Spender“, nächste Woche geht es nach Bad Godesberg bei Bonn, Schluss mit „Abonnieren und so“.
+- [Fakt] Die Highlight-Videos enden mit einer festen Formel: „Mein Name ist Julia(n) und das waren die SkylineTV LIVE Highlights aus …, gute Nacht, achja, abonnieren und so“.
+
+## LIVE-Aufzeichnung | Bad Godesberg (mit Haribo) | 11.5.17 (DzLLyDbcqIA, 2017-05-14, komplette Aufzeichnung 3:39:29)
+https://youtu.be/DzLLyDbcqIA
+Kurzinhalt: Ein Abendstream in Bad Godesberg (Bonn). Den Haribo-Fabrikverkauf zeigt Adam nur als zuvor aufgezeichneten Einspieler, weil er schon um 18 Uhr schließt. Danach geht es über Sperrmüllhaufen zur Godesburg, mit einem Picknick oben. Unterwegs stellt Adam die neue Homepage skylinetv.live vor, mit Geboten, Live-GPS und Spendenstand. Es folgen das Thema „Hater“ mit Schülern, der Pappkarton-Stapel, ein Lokal mit dem Cocktail „Zombie“ und der Aufgabe „Getränk für eine Dame“, Begriffe-Raten und ein Haribo-Jackpot-Spiel. Am Ende läuft der Gebotskampf Rostock gegen Konstanz um die nächste Stadt.
+- [Ort] 0:00 – Bad Godesberg. Gleich zum Auftakt ein Vergleich mit „Reihen bei Sinsheim“, einer früheren Stadt.
+- [Fakt] 0:08 – Es ist Sperrmülltag in Bad Godesberg, was zum roten Faden des Abends wird.
+- [Gag] 0:16–1:11 – Ein Hausbesitzer verscheucht Adam von seiner Einfahrt („verschwinden Sie von meiner Einfahrt“). Adam hatte die Kamera an einem Stromkasten der Stadt aufgebaut. [kein Gag: Spott über Privatpersonen vermeiden, nur als Fakt]
+- [Mechanik] 1:34–1:50 – Der Gebotskampf um die Stadt war ein „ganz enges Duell“. „Alice DSL“ (Nickname) bot zuerst und wurde dann um 20 Euro überboten. Gewonnen hat das Gebot „Bad Godesberg (Haribo-Shop)“. Zuschauer können sich einzelne Elemente für den Stream wünschen, die Adam dann berücksichtigt.
+- [Gag] 2:08 – „Es ist immer ganz cool, wenn sich Leute Sachen wünschen, die nur bis 18 Uhr offen haben.“ Deshalb wurde der Haribo-Besuch vorher aufgezeichnet und als Pseudo-live-Einspieler gezeigt.
+- [Ort] 2:40–16:15 – Haribo-Fabrikverkauf in Bad Godesberg, als Einspieler. Adam sucht „richtig eklige“ und exotische Sorten. Erwähnt werden eine Gemüseabteilung (Fruchtgummi-Gemüse), Halal-Ware, chinesische Sorten, Matador-Mix, Tausendfüßler, eine 1000-g-Packung, ein Haribo-Ständer für 5 Euro, ein großer Bär und ein Kissen bzw. eine Liegefigur für 17 Euro („da kann ich mich reinlegen“). Auch „Gottschalk war hier“ fällt.
+- [Fakt] 3:33 – Adam scherzt, er wolle bald ein eigenes Café eröffnen, „von der Menge her die Mengen, die ich gerne täglich konsumiere“.
+- [Fakt] 6:23 – „Alle Haribo-Sparkassen sind gelb“, ein Spruch zum Sparkassen-Farben-Gag.
+- [Fakt] 16:30 – Adam erklärt, die Leute seien verwirrt gewesen, ob das live war. Es sei ein Einspieler, weil der Laden partout nicht nach 18 Uhr öffnen wollte. Er hat ungefähr 18 Euro ausgegeben.
+- [Gag] 17:01 – Passanten fragen „Seid ihr YouTuber?“. Adam: „Eigentlich versuchen wir immer ein bisschen auszusehen wie Arte.“
+- [Person] 17:36 – Kameramann Tom („nicht schon genug schleppt“). Bei der Verabschiedung dankt Adam der „Regie“ und dem Kameramann Tom.
+- [Mechanik] 17:36–17:51 – Die neue Adresse und Homepage heißt skylinetv.live, dort kann man „im Kollektiv sammeln“. Die alte Homepage leitet weiter.
+- [Person] 18:26–21:31 – Ein einheimischer Jugendlicher mit eigenem YouTube-Kanal („Bad Godesberg TV“ bzw. ähnlich) begleitet Adam. Er war Komparse in Musikvideos, und es geht um Rapper auf YouTube.
+- [Gag] 19:07 – Adam probiert Haribo mit Menthol oder Schärfe: „Schärfestufe 6 ungefähr … die größte Mutprobe“.
+- [Person] 22:01 – Angekündigt ist ein weiterer Gast, „Listen-Kevin“ (Kevin, wohl aus dem Chat oder Umfeld, mit „Listen“ im Namen). Er kommt später.
+- [Fakt] 22:16 – Adam hat sich zu warm angezogen und trägt eine Jacke.
+- [Ort] 23:20–29:12 – Unterwegs in die Innenstadt durchwühlt Adam Sperrmüllhaufen. Er erzählt von einer Konzentrationsübung aus der Grundschule, bei der die Deutschlehrerin eine Kugel in Augenhöhe halten ließ.
+- [Mechanik] 23:03 – Neue Gebote für die nächste Stadt kommen über die neue Homepage, darunter Lüneburg.
+- [Mechanik] 27:36 – „Es gibt ein paar Standardfragen, die werden jedes Mal gefragt“, etwa nach dem Busverkehr und nach Unfällen. Ein Jugendlicher erzählt, gestern sei ein Lkw gegen einen Straßenbaum gefahren.
+- [Ort] 29:03 – Godesburg (Burg in Bad Godesberg). Adam erwähnt einen „Pokémon-Karton“ und Kartonhaufen, die er gern besteigt.
+- [Fakt] 31:02 – Er nennt ein Lieferfahrzeug „meinen Lieblings-Logistikdienstleister“, ironisch und als Anspielung auf frühere Erlebnisse. [kein Gag: echte Firma]
+- [Ort] 31:50 – Ein Jugendlicher beschreibt Bad Godesberg als „heißes Pflaster, nachts sollte man nicht rausgehen“, er selbst wohne aber seit 17 Jahren dort und habe nichts Schlimmes erlebt. Erwähnt wird ein Kriminalfall an der Rheinallee. [kein Gag]
+- [Gag] 32:21–32:36 – „Das Schlimmste ist hier links … der Schriftzug in Comic Sans.“ Adam nennt Comic Sans „ein kleiner Insider“.
+- [Fakt] 32:36 – „Wir haben immer ganz viele Insider“. Adam plant auf der neuen Homepage „ein kleines Verzeichnis mit allen Insidern“, damit Neue mitkommen. Das wäre ein frühes Insider-Lexikon.
+- [Idee] Ein Insider-Lexikon im Spiel als Sammelbuch, zum Beispiel ein freischaltbarer Eintrag „Comic Sans“.
+- [Mechanik] 33:39 – Unter den Städte-Geboten ist auch die Hallig Hooge („auch das kann sehr interessant werden“).
+- [Gag] 35:06–35:26 – Adam hat den Zahlungsweg „ungefähr 30 Mal getestet“, und trotzdem hat jemand es geschafft, dass seine Spende nicht angenommen wurde.
+- [Mechanik] 35:48 – Wer das Gefühl hat, Adam war mit einer Aktion „seine fünf Euro nicht wert“, kann sein Geld zurückbekommen.
+- [Fakt] 36:41–37:03 – „Zeitverschwendung mit der Bahn“: Ein Jugendlicher erzählt von der Straßenbahn in Bonn, die Stunden stehe.
+- [Mechanik] 37:03 / 3:15:29 – Spende von 6 Euro („Vinyl-Knacker“) mit dem Auftrag, einem Brillenträger eine Frage zu stellen. Am Ende des Streams wird noch ein Brillenträger gesucht.
+- [Mechanik] 38:10 – Ritual beim 100. Zuschauer: Früher gab es „große Raketen“, aber seit einem einem „das Ohr abgeflogen“ ist, nur noch Wunderkerzen. 41:14: „100 Zuschauer, das heutige Fallberg wird euch präsentiert von Riesen-Wunderkerzen“. In den Highlights (2:38): „den hundertsten Zuschauer mit ein paar Wunderkerzen feiern“.
+- [Idee] Ein Meilenstein-Event „100 Zuschauer“, bei dem Mini-Adam Wunderkerzen zündet.
+- [Fakt] 38:49 – „Ich bin kein Raucher.“
+- [Fakt] 39:36–40:19 – Adam wollte eine Holi-Farbkanone bestellen, hat den Tab aber versehentlich geschlossen.
+- [Mechanik] 43:20–43:54 – Die neue Homepage hat eine Gebotsphase mit Endzeit. Kommt kurz vor Schluss ein Gebot, verlängert sich die Phase automatisch.
+- [Mechanik] 47:00–49:16 – Zuschauer können Geld senden, das an Passanten weitergegeben werden soll, hier 3 Euro an jemanden mit anderer Muttersprache als Deutsch. Daraus wird der Wunsch nach einer „bengalischen Hymne“. Adam scherzt über einen PayPal-Käuferschutzfall: „Herr Adam lieferte im Livestream nicht die bengalische Hymne“.
+- [Mechanik] 51:04 – Er vergibt einen „Riesen-Fußball“ bzw. Preis, und Kinder werden beschenkt.
+- [Ort] 53:41–58:40 – Ausblick von der Godesburg auf Bad Godesberg, „die Stadt in Miniatur“. Dort gibt es ein Restaurant, das bis 18 Uhr offen hat.
+- [Mechanik] 54:49–56:08 – Verteilung gespendeter Beträge an Jugendliche, „Tom bekommt Euro 50“ („aber Tom kennt die Leute doch gar nicht“). Adam erklärt Transaktions- und Sofortüberweisungsgebühren, Kreditkarte geht noch nicht. Er bittet, Weitergabe-Spenden vorher abzusprechen.
+- [Gag] 57:04 – „Hallo hundert Leute, in Bad Godesberg … ich liebe diesen Satz“. Godesburg in Bad Godesberg ist ein Wortspiel, an dem Adam Freude hat.
+- [Gag] 58:32 – „Wer hätte das gedacht, dass ich Anfang Mai mit meiner Haribo-Tüte vor dieser schönen Aussicht stehe, mit vollgepacktem Rucksack“.
+- [Mechanik] 59:16 – Man kann auch für bereits gebotene Städte weiter mitbieten (Gebote erhöhen).
+- [Fakt] 1:00:00 – Ein Zuschauer dankt, „dass Adam so liebevoll …“. Adam bedankt sich und sagt Sorry, weil der Zuschauer selbst Geldprobleme habe.
+- [Mechanik] 1:03:18–1:09:42 – Ausführliche Vorstellung der neuen Homepage:
+  - Videohintergrund (ca. 37 MB). Während des Streams wird der Livestream eingebettet, rechts der Chat, „wie bei den Rocket Beans“.
+  - Trailer geplant, eingesprochen von „Sprechern“, weil Adam nach eigener Aussage „überhaupt nicht sprechen“ kann.
+  - Hintergrundbild, Abonnieren-Button, Reiseverzeichnis bisheriger Städte zum Anklicken mit Highlights und Aufzeichnung, zum Beispiel Darmstadt.
+  - Live-Spendenseite, Gebote für Orte („wo ich am liebsten einfach hinfahre: wohin am meisten zusammengekommen ist“).
+  - Live-GPS-Karte, die Adams aktuellen Standort zeigt („mit 0 km/h bin ich gut unterwegs“).
+  - Geplant ist ein Shop mit einzeln kaufbaren Aktionen.
+- [Gag] 1:05:28 – Bild-im-Bild-Unendlichkeit: Adam zeigt die Homepage im Stream, der in der Homepage läuft, und landet „in der vierten Ebene“.
+- [Mechanik] 1:07:31 – Stand: Rostock führt (unter anderem durch ein „Kids-Team“, das zusammengelegt hat) vor Konstanz. Hallig Hooge und Burg Ranis sind ebenfalls im Rennen. Peter (Nickname) hatte zuvor ca. 60 Euro für Bad Godesberg gespendet.
+- [Fakt] 1:05:13 – Holger Kreymeier wird als Name im Chat erwähnt („cooler Name“).
+- [Fakt] 1:10:11–1:10:37 – Adam fotografiert ein Essen bzw. eine Szene „für Instagram“ und mag das Geräusch der Kamera-App.
+- [Mechanik] 1:13:25–1:14:26 – Geplante „Megaphon-Spende“: Gegen einen Betrag gibt man einen Text ein, und Adam stellt sich mit dem Megafon vor eine Menschenmenge und sagt die Nachricht an. Es gibt einen Mindestbetrag laut FAQ, und Hetzinhalte lehnt er ab, auch für 150 Euro.
+- [Idee] Megaphon-Durchsage: Spieler kaufen eine Megafon-Ansage, die Mini-Adam in der Fußgängerzone ausruft. Das passt direkt als Durchsage-Mechanik.
+- [Ort] 1:15:46 – Gegenüber dem Jugendkanal „Bad Godesberg TV“ nennt Adam seine Sendung „SkylineTV“.
+- [Gag] 1:16:04–1:16:31 – Das „Hater“-Thema: Adam ernennt einen Jugendlichen zum „offiziellen Hate-Beauftragten“, der zwischendurch typische Hasskommentare (in eine Textdatei kopiert) vorlesen soll, „die üblichen Beleidigungen“. In den Highlights (3:40) heißt es: „darf ich dich zum offiziellen Hate-Beauftragten machen“.
+- [Idee] Chatzeile oder Figur „Hate-Beauftragter“, der harmlose Möchtegern-Hasskommentare im Spielchat postet.
+- [Fakt] 1:17:01 – „Man braucht Kooperation auf YouTube“.
+- [Mechanik] 1:17:09 – Konstanz holt bei den Geboten auf.
+- [Fakt] 1:18:25 – Adam auf die Frage nach einem Fake-Account, mit dem er Daumen runter drückt: Das würde er „in den ersten 2 Sekunden“ machen, als Scherz.
+- [Fakt] 1:20:09 – Erwähnt werden „Drachenlord“ und die „Haider“ (verhört als „hater“/„drachen“). Adam sagt, er habe sich auch damit beschäftigen müssen. [kein Gag: echte Person, Spott über Privatperson]
+- [Fakt] 1:24:51–1:26:19 – Die Schüler erzählen, YouTube und Hate seien im Unterricht kein Thema. Adam findet den Unterschied zwischen Hate und normaler Kritik spannend. Genannt werden Schillerschule und KGS.
+- [Ort] 1:28:05 – Fronhofer Galeria (Einkaufszentrum in Bad Godesberg). Adam stellt fest, dass alle Einkaufszentren in Deutschland „Passage, Galerie oder Arkaden“ heißen.
+- [Gag] 1:28:42 – Jugendsprache: Die Jugendlichen erklären ein Wort, das sie als universelle Beleidigung benutzen („für jeden anwendbar, kannst du schon alter Oma sagen“). Das Wort ist im Transkript unklar.
+- [Mechanik] 1:30:12–1:30:44 – Adam hat drei Stunden lang einen Anbieter recherchiert, der das GPS-Signal weiterleitet, fand ihn dann im App-Store und baute die Live-Position in Kooperation mit dem Anbieter auf skylinetv.live ein.
+- [Gag] 1:30:54–1:31:11 – 5 Euro für „Wixhausen“ (bei Darmstadt): „Name ist Programm“. Dazu erwähnt Adam „Poppenhausen“ aus Bayern bei Fürth/Nürnberg. Ortsnamen-Humor.
+- [Mechanik] 1:31:20–1:31:40 – Alle Jackpot-Spiele an diesem Tag laufen auf Haribo-Basis, mit Haribo als Gewinn. Der Jackpot steigert sich, am Anfang spielt man um 10 Gummibärchen.
+- [Ort] 1:32:08 – Der Hauptplatz von Bad Godesberg im Zentrum.
+- [Brunnen] 1:33:03–1:33:47 – Das ist der Ursprung von BrunnenTV. Adam sagt sinngemäß: „Ich habe darauf gehofft, dass jemand das Stück, was ich sagen werde, rausschneidet und auf einen eigenen Kanal hochlädt, der BrunnenTV heißt, aber es hat keiner gemacht.“ Deshalb macht er es „wieder von vorne“: Die Kamera soll auf dem Brunnen bleiben, jemand soll das ausschneiden und mit dem „letzten Brunnen in Augsburg“ zu einer Collage zusammenschneiden. Er moderiert an: „Willkommen im zweiten Video zu BrunnenTV“. Damit ist das die zweite BrunnenTV-Folge, Bad Godesberg, am Brunnen nahe Hauptplatz bzw. Fußgängerzone.
+- [Idee] BrunnenTV-Rubrik „Folge 2: Bad Godesberg“ mit der Begrüßung „Willkommen im zweiten Video zu BrunnenTV“. Brunnen-Sammelalbum mit Augsburg (Folge 1) und Bad Godesberg (Folge 2).
+- [Mechanik] 1:33:55 – Die Standardfrage aus dem Chat: „Wo ist die Wirtschaft/wo sind die …“. Adam sagt, er sehe keine.
+- [Gag] 1:34:21–1:34:38 – Adam holt Geld bei der Sparkasse, und damit sei auch „die Frage der Sparkassenfarben geklärt“. Running Gag Sparkassen-Farben (Augsburg: „die weiße Sparkasse“, Haribo: „alle Sparkassen sind gelb“).
+- [Idee] Weltobjekt Sparkasse, die in jeder Stadt eine andere Farbe hat, als Sammelgag.
+- [Fakt] 1:34:55 – Fünf Kirchen in Bad Godesberg, „fünf Kirchen frei sprechen“ (verhört).
+- [Fakt] 1:36:43–1:36:57 – Um 21 Uhr fängt es an zu regnen. „Wir wissen ja aus der Stream-Erfahrung: wo man sich unterstellt, da ist der Empfang …“ (schlecht).
+- [Mechanik] 1:37:10 – „Peter Zwegat“ (Nickname) spendet 5 Euro.
+- [Ort] 1:37:32–1:41:00 – Eisdiele: Adam bestellt zwei leere Waffeln und Kugeln, eine davon Melone, und verschenkt eine Waffel an Leute. 1:42:18: 734 (?) bzw. 134 Leute schauen zu, und im Chat wird ein Regenradar gepostet.
+- [Fakt] 1:44:00 – „Ich bin einfach gewohnt, immer so gesund …“ (ironisch), danach Frozen Yogurt.
+- [Mechanik] 1:47:36–1:48:07 – Neues Logo, noch nicht final, nach 23 Varianten. Julian macht Aufnahmen einer Großstadt bei Nacht als Hintergrund für Logo und Homepage.
+- [Mechanik] 1:48:31 – Andreas Meyer (Nickname) spendet 5 Euro, damit drei „kreative Hater“-Kommentare im Auftrag des Chats gegen Kevin vorgelesen werden.
+- [Fakt] 1:49:06 – Alter: „Ich bin Ende der Zwanziger“. Bei 25 Grad trägt er sonst gern Pulli bzw. Jacke.
+- [Gag] 1:50:26–1:55:50 – Pappkarton-Stapel-Besteigung (Sperrmüll). Adam erinnert an Darmstadt (Highlights 5:25: „das bereits Wochen zuvor in Darmstadt zu einer Eskalation führte“) und an einen guten „Turm“ in Erfurt. „Wenn jemand rauskommt, dann sage ich: ich dachte, heute Sperrmülltag.“ Er klettert „taktisch“ statt zu springen, mit der Basis „vier Kartons, dann 3 und 2“. „Ich will einfach mal eine richtig schöne Collage haben, wo ich mehrere Kartonberge besteige, an verschiedenen Orten.“
+- [Gag] 1:54:18 – „Wenn ich falle, breche ich mir den rechten Arm … das Mikro ist mehr wert als der Arm, ganz ehrlich“, denn drei, vier Wochen Krankenhaus mit Einzelzimmer seien billiger als das Mikrofon.
+- [Idee] Weltobjekt Pappkarton-Berg am Straßenrand, den Mini-Adam besteigen kann, als Sammel-Collage „Kartonberge Europas“.
+- [Fakt] 1:55:42 – „Wenn ihr was wegschmeißt …“: Anschließend stellt er die Kartons wieder ordentlich auf („ich mach alles ordentlich“). 1:56:08: In Darmstadt seien die Kartons besser gewesen, weil richtig gebündelt.
+- [Mechanik] 1:52:41 – „Hallo 120 Leute“. Adam begrüßt regelmäßig die aktuelle Zuschauerzahl.
+- [Fakt] 1:57:01 – Zuschauerrekord, bisheriger Rekord der Homepage.
+- [Mechanik] 2:00:53–2:01:35 – Gleichstand zwischen Rostock und Konstanz. „Glaubt ihr wirklich, ich habe programmiert, dass man Gleichstand erreichen kann?“ Bei Gleichstand soll das ältere Gebot gewinnen.
+- [Person] 2:02:28–2:06:19 – Kevin („Listen-Kevin“) kommt zu spät und hat die Pappkartons verpasst. Kevin kennt Adam von früher: Er war „der allererste Publikumsgast“ der ersten regulären TV-Sendung von Adam („lange Nacht im Studio“). Gesprochen wird über Insider und Künstlernamen: „Wer würde zugeben, dass er Kevin heißt?“
+- [Gag] 2:04:38 – Im Lokal steht ein Schild „Reserviert für SkylineTV“, offenbar von Kevin organisiert.
+- [Fakt] 2:06:28 – Kevin ist aus Köln und reist gern durch die Gegend. Bad Godesberg habe den Ruf, eine sehr sichere Stadt zu sein (ironisch).
+- [Fakt] 2:07:43 – Adam fragt nachts oft spontan nach einer Drehgenehmigung, „weil ich immer nicht vorbereitet war“.
+- [Mechanik] 2:10:02–2:10:27 – Der Chat bestimmt das Essen. Erwähnt werden Snacks, Süßkartoffel-Pommes, Salat und Garnelen. Bestellt wird eine Platte mit Avocado-Dip und eine große Cola.
+- [Gag] 2:11:42 – Adam und Kevin reden über einen „Insider von Portalen im Internet“, worauf Adam sagt: „Wir sind gerade live, hast du denn gar nichts verstanden?“
+- [Mechanik] 2:13:05–2:13:14 – Der Chat bestimmt den Cocktail, einen „Zombie“ („ein kleiner Alkoholiker…“). Highlights 9:06: „der vom Chat für Adam bestimmte Cocktail, ein Zombie“.
+- [Mechanik] 2:13:38–2:16:04 – Aufgabe gegen 7,50 Euro Spende: „Bestelle ein Getränk für eine Dame an einem anderen Tisch und sag, das Getränk ist von dem süßen Herrn da drüben.“ Die Kellnerin fragt nach, ob er das ernst meint. Adam: „Ich würde einfach vorschlagen, die Dame…“. Welches Getränk, wurde nicht festgelegt.
+- [Gag] 2:16:11–2:16:59 – Schlüpfrige Anekdote: Beim Umzug aus Offenbach hat Adam am letzten Tag die Nachbarn kennengelernt, rechts einen Mann aus dem gleichen Heimatdorf in Schleswig-Holstein. Eine Nachbarin sagte seltsame Dinge wie „Wir können ja nochmal hier klingeln, es gibt bestimmt andere Sachen, die man zusammen machen kann.“
+- [Fakt] 2:16:20 – Adam stammt aus einem Dorf in Schleswig-Holstein und hat vorher in Offenbach gewohnt.
+- [Gag] 2:19:47–2:21:13 – Die Aufgabe klappt „nur so halb“. Die Kellnerin sagt, das Getränk sei „von dem Typ im weißen Shirt“ und nicht „von dem süßen Typ da drüben“. Damit ist die Aufgabe nicht ganz erfüllt.
+- [Fakt] 2:20:20 – Kosten des Streams: Deutsche-Bahn-Ticket, Kameramann, Regie. 2:55:03: Allein die Tickets kosten ca. 100 Euro.
+- [Fakt] 2:22:03 – Er bräuchte bald wieder eine BahnCard (verhört), ist aber nur zwei- bis dreimal im Monat regulär unterwegs, dazu der wöchentliche Stream. Im Jahr 2017 fährt er also noch mit der Bahn statt mit dem Tesla.
+- [Fakt] 2:22:53–2:23:08 – Er nimmt den Stream separat in Full HD auf SD-Karte auf, damit es eine komplette Aufzeichnung gibt. Die 128-GB-Karte hat er vergessen.
+- [Gag] 2:25:13–2:25:32 – Der Zombie schmeckt Adam nicht („schmeckt einfach nicht“).
+- [Fakt] 2:26:42–2:27:04 – Hinweis des Kameramanns auf ein Wahlplakat im Hintergrund. [kein Gag: Politik]
+- [Fakt] 2:27:48–2:28:43 – Die letzte Bahnverbindung zwingt zum Schluss gegen 22 Uhr. Die Idee, am Kölner Dom zu filmen, kommt auf, aber nicht heute.
+- [Mechanik] 2:29:09 – Mindestbetrag für Gebote wegen Transaktionsgebühren, weil man sonst um 1 Cent überbieten könnte. 90 Cent werden genannt.
+- [Mechanik] 2:29:42–2:31:35 – Gebotsregeln: Kommt ein Gebot, verlängert sich die Phase um fünf Minuten. Kleinere Orte haben es schwerer. Beispiel Reihen bei Sinsheim: Dort hat Adam Facebook-Werbung geschaltet, und die „Ryan-Fans“ (Reihener) haben 24 Euro geboten. Weitere Orte in der Liste: Puttgarden, Dresden, Hansa-Park, Dortmund, Gedser.
+- [Fakt] 2:34:27–2:35:25 – Ein Gespräch über Ernährung und Abnehmen, Krafttraining, Chefkoch-Rezepte.
+- [Mechanik] 2:35:41–2:36:35 – Die Regie meldet 5 Euro von „Kiki“: Adam soll der Dame die 5 Euro auf den Tisch legen und sagen „Hier, hast du dir verdient“. Adam mahnt wiederholt: „Hört auf, Adam einfach Geld zu schicken … sprecht das vorher mit mir ab.“ Wegen der Umsatzsteuer witzelt er, man könne eine URL in den Betreff schreiben und es als Werbekosten absetzen, „Reklame im Livestream“.
+- [Person] 2:38:02–2:38:18 – Ein Gesprächspartner ist aus Bremen, an der Küste bei Cuxhaven aufgewachsen, und beruflich nach Köln gezogen.
+- [Mechanik] 2:39:56–2:44:23 – Begriffe-Raten als „Straßenspiel“: Kevin muss den Beruf „Postbote“ erklären, ohne bestimmte Wörter zu sagen, Ergebnis „Dialog“ bzw. „Logistiker“. Es geht um ein „Zwei-Personen-Gespräch“. Die normale Jackpot-Steigerung liegt bei über 10 Euro.
+- [Gag] 2:41:32 – „Lieber Chat, liebe 128 Party People“. „Party People“ ist Adams Anrede für die Zuschauer, auch 3:36:33 „also Partypeople“ und 3:38:14 „ok Partypeople“.
+- [Idee] Begrüßungsdurchsage „Liebe Party People“ mit der aktuellen Zuschauerzahl.
+- [Mechanik] 2:41:56 – „Master of Desaster“ (Nickname) spendet.
+- [Gag] 2:48:06 – Ein Chatwunsch: Adam soll Long Island Iced Tea trinken und dabei „schelmisch lachen“.
+- [Fakt] 2:49:03–2:49:27 – Adam sagt von sich, er habe einen „extrem schmalen Mund“ und eine lange Nase. Er überlegte eine Hommage, bei der er einen breiten Mund mit dem Zollstock ausmisst, und hat an den Lippen herumgephotoshopt.
+- [Fakt] 2:49:52 – Videos auf dem Kanal wurden versehentlich auf privat gestellt und müssen wieder aktiviert werden.
+- [Mechanik] 2:50:19 – Die automatische Gebotsverlängerung funktioniert: „Wie schön, wenn man was probiert und es funktioniert.“
+- [Fakt] 2:51:07–2:52:43 – Der Gesprächspartner arbeitet als Berater in der Energiebranche. Adam: „Ich habe meinen Job an den Nagel gehängt, mache nur noch Livestream, seit letzter Woche.“ Deshalb habe er die Homepage in vier Tagen fertig programmieren können. Von Beruf ist er offiziell „Fachinformatiker für Anwendungsentwicklung“.
+- [Fakt] 2:52:52 – Frage nach der Bundestagswahl. [kein Gag: Politik]
+- [Mechanik] 2:53:41–2:54:11 – „Donnerstag fahre ich wieder irgendwo hin, wo ihr bestimmt.“ Gebote sind bis 21:04 Uhr möglich, danach schließt das Formular. Der Stream findet damals wöchentlich am Donnerstag statt.
+- [Mechanik] 2:54:29 – Rostock steht bei 111 Euro.
+- [Fakt] 2:56:11–2:57:25 – Schmerzgrenze bei Aufgaben: „sobald Tiere zu Schaden kommen“. Oberkörperfrei würde er im Sommer am Strand laufen, etwa in Konstanz. Für 300 Euro würde er etwas machen, das er sonst nicht macht.
+- [Gag] 2:58:42–2:59:14 – Adam nimmt einem Kind scherzhaft etwas weg („Darf ich zurück?“, „Das arme Kind“), „hab Erbarmen“, und gibt es zurück. Kleiner Spaß.
+- [Gag] 3:01:03–3:01:51 – Die Webseite ist überlastet, „das ist der Wahnsinn, was gerade abgeht auf der Webseite“, Zuschauerrekord. Er deaktiviert das Live-Nachladen des Spendenstands, um den Server zu entlasten. Der Server gehört einem guten Freund.
+- [Fakt] 3:06:48 – Der komplette Server bzw. das Hosting für SkylineTV kostet ca. 80 Euro im Monat.
+- [Gag] 3:04:00–3:04:20 – „Zombie-Einfluss-Test“: „Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid“, mehrfach wiederholt. Als Zungenbrecher-Test steht das auch in den Highlights (11:52).
+- [Idee] Ein Zungenbrecher-Test „Blaukraut bleibt Blaukraut, Brautkleid bleibt Brautkleid“ als Durchsage oder Minispiel (Promille-Test) nach einem Cocktail.
+- [Fakt] 3:04:34–3:05:47 – Adam trinkt normalerweise keinen Alkohol und mag kein Bier, das sei ein Prinzip und reine Geschmackssache. Er findet organisierte Trinkcliquen „angsteinflößend“ und hat das auf Dörfern oft gesehen, Schützenfeste in der Heimat Norddeutschland.
+- [Fakt] 3:09:27–3:10:39 – Ein Taxifahrer will keine Kartenzahlung. Die Rechnung läuft als Bewirtungsbeleg „Geschäftsessen Kevin und Adam, TV-Livestream-Besprechung“.
+- [Ort] 3:09:04 – Bahnhof Bad Godesberg.
+- [Mechanik] 3:14:41 – Das letzte Gebot von 10 Euro gilt bis 21:43 Uhr. Kommt kein neues, ist offiziell Schluss.
+- [Mechanik] 3:19:38 – Gebot von 2 Euro durch „Dennis Peter Schneider“ (Nickname) für Konstanz.
+- [Mechanik] 3:24:29–3:29:18 – Haribo-Jackpot-Spiel: Man muss die Farbe eines Gummibärchens am Geschmack erraten. Weil die klassischen Bären verschenkt sind, wird mit orangen, gelben, braunen und grünen gespielt. Grün schmeckt sauer, Braun „noch schlechter als die anderen“. Es endet 1:0, und jeder bekommt einen Trostpreis, „damit ich einfach nicht so viel zu schleppen habe“.
+- [Idee] Minispiel „Gummibärchen-Farbe am Geschmack erraten“.
+- [Gag] 3:29:31 – „Ich bin eher so ein süßer Typ.“
+- [Mechanik] 3:31:00–3:32:34 – Endspurt: 40 Euro für Konstanz, 30 Euro von „Bittersweet“ für Rostock. Diskutiert wird, ob Gebote die Frist endlos verlängern dürfen, wenn Leute alle vier bis fünf Minuten wenige Euro drauflegen.
+- [Mechanik] 3:33:13 – Nächste Woche geht es nach Konstanz oder Rostock. (Die Highlights kündigen Konstanz an.)
+- [Gag] 3:33:49–3:34:05 – Adam wundert sich, warum die Straßenbahn („STR“) eigentlich unterirdisch fährt und dann plötzlich auf die Straße kommt.
+- [Fakt] 3:35:17 – „Ich bin Frankfurter.“ Er muss über Bonn bzw. Siegburg nach Frankfurt zurück.
+- [Gag] 3:35:42 – Er zeigt das Online-Ticket nicht in die Kamera, weil sonst jemand den QR-Code nutzen könnte.
+- [Fakt] 3:38:47–3:39:24 – Verabschiedung: Dank an die Regie, Kameramann Tom und Listen-Kevin. Der Zug hat „immer noch drei Minuten“ Verspätung. „Das war nicht wegen des Alkohols“.
+
+## LIVE-Highlights | Bad Godesberg (mit Haribo) | 11.5.17 (pfyyqdbrRSM, 2017-05-14, Highlights-Video 16 min)
+https://youtu.be/pfyyqdbrRSM
+Kurzinhalt: Ein Zusammenschnitt des Bad-Godesberg-Streams (siehe DzLLyDbcqIA) mit Erzähler aus dem Off. Er zeigt Haribo-Einspieler, die Burg mit Picknick, den Hate-Beauftragten, Pappkartons, den Zombie-Cocktail, die Getränk-für-eine-Dame-Aufgabe, Begriffe-Raten, das Haribo-Jackpot-Spiel und den Bahnhof.
+- [Gag] 0:06 – Erzähler: „Zuerst verschlägt es unseren Eskalationsspezialisten zum ortsansässigen Haribo-Fabrikverkauf“, und weil der um 18 Uhr schließt, „demonstriert Adam, über welch tolle Technik er verfügt“. Gemeint ist der Einspieler, ironisch als live verkauft.
+- [Gag] 1:04 – „Nachdem Adams Kaufrausch trotz widriger Umstände den Zuschauern präsentiert wurde…“
+- [Gag] 1:27 – „Eigentlich versuchen wir immer ein bisschen auszusehen wie Arte.“
+- [Ort] 1:35 – Bad Godesberger Burg (Godesburg). Dazu die Frage nach Sicherheit und Kriminalität („heißes Pflaster“). [kein Gag]
+- [Gag] 2:23 – „Das größte Unglück dabei: der Schriftzug in Comic Sans.“
+- [Mechanik] 2:38 – „Zeit, den hundertsten Zuschauer mit ein paar Wunderkerzen zu feiern“. Das ist das Ritual beim 100. Zuschauer.
+- [Ort] 2:38 – Picknick auf der Burg.
+- [Gag] 3:11–3:49 – Der „offizielle Hate-Beauftragte“ wird ernannt. Adam fragt seine Begleiter, ob sie „eventuell Konkurrenz“ mit eigenem YouTube-Kanal sind.
+- [Fakt] 4:29 – „Man braucht Kooperation auf YouTube.“
+- [Gag] 5:25–6:00 – Pappkarton-Stapel, „das bereits Wochen zuvor in Darmstadt zu einer Eskalation führte“. Adam: „Wenn ich rausgesprungen wäre, hätte es viel länger gedauert, doch jetzt hat man stabilen Halt.“ Erzähler: „Stabhochspringer“.
+- [Mechanik] 6:07 – „Der Hate-Beauftragte bekommt einen Job vom Chat.“ Ein weiterer erwarteter Gast (Kevin) ist noch nicht erschienen, „und dies hat Konsequenzen“.
+- [Person] 6:48 – Begleiter Kevin, mit dem es ins nächste Straßenlokal geht.
+- [Mechanik] 6:55–7:29 – Aufgabe: „Bestelle ein Getränk für eine Dame an einem anderen Tisch mit den Worten ‚von dem lieben/süßen Herrn da drüben‘“. Die Kellnerin fragt vorsichtshalber nach: „Meint er das wirklich ernst?“
+- [Gag] 7:46 – Die „schlüpfrige Geschichte“ von der Nachbarin beim Umzug aus Offenbach (siehe Aufzeichnung).
+- [Gag] 8:51–9:06 – Die Kellnerin sagt „von dem Typ im weißen Shirt“ statt „von dem süßen Typ da drüben“, also nur halb erfüllt.
+- [Mechanik] 9:06 – Der vom Chat bestimmte Cocktail ist ein „Zombie“. „Na denn Prost.“
+- [Gag] 9:41 – Der Zombie „schmeckt einfach nicht“.
+- [Mechanik] 10:02–11:03 – Kevins Überraschung ist Begriffe-Raten („Straßenspiele mit irgendwelchen wildfremden Menschen“). Ein Beruf muss erklärt werden, die Auflösung ist „wieder Zombie-Zeit“.
+- [Gag] 11:10–11:44 – Der Erzähler kommentiert: „Doch was ist eigentlich mit Adam los … wie soll man diese Grausamkeit nur rechtfertigen? Nun ja, für Geld macht er anscheinend fast alles.“ Dazu die Szene mit dem Kind, dem Adam etwas wegnimmt („Comcom hat Erbarmen“).
+- [Gag] 11:52 – „Zombie-Einfluss-Test in Bonn: Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid.“
+- [Mechanik] 12:13–13:27 – Jackpot-Spiel „in der Haribo-Edition“: Farben am Geschmack raten, mit orangen, gelben, braunen und grünen Bären. Braun „schmeckt noch schlechter als die anderen“, und es gibt einen Trostpreis.
+- [Gag] 13:34 – „Ich bin eher ein süßer Typ.“
+- [Gag] 13:41 – Kevin spielt Moderator: „Na, wie geht's dir?“, „Wollen wir zum Bahnhof gehen?“
+- [Gag] 13:50 – „Adam ist konfus“: Warum fährt die Bahn mit dem Kürzel STR erst unterirdisch und dann auf der Straße?
+- [Gag] 14:21–14:30 – „Das war nicht wegen des Alkohols.“ Erzähler: „Sehr gute Idee, Adam. Also dann bis zum nächsten Mal, live und nüchtern aus Konstanz.“
+- [Fakt] 14:39 – Abschlussformel: „Mein Name ist Julian und das waren die SkylineTV-LIVE-Highlights aus Bad Godesberg, gute Nacht. Achja, abonnieren und so, ihr wisst schon.“
+- [Fakt] 14:58–15:44 – Nach dem Abspann folgt ein Bonusschnipsel: „100 Euro geschickt“, „55 Euro für …“, dazu ein Telefonat. Wegen Hörfehlern ist das unklar.
+- [Mechanik] Die nächste Stadt laut Highlights ist Konstanz.
+
+## LIVE-Aufzeichnung | Konstanz | 18.5.17 (Kj4ybwL1-0Y, 2017-05-20, komplette Aufzeichnung 3:49:39)
+https://youtu.be/Kj4ybwL1-0Y
+Kurzinhalt: Ein heißer Abendstream in Konstanz am Bodensee. Stationen sind ein Spieleladen, die Altstadt mit Kunstwerken von Peter Lenk, eine Schnitzeljagd, Jonglieren mit Kindern, der Hafen mit der Imperia, ein Straßenmusiker und ein Abstecher über die Grenze nach Kreuzlingen in die Schweiz („Hallo Deutschland, hallo Schweiz“). Danach folgen Frozen Yogurt mit jungen Leuten aus Ravensburg/Weingarten und der Pappkarton-Haufen. Den Städtewettkampf gewinnt Ravensburg. Den ganzen Abend trägt Adam ein langes Rohr vom Sperrmüll mit sich herum.
+- [Gag] 0:00 – Begrüßung „Partypeople, willkommen aus Konstanz“. Adam hat von Anwohnern erfahren, dass es eigentlich „Konstanz“ heißt, er sagt aber weiter „Konstant“: „ich lerne noch, ich bin im Lernprozess“. Das zieht sich durch den Stream (13:31: „die richtige Aussprache von Konstanz trainieren“).
+- [Idee] Ortsschild-Gag „Konstant(z)“ bzw. eine Navi-Durchsage, die den Ortsnamen falsch ausspricht.
+- [Fakt] 0:18 – Es war ein heißer Tag (ca. 30 Grad), und Adam ist froh, dass es abends kühler wird.
+- [Fakt] 1:16 / 1:16:48 / 3:47:40 – Adam hat 11 bzw. 12 Kameramänner aus der Region angefragt, alle hatten keine Zeit oder antworteten nicht. Kameramann Tom kam deshalb spontan morgens mit dem Zug aus Berlin, „neun Stunden Fahrt“, und fährt nachts zehn Stunden mit dem Bus zurück.
+- [Person] 4:59 / 3:47:56 – An der Kamera ist Tom, in der Regie Julian (vertritt den sonstigen Regisseur „CF“). Julian war schon in der Dortmund-Folge dabei (1:13:53). Die Regie sitzt per Skype zu Hause, der Highlight-Schnitt kommt von Polarstorm.
+- [Ort] 1:32–19:18 – Ein Spieleladen in der Altstadt, den der Zuschauer Raphael gewünscht hatte, weil er ihn vor zehn Jahren besucht hatte. Den Laden haben vor knapp 24 Jahren vier Studenten gegründet, inzwischen gibt es „Kunden in der zweiten Generation“. Früher gab es Filialen in Singen und Villingen. Der Laden entwickelt auch eigene Brett- und Kartenspiele, darunter eines zu einem Fantasy-Roman und ein Kartenspiel zum neuen Asterix-Band im Oktober. Der Firmenname ist bodensee- und trollbezogen.
+- [Idee] 18:26 – Der Ladeninhaber schlägt scherzhaft ein „SkylineTV-Live-Spiel“ vor: „bei dem man als Figur durch die Stadt rennen muss und Chat-Aufträge annehmen muss, und ab und zu gibt’s dann so einen Balken mit PayPal-Spenden“. Das ist fast genau das Konzept von Mini Adam Racer und eignet sich als Easter Egg oder Insider-Zitat im Spiel.
+- [Fakt] 9:05 – „Ich werde irgendwann Vater, also jetzt noch nicht“. Mit seinem Sohn will er dann nach Konstanz kommen und sagen: „Ich war der Typ, der hier so lustige YouTube-Geschichten gemacht hat.“
+- [Mechanik] 10:03–11:13 – Adam kauft ein Wurfkugelspiel für 24,99 Euro, das „auf der Straße gespielt“ wird. „Den Chat fragen, die schicken mir immer das Geld für solche Einkäufe. Darf ich das haben? Bitte bitte bitte.“
+- [Gag] 10:35 – Zur Superhelden-Edition: „Ich war lange Zeit Superheld, nach drei Jahren dachte ich, das ist emotional sehr anstrengend, man sieht viel Gräueltaten.“
+- [Gag] 6:13 – Eine Postkarten-Spruch-Idee von Adam: „Das Leben ist wie ein Korken: man zieht ihn raus und dann packt man ihn wieder drauf.“
+- [Mechanik] 14:42 / 46:44 – Er kauft Postkarten mit Sprüchen als Preise für Gewinnspiele, dazu Schokolade. Sein Standardsatz bei der Preisübergabe: „Ein bisschen Schokolade hier und da kann auch nicht schaden.“ Und: „Kannst du bei eBay verkaufen.“
+- [Fakt] 4:51 – Zur Süßkartoffel heißt es, die gebe es „dann bald im Merchandise“, vielleicht.
+- [Fakt] 19:37–21:35 – Ein Troll postet verbotene Symbole im Chat. Adam ernennt live per Fernzugriff auf seinen Heim-PC die Regie zum Moderator: „Die Zeiten sind vorbei, mein Freund.“ [kein Gag]
+- [Mechanik] 21:52–22:37 – Wer zum Gewinn einer Stadt beigetragen hat, bekommt eine Dankes-E-Mail mit der Frage nach einem Wunsch. Adam plant einen Bot, der automatisch Dank-Texte je nach Spendenhöhe generiert („Jeder Euro zählt“).
+- [Fakt] 22:45 – Der Kanal hat über 1.000 Abonnenten, YouTube rundet aber ab.
+- [Fakt] 23:34 / 1:59:14 – Gegen 17 Uhr gab Adam der Lokalzeitung ein Interview: „Der Artikel wird früher kommen als die Highlights.“
+- [Fakt] 24:00 – „Ich bin wahnsinnig großer Fan von Kulissen, die ein bisschen maroder werden“, gemeint ist ein Einkaufszentrum.
+- [Gag] 24:27–25:05 – Ein „komisches Rechteck“ rutscht ins Bild. Es ist der Sender, der in der Hose verrutscht („in die falsche Mulde gesteckt“). Adam musste heute eine neue Hose kaufen.
+- [Gag] 26:29–26:52 – Rückblick Bad Godesberg: Der kleine „Hater“ aus der letzten Folge hat einen Tag später unter einem beliebigen Video nur eine Beleidigung geschrieben. „So jung und schon so seinem Konzept treu.“
+- [Fakt] 29:27 – „Früher in meiner Aggro-Phase bin ich Fahrradfahrern offensiv reingelaufen“, wenn sie bei Rot fuhren.
+- [Gag] 29:32 – Das Handy wechselt ständig zwischen „Schweizer Netz, deutsches Netz, Schweizer Netz“, ein Grenzstadt-Problem.
+- [Ort] 29:39 – Ein Torbogen bzw. eine Sehenswürdigkeit in der Altstadt, von Raphael empfohlen.
+- [Ort] 30:01–31:21 – Ein provokantes Kunstwerk von Peter Lenk. Adam spricht ältere Konstanzerinnen an und gibt sich als „katholisches Fernsehen“ aus, das „über diesen Skandal“ berichte („eine Schande für Konstanz“). Die Damen: „Ich halte viel vom Herrn Lenk.“ (Highlights 4:08–5:05)
+- [Brunnen] 32:19–33:22 – Die dritte BrunnenTV-Folge. Adam appelliert wieder: „Jedes Mal, Leute: den BrunnenTV-Kanal anlegen!“ Er macht „eine kleine Sequenz“, die jemand auf einen Kanal „BrunnenTV“ hochladen soll, „völlig aus dem Zusammenhang“. Ziel: „Wir sammeln die tragikomischsten Brunnen.“ Ansage: „3, 2, 1, willkommen zu BrunnenTV“. Danach eine kurze Brunnen-Moderation an der Kirche in der Altstadt.
+- [Brunnen] 34:37 – Ein Brunnen mit einer Pinguinfigur („Pinguin, Happy Feet“).
+- [Brunnen] 1:31:13–1:31:30 – Eine weitere BrunnenTV-Ansage am Hafen bzw. in der Stadt: „BrunnenTV Nummer … los geht’s“ und „sie hat den Kanal nicht angemeldet, Leute“. „Heute habe ich in Konstanz noch eine richtig geile Fontäne“.
+- [Brunnen] 3:15:46 – Eine unabgesprochene PayPal-Spende von 5 Euro mit der Beschreibung „dafür, dass du jetzt aus dem Brunnen trinkst“, ein Beispiel für Chat-Wünsche rund um Brunnen.
+- [Idee] BrunnenTV-Sammelalbum: Folge 1 Augsburg, Folge 2 Bad Godesberg, Folge 3 Konstanz (Pinguin-Brunnen, Fontäne). Jingle „3, 2, 1, willkommen zu BrunnenTV“.
+- [Mechanik] 34:10 – Für einen geplanten SkylineTV-Trailer überlegt Adam, Sprecher fragmentweise immer mit anderen Gästen zu sammeln.
+- [Mechanik] 35:09 / 57:49–1:07:06 – Schnitzeljagd: Junge Leute auf einer Schnitzeljagd hatten Adam um ein Foto gebeten. Er findet unter einer Bank einen Zettel „Teil einer Schnitzeljagd, bitte nicht entfernen“. Rätsel: „18.2 in H3 versteckt sich ein Mädchen mit Schmetterlingen, wie viele Farben haben sie, wie lautet die Quersumme?“ Eine Passantin weiß Bescheid („an der Wand bei der Apotheke“). Ergebnis: 7 Farben (orange, gelb, …, lila, rosa, blau, rot), Quersumme 7. „Bist du Professor-Schnitzeljagd-Meisterin?“
+- [Gag] 36:09 – Ein Kommentar-Wunsch: Adam soll an einer Zigarette ziehen und sie „als Nichtraucher dankend ablehnen“.
+- [Mechanik] 39:04 – Zu den Standardfragen an Einheimische gehört jedes Mal: „Welche Farbe haben die Sparkassen hier?“ Das ist der Sparkassen-Farben-Running-Gag.
+- [Fakt] 40:46 – Komplimente im Chat wie „erstklassiger Afro-Look“ blendet er aus.
+- [Gag] 43:12 – „Hallo Reihen bei Sinsheim“, ein Gruß an die Fans aus dem Dorf.
+- [Mechanik] 42:57–46:44 – Ein Gewinnspiel mit dem neuen Kugelspiel, bei dem man so nah wie möglich werfen muss. Ein Passant gewinnt, Preis sind Postkarte und Schokolade.
+- [Ort] 49:28 – Rheinbrücke, Imperia-Statue am Hafen.
+- [Gag] 50:15 – An einer Schranke: „Oh nein, eine Schranke … ach, sie geht gerade hoch, du darfst durchgehen.“
+- [Gag] 54:23–56:18 – Das Rohr (ca. 5 m, vom Sperrmüll): „In die Fußgängerzone gehen und den Leuten zeigen, wer der Boss ist“. Stabhochsprung-Versuche mit dem Rohr.
+- [Fakt] 1:04:49–1:05:04 – „Ich bin leidenschaftlicher Sperrmüllsucher.“ In Hamburg ist er einmal mit einem Stock ca. 400 Meter herumgelaufen.
+- [Fakt] 1:05:21–1:05:55 – Adam erklärt einer Passantin den Namen: „SkylineTV, wie das englische Wort Skyline, die Silhouette einer Stadt … jedes Mal eine andere Stadt, die Leute schicken mich dann immer irgendwo hin.“
+- [Mechanik] 56:44 – Ein Chat-Wunsch gegen Spende: ein Lied darüber singen, wie er Rohr verlegt. Adam nimmt einen „Joker“.
+- [Mechanik] 1:07:13 – „Ich krieg manchmal Vorschläge aufs Ohr geflüstert von jemandem, der zu Hause sitzt und nichts anderes zu tun hat, als vorzulesen, was die Leute sich wünschen“. Gemeint ist die Regie im Ohr. Ein Wunsch: das Rohr gegen einen Roller tauschen.
+- [Fakt] 1:07:30 – Adam liebt Murmeln. Er hat eine Murmelbahn „für Erwachsene“ gebaut, mit 162 Teilen, ca. 3 Meter, Bauzeit ca. zwei Wochen, seit drei Jahren stillgelegt. „Ich bin Erfinder und versuche immer ein bisschen was zu tüfteln.“
+- [Gag] 1:08:22 – Ein Super-Mario-Vergleich: Eine Barbie ins Rohr stecken wie in einen Gully, „und wenn sie wieder rauskommt, hat sie zwei neue Leben gesammelt“.
+- [Mechanik] 1:09:30–1:11:35 – Der Chat wünscht sich Jonglieren mit Kindern („Jongleur-Parade“). Ein Kind wird „Mikrofon-Beauftragte“. Adam: „Ich gebe dir eine Eins im Jonglieren und dir eine Eins in Spagat.“ Die Kinder bekommen Bälle geschenkt, „nächstes Mal, wenn ich wieder in Konstanz bin, jonglieren wir mit drei Bällen“.
+- [Mechanik] 1:13:00–1:14:47 – Städtewettkampf auf skylinetv.live. Kandidaten: Passau, Schlossgrabenfest Darmstadt, Solingen, „Saarbrücken mit Smash“ (ein Zuschauer bzw. Gast, der schon einmal dabei war), Kleve, Ravensburg und Reihen bei Sinsheim. Eine Gebotsphase läuft bis 21 Uhr, mit fünf Minuten Verlängerung bei jedem Gebot (exakt 300 Sekunden, 3:26:44).
+- [Mechanik] 1:15:48 – Frage, ob man mit Paysafecard spenden kann. Adam: Die nütze ihm nichts außer bei Wettanbietern.
+- [Gag] 1:19:38 – Adam behauptet, das „berühmte Konstanzer Käse-Eck“ sei ein Gouda, der dort seit zehn Jahren liegt.
+- [Gag] 1:23:01–1:23:31 – Adam bietet einer Musikerin mit großem Instrument an, beim Tragen zu helfen. Er stellt sich als „Dienstleister für große Instrumente in Konstanz“ vor.
+- [Mechanik] 1:28:19–1:29:03 – „Hallo 109 Party People“. Der Chat soll schätzen, wie tief eine abgesperrte Grube ist. Ergebnis 30 cm, „ganz viele Zäune ohne Ende“.
+- [Gag] 1:29:31–1:29:57 – Ein Kunstwerk am Hafen, „Essen Sie den Nebel“. Adam erfindet eine absurde Hintergrundgeschichte („ein Mahnmal … dass Nebel-Esser hart bestraft werden“). Highlights 10:18: „auch dort gibt es Kunst und ein Wahrzeichen Konstanz zu besichtigen: Essen Sie den Nebel“.
+- [Idee] Weltobjekt „Essen-Sie-den-Nebel“-Mahnmal mit erfundener Infotafel als Sprachdurchsage.
+- [Ort] 1:32:36 – Die Imperia (Hafen Konstanz): „Vor ungefähr fünf Stunden stand ich hier drauf, es war eine affenbrüllende Hitze“. Er präsentiert sie ironisch wie eine Doku („präsentiert von … History Channel“).
+- [Fakt] 1:34:02 – Musikgeschmack: „richtig asozialer Deutschrap“, er nennt bekannte Deutschrapper.
+- [Ort] 1:38:50 – Anleger der Bodensee-Schiffsbetriebe.
+- [Mechanik] 1:39:52–1:41:33 – Ein Zahlenschloss: Der Chat schlägt Kombinationen vor (1337, 0815, 1234). Keine passt.
+- [Mechanik] 1:42:14–1:43:35 – Ein Straßenmusiker am Hafen. Der Chat darf einen Song auswählen bzw. beauftragen („dann würde ich ihm gleich das Geld reinwerfen“). Adam singt spontan einen Rocksong mit. Highlights 15:26: „Adam zeigt spontan, was er kann“, „nachdem Rolling Adam mal wieder allen gezeigt hat, was für ein cooler Rocker er doch ist“.
+- [Gag] Highlights 16:14 – „Ich soll das T-Shirt ausziehen? War es nicht eigentlich früher so, dass ich dafür noch Beträge bekommen habe?“
+- [Fakt] 1:44:28–1:46:43 – Der Musiker erzählt von Cannabis und Polizeikontrollen, das gezeigte Gerät „fährt zurück in die Schweiz“. [kein Gag: Drogen bzw. Privatperson]
+- [Gag] Highlights 14:16 – Der Musiker über das Zollbüro: Es habe „nur offen zwischen 1 und 1:30“, wegen Pausen, „in der Schweiz gibt’s das nicht“. Adam: „ein bisschen wie die Poststelle in Reihen bei Sinsheim“.
+- [Fakt] 1:01:30–1:03:43 – Ein Gespräch über Schweizer Einkaufstouristen in Konstanz, Euro in der Schweiz und Grenzkontrollen („nur ein Päckchen Kaffee erlaubt“).
+- [Ort] 2:06:00–2:12:32 – Über die Grenze nach Kreuzlingen (Schweiz). „Bitte Vodafone nicht zu viel berechnen, ich bin noch nicht da“, dann „Willkommen zu SkylineTV LIVE aus der Schweiz“. Zu sehen sind eine Schweizer Tankstelle, ein Baustellenschild „bei Unfällen wird jede Haftpflicht abgelehnt“ und andere Autokennzeichen. „Ich dachte, Schweiz ist Berge und Heidi“. Das Schweizer Bildrecht verlangt, dass man Leute fragt.
+- [Gag] 2:14:42–2:15:28 – Adam springt über die Grenze hin und her: „Hallo Schweiz! Hallo Deutschland! Hallo aus der Schweiz! Hallo aus Deutschland! …“ „Humoristisch nicht das höchste Level, aber ich liebe das so“, bei 118 Zuschauern. Highlights 17:33–17:49: „warte mal, da lief doch jetzt was verkehrt … wieder in good old Germany“.
+- [Idee] Grenzübergang im Spiel: Mini-Adam hüpft über die Linie, und die Durchsage wechselt „Hallo Schweiz!“/„Hallo Deutschland!“. Das Handy meldet „Schweizer Netz!“ mit Roaming-Warnung.
+- [Ort] 2:18:53 – Am Bahnhof Konstanz stehen deutsche und Schweizer Züge nebeneinander.
+- [Gag] 2:22:12–2:23:43 – Ein Grundstück mit Schaukel direkt an der Grenze, „meine Schweiz-Residenz“. „Wenn ich Scheiße baue und die Schweizer Polizei kommt, springe ich schnell rüber … ich glaube, ich bin dann unsichtbar.“
+- [Ort] 2:23:59 – Eine Tafel zur Geschichte des Grenzzauns zwischen Baden und Thurgau (Weltkriege, Kontrollen).
+- [Gag] 2:26:12 – Zurück in Deutschland: „Ich fühle mich wieder so frei in Deutschland, keine Angst, irgendwelche Sachen ordnungsgemäß zu entsorgen.“
+- [Fakt] 2:32:42 – Adam: „Ich bin im Dorf aufgewachsen, dann bin ich nach Frankfurt gezogen.“
+- [Mechanik] 2:33:07 – Adam schenkt jungen Leuten 20 Euro für Frozen Yogurt.
+- [Gag] Highlights 18:21 – Kameramann Tom: „Das ist Tom, aber er spielt eigentlich nie eine Rolle … er kennt so die Grundbefehle: Sitz.“
+- [Gag] Highlights 19:01–19:25 – Ein Missverständnis um den Namen „Till“: Adam hielt das für einen Konstanzer Ausdruck für Rückgeld.
+- [Mechanik] 2:35:30 – „Diese Aktion machen wir jeden Donnerstag von 18 bis 21 Uhr, immer woanders“. Es gibt jeweils eine Aufzeichnung und eine Highlight-Fassung.
+- [Fakt] 2:36:44 – Kritik aus dem Chat: Adam rede nicht mit „der Blonden“, sie fühle sich ausgegrenzt. Adam versucht nach eigener Aussage, alle einzubeziehen.
+- [Fakt] 2:37:47 – Er dachte, größere Städte seien im Vorteil, aber Berlin hat nie geboten.
+- [Mechanik] 2:39:52 – Man kann auch für Datenvolumen spenden, „weil ich unfassbar viel Datenvolumen raushaue“. 14 Euro entsprechen „zwei Sekunden Datenvolumen in der Schweiz“.
+- [Fakt] 2:41:32–2:42:02 – Er macht das „nebenberuflich“ (Widerspruch zu Bad Godesberg: „Job an den Nagel gehängt“). Mikrofone werden per Kurier getauscht.
+- [Fakt] 2:44:18–2:44:39 – Altersraten mit den Gästen. Wer genau „ich bin jetzt 24 geworden“ sagt, ist im Transkript unklar. In Bad Godesberg sagte Adam „Ende der Zwanziger“.
+- [Mechanik] 2:44:49 – Ein User „Spendenhochtreiber“ schickt 50 Euro für Ravensburg.
+- [Fakt] 2:46:27 – Für Partys fährt er nachts mit der Bahn, zum Beispiel um 22 Uhr von Frankfurt nach Hamburg, Ankunft 4:30, um 4 Uhr wieder zurück. „Dann lernt man viel über die Menschen.“
+- [Fakt] 2:53:04 – Bei Nachtfahrten im Zug trinkt er Energy-Drinks.
+- [Mechanik] 2:54:07–2:54:33 – Man kann auch das Ausland bieten, mit Mindestsummen. Das günstigste benachbarte Ausland liegt bei ca. 300 Euro, Hawaii bei ca. 3.900 Euro. 3:18:03: Kapstadt würde 700–900 Euro Direktflug kosten.
+- [Idee] Gebots-Preisschilder für Auslandsziele im Spiel, zum Beispiel „Hawaii: 3.900 €“ als absurdes Fernziel.
+- [Mechanik] 2:55:42 – Bei ca. 150 Zuschauern gibt es Feuerwerk bzw. Silvesterkracher (Zuschauer-Meilenstein).
+- [Gag] 2:56:38 – „Ich bin ein recht dummer Mensch: Ist Ravensburg eine Burg?“ Antwort: Ravensburg ist die „Stadt der Türme“. Highlights 20:39: „ich hänge intellektuell manchmal etwas hinterher“.
+- [Person] 2:58:21 – Die junge Frau aus Ravensburg/Weingarten studiert Soziale Arbeit. [kein Gag: Privatperson] Sie wird beim Ravensburg-Stream wieder dabei sein.
+- [Gag] 3:01:47–3:02:21 – Auf die Frage nach Freundschaften mit Zuschauern sagt Adam, das sei eher „wie das Verhältnis zwischen einer Prostituierten und ihrem Freier: die geben dir Geld und du machst dafür alles, was sie wollen.“ Freundschaft vor der Kamera wäre langweilig, „ich bin ja Entertainer“.
+- [Fakt] 3:03:10 – Tom arbeitet auch fürs Fernsehen und dreht regionale TV-Beiträge.
+- [Gag] 3:03:44 (Highlights 22:24) – „YouTuber klingt immer so, als wenn man jetzt Videos hochlädt: meine fünf schrecklichsten Ereignisse … das ist nicht so mein Stil.“
+- [Gag] 3:05:40–3:06:29 – Die „Brot-Story“ aus Reihen bei Sinsheim: Zuschauer hatten per PayPal ein Schnitzel mit Getränken spendiert, und während Adam sich länger mit dem Schnitzel beschäftigte, wurde ihm das Brot vom Tisch geräumt. „Die Story kennt die Leute doch.“ Ein Insider.
+- [Idee] Insider „Das Brot fehlt!“ als Chatzeile oder Raststätten-Gag.
+- [Fakt] 3:07:56 – Die Rückfahrt kostet ca. 65 Euro.
+- [Fakt] 3:09:55–3:10:25 – Auf YouTube schaut er „geklaute Dokus, spiegelverkehrt hochgeladen“. Er ist Verfechter des traditionellen Fernsehens und liebt Live-Sendungen, eine große Samstagabend-Spielshow hat ihm sehr gefallen.
+- [Fakt] 3:14:45 (Highlights 25:26) – „Ich habe mir extra Fachwörter angeeignet, um gebildet zu wirken; irgendwann stieß ich auf Menschen, die klüger waren und das entlarvt haben.“
+- [Fakt] 3:15:22–3:15:55 – Adam stimmt zu, dass Zuschauer auch aus „Voyeurismus“ zuschauen, „weil sie dich in unangenehmen Situationen sehen wollen“.
+- [Mechanik] 3:16:04 – Spendernamen sind kreativ (Pseudonyme wie „Holger Kreymeier“ u. ä.).
+- [Mechanik] 3:19:49–3:20:13 – Für das Live-GPS-Tracking auf der Homepage kann er die Dauer einstellen. Läuft es nach der Show weiter, kommen Nachrichten wie „Adam, dein Tracking läuft noch, man kann sehen, wo du bist“.
+- [Fakt] 3:25:55–3:26:17 – Eine Mitfahrgelegenheit von Frankfurt nach Hamburg. Adam ist „schon über 48 Stunden quasi permanent wach“.
+- [Mechanik] 3:33:32 – Ergebnis: Ravensburg gewinnt mit ca. 155 Euro.
+- [Mechanik] 3:35:01 – Adam zeigt den Server-Quellcode, „ganz viel unsaubere Programmierung“, und einen Chat-Bot, der vor 21 Uhr „jetzt mitbieten“ meldet.
+- [Gag] 3:37:44 – Pappkarton-Haufen: „Ein Mann muss tun, was ein Mann tun muss.“ Highlights 26:13–26:22: „Wir brauchen einen größeren Papphaufen … ich sehe, wenn das mal kein Haufen ist … komm her, komm her, du Haufen, ich liebe Haufen!“
+- [Idee] Durchsage „Komm her, du Haufen, ich liebe Haufen!“ beim Fund eines Kartonbergs.
+- [Gag] 3:41:50 – „Wenn jetzt jemand kommt, sage ich: wir drehen einen Dokumentarfilm über Ladeninhaber und das ist meine letzte Schicht.“ Die Kartons stammen von einem Wäscheladen, mit vielen Kassenzetteln dazwischen. [kein Gag: Marke]
+- [Gag] 3:43:38 – Im dunklen Laden: „Ich weiß nicht, ob das eine Frau ist oder eine Schaufensterpuppe“.
+- [Mechanik] 3:44:32 / 3:47:24 – Nächsten Donnerstag geht es nach Ravensburg. Auf der Homepage unter „Nächsten Ort bestimmen“ kann man schon heute Nacht die übernächste Stadt bestimmen.
+- [Gag] 3:49:03 – Anekdote: Beim Essen sind ihm Fliegen in die Nasenlöcher gekommen.
+- [Fakt] 3:49:18 – Verabschiedung: „Vielen Dank, liebe 133 Leute … wir bleiben in Kontakt, macht es gut, bis nächsten Donnerstag“.
+
+## LIVE-Highlights | Konstanz | 18.5.17 (b2M-VPNCCEk, 2017-05-20, Highlights-Video 27 min)
+https://youtu.be/b2M-VPNCCEk
+Kurzinhalt: Zusammenschnitt des Konstanz-Streams (siehe Kj4ybwL1-0Y) „inklusive des neuen Intros von Julia“, mit Erzähler aus dem Off. Zu sehen sind Spieleladen, Lenk-Kunstwerk, Wurfspiel, Schranke, Schnitzeljagd, Jonglieren, Imperia, Straßenmusiker, Schweiz-Abstecher, Frozen Yogurt mit Gesprächsrunde und Papphaufen.
+- [Fakt] Beschreibung: „Jeden Donnerstag woanders“, „Inklusive des neuen Intros von Julia“, Schnitt Polarstorm / Wasted Time Factory.
+- [Gag] 0:21 – „Hey Party People, willkommen aus Konstanz … es heißt ja eigentlich Konstanz … ich lerne noch, ich bin im Lernprozess.“
+- [Gag] 0:38 – Erzähler: „Dieser Livestream beginnt spielerisch.“
+- [Idee] 3:51 – Ladeninhaber: „Wenn ihr irgendwann ein SkylineTV-Live-Spiel in Auftrag geben möchtet, bei dem man als Figur durch die Stadt rennen muss und dann Chat-Aufträge annehmen muss und ab und zu gibt’s dann so einen Balken mit PayPal-Spenden, dann kommst du zu uns.“ Das ist eine Vorwegnahme des Spielkonzepts und eignet sich als Zitat für den Abspann oder eine Ladebildschirm-Weisheit.
+- [Gag] 4:08 – Erzähler: „Adam muss weiter, Kunst und Kultur geizen nicht mit ihren Reizen, doch nicht jeder ist erfreut über die Dinge, die es zu sehen gibt.“ Darauf folgt „Schande für Konstanz!“ mit Adam als „katholischem Fernsehen“.
+- [Mechanik] 5:13–6:06 – Gewinnspiel mit Kugelwerfen, so nah wie möglich. Preis: Postkarte und „ein bisschen Schokolade hier und da kann auch nicht schaden“, „kannst du bei eBay verkaufen“. Erzähler: „Wieder einen Menschen mehr mit tollen Preisen beschenkt“.
+- [Gag] 6:15 – „Oh nein, eine Schranke! Oh nein … ach, sie geht gerade hoch, du darfst durchgehen.“
+- [Mechanik] 6:31 – „Der Chat bestimmt, dass an einer momentan stattfindenden Schnitzeljagd teilgenommen werden soll. Also dann, lasset die Spiele beginnen.“ Ergebnis 7 Farben (orange, gelb, …, lila, rosa, blau, rot).
+- [Gag] 7:06 – „Ach, jetzt habe ich den Hinweis gar nicht mitgenommen. Oh nein, ich Dümmerchen.“
+- [Fakt] 8:03 – Murmelbahn für Erwachsene mit 162 Teilen, „dann rollt das erstmal 3 m“.
+- [Gag] 9:43 – „Es klappt noch nicht so gut wegen den Schuhen, meine Schuhe können das nicht.“ „Eine Eins im Jonglieren und eine Eins in Spagat.“
+- [Ort] 10:18–10:53 – Hafen mit „Essen Sie den Nebel“ und der Imperia („affenbrüllende Hitze“).
+- [Mechanik] 11:12 – Beim Musiker darf der Chat sich einen Song aussuchen, „dann würde ich ihm gleich das Geld reinwerfen und diesen Song beauftragen“. Ein Chat-Umfrage-Ergebnis von 61 % wird genannt.
+- [Gag] 15:26–16:39 – „Das vom Chat gewünschte Lied: Adam zeigt spontan, was er kann.“ Erzähler: „Er kann tatsächlich sehr gut singen“ (ironisch), „nachdem Rolling Adam mal wieder allen gezeigt hat, was für ein cooler Rocker er doch ist“.
+- [Ort] 16:39–17:49 – Grenze zur Schweiz: „Bitte Vodafone nicht zu viel berechnen, ich bin noch nicht da … Willkommen zu SkylineTV live aus der Schweiz.“ Erzähler: „Da die Schweiz nun ja im Grenzgebiet eher nicht so viel zu bieten hat, geht es schnell wieder zurück.“
+- [Gag] 17:33–17:49 – „Hallo aus der Schweiz, hallo aus Deutschland, hallo aus der Schweiz …“, dann „warte mal, da lief doch jetzt was verkehrt“ und „wieder in good old Germany angekommen“.
+- [Gag] 18:21 – „Das ist Tom, aber er spielt eigentlich nie eine Rolle … er kennt so die Grundbefehle: Sitz.“
+- [Mechanik] 19:33 – „Man kann für Ravensburg abstimmen, wenn es irgendjemand macht, dann komme ich irgendwann dahin.“
+- [Ort] 20:30 – Tipp für Ravensburg: die Veitsburg (verhört als „Falzburg“) mit Aussicht über Ravensburg, Weingarten und die umliegenden Dörfer.
+- [Gag] 20:39 – „Mal eine ganz blöde Frage, ich hänge intellektuell manchmal etwas hinterher: Ravensburg ist eine Burg?“
+- [Gag] 21:02 – Zur Zielgruppe: „alles unter 17, kommt mir jedenfalls manchmal so vor … Spaß!“
+- [Gag] 21:25–21:50 – Der Vergleich mit dem „Verhältnis zwischen einer Prostituierten und ihrem Freier“ (siehe Aufzeichnung).
+- [Mechanik] 22:06 – 50 Euro für Ravensburg von „Herbert GPT“ (Nickname).
+- [Gag] 22:24 – „YouTuber klingt immer, als wenn man Videos hochlädt: meine fünf schrecklichsten Ereignisse … das ist nicht so mein Stil.“
+- [Fakt] 22:50 – Adam schaut „geklaute Dokus, spiegelverkehrt hochgeladen, mit schlechter Synchronisation, die liebe ich auch“.
+- [Fakt] 23:05–25:00 – Eine Studentin erklärt ihre Bachelorarbeit über Teilhabe im ambulant betreuten Wohnen. [kein Gag: Behinderung bzw. Privatperson] Adam scherzt über Fremdwörter („gendersensibel klingt halt intelligenter“).
+- [Gag] 26:22 – „Komm her, komm her, du Haufen, ich liebe Haufen!“
+- [Fakt] 26:49 – Abschluss: „Mein Name ist Johannes Lemmen und das war SkylineTV Live aus Konstanz, und ach ja, abonnieren, ihr wisst schon, um Donnerstag live dabei zu sein“. Der Sprecher ist hier also nicht mehr Julian. Nächstes Mal geht es nach Ravensburg.
+
+## LIVE-Highlights | Ravensburg und Weingarten | 25.5.17 (-G9wmvZePkU, 2017-05-28, Highlights-Video 16 min)
+https://youtu.be/-G9wmvZePkU
+Kurzinhalt: Zusammenschnitt des Ravensburg-Streams mit Erzähler. Der Start ist in Weingarten mit Jugendlichen, Skateboard und Feuerwerk, danach ein Gespräch mit einem pensionierten Polizisten. Adam kauft ein Herz als Geschenk, verpasst den Bus und nimmt ein Taxi zu Sophia und Cynthia. Es folgen die Veitsburg mit Aussicht und Drink, eine Blume als Geschenk, ein Gespräch über Reisen und Social Media und zum Schluss der Bahnhof. Die komplette Aufzeichnung (EDj1s8gKIN8) gehört nicht zu diesem Paket.
+- [Ort] 0:10 – Ravensburg, Start im nahegelegenen Weingarten. Am Folgetag ist dort der Blutritt, „die größte Reiterprozession der Welt“.
+- [Gag] 0:58–1:07 – Jugendliche zeigen Skateboard-Tricks, und Adam versucht es selbst: „Das Ding rollt weg, was soll ich machen? Das ist Berg.“
+- [Mechanik] 1:14–1:56 – „Zuschauer Chris hatte Adams Arsenal an Sprengwerk aufgestockt“. Feuerwerk bzw. Böller werden an die Jugendlichen verteilt, Erzähler: „grandios gescheitert“ („Wo ist das Pulver?“).
+- [Gag] 2:03–2:28 – Erzähler: „Bleibt Adam nur noch eine Möglichkeit, bei der Jugend zu landen: coole Sprüche und Werbung, das zieht immer.“ Adam: „Können Sie mein Insta verlinken, unten im Video?“ Ein Jugendlicher: „Chill doch mal die Base.“
+- [Person] 2:28–5:48 – Ein pensionierter Polizist („Schutzmann“) spricht über früher und heute, das Verhältnis zwischen Bürger und Polizei und das Handyfilmen. Er hat nie im Dienst geschossen. „Jeder Beruf hat gewisse Gefahren, wenn der Dachdecker hochgeht, ist das genauso gefährlich.“ [kein Gag: Privatperson]
+- [Fakt] 3:31 – Adam stellt seine „typischen Fragen“ (Dienstgrad, schon mal geschossen?), ein Standardfragen-Ritual.
+- [Person] 5:48 – Die Ravensburgerinnen Sophia und Cynthia (aus dem Konstanz-Stream) werden in Ravensburg getroffen.
+- [Mechanik] 6:04–6:28 – Der Chat will, dass Adam für Sophia ein (Lebkuchen-)Herz kauft. Die Chat-Mehrheit wählt die Aufschrift „Bück dich“, Adam nimmt lieber „Ich bin eigentlich blond“ („damit kann keiner was anfangen“). Erzähler: „Der Chat ist natürlich mal wieder eher kindisch veranlagt.“
+- [Idee] Ein Lebkuchenherz-Shop als Weltobjekt, bei dem der Chat die Aufschrift abstimmt (harmlose Varianten).
+- [Gag] 6:35–7:25 – Hetze zum Bus („Charlottenplatz in 3 Minuten machbar“, „ohne 100-prozentige Garantie, aber 90 %“, „95 … 99, super!“). Adam: „Ich komme nicht von hier, ich bin ein Idiot, Entschuldigung.“ „Wir sind vom Fernsehen!“, „Ich scheiß auf das Bild, lass uns rennen!“ Am Ende fährt dort kein Bus: „falsche Bude, nicht schon wieder“.
+- [Idee] Ein Wegbeschreibungs-Gag für Durchsagen: „ohne 100-prozentige Garantie, aber 90 % … 95 … 99!“
+- [Fakt] 7:25–7:54 – An der Bushaltestelle spricht Adam mit einer Person, die von den Lippen liest. Adam: „Ich bin jemand, der sehr wenig mit dem Mund … bei mir sieht man das sehr wenig. Ich habe früher immer versucht, Bauchreden zu lernen.“ [kein Gag zur Person]
+- [Gag] 7:54 – Erzähler: „Aufgrund der kolossalen Fehleinschätzung der Busfahrplanverhältnisse vor Ort ist Adam gezwungen, ein Taxi zu nehmen.“
+- [Ort] 8:39–8:55 – Veitsburg (verhört als „Falzburg“) mit Aussicht über Ravensburg: „Hat sich gelohnt, Adam!“
+- [Mechanik] 9:03–9:12 – Adam bestellt einen großen Maracujasaft „mit Schuss … Wodka klingt super“.
+- [Fakt] 9:20–10:12 – Chatfrage: „Kochst du gerne, und wenn ja, auch was mit Süßkartoffeln?“ Adam: „Die haben es immer mit Süßkartoffeln, schon seit irgendwie zehn Folgen“. Er kocht sehr gern, ab und zu ein Curry mit Süßkartoffeln. Es folgt eine Verwirrung, ob Curry ein Gewürz, eine Currywurst oder ein thailändisches Gericht ist.
+- [Fakt] Süßkartoffel ist ein Running Gag des Chats seit vielen Folgen (vgl. Augsburg: Süßkartoffelkuchen, Bad Godesberg: Süßkartoffel-Pommes, Konstanz: Süßkartoffel-Merch).
+- [Idee] Ein Süßkartoffel-Sammelobjekt bzw. Power-up „seit zehn Folgen“, dazu die Chatzeile „Was mit Süßkartoffeln?“.
+- [Gag] 10:45–11:18 – Adam erzählt, er liebe es, mitten im Dialog, wenn er ihn für abgeschlossen hält, die nächste Frage „abzuschießen“: „dann fühle ich mich so männlich, weil ich das Gefühl habe, ich habe die Macht, ich dirigiere“. Die Gesprächspartnerin hakt nach, und Adam relativiert.
+- [Gag] 11:42–12:12 – Mützen-Szene: „Jetzt sieht es aus wie ein Zwerg“, „mach mir nicht so einen russischen Dimitri-Pony“. Er will nicht minutenlang „mit komischem Pony“ in der Aufnahme zu sehen sein.
+- [Mechanik] 12:37–12:53 – Ein Chat-Angebot: 5 Euro, wenn Adam die Treppe runterpurzelt. Adam lehnt ab: „Ich darf aus versicherungstechnischen Gründen, sobald ich auch nur einen Schluck Alkohol getrunken habe, keine Stunts mehr machen.“
+- [Idee] Regel als Durchsage: „Nach einem Schluck Alkohol keine Stunts mehr, aus versicherungstechnischen Gründen.“
+- [Mechanik] 13:06–13:54 – Adam kauft einer Passantin bzw. Verkäuferin für 5 Euro eine Blume ab („ohne Topf, da habe ich Blumenerde am Hals“) und schenkt sie Sophia. In der Nähe liegt ein Lokal „Walfisch“.
+- [Fakt] 14:01–15:07 – Gespräch übers Reisen („Kernthema SkylineTVs“): Cynthia erklärt Blind Booking (man zahlt ca. 5 Euro Aufpreis, um Ziele auszuschließen).
+- [Idee] „Blind Booking“-Modus im Spiel, bei dem das Navi ein zufälliges Ziel wählt und man gegen Aufpreis Städte ausschließen kann.
+- [Fakt] 15:07–16:06 – Social Media: Adam nutzt vor allem Instagram aktiv, Facebook „hat sich ausgefacebookt“. „Ich habe immer nur diese ganzen fucking Katzenvideos, Facebook muss doch langsam herausbekommen, dass ich Katzen hasse.“ Fakt: Adam sagt, er hasse Katzen. Erzähler: „Nachdem Adam beschlossen hat, Facebook einen bösen Brief zu schreiben …“
+- [Fakt] 16:14 – Abschluss: „Mein Name ist Johannes Lemmen und das war SkylineTV Live aus Ravensburg. Nächstes Mal geht es nach Hamburg“, unter anderem in eine Hamburger Attraktion (verhört als „kidsmilie“). „Sei live dabei, indem du diesen Kanal abonnierst, und gute Nacht.“
+
+FERTIG: 6 Videos gelesen

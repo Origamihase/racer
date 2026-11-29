@@ -1,0 +1,212 @@
+# Befunde Paket 25
+
+## LIVE-Aufzeichnung | Dresden | 13.4.17 (raFqj8-ygZ0, 2017-04-16, video, 3:58:49)
+https://youtu.be/raFqj8-ygZ0
+Kurzinhalt: Fast vierstündiger Donnerstags-Livestream aus dem verregneten Dresden mit Chat-Guide Bittersweet (Kamera Tom, Regie CF): vom Hauptbahnhof über Prager Straße, Altmarkt, Curry 24 am Postplatz (Currywurst-Schärfe-Challenge Stufe 2 bis 6), Zwinger, Semperoper, Brühlsche Terrasse, Fürstenzug, Frauenkirche, Lush und einen Brunnen zurück Richtung Hauptbahnhof. Drei Jackpot-Spiele (Vier gewinnt, Fangbecher-Spiel, Würfel-Kopfrechnen), Städte-Bieten (Gewinner: Darmstadt).
+- [Gag] 0:01 – Begrüßung „Hey Party People, wie schön im regnerischen Dresden begrüße ich euch.“ (pünktlich 18 Uhr); später 1:40:50 „Party People, kommt schon“, 1:48:17 „Okay, Party, let's go.“
+- [Person] 0:24 – Guide Bittersweet (Chat-Name) taucht auf, nennt Adam „Wolke“, bringt als „Expresslieferung“ ein Vier-gewinnt-Spiel für das Jackpot-Spiel mit („Heute kein Essen“).
+- [Ort] 1:17 – Bittersweet: „Drestini“ sei der ursprüngliche sorbische Name; Dresden 1206 erstmals urkundlich erwähnt, Siedlungen vermutlich seit Bronzezeit.
+- [Ort] 1:32 – Start vor dem historischen Hauptbahnhof, der „schon zweimal abgesoffen“ ist (Hochwasser); „Heute ist das dritte Mal“ (Regen).
+- [Mechanik] 2:15 – Schon früh ein Gebot für den nächsten Donnerstag: 1,10 € für Goslar von Julius („er versucht es öfters“).
+- [Mechanik] 2:44 – Rückblick Hamburg-Folge: Bittersweet wollte Dresden bieten und wurde von „Herbert G.“ um 1 € überboten; Herbert G. ist „immer wieder mit dabei“. 3:55:18 – Herbert G. wohnt nicht in den Gegenden, für die er bietet, deshalb kann er kein Guide sein.
+- [Fakt] 2:29 – Die neue Homepage steht noch nicht (noch ca. zwei Wochen); bis dahin macht Adam keine Werbung.
+- [Gag] 3:13 – Adam bittet Bittersweet, etwas zu tragen: „ich habe hier nämlich so ein 10 kg Laptop in meinem Rucksack“, den er „in zwei Teile gebrochen“ habe. 3:02:45 – Chat fragt nach dem Laptop: „als Sperrgepäck schon zurückgeschickt“.
+- [Person] 3:33 – Kamera: Tom (extra aus Berlin gekommen, muss um 22 Uhr den Zug ab Hauptbahnhof nehmen); Regie: CF (fasst den Chat zusammen); Schnitt: Adam selbst. Gag: „Adam lügt eigentlich. Ich bin Dominik.“ – „Oh, hallo Kameramann Dominik.“
+- [Fakt] 4:23 – Adam schneidet nach dem Stream nachts „ungefähr 6 Stunden“ (1:10:02: „heute Nacht 7 Stunden“).
+- [Gag] 4:47 – Adam begrüßt Passanten mit „Hallo Dresden!“.
+- [Fakt] 5:01 – [kein Gag, Politik] Bittersweet über Farben in Dresden „rot und braun“; Chat-Kommentare zu Nazis (38:53) – nur als Fakt.
+- [Fakt] 5:16 – Spotify ist bei Adam „deinstalliert, seitdem“ (Running Gag aus Vorfolgen; 3:07:20 „Vielleicht wär es bei Spotify auch so gegangen“; 3:27:32 sein Handy „blockiert aufgrund von Spotify“).
+- [Mechanik] 5:27 – Man kann auch für Stadtteile bieten: 1,11 € für das Märkische Viertel (Berlin) → Witze über Sido/Bushido.
+- [Ort] 5:52 – „Wir haben ja immer so ein bisschen Pech mit den Bahnhofsvorplätzen“ – hier aber positiv; Prager Straße als größte Einkaufspassage bis zur Frauenkirche, „ganz Dresden ist eine einzige Baustelle“.
+- [Fakt] 6:51 – Adam hat Geld mit seiner „alten BahnCard 100“ (Kreditfunktion) abgehoben; 3:01:11 Hilton-Zimmer „mit deiner BahnCard 100“.
+- [Mechanik] 7:05 – Wiederkehrende Chat-Pflichtfragen pro Stadt: „Ringtennisverein und Kolonialdenkmal“. Antwort: kein aktiver Ringtennisverein (seit 2013 nicht mehr), kein Kolonialdenkmal. Später fragt Adam auch eine Passantin aus Fulda (2:48:28, „die letzte Frage, die ich heute stellen muss“), Bittersweet antwortet bei der alten Kapelle „Nein, ist der Ringtennisverein von Dresden“ (2:58:02), und für Darmstadt soll man „schon mal googeln, ob es einen Ringtennisverein gibt“ (3:55:11).
+- [Gag] 7:43 – Kameramann läuft rückwärts: „faszinierend, wie gut er rückwärts gehen kann … Das Zoom muss er noch üben.“ 1:14:45 – „Kameramänner bei Skyline TV lieben Zoom.“
+- [Ort] 8:35 – Plattenbau-Hotel (teuer, „Ibis“), Loftwohnungen ab ca. 3000 €; Frankfurt-Vergleich 5–6000 € im 25. Stock; in Dresden darf man nicht höher bauen als die Frauenkirche.
+- [Gag] 9:40 – Adams „aufwendige Recherche“: die ganze Nacht Wikipedia-Ausdrucke gewälzt; World Trade Center Dresden „nicht besonders hoch“.
+- [Ort] 10:17 – Komödie im World Trade Center; Jasmin Wagner (Blümchen) spielt dort Theater („Herz an Herz“).
+- [Brunnen] 11:04 – Wasserspiel/Brunnenanlage auf der Prager Straße bei McDonald's: Bittersweet schlägt vor, „mit einem geliehenen Handmikro ins Wasser reinzugehen“; Kinder und Hunde tummeln sich drin.
+- [Gag] 11:48 – „Der Chat liebt Kinderspenden.“ – Wortspiel „Wem spendest du denn das Kind?“ (Spiel an ein Kind verschenken wird zum Ritual).
+- [Fakt] 12:21 – Stream läuft heute über Vodafone; 3:44:31 Spenden bezahlen „das nächste Paket von 5 GB“ bei Vodafone; 45:01 Adam hat noch 200 MB Datenvolumen.
+- [Gag] 12:34 – Gerücht, Adam bestelle in anderen Streams Essen; Adam: „Es darf auch keiner wissen, dass ich Marco heiße.“ – „Oder Horst.“ 1:07:26 Chat freut sich, Adam „auch mal essen zu sehen, wo du sonst immer Essen schickst“ – Adam: „Das erste Mal, dass ich selber mein eigenes Essen esse, was ich bestelle.“
+- [Gag] 13:02 – Vorwerk-Laden: Adam will Staubsauger für sein „180-Quadratmeter-Apartment“ ansehen, marschiert mit Kamera rein und wird abgewiesen.
+- [Ort] 15:39 – Rundkino (altmodisch) und direkt daneben der Ufa-Kristallpalast; ein Darth-Vader-Kostümträger als möglicher Interviewpartner.
+- [Gag] 16:17 – Verabschiedung „Tschüss, du Betrüger“: Chat fragt, warum Adam es nicht mehr sagt; „polarisiert“; Chatter: „komplett bescheuert, versteht keiner“. 22:04 Chat bietet 1,23 € dafür, dass Adam in einen Laden geht und „Tschüss, ihr Betrüger“ sagt; 28:46 „Tschüss, du Betrüger.“; 32:56 Diskussion „sexistisch?“, Idee „Copyright bei Stefan Raab“ dranhängen; 34:17 „Tschüss, du Betrüger. Ah, wieder verkackt“; 49:03 „Tschüss. Betrüger.“; 1:06:31 bei Curry 24: „Da sage ich nachher tschüss zu Betrüger. Betrügerin bitte.“; 2:24:43 „ob die wissen, was Tschüss Betrüger auf Arabisch heißt“.
+- [Mechanik] 17:16 – Chat-Wunsch Live-Map (Heiko): soll auf der neuen Homepage kommen; Adam hat Bedenken, dass dann jeder weiß, wo man ihn „aufs Maul hauen“ kann.
+- [Fakt] 18:32 – Technikstadt Dresden: Infineon, Globalfoundries, VW-Manufaktur; schlechte „Opal“-Kabeltechnik; nur zwei Stadtteile mit Glasfaser. 20:05 Fraunhofer-Institut (MP3) – Adam: „Wann kommt MP5?“
+- [Mechanik] 19:35 – „Live Unboxing“ von Vier gewinnt; Rechnung „alles nach Hamburg einfach schicken“.
+- [Fakt] 21:19 – Adam staunt über Postleitzahlen (Erfurt beginnt mit 99, Dresden mit 01); Thema kommt 1:45:41 erneut.
+- [Mechanik] 22:47 – Regeln Jackpot-Spiel: Adam spielt „drei Spiele pro Sendung“; gewinnt Adam, steigt der Jackpot um 10 €; letztes Mal (Erfurt) zwei Spiele gewonnen → heute 30 €. Verliert er, ist das Geld weg.
+- [Person] 23:29 – Ehrenamtliche von „Street Store“ mit Schild (verteilen Kleidung/Essen an Obdachlose); Adam: „Ich habe unbedingt jemand gesucht mit Schild.“ Schild mit Fehler in der E-Mail-Adresse.
+- [Mechanik] 24:44 – Spiel 1: Vier gewinnt um 30 €, 4 Sekunden pro Zug; Adam gewinnt (27:09). Das Spiel geht als Trostpreis an den Street-Store-Bus für Kinder (28:12).
+- [Gag] 25:14 – Bittersweet: „Hast du nicht letztens noch bei den deutschen Meisterschaften teilgenommen?“; Adam: „ich spül nachher die Geschirrspülmaschine, die ich nach Dresden mitgenommen habe“.
+- [Mechanik] 28:51 – Julius hat für das Betrüger-Rufen gezahlt.
+- [Fakt] 28:51 – Umbenennung: die geschnittenen Folgen heißen jetzt „Skyline TV Show“; die nächste reguläre Folge kommt, „sobald Kohle da ist“; das Crowdfunding (Startnext) hat nicht geklappt, deshalb „erstmal bisschen live“.
+- [Fakt] 29:13 – [kein Gag] Chat-Spenden mit sexistischen Kamerawünschen (2 € „Frau mit großen Brüsten“, 54:14, 1:41:32) – wurden nicht umgesetzt.
+- [Person] 29:56 – Jugendliche im „Anti Social Social Club“-Pullover wollen Instagram-Werbung (81 Follower); Hotspot-Teilen.
+- [Fakt] 34:09 – Zuschauerstand ca. 66 live; 48:39 Abozahl 939 → 940; 49:47 „nur noch 20 Abos bis zu 1000“.
+- [Fakt] 34:25 – [kein Gag, Ex-Partnerin] Anekdote: Adam konnte sich bei einer Stadtrundfahrt mit einer früheren Freundin über den Stadtteilnamen „Blasewitz“ nicht einkriegen, später auch beim Essen mit deren Eltern. Running Gag im Stream („die Nicht-Blasewitz-Teile“ 46:53, 1:18:08, 2:53:48 „Fahren Sie auch über Blasewitz?“).
+- [Gag] 35:11 – Glasabdeckung über alter Stadtmauer (15. Jh.) am Altmarkt: Adams „Krass“-Reaktion wird wegen Unschärfe wiederholt – „Ich habe das Gefühl, Tom verarscht mich“, „warum habe ich manchmal das Gefühl, Leute wollen mich alle verarschen?“
+- [Ort] 35:59 – Altmarkt wird alle paar Jahre aufgegraben, man findet immer neue Gebäude aus dem 15./16. Jh.
+- [Fakt] 37:20 – Chat (Waltreff): Ampelfrauen? Nein; grüner Rechtsabbiegepfeil und Ampelmännchen stammen aus der DDR.
+- [Mechanik] 37:51 – Spiel 2: Bittersweet hat Würfel („weil du zweimal die Würfel vergessen hast“) und ein Fang-Spiel (Ball hochschnellen lassen und mit dem Becher fangen) mitgebracht. 38:49 Bittersweet will seinen „Titel Adam-Besieger“ behalten.
+- [Mechanik] 40:18 – Fang-Spiel um 40 €: fünf Runden, nur eine Hand, bei Gleichstand Verlängerung um je eine Runde; Adam gewinnt 3:1 gegen einen jungen Mann aus der Umgebung (Vereinswerbung für Fußballverein Hauswalde, Pulsnitzer Pfefferkuchen). Jackpot danach 50 € (42:57).
+- [Ort] 43:27 – Kulturpalast (sollte abgerissen werden, wird saniert, 3:10:21 „in 15 Tagen Eröffnung“); Altmarkt mit Striezelmarkt-Weihnachtsmarkt (einer der größten, neben Nürnberg), Eisfläche, Tiefgarage.
+- [Person] 44:35 – Zuschauer Marcel aus Dresden schenkt Duplos; Adam revanchiert sich mit geschmolzenem Twix, Kugelschreiber, abgelaufenen Gummibärchen („Schlafschäfchen“). Marcel hat per Skype in der Spielshow auf Massengeschmack („höher oder tiefer, was Google-Ergebnisse gibt“) gegen Adam gewonnen.
+- [Fakt] 46:00 – Adam ist samstags bei der Spielshow auf Massengeschmack.tv, morgen „Netzprediger“ (Hörfehler „Netzfriediger“) und GTA.
+- [Gag] 46:29 – Dresdner klingen für Adam „undeutlich“; Chat fragt ständig nach Untertiteln.
+- [Ort] 47:01 – Dresden „deutlich sauberer als Frankfurt“; Stadtteile Gorbitz und Prohlis („da klauen sie dir deine Kamera“) als Bietziel; Prohlis wird danach mehrfach geboten (1,14 €, 1,26 €, 2,23 € von Knufchat TV).
+- [Ort] 48:04 – Die Bus-Skulptur (senkrecht aufgestellte Busse am Neumarkt/Frauenkirche) ist wieder weg.
+- [Gag] 48:39 – Marcel: „jetzt bin ich laut YouTube … Mini-Adam“ (Hörfehler „Miniame“, unsicher).
+- [Fakt] 51:12 – Adam wird oft Doppelgängern zugeordnet; seine Mutter zeigt ihm Fotos aus der Fernsehzeitschrift „Der sieht aus wie du“. Ein Fan-Kanal „Bienchen Adam“ (DGYB-Fan) sieht ihm ähnlich und hat laut Adam mehr Abonnenten als SkylineTV; Bienchen Adam hätte auch fast geweint (1:09:03).
+- [Gag] 52:23 – Chat glaubt nicht, dass es live ist; Adam spielt mit: „wir sind ja nicht live, ne?“ (54:40); Verschwörungstheorie, er und Lars seien nie live zusammen, „das müsste man Hoaxilla geben“. 2:57:10 „Live ist live.“ (auch 3:36:27).
+- [Fakt] 54:54 – Chat hat ca. 10 Sekunden Verzögerung.
+- [Gag] 54:31 – Perückenladen: Adam fragt nach einer „sehr günstigen“ Perücke, ab 300 € – „Ich trage alles.“; 1:44:40 „Du hättest alternativ einfach Perücke kaufen können“.
+- [Ort] 56:01 – Rodizio (Lieblingsrestaurant von Bittersweet, 27 €).
+- [Ort] 56:23 – Curry 24 am Postplatz (Adresse Postplatz 1, laut Chat Wilsdruffer Straße 24), geöffnet 8–23 Uhr; „die schärfste Wurst der Stadt“; Stufen 1–7, Stufe 4 nur ab 18, für 6 und 7 muss man unterschreiben; Stufe 3 „30 mal schärfer als Tabasco“; die Wurst kostet nur 2,50 €.
+- [Mechanik] 56:42 – Currywurst-Schärfe-Challenge: der Chat soll Geld bieten, Stufe 7 und 6 fallen anfangs raus; Adam: „Wein tue ich auch bei Stufe 2.“ Knufchat TV bietet 5 € für Stufe 5 (57:55, gesendet 1:17:24 mit der Bedingung „Pappe ablecken“), Katharina Pol 2,50 € extra (1:19:28), Knufchat 6 € für Stufe 6 (1:21:42), 3 € für Milch (1:39:46), 7 € für Stufe 7 (1:53:55) – Adam: „noch eine Null dahinter“. Stufe 7 wird nicht gegessen („aus gesundheitlichen Gründen“, Verkäuferin verweigert sie, als Adam so aussieht 1:39:23).
+- [Fakt] 58:56 – Verweis auf Bochum („diesmal schmeißen wir nichts weg, nicht so wie in Bochum“).
+- [Fakt] 59:43 – Adam: „ich war noch nie in vier Stunden Stream auf Klo.“
+- [Gag] 1:00:10 – Adam braucht Milch zum Löschen (Vanille); später bestellt er „sechs Pack Milch, drei Vanille, drei Kakao“ (1:38:24).
+- [Fakt] 1:00:57 – Adam muss auf die Spenden Umsatzsteuer zahlen.
+- [Gag] 1:01:54 – „Ah, das erinnert mich an meine Zeit als Segler.“
+- [Mechanik] 1:02:13 – Gebote: Celle 1,23 € (Witz: „für eine JVA bieten“), später 1,25 € von „Nintendo/Matendo“, Celle 8,23 € (2:12:16); 1:09:40 PayPal-Mikrospenden: oft kommen nur ca. 30 Cent an.
+- [Gag] 1:04:34 – Idee, heimlich Stufe 2 statt Stufe 4 zu bestellen; Adam: „Ich finde nicht, dass man bei Skyline TV falsche Schärfe bei Currywurst angeben soll.“ – „Das ist nur postfaktisch.“
+- [Gag] 1:05:41 – Chat-Wunsch: an der Imbissbude sagen „ich will das, was der Teufel ausscheißt“.
+- [Fakt] 1:06:15 – Chat (Julian) fragt nach Kontakt zu „DJ Knödel aka Fabian …“ (unklarer Hörfehler).
+- [Fakt] 1:08:26 – Adam war nicht auf der Leipziger Buchmesse; er hat die Frankfurter Buchmesse.
+- [Gag] 1:09:03 – „Ich will den Leuten auch endlich mal was bieten. Immer nur Sehenswürdigkeiten gemacht.“; 1:29:19 „Ach, wir müssen den Leuten was bieten.“ / „Hab Angst, dass es eine scheiß Sendung wird.“
+- [Gag] 1:10:37 – „Ich hoffe, unser Kameramann hat den Krankenwagen auf der Kurzwahltaste.“; 1:42:20 ein echter Krankenwagen fährt vorbei – „der wendet bestimmt“.
+- [Person] 1:11:01 – Gruß an Steve, der Stufe 6 gegessen hat; 1:14:07 Grüße an Smash, an Tim aus Saarbrücken und an Tim, „unser Bochum-Guide, der gar nicht aus Bochum ist“.
+- [Gag] 1:11:42 – Übrige Brötchen: „Wir können damit die Enten bewerfen.“
+- [Fakt] 1:12:42 – Vergleich mit CF, wenn die IKEA-Schokolade essen müssen; „Wenn genug Spenden reinkommen, machen wir es ohne Getränke.“
+- [Fakt] 1:15:09 – Chat fragt, ob Adam nicht Vegetarier ist: „Ja, bin ich seit nachher.“; 1:15:35 „ich rauche nicht, ich saufe nicht“.
+- [Gag] 1:16:26 – Bittersweet will Geld für die nächste Stufe – Adam: „Mein Manager will Geld haben.“
+- [Mechanik] 1:20:05 – Ingo zahlt dafür, dass Adam eine Minute lang alles nachspricht, was Bittersweet sagt („ferngesteuerter Shit“).
+- [Mechanik] 1:21:49 – Erklärung Streamtip: Spende mit Vorschlag ODER Stadt-Gebot; für die Stadt gilt der höchste Betrag, Bieten bis 21 Uhr.
+- [Fakt] 1:23:05 – Stufe 5 „doppelt so viel“, laut Tafel 24.000-mal schärfer als Tabasco (Hörfehler möglich); Stufe 7 ist das Doppelte von Stufe 6.
+- [Gag] 1:25:51 – Chat (Global Beam): „Haben die auch Einhornfleisch?“
+- [Fakt] 1:27:21 – Ingo: danach noch ein Döner – „Döner sind in Dresden wirklich gut“; 3:48:34 Adam hat „meinen Dönerladen des Vertrauens“.
+- [Gag] 1:28:26 – Chat-Idee: Stufe 8 bestellen, „dann implodiert der Laden“.
+- [Gag] 1:30:14 – Adam: Nächste Woche bitte einen kleinen Stadtteil wählen, „dass da kein Currywurstladen ist“.
+- [Gag] 1:31:02 – „Ich hasse mein Leben.“
+- [Gag] 1:33:23 – Bittersweet zählt Wurststücke: „ich bin 3:0 in Führung“; 1:40:15 „Meine Stücke waren nur dicker. Ich habe schwere Knochen.“
+- [Gag] 1:34:19 – „Sind Scoville eigentlich benannt nach Martin?“
+- [Gag] 1:35:07 – „ich möchte merken, dass ich weine vor Lachen und nicht, weil es so scharf ist.“
+- [Person] 1:37:27 – Passant „Berlin lässt grüßen“ erkennt Adam von Massengeschmack.
+- [Gag] 1:41:25 – „Ist dir aufgefallen, dass in deinem Chat nur Masochisten sind?“
+- [Mechanik] 1:43:18 – Bittersweet an den Chat: „wenn ihr wollt, dass Adam Stufe 7 isst, spendet 30 €.“
+- [Fakt] 1:47:12 – Adam hat nach eigener Aussage eine „halbe Laktoseintoleranz“ und hat trotzdem viel Milch getrunken.
+- [Gag] 1:46:57 – Knufchat: „Die besten 14 €, die ich jemals investiert habe.“
+- [Fakt] 1:47:19 – „Kackenquartett“/„Kaktus-Quartett“ vom „ominösen Portal“ (Massengeschmack) erwähnt.
+- [Mechanik] 1:50:00 – Regie fragt den Chat, wo Adam das nächste Mal Scharfes probieren soll (Vorschlag scharfe Burger; 1:13:40 Burgerladen „Burgerline“ in Dresden mit 1,2 Mio. Scoville).
+- [Gag] 1:52:43 – „Ich möchte nur mal betonen, dass ich mit drei Brötchen und zwei Drinks ausgekommen bin.“; „Käuferschutzantrag bei PayPal“.
+- [Person] 1:53:31 – Chatter Nussstolle: „denke, es reicht“ – „wenn Nussstolle das sagt …“; 3:11:31 Nussstolle: „Abonniert mich bei YouTube.“
+- [Gag] 1:54:45 – Haftungsausschluss-Rede an junge Männer, die Stufe 7 probieren wollen („von Schadensersatzansprüchen jeglicher Art freigestellt“).
+- [Gag] 1:57:23 – Bittersweet zu Passanten: „Skyline TV, sowas ähnliches wie YouPorn, nur live.“ – „nur mit weniger Werbung. Adam eskaliert auch manchmal.“
+- [Mechanik] 1:57:53 – Spiel 3 um 50 €: vier Würfel, die Augen multiplizieren, wer das Ergebnis zuerst richtig ausspricht, bekommt den Punkt, fünf Runden (z.B. 96, 144). Adam gewinnt gegen einen jungen Mann; Trostpreis „plattgedrückter Würfelbecher“ plus Brötchen und Milchdrink. Jackpot steigt auf 60 € („immer um 10 €“, 2:05:46); 3:26:04 „Nächste Woche geht's um 60 €“.
+- [Mechanik] 2:06:35 – Bieten bis 21 Uhr, auch Stadtteile und Dörfer ins Eingabefeld; bei Sorge um LTE prüft Adam vorher oder weicht aufs Nachbardorf/WLAN aus.
+- [Fakt] 2:06:58 – Adam fährt am nächsten Tag nach Hamburg und am Wochenende zurück nach Frankfurt („ständig von Norden nach Süden“).
+- [Ort] 2:07:28 – Zwinger: im Sommer treffen sich dort die Pokémon-Spieler (Dratini-Insider); innen Porzellanausstellung – „nichts für dich, da du ja öfter mal randalierst“.
+- [Mechanik] 2:08:43 – Bieter-Duell: Dorian 2,22 € Leipzig, Knufchat 2,23 € Prohlis; 2:09:37 „Adam Wolke hat 2,24 € aus Brück gespendet. Wenn da mal kein Verdacht der Manipulation aufkommt.“
+- [Ort] 2:09:00 – Semperoper („aus der Radeberger-Werbung“); Sophienkeller.
+- [Fakt] 2:09:19 – Bittersweet trinkt kein Bier, sondern Cocktails (Piña Colada).
+- [Fakt] 2:11:40 – Bei der ersten Live-Tour im Januar/Februar schrieben Zuschauer nach 22 Uhr „jetzt erstmal Dschungelcamp gucken“.
+- [Mechanik] 2:12:31 – Gebotsverlängerung: kommt in den letzten 5 Minuten ein Gebot, verlängert sich die Phase um 5 Minuten (theoretisch endlos; „Sissi, schickst du wieder was“). Notfalls „Selfie Time“ mit Handy, wenn Kamerakind Tom weg ist.
+- [Person] 2:13:33 – Bittersweet arbeitet im Kundenservice, ist sehr ruhig, kommt ursprünglich aus der Pfalz (Kaiserslautern); einzig „Modi“ bringe ihn zum Ausrasten (2:41:31). Rollenspiel Hotline: „hier die Siebener-Currywurst … hat nicht funktioniert“, später „Ich will sofort den Geschäftsführer sprechen“ – Lösung: Stecker war nicht drin (2:40:51); „Bin ja nicht aus Dummsdorf“.
+- [Fakt] 2:16:27 – Adam hing einmal bei der Telekom zwei Stunden in der Warteschleife; das Aufnahmegerät reichte nicht.
+- [Gag] 2:15:19 – Hessisches „Ja, da kann ich auch nichts dazu“ (bei Rewe gehört).
+- [Person] 2:17:15 – Adam verschenkt das Fangspiel an zwei Kinder auf Reisen (leben in Bulgarien, sprechen Arabisch, Bulgarisch, Englisch, etwas Türkisch); langer englischer Plausch, Adam bringt ihnen „Heute schien in Dresden die Sonne“ bei, sie singen ein Kinderlied, Barbie-Snacks aus Blumen. (Privatpersonen, kein Spott.)
+- [Person] 2:39:25 – Rückkehr zu den Guides: „H die Walte. Hallo.“ (unklarer Hörfehler, evtl. Name „Walte“; unsicher).
+- [Ort] 2:41:53 – Glasbox/Prägemaschine/Spendenbox am Platz; „gehst einfach durch die Stadt und lässt dich spenden“.
+- [Gag] 2:43:23 – Vor der Semperoper (Ballett): Adam will „die Veranstaltung crashen. Ich bin immer so einer, der in Veranstaltungen reinläuft.“ – „ich liebe Ballett“; Bein-Dehnübung am Geländer, „du bist zu alt dafür“.
+- [Fakt] 2:45:51 – Dresden hat den Welterbe-Status wegen der Waldschlösschenbrücke verloren.
+- [Person] 2:46:36 – Ballettbesucherin aus Fulda; Adam quizzt sie über Fulda (Dom, Kaiserwiesen, Frauenberg, Borussia Fulda, Tischtennis) und fragt nach dem Ringtennisverein.
+- [Mechanik] 2:48:53 – „Sonnenritter“ spendet 33,33 €; damit muss man mehr als 33,33 € per PayPal senden, um die Stadt zu bestimmen (2:50:34); neue Homepage soll Überweisung/Kreditkarte können (Zahlungsabwickler gefunden).
+- [Fakt] 2:49:06 – „Aachen ist zurück“ – Aachen als wiederkehrendes Chat-Thema.
+- [Gag] 2:50:23 – Adam fühlt sich „wie Elton bei Schlag den Star“, wenn er den Preis ankündigt: „Es gibt die nächste Stadt zu bestimmen zu gewinnen.“
+- [Gag] 2:51:37 – Adam will an Straßenbahnscheiben klopfen; verworfenes Konzept: Leute in abfahrenden S-Bahnen durch die Scheibe provozieren (wegen Bildrechten verworfen).
+- [Person] 2:52:48 – Österreichische Touristen (aus der Nähe von Wien) warten auf den Nightbus und „demonstrieren gegen alles“ (Scherz); Adam versucht sie zum Mitsingen eines Kinderlieds zu bewegen; Nachtwächter-Rundgang, Nightbus 12 € bzw. 22 €.
+- [Mechanik] 2:55:32 – Julius bietet 33,34 € für Goslar; Gebotsphase verlängert bis 21:03 Uhr; 2:57:32 35 € für Darmstadt; der Bot hatte „Stadt“ herausgefiltert, daher stand nur „Darm“/„DM“ (3:03:13). Ergebnis 3:04:11: nächste Woche um 18 Uhr nach Darmstadt.
+- [Gag] 2:56:25 – Adam: bei fremden Stadtführungen hört er mit, zahlt nichts, „und dann lade ich das illegal bei YouTube hoch und krieg damit Klicks“.
+- [Ort] 2:57:10 – Nachtwächter („sieht aus wie Mozart“); Fürstenzug mit allen sächsischen Kurfürsten (2:58:10); Hofkirche, in der das Herz von August dem Starken liegt (2:59:34).
+- [Fakt] 2:57:39 – Bei Darmstadt-Wortspielen: „das werde ich garantiert genauso viel machen, wie ich Grönemeyer in Bochum gesungen habe“.
+- [Fakt] 2:58:23 – Fun Fact: Sachsens Verfassung kennt noch die Todesstrafe (überschrieben durch Bundesrecht).
+- [Person] 2:59:03 – Straßenmusiker bekommt 2 € von Bittersweet; Adam fragt nach dem Kinderlied.
+- [Ort] 3:00:23 – Meissen-Porzellanladen: Lampe für 1050 €, Figur für 2000 €; „Bambi lebt noch“.
+- [Gag] 3:01:00 – „Wie geht's CF eigentlich? Was machen die Nudelsuppen?“ (CF-Insider).
+- [Fakt] 3:01:46 – Adam zahlt immer noch mehr drauf, als reinkommt (Equipment abbezahlen, Reisekosten); Kostenaufstellung soll auf die neue Homepage (3:00:09).
+- [Idee] 3:02:53 – Chat-Idee: mit einem Trabbi vor dem Hilton vorfahren „und dann sagen: los, parken Sie mal ein“ (Weltobjekt/Gag).
+- [Gag] 3:03:47 – Adam hat sich einen Studentenausweis bestellt, auf dem nur „Student“ steht, „weil man kann ja alles studieren“; „man munkelt, dass du dir drei, vier Doktortitel aus dem Internet gekauft hast“.
+- [Fakt] 3:05:19 – Frauenkirche fast ausschließlich durch Privatspenden wiederaufgebaut, 2006 zum 800-Jahr-Jubiläum fertig; Glocke/Kuppel als schwierigster Akt (3:13:21).
+- [Gag] 3:06:38 – „Adam, wann kommt eigentlich dein Denkmal hierher?“ – „dauert noch ein paar Tage“.
+- [Gag] 3:07:20 – Adam entdeckt die Handy-Taschenlampe als „neues Feature“; „Bei Adam leuchtet es in der Hose“ (Chat).
+- [Gag] 3:07:53 – Martin-Luther-Denkmal: „Er hämmerte seine Prothesen an die Wand.“
+- [Person] 3:08:17 – Chatter Mike Bachmann: „Hallo Adam, ich bin wieder da.“; Massengeschmack TV bietet im Chat an, Essen zu schicken (3:07:02).
+- [Fakt] 3:08:49 – fernsehkritik.tv führt zu Massengeschmack; Bittersweet mag „Netzprediger“ und „MG direkt“.
+- [Ort] 3:09:37 – Verkehrsmuseum (kleiner als das Deutsche Museum), Bergbaumuseum, „Schachties“ (Aue-Fans).
+- [Fakt] 3:11:39 – Gruß an „Massenkritiker“; „Grüße sind des Hörers Feind“ – Adam grüßt aber gern.
+- [Fakt] 3:11:58 – [kein Gag, Geschichte/Politik] Chat-Frage zur Bombardierung Dresdens 1945; sachliche Antwort (ca. 80 % zerstört, Frauenkirche als Symbol).
+- [Fakt] 3:16:33 – Adam hatte nur rund zwei Stunden Schlaf vor dem Stream.
+- [Person] 3:16:55 – Bittersweet: beruflich Consultant/Projektleiter/Produktmanager (B2B-Einkaufssoftware), studiert nebenbei Wirtschaftsinformatik, früher Telekom-Hotline; liest E-Books, mehr Mangas als Bücher; spendet großzügig, sieht es als Hobby („der eine steckt's ins Auto, der andere in Livestream“).
+- [Fakt] 3:19:53 – Chat-Frage: Farbe der Sparkassen in Dresden – rot (3:25:21 „noch mal eine rote Sparkasse“).
+- [Gag] 3:21:15 – „Hast du eigentlich studiert?“ – Adam: „Ich studiere gerade den Chat.“
+- [Person] 3:21:15 – Katharina Pol: „grüß mal Emilie“.
+- [Gag] 3:22:03 – Radfahrer ohne Licht: „soll er herkommen und mich wegbimmeln … Traust du dich nicht?“ – „Man muss die Leute motivieren, erziehen.“
+- [Mechanik] 3:26:53 – Kitzi (Hörfehler „Pix“) zahlt 3 € für ein Selfie von Passanten mit den Dreien; erster Versuch scheitert („Sie sind mir nicht seriös“), zweiter klappt (3:38:40), Belohnung: das Yatzy-Würfelspiel („eine Kniffelkopie“).
+- [Fakt] 3:27:53 – Jemand aus der Runde hat kein Handy, „nur Uhren“; Smartwatch praktisch bei 6 Stunden Autofahrt.
+- [Person] 3:29:34 – Chatter Time Factory = „der Faktenchecker“.
+- [Fakt] 3:29:49 – Adam hat Logo-Vorschläge für SkylineTV (u.a. von Time Factory und Chris MG), zeigt sie nächste Woche; danach CI/Farbwelt und Homepage, „die funktional bereits vorbereitet ist“.
+- [Fakt] 3:30:35 – Politische Themen werden im Stream bewusst nicht gesendet („wollen wir leider nicht“).
+- [Mechanik] 3:32:17 – Limbo-Wette unter einem Verkehrsschild: Kitzi 3 €, Quote 1,85; „Top, die Wette gilt“; Adam scheitert mehrfach („Das war doch noch Warmup. Jede Show braucht ein Warmup.“; „Die nachfolgenden Sendungen verschieben sich um wenige Stunden.“); Einsatz erhöht auf 8 €.
+- [Gag] 3:35:12 – „Ich brauche Zeugen … Jehovas.“
+- [Mechanik] 3:36:02 – 10 € für das Überreden einer Passantin zum Limbo; Ersatzvorschlag „Hopsasa“/Bocksprung über den Mülleimer; „Wann hattest du die letzten Bundesjugendspiele?“
+- [Gag] 3:37:54 – „wie schnell man mit billiger Scheiße Geld bekommt“; Adam: „Ich bin ja auch kein lustiger Mensch.“
+- [Fakt] 3:39:42 – Adam hat ein Jahr gebraucht, Bittersweet bei Facebook anzunehmen: „Ich hasse Facebook. Ständig kriege ich Farmville-Einladungen.“
+- [Mechanik] 3:40:00 – Manfred: 10 € für 25 m Sackhüpfen als Stadtspiel in Darmstadt.
+- [Gag] 3:40:45 – „Antidrehhandy“.
+- [Person] 3:41:11 – Mädchen mit 3D-Brillen aus dem Kino (Boss Baby); Adam war mal auf einem Sido-Konzert und hasste ihn danach wegen der Sonnenbrille.
+- [Ort] 3:42:30 – Seifenladen (Lush), Badekugeln; Adam: „Ich liebe alleine baden mit Badekugeln“ (Wasser wird lila).
+- [Fakt] 3:44:31 – Julius hat heute insgesamt 35 € gespendet, „bitte kein Alkohol oder Currywurst“ davon kaufen.
+- [Fakt] 3:46:30 – Adam gewann mit 12 Jahren seinen ersten Kunden für Homepages; Anekdote: „Adam, ich glaube, hier sind Hacker bei mir drin“ – es war eine optische Maus auf unebenem Untergrund. Darüber will er ein Buch schreiben (noch keine Seite), Scherz-Vorbestellung 10 €, mit Widmung 20 €.
+- [Brunnen] 3:48:53 – Brunnen in der Innenstadt: „Adam, bist du noch scharf? Dann würde ich dich jetzt abkühlen“ – Kopf unter Wasser für 5/10 €; Adam zögert (Erkältung); Schokosissi: „sonst ist er nächste Woche krank“; Bittersweet testet seine wasserdichte Uhr im Brunnenwasser („ist wirklich kalt“, „extra justiert“); Kitzi: 3 €, „wenn Adam gesund bleibt“ – „Das mache ich.“ Polarstorm als „einzige Meinung, die wirklich zählt“, der „nicht genug Eskalation“ schreiben werde. Adam ist „mit dem Chat auf Konfrontationskurs in letzter Zeit“ (3:49:39).
+- [Gag] 3:53:15 – Lieblingsguides: „alle waren toll, bis auf Thomas Richter. Nein, Spaß, einfach nur irgendeinen Namen gesagt.“
+- [Fakt] 3:53:27 – Schönste Städte bisher (Kulisse): Frankfurt (Wolkenkratzer), Erfurt (Figuren), Dresden, Saarbrücken, Hamburg (St. Pauli wäre gewünscht gewesen).
+- [Fakt] 3:55:11 – Als Guide schreibt Adam zuerst den Gewinner des Gebots an.
+- [Fakt] 3:55:41 – Holland/Niederlande würde mindestens 300–500 € kosten; [kein Gag] Coffeeshop-Thema abgelehnt.
+- [Gag] 3:57:08 – Verabschiedung: Dank an Unterstützer für Kosten (Anfahrt, Kameramann, Verpflegung, Regie); „danke an die Kamera, danke an die Regie, danke an den Schnitt und danke an die Guides“; „Tschüss, ich gehe jetzt erstmal pennen.“
+- [Idee] Currywurst-Schärfestufen 1–7 als Spielmechanik (jede Stufe teurer per Chat-Gebot, Stufe 7 „gesperrt“), mit Milch als Lösch-Item.
+- [Idee] Durchsage: „Ringtennisverein und Kolonialdenkmal? Fehlanzeige!“ als Standardfrage pro Stadt.
+- [Idee] Chatzeile „Tschüss, du Betrüger!“ und „Live ist live.“ als wiederkehrende Rufe.
+- [Idee] Jackpot-Minispiel (Vier gewinnt, Becherfangen, Würfel-Multiplizieren), Jackpot +10 € pro Sieg.
+- [Idee] Brunnen-Rubrik: „Kopf unter für 5 €?“ – Brunnen als Abkühlstation nach scharfem Essen.
+
+## LIVE-Highlights | Dresden | 13.4.17 (-1asxZvU3zA, 2017-04-18, video, 0:15:06)
+https://youtu.be/-1asxZvU3zA
+Kurzinhalt: 15-minütiger Zusammenschnitt des Dresden-Streams mit Erzählstimme aus dem Off: Vier gewinnt gegen einen Street-Store-Helfer, Fangspiel, Currywurst-Stufen bei Curry 24, Kinder-Begegnung, Semperoper, Abstimmungsergebnis Darmstadt.
+- [Gag] 0:00 – Begrüßung „Hey Party People“ im regnerischen Dresden, 18 Uhr; Off-Sprecher: „Adam ist wieder unterwegs und macht heute Dresden unsicher, natürlich nicht allein.“
+- [Person] 0:30 – Off: „der im Chat als Bittersweet bekannte Guide“ weist Adam erst ausführlich auf sein Lieblingsmodell hin.
+- [Gag] 1:05 – Off: Der Aufbau des Vier-gewinnt-Spiels „erfordert eine erhebliche Fingerfertigkeit, offenbar mehr als Adam … aufbringen können“.
+- [Mechanik] 2:00 – Off: „So viel Engagement darf nicht ungestraft bleiben“ – Adam lädt den Street-Store-Helfer zu Vier gewinnt um 30 € ein; 2:25 „Vor den Augen von 80 Live-Zuschauern und 11 Passanten“ gewinnt Adam und erhöht den Jackpot auf „40 fucking Euro“.
+- [Gag] 3:05 – Die wiederholte „Krass“-Szene an der Glasscheibe: „Ich habe das Gefühl, Tom verarscht mich“; Off: „das einzige Schauspiel“.
+- [Mechanik] 3:43 – Off: „Adam sucht sich ein Opfer aus“ – Fangspiel: fünf Runden, bei Unentschieden Verlängerung um jeweils eins; Stand 3:1.
+- [Fakt] 5:19 – Off: Bittersweet, „der sadistische Guide“, zwingt Adam bei Curry 24, „sein Trauma mit scharfer Currywurst aus der Berlin-Folge von SkylineTV, der regulären Show, noch einmal zu durchleben“; sieben Stufen „von harmlos bis schmerzhaft“, Start mit Stufe 2.
+- [Fakt] 6:37 – „wenn ich rede, dann klingelt die Zunge am Rachen“; Adam „eigentlich Vegetarier … seit nachher“.
+- [Person] 9:00 – Off: Ein weiterer „mysteriöser Begleiter, der im Chat als Taxi Driver bekannte“, taucht auf (zweiter Guide).
+- [Fakt] 9:30 – Off: Adam entscheidet sich „aus gesundheitlichen Gründen gegen den Verzehr von Stufe 7“; stattdessen Würfel- und Rechenspiel mit Dresdnern.
+- [Person] 10:18 – Off: Um das Würfelspiel loszuwerden, „spricht Adam ein paar völlig unvorbereitete Kinder an“ („Hallo, ihr Floorballmeisterinnen“); danach „schamlos bei den Eltern Werbung“ (Privatpersonen, kein Spott).
+- [Gag] 12:41 – Off: „Weil die Semperoper für Eskalationen nicht mehr zur Verfügung steht“, stürzt sich Adam auf eine Gruppe, die er für eine Demonstration hält („gegen alles“).
+- [Mechanik] 13:22 – Ergebnis der Abstimmung: nächste Woche 18 Uhr Darmstadt.
+- [Fakt] 13:31 – Frauenkirche fast ausschließlich durch Spendengelder entstanden.
+- [Fakt] 13:48 – Off (Hörfehler, unklar): Adam am Ende „im Bett mit Chat-Nutzerin Kitzi“ – vermutlich Anspielung auf das Selfie für Kitzi.
+- [Gag] 14:36 – Off: Zurück am Hauptbahnhof „kommt der Stream langsam zum Ende“; Abspann-Formel „danke an die Kamera, danke an die Regie, danke an den Schnitt und danke an die Guides“; Off-Sprecher stellt sich scherzhaft als „Johannes Lemon“ vor (Hörfehler möglich): „das war Skyline TV live, nächste Woche geht es weiter am Donnerstag um 18 Uhr auf diesem Kanal. Abonnieren und so. Okay, gute Nacht.“
+- [Fakt] Beschreibung – Links: skylinetv.com/live (nächste Stadt bestimmen, alle Städte), Streamtip („Jeder Euro zählt (und zwar 1€!)“), Twitter Adam_Wolke_FFM, Facebook „skylinetvdieshow“, „Folgt noch nicht auf Instagram.“
+- [Idee] Off-Erzähler im Doku-Ton („der sadistische Guide“, „Adam sucht sich ein Opfer aus“) als Stil für Spiel-Durchsagen.
+
+## Welche Logo-Entwürfe für SkylineTV LIVE gefallen euch? (523P3SJXhdc, 2017-04-22, video, 0:01:52)
+https://youtu.be/523P3SJXhdc
+Kurzinhalt: Kein Transkript (kein Transkript-Knopf). Laut Beschreibung Vorstellung von Logo-Entwürfen für SkylineTV LIVE, Zuschauer sollen per Kommentar abstimmen.
+- [Fakt] Beschreibung – kein Transkript. Zuschauer sollen „Zahlen, Meinungen, Vorschläge“ zu Logos, Farben, Schriften in die Kommentare schreiben; Dank an Polarstorm fürs Zusammenstellen und an alle für Vorschläge (passt zur Ankündigung im Dresden-Stream 3:29:49).
+- [Fakt] Beschreibung – Forum-Hinweis auf massengeschmack.tv: „SkylineTV jetzt jeden Donnerstag 18–22 Uhr“.
+- [Person] Beschreibung – Polarstorm (Community-Mitglied, stellte die Logo-Entwürfe zusammen).
+
+FERTIG: 3 Videos gelesen
