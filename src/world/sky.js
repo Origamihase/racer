@@ -413,6 +413,18 @@ function hazed(geo, haze, sunDir) {
   return geo;
 }
 
+/** Ein Punkt der Hügelketten (Sky.fillRidges): Lage x, y, z, Farbe r, g, b und Dunst an Stelle v; gibt v + 1 zurück. */
+function ridgePoint(P, C, Hz, v, x, z, y, r, g, b, hz) {
+  P[v * 3] = x;
+  P[v * 3 + 1] = y;
+  P[v * 3 + 2] = z;
+  C[v * 3] = r;
+  C[v * 3 + 1] = g;
+  C[v * 3 + 2] = b;
+  Hz[v] = hz;
+  return v + 1;
+}
+
 export class Sky {
   constructor(renderer, scene, { shadows = true, shadowSize = 2048 } = {}) {
     this.renderer = renderer;
@@ -765,7 +777,11 @@ export class Sky {
     const rock = [0.46, 0.47, 0.46];
     const snow = [0.93, 0.95, 0.98];
     const H = this.horizon;
-    this.hillLayers.forEach((L, li) => {
+    // (läuft, während der Horizont nachgeführt wird, jedes zweite Bild für alle Punkte der Ketten: darum ohne neue
+    // Arrays und Funktionen je Punkt, ridgePoint schreibt – Gemini-Prüfauftrag 29.11.2026; dieselben Rechnungen in
+    // derselben Reihenfolge, also Bit für Bit dieselben Farben)
+    for (let li = 0; li < this.hillLayers.length; li++) {
+      const L = this.hillLayers[li];
       let ci = 0;
       let v = L.v0;
       const rockOf = H ? (L.key === 'far' ? null : H.cur[L.key === 'near' ? 'rockN' : 'rockM']) : null;
@@ -793,31 +809,38 @@ export class Sky {
         }
         // leichte Farbwechsel entlang der Kette (Wiesen, Felder); rundum periodisch, sonst gäbe es voraus eine Naht
         const vv = 0.92 + 0.08 * (0.5 * Math.sin(3 * a + L.R) + 0.3 * Math.sin(7 * a + 0.4) + 0.2 * Math.sin(13 * a + 2.1));
-        let top = [L.top[0] * vv, L.top[1] * vv, L.top[2] * vv];
+        let t0 = L.top[0] * vv;
+        let t1 = L.top[1] * vv;
+        let t2 = L.top[2] * vv;
         // Hochgebirge: oben Fels, darüber Schnee (fern bläulich im Dunst, nah und mittel nach der Gipfelhöhe)
         if (H) {
           const sn = ringAt(H.cur.snow, a);
           const rk = rockOf ? ringAt(rockOf, a) : 0;
-          if (rk > 0) top = top.map((c, j) => lerp(c, rock[j], rk * 0.7));
-          if (sn > 0) top = top.map((c, j) => lerp(c, L.key === 'far' ? 0.78 + j * 0.06 : snow[j], sn * (L.key === 'far' ? 0.55 : 0.35)));
+          if (rk > 0) {
+            t0 = lerp(t0, rock[0], rk * 0.7);
+            t1 = lerp(t1, rock[1], rk * 0.7);
+            t2 = lerp(t2, rock[2], rk * 0.7);
+          }
+          if (sn > 0) {
+            const far = L.key === 'far';
+            const f = sn * (far ? 0.55 : 0.35);
+            t0 = lerp(t0, far ? 0.78 + 0 * 0.06 : snow[0], f);
+            t1 = lerp(t1, far ? 0.78 + 1 * 0.06 : snow[1], f);
+            t2 = lerp(t2, far ? 0.78 + 2 * 0.06 : snow[2], f);
+          }
         }
-        const put = (y, col, hz) => {
-          P[v * 3] = x;
-          P[v * 3 + 1] = y;
-          P[v * 3 + 2] = z;
-          C[v * 3] = col[0];
-          C[v * 3 + 1] = col[1];
-          C[v * 3 + 2] = col[2];
-          Hz[v] = hz;
-          v++;
-        };
-        put(-70, top, 1);
-        put(0, top, L.foot);
+        v = ridgePoint(P, C, Hz, v, x, z, -70, t0, t1, t2, 1);
+        v = ridgePoint(P, C, Hz, v, x, z, 0, t0, t1, t2, L.foot);
         if (L.woods) {
           const y = Math.max(0.5 * h, h - 6);
-          put(y, top, lerp(L.foot, L.haze, y / h));
-          put(h + tree * 0.45, tree > 0 ? woodLow.map((c) => c * shade) : top, L.haze);
-          put(h + tree, tree > 0 ? woodTop.map((c) => c * shade) : top, L.haze);
+          v = ridgePoint(P, C, Hz, v, x, z, y, t0, t1, t2, lerp(L.foot, L.haze, y / h));
+          if (tree > 0) {
+            v = ridgePoint(P, C, Hz, v, x, z, h + tree * 0.45, woodLow[0] * shade, woodLow[1] * shade, woodLow[2] * shade, L.haze);
+            v = ridgePoint(P, C, Hz, v, x, z, h + tree, woodTop[0] * shade, woodTop[1] * shade, woodTop[2] * shade, L.haze);
+          } else {
+            v = ridgePoint(P, C, Hz, v, x, z, h + tree * 0.45, t0, t1, t2, L.haze);
+            v = ridgePoint(P, C, Hz, v, x, z, h + tree, t0, t1, t2, L.haze);
+          }
         } else {
           // weiches Relief für die fernen Ketten: die Flanke zur Sonne hin heller, die abgewandte dunkler (Steigung
           // längs der Kette gegen die Sonnenrichtung), knapp unter dem Kamm etwas tiefer im Ton, der Kamm selbst mit
@@ -825,12 +848,13 @@ export class Sky {
           const g = (this.layerH(li, a + 0.002) - this.layerH(li, a - 0.002)) / (0.004 * L.R);
           const along = Math.cos(a) * this.sunDirMap.x + Math.sin(a) * this.sunDirMap.z;
           const lit = clamp(1 - (0.95 * g * along) / this.sunDirMap.y, 0.7, 1.3);
-          const tone = (k) => top.map((c) => Math.min(1, c * k));
-          put(0.72 * h, tone(0.95 * lerp(1, lit, 0.6)), lerp(L.foot, L.haze, 0.72));
-          put(h, tone(1.04 * lit), L.haze);
+          const k1 = 0.95 * lerp(1, lit, 0.6);
+          v = ridgePoint(P, C, Hz, v, x, z, 0.72 * h, Math.min(1, t0 * k1), Math.min(1, t1 * k1), Math.min(1, t2 * k1), lerp(L.foot, L.haze, 0.72));
+          const k2 = 1.04 * lit;
+          v = ridgePoint(P, C, Hz, v, x, z, h, Math.min(1, t0 * k2), Math.min(1, t1 * k2), Math.min(1, t2 * k2), L.haze);
         }
       }
-    });
+    }
     geo.attributes.position.needsUpdate = true;
     geo.attributes.color.needsUpdate = true;
     geo.attributes.aHaze.needsUpdate = true;

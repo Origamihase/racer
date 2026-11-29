@@ -20,11 +20,10 @@ const ZUERST = [
   'ansagen', 'laden2', 'trip', 'winken2', 'testlauf4', 'brunnen', 'rueckwaerts', 'verkehr', 'menues',
   'radar', 'zwischenstand', 'orbit', 'steer', 'shape', 'album', 'sicht', 'tipps', 'save', 'testlauf5', 'testlauf6', 'steckbrief', 'minus', 'ladepreis', 'fluesse', 'flusskarte', 'bruecken', 'ufer', 'landschaft', 'laden', 'spielspass', 'radio', 'brunnentexte', 'rubriken', 'autoqualitaet', 'anschluss', 'memeslive', 'sammlung',
 ];
-// Messwerkzeuge, die wie Prüfstände heißen, aber nichts bestehen müssen.
-const NICHT_IM_LAUF = ['fine'];
+// (Messwerkzeuge heißen nicht -test.mjs, etwa tools/fine-mess.mjs: So läuft hier nur, was bestehen muss.)
 
 const hier = dirname(fileURLToPath(import.meta.url));
-const da = readdirSync(hier).filter((f) => f.endsWith('-test.mjs')).map((f) => f.slice(0, -'-test.mjs'.length)).filter((n) => !NICHT_IM_LAUF.includes(n));
+const da = readdirSync(hier).filter((f) => f.endsWith('-test.mjs')).map((f) => f.slice(0, -'-test.mjs'.length));
 const ALLE = [...ZUERST.filter((n) => da.includes(n)), ...da.filter((n) => !ZUERST.includes(n)).sort()];
 // Ein Name in der Reihenfolge ohne Datei: umbenannt oder gelöscht, und niemand hat es gemerkt.
 const fehlt = ZUERST.filter((n) => !da.includes(n));

@@ -510,6 +510,22 @@ let beepInfo = '';
   const { RADAR } = await import('../src/game/game.js');
   ok(RADAR && RADAR.lead >= last - first + 0.05, `Radarwarner: OMIs Gong (nach ${RADAR && RADAR.lead} s) fällt in den Piepser (${(last - first).toFixed(2)} s)`);
   beepInfo = `; Piepser ${B.n}×${B.freq.length} Töne ${B.freq.join('/')} Hz, je ${(minHold * 1000).toFixed(0)} ms voll, Stärke ${peak.toFixed(3)} über Fahrgeräuschen ${during.toFixed(3)} (sonst ${before.toFixed(3)})`;
+  // Ein Audio-Kontext, der das Aufwecken verweigert (Autoplay-Sperre, geschlossener Kontext): kein unbehandeltes
+  // Versprechen – im Spiel öffnete es den Fehlerkasten (src/ui/errorbox.js hört auf unhandledrejection)
+  {
+    const lose = [];
+    const merk = (e) => lose.push(e);
+    process.on('unhandledRejection', merk);
+    const stumm = new Audio();
+    stumm.ctx = { state: 'suspended', resume: () => Promise.reject(new Error('verweigert')), suspend: () => Promise.reject(new Error('verweigert')) };
+    stumm.init();
+    stumm.resume();
+    stumm.ctx.state = 'running';
+    stumm.suspend();
+    await new Promise((r) => setTimeout(r, 20));
+    process.off('unhandledRejection', merk);
+    ok(!lose.length, `Audio: Ein verweigertes Aufwecken bleibt unbehandelt (${lose.length}×)`);
+  }
   delete globalThis.window;
 }
 
