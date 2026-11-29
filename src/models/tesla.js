@@ -29,8 +29,9 @@ const BODY_UNCUT = { ...BODY, bx: null };
 /**
  * Stirnwand im Radlauf bei u (Seite s): von der Innenwand (x = 0,415) bis zur Außenhaut und vom
  * Unterboden bis knapp über die Radmitte. Folgt dem gerundeten Querschnitt, ragt also nirgends heraus.
+ * yTop reicht bis über den Innenkotflügel (an der Stirnwand bei y ≈ 0,36): sonst blieb ein heller Schlitz.
  */
-function archEndWall(u, s, xi = 0.415, yTop = 0.345) {
+function archEndWall(u, s, xi = 0.415, yTop = 0.38) {
   const p = new THREE.Vector3();
   const pts = [];
   let prev = null;
@@ -233,7 +234,10 @@ export function buildTesla() {
 
   // --- Karosserie --------------------------------------------------------
   // Bug und Heck mit gewölbter Schattierung (capDome), sonst wirkt das Heck wie ein schwarzes Loch
-  const bodyGeo = loft({ u0: 0, u1: L, ...BODY, segs: 150, ring: 44, H: 1.5, capDome: 0.8 });
+  // Querschnitte genau an den Stirnwänden der Radläufe und knapp außen (wie bei den Autos im Verkehr): sonst lief
+  // der Ausschnitt zwischen zwei Querschnitten als schräge Fläche in Wagenfarbe vor die Stirnwand (heller Fleck)
+  const archUs = ARCH_U.flatMap((a) => [a - 0.405 - 0.002, a - 0.405 + 0.012, a + 0.405 - 0.012, a + 0.405 + 0.002]);
+  const bodyGeo = loft({ u0: 0, u1: L, ...BODY, segs: 150, ring: 44, H: 1.5, capDome: 0.8, extraUs: archUs });
   openCabin(bodyGeo);
   const body = new THREE.Mesh(bodyGeo, paint);
   body.castShadow = true;

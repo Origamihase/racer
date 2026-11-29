@@ -338,8 +338,9 @@ prop('lampGas', 'lamp', (b) => {
   // Querstange (Leiterhaken) und Laterne
   F.box(0, 3.15, 0, 0.62, 0.04, 0.04, iron);
   F.frust(0, 3.4, 0, 0.12, 0.12, 0.2, 0.2, 0.08, iron);
-  for (const [x, z] of [[0, 0.2], [0, -0.2], [0.2, 0], [-0.2, 0]]) {
-    b.at(x, 0, z, x ? Math.PI / 2 : 0, () => G.rect(0, 3.48, 0, 0.36, 0.62, 0xffe2a0, { k: 1.15 }));
+  // jede Scheibe nach außen gedreht (G.rect schaut nach +z, von hinten unsichtbar)
+  for (const [x, z, ry] of [[0, 0.2, 0], [0, -0.2, Math.PI], [0.2, 0, Math.PI / 2], [-0.2, 0, -Math.PI / 2]]) {
+    b.at(x, 0, z, ry, () => G.rect(0, 3.48, 0, 0.36, 0.62, 0xffe2a0, { k: 1.15 }));
   }
   for (const [x, z] of [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]]) F.box(x, 3.48, z, 0.035, 0.62, 0.035, iron);
   F.frust(0, 4.1, 0, 0.27, 0.27, 0.04, 0.04, 0.34, iron);

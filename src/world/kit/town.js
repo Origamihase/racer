@@ -364,7 +364,12 @@ function ironBalcony(b, x, yF, ww) {
   F.box(x, yF + 0.86, 0.51, bw, 0.05, 0.05, PAL.darkMetal);
   if (b.lod > 0) return;
   for (let i = 0; i <= 5; i++) G.rect(x - bw / 2 + 0.05 + (i * (bw - 0.1)) / 5, yF + 0.02, 0.53, 0.035, 0.84, PAL.darkMetal);
-  for (const sgn of [-1, 1]) F.box(x + sgn * (bw / 2 - 0.02), yF + 0.02, 0.27, 0.04, 0.84, 0.5, PAL.darkMetal);
+  // Seiten wie die Front: Handlauf und Stäbe statt einer vollen Platte (las sich schräg als schwarzer Kasten)
+  for (const sgn of [-1, 1]) {
+    const sx = x + sgn * (bw / 2 - 0.02);
+    F.box(sx, yF + 0.86, 0.27, 0.04, 0.05, 0.5, PAL.darkMetal, { skip: 'k' });
+    for (const z of [0.13, 0.27, 0.41]) F.box(sx, yF + 0.02, z, 0.03, 0.84, 0.03, PAL.darkMetal, { skip: 'tb' });
+  }
 }
 
 /** Treppe zur erhöhten Haustür (Hochparterre) mit zwei Wangen. Gibt zurück, wie weit sie vor die Wand reicht. */
