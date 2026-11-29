@@ -58,7 +58,14 @@ const BEKANNT = [
   'Streifen oben, voll · Hinweis',
   'Streifen oben, Warnung · Hinweis (Warnung)',
   'erster Start · So steuerst du',
+  // nur mit der breiten Schrift (DejaVu Sans): die längste Sprachdurchsage bricht neben dem Rosenrahmen in drei Zeilen
+  // und ragt 16 Pixel über den unteren Rand der freien Mitte (gefunden am 29.11.2026, als die CI andere Schriften hatte)
+  'Rahmen und Durchsage · Untertitel durchsage',
 ];
+// Freie Sicht: in diesen Schriften gemessen, damit das Ergebnis nicht von den Schriften des Rechners abhängt. Beide
+// bringt `npx playwright install --with-deps` mit. Liberation Sans hat die Maße von Arial (Windows), DejaVu Sans ist
+// breit wie die Schrift vieler Linux-Rechner: Was dort umbricht, wird höher und rückt zur Mitte.
+const SCHRIFTEN = ['Liberation Sans', 'DejaVu Sans'];
 
 let failed = 0;
 const ok = (cond, msg) => {
@@ -158,27 +165,38 @@ if (!NUR_BILDER && HALTE === Infinity) {
   await h.page.addScriptTag({ content: readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8') });
   const gesehen = new Set();
   let zeilen = 0;
-  for (const [w, hh] of [[1280, 720], [844, 390]]) {
-    await h.page.setViewportSize({ width: w, height: hh });
-    for (const v of ['cockpit', 'drone']) {
-      await h.ev((x) => {
-        __MA.view = x;
-      }, v);
-      await h.schritt(1 / 30);
-      const r = await h.ev(() => window.__sichtCheck());
-      zeilen += r.rows.length;
-      ok(r.rows.length > 30, `Freie Sicht ${w} × ${hh}, ${v}: nur ${r.rows.length} Einblendungen gemessen`);
-      for (const row of r.rows.filter((x) => !x.ok)) {
-        const key = `${row.szene} · ${row.was}`;
-        gesehen.add(key);
-        ok(BEKANNT.includes(key), `Freie Sicht ${w} × ${hh}, ${v}: „${key}“ (${row.platz}) liegt bei ${row.kasten}${row.frei === false ? ', ragt in die freie Bildmitte ' + r.free : ''}${row.andere && row.andere.length ? ', überdeckt ' + row.andere.join(', ') : ''}`);
+  for (const schrift of SCHRIFTEN) {
+    const stil = await h.page.addStyleTag({ content: `:root { --font: "${schrift}" !important; }` });
+    // fehlt die Schrift, nähme der Browser still eine andere: Dann wäre es nicht die Messung, die es sein soll
+    const da = await h.ev((f) => {
+      const c = document.createElement('canvas').getContext('2d');
+      const breite = (ff) => ((c.font = `40px ${ff}`), c.measureText('Schöner Brunnen! Hin und her, Walte.').width);
+      return breite(`"${f}", monospace`) !== breite('monospace');
+    }, schrift);
+    ok(da, `Freie Sicht: Die Schrift „${schrift}“ fehlt auf diesem Rechner (npx playwright install --with-deps chromium)`);
+    for (const [w, hh] of [[1280, 720], [844, 390]]) {
+      await h.page.setViewportSize({ width: w, height: hh });
+      for (const v of ['cockpit', 'drone']) {
+        await h.ev((x) => {
+          __MA.view = x;
+        }, v);
+        await h.schritt(1 / 30);
+        const r = await h.ev(() => window.__sichtCheck());
+        zeilen += r.rows.length;
+        ok(r.rows.length > 30, `Freie Sicht ${schrift}, ${w} × ${hh}, ${v}: nur ${r.rows.length} Einblendungen gemessen`);
+        for (const row of r.rows.filter((x) => !x.ok)) {
+          const key = `${row.szene} · ${row.was}`;
+          gesehen.add(key);
+          ok(BEKANNT.includes(key), `Freie Sicht ${schrift}, ${w} × ${hh}, ${v}: „${key}“ (${row.platz}) liegt bei ${row.kasten}${row.frei === false ? ', ragt in die freie Bildmitte ' + r.free : ''}${row.andere && row.andere.length ? ', überdeckt ' + row.andere.join(', ') : ''}`);
+        }
       }
     }
+    await stil.evaluate((e) => e.remove());
   }
   const weg = BEKANNT.filter((k) => !gesehen.has(k));
   ok(!weg.length, `Freie Sicht: in BEKANNT steht, was nicht mehr abweicht – bitte dort streichen: ${weg.join(' | ')}`);
   ok(!h.fehler.length, `Freie Sicht: Die Seite meldet Fehler:\n    ${h.fehler.slice(0, 8).join('\n    ')}`);
-  console.log(`${failed ? '–' : '✓'} Freie Sicht: ${zeilen} Einblendungen in vier Ansichten gemessen, ${gesehen.size} bekannte Abweichungen (${sek(ts)})`);
+  console.log(`${failed ? '–' : '✓'} Freie Sicht: ${zeilen} Einblendungen in vier Ansichten und ${SCHRIFTEN.length} Schriften gemessen, ${gesehen.size} bekannte Abweichungen (${sek(ts)})`);
   await h.zu();
 }
 
