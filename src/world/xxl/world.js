@@ -63,6 +63,7 @@ export class XxlWorld {
     this.road = road;
     this.scenery = scenery;
     scenery.keepOut = (x, s) => this.sceneryKeepOut(x, s);
+    scenery.wet = (x, s) => (this.viewBridges.length > 0 && inWater(this.viewBridges, x, s, 3)) || (this.viewBands.length > 0 && inBand(this.viewBands, x, s, 2));
     scenery.noCross = (s0, s1) => this.sceneryNoCross(s0, s1);
     scenery.coverKind = (s, side) => this.sceneryCover(s, side);
     // keine Zufallstexte auf Schildern (COMMON.md 9): die Schilderbrücken tragen Entfernungstafeln aus der Fahrt

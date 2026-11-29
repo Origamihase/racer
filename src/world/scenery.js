@@ -270,6 +270,9 @@ export class Scenery {
     // Schilderbrücken und Lärmschutzwände in diesem Stück. null = alles erlaubt.
     this.keepOut = null;
     this.noCross = null;
+    // XXL: wet(x, s) → true: dort liegen Wasser, Böschung oder Aue einer Brücke bzw. eines Flusses daneben (tiefer als
+    // der Boden); dort liegt auch kein Acker. null = nirgends.
+    this.wet = null;
     // XXL: Landschaft der Karte neben der Autobahn (world/xxl/landcover.js): coverKind(s, side) → 'wald' | 'dorf' |
     // 'feld' | 'wiese' oder null (keine Daten: dann Zufall wie früher), undefined (dort ist noch keine Strecke geplant). Wald und Dörfer stehen so, wie das Navi sie zeigt.
     this.coverKind = null;
@@ -725,11 +728,31 @@ export class Scenery {
         const rows = [[x0, x0 + d1, crop(fhash(i, sd * 19)), fhash(i, sd * 23) < 0.6]];
         if (fhash(i, sd * 29) < 0.75) rows.push([x0 + d1 + FC.rain, x0 + d1 + FC.rain + d2, crop(fhash(i, sd * 31)), fhash(i, sd * 37) < 0.6]);
         for (const [n0, n1, c, along] of rows) {
-          const xa = side * n0;
-          const xb = side * n1;
-          out.push([Math.min(xa, xb), Math.max(xa, xb), a, b, c, along, i * 2 + (n0 > x0 ? 1 : 0)]);
+          const xa = Math.min(side * n0, side * n1);
+          const xb = Math.max(side * n0, side * n1);
+          for (const [p, q] of this.dry(xa, xb, a, b)) out.push([xa, xb, p, q, c, along, i * 2 + (n0 > x0 ? 1 : 0)]);
         }
       }
+    }
+    return out;
+  }
+
+  /** Die Stücke von [a, b] (Strecke), auf denen ein Acker quer von xa bis xb nicht über Wasser oder Aue läge (wet). */
+  dry(xa, xb, a, b) {
+    if (!this.wet) return [[a, b]];
+    const n = Math.max(1, Math.ceil((xb - xa) / 20));
+    const xs = Array.from({ length: n + 1 }, (_, i) => xa + ((xb - xa) * i) / n);
+    const out = [];
+    let p = null;
+    for (let s = a; ; s = Math.min(b, s + 2)) {
+      const free = !xs.some((x) => this.wet(x, s));
+      if (free && p === null) p = s;
+      if ((!free || s >= b) && p !== null) {
+        const q = free ? s : s - 2;
+        if (q - p >= 5) out.push([p, q]);
+        p = null;
+      }
+      if (s >= b) break;
     }
     return out;
   }
