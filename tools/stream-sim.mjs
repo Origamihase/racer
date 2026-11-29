@@ -41,7 +41,7 @@ export const DRIVERS = {
  * Liefert { game, trip, p, log, step(secs), state() }; log.chat/log.say/log.toast: [{ t, text, name|voice, at }],
  * at = state() im Moment der Meldung; Chatzeilen der Running Gags (gags.js) tragen gag: true.
  */
-export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false, start, wallet = 0, charge = false, live = false } = {}) {
+export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false, start, wallet = 0, charge = false, live = false, album = null } = {}) {
   Math.random = mulberry32(seed);
   const trip = new Trip({ rng: Math.random, start });
   const arrival = new Arrival();
@@ -100,7 +100,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   // Übertragungswagen), wie im Spiel selbst (main.js setzt memes.live)
   game.memes.live = live;
   game.stammSeed = seed; // (Stammgäste: wie die Gags mit der Saat)
-  game.start({ upgrades, best: {}, wallet });
+  game.start({ upgrades, best: {}, wallet, ...(album ? { album: { n: album.length, list: album.map((e) => ({ ...e })) } } : {}) });
   game.gags.reset(seed); // (im Spiel würfeln die Gags je Stream neu – hier mit der Saat, damit jeder Lauf gleich ist)
   game.memes.reset(seed); // (ebenso die Memes: sonst säte sie die Uhrzeit, und kein Lauf glich dem anderen)
   const p = game.player;

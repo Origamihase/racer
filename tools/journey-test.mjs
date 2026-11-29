@@ -38,7 +38,7 @@ import { places, nodeTitle, deEdge, OFF_KM } from '../src/map/graph.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { MapDemo } from './mapdemo.mjs';
 import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.js';
-import { BID_PLACES, OPENING } from '../src/game/navi.js';
+import { OPENING } from '../src/game/navi.js';
 import { INSIDER_ORTE, JOB_TEMPLATES, SCHOENER_BRUNNEN, AKKU_TEMPO } from '../src/data.js';
 import { NavModel, BOARD_M, NEAR_M, fmtRoad, fmtKm } from '../src/map/navroute.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
@@ -529,7 +529,7 @@ function stream(driver, hours, seed, firstRound = false) {
     } else {
       // die nächste Runde findet immer ein Ziel: Von überall stehen genug Orte zur Wahl
       m.minChoice = Math.min(m.minChoice, game.bidTargets().length);
-      m.bands[km < BID_PLACES.nearKm ? 0 : km <= BID_PLACES.farKm ? 1 : km <= 500 ? 2 : 3]++;
+      m.bands[km < 30 ? 0 : km <= 250 ? 1 : km <= 500 ? 2 : 3]++;
     }
     if (zone === 'fork') m.lockFork++;
     else if (zone === 'node') m.lockNode++;
@@ -885,7 +885,7 @@ for (const { driver, m } of rows) {
       ` · längste Pause ${fmt(m.maxGap, 0)} s · Folge ${fmt(m.minTv)}–${fmt(m.maxTv)} s` +
       ` · erstes Gebot nach der Folge ${fmt([...m.firstWait].sort((a, b) => a - b)[m.firstWait.length >> 1] ?? NaN)} s (Median), höchstens ${fmt(Math.max(0, ...m.firstWait))} s` +
       `\n    Fahrzeit zum Ziel: ~30 km ${legs(18, 45)} · ~100 km ${legs(75, 130)} · ~250 km ${legs(190, 320)}` +
-      `\n    Ziele nach Entfernung: <${BID_PLACES.nearKm} km ${fmt((100 * m.bands[0]) / tot, 0)} % · bis ${BID_PLACES.farKm} km ${fmt((100 * m.bands[1]) / tot, 0)} % · bis 500 km ${fmt((100 * m.bands[2]) / tot, 0)} % · weiter ${fmt((100 * m.bands[3]) / tot, 0)} %` +
+      `\n    Ziele nach Entfernung: <30 km ${fmt((100 * m.bands[0]) / tot, 0)} % · bis 250 km ${fmt((100 * m.bands[1]) / tot, 0)} % · bis 500 km ${fmt((100 * m.bands[2]) / tot, 0)} % · weiter ${fmt((100 * m.bands[3]) / tot, 0)} %` +
       ` · zur Wahl standen stets ≥ ${m.minChoice} Orte · in Sperrzonen geboten: ${m.lockFork} vor Gabelungen, ${m.lockNode} vor Knoten · an der Gabelung anders als angesagt ${m.wrong}× (${m.flipped}× kippte ein Gebot den Plan kurz davor) · Einnahmen ${fmt(m.money / h / 60, 2)} €/min` +
       ` · Auftrag „${DIST_JOB.text}“ nach ${fmt(m.job.travel, 0)} s` +
       `\n    ${akkuLine(m.akku)}` +

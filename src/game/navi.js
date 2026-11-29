@@ -8,19 +8,82 @@ import { fmtRoad, fmtDistance } from '../map/navroute.js';
 import { goalName } from '../world/kit/layout.js';
 
 /**
- * Wohin ein Bieter will (REISE A2): Gewicht eines Orts = Bekanntheit × Entfernung × Neuheit.
+ * Wohin ein Bieter will: Gewicht eines Orts = Etappe × Bekanntheit × Neuheit (der Eigentümer am 29.11.2026:
+ * „Abwechslung bei der Wahl der Zielstadt. Der Chat kann natürlich auch wissen, in welcher Stadt wir schon waren. Der
+ * Chat stimmt normalerweise auch für weit entfernte Städte ab, damit der Stream lang ist. Für das Spiel hier sind aber
+ * auch nahe Städte gut, da der Spieler einen schnellen Erfolg erhält. Finde den Sweetspot.“ – „Vielleicht ist eine
+ * Steigerung der Entfernung eine gute Idee, da damit auch der Schwierigkeitsgrad wächst.“).
+ *
+ * - Etappe: Nach der ersten Runde (OPENING, nur nahe Orte) wächst mit jeder Ankunft die Entfernung, auf die der Chat
+ *   bietet – die Etappe k (k = 1 nach der ersten Ankunft) zielt auf start · grow^(k − 1) Kartenkilometer über Straßen,
+ *   höchstens max: 35, 49, 69, 96, 134, 188, dann 250 km. Erst schnelle Erfolge, später lange Fahrten mit
+ *   Ladestopp (ein voller Akku reicht gut 20 Minuten Stream, data.js AKKU_TEMPO) – so wächst der Schwierigkeitsgrad.
+ *   Die Gebote verteilen sich um diese Entfernung (log-normal, Streuung sigma; pull gleicht aus, dass es weiter weg
+ *   mehr Orte gibt, sonst läge fast jedes Ziel am fernen Rand). Dazu zwei Arten Bieter, die es in jedem Chat gibt:
+ *   mix.kurz will schnell den nächsten Brunnen (kurzKm von hier; in der ersten Etappe gut jedes fünfte Gebot, mit
+ *   jeder Etappe weniger: etappeMix), mix.fern will den Stream lang machen (fernX mal die Etappe). Die Anteile gelten für die Gebote, egal wie viele Orte in jedem Bereich liegen (je Bereich normiert);
+ *   gibt es in einem keinen Ort, teilen sich die anderen seinen Anteil. Näher als minKm bietet niemand.
  * - Bekanntheit: Streams im Community-Wiki (places[].n), gedämpft als 1 + log2(n) – Frankfurt am Main 8, Kassel 4,6,
  *   die allermeisten Orte 1. Ungedämpft ginge fast jedes Gebot nach Frankfurt, Köln und Hamburg.
- * - Entfernung in Kartenkilometern über das Straßennetz, von dort, wo der Wagen gerade ist (siehe placeWeight): die
- *   meisten Gebote liegen zwischen nearKm und farKm (gemessen mit tools/journey-test.mjs: rund 80 %, dazu je etwa
- *   10 % näher und weiter), nahe Orte etwas öfter als ferne (pull); dahinter klingt es mit fade ab, und ganz selten
- *   will jemand sehr weit weg (farFloor). Näher als minKm bietet niemand: das wäre der Ort, in dem der Wagen steht,
- *   oder der nächste.
- * - Neuheit: jeder Besuch in diesem Stream senkt das Gewicht auf seen (zum Ziel gefahren) bzw. passed (durchgefahren).
+ * - Neuheit – der Chat weiß, wo der Stream schon war: Ein Ort, an dessen Brunnen der Wagen in diesem Stream stand (auch
+ *   der Startort), steht nicht mehr zur Wahl. Durchgefahrene Orte zählen passed. Orte im Umkreis um
+ *   ein früheres Ziel dieses Streams oder den Startort (nicht um das letzte: dort steht der Wagen ja) zählen
+ *   neuland.factor (Umkreis: part mal die Etappe, zwischen km[0] und km[1]) – der Stream soll weiterziehen, nicht
+ *   in derselben Gegend hin und her pendeln. Und jede BrunnenTV-Folge an einem Ort in früheren Streams (das Album im Spielstand) senkt sein Gewicht um frueher.factor, höchstens
+ *   bis frueher.floor: Über viele Streams kommen so neue Brunnen ins Album, die Klassiker bleiben möglich.
  * Nie zur Wahl stehen das aktuelle Ziel (economy.pickTarget) und Orte, die die Fahrt nur mit Fähre, Autozug oder
  * Luftfracht erreicht: Terminals baut die Welt noch nicht, also führt jedes Gebot über Straßen (trip.setTarget road).
+ * Gemessen mit tools/zielwahl-test.mjs (simulierte Streams, Grenzen dort).
  */
-export const BID_PLACES = { minKm: 12, nearKm: 30, farKm: 250, pull: 1.3, fade: 30, farFloor: 0.0008, seen: 0.2, passed: 0.6 };
+export const ETAPPEN = {
+  start: 35, grow: 1.4, max: 250, sigma: 0.38, pull: 2,
+  mix: { kurz: [0.22, 0.75, 0.04], fern: 0.08 }, kurzKm: [15, 45], fernX: 1.8,
+  minKm: 12,
+  passed: 0.5,
+  neuland: { km: [20, 40], part: 0.6, factor: 0.1 },
+  frueher: { factor: 0.45, floor: 0.25 },
+};
+
+/** Wunschentfernung der Etappe k (k ≥ 1: nach der k-ten Ankunft) in Kartenkilometern. */
+export function etappeKm(k) {
+  const E = ETAPPEN;
+  return Math.min(E.max, E.start * Math.pow(E.grow, Math.max(0, k - 1)));
+}
+
+/**
+ * Anteile der drei Arten Bieter in der Etappe k: kurz = [Anteil in Etappe 1, Faktor je weitere Etappe, mindestens],
+ * fern fest, der Rest bietet um die Wunschentfernung der Etappe.
+ */
+export function etappeMix(k) {
+  const M = ETAPPEN.mix;
+  const kurz = Math.max(M.kurz[2], M.kurz[0] * Math.pow(M.kurz[1], Math.max(0, k - 1)));
+  return { etappe: 1 - kurz - M.fern, kurz, fern: M.fern };
+}
+
+/**
+ * Gewicht der Entfernung km (Kartenkilometer über Straßen) um die Wunschentfernung L, getrennt nach den drei Arten
+ * Bieter (siehe ETAPPEN): { etappe, kurz, fern }, je 0 … 1. Unter minKm (und ohne Weg) überall 0.
+ */
+export function distanceWeights(km, L, out = { etappe: 0, kurz: 0, fern: 0 }) {
+  const E = ETAPPEN;
+  out.etappe = out.kurz = out.fern = 0;
+  if (!(km >= E.minKm) || !isFinite(km)) return out;
+  const bell = (c) => {
+    const x = Math.log(km / c) / E.sigma;
+    return Math.exp(-0.5 * x * x) / Math.pow(km / c, E.pull);
+  };
+  out.etappe = bell(L);
+  out.kurz = km >= E.kurzKm[0] && km <= E.kurzKm[1] ? 1 : 0;
+  out.fern = bell(L * E.fernX);
+  return out;
+}
+
+/** Entfernung zweier Orte der Karte in Luftlinie (km). */
+function luft(a, b) {
+  const r = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
 
 /**
  * Die erste Runde eines Streams – vom Start bis zum ersten Halt an einem Brunnen (oder dem ersten Vorbeirollen): Wer
@@ -41,16 +104,6 @@ export const BID_PLACES = { minKm: 12, nearKm: 30, farKm: 250, pull: 1.3, fade: 
  */
 export const OPENING = { secs: 270, min: 2, pool: 16 };
 
-/** Gewicht der Entfernung (Kartenkilometer über Straßen): 0 = steht nicht zur Wahl. */
-export function placeWeight(km) {
-  const B = BID_PLACES;
-  if (!(km >= B.minKm) || !isFinite(km)) return 0;
-  if (km < B.nearKm) return 0.15 + (0.85 * (km - B.minKm)) / (B.nearKm - B.minKm);
-  // je weiter weg, desto mehr Orte gibt es: pull gleicht das aus, sonst läge fast jedes Ziel am fernen Rand
-  const band = Math.pow(B.nearKm / Math.min(km, B.farKm), B.pull);
-  return km <= B.farKm ? band : Math.max(B.farFloor, band * Math.exp(-(km - B.farKm) / B.fade));
-}
-
 export class WorldNavi {
   /**
    * @param {{trip: () => object}} world die Fahrt (trip.js). Sie wird bei jedem Zugriff neu erfragt: jede
@@ -67,7 +120,13 @@ export class WorldNavi {
     this.reset();
   }
 
-  reset() {
+  /**
+   * Neuer Stream. album: die Folgen früherer Streams (save.album.list, Einträge mit p = Ortsschlüssel) – der Chat weiß,
+   * wo Mini Adam schon BrunnenTV gemacht hat (siehe ETAPPEN frueher).
+   */
+  reset(album = null) {
+    this.earlier = new Map();
+    if (album && Array.isArray(album.list)) for (const e of album.list) if (e && e.p && !e.w) this.earlier.set(e.p, (this.earlier.get(e.p) || 0) + 1);
     this.bid = 0;
     this.bidder = '';
     this.target = null;
@@ -79,7 +138,11 @@ export class WorldNavi {
     this.window = 0; // Sekunden, die das Bieterfenster nach einer Folge noch offen ist (Game.openWindow), sonst 0
     this.changes = 0;
     this.wende = false;
-    this.visits = new Map(); // Ortsindex → Gewichtsfaktor aus den Besuchen dieses Streams
+    this.visits = new Map(); // Ortsindex → Gewichtsfaktor aus den Durchfahrten dieses Streams
+    this.been = new Set(); // Orte, an deren Brunnen der Wagen in diesem Stream stand, und der Startort
+    this.region = []; // Startort und erreichte Ziele dieses Streams der Reihe nach (für Neuland, siehe ETAPPEN)
+    this.etappe = 0; // Ankünfte in diesem Stream: Etappe der Gebote (etappeKm)
+    this.homeSet = false;
     this.listKey = '';
     // die erste Runde des Streams läuft noch (siehe OPENING): bis zum ersten Halt am Brunnen oder Vorbeirollen
     this.opening = true;
@@ -97,9 +160,15 @@ export class WorldNavi {
    */
   candidates() {
     const trip = this.trip;
+    // (der Startort zählt als besucht: Dort beginnt der Stream, ein Gebot dorthin wäre kein neues Ziel)
+    if (!this.homeSet && trip.home >= 0) {
+      this.homeSet = true;
+      this.been.add(trip.home);
+      this.region.push(trip.home);
+    }
     // (in der ersten Runde hängt die Wahl auch daran, wo der Wagen gerade ist – was er noch ohne Wenden erreicht:
     // dort je Gebot frisch, das kostet etwa eine Millisekunde)
-    const key = trip.state() + ':' + trip.version + (this.opening ? ':' + trip.s.toFixed(0) : '');
+    const key = trip.state() + ':' + trip.version + ':' + this.etappe + (this.opening ? ':' + trip.s.toFixed(0) : '');
     if (key === this.listKey) return this.list;
     this.listKey = key;
     const D = trip.distances(true);
@@ -109,16 +178,59 @@ export class WorldNavi {
     // Runde fände keinen Ort: dann wählt sie nach der Entfernung wie jede andere – es gibt immer etwas zu bieten)
     let near = this.opening ? this.nearby(trip, D, ahead) : null;
     if (near && near.size < OPENING.min) near = null;
+    const L = etappeKm(this.etappe);
+    // Gewichte je Art Bieter (siehe ETAPPEN), dann je Art auf ihren Anteil normiert
+    const rows = [];
+    const sum = { etappe: 0, kurz: 0, fern: 0 };
     for (const t of this.targets) {
       const p = places[t.place];
-      const far = near ? (near.has(t.place) ? 1 : 0) : placeWeight(D.toPlace(t.place).km);
-      const w = ahead.includes(t.place) ? 0 : far * (1 + Math.log2(p.n)) * (this.visits.get(t.place) ?? 1);
+      if (ahead.includes(t.place) || this.been.has(t.place)) continue;
       // Siegen wird oft geboten und setzt sich fast nie durch (ein Viertel des Gewichts, dafür der Siegen-Gag)
       // (… und Trier, 2021 zweimal angesteuert und nie erreicht, etwas weniger)
-      t.weight = t.special === 'siegen' ? w * 0.25 : t.special === 'trier' ? w * 0.4 : w;
+      const own = (1 + Math.log2(p.n)) * this.novelty(t.place) * (t.special === 'siegen' ? 0.25 : t.special === 'trier' ? 0.4 : 1);
+      if (!(own > 0)) continue;
+      if (near) {
+        if (near.has(t.place)) rows.push({ t, own, d: null });
+        continue;
+      }
+      const d = distanceWeights(D.toPlace(t.place).km, L, {});
+      if (!(d.etappe > 0 || d.kurz > 0 || d.fern > 0)) continue;
+      for (const k in sum) sum[k] += d[k] * own;
+      rows.push({ t, own, d });
+    }
+    const mix = etappeMix(this.etappe);
+    let share = 0;
+    for (const k in sum) if (sum[k] > 0) share += mix[k];
+    for (const { t, own, d } of rows) {
+      let w = own;
+      if (d) {
+        w = 0;
+        for (const k in sum) if (sum[k] > 0) w += (mix[k] / share) * ((d[k] * own) / sum[k]);
+      }
+      t.weight = w;
       if (w > 0) list.push(t);
     }
     return list;
+  }
+
+  /**
+   * Neuheit eines Orts für die Bieter (siehe ETAPPEN): durchgefahren in diesem Stream, Neuland (weit genug weg von den
+   * früheren Zielen dieses Streams und vom Startort) und die Folgen in früheren Streams.
+   */
+  novelty(place) {
+    const E = ETAPPEN;
+    let f = this.visits.get(place) ?? 1;
+    const p = places[place];
+    const R = Math.min(E.neuland.km[1], Math.max(E.neuland.km[0], E.neuland.part * etappeKm(this.etappe)));
+    for (let i = 0; i < this.region.length - (this.opening ? this.region.length : 1); i++) {
+      if (luft(places[this.region[i]], p) < R) {
+        f *= E.neuland.factor;
+        break;
+      }
+    }
+    const n = this.earlier.get(p.key) || 0;
+    if (n > 0) f *= Math.max(E.frueher.floor, Math.pow(E.frueher.factor, n));
+    return f;
   }
 
   /**
@@ -184,7 +296,10 @@ export class WorldNavi {
   arrive() {
     const t = this.stopping;
     this.stopping = null;
-    this.visit(t.place, BID_PLACES.seen);
+    this.been.add(t.place);
+    if (!this.region.includes(t.place)) this.region.push(t.place);
+    this.etappe++;
+    this.listKey = '';
     this.arrived = true;
     this.reached = t;
     this.opening = false;
@@ -202,8 +317,8 @@ export class WorldNavi {
     this.opening = false;
   }
 
-  /** Ein Ort wurde besucht (factor: BID_PLACES.seen am Ziel, passed bei der Durchfahrt): Er wird seltener geboten. */
-  visit(place, factor = BID_PLACES.passed) {
+  /** Der Wagen fuhr durch einen Ort (oder rollte an seinem Brunnen vorbei): Er wird seltener geboten (ETAPPEN passed). */
+  visit(place, factor = ETAPPEN.passed) {
     this.visits.set(place, (this.visits.get(place) ?? 1) * factor);
     this.listKey = '';
   }

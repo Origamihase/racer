@@ -1,0 +1,169 @@
+// Prüfstand der Zielwahl: Auf welche Orte bietet der Chat, und welche Ziele erreicht ein Stream? (navi.js ETAPPEN,
+// der Eigentümer am 29.11.2026: Abwechslung, keine Stadt doppelt, nahe Städte für den schnellen Erfolg, ferne für
+// einen langen Stream, die Entfernung wächst mit dem Stream.)
+//   node tools/zielwahl-test.mjs [Streams (24)] [Minuten je Stream (75)] [log: jede Etappe ausgeben]
+// Simulierte Streams (tools/stream-sim.mjs: das echte Spiel auf der echten Karte, mit echtem Akku und Ladestopps), vier
+// Fahrertypen. Geprüft wird:
+// 1. Kein Gebot nennt einen Ort, an dessen Brunnen der Wagen in diesem Stream schon stand, oder den Startort.
+// 2. Steigerung: Die ersten beiden Etappen nach der ersten Runde sind kurz (schneller Erfolg), ab der vierten sind sie
+//    deutlich länger – gemessen an der Strecke, die das Ziel vom vorigen entfernt lag, und an der Dauer der Runde.
+// 3. Mischung: Ein Teil der Gebote will nah (kurzer Weg zum nächsten Brunnen), ein Teil weit, kaum eins sehr weit.
+// 4. Weiterziehen: Selten liegt ein erreichtes Ziel im Umkreis eines früheren Ziels dieses Streams (oder des Startorts).
+// 5. Album: Wer in früheren Streams schon an einem Brunnen BrunnenTV gemacht hat, kommt im nächsten Stream seltener
+//    wieder dorthin (der Chat weiß es; das Album im Spielstand).
+// 6. Akku: Kein Stream bleibt mit leerem Akku liegen, auch wenn die Etappen lang werden.
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { places } from '../src/map/graph.js';
+import { ETAPPEN, etappeKm } from '../src/game/navi.js';
+
+const N = Number(process.argv[2]) || 24;
+const MIN = Number(process.argv[3]) || 75;
+const LOG = process.argv[4] === 'log';
+
+// Grenzen (gemessen am 29.11.2026, siehe Ausgabe; wer an ETAPPEN dreht, liest die Zahlen dort ab)
+const GRENZEN = {
+  frueh: { km: 60, min: 12 }, // Median der Etappen 1–2: höchstens so lang
+  spaet: { km: 100, faktor: 1.8 }, // Median der Etappen 4–6: mindestens so lang und so viel länger als 1–2
+  kurz: [0.12, 0.45], // Anteil der Gebote ab Etappe 1 unter 45 km
+  weit: 0.06, // höchstens so viele über 400 km
+  zurueck: 0.12, // Anteil der Ankünfte im Umkreis eines früheren Ziels (nicht des letzten)
+  album: 0.6, // Wiederkehr mit Album höchstens so viel wie ohne
+};
+
+let fails = 0;
+const ok = (cond, msg) => {
+  if (cond) return;
+  fails++;
+  if (fails <= 20) console.error('FEHLER: ' + msg);
+};
+const luft = (a, b) => {
+  const r = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+};
+const q = (a, p) => {
+  if (!a.length) return NaN;
+  const s = [...a].sort((x, y) => x - y);
+  return s[Math.floor(p * (s.length - 1))];
+};
+const fmt = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '–');
+const umkreis = (k) => Math.min(ETAPPEN.neuland.km[1], Math.max(ETAPPEN.neuland.km[0], ETAPPEN.neuland.part * etappeKm(k)));
+
+/**
+ * Ein Stream: Liefert die erreichten Ziele (Ortsindex, Etappe, Kartenkilometer vom vorigen Ziel, Minuten der Runde)
+ * und die Gebote (Kartenkilometer von dort, wo der Wagen gerade war).
+ */
+function stream(driver, seed, album = null) {
+  const sim = makeStream({ driver, seed, endless: true, charge: true, album });
+  const g = sim.game;
+  const nv = g.navi;
+  const been = new Set([sim.trip.home]);
+  const out = { legs: [], bids: [], empty: 0, home: sim.trip.home };
+  const overbid = nv.overbid.bind(nv);
+  nv.overbid = (s, bidder, inc, target) => {
+    const km = sim.trip.distances(true).toPlace(target.place).km;
+    out.bids.push({ km, etappe: nv.etappe });
+    ok(!been.has(target.place), `Keim ${seed}: Gebot auf ${target.name}, dort stand der Wagen schon (oder der Stream begann dort)`);
+    return overbid(s, bidder, inc, target);
+  };
+  let tvN = 0;
+  let D = null;
+  let t0 = 0;
+  for (let s = 0; s < MIN * 60; s++) {
+    if (!sim.step(1)) break;
+    if (sim.p.battery <= 0.5 && !g.charging) out.empty++;
+    const L = sim.log.tv;
+    if (L.length > tvN) {
+      tvN = L.length;
+      const e = L[L.length - 1];
+      if (!(e.n > 0) || !nv.reached) continue;
+      const place = nv.reached.place;
+      if (been.has(place) && place !== sim.trip.home) continue;
+      out.legs.push({ place, etappe: out.legs.length, km: D ? D.toPlace(place).km : NaN, min: (g.t - t0) / 60 });
+      been.add(place);
+      D = sim.trip.distances(true);
+      t0 = g.t;
+    }
+  }
+  return out;
+}
+
+const fahrer = [DRIVERS.mittel, DRIVERS.zuegig, DRIVERS.gemuetlich, DRIVERS.troedler];
+const t0 = Date.now();
+const runs = [];
+for (let n = 0; n < N; n++) {
+  const r = stream(fahrer[n % 4], 500 + n);
+  runs.push(r);
+  if (LOG) console.log(`Keim ${500 + n} ${fahrer[n % 4].name}: ` + r.legs.map((l) => `${places[l.place].name} ${fmt(l.km)} km ${fmt(l.min, 1)} min`).join(' → '));
+}
+
+// 2. Steigerung
+const legs = runs.flatMap((r) => r.legs.filter((l) => l.etappe >= 1));
+const by = (a, b) => legs.filter((l) => l.etappe >= a && l.etappe <= b);
+const frueh = by(1, 2);
+const spaet = by(4, 6);
+const kmF = q(frueh.map((l) => l.km), 0.5);
+const kmS = q(spaet.map((l) => l.km), 0.5);
+const minF = q(frueh.map((l) => l.min), 0.5);
+ok(kmF <= GRENZEN.frueh.km, `Die ersten Etappen sind zu lang: Median ${fmt(kmF)} km (erlaubt ${GRENZEN.frueh.km})`);
+ok(minF <= GRENZEN.frueh.min, `Die ersten Etappen dauern zu lange: Median ${fmt(minF, 1)} min (erlaubt ${GRENZEN.frueh.min})`);
+ok(kmS >= GRENZEN.spaet.km && kmS >= GRENZEN.spaet.faktor * kmF, `Keine Steigerung: Etappen 4–6 im Median ${fmt(kmS)} km, Etappen 1–2 ${fmt(kmF)} km`);
+
+// 3. Mischung der Gebote (ab Etappe 1; die erste Runde bietet nur auf nahe Orte, OPENING)
+const bids = runs.flatMap((r) => r.bids.filter((b) => b.etappe >= 1));
+const kurz = bids.filter((b) => b.km < ETAPPEN.kurzKm[1]).length / bids.length;
+const weit = bids.filter((b) => b.km > 400).length / bids.length;
+ok(kurz >= GRENZEN.kurz[0] && kurz <= GRENZEN.kurz[1], `Anteil naher Gebote ${fmt(100 * kurz)} % (erlaubt ${100 * GRENZEN.kurz[0]}–${100 * GRENZEN.kurz[1]} %)`);
+ok(weit <= GRENZEN.weit, `Zu viele sehr weite Gebote: ${fmt(100 * weit)} % über 400 km`);
+
+// 4. Weiterziehen
+let zurueck = 0;
+let zaehl = 0;
+for (const r of runs) {
+  const region = [r.home];
+  for (const l of r.legs) {
+    if (l.etappe >= 1) {
+      zaehl++;
+      const R = umkreis(l.etappe - 1);
+      if (region.slice(0, -1).some((i) => luft(places[i], places[l.place]) < R)) zurueck++;
+    }
+    region.push(l.place);
+  }
+}
+ok(zurueck / zaehl <= GRENZEN.zurueck, `Der Stream pendelt: ${zurueck} von ${zaehl} Zielen lagen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %)`);
+
+// 1./6. Wiederholung und Akku
+const doppelt = runs.reduce((s, r) => s + r.legs.length - new Set(r.legs.map((l) => l.place)).size, 0);
+ok(doppelt === 0, `${doppelt} Ziele wurden im selben Stream zweimal erreicht`);
+const leer = runs.reduce((s, r) => s + r.empty, 0);
+ok(leer === 0, `Akku leer: ${leer} Sekunden ohne Ladestrom`);
+
+// 5. Album: derselbe Stream noch einmal, im Album die Ziele dreier anderer Streams (als wären sie vorher gelaufen) –
+// gegen den Stream ohne Album: Wie viele seiner Ziele kennt das Album?
+let mit = 0;
+let ohne = 0;
+let ziele = 0;
+const AN = Math.min(N - 3, 12);
+for (let n = 0; n < AN; n++) {
+  const vorher = [1, 2, 3].flatMap((k) => runs[n + k].legs.map((l) => ({ p: places[l.place].key })));
+  const keys = new Set(vorher.map((e) => e.p));
+  const b = stream(fahrer[n % 4], 500 + n, vorher).legs;
+  ohne += runs[n].legs.filter((l) => keys.has(places[l.place].key)).length;
+  mit += b.filter((l) => keys.has(places[l.place].key)).length;
+  ziele += b.length;
+}
+ok(mit <= GRENZEN.album * ohne, `Album: mit ${mit}, ohne ${ohne} Ziele aus früheren Streams`);
+
+const ank = runs.reduce((s, r) => s + r.legs.length, 0);
+const zeile = [];
+for (let k = 1; k <= 8; k++) {
+  const a = by(k, k);
+  if (a.length >= 3) zeile.push(`${k}: ${fmt(q(a.map((l) => l.km), 0.5))} km/${fmt(q(a.map((l) => l.min), 0.5), 1)} min (${a.length}×, Wunsch ${fmt(etappeKm(k))} km)`);
+}
+console.log(`Zielwahl: ${N} Streams zu ${MIN} min in ${fmt((Date.now() - t0) / 1000)} s · ${ank} Ankünfte (${fmt(ank / N / (MIN / 60), 1)}/h), ${doppelt} doppelt`);
+console.log(`  Etappen (Median Kartenkilometer vom vorigen Ziel / Dauer der Runde): ${zeile.join(' · ')}`);
+console.log(`  Etappen 1–2: ${fmt(kmF)} km, ${fmt(minF, 1)} min · Etappen 4–6: ${fmt(kmS)} km, ${fmt(q(spaet.map((l) => l.min), 0.5), 1)} min`);
+console.log(`  Gebote ab Etappe 1: ${bids.length}, unter ${ETAPPEN.kurzKm[1]} km ${fmt(100 * kurz)} %, über 400 km ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.km), 0.5))} km (10 % ${fmt(q(bids.map((b) => b.km), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.km), 0.9))})`);
+console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
+console.log(fails ? `${fails} Fehler` : 'alles in Ordnung');
+process.exit(fails ? 1 : 0);

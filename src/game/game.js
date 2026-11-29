@@ -266,7 +266,8 @@ export class Game {
     this.lastHugo = 0;
 
     this.scenery.reset();
-    this.navi.reset();
+    // (der Chat weiß, wo Mini Adam in früheren Streams schon BrunnenTV gemacht hat: das Album, navi.js ETAPPEN)
+    this.navi.reset(save.album);
     // die erste Bieterrunde: Kaum läuft der Stream, hagelt es Gebote
     this.bidPlan = this.eco.nextBid({ bid: this.navi.bid });
     this.T.bid = this.bidPlan.delay;
