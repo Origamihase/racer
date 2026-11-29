@@ -25,7 +25,7 @@
 // Karte ist winkeltreu: In beiden Richtungen sind es kmScale(Breite) km je Einheit.
 
 export const ABGLEICH = {
-  node: 0.8, // km um jeden Knoten ohne Wasser
+  node: 1.1, // km um jeden Knoten ohne Wasser
   pin: 0.4, // km um jeden Ortspunkt ohne Wasser
   gap: 3, // km Straße: zwei Kreuzungen desselben Flusses näher beieinander sind ein Pendeln …
   gapFar: 40, // km: … und bis hierher, wenn das Verlegen Kreuzungen spart (Straßen im Flusstal) …

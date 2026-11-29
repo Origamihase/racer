@@ -4,7 +4,8 @@
 //   einer mit Feldern, die niemand kennt (was sie enthalten, übersteht Laden und Speichern), kaputte und ein
 //   gesperrter Speicher. Von der klassischen Autobahn bleibt nichts: Ihre Rekorde und Felder fallen still weg,
 //   Guthaben, Käufe, Album, besuchte Orte und Einstellungen bleiben.
-// - Kartendaten (src/map/credits.js): Die Hinweise der Höhenquellen passen zu den Ländern, die die Karte berührt.
+// - Kartendaten (src/map/credits.js): Die Hinweise der Höhenquellen passen zu den Ländern, die die Karte berührt;
+//   GeoNames, ESA WorldCover und OpenStreetMap (Flüsse, ODbL) stehen mit Link, Lizenz und Nachweis darin.
 // node tools/save-test.mjs
 let fails = 0;
 let checks = 0;
@@ -225,6 +226,7 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   for (const lead of ['Europe', 'Global ETOPO1', 'United States 3DEP']) ok(TERRAIN_NOTICES.some((n) => n.text.startsWith(lead)), `Hinweis „${lead} …“ fehlt`);
   ok(MAP_SOURCES.some((q) => q.name === 'GeoNames' && /geonames\.org/.test(q.url) && q.license === 'CC BY 4.0' && /creativecommons\.org\/licenses\/by\/4\.0/.test(q.licenseUrl) && q.changed), 'GeoNames ohne Link, Lizenz oder Hinweis auf die Anpassung');
   ok(MAP_SOURCES.some((q) => q.name === 'Natural Earth' && /naturalearthdata\.com/.test(q.url)) && MAP_SOURCES.some((q) => q.name === 'Terrain Tiles'), 'Natural Earth oder Terrain Tiles fehlen');
+  ok(MAP_SOURCES.some((q) => q.name === 'OpenStreetMap' && /openstreetmap\.org\/copyright/.test(q.url) && /© OpenStreetMap-Mitwirkende/.test(q.by) && q.license === 'ODbL' && /opendatacommons\.org\/licenses\/odbl/.test(q.licenseUrl)), 'OpenStreetMap (Flüsse) ohne Nachweis, Link oder ODbL');
   ok(MAP_SOURCES.some((q) => /WorldCover/.test(q.name) && q.license === 'CC BY 4.0' && /creativecommons/.test(q.licenseUrl) && /Copernicus Sentinel/.test(q.by) && q.changed), 'ESA WorldCover ohne Nachweis, Lizenz oder Hinweis auf die Anpassung');
   console.log(`Kartendaten: ${TERRAIN_NOTICES.length} Hinweise der Höhenquellen passen zur Karte (${cc.size} Länder, nördlichster Knoten ${north.toFixed(1)}°)`);
 }

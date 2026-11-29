@@ -8,7 +8,8 @@
 #
 # Ufer wie in der Geographie: links und rechts in Fließrichtung (Natural Earth zeichnet Flüsse von der Quelle zur
 # Mündung). Der Fluss kommt aus ne/ne_10m_rivers_lake_centerlines.geojson und ne/ne_10m_rivers_europe.geojson im
-# Datenordner (dieselben Linien wie tools/map/wasser.mjs).
+# Datenordner. Die Karte zeigt seit den Flüssen aus OpenStreetMap deren Rhein; tools/map/wasser.mjs (UFER) rückt ihn
+# dort, wo er weiter neben diesen Etappen liegt, 0,4 km an sie heran.
 import json
 import math
 import os

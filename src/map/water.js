@@ -1,4 +1,5 @@
-// Flüsse und Seen der ganzen Spielkarte (Natural Earth, gemeinfrei; erzeugt von tools/map/wasser.mjs nach
+// Flüsse und Seen der ganzen Spielkarte (Flüsse in Europa aus OpenStreetMap, © OpenStreetMap-Mitwirkende, ODbL;
+// Seen und Flüsse außerhalb Europas aus Natural Earth, gemeinfrei; erzeugt von tools/map/wasser.mjs nach
 // water-data.js). Rein rechnerisch, ohne Grafik, läuft auch unter Node: die große Karte und das Navi zeichnen das
 // Wasser daraus (mapview.js), und dieselben Linien sagen der Fahrt, wo eine Straße über einen Fluss führt (COMMON.md
 // §9: was die Karte als Brücke zeigt, ist in der Welt eine).
