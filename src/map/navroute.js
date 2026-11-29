@@ -131,16 +131,58 @@ function dryCap(de) {
 }
 /** Führt der Linienzug über kein Wasser der Karte? */
 const dry = (pts) => lineWater(pts).length === 0;
-/** Den ersten trockenen Weg der Versuche tries ((P) => …, P beginnt am Stift) an out hängen, sonst den letzten. */
-function firstDry(out, pen, tries) {
+// Haarnadel: so weit dreht sich ein Weg auf HAIRPIN_KM höchstens (wie map-test)
+const HAIRPIN = (150 * Math.PI) / 180;
+const HAIRPIN_KM = 0.4;
+/**
+ * Größte Drehung des Linienzugs P auf HAIRPIN_KM Weg, vom Stift (Richtung dx, dy) bis zur Richtung end am Ende (oder
+ * ohne sie).
+ */
+function sharpest(P, dx, dy, end) {
+  const T = []; // [Drehung, Weg bis dahin]
+  let [hx, hy] = [dx, dy];
+  let s = 0;
+  const turn = (vx, vy) => {
+    T.push([Math.abs(Math.atan2(hx * vy - hy * vx, hx * vx + hy * vy)), s]);
+    [hx, hy] = [vx, vy];
+  };
+  for (let i = 2; i < P.length; i += 2) {
+    const vx = P[i] - P[i - 2];
+    const vy = P[i + 1] - P[i - 1];
+    const l = Math.hypot(vx, vy);
+    if (!(l > 1e-5)) continue; // unter einem Meter: Rundung, keine Richtung
+    turn(vx, vy);
+    s += l;
+  }
+  if (end) turn(end[0], end[1]);
+  const win = ku(HAIRPIN_KM, P[1]);
+  let best = 0;
+  for (let i = 0, j = 0, sum = 0; i < T.length; i++) {
+    sum += T[i][0];
+    while (T[i][1] - T[j][1] > win) sum -= T[j++][0];
+    best = Math.max(best, sum);
+  }
+  return best;
+}
+/**
+ * Den ersten trockenen Weg der Versuche tries ((P) => …, P beginnt am Stift) an out hängen, sonst den letzten. Mit
+ * end (Richtung am Ende): nur einen, der keine Haarnadel fährt (bei Wasser dicht vor dem Knoten bleibt für den
+ * weiten Bogen kein Platz, er schlösse sich zur Schleife; map-test) – gibt es keinen, den ersten trockenen.
+ */
+function firstDry(out, pen, tries, end = null) {
+  let pick = null;
   for (let t = 0; t < tries.length; t++) {
     const P = [pen.x, pen.y];
     tries[t](P);
-    if (dry(P) || t === tries.length - 1) {
-      for (let i = 2; i < P.length; i++) out.push(P[i]);
-      return;
+    const ok = dry(P);
+    if (ok && !pick) pick = P;
+    if (ok && (!end || sharpest(P, pen.dx, pen.dy, end) <= HAIRPIN)) {
+      pick = P;
+      break;
     }
+    if (t === tries.length - 1 && !pick) pick = P;
   }
+  for (let i = 2; i < pick.length; i++) out.push(pick[i]);
 }
 
 /**
@@ -625,7 +667,13 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
     if (road && (N.x - pen.x) * pen.dx + (N.y - pen.y) * pen.dy < ku(0.1, y0)) {
       // der Knoten liegt schon hinter uns (mitten im Ort): gleich hinüber auf die neue Straße statt zurück und wenden
       const q = joinPoint(road, pen, ku(0.3, y0), y0, dryCap(next.de));
-      dubins(out, pen.x, pen.y, pen.dx, pen.dy, q.x, q.y, q.dx, q.dy, turnR(pen, q, y0));
+      // hinter dem letzten Wasser der festen Linie baut die Welt keine Brücke mehr: führte der Bogen über einen Fluss
+      // neben dem Knoten oder in einer Schleife zurück (das Wasser liegt dicht vor dem Knoten), enger, zuletzt geradewegs
+      firstDry(out, pen, [
+        (P) => dubins(P, pen.x, pen.y, pen.dx, pen.dy, q.x, q.y, q.dx, q.dy, turnR(pen, q, y0)),
+        (P) => dubins(P, pen.x, pen.y, pen.dx, pen.dy, q.x, q.y, q.dx, q.dy, ku(0.08, y0)),
+        (P) => P.push(q.x, q.y),
+      ], [q.dx, q.dy]);
       return fin(out);
     }
     let [tx, ty] = unit(N.x - pen.x, N.y - pen.y);
@@ -634,7 +682,14 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
       [tx, ty] = unit(q.x - N.x, q.y - N.y);
     }
     if (Math.hypot(N.x - pen.x, N.y - pen.y) < ku(0.05, y0)) arc(out, pen.x, pen.y, pen.dx, pen.dy, ku(0.1, y0), 0, 1);
-    else dubins(out, pen.x, pen.y, pen.dx, pen.dy, N.x, N.y, tx, ty, turnR(pen, N, y0));
+    else {
+      // ebenso (ein Fluss, der die feste Linie nur streift, läge sonst zweimal unter dem Bogen)
+      firstDry(out, pen, [
+        (P) => dubins(P, pen.x, pen.y, pen.dx, pen.dy, N.x, N.y, tx, ty, turnR(pen, N, y0)),
+        (P) => dubins(P, pen.x, pen.y, pen.dx, pen.dy, N.x, N.y, tx, ty, ku(0.08, y0)),
+        (P) => P.push(N.x, N.y),
+      ], [tx, ty]);
+    }
     return fin(out);
   }
   if (K === 'stadt') {
@@ -1296,7 +1351,20 @@ export class NavModel {
     line.at(a, p);
     // Kurs über eine Sehne (auf Kurven ruhig, an Knicken ohne Zucken), dazu sanft nachgeführt
     const d = [0, 0];
-    line.dirAt(a, ku(Math.max(this.chordKm, 0.15), p[1]), d);
+    const half = ku(Math.max(this.chordKm, 0.15), p[1]);
+    line.dirAt(a, half, d);
+    if (a < half && !this.hop && trip.section.kind !== 'term') {
+      // Der Weg beginnt kurz hinter dem Auto (eben neu gebaut, das Stück dahinter ist fort): das hintere Ende der Sehne
+      // liegt dann auf dem gefahrenen Weg, sonst spränge der Kurs beim Neubau um den Knick davor (nicht am Terminal und
+      // auf der Überfahrt: dort führt hopPose den Kurs)
+      const b = this.trailBack(p[0], p[1], half);
+      if (b) {
+        const q = [0, 0];
+        line.at(a + half, q);
+        const [ux, uy] = unit(q[0] - b[0], q[1] - b[1]);
+        if (ux || uy) [d[0], d[1]] = [ux, uy];
+      }
+    }
     const hp = this.hopPose();
     if (hp) {
       d[0] = hp.dx;
@@ -1329,6 +1397,28 @@ export class NavModel {
     const sec = this.trip.cur.sections.find((c) => c.s0 === m.s0 && c.kind === 'term' && c.arrival);
     return sec ? sec.transit : 'faehre';
   }
+  /**
+   * Der Punkt des gefahrenen Wegs, der (längs des Wegs) dist Einheiten hinter (x, y) liegt; null, wenn der Weg bis
+   * dorthin nicht reicht (Anfang der Fahrt, Sprung über eine Überfahrt).
+   */
+  trailBack(x, y, dist) {
+    const T = this.trail;
+    let px = x;
+    let py = y;
+    let rest = dist;
+    for (let j = T.length - 2; j >= 0; j -= 2) {
+      const tx = T[j];
+      const ty = T[j + 1];
+      if (Number.isNaN(tx)) break;
+      const l = Math.hypot(tx - px, ty - py);
+      if (l >= rest) return [px + ((tx - px) * rest) / l, py + ((ty - py) * rest) / l];
+      rest -= l;
+      px = tx;
+      py = ty;
+    }
+    return null;
+  }
+
   /** Punkt (x, y) des Autos an den gefahrenen Weg hängen, wenn er weit genug vom letzten entfernt ist. */
   addTrail(x, y) {
     const T = this.trail;

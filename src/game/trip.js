@@ -172,8 +172,10 @@ export class Trip {
     const len = pl >= 0 ? townLen(places[pl].pop) : 300;
     this.add(path, 'stadt', Math.max(len, 500), { node: startNode, place: pl, start: true, spotS: 0 });
     // führt er über Wasser (kein Startort der Spiele, starts.js; aber jeder Knoten kann Start sein), so lang, dass die
-    // Brücke Platz hat (map/crossings.js)
-    this.add(path, 'zub', Math.max(J.feed, pl >= 0 ? zubWaterLen(pl, startNode, true) : 0), { node: startNode, place: pl, back: true, start: true });
+    // Brücke Platz hat (map/crossings.js), und dann mindestens J.back wie hinter jedem Ort: die erste Autobahn erscheint
+    // im Waldstück auf dem Zubringer (bei einem mittellangen läge es noch im Startort)
+    const wl = pl >= 0 ? zubWaterLen(pl, startNode, true) : 0;
+    this.add(path, 'zub', wl > J.feed ? Math.max(wl, J.back) : J.feed, { node: startNode, place: pl, back: true, start: true });
     path.frontier = { t: 'node', n: startNode, via: -1 };
     this.country = nd.cc;
     this.extendAll();
