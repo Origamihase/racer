@@ -67,6 +67,30 @@ export const MEME_CHAT = [
   '[tv] Klinkenputzen für den Brunnen. Profi am Werk 😄',
   // im Ort: die Ein-Guide-Regel und die „Strafe“ Schuh zubinden (Siegen 08.11.2018)
   '[ort] Ein-Guide-Regel! Wer zuerst winkt, dem wird der Schuh gebunden 👟',
+  // die Bürstenfrau (Grüne Woche 2026 und Haus-Garten-Freizeit Leipzig, 07.02.2026: ihre Bürstenliste in einem Atemzug,
+  // Adams Frage, ob er der Erste sei, der sie bis zum Ende gehört hat, die Bürstenbürste); ohne Namen, immer freundlich
+  'Hausbürsten, Gartenbürsten, Freizeitbürsten, Messebürsten … BÜRSTEN~ 🧹',
+  'Bin ich der Erste, der sich die Bürstenliste bis zum Ende angehört hat? 😂',
+  'Mit der Bürstenbürste kann man alle Bürsten bürsten. Logisch 🧹',
+  'Einen bürstigen Tag euch allen! Auf Wieder-Bürsten 🧹',
+  '[leipzig] Leipzig! Ist die Bürstenfrau wieder auf der Messe? 🧹❤',
+  '[leipzig] Auf der Messe hier gab es den eigenen Scambetrugstüten-Stand 🛍️',
+  '[berlin] Grüne Woche! Für jedes Problem die passende Bürste 🧹',
+  // Scambetrug (Wiki: Münze rein, nichts raus; Kaugummiwetten 24.03.2022, Mystery-Tüten auf Caggtus und Polaris,
+  // „Geniale Erfindung oder Scambetrug?“ in Hannover 2024, Jordanien 2020, New York 2024)
+  'Münze rein, nichts raus: Das ist ein astreiner Scambetrug 😤',
+  'Wer kauft eine Scambetrugstüte? Warenwert garantiert höher! Vielleicht 🛍️',
+  'Noch nie so gescammt worden wie in New York 😂🗽',
+  '[hannover] Geniale Erfindung oder Scambetrug? 🤔',
+  '[hamburg] Hier gab es die Scambetrugstüten auf der Polaris 🛍️',
+  // Fischbrötchen (Innsbruck 2019: drei für 18 €, der Chat triezte ihn mit dem Wucher; Ortsspende Bremen 2019;
+  // Laboe 2022: 2,20 €, Stand geschlossen)
+  'Was kostet hier ein Fischbrötchen? Hoffentlich keine 6 € wie in Innsbruck 🐟💸',
+  '[innsbruck] Drei Fischbrötchen für 18 €. Ich sag nur: WUCHER 🐟💸',
+  '[innsbruck] Innsbruck! Bitte vorher nach dem Fischbrötchen-Preis fragen 😂',
+  '[bremen] Die Ortsspende »Überteuertes Fischbrötchen in Bremen« ist noch offen 🐟',
+  '[laboe] Fischbrötchen für 2,20 €! … und der Stand hat zu 😭',
+  '[hamburg] Fischbrötchen am Hafen? Aber nicht zum Innsbruck-Preis 🐟',
   // ein Übertragungswagen steht am Rand (Memes.uewagen)
   '[uewagen] Da steht ein Ü-Wagen! Hupen, dann sind wir im Fernsehen 📺',
 ];

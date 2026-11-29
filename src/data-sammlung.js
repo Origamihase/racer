@@ -30,6 +30,11 @@ export const SAMMLUNG = [
     chat: ['VIP Lounge im Tesla, endlich 🪧', 'Der Chat wollte das Schild, der Chat hat das Schild 😂', 'Bin ich jetzt VIP, wenn ich zuschaue? 🪧'],
   },
   {
+    id: 'buerstenbuerste', icon: '🧹', name: 'Die Bürstenbürste', damals: 6, wo: 'Haus-Garten-Freizeit in Leipzig', wann: '07.02.2026',
+    desc: 'Beim Wiedersehen mit der Bürstenfrau für 6 € gekauft: die Königin der Bürsten. Mit ihr lassen sich alle anderen Bürsten bürsten.',
+    chat: ['Die Bürstenbürste! Die Königin der Bürsten 👑🧹', 'Jetzt kann Mini Adam alle Bürsten bürsten 😂', 'Bleiben Sie uns gebürstet! 🧹'],
+  },
+  {
     id: 'pandamuetze', icon: '🐼', name: 'Pandamütze mit Preisschild', damals: 10, wo: 'Dortmund', wann: '26.01.2017',
     desc: 'Gekauft im dritten Stream der Tour (dem mit der „falschen Bude“): 10 € an einem kleinen Stand, im Chat kamen 15 € dafür zusammen. Das Preisschild hing über ein Jahr dran, bis es eine Passantin in Bielefeld abmachte.',
     chat: ['Hängt das Preisschild noch an der Pandamütze? 🐼', 'Pandamütze! Seit Dortmund 2017 dabei 🐼', 'Falsche Bude, aber richtige Mütze 😂'],

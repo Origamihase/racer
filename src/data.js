@@ -37,6 +37,14 @@ export const INSIDER_ORTE = {
   Köln: { note: 'Hier saß Adam früher im Studiopublikum von TV Total.' },
   Lübeck: { note: 'Gleich nebenan Travemünde: Goldschmied wäre sein Handwerk geworden.' },
   Sylt: { note: 'Moin! 2020 gab es hier ein Interview bei Radio Nordfriesland.' },
+  // Fischbrötchen, Scambetrug und die Bürstenfrau (Besitzer, 29.11.2026: „Bau alles ein“; Wiki-Export und die Videos
+  // von der Grünen Woche und der Haus-Garten-Freizeit 2026, data-memes.js)
+  Innsbruck: { note: 'Hier gab es 2019 drei Fischbrötchen für 18 €. Der Chat sagt bis heute: Wucher.' },
+  Bremen: { note: 'Offene Ortsspende von 2019: Überteuertes Fischbrötchen essen.' },
+  Laboe: { note: 'Fischbrötchen für nur 2,20 € gesichtet. Der Stand hatte leider zu.' },
+  Leipzig: { note: 'Messestadt: Wiedersehen mit der Bürstenfrau und ein eigener Scambetrugstüten-Stand.' },
+  Berlin: { note: 'Grüne Woche: Hier liegt das Bürsten-Wunderland. Für jedes Problem die passende Bürste.' },
+  Hannover: { note: 'Auf der Einkaufsmesse hieß es: Geniale Erfindung oder Scambetrug?' },
 };
 
 // ---------------------------------------------------------------------------
@@ -729,7 +737,7 @@ export const CHAT = {
     'Rückwärts ist auch eine Richtung 😄'],
   trunk: ['Kofferraum auf! 😂', 'Was ist da drin?', 'Bitspende-Eskalation', 'Konfetti im Kofferraum?'],
   brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲', 'Neue Folge BrunnenTV!'],
-  elsa: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Spirit-Animal gesichtet!', '👑🐟'],
+  elsa: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Spirit-Animal gesichtet!', '👑🐟', 'Pssst, heute kein Fischbrötchen vor Elsa 🐟🙈'],
   record: ['REKORD!!! 🎉', 'Neuer Zuschauerrekord!', 'Diesmal ohne Viewer-Bots 🤖', 'Hype!'],
   koriander: ['Bäh, Koriander 🤢', 'Nicht der Koriander!', 'Wer hat da Koriander bestellt?'],
   // Reise: Ladestopp im Ladepark (Akku.tickCharge), die Popcorn-Maschine an der Säule und die Saftpause
@@ -1248,6 +1256,35 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt laut Schöner Brunnen rufen.', when: 'folge' },
   { voice: 'turbo', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },
   { voice: 'kassandra', text: 'Der alte Mini Adam würde sich erst mal einen Bananensaft holen.', when: 'akku' },
+  // die Bürstenfrau (Grüne Woche, Januar 2026, und das Wiedersehen auf der Haus-Garten-Freizeit in Leipzig am
+  // 07.02.2026): ihr Bürsten-Wunderland, die ausverkaufte Zahnbürste, die Bürstenbürste als Königin der Bürsten, der
+  // Abschied „Bleiben Sie uns gebürstet“, die Hutbürste für den Opa eines Zuschauers. Sie bleibt ohne Namen, und
+  // nichts macht sich über sie lustig (Adam fragte selbst, ob ihr der Rummel zu viel wird).
+  { voice: 'kassandra', text: 'Durchsage aus dem Bürsten-Wunderland: Die Zahnbürste ist ausverkauft. Ab morgen wieder da.' },
+  { voice: 'william', text: 'Hutbürsten! Bartbürsten! Goldfischbürsten! Elefantenzahnbürsten! BÜRSTEN!' },
+  { voice: 'weronika', text: 'Die Bürstenbürste ist die Königin der Bürsten. Sie sollte in keinem Kofferraum fehlen.' },
+  { voice: 'karla', text: 'Mini Adam wünscht allen einen bürstigen Tag. Bleiben Sie uns gebürstet!' },
+  { voice: 'kassandra', text: 'Fundbüro: Abzugeben ist eine Hutbürste für den Opa eines Zuschauers.' },
+  { voice: 'amtlich', text: 'Der alte Mini Adam würde sich die ganze Bürstenliste bis zum Ende anhören.' },
+  { voice: 'weronika', text: 'Hallo Leipzig! Ist die Bürstenfrau wieder auf der Messe? Auf Wieder-Bürsten!', when: 'leipzig' },
+  { voice: 'karla', text: 'Grüße nach Berlin! Auf der Grünen Woche gibt es für jedes Problem die passende Bürste.', when: 'berlin' },
+  // Scambetrug (Wiki: „liegt vor, wenn trotz eingeworfener Münze kein Automateninhalt gezogen werden kann“, die
+  // Kaugummiwetten vom 24.03.2022; die Scambetrugstüten auf der Caggtus 2024 und der Polaris 2025; die Scam-Tombola,
+  // 08.03.2025; „Tschüss du Betrüger!“ für den Slushi-Verkäufer mit dem Pfand, das es nicht gab)
+  { voice: 'amtlich', text: 'Achtung, Scambetrug! Münze eingeworfen, und der Automat gibt nichts heraus.' },
+  { voice: 'turbo', text: 'Heute am Stand: Scambetrugstüten! Der Warenwert ist immer höher als der Kaufpreis. Angeblich.' },
+  { voice: 'karla', text: 'Willkommen zur Scam-Tombola! Hier gewinnt fast niemand. Das sagen wir ganz ehrlich.' },
+  { voice: 'weronika', text: 'Slushi mit Pfand? Da ist kein Pfand drauf. Tschüss, du Betrüger!' },
+  { voice: 'amtlich', text: 'Der Pizzaautomat meldet: Münze genommen, keine Pizza. Ein klassischer Scambetrug.', when: 'laden' },
+  { voice: 'william', text: 'Kaugummiwette! Ist unter zehn Ziehungen ein Scambetrug dabei?' },
+  { voice: 'amtlich', text: 'Hallo Hannover! Die Frage der Messe bleibt: Geniale Erfindung oder Scambetrug?', when: 'hannover' },
+  // Fischbrötchen (Innsbruck 08.08.2019: drei für achtzehn Euro, der Chat nannte es Wucher; die Ortsspende
+  // „Überteuertes Fischbrötchen essen in Bremen“ von 2019; Laboe 30.01.2022: günstig, aber der Stand hatte zu)
+  { voice: 'kassandra', text: 'Grüße nach Innsbruck! Drei Fischbrötchen, bitte. Aber diesmal nicht zum Wucherpreis.', when: 'innsbruck' },
+  { voice: 'amtlich', text: 'Ortsspende aus dem Archiv: Überteuertes Fischbrötchen essen in Bremen.', when: 'bremen' },
+  { voice: 'karla', text: 'Grüße nach Laboe! Hier gibt es Fischbrötchen ganz günstig. Leider hat der Stand zu.', when: 'laboe' },
+  { voice: 'turbo', text: 'Der alte Mini Adam würde jetzt ein Fischbrötchen kaufen. Vorher fragt er nach dem Preis.' },
+  { voice: 'fluester', text: 'Psst. Bitte kein Fischbrötchen vor Elsa bestellen.' },
 ];
 
 export const DURCHSAGEN_REGEN = [

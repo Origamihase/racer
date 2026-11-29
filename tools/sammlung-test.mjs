@@ -1,4 +1,4 @@
-// Die Sammlung (src/data-sammlung.js, Audit 3, Befund 6): acht Originale aus den Streams als langes Ziel für das Geld.
+// Die Sammlung (src/data-sammlung.js, Audit 3, Befund 6): neun Originale aus den Streams als langes Ziel für das Geld.
 // Geprüft:
 // - jedes Stück hat Herkunft (Ort, Datum), Text und Chatzeilen; Sammlerwert = Preis von damals × 100; im Shop als
 //   Rubrik „Sammlung“ mit genau einer Stufe; zusammen die Preise von damals mal hundert (Besitzer, 29.11.2026)
@@ -37,7 +37,7 @@ const { Menus } = await import('../src/ui/menus.js');
 const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
 
 // --- Daten -------------------------------------------------------------------------------------------------------
-ok(SAMMLUNG.length === 8, `${SAMMLUNG.length} Sammelstücke`);
+ok(SAMMLUNG.length === 9, `${SAMMLUNG.length} Sammelstücke`);
 ok(new Set(SAMMLUNG.map((s) => s.id)).size === SAMMLUNG.length, 'zwei Sammelstücke teilen sich eine Kennung');
 const BANNED = /krank|tod|tot\b|stirb|herz(infarkt|still)|krankenhaus|verletz|politik|partei|afd|wahl|zukunftsadam|maaßen|rettich|hochzeit|deutsche bahn|aldi|nestl|lego|instagram|capri/i;
 for (const s of SAMMLUNG) {

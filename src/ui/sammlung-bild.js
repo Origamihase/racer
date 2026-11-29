@@ -206,6 +206,80 @@ const ZEICHNE = {
     glanz(c);
   },
 
+  buerstenbuerste(c) {
+    vitrine(c, 92);
+    c.save();
+    c.translate(140, 92);
+    c.rotate(-0.08);
+    // Borsten: dichte, handgebundene Büschel unter dem Holz
+    for (let r = 0; r < 3; r++) {
+      for (let i = 0; i < 11; i++) {
+        const x = -70 + i * 14 + (r % 2) * 7;
+        const y = 6 + r * 7;
+        c.beginPath();
+        c.moveTo(x - 4, y - 6);
+        c.lineTo(x - 5, y + 18);
+        c.lineTo(x + 5, y + 18);
+        c.lineTo(x + 4, y - 6);
+        c.closePath();
+        fill(c, r === 2 ? '#5b4636' : '#7a5f49');
+        c.beginPath();
+        c.moveTo(x - 5, y + 18);
+        c.lineTo(x + 5, y + 18);
+        line(c, '#3b2c22', 1.2);
+      }
+    }
+    // der Holzrücken mit Griff
+    box(c, -84, -22, 168, 30, 9);
+    fill(c, grad(c, 0, -22, 0, 8, [[0, '#d9a868'], [1, '#a8713a']]));
+    box(c, -84, -22, 168, 30, 9);
+    line(c, '#7c5128', 1.5);
+    c.globalAlpha = 0.35;
+    for (const y of [-14, -7, 0]) {
+      c.beginPath();
+      c.moveTo(-74, y);
+      c.bezierCurveTo(-30, y - 3, 20, y + 3, 74, y - 1);
+      line(c, '#8a5a2c', 1);
+    }
+    c.globalAlpha = 1;
+    box(c, 84, -14, 34, 14, 7);
+    fill(c, grad(c, 0, -14, 0, 0, [[0, '#d39e5e'], [1, '#9b6533']]));
+    ell(c, 110, -7, 2.5, 2.5);
+    fill(c, '#5a3a1c');
+    c.restore();
+    // die Krone darüber: die Königin der Bürsten
+    c.save();
+    c.translate(132, 44);
+    c.beginPath();
+    c.moveTo(-22, 10);
+    c.lineTo(-24, -8);
+    c.lineTo(-12, 2);
+    c.lineTo(0, -12);
+    c.lineTo(12, 2);
+    c.lineTo(24, -8);
+    c.lineTo(22, 10);
+    c.closePath();
+    fill(c, grad(c, 0, -12, 0, 10, [[0, '#ffe28a'], [1, '#d39b22']]));
+    for (const [x, y, col] of [[-24, -9, '#e74c3c'], [0, -13, '#3498db'], [24, -9, '#2ecc71']]) {
+      ell(c, x, y, 3.2, 3.2);
+      fill(c, col);
+    }
+    c.restore();
+    // das Preisschild: 6 €
+    c.save();
+    c.translate(224, 112);
+    c.rotate(-0.25);
+    box(c, -18, -10, 36, 20, 4);
+    fill(c, '#f6efd9');
+    line(c, '#b9a87c', 1);
+    c.fillStyle = '#c0392b';
+    c.font = 'bold 12px system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.fillText('6 €', 0, 4);
+    c.restore();
+    glanz(c);
+  },
+
   pandamuetze(c) {
     vitrine(c, 84);
     // Mütze: weiße Wollkuppel mit schwarzen Ohren, Augenflecken und Strickbund
