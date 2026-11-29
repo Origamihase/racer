@@ -561,7 +561,7 @@ function fakeGame(secs, { gate = true } = {}) {
     const with2 = row({ ...over, gags: { ...over.gags, mitleid: { n: 2, sum: 7.5 } } });
     ok(with2 && with2[1] === fmtNum(2) + ' · ' + fmtCent(7.5) && !row({ ...over, gags: { ...over.gags, mitleid: { n: 0, sum: 0 } } }), `die Statistik zählt die Mitleidskäufe nicht: ${with2}`);
   }
-  ok(read('src/data.js').includes("export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Ladestrom', 'Mitleidskäufe'];"), 'data.js: Mitleidskäufe nicht bei den Abzügen');
+  ok(read('src/data.js').includes("export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Ladestrom', 'Mitleidskäufe', 'Kaugummiautomat'];"), 'data.js: Mitleidskäufe nicht bei den Abzügen');
   // ohne Plan des Orts (die Prüfstände) gibt es keine
   const sim = makeStream({ driver: DRIVERS.troedler, seed: 4, endless: true });
   sim.step(600);

@@ -44,7 +44,7 @@ const NOWHERE = { m: Infinity, realM: 0 };
  */
 export const AKKU_HOST = [
   'player', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'ui', 'audio', 'eco', 'stats',
-  'say', 'sayHeld', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes',
+  'say', 'sayHeld', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat',
 ];
 
 export class Akku {
@@ -235,7 +235,7 @@ export class Akku {
    * (Folge, Ladestopp, Halt am Brunnen). Ein Funkloch stört nicht: Sonst plante L dort einen Stopp oder striche ihn.
    */
   chargeOffer() {
-    if (!this.g.running || this.g.over || this.g.tv || this.charging || this.g.halt || !this.g.world.chargeSpot) return null;
+    if (!this.g.running || this.g.over || this.g.tv || this.charging || this.g.automat || this.g.halt || !this.g.world.chargeSpot) return null;
     return this.g.world.chargeSpot(this.g.player.speed);
   }
 

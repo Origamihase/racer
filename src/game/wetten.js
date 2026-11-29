@@ -96,14 +96,14 @@ export class Wetten {
   /** Passt gerade ein Angebot (nichts anderes läuft, das die Hupe oder die Aufmerksamkeit braucht)? */
   quiet() {
     const g = this.g;
-    return !g.tv && !g.charging && !(g.funkloch > 0) && !g.stuck && !g.navi.stopping && !(g.landmark && !g.landmark.greeted) && g.player.kmh > 40;
+    return !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && !g.stuck && !g.navi.stopping && !(g.landmark && !g.landmark.greeted) && g.player.kmh > 40;
   }
 
   update(dt) {
     const g = this.g;
     if (this.offer && g.t > this.offer.until) this.expire();
     // (während einer Folge BrunnenTV oder beim Laden ruht die laufende Wette: Die Uhr steht, nichts zählt)
-    if (this.bet && (g.tv || g.charging)) {
+    if (this.bet && (g.tv || g.charging || g.automat)) {
       this.bet.t0 += dt;
       this.bet.end += dt;
     } else if (this.bet) this.watch();

@@ -8,6 +8,7 @@ import { autoTarget } from './plan.js';
 import { camerasAlong } from './blitzer.js';
 import { bridgesOf } from './bridgeplan.js';
 import { FORCE, forgetPlans } from './anschlussplan.js';
+import { automatOf } from './kaugummi.js';
 
 const FRAME_COLORS = [0xff6b6b, 0x4dabf7, 0x51cf66, 0xfcc419, 0xcc5de8, 0xff922b, 0x22b8cf];
 
@@ -80,7 +81,7 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
     },
     /**
      * Bis kurz vor eine Stelle fahren: warpTo('fork' | 'exit' | 'merge' | 'end' | 'begin' | 'border' | 'spot' (Mitte
-     * eines Orts, am Navi-Ziel der Brunnenplatz) | Abschnittsart wie 'stadt', 'land', 'conn', vor = 50).
+     * eines Orts, am Navi-Ziel der Brunnenplatz) | 'kaugummi' (ein Kaugummiautomat, world/xxl/kaugummi.js) | Abschnittsart wie 'stadt', 'land', 'conn', vor = 50).
      */
     warpTo(what, before = 50, maxM = 60000) {
       const T = world.trip;
@@ -96,6 +97,7 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
           else if (what === 'begin' && c.kind === 'ab' && c.merge && c.begins) at = c.merge.s;
           else if (what === 'border' && c.borderS !== undefined) at = c.borderS;
           else if (what === 'spot' && c.kind === 'stadt' && c.spotS !== undefined && !c.start) at = c.spotS;
+          else if (what === 'kaugummi' && automatOf(c)) at = automatOf(c).s;
           else if (c.kind === what) at = c.s0;
           if (at !== null && at - before > T.s + 1) return at;
         }

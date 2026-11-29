@@ -70,6 +70,7 @@ import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargePlug, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
 import { tvRun, sceneSkip, tvTick, tvStop, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
+import { kgRun, kgBegin, kgTick, kgStop, kgPlace } from './scenes/kaugummi.js';
 
 // Ladezeit: Marken für die Messung (performance.mark ma:…, zu lesen mit performance.getEntriesByType('mark')): alle
 // Module ausgewertet
@@ -367,6 +368,9 @@ for (const t of TOUCH_BUTTONS) {
 }
 const stopBtn = touchBtn.ladestopp;
 const wayBtn = touchBtn.brunnen;
+const kgBtn = touchBtn.kaugummi;
+// Steuerung in der Runde am Kaugummiautomaten: nur Hupe und K (der Wagen steht)
+const KG_CTL = { ...STOP_CTL, kaugummi: false };
 /** Der Knopf der Taste L sagt, was er gerade tut: neben einer Säule oder Bucht „Jetzt laden“, sonst „Ladestopp einplanen“. */
 let stopNow = false;
 function stopLabel(now) {
@@ -465,6 +469,8 @@ xxl.on((e) => {
     storeSave(save);
   }
 });
+// eine Runde am Kaugummiautomaten ist fertig: Das Kaugummi-Heft (save.kaugummi) bleibt
+game.onKaugummi = () => storeSave(save);
 // Krümmung (1/m, links positiv) und Steigung unter dem Wagen für die Lenkung: course.fill() misst sie am Ende jedes
 // Bildes, also genau dort, wo das nächste beginnt; beim Fahren gehen sie mit den Eingaben (ctl) an game.update
 const courseEnv = { kappa: 0, grade: 0 };
@@ -1615,6 +1621,12 @@ function step(dt, { render = true } = {}) {
           cockpitOn = tvRun.inside;
           break;
         }
+        // am Kaugummiautomaten ebenso
+        if (kgRun.on) {
+          updateCarMatrix();
+          cockpitOn = kgRun.inside;
+          break;
+        }
         updateCarMatrix();
         if (view === 'cockpit') cockpit.placeCamera(camera, carMatrix, simT, 0, 0, 0);
         cockpitOn = view === 'cockpit';
@@ -1666,6 +1678,28 @@ function step(dt, { render = true } = {}) {
         } else placeDrone(dt, 'follow');
         break;
       }
+      if (game.automat) {
+        // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; K zieht
+        // schneller (am Gamepad auch der Knopf für BrunnenTV), die Hupe nimmt die Wette an. Kamera und Figur stellt
+        // kgPlace nach der Welt
+        if (!kgRun.on) kgBegin(game.automat);
+        KG_CTL.device = input.lastDevice;
+        KG_CTL.horn = input.take('horn');
+        KG_CTL.kaugummi = input.take('kaugummi') || input.take('brunnen');
+        p.speed = 0;
+        game.update(dt, KG_CTL, camera);
+        kgTick();
+        kgBtn.classList.toggle('show', !!game.automat);
+        if (game.automat) break;
+        // vorbei: ab dem nächsten Bild fährt der Spieler, die Kamera ist schon seine
+        updateCarMatrix();
+        if (view === 'cockpit') {
+          cockpit.placeCamera(camera, carMatrix, simT, 0, 0, dt);
+          setFov(58);
+          cockpitOn = true;
+        } else placeDrone(dt, 'follow');
+        break;
+      }
       const camKey = input.take('camera');
       if (camKey) {
         view = view === 'cockpit' ? 'drone' : 'cockpit';
@@ -1690,6 +1724,7 @@ function step(dt, { render = true } = {}) {
         megafon: input.take('megafon'),
         ladestopp: input.take('ladestopp'),
         brunnen: input.take('brunnen'),
+        kaugummi: input.take('kaugummi'),
         device: input.lastDevice,
         // Krümmung und Steigung unter dem Wagen aus dem Kurs (courseEnv); auf dem Prüfstand (?debug) lässt sich
         // stattdessen eine Probe einhängen: __MA.kappaProbe(s), __MA.gradeProbe(s)
@@ -1707,6 +1742,8 @@ function step(dt, { render = true } = {}) {
         stopLabel(game.akku.hint);
       }
       wayBtn.classList.toggle('show', game.wayHint);
+      // Kaugummiautomat: daneben angehalten, oder in der Runde (schneller ziehen)
+      kgBtn.classList.toggle('show', game.kaugummi.hint || game.kaugummi.on);
       driveHintTick(dt, ctl);
       tipsTick(dt, ctl, camKey);
       // Leitplanke: der Kopf ruckt zur Planke hin, Gamepad und Handy rütteln kurz
@@ -1782,6 +1819,8 @@ function step(dt, { render = true } = {}) {
       adamLook = a.look;
       adamMegafon = a.megafon;
     }
+    // Kaugummiautomat: Kamera, Figur, Griff und Klappe der Ziehung
+    if (kgRun.on) cockpitOn = kgPlace(dt).inside;
     // Verlauf der Straße in die Tabelle des Shaders; Prüfstand (?debug): flache Welt, damit Bausteine unverzerrt
     // begutachtet werden können
     if (DEBUG && window.__MA && window.__MA.flat) {
@@ -1825,14 +1864,14 @@ function step(dt, { render = true } = {}) {
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
     const sunHere = cloudSunAt(p.x, 0);
     facecam.update({ t: simT, dt, steer: p.wheel, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
-    const showcase = stopRun.on || tvRun.on || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
+    const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
     sky.cloudShade = showcase ? 0 : 1;
     tesla.setGroundShade(w);
     windshield.update(dt, { speed: p.speed, camera, carMatrix });
     // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): der Mittelbildschirm zeichnet dafür weiter, und jedes
     // neue Bild landet dort (onDraw) – im Cockpit, in Szenen und außerhalb der Fahrt ist das Kärtchen aus
-    const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun.on && !tvRun.on;
+    const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun.on && !tvRun.on && !kgRun.on;
     ui.droneHud.show(droneHudOn);
     cockpit.screen.hudOut = ui.droneHud.on;
     // den Zustand des Mittelbildschirms nur bauen, wenn er in diesem Bild zeichnet (höchstens 15-mal je Sekunde)
@@ -1889,7 +1928,7 @@ function step(dt, { render = true } = {}) {
   U.uFlash.value = fxState.flash;
   U.uGlitch.value = fxState.glitch > 0 ? 0.6 + 0.4 * Math.sin(simT * 40) : 0;
   U.uGreen.value = fxState.green > 0 ? (Math.sin(simT * 26) > 0.2 ? 1 : 0.15) : 0;
-  U.uFade.value = state === 'charge' || stopRun.on || stopRun.fadeT > 0 || tvRun.on ? clamp(fxState.fade, 0, 1) : 0;
+  U.uFade.value = state === 'charge' || stopRun.on || stopRun.fadeT > 0 || tvRun.on || kgRun.on ? clamp(fxState.fade, 0, 1) : 0;
   U.uSat.value = 1.08 - cloud * 0.25;
 
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
@@ -1995,6 +2034,7 @@ function xxlStart(title) {
   stopRun.fadeT = 0;
   popStand.reset();
   tvStop();
+  if (kgRun.on) kgStop();
   p.x = xxl.trip.x;
   p.speed = title ? 0 : 40 / 3.6;
   xxl.update(p.s, p.x, 0);
@@ -2289,6 +2329,8 @@ if (DEBUG) {
     // ein Sprung plant den Kurs unterwegs wie eine Fahrt mit 30 m/s (ohne die Tabelle des Shaders zu schreiben)
     eachStep: (s, step) => course.fill(xxl.trip, s, null, step / 30),
   });
+  // die Welt selbst (Schilder, Automaten, Orte) für Prüfbilder
+  window.__MA.welt = xxl;
   window.__MA.kit = { ...window.__MA.kit, nature: createNatureKit(W) };
   window.__MA.gegen = gegen;
   window.__MA.pose = () => xxlNav && { ...xxlNav.pose };

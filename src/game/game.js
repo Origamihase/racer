@@ -20,6 +20,7 @@ import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
 import { Wetten } from './wetten.js';
+import { Kaugummi } from './kaugummi.js';
 import { Baustelle } from './baustelle.js';
 import { Verkehrsmuster } from './muster.js';
 import { startMemory, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
@@ -87,6 +88,10 @@ export class Game {
     // die Stammzuschauer mit Gedächtnis (stamm.js): eigener Zufall, ihr Gedächtnis steht im Spielstand (save.stamm)
     this.stamm = new Stammgaeste(this);
     this.wetten = new Wetten(this);
+    // die Kaugummiautomaten-Sidequest (kaugummi.js): eigener Zufall, das Kaugummi-Heft steht im Spielstand
+    this.kaugummi = new Kaugummi(this);
+    // eine Runde am Automaten ist fertig (main.js speichert das Heft)
+    this.onKaugummi = () => {};
     this.bau = new Baustelle(this);
     this.muster = new Verkehrsmuster(this);
     // die Sprachdurchsagen der Zuschauer: Stapel, Momente und eigener Zufall je Stream (durchsagen.js)
@@ -108,6 +113,11 @@ export class Game {
   /** Der laufende Ladestopp (akku.js start) oder null: Szenen, Ereignisse und Gags ruhen, solange er läuft. */
   get charging() {
     return this.akku.charging;
+  }
+
+  /** Die laufende Runde am Kaugummiautomaten (kaugummi.js) oder null: Mini Adam steht draußen, vieles ruht. */
+  get automat() {
+    return this.kaugummi.run;
   }
 
   // ------------------------------------------------------------------------
@@ -148,6 +158,7 @@ export class Game {
     this.stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
+    this.kaugummi.reset((this.stammSeed ?? this.streamT) ^ 0x6b75);
     this.ui.wette(null);
     this.bau.reset((this.stammSeed ?? this.streamT) ^ 0xba57);
     this.muster.reset((this.stammSeed ?? this.streamT) ^ 0x7a11);
@@ -447,7 +458,7 @@ export class Game {
   say(text, mood = 'talk', { priority = true, scene = false, navi = false } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
-    if (!scene && (this.charging || this.tv)) {
+    if (!scene && (this.charging || this.tv || this.automat)) {
       if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi]);
       return;
     }
@@ -656,6 +667,8 @@ export class Game {
     this.memes.update(dt);
     // Spontan-Wetten: ein Angebot am Rand, die laufende Wette in der Jobliste
     this.wetten.update(dt);
+    // Kaugummiautomaten: der Hinweis am Rand, die laufende Runde
+    this.kaugummi.update();
     // Verkehrsmuster (muster.js): Wohnmobil-Kolonne, Drängler, Schwertransport
     this.muster.update();
 
@@ -666,7 +679,9 @@ export class Game {
     if (ctl.megafon) this.useMegafon();
     // Taste L: neben einer Ladesäule oder Bucht gleich dort laden, sonst den nächsten Ladestopp einplanen
     if (ctl.ladestopp && !this.akku.chargeHere()) this.akku.planStop();
-    if (ctl.brunnen) this.wayEpisode();
+    // Taste K: Kaugummiautomat; der Knopf für BrunnenTV am Gamepad zieht, wo kein Brunnen ist, am Automaten
+    if (ctl.kaugummi) this.kaugummi.press();
+    if (ctl.brunnen && !this.wayEpisode() && !ctl.kaugummi) this.kaugummi.press();
     // BrunnenTV unterwegs: steht der Wagen neben einem Brunnen auf dem Weg, sagt es der Rand oben (Taste B; auf dem
     // Handy steht dazu der Knopf „BrunnenTV hier“ bei den kleinen Knöpfen, main.js)
     // (ein Hinweis steht nur kurz da: wer länger steht, bekommt ihn alle WAY.remind Sekunden wieder)
@@ -757,6 +772,8 @@ export class Game {
     this.audio.horn();
     this.lastHorn = this.t;
     // steht ein Wettangebot am Rand, gilt die Wette (wetten.js horn); der reisende Brunnen freut sich über den Gruß
+    // in der Runde am Kaugummiautomaten nimmt sie dessen Wette an (kaugummi.js horn)
+    if (!byChat && this.kaugummi.horn()) return;
     if (!byChat && this.wetten.horn()) return;
     if (this.muster.horn()) return;
     // steht ein Übertragungswagen am Rand, ist Mini Adam jetzt kurz im Fernsehen (memes.js)
@@ -864,6 +881,8 @@ export class Game {
     T.marks = scratchMarks(p.damage);
     // mitten im Laden beendet: der Strom, der bis dahin geflossen ist
     this.akku.cutShort();
+    // mitten am Kaugummiautomaten: Bezahlt ist, was gezogen ist
+    this.kaugummi.cutShort();
     const km = p.s / 1000; // der Beruf des Tages richtet sich nach den Metern der Straße (keine Zahl auf dem Schirm)
     this.over = {
       reason,
@@ -886,6 +905,8 @@ export class Game {
       gags: this.gags.report(),
       // … und die Memes (memes.js report: Trier erreicht, Fernsehauftritte, Walte, Zooms)
       memes: this.memes.report(),
+      // … und die Kaugummiautomaten (kaugummi.js report: Runden, Ziehungen, Scambetrug, Ausgaben)
+      kaugummi: this.kaugummi.report(),
       beruf: berufFor(km),
       clock: fmtClock(this.clock),
     };

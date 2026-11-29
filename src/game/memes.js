@@ -181,7 +181,7 @@ export class Memes {
 
   /** In einer Szene? (dort ruht das Geplauder der Memes) */
   scene() {
-    return !!(this.g.tv || this.g.charging);
+    return !!(this.g.tv || this.g.charging || this.g.automat);
   }
 
   /** Einmal je Bild (Game.update). */

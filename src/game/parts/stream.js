@@ -89,7 +89,7 @@ export class StreamPart {
   updateZufrieden(dt, d) {
     const Z = this.zufrieden;
     const nv = this.navi;
-    const counted = !!nv.target && !nv.stopping && !this.tv && !this.charging && !this.world.stopping();
+    const counted = !!nv.target && !nv.stopping && !this.tv && !this.charging && !this.automat && !this.world.stopping();
     const secs = counted ? nv.driveSecs() : Infinity;
     Z.update(dt, { secs, counted, kmh: this.player.kmh });
     d.gain = Z.gain;
@@ -105,7 +105,7 @@ export class StreamPart {
    */
   updateTroedel(dt, d) {
     const Tr = this.troedel;
-    const scene = !!(this.tv || this.charging || this.halt || this.navi.stopping || this.world.stopping() || this.funkloch > 0);
+    const scene = !!(this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.world.stopping() || this.funkloch > 0);
     Tr.standT = !scene && this.player.kmh < 3 ? Tr.standT + dt : 0;
     Tr.slowT = !scene && Number.isFinite(d.pace) && d.pace < TROEDEL.slowPace ? Tr.slowT + dt : 0;
     if (Tr.standT > TROEDEL.stand) this.troedeln('steht');
@@ -373,7 +373,7 @@ export class StreamPart {
     // oder an der Ladesäule – dort hat er anderes zu tun, der Wunsch kommt dann etwas später)
     this.waveChatT -= dt;
     if (this.waveChatT <= 0) {
-      if (this.tv || this.charging) this.waveChatT = 10;
+      if (this.tv || this.charging || this.automat) this.waveChatT = 10;
       else {
         // (ohne Zufall: Satz, Name und Abstand folgen dem Zähler – der Gruß ändert nichts am übrigen Stream)
         const n = this.waveChatN++;

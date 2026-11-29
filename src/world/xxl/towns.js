@@ -14,6 +14,7 @@ import { CHARGE, chargeOf, steleOf } from './charge.js';
 import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
 import { camerasOf } from './blitzer.js';
+import { automatOf, automatFrei } from './kaugummi.js';
 import { TOWN_SIGN_X } from './signplan.js';
 import { PARKS, PARK } from '../../map/parks.js';
 import { ladePreis } from '../../map/ladepreis.js';
@@ -73,6 +74,10 @@ export function townPlan(K, sec, budget = Infinity) {
   const poles = camerasOf(sec).map((c) => ({ u: c.u, x: c.x }));
   // die Tafel der Ladesäule, wenn sie hinter dem Brunnenplatz im Ort steht (parks.js postAt, signplan.js)
   if (sec.postAt && sec.postAt.after) poles.push({ u: sec.postAt.u - sec.postAt.sign, x: TOWN_SIGN_X });
+  // der Kaugummiautomat (kaugummi.js): sein Pfosten, der Platz davor, auf dem Mini Adam steht, und der Gehweg, von dem
+  // aus die Kameras der Ziehung schauen
+  const kg = automatOf(sec);
+  if (kg) for (const p of automatFrei(kg)) poles.push(p);
   // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
   const river = riverOfSec(sec, places);
   return K.planTown(p, {

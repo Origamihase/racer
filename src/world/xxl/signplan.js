@@ -26,6 +26,7 @@ import { nodes, places, deTo, deEdge, deRoad, deTowards, straight, edgeLen, rout
 import { parkBoard, POST } from '../../map/parks.js';
 import { steleOf } from './charge.js';
 import { camerasOf } from './blitzer.js';
+import { automatOf } from './kaugummi.js';
 import { bridgesOf, DECK } from './bridgeplan.js';
 
 /**
@@ -286,6 +287,9 @@ function sectionSigns0(trip, secs, sec, out, opts) {
   }
   // Blitzer im Ort und auf der Landstraße (blitzer.js): fest an seinem Ort, ohne Schild davor
   for (const c of camerasOf(sec)) push('blitzer', c.s, c.x, 1, [], { y: c.y, limit: c.limit });
+  // der Kaugummiautomat eines Orts (kaugummi.js): fest an seinem Ort
+  const kg = automatOf(sec);
+  if (kg) push('kaugummi', kg.s, kg.x, 1, [], { place: kg.place, automat: kg });
   return out;
 }
 

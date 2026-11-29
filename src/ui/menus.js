@@ -502,6 +502,9 @@ export class Menus {
     if (M?.zooms) line('Zooms gezählt', fmtNum(M.zooms));
     if (M?.tv) line('Kurz im Fernsehen', M.tv === 1 ? 'einmal' : fmtNum(M.tv) + '-mal');
     if (M?.walte) line('Walte gefunden', M.walte === 1 ? 'einmal' : fmtNum(M.walte) + '-mal');
+    // die Kaugummiautomaten (game/kaugummi.js): Ziehungen, davon Scambetrug
+    const K = o.kaugummi;
+    if (K?.ziehungen) line('Kaugummi gezogen · Scambetrug', fmtNum(K.ziehungen) + ' · ' + fmtNum(K.scam));
     line('Sendezeit', fmtSpan(o.air) + ' (bis ' + o.clock + ' Uhr)');
     const beruf = el('div', 'beruf', right);
     el('div', 'beruf-k', beruf, 'Erlogene Berufsbezeichnung des Tages');

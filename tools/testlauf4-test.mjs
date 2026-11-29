@@ -383,7 +383,7 @@ console.log('2. Schöner Brunnen in jeder Folge:');
   // der Megafon-Wunsch (eine Aktion, 1 s nach dem Kauf gerufen) platzt nicht in eine Folge
   const gameSrc = gameSource();
   // (Testlauf 6: spricht gerade eine Sprachdurchsage, wartet er, bis sie verklungen ist – Math.max(1, …))
-  ok(/this\.later\((?:1|Math\.max\(1, this\.said\.end \+ DS\.quiet - this\.t\)), \(\) => \{\s*\/\/[^\n]*\n\s*if \(this\.tv \|\| this\.charging\) return;\s*this\.audio\.megafon\(\);/.test(gameSrc), 'game.js: Megafon-Wunsch ohne Prüfung auf eine Szene');
+  ok(/this\.later\((?:1|Math\.max\(1, this\.said\.end \+ DS\.quiet - this\.t\)), \(\) => \{\s*\/\/[^\n]*\n\s*if \(this\.tv \|\| this\.charging(?: \|\| this\.automat)?\) return;\s*this\.audio\.megafon\(\);/.test(gameSrc), 'game.js: Megafon-Wunsch ohne Prüfung auf eine Szene');
   const sp = engine.log.filter((e) => e.text === SCHOENER_BRUNNEN.say);
   console.log(`  ${episodes.length} Folgen (${episodes.filter((e) => e.way).length} unterwegs): Ruf ab ${sp.map((e) => { const ep = episodes.find((q) => e.start >= q.t0 + offset && e.start < q.t0 + offset + TV.end); return ep ? (e.start - offset - ep.t0).toFixed(2) : '?'; }).join(', ')} s, je ganz gesprochen (${sp.map((e) => (e.end - e.start).toFixed(1)).join(', ')} s); Untertitel oben; ${engine.log.filter((e) => e.lost).length} Sätze verschluckt, ${engine.log.filter((e) => e.cut).length} abgebrochen`);
   Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
