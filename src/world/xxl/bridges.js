@@ -43,6 +43,8 @@ const mudAt = (b, D) => {
 };
 // Stützstellen des Wassers längs des Flusses je Seite (Meter von der Straße): an ihnen endet es, wenn es muss
 const STATIONS = [0, 34, 70, 110, 160, 230, 320, 440, 600, 800, 1050, 1300, BRIDGE.reach];
+// so weit innerhalb des Rands der Aue endet das Loch im Boden (dort liegt die Aue weniger als 1 cm tiefer)
+const HOLE_IN = 1.5;
 // so viel Abstand hält das Wasser von einer fremden Straße (ihr halber Querschnitt und Luft)
 const CLEAR = 46;
 // Teilung der langen Teile längs der Straße (m): die Krümmung (curve.js) biegt nur Ecken, ein Streifen von Ende zu Ende
@@ -708,7 +710,9 @@ export class Bridges {
         return Math.max(n, nMin);
       };
       this.setReach(it, nOf(lim[0]), nOf(lim[1]));
-      // Loch im Boden: drei Punkte durch die Scherung (Achse, 100 m flussab, Böschungskante)
+      // Loch im Boden: drei Punkte durch die Scherung (Achse, 100 m flussab, Rand der Aue). Der Rand liegt HOLE_IN
+      // innerhalb der Aue, wo sie schon fast auf Bodenhöhe ist: Boden und Aue überlappen dort, sonst bliebe an der
+      // flachen Kante (Boden und Netz unterschiedlich gekrümmt) eine gepunktete Fuge zum Himmel
       const cam = (Xr, D) => {
         const x = Xr * b.cos - D * b.sin;
         const z = -(Xr * b.sin + D * b.cos) - dc; // Rahmen: z = −d
@@ -716,7 +720,7 @@ export class Bridges {
       };
       const [ax, az] = cam(0, 0);
       const [px, pz] = cam(100, 0);
-      const [ex, ez] = cam(0, b.edge);
+      const [ex, ez] = cam(0, b.edge - HOLE_IN);
       const tl = Math.hypot(px - ax, pz - az);
       const tx = (px - ax) / tl;
       const tz = (pz - az) / tl;

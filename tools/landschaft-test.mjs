@@ -121,7 +121,7 @@ function checkSection(sec) {
     stat.crops.add(CROPS[f.crop].name);
     ok(f.s0 >= sec.s0 + FIELD.ends - 1e-6 && f.s1 <= sec.s1 - FIELD.ends + 1e-6, `${sec.kind} ${sec.de}: Feld am Ende des Abschnitts (${(f.s0 - sec.s0).toFixed(0)} m)`);
     ok(f.d0 >= FIELD.near[0] && f.d1 > f.d0 + 10 && f.s1 > f.s0 + 19, `${sec.kind} ${sec.de}: Feld verkehrt (${f.d0.toFixed(1)}–${f.d1.toFixed(1)} m)`);
-    for (const b of B) ok(f.s1 <= b.c0 - FIELD.bridge + 1e-6 || f.s0 >= b.c1 + FIELD.bridge - 1e-6, `${sec.kind} ${sec.de}: Feld an der Brücke ${b.name || ''}`);
+    for (const b of B) ok(f.s1 <= b.e0 - FIELD.bridge + 1e-6 || f.s0 >= b.e1 + FIELD.bridge - 1e-6, `${sec.kind} ${sec.de}: Feld an der Brücke ${b.name || ''}`);
     // im Ackerlauf der Seite
     const R = f.side < 0 ? sectionCover(sec).left : sectionCover(sec).right;
     const s0 = f.s0 - sec.s0;
