@@ -14,10 +14,10 @@
 //    näher als NET_KM kommt – wie ein Atlas in diesem Maßstab (Nahe, Lahn, Altmühl ja, Bäche nein). Wo ein Fluss durch
 //    einen der Seen läuft, endet er an dessen Ufer. Außerhalb Europas Natural Earth bis FAR_NET_KM ums Netz.
 // 3. Klasse: 0 = Strom (Rhein, Donau, Elbe, Oder …), 1 = Fluss (Main, Mosel, Weser, Inn …), 2 = kleiner Fluss
-//    (Neckar, Saale, Lahn, Altmühl …). Wie bisher nach dem Rang in Natural Earth: Ein OSM-Fluss, der zur Hälfte an
-//    einer Natural-Earth-Linie vom Rang ≤ 5 liegt, ist ein Strom, an einer vom Rang 6 – 9 ein Fluss, sonst ein kleiner
-//    Fluss. Die Klasse bestimmt Breite und Sichtbarkeit auf der Karte und die Breite des Wassers unter den Brücken der
-//    Welt (src/map/water.js WATER_CLASS).
+//    (Neckar, Saale, Lahn, Altmühl …). Wie bisher nach dem Rang in Natural Earth: Ein OSM-Fluss, der zur Hälfte (oder
+//    NE_NAME_KM an einer desselben Namens) an einer Natural-Earth-Linie vom Rang ≤ 5 liegt, ist ein Strom, an einer vom
+//    Rang 6 – 9 ein Fluss, sonst ein kleiner Fluss. Die Klasse bestimmt Breite und Sichtbarkeit auf der Karte und die
+//    Breite des Wassers unter den Brücken der Welt (src/map/water.js WATER_CLASS).
 // 4. Uferstraßen (netz.json "ufer"): der Rhein rückt 0,4 km neben die B9, die B42 und die Etappe am Hochrhein (siehe
 //    UFER unten).
 // 5. Vereinfachen (Douglas-Peucker): 0,12 km bis FINE_KM ums Netz (dort kreuzen Straßen, die Brücke muss sitzen, und
@@ -52,6 +52,7 @@ const KM_NET = 40;
 const NET_KM = 60;
 const CUT_KM = 100;
 const NE_KM = 1.5; // so nah an einer Linie von Natural Earth zählt ein Fluss als ihr Gegenstück (Klasse)
+const NE_NAME_KM = 50; // so lang an einer Linie desselben Namens: deren Klasse, auch unter der Hälfte des Laufs
 const FINE_KM = 3; // so nah am Netz wird fein vereinfacht (Brücken, Flüsse neben der Straße) …
 const MID_KM = 25; // … so nah mittel (die Karte in der Nähe der Straßen), weiter weg grob
 const TOL = { fine: 0.12, mid: 0.5, coarse: 1.2 }; // km
@@ -283,12 +284,18 @@ for (const [f, src] of [['ne_10m_rivers_lake_centerlines', 'main'], ['ne_10m_riv
     for (const l of L) neLines.push({ name: nameOf(pr), cls, src, pts: l.map(([lon, lat]) => [...proj(lon, lat), lat, 0]) });
   }
 const neGrid = [new SegGrid(0.25), new SegGrid(0.25)]; // Rang ≤ 5, Rang ≤ 9
+// dieselben Linien je Name (ohne Akzente: Rhône und Rhone), für die Klasse langer Flüsse
+const nameKey = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const neByName = new Map();
 for (const l of neLines) {
   if (l.src !== 'main') continue;
   for (let k = 0; k + 1 < l.pts.length; k++) {
     const [a, b] = [l.pts[k], l.pts[k + 1]];
     if (!inEurope(a[0], a[2]) && !inEurope(b[0], b[2])) continue;
     for (let c = l.cls; c <= 1; c++) neGrid[c].add(a[0], a[1], b[0], b[1]);
+    const n = nameKey(l.name);
+    if (!neByName.has(n)) neByName.set(n, [new SegGrid(0.25), new SegGrid(0.25)]);
+    for (let c = l.cls; c <= 1; c++) neByName.get(n)[c].add(a[0], a[1], b[0], b[1]);
   }
 }
 
@@ -322,16 +329,24 @@ for (const r of osm.values()) {
     dropped.far++;
     continue;
   }
-  // Klasse nach dem Gegenstück in Natural Earth (Anteil der Länge dicht an einer Linie vom Rang ≤ 5 bzw. ≤ 9)
+  // Klasse nach dem Gegenstück in Natural Earth (Anteil der Länge dicht an einer Linie vom Rang ≤ 5 bzw. ≤ 9), oder
+  // NE_NAME_KM dicht an einer Linie desselben Namens: Natural Earth zeichnet bei Ebro, Tajo, Duero, Saône nur einen
+  // Teil des Laufs, der Anteil bliebe unter der Hälfte
   const at = [0, 0];
+  const same = [0, 0];
+  const own = neByName.get(nameKey(r.name));
   let len = 0;
   for (const L of r.lines)
     for (let k = 0; k + 1 < L.length; k++) {
       const d = Math.hypot(L[k + 1][0] - L[k][0], L[k + 1][1] - L[k][1]) * kmScale(L[k][2]);
       len += d;
-      for (let c = 0; c <= 1; c++) if (neGrid[c].dist(L[k][0], L[k][1], 1) * kmScale(L[k][2]) < NE_KM) at[c] += d;
+      for (let c = 0; c <= 1; c++) {
+        if (neGrid[c].dist(L[k][0], L[k][1], 1) * kmScale(L[k][2]) < NE_KM) at[c] += d;
+        if (own && own[c].dist(L[k][0], L[k][1], 1) * kmScale(L[k][2]) < NE_KM) same[c] += d;
+      }
     }
-  const cls = at[0] >= 0.5 * len ? 0 : at[1] >= 0.5 * len ? 1 : 2;
+  const big = (c) => at[c] >= 0.5 * len || same[c] >= NE_NAME_KM;
+  const cls = big(0) ? 0 : big(1) ? 1 : 2;
   classes[cls]++;
   for (const L of r.lines) {
     // nur in Europa, und nicht durch die Seen der Karte: Stücke enden genau am Rand bzw. am Ufer
