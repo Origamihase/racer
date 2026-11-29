@@ -42,6 +42,7 @@ const DARF_WACHSEN = [
   [/^(visited|trip\.visited)\b/, 'besuchte Orte dieses Streams'],
   [/^bill\b|^damageLog\b|^fines\b/, 'Posten der Abrechnung: je Schaden oder Bußgeld einer'],
   [/^album\b/, 'BrunnenTV-Album: je Folge ein Eintrag (ALBUM_MAX)'],
+  [/^travel\.trip\.policy\b/, 'Routentabelle zum Navi-Ziel (graph.js routeGoal): je Zustand der Karte ein Eintrag, feste Größe; ohne Ziel null'],
 ];
 
 /** Alle Zahlen und Größen im Zustand: geht durch eigene Felder bis depth Ebenen, ohne Funktionen und ohne die Welt. */

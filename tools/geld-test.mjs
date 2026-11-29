@@ -478,7 +478,8 @@ console.log('Die Leute des Streams (Reise):');
     ok(raids.length === 1 && raids[0].t >= CREW.raid.first[0] * 60 && raids[0].t <= CREW.raid.first[1] * 60 + 10, `${where}: ${raids.length} Raids, der erste nach ${raids.length ? fmt(raids[0].t / 60, 1) : '–'} min`);
     for (const x of raids) {
       const k = Math.round(x.t);
-      const jump = r.viewers[k + 1] - r.viewers[k - 1];
+      // (die Zahl gleich nach dem Raid: Beginnt kurz danach ein Funkloch, fällt sie in der Sekunde darauf schon wieder)
+      const jump = Math.max(r.viewers[k], r.viewers[k + 1]) - r.viewers[k - 1];
       const people = Number(x.text.match(/mit ([\d.]+) Leuten/)[1].replace('.', ''));
       const hello = by(r, (m) => m.name === CREW.knolli && m.t > x.t && m.t < x.t + 3 && CREW_LINES.knolliHallo.includes(m.text)).length;
       const raiders = by(r, (m) => m.t > x.t && m.t < x.t + 8 && CREW_LINES.raider.includes(m.text)).length;

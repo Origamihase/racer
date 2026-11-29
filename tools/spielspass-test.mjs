@@ -223,7 +223,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const R = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });
   const h = R.game;
   h.bau.steer = (want) => want;
-  for (let t = 0; t < 900 && !h.over && !h.bau.stats.touched; t += 0.5) R.step(0.5);
+  // (bis zu 40 Minuten wie oben: Wann die erste Baustelle kommt, hängt an den Zielen, die der Chat wählt)
+  for (let t = 0; t < 2400 && !h.over && !h.bau.stats.touched; t += 0.5) R.step(0.5);
   ok(h.bau.stats.touched >= 1 && R.log.toast.some((x) => x.key === 'baustelle' && /gestreift/.test(x.text)), `Baken streifen zählt nicht: ${JSON.stringify(h.bau.stats)}`);
   ok(h.player.damage.scraped > 0, 'Bake gestreift ohne Kratzer');
 }
@@ -356,7 +357,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       if (r) offen.push({ k, s: g.player.s, ab: true, ch: g.navi.changes });
       return r;
     };
-    for (let t = 0; t < 1500 && !g.over; t += 0.5) {
+    // (40 Minuten: Muster gibt es nur auf der Autobahn, und die ersten Etappen eines Streams sind kurz – navi.js ETAPPEN)
+    for (let t = 0; t < 2400 && !g.over; t += 0.5) {
       S.step(0.5);
       for (const o of offen) if (o.ab && g.offAutobahn && g.navi.changes === o.ch && g.player.s < o.s + (MUSTER.clear?.[o.k] ?? 1500)) o.ab = false;
     }
