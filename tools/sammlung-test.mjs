@@ -1,7 +1,7 @@
 // Die Sammlung (src/data-sammlung.js, Audit 3, Befund 6): acht Originale aus den Streams als langes Ziel für das Geld.
 // Geprüft:
-// - jedes Stück hat Herkunft (Ort, Datum), Text und Chatzeilen; Sammlerwert = Preis von damals × 1000; im Shop als
-//   Rubrik „Sammlung“ mit genau einer Stufe; zusammen deutlich mehr als alle Upgrades (der Shop reicht länger)
+// - jedes Stück hat Herkunft (Ort, Datum), Text und Chatzeilen; Sammlerwert = Preis von damals × 100; im Shop als
+//   Rubrik „Sammlung“ mit genau einer Stufe; zusammen die Preise von damals mal hundert (Besitzer, 29.11.2026)
 // - keine verbotenen Themen in den Texten (Gesundheit, Tod, Politik, echte Marken)
 // - jedes Stück hat ein Bild (sammlung-bild.js), das ohne Fehler zeichnet
 // - der Shop zeigt die Vitrine: Kopf mit Zähler, je Stück ein Bild und ein Kauf-Knopf, gekauft „In der Sammlung ✔“
@@ -34,7 +34,7 @@ const BANNED = /krank|tod|tot\b|stirb|herz(infarkt|still)|krankenhaus|verletz|po
 for (const s of SAMMLUNG) {
   const it = SHOP.find((x) => x.id === s.id);
   ok(it && it.cat === 'Sammlung' && it.sammel === s && UPGRADE_LIMITS[s.id] === 1, `${s.id}: nicht als Sammelstück im Shop`);
-  ok(it && shopPrice(it, 0) === Math.round(s.damals * 1000) && sammlerwert(s) === it.prices[0], `${s.id}: Sammlerwert ${it && it.prices[0]} statt ${s.damals} × 1000`);
+  ok(it && shopPrice(it, 0) === Math.round(s.damals * 100) && sammlerwert(s) === it.prices[0], `${s.id}: Sammlerwert ${it && it.prices[0]} statt ${s.damals} × 100`);
   ok(/^\d\d\.\d\d\.20\d\d$/.test(s.wann) && s.wo.length > 3, `${s.id}: Herkunft ${s.wo}, ${s.wann}`);
   ok(s.desc.length > 60 && s.desc.length < 260, `${s.id}: Text ${s.desc.length} Zeichen`);
   ok(s.chat.length >= 3 && s.chat.every((l) => l.length <= 70), `${s.id}: Chatzeilen`);
@@ -45,7 +45,7 @@ for (const t of SAMMLUNG_PAAR.chat) ok(!BANNED.test(t) && t.length <= 70, `Kaktu
 ok(SAMMLUNG_PAAR.ids.every((id) => SAMMLUNG.some((s) => s.id === id)), 'Kaktus und Papagei fehlen in der Sammlung');
 const sammel = SHOP.filter((x) => x.sammel).reduce((a, x) => a + x.prices[0], 0);
 const upgrades = SHOP.filter((x) => !x.sammel).reduce((a, x) => a + x.prices.reduce((b, c) => b + c, 0), 0);
-ok(sammel > 4 * upgrades, `Sammlung ${sammel} € gegen Upgrades ${upgrades} €: reicht nicht länger`);
+ok(sammel === SAMMLUNG.reduce((a, s) => a + Math.round(s.damals * 100), 0) && sammel > 0.3 * upgrades, `Sammlung ${sammel} € gegen Upgrades ${upgrades} €`);
 const sorted = SAMMLUNG.map((s) => s.damals);
 ok(sorted.every((v, i) => !i || v >= sorted[i - 1]), 'die Sammlung steht nicht vom günstigsten zum teuersten');
 
@@ -82,7 +82,7 @@ const shop = (upgradesHave, wallet) => {
   const kaktus = vit && vit.kids.find((c) => c.textContent.includes('Sprechender Kaktus'));
   ok(kaktus && kaktus.textContent.includes(SAMMLUNG_TEXT.owned) && !all(kaktus).some((x) => x.tag === 'button'), 'gekaufter Kaktus: kein „In der Sammlung“ oder noch ein Knopf');
   const krawatte = vit && vit.kids.find((c) => c.textContent.includes('Krawatte'));
-  ok(krawatte && all(krawatte).some((x) => x.tag === 'button' && /^Kaufen · 42\.000/.test(x.textContent)), `Krawatte: ${krawatte && krawatte.textContent}`);
+  ok(krawatte && all(krawatte).some((x) => x.tag === 'button' && /^Kaufen · 4\.200/.test(x.textContent)), `Krawatte: ${krawatte && krawatte.textContent}`);
   // die Upgrades stehen weiter oben im gewohnten Raster, ohne Sammelstücke
   const grid = n.find((x) => x.classList.contains('shop-grid') && !x.classList.contains('vitrine'));
   ok(grid && grid.kids.length === SHOP.length - SAMMLUNG.length && !grid.kids.some((c) => c.classList.contains('sammel')), 'Upgrades und Sammlung vermischt');

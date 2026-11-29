@@ -61,6 +61,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     nomi: (text) => log.speak.push({ t: game.t, who: 'nomi', text, at: state() }),
     naviDurchsage: (text) => log.speak.push({ t: game.t, who: 'navi', text, label: 'Navi-Durchsage', at: state() }),
     studio: (text) => log.speak.push({ t: game.t, who: 'studio', text, at: state() }),
+    studioDurchsage: (text) => log.speak.push({ t: game.t, who: 'studio', text, label: 'Sprachstudio-Durchsage', at: state() }),
     megafon: (text, dur, buyer, label) => log.speak.push({ t: game.t, who: 'megafon', text, label: label || 'Megafon-Wunsch von ' + buyer, at: state() }),
     durchsage: (voice, text) => log.speak.push({ t: game.t, who: 'durchsage', text, voice, at: state() }),
     brunnenTV: (n, name, rubrik) => log.tv.push({ t: game.t, n, name, rubrik: rubrik || '' }),

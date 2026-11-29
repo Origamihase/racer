@@ -212,14 +212,17 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   }
   const after = (c) => c.t >= opened - 0.6;
   ok(game.over && game.over.reason === 'stream', `Ohne Gebot endet der Stream nicht (${game.over ? game.over.reason : 'läuft noch'})`);
-  ok(opened > 0 && game.t - opened >= AUKTION.window && game.t - opened < AUKTION.window + 5, `Streamende ${(game.t - opened).toFixed(1)} s nach dem Öffnen des Fensters`);
+  ok(opened > 0 && game.t - opened >= AUKTION.window && game.t - opened < AUKTION.window + 12, `Streamende ${(game.t - opened).toFixed(1)} s nach dem Öffnen des Fensters`);
   ok(/Gebote noch \d+ s/.test(shown) && /noch \d+ s für Gebote/.test(bar), `Navi-Zeile und Balken zählen das Fenster nicht: „${shown}“ / „${bar}“`);
   ok(bidsAfter === 0, `${bidsAfter} Gebote im Fenster, obwohl niemand bieten sollte`);
   ok(log.chat.some((c) => after(c) && c.text.startsWith('Neue Runde!')), 'James eröffnet das Bieterfenster nicht');
   ok(log.chat.some((c) => after(c) && (DATA.CHAT.fensterBald.includes(c.text) || DATA.CHAT.fensterStill.includes(c.text))), 'Der Chat meldet sich vor dem Ende des Fensters nicht');
   ok(log.chat.some((c) => after(c) && c.text.startsWith('Keine Gebote mehr')), 'James sagt das Streamende nicht an');
   ok(log.chat.some((c) => after(c) && DATA.CHAT.streamEnde.includes(c.text)), 'Der Chat verabschiedet sich nicht');
-  ok(log.speak.some((x) => x.who === 'nomi' && x.text.startsWith('Keine Gebote mehr')), 'OMI sagt zum Streamende nichts');
+  // das Sprachstudio sagt es durch, groß wie die Navi-Durchsage (Besitzer, 29.11.2026), und der Abspann wartet darauf
+  const durch = log.speak.find((x) => x.label === 'Sprachstudio-Durchsage' && x.text === DATA.STUDIO.keineGebote);
+  ok(durch && game.t - durch.t >= DATA.STUDIO.keineGebote.length / 14, `Das Sprachstudio sagt „Keine Gebote mehr“ nicht durch, oder der Abspann kommt vorher (${durch && (game.t - durch.t).toFixed(1)} s)`);
+  ok(log.speak.some((x) => x.who === 'nomi' && x.text === 'Gute Nacht, Chat!'), 'OMI sagt zum Streamende nichts');
 
   // … und wenn jemand nach 7 s bietet, geht die Runde weiter
   const sim2 = makeStream({ driver: DRIVERS.zuegig, seed: 1 });

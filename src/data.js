@@ -888,6 +888,9 @@ export const VOICES = {
 // 4 bester Laune), immer freundlich. Eine Ansage ist entweder ein ganzer Satz aus levels oder ein kurzer Einstieg
 // (short, nach einem Umschwung in die Mitte: turn) plus der Anlass (why), wenn die Stream-Kasse einen kennt.
 export const STUDIO = {
+  // die Durchsage, wenn nach einer Folge niemand mehr für ein Ziel bietet (Besitzer, 29.11.2026: „mindestens genauso
+  // wichtig wie die Durchsage für ein neues Gebot“): immer gesprochen, groß wie die Navi-Durchsage (studio.js announce)
+  keineGebote: 'Keine Gebote mehr. Niemand bietet für ein neues Navi-Ziel. Der Stream ist zu Ende.',
   levels: [
     [
       'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN, alle bleiben dran.',

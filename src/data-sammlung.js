@@ -1,8 +1,8 @@
 // Sammelstücke (Audit 3, Befund 6; Besitzer 28.11.2026: „Neue teure Sammelstücke“ und „Alles mit SkylineTV live
 // Background“). Der Shop war nach rund einer Stunde leer gekauft (22.200 € gegen gut 25.000 € Einnahmen je Stunde);
-// die Sammlung ist das lange Ziel danach. Jedes Stück ist ein echter Gegenstand aus einem Stream, so wie ihn das
+// die Sammlung ist das Ziel danach. Jedes Stück ist ein echter Gegenstand aus einem Stream, so wie ihn das
 // SkylineTV-LIVE-Wiki beschreibt (Export vom 15.11.2026: Seite und Datum stehen bei jedem Stück). Der Sammlerwert ist
-// immer der Preis von damals mal tausend – auch der Name sagt, was es damals gekostet hat. Bewusst nicht dabei: was
+// immer der Preis von damals mal hundert (Besitzer, 29.11.2026: „Mal hundert ist genug.“). Bewusst nicht dabei: was
 // privat ist (die Hochzeits-DVD), was eine echte Marke trägt, was derb oder traurig ist.
 //
 // Gezeigt werden die Stücke in der Vitrine des Shops (src/ui/sammlung-bild.js zeichnet jedes), und der Chat erkennt
@@ -17,7 +17,7 @@ export const SAMMLUNG = [
   {
     id: 'lebkuchenherz', icon: '❤️', name: 'Lebkuchenherz aus Danzig', damals: 0.99, wo: 'Danzig', wann: '16.11.2017',
     desc: 'Für 0,99 € mitgebracht. Gewinnen konnte es nur, wer auf der Straße ein Stück eines polnischen Liedes sang – und die meisten wollten nicht.',
-    chat: ['Das Lebkuchenherz aus Danzig! Wer hat gesungen? 🎶', 'Für 0,99 € gekauft, für 990 € gesammelt 😂', 'Danzig 2017, da war doch was mit Südpolen 😂'],
+    chat: ['Das Lebkuchenherz aus Danzig! Wer hat gesungen? 🎶', 'Für 0,99 € gekauft, für 99 € aus der Elektronischen Bucht 😂', 'Danzig 2017, da war doch was mit Südpolen 😂'],
   },
   {
     id: 'massageauto', icon: '🚗', name: 'Holz-Massageauto', damals: 2, wo: 'Flohmarkt in Gründau', wann: '13.03.2022',
@@ -62,14 +62,15 @@ export const SAMMLUNG_PAAR = {
   chat: ['Kaktus und Papagei unterhalten sich wieder 🌵🦜', 'Kaktus wiederholt Papagei, Papagei wiederholt Kaktus 😂', 'Endlich hat der Kaktus jemanden zum Reden 🌵🦜'],
 };
 
-/** Sammlerwert: der Preis von damals mal tausend, auf den Euro. */
-export const sammlerwert = (s) => Math.round(s.damals * 1000);
+/** Sammlerwert: der Preis von damals mal hundert, auf den Euro. */
+export const sammlerwert = (s) => Math.round(s.damals * 100);
 /** Einmal je Stream, nach so vielen Sekunden (von … bis), schreibt jemand etwas zu einem Stück der Sammlung. */
 export const SAMMLUNG_CHAT = { from: 240, to: 600 };
 /** Kopf der Vitrine im Shop. */
 export const SAMMLUNG_TEXT = {
   title: '🏺 Sammlung',
-  sub: 'Originale aus den Streams, so wie sie im Wiki stehen. Sammlerwert: der Preis von damals mal tausend.',
+  // (die „Elektronische Bucht“: Besitzer, 29.11.2026 – der Scherz, ohne den echten Namen der Auktionsseite)
+  sub: 'Originale aus den Streams, so wie sie im Wiki stehen. Sammlerwert: der Preis von damals mal hundert – so viel wird in der Elektronischen Bucht dafür geboten.',
   have: (n, of) => `${n} von ${of} in der Sammlung`,
   owned: 'In der Sammlung ✔',
   effect: (s) => `Original aus dem Stream: ${s.wo}, ${s.wann}`,

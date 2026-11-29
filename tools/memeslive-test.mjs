@@ -29,6 +29,31 @@ const ok = (c, msg) => {
   ok(gut < 0.3 && schlecht > 1.2, `Streamabbruch: Tempo der Einzahler bei guter Laune ${gut.toFixed(2)}, bei schlechter ${schlecht.toFixed(2)}`);
 }
 
+// --- Streamabbruch nur bei wirklich schlechter Laune (Besitzer, 29.11.2026: „Mittlere Laune sollte den Stream nicht
+// oder nur sehr viel seltener abbrechen.“) -------------------------------------------------------------------------
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 2, live: true });
+  const g = sim.game;
+  sim.step(5);
+  let n = 0;
+  g.startAbbruch = () => (n++, true);
+  const rate = (mood, tries = 3000) => {
+    n = 0;
+    g.t = ABBRUCH_RULE.after + 1;
+    for (let i = 0; i < tries; i++) {
+      g.eco.poke(mood);
+      g.memes.abbruch = false;
+      g.memes.abbruchT = 0;
+      g.memes.updateAbbruch();
+    }
+    return n / tries;
+  };
+  const [schlecht, maessig, mittel, gut] = [0.12, 0.35, 0.5, 0.8].map((m) => rate(m));
+  ok(mittel === 0 && gut === 0 && maessig === 0, `Streamabbruch bei mäßiger ${maessig}, mittlerer ${mittel} oder guter Laune ${gut}`);
+  ok(Math.abs(schlecht - ABBRUCH_RULE.chance) < 0.015, `Streamabbruch bei schlechter Laune je Prüfung ${schlecht.toFixed(3)} statt ${ABBRUCH_RULE.chance}`);
+  console.log(`  Streamabbruch je Prüfung: schlechte Laune ${(schlecht * 100).toFixed(1)} %, mäßige, mittlere und gute 0 %`);
+}
+
 // --- Streamabbruch: hohes Ziel, voll endet der Stream ---------------------------------------------------------------
 {
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true, live: true });
@@ -65,6 +90,8 @@ for (const [drv, seed, charge] of RUNS) {
   for (const k of ['chat', 'say', 'toast', 'speak']) for (const e of L[k]) ok(!BAD.test(`${e.text} ${e.name ?? ''}`), `${drv} ${seed} ${k}: ${e.text}`);
   const starts = L.chat.filter((m) => m.bot === 'claudia' && /»Streamabbruch« – Ziel/.test(m.text)).map((m) => m.t);
   ok(starts.length <= 1 && starts.every((t) => t >= ABBRUCH_RULE.after), `${drv} ${seed}: Streamabbruch ${starts.map((t) => t.toFixed(0)).join(', ')} s`);
+  // zügige und mittlere Fahrer halten den Chat bei Laune: bei ihnen nie
+  ok(!starts.length || drv === 'troedler' || drv === 'gemuetlich', `${drv} ${seed}: Streamabbruch trotz guter Fahrt`);
   sum.abbruch += starts.length;
   sum.rad += g.memes.raeder;
   sum.knoellchen += L.toast.filter((x) => x.key === 'knoellchen').length;

@@ -38,11 +38,14 @@ export const RAD = { first: 420, every: [600, 1080], minBid: 20, drive: 90, shar
 export const WALTE_RULE = { chance: 0.35, ask: 2.5, reward: [2, 6] };
 
 /**
- * Streamabbruch (ABBRUCH): frühestens after Sekunden Stream, je Prüfung (alle check Sekunden) mit chance, höchstens
- * einmal je Stream, mit dem Sammelziel goal (die anderen Sammelaktionen: 20 bis 50 €). Besitzer, 29.11.2026: „extrem
- * teuer“ und „soo selten“ – in drei Stunden Stream startet er etwa jedes sechste Mal, und voll wird er nicht immer.
+ * Streamabbruch (ABBRUCH): frühestens after Sekunden Stream, je Prüfung (alle check Sekunden) mit chance, aber nur,
+ * wenn die Laune im Chat wirklich schlecht ist (Stufe der Ökonomie höchstens level, also ganz unten); höchstens einmal
+ * je Stream, mit dem Sammelziel goal (die anderen Sammelaktionen: 20 bis 50 €). Besitzer, 29.11.2026: „extrem teuer“,
+ * „soo selten“ und „Die Laune muss wirklich schlecht sein. Mittlere Laune sollte den Stream nicht oder nur sehr viel
+ * seltener abbrechen.“ Bei mittlerer und guter Laune startet er nie; in den simulierten Streams kommt er bei Trödlern
+ * mit Dauerfrust ab und zu, bei zügigen und mittleren Fahrern gar nicht.
  */
-export const ABBRUCH_RULE = { after: 7200, check: 600, chance: 0.03, goal: 400 };
+export const ABBRUCH_RULE = { after: 7200, check: 600, chance: 0.05, level: 0, goal: 400 };
 
 /** Knöllchen am Ladepark (KNOELLCHEN): nach so vielen Ladestopps je mit chance, höchstens einmal je Stream. */
 export const KNOELLCHEN_RULE = { chance: 0.3 };
@@ -117,7 +120,8 @@ export class Memes {
     const g = this.g;
     if (!this.live || this.abbruch || g.t < this.abbruchT || g.sammel || this.scene()) return;
     this.abbruchT = g.t + ABBRUCH_RULE.check;
-    if (!this.chance(ABBRUCH_RULE.chance)) return;
+    // (erst die Laune, dann der Würfel: Bei guter Laune bleibt der Zufall der Memes, wie er war)
+    if (g.eco.level > ABBRUCH_RULE.level || !this.chance(ABBRUCH_RULE.chance)) return;
     if (g.startAbbruch?.()) this.abbruch = true;
   }
 

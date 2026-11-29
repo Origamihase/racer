@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Navi-Ziel: Ausfahrten, die Auktion ums Ziel, Ankunft, Halt am Brunnen,
 // Rechnung und BrunnenTV.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, CREW, BOARD, VOICES, REISE_AKKU, damageCost, damageCount, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN } from '../../data.js';
+import { CHAT, CREW, BOARD, VOICES, REISE_AKKU, damageCost, damageCount, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto } from '../../util.js';
 import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
@@ -281,15 +281,17 @@ export class ZielPart {
   }
 
   /**
-   * Im Bieterfenster hat niemand geboten: Der Stream ist vorbei. James sagt es, der Chat verabschiedet sich, dann der
-   * Abspann mit dem Grund 'stream' (wie nach der Werkstatt, menus.js REASONS).
+   * Im Bieterfenster hat niemand geboten: Der Stream ist vorbei. James schreibt es, das Sprachstudio sagt es durch
+   * (so wichtig wie die Navi-Durchsage zu einem neuen Ziel), der Chat verabschiedet sich, dann der Abspann mit dem
+   * Grund 'stream' (wie nach der Werkstatt, menus.js REASONS) – erst, wenn die Durchsage zu Ende ist.
    */
   streamOver() {
     this.auction.phase = 'aus';
     this.navi.window = 0;
     this.bot('james', 'Keine Gebote mehr – niemand will weiter. Der Stream ist vorbei. Danke fürs Zuschauen! ❤');
+    const dur = this.studio.announce(STUDIO.keineGebote);
     this.burst(CHAT.streamEnde, 3, 2.4);
-    this.later(3.2, () => this.end('stream'));
+    this.later(Math.max(3.2, dur + 1.2), () => this.end('stream'));
   }
 
   /**
