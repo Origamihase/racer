@@ -97,7 +97,7 @@ export function camerasOf(sec) {
     const h = hashKey('Blitzer Landstraße ' + road);
     if (frac(h) < Math.min(BLITZER.landMax, len * BLITZER.landPerM)) {
       // nicht auf einer Brücke und nicht an ihren Ufern (bridgeplan.js): dann eine der nächsten Stellen
-      const wet = bridgesOf(sec).map((b) => [b.c0 - sec.s0 - BLITZER.keep, b.c1 - sec.s0 + BLITZER.keep]);
+      const wet = bridgesOf(sec).map((b) => [b.e0 - sec.s0 - BLITZER.keep, b.e1 - sec.s0 + BLITZER.keep]);
       const h2 = hashKey('Blitzerplatz Landstraße ' + road);
       for (let k = 0; k < 12; k++) {
         const u = BLITZER.landEdge + frac(h2 + k * 7919) * (len - 2 * BLITZER.landEdge);

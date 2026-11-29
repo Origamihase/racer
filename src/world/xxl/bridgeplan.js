@@ -11,6 +11,11 @@
 // Brücke liegt auf zwei Widerlagern in der Böschung (D = ±abut), dahinter hält je Seite eine Flügelwand längs der
 // Straße die Erde bis wing. Die Kappen (erhöhte Ränder aus Beton mit Geländer) liegen über die ganze Länge [c0, c1],
 // senkrecht zur Straße abgeschnitten: so weit, dass sie überall seitlich bis xMax über das Loch im Boden reichen.
+//
+// Aue: Hinter der Böschung liegt das Land am Fluss tiefer als die Straße (AUE.y) und steigt über AUE.w sanft zum Boden
+// an; die Straße läuft auf einem Damm darüber (bridges.js: Dammböschungen längs der Straße bis e0, e1). So sieht man
+// über die Kante aufs Wasser (von der Landstraße schon vor der Brücke, an der Autobahn verdeckt es die Planke), und der
+// Fluss liegt als freier Streifen ohne Bäume im Land.
 import { sectionWater, BRIDGE } from '../../map/crossings.js';
 
 /**
@@ -31,12 +36,15 @@ export const DECK = {
   pier: 1.7,
 };
 
+/** Aue je Klasse (Strom, Fluss, kleiner Fluss; Seen wie kleine Flüsse): y Tiefe unter der Straße, w Breite (Meter). */
+export const AUE = { y: [2.1, 1.8, 1.5], w: [70, 50, 34] };
+
 const cache = new WeakMap();
 
 /**
  * Die Brücken des Abschnitts sec im Bauplan: [{ w (der Eintrag aus sectionWater), sc, cos, sin, tan, half, drop, bank,
- * abut, wing, c0, c1 (Kappen, Meter der Fahrt), key }], nach Lage geordnet. Ortsdurchfahrten haben keine (die
- * Flussorte bauen ihren Fluss selbst, kit/river.js).
+ * abut, wing, aueY, aue, edge (Rand der Senke quer zum Fluss), c0, c1 (Kappen, Meter der Fahrt), e0, e1 (Damm), key }],
+ * nach Lage geordnet. Ortsdurchfahrten haben keine (die Flussorte bauen ihren Fluss selbst, kit/river.js).
  */
 export function bridgesOf(sec) {
   let out = cache.get(sec);
@@ -51,10 +59,14 @@ export function bridgesOf(sec) {
     const wing = half + DECK.wing;
     const xMax = sec.kind === 'ab' ? DECK.xMax.ab : DECK.xMax.other;
     const L = wing / cos + xMax * Math.abs(tan);
+    const k = Math.min(w.cls, 2);
+    const edge = half + BRIDGE.bank + AUE.w[k];
+    const E = edge / cos + xMax * Math.abs(tan);
     const sc = base.s0 + w.s;
     out.push({
       w, sc, cos, sin, tan, half, drop: w.drop, bank: BRIDGE.bank, abut: half + DECK.abut, wing,
-      c0: sc - L, c1: sc + L, cls: w.cls, name: w.name, key: w.key, kind: sec.kind,
+      aueY: AUE.y[k], aue: AUE.w[k], edge,
+      c0: sc - L, c1: sc + L, e0: sc - E, e1: sc + E, cls: w.cls, name: w.name, key: w.key, kind: sec.kind,
     });
   }
   cache.set(sec, out);
@@ -69,22 +81,43 @@ export function bridgeCuts(sec) {
 /** D (quer zum Fluss) des Punkts x, s an der Brücke b. */
 export const acrossOf = (b, x, s) => (s - b.sc) * b.cos - x * b.sin;
 
-/** Liegt der Punkt x, s (Rahmen des Abschnitts) mit Radius r im Wasser oder in der Böschung einer Brücke aus list? */
+/** Liegt der Punkt x, s (Rahmen des Abschnitts) mit Radius r im Wasser, in Böschung oder Aue einer Brücke aus list? */
 export function inWater(list, x, s, r = 0) {
   for (let i = 0; i < list.length; i++) {
     const b = list[i];
     if (s < b.c0 - 2500 || s > b.c1 + 2500) continue;
-    if (Math.abs(acrossOf(b, x, s)) < b.wing + r) return true;
+    if (Math.abs(acrossOf(b, x, s)) < b.edge + r) return true;
   }
   return false;
 }
 
-/** Höhe des Geländes im Querschnitt an der Stelle D: Wasserspiegel, Böschung, Boden (ohne Brücke). */
+/**
+ * Höhe des Geländes im Querschnitt an der Stelle D: Wasserspiegel, Böschung, Aue (b.aue, wenn es eine gibt), Boden
+ * (ohne Brücke).
+ */
 export function terrainAt(b, D, ground = -0.02) {
   const a = Math.abs(D);
   if (a <= b.half) return -b.drop;
-  if (a >= b.half + b.bank) return ground;
-  const t = (a - b.half) / b.bank;
-  // leicht gewölbt: unten flacher (Steinschüttung), oben steiler in den Boden
-  return -b.drop + (ground + b.drop) * (t * 0.55 + t * t * 0.45);
+  const aue = b.aue || 0;
+  const top = aue ? -b.aueY : ground;
+  if (a < b.half + b.bank) {
+    const t = (a - b.half) / b.bank;
+    // leicht gewölbt: unten flacher (Steinschüttung), oben steiler in die Aue bzw. den Boden
+    return -b.drop + (top + b.drop) * (t * 0.55 + t * t * 0.45);
+  }
+  if (a >= b.half + b.bank + aue) return ground;
+  // Aue: unten eben, zum Rand sanft hinauf
+  const u = (a - b.half - b.bank) / aue;
+  return top + (ground - top) * u * u * (3 - 2 * u);
+}
+
+/**
+ * Stützstellen des Querschnitts als Anteile von half … edge (0 = Ufer, 1 = Rand der Senke): die Böschung dicht, die
+ * Aue weiter (die Netze der Ufer und Enden, bridges.js).
+ */
+export function profileOf(b) {
+  const span = b.edge - b.half;
+  const f = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].map((t) => (t * b.bank) / span);
+  if (b.aue) for (const u of [0.2, 0.4, 0.6, 0.8, 1]) f.push((b.bank + u * b.aue) / span);
+  return f;
 }

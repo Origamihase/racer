@@ -353,7 +353,7 @@ export class XxlWorld {
       for (const c of view.secs) {
         if (c.kind !== 'ab') continue;
         this.bridges.need(c, Math.max(lo, view.s0), Math.min(hi, view.s1), view.frame);
-        for (const b of bridgesOf(c)) if (b.c1 > view.s0 && b.c0 < view.s1) this.viewBridges.push(b);
+        for (const b of bridgesOf(c)) if (b.e1 > view.s0 && b.e0 < view.s1) this.viewBridges.push(b);
         this.bands.need(c, Math.max(lo, view.s0), Math.min(hi, view.s1), view.frame);
         for (const b of bandsOf(c)) if (b.c1 > view.s0 && b.c0 < view.s1) this.viewBands.push(b);
       }

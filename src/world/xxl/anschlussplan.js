@@ -289,7 +289,7 @@ function make(base, sec, type) {
   const hi = sec.s1 - (type === 'exit' ? 0 : 60);
   if (sc - reach < lo - (type === 'merge' ? 400 : 0) || sc + reach > hi + (type === 'exit' ? 400 : 0)) return null;
   // Wasser in der Nähe (Brücken der Autobahn, Flüsse daneben): keine Anlage, die Brücken haben Vorrang
-  for (const b of bridgesOf(sec)) if (b.c1 > sc - reach - 60 && b.c0 < sc + reach + 60) return null;
+  for (const b of bridgesOf(sec)) if (b.e1 > sc - reach - 60 && b.e0 < sc + reach + 60) return null;
   for (const b of bandsOf(sec)) if (b.c1 > sc - reach - 60 && b.c0 < sc + reach + 60) return null;
 
   const strands = [];
