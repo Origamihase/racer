@@ -348,7 +348,7 @@ const MARK_GLSL = /* glsl */ `
   }
   diffuseColor.a *= mk;
 `;
-function markMaterial(layer) {
+export function markMaterial(layer) {
   const m = W.std({ color: 0xf2f0e8, roughness: 0.62, transparent: true, depthWrite: false, ...layer });
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {

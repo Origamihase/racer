@@ -7,6 +7,7 @@ import { J } from '../../game/trip.js';
 import { autoTarget } from './plan.js';
 import { camerasAlong } from './blitzer.js';
 import { bridgesOf } from './bridgeplan.js';
+import { FORCE, forgetPlans } from './anschlussplan.js';
 
 const FRAME_COLORS = [0xff6b6b, 0x4dabf7, 0x51cf66, 0xfcc419, 0xcc5de8, 0xff922b, 0x22b8cf];
 
@@ -44,6 +45,31 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
       if (i < 0) throw new Error('Ort nicht gefunden: ' + name);
       world.trip.setTarget(i);
       return places[i].name;
+    },
+    /**
+     * Anlagen der Anschlussstellen auf der gezeichneten Autobahn (anschlussplan.js): Bauform, Brücke, Land, Lage der
+     * Brücke (sc) und des Knotens (at) in Metern der Fahrt, gebaut: steht sie gerade in der Welt.
+     */
+    anschluesse() {
+      const built = new Set([...world.anschluesse.items.values()].map((it) => it.plan));
+      return world.anschluesse.list.map((a) => ({
+        key: a.key, ort: nodes[a.node].name, form: a.form, bruecke: a.bridge.type, land: a.cc, type: a.type,
+        sc: Math.round(a.sc), at: Math.round(a.at), licht: a.lamps.length > 0, gelb: a.yellow, gebaut: built.has(a),
+      }));
+    },
+    /** Hält die Szenerie bei (x, s) im Rahmen der gezeichneten Autobahn Abstand? */
+    keepOut(x, s) {
+      return world.sceneryKeepOut(x, s);
+    },
+    /** Prüfbilder: Bauform ('raute' | 'kleeblatt' | 'kleeblatt2'; das Kreuz bleibt Kreuz) und Brücke vorgeben, null = Plan. */
+    anschlussZwang(form = null, bridge = null) {
+      FORCE.form = form;
+      FORCE.bridge = bridge;
+      forgetPlans();
+      world.anschluesse.reset();
+      world.nextSync = -Infinity;
+      api.warp(0);
+      return api.anschluesse();
     },
     /** Ohne Bild m Meter der Route folgen (Ausfahrten wie der Autopilot), dann die Welt neu aufbauen. */
     warp(m) {

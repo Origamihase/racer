@@ -25,6 +25,8 @@ import { PropSet, PROP, addProp, forestSide, openSide, fieldSide, houseSide, ham
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
 import { Junctions, closeLine } from './junction.js';
+import { Anschluesse } from './anschluss.js';
+import { onAnschluss } from './anschlussplan.js';
 import { Signs } from './signs.js';
 import { tableAt, tableS } from './signplan.js';
 import {
@@ -74,6 +76,8 @@ export class XxlWorld {
     };
     this.mats = new RoadMaterials();
     this.junctions = new Junctions(this);
+    // Anlagen der Anschlussstellen: Querstraße mit Brücke, Rampen der Gegenrichtung (anschlussplan.js)
+    this.anschluesse = new Anschluesse(this);
     this.signs = new Signs(this);
     this.boards = []; // s der Tafeln am Rand der gezeichneten Autobahn (Szenerie hält dort Abstand)
     this.shear = new Map();
@@ -135,6 +139,7 @@ export class XxlWorld {
     this.nextSync = -Infinity;
     this.road.group.visible = false;
     this.junctions.reset();
+    this.anschluesse.reset();
     this.signs.reset();
     if (this.onReset) this.onReset();
   }
@@ -283,6 +288,12 @@ export class XxlWorld {
     for (const b of this.viewBridges) br.push([b.c0 - s, b.c1 - s]);
     br.sort((p, q) => (p[1] < -20 ? 1e5 - p[1] : p[0]) - (q[1] < -20 ? 1e5 - q[1] : q[0]));
     this.road.setBridges(br);
+    // links an der Gegenfahrbahn: wo Rampen der Anschlussstellen anschließen (die vor dem Auto zuerst)
+    const gp = this.gapSpans || (this.gapSpans = []);
+    gp.length = 0;
+    for (const g of this.anschluesse.gaps()) if (g[1] - s > -60) gp.push([g[0] - s, g[1] - s]);
+    gp.sort((p, q) => p[0] - q[0]);
+    this.road.setGaps(gp);
   }
 
   // --- Abgleich -----------------------------------------------------------------------------------------------
@@ -364,7 +375,9 @@ export class XxlWorld {
     if (view && isFinite(view.s1)) for (const c of view.secs) if (c.fork && c.fork.forced) fs = c.fork.s;
     if (fs === null) this.abEnd = null;
     else if (!this.abEnd || this.abEnd.fs !== fs) this.abEnd = { fs, s1: view.s1, openLeft: (s) => closeLine(fs, s), rampX: rampR, rampSlope };
-    const zsig = (view ? view.frame + ':' + view.s0 + ':' + view.s1 + ':' : '') + this.zones.map((z) => z.type + '@' + Math.round(z.s)).join(',') + '|' + this.boards.map(Math.round).join(',');
+    // Anlagen der Anschlussstellen vor der Szenerie (sie hält Abstand von ihnen)
+    this.anschluesse.sync(view, T);
+    const zsig = (view ? view.frame + ':' + view.s0 + ':' + view.s1 + ':' : '') + this.zones.map((z) => z.type + '@' + Math.round(z.s)).join(',') + '|' + this.boards.map(Math.round).join(',') + '|' + this.anschluesse.list.map((a) => a.key + '@' + Math.round(a.sc)).join(',');
     if (zsig !== this.zoneSig) {
       this.zoneSig = zsig;
       this.zonesChanged = true;
@@ -375,6 +388,7 @@ export class XxlWorld {
     if (view) keep.add(view.frame);
     for (const p of this.pieces.values()) keep.add(p.frame);
     for (const id of this.junctions.frames()) keep.add(id);
+    for (const id of this.anschluesse.frames()) keep.add(id);
     for (const id of this.signs.frames()) keep.add(id);
     for (const id of this.bridges.frames()) keep.add(id);
     for (const id of this.bands.frames()) keep.add(id);
@@ -397,6 +411,7 @@ export class XxlWorld {
       if (p.group.parent !== fv.track) fv.track.add(p.group);
     }
     this.junctions.attach();
+    this.anschluesse.attach();
     this.signs.attach();
     this.bridges.attach(this.frames);
     this.bands.attach(this.frames);
@@ -614,6 +629,8 @@ export class XxlWorld {
     // Wasser und Ufer an den Brücken
     if (this.viewBridges.length && inWater(this.viewBridges, x, s, 12)) return true;
     if (this.viewBands.length && inBand(this.viewBands, x, s, 6)) return true;
+    // Querstraßen, Dämme und Rampen der Anschlussstellen
+    if (this.anschluesse.list.length && onAnschluss(this.anschluesse.list, x, s, 9)) return true;
     // Tafeln am Rand: davor, dahinter und dahinter im Grünen nichts (Bäume, Büsche, Häuser)
     if (x > AB_EDGE && x < AB_EDGE + 12) for (let i = 0; i < this.boards.length; i++) if (Math.abs(s - this.boards[i]) < 9) return true;
     for (let i = 0; i < this.zones.length; i++) {
@@ -640,6 +657,7 @@ export class XxlWorld {
     const v = this.view;
     if (!v || s1 > v.s1 - 60 || s0 < v.s0 + 60) return true;
     for (const b of this.viewBridges) if (s1 > b.c0 - 80 && s0 < b.c1 + 80) return true;
+    for (const a of this.anschluesse.list) if (s1 > a.s0 - 80 && s0 < a.s1 + 80) return true;
     for (let i = 0; i < this.boards.length; i++) if (this.boards[i] > s0 && this.boards[i] < s1) return true;
     for (let i = 0; i < this.zones.length; i++) {
       const z = this.zones[i];

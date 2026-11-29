@@ -75,14 +75,29 @@ export function stripGeometry(segments, rows = ROWS) {
 // Z: { railGap, gore, lane (Länge der Streifen), cap, kappa, wedgeSum (Asphaltränder von Autobahn + Rampe) }
 /** So viele Brücken der gezeichneten Autobahn spart das Bankett höchstens aus (gerade Zahl; Abstand ≥ 310 m). */
 export const BR_SLOTS = 8;
+/**
+ * So viele Stücke, auf denen links an der Gegenfahrbahn eine Rampe einer Anschlussstelle anschließt (xxl/anschluss.js):
+ * dort ist die äußere Planke offen und die Randlinie wird zur Blockmarkierung (gerade Zahl).
+ */
+export const GAP_SLOTS = 8;
+const OPP_EDGE_X = ONCOMING(ROAD.right);
 function zoneGlsl(Z) {
   return /* glsl */ `
 uniform vec4 uXxlJ;
 uniform vec2 uXxlClip;
 uniform vec4 uXxlBr[${BR_SLOTS / 2}];
+uniform vec4 uXxlG[${GAP_SLOTS / 2}];
 varying float vXxlX;
 varying float vXxlD;
 float xxlW(float dj, float t) { return t > 0.5 ? vXxlD - dj : t < -0.5 ? dj - vXxlD : -1e6; }
+float xxlGapU() {
+  for (int i = 0; i < ${GAP_SLOTS / 2}; i++) {
+    vec4 g = uXxlG[i];
+    if (vXxlD > g.x && vXxlD < g.y) return vXxlD - g.x;
+    if (vXxlD > g.z && vXxlD < g.w) return vXxlD - g.z;
+  }
+  return -1.0;
+}
 float xxlR(float u) { float v = max(u, 0.0); float q = min(v, ${Z.cap.toFixed(3)}); return q * (v - q * 0.5) * ${Z.kappa.toFixed(6)}; }
 `;
 }
@@ -125,7 +140,8 @@ function zonePatch(material, kind, uniforms, Z) {
       }`;
     } else if (kind === 'rail') {
       frag += /* glsl */ `
-      if (vXxlX > ${ROAD.right.toFixed(2)} && ((xxlW0 >= 0.0 && xxlW0 < ${Z.railGap.toFixed(2)}) || (xxlW1 >= 0.0 && xxlW1 < ${Z.railGap.toFixed(2)}))) discard;`;
+      if (vXxlX > ${ROAD.right.toFixed(2)} && ((xxlW0 >= 0.0 && xxlW0 < ${Z.railGap.toFixed(2)}) || (xxlW1 >= 0.0 && xxlW1 < ${Z.railGap.toFixed(2)}))) discard;
+      if (vXxlX < ${OPP_EDGE_X.toFixed(2)} && xxlGapU() >= 0.0) discard;`;
     }
     sh.fragmentShader = zoneGlsl(Z) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', frag + '\n#include <clipping_planes_fragment>');
     if (kind === 'road') {
@@ -135,6 +151,9 @@ function zonePatch(material, kind, uniforms, Z) {
       float xxlShift = 0.0;
       if (vXxlX > 7.42 && vXxlX < 7.88) {
         if ((xxlW0 > -${Z.lane.toFixed(1)} && xxlW0 < 0.0 && mod(-xxlW0, 12.0) > 6.0) || (xxlW1 > -${Z.lane.toFixed(1)} && xxlW1 < 0.0 && mod(-xxlW1, 12.0) > 6.0)) xxlShift = 0.6;
+      } else if (vXxlX > ${(OPP_EDGE_X + 0.08).toFixed(2)} && vXxlX < ${(OPP_EDGE_X + 0.42).toFixed(2)}) {
+        float xxlG = xxlGapU();
+        if (xxlG >= 0.0 && mod(xxlG, 12.0) > 6.0) xxlShift = 0.6;
       } else if (vXxlX > 10.08 && vXxlX < 10.42) {
         if ((xxlW0 >= 0.0 && xxlW0 < ${Z.gore.toFixed(1)}) || (xxlW1 >= 0.0 && xxlW1 < ${Z.gore.toFixed(1)})) xxlShift = 0.6;
       }
@@ -161,6 +180,7 @@ function zoneDepth(uniforms, Z) {
       float xxlW0 = xxlW(uXxlJ.x, uXxlJ.y);
       float xxlW1 = xxlW(uXxlJ.z, uXxlJ.w);
       if (vXxlX > ${ROAD.right.toFixed(2)} && ((xxlW0 >= 0.0 && xxlW0 < ${Z.railGap.toFixed(2)}) || (xxlW1 >= 0.0 && xxlW1 < ${Z.railGap.toFixed(2)}))) discard;
+      if (vXxlX < ${OPP_EDGE_X.toFixed(2)} && xxlGapU() >= 0.0) discard;
 #include <clipping_planes_fragment>`);
   };
   m.customProgramCacheKey = () => 'xxl-depth-rail';
@@ -288,7 +308,7 @@ export class Road {
     }
     this.delin = delin;
     this.group.add(delin);
-    this.zoneU = { uXxlJ: { value: new THREE.Vector4(1e6, 0, 1e6, 0) }, uXxlClip: { value: new THREE.Vector2(-1e6, 1e6) }, uXxlBr: { value: Array.from({ length: BR_SLOTS / 2 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) } };
+    this.zoneU = { uXxlJ: { value: new THREE.Vector4(1e6, 0, 1e6, 0) }, uXxlClip: { value: new THREE.Vector2(-1e6, 1e6) }, uXxlBr: { value: Array.from({ length: BR_SLOTS / 2 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) }, uXxlG: { value: Array.from({ length: GAP_SLOTS / 2 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 1e6)) } };
     zonePatch(this.roadMat, 'road', this.zoneU, opts.zone);
     zonePatch(this.grassMat, 'verge', this.zoneU, opts.zone);
     for (const m of [this.railMat, postMat, whiteMat, blackMat, reflMat]) zonePatch(m, 'rail', this.zoneU, opts.zone);
@@ -368,6 +388,18 @@ export class Road {
   setBridges(spans) {
     const v = this.zoneU.uXxlBr.value;
     for (let i = 0; i < BR_SLOTS; i++) {
+      const sp = spans[i];
+      const a = sp ? sp[0] : 1e6;
+      const b = sp ? sp[1] : 1e6;
+      if (i & 1) v[i >> 1].z = a, v[i >> 1].w = b;
+      else v[i >> 1].x = a, v[i >> 1].y = b;
+    }
+  }
+
+  /** Bis zu GAP_SLOTS Stücke [[a, b], …] in Metern vor dem Spieler, auf denen links eine Rampe anschließt. */
+  setGaps(spans) {
+    const v = this.zoneU.uXxlG.value;
+    for (let i = 0; i < GAP_SLOTS; i++) {
       const sp = spans[i];
       const a = sp ? sp[0] : 1e6;
       const b = sp ? sp[1] : 1e6;

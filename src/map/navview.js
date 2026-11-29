@@ -675,13 +675,20 @@ export class NaviScreen {
       ctx.globalAlpha = base * it.a;
       this.band(ctx, it.g, it.hw + 1.8, it.ab ? T.hwyCase : T.roadCase);
     }
-    for (const ab of [false, true]) {
+    // Reihenfolge: Straßen, Autobahn, dann was auf Brücken über ihr liegt (Querstraßen der Anschlussstellen, over)
+    const layer = (it) => (it.r.over ? 2 : it.ab ? 1 : 0);
+    for (const ly of [0, 1, 2]) {
       for (const it of roads) {
-        if (it.ab !== ab) continue;
+        const ab = it.ab;
+        if (layer(it) !== ly) continue;
+        if (ly === 2) {
+          ctx.globalAlpha = base * it.a;
+          this.band(ctx, it.g, it.hw + 1.8, ab ? T.hwyCase : T.roadCase);
+        }
         ctx.globalAlpha = base * it.a;
         this.band(ctx, it.g, it.hw, ab ? T.hwy : T.road);
         // Mittelstreifen der Autobahn (nur wenn breit genug, um als Spalt zu lesen)
-        if (it.k <= 1.01) {
+        if (it.k <= 1.01 && !it.r.noLines) {
           for (const [a, b] of it.X.gaps) if ((b - a) * q >= 1.2) this.band(ctx, G(it.r.pts, (a + b) / 2), ((b - a) / 2) * q, T.hwyCase);
         }
       }
@@ -692,7 +699,7 @@ export class NaviScreen {
       const lineDark = theme === 'dark' ? 'rgba(255,255,255,0.3)' : 'rgba(150,140,125,0.55)';
       const s0 = trip.s;
       for (const it of roads) {
-        if (it.k > 1.01) continue;
+        if (it.k > 1.01 || it.r.noLines) continue;
         ctx.globalAlpha = base * it.a * clamp((q - 0.75) / 0.3, 0, 1);
         const pts = it.r.pts;
         const d0 = Math.max(pts[0], -lo);
