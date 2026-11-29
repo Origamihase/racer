@@ -140,6 +140,18 @@ export class Pickups {
     return g;
   }
 
+  /** Zum Übersetzen der Shader beim Start: ein Koriander, der danach unbenutzt im Vorrat wartet (warmDone). */
+  warmSample() {
+    const obj = this.make();
+    this.pool.push(obj);
+    return obj;
+  }
+
+  warmDone(obj) {
+    obj.userData.inUse = false;
+    obj.visible = false;
+  }
+
   spawn(s, lane) {
     let obj = this.pool.find((o) => !o.userData.inUse);
     if (!obj) {

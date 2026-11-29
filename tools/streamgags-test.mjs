@@ -285,7 +285,13 @@ function fakeGame(secs, { gate = true } = {}) {
     ok(!thanksGroups(F).some((x) => x.id === 'verein' || x.title === G.name), `Seed ${seed}: der Verein steht im Abspann`);
     joins += members.length;
   }
-  ok(!/Vereinsmitglieder|gags\?\.verein/.test(read('src/ui/menus.js')), 'menus.js: Abrechnung oder Abspann nennen den Verein (Eigentümer, 24.11.2026: komplett raus)');
+  {
+    // am Abspann eines Streams mit gegründetem Verein geprüft (Audit 3, Befund 10)
+    const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
+    const over = await overAus({ secs: 240 });
+    const text = renderAbspann(over).text;
+    ok(over.gags.verein && over.gags.verein.members.length && !text.includes(over.gags.verein.name) && !/Verein/.test(text), 'Abrechnung oder Abspann nennen den Verein (Eigentümer, 24.11.2026: komplett raus)');
+  }
   ok(/gags: this\.gags\.report\(\)/.test(gameSource()), 'game.js: Game.end gibt den Gags nichts mit');
   ok(thanksGroups({}).length === 0 && !thanksGroups({ verein: null }).some((x) => x.id === 'verein'), 'Abspann: Verein ohne Gründung');
   console.log(`  Verein „${G.name}“: ${joins} Beitritte in 2 × 30 min, James begrüßt jeden ohne Zahl, Abrechnung und Abspann nennen ihn nicht`);
@@ -548,7 +554,13 @@ function fakeGame(secs, { gate = true } = {}) {
     standAt(g, town.s0 + 207, 2);
     ok(g.gags.mitleid.n === 1, 'Mitleidskauf mit 50 € Schulden und 100 € in der Kasse: nichts gekauft');
   }
-  ok(/if \(o\.gags\?\.mitleid\.n\) line\('Mitleidskäufe', fmtNum\(o\.gags\.mitleid\.n\) \+ ' · ' \+ fmtCent\(o\.gags\.mitleid\.sum\)\)/.test(read('src/ui/menus.js')), 'menus.js: die Statistik zählt die Mitleidskäufe nicht');
+  {
+    const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
+    const over = await overAus({ secs: 60 });
+    const row = (o) => renderAbspann(o).rows.find((r) => r[0] === 'Mitleidskäufe');
+    const with2 = row({ ...over, gags: { ...over.gags, mitleid: { n: 2, sum: 7.5 } } });
+    ok(with2 && with2[1] === fmtNum(2) + ' · ' + fmtCent(7.5) && !row({ ...over, gags: { ...over.gags, mitleid: { n: 0, sum: 0 } } }), `die Statistik zählt die Mitleidskäufe nicht: ${with2}`);
+  }
   ok(read('src/data.js').includes("export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Ladestrom', 'Mitleidskäufe'];"), 'data.js: Mitleidskäufe nicht bei den Abzügen');
   // ohne Plan des Orts (die Prüfstände) gibt es keine
   const sim = makeStream({ driver: DRIVERS.troedler, seed: 4, endless: true });

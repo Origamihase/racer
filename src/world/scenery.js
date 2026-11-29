@@ -10,7 +10,6 @@ import { W } from '../curve.js';
 import {
   ROAD, signTexture, speedSignTexture, roundRect, grassTexture, fitTextCenter, masonryTexture,
 } from '../textures.js';
-import { colorize } from '../models/loft.js';
 import { buildElsa, animateElsa } from '../models/elsa.js';
 import { mulberry32, fbm1, smoothstep } from '../util.js';
 import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
@@ -399,6 +398,25 @@ export class Scenery {
     obj.visible = false;
     this.animated.delete(obj);
     if (obj.userData.onRelease) obj.userData.onRelease();
+  }
+
+  /**
+   * Zum Übersetzen der Shader beim Start (main.js boot, Audit 3, Befund 3): je ein Stück jeder Sorte, die sonst erst
+   * mitten in der Fahrt entsteht (Kirche, Brunnen, Elsa-Statue, Übertragungswagen, Blitzer …). Sie stehen sichtbar im
+   * Baum, bis warmDone sie wieder in ihre Vorräte legt – dort warten sie auf ihren ersten Einsatz.
+   */
+  warmSamples() {
+    const kinds = {
+      turbine: () => this.makeTurbine(), church: () => this.makeChurch(), notruf: () => this.makeNotruf(),
+      gantry: () => this.makeGantry(), bridge: () => this.makeBridge(), noisewall: () => this.makeNoiseWall(),
+      brunnen: () => this.makeFountain(), elsaStatue: () => this.makeElsaStatue(), uewagen: () => this.makeUeWagen(),
+      blitzer: () => this.makeBlitzer(), bauSchild: () => this.makeBauSchild(),
+    };
+    return Object.entries(kinds).map(([k, make]) => this.acquire(k, make));
+  }
+
+  warmDone(list) {
+    for (const o of list) this.release(o);
   }
 
   /** Besonderen Ort bei Strecke s einplanen. Gibt eine ID zum Abbrechen zurück. */

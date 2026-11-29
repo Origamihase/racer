@@ -2,6 +2,17 @@
 // auch per Doppelklick auf docs/index.html im Chrome läuft – ganz ohne Server). docs/game.js liegt nicht im Repo
 // (.gitignore): Für GitHub Pages baut die CI es bei jedem Stand von main selbst.
 import * as esbuild from 'esbuild';
+import { execSync } from 'node:child_process';
+
+// Stand des Builds (Fehlerkasten, src/ui/errorbox.js): in der CI der Commit, sonst der lokale, sonst „dev“
+let build = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 7) : '';
+if (!build) {
+  try {
+    build = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch (e) {
+    build = 'dev';
+  }
+}
 
 const watch = process.argv.includes('--watch');
 
@@ -18,6 +29,7 @@ const options = {
     // (die erste Anweisung: ab hier läuft das Script; die Ladezeit-Marken ma:… davor messen Laden und Übersetzen)
     js: '/* Mini Adam – Navi ferngesteuert BrunnenTV XXL – gebaut aus src/ (npm run build). Enthält three.js (MIT). */\nself.performance && performance.mark && performance.mark(\'ma:run\');',
   },
+  define: { __BUILD__: JSON.stringify(build) },
   logLevel: 'info',
 };
 

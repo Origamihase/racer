@@ -210,6 +210,21 @@ export class Studio {
   }
 
   /**
+   * Eine Durchsage, die immer kommt (STUDIO.keineGebote): sofort, vor allem anderen, nie veraltet in der
+   * Warteschlange, groß wie die Navi-Durchsage. Gibt zurück, wie lange sie dauert (s), damit der Abspann wartet.
+   */
+  announce(text) {
+    const g = this.g;
+    g.audio.tone(659.25, 0.16, 'sine', 0.05);
+    g.audio.tone(523.25, 0.24, 'sine', 0.05, 0.13);
+    let line = null;
+    const dur = g.speech.say(text, this.voice(), { priority: true, stale: Infinity, onStart: (d) => (line = g.ui.studioDurchsage(text, d + 1.5)), onDrop: () => line && (line.t = 0) });
+    this.last = g.t;
+    this.until = g.t + dur + 0.8;
+    return dur;
+  }
+
+  /**
    * Die Stimme des nächsten Studio-Satzes: abwechselnd die Frau (sprachstudio) und der Mann (sprachstudioM) – so hört
    * man beide (speech.js studioVoices). „Wir sind live.“ zu Beginn (scenes/start.js) spricht die Frau, danach der Mann.
    */

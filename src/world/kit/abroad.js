@@ -21,7 +21,7 @@ function around(b, cx, cz, w, d, fn, which = 'frkl') {
 }
 
 export function registerAbroad(T) {
-  const { landmark, loft, prism, spire, bands, slots, chamfer, rrect, ngon, circle, terrain, gridLines, mottle, dial, galleryMill, millSails, gothicSpire, pinnacle, lancet, merlons, castleHouse, roundTower, antenna } = T;
+  const { landmark, loft, prism, spire, bands, slots, chamfer, rrect, ngon, circle, terrain, gridLines, mottle, dial, galleryMill, millSails, gothicSpire, pinnacle, lancet, merlons, antenna } = T;
 
   // ===========================================================================================================
   // Gittertürme: Eiffelturm und Tokio-Turm teilen sich die Beine
@@ -1065,7 +1065,7 @@ export function registerAbroad(T) {
   });
 
   landmark('chicagoSkyline', { places: ['Chicago', 'Detroit', 'Seattle', 'Portland', 'Monterrey', 'Vancouver'], slot: 'skyline', far: true, title: 'Skyline' }, (b) => {
-    const { F, G, W } = b;
+    const { F, W } = b;
     const near = !b.lod;
     const C = USA;
     W.poolRect(0, 0.12, -22, 260, 44, C.water, { rings: 0.05 });
@@ -1671,7 +1671,7 @@ export function registerAbroad(T) {
     });
   }
   landmark('sagrada', { places: ['Barcelona'], slot: 'skyline', far: true, title: 'Basilika mit Turmspitzen' }, (b) => {
-    const { F, G } = b;
+    const { F } = b;
     const near = !b.lod;
     const C = SAG;
     F.box(0, 0, -40, 100, 0.12, 80, C.plaza, { skip: 'b' });
@@ -1906,7 +1906,7 @@ export function registerAbroad(T) {
     F.box(0, y - 0.6, d / 2, w + 1.2, 0.6, d + 1.4, HEL.step);
   }
   landmark('helsinkiDom', { places: ['Helsinki'], slot: 'skyline', far: true, title: 'Weiße Kathedrale' }, (b) => {
-    const { F, G } = b;
+    const { F } = b;
     const near = !b.lod;
     const C = HEL;
     F.box(0, 0, -45, 80, 0.12, 90, C.plaza, { skip: 'b' });

@@ -183,6 +183,7 @@ export class SpurWetterPart {
       this.stats.twitches++;
       if (this.running) {
         if (chance(0.5)) this.later(1, () => this.chat(pick(CHAT.wiperPhantom)));
+        // eslint-disable-next-line no-dupe-else-if -- zweiter Wurf: halb Chat, sonst in der Hälfte der Fälle OMI
         else if (chance(0.5)) this.say(BOARD.wiperPhantom, 'think', { priority: false });
       }
     } else if (type === 'stand' || type === 'stuck') {

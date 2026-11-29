@@ -1,6 +1,16 @@
 // Spielstand im Browser (localStorage). Alles in try/catch, falls Speicher gesperrt ist.
 import { cleanStamm } from './game/stamm.js';
 const KEY = 'mini-adam-tesla-navi-v1';
+/** Schlüssel des Spielstands (main.js hört auf Änderungen aus anderen Tabs). */
+export const SAVE_KEY = KEY;
+/**
+ * Zwei Tabs (Audit 3, Befund 7): Jeder Zwischenstand trägt die Kennung seines Tabs (tab) und seine Zeit (at, ms). Ist er
+ * jünger als PENDING_LIVE_MS, läuft der Stream in jenem Tab noch – dann bucht ihn kein anderer Tab beim Start
+ * (livePending), und eine Abrechnung in einem anderen Tab lässt ihn stehen (settleStream). Der Zwischenstand kommt alle
+ * 15 Sekunden neu (der erste gleich nach dem Losfahren), mit dem Beginn seines Streams (since, ms): Startet ein Tab
+ * einen Stream, endet der ältere in einem anderen Tab, nie der neuere.
+ */
+export const PENDING_LIVE_MS = 45000;
 
 export const DEFAULT_SAVE = {
   wallet: 0,
@@ -110,7 +120,16 @@ export function cleanStream(raw) {
     peakViewers: Math.max(0, num(raw.peakViewers)),
     naviReached: Math.max(0, Math.round(num(raw.naviReached))),
     crashes: Math.max(0, Math.round(num(raw.crashes))),
+    ...(typeof raw.tab === 'string' && raw.tab.length <= 24 ? { tab: raw.tab } : {}),
+    ...(Number.isFinite(raw.at) ? { at: raw.at } : {}),
+    ...(Number.isFinite(raw.since) ? { since: raw.since } : {}),
   };
+}
+
+/** Steht ein Zwischenstand eines anderen Tabs da, der noch läuft (jünger als PENDING_LIVE_MS)? */
+export function livePending(save, tab, now = Date.now()) {
+  const p = save.pending;
+  return !!(p && p.tab && p.tab !== tab && Number.isFinite(p.at) && now - p.at < PENDING_LIVE_MS);
 }
 const cleanNote = (raw) => (raw && typeof raw === 'object' && Number.isFinite(raw.money) && Number.isFinite(raw.distance) ? { money: raw.money, distance: raw.distance } : null);
 
@@ -123,7 +142,9 @@ const cleanNote = (raw) => (raw && typeof raw === 'object' && Number.isFinite(ra
  */
 export function settleStream(save, r) {
   const s = cleanStream(r);
-  save.pending = null;
+  // (der Zwischenstand eines anderen Tabs bleibt stehen: Sein Stream läuft noch, oder ihn bucht der nächste Start)
+  const p = save.pending;
+  if (!(p && p.tab && r && p.tab !== r.tab)) save.pending = null;
   if (!s) return { newRecord: false, best: save.best.reise || 0 };
   const best = save.best.reise || 0;
   const newRecord = s.distance > best && s.distance > 50;

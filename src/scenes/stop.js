@@ -1,12 +1,10 @@
 // Ladestopp im Park: Einparken, Laden, Ausparken mit eigener Kamera – aus main.js gelöst. Was er vom Spiel braucht,
 // holt er über den Szenen-Kontext m (scenes/context.js).
 import { CHARGE, DOCK, ROLL_T, SCENE, STOP, groundAt, rollPose } from '../world/xxl/charge.js';
-import { Cockpit } from '../cockpit/cockpit.js';
-import { Game } from '../game/game.js';
 import { POPPING_AT, POPPING_YAW, buildPopping, windowAim } from '../world/xxl/popping.js';
 import * as THREE from 'three';
 import { clamp, smoothstep } from '../util.js';
-import { CHARGE_KEYS, chargeM, chargePose } from './start.js';
+import { CHARGE_KEYS, chargeM } from './start.js';
 import { m } from './context.js';
 
 // --- Ladestopp im Park (world/xxl/charge.js STOP, Akku.start) -------------------------------------------------

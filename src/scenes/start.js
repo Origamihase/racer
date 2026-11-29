@@ -1,8 +1,5 @@
 // Startszene der Reise am Supercharger: Stecker, Ausparken, Kamera, „Wir sind live.“ – aus main.js gelöst. Was sie vom
 // Spiel braucht (Wagen, Kamera, Spielzustand, Ton), holt sie über den Szenen-Kontext m (scenes/context.js).
-import { Cockpit } from '../cockpit/cockpit.js';
-import { Facecam } from '../cockpit/facecam.js';
-import { Game } from '../game/game.js';
 import { PARTYPEOPLE } from '../data.js';
 import { ROLL_T, SCENE, groundAt, rollPose } from '../world/xxl/charge.js';
 import * as THREE from 'three';

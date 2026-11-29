@@ -426,7 +426,9 @@ export class Economy {
     }
     const S = this.sammel;
     if (S) {
-      C.sammel -= dt * pace;
+      // (für den Streamabbruch zahlen nur Trolle und Unzufriedene, im Chat und im Lurk: je besser die Laune, desto
+      // seltener – bei bester Laune ein Siebtel so oft wie sonst, im Keller anderthalbmal so oft; grumpyPace)
+      C.sammel -= dt * pace * (S.grumpy ? this.grumpyPace() : 1);
       if (C.sammel <= 0) {
         C.sammel = this.rand(...EVERY.sammel);
         const amount = this.pick(SAMMEL_VALUES);
@@ -766,10 +768,15 @@ export class Economy {
 
   // --- Sammelaktion -------------------------------------------------------------------
   /** Aktions-Bot Claudia eröffnet eine Sammelaktion; die Beiträge kommen dann über update(). */
-  startSammel() {
-    this.sammel = { goal: this.pick(SAMMEL_GOALS), sum: 0 };
+  startSammel({ goal = this.pick(SAMMEL_GOALS), grumpy = false } = {}) {
+    this.sammel = { goal, sum: 0, grumpy };
     this.clock.sammel = this.rand(4, 9);
     return this.sammel.goal;
+  }
+
+  /** Wie oft Trolle und Unzufriedene in eine Sammlung zahlen (der Streamabbruch), gegen die übrigen Sammlungen. */
+  grumpyPace() {
+    return 0.15 + 1.35 * (1 - this.#mood);
   }
 
   // --- Challenges ---------------------------------------------------------------------

@@ -9,6 +9,7 @@ import {
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
 import { Player } from './player.js';
+import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
 import { WorldNavi } from './navi.js';
 import { Economy, BONTANA } from './economy.js';
@@ -80,7 +81,7 @@ export class Game {
     this.waves = new WaveRule();
     // die Running Gags aus dem Stream des Eigentümers (gags.js): mit eigenem Zufall, damit der Stream sonst gleich verläuft
     this.gags = new StreamGags(this);
-    // die Memes aus Wiki, Medien und Podcast (memes.js): ebenso mit eigenem Zufall; Glücksrad und Streamabbruch nur im
+    // die Memes aus Wiki, Medien und Podcast (memes.js): ebenso mit eigenem Zufall; Glücksrad, Knöllchen und Co. nur im
     // Spiel selbst (main.js setzt memes.live)
     this.memes = new Memes(this);
     // die Stammzuschauer mit Gedächtnis (stamm.js): eigener Zufall, ihr Gedächtnis steht im Spielstand (save.stamm)
@@ -154,6 +155,14 @@ export class Game {
     // der Streckenrekord aller Streams, sagt es das einmal
     const memo = startMemory(save);
     this.later(MEMORY_AT, () => this.studio.remember(memo));
+    // die Sammlung (data-sammlung.js): Einmal je Stream schreibt jemand etwas zu einem Stück, das schon in der Vitrine
+    // steht – stehen Kaktus und Papagei beide darin, unterhalten sie sich
+    const mine = SAMMLUNG.filter((x) => up[x.id]);
+    if (mine.length) {
+      const paar = SAMMLUNG_PAAR.ids.every((id) => up[id]);
+      const lines = paar && chance(0.4) ? SAMMLUNG_PAAR.chat : pick(mine).chat;
+      this.later(rand(SAMMLUNG_CHAT.from, SAMMLUNG_CHAT.to), () => this.chat(this.chatLine(lines)));
+    }
     this.rekordSaid = !((save.best?.reise || 0) >= GEDAECHTNIS.rekordKm * 1000);
     this.route = new RouteLog();
     this.travel = null; // Fahrt, Stelle und Kilometerzähler beim letzten Schritt (travelStep)
@@ -882,7 +891,7 @@ export class Game {
     this.speech.stopAll();
     if (reason === 'akku') this.say('Akku leer. Die Stream-Technik verabschiedet sich.', 'sleep');
     else if (reason === 'werkstatt') this.say('Bitte einen Werkstatttermin vereinbaren.', 'dizzy');
-    else if (reason === 'stream') this.say('Keine Gebote mehr. Der Stream ist zu Ende. Gute Nacht!', 'sleep');
+    else if (reason === 'stream') this.say('Gute Nacht, Chat!', 'sleep');
     if (reason !== 'quit') this.onMood(reason === 'werkstatt' ? 'ouch' : 'sleepy', 1);
   }
 

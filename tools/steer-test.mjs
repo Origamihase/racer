@@ -5,7 +5,7 @@
 //
 //   node tools/steer-test.mjs [--verbose]
 import { Player, KMH, BRAKES } from '../src/game/player.js';
-import { STEER, TIP, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams } from '../src/game/steering.js';
+import { STEER, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams } from '../src/game/steering.js';
 import { SteerKeys, stickCurve } from '../src/input.js';
 import { dragToAnalog, swipeDir, TOUCH_DEAD } from '../src/ui/touch-model.js';
 import { Damage, ZONES, damageLine } from '../src/game/damage.js';

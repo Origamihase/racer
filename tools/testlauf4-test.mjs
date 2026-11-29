@@ -717,7 +717,6 @@ console.log('8. Gegenverkehr:');
   let t = 0;
   // (45 min: so viele Entgegenkommende, dass auch Transporter und Wohnmobile dabei sind)
   for (let i = 0; i < (45 * 60) / DT; i++) {
-    const sec = trip.section;
     const prof = trip.profile();
     P.speed = prof.limit > 0 ? prof.limit / 3.6 : 130 / 3.6;
     P.s += P.speed * DT;

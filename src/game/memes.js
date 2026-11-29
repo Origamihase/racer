@@ -37,8 +37,15 @@ export const RAD = { first: 420, every: [600, 1080], minBid: 20, drive: 90, shar
  */
 export const WALTE_RULE = { chance: 0.35, ask: 2.5, reward: [2, 6] };
 
-/** Streamabbruch (ABBRUCH): frühestens after Sekunden Stream, je Prüfung (alle check Sekunden) mit chance. */
-export const ABBRUCH_RULE = { after: 7200, check: 600, chance: 0.25 };
+/**
+ * Streamabbruch (ABBRUCH): frühestens after Sekunden Stream, je Prüfung (alle check Sekunden) mit chance, aber nur,
+ * wenn die Laune im Chat wirklich schlecht ist (Stufe der Ökonomie höchstens level, also ganz unten); höchstens einmal
+ * je Stream, mit dem Sammelziel goal (die anderen Sammelaktionen: 20 bis 50 €). Besitzer, 29.11.2026: „extrem teuer“,
+ * „soo selten“ und „Die Laune muss wirklich schlecht sein. Mittlere Laune sollte den Stream nicht oder nur sehr viel
+ * seltener abbrechen.“ Bei mittlerer und guter Laune startet er nie; in den simulierten Streams kommt er bei Trödlern
+ * mit Dauerfrust ab und zu, bei zügigen und mittleren Fahrern gar nicht.
+ */
+export const ABBRUCH_RULE = { after: 7200, check: 600, chance: 0.05, level: 0, goal: 400 };
 
 /** Knöllchen am Ladepark (KNOELLCHEN): nach so vielen Ladestopps je mit chance, höchstens einmal je Stream. */
 export const KNOELLCHEN_RULE = { chance: 0.3 };
@@ -61,7 +68,7 @@ export class Memes {
   constructor(game) {
     this.g = game;
     this.on = true;
-    // Was in Gebote, Geld, Stimmen und Ende eingreift (Glücksrad, Streamabbruch, Knöllchen, Lachen und Wischwasser in
+    // Was in Gebote, Geld und Stimmen eingreift (Glücksrad, Knöllchen, Lachen und Wischwasser in
     // Studio und OMI), läuft nur im Spiel selbst (main.js setzt live) – in den Prüfständen mit festem Zufall schreiben
     // die Memes nur in den Chat, und der Stream verläuft Zeile für Zeile wie ohne sie
     this.live = false;
@@ -95,7 +102,7 @@ export class Memes {
     this.ampelT = 0;
     this.tvAuftritte = 0;
     this.seenProps = new Set();
-    // Streamabbruch: nächste Prüfung, läuft er gerade?
+    // Streamabbruch: nächste Prüfung, schon gestartet? (höchstens einmal je Stream)
     this.abbruchT = ABBRUCH_RULE.after;
     this.abbruch = false;
     this.knoellchen = 0;
@@ -106,6 +113,16 @@ export class Memes {
     this.inselradio = false;
     // das Knöllchen vom letzten Stream: weg (sein Abnehmen nach 30 s stand in der Warteschlange, die der Start leert)
     this.g?.cockpit?.setTicket?.(false);
+  }
+
+  // --- Streamabbruch ----------------------------------------------------------------------------------------------
+  updateAbbruch() {
+    const g = this.g;
+    if (!this.live || this.abbruch || g.t < this.abbruchT || g.sammel || this.scene()) return;
+    this.abbruchT = g.t + ABBRUCH_RULE.check;
+    // (erst die Laune, dann der Würfel: Bei guter Laune bleibt der Zufall der Memes, wie er war)
+    if (g.eco.level > ABBRUCH_RULE.level || !this.chance(ABBRUCH_RULE.chance)) return;
+    if (g.startAbbruch?.()) this.abbruch = true;
   }
 
   /** Was Abrechnung und Abspann wissen (Game.end): Trier erreicht?, Glücksräder, Fernsehauftritte, Walte, Zooms. */
@@ -524,15 +541,6 @@ export class Memes {
     this.g.wheelTarget(r.name, r.win);
     const text = fillTemplate(this.pick(GLUECKSRAD.danach), { ort: r.win.name });
     this.g.later(1.6, () => this.say(text));
-  }
-
-  // --- Streamabbruch ----------------------------------------------------------------------------------------------
-  updateAbbruch() {
-    const g = this.g;
-    if (!this.live || this.abbruch || g.t < this.abbruchT || g.sammel || this.scene()) return;
-    this.abbruchT = g.t + ABBRUCH_RULE.check;
-    if (!this.chance(ABBRUCH_RULE.chance)) return;
-    if (g.startAbbruch?.()) this.abbruch = true;
   }
 }
 

@@ -17,7 +17,6 @@ import { Game } from '../src/game/game.js';
 import { Trip } from '../src/game/trip.js';
 import { NavModel } from '../src/map/navroute.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
-import { J } from '../src/game/trip.js';
 
 const DT = 1 / 30;
 let fails = 0;
@@ -291,7 +290,7 @@ function back(g, sec, each) {
     const n = Math.round(6 / DT);
     for (let i = 0; i < n; i++) {
       g2.p.battery = 100;
-      g2.p.update(DT, { steer: 0, throttle: 0, brake: 1 }, { reverse: true && !g2.game.halt && !g2.game.tv });
+      g2.p.update(DT, { steer: 0, throttle: 0, brake: 1 }, { reverse: !g2.game.halt && !g2.game.tv });
       if (g2.p.gear === 'R') r = true;
     }
     ok(!r, `R während ${key}`);

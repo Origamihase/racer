@@ -5,13 +5,13 @@
 // Stück, jedes mit Fernfassung (b.lod). Maße nach Wikipedia und Fotos, meist im Maßstab 0,85 wie die übrigen Stücke.
 // Kirchen und Denkmäler erscheinen neutral und respektvoll als Architektur; keine Marken, keine Logos.
 // landmarks.js reicht seine Werkzeuge herein (registerHeimat), damit alle Dateien dieselben Bausteine teilen.
-import { PAL, mix } from './citycore.js';
+import { mix } from './citycore.js';
 import { arch, onion, dome } from './town.js';
 
 const TAU = Math.PI * 2;
 
 export function registerHeimat(T) {
-  const { landmark, loft, prism, spire, chamfer, rrect, ngon, circle, lancet, flatArch, goldDial, baroqueHelm, voluteGable, roundTower, terrain, gridLines } = T;
+  const { landmark, loft, prism, spire, chamfer, ngon, lancet, flatArch, goldDial, baroqueHelm, roundTower } = T;
 
   /** Rechteckfenster mit Steinrahmen (G) in der Wandebene z = 0: x Mitte, y Unterkante; o.ped: Dreiecksgiebel darüber. */
   function stoneWin(b, x, y, w, h, frame, pane, o = {}) {
@@ -1227,7 +1227,7 @@ export function registerHeimat(T) {
     // Hauptturm hinten (quadratisch, hoch) und schlanker Treppenturm
     F.box(-26, y0, z0 - 6, 7, 40, 7, C.wall, { g: [0.88, 1.03] });
     spire(F, chamfer(7.6, 7.6, 0, -26, z0 - 6), y0 + 40, y0 + 52, C.slate, { ax: -26, az: z0 - 6 });
-    for (const [x, z, r, h, hh] of [[1.5, z0 + 7, 2.4, 40, 12], [-18, z0 + 9, 2.0, 32, 10], [-2, z0 - 16, 2.6, 36, 11], [12, z0 + 2, 1.7, 26, 8]]) {
+    for (const [x, z, r, h] of [[1.5, z0 + 7, 2.4, 40, 12], [-18, z0 + 9, 2.0, 32, 10], [-2, z0 - 16, 2.6, 36, 11], [12, z0 + 2, 1.7, 26, 8]]) {
       roundTower(b, x, y0, z, r, h, C.wall, C.slate);
       F.ball(x, y0 + h + r * 1.9 + 0.2, z, 0.3, C.gold, { ws: 6, hs: 3 });
       if (near) for (const yy of [h * 0.5, h * 0.75]) b.at(x, 0, z + r, 0, () => flatArch(b, 0, y0 + yy, 0.8, 1.8, null, C.pane));

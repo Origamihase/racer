@@ -1,6 +1,7 @@
 // Alle Texte, Insider und Spieldaten an einem Ort.
 // Quellen der Insider: SkylineTV LIVE Wiki (siehe INSIDER.md im Repo).
 import { pick, randInt, chance, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
+import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 
 // Der Name des Spiels ist „Mini Adam – Navi ferngesteuert BrunnenTV XXL“ (GAME_NAME: Über das Spiel, Seitentitel und
 // README sagen es so). Auf dem Titelbildschirm steht er unter dem großen „Mini Adam“: GAME_SUBTITLE, dahinter GAME_XXL
@@ -691,7 +692,7 @@ export const CHAT = {
   // der Chat will einen Gruß – kurz danach winkt Mini Adam (game/wave.js, Anlass „chat“)
   winkMal: ['Wink mal! 👋', 'Mini Adam, wink mal!', 'Einmal winken bitte! 👋', 'Wink mal in die Kamera!'],
   nearMiss: ['WAS WAR DAS 😱', 'Knapp!!!', 'Millimeterarbeit', 'CLIP!', 'Clip it!', 'Puh…', 'Mutig!', 'Zentimeter! 📏',
-    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Der hat nicht mal geblinkt 😅', 'Herzinfarkt-TV 😂', 'Präzise wie ein Uhrwerk ⏱️',
+    'Wie auf Schienen 🚄', 'Saubere Lücke!', 'Durch! 👌', 'Der hat nicht mal geblinkt 😅', 'Präzise wie ein Uhrwerk ⏱️',
     'Ich hab die Luft angehalten', 'Mini Adam fädelt ein wie Oma die Nadel 🪡', 'Das Plüsch hat Nerven aus Stahl'],
   // mehrere haarscharfe Manöver kurz hintereinander (Game.onNearMiss, MANOEUVRE): der Chat rastet aus
   nearMissSerie: ['Der ist heute nicht zu bremsen 🔥', 'Slalom-Weltmeister! 🏆', 'CLIP IT, CLIP IT, CLIP IT 🎬',
@@ -887,6 +888,9 @@ export const VOICES = {
 // 4 bester Laune), immer freundlich. Eine Ansage ist entweder ein ganzer Satz aus levels oder ein kurzer Einstieg
 // (short, nach einem Umschwung in die Mitte: turn) plus der Anlass (why), wenn die Stream-Kasse einen kennt.
 export const STUDIO = {
+  // die Durchsage, wenn nach einer Folge niemand mehr für ein Ziel bietet (Besitzer, 29.11.2026: „mindestens genauso
+  // wichtig wie die Durchsage für ein neues Gebot“): immer gesprochen, groß wie die Navi-Durchsage (studio.js announce)
+  keineGebote: 'Keine Gebote mehr. Niemand bietet für ein neues Navi-Ziel. Der Stream ist zu Ende.',
   levels: [
     [
       'Die Stimmung im Chat ist im Keller. Aber der Keller hat WLAN, alle bleiben dran.',
@@ -1481,6 +1485,8 @@ export const SHOP = [
     desc: 'Knallt bei jedem erreichten Ziel. Ein paar Schnipsel kleben danach an der Scheibe – wie 2022.',
     effect: () => 'Konfetti bei Navi-Zielen',
   },
+  // die Sammlung (data-sammlung.js): je ein Stück, Preis von damals mal tausend; der Shop zeigt sie in der Vitrine
+  ...SAMMLUNG.map((s) => ({ id: s.id, icon: s.icon, name: s.name, cat: 'Sammlung', prices: [sammlerwert(s)], desc: s.desc, effect: () => SAMMLUNG_TEXT.effect(s), sammel: s })),
 ];
 
 export const UPGRADE_LIMITS = Object.fromEntries(SHOP.map((s) => [s.id, s.prices.length]));

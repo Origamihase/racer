@@ -116,6 +116,7 @@ npm run build   # baut docs/game.js
 npm run dev     # baut bei jeder Änderung neu (mit Sourcemap)
 npm run serve   # startet einen kleinen Webserver auf Port 8080
 npm test        # alle Prüfstände, parallel (npm test -- xxl geld: nur diese)
+npm run lint    # ESLint: unbenutzte Namen, Tippfehler in Namen
 npm run smoke   # Browser-Probe: lädt docs/index.html in Chromium und fährt kurz an
 ```
 
@@ -126,8 +127,8 @@ große Datei im Repo hat es fast jedem zweiten Pull Request nach einem fremden M
 baut `npm run build` es, für GitHub Pages baut es die CI.
 
 Die CI (`.github/workflows/ci.yml`) prüft jeden Pull Request und jeden Stand von `main`: Sie baut `docs/game.js` aus
-`src/`, `src/map/data.js` und `shapes.js` müssen genau der Ausgabe von `npm run map` entsprechen, und
-`npm test` (alle Prüfstände) muss durchlaufen. Parallel dazu lädt die Browser-Probe (`npm run smoke`) das gebaute
+`src/`, `src/map/data.js` und `shapes.js` müssen genau der Ausgabe von `npm run map` entsprechen, `npm run lint`
+findet nichts, und `npm test` (alle Prüfstände) muss durchlaufen. Parallel dazu lädt die Browser-Probe (`npm run smoke`) das gebaute
 Spiel in Chromium, startet eine Fahrt, pausiert sie und simuliert einen Grafikverlust. Fällt einer der Schritte durch, nennt die CI den Befehl, der fehlt.
 Auf `main` veröffentlicht der Job „Pages“ danach genau dieses gebaute `docs/` – nur, wenn alles grün ist. Dafür steht
 unter *Settings → Pages → Build and deployment* die Source auf „GitHub Actions“.
@@ -144,7 +145,8 @@ unter *Settings → Pages → Build and deployment* die Source auf „GitHub Act
 | `src/cockpit/` | Cockpit, OMI, Mittelbildschirm mit Navi |
 | `src/fx/` | Regen, Tropfen auf der Scheibe, zuckender Wischer, Bild-Effekte |
 | `src/ui/` | HUD, Chat, Menüs, Shop, Abspann |
-| `src/data.js` | Alle Texte, Insider-Orte, Rahmen, Durchsagen und Shop-Artikel |
+| `src/data.js` | Alle Texte, Insider-Orte, Rahmen, Durchsagen und Shop-Artikel (die Sammlung in `data-sammlung.js`) |
+| `plan/` | Die bindenden Regeln, auf die Kommentare verweisen (z. B. „COMMON.md §9“: Navi und Welt passen zusammen) |
 
 Mit `?debug` in der Adresse gibt es `window.__MA` für automatisierte Tests.
 
