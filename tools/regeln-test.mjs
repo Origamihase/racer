@@ -59,6 +59,11 @@ const REGELN = [
     muster: /\beBay\b|\bHoly\b|\bJana\b|Coca-?Cola|Pepsi|McDonald|Burger King|Red Bull|Haribo/i,
   },
   {
+    name: 'Nur echte Stimmen und Parodienamen',
+    warum: 'Prüfung 30.11.: erfundene Durchsage-Stimmen, echte Namen statt Wils und ?CF, Marken in den Brunnensprüchen',
+    muster: /Turbo-Tina|Flüster-Fritz|Amtsrat Förmlich|\bNils\b|!CF\b|Ritter Sport|Mozartkugel|BahnCard|\bNemo\b|Rainer Zufall/,
+  },
+  {
     name: 'Kein „Dagegen zahlen“ beim Streamabbruch',
     warum: 'Eigentümer 29.11.: „soll nicht ins Spiel“',
     muster: /Dagegen zahlen|Gegen-?Topf/i,
@@ -101,7 +106,7 @@ for (const r of REGELN) {
 }
 
 // Gegenprobe: Jede Regel schlägt an einem Beispiel an (ein Muster mit Tippfehler fände nie etwas und bliebe grün)
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Herr Maaßen', 'bei eBay', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
 REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausser({ text: BEISPIELE[i] })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht`));
 
 console.log(failed ? `\n${failed} von ${checks} Prüfungen durchgefallen` : `Regeln der Texte: ${REGELN.length} Regeln über ${texte.length} Zeichenketten aus src/ und ${seiten.length} Seiten, ${checks} Prüfungen grün`);

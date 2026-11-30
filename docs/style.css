@@ -415,7 +415,7 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
   :root { --pk: min(13vmin, 88px, calc(7.5vh - 8px)); }
   .hud:has(.rahmen-kuerbis) .bottom-strip, .rahmen-kuerbis .rahmen-caption { right: calc(var(--pk) + 20px); max-width: calc(100vw - var(--pk) - 48px); }
 }
-.rahmen-sonnenblumen .strip { background: rgba(150, 105, 10, 0.35); }
+.rahmen-cocktail .strip { background: rgba(20, 120, 140, 0.35); }
 .boxes { position: absolute; left: 0; right: 0; bottom: 0; height: 26vh; }
 .box { position: absolute; width: 8.2%; height: 11vh; background: linear-gradient(#c49360, #a8774a); border: 2px solid #7a5530; border-radius: 3px; animation: boxdrop 0.5s ease-in backwards; }
 .box::after { content: ''; position: absolute; left: 42%; width: 16%; top: 0; bottom: 0; background: rgba(230, 210, 160, 0.7); }

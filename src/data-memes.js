@@ -49,9 +49,9 @@ export const MEME_CHAT = [
   '[bonn] Die KiBa-Schuld von 2017 ist immer noch offen!',
   // Dortmund: scharfe Currywurst, danach die Pappe ablecken, der Eimer Wasser (Dresden 2017, Berlin)
   '[dortmund] Nach der scharfen Wurst die Pappe ablecken! Der Eimer Wasser steht bereit 🌶️🪣',
-  // Köln: mit der BahnCard ins Studiopublikum von TV Total (Podcast)
+  // Köln: mit dem Zug ins Studiopublikum von TV Total (Podcast)
   '[koeln] Hier saß Adam früher im Studiopublikum von TV Total 📺',
-  '[koeln] Mit der BahnCard zur Studioaufzeichnung, das waren Zeiten 🚆',
+  '[koeln] Mit dem Zug zur Studioaufzeichnung, das waren Zeiten 🚆',
   // Konstanz 18.05.2017: Ein Reporter des Südkuriers gab dem Sprachstudio seinen Namen
   '[konstanz] In Konstanz hat das Sprachstudio seinen Namen bekommen 🎧',
   // Lübeck/Travemünde: Goldschmied wäre sein Handwerk geworden (Podcast)
@@ -247,5 +247,5 @@ export const MEGAFON_AUSLAND = {
 export const SUPERMARKT = [
   'Herr Lade Säule, bitte zur Kasse drei. Herr Lade Säule, bitte.',
   'Frau Anna Nas wird an der Information erwartet.',
-  'Herr Rainer Zufall, Ihr Einkaufswagen wartet am Ausgang.',
+  'Herr Ingo Wer, Ihre Kaugummis warten an der Kasse.',
 ];

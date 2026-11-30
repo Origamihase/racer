@@ -16,16 +16,21 @@ export const ZONE_INFO = {
   right: { name: 'Seite rechts', wo: 'rechts', teil: 'die rechte Seite', steps: ['wie neu', 'verschrammt', 'eingedellt', 'Spiegel hängt'] },
 };
 
-/** OMI und Chat: freundlich, nie über Verletzungen. {wo} („vorn“) und {teil} („der Stoßfänger vorn“) werden ersetzt. */
+/**
+ * OMI und Chat: freundlich, nie über Verletzungen. {wo} („vorn“) und {teil} („der Stoßfänger vorn“) werden ersetzt.
+ * Die Sprüche nehmen echte Stream-Rufe auf (Prüfung 30.11.2026): „Ich wusste, dass das eskaliert“ (Adam, als der
+ * Einkaufswagen kippte), „Gefahr, Gefahr – … hat die Gefahr heruntergespielt“ (Chat-Ritual), „Polizei ist informiert“
+ * (Chat), die Streamkosten-Tabelle und die linke Spur, die eine Spende kostet.
+ */
 export const DAMAGE_LINES = {
-  first: ['Kleine Delle, großes Herz. Weiter geht’s!', 'Huch! Nur eine Schramme {wo}. Ich puste mal.', 'Das war ein Küsschen, kein Unfall.'],
-  more: ['Der Tesla sammelt Andenken, jetzt auch {wo}.', 'Ich notiere: {teil} braucht später eine Umarmung.', 'Kurz durchatmen. Wir fahren ganz entspannt weiter.'],
-  last: ['Letzter Karosserie-Punkt! Ab jetzt fahren wir wie auf rohen Eiern.', 'Es dampft ein bisschen. Das ist nur die Aufregung.', 'Ganz vorsichtig jetzt, sonst ruft die Werkstatt an.'],
+  first: ['Ich wusste, dass das eskaliert! Nur eine Schramme {wo}.', 'Gefahr, Gefahr! Mini Adam hat die Gefahr heruntergespielt.', 'Kurz gerempelt, {teil} ist verschrammt. Weiter geht’s!'],
+  more: ['Der Tesla sammelt Andenken, jetzt auch {wo}.', 'Ich notiere: {teil} kommt auf die Werkstatt-Rechnung.', 'Kurz durchatmen. Wir fahren ganz entspannt weiter.'],
+  last: ['Letzter Karosserie-Punkt! Ab jetzt fahren wir wie auf rohen Eiern.', 'Polizei ist informiert, sagt der Chat. Ganz vorsichtig jetzt!', 'Ganz vorsichtig jetzt, sonst ruft die Werkstatt an.'],
   // frontal in den Gegenverkehr (Game.onCrash, ev.headOn)
-  frontal: ['Uff! Frontal in den Gegenverkehr. Ab jetzt bleiben wir schön rechts.', 'Stoßstange an Stoßstange! Das wird eine teure Werkstatt.', 'Die Gegenspur gehört dem Gegenverkehr. Ich notiere: {teil} braucht eine Umarmung.'],
-  repair: ['Pflaster drauf, schon viel besser!', 'Repariert! Die Stelle bekommt ein hübsches Pflaster.', 'Einmal Klebeband, einmal Liebe: geht wieder.'],
-  scrape: ['Kratz, kratz – die Leitplanke wollte kuscheln.', 'Neue Zierlinie {wo}. Ganz modern.'],
-  understeer: ['Huch, die Kurve war schneller als wir. Kurz vom Strom!', 'Die Reifen singen! Etwas langsamer, dann klappt die Kurve.', 'Uiii, wir schieben nach außen. Bremsen hilft!'],
+  frontal: ['Uff! Frontal in den Gegenverkehr. Ab jetzt bleiben wir schön rechts.', 'Stoßstange an Stoßstange! Das wird eine teure Werkstatt.', 'Die Gegenspur gehört dem Gegenverkehr. Ich notiere: {teil} kommt auf die Rechnung.'],
+  repair: ['Pflaster drauf, schon viel besser!', 'Repariert! Die Stelle bekommt ein hübsches Pflaster.', 'Geht wieder! Der Betrag kommt in die Streamkosten-Tabelle.'],
+  scrape: ['Leitplanke {wo} gestreift. Ich wusste, dass das eskaliert!', 'Schramme {wo}. Kommt auf die Werkstatt-Rechnung.'],
+  understeer: ['Huch, die Kurve war schneller als wir. Kurz vom Strom!', 'Gefahr, Gefahr! Etwas langsamer, dann klappt die Kurve.', 'Uiii, wir schieben nach außen. Bremsen hilft!'],
 };
 
 const clampStep = (v) => Math.max(0, Math.min(3, v));

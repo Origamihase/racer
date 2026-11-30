@@ -55,7 +55,7 @@ export const FIGUR = {
   },
   ritter: {
     mega: ['Edler Ritter, hier ist BrunnenTV!', 'Rüstung glänzt, Wasser plätschert!', 'Hallo Herr Ritter! Schönes Schwert!'],
-    chat: ['Ritter am Brunnen ⚔️', 'Der bewacht den Brunnen 🛡️', 'Rost am Ritter? Nein, Patina!', 'Ritter Sport? 😂'],
+    chat: ['Ritter am Brunnen ⚔️', 'Der bewacht den Brunnen 🛡️', 'Rost am Ritter? Nein, Patina!', 'Stein in den Brunnen werfen! 🪨'],
     omi: ['Der Ritter bewacht den Brunnen. Seit Jahrhunderten keinen einzigen Diebstahl.', 'Ich habe die Rüstung geprüft. Sie ist wasserdicht, im Gegensatz zum Becken.'],
   },
   fischer: {
@@ -95,7 +95,7 @@ export const FIGUR = {
   },
   engel: {
     mega: ['Hallo, kleiner Engel!', 'Ein Engel am Brunnen! BrunnenTV!', 'Himmlischer Brunnen hier!'],
-    chat: ['Engelchen 😇', 'Himmlisch schön ✨', 'Der Engel passt auf uns auf 😇', 'So ein süßer Engel ❤'],
+    chat: ['Engelchen 😇', 'Himmlisch schön ✨', 'So ein süßer Engel ❤'],
     omi: ['Ein Engel wacht über dem Becken. Seitdem ist hier nichts mehr übergelaufen.', 'Himmlisches Wasser. Mein Messwert für Schönheit ist gerade nach oben gegangen.'],
   },
   madonna: {
@@ -150,7 +150,7 @@ export const FIGUR = {
   },
   fisch: {
     mega: ['Blubb blubb! Hier ist BrunnenTV!', 'Hallo, lieber Fisch!', 'Ein Fisch, der Wasser speit! Toll!'],
-    chat: ['Blubb 🐟', 'Der Fisch spuckt Wasser 😂🐟', 'Fischbrunnen ❤', 'Nemo?? 🐠'],
+    chat: ['Blubb 🐟', 'Der Fisch spuckt Wasser 😂🐟', 'Fischbrunnen ❤', 'Fischbrötchen wann? 🐟🥖'],
     omi: ['Der Fisch speit Wasser ins Becken. Er hat sich die Arbeit gut ausgesucht.', 'Ein Fisch am Brunnen. Endlich hat er genug Wasser.'],
   },
   storch: {
@@ -236,7 +236,7 @@ export const ECHT = {
   },
   Wien: {
     mega: ['Servus Wien! Hier ist BrunnenTV!', 'Hochstrahlbrunnen, servus!'],
-    chat: ['Servus! 🇦🇹', 'Wiener Brunnen-Schmäh 😂', 'Melange und Brunnen ☕⛲'],
+    chat: ['Servus! 🇦🇹', 'Wir sammeln die tragikomischsten Brunnen 😂', 'Wien hat schöne Brunnen ⛲'],
     omi: ['Der Hochstrahlbrunnen leuchtet abends bunt. Am Tag reicht ihm das Wasser.'],
     fakt: 'Abends wird der Hochstrahlbrunnen in Wien bunt beleuchtet 🌈',
   },
@@ -254,9 +254,9 @@ export const ECHT = {
   },
   Chicago: {
     mega: ['Hello Chicago! BrunnenTV!', 'Buckingham, hier ist BrunnenTV!'],
-    chat: ['Den kenn ich aus dem Fernsehen! 📺', 'Eine schrecklich nette Familie! 😂', 'Hello from Germany 🇩🇪'],
+    chat: ['Den kenn ich aus dem Fernsehen! 📺', 'Authentische Berichterstattung aus Übersee ⛲', 'Hello from Germany 🇩🇪'],
     omi: ['Diesen Brunnen kennt man aus dem Vorspann einer Fernsehserie. Jetzt auch aus BrunnenTV.'],
-    fakt: 'Der Buckingham-Brunnen war im Vorspann von „Eine schrecklich nette Familie“ 📺',
+    fakt: 'Der Buckingham-Brunnen war im Vorspann einer bekannten US-Fernsehserie 📺',
   },
   Aachen: {
     mega: ['Hallo Kaiser Karl! BrunnenTV!', 'Aachen, hier ist BrunnenTV!'],
@@ -290,7 +290,7 @@ export const ECHT = {
   },
   Mainz: {
     mega: ['Helau, Mainz! Hier ist BrunnenTV!', 'Mainzer Marktbrunnen, hallo!'],
-    chat: ['Helau! 🎭', 'Mainz bleibt Mainz 😄', 'Was für ein alter Brunnen 😍'],
+    chat: ['Helau! 🎭', 'Fastnacht am Brunnen 😄', 'Was für ein alter Brunnen 😍'],
     omi: ['Der Mainzer Marktbrunnen ist einer der ältesten Renaissancebrunnen in Deutschland.'],
     fakt: 'Der Mainzer Marktbrunnen gehört zu den ältesten Renaissancebrunnen Deutschlands ⛲',
   },
@@ -308,7 +308,7 @@ export const ECHT = {
   },
   Salzburg: {
     mega: ['Servus Salzburg! BrunnenTV!', 'Residenzbrunnen, servus!'],
-    chat: ['Servus! 🇦🇹', 'Die Pferde! 🐴😍', 'Mozartkugel wann? 🍫'],
+    chat: ['Servus! 🇦🇹', 'Die Pferde! 🐴😍', 'BrunnenTV ist ein seriöses Format 🧐'],
     omi: ['Der Residenzbrunnen ist einer der größten Barockbrunnen nördlich der Alpen.'],
     fakt: 'Der Residenzbrunnen gilt als größter Barockbrunnen nördlich der Alpen 🐴',
   },
@@ -366,6 +366,24 @@ export const FASSUNG_OMI = {
   stein: ['Die Figur ist aus Stein gehauen. Ich habe großen Respekt vor dem Steinmetz.'],
 };
 
+/**
+ * Echte Sätze aus BrunnenTV (Prüfung 30.11.2026: die Figur-Sprüche sind eigene Witze, darum kommt in jede Folge auch
+ * etwas, das wirklich so gesagt wurde): „BrunnenTV ist ein seriöses Format, die brauchen echte Brunnen“ (Bern 2022),
+ * „Schöner Brunnen. Schönes Licht.“ (Stuttgart 2017), „3, 2, 1, willkommen zu BrunnenTV“, „Jedes Mal, Leute: den
+ * BrunnenTV-Kanal anlegen!“ und „Wir sammeln die tragikomischsten Brunnen“ (Konstanz 2017), „Stein in den Brunnen
+ * werfen“ (ein SkylineTV-Klassiker, Bamberg 2017), „BrunnenTV ist immer ausgerichtet auf authentische
+ * Berichterstattung“ (Houston 2024), keine Münzen ins Wasser, „sonst steigt der Meeresspiegel“ (Rom 2022), und die
+ * Wiki-Kritik, ein Trinkbrunnen sei kein valider Brunnen (Santa Monica 2022).
+ */
+export const ECHT_SAETZE = {
+  mega: ['Drei, zwei, eins: BrunnenTV!', 'Schönes Licht! BrunnenTV!', 'Ein seriöses Format! BrunnenTV!'],
+  chat: ['BrunnenTV ist ein seriöses Format 🧐', 'Schöner Brunnen. Schönes Licht. ✨', 'Ist das ein valider Brunnen? 🤔',
+    'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Leute: Kanal anlegen! ⛲', 'Wir sammeln die tragikomischsten Brunnen 😂'],
+  omi: ['BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.',
+    'Keine Münzen ins Becken, sonst steigt der Meeresspiegel. Sagt Mini Adam.',
+    'Echtes Wasser, echter Brunnen. BrunnenTV braucht echte Brunnen.'],
+};
+
 /** Gruß mit dem Namen des Brunnens (für jeden Ort; zu lange fallen von selbst heraus). */
 export const NAME_MEGA = ['Hallo {brunnen}!', 'Achtung, {brunnen}! BrunnenTV!', '{brunnen}, du bist auf Sendung!'];
 
@@ -405,6 +423,10 @@ export function folgeTexte(at) {
     // (ein echter Brunnen hat seinen eigenen OMI-Satz; die der Figur kommen dazu)
     out.omi.push(...fig.omi);
   }
+  // (dazu immer die echten Sätze aus BrunnenTV)
+  out.mega.push(...ECHT_SAETZE.mega);
+  out.chat.push(...ECHT_SAETZE.chat);
+  out.omi.push(...ECHT_SAETZE.omi);
   if (!SPECIAL[key]) out.mega.push(...NAME_MEGA);
   const st = pass && STONES[pass.stone];
   if (st && st.hex !== null && !SPECIAL[key]) {
