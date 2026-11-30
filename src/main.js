@@ -13,6 +13,7 @@ import { setMaxAnisotropy } from './textures.js';
 import { Road } from './world/road.js';
 import { XxlWorld, ROAD_OPTS, autoTarget, autoDrive, AUTO } from './world/xxl/world.js';
 import { installDebug } from './world/xxl/debug.js';
+import { FANG_LAYER } from './world/xxl/fangboden.js';
 import { Gegenverkehr } from './world/xxl/gegenverkehr.js';
 import { camerasAlong } from './world/xxl/blitzer.js';
 import { Sky } from './world/sky.js';
@@ -146,6 +147,10 @@ const cockpitCam = new THREE.PerspectiveCamera(58, window.innerWidth / window.in
 // Seitenverhältnis wie das Innenspiegelglas (0,245 × 0,072 m), damit nichts verzerrt wird
 const rearCam = new THREE.PerspectiveCamera(21, 0.245 / 0.072, 0.6, 700);
 const photoCam = new THREE.PerspectiveCamera(24, 16 / 9, 0.2, 900);
+// den Fangboden unter den Falten enger Kurven (xxl/fangboden.js) zeichnen nur Hauptbild und Fotos, nicht die kleinen
+// Bilder von Spiegel, Rückfahrkamera und Seitenfenster
+camera.layers.enable(FANG_LAYER);
+photoCam.layers.enable(FANG_LAYER);
 
 const sky = new Sky(renderer, scene, { shadows: quality.shadows, shadowSize: quality.shadowSize });
 sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
@@ -1467,6 +1472,7 @@ function takeAlbumShot(r) {
   const P = ALBUM_PIC;
   if (!albumCam) {
     albumCam = new THREE.PerspectiveCamera(46, P.w / P.h, camera.near, camera.far);
+    albumCam.layers.enable(FANG_LAYER);
     albumCanvas = document.createElement('canvas');
     albumCanvas.width = P.w;
     albumCanvas.height = P.h;
