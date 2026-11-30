@@ -285,10 +285,14 @@ bool cwFangSeen() {
 const fangTest = (wet) => /* glsl */ `void main() {
   {
     if (!cwFangSeen()) discard;
+    // was die Welt an der Lücke selbst hat: wo der Blick ihre unterste Höhe erreicht (wie cwFangFog), sonst hier – so
+    // setzt sich durch eine feine Ritze in der Wiese Wiese fort und nicht das Wasser, das schräg dahinter läge
     vec2 q;
     float w;
     float fold;
-    if (cwFangNear(vFangL, vFangP, q, cwFangRiver, w, fold) > 1e8 || w ${wet ? '<' : '>='} 0.5) discard;
+    float y = cwFangNear(mix(vFangC.xz, vFangL, cwFangFog), mix(cameraPosition.xz, vFangP, cwFangFog), q, cwFangRiver, w, fold);
+    if (y > 1e8) y = cwFangNear(vFangL, vFangP, q, cwFangRiver, w, fold);
+    if (y > 1e8 || w ${wet ? '<' : '>='} 0.5) discard;
     cwFangUv = vec2(q.x, -q.y) / ${TILE.toFixed(1)};
   }`;
 
