@@ -5,15 +5,14 @@
 // man unter die freie Kante des oberen hindurch, und wo der untere Teil schon vorher endet, schien bisher der Himmel
 // durch: ein cremefarbener Keil im Wasser des Rheins bei St. Goar, im Feld neben anderen Kurven mit Gefälle.
 //
-// Unter jeder engen Kurve liegt deshalb ein Fangboden: ein Netz um den Mittelpunkt der engsten Stelle, tiefer als
-// alles darüber. Er deckt nichts zu (wer auf die Welt schaut, trifft immer zuerst sie) und wird nur dort gesehen, wo
-// sonst der Himmel unter der Welt durchschiene, und nur wo der Blick zu ihm eine Falte kreuzt (sonst bleibt alles, wie
-// es war). Er trägt
-// das Aussehen dessen, was an seiner Stelle liegt: Für jeden Punkt P sucht er die Stellen der Welt vor der Biegung,
-// die die Biegung nach P bringt (Urbilder: die Reihe, deren Normale durch P geht, und dort die Querlage, deren
+// Unter jeder engen Kurve liegt deshalb ein Fangboden: ein Netz um den Mittelpunkt der engsten Stelle, tiefer als alles
+// darüber. Er deckt nichts zu: Er zeichnet nur, wo die Tiefe noch leer ist (FANG_FAR), also nur dort, wo sonst der
+// Himmel unter der Welt durchschiene, und nur wo der Blick zu ihm eine Falte kreuzt (sonst bleibt alles, wie es war).
+// Er trägt das Aussehen dessen, was an seiner Stelle liegt: Für jeden Punkt P sucht er die Stellen der Welt vor der
+// Biegung, die die Biegung nach P bringt (Urbilder: die Reihe, deren Normale durch P geht, und dort die Querlage, deren
 // Stauchung P trifft), und zeigt das oberste: Wasser mit den Wellen dieses Flusses über einem Loch im Boden, sonst
-// Wiese mit der Kachel des Bodens, Wolkenschatten an der Stelle vor der Biegung. Die Biegung selbst bleibt
-// unverändert (kein Scheren, keine Stufe, die es vorher nicht gab, nichts verschwindet).
+// Wiese mit der Kachel des Bodens, Wolkenschatten an der Stelle vor der Biegung. Die Biegung selbst bleibt unverändert
+// (kein Scheren, keine Stufe, die es vorher nicht gab, nichts verschwindet).
 //
 // Rechenweg: Die Suche über alle Reihen ist teuer. Sie läuft deshalb einmal je Kurve auf der Grafikkarte in eine
 // kleine Tafel (FANG.tex² Felder um den Mittelpunkt, im Rahmen der Kurve: Ursprung im Mittelpunkt, x quer, −z längs
@@ -24,7 +23,7 @@
 // sucht dann nur noch wenige Reihen um den Hinweis.
 import * as THREE from 'three';
 import { curveTable, curveUniforms, curveAt, curve, CURVE_U0, CURVE_D0, CURVE_DS } from '../../curve.js';
-import { HOLES, LAYER } from './ground.js';
+import { HOLES, STENCIL_BACK } from './ground.js';
 import { waterOf } from '../kit/river.js';
 
 export const FANG = {
@@ -46,6 +45,8 @@ export const FANG = {
   fold: 25, // m: weiter auseinander vor der Biegung = zwei Teile der Welt übereinander (wie der Messkasten)
   reach: 1100, // m: so weit quer zu ihrer Reihe liegt Welt (der Boden ist bis 1100 m neben der Straße eben)
   near: 3, // Reihen: so weit sucht der Fragment-Shader um den Hinweis der Tafel
+  iter: 4, // Schritte je Urbild (cwFangRoot) …
+  golden: 8, // … und für die Umkehr nahe der freien Kante einer gestauchten Fläche (cwFangFind)
   // m: so hoch über der höchsten Straße seiner Reihen kann eine Lücke der Welt liegen, durch die man ihn sieht (der
   // Boden liegt auf der Höhe der Straße)
   climb: 1,
@@ -55,8 +56,22 @@ export const FANG = {
   // Falte nicht in jedem Feld erkennt (tools/fangboden-test.mjs: mit 1 und 16 Proben fehlte er in jedem zwanzigsten
   // Blick, mit 3 genügen schon 12)
   wide: 3,
-  tol: 0.5, // m: so weit darf sich der Verlauf gegen den Rahmen verschieben, bevor die Tafeln neu gerechnet werden …
-  every: 15, // … und höchstens alle so viele Bilder deswegen (die Straße nahe dem Spieler wandert ständig ein wenig)
+  // Felder: so weit verbreitert für die Prüfung je Feld des Netzes (cwFangKeep: eine Strecke aus 24 Proben statt 16 und
+  // je Bildpunkt, über ein 28 m breites Feld – verbreitert um dessen halbe Breite, den halben Abstand der Proben und
+  // eine Reserve)
+  cull: 8,
+  cullLook: 24,
+  // m: so weit darf sich der Verlauf gegen den Rahmen verschieben, bevor die Tafeln neu gerechnet werden (hinter dem
+  // Spieler: tolBack, die Tabelle wackelt dort von Bild zu Bild um einen Meter) …
+  tol: 0.5,
+  tolBack: 3,
+  // … und je Meter Abstand vom Mittelpunkt so viel mehr (dreht sich der Verlauf ein wenig gegen den Rahmen, wandern
+  // seine fernen Punkte weit, die Felder der Tafel aber nur um Bruchteile ihrer 5 m)
+  tolFar: 0.003,
+  // … gezählt nur, wo er höchstens so weit (m) neben dem Netz liegt: Das ferne Ende der Tabelle plant der Kurs noch
+  // und schiebt es um viele Meter hin und her; dessen Reihen erreichen das Netz nur mit Wiese weit neben ihrer Straße
+  margin: 120,
+  every: 15, // … und das höchstens alle so viele Bilder je Kurve, und je Bild für höchstens eine Kurve
   n: 3, // höchstens so viele zugleich
 };
 const TILE = 7; // wie der Boden (ground.js)
@@ -92,6 +107,72 @@ float cwFangWet(vec2 q, out vec2 river) {
   }
   return 0.0;
 }
+// die Reihe zwischen zwei Stützstellen (a, b; Zeile 1: a1, b1) beim Anteil t, wie cwSample in curve.js: Lage, Kurs
+// und Höhe glatt (Hermite), Krümmung und Bezugslinie geradlinig → m = (Q, Kurs, Höhe), m1 = (kappa, xref)
+void cwFangRow(vec4 a, vec4 b, vec4 a1, vec4 b1, float t, out vec4 m, out vec2 m1) {
+  float t2 = t * t;
+  float t3 = t2 * t;
+  float h00 = 2.0 * t3 - 3.0 * t2 + 1.0;
+  float h10 = (t3 - 2.0 * t2 + t) * ${CURVE_DS.toFixed(4)};
+  float h01 = 3.0 * t2 - 2.0 * t3;
+  float h11 = (t3 - t2) * ${CURVE_DS.toFixed(4)};
+  vec2 Ta = vec2(-sin(a.z), -cos(a.z));
+  vec2 Tb = vec2(-sin(b.z), -cos(b.z));
+  m.xy = h00 * a.xy + h10 * (1.0 - a1.y * a1.x) * Ta + h01 * b.xy + h11 * (1.0 - b1.y * b1.x) * Tb;
+  m.z = h00 * a.z + h10 * a1.x + h01 * b.z + h11 * b1.x;
+  m.w = h00 * a.w + h10 * a1.z + h01 * b.w + h11 * b1.z;
+  m1 = mix(a1.xy, b1.xy, t);
+}
+// g: Abstand von P zur Normalen der Reihe beim Anteil t (längs); Null, wo die Normale durch P geht
+float cwFangG(vec2 P, vec4 a, vec4 b, vec4 a1, vec4 b1, float t, out vec4 m, out vec2 m1) {
+  cwFangRow(a, b, a1, b1, t, m, m1);
+  return dot(P - m.xy, vec2(-sin(m.z), -cos(m.z)));
+}
+// die Nullstelle von g zwischen lo und hi (g dort glo und ghi, verschiedene Vorzeichen): Regula falsi (Illinois)
+float cwFangRoot(vec2 P, vec4 a, vec4 b, vec4 a1, vec4 b1, float lo, float glo, float hi, float ghi, out vec4 m, out vec2 m1) {
+  for (int i = 0; i < ${FANG.iter}; i++) {
+    float f = lo - glo * (hi - lo) / (ghi - glo);
+    float g = cwFangG(P, a, b, a1, b1, f, m, m1);
+    if ((g < 0.0) == (glo < 0.0)) {
+      lo = f;
+      glo = g;
+      ghi *= 0.5;
+    } else {
+      hi = f;
+      ghi = g;
+      glo *= 0.5;
+    }
+  }
+  float f = lo - glo * (hi - lo) / (ghi - glo);
+  cwFangG(P, a, b, a1, b1, f, m, m1);
+  return f;
+}
+// ein Urbild auf der Reihe m (Anteil f nach der Stützstelle j − 1) in die Ergebnisse von cwFangFind aufnehmen
+void cwFangPre(vec2 P, int j, float f, vec4 m, vec2 m1, float drop, inout float yMin, inout float hTop, inout vec2 q0, inout vec2 qTop, inout vec2 rTop, inout float wetTop, inout float fold) {
+  float t = dot(P - m.xy, vec2(cos(m.z), -sin(m.z)));
+  float x = t;
+  float fx = 1.0;
+  float u = (m1.y - t) * m1.x;
+  if (abs(t) >= ${FANG.reach.toFixed(1)}) return;
+  if (u > ${U0}) {
+    if (u >= 1.0) return;
+    fx = (1.0 - u) / ${U1};
+    x = m1.y - (${U0} - ${U1} * log(fx)) / m1.x;
+  }
+  vec2 q = vec2(x, -(${CURVE_D0.toFixed(1)} + (float(j - 1) + f) * ${CURVE_DS.toFixed(4)}));
+  vec2 river;
+  float wet = cwFangWet(q, river);
+  float h = m.w - wet * drop * fx;
+  if (yMin > 1e8) q0 = q;
+  fold = max(fold, distance(q, q0));
+  yMin = min(yMin, m.w);
+  if (h > hTop) {
+    hTop = h;
+    qTop = q;
+    rTop = river;
+    wetTop = wet;
+  }
+}
 float cwFangFind(vec2 P, int j0, int j1, float drop, out vec2 qTop, out vec2 rTop, out float wetTop, out float fold) {
   j0 = clamp(j0, 0, ${curveTable.n - 1});
   j1 = clamp(j1, 0, ${curveTable.n - 1});
@@ -103,44 +184,60 @@ float cwFangFind(vec2 P, int j0, int j1, float drop, out vec2 qTop, out vec2 rTo
   wetTop = 0.0;
   fold = 0.0;
   vec4 a = texelFetch(uCurve, ivec2(j0, 0), 0);
+  vec4 a1 = texelFetch(uCurve, ivec2(j0, 1), 0);
   float sa = dot(P - a.xy, vec2(-sin(a.z), -cos(a.z)));
+  float ua = (a1.y - dot(P - a.xy, vec2(cos(a.z), -sin(a.z)))) * a1.x;
   for (int j = j0 + 1; j <= j1; j++) {
     vec4 b = texelFetch(uCurve, ivec2(j, 0), 0);
+    vec4 b1 = texelFetch(uCurve, ivec2(j, 1), 0);
     float sb = dot(P - b.xy, vec2(-sin(b.z), -cos(b.z)));
+    float ub = (b1.y - dot(P - b.xy, vec2(cos(b.z), -sin(b.z)))) * b1.x;
+    vec4 m;
+    vec2 m1;
     if ((sa < 0.0) != (sb < 0.0)) {
-      float f = sa / (sa - sb);
-      vec4 m = mix(a, b, f);
-      vec4 m1 = mix(texelFetch(uCurve, ivec2(j - 1, 1), 0), texelFetch(uCurve, ivec2(j, 1), 0), f);
-      float t = dot(P - m.xy, vec2(cos(m.z), -sin(m.z)));
-      float x = t;
-      float fx = 1.0;
-      float u = (m1.y - t) * m1.x;
-      bool ok = abs(t) < ${FANG.reach.toFixed(1)};
-      if (u > ${U0}) {
-        if (u >= 1.0) ok = false;
-        else {
-          fx = (1.0 - u) / ${U1};
-          x = m1.y - (${U0} - ${U1} * log(fx)) / m1.x;
+      // die Normale einer Reihe dazwischen geht durch P (geradlinig zwischen den Reihen geschätzt läge sie weit innen,
+      // wo die Normalen zusammenlaufen, um Meter daneben: genau gesucht)
+      float f = cwFangRoot(P, a, b, a1, b1, 0.0, sa, 1.0, sb, m, m1);
+      cwFangPre(P, j, f, m, m1, drop, yMin, hTop, q0, qTop, rTop, wetTop, fold);
+    } else if (max(ua, ub) > 0.9 && min(ua, ub) < 1.1) {
+      // nahe u = 1 laufen die Normalen durch P zusammen (die freie Kante einer gestauchten Fläche): Dort kehrt g um,
+      // und zwei Normalen können durch P gehen, ohne dass es an den Reihen zu sehen wäre. Die Umkehr suchen (goldener
+      // Schnitt), wechselt g dort das Vorzeichen, je eine Nullstelle davor und danach
+      float sg = sa < 0.0 ? -1.0 : 1.0;
+      float lo = 0.0;
+      float hi = 1.0;
+      float x1 = 0.381966;
+      float x2 = 0.618034;
+      float g1 = sg * cwFangG(P, a, b, a1, b1, x1, m, m1);
+      float g2 = sg * cwFangG(P, a, b, a1, b1, x2, m, m1);
+      for (int i = 0; i < ${FANG.golden}; i++) {
+        if (g1 < g2) {
+          hi = x2;
+          x2 = x1;
+          g2 = g1;
+          x1 = lo + 0.381966 * (hi - lo);
+          g1 = sg * cwFangG(P, a, b, a1, b1, x1, m, m1);
+        } else {
+          lo = x1;
+          x1 = x2;
+          g1 = g2;
+          x2 = lo + 0.618034 * (hi - lo);
+          g2 = sg * cwFangG(P, a, b, a1, b1, x2, m, m1);
         }
       }
-      if (ok) {
-        vec2 q = vec2(x, -(${CURVE_D0.toFixed(1)} + (float(j - 1) + f) * ${CURVE_DS.toFixed(4)}));
-        vec2 river;
-        float wet = cwFangWet(q, river);
-        float h = m.w - wet * drop * fx;
-        if (yMin > 1e8) q0 = q;
-        fold = max(fold, distance(q, q0));
-        yMin = min(yMin, m.w);
-        if (h > hTop) {
-          hTop = h;
-          qTop = q;
-          rTop = river;
-          wetTop = wet;
-        }
+      float fm = g1 < g2 ? x1 : x2;
+      float gm = sg * min(g1, g2);
+      if ((gm < 0.0) != (sa < 0.0)) {
+        float f = cwFangRoot(P, a, b, a1, b1, 0.0, sa, fm, gm, m, m1);
+        cwFangPre(P, j, f, m, m1, drop, yMin, hTop, q0, qTop, rTop, wetTop, fold);
+        f = cwFangRoot(P, a, b, a1, b1, fm, gm, 1.0, sb, m, m1);
+        cwFangPre(P, j, f, m, m1, drop, yMin, hTop, q0, qTop, rTop, wetTop, fold);
       }
     }
     a = b;
+    a1 = b1;
     sa = sb;
+    ua = ub;
   }
   return yMin;
 }
@@ -194,17 +291,23 @@ void main() {
   gl_FragColor = vec4(y, 0.0, 0.0, 0.0);
 }
 `;
-// dritte Tafel: Falte im Feld oder bis FANG.wide Felder daneben
+// dritte Tafel: Falte im Feld oder bis FANG.wide Felder daneben (x; für cwFangSeen), bis FANG.cull Felder daneben (y; für
+// cwFangKeep)
 const FOLD_FRAG = /* glsl */ `
 uniform sampler2D uTab;
 varying vec2 vL;
 void main() {
   ivec2 v = ivec2(floor(gl_FragCoord.xy));
   float f = 0.0;
-  for (int dj = -${FANG.wide}; dj <= ${FANG.wide}; dj++) {
-    for (int di = -${FANG.wide}; di <= ${FANG.wide}; di++) f = max(f, texelFetch(uTab, clamp(v + ivec2(di, dj), ivec2(0), ivec2(${FANG.tex - 1})), 0).z);
+  float g = 0.0;
+  for (int dj = -${FANG.cull}; dj <= ${FANG.cull}; dj++) {
+    for (int di = -${FANG.cull}; di <= ${FANG.cull}; di++) {
+      float t = texelFetch(uTab, clamp(v + ivec2(di, dj), ivec2(0), ivec2(${FANG.tex - 1})), 0).z;
+      g = max(g, t);
+      if (abs(di) <= ${FANG.wide} && abs(dj) <= ${FANG.wide}) f = max(f, t);
+    }
   }
-  gl_FragColor = vec4(f, 0.0, 0.0, 0.0);
+  gl_FragColor = vec4(f, g, 0.0, 0.0);
 }
 `;
 
@@ -235,6 +338,26 @@ varying vec2 vFangL;
 varying vec2 vFangP;
 varying float vFangY;
 varying vec3 vFangC;
+attribute vec2 aFangCell;
+float cwFangKeep = 1.0;
+// Höhe des Netzes am Punkt v (zweite Tafel) im Rahmen
+float cwFangY(ivec2 v) {
+  float m = texelFetch(uFangMin, clamp(v, ivec2(0), ivec2(${FANG.cells})), 0).x;
+  return (m > ${(NONE / 2).toFixed(1)} ? uFangS.w : m) - uFangS.z;
+}
+// Kann man irgendwo in diesem Feld des Netzes (Mitte L, Höhen y0 … y1) den Fangboden durch eine Falte sehen? Wie
+// cwFangSeen, aber für alle Punkte des Felds zugleich: von der Mitte aus bis dorthin, wo der Blick von der tiefsten Stelle
+// die höchste Lücke erreicht, in der breiter verbreiterten Faltentafel (y). Sonst fällt das ganze Feld weg, bevor es ein
+// Bildpunkt wird – so kostet er abseits der Falten fast nichts, auch wo die Grafikkarte verdeckte Bildpunkte nicht
+// vorher verwirft.
+float cwFangCull(vec2 L, float y0, vec3 C) {
+  if (C.y <= y0 + 0.25) return 0.0;
+  float hi = min(uFangTop, C.y);
+  vec2 B = mix(C.xz, L, (C.y - hi) / (C.y - y0));
+  float f = 0.0;
+  for (int i = 0; i <= ${FANG.cullLook}; i++) f = max(f, texelFetch(uFangFold, cwFangCell(mix(L, B, float(i) / ${FANG.cullLook.toFixed(1)})), 0).y);
+  return f;
+}
 vec4 cwFang(inout vec4 w, inout vec3 n) {
   vFangL = vec2(position.x, -position.z);
   ivec2 v = clamp(ivec2(floor((vFangL / ${R} * 0.5 + 0.5) * ${FANG.cells.toFixed(1)} + 0.5)), ivec2(0), ivec2(${FANG.cells}));
@@ -243,6 +366,11 @@ vec4 cwFang(inout vec4 w, inout vec3 n) {
   vFangY = y;
   vec3 c = transpose(mat3(modelMatrix)) * (cameraPosition - modelMatrix[3].xyz);
   vFangC = vec3(c.x, c.y, -c.z);
+  // das Feld dieses Punkts: alle seine Ecken entscheiden gleich (eigene Ecken je Feld, aFangCell: seine Mitte)
+  vec2 Lc = vec2(aFangCell.x, -aFangCell.y);
+  ivec2 v0 = ivec2(floor((Lc / ${R} * 0.5 + 0.5) * ${FANG.cells.toFixed(1)}));
+  float y0 = min(min(cwFangY(v0), cwFangY(v0 + ivec2(1, 0))), min(cwFangY(v0 + ivec2(0, 1)), cwFangY(v0 + ivec2(1, 1))));
+  cwFangKeep = cwFangCull(Lc, y0, vFangC);
   vec4 p = modelMatrix * vec4(position.x, y, position.z, 1.0);
   vFangP = p.xz;
   vec2 q;
@@ -253,6 +381,16 @@ vec4 cwFang(inout vec4 w, inout vec3 n) {
   return p;
 }
 `;
+// Tiefe: die ferne Ebene (z = w, Tiefe 1 wie nach dem Löschen). Mit der Tiefenprüfung LessEqual besteht er so nur, wo
+// noch nichts gezeichnet ist: Der Himmel schreibt keine Tiefe und löscht sie nach sich (sky.js), die Welt schreibt
+// ihre. Nur was mit Versatz nach hinten liegt (Boden, Bankette), kann flach von der Seite gesehen selbst an der fernen
+// Ebene klemmen; das markiert die Schablone (ground.js STENCIL_BACK). Ein Bildpunkt der Welt bleibt also immer, was er
+// war; gezeichnet wird nur, wo sonst der Himmel stünde. Und gerechnet nur dort: Wo die Welt liegt, verwirft die
+// Grafikkarte ihn vor dem Fragment-Shader (frühe Tiefen- und Schablonenprüfung; er schreibt weder Tiefe noch
+// Schablone noch gl_FragDepth).
+const PROJECTED = 'gl_Position = projectionMatrix * mvPosition;';
+// (ein Feld ohne Falte in Sicht: hinter die ferne Ebene, das Dreieck fällt beim Zuschneiden weg)
+const FANG_FAR = '\ngl_Position.z = gl_Position.w;\nif (cwFangKeep < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);';
 // Fragment: Sieht man ihn hier durch eine Falte? Der Blick von der Kamera zu diesem Punkt kreuzt die Höhen, in denen
 // die Welt über ihm liegt (knapp über ihm bis FANG.climb über der höchsten Straße seiner Reihen), zwischen A und B; liegt dort
 // nirgends eine Falte (dritte Tafel), verworfen – dann bleibt alles wie ohne Fangboden. Sonst das oberste Urbild genau
@@ -282,9 +420,15 @@ bool cwFangSeen() {
   return f > 0.5;
 }
 `;
+// Was er hier nicht zeigt, verwirft er nicht (discard), sondern zeichnet es durchsichtig und hört auf: Ein Shader mit
+// discard darf auf mancher Grafikkarte (und in SwiftShader) erst nach dem Rechnen gegen Tiefe und Schablone geprüft
+// werden – dann rechnete jeder Bildpunkt seines Netzes, auch die von der Welt verdeckten. So prüft sie vorher.
 const fangTest = (wet) => /* glsl */ `void main() {
   {
-    if (!cwFangSeen()) discard;
+    if (!cwFangSeen()) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
     // was die Welt an der Lücke selbst hat: wo der Blick ihre unterste Höhe erreicht (wie cwFangFog), sonst hier – so
     // setzt sich durch eine feine Ritze in der Wiese Wiese fort und nicht das Wasser, das schräg dahinter läge
     vec2 q;
@@ -292,9 +436,38 @@ const fangTest = (wet) => /* glsl */ `void main() {
     float fold;
     float y = cwFangNear(mix(vFangC.xz, vFangL, cwFangFog), mix(cameraPosition.xz, vFangP, cwFangFog), q, cwFangRiver, w, fold);
     if (y > 1e8) y = cwFangNear(vFangL, vFangP, q, cwFangRiver, w, fold);
-    if (y > 1e8 || w ${wet ? '<' : '>='} 0.5) discard;
+    if (y > 1e8 || w ${wet ? '<' : '>='} 0.5) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
     cwFangUv = vec2(q.x, -q.y) / ${TILE.toFixed(1)};
   }`;
+
+/** Zwilling von cwFangRow: Reihe zwischen den Stützstellen ja und jb beim Anteil t → [Qx, Qz, Kurs, Höhe, kappa, xref]. */
+function fangRow(ja, jb, t) {
+  const D = curveTable.data;
+  const N = curveTable.n;
+  const a = ja * 4;
+  const b = jb * 4;
+  const a1 = (N + ja) * 4;
+  const b1 = (N + jb) * 4;
+  const t2 = t * t;
+  const t3 = t2 * t;
+  const h00 = 2 * t3 - 3 * t2 + 1;
+  const h10 = (t3 - 2 * t2 + t) * CURVE_DS;
+  const h01 = 3 * t2 - 2 * t3;
+  const h11 = (t3 - t2) * CURVE_DS;
+  const ta = h10 * (1 - D[a1 + 1] * D[a1]);
+  const tb = h11 * (1 - D[b1 + 1] * D[b1]);
+  return [
+    h00 * D[a] + ta * -Math.sin(D[a + 2]) + h01 * D[b] + tb * -Math.sin(D[b + 2]),
+    h00 * D[a + 1] + ta * -Math.cos(D[a + 2]) + h01 * D[b + 1] + tb * -Math.cos(D[b + 2]),
+    h00 * D[a + 2] + h10 * D[a1] + h01 * D[b + 2] + h11 * D[b1],
+    h00 * D[a + 3] + h10 * D[a1 + 2] + h01 * D[b + 3] + h11 * D[b1 + 2],
+    D[a1] + (D[b1] - D[a1]) * t,
+    D[a1 + 1] + (D[b1 + 1] - D[a1 + 1]) * t,
+  ];
+}
 
 /**
  * Dasselbe auf der CPU (Zwilling von cwFangFind, für den Prüfstand tools/fangboden-test.mjs): Urbilder des Punkts
@@ -310,45 +483,97 @@ export function fangFind(px, pz, j0, j1, drop, wet, list = null) {
   let top = null;
   let first = null;
   let fold = 0;
-  let ja = j0;
-  let sa = (px - D[ja * 4]) * -Math.sin(D[ja * 4 + 2]) + (pz - D[ja * 4 + 1]) * -Math.cos(D[ja * 4 + 2]);
-  for (let j = j0 + 1; j <= j1; j++) {
-    const a = ja * 4;
-    const c = j * 4;
-    const sb = (px - D[c]) * -Math.sin(D[c + 2]) + (pz - D[c + 1]) * -Math.cos(D[c + 2]);
-    if (sa < 0 !== sb < 0) {
-      const f = sa / (sa - sb);
-      const L = (i) => D[a + i] + (D[c + i] - D[a + i]) * f;
-      const L1 = (i) => D[(N + ja) * 4 + i] + (D[(N + j) * 4 + i] - D[(N + ja) * 4 + i]) * f;
-      const th = L(2);
-      const t = (px - L(0)) * Math.cos(th) - (pz - L(1)) * Math.sin(th);
-      const k = L1(0);
-      const xr = L1(1);
-      let x = t;
-      let fx = 1;
-      let ok = Math.abs(t) < FANG.reach;
-      const u = (xr - t) * k;
-      if (u > CURVE_U0) {
-        if (u >= 1) ok = false;
-        else {
-          fx = (1 - u) / (1 - CURVE_U0);
-          x = xr - (CURVE_U0 - (1 - CURVE_U0) * Math.log(fx)) / k;
-        }
-      }
-      if (ok) {
-        const d = CURVE_D0 + (j - 1 + f) * CURVE_DS;
-        const w = wet(x, -d) ? 1 : 0;
-        const Y = L(3);
-        const h = Y - w * drop * fx;
-        if (!first) first = [x, -d];
-        fold = Math.max(fold, Math.hypot(x - first[0], -d - first[1]));
-        yMin = Math.min(yMin, Y);
-        if (list) list.push({ x, z: -d, Y, h, fx });
-        if (!top || h > top.h) top = { x, z: -d, wet: !!w, h, d };
+  // g und u an Stützstelle j bzw. auf der Reihe m (fangRow)
+  const gOf = (m) => (px - m[0]) * -Math.sin(m[2]) + (pz - m[1]) * -Math.cos(m[2]);
+  const uOf = (m) => (m[5] - ((px - m[0]) * Math.cos(m[2]) - (pz - m[1]) * Math.sin(m[2]))) * m[4];
+  const at = (j) => [D[j * 4], D[j * 4 + 1], D[j * 4 + 2], D[j * 4 + 3], D[(N + j) * 4], D[(N + j) * 4 + 1]];
+  // cwFangRoot
+  const root = (ja, j, lo, glo, hi, ghi) => {
+    for (let i = 0; i < FANG.iter; i++) {
+      const f = lo - (glo * (hi - lo)) / (ghi - glo);
+      const g = gOf(fangRow(ja, j, f));
+      if (g < 0 === glo < 0) {
+        lo = f;
+        glo = g;
+        ghi *= 0.5;
+      } else {
+        hi = f;
+        ghi = g;
+        glo *= 0.5;
       }
     }
-    ja = j;
+    return lo - (glo * (hi - lo)) / (ghi - glo);
+  };
+  // cwFangPre
+  const pre = (ja, j, f) => {
+    const m = fangRow(ja, j, f);
+    const th = m[2];
+    const t = (px - m[0]) * Math.cos(th) - (pz - m[1]) * Math.sin(th);
+    const k = m[4];
+    const xr = m[5];
+    let x = t;
+    let fx = 1;
+    const u = (xr - t) * k;
+    if (Math.abs(t) >= FANG.reach) return;
+    if (u > CURVE_U0) {
+      if (u >= 1) return;
+      fx = (1 - u) / (1 - CURVE_U0);
+      x = xr - (CURVE_U0 - (1 - CURVE_U0) * Math.log(fx)) / k;
+    }
+    const d = CURVE_D0 + (j - 1 + f) * CURVE_DS;
+    const w = wet(x, -d) ? 1 : 0;
+    const Y = m[3];
+    const h = Y - w * drop * fx;
+    if (!first) first = [x, -d];
+    fold = Math.max(fold, Math.hypot(x - first[0], -d - first[1]));
+    yMin = Math.min(yMin, Y);
+    if (list) list.push({ x, z: -d, Y, h, fx });
+    if (!top || h > top.h) top = { x, z: -d, wet: !!w, h, d };
+  };
+  let ma = at(j0);
+  let sa = gOf(ma);
+  let ua = uOf(ma);
+  for (let j = j0 + 1; j <= j1; j++) {
+    const ja = j - 1;
+    const mb = at(j);
+    const sb = gOf(mb);
+    const ub = uOf(mb);
+    if (sa < 0 !== sb < 0) pre(ja, j, root(ja, j, 0, sa, 1, sb));
+    else if (Math.max(ua, ub) > 0.9 && Math.min(ua, ub) < 1.1) {
+      // (die Umkehr von g: goldener Schnitt)
+      const sg = sa < 0 ? -1 : 1;
+      const G = (f) => sg * gOf(fangRow(ja, j, f));
+      let lo = 0;
+      let hi = 1;
+      let x1 = 0.381966;
+      let x2 = 0.618034;
+      let g1 = G(x1);
+      let g2 = G(x2);
+      for (let i = 0; i < FANG.golden; i++) {
+        if (g1 < g2) {
+          hi = x2;
+          x2 = x1;
+          g2 = g1;
+          x1 = lo + 0.381966 * (hi - lo);
+          g1 = G(x1);
+        } else {
+          lo = x1;
+          x1 = x2;
+          g1 = g2;
+          x2 = lo + 0.618034 * (hi - lo);
+          g2 = G(x2);
+        }
+      }
+      const fm = g1 < g2 ? x1 : x2;
+      const gm = sg * Math.min(g1, g2);
+      if (gm < 0 !== sa < 0) {
+        pre(ja, j, root(ja, j, 0, sa, fm, gm));
+        pre(ja, j, root(ja, j, fm, gm, 1, sb));
+      }
+    }
+    ma = mb;
     sa = sb;
+    ua = ub;
   }
   return { yMin, top, fold };
 }
@@ -386,15 +611,21 @@ export function fangBake(b, wet) {
       mesh[vj * (M + 1) + vi] = (y > NONE / 2 ? b.yFlat - b.Y : y) - b.deep;
     }
   }
-  // dritte Tafel (FOLD_FRAG)
+  // dritte Tafel (FOLD_FRAG): x near, y wide
   const near = new Uint8Array(T * T);
+  const wide = new Uint8Array(T * T);
   for (let j = 0; j < T; j++) {
     for (let i = 0; i < T; i++) {
-      for (let dj = -FANG.wide; dj <= FANG.wide; dj++) {
-        for (let di = -FANG.wide; di <= FANG.wide; di++) if (tab[clampT(j + dj) * T + clampT(i + di)].fold) near[j * T + i] = 1;
+      for (let dj = -FANG.cull; dj <= FANG.cull; dj++) {
+        for (let di = -FANG.cull; di <= FANG.cull; di++) {
+          if (!tab[clampT(j + dj) * T + clampT(i + di)].fold) continue;
+          wide[j * T + i] = 1;
+          if (Math.abs(di) <= FANG.wide && Math.abs(dj) <= FANG.wide) near[j * T + i] = 1;
+        }
       }
     }
   }
+  const foldAt = (tbl, x, y) => tbl[clampT(Math.floor((y / FANG.r / 2 + 0.5) * T)) * T + clampT(Math.floor((x / FANG.r / 2 + 0.5) * T))];
   const at = (vi, vj) => {
     const [px, pz] = toP((-1 + (2 * vi) / M) * FANG.r, (-1 + (2 * vj) / M) * FANG.r);
     return [px, mesh[vj * (M + 1) + vi] + b.Y, pz];
@@ -433,15 +664,33 @@ export function fangBake(b, wet) {
     const tb = (Cy - hi) / (Cy - Fy);
     for (let i = 0; i <= FANG.look; i++) {
       const t = ta + (tb - ta) * (i / FANG.look);
-      const x = cx + (fx - cx) * t;
-      const y = cy + (fy - cy) * t;
-      const ti = clampT(Math.floor((x / FANG.r / 2 + 0.5) * T));
-      const tj = clampT(Math.floor((y / FANG.r / 2 + 0.5) * T));
-      if (near[tj * T + ti]) return true;
+      if (foldAt(near, cx + (fx - cx) * t, cy + (fy - cy) * t)) return true;
     }
     return false;
   };
-  return { tab, mesh, at, cell, height, seen, toL };
+  // bleibt das Feld des Netzes unter dem Punkt f, gesehen von der Kamera (cwFangKeep)? Ein Feld, das wegfällt, zeigt
+  // nichts – es muss also überall bleiben, wo seen zeichnet
+  const keep = (cam, f) => {
+    const [lx, ly] = toL(f[0], f[2]);
+    const i = Math.min(Math.max(Math.floor(((lx + FANG.r) / (2 * FANG.r)) * M), 0), M - 1);
+    const j = Math.min(Math.max(Math.floor(((ly + FANG.r) / (2 * FANG.r)) * M), 0), M - 1);
+    const Lx = -FANG.r + ((i + 0.5) * 2 * FANG.r) / M;
+    const Ly = -FANG.r + ((j + 0.5) * 2 * FANG.r) / M;
+    const y0 = Math.min(mesh[j * (M + 1) + i], mesh[j * (M + 1) + i + 1], mesh[(j + 1) * (M + 1) + i], mesh[(j + 1) * (M + 1) + i + 1]);
+    const [cx, cy] = toL(cam[0], cam[2]);
+    const Cy = cam[1] - b.Y;
+    if (Cy <= y0 + 0.25) return false;
+    const hi = Math.min(b.yTop - b.Y, Cy);
+    const tb = (Cy - hi) / (Cy - y0);
+    const Bx = cx + (Lx - cx) * tb;
+    const By = cy + (Ly - cy) * tb;
+    for (let k = 0; k <= FANG.cullLook; k++) {
+      const t = k / FANG.cullLook;
+      if (foldAt(wide, Lx + (Bx - Lx) * t, Ly + (By - Ly) * t)) return true;
+    }
+    return false;
+  };
+  return { tab, mesh, at, cell, height, seen, keep, toL };
 }
 
 export class Fangboden {
@@ -468,8 +717,21 @@ export class Fangboden {
     this.bends = [];
     this.baked = 0; // wie oft eine Tafel gerechnet wurde (Prüfstände)
     // Netz im Rahmen der Kurve (Meter), die Höhe kommt aus der zweiten Tafel
-    const grid = new THREE.PlaneGeometry(2 * FANG.r, 2 * FANG.r, FANG.cells, FANG.cells);
+    // je Feld eigene Ecken (6 je Feld, wie PlaneGeometry geteilt), dazu seine Mitte (aFangCell: cwFangKeep)
+    const grid = new THREE.PlaneGeometry(2 * FANG.r, 2 * FANG.r, FANG.cells, FANG.cells).toNonIndexed();
     grid.rotateX(-Math.PI / 2);
+    const P = grid.attributes.position;
+    const mid = new Float32Array(P.count * 2);
+    for (let q = 0; q < P.count / 6; q++) {
+      let x = 0;
+      let z = 0;
+      for (let i = 0; i < 6; i++) {
+        x += P.getX(q * 6 + i) / 6;
+        z += P.getZ(q * 6 + i) / 6;
+      }
+      for (let i = 0; i < 6; i++) mid.set([x, z], (q * 6 + i) * 2);
+    }
+    grid.setAttribute('aFangCell', new THREE.BufferAttribute(mid, 2));
     // Tafeln: ein Viereck über das ganze Bild, eigene Szene und Kamera
     this.bakeU = {
       uCurve: curveUniforms.uCurve,
@@ -515,23 +777,43 @@ export class Fangboden {
         // ohne Schatten: Er liegt unter der Welt, Bäume und Häuser darüber träfen ihn an anderer Stelle als den Boden
         // neben dem Spalt
         m.receiveShadow = false;
-        // nach allem anderen und ohne Tiefe zu schreiben: was die Welt darüber schon zeigt, verwirft die
-        // Tiefenprüfung vor dem Fragment-Shader
-        m.renderOrder = 5;
+        // nach der deckenden Welt, ohne Tiefe zu schreiben und auf der fernen Ebene (FANG_FAR): Er zeichnet nur, wo
+        // die Tiefe noch leer ist, wo also nichts von der Welt liegt; alles andere verwirft die Tiefenprüfung vor dem
+        // Fragment-Shader (fangTest).
+        // Gezeichnet als erstes des durchsichtigen Teils (gleich nach allem Deckenden; was er nicht zeigt, hat Alpha 0)
+        m.renderOrder = -100;
+        mat.transparent = true;
         mat.depthWrite = false;
-        // in der Tiefe weiter hinten als der Boden mit seinem Versatz (LAYER.ground): flach von der Seite gesehen
-        // schöbe der ihn sonst um Meter hinter den Fangboden, der dann in feinen Punkten durchschiene
-        mat.polygonOffset = true;
-        mat.polygonOffsetFactor = 2 * LAYER.ground.polygonOffsetFactor;
-        mat.polygonOffsetUnits = 2 * LAYER.ground.polygonOffsetUnits;
+        // … und wo die Schablone leer ist (ground.js STENCIL_BACK: Boden, Bankette, Flicken, deren Tiefe flach von der
+        // Seite an der fernen Ebene klemmt); er selbst schreibt keine
+        mat.stencilWrite = true;
+        mat.stencilFunc = THREE.NotEqualStencilFunc;
+        mat.stencilRef = STENCIL_BACK;
+        mat.stencilWriteMask = 0;
         holder.add(m);
         return m;
       });
       holder.visible = false;
       this.group.add(holder);
-      this.slots.push({ u, tab, min, fold, holder, meshes, grass, water, bend: null, sign: null, age: 0 });
+      this.slots.push({ u, tab, min, fold, holder, meshes, grass, water, bend: null, range: null, f: null, sign: null, age: 0 });
     }
     parent.add(this.group);
+  }
+
+  /**
+   * Beim Laden (main.js boot): die drei Programme der Tafeln einmal übersetzen, mit einer leeren Tafel (keine Reihen)
+   * in die Ziele des ersten Platzes – sonst entstünden sie erst an der ersten engen Kurve, mitten in der Fahrt (ein
+   * Ruckler). Die Netze selbst übersetzt renderer.compile(scene) mit, auch unsichtbar. Und nach einem Zurücksetzen der
+   * Grafikkarte sind alle Tafeln leer: dann jede neu rechnen.
+   */
+  warm(renderer) {
+    const S = this.slots[0];
+    this.bake(renderer, S, { x: 0, z: 0, th: 0, Y: 0, j0: 0, j1: 0, drop: 0, s: 0 }, 0);
+    S.sign = null;
+    this.baked = 0;
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      for (const T of this.slots) T.sign = null;
+    });
   }
 
   /**
@@ -548,7 +830,7 @@ export class Fangboden {
     mat.onBeforeCompile = (sh, renderer) => {
       base.call(mat, sh, renderer);
       Object.assign(sh.uniforms, u, { uHoleA: ground.uHoleA, uHoleB: ground.uHoleB });
-      sh.vertexShader = sh.vertexShader.replace('void main() {', FANG_VERT + '\nvoid main() {');
+      sh.vertexShader = sh.vertexShader.replace('void main() {', FANG_VERT + '\nvoid main() {').replace(PROJECTED, PROJECTED + FANG_FAR);
       let frag = sh.fragmentShader.replace('void main() {', FANG_FRAG + '\n' + fangTest(wet));
       if (wet) frag = frag.replaceAll('vRiver.', 'cwFangRiver.');
       // die Kachel des Bodens an der Stelle vor der Biegung (wie ground.js: x / TILE, −z / TILE, gleitend mit s)
@@ -577,6 +859,7 @@ export class Fangboden {
       if (!b) {
         S.bend = null;
         S.range = null;
+        S.f = null;
         S.sign = null;
         S.holder.visible = false;
         free.push(S);
@@ -585,6 +868,7 @@ export class Fangboden {
       b.slot = S;
       b.s = S.bend.s;
     }
+    let moved = false;
     for (const b of found) {
       if (!b.slot) {
         b.slot = free.shift();
@@ -593,11 +877,21 @@ export class Fangboden {
       const S = b.slot;
       S.bend = b;
       this.frame(b, s);
-      const sign = this.sign(b, s);
-      const stale = this.stale(S.sign, sign);
       S.age++;
-      // was nur wandert, höchstens alle FANG.every Bilder neu (die Tafeln vertragen es eine Weile, siehe stale)
-      if (stale === 2 || (stale === 1 && S.age >= FANG.every)) {
+      // neu rechnen: sofort, wenn die Kurve neu im Platz ist oder sich ihre Löcher oder ihr Wasserspiegel ändern;
+      // wenn nur ihr Verlauf wandert, höchstens alle FANG.every Bilder und je Bild für eine Kurve (die Tafeln vertragen
+      // es eine Weile, siehe stale) – den Verlauf dafür auch nur so oft ansehen
+      const key = this.key(b, s);
+      let sign = null;
+      if (!S.sign || S.sign.key !== key) sign = this.sign(b, s, key);
+      else if (S.age >= FANG.every && !moved) {
+        const now = this.sign(b, s, key);
+        if (this.stale(S.sign, now)) {
+          sign = now;
+          moved = true;
+        } else S.age = 0;
+      }
+      if (sign) {
         if (!renderer) continue;
         this.bake(renderer, S, b, s);
         S.sign = sign;
@@ -607,6 +901,8 @@ export class Fangboden {
       S.holder.position.set(b.x, b.Y, b.z);
       S.holder.rotation.set(0, b.th, 0);
       S.holder.visible = true;
+      // Wasser nur, wo ein Loch im Boden in seine Reihen reicht (sonst hat kein Urbild Wasser: ein Netz weniger)
+      S.meshes[1].visible = b.wetRows;
       S.grass.color.copy(this.ground.mat.color);
       S.u.uFangUv.value.copy(this.ground.tex.offset);
       // s der Kurve relativ zum Spieler, Wasserspiegel, Abstand nach unten, tiefste Straße (im Rahmen)
@@ -650,8 +946,11 @@ export class Fangboden {
   /** Rahmen der Kurve b in diesem Bild: Mittelpunkt der engsten Stelle, Kurs, Höhe; Reihen, Wasser, tiefste Straße. */
   frame(b, s) {
     const c = curveAt(b.s - s);
-    // Mittelpunkt (curveOffset: innen strebt alles zu xr − 1/kappa)
-    const f = Math.abs(c.k) > 1e-6 ? c.xr - 1 / c.k : 0;
+    // Mittelpunkt (curveOffset: innen strebt alles zu xr − 1/kappa), einmal je Kurve und Platz: 1/kappa aus der Tabelle
+    // schwankt mit der Lage ihrer Stützstellen um einen Meter hin und her, der Rahmen säße sonst nie still
+    const S = b.slot;
+    const f = S && S.f !== null ? S.f : Math.abs(c.k) > 1e-6 ? c.xr - 1 / c.k : 0;
+    if (S) S.f = f;
     b.x = c.x + f * Math.cos(c.th);
     b.z = c.z - f * Math.sin(c.th);
     b.th = c.th;
@@ -677,7 +976,6 @@ export class Fangboden {
     }
     let sA = s + curveTable.d0 + (ja - 1) * ds;
     let sB = s + curveTable.d0 + (jb + 1) * ds;
-    const S = b.slot;
     if (S && S.range) {
       sA = Math.min(sA, S.range[0]);
       sB = Math.max(sB, S.range[1]);
@@ -700,49 +998,74 @@ export class Fangboden {
   }
 
   /**
-   * Fingerabdruck der Kurve: Verlauf im Rahmen (alle 25 m, nur was die Tabelle noch hält: pts) und die Löcher (längs
-   * in s, auf 10 cm) mit dem Wasserspiegel (key). Weicht er von dem ab, mit dem die Tafeln gerechnet wurden (stale),
-   * werden sie neu gerechnet.
+   * Fingerabdruck der Löcher, die in die Reihen der Kurve b reichen (längs in s, auf 10 cm), mit dem Wasserspiegel: Ist
+   * er anders als beim Rechnen der Tafeln, rechnet update sie sofort neu. Löcher anderswo zählen nicht.
    */
-  sign(b, s) {
+  key(b, s) {
+    const A = this.ground.uHoleA.value;
+    const B = this.ground.uHoleB.value;
+    const zA = -(curveTable.d0 + b.j1 * curveTable.ds);
+    const zB = -(curveTable.d0 + b.j0 * curveTable.ds);
+    let key = String(b.drop);
+    b.wetRows = false;
+    for (let i = 0; i < A.length; i++) {
+      const a = A[i];
+      const h = B[i];
+      if (!h.x) continue;
+      // Ecken des Lochs (wie cwFangWet: längs t = (z, w), quer (−w, z), schräg um h.w)
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const al of [h.y, h.z]) {
+        for (const ac of [-h.x, h.x]) {
+          const z = a.y + a.w * (al + h.w * ac) + a.z * ac;
+          lo = Math.min(lo, z);
+          hi = Math.max(hi, z);
+        }
+      }
+      if (hi < zA || lo > zB) continue;
+      b.wetRows = true;
+      key += `;${Math.round(a.x * 10)},${Math.round((a.y - s) * 10)},${Math.round(a.z * 10)},${Math.round(a.w * 10)},${Math.round(h.x * 10)},${Math.round(h.y * 10)},${Math.round(h.z * 10)},${Math.round(h.w * 10)}`;
+    }
+    return key;
+  }
+
+  /**
+   * Fingerabdruck der Kurve: key und ihr Verlauf im Rahmen (alle 25 m, nur was die Tabelle noch hält und was höchstens
+   * FANG.margin neben dem Netz liegt: pts). Weicht er von dem ab, mit dem die Tafeln gerechnet wurden (stale), werden
+   * sie neu gerechnet.
+   */
+  sign(b, s, key) {
     const c = Math.cos(b.th);
     const sn = Math.sin(b.th);
     const pts = new Map();
     const lo = Math.max(b.sA, s + curveTable.d0 + 30);
     const hi = Math.min(b.sB, s + curveTable.d0 + (curveTable.n - 1) * curveTable.ds);
+    const near = FANG.r * Math.SQRT2 + FANG.margin;
     for (let t = Math.ceil(lo / 25) * 25; t <= hi; t += 25) {
       const p = curveAt(t - s);
       const dx = p.x - b.x;
       const dz = p.z - b.z;
+      if (Math.hypot(dx, dz) > near) continue;
       pts.set(t, [dx * c - dz * sn, dx * sn + dz * c, p.y - b.Y]);
     }
-    const A = this.ground.uHoleA.value;
-    const B = this.ground.uHoleB.value;
-    const hs = [];
-    for (let i = 0; i < A.length; i++) {
-      if (!B[i].x) continue;
-      hs.push([A[i].x, A[i].y - s, A[i].z, A[i].w, B[i].x, B[i].y, B[i].z, B[i].w].map((v) => Math.round(v * 10)).join(','));
-    }
-    hs.sort();
-    return { pts, s, key: b.drop + '|' + hs.join(';') };
+    return { pts, s, key };
   }
 
   /**
-   * Gelten die Tafeln (gerechnet mit dem Fingerabdruck old) noch für now? 2: nein, Löcher oder Wasserspiegel sind
-   * anders oder ein Stück Verlauf kam neu in die Tabelle; 1: eins hat sich um mehr als FANG.tol verschoben; 0: ja.
-   * Kleinere Verschiebungen zählen nicht: Die Straße nahe dem Spieler wandert gegen den Rahmen um Dezimeter, während er fährt (die
-   * Biegung hängt von seiner Lage ab), und die Tafeln vertragen das (Felder 5 m, die Suche je Bildpunkt ist genau,
-   * das Netz liegt mindestens 0,9 m tiefer). Hinter dem Spieler (s < now.s) zählt gar keine: Die Tabelle wackelt dort
-   * von Bild zu Bild um einen Meter, und vorn sieht man davon nichts.
+   * Gelten die Tafeln (gerechnet mit dem Fingerabdruck old) noch für now (gleicher key)? 2: nein, ein Stück Verlauf kam
+   * neu nahe ans Netz; 1: eins hat sich um mehr als FANG.tol verschoben; 0: ja. Kleinere Verschiebungen zählen nicht:
+   * Die Straße nahe dem Spieler wandert gegen den Rahmen um Dezimeter, während er fährt (die Biegung hängt von seiner
+   * Lage ab), und die Tafeln vertragen das (Felder 5 m, die Suche je Bildpunkt ist genau, das Netz liegt mindestens
+   * 0,9 m tiefer, und es zeichnet ohnehin nur, wo sonst nichts ist). Hinter dem Spieler (s < now.s) gilt FANG.tolBack,
+   * fern vom Mittelpunkt etwas mehr (FANG.tolFar).
    */
   stale(old, now) {
-    if (!old || old.key !== now.key) return 2;
     let drift = 0;
     for (const [t, p] of now.pts) {
-      if (t < now.s) continue;
       const q = old.pts.get(t);
       if (!q) return 2;
-      if (Math.abs(p[0] - q[0]) > FANG.tol || Math.abs(p[1] - q[1]) > FANG.tol || Math.abs(p[2] - q[2]) > FANG.tol) drift = 1;
+      const tol = (t < now.s ? FANG.tolBack : FANG.tol) + FANG.tolFar * Math.hypot(p[0], p[1]);
+      if (Math.abs(p[0] - q[0]) > tol || Math.abs(p[1] - q[1]) > tol || Math.abs(p[2] - q[2]) > tol) drift = 1;
     }
     return drift;
   }

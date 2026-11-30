@@ -13,12 +13,17 @@ import { stripGeometry } from '../road.js';
 
 export const GROUND_Y = -0.02;
 const TILE = 7; // Meter je Texturkachel
+// Was mit Versatz nach hinten liegt, rückt flach von der Seite gesehen so weit, dass seine Tiefe an der fernen Ebene
+// klemmt (1, wie nach dem Löschen). Es markiert deshalb seine Bildpunkte in der Schablone (stencil): Der Fangboden
+// (fangboden.js) zeichnet nur, wo Tiefe und Schablone leer sind – sonst deckte er an solchen Kanten die Wiese zu.
+export const STENCIL_BACK = 1;
+const BACK = { stencilWrite: true, stencilRef: STENCIL_BACK, stencilZPass: THREE.ReplaceStencilOp };
 // Schichten (Polygon-Offset): Boden ganz unten, darüber Bankette, Flicken, Asphalt, Markierungen (siehe roadkit.js)
 export const LAYER = {
-  ground: { polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 },
-  verge: { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 },
-  patch: { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 },
-  under: { polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 1 },
+  ground: { polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8, ...BACK },
+  verge: { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, ...BACK },
+  patch: { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2, ...BACK },
+  under: { polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 1, ...BACK },
   mark: { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 },
   mark2: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 },
 };

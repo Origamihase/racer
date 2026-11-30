@@ -215,10 +215,11 @@ function drawSize() {
   return size;
 }
 drawSize();
-const worldRT = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: quality.msaa, depthBuffer: true });
+// mit Schablone: der Fangboden unter den Falten enger Kurven zeichnet nur, wo sie leer ist (xxl/ground.js STENCIL_BACK)
+const worldRT = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: quality.msaa, depthBuffer: true, stencilBuffer: true });
 // das Rückdisplay der Action-Cam im Cockpit zeigt das Weltbild (kein eigenes Rendern)
 cockpit.setLiveTexture(worldRT.texture);
-const mirrorRT = new THREE.WebGLRenderTarget(768, 226, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true });
+const mirrorRT = new THREE.WebGLRenderTarget(768, 226, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, stencilBuffer: true });
 cockpit.setMirrorTexture(mirrorRT.texture);
 // durch die Heckscheibe der Facecam sieht man, was hinter dem Auto ist
 facecam.setRearView(mirrorRT.texture);
@@ -226,7 +227,7 @@ facecam.setRearView(mirrorRT.texture);
 // (gefilmt nur mit der Facecam, auf „niedrig“ gar nicht: dann zieht dort die gemalte Landschaft vorbei)
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
-const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true });
+const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
 facecam.setSideView(sideRT.texture);
 // Qualität „Auto“: Sparstufe und Schärfe, je ein Stand für Bilder mit und ohne Cockpit (autoquality.js, dort steht die
 // Regel; adaptResolution setzt sie um)
@@ -2162,6 +2163,8 @@ function boot() {
     // jedes Programm so, wie das erste Bild es braucht: Welt und Facecam zeichnen in ein Render-Ziel (ohne Tone-Mapping,
     // linear – ohne das gebundene Ziel übersetzte das erste Bild die ganze Welt noch einmal), Cockpit und Quads direkt
     sky.far.warm(renderer, scene, tesla.root);
+    // die Tafeln des Fangbodens (xxl/fangboden.js) rechnen eigene Programme in eigene Ziele
+    xxl.fang.warm(renderer);
     renderer.setRenderTarget(worldRT);
     renderer.compile(scene, camera);
     // Spiegel, Seitenfenster und Rückfahrkamera zeigen die Welt ohne den eigenen Wagen, also ohne seine

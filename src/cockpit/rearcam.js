@@ -39,7 +39,7 @@ export class RearCam {
    */
   build() {
     const [w, h] = REAR_CAM.res;
-    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true });
+    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, stencilBuffer: true });
     this.cam = new THREE.PerspectiveCamera(REAR_CAM.fov, w / h, REAR_CAM.near, REAR_CAM.far);
     // derselbe Blick in Wagenkoordinaten: projiziert die Hilfslinien vom Boden in das Bild
     this.local = new THREE.PerspectiveCamera(REAR_CAM.fov, w / h, REAR_CAM.near, REAR_CAM.far);
