@@ -14,6 +14,7 @@ export const CURVE_D0 = -400;
 export const CURVE_DS = 7.5;
 // Innen in engen Kurven: ab diesem Anteil des Radius rückt alles weich zusammen (nie über den Mittelpunkt hinaus)
 const U0 = 0.7;
+export const CURVE_U0 = U0;
 // Rückfaltung: Nach einer großen Wende (Schleife eines Kleeblatts, 270°) fiele die ferne Welt wieder auf die nahe,
 // Felder und Bäume von hinter der Schleife lägen auf der eigenen Fahrbahn. Was weiter als FOLD.d voraus liegt, aber
 // näher am Spieler erscheint als FOLD.lo · d, sinkt deshalb tief unter den Boden (weich bis FOLD.hi · d). Auf
@@ -287,10 +288,26 @@ vec4 mvPosition = vec4( transformed, 1.0 );
   // CW_WIND
 #endif
 vec4 cwPos = modelMatrix * mvPosition;
+#ifdef CW_FANG
+  // der Fangboden (world/xxl/fangboden.js) steht schon in der gebogenen Welt: cwFang liefert seine Lage dort und
+  // setzt cwPos auf die ungebogene Lage dessen, was er an dieser Stelle zeigt (für die Wolkenschatten), die Normale
+  // auf die von dessen Fläche
+  #ifdef CW_NORMALS
+    vec4 cwFangPos = cwFang( cwPos, transformedNormal );
+    #ifndef FLAT_SHADED
+      vNormal = normalize( transformedNormal );
+    #endif
+  #else
+    vec3 cwFangN = vec3( 0.0, 1.0, 0.0 );
+    vec4 cwFangPos = cwFang( cwPos, cwFangN );
+  #endif
+#endif
 #ifdef CW_SUN
   vCwSunUv = vec2( dot( uCloudM.xy, cwPos.xz ), dot( uCloudM.zw, cwPos.xz ) ) + uCloud.xy;
 #endif
-#ifdef CW_NORMALS
+#if defined( CW_FANG )
+  cwPos = cwFangPos;
+#elif defined( CW_NORMALS )
   cwPos = curveWorldN( cwPos, transformedNormal );
   #ifndef FLAT_SHADED
     vNormal = normalize( transformedNormal );

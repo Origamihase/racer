@@ -21,6 +21,7 @@ import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H,
 import { Towns } from './towns.js';
 import { Bridges, bridgesOf, inWater } from './bridges.js';
 import { RiverBands, bandsOf, inBand } from './riverbands.js';
+import { Fangboden } from './fangboden.js';
 import { PropSet, PROP, addProp, forestSide, openSide, fieldSide, houseSide, hamletSide, meadowSide } from './forest.js';
 import { sectionCover, coverKindAt } from './landcover.js';
 import { fieldsOf, inField } from './fieldplan.js';
@@ -97,6 +98,8 @@ export class XxlWorld {
     this.bridges = new Bridges(this.towns.kit, this.root);
     // Flüsse neben der Straße (riverbands.js), mit denselben Böschungen
     this.bands = new RiverBands(this.towns.kit, this.bridges.bankMat, this.bridges.plugMat);
+    // unter den Falten enger Kurven (fangboden.js): gestellt nach course.fill (main.js)
+    this.fang = new Fangboden(this.root, this.ground, this.towns.kit.core);
     this.viewBands = []; // Flüsse neben der gezeichneten Autobahn (bandplan.js), für die Szenerie
     this.holeList = [];
     this.brSpans = [];

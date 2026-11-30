@@ -1838,6 +1838,8 @@ function step(dt, { render = true } = {}) {
       skyView.mapZ = st.mapZ;
     }
     curveTable.commit(renderer);
+    // Fangboden unter den Falten enger Kurven (xxl/fangboden.js): braucht die Tabelle dieses Bilds
+    xxl.fang.update(renderer, s, xxl.holeList, xxl.towns.band);
     // der Popcorn-Stand geht nach der Ladeszene nur, wo keine Kamera hinsieht (Kamera und Krümmung stehen jetzt)
     popStand.tick(standCams(cockpitOn));
     // die Hügelkette am Horizont steigt und sinkt mit der Straße, wo sie im Dunst verschwindet
