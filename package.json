@@ -9,6 +9,7 @@
     "dev": "node build.mjs --watch",
     "serve": "python3 -m http.server 8080 --directory docs",
     "welt": "node tools/welt-probe.mjs",
+    "fangboden": "node tools/fangboden-probe.mjs",
     "bilderbogen": "node tools/bilderbogen.mjs",
     "map": "node tools/map/export.mjs",
     "test": "node tools/pruefstaende.mjs",

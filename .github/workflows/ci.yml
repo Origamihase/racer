@@ -7,7 +7,8 @@
 # - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`),
 # - und als dritter Job: die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und
 #   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
-#   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“).
+#   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“);
+#   danach prüft die Fangboden-Probe (`npm run fangboden`) die Fangböden unter den engen Kurven im Browser.
 # Nur wenn alle drei auf main grün sind, geht genau dieses gebaute docs/ live (Job Pages).
 # Dafür muss unter Settings → Pages → Build and deployment die Source auf „GitHub Actions“ stehen.
 name: CI
@@ -148,6 +149,11 @@ jobs:
           if [ -n "${MAIN:-}" ]; then
             wait "$MAIN" || { echo "::warning::Die Rundfahrt mit dem Stand von main ist gescheitert (kein Bilderbogen)"; tail -n 20 welt-main.log; rm -rf bilder/main; }
           fi
+
+      # Fangboden im Browser: Tafeln der Grafikkarte gleich der Rechnung in Node, Programme beim Laden fertig, und er
+      # füllt nur, was sonst Himmel wäre (kein Bildpunkt der Welt ändert sich)
+      - name: Fangboden-Probe
+        run: npm run fangboden
 
       - name: Bilderbogen (was sieht anders aus als auf main)
         if: always() && github.event_name == 'pull_request'
