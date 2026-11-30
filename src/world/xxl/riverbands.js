@@ -172,19 +172,41 @@ function sweep(b, pts, sm, plugs, inward) {
   return { water, bank, plug, ranges };
 }
 
+// so lang höchstens ein Stück der Wiese in den Ecken von ihrer Spitze nach außen (Meter): Ihre geraden Kanten liegen
+// auf dem Rand des Lochs im Boden, und die Welt biegt und hebt sich darunter (curve.js). Ein langes Dreieck folgte
+// dem nur als Sehne – bei St. Goar lag die Wiese so mitten auf der Kante 1 m unter dem Boden, und von oben schien ein
+// heller Riss durch.
+const FILL_STEP = 8;
+const FILL_OVER = 0.9;
+
 /** Wiese in den äußeren Ecken der Quadrate um die Bögen (Höhe des Bodens), als ein Netz. */
 function fillers(b, sm) {
   const pos = [];
   const idx = [];
   const { sg, hb, xc, xC, s0, s1 } = b;
+  // je Ecke ein Fächer von der Spitze Q zu den Punkten des Bogens, jeder Strahl in m Stücke geteilt
+  const m = Math.max(1, Math.ceil((2 * hb * Math.SQRT2) / FILL_STEP));
+  // die geraden Kanten liegen FILL_OVER Meter jenseits des Lochs unter dem Boden (wie die Böschung am geraden Stück):
+  // genau auf seinem Rand ließe die Biegung zwischen den Punkten feine Ritzen offen
+  const ex = xc - sg * hb;
+  const out = (x, s, Qs, Cs) => [Math.abs(x - ex) < 1e-6 ? x - sg * FILL_OVER : x, Math.abs(s - Qs) < 1e-6 ? s + Math.sign(Qs - Cs) * FILL_OVER : s];
   const corner = (Cs, Qs, vOf) => {
     const q0 = pos.length / 3;
-    pos.push(xc - sg * hb, GROUND_Y - 0.01, -(Qs - sm));
+    const [qx, qs] = out(ex, Qs, Qs, Cs);
+    pos.push(qx, GROUND_Y - 0.01, -(qs - sm));
     for (let k = 0; k <= ARC; k++) {
       const [vs, vx] = vOf((k / ARC) * (Math.PI / 2));
-      pos.push(xC + 2 * hb * vx, GROUND_Y - 0.01, -(Cs + 2 * hb * vs - sm));
+      const [ax, as] = out(xC + 2 * hb * vx, Cs + 2 * hb * vs, Qs, Cs);
+      for (let i = 1; i <= m; i++) pos.push(qx + ((ax - qx) * i) / m, GROUND_Y - 0.01, -(qs + ((as - qs) * i) / m - sm));
     }
-    for (let k = 0; k < ARC; k++) idx.push(q0, q0 + 1 + k, q0 + 2 + k);
+    // Punkt i (1 … m) auf Strahl k; 0 ist die Spitze
+    const at = (k, i) => (i ? q0 + 1 + k * m + i - 1 : q0);
+    for (let k = 0; k < ARC; k++) {
+      for (let i = 0; i < m; i++) {
+        idx.push(at(k, i), at(k, i + 1), at(k + 1, i + 1));
+        if (i) idx.push(at(k, i), at(k + 1, i + 1), at(k + 1, i));
+      }
+    }
   };
   corner(s0, s0 - 2 * hb, (t) => [-Math.cos(t), -sg * Math.sin(t)]);
   corner(s1, s1 + 2 * hb, (t) => [Math.sin(t), -sg * Math.cos(t)]);
