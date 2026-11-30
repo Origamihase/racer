@@ -81,11 +81,9 @@ export class Speech {
       weronika: [/Hedda/i, /Petra/i, /Google Deutsch/i],
       karla: [/Katja/i, /Google Deutsch/i, /Anna/i],
       william: [/Stefan/i, /Markus/i, /Yannick/i, /Conrad/i, /Google Deutsch/i],
-      // (die drei neuen Zuschauerstimmen: andere Stimmen als ihre Nachbarn, wo das Gerät welche hat; den Rest machen
-      // Höhe, Tempo und Lautstärke, VOICES)
-      turbo: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
-      fluester: [/Yannick/i, /Markus/i, /Conrad/i, /Stefan/i],
-      amtlich: [/Conrad/i, /Killian/i, /Stefan/i, /Markus/i, /Google Deutsch/i],
+      // (Kevin, das Sprachdurchsagenkind: eine andere Stimme als seine Nachbarn, wo das Gerät eine hat; den Rest
+      // machen Höhe und Tempo, VOICES)
+      kevin: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
       schoennbrun: [/Stefan/i, /Markus/i, /Yannick/i, /Conrad/i],
       adam: DEEP_MALE,
       brunnen: DEEP_MALE,

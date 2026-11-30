@@ -21,7 +21,7 @@ function el(tag, cls, parent, text) {
 }
 
 const RAHMEN_EMOJI = {
-  rosen: '🌹', sonnenblumen: '🌻', pommes: '🍟', burger: '🍔', candy: '🍬', chips: '🥔', kuerbis: '🎃',
+  rosen: '🌹', cocktail: '🍹', pommes: '🍟', burger: '🍔', candy: '🍬', chips: '🥔', kuerbis: '🎃',
 };
 
 const COARSE = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : { matches: false };

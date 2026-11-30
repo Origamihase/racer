@@ -170,25 +170,28 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   const { FACTS } = await import('../src/game/game.js');
   const { Durchsagen, DS, ALL, SLOTS, MOMENTS } = await import('../src/game/durchsagen.js');
   const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
-  const VIEWERS = ['kassandra', 'weronika', 'karla', 'william', 'turbo', 'fluester', 'amtlich'];
+  // nur echte Stimmen aus dem Live-Bereich (Wiki „Sprachdurchsagen“, Prüfung 30.11.2026): die vier bekannten und das
+  // Sprachdurchsagenkind Kevin
+  const VIEWERS = ['kassandra', 'weronika', 'karla', 'william', 'kevin'];
   // Vorrat: alle alten bleiben (der Unterhosen-Witz vorn, „Mein Sack ist nass!“, das Tralala), mindestens 60 neue
   ok(DURCHSAGEN.length >= 17 + 60 && DURCHSAGEN_REGEN.length >= 4, `nur ${DURCHSAGEN.length - 17} neue Durchsagen`);
   ok(DURCHSAGEN[0].text.startsWith('Treffen sich zwei Unterhosen.') && DURCHSAGEN.some((d) => d.text === 'Mein Sack ist nass!') && DURCHSAGEN.some((d) => d.text === 'Achtung, Achtung. Das Tralala bitte nicht anfassen.'), 'eine der festen Durchsagen fehlt');
   ok(ALL.length === DURCHSAGEN.length + DURCHSAGEN_REGEN.length && ALL.slice(DURCHSAGEN.length).every((d) => d.when.split(' ').includes('regen')), 'der Stapel hat nicht alle Durchsagen (oder Regen ohne Stichwort)');
-  // Stimmen: jede Durchsage spricht ein Zuschauer, alle sieben kommen oft vor; die drei neuen klingen anders als alle
+  // Stimmen: jede Durchsage spricht ein Zuschauer, alle fünf kommen oft vor; Kevin klingt anders als alle
   const count = {};
   for (const d of ALL) count[d.voice] = (count[d.voice] || 0) + 1;
   ok(ALL.every((d) => VIEWERS.includes(d.voice) && VOICES[d.voice]), `Durchsage mit fremder Stimme: ${ALL.filter((d) => !VIEWERS.includes(d.voice)).map((d) => d.voice).join(', ')}`);
   ok(VIEWERS.every((v) => count[v] >= 8), `Stimmen zu selten: ${JSON.stringify(count)}`);
-  for (const k of ['turbo', 'fluester', 'amtlich']) {
+  for (const k of ['kevin']) {
     const v = VOICES[k];
     ok(!!v && /^[A-ZÄÖÜ][\wäöüß -]+$/.test(v.label) && v.label !== k, `${k}: kein deutscher Name`);
     const near = Object.entries(VOICES).filter(([o, w]) => o !== k && Math.abs(w.pitch - v.pitch) < 0.1 && Math.abs(w.rate - v.rate) < 0.1).map(([o]) => o);
     ok(!near.length, `${k} klingt wie ${near.join(', ')}`);
   }
-  ok(VOICES.turbo.rate >= 1.35 && VOICES.fluester.rate <= 0.8 && VOICES.fluester.volume < 1 && VOICES.amtlich.pitch < 0.9, 'neue Stimmen: nicht sehr schnell, nicht flüsternd langsam oder nicht förmlich tief');
+  ok(VOICES.kevin.rate >= 1.35 && VOICES.kevin.pitch > 1.1, 'Kevin: nicht hoch und schnell wie ein Kind');
+  ok(!['turbo', 'fluester', 'amtlich'].some((k) => k in VOICES), 'erfundene Stimmen sind wieder da');
   const speech = read('src/speech.js');
-  ok(['turbo', 'fluester', 'amtlich'].every((k) => new RegExp(`\\n      ${k}: \\[`).test(speech)) && /u\.volume = v\.volume \?\? 1;/.test(speech), 'speech.js: keine Stimmenwahl oder Lautstärke für die neuen Stimmen');
+  ok(/\n      kevin: \[/.test(speech) && /u\.volume = v\.volume \?\? 1;/.test(speech), 'speech.js: keine Stimmenwahl für Kevin');
   // Inhalt: Stichworte bekannt, Platzhalter mit ihrem Stichwort, kurz und gut vorzulesen, nichts Verbotenes
   const BANNED = /Jana|Vanessa|\bHoly\b|Tesla|Coca|Pepsi|McDonald|Burger King|Red Bull|Haribo|YouTube|Twitch|TikTok|Instagram|Netflix|Spotify|Amazon|Google|Apple|5 Cent|\p{Extended_Pictographic}|[0-9€%&#@/]|\b(?:z\. ?B|bzw|usw|ca|evtl|inkl|km\/h)\b/u;
   for (const [n, d] of ALL.entries()) {
@@ -241,7 +244,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
     sum.push(`${drv} ${ds.length}`);
     ok(ds.length >= 33 && ds.length <= 55, `${drv} ${seed}: ${ds.length} Durchsagen in 20 min`);
     ok(new Set(ds.map((x) => x.text)).size === ds.length, `${drv} ${seed}: eine Durchsage kam doppelt`);
-    ok(voices.size >= 6, `${drv} ${seed}: nur ${voices.size} Stimmen`);
+    ok(voices.size === VIEWERS.length, `${drv} ${seed}: nur ${voices.size} von ${VIEWERS.length} Stimmen`);
     ok(ds.every((x) => !x.at.tv && !x.at.charging), `${drv} ${seed}: Durchsage in einer Szene`);
     // Abstände beim Fahren (ohne Folge und Ladestopp dazwischen)
     const scenes = [...sim.log.tv.map((x) => x.t)];
