@@ -710,6 +710,8 @@ export class Fangboden {
     } finally {
       Math.random = random;
     }
+    // zum Messen auf echter Grafik (__MA.xxl.fangboden(false)): ausgeschaltet zeichnet und rechnet er nichts
+    this.an = true;
   }
 
   build(parent, ground, core) {
@@ -849,6 +851,10 @@ export class Fangboden {
    * Tafeln einer Kurve, wenn sie neu ist oder sich ihr Verlauf oder ihre Löcher geändert haben.
    */
   update(renderer, s, holes = [], band = null) {
+    if (!this.an) {
+      for (const S of this.slots) S.holder.visible = false;
+      return;
+    }
     this.holes = holes;
     this.band = band;
     const found = this.find(s);
