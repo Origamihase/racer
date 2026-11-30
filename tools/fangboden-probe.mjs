@@ -1,0 +1,299 @@
+// Fangboden-Probe: was der Fangboden unter den Falten enger Kurven (src/world/xxl/fangboden.js) auf der Grafikkarte
+// tut, im gebauten Spiel in Chromium (SwiftShader). tools/fangboden-test.mjs prüft die CPU-Zwillinge; hier wird geprüft,
+// dass die Grafikkarte dasselbe rechnet und dass das Bild stimmt. Fährt keim 23 den Rhein hinab bis an die Mosel (wie
+// der Messkasten für den Keil bei St. Goar) und prüft an drei engen Kurven mit Gefälle:
+//   1. Die Programme der Tafeln entstehen beim Laden (Fangboden.warm), nicht an der ersten engen Kurve, und auch sonst
+//      entsteht unterwegs keins für den Fangboden.
+//   2. Tafeln: frisch gerechnet und zurückgelesen stimmen sie mit fangBake (CPU) überein – welche Felder ein Urbild
+//      haben, Falte, nass, die Höhen des Netzes.
+//   3. Bild: Himmel aus, Löschfarbe Magenta (dann ist jedes Loch in der Welt magenta). Ohne Fangboden zeigt die Ansicht
+//      über den Rhein bei St. Goar den Keil, mit ihm ist er (fast) weg; und in jeder Ansicht ändert der Fangboden nur
+//      Bildpunkte, die ohne ihn ein Loch waren – nie die Welt.
+//
+//   npm run fangboden                       (braucht docs/game.js: npm run build)
+//   npm run fangboden -- --bilder ORDNER    legt die Bilder ab (ohne | mit Fangboden)
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { PNG } from 'pngjs';
+import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
+import { curveTable } from '../src/curve.js';
+import { fangBake, FANG } from '../src/world/xxl/fangboden.js';
+
+const i = process.argv.indexOf('--bilder');
+const BILDER = i > 0 ? process.argv[i + 1] : null;
+if (BILDER) mkdirSync(BILDER, { recursive: true });
+
+let fails = 0;
+const ok = (cond, msg) => {
+  if (!cond) {
+    fails++;
+    console.log('FEHLER:', msg);
+  }
+};
+
+// Fahrweg wie der Messkasten: Ziel ist immer das erste noch nicht erreichte, Sprünge höchstens 500 m (Kurs und
+// Flüsse hängen davon ab)
+const LEGS = ['Bacharach', 'St. Goar', 'Koblenz', 'Cochem', 'Traben-Trarbach'];
+// Halte (s des Wagens, aufsteigend) und Ansichten [Kamera, Ziel, Blickwinkel] im Raum des Spielers; void: so viele Bildpunkte Loch
+// zeigt die Ansicht ohne Fangboden mindestens (sonst prüft sie nicht, wofür sie da ist), im Rechteck box (x0, y0, x1, y1;
+// am Horizont sieht man zwischen fernen Bäumen durch, das zählt nicht)
+const HALTE = [
+  // Anschlussstelle: flach über den Boden nach außen, wo die Tiefe des Bodens am Rand des Bilds auf 1 klemmt (ground.js)
+  { name: 'Anschluss', s: 20900, views: { innen: { inner: [21020, 1.5, (2 / 6) * 2 * Math.PI] } } },
+  { name: 'St. Goar', s: 23563, views: { 'über den Rhein': { cam: [[150, 6, -40], [116, -2.6, -3], 55], void: 150, box: [250, 160, 640, 360] }, oben: { cam: [[60, 140, -60], [110, 0, -60], 60] } } },
+  { name: 'Hang bei Cochem', s: 32698, views: { schräg: { cam: [[-120, 30, -150], [60, -2, -60], 55] } } },
+  { name: 'Mosel', s: 33369, views: { schräg: { cam: [[100, 25, -250], [-60, -2, -90], 55] } } },
+];
+
+const s = await oeffne({ keim: 23, breite: 640, hoehe: 360 });
+try {
+  await s.ev(() => {
+    __MA.rain(0);
+    __MA.xxl.auto = false;
+    __MA.xxl.choose(null);
+  });
+  // 1. beim Laden übersetzt: die Programme der drei Tafeln (je Material) und alle des Fangbodens bis hier
+  const boot = await s.ev(() => {
+    const F = __MA.welt.fang;
+    const props = __MA.renderer.properties;
+    window.__FANG_PROG = [F.bakeMat, F.minMat, F.foldMat].map((m) => props.get(m).currentProgram || null);
+    window.__FANG_KEYS = new Set(__MA.renderer.info.programs.map((p) => p.cacheKey));
+    return window.__FANG_PROG.map((p) => !!p);
+  });
+  ok(boot.every(Boolean), `Programme der Tafeln nicht beim Laden übersetzt: ${boot}`);
+  await s.ev((LEGS) => {
+    const T = __MA.trip;
+    const ids = LEGS.map((n) => {
+      __MA.xxl.target(n);
+      return T.target;
+    });
+    __MA.xxl.target(null);
+    const leg = () => {
+      const k = ids.findIndex((id) => !T.visited.includes(id));
+      return LEGS[k < 0 ? LEGS.length - 1 : k];
+    };
+    window.__fangWalk = (S) => {
+      const p = __MA.game.player;
+      for (let n = 0; n < 1000 && S - 150 - p.s > 1; n++) {
+        __MA.xxl.target(leg());
+        __MA.xxl.warp(Math.min(500, S - 150 - p.s));
+      }
+      __MA.xxl.target(leg());
+      __MA.xxl.standAt(S);
+      p.speed = 0;
+      p.vx = 0;
+      __MA.camHook = null;
+      __MA.view = 'drone';
+    };
+  }, LEGS);
+
+  for (const H of HALTE) {
+    await s.ev((S) => window.__fangWalk(S), H.s);
+    await s.setzen(30);
+    // 2. Tafeln frisch rechnen und zurücklesen
+    const g = await s.ev(() => {
+      const F = __MA.welt.fang;
+      const r = __MA.renderer;
+      const gl = r.getContext();
+      const read = (rt) => {
+        const n = rt.width;
+        const buf = new Float32Array(n * n * 4);
+        r.setRenderTarget(rt);
+        gl.readPixels(0, 0, n, n, gl.RGBA, gl.FLOAT, buf);
+        r.setRenderTarget(null);
+        return Array.from(buf);
+      };
+      const slots = [];
+      for (const S of F.slots) {
+        if (!S.bend || !S.holder.visible) continue;
+        const b = S.bend;
+        F.bake(r, S, b, __MA.game.player.s);
+        slots.push({ b: { x: b.x, z: b.z, th: b.th, Y: b.Y, j0: b.j0, j1: b.j1, drop: b.drop, deep: b.deep, yFlat: b.yFlat, yTop: b.yTop }, tab: read(S.tab), min: read(S.min), fold: read(S.fold) });
+      }
+      return {
+        table: Array.from(__MA.course.table.data),
+        A: F.ground.uHoleA.value.map((v) => [v.x, v.y, v.z, v.w]),
+        B: F.ground.uHoleB.value.map((v) => [v.x, v.y, v.z, v.w]),
+        slots,
+      };
+    });
+    ok(g.slots.length > 0, `${H.name}: kein Fangboden (die Probe prüft hier nichts)`);
+    curveTable.data.set(g.table);
+    // cwFangWet
+    const wet = (x, z) =>
+      g.A.some((a, k) => {
+        const h = g.B[k];
+        if (!h[0]) return false;
+        const rx = x - a[0];
+        const rz = z - a[1];
+        const across = -rx * a[3] + rz * a[2];
+        const along = rx * a[2] + rz * a[3] - h[3] * across;
+        return Math.abs(across) < h[0] && along > h[1] && along < h[2];
+      });
+    for (const sl of g.slots) {
+      const K = fangBake(sl.b, wet);
+      const T = FANG.tex;
+      let has = 0;
+      let flags = 0;
+      let cells = 0;
+      for (let j = 0; j < T; j++) {
+        for (let k = 0; k < T; k++) {
+          const c = K.tab[j * T + k];
+          const gx = sl.tab[(j * T + k) * 4];
+          const gpuHas = gx < 15000;
+          const cpuHas = c.y < 15000;
+          cells++;
+          if (gpuHas !== cpuHas) has++;
+          else if (cpuHas && ((sl.tab[(j * T + k) * 4 + 2] > 0.5) !== c.fold || (sl.tab[(j * T + k) * 4 + 3] > 0.5) !== c.wet)) flags++;
+        }
+      }
+      const M = FANG.cells + 1;
+      let high = 0;
+      for (let v = 0; v < M * M; v++) {
+        const m = sl.min[v * 4];
+        const y = (m > 15000 ? sl.b.yFlat - sl.b.Y : m) - sl.b.deep;
+        if (Math.abs(y - K.mesh[v]) > 0.1) high++;
+      }
+      // (Ränder: half float und die Grenze zwischen zwei Reihen treffen GPU und CPU in einzelnen Feldern anders)
+      ok(has <= cells * 0.001, `${H.name}: ${has} von ${cells} Feldern mit Urbild nur auf GPU oder CPU`);
+      ok(flags <= cells * 0.003, `${H.name}: ${flags} Felder mit anderer Falte oder nass auf GPU und CPU`);
+      ok(high <= M * M * 0.01, `${H.name}: ${high} von ${M * M} Punkten des Netzes mehr als 0,1 m anders auf GPU und CPU`);
+      console.log(`${H.name}: Tafel GPU gegen CPU – Urbild anders ${has}, Falte/nass anders ${flags} von ${cells} Feldern, Netz anders ${high} von ${M * M}`);
+    }
+    // 3. Bild
+    for (const [name, V] of Object.entries(H.views)) {
+      // Blick vom Mittelpunkt einer Kurve flach nach außen (inner: [s der Kurve, Höhe über der höchsten Straße, Winkel])
+      const cam =
+        V.cam ||
+        (await s.ev(([at, h, ang]) => {
+          const p = __MA.game.player;
+          let b = null;
+          __MA.course.inst.eachBend((s0, s1, k) => {
+            if (!b && s0 - 30 <= at && s1 + 30 >= at && Math.abs(k) >= 1 / 320) b = { d0: s0 - p.s, d1: s1 - p.s, k };
+          });
+          if (!b) {
+            const all = [];
+            __MA.course.inst.eachBend((s0, s1, k) => all.push([Math.round(s0), Math.round(s1), Math.round(1 / k)]));
+            throw new Error(`keine Kurve bei ${at} (Wagen bei ${p.s.toFixed(0)}): ${JSON.stringify(all.filter((e) => Math.abs(e[0] - at) < 600))}`);
+          }
+          const c = { ...__MA.course.at((b.d0 + b.d1) / 2) };
+          const sg = b.k > 0 ? -1 : 1;
+          const R = 1 / Math.abs(b.k);
+          const C = [c.x + sg * Math.cos(c.th) * R, c.z - sg * Math.sin(c.th) * R];
+          let y = -1e9;
+          for (let d = b.d0 - 300; d <= b.d1 + 300; d += 10) y = Math.max(y, __MA.course.at(d).y);
+          return [[C[0], y + h, C[1]], [C[0] + 200 * Math.cos(ang), y - 3, C[1] + 200 * Math.sin(ang)], 60];
+        }, V.inner));
+      const shot = (on) =>
+        s.ev(([cam, on]) => {
+          const M = __MA;
+          const c = M.camera;
+          const sky = M.sky;
+          M.welt.fang.group.visible = on;
+          const [p, l, fov] = cam;
+          c.position.set(p[0], p[1], p[2]);
+          c.fov = fov;
+          if (c.view) c.view.enabled = false;
+          c.updateProjectionMatrix();
+          c.lookAt(l[0], l[1], l[2]);
+          c.updateMatrixWorld(true);
+          sky.root.position.set(c.position.x, 0, c.position.z);
+          sky.dome.position.y = c.position.y;
+          sky.placeShadow(c, M.game.player.s);
+          sky.far.place(c, M.game.player.s, sky.sunDir, sky.eU, sky.eV);
+          const r = M.renderer;
+          const cc = new M.THREE.Color();
+          r.getClearColor(cc);
+          const ca = r.getClearAlpha();
+          const sv = sky.root.visible;
+          // (Verkehr fährt in zwei Läufen nicht gleich: aus)
+          const traffic = [];
+          M.scene.traverse((o) => {
+            if (o.name === 'Traffic' || o.name === 'Gegenverkehr') traffic.push([o, o.visible]);
+          });
+          for (const [o] of traffic) o.visible = false;
+          sky.root.visible = false;
+          r.setClearColor(0xff00ff, 1);
+          let url;
+          try {
+            M.redraw();
+            M.redraw();
+            url = r.domElement.toDataURL('image/png');
+          } finally {
+            sky.root.visible = sv;
+            r.setClearColor(cc, ca);
+            for (const [o, v] of traffic) o.visible = v;
+            M.welt.fang.group.visible = true;
+          }
+          return url;
+        }, [cam, on]);
+      const read = (url) => PNG.sync.read(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
+      const off = read(await shot(false));
+      const on = read(await shot(true));
+      await s.ev(() => {
+        __MA.camHook = null;
+        __MA.redraw();
+      });
+      // Loch: magenta (auch halb, an Kanten), das nicht mit dem Himmel oben im Bild zusammenhängt (ohne Himmel ist dort
+      // alles magenta, auch zwischen den Bäumen)
+      const W = off.width;
+      const H2 = off.height;
+      const magenta = (d, k) => d[k] > 150 && d[k + 2] > 150 && d[k + 1] < 110;
+      const tint = (d, k) => (d[k] + d[k + 2]) / 2 - d[k + 1] > 30;
+      const holes = (d) => {
+        const sky = new Uint8Array(W * H2);
+        const stack = [];
+        for (let x = 0; x < W; x++) if (magenta(d, x * 4)) stack.push(x);
+        for (const p of stack) sky[p] = 1;
+        while (stack.length) {
+          const p = stack.pop();
+          const x = p % W;
+          for (const q of [p - W, p + W, x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1]) {
+            if (q < 0 || q >= W * H2 || sky[q] || !magenta(d, q * 4)) continue;
+            sky[q] = 1;
+            stack.push(q);
+          }
+        }
+        let n = 0;
+        const [x0, y0, x1, y1] = V.box || [0, 0, W, H2];
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (!sky[y * W + x] && magenta(d, (y * W + x) * 4)) n++;
+        return n;
+      };
+      const voidOff = holes(off.data);
+      const voidOn = holes(on.data);
+      let world = 0;
+      let changed = 0;
+      for (let k = 0; k < W * H2 * 4; k += 4) {
+        const diff = Math.max(Math.abs(off.data[k] - on.data[k]), Math.abs(off.data[k + 1] - on.data[k + 1]), Math.abs(off.data[k + 2] - on.data[k + 2]));
+        if (diff > 2) {
+          changed++;
+          if (!tint(off.data, k)) world++;
+        }
+      }
+      if (BILDER) writeFileSync(join(BILDER, `${H.name}-${name}`.replace(/[ .]/g, '_') + '.png'), alsPng(nebeneinander([{ w: W, h: H2, data: off.data }, { w: W, h: H2, data: on.data }])));
+      if (V.void) {
+        ok(voidOff >= V.void, `${H.name}, ${name}: ohne Fangboden nur ${voidOff} Bildpunkte Loch (erwartet ≥ ${V.void}: zeigt die Ansicht den Keil noch?)`);
+        ok(voidOn <= voidOff * 0.05, `${H.name}, ${name}: mit Fangboden noch ${voidOn} von ${voidOff} Bildpunkten Loch`);
+      }
+      // Welt: ohne Fangboden kein Loch, mit ihm anders. Erlaubt sind einzelne Bildpunkte: Durch feine Ritzen im Boden
+      // sieht man an der fernen Ebene liegende Teile der Welt (Tiefe 1 wie leer, z. B. eine Böschung jenseits der
+      // Falte bei St. Goar), dort zeichnet er so wie in einem Loch.
+      ok(world <= W * H2 * 0.001, `${H.name}, ${name}: der Fangboden ändert ${world} Bildpunkte der Welt (kein Loch ohne ihn)`);
+      console.log(`${H.name}, ${name}: Loch ohne Fangboden ${voidOff}, mit ${voidOn} Bildpunkten · geändert ${changed}, davon Welt ${world}`);
+    }
+  }
+  // 1. unterwegs kein neues Programm für den Fangboden
+  const progs = await s.ev(() => {
+    const F = __MA.welt.fang;
+    const props = __MA.renderer.properties;
+    const same = [F.bakeMat, F.minMat, F.foldMat].map((m, k) => props.get(m).currentProgram === window.__FANG_PROG[k]);
+    const neu = __MA.renderer.info.programs.map((p) => p.cacheKey).filter((k) => !window.__FANG_KEYS.has(k) && k.includes('fangboden'));
+    return { same, neu: neu.length };
+  });
+  ok(progs.same.every(Boolean) && !progs.neu, `unterwegs neu übersetzt: Tafeln ${progs.same}, Netze ${progs.neu}`);
+  ok(!s.fehler.length, `Fehler in der Seite: ${s.fehler.slice(0, 3).join(' · ')}`);
+} finally {
+  await s.zu();
+}
+console.log(fails ? `${fails} Fehler` : 'Fangboden-Probe grün');
+process.exit(fails ? 1 : 0);

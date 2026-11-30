@@ -44,7 +44,14 @@ const RIVER_FRAG = /* glsl */ `#include <color_fragment>
 
 /** Das Wasser der Flüsse: ein Material für alle (am Baukasten hängend), deckend, glatt, mit wandernden Wellen. */
 export function riverWater(core) {
-  if (core.riverWater) return core.riverWater;
+  if (!core.riverWater) core.riverWater = waterOf(core);
+  return core.riverWater;
+}
+/**
+ * Ein eigenes Material desselben Wassers (gleicher Shader, gleiche Wellen), z. B. für den Fangboden
+ * (xxl/fangboden.js), der es noch weiter anpasst. vRiver: Meter längs und quer zum Fluss.
+ */
+export function waterOf(core) {
   const mat = core.F.std({ color: RIVER_WATER, roughness: 0.24, metalness: 0, envMapIntensity: 1 });
   const curved = mat.onBeforeCompile;
   const key = mat.customProgramCacheKey;
@@ -55,7 +62,6 @@ export function riverWater(core) {
     shader.fragmentShader = 'uniform vec2 uWater;\nvarying vec2 vRiver;\n' + shader.fragmentShader.replace('#include <color_fragment>', RIVER_FRAG);
   };
   mat.customProgramCacheKey = () => key.call(mat) + '|fluss';
-  core.riverWater = mat;
   return mat;
 }
 

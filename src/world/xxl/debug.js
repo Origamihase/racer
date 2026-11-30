@@ -58,6 +58,11 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
         sc: Math.round(a.sc), at: Math.round(a.at), licht: a.lamps.length > 0, gelb: a.yellow, gebaut: built.has(a),
       }));
     },
+    /** Fangboden unter den Falten enger Kurven an- oder ausschalten (zum Messen der Kosten); gibt den Stand zurück. */
+    fangboden(an) {
+      if (an !== undefined) world.fang.an = !!an;
+      return world.fang.an;
+    },
     /** Hält die Szenerie bei (x, s) im Rahmen der gezeichneten Autobahn Abstand? */
     keepOut(x, s) {
       return world.sceneryKeepOut(x, s);
