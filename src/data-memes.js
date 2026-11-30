@@ -116,13 +116,14 @@ export const ADAM_CHAT = {
 };
 
 /**
- * Wie alt ist Mini Adam? (Podcast: Als Kind gab es keine Geburtstage, er muss bis heute rechnen.) Einer fragt, Mini
- * Adam antwortet kurz, der Chat spielt mit der Alter-Skala.
+ * Wie alt ist Mini Adam? (Podcast: Als Kind gab es keine Geburtstage, er muss bis heute rechnen; „Ich bin
+ * paarunddreißig, muss gleich noch mal rechnen, circa“, Henke's Corner 10:23. Der Besitzer, 30.11.2026: Er sagte oft,
+ * er sei „paar und dreißig“.) Einer fragt, Mini Adam antwortet kurz, der Chat spielt mit der Alter-Skala.
  */
 export const ALTER_FRAGE = {
   frage: ['Wie alt bist du eigentlich, Mini Adam?', 'Mini Adam, wie alt bist du?', 'Ganz ehrlich: Wie alt bist du?'],
-  antwort: ['Moment, ich rechne kurz 🙂', 'Gute Frage. Ich rechne kurz 🙂', 'Moment … ich rechne noch 🙌'],
-  echo: ['Alter! 😂', 'Mittelalter? 🏰', 'Er rechnet noch 😂', 'Ein ganzes Alter, mindestens'],
+  antwort: ['Paar und dreißig. Circa 🙂', 'Paar und dreißig, ich rechne gleich noch mal 🙌', 'Moment, ich rechne kurz 🙂', 'Gute Frage. Paar und dreißig 🙂'],
+  echo: ['Alter! 😂', 'Mittelalter? 🏰', 'Er rechnet noch 😂', 'Paar und dreißig, wie immer 😂', 'Ein ganzes Alter, mindestens'],
 };
 
 /** Pi auf 250 Stellen (Podcast): Bei der Zahlen-Aktion schreibt einer Pi, der Rest zählt die Dreien. */
