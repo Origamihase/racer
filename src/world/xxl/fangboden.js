@@ -26,6 +26,9 @@ import { curveTable, curveUniforms, curveAt, curve, CURVE_U0, CURVE_D0, CURVE_DS
 import { HOLES, STENCIL_BACK } from './ground.js';
 import { waterOf } from '../kit/river.js';
 
+/** Ebene des Fangbodens: Nur die Kameras des Hauptbilds (Spiel, Fotos, Album) schalten sie zu (main.js). */
+export const FANG_LAYER = 6;
+
 export const FANG = {
   // ab dieser Krümmung (1/m) ist eine Kurve eng genug für einen Fangboden: Landstraßenkurven (R 110 … 300); engere
   // Bögen sind Rampen der Anschlussstellen, dort gilt die Rückfaltung (curve.js FOLD)
@@ -776,6 +779,9 @@ export class Fangboden {
         const m = new THREE.Mesh(grid, mat);
         m.name = mat === water ? 'Fangboden Wasser' : 'Fangboden Wiese';
         m.frustumCulled = false;
+        // nur im Hauptbild (FANG_LAYER, main.js): In Spiegel, Rückfahrkamera und Seitenfenster ist eine Falte ein paar
+        // Pixel groß, dort kostete er auf Michaels Laptop (Adreno X1-85) mehr als im Hauptbild
+        m.layers.set(FANG_LAYER);
         // ohne Schatten: Er liegt unter der Welt, Bäume und Häuser darüber träfen ihn an anderer Stelle als den Boden
         // neben dem Spalt
         m.receiveShadow = false;
