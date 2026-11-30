@@ -1,0 +1,305 @@
+# Podcast-Befunde: Henke's Corner #72 mit Adam Wolke
+
+## Henke's Corner #72: Adam Wolke alias SkylineTV (05.03.2025)
+Quelle: https://youtu.be/ptA5QyqOMfQ
+Kurzinhalt: Zweieinhalbstündiges Gespräch (aufgenommen in Köln laut Transkript am Freitag, 21.02.2025, zwei Tage vor der Bundestagswahl) zwischen Henke und Adam über seine Kindheit bei den Zeugen Jehovas in Schleswig-Holstein, frühen Auszug, Programmierer-Vergangenheit und den Weg vom Rollen-Stream zum IRL-Produzenten für Knossi, Monte, Trymacs & Co. Ausführlich: Kosten und Technik (Bonding, SIM-Karten, eigenes Clip-/Einspieler-/KI-Stimmen-System), das Navi-Spendenformat, Gifhorn („Sie löschen jetzt alle Frequenzen!“) und das geplante Format „Dein Superstream“. Datum: Das Transkript nennt nur das Aufnahmedatum; Veröffentlichung laut Archiv 05.03.2025, laut Pressespiegel 22.05.2025 (Widerspruch; 05.03. wahrscheinlicher, da Mein-MMO-Porträt vom 06.03.2025 „nach Henke's Corner“ entstand).
+- [Fakt] 00:00 – Henke kündigt Adam an als „beliebten IRL-Stream-Papst Adam Wolke alias SkylineTV“; Themen: Kindheit, Ausstieg bei den Zeugen Jehovas, was zu seinen Streams gehört.
+- [Gag] 00:13 – Adam eröffnet auf Englisch / „Top of the morning here in Cologne, Germany.“ Aufnahmeort also Köln.
+- [Ort] 00:13 – Aufnahme in Köln (Cologne).
+- [Gag] 00:31 – Henke fragt nach Freestyle; Adam rappt holprig, Henke bewertet: Reim 1 und 3 reimen sich nicht. Adam: „Ich mache es immer mit Beat, dann klingt das auch noch mal ein bisschen schlechter.“
+- [Fakt] 01:05 – Corner-Rekord: früheste Aufnahme, die Henke's Corner je hatte (10 Uhr morgens). Für Adam eine „unchristliche Uhrzeit“.
+- [Person] 01:05 – Erste Absprache zum Podcast beim „Monte-Bootsevent“ (Event von Monte / MontanaBlack), off-cam kurzes Gespräch auf der Bootstour.
+- [Fakt] 01:34 – Adam hat am Vorabend bis ca. 2 Uhr noch Nachrichten geschrieben; Henke: „Soldatenschlaf machst du einfach!“
+- [Fakt] 01:51 – Am Aufnahmewochenende zwei Stream-Produktionen für den eigenen Kanal, eine stationär in einer Burg, mit acht Leuten im Einsatz.
+- [Gag] 01:51 – Schlaf holt er „ungefähr vier Werktage später“ nach, „genau vier Werktage immer, genau kalkuliert“.
+- [Gag] 02:28 – Teamgröße mit Freelancern: „Dann sind es Tausende! Nee, … 15.“
+- [Fakt] 02:33 – Team schwankt je nach Projekt: normale IRL-Streams mit 2–3 Leuten plus Remote-Regie; vor Ort bei großen Events 15–20 Freelancer (z. B. Ton-Leute nur bei Monte-Events, Drohnenpiloten, die beruflich für Firmen fliegen, mit Assistenz).
+- [Mechanik] 02:33 – Schnitt/Regie oft ausgelagert: geschnitten wird teils Hunderte Kilometer entfernt, ferngesteuert über ein Rechenzentrum.
+- [Fakt] 03:33 – Keine Festangestellten, nur Freelancer (Stand Aufnahme; „kann sein, dass sich das ändert“).
+- [Fakt] 03:51 – Adam wird von Twitch-Streamern für Produktionen gebucht, genannt: Schradin, Rewi, Fibii, Trymacs „und so weiter“; die vergüten, finanziert über deren Werbepartner.
+- [Fakt] 03:51 – Jeder eigene IRL-Stream kostet ihn „Hunderte Euro“; nach eigener Einschätzung die teuersten Streams im Normalmodus, weil mit Kameramann draußen, Anfahrt und Hotel statt von zu Hause.
+- [Gag] 04:41 – Adam verliert den Faden: „Was war meine genaue Frage? Äh, warte mal, zweite Reihe hinten links…“
+- [Fakt] 04:42 – Finanzierung auch über Werbepartner: Partner für konkrete Anlässe und Dauerpartner (keine Namen genannt). [kein Gag: echte Marken]
+- [Fakt] 05:00 – Für funk wurde seine „ikonische Cap“ mit dem eigenen Kanallogo mit einem funk-Aufkleber überklebt („Qualitätstest nicht bestanden“).
+- [Gag] 05:10 – Adam: jetzt denken die Leute, er komme von funk. Er droht, „Texte zu platzieren, die man rückwärts aber gelesen…“.
+- [Gag] 05:45 – Henke: „Chat, ist es komisch? Einmal eine 1 rein!“ (Chat-Ritual im Podcast ohne Chat).
+- [Mechanik] 05:52 – Draußen arbeitet Adam immer mit einer Regie, die ihm den Chat zusammenfasst (per Kopfhörer, den er „eh immer dran“ hat).
+- [Gag] 05:52 – „Mir geht oft nicht in den Kopf rein, was da geschrieben wird.“
+- [Fakt] 05:52 – Feedback-Ersatz offline: Kameraleute aus seinem Team, „einige lachen viel, einige lachen wenig“.
+- [Idee] 05:52 – Adams eigene Idee: per KI automatisch Sitcom-Lacher in den Kopfhörer, wenn viele „LUL“ in den Chat schreiben, statt Mitarbeiter-Satz „Der Chat lacht sich gerade darüber schrott“ (Phrase werde inflationär). (Lachkonserve bei LUL-Welle im Spiel)
+- [Fakt] 07:35 – Henke nennt ihn „den Godfather, was IRL-Streaming auf Twitch angeht“.
+- [Gag] 07:56 – „Zwei Sachen, die ich liebe: Mathematik und Streamen – fast! Das eine ist Henkes Podcast…“
+- [Fakt] 08:08 – Schon als kleiner Junge liebte er Live-Sendungen im Fernsehen und alles, was live produziert wird; draußen live gehen ohne Handy-Technik war aufregend.
+- [Gag] 08:08 – „Da hat's mir am Sack gekribbelt!“ (über erste Live-Übertragungen von draußen)
+- [Fakt] 08:08 – Vergleich mit der Zeit zehn Jahre zuvor: eigene Homepage bauen, als es noch keine sozialen Netzwerke gab. „Draußen live zu machen … unbezahlbar.“
+- [Fakt] 08:58 – Erste Streams: Test-Streams auf YouTube in verschiedenen Rollen, bevor es den Begriff (IRL-Stream) gab; heute alle nicht gelistet, „aus der Zeit gefallen“.
+- [Fakt] 09:18 – Lange gespielte Rolle: ein krasser Ultra-Fan von Dagi Bee mit parasozialer Beziehung, live durch Berlin gegangen, Kameramann filmte; man war froh, wenn das Signal eine Stunde am Stück durchlief.
+- [Ort] 09:38 – Berlin (frühe Rollen-Streams).
+- [Gag] 09:58 – Vermutete Reaktion von Dagi Bee: „Wer ist der Creep, der mich verfolgt?“ Er war damals schon ca. 20.
+- [Gag] 10:23 – Alter: „Ich bin paarunddreißig, muss gleich noch mal rechnen, circa.“ Er muss jedes Mal überlegen, wie alt er ist.
+- [Fakt] 10:23 – Erklärung: aufgewachsen bei den Zeugen Jehovas (keine Geburtstage), mit 14 mit Religionsmündigkeit direkt ausgestiegen; ihm ist bis heute manchmal nicht bewusst, wann er Geburtstag hat.
+- [Person] 11:10 – Henke: „Wir sind so zwei Charaktere, wir sehen uns immer, aber wir kriegen uns nie zu greifen.“ Henke macht den Podcast, um Szene-Leute länger kennenzulernen.
+- [Ort] 11:19 – Laut Henkes „Recherche-Dossier“ ist Adam in Schleswig-Holstein aufgewachsen.
+- [Gag] 12:03 – Adam: „Das verbindet zwei wilde Zusammenhänge innerhalb eines Satzes.“ (Zeugen Jehovas + Schleswig-Holstein)
+- [Fakt] 12:03 – Adam war nicht getauft; Taufe ist bewusste Entscheidung (Gespräche, öffentliche Taufe). Kein Geld bezahlt. Er war „ungetaufter Verkündiger“ (Vorstatus, „ein bisschen wie Verlobung“), als Kind „mitgeschleift“; daher kein sozialer Ausschluss nach Ausstieg.
+- [Fakt] 13:52 – Als „kleiner Bub“ im Predigtdienst: Traktate (religiöse Faltblätter) von Tür zu Tür verteilt.
+- [Gag] 14:09 – Klinkenputzen: heute gebe es „Trolleydienste an Bahnhöfen“, das wäre „richtig easy“ gewesen; Leute an der Tür wirkten „ähnlich verschlafen wie du heute morgen“ (an Henke).
+- [Fakt] 14:41 – Über die Eltern zu den Zeugen Jehovas gekommen („Yes“).
+- [Fakt] 14:51 – Mit ca. 11 Jahren erste Zweifel („Als ob das alles so passiert ist!“). Zusammenkünfte dreimal pro Woche, dazu Kongresse, Stadion. Er schaltete ab.
+- [Fakt] 14:51 – Statt zuzuhören lernte er Pi auswendig, bis 250 Nachkommastellen; heute würde er „so ab Ziffer 10“ Fehler machen; gelernt mit Zahlenpärchen als „kleine Wege“.
+- [Gag] 15:40 – Sagt auf: „3,1415926535 und dann schon…“
+- [Fakt] 15:40 – Besitzt ein Buch mit einer Million Nachkommastellen von Pi (nur vollgedruckte Seiten), zeigt die Stelle der 500.000. Nachkommastelle.
+- [Gag] 16:17 – Das Pi-Buch ist „meine Scheißhauslektüre“.
+- [Fakt] 16:48 – In der Schule trotzdem Klassenclown, „immer irgendwelche Jokes gerissen“.
+- [Fakt] 16:48 – Religionsbedingt keine Geburtstage gefeiert, nichts ausgeteilt; in der Grundschule nicht mit auf Klassenfahrt, stattdessen Aufgaben in einer „komischen Parallel-B-Klasse“.
+- [Fakt] 17:38 – [kein Gag] Familie viel umgezogen, verschiedene Stiefväter, leiblicher Vater war Alkoholiker („Säufer“), hat es inzwischen einigermaßen hinbekommen. „Man funktioniert als Kind halt sehr häufig.“
+- [Fakt] 17:38 – Er kritisiert vieles an den Zeugen Jehovas „strikt“, sieht aber, dass Regeln (nicht rauchen, nicht zu viel trinken) Struktur in Familien brachten.
+- [Fakt] 19:21 – [kein Gag] Seine Mutter wird den Podcast „niemals irgendwo erblicken“, daher kann er frei erzählen.
+- [Person] 19:33 – Henkes Eltern schauen die Corner; Henke hofft, sie haben die Folge mit Papaplatte nicht gesehen.
+- [Gag] 19:43 – Adam zu Henke (wegen Papaplatte-Folge-Hinweis an Henkes Eltern): „Du Arschloch!“
+- [Person] 19:45 – Henke hat einen Bruder, wurde „laissez-faire“ erzogen, nennt sein Leben ein „Lotterleben“.
+- [Fakt] 20:28 – Adam: Wenn man je nach Herkunft sein Leben „grundsätzlich im Griff hat“, ist das schon eine Leistung.
+- [Fakt] 21:19 – Den Podcast sieht Adam als Entspannung: offline, nicht an „30 Sachen“ für künftige Stream-Projekte denken, sich treiben lassen.
+- [Fakt] 22:29 – Adam ist nicht gläubig; beschreibt sich sinngemäß als Agnostiker („wir sind kognitiv überhaupt nicht in der Lage, solche krassen extremen Sachen zu begreifen“); kritisiert Fake News im Internet.
+- [Fakt] 22:29 – [kein Gag] Kritik an Zeugen Jehovas: Leute durften sich teils nicht entscheiden; Bluttransfusionen inzwischen „Gewissensentscheidung“, früher anders.
+- [Fakt] 24:28 – Als Kleinkind hineingekommen, nie damit identifiziert; in der Familie glauben Leute an die „große Drangsal“ (Aussortierung der Menschheit, Paradies für die Guten).
+- [Gag] 25:35 – Henke kennt den Spruch „da gehen die Zeugen Jehovas Koffer packen“; Adam: „Ja, Harmagedon!“ Kein konkretes Datum, „aber es kommt bald!“
+- [Gag] 25:38 – Vor 20 Jahren hieß es: „Ey Adam, denk halt daran, bald ist der Tag!“ – „Und jetzt sitzen wir hier 20 Jahre später!“
+- [Gag] 26:32 – Adam zu Henke: Wer bewusst abgelehnt hat, „dann ist nicht so gut, Henke, dann wirst du nicht gerettet.“ Seine Empfehlung am Tag X: „das Paradies zu nehmen“.
+- [Gag] 27:32 – Adam: Kommt Harmagedon mit riesen Knall, „dann bin ich auf einmal auch gläubig … dann bin ich doch mit dabei!“ Henke: „Aber meine Geburtstagsparty war zum Glück nicht zu groß.“
+- [Fakt] 28:22 – Geburtstag feiert er nicht: Beim letzten Geburtstag streamte er, kaum jemand merkte es; 2–3 Leute schrieben was, andere hielten es für Trolle. Geburtstags-Streams mit extra Donations bei anderen gönnt er, sind ihm aber ungewohnt.
+- [Fakt] 29:09 – Verwerflicher findet er anderes auf Twitch; stellt die Frage, ob Geld über den Körper statt über „kognitive Leistung“ verwerflicher ist: „durch kognitive Leistung wird da jetzt keiner großartig erfolgreich auf Twitch, oder?“
+- [Gag] 29:39 – Henke: „Oh, da kennst du aber meinen Stream nicht!“ – Adam: „ich bin fest bezogen, dass du zu den smarteren gehörst“.
+- [Fakt] 29:41 – Haltung zu Reaction-Content: nicht verwerflich, aber schade, dass viele mit Fremd-Content (Dokus ohne Kommentar) viel verdienen; „nicht so mein Content“. Versteht den Effekt, gemeinsam mit „irgendeinem Dude“ zu konsumieren, wie bei Let's Plays.
+- [Person] 31:29 – Tomatolix als Beispiel für aufwendigen Eigen-Content, der durch Reactions nicht profitiert; Henke zitiert ein Spiegel-Interview, laut dem Tomatolix' Art kaum lukrativ ist.
+- [Fakt] 32:15 – Adam: „Es ist auch dumm von mir“: im Schnitt Hunderte Kilometer Reise pro Stream, bezahlter Kameramann, Hotelkosten (statt 4:30 Uhr aufstehen), Verpflegung, Ausgaben im Stream. Diese Streams sind nicht lukrativ, querfinanziert durch gesponserte Streams und Werbepartner.
+- [Gag] 32:15 – Adam ringt um „Subs und Bits“ und verdreht es später zu „Bits oder Bats und Sips“; Henke: „Sips und Bats!“
+- [Mechanik] 32:56 – Einnahmesäulen: Subs, Bits, Sub-Bomben, Donations, Sponsorings, Werbepartner; „ohne die wäre das nämlich auch nicht möglich“.
+- [Fakt] 32:56 – Jahrelang auf YouTube gestreamt ohne Belohnung durch den Algorithmus, draufgezahlt; Kameramänner extra gebucht (teurer, weil noch kein eigenes Netzwerk). „Am Ende macht man es für die Leidenschaft.“
+- [Mechanik] 34:17 – Auf Twitch schaltet er 60–90 Sekunden Werbung pro Stunde; YouTube ist monetarisiert. Community bringt auch Programm-Ideen ein („Hey, wir haben da hier diese Messe, willst du vorbeikommen?“).
+- [Fakt] 34:17 – In den Anfängen „richtig fette Donations“ von einzelnen Unterstützern; Rest zahlte er selbst; damals kein Vollzeitjob möglich.
+- [Fakt] 35:25 – Beruf vorher: Programmierer, „die ganze Zeit“. Ausbildung „vorsichtshalber“ in dem Unternehmen, in dem er ohnehin arbeitete; Übernahme angeboten, er lehnte ab, weil er immer selbstständig sein wollte.
+- [Fakt] 35:30 – Selbstständig: Internetprojekte für Startups, alles aus einer Hand; er programmierte, Design machten Freelancer im Team.
+- [Gag] 35:30 – Startups kamen mit Ideen, „ich konnte denen das nicht ausreden – … Gut, dann programmiere ich euch das.“
+- [Fakt] 36:15 – Mit 21 selbstständig.
+- [Fakt] 36:17 – Mit 15 schon auf dem Gewerbeamt: „Wie kann man eigentlich ein Gewerbe anmelden? Ich habe gehört, ich brauche das, wenn ich Sachen verkaufe.“
+- [Fakt] 36:26 – Noch in der Religionsgemeinschaft baute er für einen alten Architekten Homepages, selbst mit HTML zusammengezimmert, weil es sich herumsprach, dass er das kann.
+- [Fakt] 36:59 – Mit 15 ausgezogen (Henke hatte 14 gelesen); mit 14 aus der Religionsgemeinschaft.
+- [Fakt] 37:05 – [kein Gag] Familie hat sich in dem Alter getrennt; ältere Schwester zog schon mit 14 aus. Beide kamen in dasselbe Haus mit ambulanter Betreuung, sonst nur junge Frauen und Mädchen (15–17, oft mit Kind oder schwanger). Kein anderer Anlaufpunkt im ländlichen Schleswig-Holstein.
+- [Person] 37:05 – Adam hat eine ältere Schwester.
+- [Fakt] 38:21 – Weil ungetauft: keine Bestrafung oder Kontaktsperre nach dem Ausstieg; Getaufte hätten Kontakt eingeschränkt, „die Ältesten“ (Aufseher) hätten sich gemeldet. Ausschluss z. B. wegen Drogen oder Rauchen ohne Reue.
+- [Gag] 39:10 – „also sind alles Nichtraucher da bei den Zeugen Jehovas, eigentlich ganz praktisch“.
+- [Fakt] 39:10 – [kein Gag] Kontaktabbrüche zu einzelnen Familienmitgliedern hatten andere, nicht religiöse Gründe.
+- [Fakt] 40:20 – [kein Gag] Er hätte sich eine andere Familienkonstellation gewünscht: einen Vater über viele Jahre, keine ständigen Wohnungswechsel; Eltern (Mutter, Stiefvater) und leiblicher Vater waren „mit sich selbst beschäftigt“. Shoutout an alle in ähnlicher Situation.
+- [Gag] 40:55 – Running Gag „kognitiv“: „Ich benutze dieses Wort in diesem Podcast so gerne!“ – Henke: „Kracher-Wort“ – Adam: „ein ‚kognitives‘ Kracher-Wort, … werde ich jetzt noch öfters benutzen!“
+- [Fakt] 41:34 – Im Creator-Business fragt er in privaten Gesprächen immer direkt nach der Kindheit: „ganz, ganz viele haben einen Knacks weg!“ – „kein Wunder, dass wir irgendwie alle crazy sind“.
+- [Gag] 42:08 – Henke: Muss man in der Szene einen am Helm haben? Adam: „Ich denke, es kann nicht schaden!“
+- [Fakt] 42:17 – Selbstbild: „der geduldige Part“, „Man merkt es mir nicht an, aber ich bin gar nicht so aufbrausend“; Taktik: das Beste draus machen.
+- [Fakt] 42:17 – Sortiert gerade alte Kartons aus, die er bei jedem Umzug mitgeschleppt hat (Schulsachen, Zeugnisse, Briefe, Kindertagebuch mit Schloss).
+- [Fakt] 42:17 – Erst Top-Schüler, auf dem Gymnasium dann nicht gecheckt, dass man lernen muss; Vokabeln nicht gelernt.
+- [Fakt] 44:09 – Tagebuch „auf weird Style“: Geschichten und Geschäftskonzepte.
+- [Gag] 44:09 – Mit ca. 12 eine 0190er-Mehrwertnummer angelegt (im Gedächtnis als „0900“ notiert; Transkript sagt 0190), 1,86 € bzw. 3,63 Mark pro Minute brutto; niemand rief an.
+- [Gag] 44:38 – Angebot: Tombola, „Tolle Gewinne!“ mit Lamy-Füller auf Flyer geschrieben und in der Nachbarschaft eingeworfen; mehr verdient durch Kekse von Omas, die ihn im Regen für einen Zeitungsausträger hielten.
+- [Gag] 44:38 – Einsicht: „ist vielleicht doch ein bisschen Scam auch“; „dann kam irgendwann 9Live und dann hat es der Schradin professionell beruflich gemacht, Alter!“
+- [Person] 44:38 – Schradin (früher bei 9Live) als Profi-Version von Adams Hotline-Idee.
+- [Gag] 45:17 – Adam stellt klar: „Nur also das Vermarkten von Gewinnspielen mit kostenpflichtigem Anruf meine ich nur, alles andere hast du jetzt reininterpretiert!“
+- [Gag] 45:34 – Selbst angerufen? „Bestimmt auch, aber nicht exzessiv, nicht wie Jens aus Rastatt!“ (9Live-Anrufer-Anspielung)
+- [Fakt] 45:34 – Hatte eine „Mini-Glücksspielphase“, aber kein Geld dafür, konnte sich nicht verschulden (hatte einen Dispo).
+- [Fakt] 45:34 – Musste lange Erfahrung mit Geld sammeln: zu viele Projekte mit zu wenig Ertrag, Wohnung plus „Mini-Office“ waren zu teuer. Deshalb reizen ihn heute keine Schulden und kein Luxus.
+- [Gag] 45:34 – „Ich spare fürs Finanzamt, ja!“ – derb ausgemalt: Wenn das Finanzamt kommt, hat er das Geld schon da: „nehmt euch das doch einfach, ja, und gebt Ruhe!“ Er will nicht einer der tausend Creator sein, die vom Finanzamt überrascht werden.
+- [Gag] 47:08 – „Darf man das überhaupt sagen bei funk?“ – Henke zählt seine erlaubten Schimpfwörter auf (bei funk ausgehandelt).
+- [Fakt] 47:41 – Viele Draußen-Streams vor 11–12 Jahren, als ihn „wirklich keiner“ kannte; nach ein paar Jahren erstmals auf der Straße erkannt („krasser Moment“). Damals noch kein TikTok, das Clips aus dem Zusammenhang reißt.
+- [Fakt] 47:41 – [kein Gag] Frühere Stream-Eröffnung „Heute machen wir uns wieder auf der Suche nach zahlreichen Biatches“ (meme-mäßig, teils sexistisch); Adam distanziert sich ausdrücklich davon.
+- [Person] 48:57 – Henke nennt alte Otto-Filme und die Harry-Potter-Verarschen von Coldmirror als Beispiele für heute nicht mehr machbaren Humor.
+- [Fakt] 50:05 – Adams Humor-Haltung: früher plumper und klischeelastig; gut, dass Humor heute vielfältiger ist; „aus handwerklicher Sicht“ sei es zu einfach, sich über andere lustig zu machen.
+- [Gag] 50:55 – „Boah, ich lache ja generell eigentlich nie.“
+- [Fakt] 51:00 – [kein Gag] Er hat durch die Erziehung gelernt, „innerlich reinzulachen“; Henke: Adam grinst „immer so verschmitzt in sich rein“.
+- [Gag] 51:22 – „Mein nach außen hin Lachen erfreut sich immer größerer Gesundheit“; Lachflashes im Stream nehmen zu.
+- [Fakt] 51:22 – Berufskrankheit: schaut Sachen an, um zu sehen, wie sie gemacht wurden. Schaute TV total in Raabs großer Zeit, „nie so richtig gelacht“, fand es aber unterhaltsam. Mag Stand-up, meist deutschsprachig.
+- [Person] 52:08 – Henke erwähnt Cindy aus Marzahn als Beispiel für frühere TV-Comedy-Liveshows.
+- [Fakt] 52:58 – Adam: Comedy braucht heute nur eine Kamera zu Hause, keinen Saal, keine TV-Plattform; deshalb wandert sie aus dem TV ab.
+- [Fakt] 53:46 – Fernsehen war früher sein Traum; frühe Internetformate: Clipfish in 360p, Ehrensenf. TV war Schulhof-Gesprächsthema.
+- [Ort] 53:46 – Mit Volljährigkeit kaufte er eine BahnCard 2. Klasse und fuhr zu Studioproduktionen, u. a. TV total, „Schanzenstraße 20, Köln“, als Publikum.
+- [Gag] 53:46 – Später kam er „unerwarteterweise“ selbst in die Produktion und durfte „vor der Kamera den sogenannten Hampelmann machen“.
+- [Fakt] 54:57 – Autodidakt; Informatikwissen meist selbst angeeignet; in der Ausbildung andere Dinge gemacht als später gebraucht.
+- [Gag] 54:57 – Während der Ausbildung betrieb er sein eigenes Business per Remote-Desktop: „Alles dazu ist ja inzwischen verjährt, deswegen ganz liebe Grüße.“ Dann: „Wo waren wir jetzt?“
+- [Fakt] 54:57 – Dienstleistung: Produktionen und Beratung für größere Firmen und Agenturen (Technik plus Konzept, weil die Twitch „noch nicht verstanden haben“); vieles läuft ohne seinen Namen, keine gepflegte Referenzliste.
+- [Fakt] 56:25 – VideoDays (Adam: „vorletztes, 2024“; Hörfehler oder Widerspruch, bei Aufnahme 2025 wäre „vorletztes Jahr“ 2023): Adam streamte mobil aus allen Sälen wie ein normaler IRL-Stream. Als die offizielle Show technisch nicht lief, schaltete er seinen Stream an, nachdem schon jemand per Discord eingespeist hatte: „Okay, scheiß drauf, jetzt mache ich auch an!“
+- [Person] 57:35 – Henke zur VideoDays-Panne: Kevin redete per Discord-Videocall aus dem Stream zu Hause, Rewinside hielt eine Laudatio; Moderatorin Aminata Belli wirkte aus dem Konzept. Adams spontaner Stream war einer der einzigen soliden Feeds.
+- [Fakt] 58:49 – Erklärung: Event = Stream-Übertragung plus Erlebnis vor Ort (Beschallung, Leinwand-Einspieler). Bei den VideoDays lief beides schief; es gibt auch Events, die vor Ort super sind, aber im Chat schlecht ankommen.
+- [Fakt] 1:00:00 – StreamAwards: Henke fand, im Saal habe man den Ton schlecht verstanden, alle schon in Aftershow-Laune. Adam war dort Moderator vor Ort; Leute kehrten nicht zu ihren Plätzen zurück, „keiner hat es mitbekommen“. Übertragung für zu Hause sei „top“ gewesen.
+- [Fakt] 1:01:21 – Typisch: Kunden kommen kurzfristig mit zusätzlichen Einspielern oder einer „vierten Person“, die mikrofoniert werden muss.
+- [Ort] 1:01:52 – Monte-Event im Snow Dome, von Adam zweimal produziert.
+- [Fakt] 1:01:52 – Beim ersten Snow-Dome-Event lief beim Weihnachtswichteln jeder herum; ein Jahr später saßen alle brav, aber es fehlte eine Beschallung (nicht angefordert, aber er hätte sie proaktiv anbieten müssen). Creator vor Ort verstanden wenig, im Stream war alles hörbar.
+- [Fakt] 1:03:07 – Häufige kurzfristige Wünsche wie „zweites Handmikrofon“; Risiko mit Frequenzband oder Akkus. „Dann ist man echt am Rennen, nur damit es … aussieht, als wenn man das aus dem Effeff macht.“
+- [Fakt] 1:04:25 – Aus Fehlern „wird immer hemmungslos gelernt“; mehr Ersatzmaterial (zusätzliche Headsets, z. B. falls Securities übers Funksystem reden wollen, Mikros, Kameras).
+- [Mechanik] 1:04:25 – Alles bei mobilen Produktionen hat er in der Regel doppelt dabei, weil immer etwas kaputt gehen kann.
+- [Fakt] 1:05:23 – Wert seines Equipments: „schon irgendwie sechsstellig“; Ton-Leute bringen bei stationären Produktionen eigene „Schränke“ mit.
+- [Fakt] 1:05:46 – Zahlt jeden Monat Hunderte Euro für Mobilfunk: Multi-SIM, Data-SIM, alle Netze. [kein Gag: echte Marke] Telekom-Tarif mit bis zu zehn weiteren SIM-Karten, Flat EU „wirklich ohne Cap“, dazu USA, Kanada, Türkei.
+- [Gag] 1:05:46 – „Ja geil, zehn auch genauso Flat … super, nehmen wir alles mit.“ (Passt zum Biografie-Titel „13 SIM-Karten waren nicht genug“.)
+- [Fakt] 1:06:21 – Teuerste Produktion für andere: wahrscheinlich Monte Snow Dome; außerdem eine Produktion für Kaufland in der Burg. [kein Gag: echte Marke]
+- [Fakt] 1:06:54 – Monte-Event-Kosten: deutlich weniger als ein TV-Team mit Ü-Wagen; „noch fünfstellig“, eher im niedrigen Bereich, „nicht sechsstellig“. Grund: erprobte, über Jahre gewachsene eigene Technik.
+- [Fakt] 1:07:31 – Hybrid-Produktionen: Summer Festival bei Monte mit Helikopterflug im Stream.
+- [Gag] 1:07:31 – Am Tag vorher ist er zur Probe Helikopter geflogen, weil Helikopterscheiben unterschiedlich dick sind und das Signal teils komplett abschirmen. „Dann teste ich mal eine Runde Helikopter fahren.“
+- [Mechanik] 1:07:31 – Eigene Base unabhängig vom Mobilfunk vor Ort (wegen vieler „Kiddies“ im Netz); draußen dann seine normale IRL-Technik. Andere Firmen müssten jedes Mal ein Funknetz bauen, für ihn „Daily Business“.
+- [Fakt] 1:08:48 – Mit Abstand teuerstes kommendes Projekt: Format „Dein Superstream“.
+- [Mechanik] 1:08:58 – „Dein Superstream“: Kleinstreamer bewerben sich per Video, Adam schaut die Videos im Stream, Kandidaten kämpfen in Spielen, Vorstellungen, Abstimmungen, bis 2–3 im Finale sind; Gewinner bekommt eine „völlig unnötig große, überdimensionalisierte Produktion“.
+- [Mechanik] 1:09:34 – Ablauf Superstream: Making-of-Show, Raid mit allen Zuschauern zum Gewinner, Abholung per Limousine, Fahrt durch die Stadt mit Stationen, dann fester Spot (Freizeitpark o. Ä.) mit Gruppe, Geschenke von Werbepartnern. Ziel: Reichweiten auf Twitch ein Stück ausgleichen.
+- [Ort] 1:09:34 – Freizeitpark-Streams: Heide-Park (für Monte), Europa-Park, für viele Firmen.
+- [Fakt] 1:09:34 – Achterbahn Blue Fire (Europa-Park) kennt er in- und auswendig: vorher 30 Mal gefahren, um die Wegeführung und Action-Cam-Haltung gegen die G-Kräfte zu lernen (Stick müsste genehmigt und am Armgelenk gesichert sein). „In der ersten Schraube links … nach vorne zeigen, dann wieder auf die Gesichter, dann kommt … dieser Looping.“
+- [Idee] 1:09:34 – Achterbahn-Minispiel: Kamera je Streckenabschnitt richtig schwenken (Schraube nach vorne, dann Gesichter, dann Looping).
+- [Person] 1:11:39 – Henkes These: Der nächste große Streamer hat noch nicht angefangen. Genannt werden Elyas, Monte, Kevin, Kai Cenat, MrBeast, später Zarbex.
+- [Fakt] 1:12:25 – Adam: „Rekorde sind da, um sie gebrochen zu bekommen“; sein Eindruck: Twitch-Zuschauer verteilen sich mehr, bei parallelen Events merkt man es deutlich.
+- [Gag] 1:13:31 – Henke fragt nach dem Tipp für Nachwuchsstreamer, Adam: „Gecancelt zu werden?“
+- [Fakt] 1:13:45 – Tipp-Haltung: erst das Ziel klären (Geld oder Spaß); ab dreistelliger Zuschauerzahl merkt man kaum mehr Interaktion, wie bei der Glücksstudie zum Geld; „wirklich einfach die Frage der Erwartungshaltung“.
+- [Fakt] 1:14:14 – Nicht Platz 1 zu sein ist oft gut: Er wird ab und zu erkannt, mit anderer Kleidung kaum; Ultra-Bekannte (Beispiel Monte) haben keine Ruhe und müssen auswandern.
+- [Gag] 1:15:20 – Adam sucht das Wort „Lebensmittel… wie heißt das, Lebensmittelpunkt?“
+- [Fakt] 1:15:21 – [kein Gag: Politik] Spitze gegen Streamer, die wegen Steuern auswandern und dann aus dem Ausland über deutsche Politik meckern.
+- [Fakt] 1:16:00 – Datierung im Transkript selbst: Henke: „wir haben jetzt den Freitag vor den Wahlen. Heute ist der 21.“ → Aufnahme Freitag, 21.02.2025 (zwei Tage vor der Bundestagswahl 23.02.2025). Veröffentlichungsdatum nennt das Transkript nicht; Presse: 05.03.2025 (Archiv) bzw. 22.05.2025 (Pressespiegel), Mein-MMO-Porträt vom 06.03.2025 erschien „nach Henke's Corner“, also spricht mehr für 05.03.2025.
+- [Gag] 1:16:21 – Adam witzelt, man habe ihnen den Wahlsieger schon gesagt, er habe „den Mailverlauf vom Öffentlich-Rechtlichen gezeigt, … alles vorgegeben“; Henke: „das war Spaß übrigens“. [kein Gag: Politik]
+- [Fakt] 1:17:00 – [kein Gag: Politik] Adam hatte die „Illusion“, das Internet mache uns schlauer (KI zum Lernen, Fake-News-Filter); stattdessen Meckern und Hass. Als er vor zehn Jahren pleite war und Schulden hatte, suchte er die Schuld bei sich.
+- [Fakt] 1:17:00 – Vor ca. zehn Jahren (also um 2015) war Adam pleite und hatte Schulden.
+- [Fakt] 1:18:35 – Beispiel für Fake News: angebliches Bild verschrotteter deutscher Solaranlagen, in Wahrheit aus Brasilien; „aus jedem Lager“ gibt es Beispiele. „Ich bin z. B. jetzt nicht damit erfolgreich geworden, dass ich die ganze Zeit im Internet irgendwelche Leute beleidige.“
+- [Fakt] 1:20:29 – Wünscht sich mehr Posts wie „Ich kann dazu nichts sagen, ich habe dazu keine Ahnung“; komplexe Themen: Energiewirtschaft, Wirtschaft, Öko (Plastikstrohhalme).
+- [Fakt] 1:21:21 – Politiker werden? „Nee, ich glaube nicht. … da kannst ja kaum Spaß machen.“ (Zeitstempel im Transkript fehlerhaft als 1:12:25.)
+- [Fakt] 1:21:52 – Gut fände er einen „aggressiven Politiker“, der aber keinen Bevölkerungsgruppen die Schuld gibt und sachlich bleibt. Henke: „So, jetzt ist mal Schluss mit dem Gelaber hier.“
+- [Gag] 1:22:19 – Henke schaut gern „Best of Bundestag“ und Ordnungsrufe („Kollege Meier-Schmidt, ich erteile dir einen Ordnungsruf“); Adam: Ordnungsrufe sind nur Ermahnungen ohne „pädagogischen Wert“. Henke-Idee: Ordnungsrufe sammeln, Rekord-Rangliste.
+- [Idee] 1:23:02 – Ordnungsruf-Sammelsystem mit Rekordliste (z. B. für Chat-Mods im Spiel: Ermahnungen sammeln).
+- [Gag] 1:24:46 – Als Diktator/„Autokrat Adam Wolke“ würde er zuerst die Pflicht einführen, mobil nur in 4K zu streamen („hat aber auch businesskonzeptionelle Gründe“).
+- [Fakt] 1:24:57 – Vor ca. fünf Jahren streamte er auf YouTube in 4K (YouTube encodiert serverseitig; bei Twitch müssten die Streamer das selbst leisten, daher unattraktiv).
+- [Fakt] 1:24:57 – Ernsthaftes erstes Gesetz: Plattformen müssen widerlegte Fake News automatisiert kennzeichnen (keine Strafen), nur bei klaren Sachverhalten.
+- [Gag] 1:24:57 – Zweites Gesetz: eine „Entschuldigungspflicht“ – „Ich habe mich geirrt mit meinem Tweet“, „weil die löschen das immer so unbemerkt“, „Die machen sich einen schlanken Fuß.“
+- [Fakt] 1:25:59 – [kein Gag: Politik] Beispiel: ein vielfach retweeteter Partei-Post über einen Wähler mit angeblichem IQ 270 (ausdrücklich nicht Die PARTEI).
+- [Gag] 1:26:19 – Adam zu Henke: „du bist nicht beim Öffentlich-Rechtlichen, auch wenn deine Kappe das jetzt so verlauten lässt“ (eigentlich trägt Adam die funk-Kappe); „Du bist ja schon so ein Grüner, oder?“ – „Nö.“ – „Also, dann haben wir schon mal eine Partei ausgeschlossen.“ Henke: „Du bist ein Arsch!“ [kein Gag: Politik]
+- [Fakt] 1:26:58 – Henke darf sechs Wochen vor der Wahl als Moderator möglichst keine politischen Statements machen (Neutralität im öffentlich-rechtlichen Rundfunk).
+- [Gag] 1:28:28 – Adam: „Was? Systemnutte z. B.?“ Henkes Lieblings-Hasskommentar nach dem Wechsel zu funk: „Gleichgeschaltete Rundfunksau“.
+- [Fakt] 1:28:31 – Henke's Corner wurde vorher ohne funk produziert („auf Oberkante Unterlippe“), dann Wechsel zu funk.
+- [Gag] 1:29:00 – Adam erfindet daraus ein Maskottchen: die Rundfunksau, Logo „Rund“ + funk + „Sau“, als Roboterschweinchen; Henke: mit Steckdose.
+- [Gag] 1:29:33 – Maskottchen-Konglomerat für den ÖRR statt der Mainzelmännchen: Rundfunksau, Schlafschaf (mit Schlafmütze), Impfling, Systemling. Adam: „kleine Community-Aktion“ – Vorschläge in die Kommentare; „Müssen wir vielleicht nur noch absegnen lassen.“
+- [Idee] 1:29:33 – Community-Maskottchen-Wettbewerb als Spielmechanik (Chat schlägt Fantasie-Maskottchen vor); Adams Spaß am Maskottchen-Erfinden passt zu Elsa (Hering).
+- [Fakt] 1:30:30 – Adam hat Kommunikationsdesign gelernt (privates, schulisches Studium bzw. Ausbildung); währenddessen fing er mit dem Streamen an.
+- [Fakt] 1:30:30 – Ohne Streaming wäre er wahrscheinlich Werbetexter („in Zeiten von KI aber nicht wahnsinnig zukunftsfähig“). Mit heutigem Wissen hätte er einen Handwerksberuf gewählt: Goldschmied.
+- [Ort] 1:31:13 – Henke sieht ihn als Goldschmied in Lübeck bzw. Travemünde, Touristen am Strand verkaufen (Impulskauf, romantische Tage), „Timmendorfer…“ (Timmendorfer Strand).
+- [Gag] 1:31:30 – Adam: Schmuck kaufen, „um rein materiell meine Liebe noch mal zu beweisen, da kannst du schöne Fänge machen“.
+- [Person] 1:31:35 – Henke: früher starkes Lampenfieber (Realschul-Abschlusspräsentation), bewundert Rockstars und Querulanten, ist stark tätowiert, „nicht der typische öffentlich-rechtliche Moderator“.
+- [Idee] 1:33:08 – Henke schlägt Adam ein „literarisches Duett/Quartett“ im ZDF vor, Lieblingsbücher im Podcast-Sprachstil besprechen.
+- [Gag] 1:33:27 – Adam: „wie ein Jens Marcel Reich-Ranicki das machen würde“ (Versprecher/Hörfehler), imitiert: „Es ist ein schreckliches Buch.“ Henke erinnert an Reich-Ranickis Preis-Ablehnung.
+- [Gag] 1:33:54 – Adam zu Henke: Ikonen, „die hoffentlich dann genauso wenig vergessen werden wie du.“ Henke: „wir machen hier unsere Legacy“.
+- [Fakt] 1:34:15 – Twitch begrenzt die Menge der VODs, „aber die meisten kommen da nicht dran“.
+- [Gag] 1:34:24 – Adams „Sprichwort“: „Wohl dem, der jeden Monat ebenfalls hunderte Euro für Storage ausgibt“ (viele Terabyte Videomaterial im Rechenzentrum).
+- [Mechanik] 1:34:44 – Bonding-Technik: Signale über viele Mobilfunkverbindungen werden serverseitig zusammengefügt; „wenn du zwölfmal schlechtes Netz hast oder 14, 15 Mal schlechtes Netz, dann hast du trotzdem einen geilen Stream, weil du einfach die Summe nimmst“.
+- [Fakt] 1:34:44 – Er bekommt inzwischen (wie RTL) exklusive Bandbreite, wenn bei Festivals die Netze zusammenbrechen.
+- [Ort] 1:34:44 – Festivals: Parookaville, „San Hejmo“ (vermutlich Hörfehler für ein Festival, z. B. Sunshine o. Ä.; unklar). Dort früher mit Bollerwagen voller Großantennen.
+- [Gag] 1:34:44 – Bollerwagen mit Großantennen auf dem Festival; „Rucksack-Modem-Stuff“ stößt bei Überlastung an Grenzen.
+- [Mechanik] 1:34:44 – Server mit Videokarten verarbeitet und verteilt das Signal, z. B. bei einer Trymacs-Tour, wenn zehn Creator das Signal auf ihrem Kanal haben wollen; dazu Mobilfunkverträge und Lizenzen.
+- [Fakt] 1:36:03 – Monatliche Fixkosten: „vierstellig im niedrigen Bereich“, plus Versicherung; die Kosten entstehen v. a. beim Einsatz.
+- [Fakt] 1:36:23 – Vieles Open Source oder selbst gebastelt; er hat sein eigenes Ökosystem programmiert: Einblendungen abfeuern, Einspieler per Handy auslösen, bevor es das kommerziell gab.
+- [Mechanik] 1:36:23 – Die „Lautsprecherbox mit den KI-Stimmen“ ist bis heute ein eigenes System (gebaut, als es noch keinen Anbieter gab); eigene Stimmen einspielbar; Sprachnachrichten werden von Moderatoren zwischenmoderiert, damit es harmlos bleibt; irgendwann gab es „so eine Brüllstimme“. (Bezug zu Brüll-William)
+- [Fakt] 1:36:23 – Vor ein paar Jahren ließ er seine eigene Stimme synthetisieren: 15 Stunden Referenzmaterial (Silben, Worte) eingesprochen, Nächte damit verbracht; heute reichen dank KI Sekunden.
+- [Gag] 1:36:23 – Zum Trollen baute er eine sehr junge Stimme ein, um damit Sprachnachrichten zu machen.
+- [Mechanik] 1:36:23 – Eigenes Clip-Archiv: Rohmaterial aller Jahre; Stellen markieren → wird gerendert → landet in der „Clipkiste“, die zufällig sortiert abspielt; Stichwortsuche; automatische Untertitel (z. B. Suche „Polizei“ findet alle Stellen); KI durchsucht jetzt auch Material von 2017/2018; Button exportiert Ausschnitte als MP4 oder ZIP fürs Schnittprogramm.
+- [Gag] 1:38:53 – „Ja, ist auch ein bisschen eskaliert.“
+- [Fakt] 1:39:02 – Materialmenge: „viele, viele Tage“ am Stück; Messestreams gingen teils sieben Stunden.
+- [Mechanik] 1:39:30 – Zeitreise-Stream: Er stellt bald einen Stream nach, der vor drei Jahren selbst schon einen fünf Jahre älteren Stream nachstellte; immer dieselbe Strecke, um Veränderungen zu sehen. „Ich glaube, da machen wir Running Gag draus.“
+- [Ort] 1:39:30 – Das Dorf Reichen bei Sinsheim (Hörfehler möglich, gemeint vermutlich ein Ort bei Sinsheim, z. B. Reihen) als Zeitreise-Strecke.
+- [Fakt] 1:39:30 – Ab 2017 regelmäßig jede Woche in einem anderen Ort gestreamt; damals war es eine „Riesensensation“, erkannt zu werden.
+- [Gag] 1:40:40 – Henke malt aus: Adam später mit Rollator auf der Zeitreise-Strecke: „So, so, und damals war es so!“ und ein fliegendes Taxi fliegt vorbei.
+- [Idee] 1:40:40 – Zeitreise-Strecke als Spielmodus: dieselbe Route in mehreren Jahrgängen, Unterschiede erkennen; Rollator-Adam mit Flugtaxi.
+- [Fakt] 1:40:48 – Konzept bleibt: immer neue Orte entdecken, neue Messen und Festivals; „Deutschland ist so vielfältig“.
+- [Ort] 1:40:48 – New York City, schon „paar Mal“ mit dem Livestream besucht.
+- [Mechanik] 1:40:48 – „Mix-Clips“ (heute bei anderen „Clip-Pausen“): Clip-Blöcke in Pausen. Archivpflege ist für ihn „wie Meditieren: Ich male kein Mandala aus“, sondern lädt z. B. 80 GB Rohmaterial pro Stream über Glasfaser in 1,5 Stunden hoch; Proxy/Voransicht zum schnellen Finden.
+- [Mechanik] 1:40:48 – Eigenes Streaming-Tool: Marker setzen, Einspieler abfeuern, alles in einer Datenbank geloggt; beim Abfeuern von Werbepartner-Einspielern wird automatisch die Zuschauerzahl notiert (fürs Reporting).
+- [Mechanik] 1:40:48 – Das System zeichnet über die Twitch-Schnittstelle den Chat auf: Er kann sehen, wer vor sechs Jahren was geschrieben hat. Sein Algorithmus findet lustige Stellen dort, wo viel „LUL“ geschrieben wurde, und markiert sie vor.
+- [Mechanik] 1:42:52 – TikTok-Button rendert eine MP4 zum Teilen unterwegs (z. B. in öffentlichen Verkehrsmitteln). Früher mehr Einspieler, z. B. um auf einen Ort vorab hinzuweisen.
+- [Mechanik] 1:42:52 – Storyboard-Modus: Markierungen aneinanderreihen, Text eingeben, TTS-Stimme liest drüber → automatisierte Beiträge; so beim vorletzten Jahresrückblick gemacht. Letzter Jahresrückblick: Algorithmus feuerte alle Clips des Jahres in 6–7 Pausenblöcken ab.
+- [Gag] 1:44:37 – Henke: „Digger, mein Kopf, ich schwöre die letzten zehn Minuten, mein Kopf explodiert!“
+- [Mechanik] 1:44:40 – Clips sind getaggt: Zuschauer/Gast nennt ein Stichwort (z. B. „Schule“), Adam gibt es ein und es laufen passende Clips; mit Limit, z. B. „nur zehn Clips zum Thema Feuerwehr“. „Tausende von lustigen Momenten archiviert.“
+- [Idee] 1:44:40 – Stichwort-Clipkiste als Gebots-Aktion im Spiel: Chat nennt Thema (Schule, Feuerwehr, Polizei), Spiel spielt passende Gag-Clips/Durchsagen.
+- [Fakt] 1:45:26 – Archiviert auch für Kunden. Beispiel: Ein Zauberer aus der Bustour eines Chipherstellers [kein Gag: echte Marke, im Transkript „HP“] bat zwei Jahre später um seinen Zauber-Ausschnitt.
+- [Gag] 1:46:17 – Mitten in der Antwort: „warum ist mein Glas auf einmal voll? Danke schön. Ich liebe immer so Meta-Sachen.“
+- [Fakt] 1:46:17 – Bis ca. 2018/2019 nur eigene Streams. Dann wurde Guse auf ihn aufmerksam (Aufnahmeleitung im Angelcamp; Henke: auch bei Sidos Corona-Streams).
+- [Person] 1:46:49 – Guse: einer von mehreren, die Adams „crazy Stuff“ bemerkten, z. B. flüssiges Streamen aus dem ICE.
+- [Fakt] 1:47:05 – Schon damals erster Flugzeug-Stream und andere „waghalsige“ Streams.
+- [Mechanik] 1:47:05 – Trick im ICE: Delay auf 20–25 Sekunden erhöht, damit der Puffer Tunnel überbrückt, ohne dass Zuschauer es merken; „trotzdem war es halt Livestream“.
+- [Ort] 1:47:05 – Erstes Treffen mit Guse 2020 Anfang Corona in Berlin, weil Cafés zu waren, mit Maske in der Elektronikabteilung vor den Fernsehern (Elektronikmarkt).
+- [Gag] 1:47:05 – Strategiegespräch mit Maske vor der Fernsehwand im Elektronikmarkt.
+- [Fakt] 1:48:05 – Weitere Datierung: Henke: „wir sind jetzt im Februar 2025“, Corona fünf Jahre her.
+- [Fakt] 1:48:17 – Adam bedauert, wie viele Läden durch Corona schließen mussten; hört das auf Streams bis heute.
+- [Ort] 1:48:47 – Angelcamp 2: Guse fragte wegen einer Location ohne Netz; Adam fuhr 100 km in die Tschechische Republik zum See „Katlov“ (Schreibung laut Transkript). Tschechischer Mobilfunk „nicht so geil“; Häuschen mit einer Etage, Antenne oben.
+- [Gag] 1:49:49 – Versprecher „Elon Trump“ statt Elon Musk („ich habe es gerade schon wieder so verwurstet“). [kein Gag: Politik, echte Person]
+- [Fakt] 1:50:01 – [kein Gag: Politik] Adam kritisiert Musks „Freedom of Speech“ (Beispiele: Applaus für entzogene Fernbedienung, Shadowban für „cis“). Henke beklagt Musk/Trump-Tweets in der Timeline.
+- [Mechanik] 1:51:01 – Lösung Angelcamp: Bonding aus Satellit („irre teuer“), Restmobilfunk aus dem Nachbarort per Antennen am Balkon (er wusste, wo welcher Mast steht) und weitere Bastelei, „bei denen ich mir bis heute nicht sicher bin, ob sie legal waren“.
+- [Gag] 1:51:01 – Bundesnetzagentur: „du kannst also nicht mit einem Rucksack herumlaufen, wo du halt irre krass viel Empfang abgreifst, und wenn doch, dann würde ich das niemals so öffentlich zugeben.“ – „einfach nur hypothetisch“, „die Blitzer-App läuft nur auf Privatparkplätzen“. (Bezug zum Gag „Sie löschen jetzt alle Frequenzen!“)
+- [Fakt] 1:51:55 – Danach im Knossi-Management bekannt („nächstes Projekt, da wissen wir auch nicht, wie wir das machen“); erster IRL-Stream für Knossi in Köln (Transkript: „Merz hat einen Stream gemacht“, vermutlich Hörfehler), in der Venue eines großen Elektronikhändlers.
+- [Person] 1:52:34 – Danach ein Tattoo-Stream; Henkes Tattoo stammt von Slavik nach diesem Stream, ca. drei Jahre her. Adam und Henke sind sich damals schon über den Weg gelaufen.
+- [Fakt] 1:53:16 – Typisch Adam bei Produktionen für andere: „bisschen unkonzentriert, in so einem leichten Tunnelblick“, per Remote mit Modems verbunden, Akkus tauschen; wenig vor der Kamera.
+- [Fakt] 1:53:34 – Über Knossi lernten ihn viele erst kennen; Projekte steigerten sich bis zu IRL-Streams von Festivalbühnen mit Knossi. „Kommt einer, kommen sie alle.“ Er hat sich nie beworben.
+- [Person] 1:53:34 – Monte schrieb ihm per Instagram: „Jo Digga“, ob man auch in den Genuss dieser Leistung kommen könne; mit Monte Lambo gefahren und Streams im Wildtierpark.
+- [Fakt] 1:53:34 – Heute können Creator IRL-Streams oft selbst machen; Adam kommt bei „härteren Sachen“ zum Einsatz: empfangsarme Gegend, „geprüftes Achterbahn-Setup“, große Produktionen.
+- [Gag] 1:55:57 – Running Gag von Passanten/Chat: „Sidekick von Knossi“, zeitweise „Sidekick von Monte“, auch von Trymacs, zwei-, dreimal von Fibii (für die viele Adrenalin-Streams produziert wurden).
+- [Fakt] 1:55:57 – Adam betont: Schon vor den Produktionen für andere hatte er eigene Community und teils vierstellige Zuschauerzahlen auf Twitch; ist Knossi und anderen trotzdem dankbar.
+- [Mechanik] 1:55:57 – Wiederholte Passanten-Sprüche, Fotowünsche („Können wir ein Foto machen?“) und Unterschriften: Bei 1000 Zuschauern und zehn gleichen Sprüchen nervt es die Community („Ey, lass dir doch mal was Neues einfallen“); er muss eine Waage finden.
+- [Person] 1:57:52 – Henke bekommt auf der Straße oft „Grüß Kevin von mir“ (wegen Papaplatte).
+- [Gag] 1:58:38 – Häufigster Grußauftrag an Adam: „Grüß Monte von mir“; seine Standardantwort u. a. „Ich schreib dich auf die Liste“, „aber irgendwann ist die Kreativität dann halt alle“.
+- [Idee] 1:58:38 – Passanten-Chatzeile „Grüß Monte von mir!“ (Parodiename) mit Adam-Antwort „Ich schreib dich auf die Liste.“
+- [Fakt] 1:58:38 – „Sidekick von Knossi“ sieht er eigentlich als Kompliment, weil er mit dessen Content verbunden wird; andere bekommen viel schlimmere Hassnachrichten.
+- [Fakt] 2:00:02 – Adam ist kein Fan davon, Leuten alte Fehltritte ewig anzuhängen; „das Internet ist vielleicht zu emotional, um solche Sachen zu beurteilen“; zweite Chance verdient. Grenze: wenn Menschen zu Schaden kommen oder hintergangen werden. Er folgt Creatorn dann einfach nicht mehr, ohne öffentlich zu urteilen oder Hassnachrichten zu schreiben.
+- [Fakt] 2:01:26 – „so entspannt, beeffrei durch die Gegend zu gehen“; höchstens harmlose Seitenhiebe.
+- [Gag] 2:01:26 – Seitenhieb-Beispiel: Er reitet auf Schradin herum, weil der „fünf Minuten Werbung pro Stunde“ schaltet (Adam selbst: 60–90 Sekunden). Macht das nur bei Leuten, die selbst einstecken können.
+- [Mechanik] 2:04:22 – Henke: Monte hat ihn per Spende „von Italien nach Dänemark geschickt“. Adam: Format gegen Geldzahlung, er fährt mit dem Fahrzeug dahin, wohin gespendet wird; „eigentlich ein Troll-Format“: Ein Teil der Community legt für ein Ziel zusammen, der andere schickt ihn zurück. (Grundlage des Spiels)
+- [Gag] 2:05:05 – Schlimmer als der Umweg fand Adam Montes spätere öffentliche Forderung, diese Spende aufs nächste Produktionsprojekt anzurechnen.
+- [Fakt] 2:05:35 – Das Navi-Format macht er „bald auch wieder“ (Stand Februar 2025).
+- [Mechanik] 2:05:37 – Technik des Navi-Formats: Zuschauer geben das Ziel im Donation-Text ein; der Text wird automatisch geocodiert und als Koordinaten ferngesteuert ans Navi geschickt; ein Game-Sound ertönt („halbe Spielshow“), per TTS wird vorgelesen, dass das Ziel geändert wurde; Adam folgt nur noch dem Navi.
+- [Idee] 2:05:37 – Spiel: Zieländerungs-Jingle im Spielshow-Stil plus TTS-Ansage „Ziel wurde geändert“ bei jedem Gebot.
+- [Ort] 2:06:11 – Henke: „Vielleicht schickt dich ja jemand nach Gifhorn.“ Stichwort in Henkes Notizen: „Adam und die Polizei.“
+- [Mechanik] 2:06:19 – In den ersten Stream-Jahren konnte man (meist per Spende) abstimmen, wohin er fährt; er fuhr hin, auch Hunderte Kilometer an schlecht erreichbare Orte. Beispiel: 205 € für Gifhorn, Zweitplatzierter 103 €.
+- [Fakt] 2:06:19 – Damals: im Zug gearbeitet, ausgestiegen, in unbekanntem Ort gestreamt; kurze Nächte, weil er grübelte, was er dort machen kann; oft spontan, Leute kennengelernt, Dorfkneipe.
+- [Gag] 2:06:19 – Oft wurden Orte gewählt, „die halt einfach nur vom Namen lustig klangen, und da war da aber gar nicht so viel, aber ich hab's halt durchgezogen.“
+- [Idee] 2:06:19 – Ortsnamen-Abstimmung „klingt lustig, ist aber nichts los“ als Spiel-Event.
+- [Ort] 2:07:28 – Gifhorn wurde sehr oft gewählt; dort erster Polizeieinsatz wegen des Streams (die Leute dachten, er filme nur).
+- [Gag] 2:07:28 – Vorher im Supermarkt in Gifhorn „rumgetrollt“: lustige Namen „Bart-Simpson-mäßig“ ausrufen lassen.
+- [Gag] 2:07:28 – Wütender Hausmeister: „Ja, sofort die Kamera aus und sofort alles löschen! Sie löschen jetzt alle Frequenzen!“ – „der legendäre Satz“. Adam sah es „als Informatiker erstmal als interessante Herausforderung“, wie Frequenzen zu entfernen sind.
+- [Gag] 2:08:19 – Kompromissvorschlag: bestimmte Frequenzbänder in der Ortschaft deaktivieren, „erfordert … einen großen technischen Eingriff“. Henke: „Löschen Sie die Schwerkraft.“
+- [Fakt] 2:08:33 – [kein Gag: Spott über Privatperson vermeiden] Der Hausmeister hat ihn auch bedrängt; „sehr, sehr lange her“. Daraus wurde Gifhorn zum Meme.
+- [Person] 2:08:33 – Gronkh referenzierte ab und zu Gifhorn; deshalb streamte Adam dort öfter.
+- [Fakt] 2:08:51 – Gifhorn-Chronik: 1. Besuch Polizeieinsatz, 2. Besuch nichts, 3. Besuch eigene Live-Reportage auf der Polizeidienststelle („jetzt aber mit offensiven Mitteln“), Pressesprecher führte ihn herum, die Polizei kannte den alten Fall und war „sportlich“, „super nett“; später wieder Ärger mit jemand anderem.
+- [Gag] 2:08:51 – „Die Stadt ist ein bisschen irgendwie verflucht … Stadt aus Denunzianten.“
+- [Idee] 2:08:51 – Gifhorn als „verfluchte Stadt“ im Spiel: jedes Mal ein anderes Ereignis (Hausmeister, Polizei, Polizeiführung).
+- [Fakt] 2:09:30 – Früher war Filmen in Deutschland viel schwieriger; in den USA „damals schon ein Paradies“, man durfte in jeden Laden.
+- [Gag] 2:09:30 – Sein Gesendet-Ordner war voll mit Drehanfragen an Museen, Supermärkte, exotische Supermärkte, Outlet Stores, weil er „auf Krampf in diesem Ort streamen wollte, weil da abgestimmt wurde“.
+- [Fakt] 2:10:12 – Anfangs Absagen („passt zeitlich nicht“, weil live, Format unverstanden); heute freuen sich viele, weil es Werbung ist. Oft war er der Allererste im Ort, der live streamte.
+- [Gag] 2:10:44 – Adam dreht den Spieß um: „Was hast du zum ersten Mal gemacht in deinem Leben, was noch kein anderer gemacht hat?“ Henke: „Boah, ich glaube nichts.“ Adam: „Alles kann, nichts muss.“
+- [Person] 2:11:26 – Henke nennt sich „der erste Campingstuhl-Podcaster“; Aufnahme im Winter. Schnellfrageformat „Zack Zack Henke“ (Entweder-oder-Fragen).
+- [Fakt] 2:12:03 – Einsame Insel: „Ein Telefon.“
+- [Gag] 2:12:04 – Nie wieder YouTube oder nie wieder Pizza? „Nie wieder Pizza, weil zu fettig.“ Achtet auf Ernährung? „Ja, vor allen Dingen, nachdem ich das dann in mich reingefressen habe.“
+- [Fakt] 2:12:27 – TV-Guilty-Pleasure: „Schlag den Star“; schaut sonst kein Fernsehen, keine Zeit.
+- [Fakt] 2:13:04 – Lieblings-Emoji: zwei hochgestreckte, wackelnde Hände (🙌 mit Bewegungsstrichen); benutzt er überall ohne Zusammenhang, sein Team ist „im Herzen abgefuckt“ davon. Alternativ die Sternschnuppe („macht die Texte irgendwie schön, finde ich, als Boomer“) und der klassische einfache Smiley 🙂, „weil den benutzt keiner mehr“, „sieht auch ein bisschen abgefuckt aus“.
+- [Idee] 2:13:30 – Adams Chat-Nachrichten im Spiel mit sinnlosen 🙌-, Sternschnuppen- und 🙂-Emojis dekorieren.
+- [Ort] 2:13:51 – Nächstes Reiseland: Polen wäre mal wieder cool (schon viele Länder mit Stream bereist).
+- [Fakt] 2:13:59 – Spricht Polnisch: in der Schule Polnisch statt Französisch gelernt, „was ich nicht lernen sollte … Kontraproduktiv.“
+- [Gag] 2:14:11 – Sprachvergleich „Playa“ / „Plaża“ (Strand), „sorry für die Aussprache im Polnischen“.
+- [Gag] 2:15:02 – Lieblingswitz, den keiner versteht? „die sind immer so flach, dass die eigentlich alle verstehen.“ Witze würden aufgebaut, aber nicht in Compilations reingeschnitten.
+- [Gag] 2:15:18 – Seine Witze müsste man „redaktionell noch mal ran“; bei seiner eigenen Delivery „würde ich wahrscheinlich manchmal selbst einschlafen“.
+- [Gag] 2:15:42 – Titel seiner Biografie: „13 SIM-Karten waren nicht genug.“
+- [Idee] 2:15:59 – Adams Vorschlag an Henke: „eine geile 1.-April-Folge: Du interviewst dich einfach mal selbst“ (Henke: gab es schon in Folge 50, moderiert von Olivia).
+- [Idee] 2:16:24 – Henkes Plan für Folge 100: „Corner-Elefantenrunde“ mit 6–7 Gästen, „so dumm lange“, dass Leute zwischendurch eine Stunde weg sind. Adam: „Das wär ein geiler Stream. Ich melde mich bei dir dann im Zweifel.“
+- [Fakt] 2:17:04 – Corner-Buch: Name „Adam Wolke“; Wolke ist laut Adam wirklich der Nachname („Yes“) – mit Augenzwinkern: Wäre es nicht sein echter Name, würde er es trotzdem behaupten.
+- [Fakt] 2:17:09 – Er hat einen zweiten Vornamen, verrät ihn aber nicht („kein Wunder, dass du den weglässt“); auf Nachfrage Andeutung „Trendname“; off-cam wollte er ihn Henke verraten.
+- [Fakt] 2:18:07 – Geburtstag: 3. November (einen Tag vor Redmann, der am 4. November Geburtstag hat). Widerspruch: Presse und Pressespiegel nennen den 3. Oktober (1988 bzw. 1990); das Gemini-Transkript kann sich verhört haben. Laut Michael (30.11.): geboren 03.10.1988.
+- [Gag] 2:18:14 – Über Redmann: „der sieht auch einen Tag älter aus als ich.“
+- [Gag] 2:18:26 – Lieblingsschimpfwort: „Huren“ als Chat-Kurzform – ein „erfolgloser Versuch“, nicht auszuschreiben, „die Person nicht mal die Mühe wert, ihn komplett auszubeleidigen“. [nur bedingt als Gag geeignet]
+- [Gag] 2:19:05 – Geheimes Talent: Er hat viele Corner-Folgen gehört, „aber immer das Ende weggelassen, deswegen hätte ich ja von der Frage wissen können“.
+- [Fakt] 2:19:22 – „Ich bin absolut unmusikalisch.“
+- [Gag] 2:19:28 – „zum großen Zuschauer-Erschrecken fange ich dann ab und zu mal auch noch an zu rappen“, „belangloses Aneinanderreihen“, den Takt trifft er live nicht. (Running Gag Adam rappt, vgl. 00:31)
+- [Fakt] 2:19:51 – Hört sehr gern deutsche, aggressive Rapmusik; 187 „sehr kommerziell“, ab und zu in der Playlist; BattleBoi Basti (neues Album). Hat das VBT (Videobattleturnier) „rauf und runter gehört“; erwähnt Asmetics.
+- [Person] 2:20:24 – Henke-Favoriten: Kico und Pimpf (KWU), Klaus Bukakke, Weekend, Basti.
+- [Fakt] 2:20:58 – Will seit zwei Jahren mit Magda vom Top-Tier-Takeover ein Rap-Battle livestreamen; war mit Livestream bei der Tapefabrik Wiesbaden; Freestyle-Session mit Notyz in Köln. Ein Battle-Turnier hat er noch nie selbst live besucht.
+- [Ort] 2:20:58 – Tapefabrik Wiesbaden; Köln (Freestyle mit Notyz).
+- [Fakt] 2:21:34 – Selbst antreten fände er „richtig geil“ im Schlagabtausch; erklärt zwei Modi: vorbereitet (DLTLLY, Acapella) vs. Freestyle-Mania ohne bekannten Gegner.
+- [Fakt] 2:22:35 – Aktueller Lieblingssong: „Am Apparat“ von BattleBoi Basti feat. Alligatoah (spielt wie ein Telefonat).
+- [Fakt] 2:23:21 – Legendärster Moment für ihn: Basti fliegt beim VBT 2011 raus und reicht trotzdem eine Runde nach, komplett als GoPro-POV: „Einer der krankesten Parts, die ich je gehört habe.“
+- [Gag] 2:24:07 – Finale „Adam-Weisheit“ als Mini-Rap: „Ich trage den lässigen Stil, bunte Socken und den Pulli … Der Henke, der kommt hier mit seinem Pulli und einer Markenhose.“ Pointe: Es hieß doch „Bitte keine Markenklamotten.“
+- [Fakt] 2:24:07 – Adam trug laut eigenem Reim bunte Socken und Pulli.
+- [Fakt] 2:24:35 – Ende der Aufnahme gegen 12 Uhr (Start 10 Uhr). Henkes Verabschiedung „Euer Henkman. Tschüssikowski, ciao!“; Folge auch in der ZDF-Mediathek, Spotify, Apple, YouTube.
+
+FERTIG: 298 Einträge

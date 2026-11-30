@@ -58,14 +58,14 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
 <div class="wrap">
 <header>
   <h1>SkylineTV-Wissensarchiv</h1>
-  <p>Alles, was in den Transkripten der Videos auf dem YouTube-Kanal SkylineTV steht: Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken, jeweils mit Video und Zeitstempel. Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p>
+  <p>Gesammeltes SkylineTV-LIVE-Wissen aus dem YouTube-Kanal, dem SkylineTV-Wiki, Presseberichten und dem Podcast: Gags, Fakten, Orte, Brunnen, Personen und Stream-Mechaniken, jeweils mit Quelle (bei Videos mit Zeitstempel). Echte Namen stehen hier nur als Fakt; im Spiel gelten Parodienamen.</p>
   <div class="stats" id="stats">Archiv wird geladen …</div>
 </header>
 <div class="bar">
   <div class="row">
-    <input type="search" id="q" placeholder="Suchen, z. B. Brunnen, Kaugummi, Gifhorn, Malte" aria-label="Archiv durchsuchen">
+    <input type="search" id="q" placeholder="Suchen, z. B. Brunnen, Kaugummi, Gifhorn, Fulda" aria-label="Archiv durchsuchen">
     <select id="jahr" aria-label="Jahr"><option value="">Alle Jahre</option></select>
-    <select id="art" aria-label="Art"><option value="">Alle Arten</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option></select>
+    <select id="art" aria-label="Quelle"><option value="">Alle Quellen</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option><option value="wiki">Wiki</option><option value="presse">Presse</option><option value="podcast">Podcast</option></select>
   </div>
   <div class="row" id="chips"></div>
   <div class="info" id="info"></div>
@@ -76,19 +76,21 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
 </div>
 <script>
 const TAGCOL=['--t0','--t1','--t2','--t3','--t4','--t5','--t6'];
+const ARTNAME={video:'Video',live:'Live-Aufzeichnung',short:'Short',wiki:'Wiki-Seite',presse:'Presse',podcast:'Podcast'};
+const LINKNAME={video:'auf YouTube ansehen',live:'auf YouTube ansehen',short:'auf YouTube ansehen',wiki:'im Wiki öffnen',presse:'Artikel öffnen',podcast:'Folge öffnen'};
 const TAGNAME={Gag:'Gag',Fakt:'Fakt',Mechanik:'Mechanik',Ort:'Ort',Person:'Person',Brunnen:'Brunnen',Idee:'Idee'};
 let D=null, sel=new Set(), vid=null, shown=150, res=[];
 const $=id=>document.getElementById(id);
 function secs(t){if(!t)return 0;return t.split(':').reduce((a,b)=>a*60+(+b||0),0)}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
-function fmtDate(d){if(!d)return '';const [y,m,dd]=d.split('-');return dd+'.'+m+'.'+y}
+function fmtDate(d){if(!d)return '';const p=d.split('-');return p.length<3?d:p[2]+'.'+p[1]+'.'+p[0]}
 fetch('archiv.json').then(r=>r.json()).then(d=>{
   D=d; d.e.forEach(e=>e.push(norm(e[3]+' '+(d.v[e[1]]?.[0]||''))));
   const years=[...new Set(Object.values(d.v).map(v=>v[1].slice(0,4)).filter(Boolean))].sort().reverse();
   years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;$('jahr').appendChild(o)});
-  const nv=Object.keys(d.v).length;
-  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${nv} Videos ausgewertet</span><span>Stand 29.11.2026</span>`;
+  const vals=Object.values(d.v), cnt=a=>vals.filter(v=>a.includes(v[2])).length;
+  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span><span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}<span>Stand 30.11.2026</span>`;
   d.tags.forEach((t,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed','false');b.dataset.i=i;
     const n=d.e.filter(e=>e[0]===i).length;
     b.innerHTML=`<span class="dot" style="background:var(${TAGCOL[i]})"></span>${TAGNAME[t]}<span class="n">${n.toLocaleString('de-DE')}</span>`;
@@ -115,16 +117,16 @@ function hl(s,words){let h=esc(s);words.forEach(w=>{if(w.length<2)return;const r
 function render(){
   const words=$('q').value.trim().split(/\s+/).filter(Boolean);
   const v=vid&&D.v[vid];
-  $('vhead').innerHTML=v?`<div class="vhead"><h2>${esc(v[0])}</h2><div class="k">${fmtDate(v[1])} · ${v[2]==='live'?'Live-Aufzeichnung':v[2]==='short'?'Short':'Video'} · <a href="https://youtu.be/${vid}" target="_blank" rel="noopener">auf YouTube ansehen</a></div>${v[3]?`<p>${esc(v[3])}</p>`:''}</div>`:'';
-  $('info').innerHTML=`${res.length.toLocaleString('de-DE')} Treffer`+(vid?` in einem Video · <button type="button" id="back">alle Videos</button>`:'');
+  $('vhead').innerHTML=v?`<div class="vhead"><h2>${esc(v[0])}</h2><div class="k">${[fmtDate(v[1]),ARTNAME[v[2]]||v[2],v[4]?`<a href="${esc(v[4])}" target="_blank" rel="noopener">${LINKNAME[v[2]]||'Quelle öffnen'}</a>`:''].filter(Boolean).join(' · ')}</div>${v[3]?`<p>${esc(v[3])}</p>`:''}</div>`:'';
+  $('info').innerHTML=`${res.length.toLocaleString('de-DE')} Treffer`+(vid?` in einer Quelle · <button type="button" id="back">alle Quellen</button>`:'');
   if(vid) $('back').onclick=()=>{vid=null;run()};
   const L=$('list'); L.innerHTML='';
   if(!res.length){L.innerHTML='<li class="empty">Keine Einträge gefunden. Weniger Suchwörter oder andere Filter versuchen.</li>'}
   const frag=document.createDocumentFragment();
-  res.slice(0,shown).forEach(e=>{const vv=D.v[e[1]]||['?','','',''];const li=document.createElement('li');li.className='e';
+  res.slice(0,shown).forEach(e=>{const vv=D.v[e[1]]||['?','','','',''];const li=document.createElement('li');li.className='e';
     const t=secs(e[2]);
     li.innerHTML=`<span class="tag" style="background:var(${TAGCOL[e[0]]})">${D.tags[e[0]]}</span><div class="txt">${hl(e[3],words)} ${e[4]?'<span class="kg">kein Gag</span>':''}</div>
-    <div class="meta">${e[2]?`<a class="ts" href="https://youtu.be/${e[1]}?t=${t}" target="_blank" rel="noopener">▶ ${e[2]}</a>`:''}${vid?'':`<button type="button" data-v="${e[1]}">${esc(vv[0])}</button>`}<span>${fmtDate(vv[1])}</span></div>`;
+    <div class="meta">${e[2]&&vv[4]&&vv[4].includes('youtu')?`<a class="ts" href="${esc(vv[4])}?t=${t}" target="_blank" rel="noopener">▶ ${e[2]}</a>`:''}${vid?'':`<button type="button" data-v="${esc(e[1])}">${esc(vv[0])}</button>`}<span>${fmtDate(vv[1])}</span></div>`;
     frag.appendChild(li)});
   L.appendChild(frag);
   L.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{vid=b.dataset.v;run();window.scrollTo(0,0)});

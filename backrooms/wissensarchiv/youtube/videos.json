@@ -3005,11 +3005,11 @@
   "datum": "2021-06-07",
   "art": "video",
   "laenge_s": 497,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 162,
+  "zeichen": 11793,
+  "letzter_zeitstempel_s": 489,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "AaeHMPQrLnA": {
   "id": "AaeHMPQrLnA",
@@ -3497,11 +3497,11 @@
   "datum": "2019-03-17",
   "art": "video",
   "laenge_s": 299,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 32,
+  "zeichen": 4803,
+  "letzter_zeitstempel_s": 294,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "v7vaRUgBeNw": {
   "id": "v7vaRUgBeNw",
@@ -3953,11 +3953,11 @@
   "datum": "2018-05-01",
   "art": "video",
   "laenge_s": 674,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 141,
+  "zeichen": 15173,
+  "letzter_zeitstempel_s": 652,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "dETFBlka8cc": {
   "id": "dETFBlka8cc",
@@ -4313,11 +4313,11 @@
   "datum": "2018-01-24",
   "art": "video",
   "laenge_s": 96,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "kein Transkript-Knopf",
-  "warnung": null
+  "segmente": 14,
+  "zeichen": 1242,
+  "letzter_zeitstempel_s": 95,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "7eHTOjdFKI0": {
   "id": "7eHTOjdFKI0",
@@ -4673,11 +4673,11 @@
   "datum": "2017-04-22",
   "art": "video",
   "laenge_s": 112,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "kein Transkript-Knopf",
-  "warnung": null
+  "segmente": 30,
+  "zeichen": 2742,
+  "letzter_zeitstempel_s": 108,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "7hCendUFLXc": {
   "id": "7hCendUFLXc",
@@ -5477,11 +5477,11 @@
   "datum": "2015-10-14",
   "art": "video",
   "laenge_s": 163,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 54,
+  "zeichen": 4236,
+  "letzter_zeitstempel_s": 160,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "J9Kf62FNtBQ": {
   "id": "J9Kf62FNtBQ",
@@ -5897,11 +5897,11 @@
   "datum": "2025-10-09",
   "art": "short",
   "laenge_s": 26,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "kein Transkript vorhanden (geprüft)",
-  "warnung": null
+  "segmente": 13,
+  "zeichen": 833,
+  "letzter_zeitstempel_s": 25,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "4karUU6gOUI": {
   "id": "4karUU6gOUI",
@@ -6461,11 +6461,11 @@
   "datum": "2018-01-14",
   "art": "live",
   "laenge_s": 1563,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 178,
+  "zeichen": 19032,
+  "letzter_zeitstempel_s": 1561,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "RpbD4aXfJS8": {
   "id": "RpbD4aXfJS8",
@@ -6917,11 +6917,11 @@
   "datum": "2026-04-23",
   "art": "short",
   "laenge_s": 16,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 6,
+  "zeichen": 228,
+  "letzter_zeitstempel_s": 12,
+  "fehler": null,
+  "warnung": "Transkript von Gemini"
  },
  "jTt2PVBPp4w": {
   "id": "jTt2PVBPp4w",

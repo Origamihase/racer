@@ -4,20 +4,30 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Stand 29.11.2026: Der YouTube-Kanal @SkylineTV ist komplett erfasst. Das sind 623 Videos, Livestreams und Shorts. Für 583 davon gibt es ein Transkript, und alle 583 wurden vollständig gelesen. Daraus sind 14.887 Einträge mit Video-Link und Zeitstempel entstanden.
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 30.11.2026 umfasst vier Quellen mit zusammen 21.280 Einträgen, jeder mit Quelle:
+
+- **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Davon sind 592 vollständig gelesen: 583 über YouTube-Transkripte und 9 über Gemini-Transkripte von Michael. Für 31 lange Aufzeichnungen von 2017/18 fehlen die Transkripte noch.
+- **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.
+- **Presse:** 40 selbst recherchierte Berichte und 153 weitere aus Michaels Gemini-Pressespiegel. Bei jedem steht, ob der Link geprüft wurde.
+- **Podcast:** Henke's Corner #72 (funk), die einzige Podcastfolge mit Adam, vollständig ausgewertet.
+
+Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einzelnen Quellen sind dort vermerkt.
 
 | Datei | Inhalt |
 |---|---|
-| `AUSWAHL.md` | 59 nummerierte Vorschläge fürs Spiel mit Status (neu / teilweise drin) – Michael entscheidet |
-| `youtube/themen/*.md` | Themenübersichten: Running Gags (176), Personen (59), Mechaniken (55), Orte und Brunnen (119), Adam und SkylineTV (89) |
-| `youtube/befunde/paket-NN.md` | Befunde pro Video (Kurzinhalt plus Einträge `[Gag\|Ort\|Brunnen\|Person\|Mechanik\|Fakt\|Idee] mm:ss – …`) |
-| `youtube/eintraege.json` | alle Einträge maschinenlesbar (aus `sammeln.py`) |
-| `youtube/videos.json` | Index aller 623 Videos (Titel, Datum, Art, Länge, Transkript ja/nein) |
-| `youtube/seite/` | durchsuchbare Archivseite (`index.html` + `archiv.json`, gebaut mit `site.py`) |
-| `youtube/gemini/GEMINI-PROMPT.md` | Prompt, um die 40 Videos ohne Transkript mit Gemini nachzuholen |
-| `LESEAUFTRAG.md`, `youtube/themen/AUFTRAG.md` | Aufträge, nach denen gelesen und zusammengefasst wurde |
-| `youtube/*.py` | Werkzeuge: `ingest.py` (Rohdaten → Transkripte und Index), `batch.py`/`mark.py` (Lesepakete), `sammeln.py`, `site.py` |
+| `AUSWAHL.md` | 59 nummerierte Vorschläge fürs Spiel mit Status (neu / teilweise drin); Michael entscheidet |
+| `pruefung/erfunden-*.md` | Prüfung vom 29.11.2026: Inhalte im Spiel ohne SkylineTV-Bezug (umgesetzt in PR #115) |
+| `youtube/themen/*.md` | Themenübersichten: Running Gags, Personen, Mechaniken, Orte und Brunnen, Adam und SkylineTV |
+| `youtube/befunde/paket-NN.md` | Befunde pro Video, Einträge `[Gag\|Ort\|Brunnen\|Person\|Mechanik\|Fakt\|Idee] mm:ss – …` |
+| `youtube/eintraege.json`, `youtube/videos.json` | alle YouTube-Einträge maschinenlesbar und der Index aller 623 Videos |
+| `wiki/befunde/paket-NN.md`, `wiki/seiten.json`, `wiki/pakete.json` | Befunde pro Wiki-Seite, Seitenliste, Lesepakete |
+| `presse/befunde.md` | Presseberichte mit Link, Prüfvermerk und Widersprüchen; `Pressespiegel-Gemini.txt` ist Michaels Vorlage |
+| `podcast/befunde.md` | Henke's Corner #72, Einträge mit Zeitstempel |
+| `youtube/seite/` | die durchsuchbare Archivseite (`index.html` + `archiv.json`, gebaut mit `youtube/site2.py` aus allen Quellen) |
+| `youtube/gemini/GEMINI-PROMPT.md` | Prompt, mit dem Michael fehlende Transkripte mit Gemini erstellt |
+| `LESEAUFTRAG.md`, `wiki/LESEAUFTRAG.md`, `youtube/themen/AUFTRAG.md` | Aufträge, nach denen gelesen und zusammengefasst wurde |
+| `youtube/*.py`, `wiki/*.py` | Werkzeuge: `ingest.py` und `gemini_ingest.py` (Transkripte → Archiv), `batch.py`/`mark.py` (Lesepakete), `sammeln.py`, `site2.py`, `wiki_ingest.py`, `wiki_pakete.py` |
 
-Die Rohtranskripte (`youtube/roh/`, rund 13 Millionen Zeichen) sind absichtlich nicht im Repository. Sie geben fremde Videos wörtlich wieder, und das Repository ist öffentlich. Sie liegen weiter in den Projektdateien.
+Rohtexte sind absichtlich nicht im Repository, weil das Repository öffentlich ist: YouTube- und Podcast-Transkripte, Wiki-Seiten im Volltext und das Pressespiegel-PDF. Sie liegen weiter in den Projektdateien (`youtube/roh/`, `wiki/roh/`, `podcast/roh/`).
 
-Markierungen: Einträge mit „[kein Gag]“ (Adams Tod, „Zukunftsadam“, Politik, echte Marken, Gesundheit echter Menschen, Privates Dritter) bleiben als Wissen erhalten, kommen aber nie ins Spiel. Echte Personen erscheinen im Spiel nur unter Parodienamen.
+Markierungen: Einträge mit „[kein Gag]“ bleiben als Wissen erhalten, kommen aber nie ins Spiel. Dazu gehören Adams Tod, „Zukunftsadam“, Politik, echte Marken, Gesundheit echter Menschen, Privates Dritter und Streit mit anderen Personen. Echte Personen erscheinen im Spiel nur unter Parodienamen.
