@@ -50,6 +50,7 @@ const SHOULDER = { aL: 7.8, aR: AB_EDGE, eL: 7.65, eR: 10.25, ewL: 0.3, ewR: 0.2
 // Laternen und Menschen darauf stehen: Bordstein w mit runder Kante (bevel), Pflasterstreifen bis strip, Plattenweg
 // bis pave (dort beginnt die Häuserflucht). garden: Vorgärten dahinter, nur wo noch Platzhalterhäuser stehen.
 export const KERB = { h: STREET.top, w: STREET.kerb, bevel: 0.035, strip: STREET.strip, pave: STREET.pave, garden: 2.4 };
+const KERB_STRIP_W = KERB.strip - KERB.w; // Breite des Pflasterstreifens hinter dem Bordstein
 const PAVE_ROUND = KERB.pave - KERB.w; // Halbmesser, mit dem sich der Gehweg an einem Ortsende zum Bordstein einrundet
 /** Nachbar q hat Bordstein und Gehweg (dort gehen sie ohne Ende weiter). */
 const kerbedNb = (q) => !!q && q.kind !== 'ab' && !!VIS[q.profile].kerb;
@@ -249,34 +250,128 @@ function asphaltTexture() {
 }
 export const ASPHALT_TILE = 9.6; // Meter je Kachel: 26,7 Pixel je Meter wie die Autobahntextur
 
+// --- Gehweg der Orte: Pflaster mit Fugen ---------------------------------------------------------------------------
+// In den Farben des Stadtbaukastens (kit/street.js PAVEMENT) bzw. des Pflasters eines Steckbriefs (kit/steckbrief.js
+// PAVES). Jeder Stein hat seinen eigenen Ton zwischen den beiden Farben, eine feine Körnung, eine leicht helle Kante
+// oben links, eine dunkle unten rechts und eine schmale Fuge – vorher lagen dort zwei Töne im Schachbrett ohne Fugen,
+// das sah nach Karomuster aus, nicht nach Pflaster. Gezeichnet wird je Pixel: Die Steine laufen über den Rand der
+// Kachel hinweg (Modulo), so liegt sie nahtlos aneinander.
+
+/** Plattenweg: quadratische Gehwegplatten von WALK_SLAB m, WALK_NU quer (die ganze Breite) × WALK_NV längs je Kachel. */
+const WALK_SLAB = 0.4;
+const WALK_NU = 7; // 7 × 0,4 m = 2,8 m (KERB.pave − KERB.strip)
+const WALK_NV = 8;
+/** Pflasterstreifen: Rechteckpflaster im Läuferverband, Reihen längs der Straße, STRIP_NU Reihen quer × STRIP_NV längs. */
+const STRIP_NU = 14;
+const STRIP_NV = 6;
+const STRIP_LEN = (1.5 * KERB_STRIP_W) / STRIP_NU; // Steinlänge längs: anderthalb Reihen (0,21 m)
+
+const rgbOf = (hex) => [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+const hash2 = (a, b, k) => {
+  let h = Math.imul(a + 0x9e37, 0x85ebca6b) ^ Math.imul(b + 0x79b9, 0xc2b2ae35) ^ Math.imul(k, 0x27d4eb2f);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+};
+
 /**
- * Gehweg der Orte in den Farben des Stadtbaukastens (kit/street.js PAVEMENT): cols × rows Felder im Wechsel zweier
- * Töne. Der Pflasterstreifen am Bordstein hat Reihen quer zur Straße, der Plattenweg ein Schachbrett aus Platten.
+ * Muster einer Pflasterkachel W × H Pixel aus Steinen, unabhängig von den Farben: je Pixel t (Ton des Steins zwischen
+ * den beiden Farben, 0…1) und k (Helligkeit: Körnung, Verlauf, Fase, Fuge). stone(x, y) gibt { i, j, dx, dy, w, h }
+ * (Stein i, j, Lage im Stein, seine Größe in Pixeln); key: Keim. Einmal gerechnet; je Pflasterart wird nur noch
+ * eingefärbt (pavingTexture), damit ein Ort mit neuem Pflaster mitten in der Fahrt nicht stockt.
  */
-function tilesTexture(colors, cols, rows) {
-  const S = 64;
-  const c = document.createElement('canvas');
-  c.width = cols > 1 ? S : 8;
-  c.height = S;
-  const ctx = c.getContext('2d');
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      ctx.fillStyle = '#' + colors[(i + j) % 2].toString(16).padStart(6, '0');
-      ctx.fillRect((i * c.width) / cols, (j * S) / rows, c.width / cols, S / rows);
+function pavingPattern(W, H, key, stone, o = {}) {
+  const T = new Float32Array(W * H);
+  const K = new Float32Array(W * H);
+  const fuge = o.fuge ?? 1.4; // Fugenbreite in Pixeln (je Stein die Hälfte)
+  const kante = o.kante ?? 2.5; // Breite der gefasten Kante
+  const spread = o.spread ?? 1;
+  const half = fuge / 2;
+  const rnd = mulberry32(key);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const st = stone(x + 0.5, y + 0.5);
+      const r2 = hash2(st.i, st.j, key + 1);
+      const ang = hash2(st.i, st.j, key + 2) * Math.PI * 2;
+      // Ton des Steins zwischen den beiden Farben, dazu etwas heller oder dunkler, ein sanfter Verlauf im Stein, Körnung
+      let k = 1 + (r2 - 0.5) * 0.07 * spread;
+      k += ((st.dx / st.w - 0.5) * Math.cos(ang) + (st.dy / st.h - 0.5) * Math.sin(ang)) * 0.035 * spread;
+      k += (rnd() - 0.5) * 0.05;
+      if (rnd() < 0.012) k -= 0.06 * rnd();
+      // Fuge und Fase nach dem Abstand zur nächsten Kante: Licht von links und (im Bild, flipY) oben her
+      const dl = st.dx;
+      const dr = st.w - st.dx;
+      const dt = st.dy;
+      const db = st.h - st.dy;
+      const d = Math.min(dl, dr, dt, db);
+      if (d < half + 0.5) k *= 1 - 0.3 * Math.min(1, half + 0.5 - d);
+      else if (d < half + kante) k *= 1 + (d === dl || d === db ? 1 : -1) * 0.05 * (1 - (d - half) / kante);
+      T[y * W + x] = hash2(st.i, st.j, key);
+      K[y * W + x] = k;
     }
   }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 8;
-  return t;
+  return { W, H, T, K };
+}
+
+/** Pflasterkachel aus einem Muster (pavingPattern) in zwei Steintönen colors. */
+function pavingTexture(pat, colors) {
+  const { W, H, T, K } = pat;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(W, H);
+  const A = rgbOf(colors[0]);
+  const B = rgbOf(colors[1]);
+  const D = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
+  const px = img.data;
+  for (let q = 0, p = 0; q < W * H; q++, p += 4) {
+    const t = T[q];
+    const k = K[q];
+    px[p] = (A[0] + D[0] * t) * k;
+    px[p + 1] = (A[1] + D[1] * t) * k;
+    px[p + 2] = (A[2] + D[2] * t) * k;
+    px[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** Plattenweg: quadratische Platten, WALK_NU × WALK_NV je Kachel (64 Pixel je Platte). */
+let slabPat = null;
+function slabTexture(colors) {
+  const P = 64;
+  slabPat ??= pavingPattern(P * WALK_NU, P * WALK_NV, 3, (x, y) => {
+    const i = Math.floor(x / P);
+    const j = Math.floor(y / P);
+    return { i, j, dx: x - i * P, dy: y - j * P, w: P, h: P };
+  }, { fuge: 1.6, kante: 3, spread: 1 });
+  return pavingTexture(slabPat, colors);
+}
+
+/** Pflasterstreifen: Rechtecksteine, Reihen längs der Straße, jede zweite um einen halben Stein versetzt. */
+let paverPat = null;
+function paverTexture(colors) {
+  const RW = 28; // Pixel je Reihe (quer)
+  const SL = RW * 1.5; // Pixel je Steinlänge (längs, STRIP_LEN)
+  const H = SL * STRIP_NV;
+  paverPat ??= pavingPattern(RW * STRIP_NU, H, 7, (x, y) => {
+    const i = Math.floor(x / RW);
+    const yy = (y + (i % 2) * SL * 0.5) % H;
+    const j = Math.floor(yy / SL);
+    return { i, j, dx: x - i * RW, dy: yy - j * SL, w: RW, h: SL };
+  }, { fuge: 1.6, kante: 2.5, spread: 1.15 });
+  return pavingTexture(paverPat, colors);
 }
 const GROUND_Y_FIELD = -0.02; // auf Höhe des Bodens (ground.js GROUND_Y), der Polygon-Versatz hebt die Äcker darüber
 
-/** Meter je Kachel längs: zwei Pflasterreihen von 0,5 m bzw. zwei Platten von 1 m; quer liegen drei Platten. */
-const STRIP_TILE = 1;
-const WALK_TILE = 2;
-const WALK_SLABS = 3;
+/** Meter je Kachel längs (Pflasterstreifen, Plattenweg) und quer (Pflasterstreifen; der Plattenweg zählt Platten). */
+const STRIP_TILE = STRIP_LEN * STRIP_NV;
+const WALK_TILE = WALK_SLAB * WALK_NV;
 
 function cobbleTexture() {
   // Kopfsteinpflaster für den Brunnenplatz: Reihen kleiner Granitsteine (12 × 10 je Kachel), versetzt, dunkle Fugen
@@ -382,8 +477,8 @@ export class RoadMaterials {
     this.railTex = guardrailTexture();
     this.rail = W.std({ map: this.railTex, metalness: 0.75, roughness: 0.38, envMapIntensity: 0.9, side: THREE.DoubleSide });
     // Gehweg der Orte: matt und in den Farben des Stadtbaukastens, wie dessen Plätze (auch im Regen)
-    this.strip = W.lambert({ map: tilesTexture(PAVEMENT.cobble, 1, 2) });
-    this.walk = W.lambert({ map: tilesTexture(PAVEMENT.slab, 2, 2) });
+    this.strip = W.lambert({ map: paverTexture(PAVEMENT.cobble) });
+    this.walk = W.lambert({ map: slabTexture(PAVEMENT.slab) });
     // je Pflaster der Steckbriefe (kit/steckbrief.js PAVES) ein Paar, erst wenn ein Ort es braucht
     this.paveMats = new Map([['platten', { strip: this.strip, walk: this.walk }]]);
     this.cobble = W.std({ map: cobbleTexture(), roughness: 0.82, envMapIntensity: 0.6 });
@@ -398,7 +493,7 @@ export class RoadMaterials {
     let m = this.paveMats.get(key);
     if (!m) {
       const P = PAVES[key] ?? PAVES.platten;
-      m = { strip: W.lambert({ map: tilesTexture(P.cobble, 1, 2) }), walk: W.lambert({ map: tilesTexture(P.slab, 2, 2) }) };
+      m = { strip: W.lambert({ map: paverTexture(P.cobble) }), walk: W.lambert({ map: slabTexture(P.slab) }) };
       this.paveMats.set(key, m);
     }
     return m;
@@ -723,7 +818,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
     const wide = !!sq && kitTown(sec);
     // Platten quer: gezählt ab dem Rand des Pflasterstreifens der ungeweiteten Straße, so bleiben sie am Brunnenplatz
     // gerade liegen, wo der Bordstein schräg läuft
-    const slabU = (side, x) => ((side * (x - (side < 0 ? VIS.stadt.aL : VIS.stadt.aR)) - KERB.strip) * WALK_SLABS) / (2 * (KERB.pave - KERB.strip));
+    const slabU = (side, x) => (side * (x - (side < 0 ? VIS.stadt.aL : VIS.stadt.aR)) - KERB.strip) / (WALK_SLAB * WALK_NU);
     for (const side of [-1, 1]) {
       let prevRow = null;
       for (let i = 0; i < n; i++) {
@@ -746,8 +841,8 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
           c0: solid.vert(x0, hh - bv, z, -side * Math.SQRT1_2, Math.SQRT1_2, 0), c1: solid.vert(xb, hh, z, -side * Math.SQRT1_2, Math.SQRT1_2, 0),
           t0: solid.vert(xb, hh, z, 0, 1, 0), t1: solid.vert(x1, hh, z, 0, 1, 0),
           o0: solid.vert(x3, hh, z, side, 0, 0), o1: solid.vert(x3, 0, z, side, 0, 0),
-          s0: strip.vert(x1, hh, z, 0, 1, 0, 0.5, (s - stBase) / STRIP_TILE),
-          s1: strip.vert(x2, hh, z, 0, 1, 0, 0.5, (s - stBase) / STRIP_TILE),
+          s0: strip.vert(x1, hh, z, 0, 1, 0, 0, (s - stBase) / STRIP_TILE),
+          s1: strip.vert(x2, hh, z, 0, 1, 0, (Math.min(KERB.strip, pw) - KERB.w) / KERB_STRIP_W, (s - stBase) / STRIP_TILE),
           w0: walk.vert(x2, hh, z, 0, 1, 0, slabU(side, x2), (s - wBase) / WALK_TILE),
           w1: walk.vert(x3, hh, z, 0, 1, 0, slabU(side, x3), (s - wBase) / WALK_TILE),
         };
