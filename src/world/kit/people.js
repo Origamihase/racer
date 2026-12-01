@@ -64,7 +64,8 @@ const POSES = {
 function figure(b, p) {
   const { F, G, T } = b;
   const near = b.lod === 0;
-  const pose = POSES[p.pose ?? 'stand'];
+  // eine Haltung ist ein Name aus POSES oder gleich ihre Angaben (die Schritte der Gehenden, walkFrames)
+  const pose = typeof p.pose === 'object' ? p.pose : POSES[p.pose ?? 'stand'];
   const s = p.s ?? 1;
   const skin = p.skin ?? SKIN[0];
   const pants = p.pants ?? PANTS[0];
@@ -243,9 +244,10 @@ const strawHat = (b, c, r, s) => {
 };
 
 /** Hund an der Leine (Plüsch, sitzt bei p, schaut nach +z). */
-function dog(b, col = 0xc9a477) {
+function dog(b, col = 0xc9a477, trot = null) {
   const { F, G } = b;
-  b.at(0, 0, 0, 0.4, () => {
+  // sitzend schaut er ein wenig zur Seite, trabend geradeaus
+  b.at(0, 0, 0, trot === null ? 0.4 : 0, () => {
     F.ball(0, 0.26, 0, 0.17, col, { ws: 9, hs: 5, sz: 1.35, sy: 0.85 });
     F.ball(0, 0.42, 0.2, 0.13, col, { ws: 9, hs: 5 });
     F.ball(0, 0.38, 0.32, 0.06, mix(col, 0xffffff, 0.35), { ws: 6, hs: 3, sz: 1.2 });
@@ -253,7 +255,11 @@ function dog(b, col = 0xc9a477) {
     for (const sx of [-1, 1]) {
       b.xf([sx * 0.1, 0.48, 0.17], [0, 0, sx * 0.5], 1, () => F.ball(0, -0.05, 0, 0.055, mix(col, 0x5a3a2a, 0.45), { ws: 6, hs: 3, sy: 1.6, sz: 0.5 }));
       G.disc(sx * 0.055, 0.46, 0.305, 0.022, INK, { seg: 6 });
-      for (const z of [0.12, -0.12]) F.cyl(sx * 0.08, 0, z, 0.045, 0.05, 0.2, col, { seg: 5 });
+      // trot (0 … 1, ein Doppelschritt): die Beine schwingen um die Hüfte, diagonal paarweise wie beim Traben
+      for (const z of [0.12, -0.12]) {
+        if (trot === null) F.cyl(sx * 0.08, 0, z, 0.045, 0.05, 0.2, col, { seg: 5 });
+        else b.xf([sx * 0.08, 0.2, z], [0.42 * Math.sin((trot + (sx * z > 0 ? 0 : 0.5)) * TAU), 0, 0], 1, () => F.cyl(0, -0.2, 0, 0.045, 0.05, 0.2, col, { seg: 5 }));
+      }
     }
     b.xf([0, 0.32, -0.2], [-0.8, 0, 0], 1, () => F.cyl(0, 0, 0, 0.035, 0.02, 0.2, col, { seg: 5 }));
     F.lathe(0, 0.3, 0.17, [[0.1, 0], [0.1, 0.04]], PAL.red, { seg: 8, top: false });
@@ -572,6 +578,62 @@ defs.fanGroup = {
 };
 for (const kind of ARM_FANS) {
   defs['body:' + kind] = { kind: 'part', tints: KINDS[kind].tints, far: true, fade: 0.9, low: 0.84, make: (b) => figure(b, { ...KINDS[kind].p, pose: 'stand', arms: false }) };
+}
+
+// --- Gehende: Schritte zum Abspielen (kit/walkers.js) -----------------------------------------------------------
+// Wer im Ort den Gehweg entlanggeht, geht wirklich: dieselbe Figur in WALK_FRAMES Bildern eines Doppelschritts und
+// einmal stehend (am Ende des Wegs, beim Umdrehen). Alle Bilder einer Art haben dieselben Ecken in derselben
+// Reihenfolge, so lassen sie sich Ecke für Ecke überblenden. Ein Fuß steht die erste Hälfte des Doppelschritts auf
+// dem Boden und gleitet dabei gleichmäßig um STRIDE · s nach hinten – geht die Figur genau so schnell voran (walkers.js),
+// bleibt er am Boden stehen; die zweite Hälfte schwingt er in einem flachen Bogen nach vorn.
+export const WALK_FRAMES = 10;
+const STEP_Z = 0.2; // halbe Schrittlänge (Knöchel vor und hinter der Hüfte), wie die alte Haltung 'walk'
+const LIFT = 0.07; // so hoch hebt der schwingende Fuß ab
+/** Länge eines Doppelschritts eines Erwachsenen (m): zweimal von vorn nach hinten. */
+export const STRIDE = 4 * STEP_Z;
+/** Arten, die gehen können (die alten Haltungen kind_walk usw.). */
+export const WALK_KINDS = Object.keys(KINDS).filter((k) => KINDS[k].poses.includes('walk'));
+
+function footAt(p) {
+  if (p < 0.5) return [STEP_Z - 4 * STEP_Z * p, 0];
+  const q = (p - 0.5) * 2;
+  return [-STEP_Z + 2 * STEP_Z * q * q * (3 - 2 * q), LIFT * Math.sin(Math.PI * q)];
+}
+/**
+ * Haltung im Doppelschritt g (0 … 1): rechter Fuß setzt bei 0 vorn auf, der linke bei 0,5. Die Arme schwingen gegen
+ * die Beine; wer rechts etwas hält (Stock, Leine), schwingt den Arm nur wenig. Am tiefsten ist der Körper, wenn beide
+ * Füße am Boden sind.
+ */
+function walkPose(g, hold) {
+  const [zr, yr] = footAt(g % 1);
+  const [zl, yl] = footAt((g + 0.5) % 1);
+  const sw = Math.cos(g * TAU);
+  return {
+    ar: [0.18, -0.9, -0.38 * sw * (hold ? 0.3 : 1)],
+    al: [-0.18, -0.9, 0.38 * sw],
+    fr: [0.1, ANK + yr, zr],
+    fl: [-0.1, ANK + yl, zl],
+    dip: 0.03 * (0.5 + 0.5 * Math.cos(g * 2 * TAU)),
+  };
+}
+const STAND_POSE = { ...POSES.stand, dip: 0 };
+
+/**
+ * Die Bilder einer gehenden Art: { walk: [Geometrien je Bild], stand, s (Größe), hold }; jede Geometrie wie
+ * kit.geo() (tint, fixed, gloss …). dogCol: Fell des Hundes (nur 'gassi': er trabt an der Leine mit).
+ */
+export function walkFrames(kind, dogCol = 0xc9a477) {
+  const K = KINDS[kind];
+  const hold = !!(K.p.stick || K.p.dog);
+  const make = (pose, trot) => {
+    const b = new Bau({ lod: 0, fade: 0.9, low: 0.84 });
+    makePerson(b, kind, pose);
+    if (K.p.dog) b.at(DOG_AT[0], 0, DOG_AT[2], 0, () => dog(b, dogCol, trot));
+    return b.done({ name: kind + '_gehend', kind: 'person', tints: K.tints });
+  };
+  const walk = [];
+  for (let i = 0; i < WALK_FRAMES; i++) walk.push(make(walkPose(i / WALK_FRAMES, hold), (i / WALK_FRAMES * 2) % 1));
+  return { walk, stand: make(STAND_POSE, 0), s: K.p.s ?? 1, hold };
 }
 
 /** Menschen. kit.pick(rnd, { kinds, poses }) wählt einen passenden Namen. */

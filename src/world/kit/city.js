@@ -11,6 +11,7 @@ import { createPeopleKit } from './people.js';
 import { createLandmarkKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
+import { buildWalkers } from './walkers.js';
 import { planTown, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
 
 // Ein Ort wird in Stücke von 100 m Straße verschmolzen: wenige Draw Calls, und was hinter der Kamera liegt, fällt weg
@@ -299,6 +300,16 @@ export function createCityKit(F, { bend = null } = {}) {
         farJobs.push(() => moving(level(lod, landmarks.build(it.name, { far: true }), farAt)));
         nearJobs.push(() => moving(level(lod, landmarks.build(it.name), 0)));
       }
+      // Gehende auf den Gehwegen (walkers.js): ein eigenes, bewegtes Stück für den ganzen Ort, mit den nahen Fassungen
+      if (plan.walkers && plan.walkers.length) {
+        nearJobs.push(() => {
+          const g = buildWalkers(core, plan.walkers);
+          if (!g) return;
+          root.add(g);
+          root.walkers = g;
+          anim.push(g);
+        });
+      }
       const jobs = [...farJobs, ...nearJobs];
       root.pending = jobs.length;
       root.pendingFar = farJobs.length;
@@ -322,8 +333,9 @@ export function createCityKit(F, { bend = null } = {}) {
         root.add(g);
         anim.push(g);
       }
-      root.update = (t) => {
-        for (const g of anim) g.userData.update(t);
+      // carU: Ort des Wagens längs der Straße (m ab Ortsbeginn), für die Gehenden (nur wer nah ist, bewegt sich)
+      root.update = (t, carU = null) => {
+        for (const g of anim) g.userData.update(t, carU);
       };
       attachFountains(root, plan.fountains);
       root.userData.plan = plan;

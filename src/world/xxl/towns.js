@@ -297,7 +297,7 @@ export class Towns {
         if (now) while (g.step());
         else if (g.pendingFar || d0 < BUILD_NEAR) g.step();
       }
-      if (here && d0 < ALIVE) g.update(t);
+      if (here && d0 < ALIVE) g.update(t, -d0);
       if (g.river) {
         g.river.visible = it.path === cur;
         if (g.river.visible && g.visible) this.riverBand(g, it.plan.river, d0);
