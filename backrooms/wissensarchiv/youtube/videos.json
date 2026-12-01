@@ -4721,11 +4721,11 @@
   "datum": "2017-01-24",
   "art": "video",
   "laenge_s": 13556,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "kein Transkript-Knopf",
-  "warnung": null
+  "segmente": 3955,
+  "zeichen": 273533,
+  "letzter_zeitstempel_s": 13548,
+  "fehler": null,
+  "warnung": "Transkript von Whisper"
  },
  "AFPJAWJTuzs": {
   "id": "AFPJAWJTuzs",
@@ -4745,11 +4745,11 @@
   "datum": "2017-02-21",
   "art": "video",
   "laenge_s": 14618,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 5345,
+  "zeichen": 320004,
+  "letzter_zeitstempel_s": 14613,
+  "fehler": null,
+  "warnung": "Transkript von Whisper"
  },
  "AeJ23Dr3bjQ": {
   "id": "AeJ23Dr3bjQ",
@@ -4817,11 +4817,11 @@
   "datum": "2017-05-05",
   "art": "video",
   "laenge_s": 14470,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 3958,
+  "zeichen": 249483,
+  "letzter_zeitstempel_s": 14461,
+  "fehler": null,
+  "warnung": "Transkript von Whisper"
  },
  "Hy8dqfKvJkU": {
   "id": "Hy8dqfKvJkU",
@@ -5285,11 +5285,11 @@
   "datum": "2017-01-27",
   "art": "video",
   "laenge_s": 15411,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 5826,
+  "zeichen": 327787,
+  "letzter_zeitstempel_s": 15398,
+  "fehler": null,
+  "warnung": "Transkript von Whisper"
  },
  "uo8agJSjyG4": {
   "id": "uo8agJSjyG4",
