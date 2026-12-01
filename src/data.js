@@ -1436,6 +1436,7 @@ export const REISE_AKKU = {
   cancel: 'Ladestopp gestrichen.',
   noPark: 'Keine Ladesäule auf dem Weg.',
   missed: 'Ladestopp verpasst. Ich suche die nächste Ladesäule.',
+  tooFar: '{park} ist auf dem neuen Weg zu weit. Ich suche eine nähere Ladesäule.',
   start: 'Ladestopp: {park}. Ich lade den Akku voll.',
 };
 

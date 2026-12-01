@@ -2201,7 +2201,7 @@ defs.fountainBamboo = {
 // Der Brunnen seiner Art, aber im Stein der Gegend, mit der Figur des Orts obenauf oder am Rand und dem Wappenschild in
 // seinen Farben. Gebaut wird er wie jede Art (einmal, im Cache des Baukastens), solange der Ort in der Welt steht.
 
-/** Während ein Ortsbrunnen gebaut wird: { fig, statue (Umfärben der Figur), placed, form (Bauform, brunnenpass.js) }. */
+/** Während ein Ortsbrunnen gebaut wird: { fig, figOpt (Spielart der Figur), statue (Umfärben der Figur), placed, form (Bauform, brunnenpass.js) }. */
 let DECO = null;
 
 const hsv = (hex) => {
@@ -2262,7 +2262,7 @@ function statueRecol(mat, stone, robe) {
 function figureAt(b, x, y, z, ry, h) {
   const rc = b.recol;
   b.recol = DECO.statue;
-  placeFigure(b, DECO.fig, x, y, z, ry, h * (FIG_H[DECO.fig] ?? 1));
+  placeFigure(b, DECO.fig, x, y, z, ry, h * (FIG_H[DECO.fig] ?? 1), DECO.figOpt);
   b.recol = rc;
   DECO.placed = true;
 }
@@ -2346,7 +2346,7 @@ function makeTownFountain(b, lod, pass) {
   const stone = STONES[pass.stone]?.hex ?? null;
   const robe = mix(pass.crest[0], 0xffffff, 0.15);
   b.recol = stone ? stoneRecol(stone) : null;
-  DECO = { fig: pass.fig, statue: statueRecol(pass.mat, stone, robe), placed: false, form: pass.form };
+  DECO = { fig: pass.fig, figOpt: pass.figOpt, statue: statueRecol(pass.mat, stone, robe), placed: false, form: pass.form };
   let info;
   try {
     info = defs[kind].make(b, lod);

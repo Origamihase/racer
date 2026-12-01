@@ -143,7 +143,19 @@ export class Akku {
     if (p.battery > A.early + 5) this.warned = 0;
     // ein geplanter Stopp ist ohne Laden entfallen (neues Ziel, dessen Weg nicht an der Säule vorbeiführt, oder an der
     // Ausfahrt des Parks vorbei): OMI sieht neu nach und nennt, was jetzt in Reichweite liegt
-    const planned = trip.stop >= 0 || trip.post >= 0;
+    let planned = trip.stop >= 0 || trip.post >= 0;
+    // ein geplanter Park, den der Weg nach einem neuen Ziel nicht mehr erreicht (der Stopp wurde am Brunnen geplant, das
+    // nächste Gebot führt anderswohin, der Park ist jetzt ein langer Umweg): OMI streicht ihn und sucht neu, statt den
+    // Akku auf dem Umweg leer zu fahren (Prüfstand zielwahl, Keim 513: 21 s ohne Strom vor der Einfahrt)
+    if (trip.stop >= 0 && p.battery < A.early && this.g.t >= (this.recheck ?? 0)) {
+      this.recheck = this.g.t + 5;
+      const r = trip.nextRest();
+      if (r && r.planned && !this.reachable(r)) {
+        this.g.say(fillTemplate(A.tooFar, { park: r.name }), 'think', { priority: false });
+        trip.setStop(-1);
+        planned = false;
+      }
+    }
     if (this.hadPlan && !planned) this.warned = 0;
     this.hadPlan = planned;
     const lvl = p.battery < A.warn[1] ? 3 : p.battery < A.warn[0] ? 2 : 0;

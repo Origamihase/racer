@@ -54,7 +54,7 @@ const ONLY_REAL = new Set(['manneken']);
  * Vereinfacht wie alles in der Miniaturwelt, aber zu erkennen.
  */
 export const REAL = {
-  'Frankfurt am Main': { name: 'Gerechtigkeitsbrunnen', kinds: ['fountainMarket'], fig: 'justitia', stone: 'rot', mat: 'bronze' },
+  'Frankfurt am Main': { name: 'Gerechtigkeitsbrunnen', kinds: ['fountainMarket'], fig: 'justitia', stone: 'rot', mat: 'bronze', figOpt: { binde: false } }, // ohne Augenbinde wie das Original
   Bern: { name: 'Gerechtigkeitsbrunnen', kinds: ['fountainMarket'], fig: 'justitia', stone: 'grau', mat: 'bunt' },
   'Brüssel': { name: 'Manneken Pis', kinds: ['fountainMarket'], fig: 'manneken', stone: 'grau', mat: 'bronze' },
   Genf: { name: 'Jet d’eau', kinds: ['fountainRing'], fig: null, stone: 'grau', extra: 'hochstrahl' },
@@ -257,6 +257,7 @@ function choose(place, used = null, near = null, table = null) {
     const kind = real.kinds.find((k) => kinds.has(k)) ?? [...kinds.entries()].sort((a, b) => b[1] - a[1])[0][0];
     const stone = NATIVE.has(kind) ? 'sand' : real.stone;
     const pass = { kind, fig: real.fig, stone, mat: real.mat ?? 'bronze', crest: real.crest ?? crest, name: real.name, extra: real.extra ?? null, real: true, form: formOf(key, kind) };
+    if (real.figOpt) pass.figOpt = real.figOpt;
     if (used) used.add(`${kind}|${real.fig}|${stone}`);
     return pass;
   }

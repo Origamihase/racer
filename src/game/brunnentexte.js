@@ -26,7 +26,7 @@ export const FIGUR = {
   winzer: {
     mega: ['Prost, lieber Winzer! Mit Wasser!', 'Hallo Winzer! Schöne Trauben!', 'BrunnenTV im Weinort, zum Wohl!'],
     chat: ['Der Winzer hat Wasser statt Wein 😂', 'Zum Wohl! 🍇', 'Schorle-Brunnen wann? 🍇💦', 'Trauben am Brunnen, edel'],
-    omi: ['Der Winzer hält eine Traube. Ich habe die Trauben gezählt: alle aus Stein.', 'Dieser Brunnen führt Wasser. Für den Wein ist der Winzer zuständig.'],
+    omi: ['Der Winzer hält eine Traube. Ich habe die Trauben gezählt. Essen kann man keine.', 'Dieser Brunnen führt Wasser. Für den Wein ist der Winzer zuständig.'],
   },
   marktfrau: {
     mega: ['Guten Tag, liebe Marktfrau!', 'Was kostet das Wasser, Marktfrau?', 'Frisches Wasser! Hier ist BrunnenTV!'],
@@ -41,7 +41,7 @@ export const FIGUR = {
   kaiser: {
     mega: ['Majestät, hier ist BrunnenTV!', 'Ein Hoch auf den Kaiser! Und Brunnen!', 'Ehre, wem Ehre gebührt: dem Brunnen!'],
     chat: ['Majestät 👑', 'Der Kaiser lässt grüßen', 'Kaiserwetter am Brunnen 👑☀️', 'Verbeugung vor dem Kaiser 🙇'],
-    omi: ['Ein Kaiser auf dem Brunnen. Ich habe ihm unseren Stream als Audienz eingetragen.', 'Majestät sitzt trocken, das Becken ist voll. So soll es sein.'],
+    omi: ['Ein Kaiser auf dem Brunnen. Ich habe ihm unseren Stream als Audienz eingetragen.', 'Majestät steht trocken, das Becken ist voll. So soll es sein.'],
   },
   justitia: {
     mega: ['Hohes Gericht, hier ist BrunnenTV!', 'Urteil: Schöner Brunnen!', 'Im Namen des Chats: BrunnenTV!'],
@@ -55,18 +55,18 @@ export const FIGUR = {
   },
   ritter: {
     mega: ['Edler Ritter, hier ist BrunnenTV!', 'Rüstung glänzt, Wasser plätschert!', 'Hallo Herr Ritter! Schönes Schwert!'],
-    chat: ['Ritter am Brunnen ⚔️', 'Der bewacht den Brunnen 🛡️', 'Rost am Ritter? Nein, Patina!', 'Stein in den Brunnen werfen! 🪨'],
+    chat: ['Ritter am Brunnen ⚔️', 'Der bewacht den Brunnen 🛡️', 'Rüstung poliert? 🛡️✨', 'Stein in den Brunnen werfen! 🪨'],
     omi: ['Der Ritter bewacht den Brunnen. Seit Jahrhunderten keinen einzigen Diebstahl.', 'Ich habe die Rüstung geprüft. Sie ist wasserdicht, im Gegensatz zum Becken.'],
   },
   fischer: {
     mega: ['Petri Heil, lieber Fischer!', 'Was gefangen? Hier ist BrunnenTV!', 'Hallo Fischer! Beißt was?'],
     chat: ['Petri Heil! 🎣', 'Der Fischer hat seinen Fang dabei 🐟', 'Im Brunnen angeln ist verboten 😂', 'Fischbrötchen wann? 🐟'],
-    omi: ['Der Fischer hat einen Fang im Netz. Im Becken ist aber nur Wasser.', 'Petri Heil. Ich habe den Fisch der Figur vermessen: ein kapitaler Brocken.'],
+    omi: ['Der Fischer hält seinen Fang hoch, das Netz über der Schulter. Im Becken ist nur Wasser.', 'Petri Heil. Ich habe den Fisch der Figur vermessen: ein kapitaler Brocken.'],
   },
   bauer: {
     mega: ['Guten Morgen, lieber Bauer!', 'Hallo Bauer! Gute Ernte heute?', 'BrunnenTV vom Land! Hallo!'],
     chat: ['Bauer am Brunnen, ehrliche Arbeit 🌾', 'Wo sind die Kühe? 🐄', 'Gute Ernte! 🌾', 'Landluft und Brunnen 😍'],
-    omi: ['Der Bauer stützt sich auf seine Harke. Wasser für die Felder gibt es hier reichlich.', 'Ich empfehle diesen Brunnen allen Pflanzen im Umkreis.'],
+    omi: ['Der Bauer hat die Sense geschultert und eine Garbe im Arm. Wasser gibt es hier reichlich.', 'Ich empfehle diesen Brunnen allen Pflanzen im Umkreis.'],
   },
   nymphe: {
     mega: ['Hallo, liebe Nymphe!', 'Quellnymphe, hier ist BrunnenTV!', 'Was für eine elegante Figur!'],
@@ -86,7 +86,7 @@ export const FIGUR = {
   herkules: {
     mega: ['Starker Herkules, hier ist BrunnenTV!', 'Hallo Herkules! Muskeln wie Stein!', 'Herkules, du starker Brunnen!'],
     chat: ['Herkules 💪', 'Beinahe so stark wie Mini Adam 💪😂', 'Der hat bestimmt zwölf Aufgaben', 'Muskelbrunnen 💪💦'],
-    omi: ['Herkules ruht sich aus. Nach zwölf Aufgaben hat er sich diesen Brunnen verdient.', 'Ich habe die Muskeln der Figur gemessen. Ergebnis: sehr viel Stein.'],
+    omi: ['Herkules ruht sich aus. Nach zwölf Aufgaben hat er sich diesen Brunnen verdient.', 'Ich habe die Muskeln der Figur gemessen. Ergebnis: Er braucht kein Fitnessstudio.'],
   },
   heinzel: {
     mega: ['Hallo Heinzelmännchen! Fleißig?', 'Wer hat hier aufgeräumt? BrunnenTV!', 'Kleine Helfer, großer Brunnen!'],
@@ -121,7 +121,7 @@ export const FIGUR = {
   baer: {
     mega: ['Hallo, lieber Bär! Brummbrumm!', 'Ein Bär am Brunnen! BrunnenTV!', 'Bärenstark, dieser Brunnen!'],
     chat: ['BÄÄÄR 🐻', 'Bärenstark 🐻💪', 'Der Bär hat Durst 🐻💦', 'Kuschelbär am Brunnen ❤'],
-    omi: ['Der Bär trinkt aus dem Becken. Ich habe ihn gefragt: Er ist aus Plüsch im Herzen.', 'Ein Bär am Brunnen. Bitte nicht füttern, er ist aus Metall.'],
+    omi: ['Der Bär sitzt am Becken und schaut zu. Ich glaube, im Herzen ist er aus Plüsch.', 'Ein Bär am Brunnen. Bitte nicht füttern, er ist nur eine Figur.'],
   },
   loewe: {
     mega: ['Hallo, stolzer Löwe!', 'Brüllend schöner Brunnen!', 'Der Löwe brüllt: BrunnenTV!'],
@@ -136,7 +136,7 @@ export const FIGUR = {
   pferd: {
     mega: ['Hallo, schönes Pferd!', 'Hü hott! Hier ist BrunnenTV!', 'Pferdestärken treffen Plätschern!'],
     chat: ['Pferdchen 🐴', 'Mehr PS als der Tesla? 🐴😂', 'Das Pferd hat Durst 🐴💦', 'Wiiiehhh 🐴'],
-    omi: ['Ein Pferd am Brunnen. Früher wurden hier Pferde getränkt, heute Zuschauer.', 'Eine Pferdestärke aus Bronze. Der Tesla hat ein paar mehr.'],
+    omi: ['Ein Pferd am Brunnen. Früher wurden hier Pferde getränkt, heute Zuschauer.', 'Eine einzige Pferdestärke. Der Tesla hat ein paar mehr.'],
   },
   hirsch: {
     mega: ['Hallo, stolzer Hirsch!', 'Ein Hirsch am Brunnen! BrunnenTV!', 'Was für ein Geweih!'],
@@ -149,9 +149,9 @@ export const FIGUR = {
     omi: ['Der Hahn kräht nicht. Ich habe es für ihn erledigt: Kikeriki.', 'Ein Gockel am Brunnen. Er ist hier eindeutig der Chef.'],
   },
   fisch: {
-    mega: ['Blubb blubb! Hier ist BrunnenTV!', 'Hallo, lieber Fisch!', 'Ein Fisch, der Wasser speit! Toll!'],
-    chat: ['Blubb 🐟', 'Der Fisch spuckt Wasser 😂🐟', 'Fischbrunnen ❤', 'Fischbrötchen wann? 🐟🥖'],
-    omi: ['Der Fisch speit Wasser ins Becken. Er hat sich die Arbeit gut ausgesucht.', 'Ein Fisch am Brunnen. Endlich hat er genug Wasser.'],
+    mega: ['Blubb blubb! Hier ist BrunnenTV!', 'Hallo, lieber Fisch!', 'Ein Fisch springt aus den Wellen!'],
+    chat: ['Blubb 🐟', 'Der Fisch macht einen Sprung 😂🐟', 'Fischbrunnen ❤', 'Fischbrötchen wann? 🐟🥖'],
+    omi: ['Der Fisch springt aus den Wellen. Er hat sich den Platz gut ausgesucht.', 'Ein Fisch am Brunnen. Endlich hat er genug Wasser.'],
   },
   storch: {
     mega: ['Klapper klapper! Hallo Storch!', 'Hallo Storch! Bringst du was?', 'Ein Storch am Brunnen! BrunnenTV!'],
@@ -166,7 +166,7 @@ export const FIGUR = {
   gans: {
     mega: ['Hallo, liebe Gans! Schnatter!', 'Gänse und Brunnen! BrunnenTV!', 'Schnatter schnatter! Hallo!'],
     chat: ['Schnatter 🪿', 'Gänseliesel? 🪿❤', 'Die Gans wackelt bestimmt 😂', 'Gänsebrunnen 😍'],
-    omi: ['Die Gans schnattert nicht. Sie ist aus Bronze. Ich schnattere für sie.', 'Ich habe die Gans gezählt. Es ist eine. Genau richtig für einen Brunnen.'],
+    omi: ['Die Gans schnattert nicht. Sie ist eine Figur. Ich schnattere für sie.', 'Ich habe die Gans gezählt. Es ist eine. Genau richtig für einen Brunnen.'],
   },
   anker: {
     mega: ['Ahoi! Anker gesetzt! BrunnenTV!', 'Ahoi, ihr Landratten!', 'Leinen los für BrunnenTV!'],
@@ -181,7 +181,8 @@ export const FIGUR = {
   krone: {
     mega: ['Eine Krone auf dem Brunnen! Hallo!', 'Majestätischer Brunnen hier!', 'Krönung der Folge: BrunnenTV!'],
     chat: ['Die Krone 👑', 'Königlicher Brunnen 👑💦', 'Elsa will die Krone 👑🐟', 'Krönchen richten 👑'],
-    omi: ['Die goldene Krone glänzt. Elsa hat gefragt, ob sie die ausleihen darf.', 'Ein gekrönter Brunnen. Ich verneige mich digital.'],
+    omi: ['Die Krone liegt auf ihrem Kissen. Elsa hat gefragt, ob sie die ausleihen darf.', 'Ein gekrönter Brunnen. Ich verneige mich digital.'],
+    fassung: { gold: { omi: ['Die goldene Krone glänzt. Ich musste kurz die Kamera abblenden.'] } },
   },
   globus: {
     mega: ['Hallo Welt! Hier ist BrunnenTV!', 'Die ganze Welt auf einem Brunnen!', 'Weltkugel, wir grüßen dich!'],
@@ -194,14 +195,21 @@ export const FIGUR = {
     omi: ['Das Zahnrad greift in nichts. Aber es sieht sehr fleißig aus.', 'Ein Zahnrad am Brunnen. Als Maschine fühle ich mich hier verstanden.'],
   },
   zirbel: {
-    mega: ['Eine goldene Zirbelnuss! Hallo!', 'Hallo Zirbel! Glänzt aber schön!', 'Gold am Brunnen! BrunnenTV!'],
-    chat: ['Die Zirbelnuss ✨', 'Ist das ein Tannenzapfen? 🌲😂', 'Goldener Zapfen 😍', 'Zirbel! Wie in Augsburg'],
-    omi: ['Die Zirbelnuss ist kein Tannenzapfen. Ich wurde dazu mehrfach korrigiert.', 'Eine goldene Zirbelnuss. Ich habe den Glanz gemessen: maximal.'],
+    mega: ['Eine Zirbelnuss! Hallo!', 'Hallo Zirbel! Was für ein Zapfen!', 'Zirbel obenauf! BrunnenTV!'],
+    chat: ['Die Zirbelnuss ✨', 'Ist das ein Tannenzapfen? 🌲😂', 'Zirbel! Wie in Augsburg'],
+    omi: ['Die Zirbelnuss ist kein Tannenzapfen. Ich wurde dazu mehrfach korrigiert.', 'Eine Zirbelnuss ganz oben. Ich habe die Schuppen gezählt und mich verzählt.'],
+    fassung: {
+      gold: {
+        mega: ['Eine goldene Zirbelnuss! Hallo!', 'Gold am Brunnen! BrunnenTV!'],
+        chat: ['Goldener Zapfen 😍'],
+        omi: ['Eine goldene Zirbelnuss. Ich habe den Glanz gemessen: maximal.'],
+      },
+    },
   },
   manneken: {
     mega: ['Hallo, kleiner Mann! Na, na, na!', 'Manneken, hier ist BrunnenTV!', 'Der berühmteste kleine Brunnen!'],
     chat: ['MANNEKEN PIS 😂', 'Der Kleine hat keine Hemmungen 😂💦', 'Der hat mehr Kostüme als Mini Adam Mützen', 'So klein und so berühmt'],
-    omi: ['Das Manneken Pis ist nur gut fünfzig Zentimeter groß. Berühmt ist es trotzdem.', 'Das Manneken hat über tausend Kostüme. Heute trägt es nichts. Ich schaue weg.'],
+    omi: ['Das Manneken Pis ist nur gut fünfzig Zentimeter groß. Berühmt ist es trotzdem.', 'Das Manneken hat über tausend Kostüme. Heute trägt es ein schlichtes Wams.'],
   },
 };
 
@@ -225,7 +233,7 @@ export const ECHT = {
   'Brüssel': {
     mega: ['Bonjour, Manneken! BrunnenTV!', 'Hallo Brüssel! Hallo kleiner Mann!'],
     chat: ['MANNEKEN PIS 😂', 'Der Kleine kennt keine Scham 😂', 'Bonjour Bruxelles! 🇧🇪'],
-    omi: ['Das Manneken Pis hat über tausend Kostüme. Heute hat es frei.'],
+    omi: ['Das Manneken Pis steht ganz oben auf der Säule. Heute im schlichten Wams.'],
     fakt: 'Das Manneken Pis hat einen ganzen Kleiderschrank: über 1000 Kostüme 👕',
   },
   Genf: {
@@ -272,9 +280,9 @@ export const ECHT = {
   },
   Berlin: {
     mega: ['Hallo Berlin! Hallo Neptun!', 'Hauptstadt, hier ist BrunnenTV!'],
-    chat: ['Berlin, Berlin! 🐻', 'Neptun mit vier Flüssen 🌊', 'Hauptstadtbrunnen 😍'],
-    omi: ['Um Neptun sitzen vier Frauen. Sie stehen für Rhein, Elbe, Oder und Weichsel.'],
-    fakt: 'Die vier Frauen am Berliner Neptunbrunnen stehen für Rhein, Elbe, Oder und Weichsel 🌊',
+    chat: ['Berlin, Berlin! 🐻', 'Neptun ganz oben 🔱', 'Hauptstadtbrunnen 😍'],
+    omi: ['Neptun thront ganz oben auf der Schale. Die Frösche am Rand spucken für ihn.'],
+    fakt: 'Der Neptunbrunnen in Berlin wurde 1891 eingeweiht 🔱',
   },
   Braunschweig: {
     mega: ['Hallo Till Eulenspiegel!', 'Braunschweig, hier ist BrunnenTV!'],
@@ -308,15 +316,15 @@ export const ECHT = {
   },
   Salzburg: {
     mega: ['Servus Salzburg! BrunnenTV!', 'Residenzbrunnen, servus!'],
-    chat: ['Servus! 🇦🇹', 'Die Pferde! 🐴😍', 'BrunnenTV ist ein seriöses Format 🧐'],
+    chat: ['Servus! 🇦🇹', 'Das Pferd! 🐴😍', 'BrunnenTV ist ein seriöses Format 🧐'],
     omi: ['Der Residenzbrunnen ist einer der größten Barockbrunnen nördlich der Alpen.'],
     fakt: 'Der Residenzbrunnen gilt als größter Barockbrunnen nördlich der Alpen 🐴',
   },
   Valletta: {
     mega: ['Bonġu Valletta! BrunnenTV!', 'Hallo Tritonen! BrunnenTV!'],
-    chat: ['Malta! ☀️', 'Drei Tritonen 🔱', 'Urlaubsbrunnen 🏖️'],
-    omi: ['Drei Tritonen tragen hier eine große Schale. Ich habe ihnen Kraft gewünscht.'],
-    fakt: 'Am Stadttor von Valletta tragen drei Tritonen die große Brunnenschale 🔱',
+    chat: ['Malta! ☀️', 'Triton mit Dreizack 🔱', 'Urlaubsbrunnen 🏖️'],
+    omi: ['Ganz oben steht der Meeresgott mit Dreizack. Unter ihm fällt Wasser von Schale zu Schale.'],
+    fakt: 'Der Tritonenbrunnen steht direkt vor dem Stadttor von Valletta 🔱',
   },
   Hanau: {
     mega: ['Hallo Hanau! Es war einmal!', 'Märchenbrunnen, hier ist BrunnenTV!'],
@@ -326,8 +334,8 @@ export const ECHT = {
   },
   Kopenhagen: {
     mega: ['Hej Kopenhagen! BrunnenTV!', 'Hallo Gefion! BrunnenTV!'],
-    chat: ['Hej! 🇩🇰', 'Die Ochsen! 🐂💦', 'Wikinger-Brunnen 😄'],
-    omi: ['Gefion pflügt mit vier Ochsen. Laut Sage hat sie so eine ganze Insel gezogen.'],
+    chat: ['Hej! 🇩🇰', 'Der Ochse! 🐂💦', 'Wikinger-Brunnen 😄'],
+    omi: ['Ganz oben liegt ein Ochse. Mit seinesgleichen hat Gefion laut Sage eine Insel gepflügt.'],
     fakt: 'Laut Sage hat Gefion mit vier Ochsen die Insel Seeland aus dem Land gepflügt 🐂',
   },
   Rom: {
@@ -350,6 +358,151 @@ export const ECHT = {
   },
 };
 
+/**
+ * Was jede Brunnenart selbst zeigt (fountains.js: Frösche, Delfine, Löwenköpfe, Kuppel …). Der Besitzer am 01.12.2026:
+ * „Die gezeigten Brunnen werden bei BrunnenTV auch falsch beschrieben. Was gesagt wird passt nicht zu dem was man
+ * sieht.“ Oft prägt die Art das Bild viel mehr als die Figur des Orts, die am Rand oder obenauf steht; darum kommen ihre
+ * Sätze mit in jede Folge. Nur, was der Brunnen dieser Art wirklich zeigt.
+ */
+export const ART = {
+  fountainTrough: {
+    mega: ['Hallo Dorfbrunnen! Schöner Trog!', 'Ein Trog, ein Rohr: BrunnenTV!'],
+    chat: ['Klassischer Trog 😍', 'Der Blumenkasten am Trog ❤🌸'],
+    omi: ['Aus dem Brunnenstock läuft Wasser in den langen Trog. Früher haben hier Kühe getrunken.'],
+  },
+  fountainMarket: {
+    mega: ['Hallo Marktbrunnen! Schöne Säule!', 'Säule, Röhren, Becken: BrunnenTV!'],
+    chat: ['Die Säule in der Mitte 😍', 'Aus den Röhren plätschert es 💦'],
+    omi: ['Aus der Säule laufen Röhren ins Becken. Ich habe jede einzeln gezählt.'],
+  },
+  fountainBowls: {
+    mega: ['Hallo Schalen! Schön übereinander!', 'Von Schale zu Schale: BrunnenTV!'],
+    chat: ['Schale über Schale 😍', 'Das Wasser fällt wie Vorhänge 💦'],
+    omi: ['Das Wasser fällt von Schale zu Schale. Ganz unten kommt es entspannt an.'],
+  },
+  fountainGrand: {
+    mega: ['Was für ein Prachtbrunnen! Hallo!', 'Hallo Frösche! Hier ist BrunnenTV!'],
+    chat: ['Die Frösche am Rand 🐸💦', 'Riesige Fontäne 😱', 'Das ist ein Prachtstück 😍'],
+    omi: ['In der Mitte steigt eine hohe Fontäne, am Rand spucken vier Frösche mit.'],
+  },
+  fountainOrigin: {
+    mega: ['Hallo Zirbelnuss! Hallo Ursprung!'],
+    chat: ['Die goldene Zirbelnuss ✨'],
+    omi: ['Die goldene Zirbelnuss auf der Säule glänzt. Wie am ersten Tag von BrunnenTV.'],
+  },
+  fountainBoss: {
+    mega: ['Was für ein Turm von Brunnen!'],
+    chat: ['Der Turm ist RIESIG 😱', 'Wie viele Figuren sind das? 🤯'],
+    omi: ['Der Turm hat Stockwerke voller bunter Figuren. Ganz oben eine goldene Spitze.'],
+  },
+  fountainWell: {
+    mega: ['Hallo Ziehbrunnen! Eimer hoch!', 'Kurbeln für BrunnenTV!'],
+    chat: ['Ein echter Ziehbrunnen 🪣', 'Wer kurbelt den Eimer hoch? 😄', 'Das Dach ist so schön 😍'],
+    omi: ['Am Seil hängt ein Eimer, oben die Kurbel. Ich kurbele nicht, ich bin nur das Navi.'],
+  },
+  fountainFrog: {
+    mega: ['Hallo Froschkönig! Quak quak!', 'Quak! Hier ist BrunnenTV!', 'Frösche, wir sind auf Sendung!'],
+    chat: ['Der Froschkönig 🐸👑', 'QUAAAK 🐸', 'Die Frösche spucken 😂🐸💦', 'Nicht küssen! 🐸💋'],
+    omi: ['Der Frosch mit dem Krönchen spuckt ins Becken, die kleinen Frösche am Rand machen mit.', 'Ich habe die Frösche gezählt. Einer trägt eine Krone. Ich küsse ihn nicht.'],
+  },
+  fountainGoose: {
+    mega: ['Hallo Gänseliesel! Hallo Gans!', 'Gänseliesel, hier ist BrunnenTV!'],
+    chat: ['Das Gänseliesel 😍🪿', 'Die Gans spuckt in die Schale 😂', 'Mädchen mit Gans ❤'],
+    omi: ['Oben auf der Säule trägt ein Mädchen eine Gans. Die Gans spuckt in die Schale.'],
+  },
+  fountainFish: {
+    mega: ['Hallo, großer Koi! Spring hoch!', 'Ein Koi springt! Hier ist BrunnenTV!'],
+    chat: ['Der dicke Koi 🐟😍', 'Der springt aus dem Felsen 😂🐟', 'Fische spucken zur Mitte 💦'],
+    omi: ['Ein dicker Koi springt aus dem Felsen und spuckt in die Höhe. Die kleinen Fische helfen.'],
+  },
+  fountainLion: {
+    mega: ['Hallo Löwenköpfe! Drei auf einmal!', 'Drei Löwen spucken für BrunnenTV!'],
+    chat: ['Drei Löwenköpfe 🦁🦁🦁', 'Die Löwen spucken 😂🦁💦', 'Was für eine Brunnenwand 😍'],
+    omi: ['Drei Löwenköpfe aus Messing spucken in den langen Trog. Keiner brüllt, alle plätschern.'],
+  },
+  fountainCube: {
+    mega: ['Hallo Wassertisch! Schön glatt!', 'Ein Tisch aus Wasser! BrunnenTV!'],
+    chat: ['Das Wasser läuft über die Kanten 😍', 'Ein Wassertisch! Wo sind die Teller? 😂', 'So glatt 💦'],
+    omi: ['Über die Kanten des Granittischs läuft ein Wasserfilm. Bitte nichts abstellen.'],
+  },
+  fountainRing: {
+    mega: ['Hallo Rundbecken! Was für Bögen!', 'Zwölf Bögen für BrunnenTV!'],
+    chat: ['Die Wasserbögen 😍💦', 'Alles springt zur Mitte 💦', 'Was für ein Kreis ⭕'],
+    omi: ['Vom Rand springen die Wasserbögen zur Mitte. Ich habe zwölf gezählt.'],
+  },
+  fountainGothic: {
+    mega: ['Hallo gotischer Turm! So bunt!', 'Was für Türmchen! BrunnenTV!'],
+    chat: ['Der bunte Turm 😍', 'Wie viele Figürchen? 🤯', 'Goldene Spitze ✨'],
+    omi: ['Aus dem Becken wächst ein bunter Turm voller Figürchen, oben eine goldene Spitze.'],
+  },
+  fountainPump: {
+    mega: ['Hallo Pumpe! Schwengel runter!', 'Pumpen für BrunnenTV!'],
+    chat: ['Eine echte Schwengelpumpe 😍', 'Wer pumpt? 💪💦', 'So schön grün 💚'],
+    omi: ['Die grüne Pumpe aus Gusseisen hat einen langen Schwengel. Pumpen muss heute jemand anders.'],
+  },
+  fountainSphere: {
+    mega: ['Hallo Kugel! Schön rund!', 'Eine Kugel auf Wasser! BrunnenTV!'],
+    chat: ['Die Kugel dreht sich 😱', 'Eine Kugel auf Wasser 🤯', 'So rund ⚪'],
+    omi: ['Die große Granitkugel liegt auf Wasser und dreht sich. Ich habe sie nicht angeschubst.'],
+  },
+  fountainCascade: {
+    mega: ['Hallo Wassertreppe! Stufe für Stufe!', 'Treppab für BrunnenTV!'],
+    chat: ['Die Wassertreppe 😍', 'Stufe für Stufe 💦', 'Die Maske oben spuckt 😂'],
+    omi: ['Das Wasser fällt in Schleiern von Stufe zu Stufe. Oben spuckt eine Maske.'],
+  },
+  fountainObelisk: {
+    mega: ['Hallo Obelisk! Schön spitz!', 'Ein Obelisk! Hier ist BrunnenTV!'],
+    chat: ['Der Obelisk 😍', 'Goldene Spitze ✨', 'Die Masken spucken in alle Richtungen 💦'],
+    omi: ['Unten spucken vier Masken in alle Richtungen, oben glänzt die goldene Spitze.'],
+  },
+  fountainPilz: {
+    mega: ['Hallo Pilze! Was für Hüte!', 'Pilzbrunnen, hier ist BrunnenTV!'],
+    chat: ['Pilze aus Beton 🍄😂', 'Wie in den Siebzigern 😍', 'Das Mosaik 😍'],
+    omi: ['Fünf Pilze aus Beton, und über jeden Hut fällt ein Vorhang aus Wasser. Sehr siebziger.'],
+  },
+  fountainWood: {
+    mega: ['Hallo Holzbrunnen! Ganz aus Holz!', 'Ein Baumstamm voll Wasser! Hallo!'],
+    chat: ['Ein ganzer Baumstamm 🪵😍', 'Das rote Herz ❤', 'Die Geranien 🌺'],
+    omi: ['Der Trog ist ein ausgehöhlter Baumstamm. Am Brunnenstock hängt ein rotes Herz.'],
+  },
+  fountainTempel: {
+    mega: ['Hallo Brunnentempel! Was für Säulen!', 'Ein Tempel! Hier ist BrunnenTV!'],
+    chat: ['Die grüne Kuppel 😍', 'Ein Tempel für einen Brunnen 🏛️', 'Wellness-Tempel 🧖'],
+    omi: ['Acht Säulen tragen die grüne Kuppel. Darunter sprudelt die Quelle in einer Schale.'],
+  },
+  fountainWallace: {
+    mega: ['Bonjour Wallace! Schöne Kuppel!', 'Vier Damen, ein Brunnen! Hallo!'],
+    chat: ['Wie in Paris 😍', 'Die vier Damen tragen das Dach 💚', 'So schön grün 💚'],
+    omi: ['Vier Figuren tragen die grüne Kuppel aus Gusseisen. In der Mitte fällt ein dünner Strahl.'],
+  },
+  fountainDolphin: {
+    mega: ['Hallo Delfine! Was für Sprünge!', 'Delfine, hier ist BrunnenTV!'],
+    chat: ['Die Delfine 🐬😍', 'Delfine tragen die Muschel 🐬🐚', 'Italien-Feeling 🇮🇹'],
+    omi: ['Drei Delfine tragen eine große Muschel, und aus der Muschel steigt eine Fontäne.'],
+  },
+  fountainStar: {
+    mega: ['Hallo Sternbrunnen! Schöne Kacheln!', 'Ein Stern voll Wasser! BrunnenTV!'],
+    chat: ['Ein Stern 🌟', 'Die blauen Kacheln 😍', 'Die Orangenbäumchen 🍊'],
+    omi: ['Das Becken ist ein Stern mit acht Zacken und blau-weißen Kacheln. Hinten wachsen Orangen.'],
+  },
+  fountainJets: {
+    mega: ['Hallo Fontänen! Spritzt mal!', 'Fontänen aus dem Boden! Hallo!'],
+    chat: ['Die springen aus dem Boden 😱💦', 'Reinlaufen! 🏃💦', 'Wasserspiel 😍'],
+    omi: ['Die Fontänen springen direkt aus dem Pflaster. Ich rate allen Sensoren zum Abstand.'],
+  },
+  fountainBamboo: {
+    mega: ['Konnichiwa! Hier ist BrunnenTV!', 'Hallo Bambus! Klack!'],
+    chat: ['Das Bambusrohr klackt 🎋', 'So ruhig hier 🍁', 'Die Steinlaterne 😍'],
+    omi: ['Das Bambusrohr füllt sich, kippt und klackt. Ein sehr geduldiger Brunnen.'],
+  },
+};
+
+/** Woraus ein Brunnen ist, dessen Art ihren eigenen Werkstoff hat (brunnenpass.js NATIVE; sonst sein Stein). */
+export const STOFF = {
+  fountainWallace: 'Gusseisen', fountainPump: 'Gusseisen', fountainPilz: 'Beton', fountainCube: 'Granit', fountainSphere: 'Granit',
+  fountainWood: 'Holz', fountainBamboo: 'Bambus und Stein', fountainJets: 'Pflaster und Wasser', fountainOrigin: 'Sandstein', fountainBoss: 'Sandstein',
+};
+
 /** OMI über den Stein ({stein}), wenn der Brunnen umgefärbt ist. */
 export const STEIN_OMI = [
   'Ich habe den Stein gescannt: {stein}. Er stammt aus der Gegend.',
@@ -361,8 +514,8 @@ export const STEIN_OMI = [
 export const FASSUNG_OMI = {
   gold: ['Die Figur ist vergoldet. Ich habe den Glanz gemessen und musste kurz die Augen schließen.', 'Gold am Brunnen. Bitte nicht in die Stream-Kasse einzahlen.'],
   bunt: ['Die Figur ist bunt bemalt. Jemand hat hier mit sehr viel Liebe gepinselt.', 'So bunt wie der Chat. Ich mag diese Figur.'],
-  bronze: ['Bronze mit grüner Patina. Das ist kein Schmutz, das ist Würde.'],
-  dunkel: ['Die Figur ist dunkel gefasst. Sehr elegant, wie Mini Adams Shirt.'],
+  bronze: ['Die Figur ist aus Bronze. Sie glänzt warm in der Sonne.', 'Bronze, frisch poliert. Ich sehe mich fast darin.'],
+  dunkel: ['Die Figur ist grün angelaufen. Das ist kein Schmutz, das ist Patina. Und Würde.', 'Die Figur ist dunkel gefasst. Sehr elegant.'],
   stein: ['Die Figur ist aus Stein gehauen. Ich habe großen Respekt vor dem Steinmetz.'],
 };
 
@@ -403,7 +556,7 @@ export const ANTEIL = { mega: 0.75, omi: 0.75 };
  */
 export function folgeTexte(at) {
   const place = typeof at === 'number' ? places[at] : at;
-  const out = { brunnen: null, ort: place ? place.name : '', stein: null, mega: [], chat: [], omi: [], fakt: null, echt: false };
+  const out = { brunnen: null, ort: place ? place.name : '', stein: null, stoff: null, mega: [], chat: [], omi: [], fakt: null, echt: false };
   if (!place) return out;
   const key = place.key ?? place.name;
   const pass = passOf(place);
@@ -422,7 +575,13 @@ export function folgeTexte(at) {
     out.chat.push(...fig.chat);
     // (ein echter Brunnen hat seinen eigenen OMI-Satz; die der Figur kommen dazu)
     out.omi.push(...fig.omi);
+    // (was nur in einer Fassung stimmt, „die goldene Zirbelnuss“, nur in ihr)
+    const f = fig.fassung?.[pass.mat];
+    if (f) for (const k of ['mega', 'chat', 'omi']) out[k].push(...(f[k] ?? []));
   }
+  // was die Art selbst zeigt (Frösche, Delfine, Löwenköpfe …)
+  const art = pass && ART[pass.kind];
+  if (art) for (const k of ['mega', 'chat', 'omi']) out[k].push(...art[k]);
   // (dazu immer die echten Sätze aus BrunnenTV)
   out.mega.push(...ECHT_SAETZE.mega);
   out.chat.push(...ECHT_SAETZE.chat);
@@ -433,6 +592,8 @@ export function folgeTexte(at) {
     out.stein = st.name;
     out.omi.push(...STEIN_OMI);
   }
+  // woraus er ist (das Interview fragt danach): eigener Werkstoff der Art, sonst sein Stein (wie gebaut: Sandstein)
+  out.stoff = (pass && STOFF[pass.kind]) ?? out.stein ?? (st ? st.name : null);
   if (pass && pass.fig && FASSUNG_OMI[pass.mat]) out.omi.push(...FASSUNG_OMI[pass.mat]);
   if (!out.fakt) {
     const t = profileOf(place).note;
@@ -446,6 +607,6 @@ export function fuelle(text, T, n = 1) {
   return text
     .replaceAll('{brunnen}', T.brunnen ?? 'Brunnen')
     .replaceAll('{ort}', T.ort ?? '')
-    .replaceAll('{stein}', T.stein ? T.stein[0].toUpperCase() + T.stein.slice(1) : 'Stein')
+    .replaceAll('{stein}', ((s) => s[0].toUpperCase() + s.slice(1))(T.stoff ?? T.stein ?? 'Stein'))
     .replaceAll('{n}', String(n));
 }
