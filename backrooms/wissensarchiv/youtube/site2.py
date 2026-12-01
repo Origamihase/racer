@@ -32,7 +32,7 @@ def parse_md(files,art,keyf,urlf,datef):
             m=re.match(r'^- \[([^\]]+)\]\s*(.*)',line)
             if m:
                 rest=m.group(2).strip(); t=''
-                if art=='podcast':
+                if art in ('podcast','nachruf'):
                     ts=re.match(r'^(?:ca\.\s*)?(\d+(?::\d\d){1,2})(?:\s*(?:[–-]|bis)\s*\d+(?::\d\d){1,2})?\s*[–—:-]\s*',rest)
                     if ts: t=ts.group(1); rest=rest[ts.end():]
                 E.append([tags.index(tagof(m.group(1).strip())),cur,t,rest.replace('[kein Gag]','').strip(),1 if '[kein Gag]' in rest or 'kein Gag' in m.group(1) else 0])
@@ -43,6 +43,8 @@ def pdate(t):
 parse_md([A+'/presse/befunde.md'],'presse',lambda t,n:'p:%d'%n,lambda t:'',pdate)
 if os.path.exists(A+'/podcast/befunde.md'):
     parse_md([A+'/podcast/befunde.md'],'podcast',lambda t,n:'c:%d'%n,lambda t:'',pdate)
+if os.path.exists(A+'/nachrufe/befunde.md'):
+    parse_md([A+'/nachrufe/befunde.md'],'nachruf',lambda t,n:'n:%d'%n,lambda t:'',lambda t:'2026-10')
 # leere Quellen (z. B. Spam-Überschriften ohne Einträge) entfernen
 used={e[1] for e in E}; V={k:v for k,v in V.items() if k in used or v[2] in ('video','live','short')}
 json.dump({'tags':tags,'v':V,'e':E},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
