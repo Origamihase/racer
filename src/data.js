@@ -1247,10 +1247,11 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Hier spricht der Geheimdienst. Mini Adam ist in Wahrheit unser Agent.' },
   { voice: 'weronika', text: 'Hier spricht der Hodenkobold. Ich grüße alle im Chat.' },
   { voice: 'william', text: 'Tra-ley-la! Tra-ley-la! Ich sage es extra falsch.' },
-  // „Der alte Mini Adam würde …“ (Eigentümer, 28.11.2026: auch so eine Durchsage aus dem Stream)
+  // „Der alte Mini Adam würde …“ (Eigentümer, 28.11.2026: auch so eine Durchsage aus dem Stream). Nach der Folge: Schöner Brunnen
+  // sagt Mini Adam ja (Pflicht in jeder Folge); die Zeile spielt auf die Kritik „kein valider Brunnen“ an (Wiki BrunnenTV).
   { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab' },
   { voice: 'karla', text: 'Der alte Mini Adam würde an der Ladesäule erst mal Popcorn machen.', when: 'geladen' },
-  { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt laut Schöner Brunnen rufen.', when: 'folge' },
+  { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt nachprüfen, ob das ein valider Brunnen war.', when: 'folge' },
   { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },
   { voice: 'kassandra', text: 'Der alte Mini Adam würde sich erst mal einen Bananensaft holen.', when: 'akku' },
   // die Bürstenfrau (Grüne Woche, Januar 2026, und das Wiedersehen auf der Haus-Garten-Freizeit in Leipzig am
