@@ -4,12 +4,13 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 01.12.2026 umfasst vier Quellen mit zusammen 21.280 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 01.12.2026 umfasst fünf Quellen mit zusammen 21.301 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Davon sind 592 vollständig gelesen: 583 über YouTube-Transkripte und 9 über Gemini-Transkripte von Michael. Für 31 lange Aufzeichnungen von 2017/18 gibt es bei YouTube keine Untertitel. Sie werden seit dem 30.11.2026 auf Michaels Laptop mit Whisper aus der Tonspur abgetippt; 4 sind schon eingelesen (Coburg, Dortmund, Hamburg, Augsburg). Danach folgen die noch verfügbaren Twitch-Videos und Clips von skylinetvlive.
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.
 - **Presse:** 40 selbst recherchierte Berichte und 153 weitere aus Michaels Gemini-Pressespiegel. Bei jedem steht, ob der Link geprüft wurde.
 - **Podcast:** Henke's Corner #72 (funk), die einzige Podcastfolge mit Adam, vollständig ausgewertet.
+- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U), 21 Einträge, alle „[kein Gag]“. Festgehalten ist vor allem, was über sein Werk gesagt wurde. Auf Michaels Wunsch hier im Archiv.
 
 Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einzelnen Quellen sind dort vermerkt.
 
@@ -23,6 +24,7 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 | `wiki/befunde/paket-NN.md`, `wiki/seiten.json`, `wiki/pakete.json` | Befunde pro Wiki-Seite, Seitenliste, Lesepakete |
 | `presse/befunde.md` | Presseberichte mit Link, Prüfvermerk und Widersprüchen; `Pressespiegel-Gemini.txt` ist Michaels Vorlage |
 | `podcast/befunde.md` | Henke's Corner #72, Einträge mit Zeitstempel |
+| `nachrufe/befunde.md` | Nachrufe und Reaktionen, nur Wissen, nie im Spiel |
 | `youtube/seite/` | die durchsuchbare Archivseite (`index.html` + `archiv.json`, gebaut mit `youtube/site2.py` aus allen Quellen) |
 | `youtube/gemini/GEMINI-PROMPT.md` | Prompt, mit dem Michael fehlende Transkripte mit Gemini erstellt |
 | `LESEAUFTRAG.md`, `wiki/LESEAUFTRAG.md`, `youtube/themen/AUFTRAG.md` | Aufträge, nach denen gelesen und zusammengefasst wurde |
