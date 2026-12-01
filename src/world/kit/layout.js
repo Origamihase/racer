@@ -443,6 +443,69 @@ export function footprint(it, info) {
   return fp;
 }
 
+/**
+ * Gehende (Abschnitt 5 von planTown markiert sie mit it.walker): Sie gehen wirklich (kit/walkers.js), auf ihrer Spur
+ * des Gehwegs hin und her, so weit sie frei ist: bis zum nächsten Hindernis davor und dahinter (Bank, Mülleimer,
+ * Stehende, Haltestelle, Brücke über den Fluss), höchstens im eigenen Stück der Gehwegreihe (it.walker.lo … hi), so
+ * kreuzt keiner den Weg eines anderen. Wer weniger als WALK_MIN Meter frei hat, steht (Haltung 'stand' statt eines
+ * eingefrorenen Schritts). Die Gehenden verlassen plan.items (samt Hund) und stehen in plan.walkers:
+ * { kind, tint, dogCol, x, y, a, b, u0, cadence (Doppelschritte je s), pause, spin, off }. Eigener Zufall: der Plan
+ * des Orts bleibt, wie er war.
+ */
+const WALK_MIN = 4;
+const WALK_CADENCE = { kind: [1.25, 1.45], opa: [0.8, 0.92], oma: [0.82, 0.95] };
+function planWalkers(plan, infoOf, wet, seed) {
+  const rnd = rng(seed);
+  plan.walkers = [];
+  const out = new Set();
+  const solid = plan.items.filter((it) => !it.walker && !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > 0.1);
+  const boxes = solid.map((it) => ({ it, b: aabb(it.fp.thin ?? it.fp) }));
+  for (const it of plan.items) {
+    if (!it.walker) continue;
+    const kind = it.name.slice(0, it.name.indexOf('_'));
+    const { side, lo, hi } = it.walker;
+    const pu = -it.z;
+    // mit Hund (rechts an der Leine, 0,62 m neben der Figur) braucht die Spur Platz für beide, in beiden Richtungen
+    const dogW = it.dog ? 0.62 : 0;
+    let x = it.x;
+    if (dogW) {
+      const d0 = STREET.strip + 0.95;
+      const d1 = STREET.pave - 0.95;
+      const d = Math.min(d1, Math.max(d0, side * (x - (side > 0 ? STREET.curbR : STREET.curbL))));
+      x = side > 0 ? STREET.curbR + d : STREET.curbL - d;
+    }
+    const R = 0.42 + dogW;
+    let a = Math.max(lo, 8);
+    let b = Math.min(hi, plan.len - 8);
+    let blocked = false;
+    const clip = (u0, u1) => {
+      if (pu > u0 && pu < u1) blocked = true;
+      else if (u1 <= pu) a = Math.max(a, u1);
+      else b = Math.min(b, u0);
+    };
+    for (const { it: o, b: bx } of boxes) {
+      if (o === it.dog || bx[1] < x - R || bx[0] > x + R) continue;
+      clip(-bx[3] - 0.45, -bx[2] + 0.45);
+    }
+    for (const w of wet) if (w.side === side) clip(w.u0 - 1, w.u1 + 1);
+    const ri = () => rnd();
+    const cad = WALK_CADENCE[kind] ?? [0.95, 1.15];
+    const p = { cadence: cad[0] + ri() * (cad[1] - cad[0]), pause: 1.2 + ri() * 2, spin: ri() < 0.5 ? -1 : 1, off: ri() * 600 };
+    if (blocked || b - a < WALK_MIN) {
+      it.name = kind + '_stand';
+      it.fp = footprint(it, infoOf(it.name));
+      delete it.walker;
+      continue;
+    }
+    out.add(it);
+    if (it.dog) out.add(it.dog);
+    plan.walkers.push({ kind, tint: it.tint ?? infoOf(it.name).tints[0], dogCol: it.dog ? it.dog.tint ?? infoOf('dog').tints[0] : 0, x, y: it.y, a, b, u0: Math.min(b, Math.max(a, pu)), ...p });
+  }
+  if (out.size) plan.items = plan.items.filter((it) => !out.has(it));
+  // der Hund eines Gehenden, der stehen bleibt, sitzt weiter neben ihm
+  for (const it of plan.items) delete it.dog;
+}
+
 /** Achsparallele Hülle eines Grundrisses [x0, x1, z0, z1] und ob sich zwei Hüllen überschneiden. */
 export function aabb(fp) {
   const c = Math.abs(Math.cos(fp.ang));
@@ -924,7 +987,7 @@ export function planTown(place, opts = {}) {
     if (people) {
       add('oma_sit', xb + 0.9, top + 0.03, -(isl.u + 3.4), toRoad(-1));
       add(pick(rnd, ['fan_wave', 'kind_cheer', 'frau_wave']), xb + 2.2, top, -(isl.u - 1.2), toRoad(-1));
-      add(pick(rnd, ['mann_stand', 'frau2_stand', 'opa_walk']), xb + 1.9, top, -(isl.u - isl.r - 9.5), 0);
+      add(pick(rnd, ['mann_stand', 'frau2_stand', 'opa_stand']), xb + 1.9, top, -(isl.u - isl.r - 9.5), 0);
     }
   }
 
@@ -989,7 +1052,7 @@ export function planTown(place, opts = {}) {
     const tu = u2 + w2 / 2 - 2.1;
     const roomy = Math.max(Math.abs(td - (lineD + d2 / 2)), Math.abs(tu - u2)) >= r + 2.1;
     add(roomy ? pick(rnd, ['streetTree', 'streetTreeTall']) : 'flowerTub', sx(-1, td), top, -tu, rnd() * 6);
-    if (people) add(pick(rnd, ['mann_walk', 'frau_walk', 'opa_walk']), sx(-1, lineD + 1), top, -(u2 + r + 1), Math.PI);
+    if (people) add(pick(rnd, ['mann_stand', 'frau_stand', 'opa_stand']), sx(-1, lineD + 1), top, -(u2 + r + 1), Math.PI);
     side2u = u2 + w2 / 2 + 60 + rnd() * 60;
   }
 
@@ -1181,8 +1244,10 @@ export function planTown(place, opts = {}) {
           const pu = u + 16 + rnd() * 4;
           if (!onSquare(pu) && pu < len - 2) {
             const ry = walk ? (rnd() < 0.5 ? 0 : Math.PI) : toRoad(side);
-            add(nm, sx(side, STREET.strip + 0.8 + rnd() * 1.2), top, -pu, ry);
-            if (nm === 'gassi_walk') add('dog', sx(side, STREET.strip + 1.4), top, -pu + (ry === 0 ? -0.6 : 0.6), ry);
+            const it = add(nm, sx(side, STREET.strip + 0.8 + rnd() * 1.2), top, -pu, ry);
+            // wer hier geht, geht wirklich (planWalkers am Ende, kit/walkers.js); der Hund trabt an der Leine mit
+            if (walk) it.walker = { side, lo: u + 6, hi: u + 30 };
+            if (nm === 'gassi_walk') it.dog = add('dog', sx(side, STREET.strip + 1.4), top, -pu + (ry === 0 ? -0.6 : 0.6), ry);
           }
         }
       }
@@ -1258,6 +1323,7 @@ export function planTown(place, opts = {}) {
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);
+  planWalkers(plan, infoOf, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
   plan.layout = townLayout(plan, infoOf);
   return plan;
 }
@@ -1522,7 +1588,7 @@ export function planRest(opts = {}) {
   add('flowerTub', 18.2, pave, dz + 4.5, 0);
   add('flowerTub', 18.2, pave, dz - 3.5, 0);
   if (opts.people !== false) {
-    add('mann_walk', 19.3, pave, dz + 11, 0);
+    add('mann_stand', 19.3, pave, dz + 11, 0);
     add(pick(rnd, ['frau_wave', 'kind_wave']), 19.0, pave, dz - 7, Math.PI / 2);
   }
 

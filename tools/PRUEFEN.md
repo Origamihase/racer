@@ -32,6 +32,7 @@ Nur wenn die ersten drei auf `main` grün sind, geht das Spiel live.
 | Text mit leerem Platzhalter | Audit 2: `fillTemplate` füllt Lücken still | `regeln-test` (im Quelltext) und `dauerlauf-test` (in allem, was ein Stream wirklich sagt und schreibt) |
 | Navi und Welt passen nicht zusammen | Blitzer nach der Ausfahrt noch scharf, Brücke nur auf der Karte | `bruecken-test`, `fluesse-test`, `ufer-test`, `anschluss-test`, `journey-test`, `radar-test` (gab es schon) |
 | Ein Prüfstand läuft gar nicht mit | ein neuer `-test.mjs` fehlt in der Liste; zwei Pull Requests ändern dieselbe Zeile der Liste | `tools/pruefstaende.mjs` findet jeden `tools/*-test.mjs` von selbst. Ein Prüfstand, der hängt, wird nach 15 Minuten mit Namen abgebrochen. |
+| Etwas, das sich bewegen sollte, steht still | Testfahrt 01.12.: Passanten mitten im Schritt eingefroren | `gehende-test`: keine Figur in Schritthaltung steht still in einem Ortsplan (alle 426 Orte, drei Größen); jeder Gehende hat einen freien Weg auf dem Gehweg, bewegt sich über die Zeit in beide Richtungen, bleibt mal stehen, und sein Fuß am Boden rutscht nicht. |
 | Die Seite wirft einen Fehler | Audit 3: kein Fehlerkasten | Browser-Probe und Welt-Probe sammeln jeden Fehler der Seite; die Welt-Probe über alle Straßenarten statt nur am Start. |
 
 ## Was keine Prüfung von selbst findet
