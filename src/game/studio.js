@@ -239,6 +239,9 @@ export class Studio {
     if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
     // spricht gerade jemand (OMI, eine Durchsage, das Studio selbst), käme der Tipp zu spät: dann steht er nur im Chat
     if (g.t < g.voiceUntil + 0.3 || g.t < this.until || g.speech.busy || g.speech.queue.length) return 0;
+    // und nie vor etwas, das das Studio ohnehin gleich sagen will (Stimmung, Lob, Gruß, Dank): Der Tipp schiebt nichts
+    // auf, er passt nur in eine Lücke
+    if (this.due < 10 || this.cheer || this.greet || this.extra) return 0;
     g.audio.tone?.(659.25, 0.16, 'sine', 0.05);
     g.audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
