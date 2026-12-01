@@ -305,7 +305,9 @@ export class StreamGags {
     if (key && key !== this.trackedKey) {
       this.trackedKey = key;
       if (!scene && g.t >= this.geoT && this.chance(TRACKER.geo)) {
-        this.geoT = g.t + TRACKER.gap;
+        // gap zählt von Zeile zu Zeile: Die Zeile kommt erst nach der Verzögerung, also auch die Sperre um die
+        // längste Verzögerung länger (sonst konnten zwei Meldungen 1,6 s zu dicht kommen)
+        this.geoT = g.t + TRACKER.gap + 2.2;
         const name = this.name();
         const pick = this.rnd();
         // gesagt wird, was im Moment der Zeile stimmt (der Ort kann inzwischen erreicht sein: dann nichts)
