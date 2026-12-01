@@ -2,8 +2,8 @@
 // Ruf „Schöner Brunnen!“ zu Ende gesprochen sind, OMI-Sätze, die so kurz sind wie ihr längster Bordsatz, Chatzeilen
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
-import { FIGUR, ECHT, FAKT, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { FIG_NAMES, REAL } from '../src/world/kit/brunnenpass.js';
+import { FIGUR, ECHT, FAKT, ART, STOFF, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
+import { FIG_NAMES, REAL, allPasses, passOf } from '../src/world/kit/brunnenpass.js';
 import { SPECIAL } from '../src/world/kit/layout.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES } from '../src/data.js';
@@ -26,6 +26,21 @@ for (const f of Object.keys(FIG_NAMES)) ok(FIGUR[f] && FIGUR[f].mega.length >= 3
 for (const k of [...Object.keys(REAL), ...Object.keys(SPECIAL)]) ok(ECHT[k] && ECHT[k].mega.length >= 2 && ECHT[k].omi.length >= 1 && ECHT[k].fakt, `berühmter Brunnen ${k}: keine eigenen Sätze`);
 for (const [f, t] of Object.entries(FIGUR)) for (const l of t.mega) ok(estimateSpeech(l, VOICES.adam.rate) <= room, `Gruß der Figur ${f} zu lang: „${l}“`);
 
+// Was gesagt wird, passt zu dem, was man sieht (der Besitzer am 01.12.2026: „Die gezeigten Brunnen werden bei BrunnenTV
+// auch falsch beschrieben. Was gesagt wird passt nicht zu dem was man sieht.“): Jede Art, die auf der Karte vorkommt,
+// hat Sätze über das, was sie zeigt; was nur in einer Fassung stimmt (golden, Bronze, Stein), steht nicht in den
+// allgemeinen Sätzen einer Figur, sondern unter fassung; jeder Brunnen weiß, woraus er ist (Interview).
+for (const k of new Set([...allPasses().values()].map((p) => p.kind))) ok(ART[k] && ART[k].mega.length >= 1 && ART[k].chat.length >= 1 && ART[k].omi.length >= 1, `Brunnenart ${k}: keine Sätze über das, was sie zeigt`);
+for (const [k, t] of Object.entries(ART)) for (const l of t.mega) ok(estimateSpeech(l, VOICES.adam.rate) <= room, `Gruß der Art ${k} zu lang: „${l}“`);
+const FASSUNG_WORT = /gold|bronze|metall|aus stein|patina/i;
+for (const [f, t] of Object.entries(FIGUR)) for (const l of [...t.mega, ...t.chat, ...t.omi]) ok(!FASSUNG_WORT.test(l), `Figur ${f}: „${l}“ stimmt nur in einer Fassung (gehört unter fassung)`);
+for (const [f, t] of Object.entries(FIGUR)) for (const [mat, x] of Object.entries(t.fassung ?? {})) for (const l of [...(x.mega ?? []), ...(x.chat ?? []), ...(x.omi ?? [])]) ok(!/bronze|aus stein/i.test(l) || mat !== 'gold', `Figur ${f}, Fassung ${mat}: „${l}“`);
+ok(Object.keys(STOFF).every((k) => ART[k]), 'Werkstoff für eine unbekannte Art');
+{
+  const ffm = places.find((p) => p.name === 'Frankfurt am Main');
+  ok(passOf(ffm).figOpt?.binde === false, 'Frankfurter Justitia: Das Original trägt keine Augenbinde, und ECHT sagt das');
+}
+
 let minOwn = Infinity;
 let minAt = '';
 let withFakt = 0;
@@ -38,6 +53,7 @@ for (const p of places) {
   ok(T.omi.length >= 3 && T.chat.length >= 3, `${p.name}: zu wenige eigene Sätze (OMI ${T.omi.length}, Chat ${T.chat.length})`);
   for (const l of [...T.mega, ...T.omi, ...T.chat].map((x) => fuelle(x, T, 12))) ok(!/[{}]/.test(l), `${p.name}: Platzhalter übrig in „${l}“`);
   for (const l of T.omi.map((x) => fuelle(x, T, '9.999'))) ok(l.length <= OMI_MAX, `${p.name}: OMI-Satz mit ${l.length} Zeichen: „${l}“`);
+  ok(T.stoff, `${p.name}: weiß nicht, woraus der Brunnen ist`);
   if (T.fakt) withFakt++;
   for (const l of mega) kinds.set(l, (kinds.get(l) ?? 0) + 1);
 }

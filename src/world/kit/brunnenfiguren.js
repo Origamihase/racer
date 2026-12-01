@@ -181,11 +181,12 @@ FIG.kaiser = {
 
 FIG.justitia = {
   name: 'Justitia', h: 1.7,
-  draw(b) {
+  draw(b, opt = {}) {
     person(b, { pose: 'wave', dress: true, hair: { style: 'bun', col: HAIR }, shoe: 0x5a4a42 }, (bb, P) => {
       const s = P.s;
-      // Augenbinde, Waage hoch erhoben, Schwert gesenkt
-      bb.F.lathe(P.head[0], P.head[1] + 0.02 * s, P.head[2], [[P.hr * 1.02, 0], [P.hr * 1.02, 0.07 * s]], WHITE, { seg: 12, top: false });
+      // Augenbinde (nicht in Frankfurt: Die Justitia auf dem Römerberg trägt keine), Waage hoch erhoben, Schwert gesenkt
+      // (so weit, dass die aufgemalten Augen darunter verschwinden)
+      if (opt.binde !== false) bb.F.lathe(P.head[0], P.head[1] - 0.05 * s, P.head[2], [[P.hr * 1.12, 0], [P.hr * 1.12, 0.12 * s]], WHITE, { seg: 12, top: false });
       inHand(bb, P, 0, () => {
         bb.F.rod([0, 0, 0], [0, 0.16 * s, 0], 0.012 * s, GOLD, { seg: 4 });
         bb.F.rod([-0.22 * s, 0.16 * s, 0], [0.22 * s, 0.16 * s, 0], 0.012 * s, GOLD, { seg: 4 });
@@ -807,11 +808,11 @@ FIG.manneken = {
 
 export const FIGURES = FIG;
 
-/** Figur id auf (x, y, z), gedreht um ry, so hoch wie h Meter (ohne h: Maßstab 1). */
-export function placeFigure(b, id, x, y, z, ry = 0, h = null) {
+/** Figur id auf (x, y, z), gedreht um ry, so hoch wie h Meter (ohne h: Maßstab 1); opt: Spielart der Figur (Justitia ohne Augenbinde). */
+export function placeFigure(b, id, x, y, z, ry = 0, h = null, opt = undefined) {
   const f = FIG[id];
   if (!f) throw new Error('Brunnenfigur fehlt: ' + id);
   const s = h ? h / f.h : 1;
-  b.xf([x, y, z], [0, ry, 0], s, () => f.draw(b));
+  b.xf([x, y, z], [0, ry, 0], s, () => f.draw(b, opt));
   return f.h * s;
 }
