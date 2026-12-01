@@ -681,7 +681,7 @@ export class Game {
     if (ctl.ladestopp && !this.akku.chargeHere()) this.akku.planStop();
     // Taste K: Kaugummiautomat; der Knopf für BrunnenTV am Gamepad zieht, wo kein Brunnen ist, am Automaten
     if (ctl.kaugummi) this.kaugummi.press();
-    if (ctl.brunnen && !this.wayEpisode() && !ctl.kaugummi) this.kaugummi.press();
+    if (ctl.brunnen && !this.wayEpisode() && !ctl.kaugummi) this.kaugummi.press(false);
     // BrunnenTV unterwegs: steht der Wagen neben einem Brunnen auf dem Weg, sagt es der Rand oben (Taste B; auf dem
     // Handy steht dazu der Knopf „BrunnenTV hier“ bei den kleinen Knöpfen, main.js)
     // (ein Hinweis steht nur kurz da: wer länger steht, bekommt ihn alle WAY.remind Sekunden wieder)

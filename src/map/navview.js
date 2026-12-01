@@ -22,7 +22,8 @@ import { Persp, TiltView, ribbon } from './persp.js';
 import { places } from './graph.js';
 import { goalName } from '../world/kit/layout.js';
 import { fmtOdo, waterAlong, waterLabelOk } from './navroute.js';
-import { FONT, TRANSIT_COLOR, rrect, fit, drawTurnIcon, drawTransitShape, drawShield, drawFlag, drawHeart, drawRiverName } from './symbols.js';
+import { FONT, TRANSIT_COLOR, rrect, fit, drawTurnIcon, drawTransitShape, drawShield, drawFlag, drawHeart, drawRiverName, drawKaugummi } from './symbols.js';
+import { hatAutomat } from '../world/xxl/kaugummi.js';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -799,6 +800,9 @@ export class NaviScreen {
         ctx.stroke();
         drawTurnIcon(ctx, 'stop', 0, 0, 26, '#ffffff');
         ctx.restore();
+      } else if (mk.type === 'kaugummi') {
+        // der Kaugummiautomat an seinem Platz rechts der Straße (world/xxl/kaugummi.js)
+        drawKaugummi(ctx, o[0] + 18 * k, o[1] - 16 * k, 20 * k);
       } else if (mk.type === 'river') {
         // Name des Flusses auf dem Wasser rechts neben der Brücke
         drawRiverName(ctx, mk.name, o[0], o[1], 0, Math.round(RIVER_NAME.close * k), T.seaText, T.sea);
@@ -938,13 +942,18 @@ export class NaviScreen {
       ctx.fillText(c.text, L.x + 3, L.y + c.h / 2 + 1);
     }
     this.prev = prev;
-    // besuchte Orte: ein Herz statt des Punkts
-    if (!visited) return;
+    // besuchte Orte: ein Herz statt des Punkts; Orte mit Kaugummiautomat (world/xxl/kaugummi.js): oben links daneben
+    // ein kleiner Automat
     for (const c of cands) {
       const i = +c.key.slice(1);
-      if (i === m.trip.target || !(visited[places[i].key] > 0)) continue;
       tv.toScreen(c.x, c.y, o);
-      if (o[2] > 0 && o[0] > -10 && o[1] > yTop && o[0] < w + 10 && o[1] < h + 10) drawHeart(ctx, o[0], o[1], (c.r / o[2]) * 1.25 * upright(o[2]), T.heart, '#ffffff');
+      if (!(o[2] > 0 && o[0] > -10 && o[1] > yTop && o[0] < w + 10 && o[1] < h + 10)) continue;
+      const k = upright(o[2]);
+      if (visited && i !== m.trip.target && visited[places[i].key] > 0) drawHeart(ctx, o[0], o[1], (c.r / o[2]) * 1.25 * k, T.heart, '#ffffff');
+      if (hatAutomat(places[i])) {
+        const d = Math.max(c.r, 5 * k) + 6 * k;
+        drawKaugummi(ctx, o[0] - d, o[1] - d, 8 * k);
+      }
     }
   }
 

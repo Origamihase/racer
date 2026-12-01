@@ -116,10 +116,13 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     const slow = makeStream({ driver: DRIVERS.troedler, seed });
     slow.step(240);
     const ms = slow.game.eco.peek().mood;
-    ok(ms < MOOD_START - 0.15, `Seed ${seed}: Trödeln senkt die Stimmung nicht (${ms.toFixed(2)})`);
+    // je Seed deutlich unter dem Start; wie tief, hängt am Zeitpunkt einzelner Aktionen (eine geschaffte Sammelaktion
+    // hebt die Stimmung), deshalb gilt die strengere Grenze für den Schnitt aller Seeds (unten)
+    ok(ms < MOOD_START - 0.1, `Seed ${seed}: Trödeln senkt die Stimmung nicht (${ms.toFixed(2)})`);
     avg.fast += m / seeds.length;
     avg.slow += ms / seeds.length;
   }
+  ok(avg.slow < MOOD_START - 0.2, `Trödeln senkt die Stimmung im Schnitt nicht genug (${avg.slow.toFixed(2)})`);
   console.log(`  Stimmung: Start ${MOOD_START}, zügig nach 120 s ${avg.fast.toFixed(2)}, Trödler nach 240 s ${avg.slow.toFixed(2)}`);
 }
 

@@ -23,6 +23,9 @@ export const STUDIO_HOST = [
  */
 export const PRAISE = { wait: 10, gap: 45, memory: 60, pause: 4 };
 
+/** So lange (Sekunden) darf ein Tipp aus dem Chat hinter anderen Stimmen warten, dann ist er veraltet (tipp). */
+const TIPP_STALE = 6;
+
 export class Studio {
   /** g: das Spiel (Game), von dem nur STUDIO_HOST benutzt wird. */
   constructor(g) {
@@ -219,6 +222,30 @@ export class Studio {
     g.audio.tone(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
     const dur = g.speech.say(text, this.voice(), { priority: true, stale: Infinity, onStart: (d) => (line = g.ui.studioDurchsage(text, d + 1.5)), onDrop: () => line && (line.t = 0) });
+    this.last = g.t;
+    this.until = g.t + dur + 0.8;
+    return dur;
+  }
+
+  /**
+   * Ein Tipp aus dem Chat, den das Studio gleich vorliest (der Besitzer, 01.12.2026: „Zusätzlich soll das Sprachstudio
+   * den Chat-Tipp vorlesen“ – der Kaugummiautomat vorn, game/kaugummi.js tickTipp). Er gilt nur kurz: Spricht gerade
+   * jemand, wäre der Wagen vorbei, bis er dran ist – dann bleibt er im Chat; wartet er doch einmal (eine Stimme setzt
+   * gleichzeitig ein), entfällt er nach TIPP_STALE Sekunden. In einer Szene (Folge, Ladestopp, Runde am Automaten) und
+   * im Funkloch schweigt das Studio.
+   */
+  tipp(text) {
+    const g = this.g;
+    if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
+    // spricht gerade jemand (OMI, eine Durchsage, das Studio selbst), käme der Tipp zu spät: dann steht er nur im Chat
+    if (g.t < g.voiceUntil + 0.3 || g.t < this.until || g.speech.busy || g.speech.queue.length) return 0;
+    // und nie vor etwas, das das Studio ohnehin gleich sagen will (Stimmung, Lob, Gruß, Dank): Der Tipp schiebt nichts
+    // auf, er passt nur in eine Lücke
+    if (this.due < 10 || this.cheer || this.greet || this.extra) return 0;
+    g.audio.tone?.(659.25, 0.16, 'sine', 0.05);
+    g.audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
+    let line = null;
+    const dur = g.speech.say(text.replace(/_/g, ' '), this.voice(), { stale: TIPP_STALE, onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     return dur;

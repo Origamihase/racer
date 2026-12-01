@@ -453,6 +453,9 @@ const gameWorld = {
   // Laden ohne Plan: der Ladeplatz neben dem Wagen (Tempo v) und Taste L dort (plan.js Arrival.chargeSpot, charge)
   chargeSpot: (v) => xxl.arrival.chargeSpot(xxl.trip, v),
   charge: (v) => xxl.arrival.charge(xxl.trip, v),
+  // Taste K vor einem Kaugummiautomaten: bis daneben bremsen (game/kaugummi.js tickWant) bzw. den Halt streichen
+  kgBrake: (sec, s) => xxl.arrival.kgBrake(xxl.trip, sec, s),
+  kgRelease: () => xxl.arrival.kgRelease(),
   // die Bezahlschranke eines Orts (gags.js, world/xxl/schranke.js): 0 zu … 1 offen
   gate: (sec, k) => xxl.towns.gate(sec, k),
   // Blitz an den Blitzern im Ort und auf der Landstraße (world/xxl/blitzer.js, gebaut von signs.js)
@@ -1749,8 +1752,8 @@ function step(dt, { render = true } = {}) {
         stopLabel(game.akku.hint);
       }
       wayBtn.classList.toggle('show', game.wayHint);
-      // Kaugummiautomat: daneben angehalten, oder in der Runde (schneller ziehen)
-      kgBtn.classList.toggle('show', game.kaugummi.hint || game.kaugummi.on);
+      // Kaugummiautomat: vorn in Reichweite (hält dort), daneben angehalten, oder in der Runde (schneller ziehen)
+      kgBtn.classList.toggle('show', game.kaugummi.hint || game.kaugummi.on || game.kaugummi.near);
       driveHintTick(dt, ctl);
       tipsTick(dt, ctl, camKey);
       // Leitplanke: der Kopf ruckt zur Planke hin, Gamepad und Handy rütteln kurz
