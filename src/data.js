@@ -2,6 +2,7 @@
 // Quellen der Insider: SkylineTV LIVE Wiki (siehe INSIDER.md im Repo).
 import { pick, randInt, chance, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
+import { nickZu, NICK_TEILE } from './data-nicks.js';
 
 // Der Name des Spiels ist „Mini Adam – Navi ferngesteuert BrunnenTV XXL“ (GAME_NAME: Über das Spiel, Seitentitel und
 // README sagen es so). Auf dem Titelbildschirm steht er unter dem großen „Mini Adam“: GAME_SUBTITLE, dahinter GAME_XXL
@@ -48,21 +49,16 @@ export const INSIDER_ORTE = {
 };
 
 // ---------------------------------------------------------------------------
-// Zuschauernamen (frei erfunden)
-const NAME_A = ['Ebbelwoi', 'Handkäs', 'Brunnen', 'Schnitzel', 'Navi', 'Plüsch', 'Kürbis', 'Elsa', 'Kaffeekassen',
-  'Blinker', 'Wischer', 'Kassel', 'Fulda', 'Gifhorn', 'Mainz', 'Rasthof', 'Akku', 'Supercharger', 'Dampfcola',
-  'Bananensaft', 'Kanalpunkte', 'Pommes', 'Funkloch', 'Drohnen', 'Satelliten', 'Spurwechsel', 'Autobahn',
-  'Leitplanken', 'Ortsspenden', 'Rahmen', 'FullHD', 'Konfetti', 'Megafon', 'Ringtennis', 'Pandamützen'];
-const NAME_B = ['_FFM', '77', '_HD', '3000', '333', '_Fan', 'fahrer', 'freund', 'hesse', '_LIVE', '42', '_93',
-  'könig', 'prinzessin', 'opa', 'tante', 'kumpel', '_VIP', '2017', 'liebe', 'meister', '_on_tour', '1337', 'xd'];
-
+// Zuschauernamen (frei erfunden, viele Muster: data-nicks.js)
 export function viewerName() {
-  return pick(NAME_A) + pick(NAME_B);
+  // zwei Züge aus Math.random je Name, wie früher: der übrige Zufall des Spiels (und der Prüfstände) bleibt, wie er war
+  const a = Math.floor(Math.random() * 65536);
+  return nickZu(a * 65536 + Math.floor(Math.random() * 65536));
 }
 
 /** Der n-te Name einer festen Folge (ohne Zufall: wer ihn nimmt, ändert nichts an dem, was der Zufall sonst bringt). */
 export function viewerNameAt(n) {
-  return NAME_A[(n * 7 + 3) % NAME_A.length] + NAME_B[(n * 5 + 1) % NAME_B.length];
+  return nickZu(n);
 }
 
 // Stammzuschauer (game/stamm.js): erfundene Namen, die sich an frühere Streams erinnern; jeder hängt an einem echten
@@ -172,16 +168,26 @@ export const WETTEN_LINES = {
 };
 
 /**
- * Für schmale Chats (Handy hochkant): eine Umbruchstelle zwischen den beiden Namensteilen, damit ein langer Name
- * wie „Superchargerprinzessin“ als „Supercharger-“ / „prinzessin“ umbricht statt irgendwo mitten im Wort. Ein
- * weiches Trennzeichen erscheint nur, wenn dort wirklich umbrochen wird; vor „_FFM“ oder „3000“ ohne Strich.
+ * Für schmale Chats (Handy hochkant): Umbruchstellen in einem Namen, damit ein langer Name wie
+ * „Superchargerprinzessin“ als „Supercharger-“ / „prinzessin“ umbricht statt irgendwo mitten im Wort. Nach einem
+ * bekannten Wortteil (data-nicks.js NICK_TEILE) vor kleiner Fortsetzung ein weiches Trennzeichen (der Strich erscheint
+ * nur, wenn dort wirklich umbrochen wird), sonst unsichtbare Stellen: hinter „_“ und „.“, vor einem Großbuchstaben
+ * nach einem kleinen und vor Ziffern nach Buchstaben.
  */
 export function nameBreak(name) {
   let a = '';
-  for (const p of NAME_A) if (p.length > a.length && p.length < name.length && name.startsWith(p)) a = p;
-  if (!a) return name;
-  const rest = name.slice(a.length);
-  return a + (/^[a-zäöüß]/.test(rest) ? '\u00ad' : '\u200b') + rest;
+  for (const p of NICK_TEILE) if (p.length > a.length && p.length < name.length && name.startsWith(p)) a = p;
+  const soft = a && /^[a-zäöüß]/.test(name.slice(a.length)) ? a.length : -1;
+  let out = '';
+  for (let i = 0; i < name.length; i++) {
+    const c = name[i];
+    const prev = name[i - 1] || '';
+    if (i === soft) out += '\u00ad';
+    else if (i > 0 && i < name.length - 1 && ((/[a-zäöüß]/.test(prev) && /[A-ZÄÖÜ]/.test(c)) || (/[A-Za-zäöüßÄÖÜ]/.test(prev) && /[0-9]/.test(c)))) out += '\u200b';
+    out += c;
+    if ((c === '_' || c === '.') && i > 0 && i < name.length - 1 && name[i + 1] !== '_') out += '\u200b';
+  }
+  return out;
 }
 
 export function nameColor(name) {
