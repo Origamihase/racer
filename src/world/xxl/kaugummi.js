@@ -38,7 +38,7 @@ export const AUTOMAT = {
   x: 12.9, // Pfosten hinten im Streifen (der Gehweg beginnt bei 13,2)
   // Halt: Der Wagen steht in der eigenen Spur mit seiner Mitte so weit vor dem Automaten (bis back dahinter, ahead
   // davor, höchstens lane Meter neben der Spurmitte und langsamer als still m/s), dann bietet ihn der Rand an
-  stop: { at: -1.2, back: 7, ahead: 3, lane: 1.4, still: 0.3 },
+  stop: { at: -1.2, back: 7, ahead: 3, lane: 2, still: 0.3 },
   // Maße des Gehäuses je Kammer (models/kaugummiautomat.js baut danach): Breite, Höhe, Tiefe, Unterkante
   w: 0.2,
   wNarrow: 0.165, // beim Siebenfachen sind die Kammern schmaler

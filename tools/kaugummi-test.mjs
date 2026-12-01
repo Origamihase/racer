@@ -15,7 +15,8 @@ import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
 import { chargeOf } from '../src/world/xxl/charge.js';
 import { camerasOf } from '../src/world/xxl/blitzer.js';
 import { AUTOMAT, ECHT, KAMMER, automatOf, automatenOrte, hatAutomat, nebenAutomat, automatFrei } from '../src/world/xxl/kaugummi.js';
-import { Kaugummi, KG, KG_WETTEN, KG_TEXT, EINSATZ, chanceJa, heftCounts, dingName } from '../src/game/kaugummi.js';
+import { Kaugummi, KG, KG_WETTEN, KG_TEXT, EINSATZ, TIPP, chanceJa, heftCounts, dingName } from '../src/game/kaugummi.js';
+import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
 import { FINES } from '../src/data.js';
 import { CHEER } from '../src/game/economy.js';
@@ -326,6 +327,95 @@ function runde(nr, opts = {}) {
   g.end('quit');
   ok(g.over.kaugummi && g.over.kaugummi.runden === 1, `Abspann: ${JSON.stringify(g.over.kaugummi)}`);
   ok(/kaugummi: input\.take\('kaugummi'\)/.test(src('main.js')), 'main.js reicht Taste K ans Spiel');
+}
+// --- 7b. Finden: Tipp vorweg (Chat, Sprachstudio, Rand), K hält daneben, Zeichen im Navi und auf der Karte ------------
+/** Ein Wagen fährt mit v m/s auf den Automaten zu (Start d0 Meter vor seinem Halt); der Halt bremst wie der Begrenzer. */
+function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0 } = {}) {
+  const H = host({ name, wallet });
+  const { g, a, sec } = H;
+  const stopS = a.s + AUTOMAT.stop.at;
+  const trip = { section: sec, s: stopS - d0, cur: { sections: [sec] } };
+  g.player.speed = v;
+  const L = { studio: [], brake: [] };
+  let halt = null;
+  g.world.trip = () => trip;
+  g.world.kgBrake = (s2, s) => (L.brake.push(s), (halt = s), true);
+  g.world.kgRelease = () => (halt = null);
+  g.studio = { tipp: (text) => L.studio.push(text) };
+  const fahr = (secs, keys = () => false) => {
+    for (let i = 0; i < secs * 30; i++) {
+      const dt = 1 / 30;
+      g.t += dt;
+      const p = g.player;
+      if (halt !== null) {
+        const rest = Math.max(0, halt - trip.s);
+        p.speed = Math.min(p.speed, Math.sqrt(2 * TIPP.brake * rest));
+        if (p.speed < 0.05) p.speed = 0;
+      }
+      trip.s += p.speed * dt;
+      if (halt !== null && p.speed === 0) halt = null;
+      if (keys(g.t, trip)) H.kg.press();
+      H.kg.update();
+    }
+  };
+  return { ...H, trip, log: { ...H.log, ...L, get chat() { return H.log.chat; }, get toast() { return H.log.toast; } }, fahr, stopS };
+}
+{
+  const A = anfahrt();
+  A.fahr(8.5);
+  ok(A.stopS - A.trip.s < TIPP.at + 1 && A.log.studio.length === 1, `Tipp ${TIPP.at} m vorher: Sprachstudio liest vor (${A.log.studio[0]})`);
+  ok(A.log.chat.some((c) => /Siebenfach/.test(c.text)), 'Tipp im Chat (in Dillich: der Siebenfach-Automat)');
+  ok(A.log.studio[0].includes(A.log.chat.find((c) => /Siebenfach/.test(c.text)).who), 'das Studio nennt, wer den Tipp schrieb');
+  ok(A.log.toast.some((x) => x.key === 'kaugummi' && /in \d+ m rechts/.test(x.text)), 'am Rand: Entfernung und K');
+  ok(A.kg.near, 'Automat vorn: der Knopf auf dem Handy zeigt sich');
+  let pressed = false;
+  A.fahr(30, (t, trip) => !pressed && A.stopS - trip.s < 120 && (pressed = true));
+  ok(A.log.brake.length === 1, 'K vorweg: der Wagen bremst');
+  ok(A.kg.on || A.kg.stats.runden === 1, `angehalten daneben: die Runde beginnt (${(A.trip.s - A.stopS).toFixed(1)} m)`);
+  ok(A.log.studio.length === 1, 'nur ein Tipp je Automat');
+}
+{
+  // ohne K: Tipp ja, Halt nein; vorbei ist vorbei
+  const A = anfahrt();
+  A.fahr(25);
+  ok(A.log.studio.length === 1 && A.log.brake.length === 0 && !A.kg.on, 'ohne K fährt der Wagen vorbei');
+  ok(!A.kg.press(), 'hinter dem Automaten: K tut nichts');
+}
+{
+  // zu spät: Bremsweg reicht nicht mehr
+  const A = anfahrt({ d0: 30, v: 22 });
+  A.fahr(0.1);
+  ok(!A.kg.press() && !A.kg.want, 'zu nah für den Bremsweg: kein Halt');
+  // zweites K streicht den Halt
+  const B = anfahrt({ d0: 200 });
+  B.fahr(0.1);
+  ok(B.kg.press() && B.kg.want, 'K vorweg merkt den Halt vor');
+  ok(B.kg.press() && !B.kg.want, 'zweites K streicht ihn');
+}
+{
+  // im Minus kein Tipp (dort bleibt der Automat zu)
+  const A = anfahrt({ wallet: -50 });
+  A.g.money = 0;
+  A.fahr(6);
+  ok(A.log.studio.length === 0, 'im Minus: kein Tipp');
+}
+{
+  // die Welt bremst bis zum Halt und gibt dann frei (plan.js Arrival.kgBrake)
+  const { sec, a } = echt['Borken (Hessen)'];
+  const R = new Arrival();
+  const trip = { section: sec, s: a.s - 60, cur: { sections: [sec] } };
+  ok(R.kgBrake(trip, sec, a.s - 1.2) && R.stop(trip) && R.stop(trip).kg, 'Arrival: Halt am Automaten gesetzt');
+  ok(R.update(trip, [], 3, 0) === null && R.pending, 'rollend: Halt bleibt');
+  trip.s = a.s - 1.4;
+  ok(R.update(trip, [], 0, 0) === null && !R.pending, 'steht: Halt erledigt, kein Ereignis');
+  R.pending = { s: 0, sec, kg: false };
+  ok(!R.kgBrake(trip, sec, a.s), 'ein anderer Halt geht vor');
+}
+{
+  // Zeichen in Navi (Nahansicht) und Karte
+  ok(/type: 'kaugummi'/.test(src('map/roadahead.js')) && /mk\.type === 'kaugummi'/.test(src('map/navview.js')), 'Navi: Automat an seinem Platz in der Nahansicht');
+  ok(/hatAutomat\(places\[i\]\)/.test(src('map/navview.js')) && /hatAutomat\(places\[i\]\)/.test(src('ui/mapscreen.js')), 'Navi und große Karte: 🍬 neben Orten mit Automat');
+  ok(/kgBrake/.test(src('main.js')), 'main.js reicht den Halt an die Welt');
 }
 // --- 8. Kaugummi-Heft im Album -----------------------------------------------------------------------------------------------
 {

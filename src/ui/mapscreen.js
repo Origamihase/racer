@@ -12,7 +12,8 @@ import {
   countryName, badgesAt, badgeTotals, badgesVersion,
 } from '../map/mapview.js';
 import { places, routeFrom, stateOfNode } from '../map/graph.js';
-import { FONT, drawCar, drawFlag, drawHeart, drawRiverName } from '../map/symbols.js';
+import { FONT, drawCar, drawFlag, drawHeart, drawRiverName, drawKaugummi } from '../map/symbols.js';
+import { hatAutomat, ECHT } from '../world/xxl/kaugummi.js';
 import { fmtNum } from '../util.js';
 import { fmtKm, fmtOdo, waterAlong, waterLabelOk } from '../map/navroute.js';
 import { startNode, startName } from '../game/starts.js';
@@ -458,6 +459,8 @@ export class MapScreen {
     const km = this.roadKm(i);
     if (km !== null) row('🛣️', km < 1 ? 'Du bist hier' : `${fmtKm(km)} Straßenweg ${this.nav ? 'von hier' : 'ab ' + startName(this.start)}`);
     for (const b of badgesAt(i)) row(b.icon, b.text);
+    // Kaugummiautomat an der Ortsdurchfahrt (world/xxl/kaugummi.js)
+    if (hatAutomat(p)) row('🍬', 'Kaugummiautomat an der Durchfahrt' + (ECHT[p.key] ? ', echt seit ' + ECHT[p.key].datum : ''));
     // Ort nicht unter der Karte verstecken
     requestAnimationFrame(() => {
       const r = card.getBoundingClientRect();
@@ -734,6 +737,15 @@ export class MapScreen {
       v.toScreen(p.x, p.y, o);
       if (!inside()) continue;
       drawHeart(ctx, o[0], o[1], Math.max(4.5, dotRadius(p, bs) * f * 1.25), T.heart, '#ffffff');
+    }
+    // Orte mit Kaugummiautomat: oben links neben dem Punkt ein kleiner Automat (rechts steht meist der Name)
+    for (const i of shown) {
+      if (!hatAutomat(places[i])) continue;
+      const p = PLACE_BY_INDEX[i];
+      v.toScreen(p.x, p.y, o);
+      if (!inside()) continue;
+      const d = Math.max(4, dotRadius(p, bs) * f) + 4;
+      drawKaugummi(ctx, o[0] - d, o[1] - d, 6);
     }
     if (this.sel >= 0) {
       const p = PLACE_BY_INDEX[this.sel];

@@ -394,3 +394,42 @@ export function drawTransitBadge(ctx, kind, x, y, r, bg = '#ffffff') {
   const k = (r * 1.25) / 30;
   drawTransitShape(ctx, kind, x, y - (kind === 'faehre' ? 3 : kind === 'zug' ? 1.5 : 0) * k, k, TRANSIT_COLOR[kind]);
 }
+
+/**
+ * Kaugummiautomat (world/xxl/kaugummi.js): roter Kasten mit Sichtfenster voller bunter Kugeln und Ausgabeklappe, Mitte
+ * bei x, y, halbe Höhe r. Auf der Karte und im Navi neben Orten mit Automat, in der Nahansicht an seinem Platz.
+ */
+export function drawKaugummi(ctx, x, y, r, ring = '#ffffff') {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(r / 10, r / 10);
+  ctx.lineJoin = 'round';
+  if (ring) {
+    ctx.fillStyle = ring;
+    rrect(ctx, -8.6, -11.2, 17.2, 22.4, 4);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#d8262b';
+  rrect(ctx, -7, -9.6, 14, 19.2, 3);
+  ctx.fill();
+  // Sichtfenster mit Kugeln
+  ctx.fillStyle = '#f4f7fb';
+  rrect(ctx, -4.6, -7.2, 9.2, 8.6, 1.6);
+  ctx.fill();
+  const balls = [[-2.3, -4.9, '#f6cf2a'], [0.3, -5.1, '#2c6ddb'], [2.5, -4.6, '#3aa84a'], [-2.4, -1.6, '#f39ac2'], [0.2, -1.7, '#f2862a'], [2.5, -1.4, '#ffffff']];
+  for (const [bx, by, c] of balls) {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(bx, by, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Drehgriff und Ausgabeklappe
+  ctx.fillStyle = '#c9ccd1';
+  ctx.beginPath();
+  ctx.arc(0, 4.1, 1.7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3a1416';
+  rrect(ctx, -2.6, 6.6, 5.2, 1.8, 0.8);
+  ctx.fill();
+  ctx.restore();
+}

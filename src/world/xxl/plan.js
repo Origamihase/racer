@@ -300,6 +300,11 @@ export class Arrival {
     }
     const p = this.pending;
     if (!p) return this.atPost(trip, speed, t);
+    // Halt am Kaugummiautomaten (kgBrake): steht der Wagen, ist es erledigt – die Runde beginnt das Spiel
+    if (p.kg) {
+      if (speed < 0.15 || trip.s > p.s + 5 || trip.section !== p.sec) this.pending = null;
+      return null;
+    }
     if (speed < 0.15 && Math.abs(trip.s - p.s) < 2) {
       this.pending = null;
       if (p.park >= 0) return this.chargeAt(trip, { sec: p.sec, park: p.park, post: -1, name: PARKS[p.park].name });
@@ -364,6 +369,22 @@ export class Arrival {
     if (speed < 0.15) return this.chargeAt(trip, o);
     this.pending = { s: trip.s + 0.3 + (speed * speed) / (2 * BRAKE_PLAN), sec: o.sec, place: -1, park: o.park, post: o.post, square: null };
     return null;
+  }
+
+  /**
+   * Taste K vor einem Kaugummiautomaten (game/kaugummi.js): Der Begrenzer bremst den Wagen sanft bis s (Fahrtmeter im
+   * Abschnitt sec) – wie am Brunnen, nur ohne Ereignis. Nicht, wenn schon ein anderer Halt ansteht. Rückgabe: ob er
+   * bremst.
+   */
+  kgBrake(trip, sec, s) {
+    if (this.held || (this.pending && !this.pending.kg) || trip.section !== sec) return false;
+    this.pending = { s, sec, place: -1, park: -1, square: null, kg: true };
+    return true;
+  }
+
+  /** Den Halt am Kaugummiautomaten wieder streichen. */
+  kgRelease() {
+    if (this.pending && this.pending.kg) this.pending = null;
   }
 
   /** Der Ladestopp am Platz o beginnt hier: einmal je Durchfahrt, ein anderswo geplanter Stopp ist damit erledigt. */

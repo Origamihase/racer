@@ -23,7 +23,7 @@ import { viewerNameAt, fillTemplate, canBuy, WETTEN_LINES } from '../data.js';
 import { mulberry32, fmtEuro, fmtCent } from '../util.js';
 import { places } from '../map/graph.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
-import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte } from '../world/xxl/kaugummi.js';
+import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '../world/xxl/kaugummi.js';
 
 /**
  * Takt der Runde (Sekunden): aus – Mini Adam steigt aus (Abblenden, Schnitt, Aufblenden), angebot – so lange steht die
@@ -32,6 +32,15 @@ import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte } from '../world/
  * remind: Steht der Wagen länger daneben, kommt der Hinweis am Rand so oft wieder.
  */
 export const KG = { aus: 1.3, angebot: 7, ruhig: 1.35, schnell: 0.6, mash: 0.42, hurry: 1.6, nach: 2.6, ein: 1.1, remind: 8, doppelt: 0.03 };
+
+/**
+ * Der Tipp vorweg (der Besitzer, 01.12.2026: „Alles drei bauen“ – Chat-Tipp, Zeichen im Navi, Halt mit K – und:
+ * „Zusätzlich soll das Sprachstudio den Chat-Tipp vorlesen“). Echter Hintergrund: Den Siebenfach-Automaten in Dillich
+ * fand Adam im März 2022 durch den Tipp eines Straßenfotografen. at: so viele Meter vor dem Automaten schreibt jemand
+ * im Chat (und das Sprachstudio liest es vor), reach: so weit vorn nimmt K ihn als Halt an (der Wagen bremst dann von
+ * selbst bis daneben), brake: Bremsverzögerung dafür (m/s², wie am Brunnen: plan.js BRAKE_PLAN).
+ */
+export const TIPP = { at: 150, reach: 220, brake: 2.4 };
 
 /**
  * Die sechs Wetten vom 24.03.2022 (Wiki, „Übersicht der Wetten“), in ihrem Wortlaut – „Adam“ heißt hier Mini Adam,
@@ -67,6 +76,22 @@ export const KG_TEXT = {
   hier: '🍬 Kaugummiautomat: Taste K',
   hierTouch: '🍬 Kaugummiautomat: Knopf unten',
   zu: '🍬 Kein Kleingeld: Im Minus bleibt der Kaugummiautomat zu',
+  // der Tipp vorweg: am Rand, im Chat und vom Sprachstudio vorgelesen ({name}: wer ihn schreibt)
+  vorn: '🍬 Kaugummiautomat in {m} m rechts · K hält dort',
+  vornTouch: '🍬 Kaugummiautomat in {m} m rechts · Knopf hält dort',
+  haelt: '🍬 Mini Adam hält am Kaugummiautomaten',
+  tipp: [
+    'Da vorne rechts hängt ein Kaugummiautomat! 🍬',
+    'Kaugummiautomat in Sicht, gleich rechts! Kanalpunkte bereit? 🍬',
+    'Tipp: Gleich rechts kommt ein Kaugummiautomat, wie der Tipp vom Straßenfotografen für Dillich 📸',
+    'Rechts! Ein Kaugummiautomat! Anhalten, Mini Adam 🍬',
+  ],
+  tippEcht: {
+    gifhorn: 'Gleich kommt der Kaugummiautomat am Supermarkt, wie am 06.02.2022 in Gifhorn! 🍬',
+    alsfeld: 'Da vorne ist der Automat aus Alsfeld, der mit der kaputten rechten Säule! 🍬',
+    dillich: 'Gleich rechts: DER Siebenfach-Automat aus Dillich! 🤩',
+  },
+  studio: ['Tipp aus dem Chat von {name}: Da vorne rechts hängt ein Kaugummiautomat.', '{name} schreibt: Gleich rechts kommt ein Kaugummiautomat.'],
   // Mini Adam steigt aus (Chat)
   los: ['Kaugummiautomat! Kanalpunkte bereit 🍬', 'Endlich wieder ein Kaugummi-Stream 🍬', 'Wie damals in Dillich 😄', 'Kanalpunktewetten am Automaten, mein Lieblingsformat'],
   karton: ['Ist das der Karton aus Alsfeld? 📦', 'Der Karton aus Alsfeld kommt wieder zum Einsatz 📦'],
@@ -162,6 +187,9 @@ export class Kaugummi {
     this.done = new WeakSet(); // Ortsdurchfahrten, deren Automat in diesem Stream schon dran war
     this.hint = false;
     this.hintT = -99;
+    this.tipped = new WeakSet(); // Ortsdurchfahrten, deren Automat schon vorweg angesagt ist
+    this.near = false;
+    this.want = null; // { a, sec, braked }: K vorweg gedrückt, der Wagen hält dort
     this.kartonSaid = false;
     this.n = Math.floor(this.rnd() * 1000) + 500;
     this.stats = { runden: 0, ziehungen: 0, scam: 0, ausgaben: 0, gewonnen: 0 };
@@ -208,11 +236,108 @@ export class Kaugummi {
    * Taste K (Knopf, Gamepad): neben einem Automaten beginnt die Runde, in einer Runde wird schneller gezogen (bzw. im
    * Geschicklichkeitsspiel einmal gezogen), im Angebot geht es ohne Wette los. Gibt true zurück, wenn K etwas tat.
    */
-  press() {
+  press(vorweg = true) {
     if (this.run) return this.pressInRun();
     const o = this.offer();
+    if (o) return this.start(o);
+    return vorweg ? this.pressAhead() : false;
+  }
+
+  /**
+   * Der nächste Automat vorn auf dem Weg ({ a, sec, d }: d Meter bis zu seinem Halt) bis max Meter, in dem er noch
+   * nicht dran war, oder null.
+   */
+  ahead(max) {
+    const g = this.g;
+    const trip = g.world.trip();
+    const L = trip && trip.cur && trip.cur.sections;
+    if (!L) return null;
+    const s = trip.s;
+    for (const sec of L) {
+      if (sec.s1 < s || sec.kind !== 'stadt') continue;
+      if (sec.s0 > s + max) break;
+      if (this.done.has(sec)) continue;
+      const a = automatOf(sec);
+      if (!a) continue;
+      const d = a.s + AUTOMAT.stop.at - s;
+      if (d >= -AUTOMAT.stop.back && d <= max) return { a, sec, d };
+    }
+    return null;
+  }
+
+  /** Darf jetzt etwas vorweg kommen (Tipp, Halt)? Nicht in einer Szene, nicht im Funkloch, nicht beim Halt am Ziel. */
+  free() {
+    const g = this.g;
+    return g.running && !g.over && !this.run && !g.tv && !g.charging && !g.halt && !(g.funkloch > 0) && !g.navi.stopping;
+  }
+
+  /**
+   * K vor dem Automaten (bis TIPP.reach vorn): Der Wagen bremst von selbst bis daneben, dort beginnt die Runde. Nur
+   * wenn der Bremsweg reicht; ein zweites K streicht den Halt wieder. Gibt true zurück, wenn K etwas tat.
+   */
+  pressAhead() {
+    const g = this.g;
+    if (this.want) {
+      this.want = null;
+      g.world.kgRelease?.();
+      g.ui.dropKey('kaugummi');
+      return true;
+    }
+    if (!this.free()) return false;
+    const o = this.ahead(TIPP.reach);
     if (!o) return false;
-    return this.start(o);
+    const v = Math.max(0, g.player.speed);
+    // zu spät: Er käme erst hinter dem Fenster daneben zum Stehen
+    if (v * v / (2 * TIPP.brake) > o.d + AUTOMAT.stop.ahead) return false;
+    this.want = { a: o.a, sec: o.sec, braked: false };
+    g.ui.toast(KG_TEXT.haelt, 'info', 'kaugummi');
+    return true;
+  }
+
+  /** Der vorgemerkte Halt (want): im Ort des Automaten bremsen, daneben die Runde beginnen, vorbei: vergessen. */
+  tickWant() {
+    const g = this.g;
+    const W = this.want;
+    if (!W) return;
+    const trip = g.world.trip();
+    const stopS = W.a.s + AUTOMAT.stop.at;
+    if (!trip || this.done.has(W.sec) || trip.s > stopS + AUTOMAT.stop.ahead + 1 || (W.braked && trip.section !== W.sec) || !this.free()) {
+      if (W.braked) g.world.kgRelease?.();
+      this.want = null;
+      return;
+    }
+    if (!W.braked && trip.section === W.sec) {
+      // Halt dort, wo der Wagen mit TIPP.brake zum Stehen kommt, frühestens am Anfang des Fensters, spätestens am Automaten
+      const v = Math.max(0, g.player.speed);
+      const s = Math.min(stopS, Math.max(stopS - AUTOMAT.stop.back + 1, trip.s + (v * v) / (2 * TIPP.brake) + 0.3));
+      W.braked = g.world.kgBrake ? g.world.kgBrake(W.sec, s) !== false : true;
+    }
+    const o = this.offer();
+    if (o && o.sec === W.sec) {
+      this.want = null;
+      this.start(o);
+    }
+  }
+
+  /**
+   * Der Tipp vorweg: TIPP.at Meter vor einem Automaten (einmal je Durchfahrt) schreibt jemand im Chat, das Sprachstudio
+   * liest es vor, und am Rand steht, wie weit es noch ist und dass K dort hält. Ohne Kleingeld kein Tipp.
+   */
+  tickTipp() {
+    const g = this.g;
+    if (this.want || !this.free()) return;
+    const o = this.ahead(TIPP.at);
+    if (!o || o.d < 25 || this.tipped.has(o.sec)) return;
+    this.tipped.add(o.sec);
+    // ohne Kleingeld für die billigste Wette hier kein Tipp (die Runde ginge ohnehin nicht los)
+    const billig = Math.min(...this.wettenFor(o.a).map((w) => Kaugummi.kosten(w)));
+    if (!canBuy((g.save?.wallet || 0) + g.money, billig)) return;
+    const m = Math.max(50, Math.round(o.d / 10) * 10);
+    g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m }), 'info', 'kaugummi');
+    const name = viewerNameAt(this.n++);
+    const echt = o.a.echt && KG_TEXT.tippEcht[o.a.echt];
+    this.say(echt || this.pick(KG_TEXT.tipp), name);
+    g.studio?.tipp?.(fillTemplate(this.pick(KG_TEXT.studio), { name }));
   }
 
   start({ a, sec }) {
@@ -422,7 +547,14 @@ export class Kaugummi {
   update() {
     const g = this.g;
     const R = this.run;
-    if (!R) return this.offerHint();
+    if (!R) {
+      // ein Automat vorn in Reichweite (der Knopf auf dem Handy zeigt sich dann schon)
+      this.near = !!this.want || (this.free() && !!this.ahead(TIPP.at));
+      this.tickTipp();
+      this.tickWant();
+      if (!this.run) this.offerHint();
+      return;
+    }
     const t = g.t - R.phaseT;
     if (R.phase === 'aus' && t >= KG.aus) this.phase('angebot');
     else if (R.phase === 'angebot' && t >= KG.angebot) this.phase('ziehen');

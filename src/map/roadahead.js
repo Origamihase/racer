@@ -23,6 +23,7 @@ import { riverOfSec, riverAt } from './rivers.js';
 import { bridgesOf } from '../world/xxl/bridgeplan.js';
 import { bandsOf, centreline } from '../world/xxl/bandplan.js';
 import { anschluesseOf } from '../world/xxl/anschlussplan.js';
+import { automatOf } from '../world/xxl/kaugummi.js';
 
 /** Abtastung der Linie in Metern. */
 export const STEP = 10;
@@ -424,6 +425,11 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       // der Halt an der geplanten Ladesäule eines Orts (trip.post)
       if (sec.kind === 'stadt' && trip.post >= 0 && sec.place === trip.post && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi) {
         scene.marks.push({ type: 'park', park: -1, d: sec.postS - s, X: lat(sec, sec.postS, MID.stadt) });
+      }
+      // der Kaugummiautomat eines Orts (world/xxl/kaugummi.js) an seinem Pfosten rechts der Straße
+      if (sec.kind === 'stadt' && sec.place >= 0) {
+        const a = automatOf(sec);
+        if (a && a.s >= lo && a.s <= hi) scene.marks.push({ type: 'kaugummi', d: a.s - s, X: lat(sec, a.s, a.x) });
       }
       if (sec.kind === 'term' && !sec.arrival && sec.spotS !== undefined && sec.spotS >= lo && sec.spotS <= hi) {
         scene.marks.push({ type: 'term', transit: sec.transit, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt) });

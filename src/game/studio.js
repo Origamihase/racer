@@ -23,6 +23,9 @@ export const STUDIO_HOST = [
  */
 export const PRAISE = { wait: 10, gap: 45, memory: 60, pause: 4 };
 
+/** So lange (Sekunden) darf ein Tipp aus dem Chat hinter anderen Stimmen warten, dann ist er veraltet (tipp). */
+const TIPP_STALE = 6;
+
 export class Studio {
   /** g: das Spiel (Game), von dem nur STUDIO_HOST benutzt wird. */
   constructor(g) {
@@ -219,6 +222,24 @@ export class Studio {
     g.audio.tone(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
     const dur = g.speech.say(text, this.voice(), { priority: true, stale: Infinity, onStart: (d) => (line = g.ui.studioDurchsage(text, d + 1.5)), onDrop: () => line && (line.t = 0) });
+    this.last = g.t;
+    this.until = g.t + dur + 0.8;
+    return dur;
+  }
+
+  /**
+   * Ein Tipp aus dem Chat, den das Studio gleich vorliest (der Besitzer, 01.12.2026: „Zusätzlich soll das Sprachstudio
+   * den Chat-Tipp vorlesen“ – der Kaugummiautomat vorn, game/kaugummi.js tickTipp). Er gilt nur kurz: Wartet er
+   * länger als TIPP_STALE Sekunden hinter anderen Stimmen, ist der Wagen schon vorbei, und er entfällt. In einer Szene
+   * (Folge, Ladestopp, Runde am Automaten) und im Funkloch schweigt das Studio.
+   */
+  tipp(text) {
+    const g = this.g;
+    if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
+    g.audio.tone?.(659.25, 0.16, 'sine', 0.05);
+    g.audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
+    let line = null;
+    const dur = g.speech.say(text.replace(/_/g, ' '), this.voice(), { stale: TIPP_STALE, onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     return dur;
