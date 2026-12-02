@@ -14,6 +14,7 @@
 //    bis dahin – einmal. Nichts im Laden fragt nach Geld.
 // node tools/minus-test.mjs
 import { readFileSync } from 'node:fs';
+import { mainSource } from './lib/main-source.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -167,8 +168,8 @@ const NB = ' ';
   S.step(90);
   ok(g.running && !g.over && g.odometer > 500, `Stream im Minus nach 90 s: läuft ${g.running}, ${Math.round(g.odometer)} m`);
   ok(g.save.wallet === -500, 'Der Stream ändert das gespeicherte Guthaben vor seinem Ende');
-  // nirgends prüft der Start das Guthaben: main.js liest es nur für Shop, Kauf und Abspann
-  const main = src('src/main.js');
+  // nirgends prüft der Start das Guthaben: main.js (samt src/main/) liest es nur für Shop, Kauf und Abspann
+  const main = mainSource();
   const reads = main.split('\n').filter((l) => /save\.wallet/.test(l)).map((l) => l.trim());
   ok(reads.every((l) => /name === 'shop'|name === 'over'|wallet: save\.wallet|save\.wallet = Math\.round\(\(save\.wallet - price\)|save\.wallet < price|canBuy\(save\.wallet/.test(l)), `main.js liest das Guthaben außerhalb von Shop und Abspann: ${reads.join(' | ')}`);
 }

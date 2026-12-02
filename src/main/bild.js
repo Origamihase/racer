@@ -1,0 +1,345 @@
+// Das Bild (aus main.js gelöst): Welt → Regentropfen/Effekte → Cockpit → Effekte über allem → Facecam, dazu
+// Rückspiegel, Rückfahrkamera, Seitenfenster der Facecam, das Blitzerfoto und die Standbilder des BrunnenTV-Albums.
+// Renderer, Szenen, Kameras, Render-Ziele und Einstellungen kommen über den Kontext m (scenes/context.js); main.js
+// legt die Effekte über allem und die Leinwand des Fotos an derselben Stelle wie früher an (initBild).
+import * as THREE from 'three';
+import { EYE } from '../cockpit/cockpit.js';
+import { flushLiveCanvases } from '../cockpit/livecanvas.js';
+import { FANG_LAYER } from '../world/xxl/fangboden.js';
+import { stillShot, STILL } from '../world/xxl/brunnentv.js';
+import { storePicture, PIC_MAX } from '../save.js';
+import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
+import { m } from '../scenes/context.js';
+
+// Bildeffekte über dem fertigen Bild aus Welt und Cockpit (sonst wirkt das Cockpit wie aufgeklebt):
+// Vignette, Blitz und Überblendung per Mischung; Frosch-Grünstich und Funkloch-Bildstörung brauchen
+// das fertige Bild, dafür wird es nur in diesen Momenten kopiert.
+export let postScene = null;
+let screenSize = null;
+let screenTex = null;
+let postMat = null;
+// Blitzerfoto
+let photoCanvas = null;
+let photoCtx = null;
+
+/** Effekte über allem (mit den Werten U des Weltbilds) und die Leinwand des Blitzerfotos anlegen. */
+export function initBild(U) {
+  postScene = new THREE.Scene();
+  screenSize = new THREE.Vector2();
+  postMat = new THREE.ShaderMaterial({
+    uniforms: {
+      tScreen: { value: null },
+      uCopy: { value: 0 },
+      uFade: U.uFade,
+      uFlash: U.uFlash,
+      uFlashColor: U.uFlashColor,
+      uVignette: U.uVignette,
+      uGreen: U.uGreen,
+      uGlitch: U.uGlitch,
+      uTime: U.uTime,
+    },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `
+    uniform sampler2D tScreen;
+    uniform float uCopy;
+    uniform float uFade;
+    uniform float uFlash;
+    uniform vec3 uFlashColor;
+    uniform float uVignette;
+    uniform float uGreen;
+    uniform float uGlitch;
+    uniform float uTime;
+    varying vec2 vUv;
+    void main() {
+      vec2 vc = vUv - 0.5;
+      // gleiche Vignette wie im Weltbild (dort vor, hier nach der sRGB-Kodierung)
+      float vig = pow(max(0.0, 1.0 - dot(vc, vc) * uVignette), 0.4545);
+      float f = clamp(uFlash, 0.0, 1.0);
+      float k = 1.0 - clamp(uFade, 0.0, 1.0);
+      vec3 flash = min(uFlashColor * 4.0, vec3(1.0)) * f;
+      if (uCopy > 0.5) {
+        vec2 uv = vUv;
+        if (uGlitch > 0.0) {
+          float band = floor(uv.y * 30.0) + floor(uTime * 24.0);
+          float r = fract(sin(band * 91.7) * 4375.85);
+          uv.x += (r - 0.5) * 0.08 * uGlitch * step(0.6, r);
+        }
+        vec3 c = texture2D(tScreen, uv).rgb;
+        float g = dot(c, vec3(0.3, 0.6, 0.1));
+        c = mix(c, vec3(0.08, 1.0, 0.25) * (0.3 + g), uGreen * 0.65);
+        gl_FragColor = vec4((c * vig * (1.0 - f) + flash) * k, 1.0);
+      } else {
+        // vormultipliziert: Bild * (1 - a) + Farbe
+        gl_FragColor = vec4(flash * k, 1.0 - vig * (1.0 - f) * k);
+      }
+    }`,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+  });
+  const postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat);
+  postQuad.frustumCulled = false;
+  postScene.add(postQuad);
+
+  photoCanvas = document.createElement('canvas');
+  photoCanvas.width = 360;
+  photoCanvas.height = 270;
+  photoCtx = photoCanvas.getContext('2d');
+}
+
+// BrunnenTV-Album: ein Standbild jeder Folge (takeAlbumShot, 16:9, angezeigt halb so groß), reihum aus vier
+// Blickwinkeln (brunnentv.js stillShot); Kamera und Leinwand entstehen erst bei der ersten Folge der Reise. t: Sekunde
+// der Folge, q: Güte der Kodierung
+export const ALBUM_PIC = { w: 288, h: 162, t: STILL.t, q: [0.72, 0.5] };
+let albumCam = null;
+let albumCanvas = null;
+export let albumLast = null; // zuletzt aufgenommen (Prüfbilder, __MA.album): { n, pose (Blickwinkel), chars, type, stored, ms }
+
+// das Spiel bestellt ein Blitzerfoto (ui.photo); aufgenommen wird es im nächsten Bild vor der Welt (renderFrame)
+let photoRequest = null;
+export function requestPhoto(o) {
+  photoRequest = o;
+}
+
+let frameNo = 0;
+let redrawAll = false; // __MA.redraw: jeden Durchgang neu zeichnen, auch die mit eigenem Takt
+// Lage der Facecam in diesem Bild (ui.placeFacecam) oder null
+let facecamBox = null;
+export function setFacecamBox(box) {
+  facecamBox = box;
+}
+
+/**
+ * Denselben Stand noch einmal zeichnen, ohne dass die Welt weiterläuft (__MA.redraw, Vergleichsbilder): Jeder
+ * Durchgang läuft neu, mit neuer Schattenkarte – auch Rückspiegel und Rückfahrkamera, die sonst ihren eigenen Takt
+ * haben, und Facecam und Seitenfenster, die sonst nur jedes zweite oder dritte Bild und in der Pause gar nicht gefilmt
+ * werden.
+ */
+export function redraw(cockpitOn) {
+  redrawAll = true;
+  try {
+    renderFrame(cockpitOn);
+  } finally {
+    redrawAll = false;
+  }
+}
+
+function renderWorld(cam, { cockpitOn, drops }) {
+  const { renderer, tesla, U } = m;
+  tesla.root.visible = !cockpitOn;
+  // Ist der Wagen von außen zu sehen (Drohne, Titel, Blitzerfoto), stehen seine Wischer wie im Cockpit
+  if (!cockpitOn) tesla.setWipers(m.windshield.angles[0], m.windshield.angles[1]);
+  renderer.shadowMap.needsUpdate = m.quality.shadows;
+  renderer.setRenderTarget(m.worldRT);
+  renderer.render(m.scene, cam);
+  renderer.setRenderTarget(null);
+  U.uDrops.value = drops ? 1 : 0;
+  // mit Cockpit kommen Blitz, Vignette & Co. erst danach über das ganze Bild (postPass)
+  U.uPost.value = cockpitOn ? 0 : 1;
+  renderer.render(m.compScene, m.compCam);
+}
+
+export function renderFrame(cockpitOn) {
+  const { renderer, scene, tesla, cockpit, camera, facecam, simT } = m;
+  frameNo++;
+  // neue Bilder von Mittelbildschirm und OMI auf die Grafikkarte, bevor der erste Durchgang beginnt
+  flushLiveCanvases(renderer);
+  // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
+  m.sky.far.render(renderer, scene, tesla.root);
+  // (__MA.redraw: Rückspiegel und Rückfahrkamera laufen vor renderWorld und läsen sonst die Schattenkarte des Bilds davor)
+  if (redrawAll) renderer.shadowMap.needsUpdate = m.quality.shadows;
+  // Innen- und Außenspiegel: immer das Spiegelbild der Straße (die Kofferraum-Kamera zeigt der Mittelbildschirm)
+  if (cockpitOn && (redrawAll || frameNo % m.mirrorEvery() === 0)) {
+    const rearCam = m.rearCam;
+    // Rückspiegel: Blick nach hinten
+    rearCam.position.copy(localToWorld(tmpV2.set(0, 1.32, 0.9)));
+    rearCam.lookAt(localToWorld(tmpV2.set(0, 1.05, 40)));
+    tesla.root.visible = false;
+    renderer.setRenderTarget(m.mirrorRT);
+    renderer.render(scene, rearCam);
+  }
+  // Rückfahrkamera für den Mittelbildschirm: nur in R und nur mit Cockpit (cockpit.rear.on), in halber Bildrate
+  if (cockpitOn && cockpit.rear.on) {
+    tesla.root.visible = false;
+    cockpit.rear.render(renderer, scene, localToWorld, simT, m.settings.quality, redrawAll);
+  }
+  if (photoRequest) {
+    takePhoto(photoRequest);
+    photoRequest = null;
+  }
+  renderWorld(camera, { cockpitOn, drops: cockpitOn });
+  if (cockpitOn) {
+    const cockpitCam = m.cockpitCam;
+    cockpitCam.position.copy(camera.position);
+    cockpitCam.quaternion.copy(camera.quaternion);
+    cockpitCam.fov = camera.fov;
+    cockpitCam.aspect = camera.aspect;
+    cockpitCam.updateProjectionMatrix();
+    // Die rote REC-Lampe der Stream-Kamera blinkte sonst als verwischter roter Fleck durch den halbdurchsichtigen Chat
+    const led = cockpit.recLed;
+    const r = m.ui.chatRect;
+    if (led.visible && r) {
+      led.getWorldPosition(tmpV).project(cockpitCam);
+      const x = ((tmpV.x + 1) / 2) * window.innerWidth;
+      const y = ((1 - tmpV.y) / 2) * window.innerHeight;
+      if (x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < r.bottom + 8) led.visible = false;
+    }
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    renderer.render(cockpit.scene, cockpitCam);
+    postPass();
+    // Facecam als Teil des Stream-Overlays über allem (Rahmen aus ui.js); neu gefilmt nur jedes 2. bzw. 3. Bild,
+    // in der Pause gar nicht
+    const fc = facecamBox;
+    if (fc) {
+      // (nach einem Zeitsprung – Pause, Test – sofort, damit nie ein altes Bild stehen bleibt)
+      const due = redrawAll || (!m.paused && (frameNo % Math.max(2, m.mirrorEvery()) === 0 || Math.abs(simT - facecam.shotT) > 0.3));
+      if (!facecam.ready || due) {
+        if (m.sideOn()) renderSide();
+        facecam.render(renderer, fc, m.settings.quality === 'auto' ? 'hoch' : m.settings.quality);
+        facecam.shotT = simT;
+      }
+      facecam.draw(renderer, fc, { alpha: fc.alpha, glitch: m.U.uGlitch.value, t: simT });
+    }
+    renderer.autoClear = true;
+  }
+}
+
+/** Seitenfenster der Facecam: die Welt links neben dem Wagen, vom Kopf des Fahrers aus (ohne den eigenen Wagen). */
+function renderSide() {
+  const { renderer, sideCam } = m;
+  sideCam.position.copy(localToWorld(tmpV2.set(EYE.x, EYE.y, EYE.z)));
+  sideCam.lookAt(localToWorld(tmpV2.set(EYE.x - 30, EYE.y - 1.6, EYE.z)));
+  m.tesla.root.visible = false;
+  const clear = renderer.autoClear;
+  renderer.autoClear = true;
+  renderer.setRenderTarget(m.sideRT);
+  renderer.render(m.scene, sideCam);
+  renderer.setRenderTarget(null);
+  renderer.autoClear = clear;
+}
+
+/** Effekte über Welt und Cockpit zusammen (siehe postMat). */
+function postPass() {
+  const { renderer, U } = m;
+  const copy = U.uGreen.value > 0.001 || U.uGlitch.value > 0.001;
+  if (copy) {
+    renderer.getDrawingBufferSize(screenSize);
+    if (!screenTex || screenTex.image.width !== screenSize.x || screenTex.image.height !== screenSize.y) {
+      if (screenTex) screenTex.dispose();
+      screenTex = new THREE.FramebufferTexture(screenSize.x, screenSize.y);
+      postMat.uniforms.tScreen.value = screenTex;
+    }
+    renderer.copyFramebufferToTexture(screenTex);
+  }
+  postMat.uniforms.uCopy.value = copy ? 1 : 0;
+  renderer.render(postScene, m.compCam);
+}
+
+/** Blitzerfoto: der Tesla von vorne, Mini Adam hinterm Steuer, im Blitzlicht (limit: das Tempolimit am Blitzer). */
+function takePhoto({ kmh, clock, limit = 120 }) {
+  const { renderer, tesla, U, photoCam } = m;
+  // immer 4:3 (wie das Polaroid), auch auf dem Handy hochkant: das Bild wird dafür verzerrt gerendert
+  // und beim Kopieren ins 4:3-Foto wieder entzerrt
+  photoCam.aspect = 4 / 3;
+  photoCam.updateProjectionMatrix();
+  photoCam.position.copy(localToWorld(tmpV2.set(2.6, 1.55, -10.5)));
+  photoCam.lookAt(localToWorld(tmpV2.set(-0.3, 1.05, -0.3)));
+  const light = tesla.cabinLight.intensity;
+  tesla.cabinLight.intensity = 5;
+  // nur ein Hauch Blitz über dem ganzen Bild (mehr macht das Foto grau und flau)
+  const fl = U.uFlash.value;
+  U.uFlash.value = 0.01;
+  renderWorld(photoCam, { cockpitOn: false, drops: false });
+  U.uFlash.value = fl;
+  tesla.cabinLight.intensity = light;
+  photoCtx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, 360, 270);
+  // Datenzeile wie bei echten Blitzern
+  photoCtx.fillStyle = 'rgba(0,0,0,0.55)';
+  photoCtx.fillRect(0, 238, 360, 32);
+  photoCtx.fillStyle = '#ffd21f';
+  photoCtx.font = 'bold 17px "Courier New", monospace';
+  photoCtx.textAlign = 'left';
+  photoCtx.fillText(`${kmh} km/h   ${clock}   ERLAUBT ${limit}`, 10, 260);
+  // kodiert wird abseits des Bildes (Audit 3, Befund 13): toBlob nimmt den Inhalt jetzt, das JPEG kommt ein paar ms später
+  encodePicture(photoCanvas, 'image/jpeg', 0.82).then((url) => m.ui.photo(url, kmh, clock));
+}
+
+/**
+ * Leinwand als data:-URL, ohne das laufende Bild aufzuhalten: toBlob kodiert im Hintergrund (der Inhalt gilt ab dem
+ * Aufruf), FileReader macht daraus die URL. Ohne toBlob wie früher mit toDataURL. Klappt es nicht: null.
+ * Ein Browser ohne WebP liefert PNG; dann bleibt es bei null, und der Aufrufer nimmt JPEG.
+ */
+function encodePicture(canvas, type, q) {
+  return new Promise((done) => {
+    try {
+      if (!canvas.toBlob) {
+        const url = canvas.toDataURL(type, q);
+        done(url.startsWith('data:' + type) ? url : null);
+        return;
+      }
+      canvas.toBlob((blob) => {
+        if (!blob || blob.type !== type) return done(null);
+        const fr = new FileReader();
+        fr.onload = () => done(typeof fr.result === 'string' ? fr.result : null);
+        fr.onerror = () => done(null);
+        fr.readAsDataURL(blob);
+      }, type, q);
+    } catch (e) {
+      done(null);
+    }
+  });
+}
+
+/**
+ * Standbild einer BrunnenTV-Folge fürs Album: reihum nach der Nummer der Folge von vorn, dreiviertel (die Brunnen-Kamera
+ * der Folge mit Wagen und Mini Adam am Fenster), tief oder vom Auto aus (brunnentv.js stillShot) zur Sekunde
+ * ALBUM_PIC.t, immer 16:9 (wie beim Blitzerfoto verzerrt gerendert und beim Verkleinern entzerrt), ohne
+ * Abblenden; als WebP (sonst JPEG) unter eigenem Schlüssel gespeichert (save.js storePicture). Passt es nicht, zeigt
+ * das Album für diese Folge eine gezeichnete Karte.
+ */
+export function takeAlbumShot(r) {
+  const { renderer, camera, U } = m;
+  const t0 = performance.now();
+  const P = ALBUM_PIC;
+  if (!albumCam) {
+    albumCam = new THREE.PerspectiveCamera(46, P.w / P.h, camera.near, camera.far);
+    albumCam.layers.enable(FANG_LAYER);
+    albumCanvas = document.createElement('canvas');
+    albumCanvas.width = P.w;
+    albumCanvas.height = P.h;
+  }
+  const pose = stillShot({ x: r.f.x, z: r.f.z }, r.isl, r.fi, r.tv.n);
+  albumCam.fov = pose.fov;
+  albumCam.updateProjectionMatrix();
+  albumCam.position.fromArray(pose.pos).applyMatrix4(carMatrix);
+  albumCam.lookAt(tmpV2.fromArray(pose.look).applyMatrix4(carMatrix));
+  const fade = U.uFade.value;
+  U.uFade.value = 0;
+  renderWorld(albumCam, { cockpitOn: false, drops: false });
+  U.uFade.value = fade;
+  const ctx = albumCanvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, P.w, P.h);
+  const shot = { n: r.tv.n, pose: pose.kind, chars: 0, type: null, stored: null, ms: Math.round(performance.now() - t0) };
+  albumLast = shot;
+  // kodiert wird abseits des Bildes (Audit 3, Befund 13), gespeichert, sobald der Browser Luft hat (alle Bilder lesen
+  // und schreiben kostet ein paar ms); bis dahin stored null
+  (async () => {
+    let url = null;
+    for (const q of P.q) {
+      url = (await encodePicture(albumCanvas, 'image/webp', q)) || (await encodePicture(albumCanvas, 'image/jpeg', q));
+      if (!url || url.length <= PIC_MAX) break;
+    }
+    if (url && url.length > PIC_MAX) url = null;
+    shot.chars = url ? url.length : 0;
+    shot.type = url ? url.slice(5, url.indexOf(';')) : null;
+    if (!url) return void (shot.stored = false);
+    const keep = () => (shot.stored = storePicture(shot.n, url));
+    if (window.requestIdleCallback) requestIdleCallback(keep, { timeout: 1500 });
+    else setTimeout(keep, 0);
+  })();
+}

@@ -5,6 +5,7 @@
 // 2. Mehr Sprachdurchsagen und mehr Abwechslung: mindestens 60 neue, je Stream ein gemischter Stapel, viele zur Lage und
 //    zum Moment, sieben Zuschauerstimmen; im Schnitt alle 25 bis 45 s beim Fahren, nur in ruhigen Lücken.
 import { readFileSync } from 'node:fs';
+import { mainSource } from './lib/main-source.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -153,9 +154,9 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
     ok(ps.obj === null && !stand.visible, `${where}: der Stand eines abgebauten Orts hängt noch in der Szene`);
     city.release(g);
   }
-  // die Szene stellt ihn hin (scenes/stop.js), main.js prüft je Bild die Kameras, ein neuer Stream räumt ihn weg
+  // die Szene stellt ihn hin (scenes/stop.js), main.js prüft je Bild die Kameras, ein neuer Stream räumt ihn weg (main/fahrt.js)
   const stop = read('src/scenes/stop.js');
-  const main = read('src/main.js');
+  const main = mainSource();
   ok(/if \(t >= P\.d0\) m\.popStand\.show\(r\.town\.group\.popcornStand \|\| null\);/.test(stop), 'stop.js: im Schwarz vor der Nahaufnahme kommt die Maschine nicht');
   ok((stop.match(/popStand\.show\(/g) || []).length === 1, 'stop.js: die Maschine kommt noch an anderer Stelle (beim Einparken?)');
   ok(/m\.popStand\.end\(r\.skipT >= 0\);/.test(stop), 'stop.js: nach der Szene geht die Maschine nicht');
