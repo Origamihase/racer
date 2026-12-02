@@ -6,14 +6,14 @@
 // name (so heißt der Brunnen in Navi und Album), extra (Besonderheit wie der Hochstrahl in Genf und Wien), real
 // (ein echter, bekannter Brunnen des Orts), form (Bauform innerhalb der Art: achteckig, Säulenhöhe, Röhren) }.
 //
-// Gewählt wird nach dem Steckbrief (steckbrief.js): Art nach der Bauweise (layout.js fountainChoices), Figur nach dem,
+// Gewählt wird nach dem Steckbrief (steckbrief.js): Art nach der Bauweise (ortsprofil.js fountainChoices), Figur nach dem,
 // was der Ort ist (Zeche → Bergmann, Wein → Winzer, Hanse → Kogge, Kloster → Mönch, Residenz → Kaiser …), Stein nach
 // Fassaden und Gegend (roter Mainsandstein, Blaustein, Basalt, Backstein …). Damit keiner dem anderen gleicht, werden
 // alle Orte der Karte einmal gemeinsam verteilt: kein Paar aus Art, Figur und Stein kommt zweimal vor, und Nachbarorte
 // meiden dieselbe Figur. Wo ein Ort einen berühmten Brunnen hat, steht der (REAL).
 import { places } from '../../map/graph.js';
 import { WALLS } from './steckbrief.js';
-import { profileOf, fountainChoices, sizeOf, hashKey, ownKind, SPECIAL } from './layout.js';
+import { profileOf, fountainChoices, sizeOf, hashKey, ownKind, SPECIAL } from './ortsprofil.js';
 
 /** Steine (sRGB; sand = wie gebaut). Der Brunnen färbt seine Steinflächen danach um (fountains.js). */
 export const STONES = {

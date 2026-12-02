@@ -15,7 +15,7 @@ import { ROAD } from '../../textures.js';
 import { ONCOMING } from '../road.js';
 import { BRIDGE } from '../../map/crossings.js';
 import { sectionShores } from '../../map/riverside.js';
-import { VIS } from './roadkit.js';
+import { VIS } from './querschnitt.js';
 
 /** Stützstellen der Arme nach außen (Meter ab xC): an ihnen endet das Wasser, wenn eine fremde Straße davor liegt. */
 export const ARM_STATIONS = [0, 34, 70, 110, 160, 230, 320, 440, 600, 800, 1050, 1300, BRIDGE.reach];
