@@ -345,6 +345,14 @@ void main() {
 // vUp = Höhe über dem Fuß der Hügel
 const HILL_VERT = /* glsl */ `
 attribute float aHaze;
+#ifdef HILL_BLEND
+// weiches Nachführen des Horizonts (Sky.stepHorizon): von der alten Form (aY0, aCol0, aHaze0) zur neuen, uMix 0 … 1;
+// bei 1 genau die neue Form, ohne Rundung durch mix
+attribute float aY0;
+attribute vec3 aCol0;
+attribute float aHaze0;
+uniform float uMix;
+#endif
 varying vec3 vColor;
 varying float vHaze;
 varying float vUp;
@@ -355,6 +363,13 @@ void main() {
   vColor = color;
   vHaze = aHaze;
   vec4 p = vec4(position, 1.0);
+  #ifdef HILL_BLEND
+    if (uMix < 1.0) {
+      vColor = mix(aCol0, color, uMix);
+      vHaze = mix(aHaze0, aHaze, uMix);
+      p.y = mix(aY0, position.y, uMix);
+    }
+  #endif
   #ifdef USE_INSTANCING
     p = instanceMatrix * p;
   #endif
@@ -654,6 +669,18 @@ export class Sky {
       vertexColors: true,
       fog: false,
     });
+    // Ketten und Ferndetails: dasselbe, dazu das Überblenden zwischen alter und neuer Form auf der Grafikkarte
+    // (stepHorizon). Früher rechnete die CPU jedes zweite Bild alle ~17.700 Punkte neu und lud sie hoch, rund 4 ms
+    // (Gemini-Prüfung O1, 02.12.2026); jetzt nur einmal je neuem Horizont (alle 2,5 km).
+    this.hillBlend = { s: 1, t: 0, moving: false, job: -1 };
+    this.hillBlendMat = new THREE.ShaderMaterial({
+      uniforms: { uFog: this.uniforms.uFog, uOvercast: this.uniforms.uOvercast, uMix: { value: 1 } },
+      vertexShader: HILL_VERT,
+      fragmentShader: HILL_FRAG,
+      vertexColors: true,
+      fog: false,
+      defines: { HILL_BLEND: '' },
+    });
     // Drei Ketten hintereinander: ferne blaue Berge, mittlere blaugrüne Höhen, nahe grüne Kuppen mit Wald. Ihre Höhen
     // kommen aus dem Horizont der Gegend (map/skyline.js, setSkyline); ohne ihn (Titel, keine Daten) aus erfundenen
     // Kuppen. Die erfundenen bleiben schwach dabei, damit auch ein flacher Horizont lebt.
@@ -713,6 +740,9 @@ export class Sky {
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(verts * 3), 3).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(verts * 3), 3).setUsage(THREE.DynamicDrawUsage));
     geo.setAttribute('aHaze', new THREE.BufferAttribute(new Float32Array(verts), 1));
+    geo.setAttribute('aY0', new THREE.BufferAttribute(new Float32Array(verts), 1).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aCol0', new THREE.BufferAttribute(new Float32Array(verts * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aHaze0', new THREE.BufferAttribute(new Float32Array(verts), 1).setUsage(THREE.DynamicDrawUsage));
     const idx = [];
     for (const L of this.hillLayers) {
       for (let k = 1; k < L.angles.length; k++) {
@@ -725,7 +755,7 @@ export class Sky {
     geo.setIndex(idx);
     this.ridgeGeo = geo;
     this.fillRidges();
-    const mesh = new THREE.Mesh(geo, this.hillMat);
+    const mesh = new THREE.Mesh(geo, this.hillBlendMat);
     mesh.frustumCulled = false;
     mesh.renderOrder = -12;
     group.add(mesh);
@@ -740,7 +770,11 @@ export class Sky {
       this.detBase[i] = P.getY(i) - this.nearHeight(a);
     }
     P.setUsage(THREE.DynamicDrawUsage);
-    const dm = new THREE.Mesh(det, this.hillMat);
+    // Farben und Dunst der Ferndetails ändern sich nie: die alte Form teilt sie (ein Puffer auf der Grafikkarte)
+    det.setAttribute('aY0', new THREE.BufferAttribute(new Float32Array(P.count), 1).setUsage(THREE.DynamicDrawUsage));
+    det.setAttribute('aCol0', det.attributes.color);
+    det.setAttribute('aHaze0', det.attributes.aHaze);
+    const dm = new THREE.Mesh(det, this.hillBlendMat);
     dm.frustumCulled = false;
     dm.renderOrder = -12;
     group.add(dm);
@@ -766,8 +800,8 @@ export class Sky {
     return this.horizon ? clamp((ringAt(this.horizon.cur.wood, a) - 0.22) / 0.3, 0, 1) : -1;
   }
 
-  /** Positionen, Farben und Dunst der drei Ketten aus den Höhen von layerH. */
-  fillRidges() {
+  /** Positionen, Farben und Dunst der drei Ketten (oder nur der Ketten li0 … li1 − 1) aus den Höhen von layerH. */
+  fillRidges(li0 = 0, li1 = this.hillLayers.length) {
     const geo = this.ridgeGeo;
     const P = geo.attributes.position.array;
     const C = geo.attributes.color.array;
@@ -777,10 +811,9 @@ export class Sky {
     const rock = [0.46, 0.47, 0.46];
     const snow = [0.93, 0.95, 0.98];
     const H = this.horizon;
-    // (läuft, während der Horizont nachgeführt wird, jedes zweite Bild für alle Punkte der Ketten: darum ohne neue
-    // Arrays und Funktionen je Punkt, ridgePoint schreibt – Gemini-Prüfauftrag 29.11.2026; dieselben Rechnungen in
-    // derselben Reihenfolge, also Bit für Bit dieselben Farben)
-    for (let li = 0; li < this.hillLayers.length; li++) {
+    // (ohne neue Arrays und Funktionen je Punkt, ridgePoint schreibt – Gemini-Prüfauftrag 29.11.2026; dieselben
+    // Rechnungen in derselben Reihenfolge, also Bit für Bit dieselben Farben)
+    for (let li = li0; li < li1; li++) {
       const L = this.hillLayers[li];
       let ci = 0;
       let v = L.v0;
@@ -872,45 +905,99 @@ export class Sky {
       }
       return;
     }
-    const to = { near: sk.near, mid: sk.mid, far: sk.far, wood: sk.wood, snow: sk.snow, rockN: sk.rockN, rockM: sk.rockM };
-    if (!this.horizon || snap || this.horizon.cur.near.length !== sk.near.length) {
-      const copy = {};
-      for (const k in to) copy[k] = Float32Array.from(to[k]);
-      this.horizon = { cur: copy, to, moving: true };
-      this.refreshHills();
-    } else {
-      this.horizon.to = to;
-      this.horizon.moving = true;
-    }
+    // cur: der Horizont, aus dem die Ketten gebaut sind (das Ziel; dorthin blendet stepHorizon)
+    const cur = {};
+    for (const k of ['near', 'mid', 'far', 'wood', 'snow', 'rockN', 'rockM']) cur[k] = Float32Array.from(sk[k]);
+    const first = !this.horizon || snap || this.horizon.cur.near.length !== sk.near.length;
+    this.horizon = { cur };
+    this.refreshHills(!first);
   }
 
-  /** Ketten und Ferndetails neu aus den Höhen (nach jeder Änderung des Horizonts). */
-  refreshHills() {
+  /**
+   * Ketten und Ferndetails neu aus den Höhen (nach jeder Änderung des Horizonts). blend: von dem, was gerade zu sehen
+   * ist, weich in die neue Form überblenden; die neue Form rechnet stepHorizon dann in Raten (eine Kette je Bild, gut
+   * 2 ms statt fast 6 ms am Stück), solange steht die alte. Sonst sofort.
+   */
+  refreshHills(blend = false) {
+    const B = this.hillBlend;
+    if (blend) {
+      this.holdHills();
+      B.t = 0;
+      B.s = 0;
+      B.moving = false;
+      B.job = 0;
+      this.mixHills();
+      return;
+    }
+    B.job = -1;
     this.fillRidges();
+    this.placeDetails();
+    B.t = 0;
+    B.s = 1;
+    B.moving = false;
+    this.mixHills();
+  }
+
+  /** Ferndetails und Windräder auf die (neue) nahe Kette setzen. */
+  placeDetails() {
     const P = this.detGeo.attributes.position;
     for (let i = 0; i < P.count; i++) P.setY(i, this.detBase[i] + this.nearHeight(this.detAng[i]));
     P.needsUpdate = true;
-    for (const r of this.rotorSpots) r.pos.y = this.nearHeight(r.a) - 2 + r.hub;
+    for (const r of this.rotorSpots) r.y1 = this.nearHeight(r.a) - 2 + r.hub;
   }
 
-  /** Den Horizont weich zum Ziel führen (je Bild; schreibt die Netze höchstens jedes zweite Bild neu). */
+  /** Die gerade sichtbare Form (Überblendung beim Stand s) als alte Form festhalten. */
+  holdHills() {
+    const s = this.hillBlend.s;
+    const mixTo = (from, to, stride = 1, off = 0) => {
+      const A = from.array;
+      const T = to.array;
+      if (s >= 1) for (let i = 0; i < A.length; i++) A[i] = T[i * stride + off];
+      else for (let i = 0; i < A.length; i++) A[i] += (T[i * stride + off] - A[i]) * s;
+      from.needsUpdate = true;
+    };
+    for (const geo of [this.ridgeGeo, this.detGeo]) mixTo(geo.attributes.aY0, geo.attributes.position, 3, 1);
+    // (Farben und Dunst der Ferndetails stehen fest, ihre alte Form teilt die Puffer)
+    mixTo(this.ridgeGeo.attributes.aCol0, this.ridgeGeo.attributes.color);
+    mixTo(this.ridgeGeo.attributes.aHaze0, this.ridgeGeo.attributes.aHaze);
+    for (const r of this.rotorSpots) r.y0 = r.pos.y;
+  }
+
+  /** Stand der Überblendung an die Grafikkarte und an die Rotoren der Windräder (die als Instanzen mitwandern). */
+  mixHills() {
+    const s = this.hillBlend.s;
+    this.hillBlendMat.uniforms.uMix.value = s;
+    for (const r of this.rotorSpots) r.pos.y = s >= 1 ? r.y1 : r.y0 + (r.y1 - r.y0) * s;
+  }
+
+  /**
+   * Den Horizont weich zum Ziel führen (je Bild): Die Ketten blenden von der alten in die neue Form, mit demselben
+   * Zeitverlauf wie früher das Nachführen der Höhen (Abstand fällt mit e^(−1,6 t), nach gut 4 s fertig). Die CPU
+   * rechnet dabei nichts mehr neu, nur der Stand s geht an die Grafikkarte.
+   */
   stepHorizon(dt) {
-    const H = this.horizon;
-    if (!H || !H.moving) return;
-    const k = 1 - Math.exp(-dt * 1.6);
-    let diff = 0;
-    for (const key in H.to) {
-      const c = H.cur[key];
-      const t = H.to[key];
-      for (let i = 0; i < c.length; i++) {
-        const d = t[i] - c[i];
-        c[i] += d * k;
-        if (Math.abs(d) > diff) diff = Math.abs(d);
+    const B = this.hillBlend;
+    if (B.job >= 0) {
+      // die neue Form in Raten: erst die Ketten, dann Ferndetails und Windräder, dann geht das Überblenden los
+      if (B.job < this.hillLayers.length) {
+        this.fillRidges(B.job, B.job + 1);
+        B.job++;
+        return;
       }
+      this.placeDetails();
+      B.job = -1;
+      B.moving = true;
+      return;
     }
-    if (diff < 2e-4) H.moving = false;
-    this.hillTick = (this.hillTick || 0) + 1;
-    if (!H.moving || this.hillTick % 2 === 0) this.refreshHills();
+    if (!B.moving) return;
+    B.t += dt;
+    B.s = 1 - Math.exp(-B.t * 1.6);
+    // Rest unter einem Tausendstel des Wegs: bei 330 m Höhenunterschied auf 1,8 km Entfernung weniger als ein Pixel
+    if (B.s > 0.999) {
+      B.s = 1;
+      B.moving = false;
+    }
+    this.mixHills();
   }
 
   /**
@@ -969,6 +1056,8 @@ export class Sky {
       a,
       hub,
       pos: new THREE.Vector3(Math.sin(a) * (R - 22), this.nearHeight(a) - 2 + hub, -Math.cos(a) * (R - 22)),
+      y0: this.nearHeight(a) - 2 + hub,
+      y1: this.nearHeight(a) - 2 + hub,
       yaw: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a),
       phase: i * 1.7,
       speed: 0.9 + (i % 3) * 0.12,
