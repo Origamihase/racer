@@ -299,3 +299,14 @@ export function terrain(b, xs, zs, hf, cf, kf = null, { closed = [] } = {}) {
 
 /** Weiche Flecken für Wald und Wiesen: Helligkeit um 1 (0,86 … 1,1). */
 export const mottle = (x, z) => 0.98 + 0.07 * Math.sin(x * 0.13 + z * 0.05) + 0.05 * Math.sin(z * 0.11 - x * 0.07);
+
+/** Weicher Übergang 0 … 1 zwischen a und c. */
+export const ss = (a, c, v) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (c - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** fn(Breite, Seite) auf den vier Seiten eines Körpers w × d um die Mitte (cx, cz); Wandebene z = 0 schaut nach außen. */
+export function around(b, cx, cz, w, d, fn, which = 'frkl') {
+  b.at(cx, 0, cz + d / 2, 0, () => b.sides(w, d, fn, which));
+}
