@@ -556,7 +556,7 @@ const OUTSIDE = { inside: false };
   ok(/\nlet drawn = false;/.test(main), 'main.js: vor dem ersten Bild ist nichts gezeichnet');
   // was die Prüfungen im Browser fragen (?debug): den Stand der gezeigten Ansicht
   ok(
-    main.includes('const q = auto.now;\n      return { inside: q === auto.inside, level: auto.level, mirrorEvery: mirrorEvery(), side: sideOn(), pixelRatio, trial: !!q.trial, wait: Math.max(0, q.wait) };'),
+    main.includes('const q = auto.now;\n      return { inside: q === auto.inside, level: auto.level, mirrorEvery: mirrorEvery(), side: sideOn(), pixelRatio: pixelRatio, trial: !!q.trial, wait: Math.max(0, q.wait) };'),
     'main.js: __MA.autoQuality nennt den Stand der gezeigten Ansicht',
   );
   console.log('20. main.js setzt Stufe und Schärfe um');

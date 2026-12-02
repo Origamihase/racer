@@ -77,6 +77,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     'src/data.js', 'src/game/game.js', 'src/game/akku.js', 'src/game/parts/spur-wetter.js',
     'src/game/parts/ziel.js', 'src/game/parts/ereignisse.js', 'src/game/parts/stream.js', 'src/ui/ui.js',
     'src/game/studio.js', 'src/ui/menus.js', 'src/ui/first-tips.js', 'src/ui/drive-hint.js', 'src/cockpit/screen.js', 'src/main.js',
+    'src/main/bild.js', 'src/main/mimik.js', 'src/main/tipps.js', 'src/main/fahrt.js', 'src/main/pruefstand.js',
     'src/scenes/start.js', 'src/scenes/stop.js', 'src/scenes/tv.js', 'src/world/xxl/charge.js', 'src/game/damage.js',
   ];
   for (const f of files) {

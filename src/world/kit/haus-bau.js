@@ -1,0 +1,817 @@
+// Stadt-Baukasten, Teil Häuser: das Haus selbst (house) mit Läden, Fachwerk, Giebeln, Balkonen und Stufen, dazu die
+// Bauteile besonderer Häuser (Bögen, Uhr, Fahne, Wetterhahn, Zwiebel, Kuppel), die auch die Wahrzeichen benutzen. Aus
+// town.js gelöst; dort stehen die Häuser des Baukastens. Dieselben Regeln wie dort (Kopf von town.js).
+import { PAL, CITY, mix, atlasAspect } from './citycore.js';
+
+export const WHITE = 0xffffff;
+export const R = 0.14; // Eckradius der Hauswände
+const MANSARD = 1.15; // so weit springt ein Mansarddach oben zurück
+export const DOORS = PAL.door;
+
+// Fernfassung: alles, was aus 150 m nur noch flimmern würde (Blumen, Stufen, Sprossen), fällt weg (b.lod > 0)
+
+
+/** Hängendes Ladenzeichen am schmiedeeisernen Ausleger: kleine Figur statt Schrift, liest sich beim Entlangfahren. */
+export function hangIcon(b, x, y, kind, side = 1) {
+  if (b.lod > 0) return;
+  const { F } = b;
+  const L = 0.95;
+  F.rod([x, y, 0], [x, y, L], 0.03, PAL.darkMetal);
+  F.rod([x, y - 0.42, 0], [x, y - 0.03, L * 0.62], 0.022, PAL.darkMetal);
+  F.ball(x, y, L, 0.05, PAL.darkMetal, { ws: 6, hs: 4 });
+  const z = L * 0.66;
+  const top = y - 0.12;
+  F.rod([x, y, z], [x, top, z], 0.015, PAL.darkMetal);
+  b.at(x, top, z, (side * Math.PI) / 2, () => icon3d(b, kind));
+}
+
+/** Kleine Figuren (rund 0,6 m), hängen an ihrem Ursprung nach unten und zeigen ihre Breitseite nach ±z. */
+export function icon3d(b, kind) {
+  const { F, G } = b;
+  switch (kind) {
+    case 'bell':
+      F.lathe(0, -0.5, 0, [[0.27, 0], [0.25, 0.06], [0.16, 0.2], [0.13, 0.36], [0.07, 0.46], [0, 0.5]], CITY.gold, { seg: 10, bottom: true });
+      F.ball(0, -0.53, 0, 0.07, CITY.woodDark, { ws: 6, hs: 4 });
+      break;
+    case 'cone':
+      F.cyl(0, -0.62, 0, 0.01, 0.15, 0.34, CITY.sandDark, { seg: 8 });
+      F.ball(0, -0.2, 0, 0.17, 0xf4a6c0, { ws: 8, hs: 5 });
+      F.ball(0, -0.02, 0, 0.13, PAL.wall[0], { ws: 8, hs: 5 });
+      break;
+    case 'cross':
+      G.box(0, -0.6, 0, 0.2, 0.6, 0.1, PAL.signGreen);
+      G.box(0, -0.4, 0, 0.6, 0.2, 0.1, PAL.signGreen);
+      break;
+    case 'book':
+      G.box(0, -0.58, 0, 0.5, 0.56, 0.12, PAL.door[2]);
+      G.box(0.03, -0.55, 0, 0.46, 0.5, 0.13, PAL.frame);
+      break;
+    case 'pig':
+      F.ball(0, -0.34, 0, 0.24, 0xf4a6c0, { ws: 9, hs: 6, sz: 0.8 });
+      F.cyl(0, -0.4, 0, 0.09, 0.09, 0.01, 0xf4a6c0, { seg: 6 });
+      b.xf([0.22, -0.36, 0], [0, 0, -Math.PI / 2], 1, () => F.cyl(0, 0, 0, 0.09, 0.08, 0.08, mix(0xf4a6c0, 0xe5483a, 0.3), { seg: 7 }));
+      for (const s of [-1, 1]) {
+        F.cyl(-0.1, -0.62, s * 0.1, 0.04, 0.05, 0.12, 0xf4a6c0, { seg: 5, bottom: true });
+        F.cyl(0.1, -0.62, s * 0.1, 0.04, 0.05, 0.12, 0xf4a6c0, { seg: 5, bottom: true });
+        F.cyl(0.1, -0.16, s * 0.1, 0.06, 0.01, 0.1, 0xf4a6c0, { seg: 4 });
+      }
+      break;
+    case 'cup':
+      F.lathe(0, -0.56, 0, [[0.12, 0], [0.2, 0.08], [0.24, 0.4], [0.2, 0.4], [0.16, 0.12]], PAL.frame, { seg: 10, bottom: true, top: false });
+      F.cyl(0, -0.3, 0, 0.19, 0.19, 0.01, CITY.woodDark, { seg: 10 });
+      b.xf([0.26, -0.34, 0], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.1, 0.03, PAL.frame, { seg: 8, tube: 5 }));
+      break;
+    case 'mic':
+      F.cyl(0, -0.66, 0, 0.045, 0.06, 0.36, CITY.ink, { seg: 7, bottom: true });
+      F.ball(0, -0.18, 0, 0.14, CITY.gold, { ws: 9, hs: 6 });
+      F.cyl(0, -0.31, 0, 0.07, 0.07, 0.04, CITY.gold, { seg: 7 });
+      break;
+    case 'spit':
+      F.lathe(0, -0.6, 0, [[0.08, 0], [0.2, 0.12], [0.16, 0.42], [0.06, 0.5]], 0xb8703c, { seg: 8, bottom: true });
+      F.cyl(0, -0.66, 0, 0.02, 0.02, 0.64, PAL.steel, { seg: 5 });
+      break;
+    case 'pole': {
+      const cols = [PAL.red, PAL.frame, PAL.signBlue, PAL.frame, PAL.red];
+      F.lathe(0, -0.62, 0, [[0.09, 0], [0.09, 0.12], [0.09, 0.24], [0.09, 0.36], [0.09, 0.48], [0.09, 0.6]], cols, { seg: 8, bottom: true });
+      break;
+    }
+    case 'flower':
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        F.ball(Math.sin(a) * 0.17, -0.34 + Math.cos(a) * 0.17, 0, 0.12, 0xf4a6c0, { ws: 7, hs: 4, sz: 0.5 });
+      }
+      F.ball(0, -0.34, 0, 0.1, PAL.signYellow, { ws: 7, hs: 4, sz: 0.7 });
+      break;
+    case 'heart': {
+      const pts = [];
+      for (let i = 0; i < 20; i++) {
+        const t = (i / 20) * Math.PI * 2;
+        pts.push([0.019 * 16 * Math.sin(t) ** 3, -0.33 + 0.019 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]);
+      }
+      G.extrude(pts, -0.05, 0.05, PAL.red, { crease: 0.3 });
+      break;
+    }
+    case 'cloud':
+      for (const [x, y, r] of [[-0.2, -0.36, 0.14], [0, -0.3, 0.19], [0.2, -0.36, 0.14]]) F.ball(x, y, 0, r, PAL.frame, { ws: 8, hs: 5, sz: 0.7 });
+      break;
+    case 'star': {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const r = i % 2 ? 0.14 : 0.32;
+        pts.push([Math.sin(a) * r, -0.36 + Math.cos(a) * r]);
+      }
+      G.extrude(pts, -0.05, 0.05, CITY.gold, { crease: 2 });
+      break;
+    }
+    case 'plug':
+      G.box(0, -0.6, 0, 0.36, 0.36, 0.14, PAL.signBlue);
+      for (const s of [-1, 1]) F.cyl(s * 0.09, -0.24, 0, 0.03, 0.03, 0.16, PAL.steel, { seg: 5 });
+      break;
+    case 'globe':
+      F.ball(0, -0.36, 0, 0.24, PAL.awning[1], { ws: 10, hs: 6 });
+      F.torus(0, -0.36, 0, 0.27, 0.025, CITY.gold, { seg: 14, tube: 4 });
+      break;
+    case 'pizza':
+      b.xf([0, -0.36, 0], [Math.PI / 2, 0, 0], 1, () => {
+        F.cyl(0, -0.03, 0, 0.3, 0.3, 0.06, CITY.sand, { seg: 12, bottom: true });
+        F.cyl(0, -0.035, 0, 0.25, 0.25, 0.07, PAL.red, { seg: 12, bottom: true });
+      });
+      break;
+    case 'bear':
+      F.ball(0, -0.36, 0, 0.22, CITY.wood, { ws: 9, hs: 6, sz: 0.8 });
+      for (const s of [-1, 1]) F.ball(s * 0.19, -0.16, 0, 0.09, CITY.wood, { ws: 6, hs: 4, sz: 0.7 });
+      F.ball(0, -0.4, 0.14, 0.09, CITY.sand, { ws: 6, hs: 4 });
+      break;
+    case 'carrot':
+      F.cyl(0, -0.66, 0, 0.01, 0.11, 0.46, PAL.orange, { seg: 7 });
+      F.ball(0, -0.14, 0, 0.1, CITY.leaf, { ws: 6, hs: 4, sy: 1.3 });
+      break;
+    default: // 'cone2': Leitkegel der Fahrschule
+      F.cyl(0, -0.6, 0, 0.17, 0.04, 0.5, PAL.orange, { seg: 8 });
+      F.cyl(0, -0.42, 0, 0.125, 0.09, 0.12, PAL.frame, { seg: 8, top: false });
+      F.box(0, -0.64, 0, 0.4, 0.04, 0.4, PAL.orange);
+  }
+}
+
+// Läden: Schild im Atlas, Farbe der Markise, Zeichen am Ausleger
+const SHOPS = {
+  bakery: { awn: 0, icon: 'bell' },
+  ice: { awn: 3, icon: 'cone' },
+  kiosk: { awn: 2, icon: 'heart' },
+  doner: { awn: 0, icon: 'spit' },
+  pharmacy: { awn: 2, icon: 'cross' },
+  books: { awn: 1, icon: 'book' },
+  bank: { awn: -1, icon: 'pig' },
+  flowers: { awn: 2, icon: 'flower' },
+  veg: { awn: 2, icon: 'carrot' },
+  cafe: { awn: 3, icon: 'cup' },
+  hair: { awn: -1, icon: 'pole' },
+  toys: { awn: 3, icon: 'bear' },
+  electro: { awn: -1, icon: 'plug' },
+  driving: { awn: -1, icon: 'cone2' },
+  pizza: { awn: 0, icon: 'pizza' },
+  travel: { awn: 1, icon: 'globe' },
+};
+
+/**
+ * Ladenfront über die ganze Hausbreite w (Wandebene z = 0): Sockel, Schaufenster, verglaste Tür, Schild, Markise.
+ * y0 = Oberkante des Haussockels. Gibt zurück, wie weit die Front nach vorn übersteht.
+ */
+function shopFront(b, w, key, y0, o = {}) {
+  const { G } = b;
+  const shop = SHOPS[key] || {};
+  const doorW = 1.0;
+  const m = 0.32;
+  const left = o.doorLeft;
+  const dx = (left ? -1 : 1) * (w / 2 - m - doorW / 2);
+  const wx0 = left ? dx + doorW / 2 + 0.3 : -w / 2 + m;
+  const wx1 = left ? w / 2 - m : dx - doorW / 2 - 0.3;
+  const wc = (wx0 + wx1) / 2;
+  const ww = wx1 - wx0;
+  const frame = o.frame ?? PAL.frame;
+  // Schaufenster mit Brüstung
+  G.box(wc, y0, 0.04, ww + 0.2, 0.42, 0.08, o.plinth ?? mix(PAL.stone, PAL.darkMetal, 0.25), { skip: 'kb' });
+  b.win(wc, y0 + 0.5, ww, 1.7, { cross: 0, frame, sill: false });
+  if (b.lod === 0 && ww > 2.4) G.rect(wc, y0 + 0.5, 0.04, 0.06, 1.7, frame);
+  b.door(dx, doorW, 2.2, o.door ?? DOORS[0], { y: y0, glass: true, frame, steps: y0 > 0.2 });
+  // Schild über der Front
+  const sw = Math.min(w - 0.5, 0.52 * atlasAspect(key));
+  const sy = y0 + 2.62;
+  b.board(0, sy, sw, key);
+  let over = 0.1;
+  if (shop.awn >= 0 && o.awning !== false) {
+    b.awning(wc, y0 + 2.5, ww + 0.3, 1.05, 0.42, PAL.awning[shop.awn]);
+    over = 1.1;
+  }
+  if (shop.icon && o.icon !== false) {
+    hangIcon(b, left ? w / 2 - 0.25 : -w / 2 + 0.25, y0 + 4.1, shop.icon, left ? -1 : 1);
+    over = Math.max(over, 1);
+  }
+  return over;
+}
+
+/** Fachwerk auf einer Wand der Breite w zwischen y0 und y1: Schwellen, Ständer, Riegel und Streben (flach, im Eimer G). */
+export function timber(b, w, y0, y1, cols, o = {}) {
+  const { G } = b;
+  const c = o.col ?? PAL.timber;
+  const t = 0.16;
+  const z = 0.012;
+  const x0 = -w / 2 + R * 0.4;
+  const x1 = w / 2 - R * 0.4;
+  const bar = (ax, ay, bx, by) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l = Math.hypot(dx, dy);
+    const nx = (-dy / l) * (t / 2);
+    const ny = (dx / l) * (t / 2);
+    G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c);
+  };
+  bar(x0, y0 + t / 2, x1, y0 + t / 2);
+  bar(x0, y1 - t / 2, x1, y1 - t / 2);
+  const n = cols * 2;
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + t / 2 + ((x1 - x0 - t) * i) / n;
+    if (i % 2 === 0 || b.lod === 0) bar(x, y0, x, y1);
+  }
+  if (b.lod === 0) {
+    const mid = y0 + (y1 - y0) * 0.36;
+    const cw = (x1 - x0 - t) / n;
+    for (let i = 0; i < n; i++) {
+      const xa = x0 + t / 2 + cw * i;
+      const window = o.wins ? o.wins(i) : i % 2 === 0;
+      if (!window) bar(xa, mid, xa + cw, mid);
+      // Streben in den äußeren Feldern
+      if (i === 0) bar(xa, y0 + t, xa + cw, y1 - t);
+      if (i === n - 1) bar(xa + cw, y0 + t, xa, y1 - t);
+    }
+  }
+}
+
+/** Fachwerk im Giebeldreieck (Fuß bei y0, Breite w, Höhe rh). */
+function timberGable(b, w, y0, rh, o = {}) {
+  const { G } = b;
+  const c = o.col ?? PAL.timber;
+  const t = 0.16;
+  const z = 0.012;
+  const hw = w / 2 - R * 0.4;
+  const bar = (ax, ay, bx, by) => {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l = Math.hypot(dx, dy);
+    const nx = (-dy / l) * (t / 2);
+    const ny = (dx / l) * (t / 2);
+    G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c);
+  };
+  const sl = rh / (w / 2);
+  bar(-hw, y0 + t / 2, hw, y0 + t / 2);
+  // Sparren parallel zur Dachkante, so weit darunter, dass sie ganz unter der Dachplatte liegen
+  const dy = 0.36 * Math.hypot(1, sl);
+  const xs = hw - (t * 0.5 + dy) / sl;
+  bar(-xs, y0 + t * 0.5, 0, y0 + rh - dy);
+  bar(xs, y0 + t * 0.5, 0, y0 + rh - dy);
+  const yk = y0 + rh * 0.5;
+  const xk = Math.max(0.2, (rh - dy - rh * 0.5) / sl);
+  bar(-xk, yk, xk, yk);
+  if (b.lod === 0) {
+    bar(0, yk, 0, y0 + rh - dy - t * 0.4);
+    for (const s of [-1, 1]) bar(s * hw * 0.52, y0, s * hw * 0.52, yk);
+  }
+}
+
+// --- Regionale Zutaten der Häuser -----------------------------------------------------------------------------
+
+/**
+ * Umriss eines Schaugiebels über der Traufe H (Breite w, Dach rh hoch), als Vieleck in der Wandebene. L ist die linke
+ * Hälfte von außen unten nach innen oben. Jeder Punkt liegt über der Dachfläche dahinter, so verdeckt der Giebel das
+ * Dach von vorn ganz. 'step' Treppengiebel (vier, fünf Stufen, oben ein Pfeiler), 'neck' Halsgiebel mit Schultern und
+ * Dreieck, 'bell' Glockengiebel mit runder Haube.
+ */
+function gableOutline(kind, w, H, rh) {
+  const hw = w / 2;
+  const L = [];
+  let mid = [];
+  if (kind === 'step') {
+    const n = w >= 7 ? 5 : 4;
+    const pw = Math.max(0.9, w * 0.15);
+    const s = (hw - pw / 2) / n;
+    // erste Stufe so hoch, dass ihre innere Ecke über dem Dach liegt; danach steigt jede Stufe steiler als das Dach
+    const e0 = 0.32 + (rh * s) / hw;
+    const sy = (rh + 0.6 - e0) / n;
+    L.push([-hw, H], [-hw, H + e0]);
+    for (let k = 1; k <= n; k++) L.push([-hw + k * s, H + e0 + (k - 1) * sy], [-hw + k * s, H + e0 + k * sy]);
+  } else {
+    const q = w * 0.21;
+    const h1 = 0.62 * rh + 0.7;
+    const yn = Math.max(H + h1 + 0.9, H + rh + 0.4);
+    L.push([-hw, H], [-hw, H + 0.35]);
+    for (let i = 1; i <= 6; i++) {
+      const t = i / 6;
+      if (kind === 'neck') L.push([-q - (hw - q) * Math.cos((t * Math.PI) / 2), H + 0.35 + (h1 - 0.35) * Math.sin((t * Math.PI) / 2)]);
+      else L.push([-hw + ((hw - q) * (1 - Math.cos(t * Math.PI))) / 2, H + 0.35 + (h1 - 0.35) * t]);
+    }
+    L.push([-q, yn]);
+    if (kind === 'neck') {
+      L.push([-q - 0.16, yn], [-q - 0.16, yn + 0.16]);
+      mid = [[0, yn + 0.16 + q * 0.7]];
+    } else {
+      for (let i = 1; i < 6; i++) {
+        const a = Math.PI - (i / 6) * Math.PI;
+        mid.push([Math.cos(a) * q, yn + Math.sin(a) * q * 0.85]);
+      }
+    }
+  }
+  return { L, pts: [...L, ...mid, ...L.map(([x, y]) => [-x, y]).reverse()] };
+}
+
+/** Halbe Breite des Giebels in der Höhe y (L: linke Randlinie, von unten nach oben). */
+function gableHalf(L, y) {
+  let x = -Infinity;
+  for (let i = 0; i + 1 < L.length; i++) {
+    const [x0, y0] = L[i];
+    const [x1, y1] = L[i + 1];
+    if (y < Math.min(y0, y1) || y > Math.max(y0, y1)) continue;
+    x = Math.max(x, y1 === y0 ? Math.max(x0, x1) : x0 + ((x1 - x0) * (y - y0)) / (y1 - y0));
+  }
+  return x === -Infinity ? 0 : -x;
+}
+
+/** Schaugiebel als Mauerscheibe (Tönung), mit Fensterreihen, Abdeckungen und Lastbalken. Gibt die Oberkante zurück. */
+function showGable(b, kind, w, H, rh, jet, gz, o) {
+  const { T, F } = b;
+  const near = b.lod === 0;
+  const { L, pts } = gableOutline(kind, w, H, rh);
+  T.extrude(pts, jet - gz, jet, o.wall ?? WHITE, { g: [0.94, 1.03], crease: 2 });
+  const top = Math.max(...pts.map((q) => q[1]));
+  // Fensterreihen im Giebel, nach oben weniger
+  const wh = 0.95;
+  for (let y = H + 0.45; y + wh < top - 0.55; y += wh + 0.5) {
+    const half = Math.min(gableHalf(L, y), gableHalf(L, y + wh / 2), gableHalf(L, y + wh)) - 0.32;
+    const n = Math.min(3, Math.floor((2 * half + 0.6) / 1.35));
+    if (n < 1) break;
+    b.at(0, 0, jet, 0, () => {
+      for (let i = 0; i < n; i++) b.win((i - (n - 1) / 2) * 1.35, y, 0.6, wh, { frame: o.frame, cross: 1, sill: false, fw: 0.07 });
+    });
+  }
+  const zc = jet - gz / 2;
+  if (kind === 'step') {
+    // helle Abdeckungen auf den Stufen und ein Spitzchen auf dem Pfeiler
+    if (near) {
+      for (let k = 1; k + 1 < L.length; k += 2) {
+        const [xa, y] = L[k];
+        const xb = L[k + 1][0];
+        for (const sgn of [-1, 1]) F.box(sgn * (xa + xb) / 2, y, zc, Math.abs(xb - xa) + 0.12, 0.1, gz + 0.12, o.cream);
+      }
+    }
+    const pw = Math.abs(L[L.length - 1][0]) * 2;
+    F.box(0, top, zc, pw + 0.14, 0.12, gz + 0.14, o.cream);
+    F.cyl(0, top + 0.12, zc, Math.min(0.45, pw * 0.4), 0.04, 0.6, o.cream, { seg: 4 });
+  } else if (near) {
+    // Gesims am Fuß der Haube
+    const yn = L[L.length - (kind === 'neck' ? 3 : 1)][1];
+    const q = Math.abs(L[L.length - (kind === 'neck' ? 3 : 1)][0]);
+    F.box(0, yn - 0.14, zc + 0.05, 2 * q + 0.3, 0.16, gz + 0.12, o.cream);
+  }
+  if (o.hoist && near) F.box(0, top - 0.95, jet + 0.5, 0.16, 0.16, 1.1, CITY.woodDark);
+  return top;
+}
+
+/** Französischer Balkon vor einem Fenster: Platte, Handlauf, Stäbe (yF = Fußboden des Geschosses). */
+function ironBalcony(b, x, yF, ww) {
+  const { F, G } = b;
+  const bw = ww + 0.5;
+  F.box(x, yF - 0.1, 0.27, bw, 0.12, 0.54, PAL.stone, { g: [0.85, 1] });
+  F.box(x, yF + 0.86, 0.51, bw, 0.05, 0.05, PAL.darkMetal);
+  if (b.lod > 0) return;
+  for (let i = 0; i <= 5; i++) G.rect(x - bw / 2 + 0.05 + (i * (bw - 0.1)) / 5, yF + 0.02, 0.53, 0.035, 0.84, PAL.darkMetal);
+  // Seiten wie die Front: Handlauf und Stäbe statt einer vollen Platte (las sich schräg als schwarzer Kasten)
+  for (const sgn of [-1, 1]) {
+    const sx = x + sgn * (bw / 2 - 0.02);
+    F.box(sx, yF + 0.86, 0.27, 0.04, 0.05, 0.5, PAL.darkMetal, { skip: 'k' });
+    for (const z of [0.13, 0.27, 0.41]) F.box(sx, yF + 0.02, z, 0.03, 0.84, 0.03, PAL.darkMetal, { skip: 'tb' });
+  }
+}
+
+/** Treppe zur erhöhten Haustür (Hochparterre) mit zwei Wangen. Gibt zurück, wie weit sie vor die Wand reicht. */
+function stoop(b, x, dw, base) {
+  const F = b.F;
+  const n = Math.max(2, Math.round(base / 0.19));
+  const run = 0.3;
+  for (let k = 0; k < n; k++) F.box(x, 0, (n - 1 - k + 0.5) * run, dw + 0.5, ((k + 1) * base) / n, run, PAL.stone, { skip: 'b' });
+  for (const sgn of [-1, 1]) F.box(x + sgn * (dw / 2 + 0.38), 0, (n * run) / 2, 0.22, base + 0.35, n * run, PAL.stone, { skip: 'b' });
+  return n * run + 0.1;
+}
+
+/** Holzbalkon über die ganze Front (Alpen): Boden, Brüstung mit Brettfugen, Konsolen, Blumenkasten. */
+function balcony(b, w, y, jet, o) {
+  const { F, G } = b;
+  const near = b.lod === 0;
+  const col = o.col ?? CITY.woodDark;
+  const bw = w - 0.5;
+  const bd = 1.1;
+  F.box(0, y - 0.16, jet + bd / 2, bw, 0.16, bd, col, { g: [0.8, 1] });
+  F.box(0, y, jet + bd - 0.05, bw, 0.95, 0.1, col, { g: [0.86, 1.04] });
+  for (const sgn of [-1, 1]) F.box(sgn * (bw / 2 - 0.05), y, jet + bd / 2, 0.1, 0.95, bd - 0.1, col);
+  if (near) {
+    const k = mix(col, CITY.ink, 0.3);
+    for (let x = -bw / 2 + 0.3; x < bw / 2 - 0.2; x += 0.3) G.rect(x, y + 0.08, jet + bd + 0.004, 0.07, 0.78, k);
+    const nk = Math.max(2, Math.round(bw / 2.4) + 1);
+    for (let i = 0; i < nk; i++) F.box(-bw / 2 + 0.5 + (i * (bw - 1)) / (nk - 1), y - 0.75, jet + 0.35, 0.14, 0.6, 0.7, col);
+  }
+  if (o.flowers) {
+    F.box(0, y + 0.95, jet + bd - 0.12, bw - 0.3, 0.2, 0.26, col);
+    const n = Math.max(2, Math.round((bw - 0.4) / (near ? 0.5 : 0.9)));
+    for (let i = 0; i < n; i++) F.ball(-bw / 2 + 0.35 + (i * (bw - 0.7)) / (n - 1), y + 1.18, jet + bd - 0.1, near ? 0.24 : 0.28, o.flowers[i % o.flowers.length], { ws: 5, hs: 3 });
+  }
+  return bd + 0.15;
+}
+
+/**
+ * Das Haus. p: w, d, floors, gh/fh (Geschosshöhen), base (Sockel), roof ('side' First längs der Straße, 'front'
+ * Giebel zur Straße, 'hip', 'flat'), rh (Firsthöhe), roofCol, style ('plaster', 'timber', 'brick', 'siding'),
+ * ground ('door', 'shop', 'garage'), shop (Schlüssel), cols (Fensterachsen), shutter, flowers, dormers, chimney,
+ * terrace (Reihenhaus: Seiten glatt), jetty (Obergeschoss kragt vor). Regionale Zutaten: gable (Schaugiebel 'step',
+ * 'neck', 'bell' vor einem Giebeldach zur Straße), lowerCol (Erdgeschoss in fester Farbe, darüber die Tönung),
+ * balcony ({ col, flowers }: Holzbalkon vor dem ersten Stock), bay (Erker neben der Tür, bayFloors hoch), parapet
+ * (Attika über dem Flachdach, cornice), balc ('iron': Balkönchen vor den Fenstern der Obergeschosse), eave (Vordach
+ * über dem Erdgeschoss), hoist (Lastbalken im Giebel), horse (gekreuzte Giebelbretter), stoop (Treppe zum Hochparterre).
+ * Gibt die Maße zurück.
+ */
+export function house(b, p) {
+  const { T, F, G } = b;
+  const near = b.lod === 0;
+  const { w, d } = p;
+  const floors = p.floors ?? 2;
+  const base = p.base ?? 0.3;
+  const shop = p.ground === 'shop';
+  const gh = p.gh ?? (shop ? 3.4 : 2.75);
+  const fh = p.fh ?? 2.6;
+  const H = base + gh + (floors - 1) * fh;
+  const roof = p.roof ?? 'side';
+  const jet = floors > 1 ? p.jetty ?? 0 : 0;
+  const dd = d + jet;
+  const zc = (jet - d) / 2;
+  const span = roof === 'front' ? w : dd;
+  const rh = roof === 'flat' ? 0 : p.rh ?? (roof === 'mansard' ? 2.5 : span * (roof === 'hip' ? 0.38 : 0.52));
+  const roofCol = p.roofCol ?? PAL.roof[0];
+  // roofTint: die Dachflächen kommen weiß in b.R und bekommen ihre Farbe beim Verschmelzen (Dachfarbe des Orts, sonst
+  // roofCol, das als info.roofCol mitgeht); rc/rp sind Farbe und Teil für die Dachflächen
+  const RT = !!p.roofTint;
+  const rc = RT ? 0xffffff : roofCol;
+  const rp = RT ? { part: b.R } : {};
+  const sideOver = p.terrace ? 0.03 : undefined;
+  const style = p.style ?? 'plaster';
+  const ww = p.winW ?? 1.0;
+  const wh = p.winH ?? 1.3;
+  const cols = p.cols ?? Math.max(2, Math.round(w / 2.4));
+  const colX = (i, n = cols, width = w) => -width / 2 + (width / n) * (i + 0.5);
+  const frame = p.frame ?? PAL.frame;
+  const WHITE = p.wall ?? 0xffffff;
+  const par = roof === 'flat' ? p.parapet ?? 0 : 0; // Attika: die Wand steigt über die oberste Fensterreihe
+  let over = 0.1;
+  let top = 0; // höchster Punkt eines Schaugiebels
+
+  // Sockel und Wandkörper
+  F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol ?? PAL.stone);
+  const wallKs = [0.9, 1, 1, 0.88];
+  const body = (y0, y1, depth, z) => T.rbox(0, y0, z, w, y1 - y0, depth, R, WHITE, {
+    prof: [[0, 0], [0, 0.5], [0, y1 - y0 - 0.5], [0, y1 - y0]], ks: wallKs, top: false,
+  });
+  if (jet > 0) {
+    body(base, base + gh, d, -d / 2);
+    T.rbox(0, base + gh, zc, w, H - base - gh, dd, R, WHITE, { prof: [[0, 0], [0, H - base - gh - 0.5], [0, H - base - gh]], ks: [0.94, 1, 0.88], top: false, bottom: true });
+    if (near) for (let i = 0; i <= cols; i++) F.box(-w / 2 + 0.2 + ((w - 0.4) * i) / cols, base + gh - 0.3, jet / 2, 0.16, 0.3, jet, PAL.timber, { skip: 'k' });
+  } else if (p.lowerCol !== undefined && floors > 1) {
+    // Erdgeschoss fest gefärbt (Putz, dunkles Holz), darüber die Tönung (Holz, Putz)
+    F.rbox(0, base, -d / 2, w, gh, d, R, p.lowerCol, { prof: [[0, 0], [0, gh]], ks: [0.9, 1], top: false });
+    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, WHITE, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.94, 1, 0.88], top: false });
+  } else body(base, H + par, d, -d / 2);
+
+  // Giebeldreiecke und Dach
+  if (roof === 'side') {
+    b.at(0, 0, zc, Math.PI / 2, () => T.extrude([[-dd / 2, H], [dd / 2, H], [0, H + rh]], -w / 2 + 0.01, w / 2 - 0.01, WHITE, { sides: false, g: [0.94, 1] }));
+    b.gable(0, H, zc, w, dd, rh, rc, { axis: 'x', og: sideOver, oe: p.oe, t: p.roofT, ...rp });
+  } else if (roof === 'front' && p.gable) {
+    // Schaugiebel: Mauerscheibe 0,45 m stark vor dem Dach, ragt über die Dachfläche; das Dach beginnt dahinter
+    const gz = 0.45;
+    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - gz, WHITE, { sides: false, g: [0.94, 1] });
+    const back = -d - (p.og ?? 0.3);
+    b.gable(0, H, (back + jet - gz) / 2, w, jet - gz - back, rh, rc, { axis: 'z', oe: sideOver ?? p.oe, og: 0, t: p.roofT, ...rp });
+    top = showGable(b, p.gable, w, H, rh, jet, gz, { wall: WHITE, frame, cream: p.band ?? CITY.sand, hoist: p.hoist });
+  } else if (roof === 'front') {
+    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - 0.01, WHITE, { sides: false, g: [0.94, 1] });
+    b.gable(0, H, zc, w, dd, rh, rc, { axis: 'z', oe: sideOver ?? p.oe, og: p.og, t: p.roofT, ...rp });
+    if (p.horse && near) {
+      // gekreuzte Giebelbretter (Pferdeköpfe) über dem First
+      const og = p.og ?? 0.3;
+      for (const sgn of [-1, 1]) b.xf([0, H + rh - 0.25, jet + og + 0.05], [0, 0, sgn * 0.5], 1, () => F.box(0, 0, 0, 0.16, 1.5, 0.12, CITY.woodDark ?? PAL.timber));
+    }
+  } else if (roof === 'hip') {
+    b.hip(0, H, zc, w, dd, rh, rc, { oe: p.oe, ...rp });
+  } else if (roof === 'mansard') {
+    // Mansarddach: steile Schürze zur Straße und nach hinten, oben flach
+    const so = sideOver ?? 0.25;
+    const RF = RT ? b.R : F;
+    b.at(0, 0, zc, Math.PI / 2, () => RF.extrude([[-dd / 2 - 0.3, H], [dd / 2 + 0.3, H], [dd / 2 - MANSARD, H + rh], [-dd / 2 + MANSARD, H + rh]], -w / 2 - so, w / 2 + so, rc, { g: [0.84, 1.04], crease: 2 }));
+    F.box(0, H - 0.16, zc, w + 2 * so, 0.2, dd + 0.76, p.cornice ?? PAL.frame);
+    RF.box(0, H + rh, zc, w + 2 * so, 0.1, dd - 2 * MANSARD + 0.3, mix(rc, CITY.ink, 0.3));
+  } else {
+    // Flachdach: dicke, leicht überstehende Platte mit runden Ecken; mit Attika ein Gesims an der Straßenseite
+    F.rbox(0, H + par, zc, w + 0.24, 0.26, dd + 0.24, R + 0.1, p.roofCol ?? PAL.concrete, { prof: [[0, 0], [0, 0.2], [0.06, 0.26]], ks: [0.8, 0.95, 1] });
+    if (par > 0) F.box(0, H + par - 0.34, jet + 0.14, w + 0.3, 0.34, 0.28, p.cornice ?? PAL.frame, { g: [0.86, 1.04] });
+  }
+
+  // Fachwerk
+  if (style === 'timber') {
+    for (let f = p.timberFrom === 0 ? 0 : 1; f < floors; f++) {
+      const ya = f === 0 ? base : base + gh + (f - 1) * fh;
+      const yb = f === 0 ? base + gh : ya + fh;
+      b.sides(w, d, (len, side) => {
+        const n = side === 'f' ? cols : Math.max(2, Math.round(len / 2.6));
+        b.at(0, 0, side === 'f' ? jet : 0, 0, () => timber(b, len, ya, yb, n, { wins: side === 'f' || side === 'k' ? undefined : (i) => i % 2 === 0 && !p.terrace }));
+      }, p.terrace ? 'f' : near ? 'frkl' : 'frl');
+    }
+    if (roof === 'front') b.at(0, 0, jet, 0, () => timberGable(b, w, H, rh));
+    else if (roof === 'side' && !p.terrace) {
+      b.sides(w, d, (len) => timberGable(b, len + jet, H, rh), 'rl');
+    }
+  }
+  // Holzverschalung: feine Schattenfugen und helle Eckbretter
+  if (style === 'siding' && near) {
+    for (let y = (p.lowerCol !== undefined ? base + gh : base) + 0.35; y < H - 0.1; y += 0.34) {
+      b.sides(w, d, (len) => T.rect(0, y, 0.008, len - 2 * R, 0.035, WHITE, { k: 0.84 }), p.terrace ? 'f' : 'frl');
+    }
+  }
+  if ((style === 'siding' || p.corners) && p.corners !== false) {
+    const cc = p.corners ?? frame;
+    b.sides(w, d, (len) => {
+      for (const s of [-1, 1]) G.rect(s * (len / 2 - 0.09 - R * 0.3), base, 0.012, 0.18, H - base, cc);
+    }, p.terrace ? 'f' : 'frl');
+  }
+  // Plattenbau: Fugen der Großtafeln, waagerecht in Höhe der Geschossdecken, senkrecht zwischen den Achsen
+  if (style === 'panel') {
+    for (let f = 1; f <= floors; f++) {
+      const y = f === floors ? H - 0.05 : base + gh + (f - 1) * fh - 0.03;
+      b.sides(w, d, (len) => T.rect(0, y, 0.008, len - 2 * R, 0.06, WHITE, { k: 0.78 }), p.terrace ? 'f' : 'frl');
+    }
+    if (near) {
+      b.at(0, 0, jet, 0, () => {
+        for (let i = 1; i < cols; i++) T.rect(-w / 2 + (w / cols) * i, base, 0.008, 0.05, H - base, WHITE, { k: 0.8 });
+      });
+    }
+  }
+  // Loggien (Plattenbau, Nachkriegsbau): eingelassene Balkone mit farbiger Brüstung an jeder zweiten Achse
+  if (p.loggia && floors > 1) {
+    for (let f = 1; f < floors; f++) {
+      const y = base + gh + (f - 1) * fh;
+      for (let i = p.loggiaFrom ?? 1; i < cols; i += 2) {
+        const x = colX(i);
+        const lw = Math.min(w / cols - 0.2, 2.4);
+        F.box(x, y - 0.06, jet + 0.42, lw, 0.12, 0.84, PAL.concrete, { skip: 'k' });
+        F.box(x, y + 0.06, jet + 0.8, lw, 0.9, 0.08, p.loggia[(i + f) % p.loggia.length], { skip: 'bk' });
+        if (near) for (const sgn of [-1, 1]) F.box(x + sgn * (lw / 2 - 0.04), y + 0.06, jet + 0.42, 0.08, 0.9, 0.76, PAL.concrete, { skip: 'b' });
+      }
+    }
+  }
+  // Backstein: helle Bänder in Höhe der Geschossdecken
+  if (style === 'brick') {
+    for (let f = 1; f < floors; f++) {
+      const y = base + gh + (f - 1) * fh - 0.12;
+      b.sides(w, d, (len) => G.rect(0, y, 0.012, len - R, 0.14, p.band ?? CITY.sand), p.terrace ? 'f' : 'frl');
+    }
+  }
+
+  // Straßenseite: Obergeschosse
+  const winOpt = (f, i) => ({
+    frame,
+    cross: p.cross ?? 2,
+    shutter: p.shutter,
+    flowers: p.flowers && near && (p.flowersAll || (i + f) % 2 === 0) ? p.flowers[(i + f) % p.flowers.length] : 0,
+    sillCol: p.sillCol,
+    // große Häuser: bündige Fenster (flacher Rahmen), sonst sprengen 50 Fenster das Dreiecksbudget
+    flat: !!p.flatWin,
+  });
+  const dcol = p.doorCol ?? (cols > 2 ? 1 : 0);
+  const bay = p.bay === undefined || shop ? -1 : p.bay === true ? (dcol + 1) % cols : p.bay;
+  const bayF = p.bayFloors ?? 1;
+  for (let f = 1; f < floors; f++) {
+    const y = base + gh + (f - 1) * fh + 0.82;
+    b.at(0, 0, jet, 0, () => {
+      for (let i = 0; i < cols; i++) {
+        if (i === bay && f < bayF) continue;
+        b.win(colX(i), y, ww, wh, winOpt(f, i));
+        if (p.balc === 'iron') ironBalcony(b, colX(i), y - 0.82, ww);
+      }
+    });
+  }
+  // Erdgeschoss
+  if (shop) {
+    over = Math.max(over, shopFront(b, w, p.shop, base, { doorLeft: p.doorLeft, door: p.door, frame, awning: p.awning, icon: p.icon }));
+  } else if (p.ground === 'garage') {
+    const gw = Math.min(2.6, w * 0.4);
+    const gx = w / 2 - 0.5 - gw / 2;
+    G.box(gx, base * 0.3, 0.03, gw + 0.2, 2.25, 0.06, frame, { skip: 'kb' });
+    for (let i = 0; i < 4; i++) G.rect(gx, base * 0.3 + 0.06 + i * 0.53, 0.065, gw, 0.49, p.door ?? DOORS[3], { g: [0.92, 1.03] });
+    b.door(-w / 2 + 1.1, 1.0, 2.1, p.door ?? DOORS[3], { y: base, steps: true, frame });
+    if (w > 8) b.win(-w / 2 + 3.0, base + 0.9, ww, wh, winOpt(0, 1));
+    over = 0.45;
+  } else {
+    const dc = dcol;
+    for (let i = 0; i < cols; i++) {
+      if (i === dc) b.door(colX(i), p.doorW ?? 1.05, 2.1, p.door ?? DOORS[0], { y: base, steps: !p.stoop, light: p.light, frame, glass: p.doorGlass });
+      else if (i !== bay) b.win(colX(i), base + 0.9, ww, wh, winOpt(0, i));
+    }
+    if (p.stoop && base > 0.4) over = Math.max(over, stoop(b, colX(dc), p.doorW ?? 1.05, base));
+    over = 0.45;
+    if (near && p.lamp !== false) {
+      // Laterne neben der Tür
+      const lx = colX(dc) + (p.doorW ?? 1.05) / 2 + 0.3;
+      F.box(lx, base + 1.95, 0.06, 0.07, 0.07, 0.12, PAL.darkMetal);
+      G.lathe(lx, base + 1.78, 0.13, [[0.05, 0], [0.09, 0.04], [0.09, 0.2], [0.02, 0.27]], [PAL.darkMetal, 0xffe9a8, PAL.darkMetal], { seg: 6, bottom: true });
+    }
+  }
+  // Laubengang vor dem Erdgeschoss (Bern, Thun, Innsbruck, Turin): Pfeiler zwischen den Achsen, Bögen darüber,
+  // dunkle Decke; der Gang liegt vor der Fassade, auf dem Vorplatz des zurückgesetzten Hauses (setback = Tiefe)
+  if (p.arcade && floors > 1) {
+    const ad = p.setback ?? 2.1;
+    const aw = w / cols;
+    const ah = gh - 0.15;
+    T.box(0, base + ah, ad / 2, w, gh - ah + 0.35, ad, WHITE, { skip: 'k', g: [0.9, 1] });
+    F.box(0, base + ah - 0.02, ad / 2, w - 0.1, 0.03, ad - 0.1, 0x6a645c, { skip: 't' });
+    for (let i = 0; i <= cols; i++) {
+      const x = -w / 2 + aw * i + (i === 0 ? 0.25 : i === cols ? -0.25 : 0);
+      T.box(x, 0, ad - 0.3, 0.5, base + ah, 0.6, WHITE, { skip: 'k', g: [0.86, 1] });
+      if (near && i < cols) {
+        // Bogen: zwei Zwickel unter dem Sturz
+        const xm = -w / 2 + aw * (i + 0.5);
+        for (const sgn of [-1, 1]) T.box(xm + sgn * (aw / 2 - 0.55), base + ah - 0.45, ad - 0.05, 0.7, 0.45, 0.1, WHITE, { skip: 'k' });
+      }
+    }
+    over = Math.max(over, ad + 0.05);
+  }
+  // Giebelfenster
+  if (roof === 'front' && rh > 2.6 && p.gableWin !== false && !p.gable) {
+    b.at(0, 0, jet, 0, () => {
+      if (p.gableWin === 'round') {
+        G.disc(0, H + rh * 0.36, 0.015, 0.42, mix(PAL.glass, PAL.glassDark, 0.3), { seg: near ? 14 : 8 });
+        if (near) b.xf([0, H + rh * 0.36, 0.03], [Math.PI / 2, 0, 0], 1, () => G.torus(0, 0, 0, 0.45, 0.05, frame, { seg: 14, tube: 4 }));
+      } else b.win(0, H + rh * 0.24, 0.8, 0.95, { frame, cross: 1, shutter: p.shutter, flowers: p.flowers && near ? p.flowers[0] : 0 });
+    });
+  }
+  // Seitenwände (freistehend): je Geschoss ein, zwei Fenster
+  if (!p.terrace && p.sideWin !== false) {
+    b.sides(w, d, (len, side) => {
+      const n = Math.max(1, Math.round(len / 4.2));
+      for (let f = 0; f < floors; f++) {
+        const y = (f === 0 ? base + 0.9 : base + gh + (f - 1) * fh + 0.82);
+        for (let i = 0; i < n; i++) {
+          if (f === 0 && shop && side === 'r' && i === 0) continue;
+          b.win(colX(i, n, len) + (side === 'r' ? -jet : jet) * 0, y, ww, wh, { frame, cross: p.cross ?? 2, shutter: p.shutter, flat: !near || !!p.flatWin });
+        }
+      }
+      if (roof === 'side' && rh > 2.6) b.win(0, H + rh * 0.22, 0.8, 0.95, { frame, cross: 1 });
+    }, 'rl');
+  }
+  // Gauben auf der Straßenseite (bei First längs der Straße und auf der Mansarde)
+  if ((roof === 'side' || roof === 'mansard') && p.dormers) {
+    const n = p.dormers;
+    const dw = 1.25;
+    const dh = 1.15;
+    const y0 = H + (roof === 'side' ? rh * 0.16 : 0.3);
+    const slope = roof === 'side' ? dd / 2 / rh : (MANSARD + 0.3) / rh;
+    const zf = zc + dd / 2 + (roof === 'side' ? 0 : 0.3) - (y0 - H) * slope - 0.12;
+    const run = (dh + 0.55) * slope + (roof === 'side' ? 0 : 0.3);
+    for (let i = 0; i < n; i++) {
+      const x = colX(i, n) * (n === 1 ? 0 : 0.92);
+      T.box(x, y0, zf - run / 2, dw, dh, run, WHITE, { skip: 'kb', k: 0.97 });
+      b.gable(x, y0 + dh, zf - run / 2, dw, run, 0.5, rc, { axis: 'z', oe: 0.14, og: 0.14, t: 0.12, ridge: false, ...rp });
+      T.extrude([[x - dw / 2, y0 + dh], [x + dw / 2, y0 + dh], [x, y0 + dh + 0.5]], zf - 0.02, zf, WHITE, { sides: false, caps: 'f' });
+      b.at(x, 0, zf, 0, () => b.win(0, y0 + 0.22, 0.75, 0.8, { frame, cross: 1, sill: false, fw: 0.07 }));
+    }
+  }
+  // Erker neben der Tür (über bayFloors Geschosse), mit kleinem Walmdach
+  if (bay >= 0) {
+    const bx = colX(bay);
+    const bw = Math.min(w / cols + 0.7, 2.7);
+    const bh = gh + (bayF - 1) * fh - 0.15;
+    T.box(bx, base, jet + 0.35, bw, bh, 0.7, WHITE, { skip: 'b', g: [0.92, 1] });
+    for (let f = 0; f < bayF; f++) {
+      const y = f === 0 ? base + 0.75 : base + gh + (f - 1) * fh + 0.82;
+      b.at(bx, 0, jet + 0.7, 0, () => b.win(0, y, bw - 0.75, wh + 0.2, winOpt(f, bay)));
+      if (near) for (const sgn of [-1, 1]) b.at(bx + sgn * bw / 2, 0, jet + 0.35, sgn * Math.PI / 2, () => G.rect(0, y + 0.1, 0.01, 0.34, wh, PAL.glass));
+    }
+    b.hip(bx, base + bh, jet + 0.42, bw, 0.84, 0.45, p.bayRoof ?? rc, { oe: 0.1, ...(p.bayRoof ? {} : rp) });
+    over = Math.max(over, 0.85);
+  }
+  // Holzbalkon vor dem ersten Stock (Alpen): Boden, Brüstung mit Brettern, Blumenkästen, Konsolen
+  if (p.balcony && floors > 1) over = Math.max(over, balcony(b, w, base + gh, jet, p.balcony));
+  // Vordach über dem Erdgeschoss (Japan)
+  if (p.eave) {
+    const y = base + gh + 0.05;
+    b.at(0, 0, jet, Math.PI / 2, () => F.extrude([[0, y], [0, y + 0.14], [-0.95, y - 0.24], [-0.95, y - 0.38]], -w / 2 - 0.12, w / 2 + 0.12, p.eave, { g: [0.86, 1.02], crease: 2 }));
+    over = Math.max(over, 1.0);
+  }
+  // Schornstein
+  if (p.chimney !== false && roof !== 'flat') {
+    const cx = (p.chimneyX ?? 0.24) * w;
+    if (roof === 'mansard') b.chimney(cx, H + rh, zc - 0.6, 1.3, p.chimneyCol);
+    else if (roof === 'side') b.chimney(cx, H + rh * 0.45, zc - dd * 0.16, rh * 0.55 + 0.75, p.chimneyCol);
+    else if (roof === 'front') b.chimney(w * 0.2, H + rh * 0.4, -d * 0.62, rh * 0.6 + 0.7, p.chimneyCol);
+    else b.chimney(cx * 0.6, H + rh * 0.5, zc - dd * 0.1, rh * 0.5 + 0.8, p.chimneyCol);
+  }
+  if (p.loggia && floors > 1) over = Math.max(over, 0.95);
+  return { w, d, h: Math.max(H + par + rh + (roof === 'flat' ? 0.26 : 0.9), top + 0.1), eaves: H, over, rh, ...(RT && roof !== 'flat' ? { roofCol } : {}) };
+}
+
+// --- Bauteile für besondere Häuser ---------------------------------------------------------------------------
+/** Umriss einer Bogenöffnung um x: Breite w, Fuß y0, Scheitelhöhe h; pointed = Spitzbogen. */
+export function arch(x, w, y0, h, n = 8, pointed = false) {
+  const r = w / 2;
+  const pts = [[x - r, y0], [x + r, y0]];
+  if (pointed) {
+    const yc = y0 + h - r * 1.6;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const a = t < 0.5 ? t * 2 : (1 - t) * 2; // 0 … 1 … 0 entlang der Bogenhälften
+      const ang = a * 0.93;
+      const px = (2 * r * Math.cos(ang) - r) * (t < 0.5 ? 1 : -1);
+      pts.push([x + px, yc + 2 * r * Math.sin(ang)]);
+    }
+  } else {
+    const yc = y0 + h - r;
+    for (let i = 0; i <= n; i++) {
+      const a = (i / n) * Math.PI;
+      pts.push([x + Math.cos(a) * r, yc + Math.sin(a) * r]);
+    }
+  }
+  return pts;
+}
+
+/** Bogenfenster in der Wandebene: Scheibe und Rahmenband (G). */
+export function archWin(b, x, y, w, h, o = {}) {
+  const { G } = b;
+  const fw = o.fw ?? 0.12;
+  const n = b.lod ? 6 : 10;
+  const inner = arch(x, w, y, h, n, o.pointed);
+  const outer = arch(x, w + 2 * fw, y - fw, h + 2 * fw, n, o.pointed);
+  G.extrude(inner, 0.014, 0.015, o.pane ?? mix(PAL.glass, PAL.glassDark, 0.45), { caps: 'f', sides: false, g: [1.15, 0.75] });
+  G.extrude(outer, 0, b.lod ? 0.02 : 0.07, o.frame ?? PAL.stone, { caps: 'f', holes: [inner], sides: !b.lod });
+  if (!b.lod && o.cross !== 0) {
+    G.rect(x, y, 0.03, 0.07, h - 0.05, o.frame ?? PAL.stone);
+    if (h > 2.2) G.rect(x, y + h * 0.45, 0.03, w, 0.07, o.frame ?? PAL.stone);
+  }
+}
+
+/** Turmuhr (Durchmesser 2r) in der Wandebene: helles Zifferblatt, goldener Ring, Zeiger auf zehn nach zehn. */
+export function clock(b, x, y, r) {
+  const { G } = b;
+  G.disc(x, y, 0.03, r, CITY.ivory, { seg: b.lod ? 10 : 20 });
+  if (b.lod) return;
+  b.xf([x, y, 0.03], [Math.PI / 2, 0, 0], 1, () => G.torus(0, 0, 0, r, r * 0.09, CITY.gold, { seg: 20, tube: 5 }));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const l = i % 3 === 0 ? 0.2 : 0.1;
+    const s = Math.sin(a);
+    const c = Math.cos(a);
+    const t = r * 0.035;
+    const r0 = r * (0.86 - l);
+    const r1 = r * 0.86;
+    G.quad([x + s * r0 - c * t, y + c * r0 + s * t, 0.04], [x + s * r0 + c * t, y + c * r0 - s * t, 0.04], [x + s * r1 + c * t, y + c * r1 - s * t, 0.04], [x + s * r1 - c * t, y + c * r1 + s * t, 0.04], CITY.ink);
+  }
+  const hand = (a, len, t) => {
+    const s = Math.sin(a);
+    const c = Math.cos(a);
+    G.quad([x - c * t, y + s * t, 0.05], [x + c * t, y - s * t, 0.05], [x + s * len + c * t * 0.5, y + c * len - s * t * 0.5, 0.05], [x + s * len - c * t * 0.5, y + c * len + s * t * 0.5, 0.05], CITY.ink);
+  };
+  hand(-Math.PI / 3, r * 0.5, r * 0.06);
+  hand(Math.PI / 3, r * 0.72, r * 0.045);
+  G.disc(x, y, 0.055, r * 0.08, CITY.gold, { seg: 8 });
+}
+
+/** Fahnenmast mit wehender Fahne (Streifen cols von oben nach unten). */
+// Fahnen nur in Pastell mit Weiß: festlich, ohne an Landesflaggen zu erinnern
+export const FLAG = { pink: [0xf4a6c0, PAL.frame], mint: [0x8fd3c2, PAL.frame], apricot: [0xf6c56b, PAL.frame], lilac: [0xc3a6e6, PAL.frame] };
+export function flag(b, x, y, z, h, cols, fw = 1.5) {
+  const { F } = b;
+  F.cyl(x, y, z, 0.05, 0.035, h, PAL.steel, { seg: 6 });
+  F.ball(x, y + h + 0.04, z, 0.07, CITY.gold, { ws: 6, hs: 4 });
+  if (b.lod > 1) return;
+  const fh = fw * 0.62;
+  const n = cols.length;
+  const seg = b.lod ? 2 : 4;
+  for (let j = 0; j < n; j++) {
+    const y1 = y + h - 0.1 - (fh * j) / n;
+    const y0 = y1 - fh / n;
+    for (let i = 0; i < seg; i++) {
+      const wave = (u) => Math.sin(u * 5.2) * 0.1 * u;
+      const u0 = i / seg;
+      const u1 = (i + 1) / seg;
+      const A = [x + 0.04 + u0 * fw, y0 - u0 * 0.08, z + wave(u0)];
+      const B = [x + 0.04 + u1 * fw, y0 - u1 * 0.08, z + wave(u1)];
+      const C = [x + 0.04 + u1 * fw, y1 - u1 * 0.08, z + wave(u1)];
+      const D = [x + 0.04 + u0 * fw, y1 - u0 * 0.08, z + wave(u0)];
+      F.quad(A, B, C, D, cols[j]);
+      F.quad(B, A, D, C, cols[j], { k: 0.85 });
+    }
+  }
+}
+
+/** Wetterhahn auf einer Kugel (Spitze von Kirchtürmen): steht im Ursprung auf der Höhe y. */
+export function weathercock(b, x, y, z) {
+  const { F, G } = b;
+  F.ball(x, y + 0.22, z, 0.22, CITY.gold, { ws: 8, hs: 5 });
+  F.cyl(x, y + 0.4, z, 0.03, 0.03, 0.75, CITY.ink, { seg: 5 });
+  if (b.lod) return;
+  const body = [[-0.42, 0.1], [-0.3, -0.06], [0.12, -0.1], [0.3, 0.06], [0.34, 0.3], [0.44, 0.3], [0.36, 0.42], [0.22, 0.4], [0.16, 0.2], [-0.1, 0.16], [-0.36, 0.42], [-0.46, 0.34]];
+  b.at(x, y + 1.2, z, 0, () => G.extrude(body, -0.02, 0.02, CITY.gold, { crease: 2 }));
+}
+
+/** Zwiebelhaube als Profil (Radius r, Höhe h). */
+export const onion = (r, h) => [[r * 0.9, 0], [r * 1.22, h * 0.14], [r * 1.3, h * 0.3], [r * 1.12, h * 0.46], [r * 0.7, h * 0.62], [r * 0.3, h * 0.76], [r * 0.1, h * 0.9], [0, h]];
+/** Kuppel als Profil. */
+export const dome = (r, h, n = 6) => Array.from({ length: n + 1 }, (_, i) => [Math.max(0, r * Math.cos((i / n) * Math.PI / 2)), h * Math.sin((i / n) * Math.PI / 2)]);
+
+/** Platz- oder Hofboden: flache Platte mit runder Kante (liegt 8 cm über dem Gelände, damit nichts flimmert). */
+export function slab(b, x, z, w, d, col, h = 0.08) {
+  b.F.rbox(x, 0, z, w, h, d, 0.3, col, { prof: [[0.04, 0], [0, 0.04], [0, h]], ks: [0.85, 0.9, 1], seg: 2 });
+}

@@ -1,0 +1,759 @@
+// Stadt-Baukasten, Teil Wahrzeichen: Kassel (Herkules), Dresden (Frauenkirche), Nürnberg (Kaiserburg), Bremen (Rathaus und Roland),
+// Dortmund (U), Erfurt (Domberg), Würzburg (Festung Marienberg), Heidelberg (Schloss), Mainz (Dom) und Wiesbaden (Kurhaus).
+// Aus landmarks.js gelöst; dieselben Regeln wie dort (Kopf von landmarks.js), angemeldet mit landmark()
+// (wahrzeichen-liste.js) in der Reihenfolge, in der landmarks.js die Teile lädt.
+import { CITY, mix } from './citycore.js';
+import { arch } from './town.js';
+import { TAU, chamfer, ngon, halfDisc, grow, loft, prism, spire, gridLines, terrain, mottle } from './wahrzeichen-formen.js';
+import { landmark } from './wahrzeichen-liste.js';
+import { OCT, flatArch } from './wahrzeichen-berlin-bis-hannover.js';
+
+// =============================================================================================================
+// Kassel: Herkules auf dem Oktogon mit Pyramide, die Kaskaden den Berg hinab (Bergpark Wilhelmshöhe)
+// =============================================================================================================
+const HERK = { tuff: 0x9e9584, tuffDark: 0x7f776a, copper: 0x7fae96, lawn: 0x8fbf6a, forest: 0x4f7f4a, forest2: 0x5f8f50, cascade: 0xb4ab98, water: 0x8cc8e0, foam: 0xf2f6f8 };
+
+/** Spielzeugfigur nach Art des Farnesischen Herkules: steht, stützt sich links auf die Keule (h = Gesamthöhe). */
+function heraclesFigure(b, x, y, z, h, col) {
+  const { F } = b;
+  const k = h / 8.3;
+  const near = !b.lod;
+  const seg = near ? 8 : 5;
+  b.xf([x, y, z], [0, 0, 0], k, () => {
+    // Beine leicht gegrätscht, Rumpf, Kopf, Arme; Keule unter der linken Achsel mit dem Fell darüber
+    F.cyl(-0.55, 0, 0, 0.42, 0.55, 3.6, col, { seg });
+    F.cyl(0.6, 0, 0.1, 0.42, 0.55, 3.6, col, { seg });
+    F.lathe(0, 3.4, 0, [[0.9, 0], [1.15, 1.0], [1.35, 2.4], [1.1, 3.2], [0.5, 3.5]], col, { seg, g: [0.9, 1.08] });
+    F.ball(0, 7.25, 0.05, 0.55, col, { ws: seg, hs: near ? 5 : 3 });
+    F.cyl(0, 6.7, 0, 0.32, 0.3, 0.3, col, { seg: 5 });
+    F.rod([1.3, 6.3, 0], [1.25, 4.2, -0.6], 0.3, col, { seg: 5 });
+    F.rod([-1.3, 6.3, 0], [-1.9, 5.3, 0.1], 0.3, col, { seg: 5 });
+    F.rod([-2.2, 0, 0.3], [-1.95, 5.4, 0.1], 0.32, col, { seg: 5, r1: 0.5 });
+    F.box(-2.0, 4.6, 0.1, 0.9, 1.3, 0.8, col);
+  });
+}
+
+landmark('herkules', { places: ['Kassel'], slot: 'skyline', far: true, title: 'Herkules' }, (b) => {
+  const { F, G, W } = b;
+  const near = !b.lod;
+  const K = HERK;
+  b.xf([0, 0, 0], [0, 0, 0], 0.55, () => {
+    // Berg: steigt von vorn (Neptunbecken) 200 m nach hinten um 60 m, oben das Plateau, dahinter und seitlich fällt er
+    // sanft ab; Wald mit weichen Flecken, Rasenschneise entlang der Kaskaden
+    const top = 60;
+    const ss = (a, b2, v) => {
+      const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
+      return t * t * (3 - 2 * t);
+    };
+    const hf = (x, z) => 0.05 + top * (0.15 * ss(15, 215, -z) + 0.85 * ss(15, 215, -z) ** 1.3) * (1 - ss(305, 345, -z)) * (1 - ss(70, 125, Math.abs(x)));
+    const cf = (x, z) => (Math.abs(x) < 14 && -z < 222 ? K.lawn : K.forest);
+    const xs = gridLines(-125, 125, near ? 20 : 10, [-14, 14, -8, 8]);
+    const zs = gridLines(0, -345, near ? 30 : 15, [-222]);
+    terrain(b, xs, zs, hf, cf, mottle);
+    // Kaskaden: Becken um Becken den Hang hinauf, das Wasser fällt über jede Stufe; unten das Neptunbecken
+    const steps = near ? 22 : 11;
+    let prev = 0.35;
+    for (let i = 0; i < steps; i++) {
+      const za = -22 - (i * 192) / steps;
+      const zb = -22 - ((i + 1) * 192) / steps;
+      const ya = hf(0, za);
+      const yt = hf(0, zb) + 0.3;
+      F.box(0, ya - 1.5, (za + zb) / 2, 12, yt - ya + 1.5, za - zb, K.cascade, { g: [0.85, 1.02] });
+      W.poolRect(0, yt + 0.12, (za + zb) / 2, 5.5, za - zb - 0.8, K.water, { rings: 0.15 });
+      G.quad([-2.75, prev, za + 0.06], [2.75, prev, za + 0.06], [2.75, yt + 0.14, za + 0.06], [-2.75, yt + 0.14, za + 0.06], K.foam, { g: [0.9, 1.05] });
+      prev = yt + 0.12;
+    }
+    W.pool(0, 0.18, -11, 11, K.water, { rings: 0.4 });
+    F.lathe(0, 0, -11, [[10.9, 0], [11.8, 0], [11.8, 0.6], [10.9, 0.6]], K.cascade, { seg: near ? 20 : 12, crease: 0.3, top: false });
+    // Oktogon (offenes Achteck, 70 m, 33 m hoch, Arkaden in drei Geschossen), Pyramide (26 m) an der Talseite,
+    // obenauf die Figur – das Bauwerk um 1,3 größer als der Berg, damit es von unten so mächtig wirkt wie echt
+    const oz = -262;
+    b.xf([0, hf(0, oz) - 0.6, oz], [0, 0, 0], 1.3, () => {
+      const R = 37.9;
+      F.lathe(0, 0, 0, [[R, 0], [R, 33], [R - 4, 33]], K.tuff, { seg: 8, a0: Math.PI / 8, crease: 0.5, g: [0.82, 1.02] });
+      F.lathe(0, 32, 0, [[R + 0.8, 0], [R + 0.8, 1.6]], K.tuffDark, { seg: 8, a0: Math.PI / 8, top: false });
+      const ap = R * OCT;
+      const side = 2 * R * Math.sin(Math.PI / 8);
+      for (let f = 0; f < 8; f++) {
+        const a = (f / 8) * TAU;
+        b.at(Math.sin(a) * ap, 0, Math.cos(a) * ap, a, () => {
+          const n = near ? 5 : 3;
+          for (const [y, h] of [[2, 8], [12.5, 7.5], [23, 7]]) {
+            for (let k = 0; k < n; k++) {
+              const x = -side / 2 + (side / n) * (k + 0.5);
+              G.extrude(arch(x, (side / n) * 0.55, y, h, near ? 6 : 4), 0.02, 0.04, 0x4d463d, { caps: 'f', sides: false });
+            }
+          }
+        });
+      }
+      const pz = 22;
+      F.box(0, 33, pz, 13, 4, 13, K.tuff, { g: [0.86, 1] });
+      F.lathe(0, 37, pz, [[7.4, 0], [1.6, 22]], K.tuff, { seg: 4, a0: Math.PI / 4, g: [0.84, 1.04] });
+      F.box(0, 59, pz, 2.6, 3, 2.6, K.tuffDark);
+      heraclesFigure(b, 0, 62, pz, 8.3, K.copper);
+    });
+  });
+  return { w: 137.5, d: 190, h: 86 };
+});
+
+// =============================================================================================================
+// Dresden: Frauenkirche (Bähr, 1726–1743, wiederaufgebaut 1994–2005) – die „Steinerne Glocke“
+// =============================================================================================================
+const FKD = { sand: 0xe0cfaf, light: 0xeee3cc, dark: 0x6f6556, mid: 0xa79a83, pane: 0x56606e, door: 0x5a4636, gold: 0xe4bb52 };
+
+landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'Frauenkirche' }, (b) => {
+  const { F, G } = b;
+  const near = !b.lod;
+  const D = FKD;
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  // Alte, dunkle Steine zwischen den hellen neuen: Wandfelder, die zufällig dunkler sind
+  const stone = () => {
+    const r = rnd();
+    return r < 0.2 ? D.dark : r < 0.36 ? D.mid : D.sand;
+  };
+  const H0 = 27; // Hauptgesims
+  b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
+    const zc = -24;
+    // Unterbau: Quadrat mit abgeschrägten Ecken (dort die Treppentürme), Felder zwischen Lisenen
+    const body = chamfer(42, 42, 9, 0, zc);
+    prism(F, body, 0, H0, D.sand, { g: [0.86, 1.02] });
+    prism(F, grow(chamfer(42, 42, 9, 0, zc), 0.6), H0 - 0.6, H0 + 0.6, D.light);
+    for (let s = 0; s < 4; s++) {
+      b.at(0, 0, zc, (s * Math.PI) / 2, () => b.at(0, 0, 21, 0, () => {
+        for (let k = -1; k <= 1; k++) {
+          for (const [y0, y1] of [[0.8, 13], [13, H0 - 0.8]]) {
+            const c = stone();
+            if (c !== D.sand) G.rect(k * 8, y0, 0.03, 7.2, y1 - y0, c);
+          }
+          flatArch(b, k * 8, 3.6, 3.0, 7.0, D.light, D.pane);
+          flatArch(b, k * 8, 15.2, 3.0, 8.4, D.light, D.pane);
+        }
+        for (const x of [-12, -4, 4, 12]) F.box(x, 0, 0.15, 0.9, H0 - 0.8, 0.3, D.light, { skip: 'b' });
+        if (s === 0) G.extrude(arch(0, 3.6, 0.2, 7.0, near ? 8 : 5), 0.04, 0.05, D.door, { caps: 'f', sides: false });
+      }));
+    }
+    // Treppentürme an den vier Schrägen: schlank, über dem Gesims frei, mit kleinen Hauben und Laternen
+    for (let s = 0; s < 4; s++) {
+      const a = Math.PI / 4 + (s * Math.PI) / 2;
+      const tx = Math.sin(a) * 25.2;
+      const tz = zc + Math.cos(a) * 25.2;
+      F.cyl(tx, 0, tz, 4.0, 3.8, H0 + 9, s % 2 ? D.sand : mix(D.sand, D.mid, 0.35), { seg: near ? 12 : 8, top: false, g: [0.86, 1.02] });
+      F.cyl(tx, H0 + 9, tz, 4.3, 4.3, 0.8, D.light, { seg: near ? 12 : 8 });
+      F.cyl(tx, H0 + 9.8, tz, 2.8, 2.6, 8.5, D.sand, { seg: near ? 10 : 6, top: false });
+      F.lathe(tx, H0 + 18.3, tz, [[3.2, 0], [3.0, 1.2], [2.0, 3.0], [0.8, 4.8], [0.35, 5.6]], D.sand, { seg: near ? 10 : 6 });
+      F.cyl(tx, H0 + 23.9, tz, 0.45, 0.35, 2.4, D.light, { seg: 5 });
+      F.ball(tx, H0 + 26.6, tz, 0.4, D.gold, { ws: 6, hs: 3 });
+      if (near) for (let k = 0; k < 3; k++) {
+        b.at(tx, 0, tz, a + (k - 1) * 0.6, () => b.at(0, 0, 3.95, 0, () => flatArch(b, 0, 6 + k * 8, 1.2, 2.8, null, D.pane)));
+      }
+    }
+    // Tambour und Glocke (unten stark gekehlt, oben gewölbt), alles aus Sandstein; dunkle Flecken am Fuß
+    const ds = near ? 24 : 12;
+    const y1 = H0 + 0.6;
+    F.cyl(0, y1, zc, 17.0, 17.0, 3.4, D.light, { seg: ds, top: false });
+    F.cyl(0, y1 + 3.4, zc, 13.6, 13.6, 7, D.sand, { seg: ds, top: false, g: [0.9, 1.02] });
+    if (near) {
+      for (let i = 0; i < 12; i++) {
+        const a = ((2 * i + 0.5) / 24) * TAU;
+        b.at(Math.sin(a) * 13.45, 0, zc + Math.cos(a) * 13.45, a, () => flatArch(b, 0, y1 + 4.2, 1.8, 4.2, D.light, D.pane, 0.2));
+      }
+    }
+    const yb = y1 + 10.4;
+    const bell = [[16.4, 0], [14.6, 1.0], [13.4, 2.6], [12.9, 5], [13.1, 8.5], [12.9, 12], [11.9, 16.5], [9.8, 20.6], [6.9, 24.2], [4.6, 26.4]];
+    F.lathe(0, yb, zc, bell, [D.mid, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand], { seg: ds, g: [0.86, 1.08] });
+    // Laterne: Säulenkranz, kleine Haube, Spitze, goldene Kugel und Kreuz
+    const ly = yb + 26.4;
+    F.cyl(0, ly, zc, 4.9, 4.9, 0.6, D.light, { seg: near ? 12 : 8 });
+    F.cyl(0, ly + 0.6, zc, 3.4, 3.4, 7.4, near ? D.pane : D.mid, { seg: near ? 12 : 8, top: false });
+    if (near) for (let i = 0; i < 8; i++) {
+      const a = ((i + 0.5) / 8) * TAU;
+      F.cyl(Math.sin(a) * 3.9, ly + 0.6, zc + Math.cos(a) * 3.9, 0.4, 0.36, 7.4, D.light, { seg: 6, top: false });
+    }
+    F.cyl(0, ly + 8, zc, 4.7, 4.7, 0.8, D.light, { seg: near ? 12 : 8 });
+    F.lathe(0, ly + 8.8, zc, [[4.0, 0], [3.6, 1.6], [2.4, 3.4], [1.0, 4.8], [0.6, 5.4], [0.5, 9.4], [0.25, 11.6]], D.sand, { seg: near ? 12 : 8 });
+    F.ball(0, ly + 12.6, zc, 0.85, D.gold, { ws: 8, hs: 5 });
+    F.box(0, ly + 13.2, zc, 0.24, 3.4, 0.24, D.gold);
+    F.box(0, ly + 15.3, zc, 1.5, 0.24, 0.24, D.gold);
+  });
+  return { w: 36, d: 37, h: 68 };
+});
+
+// =============================================================================================================
+// Nürnberg: Kaiserburg auf dem Sandsteinfelsen über der Altstadt (von Süden gesehen, Westen links)
+// =============================================================================================================
+export const NBG = { sand: 0xc98f74, sandLight: 0xdcae92, rock: 0xb87d63, rockDark: 0x9a6650, roof: 0xb8553c, roofDark: 0x95432f, pane: 0x4c4f5a, plaster: 0xeee3cf, beam: 0x6b4433 };
+
+/** Steildach-Haus auf der Burg: Kasten w × d um (x, z) ab y, Traufe eh, Satteldach rh längs x, Fenster nach vorn. */
+export function castleHouse(b, x, y, z, w, d, eh, rh, o = {}) {
+  const { F, G } = b;
+  const near = !b.lod;
+  F.box(x, y, z, w, eh, d, o.wall ?? NBG.sand, { g: [0.84, 1.03] });
+  b.gable(x, y + eh, z, w, d, rh, o.roof ?? NBG.roof, { axis: 'x', oe: 0.4, og: 0.3, ridge: near });
+  for (const s of [-1, 1]) b.at(x + s * (w / 2), 0, z, (s * Math.PI) / 2, () => F.extrude([[-d / 2, y + eh], [d / 2, y + eh], [0, y + eh + rh]], -0.3, 0, o.wall ?? NBG.sand));
+  b.at(x, 0, z + d / 2, 0, () => {
+    const n = Math.max(1, Math.floor(w / (o.step ?? 4.5)));
+    for (let r = 0; r < (o.rows ?? 2); r++) {
+      for (let i = 0; i < n; i++) G.rect(-w / 2 + (w / n) * (i + 0.5), y + 2.4 + r * 4.2, 0.03, 1.3, 2.0, NBG.pane);
+    }
+    // Dachgauben in Reihe
+    if (near && o.dormers) {
+      for (let i = 0; i < o.dormers; i++) {
+        const dx = -w / 2 + (w / o.dormers) * (i + 0.5);
+        const dy = y + eh + rh * 0.28;
+        const dz = -(d / 2) * 0.28 + 0.6;
+        F.box(dx, dy, dz - 0.6, 1.8, 1.6, 2.2, o.roof ?? NBG.roof);
+        G.rect(dx, dy + 0.3, dz + 0.52, 1.0, 1.0, NBG.pane);
+      }
+    }
+  });
+}
+
+/** Zinnen auf einer Mauerkrone von (x0, z) bis (x1, z) in Höhe y. */
+export function merlons(b, x0, x1, y, z, t, col) {
+  for (let x = x0 + 0.8; x < x1 - 0.4; x += 2.2) b.F.box(x, y, z, 1.1, 1.1, t, col);
+}
+
+landmark('kaiserburg', { places: ['Nürnberg'], slot: 'skyline', far: true, title: 'Kaiserburg' }, (b) => {
+  const { F, G } = b;
+  const near = !b.lod;
+  const C = NBG;
+  b.xf([0, 0, 0], [0, 0, 0], 0.72, () => {
+    // Felsen: unregelmäßiger Sandsteinsockel, unten breiter, mit Absatz
+    const base = [[-108, -4], [-60, -2], [-20, -8], [30, -4], [80, -6], [108, -14], [104, -58], [40, -64], [-40, -60], [-104, -52]];
+    const mid = base.map(([x, z]) => [x * 0.96, -33 + (z + 33) * 0.86]);
+    const topR = base.map(([x, z]) => [x * 0.93, -33 + (z + 33) * 0.74]);
+    loft(F, [[base, 0], [mid, 9], [topR, 19]], [C.rockDark, C.rock], { g: [0.78, 1.04] });
+    // Mauer an der Südkante mit Zinnen (nah)
+    const wz = -33 + (-6 + 33) * 0.74;
+    F.box(-10, 19, wz - 0.6, 180, 3.2, 1.2, C.sand, { g: [0.9, 1.02] });
+    if (near) merlons(b, -100, 80, 22.2, wz - 0.6, 1.2, C.sand);
+    // Westen: Palas mit hohem Dach, Heidenturm, Sinwellturm (rund, spitzer Helm)
+    castleHouse(b, -80, 19, -30, 34, 14, 13, 13, { dormers: 5, rows: 2 });
+    F.box(-56, 19, -26, 9, 22, 9, C.sand, { g: [0.86, 1.03] });
+    b.hip(-56, 41, -26, 9, 9, 8, C.roof, { oe: 0.4 });
+    b.at(-56, 0, -21.5, 0, () => { G.rect(0, 30, 0.03, 1.4, 2.6, C.pane); G.rect(0, 36, 0.03, 1.4, 2.4, C.pane); });
+    F.cyl(-36, 19, -34, 7.2, 6.6, 26, C.sandLight, { seg: near ? 14 : 8, top: false, g: [0.86, 1.04] });
+    F.cyl(-36, 45, -34, 7.4, 7.4, 1.0, C.sand, { seg: near ? 14 : 8 });
+    F.lathe(-36, 46, -34, [[7.0, 0], [5.2, 6], [2.2, 13], [0.3, 18]], C.roof, { seg: near ? 14 : 8, g: [0.86, 1.06] });
+    F.ball(-36, 64.4, -34, 0.6, CITY.gold, { ws: 6, hs: 3 });
+    if (near) for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * TAU + 0.4;
+      b.at(-36 + Math.sin(a) * 6.95, 0, -34 + Math.cos(a) * 6.95, a, () => G.rect(0, 38, 0.03, 1.0, 2.2, C.pane));
+    }
+    // Mitte: Burgamtmannshaus und kleinere Häuser
+    castleHouse(b, -12, 19, -28, 20, 12, 10, 9, { dormers: 3, rows: 2 });
+    castleHouse(b, 8, 19, -24, 12, 10, 8, 7, { rows: 1, wall: C.plaster });
+    // Fünfeckturm (fünfeckig, flaches Zeltdach)
+    const five = ngon(5, 6.2, Math.PI / 2, 0, 0, 24, -30);
+    prism(F, five, 19, 44, C.sand, { g: [0.86, 1.03] });
+    spire(F, grow(five, 0.5), 44, 50, C.roof, { ax: 24, az: -30 });
+    // Osten: Kaiserstallung (lang, sehr steiles Dach mit zwei Gaubenreihen) und Luginsland
+    castleHouse(b, 58, 19, -27, 46, 14, 12, 17, { dormers: 7, rows: 2, step: 4 });
+    if (near) b.at(58, 0, -20, 0, () => {
+      for (let i = 0; i < 6; i++) {
+        const dx = -18 + i * 7.2;
+        F.box(dx, 19 + 12 + 17 * 0.6, -3.6, 1.4, 1.3, 1.8, C.roof);
+        G.rect(dx, 19 + 12 + 17 * 0.6 + 0.25, -2.68, 0.8, 0.8, C.pane);
+      }
+    });
+    F.box(90, 19, -30, 10, 26, 10, C.sand, { g: [0.86, 1.03] });
+    F.box(90, 45, -30, 11, 1, 11, C.sandLight);
+    b.hip(90, 46, -30, 10, 10, 9, C.roof, { oe: 0.5 });
+    for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+      F.cyl(90 + sx * 5.2, 42, -30 + sz * 5.2, 1.1, 1.1, 4, C.sandLight, { seg: 6 });
+      F.lathe(90 + sx * 5.2, 46, -30 + sz * 5.2, [[1.3, 0], [0.1, 3.5]], C.roof, { seg: 6 });
+    }
+    b.at(90, 0, -25, 0, () => { G.rect(0, 30, 0.03, 1.4, 2.4, C.pane); G.rect(0, 37, 0.03, 1.4, 2.4, C.pane); });
+  });
+  return { w: 155.5, d: 46, h: 46.6 };
+});
+
+// =============================================================================================================
+// Bremen: Rathaus mit Renaissance-Schauseite, davor der Roland; die Stadtmusikanten nur angedeutet (Tierstapel)
+// =============================================================================================================
+const BRE = { stone: 0xd7cab2, light: 0xebe1cc, brick: 0x9c5a46, copper: 0x7da994, pane: 0x4d5a68, gold: 0xd9b257, roland: 0xcfc8b8, shield: 0x6c7480, bronze: 0x8a7350 };
+
+/** Volutengiebel in der Wandebene: Breite w, Fuß y0, Höhe h, k Stufen mit Schnecken, Fenster darin. */
+export function voluteGable(b, w, y0, h, k, col) {
+  const { F } = b;
+  const pts = [[-w / 2, y0]];
+  for (let i = 0; i < k; i++) {
+    const t0 = i / k;
+    const t1 = (i + 1) / k;
+    const x0 = (w / 2) * (1 - t0 * 0.82);
+    const x1 = (w / 2) * (1 - t1 * 0.82);
+    pts.push([-x0, y0 + h * t0 + h / k * 0.55], [-x1, y0 + h * t1]);
+  }
+  pts.push([0, y0 + h + 1.2]);
+  for (let i = pts.length - 2; i >= 1; i--) pts.push([-pts[i][0], pts[i][1]]);
+  pts.push([w / 2, y0]);
+  F.extrude(pts, -0.5, 0, col, { crease: 2 });
+  for (let i = 0; i < k; i++) {
+    const t = (i + 0.5) / k;
+    const x = (w / 2) * (1 - t * 0.82);
+    if (!b.lod) for (const s of [-1, 1]) F.ball(s * x * 0.98, y0 + h * ((i + 1) / k) - 0.3, 0.05, 0.42, col, { ws: 6, hs: 3 });
+  }
+  return pts;
+}
+
+/** Stehende Figur mit Schild und erhobenem Schwert (Roland), Höhe h, Fuß bei (x, y, z), Blick nach +z. */
+function rolandFigure(b, x, y, z, h, col, shield) {
+  const { F } = b;
+  const k = h / 5.5;
+  const seg = b.lod ? 5 : 8;
+  b.xf([x, y, z], [0, 0, 0], k, () => {
+    F.cyl(0, 0, 0, 0.75, 0.6, 2.5, col, { seg });
+    F.lathe(0, 2.4, 0, [[0.62, 0], [0.8, 1.1], [0.72, 2.0], [0.35, 2.3]], col, { seg });
+    F.ball(0, 4.95, 0.05, 0.42, col, { ws: seg, hs: 4 });
+    F.box(-0.55, 2.0, 0.55, 1.1, 1.9, 0.2, shield);
+    F.box(0.75, 1.0, 0.35, 0.1, 3.6, 0.1, 0x9aa1aa);
+    F.box(0.75, 3.7, 0.35, 0.6, 0.12, 0.12, 0x9aa1aa);
+  });
+}
+
+landmark('bremerRathaus', { places: ['Bremen'], slot: 'square', title: 'Rathaus und Roland' }, (b) => {
+  const { F, G } = b;
+  const near = !b.lod;
+  const C = BRE;
+  const zf = -12; // Schauseite des Rathauses; davor Roland und Tierstapel
+  // Halle: Backstein, steiles Kupferdach längs x
+  F.box(0, 0, zf - 8.5, 41.5, 15, 17, C.brick, { g: [0.84, 1.02] });
+  b.gable(0, 15, zf - 8.5, 41.5, 17, 10, C.copper, { axis: 'x', oe: 0.3, og: 0.3, ridge: near });
+  for (const s of [-1, 1]) b.at(s * 20.75, 0, zf - 8.5, (s * Math.PI) / 2, () => F.extrude([[-8.5, 15], [8.5, 15], [0, 25]], -0.3, 0, C.brick));
+  // Renaissance-Schauseite: Laube mit elf Bögen, Balustrade mit Figuren, hohe Fenster, drei Giebel
+  b.at(0, 0, zf, 0, () => {
+    F.box(0, 0, 1.5, 41.5, 6.2, 3.0, C.stone, { g: [0.88, 1.02] });
+    for (let i = 0; i < 11; i++) {
+      const x = -18.9 + i * 3.78;
+      G.extrude(arch(x, 2.6, 0, 5.0, near ? 8 : 5), 3.0, 3.02, 0x5b5248, { caps: 'f', sides: false });
+    }
+    F.box(0, 6.2, 1.6, 41.9, 0.6, 3.2, C.light);
+    if (near) for (let i = 0; i <= 11; i++) {
+      const x = -20.8 + i * 3.78;
+      F.cyl(x, 6.8, 2.9, 0.22, 0.2, 1.0, C.light, { seg: 5 });
+      F.ball(x, 8.1, 2.9, 0.26, C.light, { ws: 5, hs: 3 });
+    }
+    for (let i = 0; i < 10; i++) {
+      const x = -17 + i * 3.78;
+      if (Math.abs(x) < 5) continue;
+      G.rect(x, 8.0, 0.03, 2.2, 5.6, C.pane);
+      G.rect(x, 7.7, 0.02, 2.8, 6.3, C.light);
+    }
+    // Mittelrisalit mit großem Erkerfenster und hohem Volutengiebel
+    F.box(0, 6.8, 0.4, 10, 8.2, 0.8, C.stone);
+    G.rect(0, 7.6, 0.85, 7.6, 6.4, C.pane);
+    if (near) for (const x of [-2.5, 0, 2.5]) G.rect(x, 7.6, 0.87, 0.18, 6.4, C.light);
+    b.at(0, 0, 0.8, 0, () => voluteGable(b, 10, 15, 10, 4, C.stone));
+    G.rect(0, 16.5, 0.84, 3.2, 3.6, C.pane);
+    F.ball(0, 26.6, 0.3, 0.45, C.gold, { ws: 6, hs: 4 });
+    for (const s of [-1, 1]) {
+      b.at(s * 13.5, 0, 0.3, 0, () => {
+        F.box(0, 15, -0.25, 7, 0.5, 0.5, C.light);
+        voluteGable(b, 7, 15, 6.8, 3, C.stone);
+        G.rect(0, 16.2, 0.04, 2.0, 2.6, C.pane);
+      });
+    }
+  });
+  // Roland auf dem Platz (links vorn): Stufen, Sockel, Figur, Baldachin
+  const rx = -15;
+  const rz = -5;
+  F.lathe(rx, 0, rz, [[2.2, 0], [2.2, 0.3], [1.7, 0.3], [1.7, 0.6], [1.25, 0.6], [1.25, 1.6]], C.roland, { seg: 8, a0: Math.PI / 8, crease: 0.3 });
+  F.box(rx, 1.6, rz - 0.9, 1.2, 9.2, 0.7, C.roland, { g: [0.9, 1.05] });
+  rolandFigure(b, rx, 1.6, rz - 0.2, 5.5, C.roland, C.shield);
+  F.box(rx, 7.4, rz - 0.4, 1.9, 0.3, 1.6, C.roland);
+  F.lathe(rx, 7.7, rz - 0.4, [[1.1, 0], [0.7, 1.4], [0.15, 2.5]], C.copper, { seg: 4, a0: Math.PI / 4 });
+  // Tierstapel (Andeutung, keine Nachbildung): Esel, Hund, Katze, Hahn übereinander, warme Bronze
+  const mx = 17;
+  const mz = -5;
+  F.box(mx, 0, mz, 1.4, 0.5, 2.2, C.stone);
+  b.at(mx, 0.5, mz, 0, () => {
+    F.rbox(0, 0.9, 0, 0.8, 0.9, 1.8, 0.3, C.bronze, { seg: 2 });
+    for (const [x, z] of [[-0.25, 0.65], [0.25, 0.65], [-0.25, -0.65], [0.25, -0.65]]) F.cyl(x, 0, z, 0.1, 0.09, 0.95, C.bronze, { seg: 5 });
+    F.rod([0, 1.6, 0.8], [0, 2.3, 1.25], 0.2, C.bronze, { seg: 5 });
+    F.rbox(0, 2.15, 1.3, 0.34, 0.4, 0.7, 0.14, C.bronze, { seg: 2 });
+    for (const s of [-1, 1]) F.rod([s * 0.1, 2.5, 1.1], [s * 0.18, 3.0, 1.05], 0.05, C.bronze, { seg: 4 });
+    F.rbox(0, 1.8, -0.1, 0.55, 0.55, 1.0, 0.22, C.bronze, { seg: 2 });
+    F.ball(0, 2.5, 0.45, 0.25, C.bronze, { ws: 6, hs: 4 });
+    F.rbox(0, 2.35, -0.15, 0.4, 0.45, 0.6, 0.18, C.bronze, { seg: 2 });
+    F.ball(0, 2.95, 0.05, 0.2, C.bronze, { ws: 6, hs: 4 });
+    F.ball(0, 3.15, -0.15, 0.22, C.bronze, { ws: 6, hs: 4 });
+    F.cyl(0, 3.3, 0.0, 0.03, 0.14, 0.32, 0xb0503a, { seg: 5 });
+  });
+  return { w: 42, d: 29, h: 26.6 };
+});
+
+// =============================================================================================================
+// Dortmund: Dortmunder U (früheres Brauerei-Hochhaus mit dem goldenen U auf dem Dach)
+// =============================================================================================================
+const DOU = { wall: 0xd8d2c4, shade: 0xbcb4a3, strip: 0xe9e4d8, pane: 0x4c5868, gold: 0xf0c247, frame: 0x6d7076 };
+
+/** Ein U als flaches Profil in der Ebene z = 0, Breite w, Höhe h, Stärke t (Blick nach +z). */
+function letterU(b, w, h, t, col) {
+  const n = b.lod ? 4 : 8;
+  const r = w / 2;
+  const ri = r - t;
+  const out = [[-r, h], [-r + t, h]];
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI + (i / n) * Math.PI;
+    out.push([Math.cos(a) * ri, r + Math.sin(a) * ri]);
+  }
+  out.push([r - t, h], [r, h]);
+  for (let i = n; i >= 0; i--) {
+    const a = Math.PI + (i / n) * Math.PI;
+    out.push([Math.cos(a) * r, r + Math.sin(a) * r]);
+  }
+  b.G.extrude(out, -0.35, 0.35, col, { crease: 2 });
+}
+
+landmark('dortmunderU', { places: ['Dortmund'], slot: 'skyline', far: true, title: 'Dortmunder U' }, (b) => {
+  const { F, G } = b;
+  const C = DOU;
+  // Unterbau, Turm mit Lisenen und schmalen Fenstern, das U-Gerüst mit vier goldenen Us
+  F.box(0, 0, -20, 62, 24, 36, C.wall, { g: [0.84, 1.02] });
+  F.box(0, 23.4, -20, 62.8, 1.0, 36.8, C.strip);
+  const tz = -20;
+  F.box(0, 24, tz, 24, 38, 24, C.wall, { g: [0.88, 1.04] });
+  F.box(0, 61.4, tz, 24.8, 1.0, 24.8, C.strip);
+  b.at(0, 0, tz + 12, 0, () => b.sides(24, 24, (w) => {
+    for (let i = 0; i < 5; i++) {
+      const x = -w / 2 + 2.4 + i * ((w - 4.8) / 4);
+      F.box(x, 24, 0.15, 0.9, 37.4, 0.3, C.strip, { skip: 'b' });
+      if (i < 4) G.rect(x + (w - 4.8) / 8, 26, 0.32, 1.6, 33, C.pane);
+    }
+  }, 'frkl'));
+  b.at(0, 0, -2, 0, () => {
+    for (let i = 0; i < 12; i++) for (const y of [3, 9.5, 16]) G.rect(-27.5 + i * 5, y, 0.03, 2.4, 4.2, C.pane);
+  });
+  // Gerüst auf dem Dach
+  const fy = 62.4;
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) F.box(sx * 8.5, fy, tz + sz * 8.5, 0.5, 9.5, 0.5, C.frame);
+  for (const y of [fy + 0.2, fy + 9.2]) {
+    F.box(0, y, tz + 8.5, 17.5, 0.35, 0.35, C.frame);
+    F.box(0, y, tz - 8.5, 17.5, 0.35, 0.35, C.frame);
+    F.box(8.5, y, tz, 0.35, 0.35, 17.5, C.frame);
+    F.box(-8.5, y, tz, 0.35, 0.35, 17.5, C.frame);
+  }
+  for (let s = 0; s < 4; s++) b.at(0, fy + 0.6, tz, (s * Math.PI) / 2, () => b.at(0, 0, 8.9, 0, () => letterU(b, 7.4, 8.6, 1.8, C.gold)));
+  return { w: 62, d: 38, h: 71.6 };
+});
+
+// =============================================================================================================
+// Erfurt: Domberg – Dom St. Marien und Severikirche nebeneinander über den breiten Domstufen
+// =============================================================================================================
+const ERF = { stone: 0xcdbfa4, light: 0xdfd3bb, dark: 0xa89a80, slate: 0x5c6068, pane: 0x4b5664, step: 0xd6cbb6, grass: 0x88b062 };
+
+/** Gotischer Spitzhelm über quadratischem Turm (Mitte x, z, Seite s) ab y, Helmhöhe h, mit vier Ecktürmchen. */
+export function gothicSpire(b, x, z, s, y, h, col, o = {}) {
+  const { F } = b;
+  const oct = ngon(8, s * 0.62, Math.PI / 8, 0, 0, x, z);
+  spire(F, oct, y, y + h, col, { ax: x, az: z, g: [0.9, 1.08] });
+  if (!b.lod && o.pinnacles !== false) {
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const px = x + sx * s * 0.42;
+      const pz = z + sz * s * 0.42;
+      spire(F, chamfer(1.2, 1.2, 0, px, pz), y - 0.2, y + h * 0.22, col, { ax: px, az: pz });
+    }
+  }
+  F.ball(x, y + h + 0.3, z, 0.35, CITY.gold, { ws: 6, hs: 3 });
+}
+
+landmark('erfurterDomberg', { places: ['Erfurt'], slot: 'skyline', title: 'Dom und Severi' }, (b) => {
+  const { F, G } = b;
+  const near = !b.lod;
+  const C = ERF;
+  b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
+    // Berg: Plateau 16 m hoch, Böschungen grün, breite Treppe in der Mitte
+    loft(F, [[chamfer(132, 96, 10, 0, -50), 0], [chamfer(116, 78, 8, 0, -54), 16]], [C.grass], { g: [0.82, 1.02], capCol: C.step });
+    const stairs = near ? 16 : 6;
+    for (let i = 0; i < stairs; i++) {
+      const y = ((i + 1) * 16) / stairs;
+      const z = -2 - (i * 13) / stairs;
+      F.box(0, 0, z - 0.6, 46 - i * 0.6, y, 13 / stairs + 0.6, C.step, { g: [0.86, 1.02] });
+    }
+    // Dom (links): hoher Chor mit Spitzbogenfenstern, Langhaus, Mittelturm mit Spitzhelm zwischen zwei Seitentürmen
+    const dx = -26;
+    F.box(dx, 16, -46, 26, 22, 30, C.stone, { g: [0.84, 1.02] });
+    b.gable(dx, 38, -46, 26, 30, 10, C.slate, { axis: 'z', oe: 0.3, og: 0.2, ridge: near });
+    F.box(dx, 16, -24, 18, 26, 16, C.stone, { g: [0.84, 1.02] });
+    b.gable(dx, 42, -24, 18, 16, 8, C.slate, { axis: 'z', oe: 0.3, og: 0.3, ridge: near });
+    b.at(dx, 0, -16, 0, () => {
+      F.extrude([[-9, 42], [9, 42], [0, 50]], -0.4, 0, C.stone);
+      for (const x of [-5.6, 0, 5.6]) G.extrude(arch(x, 2.6, 22, 15, near ? 8 : 5, true), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
+    });
+    for (const s of [-1, 1]) {
+      b.at(dx + s * 13, 0, -46, (s * Math.PI) / 2, () => {
+        for (const z of [-10, -3.5, 3, 9.5]) G.extrude(arch(s * z, 2.4, 22, 12, near ? 8 : 5, true), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
+      });
+    }
+    const tz = -62;
+    F.box(dx, 16, tz, 10, 40, 10, C.light, { g: [0.86, 1.04] });
+    gothicSpire(b, dx, tz, 10, 56, 26, C.slate);
+    for (const s of [-1, 1]) {
+      F.box(dx + s * 10, 16, tz, 6.5, 32, 6.5, C.stone, { g: [0.86, 1.04] });
+      gothicSpire(b, dx + s * 10, tz, 6.5, 48, 15, C.slate, { pinnacles: false });
+    }
+    // Severikirche (rechts): Hallenkirche mit drei Spitztürmen über dem Westbau
+    const sx = 30;
+    F.box(sx, 16, -48, 30, 18, 32, C.stone, { g: [0.84, 1.02] });
+    b.hip(sx, 34, -48, 30, 32, 14, C.slate, { oe: 0.4 });
+    b.at(sx, 0, -32, 0, () => {
+      for (const x of [-9, -3, 3, 9]) G.extrude(arch(x, 2.8, 20, 11, near ? 8 : 5, true), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
+    });
+    F.box(sx, 16, -68, 26, 26, 9, C.stone, { g: [0.86, 1.04] });
+    for (const [x, h, s] of [[-8.5, 22, 5.6], [0, 30, 6.4], [8.5, 22, 5.6]]) {
+      F.box(sx + x, 42, -68, s, 6, s, C.light);
+      gothicSpire(b, sx + x, -68, s, 48, h, C.slate, { pinnacles: false });
+    }
+  });
+  return { w: 105.6, d: 80, h: 65.6 };
+});
+
+// =============================================================================================================
+// Würzburg: Festung Marienberg über dem Main, Weinberge am Hang
+// =============================================================================================================
+const WUE = { wall: 0xeee2c8, stone: 0xc9bb9e, roof: 0xb4553b, vine: 0x6f9a48, vine2: 0x8a7a4e, forest: 0x5a874c, copper: 0x7da48e, pane: 0x4f5866 };
+
+landmark('festungMarienberg', { places: ['Würzburg'], slot: 'skyline', far: true, title: 'Festung Marienberg' }, (b) => {
+  const { F, G } = b;
+  const near = !b.lod;
+  const C = WUE;
+  b.xf([0, 0, 0], [0, 0, 0], 0.62, () => {
+    // Berg mit Weinbergen (Streifen quer zum Hang), Wald an den Seiten und hinter der Festung, wo er wieder abfällt
+    const top = 62;
+    const ss = (a, b2, v) => {
+      const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
+      return t * t * (3 - 2 * t);
+    };
+    const hf = (x, z) => 0.05 + top * ss(6, 126, -z) * (1 - ss(232, 290, -z)) * (1 - ss(95, 150, Math.abs(x)));
+    const sw = near ? 6 : 12.6;
+    const cf = (x, z) => (Math.abs(x) > 88 || -z > 126 ? C.forest : Math.floor(-z / sw) % 2 ? C.vine : C.vine2);
+    const xs = gridLines(-150, 150, near ? 20 : 10, [-88, 88]);
+    const zs = [...gridLines(0, -126, Math.round(126 / sw)), ...gridLines(-126, -290, near ? 12 : 6)].filter((v, i, a) => a.indexOf(v) === i);
+    terrain(b, xs, zs, hf, cf, (x, z) => (Math.abs(x) > 88 || -z > 126 ? mottle(x, z) : 1));
+    const y0 = top - 0.5;
+    const zc = -175;
+    // Äußerer Ring: Bastionen und Mauern
+    loft(F, [[chamfer(132, 92, 14, 0, zc), y0 - 6], [chamfer(128, 88, 13, 0, zc), y0 + 6]], C.stone, { g: [0.8, 1.02] });
+    // Innere Burg: vier Flügel um den Hof, helle Wände, rote Dächer
+    const wing = (x, z, w, d, ax) => {
+      F.box(x, y0 + 6, z, w, 14, d, C.wall, { g: [0.86, 1.03] });
+      b.gable(x, y0 + 20, z, w, d, 7, C.roof, { axis: ax, oe: 0.3, og: 0.2, ridge: near });
+    };
+    wing(0, zc + 30, 90, 12, 'x');
+    wing(0, zc - 30, 90, 12, 'x');
+    wing(-39, zc, 12, 48, 'z');
+    wing(39, zc, 12, 48, 'z');
+    for (const s of [-1, 1]) b.at(s * 45, 0, zc + 30, (s * Math.PI) / 2, () => F.extrude([[-6, y0 + 20], [6, y0 + 20], [0, y0 + 27]], -0.3, 0, C.wall));
+    b.at(0, 0, zc + 36, 0, () => {
+      for (let i = 0; i < 16; i++) for (const y of [y0 + 9, y0 + 14.5]) G.rect(-40 + i * 5.33, y, 0.03, 1.5, 2.6, C.pane);
+    });
+    // Bergfried (rund, mit Haube) und die Marienkirche (Rundbau mit Kuppel) im Hof
+    F.cyl(-12, y0 + 6, zc + 4, 6.5, 6.2, 34, C.wall, { seg: near ? 14 : 8, top: false, g: [0.86, 1.04] });
+    F.cyl(-12, y0 + 40, zc + 4, 7.0, 7.0, 1.0, C.stone, { seg: near ? 14 : 8 });
+    F.lathe(-12, y0 + 41, zc + 4, [[6.4, 0], [6.2, 2.2], [4.6, 4.6], [2.0, 6.6], [0.9, 7.4], [0.9, 9.4], [0.2, 11.4]], C.copper, { seg: near ? 14 : 8, g: [0.88, 1.08] });
+    F.cyl(14, y0 + 6, zc - 2, 9, 9, 18, C.wall, { seg: near ? 16 : 10, top: false, g: [0.86, 1.04] });
+    F.lathe(14, y0 + 24, zc - 2, [[9.4, 0], [8.6, 3], [6.4, 6], [3.2, 8.2], [1.4, 9]], C.copper, { seg: near ? 16 : 10, g: [0.88, 1.08] });
+    F.cyl(14, y0 + 33, zc - 2, 1.4, 1.3, 3, C.wall, { seg: 6 });
+    F.lathe(14, y0 + 36, zc - 2, [[1.7, 0], [0.2, 3.5]], C.copper, { seg: 6 });
+  });
+  return { w: 186, d: 180, h: 70 };
+});
+
+// =============================================================================================================
+// Heidelberg: Schlossruine aus rotem Sandstein am Waldhang über der Altstadt
+// =============================================================================================================
+const HDB = { red: 0xb9644e, redDark: 0x94503f, redLight: 0xcd7c62, roof: 0x55545a, forest: 0x557f48, forest2: 0x648d50, lawn: 0x8ab565, hole: 0x5a3a33, pane: 0x4c5462 };
+
+/** Turmruine: runder Turm ohne Dach (Mauerring mit Innenseite) von y bis y + h, Radius r, Wand t. */
+function ruinTower(b, x, y, z, r, h, t, col, a0 = 0, a1 = TAU) {
+  const { F } = b;
+  const seg = b.lod ? 8 : 14;
+  const part = a1 - a0 < TAU - 1e-6;
+  F.lathe(x, y, z, [[r, 0], [r, h]], col, { seg, a0, a1, top: false, g: [0.84, 1.03] });
+  F.lathe(x, y, z, [[r - t, h], [r - t, 0]], HDB.redDark, { seg, a0, a1, top: false });
+  F.lathe(x, y + h, z, [[r, 0], [r - t, 0]], HDB.redLight, { seg, a0, a1, top: false });
+  if (part) {
+    for (const a of [a0, a1]) {
+      const s = Math.sin(a);
+      const c = Math.cos(a);
+      F.quad([x + s * (r - t), y, z + c * (r - t)], [x + s * r, y, z + c * r], [x + s * r, y + h, z + c * r], [x + s * (r - t), y + h, z + c * (r - t)], HDB.redDark);
+    }
+  }
+}
+
+landmark('heidelbergerSchloss', { places: ['Heidelberg'], slot: 'skyline', far: true, title: 'Schloss' }, (b) => {
+  const { F, G } = b;
+  const near = !b.lod;
+  const C = HDB;
+  b.xf([0, 0, 0], [0, 0, 0], 0.62, () => {
+    // Waldhang (Königstuhl): steigt zur Schlossterrasse (44 m), hinter dem Schloss weiter zum Kamm und fällt dahinter ab
+    const ss = (a, b2, v) => {
+      const t = Math.min(1, Math.max(0, (v - a) / (b2 - a)));
+      return t * t * (3 - 2 * t);
+    };
+    const side = (x) => 1 - ss(110, 160, Math.abs(x));
+    // eben auf 44 m zwischen 40 und 132 m Tiefe (die Terrasse), dahinter weiter hinauf zum Kamm bei 108 m
+    const hf = (x, z) => 0.05 + (44 * ss(4, 40, -z) + 64 * ss(132, 230, -z)) * (1 - ss(262, 320, -z)) * side(x);
+    const cf = (x, z, y) => (Math.abs(x) < 88 && -z > 38 && -z < 132 ? C.lawn : C.forest);
+    const xs = gridLines(-160, 160, near ? 22 : 11, [-88, 88]);
+    const zs = gridLines(0, -320, near ? 26 : 13, [-38, -132]);
+    terrain(b, xs, zs, hf, cf, (x, z) => (Math.abs(x) < 88 && -z > 38 && -z < 132 ? 1 : mottle(x, z)));
+    const y0 = 44;
+    // Mauer der Terrasse
+    F.box(0, y0 - 18, -44, 150, 18, 2.4, C.redDark, { g: [0.8, 1] });
+    // Friedrichsbau: Schaufassade mit zwei Zwerchgiebeln und Dach
+    F.box(-30, y0, -62, 34, 22, 16, C.red, { g: [0.84, 1.03] });
+    b.gable(-30, y0 + 22, -62, 34, 16, 11, C.roof, { axis: 'x', oe: 0.3, og: 0.3, ridge: near });
+    for (const s of [-1, 1]) b.at(-30 + s * 17, 0, -62, (s * Math.PI) / 2, () => F.extrude([[-8, y0 + 22], [8, y0 + 22], [0, y0 + 33]], -0.3, 0, C.red));
+    b.at(-30, 0, -54, 0, () => {
+      for (const x of [-8.5, 8.5]) b.at(x, 0, 0, 0, () => voluteGable(b, 9, y0 + 22, 9, 3, C.red));
+      for (let i = 0; i < 6; i++) for (const y of [y0 + 3, y0 + 9.5, y0 + 16]) G.rect(-14 + i * 5.6, y, 0.03, 2.2, 4.2, C.pane);
+    });
+    // Ottheinrichsbau: Fassade ohne Dach, Fensterlöcher, dahinter Himmel
+    b.at(6, 0, -60, 0, () => {
+      const holes = [];
+      for (let i = 0; i < 5; i++) for (const y of [y0 + 4, y0 + 11, y0 + 18]) holes.push(arch(-11 + i * 5.5, 2.4, y, 4.6, near ? 6 : 4));
+      F.extrude([[-14, y0], [14, y0], [14, y0 + 25], [-14, y0 + 25]], -1.4, 0, C.redLight, { holes, g: [0.86, 1.04] });
+    });
+    for (const s of [-1, 1]) F.box(6 + s * 13.3, y0, -68, 1.4, 21, 15, C.red, { g: [0.84, 1.02] });
+    // Glockenturm: unten viereckig, oben achteckig mit dunklem Helm
+    F.box(-56, y0, -66, 11, 30, 11, C.red, { g: [0.84, 1.03] });
+    prism(F, ngon(8, 5.4, Math.PI / 8, 0, 0, -56, -66), y0 + 30, y0 + 40, C.redLight);
+    F.lathe(-56, y0 + 40, -66, [[5.6, 0], [4.0, 3], [1.4, 6], [1.0, 8], [0.2, 11]], C.roof, { seg: 8, a0: Math.PI / 8 });
+    // Gesprengter Turm: halber Rundturm, das abgesprengte Stück liegt im Graben
+    ruinTower(b, 48, y0 - 16, -60, 10, 34, 3.2, C.red, -0.4 * Math.PI, 0.9 * Math.PI);
+    b.xf([56, y0 - 18, -46], [0.5, 0.3, 0.9], 1, () => F.box(0, 0, 0, 9, 7, 5, C.redDark, { g: [0.8, 1] }));
+    // Dicker Turm (ohne Dach) und Englischer Bau als Ruine
+    ruinTower(b, -74, y0 - 4, -52, 9, 26, 3.4, C.red);
+    b.at(28, 0, -66, 0, () => {
+      const holes = [];
+      for (let i = 0; i < 3; i++) for (const y of [y0 + 3, y0 + 10]) holes.push(arch(-6 + i * 6, 2.6, y, 4.8, near ? 6 : 4));
+      F.extrude([[-9, y0], [9, y0], [9, y0 + 17], [-9, y0 + 17]], -1.2, 0, C.red, { holes, g: [0.86, 1.04] });
+    });
+  });
+  return { w: 198, d: 198, h: 66 };
+});
+
+// =============================================================================================================
+// Mainz: Dom St. Martin – roter Sandstein, sechs Türme, der große Westturm mit gestufter Barockhaube
+// =============================================================================================================
+const MZ = { red: 0xb7644f, redLight: 0xc97a62, redDark: 0x985140, roof: 0x5e7569, roofDark: 0x4f6359, pane: 0x4d5462, gold: 0xe0b552 };
+
+/** Romanischer Rundturm (Treppenturm) mit Kegeldach: Mitte (x, z), Radius r, Schaft bis y1, Kegel ch hoch. */
+function stairTower(b, x, z, r, y1, ch, col, roof) {
+  const { F } = b;
+  const seg = b.lod ? 8 : 12;
+  F.cyl(x, 0, z, r, r * 0.96, y1, col, { seg, top: false, g: [0.86, 1.03] });
+  F.cyl(x, y1, z, r + 0.35, r + 0.35, 0.6, MZ.redLight, { seg });
+  F.lathe(x, y1 + 0.6, z, [[r + 0.25, 0], [0.12, ch]], roof, { seg });
+}
+
+landmark('mainzerDom', { places: ['Mainz'], slot: 'skyline', title: 'Dom St. Martin' }, (b) => {
+  const { F } = b;
+  const near = !b.lod;
+  const C = MZ;
+  b.xf([0, 0, 0], [0, 0, 0], 0.8, () => {
+    const zc = -25.5;
+    // Langhaus längs x: Seitenschiffe, Obergaden mit Satteldach, Rundbogenfenster
+    F.box(0, 0, zc, 62, 16, 40, C.red, { g: [0.84, 1.02] });
+    F.box(0, 15.4, zc, 62.6, 0.8, 40.6, C.redLight);
+    b.gable(0, 16, zc, 62, 40, 4, C.roof, { axis: 'x', oe: 0.3, og: 0, ridge: false });
+    F.box(0, 16, zc, 62, 14, 16, C.red, { g: [0.88, 1.03] });
+    b.gable(0, 30, zc, 62, 16, 9, C.roof, { axis: 'x', oe: 0.3, og: 0, ridge: near });
+    b.at(0, 0, zc + 20, 0, () => {
+      for (let i = 0; i < 9; i++) flatArch(b, -28 + i * 7, 5, 2.2, 6, C.redLight, C.pane, 0.25);
+    });
+    b.at(0, 0, zc + 8, 0, () => {
+      for (let i = 0; i < 9; i++) flatArch(b, -28 + i * 7, 20, 2.0, 5.5, C.redLight, C.pane, 0.25);
+    });
+    // Westen (links): Querhaus, Kleeblattchor, großer Vierungsturm mit gestufter Haube
+    const wx = -40;
+    F.box(wx, 0, zc, 16, 30, 50, C.red, { g: [0.84, 1.03] });
+    b.gable(wx, 30, zc, 16, 50, 8, C.roof, { axis: 'z', oe: 0.3, og: 0.3, ridge: near });
+    for (const s of [-1, 1]) b.at(wx, 0, zc + s * 25, s > 0 ? 0 : Math.PI, () => {
+      F.extrude([[-8, 30], [8, 30], [0, 38]], -0.3, 0, C.red);
+      flatArch(b, 0, 12, 4, 11, C.redLight, C.pane, 0.35);
+    });
+    prism(F, halfDisc(9, near ? 8 : 5, wx - 8, zc, 1).map(([x, z]) => [wx - 8 - (z - zc), x - (wx - 8) + zc]), 0, 26, C.red, { g: [0.84, 1.02] });
+    F.box(wx, 30, zc, 17, 16, 17, C.red, { g: [0.88, 1.04] });
+    F.box(wx, 45.6, zc, 18, 0.9, 18, C.redLight);
+    prism(F, ngon(8, 9.4, Math.PI / 8, 0, 0, wx, zc), 46.5, 56, C.redLight, { g: [0.9, 1.04] });
+    if (near) b.at(wx, 0, zc + 8.5, 0, () => b.sides(17, 17, () => { for (const x of [-4.5, 0, 4.5]) flatArch(b, x, 36, 2.2, 6.5, C.redLight, C.pane, 0.2); }));
+    F.lathe(wx, 56, zc, [[9.6, 0], [8.4, 2.4], [6.8, 3.4], [6.2, 5.4], [5.0, 7.2], [3.8, 7.6], [3.4, 9.6], [2.2, 11.4], [1.4, 12.2], [1.2, 15], [0.5, 20], [0.15, 24]], [C.roof, C.roof, C.roof, C.roofDark, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof, C.roof], { seg: 8, a0: Math.PI / 8, crease: 0.4, g: [0.88, 1.08] });
+    F.ball(wx, 80.4, zc, 0.6, C.gold, { ws: 6, hs: 4 });
+    // Osten (rechts): Apsis, achteckiger Vierungsturm mit Spitzhelm
+    const ex = 36;
+    F.box(ex, 0, zc, 12, 30, 34, C.red, { g: [0.84, 1.03] });
+    b.gable(ex, 30, zc, 12, 34, 7, C.roof, { axis: 'z', oe: 0.3, og: 0.3, ridge: near });
+    prism(F, ngon(8, 8.2, Math.PI / 8, 0, 0, ex, zc), 30, 46, C.red, { g: [0.88, 1.04] });
+    if (near) for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU;
+      b.at(ex + Math.sin(a) * 7.55, 0, zc + Math.cos(a) * 7.55, a, () => flatArch(b, 0, 38, 1.6, 4.4, C.redLight, C.pane, 0.2));
+    }
+    spire(F, ngon(8, 8.6, Math.PI / 8, 0, 0, ex, zc), 46, 62, C.roof, { ax: ex, az: zc, g: [0.88, 1.08] });
+    F.ball(ex, 62.4, zc, 0.5, C.gold, { ws: 6, hs: 3 });
+    prism(F, halfDisc(8, near ? 8 : 5, ex + 6, zc, 1).map(([x, z]) => [ex + 6 + (z - zc), -(x - (ex + 6)) + zc]), 0, 24, C.red, { g: [0.84, 1.02] });
+    // Vier Treppentürme an den Enden
+    for (const s of [-1, 1]) {
+      stairTower(b, wx + 9, zc + s * 18, 3.2, 40, 9, C.redLight, C.roof);
+      stairTower(b, ex + 6.5, zc + s * 14, 3.0, 36, 8, C.redLight, C.roof);
+    }
+  });
+  return { w: 92, d: 42, h: 65 };
+});
+
+// =============================================================================================================
+// Wiesbaden: Kurhaus – Säulenportikus mit Giebel, flache Kuppel, Flügel mit Bogenfenstern
+// =============================================================================================================
+const WI = { stone: 0xeee5d2, shade: 0xd9cdb5, column: 0xf6f1e6, copper: 0x7aa892, pane: 0x4d5868, door: 0x5a4a3c, gold: 0xdcb354 };
+
+landmark('kurhaus', { places: ['Wiesbaden'], slot: 'square', title: 'Kurhaus' }, (b) => {
+  const { F, G } = b;
+  const near = !b.lod;
+  const C = WI;
+  b.xf([0, 0, 0], [0, 0, 0], 0.62, () => {
+    const zf = -10;
+    // Freitreppe, Portikus mit sechs Säulen und Giebel
+    for (let i = 0; i < 5; i++) F.box(0, 0, zf + 8 - i * 1.0, 34 - i * 0.6, 0.35 * (i + 1), 1.1, C.shade, { skip: 'b' });
+    F.box(0, 1.75, zf + 3.5, 32, 0.6, 8, C.shade);
+    for (let i = 0; i < 6; i++) {
+      const x = -13.5 + i * 5.4;
+      F.cyl(x, 2.35, zf + 6.4, 1.15, 1.0, 15.2, C.column, { seg: near ? 12 : 6, top: false, g: [0.9, 1.04] });
+      F.box(x, 17.4, zf + 6.4, 2.8, 0.9, 2.8, C.column);
+    }
+    F.box(0, 18.3, zf + 3.6, 33, 2.4, 7.8, C.stone);
+    F.extrude([[-16.5, 20.7], [16.5, 20.7], [0, 27.4]], zf - 0.4, zf + 7.5, C.stone, { crease: 2 });
+    if (near) G.rect(0, 19.1, zf + 7.52, 22, 1.0, C.shade);
+    // Haupthaus hinter dem Portikus, Kuppel mit Laterne
+    F.box(0, 0, zf - 16, 44, 24, 32, C.stone, { g: [0.86, 1.02] });
+    F.box(0, 23.4, zf - 16, 44.8, 1.0, 32.8, C.shade);
+    b.at(0, 0, zf, 0, () => {
+      G.extrude(arch(0, 5.4, 2.35, 9.5, near ? 8 : 5), 0.02, 0.03, C.door, { caps: 'f', sides: false });
+      for (const x of [-10.8, 10.8]) G.extrude(arch(x, 4, 2.35, 8, near ? 8 : 5), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
+    });
+    F.cyl(0, 24.4, zf - 18, 11, 11, 4, C.stone, { seg: near ? 20 : 10, top: false });
+    F.lathe(0, 28.4, zf - 18, [[11.6, 0], [11.0, 2.2], [9.2, 4.6], [6.2, 6.8], [3.0, 8.0], [2.0, 8.3]], C.copper, { seg: near ? 20 : 10, g: [0.88, 1.08] });
+    F.cyl(0, 36.7, zf - 18, 1.8, 1.7, 2.4, C.column, { seg: 8 });
+    F.lathe(0, 39.1, zf - 18, [[2.2, 0], [1.4, 1.2], [0.2, 2.6]], C.copper, { seg: 8 });
+    F.ball(0, 41.9, zf - 18, 0.4, C.gold, { ws: 6, hs: 3 });
+    // Flügel mit Bogenfenstern und Balustrade, Eckpavillons
+    for (const s of [-1, 1]) {
+      F.box(s * 37, 0, zf - 12, 30, 16, 24, C.stone, { g: [0.86, 1.02] });
+      F.box(s * 37, 15.5, zf - 12, 30.6, 0.9, 24.6, C.shade);
+      if (near) for (let x = -13; x <= 13; x += 2.2) F.cyl(s * 37 + x, 16.4, zf + 0.1, 0.25, 0.22, 1.1, C.column, { seg: 5 });
+      F.box(s * 37, 17.5, zf + 0.1, 30, 0.3, 0.5, C.column);
+      F.box(s * 55, 0, zf - 13, 10, 19, 26, C.stone, { g: [0.86, 1.02] });
+      b.hip(s * 55, 19, zf - 13, 10, 26, 4, C.copper, { oe: 0.4 });
+      b.at(s * 37, 0, zf, 0, () => {
+        for (let i = 0; i < 5; i++) {
+          const x = -12 + i * 6;
+          G.extrude(arch(x, 3.4, 1.4, 7.6, near ? 8 : 5), 0.02, 0.03, C.pane, { caps: 'f', sides: false });
+          G.rect(x, 10.4, 0.03, 2.6, 3.6, C.pane);
+        }
+      });
+      b.at(s * 55, 0, zf, 0, () => { G.rect(0, 2, 0.03, 3, 6, C.pane); G.rect(0, 10.6, 0.03, 3, 5, C.pane); });
+    }
+  });
+  return { w: 74.4, d: 26, h: 26 };
+});

@@ -814,7 +814,9 @@ console.log('9. Ladezeit:');
   const kf = (css.match(/@keyframes loadcreep \{([\s\S]*?\} )\}/) || ['', ''])[1];
   const steps = [...kf.matchAll(/(\d+)% \{ transform: scaleX\(([\d.]+)\); \}/g)].map((m) => [+m[1], +m[2]]);
   ok(steps.length >= 6 && steps.length <= 12 && steps[0][0] === 0 && steps[steps.length - 1][0] === 100 && steps[steps.length - 1][1] === 0.9 && steps.every((q, i) => !i || (q[0] > steps[i - 1][0] && q[1] > steps[i - 1][1])), `style.css: Stufen der Ladeanzeige ${JSON.stringify(steps)}`);
-  const boot = main.slice(main.indexOf('function boot()'), main.indexOf('// Debug-Schnittstelle'));
+  // (das Vorab-Übersetzen steht in main/aufwaermen.js: an seiner Stelle in boot eingesetzt)
+  const warm = main.slice(main.indexOf('export function warmPrograms()'));
+  const boot = main.slice(main.indexOf('function boot()'), main.indexOf('// Debug-Schnittstelle')).replace('warmPrograms();', warm.slice(0, warm.indexOf('\n}\n')));
   const order = ["mark('ma:init')", 'xxlStart(true)', "mark('ma:world')", 'renderer.setRenderTarget(worldRT);', 'renderer.compile(scene, camera)', 'renderer.setRenderTarget(facecam.rt);', 'renderer.compile(facecam.scene, facecam.camera)', 'renderer.setRenderTarget(null);', 'renderer.compile(cockpit.scene, camera)', 'renderer.compile(compScene, compCam)', "mark('ma:compiled')", "state = 'title'", "mark('ma:frame')", 'setTimeout(prewarmVehicles, 300)'];
   let at = 0;
   const miss = order.filter((k) => {

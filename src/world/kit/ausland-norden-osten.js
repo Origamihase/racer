@@ -1,0 +1,667 @@
+// Stadt-Baukasten, Teil Wahrzeichen im Ausland: Kopenhagen, der Norden (Stockholm, Oslo, Helsinki, Polarkreis), Valletta, Dublin, Krakau, Prag, Brüssel,
+// Amman/Petra, Jerewan, Teneriffa und Kapstadt.
+// Aus abroad.js gelöst; dieselben Regeln wie dort. abroad.js ruft die Teile der Reihe nach auf und reicht die Werkzeuge
+// von landmarks.js (T) und die Helfer der Teile davor herein.
+import { PAL, CITY, mix, textPanel, fitFont } from './citycore.js';
+import { arch } from './town.js';
+import { ballTree } from './parts.js';
+import { TAU, ss, around } from './wahrzeichen-formen.js';
+
+/** Meldet die Stücke dieses Teils an (T: Werkzeuge und Helfer), gibt die Helfer zurück, die spätere Teile brauchen. */
+export function registerNordenOsten(T) {
+  const { landmark, loft, spire, chamfer, ngon, terrain, gridLines, mottle, dial, gothicSpire, pinnacle, lancet, palm, houseRow, waterFront, darkArch } = T;
+  // Kopenhagen: bunte Hafenhäuser am Kanal mit alten Holzschiffen
+  // ===========================================================================================================
+  const NYH = { water: 0x6fa9c2, bed: 0x4f8aa8, quay: 0xc2b8a8, wood: 0x9a7350, deck: 0xc49a6c, mast: 0xb08a5c, sail: 0xf2ece0, trim: 0xf4efe4, hulls: [0x3f6fa8, 0xb5443a, 0x3f7a5a, 0x4c5058] };
+  const NYH_ROW = [[7, 13, 0xf2c94a, 'x'], [6, 15.5, 0xe9894a, 'z'], [8, 12.5, 0x6f9fd0, 'x'], [5.5, 14, 0xd8574a, 'z'], [7.5, 16, 0xf6e7c8, 'x'], [6, 13.5, 0xf2b8a0, 'z'], [7, 15, 0x7fbfa0, 'x'], [6.5, 12, 0xf2c94a, 'z'], [8, 14.5, 0xb0b8c8, 'x']];
+  /** Altes Holzschiff längs x um (x, z), Wasserlinie bei y: runder Rumpf, Deck, ein oder zwei Masten mit gerefften Segeln. */
+  function woodBoat(b, x, y, z, len, hull, masts = 1) {
+    const { F } = b;
+    const near = !b.lod;
+    const C = NYH;
+    const sx = len / 2.6;
+    F.lathe(x, y - 0.5, z, [[0.25, 0], [1.0, 0.5], [1.3, 1.35], [1.14, 1.45], [1.1, 1.25]], [hull, hull, C.trim, C.wood, C.deck], { seg: near ? 14 : 8, sx });
+    if (near) F.box(x - len * 0.18, y + 0.75, z, len * 0.22, 0.7, 1.2, C.wood);
+    for (let m = 0; m < masts; m++) {
+      const mx = x + (masts === 1 ? 0.1 : (m - 0.5) * len * 0.38);
+      const mh = 8.5 - m * 1.5;
+      F.cyl(mx, y + 0.75, z, 0.13, 0.07, mh, C.mast, { seg: 5 });
+      F.rod([mx, y + 2.4, z], [mx + len * 0.3, y + 2.0, z], 0.07, C.mast, { seg: 4 });
+      F.rod([mx, y + 2.6, z], [mx + len * 0.28, y + 2.25, z], 0.18, C.sail, { seg: 5 });
+      if (near) F.rod([mx, y + 0.75 + mh, z], [x + len * 0.48, y + 1.0, z], 0.035, C.mast, { seg: 3 });
+    }
+  }
+  landmark('nyhavn', { places: ['Kopenhagen', 'Hirtshals', 'Halsskov'], slot: 'square', title: 'Bunte Hafenhäuser' }, (b) => {
+    const { F } = b;
+    const C = NYH;
+    waterFront(b, 64, -20, C);
+    F.box(0, -1.2, -27, 64, 2.4, 14, C.quay, { skip: 'b' });
+    houseRow(b, -30.75, -24, NYH_ROW, { y: 1.2, d: 10, fh: 3.1 });
+    woodBoat(b, -18, 0.3, -9, 11, C.hulls[0], 2);
+    woodBoat(b, 2, 0.3, -15.5, 9, C.hulls[1], 1);
+    woodBoat(b, 19, 0.3, -9.5, 10, C.hulls[2], 1);
+    return { w: 64, d: 34, h: 23 };
+  });
+  // ===========================================================================================================
+  // Norden: Stockholm (Rathaus mit drei Kronen), Oslo (Oper), Helsinki (weiße Kathedrale), Polarkreis
+  // ===========================================================================================================
+  const STO = { brick: 0xb05a40, brickDark: 0x93492f, brickLight: 0xc77a5c, copper: 0x7fb39c, copperDark: 0x5f9a86, gold: 0xe6c25a, water: 0x6fa9c2, bed: 0x4f8aa8, quay: 0xc9bfae, pane: 0x4c5562, dark: 0x5a4038, lawn: 0x8fbf63 };
+  /** Krone aus Gold (Reif mit fünf Zacken) um (x, y, z), Radius r. */
+  function crown(b, x, y, z, r) {
+    const { G } = b;
+    G.lathe(x, y, z, [[r, 0], [r * 1.12, r * 0.55]], STO.gold, { seg: 8, top: false, bottom: true });
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU;
+      G.cyl(x + Math.sin(a) * r * 1.05, y + r * 0.5, z + Math.cos(a) * r * 1.05, r * 0.16, 0.02, r * 0.55, STO.gold, { seg: 4 });
+    }
+  }
+  landmark('stadshuset', { places: ['Stockholm'], slot: 'skyline', title: 'Rathaus mit drei Kronen' }, (b) => {
+    const { F, G } = b;
+    const near = !b.lod;
+    const C = STO;
+    waterFront(b, 100, -24, C);
+    F.box(0, -1.2, -55, 100, 2.6, 62, C.quay, { skip: 'b' });
+    const y0 = 1.4;
+    // langer Ziegelbau mit Kupferdach, unten zum Wasser eine Bogenhalle
+    F.box(-10, y0, -52, 60, 20, 34, C.brick, { g: [0.86, 1.04], skip: 'tb' });
+    b.hip(-10, y0 + 20, -52, 60, 34, 7, C.copper, { oe: 0.5 });
+    b.at(-10, 0, -35, 0, () => {
+      for (let i = 0; i < 9; i++) darkArch(b, -26 + i * 6.5, y0, 3.4, 5.2, C.dark);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) {
+        const x = -27.3 + i * 4.2;
+        if (near) G.rect(x, y0 + 8.2 + r * 5.6, 0.02, 1.5, 3.3, C.brickLight);
+        darkArch(b, x, y0 + 8.4 + r * 5.6, 1.1, 2.9, C.pane);
+      }
+    });
+    // Turm an der Ecke: Ziegelschaft, Glockenstube, Kupferhaube, Spitze mit drei goldenen Kronen
+    const tx = 28;
+    const tz = -42;
+    loft(F, [[chamfer(13, 13, 0, tx, tz), y0], [chamfer(12, 12, 0, tx, tz), y0 + 62]], C.brick, { g: [0.84, 1.04], top: false });
+    F.box(tx, y0 + 62, tz, 13, 1.2, 13, C.brickLight);
+    F.box(tx, y0 + 63.2, tz, 11, 7, 11, C.brick, { skip: 'b' });
+    around(b, tx, tz, 11, 11, () => {
+      for (const x of [-3, 0, 3]) darkArch(b, x, y0 + 63.6, 1.8, 5.6, C.dark);
+    });
+    F.box(tx, y0 + 70.2, tz, 12.4, 0.8, 12.4, C.copperDark);
+    F.lathe(tx, y0 + 71, tz, [[5.8, 0], [5.0, 2.4], [3.0, 4.4], [1.6, 5.4], [1.0, 6.4], [0.5, 9.8]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.06] });
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * TAU + 0.4;
+      F.rod([tx, y0 + 80.4, tz], [tx + Math.sin(a) * 1.0, y0 + 81.4, tz + Math.cos(a) * 1.0], 0.12, C.gold, { seg: 4 });
+      crown(b, tx + Math.sin(a) * 1.0, y0 + 81.4, tz + Math.cos(a) * 1.0, 0.75);
+    }
+    // Schaft verjüngt sich von 6,5 auf 6 m halbe Breite: Fenster und Uhr folgen der Wand
+    const face = (y) => tz + 6.5 - (0.5 * (y - y0)) / 62;
+    b.at(tx, 0, face(y0 + 56), 0, () => dial(b, 0, y0 + 56, 2.0));
+    for (let k = 0; k < 6; k++) b.at(tx, 0, face(y0 + 9.7 + k * 7.6), 0, () => G.rect(0, y0 + 8 + k * 7.6, 0.03, 1.2, 3.4, C.pane));
+    // Garten mit Bäumchen zwischen Bau und Wasser
+    F.box(-10, y0, -30, 60, 0.08, 9, C.lawn, { skip: 'b' });
+    if (near) for (let i = 0; i < 6; i++) ballTree(b, -36 + i * 10, y0 + 0.08, -29.5, 1.6, 4.6, PAL.crown[i % 2]);
+    return { w: 100, d: 86, h: 84 };
+  });
+
+  const OSL = { marble: 0xf2f1ec, marbleDark: 0xdcdad3, glass: 0x8fb0c4, alu: 0xe0e2e2, aluDark: 0xc4c8cb, water: 0x6fa9c2, bed: 0x4f8aa8, quay: 0xd6d3cb, coat: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a, 0xf08a3a] };
+  landmark('operaOslo', { places: ['Oslo'], slot: 'skyline', title: 'Weißes Opernhaus' }, (b) => {
+    const { F, G, W } = b;
+    const near = !b.lod;
+    const C = OSL;
+    // Fjord vorn; das weiße Dach steigt aus dem Wasser bis 16 m, links fällt es seitlich ab, rechts das Glasfoyer
+    F.box(0, -1.2, -13, 120, 0.8, 26, C.bed, { skip: 'b' });
+    W.poolRect(0, 0.3, -13, 120, 26, C.water, { rings: 0.03 });
+    F.box(0, -1.2, -56, 120, 1.6, 60, C.quay, { skip: 'b' });
+    b.at(-10, 0, 0, Math.PI / 2, () => F.extrude([[10, 0], [42, 16], [70, 16], [70, 0]], -30, 30, C.marble, { g: [0.94, 1.04] }));
+    F.extrude([[-58, 0.1], [-40, 0.1], [-40, 16]], -70, -42, C.marbleDark, { g: [0.94, 1.04] });
+    F.box(30, 15.4, -48, 20, 0.6, 44, C.marble);
+    F.box(30, 0.4, -50, 20, 15, 40, C.marbleDark, { skip: 'fbt' });
+    b.at(30, 0, -30, 0, () => {
+      G.rect(0, 0.4, 0, 20, 15, C.glass, { g: [1.12, 0.78] });
+      if (near) for (let i = 1; i < 8; i++) G.rect(-10 + i * 2.5, 0.4, 0.02, 0.16, 15, C.aluDark);
+    });
+    // Bühnenturm mit senkrechten Lamellen
+    F.box(0, 16, -58, 24, 16, 18, C.alu, { g: [0.9, 1.04], skip: 'b' });
+    b.at(0, 0, -49, 0, () => { for (let i = 0; i < 11; i++) G.rect(-10 + i * 2, 17, 0.02, 0.5, 14, C.aluDark); });
+    // Leute auf dem Dach (Spaziergänger in bunten Jacken)
+    if (near) for (let i = 0; i < 9; i++) {
+      const x = -34 + i * 6.4 + (i % 2) * 1.5;
+      const z = -16 - ((i * 7) % 24);
+      const y = Math.min(16, (-z - 10) * 0.5);
+      F.cyl(x, y, z, 0.28, 0.24, 1.2, C.coat[i % C.coat.length], { seg: 6 });
+      F.ball(x, y + 1.45, z, 0.24, 0xf0c8a8, { ws: 6, hs: 4 });
+    }
+    return { w: 120, d: 86, h: 32 };
+  });
+
+  const HEL = { white: 0xf6f4ee, whiteDark: 0xe2ded4, green: 0x6fae8f, gold: 0xe6c25a, step: 0xd9d2c4, plaza: 0xcfc6b6, pane: 0x5c6a78, dark: 0x6a7480 };
+  /** Säulenvorhalle mit Giebel vor einer Wand (Ebene z = 0): n Säulen über die Breite w, Höhe h ab y. */
+  function portico(b, y, w, h, n, d, col) {
+    const { F } = b;
+    const near = !b.lod;
+    for (let i = 0; i < n; i++) F.cyl(-w / 2 + 0.8 + (i * (w - 1.6)) / (n - 1), y, d - 0.9, 0.6, 0.52, h, col, { seg: near ? 10 : 6, top: false });
+    F.box(0, y + h, d / 2, w + 0.6, 1.6, d + 0.2, col);
+    F.extrude([[-w / 2 - 0.3, y + h + 1.6], [w / 2 + 0.3, y + h + 1.6], [0, y + h + 1.6 + w * 0.18]], 0, d + 0.1, col, { g: [0.95, 1.05] });
+    F.box(0, y - 0.6, d / 2, w + 1.2, 0.6, d + 1.4, HEL.step);
+  }
+  landmark('helsinkiDom', { places: ['Helsinki'], slot: 'skyline', far: true, title: 'Weiße Kathedrale' }, (b) => {
+    const { F } = b;
+    const near = !b.lod;
+    const C = HEL;
+    F.box(0, 0, -45, 80, 0.12, 90, C.plaza, { skip: 'b' });
+    // breite Freitreppe hinauf zur Terrasse (8,4 m)
+    for (let i = 0; i < 14; i++) F.box(0, 0, -4 - i * 1.2 - 0.6, 50, (i + 1) * 0.6, 1.2, C.step, { skip: 'b' });
+    F.box(0, 0, -50.4, 70, 8.4, 59.2, C.step, { skip: 'bf' });
+    const y0 = 8.4;
+    // Kreuzbau: Querarm, vorn und hinten kurze Arme mit Säulenvorhallen
+    F.box(0, y0, -50, 34, 18, 22, C.white, { g: [0.88, 1.04], skip: 'b' });
+    for (const s of [-1, 1]) F.box(0, y0, -50 + s * 14, 22, 18, 6, C.white, { g: [0.88, 1.04], skip: 'b' });
+    b.at(0, 0, -33, 0, () => {
+      portico(b, y0 + 0.6, 16, 11, 6, 4.2, C.white);
+      darkArch(b, 0, y0, 3, 6, C.dark);
+      for (const x of [-9.8, 9.8]) darkArch(b, x, y0 + 5, 1.6, 4, C.pane);
+    });
+    for (const s of [-1, 1]) b.at(s * 17, 0, -50, (s * Math.PI) / 2, () => {
+      portico(b, y0 + 0.6, 12, 11, 4, 3.4, C.white);
+      darkArch(b, 0, y0, 2.6, 5.4, C.dark);
+    });
+    // Tambour mit Säulen und Fenstern, grüne Hauptkuppel, Laterne
+    const dz = -50;
+    F.cyl(0, y0 + 18, dz, 8.6, 8.6, 12, C.white, { seg: near ? 16 : 10, top: false, g: [0.92, 1.04] });
+    if (near) for (let i = 0; i < 16; i++) {
+      // Säulen auf den Ecken des 16-Ecks, Fenster auf den Flächenmitten dazwischen
+      const a = (i / 16) * TAU;
+      F.cyl(Math.sin(a) * 9.0, y0 + 18, dz + Math.cos(a) * 9.0, 0.4, 0.36, 11.6, C.white, { seg: 6 });
+      const am = a + TAU / 32;
+      const rm = 8.6 * Math.cos(Math.PI / 16) + 0.03;
+      if (i % 2 === 0) b.at(Math.sin(am) * rm, 0, dz + Math.cos(am) * rm, am, () => darkArch(b, 0, y0 + 22, 1.4, 4.2, C.pane));
+    }
+    F.cyl(0, y0 + 29.6, dz, 9.4, 9.4, 0.4, C.whiteDark, { seg: near ? 16 : 10 });
+    F.lathe(0, y0 + 30, dz, [[9.4, 0], [9.2, 2.4], [8.0, 6], [6.0, 9], [3.2, 11.2], [1.5, 11.8]], C.green, { seg: near ? 20 : 12, g: [0.9, 1.06], bottom: true });
+    F.cyl(0, y0 + 41.6, dz, 1.5, 1.4, 3.2, C.white, { seg: 10 });
+    F.lathe(0, y0 + 44.8, dz, [[1.9, 0], [1.4, 1.2], [0.3, 2.2]], C.green, { seg: 10, bottom: true });
+    F.ball(0, y0 + 47.3, dz, 0.45, C.gold, { ws: 6, hs: 4 });
+    // vier kleine Eckkuppeln
+    for (const [x, z] of [[-13.5, -42.5], [13.5, -42.5], [-13.5, -57.5], [13.5, -57.5]]) {
+      F.cyl(x, y0 + 18, z, 2.4, 2.4, 4.2, C.white, { seg: near ? 12 : 8, top: false });
+      F.lathe(x, y0 + 22.2, z, [[2.7, 0], [2.4, 1.4], [1.4, 2.6], [0.4, 3.2]], C.green, { seg: near ? 12 : 8, bottom: true });
+      F.ball(x, y0 + 25.6, z, 0.3, C.gold, { ws: 6, hs: 3 });
+    }
+    return { w: 80, d: 90, h: 57 };
+  });
+
+  const ARC = { snow: 0xeef3f7, snowShade: 0xdfe7ee, line: 0x3f6fa8, log: 0xb5443a, logDark: 0x93382f, white: 0xf6f2ea, roof: 0x5a4a44, pine: 0x3f6f4f, pine2: 0x4f7f5a, fur: 0x8a6448, furLight: 0xd9c4a6, antler: 0xcab79a, nose: 0x5a4038, post: 0x8a6448, lamp: 0xffd98a, boards: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a] };
+  /** Rentier, schaut nach +x (Mitte unter dem Bauch bei x, z), Schulterhöhe etwa 1,2 m. */
+  function reindeer(b, x, z, ry) {
+    const { F } = b;
+    const near = !b.lod;
+    const C = ARC;
+    b.at(x, 0.15, z, ry, () => {
+      F.ball(0, 1.15, 0, 0.62, C.fur, { ws: near ? 10 : 6, hs: near ? 6 : 4, sx: 1.45, sz: 0.85, g: [0.85, 1.05] });
+      for (const [lx, lz] of [[0.55, 0.25], [0.55, -0.25], [-0.55, 0.25], [-0.55, -0.25]]) F.rod([lx, 0.95, lz], [lx, 0, lz], 0.1, C.fur, { seg: 5, r1: 0.08 });
+      F.rod([0.7, 1.35, 0], [1.05, 1.9, 0], 0.22, C.fur, { seg: 6, r1: 0.18 });
+      F.ball(1.15, 2.0, 0, 0.28, C.fur, { ws: 8, hs: 5, sx: 1.25 });
+      F.ball(1.0, 1.55, 0, 0.26, C.furLight, { ws: 6, hs: 4 });
+      F.ball(1.48, 1.96, 0, 0.09, C.nose, { ws: 5, hs: 3 });
+      F.ball(-0.95, 1.35, 0, 0.16, C.white, { ws: 5, hs: 3 });
+      if (near) for (const s of [-1, 1]) {
+        F.rod([1.05, 2.2, s * 0.12], [0.95, 2.75, s * 0.42], 0.05, C.antler, { seg: 4 });
+        F.rod([0.98, 2.5, s * 0.3], [1.25, 2.75, s * 0.36], 0.04, C.antler, { seg: 3 });
+        F.rod([0.95, 2.75, s * 0.42], [0.75, 3.0, s * 0.5], 0.04, C.antler, { seg: 3 });
+        F.ball(1.3, 2.12, s * 0.17, 0.05, C.nose, { ws: 4, hs: 2 });
+      }
+    });
+  }
+  /** Fichte mit Schnee: drei Kegel, jeder mit weißer Kappe. */
+  function snowSpruce(b, x, z, h) {
+    const { F } = b;
+    const seg = b.lod ? 6 : 9;
+    F.cyl(x, 0.1, z, 0.22, 0.18, h * 0.2, ARC.fur, { seg: 5, top: false });
+    for (let i = 0; i < 3; i++) {
+      const y = h * (0.15 + i * 0.25);
+      const r = h * (0.3 - i * 0.075);
+      F.lathe(x, y, z, [[r, 0], [r * 0.45, h * 0.24], [0.05, h * 0.36]], [i % 2 ? ARC.pine : ARC.pine2, ARC.snow], { seg, bottom: true });
+    }
+  }
+  landmark('polarkreis', {
+    places: ['Rovaniemi', 'Lappland'], slot: 'square', title: 'Polarkreis',
+    extras: (kit) => {
+      const m = textPanel(kit.core, 'sign:polarkreis', 3.6, 1.2, 512, (ctx, cw, ch) => {
+        ctx.fillStyle = '#fdfbf5';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.fillStyle = '#2f5f9e';
+        ctx.fillRect(8, 8, cw - 16, ch - 16);
+        ctx.fillStyle = '#fdfbf5';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        fitFont(ctx, 'Polarkreis', Math.round(ch * 0.4), cw - 60);
+        ctx.fillText('Polarkreis', cw / 2, ch * 0.38);
+        fitFont(ctx, '66° 33′ N', Math.round(ch * 0.26), cw - 60);
+        ctx.fillText('66° 33′ N', cw / 2, ch * 0.74);
+      });
+      m.position.set(-9, 3.05, -5.9);
+      return [m];
+    },
+  }, (b) => {
+    const { F, G, L } = b;
+    const near = !b.lod;
+    const C = ARC;
+    F.box(0, 0, -12, 40, 0.15, 24, C.snow, { skip: 'b', g: [0.96, 1.02] });
+    // die Linie quer über den Platz, darüber das Schild auf zwei Pfosten
+    F.box(0, 0.15, -6, 40, 0.03, 0.5, C.line, { skip: 'b' });
+    for (const x of [-10.9, -7.1]) F.cyl(x, 0.15, -6.25, 0.13, 0.12, 3.5, C.post, { seg: 6 });
+    F.box(-9, 2.32, -6, 3.9, 1.46, 0.16, C.white);
+    F.box(-9, 3.78, -6, 4.2, 0.12, 0.4, C.snow);
+    // rote Blockhütte mit Schneedach, warmen Fenstern, Kranz und Laternen
+    const hx = 7;
+    const hz = -16;
+    F.box(hx, 0.15, hz, 10, 3.6, 7, C.log, { g: [0.86, 1.04], skip: 'tb' });
+    b.at(hx, 0, hz, Math.PI / 2, () => F.extrude([[-3.5, 3.75], [3.5, 3.75], [0, 6.3]], -5, 5, C.log));
+    b.gable(hx, 3.75, hz, 10, 7, 2.55, C.snow, { axis: 'x', oe: 0.5, og: 0.4, t: 0.4, ridge: false, soffit: C.roof });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) F.box(hx + sx * 4.92, 0.15, hz + sz * 3.42, 0.3, 3.6, 0.3, C.white);
+    F.box(hx + 2.6, 5.2, hz - 1, 0.8, 1.8, 0.8, C.logDark);
+    F.box(hx + 2.6, 7.0, hz - 1, 1.0, 0.25, 1.0, C.snow);
+    b.at(hx, 0, hz + 3.5, 0, () => {
+      if (near) for (let i = 1; i < 9; i++) G.rect(0, 0.15 + i * 0.42, 0.015, 9.6, 0.05, C.logDark);
+      G.rect(0, 0.15, 0.03, 1.3, 2.3, C.white);
+      G.rect(0, 0.15, 0.05, 1.05, 2.15, C.roof);
+      for (const x of [-3, 3]) {
+        G.rect(x, 1.35, 0.03, 1.5, 1.3, C.white);
+        (L ?? G).rect(x, 1.45, 0.05, 1.3, 1.1, C.lamp);
+      }
+      if (near) {
+        b.xf([0, 2.0, 0.12], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.32, 0.09, C.pine, { seg: 10, tube: 4 }));
+        F.ball(0, 1.72, 0.2, 0.08, C.log, { ws: 5, hs: 3 });
+        for (const x of [-1.0, 1.0]) (L ?? F).ball(x, 2.4, 0.25, 0.14, C.lamp, { ws: 6, hs: 4 });
+      }
+    });
+    reindeer(b, -3.5, -14, 0.3);
+    reindeer(b, -1, -19.5, 2.6);
+    for (const [x, z, h] of [[-17, -19, 7], [-14, -21.2, 8.5], [15, -21, 7.5], [17.5, -17, 6], [-18, -11, 5.5], [1.5, -21.8, 6.5]]) snowSpruce(b, x, z, h);
+    // Wegweiser mit bunten Pfeilen (ohne Schrift)
+    F.cyl(-15, 0.15, -6.5, 0.12, 0.1, 3.2, C.post, { seg: 6 });
+    if (near) C.boards.forEach((c, i) => b.at(-15, 0, -6.5, i * 1.3 + 0.4, () => F.extrude([[0, 0], [1.3, 0], [1.6, 0.18], [1.3, 0.36], [0, 0.36]].map(([px, py]) => [px, 1.6 + i * 0.42 + py]), -0.04, 0.04, c)));
+    return { w: 40, d: 24, h: 9 };
+  });
+
+  // ===========================================================================================================
+  // Valletta (Bastionen am Hafen), Dublin (bunte Türen), Krakau, Prag, Brüssel (Atomium)
+  // ===========================================================================================================
+  const MAL = { stone: 0xe2c992, stoneDark: 0xc9ac72, stoneLight: 0xf0deb2, dome: 0xa7b0b3, water: 0x5fa8c8, bed: 0x3f88a8, quay: 0xd9c49a, pane: 0x5a5f66, dark: 0x6a5a48, balcony: [0x3f7a5a, 0x2f5f8a, 0xb5443a, 0x4c8f8a, 0xe2a63a], luzzu: [0x3f6fa8, 0xf2c94a, 0xd2453a, 0x5f9a5a] };
+  landmark('valletta', { places: ['Valletta', 'Mdina', 'Mellieha'], slot: 'skyline', far: true, title: 'Bastionen am Hafen' }, (b) => {
+    const { F, G } = b;
+    const near = !b.lod;
+    const C = MAL;
+    waterFront(b, 130, -28, C);
+    // geböschte Mauer aus dem Hafen bis 22 m, zwei spitze Bastionen mit Wachhäuschen, oben die Stadt
+    F.frust(0, -1.2, -36, 130, 16, 130, 10, 23.2, C.stone, { g: [0.84, 1.04], skip: 'b' });
+    F.box(0, -1.2, -66, 130, 23.2, 50, C.stoneDark, { skip: 'bf' });
+    const top = 22;
+    for (const bx of [-38, 30]) {
+      const ring = (k) => [[bx - 12 + k, -36], [bx + 12 - k, -36], [bx + 12 - k, -26 - k * 0.6], [bx, -18 - k * 1.4], [bx - 12 + k, -26 - k * 0.6]];
+      loft(F, [[ring(0), -1.2], [ring(2.2), top + 0.6]], C.stone, { g: [0.84, 1.04], capCol: C.stoneLight });
+      const tipZ = -18 - 2.2 * 1.4 - 0.9;
+      F.cyl(bx, top + 0.6, tipZ, 1.1, 1.1, 2.6, C.stoneLight, { seg: near ? 10 : 6, top: false });
+      F.lathe(bx, top + 3.2, tipZ, [[1.3, 0], [1.0, 0.8], [0.2, 1.4]], C.stone, { seg: near ? 10 : 6, bottom: true });
+      if (near) b.at(bx, 0, tipZ + 1.1, 0, () => G.rect(0, top + 1.6, 0.02, 0.4, 0.8, C.dark));
+    }
+    // Häuserzeile oben mit bunten geschlossenen Holzbalkonen
+    const list = [];
+    for (let i = 0, w = 0; w < 104; i++) {
+      const hw = 6 + ((i * 5) % 3) * 1.5;
+      list.push([hw, 9 + ((i * 7) % 4) * 1.6, mix(C.stoneLight, 0xffffff, ((i * 3) % 4) * 0.08), 'flat']);
+      w += hw;
+    }
+    const total = list.reduce((a, l) => a + l[0], 0);
+    let x = -total / 2;
+    houseRow(b, x, -33, list, { y: top, d: 10, trim: C.stoneLight, pane: C.pane, door: C.balcony[1] });
+    let nb = 0;
+    for (const [w] of list) {
+      const n = w >= 7.5 ? 2 : 1;
+      for (let k = 0; k < n; k++) {
+        const bx = x + (w / (n + 1)) * (k + 1);
+        const col = C.balcony[(nb++ * 3) % C.balcony.length];
+        F.box(bx, top + 3.6, -32.4, 2.2, 2.6, 1.2, col, { g: [0.86, 1.05] });
+        G.rect(bx, top + 4.4, -31.78, 1.7, 1.3, C.pane, { g: [1.1, 0.8] });
+      }
+      x += w;
+    }
+    // Kuppelkirche links, schlanker Turm rechts
+    F.box(-14, top, -64, 18, 14, 24, C.stone, { g: [0.86, 1.04], skip: 'b' });
+    F.cyl(-14, top + 14, -62, 6.4, 6.4, 6, C.stoneLight, { seg: near ? 16 : 10, top: false });
+    F.lathe(-14, top + 20, -62, [[7.0, 0], [6.6, 2.6], [5.0, 5.6], [2.6, 7.6], [1.0, 8.2]], C.dome, { seg: near ? 16 : 10, g: [0.86, 1.08], bottom: true });
+    F.cyl(-14, top + 28.2, -62, 1.0, 0.9, 2.4, C.stoneLight, { seg: 8 });
+    F.lathe(-14, top + 30.6, -62, [[1.2, 0], [0.2, 1.6]], C.dome, { seg: 8, bottom: true });
+    F.box(16, top, -58, 5, 22, 5, C.stoneLight, { g: [0.88, 1.04], skip: 'b' });
+    spire(F, ngon(8, 2.9, Math.PI / 8, 0, 0, 16, -58), top + 22, top + 40, C.stoneLight, { ax: 16, az: -58, bottom: true });
+    // zwei bunte Fischerboote
+    for (const [bx, bz, k] of [[-10, -12, 0], [14, -18, 1]]) {
+      woodBoat(b, bx, 0.3, bz, 7.5, C.luzzu[k * 2], 0);
+      if (near) for (const s of [-1, 1]) F.box(bx + s * 3.6, 0.9, bz, 0.25, 1.4, 0.25, C.luzzu[k * 2 + 1]);
+    }
+    return { w: 130, d: 91, h: 63 };
+  });
+
+  const DUB = { brick: 0xa85a44, white: 0xf4efe6, rail: 0x45494f, stone: 0xd6cdbd, step: 0xc9bfae, fan: 0xf3e6b8, pane: 0x4c5562, doors: [0xd2453a, 0xf2c94a, 0x3f7ab8, 0x3f8f5a, 0x8a5aa8, 0xf08a3a] };
+  landmark('georgianDoors', { places: ['Dublin'], slot: 'square', title: 'Bunte Haustüren' }, (b) => {
+    const { F, G } = b;
+    const near = !b.lod;
+    const C = DUB;
+    F.box(0, 0, -7, 46, 0.12, 14, C.stone, { skip: 'b' });
+    // sechs Reihenhäuser aus Ziegel, je mit anders gestrichener Tür unter einem Fächerfenster
+    const hw = 7.4;
+    const fz = -3.2;
+    for (let i = 0; i < 6; i++) {
+      const x = -hw * 2.5 + i * hw;
+      const brick = mix(C.brick, i % 2 ? 0xffffff : 0x000000, 0.06 + (i % 3) * 0.03);
+      F.box(x, 0, fz - 5, hw, 13.4, 10, brick, { g: [0.86, 1.04], skip: 'b' });
+      F.box(x, 12.4, fz + 0.1, hw, 0.35, 0.3, C.white);
+      if (i > 0) {
+        F.box(x - hw / 2, 13.4, fz - 3, 1.2, 2.2, 1.6, brick);
+        if (near) for (const dx of [-0.3, 0.3]) F.cyl(x - hw / 2 + dx, 15.6, fz - 3, 0.18, 0.16, 0.6, 0xc8664a, { seg: 6 });
+      }
+      b.at(x, 0, fz, 0, () => {
+        // Tür mit Stufen, Säulchen und Fächerfenster
+        const dx = i % 2 ? 1.9 : -1.9;
+        G.rect(dx, 1.0, 0.03, 1.9, 3.5, C.white);
+        G.rect(dx, 1.0, 0.05, 1.3, 2.5, C.doors[i]);
+        G.extrude(arch(dx, 1.3, 3.5, 0.9, near ? 8 : 4), 0.04, 0.05, C.fan, { caps: 'f', sides: false });
+        if (near) {
+          for (let k = 0; k < 4; k++) G.rect(dx - 0.42 + k * 0.28, 3.5, 0.06, 0.04, 0.5, C.white);
+          G.disc(dx + 0.4, 2.15, 0.07, 0.07, CITY.gold, { seg: 6 });
+          for (const s of [-1, 1]) F.box(dx + s * 0.92, 1.0, 0.15, 0.22, 2.6, 0.2, C.white);
+        }
+        for (let k = 0; k < 3; k++) F.box(dx, 0.12, (3 - k) * 0.175, 2.2, (k + 1) * 0.293, (3 - k) * 0.35, C.step, { skip: 'bk' });
+        // Fenster: Hochparterre, Beletage (hoch), zweiter Stock, Mansarde
+        const wx = i % 2 ? [-2.1, 0] : [0, 2.1];
+        for (const x0 of wx) {
+          G.rect(x0, 1.5, 0.03, 1.2, 2.0, C.white);
+          G.rect(x0, 1.6, 0.05, 1.0, 1.8, C.pane, { g: [1.1, 0.75] });
+        }
+        for (const [y, h] of [[4.8, 3.0], [8.5, 2.2], [11.2, 0.9]]) {
+          for (const x0 of [-2.4, 0, 2.4]) {
+            if (near) G.rect(x0, y - 0.1, 0.03, 1.32, h + 0.2, C.white);
+            G.rect(x0, y, 0.05, 1.12, h, C.pane, { g: [1.1, 0.75] });
+            if (near && h > 2.5) G.rect(x0, y + h * 0.5, 0.06, 1.12, 0.06, C.white);
+          }
+        }
+      });
+    }
+    // dunkle Gitter vor den Kellerschächten, mit Lücken an den Treppen
+    const doors = [...Array(6).keys()].map((i) => -hw * 2.5 + i * hw + (i % 2 ? 1.9 : -1.9));
+    const cuts = [-23, ...doors.flatMap((d) => [d - 1.25, d + 1.25]), 23].filter((v, i, a) => i === 0 || i === a.length - 1 || Math.abs(v) < 23);
+    for (let i = 0; i + 1 < cuts.length; i += 2) {
+      const [x0, x1] = [Math.max(-22.9, cuts[i]), Math.min(22.9, cuts[i + 1])];
+      if (x1 - x0 < 0.5) continue;
+      F.rod([x0, 1.15, -1.9], [x1, 1.15, -1.9], 0.045, C.rail, { seg: 4 });
+      if (near) for (let x = x0; x <= x1 + 1e-6; x += (x1 - x0) / Math.max(1, Math.round((x1 - x0) / 0.5))) F.rod([x, 0.12, -1.9], [x, 1.2, -1.9], 0.03, C.rail, { seg: 3 });
+    }
+    return { w: 46, d: 14, h: 16.2 };
+  });
+
+  const KRK = { brick: 0xb0563e, brickDark: 0x8f4532, brickLight: 0xc66e52, copper: 0x7fae98, gold: 0xe6c25a, attic: 0xf1e6cf, atticDark: 0xd9cbb0, roof: 0xb5503c, pane: 0x4c5562, plaza: 0xd9cdb6, dark: 0x4f3e36 };
+  landmark('marienkirche', { places: ['Krakau'], slot: 'square', title: 'Marienkirche und Tuchhallen' }, (b) => {
+    const { F, G } = b;
+    const near = !b.lod;
+    const C = KRK;
+    F.box(0, 0, -20, 70, 0.1, 40, C.plaza, { skip: 'b' });
+    // Kirche links: zwei ungleiche Türme, dazwischen der Giebel, dahinter das hohe Schiff
+    const cx = -14;
+    F.box(cx, 0, -24, 14, 24, 32, C.brick, { g: [0.86, 1.04], skip: 'tb' });
+    b.at(cx, 0, -24, 0, () => F.extrude([[-7, 24], [7, 24], [0, 34]], -16, 16, C.brick));
+    b.gable(cx, 24, -24, 14, 32, 10, C.roof, { axis: 'z', oe: 0.4, og: 0.4, ridge: near });
+    b.at(cx, 0, -8, 0, () => {
+      darkArch(b, 0, 0, 3.2, 6, C.dark, true);
+      lancet(b, 0, 10, 3.6, 10, C.pane);
+    });
+    for (const [s, h] of [[-1, 46], [1, 38]]) {
+      const tx = cx + s * 10;
+      F.box(tx, 0, -12, 8, h, 8, C.brick, { g: [0.84, 1.04], skip: 'b' });
+      b.at(tx, 0, -8, 0, () => { for (let k = 0; k < (h > 40 ? 4 : 3); k++) lancet(b, 0, 6 + k * 9, 1.4, 5, C.dark); });
+      if (s < 0) {
+        // hoher Turm: Spitzhelm mit acht Ecktürmchen, auf halber Höhe eine goldene Krone
+        F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * TAU + Math.PI / 8;
+          pinnacle(b, tx + Math.sin(a) * 4.2, -12 + Math.cos(a) * 4.2, h + 0.6, h + 3, 0.7, 3.4, C.copper);
+        }
+        spire(F, ngon(8, 3.8, Math.PI / 8, 0, 0, tx, -12), h + 0.6, h + 18, C.copper, { ax: tx, az: -12, g: [0.86, 1.08], bottom: true });
+        b.xf([tx, h + 9.5, -12], [0, 0, 0], 1, () => {
+          G.lathe(0, 0, 0, [[1.95, 0], [2.1, 0.5]], C.gold, { seg: 10, top: false, bottom: true });
+          if (near) for (let i = 0; i < 6; i++) G.cyl(Math.sin((i / 6) * TAU) * 2.0, 0.45, Math.cos((i / 6) * TAU) * 2.0, 0.22, 0.02, 0.6, C.gold, { seg: 4 });
+        });
+        F.ball(tx, h + 18.3, -12, 0.35, C.gold, { ws: 6, hs: 4 });
+      } else {
+        // niedriger Turm: Renaissancehaube mit Laterne
+        F.box(tx, h, -12, 8.6, 0.6, 8.6, C.brickLight);
+        F.lathe(tx, h + 0.6, -12, [[4.6, 0], [4.2, 2.2], [2.4, 4.0], [1.2, 4.6], [1.2, 6.4], [1.8, 7.0], [0.9, 8.4], [0.15, 10]], C.copper, { seg: near ? 12 : 8, g: [0.88, 1.06], bottom: true });
+        F.ball(tx, h + 10.3, -12, 0.3, C.gold, { ws: 6, hs: 3 });
+      }
+    }
+    // Tuchhallen rechts: Arkaden, darüber die Attika mit runden Zinnen, rote Dächer dahinter
+    const hx = 19;
+    F.box(hx, 0, -12, 30, 11, 14, C.attic, { g: [0.88, 1.04], skip: 'b' });
+    b.at(hx, 0, -5, 0, () => {
+      for (let k = 0; k < 7; k++) darkArch(b, -12 + k * 4, 0, 2.6, 4.6, C.dark);
+      for (let k = 0; k < 7; k++) G.rect(-12 + k * 4, 6.4, 0.03, 1.4, 2.4, C.pane);
+      // Attika: zwölf runde Zinnen über der ganzen Front
+      const crest = [[-15, 11], [15, 11], [15, 12.6]];
+      for (let k = 0; k < 12; k++) {
+        const x = 15 - k * 2.5;
+        crest.push([x - 0.5, 13.6], [x - 1.25, 14.1], [x - 2.0, 13.6], [x - 2.5, 12.6]);
+      }
+      F.extrude(crest, -0.8, 0, C.attic, { g: [0.95, 1.05] });
+    });
+    b.gable(hx, 11, -13.5, 29, 10, 4, C.roof, { axis: 'x', oe: 0.2, og: 0.2, ridge: near });
+    b.at(hx, 0, -13.5, Math.PI / 2, () => F.extrude([[-5, 11], [5, 11], [0, 15]], -14.5, 14.5, C.attic));
+    return { w: 70, d: 40, h: 65 };
+  });
+
+  const PRG = { wall: 0xf1ead8, wallDark: 0xdcd2bc, roofG: 0x6fa58c, roofR: 0xb5503c, stone: 0x9e978c, stoneDark: 0x857e74, spire: 0x5f6a66, forest: 0x5e8f4e, forest2: 0x6f9f58, gold: 0xe6c25a, pane: 0x5a6068, dark: 0x4f4a46 };
+  landmark('pragerBurg', { places: ['Prag'], slot: 'skyline', far: true, title: 'Burg über der Moldau' }, (b) => {
+    const { F, G } = b;
+    const near = !b.lod;
+    const C = PRG;
+    // Burgberg mit Wald, oben die lange Schlossfront, dahinter der Dom mit Hauptturm und zwei Westspitzen
+    const hf = (x, z) => 0.05 + 32 * ss(-12, -56, z) * (1 - ss(95, 125, Math.abs(x)));
+    terrain(b, gridLines(-125, 125, near ? 26 : 12), gridLines(0, -130, near ? 14 : 7, [-56]), hf, (x, z, y) => (y > 31 ? C.wallDark : Math.sin(x * 0.11 + z * 0.07) > 0 ? C.forest : C.forest2), mottle);
+    const y0 = 32;
+    const front = (x0, x1, h, rc) => {
+      const w = x1 - x0;
+      const cx = (x0 + x1) / 2;
+      F.box(cx, y0, -66, w, h, 16, C.wall, { g: [0.88, 1.04], skip: 'tb' });
+      b.at(cx, 0, -66, Math.PI / 2, () => F.extrude([[-8, y0 + h], [8, y0 + h], [0, y0 + h + 5]], -w / 2, w / 2, C.wall));
+      b.gable(cx, y0 + h, -66, w, 16, 5, rc, { axis: 'x', oe: 0.4, og: 0.3, ridge: near });
+      b.at(cx, 0, -58, 0, () => {
+        const n = Math.floor(w / 3.2);
+        for (let r = 0; r < Math.floor((h - 1) / 3.4); r++) for (let i = 0; i < n; i++) G.rect(-w / 2 + (i + 0.5) * (w / n), y0 + 1.4 + r * 3.4, 0.03, 1.1, 1.9, C.pane);
+      });
+    };
+    front(-90, -40, 14, C.roofG);
+    front(-40, 10, 17, C.roofG);
+    front(10, 44, 15, C.roofR);
+    // Dom: hohes Schiff mit Strebepfeilern, Hauptturm mit grüner Haube, zwei schlanke Westspitzen
+    F.box(-2, y0, -92, 60, 30, 18, C.stone, { g: [0.84, 1.04], skip: 'tb' });
+    b.at(-2, 0, -92, Math.PI / 2, () => F.extrude([[-9, y0 + 30], [9, y0 + 30], [0, y0 + 42]], -30, 30, C.stone));
+    b.gable(-2, y0 + 30, -92, 60, 18, 12, C.spire, { axis: 'x', oe: 0.4, og: 0.4, ridge: near });
+    for (let k = 0; k < 7; k++) pinnacle(b, -29 + k * 9, -82, y0, y0 + 32, 1.8, 4, C.stoneDark);
+    const tx = -8;
+    const tz = -80;
+    F.box(tx, y0, tz, 12, 52, 12, C.stone, { g: [0.84, 1.04], skip: 'b' });
+    b.at(tx, 0, tz + 6, 0, () => {
+      dial(b, 0, y0 + 40, 2.2);
+      lancet(b, 0, y0 + 24, 2.4, 9, C.dark);
+    });
+    F.lathe(tx, y0 + 52, tz, [[7.0, 0], [6.4, 3], [4.0, 6], [2.4, 7.4], [2.4, 9.4], [3.0, 10.4], [1.6, 13], [0.3, 17]], C.roofG, { seg: near ? 12 : 8, g: [0.88, 1.08], bottom: true });
+    F.ball(tx, y0 + 17.3 + 52, tz, 0.6, C.gold, { ws: 6, hs: 4 });
+    for (const sz of [-86, -98]) {
+      F.box(31, y0, sz, 6, 30, 6, C.stone, { g: [0.84, 1.04], skip: 'b' });
+      gothicSpire(b, 31, sz, 6, y0 + 30, 24, C.spire);
+    }
+    return { w: 250, d: 130, h: 102 };
+  });
+
+  const ATO = { steel: 0xd6dce2, steelDark: 0xaab3bc, pane: 0x4f6a86, lawn: 0x8fbf63, path: 0xe2dccd, pavilion: 0xf2efe8 };
+  landmark('atomium', { places: ['Brüssel'], slot: 'skyline', far: true, title: 'Atomium' }, (b) => {
+    const { F, G } = b;
+    const near = !b.lod;
+    const C = ATO;
+    F.box(0, 0, -40, 90, 0.1, 80, C.lawn, { skip: 'b' });
+    F.box(0, 0.1, -20, 8, 0.05, 40, C.path, { skip: 'b' });
+    // Würfel auf der Spitze: Raumdiagonale senkrecht (Drehung um (−1, 0, 1)/√2 um arccos(1/√3))
+    const a = 37.6;
+    const r = 7.2;
+    const cy = r + 2.4 + (a * Math.sqrt(3)) / 2;
+    const cz = -42;
+    const ct = 1 / Math.sqrt(3);
+    const st = Math.sqrt(2 / 3);
+    const k = [-Math.SQRT1_2, 0, Math.SQRT1_2];
+    const rot = ([x, y, z]) => {
+      const kv = [k[1] * z - k[2] * y, k[2] * x - k[0] * z, k[0] * y - k[1] * x];
+      const kd = k[0] * x + k[1] * y + k[2] * z;
+      return [0, 1, 2].map((i) => [x, y, z][i] * ct + kv[i] * st + k[i] * kd * (1 - ct));
+    };
+    const pts = [];
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      const p = rot([(sx * a) / 2, (sy * a) / 2, (sz * a) / 2]);
+      pts.push([p[0], p[1] + cy, p[2] + cz]);
+    }
+    const mid = [0, cy, cz];
+    const ws = near ? 18 : 10;
+    const hs = near ? 12 : 6;
+    for (const p of [...pts, mid]) G.ball(p[0], p[1], p[2], r, C.steel, { ws, hs, g: [0.86, 1.06] });
+    // Röhren: zwölf Kanten und acht Speichen zur Mitte
+    for (let i = 0; i < 8; i++) {
+      for (let j = i + 1; j < 8; j++) if ([1, 2, 4].includes(i ^ j)) F.rod(pts[i], pts[j], 1.4, C.steelDark, { seg: near ? 8 : 5 });
+      F.rod(pts[i], mid, 1.4, C.steelDark, { seg: near ? 8 : 5 });
+    }
+    // oberste Kugel mit Fensterband, Stützen: Mittelrohr und drei Doppelbeine zu den unteren Kugeln
+    const topP = pts.reduce((p, q) => (q[1] > p[1] ? q : p));
+    const lowP = pts.reduce((p, q) => (q[1] < p[1] ? q : p));
+    G.lathe(topP[0], topP[1] - 0.6, topP[2], [[r + 0.04, 0], [r - 0.15, 1.6]], C.pane, { seg: ws, top: false });
+    F.cyl(lowP[0], 0.1, lowP[2], 1.8, 1.8, lowP[1] - r * 0.8, C.steelDark, { seg: near ? 10 : 6 });
+    const lower = pts.filter((p) => p !== lowP && p[1] < cy - 1).sort((p, q) => p[1] - q[1]).slice(0, 3);
+    for (const p of lower) {
+      const d = Math.hypot(p[0], p[2] - cz) || 1;
+      const ox = (p[0] / d) * 26;
+      const oz = ((p[2] - cz) / d) * 26;
+      for (const s of [-1, 1]) F.rod([ox + (s * oz) / 8, 0.1, cz + oz - (s * ox) / 8], [p[0], p[1] - r * 0.7, p[2]], 0.9, C.steelDark, { seg: near ? 6 : 4 });
+    }
+    F.box(26, 0.1, -10, 14, 4, 8, C.pavilion, { skip: 'b' });
+    return { w: 90, d: 80, h: Math.round(topP[1] + r + 1) };
+  });
+
+  // ===========================================================================================================
+  // Amman/Petra (Säulen auf dem Burgberg), Jerewan und Teneriffa (Vulkane), Kapstadt (Tafelberg)
+  // ===========================================================================================================
+  const AMM = { lime: 0xe8dcc0, limeDark: 0xcfc0a0, rock: 0xd6b88e, rock2: 0xc9a77a, olive: 0x8c9a5a, dome: 0xd9cdb6, white: 0xf3efe6, pane: 0x6a6258, tank: 0xe6e8ea };
+  landmark('zitadelle', { places: ['Amman', 'Petra'], slot: 'skyline', far: true, title: 'Säulen auf dem Burgberg' }, (b) => {
+    const { F, G } = b;
+    const near = !b.lod;
+    const C = AMM;
+    const hf = (x, z) => 0.05 + 28 * ss(-14, -58, z) * (1 - ss(48, 100, Math.abs(x))) * (1 - 0.25 * ss(-118, -140, z));
+    terrain(b, gridLines(-110, 110, near ? 26 : 12), gridLines(0, -140, near ? 16 : 8, [-58]), hf, (x, z, y) => (Math.sin(x * 0.09 + z * 0.13) > 0.4 && y < 26 ? C.rock2 : C.rock), mottle);
+    // weiße Würfelhäuser am Hang (mit Wassertanks auf dem Dach)
+    for (let i = 0; i < (near ? 46 : 22); i++) {
+      const x = -96 + ((i * 53) % 192);
+      const z = -6 - ((i * 29) % 46);
+      if (Math.abs(x) < 34 && z < -30) continue;
+      const w = 5 + (i % 3);
+      const h = 4 + (i % 4) * 1.4;
+      const y = Math.min(hf(x - w / 2, z - w / 2), hf(x + w / 2, z + w / 2), hf(x, z)) - 0.3;
+      F.box(x, y, z, w, h + 0.3, w, i % 4 ? C.white : C.lime, { g: [0.86, 1.04], skip: 'b' });
+      b.at(x, 0, z + w / 2, 0, () => G.rect(0, y + h * 0.45, 0.03, 1.0, 1.2, C.pane));
+      if (near && i % 3 === 0) F.cyl(x + 1, y + h + 0.3, z - 1, 0.5, 0.5, 0.9, C.tank, { seg: 6 });
+    }
+    // Tempelpodium mit drei hohen Säulen und Gebälk, zwei Stümpfe, liegende Trommeln
+    const y0 = 28;
+    F.box(0, y0 - 0.5, -76, 30, 2.1, 26, C.limeDark, { g: [0.9, 1.04], skip: 'b' });
+    const col = (x, z, h) => {
+      F.cyl(x, y0 + 1.6, z, 1.15, 1.0, h, C.lime, { seg: near ? 12 : 7, g: [0.88, 1.04] });
+      if (h > 10) F.lathe(x, y0 + 1.6 + h, z, [[1.0, 0], [1.5, 1.2], [1.7, 1.6]], C.limeDark, { seg: near ? 10 : 6 });
+    };
+    for (const x of [-9, -3.2, 2.6]) col(x, -66, 14);
+    F.box(-3.2, y0 + 17.2, -66, 15.6, 1.6, 3.2, C.limeDark);
+    col(8.4, -66, 5.2);
+    col(13.6, -70, 2.8);
+    if (near) for (const [x, z, ry] of [[6, -74, 0.4], [-12, -78, 1.2]]) b.xf([x, y0 + 2.6, z], [0, ry, Math.PI / 2], 1, () => F.cyl(0, -1.4, 0, 1.0, 1.0, 2.8, C.lime, { seg: 10, bottom: true }));
+    // Kuppelbau des Palastes
+    F.box(-34, y0, -96, 12, 9, 12, C.lime, { g: [0.88, 1.04], skip: 'b' });
+    F.ball(-34, y0 + 9, -96, 5.8, C.dome, { ws: near ? 14 : 8, hs: near ? 7 : 4, lat: [0, Math.PI / 2] });
+    b.at(-34, 0, -90, 0, () => darkArch(b, 0, y0, 3, 5, C.pane));
+    if (near) for (const [x, z] of [[20, -88], [26, -96], [-20, -64], [-46, -84]]) ballTree(b, x, hf(x, z), z, 2.0, 5.2, C.olive);
+    return { w: 220, d: 140, h: 48 };
+  });
+
+  /** Gelände mit Vulkankegeln: peaks = [[x, z, Höhe, Radius], …]; cf färbt nach Höhe; o.town: Häuserzeile vorn. */
+  function volcanoes(b, peaks, cf, w, d) {
+    const hf = (x, z) => {
+      let y = 0.05;
+      for (const [px, pz, h, r] of peaks) {
+        const t = Math.hypot(x - px, (z - pz) * 1.1) / r;
+        if (t < 1) y = Math.max(y, h * (1 - t) ** 1.25 * (1 + 0.04 * Math.sin(x * 0.2 + z * 0.13)));
+      }
+      return y * (1 - ss(w / 2 - 40, w / 2, Math.abs(x)));
+    };
+    // die Gipfel liegen auf Gitterlinien: nah und fern treffen die Spitze genau (sonst wäre der ferne Gipfel bis 10 m niedriger)
+    terrain(b, gridLines(-w / 2, w / 2, b.lod ? 16 : 36, peaks.map((p) => p[0])), gridLines(-30, -d, b.lod ? 12 : 26, peaks.map((p) => p[1])), hf, cf, mottle);
+    return hf;
+  }
+  const VUL = { steppe: 0xb9b07a, steppe2: 0xa8a46a, rock: 0x8f8579, rock2: 0x7d746a, snow: 0xf3f6f8, tuff: 0xe3a58f, tuff2: 0xd99a85, tuff3: 0xeab8a0, lava: 0x9a6a50, ash: 0xb08a6a, pine: 0x5f8a50, white: 0xf6f2ea, lawn: 0x9cc46c, ground: 0xd8ccb2 };
+  landmark('ararat', { places: ['Jerewan'], slot: 'skyline', far: true, title: 'Doppelgipfel' }, (b) => {
+    const { F } = b;
+    const near = !b.lod;
+    const C = VUL;
+    F.box(0, 0, -15, 360, 0.08, 30, C.ground, { skip: 'b' });
+    volcanoes(b, [[-30, -250, 150, 175], [115, -225, 92, 95]], (x, z, y) => {
+      const v = y + 6 * Math.sin(x * 0.09 + z * 0.05);
+      return v > 100 ? C.snow : v > 58 ? (Math.sin(x * 0.05) > 0 ? C.rock : C.rock2) : Math.sin(x * 0.07 + z * 0.04) > 0 ? C.steppe : C.steppe2;
+    }, 360, 330);
+    // Stadt aus rosa Tuffstein vorn
+    houseRow(b, -63, -12, [[8, 10, C.tuff, 'flat'], [7, 13, C.tuff3, 'flat'], [9, 11.5, C.tuff2, 'flat'], [8, 14, C.tuff, 'flat'], [7, 10.5, C.tuff3, 'flat'], [9, 12.5, C.tuff2, 'flat'], [8, 11, C.tuff, 'flat'], [7, 13.5, C.tuff3, 'flat'], [8, 10, C.tuff2, 'flat'], [8, 12, C.tuff, 'flat'], [8, 11, C.tuff3, 'flat'], [7, 13, C.tuff2, 'flat'], [8, 10.5, C.tuff, 'flat'], [7, 12, C.tuff3, 'flat'], [8, 11.5, C.tuff2, 'flat'], [7, 10, C.tuff, 'flat']], { d: 12, trim: 0xf3e3d6 });
+    if (near) for (let i = 0; i < 8; i++) ballTree(b, -80 + i * 22 + (i % 2) * 6, 0.08, -4, 1.8, 4.4, i % 3 ? PAL.crown[0] : 0x9cb85a);
+    return { w: 360, d: 330, h: 146 };
+  });
+  landmark('teide', { places: ['Adeje', 'Arona', 'São Vicente'], slot: 'skyline', far: true, title: 'Vulkan' }, (b) => {
+    const C = VUL;
+    const near = !b.lod;
+    b.F.box(0, 0, -15, 360, 0.08, 30, C.ground, { skip: 'b' });
+    volcanoes(b, [[0, -230, 70, 210], [-10, -235, 140, 72]], (x, z, y) => {
+      const v = y + 5 * Math.sin(x * 0.11 + z * 0.06);
+      return v > 128 ? C.white : v > 70 ? (Math.sin(x * 0.07 - z * 0.03) > 0 ? C.lava : C.ash) : v > 26 ? C.ash : C.pine;
+    }, 360, 330);
+    // weiße Häuser mit Palmen vorn
+    houseRow(b, -56, -12, [[8, 7, C.white, 'flat'], [7, 9.5, 0xf6e7c8, 'flat'], [9, 8, C.white, 'flat'], [8, 10, 0xf2d6c8, 'flat'], [7, 7.5, C.white, 'flat'], [9, 9, 0xf6e7c8, 'flat'], [8, 8, C.white, 'flat'], [7, 10.5, 0xdfeaf0, 'flat'], [9, 7, C.white, 'flat'], [8, 9, 0xf6e7c8, 'flat'], [8, 8.5, C.white, 'flat'], [8, 10, 0xf2d6c8, 'flat'], [8, 7.5, C.white, 'flat'], [8, 9.5, 0xdfeaf0, 'flat']], { d: 11 });
+    for (let i = 0; i < 7; i++) palm(b, -66 + i * 22, 0.08, -5, 8 + (i % 3), 0.5, i);
+    if (near) b.F.box(0, 0.08, -2, 360, 0.04, 4, 0xe9dcc0, { skip: 'b' });
+    return { w: 360, d: 330, h: 135 };
+  });
+
+  const KAP = { rock: 0x9a9184, rock2: 0xaaa092, fynbos: 0x7f9a5a, fynbos2: 0x8fa866, top: 0xa8a493, cloud: 0xf7f9fb, ground: 0xd8ccb2, cols: [0xf28fb0, 0xc6e05a, 0x5ec8c0, 0xf6d04a, 0xa98ad8, 0xf6a04a, 0x6aa8f0, 0xf06a5a] };
+  landmark('tafelberg', { places: ['Kapstadt'], slot: 'skyline', far: true, title: 'Tafelberg' }, (b) => {
+    const { F } = b;
+    const near = !b.lod;
+    const C = KAP;
+    F.box(0, 0, -16, 380, 0.08, 32, C.ground, { skip: 'b' });
+    // Tafelberg mit steilen Wänden und flacher Kuppe, links Devil's Peak, rechts der Löwenkopf
+    const cone = (x, z, px, pz, h, r) => h * Math.max(0, 1 - Math.hypot(x - px, z - pz) / r) ** 1.2;
+    const hf = (x, z) => {
+      const d = (Math.abs(x + 10) / 115) ** 6 + (Math.abs(z + 210) / 55) ** 6;
+      const table = 128 * (1 - ss(0.75, 1.6, d ** (1 / 6))) + 34 * Math.max(0, 1 - Math.hypot(x / 170, (z + 190) / 120));
+      const y = Math.max(table, cone(x, z, -160, -205, 108, 70), cone(x, z, 165, -175, 86, 58), 0.05);
+      return y * (1 - ss(150, 190, Math.abs(x)));
+    };
+    const cf = (x, z, y) => (y > 124 ? C.top : y > 52 ? (Math.sin(x * 0.12 + y * 0.2) > 0.2 ? C.rock2 : C.rock) : Math.sin(x * 0.08 + z * 0.06) > 0 ? C.fynbos : C.fynbos2);
+    terrain(b, gridLines(-190, 190, near ? 40 : 18), gridLines(-32, -300, near ? 26 : 12, [-150, -265]), hf, cf, mottle);
+    // Tischtuch: flache Wolkenballen auf der Kuppe, vorn etwas über die Kante hängend
+    for (let i = 0; i < 13; i++) {
+      const x = -112 + i * 17.5;
+      F.ball(x, 130 + (i % 2) * 2, -196 - (i % 3) * 8, 13 + (i % 3) * 2, C.cloud, { ws: near ? 10 : 6, hs: near ? 6 : 4, sy: 0.38 });
+      if (near && i % 2 === 0) F.ball(x + 6, 124, -159, 8, C.cloud, { ws: 8, hs: 4, sy: 0.5 });
+    }
+    // bunte Häuser vorn (zwei Reihen)
+    const row = (x0, z, n, seed) => houseRow(b, x0, z, Array.from({ length: n }, (_, i) => [6 + ((i + seed) % 3), 6 + ((i * 3 + seed) % 4) * 0.8, C.cols[(i * 3 + seed) % C.cols.length], 'flat']), { d: 9, fh: 3.0 });
+    row(-70, -12, 20, 1);
+    if (near) row(-60, -24, 17, 2);
+    return { w: 380, d: 300, h: 162 };
+  });
+
+  // ===========================================================================================================
+  return { woodBoat, portico };
+}
