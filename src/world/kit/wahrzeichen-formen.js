@@ -1,0 +1,301 @@
+// Stadt-Baukasten, Teil Wahrzeichen: die Werkzeuge, mit denen alle Wahrzeichen gebaut sind – Grundrisse als
+// Punktlisten, Körper aus Grundrissen (loft, prism, spire, Bänder, Schlitze), Gelände über einem Gitter (terrain, mit
+// terrainEdges für den Node-Test) und die gemeinsamen Farben. Aus landmarks.js gelöst; dort steht, was ein Wahrzeichen
+// ist und wie es angemeldet wird (wahrzeichen-liste.js).
+import * as THREE from 'three';
+import { PAL, mix } from './citycore.js';
+import { landmarkBuilding } from './wahrzeichen-liste.js';
+
+export const TAU = Math.PI * 2;
+
+// --- Grundrisse: Punktlisten [[x, z], …] ----------------------------------------------------------------------
+
+/** Doppelte Fläche mit Vorzeichen; positiv heißt: die Seitennormalen (dz, −dx) zeigen nach außen. */
+export function area2(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const q = pts[(i + 1) % pts.length];
+    a += pts[i][0] * q[1] - q[0] * pts[i][1];
+  }
+  return a;
+}
+export const outward = (pts) => (area2(pts) < 0 ? [...pts].reverse() : pts);
+
+/** Rechteck w × d um (cx, cz), Ecken um c abgeschrägt (c = 0: scharf). */
+export function chamfer(w, d, c = 0, cx = 0, cz = 0) {
+  const a = w / 2;
+  const e = d / 2;
+  if (c <= 0) return [[cx - a, cz - e], [cx + a, cz - e], [cx + a, cz + e], [cx - a, cz + e]];
+  return [
+    [cx - a + c, cz - e], [cx + a - c, cz - e], [cx + a, cz - e + c], [cx + a, cz + e - c],
+    [cx + a - c, cz + e], [cx - a + c, cz + e], [cx - a, cz + e - c], [cx - a, cz - e + c],
+  ];
+}
+
+/** Rechteck w × d um (cx, cz) mit runden Ecken (Radius r, k Teilungen je Ecke). */
+export function rrect(w, d, r, k = 3, cx = 0, cz = 0) {
+  const rr = Math.min(r, w / 2 - 1e-3, d / 2 - 1e-3);
+  if (rr <= 1e-3 || k < 1) return chamfer(w, d, 0, cx, cz);
+  const a = w / 2 - rr;
+  const e = d / 2 - rr;
+  const out = [];
+  for (const [x, z, t0] of [[a, -e, -Math.PI / 2], [a, e, 0], [-a, e, Math.PI / 2], [-a, -e, Math.PI]]) {
+    for (let i = 0; i <= k; i++) {
+      const t = t0 + (i / k) * (Math.PI / 2);
+      out.push([cx + x + Math.cos(t) * rr, cz + z + Math.sin(t) * rr]);
+    }
+  }
+  return out;
+}
+
+/** Regelmäßiges n-Eck mit Umkreisradius R, um a0 gedreht (a0 = 0: eine Ecke bei +x); rc > 0 rundet die Ecken. */
+export function ngon(n, R, a0 = 0, rc = 0, k = 2, cx = 0, cz = 0) {
+  const out = [];
+  const half = Math.PI / n;
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (i / n) * TAU;
+    if (rc <= 0 || k < 1) {
+      out.push([cx + Math.cos(a) * R, cz + Math.sin(a) * R]);
+      continue;
+    }
+    // Mitte des Eckbogens liegt auf der Ecklinie, rc / cos(π/n) vor der Ecke
+    const m = R - rc / Math.cos(half);
+    for (let j = 0; j <= k; j++) {
+      const t = a - half + (j / k) * 2 * half;
+      out.push([cx + Math.cos(a) * m + Math.cos(t) * rc, cz + Math.sin(a) * m + Math.sin(t) * rc]);
+    }
+  }
+  return out;
+}
+export const circle = (r, n, cx = 0, cz = 0) => ngon(n, r, 0, 0, 0, cx, cz);
+/** Halbkreisscheibe um (cx, cz): die gerade Seite liegt bei z = cz, der Bogen wölbt sich nach dir·z (±1). */
+export const halfDisc = (r, n, cx, cz, dir) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos((i / n) * Math.PI) * r, cz + dir * Math.sin((i / n) * Math.PI) * r]);
+
+/** Grundriss um e nach außen versetzt (Gehrung an den Ecken). */
+export function grow(pts, e) {
+  const p = outward(pts);
+  const n = p.length;
+  const nrm = p.map((a, i) => {
+    const q = p[(i + 1) % n];
+    const l = Math.hypot(q[0] - a[0], q[1] - a[1]) || 1;
+    return [(q[1] - a[1]) / l, -(q[0] - a[0]) / l];
+  });
+  return p.map(([x, z], i) => {
+    const a = nrm[(i + n - 1) % n];
+    const b = nrm[i];
+    const s = e / Math.max(0.25, 1 + a[0] * b[0] + a[1] * b[1]);
+    return [x + (a[0] + b[0]) * s, z + (a[1] + b[1]) * s];
+  });
+}
+
+/** Grundriss um die Senkrechte drehen (a, wie ry: von +z nach +x) und verschieben. */
+export function move(pts, dx, dz, a = 0) {
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return pts.map(([x, z]) => [dx + x * c + z * s, dz - x * s + z * c]);
+}
+export const scaleP = (pts, sx, sz = sx) => pts.map(([x, z]) => [x * sx, z * sz]);
+
+// --- Körper aus Grundrissen ------------------------------------------------------------------------------------
+
+/**
+ * Körper aus waagrechten Ringen gleicher Punktzahl, von unten nach oben: rings = [[pts, y], …]; y darf auch eine
+ * Funktion (x, z) → y sein (schräge Dächer). Ein Ring darf zu einem Punkt schrumpfen (Spitzen). Seiten knicken
+ * scharf, außer zwischen Nachbarseiten, deren Normalen weniger abweichen als o.smooth (cos des Winkels, 0,7 ≈ 45°).
+ * o.top / o.bottom: Deckel (oben standardmäßig zu), o.capCol: seine Farbe. o.g: Verlauf [unten, oben] über alle
+ * Ringe. col: eine Farbe oder eine je Band.
+ */
+export function loft(part, rings, col, o = {}) {
+  const n = rings[0][0].length;
+  const solid = rings.find(([p]) => Math.abs(area2(p)) > 1e-9);
+  const rev = solid ? area2(solid[0]) < 0 : false;
+  const R = rings.map(([pts, y]) => (rev ? [...pts].reverse() : pts).map(([x, z]) => [x, typeof y === 'function' ? y(x, z) : y, z]));
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const r of R) {
+    for (const p of r) {
+      lo = Math.min(lo, p[1]);
+      hi = Math.max(hi, p[1]);
+    }
+  }
+  const oo = { ...o, gy: [lo, hi] };
+  const crease = o.smooth ?? 2;
+  for (let r = 0; r + 1 < R.length; r++) {
+    const A = R[r];
+    const B = R[r + 1];
+    const fn = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      let ex = A[j][0] - A[i][0];
+      let ez = A[j][2] - A[i][2];
+      if (ex * ex + ez * ez < 1e-12) {
+        ex = B[j][0] - B[i][0];
+        ez = B[j][2] - B[i][2];
+      }
+      const ux = (B[i][0] + B[j][0] - A[i][0] - A[j][0]) / 2;
+      const uy = (B[i][1] + B[j][1] - A[i][1] - A[j][1]) / 2;
+      const uz = (B[i][2] + B[j][2] - A[i][2] - A[j][2]) / 2;
+      // u × e zeigt bei positiver Fläche nach außen
+      const nx = uy * ez;
+      const ny = uz * ex - ux * ez;
+      const nz = -uy * ex;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      fn.push([nx / l, ny / l, nz / l]);
+    }
+    const soft = (f, g) => {
+      if (f[0] * g[0] + f[1] * g[1] + f[2] * g[2] <= crease) return f;
+      const x = f[0] + g[0];
+      const y = f[1] + g[1];
+      const z = f[2] + g[2];
+      const l = Math.hypot(x, y, z) || 1;
+      return [x / l, y / l, z / l];
+    };
+    const P = [];
+    const N = [];
+    const idx = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const a = soft(fn[i], fn[(i + n - 1) % n]);
+      const c = soft(fn[i], fn[j]);
+      const q = P.length / 3;
+      P.push(...A[i], ...A[j], ...B[j], ...B[i]);
+      N.push(...a, ...c, ...c, ...a);
+      idx.push(q, q + 1, q + 2, q, q + 2, q + 3);
+    }
+    part.mesh(P, N, idx, Array.isArray(col) ? col[r] : col, oo);
+  }
+  const cap = (ring, up, c) => {
+    const flat = ring.map(([x, , z]) => [x, z]);
+    if (Math.abs(area2(flat)) < 1e-6) return;
+    const tris = THREE.ShapeUtils.triangulateShape(flat.map(([x, z]) => new THREE.Vector2(x, z)), []);
+    const idx = [];
+    for (const [a, b, d] of tris) {
+      const p = ring[a];
+      const q = ring[b];
+      const s = ring[d];
+      const ny = (q[2] - p[2]) * (s[0] - p[0]) - (q[0] - p[0]) * (s[2] - p[2]);
+      if (ny > 0 === up) idx.push(a, b, d);
+      else idx.push(a, d, b);
+    }
+    part.mesh(ring.flat(), null, idx, c, oo);
+  };
+  const last = Array.isArray(col) ? col[col.length - 1] : col;
+  if (o.top !== false) cap(R[R.length - 1], true, o.capCol ?? last);
+  if (o.bottom) cap(R[0], false, Array.isArray(col) ? col[0] : col);
+  return part;
+}
+
+/** Senkrechtes Prisma über dem Grundriss pts von y0 bis y1 (Optionen wie loft). */
+export const prism = (part, pts, y0, y1, col, o) => loft(part, [[pts, y0], [pts, y1]], col, o);
+
+/** Spitze: Grundriss pts bei y0, läuft bis zur Höhe y1 in den Punkt (ax, az) zusammen (Pyramiden, Helme). */
+export const spire = (part, pts, y0, y1, col, o = {}) => loft(part, [[pts, y0], [pts.map(() => [o.ax ?? 0, o.az ?? 0]), y1]], col, { ...o, top: false });
+
+/**
+ * Fensterbänder rund um einen senkrechten Körper mit Grundriss pts (G, glänzend): ab y0 alle step Meter ein Band
+ * der Höhe h, solange es unter y1 endet; o.e Meter vor der Wand, o.smooth wie bei loft.
+ */
+export function bands(b, pts, y0, y1, step, h, col, o = {}) {
+  const ring = grow(pts, o.e ?? 0.08);
+  for (let y = y0; y + h <= y1 + 1e-6; y += step) loft(b.G, [[ring, y], [ring, y + h]], col, { smooth: o.smooth ?? 0.7, top: false, g: o.g });
+}
+
+/**
+ * Senkrechte Fensterschlitze (G) auf jeder Seite von pts, die länger als o.min (4 m) ist: Breite sw, Abstand step,
+ * von y0 bis y1, o.e Meter vor der Wand, mindestens o.margin vom Seitenende.
+ */
+export function slots(b, pts, y0, y1, step, sw, col, o = {}) {
+  const p = outward(pts);
+  const e = o.e ?? 0.08;
+  const margin = o.margin ?? step / 2;
+  for (let i = 0; i < p.length; i++) {
+    const a = p[i];
+    const q = p[(i + 1) % p.length];
+    const L = Math.hypot(q[0] - a[0], q[1] - a[1]);
+    if (L < (o.min ?? 4)) continue;
+    const dx = (q[0] - a[0]) / L;
+    const dz = (q[1] - a[1]) / L;
+    const nx = dz;
+    const nz = -dx;
+    const m = Math.floor((L - 2 * margin) / step) + 1;
+    if (m < 1) continue;
+    const t0 = (L - (m - 1) * step) / 2;
+    for (let k = 0; k < m; k++) {
+      const t = t0 + k * step;
+      const cx = a[0] + dx * t + nx * e;
+      const cz = a[1] + dz * t + nz * e;
+      const hx = (dx * sw) / 2;
+      const hz = (dz * sw) / 2;
+      b.G.mesh([cx - hx, y0, cz - hz, cx + hx, y0, cz + hz, cx + hx, y1, cz + hz, cx - hx, y1, cz - hz], [nx, 0, nz, nx, 0, nz, nx, 0, nz, nx, 0, nz], [0, 1, 2, 0, 2, 3], col, o);
+    }
+  }
+}
+
+/** Schlanker Mast (Dreikant, verjüngt) von (x, y, z) aus h Meter hoch, mit roter Spitze. */
+export function mast(b, x, y, z, h, r0, r1, col = 0xd6d8dc) {
+  loft(b.F, [[ngon(3, r0, Math.PI / 2, 0, 0, x, z), y], [ngon(3, r1, Math.PI / 2, 0, 0, x, z), y + h]], col, { smooth: 0.4 });
+  if (!b.lod) b.F.ball(x, y + h, z, Math.max(0.35, r1 * 1.2), PAL.red, { ws: 6, hs: 3 });
+}
+
+// --- Farben ----------------------------------------------------------------------------------------------------
+export const GLASS = mix(PAL.glass, PAL.glassDark, 0.35);
+export const WATER = 0x7cc8ec;
+export const QUAY = 0xc7b9a6;
+
+/** Gitterlinien von a nach b in n Schritten, dazu die Linien extra (z. B. Ränder von Wegen und Weinbergen). */
+export function gridLines(a, b, n, extra = []) {
+  const out = [...Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), ...extra.filter((v) => (v - a) * (v - b) < 0)];
+  return [...new Set(out.map((v) => Math.round(v * 100) / 100))].sort((p, q) => (b > a ? p - q : q - p));
+}
+
+/**
+ * Höhe der vier Ränder jedes gebauten Geländes (lokal, vor b.xf): { name, lod, closed, front, back, left, right }. Vorn und
+ * an den Seiten muss das Gelände auf Bodenhöhe auslaufen, sonst sieht man von der Straße eine offene Schnittkante
+ * (Node-Test); closed nennt Ränder, die ein anderes Teil schließt (z. B. eine Kaimauer bis zur Randhöhe).
+ */
+export const terrainEdges = [];
+
+/**
+ * Gelände über einem Gitter (xs quer, zs von vorn nach hinten): Höhe hf(x, z), Farbe je Zelle cf(x, z, y) aus der
+ * Zellmitte (gerade Grenzen auf den Gitterlinien), Helligkeit je Eckpunkt kf(x, z, y) für weiche Flecken; closed wie
+ * bei terrainEdges.
+ */
+export function terrain(b, xs, zs, hf, cf, kf = null, { closed = [] } = {}) {
+  const top = (list) => Math.max(...list.map(([x, z]) => hf(x, z)));
+  terrainEdges.push({
+    name: landmarkBuilding(), lod: b.lod, closed,
+    front: top(xs.map((x) => [x, zs[0]])), back: top(xs.map((x) => [x, zs[zs.length - 1]])),
+    left: top(zs.map((z) => [xs[0], z])), right: top(zs.map((z) => [xs[xs.length - 1], z])),
+  });
+  const nx = xs.length - 1;
+  const P = [];
+  const N = [];
+  const K = [];
+  const e = 0.5;
+  for (const z of zs) {
+    for (const x of xs) {
+      const y = hf(x, z);
+      P.push(x, y, z);
+      const dx = (hf(x + e, z) - hf(x - e, z)) / (2 * e);
+      const dz = (hf(x, z + e) - hf(x, z - e)) / (2 * e);
+      const l = Math.hypot(dx, 1, dz);
+      N.push(-dx / l, 1 / l, -dz / l);
+      K.push(kf ? kf(x, z, y) : 1);
+    }
+  }
+  const byCol = new Map();
+  for (let j = 0; j + 1 < zs.length; j++) {
+    for (let i = 0; i < nx; i++) {
+      const a = j * (nx + 1) + i;
+      const cx = (xs[i] + xs[i + 1]) / 2;
+      const cz = (zs[j] + zs[j + 1]) / 2;
+      const c = cf(cx, cz, hf(cx, cz));
+      if (!byCol.has(c)) byCol.set(c, []);
+      byCol.get(c).push(a, a + 1, a + nx + 2, a, a + nx + 2, a + nx + 1);
+    }
+  }
+  for (const [c, list] of byCol) b.F._tris(P, N, list, c, { g: [0.88, 1.04] }, K);
+}
+
+/** Weiche Flecken für Wald und Wiesen: Helligkeit um 1 (0,86 … 1,1). */
+export const mottle = (x, z) => 0.98 + 0.07 * Math.sin(x * 0.13 + z * 0.05) + 0.05 * Math.sin(z * 0.11 - x * 0.07);

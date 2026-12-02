@@ -1,0 +1,82 @@
+// Stadt-Baukasten, Teil Wahrzeichen: die Liste der Wahrzeichen und ihre Anmeldung (landmark). Aus landmarks.js gelöst;
+// die Teile wahrzeichen-*.js melden ihre Stücke hier an, landmarks.js wählt daraus je Ort (landmarkFor) und baut den
+// Baukasten (createLandmarkKit).
+import { LANDMARK_DIMS } from './landmark-dims.js';
+import * as THREE from 'three';
+import { compose } from './citycore.js';
+
+export const defs = {};
+/** Ortsschlüssel → Namen der Wahrzeichen, die zu ihm gehören (in der Reihenfolge der Anmeldung). */
+export const BY_PLACE = new Map();
+/**
+ * Was make(b, lod) selbst meldet (Breite, Tiefe, Höhe …), ohne die Angaben, die der Baukasten und landmark() dazutun:
+ * so steht es in landmark-dims.js (tools/landmark-dims.mjs).
+ */
+const ADDED = new Set(['name', 'kind', 'tints', 'weight', 'far', 'places', 'slot', 'title', 'animated', 'tris']);
+export function landmarkDims(info) {
+  return Object.fromEntries(Object.entries(info).filter(([k]) => !ADDED.has(k)));
+}
+
+/** Name → { places, slot, far, title }: ohne Bauen abfragbar (für Ortsplan und Node-Test). */
+export const META = {};
+/** Name des Wahrzeichens, das gerade gebaut wird (für terrainEdges). */
+let building = null;
+
+/**
+ * Wahrzeichen anmelden: make(b, lod) baut und gibt die Maße zurück; meta = { places, slot, far, title, spins, extras }; extras(kit) liefert Texttafeln (eigene Meshes).
+ * spins: Teile, die sich drehen (Mühlenflügel, Riesenrad): [{ at: [x, y, z], ry, speed, axis, make(b, lod) }] – make
+ * baut um die eigene Nabe (Drehachse axis, sonst z mit Blick nach +z), at und ry setzen die Nabe ins Stück, speed in
+ * rad/s. Dann liefert build eine Gruppe mit userData.update(t), die der Ort jedes Bild aufruft.
+ */
+export function landmark(name, meta, make) {
+  META[name] = { places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title };
+  for (const p of meta.places) {
+    if (!BY_PLACE.has(p)) BY_PLACE.set(p, []);
+    BY_PLACE.get(p).push(name);
+  }
+  defs[name] = {
+    kind: 'landmark',
+    far: true,
+    fade: meta.fade ?? 4,
+    low: meta.low ?? 0.82,
+    make: (b, lod) => {
+      building = name;
+      try {
+        return { ...make(b, lod), places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins };
+      } finally {
+        building = null;
+      }
+    },
+    extras: meta.extras,
+    // Maße ohne Bauen (kit.info): der Ortsplan fragt danach, die nahe Fassung entsteht erst, wenn man hinfährt
+    dims: LANDMARK_DIMS[name] && { ...LANDMARK_DIMS[name], places: meta.places, slot: meta.slot, far: !!meta.far, title: meta.title, animated: !!meta.spins },
+  };
+  if (!meta.spins) return;
+  meta.spins.forEach((sp, i) => {
+    defs[name + ':spin' + i] = { kind: 'part', far: true, fade: meta.fade ?? 4, low: meta.low ?? 0.82, make: (b, lod) => (sp.make(b, lod), { w: 1, d: 1, h: 1 }) };
+  });
+  defs[name].build = (kit, opts = {}) => {
+    const far = !!opts.far;
+    const g = compose(kit.core, [{ g: kit.geo(name, far) }]);
+    const rotors = meta.spins.map((sp, i) => {
+      const hub = new THREE.Group();
+      hub.position.set(...sp.at);
+      hub.rotation.y = sp.ry ?? 0;
+      const rot = new THREE.Group();
+      for (const c of compose(kit.core, [{ g: kit.geo(name + ':spin' + i, far) }]).children) rot.add(c);
+      hub.add(rot);
+      g.add(hub);
+      return rot;
+    });
+    g.userData.info = kit.geo(name, far).info;
+    /** Drehen: t = Zeit in Sekunden. */
+    g.userData.update = (t) => meta.spins.forEach((sp, i) => (rotors[i].rotation[sp.axis ?? 'z'] = (sp.phase ?? 0) + t * sp.speed));
+    g.userData.update(0);
+    return g;
+  };
+}
+
+/** Name des Wahrzeichens, das gerade gebaut wird (für terrainEdges in wahrzeichen-formen.js). */
+export function landmarkBuilding() {
+  return building;
+}
