@@ -24,25 +24,17 @@ import { chargeOf, kerbAt } from './charge.js';
 import { bridgeCuts } from './bridgeplan.js';
 import { fieldsOf, CROPS } from './fieldplan.js';
 import { fieldTexture, FIELD_V } from './fieldtex.js';
+import { VERGE, VIS } from './querschnitt.js';
+
+// die sichtbaren Querschnitte stehen in querschnitt.js (darauf baut auch bandplan.js); hier weitergereicht
+export { VERGE, VIS };
 
 export const AB_EDGE = 10.5; // Asphaltrand der Autobahn (ROAD.right)
 export const AB_RAIL = 11.05; // Schutzplanke der Autobahn (ROAD.right + 0.55)
-export const VERGE = 3.5; // gemähter Grünstreifen neben dem Asphalt (auch an der Autobahn, siehe Road flat)
 const VERGE_KEEP = 1.4; // so weit behält das Bankett seinen Ton, dann läuft es bis zur Außenkante in den Boden aus
 const VERGE_FADE = 12; // über so viele Meter blendet es an einem freien Abschnittsende aus
 const EXIT_T = 60; // so lang wird aus dem Standstreifen die Rampe (und am Ende der Auffahrt umgekehrt)
 
-/**
- * Sichtbare Querschnitte. aL/aR: Asphaltränder · eL/eR: Mitte der Randlinien, ewL/ewR ihre Breite · mid: Leit- bzw.
- * Mittellinie (Strich/Periode in m) · rails: Schutzplanken · verge: Grünstreifen · kerb: Bordstein mit Gehweg.
- */
-export const VIS = {
-  rampe: { aL: 6.5, aR: 11.5, eL: 6.9, eR: 11.1, ewL: 0.25, ewR: 0.25, mid: null, rails: true, verge: VERGE, kerb: 0 },
-  verbindung: { aL: 3.25, aR: 11.25, eL: 3.65, eR: 10.85, ewL: 0.25, ewR: 0.25, mid: { x: 7.25, w: 0.15, dash: 6, period: 18 }, rails: true, verge: VERGE, kerb: 0 },
-  land: { aL: 3.25, aR: 11.25, eL: 3.5, eR: 11.0, ewL: 0.13, ewR: 0.13, mid: { x: 7.25, w: 0.13, dash: 4, period: 12 }, rails: false, verge: VERGE + 0.5, kerb: 0 },
-  // Ortsdurchfahrt: die Bordsteinkanten des Stadtbaukastens (kit/layout.js STREET), dessen Orte an ihr stehen
-  stadt: { aL: STREET.curbL, aR: STREET.curbR, eL: STREET.curbL, eR: STREET.curbR, ewL: 0, ewR: 0, mid: { x: 7.375, w: 0.12, dash: 3, period: 9 }, rails: false, verge: 0, kerb: 1 },
-};
 // der Standstreifen der Autobahn (Verzögerungs- bzw. Beschleunigungsstreifen) als Querschnitt: Linien wie in der
 // Autobahntextur (rechte Fahrbahnbegrenzung 7,5–7,8, äußerer Rand 10,15–10,35), Planke bei AB_RAIL
 const SHOULDER = { aL: 7.8, aR: AB_EDGE, eL: 7.65, eR: 10.25, ewL: 0.3, ewR: 0.2, mid: null, rails: true, verge: VERGE, kerb: 0, railOutR: AB_RAIL - AB_EDGE };
