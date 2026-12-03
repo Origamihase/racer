@@ -1,4 +1,4 @@
-# Baut archiv.json für die Archivseite aus allen Quellen: YouTube, Wiki, Presse, Podcast
+# Baut archiv.json für die Archivseite aus allen Quellen: YouTube, Wiki, Presse, Podcast, Nachrufe, Twitch
 import json,re,glob,os,urllib.parse
 A='/mnt/project-files/wissensarchiv'
 OUT=os.environ.get('OUT','/tmp/claude-0/stv/site/archiv.json')
@@ -24,15 +24,20 @@ def parse_md(files,art,keyf,urlf,datef):
         for line in open(f):
             line=line.rstrip('\n')
             if line.startswith('## '):
-                title=line[3:].strip(); cur=keyf(title,n); n+=1
-                V[cur]=[title,datef(title),art,'',urlf(title)]; continue
+                title=line[3:].strip()
+                if art=='twitch' and not re.search(r'\((?:tw|twc)-|youtube-fremd',title): cur=None; continue
+                a=art
+                if art=='twitch' and 'youtube-fremd' in title: a='nachruf'
+                cur=keyf(title,n); n+=1
+                V[cur]=[title,datef(title),a,'',urlf(title)]; continue
             if not cur: continue
             if line.startswith('Kurzinhalt:'): V[cur][3]=line[11:].strip(); continue
-            if line.startswith('Quelle:'): V[cur][4]=line[7:].strip(); continue
+            if line.startswith(('Quelle:','Link:')):
+                u=re.search(r'https?://\S+',line); V[cur][4]=u.group(0).rstrip(').,') if u else line.split(':',1)[1].strip(); continue
             m=re.match(r'^- \[([^\]]+)\]\s*(.*)',line)
             if m:
                 rest=m.group(2).strip(); t=''
-                if art in ('podcast','nachruf'):
+                if art in ('podcast','nachruf','twitch'):
                     ts=re.match(r'^(?:ca\.\s*)?(\d+(?::\d\d){1,2})(?:\s*(?:[–-]|bis)\s*\d+(?::\d\d){1,2})?\s*[–—:-]\s*',rest)
                     if ts: t=ts.group(1); rest=rest[ts.end():]
                 E.append([tags.index(tagof(m.group(1).strip())),cur,t,rest.replace('[kein Gag]','').strip(),1 if '[kein Gag]' in rest or 'kein Gag' in m.group(1) else 0])
@@ -43,8 +48,11 @@ def pdate(t):
 parse_md([A+'/presse/befunde.md'],'presse',lambda t,n:'p:%d'%n,lambda t:'',pdate)
 if os.path.exists(A+'/podcast/befunde.md'):
     parse_md([A+'/podcast/befunde.md'],'podcast',lambda t,n:'c:%d'%n,lambda t:'',pdate)
-if os.path.exists(A+'/nachrufe/befunde.md'):
-    parse_md([A+'/nachrufe/befunde.md'],'nachruf',lambda t,n:'n:%d'%n,lambda t:'',lambda t:'2026-10')
+nf=[os.environ.get('NACHRUF_BEFUNDE',A+'/nachrufe/befunde.md')]+([] if os.environ.get('OHNE_NACHRUF_PAKETE') else sorted(glob.glob(A+'/nachrufe/paket-*.md')))
+parse_md([f for f in nf if os.path.exists(f)],'nachruf',lambda t,n:'n:%d'%n,lambda t:'',lambda t:de2iso(t) if re.search(r'\d\d\.\d\d\.\d{4}',t) else '2026-10')
+def tdate(t):
+    m=re.search(r', (\d{4}-\d\d-\d\d),',t); return m.group(1) if m else ''
+parse_md(sorted(glob.glob(A+'/twitch/befunde/paket-*.md')),'twitch',lambda t,n:'t:%d'%n,lambda t:'',tdate)
 # leere Quellen (z. B. Spam-Überschriften ohne Einträge) entfernen
 used={e[1] for e in E}; V={k:v for k,v in V.items() if k in used or v[2] in ('video','live','short')}
 json.dump({'tags':tags,'v':V,'e':E},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))

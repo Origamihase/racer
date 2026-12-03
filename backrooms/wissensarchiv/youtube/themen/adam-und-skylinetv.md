@@ -1017,3 +1017,6 @@ Ab 2020 gibt es Merch (Cap, Hoodie) im Shop auf skylinetv.live. Dazu kommen der 
 - 2025-10-23 · https://youtu.be/qprz8VpPekI?t=82 · Krone des Streamers Rubius, die er nie zurückgeben konnte
 - 2026-06-05 · https://youtu.be/ioMFRR0NN_8?t=224 · seine früheren „Scheiß RTL“-Shirts bekamen eine Abmahnung
 - 2026-08-01 · https://youtu.be/CP-taJM775s?t=1475 · war Trauzeuge eines befreundeten Paares und baute die beiden als Spielfiguren
+
+## Ursprung des Fan-Spiels (Zeitzeuge Michael, 02.12.2026)
+- [Fakt] In einem Stream wünschte sich Adam ein Spiel mit defektem Scheibenwischer und sagte sinngemäß: Wenn das jemand macht, kann man ihn gerne in die Credits geben. Das VOD gibt es nicht mehr; Quelle ist Michael, der den Stream gesehen hat. Aus diesem Wunsch entstand das Racer-Projekt („Mini Adam: Tesla-Navi ferngesteuert“), lange vor Adams Tod. Ziel laut Michael: ein Spiel voller Insider, das hilft, dass Adam unvergesslich wird.

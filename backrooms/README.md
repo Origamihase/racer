@@ -4,13 +4,14 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 01.12.2026 umfasst fünf Quellen mit zusammen 21.301 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 03.12.2026 umfasst sechs Quellen mit zusammen 24.477 Einträgen, jeder mit Quelle:
 
-- **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Davon sind 592 vollständig gelesen: 583 über YouTube-Transkripte und 9 über Gemini-Transkripte von Michael. Für 31 lange Aufzeichnungen von 2017/18 gibt es bei YouTube keine Untertitel. Sie werden seit dem 30.11.2026 auf Michaels Laptop mit Whisper aus der Tonspur abgetippt; 4 sind schon eingelesen (Coburg, Dortmund, Hamburg, Augsburg). Danach folgen die noch verfügbaren Twitch-Videos und Clips von skylinetvlive.
+- **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Davon sind 603 vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 11 lange Aufzeichnungen von 2017 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Die übrigen 20 Aufzeichnungen ohne Untertitel folgen. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
+- **Twitch:** 180 Clips und 7 VODs von skylinetvlive, abgetippt mit Whisper (`twitch/befunde/`). Ein VOD (1134958247) ist nur für Abonnenten und fehlt. Rund 840 weitere Clips sind noch offen.
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.
-- **Presse:** 40 selbst recherchierte Berichte und 153 weitere aus Michaels Gemini-Pressespiegel. Bei jedem steht, ob der Link geprüft wurde.
+- **Presse:** 41 selbst recherchierte Berichte (dazu der StreamRecorder-Profiltext) und 153 weitere aus Michaels Gemini-Pressespiegel. Bei jedem steht, ob der Link geprüft wurde.
 - **Podcast:** Henke's Corner #72 (funk), die einzige Podcastfolge mit Adam, vollständig ausgewertet.
-- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U), 21 Einträge, alle „[kein Gag]“. Festgehalten ist vor allem, was über sein Werk gesagt wurde. Auf Michaels Wunsch hier im Archiv.
+- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U und vier Videos fremder Kanäle), Knossis Abschiedsstream und Verenas Streams danach, zusammen 238 Einträge. Alles zu Tod und Trauer ist „[kein Gag]“. Verena erzählt dort freiwillig öffentlich, wie sie und Adam sich kennengelernt haben (TwitchCon Paris 2023, das „Date, das gar kein Date war“, der erste Kuss). Diese Geschichten dürfen laut Michael ins Spiel. Alle Beteiligten haben ihre Geschichten selbst öffentlich erzählt; auf Michaels Wunsch stehen sie hier im Archiv.
 
 Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einzelnen Quellen sind dort vermerkt.
 
@@ -24,12 +25,13 @@ Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einz
 | `wiki/befunde/paket-NN.md`, `wiki/seiten.json`, `wiki/pakete.json` | Befunde pro Wiki-Seite, Seitenliste, Lesepakete |
 | `presse/befunde.md` | Presseberichte mit Link, Prüfvermerk und Widersprüchen; `Pressespiegel-Gemini.txt` ist Michaels Vorlage |
 | `podcast/befunde.md` | Henke's Corner #72, Einträge mit Zeitstempel |
-| `nachrufe/befunde.md` | Nachrufe und Reaktionen, nur Wissen, nie im Spiel |
+| `nachrufe/befunde.md`, `nachrufe/paket-NN.md` | Nachrufe, Knossis und Verenas Streams; Trauer nur Wissen, Kennenlern-Geschichten fürs Spiel freigegeben |
+| `twitch/befunde/paket-NN.md` | Befunde zu Twitch-Clips und -VODs von skylinetvlive |
 | `youtube/seite/` | die durchsuchbare Archivseite (`index.html` + `archiv.json`, gebaut mit `youtube/site2.py` aus allen Quellen) |
 | `youtube/gemini/GEMINI-PROMPT.md` | Prompt, mit dem Michael fehlende Transkripte mit Gemini erstellt |
 | `LESEAUFTRAG.md`, `wiki/LESEAUFTRAG.md`, `youtube/themen/AUFTRAG.md` | Aufträge, nach denen gelesen und zusammengefasst wurde |
 | `youtube/*.py`, `wiki/*.py` | Werkzeuge: `ingest.py`, `gemini_ingest.py` und `whisper_ingest.py` (Transkripte → Archiv), `batch.py`/`mark.py` (Lesepakete), `sammeln.py`, `site2.py`, `wiki_ingest.py`, `wiki_pakete.py` |
 
-Rohtexte sind absichtlich nicht im Repository, weil das Repository öffentlich ist: YouTube-, Whisper- und Podcast-Transkripte, Wiki-Seiten im Volltext und das Pressespiegel-PDF. Sie liegen weiter in den Projektdateien (`youtube/roh/`, `wiki/roh/`, `podcast/roh/`).
+Rohtexte sind absichtlich nicht im Repository, weil das Repository öffentlich ist: YouTube-, Twitch-, Whisper- und Podcast-Transkripte, Wiki-Seiten im Volltext und das Pressespiegel-PDF. Sie liegen weiter in den Projektdateien (`youtube/roh/`, `wiki/roh/`, `podcast/roh/`, `whisper/`).
 
 Markierungen: Einträge mit „[kein Gag]“ bleiben als Wissen erhalten, kommen aber nie ins Spiel. Dazu gehören Adams Tod, „Zukunftsadam“, Politik, echte Marken, Gesundheit echter Menschen, Privates Dritter und Streit mit anderen Personen. Echte Personen erscheinen im Spiel nur unter Parodienamen.

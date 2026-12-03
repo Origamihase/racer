@@ -888,6 +888,105 @@
    "zeichen": 0,
    "status": "fertig",
    "hinweis": "nachgeholt; ersetzt \"kein Transkript\"-Eintr\u00e4ge fr\u00fcherer Pakete"
+  },
+  {
+   "nr": 38,
+   "ids": [
+    "9W-j7EIyuj4"
+   ],
+   "zeichen": 273533,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 39,
+   "ids": [
+    "ul7OBS7nqoM"
+   ],
+   "zeichen": 327787,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 40,
+   "ids": [
+    "AMnB8bdbpdM"
+   ],
+   "zeichen": 320004,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 41,
+   "ids": [
+    "EX5z_mABKS4"
+   ],
+   "zeichen": 249483,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 42,
+   "ids": [
+    "xiTq20NvYaM"
+   ],
+   "zeichen": 354943,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 43,
+   "ids": [
+    "Z_VXgDzcmUY"
+   ],
+   "zeichen": 278650,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 44,
+   "ids": [
+    "wJGwctgE_lU"
+   ],
+   "zeichen": 259911,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 45,
+   "ids": [
+    "YKOWUZebxEw"
+   ],
+   "zeichen": 286673,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 46,
+   "ids": [
+    "puFlEtgZFv4"
+   ],
+   "zeichen": 305211,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 47,
+   "ids": [
+    "AFPJAWJTuzs"
+   ],
+   "zeichen": 340778,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 48,
+   "ids": [
+    "8L9Rw61VUUk"
+   ],
+   "zeichen": 274844,
+   "status": "fertig",
+   "quelle": "whisper"
   }
  ]
 }
