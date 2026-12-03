@@ -1,0 +1,274 @@
+# Befunde Paket 46
+
+## Braunschweig (Oker-Floßfahrt mit Konfetti) | 24.8.17 | komplette Aufzeichnung (puFlEtgZFv4, Stream 24.08.2017, hochgeladen 14.09.2017, Livestream-Aufzeichnung ca. 4:05 h)
+https://youtu.be/puFlEtgZFv4
+Kurzinhalt: Donnerstags-Stream aus Braunschweig mit einer "Guide-Inflation" (Jakob, Tim, Julius, später Luca und weitere, dazu eine Meister-Proper-Flasche als "Guide"). Fußweg vom Bahnhof über Rizzi-Haus, Schloss-Arkaden und Innenstadt, Handy-Prank, später Floßfahrt auf der Oker mit Konfetti.
+
+### Teil 1 (0:00 bis ca. 1:05)
+- [Gag] 0:00:28 – Begrüßung: „Skyline TV Live Eskalation, diesmal aus Braunschweig, immer da wo ihr mich hinschickt.“ Sendezeit wie immer donnerstags 18 bis 22 Uhr.
+- [Gag] 0:00:41 – Adam behauptet, er sei „mit meiner Bahncard 1000“ in einer „exklusiv gemieteten Dampflok“ angereist. (Später 0:17:40 ehrlich: Bahncard 50 plus Sparpreis, etwa 6 Tage im Voraus buchen.)
+- [Mechanik] 0:00:51 – Aufzeichnungen gibt es neuerdings mit Chat (Chat-Replay als Text auf der Homepage). 0:27:20: Adam hat für den Gelbensande-Upload bis 4:30 Uhr nachts das Chat-Replay programmiert und ist um 6:30 wieder aufgestanden.
+- [Person] 0:01:10 – Team: Moderation Christine, CF im Sprachstudio fasst Adam den Chat „durchs Ohr“ zusammen (Adam hat keinen Bildschirm), Kamera Chris aus Hamburg.
+- [Gag] 0:01:34 – Running Gag Guide-Inflation: „was wäre Braunschweig ohne ungefähr sechs Guides“; 0:02:59 „Es gibt eine Guide-Inflation. Wir müssen mal gucken, wie wir in der Zukunft damit umgehen.“; 0:18:43 „Einer von meinen 26 Guides“; 1:00:45 „Kommunikation mit 15 verschiedenen Guides“. Adam führt eine Guide-Liste und verwechselt die Namen (0:57:15).
+- [Gag] 0:01:45 – Meister Proper als „Guide“: Der Zuschauer Meister Proper hatte sich vorletzte Woche für Gelbensande angekündigt, kam nicht, alle Zwischenmeldungen waren laut Adam gefakt („Mysterium um Meister Proper“, 0:58:25 „somit gelöst“). Heute holt Adam stattdessen eine Reinigungsmittelflasche aus dem Rucksack und stellt sie als Guide vor: „Meister Propa, kraftvoll gegen Fett und Schmutz“ (0:03:11). [kein Gag: echte Marke; Adam erwähnt außerdem scherzhaft einen „medizinischen Notfall“/„Rollstuhl“, nicht übernehmen]
+- [Gag] 0:01:54 – „Bleibt einfach da. Wir bleiben in Kontakt.“
+- [Fakt] 0:04:30 – Schmutzradierer wurde letzte Woche verbraucht; Ergebnis der „Farbeskalation“ der Vorwoche noch offen, Adam sammelt Bilder für einen Beitrag („ich muss euch weiter auf die Folter spannen“).
+- [Person] 0:03:11 – Guide Jakob, aus der Braunschweiger Innenstadt, kennt SkylineTV über YouTube, „kein Metal-Typ, kein MG-Typ“ (also aus keiner Community); Eltern aus Halle (Saale), macht Counter-Strike (0:30:48), muss um 7 bei der Arbeit sein. Chat 0:05:30: „ein Braunschweig-Guide, der aus Braunschweig kommt, das verstößt gegen die Regeln“ – Adam: fast eine Neuheit, dass sich ein Guide auskennt.
+- [Fakt] 0:04:55 – Adam hat geschenkte „innovative Spielzeuge“ von letzter Woche und Bittersweets T-Shirt dabei.
+- [Ort] 0:06:00 – Braunschweig Busbahnhof (überdacht), McDonald's davor, „unfassbar viele Fahrräder“.
+- [Gag] 0:06:24 – Hotel ohne Balkon: „Ich bin auf so einer Sperrkartei von internationalen Balkonhotels.“
+- [Gag] 0:06:38 – Adam stellt einen umgefallenen Aufsteller auf, „Das habe ich von Imp geklaut“.
+- [Fakt] 0:08:03 – Chat (Elton) fragt nach Rivalität Braunschweig–Hannover (Fußball).
+- [Gag] 0:08:33 – Zuschauer Rick Grimm / „Wick Grimms“: „It's Wick Grimms, bitch.“ Zuschauer dürfen ab 19:30 Uhr dazukommen (heute als Gruppe möglich).
+- [Mechanik] 0:09:12 – Zuschauer hat kein Geld für den Zug; Adam bietet PayPal an und will es in der „Kostenliste“ aufführen, die er jede Woche aktualisiert.
+- [Mechanik] 0:09:30 – Städteauktion läuft: 2 € für Düsseldorf; 0:16:52 Nico Schanz 2 € für Euskirchen; 0:20:03 Spende „Emskirchen für Emsdetten“, Adam verdreht es dreimal; 0:25:15 2,11 € für Lüneburg (Lüneburg-Rückblick: nicht geschafft, alle Läden mit „Lüne“ aufzuzählen, Regen); 0:31:59 Chillende Grillen 2,30 € für Düsseldorf; 0:56:05 „über 31 Euro für Bamberg“. Adam über „komische Städtegebote“: „Das ist doch albern, Leute.“
+- [Gag] 0:10:16 – Mercure-Hotel: Adam rätselt über die Aussprache („Merkur Spielothek hat kein E“).
+- [Gag] 0:11:05 – Adam will ein inoffizielles Pfeilschild mit Meister Proper putzen: „jetzt sieht das voll so aus, als wenn ein Hund gegengepisst hat“; „Vielen lieben Dank, Meister Propper, wieder für deine kleine Spende. Von 10 Milliliter.“
+- [Ort] 0:12:16 – Burgplatz/Staatstheater: einmal im Jahr 360-Grad-Open-Air-Theater. Kirmes weiter draußen.
+- [Ort] 0:12:36 – Einkaufspassage an der Kurt-Schumacher-Straße („Kurt 18“), angelegt als Ministadt, viel Leerstand; Adam: Tante-Emma-Läden in jeder Kammer wären „fett“.
+- [Gag] 0:13:56 – Adam fragt Passanten nach dem „Ernst-Lutter-Platz“ – sie wollen nicht antworten.
+- [Gag] 0:14:25 – Adam liest Chatnamen, die er nicht versteht, als „ein Unbekannter“ vor („Ich nerve voll die Sprachregie heute“). Nomiyao: „ist klar männlich“.
+- [Gag] 0:14:43 – Adam zu Jakob: „ich habe dich ignoriert, so wie ich meistens immer bin, wenn ich unterwegs bin.“
+- [Gag] 0:15:25 – Fußnoten-Suchspiel: Auf „Meister Proper Express“ steht ein Sternchen, aber keine Fußnote; Adam dreht die Flasche für den Chat („Gibt es nicht eine EU-Norm …? Was macht die 80-jährige Oma im Laden?“). 0:19:35 Mini Belana findet sie: Rückseite unten.
+- [Person] 0:15:50 – Kizi = „unsere Julia“ (Chat). 0:35:08 Kiezi: „nein Adam, mach das nicht, sonst werde ich böse“.
+- [Ort] 0:16:27 – Chat fragt nach der Bruchstraße (Braunschweiger Rotlichtstraße, 200 m, abgesperrt) – nur kurz erwähnt.
+- [Gag] 0:17:06 – QR-Code-Running-Gag: Elton „kein QR-Code drauf, Frechheit“; 0:24:31 „Hier habt ihr den QR-Code, nachdem ihr immer verlangt habt“; 0:29:40 „zwei QR-Codes auf einem Haufen“; 0:31:38 Chat: Quiet Zone nicht eingehalten → Adam will anrufen: „Wir sind von QR-Code.TV.“; 0:53:20 Chat: QR-Code-Kollektion als T-Shirts; 0:45:20 Chat: Tim soll sich einen QR-Code tätowieren lassen.
+- [Gag] 0:18:00 – Fettfleck auf der Kameralinse („kommt von mir, weil ich dachte, es wäre ein Touchscreen“). Adam putzt live mit Meister Proper: „lieber Chat, einmal die Augen zumachen, sonst geht das in eure Iris rein“. Chat: „Aua, es brennt“, Marcel: „Mein TV ist nun sauber“. Tuch ist das Innenfutter der Hosentasche („Hose, die ich seit drei Jahren immer trage“). Fleischschwuppe: Popo an den Bildschirm halten – Adam: „gegen Spende natürlich“.
+- [Person] 0:18:25 – PowerChiller (Guide) kann nicht anrufen, „der Umbau gestaltet sich langwieriger als erwartet“.
+- [Ort] 0:21:23 – Jakobs Tipps: Schloss (Schloss-Arkaden), Dom, Altbauten, „kleinste Straße der Welt“ (unsicher), Parks, Staatstheater, Rizzi-Haus.
+- [Fakt] 0:22:08 – Adam hat vorab angefragt: Rizzi-Haus (keine Antwort), Floßverleih („Okakabana“, später), Braunschweiger Zeitung („bei den Zeitungen klappt das am seltensten“, wie beim Südkurier).
+- [Fakt] 0:23:26 – Adam nutzt Instagram nur für Essensfotos, lädt sie gesammelt hoch („irgendwann kommen 20 Sachen auf einmal“).
+- [Gag] 0:24:20 – „Gibt es einen Ringtennisverein hier?“ – „Nee.“
+- [Brunnen] 0:24:38 – Chat (Max): „denk an den Brunnen am Kohlmarkt“ – „Wir haben alles im Griff.“
+- [Ort] 0:25:10 – Brücke über die Oker.
+- [Gag] 0:25:43 – Chat (Banderer) hat Zitronenkuchen gebacken, „bedient euch“ – Adam: „Ich habe Dip dazu.“
+- [Fakt] 0:25:59 – Braunschweig laut Jakob: ca. 1000 Jahre alt, 250.000 Einwohner, mit Umland ca. 1 Mio., TU, PTB, VW hatte hier sein erstes Werk; 0:27:53 Atomuhr steht in der PTB. Chat: „Hat Jakob den Wikipedia-Artikel auswendig gelernt?“
+- [Fakt] 0:26:50 – Adam hatte in der Schule „HSU“ (Heimat- und Sachunterricht), was er Schleswig-Holstein zuordnet; Chat soll „aufzeigen“.
+- [Fakt] 0:28:37 – Ungefähr die Hälfte der Stream-Aufzeichnungen ist auf YouTube automatisch als „werbeunfreundlich“ markiert; für eine Prüfung braucht man 1000 Aufrufe pro Woche. Adam: manche Streams „würde ich sogar meinen kleinen Nichten zeigen“.
+- [Gag] 0:29:11 – Elton warnt „Achtung Blitzer“ – Adam: „wir dürfen nur 5 km/h laufen, wenn wir Kameramann dabei haben“.
+- [Fakt] 0:30:44 – Adam hat früher Counter-Strike gespielt, „immer gecampt“, wurde vom Server gekickt und hat sich neu eingeloggt, „um wieder zu campen“. „Der Gamescom-Talk live hier bei SkylineTV live.“
+- [Mechanik] 0:32:05 – Herbert G. spendet „für Hamburg mit Nils“ – „Da muss ich dann irgendeinen Nils suchen.“
+- [Ort] 0:32:14 – Kita Glückskäfer, Magniviertel („Ist das Magnifique?“). 0:32:50: 200 Zuschauer erreicht.
+- [Ort] 0:33:22 – eine Bäckerei mit anzüglichem Namen, „bekannt aus den Medien“ (geschlossen). [kein Gag: echtes Geschäft]
+- [Brunnen] 0:33:54 – Chat: Meister Proper in den Brunnen kippen. Adam fragt nach Experten („schäumt das?“), erwähnt einen Reinigungsmitteltest, Idee „statt Champagnerschauer ein Meister-Proper-Schauer“; Brunnen sei ein „geschlossener Zirkus“ (Kreislauf). Kiezi protestiert, Adam lässt es.
+- [Person] 0:35:16 – Passantin winkt der Kamera, möchte den Bodenreiniger: Adam gibt sich als „Meister Popper TV“ aus, schenkt ihr die Flasche („neue Produkteinführung, Allzweckreiniger“). Sie ist Tätowiererin und wirbt für eine Tattoo-Messe am 23./24. September in Wolfsburg in einem ehemaligen Hallenbad (Kulturzentrum). Adam: „Da tätowieren die im tiefen Becken.“ Kleines Anker-Tattoo ab 60–70 €, Walk-ins, „Tattoo to go“, Kinder-Edition „mit Schokoladenzigaretten“ (Adam), Tätowieren erst ab 18, keine Narkose. Adam: „Ich würde wahrscheinlich einschlafen.“
+- [Fakt] 0:40:38 – Adam begutachtet Flyer fachmännisch („120 Gramm … 130 sogar, in matt“, „nicht Comic Sans“), hat ein paar Jahre in dem Bereich gearbeitet; seine eigenen Visitenkarten hat er selbst gestaltet, der Chat hat aus drei Entwürfen abgestimmt. „Meine Hose hat zwölf Taschen.“
+- [Person] 0:42:19 – Guide Tim kommt überraschend (war schon einmal dabei), bringt Konfettikanonen und Frisbees (Flitball) mit. Chat: „Eskalation, Feierwerk, wo ist der Kuchen?“
+- [Mechanik] 0:43:02 – Im Chat wurden 200 € geboten, wenn Adam sich tätowieren lässt (100 € waren durchgesagt). Adam ist „überhaupt kein Tattoo-Freund“, nimmt Tattoo-Vorschläge „per JPG“ an; Gag „Tattoo.jpg“ auf der linken Pobacke und die spätere Erklärung gegenüber dem eigenen Kind („warum hast du nicht JPG 5 gemacht?“). Tim bietet 200 € für einen halben Schmetterling, 130 € für den Namen seiner Haustechnik-Firma.
+- [Ort] 0:47:06 – Rizzi-Haus („Tada!“): bunt, jedes Fenster anders, Gesichter an der Fassade, Modeladen im Erdgeschoss, Bewertungen bei Google Maps („muss das denn immer so bunt sein?“), Adam testet die Gesichtserkennung der Kamera. Chat: erinnert an Hundertwasser (Bahnhof Uelzen, Grüne Zitadelle Magdeburg) – „Grüne Frikadelle“.
+- [Ort] 0:49:45 – Schloss-Arkaden: das Schloss wurde im Krieg zerbombt und als Einkaufszentrum mit Teilen der alten Fassade wieder aufgebaut („Man vermutet ein Regierungsgebäude“).
+- [Gag] 0:50:29 – Kindheits-Martyrium Shopping: „Mutterläden“, die drei langweiligen Spielzeuge im Billig-Klamottenladen; „Das ist keine Aufforderung, mir Spielzeuge … zu schicken“; „müssen wir alle nochmal bequatschen“. Chat: „Da ich mal einen Kick, es war eine Qual.“
+- [Fakt] 0:52:38 – Dönerpreis Braunschweig 4 € – Adam: „Wow, come on!“ Chat (Niam Niam Niam): „Ein Döner sollte maximal drei Euro kosten, gesetzlich geregelt“; Adam: 3,50 € ist drin.
+- [Ort] 0:53:45 – Ehemalige McDonald's-Filiale (Buchstabenabdruck noch sichtbar), daneben neue Burgerkette.
+- [Brunnen] 0:54:03 – Jakob: dahinter liegen Ringerbrunnen und Ringerplatz (Innenstadt).
+- [Ort] 0:54:40 – Reiterstandbilder zweier Herzöge. Adam: „ich würde umziehen, weil die Leute woanders wohnen“.
+- [Person] 0:56:33 – Guide Julius stößt dazu (aus dem Harz, kennt SkylineTV über Massengeschmack, war am Anfang bei den Livestreams und der „Show an sich“ dabei). Luca kommt später. Adam verwechselt Jakob/Julius/Luca. Gag 0:57:44: „Du bist es nicht live, das wäre ja schlimm … die Leute würden mich im Chat beleidigen.“
+- [Gag] 0:59:19 – Handy-Prank: Adam leiht sich Julius' Handy, um eine abgeschnittene Telefonnummer auf einem Auto anzurufen; es fällt hin und ist zerbrochen („Scheiße. Eskalation? Nein!“). Aufgelöst: altes, schon kaputtes Handy, von Julius vorbereitet, obwohl nichts abgesprochen war („ich habe mir in 30 Jahren eine E-Mail in die Vergangenheit geschrieben“). Danach „Kaputt-Unboxing“ live. Christine: „Ich hab's jetzt echt geglaubt, du Saubacke“ – Adam: „CF, kannst du Christine mal verwarnen?“ (Leitfaden: dreimal verwarnt). Bimba: zu wenig Emotionen.
+- [Ort] 1:04:41 – Treffpunkt für Nachzügler: Kennedy-Allee bzw. an der Oker beim Floßverleih-Plakat mit großem ß.
+- [Idee] Guide-Inflation als Spielmechanik: an jeder Stadt stoßen immer mehr „Guides“ dazu, Adam verwechselt ihre Namen; Reinigungsflasche als Guide-NPC („kraftvoll gegen Fett und Schmutz“).
+- [Idee] Durchsage „Bitte einmal die Augen zumachen, die Linse wird geputzt.“; Chatzeile „Mein Bildschirm ist jetzt sauber.“
+- [Idee] QR-Code-Sammelobjekte in der Spielwelt („Wir sind von QR-Code.TV“).
+
+### Teil 2 (ca. 1:05 bis 1:39)
+- [Fakt] 1:05:31 – Diskussion über die Aussprache „Oker“; Adam ärgert sich über Städte mit falsch ausgesprochenen Bahnansagen („ihr hattet nur eine Aufgabe“).
+- [Mechanik] 1:06:45 – Kiezi will 10 € schicken, wenn Adam jemanden 10 Minuten huckepack trägt – Adam: zu wenig, „da muss noch jemand drauflegen, man kann auch als Kollektiv für seltsame Aktionen spenden“. Weitere Chatvorschläge ohne Geld: Tim trägt Julius, Adam trägt Tim, „alle tragen sich gegenseitig“ (Menschenturm).
+- [Fakt] 1:10:16 – Chat-Stichwort „Human Centipede“; Julius verweist auf PantoffelTV bei Massengeschmack.tv. Adam findet die Idee „zu ekelhaft“.
+- [Gag] 1:08:43 – Spendername vorgelesen: „Vielen lieben Dank, Bundesverband für deutsche Buttermilchproduzenten.“
+- [Ort] 1:09:21 – Fahrradampel mit Gelbphase; Adam: „Braunschweig ist doch vielleicht eine kleine Fahrradstadt“.
+- [Gag] 1:11:25 – Chat: „Was putzt Adam endlich mal?“ (Meister-Proper-Running-Gag). Julius hat früher in der Weststadt gewohnt.
+- [Brunnen] 1:11:59 – „Wo war eigentlich der Brunnen? Die Leute haben's vermisst. Wir haben den Brunnen vergessen.“ Kein Brunnen mehr geplant („Unwahrscheinlich“); ein Chatter schreibt „Es kommt kein Brunnen“ mit „20 Millionen Ausrufezeichen“ und wird gelöscht. Tim hat Flitball-Ausrüstung für eine „kleine Wassergasse“ dabei.
+- [Gag] 1:12:45 – „Wir sind alle weitergegangen. Hier gibt es nichts zu sehen.“ (Unfallreporter-Ton), damit Tim spontan ins Bild springen kann.
+- [Fakt] 1:13:01 – Chat fragt nach Bluescreens: Adam hat von Spenden einen Akku gekauft, der „weitaus über vier Stunden“ durchhält; Stream in Full HD.
+- [Gag] 1:13:17 – Tims „Spezial Nummer zwei“: eine Schaumstoffpfeil-Shotgun („ballert sogar zwei auf einmal“). Tim und Adam beschießen sich gegenseitig („Au! Du Sau!“), Adam sammelt die Munition, „ich lasse es einfach dekadent liegen“.
+- [Brunnen] 1:14:04 – Chat (Marcel): In Leipzig baden Kinder im Brunnen; Adam erzählt Ähnliches aus Buxtehude, wird für die Formulierung aufgezogen, Chat-Witz über den „Menschen von BrunnenTV“. [kein Gag: Kinder/Privatpersonen]
+- [Ort] 1:15:31 – „Buffethaus“: auf dem Plakat mit Ü, an der Fassade ohne Punkte.
+- [Gag] 1:16:07 – Adam ruft (mit geliehenem Handy auf anonym) bei einem Versicherungsbüro an, dessen QR-Codes nicht funktionieren: „Mein Name ist Kowalski, Meier-Kowalski“, rät, einen Techniker zu schicken; der Inhaber ist sehr freundlich; Adam schließt mit „Wir bleiben in Kontakt.“ Danach: „Da hole ich mir wirklich eine Hauptvertretungsversicherung“; Vorsatz, öfter anzurufen und Leute auf Fehler hinzuweisen.
+- [Mechanik] 1:20:28 – Tim will Konfetti auf dem Fluss zünden: „Nicht zurückspulen. Sprachstudio, Delay deaktivieren, dass man nicht zurückspulen kann.“
+- [Fakt] 1:20:43 – Ampel-Lautsprecher (Blindenhilfe); Adam witzelt „für die Pokémon-Go-Spieler“.
+- [Fakt] 1:21:06 – Adam schlägt vor, Wahlplakate mit der Schaumstoffpistole zu beschießen. [kein Gag: Politik]
+- [Mechanik] 1:21:13 – Konfettikanonen (bis 8 m hoch) auf dem „Teletubby-Hügel“ (Windmühlenberg) zur Feier von 224 Zuschauern. Alle zünden gleichzeitig: „Drei, zwei, eins. Verkackt.“ Adam: „das knallt im Ohr“. Die Konfettikanonen für die Guides hat Adam selbst gekauft und in die Kostenliste geschrieben (1:22:35). Adam „hat noch einen Zeitslot zwischen 22:10 und 22:40 Uhr“ zum Aufräumen.
+- [Mechanik] 1:23:42 – Spende 3 €, wenn alle auf dem Hosenboden den Hügel hinunterrutschen; zurückgezogen. Adam hat heute an eine Ersatzhose gedacht. Chat: „Adam braucht wieder eine grüne Hose.“
+- [Gag] 1:24:34 – Mücken: „Jetzt ist schon wieder hier ein Gelbensande Nummer zwei.“ 1:36:09: „Ich habe jetzt schon drei Stiche.“
+- [Ort] 1:24:42 – Prinzenpark (größter Park), Stadtpark.
+- [Mechanik] 1:25:08 – Guide-Frage: Jakob wünscht sich ein Prinzip „eine Stunde, ein Guide“, wenn sich viele melden. Adam: Problem, dass dann trotzdem alle früher kommen.
+- [Person] 1:25:48 – Guide Luca: fast 19, Veranstaltungstechniker aus der Umgebung, kennt SkylineTV über YouTube, hat sich „gestern Nacht“ als Guide beworben. 1:26:38: „Wir bleiben in Kontakt.“
+- [Mechanik] 1:26:44 – Adams Überraschung: eine Floßfahrt auf der Oker, eigentlich erst ab 10 Personen buchbar; Zuschauer dürfen mitfahren, Konfettikanonen an Bord.
+- [Gag] 1:27:48 – Falscher Eingang: „Scheiße, wir kommen zu spät. Eskalation.“ Dann: „Ja, es ist echt die falsche Bude. Ich hätte falsche Bude noch sagen sollen. Sorry. Style-Vorlage.“ und gleich danach „Tschüss, ihr Betrüger.“
+- [Ort] 1:28:20 – Der Floßverleih ist in einem anderen Geschäft untergebracht, davor ein Auto mit „Floßstation“ und QR-Code.
+- [Person] 1:28:42 – Tim interviewt die Guides: Julius kam über Massengeschmack („ein MG-Insider“), dort stiller Zuschauer, im SkylineTV-Chat aktiv unter seinem Namen.
+- [Gag] 1:30:16 – Büro des Floßverleihs ist sehr unordentlich und soll nicht gefilmt werden, „weil das sonst echt wie RTL wirken würde“.
+- [Ort] 1:31:43 – Alte Fotos im Büro (Gebäude 1913, Weihnachten 1912, Schornsteinfeger, Herren mit Bart – „So lobe ich mir das“).
+- [Fakt] 1:35:27 – Adam erklärt einem Passanten das Format: „jeden Donnerstag werde ich durch eine andere Stadt geschickt, habe dann Leute, die mir die Stadt zeigen … vier Stunden am Stück“. Der Floßführer bittet, in der Dämmerung keinem Bootsfahrer mit der Kameraleuchte ins Gesicht zu leuchten.
+- [Gag] 1:36:56 – Mückenspray: „jetzt einmal alle einseifen. Benutzt auch bitte was davon, damit ich es abrechnen kann.“
+- [Fakt] 1:36:10 – Adam hat geschenkte Spiele dabei (Spiel mit „Mini Babble Heads“, Name unsicher), Meister Proper Express fährt auch mit, „damit die Leute wissen, mit wem sie es zu tun haben“.
+- [Idee] Rubrik „Kein Brunnen heute“: Chat beschwert sich, dass kein Brunnen kam (Chatzeile „WO WAR DER BRUNNEN???“).
+- [Idee] Telefonstreich-Mechanik: Adam ruft unter Fantasienamen bei Geschäften mit kaputtem QR-Code an und endet mit „Wir bleiben in Kontakt.“
+- [Idee] Durchsage zu Mücken („Gelbensande Nummer zwei“), Weltobjekt Konfettikanone auf einem Hügel.
+
+### Teil 3 (ca. 1:39 bis 2:15, Floßfahrt Teil 1)
+- [Mechanik] 1:39:26 – Auf dem Floß hört Adam den Chat im Ohr: „wenn du antwortest, dann höre ich meistens hier gar nicht zu, sondern hör dem Chat zu“ (2:00:52).
+- [Gag] 1:40:14 – Abschied vom Nachbarfloß: „Wir bleiben in Kontakt, okay?“
+- [Ort] 1:40:38 – Ziel der Fahrt: Strandbar „Oker-Cabana“ (Schreibung unsicher), nach ca. 1,5 h (Mindestbuchung 1,5 h). Erst eine Viertelstunde Richtung Innenstadt, dann wenden. Adam: „Mein Braunschweiger hat es validiert.“
+- [Person] 1:42:30 – Flößerin Domi (3. Saison, Saison April–Oktober). Die häufigste Gästefrage: „Wie tief ist die Oker?“ (kommt „mehrfach bei einer Fahrt“). Adam verspricht, nur Fragen zu stellen, die sie noch nie gehört hat; rät dann ihre Saison richtig: „Eigentlich wirklich immer ungeschickt, aber am Ende errate ich die Sachen hundertprozentig richtig.“
+- [Fakt] 1:43:36 – Oker: 105 km, entspringt im Harz am Bruchberg, mündet bei Müden in die Aller; östlicher und westlicher Umflutgraben zusammen ca. 7 km.
+- [Gag] 1:44:10 – Das Floß heißt „Dicke Bertha“ und „macht gerne ein bisschen Lärm“ („Verdauungsprobleme“); 2:07:22 Adam: „Ich habe keine Blähungen.“
+- [Fakt] 1:44:25 – Flöße haben weder Dach noch Kiel (würden sonst vom Wind erfasst). Auf der Oker nur Elektromotoren erlaubt, Benziner nur für den Gewässerschutz, Wasserqualität gut (1:47:42).
+- [Gag] 1:45:00 – Chat/Tim: Adam bekommt für die Fahrt einen Hut aufgesetzt.
+- [Fakt] 1:45:47 – Mückenmittel mit Citriodiol (Zitronen-Eukalyptus): Adam „riecht heute Abend nach Chemie“.
+- [Gag] 1:46:03 – Getränkepreise an Bord: alles mit Wolters (Braunschweiger Bier) 2,50 €, alles andere 2 €. Adam: „Ist Wolters Latein für 2,50 Euro?“ – Flößerin: „Genau, das ist korrekt.“ Eigenverzehr pauschal 10 €; „schneidet das bitte raus … sonst werde ich nachher noch gefeuert“.
+- [Gag] 1:48:55 – Unterschiedliche Immobilienpreise von zwei Kollegen: „dann ist Rainer quasi so ein Lügenlord?“ – „Nein, Flößer lügen nicht.“ Adam hat sich Wohnungen am Wasser „für Privatzwecke“ angeschaut.
+- [Fakt] 1:49:07 – Tim raucht Pfeife (Karamell-Tabak, 2:10:00 „Bullets und Pipe klingt nach einem Actionfilm“).
+- [Fakt] 1:49:56 – Adam fühlt sich „wie im Heide-Park“, als fahre das Floß auf einer Schiene; gelenkt wird mit der Pinne.
+- [Ort] 1:50:34 – Villa Buchler am Umflutgraben; die Buchler-Werke stellten früher Chinin und Kokain für pharmazeutische Zwecke her (Fabrik früher an der Frankfurter Straße, Boden verseucht, heute Neubauten).
+- [Fakt] 1:51:52 – Hochwasser der letzten Monate: im östlichen Umflutgraben sogar Niedrigwasser, aber Wildwasserströmung; Braunschweiger Ausdruck „eine Ölpersche“ = Kaffee auf die Untertasse gekleckert (Ölper ist Überschwemmungsgebiet).
+- [Gag] 1:53:14 – Adam fragt einen Mitfahrer scheinbar ahnungslos: „In der Turfstraße 3?“ – „Nein.“ – „Hast dich nicht gut genug vorbereitet.“ (Running Gag Adressen abfragen; Adam ruft sich danach selbst zur Vorsicht.)
+- [Fakt] 1:54:46 – Floßangebote: Grillfahrt, Kaffee und Kuchen, mediterrane Abendfahrt (ab 10 Personen, ca. 300 €), sonntags 15 Uhr „Löwenstadt-Tour“. Ein Ministerpräsident war auch schon an Bord. [kein Gag: Politik]
+- [Gag] 1:55:33 – Spinnenfaden am Hut: „hat gedacht, Spiderschwein oder so“.
+- [Fakt] 1:55:51 – Die Flößerin hat erst eine halbe Stunde vorher erfahren, dass live gefilmt wird – Adam: „deswegen heißt das Format SkylineTV live“.
+- [Fakt] 1:56:27 – Vorgeschichte: Adam fragte zuerst die Strandbar an, der Chef war krank, nach 3–4 Tagen hieß es, Floßfahrten bucht man woanders; gestern Telefonat mit dem Chef des Floßverleihs.
+- [Person] 1:56:56 – Ein Guide („War Wambo“) verteilt Visitenkarten für seinen Kanal „Film-Reviews vom Normalo für den Normalo“; Adam rät, auf die leere Rückseite „bitte wenden“ zu drucken. Danach Visitenkarten-„Abrechnung“.
+- [Gag] 1:58:02 – Ein Floß hieß „Unsinkbar 3“ und existiert nicht mehr – Adam: „Sie ist gegen einen Eisberg gefahren?“ Flößerin spielt mit: „Oker Falls“, dahinter wird es kalt, Eisberge im August.
+- [Fakt] 1:58:30 – Adam: „ich komme aus Schleswig-Holstein“ (keinen Kiel zu haben ist ihm fremd).
+- [Fakt] 1:59:27 – Adam erklärt das Konzept: jeden Donnerstag woanders hin, die Leute schicken ihn, können spenden, später auf YouTube. Abonnenten: 2.281 (Adam dachte 2.800); „Zuschauer ist immer so ein Zehntel“; „Mir ist es eigentlich immer ein bisschen egal.“
+- [Fakt] 2:00:00 – Adam träumt momentan sehr viel von SkylineTV und redet im Schlaf.
+- [Gag] 2:00:08 – Titanic-Szene vorne auf dem Floß nachstellen; Streit, wer in der Szene vorne steht – „das Problem hatten wir doch schon mal in Bad Kreuznach“.
+- [Fakt] 2:00:32 – „Safe“ als Braunschweiger Bestätigungswort.
+- [Gag] 2:00:46 – Chat: „Gleich kommt bestimmt ein dicker Ast.“
+- [Ort] 2:01:15 – Anleger eines konkurrierenden Floß- und Kahnverleihs; Adam: „das ist ja auch Werbung für euch“.
+- [Fakt] 2:02:23 – Adam hat die AGB „ausführlich gelesen“ (Betrunkene können ausgesetzt werden, voller Preis) und deshalb „auf sämtliche Cocktails verzichtet“.
+- [Gag] 2:03:14 – Junggesellenabschiede springen gern ins Wasser „in Richtung der Kajaks“ – Adam: „Bei Kajaks buche ich immer meine Hotels.“ 2:05:16: „Wir müssen noch auslosen, wer sich auszieht.“
+- [Fakt] 2:06:48 – Anekdoten der Flößerin über schwierige Gruppen (vier Stunden im Regen, Streit an Bord). [kein Gag: Privatpersonen]
+- [Fakt] 2:08:43 – Adam: „ich bin leicht unterdurchschnittlich groß“, passt unter den tiefen Ästen durch.
+- [Brunnen] 2:10:28 – Mitfahrer schlägt eine BrunnenTV-Spezialfolge auf dem Fluss vor („kein Brunnen, aber überall Wasser“). Adam: „Wir machen schon eine Spezialfolge im September im Hamburger Park.“
+- [Gag] 2:11:30 – Adam beschreibt ein Getränk als „diese Limo, die nach Meister Proper schmeckt“ (war ein Radler).
+- [Fakt] 2:12:00 – Chat: ein bekannter Let's Player soll aus Braunschweig stammen und an der Oker gewohnt haben; Adam: Wenn das bekannt würde, riefen alle Floßgäste seinen Namen. [kein Gag: Privatadresse eines Dritten]
+- [Gag] 2:12:38 – „Barkeeper, turn the music on.“
+- [Gag] 2:13:20 – Adam meint, im Wasser gelandete Flaschen könne man nicht mehr abrechnen – „Die Kästen. … Ich Idiot.“
+- [Gag] 2:13:58 – Chat wünscht sich Capri-Sonne, gibt es nicht: „Anzeige geht raus.“
+- [Gag] 2:14:10 – Chat (JfD): Was ist, wenn eine Kiste ins Wasser fällt? „Ich frag für einen Freund.“ – „Wie immer.“
+- [Idee] Sprachdurchsage/Quizfrage „Wie tief ist die Oker?“ als Running Gag bei jeder Flussfahrt; Floß „Dicke Bertha“ als Fahrzeug, Floß „Unsinkbar 3“ als Wrack-Weltobjekt mit Eisberg.
+- [Idee] BrunnenTV-Spezialfolge „Kein Brunnen, aber überall Wasser“ (Fluss-Rubrik).
+
+### Teil 4 (ca. 2:14 bis 2:49, Floßfahrt Teil 2 mit BrunnenTV)
+- [Gag] 2:14:50 – Bierkiste versenken nur gegen Bezahlung: „Das macht 60 Euro“ (24 × 2,50 €) – Adam: „Was ist das für ein Wucherpreis?“
+- [Fakt] 2:15:14 – Stream-Verzögerung ca. 11 Sekunden; Adam rechnet lieber selbst, statt auf den Chat zu warten. 2:20:59 zur Chat-Verzögerung: „Wir leben in der Zukunft.“
+- [Gag] 2:15:30 – Geschenkte „Mini-Billig-Beyblades“ (1-Euro-Kreisel): Adam liest die Warnhinweise vor, auch in der Fremdsprachen-Fassung mit Fantasie-Aussprache; „Ich bin Kreiselmeister“, macht das Teil gleich kaputt (2:25:43), „Ich bin dieses Spieles nicht würdig.“
+- [Mechanik] 2:16:42 – Trollspende 20 € für den „Europapark“ – Adam: aus der Vergangenheit gelernt, das wird dann ein Stream „außerhalb des Geländes auf dem Parkplatz von 18 bis 22 Uhr“.
+- [Mechanik] 2:17:23 – Städteauktion auf der Homepage erklärt: Abstimmung läuft bis 21 Uhr, verlängert sich, wenn kurz vorher noch ein Gebot kommt. In Klammern kann man eine Location oder einen bekannten Guide dazuschreiben. Stand: Bamberg führt (große Spende von Seidler Sigi), Rust auf Platz 2, „Hamburg (Nils)“, „Düsseldorf (Altstadt-Rheinufer-Promenade)“, „RMS Titanic – vielen Dank an Leonardo DiCaprio für 2,22 €“, Uelzen, Tübingen, Lüneburg, Hodenhagen, Euskirchen „weit abgeschlagen“. Verfügbare Guides stehen auf der Homepage (Vivi kann erst übernächste Woche). Übernächste Woche sind die Mindestsummen fürs Ausland geringer.
+- [Gag] 2:18:16 – Saarbrücken-Kombinationen der Troll-Gebote mit früheren Guides Smash und Sissi: „Adam mit Smash und Sissi“, „Saarbrücken nur Kameramann“, „Saarbrücken nur mit Adam am Selfiestick – Kostensparer“, „Saarbrücken ohne alles und jeden“, „ohne Mikrofon“, „ohne Kameras und Elektronik“, „Banküberfall mit Smash“ [kein Gag], Adams Idee „nur Brücken, ohne zu überbrücken“. CF (Sprachstudio) schlug „Saarbrücken (ohne Saarbrücken)“ vor: vier Stunden an der Grenze, nur Richtung Frankreich filmen. Adam und CF haben die Kombinationen in einem Chatverlauf gemeinsam ausgeheckt; die schwarzhumorigen lässt Adam bewusst weg („pietätlos“). [kein Gag: diese schwarzhumorigen Beispiele]
+- [Fakt] 2:20:22 – Adam will künftig öfter Floßfahrten mit mindestens fünf Leuten machen, weil er dann direktes Feedback hat („dieses Lachen aus dem Chat ist sehr zeitversetzt“).
+- [Mechanik] 2:21:04 – Spende 3,33 € über Streamtip (Martendo), damit Adam Kameramann Chris drückt und sagt, wie gern er ihn hat – Adam nimmt Anlauf „mit einem 1000-Euro-Mikrofon“: „Ich hab dich so gern.“
+- [Mechanik] 2:22:52 – Live-Tracking auf der Homepage SkylineTV.live (aktuelle Position und Abstimmung für den nächsten Ort, 2:33:59) war deaktiviert, auf Chat-Hinweis wieder an.
+- [Mechanik] 2:23:10 – Gebot 1.001 € (zuerst „1150“ verstanden), wenn Adam das Mikrofon ins Wasser wirft; das Sprachstudio rechnet „nur 1,50 € Gewinn“ aus; das Mikro ist geliehen. Gegenangebot 5 €, wenn Adam selbst ins Wasser geworfen wird – „ihr könnt's zusammenlegen“.
+- [Mechanik] 2:24:21 – „Chat wählt sich eine Farbe, das geht immer gut“ statt 10.000 Strawpolls („ist auch Arbeit“). Lustigster Kommentar (Chartmarks): Farbe „Oka“ (Ocker/Oker).
+- [Gag] 2:25:23 – Neue Auktionsidee „Saarbrücken mit Rentnern“ – Adam würde mit der Volkshochschule kooperieren. Domi: Rentner benehmen sich gut und geben gut Trinkgeld.
+- [Fakt] 2:26:24 – Adam bittet erneut, ihm nichts mehr zu schicken (keine Spiele, kein „Plastikmüll“), und Guides nur nach Absprache.
+- [Person] 2:27:24 – Luca über Veranstaltungstechnik; Adams Idee: jemand bietet „Braunschweig (mit 100 Leuten)“ – dann eine Riesenparty live übertragen. Luca kann nur Spaghetti kochen, Adam: Fünf-Gänge-Spaghetti-Menü mit Spaghetti-Eis als Dessert („Marktlücke“).
+- [Fakt] 2:29:14 – Stream läuft mit 25 fps; im Herbst evtl. neues Gerät („wenn es so weitergeht“).
+- [Mechanik] 2:30:30 – Trollspende 2 € von „Porno Klaus“ für den Ort „Sexshop“ – Adam würde dann „alle Sexshops in Deutschland anfragen“, wenn es gewinnt.
+- [Mechanik] 2:31:08 – Chat schlägt „Spinner weitwerfen“ vor; Adam hält es für einen Fake, bis es ihm vom Sprachstudio durchgesagt wird (Bestätigung über das Ohr). Hinweis auf früheren Ärger: „Du kriegst nur Ärger, weil du Currywurst wegschmeißt.“
+- [Gag] 2:31:51 – Luca auf die Frage „Mögen sie dich?“ (der Chat): „Nö.“ Adam gibt zu, allen ständig ins Wort zu fallen; heute sind 16 Leute vorbeigekommen.
+- [Gag] 2:32:59 – „Ich kriege das schon alles mit hier, Party People.“
+- [Ort] 2:36:13 – Tiefste Stelle des Oker-Umflutgrabens: 7–8 m (früherer Bombentreffer, wird für DLRG-Tauchtraining künstlich tief gehalten); normal 1,5 bis 3 m. Tim hat inzwischen sieben Konfettikanonen dabei.
+- [Ort] 2:37:59 – Bürgerpark mit einer als Deko aufgestellten Ruine, die später noch einen Bombentreffer abbekam: „eine ruinierte Ruine“. Lichter der Strandbar in Sicht.
+- [Brunnen] 2:37:04 – „Das ist jetzt ein perfekter Zeitpunkt für BrunnenTV.“ – „Achso, BrunnenTV haben wir ganz vergessen.“ Beim Ringerbrunnen gab es noch Feedback. Chat-Nutzer YouTube-Peter verlangt „BrunnTVVV“ – Adam: „Das haben wir noch gar nicht, das müssen wir erst einführen.“
+- [Brunnen] 2:38:27 – Adams Erklärung für Außenstehende: „Jedes Mal, wenn ich in den Städten unterwegs bin und wir einen Brunnen sehen, dann mache ich immer so eine kleine Sequenz“; Zuschauer schneiden sie aus und laden sie auf Kanälen hoch, die BrunnenTV heißen („die machen nichts anderes“).
+- [Brunnen] 2:40:16 – BrunnenTV-Sequenz mit der Oker als Brunnen: „Das ist eine ganz komische Stimme, das gehört aber so. Ich gehe auch ein bisschen weiter weg, damit mich die Leute nicht für einen Perverso halten.“ Dann: „Na, willkommen bei Brunnen-TV.“ … „Das ist der größte Brunnen hier in Braunschweig. 200 Meter breit, 300 Meter lang. Heute leider außer Betrieb.“ … „Ist ein Brunnen, ist ein Brunnen, ist ein Brunnen.“ Danach: „verhältnismäßig eine lange Sequenz für BrunnenTV“.
+- [Gag] 2:38:41 – Ringtennis erklärt: „Das ist auch so ein Running Gag. Das fragt dann jeder.“ Echte Sportart (auch bei „Schlag den Raab“), „So hoch ist die Verarschungsquote bei uns nicht“. Einmal hat einer mit Ja geantwortet; ein Verein in Konstanz wurde angefragt, hat aber nicht geantwortet. Flößerin Domi will „den ersten Ringtennisverein Braunschweigs gründen“; 2:41:08 Adam: kein Ball – „vielleicht tatsächlich eine Sportart für mich“.
+- [Mechanik] 2:39:37 – Meister Proper spendet 25 €. Adam: „ich wüsste zu gern, ob es jetzt der echte ist. Aber der echte ist ja der Express bei mir auf dem Tisch.“
+- [Mechanik] 2:42:02 – 5 € über Streamtip „Trinkgeld für Domi“; wegen PayPal-Gebühren kommen nur ca. 4,63 € an, Adam rundet auf. 2:48:16: Adam zählt Kleingeld zusammen, kommt auf 7,98 € – „Scheiße, hat jemand 1 Cent? … Dann kann sie sich Netflix holen.“
+- [Gag] 2:42:39 – Domi: „Kurz vor Ende lasse ich meine Leute immer absaufen.“
+- [Fakt] 2:43:03 – Guides 2 und 3 trinken keinen Cocktail, weil sie noch fahren müssen (einer in der Probezeit). Tim hat morgen frei.
+- [Mechanik] 2:44:28 – Deal: Statt hohem Trinkgeld dürfen sie auf dem Floß noch eine Konfettikanone zünden (Domi fegt hinterher), aber nicht an der Oker-Cabana („da gab es neulich mal Ärger“). Tim: Konfetti sei biologisch abbaubar – Adam: „Ich habe auch gesagt, hier gibt es keine Fußnote bei Meister Proper Express.“
+- [Person] 2:46:19 – Tim hatte die Konfettikanonen eigentlich für einen Magdeburg-Stream gekauft; er hatte schon einmal für einen Ort bei Magdeburg (Pömmelte, kein Empfang) geboten, was „nach hinten losging“. Für Magdeburg verspricht er große Konfettikanonen, Farbpulver, eine elektrische Schaumstoff-MP, ein „Sniper“ und Dosenschießen (sechs Schuss, sechs Dosen).
+- [Gag] 2:47:20 – Adam über seine eigenen Streams: „Ganz ehrlich, ich würd mir das auch nicht angucken. Das sind vier Stunden und dann kommen immer irgendwelche Bonusstreams.“
+- [Mechanik] 2:47:27 – Flitball auf dem Floß = „Floßball“; der Ball kostet als Ersatzteil angeblich 85 €.
+- [Gag] 2:47:52 – Chat (Fuxi LPE): „Adam kann doch mal ins fucking Österreich fahren.“ Adam: „Das Attribut ‚fucking‘ hat diesen Wunsch nochmal besonders verstärkt.“ 2:48:33 Chat: „Könnte Adam nicht mal einen Stream von der Sonne machen?“
+- [Idee] BrunnenTV-Rubrik „Fluss als Brunnen“: „Der größte Brunnen der Stadt. 200 Meter breit, 300 Meter lang. Heute leider außer Betrieb.“ als Sprachdurchsage.
+- [Idee] Auktions-Klammerzusätze als Spielmechanik („Saarbrücken (ohne Saarbrücken)“, „nur mit Adam am Selfiestick“, „mit Rentnern“).
+- [Idee] Chatzeile „BrunnTVVV!“; Trinkgeldzähler, der immer genau einen Cent zu wenig hat.
+
+### Teil 5 (ca. 2:49 bis 3:21, Konfetti-Finale auf dem Floß, Ankunft an der Strandbar)
+- [Gag] 2:49:40 – Adam versteht jetzt den „fucking Österreich“-Wunsch: Es gibt einen Ort mit diesem Namen mit berühmtem Ortsschild; Mitfahrer: „Von Petting nach Fucking und dann zu Wedding.“
+- [Mechanik] 2:50:11 – Der Chat soll entscheiden, ob beide Konfettikanonen gleichzeitig gezündet werden: „dann postet einfach in den Chat den MD5-Hashtag D324“. Danach kommt viel „D324“, ein Mitfahrer ruft „D324 ist Fake“. 2:56:46 Das Codewort lebt weiter: Domi soll per SMS „D32B4“ schreiben, wenn noch Trinkgeld kommt.
+- [Gag] 2:50:22 – „An der Stelle möchte ich nochmal Produktplatzierung betreiben für Meister Proper Express. Danke, Meister Proper, für deine Spenden, dass du dabei gewesen bist auch heute wieder.“ Er wollte eigentlich kommen, hatte beruflich zu tun, „war ja dann doch da“. Chat: Adam soll noch Teleshopping-Werbung für den Kreisel machen.
+- [Fakt] 2:51:19 – 282 Zuschauer; später „knapp 300“.
+- [Gag] 2:51:48 – Countdown-Panne bei der Konfettikanone: „Okay, machst du einen Countdown?“ – „Peng.“ – „Ne, drei.“ Kommentar: „Das war Holger-mäßig.“
+- [Mechanik] 2:52:26 – Chat bietet Geld für den Tischdecken-Trick (Flasche auf die Matte, Matte wegziehen) – Adam: „Aber die Flasche darf doch dann leer sein, oder?“ Verschoben auf die Verabschiedung, „bis nächstes Jahr, wenn der Ringtennisverein fertig ist“.
+- [Fakt] 2:53:21 – Die Farbeskalation, nach der der Schmutzradierer gebraucht wurde, war in Lüneburg („nicht vergleichbar mit der Farbe aus Lüneburg“); wird noch aufgeklärt, Adam hat Material.
+- [Gag] 2:53:39 – Chat: „Umweltverschmutzung ist okay, Hauptsache ich werfe kein Essen weg.“
+- [Gag] 2:53:52 – Gebührenwitz: „5,50 Euro sind minus 5 Euro. Die 5 Euro sind die Gebühren und 50 Cent bleiben übrig.“
+- [Fakt] 2:54:03 – Die Floßfahrt kostete Adam 130 €. Getränke an Bord ca. 19 €, Adam legt seine letzten 20 € rein. Insgesamt bekommt Domi am Ende ca. 58–60 € Trinkgeld, das meiste vom Chat (3:02:10, 3:19:04).
+- [Gag] 2:54:15 – Chat: „Adam redet gerade so schön, flüstert mit dem Chat“ – „Heimlichkeiten.“
+- [Mechanik] 2:57:32 – Weitere 20 € Trinkgeld für Domi (Tobi); Adam hat kein Bargeld mehr, Tim leiht es ihm und bekommt es per PayPal zurück („das war beim letzten Mal auch so“).
+- [Gag] 2:58:51 – Chat (Internet Rambo): Adam soll einen Konfettischnipsel essen – „Wie war die AGB von YouTube? … Wenn der dafür nicht spendet, würde ich sagen, nö.“
+- [Gag] 2:59:04 – Adam fragt umständlich nach dem Namen für „Strich mit Punkt darunter“ – „Ausrufezeichen.“
+- [Mechanik] 2:59:16 – Diesmal keine „Spenden-Eskalation“ in den letzten Minuten; Bamberg führt mit ca. 36 €, „es sei denn, es ist gerade noch jemand im Transaktionsmenü. Das kennen wir ja auch.“ 3:03:28: Abstimmung beendet, „heute keine Eskalation“; Adam: Mit mehr Unterbrechungen wären die Spenden höher. 3:04:06: Bamberg hat gewonnen.
+- [Gag] 3:00:17 – Julius' kaputtes Handy wird mit der Meister-Proper-Flasche zusammengehalten: „Danke, Meister Proper, für deine Unterstützung, dass du mein Handy hältst.“
+- [Gag] 3:00:30 – „Küsst den Boden, wenn du wieder auf dem Festland bist.“ Wackeliger Steg: „Man muss einfach so durchrennen wie bei Takeshi's Castle.“ (3:01:31)
+- [Mechanik] 3:01:38 – Domi plant eine Takeshi's-Castle-Version an der Floßstation; Adam: „dann machen wir eine Samstagabendversion als Sonderfolge“ – „Eigentlich steht das noch vor dem Ringtennisverein.“
+- [Gag] 3:03:14 – Abschied: „Ja, alles Gute, Ute. Ich mein, Domi.“ Danach „Steg-Eskalation“.
+- [Mechanik] 3:04:27 – Ankündigung: Montagabend kommt ein Bonus-Stream aus dem Ausland „wegen der Spendeneskalation von heute“, ein Stündchen, Feedback aufarbeiten.
+- [Ort] 3:04:00 – Strandbar an der Oker (Endstation), mit Pavillon, Lagerfeuer, Shisha-Angebot; der Tisch ist reserviert.
+- [Gag] 3:05:59 – Mückenspray-Vergleich zweier Drogeriemarkt-Sprays: „Herzlich willkommen bei Mückenspraykritik.tv.“
+- [Mechanik] 3:06:25 – Spende 20 €, „wenn Julius spricht“ – Julius: „Hallo.“ – „Das müsste reichen.“
+- [Gag] 3:06:33 – An der Strandbar ist unter einem Sitz ein QR-Code; diesmal funktioniert er: „QR hat geklappt, dann muss ich nicht anrufen.“
+- [Mechanik] 3:07:38 – Flitball: „Unser Spiel aus Buxtehude“ (dort über ein Fleet gespielt): „Ohne Fleet ist es kein Flitball.“ An der Strandbar spielen Adam und Julius nur ein paar Szenen „für den Trailer“ nach („damit ich irgendwas zusammenfaken kann. Mach ich dann am Ende eh nicht, weil es fake ist“).
+- [Fakt] 3:07:48 – „Puskel“: ein Insider zwischen Julius und Freunden, die gerade im Chat sind.
+- [Mechanik] 3:08:37 – Große Spenden über Streamtip: Jonas 30 € („Einleitung für Spenden, Eskalationsersatz“), Chris 100 €. Adam: „Es ist dreistellig, also eigentlich fünfstellig mit Komma, also eigentlich achtstellig …“; Frage, was man in so einem Moment sagt – Vorschlag „einfach nichts sagen“, damit die Leute nochmal senden. 3:18:14 Nico Schwanz 5 €.
+- [Gag] 3:13:18 – „Hey, Partypeople.“
+- [Fakt] 3:13:56 – Cocktailwahl „Chat entscheidet“: Bahama Mama (Anspielung auf eine Arztserie); „Zombie, White Russian hatten wir doch schon mal“.
+- [Gag] 3:14:54 – Adam zu Gästen: „Ach, wir machen nur YouTube-Kacke. Also ich bin vier Stunden unterwegs durch Braunschweig … das ist jeden Donnerstag woanders. Und das ist dann live is live.“ Weniger als 300 gleichzeitig, „2000 noch was Abonnenten“.
+- [Fakt] 3:15:30 – Shisha-Angebot des Strandbar-Mitarbeiters (Werbung gegen Filmen); Chat gespalten, Smash: „nicht rauchen“. Adam: „Ich bin so naiv.“ [kein Gag: Rauchen/Drogenvergleich]
+- [Fakt] 3:18:27 – Adam zahlt auf Spenden immer Umsatzsteuer, auch wenn „Trinkgeld“ draufsteht, „weil es am Ende für das Projekt ist“.
+- [Fakt] 3:19:04 – Adam ärgert sich, dem Bootsverleih nicht „ist doch Werbung für euch“ gesagt zu haben (Anspielung auf einen Comedy-Song über „Werbung für dich“).
+- [Gag] 3:20:00 – Adam über sich: „Ich sag immer, ich hab mich unter Kontrolle, wenn ich mich überhaupt gar nicht unter Kontrolle habe.“ 3:21:03: Wenn er nichts versteht, nickt er und guckt „tief in die Augen“.
+- [Idee] Chat-Codewort „D324“ als Insider-Chatzeile; „Mückenspraykritik.tv“ als Mini-Rubrik.
+- [Idee] Durchsage „Küsst den Boden, wenn ihr wieder auf dem Festland seid.“ / Steg-Hindernis „wie bei Takeshi's Castle“.
+
+### Teil 6 (ca. 3:21 bis 3:43, Strandbar: Cocktails und Shisha)
+- [Fakt] 3:21:51 – Adam schickt seinen Guides vorab ein PDF mit Hinweisen (z. B. „am besten nicht so nah ans Mikrofon gehen“).
+- [Gag] 3:22:18 – „Können wir ein bisschen näher zusammenrücken … weil sonst sagt mir das deutsche Sportfernsehen, dass das vom Motiv nicht passt.“
+- [Mechanik] 3:23:06 – Der Chat-Bot (Nightbot) beantwortet „Wo geht es nächsten Donnerstag hin?“ noch mit der laufenden Auktion, „weil er nicht checkt, dass es vorbei ist. Das muss ich irgendwann mal programmieren. Weil normalerweise dauert die Spendeneskalation noch länger als der Stream.“
+- [Gag] 3:23:46 – Beim Flitball-Spielen: „Wir brechen gerade den Guinness-Weltrekord.“ 3:24:51 Zuruf „Holger!“ (vgl. 2:51:55 „Holger-mäßig“).
+- [Fakt] 3:24:14 – Julius singt Kinderlieder bzw. Zeichentrick-Songs an (nicht zitieren).
+- [Gag] 3:24:59 – Titelvorschlag für die Aufzeichnung: „Warten auf Shisha und Cocktails“. Chat: „Julius soll sich ausziehen.“
+- [Mechanik] 3:25:17 – Jonas spendet 20 € „für alles Gute zum Geburtstag (keine Umstände)“ – Adam: „findet das Finanzamt bestimmt genauso witzig“.
+- [Mechanik] 3:25:42 – Troll-Spende aus dem Sprachstudio (CF): 19 € „für die Umsatzsteuer (sorry, mein Fehler)“. Adam rechnet nach; Chat: „die 19 Euro müssen auch wieder versteuert werden“ – „Das ist jetzt ein Endlos…“ (Troll-Spenden zwischen CF und Adam, Umsatzsteuer-Variante).
+- [Fakt] 3:27:19 – Adam braucht für alles Quittungen, „keine Zwischenrechnung“; Shisha 12 €. 3:29:29 Adams Frage: „Ist Shisha Umsatzsteuer 9 oder 19 Prozent?“ – „19.“
+- [Gag] 3:28:11 – Shisha-Mann scherzt über den Service: „zwei Masseure … Fußpeeling, Pediküre, Maniküre“, Schoko-Fondue inklusive. Es gibt eine Tabaksorte „Adam und Eva“ (3:30:08), gewählt wird „Mango Milkshake“.
+- [Gag] 3:30:55 – Chat (Der Meier): „kaum ist man 10 Minuten weg, versinken die vier in Sünde“.
+- [Person] 3:32:08 – Der Shisha-Mann stellt sich mit Spitznamen „Easy“ vor („Ich bin übrigens easy“ – „Das ist ja easy zu machen“, 3:36:30 „easy does it“). Die Strandbar hat nur noch bis zum 17. (September) offen; wegen Hochwasser durften Flöße zeitweise nicht raus, daher die vielen Mücken.
+- [Mechanik] 3:33:51 – Erklärung der Spendeneskalation: Man kann für jede Stadt beliebig oft bieten, jedes Gebot verlängert, „und dann geht es halt bis Mitternacht“. Heute hat nach 21 Uhr keiner geboten, „deswegen vorbei“. Erst danach kommen 20 € für Peine. Adam an alle, die sagen, man könne nie mitbieten: „Heute Abend war euer Abend.“ Chat: „heute hätte ich für Magdeburg raushauen können“.
+- [Fakt] 3:34:51 – Adam spendet nie selbst für eine Stadt (würde Statistiken und die Datenbank verfälschen, aus der er die Werte für den Steuerberater zieht); nur ganz am Anfang hat er eine 2-€-Transaktion getestet. Es gibt Trolle, die z. B. für Euskirchen spenden, damit sich andere aufregen.
+- [Fakt] 3:36:44 – Chat: Julius soll jemanden grüßen – „Grüße gehen raus.“
+- [Fakt] 3:37:16 – Tim betreut Clubs in Hannover und kennt Barkeeper-Tricks (Loch im Strohhalm, damit der Cocktail stärker wirkt).
+- [Gag] 3:37:46 – Adam spricht einen Disclaimer an den Strandbar-Chef („der mir die Drehgenehmigung ausgestellt hat“), unterbrochen von „Moment, ich muss kurz ziehen“ und „ich muss kurz Cocktail trinken mit ganz viel Alkohol“: „Alle geäußerten Meinungen stellen lediglich Privatmeinungen dar.“ Dann: „Nein, kleiner Spaß, super Laden … gerne wieder, fünf Sterne.“
+- [Gag] 3:39:18 – Beim Shisha-Ziehen: „Ist ja auch nicht so, dass ich heute mit dem ICE 733 nicht einen kräftigen Zug genommen habe.“
+- [Gag] 3:40:13 – Frau vom Nachbarfloß fragt, ob Adam „der mit der halben Glatze“ sei – Adam: „Fragen Sie das jeden mit Hut?“; Mitfahrer: „Bis 10 % Schwund sind wir versichert.“ Sie will nicht gefilmt werden, das Gespräch läuft nur über Ton: „Das klingt dann wie ein Hörspiel.“ – „Dann beende ich dieses Hörspiel.“ Adam nennt den Kanal „Skyline TV, Skyline Fernsehen“ und verabschiedet sich mit „Wir bleiben in Kontakt.“
+- [Idee] Sprachdurchsage im Stil des Disclaimers: „Alle hier geäußerten Meinungen stellen lediglich Privatmeinungen dar.“
+- [Idee] Troll-Spende „19 € Umsatzsteuer auf die Umsatzsteuer“ als Endlosschleifen-Gag zwischen Adam und CF.
+
+### Teil 7 (ca. 3:43 bis 4:05, Strandbar und Verabschiedung)
+- [Gag] 3:43:02 – Chat, weil die Kamera kaum etwas zeigt: „SkylineTV jetzt nur als Podcast“ und „falsche Standorte“. 3:43:23: „Shisha-Kritik-TV.“
+- [Gag] 3:43:27 – Adam verspricht sich: „SkynetTV Live!“ – „Das ist ein Special Effect, den wir hier hinzugefügt haben.“
+- [Fakt] 3:46:33 – Adams Musik: Er hat Spotify deaktiviert, „seitdem es damals im Stream von Dresden dann immer selbstständig gestartet ist“, und schaut seine Playlist per TeamViewer am Desktop-PC nach. Gerade sehr deutschrap-lastig (parodistischer Rap, Gelbensande-Lob für einen Song), daneben „viel Klassik“ und Charts.
+- [Person] 3:48:25 – Julius' Freundeskreis im Chat heißt SGT = „Saufgarten-Trupp“ (ca. 20 Leute, gemieteter Garten mit „Eskalationsbaum“, unter den Getränkereste geschüttet werden); daher die vielen Zuschauer (knapp 300) und Insider wie „Puskel“ (3:55:23 „Lieblingsgitarrist? Puskel.“). Adam: „Wird mich nicht wundern, wenn nächste Woche eine Spende als Ort reinkommt, wo SGT drinsteht.“ Christine (4:00:59): „ich verstehe euer Julius-Insider nicht“.
+- [Gag] 3:49:39 – Fake-Geschichte der Strandbar (Mitfahrer): „1933 komplett zerstört und neu aufgebaut, indem 5 Tonnen Sand neu hingeschüttet wurden.“
+- [Person] 3:50:02 – Ein Braunschweiger Bassist schenkt Adam die EP seiner Band („Möchtegernalbum“, „erst ab 16 empfohlen“) und empfiehlt einen Metal-Club. Adam ruft sofort: „Metal! Kein Metal hier!“
+- [Mechanik] 3:54:04 – Chat-Insider-Regeln: Zuschauer treffen sich in eigenen Chats, „weil sie gerne irgendwelche Holger-mäßigen Referenzen einbringen wollten, aber gleichzeitig kein Metal zulassen wollten“; 3:55:01 „Laut den Regeln ist Metal noch gerade auf der Kippe, aber noch erlaubt.“ (Holger und Metal als Running Gags der Community.)
+- [Mechanik] 3:52:35 – Community-Telegram-Gruppe: nach einem Wunsch in einem Bonus-Stream von Julius und Heiko aus dem Chat gegründet (erst ein Info-Kanal, dann eine Gruppe), Link bit.ly/SkylineTVTelegram (unsicher), bisher zwei Mitglieder. Adam schaut sich „inoffizielle Grüppchen“ gern an. Chat: „SkylineTV jetzt von Werbeguides gekapert“ – „ein heimlicher Werbeguide“.
+- [Fakt] 3:55:41 – Julius war beim Festival „Rock am Beckenrand“ in Wolfshagen (Harz).
+- [Gag] 3:58:16 – „Live is live“: Adam über Leute, die sagen „mach das Mikro mal weg“ und nicht verstehen, dass alles live ist (vgl. 3:15:06, 3:42:12). Running-Wortspiel.
+- [Fakt] 3:59:11 – Abschluss: „Ja cool, Party People, Kameramensch muss nach Hause.“ Wegen der nachträglichen Spenden gibt es Montag um 20:15 Uhr einen einstündigen Bonus-Stream mit Selfiestick aus einer nicht deutschsprachigen Stadt im Ausland (EU-Datenvolumen). Adam lobt einen „technisch runden Stream, komplett am Stück, in Full HD, vom Wasser aus gestreamt“; Akku noch 30 %.
+- [Gag] 4:00:16 – Chat: Julius soll sich immer noch ausziehen; Adam zu jemandem: „Ah, du bist ein moderner Bettler.“ – „Das ist alles freiwillig, was ihr macht.“
+- [Fakt] 4:00:39 – Nächste Woche Bamberg. Kameramann-Frage: Viele verlangen anfangs „450 Euro Tagessatz“ für vier Stunden, Adam findet meist jemanden für ca. 250 €; Alternative Selfiestick (im Heide-Park schon getestet), Chat ist teils dafür.
+- [Mechanik] 4:01:58 – Bonus-Streams sind mit Chat-Synchronisation auf SkylineTV.live; der Lüneburg-Stream fehlt noch.
+- [Gag] 4:02:26 – Letzte Chat-Kommentare: „Bundesverband Deutscher Buttermilchproduzenten“ schickt ein Icon und später „Bin stolz auf dich, wie du provozieren kannst“; ein Chatter schickt ein Hahn-Emoji („Das ist ein Cock“) und wird gesperrt.
+- [Fakt] 4:03:18 – Filmanekdote über einen improvisierten Dreh mit Schnittwunde (Schauspieler aus Titanic; DiCaprio zieht sich als Spendername/Titanic-Gag durch den Stream).
+- [Gag] 4:04:10 – Outro: Aufruf zum Abonnieren und zur Glocke [kein Gag: abwertende Wortwahl], „Jede Woche woanders. Nächste Woche geht es dann nach Bamberg. Mit einem riesigen Bamberg verabschiede ich mich auch.“
+- [Person] 4:04:29 – Abspann-Dank: „Guide Nummer 1, 2, 3, 4, 5“ (Jakob, Julius, Tim, Luca „und du“ – gemeint Meister Proper), Sprachstudio CF („der wieder den ganzen Chat zusammengefasst hat“), Christine (Moderation), Kamera Chris (dabei, weil der Stream in Norddeutschland war), Johannes Lem „für sprechende Highlights“ (Zusammenfassung; am Anfang 0:01:30 schon erwähnt). Schluss: „Macht es gut, bis dann. Tschüss.“
+- [Idee] Chat-Regel-Mechanik „Metal ist auf der Kippe, aber noch erlaubt“ (Chatzeile „Metal! Kein Metal hier!“).
+- [Idee] Abspann-Durchsage mit durchnummerierten Guides („Guide Nummer 1, 2, 3, 4, 5 … und du“) und „Mit einem riesigen <Stadt> verabschiede ich mich.“
+
+FERTIG: 1 Video gelesen

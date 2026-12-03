@@ -1,0 +1,279 @@
+# Befunde Paket 39
+
+## LIVE-Tour | Do. 26.1.17 | Dortmund | Tag 3 (ul7OBS7nqoM, 2017-01-26 (hochgeladen 2017-01-27), Livestream-Aufzeichnung, 4:16:51)
+https://youtu.be/ul7OBS7nqoM
+Kurzinhalt: Dritter Abend der LIVE-Tour, Dortmund (ersteigert für 26 € von "Kai-Uwe"). Adam läuft mit Gast Julian Schlichting (Sprechplanet) und Kameramann Tom durch die Innenstadt: rosa Panda-Mütze per Chat-Spende, "falsche Bude" bei der Currywurst, Woolworth-Einkäufe, neues Städtegebot (Aachen) usw.
+
+### Teil 1 (0:00:00–1:30:00)
+- [Fakt] 0:00:00 – Das Video beginnt mit einem Zusammenschnitt/Teaser späterer Szenen („Die kaufen die Ohrwärmer, weil die so schön sind“ = 1:27:38, „falsche Bude“ = 0:57:52, „Ich habe Fressen im Livestream hier“ = 1:11:58).
+- [Mechanik] 0:00:42 – Technik-Aufzählung: Full-HD-/4K-Kamera, Licht drauf, „Cube“ drauf, LTE-Stick, Funkempfänger für die Mikros; die ersten ca. 4 Minuten gab es keinen Ton. 0:04:16 „12 Sekunden Delay“.
+- [Mechanik] 0:01:01 – Dortmund wurde von User „Kai-Uwe“ für 26 € ersteigert („weil ein findiger User … diese Stadt sich gekauft hat“). Adam fährt danach nachts bis ca. 6 Uhr morgens zurück.
+- [Ort] 0:01:21 – Dortmunder Skyline, „Dortmunder Boardway“ mit Lichtern/Reklame an der Wand (Hörfehler, wohl das Dortmunder U mit Leuchtbildern).
+- [Person] 0:01:31 – Gast: Julian Schlichting von „Sprechplanet“ (Sprechplanet.de), Interviewer („schon 12.000 verschiedene Promis interviewt“), kommt aus Solingen (Solinger Kennzeichen), wohnt bei Düsseldorf; wartet am Parkhaus (Witz: „parkt auf einem Frauenparkplatz vielleicht“, „Dortmund ist mir ein zu heißes Pflaster, hol mich bitte ab“).
+- [Mechanik] 0:01:50 – Mindestgebot für die nächste Stadt steht jetzt bei 26 €, „einen Tick mehr spenden“ über den Link in der Beschreibung (skylinetv.com); man kann auch „einfach so Geld“ senden, wichtig wegen Datenvolumen. 0:16:26 Präzisiert: wer 26,01 € bietet, bestimmt die Stadt, Schluss 21 Uhr. Spenden war schon seit gestern (vor dem Stream) möglich (0:02:56).
+- [Gag] 0:02:02 – Datenvolumen-Gag: „wir verballern wieder so immens Datenvolumen“; 0:03:00 Livestream pausiert „aufgrund von Datenvolumen dritten Grades“; 0:16:21 3 € von Flo Public = „die ersten 12 Minuten Datenvolumen“; 0:28:10 „5 Euro für die nächsten 2 Minuten Datenvolumen“.
+- [Gag] 0:02:36 – Adam: „Denn wo kann man jetzt noch mit einem Promi live reden in Dortmund als mit mir? Nicht wahr, Freunde der Sonne?“
+- [Gag] 0:02:43 – „Mensch, das erinnert mich definitiv nicht an Coburg“ (in Dortmund hat noch alles offen; Running-Vergleich mit dem toten Coburg, auch 0:13:01 „Das ist ja nicht wie in Coburg“).
+- [Mechanik] 0:02:45 – „Party People“: Chat soll etwas schreiben, damit Adam den Chat später zeitlich synchronisieren und ins Video legen kann („vom Zeitstempel her“).
+- [Mechanik] 0:03:38 – Chat-Ritual Wetterdurchsage: findiger User soll die Temperatur aus seiner Lieblingswetter-App („amerikanische Kartendaten“) posten. 0:06:18 „The One and Only“ meldet 5 % Niederschlag; Adam: „fünf Prozent vom Regen kommen jetzt runter“.
+- [Fakt] 0:03:52 – Adam trägt zum ersten Mal einen Schal; Dortmund „einen Tick wärmer als Coburg“. Chat (Knuffchat) 0:06:11: „Im Ruhrgebiet ist es generell immer wärmer.“
+- [Gag] 0:04:07 – Passant fragt, was das werden soll; Adam: „live ist live“ – „doch er verstand mich nicht, weil der Ton ja nicht ging“. 0:21:46 „So, live is live is live.“
+- [Gag] 0:04:37 – Julian kam zu spät: „Deutsche Autobahn. Immer zu spät. Verfluchte deutsche Autobahn.“ (Düsseldorf–Dortmund fast 2 Stunden, 0:10:33).
+- [Fakt] 0:04:43 – Adams Zuggeschichte: Mitreisende im Zug schüttelte ständig den Kopf (auch bei Durchsage, dass Zugteile gekoppelt werden), Adam telefonierte mit Tom, weil sie immer an Gleisen ankommen, die „15 Gleise auseinander“ sind; Adam fragt den Chat nach Erfahrungen mit kopfschüttelnden Menschen.
+- [Ort] 0:05:02 – Parkhaus Gerberstraße (Dortmund), Bowling-Center nebenan; Adam startet „die geile Dings-App“, weil er sich zwei Minuten Fußweg nicht merken kann.
+- [Gag] 0:06:41 – Adam will in einen riesigen leeren Laden investieren: Spieleladen mit Brettspielern, Name „James Pond“.
+- [Fakt] 0:07:01 – Rückfahrt von Coburg mit Umstieg (Ortsname verhört „Lörrbach“). Kameramann Tom blieb nachts in Coburg, wartete bis 3 Uhr bei McDonalds (20 Min. vom Hbf), dann eine Stunde in einer Sparkassenfiliale bis zum Zug.
+- [Gag] 0:08:29 – Die „99-Euro-Fahrschule“ (vom ersten Tour-Abend in Berlin): Julian hatte einen Flyer davon auf der Treppe; Adam: „sehr seriöse Fahrschule, wo ich gerne nochmal einen Führerschein machen würde“.
+- [Fakt] 0:08:33 – Tour hat „sieben oder acht Abende“, erster Abend war Berlin.
+- [Fakt] 0:09:11 – Hamburg steht vorne mit 26 €; Adams BahnCard 100 läuft am 29. ab (Rückfahrt evtl. selbst zahlen).
+- [Gag] 0:09:57 – Julian bringt aus dem ICE „20 Kräuter Bio-Bonbons“ mit – in der Tüte sind aber nur zwei („Rechtlich sollten jetzt 20 drin sein“).
+- [Gag] 0:10:25 – Julian trägt die „blauen Handschuhe“, eine Chat-Idee vom letzten Mal (Dank an „Olivators Harvey“, 0:12:34). Später Chat (Blue Tagson, 1:11:48): Kontrast Adams Mütze/Julians Handschuhe.
+- [Person] 0:11:46 – Julian veröffentlicht Samstag sein Interview mit der Synchronsprecherin von Lisa Simpson (Sabine Bohlmann, 1:08:34; Telefoninterview „morgen um 10“; sie spricht auch „Candy“).
+- [Person] 0:12:05 – Kevin aus Coburg (15-jährig mit Energy-Dose): Julian hat seinen YouTube-Kanal abonniert, jetzt 49 statt 41 Abos. 1:09:28 Chat: „Gibt es in Dortmund Kevins?“ – Adam fand traurig, dass er sich für seinen Namen geschämt hat.
+- [Fakt] 0:12:23 – Adam hat fünf YouTube-Kanäle.
+- [Gag] 0:12:50 – Julian über Solingen: dort sei die Innenstadt 20 km vom Hauptbahnhof entfernt.
+- [Gag] 0:13:08 – Schulranzen-Schaufenster: Ranzen für 109 € bzw. 233,95 € („Wollen die uns verarschen?“), Geodreieck, „früher 500 Mark“. Adam: hätte er mehr Geld, hätte er den Chat gefragt, welchen Ranzen er kaufen soll (0:13:49). Adam ist eher Batman- als Spider-Man-Fan.
+- [Fakt] 0:14:38 – Adam hat keine Kinder, will aber später; macht „alle zwei, drei Tage“ Livestreams. Julian träumt öfter, ein Kind zu haben.
+- [Mechanik] 0:16:35 – Live mitbieten vor Ort: Adam müsste es „in die Datenbank kloppen“ (10 Minuten), alternativ über skylinetv.com/tour – Seite „mobil noch nicht angepasst“.
+- [Person] 0:17:39 – Holger Kreimeier von Fernsehkritik-TV (Massengeschmack) wollte evtl. um 21 Uhr mitbieten.
+- [Gag] 0:17:54 – Zebrastreifen: Adam geht in Frankfurt angeblich rüber, wenn Autos voll fahren, „um Schadensersatzansprüche geltend zu machen“; Julian ging früher an Zebrastreifen heran, bis Autos hielten, und drehte dann um.
+- [Mechanik] 0:18:27 – Julian: Wenn der Chat ein Kennzeichen mit „D-O-O-F“ findet, spendet er 2,50 €.
+- [Person] 0:18:36 – Im Chat: „Tomke Lottmann“, Schauspielerin aus dem „Bremen-Sketch“ (Bremen-Folge mit Werbespots); bestätigt 0:19:22 „Ja, Tomke ist es“.
+- [Ort] 0:19:14 – BVB-Fanstand mitten in der Innenstadt; BVB überall.
+- [Gag] 0:20:25 – Zwei Mädchen streamen selbst live auf Instagram (7 Zuschauer) – Adam hat gerade 43; „Wir sind ja alle live hier, was ist denn los?“; Adam: „Konzept eiskalt geklaut“ – „die holen einfach nur ihr Handy raus und dann sind sie live“, „aber die sind bestimmt nicht 4 Stunden live“. Julian: „heutzutage sind alle live … selbst meine Mutter war schon mal live bei Facebook“.
+- [Person] 0:20:51 – Konkurrenz-Witz: „So viel wie CF immer hat“, „die MG-Interaktiv-Konkurrenz ist ja auch heute da“ (Massengeschmack-Stream am selben Abend, ab 19 Uhr, 0:37:03).
+- [Fakt] 0:21:57 – Rückblick Coburg: dort sind Leute mit dem Mathelehrer saufen gegangen (Chat greift es 1:08:19 auf: „Gibt es Dortmund-Schüler, die mit ihrem Lehrer saufen?“).
+- [Gag] 0:23:02 – Gruß an die „Party People“; Zuschauer „Jurek“ taucht auf, hat den Stream gesehen und ihnen „aufgelauert“.
+- [Fakt] 0:24:21 – Adam: „Ich sehe mit Mütze immer scheiße aus“ (auch mit Käppis); Mädels mit Mützen findet er schwach-machend.
+- [Mechanik] 0:25:43 – Chat bestimmt Einkauf: Wer 10 € per Streamtip sendet, darf die Mütze aussuchen (alle 10 €, Pauschalpreis). Angebot 0:27:55: 15 € (10 € Mütze + 5 € Honorar), wenn Adam die pinke Panda-Mütze trägt. 0:32:07 Die 15 € kommen an.
+- [Gag] 0:25:53 – Mütze mit Monster-M: „Das würde Kevin tragen“ (Energy-Drink-Kevin aus Coburg).
+- [Fakt] 0:26:36 – Adam kann nicht handeln, fühlt sich schlecht dabei; erzählt von Fake-Märkten in China, wo Händler sich selbst unterbieten.
+- [Fakt] 0:27:43 – Adam fährt nachts noch selbst, trinkt daher nichts („einen schönen Bananensaft“); 0:28:22 Adam isst während Livestreams nichts (1:12:08: isst nichts vor Livestreams, bekommt dann Hunger und will All-You-Can-Eat; mag Sushi).
+- [Gag] 0:29:03 – Deppenapostroph an einem Laden; Adam fand auch in Coburg nachts einen. Leuchtschild „Bestellung und Kasse“, „Holländische Kibbelinge“. Adam wollte mit 12 ein Lauflicht, am liebsten hinten im Auto zum Reinprogrammieren während der Fahrt.
+- [Mechanik] 0:29:56 – Chat (Smash) fragt nach „Thema des Abends“ – muss noch bestimmt werden; Anrufen ist möglich (Handy in Adams Jackentasche).
+- [Fakt] 0:30:28 – Julian will für ca. 20 € „Crap“ kaufen, wenn es dem Unterhaltungsformat dient, braucht aber erst Bargeld.
+- [Gag] 0:30:40 – Gruppe Jugendlicher (ca. 13–14) ruft Schimpfwörter in die Kamera; Adam: „Wir machen eine Dokumentation über Schimpfworte“. Abschluss „Peace out“. [kein Gag: Minderjährige/Passanten]
+- [Mechanik] 0:32:23 – Stream bricht ab („Stream kaputt“), danach „Hallo 38 Leute, sorry“ (0:33:56); „YouTube ist eine doofe App“ (Zuschauerzahl aktualisiert nicht). Vorher 47 Zuschauer.
+- [Gag] 0:36:48 – Visitenkarten: Adam teilt angeblich versehentlich die von Massengeschmack aus, v. a. bei Problemen mit Drehrechten – „Nein, kleiner Spaß, Herr Kreimeier.“
+- [Gag] 0:38:28 – „Adam holt jetzt seine diversen Bargeldbestände raus“; kauft die rosa Panda-Mütze mit Ohren (10 €) und trägt sie den Rest des Abends. Julian: „Ich bin kein Mützentyp, ich sehe unter jeder Mütze dick aus.“ Verkäufer zu Kollegen (lt. Julian, 0:53:55): „die kauft doch keiner“.
+- [Gag] 0:39:22 – Adams Bonbon klebt an der Mütze; „Das sind die Probleme, die man hat, wenn man plötzlich Grundschüler wird“.
+- [Gag] 0:39:37 – KnuffchatTV: S-Bahnen im Ruhrgebiet „brennen öfter mal ohne Grund“, dürfen nicht mehr durch Tunnel.
+- [Fakt] 0:39:50 – Zuschauer Brian mailte: Mobilfunkanbieter schenkt Vertragskunden 100 GB – aber erst einen Tag nach/um den letzten Tour-Stream. Ein Abend verbraucht ca. 9 GB, gesplittet: Rest T-Mobile-Volumen, sonst teuer eingekauftes Vodafone-Volumen (0:40:37). Marcel: Vodafone-Hotspots unbegrenzt für 5 €/Monat (0:41:39). 0:55:01 Versuch mit T-Mobile zu koppeln, dann kein Ton.
+- [Gag] 0:41:26 – Ampel im Schaufenster: „Ist das eine Spendenampel?“ – Julian: Eine Massengeschmack-Ampel wäre jetzt nicht grün.
+- [Fakt] 0:41:52 – Adam liest eher Sachbücher, zuletzt Thilo Bode (Lebensmittelqualität), hat wenig Zeit zum Lesen. Julian hört Hörbücher (Heinz Strunk, Sven Regener, Sebastian Fitzek „Das Kind“), mag es, wenn Autoren selbst lesen; mag keine Hörspiele (Patrick im Chat schon).
+- [Fakt] 0:42:22 – Adam über „versteckte Kamera“ in normalen SkylineTV-Folgen: versucht alle gleich zu berücksichtigen, auch Menschen im Rollstuhl. [kein Gag]
+- [Person] 0:42:47 – Steffen grüßt aus Coburg (der von „QSO4U“, Dönerbude; der Laden mit Orangensaft, wo 5 Minuten über Filmerlaubnis diskutiert wurde, Empfangsprobleme wegen Beton).
+- [Person] 0:43:27 – Wasted Time Factory empfiehlt „Das Känguru“ von Marc-Uwe Kling und schlägt vor, ihn einzuladen. Kommt 1:25:00 „mit Döner“ zurück.
+- [Gag] 0:45:00 – Am Bücherstand liest Adam Klappentext eines Sabine-Thiesler-Krimis dramatisch vor; Julian: hat früher so im Unterricht vorgelesen – „Strafarbeit, so wie immer“.
+- [Mechanik] 0:46:18 – Stand: Hamburg mit 26 €, Schluss 21 Uhr; nächster Stream Samstag ab 18 Uhr.
+- [Ort] 0:46:24 – Chat (KnuffchatTV): im Ruhrgebiet muss man Currywurst essen. Adam lädt Julian ein („Doppel-Currywurst mit großer Pommes“).
+- [Fakt] 0:46:54 – Julians Geschichte: lud Umzugshelfer zum Essen ein, ein Pärchen nahm beide die „große Fischplatte für 25 Euro“. Adam: „da hätte ich auch jemanden von MyHammer nehmen können“.
+- [Gag] 0:47:44 – Chat fragt, ob die Mütze eine neue Adam-Kunstfigur ist; Adam will eine Kunstfigur, die wie Herbert Grönemeyer singt (mit Mütze, Hut vor die Füße). 0:49:45 Adam plant noch eine Choleriker-Rolle.
+- [Ort] 0:48:28 – Chat-Tipp Currywurst „Wurst-Willi“ am Petrikirchhof nahe Bahnhof/Saturn/Kaufhof; Julian: „Hier heißen die Straßen wie Höfe und die Höfe heißen wie Straßen.“
+- [Gag] 0:49:54 – „KnuffChat TV“: „Mit TV. Wenn man das an den Namen anhängt, dann kann man sowieso nichts falsch machen.“ – „Knuffchat ist bestimmt wie Knuddels.“
+- [Mechanik] 0:51:05 – Plan: ab ca. 20 Uhr eine Kneipe suchen, in der man filmen darf („KneipenTV“).
+- [Fakt] 0:51:21 – Adam geht absolut nicht in Discos (zu laut, kann nicht tanzen; für Mädels kennenlernen ungeeignet, weil man Humor nicht zur Geltung bringen kann).
+- [Fakt] 0:52:04 – Podcasts: Julian hört Uxilla-Podcast, Adams Podcast (jeden Morgen als erstes, auch Archivfolgen), alte „Lateline“-Folgen, „Medienkuh“. Adam lästert über Audioqualität des Quotenmeter-FM-Podcasts („wie ich 2002 mit meinem Yahoo Messenger aufgenommen habe“, Stereo falsch, Rückkopplung). Böhmermann/„Fest und Flauschig“ (0:56:10).
+- [Fakt] 0:52:51 – 57 Zuschauer: „das erreichen wir normalerweise erst gegen Ende“ („Quotenmeter“); 0:57:18 61 Leute.
+- [Mechanik] 0:54:18 – Angst vor Musik im Hintergrund (Fischer-/Seemannsmusik): YouTube sperrt sonst den Livestream.
+- [Gag] 0:54:35 – Laden mit „Bibis Beauty Palace“-Schaum; Chat: Bibi-Zeug gibt es doch nur bei DM.
+- [Person] 0:55:36 – Zuschauer „Blutaxone“ (Schreibung unsicher) wurde geblitzt, kann nicht bieten; hatte prognostiziert, Adam habe am nächsten Tag 820 Abonnenten (Adam hatte 803, Wachstum 3 pro Woche) – stimmte; Adam will ihn zum „Social Estimate Manager“ machen.
+- [Fakt] 0:57:37 – „Jeder Kaufvorgang muss getrackt werden, weil ich das für meine Haushaltskasse brauche“; Fleischkrokette 1,80 €.
+- [Gag] 0:57:52 – „Falsche Bude!“: Mitten in der Bestellung merkt Adam, dass der Chat eine andere Bude meint, bricht ab und geht („Entschuldigung, wir mussten zu einer anderen Bude“). Chat wurde mit „falsche Bude“ und „Rest in Peace“ überrannt; die Frau hatte schon „unverbindlich was ins Frittierfett geworfen“. Julian: „Jetzt weiß ich endlich, was man machen muss, wenn man sich vertan hat. Einfach weglaufen.“ Adam: „Wenn 58 Leute zuschauen, ist es doch das Mindestmaß an Eskalation“ (0:59:04). „Gnihihi … das ist nur ein Prank“ (0:59:57).
+- [Ort] 0:59:26 – Richtige Bude laut Chat: kleine Bude rechts an der St.-Petri-Kirche, gegenüber Saturn-Eingang. Bestellung: Krakauer/Currywurst mit Pommes, Verkäuferin will nicht gefilmt werden; Wurst scharf („Die hat Wumms“, 1:04:29).
+- [Mechanik] 1:03:40 – Adam erklärt Passanten/neuen Zuschauern das Konzept: „Wir machen Blödsinn“, Chat wird berücksichtigt, jedes Mal eine andere Stadt per Geldgebot, 1 Cent mehr über Streamtip, Livestream 4 Stunden, „der Kanal geht halt so ein bisschen um Reisen“.
+- [Person] 1:05:22 – Julian macht Sprechplanet.de, auch Formate bei Massengeschmack und ist Komparse u. a. bei RTL.
+- [Gag] 1:05:57 – Julian beantwortet Chat-„Dortmund-Fragen“ absurd: zwei Currywurstbuden („eine gegenüber vom Saturn, die andere neben dem Saturn“), Dortmunder Bus wie bei Fred Feuerstein (alle heben den Wagen hoch und laufen). Wiederkehrende Chat-Frage „Gibt es in Dortmund Ringtennisvereine?“ („das wusste ich schon in eurem letzten Chat nicht“) und „kurze Hose fragen“.
+- [Fakt] 1:07:39 – „Ich trinke immer nur Cola light“ (Aussage im Gespräch, Sprecher nicht eindeutig).
+- [Fakt] 1:07:59 – Julian stammt ursprünglich aus Norddeutschland (dort Currywurst aus Bockwurst).
+- [Gag] 1:10:00 – Running Gag: Julian erinnert Adam ständig daran, dass er noch die Panda-Mütze trägt (auch beim seriösen Gespräch über Drehgenehmigung, 1:13:48, 1:21:57).
+- [Mechanik] 1:11:36 – „Lieber Chat, für 100 Euro macht Julian das, was ihr im Chat schreibt.“
+- [Gag] 1:13:45 – „Das nennt sich Social Eating.“ Adam mag Pommes-Gewürz.
+- [Ort] 1:14:06 – Dortmunder Nashörner (geflügeltes Nashorn als Wahrzeichen, z. B. bei Galeria Kaufhof, Starbucks); Julian erfindet, der Stadtrat habe sich einstimmig für ein „Rhinozeros mit Flügeln“ entschieden.
+- [Gag] 1:15:26 – „Livestream-Tunnel“: man nimmt die Leute ringsum nicht wahr.
+- [Mechanik] 1:15:37 – Neues Städtegebot, Julian rät per Ja/Nein: westdeutsch, NRW, beginnt mit A → Aachen, 27 € (1:18:24). „Am Samstag fahren wir um 18 Uhr nach Aachen“ (falls es so bleibt). Julis wollte Goslar, hat aber keine 27,01 €. Zuschauer aus „Nahen“: „Komm nach Eschweiler, da zahle ich 30“ (1:19:03).
+- [Gag] 1:16:32 – Adam will in Aachen unbedingt das Uniklinikum besuchen – „das allerschönste Gebäude der Welt“. Wuppertal/Schwebebahn würde Adam auch gern. Chat-Funfact 1:19:19: „Aachen heißt eigentlich Bad Aachen“ – „Oh, danke für ein Funfact. Hatten wir auch schon lange nicht mehr.“
+- [Fakt] 1:17:23 – Julian war im BVB-Shop: dort gibt es alles bis zum Briefkasten.
+- [Ort] 1:18:40 – LED-Werbewand mit Parship-Werbung (laut wegen Lüfter), dazwischen Dortmunder Philharmoniker.
+- [Brunnen] 1:21:09 – Julian kauft viel „Plunder“ bei Nanu-Nana, u. a. „so einen kleinen Springbrunnen, der schon relativ zügig nicht mehr geht, der auch sehr laut ist“; vorher künstliches Kaminfeuer mit Papierflammen „saulaut“ (1:20:00). Kasimir Zwickelhuber: „Nanu-Nana – wer will den Quatsch denn kaufen?“
+- [Gag] 1:21:25 – Woolworth-Wühltische: Kalender 2017 „Hunde Dogs“ für 3 €, „Welpen Puppies“ („die sind bilingual“).
+- [Mechanik] 1:25:06 – Chat bestimmt Einkauf: Chat (Plett HD, Nick) wählt einstimmig Ohrwärmer für Julian; Adam kauft sie für 1,25 € (Tom hatte 1 € gesagt) und überreicht sie „feierlich“ (1:28:18). Adam: „Komm, ich spende 1 Cent, dann fühle ich mich besser.“
+- [Mechanik] 1:26:17 – Funkmikro-Reichweite: man darf nicht zu tief in den Laden, sonst hört man das Funkmikro nicht.
+- [Gag] 1:28:11 – „Heißt das Woolworth oder Wohlwort?“ – „Ich kriege gerade Signale von der Geschäftsleitung, dass es in Wirklichkeit Wohlwort heißt.“
+- [Gag] 1:29:15 – Chat (Rahmenpoet) Wortwitz: „Die Sendung wird heute recht schlicht“ (von Schlichting).
+- [Idee] „Falsche Bude!“ als Chatzeile/Durchsage, wenn der Spieler am falschen Imbiss hält; „Datenvolumen dritten Grades“ als Warnmeldung bei Stau/Funkloch; geflügeltes Nashorn als Dortmund-Weltobjekt.
+
+### Teil 2 (1:30:00–2:36:00)
+- [Mechanik] 1:30:57 – Überboten: München 28 € von „Kai-Uwe“ – Adam: „Kai-Uwe ist auch so ein mysteriöser User. Ich glaube, da ist ein Kollektiv dahinter.“ Er hat schon für drei verschiedene Städte geboten (auch der Dortmund-Bieter). Julian rät wieder per Ja/Nein.
+- [Gag] 1:31:29 – Julian würde, wenn er mitböte, Adam z. B. nach Frankfurt (Oder) oder Husum schicken („das nördlichste“).
+- [Mechanik] 1:31:43 – Chat-Idee umgesetzt: Adam führt ein „hochseriöses“ Umfrage-Interview (Thema Blutspenden, Vorschlag Patrick), Julian setzt ihm mittendrin wortlos die Panda-Mütze auf und geht. Ablehnungsgrund eines Passanten: „Keine Zeit, ist auch mal ein ganz beliebtes Argument hier“ (1:33:27).
+- [Fakt] 1:34:51 – Julian: „Bei Sprechplanet ist das immer alles hochseriös“ – hier könne er eskalieren.
+- [Fakt] 1:35:19 – Adam erinnert an die Montpellier-Folge mit Yasmin (Folge 2, auf YouTube), dort Umfrage mit einer Banane als Mikro (1:37:00; Chat Wicked Ria Kuchen erzählt von Gurke als Mikro). Die Wien-Folge ist nicht auf YouTube: weicht konzeptmäßig ab, „wirkt ein bisschen wie so eine Live-Folge“, Schmankerl für Leute, die „90 Cent auf der Homepage bezahlen“. Chat 1:38:04: „Die Wien-Folge ist die beste.“
+- [Gag] 1:36:12 – Säge-Idee: Julian hätte ihm mit der Schaumstoffsäge im Hintergrund den Rücken „zersägt“ – „Aua, aua, ich werde besägt.“
+- [Mechanik] 1:36:43 – Neben Städtegeboten kann man „auch so 90 Cent für zwischendurch schicken“, Link in der Beschreibung mit allen Infos zur Aktion; „So eine Eskalation habe ich noch nie gesehen.“
+- [Fakt] 1:37:25 – CF/Massengeschmack streamt parallel „auf dem Nebenportal“ – deswegen drei Zuschauer weniger.
+- [Mechanik] 1:37:42 – Chat-Richtungsabstimmung: 1 = links, 2 = geradeaus, 3 = rechts; Chat uneinig, man nimmt die letzte Nachricht (geradeaus, von „Oli Raiders Harvey“, 1:40:38).
+- [Fakt] 1:38:39 – Callback: Beim letzten Mal ließ Adam den Chat am Automaten wählen, was er kauft → Malteser; die mag er gar nicht und hat sie immer noch nicht gegessen. Jetzt bietet er sie Passanten an („Möchten Sie Malteser?“, 1:44:06; „Hey Mädels, wollt ihr Malteser?“ 1:46:24) – keiner will.
+- [Fakt] 1:38:54 – Adam erzählt (Wien-Folge-Bezug) über seine Mutter und Naturheilkunde-/Homeshopping-Tabletten und ihre Art, Tabletten mit Kopf-nach-hinten-Wurf zu schlucken. [kein Gag: Familie/Gesundheit] Chat-Idee daraus (Nick Renke, 1:42:01): Bonbons beim Interview „wie deine Mutter“ einwerfen, Julian fragt „Adam, denkst du an deine Tabletten?“
+- [Gag] 1:40:44 – „Wir müssen reden“ – wenn kaum bekannte Zuschauer das schreiben, klingt es bedrohlich; oder „Hey Adam, wir haben vor zweieinhalb Jahren zehn Minuten gesprochen, ich wollte mich nochmal entschuldigen“.
+- [Mechanik] 1:41:32 – Neues Umfragethema: „Mützen als Flirtkiller – ja oder nein?“; Adam fragt Passantinnen „Die Mütze hier, attraktiv oder nicht so attraktiv?“ (1:52:42: „Nee, nicht so“), „Bin ich noch ernst zu nehmen?“, „Bin ich damit ein Teufelskerl?“ – „Schick“ (1:54:19). Witz: Er habe die Mütze „seit 2013“.
+- [Gag] 1:42:24 – Julian: „Wieso muss man eigentlich für alles den Chat befragen?“ – Adam: „Wir eskalieren immer zusammen … der Chat und ich, wir sind ABF, allerbeste Freunde. War nur BF, da war der Chat mein Boyfriend, aber jetzt ABF.“ (1:42:47)
+- [Mechanik] 1:42:33 – Adam befragt den Chat ständig, weil er Angst hat, dass die Leute sonst nicht checken, dass sie live sind; die Uhrzeit im Bild ist „der Beweis, dass wir live sind“ (1:43:49). YouTube-Chat hängt nach (1:44:18).
+- [Mechanik] 1:44:25 – Aufzeichnung: Adam nimmt den Stream parallel zu Hause auf dem Desktop-Rechner im Firefox-Fenster auf und schiebt den Chat dann nach links ins Bild.
+- [Gag] 1:44:40 – Chat: „Julian trägt die Sprechplanet-Handschuhe“ (gleicher Farbton) – „Hab ich extra besorgt.“
+- [Person] 1:44:49 – „Olli“ (Chatname Oli Raiders Harvey): Podcaster mit ca. zehn Abonnenten aus der letzten Folge, will Adam interviewen, hat bald Stefanie Heinzmann zu Gast. Running Gag um seine vielen Namen: Olli, „Hoodie“ (Kanal Hoodie Place), Walter (bei einer Freundin), Lehmann (Facebook), Freddy; er stellt klar: nur zwei Channels (1:50:12). Adam: „Steffen ist Steffen, der macht das nicht so kompliziert wie Olli, Lehmann, Hoodie, Freddy“ (1:51:39).
+- [Gag] 1:46:00 – Chat: „In Dortmund wird es gefährlich, wenn es dunkel wird.“
+- [Gag] 1:46:50 – Adam bietet Passantinnen Tic Tac an („Sie müssen so fünf Stück auf einmal nehmen“); eine sagt, sie stehe eher auf Südländer – Adam: „Ich gehe jetzt erstmal eine Stunde ins Solarium und dann komme ich nochmal wieder.“ (1:48:39)
+- [Ort] 1:48:03 – Kneipentipps von Passanten: Sausalitos (Cocktailbar), „Alex“; Chat-Frage, ob man als Schalke-Fan in Dortmund gut durchkommt.
+- [Gag] 1:49:17 – Passant: „Ich komme ins WDR rein“ – Julian: „Er geht heute Abend mit dem Gefühl ins Bett: Ich war mal im WDR rein.“ WDR = „das große Ding in NRW“, „kriegen den größten Kuchen ab“.
+- [Ort] 1:50:41 – Handyläden mit unseriösen Schildern („Handy, Flat, alles 2,99“, „Samsung und Flat 9,99“). 1:51:11 Platz sieht aus wie der Kölner Heumarkt; Eisladen.
+- [Fakt] 1:51:24 – „Wow, wir sind schon 68 Party People“; 1:54:05 „schon mal ein Zuschauerrekord“; 2:01:31 72 Leute; 2:12:16 76; 2:16:02 74; 2:24:45 „neuer Höchstpeak“.
+- [Gag] 1:51:35 – Chat: „Ein Hoch auf Coburg.“
+- [Fakt] 1:51:52 – Lieblingscocktail: einer „alles, was fruchtig ist“, der andere Piña Colada; Tipp: winzige Karibik-Cocktailbar (2 m², Cocktail to go) in Köln, Straße Unter Taschenmacher am Dom.
+- [Person] 1:54:46 – Straßenmusiker (Akkordeon/Keyboard, spricht kaum Deutsch): Julian gibt 50 Cent und seine Ohrwärmer weiter („auf spendablen, legalen, karitativen Weg losgeworden“), Adam gibt mehrmals Geld („innerhalb von 3 Minuten hat er von mir 6 Euro bekommen“); Musikwünsche Grönemeyer, Kalinka; er spielte vorher „Yesterday“. Chat (Ingo): „Kauft mal was im Backwerk.“ Adam bekommt „Bock zu tanzen“.
+- [Mechanik] 1:58:17 – Der Stream-Bot zeigt das aktuelle Höchstgebot an („ihr seht's ja vom Bot“): München 28 €, 28,01 € reichen. Der Bot gibt auch ab und zu die Anrufnummer durch, „aber ruft keiner an“ (1:58:54).
+- [Gag] 1:58:42 – Spielwaren-Schaufenster: „Das verrückte Labyrinth“ – Julian hat jahrelang nicht kapiert, dass „verrückt“ von verrücken kommt; Krokodok, Risiko. „Es zählt doch die Mühe, habe ich gelernt in der Schule, als ich die 5 bekommen habe.“ (1:59:30)
+- [Mechanik] 2:00:13 – Neues Gebot, Raten mit Tipp „hat mit Allgemeinwissen zu tun“ (Adam singt Grönemeyer an): Bochum für 29 € – Bieter heißt „Herbert G.“ (2:05:35). Julian: „Herbert Grönemeyer kommt aus Bochum“.
+- [Mechanik] 2:01:51 – Chat bestimmt Einkäufe im Süßigkeitenladen (Nummern-System, Tüte zusammenstellen): „Chat, wir machen es euch besonders einfach, einfach Nummer nennen“ – Cola-Kracher, 5× Nr. 18, eine Schlange, 2× 19, eine Banane für „Zipfelbrezel“, King Kong Kalle: Nr. 4, „21 mal“; Julian: zwei weiße Mäuse, Pfirsich, Erdbeere, Frosch, Superzunge, Banane „für Tommy“ (Tom), Papa Schlumpf. Früher: Tüte beim Bäcker für „ne Mark“ (2:03:28).
+- [Gag] 2:04:31 – Chat (Patrick): „Und jetzt weglaufen“ (Callback „falsche Bude“); Adam: „was bestellen und dann weglaufen, das finde ich eigentlich ganz gut.“ 2:04:57 Adam fragt Passantinnen, ob sie auch „zwei Frösche, drei Bananen und zwei Cola-Flaschen bestellt“ haben.
+- [Fakt] 2:07:25 – Julian hat beide bisherigen Tour-Streams komplett gesehen; Adam nennt ihn immer mit Vor- und Nachnamen („damit man googeln kann … dass du echt coole Interviews machst“).
+- [Person] 2:08:28 – Julian: machte ab 2003 ein Webradio mit Freunden inkl. Scherzanrufen; unangenehmste Interviewpartner: Theo West und Christoph Biemann (legte nach den vereinbarten 20 Minuten auf); nur zwei Gäste bekamen je Geld (Ingrid und Klaus, Marion Kracht; ca. 200 €).
+- [Fakt] 2:10:37 – Lieblingssüßigkeit: Red Band, Sorte Waldfrucht/lila – „der beste Süßigkeiten-Geschmack der Welt. Grüße gehen raus. So sagt man das bei YouTube.“ Chat (Patrick): Red Band wird unterschätzt.
+- [Fakt] 2:10:52 – Reiseroute des Tages: in Hamburg aufgewacht, über Hannover nach Dortmund; in Hannover gibt es ein Frauentaxi für 2,50 € pauschal mit Nahverkehrsticket.
+- [Gag] 2:11:57 – „Na, na, na, junges Fräulein. Wir wollen doch keinen Stress. Wir sind live.“
+- [Fakt] 2:12:24 – Gespräch über mögliche Unfälle live, Wetten-dass-Unfall, Böller-Verletzung im Bekanntenkreis. [kein Gag]
+- [Ort] 2:14:08 – Dortmunder Kneipenmeile, ca. sieben Gehminuten, „da geht gleich die Wumms ab“; 2:16:10 „richtige Spelunke“ mit zwei Stammgästen am Tresen; 2:22:00 Bar „Hexenkessel“ (nicht so schön wie gedacht, 2:24:23).
+- [Fakt] 2:15:15 – „Massengeschmack Interaktiv“ ist beendet; Zuschauer kommen rüber („Konversionsrate von 50 Prozent“, drei Zuschauer mehr). 2:16:26 Grüße von MassengeschmackTV.
+- [Gag] 2:15:39 – Chat: „Adam der Einbrecher“ (nachdem sie in einen öffentlichen Hof gingen).
+- [Mechanik] 2:16:04 – Aufruf: Dortmunder Zuschauer sollen Unterschlupf/ihre WG zeigen oder einen Guide stellen (2:20:05; „wahnsinnig geile Idee, bei den Minusgraden einen Stream zu machen“).
+- [Fakt] 2:16:53 – CF blieb bis 5 Uhr morgens auf, um den Livestream nachzusehen; Adam schaut seine eigenen Streams nie nochmal an („Ich setze mich doch nicht hin und gucke da vier Stunden meine eigenen …“); er schneidet kaum, setzt nur den Chat ein.
+- [Gag] 2:17:20 – Passantin hat gerade Margarine gekauft; „Mögen Sie keine Butter?“; Geschäfte in Dortmund „manchmal bis Mitternacht“ geöffnet. Danach: Margarine sei „kurios“, lieber gar nichts aufs Brot; „wer geht denn um halb neun nur wegen Margarine los?“
+- [Fakt] 2:18:00 – Comedy-Geschmack: Stefan-Raab-Fans (früher im Studio im Capitol), Clip „Stefan Raab bei McDonalds“, Wochenshow heute nicht mehr lustig, Herbert Görgens großartig; Raabs Dieter-Bohlen-Anrufe „nie lustig“, „zu künstlich“. Erwähnt: übernachtete vor zwei Monaten in Hamburg bei seinem besten Freund.
+- [Gag] 2:18:45 – Chat (Kuriso): „Julian hat schon wieder was im Stil einer Star-Trek-Uniform an.“ Julian verrät sein Alter nicht, „erzähle generell nicht gern Privates außer alte Kamellen“; Kuriso schätzt 30–35.
+- [Mechanik] 2:19:35 – Chat: Jemand von MGTV soll Adam anrufen; das Handy steckt in der Brusttasche.
+- [Fakt] 2:20:36 – Julian: „Die ersten beiden Cocktails gehen auf mich“ (Adam hat ihm schon so viel gekauft).
+- [Fakt] 2:21:09 – Julian verbrachte zwei Monate quasi jeden Abend in einer Merkur-Spielothek (Double Triple Chance, echter Roulette-Tisch in Düsseldorf; 21 € gewonnen, 21 € verloren). Adam schrieb früher mal einen Rap über die Merkur-Spielothek („da gab es MC Adam noch nicht“) und trägt Zeilen daraus vor.
+- [Fakt] 2:24:32 – Sorge: bei Netzproblemen müssen Zuschauer den Browser neu laden, Firefox stürzt ab.
+- [Person] 2:25:40 – Holger Kreimeier (Fernsehkritik-TV/Massengeschmack) ruft live an (vorher zwei verpasste Anrufe). Adam stellt ihn vor: „hat einen Wikipedia-Eintrag, ist Philanthrop und Lebemann“ – Julian: „und Galionsfigur“. Holger: „Was ist denn diese Mütze?“ – Julian: „Adam hat sich verliebt, ein Zuschauer hat ihm die gespendet.“
+- [Mechanik] 2:26:57 – Planung mit Holger: Hamburg (Reeperbahn) gemeinsam, aber Holger kann samstags nicht (Filmdreh); Streams sollen regelmäßig 18–22 Uhr sein, „damit man nach der Arbeit erstmal vier Stunden Livestream guckt“. Bieten für Samstag ab morgen, fest Samstag 21 Uhr.
+- [Gag] 2:29:38 – Julian war morgens in Holgers Privatwohnung (Akku vergessen, um 9 Uhr aus dem Bett geklingelt): selbst die Fußmatte ist von Fernsehkritik-TV; Holger: „Das Glücksrad steht bei mir in der Wohnung“; bei Julian steht eine große Dick-und-Doof-Statue.
+- [Mechanik] 2:32:27 – Technik: noch nicht an Telekom-LTE gekoppelt, nächstes Mal zwei Netze. Rückblick Coburg: beim Italiener fielen Sekunden aus wegen Betonwänden („irgendwelche Bunkerwände besorgt“).
+- [Mechanik] 2:33:01 – Neues Gebot 30,01 € von Marius: „Frankfurt Bonames City“ (mit Stadtteil). Adam ist Frankfurter. „Kann man sich Coburg auch zurückwünschen? Kann man auch, klar. Ich kann auch fünfmal nach Coburg fahren.“ Bonames sei „ein hartes Pflaster“.
+- [Mechanik] 2:34:07 – Regeln: Stream bis 22 Uhr, Bieten bis 21 Uhr; Gebot in den letzten 5 Minuten verlängert um 5 Minuten. Mindestgebot jetzt 30,02 €.
+- [Fakt] 2:34:39 – Verwendung der Spenden: erst Datenvolumen, dann Bahnticket für Tom, dann „der eigentliche Zweck“: Crowdfunding-Kampagne auf startnext.com.
+- [Mechanik] 2:35:38 – Bot-Panne: Marius schrieb nur „Bonames City“ ohne „Stadt“ davor, deshalb zeigt der Bot noch Herbert G./Bochum 29 € an – „Ihr müsst halt immer der Anleitung folgen und Stadt vorne dran schreiben, damit der Bot das kapiert.“
+- [Ort] 2:35:06 – Commerzbank am Westenhellweg; Adam/Julian: Automat druckt „bestimmt 40 Seiten Kontoauszüge“.
+- [Idee] „Wir sind ABF – allerbeste Freunde“ als Chat-Liebeserklärung; Spieler-Pseudonym „Kai-Uwe (ein Kollektiv)“ als Dauer-Bieter; Bot-Fehlermeldung „Stadt vorne dran schreiben!“ bei Eingabe ohne Präfix; Panda-Mütze als freischaltbares Kostüm.
+
+### Teil 3 (2:36:00–3:46:00)
+- [Person] 2:36:57 – Holger Kreimeier am Telefon: morgen kommt ein „Netzprediger“-Gast bei MassengeschmackTV, in zwei Wochen „super Sidekick und super Gast“; interne Absprache über YouTuber „Mr. Peinlich“ (Prank-YouTuber), der noch nicht zugesagt hat. Holger ist an dem Abend in Hamburg („Schönen Abend in Dortmund“ – „Dir in Hamburg“).
+- [Mechanik] 2:38:44 – Akkuwechsel: „die einzige planmäßige Unterbrechung“ – „Wenn wir gleich nicht mehr da sind, dann einfach F5 drücken. Aber es sollte nach 45 Sekunden automatisch gehen.“ Vorher blinkt die rote Lampe an Toms Kamera.
+- [Fakt] 2:39:10 – Julian hat trotz Handschuhen „unglaublich kalte Hände“.
+- [Mechanik] 2:39:39 – Chat-Abstimmung: „völlig verdunkelte Gasse“ oder Hauptstraße/Innenstadt → Mehrheit Innenstadt (Tommy: „natürlich die dunkle Gasse“).
+- [Mechanik] 2:40:09 – Der Bot ist der „Nightbot“ und „erzählt Unfug“, weil Marius „Stadt“ vergessen hat; Mindestgebot jetzt 30,02 €.
+- [Person] 2:40:00 – „Mac TV“: Online-Studio in Frankfurt, „machen sowas wie Massengeschmack, nur einmal die Woche“ (Zuschauer Ingo guckt es).
+- [Fakt] 2:40:15 – Adams Handy: Samsung Galaxy Note 4 (Chat Kuriso erkannte es; „Note 4 ist super“, 3:35:11). Julian hat jetzt ein Huawei Mate 9 statt jahrelang S3 (wollte eigentlich das Note 7, 3:34:24). Chat-Streit: „Samsung ist Müll“, „OnePlus 3 ist super“.
+- [Gag] 2:41:34 – Adam spricht einen Mitarbeiter an: „Wir machen YouTube“ – „Das ist der neue Shit“; danach merkt Adam wieder, dass er die Mütze vergessen hat („man kann nicht die ganze Zeit mit der gleichen Birne rumlaufen“). 2:46:09 „Oh, ich Vollidiot. Ja, habe ich schon wieder vergessen.“
+- [Mechanik] 2:42:19 – Chat-Abstimmung: Taxi nehmen oder Geld „für Datenvolumen und SkylineTV-Produktion“ sparen? → Chat ruft „Taxi, Taxi, Taxi“ (71 Party People). Die zwei wartenden Taxifahrer lehnen ab, als sie „YouTube“ hören (2:44:41); „die einzigen zwei Taxen, die in Dortmund gerade noch Nachtschicht machen, haben keinen Bock“. Julian: „Du bist viel zu ehrlich, Adam.“ Adam: Nächstes Mal sage er „SkylineTV.com“ – „das klingt nach TV“ (2:45:37). Chat (Patrick, 2:48:43): „Lass Julian fragen, der kann besser lügen.“
+- [Person] 2:43:14 – Julian grüßt Tommy in Hagen und seinen Arbeitskollegen Dominik in Wuppertal; verwechselt dann „die Wahrzeichen von Wuppertal“ mit Dortmund.
+- [Fakt] 2:45:44 – Chat (Matthew) schlägt Uber vor; Julian erklärt Uber kritisch; Patrick: „Uber ist in Deutschland verboten“. [kein Gag: Marke]
+- [Mechanik] 2:46:30 – Neues Gebot, Raten über Buchstabenzahl → Darmstadt für 31,42 € („der hat echt hart kalkuliert“).
+- [Gag] 2:47:15 – Leihrad-Station („Willkommen Nachbarn“ – Adam liest erst „Willkommen Hamburg“): „Die haben nur zehn verschiedene Schritte und einen QR-Code. Wer einen QR-Code hat, ist sowieso immer seriös.“ Fahrradtour scheitert an der Kamera. Julian: „Stell dir vor, manche Leute leben ohne Livestream.“
+- [Mechanik] 2:48:14 – Gebotsschluss mit Verlängerung: weil um 20:56 ein Gebot kam, geht es bis 21:01. Darmstadt führt; Mindestgebot 31,43 € (2:50:46). Dann verlängert sich alles erneut um 5 Minuten durch Marius (wieder Bonames, ca. 33,33 €, 2:51:04).
+- [Ort] 2:48:27 – Darmstadt: „Da wurden diese Drombuschs gedreht“. Chat: mit der S3 von Frankfurt nach Darmstadt – „mit der S3, da hat der arme Tom schon Schaden genommen“ (2:49:05).
+- [Gag] 2:49:24 – „Eigentlich ist Tom Iron Man.“ „Tom läuft ganze Zeit in kurzer Hose rum. Aus Solidarität zu dem letzten.“ (Bezug auf den „kurze Hose“-Typen; vgl. 1:07:21 „irgendjemand kurze Hose fragen“).
+- [Mechanik] 2:49:35 – Chat (Maximilian Müller): Kann eine Stadt zweimal vorkommen? Adam: Ja – „Fünfmal kann man Coburg wählen.“ Julian: „ganz schön geil … du machst einmal im Leben so eine Tour und dann bist du fünfmal in Coburg.“
+- [Fakt] 2:49:54 – Adam wundert sich, dass kaum jemand sehr kleine Städte wählt (z. B. Büdelsdorf); Julian: weil Adam „15 Mal betont, dass die Stadt mobilfunktechnisch gut ausgebaut sein muss“ – sonst würde man ihn nach Wernigerode im Harz schicken. Marius hat als Erster einen Stadtteil angegeben.
+- [Mechanik] 2:51:35 – Der Bot kennt die Verlängerung, prüft aber die Uhrzeiten nicht („wenn jemand zu spät schickt, sagt der Bot was anderes. Offiziell ist es dann trotzdem das, was wir innerhalb der Frist sehen“); Adam muss ihn noch umprogrammieren.
+- [Gag] 2:51:52 – Website-Panne: Adams Seite filtert „Stadt “ aus den Geboten heraus – darum steht dort „Darmstadt“ nur als „Darm“. „Das ist eine Anekdote, die werde ich noch meinen Enkeln erzählen … Aber wir fahren trotzdem nach Darmstadt, nicht nach Darm.“
+- [Gag] 2:52:16 – Auch Dortmund hat eine Kaiserstraße („Dortmund hat's nachgemacht“, Frankfurt-Bezug); Julian als „Glücksfee“ soll Hausnummern 216 und 261 vertauschen; Julian hat früher mal eine Hausnummer geklaut („schönes Souvenir“); im Heimatdorf betrunken Bänke und Zeitungsständer umgesetzt.
+- [Gag] 2:53:40 – Chat (Nussstulle): „Wir sind am Arsch der Welt“; Dönerbude mit Maskottchen („außerirdischer Döner“) – „mein allerliebstes Ding hier“.
+- [Gag] 2:54:01 – Julian: „Du bist völlig im Geldrausch gerade. Du schwimmst gerade wie Dagobert in deinem eigenen Speicher.“ – Adam: „Die Schulden werden dadurch nur systematisch abgebaut.“
+- [Fakt] 2:54:13 – Inkasso-Geschichte: ein bei Amazon gekauftes Diabolo für 17 € kostete am Ende über 120 €, weil nicht bezahlt.
+- [Mechanik] 2:54:30 – Stadtteil-Wunsch wird „versucht zu berücksichtigen“; Bonames sei „das berüchtigte Viertel“, man könne nach Ärger auch „die Stadtteilgrenze tangieren“.
+- [Gag] 2:55:07 – Julian verspricht seit drei Stunden die Kneipe mit Cocktail auf seine Kosten („Die Versprechung machst du seit drei Stunden“). 2:55:25 Leere Straßen: „Das ist wie in Coburg“ – „in Coburg war glaube ich mehr los“.
+- [Mechanik] 2:55:31 – Lustiges Kennzeichen gesichtet: „Wir kriegen glaube ich 10 Euro, wenn was war? Doof, ne?“ (Callback D-O-O-F-Kennzeichen-Prämie).
+- [Gag] 2:56:21 – Hörgeräteladen-Schaufenster: Fuchs auf einer Vespa, Zeitschaltuhr falsch eingesteckt – „Das sind so diese kleinen Goldmomente“.
+- [Ort] 2:57:17 – Bonames liegt „im Norden von Frankfurt, fast schon Bad Homburg“; Tom kann dort übernachten.
+- [Fakt] 2:57:26 – 82 Leute (Höchstwert in diesem Abschnitt); evtl. vom Sprechplanet.
+- [Gag] 2:57:46 – Waschsalon: Mitarbeiterin ist nicht die Chefin, der Chef nicht da – „Ja, der Klassiker“.
+- [Mechanik] 2:59:07 – Gebotszeit vorbei; weitere Spenden werden mit Text vorgelesen (Hetzke 3 €: „Lars hat den Größten“). Chat: „Ruf doch vorher mal an“ – nächstes Mal sollen Kneipen vorher kontaktiert werden (in Dortmund schlechtes Netz).
+- [Mechanik] 3:00:00 – Ergebnis Städteauktion: Frankfurt-Bonames (Marius). Dank an „Party People“ für Gebote und „kleine Spenden für Zwischendurch, die uns das Datenvolumen finanzieren“; ab jetzt geht alles in die Crowdfunding-Kampagne „für neue Folgen, für die regulären Folgen“. 3:06:13 Ab morgen kann für die Stadt am nächsten Dienstag geboten werden; „Ignoriert den Bot, es geht so oder so nach Frankfurt“ (3:10:26, 3:15:20).
+- [Ort] 3:01:03 – Kneipe „Ostentor“ in Dortmund (Nichtraucherkneipe); Bier „für Anfänger“, Bedienung am Tisch, keine Kartenzahlung („Ich verfüge über viel Bargeld“, 3:32:14), drei ältere Stammgäste, Dartautomat aus den 80ern, Sparvereinskästen an der Wand.
+- [Gag] 3:04:31 – Chat: „Ihr Kneipen-Noobs“, „Adam eskaliert nur mit Alkohol“, „Bananensaft ist eine Anspielung auf Männersaft“, „Jo, kein Vergleich zu Coburg. Alles top.“ Bananensaft-Callback auch 3:35:35 („Kein Bananensaft“).
+- [Gag] 3:05:09 – Chat (Julius): „Adam, ich mag deine Ohrläppchen“ – Adam: hat sie abgedeckt, „weil ich halt nicht sexuelle Erregung fördern will“.
+- [Mechanik] 3:05:21 – Chat-Idee Dart („Brava Chat“), 2 € pro Runde; „danke für das Biergeld“ (3:06:32).
+- [Gag] 3:06:46 – „Tom möchte nicht sitzen. Er läuft ja auf so einem Laufband, damit er nicht einrostet.“ Julian: „Ich kenne kein Format, bei dem der Kameramann derart involviert ist.“
+- [Gag] 3:07:05 – Bierdeckel mit „Biber“ – „Das ist aber, glaube ich, ein Löwe, mein Lieber“ – „Dann ziehe ich alles zurück. Das müssen wir schneiden.“
+- [Gag] 3:07:31 – Chat wünscht „intime Gesprächsstimmung“; Julian flüstert Interviewfragen. Scherzanruf auf Adams Handy (3:08:11); die Kellnerin liest beinahe die Nummer vor, Adam „quakt rein“.
+- [Gag] 3:12:09 – Dart „301“: Adam wirft los, ohne Geld einzuwerfen; Chat: „Fragt die Leute an der Theke, das ist keine Spielekonsole“ – „Wir Amateure.“ „Ich kann nicht verlieren“ (3:18:03).
+- [Gag] 3:18:57 – Fake-Wettquoten: „auf Interwetten und Bwin könnt ihr wetten … Julian hat eine 3,7, ich bin bei 1,12“, Einsatz per Streamtip, Gewinn „aus glücksspielrechtlichen Gründen“ nur in Plastik-Tokens, einlösbar „beim nächsten Mal bei SkylineTV“ – danach: „Das ist natürlich nur Spaß, Party People. Man kann hier nicht wetten.“ (3:20:44) [kein Gag als echte Marke]
+- [Fakt] 3:20:12 – „Dieses Handmikro macht ungemein viel aus bei diesem Format“; nächstes Mal in Frankfurt wohl wieder mit Steckmikro, je nachdem ob ein Guide da ist.
+- [Fakt] 3:23:35 – Julian gewinnt das Dartspiel („Postfaktisch hat Julian gewonnen“ – Bim Bam; „Wir sind postfaktisch. Das reicht mir.“, 3:26:06).
+- [Gag] 3:24:20 – „68 Party People“ – Adam selbst: „Benutze ich momentan inflationär, ne?“ (Selbstbezug auf den Ausdruck Party People).
+- [Mechanik] 3:24:54 – Chat fordert immer wieder eine „Lokalrunde“ (Verlierer soll sie ausgeben, „von der Toilette Lokalrunde rufen“); King Kong Kalli appelliert dagegen: „die haben absolut keine Lokalrunde verdient“ (3:45:09).
+- [Mechanik] 3:26:51 – Adam erstellt live eine Chat-Umfrage (Strawpoll-Link, Befehle auf einem Zettel; Nightbot blockiert sonst Links, „nicht wie bei Rocket Beans“). Optionen: Zeitschrift, Dart, weitergehen, „sitzen bleiben wie Julian in der 8“. Ergebnis (3:36:49): weitergehen 18, Zeitschrift 11, sitzen bleiben 5, Dart 2. Delay ca. 8–9 Sekunden („Sich selbst mit 8 Sekunden Verzögerung zu sehen ist wahnsinnig cool“).
+- [Person] 3:27:51 – Tele-DMW, „das Remscheider Fernsehen“ von Dirk Michael Westkamp (Remscheider News, Folge ca. 130): „abtauchen in die Welt des 4:3, nicht Full-HD“; Chat: „Beste Comedy-Show aller Zeiten“.
+- [Fakt] 3:27:18 – Chat: „Adam, bist du ein wenig schüchtern?“ – Julian: „Ja, das ist er“; Adam ist zurückhaltend bei Leuten, die nicht vor die Kamera wollen.
+- [Gag] 3:28:52 – „Du bist ein Reimemonster“ / „Julian, der spontane Rhymer“.
+- [Fakt] 3:29:05 – Adam trinkt kaum, weil er noch „durch die Nacht“ zurückfahren muss.
+- [Fakt] 3:29:21 – Julian beschreibt Adams Prinzip: „Man fragt immer den Chat … dann sagt der Chat irgendwas Unmögliches, was man sich nicht traut. Dann sagt man, das ist mir jetzt einfach zu doll.“
+- [Fakt] 3:29:52 – Adam hat seit Tagen einen Zettel mit Gesprächsthemen dabei, musste ihn aber noch nie rausholen (Stichworte u. a. „Quiz-Duell Holger gemeinsam“, „Delay“, Bilder-Zensurregeln bei Facebook). [kein Gag]
+- [Gag] 3:31:50 – „Der Ruhrpott taut langsam auf.“
+- [Fakt] 3:36:20 – Adam lässt Julian den „Knuff-Chat“ googeln: knuffchat.tv hat drei Uploads (u. a. WDR, Werksverkauf) – „so random“. Abo-Aufruf für SkylineTV; Julian hat „deinen komischen Kevin schon abonniert“.
+- [Gag] 3:37:55 – Adam stellt die Kneipen-Zeitschriften mit erfundenen Beschreibungen vor: Kaufland-Prospekt als „Promi-Magazin“, Aldi aktuell als „kleiner Bruder“, „Die neue Frau“ als „Schönheitschirurgen-Magazin“, „Das Goldene Blatt“ als hessisches Mundart-Magazin, „Freizeitrevue“ als Weihnachtsmagazin, „Frau mit Herz“ als Chirurgenmagazin, „Meins – Frauen wie wir“ ab 50 („So heilen wir uns selbst mit Bärbel-Drechsler-Tabletten“), „Das Magazin für die dritte Lebenshälfte“ („stimmt ja schon mathematisch nicht“), Bild Ruhrgebiet-Edition („die Mallorca-Edition interessiert mich ja schon sehr“).
+- [Gag] 3:41:35 – Adam liest „Frau mit Herz“: Schlagzeilen nur als Fragen („Blitzhochzeit – kommt das Baby zu Ostern?“), damit sie nicht verklagt werden; Diät-Diagramm „Kilogramm“ ohne Werte, „seriöses Diagramm“.
+- [Fakt] 3:43:21 – Chat: „Ich mag Adams Lachen, muss immer mitlachen“; Julian: „Ich mag dein Lachen auch“ („Adams Lache“).
+- [Fakt] 3:43:41 – Adam gibt „üppiges Trinkgeld“, weil sie filmen durften (Chat: „Die lassen euch filmen, das nennt man Dankbarkeit“).
+- [Idee] Webseiten-Filter-Panne „Darmstadt → Darm“ als Navi-/Durchsage-Gag („Wir fahren nach Darm“); „Fünfmal Coburg“ als Chat-Wunsch; Fake-Wettquoten mit Plastik-Tokens als Minispiel; Taxifahrer, die bei „YouTube“ ablehnen, als Weltobjekt.
+
+### Teil 4 (3:46:00–4:16:51)
+- [Fakt] 3:46:03 – Adam: „Das Schöne an so einem Livestream ist ja, es ist ja bereits gesendet“ – selbst wenn die Polizei die Kamera wegnimmt, kann es sich jemand „mit dem JDownloader noch ziehen“.
+- [Fakt] 3:46:26 – Chat-Diskussion über Alkohol im Stream (CF am Vortag bei „MG direkt“); Adam: „Ich bin halt auch nicht so einer, der gerne Alkohol im Stream hat.“ [kein Gag]
+- [Fakt] 3:47:18 – Live: 821. Abonnent („Das behältst du immer im Kopf“) – vgl. Prognose von „Blutaxone“ (0:55:36).
+- [Person] 3:47:32 – Vielschreiber „Chorizo/Kuriso“ („schreibt permanent“, langjähriger MGTV-Zuschauer, heißt laut Chat Christian); kritisiert, dass man sich über die Kellnerin beschwert – Adam: „eine Meinung, die akzeptabel ist“.
+- [Mechanik] 3:48:39 – Rainer spendet 4,99 € („damit hat er zwei Bier bezahlt“, „klingt wie ein Abzock-Abo“, „2 GB oder so“); kleine Beträge sind wichtig fürs Datenvolumen, denn Kneipen haben keinen Hotspot / würden ihn nicht teilen.
+- [Fakt] 3:49:14 – Julian und Holger überlegten kurz, sein Massengeschmack-Format „Sprechplanet TV“ zu nennen, entschieden sich dagegen.
+- [Gag] 3:49:26 – „Der Einzige, der noch nüchtern ist, ist der Kameramann“ – „Wir haben doch jetzt nur zwei Bier getrunken.“
+- [Gag] 3:51:02 – Running Gag der Kneipe: Die Bedienung fragt ständig „Was machen Sie da?“ – Julian: „Das ist ein schöner Running Gag. Was machen Sie da?“ (3:52:25, auch beim Zurückbringen der Zeitschrift, 3:51:21). Julian: „Ich glaube, sie kennt einfach SkylineTV und sie triggert die noch ein bisschen in den Rage-Mode.“
+- [Fakt] 3:51:31 – Internet-Nostalgie: DFÜ; Julian ging als Grundschüler in die Stadtbibliothek mit einem der ersten Internetanschlüsse, besuchte die Yps-Homepage; Yps-Gimmicks/Urzeitkrebse; Internet pro Stunde bezahlt.
+- [Mechanik] 3:52:42 – Eigentlich Streamende 22 Uhr; der Chat soll abstimmen, ob Adam Julian noch zum Parkhaus zurückbringt („Ich mache jetzt mal keine Umfrage rein“) → weiter.
+- [Gag] 3:53:21 – Chat: „Sagt einfach, wir sind von RTL“ – „dann kommt Wallraff zum Vorschein … Wir haben investigativ recherchiert. Erst Frauenzeitschriften, dann Bier.“
+- [Fakt] 3:53:42 – Adam geht kurz auf Toilette, ohne Mikro („das mache ich jetzt nicht“); Julian überbrückt und macht Werbung für sprechplanet.de. Chat-Vorschläge: mit Mikro aufs Klo, Julian soll Adam vor der Klotür überraschen.
+- [Fakt] 3:54:28 – Dschungelcamp: Julian guckt „total“, kennt Hanka von Big Brother; Adam hat nach den ersten Folgen den Anschluss verloren. 4:04:08 „In zwei Minuten ist der Dschungel dran. Da verlieren wir eh Zuschauer. Massiv … das ist die gleiche Zielgruppe anscheinend.“ Tom guckt es auch. Chat: „Holger K. in den Dschungel“.
+- [Fakt] 3:55:01 – Julian hat keine neue Website (jemand wollte eine machen, man hat sich zerstritten – nicht Adam).
+- [Fakt] 3:56:14 – Adam: „Mit Live-Chat könnte ich rund um die Uhr mitleben.“ Er setzt zum Bezahlen wieder die Mütze auf („Du bist ein kranker Typ“).
+- [Gag] 3:57:20 – Draußen: „Endlich wieder freisprechen.“ Ironisch: „So richtig familiär … willkommene Gäste und keine Störfaktoren“; Adam „zwiegespalten“ (nett, dass sie reingelassen wurden, Atmosphäre „kurios“).
+- [Mechanik] 3:58:41 – Ausblick: Samstag ab 18 Uhr live in Frankfurt („weil das Marius eingekauft hat“); am Samstag kann wieder abgestimmt werden; nächste Woche Dienstag nächster Stream; Tour bis Anfang Februar. Zweck: Datenvolumen und „die neuen Folgen von SkylineTV, die regulären Folgen …, die etwas geordneter sind – geordnet im Sinne von SkylineTV-Verhältnissen“. Abgrenzung: kein Livestream, „wo einfach irgendjemand vor seiner Webcam sitzt und dazu headbangt“, sondern „euch ein bisschen was von der Welt zeigen“.
+- [Fakt] 4:00:02 – Adam wäre bereit, 3,95 € Automatengebühr zu zahlen (findet den ganzen Abend keinen Bankautomaten; Commerzbank-Plan scheitert).
+- [Idee] 4:00:10 – Chat-Idee (Nick Rinke): Das Mikro in der Kneipe „versehentlich“ liegen lassen, um zu hören, was über sie geredet wird – „Das machen wir nächstes Mal. Ohne Scheiß.“ Danach: „am Rande der Legalität“, man habe „einen Fachanwalt für Livestreamrecht … ganz neues Semester an der Rechtsfakultät in Darmstadt“ (4:01:12). Chat-Running-Gag „Anzeige ist raus“ (4:03:56, 4:04:54).
+- [Gag] 4:01:37 – Chat (Brian): Hat die Pommesbude noch auf – „die, wo wir Hausverbot haben?“ Idee: nochmal bestellen und nochmal weglaufen, Ausrede: „Sorry, das vorhin, das war halt, weil ich Magenkrämpfe hatte.“
+- [Ort] 4:02:06 – Frankfurt-Bonames: „Schauen wir mal, ob wir in Bonames starten … oder ob wir in Bonames enden wie eine Schnapsleiche“; Adam will Marius fragen, wie ernst der Stadtteilwunsch ist. Später Chat-Tipps: Preungesheim, MyZeil (4:11:25).
+- [Fakt] 4:03:08 – Adams Schuheinlagen-Geschichte: kaufte Einlagen bei einem Fachhandel in Burghaun (Hessen, nördlich von Fulda), Abholschein von ca. 2014, hat nach Zahlungsaufforderung bezahlt, aber nie abgeholt; will 2017 hin („Sorry, ich lag drei Jahre im Koma“). Julian: „Wäre auch eine schöne Idee für eine Live-Folge – das wäre dann in Bad Hersfeld. Wir haben auch LTE.“
+- [Gag] 4:04:38 – Chat (Kuriso): „Ich bin kein Anwalt, sondern nur sehr aktiv bei eBay Kleinanzeigen.“
+- [Idee] 4:05:21 – Adam bietet für Frankfurt eine Wolkenkratzer-Tour an: „Ich führe euch an die verschiedenen Wolkenkratzer, erzähle euch auswendig, wie hoch die sind“ (Chat: „Adam kratzt uns die Wolken“; Chat wünscht Bahnhofsviertel/Rotlichtviertel). Wichtig fürs Spiel (Skyline-Wissen als Adam-Fakt).
+- [Gag] 4:05:37 – Firmenschild „weltweite exklusive Herstellung von individuellen Motivabdeckungen“ – „so ähnlich wie das Bremer Loch, das Dortmunder Loch, nur ohne Schlitz, weil die schon reich genug sind“. Straßenreinigungsfahrzeug („richtig fettes Mobil … sogar mit Kennzeichen“).
+- [Person] 4:06:37 – Julian nennt Adam „Adam Wolke“ (laut Julian Abwandlung des Nachnamens, 4:08:55).
+- [Fakt] 4:06:42 – Fazit: „Es ist immer witziger, als man denkt“; vier Stunden sind lang; nach einer Stunde dachte Adam „noch drei Stunden, wie kriegst du das improvisiert“; in Frankfurt wird er wohl die meiste Zeit allein sein, wie in Berlin.
+- [Fakt] 4:07:45 – Julian hatte mal Pfefferspray, benutzt es nie („nicht auf Konfrontationskurs“).
+- [Mechanik] 4:07:54 – Navi: Google-Maps-Navi „als Fußgänger funktioniert das nicht gut, als Auto hervorragend“ – Autoroute 1,8 km statt 4 Minuten zu Fuß; „Schnitzeljagd durch Dortmund“, „Lost in Dortmund“; „verschiedene Methoden, um so ein Livestream-Ende künstlich hinauszuzögern“. „Wir holen wirklich zu oft für irgendwas ein Navi raus.“
+- [Fakt] 4:09:32 – Julian will Adam 30 € per PayPal schicken, um sich an den Kosten zu beteiligen; Adam: zu viel (Parkhaus nur 5–6 €).
+- [Gag] 4:10:00 – „Guck mal, da sind Party People. Da lauf doch schnell hin wie so ein kleiner aufgescheuchter Adam.“ – Adam weiß nicht, was er fragen soll; Passanten sagen nein: „Das war doch mal eine gute Frage.“
+- [Fakt] 4:10:26 – Chat: „Lallt Julian ein wenig?“ – Julian (ein Bier) warnt: betrunken niemals WhatsApp/Facebook Messenger.
+- [Gag] 4:11:09 – Julian am Parkhaus: „Hier wohne ich, hier in meinem Parkhaus.“ Kasse nicht gefunden, Chat: „Ihr seid an der Kasse vorbeigelaufen“; „In Coburg wäre das nicht passiert.“ (4:12:27)
+- [Fakt] 4:11:55 – Temperatur: „nicht minus 10 so wie im letzten Stream, vielleicht minus 2 Grad“.
+- [Fakt] 4:12:43 – Adams Rückreise: nachts über Köln, um ca. 3:20 Uhr ICE nach Frankfurt – „Bei 320 km/h kann ich ganz gut schlafen.“
+- [Mechanik] 4:13:16 – Im Parkhaus bricht LTE weg („Stream weg“, „Parkhaus hat keine LTE“); Julian schaut den Stream live nach: „Ruckel, leicht ruckel … Voll professionell.“
+- [Gag] 4:14:14 – Abschied: Adam stellt sich auf die linke Seite, „weil ich dann höher bin als du, weil du bist eh schon groß genug und ich bin klein genug.“
+- [Mechanik] 4:14:36 – Die Aufzeichnung gibt es am nächsten Nachmittag „mit Chat, dann hat man es synchron ungeschnitten“.
+- [Idee] „Was machen Sie da?“ als Durchsage einer misstrauischen Wirtin, wenn der Spieler zu lange an einem Ort steht; Wolkenkratzer-Höhen als Adam-Durchsage in Frankfurt; „Stream weg“ im Parkhaus/Tunnel als Funkloch-Mechanik; „Hier wohne ich, in meinem Parkhaus“ als Chatzeile.
+
+### Running Gags – Entwicklung gegenüber Paket 38 (Zusammenfassung, alles oben belegt)
+- Städteauktion: Regeln bestätigt (Text muss mit „Stadt“ beginnen, +1 Cent, Schluss 21 Uhr, 5-Minuten-Verlängerung). Verlauf an diesem Abend: Hamburg 26 € → Aachen 27 € → München 28 € (Kai-Uwe) → Bochum 29 € (Herbert G.) → Frankfurt-Bonames 30,01 € (Marius) → Darmstadt 31,42 € → Marius erneut (Bonames) → Sieger Frankfurt-Bonames. Neu: Nightbot zeigt Gebote an, scheitert ohne „Stadt“-Präfix; Website-Filter macht aus Darmstadt „Darm“.
+- Party People: überall als Anrede; Adam selbst: „benutze ich momentan inflationär“ (3:24:28).
+- Chat bestimmt Einkäufe: Panda-Mütze (15 €), Ohrwärmer für Julian, Süßigkeitentüte per Nummern, Malteser vom letzten Mal, Taxi-Abstimmung, Strawpoll für den Ablauf.
+- Brunnen: einzige Erwähnung ist Julians lauter Nanu-Nana-Zimmerspringbrunnen (1:21:09).
+- Coburg-Callbacks: Kevin, Mathelehrer-Saufen, „kein Vergleich zu Coburg“, „fünfmal Coburg“, „In Coburg wäre das nicht passiert“, kurze Hose.
+- Sprachstudio: in diesem Video nicht erwähnt.
+
+FERTIG: 1 Video gelesen

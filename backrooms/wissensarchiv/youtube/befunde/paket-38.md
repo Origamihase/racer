@@ -1,0 +1,190 @@
+# Befunde Paket 38
+
+## LIVE-Tour | Mo. 23.1.17 | Coburg | Tag 2 (9W-j7EIyuj4, 2017-01-24, Livestream-Aufzeichnung, 3:45:56)
+https://youtu.be/9W-j7EIyuj4
+Kurzinhalt: Tag 2 der "LIVE-Tour" im Januar 2017 (Tag 1 war Berlin): Adam streamt bei ca. -8 bis -13 Grad zu Fuß durch Coburg (Oberfranken, Grenze zu Thüringen), mit Kameramann und dem ortsansässigen Tech-YouTuber Steffen als Gast/Co-Moderator, der mit einer 50-Euro-Spende Coburg als Stadt ersteigert hat. Viele Gespräche mit Passanten, Chat-Vorlesen und Stadt-Gebote für das nächste Ziel.
+
+### Abschnitt 1 (0:00:00–0:50:54)
+- [Mechanik] 0:00:14 – Stadtwahl per Spende: Steffen ist "der erste Mensch, der für die Auswahl der nächsten Stadt auch eine großzügige Spende zukommen ließ" (50 Euro für Coburg, 0:11:49). Ursprung der späteren Gebots-/Navi-Mechanik.
+- [Mechanik] 0:07:46 – Ablauf: über einen Streamtip-Link spenden und ins Bemerkungsfeld "Stadt, Leerzeichen, Stadtname" schreiben; ein Skript wertet das Kennwort aus. Steffen hatte nur "Coburg" geschrieben, also ohne Kennwort (0:08:13), Adam zeigt das als Beispiel, wie man es nicht machen soll.
+- [Mechanik] 0:10:58 – Mindestgebot 90 Cent für die nächste Stadt; überbieten: "du musst 2,01 Euro bieten" (0:35:57). Gebote im Laufe: Julius 0,90 Euro Goslar (0:13:12), Patrick 1 Euro Bielefeld (0:15:44), 1,90 Euro Dresden (0:21:27), Patrick 2 Euro Bielefeld (0:27:09), Hoody Place 2,50 Euro (0:38:28, Stadt unklar).
+- [Gag] 0:15:48 – Bielefeld-Gebot: "Ja gut, gibt es ja gar nicht." (Bielefeld-Verschwörung)
+- [Gag] 0:21:43 – Bei Dresden würde Adam "die halbe Folge Witze machen", die "Dresden 45" enthalten [kein Gag, Geschichte/Politik-nah].
+- [Fakt] 0:03:36 – Chatbot heißt Nightbot, Name nicht änderbar; "Das ist Technik, Leute. Das ist halt Hightech." Der Bot ist "noch ein bisschen schüchtern" (0:01:32) und bannt zahlreiche Nachrichten (0:05:39).
+- [Fakt] 0:03:47 – Adam hat eine neue Übersichtsseite (SkylineTV-Seite) gebaut: neueste Stadtspenden, Erklärung, Übersicht bisheriger Städte und Streams; "nicht die schönste Seite der Welt".
+- [Fakt] 0:01:18 – Plattformen/Technik 2017: Facebook, Twitter, Chat wird aufgezeichnet, es gibt eine Handynummer zum Anrufen. Livestream läuft auf YouTube ("wir sind live auf youtube ... im live chat", 0:29:39). Kein Twitch erwähnt.
+- [Fakt] 0:08:54 – Adam hält den Chat in die Kamera, um ihn später synchronisieren zu können: er schneidet nachts die Aufzeichnung und blendet den Chat ein.
+- [Fakt] 0:09:18 – Mobilfunk: "Normalerweise bündeln wir, aber jetzt ist es nur Vodafone." Datenvolumen in Deutschland "unheimlich teuer" (0:23:31); Idee, ins EU-Ausland zu fliegen, weil Daten dort billiger seien (0:23:39). Restvolumen: "20 Megabyte" (0:27:52, scherzhaft).
+- [Fakt] 0:42:23 – "Wir haben hier 50.000 Euro Equipment" (ironisch); die Akkulösung an der Kamera ist mit Gaffer-Tape angeklebt und hat 120 Euro gekostet.
+- [Fakt] 0:00:00 – Start 18 Uhr in der Bahnhofshalle Coburg; geplant bis 22 Uhr ("solange wir jetzt noch bis 10 live streamen", 0:40:53), "vier Stündchen".
+- [Fakt] 0:01:43 – Adam stellt sich/das Konzept alle halbe Stunde neu vor für neue Zuschauer.
+- [Fakt] 0:04:20 – "der kälteste Stream, den wir jetzt hatten"; "kältester Stream aller Zeiten" (0:10:56). Chat: -8 Grad (0:26:37), wetter.com sagte -13 voraus.
+- [Gag] 0:24:20 – Adam: Sein Körper sei im "Notfallmodus", er zittere gar nicht mehr, sondern sei "einfach nur noch da" und lese den Chat. Chat: "Adam, der Zitteraal von Coburg" (0:25:25).
+- [Fakt] 0:05:53 – Adam verzichtet normalerweise auf Mütze ("den Leuten muss man alles bieten"); hasst Künstler mit Sonnenbrille auf Konzerten. Mütze vergessen; er hat noch die Mütze von "Bienchen Adam" (Hörfehler? "mein Bruder") gesehen (0:05:59, 0:07:12). Hat dicke Socken für alle dabei (0:06:57).
+- [Person] 0:05:59 – "Bienchen Adam, mein Bruder" (unklarer Name, Whisper; evtl. Spitzname einer anderen Figur).
+- [Person] 0:00:14 – Steffen: Tech-YouTuber (Server, IT-Sicherheit) aus einem Dorf bei Coburg, arbeitet in einem Coburger Rechenzentrum, war schon einmal Gast bei Adam; hat "Moderationszwang". Sehr groß, Adam "unterdurchschnittlich groß" (0:13:51).
+- [Person] 0:03:10 – Der Kameramann (namenlos), läuft rückwärts; "Daumen hoch für den Kameramann", dafür solle man "Donates raushauen" (0:07:34). Bahnkosten des Kameramanns höher als das 50-Euro-Gebot (0:11:53).
+- [Person] 0:14:09 – Matze (Zuschauer/Unterstützer) muss ins Meeting, "Projekte pitchen".
+- [Person] 0:29:52 – Kevin, 15 Jahre, Passant, kleiner YouTuber "Karma Sun Icon" (Call of Duty/GTA, 41 Abonnenten), mit Freund Justin, der zum Bus muss ("Justin, komm zurück", 0:41:27). Chat: "bester Gast bisher" (0:32:06). Nennt sich "der Alpha Kevin" (0:48:47). [Privatperson, Fakt]
+- [Person] 0:38:40 – Hoody Place: kleiner YouTuber mit Talkshow, hat bei einem Berlin-Anruf angerufen; Adam hat ein Interview für Februar zugesagt.
+- [Person] Chat-Namen: Patrick, Julius, Curiso/Corizo ("spricht man Chris aus", 0:25:50), WastedTimeFactor, MyVideo, MgTV, Kiffer Opa, Partypiepe ("Hey, Partypiepe", 0:07:50), Alexander aus Berlin (gab Wegtipps).
+- [Gag] 0:09:04 – Chat: "Coburg, ich wusste gar nicht, dass es hier Strom gibt."
+- [Gag] 0:09:16 – Insider aus Berlin: "Das mit den Rosen" (Rosenverkäuferin, die Adam keine Rosen verkaufen wollte, 0:35:26). Adam: "im Laufe der Tour werden sich dann auch ein paar Insider herausstellen" (0:09:27). Frühe Insider-Entstehung.
+- [Fakt] 0:09:31 – Adam will das Ganze von Massengeschmack ("meiner dritten Arbeitsstelle") wegbewegen, damit weniger Insider im Livestream auftauchen.
+- [Ort] 0:09:49 – Ampel vor dem Bahnhof funktioniert nicht ("so wenig los, dass hier die erste Ampel schon nicht funktioniert"); Chat: "Stromampel ist eingefroren" (0:11:29).
+- [Ort] 0:09:57 – HUK-Coburg-Hauptgebäude am Bahnhof, größter Arbeitgeber; bald ICE-Anschluss in Coburg (0:02:16).
+- [Gag] 0:14:34 – "Ich habe ja eine Lebensversicherung von der HUK Coburg ... heute sind wir alle versichert." [Marke, kein Gag]
+- [Fakt] 0:14:45 – Spende 1,23 Euro "gleich versoffen" – das Bier, das Adam im Bahnhof getrunken hat.
+- [Gag] 0:14:52 – Radfahrer mit Lichterkette am Fahrrad: "wie geil ist das".
+- [Fakt] 0:16:14 – Adams Norma-Theorie: Norma-Filialen sehen je nach Stadt anders aus; in Berlin gelb-schwarz "wie der BVB", hier orange.
+- [Ort] 0:16:32 – Café Schubert (Torten, Marzipan); Stadtcafé (0:23:42); Galeria Kaufhof bis 20 Uhr, "bis zu 60 Prozent, man weiß zwar nicht auf was" (0:19:12).
+- [Fakt] 0:17:31 – Running Gag Birnen: Wenn ein Gemüsehändler kommt, kauft Adam "wieder Birnen" und der Chat stimmt ab, was er kauft (stammt offenbar aus Berlin, Tag 1).
+- [Person] 0:17:41 – Coburger Kultfiguren: pensionierter Obst- und Gemüsehändler; "der Coburger Sänger", fährt mit dem Radio durch die Stadt und singt laut und schlecht, seit Jahren.
+- [Gag] 0:20:18 – Adam spricht eine Ladenbesitzerin an, die Simpsons-Figuren im Schaufenster hat, will die Figuren kaufen; Mikrofon sei ein "umgebauter Dildo" (0:20:53).
+- [Gag] 0:22:09 – "Hallo, wollen Sie mitmachen? Wollen Sie das Fernsehen? Wir sind live." Passant ohne Mütze kaum verständlich: "hätte man mit Untertiteln machen müssen" (0:22:53).
+- [Fakt] 0:23:13 – Adam will die Tour irgendwann im Sommer wiederholen, wenn es sich finanziell lohnt; hat die Tour 4–5 Wochen vorher geplant (0:24:37).
+- [Gag] 0:24:02 – Passant sieht aus "wie der Alte in Berlin vom Romesini" (Berlin-Insider).
+- [Fakt] 0:25:53 – Fake-Geschichte: Adam wollte die Ladenfläche kaufen, brach den Internet-Deal ab, als er sah, dass sie in Coburg ist.
+- [Fakt] 0:26:58 – Adams Rucksack ("schon gut gelitten"), kein Geld für einen neuen: "Spende dafür." Chat Patrick: "Was für ein toller Rucksack." Inhalt: Wäsche, weil er nie weiß, wo er strandet; evtl. Euronight-Zug um 22:22 (0:27:36).
+- [Gag] 0:27:13 – "Da ist die Kamera." Adam liebt Leute, die die Kamera suchen.
+- [Gag] 0:27:55 – Chat: "Adam, sprich mit den Eingeborenen."
+- [Fakt] 0:30:42 – Chat fragt nach Drachenlord (Coburg-Nähe); Kevin hält nicht viel von ihm. Adam: Man müsse Menschen, die ihr Leben nicht im Griff haben, nicht noch "aufs Maul hauen" (0:35:38). [kein Gag]
+- [Fakt] 0:36:23 – Freie Stadtwahl auch ins Ausland, "es sei denn, das Datenvolumen ist günstiger als das Flugticket". Früheres Format: komplette geschnittene Folgen über eine Stadt mit Einspielern, im "Studio in Hamburg" aufgezeichnet; Folge 5 war Amsterdam (Datenverlust durch abgebrochenes Verschieben von der Speicherkarte, Sexshops).
+- [Fakt] 0:40:28 – Zuschauerzahl: "Jetzt gerade gucken 49 Leute zu." Adam hat 807 Abonnenten, 8 neue in 7 Tagen, 3 verloren. Kanalname "SkylineTV, zusammengeschrieben" (0:40:48).
+- [Fakt] 0:46:50 – Konkurrenz: Gronkh streamt gleichzeitig; trotzdem fast gleich viele Zuschauer wie letztes Mal (2 weniger als der Durchschnitt), obwohl "Holger K. und Lars G." nicht geteilt hätten.
+- [Fakt] 0:41:02 / 0:47:20 – Adam hatte bisher ein Samsung S3, hat sich für den Livestream ein neues Handy besorgt (vermutlich Huawei Mate 9, 0:19:01), bekommt nun zu viele Notifikationen. Steffen hat ein Huawei P9. Adam hat außerdem ein 20-Euro-Steinzeithandy mit Prepaid-Karte (0:47:39).
+- [Fakt] 0:47:42 – Adam arbeitet "unten beim Biomarkt" (Job 2017).
+- [Fakt] 0:32:55 – Adam spielt generell keine Videospiele; überlegte mit 15, ob er Age of Empires spielen darf.
+- [Fakt] 0:33:04 – Adam wohnte bis 14 bei den Zeugen Jehovas; Vater trank, ließ ihn mit 4 allein im Schwimmbecken, Bademeister zog ihn raus; Schwimmen lernte er mit 8 oder 9 (0:43:33). [kein Gag, Familie]
+- [Fakt] 0:48:17 – Adam trinkt Energydrinks nur selten (nach durchgemachten Nächten).
+- [Ort] 0:41:51 – Jugendclub am Anger (schlechter Ruf); Aquaria = Coburger Schwimmbad mit Rutsche, Slogan laut Flyer "Innen ist, wer drin ist" (0:45:56).
+- [Gag] 0:39:40 – Missverständnis "Warnhofs Gaming": "Das mache ich immer am Bahnhof. Bahnhofs-Gaming."
+- [Gag] 0:40:04 – Adam überlegt, Kevin "50 chinesische Follower" bei Ebay zu kaufen.
+- [Fakt] 0:43:43 – "Hashtag Sad Stories hier im Livestream."
+- [Idee] Durchsage "Mindestgebot 90 Cent, Stadt Leerzeichen Stadtname ins Bemerkungsfeld" als Retro-Gebotsregel; Chatzeile "Bielefeld gibt es ja gar nicht"; Weltobjekt "eingefrorene Ampel"; Chatzeile "Adam, der Zitteraal"; Kälte-Rekord als Wetter-Event.
+
+### Abschnitt 2 (0:50:54–1:44:48)
+- [Person] 1:01:05 / 1:13:27 – Der Kameramann heißt Tom; "Tom macht wirklich den anspruchsvollsten Job", leidet bei der Kälte. Steffen: "Wenn irgendjemand zu trinken verdient, dann ist es Tom" (1:30:21).
+- [Mechanik] 1:02:30 – Gebot springt: "Göttingen für 25 Euro" (Spendername per Whisper "Texla", unklar) – Adam: "Das ist schon vom Datenvolumen her eine Stunde." Später ist auch Bielefeld bei 25 Euro (1:26:57).
+- [Mechanik] 1:25:41 – Spendenwege erklärt: (1) Crowdfunding-Kampagne für neue SkylineTV-Folgen und Streamkosten, wird erst abgebucht, wenn die Schwelle erreicht ist ("Spende auf Risiko"); (2) Streamtip per PayPal, Text erscheint live im Chat. Link auf "skylinetv.com/tour".
+- [Mechanik] 1:26:57 – Regeln der Städteauktion: Überbieten um 1 Cent (25,01 Euro); Auktion läuft bis 21 Uhr, Stream bis 22 Uhr; kommen in den letzten 5 Minuten vor neun noch Gebote, verlängert sich die Auktion um 5 Minuten (damit niemand eine Sekunde vor Schluss spendet). "Jedes zählt, auch 90 Cent ... und 91 Cent auch."
+- [Mechanik] 1:36:50 – Spendennachrichten ab 90 Cent erscheinen im Chat und werden höher gewichtet: schreibt jemand für 1 Euro eine Aufgabe ("irgendwas Asoziales"), führt Adam sie "zu 20% Wahrscheinlichkeit" aus. Der Chatbot sagt ab und zu das Höchstgebot an (0:52:57).
+- [Mechanik] 0:53:04 – Anrufe: Zuschauer können während des Streams anrufen (Grüße, Tipps, Probleme). Erster Anrufer des Abends erst um 1:42:01 (ein MG-User, "Grüß dich Klaus"/Polaston, schlecht verständlich). Adam lehnt eine 0900-Nummer ab, weil Mobilanrufe 3–4 Euro kosten (1:43:57).
+- [Fakt] 1:37:03 – Stream-Technik 2017 (erstmals öffentlich gezeigt): 4K-Kamera (Sony "X100", wohl FDR-AX100) mit Schiene, Empfänger für Sennheiser-Funkmikro (1:03:24), "Cube" (mobiles Streaming-Gerät, bringt das Kamerasignal zu YouTube), daran ein LTE-Stick (externe Antenne überlegt), Kameralicht. Akku eigentlich für Sony-Kameras, Spezialkabel bei einem Hamburger Dienstleister für 20 Euro machen lassen (1:39:05). "8 Wochen testen", "immer noch nicht die Kanalbündelung" (1:37:06). Ziel: durchgehend 4 Stunden streamen statt nur einer Stunde.
+- [Fakt] 1:02:52 – Datenvolumen: "Wir rechnen mittlerweile in Gigabyte"; 5 GB Vodafone prepaid 34,99 Euro, zusätzlich etwas Telekom. O2 in Coburg schwierig (1:35:33).
+- [Fakt] 1:40:52 – Adam kontrolliert den Stream zwischendurch per Remote Desktop.
+- [Fakt] 1:41:46 – Der Bildschirm des "Dators" ist in der Kamera eingebaut; Adam und Tom haben je eine solche Kamera, heute ist Toms im Einsatz.
+- [Fakt] 1:21:12 – Neue reguläre SkylineTV-Folge aus Bremen: am Freitagabend "live im Studio in Hamburg" aufgezeichnet, kommt "morgen früh"; Zuschauer Walnussknacker hatte auf der Pinnwand gefragt, wann "endlich" die nächste Folge kommt.
+- [Fakt] 1:42:48 – Die Live-Tour ist laut Adam einer Massengeschmack-Show "ganz nachempfunden"; er will sie aber nicht insidermäßig machen.
+- [Fakt] 1:17:34 – Holger Kreimer/"Holger K." (Massengeschmack) und Lars Kulina haben den Stream geteilt; trotzdem genauso viele Zuschauer wie beim letzten Mal: "die Leute, die den Humor von Holger haben, nicht die, die meinen Humor haben". Gag: im Hamburger Studio einschließen lassen, "aber ich werde rausgeschmissen von einem Holger K." (1:40:38).
+- [Fakt] 1:02:26 – "Wir sind jetzt schon so viele Zuschauer wie beim letzten Mal erst am Ende."
+- [Fakt] 1:24:07 – Rückblick Berlin (Tag 1): Adam hinterließ einem Gesangstrainer (vom Flyer) eine "blöde asoziale Ansage" auf der Mailbox, der Stream war da schon abgebrochen; der Mann rief zurück und hielt es für eine seriöse Anfrage. In Berlin klingelte Adam auch an Wohnhäusern und wurde von einer Frau reingelassen (0:52:01); im Chat sah jemand "Tannenbäume" (1:04:03).
+- [Gag] 1:24:48 – Adams Listen-Ideen für SkylineTV: Liste der Friseurnamen ("Haarsträubend", 1:24:58), zusammen mit "Black Screens und Nebentüren, die nicht mehr genutzt werden".
+- [Gag] 1:14:24 – Coburg-Theorie: Läden heißen immer drei Buchstaben plus "Coburg" (HUK Coburg, LHS Coburg ...), Firmen sagen es sogar am Telefon. Chat-Aufgabe: Auto mit Kennzeichen "CO-CK" suchen (1:18:12).
+- [Gag] 1:05:23 – Adam kauft die vom Chat gewünschten blauen Handschuhe ("Nimm blaue Handschuhe, die gehen immer", 1:04:06): "Ich bin Handschuhvertreter und sehe eine Absatzmöglichkeit ... ich komme aus wohlhabendem Hause." Verkäuferin wenig begeistert ("fränkische Griesgrämigkeit"). Handschuhe viel zu klein (1:15:58), Touchscreen/Fingerabdruck geht damit nicht.
+- [Gag] 1:07:06 – Chat: "Wir schauen Adam beim Einkaufen zu – Shopping TV."
+- [Mechanik] 1:01:59 – Chat soll entscheiden, was Adam im Laden kauft ("hoffentlich nehmen sie nicht das teuerste").
+- [Gag] 1:07:23 – Webcam-Jagd am Marktplatz: Die städtische Webcam zeigt den Platz mit der Statue; Chat (Rainer, Patrick, Julius, Curiso) lotst die Gruppe ("seht ihr den LKW, geht darauf zu"), Bild alle 5 Sekunden. Idee: Kreide kaufen und für 1-Euro-Spende eine Botschaft (drei Zeichen) auf den Platz malen. Screenshots an adam@skylinetv.com (1:12:39).
+- [Ort] Coburg: Marktplatz mit Rathaus und Statue (1:07:35), Pfannküchle (Café/Pfannkuchen, 1:08:32), Humpen (Kneipe, 1:16:54), Touristeninformation, Ehrenburg (1:20:14), Theaterplatz (mit Webcam, 1:22:33), Hofgarten ("wo die Ghetto-Kids abhängen", 1:17:15), Albertsplatz (Webcam, 1:14:05), Moritzkirche (renoviert, 0:55:41), Bar Wohnzimmer (0:53:24), "Asobar" bei drei Wohnblöcken (0:52:40), Laden Kasper, Kebabhaus (1:27:20), Bertelsdorfer Höhe (Gewerbegebiet). Samba-Festival als berühmtes Coburger Fest (1:22:50). Regional-TV ITV Coburg und Lokalradio Radio 1 (1:21:47).
+- [Gag] 1:17:00 – Telefonzelle bei -10 Grad: Hörer "seit Jahren hier festgefroren".
+- [Fakt] 1:20:14 – "Ich glaube, wir haben bei SkylineTV noch nie so viele Objekte gezeigt und die dann auch noch mit korrekten Namen bezeichnet."
+- [Fakt] 1:23:27 – Adams Interview-Erfahrung: Das Blödeste sei, Leute 80 Meter vorher zu informieren, dass man mit der Kamera auf sie zurennt.
+- [Gag] 1:01:01 – Steffen erfindet das "wichtige Coburger Thema" Mülleimer-Diebstahl: Mülleimer werden zugeklebt, Müllmänner haben Spezialvorrichtung; Gaffa-Tape-Akku könnte vom Müllmann mitgenommen werden.
+- [Person] 0:51:08 – Kevin (15) erzählt Klingelstreich-Geschichte: Ihm wurde ein Beutel Hundekot ins Gesicht geworfen; Sportlehrer-Mobbing-Geschichte [Privatperson, kein Gag]. Kevin und Justin gehen beide ohne Abschied: "da verschwindet dann auf einmal ein Kevin" (1:03:37).
+- [Person] 0:56:16 – Passanten-Gruppe, u. a. ein junger Mann aus Afghanistan, seit zwei Jahren in der Gegend, geht noch zur Schule [Privatperson, kein Gag]. "Shoppen ist eigentlich spazieren gehen" (Adams Ex-Freundin-Anekdote, 0:57:03 [kein Gag]).
+- [Fakt] 0:58:51 – "Als Moderator sollte man keine Mütze tragen."
+- [Gag] 1:00:05 – Adam: "Ich habe das Problem, dass ich sehr schnell rede und viele Leute verstehen mich nicht."
+- [Gag] 1:01:04 – "Wir müssen mal so ein Diagramm erstellen, damit wir die Leute zuordnen können."
+- [Person] 1:21:32 – Chat Curiso: "bester männlicher Co-Moderator seit Nero" (Nero = frühere Co-Moderatorin/Begleitung? unklar). Steffen wird als "angenehmer Co-Moderator" gelobt (1:18:27); Steffen hat "Notfallpläne" für schweigsame Gäste.
+- [Person] 1:19:00 – Polizeiauto hält demonstrativ, Polizisten bleiben im Auto.
+- [Gag] 1:29:00 – Im Kebabhaus: Chef kommt erst in einer halben Stunde, also "innerhalb der nächsten 25 Minuten können wir alles machen"; Adam bestellt Dürüm/Döner ohne Fleisch, Chat lacht: "Döner ohne Fleisch". Döner eigentlich zum Händewärmen gekauft, isst ihn später im Zug (1:38:12). Chat will, dass Adam in Gebärdensprache bestellt (1:34:35). SIM-Karten im Kebabhaus (1:35:15).
+- [Fakt] 1:30:00 – Adam isst ungern im Livestream; trinkt im Stream nur "von anderen Sendern".
+- [Gag] 1:34:57 – Chat: "Das ist ja besser als bei Rocket Beans TV."
+- [Mechanik] 1:31:58 – Chat-Aufgabe: Stream auf die Facebook-Pinnwand von ITV Coburg posten (Julius macht es).
+- [Fakt] 1:39:20 – "Powerbank" auf Fränkisch "Bauerbank"; Adam passt sich dem Dialekt mit rollendem R an.
+- [Mechanik] 1:40:18 – Chat-Challenge-Vorschlag: "Wie viele Bänke gibt es in Coburg auf den nächsten 100 Schritten"; Idee, sich 24 Stunden einschließen zu lassen und es zu streamen.
+- [Fakt] 1:38:18 – Adam erwähnt beiläufig "Speed-Dating am Freitagabend" (Witz).
+- [Idee] Webcam-Suche als Minispiel (Chat lotst Adam vor eine Stadt-Webcam); Durchsage "Auktion verlängert sich um fünf Minuten!"; Chatzeile "Nimm blaue Handschuhe, die gehen immer"; Chatzeile "Döner ohne Fleisch?!"; Weltobjekt festgefrorener Telefonhörer; Brunnen-Rubrik-artige Listen "Friseurnamen", "Nebentüren, die nicht mehr genutzt werden", "Black Screens".
+
+### Abschnitt 3 (1:44:48–2:34:40)
+- [Fakt] 2:26:47 – Umfang der LIVE-Tour 2017: acht Stationen insgesamt bis etwa 7. Februar, Coburg ist die zweite; Adam muss beim Kameramann nachfragen, wie viele es noch sind ("sechs, sieben mal").
+- [Mechanik] 2:26:43 – Neues Höchstgebot: 26 Euro für Dortmund von User "Kai-Uwe" (2:28:23) – "Dortmund wurde nämlich jetzt ausgewählt" (vorläufig; Auktion bis 21 Uhr mit 5-Minuten-Verlängerung wiederholt, 2:28:40).
+- [Fakt] 2:07:49 – Adam wohnt in Frankfurt, kommt aber "eigentlich aus Norddeutschland, Schleswig-Holstein – längere Geschichte". Kam per ICE (15:30 Uhr noch im warmen ICE, 0:49:26). Erträgt den HSV "gerade so" (2:10:12).
+- [Fakt] 2:26:47 / 2:27:03 – Abonnenten-Stand: 812 (drei neue in den letzten zwei, drei Stunden). Zuschauer: "momentan sogar 60 Leute" (2:11:09), Konkurrenz zu Gronkh, später Dschungelcamp ("Holger guckt ja auch").
+- [Fakt] 1:55:58 – Crowdfunding läuft auf Startnext (nicht Indiegogo): komplett in Deutschland, Indiegogo-Kampagnen meist auf Englisch, guter Support.
+- [Fakt] 1:56:31 – Die reguläre SkylineTV-Folge (Folge 8) ist noch nicht online: zwei Tage auf die Zuspielung gewartet, Freitag ausgestrahlt (bei Massengeschmack), kommt "morgen dann online, endlich"; Chat: "Echt Holger-mäßig, dieses Dilemma mit der Folge 8" (2:01:16). Capconio "auch ein sehr lieber Mensch, auch vom Massengeschmack ursprünglich" (1:56:43).
+- [Fakt] 1:47:40 – Technik-Probleme: Anrufer (PolarStorm) kaum verständlich, Telefon-Ton per Handy schlecht; Vorschläge Boombox / Handy mit Zoom-Gerät koppeln; zwei Funkmikros gleichzeitig wären "eine Herausforderung". Adam plant für die nächste Sendung ein ausführliches Telefongespräch.
+- [Fakt] 1:46:15 – Adams Dreh-Ethik: Er fragt in Läden vorher, sagt immer, dass es ein Livestream ist; Leute, die nicht ins Bild wollen, merkt man nach ein, zwei Sekunden und lässt sie in Ruhe.
+- [Fakt] 1:51:18 – Adam isst vor Livestreams sehr wenig; während des Streams hat er "Bock auf All You Can Eat" – "ich liebe All You Can Eat, aber es ist so ... falsch".
+- [Mechanik] 1:51:37 – Idee Pizza-Lieferung an die Straße: Zuschauer bestellen Pizza, die Gruppe entfernt sich, der Pizzabote muss hinterherlaufen ("Schnitzeljagd"); alternativ um halb zehn bestellen und im Zug essen. Chat: "Kannst du mir eine bestellen, Adam?" – "Sag deine Privatadresse einfach im Chat" (1:56:47).
+- [Fakt] 1:53:15 – Adams Pizza-Anekdote: Auf pizza.de die gespeicherte Adresse einer WG-Party in Wiesbaden vergessen; Monate später lieferte Joey's seine in Frankfurt bestellte Pizza nach Wiesbaden. Chat: "Eure besten Pizzageschichten würde ich gerne hören, auch Dönergeschichten." Steffen: Pizzabestellung an den Waldrand am 1. Mai.
+- [Fakt] 1:55:11 – Adam kauft Bahn-Tickets online/Handy-Ticket ("trage auch zum Abbau der Arbeitsplätze bei der Deutschen Bahn bei ... es ist bequem").
+- [Fakt] 1:56:53 – Bahnhofstoiletten/Schließfächer gesucht; sonst "den geeignetsten Ort, an dem man urinieren kann". 2:32:17: Adam schleppt Rucksack mit Laptop "als Panzer hinten drauf", weil es keine Schließfächer gibt.
+- [Fakt] 1:57:47 – "Massenkritik" hat auf Twitter das Webcam-Bild gepostet ("Eskalation"), Adam retweetet.
+- [Gag] 1:58:53 – Endlose Chatfragen "Gibt es in Coburg ...?" (Kino, Minigolf, scharfe Soße, Aquarium, Matratze, KFC): Adam vermutet einen Bot, "der aus den Gelben Seiten alle Branchenkategorien ausgelesen hat"; "das wird immer trivialer" (2:02:43). Fragesteller u. a. Bim Bam ("Gab es mal eine Burg namens Co?", 2:00:25), Walnussknacker, Blutaxon, Patrick, Hoody Place.
+- [Fakt] 2:00:00 – Steffen: Coburg-Namensvettern in USA, Kanada, Indien (Chat); Film "Rubinrot" wurde in Coburg gedreht (2:00:50); Coburg erkämpfte sich die Zugehörigkeit zu Oberfranken/Bayern (Grenze Thüringen, 2:01:35); FH und Campus Design, keine Uni (1:54:20); Bahnhof mit sechs Gleisen, zwei wegen ICE-Ausbau blockiert (1:49:27); Kernstadt ca. 26.000/40.000 Einwohner (2:23:19). Lokaler Auto-Zulieferer-Chef mit Amphibienfahrzeug und Porsche-Kennzeichen-Skandal (2:03:41) [Privatperson, kein Gag].
+- [Fakt] 2:31:07 – Chatfrage zur Rolle Coburgs im Zweiten Weltkrieg; Steffen: früh NS-Stadt, nicht zerbombt. Adam: "wir sind immer im Stream nach drei Stunden bei Hitler" [kein Gag, Politik/Geschichte].
+- [Gag] 2:05:27 – Schaufenster mit "Passbilder" in alter ß/SZ-Schreibweise; "Wir legen nicht so großen Wert auf Rechtschreibung"; Fotostudio mit Schwarz-Weiß-Studio "Black White Screen".
+- [Gag] 2:06:14 – "Nachts ist kälter als draußen" (Running-Satz aus dem Chat, mehrfach aufgegriffen, auch 0:48:11).
+- [Ort] 2:07:08 – Sonderbar (länglicher Laden, voll, Empfang am Ende schwach): Treffen mit FOS-Schülern (12. Klasse, Technikzweig), die mit ihrem Mathelehrer auf ein Bier dort sind; der Physiklehrer "muss um 8 ins Bett". Einer gründet das Football-Team "Coburg Dukes" (Training gegenüber vom Schwimmbad/Anger, 2:11:38) und arbeitet nebenbei bei Burger King. Spitzname "Fetter"/"Schoda"; Chat-Nick Franz Dammenhain, abonniert sofort (2:28:49) [Privatpersonen].
+- [Gag] 2:13:25 – Ein Schüler sieht aus "wie der Peter von PietSmiet". "Fetter erinnert mich irgendwie an Mario" – Mario ist ein Chat-Insider (2:19:36).
+- [Gag] 2:14:05 – Adam fasst Running Gag zusammen: "In Berlin habe ich eine Birne gekauft und jetzt habe ich blaue Handschuhe gekauft" – der Chat bestimmt die Einkäufe.
+- [Gag] 2:12:36 – "Die Leute sind echt locker drauf." – "Lockger mit Doppel-G. Das ist Fränkisch."
+- [Gag] 2:14:48 – Adam: Gut, dass nur 60 zuschauen, sonst passiere es wie bei versehentlich öffentlichen Facebook-Partys, "wo dann auf einmal 10.000 Leute nach Sylt fahren".
+- [Ort] 2:19:03 – Kneipe "Adams" (reine "Saufkneipe", Wodka-O): Adam "selbst auch Adam heiße, deswegen habe ich eben leicht aufgejodelt" (2:20:12).
+- [Brunnen] 2:25:04 – Lokal "Brünnle" in Coburg (Montag Ruhetag, von den Schülern empfohlen); kein echter Brunnen, nur Kneipenname. Sonst im ganzen Abschnitt kein Brunnen.
+- [Ort] 2:24:48 – Weitere Coburger Tipps der Schüler: Shantys (Montag Ruhetag), Musikkeller, Albertsplatz, Albertsfriedhof bzw. "Kifferfriedhof" (Denkmal für Weltkriegsopfer, neben dem Gericht), Marktplatz-Gassen, Feste (Veste Coburg, beleuchtet, 2:04:29), Brücken-Düßbach (nächster Burger King, 2:30:25), Wohnorte Rödental/Rodach, Meeder-Mirsdorf.
+- [Fakt] 2:22:10 – Coburg hat drei Snapchat-Filter; Chat: "knorke"/"dufte".
+- [Gag] 2:23:00 – Chat: "Wie liegt derzeit der Haschischkurs in Coburg?" [kein Gag]
+- [Mechanik] 2:27:36 – Chat-Auftrag (Patrick): Schilder mit Deppen-Apostroph suchen ("in Berlin wurde ich nämlich fündig").
+- [Gag] 2:29:30 – Adams "krankige" Frage an den Burger-King-Schüler: Holt man die Nuggets aus dem Chicken-Nugget-Burger, um sie einzeln zu essen? Burger mit 3 Nuggets für 1,49 Euro günstiger als 4er-Nuggets für 4 Euro.
+- [Gag] 2:30:36 – "Subway ist abgebrannt" – Adam: "Subway brennt irgendwie momentan überall ab." [Marke, kein Gag]
+- [Gag] 2:33:30 – "Willkommen bei Lost Places hier bei SkylineTV" (leerer Laden).
+- [Mechanik] 2:33:52 – Kurze Unterbrechung zum Akkuwechsel der Kamera ("Party People ... wir sehen uns gleich"); Zuschauer sollen danach die Seite neu laden.
+- [Fakt] 2:22:41 – Adam hört sich selbst mit großem Delay im Stream ("mein Delay ist ja mal auch abartig").
+- [Idee] Chatzeile "Gibt es in Coburg auch ...?"; Durchsage "Achtung, Akkuwechsel! Bitte Seite neu laden"; Rubrik "Lost Places bei SkylineTV"; Pizzaboten-Schnitzeljagd als Minispiel; Chatzeile "Nachts ist kälter als draußen".
+
+### Abschnitt 4 (2:34:40–3:45:56)
+- [Gag] 3:42:08 – Verabschiedung: "Ja, liebe Leute von heute, wir sind sogar in die Verlängerung gegangen, um eine Minute." und "Ja, Party People, ganz lieben Dank." (3:42:30). Frühe Formen der Begrüßungs-/Abschiedsfloskeln: "Party People" fällt schon den ganzen Abend (0:14:00 "ja party people, wenn ihr irgendwie auch nur 20 Follower habt", 2:33:52 beim Akkuwechsel, 3:15:35 "Jetzt müssen wir aber erstmal gucken, wie der Empfang ist, Partypeople"); "Die Leute von heute" (2:06:58). Eine feste Eröffnungsformel gibt es 2017 noch nicht ("So, herzlich willkommen, 18 Uhr, hier ist der Livestream direkt aus der Bahnhofshalle", 0:00:00).
+- [Fakt] 3:42:45 – Nächster Stream: Donnerstag, 18 Uhr, aus Dortmund (Höchstgebot 26 Euro von Kai-Uwe steht nach 21 Uhr fest, 2:53:46). Adam fährt über Köln (von Frankfurt aus, 3:13:20); heute Nacht "fünfmal umsteigen ... mit Euronight" (2:58:53).
+- [Mechanik] 2:36:35 – Countdown "noch 13 Minuten" bis Ende der regulären Gebotsabgabe um 21 Uhr; "26,01 Euro ... finanziert nicht nur das Datenvolumen für zwei Stunden, ungelogen". Gegenvorschläge Kiel, Aschaffenburg, Frankfurt ("Frankfurt hat schöne Hintergründe", 2:45:13). Chat bietet 30 Euro für Lichtenfels nur im Chat (zählt nicht, 2:47:42). 500 Euro für Jerusalem würden nicht reichen (2:37:52); es gibt schon gedrehtes Material für eine Folge aus Tel Aviv (2:38:08).
+- [Mechanik] 2:53:58 – Manuelle Spende 10 Euro von "Karl Dusche" übersehen (Adam hatte die Mails nicht offen); 2 Euro von Rainer (3:27:02). Hoody Place hat "sein letztes Geld gespendet" (2:46:35).
+- [Mechanik] 3:02:34 – "Für jede 90 Cent trinken wir einen Kurzen – irgendwann mal, aber nicht heute."
+- [Fakt] 2:37:34 – Die Spendenseite soll beim nächsten Stream auch Überweisung annehmen; Adam hat sie "heute ein bisschen zusammengeschustert". Bot funktioniert nun endlich (2:37:50).
+- [Fakt] 2:38:23 – Überlegung für die Crowdfunding-Kampagne: für einen bestimmten Betrag einen Rap-Track von "MC Adam" (Adams Rapper-Alter-Ego). 2:35:44: "Making-of für die Bremen-Folge – hat MC Adam ja wieder gerappt"; Anfrage an eine Plattdeutsch-Rap-Gruppe ("die 50 Pens", vermutlich De fofftig Penns) für ein Feature blieb unbeantwortet ("als kleiner YouTuber ... haben die nicht darauf geantwortet").
+- [Fakt] 2:35:23 – Adam kann kein Plattdeutsch, wünscht sich aber, es zu lernen (Senioren in seiner Kindheit sprachen es).
+- [Fakt] 2:34:57 – Stream-Aufzeichnung: Die Live-Fassung mit Chat ist ein paar Stunden nachzuschauen, bis die bearbeitete Fassung fertig ist; Upload mit eingebundenem Chat "morgen oder übermorgen" (2:36:18). Stream-Datum steht schon auf Dienstag wegen amerikanischem Server.
+- [Fakt] 3:03:00 – Schnitt: Adam und Tom schneiden zu zweit; eine Folge hat Adam allein "irgendwie 45 Tage" geschnitten; Ton über externe Aufnahmegeräte, Synchronisieren aufwendig. Adam synchronisiert den Chat nachträglich (3:26:09).
+- [Fakt] 2:46:09 – Technik bei Kälte: Der Cube läuft "fast zehn Grad Celsius unter der empfohlenen Mindestbetriebstemperatur"; Ausrüstung vorher in Frankfurt fünf Stunden in die (Gefrier-)Truhe gelegt und getestet. Temperatur: -9,3 Grad (Bim Bam), -12 laut Google-Wetter.
+- [Fakt] 3:18:38 – Kanalbündelung in Arbeit: künftig zwei Provider gleichzeitig (Telekom und Vodafone), sogar spontaner Wechsel ins WLAN ohne Stream-Abbruch; "Alleine dieser Test hat mich drei Stunden gebraucht" (3:33:53). Heute: Vodafone und "hier mobile" (2:50:09). Neue Funkmikros "die auch bei minus zehn Grad gehen" (3:13:39).
+- [Fakt] 3:32:12 – Eine Stunde länger streamen kostet etwa 25 Euro Datenvolumen; deshalb keine lange Verlängerung (nur "um eine Minute").
+- [Fakt] 3:04:28 – Steffen war bei Massengeschmack zu Gast zum Thema Viren/Ransomware (Folge 59 von "Spritiker"/Sendung, 3:07:39) und bei Adams Format "Netzprediger", das Adam "zur Überbrückung moderiert" (3:05:00), Beitrag über Windows 10 aus seinem Heimstudio. Archiv auf "mw.tv"/MG. Gag: Massengeschmack gab es "schon in den 70ern", "grafisch kaum verändert", per russischem Satellit (3:05:27).
+- [Fakt] 3:06:52 – Adams Heimstudio-Equipment: Sony-Kameras (MC2000E), Sony Handycam 4K, Sennheiser-Funkstrecke, Walimex-Softboxen und -Stativ, "popeliger" Greenscreen. Tom (Kameramann) ist aus Berlin, Adam aus Frankfurt (3:39:41).
+- [Fakt] 3:10:21 – Adam spricht Polnisch (Chat: "Gehst du in Dortmund zum Busbahnhof und redest mit den Leuten auf Polnisch?"), "eine dieser sieben Sprachen, die ich ansatzweise ..."; er erzählt von polnischen Bar Mleczny (Milchbars, 3:09:18).
+- [Fakt] 2:53:02 – Adam lebte einmal im ICE ("Du hast doch mal im ICE gewohnt"); immer wieder gefragt: "BahnCard 100 – das ist ja ganz schön viel Geld, lohnt sich das denn?" – er hat "meine 20 Sätze" als Antwort. "Ist es schlimm, auf die Bahnkarte reduziert zu werden?" – "ein Prestigesymbol" (2:54:20).
+- [Fakt] 3:15:02 – "Ich liebe Bananensaft." Adam bestellt im Lokal Azzurro (Gag: "Azzurro ist meine Lieblingsfarbe") Cola für Tom und Bananensaft für sich; 7,50 Euro für drei große Getränke, 1,50 Euro Trinkgeld (3:18:17); Diskussion mit dem Chef über Drehgenehmigung.
+- [Fakt] 2:52:33 – Adam achtet "akribisch" auf Rechtschreibfehler an Läden (Deppen-Apostroph, fehlende Leerzeichen), hat dafür früher Ärger bekommen ("klugscheißermäßig"). Im Stream korrigiert er sich falsch ("Ach, das ist live. Ärgerlich. Kann ich nicht schneiden", 3:01:43).
+- [Fakt] 3:24:47 – Adam bestellt sehr viel im Internet, ist am Ladensterben "auch ein bisschen mit schuld". Leere Läden sind "kein Running Gag", das findet er traurig (3:24:38).
+- [Brunnen] 3:23:04 – Albertsplatz Coburg: im Boden eingelassenes "Springbrunnenteil", über das Kinder springen (Steffen erklärt es; im Winter außer Betrieb). Café Prinz Albert, Webcam am Platz. Einzige echte Brunnen-Erwähnung im Video.
+- [Ort] 3:27:35 – Lichtschauspiel an der Stadtwerke-Zentrale (SÜC) Coburg: LED-Beleuchtung, die die Sparten Wasser, Strom, Gas, Fernwärme, Internet darstellen soll; Chat Patrick: "sieht aus wie ein Parkhaus". Rechenzentrum dahinter, NGZ-Server (Game-Hoster) aus Coburg.
+- [Ort] Weitere Coburger Orte: Rock-Café, Sushi-Bar Coburg, Coburger Klößerei (3:09:04, Klöße aus Kartoffeln vs. Knödel aus Semmeln), Coburger Bratwürste über Kiefernzapfen gegrillt (3:09:43), Bimmelbahn zur Veste, Max-Store ("eine Spielzeugburg kaufen und das war's"), Bar Barcelona (Kette, auch Hamburg Wandsbek, "wie ich zum Studio gelaufen bin"), Café del Sol (Kette mit schlechten Bewertungen), Sexshop "Sexklusiv" in einer Gasse (2:51:00), Gerichtsgebäude, HSC 2000 Coburg (Handball-Bundesliga, 3:27:16), Kfz-Kennzeichen CO und NEC (Neustadt bei Coburg, 3:33:05), erste urkundliche Erwähnung 1056 ("1506" laut Transkript, 2:42:10).
+- [Gag] 2:45:47 – Steffen: "Der kürzeste Försterwitz: Treffen sich zwei Jäger. Beide tot." Adam bedauert, dass keine Passanten da sind, denen man ihn erzählen könnte (2:52:05). Chat-Witz: "Was sagt die Null zur Acht? Schöner Gürtel." (2:43:44). "Was macht ein Lachs im Rhein? Er studiert Chemie." (2:57:35).
+- [Gag] 2:42:20 – Steffens IT-Witz: In die geschlossene Bäckerei gehen und "einmal zwölf Zeilen Delphi" bestellen. "Eine Schleife laufen ... beim Programmieren brauchst du es ja auch öfters mal" (2:49:48).
+- [Gag] 2:42:43 – Galerie-Idee: 30 m², fünf Bilder à 300 Euro. Chat-Idee: mit Kreide "Coburg Walk of Fame" mit zwei Sternen am Marktplatz gründen (2:43:25).
+- [Gag] 2:48:35 – "Ich habe richtig lange keinen Hydranten mehr gesehen, und das ist so ein schöner Hydrant."
+- [Gag] 2:49:13 – "Hybrid" (Telekom-Hybrid-DSL): "Jeder Marketing-Fuzzi ist da bestimmt schreiend durchs Haus gelaufen" – funktioniert aber nicht für Echtzeit-Anwendungen/Streaming. [Marke, kein Gag]
+- [Gag] 2:56:27 – Kurzer Stream-Abbruch erklärt mit: "Wir waren kurz in der Coburger S-Bahn – U-Bahn sind wir kurz gefahren." (Coburg hat keine).
+- [Gag] 2:57:54 – Leere Busse als Running Gag des Abends ("Wow, da fahren aber noch viele Busse"); eine reguläre Folge würde "die ganze Zeit über das Bussystem in Coburg gehen". Chat: "Die Busse in Coburg sind so leer wie der Bus aus der Lindenstraße" (3:27:10). Steffen ist beruflich "befangen" (arbeitet wohl beim Versorger/Verkehrsbetrieb).
+- [Gag] 3:01:16 – "Hat Coburg Türen, die wie eine Ersatzlösung aussehen?" und weitere Absurd-Fragen: Ringtennis-Vereine (3:29:37, "wenn wir beim Kleinzüchterverein für Kaninchen landen, dann glaube ich, war es uns"), Packstation, Sonderschule, Banken-Straße, "Kann der Urin in der Blase einfrieren?" (3:35:28). Adam will "diesen Menschen kennenlernen", der sich zu Hause fragt, ob Coburg einen Ringtennisverein hat.
+- [Gag] 3:12:14 – Steffen: "Azzurro ist meine Lieblingsfarbe."
+- [Gag] 3:29:12 – Steffen: "Ich höre gerade aus der Regie ... von meinem Manager", dass man ihm Geld überweisen soll; Kamera ausmachen, "dass wir bei Rot drüber können" (3:40:35). Chat fragt, ob Adam bei Rot über die Ampel geht – "bei den normalen Folgen wird das ja rausgeschnitten".
+- [Gag] 3:33:41 – Tom: "Kurz bevor man erfriert, wird einem richtig warm."
+- [Person] 3:34:17 – Passant in kurzer Hose bei -12 Grad, aus Sachsen; Adam verleiht ihm "den bisher noch nicht existierenden Titel für den härtesten Mann in Coburg"; Chat: "Iron Man Coburg", "Schöne Grüße an den Extremsportler". Er hält "Skyline TV" für Radio 1/Radio 2 (3:37:28) und staunt: "Es ist live? Boah, ist das geil."
+- [Person] 3:40:47 – Parkour-Trainer in Coburg (über die Coburger Turnerschaft), kam über Kampfsport und Skaten dazu.
+- [Fakt] 3:39:38 – Adam zu Passanten: "Wir haben Coburg besucht, weil der junge Mann ... Geld dafür bezahlt hat, dass wir herkommen ... ich bin aus Frankfurt, der mit der Kamera ist aus Berlin."
+- [Fakt] 3:41:47 – Rosengeschichte (Berlin) wird erneut angespielt; Holger K. als "Holger Kackpunkt" ("der schneidet gerade PoschTV").
+- [Fakt] 3:42:33 – Fazit Adam: Zuschauerzahl beim zweiten Stream "grandios konstant", entgegen Befürchtung. Ende: Steffen bedankt sich, Rest der Aufnahme ist nur "Vielen Dank"-Wiederholungen (Whisper-Artefakt, 3:43:48–3:45:48).
+- [Fakt] Allgemein zu den Suchpunkten: Verena wird im ganzen Video nicht erwähnt (2017, vor ihrer Zeit). Kein Sprachstudio, keine Durchsagen/Stimmen (Kassandra usw.), kein Tesla, kein Navi, kein Glücksrad – die Stadtauswahl per Spende/Gebot ist aber der klare Vorläufer der späteren Navi-Gebote. Plattform nur YouTube (Live-Chat, Nightbot, Streamtip), dazu Facebook/Twitter zum Teilen; Twitch wird nicht erwähnt.
+- [Idee] Retro-Level "Kälteste Tour 2017" (Coburg -12 Grad, eingefrorene Ampel, leere Busse, festgefrorener Telefonhörer); Durchsage "Liebe Leute von heute ..." / "Party People!"; NPC "Härtester Mann von Coburg" in kurzer Hose; Brunnen-Rubrik "Bodenfontäne am Albertsplatz – im Winter außer Betrieb"; Chatzeile "Kauf blaue Handschuhe!"; Gebots-Countdown mit 5-Minuten-Verlängerung; Weltobjekt "Lichtschauspiel, das wie ein Parkhaus aussieht"; Chatzeile "Gibt es in Coburg einen Ringtennisverein?".
+
+FERTIG: 1 Video gelesen

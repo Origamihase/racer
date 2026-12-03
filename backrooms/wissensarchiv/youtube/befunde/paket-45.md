@@ -1,0 +1,245 @@
+# Befunde Paket 45
+
+## Emskirchen | 6.7.17 | Aufzeichnung (YKOWUZebxEw, 2017-07-06 live / hochgeladen 2017-07-09, Livestream-Aufzeichnung, 4:04:21)
+https://youtu.be/YKOWUZebxEw
+Kurzinhalt: Donnerstags-Livestream aus Emskirchen (Mittelfranken), vom Chat per Städteauktion hingeschickt. Adam läuft vom Bahnhof in den Ortskern, verteilt Holz-Verkehrsschilder, sitzt im Lokal „Rotes Herz“ und hält einen Brunnen für BrunnenTV fest; der Chat fordert ständig den Weg zum nahen Altschauerberg, was Adam konsequent ablehnt.
+
+### Teil 1 (0:00:00–1:05:00)
+- [Gag] 0:00:01 – Begrüßung „Hey Party People, willkommen aus Emskirchen!“ (Party People zieht sich durch den ganzen Stream, auch „Partybibel“/„Partypiepe“ im Transkript)
+- [Mechanik] 0:00:26 – Konzeptansage: „jeden Donnerstag irgendwo hingeschickt“, die Zuschauer entscheiden (Beispiele Konstanz, Hamburg); Emskirchen gilt als Ergebnis ausgegangener Kreativität bzw. Troll-Wahl des Chats.
+- [Gag] 0:00:20 – Bahnhofsgebäude Emskirchen als „wunderschönes“ Bauwerk angepriesen; „Mit gelbem Gürtel sind hier die Leute unterwegs, denn sie müssen sich verteidigen.“
+- [Fakt] 0:01:00 – Empfang: viele sagten „du kriegst niemals LTE in Emskirchen“; Adam: „Pam, in your face, in HD“ – er habe „nochmal fünf SIM-Karten gekauft und zusammengeschaltet“, „riesengroße UMTS-Wolke, die sich in einer LTE-Farbe über uns legt“. Empfang hatte er Tage vorher getestet (war letzte Woche schon einmal vor Ort).
+- [Fakt] 0:01:37 – Ausrüstung: Spiele, Tapeband, „das letzte Geld“, Samsonite-Rucksack („Link gibt es nicht in der Beschreibung, weil ich kein Affiliate bin“), Flatball-/„Fletball“-Schläger und Frisbee-Scheiben für das „Fletball-WM-Spiel“, Verkehrsschilder aus Holz.
+- [Person] 0:03:00 – Team: Regie/Sprachstudio „mein guter Freund CF in Hamburg“; an der Kamera „heute Jürgen, Neuzugang“; „Mein Name ist Adam Wolke. Schneiden tut das alles Adam Wolke.“ (Selbst-Credits-Gag); Sprecher am Wochenende „Johannes Limmann“ (Hörfehler möglich).
+- [Fakt] 0:03:07 – G20 in Hamburg lief zeitgleich („Ein Glück habt ihr mich da nicht hingeschickt“, „Fast wie G20“) [kein Gag, Politik/Zeitbezug].
+- [Mechanik] 0:01:22/0:02:43 – Chat entscheidet live kleine Dinge (auf den Zug warten oder direkt 10-Minuten-Marsch in die Innenstadt; Chat wählt „Zug“).
+- [Gag] 0:04:14 – Chat: „Das Wetter ist zu gut, wir sollten abbrechen“; Adam: nach zwei Sturm-Streams irritiert ihn gutes Wetter, „ein schwieriges Thema, diese Wärme“.
+- [Mechanik] 0:04:40 – Abstimmung für nächsten Donnerstag läuft bis 21 Uhr; Spende für Potsdam erwähnt.
+- [Gag] 0:05:21 – Chatter „YouTube-Hater“ behauptet, Emskirchen sei Fake; Adam macht Beweisfoto vor dem ca. 2 m hohen Bahnhofsschild („die höchste Höhe eines Bahnhofsschildes überhaupt, damit das nicht geklaut wird“), „die seriöseste Thumbnail“; „das erste Mal wirklich in Frage gestellt wird es in Emskirchen. Das spricht für diese Exklusivität.“
+- [Gag] 0:07:35 – Zug kommt: „Die ICE hält in Emskirchen. Zehn Jahre habe ich dafür gekämpft.“ – fährt aber durch.
+- [Ort] 0:07:50 – Montabaur als ICE-Halt aus politischen Gründen: „Deswegen ziehe ich bald nach Montabaur, nachdem ich nach Emskirchen gezogen habe.“
+- [Mechanik] 0:07:21 – Adams Wunsch für nächste Woche: Sommerziele, Strand, Nordsee/Ostsee, Städte mit Parks; Chat-Vorschläge Helgoland (Empfang fraglich), Norderney, Sankt Peter-Ording, Lübeck/Travemünde.
+- [Gag] 0:09:39 – Chat: „10 Euro, wenn Adam sich auf die Gleise legt.“ – „Geht leider nicht. Krankenversicherung hat mir das verboten.“ (Krankenversicherung als wiederkehrende Ausrede)
+- [Gag] 0:10:07 – „Jetzt ist hier Rush Hour in Emskirchen“ (Whisper: „Wash Hour“), später wiederholt bei menschenleerer Straße.
+- [Fakt] 0:10:17 – Vermisstenplakat am Bahnhof: grau gestromter Windhund entlaufen (Adam liest vor) [kein Gag, Privatperson].
+- [Ort] 0:11:05 – KFC-Verpackung am Bahnhof („wo haben die den KFC hier?“).
+- [Person] 0:15:03 – Passantin Jasmin (18, angehende Erzieherin, Fachakademie für Sozialpädagogik in Fürth) begleitet Adam ein Stück, erzählt von Schul-Interviewprojekt; muss dann weg [Privatperson, nur Fakt].
+- [Fakt] 0:15:12 – Flyer statt Visitenkarten: „Ich erzähle den Leuten seit 10 Wochen, dass ich bald Visitenkarten habe. Und die werden nicht fertig.“ (Running Gag Visitenkarten)
+- [Fakt] 0:17:14 – Adams Mama kommt „aus dem Osten“, wuchs in einem Mini-Dorf auf; wer dort nicht Hallo sagt, „kriegt einen auf den Deckel“ von Oma und Mama – deshalb grüßt Adam in jedem Dorf. Emskirchen: „eine Stadt, wo man sich gegenseitig Hallo sagt“ (mehrmals betont, „sehr sympathisch“).
+- [Fakt] 0:16:53 – Adam verteilt Süßigkeiten (Lachgummis, „Banscher“/Bonbons, durch Wärme zerdrückt).
+- [Fakt] 0:17:55 – Bäcker beim Netto (bis 19 Uhr), Käsekuchen; Adam hatte nachmittags Käsebrötchen gekauft und um Drehgenehmigung gefragt (abgelehnt). Adam fragt vor dem Betreten von Läden immer, ob er filmen darf.
+- [Fakt] 0:19:12 – Adam: in Frankfurt habe er bei Passanten „meistens ein bisschen mehr Pech“.
+- [Ort] 0:13:07 – Emskirchen-Infos (Wikipedia-Vortrag): knapp 6000 Einwohner, an der Mittleren Aurach, viele Ortsteile (u. a. Altschauerberg, Neuschauerberg, Hohholz, Kaltenneuses, Brackenhof, Mausdorf, „Sixtenmühle“ – „falls ihr den Mietwagen abholen wollt“), Faschingsumzug, Marktfest, Kunstmeile, Adventsmarkt, Kirchweih; Sehenswürdigkeiten: Herkulesbrunnen, alte Poststation, ehemaliger Gasthof Goldener Hirsch, katholische Kirche, Auferstehungskirche, Denkmal, Pilgerpfad.
+- [Brunnen] 0:14:07 – „Der Herkulesbrunnen, wer kennt den nicht in Emskirchen?“
+- [Gag] 0:14:13 – Übernachtung „in der alten Poststation … vielleicht, vielleicht aber auch nicht“.
+- [Fakt] 0:22:49 – Emskirchen ist „ein Markt“ (Marktgemeinde), „so kurz vor der Stadt“.
+- [Ort] 0:24:35 – Hauptstraße/Bertholdstraße, Buchladen „Lesbar“ (Einhornbücher), Bahnhofsumbau „seit einem Vierteljahr“.
+- [Fakt] 0:23:46/0:26:45ff. – Hintergrund der Wahl: Nähe zum Altschauerberg (Wohnort des Youtubers „Drachenlord“/Rainer Winkler); Chat spammt „Schanze“, Dislikes-Drohungen, Hater der „NWO“. Adam lehnt ab: dort kein LTE, „Konzept der Sendung“ ist der gewählte Ort, „Die haben mich nach Emskirchen geschickt, nicht zum Altschauerberg. Rechtliche Lücke.“ Er habe den Drachenlord „letzte Woche angefragt“, der habe aber nicht gewollt. Später Witz: „Ich habe da Hausverbot für den ganzen Stadtteil, weil ich schon so oft da gewesen bin.“, „das ist kein Mettkanal“; ironische „Rainer kommt gleich noch“-Antworten; „15 Moderatoren einstellen“, Security, damit „keine Leute mit dem Anfangsbuchstaben R Stunk machen“. [kein Gag – Hate/Mobbing einer realen Person, nur als Fakt]
+- [Fakt] 0:26:26 – Zuschauerzahl ca. 224, später 302 (0:40:35).
+- [Ort] 0:28:22/0:30:00 – „Begehung“/Umgehung Hindenburgstraße, Zeitungsartikel „Kampf für eine Fußgängerampel“ – Gemeinde will Ampel am „Aurachtreff“ (Mehrgenerationenhaus), Bauamt hält Fußgängerzahl für zu gering. Adam: „Ich bin ins Wasser gefallen, vom Boot gesprungen … und noch nie war so ein Verkehr wie hier.“ (ironisch, Straße fast leer)
+- [Mechanik] 0:29:53 – neue Rubrik: kuriose Lokalmeldungen vorlesen („jedes Mal so ein paar kuriose Meldungen aus der Umgebung, wo ihr mich hinschickt“).
+- [Gag] 0:29:05 – Lokalmeldung Feuerwehr Emskirchen (16. Juni): 16 Feuerwehrleute nachts um 1 Uhr alarmiert, weil ein Storch auf einem Kran saß; Bürgermeister verärgert, Leiter zu kurz, Feuerwehr wackelt am Kran, zwei Störche fliegen weg.
+- [Idee] Storch-auf-Kran-Durchsage / Weltobjekt Kran mit Storch für Emskirchen.
+- [Gag] 0:32:25 – Holz-Verkehrsschilder (in Buxtehude gekauft, Spielzeug): Zebrastreifen-Schild aufstellen „und gucken, wer sich daran hält“; „Sind Sie mehr Zebrastreifen-Typ oder mehr Ampel-Typ?“; „Ampel aus Holz ist ein bisschen schwierig“; Schilder werden an Passanten verschenkt („wie ein Baum pflanzen“), Halteverbotsschild, Parkplatzschild; „Ich habe 40 Holzschilder, musste ich irgendwie loswerden“; „Wir protestieren gegen den Verkehrsstau in Emskirchen“.
+- [Idee] Holz-Verkehrsschild als Sammelobjekt/Geschenk an NPCs, Frage „Zebrastreifen-Typ oder Ampel-Typ?“ als Chatzeile.
+- [Person] 0:31:48 – Radfahrer erklärt Mehrverkehr durch Sperrung der B8 [Passant].
+- [Gag] 0:33:41 – „Kennen Sie Rainer zufällig?“ an Passanten (Drachenlord-Bezug) [kein Gag].
+- [Gag] 0:33:58 / 1:05:54 – „Wir bleiben in Kontakt.“ als Verabschiedung von Passanten.
+- [Gag] 0:36:43 – Adam verwechselt einen älteren Herrn mit einem anderen, mit dem er letzte Woche sprach („nicht so ein deutliches Gesichtserkennungssystem wie ich im Gehirn“).
+- [Ort] 0:37:36 – Kaugummiautomat; Lokal „Das rote Herz“ (Whisper auch „rosa Herz“) mit Dach-/Sonnenterrasse, Kirche im Hintergrund, nur ein Pärchen anwesend; „Claudias Fahrschule“ in der Nähe.
+- [Mechanik] 0:37:48 – Gebote: 10 € Hamburg, Lübeck („50 Euro wenn du nach Lübeck kommst“), Wixhausen „mit GSI und Kalkofen“ (10 € von „Rainer“; GSI und Kalkofen sind Orte, nicht Leute – 0:44:33), Timmendorfer Strand, Büsum, Landshuter Hochzeit/Tribünenfest (32,75 €), Potsdam, Port… – Wixhausen führt zeitweise. Abstimmung über SkylineTV.live, bis 21 Uhr, jedes Gebot kurz vorher verlängert um 5 Minuten. Geld finanziert LTE, Kameramann, Mikro „und Krankenversicherung, falls ich mir aufs Maul bekomme“.
+- [Mechanik] 0:39:49 – Tradition: Wenn Adam (schlechtes Wetter / inaktive Passanten) in eine Gaststätte geht, darf der Chat aussuchen, was er trinkt/konsumiert.
+- [Gag] 0:42:30 – YouNow-„Barren“: „Danke für die 10.000 Barren“ – Adam dachte bei Barren an Gold, ist aber „so eine Knoblauch-Währung“, „richtig stark inflationär“ (5000 Barren ≈ 50–70 €).
+- [Fakt] 0:43:09 – Leute schicken per PayPal Geld für gefährliche/geschmacklose Aktionen; Adam lehnt ab, „Krankenkasse wird teurer“ [kein Gag].
+- [Gag] 0:46:00 – Bestellung: Chat will Smirnoff („Haben Sie Smirnoff?“ – nein), Adam bestellt Baileys, gerät unter Druck der Kellnerin („sie hat mich unter Druck gesetzt, ich wollte erst den Chat abstimmen lassen“), bekommt aber stattdessen etwas anderes (dunkles Getränk, „Seit wann ist Baileys so dunkel? – Seitdem es zehn Minuten an der Theke stand“, 0:57:51) plus ein Bier.
+- [Gag] 0:53:40 – Telefonstreich: Ein Zuschauer rief im Lokal an und bestellte für Adam ein Bier; Kellnerin bringt es; Adam zahlt es trotzdem, „Ich möchte diese Tat aufs Schärfste verurteilen“, bittet: „jetzt keiner anrufen und sagen, bitte die doppelte Rechnung“ (1:00:34).
+- [Idee] Durchsage „Ein Anrufer hat für Sie ein Bier bestellt“ / Telefon-Streich-Ereignis in Gaststätten.
+- [Gag] 0:51:55 – Delay nur 10 Sekunden: „Ich habe jetzt 10 Sekunden, um auszutrinken, aber das Getränk ist noch nicht da.“
+- [Fakt] 0:56:24 – „Es gibt zwei Sachen, die ich echt nicht mag: Alkohol und Ofenkäse.“ Mag aber süße Cocktails im Stream; „Wenn es einen Stream gibt, wo ich nicht alkoholisiert sein wollte, dann Emskirchen.“; nippt nur 2 ml, „damit die Leute nicht denken, ich bin so ein Weichei“; „Seit wann bist du Alkoholiker? – Seit 2017.“ (Ofenkäse ist ein Drachenlord-Insider des Chats)
+- [Idee] Cocktail-Abend-Party als künftiges Stream-Format (Adam kündigt es an, 0:58:51).
+- [Fakt] 0:57:11 – Adam hatte jahrelang ein Samsung Galaxy S3.
+- [Fakt] 0:52:02 – Adam nennt Spendenanteile „zur Transparenz“ („schon 40 Prozent der Kosten drin“), kein Beschweren; „damit ihr wisst, dass ich mir davon nicht den ganzen Tag Ofenkäse kaufe“.
+- [Fakt] 1:01:05 – „Ich esse irre langsam … eine Stunde für ein Pizzastück“; letzte Woche Unwetter-Stream („die Feuerwehr hat gewarnt“), trotzdem hingefahren.
+- [Brunnen] 1:01:53 – Chat fragt „Wird es heute einen Brunnen geben?“ Adam erklärt BrunnenTV: „eine Trollaktion … ein Kanal, da wird jedes Mal ein Ausschnitt hochgeladen, wo ich einen Brunnen präsentiere in einer anderen Stimme“; „der Typ redet die ganze Zeit nur über Brunnen. Der hat schon über 20 Brunnen zusammengesammelt.“ Entdeckt vom Lokal aus einen Brunnen gegenüber.
+- [Gag] 1:03:48 – Chat: „15.000 Euro Getränkeschulden beim Roten Herz“; Chat zählt Countdown fürs Bezahlen; Adam rundet „großzügig auf … weil ich aus vermögendem Hause komme“.
+- [Ort] 1:04:00 – Chat empfiehlt „Antalya Grill“ („der Grieche“ – Adam: „klingt für mich leicht polnisch“) und den Rewe (zwei Rewes und ein Netto im Ort).
+- [Fakt] 0:39:24 – Adam will das Album von „DCV“ (Hörfehler, unklar) bei Spotify anhören.
+
+### Teil 2 (1:05:00–2:11:00)
+- [Brunnen] 1:06:24 – Brunnen in Emskirchen (an der Brücke/Ortsmitte, Schild „Kein Trinkwasser“): „Okay, Partybibel. Ganz schneller Take.“ Adam erklärt das BrunnenTV-Verfahren: „Ich sammle in ganz Deutschland Brunnen-Ausschnitte“, Kameramann macht nur ein Close-up vom Brunnen, „ich bin da nie im Bild“, jemand schneidet es raus und lädt es hoch; „da mache ich immer so eine komische, versoffene Stimme“. Take sinngemäß: „Ja, willkommen wieder beim Brunnen-TV. Heute haben wir so einen richtig schönen Brunnen in Emskirchen hier. Guck mal, mit dem Namen: kein Trinkwasser. Macht mich an, weil das spritzt.“
+- [Person] 1:07:00 – Zuschauer/Cutter „Bim Bam“ schneidet die BrunnenTV-Clips „richtig schön sauber“ aus und lädt sie hoch.
+- [Idee] BrunnenTV-Durchsage „Kein Trinkwasser. Macht mich an, weil das spritzt.“ als Variante zu „Schöner Brunnen. Spritzt hoch.“; Brunnen-Schild „Kein Trinkwasser“ als Weltobjekt.
+- [Gag] 1:07:05 – „Hallo. Wir lieben Brunnen.“ als Einstieg in ein Passantengespräch.
+- [Ort] 1:07:38 – Früher mehr Gaststätten: alte Post/Posthaus, „Brandenburger Haus“, Goldener Hirsch (seit 3–4 Monaten zu), Bahnhofswirtschaft.
+- [Gag] 1:07:51 – „Oh, Eskalation, da kommt tatsächlich die Polizei.“ – Polizei wegen eines Falschparkers; Adam: „Ich muss jetzt wegrennen … wir machen so Katz-und-Maus-Spiel“; „manchmal muss man einfach gehen“; Polizei noch in grüner Uniform („seit drei, vier Jahren keine grünen Beamten mehr gesehen“); später „Sondereinsatzkommando … gesamte Besetzung aus dem Nürnberger Raum, Spezialabteilung Cybercrime“.
+- [Gag] 1:09:17 – Adam verläuft sich in dem kleinen Ort trotz 5–6 Runden („die ersten drei Mal mit Google Maps“); „Ich orientiere mich immer an den Brücken“ (1:49:31).
+- [Gag] 1:09:50 – „der Grieche, der einen türkischen Namen hat“ (Antalya Grill) – Verwirrung mit „Gino“/Pizzeria.
+- [Gag] 1:10:40 – Gemeindegießer an der Brücke (22–24 Gießkannen, Wasser aus der Aurach und vom Brunnen): Adam bietet Wasserbomben an, dann Rollenspiel „Ich bin Vertreter, ich verkaufe Wassersprenganlagen … zum Vorzugspreis von 899 Euro“; „Sie könnten das Gehalt der Stadt abkassieren, obwohl Sie keine Arbeit haben“. Abgebrochener Blumenkasten-Halter: Adam will mit Tapeband reparieren („Ich repariere gerne“).
+- [Brunnen] 1:11:22 – Gießer nimmt Wasser „vom Brunnen“.
+- [Idee] NPC „Vertreter für Wassersprenganlagen, 899 Euro“ / Mini-Quest Blumen gießen per Wasserbombe.
+- [Gag] 1:13:11 – „Wir bleiben in Kontakt.“
+- [Fakt] 1:13:30 – Chat will ständig in den Rewe; Adam: auch im Rewe kein Empfang, „irgendwann kann man nochmal einen Vlog machen, da kann man dann schön Ofenkäse im Rewe kaufen“ [Drachenlord-Bezug, kein Gag]. „Warum ich das Tape im Rucksack habe, das ist privat.“
+- [Fakt] 1:14:03 – 345 Zuschauer.
+- [Person] 1:14:19 – Adam setzt sich zu einem monatlichen Frauen-Stammtisch („alle vier Wochen“, die Männer sitzen woanders) im Antalya Grill/Imbiss; Gesprächsthemen „wer gestorben ist“ [Privatpersonen, kein Gag].
+- [Fakt] 1:14:37 – Selbstbeschreibung gegenüber Passanten: „ein ganz, ganz kleiner Internetkanal … vor allem Reiseinteressierte“, „kein Fernsehen, kein RTL“; „Ich komme eigentlich aus Frankfurt.“
+- [Fakt] 1:17:05 – „Ich rede manchmal mit mir selbst … ich habe so einen Mann im Ohr“ – Regie im Ohr fasst Chat-Nachrichten zusammen; Adam hat vorher die Lokalzeitung der letzten Wochen gelesen.
+- [Gag] 1:17:40 – „Drei Kilometer, ich bin ja die Jugend von heute … ich bin faul, ich esse den ganzen Tag nur Ofenkäse“ (Biergarten „Fröhrenhof“ o. ä., 3 km).
+- [Fakt] 1:20:55 – Dialekt: „Ich bin universal. Ich habe so eine Diskette aufgespielt, damit kann ich alles verstehen.“; hat sich Hochdeutsch angewöhnt, „gebürtig nochmal von woanders“; versteht Fränkisch durch YouTube-Videos.
+- [Gag] 1:21:23 – Fränkisch-Lektion: „Passt schon“, „Sabalot“, „Epsala/Äbbala“ (Kartoffel?), „Mucken“ = Fliegen (1:26:31) – „Ich schreibe das in meinen Vokabelkasten rein“, „sonst spule ich einfach zurück“.
+- [Idee] Fränkisch-Vokabelkasten als Durchsage-Rubrik („Passt schon“, „Mucken“).
+- [Gag] 1:24:10 – Getränk „Uludağ“ (türkische Limo): „Letzte Woche wurde mir beigebracht, das heißt Uludar … Das G mit diesem Ding oben drauf … Überall wird man betrogen.“ Bestellt Blutorange (alkoholfrei), „ich habe heute auch noch nichts getrunken und möchte, dass es dabei bleibt“ (ironisch nach Baileys).
+- [Fakt] 1:25:29 – Adam schmeißt eine Lokalrunde für die Damen: „weil ich versuche mal mit den Frauen zu flirten, das mache ich in jeder Sendung.“ Ruft „Prost“, stößt „mit dem Mikrofon an“; kleckert zwei Tropfen.
+- [Person] 1:27:32 – „Die Witz-Oma … die offizielle Emskirchener Beauftragte“ (Dame, die gut Witze erzählen soll); Adam: „das Schwierigste ist, auf Befehl einen Witz zu erzählen“.
+- [Gag] 1:28:19 – „Ich hasse das immer, wenn Leute mir beim Essen zugucken. Deswegen esse ich so häufig in meinem Stream.“
+- [Gag] 1:29:01 – bietet allen einen „überbackenen Döner“ (Nr. 9 auf der Karte) an („wenn sich den jemand reinschreddert“).
+- [Fakt] 1:29:29 – Trinkgewohnheit: „Ich trinke immer so drei Schlucke, dann bestelle ich was anderes, trinke das erst und dann trinke ich das zu Ende.“ – „Ich glaube, das ist ein Krankheitsbild.“ – „Habe es noch nicht prüfen lassen.“
+- [Gag] 1:30:30 – „Ich muss gerade eine Runde zocken. Ich bin nämlich spielsüchtig.“ – Spielautomaten im „Bunker“, Empfang zu schlecht; Idee: „einmal einen halben Abend unangekündigt nur Merkur zocken, der Kameramann filmt durchs Fenster“, „anhand der Sounds könnt ihr erraten, welchen Gewinn man hat“.
+- [Gag] 1:31:21 – „Ich habe so ein Netzwerkprotokoll laufen … ich registriere tausendfache Anfragen aus Altschauerberg … ein riesengroßer Knotenpunkt mit 100 MBit“ (Fake-Hacker-Gag).
+- [Fakt] 1:30:00/1:40:30 – Chat schaut parallel G20-Livestreams (u. a. „Washer Today“/Russia Today), „Jetzt fliegen Steine und Fahrräder“ – „Hier in Emskirchen?“ [kein Gag, Politik].
+- [Person] 1:35:01 – Stammtisch-Dame ist „Club-Fan“ (1. FC Nürnberg, 2. Liga, Platz 6), Dauerkarte 260 €, Nordkurve oben; Ehemann Bayern-Fan, verheiratet seit 1968; Adam: „Ich muss ganz blöd fragen, weil ich ein Idiot bin: Spielen die in der ersten Liga oder zweiten?“ Adam lobt, Fanliebe nicht zu ernst zu nehmen [Privatperson, nur Fakt].
+- [Gag] 1:38:43 – 40. Hochzeitstag: „Die Met-Hochzeit“ (eigentlich Rubinhochzeit) – „Rubin klingt seriöser.“; Mann hat „eine Dauerkarte am Sofa“.
+- [Mechanik] 1:34:07 – „Dann werde ich jedes Mal gefragt, ob es einen Ringtennisverein gibt“ – Adam fragt die Damen nach Ringtennisverein („Was ist ein Ringtennis?“). (Ringtennisverein-Running-Gag lebt)
+- [Fakt] 1:32:11 – „Ich habe so ein bisschen mit mir selbst geredet, das brauche ich jeden Tag ungefähr 10 Minuten pro Stunde.“; „man reflektiert besser“.
+- [Ort] 1:32:39/1:44:00 – Übernachtung in der alten Poststation („Zum Goldenen Hirsch“/Pension, Gaststätte vor 3 Monaten geschlossen, Übernachtung wieder möglich).
+- [Ort] 1:33:40 – Private Busfirma (Schulbusse, Fernreisen); Linienbus nach Langenzenn/Neustadt (Aisch).
+- [Fakt] 1:45:16 – Imbissbesitzer kennt Frankfurt (Münchner Straße/Bahnhofsviertel); Adam: „ich wohne ja nicht ganz in der Münchner Straße, aber Willy-Brandt-Platz kann man sagen“ (Adams Frankfurt-Bezug).
+- [Fakt] 1:44:50 – Tipp der Damen: nach 20 Uhr ist alles zu, „einzigste, was dahinter ist: Sparkasse“; „Sonst musst du in Emskirchen nach 20 Uhr mit Geld wedeln“ – Adam: „dann hole ich einen Schein raus, wedel damit und gucke, wer rauskommt.“
+- [Person] 1:46:00 – Umzugshelfer aus Rumänien; Adam fragt, was ein Umzug „vom Altschauerberg, ein komplettes Haus“ kostet, „die Hälfte kann weg“ [Drachenlord-Anspielung, kein Gag].
+- [Ort] 1:47:40 – Kirchenglocke der Kilianskirche läutet 20 Uhr.
+- [Gag] 1:48:10 – Friseur kurz vor Feierabend: fragt nach lustigen temporären Haarfarben und Perücken („Ich verliere immer mehr Haare“) – „dann komme ich wieder, wenn die Haare gewachsen sind.“
+- [Mechanik] 1:48:49 – „Eine ganz häufig beliebte Frage ist, ob die Sparkassenfarbe hier rot ist.“ (Sparkassen-Farbe-Running-Gag)
+- [Gag] 1:49:15 / 2:03:10 – „Eskalation in Emskirchen“ / „die G20-Proteste haben weiter angehalten“ – es ist nur der Blumenkasten bzw. ein Auto.
+- [Gag] 1:50:14 – Argument beim Besitzer der Goldenen Post: „live is live, na na na na na“ (nur Zitat einer Zeile, Ironie).
+- [Ort] 1:50:50 – Tafel des Fischereiverbands Mittelfranken: Edelkrebs (gefährdet), Signalkrebs („der, der auf der Straße die Signale schaltet“), Bachmuschel – „Wahnsinn, was wir hier illegal abfotografiert haben.“
+- [Fakt] 1:51:32 – Adam fährt „immer mit dem Zug zu den ganzen Orten“; Plan, mit Tapeziertisch einen Posterverkauf (Simpsons-Lizenzware) zu machen, zu aufwendig.
+- [Ort] 1:52:18 – Haupteinkaufsstraße: Metzgerei mit 80er-Industrietüren, Versicherung, Schreibwarenladen (bis 18 Uhr).
+- [Gag] 1:52:48 – Schreibwarenladen-Story: „wenn ich 15 Euro bar auf den Tisch lege, würden Sie 15 Minuten verlängern … ich würde Waren bis 5000 Euro einkaufen“ – „Nee, da bin ich die Falsche.“ – „Du bist doch ein einsitziger Schreibwarenladen.“ (Variante „Falsche Bude!“-Logik); „weil ich aus vermögendem Hause bin“ (zweites Mal, Running Gag).
+- [Ort] 1:53:23 – Pavillon am Sparkassenplatz/Marktplatz = Treffpunkt der Dorfjugend – menschenleer; Schild „Aufenthalt im Pavillon von 22 bis 8 Uhr verboten, Markt Emskirchen, Erster Bürgermeister“ – „extra pünktlich zum Streamende“; „diesen Programmpunkt habe ich mit zweieinhalb Stunden in meinem nicht vorhandenen Ablaufplan eingepflegt“; Pavillon könnte „ein kleiner McDonald's oder Café del Sol“ sein; „zwei Parkplätze im Pavillon“.
+- [Fakt] 1:53:55 – „Ich streame ja immer bis 22 Uhr regulär, seit ich verlängere schon wieder“.
+- [Gag] 1:55:42 – „For real, for real, mein Nizzle.“
+- [Gag] 1:56:06 – „Durchatmen bei SkylineTV Live.“
+- [Mechanik] 1:56:09 – Grußbotschaften-Angebot: „Ich habe extra so einen indischen Freelancer nach Emskirchen geschickt“ (Fiverr-Parodie), Grüße an Chat-Namen („Frau Fluffy, meinen Hund“, „Fixi Hartmann“ – „ich kannte bisher nur Lexi, packst du den Fixi“, „Erdbärchen“, „Regenbogenschaf“, Julia); ausgeführt als: „Hey Julia, herzliche Grüße vom Dorfpavillon vom Markt Emskirchen. Hier ist an einem lauen Sommertag das Leben in vollem Gange. Viele Grüße, ich liebe dich.“
+- [Idee] Grußbotschaft-Durchsage „herzliche Grüße vom Dorfpavillon“ als kaufbare Chat-Aktion.
+- [Mechanik] 1:57:29 – Auktion: Landshuter Hochzeit führt mit 47,75 €, Gebot für Mettmann 5 € (2:00:10); noch 50 Minuten bis Schluss; „Alles, was da reingesteckt wird, kommt dem Stream zugute.“
+- [Gag] 1:58:48 – Werbetafel „grabenloser Leitungsbau / Horizontal-Spülbohrungen HDD“ – „coole Idee für den Stream“.
+- [Gag] 1:59:16 – Chat: Sendung „Die schönsten Sparkassen Deutschlands“; Adam dreht spontan ein Intro: „Hallo und herzlich willkommen zu den schönsten Sparkassen Deutschlands. Wir beginnen mit der schönsten Sparkasse in Emskirchen.“ (von Böllern unterbrochen).
+- [Idee] Rubrik „Die schönsten Sparkassen Deutschlands“ als Pendant zu BrunnenTV (Sprachdurchsage beim Vorbeifahren an einer Sparkasse).
+- [Ort] 2:00:15 – Sparkassenplatz 12, alte Poststation „Zum Goldenen Hirsch“, „über 500 Jahre alt“; Adam übernachtet dort (Pension, eigener Schlüssel, Zahnbürste im Zimmer); angeblich übernachteten dort Günther Jauch und Bundespräsident Johannes Rau („ungelogen, ohne Scheiß“); günstig bei Booking.
+- [Gag] 2:01:24 – Kinder mit Frisbee locken; Frisbee-Spiel „hat mich 22 Euro gekostet und es spielt keiner mit mir. Haben Sie doch Mitleid in Emskirchen.“, „Die Präsentation dauert 12 Sekunden“, „importiert aus Frankfurt“.
+- [Ort] 2:02:46 – „Pilzstube“ (Lokal).
+- [Gag] 2:04:40 – Kreidebombe („200 plus Würfe, nur im Freien verwenden, 6+ Jahre“, 3,99 € aus dem Spielzeugladen-Einkauf) – niemand weiß, wie sie funktioniert („hier steht alles drauf, was man nicht darf, aber nicht was man darf“, „scheiß drauf, Yolo“); Neon-Knicklichter für die Dorfjugend („der heiße Scheiß in Frankfurt“).
+- [Person] 2:05:29 – Dorfjugend (Jugendliche) am Dönerladen: „Emskirchen ist eine tote Stadt“; Gespräch über Drachenlord-„Pilgerer“, die im Ort nach dem Weg fragen [kein Gag – reale Person/Mobbing].
+- [Fakt] 2:10:19 – Adam streamt bis 22 Uhr, übernachtet dann vor Ort, „weil Rückfahrt (nach Frankfurt) ziemlich anstrengend“ ist.
+
+### Teil 3 (2:11:00–2:45:00)
+- [Fakt] 2:11:30 – Jugendliche erzählen: Drachenlord-„Pilgerer“ erkennt man an fremden (auch österreichischen) Autokennzeichen; Nachbarn fragen Fußgänger „Heute zum Drachen?“ [kein Gag, reale Person].
+- [Gag] 2:12:03 – Kreidebombe gegen die Wand geschleudert: „Was für ein Ding, Alter, das kommt in den Trailer, das ist so spektakulär“ (kaum Effekt); später Mini-Knallfrösche/Rauchkörper: „Rauchwolke ist minimal“, „Warum ist mein Finger eigentlich schwarz? Man weiß es nicht.“; „Ich sollte nicht das Haus anfackeln, wo ich selbst übernachte“; wartet, „damit es nicht heißt, ich wollte einen gefährlichen Eingriff in den Straßenverkehr machen“.
+- [Fakt] 2:12:58 – Jugendliche hören Deutschrap (Ufo361); Adam: Chat will immer, dass er „ins Saarland fährt und sich mit DCVDNS trifft“.
+- [Mechanik] 2:13:24 – Frisbee-/Flatball-Spiel mit 10 € Gewinn für Mitspieler angeboten – keiner will.
+- [Gag] 2:14:02 – „Außerdem protestiere ich für G20. Das ist alles G20.“ (ironisch) [Politikbezug].
+- [Gag] 2:15:40 – Rückblick Rotes Herz: „Wie wahrscheinlich ist es, dass ich von hier oben dich unten anrufe?“ – „schöner Laden, 5 Sterne, gerne wieder, guter Ebayer“.
+- [Fakt] 2:15:40 – Letztes Mal Eis: Adam nahm eine Eiswaffel (Rest unklar).
+- [Gag] 2:17:39 – Adams Zusammenfassung für einen Passanten: „Ich habe versucht, irgendeine der älteren Damen klarzumachen, aber die meisten waren schon vergeben, und die eine war Fan vom FC Nürnberg.“
+- [Gag] 2:18:09 – „Ich muss mal die Jacke verstauen, weil das sieht echt nicht seriös aus.“
+- [Ort] 2:18:29 – Goldener Hirsch/Poststation: Promi-Zimmer jetzt für 39 € („Ich habe noch nie etwas Günstigeres erlebt“), „das sogenannte Casanova-Zimmer – hier hat damals schon der Casanova übernachtet“; Signal bricht im Haus ab („wir sind schon offline“), Adam öffnet ein Fenster für Empfang.
+- [Gag] 2:21:10 – Hotel-Schokolade (Lion) im Zimmer, geschmolzen zu einem runden Objekt, „läuft im Juli 2017 ab“ – „Das ist natürlich nur gelogen von mir, denn das Hotel ist super, ich will es nicht schlecht reden.“
+- [Gag] 2:21:51 – Chat: „Das ist alles nur Show, in Wirklichkeit hat er die Penthouse-Suite, um bescheiden zu wirken.“
+- [Gag] 2:22:00 / 2:25:02 – Uludağ wird zum „Trendgetränk von SkylineTV Live“; Fake-Sponsor-Ansage: „SkylineTV Live wird euch präsentiert von Uludağ. Taste the spirit.“
+- [Idee] Fake-Sponsor-Durchsage „SkylineTV Live wird Ihnen präsentiert von …“ mit Parodie-Getränk (Parodiename statt echter Marke).
+- [Gag] 2:22:12 – Besitzer wollte 5000 € fürs Interview – „Was ist los mit dem Deutschland?“ – „Okay, dann nicht“ – „Ich will dir aber was geben, hier sind 5000 Euro“ (absurde Erzählung).
+- [Gag] 2:22:41 – „Jetzt muss ich die ganzen Mails löschen mit irgendwelchen neuen Spenden. Ich armer Mensch, ich armer Mensch.“
+- [Person] 2:24:05 – Angekündigt: der „dritte Bürgermeister von Emskirchen“ wollte vorbeikommen („wenn du im Chat bist, komm gerne vorbei“).
+- [Person] 2:24:25 – „Danke Bim Bam für dein Kompliment“ (Bim Bam wieder im Chat).
+- [Gag] 2:25:35 – Hund des Pensionswirts (Max): „Ich bin nämlich Hundeflüsterer von Beruf.“; „Du riechst aber auch wie nasser Hund“; Adam interpretiert Bellen: „Politiker hat er gesagt … und Merkel“; Chat: „Hunde-TV“ (2:27:39).
+- [Idee] Rubrik „Hunde-TV“ / Hundeflüsterer-Durchsage als Schwester-Rubrik zu BrunnenTV.
+- [Mechanik] 2:28:10 – „Noch 20 Minuten könnt ihr bestimmen, wo es nächsten Donnerstag hingeht. Alles, was ein bisschen größer ist als Emskirchen, ist immer eine gute Wahl.“
+- [Fakt] 2:28:26 – Jasmin (Passantin vom Anfang) schreibt jetzt im Chat; „ich biete den Chat immer an, aber sie bekommt nie …“.
+- [Gag] 2:28:52 – Zuschauer „Zerkato“: „ist für den Drachenlord gekommen und geblieben, weil du witzig bist“ – Adam: „Ah, der! Ich hab einen Follower mehr! Schalalala!“
+- [Person] 2:29:06 – Pensionswirt/Eigentümer der alten Poststation „Goldener Hirsch“ (Name nicht genannt) erzählt: Promis waren Kaiserin Maria Theresia, Jens Weißflog, Verteidigungsminister Apel (mit Soldaten mit Maschinenpistolen vor dem Haus), die Vogel-Brüder, Bischöfe, Minister, Günther Jauch (damals ca. 28); Postkutschen fuhren früher durch die Einfahrt, Pferde im Stall, Eisenhaken an der Decke; Casanova-Zimmer kostete um 1970/80 ca. 79–80 Mark pro Person; ZDF und BR drehten dort; vor ca. 20 Jahren Casanova-Fest mit Tänzern in historischen Kostümen (zum 200. Todestag Casanovas); Gästebuch mit Promis.
+- [Gag] 2:30:53 – „Wenn das (Pferde im Haus) bei mir zu Hause passiert, wird immer ein Teil meiner Einwohnerschaft aggressiv.“ / „Aber nicht da, wo ich schlafe, ne?“
+- [Gag] 2:32:55 – „Ich selbst bin ja auch so ein kleiner Casanova, aber so ein neuer, moderner … ich ziehe mir halt nicht die Trachten an.“; „Ich habe da reihenweise die Mädels angesprochen“ (gemeint der Damenstammtisch).
+- [Fakt] 2:34:13 – Wirt renoviert seit 8 Jahren (übernommen 2008), Gaststätte war bis 31.03. offen; früher 200–300 Gäste, Biergarten, Tennenkeller, Ritteressen, Oldtimer-Clubs, alte Postbusse von 1958; „500.000 Liter Wasser allein über die Heizung reingelaufen“; Ziegel von 1700 mit Ornament; 130-m²-Großküche („die erste Fernsehküche“), Konvektomat ca. 12.000 €; Gaststätte soll Ende des Jahres/Frühjahr wieder öffnen; Oldtimer in der Garage: seltener BMW (Isetta-artig, Fronttür, Baujahr 1958, „Konkurrenz zum Käfer“), neue Hebebühne. (Familienangelegenheiten des Wirts – Schwager, Gericht – sind private Details Dritter [kein Gag])
+- [Gag] 2:41:16 – Auf „500.000 Liter Wasser“: „Wir haben Alkoholiker in der Familie, der trinkt so viel an einem Wochenende. Also ich weiß, wie viel das ist.“ [grenzwertig, Familie]
+- [Gag] 2:42:12 – „Ich habe selbst eine Sommerresidenz in Schleswig-Holstein, da ist die Küche auch ungefähr so groß.“ (Angeber-Running-Gag „aus vermögendem Hause“)
+- [Fakt] 2:39:13 – „Ich bin auch ein großer Fan von diesen Lost Places“.
+- [Gag] 2:43:28 – Günther-Jauch-Nachhilfe-Anekdote: „Im Prinzip sage ich das nur, damit ich so eine fette Schlagzeile im Internet machen kann.“
+- [Fakt] 2:44:07 – Empfang: „Das Telekom-Netz ist eigentlich schon ganz gut, aber wenn ein Windchen weht …“ [echte Marke, kein Gag].
+
+### Teil 4 (2:44:00–3:15:30)
+- [Ort] 2:44:22 – Alter Eis-Schlitten der früheren Brauerei (ohne Kufen, von Pferden gezogen; Eisblöcke aus Teichen für 20–30 m hohe Eiskeller zur Bierkühlung) – soll konserviert und im Eingang des Goldenen Hirsch ausgestellt werden; Adam: „Ich würde ganz gerne eine Spritztour damit machen.“
+- [Person] 2:47:35 – Der Pensionswirt (aus dem Ruhrgebiet, seit 2005 in Emskirchen, Diplom-Ingenieur Werkstofftechnik, 40 Jahre Qualitätssicherung, früher Fußball mit BVB-Spielern in Herdecke) – Adam: „Haben schon viele Leute gesagt, dass Sie aussehen wie Rudi Völler?“; ab da „unser Rudi Völler von eben“ (2:57:03). Plant Wellnessbereich mit Whirlpools/Dampfbad im Hirsch; ärgert sich über Booking-Bewertung „schlechte Möbel“ („die Schränke sind unbezahlbar“) [Privatperson, nur Fakt].
+- [Idee] NPC-Typ „Pensionswirt, der aussieht wie ein berühmter Fußballer“ (mit Parodiename) und Eis-Schlitten als Weltobjekt.
+- [Gag] 2:53:24 – „Ich werde auch nicht anfangen zu randalieren im Hotelzimmer, was ich normalerweise immer mache.“
+- [Fakt] 2:53:46 – Bahnhofsgebäude wird renoviert (Bäcker, Kiosk geplant), Bahnhofsgaststätte seit 5 Jahren zu; ICEs „brettern durch, halten aber nicht“; Adam: „Ich bin auch so ein ganz Vielfahrer“ (Bahn).
+- [Fakt] 2:55:31 – Kirchweih im August; Adam: bei ihm heißt es Fasching, „aber da feiert es auch gar keiner … also nicht in Frankfurt“; „in Norddeutschland habe ich sehr lange gelebt“ (Satz abgebrochen).
+- [Fakt] 2:56:19 – Jasmin (vom Anfang) lädt per Chat ein: kalte Limo, ihre Mutter will die Spiele spielen – „hat ja sonst keiner mit mir gespielt hier in Emskirchen“.
+- [Fakt] 2:56:36 – Wetter: Chat warnt „nur noch 10 Minuten, bis es wettermäßig eskaliert“; „das habe ich die letzten Wochen, jede Woche miterlebt“; 3:05:54 „Ich glaube, ich bin ein bisschen verflucht … Irgendwas mag mich hier nicht“ – trotzdem „heute dreieinhalb Stunden Glück“ (3:11:11). Running Gag: Unwetter-Fluch bei Adams Streams.
+- [Mechanik] 2:57:14 – Stand Städteauktion: Wixhausen bei Darmstadt gegen „Landshuter Hochzeit (Tribünenfest)“ – „Ich habe keine Ahnung, was das für ein Ort oder Fest ist“; Sylt und Büsum auch dabei; Kleinspenden u. a. „Dr. Angela Merkel 3,76 €“ (Chat-Nickname) – „kleine Klackerbeträge … den Rest runde ich großzügig auf“.
+- [Fakt] 2:57:35 – GPS-Tracker für die Homepage („Wegen niedrigen Batteriestands pausiert“ – „Ich hab dir doch gesagt, du sollst trotzdem laufen. Du Kartenmongo.“); Live-Karte auf SkylineTV.live.
+- [Fakt] 2:58:09 – „Twitter-Foto … ach nee, das ist nicht des Twitters würdig, das kommt auf Instagram, da mache ich jede kleine Scheiße rein.“
+- [Mechanik] 2:58:39 – Spendenerklärung: Spende auf skylinetv.live finanziert den Stream (Equipment noch nicht abbezahlt) und gibt Stimmrecht für die nächste Stadt; „Ich ziehe das jeden Donnerstag durch.“
+- [Mechanik] 3:08:49 – Auktionsregel genau: nach 21 Uhr endet die Bietphase, sobald 5 Minuten lang kein Gebot eingeht; jedes Gebot verlängert; Abstimmung endete hier um 21:23 Uhr. Adam hat die „wahnsinnig gute mobile Seite“ selbst programmiert.
+- [Gag] 2:59:37 – Falls Jasmin Datenvolumen verliert: „dann schicke ich dir eine SMS mit dem Codewort GIGA-DEPOT und dann bekommst du durch einen Cheat bis zu 5 GB freigeschaltet.“
+- [Idee] Cheatcode „GIGA-DEPOT“ als Easter Egg (Extra-Datenvolumen/Empfang im Spiel).
+- [Fakt] 2:59:52 – „Jedes zweite Mal, wenn mich ein Guide abholen will, ist das fehlgeschlagen.“
+- [Fakt] 3:00:05 – Mobilfunk-Rant: Mehrere Provider nötig; in Emskirchen geht nur Telekom-LTE („ich habe bei euch im Herzen auch T-Mobile … falls T-Mobile zuguckt: Sponsoring-Vertrag“), Vodafone „nicht mehr mein Platz 1 … hättet ihr einen LTE-Mast aufstellen sollen, ihr wisst doch eine Woche vorher, wenn ich komme“; O2-Prepaid-Karte kam am Streamtag, Aktivierung per Postident scheiterte – „So eine Frechheit.“ [echte Marken, kein Gag – als Parodie-Netzanbieter denkbar]
+- [Idee] Drei Parodie-Mobilfunkanbieter mit Funklöchern als Spielmechanik (Empfang pro Region, Adam wechselt SIM).
+- [Gag] 3:01:16 – Passant sagt „cool“ in die Kamera und schließt dann seine Tür ab – „als wenn ich hinterherkomme und sage: zu spät, Bro.“
+- [Gag] 3:01:50 – „Ich fühl mich so, als hätte ich 5 Kilogramm Ofenkäse gegessen.“
+- [Mechanik] 3:01:53 – Chat-Abstimmung „links oder rechts?“ an einer Stelle, wo es nur rechts geht: „Die Diktatur jetzt im Chat. Ich sag euch zwei Antwortoptionen, die identisch sind, und ihr dürft eine aussuchen.“ – „Der exklusive Stream. Kommunistisch. Und jetzt auch mit Licht.“
+- [Idee] Navi-Durchsage „Links oder rechts? Es geht nur rechts.“ als Gag-Kreuzung.
+- [Fakt] 3:02:16 – Bitrate/Datenvolumen heruntergedreht, HD stockte; Flyer „offizieller Live-in-Emskirchen-Flyer“.
+- [Gag] 3:03:43 – Nacherzählung: Jasmin „sagte: nee, geh links mit mir, ich bring dich um“ (Hörfehler/Witz, gemeint „bring dich hin“) – „zum legendären Emskirchener Marktplatz“.
+- [Person] 3:04:25 – Jasmins Mutter: Heilpädagogin und „Spieletante“; Garten/Terrasse; Katzen; empfiehlt Milchautomat in Wilhermsdorf/„Wölkersdorf“ an der B8 (Kuhmilch frisch vom Hof, 1 € pro Flasche). Adam: „ich lasse mich immer verunsichern durch die Berichte, dass man als Erwachsener aufhören sollte, Milch zu trinken“; „ich würde einen Schluck probieren. Nur mein Schluck ist sehr groß.“ Milch im traditionellen Glas, „Milchcocktail“ [Privatpersonen, nur Fakt].
+- [Ort] 3:07:15 – Milchautomat/Milchtankstelle als Ort (Richtung B8).
+- [Idee] Weltobjekt Milchautomat („frisch von der Kuh, 1 Euro“).
+- [Gag] 3:06:05 – Instagram: „Ich mache manchmal Fotos von Burgern, selbst wenn ich die nicht esse, und dann kommen Veganer und liken das nur, weil ich Hashtag vegan benutzt habe.“ Typische Chatfrage: „Hast du Instagram?“
+- [Fakt] 3:08:20 – Regie „CF“ (Whisper „Z.F.“) antwortet live „Natürlich“.
+- [Fakt] 3:08:25 – Buxtehude-Rückblick: wegen des Namens hingeschickt (wie Wixhausen jetzt); dort war „Vivi“ dabei, Flethball über einen Wasserkanal gespielt, Vivi sammelte Bälle aus dem Wasser („ist nicht reingefallen“); dort Frisbee-Spiel und Holzschilder gekauft „vor drei Streams“; „Buxtehude-Ball“ lebt noch (3:14:58, zuhause gelassen).
+- [Mechanik] 3:09:59 – Kiel-Quiz: Ein Zuschauer hat ein Quiz für Kiel gebastelt („Chris – Schmerzensgeld für blutigen Finger wegen Kiel-Quizfragen“), Kiel-Stream fiel wegen Unwetter aus, Adam spielt das Quiz nun über mehrere Folgen; „es gibt was zu gewinnen, aber Sie können nichts verlieren“.
+- [Fakt] 3:10:06 – „Meine Mama kommt aus dem Osten, nicht aus Kiel.“
+- [Fakt] 3:12:04 – Kameramann heute Jürgen aus Nürnberg; Adam: „Ich wohne in Frankfurt, ursprünglich bin ich aber Norddeutscher.“
+- [Mechanik] 3:14:20 – Gastgeschenk-Ritual: „Das ist mein Geschenk, immer an jeden sehr lieben Gastgeber: Da kriegt jeder ein Knicklicht.“ (eigentlich Angel-Knicklichter)
+- [Idee] Knicklicht als Gastgeschenk-Item im Spiel.
+- [Fakt] 3:15:20 – „Ich rede ja zwischendurch immer mit meiner Regie, nicht wundern, das sieht immer sehr komisch aus.“
+
+### Teil 5 (3:15:30–4:04:21)
+- [Mechanik] 3:15:44 – Gebote laufen weiter, u. a. 5 € für Wuppertal (anonym, „mit schönen Grüßen aus Wuppertal“); Adam: „kommt im August nach Wuppertal“ (Jasmins Stiefvater/Opa wohnt in Wuppertal und gibt später Geld).
+- [Gag] 3:16:39 – „Ich habe eine wunderbare Uhr, die geht super richtig – zweimal am Tag ist die punktgenau.“
+- [Mechanik] 3:16:57 – Kiel-Quiz von Chris (versiegelte Umschläge „Antwort zu Frage 4“, „Schätzfrage“, „Antwort-Prämie“) wird am Gartentisch mit Jasmins Mutter gespielt: Frage 4 – Anteil der Kieler über 80 Jahre (Antwort ca. 5 %, exakt 4,98 %); Schätzfrage Geburten Kiel Q1 2017 (630); Gewinn 10 € geht an die Mutter („Sie können keine 10 Euro verlieren, das ist das Mindeste als Wiedergutmachung für diese schöne Milch“). Adam nimmt fürs Schätzen den „Knopf im Ohr“ raus, „sonst könnte jemand sagen, ich cheate“ – „Oh, das klingt jetzt alles so klar, wenn man das Ohr erst mal raus nimmt.“ Umschläge unsortiert: „Ich entschuldige mich für diese Unordnung … nächstes Mal habe ich es sortiert.“
+- [Idee] Quiz-Umschläge als Rubrik (Fakten-Quiz über die angefahrene Stadt, Gewinn 10 €).
+- [Fakt] 3:17:22 – Flyer: „kostet bei der Druckerei nichts“, Adam hat noch viele übrig.
+- [Gag] 3:22:24 – Kirschen bei der Familie: „Ich finde es sehr ungewöhnlich, bei einer Familie zu sitzen, bei denen die Kirschen noch alle da sind“ – Adams Mutter „schreddert sie richtig“, nimmt die nächste, während sie den Kern ausspuckt; „Ich mache bei meiner Mutter nächstes Mal auch so: Ich fülle sie einfach mit Abendbrot ab.“ (Fakt: Adam bringt teure Kirschen als Besuchsgeschenk zur Mutter)
+- [Fakt] 3:23:40 – Datenvolumen teuer in Deutschland: „Ich überlege, irgendwann mal einfach ins Ausland zu fahren, weil das Internet da günstiger ist.“
+- [Fakt] 3:23:57 – Wer steckt hinter der Produktion? „Ich selbst … habe dann irgendwann zu einem Kameramann gesagt: halt mal kurz vier Stunden – und seitdem mache ich das jeden Donnerstag“; keine Firma, nur Gewerbeschein; Vorbereitung: Empfangstest vor Ort eine Woche vorher, Orte recherchieren, mit Gaststätten vorher reden.
+- [Fakt] 3:24:53 – Vor zwei Wochen „in Hannover gestrandet wegen der Bahn“, alles für Kiel vorbereitet – Kiel fiel aus. „Man landet am Ende des Tages irgendwo bei fremden Leuten zu Hause, kriegt Kirschen und Milch serviert, und dann denkt man sich: dafür mache ich das.“
+- [Fakt] 3:26:19 – Powerbank „hat mir Bittersfield geschickt, indirekt“ (Zuschauer-/Spendername, Hörfehler möglich).
+- [Fakt] 3:26:22 – Straßenlaterne geht an; Gespräch über geplanten Zebrastreifen am Fitnessstudio (Bezug zur Ampel-Debatte vom Anfang).
+- [Fakt] 3:29:00 – Adam hatte als Kind selbst Frühförderung/Sprachförderung (eine ältere Frau übte mit ihm einen Laut beim Wort „zwei“) – [Fakt über Adam, kein Gag].
+- [Ort] 3:30:30 – Jasmins Familie: Spiele-Regal, Ubongo 3D wird gespielt („analoges Tetris für drei Personen“, Chat), TomTom-Brettspiel („da muss man Routen abfahren“); Jasmin holt eine Lampe und Steckdose raus („Hier wird nicht geklaut, hier dürfen wir den Strom so nehmen“).
+- [Gag] 3:38:12 – Adam scheitert an Ubongo: „Ich konnte gar nicht gewinnen. Unfair, unfair. Ich habe mich selbst ins Unfaire manövriert.“; Chat „Polarstorm“: „räumliches Vorstellungsvermögen 6“ – Adam hält die Teile in die Kamera „wie in Sims 4D … du kannst mit deiner Pfeiltaste navigieren“ – „Polarstorm: irgendwie funktioniert das mit den Pfeiltasten nicht“ – „Ich müsste noch die Treiber installieren.“; „Sie hat gefudelt.“
+- [Fakt] 3:43:04 – Chatter „Lügenlord TK“ verabschiedet sich; Chat: „Stream ist schön besinnlich geworden“, Adam: „dann baue ich alle zehn Minuten einen Äbbala-Gag ein“ (fränkisches Wort von vorhin als Insider: „Etsala/Epsala“).
+- [Fakt] 3:44:19 – Adam mag das Kinderlied „Aramsamsam“ sehr, „immer wieder aufgegriffen in den Streams und auf meinem Kanal“, fragt öfter Leute auf der Straße, ob sie es kennen; Jasmin kennt es aus dem (Waldorf-)Kindergarten. Abschluss: „Speed-Variante, weil es schon regnet“, Chat soll mitsingen/mittippen; Flüsterversion wegen der Nachbarn. (Text nicht zitiert)
+- [Idee] Aramsamsam als wiederkehrendes Adam-Lieblingslied (nur Titel erwähnen, z. B. „Adam summt sein Lieblings-Kinderlied“).
+- [Fakt] 3:46:11 – Adam hatte mit 15 eine Freundin auf der Waldorfschule; ihm habe Werkunterricht gefehlt [privat, nur Fakt].
+- [Fakt] 3:47:14 – Zuschauerzahl ca. 297, „so viel wie noch nie im Stream“ (vorher wurden 345 genannt – Widerspruch im Transkript); Ende ca. „300 Party People im Chat“.
+- [Fakt] 3:47:43 – „Ich werde regelmäßig von meiner Regie zusammengeschissen, dass ich den Text falsch singe.“
+- [Mechanik] 3:49:56 – Abstimmungsende: Gewinner „Landshuter Hochzeit (Tribünenfest)“ – Adam: „keine Ahnung, wo das ist“ (Familie: historisches Festspiel, Adam vermutet „bei Stuttgart“, tatsächlich Landshut/Bayern); nächster Donnerstag 18 Uhr live; Anfrage stellt er „heute Abend noch im Casanova-Zimmer“; ausschlaggebende 5 € von „Scarod“; Spender-Nicknames „Detlef 2“, „Papst Holger“, „Holger K. Superstar“.
+- [Person] 3:51:15 – Jasmins Opa (aus Wuppertal) spendet live in bar unter Pseudonym „Opa Asterix“ („jeder spendet immer unter einem Pseudonym … King Motherfucker oder sowas Jugendliches“); Wechselgeld-Chaos mit dem Portemonnaie des Kameramanns am Schluss (4:02:24).
+- [Gag] 3:51:50 – Gespräch über gerolltes R: Franken rollen auf der Zunge, Adam „rollt sein R hinten im Hals“.
+- [Gag] 3:52:23 – „Doppelgitter“ (kleines Gitter unter großem Gitter am Tisch) → Adam: „Doppelpiece an das Doppelgitter … Doppelpiece überhaupt an alle Zuschauer“.
+- [Gag] 3:53:07 – „Kennen Sie dieses Lü-Lü-Lü-Lü?“ (Chat-Meme seit Streamstart, 0:00:39 „sangen sich Lü, Lü, Lü“) – niemand kennt es.
+- [Fakt] 3:53:45 – Chat-Liedwünsche (Titanic-Song, Mike-Krüger-Lied); Adam „liebt Titanic“ und ist mit einem Comedian einer Meinung über den Film [nur Fakt].
+- [Gag] 3:56:43 – Live-Anruf von Jasmins Stiefvater Markus (WhatsApp, schaut aus der Reha in Bad Rodach zu) – Adam: „Markus, zu welchem Thema hast du angerufen heute? – Ach so, Moment, falsche Sendung, sorry.“ (Call-in-Parodie) [Reha = Gesundheit Dritter, kein Gag].
+- [Fakt] 3:59:27 – Abozahl: „Ich versuche seit ungefähr acht Monaten 300 Abonnenten aufzubauen. Jetzt bin ich bei irgendwie 1200“ – „das wären 0,08 % mehr … es geht nur darum, dass die Zahl gut aussieht, weil ich immer bei meinen Freunden prahle.“
+- [Fakt] 4:00:19 – Unwetter setzt pünktlich zum Ende ein: „Ich sag es jede Woche, ich weiß, aber jetzt schüttet's mal wieder.“
+- [Person] 4:00:28 – Abspann/Credits: „CF in der Regie, der mal wieder aus Hamburg das Sprachstudio bedient hat und mir den Chat zusammengefasst hat“ und meldet, „wenn der Stream am Abkacken war“; „Jürgen an der Kamera“; „Johannes Lemmen, der die Highlights spricht“ (Wochenend-Kurzfassung) plus komplette Aufzeichnung mit Teilen des Chats.
+- [Fakt] 4:00:41 – Nächstes Mal drei Provider: „Ich belaste mein Dispo noch mehr, damit ich O2 noch dazuschalten kann.“
+- [Fakt] 4:01:16 – Schlussbotschaft: Wer wegen des „Drachen“ kam, den Altschauerberg nicht sah „und es trotzdem einigermaßen witzig fand, ist genau der richtige Abonnent für diesen Kanal“.
+- [Gag] 4:01:50 – Chat-Schlusswort „Elton, Power, Matt“: „Danke an die Familie, waren alle sehr nett und gastfreundlich.“
+- [Gag] 4:02:12 – „Ich war da schon tausendmal und fahre morgen hin, um Empfangstest zu machen … Bei Menschenmassen mit LTE, das funktioniert immer gut.“ (ironisch); „Ich denke auch jedes Mal, dass da irgendwelche Leute heiraten.“
+- [Gag] 4:03:07 – „Bonus-Content“ (Wechselgeld-Szene nach dem Abschied).
+- [Gag] 4:03:55 – Verabschiedung: „Gute Nacht … und meddle on, Doppelpiece und out.“ (Catchphrase-Kandidat „Doppelpiece und out“)
+- [Idee] Verabschiedungs-Durchsage „Doppelpiece und out“ / „Wir bleiben in Kontakt“ am Streamende.
+
+FERTIG: 1 Video gelesen

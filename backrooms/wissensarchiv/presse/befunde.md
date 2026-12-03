@@ -1311,3 +1311,16 @@ Geprüft: nein (nur laut Pressespiegel)
 Quelle: keine URL; zitiert von TMZ und Primera Hora
 Geprüft: nein (TMZ-Abruf bestätigt, dass TMZ sich auf People beruft)
 - [Fakt] [kein Gag] Wird als US-Quelle zitiert; der Artikel selbst liegt nicht vor.
+
+## StreamRecorder: Profiltext „The Travel Streamer Who Pioneered IRL Content Before Anyone Else“ (Datum unbekannt, vor Okt. 2026)
+Quelle: StreamRecorder-Profilseite zu skylinetvlive (Text von Michael am 01.12.2026 in den Projekt-Chat kopiert; Link nicht geprüft). Die Seite hat keine Videos, nur diesen englischen Profiltext. Er ist im Präsens geschrieben, entstand also vor Adams Tod. Die Zahlen sind nicht datiert.
+Kurzinhalt: Porträt von Adam als IRL-Pionier, mit Kanalzahlen, Geschäftsmodell und Lebenslauf.
+- [Fakt] Er streamt seit 2013 seine Reisen. Der Text nennt ihn „wohl den Erfinder des IRL-Streamings in Europa“ (Wertung des Portals).
+- [Fakt] Das Format SkylineTV LIVE läuft laut Text seit 2017 auf Twitch, mit nur gelegentlichen Pausen. Wöchentlich geht es an einen anderen Ort, von deutschen Innenstädten bis zu Zielen im Ausland. Kein Widerspruch zu den YouTube-Aufzeichnungen von 2017/18: Laut Michael (01.12.2026) streamte Adam früher parallel auf YouTube und Twitch. Belegt in den Transkripten: Am 25.03.2017 fragte der Chat noch, warum er nicht zusätzlich auf Twitch streamt (LGfQ7_gUVdw, 1:17:18). Am 01.05.2018 lief der Stream parallel, Adam nennt die Zuschauerzahlen getrennt, etwa 176 bei YouTube und 53 bei Twitch (RaxZ46YXOaU, 1:44:15). Am 24.10.2018 sagt er „Ihr seid nur auf YouTube und auf Twitch“ (IiaUppeq5as, 11:20).
+- [Fakt] Kanalzahlen laut Text: über 256.000 Follower, im Schnitt rund 2.200 Zuschauer pro Stream, Spitzen über 6.000.
+- [Fakt] Er ist Twitch-Partner und produziert aufwendige IRL-Inhalte für andere große Streamer (genannt werden MontanaBlack, Trymacs und Knossi; im Spiel nur unter Parodienamen).
+- [Fakt] In einem Stream im Januar 2024 sagte er laut Text, seine eigenen Streams seien der profitabelste Teil seines Geschäfts. Den Mix mit Produktionen für andere behalte er trotzdem, damit er nicht abhebe und weil es nicht immer ums Geld gehe.
+- [Ort] Er wuchs in Schleswig-Holstein auf und lebt in Frankfurt am Main.
+- [Fakt] [kein Gag] Er wuchs bei den Zeugen Jehovas auf, feierte als Kind weder Geburtstag noch Weihnachten und trat mit 14 (Religionsmündigkeit) aus. Religion: kein Gag-Material.
+- [Fakt] [kein Gag] 2022 wurde er laut Text für 14 Tage auf Twitch gesperrt. Grund nicht genannt.
+- [Fakt] Seine Inhalte laufen auf mehreren Plattformen: live auf Twitch, Highlights auf YouTube, Clips in sozialen Medien.

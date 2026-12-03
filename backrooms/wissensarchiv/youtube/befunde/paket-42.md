@@ -1,0 +1,283 @@
+# Befunde Paket 42
+
+## LIVE-Aufzeichnung | Buxtehude mit Vivi | 15.6.17 (xiTq20NvYaM, 2017-06-18 hochgeladen, Stream vom 15.06.2017, Livestream-Aufzeichnung, 4:49:26)
+https://youtu.be/xiTq20NvYaM
+Kurzinhalt: Donnerstags-Stadtstream in Buxtehude (per Zuschauer-Gebot gewählt). Adam kauft nach Ladenschluss in einem großen Spielwarenladen am Bahnhof für ca. 95 Euro Spielzeug ein, interviewt einen 81-jährigen Bewohner eines Seniorenwohnstifts, während ein Gewitter aufzieht; danach stößt Vivi (aus Hamburg) dazu und begleitet den restlichen Abend.
+
+### Teil 1 (0:00:00 – 1:45:00)
+- [Gag] 0:00:00 – Begrüßung: „Hey Party People! Willkommen um 18 Uhr pünktlich wie immer hier aus Buxtehude.“ Adam vermutet, die Leute hätten Buxtehude nur gewählt, weil sie den Namen lustig finden (0:00:04, nochmal 0:31:02).
+- [Person] 0:00:08 – Team-Ansage: „An der Kamera heute wieder Chris, unser MG Chris. Im Sprachstudio heute wieder CF.“ (Sprachstudio = CF, also Guide CF liest den Chat vor; Kameramann Chris).
+- [Fakt] 0:00:13 – Adam stellt sich vor als „Adam Wolke“ (Whisper-Schreibung; später 1:27:33 „ich bin der Herr Wolke“).
+- [Ort] 0:00:13–0:22:00 – Spielwarenladen in Buxtehude direkt am Bahnhof („Spiel und Sport“/„Sport und Spaß“, Adam kennt den Namen nicht sicher), schließt eigentlich um 18 Uhr, extra für den Stream länger offen; Kundschaft kommt aus Cuxhaven und Lüneburg; mit Schaufenster, in das man hineingehen kann (0:16:07, „spielen dann Schaufensterpuppe“).
+- [Gag] 0:02:06 – Modellbahn-Abteilung: „FKK-Figürchen“ für 99 Cent, „Das gibt auch Nackige.“
+- [Fakt] 0:02:47 – Adam: „Wahrscheinlich Frührente, darauf tendiere ich.“ – will dann wiederkommen und Modellbahn kaufen.
+- [Gag] 0:03:56 – Adam würde nur erste Klasse kaufen: Modellzug komplett aus 1.-Klasse-Wagen, „DB First Class einfach“, auch „Metronom erste Klasse“. Wiederholt beim Abschied 0:21:45: „IC 1. Klasse als Märklin H0-Modell“.
+- [Mechanik] 0:05:10 – Chat-Vorschläge zum Einkauf werden über das Sprachstudio durchgesagt („ich bekomme es dann durchgesagt von dem Sprachstudio“). Adam: „Ich weiß manchmal die Ideen des Chats nicht ganz einzuordnen.“ (0:14:00)
+- [Gag] 0:06:16 – „Sachen, die man sprengen kann, um auf Wasted Time Factory einzugehen“ (Chat-User); 0:07:28 „gesprengt haben wir das letzte Mal schon“ (Anspielung auf frühere Sprengaktion).
+- [Gag] 0:08:13 – Chat will, dass Adam Tauchflossen kauft („Ich glaube, die wollen, dass ich da sehr seltsam durch die Gegend laufe“); Schuhgröße-Verwirrung 42/43, später „eigentlich habe ich 44, um es nochmal klarzustellen“ (0:11:05). Flossen zu teuer (44,46 €), nicht gekauft.
+- [Gag] 0:09:12 – Ringtennis-Running-Gag: Adam fragt „Haben Sie Ring-Tennis-Equipment?“ – Verkäuferin muss erst überlegen, was das ist. Adam: hatte einen Ultimate-Frisbee-Verein in Buxtehude angefragt, „aber die haben nicht geantwortet“.
+- [Fakt] 0:09:47 – Gekauft: Catch-Scheibe mit Ball (Trampolin-Frisbee) für 28 € („Das werde ich dann privat benutzen müssen“), Tick-Tack-Boom Party Edition (29,99 €), Twister, Holz-Verkehrsschilder, Fingerfarbe (15 €), Kreidebombe (4 €), Kescher/Fangnetz (4 €), Tischtennisschläger (5 €), Anti-Stress-Ball, Magic-Karten „Rebellion“ (3,99 €), Seifenblasen-Pistolen rot und gelb. Gesamt 94 bzw. 95,22 € (0:19:47–0:20:00).
+- [Gag] 0:09:53 – „Ich bin nämlich in Shoppinglaune.“
+- [Gag] 0:11:56 – Verkäuferin über Kollegin an der Leiter, Adam/jemand: „Ich bin 2,10 Meter und habe Schuhgröße 48.“ (unklar wer; sinngemäß Witz).
+- [Fakt] 0:12:20 – Fidget-Spinner-Hype 2017: Laden bestätigt, verkauft sich gut, 7,99–11,99 €; Adam wundert sich, dass der Chat noch keinen Fidget Spinner verlangt hat (0:07:06). Nicht gekauft.
+- [Gag] 0:13:25 – Chat: „Magic-Dinger machen ohne das Basisset gar keinen Sinn“ – Adam kauft trotzdem; beim Abschied: „Oder Catcher oder Magic-Karten ohne Basisset. Haben Sie alles da.“ (0:21:52)
+- [Idee] 0:15:25 – Holz-Verkehrsschilder: Adam will Leute damit darauf hinweisen, „dass sie zum Beispiel im Parkverbot stehen“ / „den Verkehr regulieren“. (Spiel: Weltobjekt/Item „Holz-Verkehrsschild“ für Mini Adam.)
+- [Gag] 0:20:17 – Quittung „Spielzeug für den Stream“, „weil das ist ja harte Arbeit, das heißt ich kann es eigentlich versteuern“.
+- [Gag] 0:21:59 – „Ich komme wieder und dann werde ich jeden Tag für Umsatz sorgen.“ / Adam will Tick-Tack-Boom „jeden Tag spielen, damit sich das finanziell gelohnt hat“ (0:22:21).
+- [Fakt] 0:22:46 – Spielzeugladen „war mal so ein Kindheitstraum, dass ich da jetzt nochmal reinkomme“.
+- [Fakt] 0:21:36 – Adam hat heute ein Hotelzimmer in Buxtehude („das habe ich nicht immer“).
+- [Fakt] 0:23:18 – 15.06.2017 = Fronleichnam: Feiertag in Hessen (Adam wohnt in Frankfurt), nicht in Niedersachsen. Adam kam mit dem Zug; im Bordbistro wurde erst nach Verlassen Hessens bedient („Da fühle ich mich ein bisschen wie in den USA“). Chat-Frage: welche Stadt liegt in zwei Bundesländern?
+- [Gag] 0:23:30 – Adams Regenschirm: „Das ist Bambus, das ist stabil, das ist Markenware.“ Hat drei Regenschirme gekauft (0:24:19).
+- [Fakt] 0:24:31 – Gewitter angesagt ab 20 Uhr: „jedes Mal quittiert das in Norddeutschland sofort das Wetter“; kennt das aus Schleswig-Holstein (Adam ist gebürtiger Norddeutscher, s. 1:25:53).
+- [Gag] 0:24:48 – „Na, Party People. Und wie geht es euch so?“
+- [Mechanik] 0:25:02 – Spende 25 € von „Dr. Heinrich Faust“: „Glückwunsch zum Doktortitel. Ich begrüße es stets, Akademiker hier in dem Livestream zu haben.“
+- [Mechanik] 0:25:49 – 5 € für „Bad Kreuznach mit Katrin und Patrick“ (Guides, die schon in Darmstadt dabei waren). Städteauktion auf der Homepage skyline.tv: Wunschstadt bieten, Gebote werden summiert; Wünsche (z. B. Guides) in Klammern angeben.
+- [Mechanik] 1:43:41 – Auktion läuft bis 21 Uhr. Stand: 1. Kiel (Kieler Woche nächsten Donnerstag), 2. Bamberg, 3. Siegen, 4. Bad Kreuznach. Deutschland frei wählbar, Ausland (Österreich, Schweiz) mit Mindestsumme.
+- [Gag] 1:44:16 – Kieler Woche: „Sehr viele Buden. Manchmal vielleicht auch die falsche Bude. Manchmal aber auch eine sehr kulinarisch interessante Bude.“ (Falsche-Bude-Running-Gag)
+- [Person] 1:45:00 – „Unser Security-Mann steht aus Hamburg wieder bereit.“ (Chat: auf der Kieler Woche „bestimmt nur Asis“.)
+- [Gag] 1:45:04 – Neuer Running Gag „Werken/Tetris“: Vivi hatte in Hamburg eine absurde Frage in die Runde gestellt (Whisper: „Werken Tetris“); Adam: „seitdem habe ich es zweimal als Running Gag benutzt. Weil ich finde die Frage absurd, aber ich werde sie gleich damit konfrontieren.“ Vgl. 0:16:57 Ladenmitarbeiterin „Tetris spielen können wir gut“ und 1:35:22 Adam fragt „Kennt jemand Tetris?“, Vivi: „Ja, ich kenne Tetris.“
+- [Ort] 0:26:53 – Seniorenresidenz/Wohnstift in Buxtehude nahe Bahnhofstraße/„Gänzlerweg“ (Whisper); Adam hatte am Vortag angefragt, ob ein Bewohner Lust auf ein Gespräch hat. Interview wegen Regen unter einem Vordach auf einer Bank.
+- [Gag] 0:27:12 – „Ihr bleibt gerade auch bei der Bank, dann seht ihr nicht, welche Klingel ich drücke.“ / „Die Tropfenzahl wächst exponentiell.“
+- [Fakt] 0:27:51 – Adam wollte zu Beginn eigentlich „mit einem herzlichen Moin Moin“ begrüßen (norddeutsche Gegend).
+- [Person] 0:28:00–1:43:00 – Herr D. (Whisper: „Danisch“, Vorname Helmut), 81, Bewohner des Wohnstifts, gelernter Konditor (Lehre 1951/52 in Buxtehude in einem Konzertcafé an der Langen Straße), später Gruppenleiter bei einer Krankenkasse in Hamburg, Marathonläufer (erster Marathon mit 50 in Hamburg), fährt 20–25 km Rad, Nordic Walking 8–10 km, Bergwanderung 42 km mit 1600 Höhenmetern mit über 65. [kein Gag] Private Details (Ehefrau auf Pflegestation, verstorbene Tochter, Krankheiten, Kriegsverletzung) nur als Fakt, nicht verwenden.
+- [Fakt] 0:29:50 – Lokalgeschichte: Früher lief die B73 Hamburg–Cuxhaven durch die Innenstadt; Bahnschranke durch Tunnel/Unterführung ersetzt; S-Bahn kam erst spät nach Buxtehude (Neugraben, Neuwiedenthal, dann Buxtehude/Stade). Metronom: „Den kennen viele aus dem Süden gar nicht.“ 20 Minuten bis Hamburg-Harburg.
+- [Fakt] 0:31:02 – Buxtehude auf Platt „Buxtehu“; Sprichwort „Buxtehude, wo die Hunde mit dem Schwanz bellen“ (abgeleitet von Kirchenglocken), Dackel.
+- [Person] 0:31:15 – Zwei Chris: „der Spenden-Chris quasi, also der User-Chris, nicht der Kameramann, der ist nämlich auch Chris.“ User-Chris hat einen Freund in Buxtehude und deshalb mitgeboten.
+- [Fakt] 0:33:39 – Früher kein Diskothek, Tanz: Walzer, Foxtrot, Tango; volljährig mit 21.
+- [Fakt] 0:44:00 – Adam: „Ich freue mich eigentlich total, dass ich vital bin und den ganzen Tag am Computer sitzen kann“ – befürchtet, „in zehn, 15 Jahren kommt die Quittung“, geht deshalb öfter raus.
+- [Fakt] 0:54:29 – Adam: „Ich bin totaler Fan auch von langen Beziehungen und von langen Ehen“; hat „Bammel“ vor dem Moment der Trennung durch Tod/Krankheit. (Persönliche Haltung, [kein Gag].)
+- [Fakt] 1:09:37 – Adam: „Ich liebe Bingo.“ Hat Bingo in England bei Southampton gespielt (in den USA verpasst); Senioren dort extrem schnell, verschiedene Levels. Herr D. erzählt vom Spiel „Ombleu“ (Whisper) im Alten Land: Zahlen aus dem Beutel, Glasplättchen, Preise Geflügel, Schinken, Mettwurst.
+- [Idee] 1:09:37 – Bingo als Minispiel/Brunnen-Rubrik („Senioren-Bingo im Schnell-Level“).
+- [Gag] 1:15:00 – Panne: Während Adam mit Vivi telefoniert und aufsteht, kippt die leichte Bank und Herr D. fällt herunter („Ich habe das Gleichgewicht verloren“), unverletzt; Adam: „dann können wir uns vielleicht sogar leicht drüber amüsieren“. Danach: „das ist eine ganz gefährliche Bank eigentlich“ (1:28:17), Adam traut sich nicht aufzustehen, „weil sonst fallen Sie um“ (1:27:08). Kein Spott über die Person verwenden.
+- [Ort] 1:15:26 – Wegbeschreibung für Vivi: Bahnhofstraße entlang bis Woolworth, davor rechts rein; kurios: zwei Straßenschilder, Bahnhofstraße geht bis zu einem Haus, dann beginnt der „Gänzlerweg“.
+- [Gag] 1:16:05 – „So, ich muss mal gerade hier wieder die Regie. Das ist hier immer diese ganze Technik.“
+- [Fakt] 1:20:35 – Adam schickt bewusst echte Briefe: „Und dann bin ich der King und dann bin ich der König, weil kein anderer das macht.“
+- [Fakt] 1:18:54 – Adams Mutter schreibt ihm manchmal SMS, „ich glaube, sie ist noch im Lernprozess“.
+- [Fakt] 1:25:49 – Marktkauf: Adam erinnert sich „als Kind, als Norddeutscher, bei Marktkauf gewesen zu sein“; in Süddeutschland kenne das keiner; „interessantes Logo, gehen wir nachher nochmal vorbei“.
+- [Person] 1:27:20 – Vivi trifft ein (aus Hamburg, mit S-Bahn, Zug verpasst): „Hallo, ich bin der Herr Wolke.“ Vivi verläuft sich in Buxtehude „fünfmal“, kennt Hamburg auswendig.
+- [Gag] 1:28:28 – Bank umstellen: „Vivi weiß ja gar nicht, dass die sehr leicht ist, die Bank. Aber wir tun jetzt so, als wenn sie voll schwer sind.“
+- [Fakt] 1:31:59 – Adam ist in der 90er-Konsolen-Generation aufgewachsen, „Tetris, da konnte ich mich stundenlang mit beschäftigen“, „Mitte 20, Ende 20“; ärgert sich über unfertige Spiele mit Pflicht-Updates („das ist der Skandal“, 1:33:48).
+- [Fakt] 1:39:00 – Adam über Süßigkeiten: „Oh ja, ich wünschte, es gäbe die ganzen Süßigkeiten nicht. Ich bin ein Opfer davon geworden.“ / „Gestern hatte ich so einen Chips-Tag, davor lieber Schoko.“ (Vivi oder Adam) / Tafel Schokolade abends: „bei mir auch, ich sage das dann niemandem.“
+- [Fakt] 1:43:16 – Adam meidet emotionale Gesprächsthemen bewusst: „Ich möchte mich emotional schützen.“ Übergibt kurz an Vivi.
+- [Mechanik] 1:45:23 – Spenden: 5,90 € von „WDN“ (Whisper) „für die Überkarte“, 5 € „für den netten Mann“ (Herrn D.).
+- [Fakt] 1:45:46 – „Die Werbung, die ich gebucht habe, die läuft einfach so durch.“ (Adam schaltet Werbung/Kampagne zum Stream.)
+
+### Teil 2 (1:45:00 – 2:50:00)
+- [Fakt] 1:46:35 – Vivi: wurde selbst als Hausgeburt geboren (vor ca. 20 Jahren), ist also etwa 20.
+- [Gag] 1:48:40 – Adam: „Kleiner Sicherheitshinweis nur, bevor noch ein weiteres Unglück passiert“ – Warnung vor der kippenden Bank, „Ich habe Herrn D. komplett zu Fall gebracht.“
+- [Fakt] 1:50:35 – Adam erklärt dem Senior SkylineTV: „Das ist dann nur im Internet … dann gibt es auch so einen Zusammenschnitt, wo man dann die Höhepunkte sieht … SkylineTV heißt das … bei YouTube.“ Schreibt Kanalnamen auf einen Zettel.
+- [Fakt] 1:51:38 – Adam hat (Entwürfe für) Visitenkarten von verschiedenen Leuten, „aber nicht hier in der Abstimmung“; nimmt stattdessen eine Eintrittskarte: Rückseite = Eintritt für Dagi Bee, für 2,22 € gekauft, für eine Moderation bei einem Netz-Event (Whisper „Netzpräger“); Vivi war dabei. Adam löst sie nicht ein.
+- [Gag] 1:52:20 – Adams Handschrift: „Meine Klaue…“; schreibt „auf meinem behaarten Bein“.
+- [Mechanik] 1:54:19 – Trinkgeld-Ritual: Zuschauer spenden „für den netten Herrn oder für die nette Dame“; Adam händigt dem Senior 5 € bar aus („das ist ja nicht meins“). Vivi: „Dann kaufen wir uns gleich ein Eis davon.“ Später 2:12:34: „wir bekommen immer Geld gesendet, das müssen wir dann dafür ausgeben“.
+- [Gag] 1:54:03 – Adam: „Den Catcher, damit fängt Vivi mich immer.“ Vivi: „Ich bin eine Grinsekatze“ (Spitzname, „war aber kein Kompliment“).
+- [Gag] 1:55:05 – Abschied vom Senior: Adam „Bei meinem nächsten 20-Kilometer-Lauf denke ich an Sie.“ / „Es macht Mut, alt zu werden.“
+- [Fakt] 1:55:37 – Vivi kam zu spät: Handy vergessen, S-Bahn eine Stunde später.
+- [Gag] 1:56:16 – Ratespiel: Vivi soll schätzen, was „dieser ganze Scheiß“ gekostet hat; Adam präsentiert Teil für Teil, Plastiktüte 25 Cent („leider eine Plastiktüte“), Auflösung 95 €. Vivi: „Wirklich? Oha.“
+- [Gag] 1:56:38 – Adam: das teure Catch-Spiel (25 €, „OgoSport“, Whisper „Ogo Sport“) „muss ich jetzt wirklich jedes Jahr 20 Mal spielen, mindestens“; wurde nicht vom Chat bezahlt, sondern von Adam selbst.
+- [Gag] 1:57:05 – Twister: „Aber das brauche ich privat sowieso immer. So auch immer für schöne romantische Abende, ganz praktisch.“
+- [Mechanik] 1:57:20 – Spende 5 € „William der Überkater“ (vgl. 1:45:23 „WDN der Überkarte“ = vermutlich Stammspender „William der Überkater“), „Trinkgeld für uns beide“.
+- [Fakt] 1:58:13 – Vivi hat zu Hause einen „SkylineTV-Schrank“ mit Spiel-Equipment (Seifenblasen) für die Streams.
+- [Gag] 1:58:44 – „Du kannst versuchen, sie [Seifenblasen] mit dem Kescher zu fangen.“ Whisper schreibt den Kescher/Catcher als „Ketchup“.
+- [Gag] 1:59:07 – Chat: „Ich mag es wie Adam…“; Adam: „Die reden sexistische Sachen über mich, wie immer.“
+- [Mechanik] 1:59:17 – Zuschauerzahl: „Wir sind 164 Partypeople“; Ziel 200: „Jeder kann ja mal einen Freund anrufen und sagen, er soll zugucken.“ Adam: anrufen statt schreiben, „dann machst du es viel eher“. 2:09:56: 154 Zuschauer, Kanal 1213 Abonnenten (Juni 2017).
+- [Gag] 1:59:51 – Vivi: „Ich will nicht sagen, aber du läufst gleich gegen den Blumenkübel.“ Adam: „Da drin eine Rückfahrkamera.“
+- [Fakt] 2:00:10 – Adam ist seit 8 Uhr unterwegs, seit Mittag in Buxtehude, hat Orte angefragt, vieles hatte zu.
+- [Fakt] 2:00:22 – Vivi dachte, Buxtehude sei „nur ein erfundener Ort“; Adam vermutet, die Wahl sei „von einigen eine Verarschung“ gewesen.
+- [Ort] 2:01:00 – Buxtehude „Märchenstadt“: Märchen vom Hasen und Igel spielt dort, überall Igel-Statuen vor Läden, „Igel-und-Hase-Denkmal“. Chat: „Tante Trude aus Buxtehude“ (Film der 70er mit Rudi Carrell).
+- [Person] 2:01:46 – Vivi: Schauspielschülerin in Hamburg, ursprünglich aus Saarbrücken (2:37:03 „Vivi aus Hamburg, ehemals Saarbrücken“), hat kleine Schwester, eigenen YouTube-Kanal mit Canon-Legria-Kamera („sieht aus wie ein Fernrohr“), filmt „das große Making-of“ (2:06:37).
+- [Gag] 2:02:00 – „Wir können gerne wieder The Floor is Lava spielen.“ (Floor is Lava = Spiel mit Vivi aus früheren Streams; 2:20:23 „Und der Boden ist Lava“, 2:35:43).
+- [Fakt] 2:02:15 – Adam tut bei seinem Neffen so, als lese er aus einem Buch vor, erfindet aber alles, mit prominenten Namen; Neffe merkt langsam, „dass das alles nur eine Rieseninszenierung ist“.
+- [Gag] 2:02:54 – „Donnerstagabend in Buxtehude, das muss man mal erlebt haben.“ / „Ich bin mir sicher, in der Altstadt geht der Punk ab.“
+- [Mechanik] 2:03:00 – Adam schreibt nach jeder Auktion nur die Leute an, die für die Gewinnerstadt geboten haben, und bedankt sich. User-Chris hat ihm auch eine „Holy-Kanone“ (Whisper; evtl. Holi-Pulver-Kanone) geschickt.
+- [Gag] 2:03:36 – Twister: „Führt wahrscheinlich zu Verrenkungen ersten Grades, aber YOLO.“
+- [Fakt] 2:03:52 – Vivi ist McDonald’s-Gegnerin und hasst Salat (Vivi, nicht Adam).
+- [Gag] 2:04:12 – Rot über die Ampel: Adam vergleicht mit „Harold & Kumar“ – leere Straße, man geht bei Rot, plötzlich kommt ein Streifenwagen.
+- [Mechanik] 2:04:38 – 10 € für Siegen. Vivi: „Weil es Siegen muss.“ Adam: „Das musste irgendwann mal siegen.“
+- [Gag] 2:05:28 – Chat fragt, ob es Tradition in Buxtehude ist, donnerstagabends mit einem Kescher herumzulaufen; Adam: „In Buxtehude sind tatsächlich diese Kescher erfunden worden … deswegen trägt man die jeden Donnerstagabend durch den Park.“ (Idee: Kescher als Mini-Adam-Item.)
+- [Ort] 2:05:57 – Fleth (kleiner Kanal) in der Buxtehuder Altstadt; Kanu-Basketball-Körbe auf dem Wasser; Telefonzellen („Die haben hier noch Telefonzellen. Wir sind hier am richtigen Ort.“); ZOB; Budnikowsky (Whisper „Bonikowski“, „typisch norddeutsche Drogerie, zieht jetzt auch nach Berlin“).
+- [Gag] 2:07:03 – Making-of-Perspektive: „Exklusive Perspektive. Dafür zahlt ihr jeden Monat 40 Euro an Premiere.“
+- [Mechanik] 2:08:37 – 20 € für Sylt: „Da ruft Vivi gleich mal in Sylt an und sagt Bescheid, dass wir vorbeikommen.“ Vivi hängt in einer Telefonzelle den Hörer ein („wie früher“).
+- [Person] 2:09:14 – Passant aus dem Eiscafé (Sohn des Inhabers, wohnt in Hamburg, macht Webentwicklung, Freund vorhanden): erklärt Girlanden = „Buxtehude-Farben“, im Sommer aufgehängt; Club „Garage“ hat zu; Shisha-Bar jeden Abend voll; Restaurant „Amadeus“. Adam fragt ihn: „Bist du Single?“ – „Das sind immer so die Standardfragen“ (Chat-Ritual). Chat „ging ab“, als er seinen Freund erwähnte (2:14:27). [kein Gag: Privatperson]
+- [Gag] 2:09:15 – Erklärung an Passanten: „Wir machen Livestream jeden Donnerstagabend. Wir ziehen durch die Gegend und erkunden die Stadt … die Leute stimmen dann ab, wo es hingeht.“ Passant: „Erkundet ihr jedes Mal Buxtehude?“ – „Nee, zum Glück nicht.“
+- [Gag] 2:10:19 – Twister am See bei Regen: „Das ist leider jeden Donnerstag … Das Wetter.“
+- [Gag] 2:11:23 – Clubname „Freudenhaus“ in Frankfurt, „ist da was anderes“.
+- [Fakt] 2:11:46 – Vivi: „Buxtehude“ sagt man in anderen Städten für „am Arsch der Welt“.
+- [Mechanik] 2:13:21 – Chat fragt nach „scharfer Currywurst“ (Running-Wunsch?) – gibt es in Harburg; Adam bleibt wegen Hotelzimmer in Buxtehude.
+- [Gag] 2:14:12 – „SkylineTV, also so wie die Skyline.“ Vivi: „Ist nicht meiner, ich gehöre da gar nicht dazu.“ Adam: „Naja, ein bisschen.“
+- [Mechanik] 2:14:40 – 20 € für Kiel; 10 € von „Meister Proper“ „dafür, dass ich in die Shisha-Bar renne“ (Spenden-Aufgabe).
+- [Gag] 2:15:19 – „In Buxtehude, da kann man seinen Rucksack auch einfach mal auf den Boden stellen.“ / „Das ist ein super Ort, um Sachen einfach willkürlich mitten in der Fußgängerzone abzustellen. Das geht auch nur in Buxtehude.“ (2:15:48) / „Ich hab irgendwie das Gefühl, in Buxtehude klaut keiner.“ (2:21:25)
+- [Gag] 2:16:08 – Catch-Spiel in der Fußgängerzone: „wenn ich gleich richtig eskaliere, dann landet das Ding irgendwo im dritten Stock“; Ball landet in der Pfütze; Chat-Patrick: „Für den Scheiß hat Adam 25 Euro ausgegeben.“ (2:18:12) Adam: „Ist das jetzt schon Ringtennis?“ (2:17:18). Chat: „Trendfederball für die Leute, die zu viel Geld haben“ (2:19:22). „Das ist so ein 100-in-1, nur die haben es falsch beschrieben.“ (2:20:50)
+- [Fakt] 2:17:31 – Adam hatte zwei Sportvereine angefragt: Tischtennis (haben am Freitag „Comedy-Tischtennis“-Event, heute nicht da) und Ultimate Frisbee (keine Antwort).
+- [Brunnen] 2:21:32 – BrunnenTV-Aufnahme am „Buxtehuder Bürgerbrunnen“ (Whisper „Burgerbrunnen“, Altstadt/Fußgängerzone): „Ich muss nochmal einen kurzen Take für BrunnenTV machen. Das ist ja mein zweiter YouTube-Kanal, wo die Leute immer leidenschaftlich ein Video hochladen.“ Erklärt Vivi: „Ich mache jedes Mal so eine Aufnahme für BrunnenTV. Kommentiere dann darüber mit so einer komischen Perversostimme und dann lädt das immer eine oder mehrere Leute hoch auf BrunnenTV. Wenn du BrunnenTV eingibst, da kommt nichts außer diese Ausschnitte.“ „Ein paar Abonnenten sind auch schon dabei.“ Vivi glaubt, er verarscht sie.
+- [Brunnen] 2:22:15 – Ansage (Brunnenstimme, sinngemäß): „Heute fünf auf einen Streich … Hier BrunnenTV, fünf schöne Brunnen … euch einen gesegneten Tag.“ (Abschiedsformel „einen gesegneten Tag“ in der Brunnenstimme.) Ein derber Vergleich dazwischen nicht verwenden.
+- [Idee] 2:21:53 – BrunnenTV-Entstehung 2017: Adam nimmt Takes auf, Zuschauer laden sie auf den Kanal „BrunnenTV“ hoch – im Spiel als Lore für Herrn Schönnbrun („mit komischer Stimme kommentiert“), Durchsage „Fünf Brunnen auf einen Streich!“ / „Einen gesegneten Tag!“.
+- [Gag] 2:22:38 – Vivi: „Du kannst es so richtig pervers fragen.“ Adam: „Wenn ich pervers frage, dann sagen sie ja nicht ja.“ – Mädchen lehnen Twister/Filmen ab: „Das war eine direkte Absage.“ / „Dann kann ich mit meinem Charme auch nichts machen.“
+- [Gag] 2:23:07 – Holz-Verkehrsschilder im Einsatz: „hier ist aber Stoppschild zum Beispiel“; Seifenblasen: „Das ist Vorblasen gewähren. Also statt Vorfahrt gewähren.“ (2:23:37) – [Idee] Schild „Vorblasen gewähren“ als Weltobjekt/Gag.
+- [Fakt] 2:23:42 – Chat fragt nach Süßkartoffeln; Adam: „Ich finde Süßkartoffeln lecker.“ Vivi: „Süßkartoffeln sind super.“
+- [Gag] 2:25:52 – Seifenblasen: Vivi „Ich bin halt irgendwie talentierter als du.“ Pustefix-Frage: „Heißt das in Buxtehude anders?“
+- [Gag] 2:26:06 – Adam erzählt das Märchen vom Hasen und Igel als derbe Nacherzählung („Der Hase ist ein ganz schön arroganter Typ“, Igel „macho-mäßig“, „Beim 74. Mal stirbt er aus Erschöpfung“). Vivi: „Ich finde es schade, dass du sie mir erzählt hast.“ Adam: „Aber ich bin nur der Bote.“ Vivi: Bote bei Antigone (macht sie in der Schauspielschule). Adam wusste die Geschichte selbst erst „vorhin im ICE“.
+- [Fakt] 2:28:45 – Adams Hotel liegt am Fleth in der Altstadt, Zimmer „ganz oben, oben links über dem Restaurant-Schriftzug“ (2:31:06), Blick aufs Fleth. Er „nächtigt nicht jedes Mal im Hotel … eigentlich nie“, fährt sonst nachts zurück (2:32:37).
+- [Gag] 2:28:50 – Fan-Begegnungen: in Düsseldorf wurde Adam um 3 Uhr nachts an der S-Bahn von einem Zuschauer begrüßt, der nicht im Chat schreibt („Ich habe dein Livestalking noch ein bisschen angeguckt“).
+- [Fakt] 2:29:31 – Lokalzeitung (Tageblatt) hat auf Adams Anfrage nicht reagiert.
+- [Mechanik] 2:29:56 – 2 € von „Columbo“ für Mettmann.
+- [Fakt] 2:30:13 – Vivi hat alte Telefonate mit Jan Böhmermann (aus dessen Radiozeit) auf ihrem YouTube-Kanal; Böhmermann habe über das Saarland gelästert (2:37:15). [kein Gag: reale Person]
+- [Gag] 2:30:57 – Boot im Fleth mit QR-Code: „Da kannst du gleich mal das Boot einscannen … komplett einscannen.“
+- [Mechanik] 2:31:51 – Auktion endet 21 Uhr: Liste Kiel (Kieler Woche), Greifswald, Sylt, Siegen, Bamberg; Verlängerungsregel: „Wenn kurz vor 21 Uhr noch ein Gebot reinkommt, dann verlängert sich das um 5 Minuten. Quasi immer ab 5 vor, verlängert um 5 Minuten, bis dann kein Gebot mehr eingeht.“ „Alle Beträge kommen dem Stream zugute.“ (2:32:35)
+- [Gag] 2:32:45 – Vivi neckt: „Dein Freund hat Schluss gemacht.“ Adam: „Genau der.“ – „Das heißt, du wirst wieder Single? – Genau. So wie seit fünf Jahren.“
+- [Gag] 2:33:20 – „Ich weiß jetzt nicht, wann die nächste Bude kommt, wo die Leute davor stehen.“ (Bude-Motiv)
+- [Gag] 2:34:20 – Improvisierter Schlager „Steakhouse am Fleet … in Buxtehude“ (eigene Improvisation, kein fremder Songtext).
+- [Gag] 2:34:44 – Vivi klettert ans Fleth und fischt mit dem Kescher; „Ich habe in meinem Penthouse Loftware-Küche“ / imaginärer „Goldfisch“, „Du hast ihn in der Hand zermalmt“ – improvisierter Reim.
+- [Gag] 2:36:24 – Vivi will Adam mit dem Kescher kitzeln; Adam: „Ich bin sehr kitzelig, aber in dem Fall überhaupt nicht. Es tangiert mich nur peripher.“
+- [Mechanik] 2:37:38 – Gruß an Zuschauerin Mona, „seit Konstanz“ regelmäßig dabei; 2,55 € für „Rheinbach…“ (Whisper „Rhein-Basinsheim“): Adam war schon dort, „meine besten vier Stunden in [Ort] meines Lebens“ – Vivi: „Das waren wahrscheinlich deine einzigen vier Stunden.“
+- [Gag] 2:38:29 – Vivi bietet 100 € Challenge, wenn sie mit Adams Handy spielen; Adam behauptet, er habe ein Seniorenhandy für 49 € (Callback zum Senior); lehnt ab.
+- [Gag] 2:39:02 – Neues Spiel: Catch-Scheibe über das Fleth werfen: „Lass uns es Fletball nennen und dann machen wir eine WM draus. Das ist jetzt die offizielle Flet-WM.“ (2:42:27); „SkylineTV-Fletball-WM“ (2:43:07). Ball fällt ins Wasser und schwimmt; Vivi fischt ihn mit dem Kescher raus („Gib schnell den Catcher!“), Adam hält sie am Schuh fest. Chat-Patrick: „Nicht mal einen Meter hast du geschafft … minus 20 Zentimeter.“ Chat tippt, nach wie vielen Überquerungen der Ball im Wasser landet.
+- [Idee] 2:42:27 – „Fletball-WM“ als Minispiel (Ball über Kanal werfen, mit Kescher aus dem Wasser fischen).
+- [Gag] 2:42:01 – Adam improvisiert „Ich warf den Ball sehr gut, ich war voller Mut“ (Schlager über Flete).
+- [Mechanik] 2:42:33 – Adam will einen Punktestand einblenden (Overlay/Ticker vom Handy), muss WLAN wechseln, scheitert: „Ich muss das nächste Mal genau vorbereiten.“ (2:46:17) „Wie möchtest du im Ticker erscheinen?“ – Vivi im Sportler-Interview: „Ich habe lange dafür trainiert und ich bin stolz auf alles, was ich erreiche.“ Chat-David: „Respekt Vivi.“
+- [Gag] 2:44:45 – „Die Kamera ist übrigens wasserdicht, Chris, keine Sorge.“ Chat-Carina: „aber schwimmt sie auch?“
+- [Gag] 2:46:24 – „In unserem Kloster vermieten wir Flete an jedermann. Jeder betet am Flet.“ (Wortspiel Flet/Bett)
+- [Gag] 2:47:32 – Chat-Leopold: Adam hätte doch die Schwimmflossen kaufen sollen (Callback).
+- [Gag] 2:48:23 – Adam bekommt den Ball/Schläger zwischen die Beine („das war das rechte Ei“) – derb, nur als Panne notiert.
+- [Mechanik] 2:49:04 – 5,55 € für „Bonifacio in Korsika“ (Ausland-Gebot).
+- [Gag] 2:49:31 – „Auf unserer Homepage skyline.tv.live könnt ihr den Ball per GPS verfolgen. Ich habe nämlich einen Tracker eingebaut. … Ah nee, der war bei mir beim Handy, dann seht ihr, wo ich bin.“ (Adams Live-Standort-Tracker auf der Homepage.)
+- [Gag] 2:50:00 – Chat „Polar Storm“/„Waste of Time Factory“: „Wir könnten diesmal wirklich ein ernsthaftes Papierschiff bauen.“ (Papierschiff-Running-Gag?)
+
+### Teil 3 (2:50:00 – 3:35:00)
+- [Gag] 2:52:20 – Adam lehnt ab, ins Wasser geschubst zu werden: „Ich hab Regie im Kopf, sonst weißt du ja gar nicht, was los ist.“
+- [Gag] 2:52:28 – Ball treibt im Fleth davon: „Alarmiert den Küstenschutz oder die Nationalgarde. Der Ball muss aufgehalten werden.“ Chat-Quant: „Verfolgt den Ball doch bis zum Rest des Streams.“ Adam als Reporter: „Nach eindringlicher Beobachtung stelle ich fest, der Ball ist zu weit weg … Problem erkannt.“ (2:53:04)
+- [Person] 2:52:42 / 3:09:00 – Chat-User „Bim Bam“ (stammt Kommentare/Wünsche: „schöner Filmtitel“, beschwert sich über Bildqualität, schlägt Pizza/Currywurst vor, „auf was hätte Vivi Lust?“).
+- [Fakt] 2:53:31 – Bücherschrank/Bücher am Fleth, Hase-und-Igel-Motiv („unterstützt Buxtehude als Märchenstadt“).
+- [Gag] 2:54:14 – „Lieber Chat, ich habe kein Gaffer-Tape dabei diesmal leider.“ (Gaffer-Tape als wiederkehrendes Werkzeug?)
+- [Mechanik] 2:54:37 – „Meister Proper“ schickt 50 € dafür, dass Adam ins Wasser springt und den Ball rausholt. Adam zögert (Tiefe unbekannt, „Ich bin richtig voll mit Vogelkacke“), Vivi fischt den Ball vorher raus. Adam: „Wenn der Stream vorbei ist … kurz davor, dann kann ich auch sagen YOLO.“ (2:56:22)
+- [Mechanik] 2:56:33 – Problem Spenden-Aufgaben: Chat-„Vögelchen“: „Vorher absprechen.“ Adam: „Die Leute schicken immer Geld und dann sagen die, dafür, dass du … Und dann muss ich das immer machen … weil das Geld ist ja dann schon da. Und PayPal hat bereits Transaktionsgebühren genommen.“
+- [Gag] 2:55:12–2:58:56 – Adam interviewt Vivi als „Ballfängerin“ im Rollenspiel: macht das „seit 30 Jahren, beruflich“, „Auch in Vogelkacke zu greifen gehört zu meinem Job dazu“, Ausbildung „DLRG … Studium, zwei Semester: Bachelor auf Wasser“, „Doktor Vivi“; es gibt nur zwei Ballfänger, der zweite heißt „Tom“; Fantasiename „Steffi“; „legendäres Buxtehuder Flethwasser“ – „Nee, das ist Stader Flethwasser“; Kescher „mit der Flethcard 25 % Rabatt“ (echter Preis 3,99 €). Adam: „Lange habe ich gedacht, das ist alles eine Legende. Genau wie Buxtehude selbst.“
+- [Idee] 2:58:26 – „Legendäres Buxtehuder Flethwasser“ als Fake-Produkt/Werbedurchsage; Berufsbild „Fleth-Ballfängerin“ als NPC.
+- [Mechanik] 2:55:36 – 50 € von „Oriental Junior“ für Greifswald (später noch 15 € Greifswald, 3:08:41; Oriental Junior hatte allein 32 € geboten und war als Guide eingetragen).
+- [Person] 2:59:18 – Holger Kreymeier (Massengeschmack.tv) schaut aus Hamburg zu: „Ich bewundere deinen Einsatz hier für den heutigen Buxtehuder Stream.“ An anderer Stelle (3:12:04) erwähnt Adam, dass „Massenkritik“/ein Kritiker die Stadtstream-Idee „inzwischen ausgelutscht“ findet, „weil in jeder Stadt eh nur dasselbe passiert“ (unklar ob dieselbe Person; laut Vivi „ein unabhängiger“).
+- [Gag] 2:59:32 – „Vivi ist so eine Art Pendel. Sobald sie anfängt zu niesen, wird es auch bald hier regnen.“
+- [Gag] 2:59:57 – „Ansonsten hier sind zahlreiche schöne öffentliche Toiletten.“
+- [Mechanik] 3:00:22 – 2 € „dafür, dass ich den Ball beim nächsten Mal selbst raushole“. 3:00:48 – 10 € für Kiel: „Die Kieler Woche kostet den Verstand.“
+- [Gag] 3:01:12 – Vivi parodiert Adam: „Hallo, ich bin der Adam. Ich rede monoton … und ich habe voll viele Muskeln.“ Vivi stellt sich vor als „Vivi Joy“ (ihr YouTube-Kanal), „Ich bin eine Grinsekatze, ich bin immer gute Laune“.
+- [Mechanik] 3:01:45 – Chat-„Moviebox“: „Über sieben Brücken musst du spielen.“ Adam: „Oh, mein Herz … auf 175“ (Puls-Gag; später 3:26:12 „Diesmal auf 195“). (Wiederkehrender Gag: Adam kommentiert seinen Puls.)
+- [Gag] 3:02:09 – „Vivi, wenn du gegen den Typen triffst und der Ball dadurch ins Wasser fällt, dann bekommst du zwei neue Abonnenten von meinen Bots.“
+- [Gag] 3:02:37 – „Das machen wir immer so hier in Buxtehude. Das ist die Buxtehude-Jugend.“
+- [Mechanik] 3:03:00 – Dr. Heinrich Faust erhöht um 15 € für Kiel, Florian 10 € für Kiel; Spendenphase verlängert sich (5 Minuten). „Die helfen sehr, das Ganze hier zu finanzieren, damit wir weiterhin Bälle über Fleete [werfen].“
+- [Gag] 3:03:48 – „90 Prozent des Spieles haben wir damit verbracht, den Ball rauszufischen.“
+- [Ort] 3:04:05 – Eiscafé Venezia am Fleth (Pizzeria gehört dazu, Küche schon zu). Bestellung: Adam bestellt „eine Menge Bananensaft“ („Haben Sie Bananensaft? – Eine Menge. – Dann würde ich gerne eine Menge bekommen.“), Vivi Sprudel. Chat-Moviebox fragt, ob ihm Bananensaft wirklich schmeckt; Vivi: „Ich denke, der schmeckt dir wirklich.“ – [Fakt] Adam trinkt Bananensaft.
+- [Gag] 3:04:45 – Adam: „Wir machen keine Spaßbestellung … Und normalerweise wenn, dann sage ich dazu: falsche Bude.“ (Falsche-Bude-Gag erklärt: so nennt Adam einen gefakten Abgang/Spaßbestellung.)
+- [Gag] 3:05:03 – „Ratschlag? – Klar, ich liebe Ratschläge. … von anderen Leuten.“ Vivi schlägt ein Rad; Adam weigert sich mit Ausreden („Ich habe hier zehn Equipment-Sachen, drei Empfänger, hier ist ein Hotspot eingenäht“). „Ein Rad in Buxtehude ist schon wichtig. Muss jeder mal gemacht haben.“ Adam: „Kannst du oben verweilen und Milli Vanilli machen?“ (Whisper „Chili-Vanilli“).
+- [Fakt] 3:05:16 – Adams Equipment 2017: drei Empfänger, eingenähter Hotspot im Rucksack, Kamera „4K-Zoom“ (3:07:18), wasserdicht.
+- [Gag] 3:07:30 – Vivi holt Ball: „Fein. Fein hast du gemacht.“ (wie zum Hund) / Chat: „Vivi kriegt dafür ein Leckerli.“ (3:08:19)
+- [Mechanik] 3:08:43 – Datenvolumen: 15 € finanzieren „etwa 20, 25 Minuten Datenvolumen“, inzwischen auf das billigere „HD“ (Whisper „AD“) umgestellt, „auch wenn Bim Bam das nervt, weil die Bildqualität schlechter ist“. Vodafone-Vertrag mit EU-Roaming (Ländergruppe 1): „Grenzstädte sind kein Problem“ – in Konstanz und Polen bereits genutzt (3:10:06).
+- [Fakt] 3:09:46 – Adam: „Ich hab immer Bock auf Pizza, das ist das Problem. Aber ich muss keine Pizza haben.“
+- [Mechanik] 3:10:35 – „Fragerunde“: Vivi liest den Live-Chat am Tablet; Adam: „Also diese Aktivität ist lediglich ein Fake“ (Chat-Anzeige hängt nach).
+- [Gag] 3:11:13 – Chat-User „Homer“: Adam hat ihn „schon mal aus Versehen gesperrt“.
+- [Fakt] 3:11:26 – Adam mag Katzen.
+- [Person] 3:11:35 – Zuschauerin Mona aus Konstanz las in der örtlichen Konstanzer Zeitung über Adams Stream; der Reporter war eine Woche vorher dabei.
+- [Gag] 3:12:27 – Rauchgeruch-Rätsel: „Warum riecht das nach Rauch? … links und rechts ist gar keiner … Das werde ich niemals verstehen.“
+- [Mechanik] 3:13:04 – Gebotsphase („Geburtsphase“, Whisper) endet 21:17 Uhr (nach Verlängerungen). Ergebnis: Nächste Woche Kiel (Kieler Woche), Donnerstag 18–22 Uhr. Platz 2 Greifswald. Dank an Bieter: Nix, Chris, Flo Wein, Skarot, viele Anonyme, Malztee (Tim), Dr. Heinrich Faust („Das ist dein Verdienst mitunter“). Außerdem geboten: Bonifacio/Korsika, Bad Kreuznach, Saarbrücken-Wunsch mit YouTuber DCVDNS (3 €).
+- [Person] 3:13:35 – „Security-Mann“ für Kiel; Hamburger Erfahrung: Leute meinten, Security sei unnötig. 
+- [Mechanik] 3:14:00 – Bonus-Stream angekündigt: Sonntag 12:30 Uhr mit CF in Hamburg-Wandsbek, Sushi essen (all you can eat), „irregulärer Bonus-Stream“, mit „2 GB Datenvolumen für 10 Minuten Stream übrig“ (Witz); Adam: „Wenn ich eins hasse, dann sind das so Wettbewerbe, wer frisst am meisten“, aber er habe „14 Tage nichts gegessen“ (Witz). Ort geheim, „weil sonst essen andere Leute das Essen weg“.
+- [Gag] 3:15:15 – Kiel: „zur Eskalation mit nüchternen, aber auch angetrunkenen Menschen“.
+- [Fakt] 3:16:00 – Adam: „Ich finde es echt praktisch, wenn von vornherein schon gesagt wird, hier, der und der wäre Guide.“ „Wer in Kiel Bock hat, einfach melden.“
+- [Person] 3:16:37 – Vivi kennt YouTuber DCVDNS aus dem Saarland (wohnt in St. Ingbert), hat mal mit ihm „an der Saar“ gesprochen. [kein Gag: reale Person]
+- [Mechanik] 3:16:59 – Adam fragt für jeden Stream mehrere YouTuber/Gäste aus der Umgebung an, „damit man zum Beispiel so zwei Stunden lang kann“; Vivi hatte ihre Mails nicht abgerufen. In Buxtehude wohnt ein YouTuber, „der hat keine Abos“.
+- [Gag] 3:17:44 – Chat fragt nach „White Russian“ (Whisper „White Washes“) – Cocktail mit Milch, früher mit Vivi getrunken, hat Vivi nicht geschmeckt.
+- [Gag] 3:18:45 – Erfundene „Buxtehuder Pizza“: „wird noch im Topf gekocht … das Gegenteil von Steinofen … so richtig wabberig … rausgenommen, sobald die Blubberbläschen kommen.“ – [Idee] Fake-Spezialität „Buxtehuder Topf-Pizza“.
+- [Gag] 3:19:49 – Kellner empfiehlt „Pizza-Eis“; Vivi bestellt es.
+- [Gag] 3:20:41 – „Hinter der Scheibe beobachtet uns jemand. Wollen wir uns auf drei umdrehen?“ – war eine Figur: „Wir wurden verarscht.“
+- [Mechanik] 3:21:22 – Dr. Heinrich Faust sendet 20 €: „Gönnt euch mal ordentlich.“ (Getränke-Einladung per Spende.)
+- [Fakt] 3:22:38 – Adam: „Whisky-Cola habe ich immer in China getrunken. Jedes Mal, wenn ich das trinke, denke ich an Shanghai“ (Discos). Adam war in Shanghai.
+- [Mechanik] 3:23:29 – Gekauftes Spielzeug wird nicht verschenkt, sondern in ca. zwei Wochen bei eBay über den Account „SkylineTV“ verkauft – erst nach Kiel, wo er mit den Holz-Verkehrsschildern „Eskalation betreiben und Besoffene davon abhalten“ will, die Straße zu überqueren.
+- [Gag] 3:24:09 – „Buxtehude ist halt eher so Fletballstadt.“
+- [Gag] 3:24:15 – Floor-is-Lava-Runde am Tisch: „der Stuhl und der Boden beides Lava“, Countdown von 8. Später: „Alle deine Kleider sind Lava“ (3:26:02) – nicht gemacht.
+- [Gag] 3:24:59 – Vivis Freund-Verwirrung als Running Gag: „Der Chat flippt jedes Mal aus, wenn ich einen Freund habe.“ „Hat man einen Freund, hat man keinen Freund?“ Adam: „Du trittst jedes Mal sowas los.“
+- [Fakt] 3:25:30 – Adam zu Trennungen: „Ich hatte noch nie Gefühle für dich“ sei so unglaubwürdig, „dass man sich denken kann, okay, Vollidiot.“
+- [Mechanik] 3:27:20 – Sprachstudio-Einblick: Adam hat CF per Telefon/Tablet „dran gekoppelt“ (CF liest ihm den Chat vor); Vivi darf mit CF sprechen, während Adam Hände waschen geht. Vivi: „Hallo Leute, ich habe jetzt Verantwortung.“ / „Ich werde befördert.“ CF hört Vivi nicht verständlich, Neuverkabelung nötig.
+- [Gag] 3:28:30 – Vivi liest Chat: „Ich bin nun einen Schritt näher der Weltherrschaft.“ Chat schlägt vor: „Komm, wir verarschen Adam gleich.“
+- [Gag] 3:29:21–3:34:29 – Streich (Chat + Vivi): Vivi behauptet, ihr Freund habe den Stream gesehen, sei ausgerastet und sie müsse heim; dann fragt sie, ob sie in Adams Hotelzimmer schlafen kann. Adam bleibt ruhig („Ich finde diese Tatsache an sich so unterhaltsam“, „Achso, ja cool, dann freue ich mich auf das Pizza-Eis mit dir“), Auflösung durch Vivi: „Wir haben so ein bisschen mit dem Chat überlegt, wie wir dich verarschen können.“ Adam: „Es kam mir richtig komisch vor.“ Chat: „Adam glaubt das nicht.“ / „Eskalation, lol.“
+- [Fakt] 3:30:37 – Vivi sucht neuen Kanalnamen, „Vivi Joy“ seien ihr erster und zweiter Vorname; Chat: „klingt wie ein Pornoname“ – „Aber ich heiße wirklich so.“ [kein Gag]
+- [Gag] 3:33:29 – Adam: „der erste Schluck war schon so heftig, dass ich jetzt immediately besoffen bin“ (Wodka Lemon).
+- [Fakt] 3:35:15 – Adam: Hätte er im Stream sofort „ja, schlaf doch bei mir“ gesagt, wäre das „creepy rübergekommen“.
+
+### Teil 4 (3:35:00 – 4:04:30)
+- [Mechanik] 3:35:48 – Viele „gelöschte Nachrichten“ im Chat (kursiv angezeigt); Adam hat gerade „keine Verbindung zur Regie“ (Sprachstudio) und versteht es selbst nicht.
+- [Fakt] 3:37:15 – Vivi liebt Kinder Joy („Wer mag kein Kinder Joy?“) – wurde schon beim letzten Mal gefragt.
+- [Mechanik] 3:38:07 – Sprachstudio-Rückgabe: „Willst du das Sprachstudio, also die Regie, noch lange haben?“ – „Ihm ist es egal, in welchem Ohr er steckt.“ Vivi: „Komisch, dass da ein Mensch drinsteckt … so ein kleiner Mann da drin.“ (Sprachstudio = CF als Stimme im Ohr; im Bonus-Stream kann man CF erstmals sehen, „Er sieht gut aus“, 3:38:44.)
+- [Idee] 3:38:33 – „Der kleine Mann im Ohr“ (Sprachstudio) als Spielfigur/Stimme, die Mini Adam den Chat einflüstert.
+- [Mechanik] 3:38:26 – Bonus-Stream: „Setzt euch einen Kalendereintrag, 12.30 Uhr am Sonntag, das große Sushi-Fress-Essen … wer schafft die meisten kleinen Sushi-Teller?“ – eigentlich „Unterhaltungssendung mit CF, ein Stündchen plappern“, „über Gott und die Welt … wichtige Themen, die wir erklären müssen“ (4:01:54).
+- [Gag] 3:39:13 – „Ich hab nur gerade ein Lachen aus der Regie vernommen.“
+- [Gag] 3:39:21 – Abo-Aufruf: „Falls ihr noch nicht abonniert habt, warum auch immer – warum sollte es so etwas geben in der Geschichte von SkylineTV – dann jetzt abonnieren.“
+- [Person] 3:39:38 – Angefragte YouTuber für diesen Stream: u. a. Fynn Kliemann („macht so Bausachen, ist selbst auch Programmierer“), hatte keine Zeit (Mailkontakt). [kein Gag: reale Person]
+- [Mechanik] 3:40:19 – Neuer Upload-Plan (Juni 2017): Früher stand auf der Homepage „Aufzeichnung und Highlights kommen am Freitagabend“ – „nicht einhaltbar“. Neu: Samstag = Stream-Aufzeichnung (am Stück gerendert), Sonntag = Highlights (Montage, „Sprecher braucht Zeit“), Montag–Mittwoch und Freitag jeweils 20 Uhr ein Ausschnitt/Klassiker aus alten Streams („SkylineTV-Häppchen“, Begriff von „so einem Marketing-Menschen“).
+- [Gag] 3:41:06 – Erster „Häppchen“-Clip am Montag 20 Uhr: „Falsche Bude“ – „Da wird noch erklärt, wo dieser Insider herkommt, dass es die falsche Bude ist. Wann fing das an und so weiter.“ (Bestätigt „Falsche Bude!“ als offiziellen Insider.)
+- [Idee] 3:41:24 – „SkylineTV-Häppchen“ als Name für Brunnen-Rubrik/Clip-Durchsagen im Spiel.
+- [Fakt] 3:41:32 – Vivi hat ein „Smoothie-Video“ hochgeladen; ein Kommentar: Wenn Massengeschmack.TV ihr ein Format „Smoothie-Talk“ anböte, würden sie wieder abonnieren. [kein Gag: Dritte]
+- [Gag] 3:42:13 – Märchen improvisieren, abwechselnd je ein Satz, Thema vom Chat: „dafür sind wir ja live. Und live is live“ (nur Titel-Anspielung). Chat-Themen: Wikinger, Furzen, „Solarium für Minderjährige“, „Ramsamsam“ (Dr. Heinrich Faust), „Thema GEMA“ (Krümli). Gewählt wird ein derbes Thema (Chat-Vorschlag von „Indigo“); Märchen „Es war einmal ein König …“ mit sexuellem Inhalt – nicht verwendbar. Adam danach: „Alter, das ist das sexistischste Märchen, das ich jemals erzählt habe.“ (3:50:06) / „Der aus dem Seniorenheim wird sich die Tage freuen, wenn er das ganze Video sieht.“ (3:50:14)
+- [Fakt] 3:42:47 – Adams Handy: „Ich habe noch 51 % Akku, obwohl ich hier schon seit Stunden unterwegs bin.“
+- [Gag] 3:44:31 – Vivi isst Adams Pizza-Eis-Erdbeeren und Sahne: „Sie frisst einfach zu viel … sie klaut die Erdbeeren.“ – Vivi: „Erdbeeren sind das Geilste.“ Adam bestellt ein zweites Pizza-Eis.
+- [Gag] 3:45:35 – Adam packt „Ersatzequipment“ aus seinem Rucksack aus: ein „Deko“-Gegenstand aus einem früheren Stream (vibrierend, mit Batterien, „riecht sehr nach Gummi“), den er „loswerden muss“ – derber Insider aus dem letzten Stream, nicht für das Spiel.
+- [Mechanik] 3:46:30 – Gewitter: „Der Chat feiert das Wetter im Hintergrund“ – Schwenk auf den gelb-orangen Gewitterhimmel. „Aber der Chris weiß immer die Lichter so einzustellen.“ (3:51:45)
+- [Fakt] 3:47:34 – Adam: „Ich mache kurz ein Foto für Instagram. Das lade ich dann heute Nacht hoch, so wie jedes Foto.“
+- [Gag] 3:52:22 – Vivi lässt Adam Eis-Werbung sprechen: „Hallo, ich bin Adam und ich esse richtig leckeres Eis.“ Adam: „Ich werde nicht dafür bezahlt, zu sagen, dass dieses Eis lecker ist. Tschüss.“ (3:53:55)
+- [Gag] 3:53:00 – „Mit den zahlreichen Passanten hier, in dieser düsteren, makabren Gegend. Hier könnte auch so ein Krimi spielen.“
+- [Fakt] 3:53:15 – Vivi muss heim (früh Proben, „ab jetzt jedes Wochenende voll“, drei Projekte); Bahn nach Hamburg, letzte Option 23:15 Uhr (4:02:45).
+- [Mechanik] 3:54:04 – Meister Proper erinnert an das bezahlte Baden-Gehen (50 €). Adam bietet an: unter den Regen stellen oder „das nächste Mal baden gehen“ (3:59:25). Chat: „Baden, baden, baden“ (Soda the Night), „Mai Video“: zum Schutz der Kamera sein lassen. Meister Proper: „Auf der Kieler Woche baden gehen“ – Adam: dort gibt’s Ärger mit der Wasserschutzpolizei. Adam: „Ich hätte es ernsthaft jetzt auch gemacht.“ (4:00:11) – Offene Schuld/Running Gag „Adam muss baden gehen“.
+- [Gag] 3:54:18 – Vivi: „Ich muss sagen, dass ich mir Buxtehude echt nicht so schön vorgestellt habe.“ Adam: „Du redest so laut, als wenn die anderen Buxtehuder das alles mitbekommen sollen.“
+- [Gag] 3:55:20 – „Was ist denn Millennial?“ – Adam: „Oh shit, ich bin so ein richtiger Anfang-20-Jähriger.“ (scherzhaft). Gedankenspiel Jugendschutz, falls Vivi 17 wäre – Vivi ist älter.
+- [Gag] 3:57:36 – Adams Toiletten-Panne: Herrentoilette gesperrt, er musste auf die Damentoilette, traf eine Frau: „sie guckte mich an und ich guckte sie an und sie guckte mich an“ (Endlosschleife als Erzähl-Gag).
+- [Fakt] 3:57:47 – Chat: „Wäre ich dein Typ?“ Adam: „bei vergebenen Frauen denke ich da generell nicht dran.“ Chat: „Können die beiden sich nicht einfach gut verstehen, ohne dass ihr dauernd zweideutig abdriftet?“ – „Platonische Freundschaft“; Adam: „Fuck, ich bin voll in der Friendzone.“ Vivi: „Ich fühle mich ein bisschen nicht ernst genommen seit dem Prank.“
+- [Gag] 3:59:43 – Vivi kurz weg; Adam: „Sie hat jetzt vielleicht einen Anruf bekommen … weil gerade gefragt wurde, ob sie mein Typ ist. Kann sein, dass es da jetzt Ärger gibt.“ (Callback zum Prank)
+- [Fakt] 4:00:02 – Twister konnte wegen Regen nicht gespielt werden: „Das spielen wir dann auf der Kieler Woche. Da wird es auch genügend Passanten geben.“
+- [Mechanik] 4:01:06 – „Der Bot hat es jetzt gerade auch nochmal durchgegeben“ (Nightbot verkündet nächsten Stream: Donnerstag 18 Uhr Kiel). Chat: „Lässt du dich für 50 Euro auch vom Blitz treffen?“ – „Nee, danke.“ Chat-Indigo: Adam solle Google/YouTube Analytics für Geschlechterverteilung nutzen (vorher: „wir sind schon Hälfte Frauen, Hälfte Männer“, 3:50:50).
+- [Gag] 4:03:22 – Adam muss den starken Drink austrinken; Chat: „Live kotzen“, „Adam kriegt gleich einen Trichter“ (Kappa and Dragon), „Adam kann richtig schlucken“ (Elton Power).
+- [Gag] 4:03:48 – Twister im Hotelzimmer spielen? – „Können wir auch machen, ja.“
+- [Ort] 4:03:57 – Bahnhof Buxtehude: „Hauptbahnhof, wie ich immer Hauptbahnhof sage, als hätte der mehrere Bahnhöfe“ – drei/vier Bahnsteige und ein Durchfahrtsgleis.
+- [Gag] 4:04:09 – Vivis Vorstellung von Buxtehude vorher: „Sand, Sand, Sand, Sand, ein Baum, Sand, Sand, so eine kleine Bushaltestelle … fünf kleine Häuser, die im Kreis stehen … und es gibt keine Autos.“ – [Idee] als Ladebildschirm-Gag/Weltbeschreibung „Buxtehude“.
+
+### Teil 5 (4:04:30 – 4:49:26, Ende)
+- [Mechanik] 4:04:44 – Chat-Idee (Indigo/Inigo): ein Geschenk einführen, das sich der erste zufällige Zuschauer abholen kann, der spontan beim Stream vorbeischaut. Adam: „Das ist eine coole Idee.“
+- [Fakt] 4:05:28 – Vivi ist in Kiel nicht dabei (Proben); spielt am Wochenende Theater in Hamburg (Whisper „Mood Theater“), Infos auf ihrem Kanal „Vivi Joy“ und Instagram, antwortet auf Nachrichten oft mit 1–2 Tagen Verzögerung. Adam: „Ich brauche immer fünf Tage teilweise. Und einigen Leuten habe ich bis heute nicht geantwortet … weil ich bösartig bin.“ (4:06:35, Spaß)
+- [Gag] 4:06:55 – Adam vergaß eine Facebook-Freundschaftsanfrage: „Kannst du mich bitte hinzufügen? – Ich dachte mir, aber ich kenne dich doch nicht.“
+- [Mechanik] 4:07:13 – Vivi übernimmt nochmal das Sprachstudio-Ohr; rät, wofür „CF“ steht: „Zentralverwaltung“, „Cedric Frederic“, „Shirleys Freund“, „Christian Frack“ (Chat-Vorschläge). Vivi verwechselt dauernd „ZF“ und „CF“: „Ich kann eine Seite pro Tag auswendig lernen, aber zwei Buchstaben sind mir heute zu viel.“ Chat kennt CFs Aussehen schon, nur Vivi nicht.
+- [Idee] 4:08:06 – Running Gag „Wofür steht CF?“ als Chat-Rätsel / Durchsage im Spiel (mit Parodienamen).
+- [Gag] 4:09:44 – Vivi: „Kann man abonnieren? Kostet das was? – Nein, das ist kostenfrei. Finanziert sich durch Spenden.“
+- [Fakt] 4:10:07 – Adam: „Ich triez immer das Sprachstudio, dass die auch immer mehr vorlesen … dann hat man zwei verschiedene Einflussquellen.“ (Sprachstudio-Prinzip: Adam hört Chat und Umgebung gleichzeitig.)
+- [Fakt] 4:11:20 – Adam hat drei Regenschirme dabei (zwei für ca. 6 € extra gekauft), schenkt Vivi einen: „Das ist die beste Gage, die ich hatte.“ Adam: „Das sind so diese Nebenkosten, von denen die Leute immer nichts mitbekommen.“
+- [Person] 4:12:47 – Lukas aus Darmstadt (29) kommt spontan vorbei („Hast du was, Gude?“ – hessischer Gruß), wegen Feiertag in Hessen und „bei MG am Wochenende“; war bei Adams Darmstadt-Stream nicht da („In meiner Heimatstadt warst du gewesen, da war ich nicht da“). Stand 2 Stunden im Stau. Adam: „Ich komme jederzeit wieder.“ – Vivi: „Stimmt, muss man nur spenden dafür.“ Bad-Kreuznach-Guides wohnen dort.
+- [Gag] 4:14:59 – Prüfung am dunklen Fleth: „Kann man das erkennen, wenn ich als lebloser Körper hier in dem Wasser herumschwimme?“ – Kameramann Chris: „Das bringt nichts.“ Baden wird verschoben: „Das holen wir nach, Meister Proper … ich mache mir dann so ein Freibad-Dings.“
+- [Gag] 4:16:29 – „Ein bisschen duschen, nicht komplett … nur die Beine“ – „Oder so Bauch, Beine, Po.“
+- [Ort] 4:18:02 – Adams Hotel in der Buxtehuder Altstadt am Fleth: „Penthouse-Wohnung“ (Witz), Treppenhaus, Igel-Figur im Eingang, Zimmer „2.3“ bzw. „228“ (Whisper), Einzelzimmer mit schmalem Bett („Kaum breit genug für mich selbst“), große „Partnerdusche“, Blick aufs Fleth mit dem Boot. Rezeption abends nicht besetzt.
+- [Gag] 4:19:10 – Vivis Fake-Hoteltour für ihren Kanal: „ein ganz, ganz altes Hotel … gibt es schon seit 450 Jahren und wurde auch tatsächlich in Buxtehude gebaut … besteht komplett nur aus Steinen und ein bisschen Holz … Das Frühstück ist sehr lecker. Es gibt tolle Tomaten.“ / „Dieses Hotel ist tatsächlich auch berühmt für seine Tomaten. Und für seine kleine Tür.“ Adam: „Der hat mir eins der besseren Zimmer gegeben, damit ich eine gute Bewertung schreibe … Aber ich bin nicht käuflich.“ – „Die Tomaten waren unglaublich.“
+- [Idee] 4:19:35 – „Berühmt für seine Tomaten“ als Hotel-/Raststätten-Gag im Spiel.
+- [Gag] 4:20:13 – Adam kommt ins Zimmer: „Schatz, bin wieder zu Hause.“
+- [Gag] 4:21:00 – Adam pflegt zu Hause die Duschscheiben mit Abzieher, „hier legt man darauf keinen Wert“.
+- [Gag] 4:22:05 – Holz-Verkehrsschilder als Deko im Hotelzimmer: „damit ihr euch einfach wie zu Hause fühlt … Damit ich mich hier wie in Frankfurt fühle.“
+- [Gag] 4:23:14 – Vivi baut Twister zusammen als Tutorial: „Hallo Leute, wenn ihr euch auch Twister kaufen wollt …“; Lukas wird zum „Müllmann“ ernannt.
+- [Mechanik] 4:22:54 – Meister Proper lässt das Baden auch gelten, „wenn ich mit Klamotten unter die Dusche gehe“.
+- [Gag] 4:25:15 – Twister-Regeln: niemand kennt sie; „Wo ist James Bond, wenn man ihn braucht?“ (Lukas = „James Bond“? Spitzname); „Chat ist Schiedsrichter“. Lila Wolke = Aktionsfeld (Körperteil in die Luft / „verrückte Bewegung“). Adam: „Milli Vanilli“ (Whisper „Chili Vanilli“), stützt sich ab und sitzt auf dem Hintern – Chat: „Hashtag Schummel-Adam“ (4:36:10), „Die sagen, ich bin Betrüger, weil ich auf dem Hintern sitze.“ Adam: „Ich habe alle Bedingungen erfüllt … laut den AGB.“ – „Es ist nie vorbei. Wir werden das jetzt immer spielen.“ (4:32:13) – „Das stand nicht auf der Packung.“ (4:32:31)
+- [Mechanik] 4:26:08 – Adam blendet den Zeitungsartikel aus Konstanz (Südkurier, Whisper „Kurier Südkorea“) ein: „vier Stunden live im Internet“.
+- [Gag] 4:29:43 – „Ganz schön warm hier“ – „Chat, kann jemand von euch das Fenster hier aufmachen?“ (4:35:43) – „Jemand hat im Chat das Fenster aufgemacht. Danke, ist voll nett.“ (4:36:46) Zuschauerin Mona: will jemanden zum Fensteröffnen auf Zimmer 228 schicken.
+- [Gag] 4:30:04 / 4:46:34 / 4:49:22 – „Wir bleiben in Kontakt.“ (auch 1:53:20) – wiederkehrender Spruch Adams, u. a. bei Twister am grünen Punkt und als letzte Worte des Streams.
+- [Gag] 4:38:33 – Adam macht mit beiden Händen „Ramsamsam“ als verrückte Bewegung (Callback zu Dr. Heinrich Fausts Märchen-Vorschlag).
+- [Fakt] 4:38:47 – „Jetzt merke ich, dass ich den ganzen Tag unterwegs war.“ / „So habe ich tolle Bilder für den Trailer.“
+- [Gag] 4:39:21 – Lukas bekommt als Preis ein Holz-„Fahrradfahrerschild“; Lukas wird „der Typ, der die Scheibe dreht“; Finale „Quick-Runde“; „Wer will was aus der Minibar? – Nee, das ist zu teuer, sorry.“ Auslosung per „Schnick-Schnack-Schnuck“ (Whisper „Xing-Shang-Shong“). Siegerin Vivi: „Sieger Vivian! Du bist Miss Twister now.“ (4:43:19)
+- [Gag] 4:43:29 – Lukas fragt: „Habt ihr hier Ringtennis eigentlich gespielt? … Habt ihr einen Verein gegründet direkt?“ – Adam: „Im Grunde ja, also Weltmeister. Weltmeister sogar schon, wurde ausgetragen.“ (Ringtennis-Running-Gag + Fletball-WM.)
+- [Mechanik] 4:43:47 – CF wird „aus technischen Gründen“ rausgenommen: „dann quatscht er ja die ganze Zeit, keiner weiß warum.“
+- [Gag] 4:44:13 – Vivi interviewt Lukas: „Lukas heiße ich seit 29 Jahren.“ – „Das schönste Erlebnis war heute zwei Stunden im Stau zu stehen.“ (Callback zur Senioren-Frage „schönstes Erlebnis“). Mikro „sieht eher aus wie ein Phaser oder Elektroschocker“.
+- [Mechanik] 4:44:57 – Einlösung der 50-€-Aufgabe von Meister Proper: Adam duscht mit Kleidern (T-Shirt, Socken) im Hotelzimmer live: „Meister Proper spendete einfach, ohne vorher zu fragen … glücklicherweise muss ich nicht im Fleth baden.“ Vivi dreht auf kalt, Adam spritzt Vivi nass („Ich wusste nicht, dass ich dich so voll erwische“), Lukas: „Tut ihm überhaupt nicht leid.“ Adam: „Das ist ein bisschen Wet-T-Shirt-Contest“, „Mit Socken besonders angenehm“, Chat: „Kalteskalation“, „Ice-Bucket-Challenge … nur war es voll warm“. Applaus für Adam.
+- [Gag] 4:46:43 – „Dass man alles so für 50 Euro macht.“ – „Das ist Buxtehude, Leute.“
+- [Gag] 4:47:23 – „Es ist so ganz komisch ohne Chat, irgendwie.“ (nach Abkopplung des Sprachstudios)
+- [Gag] 4:48:07 – Schlussbild: „exklusive Seifenblasen von Vivi“.
+- [Mechanik] 4:48:14 – Verabschiedung: „Ja, Party People. Nächste Woche geht es Donnerstag live … aus Kiel weiter.“ Kontakte für Kiel haben sich gemeldet. Abo-Aufruf: „Falls ihr tatsächlich noch auf dem Status von 1998 seid, wo ihr diesen Kanal noch nicht abonniert habt …“ – Sonntag 12:30 „kurzer kleiner Spontanstream mit CF, solange der Empfang mitmacht“. Dank an Vivi, Lukas, „CF in der Sprach-Dingsda“ (Sprachstudio), Chris an der Kamera („Wie immer super“). Verwechselt Upload-Tage („Ich gewöhne mich so langsam dran“: Samstag Aufzeichnung, dann Highlights, dann Einzel-Highlights unter der Woche).
+- [Gag] 4:49:16 – Chat/CF-Gruß zum Schluss: „Tschüss, ihr Betrüger, macht es gut, bis bald.“ Letzte Worte Adam: „Wir bleiben in Kontakt.“
+
+### Zusammenfassung Running Gags / Entwicklungen in diesem Stream
+- Sprachstudio: CF ist laut Adam „im Sprachstudio“ (0:00:08), wird per Telefon ans Ohr gekoppelt („Ihm ist es egal, in welchem Ohr er steckt“, „ein kleiner Mann da drin“), Vivi darf zweimal übernehmen, Rätsel „Wofür steht CF?“; CF soll im Bonus-Stream (Sonntag, Sushi in Hamburg-Wandsbek) erstmals zu sehen sein.
+- BrunnenTV: Adam erklärt 2017 explizit das Prinzip (er nimmt mit „komischer Perversostimme“ auf, Zuschauer laden auf den Kanal „BrunnenTV“ hoch; „mein zweiter YouTube-Kanal“), Buxtehuder Bürgerbrunnen, Formel „fünf schöne Brunnen … einen gesegneten Tag“.
+- Falsche Bude: bestätigter Insider, bekommt eigenes Erklär-„Häppchen“ (Montag 20 Uhr); Adam nennt es seinen Spruch bei Spaßbestellungen.
+- Ringtennis: Adam fragt im Spielzeugladen nach Ringtennis-Equipment; Lukas fragt am Ende, ob sie einen Verein gegründet haben – „Weltmeister sogar schon“.
+- Neu: Fletball-WM, Kescher („in Buxtehude erfunden“), Holz-Verkehrsschilder („Vorblasen gewähren“), „Wir bleiben in Kontakt“, Adams Puls-Ansagen („mein Herz … auf 175/195“), „Meister Proper“ als Aufgaben-Spender (Baden gehen → Kleiderdusche), Dr. Heinrich Faust als Großspender (statt Herbert G. in diesem Stream), „Bim Bam“, „Moviebox“, „Indigo“, „Mona aus Konstanz“ als Chat-Stammgäste.
+- Begrüßung „Hey Party People!“, „Party People“ durchgehend; Abschluss mit Dank an Kamera (Chris) und Sprachstudio (CF).
+
+FERTIG: 1 Video gelesen

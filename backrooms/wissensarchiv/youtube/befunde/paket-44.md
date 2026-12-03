@@ -1,0 +1,164 @@
+# Befunde Paket 44
+
+## Social-Eating-Bonusstream von vorletzten Sonntag mit !CF (wJGwctgE_lU, 2017-07-06 hochgeladen, Stream ca. 18.06.2017, Livestream-Aufzeichnung 4:18:51)
+https://youtu.be/wJGwctgE_lU
+Kurzinhalt: Kein IRL-Städtestream, sondern ein „Social Eating“-Bonusstream: Adam und CF (Massengeschmack/„Regie“-Stimme aus dem Sprachstudio) sitzen draußen in einem asiatischen All-you-can-eat-Lokal in Hamburg (Stammkneipe von Alsterfilmen, Kanal mit Einkaufswagen im Wasser), wiegen jeden Teller und treten im Gewichts-Wettessen gegeneinander an; dazu Aldi-Nord-gegen-Aldi-Süd-Prospektduell, Datingfragen, Musik, Schuhgröße. Sprecherzuordnung im Transkript oft unklar.
+- [Mechanik] 0:00:13 – Konzept Social Eating: „Wir werden hier nur sitzen und essen“; Zuschauer sollen sich daheim in zwei Stunden auch Essen holen und mitessen. CF unterscheidet klassisches, „Prank-Social-Eating“ (Scheibletten-Käse) und „ASMR-Social-Eating“ (Mikro hochgepegelt).
+- [Fakt] 0:01:04 – Adam: isst mittags und morgens eigentlich nichts, „Ich esse immer abends viel“; hat an dem Tag leichte Magenverstimmung.
+- [Gag] 0:01:22 – Erster Chatkommentar „Masernkritik“: „Adam hat immer weiße T-Shirts an.“ (später 0:05:43 „T-Shirts und Waagen passen auch zusammen“).
+- [Fakt] 0:01:26 – Eigentlich sollte es Sushi geben, um die bisherige Teller-Bestmarke zu übertrumpfen; Sushi-Lokal hatte geschlossen. Früheres Sushi-Essen (in „MG Interaktiv“ gezeigt) lag 2–3 Wochen zurück (0:51:51).
+- [Gag] 0:01:43 – CF: „ich werde jetzt einfach die ganze Zeit nichts trinken, damit du nichts trinken kannst.“ – „Prost. Auf den Chat.“
+- [Gag] 0:02:17 – „Wer ist heute Kameramann? – Der Tisch ist heute Kameramann.“ Kein Kameramann dabei; Bild gelbstichig, weil der Sonnenschirm gelb ist (Chat-Techniker „G-Chris“/Chris HH40 erkennt das: „Ich habe da eine SQL-Tabelle“ für Schirmfarben, 0:03:10).
+- [Person] 0:02:10 – Chris vom Massengeschmack im Chat; Mods/Chatter: YouTube-Hater, Imperialer Zyniker, Smash (war „Guide“, schickt Adam Fotos per WhatsApp, 0:43:27), Bittersweet/„Bitterweed“ (schenkte Powerbank), Stone Soldier, Kuriso, Bimbaum/Bim Bam, Columbo, Jürgen, Alcanarion, Pichu Korra, Ficcicoro/Vivi(Joy), Jonas, Paulina, Schlawiner.
+- [Gag] 0:02:46 – „Wer heute nicht aufisst, wird gehatet. – Sagt YouTube-Hater.“
+- [Fakt] 0:03:01 – Ein Beteiligter (vermutl. CF) nimmt Nasenspray, „nachdem ich süchtig bin“.
+- [Fakt] 0:03:41 – Technik im Wert von ca. 3.000–5.000 Euro auf dem Tisch, deshalb holen beide nacheinander ihr Essen.
+- [Ort] 0:03:48 – Hinter dem Tisch liegt ein Einkaufswagen im Wasser („der zweite Einkaufswagen“), soll später noch gezeigt werden; Chat: „5 Euro, wenn du die Sushi-Teile an den Einkaufswagen verfütterst“ – „Wie wäre es, wenn ihr den Einkaufswagen an Adam verfüttert?“ (0:16:28).
+- [Mechanik] 0:04:33 – Statt Teller zu zählen wird das gegessene Gewicht gewogen: Teller voll wiegen, runteressen, Rest wiegen, Differenz zählt. Waage: „die gute WMF-Waage“ bzw. „WMF-Plagiat-Waage“, schwankt ständig (Wind, „Luftfeuchtigkeit“), muss neu gestartet werden – Running Gag „Die Waage eskaliert“ (1:24:53).
+- [Mechanik] 0:11:12 – Chat soll tippen, wie viel gegessen wird (in Gramm/Kilogramm) bzw. wer gewinnt; Tipps u. a. 700 g (YouTube-Hater), „2 Tonnen“ (Imperialer Zyniker), 1100 g, „mehr als 1200 g schafft keiner“; Annahmeschluss nach ein paar Minuten. Einblendung mit Spielstand („0:0“, kann nur bis 99 eingeben → „ewiger Spielstand“, nächstes Mal 1:0, 0:52:04).
+- [Gag] 0:06:03 – Kellner/Leute sehen die Kamera: „Wir haben keine Drehgenehmigung erfragt, es tut uns leid.“
+- [Ort] 0:06:26 – Fun Fact: Das Lokal ist die Stammkneipe von „ganz Alsterfilmen“; viele Fahrradfahrer fahren vorbei.
+- [Gag] 0:06:41 – „Wer ist im Ohr von CF? Die Regie?“ – Heute übernimmt Adam selbst die „Regie“; CF fühlt sich ohne Knopf im Ohr, als rede er mit sich selbst (0:08:05). Wenn einer Essen holt, „unterhält“ sich der andere zum Schein mit der Regie per Skype: „Die glauben das dann bestimmt wirklich mit der Regie.“ (0:11:24, 0:21:38).
+- [Gag] 0:06:56 – Schere-Stein-Papier, wer zuerst Essen holt; „Brunnen zählt zweimal“ (Brunnen als Spielhand-Insider), „man nimmt immer zuerst Schere“.
+- [Brunnen] 0:06:58 – „Brunnen zählt zweimal, insofern ist es raus“ – Brunnen als Joker beim Schere-Stein-Papier.
+- [Gag] 0:07:48 – „Sind CF und Adam befreundet? – Nein, das ist alles Profi hier.“
+- [Gag] 0:09:42 – Vorspeise als „Ersatz-Sushi“; Sushi wirkt „vom Vortag“ (0:21:10).
+- [Gag] 0:10:22 – „Tschüss, die Betrüger“ (Hörfehler „Betrugge“) als Abschied beim Essenholen.
+- [Gag] 0:12:01 – Chat: „Dürfen wir auch raten, wie lang es bis zum Krankenhaus sein wird?“
+- [Fakt] 0:12:06 – Adam: Sushi macht ihm normalerweise nichts, nur fettige Sachen; Erdnusssoße mag er sehr, ihm wird davon aber schnell schlecht.
+- [Gag] 0:13:19 – CF: Adam macht sich „drei Liter Soße drauf und sagt, der Teller ist ja leer“; dann muss der Kellner „aus dem Hamburger Kiez“ ihm den Teller an den Mund halten.
+- [Fakt] 0:15:12 – Adam war am Vortag in Frankfurt im Ostpark grillen (vier Burger) und hat den ganzen Nachmittag Baseball gespielt; Spieleabend; die im Stream gekauften Frisbees mit Trampolin-Netz („25 Euro“, eigentlich 28 Euro) wurden auch gespielt.
+- [Mechanik] 0:17:22 – Chatbefehl „!Wasser“ (Nightbot meckert); „!quiplash“ geht nicht, Bot: „leider kann man kein Spiel …“ (0:16:51).
+- [Fakt] 0:17:57 – Erste Wägungen: Leerteller ca. 569 g; Adam erster Teller 174 g (bzw. 184), Teller 1005, Starts 743 g usw.
+- [Gag] 0:20:34 – „Ich hab deinen Trick durchschaut“: Weintrauben enthalten viel Wasser und wiegen viel; Wackelpudding und Eis als „Retter“ (1:09:03), Melone ist laut Chat wegen Dichte kontraproduktiv.
+- [Fakt] 0:21:56 – Am Donnerstag kreiste in Buxtehude zwei-, dreimal ein Flugzeug übers Altersheim; ein Zuschauer fand heraus, welches Flugzeug und welche Route.
+- [Fakt] 0:22:59 – „wo wir jeden Sonntag Kampfessen im Stream essen – jetzt ja nicht mehr“; Leute wollen Adam abends trotzdem Essen bestellen („Liefer-Service“), Adam lehnt ab.
+- [Fakt] 0:23:49 – Adam schaute auf der Wetter-App (alte Werte), erwartete max. 23 Grad in Hamburg, trägt deshalb lange Hose und Ersatzhemd; reiste am Morgen per ICE an.
+- [Fakt] 0:25:20 – Telekom-Probleme zu Hause; Adam lädt die Aufzeichnung per LTE im ICE hoch, 18 % fehlen; Highlights vom Donnerstag kommen heute: „Da habe ich mal wieder Ankündigungsadam-mäßig zu viel versprochen.“ (Ankündigungsadam-Insider).
+- [Fakt] 0:28:19 – CF muss um 18 Uhr bei sich selbst streamen (Twitch), mit Thomas als Gast, den er „auslache, beleidige“.
+- [Gag] 0:27:45 – Betrugsideen: Magnete unter den Teller kleben, Gewichte, Essen in einen Beutel tun; „Die guten Sachen fallen einem immer erst danach ein.“
+- [Gag] 0:29:39 – Diskussion „Ist Abführen erlaubt?“ und „Zählt auf Toilette gehen zwischendurch?“ (0:30:38).
+- [Fakt] 0:30:46 – Ist Adam hauptberuflich Streamer? CF: „Ja, deswegen antwortet er auch nie, wenn man fragt, was er beruflich macht.“ Adam bezeichnet sich als „selbstständiger Schichtarbeiter“ (0:37:26); CF geht montags „wieder arbeiten“ und trägt Brille eigentlich nur vorm PC (1:13:11).
+- [Gag] 0:31:18 – Chat: „CF, kipp Adam was ins Wasser“ – „Welches Medikament macht satt?“
+- [Fakt] 0:33:03 – Adam liebt fettige Sesambällchen; nimmt „Entenbrustfilet sehr scharf“: „wenn die Asiaten sehr scharf dran schreiben, dann ist es schon schlimm“, aber „ihr wollt ja auch ein bisschen Unterhaltung“.
+- [Gag] 0:32:48 – Zwei-Sekunden-Regel für runtergefallenes Essen: „Das macht überhaupt keinen Sinn.“
+- [Gag] 0:34:15 – Komparsen-Gag: Die vielen Radfahrer seien ein günstiges „Komparsenset aus 10 Fahrradkomparsen“, die im kleinen Kreis fahren, „Preis-Leistung“ – „Ungefähr wie die Security.“
+- [Gag] 0:35:20 – „Reis ist total ausgewogen – das sagt ja schon der Name: gewogen.“
+- [Mechanik] 0:36:38 – Eigengewicht verraten nur gegen Spenden: das Gewicht muss in Euro zusammenkommen; „Allerdings bitte das Gewicht nach dem Essen.“
+- [Gag] 0:38:12 – Geplante „zufällige“ Überleitung verkackt, dann „mit Absicht richtig schlecht schauspielen“: Aldi-Nord-vs.-Aldi-Süd-Prospektduell.
+- [Fakt] 0:39:33 – Aldi-Duell: Adam ist Aldi-Nord-Fan, obwohl er im Süden wohnt; CF kommt aus Gießen (Hessen), zog nach Hamburg und mag Aldi Süd mehr, holte Aldi-Süd-Prospekt aus der Heimat; Adam fuhr am Mittwoch zum „norddeutschen Aldi“ und brachte Aldi-Nord-Prospekt mit. Urteil: Corny-Riegel bei Aldi Süd besser, Pizza bei Aldi Nord besser; Aldi Süd mit Sarrazza; griechische Wochen; Hähnchen-Grillis 1,99 €; Elsterglanz-Polierpaste; Gemüsechips/Rote-Bete-Chips „furchtbar“; Aldi Süd „einfach Preise runter“. Später dient das Aldi-Nord-Prospekt als Kamerahalterung (1:16:12).
+- [Fakt] 0:42:43 – Fun Fact aus dem Chat: In Großbritannien hat Aldi das Süd-Logo, obwohl nördlicher; Adam hat das bei Southampton gesehen.
+- [Mechanik] 0:45:05 – Spende Jonas 10 Euro: „Trinken nicht vergessen“ – „darauf trinken wir einen, und zwar Wasser“.
+- [Gag] 0:47:57 – „Corny-Fake-Riegel könnte übrigens auch was für CF sein.“
+- [Fakt] 0:48:43 – CF hat Wobbler-Ringe vom Cosplay, Ohropax („solltet ihr immer dabei haben“) und rätselhaftes „Tierfutter“ dabei.
+- [Gag] 0:49:31 – Kellner/Fotograf: „Herr Adam? Für Instagram und für euch?“ – „Schreib's auf den Tisch wie immer.“
+- [Gag] 0:51:29 – „Gibt es in dem Restaurant auch Sky Sky Sky?“ – „Sky All You Can Watch wäre ganz witzig.“
+- [Gag] 0:52:26 – Chat: „Bitte zusätzlich Bounty essen. Das gehört für mich zu einem qualitativen Stream mit dazu.“
+- [Fakt] 0:52:44 – Handyakku: bei 76 %, neulich nach 5 Stunden Dauerstream noch 20–30 %. Hotspot für 130 Euro gekauft, fällt aus („weil es sich gelangweilt hat“, 1:16:59); ohne Hotspot kann die Spielstand-Einblendung nicht geändert werden; zwei Netze angeschlossen.
+- [Gag] 0:53:02 – „Die gesündeste Mischung“: Pommes, Kartoffelecken, Melone, Melonen-Wackelpudding; Süßkartoffel-Pommes „lecker“ (1:18:40).
+- [Fakt] 0:53:49 – Geplante Obsoleszenz-Diskussion: Adam rät, kein teures Gerät zu kaufen und auf zwei Jahre zu rechnen.
+- [Gag] 1:01:41 – Running-Sushi-Laufband-Streiche: GoPro unter Haube aufs Band, gebratene Würstchen, drei Gummibärchen, Steak in die Haube gequetscht, Hundefutter, Döner, ferngesteuerte Spinnen, Schild mit „Niete“; Rentnerpaar „Du, Gerd, isst man das so?“, Kellner: „Spezialität aus Seng Wang“. Idee „Verstehen Sie Spaß“ in einem Lokal kurz vor der Schließung.
+- [Fakt] 1:02:02 – Entstehung der Idee: Beide saßen mittags in leerem All-you-can-eat-Sushi (damals noch pro Teller bezahlt) und dachten, man könnte eine Kamera aufstellen und Leute zuschauen lassen.
+- [Gag] 1:06:51 – Zuschauer Pichu will „die Niete“ von CF zugeschickt bekommen; CF: schreib an support@massengeschmack, „nein, Spaß“.
+- [Gag] 1:08:00 – Adam: „Ich frag ja vorher auch mal 400 Leute, ob die im Bild sein dürfen.“ CF: „Respekt dafür, dass du das stemmst.“
+- [Gag] 1:09:40 – Essensreste: „Das geben wir den Hunden und was die übrig lassen, kriegt dann Thomas.“
+- [Fakt] 1:10:47 – Zwischenstand ca. 1:10: Adam ca. 140 g in Führung (932 g); bei 1:37 Adam 1066 g, CF ca. 200 g zurück, „volles Risiko“.
+- [Gag] 1:11:01 – Laute Musik vom Nachbarlokal: „Wir haben die extra gebucht. Extra lizenziert.“
+- [Gag] 1:14:24 – Obstbar: Unter jedem Topf steht ein großes Schild „Obst“, vier Schilder nebeneinander – „Der Name ist Programm.“
+- [Fakt] 1:19:44 – Twitter-Tipp: Bitterstoffe beeinflussen das Sättigungsgefühl; Adam bestellt deshalb Eiskaffee und Espresso.
+- [Mechanik] 1:22:00 – Datingfragen-Liste („200 normale Fragen und 201 Datingfragen“), wie bei „MG Direct“: Welches Level bist du (Adam: „Zwei“), Lieblingsfarbe (Adam: Gelb und Grün, „knallig gelb und grün beruhigt“; CF: früher Rot, jetzt Gold-Orange), Apfel oder Pfirsich (Adam: Apfel, „so ein richtig grüner Apfel“).
+- [Fakt] 1:24:21 – Musik: Adam hört gern Left Boy (Österreicher, rappt englisch; Lied „Security Check“), frühen Deutschrap, RBA-Rap-Battles; per Sprachnachricht vom Stiefvater 257ers bekommen; Adam mag Zugansagen als Sprachnachrichten. Lieblingslied mit Rock/Punk/Metal-Hintergrund: Samsas Traum „Ein Fötus wie du“; empfiehlt Zugezogen Maskulin „Plattenbau Ost“ (Video-Stimmung, Perspektivlosigkeit ostdeutscher Jugend): „Das ist auch eine Bierd, würde man im Vokabular von SkylineTV Live sagen.“ (1:28:26)
+- [Gag] 1:26:45 – CF-Parodie-Antwort: „Ich höre gern Lady Gaga, gehe gern ins Kino, schwimme gern, fahre Fahrrad und grüß meine Oma aus Wuppertal. – Mit Tante Truda aus Buxtehude.“
+- [Fakt] 1:29:08 – Bei SkylineTV Live muss Adam „immer die ganze Zeit liefern“, Chat schreibt alle 30 Sekunden „jetzt eskalier mal“; Donnerstag war Gewitter.
+- [Mechanik] 1:31:02 – „Zwei-Minuten-Fragen-Challenge“: jede Chatfrage mindestens zwei Minuten bereden, notfalls Antwort viermal wiederholen.
+- [Person] 1:32:04 – Zuschauer „Waste of Time Factor(y)“ kritisiert, Adam solle sich bei SkylineTV mal 10 Sekunden Zeit nehmen; CF antwortet „als Regisseur für SkylineTV“, dass das von dessen Forderungen abhänge („Vorschläge beginnen mit mein Gott, meine Güte… jetzt Quiplash“).
+- [Fakt] 1:35:32 – Adam hat Schuhgröße 42 (laut Wikipedia häufigste Männergröße), Chat spottet „kleiner Mann lebt auf großem Fuß“; Adam etwa 1,77 m (Transkript unklar); bei Alsterfilmen sind alle gleich groß außer Mario.
+- [Idee] Sprachdurchsage/Chatzeile: „Der Tisch ist heute Kameramann.“ / „Reis ist ausgewogen – gewogen.“ / Weltobjekt: Einkaufswagen im Kanal; „Komparsen-Radfahrer“, die im Kreis um eine Stelle fahren.
+- [Gag] 1:40:50 – Running Gag „Wer hat's gesagt? – Regie!“: CF fragt ständig die „Regie“, Chat zitiert „wer hat's gesagt? lach smiley“; „Ich weiß auch nicht, wer das wirklich checkt, dass das die ganze Zeit fake ist.“ Später (2:23:06) Chat: „Julian Schlichting heute in der Regie – und alle verleugnen ihn“; „Ich glaube die Hälfte versteht die Witze nicht mehr, weil das inzwischen so selbstverständlich ist“ (2:38:59).
+- [Fakt] 1:42:23 – Werden die Guides bezahlt? „Nö.“ Adam trug oft Unkosten/Fahrt; Guides gaben oft selbst etwas dazu: Smash lud nach dem Stream alle zu Cocktailrunden ein, Julian kaufte selbst Sachen ein.
+- [Fakt] 1:43:20 – Mars oder Twix: Mars. „Wie wichtig ist Schule? – Sehr wichtig.“ Metal: früher viel DragonForce, Punk wie „WIZO“/„Das Untergangskommando“ (Hörfehler), System of a Down „verdient ein eigenes Genre“ (vermutl. CF).
+- [Gag] 1:44:32 – Chat bittet, die „Türschloss“-Geschichte zu erzählen – „aber nicht heute“.
+- [Brunnen] 1:44:48 – Chatfrage: „Könntest du Adam nachmachen, wie er ein BrunnenTV-Special zu einem Wasserglas macht?“ – Es gibt einen Brunnen ganz in der Nähe und im Lokal selbst einen kleinen Brunnen (mit Karten); Plan: am Ende heimlich mit der Live-Kamera rausgehen und vorbeifilmen. Außerdem ein Brunnen „ein paar Straßen entfernt“ (Hörfehler „Ransbek“), „den du leider bei der Hamburg-Folge in der ersten Staffel vergessen hast“.
+- [Brunnen] 1:45:54 – CF: „Ich finde diesen BrunnenTV-Kanal übrigens wahnsinnig schön gepflegt“; der Gag werde konsequent fortgeführt, „jedes Mal neue Videos, von denen keiner weiß, dass die von unserem Livestream sind.“ Chat 2:16:08: „Bitte nicht den Brunnen vergessen“; 2:20:53 „Brunnenhilfe dürfen wir nicht vergessen“; 2:38:35: „Bim Bams Highlight für heute wird der Brunnen sein.“
+- [Gag] 1:46:20 – Gebackene Banane/gebackener Apfel gemischt – „du weißt nicht, was du kriegst“; Schale „Bunte Vielfalt“ = vermutlich Reste; „Sind die Rumkugeln beim Bäcker nicht auch so Reste?“
+- [Mechanik] 1:48:00 – „Was macht die Regie? – Die Stadtspenden.“ Städtespenden für den nächsten Donnerstag (Adam zieht ab 18 Uhr wieder durch die Straßen) laufen weiter; CF kann sie durchsagen. Da CF nicht im Sprachstudio sitzt, werden Stadtspenden nicht im Chat angezeigt, Adam trägt sie manuell ein (2:01:44).
+- [Ort] 1:57:36 – Stand der Städteauktion: es führt Nuuk (Grönland), Gebot von Chris; außerdem Dresden-Prohlis mit Currywurst(-Stück) für 7 (von 13GreenFriars37) (2:02:31).
+- [Mechanik] 2:21:59 – Auktionsdetails: Mindestgebot 2 Euro, „Stoffel bietet immer 3 Euro statt der Mindestsumme von 2“; Bim Bam bietet 3 Euro für einen ellenlangen Kauderwelsch-Ortsnamen (Buchstabensalat „XLOLHHVLBYEWPEELPLLWXDQUIWKWIOL“), Adam versucht ihn vorzulesen: „Ich werde es noch irgendwann ein bisschen flüssiger können.“
+- [Mechanik] 1:56:32 – Spenden-Sprachausgabe: CF bietet an, Spenden sprachsynthetisch nachzusprechen oder per Bot vorlesen zu lassen („Dollar, Dollar, Dollar“), mit Kinderstimme, weiblich, männlich, Akzent, Dialekt. Adam: Er hat seine Donation-Stimme „gecastet“; gewonnen hat die, die „mitten im Satz aufgehört und dann weitergemacht“ hat – „das war sehr entscheidend“.
+- [Fakt] 1:49:47 – Datingfrage schönstes Urlaubserlebnis: „Ich hasse Urlaub“ (Urlaub sei stressiger als Arbeit); 2015 eine Woche Urlaub auf Rat von Arbeitskollegen, nur dank ein paar kennengelernter Mädels nicht langweilig („Chili Chili Bang Bang“) – Sprecher vermutlich Adam.
+- [Mechanik] 1:50:59 – Fragen aus dem Chat = „Zwei-Minuten-Frage“, je eine Minute pro Person.
+- [Fakt] 1:51:49 – Erkannt werden auf der Straße: Adam selten, meist bei Livestream oder im/am Zug (Regionalbahn in Hessen, ICE Richtung Frankfurt ab Uelzen „schöne Sendung“); CF in der Berufsschule Marburg in einer „assigen Dönerbude“: „Bist du nicht CF? Ich hab dich bei Holger auf der Couch beim Live-Talk gesehen.“ CF war früher bei FKTV.
+- [Fakt] 1:58:39 – Elektrische Zahnbürste: Bürstenkopf „nach acht Jahren“ gewechselt; Station mit UV/Ultraschall; Zahnpasta-Spritz-Anekdote. „Was ist der schlimmste Name für ein Kind? – Holger.“ / „Porni“. Einer sollte als Mädchen „Michelle“ heißen.
+- [Fakt] 2:00:04 – Süßes: Schoko-Keks von Ritter Sport, Ikea-Schokolade empfehlenswert, Gummibärchen eher Trolli; Instagram-Foto mit riesigem Gummi-Burger angekündigt.
+- [Person] 2:00:43 – MassengeschmackTV (= Holger) im Chat: „Bin schon wieder weg, habe Besseres zu tun, als Leuten beim Essen zuzugucken.“ Konter: früher mussten sie ihm beim Essen zusehen („Hast du eine Serviette?“, „Hast du auch Chicken Wings?“ – „Ist das eine neue Airline?“).
+- [Ort] 2:03:27 – Das Wasser am Lokal ist ein Fleet (Hamburg); Idee „Fleetball“, Floorball spielen; Einkaufswagen im Fleet soll beim Bezahlen gefilmt werden.
+- [Fakt] 2:04:11 – Programmieren: „das meiste selbst beigebracht“, Ausbildung gemacht (gut bezahlt), in der Berufsschule Java, später Fach „Streaming Technology“ (Sprecher unklar).
+- [Fakt] 2:06:10 – „Südkorea“ (Zuschauerin) habe aus allem etwas Größeres gemacht: „aus deinem kleinen Dingsbums ein Sprachstudio“ und aus CF und Adam eine Freundschaft.
+- [Fakt] 2:08:49 – Bitcoin: alte Wallet mit 0,1 BTC gefunden (einst für ca. 2 Euro gekauft), zum Kurs um 2.540 verkauft, Kurs zwischenzeitlich 2.600, später darunter.
+- [Fakt] 2:07:58 – Hotspot/WLAN fällt wieder aus: „Spendet für neue Technik, Leute.“
+- [Fakt] 2:11:09 – „Mit welchen drei Worten würdest du dich beschreiben? – Quadratisch, praktisch, gut.“ Schönstes Geschenk: McDonald's-Gutscheine; als Kind Burger-King-Rabattgutscheine (Zeitungsausträger-Block) auf eBay (damals noch „Alando“) verkauft mit Ersparnis im Titel – „sehr asozial, da war ich sehr jung“ (Sprecher vermutlich Adam).
+- [Fakt] 2:12:41 – „Was tust du leidenschaftlich gern? – Essen.“ Erster und zweiter Kuss „dieselbe Person“; prägendster Freund: „Sag einfach Klaus.“
+- [Fakt] 2:13:59 – Adam korrigiert: „Erstmal heißt es SkylineTV, ich weiß nicht warum immer Skyline … eigentlich heißt es sogar SkylineTV Live, das ist ja das Format.“ Shop-Aktionen auf der Seite erfragt.
+- [Fakt] 2:15:27 – Adam hat sich eine Oberfläche gebaut, um zwischen Livesignal und Kamera Grafiken einzublenden (per Handy steuerbar); Spenden-Einblendungen aus der Regie sieht er selbst nicht, muss sie durchgesagt bekommen.
+- [Fakt] 2:17:48 – Neue Visitenkarten: drei Leute arbeiten an Entwürfen, keine weiteren Einsendungen nötig; sollen bald gezeigt/gedruckt werden.
+- [Fakt] 2:18:55 – Adam stört, wenn Chatter mit anderen Nicknamen angesprochen werden (MassengeschmackTV = „Holger“, Andreas Schickowski kam letzten Donnerstag in den Chat); bei vielen Nicknamen weiß er nicht mehr, wer wer ist.
+- [Fakt] 2:20:30 – Ende geplant um 16 Uhr; Idee nachträglich: Koop-Wertung „Zusammen verspeisten sie …“ weiß auf schwarzer Tafel.
+- [Fakt] 2:21:31 – Lieblingsautomarke: „vom Auto abhängig“, Audi baut viele, die er kaufen würde; „Ich fahre Auto, aber nur andere Wagen, und zwar unversichert“ (Witz, vermutlich CF).
+- [Fakt] 2:23:37 – Tastatur-Wissen „Wer wird Millionär“-Frage zu QWERTZ.
+- [Fakt] 2:24:11 – Angewohnheiten: schweift beim Erzählen oft aus; „kleiner Messie-Sammler“ mit „Archivierungswahn“; redet sehr leise (Zuordnung unklar).
+- [Gag] 2:24:41 – Follower-Begrüßung: Adam macht bei neuen Followern eine motivierende Stimme („Vielen Dank fürs Dabeisein“), abgeguckt von Kronkh; CF parodiert: „Hey Wasted Time Factory, vielen Dank fürs Zuschauen und bis später.“
+- [Gag] 2:26:53 – Adam: „Ja, Partypeople …“; nach kurzer Pause 2:29:29 CF: „Hey Party People – Copyright by CF. Yes, das gehört mir.“ (Herkunft des „Party People“-Grußes wird CF zugeschrieben).
+- [Gag] 2:28:01 – Abgesprochener Gag: Auf „Wie möchtest du auf gar keinen Fall heißen?“ wollten beide nach einer Sekunde „Porni“ sagen – verpatzt, dann aufgeklärt: „Da merkst du, ob du mit einem Profi zusammenarbeitest.“ Stream kurz pausiert („drückt einfach gleich auf F5“).
+- [Gag] 2:29:34 – King of Games: „brauche noch zwei Abos, bitte helfen“ – Adam: Das sei der klassische erste Kommentar im Livechat „auch immer wenn ich unterwegs bin“; Adam verspricht scherzhaft, am Donnerstag ab 18 Uhr „zwei Abos, vier Abos und ein D-Abo“ zu besorgen.
+- [Gag] 2:34:29 – Chat (Kapconi): „Wenn du die Anschlüsse an deinem Laptop abklebst, hast du ein 1a MacBook.“
+- [Fakt] 2:34:47 – „Ich mag an mir, dass ich gesund bin, dass ich viel aushalten kann.“ Toilettenpapier: drei Lagen.
+- [Gag] 2:35:22 – Lauter Müllwagen: „Der Müllwagen aus Berlin – und in Hamburg hat uns auch einer verfolgt, Staffel 1 – das war derselbe.“ (Running Gag verfolgender Müllwagen)
+- [Gag] 2:35:50 – CF zu Adam beim Essenholen: „Tschüss, du Betrüger.“
+- [Fakt] 2:32:55 – Zwischenstand: Adam 1,48 kg, CF ca. 1,3 kg – „schon wesentlich mehr als ihr geschätzt habt“; CF: „Gebe ich euch die Show oder gebe ich Adam den Sieg?“ (nach Lebensmittelvergiftungen hört er auf seinen Magen).
+- [Fakt] 2:36:39 – „In Hamburg ist selten gutes Wetter“; mongolischer Grill im Lokal; eine alleinsitzende Frau könnte Zuschauerin sein (YouTube mit Chatfenster auf dem Handy).
+- [Fakt] 2:41:57 – Chat-Schätzung Eltenpower: 1,8 kg für Adam, 1,5 kg für CF – „das ist hoch angesetzt“ (am Ende fast erreicht).
+- [Fakt] 2:43:36 – Datingportale: einer nutzte mal „Lovoo“ – „nicht schön“, Rat: bei ernsthaftem Interesse keine solchen Portale; Speed-Dating-Phase mit einem Freund in Frankfurt (vermutl. Adam, 2:49:08) – im Profil Sätze wie „I live for the life …“, abgeschnitten, weil das Textfeld voll ist.
+- [Gag] 2:47:41 – Zwei-Minuten-Frage „Wo findet man denn nun die Frauen?“ – ironischer „ultimativer Tipp“ und „Life-Hacks“; YouTube-Hater: „Leiht euch einen Welpen“ – „Hunde und Kinder ausleihen“.
+- [Fakt] 2:50:24 – Stadttouren mit bekannteren YouTubern: Adam fragt Größere an (z. B. für München „Open Mind“ vorgeschlagen), bietet sogar Aufwandsentschädigung/Unkosten an; neuer Tipp für einen größeren YouTuber in Kiel.
+- [Mechanik] 2:52:49 – Idee „ewiger Spielstand“: nächstes Mal wieder eine Challenge über den ganzen Stream, heutiger Sieg wird als 1:0 bzw. 0:1 mitgezählt.
+- [Fakt] 2:54:07 – Chatfrage, ob Holger verlobt sei – „Holger seit Ewigkeit nicht mehr gesehen“.
+- [Mechanik] 2:54:57 – „Fragen-Express“: Cola oder Fanta (Adam Fanta?/CF Cola), Spiel des Lebens oder Monopoly (Monopoly), Zahl 190 → „Pokémon“ bzw. „Zuschauerzahl“, 1188 → „Zuschauerzahlen von SkylineTV“ (Gag), Stärken: „Ich kann sehr gut massieren“, acht Beine statt acht Arme, Regenschirm statt Mütze.
+- [Fakt] 2:56:47 [kein Gag] – „Ewig leben?“: Adams Familie gehört den Zeugen Jehovas an (glaubt an ewiges Leben); Adam: Mensch sei für endliches Leben gemacht; Sekte sei es für ihn nicht (keine finanzielle Ausbeutung, aber Kontaktabbruch beim Austritt). Schon 1:59:04 erwähnt („bei Zeugen Jehovas aufgewachsen“). Privates/Religion – nicht als Gag verwenden.
+- [Fakt] 2:59:28 – Haustiere: Adam hatte einen Papagei, will seit zwölf Jahren einen Hund, hat aber keine Zeit „wenn ich 80 Stunden Streamer mache“; der andere hatte zwei Hamster, zwei Zwergkaninchen, hätte gern Meerschweinchen. Socken schwarz, Lieblingsjahreszeit Sommer.
+- [Brunnen] 3:01:00 – „Und die dürfen den Brunnen nicht vergessen – für Elten Power. Wenn ich eins noch heute machen möchte, dann den Brunnen für Elten.“ Ohne Empfang „wird Elton traurig“, dann eben Video hochladen.
+- [Fakt] 3:01:51 – Gelbe vs. blaue Schaukel (CF: gelb wirkt grell, „erkennst nicht, ob es rostet“); Tattoos: Adam mag keine; CF hätte gern einen Barcode am Hals „weil jeder Mensch käuflich ist“ (QR-Code-Idee). Nah- oder Fernkampf, Knoblauch oder Zwiebeln, „gut oder böse? – Böse.“
+- [Fakt] 3:09:56 – Letzter Zahnarztbesuch „vor neun Jahren“; „nicht laktoseintolerant“, hält das für einen Mythos; kein Herr-der-Ringe-/Fantasy-/Game-of-Thrones-Fan (Sprecher unklar).
+- [Fakt] 3:12:14 – CF zitiert Adam: „Ich trinke normalerweise gar keinen Alkohol, nur im Stream“ – „Wie oft streamst du? – Jeden Donnerstag.“ Adam spielt kein Instrument (Keyboard als Kind), wäre gern zum Lernen gezwungen worden; kann „ein bisschen“ kochen.
+- [Fakt] 3:14:12 – Adam ist „Smiley-Freak“, schreibt Smileys mit Nase, damit sie nicht in Emojis umgewandelt werden; Hand-Emojis in Messengern immer schwarz. „Ich denke mir jeden Donnerstag, was die Leute wohl denken.“ Stadtmensch: „Big City, Frankfurter.“
+- [Mechanik] 3:15:15 – Troll-Spenden-Insider: CF und Adam schicken sich regelmäßig kleine Spenden (~1 Euro) unter falschem Namen, um den anderen zu trollen („im Prinzip finanzieren wir nur PayPal“); Zuschauer sollen raten, welche das waren. Beispiel: CF als „Ballbruder“ mit 2 Euro „dafür, dass der Ball Adam rausgeholt“ wurde (Ball-Insider). CF schickte auch mal Spenden mit BRD-GmbH-Parodietext.
+- [Fakt] 3:16:29 – Abonnentenwachstum: Chat meint, alles verdanke Adam Holger/FKTV; Adam: einmal ein Schwung von ca. 400 Abos, aber seit ca. 800 Abonnenten kommen die Leute wegen anderer Sachen – vor allem über Videos zur eigenen Stadt (z. B. aus Erfurt, Darmstadt); Adam bucht selbst Werbung.
+- [Fakt] 3:19:41 – Adam ist Einzelgewerbetreibender (daher nicht im Handelsregister); sein Programmiererprofil hat er gelöscht, „weil ich genügend Aufträge habe“. Nachname im Transkript als „Wolk“/„Wolke“ (Hörfehler möglich).
+- [Gag] 3:18:52 – Parodie-Klickbait-Seite „heftig.co“ → „Ohne Scheiß.co“ mit Schlagzeilen („Diese YouTuber verraten ihren PIN-Code im Stream“, „Dieser Geschäftsführer stagniert bei 3000 Abos vier Jahre lang – es geht bald aufwärts“); wird Running Gag bis Streamende (manche Schlagzeilen geschmacklos, nicht übernehmen).
+- [Gag] 3:22:08 – Eine Fliege im Essen wird mitgewogen: „da ziehen wir ein Gramm ab“; Knuddels-Name-Frage, Adam: nie Knuddels genutzt, würde sich „Frutti-Höchstin 63“ nennen (Hörfehler).
+- [Fakt] 3:23:04 – Ein Beteiligter verkauft gerade sein viertüriges Auto; Kleidungsfarbe-Gag: „Orange“ (bei weißem bzw. schwarzem Hemd) für Farbenblinde.
+- [Ort] 3:25:00 – Vom Tisch zwei Meter runter ist „gleich der Bach“ (Fleet).
+- [Ort] 3:30:07 – Hannover: Chatter Imp hat angeboten, bei einer Hannover-Tour dabei zu sein; Bittersweet würde 600 Euro gegen Hannover bieten („dann brauchen wir nur noch Leute, die 601 Euro für Hannover bieten“) – Städteauktion.
+- [Gag] 3:31:35 – „Spendet für einen neuen Laptop“; Passwort-Gag; Adam „verrät“ PIN „1337 – Leet“, dann „0000“.
+- [Gag] 3:34:33 – Emotionale Erpressung: Chat soll zurückspulen, „sonst gibt es kein BrunnenTV“; „Ihr habt eine ganze SkylineTV-Folge aus Darmstadt zurückgespult, bis zu einer Eiswaffel, die runterfiel“ (Darmstadt-Eiswaffel-Insider).
+- [Mechanik] 3:35:00 – CF wirbt für twitch.tv/cfnewx um 18 Uhr.
+- [Fakt] 3:34:06 – Endstand: Adam 2,023 kg (bzw. 2,024), CF ca. 1,759 kg (+ weitere Teller, am Ende fast gleich); aber Adam hat beim letzten Teller vergessen zu wiegen und es fiel niemandem auf – „Dann ist die Runde ungültig, CF hat gewonnen“, Wiederholung gefordert. „Das Gramm weniger war die Fliege.“ Zusammen über 4 kg in rund 4–4,5 Stunden, plus 0,75 l Wasser.
+- [Gag] 3:38:08 – „Partypipi“ (Party People) – „Wir sind hier nur 100 Leute.“ Zuschauerzahlen im Stream ca. 91–190, zwischendurch Chat „352 Leute“ (2:41:48).
+- [Gag] 3:39:36 – Für die Kamera wurde ein zweiter Tisch dazugestellt; Kellner fragte „Kommen da noch welche?“ und deckte sieben Gedecke – „Ihr zählt ja als Zuschauer, wir haben quasi noch 109 Leute hingesetzt.“
+- [Brunnen] 3:40:22 – „Overlay ausblenden vor BrunnenTV“: Sonst schneiden die Clipper das raus, laden es auf den Kanal hoch und da steht dann der Punktestand – „der ganze Bluff“ wäre dahin.
+- [Fakt] 3:42:05 – Rechnung: 37,40 Euro (für beide), 5 Euro Trinkgeld; Glückskekse mitgenommen.
+- [Gag] 3:47:55 – Beim Rausgehen (falsche Tür/Richtung): „Falsche Bude!“ – kurz darauf erneut „Falsche Bude! Okay, schön.“ und „Leute. Party People.“; an der Ampel 3:59:22 „Falsche Bude. Falsche Straßenseite.“
+- [Brunnen] 3:48:16 – Geplanter Brunnen in Wandsbek (am Wandsbek Markt, ca. 8 Minuten zu Fuß bzw. Bus) – wegen Zeitnot nicht mehr geschafft: „Es tut uns leid, wir müssen es nachholen mit dem Brunnen. Einen haben wir wenigstens gemacht.“ (4:07:08); Adam: „Wer weiß, was ich hier in der Zwischenzeit bei BrunnenTV drauf gedrückt habe – gleich noch ein Brunnen für euch“ (3:49:52).
+- [Ort] 3:54:56 – Hamburg-Wandsbek: direkt in der Nähe das (alte) Film-Studio von Alsterfilm/Massengeschmack; AK Wandsbek (Krankenhaus) links – Chat: „weil es am Magen ausgepumpt werden möchte“; Tierbestatter auf der anderen Straßenseite (aus dem ersten Hamburg-Livestream, „Staffel 1 von der Tour“, 3:56:10); Laden „Zicke-Zacke“, „Zum Schützenhof“ (4:12:39).
+- [Gag] 3:56:34 – Vorbeifahrende rufen „SkylineTV!“ – „Was machst du hier? – Ja, essen! Live filmen, essen, heute vier Stunden essen.“
+- [Fakt] 3:54:45 – Car2Go/DriveNow: Adam fährt in Hamburg Carsharing (Car2Go ca. 6–8 Euro, am Vortag 8,91 Euro; DriveNow 31 Cent/Minute, voll versichert, Tankkarte im Auto, Freiminuten fürs Tanken; Registrierung mit Führerscheinprüfung, ca. 5 Minuten). Bittersweet zahlt per Spende die Fahrt („Geld an Ronny“, „Freunde und Familie“).
+- [Gag] 4:02:28 – Spontanbesuch bei Holger am Studio/Fenster: Chor „Wir wollen den Holger sehen!“, CF: „Bitte gib mir meinen Job wieder … das war nicht so gemeint mit dem Sahneschlagen“; Moritz („Moritz und die anderen“) läuft vorbei; Vergleich „wie beim Drachenlord – man kommt an den Zaun, aber erreicht die Prominenz nicht“; schließlich erscheint Holger kurz am Fenster: „Bitte einmal sagen: abonnieren!“ – „Tschüss, du Betrüger!“ (4:05:19). CF: „Ich hab grad meinen Job aufs Spiel gesetzt für diesen kleinen Gag.“
+- [Gag] 4:04:19 – „Na gut, dann sehen wir uns nächste Woche wieder. Tschüss, du Betrüger!“ – Abschiedsruf mehrfach im Stream (0:10:22, 2:35:50, 2:55:10, 3:01:29, 4:04:19, 4:05:19).
+- [Gag] 4:07:00 – Chat feiert die Aktion mit Mittelfinger-Emojis: „Geile Mittelfinger-Eskalation, Klimaanlage an.“ Stream heißt im Nachhinein „Freskalation“ (Fress-Eskalation, 4:09:12).
+- [Fakt] 4:09:25 – Feedback erwünscht, ob man so etwas wieder will; Alternative: gemütlich Kaffee ohne Wettbewerb, „muss gar nicht die große TV-total-Eskalation sein“; „ich hole gerne weitere 200 Fragen raus“.
+- [Gag] 4:13:03 – Mikrofon mit Wasser drin „seit dem letzten Regen in Augsburg“, wo es „so tolle Zooms“ gab; Chat führt „Zoom-Count“.
+- [Fakt] 4:15:14 – Adam fährt teils vorab zum Test in eine Stadt, um den Empfang zu prüfen („sonst habe ich den Leuten zu viel versprochen“), aber nur bei geringen Fahrtkosten nahe Frankfurt; bei Kiel befürchtet er Netzüberlastung.
+- [Ort] 4:10:44 – Nächster Stream: Donnerstag 18 Uhr in Kiel auf der Kieler Woche, „mit Adam vor der Kamera, Chris an der Kamera und jemand in der Regie“; Leute aus Kiel erzählen mit. Hamburg wieder möglich, „einfach dafür bieten“, ggf. mit Tagesflat-Auto ganz Hamburg zeigen.
+- [Fakt] 4:16:43 – Abschied: CF dankt Adam für Technik und Kanal; der Stream lief auf Adams Kanal, Adam schaut danach CFs Twitch-Stream; „Tschüss“.
+- [Idee] Sprachdurchsage „Falsche Bude! Falsche Straßenseite.“ beim Navi-Fehler; Chat-Mechanik „Troll-Spende“ (1-Euro-Spende unter falschem Namen); Brunnen-Rubrik „Brunnen für Elten“ als Zuschauerwunsch-Brunnen; Weltobjekt Einkaufswagen im Fleet, Running-Sushi-Laufband mit fremden Gegenständen; Minispiel „Teller wiegen“ mit eskalierender Waage.
+
+FERTIG: 1 Video gelesen

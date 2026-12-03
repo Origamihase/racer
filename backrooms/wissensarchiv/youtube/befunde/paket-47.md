@@ -1,0 +1,266 @@
+# Befunde Paket 47
+
+## Jadebusen (mit Marco von ehrlichesessen) | 7.9.17 | komplette Aufzeichnung (AFPJAWJTuzs, 2017-09-07 gestreamt / 2017-09-22 hochgeladen, Livestream-Aufzeichnung, 4:41:02)
+https://youtu.be/AFPJAWJTuzs
+Kurzinhalt: Donnerstags-Stream aus Wilhelmshaven, weil der Chat „Jadebusen“ als Ort gewählt hatte. Adam startet im Käseladen „Käse Theo“ in der Marktstraße, trifft einen Junggesellenabschied und sitzt danach lange mit dem Koch-YouTuber Marco (Kanal „Ehrliches Essen“, arbeitet beim Lokalsender „Friesischer Rundfunk“) im Café; später Südstrand, Wattenmeer, Gewitter.
+
+### Teil 1 (0:00:00–1:07:00)
+- [Gag] 0:00:10 – Begrüßung „Hey Party People, willkommen vom Jadebusen.“ / 0:00:25 „Gleich gibt es jede Menge Busen, das dann an der Küste.“
+- [Gag] 0:01:21 – Chatfrage, ob Adam jeden Busen zählt: „Ja, und wir sind jetzt schon bei 12.“ / „Ich bin der ultimative Busen-Counter.“
+- [Fakt] 0:00:46 – Wilhelmshaven hat viel LTE, daher „Wir streamen in Full HD“ (dreimal wiederholt, wiederkehrende Formel; auch 0:36:24 zu Kellnerin „Wir streamen in Full HD“, 0:51:25 „Sie wusste ja nicht, dass ich heute einen Full-HD-Stream [mache]“).
+- [Person] 0:00:53 – Team-Vorstellung: Chris aus Hamburg an der Kamera, CF im „Sprachstudio“ (fasst Adam den Chat ins Ohr zusammen), Sprecher „Johannes Michael Lemmen oder wie auch immer der heißt – der gibt sich immer ständig neue Vornamen, deswegen benutze ich schon zwei von ihm“, im Chat moderiert Christine („benehmt euch, denn sie macht ihren Job sehr, sehr gut“).
+- [Fakt] 0:01:01 – Adam stellt sich als „Adam Wolke“ vor (Hörfehler möglich).
+- [Fakt] 0:01:30 – knapp 20 Grad, Adam spricht vom „komischen verhassten Sommer“ 2017; tut so, als wäre noch Spätsommer.
+- [Fakt] 0:02:05 – Adam ist seit dem Vortag in Wilhelmshaven, hat sich ein Fahrrad gemietet, ist gestern durch die regnerische Küste geradelt.
+- [Ort] 0:02:19 – Käseladen („Käsepalast“, später „Käse Theo“, Marktstraße 0:28:02), Adam war schon am Vortag dort Käse kaufen; der Inhaber ist laut Marco seit Jahrzehnten ein Unikat der Marktstraße („Käseonkel“, 0:48:47).
+- [Gag] 0:03:04 – Adam will „Käse to go“, um jeden, den er anspricht, mit einer „Käsefahne“ anzusprechen.
+- [Gag] 0:04:57 – Adam probiert starken Stinkkäse (Bergkäse aus Lechbrück am See / „Weißlacker“, „Räskäse“/„Reeskäse“) und ist entsetzt („aber wirklich jetzt? Moment nochmal!“); Verkäufer: der ist für Käsespätzle, danach „zwei Tage lüften“.
+- [Gag] 0:03:46 – Adam: „kein Problem, ich habe schon Currywurst Schärfe 6 gegessen“ (Anspielung auf frühere Scharf-Ess-Aktion).
+- [Fakt] 0:08:14 – teuerster Käse im Laden: Roquefort, ca. 29 €/kg; Karamellisierter Ziegenkäse aus Norwegen (Karamellkäse) schmeckt Adam am besten.
+- [Gag] 0:09:36 – Adam will dem Chat je eine Scheibe Käse spendieren: „Dann komme ich so auf 70 Euro“ (bei 144 Zuschauern).
+- [Gag] 0:09:33 – „Das regnet aus der Klimaanlage.“
+- [Mechanik] 0:10:00 – Adam „baut gerade einen Bot“, um Spenden besser zu überblicken; auf der Homepage SkylineTV.Live sieht man die laufende Abstimmung für die nächste Donnerstagsstadt.
+- [Mechanik] 0:10:21 – Städtegebote: „Master“ 3,36 € für Schwerin („Schwery“); Onkel Egon hat „Novosibirsk – Schnitzel essen mit Putin“ gespendet [Politik: kein Gag]; „Ausland hat immer eine Mindestsumme“, Russland hat noch keine offizielle.
+- [Ort] 0:10:45 – Gebot für Oberwiesenthal („höchstgelegene Stadt Deutschlands mit Schanze“; „alle Leute, die sagen, geh zur Schanze, das ist die ideale Gelegenheit“), 3G vorhanden, Adam will drei Netze koppeln plus tschechische Netze.
+- [Ort] 0:11:04 – Gebot für „Gipfel Mount Everest“ schon in den Tagen zuvor eingegangen.
+- [Mechanik] 0:11:08 – Bietverfahren bis 21 Uhr plus Verlängerung: wenn jemand kurz vorher bietet, muss danach 5 Minuten gebotsfrei sein.
+- [Mechanik] 0:13:00 – „Tante Elli“ spendet 3,31 €, bekommt „dafür dieses Käsestück“; Gebot für Duisburg; „Geräusche kriegen wir eingespielt, das ist die neue Technik“ (neue Sound-Einspieler).
+- [Gag] 0:11:42 – Chat will, dass Adam ein 2-kg-Käserad kauft „zum Rumfahren“, „so wie damals in Saarbrücken, wo wir mit dem Ding in diese Veranstaltung gecrashed sind“ (Rückbezug).
+- [Gag] 0:12:03 – Adam-Wunschgag: Essen, das er dem Chat anbietet, „richtig schön in die Linse einreiben“; Kameramann schüttelt den Kopf; Selfie-Stick-Kamera (Panasonic) kostete 412 €: „412 Euro für einen Gag ist der teuerste, aber ist auch der lustigste.“
+- [Gag] 0:14:04 – Chat (Blau Krone) will Käse für die Möwen; Adam ironisch: „großer Freund davon, Möwen zu füttern“.
+- [Gag] 0:14:51 – „Der duftet ein wenig“ – „Das bezieht sich nicht auf den Käse, das bezieht sich auf meinen Nachbarn.“
+- [Fakt] 0:15:12 – Adam sagt zu Urlaubern aus dem Emsland, er komme „aus Frankfurt“.
+- [Mechanik] 0:15:51 – Nico Schwanz 8 € für Emskirchen („sehr kreative neue Stadt“); 2,04 € „Kopfnusskalli“.
+- [Fakt] 0:16:22 – Adam erklärt das Konzept Passanten: „Ich gehe jeden Donnerstag woanders hin … Leute schicken mich jedes Mal woanders hin“, gern zu Orten mit lustigem Namen: Buxtehude, Gelbensande; Jadebusen ist ein Gewässer, daher Wilhelmshaven. Stream bis 22 Uhr.
+- [Person] 0:17:22 – Junggesellenabschied (Hochzeit am 23.09.) verkauft Bounty und Mars für 2 € plus Schnaps („Junggesellenabschiedspreise“); „Sowas hatte ich noch nie in meinem Stream“ – später: „Pro Sendung ein Junggesellenabschied“ (0:22:12), Floßfahrt-Erinnerung.
+- [Ort] 0:18:50 – Banter Ruine (Restaurant), Adam war gestern dort, ging wegen Regen und Fülle nicht rein („Das Personal sah mir nicht seriös aus“).
+- [Gag] 0:19:39 – „Was ist denn das für ein Sender?“ – „Das ist YouTube … Wir sind YouTube-Star.“ Adam verteilt Visitenkarten (auch 0:30:37).
+- [Gag] 0:20:18 – Adam trinkt einen „Kleinen Klopfer“: „muss man vorher klopfen? ich bin nämlich kein Trinker“ / „ich als jemand, der nur Donnerstag trinkt“; 0:38:14 „Ich bin so ein Donnerstagstrinker.“
+- [Person] 0:22:34 – Käsehändler: Laden seit 22 Jahren, 30 Jahre in der Region, vorher Arabien, zusätzlich Sänger (Gospelchor) und Masseur (Dorn/Breuß, Ayurveda); Adam: „die Käsehände waschen Sie vorher kurz ab, ne? Ich frage nur für einen Freund.“
+- [Gag] 0:26:22 – „Vielleicht kommt da noch jemand vorbei und sagt, ich komme vom Adam – das ist der Typ, der mich mit dem Käse so angestunken hat.“ / „Ich fühle mich wie das ungeduldige Kind an der Wursttheke.“
+- [Fakt] 0:27:20 – Adam war vor ca. drei Wochen in Lüneburg, fährt „nicht mehr hin, weil das Hotelzimmer … eine lange Geschichte“, es regnete stark.
+- [Mechanik] 0:28:37 – Wette/Aktion: Wer den Räskäse besser findet als den Karamellkäse, bekommt von Adam ~10 €; Namen des „Räskäse-Liebhabers“ sollen dokumentiert werden.
+- [Gag] 0:30:13 – „Fühlt sich Frau Antje aus Holland nicht vernachlässigt?“
+- [Fakt] 0:32:01 – „Ich esse jetzt keine Wurst, deswegen ist das mein Paradies hier“ (Käseladen).
+- [Person] 0:32:44 – Gast Marco vom YouTube-Kanal „Ehrliches Essen“ (Kochkanal, ca. 2.000 Abos, gelernter Werbekaufmann, kein Koch, 42 Jahre, gebürtiger Wilhelmshavener, wohnt in Zetel ~30 km entfernt, arbeitet beim Lokal-TV „Friesischer Rundfunk“; Frau, zwei Kinder). Er kam über Adams E-Mail-Anfrage; dachte zuerst, „Vodafone oder O2“ stecke dahinter.
+- [Gag] 0:34:05 – „rechtlich bin ich eigentlich dazu verpflichtet, was vom Jadebusen zu zeigen, weil das der ursprüngliche abgestimmte Ort ist … wenn ich 20 Sekunden was davon gezeigt habe, reicht es ja.“ Chat hat „einfach in die Eingabemaske Jadebusen eingegeben“.
+- [Gag] 0:34:27 – Marco verwechselt Friesischen Rundfunk mit „Friedrichshafener Fernsehsender“.
+- [Gag] 0:35:14 – „Ich denke, alle Wettermacher würfeln einfach.“ / Marco: „Im Norden gilt: Sommer ist, solange die Pfützen nicht zufrieren.“
+- [Gag] 0:35:47 – Marco: „Sehen sie mal, wie dick der Mann wirklich ist“ (sonst nur Hände in seinen Videos) [Selbstironie Gast].
+- [Gag] 0:36:34 – „Ist ja auch Werbung für Sie“ – Adams Standard-Argument bei Wirten/Läden (0:30:57, 0:33:24 „Ich sage immer, das ist auch Werbung für Sie“, 0:45:58).
+- [Fakt] 0:36:38 – „Haben Sie Cocktails? Ich liebe Cocktails“; bestellt weniger Alkohol, fruchtig; Kameramann und Chat dürfen bestellen („wollt ihr im Chat noch was trinken? Einfach durchsagen“).
+- [Fakt] 0:37:09 – Adam übernachtet im „Apartment 14“, umgebaute Drei-Zimmer-Wohnung, 92/96 € für zwei Nächte, versehentlich auf Booking „abgerutscht“; schläft diesmal allein (ohne Kameramann). „Der Chat ist jetzt getriggert, weil die das Hotel suchen … No way, das findet ihr nicht.“
+- [Gag] 0:37:36 – Marco: arme YouTuber lesen die Speisekarte „von rechts nach links“.
+- [Fakt] 0:44:29 – Adam über seine Stream-Idee: live gehen mag er, will aber nicht „im Wohnzimmer Kamera an und sinnlos herreden“, sondern jedes Mal visuell etwas anderes bieten; schaut selbst relativ wenig YouTube.
+- [Ort] 0:45:24 – frühere Folge Reinbek/„Sinsheim?“-Seelendorf mit 70–80 Einwohnern: kein Telekom-Netz, Vodafone hatte „aus Versehen“ einen Mast, Stream nur über Vodafone. Marco: „Wahrscheinlich hat einer der CEOs da eine Ferienwohnung.“
+- [Gag] 0:46:01 – „Mr. O2 macht nichts anderes, als uns beide zu beobachten“ / „Hallo O2, hallo Vodafone.“
+- [Fakt] 0:46:30 – Gewitter mit Blitz und Donner setzt ein; Adam: in Frankfurt blitzt es nach fünf Tagen 35 Grad.
+- [Gag] 0:47:02 – Marco: bei Regen muss die Feuerwehr raus, „weil die Wilhelmshavener mit ihren Sommerreifen nicht klarkommen“, drehen sich „wie eine Comicfigur im Kreis“.
+- [Fakt] 0:47:49 – Viele Empfehlungen scheitern an der „18-Uhr-Grenze“ (Marinemuseum 18 Uhr, UNESCO-Weltnaturerbe-Wattenmeer-Besucherzentrum mit Aussichtsplattform 17 Uhr). Fischbude am Wasser („Tante Erika“?) hat gestern bei der Frikadelle die Remoulade vergessen: „ich bewerte das bei Yelp nicht“.
+- [Fakt] 0:48:37 – Adam bei Krankheit: „wenn ich jetzt krank werde … ab Samstag ist es in Ordnung, dann kann ich wieder ein paar Tage liegen“; reist immer am Vortag zur Vorbereitung an.
+- [Ort] 0:48:57 – Kochlöffel-Filiale (bis 22 Uhr offen, seltene Kette); Adam hat die Marketingabteilung angerufen, wartet auf Drehgenehmigung.
+- [Idee] 0:49:23 – Adam hat Spekulatius und Weihnachtsgebäck dabei, um Passanten im September zu fragen „Fühlen Sie auch schon die Weihnachtszeit?“ (Idee: Passanten-Minispiel mit Spekulatius im Spätsommer).
+- [Ort] 0:49:34 – Südstrand, Parkplatz „Elfer“ oben auf dem Deich mit Wohnmobilen (u. a. ein „Safari-Wohnmobil“), Kaiser-Wilhelm-Brücke (KW-Brücke), Banter Ruine, Campingplatz.
+- [Gag] 0:51:12 – Adam las gestern alle Schilder der Strandkorbvermietung, „weil ich auch immer Schilder zerreiße“ (= Schilder auseinandernehmen/kommentieren), wurde von einer Mitarbeiterin beobachtet.
+- [Fakt] 0:51:57 – Lieblingskommentar eines Hasers: „Ich hoffe, Adam bekommt irgendwann während des Streams aufs Maul“; Adam setzt auf „Eskalation“, nicht aufs Maul.
+- [Fakt] 0:52:17 – etwa alle vier Wochen tritt jemand vor die Kamera, fragt, was das ist, und sagt dann, er wolle nicht gefilmt werden.
+- [Ort] 0:53:09 – größte Eskalation bisher: Hamburg, Herbertstraße (Prostituierte diskutierten, obwohl nicht reingefilmt) [kein Gag].
+- [Fakt] 0:54:03 – Adam gibt das Mikro ungern ab, weil Leute es zu nah halten: Chat schreibt dann „oh nein, meine Ohren, rest in peace“.
+- [Gag] 0:56:45 – Marco-Antwort an Hater: „Ich bin dick, du bist doof, ich kann abnehmen.“ Antwort: „Sorry, war mein kleiner Bruder.“
+- [Fakt] 0:55:40 – Vor dem Stream: zwölf Daumen hoch, null runter.
+- [Fakt] 1:00:43 – Marcos Standard-Burgersoße: 60 % Mayo, 30 % Ketchup, 10 % Senf, Gurkenwasser.
+- [Gag] 1:04:32 – „Eskalation, das ist ein Kultwort“ im Chat.
+- [Fakt] 1:04:35 – Adam checkt YouTube-Privatnachrichten „gefühlt alle 90 Tage“; Kritik an Zuschauern, die über inoffizielle Wege schreiben und sich dann woanders beschweren, dass er nicht antwortet (Impressum/E-Mail funktionieren).
+- [Gag] 1:03:25 – Adam: „Radio Jade, ihr hättet ja wenigstens antworten können“ – öffentliches Anprangern unbeantworteter Drehanfragen, „mache ich immer ganz gerne“.
+- [Fakt] 1:05:53 – Marco-Anekdote: älterer Herr spricht ihm auf den Anrufbeantworter, weil im Burgerbrötchen-Rezept die Milch fehlte („Ich erbitte um Rückruf“).
+- [Fakt] 1:06:54 – Adam zu Equipment-Fragen: man müsse „fast programmieren können“, RTMP-Server aufsetzen, spezielle Kabel.
+
+### Teil 2 (1:07:00–2:11:00)
+- [Fakt] 1:07:37 – Adam schaltet bei YouTube-Videos keine Zwischenwerbung („Was ich übrigens nicht mache, Party People“); Marco: „erzähl den Leuten, dass du das nicht machst, weil ihr das von euren Spenden finanziert“.
+- [Gag] 1:08:29 – Regen läuft in die Technik: „Hier endet ihr Stream. Dann ist die Regie zwar weg, aber wir haben nochmal ein zehnfaches Backup.“
+- [Fakt] 1:09:22 – Adam schneidet alle Aufzeichnungen selbst und hängt zwei Aufzeichnungen hinterher, „im Oktober ist alles aufgeholt“; erwartete Shitstorm blieb aus.
+- [Fakt] 1:10:38 – Marco: ca. 170.000 Abonnenten (Hörfehler? vorher 2.000/2.400), kann nicht davon leben.
+- [Ort] 1:11:10 – Börsenplatz Wilhelmshaven; Burger-Empfehlungen aus dem Chat: „Burgerstop“ (Neue Südstadt), „Sterntaler“; Gag über Märchennamen der Burgerketten (Hans im Glück, „Peter Pane“) [echte Marken, kein Werbe-Gag].
+- [Ort] 1:19:31 – Café/Restaurant „Krokodil“, Börsenstraße 45, Wilhelmshaven: Küche unter der Woche bis 1:30 Uhr, am Wochenende bis 3:30 Uhr; deutsche Küche, Steak vom heißen Stein, Lahmacun; Adam: „Sie sind meine Bank, meine sichere Bank, mein Fels in der Brandung, wenn jetzt hier am Jadebusen alles schräg geht.“ Chat hat den Namen „schon 15 Mal“ gefragt.
+- [Gag] 1:12:36 – Es ist 19:14 Uhr: „Oh Gott, oh Gott. Wir müssen noch drei Stunden machen. Ich werde bekloppt.“
+- [Gag] 1:13:20 – Warum hat Adam den Stinkkäse gekauft? „Aus technischen Gründen.“ – Marco: „Gründen von der Steuer absetzen.“
+- [Gag] 1:13:29 – Adam hat aus dem Best Western eine Carefree-Probe (Slipeinlage) mitgenommen, um sie Mädels „in Werbe-Denglisch“ anzubieten; Marco: als Regenschirm auf den Kopf setzen. „Käsehäppchen, Slip-Einlage“ auf dem Tisch.
+- [Mechanik] 1:14:44 – „Sprachstudio, der mir den Chat zusammenfasst“, meldet Wetter.com-Regenradar: Regen hört um 19:30 auf.
+- [Gag] 1:20:00 – Cocktail-Name-Missverständnis: „Chef hat ihn gemacht“ klingt wie ein Cocktailname; später aufgelöst: Sex on the Beach (1:28:15) – „Ach so, natürlich, das passend“.
+- [Gag] 1:20:28 – Capri-Sonne als etablierter Stream-Gag: „Wir haben das ein bisschen als Gag etabliert, Capri-Sonne des Öfteren mit Produktplatzierung zu segnen“, seit Adam in einer Minigolf-Anlage ca. 35–40 Capri-Sonnen gekauft hat (vom Chat gespendet). Ärger über Umbenennung „Capri-Sun“. Adam hat eine angebrochene Capri-Sonne „für den Chat“ vorbereitet; „ein wahrer Capri-Sonnen-Trinker nur mit echtem Strohhalm“ – „bei Capri-Sonne verstehen die Leute keinen Spaß“. Wunschsorten „Cola Rum, Cola Bacardi“.
+- [Gag] 1:21:44 – Adam rätselt, wo der kleine Plastikrest beim Einstechen bleibt („ich trinke das mit und bekomme dann Krebs“); und ob er oder der Kameramann mit „drei Hotspots“ eher Krebs bekommt – „Das Röntgen ist zumindest kostenlos dabei.“
+- [Gag] 1:22:16 – „Ups, Randale! Es eskaliert. Es eskaliert bei laufender Kamera.“
+- [Mechanik] 1:26:38 – Neue Rubrik: „meine Geschäftsideen nacheinander pro Stream ungefähr eine der Öffentlichkeit offenbaren“, damit jemand sie umsetzt. Idee 1: Blu-ray-Player/Software, die jede Szene nacheinander in mehreren Sprachen abspielt (Adam schaut Game of Thrones erst deutsch, dann englisch).
+- [Idee] 1:26:38 – „Adams Geschäftsidee der Woche“ als Durchsage-Rubrik.
+- [Mechanik] 1:28:00 – 20 € für Hanau-Steinheim („wird öfters geboten, hat es aber nie geschafft“); Hanau führt bis 21 Uhr (1:52:13).
+- [Fakt] 1:28:30 – „Die Frage wird etwas unseriös, aber das ganze Format ist unseriös.“
+- [Person] 1:31:16 – Ein „Unbekannter“ aus dem Chat (André) will in einer Stunde vorbeikommen; „Unbekannte sind immer gut … Die nehmen das Mikro immer so schön nah dran.“
+- [Mechanik] 1:32:52 – Chat hat Namen für ein gesuchtes Format eingereicht („Martina und Moritz“, Anspielung „Heimson-Analyse“?); Adam: „M&M hätte ich das genannt“.
+- [Fakt] 1:33:13 – Adam-Anekdote Nachbar in Hessen: beim Auszug erst gesehen, nur über seltsame Geräusche durch die Wand bekannt („dachte jedes Mal, er stirbt gerade“); ging auf dieselbe Schule in Schleswig-Holstein, Rektor-Generationen überlappen. Adam ist aus Schleswig-Holstein (1:41:36) und erzählte Hessen-Leuten, er könne aussuchen, ob er an Nord- oder Ostsee fährt.
+- [Gag] 1:34:51 – „Oder der Rektor, der … sich denkt: das ist aus dem Adam geworden. Ich habe doch gleich gesagt, das wird nix.“
+- [Fakt] 1:35:15 – Chat will, dass Adam den Käse ins Getränk dippt – „da merkst du schon, was ich für Publikum habe“. 5-€-Spenden mit „nimm dir einen Strick“ [kein Gag] lehnt Adam ab; schwarzer Humor über Großvater von Marco [kein Gag].
+- [Brunnen] 1:35:59 – „Tidenbrunnen“ (Hörfehler „Tiedelbrunnen“) in Wilhelmshaven: soll mit Flügeln nach Himmelsrichtungen bei Flut hoch, bei Ebbe runter zeigen, funktioniert laut Marco seit ca. 40 Jahren nicht, Flügel stehen immer gleich; oben hängt ein Schuh zum Trocknen. Adam: „Ist der schief oder liegt das an dem zweiten Cocktail?“ Marco bietet 100 € fürs Hochklettern und Schuh holen; Adam: „Alkoholisiert?“
+- [Idee] 1:35:59 – Brunnen-Rubrik: kaputter Gezeitenbrunnen mit Schuh obendrauf, Flügel bewegen sich nie.
+- [Fakt] 1:37:00 – Adam hatte geprüft, ob er für einen Hunni baden gehen würde; googelte „Wassertemperatur gefährlich“: ab 15 Grad raten Experten ab. Marco: „Am Ende des Tages sind wir alle YouTube-Hartgeld-Nutten“ (sinngemäß).
+- [Gag] 1:38:06 – Chat: „Adam hat doch Erfahrung mit [Pole?], da hoch ist eine Kleinigkeit“.
+- [Ort] 1:38:43 – Banter See mit Freibad (früher U-Boot-Hafen, jetzt fast Süßwasser), Jade-Weser-Port hat den Sandstrand im Norden ersetzt, Dangast gegenüber, Schillig; übers Watt 5 km, „die Flut wird dich einholen“. Ebbe/Flut je ca. 6 Stunden, Niedrigwasser 20:54 Uhr; „der Jadebusen ist komplett leer, wenn Ebbe ist“ – Adam enttäuscht: „Kann ich ja gar nicht baden gehen. Ach, wie schade.“
+- [Gag] 1:41:07 – „Es wird einfach so rausgegossen aus dem Jadebusen.“ – „Abgesaugt.“
+- [Person] 1:41:46 – Jugendliche kommen vorbei, „YouTube live“, Adam verteilt Karte („SkylineTV Live“); Kombination „Schwöre“ und „haben Sie vielen Dank“ – Marco parodiert: „Schwör, Alter, ist nett von Ihnen. Aber jetzt verpissen Sie sich.“ [Spott über Passanten: kein Gag]
+- [Fakt] 1:43:03 – Adam: schon von 15 Jugendlichen belagert, „dann ist die Sendung vorbei … muss ich halt wegrennen mit dem Kameramann“.
+- [Gag] 1:44:00 – Adam muss nach zwei Cocktails aufs Klo und gibt Marco Mikro und Stream: „normalerweise trinke ich an einem Donnerstagabend nicht zwei Cocktails“.
+- [Person] 1:44:39 – Marco moderiert allein, spricht den Kameramann an (Kamera „Betriebsgeheimnis“); der Fahrer hinter der Kamera heißt im Chat „Porni“ („Sag einfach nur Porni, dann wissen einige Bescheid“); Adam schläft während der Fahrten.
+- [Gag] 1:45:05 – Marco: „Ich bin mal gespannt, wie lange Adam braucht, um seinen kleinen Adam zu würgen.“
+- [Gag] 1:49:09 – Marco verabschiedet sich: „wir bleiben vielleicht mal in Kontakt“ – Adam: „Wir bleiben in Kontakt. Das ist nämlich ein Running-Gag, dass ich zu den Leuten sage, wir bleiben in Kontakt. Weil ich sie nie wieder sehe meistens.“ Marco: in der TV-Branche heißt „ab jetzt nur noch mit dir“ = nie wieder.
+- [Fakt] 1:49:40 – Marco hat ca. 2.300–2.400 Abos, hofft auf 120 neue.
+- [Mechanik] 1:50:28 – „Liebes Sprachstudio, kannst du mir sagen, was alles neu kam?“ – „Oh, du kannst das? Dann bist du befördert.“ – „jetzt ist er die Oberregie“.
+- [Mechanik] 1:50:47 – Spenden/Gebote: Enkel Sebastian (Novosibirsk), Rainer Winkel 5 € + 5,01 € Emskirchen, Opa Willi (Novosibirsk – „ihr mit eurem Novosibirsk … Schnitzel essen mit Putin“), Quandt 6,66 € „für irgendwas mit B“, „der alte Holzmichel lebt noch“ (5 € Oberwiesenthal), „Dein Fernseher“ (Emskirchen), 2,07 € Novosibirsk, Eric2Go 10 € Mannheim, Glatzenkopper 5 € „bester Livestream“ ohne Stadt, 15 € (Duisburg), Spende Ilmenau (2:02:05), Serdar 5 € Duisburg (Adam las 2 €: „ich habe 40 % gemacht“), Berg Wills 2 € „irgendwo hin in die Walachei, nur mit Wasserflasche, Feuerstein und Pitbull-Hose“.
+- [Fakt] 1:52:37 – Vorletzte Woche gewann Bamberg mit 36,56 € die Städteauktion; Auslandsmindestsummen gelten, für Nürnberg ggf. Äquivalent finden.
+- [Fakt] 1:54:16 – Social Media: Twitter und Facebook offiziell, eine inoffizielle Telegram-Gruppe.
+- [Gag] 1:54:04 – Käse essen auf einen Spender: „Bumse. Hier, das geht auf dich. Bisschen rauchig im Abgang.“
+- [Mechanik] 1:54:40 – Adam fragt den Chat um Rat für eine Koffer-Polsterung für das Equipment (Kamera, Selfie-Kamera, Licht, USB-Stick); Geschäftsidee 2: Plastikform nach dem eigenen Equipment; Plan: Wellpapier-Kammern; Chat: Schaumstoff, Modellbaukoffer.
+- [Fakt] 1:56:41 – Adam: „Endlich habe ich es geschafft, ich habe noch nie mein Handy runtergeschmissen“ (fiel jetzt runter, noch keine Spinnennetz-Risse).
+- [Fakt] 1:57:21 – Rechnung 16,60 €, Adam rundet auf, „denn ich komme aus vermögendem Hause“; braucht Bewirtungsbeleg für die Steuer.
+- [Gag] 2:00:42 – Format-Idee „Zwischenrechnungs-TV“ (Lokale geben Zwischenrechnungen statt echter Rechnungen) – verworfen, weil „der Zusatz TV nicht so innovativ ist“ (Selbstironie über BrunnenTV & Co.).
+- [Fakt] 2:00:57 – Licht flackert; geliehen von Tom Knoll (auch Mikrofon geliehen); flackerte schon in Braunschweig; Sprachstudio: „Licht einfach neu starten“. „Ist das Licht nicht letztens runtergefallen?“ – „Es ist alles schon mal runtergefallen.“ Stream mit „gut fünf Mbit in Full HD“.
+- [Ort] 2:02:27 – Chat-Vorschlag Varel: „kleinste Kneipe der Welt am Hafen“ (User Riedler); am Jadebusen nicht überall LTE.
+- [Mechanik] 2:03:17 – „Live-Stalking“ (Standort-Feature) wieder angemacht, nachdem es im Chat als kaputt gemeldet wurde.
+- [Gag] 2:03:49 – Rainer Winkel sagt, er sei „beim Meister Proper“.
+- [Gag] 2:04:25 – Verabschiedung im Vorbeigehen: „So, tschüss, ihr Betrüger. Wir bleiben in Kontakt.“
+- [Brunnen] 2:04:32 – Nach einem fetten Tropfen vom Zelt: „Unverschämtheit … schön, schön, schöne Brunnen“; Adam: im Stadtpark (stadtauswärts) gibt es „die größte Brunnendichte Wilhelmshavens“, liegt aber nicht auf dem Weg; „wir werden bestimmt auf dem Weg zum Jadebusen den ein oder anderen Brunnen miterleben“.
+- [Mechanik] 2:05:14 – Auflösung der WhatsApp-Aktion der Vorwoche: Zuschauer schickten ihrem zweiten WhatsApp-Kontakt einen diktierten Text („War der Typ nicht neulich bei dir, weil der geht jetzt live durch die Stadt und macht da irgendwas?“ + Link), Screenshots im öffentlichen Ordner „Adam-Nackt“. Antworten: Bittersweet („Bitterst du“) mit Cynthia – irritiert „Welcher Typ?“; Dirk – „satt“ (Dialekt, laut Patrick); Luigi – „Doch, ich war in der Shisha-Bar“ (Adams Favorit, Gewinn: „fünf Stinkekäse und ein Karamellkäse mit zwei Spießen“); Mike aus Dresden – „Was?“; Schweine aus Fleisch – „Wer ist Adam?“ – „Na, der Adam aus der Bibel.“ Soll wiederholt werden.
+- [Idee] 2:05:14 – Chat-Minispiel „Schick's deinem zweiten Kontakt“ mit absurden Antworten („satt“, „Shisha-Bar“, „Adam aus der Bibel“).
+- [Gag] 2:09:12 – „Life is life.“ / „Wenn ich hier gleich irgendeine Sau sehe, muss ich die ansprechen und sagen, hey, das ist mein Käse.“
+- [Fakt] 2:08:58 – Adam friert „das erste Mal in der Stream-Kette dieses Sommers“.
+- [Mechanik] 2:09:36 – Kochlöffel-Anfrage: Adam hat das Management angerufen, weil ihm bei Recherchen etwas auffiel; keine Antwort; Chat: in Bamberg gibt es auch einen Kochlöffel.
+- [Gag] 2:10:52 – „Luigi, nicht so schüchtern. Ich bin auch schüchtern. Ich mache das auch zum ersten Mal mit einem Typ.“ / „Sorry, Luigi, ich hatte Hunger“ (isst den Gewinnerkäse).
+
+### Teil 3 (2:11:00–3:28:00)
+- [Gag] 2:11:16 – Chat: „Als du Hagen sagst, machst du mir einen HD nicht warm?“ – Adam: „Und du streamst mir in Full HD. Das macht doch viel, viel heißer.“
+- [Gag] 2:11:24 – „Neue Standardfrage: Gibt es einen Kochlöffel?“
+- [Mechanik] 2:11:32 – Anonym 5 € Duisburg: „Jetzt kann ich keinen Gag über deinen Namen machen, weil du anonym bist“ (Adam macht sonst Namensgags bei Spenden).
+- [Mechanik] 2:12:00 – Chatfrage, ob es diese Woche eine „Aufgabe“ gibt (wie die WhatsApp-Aktion): „diesmal nicht … nächste Woche wieder“ (wöchentliche Zuschauer-Aufgabe).
+- [Ort] 2:12:30 – Kochlöffel Wilhelmshaven: laut Wikipedia wurde Kochlöffel bei/in Wilhelmshaven gegründet; Adam recherchierte „tagelang“, rief die Presseabteilung an: in den 70ern im Nachbardorf gegründet, vorher ein Stand, diese Filiale ist „eines der ersten“ – „Der erste Kochlöffel weit und breit hier in Wilhelmshaven“ als Sehenswürdigkeit. Adam kennt Kochlöffel aus der Heimat (Eckernförde, Schleswig, Flensburg, Rendsburg) und hofft auf Essensgutscheine („Herr Wolke …“).
+- [Fakt] 2:13:24 – Adams E-Mail-Adresse wird genannt (adam@skylinetv…, Hörfehler).
+- [Person] 2:14:34 – Medienproduzent aus Berlin (zugezogen) mit professionellem Licht; Adam will ihm das Licht abkaufen (eigenes flackert); er fragt: „Bist du so der neue Mario Barth?“ – Adam: „Stand-up-Comedians machen immer dasselbe. Ich mache ungefähr genau das Gegenteil.“ Er gibt Adam seine Visitenkarte.
+- [Fakt] 2:15:19 – Erklärformel: „Jeden Donnerstag bin ich in einer anderen Stadt, da wo die Leute für abstimmen … von 18 bis 22 Uhr.“
+- [Gag] 2:16:55 – „Ich werde nächste Woche ein Dickerchen sein, aber so ist das Leben. Tschüss, wir bleiben in Kontakt.“
+- [Ort] 2:17:16 – Nordseepassage (Einkaufszentrum am Bahnhof); Gerücht: Fotografen werden sofort rausgeworfen.
+- [Mechanik] 2:17:26 – Skarot 30 € für Greifswald („Kannst du mir seinen Namen nochmal sagen, damit ich ihn viermal aussprechen kann, um Dankbarkeit zu signalisieren“ – „Skarot, Skarot, Skarot“). Weitere: 2 € „Survival-Trip“, „Meine Mutter“ 3 € (später 6 € Graz, „nicht meine Mutter“), Winkler 35 € Graz.
+- [Brunnen] 2:18:09 – Chat fragt, ob etwas „schon offiziell als Brunnen gilt“; Adam: „ist die Brunnen-Geschichte nicht langsam vorbei, dieser kleine Insider, bei dem jedes Mal irgendjemand fragt, ob ich nicht den Brunnen kommentieren kann?“ – 2:19:10 Bim Bam: „Der Brunnen wird weitergemacht.“ Chat: „Adam, bist du geisteskrank, du musst mindestens einen Brunnen machen!“ – „Ist ja gut, ist ja gut, wir machen den Brunnen.“
+- [Brunnen] 2:19:52 – Adam erklärt BrunnenTV für Neue: Kanal BrunnenTV, „verschiedene User laden ständig die Brunnen hoch … jedes Mal, wenn ich in der Stadt bin und einen kleinen Brunnen sehe, mache ich eine Synchronisation dazu, ich bin selbst nicht im Bild“, der Take wird ausgeschnitten und hochgeladen.
+- [Brunnen] 2:20:25 – BrunnenTV-Take: „BrunnenTV, erster Take, Staffel 17, Ausgabe 573.“ – „Willkommen beim BrunnenTV, dann bin ich mal wieder hier. Heute habe ich wieder drei Mädels gesehen, die hatten ihre Arme hoch … und ich guckte unter die Achseln.“ – „Schön, schöner Brunnen. Aber der Brunnen ist aus. Aus, aus, der Brunnen ist aus.“ Danach: „ich finde, dass diese Achselgeschichte noch ruhig weitergehen kann“; Adam hat „konzeptionell noch ein bisschen was überlegt“, wie sich der „BrunnenTV-Typ“ inhaltlich entwickeln kann.
+- [Idee] 2:20:25 – BrunnenTV-Rubrik „Der Brunnen ist aus“ (ausgeschalteter Brunnen) mit fortlaufender Staffel-/Ausgabennummer und wiederkehrender Achsel-Marotte des Brunnen-Typen (als Running Gag in Herrn Schönnbruns Durchsagen, Achsel-Anteil eher weglassen).
+- [Mechanik] 2:21:15 – Patrick schlägt vor, Adam solle einem Zuschauer seiner Wahl eine „einminütige Huldigung“ aussprechen; Adam: „Ich versuche ja immer recht kompakte Huldigungen bei Spenden auszusprechen“ – Huldigung an Anna für 5 € „ohne Stadt“: „Anna, wir kennen uns jetzt schon seit 20 Sekunden … dafür, dass du nicht für Novosibirsk spendest … wir bleiben einfach in Kontakt.“
+- [Idee] 2:21:15 – Spenden-„Huldigung“ als Durchsagetyp.
+- [Person] 2:22:22 – Passanten bekommen Karamellkäse; Adam bietet Lebkuchen/Dominosteine an: „Es ist ja Weihnachtszeit. Ich war bei Aldi“ (Weihnachtsgebäck im September als Gag); einem fällt der Käse runter.
+- [Fakt] 2:24:49 – einziges Kino Wilhelmshavens, parallel zur Einkaufsstraße.
+- [Gag] 2:26:28 – Chat: „Steig mal in den Bus“ – Bus ist zu, kein Fahrer: „Wie soll ich mit dem Bus fahren, wenn hier keiner drin ist?“ Jugendliche fragen, ob er einen „Feuerstein für die Walachei“ dabei hat (Spendenbezug).
+- [Gag] 2:28:00 – Adam über Spätsaison-Touristen: „Oh, Irmgard, lass doch mal nochmal im Spätsommer nach Wilhelmshaven“; Hotelgäste existieren, „man muss die nur rausholen. Wie bei Elton Klingelt-Bimbel-Bimbo.“
+- [Gag] 2:28:15 – „Oh, scheiße, ich gehe über Rot.“ / „Mückenspray im Apartment.“
+- [Gag] 2:28:57 – „Life is life. Na na na na na.“ (mehrfach, auch 1:23:19, 3:02:04) – Catchphrase.
+- [Gag] 2:29:15 – Chat (Patrick): „Bei einer Durststrecke hilft trinken“ = „Chatkommentar des Tages“ – Adam: „Nimm nen fucking Käse.“
+- [Mechanik] 2:29:54 – Gebot von User „Adam“: 10 € Duisburg-Marxloh; „Stimmt, ich kenne deine Tonhöhen, wenn du sowas sagst“ (an Sprachstudio).
+- [Gag] 2:30:29 – „Schön, schöne Touristen.“ (Brunnen-Formel auf anderes übertragen; auch 3:01:38 „schön, schön am Brot, schöne Baracke“, 3:02:26 „Schön, schöner Teleprompter“, 3:18:24 „Ist schön der Sandburg, oder? Schön, schön.“)
+- [Fakt] 2:30:32 – [Politik, kein Gag] Adam will eine eigene Partei „Skyline Partei Live“ (Live mit F, „ich stehe für Leben … nah am Bürger“) gründen und Passanten befragen; 2:34:26 Adam kommentiert TV-Duell/Fünfkampf vor der Bundestagswahl 2017 [kein Gag, nur Fakt].
+- [Ort] 2:31:27 – Schilder „Südstrand, Helgoland-Kai“, „Gemeinsames Wattenmeersekretariat“ („Das ist für ein Schild von Bedeutung her … Zum Henker nochmal.“).
+- [Fakt] 2:31:45 – „Ich gehe nicht die Strecke, die ich aus den Proben kenne, sondern eine andere Strecke mit euch, weil die viel romantischer ist“ – macht er „in jedem Stream“.
+- [Gag] 2:32:34 – Stillgelegter Bahnübergang: Adam tut so, als überquere er illegal Gleise „für den Trailer SkylineTV Live – kann ja irgendjemand zusammenschnibbeln“; „Ich liebe stillgelegte Gleise“.
+- [Gag] 2:33:24 – „So Party People, ich gebe euch das, wofür ihr gespendet habt: Hier ist tatsächlich der Jadebusen … Genießt den Ausblick, denn diesen Ausblick werden wir noch die nächsten 30 Minuten sehen.“ – später stellt sich heraus, dass es der Innenhafen/Kanal ist (Chat, Passanten, 2:36:36 „das ist gar nicht der Jadebusen“; 3:03:43 „Wie konnte ich naiverweise nur glauben, das wäre schon der Jadebusen?“).
+- [Idee] 2:33:24 – Navi/Ort-Gag „Falscher Busen“: Spieler denkt, er sei am Ziel, aber es ist nur das Hafenbecken.
+- [Ort] 2:39:01 – Stillgelegte, verrostete Minigolfanlage als Lost Place, Schild „Betreten auf eigene Gefahr“ auf DIN A4 in Klarsichtfolie an einen Baum gekettet.
+- [Gag] 2:39:46 – „Dann komme ich meiner rechtlichen Verpflichtung nach, die nicht besteht.“
+- [Person] 2:40:29 – Ehepaar aus Limburgerhof (Pfalz, „aus dem gelobten Land“), Tochter studiert in Wilhelmshaven; Adam verwechselt mit Limburg an der Lahn: „Ich entschuldige mich für diese Panne. Das schneiden wir raus, weil wir gerade live sind.“ / „Wo der Jadebusen aufhört? Sowieso schwierig bei Busen generell.“ / „Ganz schön grün, die Ebbe hier.“ – „Je mehr Ebbe, desto grüner.“
+- [Gag] 2:42:41 – „Ja, bei YouTube. Aber das gucken nicht so viele.“ – „Kein Mensch.“
+- [Person] 2:44:14 – Marco („Ehrliches Essen“) schreibt im Chat mit: das ist das Hafenbecken, „das ist immer voll“.
+- [Gag] 2:44:22 – „Dieser ganze Stream ist auch ein Lernprozess.“ / Käsereste in den „Mülleimer“ – „Lieber Mann von Antje aus Holland“.
+- [Mechanik] 2:45:11 – „Da Winkler“ (nicht Rainer Winkel) spendet 100 € für Graz („die 100 fucking Euro … ich habe nur so einen alten Pentium 86er“), später Aufrundung um ca. 261 € auf 400 € (2:57:46) – Mindestsumme Ausland erreicht. Bim Bam: „Graz, ist doch Wien“; Rudi: „Hat Österreich schon Strom?“ – Adam: Österreich hat LTE, Roaming in Standardverträgen. „Ich kann nicht im Nachhinein irgendwelche Grenzen verändern. Das haben schon andere Länder probiert …“
+- [Gag] 2:57:33 – Nach 400-€-Spende: „Ich muss kurz jedem Wow sagen. Wow!“ (zu jedem Passanten/Radfahrer).
+- [Mechanik] 3:07:01 – Abstimmung beendet: Gewinner Graz – erster regulärer Auslandsstream („das erste Mal mit SkylineTV Live ins Ausland“, 3:24:08; „ich war kurz in der Schweiz, aber das war nicht regulär geplant“); ob Kameramann oder Selfie-Stick-Variante, je nach Kosten; Derrick aus Graz will vorbeikommen.
+- [Fakt] 2:46:32 – Chat (Fucking Games Kirchen) fragt nach Braunschweig-Aufzeichnung; Adam: Schnitt, dann „nach dem Sprecher schicken“, Sonntag/Montag; „Müllhammer TV“ (Müllhammer-Suche als Witz).
+- [Mechanik] 2:48:13 – Neue Wochenrubrik: Adam berichtet, was er seit dem letzten Stream im Hintergrund gemacht hat: Chat-Aufzeichnung speichert dank Tipp von Ice Dragon (UTF-8 → utf8mb4) nun Emojis; Ein-Klick-Tool zum Umschalten auf die neue Spendenphase ab Freitag; Support; LTE-Box mit zwei Antennen (~550 € aus Spendengeldern, 2–3-facher Empfang) aus den USA, Europaversion existiert noch nicht, evtl. Testgerät aus England.
+- [Gag] 2:50:28 – Paint schickt fünf Emojis, das Sprachstudio liest sie wörtlich vor („ein Pfeil, der eine Kurve nach links macht, ein rotes Dreieck …“) – „Vielen lieben Dank für diesen wertvollen Chat-Kommentar.“
+- [Idee] 2:50:28 – Sprachdurchsage liest Emojis wörtlich vor.
+- [Gag] 2:51:17 – Werbeplakat mit glücklicher Familie: „Ich will jetzt zu Immobilienmanagement, weil die Familie so glücklich ist.“ Chat schlägt „Kratzstraße“ als nächste Stadt vor.
+- [Fakt] 2:52:20 – [kein Gag] Versprecher beim Ortsnamen, im Chat kommentiert.
+- [Gag] 2:52:37 – „Noch nie war ich so einsam mit euch.“ / „zugucken, wie jemand 20 Minuten von Punkt A nach B läuft. Und zwischen diesen Punkten gibt es nichts außer zwei Bänke und ein Carport.“ / 3:53:41 Gerüst-Kritik: „Was ist das hier eigentlich für ein Müll?“ – Christine: „Das ist eine Blumenkletterhilfe“ – „Dann müssen wir es rausschneiden … zu Unrecht über ein Gerüst belustigt.“ (2:53:41)
+- [Gag] 2:53:14 – Chat „Jute Basen“: „Basen ist Polnisch und heißt Schwimmbad.“
+- [Mechanik] 2:53:29 – Erklärung Homepage SkylineTV.live: Abstimmung bis 21 Uhr, Verlängerung um 5 Minuten bei späten Geboten, „Livestalking zeigt GPS-gesteuert, wo ich gerade bin“.
+- [Person] 2:54:09 – Zuschauer Rainer (RGBWD) aus der Gegend schickte direkt nach dem letzten Stream eine E-Mail mit Infos zu Wilhelmshaven („warum fahre ich jetzt überhaupt noch hierher, ich weiß ja schon alles“), riet von den Dörfern ab.
+- [Mechanik] 2:55:04 – Stefan Rabi 2 € für „Holocaust-Mahnmal in Berlin“ [kein Gag]; User „Ich muss heftig scheißen“ will Visitenkarte für seine Visitenkartensammlung.
+- [Gag] 2:56:01 – „Gedächtnisspiel: Wer gab mir heute schon zwei Karten?“ (Käsemann und Lichtmann) – „In Wilhelmshaven geben mir die Leute Karten, das scheint ein Brauch zu werden“ (3:05:49).
+- [Fakt] 2:59:05 – „Sprachstudio, ich mach kurz Code 32, weil ich Monolog halte. Tschüss.“ (Funkcode = Sprachstudio soll schweigen); 3:24:28 „Liebes Sprachstudio, Code 37. Kleiner Spaß.“
+- [Idee] 2:59:05 – Code-Nummern an die Regie als Spielmechanik (Code 32 = Ruhe bitte).
+- [Ort] 2:59:25 – Monolog Südzentrale Wilhelmshaven: ehemaliges Kraftwerk der Werft, 1993 stillgelegt, verfallen zum Lost Place, trotz Denkmalschutz und 2.000 Unterschriften 2015 abgerissen, Reststück wegen Fledermäusen erst 2016; Idee wäre Marinemuseum gewesen. Chat: „Hat Adam das von einem Teleprompter abgelesen?“ – „Von dem kaputten“ / „lustorientiertes Lernen“.
+- [Ort] 2:54:58 – Kaiser-Wilhelm-Brücke; Radfahrerampel ist immer grün, wird nur rot, wenn die Brücke offen ist.
+- [Gag] 3:02:50 – Chat wünscht für die Winterzeit einen Flutlichtstrahler.
+- [Person] 3:04:09 – Koch (Hotel am Südstrand, seit zwei Jahren) auf dem Heimweg; Trinkgeld wird geteilt; bekommt Lebkuchen; „ich läute jetzt die Weihnachtszeit ein … ganz offiziell“.
+- [Gag] 3:06:42 – Chat: „Hat Adam wieder Tic Tacs dabei wegen dem Mundgeruch?“
+- [Ort] 3:10:11 – Südstrand: Strandkörbe, geschlossener Eisladen, Schilder „Warnung Rutschgefahr, starke Strömung“, „EU-Badegewässer“, „DLRG-Wachstation“ („Ich dachte, das wäre eine Waschstation. Schade, ich hatte noch ein bisschen Wäsche.“).
+- [Mechanik] 3:11:15 – Chat-Abstimmung „Ja“ zum Runtergehen ans Wasser; Katja war dagegen: „Demokratie“ / 3:17:16 „heute ist Gegenteil-Tag“.
+- [Fakt] 3:11:51 – Rückbezug: letzte Woche in der „Okakabana“ (Copacabana?) Leute aus Strandkörben verscheucht.
+- [Mechanik] 3:12:50 – Wunsch nach normalen Spenden per Sofortüberweisung; normale Spenden laufen über Streamtip.
+- [Gag] 3:14:12 – Chat: „Schrei mal, wir streamen HD!“ – „Wir streamen HD! … Das stimmt auch gar nicht, wir streamen Full HD!“ – „Ach, habe ich mich von euch reinreiten lassen?“
+- [Fakt] 3:14:28 – Ohne Kameramann streamt Adam mit Selfie-Stick; heute mit Chris aus Hamburg.
+- [Gag] 3:15:04 – Öffentliche Strand-Dusche funktioniert; Kryptonix: „Sand essen für 5 €“ (abgelehnt), Duschen für 10 € (abgelehnt, Apartment 20 Minuten weg, „40 Minuten mit nassen Klamotten im Wind“).
+- [Gag] 3:17:26 – Sandburg bauen für den Chat: „So, das ist erstmal eure Sandburg. Bitte schön.“ Chat: „Baut Adam jetzt zwei Busen?“; Der Meier: „Ich sehe nur einen Schlammhaufen“; „Der Boden ist Lava“ (3 Sekunden). Visitenkarten fallen in den Sand, Adam duscht sie ab – Bim Bam: „Karten nicht abduschen, bist du verrückt!“; Karten färben ab („billigdruck“).
+- [Mechanik] 3:20:46 – Vorschlag: bei Fernzielen wie L.A. eine Woche statt ein Tag; Adam: gesunder Mix, viel Zeit geht in Vorbereitung.
+- [Fakt] 3:23:27 – Nico97 fragt, ob Adam Urlaub macht – „Hallo Nico97, du scheinst neu in diesem Business zu sein.“
+- [Ort] 3:24:52 – Deutsches Marinemuseum/Museumshafen (Monolog im Dunkeln, „Hörspiel“): Schnellboot S71 Gepard (seit 2016), Lenkwaffenzerstörer Mölders D186, U-Boot U10, Minenjagdboot Weilheim M1077, Barkasse „Friedrich A. Meyer“ (Hafenrundfahrten bis Oktober), Schulboot Nordwind (1956–2006), Museumscafé mit 60 Plätzen. Adam: „U10, so benannt nach der Frankfurter U-Bahn-Linie“ (Witz).
+
+### Teil 4 (3:28:00–4:41:02)
+- [Ort] 3:28:08 – Marinemuseum: öffentliche Führungen samstags 14 Uhr („hier sagen die immer Sonnabend dazu, ist ja Norddeutschland“); Dauerausstellung, Sonderausstellung Kirche und Marine, Hörführungen. „Oh, der Backfischkutter!“ (3:28:33).
+- [Fakt] 3:29:55 – „gestern war mein Haar so nass“ (Vortag-Radtour im Regen).
+- [Fakt] 3:30:53 – Kritik einzelner Zuschauer: „war ja ganz witzig, aber über die Stadt habe ich nichts gelernt“ – heute: „über ein Marinemuseum zwei Sachen gelernt, aber nichts gesehen“.
+- [Mechanik] 3:31:25 – Schätzrunde für den Chat: Wie viele verschiedene Menschen sehen wir in den nächsten 10 Minuten auf dem Weg zurück? Tipps: Patrick „minus 1“ (Katja: „heißt Kameramann rennt weg“), „anderthalb“; Sprachstudio (CF/„CR“, „arbeitest doch ehrenamtlich“) wertet sogar aus; Ergebnis ca. 4 (3:44:42) – „Radfahrer 2 … Fußgänger 3“.
+- [Idee] 3:31:25 – Chat-Schätzspiel „Wie viele Menschen in 10 Minuten?“ (Minispiel in leeren Gegenden).
+- [Gag] 3:33:14 – Kapitänik: Für wie viel von der Brücke springen? – „unter 18.000 nicht zu haben … Du bekommst dann auch eine Rechnung, wo Marketingmaßnahmen als Betreff drinsteht. Ist dann zwar eine Zwischenrechnung, aber YOLO.“ (Zwischenrechnung wird zum Abend-Running-Gag, auch 3:48:51 „Taxi absagen gegen 5 € – natürlich gegen Zwischenrechnung“).
+- [Mechanik] 3:34:23 – Spenden sind mit Rechnung als Werbung absetzbar, wenn man „www.irgendwas.de“ in den Kommentar schreibt.
+- [Mechanik] 3:35:15 – Zweite Chat-Umfrage: Kochlöffel oder Krokodil (Steak) – Tendenz Krokodil; Marco („Ehrliches Essen“) gibt im Chat Wegbeschreibungen („bis zum Ende der Brücke, dann links durch die Rheinstraße“) – „Endlich professionelle Menschen, die einem Dinge empfehlen, die sie ernst meinen.“
+- [Person] 3:37:06 – „Nächstes Mal nehme ich auch die Montur von MCA mit, dann wird da wieder ein paar Freestyles gekickt … MCA hat ein bisschen trainiert, stand in der Zeitung“ (wiederkehrende Freestyle-Figur MCA).
+- [Fakt] 3:37:21 – Lokalzeitung hatte angefragt/angerufen, wo Adam startet, erschien aber nicht: „Das ist das erste Mal, dass mich eine Zeitung versetzt hat.“
+- [Gag] 3:37:49 – Chat: „Ich will lieber Bienchen-Adam sehen“ – Adam: „Ich habe witzigerweise das F-Shirt dabei, genau für solche Sprüche. Aber ich habe die Mütze nicht dabei.“ (Kostüm-Insider „Bienchen-Adam“ mit Shirt und Mütze).
+- [Fakt] 3:38:27 – Zuschauer Shade: „Krass, wie lange du den Stream schon durchziehst … bald wird es wieder kalt“ – Adam: „Ich muss mir mehr Locations suchen, die drinnen sind … Spielecenter und Co., wo ich mich wieder ein bisschen duellieren kann.“
+- [Gag] 3:39:00 – Adam schaut in eine Kneipe, Marco schreibt „nein, nicht die“: „Das war die falsche Bude. Stellt euch mal vor, ich wäre da reingegangen. Falsche Bude.“ – 3:49:05 erneut: „sonst wäre ich reingegangen und hätte gesagt: falsche Bude“.
+- [Gag] 3:39:14 – Klingelstreich-Ansätze an einer Pension („keine Freisprechanlage“); Chat: „Steak oder wie viele Big Macs?“ – „fünf“; „Steak für den Kameramann, eine kleine Fanta – sollte doch eher andersrum sein“.
+- [Ort] 3:40:00 – Moselstraße Wilhelmshaven: „ruhiger als die Moselstraße in Frankfurt“ (Anspielung Rotlichtviertel Frankfurt).
+- [Gag] 3:41:23 – Passant versteht nicht, was los ist – „Sonst hätte ich ihm gerne noch eine Slip-Einlage geschenkt.“
+- [Gag] 3:42:12 – Mann wechselt eine Klingel aus: „Nicht aufnehmen“ – „Dann gehen wir weiter. Tschüss. Wir bleiben in Kontakt.“
+- [Fakt] 3:43:11 – Nähstube mit später Arbeit; „Ich trage ja immer jeden Donnerstag die gleiche Hose. Ihr wisst ja gar nicht, was das für ein logistischer Aufwand ist, jedes Mal die gleiche Hose anzuziehen, damit ihr euch drüber beömmeln könnt.“
+- [Gag] 3:44:12 – „Klopfen wir und sagen: Zollabteilung Schwarzarbeit.“ / „durch den Todespfad hier, wo nichts ist“.
+- [Idee] 3:45:02 – Aushang Seniorentreff (Mo/Do 14–17 Uhr Spiel und Spaß, Bingo, „Mensch ärgere dich nicht“): Adam will Bingo spielen, „leider bin ich nicht ab 60, so ein Scheiß“; Regie: „das große SkylineTV-Bingo“ für die Wintermonate. Rückbezug: es gab ein Gebot, in eine Stadt zu fahren und nur Rentner zu treffen.
+- [Mechanik] 3:46:38 – Adam ruft in einer Taxizentrale ein Taxi zur Innenstadt, weil der Chat „müde ist, eure Beine tun auch weh“; Taxi 9 € mit Quittung.
+- [Person] 3:51:47 – Taxifahrer (ehemals Marine in Flensburg) erzählt, ein Fahrgast nach Wittmund habe ihn mit einem Schirm geschlagen, Polizei, Verfahren „kein öffentliches Interesse“ eingestellt [Gewalt gegen Privatperson: kein Gag]. Chat (Tapsi) war früher auch Taxifahrer in Wilhelmshaven, wurde mit Pistole bedroht.
+- [Gag] 3:56:22 – „Zu fragen, ob es dieses Taxi-Licht wirklich gibt, wenn man entführt oder bedroht wird.“ / „So kann man doch den Stream enden lassen: mit seiner Taxi-Quittung in der Hand, wieder da, wo man angefangen hat.“ / „Der Kellner spendet Hoffnung und Mut.“
+- [Mechanik] 3:57:35 – Jonas Franks spendiert die Steaks (ca. 60 € für drei), Chris spendet 2 € („Stern Stern Stern auf Zombies“, von Streamtip/Nightbot zensiert) und dann 20 € und 30 € für Getränke; Wendel Junior 10 €. Team heute: Chris aus Hamburg (Kamera), Andreas aus Hamburg (Fahrer, „auch bekannt als Porni“, 35 Jahre), CF im Sprachstudio, Christine Chat-Moderation.
+- [Gag] 3:58:25 – User Fry Now beleidigt Adam; Adam prüft live dessen Kanal (6 Abos, PS4-Übertragungen nicht mal in HD) und Abos (Kinderkanal „Miley's Welt“) – bricht ab, „weil ich nicht möchte, dass Minderjährige bloßgestellt werden“ [Spott über Privatperson: kein Gag]. Danach wollen viele, dass er auf ihre Kanäle schaut („Ihr wollt alle nur, dass ich auf eure Kanäle gehe“); Lennox' Kanal wird angesehen („abonniert Lennox, wenn ihr irgendwas abonnieren wollt, von dem ihr nicht wisst, was es ist“).
+- [Gag] 4:04:59 – Chat: „Wenn Adam in Full HD streamt, in welcher Auflösung ist dann die Realität?“ – „In 2K.“
+- [Fakt] 4:03:03 – YouTube-Neuerung: Alt drücken lässt den Chat stehen (für Moderation).
+- [Fakt] 4:07:35 – „Hungry Adam“ auf Instagram: „Wahnsinnig talentierte Essensfotos … quasi Adam, aber hundertprozentig mit Essen“ (Steak-and-Cheese-Foto).
+- [Fakt] 4:10:33 – Facebook-Nachricht eines Kleinst-YouTubers (127 Abos): Adam müsse „mehr saufen“, in Clubs und auf Festivals – „Ich antworte immer auf jede Nachricht.“
+- [Gag] 4:12:01 – Chatidee: Adam wirft Zucker auf den Boden und sagt „Zucker ist böse“.
+- [Ort] 4:12:10 – Krokodil: Steak vom heißen Stein 23,90 € mit Bratkartoffeln (21,90 € mit Salat/Pommes), selbstgemachte Kräuterbutter, Tsatsiki, Steaksoße, 12-jähriger Balsamico, Parmesan; Tipp: Salat auf Kräuterbutter auf den heißen Stein; Kellner/Chef ist Koch („ich bin Koch, ich weiß“), sehr beliebt im Chat („Die Leute feiern den Kellner“); Bestellung: Adam Bananensaft, Kameramann Cola, Wasser mit Zitrone; Tisch zu klein – „Ich werde bekloppt.“ Tipp für nächstes Mal: Tortellini.
+- [Gag] 4:15:34 – Steuerwitz: 19 % auf die Spende, 19 % aus der Restaurantrechnung zurück – „In your face, Finanzamt Frankfurt 4.“
+- [Gag] 4:16:16 – „Jonas, was bist du für ein Mensch? Sag doch mal, so ein Reptiloid oder so?“ – komische Fragen sind „ein sehr hohes Zeichen der Wertschätzung“.
+- [Gag] 4:16:58 – Alfred Schnabel: „Der Kellner ist cool. Frag ihn nach dem lokalen Ringtennisverein.“ – Adam: „Stimmt. Das müssen wir noch klären“ (Ringtennis-Running-Gag; im Transkript nicht mehr aufgelöst).
+- [Fakt] 4:17:34 – Stream-Verlängerung nicht möglich, weil Team zurück nach Hamburg muss (2,5–3 Stunden) und Adam keinen Selfie-Stick dabei hat; Kernzeit 18–22 Uhr.
+- [Fakt] 4:18:09 – Graz: Chat nennt Arnold Schwarzenegger; Recherche muss bei Null anfangen; Hinweise an Adams E-Mail.
+- [Fakt] 4:18:54 – „Nächstes Mal bitte wieder Feuerwerk“: Adam hat „noch die eine Rakete“ und Wunderkerzen in seinem „SkylineTV-Live-Schrank“; fragt, ob illegales Feuerwerk in Österreich/Schweiz auch illegal ist (Chat: in Österreich Klasse 2 außerhalb von Ortschaften erlaubt).
+- [Brunnen] 4:19:24 – Rudi Brunnen: „Der Brunnen ist aber noch nicht in meiner Abo-Box. Was ist da los?“ – Adam: „Darum müssen wir den Brunnenverantwortlichen fragen.“ (BrunnenTV wird von anderen hochgeladen.)
+- [Gag] 4:20:00 – Nussstulle schafft das VOD „in drei Wochen“ – Adam: „vielleicht in neun Wochen … in 17 Wochen, dann wären wir schon 2018“ (Selbstironie über verspätete Aufzeichnungen).
+- [Fakt] 4:21:31 – „Ich bin einmal den ganzen Hafen abgelaufen, um festzustellen, dass da wirklich überhaupt kein Mensch ist. Das war die spannendste Liveübertragung der letzten zwei Wochen.“
+- [Fakt] 4:23:22 – „Ich mag generell Bananensaft.“
+- [Mechanik] 4:24:06 – Bim Bam schreibt „Regie lögen“ (= loben oder lügen?) – „Regie-Lob“ an das Sprachstudio weitergegeben.
+- [Person] 4:24:37 – Zuschauer „An die Schmerzgrenze“ hat ein Fan-Video „SkylineTV Live – die ganze schmutzige Wahrheit“ gemacht (mit Sprecher, Klaus-Kinski-Einspielern, Bonus-Stream-Ausschnitten; „90 Prozent Essen“); Adam lobt es ausdrücklich („Ich als großer Klaus-Kinski-Fan“), Sprachstudio postet den Link.
+- [Fakt] 4:27:55 – Stream-Delay nur ca. 5 Sekunden.
+- [Fakt] 4:28:54 – [kein Gag] Chat (Kryptonix) verweist auf Altschauerberg („LTE zum Altschauerberg bringen“), Adam geht nicht darauf ein.
+- [Fakt] 4:29:23 – Zu Cannabis: „Liegt mir selbst nicht so … soll jeder machen“ [kein Gag].
+- [Gag] 4:29:41 – Chat will Stinkkäse aufs 60-€-Steak; Adam macht es, danach schreiben alle „mach den Käse runter“: „Könnt ihr euch mal entscheiden … müssen wir über eine demokratische Abstimmungsform reden“ / „Irgendwann gucke ich, ob das die gleiche Person war.“ Lebkuchen-Gag „wird irgendwann alt, wenn ich nächste Woche in Graz rumrenne“.
+- [Gag] 4:30:58 – „Merkst du die Wolke?“ (Stinkkäse-Geruch) – „richtig guter Käse muss stinken“.
+- [Gag] 4:35:14 – Instagram-Beschriftung „Steak and Cheese“.
+- [Gag] 4:38:27 – „Boah, ich liebe es mit über 200 Leuten gleichzeitig zu essen. Ihr erklärt mir, wie man normalerweise isst.“ / Fleischsaft spritzt aufs Mikrofon: „Liebe Leier vom Mikrofon, es ist nicht das, wonach es aussieht.“ / „Also von euren Gebührengeldern“ (4:37:47).
+- [Mechanik] 4:39:43 – Heide Schaf offiziell: „10 Sekunden Hand auf die Platte für 25 €“ – abgelehnt wegen drohendem Shitstorm.
+- [Gag] 4:40:09 – Schlusswort von Chatterin „Frau Dr. Gundl-Schreppke“: „Das sind die schönsten Schlussworte, die es jemals gab in einem Stream.“
+- [Fakt] 4:40:15 – Verabschiedung: „Wir sehen uns nächsten Donnerstag in Graz“; Dank an Chris aus Hamburg (Kamera), CF im Sprachstudio, Andreas aus Hamburg (Fahrer), Christine (Chat-Moderation); „Macht es gut.“
+- [Idee] gesamt – „Käse-Fahne“-Item: Stinkkäse, der Passanten aus einem Meter vertreibt (Ausweich-Mechanik), Karamellkäse als Belohnung; „Weihnachtsgebäck im September“ als Passanten-Dialog; Gezeitenbrunnen, der sich nie bewegt; „Falscher Busen“-Fehlziel; Schätzspiel „Wie viele Menschen siehst du?“.
+
+FERTIG: 1 Video gelesen
