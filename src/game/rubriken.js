@@ -9,9 +9,13 @@
 // Zeichen), OMIs Übersetzung bleibt unter 91 Zeichen (tools/rubriken-test.mjs prüft beides an jedem Ort).
 // Platzhalter wie in brunnentexte.js fuelle: {brunnen}, {ort}, {stein}, {n}.
 // Reine Daten und Logik ohne Grafik (läuft unter Node).
+import { TV } from '../world/xxl/brunnentv.js';
 
-/** Wann die Antwort des Brunnens kommt (Sekunden der Folge): nach dem Ruf, vor OMIs Übersetzung (TV.nomi). */
-export const ANTWORT_T = 8.6;
+/**
+ * Wann die Antwort des Brunnens kommt (Sekunden der Folge): nach dem Ruf, vor OMIs Übersetzung (TV.nomi) – wo sonst
+ * Herr Schönnbrun sein Fazit spricht (TV.fazit; in einer Rubrik steht die Wertung nur auf der Karte).
+ */
+export const ANTWORT_T = TV.fazit + 0.2;
 
 export const INTERVIEW = {
   key: 'interview',

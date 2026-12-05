@@ -1383,6 +1383,14 @@ class Part {
       }
     }
     this._tris(P, N, idx, col, { flat: true, kind: 1, k: o.k, flow: [o.speed ?? Math.max(0.6, Math.hypot(v0[0], v0[1], v0[2]) * 0.5), r * (o.pulse ?? 0.28), o.ph ?? 0, 0] }, null, UV);
+    // für die Wertung von BrunnenTV (game/wertung.js): wie hoch das Wasser dieses Strahls über dem Boden steht (höchster
+    // Punkt seiner Bahn, in den Maßen des fertigen Bausteins) – done() trägt Zahl und Höhe der Strahlen in die info
+    const ta = Math.min(T, Math.max(0, v0[1] / g));
+    const e = this.bau.m.elements;
+    const ax = p0[0] + v0[0] * ta;
+    const ay = p0[1] + v0[1] * ta - 0.5 * g * ta * ta;
+    const az = p0[2] + v0[2] * ta;
+    this.bau.jets.push(e[1] * ax + e[5] * ay + e[9] * az + e[13]);
     return [px, py, pz, T];
   }
 
@@ -1477,6 +1485,7 @@ export class Bau {
     this.flip = false;
     this.stack = [];
     this.recol = null;
+    this.jets = [];
     this.T = new Part(this, false);
     this.F = new Part(this, false);
     this.G = new Part(this, true);
@@ -1784,7 +1793,9 @@ export class Bau {
     const light = this.L.geometry();
     const roof = this.R.geometry();
     const tris = (this.T.p.length + this.F.p.length + this.G.p.length + this.W.p.length + this.L.p.length + this.R.p.length) / 9;
-    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris } };
+    // Strahlen (Part.jet): wie viele, und wie hoch das Wasser am höchsten steht (Meter über dem Boden des Bausteins)
+    const jets = this.jets.length ? { n: this.jets.length, top: Math.max(...this.jets) } : null;
+    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris, ...(jets ? { jets } : {}) } };
   }
 }
 
