@@ -135,10 +135,11 @@ const MOUTH = [-0.39, 1.0, 0.18];
  * Figur hinauf, „Figur“ fährt nah an die Spitze, „Taube“ schaut von hoch oben auf Brunnen und Wagen.
  * dolly: wie weit sie in schmalen Bildern höchstens zurückfahren darf (dollyFor). Die Kameras stehen über Fahrbahn,
  * Platz und Insel, nie im Wagen oder im Brunnen, auch zurückgefahren, und sehen, was sie zeigen (sees; tools/brunnen-
- * test.mjs prüft das an jedem Ort mit jeder Einstellung). Ergebnis: die Einstellungen nach Namen und seq (die
- * Abschnitte der Folge der Reihe nach: [von, bis, Name]).
+ * test.mjs prüft das an jedem Ort mit jeder Einstellung). extra: weitere Einstellungen, die gebaut werden sollen
+ * (Staffelfinale, finale.js). Ergebnis: die Einstellungen nach Namen und seq (die Abschnitte der Folge der Reihe nach:
+ * [von, bis, Name]).
  */
-export function tvShots(f, r, fi = null, plan = CLASSIC) {
+export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   const P = { ...CLASSIC, ...(plan || {}) };
   // Totale: auf einen Punkt zwischen Fenster und Brunnen, näher am Fenster (der Wagen steht groß rechts im Bild)
   const totale = [-2.6 - 0.12 * r, 2.3 + 0.05 * r, 5.6 + 0.25 * r];
@@ -165,7 +166,8 @@ export function tvShots(f, r, fi = null, plan = CLASSIC) {
     fenster: { a: fenster, b: [fenster[0] + 0.22, fenster[1] + 0.02, fenster[2] + 0.18], look: [MOUTH[0] - 0.28, MOUTH[1] + 0.02, MOUTH[2] - 0.08], fov: 44, dolly: 1, sees: 'fenster' },
     brunnen: { a: brunnen, b: [brunnen[0] - 0.9, brunnen[1] + 0.3, brunnen[2] + 0.4], look: [f.x * 0.55 + 0.1, 1.0 + 0.06 * r, f.z * 0.5 + 0.3], fov: 46, dolly: 1.8, sees: 'beide' },
   };
-  const need = new Set(Object.values(P));
+  // (extra: Einstellungen, die die Folge außerhalb ihrer Abschnitte braucht – die Erzählung des Staffelfinales)
+  const need = new Set([...Object.values(P), ...extra]);
   if (need.has('kran')) {
     const a = [-2.3 - 0.1 * r, 6.2 + 0.2 * r, 8.6 + 0.3 * r];
     all.kran = { a, b: [a[0] + 0.3, a[1] - 1.9, a[2] - 1.6], look: tLook, fov: 50, dolly: 1.6, sees: 'beide' };

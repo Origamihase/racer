@@ -8,6 +8,8 @@ import { places } from '../../map/graph.js';
 import { createCityKit } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
+import { applyZustand } from '../kit/brunnen-zustand.js';
+import { zustandFor } from '../../game/zustand.js';
 import { XXL_BEHIND, squareOf, squareWeight, secSeedKey } from './plan.js';
 import { ISLAND_H } from './roadkit.js';
 import { CHARGE, chargeOf, steleOf } from './charge.js';
@@ -154,18 +156,35 @@ export class Towns {
    * Boden, Vorderseite +z. userData.info = { name (Art), title, r, h, special, cam: { pos, look } … } in seinen
    * Koordinaten (cam: Nahaufnahme aus 2–4 m in 1,2 m Höhe), userData.dispose() räumt ihn ab.
    */
-  fountain({ r, place }) {
+  fountain({ r, place, seed = 0, zcfg = null }) {
     const K = this.kit;
     const p = places[place];
-    let kind = p ? goalKind(p) : BY_SIZE[0];
-    // die Insel richtet sich nach dem Brunnen (plan.js FOUNTAIN.radius); passt er trotzdem nicht, der größte, der passt
-    if (FOUNTAIN_R[kind] > r + 1e-6) kind = BY_SIZE.filter((k) => !K.info(k).special && FOUNTAIN_R[k] <= r + 1e-6).pop() ?? BY_SIZE[0];
+    const kind = this.fountainKind(r, place);
     // (ein kleinerer Brunnen bekommt auf seiner Insel einen Garten, fountains.js GARDEN); jeder Ort hat seinen eigenen
     // Brunnen (brunnenpass.js: Stein, Figur, Wappen), solange die Art auf die Insel passt
     const pass = p ? passOf(p) : null;
     const obj = pass && pass.kind === kind ? K.fountains.forPlace(pass, p.key, r) : K.fountains.onIsland(kind, r);
     obj.userData.dispose = () => K.release(obj);
+    // Herrn Schönnbruns Suche (game/zustand.js): aus, leer, gefroren, kaputt oder hinter einem Bauzaun – je Durchfahrt
+    applyZustand(obj, this.zustandAt(r, place, seed, zcfg), K.fountains.core, r);
     return obj;
+  }
+
+  /** Art des Hauptbrunnens eines Orts auf einer Insel vom Radius r (wie fountain sie baut). */
+  fountainKind(r, place) {
+    const K = this.kit;
+    const p = places[place];
+    let kind = p ? goalKind(p) : BY_SIZE[0];
+    // die Insel richtet sich nach dem Brunnen (plan.js FOUNTAIN.radius); passt er trotzdem nicht, der größte, der passt
+    if (FOUNTAIN_R[kind] > r + 1e-6) kind = BY_SIZE.filter((k) => !K.info(k).special && FOUNTAIN_R[k] <= r + 1e-6).pop() ?? BY_SIZE[0];
+    return kind;
+  }
+
+  /** Zustand des Hauptbrunnens (game/zustand.js) bei der Durchfahrt mit dem Keim seed; cfg: { salt, winter } des Streams. */
+  zustandAt(r, place, seed, cfg) {
+    const p = places[place];
+    if (!p || !cfg) return 'an';
+    return zustandFor({ key: p.key, seed, salt: cfg.salt, winter: cfg.winter, force: cfg.force, kind: this.fountainKind(r, place) });
   }
 
   // --- Abgleich (XxlWorld.sync): begin, need für jeden Abschnitt mit gebrauchten Stücken, sweep -------------------
