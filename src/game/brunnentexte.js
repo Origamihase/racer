@@ -351,10 +351,13 @@ export const ECHT = {
     fakt: 'Hier fing BrunnenTV an: der Ursprung ⛲',
   },
   'Nürnberg': {
-    mega: ['Der Endgegner! Hier ist BrunnenTV!', 'Nürnberg, wir sind bereit!', 'Bosskampf am Brunnen! BrunnenTV!'],
-    chat: ['DER ENDGEGNER 😱', 'Bosskampf! ⚔️⛲', 'Das ist der schönste Brunnen 😍', 'Endgegner besiegt? 🏆'],
-    omi: ['Der Endgegner ist sehr hoch. Ich habe ihn vermessen und meine Messung bewundert.', 'Endgegner erreicht. Ich speichere den Spielstand, nur zur Sicherheit.', 'So viele Figuren an einem Brunnen. Ich habe aufgehört zu zählen.'],
-    fakt: 'In Nürnberg steht der Endgegner unter den Brunnen ⛲🏆',
+    // (Stream 01.02.2018: der Brunnen-Endgegner, Staffelfinale von BrunnenTV; am Hauptmarkt „So ein goldenes großes
+    // Ding – das ist ein Brunnen, ist schöner Brunnen“, die Legende vom goldenen Ring im Gitter. Nach dem Finale fordert
+    // der Chat trotzdem neue Folgen, obwohl der Endgegner besiegt ist – Wiki BrunnenTV)
+    mega: ['Hallo, schöner Brunnen! Hier ist BrunnenTV!', 'Wieder beim schönen Brunnen!', 'Der Endgegner! Hier ist BrunnenTV!'],
+    chat: ['DER SCHÖNE BRUNNEN 😍', 'Der Endgegner ist doch längst besiegt 😂', 'Staffel 1 ist vorbei, wir wollen trotzdem mehr!', 'So ein goldenes großes Ding ✨', 'Am goldenen Ring drehen! 💍'],
+    omi: ['Der schöne Brunnen ist sehr hoch. Ich habe ihn vermessen und meine Messung bewundert.', 'Der schöne Brunnen ist ein schöner Brunnen. Das habe ich jetzt auch gespeichert.', 'So viele Figuren an einem Brunnen. Ich habe aufgehört zu zählen.'],
+    fakt: 'Im Gitter am Schönen Brunnen hängt ein goldener Ring: Wer ihn dreht, hat Glück 💍',
   },
 };
 

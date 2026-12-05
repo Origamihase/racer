@@ -7,7 +7,7 @@ import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { TV } from '../../world/xxl/brunnentv.js';
-import { addEpisode } from '../album.js';
+import { addEpisode, albumOf, suche } from '../album.js';
 import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
@@ -17,12 +17,19 @@ import { TROEDEL } from './stream.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH } from '../rubriken.js';
+import { ZUSTAND_TEXTE } from '../zustand.js';
+import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
+
+/** Sätze, die von laufendem Wasser reden: An einem Brunnen, der aus, leer, gefroren oder kaputt ist, fallen sie weg. */
+const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt/i;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;
 // So viel langsamer als geschätzt (estimateSpeech) sprechen echte Stimmen höchstens: Der Gruß einer Folge BrunnenTV muss
 // auch dann vor ihrem Ruf zu Ende sein
 const SPEECH_SLACK = 1.35;
+// Staffelfinale: so viele Sekunden länger als geschätzt wartet ein Satz der Erzählung höchstens auf den vorigen
+const FIN_WAIT = 8;
 // BrunnenTV am Navi-Ziel (Reise): Fahrplan der Folge in world/xxl/brunnentv.js (TV); das erste Gebot der nächsten
 // Runde kommt frühestens TV.pause Sekunden, nachdem der Wagen fahren darf.
 /** Das Ziel für OMI: „Marktbrunnen, Würzburg“ → „Marktbrunnen in Würzburg“ (ohne eigenen Namen „Brunnen in …“). */
@@ -617,7 +624,11 @@ export class ZielPart {
     // ins Album (album.js): Die Folge zählt über alle Streams, und so heißt sie auch in Bauchbinde und Abspann-Route
     const town = this.world.town(sec);
     const kinds = town && town.plan && Array.isArray(town.plan.fountains) ? town.plan.fountains.map((f) => f.kind) : [];
-    const entry = addEpisode(this.save, { place: t.place, t: this.streamT, clock: this.clock, kinds, way });
+    // Herrn Schönnbruns Suche (zustand.js): Ist der Brunnen heute an, aus, leer, gefroren, kaputt oder hinter einem
+    // Zaun? (So hat ihn die Welt gebaut.) Und ist das die erste Folge am Schönen Brunnen: das Staffelfinale (finale.js)?
+    const zustand = (sec && this.world.zustand?.(sec)) || 'an';
+    const finale = isFinale(albumOf(this.save), places[t.place]?.key);
+    const entry = addEpisode(this.save, { place: t.place, t: this.streamT, clock: this.clock, kinds, way, zustand, finale });
     const n = entry.n;
     // was diese Folge über ihren Brunnen weiß (brunnentexte.js: Figur, Stein, echter Brunnen, Steckbrief)
     // (mit eigenem Zufall je Folge, aus Folgennummer und Ort: was die Folge über ihren Brunnen sagt, ändert nichts an
@@ -629,8 +640,14 @@ export class ZielPart {
     let rubrik = rubrikFor(n, rng, { last: this.tvLastRubrik, abroad: !!MEGAFON_AUSLAND[places[t.place]?.cc], force: this.forceRubrik });
     // (ein Wunsch wartet noch auf die nächste Runde: Bis er sich zeigt, wirft niemand die nächste Münze)
     if (rubrik === WUNSCHBRUNNEN && this.wunschOffen) rubrik = null;
+    // (das Finale hat sein eigenes Format; an einem Brunnen, der nicht an ist, spricht die Folge über seinen Zustand)
+    if (finale) rubrik = FINALE;
+    else if (zustand !== 'an') rubrik = null;
     this.tvLastRubrik = rubrik;
-    this.tv = { n, place: t.place, name: t.name, goal: t.goal || t.name, t0: this.t, said: 0, called: false, debate: entry.d || null, way, texte, rng, rubrik };
+    // fin: die Erzählung des Finales (at: wo sie beginnt, x: ihre Länge, sobald sie zu Ende ist; step, next: der
+    // nächste Satz und wann er frühestens kommt; cam, camT, camD: ihre Einstellung, seit wann, wie lange)
+    const fin = finale ? { at: FINALE_AT(), x: null, step: 0, next: 0, cam: null, camT: 0, camD: 1 } : null;
+    this.tv = { n, place: t.place, name: t.name, goal: t.goal || t.name, t0: this.t, said: 0, called: false, debate: entry.d || null, way, texte, rng, rubrik, zustand, finale, fin, wertungForce: finale ? 'vip' : null };
     // Spezialfolge, Sprachversion, Fanclub-Folge (parts/spezial.js, spezialfolgen.js)
     this.spezialStart(this.tv);
     // ab jetzt gehört die Sprachausgabe der Folge: Was spricht, endet höflich, alles andere wartet dahinter (speech.js)
@@ -699,13 +716,88 @@ export class ZielPart {
   }
 
   /**
+   * Die sichtbare Zeit der Folge (Fahrplan TV: Kameras, Fenster, Megafon, Momente): wie brunnenT, nur steht sie im
+   * Staffelfinale still, solange Herr Schönnbrun erzählt (finale.js visT).
+   */
+  tvVisT() {
+    return this.tv ? visT(this.t - this.tv.t0, this.tv.fin) : 0;
+  }
+
+  /**
+   * Die Einstellung der Erzählung im Staffelfinale, solange sie läuft: { name, u: Sekunden in ihr, d: ihre Länge }; sonst
+   * null (dann gilt der Fahrplan der Folge).
+   */
+  finaleCam() {
+    const f = this.tv && this.tv.fin;
+    if (!f || f.x !== null || !f.cam || this.t - this.tv.t0 < f.at) return null;
+    return { name: f.cam, u: this.t - this.tv.t0 - f.camT, d: f.camD };
+  }
+
+  /**
+   * Staffelfinale (finale.js): Herr Schönnbrun erzählt Satz für Satz, jeder mit seiner Einstellung. Der nächste Satz
+   * wartet, bis der vorige gesprochen ist (echte Stimmen sprechen langsamer als geschätzt, höchstens FIN_WAIT Sekunden
+   * länger); nach dem letzten läuft die Folge weiter (x: so lange hat die Erzählung gedauert).
+   */
+  finaleTick(raw) {
+    const tv = this.tv;
+    const f = tv.fin;
+    if (raw < f.next) return;
+    const sp = this.speech;
+    const busy = !!(sp && (sp.current || (Array.isArray(sp.queue) && sp.queue.some((q) => q.opts && q.opts.episode))));
+    if (busy && raw < f.next + FIN_WAIT) return;
+    if (f.step >= ERZAEHLUNG.length) {
+      f.x = raw - f.at;
+      return;
+    }
+    const s = ERZAEHLUNG[f.step++];
+    const dur = this.speech.say(s.say, 'adam', { episode: true, onStart: (d) => this.ui.megafon(s.say, d + 0.6, '', SCHOENNBRUN.label) });
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
+    this.onMood('megafon', dur);
+    f.cam = s.cam;
+    f.camT = raw;
+    f.camD = dur * SPEECH_SLACK + s.pause;
+    f.next = raw + dur + s.pause;
+    const R = tv.rng;
+    if (s.chat === 'ja') {
+      this.later(dur + 0.2, () => {
+        this.chat(FINALE_CHAT.ja[0], viewerNameAt(Math.floor(R() * 9973)));
+        this.burst(FINALE_CHAT.ja.slice(1), 6, 2.4);
+      });
+    } else if (s.chat === 'dabei') {
+      this.later(dur + 0.3, () => this.chat(FINALE_CHAT.dabei[0], viewerNameAt(Math.floor(R() * 9973))));
+      this.later(dur + 1.7, () => this.chat(FINALE_CHAT.dabei[1], viewerNameAt(Math.floor(R() * 9973))));
+    } else if (s.chat === 'suche') {
+      const line = sucheZeile(suche(albumOf(this.save)).z);
+      if (line) this.later(dur + 0.3, () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
+    }
+  }
+
+  /** Staffelfinale: Nach dem Ruf lacht Herr Schönnbrun lange (wie im Video), und der Chat lacht mit. */
+  finaleLachen() {
+    const L = FINALE_LACHEN;
+    const dur = this.speech.say(L.say, 'adam', { episode: true, onStart: (d) => this.ui.megafon(L.text, d + 1, '', SCHOENNBRUN.label) });
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
+    this.later(0.5, () => this.burst(FINALE_CHAT.lachen, 4, 2.5));
+  }
+
+  /** Sätze ohne laufendes Wasser, wenn der Brunnen der Folge nicht an ist (NASS); sonst list. */
+  tvTrocken(list) {
+    const z = this.tv && this.tv.zustand;
+    if (!z || z === 'an' || z === 'zaun') return list;
+    const dry = list.filter((l) => !NASS.test(l));
+    return dry.length ? dry : list;
+  }
+
+  /**
    * Solange die Folge läuft, wartet die nächste Bieterrunde; ihre Momente kommen je einmal zu ihrer Zeit, und sie endet
    * erst bei TV.end – überspringen lässt sie sich nicht (brunnentv.js), der Ruf „Schöner Brunnen!“ kommt in jeder Folge.
    */
   tickBrunnenTV() {
     const tv = this.tv;
     this.T.bid = Math.max(this.T.bid, TV.pause);
-    const t = this.t - tv.t0;
+    // (im Staffelfinale steht die sichtbare Zeit still, solange Herr Schönnbrun erzählt: finaleTick)
+    if (tv.fin && tv.fin.x === null && this.t - tv.t0 >= tv.fin.at) this.finaleTick(this.t - tv.t0);
+    const t = visT(this.t - tv.t0, tv.fin);
     const moments = [
       [TV.card, () => {
         this.ui.brunnenTV(tv.n, tv.name, this.tvLabel(tv), tv.sprache && tv.sprache.logo);
@@ -715,7 +807,7 @@ export class ZielPart {
       [TV.line, () => this.brunnenMegafon(tv)],
       [TV.chat, () => {
         this.chat('BRUNNENTV! 💦');
-        this.burst(CHAT.brunnenTV, 4, 3);
+        this.burst(this.tvTrocken(CHAT.brunnenTV), 4, 3);
         this.gags.tvGreet();
         // eine Spezialfolge, Sprachversion oder Fanclub-Folge hat ihren eigenen Chat (parts/spezial.js)
         if (this.spezialChat(tv)) {
@@ -725,6 +817,19 @@ export class ZielPart {
         // der Chat sieht, was für ein Brunnen das ist (Figur, echter Brunnen): eine Zeile mitten im Jubel
         const T = tv.texte;
         const R = tv.rng;
+        // (im Staffelfinale weiß der Chat, wo er ist; an einem Brunnen, der nicht an ist, sieht er den Zustand)
+        if (tv.finale) {
+          const line = FINALE_CHAT.start[Math.floor(R() * FINALE_CHAT.start.length)];
+          this.later(1.2 + R(), () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
+          return;
+        }
+        const Z = ZUSTAND_TEXTE[tv.zustand];
+        if (Z) {
+          const line = fuelle(this.tvFresh(Z.chat, R, (this.tvChatSeen ??= [])), T || {}, tv.n);
+          this.later(1.2 + R(), () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
+          if (tv.debate) this.later(3.2, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
+          return;
+        }
         // (im Interview freut sich der Chat aufs Format statt über die Figur, und niemand weiß etwas über den Ort)
         if (tv.rubrik === INTERVIEW) {
           const line = INTERVIEW.chatFrage[Math.floor(R() * INTERVIEW.chatFrage.length)];
@@ -750,9 +855,12 @@ export class ZielPart {
         }
       }],
       [TV.call, () => this.brunnenCall()],
+      [TV.call + LACHEN_NACH, () => tv.finale && this.finaleLachen()],
       [ANTWORT_T, () => (tv.rubrik === INTERVIEW ? this.brunnenAntwort(tv) : tv.wunsch && this.wunschMuenze(tv))],
       [TV.nomi, () => this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true })],
     ];
+    // (in Reihenfolge ihrer Zeit: das Lachen nach dem Ruf liegt zwischen den übrigen)
+    moments.sort((a, b) => a[0] - b[0]);
     while (tv.said < moments.length && t >= moments[tv.said][0]) moments[tv.said++][1]();
     if (t >= TV.end) this.endBrunnenTV();
   }
@@ -764,6 +872,14 @@ export class ZielPart {
    * Gruß, der vor seinem Ruf (TV.call) zu Ende ist: Mit langem Ortsnamen bleiben die kürzeren.
    */
   brunnenMegafon(tv) {
+    // Staffelfinale: statt des Grußes der erste Satz des Videos; seine Erzählung folgt (finaleTick)
+    if (tv.finale) {
+      this.audio.megafon();
+      const dur = this.speech.say(FINALE_GRUSS, 'adam', { episode: true, onStart: (d) => this.ui.megafon(FINALE_GRUSS, d + 0.6, '', SCHOENNBRUN.label) });
+      this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
+      this.onMood('megafon', dur);
+      return;
+    }
     // (echte Stimmen sprechen oft langsamer als geschätzt: Der Gruß lässt dem Ruf Luft; passt keiner, der kürzeste)
     const room = (TV.call - TV.line - 0.3) / SPEECH_SLACK;
     const fit = (list) => list.filter((l) => estimateSpeech(l, VOICES.adam.rate) <= room);
@@ -777,7 +893,10 @@ export class ZielPart {
     let text = fits.length ? pick(fits) : all.reduce((a, b) => (b.length < a.length ? b : a));
     const T = tv.texte;
     const own = T && !abroad ? fit(T.mega.map((l) => fuelle(l, T, tv.n))) : [];
-    if (tv.rubrik === INTERVIEW) {
+    // an einem Brunnen, der nicht an ist: meist ein Gruß zu seinem Zustand (zustand.js, wie in BrunnenTV)
+    const zust = ZUSTAND_TEXTE[tv.zustand] ? fit(ZUSTAND_TEXTE[tv.zustand].mega) : [];
+    if (zust.length && tv.rng() < 0.85) text = this.tvFresh(zust, tv.rng);
+    else if (tv.rubrik === INTERVIEW) {
       // im Interview statt des Grußes die Frage an den Brunnen (eine, die vor dem Ruf zu Ende ist)
       const fragen = INTERVIEW.fragen.filter((f) => fit([fuelle(f.q, T || {}, tv.n)]).length);
       if (fragen.length) {
@@ -816,8 +935,12 @@ export class ZielPart {
 
   /** OMIs Satz nach dem Ruf: meist über diesen Brunnen (Stein, Fassung, Figur, echter Brunnen), sonst ein allgemeiner. */
   brunnenOmi(tv) {
+    // Staffelfinale und Brunnen, die nicht an sind: OMI sagt, was ist
+    if (tv.finale) return FINALE_OMI;
     const besonders = this.spezialOmi(tv);
     if (besonders) return besonders;
+    const Z = ZUSTAND_TEXTE[tv.zustand];
+    if (Z) return fuelle(this.tvFresh(Z.omi, tv.rng), tv.texte || {}, fmtNum(tv.n));
     const generic = fillTemplate(pick(BRUNNEN_NOMI), { n: fmtNum(tv.n) });
     const T = tv.texte;
     const own = T ? T.omi.map((l) => fuelle(l, T, fmtNum(tv.n))) : [];
@@ -971,9 +1094,9 @@ export class ZielPart {
     if (this.tv) this.tv.viewers = this.viewers;
     this.later(0.6, () => {
       this.chat(S.chat[0]);
-      this.burst(S.chat.slice(1), 3, 2.5);
+      this.burst(this.tvTrocken(S.chat.slice(1)), 3, 2.5);
     });
-    this.later(3.4, () => this.burst(CHAT.brunnenJubel, 4, 3));
+    this.later(3.4, () => this.burst(this.tvTrocken(CHAT.brunnenJubel), 4, 3));
     // der Fanclub ruft mit, der Stickstoffnebel vergeht (parts/spezial.js)
     this.spezialNachRuf(this.tv);
   }

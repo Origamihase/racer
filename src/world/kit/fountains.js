@@ -1,5 +1,5 @@
 // Stadt-Baukasten, Teil Brunnen (#BrunnenTV): Kein Ort ohne Brunnen. Acht Arten vom Dorftrog bis zum
-// Prachtbrunnen, dazu zwei besondere: der Ursprung (Augsburg, 04.05.2017) und der Endgegner (Nürnberg).
+// Prachtbrunnen, dazu zwei besondere: der Ursprung (Augsburg, 04.05.2017) und der Schöne Brunnen (Nürnberg), der Endgegner.
 // Ursprung jedes Brunnens: Mitte seiner Grundfläche, die Schauseite blickt nach +z; der Wandbrunnen lehnt mit dem
 // Rücken (z = 0) an einer Wand. Stein und Figuren liegen im Eimer F, alles Wasser im Eimer W: Den bewegt allein der
 // Shader (Strahlen pulsieren, Tropfen fliegen ihre Wurfparabel, Ringe laufen über die Fläche, im Regen tüpfeln

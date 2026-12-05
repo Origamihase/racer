@@ -592,7 +592,8 @@ defs.fountainOrigin = {
   extras: (kit) => [plaque(kit, 'ursprung', ['Hier begann BrunnenTV', '04.05.2017'], 0, 0.24 + ORIGIN_PLAQUE.y, ORIGIN_PLAQUE.z, ORIGIN_PLAQUE.w, ORIGIN_PLAQUE.h)],
 };
 
-// --- 10. Der Endgegner (Nürnberg): der höchste und prächtigste Brunnen des Baukastens ------------------------------
+// --- 10. Der Schöne Brunnen (Nürnberg), der Brunnen-Endgegner: der höchste und prächtigste Brunnen des Baukastens.
+// Hier fand Herr Schönnbrun am 01.02.2018 den schönen Brunnen (Staffelfinale von BrunnenTV, game/finale.js) ------------------------------
 const BOSS_R = 5.4;
 const BOSS_PLAQUE = { w: 1.0, h: 0.29, y: 0.2, z: BOSS_R * Math.cos(Math.PI / 8) };
 defs.fountainBoss = {
@@ -678,9 +679,9 @@ defs.fountainBoss = {
     }
     const P = BOSS_PLAQUE;
     plaqueRim(b, 0, 0.25 + P.y, P.z, P.w, P.h);
-    return { w: 14.6, d: 14.6, h: cy + 1.5, r: 7.3, title: 'Der Endgegner', size: 'besonders', water: wy, special: 'endgegner', place: 'Nürnberg', cam: { pos: [2.2, 1.2, 9.4], look: [0, 4.2, 0] } };
+    return { w: 14.6, d: 14.6, h: cy + 1.5, r: 7.3, title: 'Der Schöne Brunnen', size: 'besonders', water: wy, special: 'endgegner', place: 'Nürnberg', cam: { pos: [2.2, 1.2, 9.4], look: [0, 4.2, 0] } };
   },
-  extras: (kit) => [plaque(kit, 'endgegner', ['Der Brunnen-Endgegner', 'besiegt am 01.02.2018'], 0, 0.25 + BOSS_PLAQUE.y, BOSS_PLAQUE.z, BOSS_PLAQUE.w, BOSS_PLAQUE.h)],
+  extras: (kit) => [plaque(kit, 'endgegner', ['Der Schöne Brunnen', 'Staffelfinale 01.02.2018'], 0, 0.25 + BOSS_PLAQUE.y, BOSS_PLAQUE.z, BOSS_PLAQUE.w, BOSS_PLAQUE.h)],
 };
 
 
