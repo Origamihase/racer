@@ -33,6 +33,7 @@
 //   (gemessen am Verbrauch je Schritt; geladen wird in diesen Streams nie, der Akku bleibt darum rechnerisch voll).
 // Dazu misst es das Tempo der Reise (Fahrzeiten, Ankünfte je Stunde, Gebote und Einnahmen je Minute). Die Zahlen
 // stehen am Ende der Ausgabe; wer an den Bieterregeln dreht, liest sie dort ab.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { places, nodeTitle, deEdge, OFF_KM } from '../src/map/graph.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
@@ -416,6 +417,7 @@ function stream(driver, hours, seed, firstRound = false) {
   // Mini Adams Ruf „Schöner Brunnen!“ (Game.brunnenCall): wann ihn die Sprachausgabe sprach
   const calls = [];
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(),

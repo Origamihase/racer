@@ -14,7 +14,8 @@
     "map": "node tools/map/export.mjs",
     "test": "node tools/pruefstaende.mjs",
     "lint": "eslint .",
-    "smoke": "node tools/browser-smoke.mjs"
+    "smoke": "node tools/browser-smoke.mjs",
+    "dauerfahrt": "node tools/dauerfahrt.mjs"
   },
   "repository": {
     "type": "git",

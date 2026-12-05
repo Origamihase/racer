@@ -78,14 +78,35 @@ export function cleanSettings(raw) {
   return s;
 }
 
-export function loadSave() {
+/**
+ * Ein Spielstand, der sich nicht lesen ließ (Audit 4, Befund 7): Früher begann das Spiel dann leer, und das nächste
+ * Speichern überschrieb den alten für immer. Jetzt liegt sein Text vorher unter BROKEN_KEY, und der Titel sagt es
+ * in dieser Sitzung (saveRescued). Eine ältere Kopie dort wird nicht überschrieben: Die erste ist die wertvollste.
+ */
+export const BROKEN_KEY = KEY + '-kaputt';
+let rescued = false;
+/** Wurde beim Laden in dieser Sitzung ein unlesbarer Spielstand gesichert? */
+export const saveRescued = () => rescued;
+function rescue(raw) {
   try {
-    const raw = localStorage.getItem(KEY);
+    if (!localStorage.getItem(BROKEN_KEY)) localStorage.setItem(BROKEN_KEY, raw);
+    rescued = true;
+  } catch (e) {
+    /* kein Platz: dann bleibt es wie früher */
+  }
+}
+
+export function loadSave() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(KEY);
     if (!raw) return structuredClone(DEFAULT_SAVE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Spielstand ist kein Objekt');
     // Ältere Spielstände kennen manche Felder noch nicht (visits, best.reise, album): Sie bekommen den Standard. Felder,
     // die dieser Stand nicht kennt (ein neuerer hat sie geschrieben), bleiben erhalten und werden wieder mitgespeichert
     // – nur die der klassischen Autobahn nicht (RETIRED).
-    const data = part(JSON.parse(raw));
+    const data = parsed;
     const save = {
       ...structuredClone(DEFAULT_SAVE),
       ...data,
@@ -110,6 +131,7 @@ export function loadSave() {
     for (const k of RETIRED.stats) delete save.stats[k];
     return save;
   } catch (e) {
+    if (raw) rescue(raw);
     return structuredClone(DEFAULT_SAVE);
   }
 }

@@ -1552,6 +1552,8 @@ export const STREAM_GEBUCHT = (km, euro, minus) =>
     ? `📼 Letzter Stream ohne Abspann gebucht: ${km}, −${euro} vom Guthaben.`
     : `📼 Letzter Stream ohne Abspann gebucht: ${km}, +${euro} im Guthaben.`;
 export const MEGAFON_ERSTATTET = (euro) => `📢 Das Megafon gehört jetzt zur Ausstattung – deine ${euro} sind zurück im Guthaben.`;
+/** Der Spielstand ließ sich nicht lesen (save.js saveRescued): Das Spiel beginnt neu, die Kopie liegt im Browser. */
+export const SPIELSTAND_GESICHERT = '⚠️ Dein Spielstand ließ sich nicht lesen. Das Spiel beginnt neu, eine Kopie des alten liegt im Browser unter „mini-adam-tesla-navi-v1-kaputt“.';
 
 // Abspann-Crew
 /**

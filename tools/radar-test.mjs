@@ -15,6 +15,7 @@
 // - Der Artikel: steht im Shop, hat eine Stufe, übersteht Speichern und Laden; alte Spielstände laden unverändert.
 // - Der Piepser (src/audio.js, mit einem mitschreibenden Audio-Kontext): hoch, lang genug und stark genug, um bei
 //   130 km/h über Motor, Abrollen und Wind zu liegen, die er kurz leiser macht; OMIs Gong kommt danach.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { Game } from '../src/game/game.js';
 import { Trip } from '../src/game/trip.js';
 import { BOARD, CHAT, SHOP, UPGRADE_LIMITS, BUSSGELD } from '../src/data.js';
@@ -85,6 +86,7 @@ function stream({ radar = 0, kmh, cameras = 1, seed = 7, exitAt = null, leaveAt 
   let ids = 0;
   const trip = new Trip({ rng: Math.random });
   game = new Game({
+    uhr: PRUEF_UHR,
     traffic: witness('traffic', log, now, { cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: witness('scenery', log, now, { request: () => ++ids, landmarkSpot: (s) => s, placed: () => null, blocked: blocked || (() => false) }),
     road: witness('road', log, now),

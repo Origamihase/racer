@@ -16,6 +16,7 @@
 // - Kameras: Für jeden Ort der Karte (Insel und Haltepunkt wie plan.js squareOf) stehen die drei Kameras außerhalb des
 //   Wagens und nie im Brunnen, und Totale und Brunnen-Kamera haben Fenster und Brunnen im Bild. Nichts im Ort (Häuser,
 //   Bäume, Laternen; der Plan wie towns.js townPlan) verstellt einer Kamera die Sicht auf Fenster und Brunnen.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { places, townLen } from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
@@ -271,6 +272,7 @@ function episode(seed, during = null) {
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
   const at = () => +(game.brunnenT()).toFixed(3);
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => 1, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(),
@@ -440,6 +442,7 @@ const way = { offers: 0, place: '', gifts: [], arrive: 0, wayMean: 0 };
     return q ? { place: sec.place, sec, s: q.s, x: q.x, r: q.r, heading: q.heading, stop: { s: q.stop, x: J.L0 }, object: null, world: null } : null;
   };
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => 1, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(),
@@ -562,6 +565,7 @@ const mega = { says: [], toasts: [] };
     const toasts = [];
     const trip = new Trip({ rng: Math.random });
     const game = new Game({
+    uhr: PRUEF_UHR,
       traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 2 }),
       scenery: loose({ request: () => 1, landmarkSpot: (s) => s, placed: () => null }),
       road: loose(),

@@ -35,7 +35,7 @@ globalThis.localStorage = {
     box.delete(k);
   },
 };
-const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending } = await import('../src/save.js');
+const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY } = await import('../src/save.js');
 const put = (v) => box.set(KEY, typeof v === 'string' ? v : JSON.stringify(v));
 /** Felder der klassischen Autobahn, die kein geladener Stand mehr trägt (save.js RETIRED). */
 const RETIRED = { top: ['mode', 'seenIntro'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
@@ -229,6 +229,27 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   ok(MAP_SOURCES.some((q) => q.name === 'OpenStreetMap' && /openstreetmap\.org\/copyright/.test(q.url) && /© OpenStreetMap-Mitwirkende/.test(q.by) && q.license === 'ODbL' && /opendatacommons\.org\/licenses\/odbl/.test(q.licenseUrl)), 'OpenStreetMap (Flüsse) ohne Nachweis, Link oder ODbL');
   ok(MAP_SOURCES.some((q) => /WorldCover/.test(q.name) && q.license === 'CC BY 4.0' && /creativecommons/.test(q.licenseUrl) && /Copernicus Sentinel/.test(q.by) && q.changed), 'ESA WorldCover ohne Nachweis, Lizenz oder Hinweis auf die Anpassung');
   console.log(`Kartendaten: ${TERRAIN_NOTICES.length} Hinweise der Höhenquellen passen zur Karte (${cc.size} Länder, nördlichster Knoten ${north.toFixed(1)}°)`);
+}
+
+// Unlesbarer Spielstand (Audit 4, Befund 7): Er wird gesichert, bevor das Spiel neu beginnt, und eine ältere Sicherung
+// bleibt; ein Stand, der kein Objekt ist, zählt ebenso als unlesbar
+{
+  box.delete(BROKEN_KEY);
+  const kaputt = '{"wallet": 12345, "album": {"n": 3, "li';
+  put(kaputt);
+  const s = loadSave();
+  ok(s.wallet === 0 && box.get(BROKEN_KEY) === kaputt && saveRescued(), 'Unlesbarer Spielstand: nicht gesichert');
+  storeSave(s);
+  ok(box.get(BROKEN_KEY) === kaputt, 'Unlesbarer Spielstand: Sicherung nach dem Speichern weg');
+  put('[1, 2, 3]');
+  loadSave();
+  ok(box.get(BROKEN_KEY) === kaputt, 'Unlesbarer Spielstand: die erste Sicherung wurde überschrieben');
+  box.delete(BROKEN_KEY);
+  put('42');
+  loadSave();
+  ok(box.get(BROKEN_KEY) === '42', 'Spielstand, der kein Objekt ist: nicht gesichert');
+  box.delete(BROKEN_KEY);
+  box.delete(KEY);
 }
 
 console.log(`Spielstand: ${checks} Prüfungen`);

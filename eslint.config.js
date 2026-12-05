@@ -16,6 +16,9 @@ export default [
       'no-constant-condition': ['error', { checkLoops: false }],
     },
   },
+  // im Spiel keine Ausgaben in die Konsole (Audit 4, Befund 4: eine vergessene Debug-Zeile console.error ging mit auf
+  // main, und Browser- und Welt-Probe werten jede Fehlermeldung der Konsole als Fehler); Warnungen bleiben erlaubt
+  { files: ['src/**'], rules: { 'no-console': ['error', { allow: ['warn'] }] } },
   {
     files: ['tools/**', 'build.mjs', '*.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser, __MA: 'readonly' } },

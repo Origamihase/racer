@@ -3,6 +3,7 @@
 // (Arrival) und einem Fahrer, der dem Navi folgt – wie tools/journey-test.mjs, nur klein und wiederverwendbar.
 // Mitgeschrieben wird, was Spieler und Chat erfahren: jede Chatzeile, jede gesprochene Zeile (mit Stimme), jeder
 // Hinweis am Rand – je mit Spielzeit und der Lage in diesem Moment (Abschnitt, Tempo, Regen, Funkloch, Folge).
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { Trip, J } from '../src/game/trip.js';
 import { Game, FACTS } from '../src/game/game.js';
@@ -69,6 +70,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     funkloch: (on) => log.funk.push({ t: game.t, on, at: state() }),
   });
   game = new Game({
+    uhr: PRUEF_UHR,
     traffic: traffic || loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     // (die Bestellungen stehen wie in world/scenery.js in requests: Der Übertragungswagen der Live-Memes sieht dort nach,
     // ob die Welt ihn aufstellen konnte; was weit hinter dem Wagen liegt, ist abgeräumt)
