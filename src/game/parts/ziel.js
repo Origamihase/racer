@@ -647,7 +647,7 @@ export class ZielPart {
     // fin: die Erzählung des Finales (at: wo sie beginnt, x: ihre Länge, sobald sie zu Ende ist; step, next: der
     // nächste Satz und wann er frühestens kommt; cam, camT, camD: ihre Einstellung, seit wann, wie lange)
     const fin = finale ? { at: FINALE_AT(), x: null, step: 0, next: 0, cam: null, camT: 0, camD: 1 } : null;
-    this.tv = { n, place: t.place, name: t.name, goal: t.goal || t.name, t0: this.t, said: 0, called: false, debate: entry.d || null, way, texte, rng, rubrik, zustand, finale, fin };
+    this.tv = { n, place: t.place, name: t.name, goal: t.goal || t.name, t0: this.t, said: 0, called: false, debate: entry.d || null, way, texte, rng, rubrik, zustand, finale, fin, wertungForce: finale ? 'vip' : null };
     // ab jetzt gehört die Sprachausgabe der Folge: Was spricht, endet höflich, alles andere wartet dahinter (speech.js)
     this.speech.episode?.(true);
     this.quote.tv.push({ t: this.t, n });
