@@ -124,7 +124,7 @@ function rimAt(group, geo, wy, a) {
   });
   if (!best) return null;
   // (mitten auf dem Rand: etwas weiter außen als die Wasserkante)
-  const r = R + 0.16;
+  const r = R + 0.08;
   return [dx * r, best[1], dz * r];
 }
 
@@ -249,7 +249,7 @@ export function applyZustand(obj, z, core, isl) {
     if (top && top[1] < wy + 3.4) shoe(b, top[0], top[1] - 0.01, top[2], 0.7);
     else {
       const rim = rimAt(obj, geo, wy, 0.5);
-      if (rim) shoe(b, rim[0], rim[1], rim[2], 0.5 + Math.PI / 2);
+      if (rim) shoe(b, rim[0], rim[1], rim[2], 0.5);
     }
   }
   if (z === 'zaun') {
