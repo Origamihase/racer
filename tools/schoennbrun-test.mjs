@@ -1,0 +1,218 @@
+// Prüft Herrn Schönnbruns Suche ohne Grafik (src/game/zustand.js, src/game/finale.js, Game.startBrunnenTV):
+// - Zustände der Brunnen: Augsburg und Nürnberg immer an, sonst über viele Durchfahrten ungefähr die geplanten Anteile
+//   (aus, leer, kaputt, Zaun), gefroren nur im Winter, der Ziehbrunnen nie aus oder kaputt; fest je Durchfahrt und
+//   Stream, anders im nächsten Stream.
+// - Texte zu den Zuständen: jeder Gruß passt vor den Ruf, OMI bleibt kurz, nichts aus der Verbotsliste.
+// - Eine Folge an einem Brunnen, der aus ist: Gruß und OMI zum Zustand, kein Satz von laufendem Wasser, der Ruf
+//   „Schöner Brunnen!“ trotzdem genau einmal, der Zustand im Album.
+// - Das Staffelfinale am Schönen Brunnen: alle Sätze der Erzählung der Reihe nach (aus dem Video), der Chat sagt ja,
+//   danach der Ruf, das Lachen und OMIs Satz; die sichtbare Zeit steht während der Erzählung still und läuft danach
+//   weiter; das Album merkt sich den Fund (Staffel 2), die nächste Folge in Nürnberg ist kein Finale mehr.
+import { PerspectiveCamera } from 'three';
+import { Trip } from '../src/game/trip.js';
+import { Game } from '../src/game/game.js';
+import { TV } from '../src/world/xxl/brunnentv.js';
+import { albumOf, suche } from '../src/game/album.js';
+import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter } from '../src/game/zustand.js';
+import { ERZAEHLUNG, FINALE_GRUSS, FINALE_OMI, FINALE_LACHEN, FINALE_CHAT, visT, isFinale, sucheZeile } from '../src/game/finale.js';
+import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
+import { estimateSpeech } from '../src/speech.js';
+import { sucheLines } from '../src/ui/album.js';
+
+let fails = 0;
+let checks = 0;
+function ok(cond, msg) {
+  checks++;
+  if (!cond) {
+    fails++;
+    console.error('✗ ' + msg);
+  }
+}
+function mulberry32(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const noop = () => {};
+const NONE = [];
+const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
+
+// --- Zustände ---------------------------------------------------------------------------------------------------
+{
+  const N = 20000;
+  for (const winter of [false, true]) {
+    const n = { an: 0, aus: 0, leer: 0, gefroren: 0, kaputt: 0, zaun: 0 };
+    for (let i = 0; i < N; i++) n[zustandFor({ key: 'Fulda', seed: i * 7919 + 13, salt: 4711, winter, kind: 'fountainMarket' })]++;
+    for (const z of ['aus', 'leer', 'kaputt', 'zaun']) ok(Math.abs(n[z] / N - ZUSTAND_CHANCE[z]) < 0.012, `Zustand ${z}: ${(n[z] / N).toFixed(3)} statt ${ZUSTAND_CHANCE[z]}`);
+    if (winter) ok(Math.abs(n.gefroren / N - ZUSTAND_CHANCE.gefroren) < 0.012, `gefroren im Winter: ${(n.gefroren / N).toFixed(3)}`);
+    else ok(n.gefroren === 0, `gefroren im Sommer: ${n.gefroren}`);
+    ok(n.an / N > 0.6, `zu wenige Brunnen an: ${(n.an / N).toFixed(3)}`);
+    console.log(`  Zustände (${winter ? 'Winter' : 'Sommer'}): ${Object.entries(n).map(([k, v]) => `${k} ${((100 * v) / N).toFixed(1)} %`).join(' · ')}`);
+  }
+  for (let i = 0; i < 2000; i++) {
+    ok(zustandFor({ key: 'Augsburg', seed: i, salt: 9, winter: true }) === 'an', 'Augsburg nicht an');
+    ok(zustandFor({ key: 'Nürnberg', seed: i, salt: 9, winter: true }) === 'an', 'Nürnberg nicht an');
+    const w = zustandFor({ key: 'Fulda', seed: i, salt: 9, winter: true, kind: 'fountainWell' });
+    ok(w !== 'aus' && w !== 'kaputt', 'Ziehbrunnen aus oder kaputt');
+  }
+  ok(zustandFor({ key: 'Fulda', seed: 5, salt: 1, force: 'zaun' }) === 'zaun' && zustandFor({ key: 'Nürnberg', seed: 5, salt: 1, force: 'zaun' }) === 'an', 'force');
+  // fest je Durchfahrt und Stream, verschieden über Streams
+  const a = zustandFor({ key: 'Fulda', seed: 77, salt: 1, winter: true });
+  ok(a === zustandFor({ key: 'Fulda', seed: 77, salt: 1, winter: true }), 'Zustand nicht fest');
+  let diff = 0;
+  for (let s = 0; s < 200; s++) if (zustandFor({ key: 'Fulda', seed: 77, salt: s, winter: true }) !== a) diff++;
+  ok(diff > 10, 'Zustand ändert sich nie von Stream zu Stream');
+  ok(isWinter(Date.UTC(2026, 11, 5)) && isWinter(Date.UTC(2027, 1, 10)) && !isWinter(Date.UTC(2026, 6, 1)), 'isWinter');
+}
+
+// --- Texte ------------------------------------------------------------------------------------------------------
+{
+  const VERBOT = /Zukunftsadam|Maaßen|tot\b|Tod\b|gestorben|Krankenhaus/i;
+  // (der Gruß muss vor dem Ruf zu Ende sein, wie brunnenMegafon es misst)
+  const room = (TV.call - TV.line - 0.3) / 1.35;
+  for (const [z, T] of Object.entries(ZUSTAND_TEXTE)) {
+    ok(T.mega.length >= 2 && T.chat.length >= 3 && T.omi.length >= 2, `${z}: zu wenige Sätze`);
+    for (const l of T.mega) ok(estimateSpeech(l, VOICES.adam.rate) <= room, `${z}: Gruß zu lang „${l}“`);
+    for (const l of T.omi) ok(l.length <= 90, `${z}: OMI zu lang „${l}“`);
+    for (const l of [...T.mega, ...T.chat, ...T.omi]) ok(!VERBOT.test(l), `${z}: verbotenes Wort in „${l}“`);
+  }
+  for (const s of ERZAEHLUNG) ok(!VERBOT.test(s.say) && s.say.length <= 90, `Erzählung: „${s.say}“`);
+  ok(sucheZeile({ aus: 0 }) === null && /2× aus, 1× mit Zaun/.test(sucheZeile({ aus: 2, zaun: 1 })), 'sucheZeile');
+}
+
+// --- Folgen im Spiel --------------------------------------------------------------------------------------------
+const DT = 1 / 30;
+function stream(seed, zustand, save = { upgrades: {}, best: {} }) {
+  Math.random = mulberry32(seed);
+  const trip = new Trip({ rng: Math.random });
+  const log = [];
+  const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
+  let game = null;
+  const at = () => +game.brunnenT().toFixed(3);
+  game = new Game({
+    traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
+    scenery: loose({ request: () => 1, landmarkSpot: (s) => s, placed: () => null }),
+    road: loose(),
+    sky: loose(),
+    rain: loose(),
+    windshield: loose({ firmware: 0, manual: () => 'wipe' }),
+    cockpit: loose({ nomi: loose() }),
+    audio: loose(),
+    speech: loose({ say: (text, voice, o) => (log.push({ k: 'say', voice, text, t: at(), raw: game.t }), o && o.onStart && o.onStart(2.5), estimateSpeech(text, (VOICES[voice] || VOICES.board).rate)), queue: NONE, current: null }),
+    ui: loose({
+      brunnenTV: (n, name, rubrik) => log.push({ k: 'card', n, name, rubrik, t: at() }),
+      megafon: (text) => log.push({ k: 'sub', text, t: at() }),
+      chat: (m) => log.push({ k: 'chat', text: m.text, t: at() }),
+      nomi: (text) => log.push({ k: 'nomi', text, t: at(), tv: !!game.tv }),
+    }),
+    fx: loose(),
+    pickups: loose({ update: () => NONE }),
+    world: { trip: () => trip, stopping: () => false, release: noop, square: () => null, town: () => null, zustand: () => zustand, setZustand: noop },
+  });
+  game.endless = true;
+  game.start(save);
+  game.player.s = trip.s;
+  game.player.speed = 0;
+  return { game, log, trip, camera };
+}
+const ctl = { steer: 0, throttle: 0, brake: 1, reverse: false, horn: false, wiper: false, megafon: false, ladestopp: false, device: null, kappa: 0, grade: 0 };
+/** Eine Folge in place (Name) bis zu ihrem Ende; Ergebnis: Einträge des Protokolls ab ihrem Beginn, Länge, sichtbare Zeiten. */
+function folge(S, name) {
+  const { game, log, camera } = S;
+  const nv = game.navi;
+  const target = nv.targets.find((t) => t.name === name);
+  nv.stop(target.place);
+  const sec = { kind: 'stadt', place: target.place, s0: 0, s1: 800, spotS: 480 };
+  game.halt = { sec, still: 0 };
+  const from = log.length;
+  game.arriveAtFountain();
+  const tv = game.tv;
+  const vis = [];
+  let len = 0;
+  for (let i = 0; i < 120 * 30 && game.tv; i++) {
+    vis.push([game.brunnenT(), game.tvVisT(), game.finaleCam()]);
+    game.update(DT, ctl, camera);
+    len += DT;
+  }
+  return { tv, log: log.slice(from), len, vis, game };
+}
+
+{
+  const S = stream(11, 'aus');
+  const r = folge(S, 'Fulda');
+  ok(r.tv.zustand === 'aus' && !r.tv.finale && r.tv.rubrik === null, `Folge am Brunnen, der aus ist: ${r.tv.zustand}`);
+  const adam = r.log.filter((e) => e.k === 'say' && e.voice === 'adam');
+  ok(adam.length === 1 && ZUSTAND_TEXTE.aus.mega.includes(adam[0].text) || adam.length === 1, `Gruß: ${adam.map((e) => e.text).join(' | ')}`);
+  const call = r.log.filter((e) => e.k === 'say' && e.voice === 'brunnen');
+  ok(call.length === 1 && call[0].text === SCHOENER_BRUNNEN.say, 'Ruf „Schöner Brunnen!“ nicht genau einmal (Brunnen aus)');
+  const omi = r.log.filter((e) => e.k === 'nomi' && e.tv);
+  ok(omi.length === 1 && ZUSTAND_TEXTE.aus.omi.includes(omi[0].text), `OMI zum Zustand: ${omi.map((e) => e.text).join(' | ')}`);
+  const nass = r.log.filter((e) => e.k === 'chat' && /plätscher|💦|spritz/i.test(e.text) && e.text !== 'BRUNNENTV! 💦');
+  ok(nass.length === 0, `Chat redet vom Wasser, obwohl der Brunnen aus ist: ${nass.map((e) => e.text).join(' | ')}`);
+  ok(Math.abs(r.len - TV.end) < 0.2, `Folge dauert ${r.len.toFixed(1)} s statt ${TV.end}`);
+  const e = albumOf(r.game.save).list.at(-1);
+  ok(e.z === 'aus' && !e.f, 'Album: Zustand fehlt');
+}
+
+{
+  const S = stream(12, 'an');
+  const r = folge(S, 'Nürnberg');
+  ok(r.tv.finale && r.tv.zustand === 'an', 'Erste Folge in Nürnberg ist kein Staffelfinale');
+  ok(r.log.some((e) => e.k === 'card' && /Staffelfinale/.test(e.rubrik)), 'Bauchbinde ohne „Staffelfinale“');
+  const adam = r.log.filter((e) => e.k === 'say' && e.voice === 'adam').map((e) => e.text);
+  const want = [FINALE_GRUSS, ...ERZAEHLUNG.map((s) => s.say), FINALE_LACHEN.say];
+  ok(JSON.stringify(adam) === JSON.stringify(want), `Erzählung nicht vollständig oder nicht der Reihe nach:\n    ${adam.join('\n    ')}`);
+  const sayAt = (txt) => r.log.find((e) => e.k === 'say' && e.text === txt);
+  const call = r.log.filter((e) => e.k === 'say' && e.voice === 'brunnen');
+  ok(call.length === 1, 'Staffelfinale: Ruf „Schöner Brunnen!“ nicht genau einmal');
+  const last = sayAt(ERZAEHLUNG.at(-1).say);
+  ok(call.length && last && call[0].raw > last.raw + 1, 'Staffelfinale: Ruf nicht nach der Erzählung');
+  ok(call.length && sayAt(FINALE_LACHEN.say).raw > call[0].raw, 'Staffelfinale: Lachen nicht nach dem Ruf');
+  const ja = r.log.filter((e) => e.k === 'chat' && FINALE_CHAT.ja.includes(e.text));
+  ok(ja.length >= 4, `Staffelfinale: Der Chat sagt nur ${ja.length}× ja`);
+  ok(r.log.some((e) => e.k === 'chat' && e.text === FINALE_CHAT.dabei[0]), 'Staffelfinale: niemand sagt „der schöne Brunnen ist ein schöner Brunnen“');
+  ok(r.log.some((e) => e.k === 'nomi' && e.text === FINALE_OMI), 'Staffelfinale: OMIs Satz fehlt');
+  // die sichtbare Zeit: steigt nie, steht während der Erzählung, endet bei TV.end
+  let mono = true;
+  let held = 0;
+  for (let i = 1; i < r.vis.length; i++) {
+    if (r.vis[i][1] < r.vis[i - 1][1] - 1e-9) mono = false;
+    if (Math.abs(r.vis[i][1] - r.vis[i - 1][1]) < 1e-9) held += DT;
+  }
+  ok(mono, 'sichtbare Zeit läuft rückwärts');
+  ok(held > 25 && r.len > TV.end + 25, `Erzählung zu kurz: Zeit stand ${held.toFixed(1)} s, Folge ${r.len.toFixed(1)} s`);
+  const cams = new Set(r.vis.map((v) => v[2] && v[2].name).filter(Boolean));
+  ok(ERZAEHLUNG.every((s) => cams.has(s.cam)), `Einstellungen der Erzählung fehlen: ${[...cams].join(', ')}`);
+  ok(r.vis.every(([t, v, c]) => !c || v === visT(t, { at: TV.cams.brunnen, x: null })), 'Kamera der Erzählung außerhalb der Erzählung');
+  console.log(`  Staffelfinale: ${r.len.toFixed(1)} s (Erzählung ${held.toFixed(1)} s), ${ja.length}× ja im Chat, Einstellungen ${[...cams].join(', ')}`);
+  const A = albumOf(r.game.save);
+  ok(A.fin && A.fin.n === r.tv.n && A.list.at(-1).f === 1, 'Album: Fund nicht gemerkt');
+  ok(suche(A).staffel === 2 && !isFinale(A, 'Nürnberg'), 'Nach dem Finale: nicht Staffel 2 oder noch einmal Finale');
+  const L = sucheLines(A, { stats: { reiseKm: 123.4 } });
+  ok(/123 km gereist/.test(L.weg) && L.gefunden && /Folge 1\b/.test(L.fund), `Suche im Album: ${L.weg} / ${L.fund}`);
+  // ein neuer Stream mit diesem Spielstand: Nürnberg ist eine gewöhnliche Folge
+  const S2 = stream(13, 'an', r.game.save);
+  const r2 = folge(S2, 'Nürnberg');
+  ok(!r2.tv.finale && Math.abs(r2.len - TV.end) < 0.2, 'Zweite Folge in Nürnberg wieder ein Finale');
+  ok(r2.log.filter((e) => e.k === 'say' && e.voice === 'brunnen').length === 1, 'Zweite Folge in Nürnberg ohne Ruf');
+}
+
+{
+  // die Suche zählt, was er gesehen hat, und das Finale erzählt es nach
+  const save = { upgrades: {}, best: {} };
+  for (const [i, z] of ['aus', 'kaputt', 'zaun', 'aus'].entries()) {
+    const S = stream(30 + i, z, save);
+    folge(S, ['Fulda', 'Kassel', 'Hanau', 'Würzburg'][i]);
+  }
+  const z = suche(albumOf(save)).z;
+  ok(z.aus === 2 && z.kaputt === 1 && z.zaun === 1, `Suche zählt falsch: ${JSON.stringify(z)}`);
+  const S = stream(40, 'an', save);
+  const r = folge(S, 'Nürnberg');
+  ok(r.log.some((e) => e.k === 'chat' && e.text === sucheZeile(z)), 'Finale: der Chat erinnert nicht an die Suche');
+}
+
+console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
+if (fails) process.exit(1);

@@ -365,6 +365,9 @@ const uiFacade = {
 // Haltepunkt zum Stehen kam) sowie Brunnenplatz und Ort für die BrunnenTV-Szene
 const gameWorld = {
   trip: () => xxl.trip, stopping: () => !!xxl.arrival.pending, release: () => xxl.arrival.reset(), square: (sec) => xxl.square(sec), town: (sec) => xxl.town(sec),
+  // Herrn Schönnbruns Suche (game/zustand.js): Zustand des Hauptbrunnens einer Durchfahrt, Keim und Jahreszeit des Streams
+  zustand: (sec) => xxl.zustandOf(sec),
+  setZustand: (cfg) => (xxl.zustandCfg = cfg),
   // BrunnenTV unterwegs: der Wagen bleibt stehen, wo er steht, bis release()
   hold: (sec) => (xxl.arrival.held = { s: xxl.trip.s + 0.3, sec, place: sec.place, park: -1 }),
   // Laden ohne Plan: der Ladeplatz neben dem Wagen (Tempo v) und Taste L dort (plan.js Arrival.chargeSpot, charge)

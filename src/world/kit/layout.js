@@ -87,7 +87,7 @@ const SQUARE = { dorf: [24, 16], klein: [32, 16], stadt: [40, 24], gross: [48, 2
 const EXTRA = { dorf: [], klein: ['fountainDrink'], stadt: ['fountainPond', 'fountainDrink'], gross: ['fountainPond', 'fountainJets', 'fountainDrink'] };
 // Namen derselben Brunnen (info.title, ebenso geprüft): so heißt die Art im Album
 export const FOUNTAIN_TITLE = {
-  fountainTrough: 'Dorfbrunnen', fountainMarket: 'Marktbrunnen', fountainBowls: 'Schalenbrunnen', fountainJets: 'Wasserspiel', fountainGrand: 'Prachtbrunnen', fountainOrigin: 'Der Ursprung', fountainBoss: 'Der Endgegner',
+  fountainTrough: 'Dorfbrunnen', fountainMarket: 'Marktbrunnen', fountainBowls: 'Schalenbrunnen', fountainJets: 'Wasserspiel', fountainGrand: 'Prachtbrunnen', fountainOrigin: 'Der Ursprung', fountainBoss: 'Der Schöne Brunnen',
   fountainPond: 'Fontäne im Teich', fountainWell: 'Ziehbrunnen', fountainFrog: 'Froschbrunnen', fountainGoose: 'Gänselieselbrunnen', fountainFish: 'Fischbrunnen', fountainLion: 'Löwenbrunnen', fountainCube: 'Wassertisch', fountainRing: 'Rundbecken',
   fountainGothic: 'Gotischer Brunnen', fountainPump: 'Schwengelpumpe', fountainSphere: 'Kugelbrunnen', fountainCascade: 'Wassertreppe', fountainObelisk: 'Obeliskbrunnen',
   fountainPilz: 'Pilzbrunnen', fountainWood: 'Holzbrunnen', fountainTempel: 'Brunnentempel', fountainWallace: 'Wallace-Brunnen', fountainDolphin: 'Delfinbrunnen',
@@ -164,7 +164,7 @@ const CENTRE_R = 2;
 
 /**
  * Name des Hauptbrunnens eines Orts: aus seiner Kennung (dem Ort) gezogen unter den Namen der Arten, die zur Größe des
- * Orts passen und auf die Insel seines Platzes passen; der Ursprung und der Endgegner heißen, wie sie heißen.
+ * Orts passen und auf die Insel seines Platzes passen; der Ursprung und der Schöne Brunnen heißen, wie sie heißen.
  */
 
 export function fountainName(place, size = sizeOf(place.pop ?? 0)) {
