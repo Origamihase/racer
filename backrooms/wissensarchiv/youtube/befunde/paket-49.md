@@ -1,0 +1,494 @@
+# Befunde Paket 49
+
+## Graz mit Shakegirl und Georg | 14.9.17 | Aufzeichnung ohne Shakegirls Kameraperspektive (Hy8dqfKvJkU, Stream 14.09.2017, hochgeladen 2017-10-04, Livestream-Aufzeichnung 4:25:04)
+https://youtu.be/Hy8dqfKvJkU
+Kurzinhalt: Derselbe Graz-Stream wie in Paket 48 (8L9Rw61VUUk), hier aber Adams eigene Selfiestick-Perspektive. Adam läuft mit der Grazer Twitch-Streamerin Shakegirl als erstem Guide und dem Zuschauer Georg als Fahrer/Logistiker durch Graz (Murinsel, Kunsthaus, Schloßberg, Altstadt, Polizei), es wird regnerisch und windig; Multistreaming auf mehreren Plattformen, CF fasst den Chat im Ohr zusammen. Transkript (Whisper) mit vielen Hörfehlern; Doppelungen mit Paket 48 sind gewollt, damit diese Datei für sich steht.
+
+### Teil 1 (0:00:00 – ca. 0:25:00)
+- [Gag] 0:00:22 – Begrüßung „Hey Partypeople! Willkommen aus Graz.“ / „sind wir live jetzt auch aus Österreich“.
+- [Fakt] 0:00:28 – Shakegirls Stream hat nach einer Minute 88 Zuschauer; „wir streamen heute aus zwei Kameraperspektiven“.
+- [Person] 0:00:53 – Shakegirl (Nadine o. ä., „Shaker“), 28, „fühle mich wie 26“, aktiv auf Twitch (0:05:17 twitch.tv/shakegirl).
+- [Gag] 0:01:11 – „Nein, ich bin nicht seine Freundin.“ Adam: Freundin in Graz zu weit weg, „Da komme ich doch mit BahnCard 100 gar nicht hin, die ich gar nicht habe.“
+- [Fakt] 0:01:27 – Shakegirl ist „tatsächlich der erste Guide“; beide wurden sich gegenseitig empfohlen, „100%-Match für Streaming“.
+- [Gag] 0:01:54 – „eine eskalationswürdige Partnerin für diesen Stream“.
+- [Mechanik] 0:01:58 – CF hat Adam „im Ohr“ und fasst den YouTube-Hauptchat und Spenden zusammen; Chat hängt zusätzlich am Handy.
+- [Gag] 0:02:25 – Shakegirl stellt vor: „Der nette Herr hier neben mir ist SkylineTV“ – Adam: „Ich spreche das immer deutscher aus.“ / „Ja, coole Leute von heute.“ (Adam-Floskel „Leute von heute“).
+- [Gag] 0:02:43 – „wir haben die 100 erreicht … weil ich in Full HD“ (Full-HD-Insider).
+- [Fakt] 0:03:12 – Kein Kameramann, da keiner in Österreich für „seine 350 Ocken“ bezahlt werden konnte; Selfiestick hat schon im „Heide Park Soltau“ beim „illegalen Dreh“ funktioniert (Hörfehler „Heideburg-Soltau“).
+- [Person] 0:03:26 – Team: Christine (Chat), Johannes Michael Lemmon (o. ä., Sprecher), CF moderiert; Georg als „zuständiger Logistiker“, hat Adam gefahren, hilfsbereit, verfolgt den Stream; Tasche mit Ersatzteilen (USB-C-Kabel) (0:04:10).
+- [Ort] 0:03:56 – Großer Trecker fährt mitten durch Graz – „Das ist normal in Graz.“
+- [Ort] 0:04:27 – Murinsel, von beiden Seiten begehbar; Café/Restaurant, Souvenirs (0:21:23); bei Hochwasser gesperrt (0:24:00).
+- [Gag] 0:04:57 – „Soll ich helfen? Ich habe so einen Hammer dabei.“ (Technik wackelt).
+- [Mechanik] 0:05:20 – Multistreaming: YouTube („SkylineTV“, donnerstags 18–22 Uhr), YouNow, Twitch („Kanal lag so lange brach“), Facebook; Full HD nur auf YouTube, YouNow technisch auf max. 1 Mbit gedrosselt.
+- [Gag] 0:06:06 – „Oh, schöne Läden habt ihr übrigens.“ / DM, Straßenbahn, Busse „können wir auch schon gleich abhaken“.
+- [Brunnen] 0:06:12 – Georg als „fleißiger SkylineTV-Zuschauer“ hat einen Brunnenbesuch eingeplant: „verschiedene Brunnen in Graz. Sehr schöne.“ – „Schöne Brunnen?“
+- [Gag] 0:06:35 – Ringtennisverein-Check: „Kein Ringtennisverein.“
+- [Gag] 0:06:41 – Gegenseitiges Filmen ergibt „Unendlichkeit“ – „da geht das Internet kaputt“.
+- [Gag] 0:07:12 – Größe: Shakegirl 1,60 „Ich bin ein Minion“ – Adam: „Du siehst aus wie 1,61.“
+- [Gag] 0:07:34 – „Voll die Straßenbahneskalation.“ (zwei Bahnen, „das war’s schon“).
+- [Gag] 0:07:42 – „voll gespannt auf die Farbe der Sparkassen“ (Sparkassen-Rubrik).
+- [Fakt] 0:07:59 – Profiltext „Wolkenkratzerwohnung in Frankfurt“; Adam: „Ich wohne nur noch im 22. Stock“ („nach unten gezogen“).
+- [Ort] 0:08:20 – Kunsthaus Graz („die Blase“), innen alles pink (0:09:34), geschlossen; „wie ein sehr deformiertes Herz“, „Seegurke“; Shakegirl findet es nicht so schön, war mit der Schule drin.
+- [Gag] 0:09:43 – Running Gag Loch in der Hose: extra schwarze Hose angezogen, „und trotzdem sagen sie es mir“.
+- [Ort] 0:11:08 – Liebesschlösser an der Brücke; Adam: Schloss mit „30 Kilogramm“ kaufen. Shakegirl: Selfiestick-Tablet sieht aus wie ein „Solarpanel“ (0:11:39).
+- [Fakt] 0:12:28 – Netztechnik: Handy mit deutschem Telekom-Vertrag (Roaming) für den CF-Chat; drei Netze für den Stream (Vodafone-Stick, einzeln besorgtes Netz, T-Mobile-Austria-SIM), „eigentlich alle, die es hier gibt“; Server zu Hause legt Signale zusammen, extra WLAN-Hotspots gekauft.
+- [Gag] 0:13:33 – Mitten in der Erklärung: „Oh, guck mal. Ein Eichhörnchen.“
+- [Person] 0:14:02 – Shakegirl zockt PUBG, CS:GO u. a.
+- [Brunnen] 0:14:22 – „Oh, Leute, Leute, ein Brunnen.“ / „Chat entscheidet, zählt das als Brunnen?“ – Chat: „Alles mit Wasser ist ein Brunnen.“
+- [Fakt] 0:15:10 – Adam erklärt BrunnenTV: „Ich selbst finde es gar nicht mehr lustig“, Leute schneiden den Brunnen-Ausschnitt jeden Donnerstag und laden ihn hoch, „creepy Stimme“, sodass man nicht merkt, dass es zu SkylineTV gehört.
+- [Brunnen] 0:16:14 – BrunnenTV Graz mit Countdown „für alle, die das gerne klauen möchten. Drei, zwei, eins“: „Willkommen bei BrunnenTV … was ist das hier für ein Brunnen in Graz? Ich habe die Leute gefragt …“ – Pointe „Schön!“ (gedehnt) – „Na, bis dann. Tschüss.“
+- [Fakt] 0:16:54 – Adam hat gehört, „dass jemand dieses Schön ganz schön findet“, deshalb dehnt er es jetzt (Ursprung des gedehnten „Schöööön“).
+- [Gag] 0:17:09 – Shakegirls Chat: „Er macht mir Angst.“
+- [Gag] 0:17:22 – Tablet hinten am Stick: „ungefähr zehn kleine Tablets“; „Ich bin Adam, man erkennt mich an den Kabeln.“ (0:17:45)
+- [Ort] 0:17:55 – Schild „Belagschäden“ (österreichisch für Straßenschäden).
+- [Mechanik] 0:18:26 – Zu jedem Stream gibt es Highlights, in denen der Sprecher Sätze einspricht (z. B. Billardbar, in der Shakegirl zum ersten Mal Billard spielte).
+- [Fakt] 0:19:03 – Chat will immer, dass Adam „Zombie“ trinkt; Essen im Stream mag er nicht, „weil ich immer drei Stunden esse“.
+- [Person] 0:19:50 – Georg = „Graz-Guide-Backup“.
+- [Gag] 0:20:02 – Hund: „Den Dog! Den Dog!“
+- [Fakt] 0:20:19 – Zuschauerzahlen: Adam 170, Shakegirl 94.
+- [Mechanik] 0:20:34 – Spende 5 € für „München Oktoberfest“ (Städteauktion) – „das kann ja was werden mit dem Oktoberfest“.
+- [Gag] 0:21:08 – „Ist das eine falsche Bude?“ – „Falsche Bude.“ (Insider) / „Das ist ja spooky hier.“
+- [Gag] 0:22:52 – „3 Euro, wenn ich von der Brücke springe“ – „Drei Euro, es ist mir nicht wert“, „aus versicherungstechnischen Gründen“. Frage „Was machst du beruflich?“ – „Nichts, so wie wir alle.“
+- [Gag] 0:23:31 – Wellen der Mur so laut, dass er sich „bei der Stadt Graz beschweren“ wollte, „und zwar österreichisch“.
+- [Idee] BrunnenTV-Countdown „Drei, zwei, eins – für alle, die das klauen möchten“ als Intro-Durchsage vor jeder Brunnen-Rubrik.
+
+### Teil 2 (ca. 0:24:00 – 0:53:30)
+- [Ort] 0:24:09 – Murinsel schwimmt bei Hochwasser auf; Kamera oben an der Insel; „erste Sehenswürdigkeit für heute“ (0:24:33); „extreme Wellen“.
+- [Ort] 0:25:24 – Schloßberg: Treppe („Stiege“), Lift im Schloßbergstollen (Tunnel im Berg).
+- [Gag] 0:25:58 – Holzkonstruktion im Fluss, Hörfehler „das Wasser muten“ – „Muss man reinspringen, um das Wasser zu muten?“ / „Taucher reinschicken.“
+- [Mechanik] 0:26:23 – Städteauktion: Spende für Düsseldorf; abstimmen bis 21 Uhr, Verlängerung um ein paar Minuten, wenn 5 Min. kein Gebot; Dale Cooper 2 € für „Düsseldorf mit Julian“ (Sonderwünsche möglich); Orte und Stand auf der Homepage skylinetv.live.
+- [Mechanik] 0:27:04 – Hauptchat bleibt YouTube; Adam hat einen eigenen Chat-Bot „selbst programmiert“, der den Auktionsstand in den Chat schreibt („München führt mit fünf Euro“).
+- [Gag] 0:28:07 – Treppenstufen: „Ich glaube, ich schaffe zehn“ – Übung für den „21. Stock in Frankfurt. Da gibt es nämlich auch keinen Aufzug.“
+- [Gag] 0:28:31 – Bei Rot über die Straße: „Jo, das ist die Mega-Challenge auf YouTube. Wir sind einfach bei Rot gegangen. Oh, mein Herz!“ – YouTuber-Parodie: „Man muss einfach ankündigen, dass man schon die Polizei hört.“ Frage, wie die österreichische Sirene klingt („Tatütata oder eher Tatütata-tata?“); Passanten lachen.
+- [Fakt] 0:29:16 – Spiegelverkehrte Wahlplakate („Im Stream sieht man es richtig rum“), Adam schiebt es „auf die Druckerei“, „Zum Glück haben die keinen QR-Code abgedruckt“. [kein Gag – Politik]
+- [Mechanik] 0:29:41 – Shakegirl bietet 10 €, wenn Adam das CF-Intro komplett singt – „Das ist doch so ein Insider, das kennt doch gar keiner.“ (verschoben auf „einen anderen Stream“).
+- [Fakt] 0:30:32 – Shakegirl erreicht ihre „höchste, selbst erreichte Zahl an Zuschauern“.
+- [Gag] 0:30:54 – Bierautomat: „Ist das jetzt Diebstahl oder Sachbeschädigung, wenn man versucht, ein Bier zu ziehen?“ – „Beides.“
+- [Brunnen] 0:31:30 – „Etwas, was einige Leute als Brunnen deklarieren werden.“
+- [Gag] 0:31:49 – Grazer Biere Gösser/Puntigamer: „Puntigamer klingt nach einem Kinderpflaster, nicht nach einem Bier“ (Puntigam = Grazer Bezirk) – „müssen wir schneiden wegen Blamage Number One“.
+- [Mechanik] 0:32:21 – Treppenstufen-Challenge: 25 Cent Spende pro Stufe; „Die Spendenmongos suchen ihn schon“; jede Treppe abfilmen, Chat zählt per Standbild – Erfahrung mit Minigolf-Ergebnissen im Chat „klappt super“ (0:35:57).
+- [Person] 0:32:52 – „War warum“ (Shakegirls Zuschauer, Airsoft-Team in Köln).
+- [Gag] 0:33:06 – Nerviger User „Schwarzer Bananentyp“ will ständig „Sag mal diesen Satz“: „Ich ignoriere dich jetzt.“
+- [Mechanik] 0:33:43 – Wetterdienst-Test: nach wetter.com und wetter.de nun Kachelmannwetter: bis 21 Uhr „NIX“ Regen („N-I-X geschrieben“). 0:34:58 „das war die falsche Kachelmann-Seite“.
+- [Fakt] 0:33:35 – Adam trägt die Jacke nur, „damit ich hier meine Powerbank einstecken kann“.
+- [Mechanik] 0:34:04 – Spendenwunsch: 3 €, wenn der Fahrer „Metal-Leute“ sagt (o. ä.).
+- [Fakt] 0:34:12 – Keine Trinkgelder für Begleiter mehr: Steuerberater; 65 € mit Vermerk „Domi“ („kann auch domestiziertes Minion heißen“), Stornorechnungen; Geld an Adam, „der gibt es ihnen dann“.
+- [Gag] 0:35:31 – Adam zu Shakegirl: „du musst einfach mit drei Providern … mit Equipment, das anderthalbtausend Euro kostet“ – „Arroganz“.
+- [Gag] 0:36:39 – „Joker: Du darfst noch zweimal technische Probleme haben“ (Adam musste selbst SD-Karte wechseln).
+- [Person] 0:36:57 – „Kommissar Winkler“: Adam belästige zu wenig Passanten.
+- [Gag] 0:37:19 – Adam spricht Passanten an („Hallo, ich bin Deutscher“) – einer ist aus Polen; Adams Trick: Er tut so, als spreche er die Landessprache, Leute nicken aus Höflichkeit, „die Zuschauer denken dann, dass ich die Sprache spreche. Das ist wahnsinnig praktisch.“
+- [Fakt] 0:38:04 – Höhenangst-Scherz: Neigt er die Montur über 180 Grad, fällt das Handy runter – „Deswegen Eskalation.“
+- [Gag] 0:38:30 – Smash: „Kann Adam bitte wieder einen Wutbürger nachäffen?“ – Adam: aufpassen, „dass ich nicht zu sehr nach dem Typen von BrunnenTV klinge“ (Wutbürger-Imitation; politische Parole darin [kein Gag]).
+- [Gag] 0:39:01 – „Vor den Grazern ist mir das egal, die sehe ich nie wieder in den nächsten sieben Tagen“ – „kann ja sein, dass nächste Woche wieder jemand für Graz abstimmt. Dann bleibe ich einfach hier.“
+- [Gag] 0:39:16 – Zu Passanten: „Hallo, ich streame in Full HD.“ – „Die Leute wissen einfach nicht, was es bedeutet.“
+- [Person] 0:39:36 – RedBerry will Splitscreen mit Shakegirls Stream; 0:40:14 „Bittersweet bannen wegen Beleidigung“.
+- [Fakt] 0:40:22 – Chatkommentar über die Kabel im Rucksack (geschmacklos) [kein Gag].
+- [Fakt] 0:40:30 – Empfangsloch oben: Mobilfunkantennen strahlen nach unten, Erfahrung vom Fernsehturm Stuttgart.
+- [Fakt] 0:41:14 – Erstes Mal richtig nach Österreich „reingefahren“ (Wien früher per Nachtzug, Fahrt verschlafen); Bahnstrecke „nur rundherum aus Berg“, „wie auf einer Mineralwasserflasche“; Shakegirl: „Hügel sind das nur“, über Salzburg richtig hohe Berge.
+- [Gag] 0:42:03 – Kühe am Hang: „In Deutschland dürfte man das gar nicht nach DIN Q5“ („das Q … steht gleichzeitig für die Kuh“).
+- [Gag] 0:42:32 – „Live-Stream-Notfall, ich muss runter. Aus dem Weg!“ (T-Mobile Austria geht oben nicht).
+- [Gag] 0:42:42 – Chat: „Küss mal die Laterne“ – „Ich nicht.“
+- [Gag] 0:42:58 – „Wer ist denn heute Kameramann? Achso, ich selbst … weil das günstiger gewesen ist.“
+- [Gag] 0:43:10 – Zuschauer im Urlaub in Lissabon: unter 25 Grad darf man im Hotelzimmer schauen, „wenn irgendjemand fragt, dann sagst du Rezeption“.
+- [Fakt] 0:43:32 – Adam gibt Shakegirl WLAN ab: „insgesamt leuchten hier drei Netzwerke“; T-Mobile hat das meiste Datenvolumen.
+- [Gag] 0:44:12 – „Warum heißen hier die Handyprovider wie Zahlen? 1 und 3“.
+- [Mechanik] 0:44:24 – Spender mit Politiker-Nickname 5 € für München Oktoberfest [kein Gag – Politik]; „irgendwas mit Tee“ 5 € für Siegen; München führt.
+- [Person] 0:44:48 – Meister Proper (Hörfehler „Propfer/Popper“) spendet für Oktoberfest: zahlt viel für Streams, um dabei zu sein, „und dann kommt er nicht“ – diesmal will er mit (Adams derber Vergleich [kein Gag]).
+- [Person] 0:46:00 – Finanzierer des stabilen Netz-Setups: Meister Proper „und Co.“, Chris (Chris86), Herbert Grünemeyer (= Herbert G.).
+- [Gag] 0:46:12 – User „Boris Becker Insolvenzverwaltung“: Fahrradtour mit losen Rädern – „Ich werde diesen Vorschlag berücksichtigen.“
+- [Gag] 0:46:33 – Bei T-Mobile im Handyladen beschweren: „wenn man mit zwei Selfiesticks reingeht und sagt: hier, was ist denn das?“
+- [Gag] 0:47:00 – „Sprich mal ein paar Party People in Graz an“ – „Ich hätte gerne geklopft.“
+- [Mechanik] 0:47:56 – Kim Jong Ding Dong 4 € für Nordkorea – „Beachtet die Mindestgrenzen beim Ausland.“
+- [Ort] 0:48:08 – Bobo aus Graz will Adam in den Stadtpark schicken – Passant: „Niemals durch den Stadtpark!“
+- [Ort] 0:48:55 – „Türke, der aus dem Fenster schaut“ (Statue zur Türkenbelagerung) und Bild in der Stadtpfarrkirche (Künstler-Kritik an Hitler/Mussolini) [kein Gag – Geschichte/Politik].
+- [Gag] 0:49:44 – Toffifee-Bahngutschein: deutsche Packung (1,39 € bei Rossmann) mit 15-€-DB-Gutschein (anrechenbar mit BahnCard 50), österreichische nur 5 € ÖBB – „10 Euro haben sie unterschlagen“, „es schmeckt zehn Euro besser“; Malte-Hinweis (0:50:59): österreichischer Gutschein ab 29 €, deutscher ab 49 € – „aber das sage ich den Passanten nicht“. Plan: deutsche Süßigkeiten an Grazer verteilen. [Marken nur als Fakt]
+- [Fakt] 0:50:45 – Chat schlägt Shakegirl als Dauer-Guide vor, „auch nach Flensburg“ (1.400 km) – „ich kann nur leider nichts bezahlen“.
+- [Fakt] 0:51:44 – Süßigkeiten sind in Deutschland billiger; in Polen kostet Haribo „extrem viel“ (Adams Polen-Wissen).
+- [Gag] 0:52:09 – Toffifee mit Ablaufdatum „erster Dritter“.
+- [Fakt] 0:52:29 – Shakegirl: auf Klassenfahrt hat berittene Polizei einem Fotografen die Kamera weggeschlagen – „seitdem bin ich ein bisschen vorsichtiger“.
+- [Gag] 0:52:45 – Shakegirl macht die Sirene „Wupp, wupp“ (amerikanisch); Adam: in Krakau klingt die Polizei genauso, „die drehen dann Spielfilme“. „Für eure musikalische GEMA-Unterhaltung ist jetzt auch gesorgt. GEMA-frei.“
+- [Fakt] 0:53:24 – Polizeinotruf Österreich 133 (Chat sagte zuerst 113).
+- [Idee] Passanten-Trick als Spielmechanik: Mini-Adam „spricht“ Fantasiesprache, NPCs nicken höflich, Chat glaubt, er spreche die Landessprache.
+- [Idee] „DIN Q5“-Schild als Weltobjekt an steilen Kuhweiden in Österreich.
+
+### Teil 3 (ca. 0:53:30 – 1:12:40)
+- [Person] 0:53:33 – „Bim Bam“ im Chat (Polizei-Hinweis).
+- [Gag] 0:53:47 – „Es wird echt schnell dunkel, wir müssen uns beeilen.“ – „es zieht schon komplett zu“ (Wetter-Running-Gag).
+- [Gag] 0:54:11 – „Oh, wir machen hier Fahrradeskalation.“ / „Sorry, aber wir streamen auch wirklich in Full HD. Mit drei Netzen in Österreich.“
+- [Fakt] 0:54:20 – 50 € beim „Handymann meines Vertrauens gegenüber vom DM“ am Esperantoplatz (o. ä.): erst 10 € = nur 3 GB, Tarif komplett umstellen; „noch niemals so kompliziert wie in Österreich. In Polen kaufst du eine Karte, hast du deine 50 GB.“ Prepaid heißt in Österreich „Wertkarte“ mit eigenem Vertrag plus Zusatzoption.
+- [Gag] 0:54:52 – „Warum ist dein Chat ausgemacht?“ – „weil die Leute mir so wirres Zeug … Nein, Spaß“ (Chat ist ja im Ohr).
+- [Gag] 0:55:04 – Stadtpark: „Also da, wo man hingehört, wenn’s dunkel ist.“
+- [Gag] 0:55:15 – Chatter: „Da stehen aber viele Fahrräder“ – Adam: „Ich sehe nur Kabel.“
+- [Idee] 0:55:27 – Shakegirls „Toffifee-Eis“: drei Kugeln Eis, „ganz viele Toffifees rein“ (Eisdielen-Objekt).
+- [Fakt] 0:55:34 – Datentarife Österreich: bei „3“ unlimitiert für ca. 30–40 € (aber stationär, gedrosselt bei Ortswechsel), Shakegirl zahlt 23 € für 24 GB; Adam: 20 GB für 20 €, bei T-Mobile Austria 30 € für ca. 15 GB.
+- [Gag] 0:56:21 – „Heißt irgendjemand von euch Laura? Dann hallo Laura“ – Laura will was trinken: Red Bull und Cola „heimlich“ gezeigt.
+- [Gag] 0:56:39 – Eisverkäufer „sieht verzweifelt aus“ – „vielleicht sollten wir ein paar Getränke kaufen, Capri-Sonne und so weiter“ (Capri-Sonne-Insider).
+- [Gag] 0:56:48 – Spende von einem Spender mit Politiker-Nickname: „ich hoffe, dass wir weiterhin konstruktiv miteinander umgehen können“ [kein Gag – Politik]. „Ich will hier nicht saufen.“
+- [Gag] 0:57:05 – Österreichisch „Passt“ „mit sehr vielen A“; Beispiel: „kannst du in den Stadtpark kommen, mitten in der Nacht um 3 Uhr? – Passt.“
+- [Ort] 0:57:24 – Figur der Türkenbelagerung oben am Haus (gefilmt mit Zoom).
+- [Gag] 0:58:10 – Zungenbrecher „Oachkatzlschwoaf“ (Eichhörnchenschwanz): Adam scheitert mehrfach; „Das gilt nicht, ich hab noch nen Kaugummi.“ / „Das erste Mal im Stream hab ich nen Kaugummi, weil ich dachte, hey, young generation.“; in Braunschweig vor drei Wochen den Namen falsch ausgesprochen.
+- [Gag] 0:59:21 – Passanten-Challenge mit festem Wortlaut: „Grüß Gott, wir streamen hier auf Twitch und so.“ – „Twitch und Gutsch.“
+- [Fakt] 1:00:00 – Selbstvorstellung für Passanten: „diesmal in Graz, diesmal mit Selfiestick“, „normalerweise bin ich allein mit dem Kameramann zwischen 18 und 22 Uhr am Donnerstag. Die Leute schicken mich dann immer irgendwo hin.“
+- [Gag] 1:00:50 – YouNow-Streaming „aus Gründen, an die ich mich gar nicht mehr erinnere. Ich habe das besoffen konfiguriert.“
+- [Gag] 1:01:04 – „Oh, Wettereskalation.“
+- [Gag] 1:01:10 – Toffifee-Verteilaktion an Passantin (deutsche oder österreichische Variante?) – sie ist Vegetarierin/vegan und will keine; „Wir sind alles Vegetarier.“ Danach scherzhafte Aussagen (Sprecher im Transkript unklar): „Ich esse kein Fleisch mehr“, „da ist halt sehr viel Fleisch drin“ (in Toffifee), „Ich bin allgemein schon ein intoleranter Mensch, aber gegenüber Laktose auch noch.“ [Ernährung/Gesundheit nur als Fakt, unsicher]
+- [Gag] 1:02:10 – „Können wir mitkommen? Lass die Party stürmen“ – „die Wohnung wird dann ein bisschen klein“.
+- [Fakt] 1:02:25 – Adam: „Ich muss nämlich Kontakt aufbauen mit Österreichern“ – er passt seine Sprechweise an, „ich klinge eher schwachsinnig“.
+- [Gag] 1:03:00 – Wiener Dialekt: „dann müsst ihr mich nach Wien schicken, dann passt das von der Sprache her“.
+- [Gag] 1:03:43 – „Erdäpfel“: im Supermarkt „Erdapfel“ gesehen, „oh, geile Sorte, habe ich noch nie probiert“ – „das ist doch Kartoffel“.
+- [Person] 1:03:55 – Chat will, dass Passanten gefragt werden, wer Holger Kreymeier ist – „das sind so Insider“. 1:08:54: Chat-Gruppen: Community von Massengeschmack.tv und die „Meddler-Szene“ („Meddler ist alles für sie im Leben“), daher „Kommentare, wo man sich denkt, what the fuck?“, „meistens nicht beleidigend“.
+- [Fakt] 1:04:11 – Shakegirl: Seit sie erwähnt hat, dass sie Vegetarierin ist, „habe ich viele Leute verloren“.
+- [Gag] 1:04:18 – Wortübung „Karre ganz geschwind wegfahren“ – „Das war jetzt mehr Schwäbisch, oder?“; „Trottel“-Übung (1:04:48).
+- [Gag] 1:05:24 – „Ich komme aus Wien.“ (Adams Running Gag mit falschem Wienerisch).
+- [Gag] 1:05:31 – Heidelbeere „wächst auf dem Boden, also ist ein Gemüse“ / „Wer erzählt dir da so einen Schmarrn?“; Tomate = „Paradeiser“.
+- [Fakt] 1:06:04 – Shakegirls Stream bricht ab; Adam überlegt, SIM-Karten zu tauschen und ihr WLAN zu geben; Stick mit österreichischem Provider „3“.
+- [Gag] 1:06:37 – „Kachelmannwetter.com hat aber gesagt, es regnet erst ab 21 Uhr. Und ich verlasse mich drauf. Aber dieser Wind flüstert mir zu.“
+- [Ort] 1:07:12 – Volkskundemuseum Graz; „Polizei stets aktiv“; 1:07:24 „Georg, ich merk den ersten Tropfen.“
+- [Gag] 1:07:28 – Wind wie im Film „The Happening“.
+- [Fakt] 1:07:44 – „liebe 234 Zuschauer“.
+- [Gag] 1:07:53 – „Was ist eine Rehbisel?“ – „Das ist doch ein Tier. Klettert auf den Baum und kackt runter.“ / „Hi Kevin.“
+- [Ort] 1:08:05 – „Das ist jetzt schon die dritte Polizei“ – „Meinst du, die haben uns auf dem Kieker?“ – Polizeirevier/Polizeiinspektion entdeckt.
+- [Gag] 1:08:15 – Wind-Demonstration mit Tüte: „Tüte, beweg dich ein bisschen mehr, damit die Leute glauben, dass es hier sehr stark windet.“
+- [Gag] 1:08:29 – „In die Polizei reingehen, das ist die beste Idee, die ich jemals im Stream hatte“ (ironisch); „Wir können doch nicht einfach reingehen und sagen, wir streamen in Full HD.“
+- [Mechanik] 1:09:26 – Streamtip 15 € von Rainer Winkel: „Geh mit den beiden was trinken und probier mal ein österreichisches Bier.“ Adam: Umsatzsteuer-Problem („bezahle jetzt für die 15 Euro 19 Prozent“) – „kann ich das Getränk bis zum Zoll nehmen?“
+- [Fakt] 1:09:56 – Shakegirl verträgt höchstens zwei Bier; Adam: „Ich kann auch Bier trinken, aber dann wird es lustig.“
+- [Gag] 1:10:16 – Chat hält Adam für einen „Schisser“ – „argumentativ immer so eine Glanzleistung“, deshalb müssen sie reingehen.
+- [Gag] 1:10:55 – Adam probt: „Schönen guten Tag, Herr Kommissar. Dürfen wir … mit zwei Selfiesticks und einfach filmen?“
+- [Gag] 1:11:14 – „Oh, jetzt regnet es richtig.“ (trotz Kachelmann-Prognose).
+- [Gag] 1:11:37 – Shakegirl klingelt an der Polizei-Gegensprechanlage: „Wir haben hier einen deutschen YouTube-Star. Kann der was filmen bei Ihnen?“ – Polizei: Richtung Polizeiinspektion, freundlich abgewiesen. „Der ist nicht gefährlich.“
+- [Gag] 1:12:16 – Adams Fazit: „geschäftsschädigend, dass die Leute, die ich hier anschleppe, mehr Mut haben als ich. Zweitens, es regnet. Drittens, wie freundlich sind die denn?“ – „Hier ist ja wirklich jeder freundlich in Graz“, „lag vielleicht daran, dass ich nicht mit meinem Wiener Dialekt“ angefangen habe.
+- [Idee] Durchsage „Wir haben hier einen deutschen YouTube-Star – kann der was filmen bei Ihnen?“ für Polizei-Gegensprechanlagen im Spiel.
+- [Idee] Wettervorhersage-Item „Kachelmann sagt NIX Regen“, auf das sofort Regen folgt.
+
+### Teil 4 (ca. 1:12:40 – 1:35:00)
+- [Gag] 1:12:40 – „Machst du mich gerade nach, wie ich Österreicher nachmache?“ – „Ja, sicher, Alter.“
+- [Brunnen] 1:12:45 – Georg/Shakegirl: „Hier vorne ist jetzt der schönste Grazer Brunnen“ – „Doch ein Brunnen?“ – „der schönste in Graz eigentlich“ (Name nicht genannt); 1:14:42 „Oh, es ist wirklich ein schöner Brunnen“ (wird gerade restauriert/abgesperrt, 1:13:49).
+- [Fakt] 1:13:06 – Polizeiinspektion: „gerade schlecht, weil es volle Auslastung ist“, sicherheitsbedingt ein paar Straßen weitergehen. Smash: in Deutschland wäre sofort das SEK angerückt.
+- [Gag] 1:13:40 – „Ich überlebe jede Nacht im Frankfurter Bahnhofsviertel, dann überlebe ich auch das“ (Stadtpark).
+- [Mechanik] 1:13:56 – Spendennamen in Kombinationen („Spenden ohne Adam mit Shakegirl“ o. ä.); in Klammern kann man einen Wunsch äußern.
+- [Fakt] 1:14:05 – Adams Lieblingsspende bisher: Heide Park Soltau – „18 Uhr in einen Heidepark, der gerade geschlossen wird. Da hatte ich Spaß bei.“
+- [Gag] 1:14:16 – „Wir nehmen uns einfach gegenseitig auf. Dann kann uns keiner was.“
+- [Fakt] 1:14:36 – Abonnenten-Scherz: „15.000 Abonnenten – in meinen Träumen“ – „Ich habe eine Million in meinen Träumen.“
+- [Brunnen] 1:14:53 – Chatter Rudi Budin: „Brunnen, Brunnen, Brunnen.“
+- [Fakt] 1:15:09 – Ein User beschwert sich über „zensurgeprägten“ Chat, Kommentare werden gelöscht (Moderation).
+- [Brunnen] 1:15:39 – BrunnenTV mit „Synchronisation“: Shakegirl soll auf Adams Fingerzeig im „urtiefsten österreichischen Dialekt“ sagen: „Hör wirklich auf mit den Brunnen, du hast damit die ganze Familie kaputt gemacht.“ (Figur „Freundin/Familie von BrunnenTV“).
+- [Brunnen] 1:16:55 – Ausführung im Regen: „Na, willkommen bei BrunnenTV … ich war heute fleißig, hab Brunnen gesucht“, „first class“, „Schöner Brunnen, schöner Brunnen“ – Shakegirl: „Alter, hör auf mit dem scheiß Brunnen!“ – Adam: „Das war der letzte Brunnen für die nächsten sieben Monate.“ (1:17:32)
+- [Gag] 1:16:49 – „Boah, blöder Regen“ – Angst ums Equipment im Regen.
+- [Mechanik] 1:18:05 – Zusammenfassung für Neuzuschauer: Kachelmann sagte Regen ab 21 Uhr – „jedes Mal, wenn das Team dann wirklich startet, regnet es dann doch vorher“; jeden Donnerstag 18–22 Uhr „immer da, wo ihr mich hinschickt“; Standort auf skylinetv.live; nächster Ort per Spenden bis 21 Uhr.
+- [Gag] 1:18:38 – Ausländische SIM-Karten werden von Spenden gekauft und am Ende verschenkt: „Am Ende habe ich trotzdem noch drei Gigabyte übrig und dafür wären viele Schulkinder froh.“
+- [Gag] 1:19:03 – „Live?“ – „Live ist live.“ (später 1:21:01 Chatter Fleischpuppel: Band Opus kommt aus Österreich [Songtitel nur als Fakt]).
+- [Ort] 1:19:08 – Stadtpark durchquert: „Ich habe ihn mir grausam vorgestellt, aber so grausam wirklich nicht.“
+- [Brunnen] 1:19:30 – Patrick: „Es gibt auch Indoor-Brunnen in Einkaufszentren“ – „Gelten die denn überhaupt? Ich glaube, das gilt nicht.“ 1:20:12 Chat-Vorschlag Tischbrunnen.
+- [Mechanik] 1:19:52 – Offene Spendenaufgaben: Geld für „einen reinpfeifen“ (Cola-Getränk), Sparkassen anfahren.
+- [Gag] 1:20:15 – „Beschissenes Wetter“ / „Warum habe ich immer so viel Pech bei den Streams?“ (1:20:53, 1:21:42 „Warum haben wir immer so ein Pech?“).
+- [Ort] 1:21:16 – Ziel „Propeller“: Studentenlokal am Ende der Straße; „Hauen wir die 15 Euro auf den Kopf“ (Spende Rainer Winkel).
+- [Gag] 1:22:07 – „Boah, Scheißwetter, Alter.“ / „Herzlich willkommen bei Regen in Graz“ / „Ganzer Plan für den Arsch, aber am Ende habe ich einen Schirm.“ (kleiner blauer Schirm, großer im Auto)
+- [Mechanik] 1:22:44 – Spende „Österreichische Sprachakademie Graz“ 5 € für München.
+- [Fakt] 1:23:10 – Shakegirl: Die ganze Woche schlechtes Wetter, heute nur am Vormittag/Nachmittag 25 Grad.
+- [Gag] 1:23:32 – Rucksack nach vorne tragen? – „dann sehe ich aus wie so ein Känguru“.
+- [Gag] 1:23:45 – „Was ist denn das für ein komischer Regen? Warum hört er zwischendurch einfach auf?“ – „Der Regen buggt manchmal rum.“ – „Ja, der ist wirklich verbuggt.“; 1:26:14 „Ich habe das Spiel neu gestartet“ – „wie der Regen vorhin neu gestartet wurde“.
+- [Gag] 1:24:13 – Lokal nur oben transparent: „Ist das eine Sauna?“
+- [Ort] 1:24:29 – Fleischautomat (Rumpsteak für 17,50 €, beim Fleischer/Schlachter): „Automaten-TV“ (1:25:11); „Lieber Chat, wenn ihr … 17,50 Euro sendet, damit ich mir ein rohes Rumpsteak kaufe – dann schickt nichts“; „sobald ich es in der Hand habe, ist auch die Kühlkette unterbrochen“.
+- [Gag] 1:24:42 – „Scheiße, Schirm kaputt.“ – Wind zerlegt den einzigen Schirm.
+- [Fakt] 1:25:30 – Shakegirl ist Vegetarierin („Hashtag vegan“ als Scherz).
+- [Gag] 1:27:05 – Taktik vor dem Lokal: beide gleichzeitig mit Selfiestick reinrennen oder nacheinander?
+- [Fakt] 1:27:29 – Adam hat kein Geld abgehoben – „Der Chat gibt mir einen aus.“ Kartenzahlung in Österreich „Türlich.“
+- [Ort] 1:28:02 – „Georg hat uns die Location klar gemacht“ – Platz am Fenster „wegen Empfang“.
+- [Fakt] 1:29:17 – Massengeschmack (Chatter): Adam sei nicht Opfer des Wetters, sondern beeinflusse es.
+- [Gag] 1:29:46 – Puderzucker heißt in Österreich „Staubzucker“ – „Wie geil ist das denn?“
+- [Gag] 1:30:06 – „Ich entschuldige mich für dieses schlechte Wetter. Es regnet laut Kachelmannwetter seit 21 Uhr in der Zukunft. Vorher stand da NIX.“
+- [Mechanik] 1:30:25 – Chatwünsche: Wodka auf Ex (Georg muss fahren), Kohle/Zucker „in die Mur werfen“ für 3 €.
+- [Gag] 1:30:50 – Kerze auf dem Tisch: „Ich habe mich gewundert, was so heiß wird bei mir.“
+- [Gag] 1:31:22 – Zur Bedienung: „Wir sehen immer so aus, das ist ein bisschen seltsam“; Deko-Licht darf nicht an – „ich verstehe, wir würden die Regeln brechen“.
+- [Fakt] 1:31:50 – Getränk im „Propeller“: einziges Cocktail „Sommer-Special“ (Corona-Bier mit Gin, Saft, Zucker) – „Ich nehme Cocktail, sonst kriege ich wieder Ärger im Chat“; „Oder hätte ich den Chat erst abstimmen lassen sollen?“; Chat will „Sturm“ – „Sturm ist draußen gerade“. [Marke nur als Fakt]
+- [Mechanik] 1:33:09 – Chat merkt an, die Spende war fürs österreichische Bier: Adam probiert Puntigamer „mit dem Teelöffel“.
+- [Gag] 1:33:56 – „Die nennen das Cocktail-Special. Aber es ist der einzige Cocktail.“ – „Da ist eine Bierflasche drin.“
+- [Gag] 1:34:34 – Shakegirls Stream feierte 100 Zuschauer; Adam: „Aber dafür nicht jetzt 264, ätsch!“
+- [Fakt] 1:34:52 – Chat: Hintergrundmusik im Lokal = GEMA-Problem auf YouTube – „Scheiß drauf, wirklich.“
+- [Idee] „Verbuggter Regen“: Wetter im Spiel, das zwischendurch „neu gestartet“ wird; Chatzeile „Adam beeinflusst das Wetter“.
+- [Idee] Automaten-TV als Rubrik neben BrunnenTV (Fleischautomat, Bierautomat).
+- [Idee] BrunnenTV-Gegenstimme „Hör auf mit den Brunnen, du hast die ganze Familie kaputt gemacht!“ als Durchsage einer genervten Figur.
+
+### Teil 5 (ca. 1:35:00 – 1:55:10)
+- [Fakt] 1:35:01 – Upload-Stand: Braunschweig-Aufzeichnung heute hochgeladen (35 GB unkomprimiert), zwei weitere „zu 95 % fertig“, Telekom-Leitung zu Hause bremst; YouTube stuft das Video als „werbeunfreundlich“ ein, Einspruch erst ab 1.000 Zuschauern pro Woche möglich – „Mein Format ist wöchentlich“, in der ersten Woche viele Aufrufe, danach kaum („Zahlen sind Beispiele“).
+- [Fakt] 1:35:49 – „Bot ist nicht an“; 1:51:17 Adam hätte den PC zu Hause anlassen und dort den Bot starten können, um Follows zu sehen.
+- [Gag] 1:35:52 – Shakegirl: „Ich blute“ (am Schirm verletzt, harmlos). „Georg hat alles im Blick. Wenn du irgendwas suchst, frag Georg.“
+- [Gag] 1:36:05 – „Ich frug Georg“ – Adam hat „den ganzen Wikipedia-Artikel über Österreichisch gelesen, einfach damit ich das nachmachen kann, authentisch, real, physisch“: Österreichisch hat umgangssprachlich kaum Präteritum („ich habe gelernt zu kochen, vegan zum Beispiel“) – „Wie sehr euch das interessiert, ne?“
+- [Mechanik] 1:37:34 – Spendenaufgabe „österreichisches Bier probieren“ mit zwei Bieren erfüllt; Adam: „ihr müsst wirklich rechtlich absichern“, genau hinschreiben (z. B. „Adam nimmt innerhalb der nächsten Stunde einen Schluck“), sonst lässt er andere probieren.
+- [Gag] 1:38:13 – Zwei Strohhalme im Cocktail: „Ist das eine für Gas und das andere für Wasser?“ / „Es schmeckt auf jeden Fall nach einem Special Cocktail.“
+- [Person] 1:39:32 – „Hannes Ösi“ (Shakegirls Chat) will in einer Stunde vorbeikommen; Adam verwechselt die Chats – „Falsche Bude.“ (1:39:53)
+- [Fakt] 1:40:10 – Bei Interviews zeigt Adam das Handy, „weil die Leute sagen: no way, bist du live!“
+- [Person] 1:40:34 – User „Hodenknabberer“ im YouTube-Chat (fühlt sich ignoriert) – „Da ist doch der Name schon sehr sympathisch.“
+- [Person] 1:40:42 – Shakegirl-Insider: Sie nennt ihre Facebook-Follower „Bumspferde“ (nach dem Spielzeugpferd ihres Hundes aus einem Roomtour-Video).
+- [Gag] 1:41:02 – „Liebe Zuschauer, danke, dass ihr Shakegirl empfohlen habt. Lasst mich bitte nächstes Mal wieder den Guide suchen.“ – „Kleiner Spaß.“
+- [Ort] 1:41:34 – Graz abends: „alles macht zu, aber es ist alles super beleuchtet“; Option: Kirche (Stadtpfarrkirche) mit dem Bild.
+- [Mechanik] 1:41:55 – Spendenwunsch erfüllt: Georg sagt „Metal“ (Roland der Diebe o. ä.).
+- [Gag] 1:42:31 – Sprachstudio „abgeben“? – „das führt direkt in meine Niere, deswegen ist es nicht so einfach zu exponieren. Das ist Hochdeutsch für explodieren.“
+- [Gag] 1:43:27 – Shakegirls Handy-Stativ: „du siehst aus wie eine amerikanische Twitcherin, die … Donations nimmt“ – Adam hält alles am Arm, „nach 4 Stunden beschwere ich mich, dass ich Armschmerzen habe“; „eine gute Kameraperspektive, die darin besteht, dass man uns einfach nur die ganze Zeit sieht.“
+- [Fakt] 1:43:54 – Chat: „Hat Adam heute wieder Knallteufel dabei, um die Nachbarschaft zu terrorisieren?“ – „Heute habe ich leider keine Knallsachen dabei“ (Knaller-Insider).
+- [Gag] 1:44:11 – „Die dritte Staffel ist meistens immer die beste.“ / „Was macht man in Graz am WE?“ – „wahrscheinlich meint er Wednesday“.
+- [Gag] 1:44:52 – „Hast du einen Tipp, wie man professioneller Streamer wird? Der Typ im Sprachstudio könnte da Hilfe gebrauchen.“ (Seitenhieb auf CF)
+- [Gag] 1:45:15 – Katze: „Falls sie mich jaulen hören, dann ist die Katze hier vorbeigegangen.“
+- [Idee] 1:45:26 – Adam selbst: neue Rubrik „Katzen- oder Hunde-TV“ (Idee „von einem sehr lieben Menschen“ zugespielt), eigener Kanal, wenn er Tiere sieht; Stimmlage „ungefähr das Gegenteil von BrunnenTV … hoch, feminin“, dazu „richtig schöne GEMA-Musik“.
+- [Fakt] 1:46:10 – Adam spricht Georgs Ähnlichkeit mit einem bekannten YouTuber an (Haare, unrasiert); Witz, den Titel in „zu Gast: …“ zu ändern – „Nein, ich mach’s natürlich nicht, dann hol ich mir die falschen Leute.“ Fans dieses YouTubers grüßen im Chat (Rudi aus Budi). [kein Gag – reale Person]
+- [Fakt] 1:46:34 – Spenden-Psychologie: Wenn Leute für einen Ort/Zweck spenden, sind andere „angestachelt“, dagegen zu spenden – „Der lässt euch davon provozieren. Ist das nicht witzig?“
+- [Fakt] 1:47:10 – Adams Mutter verwechselt ständig Personen, ruft an: „da war ein Typ im Fernsehen, der sieht aus wie du“. [kein Gag – Familie]
+- [Person] 1:48:06 – „Adam heute sehr unfreundlich wie der Rainer Winkler“ – „Rainer Winkler spendet aber immer viel.“ (Rainer Winkel/Winkler als Spender) [reale Person, nur Fakt]
+- [Gag] 1:48:19 – Gemeinsames Singen? Vorschläge „Ramsamsam“, Falco („so was schönes, depressives“) – Adam singt nicht (keine Texte). [Songtitel nur als Fakt]
+- [Person] 1:48:41 – Grüße von Bim Bam aus dem YouTube-Chat.
+- [Mechanik] 1:48:46 – Erklärung für Neue: „Normalerweise bin ich zwischen 18 und 22 Uhr auf den Straßen Deutschlands unterwegs. Jedes Mal werde ich woanders hingeschickt. Manchmal auch ins Ausland bei einer gewissen Mindestsumme.“ Adam hatte „diverse Jackpot-Spiele“ und Toffifee-Aktionen für Passanten vorbereitet, die wegen Regen ausfallen.
+- [Gag] 1:49:36 – „Ich trinke ganz bestimmt nicht wie ein Mann“ / Shakegirl „trinkt wie ein Mädchen“-Neckerei.
+- [Person] 1:51:47 – „Kamerafahrt“ von „meinem Kumpel Kim Jong Ding Dong“; Grüße an „Tanzverbot“ (Streamer, laut Chat fristlos gekündigt – „Wie kann man denn fristlos zu einem gewissen Datum?“).
+- [Gag] 1:52:16 – Chat-Songwitz: „Wie ist Streaming Full HD?“ – „das Full passt nicht rein, aber es muss trotzdem bereit sein, der Vollständigkeit halber“ (Full-HD-Insider).
+- [Gag] 1:52:59 – „Grüß mal bitte die Biene Adam von mir, der ist mein Lieblings-YouTuber.“ – „Papalapap“ auf Beziehungsgerüchte (1:53:12).
+- [Gag] 1:53:14 – „Hey, das ist ein Eichhörnchen.“ (zweites Eichhörnchen im Stream)
+- [Mechanik] 1:53:15 – „Lupferkönig/Nupferkönig“ 9 € für München Oktoberfest, wünscht sich „Fünfer-Looping“ (Fahrgeschäft) – „Kameramann kann sich ja rausstellen“, wenn München die Mindestsumme für einen Kameramann erreicht.
+- [Gag] 1:54:05 – Chatter: „Ich schreib lieber hier in Adams Chat, mitgelöscht wie in Nordkorea“ – Adam: Auf die Frage, warum er Beleidigungen zensiert, „habe ich oft geantwortet: wegen Nordkorea“.
+- [Fakt] 1:54:31 – Chat: im Propeller gibt es Wiener Schnitzel vom Landschwein, Erdäpfelsalat.
+- [Gag] 1:54:56 – „Du trinkst jetzt auf Ex, Ex, Ex“ – „Das war jetzt nicht sehr viel. Ich trinke Bier auch mal sehr langsam.“
+- [Idee] Katzen-/Hunde-TV als zweite Rubrik neben BrunnenTV mit hoher, femininer Kommentatorenstimme (Adams eigene Idee).
+- [Idee] Chatzeile „Warum zensierst du? – Wegen Nordkorea.“
+
+### Teil 6 (ca. 1:55:10 – 2:15:50)
+- [Gag] 1:55:13 – „Dieser Special Cocktail war wirklich so special wie viele Kontakte ich in meinem Handy habe.“
+- [Fakt] 1:56:02 – Lederhose fürs Oktoberfest? „Leider nicht, müsste ich mir dann leihen für wahrscheinlich 300 Euro.“; Sprachstudio geht davon aus, dass er Lederhosen braucht (1:57:00).
+- [Gag] 1:56:20 – Chat-Prank-Vorschläge („Just a prank“), Shakegirl soll Adam Bier ins Gesicht spucken, „Kaiserschmarrn essen“, Fleisch mit Feuerzeug grillen – alles nicht umgesetzt.
+- [Mechanik] 1:56:55 – „Nutzwert bei 3 Euro“ – unter 3 € lohnen Aufgaben nicht; 1:58:00 Gebot 14 Cent fürs Weiterkauen des Kaugummis: „Da mache ich doch Minus wegen den Transaktionskosten“, abgelehnt „aus hygienischen Gründen. Die Versicherung sagt mir, ich darf das nicht.“
+- [Mechanik] 1:57:10 – Rainer Winkel 50 € für Münchner Oktoberfest, Skarot 10 € für Oktoberfest; Abstimmung auf skylinetv.live.
+- [Fakt] 1:57:32 – Adams Sorge zum Oktoberfest: sehr laut, anstrengend, „nur Besoffene, die grölen doch nur dazwischen“; Twitch-Kategorie IRL „die neue Kategorie“; Rucksäcke auf dem Oktoberfest verboten (1:58:25) – Alex: gilt nur für große (2:00:57); Alternative: Drehgenehmigung mit Kameramann (2:01:13).
+- [Gag] 1:58:32 – Chat: „Quassel bitte nicht in Adams Stream rein“ – Shakegirl: „Ich quassel doch immer ständig in deinen Stream.“
+- [Mechanik] 1:59:05 – Chat-Abstimmung „weitergehen oder essen“: Mehrheit will „Fleischautomat“.
+- [Gag] 1:59:23 – Plan: mit dem Automaten-Steak bei Fremden klingeln, um es warm zu machen, „wir sind ja gerade live bei YouTube, Twitch, YouNow, Periscope“.
+- [Gag] 2:00:00 – Shakegirls Ansage für ihren eigenen Stream: „Hallo meine Fans, hallo.“ – „Das ist mir nicht eingefallen, sorry.“
+- [Fakt] 2:00:37 – Adam erklärt, wie ein Troll schreiben würde („klatsch es jemandem voll ins Gesicht“) – „Aber ich finde das nicht gut.“
+- [Gag] 2:01:32 – Chat: „Mach Tiergeräusche“ – „Ach, das war eine österreichische Kuh.“; Adam will Kühe auf Bergwiesen ins Bild bringen.
+- [Gag] 2:01:51 – Shakegirl zeigt sich: „Ihr habt immer meine Stimme gehört, aber ihr wisst gar nicht, wie ich aussehe.“
+- [Gag] 2:02:33 – Teelicht-Wachs auf die Finger („Aua, die Teekerze“), „Fingerabdruck“ im Wachs (2:05:47); Chat: „Adam, der Stuhl ist Lava.“ – „Seid ihr blöd oder was? Ich muss doch noch aufstehen.“
+- [Mechanik] 2:03:18 – Erik 10 € für „Mannheim City“ (o. ä.).
+- [Gag] 2:04:17 – Chat: „Nicht stream auf Twitch, trink in HD!“; „Wenn ich das auf Ex trinken würde, dann würde ich umfallen, alle zwei Meter.“
+- [Gag] 2:05:01 – Shakegirl: „Das Geilste wäre, wenn wir beide uns gegenseitig einen Streich spielen“.
+- [Gag] 2:07:11 – Shakegirl könne ein React-Video zu Adams Streams machen: „alle fünf Sekunden: Ach ja, der Adam.“ / Chat: „Adam verliert heute echt viele Fans.“
+- [Ort] 2:08:05 – Adam allein am Fleischautomaten (Fleischerei Mooshammer): „Ich hab euch gefragt, ob wir weitergehen und mit Passanten reden. Stattdessen schickt ihr mich zu diesem Automaten.“; „Das Einzige, wo ich genervt bin, ist das Wetter.“
+- [Gag] 2:08:35 – „Hier sind Frankfurter Würstchen, 3,50 Euro, vier Stück. Aber warum sollte ich in Graz Frankfurter Würstchen kaufen?“ / „Extrawurst. Ihr braucht doch immer so eine Extrawurst, oder?“
+- [Fakt] 2:09:11 – Keine 10 Packungen Fleisch, egal wie viel gespendet wird: „Das ist Lebensmittelverschwendung.“ (Adams Grenze)
+- [Gag] 2:09:33 – „Ich muss hier in den Schlitz was einführen, damit eine Wurst rauskommt.“
+- [Ort] 2:09:55 – Sortiment: Rindsgulasch, Zürcher Geschnetzeltes, Currysauce, Soja-Bolognese 3,90 €, Erdäpfelsalat, Thunfischaufstrich; Wortspiel mit dem Firmennamen (Modeschöpfer Mooshammer – „der ist doch längst tot“).
+- [Fakt] 2:11:08 – „Meine LTE-Geräte sind leicht heiß“ – gut so, „irgendwann gehen wir in heißere Gegenden“.
+- [Gag] 2:11:38 – „Ich bin nie im Leben drauf gekommen, dass ihr darauf steht. Wollt ihr Automaten-TV? Dann suche ich euch nächstes Mal ganz viele Automaten raus.“ – Amsterdam-Automaten (Käse/Snacks) als Beispiel.
+- [Gag] 2:11:57 – „Cool, ich habe einen Kredit bekommen.“ (Automaten-Guthaben 6,50 €); Code „24“ = „Tram 2011“-Witz (Linie 20 + 11).
+- [Gag] 2:12:21 – Wurstautomat „mit Fahrstuhl“ – „Normalerweise bescheißen mich die Automaten wieder, aber jetzt habe ich es auf Video.“
+- [Gag] 2:13:10 – Chat: „Bring mal Gemüse für die beiden mit.“ – „Wir stehen an einem Fleischautomaten.“; Restgeld: „So kann man auch sein Geld wechseln.“
+- [Gag] 2:13:45 – Zurück zur Bar, „es sei denn, die pranken mich und sind schon davongeeilt“.
+- [Gag] 2:14:28 – Adam bietet die Frankfurter an – Shakegirl: „Ich bin Vegetarierin.“
+- [Mechanik] 2:15:13 – Live-Position auf skylinetv.live (GPS).
+- [Gag] 2:15:43 – Chat-Kommentar: besoffen nachts nach Hause, nur noch Currysoße da (Würstchen-Situationskomik).
+- [Idee] Automaten-TV als Rubrik: Mini Adam zieht an Automaten (Würstchen „mit Fahrstuhl“, „Kredit“-Anzeige), Durchsage „Ihr braucht doch immer so eine Extrawurst“.
+- [Idee] „Frankfurter Würstchen in Graz“ als absurdes Sammelobjekt für den Frankfurter Adam.
+
+### Teil 7 (ca. 2:15:50 – 2:37:10)
+- [Gag] 2:16:02 – Chat: „Würstelfinger“ machen; „Ich sollte dich fragen, ob du mein Bro sein willst.“
+- [Gag] 2:16:38 – Bietgefecht um Shakegirl: „Ich esse kein Fleisch. Nicht für 10 Euro.“ – Adam: „Ich leg dir jetzt blank 50 Euro auf den Tisch“, „Ich geb dir 60 Euro, aber iss mein Würstchen.“ (Scherz, nicht ernst). Georg: „Hashtag vegan“-Missverständnis.
+- [Gag] 2:17:59 – JFD (Chat): „Mit Speisen spielt man nicht.“ – Anekdote: Cousin hat zwei Spielsteine von „Siedler von Catan“ gegessen und Ärger bekommen.
+- [Fakt] 2:18:11 – Würstchen sollen an andere Gäste verschenkt werden; Lokal verbietet das/will keine Störung („Twitch-Rezeption, sorry“ – Adam nutzt die „Rezeption“-Ausrede).
+- [Gag] 2:18:45 – „Ja, willkommen bei Würstchen-TV.“ (neue Rubrik in BrunnenTV-Manier).
+- [Gag] 2:18:59 – „Adam isst kein Fleisch, ich trink keinen Alkohol“ (Shakegirl) – Chat-Running-Gag „Trink dein Bier!“ (2:19:39 „Trink das Bier, verdammte Axt“, 2:20:34, 2:22:31).
+- [Fakt] 2:20:16 – Adam hat den Rechner zu Hause „sich selbst überlassen“; streamt auf Twitch, YouTube, Facebook, YouNow. Chat: „WTF, ist der überall live?“
+- [Gag] 2:20:35 – „Wie heißen die Frankfurter in Frankfurt?“ – Wiener; Wiener Würstchen in Frankfurt (Frankfurt-Wien-Würstchen-Paradox).
+- [Gag] 2:21:00 – Gast am Nachbartisch (spricht Englisch, Deutsch, Bulgarisch, Französisch) wird ins Gespräch gezogen; „Just a new game.“
+- [Person] 2:21:44 – Chatvergleich Adam/Georg mit Rainer Winkler (o. ä.) – „Wenigstens bin ich ein schlanker …“ [kein Gag – reale Person]
+- [Gag] 2:22:17 – „Soja-Würstchen?“ – Adam: „Warum denkt ihr, ich bin sauer? Ich will einfach nur, dass sie ihr Bier trinkt.“
+- [Gag] 2:23:31 – „Georg diskutiert nicht. Georg trinkt.“
+- [Gag] 2:23:49 – Nussstulle fragt, wie die Wurst schmeckt – „sehr nussig“; „Wie so eine Ultrawurst.“
+- [Fakt] 2:25:36 – Hintergrundmusik: „Twitch mutet ganz schön mal“ (Musik wird stummgeschaltet); Witz, absichtlich bekannte Schlager zu spielen. [Songtitel nur als Fakt]
+- [Gag] 2:25:50 – „Wir wollten nur den Regen überbrücken. So wie jeden Donnerstag. Weil es jeden Donnerstag regnet.“
+- [Gag] 2:26:05 – Shakegirl soll ihre Visitenkarte in die Kamera halten – „Ist es Kamera 1 oder Kamera 2?“; „Ihr seht, ich mache alles, was die Leute bei mir im Team sagen.“
+- [Fakt] 2:27:08 – „Shakegirl hat das bessere Licht. Aber sie hat auch einen besseren Winkel.“
+- [Gag] 2:27:20 – „Oh nein, sie ist wieder da. Sie ist wieder hier in meinem Revier.“
+- [Gag] 2:28:44 – Adam muss aufs Klo: „Ich weiß jetzt nicht, ob ich den Stream mit auf Toilette nehmen soll“ – stellt die Kamera „kurz auf die Würstchen“.
+- [Gag] 2:29:00 – Shakegirl hebt Adams Ausrüstung: „Ach die Scheiße, ist das schwer“, „arschschwer, ich weiß nicht, wie du das aushältst“; übernimmt Adams Stream: „Hallo an den Stream von Adam. Ich bin hier mal ganz kurz am Übernehmen.“ (2:29:38) – Chat will mit aufs Klo.
+- [Gag] 2:31:20 – Plan: Kamera so hinlegen, als sei sie runtergefallen – „Und dann fällt sie mir wirklich runter.“ Chat: „Endlich vernünftiger Content.“ (2:31:42)
+- [Gag] 2:32:22 – Adam kommt zurück: „Ich hab mich allen Ernstes verlaufen“, in „Katakomben“ mit „10.000 Leuten“, musste die Bedienung fragen – „Es war mir so peinlich.“ Shakegirl: „Ich hab deine Kamera zweimal umfallen lassen.“
+- [Gag] 2:33:04 – Shakegirl: „Lass uns draußen Leute suchen und diese Wurst ins Gesicht schmeißen.“ (Scherz) – sofort: „Es regnet jetzt richtig.“ / „Jetzt hab ich dich so fertig gemacht, dass du das Bier austrinkst, und es regnet trotzdem.“ / „Oh nein!“ (Serie)
+- [Fakt] 2:34:24 – Georg hat bezahlt: „Lass uns offen und transparent über diese Sachen reden“ – Adam erstattet später.
+- [Brunnen] 2:34:51 – Georg probiert die BrunnenTV-Stimme – „Mach nochmal! Ich will nochmal gucken, wie es klingt.“
+- [Mechanik] 2:36:19 – Chatfrage: „Fällt München eigentlich nicht unter die Auslandsregelung?“ (nein, Inland).
+- [Gag] 2:36:25 – „Hast du schon mal einen Rettich oder eine Gurke eingeladen?“ – „Die Frage hab ich noch nie gehört im Chat.“
+- [Gag] 2:36:37 – „Weil wir ja nicht aus Zucker sind. Mit meinem kaputten Regenschirm.“
+- [Idee] Würstchen-TV als Nebenrubrik („Willkommen bei Würstchen-TV“), Durchsage „Es regnet jeden Donnerstag“.
+- [Idee] Chat-Running-Gag „Trink dein Bier!“ als Chatzeilen-Spam in Kneipenszenen.
+
+### Teil 8 (ca. 2:37:10 – 2:58:20)
+- [Gag] 2:37:34 – „Oh, Scheiße, es regnet! … Ach, es regnet nicht.“ / 2:38:06 „Der Schirm ist immer noch kaputt wie sonst was.“
+- [Gag] 2:38:21 – Adam guckt Georg „gerade auf YouTube an, in Full HD“.
+- [Gag] 2:38:27 – Klingelschild mit Nummern statt Namen: „Wenn ihr euch schon gefragt habt, wie Leute in Österreich heißen: hier ist eine Großfamilie, die heißen Top 2, 1, 1“ (Top = Wohnungsnummer) – „Ich muss den Leuten Bescheid sagen, dass wir in Full HD streamen.“
+- [Gag] 2:39:38 – Zu Leuten im Erdgeschoss: „Es ist nicht so, dass wir irgendwelche komischen deutschen Penner sind … aber eigentlich ist es genauso.“; „Man hält denen einfach nur die Kamera in die Fresse und die lachen trotzdem“ (Grazer Freundlichkeit).
+- [Gag] 2:40:06 – „Was läuft da so feucht in meiner Hosentasche? … das ist das Würstchenwasser.“
+- [Mechanik] 2:40:11 – Chatwünsche: Würstchen in den Briefkasten / durchs Fenster werfen; einem Zuschauer Zigaretten vorbeibringen; „Komischer Kauz“ will namentlich erwähnt werden („war meine Idee“).
+- [Gag] 2:40:50 – „Wir müssen hier Gastfreundschaft beweisen, wenn ich als Deutscher nach Österreich komme“ – „Grüß Gott, ich hab da noch ein Würstchen.“
+- [Gag] 2:41:48 – Erklärung an Studenten im Fenster: Zuschauer wollten den Wurstautomaten, „die einzigen Würstchen gezogen, die jetzt nicht vergammeln“ – statt Steak „für 15 Euro“, das zwei Stunden warm wird; Würstchen fällt runter: „Lebensmittelverschwendung! Das gibt Ärger vom Chat!“ (2:42:24)
+- [Gag] 2:42:42 – „Full HD! Full-HD-Würstchen!“ / Studenten skandieren „Skyline.TV“, „YouTube“.
+- [Ort] 2:43:34 – Studentenwohnheim mit internationalen Studenten (u. a. aus England, Architektur); Adam auf Englisch: „Die Leute senden mich zu einer anderen Stadt“ jede Woche; Visitenkarte aus dem Seitenfach (2:44:01).
+- [Gag] 2:44:46 – Bierpong-Gespräch (o. ä.) – Studenten: „Wir sind Alkoholiker – wie jeder Student.“
+- [Fakt] 2:45:37 – Adam auf Englisch: Er habe eine Moderatorin, die „alle rauskickt“, wenn jemand beleidigt (Chatmoderation, Christine).
+- [Fakt] 2:45:56 – Student fragt „What’s the goal?“ – Adam: „Das ist etwas, was ich mich selbst frage“ (Sinnfrage des Formats).
+- [Gag] 2:46:42 – Werbung vor dem Stream: „Es wäre sehr schön, wenn man es bis zum Ende sehen könnte, damit ich … 5 Cent oder so“.
+- [Gag] 2:47:13 – „224 Leute! Du bist bekannt!“ – Adam: insgesamt „350.000 Leute“ (maßlose Übertreibung als Scherz); „und auf einer schrecklichen Plattform, deren Namen ich nicht erinnere“ (2:47:50).
+- [Gag] 2:48:20 – „Wenn ich mich nur an den Tisch setze, würden die Leute denken, dass ich ein Student bin, der hier lebt?“ – „Wahrscheinlich.“
+- [Gag] 2:48:39 – „Oh, weil mein Arm fällt ab.“ (Selfiestick-Armschmerzen)
+- [Fakt] 2:49:31 – Stream bricht im Gebäude ab; Fenster aufmachen für Empfang (2:49:55).
+- [Gag] 2:50:52 – Toffifee-Test mit Studenten: „Du hast die Wahl zwischen der Austrian Version von Toffifee und der German Version.“ – Studentin spricht Deutsch, kommt aus Tübingen (o. ä.); Blind-Verkostung (2:52:18), Ergebnis: „Schmeckt wirklich genauso.“ (2:54:04)
+- [Fakt] 2:53:11 – 41 Studenten in einer Wohnung/Wohneinheit – Adam: Unterschied zu Frankfurt. (Vergleich, den er zieht [kein Gag])
+- [Gag] 2:53:30 – Chat will „Rettich-Fragen“ auf Englisch – „Kann ich nicht.“
+- [Gag] 2:54:34 – „Oh Leute, wisst ihr, dass der Floor Lava ist? Der Chat hat das gesagt, wir müssen es tun.“
+- [Mechanik] 2:55:38 – Verpasste Spenden-Danksagungen: „wenn ich gleich draußen bin, dann krieg ich das in chronologischer Reihenfolge durchgesagt“ (CF im Ohr) – „Ich habe euch nicht vergessen.“
+- [Fakt] 2:56:28 – Studenten spielen Flunkyball (mit Dosen), „die unschlagbare Mädchenmannschaft“.
+- [Gag] 2:57:03 – Begrüßungsformel an Fremde: „Okay, das ist jetzt ein bisschen schwierig, aber wir sind gerade in Full HD.“ – Italienerin spricht perfekt Deutsch, Adam hielt es für „Südtiroler Berg-Dialekt“.
+- [Gag] 2:57:47 – „Sag, dass wir nicht irgendwelche creepy Leute sind, die vom Wurstautomaten gekommen sind.“
+- [Idee] Klingelschild „Top 2, 1, 1“ als Weltobjekt in österreichischen Städten („Großfamilie Top“).
+- [Idee] Toffifee-Blindtest (DE vs. AT) als Minispiel; Ergebnis „schmeckt genauso“ – nur der Gutschein unterscheidet sich.
+
+### Teil 9 (ca. 2:58:20 – 3:20:00)
+- [Gag] 2:58:40 – Ausstieg aus dem Wohnheim „durchs Fenster“ mit dem ganzen Equipment.
+- [Fakt] 2:59:03 – Adam erklärt sein Format auf Englisch: Leute schicken ihn jede Woche in eine andere Stadt, meist Deutschland, diesmal Österreich; „Ziel ist, Leute zu treffen und etwas von der Stadt zu sehen“; im Sommer angefangen, jetzt wird es kalt, aber er macht weiter; trifft „mostly party people, aber manchmal auch people of some strange kind“.
+- [Gag] 3:00:37 – Herkunftsländer der Studenten (Spanien, Kanada …) – „Ich werde es schon mal wieder vergessen.“
+- [Gag] 3:00:57 – Student aus Hamburg: „Na, Hamburg! Ja moin!“ – „Da geht’s doch morgen wieder für mich hin.“
+- [Gag] 3:01:09 – Würstchen als Gastgeschenk ans Wohnheim: „Als Dankeschön, als Gastfreundschaft. Die kommen aus Deutschland, aus dem Automaten.“ – „SkylineTV.live, aber der Hauptkanal ist bei YouTube.“
+- [Gag] 3:01:31 – „Was für nette Leute in Graz wieder.“ / „Keiner will ne Wurst, warum nicht?“; Chat: „Fleisch verbindet“ (3:02:00).
+- [Gag] 3:02:25 – „Sorry, ich hatte auch schon einen Special Cocktail.“ / Regen „so fucking doll. Überall sind Pfützen.“ – „Aber vielleicht ist ja im neuen Ort kein Regen, denn dafür könnt ihr abstimmen.“
+- [Mechanik] 3:02:45 – Abstimmungsregel: bis 21 Uhr, dann so lange, bis fünf Minuten am Stück kein Gebot mehr kommt.
+- [Gag] 3:03:00 – Georg: „Du hast den besten Schirm EU-West.“ / „Ich bin wasserdicht.“
+- [Gag] 3:03:09 – Sprachstudio „runterpegeln“: „Ich muss kurz CF aus dem Sprachstudio hochpegeln, weil er sich aus Freundlichkeit runtergepegelt hat.“
+- [Mechanik] 3:03:46 – Spendenflut am Auktionsende (von CF vorgelesen): 120 € für Potsdam, Rainer Winkel „antwortet“ mit 120 € für Emskirchen, später 100 € für Emskirchen; Meister Proper 80 € für München („Kommst du denn wieder mit dazu?“); Master 3 €, DJPA 30 € für Potsdam; Hans-Meiser-Rotenhof 10 € München; Spender mit Partei-Nickname 40 € München [kein Gag – Politik]; Knecht Ruprecht 77,77 € (3:11:22); Tomaten-Mozzarella 5 €; „Hauptsache kein Oktoberfest“ 10 € für Emskirchen.
+- [Gag] 3:04:21 – „Im Ohr habe ich nämlich den Chat, der redet mit mir gerade“ – „liebes Sprachstudio, in meinem Ohr links“ – „Womit habe ich das verdient?“
+- [Gag] 3:05:11 – „Scheiß Schirm! Scheiß Unwetter!“ (Running Gag dieses Streamteils, mehrfach 3:05:56, 3:06:56).
+- [Gag] 3:05:52 – „Jetzt verstehe ich, dass du die ganze Zeit zu mir gesagt hast, ich soll raus aus dieser Hütte.“ (CF drängte wegen der Spenden)
+- [Gag] 3:06:50 – Schirm-Reparatur: „Man muss einfach nur so ein bisschen treten. Dann geht das wieder.“
+- [Gag] 3:07:31 – „Ich bin schuld“ – Offline-Zeit, „weil ich unbedingt mit den Studenten reden musste“; Chat: 94 % der Spenden gehen an Adam – „ich muss die Umsatzsteuer vorher abziehen, dann bleiben drei Euro übrig.“
+- [Fakt] 3:08:49 – Emskirchen spendet seit Monaten viel – „verdient einen zweiten Besuch“; „die Emskirchener, die lassen sich immer gut triggern“; Anekdote: Ein Rechtsanwalt sagte im Stream „Spenden, spenden“ und es wurde gespendet.
+- [Ort] 3:10:30 – Mit der Straßenbahn zum Hauptplatz (Graz); Ticket kaufbar in der Bahn – „Wie modern dieses Graz.“ (3:18:52)
+- [Fakt] 3:11:25 – Oktoberfest: Dreherlaubnis nötig, Rucksack-Verbot, „bräuchte eigentlich eine Sondergenehmigung“; Chat: „Schreib auf den Rucksack: keine Bombe“ (3:13:13) [kein Gag].
+- [Fakt] 3:12:02 – Upload-Stand: es fehlen nur noch ca. zwei Stunden von Bamberg; Braunschweig hochgeladen; Stream vom „Jadebusen“ (Vorwoche) liegt komplett vor; Uploads dauern ca. zwei Wochen.
+- [Gag] 3:13:01 – „Laterneneskalation.“
+- [Gag] 3:13:48 – „Leute, ihr 300 Leute, ich hoffe, dass ihr euch gerade richtig schön einkuschelt zu Hause“ – „Wenn ihr das alle guckt, müsst ihr anscheinend alle gar nicht arbeiten, außer CF im Sprachstudio und Christine.“
+- [Gag] 3:14:34 – „Du wolltest doch zur Polizei.“ – „Nein, aber ein Krankenwagen.“ – „werden sie uns da verfluchen, weil wir in Full HD stehen?“
+- [Gag] 3:15:45 – Chat: „Adam muss nach Dänemark, wenn er das schon für Unwetter hält.“
+- [Gag] 3:16:20 – Handy reagiert nicht mehr wegen Nässe: „Ich habe mein Handy geschrottet. Durch die Nässe.“ – „Das war es mir wert, 300 Leute.“ – „Filme aus Beweisgründen“ – dann geht es wieder: „Jetzt auf einmal, gell?“ – „Du bist Zeugin.“
+- [Fakt] 3:17:10 – Arme/Finger tun vom Selfiestick-Halten weh („Ich dachte wirklich, die Arme fallen ab“).
+- [Gag] 3:17:49 – Adam überreicht Georg „symbolisch diesen völlig kaputten Schirm“.
+- [Gag] 3:18:56 – „Was glauben die alle? Das ist ein Kuhdorf.“ – Adam: „eure Kühe stehen auf schrägen Weiden. Das habe ich noch nie in meinem Leben gesehen.“; Chat: „Piefke-Eskalation“.
+- [Fakt] 3:19:12 – Shakegirl hat eigene Twitch-Emotes („Bumspferd“-Kollektion o. ä.).
+- [Idee] Spendenschlacht am Auktionsende (Potsdam vs. Emskirchen vs. München) als Spielmechanik: Zuschauer-Fraktionen „antworten“ sich gegenseitig mit Geboten.
+- [Idee] „Scheiß Schirm!“-Item: Regenschirm, der bei Wind umklappt und per Tritt repariert wird.
+
+### Teil 10 (ca. 3:20:00 – 3:43:00)
+- [Gag] 3:20:06 – „Wen nerven wir als erstes?“ (Straßenbahn); Georg kauft das Ticket.
+- [Ort] 3:20:40 – Kunstuniversität Graz („University of Music and Performing Arts“) mit Gesangsklängen.
+- [Gag] 3:21:23 – „Georg, hast du erwartet, dass hier mein Primärguide mit Schirm steht?“ / „Ach, wir streamen in HD.“
+- [Gag] 3:21:30 – Der Straßenbahnfahrer hält extra an und steigt aus, um das Filmen zu verbieten – Adam: „Entschuldigung. Ich werde mir umgehend eine Drehgenehmigung besorgen.“; „Wir sind Touristen.“ 3:22:16: In Frankfurt würde das Aussteigen des Fahrers „wirklich sehr, sehr lange“ dauern; in Köln sei er damals einfach mit Kamera in die Bahn.
+- [Gag] 3:22:52 – „Wir gehen jetzt zur Polizei und sagen: Es tut uns leid, wir haben in der Straßenbahn gefilmt. Können Sie uns das verzeihen?“
+- [Fakt] 3:23:07 – Christine/Chat: Der Fahrer hat sie über die Videoüberwachung gesehen – „Wir überwachen uns selbst. Gegenseitig, unsere Selfiesticks.“ (3:25:01); Adam: normalerweise vorsichtig in Bahnen, „da wollen die Leute auch nicht genervt werden“.
+- [Gag] 3:25:19 – Spontane Bahnhofsdurchsage-Parodie: „Meine Damen und Herren, bitte steigen Sie aus, das ist die letzte Station, vielen Dank.“
+- [Gag] 3:25:31 – Winken zum Fahrer: „Wie asozial bin ich denn heute? Das ist alles der Alkohol.“ / „Oh, das bereue ich morgen.“ / „Du stiftest mich dazu an. Ihr Leute im Chat.“
+- [Gag] 3:26:18 – „Das heißt, er kann noch aussteigen und mir einen auf die Fresse hauen?“ / „Wir sind alle verbunden“ (Fahrer warnt Kollegen).
+- [Mechanik] 3:26:51 – Abstimmung zu Ende (nach 21 Uhr, fünf Minuten ohne Gebot): Finalisten Emskirchen, München, Potsdam – Adam wollte eher nach Emskirchen; Gewinner München → Drehgenehmigung noch am Abend anfragen.
+- [Fakt] 3:27:37 – Chat lobt Georg („netter Dude, der im Regen rumrennt“) – Adam: „Ich krieg das mit und ich ignoriere es ständig für den Flow.“
+- [Gag] 3:27:52 – Spiegel am Selfiestick: „nur seitenverkehrt. Da kann man Wahlplakate richtig lesen.“
+- [Gag] 3:27:59 – „Mein Schirm ist sowas von durch. Genau wie der Straßenbahnfahrer heute Abend.“
+- [Gag] 3:28:41 – Dieselbe Straßenbahn kommt vorbei, Adam ruft dem Fahrer zu: „Danke, dass Sie uns völlig berechtigterweise darauf hingewiesen haben, dass man eine Drehgenehmigung braucht“ – „er hat trotzdem gewonnen, weil ich renne hier rum mit einem halben Schirm im Wind. Und der sitzt im Trockenen.“
+- [Fakt] 3:29:31 – „Wenn ich am Ende eines Streams nicht komplett nass bin, dann stimmt irgendwas nicht.“ (Wetter-Fluch als Selbstverständnis)
+- [Gag] 3:30:00 – „Ich nerve die Leute so mit diesem Full HD. Ich kann es auch echt nicht lassen.“
+- [Ort] 3:30:51 – Grazer Innenstadt, Haupteinkaufsmeile („wie man sieht, ist hier wieder Party los“ – leer), Hauptplatz; Weinbar „Emilia“ (3:32:21); Parken am Hauptplatz gut, „in Frankfurt hätte das länger gedauert“.
+- [Fakt] 3:32:51 – Winter-Frage: früher dunkel und kalt, „so wie damals in Coburg, als ich bei minus 11 Grad gestreamt habe. So hat es ja gestartet.“; Lösung: Indoor-Locations (bei Regen-Prognose z. B. in Lüneburg Spielehalle/Kletterhalle organisiert); „Ich habe Bock auf Spiele … auf Dialoge“.
+- [Gag] 3:33:26 – „Dieser Stream wäre ohne Georg nichts, denn unsere Regenschirme wären schon längst kaputt. Wenn auch ihr einen kaputten Regenschirm habt: bucht Georg.“ (Ursprung „Bucht Georg“)
+- [Gag] 3:33:48 – „Der nächste Regenschirm ist geschrottet – dieser Stream ist wieder so verflucht.“
+- [Fakt] 3:34:32 – Ironie: zweiter, größerer Schirm liegt in Georgs Auto; auf Empfehlung der „SkylineTV-Gruppe bei Telegram“ hat Adam einen Schirm mit Halterung (freihändig, ca. 15–17 €) bestellt, der heute zu Hause in Frankfurt ankam (Adam reiste gestern nach Graz).
+- [Mechanik] 3:34:50 – „Leute, was ist euer Anwärter für den nächsten Wetterdienst?“ (Wetterdienst-Test-Reihe nach wetter.com, wetter.de, Kachelmann); Chat: „Wetter anzeigen wegen Sachbeschädigung“.
+- [Fakt] 3:36:10 – Abends im Bett macht Adam den Chat-Replay für die Braunschweig-Aufzeichnung fertig.
+- [Gag] 3:36:46 – An der Polizei-Gegensprechanlage: „Schönen guten Tag, Adam Wolke (o. ä.) ist mein Name, ich bin live in Full HD. Ich wollte fragen, ob Sie noch einen Schirm haben zufällig.“ – „Nein“ – „Dann probier ich es weiter in der nächsten Bude. Dann war das die falsche Bude.“ (Falsche-Bude-Insider live)
+- [Fakt] 3:37:37 – Versprechen: „Ich will nie, dass irgendwie der Stream vor 22 Uhr aufhört. Das ist mein Versprechen an euch.“ – lieber 400 € für eine neue Kamera; YouTube bleibt „Primärchat“.
+- [Fakt] 3:38:56 – Unterkunft: kein Hotel, sondern eine als Wohnung deklarierte „Bruchbude“ ca. 3 km entfernt, „nicht viel günstiger als ein Hotelzimmer“; der Wasserhahn dort – Video dazu auf Facebook angekündigt.
+- [Mechanik] 3:39:26 – Chris 20 € – Adam gibt ihm eine Zusammenfassung, „weil du arbeitsbedingt nicht früher konntest“.
+- [Gag] 3:40:09 – Kaputter Schirm wegwerfen? „Ja, aber das ist Umweltverschmutzung. Dann wünschen die uns im Chat …“ – „Ich hab damit nichts zu tun.“
+- [Gag] 3:40:24 – Ins Auto: „Ich mach dir alles nass“ / „wir sind voll gesaugt“.
+- [Fakt] 3:41:43 – Zusammenfassung des Abends: zwei Guides, „wie bei Sky aus mehreren Kameraperspektiven“, Murinsel, Österreichisch-Versuche („Mir wurde diagnostiziert, dass ich Wienerisch rede“), Fleischautomat, Trinken, Studentenbude – Student fragte Georg zum Schluss diskret: „Wie lange wollt ihr noch bleiben?“
+- [Idee] Straßenbahnfahrer-NPC, der aussteigt und „Drehgenehmigung!“ ruft, und später lachend im Trockenen vorbeifährt.
+- [Idee] Durchsage an der Gegensprechanlage „Haben Sie noch einen Schirm? – Dann war das die falsche Bude.“
+- [Idee] „Bucht Georg“-Power-up: repariert kaputte Regenschirme.
+
+### Teil 11 (ca. 3:43:00 – 4:04:50)
+- [Gag] 3:43:01 – „Wir fahren im Tunnel, aber wir sind Full HD.“ / „Mein Gehirn ist gefrostet.“
+- [Gag] 3:43:44 – 14 Minuten „Dashcam“ im Auto; „Ich habe die Kappe von MC Adam noch mit. Ich könnte ein paar Freestyle droppen.“ (Kunstfigur MC Adam mit Kappe)
+- [Gag] 3:44:15 – Chat: Die Studenten hatten Angst, dass „der YouTube-Star“ sie wegführt.
+- [Ort] 3:44:28 – Georg erzählt von der Grazer Disco „Bollwerk“ („Kinder-Disco quasi“), ließ ihn vor zehn Jahren ohne Ausweis nicht rein.
+- [Gag] 3:45:12 – Shakegirl: „Ich habe jetzt 200“ – „Nein, Spaß.“ Adam: „Ich nerv mich schon selbst damit“ (Zahlen-/Full-HD-Betonung, 3:45:52).
+- [Ort] 3:45:27 – „durch die City cruisen“ und „Sparkassen in Rot sehen“ (Sparkassen-Rubrik: Graz rot).
+- [Ort] 3:45:59 – Georg: In Graz gibt es eine Abfüllung eines bekannten Kräuterlikörs (eine in Deutschland, eine in Graz) [Marke nur als Fakt].
+- [Gag] 3:46:21 – Chat nennt Georg „Taxifahrer“: „Der Taxifahrer soll was machen. Also bitte, Taxifahrer.“ – „So etwas Freches.“ / „First Class“-Fahrt.
+- [Gag] 3:47:10 – Fan-Gesang „Busfahrer, Busfahrer, hoch auf unsere Busfahrerin Christin“ (Chat-Lied) – Adams Busfahrerin der Linie 16 „damals hieß auch so … aber die hat damit nichts zu tun“; „Ein Hoch auf den SkylineTV-Busfahrer“ (3:48:09).
+- [Gag] 3:47:35 – „Adam spricht Englisch mit Wiener Dialekt.“
+- [Mechanik] 3:48:50 – „Aus moralischen Gründen habe ich mich selbst dazu verpflichtet, jede Spende vorzulesen.“ (Chris, 20 €)
+- [Fakt] 3:49:08 – Aufzeichnungen: drei werden „fast zeitgleich geschnitten in einer anderen Methodik“ mit Hilfe; Wochenend-Rubrik kommt „spätestens im Oktober“ wieder, dann „wieder just in time“.
+- [Gag] 3:49:20 – „Abgebogen-Alarm, Alarm!“
+- [Fakt] 3:49:29 – Österreich: A1 ist Tankstelle und Handyprovider (ehemals staatlich) – Adam dachte, Netze seien nach Autobahnen benannt.
+- [Gag] 3:50:14 – Fake-Werbung „Stream It Up“: „Vor sieben Monaten war ich in der gleichen Situation. Doch dann hatte ich Stream It Up“ – drei Mobilnetze, Full HD sogar auf Twitch, „kostet nur 5.900 Euro, du kannst auf Raten bezahlen“, nur bei skylinetv.live – „ist ja eh erfunden“.
+- [Fakt] 3:51:13 – Adams Unterkunft liegt in einem eher günstigen Viertel („wie in einigen Stadtteilen von Krakau“); Georg: Graz geteilt in linkes und rechtes Murufer, rechts günstiger und multikultureller.
+- [Fakt] 3:51:57 – Spritpreise Graz: Super ca. 1,14 €, Diesel; Adam sah Diesel schon für 1,02 € (4:02:13 „Einmal Dieselpreise für euch live“).
+- [Fakt] 3:52:33 – Georg erzählt von der Grazer Amokfahrt (30. Juni 2015, laut Chat drei Tote, 36 Verletzte). [kein Gag]
+- [Gag] 3:53:11 – Missverständnis: „Macht man das hier so in Österreich, dass man einfach sagt, der labert Scheiße?“ – „Nein, ich meine nicht ihn.“
+- [Mechanik] 3:54:05 – Chat: „Adam spendet Shakegirl was zu essen bei McDoof“; JFD: Würde Adam für 100 € ein vernünftiges Hotel nehmen? – Für zwei Nächte zu wenig; Unterkunft ist ein Airbnb, „nur dafür gemacht“, Gastgeberin „war schon fast draußen, noch bevor sie mir den Schlüssel gegeben hat“.
+- [Gag] 3:55:50 – Chat: „Hätte bei den Studenten pennen sollen.“ / „Ich freue mich gleich auf ein schönes Handtuch.“
+- [Gag] 3:56:10 – „Du fährst im Kreis, echt?“ – „Hätten wir das nicht irgendwie besprechen können?“
+- [Fakt] 3:56:47 – Dialektwort „Jetzala“ bestätigt – Adam: Leute sagten ihm, „du musst das in den Regeln rausnehmen, das ist definitiv kein Dialekt. Und jetzt habe ich die Bestätigung.“
+- [Gag] 3:57:28 – „Ach du Scheiße, hier ist eine ganze Tanne umgefallen.“ – „Das ist nur ein Busch.“ – „Für die Highlights könnt ich so schneiden …“
+- [Gag] 3:58:17 – Georgs Witz „als Vegetarierin und Mutter von zwei Kindern“; Plan „20 Nuggets schreddern, weil irgendjemand dafür vielleicht 5 Euro bietet“.
+- [Gag] 3:58:48 – Shakegirl will Adam über ihren eigenen Chat Fragen stellen, „dann liest du es regulär vor“.
+- [Mechanik] 3:59:25 – Smash bietet 5 €, wenn sie NICHT zu McDonald’s fahren – zahlt aber nicht; „Ich kann echt nicht mehr darauf vertrauen, wenn irgendjemand sagt, ich geb dir so und so viel“ (4:03:09) – also „zum Trotz“ doch zu McDonald’s.
+- [Gag] 3:59:43 – „Merkur“: in Deutschland Spielhallen, in Österreich Supermarkt (Rewe-Gruppe) – „Ah, Missverständnis!“ / „Ich frage nur für einen Freund.“
+- [Fakt] 4:01:07 – Adam über Fast Food: „ich mag es schon, aber ich versuche es privat sehr, sehr häufig zu meiden. Und ich schaffe es nicht.“
+- [Gag] 4:01:23 – „Wir sind im Full-HD-Stream und wir fahren im Kreis.“ / „Nächste Runde geht rückwärts.“
+- [Gag] 4:03:56 – „Ich glaube, wir hören zu viel auf den Chat.“ – Chat: „Adam verschwendet unsere Steuergelder und fährt sinnlos durch Graz.“
+- [Fakt] 4:04:09 – „Das Stream ist offiziell schon 22 Uhr beendet. Das ist jetzt eh alles nur Bonus.“
+- [Person] 4:04:16 – Malte: „Ich spende 5 Euro, wenn ihr im Kreis fahrt.“ – „Dann haben wir schon 10.000 Euro.“; McDrive-Mitarbeiter hat sie „10 Mal vorbeifahren“ sehen.
+- [Gag] 4:04:29 – „Ich lade alle ein … von Chris & Co.“ (Spendengeld); McDrive-Bestellung: Doppelcheeseburger, große Pommes, Gutschein für 20 Nuggets? – „Ich komme aus Wien.“ – „Bitte?“
+- [Idee] Fake-Werbespot „Stream It Up – nur 5.900 Euro, auch auf Raten“ als Radio-/Durchsage im Spiel.
+- [Idee] Gegenläufige Spende („5 Euro, wenn ihr NICHT hinfahrt“), die nie bezahlt wird – Chat-Mechanik „Spendenversprechen-Betrüger“.
+
+### Teil 12 (ca. 4:04:50 – 4:25:04)
+- [Gag] 4:04:55 – McDrive: „Wer muss schauen? Sie müssen schauen oder ich muss schauen?“ / „15? 15 Gigabyte? 15 Nuggets?“ – 20er Nuggets mit allen drei Saucen; „Wir streamen in Full HD, soll ich noch sagen.“ – „Bitte?“; „ein O-Saft … Orangensaft“, Eistee, Cola.
+- [Fakt] 4:06:27 – Rechnung verlangt; „Ich kriege die Umsatzsteuer eh nicht wieder. Ich muss den Steuerberater fragen“; Chat: „Adam soll Payback-Punkte sammeln.“
+- [Gag] 4:06:53 – JFD: „Hol dir eine Capri-Sonne, sonst schaut JFD niemals wieder zu“ – „McDonald’s Österreich hat doch keine Capri-Sonne.“ – „JFD, ich danke dir für deine Treue.“ Chat: „15 GB Nuggets“ (4:07:07).
+- [Person] 4:07:14 – Malte schickt 5 € per Streamtip fürs Im-Kreis-Fahren: „Wenn du nächste Woche juristischen Rat brauchst, sag Bescheid, München ist um die Ecke.“ – Adam verwechselt: „unser Augsburg-Guide … nein, er war in Bamberg“. 4:08:52: Malte kommt evtl. mit Trachten-Set und Lederhosen nach München.
+- [Gag] 4:07:33 – Chat: „Adam benimmt sich wie ein Bauer heute.“ – „Hey, da Schaf!“ / „ist das ein Kompliment?“
+- [Fakt] 4:07:44 – Chat-Steuerhinweis: Mitnehmen vs. vor Ort 7 % / 19 % – in Österreich unbekannt.
+- [Gag] 4:08:11 – Am Ausgabefenster: „Full HD. Full HD.“ – „Ich hoffe, ich hab’s mit drauf, illegalerweise.“ / „Dies geht raus an den Straßenbahnfahrer.“
+- [Fakt] 4:09:09 – München: Kameramänner dort immer teuer, in Menschenmengen ist Selfiestick „sogar einfacher“; Chat: Selfiestick „okay, aber mit Kameramann deutlich angenehmer“ – Adam: lieber nicht „400 Euro in den Sand hauen für einen Kameramann, der die Kamera runterfallen lässt“ (4:12:04).
+- [Gag] 4:09:26 – „Wie ist es hinten auf den billigen Plätzen?“ / Klapptisch: „Sind wir hier im Railjet?“ – ÖBB-Railjet mit „erster, erster Klasse“ (15 € Aufpreis, Schreibtisch, Zeitung, Getränk) – „Wieso hat sie einen Tisch und ich nicht? Ich hab nur einen Airbag.“
+- [Gag] 4:10:28 – „Willkommen im wirklich offiziellen Bonusteil.“
+- [Fakt] 4:11:13 – Chat-Wunsch nach einem gemeinsamen Bild mit einem bekannten YouTuber [kein Gag – reale Person]; Frage, ob man bei Twitch gebannt wird, wenn man das McDonald’s-Logo in die Kamera hält.
+- [Gag] 4:11:52 – „Social Eating.“
+- [Gag] 4:12:20 – „Das Taxi haben wir auf Zeit gebucht, wir zahlen pro Minute 35 Cent, das heißt, wir haben alle Zeit der Welt“ (Taxifahrer-Gag um Georg).
+- [Fakt] 4:12:32 – Chris 2 € „für die österreichische Umsatzsteuer“: EU-Vorsteuererstattungsantrag erst ab 50 €; „Der Nightbot ist kurz“ (Nightbot aktiv).
+- [Gag] 4:12:53 – „Tretet ein in die Shake-Community“ – „Shake, shake, shake …“ (Adam improvisiert, „Probleme mit YouTube“).
+- [Fakt] 4:13:21 – Facebook-Stream endet nach ca. vier Stunden – „Facebook ist auch so ein Quatsch-Anbieter.“
+- [Gag] 4:13:40 – Nuggets an Chatter „verteilt“: „Der hier ist für NFS0007“ – „Dann teile ich jetzt das Essen auf Twitch und auf YouTube.“ / „Es regnet, regnet, regnet die ganze Zeit.“
+- [Fakt] 4:14:36 – Shakegirl: „Nuggets sind meine einzige Gefahrenzone“; Georg isst den veganen Veggie-Burger; Adam: in Deutschland dauert der Veggie-Burger immer lange, „und ich steige ja normalerweise immer um und habe dann nur sieben Minuten“ (Bahn-Umstieg); in Österreich Bestellautomaten, alles frisch; „Ich fühle mich nachher wieder so scheiße, weil ich so gesündigt habe“, Kompromiss Veggie-Burger.
+- [Gag] 4:15:43 – „Hier möchte jemand dem Taxifahrer auf Twitch folgen.“ – „Wie asozial, dass die wirklich denken, du wärst einfach nur ein Taxifahrer. Du hast den ganzen Stream von vorne bis hinten bereichert.“ / Rebecca: „Du bist kein Taxifahrer, du bist Schirmreparateur.“ (4:16:37)
+- [Gag] 4:16:54 – „Es gibt doch nichts Schöneres als ein angesabbertes Nugget von einem Livestream aus Deutschland.“
+- [Gag] 4:17:33 – Zuschauerfrage an Georg: „Was guckst du gerne auf YouTube?“ – „SkylineTV.“ – „Georg, ich bin ein Fanboy.“ / Smash: „Endlich normale Leute.“
+- [Gag] 4:18:13 – JFD: „Kannst du eine Currysoße besorgen, dann vergesse ich den Vorfall mit der Capri-Sonne.“
+- [Gag] 4:18:44 – Wiener Würstelstand: „Eitrige“ (Käsekrainer) „mit einem Buckel und einem 16er-Blech“ (Brotende + Ottakringer-Dose aus dem 16. Bezirk); „Putzenhubel“-Frage.
+- [Fakt] 4:19:15 – „Das ist keiner der Trolle. Das ist einer von meinen Zuschauern, der immer da ist.“ (Georg)
+- [Gag] 4:20:00 – „Wie alt ist der Taxifahrer?“ – „Älter als 18 und bei meinen Eltern.“ – „Er heißt trotzdem Taxifahrer“, „ist wohl ein Running Gag geworden“ (4:20:28).
+- [Fakt] 4:20:40 – Fazit: Shakegirl „hätte mir mehr Eskalation vorgestellt“; bei gutem Wetter mehr Eskalation, „du hast ja keine Leute hier im Regen“; Shakegirl will wiederkommen; Adam: „Nimm mich als Beispiel“ – „Geh einfach nochmal zur Polizei.“ / „Eskalieren wir dann zu dritt mit dem Anwalt, mit Malte“ (München).
+- [Mechanik] 4:22:03 – Abspann-Dank: Christine (Chatmoderation YouTube und Twitch), CF im Sprachstudio („der das alles hervorragend zusammengefasst hat“ – „auch er kassiert ein Nugget“), Georg, Shakegirl; „Wir sehen uns nächste Woche Donnerstag wieder live von 18 bis 22 Uhr in München. Dann hoffentlich mit wesentlich mehr Wetter.“
+- [Gag] 4:23:14 – After-Stream-Ritual erklärt: „Jetzt wäre so ein Moment, wo ich sage: huiuiui, dieser Regen hat mich echt gekillt … ich würde mich jetzt ungefähr zehn Minuten noch über das Wetter ärgern“, „aber ich glaube, das Beste daraus gemacht“.
+- [Gag] 4:24:18 – Verabschiedung: „Macht’s gut, habt euch lieb und so weiter, wir bleiben in Kontakt, tschüss liebe Betrüger und bis bald“ – danach „Eskalation. Es ist halb elf.“
+- [Idee] „Taxifahrer“-NPC mit Minutentarif 35 Cent, der in Wahrheit ein treuer Fan ist; Durchsage „Endlich normale Leute“.
+- [Idee] Abschluss-Durchsage „Nächste Woche hoffentlich mit wesentlich mehr Wetter“ (Versprecher als Catchphrase).
+
+### Gesamtbild / Unterschiede zu Paket 48
+- [Fakt] Gleicher Stream (14.09.2017, Graz) wie Paket 48, hier aus Adams Selfiestick-Perspektive; Ton und Chat-Reaktionen sind weitgehend identisch, Adams Kamera zeigt aber zusätzlich den Alleingang zum Fleischautomaten (2:08–2:14), seine Rückkehr aus den „Katakomben“ der Bar und Shakegirls Übernahme seines Streams (2:29).
+- [Fakt] Neue oder hier besonders deutliche Insider: Katzen-/Hunde-TV als geplante Schwesterrubrik zu BrunnenTV (hohe, feminine Stimme), Würstchen-TV, Automaten-TV, „Bucht Georg“ (Schirmreparateur), Straßenbahnfahrer mit „Drehgenehmigung“, „Stream It Up“-Fake-Werbung (5.900 €), MC-Adam-Kappe im Gepäck, „Top 2, 1, 1“-Klingelschild, Toffifee-Blindtest DE vs. AT, Herkunft des gedehnten „Schöööön“ (weil es jemand „ganz schön“ fand), Versprechen „nie vor 22 Uhr Schluss“, Selbstverpflichtung, jede Spende vorzulesen, Spenden-Untergrenze „Nutzwert 3 Euro“, Wetterdienst-Testreihe (Kachelmann „NIX“), Telegram-Gruppe der Community.
+- [Fakt] Städteauktion-Finale: München (Oktoberfest) gewinnt vor Potsdam und Emskirchen; große Spender des Abends: Rainer Winkel (Emskirchen, München), Meister Proper (München, 80 €), Knecht Ruprecht (77,77 €).
+
+FERTIG: 1 Videos gelesen

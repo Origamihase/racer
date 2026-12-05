@@ -1,4 +1,4 @@
-# Baut archiv.json für die Archivseite aus allen Quellen: YouTube, Wiki, Presse, Podcast, Nachrufe, Twitch
+# Baut archiv.json für die Archivseite aus allen Quellen: YouTube, Wiki, Presse, Podcast, Nachrufe, Twitch, BrunnenTV-Kanal
 import json,re,glob,os,urllib.parse
 A='/mnt/project-files/wissensarchiv'
 OUT=os.environ.get('OUT','/tmp/claude-0/stv/site/archiv.json')
@@ -37,7 +37,7 @@ def parse_md(files,art,keyf,urlf,datef):
             m=re.match(r'^- \[([^\]]+)\]\s*(.*)',line)
             if m:
                 rest=m.group(2).strip(); t=''
-                if art in ('podcast','nachruf','twitch'):
+                if art in ('podcast','nachruf','twitch','brunnentv'):
                     ts=re.match(r'^(?:ca\.\s*)?(\d+(?::\d\d){1,2})(?:\s*(?:[–-]|bis)\s*\d+(?::\d\d){1,2})?\s*[–—:-]\s*',rest)
                     if ts: t=ts.group(1); rest=rest[ts.end():]
                 E.append([tags.index(tagof(m.group(1).strip())),cur,t,rest.replace('[kein Gag]','').strip(),1 if '[kein Gag]' in rest or 'kein Gag' in m.group(1) else 0])
@@ -53,6 +53,7 @@ parse_md([f for f in nf if os.path.exists(f)],'nachruf',lambda t,n:'n:%d'%n,lamb
 def tdate(t):
     m=re.search(r', (\d{4}-\d\d-\d\d),',t); return m.group(1) if m else ''
 parse_md(sorted(glob.glob(A+'/twitch/befunde/paket-*.md')),'twitch',lambda t,n:'t:%d'%n,lambda t:'',tdate)
+parse_md(sorted(glob.glob(A+'/brunnentv/befunde*.md')),'brunnentv',lambda t,n:'b:%d'%n,lambda t:'',tdate)
 # leere Quellen (z. B. Spam-Überschriften ohne Einträge) entfernen
 used={e[1] for e in E}; V={k:v for k,v in V.items() if k in used or v[2] in ('video','live','short')}
 json.dump({'tags':tags,'v':V,'e':E},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
