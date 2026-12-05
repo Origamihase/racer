@@ -146,6 +146,8 @@ export function createCityKit(F, { bend = null } = {}) {
     release,
     /** Wasser der Brunnen bewegen: t = Zeit in Sekunden, rain = Regen 0 … 1. */
     setWater: (t, rain) => core.setWater(t, rain),
+    /** Wasserspiel der Brunnen (BrunnenTV Spezial): k = Stärke 0 … 1, t = Zeit der Show. */
+    setShow: (k, t) => core.setShow(k, t),
 
     /** Wahrzeichen eines Orts: [{ name, slot, far, title }] (siehe landmarks.js). */
     landmarkFor,

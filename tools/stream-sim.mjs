@@ -56,7 +56,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   let ids = 0;
   const requests = [];
   const ui = loose({
-    chat: (m) => log.chat.push({ t: game.t, name: m.name, text: m.text, bot: m.bot || null, gag: !!m.gag, at: state() }),
+    chat: (m) => log.chat.push({ t: game.t, name: m.name, text: m.text, bot: m.bot || null, gag: !!m.gag, badge: m.badge || null, at: state() }),
     toast: (text, kind, key) => log.toast.push({ t: game.t, text, kind, key, at: state() }),
     nomi: (text) => log.speak.push({ t: game.t, who: 'nomi', text, at: state() }),
     naviDurchsage: (text) => log.speak.push({ t: game.t, who: 'navi', text, label: 'Navi-Durchsage', at: state() }),
@@ -64,7 +64,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     studioDurchsage: (text) => log.speak.push({ t: game.t, who: 'studio', text, label: 'Sprachstudio-Durchsage', at: state() }),
     megafon: (text, dur, buyer, label) => log.speak.push({ t: game.t, who: 'megafon', text, label: label || 'Megafon-Wunsch von ' + buyer, at: state() }),
     durchsage: (voice, text) => log.speak.push({ t: game.t, who: 'durchsage', text, voice, at: state() }),
-    brunnenTV: (n, name, rubrik) => log.tv.push({ t: game.t, n, name, rubrik: rubrik || '' }),
+    brunnenTV: (n, name, rubrik, logo) => log.tv.push({ t: game.t, n, name, rubrik: rubrik || '', logo: logo || '' }),
     brunnenAntwort: (text, dur, label) => (log.speak.push({ t: game.t, who: 'quelle', text, label, at: state() }), { text }),
     funkloch: (on) => log.funk.push({ t: game.t, on, at: state() }),
   });

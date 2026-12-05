@@ -707,7 +707,9 @@ function stream(driver, hours, seed, firstRound = false) {
       // jede Folge läuft ganz (überspringen lässt sie sich nicht) und hat ihren Ruf genau einmal, zu seiner Zeit
       const said = calls.filter((c) => c.t >= tvT0 && c.t <= game.t);
       ok(said.length === 1 && said.every((c) => c.text === SCHOENER_BRUNNEN.say), `Folge von ${dur.toFixed(1)} s: ${said.length}× „Schöner Brunnen!“`);
-      ok(Math.abs(dur - TV.end) < 2.5 * DT, `Folge von ${dur.toFixed(2)} s statt ${TV.end} s`);
+      // (im Staffelfinale am Schönen Brunnen steht die Zeit der Folge still, solange Herr Schönnbrun erzählt: fin.x)
+      const soll = TV.end + (tvBefore.fin && tvBefore.fin.x ? tvBefore.fin.x : 0);
+      ok(Math.abs(dur - soll) < 2.5 * DT, `Folge von ${dur.toFixed(2)} s statt ${soll.toFixed(2)} s`);
       if (said.length) m.calls++;
     }
     const sBefore = trip.s;

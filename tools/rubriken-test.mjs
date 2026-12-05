@@ -117,7 +117,8 @@ function episodes(sim, n, secs = 2400) {
       const call = says.filter((x) => x.text === SCHOENER_BRUNNEN.say);
       ok(call.length === 1 && Math.abs(at(call[0]) - TV.call) < 0.6, `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: Ruf „Schöner Brunnen!“ ${call.length}×`);
       const tvRow = log.tv.find((x) => x.n && Math.abs(x.t - e.t0 - TV.card) < 0.6);
-      ok(tvRow && tvRow.rubrik === (e.rubrik ? `${e.rubrik.icon} ${e.rubrik.name}` : ''), `Seed ${seed}: Bauchbinde ohne Rubrik ${JSON.stringify(tvRow)}`);
+      // (ohne Rubrik steht dort nichts oder eine Spezialfolge, Fanclub-Folge, Sprachversion: spezialfolgen-test)
+      ok(tvRow && (e.rubrik ? tvRow.rubrik === `${e.rubrik.icon} ${e.rubrik.name}` : !RUBRIKEN.some((r) => tvRow.rubrik.includes(r.name))), `Seed ${seed}: Bauchbinde ohne Rubrik ${JSON.stringify(tvRow)}`);
       if (e.rubrik === WUNSCHBRUNNEN) continue;
       if (e.rubrik !== INTERVIEW) {
         ok(!log.speak.some((x) => inside(x.t) && x.who === 'quelle'), `Seed ${seed}: Brunnen antwortet ohne Interview`);

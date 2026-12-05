@@ -11,6 +11,7 @@ import { stopRun } from './stop.js';
 import { standSeen } from '../world/xxl/popstand.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { m } from './context.js';
+import { spezialFx, spezialFxStop } from './spezial-fx.js';
 import { ERZAEHLUNG } from '../game/finale.js';
 
 // Staffelfinale (finale.js): die Abschnitte der Folge – und dazu die Einstellungen der Erzählung
@@ -134,6 +135,7 @@ export function tvHorn() {
 
 export function tvStop() {
   tvRun.on = false;
+  spezialFxStop();
   bogenWeg();
   if (tvRun.walte) tvRun.walte.visible = false;
   tvRun.walte = null;
@@ -220,6 +222,8 @@ export function tvPlace(dt) {
   }
   // Walte im Bild der Brunnen-Kamera (nicht im Abblenden): Wer ihn jetzt entdeckt und hupt, hat ihn gefunden (tvHorn)
   r.walteView = !!(r.walte && shot === 'brunnen' && fade < 0.5 && standSeen(r.walte, [{ cam: m.camera, far: 60 }]));
+  // Spezialfolgen: Wasserspiel und Stickstoffnebel (spezial-fx.js)
+  spezialFx(r, t);
   // das Megafon vom Beifahrersitz ist in seiner Hand
   m.tesla.seatMegaphone(!m.tesla.adam.megaphoneShown);
   // das Standbild fürs Album: in der Brunnen-Kamera mit dem Megafon am Fenster

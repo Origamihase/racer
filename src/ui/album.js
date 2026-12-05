@@ -4,6 +4,7 @@
 // im zweiten Reiter, die Orte, deren Brunnen noch fehlt. Die große Karte zeigt dieselbe Sammlung als Abzeichen
 // (albumBadges, Ringe an Orten mit Folge). Daten: src/game/album.js, Bilder: src/save.js loadPictures. Im dritten Reiter
 // das Kaugummi-Heft: was Mini Adam an den Kaugummiautomaten gezogen hat (game/kaugummi.js, save.kaugummi).
+import { cleanFanclub, FANCLUB } from '../game/spezialfolgen.js';
 import { albumOf, albumCounts, missingPlaces, missingLine, episodeTitle, fmtStreamDate, placeOf, episodesByPlace, suche } from '../game/album.js';
 import { BRUNNEN_DEBATTE, SCHOENNBRUN } from '../data.js';
 import { schoennbrunBadge } from './schoennbrun.js';
@@ -57,6 +58,9 @@ export function renderAlbum(s, d) {
   chip('📺', folgen(c.episodes));
   chip('⛲', `${fmtNum(c.fountains)} von ${fmtNum(c.total)} Brunnen`);
   chip('🔎', missingLine(c.missing), 'miss');
+  // der 1. FC Brunnen-Fanclub (game/spezialfolgen.js), sobald es ihn gibt
+  const fc = cleanFanclub(d.save.fanclub);
+  if (fc.m > 0) chip(FANCLUB.icon, `${FANCLUB.name}: ${fc.m === 1 ? 'ein Mitglied' : fmtNum(fc.m) + ' Mitglieder'} · seit Folge ${fmtNum(fc.seit)}`, 'fanclub');
   sucheBox(card, album, d.save);
   const tabs = el('div', 'seg album-tabs', card);
   for (const [k, label] of [['folgen', '📺 Folgen'], ['fehlen', '🔎 Fehlen noch'], ['kaugummi', '🍬 Kaugummi-Heft']]) {
