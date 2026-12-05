@@ -7,6 +7,7 @@
 //   im Spiel nur auf der Autobahn ohne Ausfahrt in der Nähe (eine Stunde Fahrt mit wechselnden Lkw vor dem Wagen).
 // - Die Durchsage „Die linke Fahrspur ist wieder gesperrt“ gibt es nicht mehr.
 //   node tools/verkehr-test.mjs
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { LIGHTS } from '../src/models/vehicles.js';
 import { BRAKE, brakeLight, ELEPHANTS, elephantPair } from '../src/world/traffic.js';
 import { PerspectiveCamera } from 'three';
@@ -113,6 +114,7 @@ ok(ELEFANT.room >= 1000, 'Elefantenrennen: bestellt, obwohl gleich eine Ausfahrt
   const orders = [];
   const T = { cars: [], update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0, elefantenrennen: (s) => orders.push({ s, ab: trip.section.kind === 'ab' }) };
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose(T), scenery: loose({ request: () => 1, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(), sky: loose(), rain: loose(), windshield: loose({ firmware: 0, manual: () => 'wipe' }),
     cockpit: loose({ nomi: loose() }), audio: loose(), speech: loose({ say: (t, v, o) => (o && o.onStart && o.onStart(2.5), 2.5), busy: false, queue: NONE, current: null }),

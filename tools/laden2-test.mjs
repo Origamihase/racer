@@ -5,6 +5,7 @@
 //    auf dem Handy heißt der Knopf „Jetzt laden“), von selbst beginnt nichts; L startet den Ladestopp sofort (im Stand)
 //    oder nach einem sanften Halt (kriechend). Dasselbe neben der Bucht eines Ladeparks. Anderswo plant L wie bisher den
 //    nächsten Stopp, und an der geplanten Säule beginnt er nach POST_ZONE.still von selbst.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { Trip, J } from '../src/game/trip.js';
 import { findPlace } from '../src/map/graph.js';
@@ -53,6 +54,7 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
   const dropped = [];
   let ids = 0;
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(), sky: loose(), rain: loose(), windshield: loose({ firmware: 0, manual: () => 'wipe' }),

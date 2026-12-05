@@ -8,6 +8,7 @@
 // - Das Staffelfinale am Schönen Brunnen: alle Sätze der Erzählung der Reihe nach (aus dem Video), der Chat sagt ja,
 //   danach der Ruf, das Lachen und OMIs Satz; die sichtbare Zeit steht während der Erzählung still und läuft danach
 //   weiter; das Album merkt sich den Fund (Staffel 2), die nächste Folge in Nürnberg ist kein Finale mehr.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { STICKSTOFF } from '../src/game/spezialfolgen.js';
 import { EROEFFNUNG } from '../src/game/eroeffnung.js';
 import { ZUSTAND } from '../src/game/wertung.js';
@@ -96,6 +97,7 @@ function stream(seed, zustand, save = { upgrades: {}, best: {} }) {
   let game = null;
   const at = () => +game.brunnenT().toFixed(3);
   game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => 1, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(),

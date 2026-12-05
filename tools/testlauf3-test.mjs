@@ -21,6 +21,7 @@
 //    Desktop, Handy und Tablet, nie in der freien Sicht, nie auf dem eigenen Wagen, dem Chat, den Touch-Knöpfen oder
 //    dem Blitzerfoto; es zeigt Ausschnitte des Mittelbildschirms (dieselben Zahlen), der dafür weiterzeichnet, ohne
 //    hochzuladen – und es ist nur in der Drohnenansicht während der Fahrt an, im Cockpit nie.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as G from '../src/map/graph.js';
@@ -248,6 +249,7 @@ function newGame(seed, { ui = {}, world = {} } = {}) {
   const said = [];
   let ids = 0;
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => ++ids, landmarkSpot: (x) => x, placed: () => null }),
     road: loose(), sky: loose(), rain: loose(), fx: loose(), audio: loose(),
