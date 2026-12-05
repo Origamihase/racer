@@ -242,6 +242,29 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .brunnentv-place { font-size: 14px; font-weight: 700; line-height: 1.3; color: #dff3ff; }
 .brunnentv-rubrik { font-size: 12px; font-weight: 800; line-height: 1.3; color: var(--gold); white-space: nowrap; }
 .brunnentv-rubrik:empty { display: none; }
+/* Herr Schönnbruns Wertung (ui.js wertung, game/wertung.js): am rechten Rand unter dem Chat, nur solange die Folge
+   läuft (der Wagen steht) – die Bildmitte mit dem Brunnen bleibt frei. Zeile für Zeile, zuletzt Note und Stufe. */
+.wertung { position: absolute; right: 14px; top: calc(max(98px, 23vh) + 10px); width: min(272px, 34vw); z-index: 3; padding: 8px 10px 9px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(10, 40, 80, 0.9), rgba(6, 22, 46, 0.9)); border: 2px solid rgba(190, 236, 255, 0.8); box-shadow: 0 4px 18px rgba(0, 20, 60, 0.45);
+  font-size: 13px; line-height: 1.25; color: #e8f6ff; animation: wertungin 0.45s cubic-bezier(.2,1.3,.4,1); }
+.wertung-head { font-weight: 900; font-size: 14px; letter-spacing: 0.01em; color: #fff; margin-bottom: 4px; white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 40, 80, 0.6); }
+.wertung-rows { display: grid; gap: 2px; }
+.wertung-row { display: grid; grid-template-columns: 20px auto 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: baseline; opacity: 0; animation: wertungin 0.35s ease-out forwards; }
+.wertung-icon { grid-row: 1 / span 2; text-align: center; }
+.wertung-name { font-weight: 700; color: #bfe3ff; white-space: nowrap; }
+.wertung-wert { text-align: right; font-weight: 700; min-width: 0; }
+.wertung-bar { grid-column: 2 / span 2; height: 4px; margin: 1px 0 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.wertung-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #5fc8ff, #9cf0ff); }
+.wertung-row.bogen .wertung-wert { background: linear-gradient(90deg, #ff5a5a, #ffb347, #ffe66a, #6fe08a, #5fb8ff, #a98bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wertung-fazit { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(190, 236, 255, 0.35); display: flex; flex-direction: column; align-items: flex-start; opacity: 0; animation: wertungin 0.45s cubic-bezier(.2,1.4,.4,1) forwards; }
+.wertung-note { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.wertung-titel { font-size: 17px; font-weight: 900; color: #fff; text-wrap: balance; }
+.wertung-fazit.vip .wertung-titel { color: var(--gold); text-shadow: 0 0 12px rgba(255, 210, 90, 0.6); }
+@keyframes wertungin { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px), (max-height: 500px) { .wertung { width: min(220px, 44vw); font-size: 11.5px; padding: 6px 8px; } .wertung-head { font-size: 12px; white-space: normal; } .wertung-titel { font-size: 14px; } }
+/* hochkant (Handy) stehen unter dem Chat schon die Ansagen der Navi-Zeile: Die Karte rückt an den unteren rechten Rand
+   über die BrunnenTV-Bauchbinde, der Brunnen selbst bleibt in der Bildmitte frei */
+@media (max-width: 760px) and (orientation: portrait) { .wertung { top: auto; bottom: 78px; } }
 .bottom-strip:has(> .sub-bar:not(.hidden)) > .brunnentv { display: none; }
 /* in der Folge am Brunnen (ui.js: Streifen .tv) steht der Wagen, und fast immer spricht jemand – das Navi, Mini Adam
    durchs Megafon, OMI: Dort wartet die Bauchbinde nicht, sie steht über dem Untertitel, in jedem Format am Rand */

@@ -358,6 +358,7 @@ const uiFacade = {
   photo: (kmh, clock, limit) => requestPhoto({ kmh, clock, limit }),
   brunnenTV: (n, name, rubrik) => ui.brunnenTV(n, name, rubrik),
   brunnenAntwort: (t, d, l) => ui.brunnenAntwort(t, d, l),
+  wertung: (w, t) => ui.wertung(w, t),
 };
 
 // Das Spiel bietet auf echte Orte und braucht dafür die Fahrt der Welt (jedes Gebot setzt ihr Ziel), den Halt am

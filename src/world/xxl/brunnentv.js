@@ -10,23 +10,25 @@
 import { STILL_LOW } from '../kit/layout.js';
 
 /**
- * card: Bauchbinde „BrunnenTV · Folge N“ und Jingle · line: Mini Adam grüßt durchs Megafon · chat: der Chat jubelt ·
+ * card: Bauchbinde „BrunnenTV · Folge N“ und Jingle · line: Mini Adam eröffnet durchs Megafon („Willkommen bei
+ * BrunnenTV!“, dann meist „Was ist das für ein Brunnen?“ oder sein Gruß an diesen Brunnen) · chat: der Chat jubelt ·
  * call: Mini Adams Ruf „Schöner Brunnen!“ – in jeder Folge, in der Einstellung „Brunnen“, solange das Megafon oben
- * ist · nomi: OMI sagt etwas zum Brunnen · end: die Folge ist vorbei (der Wagen darf weiter; das erste Gebot der
- * nächsten Runde kommt frühestens pause Sekunden später; 12 s, seit sie sich nicht mehr überspringen lässt: die
- * Einstellung „Brunnen“ bleibt nach dem Ruf länger stehen).
+ * ist · karte: die Karte seiner Wertung am Rand (game/wertung.js), Zeile für Zeile · fazit: Herr Schönnbruns Fazit
+ * durchs Megafon, dazu Note und Stufe auf der Karte · nomi: OMI
+ * sagt etwas zum Brunnen · end: die Folge ist vorbei (der Wagen darf weiter; das erste Gebot der nächsten Runde kommt
+ * frühestens pause Sekunden später). Seit der festen Eröffnung und der Wertung (05.12.2026) dauert sie 16 s statt 12.
  * window: Fenster herunter [von, bis] und wieder hoch · lift: Megafon an den Mund und wieder hinunter (ab show ist es
  * in der Hand zu sehen, darunter liegt die Hand unter der Gürtellinie) · look: Kopf zum Fenster · cams: Schnitte auf
  * die Kameras „Fenster“ und „Brunnen“ · back: zurück zur Kamera des Spielers · fade: Abblenden, wo die Kamera ins
  * Cockpit springt.
  */
 export const TV = {
-  card: 1.0, line: 2.3, chat: 2.6, call: 6.0, nomi: 10.0, end: 12.0, pause: 1.5,
-  window: { down: [0.4, 1.4], up: [10.6, 11.6] },
-  lift: { up: [1.2, 2.0], down: [10.2, 10.8], show: 0.4 },
-  look: { on: [1.0, 1.6], off: [10.2, 11.0] },
-  cams: { fenster: 2.2, brunnen: 5.6, mitte: 8.4 },
-  back: [11.2, 12.0],
+  card: 1.0, line: 2.0, chat: 2.6, call: 8.0, karte: 9.0, fazit: 10.4, nomi: 14.0, end: 16.0, pause: 1.5,
+  window: { down: [0.4, 1.4], up: [14.6, 15.6] },
+  lift: { up: [1.2, 2.0], down: [14.2, 14.8], show: 0.4 },
+  look: { on: [1.0, 1.6], off: [14.2, 15.0] },
+  cams: { fenster: 1.8, brunnen: 7.6, mitte: 10.2 },
+  back: [15.2, 16.0],
   fade: 0.25,
 };
 

@@ -9,6 +9,7 @@ import { clamp, smoothstep } from '../util.js';
 import { storeSave } from '../save.js';
 import { stopRun } from './stop.js';
 import { standSeen } from '../world/xxl/popstand.js';
+import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { m } from './context.js';
 
 // --- BrunnenTV am Navi-Ziel (world/xxl/brunnentv.js TV, Game.startBrunnenTV) ----------------------------------------
@@ -85,6 +86,24 @@ export function tvBegin(e) {
   // Wo ist Walte? (memes.js folgeStart): Heute steht er halb hinter dem Brunnen (city.js group.walte)
   r.walte = (e.walte && e.town && e.town.group && e.town.group.walte) || null;
   if (r.walte) r.walte.visible = true;
+  // Zeigt die Wertung einen Regenbogen (game/wertung.js), steht er im Sprühnebel über dem Becken (regenbogen.js)
+  const w = m.game.tv && m.game.tv.wertung;
+  bogenWeg();
+  if (w && w.regenbogen) {
+    r.bogen = makeRegenbogen(w.spritz);
+    r.bogen.position.set(q.world.x, q.world.y + (fi && fi.water > 0 ? fi.water : 0.5), q.world.z);
+    r.bogen.userData.set(0);
+    m.scene.add(r.bogen);
+  }
+}
+
+/** Der Regenbogen der Folge verschwindet (Ende der Folge, neue Folge). */
+function bogenWeg() {
+  const b = tvRun.bogen;
+  if (!b) return;
+  b.removeFromParent();
+  b.userData.dispose();
+  tvRun.bogen = null;
 }
 
 /** Nach game.update: Ist die Folge vorbei (ihr Fahrplan zu Ende), übernimmt der Spieler, wo er steht. */
@@ -107,6 +126,7 @@ export function tvHorn() {
 
 export function tvStop() {
   tvRun.on = false;
+  bogenWeg();
   if (tvRun.walte) tvRun.walte.visible = false;
   tvRun.walte = null;
   tvRun.walteView = false;
@@ -176,6 +196,11 @@ export function tvPlace(dt) {
   }
   m.fxState.fade = clamp(fade, 0, 1);
   r.inside = inside;
+  // der Regenbogen: zur Kamera gedreht (nur um die Senkrechte), blendet nach der Bauchbinde ein und zum Schluss aus
+  if (r.bogen) {
+    r.bogen.rotation.set(0, Math.atan2(m.camera.position.x - r.bogen.position.x, m.camera.position.z - r.bogen.position.z), 0);
+    r.bogen.userData.set(0.78 * smoothstep(TV.card, TV.card + 1.5, t) * (1 - smoothstep(TV.back[0] - 0.6, TV.back[0], t)));
+  }
   // Walte im Bild der Brunnen-Kamera (nicht im Abblenden): Wer ihn jetzt entdeckt und hupt, hat ihn gefunden (tvHorn)
   r.walteView = !!(r.walte && shot === 'brunnen' && fade < 0.5 && standSeen(r.walte, [{ cam: m.camera, far: 60 }]));
   // das Megafon vom Beifahrersitz ist in seiner Hand
