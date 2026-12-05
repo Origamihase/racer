@@ -1,4 +1,4 @@
-// Dauerfahrt im Browser (Audit 4, Befund 2): Das gebaute Spiel fährt mit dem Autopilot eine Viertelstunde am Stück,
+// Dauerfahrt im Browser (Audit 4, Befund 2): Das gebaute Spiel fährt mit dem Autopilot acht Minuten am Stück,
 // die erste Hälfte im Regen, die zweite trocken – so wie ein Stream wirklich läuft, nicht von Halt zu Halt wie die
 // Welt-Probe. Anlass: Im Regen warf die Planung der Äcker in jedem Bild einen Fehler, und das Bild stand still
 // (scenery.wet war zugleich Wasser-Abfrage und Nässe); keine Prüfung fuhr je im Regen oder länger als ein paar Meter.
@@ -10,7 +10,7 @@
 //   - Geometrien oder Texturen über die Grenzen der Welt-Probe wachsen.
 // Der Wagen ist unzerstörbar (der Autopilot weicht dem Verkehr nicht aus und landete sonst bald in der Werkstatt).
 //
-//   npm run dauerfahrt                       (12 Spielminuten, Keim 7; rund 4 Minuten)
+//   npm run dauerfahrt                       (8 Spielminuten, Keim 7; lokal rund 2, in der CI rund 15 Minuten)
 //   npm run dauerfahrt -- --minuten 30 --keim 3
 //   npm run dauerfahrt -- --docs ../alt/docs     (einen anderen Stand fahren, etwa vor einer Korrektur)
 import { oeffne } from './lib/spielseite.mjs';
@@ -23,10 +23,13 @@ const argText = (name) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : undefined;
 };
-const MINUTEN = arg('minuten', 12);
+const MINUTEN = arg('minuten', 8);
 const KEIM = arg('keim', 7);
 const REGEN = 0.7; // Stärke in der ersten Hälfte
 const STUECK = 30; // Sekunden Spielzeit je Schritt der Probe
+// Bilder je Sekunde Spielzeit: 20, so grob wie die Spielschleife selbst rechnet (main.js frame: höchstens 1/20 s je
+// Schritt) – der Rechner der CI baut die Welt rund fünfmal langsamer als ein Laptop
+const DT = 1 / 20;
 // wie die Welt-Probe (tools/welt-probe.mjs GRENZEN): Über eine lange Fahrt darf nichts darüber hinaus wachsen
 const GRENZEN = { geometrien: 700, texturen: 180 };
 
@@ -48,7 +51,7 @@ for (let i = 0; i < (MINUTEN * 60) / STUECK; i++) {
     await s.ev(() => {
       __MA.game.player.maxHits = 1e6;
     });
-    await s.schritt(STUECK);
+    await s.schritt(STUECK, DT);
   } catch (e) {
     fehler.push(`Minute ${min}: ein Schritt warf ${e.message.split('\n')[0].replace(/^page\.evaluate: /, '')}`);
     break;

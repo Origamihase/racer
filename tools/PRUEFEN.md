@@ -13,7 +13,7 @@ findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. 
 | --- | --- | --- | --- |
 | `npm test` | alle Prüfstände ohne Grafik (`tools/*-test.mjs`), parallel | rund 5 Minuten | Job „Build und Prüfstände“ |
 | `npm run smoke` | das gebaute Spiel startet in Chromium, fährt, pausiert, verliert den Grafik-Kontext | 2 Minuten | Job „Browser-Probe“ |
-| `npm run dauerfahrt` | 12 Spielminuten am Stück mit Autopilot, die Hälfte im Regen: kein Fehler, das Bild steht nie, nichts wächst | rund 4 Minuten | Job „Browser-Probe“ |
+| `npm run dauerfahrt` | 8 Spielminuten am Stück mit Autopilot, die Hälfte im Regen: kein Fehler, das Bild steht nie, nichts wächst | lokal rund 2, in der CI rund 15 Minuten | Job „Dauerfahrt“ |
 | `npm run welt` | die feste Rundfahrt in Chromium, an jedem Halt Prüfungen am Bild der Welt | rund 15 Minuten | Job „Welt-Probe“ |
 | Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
 
