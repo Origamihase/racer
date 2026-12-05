@@ -119,10 +119,11 @@ npm run serve   # startet einen kleinen Webserver auf Port 8080
 npm test        # alle Prüfstände, parallel (npm test -- xxl geld: nur diese)
 npm run lint    # ESLint: unbenutzte Namen, Tippfehler in Namen
 npm run smoke   # Browser-Probe: lädt docs/index.html in Chromium und fährt kurz an
+npm run dauerfahrt # 12 Spielminuten am Stück mit Autopilot, die Hälfte im Regen (rund 4 Minuten)
 npm run welt    # Welt-Probe: feste Rundfahrt in Chromium, prüft das Bild der Welt (rund 15 Minuten)
 ```
 
-Für `npm run smoke` und `npm run welt` braucht es einmal `npx playwright install chromium`.
+Für `npm run smoke`, `npm run dauerfahrt` und `npm run welt` braucht es einmal `npx playwright install chromium`.
 
 Was welche Prüfung abfängt, wie man einen neuen Prüfstand anlegt und wie der Bilderbogen eines Pull Requests zu lesen
 ist, steht in [`tools/PRUEFEN.md`](tools/PRUEFEN.md). Die Regel dazu: **Jeder Fehler, der gefunden wird, bekommt mit

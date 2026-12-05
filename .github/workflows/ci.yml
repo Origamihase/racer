@@ -4,7 +4,8 @@
 #   damit Pull Requests sich nicht mehr gegenseitig in dieser einen großen Datei in die Quere kommen,
 # - ESLint findet nichts (`npm run lint`),
 # - alle Prüfstände (`npm test`) laufen durch,
-# - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`),
+# - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`), danach eine Dauerfahrt
+#   von 12 Spielminuten mit Autopilot, die Hälfte im Regen (`npm run dauerfahrt`),
 # - und als dritter Job: die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und
 #   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
 #   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“);
@@ -78,7 +79,7 @@ jobs:
   browser:
     name: Browser-Probe
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -98,6 +99,10 @@ jobs:
 
       - name: Spiel im Browser anfahren
         run: SMOKE_BILD=browser-probe.png npm run smoke
+
+      # (Audit 4, Befund 2) eine Viertelstunde am Stück mit dem Autopilot, die Hälfte im Regen: Das Bild darf nie stehen
+      - name: Dauerfahrt (12 Spielminuten, Hälfte im Regen)
+        run: npm run dauerfahrt
 
       - name: Bild der Probe
         if: always()

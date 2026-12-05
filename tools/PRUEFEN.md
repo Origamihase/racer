@@ -1,22 +1,23 @@
 # Prüfen: was welchen Fehler abfängt
 
-Drei Audits (22.11., 23.11. und 28.11.2026), die Testfahrten des Eigentümers und die Glitch-Suche vom 29.11.2026 haben
+Vier Audits (22.11., 23.11., 28.11. und 05.12.2026), die Testfahrten des Eigentümers und die Glitch-Suche vom 29.11.2026 haben
 Fehler gefunden, die vorher durch alle Prüfungen liefen. Diese Seite ordnet sie nach Art und sagt, welche Prüfung eine
 solche Art heute von selbst findet – und ehrlich auch, welche nicht.
 
 **Die Regel:** Jeder Fehler, der gefunden wird, bekommt mit seiner Korrektur eine Prüfung, die ihn künftig von selbst
 findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. Geht das nicht, steht hier, warum.
 
-## Die vier Stufen
+## Die fünf Stufen
 
 | Befehl | Was läuft | Dauer | In der CI |
 | --- | --- | --- | --- |
 | `npm test` | alle Prüfstände ohne Grafik (`tools/*-test.mjs`), parallel | rund 5 Minuten | Job „Build und Prüfstände“ |
 | `npm run smoke` | das gebaute Spiel startet in Chromium, fährt, pausiert, verliert den Grafik-Kontext | 2 Minuten | Job „Browser-Probe“ |
+| `npm run dauerfahrt` | 12 Spielminuten am Stück mit Autopilot, die Hälfte im Regen: kein Fehler, das Bild steht nie, nichts wächst | rund 4 Minuten | Job „Browser-Probe“ |
 | `npm run welt` | die feste Rundfahrt in Chromium, an jedem Halt Prüfungen am Bild der Welt | rund 15 Minuten | Job „Welt-Probe“ |
 | Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
 
-Nur wenn die ersten drei auf `main` grün sind, geht das Spiel live.
+Nur wenn die ersten vier auf `main` grün sind, geht das Spiel live.
 
 ## Fehlerarten und ihre Prüfung
 
@@ -33,6 +34,7 @@ Nur wenn die ersten drei auf `main` grün sind, geht das Spiel live.
 | Navi und Welt passen nicht zusammen | Blitzer nach der Ausfahrt noch scharf, Brücke nur auf der Karte | `bruecken-test`, `fluesse-test`, `ufer-test`, `anschluss-test`, `journey-test`, `radar-test` (gab es schon) |
 | Ein Prüfstand läuft gar nicht mit | ein neuer `-test.mjs` fehlt in der Liste; zwei Pull Requests ändern dieselbe Zeile der Liste | `tools/pruefstaende.mjs` findet jeden `tools/*-test.mjs` von selbst. Ein Prüfstand, der hängt, wird nach 15 Minuten mit Namen abgebrochen. |
 | Etwas, das sich bewegen sollte, steht still | Testfahrt 01.12.: Passanten mitten im Schritt eingefroren | `gehende-test`: keine Figur in Schritthaltung steht still in einem Ortsplan (alle 426 Orte, drei Größen); jeder Gehende hat einen freien Weg auf dem Gehweg, bewegt sich über die Zeit in beide Richtungen, bleibt mal stehen, und sein Fuß am Boden rutscht nicht. |
+| Fehler, die nur im Regen oder erst nach Minuten auftreten | Audit 4: Im Regen warf die Planung der Äcker in jedem Bild einen Fehler, das Bild stand still (`scenery.wet` war Wasser-Abfrage und Nässe zugleich) | Dauerfahrt (`tools/dauerfahrt.mjs`) im Browser; ohne Grafik `xxl-test` (Äcker bei Nässe) |
 | Die Seite wirft einen Fehler | Audit 3: kein Fehlerkasten | Browser-Probe und Welt-Probe sammeln jeden Fehler der Seite; die Welt-Probe über alle Straßenarten statt nur am Start. |
 
 ## Was keine Prüfung von selbst findet
