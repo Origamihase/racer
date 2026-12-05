@@ -64,7 +64,6 @@ export function spezialFx(r, t) {
   const kit = m.xxl && m.xxl.towns && m.xxl.towns.kit;
   if (kit && kit.setShow) {
     if (key === 'wasserspiel') {
-      if (!fx.dbg) { fx.dbg = 1; console.error('SHOW', showAt(t), t, !!kit); }
       kit.setShow(showAt(t), t);
       fx.showOn = true;
     } else if (fx.showOn) {

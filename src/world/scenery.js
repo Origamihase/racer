@@ -273,6 +273,9 @@ export class Scenery {
     // XXL: wet(x, s) → true: dort liegen Wasser, Böschung oder Aue einer Brücke bzw. eines Flusses daneben (tiefer als
     // der Boden); dort liegt auch kein Acker. null = nirgends.
     this.wet = null;
+    // Nässe 0 … 1 (Regen, setWet): eigenes Feld – wet ist die Abfrage oben (Audit 4, Befund 1: beide teilten sich den
+    // Namen, und im Regen warf die Planung der Äcker in jedem Bild „this.wet is not a function“)
+    this.nass = 0;
     // XXL: Landschaft der Karte neben der Autobahn (world/xxl/landcover.js): coverKind(s, side) → 'wald' | 'dorf' |
     // 'feld' | 'wiese' oder null (keine Daten: dann Zufall wie früher), undefined (dort ist noch keine Strecke geplant). Wald und Dörfer stehen so, wie das Navi sie zeigt.
     this.coverKind = null;
@@ -1597,7 +1600,7 @@ export class Scenery {
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6,
     });
     this.mats.bauGelb.userData.dry = this.mats.bauGelb.color.clone();
-    this.setWet(this.wet || 0);
+    this.setWet(this.nass);
     return this.mats.bauGelb;
   }
 
@@ -1607,7 +1610,7 @@ export class Scenery {
    * und Gelb und Orange werden blass beige.
    */
   setWet(w) {
-    this.wet = w;
+    this.nass = w;
     const m = this.mats.bauGelb;
     if (!m) return;
     m.color.copy(m.userData.dry).multiplyScalar(1 - w * 0.2);

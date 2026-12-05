@@ -56,6 +56,8 @@ export function reportError(err, context = '') {
     had.count.textContent = ` ×${had.n}`;
     return false;
   }
+  // (die eine gewollte Fehlermeldung des Spiels in der Konsole: der Fehler selbst, mit Stapel)
+  // eslint-disable-next-line no-console
   if (typeof console !== 'undefined') console.error(context ? `[${context}]` : '', err);
   if (shown.size >= MAX || !ensureBox()) return true;
   const row = document.createElement('div');

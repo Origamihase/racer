@@ -505,6 +505,40 @@ const wall = {};
   ok(sc.mats.noiseWall?.map?.isTexture && sc.mats.noiseWall.map.wrapS === sc.mats.noiseWall.map.wrapT, 'Lärmschutzwand: Textur fehlt');
   ok(b && b !== a && verts(b, 0) > 0 && b.children[0].material === a.children[0].material, `Lärmschutzwand im Abschnitt ${k + 1}: fehlt oder malt neu`);
   Object.assign(wall, { k, verts: verts(a, 0) + verts(b, 0) });
+  // Regen und Wasser (Audit 4, Befund 1): Die Nässe (setWet, jedes Bild) und die Abfrage, wo Wasser liegt (wet, setzt
+  // die Welt), teilten sich einen Namen – im Regen warf die Planung der Äcker „this.wet is not a function“, trocken
+  // standen Äcker über Wasser. Beides muss gelten: Nässe ändert die Abfrage nicht, und kein Acker liegt im Wasser.
+  {
+    const wasser = (x, s) => x > 0 && s % 600 < 250;
+    sc.wet = wasser;
+    const cover = sc.coverKind;
+    sc.coverKind = () => 'feld';
+    sc.kindCache.clear();
+    let felder = 0;
+    let nass = 0;
+    for (const w of [0, 0.6, 1, 0]) {
+      sc.setWet(w);
+      for (let kk = 0; kk < 160; kk++) {
+        let plan = [];
+        try {
+          plan = sc.planFields(kk);
+        } catch (e) {
+          ok(false, `Äcker im Abschnitt ${kk} bei Nässe ${w}: ${e.message}`);
+          break;
+        }
+        for (const [xa, xb, p, q] of plan) {
+          felder++;
+          for (let s = p; s <= q; s += 2) if (wasser(xb, s) || wasser(xa, s)) nass++;
+        }
+      }
+    }
+    ok(sc.wet === wasser, 'Szenerie: Nässe überschreibt die Abfrage, wo Wasser liegt');
+    ok(felder > 100 && nass === 0, `Szenerie: ${nass} Stellen von Äckern über Wasser (${felder} Äcker geplant)`);
+    sc.wet = null;
+    sc.coverKind = cover;
+    sc.kindCache.clear();
+    sc.setWet(0);
+  }
   // ein angefragtes Wahrzeichen bleibt stehen, wenn invalidate seinen Abschnitt neu baut (neuer Knotenpunkt in Sicht)
   sc.update(0, 0);
   const have = (type) => sc.slots.flatMap((sl) => sl.items).filter((o) => o.userData.active && o.userData.type === type).length;
