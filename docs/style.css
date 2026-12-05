@@ -1034,6 +1034,11 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .album-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
   background: rgba(95, 208, 255, 0.12); border: 1px solid rgba(95, 208, 255, 0.38); color: #e2f6ff; }
 .album-chip.miss { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); color: #e1e4ea; }
+.album-suche { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); }
+.album-suche h3 { margin: 0 0 4px; font-size: 15px; font-family: var(--font), var(--emoji); }
+.album-suche p { margin: 2px 0; font-size: 14px; color: #e1e4ea; }
+.album-suche .album-suche-fund { font-family: var(--font), var(--emoji); }
+.album-suche.found { border-color: rgba(255, 210, 90, 0.45); background: rgba(255, 210, 90, 0.08); }
 .album-chip-icon, .ep-intl, .ep-chat-k { font-family: var(--font), var(--emoji); }
 .album-tabs { justify-content: flex-start; margin: 0 0 14px; }
 .album-tabs .btn { font-size: 15px; padding: 8px 14px; }

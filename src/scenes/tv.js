@@ -11,6 +11,11 @@ import { stopRun } from './stop.js';
 import { standSeen } from '../world/xxl/popstand.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { m } from './context.js';
+import { ERZAEHLUNG } from '../game/finale.js';
+
+// Staffelfinale (finale.js): die Abschnitte der Folge – und dazu die Einstellungen der Erzählung
+const FINALE_PLAN = { a: 'kran', b: 'fenster', c: 'brunnen', d: 'frosch' };
+const FINALE_CAMS = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 
 // --- BrunnenTV am Navi-Ziel (world/xxl/brunnentv.js TV, Game.startBrunnenTV) ----------------------------------------
 // Der Wagen steht neben dem Brunnen, das Spiel läuft weiter und führt die Zeit der Folge (Sätze, Chat, OMI). Hier
@@ -71,7 +76,10 @@ export function tvBegin(e) {
   r.plan = tvPlan(e.n, key, r.plan);
   // Wo ist Walte? Er steht am Rand der Brunnen-Kamera (city.js group.walte): in seiner Folge läuft sie ab dem Ruf
   if (e.walte) r.plan = { ...r.plan, c: 'brunnen', d: 'brunnen' };
-  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided } : { oneSided }, r.plan);
+  // das Staffelfinale hat feste Abschnitte und für seine Erzählung eigene Einstellungen (finaleCam)
+  const fin = !!(m.game.tv && m.game.tv.fin);
+  if (fin) r.plan = { ...FINALE_PLAN };
+  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided } : { oneSided }, r.plan, fin ? FINALE_CAMS : []);
   Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi });
   r.from.copy(m.camera.position);
   m.camera.getWorldDirection(r.fromLook).multiplyScalar(20).add(m.camera.position);
@@ -138,7 +146,9 @@ export function tvStop() {
 /** Nach der Welt: Fenster, Megafon und Kamera dieses Bilds. Ergebnis: { inside, look, megafon } für Mini Adam. */
 export function tvPlace(dt) {
   const r = tvRun;
-  const t = m.game.brunnenT();
+  // (die sichtbare Zeit: im Staffelfinale steht sie still, solange Herr Schönnbrun erzählt – dann zeigt finaleCam das Bild)
+  const t = m.game.tvVisT();
+  const fc = m.game.finaleCam();
   m.updateCarMatrix();
   m.tesla.setWindow(windowAt(t));
   const mk = megaphoneAt(t);
@@ -158,6 +168,13 @@ export function tvPlace(dt) {
     m.setFov(58);
     inside = true;
     fade = t / TV.fade;
+  } else if (fc && S[fc.name]) {
+    // Erzählung des Staffelfinales: jede Einstellung fährt ihre Bahn in der Länge ihres Satzes
+    const s = { ...S[fc.name], t: [0, Math.max(0.5, fc.d)] };
+    shotPose(s, fc.u, r.pose, dollyFor(aspect, s.dolly));
+    m.camera.position.fromArray(r.pose.pos).applyMatrix4(m.carMatrix);
+    m.camera.lookAt(m.tmpV2.fromArray(r.pose.look).applyMatrix4(m.carMatrix));
+    m.setFov(s.fov);
   } else if (shot !== 'zurueck') {
     const s = S[shot];
     shotPose(s, t, r.pose, dollyFor(aspect, s.dolly));

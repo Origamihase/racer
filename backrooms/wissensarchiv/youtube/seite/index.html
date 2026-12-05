@@ -65,7 +65,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
   <div class="row">
     <input type="search" id="q" placeholder="Suchen, z. B. Brunnen, Kaugummi, Gifhorn, Fulda" aria-label="Archiv durchsuchen">
     <select id="jahr" aria-label="Jahr"><option value="">Alle Jahre</option></select>
-    <select id="art" aria-label="Quelle"><option value="">Alle Quellen</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option><option value="wiki">Wiki</option><option value="presse">Presse</option><option value="podcast">Podcast</option><option value="nachruf">Nachrufe</option><option value="twitch">Twitch</option></select>
+    <select id="art" aria-label="Quelle"><option value="">Alle Quellen</option><option value="video">Videos</option><option value="live">Live-Aufzeichnungen</option><option value="short">Shorts</option><option value="wiki">Wiki</option><option value="presse">Presse</option><option value="podcast">Podcast</option><option value="nachruf">Nachrufe</option><option value="twitch">Twitch</option><option value="brunnentv">BrunnenTV-Kanal</option></select>
   </div>
   <div class="row" id="chips"></div>
   <div class="info" id="info"></div>
@@ -76,8 +76,8 @@ mark{background:var(--accent-soft);color:inherit;border-radius:2px;padding:0 1px
 </div>
 <script>
 const TAGCOL=['--t0','--t1','--t2','--t3','--t4','--t5','--t6'];
-const ARTNAME={video:'Video',live:'Live-Aufzeichnung',short:'Short',wiki:'Wiki-Seite',presse:'Presse',podcast:'Podcast',nachruf:'Nachruf',twitch:'Twitch'};
-const LINKNAME={video:'auf YouTube ansehen',live:'auf YouTube ansehen',short:'auf YouTube ansehen',wiki:'im Wiki öffnen',presse:'Artikel öffnen',podcast:'Folge öffnen',nachruf:'Quelle öffnen',twitch:'auf Twitch ansehen'};
+const ARTNAME={video:'Video',live:'Live-Aufzeichnung',short:'Short',wiki:'Wiki-Seite',presse:'Presse',podcast:'Podcast',nachruf:'Nachruf',twitch:'Twitch',brunnentv:'BrunnenTV-Kanal'};
+const LINKNAME={video:'auf YouTube ansehen',live:'auf YouTube ansehen',short:'auf YouTube ansehen',wiki:'im Wiki öffnen',presse:'Artikel öffnen',podcast:'Folge öffnen',nachruf:'Quelle öffnen',twitch:'auf Twitch ansehen',brunnentv:'auf YouTube ansehen'};
 const TAGNAME={Gag:'Gag',Fakt:'Fakt',Mechanik:'Mechanik',Ort:'Ort',Person:'Person',Brunnen:'Brunnen',Idee:'Idee'};
 let D=null, sel=new Set(), vid=null, shown=150, res=[];
 const $=id=>document.getElementById(id);
@@ -90,7 +90,7 @@ fetch('archiv.json').then(r=>r.json()).then(d=>{
   const years=[...new Set(Object.values(d.v).map(v=>v[1].slice(0,4)).filter(Boolean))].sort().reverse();
   years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;$('jahr').appendChild(o)});
   const vals=Object.values(d.v), cnt=a=>vals.filter(v=>a.includes(v[2])).length;
-  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span><span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}${cnt(['nachruf'])?`<span>${cnt(['nachruf'])} Nachrufe</span>`:''}${cnt(['twitch'])?`<span>${cnt(['twitch'])} Twitch-Videos und Clips</span>`:''}<span>Stand 04.12.2026</span>`;
+  $('stats').innerHTML=`<span>${d.e.length.toLocaleString('de-DE')} Einträge</span><span>${cnt(['video','live','short'])} Videos</span><span>${cnt(['wiki']).toLocaleString('de-DE')} Wiki-Seiten</span><span>${cnt(['presse'])} Presseberichte</span>${cnt(['podcast'])?`<span>${cnt(['podcast'])} Podcast</span>`:''}${cnt(['nachruf'])?`<span>${cnt(['nachruf'])} Nachrufe</span>`:''}${cnt(['brunnentv'])?`<span>${cnt(['brunnentv'])} BrunnenTV-Folgen</span>`:''}${cnt(['twitch'])?`<span>${cnt(['twitch'])} Twitch-Videos und Clips</span>`:''}<span>Stand 05.12.2026</span>`;
   d.tags.forEach((t,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed','false');b.dataset.i=i;
     const n=d.e.filter(e=>e[0]===i).length;
     b.innerHTML=`<span class="dot" style="background:var(${TAGCOL[i]})"></span>${TAGNAME[t]}<span class="n">${n.toLocaleString('de-DE')}</span>`;
