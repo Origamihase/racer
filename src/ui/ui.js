@@ -166,7 +166,8 @@ export class UI {
     this.tvEl.appendChild(schoennbrunBadge(document, 'brunnentv-badge', 46));
     const tv = el('div', 'brunnentv-words', this.tvEl);
     const logo = el('div', 'brunnentv-logo', tv);
-    el('span', '', logo, 'BrunnenTV');
+    // (der Name der Sendung: in einer Sprachversion ihr eigener, „FountainTV“ – game/spezialfolgen.js)
+    this.tvLogo = el('span', '', logo, 'BrunnenTV');
     el('span', 'brunnentv-host', logo, SCHOENNBRUN.host);
     const line = el('div', 'brunnentv-line', tv);
     this.tvEpisode = el('span', 'brunnentv-episode', line, '');
@@ -730,10 +731,11 @@ export class UI {
    * steht dann über dem Untertitel, statt zu warten, bis keiner mehr spricht (in der Folge spricht fast immer jemand).
    * n = 0 blendet sie aus.
    */
-  brunnenTV(n, name = '', rubrik = '') {
+  brunnenTV(n, name = '', rubrik = '', logo = '') {
     this.tvEl.classList.toggle('hidden', !n);
     this.tvEl.parentElement.classList.toggle('tv', !!n);
     if (!n) return;
+    this.tvLogo.textContent = logo || 'BrunnenTV';
     this.tvEpisode.textContent = 'Folge ' + fmtNum(n);
     this.tvPlace.textContent = 'Heute aus ' + name;
     this.tvRubrik.textContent = rubrik;

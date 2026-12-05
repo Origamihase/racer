@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ZUERST = [
   'geld', 'journey', 'testlauf3', 'citykit', 'xxl', 'stopp', 'streamgags', 'course', 'wiper', 'map', 'reihen', 'licht',
   'ansagen', 'laden2', 'trip', 'winken2', 'testlauf4', 'brunnen', 'rueckwaerts', 'verkehr', 'menues',
-  'radar', 'zwischenstand', 'orbit', 'steer', 'shape', 'album', 'sicht', 'tipps', 'save', 'testlauf5', 'testlauf6', 'steckbrief', 'minus', 'ladepreis', 'fluesse', 'flusskarte', 'bruecken', 'ufer', 'landschaft', 'laden', 'spielspass', 'radio', 'brunnentexte', 'rubriken', 'autoqualitaet', 'anschluss', 'memeslive', 'sammlung',
+  'radar', 'zwischenstand', 'orbit', 'steer', 'shape', 'album', 'sicht', 'tipps', 'save', 'testlauf5', 'testlauf6', 'steckbrief', 'minus', 'ladepreis', 'fluesse', 'flusskarte', 'bruecken', 'ufer', 'landschaft', 'laden', 'spielspass', 'radio', 'brunnentexte', 'rubriken', 'spezialfolgen', 'autoqualitaet', 'anschluss', 'memeslive', 'sammlung',
 ];
 // (Messwerkzeuge heißen nicht -test.mjs, etwa tools/fine-mess.mjs: So läuft hier nur, was bestehen muss.)
 

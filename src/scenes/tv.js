@@ -10,6 +10,7 @@ import { storeSave } from '../save.js';
 import { stopRun } from './stop.js';
 import { standSeen } from '../world/xxl/popstand.js';
 import { m } from './context.js';
+import { spezialFx, spezialFxStop } from './spezial-fx.js';
 
 // --- BrunnenTV am Navi-Ziel (world/xxl/brunnentv.js TV, Game.startBrunnenTV) ----------------------------------------
 // Der Wagen steht neben dem Brunnen, das Spiel läuft weiter und führt die Zeit der Folge (Sätze, Chat, OMI). Hier
@@ -107,6 +108,7 @@ export function tvHorn() {
 
 export function tvStop() {
   tvRun.on = false;
+  spezialFxStop();
   if (tvRun.walte) tvRun.walte.visible = false;
   tvRun.walte = null;
   tvRun.walteView = false;
@@ -178,6 +180,8 @@ export function tvPlace(dt) {
   r.inside = inside;
   // Walte im Bild der Brunnen-Kamera (nicht im Abblenden): Wer ihn jetzt entdeckt und hupt, hat ihn gefunden (tvHorn)
   r.walteView = !!(r.walte && shot === 'brunnen' && fade < 0.5 && standSeen(r.walte, [{ cam: m.camera, far: 60 }]));
+  // Spezialfolgen: Wasserspiel und Stickstoffnebel (spezial-fx.js)
+  spezialFx(r, t);
   // das Megafon vom Beifahrersitz ist in seiner Hand
   m.tesla.seatMegaphone(!m.tesla.adam.megaphoneShown);
   // das Standbild fürs Album: in der Brunnen-Kamera mit dem Megafon am Fenster

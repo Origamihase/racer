@@ -31,6 +31,7 @@ import { SpurWetterPart } from './parts/spur-wetter.js';
 import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
 import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, untag } from './parts/stream.js';
+import { SpezialPart } from './parts/spezial.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
@@ -360,6 +361,11 @@ export class Game {
 
   chat(text, name = viewerName(), opts = {}) {
     if (!text) return; // (kein Satz des Vorrats passte gerade: chatLine)
+    // Mitglieder des 1. FC Brunnen-Fanclubs tragen ihr Abzeichen (parts/spezial.js)
+    if (!opts.badge && !opts.bot) {
+      const badge = this.fanclubBadge(name);
+      if (badge) opts = { ...opts, badge };
+    }
     if (this.ui.chat) this.ui.chat({ name, text: fillTemplate(text), ...opts });
   }
 
@@ -1025,4 +1031,4 @@ function attachParts(cls, parts) {
     }
   }
 }
-attachParts(Game, [SpurWetterPart, ZielPart, EreignissePart, StreamPart]);
+attachParts(Game, [SpurWetterPart, ZielPart, EreignissePart, StreamPart, SpezialPart]);

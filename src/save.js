@@ -1,6 +1,7 @@
 // Spielstand im Browser (localStorage). Alles in try/catch, falls Speicher gesperrt ist.
 import { cleanStamm } from './game/stamm.js';
 import { cleanHeft } from './game/kaugummiheft.js';
+import { cleanFanclub } from './game/spezialfolgen.js';
 const KEY = 'mini-adam-tesla-navi-v1';
 /** Schlüssel des Spielstands (main.js hört auf Änderungen aus anderen Tabs). */
 export const SAVE_KEY = KEY;
@@ -41,6 +42,9 @@ export const DEFAULT_SAVE = {
   stamm: {},
   // das Kaugummi-Heft (game/kaugummiheft.js): Ziehungen, Scambetrüge, Runden, Farben je Kammer, Automaten je Ort
   kaugummi: { z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {} },
+  // der 1. FC Brunnen-Fanclub (game/spezialfolgen.js): m Mitglieder, seit Folge (0: noch nicht gegründet), die letzten
+  // Namen (sie tragen im Chat ihr Abzeichen)
+  fanclub: { m: 0, seit: 0, namen: [] },
 };
 
 /** Ein gespeicherter Teil-Spielstand (best, stats, …) – oder nichts, wenn dort etwas anderes steht als ein Objekt. */
@@ -99,6 +103,7 @@ export function loadSave() {
       start: typeof data.start === 'string' ? data.start : null,
       stamm: cleanStamm(data.stamm),
       kaugummi: cleanHeft(data.kaugummi),
+      fanclub: cleanFanclub(data.fanclub),
     };
     for (const k of RETIRED.top) delete save[k];
     for (const k of RETIRED.best) delete save.best[k];

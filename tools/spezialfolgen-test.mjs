@@ -1,0 +1,168 @@
+// BrunnenTV-Spezialfolgen, Sprachversionen und der 1. FC Brunnen-Fanclub (src/game/spezialfolgen.js,
+// src/game/parts/spezial.js): An jedem Ort der Karte passt ein Gruß jeder besonderen Folge vor den Ruf, OMIs Sätze
+// bleiben kurz, kein Platzhalter bleibt stehen. Die Wahl stimmt (Jubiläum = Wasserspiel, Braunschweig = Oker,
+// Stickstoff nur an Brunnen ohne Wasser, Sprachversion nach Land, Flensburg dänisch, Bilbao Fanclub, nichts im
+// Staffelfinale). Im simulierten Stream ruft Mini Adam in jeder besonderen Folge „Schöner Brunnen!“ (der Besitzer,
+// 27.11.2026: „sonst ist es kein BrunnenTV“), die Bauchbinde nennt die Folge, und der Fanclub wächst im Spielstand.
+import { places } from '../src/map/graph.js';
+import { TV } from '../src/world/xxl/brunnentv.js';
+import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
+import { estimateSpeech } from '../src/speech.js';
+import { mulberry32 } from '../src/util.js';
+import {
+  SPEZIALE, SPRACHEN, FANCLUB, WASSERSPIEL, FLUSS, STICKSTOFF, OMI_MAX, besonderesFor, spracheFor, flussAm, mitArtikel, fuelleSpezial, isJubilaeum, cleanFanclub, beitreten, flagge,
+} from '../src/game/spezialfolgen.js';
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 25) console.error('FEHLER: ' + msg);
+  }
+};
+const byKey = (k) => places.find((p) => p.key === k);
+
+// --- Texte an jedem Ort --------------------------------------------------------------------------------------------
+const room = (TV.call - TV.line - 0.3) / 1.35;
+const fits = (l) => estimateSpeech(l, VOICES.adam.rate) <= room;
+const ruf = SCHOENER_BRUNNEN.say;
+let flussOrte = 0;
+for (const p of places) {
+  const fluss = flussAm(p) || 'Oker';
+  if (flussAm(p)) flussOrte++;
+  const w = { ort: p.name, n: '1.000', fluss, m: '12.345' };
+  const lists = [
+    ['Wasserspiel', WASSERSPIEL.gruss, WASSERSPIEL.omi],
+    ...(FLUSS.laender.includes(p.cc) ? [['Fluss', FLUSS.gruss, FLUSS.omi.slice(-1)]] : []),
+    ['Stickstoff', STICKSTOFF.gruss, STICKSTOFF.omi],
+    ['Fanclub', FANCLUB.aufruf, [...FANCLUB.omi, ...FANCLUB.omiGruendung]],
+    ...SPRACHEN.map((s) => [s.key, s.gruss, s.omi]),
+  ];
+  for (const [k, gruss, omi] of lists) {
+    const g = gruss.map((l) => fuelleSpezial(l, w));
+    ok(g.some(fits), `${p.name}: kein Gruß „${k}“ passt vor den Ruf (${g.join(' | ')})`);
+    for (const l of [...g, ...omi.map((x) => fuelleSpezial(x, w))]) {
+      ok(!/[{}]/.test(l), `${p.name}: Platzhalter übrig: ${l}`);
+      ok(!l.includes(ruf), `${k}: der Ruf steht in einer eigenen Zeile – er gehört allein dem Ruf: ${l}`);
+    }
+    for (const l of omi.map((x) => fuelleSpezial(x, w))) ok(l.length <= OMI_MAX, `${p.name}: OMI zu lang (${l.length}): ${l}`);
+  }
+}
+for (const s of [...SPEZIALE, ...SPRACHEN]) ok(s.chat.length >= 3 && s.chat.every((l) => l.length <= 52), `${s.key}: zu wenige oder zu lange Chatzeilen`);
+for (const k of ['beitritt', 'chor', 'beitrittNebenbei']) ok(FANCLUB[k].length >= 2 && FANCLUB[k].every((l) => l.length <= 52), `Fanclub ${k}: zu wenige oder zu lange Zeilen`);
+ok(flussOrte > 60, `nur ${flussOrte} Orte mit Fluss`);
+console.log(`  Texte: an allen ${places.length} Orten passen Grüße vor den Ruf, OMI ≤ ${OMI_MAX} Zeichen; ${flussOrte} Orte mit Fluss in der Nähe`);
+
+// --- Artikel und Flüsse ---------------------------------------------------------------------------------------------
+ok(mitArtikel('Oker') === 'die Oker' && mitArtikel('Main') === 'der Main' && mitArtikel('Roter Main') === 'der Rote Main' && mitArtikel('Rhein') === 'der Rhein' && mitArtikel('Speyerbach') === 'der Speyerbach', 'Artikel der Flüsse');
+ok(flussAm(byKey('Braunschweig')) === 'Oker', `Braunschweig: ${flussAm(byKey('Braunschweig'))}`);
+ok(fuelleSpezial(FLUSS.gruss[0], { fluss: 'Oker' }) === 'Der größte Brunnen hier: die Oker!', 'Gruß Fluss-Spezial');
+ok(fuelleSpezial(FLUSS.name, { fluss: 'Main' }) === 'BrunnenTV Spezial: Der Main', 'Bauchbinde Fluss-Spezial');
+ok(flagge('US') === '🇺🇸' && flagge('') === '', 'Flagge');
+
+// --- Was eine Folge besonders macht -------------------------------------------------------------------------------
+{
+  const R = () => 0.99;
+  const za = () => 0;
+  ok(isJubilaeum(10) && isJubilaeum(25) && isJubilaeum(150) && !isJubilaeum(11) && !isJubilaeum(120), 'Jubiläen');
+  const hof = byKey('Fulda');
+  ok(besonderesFor(10, hof, R).spezial === WASSERSPIEL, 'Folge 10 ohne Wasserspiel');
+  const ri = { key: 'interview' };
+  ok(besonderesFor(25, hof, R, { rubrik: ri }).rubrik === null, 'Jubiläum lässt die Rubrik stehen');
+  const aus = besonderesFor(10, hof, R, { zustand: 'aus' });
+  ok(aus.spezial !== WASSERSPIEL && aus.jubelOffen, 'Wasserspiel an einem Brunnen ohne Wasser');
+  ok(besonderesFor(11, hof, R, { jubel: true }).spezial === WASSERSPIEL, 'verschobenes Jubiläum kommt nicht');
+  ok(besonderesFor(7, hof, za, { zustand: 'leer' }).spezial === STICKSTOFF, 'Stickstoff an leerem Brunnen fehlt');
+  let st = 0;
+  for (let i = 0; i < 2000; i++) if (besonderesFor(7, hof, mulberry32(i)).spezial === STICKSTOFF) st++;
+  ok(st === 0, 'Stickstoff an einem laufenden Brunnen');
+  const bs = besonderesFor(4, byKey('Braunschweig'), R);
+  ok(bs.spezial === FLUSS && bs.fluss === 'Oker', 'Braunschweig ohne Oker-Spezial');
+  ok(besonderesFor(10, byKey('Nürnberg'), R, { finale: true }).spezial === null && besonderesFor(10, byKey('Nürnberg'), R, { finale: true }).jubelOffen, 'Spezial im Staffelfinale');
+  ok(spracheFor(byKey('Los Angeles')).logo === 'FountainTV' && spracheFor(byKey('London')).key === 'fountain', 'FountainTV fehlt');
+  ok(spracheFor(byKey('Flensburg')).key === 'danske' && spracheFor(byKey('Kopenhagen')).key === 'danske', 'Danske version fehlt');
+  ok(spracheFor(byKey('Luxemburg')).key === 'luxemburg' && spracheFor(byKey('Dinxperlo')).key === 'niederlande', 'Luxemburg/Niederlande');
+  ok(spracheFor(byKey('Paris')) === null && spracheFor(hof) === null, 'Sprachversion, wo keine hingehört');
+  ok(besonderesFor(5, byKey('Bilbao'), R).fanclub === FANCLUB, 'Bilbao ohne Fanclub');
+  ok(besonderesFor(2, hof, za).fanclub === null, 'Fanclub vor Folge 3');
+  ok(besonderesFor(5, hof, za, { rubrik: ri }).fanclub === null, 'Fanclub neben einer Rubrik');
+  // Anteile über viele Folgen (deutsche Orte mit Fluss)
+  const R2 = mulberry32(5);
+  const n = { fluss: 0, fanclub: 0 };
+  let last = null;
+  let twice = 0;
+  const orte = places.filter((p) => p.cc === 'DE' && flussAm(p) && p.key !== 'Braunschweig');
+  for (let i = 0; i < 4000; i++) {
+    const nr = 200 + i * 3 + 1;
+    const b = besonderesFor(isJubilaeum(nr) ? nr + 1 : nr, orte[i % orte.length], R2, { last, gegruendet: true });
+    if (b.spezial === FLUSS) n.fluss++;
+    if (b.fanclub) n.fanclub++;
+    if (last && ((b.spezial && last.spezial === b.spezial) || (b.fanclub && last.fanclub))) twice++;
+    last = b;
+  }
+  ok(twice === 0, `${twice}× dieselbe besondere Folge hintereinander`);
+  ok(n.fluss > 250 && n.fluss < 700 && n.fanclub > 200 && n.fanclub < 600, `Anteile: ${JSON.stringify(n)} von 4000`);
+  console.log(`  Anteil an Orten mit Fluss: Fluss-Spezial ${(n.fluss / 40).toFixed(0)} %, Fanclub-Folge ${(n.fanclub / 40).toFixed(0)} %`);
+}
+
+// --- Fanclub im Spielstand -----------------------------------------------------------------------------------------
+{
+  const fc = cleanFanclub(null);
+  ok(fc.m === 0 && fc.seit === 0 && fc.namen.length === 0, 'leerer Fanclub');
+  ok(beitreten(fc, ['A', 'B', 'A'], 7).length === 2 && fc.m === 2 && fc.seit === 7, 'Beitritt');
+  ok(beitreten(fc, ['A'], 8).length === 0 && fc.m === 2 && fc.seit === 7, 'doppelter Beitritt');
+  ok(cleanFanclub({ m: -3, seit: 4, namen: [1, 'x'] }).m === 0, 'kaputter Fanclub');
+  ok(cleanFanclub({ m: 5, seit: 4, namen: ['x', 7] }).namen.length === 1, 'Namen aufgeräumt');
+}
+
+// --- Im simulierten Stream -----------------------------------------------------------------------------------------
+function episodes(sim, n, secs = 2400) {
+  const out = [];
+  let tv = null;
+  for (let t = 0; t < secs && out.length < n; t += 0.5) {
+    sim.step(0.5);
+    const g = sim.game.tv;
+    if (g && !tv) tv = { t0: g.t0, t1: Infinity, n: g.n, spezial: g.spezial, sprache: g.sprache, fanclub: g.fanclub, eroeffnung: g.eroeffnung };
+    if (!g && tv) {
+      tv.t1 = sim.game.t;
+      out.push(tv);
+      tv = null;
+    }
+  }
+  return out;
+}
+for (const [seed, force, album] of [[3, { spezial: 'wasserspiel' }, 0], [5, { spezial: 'stickstoff' }, 0], [7, { fanclub: true }, 0], [9, null, 9]]) {
+  const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, album: album ? Array.from({ length: album }, (_, i) => ({ n: i + 1, p: 'Fulda', k: 'x', t: 0, u: 0 })) : null });
+  const { game, log } = sim;
+  game.forceSpezial = force;
+  const eps = episodes(sim, 2);
+  ok(eps.length >= 2, `Seed ${seed}: nur ${eps.length} Folgen`);
+  for (const e of eps) {
+    const inside = (t) => t >= e.t0 && t <= e.t1 + 0.01;
+    const at = (x) => x.t - e.t0;
+    const call = log.say.filter((x) => inside(x.t) && x.text === ruf);
+    ok(call.length === 1 && Math.abs(at(call[0]) - TV.call) < 0.6, `Seed ${seed}, Folge ${e.n}: Ruf „Schöner Brunnen!“ ${call.length}×`);
+    const row = log.tv.find((x) => x.n === e.n);
+    if (e.spezial) {
+      ok(row && row.rubrik.startsWith(e.spezial.icon), `Seed ${seed}, Folge ${e.n}: Bauchbinde ohne Spezial ${JSON.stringify(row)}`);
+      const omi = log.speak.filter((x) => inside(x.t) && x.who === 'nomi').map((x) => x.text);
+      ok(omi.some((l) => e.spezial.omi.some((o) => fuelleSpezial(o, { n: String(e.n), ort: '', fluss: e.fluss, m: '' }).slice(0, 12) === l.slice(0, 12) || l.includes('Brunnen'))), `Seed ${seed}: OMI ohne Spezial-Satz ${omi}`);
+    }
+    if (e.fanclub) ok(row && row.rubrik.includes(FANCLUB.name), `Seed ${seed}: Bauchbinde ohne Fanclub ${JSON.stringify(row)}`);
+  }
+  if (album === 9) ok(eps[0].n === 10 && eps[0].spezial === WASSERSPIEL && eps[0].eroeffnung === WASSERSPIEL.eroeffnung, `Folge 10 ohne Wasserspiel (${eps[0].n}, ${eps[0].spezial && eps[0].spezial.key})`);
+  if (force && force.fanclub) {
+    const fc = game.save.fanclub;
+    ok(fc && fc.m >= FANCLUB.neu[0] * 2 && fc.seit === eps[0].n, `Fanclub im Spielstand: ${JSON.stringify(fc)}`);
+    const chor = log.chat.filter((x) => x.badge === FANCLUB.badge && FANCLUB.chor.includes(x.text));
+    ok(chor.length >= 2, `kein Fanclub-Chor nach dem Ruf (${chor.length})`);
+    ok(log.chat.filter((x) => x.badge === FANCLUB.badge).every((x) => fc.namen.includes(x.name)), 'Abzeichen bei einem, der nicht im Fanclub ist');
+    console.log(`  Fanclub: ${fc.m} Mitglieder nach zwei Fanclub-Folgen, ${chor.length} Chor-Zeilen mit Abzeichen`);
+  }
+}
+
+console.log(`spezialfolgen-test: ${checks - fails}/${checks} ok`);
+if (fails) process.exit(1);

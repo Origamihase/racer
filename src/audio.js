@@ -543,6 +543,30 @@ export class Audio {
     this.noiseBurst(0.8, 0.025, { type: 'highpass', freq: 3500, when: 1.95 });
   }
 
+  /**
+   * Musik zum Wasserspiel (BrunnenTV Spezial, game/spezialfolgen.js – wie die Wassershow am Bellagio mit Musik): ein
+   * leiser Walzer unter den Sätzen der Folge, ab when Sekunden, gut dur Sekunden lang, zum Schluss ein Plätschern.
+   */
+  wasserspiel(dur = 8, when = 3.3) {
+    if (!this.ready) return;
+    const beat = 0.42;
+    // je Takt: Bass auf eins, zwei Akkordtöne auf zwei und drei; darüber eine Melodie, die steigt wie ein Strahl
+    const chords = [[174.61, 349.23, 440], [130.81, 329.63, 392], [146.83, 349.23, 440], [130.81, 329.63, 466.16]];
+    const melody = [523.25, 587.33, 659.25, 698.46, 783.99, 698.46, 659.25, 587.33, 523.25, 659.25, 783.99, 880, 783.99, 659.25, 587.33, 523.25];
+    const bars = Math.max(1, Math.floor(dur / (beat * 3)));
+    for (let b = 0; b < bars; b++) {
+      const t0 = when + b * beat * 3;
+      const [bass, x, y] = chords[b % chords.length];
+      this.tone(bass, beat * 0.9, 'sine', 0.045, t0);
+      for (const k of [1, 2]) {
+        this.tone(x, beat * 0.5, 'triangle', 0.018, t0 + k * beat);
+        this.tone(y, beat * 0.5, 'triangle', 0.016, t0 + k * beat);
+      }
+      for (let k = 0; k < 3; k++) this.tone(melody[(b * 3 + k) % melody.length], beat * 0.85, 'triangle', 0.03, t0 + k * beat);
+    }
+    this.noiseBurst(1.4, 0.02, { type: 'highpass', freq: 3800, when: when + bars * beat * 3 });
+  }
+
   record() {
     [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.08, i * 0.1));
   }

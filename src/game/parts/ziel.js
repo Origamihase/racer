@@ -631,6 +631,8 @@ export class ZielPart {
     if (rubrik === WUNSCHBRUNNEN && this.wunschOffen) rubrik = null;
     this.tvLastRubrik = rubrik;
     this.tv = { n, place: t.place, name: t.name, goal: t.goal || t.name, t0: this.t, said: 0, called: false, debate: entry.d || null, way, texte, rng, rubrik };
+    // Spezialfolge, Sprachversion, Fanclub-Folge (parts/spezial.js, spezialfolgen.js)
+    this.spezialStart(this.tv);
     // ab jetzt gehört die Sprachausgabe der Folge: Was spricht, endet höflich, alles andere wartet dahinter (speech.js)
     this.speech.episode?.(true);
     this.quote.tv.push({ t: this.t, n });
@@ -706,7 +708,7 @@ export class ZielPart {
     const t = this.t - tv.t0;
     const moments = [
       [TV.card, () => {
-        this.ui.brunnenTV(tv.n, tv.name, tv.rubrik ? `${tv.rubrik.icon} ${tv.rubrik.name}` : '');
+        this.ui.brunnenTV(tv.n, tv.name, this.tvLabel(tv), tv.sprache && tv.sprache.logo);
         // Mini Adam moderiert als Herr Schönnbrun: dessen Hymne eröffnet die Folge
         this.audio.schoennbrunHymne();
       }],
@@ -715,6 +717,11 @@ export class ZielPart {
         this.chat('BRUNNENTV! 💦');
         this.burst(CHAT.brunnenTV, 4, 3);
         this.gags.tvGreet();
+        // eine Spezialfolge, Sprachversion oder Fanclub-Folge hat ihren eigenen Chat (parts/spezial.js)
+        if (this.spezialChat(tv)) {
+          if (tv.debate) this.later(3.2, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
+          return;
+        }
         // der Chat sieht, was für ein Brunnen das ist (Figur, echter Brunnen): eine Zeile mitten im Jubel
         const T = tv.texte;
         const R = tv.rng;
@@ -783,6 +790,9 @@ export class ZielPart {
       const aufruf = fit(WUNSCHBRUNNEN.aufruf);
       if (aufruf.length) text = this.tvFresh(aufruf, tv.rng);
     } else if (own.length && tv.rng() < (T.echt ? 0.9 : ANTEIL.mega)) text = this.tvFresh(own, tv.rng);
+    // eine Spezialfolge, Sprachversion oder Fanclub-Folge grüßt mit ihrem eigenen Satz (parts/spezial.js)
+    const besonders = this.spezialGruss(tv, fit);
+    if (besonders) text = besonders;
     this.audio.megafon();
     // ein Satz der Folge (episode): Was sonst noch reden wollte, wartet dahinter; sein Untertitel kommt mit ihm
     const dur = this.speech.say(text, 'adam', { episode: true, onStart: (d) => this.ui.megafon(text, d + 1, '', SCHOENNBRUN.label) });
@@ -806,6 +816,8 @@ export class ZielPart {
 
   /** OMIs Satz nach dem Ruf: meist über diesen Brunnen (Stein, Fassung, Figur, echter Brunnen), sonst ein allgemeiner. */
   brunnenOmi(tv) {
+    const besonders = this.spezialOmi(tv);
+    if (besonders) return besonders;
     const generic = fillTemplate(pick(BRUNNEN_NOMI), { n: fmtNum(tv.n) });
     const T = tv.texte;
     const own = T ? T.omi.map((l) => fuelle(l, T, fmtNum(tv.n))) : [];
@@ -962,6 +974,8 @@ export class ZielPart {
       this.burst(S.chat.slice(1), 3, 2.5);
     });
     this.later(3.4, () => this.burst(CHAT.brunnenJubel, 4, 3));
+    // der Fanclub ruft mit, der Stickstoffnebel vergeht (parts/spezial.js)
+    this.spezialNachRuf(this.tv);
   }
 
   /** Die Folge ist vorbei: Bauchbinde weg, der Wagen darf weiter – durch den Ort zur nächsten Straße. */
