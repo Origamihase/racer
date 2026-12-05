@@ -126,6 +126,8 @@ export class SpurWetterPart {
         W.active = false;
         W.target = 0;
         W.cool = rand(170, 290);
+        // (wann der Schauer endete: Danach zeigt BrunnenTV öfter einen Regenbogen, wertung.js)
+        W.endT = this.t;
         this.later(8, () => this.chat(pick(['Endlich trocken ☀️', 'Regen vorbei!', 'Der Wischer hat sich erholt'])));
       }
     }

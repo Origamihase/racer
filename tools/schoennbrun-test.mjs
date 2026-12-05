@@ -8,6 +8,8 @@
 // - Das Staffelfinale am Schönen Brunnen: alle Sätze der Erzählung der Reihe nach (aus dem Video), der Chat sagt ja,
 //   danach der Ruf, das Lachen und OMIs Satz; die sichtbare Zeit steht während der Erzählung still und läuft danach
 //   weiter; das Album merkt sich den Fund (Staffel 2), die nächste Folge in Nürnberg ist kein Finale mehr.
+import { EROEFFNUNG } from '../src/game/eroeffnung.js';
+import { ZUSTAND } from '../src/game/wertung.js';
 import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
@@ -145,7 +147,9 @@ function folge(S, name) {
   const r = folge(S, 'Fulda');
   ok(r.tv.zustand === 'aus' && !r.tv.finale && r.tv.rubrik === null, `Folge am Brunnen, der aus ist: ${r.tv.zustand}`);
   const adam = r.log.filter((e) => e.k === 'say' && e.voice === 'adam');
-  ok(adam.length === 1 && ZUSTAND_TEXTE.aus.mega.includes(adam[0].text) || adam.length === 1, `Gruß: ${adam.map((e) => e.text).join(' | ')}`);
+  // (feste Eröffnung, dann meist der Gruß zum Zustand, nach dem Ruf das Fazit der Wertung: wertung.js ZUSTAND)
+  ok(adam.length === 3 && EROEFFNUNG.includes(adam[0].text) && ZUSTAND.aus.fazit.includes(adam[2].text), `Gruß: ${adam.map((e) => e.text).join(' | ')}`);
+  ok(r.tv.wertung.zustand === 'aus' && r.tv.wertung.gesamt <= ZUSTAND.aus.deckel && r.tv.wertung.spritz === 0, 'Wertung: Brunnen aus, aber er spritzt oder ist nicht gedeckelt');
   const call = r.log.filter((e) => e.k === 'say' && e.voice === 'brunnen');
   ok(call.length === 1 && call[0].text === SCHOENER_BRUNNEN.say, 'Ruf „Schöner Brunnen!“ nicht genau einmal (Brunnen aus)');
   const omi = r.log.filter((e) => e.k === 'nomi' && e.tv);

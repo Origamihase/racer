@@ -17,6 +17,8 @@ import { TROEDEL } from './stream.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH } from '../rubriken.js';
+import { wertungFor, WERTUNG_CHAT } from '../wertung.js';
+import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT } from '../eroeffnung.js';
 import { ZUSTAND_TEXTE } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
 
@@ -648,6 +650,9 @@ export class ZielPart {
     // nächste Satz und wann er frühestens kommt; cam, camT, camD: ihre Einstellung, seit wann, wie lange)
     const fin = finale ? { at: FINALE_AT(), x: null, step: 0, next: 0, cam: null, camT: 0, camD: 1 } : null;
     this.tv = { n, place: t.place, name: t.name, goal: t.goal || t.name, t0: this.t, said: 0, called: false, debate: entry.d || null, way, texte, rng, rubrik, zustand, finale, fin, wertungForce: finale ? 'vip' : null };
+    // Herr Schönnbruns Wertung (wertung.js): steht mit dem Wetter beim Halt fest, damit die Folge einen Regenbogen von
+    // Anfang an zeigen kann (scenes/tv.js); eigener Zufall aus Folge und Ort, der den der Folge nicht verschiebt
+    this.tv.wertung = this.brunnenWertung(this.tv);
     // ab jetzt gehört die Sprachausgabe der Folge: Was spricht, endet höflich, alles andere wartet dahinter (speech.js)
     this.speech.episode?.(true);
     this.quote.tv.push({ t: this.t, n });
@@ -847,7 +852,14 @@ export class ZielPart {
           this.later(5.6, () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
         }
       }],
-      [TV.call, () => this.brunnenCall()],
+      [TV.call, () => {
+        this.brunnenCall();
+        // hat Mini Adam gefragt, was das für ein Brunnen ist, antwortet der Chat mit seinem Ruf (eroeffnung.js)
+        if (tv.fragte) this.later(1.8, () => this.chat(ANTWORT_CHAT[Math.floor(tv.rng() * ANTWORT_CHAT.length)], viewerNameAt(Math.floor(tv.rng() * 9973))));
+      }],
+      // die Karte der Wertung am Rand (Note und Stufe erscheinen mit dem Fazit)
+      [TV.karte, () => this.ui.wertung?.(tv.wertung, TV.fazit - TV.karte)],
+      [TV.fazit, () => this.brunnenFazit(tv)],
       [TV.call + LACHEN_NACH, () => tv.finale && this.finaleLachen()],
       [ANTWORT_T, () => (tv.rubrik === INTERVIEW ? this.brunnenAntwort(tv) : tv.wunsch && this.wunschMuenze(tv))],
       [TV.nomi, () => this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true })],
@@ -859,10 +871,13 @@ export class ZielPart {
   }
 
   /**
-   * Mini Adam grüßt durchs Megafon den Brunnen, mit seiner tiefen Stimme (VOICES.adam); der Satz steht unten im Bild
+   * Mini Adam eröffnet die Folge durchs Megafon, mit seiner tiefen Stimme (VOICES.adam): zuerst die feste Eröffnung
+   * („Willkommen bei BrunnenTV!“, eroeffnung.js; eine Spezialfolge oder Sprachversion setzt tv.eroeffnung), dann ein
+   * zweiter Satz – oft die Frage „Was ist das für ein Brunnen?“, die sein Ruf beantwortet, sonst sein Gruß an diesen
+   * Brunnen (Figur, Name, echter Brunnen), die Zeile einer Rubrik oder der Gag im Ausland. Beide stehen unten im Bild
    * wie ein Megafon-Wunsch, nur mit Herrn Schönnbrun statt eines Käufers – als der moderiert Mini Adam die Folge
-   * (SCHOENNBRUN.label; die Bauchbinde darüber nennt ihn auch). Nur ein
-   * Gruß, der vor seinem Ruf (TV.call) zu Ende ist: Mit langem Ortsnamen bleiben die kürzeren.
+   * (SCHOENNBRUN.label; die Bauchbinde darüber nennt ihn auch). Beide zusammen sind vor seinem Ruf (TV.call) zu Ende:
+   * Mit langem Ortsnamen bleiben die kürzeren Sätze.
    */
   brunnenMegafon(tv) {
     // Staffelfinale: statt des Grußes der erste Satz des Videos; seine Erzählung folgt (finaleTick)
@@ -873,40 +888,101 @@ export class ZielPart {
       this.onMood('megafon', dur);
       return;
     }
-    // (echte Stimmen sprechen oft langsamer als geschätzt: Der Gruß lässt dem Ruf Luft; passt keiner, der kürzeste)
+    // (echte Stimmen sprechen oft langsamer als geschätzt: Die Sätze lassen dem Ruf Luft)
+    const est = (l) => estimateSpeech(l, VOICES.adam.rate);
     const room = (TV.call - TV.line - 0.3) / SPEECH_SLACK;
-    const fit = (list) => list.filter((l) => estimateSpeech(l, VOICES.adam.rate) <= room);
+    const R = tv.rng;
+    const eroeffnung = tv.eroeffnung || EROEFFNUNG[Math.floor(R() * EROEFFNUNG.length)];
+    const left = room - est(eroeffnung);
+    const fit = (list) => list.filter((l) => est(l) <= left);
     // (in Polen grüßt er auf Polnisch, in Frankreich nur verlegen: Podcast, Polnisch statt Französisch – data-memes.js;
     // dieser Gag geht dem Gruß an den Brunnen vor)
     const abroad = MEGAFON_AUSLAND[places[tv.place]?.cc];
+    // (der allgemeine Gruß wird immer gezogen wie früher – so bleibt der Zufall des Streams derselbe –, gesagt wird er
+    // nur noch im Ausland und als Ersatz; „BrunnenTV“ hat die Eröffnung schon gesagt)
     const all = (abroad || BRUNNEN_MEGAFON).map((l) => fillTemplate(l, { ort: tv.name }));
-    // sonst meist ein Gruß, der zu diesem Brunnen passt (seine Figur, sein Name, der echte Brunnen), sonst ein allgemeiner
-    // (der allgemeine wird immer gezogen wie früher, der eigene mit dem Zufall der Folge: siehe startBrunnenTV)
     const fits = fit(all);
-    let text = fits.length ? pick(fits) : all.reduce((a, b) => (b.length < a.length ? b : a));
+    const generic = fits.length ? pick(fits) : null;
     const T = tv.texte;
-    const own = T && !abroad ? fit(T.mega.map((l) => fuelle(l, T, tv.n))) : [];
+    const ohneTV = (list) => list.filter((l) => !l.includes('BrunnenTV'));
+    const own = T && !abroad ? fit(ohneTV(T.mega.map((l) => fuelle(l, T, tv.n)))) : [];
+    const frage = fit(FRAGE);
+    let text = null;
     // an einem Brunnen, der nicht an ist: meist ein Gruß zu seinem Zustand (zustand.js, wie in BrunnenTV)
-    const zust = ZUSTAND_TEXTE[tv.zustand] ? fit(ZUSTAND_TEXTE[tv.zustand].mega) : [];
-    if (zust.length && tv.rng() < 0.85) text = this.tvFresh(zust, tv.rng);
+    const zust = ZUSTAND_TEXTE[tv.zustand] ? fit(ohneTV(ZUSTAND_TEXTE[tv.zustand].mega)) : [];
+    if (zust.length && R() < 0.85) text = this.tvFresh(zust, R);
     else if (tv.rubrik === INTERVIEW) {
-      // im Interview statt des Grußes die Frage an den Brunnen (eine, die vor dem Ruf zu Ende ist)
+      // im Interview die Frage an den Brunnen (eine, die vor dem Ruf zu Ende ist)
       const fragen = INTERVIEW.fragen.filter((f) => fit([fuelle(f.q, T || {}, tv.n)]).length);
       if (fragen.length) {
-        const q = this.tvFresh(fragen.map((f) => f.q), tv.rng);
+        const q = this.tvFresh(fragen.map((f) => f.q), R);
         tv.frage = fragen.find((f) => f.q === q);
         text = fuelle(q, T || {}, tv.n);
       }
     } else if (tv.rubrik === WUNSCHBRUNNEN) {
-      // im Wunschbrunnen statt des Grußes der Aufruf, eine Münze zu werfen
+      // im Wunschbrunnen der Aufruf, eine Münze zu werfen
       const aufruf = fit(WUNSCHBRUNNEN.aufruf);
-      if (aufruf.length) text = this.tvFresh(aufruf, tv.rng);
-    } else if (own.length && tv.rng() < (T.echt ? 0.9 : ANTEIL.mega)) text = this.tvFresh(own, tv.rng);
+      if (aufruf.length) text = this.tvFresh(aufruf, R);
+    } else if (abroad) text = generic;
+    else if (own.length && R() >= FRAGE_ANTEIL && R() < (T.echt ? 0.9 : ANTEIL.mega)) text = this.tvFresh(own, R);
+    if (!text && frage.length) {
+      text = frage[Math.floor(R() * frage.length)];
+      tv.fragte = true;
+    }
+    if (!text) text = ohneTV(fit(all))[0] ?? null;
     this.audio.megafon();
-    // ein Satz der Folge (episode): Was sonst noch reden wollte, wartet dahinter; sein Untertitel kommt mit ihm
-    const dur = this.speech.say(text, 'adam', { episode: true, onStart: (d) => this.ui.megafon(text, d + 1, '', SCHOENNBRUN.label) });
+    // Sätze der Folge (episode): Was sonst noch reden wollte, wartet dahinter; der zweite kommt nach dem ersten, jeder
+    // mit seinem Untertitel
+    const sag = (line) => this.speech.say(line, 'adam', { episode: true, onStart: (d) => this.ui.megafon(line, d + 1, '', SCHOENNBRUN.label) });
+    let dur = sag(eroeffnung);
+    if (text) dur += sag(text);
+    tv.gruss = text ? [eroeffnung, text] : [eroeffnung];
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
     this.onMood('megafon', Math.min(dur, TV.lift.down[0] - TV.line));
+  }
+
+  /**
+   * Herr Schönnbruns Wertung der Folge (wertung.js): Spritzhöhe, Strahlen, Symmetrie und Größe des Brunnens, wie er
+   * gebaut ist, das Licht des Wetters jetzt, ein Regenbogen in der Sonne (nach einem Schauer öfter), der Zustand des
+   * Brunnens (tv.zustand, wenn die Folge einen hat), im Finale die Höchstwertung (tv.wertungForce).
+   */
+  brunnenWertung(tv) {
+    const W = this.weather;
+    const R = mulberry32((Math.imul(tv.n, 2654435761) ^ Math.imul(tv.place + 7, 40503)) >>> 0);
+    const nachRegen = W.endT !== undefined && this.t - W.endT < 150;
+    // (forceRegenbogen: Prüfbilder und Debug)
+    return wertungFor(places[tv.place], { R, weather: W, zustand: tv.zustand ?? 'an', nachRegen, force: tv.wertungForce ?? null, bogen: this.forceRegenbogen ?? null });
+  }
+
+  /**
+   * Nach dem Ruf (die Karte der Wertung steht schon am Rand, ui.wertung): Herr Schönnbruns Fazit durchs Megafon („Insgesamt mein
+   * Fazit“, Mainz 2018; in einer Rubrik nur die Karte, dort antwortet der Brunnen), und der Chat reagiert auf Stufe,
+   * Regenbogen, Regen und Fantasiemaß.
+   */
+  brunnenFazit(tv) {
+    const w = tv.wertung || (tv.wertung = this.brunnenWertung(tv));
+    const R = tv.rng;
+    this.stats.wertung = Math.max(this.stats.wertung || 0, w.gesamt);
+    if (!tv.rubrik) {
+      const room = (TV.nomi - TV.fazit - 0.3) / SPEECH_SLACK;
+      const fits = w.fazit.filter((l) => estimateSpeech(l, VOICES.adam.rate) <= room);
+      const line = fits.length ? fits[Math.floor(R() * fits.length)] : w.fazit.reduce((a, b) => (b.length < a.length ? b : a));
+      this.audio.megafon();
+      const dur = this.speech.say(line, 'adam', { episode: true, onStart: (d) => this.ui.megafon(line, d + 1, '', SCHOENNBRUN.label) });
+      this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
+      tv.fazit = line;
+    }
+    const C = WERTUNG_CHAT;
+    const name = () => viewerNameAt(Math.floor(R() * 9973));
+    const one = (list) => list[Math.floor(R() * list.length)];
+    const stufe = w.zustand !== 'an' ? C.zustand : C[w.stufe.key];
+    this.later(1.4, () => this.chat(one(stufe), name()));
+    if (w.regenbogen) this.later(2.6, () => this.chat(one(w.gesamt >= 10 ? C.zuSchoen : C.regenbogen), name()));
+    else if (w.zeilen.some((z) => z.name === 'Licht' && z.wert === 'Regen')) this.later(2.6, () => this.chat(one(C.regen), name()));
+    else if (R() < 0.35) {
+      const m = w.zeilen.find((z) => z.name === 'Größe').wert.split('in Wirklichkeit ')[1];
+      this.later(2.8, () => this.chat(one(C.fantasie).replace('{m}', m), name()));
+    }
   }
 
   /**
@@ -1100,6 +1176,8 @@ export class ZielPart {
       this.wunschOffen = { ...wunsch, ort: this.tv.name, rng: R, at: this.t + WUNSCH.delay[0] + R() * (WUNSCH.delay[1] - WUNSCH.delay[0]) };
     }
     this.tv = null;
+    // (die Karte der Wertung geht mit der Folge: Danach fährt der Wagen, und der Rand gehört wieder dem Fahren)
+    this.ui.wertung?.(null);
     this.memes.folgeEnde();
     // was hinter der Folge gewartet hat, spricht jetzt (Veraltetes entfällt)
     this.speech.episode?.(false);

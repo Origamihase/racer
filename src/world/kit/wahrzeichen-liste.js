@@ -12,7 +12,7 @@ export const BY_PLACE = new Map();
  * Was make(b, lod) selbst meldet (Breite, Tiefe, Höhe …), ohne die Angaben, die der Baukasten und landmark() dazutun:
  * so steht es in landmark-dims.js (tools/landmark-dims.mjs).
  */
-const ADDED = new Set(['name', 'kind', 'tints', 'weight', 'far', 'places', 'slot', 'title', 'animated', 'tris']);
+const ADDED = new Set(['name', 'kind', 'tints', 'weight', 'far', 'places', 'slot', 'title', 'animated', 'tris', 'jets']);
 export function landmarkDims(info) {
   return Object.fromEntries(Object.entries(info).filter(([k]) => !ADDED.has(k)));
 }

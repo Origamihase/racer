@@ -742,6 +742,38 @@ export class UI {
     this.tvEl.classList.add('pop');
   }
 
+  /**
+   * Herr Schönnbruns Wertung (game/wertung.js) am rechten Rand unter dem Chat, solange die Folge läuft (der Wagen
+   * steht): Zeile für Zeile Spritzhöhe, Strahlen, Symmetrie, Licht, Regenbogen, Gold, Größe mit Fantasiemaß, nach
+   * titelIn Sekunden die Gesamtwertung „x von 10“ und die Stufe. w = null blendet sie aus.
+   */
+  wertung(w, titelIn = 1.4) {
+    if (!this.wertungEl) this.wertungEl = el('div', 'wertung hidden', this.hud);
+    const box = this.wertungEl;
+    box.textContent = '';
+    box.classList.toggle('hidden', !w);
+    if (!w) return;
+    const head = el('div', 'wertung-head', box);
+    el('span', 'wertung-logo', head, '⛲ Herr Schönnbruns Wertung');
+    const list = el('div', 'wertung-rows', box);
+    w.zeilen.forEach((z, i) => {
+      const row = el('div', 'wertung-row' + (z.name === 'Regenbogen' && w.regenbogen ? ' bogen' : ''), list);
+      row.style.animationDelay = (0.15 + i * 0.22).toFixed(2) + 's';
+      el('span', 'wertung-icon', row, z.icon);
+      el('span', 'wertung-name', row, z.name);
+      el('span', 'wertung-wert', row, z.wert);
+      if (z.punkte !== null) {
+        const bar = el('span', 'wertung-bar', row);
+        el('i', '', bar).style.width = Math.round(z.punkte * 10) + '%';
+      }
+    });
+    const foot = el('div', 'wertung-fazit' + (w.stufe.key === 'vip' && w.zustand === 'an' ? ' vip' : ''), box);
+    foot.style.animationDelay = Math.max(0.15 + w.zeilen.length * 0.22, titelIn).toFixed(2) + 's';
+    el('span', 'wertung-note', foot, `${w.gesamt} von 10`);
+    el('span', 'wertung-titel', foot, w.titel);
+    return box;
+  }
+
   /** Rubriken (rubriken.js): Der Brunnen antwortet oder nimmt die Münze – er plätschert, der Untertitel schreibt es. */
   brunnenAntwort(text, dur, label = 'Der Brunnen antwortet') {
     return this.speak('quelle', text, Math.max(1.2, dur), label);

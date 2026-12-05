@@ -348,7 +348,7 @@ console.log('2. Eine Ladesäule in jedem Ort, von weitem zu sehen:');
 // echten Sprachausgabe über einer nachgebauten Web-Speech-API (wie tools/testlauf4-test.mjs 2: Uhr der Seite in
 // Spielzeit, Stimmen 35 % langsamer als geschätzt, speak() gleich nach cancel() verschluckt): Eine Folge unterwegs
 // beginnt mitten in einer langen Sprachdurchsage bzw. mitten in einem langen Satz OMIs. Binnen 0,5 s ist es still (der
-// Satz endet höflich, sein Untertitel geht mit), die Hymne (TV.card) spielt in die Stille, Gruß, Ruf und OMIs Satz der
+// Satz endet höflich, sein Untertitel geht mit), die Hymne (TV.card) spielt in die Stille, Eröffnung und Gruß, Ruf, Fazit und OMIs Satz der
 // Folge beginnen zu ihrer Zeit, der Reihe nach, ganz gesprochen, mit ihrem Untertitel; was derweil sprechen wollte
 // (OMI, ein Megafon-Wunsch), wartet und spricht danach, Veraltetes entfällt.
 console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
@@ -455,6 +455,8 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       }
       if (stage === 2 && g.tv && g.t > R.t0 + TV.line + 1 && !R.omiAsked) {
         R.omiAsked = true;
+        // (so viele Sätze spricht die Folge: Eröffnung und zweiter Satz, Ruf, Fazit – nicht in einer Rubrik –, OMI)
+        R.saetze = g.tv.gruss.length + 1 + (g.tv.rubrik ? 0 : 1) + 1;
         // OMI will mitten in der Folge etwas Wichtiges sagen (am Spiel vorbei direkt in die Sprachausgabe)
         speech.say('Achtung, gleich wird es eng.', 'board', { priority: true });
       }
@@ -498,7 +500,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     ok(nomi && nomi.done && nomi.cut === undefined, `${name}: OMIs Satz der Folge ${nomi ? `ab ${(nomi.start - t0).toFixed(2)} s` : 'fehlt'}`);
     // zwischen Beginn und Ende der Folge spricht nur sie: kein fremder Satz, nichts abgebrochen, nichts verschluckt
     const during = engine.log.filter((e) => e.start >= t0 && e.start < (nomi ? nomi.end : t0 + TV.end));
-    ok(during.length === 3 && during.every((e) => !e.lost && e.cut === undefined), `${name}: in der Folge ${JSON.stringify(R.ep)}`);
+    ok(during.length === R.saetze && during.every((e) => !e.lost && e.cut === undefined), `${name}: in der Folge ${JSON.stringify(R.ep)}`);
     ok(R.marks.line && R.marks.line.text.includes(greet ? greet.text.slice(0, 12) : '?') && R.marks.call && R.marks.call.text === '»' + SCHOENER_BRUNNEN.text + '«', `${name}: Untertitel ${JSON.stringify(R.marks)}`);
     // danach: was gewartet hat, spricht (OMIs Wichtiges, Mini Adams Megafon) – der abgebrochene Satz kommt nicht wieder
     ok(after.some((e) => e.text === 'Achtung, gleich wird es eng.') && after.some((e) => /Achtung, Achtung/.test(e.text)) && !after.some((e) => e.text === R.text), `${name}: nach der Folge ${JSON.stringify(after.map((e) => e.text.slice(0, 24)))}`);

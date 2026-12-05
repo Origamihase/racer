@@ -319,7 +319,6 @@ export const BRUNNEN_MEGAFON = [
   'Durchsage an den Brunnen: Der Chat hat dich lieb!',
   'Achtung! Wasser läuft, Kamera läuft. BrunnenTV!',
   'Hier spricht BrunnenTV. Bitte kräftig sprudeln!',
-  'Fünf von fünf Tropfen für {ort}!',
   'Bitte weiterplätschern! Hier ist BrunnenTV!',
 ];
 /**

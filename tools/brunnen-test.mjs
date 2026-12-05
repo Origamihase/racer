@@ -26,6 +26,7 @@ import { Economy } from '../src/game/economy.js';
 import { albumOf } from '../src/game/album.js';
 import { FOUNTAIN_R, goalKind, goalName, sightBlockers } from '../src/world/kit/layout.js';
 import { MEGA } from '../src/models/miniAdam.js';
+import { EROEFFNUNG } from '../src/game/eroeffnung.js';
 import { SHOP, UPGRADE_LIMITS, AKTIONEN, GAME_NAME, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, BOARD, BRUNNEN_NOMI, BRUNNEN_MEGAFON, SCHOENER_BRUNNEN, SCHOENNBRUN, VOICES, ABSPANN_REISE, fillTemplate } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
@@ -353,8 +354,16 @@ for (const [name, skipAt] of [['none', null]]) {
     else ok(list.length === 0, `${name}: ${what} nach dem Überspringen`);
   };
   once(card.filter((e) => e.n > 0), TV.card, 'Bauchbinde');
-  once(adam, TV.line, 'Megafon-Gruß');
-  once(subs, TV.line, 'Megafon-Untertitel');
+  // Mini Adam durchs Megafon: die Eröffnung und ein zweiter Satz ab TV.line (eroeffnung.js), sein Fazit bei TV.fazit
+  // (wertung.js) – je mit Untertitel
+  const gruss = adam.filter((e) => e.t < TV.call);
+  const gsubs = subs.filter((e) => e.t < TV.call);
+  for (const [list, what] of [[gruss, 'Megafon-Gruß'], [gsubs, 'Megafon-Untertitel']]) {
+    if (end > TV.line) ok(list.length === 2 && list.every((e) => Math.abs(e.t - TV.line) < 2 * DT), `${name}: ${what} ${list.length}× (${list.map((e) => e.t).join(', ')} s, erwartet 2× ${TV.line} s)`);
+  }
+  ok(gruss.length && EROEFFNUNG.includes(gruss[0].text), `${name}: Eröffnung „${gruss[0]?.text}“`);
+  const fazit = adam.filter((e) => e.t >= TV.call);
+  once(fazit, TV.fazit, 'Fazit von Herrn Schönnbrun');
   // der Ruf in jeder Folge genau einmal: zu seiner Zeit, übersprungen vorher mit dem Ende der Folge (beim Losfahren)
   const callT = Math.min(TV.call, end);
   for (const [list, what] of [[call, '„Schöner Brunnen!“'], [callSub, 'Untertitel „SCHÖÖÖÖÖÖÖNER BRUNNEN!!!!!“']]) {
@@ -370,7 +379,8 @@ for (const [name, skipAt] of [['none', null]]) {
   if (end > TV.line) {
     ok(subs[0].label === SCHOENNBRUN.label, `${name}: Untertitel des Megafons „${subs[0].label}“`);
     ok(adam[0].text === subs[0].text && !/\{|\}/.test(subs[0].text), `${name}: Megafon-Gruß „${subs[0].text}“`);
-    ok(estimateSpeech(adam[0].text, VOICES.adam.rate) <= TV.call - TV.line - 0.3, `${name}: Gruß „${adam[0].text}“ läuft in den Ruf hinein`);
+    const lang = gruss.reduce((a, e) => a + estimateSpeech(e.text, VOICES.adam.rate), 0);
+    ok(lang * 1.35 <= TV.call - TV.line - 0.3 + 1e-9, `${name}: Gruß „${gruss.map((e) => e.text).join(' ')}“ läuft in den Ruf hinein`);
   }
   if (call.length && callSub.length) ok(call[0].text === S.say && callSub[0].label === SCHOENNBRUN.label, `${name}: Ruf „${call[0].text}“ / ${callSub[0].label}`);
   if (end > TV.chat) ok(r.log.filter((e) => e.k === 'chat' && e.t >= TV.chat && e.t < TV.chat + 3.5).length >= 3, `${name}: der Chat jubelt kaum`);
@@ -506,7 +516,7 @@ const way = { offers: 0, place: '', gifts: [], arrive: 0, wayMean: 0 };
   ok(mark && mark.type === 'brunnen' && mark.way === true && mark.n === n0 + 1, `unterwegs: Routenmarke ${JSON.stringify(mark)}`);
   // die Folge läuft ab wie am Ziel; das Ziel und die Runde bleiben, es kommt kein Gebot
   let end = -1;
-  for (let i = 0; i < 14 * 30 && end < 0; i++) {
+  for (let i = 0; i < (TV.end + 2) * 30 && end < 0; i++) {
     game.update(DT, ctl, camera);
     ok(game.auction.phase === phase && nv.target === goal, `unterwegs: Runde ${game.auction.phase} / ${nv.target ? nv.target.name : '–'} während der Folge`);
     if (!game.tv) end = game.t;
