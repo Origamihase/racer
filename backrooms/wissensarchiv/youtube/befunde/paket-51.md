@@ -1,0 +1,218 @@
+# Befunde Paket 51
+
+## Unwetter-Ersatzstream (Osthessen) | 5.10.17 | komplette Aufzeichnung (9gUbPeF9DaI, Stream 05.10.2017, hochgeladen 2017-11-08, Livestream-Aufzeichnung 4:28:50)
+https://youtu.be/9gUbPeF9DaI
+Kurzinhalt: Geplant war die „Fletball-WM“ (Wunschstream „Wünsch dir was“) in einer gemieteten Badmintonhalle in Hamburg; wegen Sturm/Unwetter wurde der Bahnverkehr in Norddeutschland eingestellt, Adam strandete in Kassel-Wilhelmshöhe und streamt stationär aus einer Notunterkunft „irgendwo in Osthessen“ (Laptop, OBS, Einblendungen). Chat-Plauderei, Spenden für die Städteauktion, Guide-Vorschläge, Ringschirm-Test, Greifautomat-Unboxing.
+
+### Teil 1 (0:00:00 – ca. 1:08:00)
+- [Gag] 0:00:00 – Begrüßung „Hey, herzlich willkommen zu SkylineTV Live! Heute das große Fletball-…“ – „Ah, ne doch nicht.“
+- [Fakt] 0:00:48 – Bahnchaos wie damals bei der geplanten Kiel-Fahrt: Zug endet um 14 Uhr, Adam strandet in Kassel-Wilhelmshöhe („Kassel-Wirms-Höhe“), Bahnverkehr im Norden (Schleswig-Holstein, Niedersachsen, Hamburger U-Bahnen, Berlin) eingestellt; 45 Minuten im stehenden ICE.
+- [Ort] 0:02:48 / 0:16:12 – Streamt „an einem unbekannten Ort“, „irgendwo Osthessen, zwischen Kassel-Wilhelmshöhe und …“, Notunterkunft; „hier sind wir eigentlich schon fast wie auf dem Dorf“ (0:32:36).
+- [Mechanik] 0:03:04 – Adam durfte einen Wunschstream machen („Wünsch dir was, Adam“), hat das ganze Wochenende geplant.
+- [Fakt] 0:03:30 – Geplant: große Turnierveranstaltung „Fletball-WM“; eingeladen über Twitter/Facebook: Flo Ryan (als Zuschauer), Ex-Guides Smash, Sissi, CF; Vivi als „Miterfinderin von Fleetball“ konnte nicht.
+- [Ort] 0:03:56 / 0:18:00 – Halle in Hamburg gemietet: Badminton-Bereich im „Sportpark Hamburg-Öhlendorf“ (o. ä.), 16–23 Uhr, dreistelliger Betrag; später eingeblendet: 135 € (0:42:52).
+- [Gag] 0:04:16 – Fletball-„Funfact“: WM steht nicht für Weltmeisterschaft, sondern „Wintermeisterschaft“ (drinnen), im Sommer „SM“ (Sommermeisterschaft) klassisch über ein Fleth, „idealerweise in Buxtehude“; künstliche Flete laut Regelwerk verboten, „naturelle Flete“.
+- [Gag] 0:05:00 – Anrede „Partybügel“ (für Party People).
+- [Mechanik] 0:05:08 – Abstimmung/Bot für den nächsten Ort läuft weiter; nachmittags schon Gebote für Augsburg, Erlangen, Nürnberg.
+- [Person] 0:05:58 – Christine im Chat mit dem Bannhammer („dann müsst ihr aus dem Bus wieder aussteigen“); CF heute nicht im Sprachstudio (frei), hilft aber technisch per Nachricht; Sissi und Smash stecken auf dem Weg nach Hamburg vermutlich in Dortmund fest.
+- [Fakt] 0:07:17 – Webseite skylinetv.live wird ab sofort gehostet von „QSO4U“ (o. ä., Hörfehler „Kurs.o4.u“), Steffen und sein Team, die das Format kennen (Schutz gegen DDoS); Adam sieht Spenden über Zahlungseingänge im Mailfach.
+- [Mechanik] 0:08:16 – 2,14 € für „Gehe vorn … mit Malte“ („Hier vorne“-Insider?); Adam will „für die Polizei etwas Bargeld mitnehmen“.
+- [Fakt] 0:08:55 – Ca. 140 Zuschauer („euch 140 Party People“).
+- [Gag] 0:09:00 – „Der blöde Schirm“ (Heiko fragt): Aus der Telegram-Fangruppe empfohlener freihändiger Ringschirm (Umhänge-/Armschirm), „für teures Geld“ bestellt; Adam kriegt ihn nicht an den Arm („Wie zum Henker funktioniert das?“, „guck mal, wie die Haut hier eingeklemmt ist“). Chat-Tipps: „über den Oberarm“ (Fleischschuppe), „tiefer rein“, „Arm durchstecken und auf den Kopf legen“; 4,5 Sterne Bewertung – „wie soll das Ding denn viereinhalb Sterne haben?“
+- [Fakt] 0:09:17 – Telegram-Gruppe „SkylineTV“ ist eine Fangruppe, Adam schreibt dort um 0 Uhr pünktlich immer „Hi“ rein.
+- [Fakt] 0:10:00 – Adam: Handgröße „durchschnittlich oder ein bisschen darunter … keine Hobbit-Hände“.
+- [Gag] 0:10:42 – „An der Kamera übrigens heute: Adam“ (Wolke) – Running Gag der Selbstaufnahme, auch 1:03:17.
+- [Fakt] 0:11:29 – Chris war eigentlich als Kameramann in Hamburg gebucht.
+- [Gag] 0:12:20 – Adam ist dagegen, drinnen Regenschirme aufzuspannen, „weil dann kommt immer ein Straßenbahnfahrer“; Chat: „Hering aufklappen“.
+- [Mechanik] 0:12:51 – Guide werden: Mail an adam@skylinetv… mit Foto und Angabe, in welcher Stadt wann verfügbar; Guideliste auf der Homepage; Adam ärgert sich über Chatter, die nur im Chat sagen „mit mir als Guide wäre das nicht passiert“, statt zu mailen („wer am 35.07. gesagt hat, ich würde Guide machen“).
+- [Gag] 0:13:24 – „Max Mustermann … der hat nämlich viele Kreditkarten.“
+- [Gag] 0:14:47 – Hering im Chat: „zieh dich aus“ – Adam zieht den Pulli aus, „muss kurz wieder anziehen, weil irgendwie ist mir kalt“.
+- [Person] 0:15:04 – „Meine Mutter hat gespendet“ (Nickname?) 22 € für „irgendwas mit Schmetterling“ → Schmetterlingsmuseum (Berlin o. ä.).
+- [Mechanik] 0:15:35 – Spenden für Grönland (Chris), Augsburg mit Shakegirl und Malte (2,98 €), Wanne-Eickel 12,50 € von „Echt Knorke“; Wanne-Eickel liegt vorne.
+- [Fakt] 0:17:09 – Fletball hat Adam mit Vivi in Buxtehude gespielt (Buxtehude-Folge); später in Hamburg mit CF, gefilmt vom Lüneburg-Guide Thomas – Einspieler wird gezeigt (0:19:44–0:25:45): U-Bahn-Ansagen „Hauptbahnhof Süd“, „Berliner Tor“, „Rotes immer oben“, Ball landet fast auf den Gleisen.
+- [Fakt] 0:17:28 – Adam ist aufgeregt, weil er ungewohnt stationär streamt: keine Stimme im Ohr, keine Passanten, keine Polizei.
+- [Gag] 0:18:16 – Bei der Hallenbuchung gefragt, ob man „in Full HD“ streamen darf – „ich habe das Full HD betont“.
+- [Person] 0:25:21 – Abspann des Einspielers: Johannes Michael Lemm (Sprecher der Highlights), Thomas an der Kamera („Kamerakind“, Premiere), Christine im Chat.
+- [Gag] 0:26:13–0:28:13 – Ca. 2 Minuten Tonausfall/Loop („Vielen Dank.“); Adam hat einen Bot programmiert, der bei Tonausfall Bescheid sagt; „Ich tue einfach so, als wenn nichts gewesen wäre.“
+- [Gag] 0:28:46 – Erstmals mit „dieser Kiddy-Software OBS“ – „das ist einfach zu einfach“.
+- [Mechanik] 0:29:00 – Spenden-Bot repariert; Chat wird für die Aufzeichnung mitgeschnitten.
+- [Person] 0:29:09 – Chris spendet 50 € „für die Unterkunft“; Christine: „Chris, bester Mann!“; Adam will Chris' System der Würdigung verbessern.
+- [Gag] 0:29:49 – Frage an den Chat: Bahn-Übernachtung abgreifen, obwohl woanders geschlafen, „auf einer Skala von 1 bis 10, wie asozial ist das?“
+- [Gag] 0:31:08 / 0:32:04 – „Billo-Stream“ (Selbstbezeichnung für den Notstream); „hier hinten habe ich übrigens Feuerwerk, wenn wir wieder 300 Zuschauer werden“.
+- [Fakt] 0:31:36 – Es gab nur ein Fletball-Set (ca. 25 €, CF bot an, eins aus dem Buxtehude-Shop zu besorgen), „muss fair bleiben für alle“.
+- [Fakt] 0:32:51 – Frühere Alternativlösung bei Ausfall: Hannover.
+- [Fakt] 0:33:09 – Rückblick Gifhorn-Stream (Vorwoche): 1 € in ein Kinder-Fahrautomat-Auto am Ladeneingang geworfen, betagte Dame wollte er 1 € für den Einkaufswagen schenken (beim Supermarkt „Famila“), Mitarbeiterin machte Hausrecht geltend, Polizei nahm Personalien auf; ein Mann, der gegen die Wand urinierte, kam ins Bild (wird zensiert). Viele im Chat fanden es übertrieben. [kein Gag – Passanten]
+- [Person] 0:34:50 – Malte = „mein Rechtsanwalt für Bildrecht und SkylineTV-Eskalation“, soll den Gifhorn-Stream vor Veröffentlichung prüfen.
+- [Gag] 0:35:11 – „Das gilt nicht mehr, würde meine Schwester sagen.“
+- [Person] 0:35:26 – Rudi Buddel (Chat): „Streamingbox neu starten“.
+- [Fakt] 0:35:56 – Planungsaufwand: Kurier für Kamera-Adapter (Elgato, 19 € Expressversand über Cyberport, weil Amazon die Bestellung mehrfach ablehnte, Kreditkarte „stark ausgereizt“, Abrechnung am 4./5.); „35-teilige To-Do-Liste“ (Schraube für Licht, Ersatzbatterien, Powerbank von Bittersweet, Verlängerungskabel); Turnier-Matrix mit Spielständen und Tippspiel programmiert. [Marken nur als Fakt]
+- [Person] 0:38:17 – Lars Colonia (o. ä.) gefahren/angefragt; „Chelde“ (o. ä.) zur Fletball-WM gefragt, Antwort: „Na, aber danke.“ – „Was ist eigentlich na für eine Antwort?“
+- [Gag] 0:40:13 – Mail an den Sportpark mit „LG … einfach so für Schleimfaktor, damit ich wirklich vielleicht nichts bezahlen muss“.
+- [Idee] 0:40:36 – Chat: „Kannst ja brunnenmäßig kommentieren“ (DFB-Spiel parallel); Adam: „Tatsächlich habe ich sogar noch einen Brunnen.“
+- [Gag] 0:40:58 – „Irgendwann streamen wir dann auch in den Kindergarten, und dann haben alle 28 Elternteile unterschrieben …“ – Anspielung auf die „betagte Dame von Famila“ und „schöne Frau mit grüner Strähne“ (Gifhorn).
+- [Mechanik] 0:41:22 – Spenden: Nur Stulle (o. ä.) 10 € für Wanne-Eickel, Kneipentoureneskalation 20 € für Erlangen, Rainer Zufall (für Nürnberg; „ich dachte erst, das wäre reiner Zufall“), Chris 2 € über Streamtip.
+- [Mechanik] 0:44:01 – Chat schlägt vor: Gespräche per Skype und Sendung „Endlich Donnerstag“ nennen (Keim des späteren Talk-Formats).
+- [Gag] 0:44:43 – Produktbild des Ringschirms: „Ja, verarsch mich doch nicht“; Model „hat richtig dicken Arm“; Chat: „Adam, du musst pumpen gehen.“
+- [Mechanik] 0:45:25 – Alternativprogramm: Greifautomat (Spielzeug) ausprobieren oder Murmelbahn weiterbauen (Lego-Eisenbahn-Vorschlag).
+- [Gag] 0:48:22 – Patrick: Funfact, auf bahnhof.de gibt Bielefeld „keine gültige Station“ – „Bielefeld gibt es also wirklich nicht.“
+- [Gag] 0:48:52 – Lars schickt Foto mit strahlend blauem Himmel: „wo?“ (Unwetter).
+- [Ort] 0:49:12 – Frankfurt Hbf: ICE um 18:58 nach Paris „darauf ist Verlass“, Gleis 18 hinten bei den Schließfächern, kurz vor der Polizei und dem „Casino“ (Kantine der Bahnmitarbeiter); „Aber genug BahnTV.“
+- [Idee] 0:49:33 – „BahnTV“ als Rubrik (analog BrunnenTV).
+- [Fakt] 0:49:58 – Adam will „Adam-mäßig pünktlich anfangen“ (18 Uhr).
+- [Fakt] 0:50:28 – Schaut „Drachen“-Videos (Drachenlord-Szene), hängt mit „Mimo und Baraka“ hinterher, „ich distanziere mich“; E-Mails von Leuten aus der „Drachenlord-Szene“, MG-Leute „können sich nicht benehmen“ (0:59:09). [kein Gag – Dritte]
+- [Gag] 0:50:44 – Chat-Funfact: „Adam ist in einem Bunker 200 Meter unter der Erde“ – „Ja, so ähnlich, genau.“
+- [Gag] 0:51:16 – Spender „Nico Schwanz“; Adam: er habe statt eines frechen Nicks lieber „Full HD“ gewählt, „seitdem komme ich nicht mehr umher, das zu sagen“.
+- [Fakt] 0:51:42 – Affiliate-Frage: nach „meiner neuesten Amazon-Erfahrung nicht mehr so gut“.
+- [Person] 0:52:22 – „Ice Dragon“ (o. ä., auch „Eisdürken“/„Alswerken“): ehrenamtlicher Kameramann in Bamberg und auf dem Oktoberfest, „geduldig wie eh und je“; bietet mit seiner Freundin (als Guide) einen Stream um Erlangen/Fürth/Nürnberg an, z. B. Cocktail-Tour (Studentenstadt Erlangen), Lost Place, Wunschtermin 12.10.; prüfen Kneipen, LTE (Vodafone/O2), GEMA-Musik. Chat: „Eisdürken = Ehrenmann“.
+- [Fakt] 0:52:33 – Adam war beim Oktoberfest-Stream erkältet, Erkältung ging noch weiter.
+- [Fakt] 0:54:47 – Adam stoppt seine Arbeitszeit sekundengenau (Zeiterfassung); Hallensuche kostete ca. 3,5 Stunden.
+- [Person] 0:55:31 – Meister Proper spendet 50 € für Wüstenrot (bei Schwäbisch Hall) – „hat wirklich einen Rand ab“; Wüstenrot führt; Proper will wieder Guide sein („klar, bin wieder mit dabei“, 0:57:58).
+- [Fakt] 0:56:00 – Adam lernt durch die Städteauktion kleinere Orte kennen; schaut auf Wikipedia (Wüstenrot: Region Stuttgart/Heilbronn).
+- [Fakt] 0:56:52 – Adam fährt normalerweise einen Tag früher zum Streamort.
+- [Mechanik] 0:57:07 – Desirée 2 € für Düsseldorf; Kai Bause bietet sich als Guide am 9.11. an (Ort unklar); Patrick hat ein Konto bei Wüstenrot.
+- [Gag] 0:57:56 – „Mein Nick war früher …, ich wollte immer nach Minden ziehen“ / „Hat Minden schon Strom?“, „Minden ist so Edeka“, „Wieso sind hier drei Leute aus dem Kaff?“ (Chat).
+- [Fakt] 0:58:21 – Guide-Angebot vom Ilshofen-Unterstützer (Vorwoche), Mail nicht gefunden; Ersatzkonzept für Emskirchen existiert, falls es gewinnt (geheim); „keine Aufforderung zu spenden“.
+- [Idee] 1:00:26 – Adam fände es „so geil“, wenn jemand aus dem Chat eine Passantin kennt und er sie mit Namen ansprechen könnte.
+- [Gag] 1:00:59 – „Verspätungsanzeige“ live eingeblendet: ICE nach Interlaken-Ost 350 Minuten Verspätung.
+- [Fakt] 1:01:48 – Adam fragt, wer nur zuhört (z. B. beim Autofahren), um dann mehr zu beschreiben.
+- [Mechanik] 1:02:34 – Tim „Wampus“ (o. ä.) schlägt Magdeburg mit konkreten Programmpunkten vor.
+- [Gag] 1:03:13 – Greifautomat-Unboxing: „Da sind so Merci-Sachen drin“; riesige Batterie („So ein Oschi“); Adam will das Rollo runtermachen, weil „die Oma“ gegenüber ihn beobachtet (1:06:27). Geschenk zum Geburtstag letztes Jahr von einer Person, „die ich vergötter“. [Marke nur als Fakt]
+- [Gag] 1:04:04 – Meister Proper: Einblendung „Adam … durch Wüstenrot auf der Suche nach einem Bausparvertrag“; Rudi Buddel: „Ist das hier eine Verkaufssendung?“ – Adam: „ich kann euch das für das Doppelte des Preises verkaufen“.
+- [Fakt] 1:04:15 – Braunschweig-Korrektur aus dem Chat: Schloss liegt eher am Rand der Innenstadt.
+- [Fakt] 1:05:16 – Adam benutzt Handys ca. 6 Jahre: Samsung Galaxy S3 bis kurz vor Streamstart, dann Huawei Mate 8.
+- [Gag] 1:06:47 – Adam erfindet „fiktive Leute“ im Raum, schaut im Studio nach links „völlig schlechter Schauspieler“, schickt sich selbst Sprachnachrichten.
+- [Mechanik] 1:07:14 – Hans-Maser-Notruf (o. ä.) 35 € für Wüstenrot; Stand: 1. Wüstenrot, 2. Wanne-Eickel, 3. Cocktail-Tour Erlangen.
+- [Fakt] 1:08:00 – Frage, ob er 2018 weitermacht: „Ich will so einen Rekord brechen, den es gar nicht gibt“ – jeden Donnerstag konsequent streamen, bis irgendwann Winterpause; im Winter mehr drinnen: Sportspiele, Turniere, Gesprächsrunden, Hallen füllen.
+
+### Teil 2 (ca. 1:08:00 – 2:40:00)
+- [Fakt] 1:09:00 – Finanzierung „solange es finanziell einigermaßen ausgeglichen ist“; Dank an „Ehrenmänner“ Meister Proper, Chris 87/88/89 (o. ä.), Herbert G., Nico Schwanz und alle mit 2–3 €.
+- [Gag] 1:09:47 – „Einmal im Schnee eskalieren müssen wir doch“ – „dann kann ich immer noch sagen, mir ist kalt“.
+- [Ort] 1:10:00 – Neumünster vorgeschlagen; liegt „30, 40 Kilometer von meiner Sommerresidenz, so Richtung Kiel“ (Adams Sommerresidenz in Schleswig-Holstein).
+- [Fakt] 1:10:28 – Ausland: bisher Graz; bald ein weiteres nicht-deutschsprachiges Land „ohne Minimum“, weil Adam dort ohnehin öfter ist (geheimnisvoll, gemeint ist Polen); Wunsch: Sonnenland-Stream, während es hier schneit; Polen, „Südafrika mit Cynthia“, Mallorca-Stream im Gespräch.
+- [Gag] 1:11:20 – Knecht Ruprecht spendet für Wüstenrot – Adam verwechselt ihn mit dem Simpsons-Hund („Knecht Ruprecht“ = deutscher Name von Knecht Ruprecht/Santa's Little Helper) – „Scheiße, wir sind live.“
+- [Idee] 1:12:07 – Tropical Islands (Berlin/Brandenburg) als Wunschziel: „offizieller Aufruf, wollen wir ins Tropical Island gehen?“
+- [Mechanik] 1:12:37 – Usertreffen/Fantreffen: aus Spaß bei Twitter „Usertreffen vor Famila in Gifhorn“ gepostet, große Resonanz („als hätte ich irgendwelche Fans“); Idee: Spiele in Hotel-Konferenzraum/Sporthalle; als Ort bieten: „Berlin (mit bis zu 1000 Guides)“; Komparsen kosteten bei regulären SkylineTV-Folgen 20 €.
+- [Gag] 1:13:39 – Adam würde sich bei der Famila-Dame bedanken: „erst gab es eine richtig dicke Anzeige und dann eine richtig dicke Thumbnail“. [kein Gag – Privatperson]
+- [Fakt] 1:15:13 – Nach dem Oktoberfest-Stream am Samstag von Frankfurt nach Krakau geflogen (Ryanair, günstig), mit Erkältung → heftige Ohrenschmerzen rechts: Barotrauma; Ärztin in Polen gab Antibiotika/Ohrentropfen; Tipps aus dem Chat: Kaugummi (Marcel), Nasenspray (Patrick). [kein Gag – Gesundheit]
+- [Gag] 1:16:18 – „Ich streame von überall in Full HD, warum habe ich im Flieger kein Netz?“
+- [Gag] 1:17:00 – „Im ICE fluchen sie alle, wenn Verspätung ist“, bei Ryanair beschwert sich keiner.
+- [Fakt] 1:17:17 – Adam hat noch polnische SIM-Karten vom „Krakau-Bonusstream“.
+- [Mechanik] 1:20:06 – Übrig gebliebene Sachen werden zurückgegeben: österreichische Prepaid-SIM-Karten (Graz) für Zuschauer in Österreich – Rainer Winkel nimmt sie (2:08:23); Vergleich: Kuchen vom Fantreffen geht auch wieder mit.
+- [Person] 1:20:25 – Tim „Wawambo“ (o. ä.) bringt beim Fantreffen einen Kuchen mit (Beispiel).
+- [Mechanik] 1:21:35 – Der „Betreiber des Jagdschlosses“ spendet 5 € für Gelbensande (Frau Mertens, die Adam dort angefragt hatte); Malte 2 € für Berlin („Warum verdrehe ich das immer?“).
+- [Gag] 1:22:39 – „Bahnhofstafel-TV“: Live-Abfahrtstafel Frankfurt als „kleiner Service“; Adam bietet Wunschrunde an, welche Bahnhofstafel man sehen will (Dortmund auf Wunsch von Kapandra); Diskussion, ob die Tafel „fake“ ist („die ist wirklich authentisch real“); falsche ID zeigt Finnentrop (Hagen, Olpe, Siegen) an.
+- [Gag] 1:22:56 – BimBam hat nie das Lebkuchenherz bekommen – Adam hält das abgeranzte Oktoberfest-Lebkuchenherz in die Kamera („Hier, BimBam, nimm, nimm“), kostete 6 € statt 18 €; hat es „2000 Kilometer“ im Koffer mitgeschleppt; CF: nächstes Jahr auf der Wiesn umtauschen.
+- [Ort] 1:23:48 – Wanne-Eickel: dort gibt es scharfe Currywurst (Nussstulle/Nur Stulle wohnt in der Nähe).
+- [Person] 1:24:05 – Mareike = Freundin von Ice Dragon, mögliche Guide für Cocktail-Tour Erlangen (Platz 3/4).
+- [Fakt] 1:25:02 – Chat: „Braunschweig-Guide-Inflation“ (viele Zuschauer aus der Region BS/Gifhorn); Julius will Fantreffen in Gifhorn; Adam: Treffen mit großem Vorlauf planen, abstimmen lassen, außerhalb des Streams, „dann kann ich meine private Seite zeigen, bei der ich gar nicht so viel quatsche“.
+- [Gag] 1:26:12 – Spender „Sturmtief Xavier“: 3,66 €, „ein kleiner Orkan mit zahlreichen kleinen Euromünzen“ für Wüstenrot (Name des echten Sturmtiefs dieses Tages).
+- [Fakt] 1:26:43 – „Schlag den Henssler“ (ProSieben) letzten Samstag: Adam schaute aus dem Ausland per 10-Dollar-Proxy; findet niedrigeren Jackpot (250.000 €) weniger spannend; Steffen Henssler spendet? (Chatname). [Marke nur als Fakt]
+- [Gag] 1:27:45 – „Triffst du dich in Wüstenrot mit dem Wüstenrot-Fuchs?“ – Adam will „den größten“ Plüschfuchs besorgen (Dr. Winkler).
+- [Fakt] 1:28:21 – Adam erklärt Neulingen die Spenden: normalerweise mobil 4 Stunden mit gebuchtem Kameramann, Stream kostet „drei- bis vierstellig“; Spenden decken Platzmieten, Equipment, Datenverkehr (Liste auf skylinetv.live); „Ehrenmänner und Ehrenfrauen“.
+- [Gag] 1:30:00 – Holt ein Kissen, „damit ich so tun kann, als wenn mich irgendjemand mit einem Kissen bewirft“; „Blinde-Skription“ (Audiodeskription) für Zuhörer.
+- [Fakt] 1:30:52 – Wüstenrot: Gemeinde mit etwa 6600 Einwohnern, bei Heilbronn; Adam könnte es vorher anschauen, da er Mittwoch einen Termin im Süden hat; in Heilbronn war man noch nicht.
+- [Gag] 1:31:40 – Chat: „Zoom Fail Counter 1“.
+- [Idee] 1:31:45 – Technik-Stream: Streaming-Software, Skripte, Chat-/Spenden-Bots vorstellen („mit eklatanten Sicherheitslücken“).
+- [Gag] 1:33:42 – „Wenn ihr was mit eurem Leben anfangen wollt“, Daumen hoch und weiterschauen; Laptop-Podest mit Klorolle markiert.
+- [Gag] 1:34:43 – Greifautomat-Spiel: „Münzeskalation“ mit Plastik-Coins; laute penetrante Automatenmusik; Adam „schüttelt nicht illegal“, dann fällt doch viel raus („Oh Gott, das darf ich nicht“); Merci-Riegel/Pralinen „Dark Cream“; Radiergummi fast in den Mund genommen.
+- [Fakt] 1:43:21 – Adam war „schon immer Fan von Greifautomaten“, nach 200 € gemerkt, dass es Abzocke ist.
+- [Fakt] 1:43:51 – „Ich mag kein Kaffee“ – kann ohne Kaffee/Koffein Nächte durchmachen.
+- [Gag] 1:38:01 – Logo-Einblendung auf dem Kopf („sieht aus wie ein Wandtattoo“, Fanshop-Idee); Logo inzwischen als Vektordatei.
+- [Gag] 1:46:13 – „Ihr stimmt ab über mein Konsumverhalten.“
+- [Mechanik] 1:47:43 – Murmelbahn (großes Set, 1000 Teile, DIN-A3-Anleitung in drei Teilen, Aufzug mit Riesenbatterie); bisher 2 Stunden Aufbau; Idee eines 14-Stunden-Nachtstreams nur mit Murmelbahn-Aufbau und Bot-Stimme, die den Chat vorliest.
+- [Gag] 1:49:08 – „Für die Blinden unter uns“: Lego-artige Platte mit „Dönerspießen“ und Papprohren.
+- [Fakt] 1:51:05 – Stationär streamen ist „so entspannt“; Wunsch: einmal von zu Hause aus dem Wohnzimmer mit Skyline im Hintergrund streamen; „wenn ich krank bin“ dann gemütlich vom Laptop.
+- [Gag] 1:52:08 – Baumarkt-Anspielung „auf dem Weg zur gefesselten …“ (unklar).
+- [Gag] 1:57:23 – Chat: „Warum hat Adam so einen Einblende-Fetisch?“ – „weil wir unterwegs keine Einblendung machen können … ich hole alles nach, was ich seit meiner Kindheit verpasst habe“.
+- [Brunnen] 1:59:10 – BimBam hat ein Brunnenvideo geschickt, das Adam vertonen soll; eigentlich „gegen das Konzept“: Adam will nur Brunnen selbst filmen, „sonst fängt mir jeder an, Brunnen zuzuschicken“; hatte in einer Glücksphase zugesagt.
+- [Fakt] 2:00:00 – Trotz Billo-Stream 175 Zuschauer.
+- [Gag] 2:00:21 – Idee: Usertreffen an der Murmelbahn, Adam tut nur so, als würde er mitbauen („genau jetzt gucke ich in die Anleitung“) – wie beim Renovieren.
+- [Gag] 2:01:44 – „An der Kamera heute, unser Überbelichter, Adam Wolke.“
+- [Gag] 2:03:47 – Bahnhofstafel: Zug 16:46 plus 350 Minuten; München 390 Minuten Verspätung – Adam rechnet live nach.
+- [Fakt] 2:05:41 – In ca. zwei Wochen Bonusstream mit „Webseitenbewertung“ (o. ä.).
+- [Person] 2:06:07 – Zuschauerin mit „My Little Pony“-Insider: Adam hat versprochen, die erste MLP-Folge mit ihr zu schauen.
+- [Fakt] 2:06:29 – Brunnen-Stream mit CF News fehlt noch („Umstände dazwischengekommen“).
+- [Fakt] 2:06:49 – Highlights München fertig, Sprecher spricht noch ein; Gifhorn komplizierter wegen Zensur; Verzug soll „ab Oktober“ aufgeholt werden; Idee: Arbeitsstream, bei dem man beim Schneiden zuschaut (Facebook/Zweitkanal).
+- [Idee] 2:08:51 – 10-Stunden-Stream, in dem Adam ein 10-Stunden-Video schaut.
+- [Fakt] 2:10:08 – Rendern läuft über Nacht; Telekom-Leitung zu Hause schlechter geworden, notfalls Tagespass 4,99 €; Aufzeichnung wird erst nach den Highlights veröffentlicht.
+- [Mechanik] 2:10:49 – Rainer Winkel 110 € für „etwas mit Emskirchen“ (nachdem Nico Schwanz mit 5 € angefangen hatte) – Emskirchen führt; „diese Rainer-Winkel-Community ist manchmal auch sehr gebend“.
+- [Idee] 2:13:16 – Reaction-/Audiokommentar-Stream zu eigenen Videos (was er bei welcher Szene dachte, wen er nicht ansprach) als Bonusstream; „Making-of-Stream“ als Ort bietbar.
+- [Fakt] 2:13:58 – Hundi-Stream: vielleicht wieder im Frühjahr.
+- [Fakt] 2:14:27 – Chat-Regel gegen Drachenlord-Insider („NWU“, „Mimo und Co.“), damit Neue nicht verwirrt sind. [kein Gag – Dritte]
+- [Mechanik] 2:15:15 – Spontan Skype-Anrufe für Zuschauer („Adam Wolke Entertainment“); „Wenn ja, dann schreibt bitte die 32 in den Chat“; „Wüstenrot-Agentur“ ruft an; Skype-Lautsprecher-Panne („Fuck off Skype“), „Ich habe nichts anderes gemacht. Glaubt mir das.“
+- [Gag] 2:17:48 – „Ich mache mal kurz eine Sprachnachricht für meine imaginäre Freundin.“
+- [Person] 2:22:13 – Skype mit Mareike (Freundin von Ice Dragon), Erlangerin seit 27 Jahren: Cocktails ca. 5 €, XL 8 €, Happy Hour bis 22 oder 0 Uhr; Metal-Kneipe „Schwarzer Ritter“ („Erlebnisgastronomie“); Fun-Metal-Band J.B.O. aus dem Raum Erlangen/Nürnberg – Ice Dragon wollte die Orte aus einem J.B.O.-Song ablaufen (zu zeitaufwendig, Start ab 16 Uhr nötig); Erlangen „kleinste Millionenstadt Bayerns“ (Studenten-Scherz); Siemens-Leute; „Solange wir nicht nach Fürth gehen“ (Kleeblatt-Rivalität).
+- [Gag] 2:26:42 – „Kann man bei euch in der Bar barfuß zahlen?“ (= bar mit Rechnung zum Absetzen).
+- [Fakt] 2:27:14 – Adam trinkt an Alkohol eigentlich nur Cocktails und „Mädchengetränke“, Bier „kann ich trinken, muss aber nicht“, harte Sachen mag er nicht; Zombie in Bamberg „vieles geschauspielert“.
+- [Gag] 2:28:58 – Mareike will Karaoke – „Oh, GEMA, GEMA“; versehentlich Musik angemacht.
+- [Fakt] 2:30:05 – Homepage-Startseite spricht von „Sicherheitsbehörden aufschrecken“/Eskalation; Mareike postete in der Telegram-Gruppe Farbdosen; Adam hat noch Malfarbe aus Buxtehude; „Kreidespray“ (Haare blau färben?) bleibt Überraschung.
+- [Gag] 2:31:15 – „Brandmeldung“: „ein Unfall auf der A7 … Ah, nee, vertan – Hans-Meiser-Notruf hat gespendet“ (37,55 € Wüstenrot); Adam will „aufgeholt“ durch „überholt“ ersetzen.
+- [Gag] 2:32:06 – „Ist nicht die größte Eskalation in Wüstenrot, dass man eine Raiffeisenbank sucht?“ – Sparkassen-Farbe: „Wüstenrot, wenn du Pech hast, ist sie gelb.“
+- [Gag] 2:35:24 – Cocktail-Codes für betrunkenen Adam; Mareike: „Wir setzen dich einfach an den Busbahnhof. Du fällst gar nicht auf.“ – Mareike soll ungeliebte Cocktails „auf Ex“ wegtrinken; Pommes vom Boden.
+- [Idee] 2:37:07 – Seriöse Zweit-Homepage „Skyline Fernsehen“ als „Reisemagazin“ (nur Buxtehude-Ausschnitte, hochwertige Interviews), für Drehanfragen bei Museen/Bars; Mareike wendet „Irreführung“ ein; Alternative: zweiter YouTube-Kanal „Skyline Sightseeing“ parallel gestreamt. Multistreaming heute abgeschaltet („Gümmel-Stream“).
+
+### Teil 3 (ca. 2:40:00 – 3:54:00)
+- [Idee] 2:39:58 – Tarn-Kanal: Eskalationsstreams auf dem „Sightseeing“-Zweitkanal danach auf privat stellen; Chat soll dort Tarnkommentare schreiben („das war wirklich eine schöne Sightseeing-Folge“, „ungefähr wie bei BrunnenTV“); Mareike: „Scheinfirma“ – „fragt da Malte, der kennt sich aus. Der weiß alles.“
+- [Person] 2:41:15 – Malte = „unser Jurist, der Bamberger Guide“.
+- [Mechanik] 2:41:34 – Spendenphase: endet offiziell, verlängert sich, bis 5 Minuten kein Gebot kam (plus Transaktionszeit); neue Orte jederzeit hinzufügbar; auch „Fletballmeisterschaft“ oder „Stream bei mir zu Hause“ bietbar (dann mit einer neuen, noch unbekannten Person).
+- [Fakt] 2:42:05 – Adam war beim Oktoberfest „eine Virenschleuder“ und hat Ice Dragon angesteckt; hätte ein Paket mit Vitamin C und dem „Virendeaktivator“ aus der Oktoberfest-Folge geschickt. [kein Gag – Gesundheit]
+- [Gag] 2:43:20 – Verabschiedung „Tschüss, du Betrüger!“ (nach Telefonat mit Mareike; auch 3:20:00).
+- [Mechanik] 2:43:50 – Rainer Winkel weitere 50 € für Emskirchen („danke für die ganzen Barren und die 5000 Likes, die du dadurch symbolisierst“ – YouNow-Anspielung); Knecht Ruprecht legt für Wüstenrot nach („ich brauche eine Tüte Schokolade“), schlägt einen bisher nie vorgeschlagenen Ort vor.
+- [Person] 2:46:50 – „Willkommen bei den Drachix“ (Begrüßung eines Zuschauers, Marek da 100, o. ä.).
+- [Gag] 2:48:24 – Chris 86/87/88 spendet 135 € für die Hallenreservierung „Sportpark Öhlendorf“ und geht sofort wieder („sorry, bin leider wieder raus“); Spendennachricht automatisch gelöscht, weil seine Mailadresse drin war; Adam: „lasst uns kurz innehalten und Chris dem Ehrenmann danken … geheiligt werde dein Ehrenmannname“ – „Schmeißt die Fuffis“; will Geld zurückgeben, falls er die Halle nicht zahlen muss.
+- [Person] 2:50:43 – Anrufer von einer „Wüstenrot-Agentur“ aus Ludwigsburg (echt oder „Trolling“, Dr. Winkler: „100 % Trolling“); Verbindung bricht ständig ab („Ist er wieder da … ist er wieder weg“).
+- [Fakt] 2:53:48 – Eine Bekannte („Katrin“?) ist in Südafrika.
+- [Mechanik] 2:54:18 – Datenvolumen: 6,98 von 12 GB Telekom verbraucht (Tagespässe möglich); Vodafone funktioniert im Haus nicht („auf dem Dorf“).
+- [Gag] 2:54:57 – Chat: „Ohne Brunnen ist kein richtiger Stream.“
+- [Gag] 2:55:21 – Skype-Sorgentelefon: „Wenn ihr noch Probleme habt, persönliche Probleme … einfach gerne anrufen“, „das Gespräch wird vertrauensvoll behandelt“.
+- [Fakt] 2:56:51 – Name „Fletball“: gespielt in Buxtehude über ein Fleth („Kanalbuchtung“); Idee, die Herstellerfirma um Sponsoring zu fragen.
+- [Gag] 2:57:13 – „Maser Kritik“: „Finde ich echt daneben, dass Adam das mit dem Wetter nicht hinkriegt.“ – „Ja, schade, ne?“
+- [Gag] 2:58:00 – Dropbox will Konto/Business-Abo: „Ich will einfach nur diesen Brunnen.“ – 13 MB in Sekunden geladen.
+- [Mechanik] 2:59:01 / 3:04:18 – Auktion beendet: Wüstenrot (bei Schwäbisch Hall) gewinnt; Meister Proper will dabei sein („jetzt denkt ihr alle, dann kommt er nicht“); Adam fand Emskirchen, Erlangen, Wanne-Eickel, Gelbensande auch gut; „Versicherungswitze hin oder her“.
+- [Brunnen] 3:00:11 – Adam erklärt BrunnenTV: Brunnen unterwegs live synchronisieren, Leute schneiden die Ausschnitte und laden sie auf isolierten Kanälen (z. B. „BrunnenTV“) hoch, sodass es nicht nach SkylineTV aussieht; zugeschickte Clips nur ausnahmsweise, weil er Brunnen lieber selbst live findet („dann ist die Überraschung besonders groß“), sonst bräuchte er eine Brunnen-Datenbank.
+- [Brunnen] 3:09:13 – Live-Synchronisation des BimBam-Clips (Museumsbrunnen): „Willkommen bei BrunnenTV … Sie heben ihre Arme nicht hoch, aber ich sehe die Achseln. Ja, schöner Brunnen“ – „der fließt nur ein bisschen“ – „Oh nein, ich soll leise sein … Ich schmeiß mich aus dem Museum.“ – Danach: „mir ist gerade schwindelig“.
+- [Gag] 3:02:31 – Adam (Norddeutscher) kennt Buxtehude, aber Wüstenrot nur wie einen Biernamen („es gibt wirklich Radeberg“).
+- [Gag] 3:05:17 – Fake-„Meister Propper“ (nur ein P, roter Name) vs. echter Meister Proper (grün): Verifizierung über letzte Ziffer der Mailadresse, Kanal-ID als Lesezeichen gemerkt.
+- [Gag] 3:06:25 – Chat: Paralleluniversum, wo Adam gerade Fletball spielt – Adam: Forscher in „Messe Tschüfsitsch“ haben herausgefunden, „dass Emmergott gleich C ist“ (Pseudowissenschafts-Gag).
+- [Fakt] 3:06:53 – Mietwagen war unmöglich (Flinkster-App, Sixt usw.), alle Autos in Kassel ausgebucht; Ausweichrouten via Kassel und Fulda geprüft.
+- [Gag] 3:12:06 – Adam spielt „Domian“ (Radiosendung): Anrufer, ein „Bayer“, fühlt sich in NRW „ausgegrenzt“ (Grenzkontrolle nach Weißwurst und Bier, Lederhose, „Bayern-Soli“); Adam rät zu „konventioneller NRW-Kleidung“: Jogginghose und halbgefüllte Bierdose; „Wir kommen aus völlig verschiedenen Kulturen: du kommst aus Bayern, ich streame in Full HD.“ Danach: „Pascal ist heute mein Psychologe“. [kein Gag – Teile mit Suizid-Bezug]
+- [Gag] 3:16:11 – Adams eigene „Ausgrenzung“: „etwa 1,50 Meter lange Selfiestange“, Kameramann „ehrenamtlich oder für ein völlig überteuertes Gehalt“, „in Full HD“; Gifhorn als Beispiel.
+- [Gag] 3:20:00 – Streamtip von „Domian“ 1,11 € mit Text „billige Verarsche, ich drehe mich schon im Grabe um“ → Adam sucht ein Hirschbild für den Hintergrund („Domian Hirsch“); Anrufer „Schnittlauch Rettich“.
+- [Fakt] 3:22:02 – Längeres Skype-Gespräch mit Tinschi (später erkannt, 3:53:20; Massengeschmack-Umfeld) über YouNow: unmoderiert, Jugendschutz, Minderjährige; Adam überlegt, dort mit „sinnvollerem“ Content zu streamen und Kids zu raten, nicht zu früh anzufangen; YouNow bisher parallel genutzt. [kein Gag – ernstes Thema, Dritte]
+- [Fakt] 3:30:43 – Adam wollte einen journalistischeren Beitrag über YouNow für MassengeschmackTV machen.
+- [Fakt] 3:33:52 – Adam über seinen Stream: „nicht gerade von Weltkulturerbe geprägt“, aber mit Anstandsregeln, kein Mobbing, Ortsinformationen („in den letzten Wochen ein bisschen mau“); „bis auf die ständige Missachtung der Persönlichkeits- und Bildrechte“.
+- [Fakt] 3:34:03 – Adam hat „mit sogar 20 Jahren abgewartet“, bevor er mit Streamen anfing: erst eigenes Leben und Arbeit auf die Reihe bekommen.
+- [Fakt] 3:31:51 – Gedankenspiel „15-fache Reichweite“: auf YouTube 1670 Zuschauer, auf YouNow 200.
+- [Fakt] 3:35:29–3:47:10 – Ausführliche Diskussion über den Streamer Drachenlord (Rainer Winkler, Emskirchen), Altschauerberg-Anzeiger, ABCDEF-Zusammenfassungen; Adam gegen Besuche bei ihm zu Hause und gegen Einteilung in „Hater“; Emskirchen-Spenden haben damit zu tun. [kein Gag – Dritte/Gesundheit]
+- [Gag] 3:47:26 – Verbindungsstreit: Adam streamt „in Full HD über ein einziges Telekom“ mit 15 Mbit Upload – „weil ich vorbereitet bin auf euch mit drei Netzen“.
+- [Fakt] 3:48:20 – Chat-Idee „Adams Talk“ öfter; Adam: „Dann kommen 200 Euro zusammen dafür, dass ich um 17:30 Uhr meine Sachen aufbaue.“
+- [Person] 3:48:48 – Skype mit Malte („unser Jurist und Guide aus Bamberg und Oktoberfest München“): will Rekord „am häufigsten Gast in Folge bei SkylineTV live“ (dritter Auftritt in Folge) – „Kannst du im Adam-Buch der Rekorde eintragen“; bietet Video-Brunnentour an, Adam lehnt ab (Nachtruhe 22 Uhr, „meine Stimmbänder sind schon wirklich im Arsch“); Brunnen-Tour später in Augsburg live.
+- [Gag] 3:51:49 – Adam kaut/malt nebenbei mit Fingerfarbe (Inhaltsstoffe vorgelesen: „Bitterstoff … Das klingt doch gut“); Malte: „aus medizinischer Sicht“ beunruhigend, „als Elternteil“.
+- [Gag] 3:52:45 – „Was hast du denn so für Probleme? Juristische, persönliche, medizinische, seelsorgerische, religiöse?“ – Malte gewinnt jedes Duell bei Quizduell, war neun Jahre auf katholischer Privatschule.
+- [Fakt] 3:53:44 – Malte ist im Live-Chat von „Endlich Montag“ (Massengeschmack/Fernsehkritiker) gesperrt – Vorbild für den Formatnamen „Endlich Donnerstag“.
+
+### Teil 4 (ca. 3:54:00 – 4:28:50)
+- [Fakt] 3:54:13 – Adam fühlt sich „so vital wie nie zuvor“, nur ein paar Haare fallen aus; hat „nächsten Monat Geburtstag“: Freitag, 3. November (3:58:25: „Nein, an einem Freitag … am dritten“); hält „nicht so viel aus Geburtstagen“, trifft „ein, zwei Persönchen“; Chat (Soling Down): „Adam ist 35“. Malte-Zitat eines Professors: über 30 und morgens tut nichts weh, „dann ist man tot“. [kein Gag – Gesundheit]
+- [Fakt] 3:55:13 – Adams Geburtsjahr wurde in einer „Netzprediger“-Folge verraten (Insider).
+- [Fakt] 3:56:11 – Schlechte Träume in der Nacht vor dem Stream (Kurier, Angst den Stream zu verpassen); Adam ist „sehr selten nervös“, bei 4-Stunden-Marathons eher Stress; beim Netzprediger-Moderieren entspannter; an Streamtagen isst er kaum etwas – „deswegen kloppe ich dann diese vier Big Macs weg“, wenn jemand 10 € spendet.
+- [Gag] 3:58:25 – „Wir können reinfeiern im November.“ / „Die SkylineTV-Fan-Community, die es natürlich gibt.“
+- [Fakt] 3:59:41 – Adam ist mit den Zeugen Jehovas aufgewachsen (nicht getauft, war „ungetaufter Verkündiger“, hat dann „das Weite gesucht“; früher Predigtdienst gemacht, 4:21:51); seine Mutter und viele Verwandte sind Zeugen; ausführliches Gespräch mit Malte über Religion, Sekten, Atheismus. [kein Gag – Familie/Religion]
+- [Person] 4:00:01 – Malte: aus dem Münsterland, katholisch aufgewachsen („Produkt von tausend Jahren Bauerninzest“ – Selbstironie), katholische Privatschule bis Abitur (mündlich in Religion), seit der 8. Klasse Atheist/Agnostiker; wohl Rot-Grün-Farbschwäche („wie Nils“).
+- [Gag] 4:05:36 – Adam (scherzhaft) über Bibelvers „Hebräer 3, Vers 11 … du sollst nicht in Full HD streamen“.
+- [Fakt] 4:05:46 – Adam raucht privat nicht (Stream-Rauchen eher Show).
+- [Fakt] 4:10:13 – Zeugen-Publikation „Fragen junger Leute“ (blaues Buch) als Erinnerung. [kein Gag]
+- [Gag] 4:12:11 – Adams Fingerfarben-Bild: „Das Grüne sieht aus wie irgendein Schleim“; Malte: „schön, mit dem Blau“.
+- [Gag] 4:18:38 – Malte will „ab jetzt in jeder SkylineTV-Live-Folge auftauchen“ – „Ich hoffe nicht“, weil das immer eine ungeplante Unterbrechung bedeuten würde.
+- [Gag] 4:19:44 – „Ah, wir bleiben in Kontakt, habe ich vergessen.“ (Verabschiedungsformel); separater Skype-Account für den Stream angelegt.
+- [Fakt] 4:20:00 – 25 Minuten überzogen.
+- [Gag] 4:20:42 – Fingerfarbe: „Hinweis: keine Körpermalfarben“ – „Warum sind dann hier Handabdrücke?“
+- [Fakt] 4:22:11 – „Völliger Ersatz“; Zusammenfassung folgt; nächste Woche Wüstenrot („Wüstenrot bei Schwäbisch Hall, nicht andersrum“). Handy-Akku 4 %, Stream läuft über Handy-WLAN.
+- [Fakt] 4:23:23 – Chat: „Adam-Talk war super, bitte wiederholen.“ Adam hatte Holger Kreymeier vor 2,5 Jahren per Mail ein Talkformat vorgeschlagen (für die Paywall); Antwort: es gäbe nur Troll-Anrufe. Es gibt schon „Markus Talk“ und „Endlich Montag“ (politischer); Adam würde „die menschliche Variante“ abdecken; Talk im kleinen Studio für vier Stunden am Donnerstag kann man „voten“ (→ späteres Format „Endlich Donnerstag“). Adam guckt „Endlich Montag mit Begeisterung“, könnte kontroverse Anrufer nicht so sachlich nehmen wie Holger. [kein Gag – Politik]
+- [Person] 4:25:21 – Dank: Christine (Bannhammer im Chat), CF (Zoom-Counter „erfolgreich bis zu null gezählt“, Technikhilfe, Hamburg-Organisation), „Adam Wolke für die Kamera“, Sportpark Öhlendorf (keine Rückmeldung), Steffen und Team für das Hosting von skylinetv.live auf QSO4U („will ich immer jetzt auch zum Abschluss machen“).
+- [Fakt] 4:26:08 – Wunsch: wieder für eine Sportaktivität statt Ort abstimmen, Fletball im Winter.
+- [Gag] 4:27:47 – Abschied: „Kuschelt euch schön ein“, nächste Woche Wüstenrot am Donnerstag, „am Freitag sehen wir uns dann wieder bei Netzprediger auf massengeschmack.tv“; Übernachtung „hier ist noch für Obdach gesorgt“.
+- [Gag] 4:28:38 – Letzter Blick auf die Tafel: „Interlaken-Ost 350 Minuten Verspätung“ – „und leckt mich am Arsch“.
+- [Fakt] Zusammenfassung: Neue Insider dieses Streams: „Fletball-WM“ (WM = Wintermeisterschaft, SM = Sommermeisterschaft), „Billo-Stream“, „Bahnhofstafel-TV“/„BahnTV“, Ringschirm, „An der Kamera heute: Adam Wolke“, „imaginäre Freundin“, Greifautomat, Murmelbahn, Skype-Sorgentelefon („Domian“-Parodie), „Adam-Buch der Rekorde“, Sturmtief Xavier; Abstimmungsergebnis Wüstenrot (Wüstenrot-Fuchs, Bausparvertrag, Sparkasse/Raiffeisenbank-Farbe); Ursprung des Talk-Formats „Endlich Donnerstag“ (Chatvorschlag 0:44:01, Bezug auf „Endlich Montag“).
+- [Idee] Spielwelt: „Bahnhofstafel“ als Weltobjekt mit absurden Verspätungen (z. B. „ICE nach Interlaken-Ost: +350 Minuten“); Durchsage „Der komplette Bahnverkehr ist eingestellt worden“; Wetter-Event „Sturmtief“ als Fahrhindernis; Plüsch-Fuchs-Sammelobjekt in Wüstenrot.
+
+FERTIG: 1 Videos gelesen
