@@ -1,7 +1,7 @@
 // BrunnenTV am Navi-Ziel: Einstellungen, Megafon, Album-Standbild – aus main.js gelöst. Was die Folge vom Spiel
 // braucht, holt sie über den Szenen-Kontext m (scenes/context.js).
 import * as THREE from 'three';
-import { TV, ONE_SIDED, dollyFor, megaphoneAt, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, windowAt } from '../world/xxl/brunnentv.js';
+import { TV, ONE_SIDED, dollyFor, megaphoneAt, schneide, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, windowAt } from '../world/xxl/brunnentv.js';
 import { goalKind } from '../world/kit/layout.js';
 import { places } from '../map/graph.js';
 import { buildHandMegaphone } from '../models/megaphone.js';
@@ -158,6 +158,13 @@ export function tvPlace(dt) {
   let fade = 0;
   let inside = false;
   const S = r.shots;
+  // die Kamera gehört nur auf den Brunnen: Nach der Eröffnung (oder mitten in der Regel) schneidet sie vom Fenster weg
+  // (game/eroeffnung.js KAMERA; das Staffelfinale hat seine eigenen Schnitte)
+  const gtv = m.game.tv;
+  if (gtv && gtv.schnitt && S.von !== gtv.schnitt && !gtv.fin) {
+    S.von = gtv.schnitt;
+    schneide(S, gtv.schnitt);
+  }
   const shot = shotAt(t, S);
   // die erste Einstellung der Folge (dorthin gleitet die Drohne, aus dem Cockpit wird abgeblendet) und die letzte
   const first = S.seq[0][2];

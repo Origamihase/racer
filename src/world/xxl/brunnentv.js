@@ -227,6 +227,25 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
 }
 
 /**
+ * Die Kamera gehört nur auf den Brunnen (game/eroeffnung.js KAMERA): Die Einstellung am Fenster (Abschnitt b) endet
+ * zur Sekunde t, und die Einstellung des Rufs (c) übernimmt schon dort – sie fährt dann langsamer, dieselbe Bahn.
+ * Ohne Schnitt läuft die Folge wie geplant (b bis TV.cams.brunnen). t liegt mindestens 0,6 s in b und vor dem Ruf.
+ * Ändert S (seq und die Zeiten der beiden Einstellungen); Ergebnis: die Sekunde des Schnitts oder null.
+ */
+export function schneide(S, t) {
+  if (!S || !S.seq || S.seq.length < 3 || !(t > 0)) return null;
+  const [b, c] = [S.seq[1], S.seq[2]];
+  if (b[2] !== S.plan.b || c[2] !== S.plan.c || b[1] !== c[0]) return null;
+  const at = Math.min(Math.max(t, b[0] + 0.6), TV.cams.brunnen);
+  b[1] = at;
+  c[0] = at;
+  S[b[2]] = { ...S[b[2]], t: [b[0], at] };
+  S[c[2]] = { ...S[c[2]], t: [at, c[1]] };
+  S.weg = at;
+  return at;
+}
+
+/**
  * Hochkant (und in schmalen Fenstern) zeigt das Bild weniger Breite als die gut 86° quer, für die die Kameras gebaut
  * sind: Dann fährt jede so weit von ihrem Blickpunkt zurück, dass Wagen und Brunnen trotzdem hineinpassen – höchstens
  * um ihr dolly. aspect: Breite durch Höhe. Ergebnis: Faktor für den Abstand zum Blickpunkt (1 = wie gebaut).
