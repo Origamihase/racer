@@ -532,7 +532,7 @@ export const FASSUNG_OMI = {
  * Wiki-Kritik, ein Trinkbrunnen sei kein valider Brunnen (Santa Monica 2022).
  */
 export const ECHT_SAETZE = {
-  mega: ['Drei, zwei, eins: BrunnenTV!', 'Schönes Licht! BrunnenTV!', 'Ein seriöses Format! BrunnenTV!'],
+  mega: ['Schöner Brunnen. Schönes Licht.', 'Ein seriöses Format! Echte Brunnen!', 'Tragikomische Brunnen sammeln!'],
   chat: ['BrunnenTV ist ein seriöses Format 🧐', 'Schöner Brunnen. Schönes Licht. ✨', 'Ist das ein valider Brunnen? 🤔',
     'Stein in den Brunnen werfen! 🪨', 'Jedes Mal, Leute: Kanal anlegen! ⛲', 'Wir sammeln die tragikomischsten Brunnen 😂'],
   omi: ['BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.',

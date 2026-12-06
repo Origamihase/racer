@@ -434,7 +434,7 @@ prop('trafficLightGreen', 'signal', (b) => trafficLight(b, 'green'));
 // --- Countdown-Ampel (Memes: Adam wünscht sich Ampeln mit Countdown; der Chat will Grün für 5 Cent kaufen) ----------
 // Fußgängerampel am Bordstein, zur ankommenden Straße gedreht (+z): oben das rote, darunter das grüne Männchen, daneben
 // die Anzeige mit den Sekunden bis Grün. Am Mast ein Schild mit QR-Code („Grün kaufen · 5 Cent“) und ein angeklebter
-// Zettel der 0900-Tombola („Tolle Gewinne!“). Die Schrift kommt als Zusatz (extras, nur nah).
+// Zettel der 0190-Tombola („Tolle Gewinne!“). Die Schrift kommt als Zusatz (extras, nur nah).
 const AMPEL_CD = { h: 3.0, box: [0.3, 0.62, 0.2], y: 2.2, cd: [0.26, 0.2], qr: { y: 1.5, w: 0.34, h: 0.42 }, flyer: { y: 1.05, w: 0.21, h: 0.3 } };
 prop('countdownAmpel', 'signal', (b) => {
   const { F, G, L } = b;
@@ -520,7 +520,7 @@ defs.countdownAmpel.extras = (kit) => {
     c.font = `${Math.round(h * 0.07)}px ${FONT}`;
     c.fillText('Jetzt anrufen:', w / 2, h * 0.45);
     c.font = `bold ${Math.round(h * 0.075)}px ${FONT}`;
-    c.fillText('0900 …', w / 2, h * 0.55);
+    c.fillText('0190 …', w / 2, h * 0.55);
     // Abreißstreifen unten
     c.strokeStyle = '#888';
     c.lineWidth = 1;
@@ -536,7 +536,7 @@ defs.countdownAmpel.extras = (kit) => {
     for (let i = 0; i < k; i++) {
       c.translate(((i + 0.5) * w) / k, h * 0.84);
       c.rotate(-Math.PI / 2);
-      c.fillText('0900', 0, 0);
+      c.fillText('0190', 0, 0);
       c.setTransform(1, 0, 0, 1, 0, 0);
     }
     c.restore();
