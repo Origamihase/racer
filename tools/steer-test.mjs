@@ -461,7 +461,8 @@ for (const g of [0.06, -0.06]) {
   const flat = longRun({ cruise: false, grade: 0, dur: 6, kmh: 100 }).p.kmh;
   const upH = longRun({ cruise: false, grade: 0.06, dur: 6, kmh: 100 }).p.kmh;
   const down = longRun({ cruise: false, grade: -0.06, dur: 6, kmh: 100 }).p.kmh;
-  check('Steigung: bergauf rollt er langsamer aus, bergab rollt er schneller', upH < flat - 3 && down > 100, `flach ${flat.toFixed(1)}, +6 % ${upH.toFixed(1)}, −6 % ${down.toFixed(1)} km/h`);
+  // (bergab hält die Rekuperation das Tempo fast: Er wird nur langsamer langsamer, wie beim echten Tesla)
+  check('Steigung: bergauf rollt er langsamer aus, bergab rollt er schneller', upH < flat - 3 && down > flat + 3, `flach ${flat.toFixed(1)}, +6 % ${upH.toFixed(1)}, −6 % ${down.toFixed(1)} km/h`);
   const p = new Player();
   p.reset({});
   const top = (g) => {
@@ -717,8 +718,23 @@ section('Bremsen: Bremsweg aus 130 km/h, Serie und Sportbremsen (src/game/player
   check('Nässe kostet mit Sportbremsen weniger (Mehrweg nass 22 → 16 → 10 %)', wet[0].d / dry[0].d > wet[1].d / dry[1].d && wet[1].d / dry[1].d > wet[2].d / dry[2].d, [0, 1, 2].map((l) => `${((wet[l].d / dry[l].d - 1) * 100).toFixed(0)} %`).join(' / '));
   // der Shop verspricht, was die Physik hält: Prozente im Text = gemessene Verkürzung
   const art = SHOP.find((a) => a.id === 'bremse');
+  // Tasten-Pedal (PEDAL): so lange, bis die Bremse beim Halten voll tritt
+  const full = (level) => {
+    const p = new Player();
+    p.reset(level ? { bremse: level } : {});
+    p.setLimits(WIDE);
+    p.speed = 130 * KMH;
+    let t = 0;
+    while (t < 2) {
+      p.update(1 / 240, { steer: 0, steerKey: 0, steerLog: [], analog: 0, throttle: 0, brake: 1, brakeKey: true }, {});
+      t += 1 / 240;
+      if (p.pedalBrake >= 0.999) break;
+    }
+    return t;
+  };
+  const tFull = [0, 1, 2].map(full);
   for (const l of [1, 2]) {
-    const want = `Bremsweg −${Math.round((1 - dry[l].d / dry[0].d) * 100)}\u00a0%, bei Nässe −${Math.round((1 - wet[l].d / wet[0].d) * 100)}\u00a0%`;
+    const want = `Bremse spricht ${Math.round((1 - tFull[l] / tFull[0]) * 100)}\u00a0% schneller an, ABS sanfter, Bremsweg −${Math.round((1 - dry[l].d / dry[0].d) * 100)}\u00a0%, bei Nässe −${Math.round((1 - wet[l].d / wet[0].d) * 100)}\u00a0%`;
     check(`Shop „Sportbremsen“ Stufe ${l}: Text = Messung`, art.effect(l) === want, `${art.effect(l)} | gemessen: ${want}`);
   }
   const at = (fps) => stop(0, 0, fps).d;

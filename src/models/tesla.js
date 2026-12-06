@@ -741,6 +741,13 @@ export function buildTesla() {
     setWipers(a0, a1) {
       wipers.set(a0, a1);
     },
+    /**
+     * Nicken (pitch, um x) und Wanken (roll, um z) der Karosserie, wie sie der Wurzel gegeben werden: Die Räder rücken
+     * um so viel zurück, dass sie auf der Straße bleiben (kleine Winkel: Höhe x·roll − z·pitch).
+     */
+    setChassis(pitch, roll) {
+      for (const w of wheels) w.position.y = TESLA.wheelR + w.position.z * pitch - w.position.x * roll;
+    },
     setBrake(b) {
       if (b === brake) return;
       brake = b;

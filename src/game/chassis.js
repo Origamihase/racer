@@ -30,6 +30,17 @@ export const CHASSIS = {
   lag: 0.08,
   droneYaw: 0.5,
   follow: [10, 12, 14],
+  // Nicken (Längsbeschleunigung, m/s², vorwärts positiv): Beim Bremsen taucht die Nase ein, beim Beschleunigen hebt sie
+  // sich; der Kopf geht beim Bremsen nach vorn und nickt mit, beim Beschleunigen in den Sitz. feelLon: weich begrenzt
+  // · wLon: Feder je Stufe (wie w, etwas weicher: ein Auto nickt gemächlicher, als es wankt) · pitch: rad je m/s²
+  // (höchstens pitchMax) · headZ: Kopf nach vorn (m je m/s², höchstens headZMax) · nod: Nicken des Blicks (rad je m/s²)
+  feelLon: 10,
+  wLon: [10, 12.5, 15],
+  pitch: 0.0021,
+  pitchMax: 0.025,
+  headZ: 0.0032,
+  headZMax: 0.03,
+  nod: 0.0009,
 };
 
 /** Weiche Begrenzung auf ±A (bis 60 % unverändert, darüber stetig in die Sättigung). */
@@ -41,6 +52,19 @@ function soft(a, A) {
   return Math.sign(a) * (k + r * Math.tanh((m - k) / r));
 }
 
+/**
+ * Kritisch gedämpfte Feder auf ein im Bild festes Ziel, genau gelöst (bildratenfest): gibt die neue Lage zurück, die
+ * neue Änderung steht in out.v (keine Speicheranforderung je Bild).
+ */
+const SP = { v: 0 };
+function spring(x, v, target, w, dt, out) {
+  const c1 = x - target;
+  const c2 = v + w * c1;
+  const e = Math.exp(-w * dt);
+  out.v = (c2 - w * (c1 + c2 * dt)) * e;
+  return target + (c1 + c2 * dt) * e;
+}
+
 export class Chassis {
   constructor() {
     this.reset();
@@ -49,6 +73,11 @@ export class Chassis {
   reset() {
     this.a = 0; // gefühlte Querbeschleunigung (m/s²), Federweg
     this.av = 0; // ihre Änderung (m/s³)
+    this.l = 0; // gefühlte Längsbeschleunigung (m/s²) und ihre Änderung
+    this.lv = 0;
+    this.pitch = 0;
+    this.headZ = 0;
+    this.nod = 0;
     this.roll = 0;
     this.head = 0;
     this.tilt = 0;
@@ -57,22 +86,25 @@ export class Chassis {
 
   /**
    * Ein Bild: Feder auf die gefühlte Querbeschleunigung (genau gelöst für ein im Bild festes Ziel, also unabhängig
-   * von der Bildrate). latAcc: Querbeschleunigung der Lenkung (m/s², rechts positiv), level: Sportfahrwerk 0 … 2.
+   * von der Bildrate). latAcc: Querbeschleunigung der Lenkung (m/s², rechts positiv), level: Sportfahrwerk 0 … 2,
+   * lonAcc: Längsbeschleunigung (m/s², vorwärts positiv; fehlt sie, nickt nichts).
    */
-  update(dt, latAcc, level = 0) {
+  update(dt, latAcc, level = 0, lonAcc = 0) {
     const C = CHASSIS;
     const i = Math.max(0, Math.min(C.w.length - 1, level | 0));
     this.level = i;
     const target = soft(Number.isFinite(latAcc) ? latAcc : 0, C.feel);
+    const lonT = soft(Number.isFinite(lonAcc) ? lonAcc : 0, C.feelLon);
     if (dt > 0) {
-      const w = C.w[i];
-      const c1 = this.a - target;
-      const c2 = this.av + w * c1;
-      const e = Math.exp(-w * dt);
-      this.a = target + (c1 + c2 * dt) * e;
-      this.av = (c2 - w * (c1 + c2 * dt)) * e;
+      this.a = spring(this.a, this.av, target, C.w[i], dt, SP);
+      this.av = SP.v;
+      this.l = spring(this.l, this.lv, lonT, C.wLon[i], dt, SP);
+      this.lv = SP.v;
     }
     const k = C.amp[i];
+    this.pitch = Math.max(-C.pitchMax, Math.min(C.pitchMax, this.l * C.pitch * k));
+    this.headZ = Math.max(-C.headZMax, Math.min(C.headZMax, this.l * C.headZ * k));
+    this.nod = this.l * C.nod * k;
     this.roll = Math.max(-C.rollMax, Math.min(C.rollMax, this.a * C.roll * k));
     this.head = Math.max(-C.headMax, Math.min(C.headMax, -this.a * C.head * k));
     this.tilt = -this.a * C.tilt * k;
