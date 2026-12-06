@@ -107,12 +107,14 @@ function folge(S, name) {
 }
 
 const zaehl = { folgen: 0, regel: 0 };
-{
-  // (Folge und Ort bestimmen den Zufall der Folge: viele Folgen hintereinander an wechselnden Orten)
+// (Folge und Ort bestimmen den Zufall der Folge: viele Folgen hintereinander an wechselnden Orten, in zwei Streams
+// mit anderer Reihenfolge)
+for (const rueck of [false, true]) {
   const S = stream(1, 'an');
   const orte = ['Fulda', 'Hanau', 'Gießen', 'Marburg', 'Kassel', 'Göttingen', 'Erfurt', 'Würzburg', 'Bamberg', 'Coburg', 'Hameln', 'Celle'].filter((n) => S.game.navi.targets.find((t) => t.name === n));
-  for (let i = 0; i < 70; i++) {
-    const name = orte[i % orte.length];
+  if (rueck) orte.reverse();
+  for (let i = 0; i < 110; i++) {
+    const name = orte[(i * (rueck ? 5 : 1)) % orte.length];
     const r = folge(S, name);
     const tv = r.tv;
     zaehl.folgen++;
@@ -135,7 +137,7 @@ const zaehl = { folgen: 0, regel: 0 };
   }
 }
 const anteil = zaehl.regel / zaehl.folgen;
-ok(zaehl.folgen >= 30 && anteil > 0.03 && anteil < 0.4, `Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen`);
+ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen`);
 
 // BrunnenTV Polska: in Danzig sagt er die Regel auf Polnisch, und die Kamera schneidet mitten darin
 {
