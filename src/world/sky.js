@@ -564,6 +564,17 @@ export class Sky {
     this.envTarget = null;
     this.lastEnvOvercast = -1;
     this.updateEnv();
+    // PMREMGenerator.fromScene zeichnet den Grund jeder Würfelseite mit einem Würfel, den es jedes Mal neu baut und
+    // danach wegwirft – und mit ihm sein Programm: Bei jedem Wetterwechsel (updateEnv) übersetzte three.js es neu, ein
+    // Ruckler im Regen (Audit 4, Befund 5). Ein gleicher Würfel, einmal fürs selbe Ziel übersetzt, hält das Programm.
+    this.pmremHalter = new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshBasicMaterial({ name: 'PMREM.Background', side: THREE.BackSide, depthWrite: false, depthTest: false }),
+    );
+    const ziel = renderer.getRenderTarget();
+    renderer.setRenderTarget(this.envTarget);
+    renderer.compile(this.pmremHalter, new THREE.PerspectiveCamera(90, 1, 0.1, 100));
+    renderer.setRenderTarget(ziel);
     // Nach einem Zurücksetzen der Grafikkarte legt three.js das Ziel der Umgebungskarte neu an, aber leer: Lack, Glas
     // und Cockpit verlören ihr Himmelslicht bis zum nächsten Wetterwechsel. Also im nächsten update neu backen.
     renderer.domElement.addEventListener('webglcontextrestored', () => {

@@ -1,0 +1,54 @@
+// Wächter der UI-Fassade: Das Spiel (src/game) ruft seine Anzeigen über g.ui / this.ui auf, im Browser ist das die
+// Fassade uiFacade in src/main.js. Die Prüfstände geben dem Game eigene Attrappen mit allen Methoden – fehlt eine
+// in der Fassade, fällt das erst im echten Spiel auf. So brach seit dem 29.11. jedes Streamende ohne neues Gebot mit
+// „ui.studioDurchsage is not a function“ ab (studio.announce, „Keine Gebote mehr“), gefunden bei der Messfahrt zu
+// Audit 4, Befund 5. Hier muss jede aufgerufene Methode in der Fassade stehen.
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+const SRC = join(HIER, '..', 'src');
+const fehler = [];
+
+const dateien = (dir) =>
+  readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? dateien(p) : p.endsWith('.js') ? [p] : [];
+  });
+
+/** Namen der Methoden, die ein Quelltext über g.ui / this.ui / game.ui aufruft (auch mit ?.). */
+export const aufrufe = (text) => {
+  const out = new Set();
+  for (const m of text.matchAll(/\b(?:g|this|game)\.ui\.([A-Za-z_$][\w$]*)\s*(?:\?\.)?\(/g)) out.add(m[1]);
+  return out;
+};
+
+/** Schlüssel des Objekts uiFacade in main.js. */
+export const fassade = (text) => {
+  const start = text.indexOf('const uiFacade = {');
+  if (start < 0) return null;
+  const ende = text.indexOf('\n};', start);
+  const körper = text.slice(start, ende);
+  return new Set([...körper.matchAll(/^\s{2}([A-Za-z_$][\w$]*)\s*:/gm)].map((m) => m[1]));
+};
+
+const gerufen = new Map();
+for (const f of dateien(join(SRC, 'game'))) {
+  for (const name of aufrufe(readFileSync(f, 'utf8'))) if (!gerufen.has(name)) gerufen.set(name, f.slice(SRC.length + 1));
+}
+const keys = fassade(readFileSync(join(SRC, 'main.js'), 'utf8'));
+if (!keys) fehler.push('const uiFacade = { … } in src/main.js nicht gefunden');
+else {
+  for (const [name, wo] of gerufen) if (!keys.has(name)) fehler.push(`${wo} ruft ui.${name}(…), die Fassade uiFacade in src/main.js hat es nicht`);
+}
+if (gerufen.size < 15) fehler.push(`nur ${gerufen.size} UI-Methoden gefunden – sucht das Muster noch richtig?`);
+
+// Gegenprobe: eine gerufene Methode, die der Fassade fehlt, fällt auf
+const probeAufrufe = aufrufe('g.ui.studio(a); this.ui.studioDurchsage?.(b, c);');
+const probeFassade = fassade('const uiFacade = {\n  studio: (t, d) => ui.studio(t, d),\n};');
+if (!(probeAufrufe.has('studioDurchsage') && probeFassade.has('studio') && !probeFassade.has('studioDurchsage'))) fehler.push('Gegenprobe: die fehlende Methode fiel nicht auf');
+
+for (const f of fehler) console.log(`FEHLER: ${f}`);
+if (fehler.length) process.exit(1);
+console.log(`uifassade-test: ${gerufen.size} UI-Methoden aus src/game, alle in der Fassade`);

@@ -214,12 +214,16 @@ function renderSide() {
   sideCam.position.copy(localToWorld(tmpV2.set(EYE.x, EYE.y, EYE.z)));
   sideCam.lookAt(localToWorld(tmpV2.set(EYE.x - 30, EYE.y - 1.6, EYE.z)));
   m.tesla.root.visible = false;
+  // die Innenraumleuchte bleibt in der Szene (gleiche Zahl Lichter, models/tesla.js), leuchtet hier aber nicht
+  const licht = m.tesla.cabinLight.intensity;
+  m.tesla.cabinLight.intensity = 0;
   const clear = renderer.autoClear;
   renderer.autoClear = true;
   renderer.setRenderTarget(m.sideRT);
   renderer.render(m.scene, sideCam);
   renderer.setRenderTarget(null);
   renderer.autoClear = clear;
+  m.tesla.cabinLight.intensity = licht;
 }
 
 /** Effekte über Welt und Cockpit zusammen (siehe postMat). */
