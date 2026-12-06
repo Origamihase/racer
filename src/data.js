@@ -103,7 +103,7 @@ export const STAMM_LINES = {
 
 // Das Autoradio (src/radio.js, Game.onRadio): Was der Chat sagt, wenn Mini Adam umschaltet – je Sender und fürs Ausschalten
 export const RADIO_LINES = {
-  jamfm: ['JAM FM! Da war Adam doch auch 📻', 'Ahh, JAM FM, die alte Heimat ❤', 'JAM FM im Wagen, so muss das', 'Lauter! 🔊',
+  jamfm: ['JAM FM! Da war Adam doch auch 📻', 'Ahh, JAM FM, da war Adam live zu Gast ❤', 'JAM FM im Wagen, so muss das', 'Lauter! 🔊',
     'Grüße an JAM FM aus dem Tesla 👋', 'Endlich Musik zum Fahren 🎶'],
   bayern1: ['Bayern 1, jetzt wird es gemütlich 😄', 'Oldies für die Autobahn 🎶', 'Bayern 1? Respekt, Mini Adam', 'Die Musik von früher, schön ❤',
     'Jetzt noch eine Brotzeit dazu 🥨', 'Mitsingen ist Pflicht'],
@@ -1196,7 +1196,7 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab' },
   { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
   { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
-  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Wo ist der Kameramann mit der Laternen-Superkraft?', when: 'land' },
+  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
   { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet' },
