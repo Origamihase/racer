@@ -849,7 +849,10 @@ export class Cockpit {
    */
   placeCamera(camera, carMatrix, t, speed, sway, dt, gaze = 0) {
     // das Abklingen von shake passiert einmal pro Bild im Hauptprogramm (auch in Drohne, Pause, Abspann)
-    const vib = Math.min(1, speed / 60) * 0.0025 + this.shake * 0.03;
+    // feines Vibrieren: mit dem Tempo und mit der Rauheit des Belags (game/fahrbahn.js: Autobahn glatt, Ort und
+    // Standstreifen rau)
+    const rough = sway ? sway.rough || 0 : 0;
+    const vib = Math.min(1, speed / 60) * 0.0025 * (0.7 + 1.6 * rough) + this.shake * 0.03;
     // der Kopf hängt straff am Fahrwerk (dessen Feder ist schon kritisch gedämpft): hier nur gegen Sprünge beim Wechsel
     // zwischen Fahrt und Szene
     this.headOffset.x = damp(this.headOffset.x, sway ? sway.head : 0, 20, dt);
@@ -859,9 +862,11 @@ export class Cockpit {
     const nod = sway ? sway.nod || 0 : 0;
     const ox = this.headOffset.x + (Math.sin(t * 37) * 0.5 + Math.sin(t * 23) * 0.5) * vib;
     const oy = (Math.sin(t * 29) + Math.sin(t * 13.3)) * 0.5 * vib + Math.sin(t * 1.4) * 0.003;
+    // der Sitz nimmt dem Kopf einen Teil des Hubs über Fugen ab: Der Blick zuckt gegen das Armaturenbrett (headY)
+    const hy = sway ? sway.headY || 0 : 0;
     // (läuft in jedem Bild: Hilfsobjekte statt neuer)
     const C = this.camTmp || (this.camTmp = { q: new THREE.Quaternion(), q2: new THREE.Quaternion(), e: new THREE.Euler() });
-    camera.position.set(EYE.x + ox, EYE.y + oy, EYE.z + this.headOffset.z).applyMatrix4(carMatrix);
+    camera.position.set(EYE.x + ox, EYE.y + oy + hy, EYE.z + this.headOffset.z).applyMatrix4(carMatrix);
     C.q.setFromRotationMatrix(carMatrix);
     C.e.set(PITCH + oy * 2 + nod, this.headOffset.x * 0.6 + gaze + Math.sin(t * 0.31) * 0.004, tilt + ox * 0.8, 'YXZ');
     camera.quaternion.copy(C.q).multiply(C.q2.setFromEuler(C.e));
@@ -877,7 +882,9 @@ export class Cockpit {
   update(st) {
     const { dt, t } = st;
     // st.steer ist schon die ruhige Lenkkurve aus steering.js: hier nur noch eine Spur glätten, kein Nachhinken
-    this.wheelAngle = damp(this.wheelAngle, st.steer * 1.25, 40, dt);
+    // an der Haftgrenze zittert das Lenkrad fein (st.grip 0 … 1, game/player.js squeal)
+    const shiver = st.grip ? Math.sin(t * 47) * 0.018 * st.grip : 0;
+    this.wheelAngle = damp(this.wheelAngle, st.steer * 1.25 + shiver, 40, dt);
     this.wheel.rotation.z = -this.wheelAngle;
     // Griff ans Bildformat angleichen (nach dem Drehen des Handys gleiten die Hände hin)
     if (this.grip !== this.gripTarget) {

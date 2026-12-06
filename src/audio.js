@@ -139,7 +139,7 @@ export class Audio {
   }
 
   /** Laufende Geräusche an den Fahrzustand anpassen. */
-  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0 }) {
+  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0, rough = 0 }) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const v = paused ? 0 : speed;
@@ -151,8 +151,9 @@ export class Audio {
     this.motor.gain.setTargetAtTime(paused ? 0 : (0.012 + throttle * 0.03 + v * 0.0004) * cab * duck, t, 0.08);
     this.whine.frequency.setTargetAtTime(500 + v * 48, t, 0.05);
     this.whineGain.gain.setTargetAtTime(paused ? 0 : (0.0025 + throttle * 0.006) * Math.min(1, v / 8) * duck, t, 0.08);
-    this.roadFilter.frequency.setTargetAtTime(200 + v * 22, t, 0.1);
-    this.roadGain.gain.setTargetAtTime(paused ? 0 : clamp(v / 60, 0, 1) * 0.11 * cab * duck, t, 0.1);
+    // Abrollen: ein rauer Belag (Ort, Standstreifen: game/fahrbahn.js) rauscht lauter und tiefer
+    this.roadFilter.frequency.setTargetAtTime((200 + v * 22) * (1 - 0.3 * rough), t, 0.1);
+    this.roadGain.gain.setTargetAtTime(paused ? 0 : clamp(v / 60, 0, 1) * 0.11 * (0.85 + 0.8 * rough) * cab * duck, t, 0.1);
     this.windGain.gain.setTargetAtTime(paused ? 0 : clamp((v / 65) ** 2, 0, 1) * 0.08 * duck, t, 0.1);
     this.windFilter.frequency.setTargetAtTime(500 + v * 14, t, 0.1);
     this.rainGain.gain.setTargetAtTime(paused ? 0 : rain * 0.05 * (0.7 + v / 120), t, 0.3);
@@ -177,6 +178,12 @@ export class Audio {
       this.absT = 1 / 14;
       this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + Math.random() * 40, q: 1.2 });
     }
+  }
+
+  /** Ein Rad über eine Fuge (game/fahrbahn.js): ein dumpfes Klack, power 0 … 1. */
+  thump(power) {
+    if (!this.ready || power <= 0) return;
+    this.noiseBurst(0.05 + 0.04 * power, 0.05 + 0.12 * power, { type: 'lowpass', freq: 150 + 120 * power, q: 1 });
   }
 
   // --- Einmal-Geräusche ------------------------------------------------

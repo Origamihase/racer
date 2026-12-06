@@ -44,6 +44,8 @@ import { Game } from './game/game.js';
 import { Radio } from './radio.js';
 import { WAVE } from './game/wave.js';
 import { CHASSIS } from './game/chassis.js';
+import { Fahrbahn } from './game/fahrbahn.js';
+import { bridgesOf } from './world/xxl/bridges.js';
 import { Pickups } from './game/pickups.js';
 import { UI } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
@@ -233,6 +235,22 @@ facecam.setRearView(mirrorRT.texture);
 // (gefilmt nur mit der Facecam, auf „niedrig“ gar nicht: dann zieht dort die gemalte Landschaft vorbei)
 // Takt des ABS-Pulsierens am Gamepad (s bis zum nächsten)
 let absPulse = 0;
+// Fahrbahn unter den Rädern (game/fahrbahn.js): Fugen, Kanaldeckel, Brückenübergänge, rauer Standstreifen; die
+// Brückenenden je Abschnitt einmal gesammelt
+const fahrbahn = new Fahrbahn();
+const jointsOf = new WeakMap();
+function bridgeJoints(sec) {
+  if (!sec) return null;
+  let j = jointsOf.get(sec);
+  if (!j) {
+    j = [];
+    for (const b of bridgesOf(sec)) j.push(b.c0, b.c1);
+    jointsOf.set(sec, j);
+  }
+  return j;
+}
+// Takt des Zitterns an der Haftgrenze am Gamepad
+let gripPulse = 0;
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
 const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
@@ -621,6 +639,7 @@ function startRun() {
   fxState.fade = 1;
   cockpit.shake = 0;
   chassis.reset();
+  fahrbahn.reset();
   // jede Fahrt beginnt mit der Startszene im Ladepark des Startorts (ohne Ladepark gleich am Steuer)
   Object.assign(chargeRun, { hello: false, said: false, waveT: -1, greetT: Infinity });
   chargeRun.id++;
@@ -1076,6 +1095,21 @@ function step(dt, { render = true } = {}) {
           input.rumble(0.3 * p.abs, 70);
         }
       }
+      // Fahrbahn: jede Fuge zweimal (Vorder-, dann Hinterachse) – Karosserie, Ton und Gamepad; dazu die Rauheit des Belags
+      const sec = xxl.trip ? xxl.trip.section : null;
+      for (const b of fahrbahn.update({ s: p.s, v: p.speed, kind: sec ? sec.kind : 'ab', shoulder: p.onShoulder, joints: bridgeJoints(sec) })) {
+        chassis.bump(b.power, b.axle);
+        audio.thump(b.power);
+        if (b.power > 0.12) input.rumble(0.1 + 0.5 * b.power, 40 + 40 * b.power);
+      }
+      chassis.rough = fahrbahn.rough;
+      // Haftgrenze: Das Lenkrad zittert, am Gamepad ein feines Pulsieren, bevor der Wagen schiebt
+      chassis.grip = p.squeal;
+      gripPulse -= dt;
+      if (p.squeal > 0.25 && gripPulse <= 0) {
+        gripPulse = 0.12;
+        input.rumble(0.15 + 0.35 * p.squeal, 60);
+      }
       chassis.update(dt, p.latAcc, p.firm, p.lonAcc);
       updateCarMatrix();
       updateLookAhead(dt, p);
@@ -1230,7 +1264,7 @@ function step(dt, { render = true } = {}) {
       ui.setTurn(turnIns);
     }
     cockpit.update({
-      dt, t: simT, steer: p.wheel, latAcc: p.latAccSm, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
+      dt, t: simT, steer: p.wheel, latAcc: p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
       sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
       screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || stopRun.rev), visible: cockpitOn,
     });
@@ -1244,6 +1278,7 @@ function step(dt, { render = true } = {}) {
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
     squeal: state === 'drive' ? p.squeal : 0, rattle: state === 'drive' ? (3 * p.hits) / p.maxHits : 0,
     abs: state === 'drive' ? p.abs : 0,
+    rough: state === 'drive' ? fahrbahn.rough : 0,
   });
 
   // Effekte

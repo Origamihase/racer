@@ -24,10 +24,12 @@ const droneQuat = new THREE.Quaternion();
 const droneAim = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
 const keyCam = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
 const droneMatrix = new THREE.Matrix4();
+const dronePos = new THREE.Vector3();
 
 export function updateCarMatrix() {
   const p = m.game.player;
-  carPos.set(p.x, 0, 0);
+  // (Hub der Karosserie durch Fugen der Fahrbahn: game/fahrbahn.js, chassis.heave)
+  carPos.set(p.x, chassis.heave, 0);
   carEuler.set(chassis.pitch, -p.yaw, chassis.roll, 'YXZ');
   carQuat.setFromEuler(carEuler);
   carMatrix.compose(carPos, carQuat, ONE);
@@ -36,7 +38,7 @@ export function updateCarMatrix() {
   m.cockpit.root.position.copy(carPos);
   m.cockpit.root.quaternion.copy(carQuat);
   // die Räder bleiben auf der Straße, nur die Karosserie nickt und wankt
-  m.tesla.setChassis?.(chassis.pitch, chassis.roll);
+  m.tesla.setChassis?.(chassis.pitch, chassis.roll, chassis.heave);
 }
 
 // Blick in die Kurve: Cockpit und Verfolgerdrohne drehen sich sacht zum Straßenpunkt 25–60 m voraus und neigen
@@ -103,7 +105,8 @@ export function placeDrone(dt, mode) {
     // hinter dem Wagen, mit dem halben Gierwinkel geschwenkt und kaum versetzt: Sie bleibt eng am Wagen, statt ihn bei
     // jedem Spurwechsel quer durchs Bild gleiten zu lassen (Fahrwerk)
     droneQuat.setFromAxisAngle(UP_AXIS, -p.yaw * CHASSIS.droneYaw);
-    droneMatrix.compose(carPos, droneQuat, ONE);
+    // (ohne den Hub der Karosserie: Die Drohne zuckt bei Fugen nicht mit)
+    droneMatrix.compose(dronePos.set(carPos.x, 0, carPos.z), droneQuat, ONE);
     pos = droneAim.pos.set(-p.vx * CHASSIS.lag, 3.3, 9.2).applyMatrix4(droneMatrix);
     look = droneAim.look.set(0, 1.0, -14).applyMatrix4(droneMatrix);
     // in die Kurve schauen (um die Kamera gedreht) und mit der Straße etwas hoch oder runter

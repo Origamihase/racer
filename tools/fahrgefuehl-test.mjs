@@ -7,9 +7,13 @@
 // - Nicken (chassis.js): Bremsen senkt die Nase, Beschleunigen hebt sie, ohne Überschwingen; das Sportfahrwerk nickt
 //   weniger und ist schneller ruhig.
 // - ABS bei Vollbremsung, mit Sportbremsen sanfter.
+// - Fahrbahn (fahrbahn.js): Fugen fest am Meter, jede zweimal (Vorder-, dann Hinterachse), Brückenenden kräftig,
+//   der Standstreifen rumpelt dicht, Orte rauer als die Autobahn; rückwärts und bei Sprüngen nichts; der Hub der
+//   Karosserie bleibt klein und klingt ohne Nachwippen ab, mit Sportfahrwerk schneller.
 // - Messwerte: 0 auf 100, Bremsweg 100 auf 0, Verzögerung ohne Pedal bei 130 km/h.
 import { Player, KMH, PEDAL, REGEN, regenDecel, pedalRamp } from '../src/game/player.js';
-import { Chassis } from '../src/game/chassis.js';
+import { Chassis, CHASSIS } from '../src/game/chassis.js';
+import { Fahrbahn, FAHRBAHN, belagOf } from '../src/game/fahrbahn.js';
 
 let fails = 0;
 let checks = 0;
@@ -191,6 +195,62 @@ const ctl = (o = {}) => ({ steer: 0, steerKey: 0, steerLog: [], analog: 0, throt
   r.speed = 100 * KMH;
   r.update(1 / 60, ctl({ brake: 0.5 }), {});
   ok(p.abs === 1 && q.abs > 0 && q.abs < 1 && r.abs === 0, `ABS: voll ${p.abs}, Sportbremsen 2 ${q.abs}, halbe Bremse ${r.abs}`);
+}
+
+// --- Fahrbahn -----------------------------------------------------------------------------------------------------
+{
+  const drive = (q, from, to, v, dt = 1 / 60) => {
+    const f = new Fahrbahn();
+    const hits = [];
+    let t = 0;
+    for (let s = from; s <= to; s += v * dt, t += dt) for (const b of f.update({ ...q, s, v })) hits.push({ t, ...b });
+    return hits;
+  };
+  // eine Brücke: Fugen bei 1000 und 1250 m, auf der Autobahn mit 30 m/s
+  const v = 30;
+  const br = drive({ kind: 'ab', joints: [1000, 1250] }, 900, 1350, v).filter((h) => h.power > 0.5);
+  const gap = br.length === 4 ? br[1].t - br[0].t : NaN;
+  ok(br.length === 4 && br[0].axle === 'front' && br[1].axle === 'rear', `Brückenfugen: je Fuge Vorder- und Hinterachse (${br.map((h) => h.axle).join(', ')})`);
+  ok(Math.abs(gap - (2 * FAHRBAHN.axle) / v) < 0.04, `zwischen den Achsen vergeht Radstand / Tempo: ${f2(gap)} s`);
+  // gleich bei jeder Fahrt und bei jeder Bildrate
+  const a = drive({ kind: 'ab' }, 0, 5000, v).length;
+  const b = drive({ kind: 'ab' }, 0, 5000, v, 1 / 144).length;
+  ok(a === b && a > 20, `Fugen fest am Meter: ${a} Stöße bei 60 fps, ${b} bei 144 fps auf 5 km Autobahn`);
+  const town = drive({ kind: 'stadt' }, 0, 2000, 14).length / 2;
+  const ab = drive({ kind: 'ab' }, 0, 2000, 14).length / 2;
+  const sh = drive({ kind: 'ab', shoulder: true }, 0, 200, 25).length / 2;
+  console.log(`  Fahrbahn: Fugen je km Autobahn ${f1(ab / 2)}, Ort ${f1(town / 2)}, Standstreifen ${f1(sh * 5)}`);
+  ok(town > ab && sh * 10 > town, 'der Ort hat mehr Fugen als die Autobahn, der Standstreifen rumpelt am dichtesten');
+  ok(belagOf('stadt') === 'stadt' && belagOf('conn') === 'ab' && belagOf('zub') === 'land', 'Belag je Straßenart');
+  // rückwärts und bei Sprüngen: nichts
+  const f = new Fahrbahn();
+  f.update({ kind: 'ab', s: 1010, v: 1, joints: [1000] });
+  const back = f.update({ kind: 'ab', s: 990, v: 1, joints: [1000] }).length;
+  f.update({ kind: 'ab', s: 1000.5, v: 30, joints: [5000] });
+  const warp = f.update({ kind: 'ab', s: 6000, v: 30, joints: [5000] }).length;
+  ok(back === 0 && warp === 0, `rückwärts ${back}, Sprung ${warp} Stöße`);
+  // Hub der Karosserie: klein, ohne Nachwippen, mit Sportfahrwerk schneller weg
+  const settle = (level) => {
+    const c = new Chassis();
+    c.update(1 / 60, 0, level, 0);
+    c.bump(FAHRBAHN.bridge, 'front');
+    let max = 0;
+    let neg = 0;
+    let t = 0;
+    let quiet = null;
+    for (let i = 0; i < 120; i++) {
+      c.update(1 / 60, 0, level, 0);
+      t += 1 / 60;
+      max = Math.max(max, c.heave);
+      neg = Math.min(neg, c.heave);
+      if (quiet === null && i > 3 && c.heave < max * 0.05) quiet = t;
+    }
+    return { max, neg, quiet };
+  };
+  const s0 = settle(0);
+  const s2 = settle(2);
+  ok(s0.max > 0.005 && s0.max <= CHASSIS.heaveMax && s0.neg >= -1e-9, `Brückenfuge: Hub ${f1(s0.max * 1000)} mm, ohne Nachwippen`);
+  ok(s2.quiet < s0.quiet, `Sportfahrwerk dämpft schneller: ruhig nach ${f2(s0.quiet)} / ${f2(s2.quiet)} s`);
 }
 
 console.log(`${checks - fails} von ${checks} Prüfungen bestanden.`);
