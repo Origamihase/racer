@@ -146,6 +146,18 @@ export const SPRACHEN = [
     chat: ['DANSKE! 🇩🇰', 'Danske version 😂', 'Hej hej! 🇩🇰', 'Danske! Danske!'],
   },
   {
+    // Danzig, 16.11.2017: Der Chat stimmte über die Sprache ab, Polnisch gewann; Adam erklärte dem polnischen
+    // Kameramann auf gebrochenem Polnisch, dass die Kamera nur auf den Brunnen gehört („Brunnen“ kannte er auf
+    // Polnisch nicht), dann Polnisch-Deutsch-Mischmasch: „Ich liebe BrunnenTV Polska“ (eroeffnung.js KAMERA)
+    key: 'polska',
+    cc: ['PL'],
+    name: 'BrunnenTV Polska',
+    kamera: true,
+    gruss: ['Kamera tylko na … Brunnen! Brunnen!', 'Proszę, kamera tylko na Brunnen!'],
+    omi: ['BrunnenTV Polska, wie 2017 am Neptunbrunnen in Danzig. Die Kamera blieb auf dem Brunnen.', 'BrunnenTV Polska aus {ort}. Die Kamera gehört nur auf den Brunnen.'],
+    chat: ['BRUNNENTV POLSKA 🇵🇱', 'Ich liebe BrunnenTV Polska ❤', 'Kamera auf den Brunnen! 📷', 'Polnisch-Deutsch-Mischmasch 😂'],
+  },
+  {
     key: 'luxemburg',
     cc: ['LU'],
     name: 'Luxemburgische Version',

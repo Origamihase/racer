@@ -18,7 +18,7 @@ import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH } from '../rubriken.js';
 import { wertungFor, WERTUNG_CHAT } from '../wertung.js';
-import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT } from '../eroeffnung.js';
+import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA } from '../eroeffnung.js';
 import { ZUSTAND_TEXTE } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
 
@@ -940,12 +940,34 @@ export class ZielPart {
     // eine Spezialfolge, Sprachversion oder Fanclub-Folge grüßt mit ihrem eigenen zweiten Satz (parts/spezial.js)
     const besonders = this.spezialGruss(tv, fit);
     if (besonders) text = besonders;
+    // Die Kamera gehört nur auf den Brunnen (eroeffnung.js KAMERA): Manchmal bleibt sie zu lange bei Mini Adam, dann
+    // ist sein zweiter Satz die Regel (in Polen immer: BrunnenTV Polska); sonst schneidet sie nach der Eröffnung
+    // (die Regel ziehen nur Folgen ohne Rubrik, Zustand und Spezialfolge – ihr eigener Zufall, ein Zug)
+    const KR = mulberry32((Math.imul(tv.n, 2246822519) ^ Math.imul(tv.place + 3, 3266489917)) >>> 0);
+    const plain = !besonders && !tv.rubrik && tv.zustand === 'an' && tv.n > 1;
+    const regel = fit(KAMERA.mega);
+    if (tv.sprache?.kamera && besonders) tv.kamera = true;
+    else if (plain && regel.length && KR() < KAMERA.anteil) {
+      tv.kamera = true;
+      text = regel[Math.floor(KR() * regel.length)];
+      tv.fragte = false;
+    }
     this.audio.megafon();
     // Sätze der Folge (episode): Was sonst noch reden wollte, wartet dahinter; der zweite kommt nach dem ersten, jeder
-    // mit seinem Untertitel
-    const sag = (line) => this.speech.say(line, 'adam', { episode: true, onStart: (d) => this.ui.megafon(line, d + 1, '', SCHOENNBRUN.label) });
-    let dur = sag(eroeffnung);
-    if (text) dur += sag(text);
+    // mit seinem Untertitel. Die Kamera am Fenster schneidet auf den Brunnen (tv.schnitt, scenes/tv.js): nach der
+    // Eröffnung, oder mitten in der Regel, wenn sie zu lange geblieben ist
+    const sag = (line, onStart) => this.speech.say(line, 'adam', { episode: true, onStart: (d) => (this.ui.megafon(line, d + 1, '', SCHOENNBRUN.label), onStart?.(d)) });
+    let dur = sag(eroeffnung, (d) => {
+      if (!tv.kamera && this.tv === tv) tv.schnitt = this.brunnenT() + d + 0.15;
+    });
+    if (text) {
+      dur += sag(text, () => {
+        if (!tv.kamera || this.tv !== tv) return;
+        tv.schnitt = this.brunnenT() + KAMERA.nach;
+        // (in Polen ruft der Chat BrunnenTV Polska, spezialChat; sonst die Regel)
+        if (!tv.sprache?.kamera) this.later(KAMERA.nach + 0.4, () => this.chat(KAMERA.chat[Math.floor(KR() * KAMERA.chat.length)], viewerNameAt(Math.floor(KR() * 9973))));
+      });
+    }
     tv.gruss = text ? [eroeffnung, text] : [eroeffnung];
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
     this.onMood('megafon', Math.min(dur, TV.lift.down[0] - TV.line));
