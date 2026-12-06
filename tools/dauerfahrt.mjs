@@ -8,7 +8,8 @@
 //   - das Bild stehen bleibt (der Zähler der gezeichneten Bilder rückt nicht vor),
 //   - der Wagen nicht vorankommt oder die Fahrt endet,
 //   - Geometrien oder Texturen über die Grenzen der Welt-Probe wachsen.
-// Der Wagen ist unzerstörbar (der Autopilot weicht dem Verkehr nicht aus und landete sonst bald in der Werkstatt).
+// Der Wagen ist unzerstörbar (der Autopilot weicht dem Verkehr nicht aus und landete sonst bald in der Werkstatt), und
+// der Stream endet nicht mangels Gebot (Game.endless).
 //
 //   npm run dauerfahrt                       (8 Spielminuten, Keim 7; lokal rund 2, in der CI rund 15 Minuten)
 //   npm run dauerfahrt -- --minuten 30 --keim 3
@@ -50,6 +51,9 @@ for (let i = 0; i < (MINUTEN * 60) / STUECK; i++) {
   try {
     await s.ev(() => {
       __MA.game.player.maxHits = 1e6;
+      // der Stream läuft durch, auch wenn nach einer Ankunft niemand bietet (das würfelt die Stream-Kasse nach der
+      // Stimmung – wie bei allen Prüfständen, Game.endless): Die Probe soll fahren, nicht vom Zufall der Gebote abhängen
+      __MA.game.endless = true;
     });
     await s.schritt(STUECK, DT);
   } catch (e) {

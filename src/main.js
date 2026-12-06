@@ -231,6 +231,8 @@ cockpit.setMirrorTexture(mirrorRT.texture);
 facecam.setRearView(mirrorRT.texture);
 // … und durchs Seitenfenster, was links neben ihm ist: eine Kamera am Kopf des Fahrers schaut zum Fahrerfenster hinaus
 // (gefilmt nur mit der Facecam, auf „niedrig“ gar nicht: dann zieht dort die gemalte Landschaft vorbei)
+// Takt des ABS-Pulsierens am Gamepad (s bis zum nächsten)
+let absPulse = 0;
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
 const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
@@ -1027,6 +1029,9 @@ function step(dt, { render = true } = {}) {
         lane: input.lane,
         throttle: input.throttle,
         brake: input.brake,
+        // Pedale von Tasten, Knöpfen oder Touch bauen sich beim Halten auf (Player PEDAL), Trigger wirken direkt
+        gasKey: input.gasKey,
+        brakeKey: input.brakeKey,
         // nur diese Steuerung (die eigenen Eingaben des Spielers) darf den Rückwärtsgang einlegen
         reverse: true,
         horn: input.take('horn'),
@@ -1062,7 +1067,16 @@ function step(dt, { render = true } = {}) {
         jolt.hit(e.side < 0 ? 'left' : 'right', e.hard ? 0.5 : 0.3);
         input.rumble(e.hard ? 0.6 : 0.3, e.hard ? 140 : 80);
       }
-      chassis.update(dt, p.latAcc, p.firm);
+      // ABS bei Vollbremsung: feines Pulsieren im Pedal – am Gamepad und Handy, im Bild ein leichtes Zittern
+      absPulse -= dt;
+      if (p.abs > 0) {
+        cockpit.shake = Math.max(cockpit.shake, 0.05 * p.abs);
+        if (absPulse <= 0) {
+          absPulse = 0.14;
+          input.rumble(0.3 * p.abs, 70);
+        }
+      }
+      chassis.update(dt, p.latAcc, p.firm, p.lonAcc);
       updateCarMatrix();
       updateLookAhead(dt, p);
       jolt.update(dt);
@@ -1090,7 +1104,7 @@ function step(dt, { render = true } = {}) {
       traffic.update(dt, simT, p, { difficulty: 0.2, leftOpen: false, rain: game.weather.level });
       // Sammelsachen bleiben an ihrem Platz auf der Straße (eingesammelt wird nichts mehr)
       pickups.update(dt, simT, p, camera, false);
-      chassis.update(dt, p.latAcc, p.firm);
+      chassis.update(dt, p.latAcc, p.firm, p.lonAcc);
       updateCarMatrix();
       placeDrone(dt, 'orbit');
       adamLook = Math.sin(stateT * 0.5) * 0.8;
@@ -1229,6 +1243,7 @@ function step(dt, { render = true } = {}) {
     speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
     squeal: state === 'drive' ? p.squeal : 0, rattle: state === 'drive' ? (3 * p.hits) / p.maxHits : 0,
+    abs: state === 'drive' ? p.abs : 0,
   });
 
   // Effekte

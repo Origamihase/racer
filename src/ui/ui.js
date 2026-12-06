@@ -977,9 +977,11 @@ export class UI {
       // ein längeres Guthaben lässt einer stehenden Gutschrift weniger Platz
       if (this.moneyPops.firstChild) this.fitMoneyPop();
     }
-    this.batteryEl.textContent = Math.round(p.battery) + ' %';
+    // Rekuperation lädt gerade (Gas losgelassen, game/player.js REGEN): ein Blitz hinter der Zahl, der Balken leuchtet auf
+    const regen = p.regenA > 0.3 && !p.empty;
+    this.batteryEl.textContent = Math.round(p.battery) + (regen ? ' % ⚡' : ' %');
     this.batteryFill.style.width = clamp(p.battery, 0, 100) + '%';
-    this.batteryFill.className = 'battery-fill' + (p.battery < 15 ? ' low' : p.battery < 30 ? ' mid' : '');
+    this.batteryFill.className = 'battery-fill' + (p.battery < 15 ? ' low' : p.battery < 30 ? ' mid' : '') + (regen ? ' regen' : '');
     if (g.akku) this.showAkkuCard(g.akku.card());
     this.dmgBadge.update(p.damage);
     this.cruiseBadge.update(p);

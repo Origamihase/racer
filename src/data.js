@@ -1468,16 +1468,19 @@ export const SHOP = [
     effect: (l) => `Haftung +${l * 12}\u00a0%, Spurwechsel +${l * 12}\u00a0%, besserer Nassgrip`,
   },
   {
-    // wirkt in src/game/chassis.js (Wanken, Kopf, Kameras: straffer und schneller ruhig) und steering.js (Kurvendrift)
+    // wirkt in src/game/chassis.js (Wanken, Nicken, Kopf, Kameras: straffer und schneller ruhig) und steering.js
+    // (Kurvendrift). „Ich wusste, dass das eskaliert“: Adams Catchphrase seit 2017 (Wissensarchiv running-gags.md)
     id: 'fahrwerk', icon: '🛠️', name: 'Sportfahrwerk', cat: 'Fahrwerk', prices: [450, 1100],
-    desc: 'Straffere Dämpfer und dickere Stabis: Nach dem Spurwechsel steht der Wagen sofort ruhig, in Kurven hält er die Linie.',
-    effect: (l) => `Wanken −${[0, 18, 32][l]}\u00a0%, schneller ruhig, Kurvendrift −${Math.round((1 - 1 / (1 + 0.2 * l)) * 100)}\u00a0%`,
+    desc: 'Straffere Dämpfer und dickere Stabis: Beim Spurwechsel und Bremsen steht der Wagen sofort ruhig. Ich wusste, dass das eskaliert – diesmal nicht.',
+    effect: (l) => `Wanken und Nicken −${[0, 18, 32][l]}\u00a0%, schneller ruhig, Kurvendrift −${Math.round((1 - 1 / (1 + 0.2 * l)) * 100)}\u00a0%`,
   },
   {
-    // wirkt in src/game/player.js (BRAKES, brakeDecel): mehr Verzögerung, bei Nässe weniger Verlust; Bremsweg ∝ 1 / a
+    // wirkt in src/game/player.js (BRAKES, brakeDecel, PEDAL.brakePer): mehr Verzögerung, bei Nässe weniger Verlust,
+    // das Tasten-Pedal spricht schneller an, das ABS rattert sanfter. „Spielstopp!“: Adams Ausruf ab 2025, wenn etwas
+    // aus dem Ruder läuft (Wissensarchiv running-gags.md)
     id: 'bremse', icon: '🛑', name: 'Sportbremsen', cat: 'Fahrwerk', prices: [400, 950],
-    desc: 'Größere Scheiben und griffigere Beläge: Der Wagen steht früher, auch wenn die Straße nass ist.',
-    effect: (l) => `Bremsweg −${Math.round((1 - 1 / (1 + 0.08 * l)) * 100)}\u00a0%, bei Nässe −${Math.round((1 - 0.82 / ((1 + 0.08 * l) * (1 - 0.18 * (1 - 0.25 * l)))) * 100)}\u00a0%`,
+    desc: 'Größere Scheiben und griffigere Beläge für den Moment, in dem es heißt: Spielstopp! Der Wagen steht früher, auch wenn die Straße nass ist.',
+    effect: (l) => `Bremse spricht ${l * 18}\u00a0% schneller an, ABS sanfter, Bremsweg −${Math.round((1 - 1 / (1 + 0.08 * l)) * 100)}\u00a0%, bei Nässe −${Math.round((1 - 0.82 / ((1 + 0.08 * l) * (1 - 0.18 * (1 - 0.25 * l)))) * 100)}\u00a0%`,
   },
   {
     id: 'polster', icon: '🧸', name: 'Plüsch-Polster', cat: 'Fahrwerk', prices: [500, 1300],

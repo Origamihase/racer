@@ -28,13 +28,15 @@ const droneMatrix = new THREE.Matrix4();
 export function updateCarMatrix() {
   const p = m.game.player;
   carPos.set(p.x, 0, 0);
-  carEuler.set(0, -p.yaw, chassis.roll, 'YXZ');
+  carEuler.set(chassis.pitch, -p.yaw, chassis.roll, 'YXZ');
   carQuat.setFromEuler(carEuler);
   carMatrix.compose(carPos, carQuat, ONE);
   m.tesla.root.position.copy(carPos);
   m.tesla.root.quaternion.copy(carQuat);
   m.cockpit.root.position.copy(carPos);
   m.cockpit.root.quaternion.copy(carQuat);
+  // die Räder bleiben auf der Straße, nur die Karosserie nickt und wankt
+  m.tesla.setChassis?.(chassis.pitch, chassis.roll);
 }
 
 // Blick in die Kurve: Cockpit und Verfolgerdrohne drehen sich sacht zum Straßenpunkt 25–60 m voraus und neigen

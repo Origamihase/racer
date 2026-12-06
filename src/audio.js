@@ -139,7 +139,7 @@ export class Audio {
   }
 
   /** Laufende Geräusche an den Fahrzustand anpassen. */
-  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0 }) {
+  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0 }) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const v = paused ? 0 : speed;
@@ -171,6 +171,12 @@ export class Audio {
     // Reifen an der Haftgrenze, Klappern des beschädigten Wagens
     if (squeal > 0 || this.squealGain) this.squeal(paused ? 0 : squeal);
     if (!paused) this.rattle(rattle, v, dt);
+    // ABS: leises, schnelles Rattern der Bremse bei Vollbremsung (abs 0 … 1, mit Sportbremsen sanfter)
+    this.absT = (this.absT || 0) - dt;
+    if (!paused && abs > 0 && this.absT <= 0) {
+      this.absT = 1 / 14;
+      this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + Math.random() * 40, q: 1.2 });
+    }
   }
 
   // --- Einmal-Geräusche ------------------------------------------------
