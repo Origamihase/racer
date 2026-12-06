@@ -22,6 +22,15 @@ export const STEER = {
   h: 1 / 1000, // Teilschritt (s)
   vLat: 4.7, // höchste Quergeschwindigkeit (m/s) ab vFull: mit dem sanften Anfang eine Spur in knapp 1 s
   vFull: 40 / 3.6, // darunter proportional weniger: beim Rangieren sanfter
+  // je nach Tempo: im Ort wendiger (bis agile mehr, bis agileTo km/h, dann bis 100 auf 1), auf der schnellen Autobahn
+  // ruhiger (ab calmFrom km/h stetig weniger, ab calmTo km/h um calm): Gehaltene Tasten und der Stick wachsen dort
+  // nur auf 1 − calm der vollen Querfahrt (ein Spurwechsel bei 230 dauert gut 1,1 s statt 0,9); der kurze Tipp zum
+  // Feinkorrigieren bleibt, wie er ist
+  agile: 0.1,
+  agileTo: 60 / 3.6,
+  calmFrom: 100 / 3.6,
+  calmTo: 200 / 3.6,
+  calm: 0.2,
   up: 29, // Aufbau (1/s) der drei Glieder: ein Sprung im Lenkwunsch steht nach 0,22 s zu 95 %
   down: 37, // Loslassen: nach 0,18 s ist die Querbewegung vorbei (95 %)
   rev: 42, // Gegenlenken
@@ -69,6 +78,23 @@ export function softclip(a, A) {
   return Math.sign(a) * (k + r * Math.tanh((m - k) / r));
 }
 
+/** Im Ort wendiger: Faktor auf die Querfahrt bei Tempo v (m/s), 1 + agile bis agileTo, ab calmFrom 1. */
+export function agileSteer(v) {
+  const S = STEER;
+  return 1 + S.agile * (1 - smooth(S.agileTo, S.calmFrom, v));
+}
+
+/** Schnell ruhiger: so weit wachsen gehaltene Tasten und der Stick bei Tempo v (m/s), 1 bis calmFrom, ab calmTo 1 − calm. */
+export function calmSteer(v) {
+  const S = STEER;
+  return 1 - S.calm * smooth(S.calmFrom, S.calmTo, v);
+}
+
+/** Lenkung je nach Tempo v (m/s): volle Querfahrt gehalten, relativ zu 100 km/h (Anzeige und Prüfstand). */
+export function speedSteer(v) {
+  return agileSteer(v) * calmSteer(v);
+}
+
 /** Geschwindigkeit (1/s), mit der ein Glied von cur auf target zuläuft. */
 function rate(target, cur, P) {
   if (target * cur < 0) return P.rev;
@@ -89,7 +115,8 @@ export function steerParams(out, q) {
   const sens = q.sens ?? 1;
   const slow = 1 - STEER.wetSlow * wetK;
   const low = Math.min(1, Math.max(0, q.v / STEER.vFull));
-  out.vq = STEER.vLat * (q.latMul || 1) * (0.8 + 0.2 * sens) * (1 - STEER.wetLat * wetK) * low;
+  out.vq = STEER.vLat * (q.latMul || 1) * (0.8 + 0.2 * sens) * (1 - STEER.wetLat * wetK) * low * agileSteer(q.v);
+  out.calm = calmSteer(q.v);
   out.up = STEER.up * slow * (0.92 + 0.08 * sens);
   out.down = STEER.down * slow;
   out.slow = slow;
@@ -156,6 +183,8 @@ export class SteerControl {
     this.pressT = -1e9; // Zeitpunkt des letzten Drückens
     this.gainT = -1e9; // ab hier zählt der sanfte Anfang (keyGain); beim Wieder-Drücken fortgesetzt, siehe setKey
     this.slow = 1; // zuletzt wirksame Nässe-Verlangsamung (für keyGainAge)
+    this.calm = 1; // zuletzt wirksame Beruhigung bei hohem Tempo (STEER.calm, für keyGainAge)
+    this.calmAnalog = true; // gilt sie auch für den stufenlosen Wert? (nur für die Hand des Spielers, Player.update)
     this.pressX = 0; // Lage beim Drücken (Ziel eines Spurwechsels per Tipp)
     this.holdUntil = -1e9; // ein kurzer Tipp wirkt bis hierhin
     this.chain = null; // laufender Spurwechsel, an den ein weiterer Tipp anschließt
@@ -179,7 +208,7 @@ export class SteerControl {
       this.presses++;
       this.pressT = t;
       // Lenkt der Wagen noch in diese Richtung (kurz losgelassen), geht es dort weiter, wo das Lenkrad steht
-      this.gainT = Math.sign(st.u) === dir ? t - keyGainAge(Math.abs(st.u), this.slow) : t;
+      this.gainT = Math.sign(st.u) === dir ? t - keyGainAge(Math.abs(st.u), this.slow, this.calm) : t;
       this.pressX = st.x;
       this.holdUntil = t + STEER.tapMin;
       this.held = dir;
@@ -240,8 +269,9 @@ export class SteerControl {
   command(t, st, P, opts) {
     if (this.held !== 0 && this.key === 0 && t >= this.holdUntil) this.held = 0;
     this.slow = P.slow;
-    let d = this.held * keyGain(t - this.gainT, P.slow);
-    if (d === 0 && this.analog !== 0) d = this.analog;
+    this.calm = P.calm ?? 1;
+    let d = this.held * keyGain(t - this.gainT, P.slow, this.calm);
+    if (d === 0 && this.analog !== 0) d = this.analog * (this.calmAnalog ? this.calm : 1);
     if (d !== 0) {
       this.free = 0;
       this.centring = 0;
@@ -312,8 +342,8 @@ export const TIP = { window: 0.2, gain: 9, boost: 1.3 };
  * Wie stark eine gehaltene Taste lenkt, tau Sekunden nach dem Drücken: erst sanft (ease), dann stetig bis voll.
  * slow < 1 (Nässe): der Übergang zur vollen Querfahrt dauert so viel länger wie die Antwort der Glieder.
  */
-export function keyGain(tau, slow = 1) {
-  return STEER.ease + (1 - STEER.ease) * smooth(STEER.easeFrom, STEER.easeTo, tau * slow);
+export function keyGain(tau, slow = 1, top = 1) {
+  return STEER.ease + (Math.max(STEER.ease, top) - STEER.ease) * smooth(STEER.easeFrom, STEER.easeTo, tau * slow);
 }
 
 /**
@@ -321,8 +351,8 @@ export function keyGain(tau, slow = 1) {
  * Lenkvorgangs kurz loslässt und wieder drückt, lenkt dort weiter, wo das Lenkrad gerade steht – der sanfte Anfang
  * beginnt nicht von vorn (sonst bräche die Querfahrt mitten im Spurwechsel ein).
  */
-export function keyGainAge(g, slow = 1) {
-  const s = (g - STEER.ease) / (1 - STEER.ease);
+export function keyGainAge(g, slow = 1, top = 1) {
+  const s = (g - STEER.ease) / (Math.max(STEER.ease + 1e-6, top) - STEER.ease);
   if (!(s > 0)) return 0;
   // smoothstep umkehren: 3x² − 2x³ = s  ⇔  x = ½ − sin(asin(1 − 2s) / 3)
   const x = s >= 1 ? 1 : 0.5 - Math.sin(Math.asin(1 - 2 * s) / 3);

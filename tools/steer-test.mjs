@@ -5,7 +5,7 @@
 //
 //   node tools/steer-test.mjs [--verbose]
 import { Player, KMH, BRAKES } from '../src/game/player.js';
-import { STEER, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams } from '../src/game/steering.js';
+import { STEER, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams, calmSteer, agileSteer, speedSteer } from '../src/game/steering.js';
 import { SteerKeys, stickCurve } from '../src/input.js';
 import { dragToAnalog, swipeDir, TOUCH_DEAD } from '../src/ui/touch-model.js';
 import { Damage, ZONES, damageLine } from '../src/game/damage.js';
@@ -176,6 +176,8 @@ for (const fps of [30, 60, 144]) {
       const rev = reversalStats(o);
       table[tag] = { taps, hold, lane, rel, rev };
       const wetK = wet ? 1.35 : 1;
+      // schnell ruhiger (Fahrgefühl Paket C, STEER.calm): Gehaltenes wächst dort nur auf calm der vollen Querfahrt
+      const calm = calmSteer(kmh / 3.6);
       // Nachtrag 11:23: der kürzeste natürliche Tipp (40–60 ms) versetzt nur 0,15–0,3 m, ein etwas längerer etwas mehr
       for (const [i, ms] of TAPS.entries()) {
         const T = taps[i];
@@ -188,12 +190,12 @@ for (const fps of [30, 60, 144]) {
       check(`${tag}: Tipp 90 ms versetzt etwas mehr als 60 ms (≥ 3 cm)`, taps[3].shift >= taps[2].shift + 0.03, `${f3(taps[2].shift)} → ${f3(taps[3].shift)} m`);
       // Halten fortschreitend (Nachtrag 11:23): sofort spürbar, aber sanft (kurzes Halten = kleine Korrektur), dann stetig
       // auf die volle Querfahrt – ohne Ruck beim Drücken und mit einem einzigen Buckel in der Querbeschleunigung
-      check(`${tag}: Halten – nach 0,1 s ${(30 / wetK).toFixed(0)}–45 %, nach 0,2 s ≤ 80 % der vollen Querfahrt`, hold.at1 >= 0.3 / wetK && hold.at1 <= 0.45 && hold.at2 <= 0.8, `${(hold.at1 * 100).toFixed(0)} % / ${(hold.at2 * 100).toFixed(0)} %`);
+      check(`${tag}: Halten – nach 0,1 s ${(30 / wetK).toFixed(0)}–45 %, nach 0,2 s ≤ 80 % der vollen Querfahrt`, hold.at1 >= 0.3 / wetK && hold.at1 <= 0.45 / calm && hold.at2 <= 0.8 / calm, `${(hold.at1 * 100).toFixed(0)} % / ${(hold.at2 * 100).toFixed(0)} %`);
       check(`${tag}: Halten – 95 % nach 0,28–${f3(0.45 * wetK)} s, stetig, ohne Ruck beim Drücken, ohne Kerbe`, hold.t95 >= 0.28 && hold.t95 <= 0.45 * wetK && hold.mono && hold.firstA < 0.35 * hold.peak && hold.notch < 0.02 * hold.peak, `${f3(hold.t95)} s, ${f3(hold.vmax)} m/s, erstes Bild ${f3(hold.firstA)} von ${f3(hold.peak)} m/s², Kerbe ${f3(hold.notch)} m/s²`);
       // kurz losgelassen und wieder gedrückt: weiter, wo das Lenkrad steht (der sanfte Anfang beginnt nicht von vorn)
       const rp = repressStats(0.02, o);
       check(`${tag}: 20 ms loslassen und wieder drücken – Querfahrt bricht höchstens auf 70 % ein, nach ≤ ${f3(0.3 * wetK)} s wieder 95 %`, rp.dip >= 0.7 && rp.back <= 0.3 * wetK, `tiefster Wert ${(rp.dip * 100).toFixed(0)} %, wieder 95 % nach ${f3(rp.back)} s`);
-      check(`${tag}: eine Spur (3,75 m) in 0,75–0,95 s`, lane.hold >= 0.75 && lane.hold <= 0.95 * wetK && lane.t95 <= 1.0 * wetK, `Halten ${f3(lane.hold)} s, 95 % nach ${f3(lane.t95)} s`);
+      check(`${tag}: eine Spur (3,75 m) in 0,75–${f3(0.95 / calm)} s`, lane.hold >= 0.75 && lane.hold <= (0.95 * wetK) / calm && lane.t95 <= (1.0 * wetK) / calm, `Halten ${f3(lane.hold)} s, 95 % nach ${f3(lane.t95)} s`);
       check(`${tag}: Loslassen – steht nach ≤ ${f3(0.2 * wetK)} s, Überschwingen < 3 %`, rel.stop <= 0.2 * wetK && rel.over < 0.03, `${f3(rel.stop)} s, Nachlauf ${f3(rel.slide)} m, über ${(rel.over * 100).toFixed(2)} %`);
       check(`${tag}: Gegenlenken – nach ≤ ${f3(0.18 * wetK)} s in der Gegenrichtung`, rev.t <= 0.18 * wetK, `${f3(rev.t)} s`);
     }
@@ -204,7 +206,8 @@ for (const fps of [30, 60, 144]) {
   const d = table[`${fps} fps, trocken, 130 km/h`];
   const hi = table[`${fps} fps, trocken, 230 km/h`];
   const w = table[`${fps} fps, nass, 130 km/h`];
-  check(`${fps} fps: 230 km/h – gleiche Spurwechselzeit wie 130 km/h`, Math.abs(hi.lane.hold - d.lane.hold) < 0.01, `${f3(hi.lane.hold)} gegen ${f3(d.lane.hold)} s`);
+  // (Fahrgefühl Paket C: schnell ruhiger – bei 230 dauert der gehaltene Spurwechsel gut 10 bis 25 % länger)
+  check(`${fps} fps: 230 km/h – Spurwechsel ruhiger als bei 130 km/h (+10 bis +25 %)`, hi.lane.hold / d.lane.hold >= 1.1 && hi.lane.hold / d.lane.hold <= 1.25, `${f3(hi.lane.hold)} gegen ${f3(d.lane.hold)} s`);
   check(`${fps} fps: 230 km/h – nie zappeliger (Spitzen-Querbeschleunigung nicht höher)`, hi.hold.peak <= d.hold.peak * 1.001, `${f3(hi.hold.peak)} gegen ${f3(d.hold.peak)} m/s²`);
   const resp = w.hold.t95 / d.hold.t95;
   check(`${fps} fps: nass höchstens 35 % langsamer, aber spürbar weicher`, resp <= 1.35 && resp >= 1.1 && w.lane.hold / d.lane.hold <= 1.35, `Aufbau ×${resp.toFixed(2)}, Spurwechsel ×${(w.lane.hold / d.lane.hold).toFixed(2)}`);
@@ -212,7 +215,9 @@ for (const fps of [30, 60, 144]) {
 {
   const slow = holdStats({ kmh: 30 });
   const d = holdStats({ kmh: 130 });
-  check('unter 40 km/h proportional sanfter (30 km/h: 75 % der Querfahrt)', Math.abs(slow.vmax / d.vmax - 0.75) < 0.01, `${f3(slow.vmax)} gegen ${f3(d.vmax)} m/s`);
+  // (relativ zur Lenkung je nach Tempo: im Ort wendiger, bei 130 schon etwas ruhiger)
+  const want = (0.75 * agileSteer(30 / 3.6)) / speedSteer(130 / 3.6);
+  check(`unter 40 km/h proportional sanfter (30 km/h: 75 % der Querfahrt, mal Lenkung je Tempo = ${(want * 100).toFixed(0)} %)`, Math.abs(slow.vmax / d.vmax - want) < 0.01, `${f3(slow.vmax)} gegen ${f3(d.vmax)} m/s`);
   const t = table['60 fps, trocken, 130 km/h'];
   console.log(`  130 km/h trocken, 60 fps: Tipp ${TAPS.join('/')} ms → ${t.taps.map((q) => f3(q.shift)).join(' / ')} m, steht nach ${t.taps.map((q) => f3(q.settle)).join(' / ')} s; Halten ${(t.hold.at1 * 100).toFixed(0)} % nach 0,1 s, ${(t.hold.at2 * 100).toFixed(0)} % nach 0,2 s, 95 % nach ${f3(t.hold.t95)} s (${f3(t.hold.vmax)} m/s); Spur: ${f3(t.lane.hold)} s halten, 95 % nach ${f3(t.lane.t95)} s; Loslassen ${f3(t.rel.stop)} s (Nachlauf ${f3(t.rel.slide)} m); Gegenlenken ${f3(t.rev.t)} s`);
 }

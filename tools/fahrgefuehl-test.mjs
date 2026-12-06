@@ -11,7 +11,9 @@
 //   der Standstreifen rumpelt dicht, Orte rauer als die Autobahn; rückwärts und bei Sprüngen nichts; der Hub der
 //   Karosserie bleibt klein und klingt ohne Nachwippen ab, mit Sportfahrwerk schneller.
 // - Messwerte: 0 auf 100, Bremsweg 100 auf 0, Verzögerung ohne Pedal bei 130 km/h.
-import { Player, KMH, PEDAL, REGEN, regenDecel, pedalRamp } from '../src/game/player.js';
+import { Player, KMH, PEDAL, REGEN, regenDecel, pedalRamp, driveAccel } from '../src/game/player.js';
+import { speedSteer, calmSteer } from '../src/game/steering.js';
+const VMAX = 200 / 3.6;
 import { Chassis, CHASSIS } from '../src/game/chassis.js';
 import { Fahrbahn, FAHRBAHN, belagOf } from '../src/game/fahrbahn.js';
 
@@ -60,7 +62,18 @@ const ctl = (o = {}) => ({ steer: 0, steerKey: 0, steerLog: [], analog: 0, throt
   for (let i = 0; i < 60; i++) c.update(1 / 60, ctl(), {});
   const coast = 130 * KMH - c.speed;
   console.log(`  0 auf 100: ${f2(t100)} s · Bremsweg 100 auf 0: ${f1(brakeM)} m · ohne Pedal bei 130 km/h: ${f2(coast)} m/s²`);
-  ok(t100 > 4 && t100 < 6, `0 auf 100 in ${f2(t100)} s`);
+  ok(t100 > 4.3 && t100 < 4.9, `0 auf 100 in ${f2(t100)} s (echtes Model 3 LR: 4,4 s)`);
+  // oben heraus wie bisher: 100 auf 200 in gut 15 s
+  const q = car();
+  q.speed = 100 * KMH;
+  let t2 = 0;
+  while (q.kmh < 200 && t2 < 40) {
+    q.update(1 / 60, ctl({ throttle: 1 }), {});
+    t2 += 1 / 60;
+  }
+  ok(t2 > 14.5 && t2 < 15.7, `100 auf 200 in ${f2(t2)} s (wie bisher gut 15 s)`);
+  // der Boost aus dem Shop bleibt ein spürbarer Schritt darüber
+  ok(driveAccel(5, VMAX, 1.2) / driveAccel(5, VMAX) > 1.19, 'Boost: +20 % je Stufe, auch unten heraus');
   ok(brakeM > 34 && brakeM < 45, `Bremsweg 100 auf 0: ${f1(brakeM)} m`);
   ok(coast > 1 && coast < 1.8, `Rekuperation bei 130 km/h: ${f2(coast)} m/s² (erwartet gut 1 bis 1,8)`);
 }
@@ -251,6 +264,14 @@ const ctl = (o = {}) => ({ steer: 0, steerKey: 0, steerLog: [], analog: 0, throt
   const s2 = settle(2);
   ok(s0.max > 0.005 && s0.max <= CHASSIS.heaveMax && s0.neg >= -1e-9, `Brückenfuge: Hub ${f1(s0.max * 1000)} mm, ohne Nachwippen`);
   ok(s2.quiet < s0.quiet, `Sportfahrwerk dämpft schneller: ruhig nach ${f2(s0.quiet)} / ${f2(s2.quiet)} s`);
+}
+
+// --- Lenkung je nach Tempo ------------------------------------------------------------------------------------------
+{
+  const k = (kmh) => speedSteer(kmh / 3.6);
+  console.log(`  Lenkung je Tempo (gehalten, relativ): 50 km/h ${f2(k(50))}, 100 km/h ${f2(k(100))}, 160 km/h ${f2(k(160))}, 230 km/h ${f2(k(230))}`);
+  ok(k(50) > 1.05 && Math.abs(k(100) - 1) < 1e-9 && k(160) < 1 && k(230) < k(160) && k(230) >= 0.79, 'im Ort wendiger, ab 100 km/h stetig ruhiger, nicht unter 0,8');
+  ok(calmSteer(60 / 3.6) === 1, 'unter 100 km/h keine Beruhigung');
 }
 
 console.log(`${checks - fails} von ${checks} Prüfungen bestanden.`);

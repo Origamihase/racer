@@ -61,9 +61,10 @@ export function updateLookAhead(dt, p) {
 
 /**
  * Tempo-Gefühl (Einstellung „Tempo-Gefühl“): Ab from km/h weitet sich der Blick im Cockpit langsam um bis zu add Grad
- * (voll ab full km/h) – so wirkt 230 schneller als 130. Weich nachgeführt (tau s), damit Bremsen nicht ruckt.
+ * (voll ab full km/h) – so wirkt 130 schneller als 80 und 230 schneller als 130 (Fahrgefühl Paket C: ab 80 statt
+ * ab 150, sanft anlaufend). Weich nachgeführt (tau s), damit Bremsen nicht ruckt.
  */
-export const TEMPO_FOV = { from: 150, full: 240, add: 6, tau: 0.6 };
+export const TEMPO_FOV = { from: 80, full: 240, add: 6.5, tau: 0.6 };
 let fovAdd = 0;
 export function speedFov(kmh, dt) {
   const T = TEMPO_FOV;

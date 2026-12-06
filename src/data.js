@@ -1463,8 +1463,10 @@ export const SHOP = [
     effect: (l) => `Stromverbrauch der Stream-Technik −${l * 15}\u00a0%`,
   },
   {
+    // „Der Boden ist Lava“: Durchsage-Dauerbrenner seit 2018 (Wissensarchiv running-gags.md). Wirkt in steering.js
+    // (Haftgrenze, Querfahrt, Nässe) – auch beim schnellen Spurwechsel und später beim Zittern an der Haftgrenze
     id: 'reifen', icon: '🛞', name: 'Sportreifen', cat: 'Fahrwerk', prices: [350, 900],
-    desc: 'Mehr Grip für schnelle Spurwechsel und flotte Kurven, auch bei Regen.',
+    desc: 'Mehr Grip für schnelle Spurwechsel und flotte Kurven, auch bei Regen. Der Boden ist Lava? Die Reifen kleben trotzdem.',
     effect: (l) => `Haftung +${l * 12}\u00a0%, Spurwechsel +${l * 12}\u00a0%, besserer Nassgrip`,
   },
   {
