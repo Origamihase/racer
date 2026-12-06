@@ -112,7 +112,7 @@ export const STECKBRIEFE = {
 
   // --- Britische Inseln -----------------------------------------------------------------------------------------------
   Dublin: { l: 'IE', s: 'british', f: 'backstein klinker', d: 'schiefer', b: 'platane', la: 'alt', p: 'granit', fa: 'blau gelb', x: 'tram', t: 'Georgianische Backsteinreihen mit bunten Türen und Pubs in Temple Bar' },
-  Liverpool: { l: 'GB', s: 'british', f: 'backstein creme', d: 'schiefer', b: 'platane', la: 'alt', p: 'granit', fa: 'rot weiss', t: 'Three Graces am Mersey, viktorianische Backsteinreihen, Beatles' },
+  Liverpool: { l: 'GB', s: 'british', f: 'backstein creme', d: 'schiefer', b: 'platane', la: 'alt', p: 'granit', fa: 'rot weiss', t: 'Three Graces am Mersey, viktorianische Backsteinreihen, Hafen und Musik' },
   London: { l: 'GB', s: 'british', f: 'creme backstein pastell', d: 'schiefer', b: 'platane', la: 'gas', p: 'granit', fa: 'rot weiss', c: 0.7, t: 'Stuck-Terraces in Weiß, gelber London Stock, schwarze Taxis und Platanen' },
   'Perth (Schottland)': { l: 'GB', s: 'british', f: 'stein grau', d: 'schiefer', b: 'birke', la: 'alt', p: 'granit', t: 'Fair City am Tay: graue Sandsteinhäuser und weite Parks' },
 
@@ -144,8 +144,8 @@ export const STECKBRIEFE = {
   Turku: { l: 'FI', s: 'nordic', f: 'gelb hanse weiss', d: 'kupfer anthrazit', b: 'linde', la: 'gas', p: 'granit', t: 'Älteste Stadt Finnlands: Dom, Burg und Holzhäuser am Aurajoki' },
 
   // --- Nordamerika ----------------------------------------------------------------------------------------------------
-  Anaheim: { l: 'US', s: 'american', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 0.95, t: 'Disneyland-Stadt mit Bungalows, Palmen und breiten Boulevards' },
-  'Bay Lake': { l: 'US', s: 'american kolonial', f: 'pastell rose', d: 'dunkelrot grau', b: 'kugel', la: 'modern', p: 'granit', c: 0.6, t: 'Disney World: Main Street USA, Seen und Monorail' },
+  Anaheim: { l: 'US', s: 'american', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 0.95, t: 'Freizeitpark-Stadt mit Bungalows, Palmen und breiten Boulevards' },
+  'Bay Lake': { l: 'US', s: 'american kolonial', f: 'pastell rose', d: 'dunkelrot grau', b: 'kugel', la: 'modern', p: 'granit', c: 0.6, t: 'Riesige Freizeitparks: Seen, Hotels und Monorail' },
   Branham: { l: 'US', s: 'american', f: 'weiss holz', d: 'grau', b: 'gemischt', la: 'modern', p: 'platten', c: 0.95, t: 'Texanisches Prärienest mit Holzhäusern, Veranden und Wasserturm' },
   Chicago: { l: 'US', s: 'american', f: 'backstein klinker grau', d: 'anthrazit', b: 'ahorn', la: 'modern', p: 'granit', fa: 'hellblau rot', c: 0.9, t: 'Windy City: Backstein-Two-Flats, Hochbahn und Wolkenkratzer am See' },
   Detroit: { l: 'US', s: 'american', f: 'backstein grau', d: 'anthrazit', b: 'ahorn', la: 'modern', p: 'granit', c: 1, t: 'Motor City: Art-déco-Türme, Backstein und Autos, Autos, Autos' },
@@ -156,7 +156,7 @@ export const STECKBRIEFE = {
   Inglewood: { l: 'US', s: 'american', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 1, t: 'Bungalows mit Flachdach, Randy’s Donuts und Stadion' },
   Kissimmee: { l: 'US', s: 'american', f: 'pastell', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 1, t: 'Floridas Motel-Meile am Highway 192 vor den Freizeitparks' },
   'Key West': { l: 'US', s: 'american kolonial', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'alt', p: 'granit', c: 0.6, t: 'Conch-Häuser aus Holz mit Veranden, Hühner und Mile 0' },
-  'Lake Buena Vista': { l: 'US', s: 'american', f: 'creme blau', d: 'anthrazit', b: 'palme', la: 'gas', p: 'klinker', c: 0.8, t: 'Disney Springs mit Hotelresorts an Lagunen' },
+  'Lake Buena Vista': { l: 'US', s: 'american', f: 'creme blau', d: 'anthrazit', b: 'palme', la: 'gas', p: 'klinker', c: 0.8, t: 'Einkaufsmeile und Hotelresorts an Lagunen' },
   'Los Angeles': { l: 'US', s: 'american kolonial', f: 'pastell weiss lehm', d: 'moench grau', b: 'palme', la: 'modern', p: 'granit', fa: 'gold blau', c: 1, t: 'Hohe Palmen, Spanish Revival mit Terrakotta, Bungalows und Freeways' },
   Miami: { l: 'US', s: 'american kolonial', f: 'pastell weiss', d: 'grau', b: 'palme', la: 'modern', p: 'granit', c: 0.95, t: 'Art déco in Pastell am Ocean Drive, Little Havana' },
   'New York City': { l: 'US', s: 'american', f: 'backstein klinker grau', d: 'anthrazit', b: 'platane', la: 'modern', p: 'granit', fa: 'blau orange', c: 0.95, t: 'Brownstones mit Hochparterre, Feuerleitern und gelbe Taxis' },
