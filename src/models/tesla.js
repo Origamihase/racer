@@ -743,10 +743,11 @@ export function buildTesla() {
     },
     /**
      * Nicken (pitch, um x) und Wanken (roll, um z) der Karosserie, wie sie der Wurzel gegeben werden: Die Räder rücken
-     * um so viel zurück, dass sie auf der Straße bleiben (kleine Winkel: Höhe x·roll − z·pitch).
+     * um so viel zurück, dass sie auf der Straße bleiben (kleine Winkel: Höhe x·roll − z·pitch), auch beim Hub heave
+     * der Karosserie über einer Fuge.
      */
-    setChassis(pitch, roll) {
-      for (const w of wheels) w.position.y = TESLA.wheelR + w.position.z * pitch - w.position.x * roll;
+    setChassis(pitch, roll, heave = 0) {
+      for (const w of wheels) w.position.y = TESLA.wheelR + w.position.z * pitch - w.position.x * roll - heave;
     },
     setBrake(b) {
       if (b === brake) return;

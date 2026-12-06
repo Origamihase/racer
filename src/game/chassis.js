@@ -41,6 +41,15 @@ export const CHASSIS = {
   headZ: 0.0032,
   headZMax: 0.03,
   nod: 0.0009,
+  // Stöße der Fahrbahn (game/fahrbahn.js): Jede Fuge gibt der Karosserie einen Schubs nach oben (kick m/s je Stärke) und
+  // nickt sie kurz (pitchKick rad/s: Vorderachse hebt die Nase, Hinterachse senkt sie) · wBump: Feder je Stufe – das
+  // Sportfahrwerk dämpft den Stoß schneller weg · seat: so viel des Hubs nimmt der Sitz dem Kopf ab (der Blick zuckt
+  // gegen das Armaturenbrett)
+  kick: 0.9,
+  pitchKick: 0.12,
+  wBump: [24, 28, 32],
+  heaveMax: 0.02,
+  seat: 0.45,
 };
 
 /** Weiche Begrenzung auf ±A (bis 60 % unverändert, darüber stetig in die Sättigung). */
@@ -78,6 +87,14 @@ export class Chassis {
     this.pitch = 0;
     this.headZ = 0;
     this.nod = 0;
+    this.h = 0; // Hub der Karosserie durch Fugen (m) und seine Änderung
+    this.hv = 0;
+    this.bp = 0; // Nicken durch Fugen (rad) und seine Änderung
+    this.bpv = 0;
+    this.heave = 0;
+    this.headY = 0;
+    this.rough = 0; // Rauheit des Belags (0 … 1), für das feine Vibrieren
+    this.grip = 0; // Reifen an der Haftgrenze (0 … 1): Zittern im Lenkrad
     this.roll = 0;
     this.head = 0;
     this.tilt = 0;
@@ -100,15 +117,28 @@ export class Chassis {
       this.av = SP.v;
       this.l = spring(this.l, this.lv, lonT, C.wLon[i], dt, SP);
       this.lv = SP.v;
+      this.h = spring(this.h, this.hv, 0, C.wBump[i], dt, SP);
+      this.hv = SP.v;
+      this.bp = spring(this.bp, this.bpv, 0, C.wBump[i], dt, SP);
+      this.bpv = SP.v;
     }
+    this.heave = Math.max(-C.heaveMax, Math.min(C.heaveMax, this.h));
+    this.headY = -this.heave * C.seat;
     const k = C.amp[i];
-    this.pitch = Math.max(-C.pitchMax, Math.min(C.pitchMax, this.l * C.pitch * k));
+    this.pitch = Math.max(-C.pitchMax, Math.min(C.pitchMax, this.l * C.pitch * k + this.bp));
     this.headZ = Math.max(-C.headZMax, Math.min(C.headZMax, this.l * C.headZ * k));
     this.nod = this.l * C.nod * k;
     this.roll = Math.max(-C.rollMax, Math.min(C.rollMax, this.a * C.roll * k));
     this.head = Math.max(-C.headMax, Math.min(C.headMax, -this.a * C.head * k));
     this.tilt = -this.a * C.tilt * k;
     return this;
+  }
+
+  /** Ein Stoß der Fahrbahn (game/fahrbahn.js): power 0 … 1, axle 'front' | 'rear'. Wirkt ab dem nächsten update. */
+  bump(power, axle = 'front') {
+    const C = CHASSIS;
+    this.hv += C.kick * power;
+    this.bpv += (axle === 'rear' ? -1 : 1) * C.pitchKick * power;
   }
 
   /** Wie schnell die Verfolgerkamera nachführt (1/s). */

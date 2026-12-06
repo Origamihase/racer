@@ -77,6 +77,19 @@ export const REVERSE = { press: 0.9, hold: 0.5, still: 0.1, vmax: 4.2, acc: 1.5,
  * Annäherung (mindestens min, höchstens max), abklingend mit decel m/s²; so lange zieht das Strompedal nicht. Ab hard
  * km/h Annäherung kostet der Stoß zwei Karosserie-Punkte statt einem.
  */
+/**
+ * Antrieb (Strompedal voll): a m/s², mit Tempo fallend (Kurve fall bis vmax, nie unter floor); dazu unten heraus
+ * low m/s² mehr, das bis lowTo m/s ausläuft – wie beim echten Model 3 (0 auf 100 in gut 4,5 s), oben heraus
+ * unverändert. Der Beschleunigungs-Boost aus dem Shop multipliziert alles.
+ */
+export const DRIVE = { a: 5.4, fall: 2.6, floor: 0.12, low: 3, lowTo: 30 };
+/** Antrieb bei vollem Pedal (m/s²) bei Tempo v, Höchsttempo vmax, Boost-Faktor mul. */
+export function driveAccel(v, vmax, mul = 1) {
+  const D = DRIVE;
+  const low = D.low * Math.max(0, 1 - v / D.lowTo) ** 2;
+  return (D.a * Math.max(D.floor, 1 - Math.pow(clamp(v / vmax, 0, 1), D.fall)) + low) * mul;
+}
+
 export const RECOIL = { k: 0.08, min: 1.5, max: 4, decel: 7, hard: 90 };
 
 export class Player {
@@ -324,6 +337,9 @@ export class Player {
     const log = keyed ? ctl.steerLog : null;
     const C = this.ctrl;
     C.analog = clamp(keyed ? ctl.analog || 0 : ctl.steer || 0, -1, 1);
+    // nur die Hand des Spielers (Stick, Touch-Zug) wird bei hohem Tempo ruhiger (STEER.calm); Autopilot und Bots, die
+    // steer selbst setzen, lenken wie berechnet
+    C.calmAnalog = keyed;
     const o = this.opts;
     const copt = this.copt;
     copt.tip = !!o.tip;
@@ -484,10 +500,10 @@ export class Player {
       const want = clamp((Math.min(this.cruiseSet, top) - v) * 0.9, -2.2, 1.6) - (top < this.cruiseSet ? fall : 0);
       this.aAuto += clamp(want - this.aAuto, -5 * H, 5 * H);
       acc = this.aAuto;
-      throttle = clamp((acc + drag + slope) / 5.4, 0, 1);
+      throttle = clamp((acc + drag + slope) / DRIVE.a, 0, 1);
     } else {
       if (throttle > 0.02 && v < top) {
-        acc += throttle * 5.4 * this.accelMul * Math.max(0.12, 1 - Math.pow(clamp(v / vmax, 0, 1), 2.6));
+        acc += throttle * driveAccel(v, vmax, this.accelMul);
       }
       if (brake > 0.02) acc -= brake * brakeDecel(this.brakeLevel, wet);
       if (throttle <= 0.02 && brake <= 0.02) {

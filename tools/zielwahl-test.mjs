@@ -16,7 +16,9 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
 import { ETAPPEN, etappeKm } from '../src/game/navi.js';
 
-const N = Number(process.argv[2]) || 24;
+// (40 statt 24 Streams seit 06.12.2026: Mit 24 schwankte der Median der späten Etappen je nach Fahrweise um die Grenze
+// von 100 km – 97 bei Keim 500, 109 und 122 bei 600 und 700; mit 40 liegt er stabil darüber)
+const N = Number(process.argv[2]) || 40;
 const MIN = Number(process.argv[3]) || 75;
 const KEIM = Number(process.env.KEIM) || 500; // erster Keim (KEIM=600 node … prüft andere Streams)
 const LOG = process.argv[4] === 'log';

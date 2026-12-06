@@ -15,7 +15,7 @@ export function driveDefaults(touch = IS_TOUCH) {
     cruise: !!touch, // Tempomat: auf Handy und Tablet an
     touchMode: 'wischen', // Touch-Bedienung: wischen | tasten
     vibration: true,
-    tempoFeel: true, // Tempo-Gefühl: ab 150 km/h weitet sich der Blick im Cockpit (main.js TEMPO_FOV)
+    tempoFeel: true, // Tempo-Gefühl: ab 80 km/h weitet sich der Blick im Cockpit (main/kameras.js TEMPO_FOV)
   };
 }
 
@@ -105,5 +105,5 @@ export function renderDriveSettings(list, ds, setting, button) {
       'Wischen: Daumen links aufsetzen und zur Seite ziehen, kurz wischen wechselt die Spur. Tasten: zwei Lenkknöpfe.');
   }
   toggle('vibration', 'Vibration', 'Ein kurzes Rütteln bei Remplern, an der Leitplanke und nach einem haarscharfen Manöver (Handy und Gamepad).');
-  toggle('tempoFeel', 'Tempo-Gefühl', 'Ab 150 km/h weitet sich der Blick im Cockpit ein wenig. Aus: Der Blick bleibt immer gleich.');
+  toggle('tempoFeel', 'Tempo-Gefühl', 'Ab 80 km/h weitet sich der Blick im Cockpit nach und nach ein wenig. Aus: Der Blick bleibt immer gleich.');
 }
