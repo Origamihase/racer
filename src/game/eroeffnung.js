@@ -42,8 +42,8 @@ export const ANTWORT_CHAT = ['Schöner Brunnen ist das! ⛲', 'Schöner Brunnen 
  * (spezialfolgen.js „BrunnenTV Polska“).
  */
 export const KAMERA = {
-  /** wie oft die Kamera zu lange bei Mini Adam bleibt (Folgen ohne Rubrik, Spezialfolge oder Zustand) */
-  anteil: 0.3,
+  /** wie oft die Kamera zu lange bei Mini Adam bleibt (Folgen ohne Rubrik, Spezialfolge oder Zustand; der Besitzer am 06.12.2026: „Bitte nicht zu oft. Das war nicht Standard.“ – insgesamt etwa jede 40. Folge) */
+  anteil: 0.05,
   mega: ['Nicht auf mich! Die Kamera gehört auf den Brunnen!', 'Die Kamera gehört nur auf den Brunnen!', 'Kamera auf den Brunnen, bitte!'],
   chat: ['KAMERA AUF DEN BRUNNEN 📷⛲', 'Die Kamera gehört auf den Brunnen! 📷', 'Nur auf den Brunnen! 😂', 'Der Kameramann lernt noch 😂'],
   /** so lange nach dem Beginn des Satzes schneidet die Kamera auf den Brunnen (nach „Die Kamera gehört …“) */
