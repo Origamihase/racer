@@ -770,6 +770,8 @@ export class Cockpit {
     const cGeo = new THREE.PlaneGeometry(0.012, 0.008);
     this.confetti = new THREE.InstancedMesh(cGeo, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.6 }), 400);
     this.confetti.count = 0;
+    // die Farben gleich anlegen (sonst erst beim ersten setColorAt: ein zweites Programm, ein Ruckler beim ersten Konfetti)
+    this.confetti.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(400 * 3), 3);
     this.confettiNext = 0; // nächster Platz im Ring: Ist die Scheibe voll, ersetzen neue Schnipsel die ältesten
     this.confetti.frustumCulled = false;
     this.root.add(this.confetti);

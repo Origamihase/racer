@@ -2,6 +2,7 @@
 // Hauptprogramm: Renderer, Bildkomposition (Welt → Regentropfen/Effekte → Cockpit), Kameras
 // (Cockpit, Drohne, Szenen), Zustände und Menüs.
 // (zuerst: Der Fehlerkasten sieht so auch Fehler beim Aufbau der übrigen Module)
+import { FAR_LAYER } from './world/farshadow.js';
 import { reportError } from './ui/errorbox.js';
 import * as THREE from 'three';
 import { curveTable, curveAt, cloudSunAt } from './curve.js';
@@ -164,6 +165,11 @@ const tesla = buildTesla();
 // Schaden außen: Dellen, Schrammen, Pflaster, Leuchten, Dampf (baut nur neu, wenn sich der Schaden ändert)
 const teslaDamage = new TeslaDamage(tesla.damageHooks);
 scene.add(tesla.root);
+// die Innenraumleuchte steht neben dem Wagen in der Szene (models/tesla.js: gleiche Zahl Lichter in jedem Durchgang)
+scene.add(tesla.cabinLight, tesla.cabinLight.target);
+// wie Sonne und Himmel auch auf der Ebene der weiten Schattenkarte: three.js übersetzt die Programme der feinen
+// Schattenkarte mit den Lichtern des Durchgangs davor (sky.js), und der ist oft der der weiten Karte
+tesla.cabinLight.layers.enable(FAR_LAYER);
 const cockpit = new Cockpit();
 // letzter Karosserie-Punkt vom Fahrerplatz aus: Haube springt vorn auf und zittert, Dampf, ab und zu ein Ruckeln
 const cabinDamage = new CabinDamage(cockpit, tesla.damageHooks);
@@ -346,6 +352,8 @@ const uiFacade = {
   nomi: (t, d) => ui.nomi(t, d),
   naviDurchsage: (t, d) => ui.naviDurchsage(t, d),
   studio: (t, d) => ui.studio(t, d),
+  // „Keine Gebote mehr“ (studio.announce): groß wie die Navi-Durchsage
+  studioDurchsage: (t, d) => ui.studioDurchsage(t, d),
   money: (a, l) => ui.money(a, l),
   durchsage: (l, t, d, b) => ui.durchsage(l, t, d, b),
   megafon: (t, d, b, l) => ui.megafon(t, d, b, l),

@@ -113,8 +113,7 @@ export class FarShadow {
 
   /**
    * Die Karte zeichnen (vor allen anderen Durchgängen des Bilds). car: der eigene Wagen, er bleibt draußen. Er wirft
-   * hier keinen Schatten, und mit seiner Innenraumleuchte zählte three.js eine Lichtquelle mehr: je nachdem, ob er
-   * gerade zu sehen ist, wäre das für jedes Tiefen-Programm ein zweites.
+   * hier keinen Schatten. (Seine Innenraumleuchte steht eigens in der Szene und zählt immer mit, siehe models/tesla.js.)
    */
   render(renderer, scene, car) {
     if (!this.on && !this.clear) return;
