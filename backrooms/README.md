@@ -4,9 +4,9 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 05.12.2026 umfasst sieben Quellen mit zusammen 26.313 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 06.12.2026 umfasst sieben Quellen mit zusammen 27.338 Einträgen, jeder mit Quelle:
 
-- **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Davon sind 608 vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 16 lange Aufzeichnungen von 2017 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Die übrigen 15 Aufzeichnungen ohne Untertitel folgen. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
+- **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Davon sind 611 vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 19 lange Aufzeichnungen von 2017 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Die übrigen 12 Aufzeichnungen ohne Untertitel folgen. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
 - **Twitch:** 180 Clips und 7 VODs von skylinetvlive, abgetippt mit Whisper (`twitch/befunde/`). Ein VOD (1134958247) ist nur für Abonnenten und fehlt. Rund 840 weitere Clips sind noch offen.
 - **BrunnenTV-Kanal:** Alle 94 Videos des Kanals @BrunnenTV (2017 bis 2022), abgetippt mit Whisper, 365 Einträge (`brunnentv/befunde.md`), mit einer Auswertung des Formats am Ende.
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.

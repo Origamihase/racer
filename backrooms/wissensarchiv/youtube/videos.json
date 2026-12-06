@@ -4361,11 +4361,11 @@
   "datum": "2018-01-01",
   "art": "video",
   "laenge_s": 15176,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 6105,
+  "zeichen": 345145,
+  "letzter_zeitstempel_s": 15171,
+  "fehler": null,
+  "warnung": "Transkript von Whisper"
  },
  "M3eXZ3FXdUs": {
   "id": "M3eXZ3FXdUs",
@@ -4433,11 +4433,11 @@
   "datum": "2018-01-05",
   "art": "video",
   "laenge_s": 15444,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "kein Transkript-Knopf",
-  "warnung": null
+  "segmente": 5011,
+  "zeichen": 262061,
+  "letzter_zeitstempel_s": 15419,
+  "fehler": null,
+  "warnung": "Transkript von Whisper"
  },
  "hVvaesQ4uh0": {
   "id": "hVvaesQ4uh0",
@@ -4445,11 +4445,11 @@
   "datum": "2017-12-24",
   "art": "video",
   "laenge_s": 22083,
-  "segmente": 0,
-  "zeichen": 0,
-  "letzter_zeitstempel_s": 0,
-  "fehler": "keine Transkript-Antwort",
-  "warnung": null
+  "segmente": 7567,
+  "zeichen": 447181,
+  "letzter_zeitstempel_s": 22074,
+  "fehler": null,
+  "warnung": "Transkript von Whisper"
  },
  "igKN8Pbw2cg": {
   "id": "igKN8Pbw2cg",
