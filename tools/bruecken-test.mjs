@@ -110,6 +110,15 @@ for (const id of STARTS) {
     if (drive(st, t, `${id} → ${G.places[t].name}`)) arrivedN++;
   }
 }
+// zwei Stellen, die der Startort-Prüfstand am 07.12.2026 fand: die Landstraße endet in Neuhausen am Rheinfall jenseits
+// des Rheins (Zubringer mit Brücke statt Ortsdurchfahrt am Knoten, trip.js addLand), und aus Überlingen kehrt der Weg
+// am Seeufer auf die Landstraße um (navroute.js: lieber scharf als über den Bodensee)
+for (const [a, b] of [['Lörrach', 'Büsingen am Hochrhein'], ['Lörrach', 'Rust'], ['Friedrichshafen', 'Singen (Hohentwiel)'], ['Überlingen', 'Titisee-Neustadt']]) {
+  const pa = G.places.find((p) => p.name === a);
+  const pb = G.places.find((p) => p.name === b);
+  ok(!!pa && !!pb, `${a} → ${b}: Orte fehlen`);
+  if (pa && pb) ok(drive(pa.node, pb.i, `${a} → ${b}`), `${a} → ${b}: nicht angekommen`);
+}
 // Orte mit Wasser auf dem Zubringer: hin und wieder hinaus
 const wetTowns = G.places.map((p, i) => i).filter((i) => G.places[i].node >= 0 && (zubLine({ kind: 'zub', place: i, node: G.places[i].node, back: false, park: -1 }) || { list: [] }).list.length);
 for (const i of wetTowns.slice(0, 8)) {
