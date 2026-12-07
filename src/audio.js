@@ -29,7 +29,7 @@ export class Audio {
   /** makeClip: baut das Abspielgerät für Wololo (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
   constructor(makeClip = () => new window.Audio()) {
     this.makeClip = makeClip;
-    this.clip = null;
+    this.wololoEl = null;
     this.ctx = null;
     this.enabled = true;
     this.volume = 0.8;
@@ -473,16 +473,16 @@ export class Audio {
   wololo() {
     const v = this.level() * WOLOLO.vol;
     if (!(v > 0)) return 0;
-    if (!this.clip) {
+    if (!this.wololoEl) {
       try {
-        this.clip = this.makeClip();
+        this.wololoEl = this.makeClip();
       } catch (e) {
         return 0;
       }
-      this.clip.preload = 'auto';
-      this.clip.src = WOLOLO.url;
+      this.wololoEl.preload = 'auto';
+      this.wololoEl.src = WOLOLO.url;
     }
-    const el = this.clip;
+    const el = this.wololoEl;
     try {
       el.currentTime = 0;
     } catch (e) {
