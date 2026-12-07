@@ -385,7 +385,8 @@ export class Menus {
     s.classList.toggle('has-note', !!(d.megafonNote || sn || kaputt));
     // ein langer Startort (Frankfurt am Main, Bad Homburg vor der Höhe) bricht die Zeile um: Dann stünde die zweite auf
     // dem Tastenhinweis am unteren Rand, der macht ihr Platz wie einem Hinweis
-    requestAnimationFrame(() => {
+    // (nach dem Layout gemessen; in den Prüfständen ohne Browser gibt es kein requestAnimationFrame)
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => {
       const first = stats.firstElementChild;
       if (first && stats.lastElementChild.offsetTop > first.offsetTop + 2) s.classList.add('has-note');
     });
