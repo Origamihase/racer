@@ -114,11 +114,11 @@ export function registerHeimat(T) {
           const axesW = [-16.2, -13.0, -9.8, 9.8, 13.0, 16.2];
           const axesC = [-4.2, 0, 4.2];
           const rows = [[3.6, 3.0], [9.4, 3.8, true], [15.2, 3.6], [21.0, 2.8]];
-          for (const [y, h, ped] of rows) {
-            for (const x of axesW) stoneWin(b, x, y, 1.7, h, C.frame, C.pane, { ped: ped && near, cross: true });
+          for (const [y, h, pedRow] of rows) {
+            for (const x of axesW) stoneWin(b, x, y, 1.7, h, C.frame, C.pane, { ped: pedRow && near, cross: true });
             for (const x of axesC) {
               if (y < 5) continue;
-              stoneWin(b, x, y, 2.0, h, C.frame, C.pane, { ped: ped && near, cross: true });
+              stoneWin(b, x, y, 2.0, h, C.frame, C.pane, { ped: pedRow && near, cross: true });
             }
           }
           // Mitte oben: zwei Geschosse über den Flügeln, Adler im Giebelfeld
@@ -1213,8 +1213,8 @@ export function registerHeimat(T) {
       F.ball(x, r * 1.2 + (i % 3) * 1.5, z, r, i % 2 ? C.forest : C.forest2, { ws: 6, hs: 4, sy: 1.2 });
     }
     b.xf([-7, 0, -55], [0, 0, 0], 1.45, () => {
-    const H = 26 / 1.45;
-    const y0 = H;
+    const hoehe = 26 / 1.45;
+    const y0 = hoehe;
     const z0 = 0;
     // Palas: hoher Block mit Giebel nach vorn, Fensterreihen
     F.box(-10, y0, z0 - 4, 14, 28, 26, C.wall, { g: [0.88, 1.03] });

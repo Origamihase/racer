@@ -411,8 +411,8 @@ export function layoutZones(items, lo, hi, zones) {
     if (it.at > 0) k = I.length - 1;
     else if (!(it.at < 0)) {
       let bd = Infinity;
-      I.forEach((J, j) => {
-        const d = it.c < J.a ? J.a - it.c : it.c > J.b ? it.c - J.b : 0;
+      I.forEach((Jj, j) => {
+        const d = it.c < Jj.a ? Jj.a - it.c : it.c > Jj.b ? it.c - Jj.b : 0;
         if (d < bd) {
           bd = d;
           k = j;
@@ -425,10 +425,10 @@ export function layoutZones(items, lo, hi, zones) {
     const out = [];
     let failed = -1;
     for (let k = 0; k < I.length && failed < 0; k++) {
-      const J = I[k];
-      if (!J.items.length) continue;
-      const want = J.items.reduce((v, it) => v + it.A, 0);
-      const els = layoutLocal(J.items.map((it) => ({ ...it, c: clamp(it.c, J.a, J.b) })), J.a, J.b);
+      const Jk = I[k];
+      if (!Jk.items.length) continue;
+      const want = Jk.items.reduce((v, it) => v + it.A, 0);
+      const els = layoutLocal(Jk.items.map((it) => ({ ...it, c: clamp(it.c, Jk.a, Jk.b) })), Jk.a, Jk.b);
       const got = els.reduce((v, e) => v + e.k * (e.b - e.a - e.t), 0);
       if (Math.abs(got - want) > 1e-4) failed = k;
       else out.push(...els);
@@ -1460,9 +1460,9 @@ export class MapPlanner {
     // ±100 m), damit die Fahrt an jedem Knoten so liegt wie die Karte, auch wenn die Glättung dort ein Hin und Her verwischt
     const head = (i) => {
       let a = 0;
-      let m = 0;
-      for (let k = Math.max(0, i - 20); k <= Math.min(n - 1, i + 20); k++, m++) a += th[k];
-      return a / m;
+      let zahl = 0;
+      for (let kk = Math.max(0, i - 20); kk <= Math.min(n - 1, i + 20); kk++, zahl++) a += th[kk];
+      return a / zahl;
     };
     const hs = head(i0);
     const he = head(i1);

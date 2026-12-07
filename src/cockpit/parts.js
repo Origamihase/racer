@@ -131,10 +131,10 @@ export function sweep(path, section, { up = new V3(0, 1, 0), caps = true, face =
     T.subVectors(path[Math.min(n - 1, i + 1)], path[Math.max(0, i - 1)]).normalize();
     X.crossVectors(up, T).normalize();
     Y.crossVectors(T, X);
-    const ring = section(i / (n - 1), i).map(([a, b]) => path[i].clone().addScaledVector(X, a).addScaledVector(Y, b));
-    if (caps && i === 0) rows.push(ring.map(() => path[0].clone()));
-    rows.push(ring);
-    if (caps && i === n - 1) rows.push(ring.map(() => path[n - 1].clone()));
+    const querRing = section(i / (n - 1), i).map(([a, b]) => path[i].clone().addScaledVector(X, a).addScaledVector(Y, b));
+    if (caps && i === 0) rows.push(querRing.map(() => path[0].clone()));
+    rows.push(querRing);
+    if (caps && i === n - 1) rows.push(querRing.map(() => path[n - 1].clone()));
   }
   // ohne Bezugspunkt zeigen die Flächen vom Pfad weg nach außen
   return skin(rows, { closed: true, face, flip: !face });

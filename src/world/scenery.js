@@ -688,7 +688,7 @@ export class Scenery {
         if (!this.keepOut(it.position.x, -it.position.z)) continue;
         it.visible = false;
         // eine Bestellung des Spiels: Es soll sie nicht mehr ansagen (blocked)
-        const r = it.userData.requestId && this.requests.find((q) => q.id === it.userData.requestId);
+        const r = it.userData.requestId && this.requests.find((req) => req.id === it.userData.requestId);
         if (r) r.blocked = true;
       }
     }

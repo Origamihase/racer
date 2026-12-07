@@ -272,16 +272,16 @@ const hash2 = (a, b, k) => {
  * (Stein i, j, Lage im Stein, seine Größe in Pixeln); key: Keim. Einmal gerechnet; je Pflasterart wird nur noch
  * eingefärbt (pavingTexture), damit ein Ort mit neuem Pflaster mitten in der Fahrt nicht stockt.
  */
-function pavingPattern(W, H, key, stone, o = {}) {
-  const T = new Float32Array(W * H);
-  const K = new Float32Array(W * H);
+function pavingPattern(pw, H, key, stone, o = {}) {
+  const T = new Float32Array(pw * H);
+  const K = new Float32Array(pw * H);
   const fuge = o.fuge ?? 1.4; // Fugenbreite in Pixeln (je Stein die Hälfte)
   const kante = o.kante ?? 2.5; // Breite der gefasten Kante
   const spread = o.spread ?? 1;
   const half = fuge / 2;
   const rnd = mulberry32(key);
   for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
+    for (let x = 0; x < pw; x++) {
       const st = stone(x + 0.5, y + 0.5);
       const r2 = hash2(st.i, st.j, key + 1);
       const ang = hash2(st.i, st.j, key + 2) * Math.PI * 2;
@@ -298,26 +298,26 @@ function pavingPattern(W, H, key, stone, o = {}) {
       const d = Math.min(dl, dr, dt, db);
       if (d < half + 0.5) k *= 1 - 0.3 * Math.min(1, half + 0.5 - d);
       else if (d < half + kante) k *= 1 + (d === dl || d === db ? 1 : -1) * 0.05 * (1 - (d - half) / kante);
-      T[y * W + x] = hash2(st.i, st.j, key);
-      K[y * W + x] = k;
+      T[y * pw + x] = hash2(st.i, st.j, key);
+      K[y * pw + x] = k;
     }
   }
-  return { W, H, T, K };
+  return { W: pw, H, T, K };
 }
 
 /** Pflasterkachel aus einem Muster (pavingPattern) in zwei Steintönen colors. */
 function pavingTexture(pat, colors) {
-  const { W, H, T, K } = pat;
+  const { W: pw, H, T, K } = pat;
   const c = document.createElement('canvas');
-  c.width = W;
+  c.width = pw;
   c.height = H;
   const ctx = c.getContext('2d');
-  const img = ctx.createImageData(W, H);
+  const img = ctx.createImageData(pw, H);
   const A = rgbOf(colors[0]);
   const B = rgbOf(colors[1]);
   const D = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
   const px = img.data;
-  for (let q = 0, p = 0; q < W * H; q++, p += 4) {
+  for (let q = 0, p = 0; q < pw * H; q++, p += 4) {
     const t = T[q];
     const k = K[q];
     px[p] = (A[0] + D[0] * t) * k;
@@ -674,7 +674,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
       rows.push([xl, xr]);
     }
     // seg(i): das Stück zwischen Stützstelle i − 1 und i gehört in diesen Puffer
-    const strip = (buf, l, r, tile, base, seg = null) => {
+    const band = (buf, l, r, tile, base, seg = null) => {
       let prevPair = null;
       for (let i = 0; i < n; i++) {
         const xl = l(i);
@@ -694,14 +694,14 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         const sh = linShift(u);
         return u <= NOSE_U ? E[i] : noseEdge(u, rows[i][0] + sh) - sh;
       });
-      strip(asph, (i) => Math.max(rows[i][0], N[i]), (i) => Math.max(rows[i][1], N[i] + 0.001), ASPHALT_TILE, aBase);
-      strip(under, (i) => Math.min(rows[i][0], E[i] - 0.08), (i) => (uOf(ss[i]) <= NOSE_U ? Math.min(Math.max(rows[i][0], E[i]) + 0.05, rows[i][1]) : Math.min(rows[i][0], E[i] - 0.08)), ASPHALT_TILE, aBase);
+      band(asph, (i) => Math.max(rows[i][0], N[i]), (i) => Math.max(rows[i][1], N[i] + 0.001), ASPHALT_TILE, aBase);
+      band(under, (i) => Math.min(rows[i][0], E[i] - 0.08), (i) => (uOf(ss[i]) <= NOSE_U ? Math.min(Math.max(rows[i][0], E[i]) + 0.05, rows[i][1]) : Math.min(rows[i][0], E[i] - 0.08)), ASPHALT_TILE, aBase);
     } else if (sq) {
       // der Brunnenplatz ist über die ganze Breite gepflastert, davor und dahinter Asphalt
       const inPlaza = (i) => plaza((ss[i - 1] + ss[i]) / 2);
-      strip(asph, (i) => rows[i][0], (i) => rows[i][1], ASPHALT_TILE, aBase, (i) => !inPlaza(i));
-      strip(cobble, (i) => rows[i][0], (i) => rows[i][1], COBBLE_TILE, uvBase(sRef, COBBLE_TILE), inPlaza);
-    } else strip(asph, (i) => rows[i][0], (i) => rows[i][1], ASPHALT_TILE, aBase);
+      band(asph, (i) => rows[i][0], (i) => rows[i][1], ASPHALT_TILE, aBase, (i) => !inPlaza(i));
+      band(cobble, (i) => rows[i][0], (i) => rows[i][1], COBBLE_TILE, uvBase(sRef, COBBLE_TILE), inPlaza);
+    } else band(asph, (i) => rows[i][0], (i) => rows[i][1], ASPHALT_TILE, aBase);
   }
 
   // --- Brunneninsel: runder Bordstein, gepflastert (der Brunnen selbst kommt von world.js) ------------------------
@@ -773,7 +773,7 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
       return 1 - t * t * (3 - 2 * t);
     };
     // in: Kante am Asphalt, out: Außenkante; dazwischen eine Reihe, bis zu der das Bankett seinen Ton behält
-    const strip = (side, inner, outer, on) => {
+    const seitenStreifen = (side, inner, outer, on) => {
       let prev3 = null;
       for (let i = 0; i < n; i++) {
         const xi = inner(i);
@@ -791,9 +791,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
       }
     };
     // rechts
-    strip(1, (i) => X[i].aR + O[i] - 0.02, (i) => X[i].aR + O[i] + X[i].verge, (i) => !onBridge(ss[i]));
+    seitenStreifen(1, (i) => X[i].aR + O[i] - 0.02, (i) => X[i].aR + O[i] + X[i].verge, (i) => !onBridge(ss[i]));
     // links (im Bogen nur bis zur Winkelhalbierenden des Keils)
-    strip(-1, (i) => X[i].aL + O[i] + 0.02, (i) => (inCurve ? Math.max(X[i].aL + O[i] - X[i].verge, wedge(ss[i])) : X[i].aL - X[i].verge), (i) => X[i].vergeL && !onBridge(ss[i]));
+    seitenStreifen(-1, (i) => X[i].aL + O[i] + 0.02, (i) => (inCurve ? Math.max(X[i].aL + O[i] - X[i].verge, wedge(ss[i])) : X[i].aL - X[i].verge), (i) => X[i].vergeL && !onBridge(ss[i]));
   }
 
   // --- Gehweg und Bordstein (Ortsdurchfahrt) ---------------------------------------------------------------------

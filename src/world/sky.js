@@ -550,7 +550,7 @@ export class Sky {
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.envScene = new THREE.Scene();
     // für Spiegelungen ein blasserer Himmel (wie mit Wolken darin): sonst wirken Lack und Glas zu blau
-    const pale = (c, k) => new THREE.Vector3(...c).lerp(_v.set(1.25, 1.3, 1.4), k);
+    const pale = (farbe, k) => new THREE.Vector3(...farbe).lerp(_v.set(1.25, 1.3, 1.4), k);
     const envMat = mat.clone();
     envMat.uniforms = { ...this.uniforms, uSunDir: { value: this.sunDirMap }, uZenith: { value: pale(SKY.zenith, 0.3) }, uMid: { value: pale(SKY.mid, 0.38) }, uLow: { value: pale(SKY.low, 0.3) } };
     const envDome = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), envMat);

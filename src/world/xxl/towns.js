@@ -79,7 +79,7 @@ export function townPlan(K, sec, budget = Infinity) {
   // der Kaugummiautomat (kaugummi.js): sein Pfosten, der Platz davor, auf dem Mini Adam steht, und der Gehweg, von dem
   // aus die Kameras der Ziehung schauen
   const kg = automatOf(sec);
-  if (kg) for (const p of automatFrei(kg)) poles.push(p);
+  if (kg) for (const pol of automatFrei(kg)) poles.push(pol);
   // Main, Rhein und Elbe (map/rivers.js): der Plan hält ihr Band frei, der Ort baut Wasser, Ufer und Brücke
   const river = riverOfSec(sec, places);
   return K.planTown(p, {

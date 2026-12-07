@@ -460,11 +460,11 @@ def('teich', 'field', () => {
  * c: Mitte auf der Wand, n: Wandnormale, r: „rechts“ auf der Wand (Einheitsachsen in der x-z-Ebene),
  * w × h: Außenmaß, f: Rahmenbreite [quer, hoch], p: so weit steht die Scheibe vor.
  */
-function opening(c, n, r, w, h, f, p, pane, frame) {
+function opening(c, n, r, w, h, f, p, scheibe, frame) {
   const P = (a, b, k) => [c[0] + r[0] * a + n[0] * k, c[1] + b, c[2] + r[2] * a + n[2] * k];
   const o = [P(-w / 2, -h / 2, 0), P(w / 2, -h / 2, 0), P(w / 2, h / 2, 0), P(-w / 2, h / 2, 0)];
   const i = [P(-w / 2 + f[0], -h / 2 + f[1], p), P(w / 2 - f[0], -h / 2 + f[1], p), P(w / 2 - f[0], h / 2 - f[1], p), P(-w / 2 + f[0], h / 2 - f[1], p)];
-  const parts = [face(i, n, { col: pane, ao: 0 })];
+  const parts = [face(i, n, { col: scheibe, ao: 0 })];
   const dirs = [[0, -1, 0], r, [0, 1, 0], [-r[0], 0, -r[2]]];
   for (let k = 0; k < 4; k++) {
     const d = dirs[k];
@@ -940,7 +940,7 @@ function fleck(c, a, dir, r, col, { e = 1, seed = 1, lo = -0.012, hi = 0.022, se
 // (sonst wie das Fell)
 const COW = { c: [0, 1.02, 0], a: [0.875, 0.46, 0.46] };
 const COW_HEAD = { c: [1.2, 1.42, 0], a: [0.3024, 0.27, 0.2565] };
-function cow({ patch, spots, muzzle, tuft, ears = null, head = null }) {
+function cow({ patch: fellFleck, spots, muzzle, tuft, ears = null, head = null }) {
   const fur = [tone(WHITE, 0.9), WHITE];
   const ear = (s) => ball(0.11, { d: 0, s: [0.45, 0.8, 1.5], at: [1.08, 1.56, s * 0.32], rot: [s * 0.5, 0, 0], col: ears ?? WHITE, ao: 0 });
   const skull = (col) => ball(1, { d: 2, s: COW_HEAD.a, at: COW_HEAD.c, col, ao: 0 });
@@ -954,7 +954,7 @@ function cow({ patch, spots, muzzle, tuft, ears = null, head = null }) {
       tube([[-0.62, 1.22, 0], [-0.86, 1.14, 0.02], [-0.95, 0.88, 0.05], [-0.94, 0.66, 0.06]], 0.042, { r1: 0.032, seg: 5, steps: 6, col: WHITE, ao: 0 }),
     ],
     fixed: [
-      spots.map(([dir, r, e, seed]) => fleck(COW.c, COW.a, dir, r, patch, { e, seed })),
+      spots.map(([dir, r, e, seed]) => fleck(COW.c, COW.a, dir, r, fellFleck, { e, seed })),
       head ? skull([tone(head, 0.92), head]) : [],
       ears ? [1, -1].map(ear) : [],
       ball(0.185, { d: 1, s: [1, 0.82, 1.05], at: [1.43, 1.32, 0], col: muzzle, ao: 0 }),
