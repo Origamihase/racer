@@ -2,6 +2,7 @@
 // Stil und Formatierung regelt das nicht. CI lässt `npm run lint` vor den Prüfständen laufen.
 import js from '@eslint/js';
 import globals from 'globals';
+import keineFeldMethode from './tools/eslint/keine-feld-methode.js';
 
 export default [
   { ignores: ['docs/**', 'node_modules/**', 'tools/_*.mjs', 'tools/map/cache/**'] },
@@ -15,6 +16,12 @@ export default [
       'no-empty': ['error', { allowEmptyCatch: true }],
       'no-constant-condition': ['error', { checkLoops: false }],
     },
+  },
+  // eigene Regeln (tools/eslint/): ein Feld überdeckt keine Methode gleichen Namens (Audit 5, Befund 2: Titelkarte 07.12.2026)
+  {
+    files: ['src/**', 'tools/**'],
+    plugins: { racer: { rules: { 'keine-feld-methode': keineFeldMethode } } },
+    rules: { 'racer/keine-feld-methode': 'error' },
   },
   // im Spiel keine Ausgaben in die Konsole (Audit 4, Befund 4: eine vergessene Debug-Zeile console.error ging mit auf
   // main, und Browser- und Welt-Probe werten jede Fehlermeldung der Konsole als Fehler); Warnungen bleiben erlaubt
