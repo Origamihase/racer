@@ -192,7 +192,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   ok(VOICES.kevin.rate >= 1.35 && VOICES.kevin.pitch > 1.1, 'Kevin: nicht hoch und schnell wie ein Kind');
   ok(!['turbo', 'fluester', 'amtlich'].some((k) => k in VOICES), 'erfundene Stimmen sind wieder da');
   const speech = read('src/speech.js');
-  ok(/\n      kevin: \[/.test(speech) && /u\.volume = v\.volume \?\? 1;/.test(speech), 'speech.js: keine Stimmenwahl für Kevin');
+  ok(/\n      kevin: \[/.test(speech) && /u\.volume = Math\.max\(0, Math\.min\(1, \(v\.volume \?\? 1\) \* this\.volume\)\);/.test(speech), 'speech.js: keine Stimmenwahl für Kevin');
   // Inhalt: Stichworte bekannt, Platzhalter mit ihrem Stichwort, kurz und gut vorzulesen, nichts Verbotenes
   const BANNED = /Jana|Vanessa|\bHoly\b|Tesla|Coca|Pepsi|McDonald|Burger King|Red Bull|Haribo|YouTube|Twitch|TikTok|Instagram|Netflix|Spotify|Amazon|Google|Apple|5 Cent|\p{Extended_Pictographic}|[0-9€%&#@/]|\b(?:z\. ?B|bzw|usw|ca|evtl|inkl|km\/h)\b/u;
   for (const [n, d] of ALL.entries()) {
