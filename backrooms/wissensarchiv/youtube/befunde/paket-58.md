@@ -1,0 +1,197 @@
+# Befunde Paket 58
+
+## Torfhaus am Brocken | 7.12.17 | komplette Aufzeichnung (qZpPanLJ5TY, Stream 07.12.2017, hochgeladen 2018-01-10, Livestream-Aufzeichnung 4:09:49)
+https://youtu.be/qZpPanLJ5TY
+Kurzinhalt: SkylineTV LIVE aus der Mini-Siedlung Torfhaus im Harz (direkt am Brocken) bei Sturm, Eisglätte und Schneeregen – Ergebnis der Spende „Torfhaus im Harz“ aus der Vorwoche. Adam zeigt die wenigen „Attraktionen“, besucht das Nationalpark-Besucherzentrum (FÖJler öffnen extra), streamt dann lange aus seiner gemieteten Ferienhütte („Winterresidenz“) mit Kamin und Sauna. Kamera: „Camera Chris“ aus Hamburg; Chat/Technik: CF (Sprachstudio), Mod Christine.
+
+### Teil 1: Ankunft und Siedlungs-„Rundgang“ (0:00:00 – ca. 0:25:00)
+- [Gag] 0:00:28 – Begrüßung „Herzlich Willkommen aus Torfhaus. Ich fühle mich wie ein Wetterkorrespondent, der in Krisenregionen geschickt wird.“
+- [Ort] 0:00:48 – Noch kleiner als alles bisher: „diesmal sind wir in einer Siedlung“, „so klein, dass Wikipedia keine Einwohnerzahl kennt“; nur Teil eines Ortsteils einer Stadt, „die ist Kilometer weit weg“. Besteht aus einer Durchgangsstraße (B4) mit zwei, drei Abzweigungen.
+- [Fakt] 0:02:12 – Unwetterwarnung des Deutschen Wetterdienstes; Wind so stark, dass Schneebälle aus der Hand wehen. Belauschte Anwohner: Fernsehsignal ausgefallen – Adam: „Die haben hier kein TV-Signal und wir streamen Full HD … Nehmt das, Torfhaus.“
+- [Gag] 0:02:47 – Große Recherche zur Einwohnerzahl: „Neun fucking Einwohner“, Gerüchte, es seien nur noch acht; „wir dürfen nicht Dorf sagen, es ist eine Siedlung“; statt Bürgermeister gebe es einen „Häuptling“, der monatlich durchzählen müsste.
+- [Ort] 0:03:42 – Schwenk über „alles“: geschlossene Jugendherberge, „Harz Welcome Center“ (seit geraumer Zeit zu), Sparkassen-Geldautomat (ohne Sparkasse), Outdoor-Laden (gehört zum Welcome Center), Café-Bar-Restaurant, Torfhaus-Besucherzentrum, „Bavaria Alm“, Schullandheim, Ferienhaus-Anlage einer einzigen Firma.
+- [Gag] 0:04:30 – Chat fragt nach Döner: „Einen Döner gibt's höchstens, wenn jemand auf der Bundesstraße durchfährt und was aus dem Fenster wirft.“ / „Kein Ringtennisverein oder sonst irgendwas.“
+- [Gag] 0:04:57 – „Heidewitzka, es ist kalt.“
+- [Fakt] 0:05:04 – Adam hat eine Hütte angemietet; will später zeigen, warum er mit dem Ersatz-Laptop keine Videos rendern kann. „#Adventskalender. In Torfhaus muss man verhungern.“
+- [Fakt] 0:05:22 – Die „Bavaria Alm“ (bayerisch, obwohl Niedersachsen) hat einen Dreh drinnen abgelehnt, Vorstand der Kette nicht erreichbar – „Viel Spaß mit diesem Anblick“ (nur von außen).
+- [Person] 0:06:15 – CF: technische Aufsicht und Chat; Christine moderiert („dass nicht zu viele Insider gebracht werden“); Hosting/Webpage; Kamera: „Camera Chris aus Hamburg“, der trotz Bahnstörungen ein paar Stunden angereist ist („da wir immer genügend Puffer einbauen“).
+- [Fakt] 0:07:24 – Keine lange Unterhose, keine Handschuhe dabei, „ich habe es ja auch alles unterschätzt“; Anreise mit Bahn und seltenem Bus – „ich bin im Prinzip hier gestrandet. Seit gestern hoffe ich auf Zivilisation.“
+- [Gag] 0:07:48 – Umkehr des Running Gags: „Erinnert ihr euch, dass ich gesagt habe, bitte keine Pakete vorbeischicken? Bitte schickt mir Pakete nach Torfhaus.“ – kein Drogeriemarkt, kein Rasierschaum; „Ich bin ja so ein Beauty-Fuchs.“
+- [Ort] 0:08:31 – „Brockenstube“: im Sommer mobiler Imbiss mit Drive-in.
+- [Gag] 0:08:48 – Chat: „Wenn heute keine Schneeballschlacht mit den Zuschauern gemacht wird, dann weine ich“; Adam: Plan, Leute von der 50-Cent-Toilette abzuwerben – „bei mir auf Toilette gehen. Für nur 40 Cent“, Erlös in die Spendenkasse; Chat: „40 Cent minus 35 Cent Gebühr“ / „Adam wird Klofrau“.
+- [Gag] 0:09:49 – Rutscht auf Glatteis: „Ich kann mit dem 1000-Euro-Mikrofon sliden.“; „Wir müssen uns gegenseitig festhalten, Kameramensch.“
+- [Mechanik] 0:10:07 – Spenden: 2,51 € für „Designer-Outlet Soltau“; Luke Skywalker 2,16 € für Saarbrücken „ohne Star Wars“ (0:13:18) – Smash (Gast) nächste Woche evtl. wegen Star Wars verplant; Ringtennisfreak 5,50 € für Twistringen (0:13:48); Stollert 3,51 € für Zakopane (0:17:33); „Schnee aus Torfhaus“ 2,23 € für einen polnischen Ort (0:22:30) – „Das Schnee hier selbst hat gespendet“; „eigenartiger Kerl“ 10 € für Siegen (1:09:15).
+- [Mechanik] 0:13:34 – Werbung für „Südpolen“ (Krakau): „Ich möchte nochmal dafür werben“ / „Südpolen gibt es ab 0 Euro und ich appelliere an euer Gewissen, ich möchte in Krakau bleiben“ (1:09:27).
+- [Ort] 0:10:38 – Aussichtsplattform zum Brocken: stockfinster und neblig, Antenne nicht sichtbar; Adam zeigt ein tagsüber gemachtes Handyfoto vom Brocken (0:11:55). Infrarot bringe nur ca. 20 m.
+- [Fakt] 0:12:25 – „Ich weiß immer noch nicht, was sich diese Spender gedacht haben … aber vielen Dank trotzdem. Weil so lernt man Orte und Leute kennen.“
+- [Fakt] 0:14:04 – „Ich glaube, noch nie war meine Hand so rot.“ Chat (Rambu): „jetzt weiß ich, was am Arsch der Welt bedeutet“.
+- [Fakt] 0:14:38 – Viele potenzielle Guides abgesagt; „Das hier sind fünf Häuser und das war die Stadtführung.“
+- [Mechanik] 0:15:27 – Stream auch auf Twitch – „an alle, die sich denken, was zum Teufel macht der Typ da?“
+- [Gag] 0:15:37 – „Rezeption.“ (Running Gag)
+- [Gag] 0:15:51 – Münzpresse-Automat mit QR-Code: „Ihr sammelt doch immer so gerne QR-Codes.“ Chat: „Ist das die Südpol-Station, für die immer geboten wird?“ – „Ja, das ist es.“ Chat: „Mir wird kalt beim Zuschauen.“ – „Mir wird kalt beim Machen.“
+- [Gag] 0:16:42 – Adam räumt Schnee von einer Bank und setzt sich: „Mein Arsch ist nass.“ Chat: „Torfhaus ist im Vergleich zu Wüstenrot eine Metropole“ – „Wüstenrot ist viel, viel größer gewesen.“
+- [Gag] 0:17:40 – Vorstellung für Twitch: „Hey, ich bin Adam und ich streame jeden Donnerstag von 18 bis 22 Uhr live. An Tagen wie diesen bin ich mir bewusst, dass das manchmal keine gute Idee ist.“ Chat (Dex): „Bist du lost, Adam?“ – „Heute bin ich lost, ja.“
+- [Fakt] 0:18:17 – Die meisten Einwohner „verschwinden auch 18 Uhr aus dem Ort“.
+- [Ort] 0:18:36 – Elektroladestation: Adam sah gestern jemanden, der das Ladekabel durchs Autofenster hängte und im Auto am Laptop arbeitete („Ich habe Beweise“).
+- [Gag] 0:19:02 – „Ich liebe Münzen.“ Adam presst für 1,05 € eine Souvenirmünze („Hexentaler“ aus Torfhaus, 0:20:32) – Chat: „die erste gepresste Münze in diesem Automaten“. Netz: Telekom und Vodafone gleich, O2 „0 Kbps“.
+- [Gag] 0:19:34 – Chat-Spruch zu Hotline mit „Eiszapfen in der Hose“ – Adam fragt nur nach Preis pro Minute; „Geht das auch mit Bitcoins? Alter, der Bitcoin-Kurs“ (Adam verfolgt den Bitcoin-Kurs live).
+- [Gag] 0:23:27 – Torfhaus hat nur acht Buchstaben/zwei Silben – „Andere Städte, wie zum Beispiel München-Gladbach, würden sich darum reißen“; Adam verwechselt Torfhaus mit „Torfstein“, „Lahnstein“ usw.
+- [Mechanik] 0:24:06 – Sprachstudio-Frage, ob Spenden ungültig sind, „weil das kein Ort ist“ – Adam: in Klammern kann man Bereiche angeben, „sonst dürfte man in Städte gar nicht reinkommen“.
+- [Gag] 0:24:47 – Pathos: „Abends, wenn der Wind durch die Dächer pfeift und man bei 180 km/h Windgeschwindigkeit nicht mehr weiß, was das Leben für einen Sinn hat“ – dann wird die Hütte aufgeschlossen. „Bildungsauftrag … in den ersten paar Minuten kulturell etwas lernen. Nicht wahr, Party People?“
+
+### Teil 2: Nationalpark-Besucherzentrum (ca. 0:25:00 – 0:52:00)
+- [Person] 0:22:12 – Zwei junge Leute im Freiwilligen Ökologischen Jahr (FÖJ) öffnen das Besucherzentrum extra; einer seit September dort, aus dem Raum „Wobertal“ (Hörfehler, unklar), fährt etwa einmal im Monat heim; der Träger kooperiert mit dem BUND, der die FÖJ-Stellen finanziert.
+- [Ort] 0:26:13 – 3D-Reliefmodell des Harzes: Brocken mit NDR-Antenne, Scharfenstein, Rehberg, Waldtypen (Buchen-, Fichten-, Mischwälder, Zwergstrauchheiden, Moore) – „Endlich haben wir SkylineTV Live in 3D.“
+- [Gag] 0:28:02 – „Ich hörte NDR 2 irgendwo in den letzten 24 Stunden und es gab mir das Gefühl, dass ich wieder irgendwo bin, wo es Radio gibt.“
+- [Gag] 0:29:03 – Kindertunnel: „eigentlich bin ich ein kleines Kind, zumindest für die vier Stunden“; Hörstation „Boris Borkenkäfer“ (wegen Urheberrecht nicht abgespielt; Adam will ihn später nachmachen).
+- [Gag] 0:30:45 – Chat bedankt sich beim Kameramann fürs Linse-Putzen – „bei mir zu Hause bedanke ich mich auch mal fürs Putzen. Kleiner Spaß, ich putze auch.“
+- [Gag] 0:31:06 – Pseudo-Experte: „Ich hätte euch wahnsinnig gern vom Brocken-Habichtskraut erzählt … hier bekommt man keinen vom Pferd erzählt.“
+- [Gag] 0:31:46 – Chat: „Grüße von meinem Vater, jetzt labert er mich mit Torfhaus-Fakten voll“ – Adam: „Vater, kannst du herkommen? … Solche Guides brauche ich.“; später: „vielleicht möchtest du mein Vater werden“ (0:33:17).
+- [Fakt] 0:32:04 – Nationalpark ist kostenlos, anders als in den USA.
+- [Fakt] 0:33:55 – Torfhaus-Historie: um 1700 Beginn des Torfabbaus (daher der Name); Adam hat den kurzen Wikipedia-Artikel „ungefähr achtmal gelesen“, weil Zeit übrig war.
+- [Fakt] 0:35:01 – Besucher: Wanderer, Reisebusse (30–40 Leute), Schulklassen in Ferienzeiten, viele Niederländer und Dänen („weil die Niederländer keine Berge haben“, nördlichstes Mittelgebirge), im Sommer Motorradfahrer; Winter ca. 70 Besucher/Tag, Spitze 800–900 pro Tag; Neubau 2009. Im Sommer kein Schnee, bis 30 Grad; Öffnungszeiten 10–16 Uhr.
+- [Gag] 0:39:00 – Kreisel-Shopping: „Ich bin nämlich eigentlich Kreiselmeister, aber meine Hand ist so abgefroren“; ein FÖJler zeigt einen Umdreh-Kreisel – „verkauft das als Kunststück und beeindruckt die Frauen damit“; Versuch, drei, vier Kreisel gleichzeitig zu drehen; Vergleich mit den „Dönerspießen bei mir in Frankfurt“ (laut, wenn man es nicht kann). Kreisel handgemacht, angeblich aus der Schweiz/Österreich; 4 € pro Stück.
+- [Fakt] 0:44:56 – Chat fragt nach den Hexen an der Decke: Harzer Hexen wegen Walpurgisnacht (Goethe) am Brocken; „in der Praxis sieht es so aus, dass die Leute ein bisschen viel trinken“. Eine Hexen-Figur kostet 14,14 € – Adam tauft sie „Miss Aprikose“ (0:46:41), „um sie auf den Scheiterhaufen zu legen, ist es zu schade“ (Chat-Vorschlag).
+- [Fakt] 0:47:46 – Einkauf: Kreisel, „Kräuterhexentee“ bzw. Früchtetee „Grüße aus dem Harz“ (mit Apfel, Rosinen, Rote Bete), Gesamtsumme ca. 14,60 €; Whisky und Gummibärchen im Regal.
+- [Fakt] 0:49:15 – Adam fragt nach einer Quittung (Stream-Kauf ist steuerlich relevant: „wenn irgendjemand Geld schickt, dann muss ich es ja auch versteuern“); Anekdote: Weihnachtsmarkt-Quittung handschriftlich auf DIN-A4 „4 Euro erhalten für Glühwein“ – „die geilste Quittung, die ich jemals bekommen habe“; seitdem fragt er immer.
+- [Gag] 0:52:57 – Parkkarte für den Guide fällt aus der Hintertasche: „Das ist immer das große Risiko Hintertasche.“
+- [Gag] 0:53:11 – „Halli hallo, die Waldfee.“ / Glätte wird beschimpft.
+- [Ort] 0:53:18 – Nationalpark-Rangerhaus („Ranger-Laden“) oben; ab 18 Uhr niemand da. „In kleinen Siedlungen und Dörfern: alles, was fremd ist, lässt man halt nicht ins Haus.“
+- [Gag] 0:54:25 – Adam verflucht sich vor laufender Kamera („bin ausgerutscht mit meiner Zunge“); Chat wünscht Iglu – zu eisig.
+- [Fakt] 0:55:43 – Adam lief den ganzen Tag ohne Mütze herum, „weil ich mir die Frisur nicht versauen wollte“; Handschuhe sind beim Streamen unpraktisch (Mikro rutscht).
+- [Gag] 0:56:06 – Passantin: „Habt ihr hier auch ein Haus, so wie ich?“ – „Es hat mich gefreut, Zivilisation zu sehen.“ / „Ich wohne schon zu lange hier.“
+- [Gag] 0:56:43 – Sauna der Anlage direkt neben dem Fitnessstudio, einsehbar von außen: „Wenn ihr irgendwann mal von draußen direkt in so eine Sauna reingucken möchtet, dann fahrt nach Torfhaus.“
+- [Gag] 0:57:24 – Chat: „Zieh die Socke aus und stülp sie übers Mikro“ – „das ist nicht mein Mikrofon … da dürfen nur Tom-Socken drüber“ (Mikro gehört dem Sprachstudio).
+- [Person] 0:57:45 – Marc (Zuschauer/geplanter Besucher) traut sich wegen Glätte nicht; Adam: „Marc, das ist alles nur Show. Es ist nicht glatt“ – demonstriert, dass nur die Fußwege glatt sind.
+- [Gag] 0:58:43 – Chat: „Denk dran, kein gelben Schnee.“
+
+### Teil 3: Die Hütte – „Winterresidenz in Torfhaus“ (ca. 0:58:46 – ...)
+- [Mechanik] 0:58:46 – „So, liebe 209 Leute, ich zeige euch jetzt meine Winterresidenz in Torfhaus.“
+- [Fakt] 0:59:19 – Neues Equipment für flüssiges Full HD; „nochmal für 400 Euro nachgerüstet“, LTE-Sticks, O2-Stick ohne Empfang.
+- [Gag] 0:59:30 – Klappernde Lüftungsklappe: „So wie Ausfluss ohne Flüssigkeit“ – „manchmal weiß ich nicht, wie das auf Deutsch heißt, weil ich Deutscher bin“. Später Geschichte: nachts um 2 Uhr klapperte sie, wurde still, wenn er hinsah, „wenn du weitermachst, kommst du auf die stille Treppe“ (1:07:01); Chat (Marc): „Das ist die Brockenhexe“; später „Klappenhexe“ (1:11:38).
+- [Ort] 1:00:35 – Hütte: Küche, eigener echter Kamin („kein Fake, das ist kein Lost Place“, am Abreisetag darf man kein Feuer machen), Ersatzbett, Kinder-Höhle, Bad, Gäste-WC, Dusche, eigene Sauna, Schlafzimmer oben für Camera Chris mit Fernseher und Pay-TV.
+- [Gag] 1:01:15 – „Hier ist noch ein Ersatzbett, falls irgendjemand von euch hier übernachten möchte. Rezeption in Torfhaus.“
+- [Gag] 1:03:15 – „Traumhaft. Sauna-TV“ – Chat: „Macht den Stream aus der Sauna.“; Saunaschild mit allen „Praktiken“ (Massieren, Abspritzen, nackt wandern) „müsste man alles einmal durchspielen“.
+- [Fakt] 1:04:33 – Buchungstrick: Über HRS ein „offizielles Doppelzimmer“ gebucht, über 100 € günstiger als das Haus auf der Original-Website; dazu für die Vornacht ein günstiges Einzelzimmer – das Hotel gab ihm schon ab der ersten Nacht das ganze Haus. Adam fordert Zuschauer auf, es nachzumachen und an „adam@skylinetv…“ (Adresse im Transkript verstümmelt) zu berichten.
+- [Fakt] 1:05:46 – Adam war seit dem Vortag vor Ort, um Leute zu befragen (viele wollten nicht vor die Kamera); Camera Chris übernachtet mit, „weil nichts mehr zurückfährt. Wir sind komplett verloren.“
+- [Mechanik] 1:09:21 – Siegen-Regel: wenn Siegen die meisten Spenden hat, geht es nächste Woche dorthin; Chat: „Wenn Siegen verliert, muss es umbenannt werden“ – Adam: „wenn Gießen eine Trockenperiode hat … wenn das Freibad in Baden-Baden schließt“.
+- [Gag] 1:09:31 – „Hier hat schon jemand geschlafen. Das war ich. Mit meiner Katze … ich bin ein Helikopter-Katzenhalter, ich schlafe mit der Katze immer im Bett“ (welche Katze gemeint ist, bleibt im Transkript offen).
+- [Gag] 1:10:34 – Hotel-Buch „Vom Kopf ins Herz“ (Coaching-Ratgeber, Ansichtsexemplar) – „typisches Coaching-Blubber“; Adam wendet die SMART-Regel auf den Stream an: Ziel erreicht, „wenn ich vier Stunden konstant in Full HD gestreamt habe“; „Wo genau im Kopf ist jetzt der Verstand?“; T = „Erfolgsstufen statt Zeitstufen“ → „Die Abstimmung heute Abend endet, sobald 2000 Euro zusammengekommen sind. Planänderung. Hat mir das Buch geraten.“ (1:13:52)
+- [Gag] 1:11:16 – Twitch-Kommentar: „Die haben dir das Zimmer gegeben, weil du aussiehst wie ein Mörder“ – „das bringt mich zum Nachdenken“.
+- [Gag] 1:14:19 – Rollenspiel „Ferienhaus mit zwei Familien“: Adam ruft durchs Haus „Max? Verona?“ – plötzlich antwortet eine Stimme (vermutlich Camera Chris) – „The fuck. Ich hab ehrlich gesagt nicht erwartet, dass da irgendjemand antwortet“; Chat: „Adam verliert schon den Verstand.“ – „Ja, zu Recht.“ Dialog: „Das Fernsehen geht aber nicht.“ – „Für das Fernsehen bin ich nicht verantwortlich.“
+- [Gag] 1:16:17 – „Hier ist ein Wasserkocher. Falls ihr Wäsche waschen wollt …“ (Rückgriff auf Lahnstein)
+- [Person] 1:16:24 – Guide Julius kommt später (war schon in Braunschweig bei der „großen Guide-Inflation“ dabei, 1:57:53); auf die Frage nach Küchen-Ideen: „nö, keine, die legal sind“ – soll „irgendwas zufällig“ einkaufen.
+- [Gag] 1:16:41 – Leitungswasser in Ferienwohnungen: „No risk, no fun. Das ist mein Motto.“ – „Harzer Leitungswasser … im Abgang eigentlich recht gut.“
+- [Gag] 1:17:52 – Chat: „Endlich fallen die Hüllen“ (Jacke aus); „das Coole ist, dass ich jetzt anfange Ordnung zu machen“.
+- [Fakt] 1:18:38 – Video-Schnitt-Stau: Material der letzten Wochen ist geschnitten, nur der Sprecher fehlt noch; zweite Lizenz nur zu Hause. Laptop mit kaputten Tasten (C, R, T) eingeschickt; gemieteter Ersatzlaptop mit Windows 8, 4 GB RAM, ca. 1 GHz – „langsame Mühle“, „Vorführeffekt“; Chat: „Windows 8, dein Ernst?“ – „Ich habe das Gerät gemietet.“ Adam sucht in Hamburg (Wochenende) einen Geräteverleih; will in Zugfahrten Highlights schneiden.
+- [Fakt] 1:19:51 – torfhaus.de führt nur zur Seite des Ferienresorts; dessen Webcam-Stream ruckelt.
+- [Fakt] 1:19:58 – Adam hat am Vortag in der Bahn nach Bad Harzburg ein Handy gefunden – „das dritte oder vierte Handy, das ich dieses Jahr gefunden habe“; zeigt ein Dankeschön einer Frau bei Hamburg, der er ihr iPhone zurückbrachte. Liest live Fundbüro-Regeln von Bad Harzburg vor (Wertgegenstand ab 10 €) und fragt „für einen Freund“, wo er es gefunden haben muss, damit es nach sechs Monaten nicht an die Gemeinde fällt (scherzhaft).
+- [Fakt] 1:22:05 – Schal: „damit ich nicht aussehe wie ein Jura-Student im fünften Semester“.
+- [Gag] 1:22:34 – Fundhandy-Ritual: „ich sage Hallo. Ich freue mich über drei Sekunden Stille, weil das ist immer so ein What the Fuck.“
+- [Fakt] 1:26:24 – Eilmeldung zur Regierungsbildung (SPD/CDU) auf dem Laptop – nur Fakt [kein Gag, Politik].
+- [Fakt] 1:27:11 – Bitcoin-Kurs live: „leck mich am Arsch, 12.500“.
+- [Gag] 1:29:32 – Schneeballschlacht auf der Terrasse: „Rezeption, das war ich nicht. Ich komme von extern. Ich wohne hier in diesem Haus nicht.“
+- [Fakt] 1:29:53 – Julius eingeladen für „halb“; „die Ranger haben keinen Bock. Sonst hat keiner Bock auf Torfhaus.“
+- [Gag] 1:30:35 – Iglu-Projekt: der Schnee ist eisig – Chat-Ideen: Föhn (Föhn ist an der Wand festgeklebt: „Nein, Rezeption, ihr könnt doch nicht den Föhn hier dran kleben“), Schnee reintragen, Kühlschrank daneben stellen; Chat (Elton) „Leck den Schnee“ – Adam kontert mit „deine Mutter“.
+- [Gag] 1:32:32 – „Ich nenne es das Verunstaltungsbad.“
+- [Fakt] 1:34:36 – Technik weiterentwickelt: kürzerer Delay, über 5 Mbit, jetzt 6 Mbit; drei Verbindungen gebündelt.
+- [Gag] 1:36:03 – Entdeckung „cooler Schnee“ unter der Eisschicht vs. „uncooler Schnee“: „Den coolen Schnee müssen wir trennen von dem nicht coolen Schnee“ / „Ach, ist doch eine Farce.“ Chat: „Ice Bucket Challenge 2017?“ – „Ja, hat ja zum Glück keiner für gespendet.“
+- [Gag] 1:37:49 – Adam „nässt“ den Boden nicht ein, „so wie mein Großvater ständig“ (Familienwitz, nur Fakt) [kein Gag].
+- [Gag] 1:39:45 – Parodie „YouTube-Tutorial: wie aus uncoolem Schnee coolen Schnee macht“ – mit warmem Wasser übergießen; Chat: „Ice Crusher“, „Nicer Dicer“ – „ich muss ihn mir bestellen, damit ich ihn kennenlernen kann“.
+- [Gag] 1:44:01 – „Eisplätzchen“-Backshow („Willkommen in Adams Kochstube“, „unser Plätzchen-Stream“, „SkylineTV-Live-Bäckerei“): Schnee-Plätzchen mit Filtertüten statt Backpapier, „Streusel“ aus Schnee, „Umluft ist King“, Ofen 180–200 Grad; vorbereitetes „fertiges“ Ergebnis aus dem Gefrier-/Kühlfach; Filtertüte riecht angebrannt (halbe Pizza im Ofen). Tipp für Zuschauer, deren Eisplätzchen „nichts geworden“ sind: „Backofen vorheizen“ (1:54:44).
+- [Mechanik] 1:51:53 – Christine („Kasper-Kopf“) 25 € für Altschauerberg; Adam: hilft, „eine O2-Karte zu finanzieren, die man hier gar nicht braucht“. „Nur noch 1933 Euro bis zum Spendenende“ (SMART-Gag: 2000 €) – bei 2000 € „gehe ich in die Sauna“; später 1928 € (1:57:05) – „unrealistisch, die Leute haben alle Geld für Weihnachten“; „Sauna-Eskalation“: mit Handtuch in die Sauna, danach in den Schnee.
+- [Gag] 1:52:56 – Chat (Jobpanda): „Was ist das? Eine Folge für RTL?“ – „Ich kann das alles erklären. Es ist nicht so, wie es aussieht. Also ich bin Schneekünstler.“
+- [Fakt] 1:53:39 – Flaschen-Cocktail „Zombie“ (10,1 %, Orange/Ananas) – Tipp von CF; „natürlich nicht, damit ich es trinke“; Julius lehnt ab (muss fahren).
+- [Fakt] 1:55:24 – Für Twitch-Zuschauer: „manchmal rede ich einfach mit mir selbst, weil ich den Chat im Ohr habe“.
+- [Gag] 1:56:04 – Schnee-Relief des Harzes nachgebaut („entspricht ungefähr den Proportionen vom Harz“).
+- [Person] 1:57:53 – Julius kommt an; Adam empfängt ihn mit warmem Handtuch; Julius war der einzige, der von Anfang an zugesagt hat („alle anderen: Torfhaus? …“); hat Tee aus der Region mitgebracht. Live-Stalking zeigt, wo Adam ist.
+- [Mechanik] 2:01:26 – Spenden: „Kamils“ 5 € für Zakopane; „Boris Becker Insolvenzverwaltung“ 9 € für Siegen (Verwirrung wegen Zahl im Textfeld); „Beinahe 2598 Euro“ 2,31 € für „Samsonite Designer Outlet Soltau“ (2:06:17; Koffer-Running-Gag); „Steffi Graf“ 7 € für Siegen – „für 7 Euro in Siegen können wir uns auch ineinander verlieben“. Adam: „Ich habe zwei Spenden übersehen, weil ich so unfassbar guten Content gemacht habe.“
+- [Mechanik] 2:01:51 – Spendentext-Chaos: schlimmster Fall bisher „Erlangen-Tour mit Adam … Cocktail-Tour in Adams Geburtstag reinfeiern“ – „blicke ich bis heute nicht durch“. Adam ist durch Equipment-Tausch „ein bisschen ins Minus gekommen“ (2:02:30).
+- [Gag] 2:02:49 – Julius' Zufallseinkauf („wie bei Super Toy Club“): 5-Minuten-Terrine (Slogan-Gag „eine tolle Idee“), Pesto, ein Harzer Roller („weil wir im Harz sind“), Remoulade, Nudeln und eine Geburtstagskerze „mit einer 1“, die auf dem Kassenbon als Lebensmittel gelistet war. Adam: „Harzer Roller“ nannte man in seiner Blockgegend einen Typen, der nur mit dem Roller herumfuhr. Kauf als Betriebsausgabe („Finanzamt Frankfurt 4“).
+- [Gag] 2:05:03 – Chat: „Julius, zieh deine nassen Sachen aus“ – Adam: „Das musste ich mir auch schon wegen der Sauna anhören.“
+- [Gag] 2:05:24 – Julius parkte quer durch Torfhaus; Adam spielt Wutbürger: fremde Wagen vor dem Haus – „Was soll das, meinen Parkplatz hier zu belegen? Ich komme aus Wien“.
+- [Gag] 2:07:41 – Chat (Holländer): „Pack das Pesto zu den Nudeln und den Harzer Roller in der Sauna verstecken“; Chat-Flashmob „Cola, Cola, Cola“ (2:08:02, unaufgelöst); Harzer Roller stinkt schon verpackt.
+- [Gag] 2:08:44 – Chat: „Mit dem Schneewasser kochen“ – „ich glaube, unser Immunsystem wird überleben“.
+- [Fakt] 2:10:00 – Parkplatz 18–6 Uhr kostenlos; dort steht Security, weil Leute auf dem verschneiten Parkplatz „rumdriften“ (Videos auf YouTube, 2010, 4:3, 240p).
+- [Mechanik] 2:11:17 – Adam hat das Restaurant telefonisch gewarnt, keine Bestellungen von Zuschauern anzunehmen, „wenn dann nur per Codewort“ – Chat fragt nach dem Codewort, Adam nennt eines (Insider). Speisekarte live vorgelesen (Hirschgulasch, Pasta 14,50 €, Lachs 17,50 € „zu viel“), Bestellung zwei Ofenkartoffeln mit Kräuterschmand/Quark à 3,50 €.
+- [Fakt] 2:13:21 – Adam an einen Twitch-Zuschauer: Der Stream „befolgt nicht die einfachen Regeln eines normalen Twitch-Streams“ – „auf einmal springe ich in so einen Pappstapel und dann ist es wieder Sommer“.
+- [Gag] 2:15:33 – Schlüsselsuche: „Kann irgendjemand zurückspulen?“ – Rückspulen ist heute aus: „Falls wir doch in die Sauna gehen, dann kann man nicht zurückspulen.“
+- [Mechanik] 2:16:13 – Regel zu Insidern im Chat: wer mit dem „Bannhammer befriedigt“ wurde, ist nach ein paar Minuten wieder dabei.
+- [Fakt] 2:17:12 – Adam hat den Torfhausern versprochen, „dass wir eskalieren“, nicht kulturellen Anspruch.
+- [Ort] 2:17:56 – „Schneeabladeplatz – wer kennt ihn nicht?“
+- [Fakt] 2:18:22 – Julius wohnt ca. 25 Autominuten entfernt; ab Bad Harzburg geht es nur bergauf.
+- [Gag] 2:19:03 – Chat: Adam soll in einen Schneehaufen hüpfen „als Ersatz für den Pappkarton“ (Running Gag Pappkarton-Sprung) – Schnee zu hart.
+- [Gag] 2:20:00 – Glatteis-Rutschen auf der Straße: „Ich rutsche doch für euch zehnmal auf die Fresse“; Chat: „Adam macht den Moonwalk“; Plan, vor der Resort-Webcam Blödsinn zu machen („live im Internet Blödsinn“).
+- [Person] 2:21:22 – Julius moderiert kurz allein ohne Chat: „Ich kann ein bisschen was aus meinem Leben erzählen. Also, ich wurde geboren.“; er kam, „weil sich Adam sonst beschwert, dass er in den kleinen Dörfern immer alleine unterwegs ist … dann leide ich mit ihm“.
+- [Gag] 2:23:45 – Bestellung zunächst ignoriert; Adam unterstellt der Kellnerin „extra unfreundlich, so aus Spaß … Das ist alles Satire“, „ich will ja nicht, dass sie in unsere Ofenkartoffel …“ [kein Gag – Spott über Personal nur als Fakt]; zweite Kellnerin sehr freundlich.
+- [Fakt] 2:24:52 – Torfhaus hat eine Bushaltestelle – Julius: „für so einen Ort erstaunlich“.
+- [Gag] 2:27:58 – Auf dem Glatteis: „hier jetzt eine Runde Fletball, das wär's – die Special Edition“; Chat: „Curling!“, „Boden ist Lava“. Passanten werden gefragt: „Sie möchten durch oder wollen Sie mit mir quatschen?“ – „Normalerweise stütze ich Bäume, heute stütze ich Sie.“ Adam benutzt den 100-€-Akku bzw. eine Bio-Limo-Flasche als Curling-Stein – „Pong reloaded“ (2:30:55); Chat (Mad Music): „Adam, du führst Leute aufs Glatteis.“
+- [Mechanik] 2:29:24 – „205 Leute. Hier sind nur neun Einwohner … Und nächste Woche geht's bitte, bitte nach Südpolen.“
+- [Gag] 2:31:27 – Idee, die warme Ofenkartoffel als Curling-Stein zu nehmen; Julius: auf Klauen achten, „hier sind ganz viele Schlitzohren … jeden Nachmittag, wenn der Bus einmal hier auslädt“.
+- [Fakt] 2:32:30 – Adam traut sich nicht mehr nach Quittung zu fragen – „wegen kümmerlichen 1,20 Euro Mehrwertsteuer“.
+- [Gag] 2:32:39 – Julius: „In Torfhaus kann man wenigstens rutschen. Das sollten die als Attraktion auf die Website schreiben.“; Frage nach Ringtennisverein (Running Gag).
+- [Gag] 2:35:51 – „Du siehst aus wie ein nasser Pudel.“ – Starkregen, Kamera wird nass; „Liebe Leute, jetzt geht es nur noch ums Überleben. Für die Ofenkartoffel. Ob wir dabei krepieren, ist mir egal.“ (2:38:28)
+- [Gag] 2:38:12 – „Wir spielen voll HD … wir streamen in Full HD.“ (Versprecher)
+- [Person] 2:38:36 – Julius erinnert an den Coburg-Stream mit dem Jogger in kurzen Hosen in der Kälte.
+- [Gag] 2:38:53 – „Herzlich willkommen aus Oslo“; Fantasie-Gebet „Jesus Maria von Nazareth auf dem Berge Sinai …“ beim Aufschließen [kein Gag – Religion nur neutral].
+- [Gag] 2:39:41 – Linse abtupfen „so wie man ein kleines Baby abtupft“; „Wir kommen aus der Sauna, wie man sieht“ (beschlagen).
+- [Fakt] 2:35:47 – Kein Feuerzeug im Restaurant erhältlich; „nächster Quest: Feuer besorgen“.
+- [Person] 2:42:47 – Adams Mutter spendet: 6,66 € (2:42:47) bzw. 3,33 € (3:01:01) und 3 € (3:29:46) für „Schwingtochlowitz“ (polnischer Ort, Hörfehler; Świętochłowice?) – Adam erkennt den Spendernamen „meine Mutter“ [Fakt, Familie neutral].
+- [Gag] 2:42:40 – Für Marc: „hier ist wunderschönes Wetter … freie Sicht“ (nach dem Wolkenbruch).
+- [Gag] 2:45:21 – Nudelwasser aus Schnee („Diese Wasserverschwendung wird uns noch in den Ruin treiben“): „Ich hol mal einen schönen Brocken von draußen. Versteht ihr? Weil wir sind am Brocken.“
+- [Gag] 2:47:12 – Anzündriegel mit Reibekopf – Adam: „Der QR-Code, damit kann man Feuer machen.“; Kaminfeuer gelingt: „Ich hab Feuer gemacht. Mama, ich hab Feuer gemacht.“ (2:48:38) / „Ich habe Feuer gemacht. Live in Full HD.“ (2:55:21); „Wenn es brennt, kommt die Feuerwehr in zwei Stunden.“; Kaminzange: „die dümmste Zange, die ich jemals gesehen habe“.
+- [Gag] 2:53:25 – Schnee/Eis um den Topf auf dem Ceranfeld – CF warnt (verkalkt); „Ich wollte wirklich nicht, dass es so endet, Leute.“ / „Sekretariat. Wie heißt das hier? Rezeption.“ Twitch-Tipp: „im Mülleimer Wasser kochen“.
+- [Gag] 2:54:55 – Hausmann-Rolle: „Ach, der Haushalt und dann die Kinder. Man muss sich halt um alles kümmern … und Aaron wird bestimmt gleich wieder wach“ (fiktives Kind).
+- [Mechanik] 2:55:25 – Chat (Hering): „Wenn du irgendwas durch die Herdplatte zum Brennen bringst, spende ich 5 Euro“ – „Ich glaube, das ist es echt nicht wert.“
+- [Gag] 2:57:19 – „Eisbergsalat“ aus geschnittenem Schnee als Beilage zur Ofenkartoffel; „Durch das neue Pulse 100 wird das alles abgetötet“; „Ich gehe mal auf die stille Treppe.“
+- [Mechanik] 2:59:02 – Chat-Umfrage: 5-Minuten-Terrine mit Schnee oder warmem Wasser? – Chat stimmt für Schnee („Eis, Schnee, Schnee, Schnee“); Adam: „Ich fühle mich wie so eine Öko-…, die wirklich alles nur aus Naturressourcen macht“.
+- [Fakt] 3:00:46 – Technik: der Kasten oben auf dem Kopf (Lahnstein) wurde diese Woche durch eine „Rucksack-Apparatur“ ersetzt; Delay nur noch ca. 8 Sekunden (3:28:58); Julius hat „Blau“ (E-Plus) – kein Internet.
+- [Mechanik] 3:01:04 – Die Abstimmung hat sich verlängert (21:04 Uhr); Chat: „Siegen hat über 100.000 Einwohner“; aktuell führt Siegen (3:08:57).
+- [Gag] 3:02:40 – „Als Chat meint ja immer, die wissen das besser … jetzt habe ich den Beweis, dass es für normale Menschen durchaus zu machen ist, aber nicht für mich.“
+- [Gag] 3:03:58 – Am Kamin: „da kann ich nämlich mal nassen Arsch wärmen“.
+- [Mechanik] 3:04:50 – „Südpol Abby“ 2 € für Südpolen; „H2O Ofenkäse Abby“ (Harzer Ofenkäse) 2 € für Südpolen (3:09:02); „Eisterrine Abby“ 2 € (3:15:48); „Schokospeck Abby“ (3:21:51); Abi 6,66 € für Siegen „Hexenzirkel BB Blocksberg im Harz“ (3:24:07); „Ziki Zaki“ 2 € für Zakopane (3:30:41) – „Das hilft mir, diesen Zoom zu finanzieren“. „Abby“-Namensmuster als Running Gag der Spender.
+- [Gag] 3:06:06 – Chat (Bim Bam, „gelernter IT-Techniker“): „Terrine in die Mikrowelle geht fehlerlos“ – Adam: „vielleicht will er uns einen Bären aufbinden … gelernter Bärenaufbinder“.
+- [Fakt] 3:06:33 – Twitch-Stream seit „ungefähr vier Wochen“ (testweise); Adam öffnet Twitch live – 16 Zuschauer dort, laute PlayStation-Werbung („Das hört man doch bis nach Oklahoma. Zu meinem Freizeitpark.“).
+- [Gag] 3:08:30 – Chat: „Ist Julius gelernter Koch?“ – Julius: „Eigentlich bin ich Tim Mälzer. Aber das wissen die wenigsten.“
+- [Fakt] 3:09:43 – Kerze mit „1“: „Schließlich feiern wir heute Einjähriges“ – fast: SkylineTV LIVE startete im Januar (2017); Adam erinnert sich, wie er im Winter davor stundenlang zu Hause Streams testete (Bündelung, Huawei-Modem).
+- [Gag] 3:10:43 – Nudeln mit Schokolade „gewürzt“, weil kein Salz da ist; „sieht irgendwie sehr unappetitlich aus“.
+- [Gag] 3:12:21 – Schriftart-Gespräch: „es gibt ja noch Comic Sans Neue … für die, die Comic Sans mögen“.
+- [Mechanik] 3:12:48 – Christine stellt live den Nudel-Timer (8 Minuten).
+- [Fakt] 3:13:31 – 218 Zuschauer; Adam-Fazit: „Dafür, dass wir in Torfhaus sind, ist es doch eigentlich ganz angenehm“; „ab 2000 Euro Spendensumme gehe ich in die Sauna mit euch“.
+- [Gag] 3:14:12 – Ofenkartoffel-Teilung: jeder gibt Camera Chris eine Hälfte – „Ihr schickt auch eure Hälfte per PayPal“; Chat: „Das Besteck ist Lava“; Alufolie in der Kartoffel: „Da koche ich doch glatt lieber mit Schneewasser“; Chat: „Alufolie auf den Kopf setzen“.
+- [Gag] 3:17:11 – Chat: „Macht bitte zusammen eine Liegefahrradtour“.
+- [Fakt] 3:17:32 – Huawei-Modems „verabschieden“ sich nach zwei Stunden; Vodafone-Mast „leicht eingestürzt“, Stream blieb trotzdem online.
+- [Person] 3:18:43 – Julius muss wegen eines Notfalls früher gehen – Adam: „Du hörst dich an wie Meister Propper.“ (Running Gag: Meister Propper kommt nie) – Julius: „Ich war wenigstens da.“; Julius hatte sich schon für „Geform“ (Ort unklar, Hörfehler) angeboten, Adam: „jetzt im Nachhinein kannst du echt froh sein, dass du dort nicht dabei warst“ (Pamela, Lost Place).
+- [Gag] 3:20:38 – Abschiedsgeschenk: Süßigkeiten – Julius fragt nach Schoko-Weihnachtsmännern, Adam bietet die „letzten fünf Türchen“ seines Adventskalenders an, Julius nimmt Türchen 17; außerdem Messies/Mentos („als ich das Handy abgegeben habe“). „heute war der Harz viermal anstrengender“.
+- [Fakt] 3:22:20 – Adam suchte vergeblich jemanden für die Sauna („fünf Mädels gefragt, aber denen war das alle zu weit“); Julius: Sauna auf Twitch schwierig (Regeln) – Adam: „wie geil ist das denn, wenn ich bei Twitch gebannt werde, am Anfang der SkylineTV-Live-Karriere, weil ich in Full HD live aus der Sauna gestreamt habe“.
+- [Gag] 3:24:45 – Eisplätzchen „immer noch hygienischer als bei McDonald's und Burger King, zumindest in den Küchen, wo man nicht reinschauen kann“ [Marken nur als Fakt].
+- [Fakt] 3:27:15 – Adam erstattet Julius die Einkäufe (ca. 8,50 €), Hin und Her ums Wechselgeld.
+- [Mechanik] 3:28:55 – Schnell-Abstimmung „bleiben oder Julius zum Auto begleiten?“ – Chat: „Bleib, go Adam“ … Adam begleitet ihn trotzdem; „Wir wollen doch nur einmal kurz Zigaretten holen“ (Witz).
+- [Gag] 3:30:27 – „Man merkt, wie ich gerade die Kamera verarsche. Es ist nicht Camera Chris, der diese abartigen Zooms macht.“
+- [Gag] 3:31:31 – Schlüssel vergessen: „Alle mal zurück … alle mal wieder nach vorne.“
+- [Gag] 3:33:15 – Fitnessstudio: „Vorne ein Mädel, hinten ein Mädel … Oh, das ist nur ein Spiegel“ – „ein cooles Bibi-Hologramm im Madame Tussauds“.
+- [Gag] 3:34:10 – „Nein, Spaß. Kleiner Scherz. Haha, ich bin heute ein wenig zu Witzen aufgelegt.“; „Ich hoffe, es hängt nicht damit zusammen, wie wir die Küche behandelt haben.“
+- [Person] 3:35:17 – Julius wird am Parkplatz verabschiedet: „Du bringst auch immer Zuschauer mit“; er bekommt die Flasche mit.
+- [Mechanik] 3:37:29 – „Holzwurm Abby“ spendet 2 € für Südpol(en).
+- [Gag] 3:37:55 – Rollenspiel-Pärchenstreit über den verpassten letzten Bus.
+- [Fakt] 3:38:57 – Bus in Torfhaus: „hätte jemand gesagt, der Bus in Torfhaus fährt jede Stunde, ich hätte ihn für verrückt erklärt“; Taxi würde „400 Euro“ kosten, nächster Bus kommt innerhalb einer Stunde.
+- [Mechanik] 3:40:04 – Weitere Abby-Spende verlängert die Spendenphase um 5 Minuten.
+- [Gag] 3:40:30 – Englisch-Einlage: „Raindrops are falling on my camera … 2018 I start to stream in 4K“.
+- [Fakt] 3:41:14 – Frauenparkplätze: „Warum heißt das Frauenparkplätze? Es gibt auch Männer, die fühlen sich unsicher“ (neutral notiert).
+- [Mechanik] 3:42:10 – Regel seit Berlin: „die Spendenphase geht so lange weiter, bis sie geht“; Sauna um Mitternacht, falls 2000 € erreicht werden; „Scheich aus Saudi-Arabien“ als Wunsch-Spender.
+- [Gag] 3:43:28 – Sauna-Hinweistafel Punkt für Punkt vorgelesen (Strichmännchen): „Ich habe mein Leben lang falsch sauniert“; will „Mama von RC Blackout“ fragen.
+- [Mechanik] 3:49:39 – Zwischenstand Abstimmung nächstes Ziel: Südpolen vorne, Siegen Zweiter, dann Altschauerberg, Zakopane, Schwientochlowitz; Dank an Mark und „Codewoods Dollart“.
+- [Person] 3:51:16 – Malte fragt, wohin genau in Südpolen Adam fahren würde.
+- [Ort] 3:51:00 – Infrarot-Sauna in der Hütte angeschaltet; Frage nach Eimer/Klappe; Hering: „die Klappe ist zum Pinkeln“.
+- [Mechanik] 3:53:40 – Niceo spendet 11,11 € für Südpolen.
+- [Gag] 3:59:25 – Adam sitzt voll angezogen in der Sauna: „ICE mit defekter Klimaanlage-Simulator“; „Oben ist kühler? Nein, oben ist wärmer. Kleiner Spaß.“
+- [Fakt] 3:58:33 – Mark fragt „machst du 2018 weiter?“
+- [Gag] 4:00:15 – Saunatür wird zugehalten: „Das ist der Hexengeist“; Bim Bam: „ich bin Zeuge“.
+- [Person] 4:04:21 – Fluffys Spruch wird zitiert.
+- [Gag] 4:05:00 – Sauna/Hütte: „Perfekter Ort für die Fletball-WM“.
+- [Fakt] 4:04:50 – Sauna erreicht knapp 40 Grad („Krass, dass 40 Grad so warm sind, oder?“ 4:05:32).
+- [Mechanik] 4:05:48 – Abstimmungs-Sieger: Südpolen; Siegen, Altschauerberg und Christines „Kasperkopf“ verlieren; späte Spende „Siegen spendete sieben“ (4:07:39).
+- [Gag] 4:08:12 – Verabschiedung: wer Sauna oder Schlittenfahren will, soll schreiben; nächsten Donnerstag aus Polen; Dank an Christine, Malte, CF, Camera Chris, die Gastgeber und die ganze Siedlung, ironischer Dank ans Bavaria-Haus; „kuschelt euch ein, geht alle in eure eigene Sauna, wir sehen uns in der nächsten Winterresidenz“.
+- [Idee] Torfhaus-Minilevel „9 Einwohner“ mit Winterresidenz-Hütte, Bus der nur stündlich fährt (Durchsage „Letzter Bus verpasst!“), Infrarot-Sauna als Bonusraum („ICE mit defekter Klimaanlage“-Modus), Brockenhexe/„Hexengeist“ hält Türen zu, Hexentaler als Münze, „cooler vs. uncooler Schnee“, Eisplätzchen und Eis-Curling als Minispiel, SMART-Buch und Rezeptions-Gag als Chatzeilen, Abstimmungsmechanik „Spendenphase geht, bis sie geht“.
+
+FERTIG: 1 Videos gelesen

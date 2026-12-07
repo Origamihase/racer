@@ -1,0 +1,349 @@
+# Befunde Paket 60
+
+## Saarbrücken (Rumgefresse und Neujahrsempfang) | 4.1.18 | komplette Aufzeichnung (uhSYD9Nwb7w, Stream 04.01.2018, hochgeladen 2018-03-06, Video 4:28:58)
+https://youtu.be/uhSYD9Nwb7w
+Kurzinhalt: „Offizieller Neujahrsempfang“ bei den Zuschauern Pichu(ko)/Sissi und Smash in ihrer Wohnung in Dudweiler (Stadtbezirk nordöstlich von Saarbrücken), ein Jahr nach der ersten Saarbrücken-Folge mit ihnen. Wegen Sturm und Regen viel drinnen: Sekt, Süßigkeiten, CD-Regal, Nauru-Flagge, dann Busfahrt ins Zentrum und „Rumgefresse“. Kein Kameramann (Geld reichte nur für die Bahnfahrt), Adam filmt selbst; Sprachstudio CF, Chat-Mod Malte.
+
+### Teil 1: Neujahrsempfang in der Wohnung (0:00:00 – ca. 1:15:00)
+- [Gag] 0:00:00 – Begrüßung: „Hey Partypeople, willkommen zum offiziellen Neujahrsempfang bei Pichuko … bei Smash“ – „denn ihr habt für diese Personen abgestimmt“.
+- [Fakt] 0:00:41 – „An der Kamera Adam, hey, das bin ich … mein Name ist Adam Wolke.“ Ca. 320 € gesammelt – „da hat gerade mal die Bahnfahrt ins Saarland gereicht, weil ich muss ja unbedingt TGV fahren“; kein Kameramann.
+- [Person] 0:00:59 – Malte im Chat sortiert Hater aus („wenn sie wieder Hakenkreuze posten“); CF im Sprachstudio fasst den Chat zusammen, achtet auf Technik und zeichnet den Chat für die Highlights auf.
+- [Ort] 0:01:31 – Wohnung „ungefähr nordöstlich von Saarbrücken“ (Dudweiler); erwartet wurden Sturmböen – Selfie-Stick könnte wegwehen; Plan: drinnen anfangen, kurz rausgehen, „zeigen, dass das scheiß Wetter ist“, wieder rein.
+- [Gag] 0:02:49 – Zum Neujahrsempfang gehören Sekt (Crémant), Süßigkeiten („Schneekes“ auf Saarländisch) und eine Banane; „Die Banane ist für zwei Leute, die Schale ist für einen.“
+- [Fakt] 0:03:17 – „Der wahrscheinlich gemütlichste Stream in der Geschichte von SkylineTV in der ersten Januarwoche“; letzter Besuch vor elf Monaten (Anfang Februar 2017).
+- [Gag] 0:03:30 – Chat: wann wird der erste Böller auf dem Balkon gezündet? – kein Balkon; „Ah, Vermieter.“ (Anspielung auf Hotel-Vermieter-Gag)
+- [Gag] 0:04:26 – Es klopft: Nachbarn schauen wohl zu – „wenn bei mir jemand mitguckt, der im gleichen Haus ist, dann ist das für mich Alarmstufe Rot“.
+- [Mechanik] 0:04:57 – Motto „Anti-Vorsatz-Stream“: „wir fressen heute einfach nur und sitzen faul in der Ecke herum“; Vorsätze-Runde (Smash: am 1.1. nicht zugesoffen zum Zug; Pichu: gesünder/weniger essen – „Ja, das kriegen wir heute Abend hin“).
+- [Gag] 0:05:53 – Chat: Wie viele Räume? – „38“ – „jedes Teil meines Equipments (ca. 20 Teile) konnte einen eigenen Raum haben“.
+- [Person] 0:06:09 – „Mark aus Elend“ fragt nach seinen Böllern – Adam hat sie mitgebracht („alles kann, nichts muss“).
+- [Fakt] 0:07:16 – Pichu-Kostüm/Avatar war in Nussstulles Einspielern zu sehen.
+- [Fakt] 0:07:49 – Adam hätte gestreamt, wenn Silvester ein Donnerstag gewesen wäre; 2020 fallen Silvester und Heiligabend auf einen Donnerstag.
+- [Fakt] 0:08:15 – Kritik im Chat: „die letzten Streams immer nur drin, voll öde“ – Adam: Winter; Dudweiler abends auf einer Skala von 0–10 – Chat „F“.
+- [Fakt] 0:08:52 – Saarland und Bayern: Läden nur 6–20 Uhr – „Sprich, man hat mich wieder ins Nirgendwo geschickt.“
+- [Gag] 0:09:33 – „Ein Vorsatz war, dass ich viel für den Stream vorbereite. Und der Anti-Vorsatz bedeutet, dass ich gar nichts von dem zeigen darf.“
+- [Ort] 0:10:00 – Chat-Tipp: Postillon am Markt in Dudweiler, „bester Döner“ – „Wir werden wieder fressen geschickt.“
+- [Fakt] 0:10:30 – 90 % Regenwahrscheinlichkeit, Sturmböen, gestern Riesensturm; ab 20 Uhr „stockduster“.
+- [Gag] 0:11:16 – Chat: „Zu meiner Zeit hat man sich warm angezogen“ – „Dann ziehen wir das Equipment warm an. Wir packen den LTE-Sticks mal eine Mütze über.“
+- [Gag] 0:12:23 – „für mich bitte nicht so viel, weil ich bin schwanger“ (Verhörer/Witz beim Einschenken).
+- [Fakt] 0:13:08 – Adam: „ich komme aus einer Familie, wo weder Neujahr noch überhaupt Weihnachten erwähnenswert ist – für mich ist das hier auch alles ganz neu“. [kein Gag – Privates]
+- [Mechanik] 0:13:55 – Andreas Lien 25 € via Streamtip „für etwas zum Knabbern“.
+- [Fakt] 0:14:37 – Silvester bei Smash/Pichu: Wachsgießen statt Bleigießen – funktioniert nicht, Wachs bleibt an der Oberfläche.
+- [Gag] 0:15:15 – Chat-Erfindung „Döner-Kniffel“: Döner in den Würfelbecher – „drei Krautstreifen = Kraut-Pasch“; Dönerbox als Alternative.
+- [Gag] 0:17:04 – Neuer Zuschauer „Talks“: „I search for Sissi-Witz videos and now I'm here“ – „Das ist das exklusive Sissi-Video für Talks“ (Pichu/Sissi tanzt/winkt).
+- [Gag] 0:17:52 – Chat-Spiel „Kackeldackel“ – Adam kennt nur „Kuhfladen-Roulette“.
+- [Fakt] 0:18:23 – Vorsatz-Witz: „Stream in 4K mit 120 FPS … 8K“ – kostet „ein paar Tausende“.
+- [Gag] 0:18:35 – „Christines Kasperkopf sagt, Adam kann auch was singen“ – „Christines Kasperkopf kann auch gesperrt werden.“
+- [Mechanik] 0:18:44 – Plan 2018: Mitte Januar Südafrika/Kapstadt mit Guide Cynthia (Zuschauerin dort), Flüge noch günstig, Adam hat privat Geld zurückgelegt, Mindestsumme muss nicht hoch; Abstimmung nächste Woche für übernächsten Donnerstag; Sonnenuntergang dort erst ca. 21:30 – „nicht 90 % Regenwahrscheinlichkeit, sondern 90 % Sonnenbrandgefahr“; Adam hat sich über Malaria-Impfung informiert; LTE nur im Zentrum; ggf. Bonus-Stream am Samstag.
+- [Fakt] 0:21:20 – Adams Haarschnitt: in Krakau bei einer Friseurin für 30 Złoty.
+- [Gag] 0:21:43 – Pichu sagt synchron dasselbe wie CF im Ohr – „vielleicht hängt ihr viel miteinander rum“ – „der Sprachstudio hängt gar nicht mit Fans ab, der ist viel zu fein dafür“.
+- [Fakt] 0:22:08 – Chat: Südafrika könnte eine 45-minütige SkylineTV-Doku werden.
+- [Fakt] 0:23:10 – Crémant „Bouvet“ – „Unterstützt durch Produktplatzierung. Ich weiß noch nicht mal, welche Marke das ist.“ (Marke nur als Fakt)
+- [Gag] 0:23:24 – Chat: „Das Konzept dieser Sendung sollte lauten: mehr saufen“ – „Mit Malte laufen, saufen.“
+- [Fakt] 0:24:18 – Keine Hintergrundmusik: „GEMA. Leider, leider“; Adam findet Filmmusik in Twitch-Streams anstrengend („Ich möchte lieber selbst entscheiden“). Gruß an Twitch-Zuschauer: „ich beobachte das nicht, sorry“.
+- [Gag] 0:25:20 – „Ich bin selbstständig als SkylineTV“ – „Wie attraktiv sind selbstständige Männer?“ – Pichu: „sehr attraktiv“.
+- [Fakt] 0:25:45 – Rückblick letzte Woche: Adam hat aus Scherz ein Brett-Spiel mit Groschen im Hotelschrank „vergessen“ – „Also ich habe es ihm jetzt tatsächlich geschenkt … Oh nein, Vermieter.“
+- [Fakt] 0:26:33 – Pichu stößt sich die Ferse – Chat soll „pusten“. [kein Gag – Gesundheit]
+- [Mechanik] 0:27:03 – Chat-Wunsch St. Ingbert – schon mehrfach gespendet, mit Guide „DCVDNS“; Adam wartet auf „eine Spende mit Madonna als Guide“; „Gifhorn mit dem Polizisten“-Video schaut er sich lieber nicht mehr an.
+- [Fakt] 0:27:52 – Süßigkeitenbuffet (Pralinen, Küsschen) – „Packung, die man zu Weihnachten bekommt und hinstellt, wenn Gäste kommen“.
+- [Fakt] 0:28:32 – Chat: Fahrt Adam zur WM nach Russland? Akkus: „ob Akkus besser halten, wenn es warm oder kalt ist – es ist beides scheiße“. Absurde Vorschläge (z. B. Pjöngjang) lehnt er ab. [kein Gag – Politik]
+- [Mechanik] 0:29:20 – Abstimmung bis 21 Uhr; Adam fleht um Polen-Gebote, weil er bis Februar in Polen wohnt: „Bitte nutzt es nicht aus, dass Deutschland ab 0 Euro ist“; „Bitte, bitte macht nicht, dass ich dieses Konzept über den Haufen werfe.“
+- [Gag] 0:30:03 – „Besuch mal das Filmstudio in Berlin“ – „Es gibt nur eins“ – Produktionen „Der Berserker, Das Phantom, Der Tierbestatter“ (Insider-Titel).
+- [Gag] 0:30:30 – „Mein Hund Nanga“: „Holt eure Fritteuse endlich raus“ – „als wenn sich das Hündchen schon darauf eingestellt hat, frittiert zu werden“.
+- [Fakt] 0:30:46 – Chat fragt Smash nach „Mon mit der Long Stone“ – wird später erklärt.
+- [Ort] 0:32:05 – Wohnungs-Deko: Bild der Golden Gate Bridge, Pichu-Bild, Zusammenklebe-Poster; zugesperrte Tür; Mieten Saarbrücken zentral ca. 800 € für 2–3 Zimmer.
+- [Gag] 0:34:25 – Elton: Sissi soll die fünfte CD aus der dritten Reihe zeigen – Rock-Sampler ohne Jahreszahl („extrem hochwertig“).
+- [Fakt] 0:36:02 – JFD bedankt sich für „extrem Zorbing in Krakau“ – Adam muss erst googeln, was Zorbing ist.
+- [Mechanik] 0:36:42 – Holger K. 6,66 € für „bei mir zu Hause“.
+- [Gag] 0:37:25 – Japanische Mädelsband – Adams Namensvorschlag für Mädelsbands: „Klaus“.
+- [Fakt] 0:38:03 – Smash hat Lieblingsalben auf Schallplatte; CD-Regal nach Genres sortiert (lokale Bands, Rock, Pop-Maxis, Dance/Techno, Sampler; viele CDs aus einer Facebook-Verschenkbörse); Lichterkette ums Regal.
+- [Gag] 0:39:02 – Adam erklärt CDs: „schwarze große Platten mit Rillen, wenn man mit der Nadel quer drüber geht, kann man sie nicht mehr anhören“; Nickelback-Witz.
+- [Fakt] 0:41:38 – Chat: „Wenn Adam heute keinen Brunnen filmt und es keine Eskalation gibt, Daumen runter“ – Adam: „das Konzept ist ja gar nicht, dass in jeder Folge eskaliert wird“.
+- [Gag] 0:42:37 – Mr. FRDW = „Fränkischer Rundfunkdienst für Wetter“; „Adam telefoniert mit der Banane“ – Bananen-Telefon mit dem Chat: „Der Chat legt immer auf.“
+- [Fakt] 0:43:04 – Dresscode schwarz, weil man sich beim Neujahrsempfang „wie beim Bundespräsidenten“ schick macht.
+- [Ort] 0:43:51 – Saarland-Wappen mit Unterschrift eines ehemaligen Ministerpräsidenten über der Tür – von Smash auf dem Sperrmüll gefunden.
+- [Mechanik] 0:44:20 – Spender „?“ 5 € für „Lederhose“; Erinnerung: jemand spendete mit Emoji-Nickname und wollte über PayPal das Geld zurück, weil das Emoji nicht angezeigt wurde – „tschüss, du Betrüger“.
+- [Mechanik] 0:44:45 – „bei mir zu Hause“ führt (6,66 €), dazu Hoodie Place und „meine Mutter“ – „bitte schickt mich nach Polen“.
+- [Fakt] 0:45:11 – „Hentai-Bild“ ist Shiro aus dem Anime „No Game No Life“.
+- [Mechanik] 0:46:36 – Hoodie Place 2 € für Bochum – „hilft, das Mikrofon zu finanzieren, das ich jetzt abbezahlen muss“.
+- [Fakt] 0:47:00 – Smash ist Nauru-Fan (Flagge, Münzen, Briefmarken): drittkleinster Staat, keine Hauptstadt (Regierungssitz Yaren), Phosphat aus Vogelkot; früher eine Airline, heute nur ein Containerschiff im Monat; „einfach, weil es lustig ist“. Adam: Nauru-Folge mit Smash als Guide – Mindestgrenze 4000 €.
+- [Mechanik] 0:49:52 – Jana 2 € für „Skyline Park“ (bayerischer Freizeitpark); Andreas Lien 5 € „für einmal Nase bohren“ – erfüllt mit weggedrehter Kamera; Mika 12 € für Weinheim (Platz 1) – „Vielleicht gibt es ja ein Weinheim in Polen“; „Ich hätte Deutschland als Mindestgrenze 1000 Euro nehmen sollen.“
+- [Fakt] 0:51:53 – Adam: „ich merke ein Glas Sekt auch auf besoffenen Magen“ (verträgt wenig Alkohol, Kohlensäure).
+- [Mechanik] 0:52:35 – „Elendiger Vermieter“ spendet – „eine Art Adam's Choice, nur dass meine Choice nicht auf Elend fallen darf“.
+- [Fakt] 0:52:53 – Hotel-Vermieter-Nachspiel (letzte Woche): Vermieter sah den Stream komplett; es war nur ein Sprühfeuerwerk, nicht gezündet; Kameramann Chris checkte am nächsten Morgen aus; Vermieter will einen Kreidefleck an der Raufaser in Rechnung stellen – „der sogenannte Deutsche Diplom-Eskalationsgutachter“.
+- [Gag] 0:54:12 – „mein Vorsatz für 2018: nicht jedes Mal, wenn ich irgendwo in der Wohnung …“ – „aber ein Zuschauer mehr“ (der Vermieter).
+- [Mechanik] 0:54:33 – „885“ 2 € für „Mettmann im Neandertal“ – „finanziert die Recherche, wo das überhaupt liegt“.
+- [Gag] 0:55:23 – Adam genehmigt versehentlich eine beleidigende Nachricht im Chat – „Wir sind ein großes Team bei SkylineTV Live … live quer verteilt über ganz Deutschland“; Christine entfernt sie.
+- [Gag] 0:57:04 – Bus um halb acht: „ich hoffe, jetzt ruft keiner beim Busfahrer an und sagt, dass wir zwei Bier haben wollen“ (Ziel wird deshalb nicht verraten).
+- [Mechanik] 0:57:32 – Mika Heckmann will Adam nach Weinheim zum „Schmutzigen Donnerstag“ entführen – „eigentlich ein familienfreundliches Format“.
+- [Fakt] 0:58:38 – Carsharing nur in der City, nur stationsbasiert (Flinkster).
+- [Fakt] 0:59:15 – „Nachträglicher Adventskalender“: Adam lädt täglich Aufzeichnungen hoch; 40 GB Upload dauerten mit Festnetz fünf Tage – dafür polnisches Datenvolumen und 20 GB bei O2 verbraucht.
+- [Fakt] 0:59:54 – Spende für Oświęcim („Auschwitz“) – Adam: auch eine normale Stadt; er hatte sie bei der Südpolen-Suche erwogen, scheiterte logistisch. [kein Gag – Geschichte]
+- [Fakt] 1:01:18 – Heute vier Provider: O2 (hier schwacher Upload), zweimal Telekom, einmal Vodafone; Chat streitet immer über Anbieter.
+- [Fakt] 1:01:46 – Adams Highlight 2017? Pichu: „natürlich Saarbrücken“; Adam schätzt seine Reisestrecke 2017 auf 30.000–40.000 km („einmal um die Welt“), fuhr z. B. für Recherche nach Gelbensande und zurück.
+- [Person] 1:03:21 – Später kommt „Meister Proper“ vorbei und bringt seine Freundin mit.
+- [Fakt] 1:03:38 – Rückblick-Folgen: Buxtehude mit Vivi („Da haben wir Flipball erfunden“), zweimal Bochum, Kieler Woche (10.000 Stände angefragt, dann fuhr die Bahn nicht weiter), Dresden, Braunschweig, Hannover, Lost Places (Lahnstein und ein Hotel in „Bergskaden“ – so im Transkript), Spielhallen-Stream im Nirgendwo; Pichus Highlight: „der Eskalationsstream mit Malte“.
+- [Fakt] 1:04:11 – „das 1000-Euro-Mikrofon, das ich Tom Knoll abkaufen möchte“ (so im Transkript).
+- [Ort] 1:04:14 – Chat-Wunsch: Stream aus der Wuppertaler Schwebebahn – „das kriegen wir durchaus hin“.
+- [Fakt] 1:06:04 – „diese Woche bitte für Polen abstimmen … nächste Woche bitte für Südafrika“.
+- [Fakt] 1:07:33 – Zwei SIMs desselben Netzes bringen fast doppelte Bandbreite; Adam zeigt seine LTE-Modems (Vodafone-Stick, T-Mobile-Stick, ein anderes Modem) – „das andere Netzwerk von SkylineTV“.
+- [Fakt] 1:09:29 – Adam streamt parallel auf Twitch, „damit mich mal jemand findet“; „wir beachten Twitch alle 45 Minuten einmal kurz“.
+- [Gag] 1:09:08 – Maggi-Running-Gag beginnt (Maggi-Flaschen auf dem Tisch): Chat schreibt ständig „Maggi“ – Adam: „Hört endlich auf mit eurem Maggi.“ (mehrfach bis 1:20)
+- [Gag] 1:10:31 – Chat (Brudel): „Eh, neue Menschen“ – „das ist natürlich jemand, der auf dem Friedhof lebt“.
+- [Gag] 1:11:18 – „Ich könnte Smash zum Abschluss noch den Tisch ablecken“ (Tischablecken-Insider).
+- [Gag] 1:13:21 – „Ihr packt Banane in den Kühlschrank? … Widerlich.“ – „Das macht CF im Sprachstudio auch.“
+- [Gag] 1:14:06 – „Mein Hund Nanga“: „Ich habe aus Versehen meine Kinder gebraten.“ – „Oh, das passiert mir auch ständig.“
+- [Gag] 1:15:28 – Draußen: „Oh fuck, es regnet aber richtig“ – Regenschirm vergessen, Bus-Hektik: „Schnell, wir verpassen den Bus.“
+
+### Teil 2: Busfahrt, Dudweiler im Regen, Asia-Buffet-Wettessen mit Waage (ca. 1:15:00 – 2:00:00)
+- [Gag] 1:17:48 – Chat: „in den Bus kommen wir nur noch mit der Maggi-Flasche, neues Gesetz“; „alles dunkel im Saarland – für die Lichter hat's dann nicht mehr gereicht“.
+- [Fakt] 1:18:49 – „Zum Glück habe ich die billige Kamera heute am Selfie-Stick“ (Regen).
+- [Gag] 1:20:11 – Busfahrer in der Gegend seien „bekannt für ihre Freundlichkeit“ – Licht der Kamera bleibt aus, „sonst schmeißt er uns raus“.
+- [Gag] 1:20:49 – Chat: „Was ist besser, Star Wars oder Maggi Wars?“; Maggi-Kochstudio gab es auch in Frankfurt (zwischen Konstablerwache und Dom/Römer).
+- [Ort] 1:22:19 – Busfahrt „nach Dudweiler Zentrum – wer hätte gedacht, dass Dudweiler so groß ist“; Haltestelle „Schlachthaus“.
+- [Mechanik] 1:23:36 – Chat: „Ich spende, wenn du im Bus eine Visitenkarte verteilst“ – Adam findet die Karten im Rucksack nicht rechtzeitig.
+- [Gag] 1:24:40 – „Geht's nächste Woche nach Magdeburg?“ / „Wir fahren schwarz, wir streamen in HD“ – Adam: „Wir fuhren illegal im Bus und wir streamten in HD“ (Hymnen-Variante; tatsächlich hatte er eine Karte).
+- [Gag] 1:25:44 – „Wie hat sich das eigentlich ausgedacht? Ab 18 Uhr live? Das lohnt sich doch gar nicht für den Wettbewerb.“
+- [Ort] 1:27:01 – Dudweiler, „Duddweiler Platz“ – „Scheiß Regen“; „Ich habe extra angefragt, dass alle Ampeln auf Grün schalten, während wir hier flanieren.“
+- [Gag] 1:28:02 – Smash hält den Schirm über die Kamera, Adam zieht die Kapuze auf: „Das vermittelt Authentizität. Und Seriosität … Bei jedem Bewerbungsgespräch zieht man erstmal die Kapuze auf.“ – „Jo, ich bin ein Gangster, MC Adam in da House.“
+- [Mechanik] 1:28:25 – Live-Stalking bewusst nicht aktiviert („sonst rufen die da wieder an und bestellen“).
+- [Gag] 1:28:43 – Chat: „Maggi-TV schon in der Pipeline“ / „Maggi-TV Döner-Kritik“.
+- [Fakt] 1:29:25 – Person liegt auf dem Boden (vermutlich bei Entspannungsübungen in einem Studio) – Adam filmt bewusst nicht hinein. [kein Gag – Passanten]
+- [Gag] 1:29:57 – Jana Wölkchen: „Adam, bringst du mir deutsches Maggi mit nach Polen?“ – „Bitte spendet für Polen, damit ich Jana Wölkchen Maggi mit nach Polen nehmen kann.“
+- [Brunnen] 1:30:47 – „Oh, scheiße, Brunnen“ – „Nein, das ist kein Brunnen. Das ist der ‚Mon mit der Long Stong‘“ = saarländisch „der Mann mit der langen Stange“ (Statue in Dudweiler): „der Selfie-Stick des 18. Jahrhunderts“. Später: „Brunnen, Brunnen – das war gar kein Brunnen, Leute.“
+- [Gag] 1:31:21 – Twitch-Chat: „rein in den Laden“ – Adam sucht allein den Eingang eines Studios, findet ihn nicht („Die wussten, dass ich komme“) – „Was für eine Enttäuschung.“
+- [Ort] 1:34:07 – „Dodo-Galerie“ (so im Transkript, Einkaufspassage in Dudweiler) – „jetzt gehen wir illegal in eine Passage“.
+- [Ort] 1:35:22 – Asia-Buffet-Restaurant in Dudweiler (Stammlokal von Smash/Sissi) – Kamera am Selfie-Stick auf dem Tisch improvisiert: „hätten sie uns mit Kameramann sowieso nicht reingelassen“.
+- [Mechanik] 1:38:33 – NEU: Wettessen-Challenge mit mitgebrachter Waage („passt auch zu meinem Sternzeichen“) – Anti-Vorsatz „weniger essen“ wird gebrochen; jeder Teller wird gewogen, der Chat soll mitrechnen (Tabelle), Grafik kommt in die Aufzeichnung; leerer großer Teller wiegt 776 g.
+- [Fakt] 1:39:06 – Zur Waage: „Das passt auch zu meinem Sternzeichen“ (Sternzeichen Waage; Sprecher im Transkript nicht eindeutig).
+- [Mechanik] 1:39:27 – Ice Dragon: „Ich spende zehn Euro, wenn man Getränke mitwiegt“ – Getränke zählen nicht, nur Lebensmittel.
+- [Fakt] 1:40:02 – Sissi verwechselt jedes Mal Guaven-, Mango- und Litschisaft – einer schmeckt ihr, einer gar nicht.
+- [Gag] 1:41:14 – „Im Donnerstagsstream hatten wir das noch nie – wann, wenn nicht jetzt, einmal Wettessen?“
+- [Fakt] 1:43:43 – Christine beschwert sich, dass alle essen – Adam: der Chat kann mitessen („nehmt aus dem Kühlschrank alles, was ihr habt“) und tippen, wer gewinnt; „wir haben stundenlang nichts gegessen“ – Adam musste morgens zwei Scheiben Brot „gegen meinen Unterzucker“ essen. [kein Gag – Gesundheit]
+- [Mechanik] 1:43:51 – Spender „?“ 12 € für Oświęcim; 10 € via Streamtip.
+- [Fakt] 1:44:34 – Buffet-Strategie: keine Füllsachen (Reis, Nudeln, Suppe) – „das kann man auch zu Hause“.
+- [Gag] 1:45:14 – Regeln: eigentlich wollten sie zum Running Sushi (Teller zählen), stattdessen Gewicht.
+- [Gag] 1:47:05 – Bedienung bringt zwei Säfte, weiß nicht mehr welcher welcher ist und riecht daran – „Das sah richtig süß aus.“
+- [Mechanik] 1:47:39 – Zuschauer bestellen telefonisch Getränke (Ramazzotti) an den Tisch – „an den Tisch mit der Dame mit den blauen Haaren“; Adam bittet das Personal, künftig keine Anrufer-Bestellungen anzunehmen; Mika zahlt es (15 € „für Maggi gleich Ramazzotti“) – „Bestellt nicht nur unaufgefordert, sondern zahlt auch unaufgefordert“; „als hätten wir 10.000 Zuschauer“.
+- [Fakt] 1:50:55 – Smash: einziges Mal Ramazzotti vor ca. zehn Jahren, als er mit seinem besten Freund an Silvester im Keller „Dinner for One“ nachspielte (er war James).
+- [Gag] 1:52:04 – Tisch-Beschreibung: „der Tisch mit der Kamera, mit der Frau mit den bunten Haaren, dem Typ mit dem Bart und dem Typ mit der langen Nase“.
+- [Fakt] 1:54:47 – Smash: Maggi stammt aus der Schweiz, ist im Saarland aber sehr beliebt („ein Gewürz wie jedes andere“); er fragte vor ca. 10 Jahren beim Hersteller nach Absatzzahlen im Saarland – keine Zahlen. (Marke nur als Fakt)
+- [Fakt] 1:55:42 – Smash hat statt Christbaumspitze einen schwarzen Federbaum mit rotem Stern; T-Shirt mit Gengar (Pokémon); Bitcoin-Kurs heute ca. 13.000 €.
+- [Mechanik] 1:58:37 – Erste Wiegung: Adam 1259 g (inkl. Teller), Sissi 1028 g bzw. 957 g ohne ein „Viech“ (Krabbe).
+- [Fakt] 1:59:35 – Chat: „der Vegetarier Adam gegen den Fleischesser Smash“ – Antworten am Tisch: „eigentlich esse ich ausschließlich vegan“ / „Ich esse viel Fisch … so ein richtiger Vegetarier bin ich auch nicht“ (Sprecher im Transkript nicht eindeutig, eher scherzhaft).
+
+### Teil 3: Wettessen, Pfeffer-Ramazzotti, Ernährung, Kurier-Ideen (ca. 2:00:00 – 2:50:00)
+- [Fakt] 2:00:38 – Neue riesige Powerbank für die zweite Box.
+- [Gag] 2:01:48 – Neue Rolle „Adam der Bauer“: „ich brauche noch eine Latzhose … muss ich mir mal drucken lassen, und dann ist es Adam der Bauer“ – wird später als „Strafe“ eingesetzt (2:23:29).
+- [Fakt] 2:05:02 – Instagram: „Eigentlich soll das nur eine Satire sein, aber ich glaub, das versteht keiner … ich verarsch doch nur, dass die Leute Essensbilder da reinmachen.“
+- [Fakt] 2:05:21 – Erklärung für Neue (Teddybär84): normalerweise draußen, redet mit Leuten, Zuschauer schicken ihn per Gebot auf der Homepage; Preis für den Wettess-Sieger: „1 Euro“ (so im Transkript).
+- [Mechanik] 2:06:26 – Zwischenstände: Smash 1184 g; Adams Teller 483 g netto, Sissi 252 g; Sissi-Bonusteller +196 g; später Sissi 447 g, Adam 1154 g (2:33:16), „ich führe momentan mit knapp 40 Gramm“ (2:37:08); Holländer im Chat führt die Zählung („der Holländer, Ehrenmann“), wird teils getwittert.
+- [Gag] 2:06:41 – „Wir erfüllen uns einen Kindheitstraum von mir: ich wollte schon immer mal im Donnerstagsstream hemmungslos längere Zeit essen.“
+- [Fakt] 2:07:46 – „ich verstehe es ja auch nicht, aber die Leute lieben es, zu schauen, wie man in Livestreams isst“; „noch nie haben mir so viele Leute beim Essen zugeschaut. Gleichzeitig.“ (2:10:05)
+- [Fakt] 2:08:04 – Adams Teller: Sushi, Fischringe, panierte Garnelen, Hühnchen, Ente – „Natürlich alles vegan.“ (Ironie)
+- [Ort] 2:09:06 – China-Buffet mit mongolischem Grill (rohe Zutaten selbst auswählen, frisch gebraten mit Soße).
+- [Gag] 2:09:37 – Chat: „man hört zu wenig Geschmatze“ – „das ist das Mikrofon, das filtert leider“; „Social Eating, Leute … Als ob ihr nicht dafür gespendet habt.“
+- [Fakt] 2:10:41 – Aus dem Saarland wegziehen? Smash: Frankfurt mit TGV/Auto ca. zwei Stunden; Sissi war in New York und einen Monat beruflich in Malaysia (brachte von dort eine Maggi-Flasche mit).
+- [Mechanik] 2:12:28 – Chat will, dass Ramazzotti getrunken wird; „10 Euro Ramazzotti auf Ex – ich schaff das nicht“ (Adam hat ihn sich „abgewöhnt“).
+- [Person] 2:14:00 – Chat-„Holländer“ gibt regelmäßig die Grammzahlen durch.
+- [Gag] 2:14:29 – Chat-Zitat „der letzte Saarländer …“ – „Das war bestimmt Kassandras Tochter“ (Kassandra = Chat-Figur).
+- [Ort] 2:15:16 – Vorschlag Texel – Adam: „Ich kenne Texel nur aus dem Bereich der Grafikkarten.“
+- [Gag] 2:15:38 – „normalerweise bin ich draußen. Aber diesmal machen wir eine kleine Fresskalation.“
+- [Fakt] 2:16:56 – Ernährung: Spiegel-Artikel („momentan ist wieder das Essen von Eiern erlaubt“); Studie: ein paar Stunden fasten ist gesünder – Adam: „Donnerstags bis zum Streamen esse ich eigentlich nie was. Und dann haue ich rein … Das bedeutet, ich esse jetzt gesund.“
+- [Fakt] 2:18:46 – Adam: isst normalerweise „sehr viel auf einmal“, aber nur zweimal am Tag, manchmal nur einmal; morgens kein Appetit; „Wenn ich Hunger habe, werde ich richtig aggressiv“ – „hangry“; eher Morgenschläfer (Schlaf ca. 3–10 Uhr).
+- [Gag] 2:21:18 – „Sprachstudio isst ein trockenes Brötchen. Mahlzeit, CF.“
+- [Gag] 2:22:05 – Pfeffer-Ramazzotti-Streich: Smash streut auf Chat-Wunsch Pfeffer in Adams Ramazzotti; Adam verhört Sissi: „Polizei, einmal sitzen bleiben bitte“; „Ich weiß doch, wie das läuft, wenn …“ (nimmt einen Spruch sofort zurück); „Zur Strafe gibt es Adam der Bauer.“
+- [Fakt] 2:24:38 – Neuer Zuschauer legte wegen SkylineTV einen YouTube-Account an – Tipp kam aus dem „Big Brother Radio“-Gästebuch – „Was zum Henker ist da denn los?“
+- [Gag] 2:25:31 – Idee, Smashs Grammzahlen im Chat zu fälschen („einmal 100 Gramm“) – „aber ich will ehrlich gewinnen“.
+- [Fakt] 2:26:01 – Adam hat als ca. 15-Jähriger ein paar Staffeln Dschungelcamp/Reality-TV gesehen; Idee: Dschungelprüfungen nachstellen („Pistenschnee fressen“, oberkörperfrei in den Schnee springen).
+- [Gag] 2:27:00 – „Was für ein gemütlicher Stream – und eh keine Leute, die ich noch interviewen kann.“
+- [Fakt] 2:28:12 – Adam hat „eine Liste mit etlichen Orten auf der ganzen Welt“, die er besuchen soll; Sissi würde gern nach Tokio.
+- [Fakt] 2:28:24 – Buffet kostet 11,89 € („Schnäppchenpreis 11,90“).
+- [Mechanik] 2:28:35 – „!“ (Ausrufezeichen) spendet 5,01 € für „bei ihm zu Hause“ – „ich glaube, Ausrufezeichen hat eine sehr schmale Wohnung“ (neuer Spender, Gegenstück zu „?“).
+- [Gag] 2:29:33 – „Tschüss, du Betrüger.“ (wiederkehrender Spruch, vgl. 0:44:34)
+- [Fakt] 2:32:02 – 30 € „Happy 2018“ für einen polnischen Ort (Sonderzeichen vom Nightbot zerstört, „Łódź“) – Adam: „das hilft, bei gutem Wetter auch draußen zu filmen“.
+- [Fakt] 2:33:20 – Chat-Statistik: Saarländer verbrauchen doppelt so viel Maggi wie der Rest Deutschlands, ca. ein Liter pro Haushalt und Jahr.
+- [Fakt] 2:33:58 – Spender „?“ spendet wiederholt (10 €, 20 €) für Oświęcim; Adam: „eine gemütliche kleine Stadt halt mit KZ“ – sein Kommentar bleibt neutral-sachlich gemeint. [kein Gag – Geschichte]
+- [Gag] 2:35:23 – Verschimmelte Frucht am Buffet: „Komm mal, das ist verschimmelt, Partypeople. Los, stell scharf, du Kameramann.“ (Adam beschimpft sich selbst als Kameramann)
+- [Fakt] 2:36:24 – Saarland: Französisch als erste Fremdsprache schon in der Grundschule (Sissi ab 3. Klasse).
+- [Fakt] 2:38:18 – Mikrofon-Kurier: Tom Knoll (Verleiher des Mikros) schickte es, wenn Adam es mittwochs vergaß, per Express über Nacht – „ein Typ im Porsche“ brachte es, 45 €.
+- [Fakt] 2:38:39 – Smash wollte CF einen Döner nach Hamburg schicken (CF wohnt in Hamburg; „da es ja keine anspruchsvollen Döner gibt“): Express bis 9 Uhr ca. 25 € pro Kilo – CF: „der dönerfreiste Döner seines Lebens“.
+- [Fakt] 2:39:09 – Adam-Idee: mit BahnCard 100 tagsüber Kurierdienste anbieten; Einwand: Bahn-AGB.
+- [Mechanik] 2:39:43 – Seit 1. Januar täglich um 18 Uhr eine Veröffentlichung (Stream oder Zusammenfassung), hängt zwei Wochen hinterher – „wie ein Adventskalender, der ewig geht“.
+- [Ort] 2:41:01 – Vorschlag Helgoland – „gibt es da überhaupt schon LTE?“ – „dann könnt ihr mich nach Helgoland schicken, aber bitte erst in drei Wochen“.
+- [Fakt] 2:41:31 – Adam hat noch keinen neuen Rucksack, gibt Geld „für andere Sachen“ aus.
+- [Gag] 2:41:51 – Chat: „wenn Adam aus der Mülltonne senden würde“ – „sofern die Mülltonne LTE hat“.
+- [Person] 2:43:26 – Zuschauerin Jessica kommt vorbei.
+- [Gag] 2:44:40 – „Lass uns in Ripple investieren.“ – „Was ist eine Ripple?“
+- [Fakt] 2:44:53 – Viel Twitch-Chat heute: „Wir sollten nur noch auf Twitch streamen … YouTube ist doch eh out.“
+- [Gag] 2:45:35 – Wikipedia-Spendenbanner-Parodie: „ich lege mich jetzt erstmal über das halbe Bild: Hallo lieber Zuschauer … spenden Sie nur die Höhe einer Tasse Kaffee“.
+- [Gag] 2:46:39 – Elton: „Sissi hat ihn unter den Tisch ausgekippt“ – „Siehst du, der Chat passt auf.“
+- [Fakt] 2:47:33 – Adam kennt saarländische Ausdrücke („Mobbelche“, „Poppert das Herz“) von der Familie einer Ex-Freundin. [kein Gag – Privates]
+- [Mechanik] 2:48:13 – Spendenphase: endet 21 Uhr, verlängert sich jeweils um 5 Minuten, solange Gebote kommen; Oświęcim-Gebote bringen ihn „nach Polen“ – „da fällt mir ein Stein vom Herzen“.
+- [Gag] 2:49:01 – Smash: „Das Problem ist ja, ich möchte Adam nicht gewinnen lassen“ – Adam esse „Melonen, das ist ja nur Wasser“.
+- [Fakt] 2:50:25 – Chat: „Was spendet ihr jede Sendung?“ – Smash/Sissi: „Ich spende euch Zeit.“
+
+### Teil 4: Wettessen-Endspurt, Spendenflut von „Fragezeichen“, Maggi, Bahn-Glückskeks (2:50–3:37)
+- [Mechanik] 2:50:44 – Spenden mit Widmung „für Ausschwitzchen“ (polnischer Ortsname Oświęcim als Reiseziel-Wunsch, s. o.); Adam: „wahrscheinlich keine Stadt … aber das kriege ich schon“ [kein Gag]
+- [Fakt] 2:51:26 – Böller/Feuerwerk liegen noch im Koffer zu Hause; Chat (Nika) fordert Böller vor dem Laden – keiner dabei
+- [Person] 2:51:55 – Zuschauer „Nika“ ist erst seit heute dabei und hat angeblich schon alle Videos geschaut (2:53:17)
+- [Gag] 2:52:20 – Weintrauben mit Kernen: „ich nehme nie wieder Weintrauben hier“; später 5 Gramm Abzug wegen Traubenkernen (2:53:30)
+- [Fakt] 2:52:45 – Begleiterin (Sissi) schaut an Weihnachten lieber „Michel aus Lönneberga“ und „Drei Haselnüsse für Aschenbrödel“ (Hörfehler im Transkript)
+- [Mechanik] 2:53:00 – Chat-Challenge „5 Minuten nichts sagen“ – Adam lehnt ab: dann gehen die Leute wieder, „das ist so langweilig“
+- [Fakt] 2:54:36 – Adams Bratteller: Haifisch mit Pilzen und Knoblauchsoße, 906 Gramm
+- [Gag] 2:54:53 – Chat wollte die Handtasche sehen: eine Katzen-Handtasche
+- [Gag] 2:55:04 – „Moment, Moment … Die Waage stand nicht auf Null.“ (Wiegepanne)
+- [Gag] 2:55:37 – Vorwurf, Adam versuche 1 Gramm in seinen Teller zu tricksen
+- [Person] 2:56:10 – Spender „Fragezeichen“ (neuer, unbekannter Name) spendet wiederholt: 50 €, 40 €, mehrfach 100 € (3:00:54, 3:04:01, 3:08:55); Adam: „so etwas habe ich noch nie erlebt“ (3:09:12)
+- [Gag] 2:57:04 – Adam schämt sich, dass keine Feuerwerkskracher dabei sind, um sie „zur Feier vom Fragezeichen“ abzubrennen
+- [Person] 2:57:09 – Zuschauer „Mein Hund Nanger“ (so im Transkript): „warum redest du so gedehnt“
+- [Mechanik] 2:57:37 – Zwischenstand: 1339 g vs. 952 g; Teller wiegen allein schon viel, wird abgezogen
+- [Fakt] 2:58:08 – Adam erinnert sich, früher ohne Probleme ein Kilo gepackt zu haben
+- [Gag] 2:58:42 – „Das ist der Kampf des Geistes … Von vorneherein verloren, aber trotzdem probieren.“
+- [Person] 2:59:12 – Zuschauer „Timberwambo“ (in England, isst wohl Schwein süß-sauer)
+- [Person] 2:59:53 – Zuschauer „Nussstulle“ spendet 2 €
+- [Fakt] 3:00:00 – Rekord in den Teams: 2,023 kg; Adam schaffte einmal mit „ZEF“ (CF) über 2 kg, mit viel Eis – vergaß einmal einen Teller zu wiegen
+- [Gag] 3:00:43 – „ich gucke in den Chat und sehe nur Alter Alter Alter Alter“
+- [Gag] 3:01:54 – Chat-Philosophie: Was passiert, wenn „Fragezeichen“ Sex hat? → „Interrobang“; „Satzzeichen sind ja keine Rudeltiere“, Punkte in Drillingen, Ausrufezeichen als „Vielinge“ (3:02:01–3:02:29)
+- [Mechanik] 3:02:40 – Eisschüssel wiegt 162–164 g; Untergrund wackelig
+- [Gag] 3:03:12 – Begleiterin packt Nachtisch extra auf großen Teller: „Damit es auch fair bleibt.“ – „wie zu Hause“
+- [Person] 3:03:37 – „Der Holländer“ zählt im Live-Chat die Gramm (Excel-Tabelle, 3:30:00)
+- [Fakt] 3:03:52 – Ramazzotti zu Beginn war gut: sonst gibt's den Verdauungsschnaps danach
+- [Gag] 3:04:17 – Adam fragt sich, ob die Spenden fake sind – „das wäre eine boshafte Unterstellung“
+- [Person] 3:04:23 – Adam erkennt im Chat ein bekanntes Logo: „Antrobert/Antropot“ (so im Transkript)
+- [Fakt] 3:04:36 – Wetter: Regen; nur drinnen, Bus, Restaurant
+- [Gag] 3:05:11 – „wir sind ja voll in Full HD“ – Adam bietet dem Spender an, Tür, Passage, Zoom zu zeigen
+- [Gag] 3:06:02 – „Anstands-Sushi“ liegen gelassen; Sushi wird nicht nachgefüllt
+- [Gag] 3:06:49 – Leute schauen, weil zwei mit Kamera am Tisch sitzen: „Das ist neu, das kennen die noch nicht.“
+- [Person] 3:07:12 – Adam nennt Chatter: Videomax, Honeybatch, Mark, Bim Bam, Nüssele, Sprachstudio
+- [Gag] 3:08:04 – Adam will sich einen Vorrat für zwei Tage anfressen: „Dann werde ich wieder zwei Tage nichts essen.“
+- [Fakt] 3:11:20 – „Das ist doch der Anti-Vorsatz-Stream.“ – „Die Diät beginnt morgen.“ (Neujahrsstream 2018)
+- [Fakt] 3:11:30 – Am Vortag Kühlschrank mit Gesundem für die Begleiterin gefüllt
+- [Mechanik] 3:11:53 – Adam bedankt sich für jede Spende, auch von neuen unbekannten Absendern („wenn das alles seine Richtigkeit hat“)
+- [Fakt] 3:13:18 – Adam: „am besten finde ich wirklich immer die Honigmelonen“ – erfrischend nach deftigem Essen
+- [Ort] 3:13:40 – Unwetter im Saarland: Überschwemmungen, Feuerwehr rückt etliche Male aus (Wohnort der Eltern der Begleiterin) [kein Gag]
+- [Fakt] 3:14:51 – Adams „Fresskoma“: lange nichts essen, dann sehr viel auf einen Schlag → „komplett rausgehauen“, Stunden schlafen
+- [Gag] 3:16:04 – Security-Firma kommt – „die beliebteste Security-Firma im Saarland“; Wachmann am Handy: „Vielleicht schaut er ja den Stream.“
+- [Gag] 3:16:20 – Feuerwehrauto/Krankenwagen fährt vorbei: „Hier brennt nur der Grill.“
+- [Gag] 3:16:44 – Maggi-Running-Gag: „Wann gibt es Maggi als Nachtisch?“; 5 g Abzug wegen Maggi auf dem Teller
+- [Fakt] 3:17:08 – Es ist sogar „Hot Maggi“; Adam: „Hot Maggi ist super.“ (Marke nur als Fakt)
+- [Gag] 3:17:24 – Adam bietet sich scherzhaft als Werbepartner des Würzeherstellers an [kein Gag – echte Marke]
+- [Gag] 3:17:38 – Adam fragt, ob man den Buffet-Rest einpacken kann: „Eskalation genug“
+- [Fakt] 3:19:01 – Adam würde sich über einen Würze-Kanister (1–5 kg) freuen; benutzt vom Hersteller nur die Würze, keine Fertigprodukte (3:19:10)
+- [Fakt] 3:19:30 – Wahl Maggi oder Döner: „Ich glaube, ich würde Döner wählen.“
+- [Fakt] 3:20:37 – 5,5-kg-Würzekanister „reicht für mich auch für ein halbes Jahr“
+- [Mechanik] 3:20:46 – Zwischenstand mit Sissis Nachtisch: ca. 950 / 1300 / 900 g
+- [Gag] 3:21:02 – Chat: „Maggi oder Sissi?“ – Antwort „Maggi und Sissi“; Adam: „ihr wisst ja alle, wie ich mich entscheiden würde … Maggi ist einfach lecker.“
+- [Fakt] 3:22:34 – Begleiterin: in Deutschland, sogar im Saarland geboren – „Wir alle. Außer Adam.“; hat teils französische Vorfahren
+- [Gag] 3:23:09 – Begleiterin lehnt Hot Maggi ab: „ich will dem Chat nicht geben, was es verlangt“
+- [Ort] 3:23:34 – Nordsaarland oder Süd? – „mittig geboren“
+- [Fakt] 3:24:10 – Adam: „Mit Sushi kann ich mich ewig vollfressen.“
+- [Ort] 3:24:13 – Saarbrücken hat gute Sushi-Läden, aber kein richtiges All-you-can-eat (Tellerbegrenzung oder max. 2 Stunden)
+- [Mechanik] 3:24:38 – Chat bietet 5 € fürs Trinken der ganzen Würzeflasche – Adam: nicht mal für 50 €
+- [Fakt] 3:25:08 – Hot-Würze: Chili-Aroma mit Sellerieöl (Etikett vorgelesen)
+- [Gag] 3:25:33 – Bahn-Glückskeks zum neuen Jahr 2018 mit Bahn-Logo; Adam traut sich nicht ihn zu öffnen: „nachher ist ja eine Verspätung drin“ (3:36:40)
+- [Gag] 3:37:02 – Glückskeks-Spruch „Gute Fahrt durch 2018“ – Adam: „Bahn, geht's noch langweiliger?“; hätte lieber Verspätungs-Selbstironie gehabt
+- [Gag] 3:37:27 – Vergleich: wie ein Gewinnspiel, bei dem man „eine zweijährige Vertragsverlängerung gewonnen“ hat
+- [Ort] 3:26:05 – Im Restaurant läuft der Stream auf einem Riesenfernseher, direkt neben dem Weihnachtsbaum
+- [Ort] 3:26:21 – Zuschauer: in „Lindenburg“ keine Begrenzung; Adam: in vielen Städten nicht, daher All-you-can-eat-Eskalation in Hamburg (3:26:30)
+- [Fakt] 3:26:49 – Weihnachtsbaum baut man am 6. Januar ab
+- [Mechanik] 3:27:36 – Chat bietet 20 €, wenn Adam eine Klischee-Frage zum Essen stellt – abgelehnt als „ausgelutscht“ und unanständig [kein Gag]
+- [Fakt] 3:28:24 – Adam prüft am Handy, ob er den Spender „Fragezeichen“ kennt – kennt ihn nicht, keine Nachricht von ihm
+- [Gag] 3:29:35 – Chat-Korrektur „da fehlt das Leerzeichen vor den drei Ausrufezeichen“
+- [Mechanik] 3:29:49 – „Nussstulle gibt auf“; Nachtischteller nur noch 940 g, Differenz geht an Adam; „Es gibt keine Nullung“ (3:31:31)
+- [Gag] 3:30:47 – Pistazien-Eis mit gebratenen Nudeln; „Pilz-Tazien“ (3:30:54); Nudeln in warmer Eissauce schmecken komisch (3:32:22)
+- [Fakt] 3:33:11 – Abendbuffet 18–22 Uhr, geöffnet bis halb zwölf → Endphase des Wettessens
+- [Gag] 3:34:10 – Kratzen mit der Gabel: „als würde ein Stückchen aus dem Teller sprechen“
+- [Fakt] 3:35:08 – In kleineren Orten fallen Leute mit Kamera im Restaurant mehr auf
+- [Gag] 3:35:46 – „Ich werde heute Nacht schlafen wie ein Stein … wie ein sehr überfressener Stein“; Chat: „Wie schlafen Steine? Wie ein Stein.“ (3:36:45)
+- [Mechanik] 3:36:15 – Chat-Wunsch: Rest Ramazzotti mit Maggi mischen und probieren
+
+### Teil 5: Finale des Wettessens, Telefonstreich, „Gewinner der Herzen“, BrunnenTV an der Brunnenapotheke, Abschied (3:37–4:28)
+- [Mechanik] 3:37:55 – Adam übernimmt Sissis Rest-Nachtischteller (941 g) und isst davon; Differenz wird gegengerechnet
+- [Gag] 3:38:15 – „Was ist das hier für ein Unfallhaufen, ey?“ – „Das war Tiramisu.“
+- [Fakt] 3:38:45 – Adam kommt gern in das Restaurant: vergleichsweise günstig, „China-Restaurant-mäßiges“ Ambiente statt modern-nüchtern, und es ist das nächstgelegene (3:39:22)
+- [Mechanik] 3:39:28 – Zuschauer bitten, Zahlen zu wiederholen; Zurückspulen im Stream geht zunächst nicht, dann doch (3:40:28)
+- [Gag] 3:39:52 – Chat-Lob für den Holländer: keine Rechtschreib-, keine Grammatikfehler, „höfliche Anrede“
+- [Fakt] 3:40:16 – Adam: „Ich kann noch ewig essen. Ich habe noch richtig Hunger.“ – hat dort noch nie erlebt, dass das Sushi aus war
+- [Gag] 3:41:58 – „Ich führe! … Oh ja, Baby, ich führe.“ (3:42:25)
+- [Gag] 3:42:47 – Adam: „einer der Gäste, die die Leute hier hassen“ – geht trotz Abbau nochmal ans Buffet
+- [Gag] 3:43:54 – Begleiterin flucht über ihr Eis („Scheiß Eis“) – nur drei kleine Bällchen
+- [Gag] 3:44:30 – „Freskalation pro Person“ – was kostet die Eskalation?
+- [Fakt] 3:45:28 – Abendbuffet laut Notizen 13,90 € pro Person; Adam zahlt für alle drei, ca. 42 € plus Getränke (3:45:31)
+- [Fakt] 3:45:57 – Zitroneneis „immer sehr erfrischend“; Pistazien-Eis sehr cremig
+- [Gag] 3:46:19 – Restaurantname wird nicht genannt, „sonst bestellt wieder irgendjemand ohne Ramazzotti“ (Anspielung auf Spenden-Bestellungen ins Lokal)
+- [Gag] 3:48:03 – Personal räumt schon ab, „aber ich ließ mich nicht lumpen. Ich griff einfach rein.“
+- [Gag] 3:49:14 – „Weint da jemand oder lacht da jemand?“; Rätsel über rote vs. weiße Serviette
+- [Mechanik] 3:50:47 – Streit um Rechnung: Holländer zog bei kleinem Teller das Gewicht des großen ab → 96 g Rückstand
+- [Gag] 3:51:33 – „Also ich liebe Obst … Obst ist gesund, da sind Vitamine drin.“
+- [Gag] 3:52:18 – Chat-Urteil: „Verloren wegen Betrug“
+- [Person] 3:52:50 – „Meister Popper“ kommt abends mit Freundin vorbei; Dank für seine Spenden, „dass wir heute wegen dir hier sind“ (3:53:03)
+- [Gag] 3:53:14 – Waage springt auf dem „Schieftisch“ zwischen 0 und 2 g
+- [Idee] 3:53:52 – Chat-Vorschlag: alle vorher und nachher wiegen, Differenz durch drei teilen (Wiege-Minispiel)
+- [Person] 3:53:56 – Zuschauer „Mein Hund Nanga“ schreibt „Pichuko“ (Spitzname für Sissi, 4:27:11); Sissi weiß selbst nicht mehr, wie sie auf den Namen kam (3:57:13)
+- [Person] 3:55:41 – Zuschauer „Bitcoin-Birdy“ fragt, ob heute noch was im Stream passiert
+- [Gag] 3:55:45 – „Everybody dance now“ – Witz über Table Dance, während abgeräumt wird
+- [Gag] 3:57:29 – „Adam, das ist dein Paradies“ – ein Lieferwagen voller Packkartons; „vielleicht sehen wir ihn draußen wieder“
+- [Fakt] 3:59:25 – Getränke: zwei kleine stille Wasser; Adam lässt alles auf seine Rechnung setzen
+- [Fakt] 4:00:00 – Jemand rief im Restaurant an, weil er wusste, dass sie dort sind (Spender „Meister Popper“ zahlte?)
+- [Fakt] 4:00:34 – Dudweiler gehört zu Saarbrücken; Neujahrsempfang lief ca. 18:00–19:30
+- [Gag] 4:01:03 – „Ich glaube, der macht das richtig. Der ist Holländer.“
+- [Gag] 4:01:28 – Telefonstreich: Bedienung bringt das Telefon, Anrufer („Hederschaft/Haterschaft offiziell“, so im Transkript) will einen Gruß an den Tisch der drei Herren ausrichten; Wirt antwortet derb und lacht dabei (4:03:11)
+- [Fakt] 4:03:53 – Adam: „Man kann nirgendwo hingehen, wenn man sagt, wo man ist.“ – muss künftig das Team vorher briefen, keine Anrufe annehmen (4:04:00)
+- [Fakt] 4:05:18 – Adam erzählt: machte selbst vor ca. 2 Jahren einen Telefonstreich bei einem bekannten Streamer, konnte vor Lachen keinen Ton herausbringen
+- [Gag] 4:06:52 – Chat-Scherz: „Eigentlich sollten die euch von RTL grüßen“
+- [Gag] 4:07:02 – Adams Mitstreiter klaut Essen von Adams Teller: „Er kann nicht einfach mein Essen klauen … In Full HD.“; 56 g, dann 19 g, 27 g
+- [Gag] 4:08:03 – Adam muss so lachen, dass er nicht mehr kauen kann (Serviette vor dem Mund)
+- [Gag] 4:08:54 – „Ich bin der Gewinner der Herzen aufgrund von Diebstahl“; „zweiter Gewinner der Herzen“ (4:09:00)
+- [Gag] 4:09:17 – Chat-Regel „Wer kotzt, verliert.“
+- [Fakt] 4:09:54 – Begleiterin will den Stream nachschauen und die Berechnung selbst prüfen
+- [Fakt] 4:10:56 – Chat-Wunsch: Japan, „Selbstmordwald“ mit Livestream – kurz besprochen [kein Gag]
+- [Mechanik] 4:12:03 – Endstand laut Holländer (wenn nicht verrechnet): 1466 g; später 1607 / 1711 / 726 (4:13:43)
+- [Gag] 4:12:17 – Adam: „Ich habe mich da gerade nochmal mit meiner Rechtsanwaltskanzlei beraten“ – was von seinem Teller verschwindet, zählt für ihn
+- [Gag] 4:13:15 – Wortspiel-Kette „aufbrechen“: „wie ein schlechter Bandit“, „wie ein Ei“, „wie eine Eisenstange ein Tor“
+- [Person] 4:13:34 – „Malte stimmt Adam zu“ – Dank an Malte als „guten Juristen“; Malte: Frage nicht beantwortbar, weil kein Essen mehr da – „Spielabbruch“ (4:14:02)
+- [Fakt] 4:14:20 – Chat-Spenden-Angebote: 5 €, wenn er nicht zu einem Burger-Laden fährt; 10 €, wenn heute nichts mehr gegessen wird
+- [Gag] 4:14:31 – „Ich habe Fieber, ich habe Fressfieber.“ – „Weißt du jetzt, was ich mit Fresskoma meine?“
+- [Mechanik] 4:15:00 – Ergebnis laut Holländer: Die 119 Gramm, die Smash von Adam gestohlen hat, waren entscheidend
+- [Gag] 4:15:22 – „Ich glaub, die haben uns vergessen.“ – Personal zieht schon die Jacken an; „Man hat uns entdeckt.“ (4:15:29)
+- [Gag] 4:15:40 – „ein Doppelbauch … das muss erst alles noch eineinhalb Meter runterrutschen“
+- [Idee] 4:16:32 – „Nachts im Asia-Restaurant“ eingeschlossen werden – Overnight-Challenge (aber nichts mehr zu essen)
+- [Fakt] 4:17:28 – Die Küchenwaage wird im Rucksack mitgenommen
+- [Person] 4:18:37 – Zuschauer „Heidoke/Heiko“ will Pizza bestellen; „Herr Haterschaft“ hat schon Pizza bzw. drei Döner per Taxi bestellt (4:19:44)
+- [Ort] 4:19:25 – Nach dem Buffet: Döner – „da vorne links“; Dönerladen hat aber schon zu (4:19:47)
+- [Brunnen] 4:20:00 – Entdeckung einer „Brunnenapotheke“ in Dudweiler: „als würde es uns nicht schon schlecht genug gehen“
+- [Brunnen] 4:20:36 – Brunnen ist aus, nur stehendes Wasser: „kein Wasser, kein Brunnen“; ein BrunnenTV-Brunnen muss ein aktiver Brunnen sein (4:20:46)
+- [Brunnen] 4:21:22 – Chat ruft „Brunnen, Brunnen, Brunnen“; Wunsch „BrunnenTV mit Böller“ – Adam bedauert, die Böller nicht dabei zu haben
+- [Fakt] 4:21:50 – Adams Erklärung für Neue auf Twitch: nicht nur am PC spielen, sondern jedes Mal in einer anderen Stadt sein und die Stadt zeigen
+- [Brunnen] 4:22:07 – Adam erklärt BrunnenTV: ein Insider, jedes Mal ein Ausschnitt, den Leute herausschneiden und auf YouTube hochladen – „für euer neues BrunnenTV-Panini-Album“ (4:22:21)
+- [Fakt] 4:22:50 – Sissi kann die BrunnenTV-Stimme angeblich gut, aber nur spontan, „wenn irgendwo das Wort Brunnen auftaucht“
+- [Gag] 4:23:07 – Twitch-Zuschauer: „bitte kein BrunnenTV, mega fremdschäm“ – Adam: „Da hat er recht.“ – und macht es trotzdem
+- [Brunnen] 4:23:37 – BrunnenTV-Folge „Brunnenapotheke“: „Was haben wir bei der Brunnenapotheke?“ – „Schöööne Brunnen, schöne Brunnen“ (4:24:02)
+- [Gag] 4:24:07 – Nach BrunnenTV hat Adam Schluckauf vom Verschlucken – „Das war nicht gespielt.“; hatte vor zwei Wochen schon einmal
+- [Fakt] 4:24:20 – Bester Trick gegen Schluckauf laut Adam: Luft anhalten
+- [Gag] 4:24:29 – Adam wollte dem Twitch-Typen zeigen, „was wirklich Fremdschämen ist“
+- [Gag] 4:24:51 – „YouTube-Chat, lass mich, ich muss meditieren.“ – „Zehn Leute bei Twitch … Neun, entschuldige.“
+- [Fakt] 4:25:05 – Rest-Ramazzotti in eine Bio-Flasche gefüllt – Vergleich mit Polen, wo man Alkohol nicht auf der Straße trinken darf
+- [Fakt] 4:25:36 – Der Bus fuhr vor 5 Minuten; „Scheiß BrunnenTV“
+- [Gag] 4:25:40 – Chat: „Hilft Maggi gegen Schluckauf?“ – „Ihr mit eurem scheiß Maggi“ – dann doch „Lecker Maggi“ für alle Neuen (4:26:05)
+- [Gag] 4:26:12 – Verabschiedung: „Partypeople, vielen lieben Dank fürs Dabeisein“; „wir haben euch den Beweis gebracht, es hat sehr, sehr geregnet“
+- [Mechanik] 4:26:24 – Nächste Woche: Spenden für Südafrika zusammenlegen, Adam legt Reserven dazu, damit die Mindestsumme gering wird
+- [Ort] 4:26:35 – Nächstes Ziel: Polen – Oświęcim, falls die Spenden echt sind, sonst Łódź („nicht weit weg von Krakau“) [kein Gag]
+- [Fakt] 4:26:54 – Adam bittet Neulinge, die „fremdschämen“ dachten, es weiterzuerzählen – er sei jedes Mal in einer anderen Stadt
+- [Fakt] 4:27:30 – Die Fress-Challenge „mache ich 2018 auch nicht nochmal“ – nur wegen schlechten Wetters
+- [Person] 4:27:22 – Abspann-Dank: „QS4U“ fürs Hosting der Website, CF im Sprachstudio (Technik), Malte (Chatmoderation), Christine; Smash/Sissi (Pichuko) fürs Zeigen von Dudweiler
+- [Gag] 4:27:48 – Abspann-Dank an die Netze: „T-Mobile 1, T-Mobile 2, Vodafone Hotspot 1, Skyline TV-2, WLAN-Netzwerkschlüssel“
+- [Gag] 4:28:02 – „Habt euch lieb, kuschelt euch ein und dann sehen wir uns nächste Woche in Polen.“
+- [Gag] 4:28:31 – Nach dem All-you-can-eat noch Döner: „Ich liebe die Zuschauer, aber ich muss halt echt jetzt auch mal was essen.“
+
+### Ideen (Paket 60)
+- [Idee] Wettessen-Minispiel „Fress-Challenge“ mit Küchenwaage: Teller wiegen, Tellergewicht abziehen, Chat-„Holländer“ rechnet mit, Essensklau als Sonderregel (Gewinner der Herzen)
+- [Idee] Sprachdurchsage „Moment, die Waage stand nicht auf Null!“ / „Es gibt keine Nullung.“
+- [Idee] Maggi-Würze als Power-up oder Sammelobjekt im Saarland („Hot“-Variante = Turbo) – nur mit Parodie-Namen
+- [Idee] Brunnen-Rubrik „Brunnenapotheke“: Gebäude mit Brunnen-Namen, aber ohne aktiven Brunnen – „kein Wasser, kein Brunnen“
+- [Idee] Chatzeile „bitte kein BrunnenTV, mega fremdschäm“ – Adam macht es trotzdem
+- [Idee] Netzwerk-Abspann als Easter Egg: „T-Mobile 1, T-Mobile 2, Vodafone Hotspot 1 …“ (Markennamen ersetzen)
+- [Idee] Bahn-Glückskeks als Item: Adam traut sich nicht, ihn zu öffnen – „nachher ist eine Verspätung drin“
+- [Idee] Spender „Fragezeichen“ als mysteriöse Chat-Figur mit Riesenspenden; Satzzeichen-Philosophie („Interrobang“)
+- [Idee] Status-Effekt „Fresskoma“ / „Fressfieber“ nach dem Buffet
+
+FERTIG: 1 Videos gelesen
