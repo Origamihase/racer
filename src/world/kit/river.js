@@ -147,7 +147,7 @@ export function buildRiver(core, rv, { aprons = [], open = [] } = {}) {
       const cut = (D, lx = hb) => XofLx(dir * lx, D);
       // (die Enden offener Uferstücke sind eigene Stützstellen: Kante und Weg reichen genau bis dorthin)
       const ends = open.filter((q) => q.side === sg).flatMap((q) => [q.X0, q.X1]);
-      const outer = [...new Set([...xs, ...ends])].sort((a, b) => a - b).filter((x) => dir * x > dir * cut(Di) + 8 && dir * x > dir * cut(Dp) + 8);
+      const outer = [...new Set([...xs, ...ends])].sort((a, y) => a - y).filter((x) => dir * x > dir * cut(Di) + 8 && dir * x > dir * cut(Dp) + 8);
       if (dir < 0) outer.reverse();
       let prev = null;
       for (const X of [null, ...outer]) {

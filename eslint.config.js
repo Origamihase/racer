@@ -26,6 +26,9 @@ export default [
   // im Spiel keine Ausgaben in die Konsole (Audit 4, Befund 4: eine vergessene Debug-Zeile console.error ging mit auf
   // main, und Browser- und Welt-Probe werten jede Fehlermeldung der Konsole als Fehler); Warnungen bleiben erlaubt
   { files: ['src/**'], rules: { 'no-console': ['error', { allow: ['warn'] }] } },
+  // im Spiel verdeckt kein innerer Name einen äußeren gleichen Namens (Audit 5, Befund 5: dieselbe Falle wie das Feld
+  // this.pick, das die Methode pick verdeckte; 43 Stellen umbenannt, das gebaute Spiel blieb Byte für Byte gleich)
+  { files: ['src/**'], rules: { 'no-shadow': 'error' } },
   {
     files: ['tools/**', 'build.mjs', '*.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser, __MA: 'readonly' } },

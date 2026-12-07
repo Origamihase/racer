@@ -116,9 +116,9 @@ function schattenMuster() {
     return g;
   };
   const mat = (o = {}) => {
-    const m = new THREE.MeshLambertMaterial(o);
-    mats.push(m);
-    return m;
+    const lm = new THREE.MeshLambertMaterial(o);
+    mats.push(lm);
+    return lm;
   };
   // Skinning: ein Knochen
   const skin = tri();
@@ -161,7 +161,7 @@ function schattenMuster() {
       // das ausgestanzte Material bleibt: three.js baut für Textur mit Alphatest je Material eine eigene Tiefen-Variante
       // und gäbe mit ihr auch ihr Programm wieder frei – der Aufkleber auf dem Dach übersetzte es dann in der
       // Drohnenansicht neu (Textur 1×1 Pixel, Dreieck: kaum Speicher)
-      for (const m of mats) if (m !== cut.material) m.dispose();
+      for (const lm of mats) if (lm !== cut.material) lm.dispose();
       inst.dispose();
       skinned.skeleton.dispose();
     },

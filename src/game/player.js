@@ -465,15 +465,15 @@ export class Player {
   }
 
   /** Ein Teilschritt der Längsdynamik (Strom, Bremse, Tempomat, Steigung, Tempo-Obergrenzen). */
-  longStep(throttleIn, brake, wet, grade, H) {
-    if (this.gear === 'R') return this.reverseStep(throttleIn, brake, wet, grade, H);
+  longStep(throttleIn, brake, wet, grade, hSchritt) {
+    if (this.gear === 'R') return this.reverseStep(throttleIn, brake, wet, grade, hSchritt);
     // nach einem Frontal-Rempler: zurückfedern, solange zieht nichts nach vorn (nie hinter das Ende des Rückwegs)
     if (this.recoil > 0) {
-      this.s = Math.max(Math.min(this.s, this.revFloor), this.s - this.recoil * H);
-      this.recoil = Math.max(0, this.recoil - RECOIL.decel * H);
+      this.s = Math.max(Math.min(this.s, this.revFloor), this.s - this.recoil * hSchritt);
+      this.recoil = Math.max(0, this.recoil - RECOIL.decel * hSchritt);
       this.speed = 0;
       this.aAuto = 0;
-      this.throttle += (0 - this.throttle) * (1 - Math.exp(-8 * H));
+      this.throttle += (0 - this.throttle) * (1 - Math.exp(-8 * hSchritt));
       return;
     }
     const v = this.speed;
@@ -498,7 +498,7 @@ export class Player {
     if (cruise) {
       // Tempomat: hält das gesetzte Tempo, auch am Berg; Obergrenzen der Welt übernimmt er ruckfrei
       const want = clamp((Math.min(this.cruiseSet, top) - v) * 0.9, -2.2, 1.6) - (top < this.cruiseSet ? fall : 0);
-      this.aAuto += clamp(want - this.aAuto, -5 * H, 5 * H);
+      this.aAuto += clamp(want - this.aAuto, -5 * hSchritt, 5 * hSchritt);
       acc = this.aAuto;
       throttle = clamp((acc + drag + slope) / DRIVE.a, 0, 1);
     } else {
@@ -510,8 +510,8 @@ export class Player {
         // ohne Pedal: Rekuperation (REGEN), mit leerem Akku rollt er wie bisher schwer aus
         const rg = this.empty ? 0 : regenDecel(v, this.opts.regen);
         acc -= drag + rg + (this.empty ? 1.4 : 0);
-        this.regenSum += rg * H;
-        this.regenE = (this.regenE || 0) + rg * v * H;
+        this.regenSum += rg * hSchritt;
+        this.regenE = (this.regenE || 0) + rg * v * hSchritt;
       }
       acc -= slope;
       // über der Obergrenze sanft herunter (Software-Drossel: Höchsttempo, Halt, beim braven Fahrer das Tempolimit)
@@ -520,12 +520,12 @@ export class Player {
       // Strom und Bremse verstellen das Tempo des Tempomaten
       if (this.cruiseSet !== null) this.cruiseSet = v;
     }
-    this.throttle += (throttle - this.throttle) * (1 - Math.exp(-8 * H));
-    this.speed = Math.max(0, v + acc * H);
+    this.throttle += (throttle - this.throttle) * (1 - Math.exp(-8 * hSchritt));
+    this.speed = Math.max(0, v + acc * hSchritt);
     if (v <= top && this.speed > top) this.speed = top;
     this.lonSum += this.speed - v;
     if (this.speed > v) this.accE += (this.speed * this.speed - v * v) / 2;
-    this.s += this.speed * H;
+    this.s += this.speed * hSchritt;
   }
 
   /**
@@ -533,7 +533,7 @@ export class Player {
    * des Rückwegs (revFloor) bremst der Wagen weich bis zum Stand. speed bleibt der Betrag, s fällt. Ohne Erlaubnis
    * (mayR) zählt das Pedal nicht, und der Wagen bremst bis zum Stand.
    */
-  reverseStep(gas, pedal, wet, grade, H) {
+  reverseStep(gas, pedal, wet, grade, h) {
     const R = REVERSE;
     const v = this.speed;
     const room = Math.max(0, this.s - this.revFloor - 0.05);
@@ -548,12 +548,12 @@ export class Player {
     acc += G * grade * 0.55;
     if (v > top) acc = Math.min(acc, -R.soft - (v - top) * 4);
     this.aAuto = 0;
-    this.throttle += (drive * 0.5 - this.throttle) * (1 - Math.exp(-8 * H));
-    this.speed = Math.max(0, v + acc * H);
+    this.throttle += (drive * 0.5 - this.throttle) * (1 - Math.exp(-8 * h));
+    this.speed = Math.max(0, v + acc * h);
     if (v <= top && this.speed > top) this.speed = top;
     // rückwärts schneller werden heißt nach hinten beschleunigen
     this.lonSum -= this.speed - v;
-    const s1 = this.s - this.speed * H;
+    const s1 = this.s - this.speed * h;
     // nie hinter das Ende des Rückwegs – und wer schon dahinter steht (eben erst in einen neuen Abschnitt gerollt),
     // bleibt stehen, statt nach vorn zu springen
     if (s1 < this.revFloor) {

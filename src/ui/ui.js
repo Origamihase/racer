@@ -332,7 +332,7 @@ export class UI {
 
   /** Der Rahmen „Bildhälfte abdecken“ deckt gerade die linke Bildhälfte zu (dort steht die Facecam). */
   leftCovered() {
-    for (const { el } of this.rahmenList) if (el.querySelector('.half-left')) return true;
+    for (const { el: rahmen } of this.rahmenList) if (rahmen.querySelector('.half-left')) return true;
     return false;
   }
 

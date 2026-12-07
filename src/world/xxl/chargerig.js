@@ -109,8 +109,8 @@ export function buildChargeRig() {
     return out;
   }
 
-  rig.plug = (pos, normal) => {
-    port.pos.copy(pos);
+  rig.plug = (an, normal) => {
+    port.pos.copy(an);
     port.normal.copy(normal).normalize();
     // Längsachse des Steckers (lokal +y, zur Spitze) zeigt gesteckt in die Buchse
     qPort.setFromUnitVectors(UP, tmp.copy(port.normal).negate());

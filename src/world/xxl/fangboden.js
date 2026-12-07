@@ -650,7 +650,7 @@ export function fangBake(b, wet) {
     if (i < 0 || j < 0 || i >= M || j >= M) return null;
     const u = gx - i;
     const w = gy - j;
-    const m = (a, c) => mesh[(j + c) * (M + 1) + i + a];
+    const m = (a, dj) => mesh[(j + dj) * (M + 1) + i + a];
     return b.Y + (u + w <= 1 ? m(0, 0) + (m(1, 0) - m(0, 0)) * u + (m(0, 1) - m(0, 0)) * w : m(1, 1) + (m(0, 1) - m(1, 1)) * (1 - u) + (m(1, 0) - m(1, 1)) * (1 - w));
   };
   // zeichnet der Fangboden am Punkt f seines Netzes, gesehen von der Kamera c (beide [x, y, z] im Raum des Spielers)?
@@ -687,8 +687,8 @@ export function fangBake(b, wet) {
     const tb = (Cy - hi) / (Cy - y0);
     const Bx = cx + (Lx - cx) * tb;
     const By = cy + (Ly - cy) * tb;
-    for (let k = 0; k <= FANG.cullLook; k++) {
-      const t = k / FANG.cullLook;
+    for (let kk = 0; kk <= FANG.cullLook; kk++) {
+      const t = kk / FANG.cullLook;
       if (foldAt(wide, Lx + (Bx - Lx) * t, Ly + (By - Ly) * t)) return true;
     }
     return false;
