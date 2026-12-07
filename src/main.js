@@ -291,8 +291,10 @@ const audio = new Audio();
 const radio = new Radio();
 audio.enabled = settings.sound;
 audio.volume = settings.volume;
+audio.effects = settings.effectsVolume;
 const speech = new Speech();
 speech.enabled = settings.speech;
+speech.volume = settings.speechVolume * settings.volume;
 const input = new Input();
 const ui = new UI(app);
 // jedes neue Bild des Mittelbildschirms auch ins Kärtchen der Drohnenansicht (solange es zu sehen ist)
@@ -550,8 +552,10 @@ function applySettings(key) {
   applyDrive();
   audio.enabled = settings.sound;
   audio.volume = settings.volume;
+  audio.effects = settings.effectsVolume;
   audio.setEnabled(settings.sound);
   speech.enabled = settings.speech;
+  speech.volume = settings.speechVolume * settings.volume;
   if (!settings.speech) speech.stopAll();
   ui.setChat(settings.chat);
   ui.setFacecam(settings.facecam !== false);

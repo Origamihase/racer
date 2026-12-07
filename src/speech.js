@@ -40,6 +40,8 @@ export class Speech {
   constructor() {
     this.supported = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
     this.enabled = true;
+    // Lautstärke aller Stimmen (OMI, Sprachstudio, Durchsagen, Ansagen): Gesamtregler mal Regler „Sprache“
+    this.volume = 1;
     this.voices = [];
     this.queue = [];
     this.busy = false;
@@ -264,7 +266,7 @@ export class Speech {
         if (voice) u.voice = voice;
         u.pitch = this.pitchFor(item.voiceKey);
         u.rate = v.rate;
-        u.volume = v.volume ?? 1;
+        u.volume = Math.max(0, Math.min(1, (v.volume ?? 1) * this.volume));
         u.onend = done;
         u.onerror = done;
         // festhalten, bis er fertig ist: Sammelt Chrome den Satz vorher ein, kommt sein onend nie, und die Warteschlange

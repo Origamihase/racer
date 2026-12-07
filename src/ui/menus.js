@@ -818,25 +818,25 @@ export class Menus {
     toggle('speech', 'Sprachausgabe (OMI, Sprachstudio, Durchsagen)', d.speech);
     toggle('chat', 'Live-Chat anzeigen', d.chat);
     toggle('facecam', 'Facecam (Mini Adam im Bild)', d.facecam !== false);
-    const vr = el('div', 'set-row', list);
-    el('span', '', vr, 'Lautstärke');
-    const range = el('input', 'range', vr);
-    range.type = 'range';
-    range.min = '0';
-    range.max = '1';
-    range.step = '0.05';
-    range.value = String(d.volume);
-    range.addEventListener('input', () => this.h.setting('volume', parseFloat(range.value)));
+    // Lautstärke: der Gesamtregler über allem, darunter Radio, Sprache und Effekte je für sich (mal Gesamtregler)
+    const slider = (key, label, value) => {
+      const r = el('div', 'set-row', list);
+      el('span', '', r, label);
+      const range = el('input', 'range', r);
+      range.type = 'range';
+      range.min = '0';
+      range.max = '1';
+      range.step = '0.05';
+      range.value = String(value);
+      range.addEventListener('input', () => this.h.setting(key, parseFloat(range.value)));
+    };
+    slider('volume', 'Lautstärke (gesamt)', d.volume);
     // das Autoradio (Taste R) für sich: leiser oder lauter als der Rest
-    const radioRow = el('div', 'set-row', list);
-    el('span', '', radioRow, '📻 Radio');
-    const radio = el('input', 'range', radioRow);
-    radio.type = 'range';
-    radio.min = '0';
-    radio.max = '1';
-    radio.step = '0.05';
-    radio.value = String(d.radioVolume ?? 0.5);
-    radio.addEventListener('input', () => this.h.setting('radioVolume', parseFloat(radio.value)));
+    slider('radioVolume', '📻 Radio', d.radioVolume ?? 0.5);
+    // alle Stimmen: OMI, Sprachstudio, Durchsagen, Ansagen (auch die des Radios)
+    slider('speechVolume', '🗣️ Sprache', d.speechVolume ?? 1);
+    // alle Geräusche: Motor, Fahrtwind, Regen, Hupe, Blinker, Pling, Gong, Crash …
+    slider('effectsVolume', '🔊 Effekte', d.effectsVolume ?? 1);
     const qr = el('div', 'set-row', list);
     el('span', '', qr, 'Grafik');
     const qs = el('div', 'seg', qr);
