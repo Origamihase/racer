@@ -476,6 +476,11 @@ export class Trip {
       // Rasthof an der Landstraße (parks.js): der Ladepark gleich an der Straße; gehalten wird nur mit geplantem Stopp
       const sec = this.add(path, 'park', PARK.len, { node: h, park: pk, inline: true });
       sec.spotS = sec.s0 + PARK.halt - PARK_STOP_AFTER;
+    } else if (town && zubWaterLen(town.place, h, false) > 0) {
+      // liegt zwischen Knoten und Ort Wasser (Neuhausen am Rheinfall jenseits des Rheins), führen Zubringer mit ihren
+      // Brücken hinein und wieder heraus – wie das Navi sie zeichnet (crossings.js zubLine) –, statt dass die
+      // Ortsdurchfahrt gleich am Knoten beginnt und die Karte sie über den Fluss zöge
+      this.addVisits(path, h, [town.place], 0);
     } else if (town) {
       const tl = townLen(places[town.place].pop);
       const sec = this.add(path, 'stadt', tl, { node: h, place: town.place, inline: true });

@@ -451,20 +451,26 @@ export function sectionPieces(sec, pen, next, way = -1, inDir = null) {
         // die Fahrt kehrt am Knoten um (dieselbe Straße zurück): in einer weiten Schleife statt auf der Stelle – führte
         // sie über Wasser (dort baut die Welt keine Brücke), enger oder zur Not geradewegs
         const q = pointAlong(P, Math.min(arcAt(P, j) + ku(0.6, pen.y), cap));
+        // zuletzt, wenn jeder Bogen über Wasser führte (das Seeufer bei Überlingen): geradewegs zum nächsten Punkt der
+        // Kante, wenn das trocken ist – eine scharfe Kehre, aber kein See ohne Brücke –, sonst zur Not geradewegs
+        const jj = j;
         const tries = [
           (o) => dubins(o, pen.x, pen.y, pen.dx, pen.dy, q.x, q.y, q.dx, q.dy, ku(0.3, pen.y)),
           (o) => dubins(o, pen.x, pen.y, pen.dx, pen.dy, q.x, q.y, q.dx, q.dy, ku(0.08, pen.y)),
+          (o) => o.push(jj.x, jj.y),
           (o) => o.push(q.x, q.y),
         ];
+        let to = q;
         for (let t = 0; t < tries.length; t++) {
           const Q = [pen.x, pen.y];
           tries[t](Q);
           if (dry(Q) || t === tries.length - 1) {
             for (let i = 2; i < Q.length; i++) out.push(Q[i]);
+            if (t === 2) to = jj;
             break;
           }
         }
-        j = { i: q.i, x: q.x, y: q.y };
+        j = { i: to.i, x: to.x, y: to.y };
       } else if (j.d > ku(0.03, pen.y)) {
         const Q = [pen.x, pen.y];
         dubins(Q, pen.x, pen.y, pen.dx, pen.dy, j.x, j.y, dx, dy, ku(0.12, pen.y));
