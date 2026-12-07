@@ -138,8 +138,9 @@ export class MapScreen {
     // Startort des Streams (game/starts.js, Kennung des Knotens): ohne laufende Fahrt misst die Ortskarte von dort
     this.start = d.home || HOME;
     // aus dem Titel geöffnet: Ein Ort der Karte kann der Startort des nächsten Streams werden (main.js pickStart liefert
-    // das neue Navi des Titels, in dem der Wagen jetzt dort im Ladepark steht, oder null)
-    this.pick = d.pick || null;
+    // das neue Navi des Titels, in dem der Wagen jetzt dort im Ladepark steht, oder null). Eigener Name: this.pick ist
+    // die Methode, die den angetippten Ort sucht; ein gleichnamiges Feld verdeckte sie (Fehler 07.12.2026 auf der Titelkarte).
+    this.pickStart = d.pick || null;
     this.dist = null; // Straßenkilometer ab hier: beim nächsten Antippen neu
     // kein Schwung, kein Flug und kein halber Doppeltipp vom letzten Öffnen
     this.vel = [0, 0];
@@ -438,6 +439,8 @@ export class MapScreen {
 
   // --- Ortskarte ---------------------------------------------------------------------------
   select(i) {
+    // nur ein gültiger Ortsindex oder -1 (keine Auswahl): sonst zeichnete jedes Bild die Auswahl an einem Ort ohne Lage
+    if (!Number.isInteger(i) || !places[i]) i = -1;
     this.sel = i;
     this.selT = 0;
     this.need = true;
@@ -467,7 +470,7 @@ export class MapScreen {
     // Kaugummiautomat an der Ortsdurchfahrt (world/xxl/kaugummi.js)
     if (hatAutomat(p)) row('🍬', 'Kaugummiautomat an der Durchfahrt' + (ECHT[p.key] ? ', echt seit ' + ECHT[p.key].datum : ''));
     // Startort des nächsten Streams (game/starts.js): nur aus dem Titel heraus wählbar
-    if (this.pick) {
+    if (this.pickStart) {
       if (startKey(this.start) === p.key) row('📍', 'Hier startet der nächste Stream', 'mc-start');
       else if (!startKey(p.key)) row('📍', 'Kein Startort: Von hier führen keine Straßen zu genug anderen Orten');
       else if (!besucht(this.save.visits, p.key)) row('📍', 'Startort, sobald ein Stream hier angekommen ist');
@@ -475,7 +478,7 @@ export class MapScreen {
         const b = el('button', 'btn mc-pick', card, '📍 Nächsten Stream hier starten');
         b.type = 'button';
         b.addEventListener('click', () => {
-          const r = this.pick(p.key);
+          const r = this.pickStart(p.key);
           if (!r) return;
           this.nav = r.nav || null;
           this.start = r.home;
