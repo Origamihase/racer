@@ -1,0 +1,311 @@
+# Befunde Paket 63
+
+## London (Camden Town) | 8.3.18 | komplette Aufzeichnung (u8sHNWmPoNY, Stream 08.03.2018, hochgeladen 2018-04-06, Livestream-Aufzeichnung 4:16:21)
+https://youtu.be/u8sHNWmPoNY
+Kurzinhalt: SkylineTV LIVE aus London, Stadtteil Camden Town (vom Gast als „Geheimtipp“ empfohlen), Start 17 Uhr Ortszeit bei Tageslicht am Bahnhof/„World's End“. Gast und Ideengeber ist Zuschauer „Timberwambo“ (Tim), der seit Dezember in England arbeitet und die Folge mitfinanziert hat; Sprachstudio CF. Rundgang über die Camden-Märkte (Streetfood, Pferdemarkt-Gelände) und das Viertel.
+
+### Teil 1 (0:00:00 – 0:31:20)
+- [Mechanik] 0:00:30 – Sprachstudio heute CF: „die Position, die immer mir den Chat zusammenfasst und mir sagt: Hey Adam, was soll das eigentlich“; Dank an die „Ehrenmänner“ an der Kamera.
+- [Person] 0:01:09 – Gast „Timberwambo“ (Tim): hat Adam nach London „geschickt“, Inspiration und Antrieb gegeben, zusammen mit „anderen edlen Spendern“ finanziert. Begrüßung „Hey, Party People!“.
+- [Ort] 0:01:35 – Startpunkt am Bahnhof, Pub/Lokal „World's End“ („Dort ist das Ende der Welt“), Anspielung auf den gleichnamigen englischen Film.
+- [Fakt] 0:01:52 – Tim fand das „World's End Ale“ „sehr eklig … fad“ – schlimmer als ein Nürnberger Getränk aus einem früheren Stream.
+- [Fakt] 0:02:18 – Zuschauer: ca. 125 bei YouTube, ca. sechs bei Twitch; Adam freut sich, weil es um 17 Uhr noch hell ist; „ein Hoch auf die Uhrumstellung“.
+- [Fakt] 0:03:13 – Tim ist seit Anfang Dezember beruflich in England (nicht direkt in London).
+- [Gag] 0:03:23 – Adam vergisst manchmal den Namen des Ortes, an dem er gerade ist – „eine hochpeinliche Angelegenheit“.
+- [Ort] 0:03:46 – Ziel Camden Market: „allerlei Fressalien aus aller Welt“, alte Gemäuer, teils kein Empfang – Adam: „da hast du nicht die Rechnung mit meinem Full-HD-Equipment gemacht.“
+- [Fakt] 0:04:52 – Tim war am Sonntag extra vorab da, um zu schauen, was man machen kann (Vorab-Erkundung).
+- [Gag] 0:05:01 – „Wir streamen in Full HD, Kids“ – die Kinder denken, mit 2,5 Megabit auf Twitch wären sie „Ultra-Streamer“, „aber da haben sie nicht die Rechnung mit diesem Deutschen hier gemacht“.
+- [Mechanik] 0:05:19 – Heute nur drei statt vier Netze (ein Ersatzteil musste eingeschickt werden); witzigerweise heißt einer der Provider „Drei“.
+- [Ort] 0:05:39 – Links und rechts Leute mit Schildern, die in Keller-Lokale locken.
+- [Gag] 0:06:04 – Chat: „das sieht hier aus wie am Altschauerberg“ ([kein Gag] Bezug auf realen Dritten).
+- [Fakt] 0:06:47 – Chat: „das krasse Gegenteil zu den letzten Folgen“ (Uhrzeit, Menschenmenge).
+- [Fakt] 0:06:59 – Tims Funfact: Alle bisherigen SkylineTV-Orte zusammen haben nicht so viele Einwohner wie London – „Das wird bestimmt irgendjemand ins SkylineTV-Wiki eintragen.“
+- [Gag] 0:08:12 – Passantinnen machen Selfie mit; „Full HD!“; Händler mit angeblichen Cannabis-Lollis; Adam merkt nicht, dass die Frau Deutsch sprach.
+- [Fakt] 0:09:17 – Adam war zuletzt „eine ganze Zeit in Krakau“; in London sprechen die Leute „echt gut Englisch … kein Vergleich zu Krakau“.
+- [Ort] 0:09:31 – Fassade aus alten Nähmaschinen.
+- [Fakt] 0:10:10 – Adam ist mit dem Auto (Zug durch den Eurotunnel, Auto auf dem Zug) nach England gefahren; Linksverkehr beim Autofahren schnell gewöhnt; schlimmer als Fußgänger: immer erst links, dann rechts gucken.
+- [Ort] 0:11:12 – Kleines Flüsschen/Kanal in Camden.
+- [Gag] 0:11:52 – Tim: „Rein theoretisch hätte man hier wunderbar Fletball spielen können“ (Fletball-Running-Gag, s. Paket 62).
+- [Fakt] 0:12:01 – Adam streamt per Selfie-Stick statt großer Kamera, weil man in London für jede Ecke eine Genehmigung bräuchte; „ist ja alles nur für Privatzwecke … solange ich draufzahle“.
+- [Gag] 0:12:39 – Mann mit Schild „help us to get stoned“; Adam kennt das aus Berlin von einem Dreh für eine reguläre SkylineTV-Folge.
+- [Person] 0:13:11 – Camden-Tipp kam von Tims Kollegen und von „Pony“ (Zuschauer).
+- [Fakt] 0:13:18 – Lieblingsessen? Adam: „man sieht es mir vielleicht nicht ganz so an, aber ich esse gut und gerne“, kein festes Lieblingsessen. Tims Liebling: eine britische Chips-Minitüte „Corn Cocktail“ (Marke neutral).
+- [Gag] 0:14:09 – Hörfehler „Camden Town“ wird im Chat falsch verstanden; „An der Stelle hat er seinen Kaffee verschüttet“ (Tim wollte auf die Uhr schauen, Kaffee in derselben Hand).
+- [Ort] 0:15:15 – Markt auf einem alten Pferdemarkt-Gelände mit vielen Läden und Frittenbuden; 24-Stunden-CCTV; Buden schließen früh.
+- [Mechanik] 0:16:51 – „Ich lasse mal den Chat entscheiden“, was gegessen wird (vegane Tacos, Indisch, Döner, Steak and Chips, Burger …) – „am Ende machen wir trotzdem das, was uns gefällt“.
+- [Gag] 0:17:18 – Musik aus Läden: „Oh, GEMA, GEMA, GEMA. Die striken ja wirklich alles weg.“
+- [Gag] 0:18:15 – Laden „Kerb“, „benannt nach dem hessischen“ Volksfest.
+- [Fakt] 0:18:38 – Kartenzahlung kontaktlos ab ca. 5 Pfund weit verbreitet.
+- [Gag] 0:19:01 – „Jeden Abend eine vegane Diskussion.“
+- [Mechanik] 0:19:18 – Hymne fast vergessen; Adam erklärt den Text: „Wir sind in <Ort> und wir streamen in Full HD“ – „ein bisschen sperrig, aber das ist Sinn und Zweck dieser Hymne“; Aufruf „Alle stehen auf“; gesungen als „Wir sind in Camden Town und streamen in Full HD“ (eigene Stream-Hymne, kein fremder Songtext).
+- [Gag] 0:21:13 – Chatterin wollte den Gesang nicht hören – „zu spät … sie musste es sich in Full HD antun“; Tim: „Das macht er noch extra schlecht.“
+- [Gag] 0:21:26 – Tim: Döner in England „könnt ihr mal vollkommen vergessen“.
+- [Gag] 0:21:53 – Chat: „buy something where there's no buying snake“ – Rätselraten (beißende Schlange?) – gemeint war Warteschlange („queue“); Vorschlag, den Wortwitz-Chatter zwei Minuten zu sperren, „in der Qualität von meinen Wortwitzen“.
+- [Fakt] 0:22:10 – Adam: „Seitdem ich hier in UK bin … Was interessieren mich die deutschen Medien?“ (Adam hält sich offenbar länger in UK auf).
+- [Gag] 0:22:39 – „Barbecue-Vegan? Da stimmt doch was nicht. Ist das hier ein Betrug?“
+- [Fakt] 0:24:01 – Gespräch über Essens-Lieferdienste und schlechte Bezahlung der Fahrer (neutral, [kein Gag] Marke).
+- [Mechanik] 0:24:44 – Live-Standort: „unter skylinetv.live könnt ihr live sehen, wo ich mich gerade aufhalte“ (GPS-Live-Tracking); „So könnt ihr vorbeikommen und uns trollen“ – „Ich liebe unangemeldete Leute.“
+- [Gag] 0:24:56 – „wenn mein Arm in ungefähr 10 Minuten abfällt“ (Selfie-Stick).
+- [Fakt] 0:25:37 – Panda-Mütze ist zu warm.
+- [Gag] 0:26:01 – Zufällig bietet eine Verkäuferin einen Schokoriegel an, über den gerade im Chat gewitzelt wurde – „Das war jetzt nicht abgesprochen. Wirklich nicht.“
+- [Fakt] 0:27:05 – Adam auf Englisch: Er braucht immer Apfelsaft aus Deutschland, „sehr typisch in Hessen, wo ich herkomme“ (Apfelwein-Bezug).
+- [Gag] 0:27:47 – Vegane Bude macht zu: „Also vegan ist jetzt aus.“
+- [Fakt] 0:28:19 – Adam lernte in der Schule Türkisch, Polnisch und Tschechisch, „weil ich mir dachte, Englisch kann jeder“ – „und jetzt stehe ich da und streame aus England“.
+- [Fakt] 0:28:32 – Tim: „das internationalste Jahr für SkylineTV überhaupt“ – Südafrika, England, Polen, Deutschland.
+- [Fakt] 0:29:02 – Adam über seinen englischen Akzent: erst durch den Chat bemerkt; ist dankbar für Aussprachehinweise (z. B. „Donation“).
+- [Gag] 0:30:00 – Chat: „Adam, das Wort wird so ausgesprochen“ – Adam: „Ja, aber welches? … Schickt doch eine Sprachnachricht.“
+- [Ort] 0:31:05 – Free Tasting: Chicken Kathi Roll aus Nordindien.
+- [Idee] Durchsage „Vegan ist jetzt aus.“; Chat-Zeile „buy something where there's no buying snake“; Hymnen-Durchsage „Wir sind in <Ort> und wir streamen in Full HD – alle stehen auf!“; Live-Standort-Gag „Kommt vorbei und trollt uns“.
+
+### Teil 2 (0:31:20 – 1:06:20)
+- [Gag] 0:31:52 – Adam will Tim einen 20er geben, „sonst heißt es immer, Adam rennt ohne Geld rum, und das akzeptiere ich nicht.“
+- [Ort] 0:32:11 – Streetfood-Stand mit Kathi Roll (Nordindien) auf dem Camden Market; Adam erklärt der Verkäuferin auf Englisch den YouTube-Livestream, verteilt SkylineTV-Visitenkarten („dann kannst du die durch die Gegend verteilen“).
+- [Fakt] 0:33:08 – Adams Lieblingsstädte (auf Englisch): Kapstadt in Südafrika („sehr schön, aber auch sehr unterschiedlich“), in Deutschland Torfhaus („sehr kleine Stadt … 25 Einwohner“).
+- [Fakt] 0:34:42 – Adam auf Englisch: arbeitet zwei, drei Tage pro Woche als Web-Developer und „investiert“ das Geld in die YouTube-Sache.
+- [Fakt] 0:35:35 – Adam überrascht, dass überall Karte geht; in Deutschland sei Kartenzahlung „immer ein großes Problem“.
+- [Fakt] 0:35:55 – Adam mag keinen Koriander („ich habe eine Allergie oder etwas, weil es so schlecht schmeckt“), bestellt „no coriander, no tomatoes“; ein Salat vor 2–3 Tagen mit Koriander habe ihm alles verdorben.
+- [Fakt] 0:36:50 – Adam erklärt: „jede Woche hat er einen anderen Guide“; Tim sei „der große Donator“, der die Reise ermöglicht hat; manchmal schickt das Publikum ihn in kleine Orte wie Torfhaus, „jetzt ist Winter, ich denke, sie versuchen mich zu retten“.
+- [Gag] 0:38:22 – Die Verkäuferin heißt „Becker“; danach Wortwitze „kein Bäcker“ / Chat: „Bäcker-Insolvenzverwaltung“ („Der Wortwitz ist zu flach“).
+- [Fakt] 0:39:01 – Zwei Rolls kosteten 15 Pfund zusammen – „Das ist halt London.“
+- [Gag] 0:39:46 – Powerbank „Sponsored by Bittersweet“ (Zuschauer-Name).
+- [Fakt] 0:40:10 – Trinkgeld: Tim gibt meist ca. 10 %, außer wenn Service schon aufgeschlagen ist.
+- [Gag] 0:41:07 – Chat will, dass Adam an jeder Bude „How much is the fish?“ fragt.
+- [Gag] 0:41:24 – „Wir haben ja einen geheimen Stalker, der uns verfolgt, aber nicht gezeigt werden will.“
+- [Gag] 0:42:00 – Chat: Arbeitskollege ist auch in London, kannst du ihn suchen? – „Bei 8,8 Millionen Leuten geht das ganz schnell. Aber du hast vergessen zu schreiben, wie sie aussieht.“
+- [Fakt] 0:42:17 – Tims Stadtführer-Fakten: London 33 Bezirke (seit 1965), 8,8 Mio. Einwohner, 3,3 Mio. in Inner London; 18 Mio. Touristen pro Jahr (Weltrekord); Camden 235.000 Einwohner auf 21,8 km² – Tims Heimat Magdeburg 242.000 auf 201 km².
+- [Person] 0:43:26 – Tim (Timberwambo) stammt aus Magdeburg und will „später gerne nochmal Werbung“ für seine Heimat machen.
+- [Gag] 0:44:00 – Tim als Tierfilmer: „Hier sehen Sie einen wilden Adam bei seinem Abendmahl … Das wilde Adam genießt sein Abendessen … extra ohne Koriander.“
+- [Fakt] 0:44:49 – Adam: „Was für mich schlimm ist, ich trinke viel Süßzeug“ – viel Eistee; als Kind immer Säfte bekommen.
+- [Fakt] 0:45:18 – Tim: Londoner Leitungswasser „kann man trinken, sollte man aber nicht“ (stark gechlort); Gag: nach dem Schwimmbad mit klarem Wasser abduschen geht hier nicht.
+- [Gag] 0:46:46 – Chat: „Adam, du hast ein Stück Papier gegessen“ – „Ist vegan.“ Dann Diskussion „Sind Bäume eigentlich vegan?“
+- [Person] 0:47:33 – „Mein Support“ Gerhard kommt später vorbei; findet die Gruppe per E-Mail oder GPS-Live-Standort.
+- [Gag] 0:47:52 – „Panda Power“ (Adams Panda-Mütze); Serviette „von den besten, schönsten, fleißigsten, intelligentesten Menschen der Welt“.
+- [Gag] 0:48:24 – Selfie-Stick auf dem Mülleimer abgestellt: „es gibt nichts Schöneres als einen Selfie-Stick auf den Mülleimer zu stellen. Und dann auch noch schief.“
+- [Mechanik] 0:50:28 – PREMIERE der Lautsprecher-Box: Adam hat sich einen kleinen Bluetooth-Lautsprecher besorgt (im Rucksack, maximale Lautstärke, Marke neutral); Problem: verschluckt das erste Wort, Verbindung bricht nach Inaktivität ab.
+- [Mechanik] 0:51:07 – Funktionsweise: „wenn ihr irgendwelche Ansagen über die Homepage macht, wird es durchgesagt“ (skylinetv.live); „Die Box ist diese Woche ganz neu. Ihr könnt einfach einen Text eingeben auf der Homepage. Dann wird das vorgelesen in einer Stimme eurer Wahl.“ (0:58:04)
+- [Mechanik] 0:58:11 – „heute ist UK Special“: auch englische Stimmen mit britischer Sprechart wählbar – „damit wir ein bisschen noch die Briten verwirren können. Weil dann kann ich immer wegrennen und sagen, ich habe damit nichts zu tun.“
+- [Fakt] 0:51:46 – Diskussion übers Victory-Zeichen (Film „Darkest Hour“): Adam mag den Film, „sehr schwierig auf Englisch zu gucken“.
+- [Gag] 0:53:27 – Box geht nicht: „ich habe das fünf, sechs Stunden getestet“; „Technik, die begeistert.“ Chat: „Ich verstehe den Gag nicht mit der Box.“
+- [Gag] 0:55:19 – Erste Durchsage stammt von Meister Proper (Zuschauer), mit indischer Stimme mit englischem Akzent, aber deutschem Text; Chat: „Wenn die Box im Rucksack ist, klingt es, als wenn Adam ein Kind im Rucksack eingesperrt hat.“
+- [Gag] 0:57:34 – Box-Durchsage: „Hallo Adam, du heißer geiler Kerl. Besorg es Malte.“ – Adam: „Okay, also ich denke drüber nach. Danke schön für diese wichtige Mitteilung.“ Tim: „Ein Glück haben die Leute das nicht verstanden.“
+- [Ort] 0:59:00 – Teil des Markts in alten Gemäuern: Tim wettet, dass dort kein Empfang ist; Adam: „Aber ich habe doch mehrere Netze, Tim.“ – Stream bricht kurz ab („Es tut mir leid, Chat.“); Adam erinnert: „wir haben schon aus der U-Bahn in Nürnberg gestreamt“.
+- [Mechanik] 1:00:37 – Codewörter: „Frosch“, wenn das Bild grün flackert (schlechtes HDMI-Kabel), sonst „11“, wenn der Stream abbricht; inzwischen das „sechste Kabel, das ich gekauft habe, ein richtig gutes“, letzte Woche in der Hektik das falsche eingepackt.
+- [Gag] 1:01:10 – „Funfact, es gibt kein Pfand“ – „Mit schlechtem Wortwitz.“
+- [Gag] 1:01:43 – Box: „Adam, ich will ein Kind von dir.“ – „Ja, und wer?“ – „Weiß ich nicht.“
+- [Mechanik] 1:01:54 – Verschluckte Durchsagen: Geld per PayPal zurück oder Guthaben für nächste Woche, „wie Malte eigentlich diese Woche“.
+- [Ort] 1:02:13 – Raver-Laden „Cyberdog“ (Leuchtzeug, ganz unten Filmverbot, Tänzerin an der Stange); viele Leute mit grünen Haaren.
+- [Fakt] 1:03:12 – Zuschauer: 185 YouTube, 13 Twitch.
+- [Gag] 1:04:11 – „Halt, komm, jetzt rede ich“ – Box spricht dazwischen; Adam: „Ich bin so gehandicapt heute, es tut mir leid.“
+- [Ort] 1:05:21 – Amy-Winehouse-Statue auf dem Camden Market.
+- [Mechanik] 1:06:07 – Tim hat ein Spiel vorbereitet: Fotos bekannter deutscher Persönlichkeiten, Passanten sollen raten (Adam sucht Leute aus).
+- [Idee] Durchsagen-Box als zentrales Spiel-Feature: Ursprung London 8.3.18 („diese Woche ganz neu“, „UK Special“ mit britischen Stimmen); Codewörter „Frosch“ (Bildstörung) und „11“ (Abbruch) als Pannen-Ereignisse; „Der wilde Adam beim Abendmahl“ als Tierfilm-Durchsage.
+
+### Teil 3 (1:06:20 – 1:42:45)
+- [Mechanik] 1:06:20 – Tims Quiz „famous German people“: Passanten bekommen schwarz-weiß ausgedruckte Fotos bekannter Deutscher gezeigt und sollen raten (u. a. Kanzlerin, ein Schauspieler, Martin Luther, eine YouTuberin, ein Twitch-Streamer, ein Talkshow-Typ); Ergebnis: fast nur die Kanzlerin wird erkannt („Wir kennen nur Merkel“). ([kein Gag] als Passanten-Spott; Politik nur neutral.)
+- [Gag] 1:08:11 – Box-Durchsage: „Ich heiße Adam, bin zwölf Jahre alt und möchte später einmal Tierärztin werden und liebe Holger K.“
+- [Fakt] 1:09:01 – GEMA-Angst: Adam musste Videos mehrfach neu hochladen (4 Stunden, 38 GB), „das vierte Mal“ ein Video wegen Musik-Claims; eine Polen-Folge fünfmal bearbeitet.
+- [Gag] 1:09:44 – Chat (Meister Proper): „wenn das so weitergeht, ruft jemand die Polizei“.
+- [Gag] 1:10:40 – Box-Durchsage von Monster Jammer in Dauerschleife: „Please help me. I'm being kidnapped.“ – Passanten ignorieren es: „Jawohl, die ignorieren das. Sehr gut.“
+- [Gag] 1:11:08 – Zuschauer lassen derbe Reime und Zoten durch die Box vorlesen (nicht zitierbar); Adam: „Vielen Dank für diese Unterstützung.“ / „Okay, das war ein Schauspiel.“
+- [Gag] 1:12:16 – Box: „Want free hugs?“ – Adam entschuldigt sich auf Englisch: „I'm sorry for the loud noise“, macht die Box leiser; Chat: „Wenn sie es leise machen, wird weniger gespendet. Das ist doch der Sinn.“
+- [Fakt] 1:13:42 – Adam hat Angst vor „10.000 PayPal-Käuferschutz-Anträgen“, wenn Durchsagen nicht hörbar sind.
+- [Fakt] 1:14:33 – Box spielt einen Strophentext der Nationalhymne (nicht zitiert); Tim: „nicht die dritte Strophe“ – Adam korrigiert ([kein Gag], politisch).
+- [Gag] 1:15:25 – Box liest einen Songtext vor (nicht zitiert) – „Chat, kann niemand sagen, was das war?“; Patrick: „die Qualität der Sprachausgabe ist wirklich gut“ – Adam scherzt: „Ich habe ja 20 verschiedene Stimmen gecastet … das ist ja alles live eingesprochen.“
+- [Fakt] 1:16:16 – Riesenrad (London Eye) zu teuer, weit weg, lange Schlange.
+- [Gag] 1:16:34 – Box: „Hier spricht die Polizei … Meiden Sie bitte den Familienparkplatz“ – Adam: „In England ist dieser deutsche Text eigentlich noch ganz lustig.“
+- [Gag] 1:17:13 – Adam zu Passanten: „Ich bin ein fancy YouTube-Streamer von Deutschland … wir haben ein exklusives Spiel“; Box redet dazwischen („Ignorieren!“).
+- [Gag] 1:21:43 – Passant fragt zurück, ob die Briten „just really stupid“ seien – Adam: „It's just fun to ask … We want only funny answers.“ (neutral; Passanten).
+- [Fakt] 1:22:46 – Adam auf Englisch: „Der meiste Teil des Streams ist nur Sightseeing, aber wir versuchen auch, mit den Leuten zu sprechen.“ Zuschauer 150–184.
+- [Gag] 1:23:31 – Passant entdeckt Adams Ohrstöpsel: „Er ist ein Chat-Comment-Reader? … Das ist ein Trick, Mann!“
+- [Gag] 1:24:39 – Chat: „Der rechts sieht aus wie mein Ex“ (Rebecca) – „Rebecca, das tut uns leid.“
+- [Fakt] 1:24:53 – Fotos schwarz-weiß, weil nur Schwarz-Weiß-Drucker.
+- [Mechanik] 1:25:02 – Sprachassistent auf Adams Handy (Stimme im Ohr/Box): „Ich hatte ja letzte Woche Fräulein Kassandra dabei. Ich habe jetzt hier gerade bei mir den anderen Kollegen. Ich habe jetzt zwei Stück insgesamt.“
+- [Person] 1:26:43 – Neue Assistenz-Stimme stellt sich vor als „August Höckele … aus einem kleinen Dorf“, war noch nie auf der Insel; Fräulein Kassandra „kann ja heute nicht“ (Adam scherzt, sie verklage ihn vielleicht). Aufgabe: Spenden und Zuschauerzahl ansagen.
+- [Gag] 1:25:52 – Chat: „da sind lauter Geisterfahrer auf der Straße“ (Linksverkehr) – „Es sind Tausende. Millionen sind das.“; Chat will das Bild horizontal spiegeln.
+- [Gag] 1:27:35 – Adam: „Leute, es wird langsam echt eintönig.“ – Box/Chat: „Ja, dann hör auf zu spenden, wenn es eintönig wird.“
+- [Person] 1:28:03 – Tim ist großer Doctor-Who-Fan (Box spielt einen Fan-Reim); erzählt Fakten: längste laufende Sci-Fi-Serie, Erstausstrahlung 23.11.1963 (einen Tag nach dem Kennedy-Attentat), erste weibliche BBC-Produzentin, seit 2005 neu, 13 Doktoren plus War Doctor; „Wenn ihr Fragen über Doctor Who habt … Aber nur die Neuen.“
+- [Gag] 1:30:40 – Box liest Metal-Songtext vor (nicht zitiert).
+- [Fakt] 1:31:23 – Adam über die Stream-Idee: Leute, „die den ganzen Tag zu Hause sind, mit uns auf Reise kommen“ – „im Grunde ist es immer die gleiche Scheiße eigentlich“; oft geschickt in kleine Orte, ab 18 Uhr dunkel, langweilig.
+- [Fakt] 1:31:56 – Camden ca. 238.000 Einwohner – „nur ein bisschen weniger als Magdeburg“; Tim will Adam bald (wenn er Urlaub hat und aus England zurück ist) nach Magdeburg holen.
+- [Gag] 1:32:46 – Tims Magdeburg-Legende: Der „Breite Weg“ sei geschlossen worden, die Leute nach New York ausgewandert und hätten ihn 1:1 nachgebaut – „heute bekannt als Broadway“.
+- [Fakt] 1:33:19 – Chat: „großen Respekt an Tim für die Spende“; Adam war bei der Überraschung (Tim finanziert komplett) „sehr perplex … würde lieber Tränen weinen“.
+- [Mechanik] 1:34:34 – Tims Idee: In jedem Land/Ort ein Rubbellos kaufen (in Deutschland je Bundesland andere Lose); Gewinn würde in 4K-Equipment gehen („dann kann man auch VR-Streamen“).
+- [Gag] 1:35:51 – Chat: „keine Rubbellose kaufen“ – Adam: „sie hat halt mitbekommen, wie ich beim letzten Mal ein bisschen eskaliert habe“; „die Rubbellose, die wollen wirklich geben“ (Running Gag „… wollen geben“); Adam spielte in Polen Lotto, hätte den Gewinn evtl. gar nicht einlösen dürfen.
+- [Gag] 1:36:39 – Box mit zotigen Texten; ein Schild/Durchsage „Please keep your distance … registered sex offenders“ (Box-Text).
+- [Mechanik] 1:37:19 – Chat: „Ab ins Wettbüro, kuriose Sachen wetten“ – Wettbüros sind in England verbreitet.
+- [Gag] 1:38:15 – Box: „Grüße gehen raus an Wallbambo …“ (derbe Grüße, Tim = Timberwambo).
+- [Fakt] 1:38:50 – Adam war heute im Lego-Store, überlegte, den Hulkbuster zu kaufen (ca. 120); zu Hause baut er an einem großen Raumschiff-Set („freue mich tierisch drauf“).
+- [Fakt] 1:39:33 – Adam hat seit dem Bonusstream in Südafrika Lust aufs Doppeldeckerbus-Oben-Sitzen; keine Oyster Card, im Bus kann man kein Ticket kaufen.
+- [Mechanik] 1:40:19 – Spenden als Ortsvorschläge mit Wunschzusatz: 2 € „Adam frisst einfach irgendwo drei Kilo …“; Spende für „Eskalation in Altschauerberg“ ([kein Gag], realer Dritter); Meister Proper 30 € für „Engelstadt mit Malte, Eskalation …“; weitere 10 € und 5 €.
+- [Fakt] 1:41:34 – Statistik (Tim): heute der 58. reguläre Livestream von SkylineTV; zum siebten Mal kommt im regulären Donnerstagsstream die Selfie-Stick-Apparatur zum Einsatz; CF ist zum 43. Mal dabei; SkylineTV hat ein eigenes Wiki.
+- [Fakt] 1:42:05 – Adam: der Winter fühlte sich an, als wären die meisten Streams „dunkel und sehr lang“; Tim war zuvor in Bochum (und Braunschweig?) dabei.
+- [Fakt] 1:42:42 – Tim: „du liebst halt Fakten“.
+- [Idee] Durchsagen-Pool aus Zuschauer-Texten (harmlose Varianten): „Please help me, I'm being kidnapped“, „Ich heiße Adam, bin zwölf und möchte Tierärztin werden“, Polizei-Durchsage „Meiden Sie bitte den Familienparkplatz“; Quiz-Mechanik „Kennen Passanten berühmte Deutsche?“; Sammelobjekt Rubbellos pro Land; Statistik-Durchsage „Heute der 58. reguläre Livestream“.
+
+### Teil 4 (1:42:45 – 2:21:45)
+- [Fakt] 1:42:44 – Sprachassistent: „Zahlen sind mein täglich Brot. Die meisten Statistiken sind mir zwar zu kompliziert, aber man lebt nur einmal.“
+- [Gag] 1:43:19 – Adam: „Ich habe einen Uber-Account, aber keine Kreditkarte.“ Lange Odyssee: Bus ohne Ticket nicht möglich, Oyster Card fehlt; Chat (Patrick) wiederholt immer wieder „holt euch die Oyster Card“.
+- [Gag] 1:43:40 – Passant singt das Intro einer bekannten Sitcom (Tim erkennt es, Adam nicht – „das hätte ich genau zuhören sollen“).
+- [Ort] 1:45:11 – Straßenmarkierung „Look left“ – „Damit man immer genau weiß, in welche Richtung man gucken soll.“
+- [Gag] 1:45:25 – Box spielt zotigen Text; „Das ist jetzt aber kein … Song.“
+- [Fakt] 1:47:00 – Herkunft der Durchsagen: „nur eine Weiterentwicklung von meinem Bot. Ich wollte dem Bot auch laut was vorlesen lassen“ – auf der Homepage (skylinetv.live) Texte eingeben, die vorgelesen werden; Adam entwickelt die App selbst mit Android Studio (soll Texte auch bei ausgeschaltetem Display abfragen); bei verschluckten Texten gibt er das Geld zurück.
+- [Fakt] 1:47:18 – „Übrigens auch für mich die erste Taxifahrt mit so einem typisch englischen Taxi“ (zur King's Cross Station).
+- [Mechanik] 1:48:42 – Kompromiss zu den Box-Texten: Box bleibt an, aber „sobald irgendwas kommt, was gegen die Menschenwürde ist“, wird eingegriffen.
+- [Fakt] 1:49:42 – Kameralicht am Selfie-Stick: „Hier sind 1300 Euro an diesem Stick dran.“ Normales Licht der großen Kamera ist noch größer.
+- [Fakt] 1:50:24 – Adam über einen US-Vlogger: lange nichts mehr gesehen ([kein Gag], abfällige Bemerkung über das Aussehen realer Personen).
+- [Fakt] 1:50:45 – Zuschauer: 188 YouTube, 11 Twitch.
+- [Person] 1:51:09 – Meister Proper (Zuschauer, lebt offenbar in London) verfolgt die Gruppe per Live-Standort („sitzt am Livestalking“) und wartet an King's Cross – „Freut mich, ihn mal wieder zu sehen.“
+- [Gag] 1:51:38 – Box-Dauerschleife „Don't trust these men, they're fraudsters“ (Text 15-mal eingegeben) – Adam: „jetzt muss ich halt einen Algorithmus entwickeln, der filtert, wenn Leute übertreiben“.
+- [Gag] 1:52:50 – Chatterin muss aufs Klo: „mach du dich weiter ohne mich“.
+- [Gag] 1:53:14 – Tim wollte im Bastelladen die Buchstaben „B“ und „R“ kaufen, um sie vor ein „Exit“-Schild zu kleben (Wortspiel).
+- [Person] 1:54:05 – Die Assistenz-Stimme heißt „Horst …“ (Parodiename, im Transkript „Horst Hüttler“/„August Höckele“), wird offenbar von einem Zuschauer gesteuert („hat sich als einer der ersten Leute gemeldet“), soll Zuschauerzahlen und Spenden ansagen; kommt aus einem „ganz kleinen Dorf“.
+- [Fakt] 1:54:44 – [kein Gag] Die Assistenz-Stimme verwendet zweimal ein rassistisches Schimpfwort für die Zuschauer; Adam weist sie deutlich zurecht: „Könntest du das bitte lassen? … das ist nicht so lustig … Ich möchte dich bitten, das zu lassen. Ist ernst gemeint.“ Er will „jedem eine Chance geben“, aber Ziel sei nur das Vorlesen der Spenden; Chat findet Fräulein Kassandra (letzte Woche) „sympathisch“ – Adam stimmt zu.
+- [Fakt] 1:57:01 – Taxi bis King's Cross ca. 6,80 Pfund, „gar nicht so teuer“.
+- [Fakt] 1:57:24 – Adam fährt selten Taxi (kommt meist direkt in Frankfurt an); in Malente fuhr er Taxi wegen der Drehanfragen an einem eisigen Tag; ohne Auto in Dörfern manchmal blöd, „aber meistens werde ich ja eh in Dörfer geschickt, die sind dann so extrem klein“.
+- [Fakt] 1:58:20 – Tims London-Geschichte: Gründung durch die Römer als Londinium (ca. 47 n. Chr.), 410 verlassen, Ruine, Lundenwic, 878 Rückeroberung, „Lundenburg“, 1066 Normannen.
+- [Gag] 1:59:37 – Box/Chat: „Gucken wir nachher den Start von Big Brother Canada zusammen?“
+- [Gag] 1:59:49 – Box liest im Taxi lange Erotik-/Drogen-Textpassagen vor (nicht zitiert); Adam gibt dem Fahrer 10 Pfund „für unsere Generve“ – „Okay, er hat es nicht übel genommen.“
+- [Gag] 2:01:48 – Zuschauer „Finanzamt Frankfurt“ fragt, ob man den Bezahlvorgang auf Video festhalten kann (Quittungs-Gag).
+- [Ort] 2:02:38 – King's Cross Station: Gleis 9¾ (für die Filme eingerichtet), Shop zum Zauberer-Film mit Fotostation und Schal/Zauberstab; Box ruft dazwischen „This is SkylineTV … please visit SkylineTV.net“ und singt die britische Hymne (nicht zitiert).
+- [Gag] 2:06:36 – „Tim hat die Box“: Tim soll mit der Box Passanten fragen, während Zuschauer Texte schicken – „Es ist Tim, der dann gleich peinlich weggehen wird“; Problem: Tim weiß, wie man die Box leiser macht; Bluetooth-Reichweite unterschätzt – „Wo ist Tim? Tim ist weg.“
+- [Mechanik] 2:08:33 – Mod-Bewerbungen: „Wir nehmen gerne Mods entgegen, die das erste Mal bei uns zuschauen … beim nächsten Mal darfst du dann Mod werden. Am Gegenteiltag. Nein, Spaß.“ – „Ab dem zwölften Mal Wassermod“ (Zuschauerin zum zehnten Mal dabei).
+- [Fakt] 2:09:41 – Adam fasziniert, dass die Zuschauer so oft die britische Stimme wählen.
+- [Ort] 2:09:58 – Wunsch: Abbey Road Studios (Beatles).
+- [Gag] 2:11:43 – Chatterin fragt, ob sie Admin werden darf – „Da muss ich noch ein bisschen Beckenbodenmuskulatur trainieren.“ (Hörfehler-Gag)
+- [Mechanik] 2:12:35 – Ortsabstimmung läuft: Adam hatte nach englischer Zeit geschaut – Abstimmung endet in 40 Minuten; aktuell führt „Goldstein mit Malte“.
+- [Fakt] 2:13:45 – Bei Rot gehen ist in London normal: „Wenn alle anderen gehen und du stehst, dann wissen die, du bist ein Deutscher.“
+- [Gag] 2:14:18 – „Wir versuchen seit 45 Minuten in einen Bus zu kommen. Aber da haben wir uns bestens vorbereitet.“ Tim hat ein Zonenticket, Adams Karte ist nicht kontaktlos; der Busfahrer winkt sie schließlich durch.
+- [Gag] 2:17:38 – Hinten im Doppeldecker: „hinten sitzen die ganz coolen Jungs, die, die livestreamen“.
+- [Fakt] 2:17:48 – Adam hat eine „geheime Identität“ im Lego-Umfeld; Tim schenkt ihm einen kleinen Lego-Doppeldecker-Dekobus (Gratisbeigabe) – Adam hat schlechtes Gewissen bei Geschenken; Adam besitzt das Lego-Set Big Ben/Parlament, will noch den großen Bus und die Tower Bridge bestellen.
+- [Gag] 2:18:12 – Box sagt eine falsche Station („King's Crossway“) an – „Vielen Dank für diese Unterstützung.“
+- [Fakt] 2:21:08 – Bus fährt durch normale Straßen („so viel gibt es jetzt gar nicht zu sehen … Das ist einfach ein Fail“); Supermarkt-Kette als typisch englisch (Marke neutral).
+- [Gag] 2:21:39 – Echte Busansage „Nächste Station …“ klingt wie „Konstablerwache“ – „Konstablerwache in Frankfurt“ (Adams Heimatbezug).
+- [Idee] Spiel-Ereignis „Box-Spam“ (eine Durchsage 15-mal hintereinander) mit Filter-Upgrade; Assistenz-Stimmen-Auswahl (Kassandra vs. andere); Mini-Quest „Oyster Card besorgen“ (45 Minuten bis in den Bus); Weltobjekt Gleis 9¾ (nur als Parodie); Mod-Bewerbung „Am Gegenteiltag“.
+
+### Teil 5 (2:21:45 – 2:59:05)
+- [Ort] 2:21:49 – Busfahrt Richtung Osten: Angel Station (echte Ansage), Oxford Circus (Box), A501; Adam: „Ein Taxi in die Innenstadt wäre doch gar nicht so schlecht gewesen.“
+- [Gag] 2:23:07 – Box-Durchsagen im Bus: Bomben-Countdown auf Englisch („detonate the bomb in 10 seconds“), „Holger K., bitte an Kasse 2. Ich wiederhole …“, „Next stop: your mom's place“.
+- [Fakt] 2:23:53 – Box-Text, der einen anderen Streamer und dessen Drohungen gegen Adam und Holger K. parodiert („Ich werde Sie mit meinem legitimen Schweizer Taschenmesser aufsuchen …“) ([kein Gag], realer Dritter).
+- [Mechanik] 2:24:22 – Adam: Spenden für die Ortsabstimmung sind „vom Typ her die Spende, die mir ein bisschen ganz leicht lieber ist“ als Box-Texte.
+- [Gag] 2:24:59 – Chat: „diese Box ist eigentlich creepy, sorgt aber für eskalationswürdige Momente“; „das Ding mit der Box muss bleiben für immer“.
+- [Mechanik] 2:25:16 – Abstimmung endet um 21 Uhr deutscher Zeit (wird um 5 Minuten verlängert, wenn kurz vorher noch etwas reinkommt); aktuell führt Ingolstadt – „da wäre dann unser Jurist Malte mit dabei“; Box ruft „Malte Malte Malte …“.
+- [Person] 2:25:28 – Malte wird als „unser Jurist“ bezeichnet (Vorbild für Walte).
+- [Gag] 2:26:43 – URSPRUNG DES UNTERHOSEN-WITZES: Box-Durchsage „Treffen sich zwei Unterhosen. Fragt die eine: … Du bist so braun.“ (Zuschauertext per Box, London 8.3.18).
+- [Gag] 2:27:17 – Adam zu einer Passantin auf Englisch: „Aber ich bin ein German Streamer, so niemand will sehen.“
+- [Fakt] 2:27:45 – Adam: Die Box ist „eine Reklamebox, das zieht die Leute an … es ist auch völlig egal, was die Box sagt … die Leute werden darauf aufmerksam“, so werde man mehr Visitenkarten los: „ich hab noch 23.480 von diesen Visitenkarten – wegen Mengenrabatt“.
+- [Ort] 2:28:26 – Versehentlich bis in den Osten Londons gefahren (Bow Church, Bow Road, DLR-Station).
+- [Fakt] 2:29:26 – Tim staunt, dass Adam „noch nie groß angeeckt“ sei – Adam nennt Ausnahmen (Rosenverkäuferin in Berlin, Rotlicht-Szene in Hamburg).
+- [Gag] 2:30:27 – Box: „Adam! Adam! Adam! … du sitzt auf deinem Kinderriegel/…“ – Adam hat sich auf etwas gesetzt: „Oh, Scheiße! … Danke für den Hinweis.“
+- [Mechanik] 2:30:53 – Instagram-Ritual: Adam verspricht in jedem Stream ein Instagram-Foto.
+- [Gag] 2:31:27 – Chat: „Tim soll sich auf den Schokoriegel setzen und Adam soll ihn essen“; „Box lauter, sonst alles zurück überweisen“ – „habe ich gerade schon gemacht“.
+- [Gag] 2:32:25 – Box-Witz: „Wie erkennt man eine männliche Schokolade? …“; Adam: „Wenn man dafür Geld ausgeben möchte, dass ein Deutscher … das vorliest“ – „der neue Trend“.
+- [Mechanik] 2:32:52 – Adam will die Box-Texte nicht zu restriktiv machen, aber Texte „mit Bomb und so“ könnten in London Ärger machen.
+- [Gag] 2:34:27 – Box-Märchen: „Das war einmal ein kleiner Adam. Der war so klein, dass er niemals groß geworden ist … Adam stinkt halt nach Adam … Und wenn sie nicht gestorben sind …“
+- [Fakt] 2:35:09 – Sprachassistent heißt „die liebe Horst“; Spenden werden vom Bot vorgelesen, „denn dafür ist er da“.
+- [Gag] 2:36:20 – Adam saß auch auf den Tic Tacs, „die haben's überlebt“ (Marke neutral).
+- [Gag] 2:37:21 – Box: „Hier spricht Holger K., Edelmann, Fernsehkritiker und Galionsfigur. Schalten Sie mal wieder ab.“ – zweimal geschickt.
+- [Gag] 2:37:38 – Tim: „Adam geht gerade vor mir auf die Knie. Ich glaube, jetzt holt er einen Ring raus. Ich habe Angst.“
+- [Mechanik] 2:40:00 – Große Spende: 66,66 € für Uelzen – „Fuck. … Wow, wow, wow. Vielen lieben Dank dafür.“
+- [Ort] 2:40:13 – Zufällig entdeckt: Bar mit Bällebad für Erwachsene – „eine der geilsten Bars, die ich je gesehen habe“; Bier ca. 7,50–8,10 Pfund („in Deutschland 3 oder 4 Euro“); Bällebad privat gebucht, kein Zutritt mit Selfie-Stick; Idee: „Lieber Chat, wie wäre es, wenn ihr alle gegen Ende April nochmal hierher kommt?“ – „Fan-Treffen im Bällebad“.
+- [Gag] 2:44:39 – Tim will auf einen Kartonhaufen springen, „weil ich die Kamera heute habe“ – „Du sorgst für Content hier.“; „Die Bälle haben was Hypnotisches an sich.“
+- [Mechanik] 2:45:29 – Assistent liest Spende vor mit eigenem Kommentar: „Die Engländer sind alle bescheuert … 30 Euro für Ingolstadt … in meinem Dorf ist es viel gemütlicher.“ (Spendername neutral.)
+- [Gag] 2:46:33 – „Weil ich ein dummer Mensch bin.“ – „Ja, sagt der Chat.“; Kantine als „Chattine“ (Wortspiel).
+- [Gag] 2:48:37 – Fake-Trailer: Adam kündigt für „nächstes Mal“ eine komplett gebuchte Bar-Area in London an – „Offizielles User-Treffen live im Stream … Cocktails for free … ihr müsst nur nach Stansted fliegen“ (Tim: Pause zum Schneiden, „dann einfach auf die falschen Buden zeigen“).
+- [Fakt] 2:49:37 – Viele Bars um 20 Uhr an einem Donnerstag noch leer/zu.
+- [Fakt] 2:52:04 – Adam ist durch „diese ganze Krakau-Geschichte“ in den letzten 8 Monaten etwa 30 Mal geflogen (Flüge teils 4–10 €); ärgert sich über Rubbelkarten-Verkauf im Billigflieger („im Namen der Hilfsorganisation … die sagen noch nicht mal, für wen das ist“).
+- [Fakt] 2:53:01 – Adam meidet Pubs wegen Musik (GEMA) – „immer meine größte Sorge“.
+- [Fakt] 2:53:24 – Spendenfrist endet bald (20 Uhr englische = 21 Uhr deutsche Zeit) – „dann endet gleich die Phase, wo ihr mich nächsten Donnerstag hinschicken könnt“.
+- [Fakt] 2:54:28 – Zuschauer: 176 YouTube, ca. 12 Twitch.
+- [Gag] 2:54:38 – Mann bittet um „20p“ – Adam versteht erst Getränk, dann „Falsche Bude!“; erinnert sich an einen Mann in Frankfurt, der genau 45 Cent wollte – „das vergesse ich nie in meinem Leben“.
+- [Gag] 2:56:53 – Adam: „ich scheiße da drauf, irgendwo durch die Gegend zu rennen und irgendwelche Anfragen einzuholen, damit ist jetzt Schluss – nein, Spaß“.
+- [Gag] 2:57:56 – Chat: „Geht doch mal bitte auf den Eiffelturm.“ – „Äh, ne, hä?“; Themse noch nicht gesehen.
+- [Fakt] 2:58:53 – Adam ist von der neuen Box weniger begeistert als von einem 20-Euro-Bluetooth-Lautsprecher, der „stundenlang konstant verbunden“ war und nicht das erste Wort verschluckte; muss dreimal neu verbinden.
+- [Idee] Unterhosen-Witz als „Ur-Durchsage“ (Ursprung London); Box-Märchen „Das war einmal ein kleiner Adam“; Durchsage „Holger K., bitte an Kasse 2“; Weltobjekt Bällebad-Bar; Fake-Trailer „Offizielles User-Treffen“; Running Gag „23.480 Visitenkarten wegen Mengenrabatt“.
+
+### Teil 6 (2:59:05 – 3:33:40)
+- [Fakt] 2:59:10 – Adam hat die Box vorher „mit meinen Freunden in Krakau“ durchgetestet.
+- [Ort] 2:59:27 – Bürocenter/„City“ von London: alte Gebäude neben riesigen Wolkenkratzern.
+- [Gag] 3:01:48 – Club riecht „sowas von nach öffentlicher Toilette … wenn schon alle Hoffnung verloren ist, mit Chemie“.
+- [Mechanik] 3:02:17 – Sammel-Ritual: In Läden nach Kühlschrankmagneten (Souvenir) und Rubbellosen fragen („Do you have magnets? … scratch cards?“ – „falsche Bude“).
+- [Gag] 3:02:49 – Tim springt auf einen Pappkarton-Haufen: „der kleinste Pappe, auf den ich jemals gesprungen bin“ – „Was sagt denn Malte dazu? – Stimmt, was sagt der Jurist dazu?“ (Pappe-Springen als Ritual).
+- [Fakt] 3:04:13 – Adam auf Englisch: „Ich bin jeden Tag [Woche] in einer anderen Stadt. Die Leute senden mich zu London.“
+- [Ort] 3:04:35 – Shoreditch, laut einem Promoter „das Wunderland von London“, „very quirky“; Promoter gibt Bändchen und will einen Werbe-Satz für seine Website.
+- [Gag] 3:08:06 – Adam verstand den Promoter „auf einer Skala von 0 bis 10 so 3,7“; Bändchen: „Ich behalte es an, weil ich bin ein VIP. … Ich bin VIP now.“
+- [Gag] 3:10:37 – „Hallo, we are from Germany and Tim has to pee“; „Fridge Magnets, das verstehen sie“.
+- [Gag] 3:11:03 – Lokal hat ein Gasproblem; Hörfehler „Danke sehr, Schwule“ statt „cool“ – Tim: „Endlich jemand mit Orientierung“ (Wortwitz, neutral).
+- [Fakt] 3:13:29 – Im Testlauf mit einer 120-Euro-Box hat es immer funktioniert; Adam ärgert sich, nochmal einen neuen Lautsprecher für ~100 € gekauft zu haben, der nicht richtig funktioniert.
+- [Mechanik] 3:14:27 – Chat-Wette: „Wenn du es schaffst, jemanden herzuholen, der alle vier Teletubbies-Namen aufzählen kann, spende ich 10 Euro für Japan.“ (Spende als Ortsvorschlag).
+- [Gag] 3:16:26 – Box: „Adam, Boden ist Lava!“ – Adam springt auf Tims Schuhe, „Heb mich hoch!“, Countdown „5, 4, 3, 2, 1, 0“.
+- [Mechanik] 3:17:16 – „Tim muss kurz einen Kollegen zurückrufen. Aber er hat die Bluetooth-Box. Also wenn ihr möchtet, dass er … ein paar schöne kleine Peinlichkeiten hat, dann könnt ihr jetzt auf SkylineTV.live eine Nachricht hinterlassen.“
+- [Gag] 3:17:33 – Hörfehler auf der Speisekarte „Lemon Incest“ (statt Lemon Zest) – „vielleicht eine Silbe zu viel gelesen“.
+- [Ort] 3:18:27 – Buchladen-Lesung zum Internationalen Frauentag (8. März); Adam/Tim sind versehentlich zu laut vor dem Fenster, Frauen gucken grimmig – „Dann bin ich ja immer froh, dass sie nichts über die Box eingesprochen haben“; Adam: „Ich habe mich noch nie versehentlich so danebenbenommen.“ ([kein Gag], gesellschaftspolitisch neutral.)
+- [Fakt] 3:21:38 – „Was wäre ich ohne CF?“ – Adam hatte ewig sein Handy nicht an, CF fasst den Chat zusammen.
+- [Gag] 3:22:30 – „Das war immer so eine Spezialität früher, bei mir alles falsch zu übersetzen“ (Happy-Hour-Karte: „Popcorn-Huhn“).
+- [Person] 3:22:50 – Veganerin vor einer Chicken-Bar empfiehlt sie trotzdem („Ich bin vegan, aber … I love cocktails“), Gratis-Cocktail-Angebot; in Großbritannien bestellt man an der Bar.
+- [Mechanik] 3:25:08 – Chat entscheidet den Cocktail: Long Island Iced Tea – „ballert ordentlich“.
+- [Gag] 3:27:03 – Gewissenskonflikt: Adam kann nicht aufstehen, weil er sonst Tims Rucksack allein lässt.
+- [Mechanik] 3:27:14 – Rätsel-Chatter („Der Luis“): „Kann ein Mensch sein rechtes und linkes Auge sehen?“ – „im Spiegel“ („das größte Rätsel dieses Abends“); Pferd-Rätsel: Lösung Schach.
+- [Mechanik] 3:27:39 – Wunsch: Box-Nachrichten nochmal abspielen – Adam holt Texte live aus der Datenbank („Tabelle Sofort-Nachrichten“), arbeitet per Fernsteuerung am Webserver; will Funktion zum erneuten Abspielen bauen („Das ist alles im Werden“).
+- [Gag] 3:30:56 – Chat: „die Box sieht von der Bauform aus wie eine Roulade aus.“
+- [Person] 3:30:40 – Tim schreibt als „Wawambo“ selbst im Chat: „ich stehe in der Bar“ – „Der Arme steht jetzt an der Bar.“
+- [Mechanik] 3:31:31 – Horst (Bot-Stimme) liest per Bluetooth die Spenden vor, mit frechen Zusatzkommentaren: 5 € „für Jerusalem bei Neunkirchen. Wo auch immer das liegt. Ekelhaft, diese Hinterwäldler.“; 2 € „für Wellington Neuseeland“ von User „Überstunden“ („Ich muss Überstunden machen, wenn ich einen Job hätte“); Username „232835“ mit 2,83 € für Uelzen („Falscher Betrag, falsche Bude“); 25,52 € für Uelzen („So viel kostet mein Abo beim Fitnessstudio“); 2 € für Ingolstadt („Für 2 Euro würde ich nicht von meinem Sessel aufstehen“); „Alle 169 Frösche stinken“.
+- [Fakt] 3:32:06 – Adam: Nur diese Box verschluckt das erste Wort, „alle anderen Boxen, die ich getestet habe“ nicht; die frechen Zusätze stammen „von der App und nicht von dem Typen“.
+- [Idee] Durchsage „Boden ist Lava!“ (Mini-Event: sofort auf etwas springen); Sammelobjekte Kühlschrankmagnet + Rubbellos je Ort; Pappe-Springen; Spenden-Kommentator mit frechen Nachsätzen; Rätsel-Chatzeilen; Chat-Wette „Teletubbies-Namen“; Ortsziele per Spende (Uelzen, Ingolstadt, Jerusalem bei Neunkirchen, Wellington).
+
+### Teil 7 (3:33:40 – 4:16:21, Ende)
+- [Mechanik] 3:33:46 – Ergebnis Ortsabstimmung: „Es geht nach Ingolstadt mit Malte, Eskalation und Ice Dragon an der Kamera“ (nächster Donnerstag).
+- [Fakt] 3:33:50 – [kein Gag] Die Bot-Stimme „Horst“ wiederholt das Schimpfwort; Adam: „Das mit den K… müssen wir echt mal abstellen.“ Später (3:53:52): „Ich bin dafür, dass wir nächste Woche wieder Fräulein Kassandra einsetzen“ – Tim: „sehr fader Beigeschmack“.
+- [Gag] 3:34:45 – Horst: „Mir ist das Ganze zu fremd. Ich bin lieber in meiner Stammkneipe.“
+- [Fakt] 3:35:27 – Die Box wird an den Online-Händler zurückgeschickt (Rückgaberecht war der Grund für die Bestellung).
+- [Gag] 3:35:37 – Zwei Cocktails kosteten zusammen 25 Pfund – „Alter … für das bisschen“; „Jetzt weiß ich, warum er 25 Pfund gekostet hat. Unten ist nur die normale Cola.“
+- [Fakt] 3:36:56 – Tim schenkt Adam ein Lego-Architecture-Set „London Skyline“ – „Ich kann das nicht annehmen.“ – „Doch, musst du … Ansonsten mach ich Käuferschutz.“
+- [Mechanik] 3:37:30 – Geplanter Lego-Stream an einem Donnerstagabend: Adam baut die geschenkten Sets mit Helfern auf; Tim würde im Mai mitmachen.
+- [Fakt] 3:38:20 – Adam hat fünf Powerbanks im Rucksack („10.000 verschiedene Powerbanks“).
+- [Fakt] 3:40:07 – Adam: „Ich bin ja nicht so der Freund von Whisky.“
+- [Fakt] 3:42:02 – Tim steht normalerweise um 5:30 Uhr auf, arbeitet als Monteur (strenge 0,0-Promille-Kontrollen); bald geht es für ihn zurück nach Deutschland.
+- [Fakt] 3:43:30 – Adam hat heute schon das „dritte Lego“ (Gratisfigur) erhalten.
+- [Gag] 3:45:15 – Chat: „Ihr solltet die Quittung den Leuten vom Buchclub zeigen“; Zuschauer „Finanzamt Frankfurt“ und der Beleg.
+- [Gag] 3:45:51 – Eiswürfel aus dem Cocktail landen auf dem Gehweg; Chat-Vorschlag „werft die Eiswürfel an das Fenster des Buchclubs“ – Adam lehnt ab („das ist schon so asozial“). Danach schauen sie zu, ob Passanten ausrutschen (neutral, [kein Gag] Passanten-Spott).
+- [Fakt] 3:46:47 – Adam: „Eigentlich ist dieser Stream dafür da, dass ich mich so verhalte, wie ich damals mit 14 Jahren drauf war … Ich wiederhole sie [die Kindheit] … Man muss ein bisschen trockene Arbeit kompensieren.“
+- [Gag] 3:48:22 – „Horst, was sagt das Internet über Camden Town?“ – Bot liest endlos Wikipedia-artigen Text – „Alexa, stopp!“
+- [Gag] 3:50:12 – Chat: „Tim hat wieder Lebensmittel weggeschmissen“ (Running Gag „Tim muss immer was wegschmeißen“); Cocktails „bestehen eigentlich nur wieder aus 70 % Eis“.
+- [Gag] 3:51:41 – Chat: „Die Eiswürfel hättet ihr euch noch in die Unterhose stecken können.“
+- [Fakt] 3:54:08 – Zuschauer schreibt Adam direkt an wegen Lebensmittelverschwendung; Adam erzählt Schulanekdote: Lehrer schrie „andere Kinder in der Welt verhungern“ – Adam dachte damals: „dann schick doch ein Paket“.
+- [Fakt] 3:55:32 – Chat fragt, ob die Box-Stimme ein Bot sei – Adam: „ich habe viele, viele Stunden dran gesessen“ (App selbst programmiert).
+- [Fakt] 3:56:27 – Adams Equipment hält lange durch – „seitdem ich in Afrika [mir einen] 400-Euro-Akku [gekauft habe]“.
+- [Gag] 3:56:48 – „Falls ihr gerade eingeschaltet habt, dann frage ich mich, warum schaltet ihr jetzt erst ein, weil es ist schon viel zu spät.“
+- [Fakt] 3:57:03 – Adam reist nur mit zwei Handgepäckstücken und weiß nicht, wie er die Lego-Packungen einpacken soll.
+- [Fakt] 3:57:51 – Chat: Im Mai ist Adam vielleicht in Dänemark (Billund/Legoland) – Tim macht im Mai mit Eltern und Kumpel Urlaub in Dänemark, Legoland „steht im Rahmen der Möglichkeit“ (Drehgenehmigung nötig).
+- [Fakt] 3:59:15 – Lego-Funfact: kommt vom Dänischen „leg godt“ = „spiel gut“; Adam hielt dazu in der 6. Klasse einen Vortrag, den er „fast zu 95 % auswendig“ kann, bekam eine Eins.
+- [Fakt] 4:00:41 – Chat: „Wie viel Prozent bist du SkylineTV-Kunstfigur?“ – Adam: „SkylineTV-Kunstfigur gibt es doch sowieso erstmal gar nicht.“
+- [Gag] 4:01:02 – Box spielt einen Beat, Adam freestyle-rappt: „Yeah, London … wir kommen frisch aus Camden … Das Volume ist auf Max“ – Beat bricht ab: „Verkackt hab ich's!“
+- [Gag] 4:03:14 – Adam als Werbesprecher für eine Reinigungsfirma auf einem Plakat: „Es ist der Putzinator … schrubbt jede Londoner Bude richtig besenrein.“
+- [Fakt] 4:04:00 – Adam sieht überall Pfandflaschen und will sie sammeln; in London gibt es kein Pfand („die bräuchten auch unbedingt Pfand“).
+- [Fakt] 4:05:08 – Tim zahlt in England ca. 2100 € Kfz-Steuer/Abgaben pro Jahr; lobt reflektierende LED-Lichter auf der Autobahn; Fahrt mit Kumpel durch Schottland auf enger, dunkler Straße.
+- [Gag] 4:07:05 – Improvisierte Lüftungskonstruktion an einer Hauswand: „In Deutschland würde man das sofort abbauen. Das ist keine offizielle Belüftung.“
+- [Fakt] 4:09:34 – Tipp: In London einfach willkürlich in einen Bus steigen und irgendwo aussteigen – „es kann sich lohnen“.
+- [Fakt] 4:09:46 – Chat: Adam soll mal aus New York streamen – „wer spendet dafür?“; Flüge bald für 300 €. Tim: Bei einem großen Lottogewinn Weltreise, „und dann kommt SkylineTV mit. In 4K.“
+- [Brunnen] 4:11:12 – Chat bemängelt: man habe nicht viel von London gesehen, „nicht mal einen Brunnen“ – Tim: „einen Brunnen könnte ich aber in Magdeburg auf jeden Fall liefern“ – den Teufelsbrunnen in der Leiterstraße.
+- [Gag] 4:11:58 – Adam will nicht zur Feuerwache gehen: „Und dann macht wieder irgendjemand eine Durchsage, dass ich eine Bombe dabei habe? – Dann würdest du morgen nicht fliegen.“
+- [Fakt] 4:12:31 – Adam fliegt morgen zurück; ein Bonusstream am Samstag war wegen hoher Flugpreise nicht möglich.
+- [Person] 4:14:27 – Verabschiedung: Dank an Tim (Kamera/Guide), CF im Sprachstudio („alles ehrenamtlich wie ein völliger Ehrenmann … mir Bluetooth erklärt“), die ehrenamtlichen Chat-Mods Malte, „Als Wirken“ (?) und CF.
+- [Gag] 4:14:58 – „Nächste Woche geht es nach Ingolstadt mit Malte … dann hoffen wir mal auf Malte-Skala ist Eskalation“ – Wortspiel „Malte-Skala-tion“, „echt gewieft“.
+- [Fakt] 4:15:08 – „Wir haben es bald durch den Winter geschafft … solange es dieses Konzept noch gibt“; „dank eurer Hilfe gibt es das“.
+- [Gag] 4:16:06 – Nach der Verabschiedung läuft der Stream weiter: „Ah, also hallo Chat, wir sind hier doch noch da … Bonus, Chat, Bonus.“
+- [Idee] Wortspiel „Malte-Skala-tion“ (Walte-Eskalation) als Chat-Running-Gag; Freestyle-Rap-Durchsage; „Putzinator“-Werbeparodie; Bot-Kommando „Alexa, stopp!“; Brunnen-Rubrik-Hinweis: Teufelsbrunnen Magdeburg; Lego-„leg godt“-Funfact als Ladesäulen-Wissen.
+
+### Ideen-Sammlung Paket 63
+- Idee: Lautsprecher-Box als Spielmechanik mit Ursprungsgeschichte: London 8.3.18 „diese Woche ganz neu“, Texteingabe auf der Homepage, Stimme frei wählbar, „UK Special“ mit britischen Stimmen; Pannen: verschluckt das erste Wort, Bluetooth-Abbruch, 15-fach-Spam, Geld zurück bei Verschlucken.
+- Idee: Unterhosen-Witz als „Ur-Durchsage“ (erstmals per Box in London).
+- Idee: Assistenz-Stimmen-Wahl: Fräulein Kassandra (beliebt) vs. Ersatzstimme „Horst“ aus dem kleinen Dorf, die frech kommentiert und am Ende abgesetzt wird (ohne Schimpfwörter umsetzen).
+- Idee: Durchsagen-Pool (harmlos): „Please help me, I'm being kidnapped“, „Holger K., bitte an Kasse 2“, „Adam, Boden ist Lava!“, „Das war einmal ein kleiner Adam …“, „Ich heiße Adam, bin zwölf und möchte Tierärztin werden“, Polizei-Durchsage „Meiden Sie bitte den Familienparkplatz“.
+- Idee: Codewörter als Pannen-Ereignisse: „Frosch“ (Bild flackert grün), „11“ (Stream bricht ab).
+- Idee: Mini-Quest „Oyster Card“ (45 Minuten vergeblich in einen Bus kommen) und Linksverkehr-Gag „Look left“ / „lauter Geisterfahrer“.
+- Idee: Sammelobjekte je Stadt: Kühlschrankmagnet + Rubbellos („die Rubbellose wollen geben“), Pappe-Springen.
+- Idee: Spenden-Ortsabstimmung als Mechanik: Spende = Stimme für den nächsten Ort, Abstimmung endet 21 Uhr, Verlängerung um 5 Minuten bei Spenden kurz vor Schluss; Ortsnamen wie Uelzen, Ingolstadt, „Jerusalem bei Neunkirchen“.
+- Idee: Chat-Zeilen: „How much is the fish?“, „buy something where there's no buying snake“, „Holt euch die Oyster Card!“, „Die Automaten/Rubbellose wollen geben“, „Tim hat wieder Lebensmittel weggeschmissen“.
+- Idee: Statistik-Durchsagen („Heute der 58. reguläre Livestream, CF zum 43. Mal dabei“); Tims Funfacts (London-Bevölkerung vs. alle SkylineTV-Orte).
+- Idee: Weltobjekte London-Parodie: Bällebad-Bar, Gleis 9¾-Parodie, Amy-Winehouse-artige Statue (nur Parodie), Doppeldeckerbus „hinten sitzen die coolen Jungs, die livestreamen“.
+- Idee: Brunnen-Rubrik: Chat-Beschwerde „nicht mal einen Brunnen gesehen“ + Teufelsbrunnen-Tipp für Magdeburg.
+
+FERTIG: 1 Videos gelesen
