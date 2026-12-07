@@ -1,6 +1,9 @@
 // Das Autoradio (der Eigentümer, 27.11.2026: „Ja, bau bitte die Möglichkeit ein, diesen Sender zu hören“ – JAM FM,
 // ein Sender, bei dem Adam war; „Wenn man den Radio umschaltet, sollte Bayern 1 kommen“; „Standardmäßig sollte das
-// Radio aus sein“). Taste R (oder der Knopf in der Pause) schaltet weiter: aus → JAM FM → Bayern 1 → aus.
+// Radio aus sein“). Taste R (oder der Knopf in der Pause) schaltet weiter: aus → JAM FM → Bayern 1 → Bananensaft Boost → aus.
+// Bananensaft Boost (der Eigentümer, 07.12.2026: sein eigenes Lied über Adam und SkylineTV LIVE, „Nachdem das MP3 fertig
+// abgespielt wurde, soll sich der Radio auch ausschalten“) ist kein Webradio, sondern ein Lied aus docs/audio/: Es läuft
+// jedes Mal von vorn, im Hintergrund hält es an und spielt danach weiter, und am Ende schaltet sich das Radio aus.
 //
 // Die Sender kommen als Webradio aus dem Netz (ein <audio>-Element, nicht über Web Audio: so braucht der Strom keine
 // Freigabe für fremde Seiten). Klappt eine Adresse nicht, versucht es die nächste; klappt keine, zeigt das Radio
@@ -24,6 +27,13 @@ export const RADIO = {
       name: 'Bayern 1',
       urls: ['https://dispatcher.rndfnk.com/br/br1/obb/mp3/mid', 'https://dispatcher.rndfnk.com/br/br1/obb/mp3/high', 'https://dispatcher.rndfnk.com/br/br1/obb/mp3/low'],
     },
+    {
+      // song: ein Lied (liegt neben index.html, Adresse relativ), kein Live-Strom
+      id: 'bananensaft',
+      name: 'Bananensaft Boost',
+      urls: ['audio/bananensaft-boost.mp3'],
+      song: true,
+    },
   ],
   // (gain aus den Einstellungen: Radio-Lautstärke mal Lautstärke; mit 0,5 und 0,8 sind es 0,28 – der Eigentümer fand 0,55
   // „ein wenig laut“ und wollte einen Regler)
@@ -46,6 +56,7 @@ export class Radio {
     this.onChange = null; // (radio) => void: Sender oder Empfang hat sich geändert
     this.attempt = 0; // Nummer des Versuchs (play): Fehler eines älteren Versuchs zählen nicht
     this.failedAt = -1;
+    this.ended = false; // true: das Lied ist zu Ende gespielt und hat das Radio ausgeschaltet (bis zum nächsten Umschalten)
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -69,6 +80,7 @@ export class Radio {
   /** Einen Sender wählen (-1: aus). */
   tune(index) {
     this.index = index;
+    this.ended = false;
     this.url = 0;
     this.since = 0;
     if (index < 0) {
@@ -82,7 +94,12 @@ export class Radio {
   hold(on) {
     if (this.index < 0 || !this.el) return;
     if (on) this.el.pause?.();
-    else if (this.status !== 'kein Empfang') this.play();
+    else if (this.status === 'kein Empfang') return;
+    // ein Lied spielt dort weiter, wo es angehalten hat; ein Live-Strom steigt neu ein
+    else if (this.station.song && this.el.src) {
+      const p = this.el.play?.();
+      if (p && p.catch) p.catch(() => {});
+    } else this.play();
   }
 
   /** Aus (auch beim Verlassen der Seite). */
@@ -96,9 +113,17 @@ export class Radio {
     if (!this.el) {
       this.el = this.make();
       this.el.preload = 'none';
+      this.el.loop = false;
       // (für einen Live-Strom: nichts zwischenspeichern, was nicht gebraucht wird)
       // (ein Fehler kommt oft doppelt: als Ereignis und als abgelehntes play(); er zählt einmal je Versuch)
       this.el.addEventListener?.('error', () => this.failed(this.attempt));
+      // ein Lied ist zu Ende: Das Radio schaltet sich aus (ein Live-Strom endet nie, bricht er ab, meldet er error)
+      this.el.addEventListener?.('ended', () => {
+        if (!this.station?.song) return;
+        this.tune(-1);
+        this.ended = true;
+        this.onChange?.(this);
+      });
       this.el.addEventListener?.('playing', () => {
         if (this.status !== 'an' && this.index >= 0) {
           this.status = 'an';
