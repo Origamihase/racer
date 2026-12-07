@@ -404,7 +404,10 @@ for (const p of places) {
   ok(plan.fountains.slice(1).every((f) => Math.abs(f.u - isl.u) >= 40 && !f.special), `${where}: zweiter Brunnen neben dem Zielbrunnen`);
   const lay = plan.layout;
   ok(lay.goal && near(lay.goal.x, isl.x) && near(lay.goal.z, -isl.u) && lay.squares[lay.goal.square].kind === 'island' && lay.squares[lay.goal.square].fountain === 0, `${where}: Lageplan zeigt nicht auf die Insel`);
-  ok(lay.name === p.name && lay.signs.length === 0 && plan.texts.length === 0, `${where}: Name oder Schilder`);
+  // Ortstafeln stellt der Schilderplan (signplan.js); Texte im Plan hat nur die SkylineTV-LIVE-Stadt (Straßenschilder
+  // nach Zuschauern, die Tafel der entführten Figur)
+  const tafeln = plan.texts.filter((t) => t.name === 'townSign' || t.name === 'townExit');
+  ok(lay.name === p.name && tafeln.length === 0 && (L.isModellstadt(p) || plan.texts.length === 0), `${where}: Name oder Schilder`);
   const nl = naviLayout(sec);
   ok(nl && nl.streets.length === 0 && near(nl.fountain.s, sec.s0 - lay.goal.z) && near(nl.fountain.x, lay.goal.x), `${where}: Stecknadel des Navis nicht im Zielbrunnen`);
   ok(nl && near(nl.square.s, nl.fountain.s) && near(nl.square.x, nl.fountain.x) && near(nl.square.x - nl.square.r, isl.kerb(isl.u)) && nl.square.r > isl.r, `${where}: Platz des Navis nicht um die Insel`);

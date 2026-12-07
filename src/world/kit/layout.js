@@ -10,13 +10,14 @@
 // und wird vom Planer und vom Node-Test (tools/citykit-test.mjs) gleichermaßen benutzt.
 
 import { weighted } from './steckbrief.js';
-import { sizeOf, regionOf, profileOf, MAIN, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, slotKind, ownKind, hashKey } from './ortsprofil.js';
+import { sizeOf, regionOf, profileOf, MAIN, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, slotKind, ownKind, hashKey, isModellstadt } from './ortsprofil.js';
+import { MODELL_BRUNNEN, MODELL_PLAETZE, MODELL_ROWS, strassenNamen } from './modellstadt.js';
 import { riverSpan, riverHits, riverAt } from '../../map/rivers.js';
 import { passOf } from './brunnenpass.js';
-import { extraVariant } from './nebenbrunnen.js';
+import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 
 // Ortsprofil und Brunnenauswahl stehen in ortsprofil.js (darauf baut auch brunnenpass.js); hier weitergereicht
-export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, ownKind, hashKey };
+export { sizeOf, regionOf, profileOf, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, ownKind, hashKey, isModellstadt };
 
 export const STREET = {
   lane: 9.0, // eigene Spur
@@ -521,6 +522,8 @@ export function planTown(place, opts = {}) {
   const top = STREET.top;
   const plan = { place: { key: place.key, name: place.name ?? place.key, cc: place.cc }, size, region: regionOf(place), look: lookOf(place), len, items: [], fountains: [], squares: [], texts: [], goal: opts.goal ?? opts.island?.u ?? null, landmarks: [] };
   const look = LOOKS[plan.look] ?? LOOKS.default;
+  // die SkylineTV-LIVE-Stadt (modellstadt.js): Brunnenplätze auf beiden Seiten, Papphaufen, Straßen nach Zuschauern
+  const modell = isModellstadt(place);
   // Steckbrief des Orts (steckbrief.js): Bauweisen, Farben, Bäume, Laternen, Pflaster, Stadtfarben
   const prof = profileOf(place);
   plan.pave = prof.paveKey;
@@ -828,8 +831,12 @@ export function planTown(place, opts = {}) {
     plan.charge = { u: c.u, x: x0, kind: c.kind, park: aabb(park.fp), stele: c.stele || null };
   }
 
+  // --- 2m. Die SkylineTV-LIVE-Stadt: „ganz viele Brunnen“. Auf beiden Seiten ein Brunnenplatz nach dem anderen, jeder
+  // eine andere Art (modellstadt.js MODELL_BRUNNEN), dazwischen kurze Häuserzeilen; vorn auf jedem Platz ein Papphaufen
+  if (modell) planModellBrunnen();
+
   // --- 2. Weitere Brunnen in größeren Orten: auf eigenen kleinen Plätzen links ------------------------------------
-  const extras = special && size === 'gross' ? EXTRA.gross.slice(1) : EXTRA[size];
+  const extras = modell ? [] : special && size === 'gross' ? EXTRA.gross.slice(1) : EXTRA[size];
   // am Fluss liegt der erste 100 m vor dem Ufer; einer, der ins Band fiele, rückt hinter den Fluss
   const bandL = band[-1];
   let side2u = bandL ? Math.min(len * 0.25, bandL.u0 - 100) : len * 0.25;
@@ -860,6 +867,70 @@ export function planTown(place, opts = {}) {
     add(roomy ? pick(rnd, ['streetTree', 'streetTreeTall']) : 'flowerTub', sx(-1, td), top, -tu, rnd() * 6);
     if (people) add(pick(rnd, ['mann_stand', 'frau_stand', 'opa_stand']), sx(-1, lineD + 1), top, -(u2 + r + 1), Math.PI);
     side2u = u2 + w2 / 2 + 60 + rnd() * 60;
+  }
+
+  /**
+   * Die Brunnenplätze der SkylineTV-LIVE-Stadt (2m): beide Seiten zugleich, immer auf der, die gerade weiter hinten
+   * ist, damit sich rechts und links abwechseln. Jeder Platz bekommt den nächsten Brunnen der Liste (erst die Arten,
+   * dann die Spielarten der Nebenbrunnen), wo ein Platz nicht hinpasst (Hauptplatz, Ladepark, Fluss), rückt er dahinter.
+   */
+  function planModellBrunnen() {
+    const P = MODELL_PLAETZE;
+    const mr = rng(hashKey('Brunnenplätze ' + (place.key ?? place.name)));
+    const looks = prof.looks.map(([l]) => l);
+    const list = MODELL_BRUNNEN.filter((k) => k !== mainKind).map((k) => ({ kind: k, def: k }));
+    for (const [kind, vs] of Object.entries(EXTRA_VARIANTS)) {
+      vs.forEach((v, i) => {
+        if (!v.only || v.only.some((l) => looks.includes(l))) list.push({ kind, def: variantName(kind, i) });
+      });
+    }
+    const at = { 1: P.first + 12, [-1]: P.first };
+    let next = 0;
+    let n = 0;
+    const open = { 1: true, [-1]: true };
+    while ((open[1] || open[-1]) && next < list.length) {
+      const side = !open[1] ? -1 : !open[-1] ? 1 : at[1] <= at[-1] ? 1 : -1;
+      const { kind, def } = list[next];
+      const info = infoOf(def);
+      const r = info.r ?? Math.max(info.w, info.d) / 2;
+      const w2 = Math.ceil((2 * r + 6) / 8) * 8;
+      const d2 = Math.ceil((2 * r + 4) / 8) * 8;
+      const u0 = at[side];
+      const u1 = u0 + w2;
+      if (u1 > len - P.end) {
+        open[side] = false;
+        continue;
+      }
+      // im Weg: ein Platz, der Ladepark, das Band des Flusses (busy), mit etwas Luft
+      const hit = busy.find((b) => b.side === side && u1 + P.margin > b.u0 && u0 - P.margin < b.u1);
+      if (hit) {
+        at[side] = hit.u1 + P.margin;
+        continue;
+      }
+      next++;
+      const u2 = u0 + w2 / 2;
+      const sq2 = { kind: 'extra', side, u0, u1, d0: lineD, d1: lineD + d2 };
+      plan.squares.push(sq2);
+      busy.push({ side, u0, u1 });
+      for (let u = u0 + 4; u < u1; u += 8) for (let d = lineD + 4; d < sq2.d1; d += 8) add(plazaKind, sx(side, d), 0, -u, 0);
+      placeFountain(kind, side, lineD + d2 / 2, u2, 0, kind === def ? {} : { def });
+      // vom Wagen aus gesehen: zuerst die Ecke vorn, dann der Brunnen. Hinten eine Laterne und eine Bank, in der hinteren
+      // Ecke nach dem Brunnen ein Baum, vorn an der ersten Ecke ein Papphaufen
+      add(lamp, sx(side, lineD + d2 / 2 + r + 1.3), top, -(u2 - r * 0.5), 0);
+      add('bench', sx(side, lineD + d2 - 1.0), top, -(u2 + r * 0.4), toRoad(side));
+      const td = lineD + d2 - 2.1;
+      const tu = u1 - 2.1;
+      const roomy = Math.max(Math.abs(td - (lineD + d2 / 2)), Math.abs(tu - u2)) >= r + 2.1;
+      add(roomy ? tree('streetTree') : 'flowerTub', sx(side, td), top, -tu, mr() * 6);
+      add('papphaufen', sx(side, lineD + 1.05), top, -(u0 + 2.2), toRoad(side) + (mr() - 0.5) * 0.5);
+      // der leere Sockel: vorn an der anderen Ecke, die Tafel zur Straße
+      if (++n === P.entfuehrt) {
+        plan.texts.push({ name: 'figurEntfuehrt', x: sx(side, lineD + 1.0), y: top, z: -(u1 - 1.3), ry: toRoad(side), text: 'Entführt' });
+        plan.entfuehrt = { side, u: u1 - 1.3 };
+      } else if (people) add(pick(mr, ['mann_stand', 'frau_stand', 'opa_stand', 'kind_cheer']), sx(side, lineD + 1), top, -(u2 + r + 1), toRoad(side));
+      at[side] = u1 + span(mr, P.gap);
+    }
+    plan.modell = { plaetze: n };
   }
 
   // --- 3. Wahrzeichen hinter der linken Zeile, je mit einer Lücke (Grünstreifen), durch die man es sieht -------------
@@ -940,12 +1011,13 @@ export function planTown(place, opts = {}) {
   // Hr sieht man ein Stück im seitlichen Abstand X erst ab 1,2 + (Hr − 1,2) · X / 11 m, also hält die Altstadt die
   // Türme frei
   const harbour = size !== 'dorf' && (HARBOUR.has(place.key) || HARBOUR.has(place.name));
-  const rows = harbour ? { ...ROWS[size], edge: [...ROWS[size].edge, 'speicher1', 'speicher2', 'speicher1'] } : ROWS[size];
+  const rows = modell ? MODELL_ROWS : harbour ? { ...ROWS[size], edge: [...ROWS[size].edge, 'speicher1', 'speicher2', 'speicher1'] } : ROWS[size];
   const once = new Set();
   const oldTown = (size === 'gross' || size === 'stadt') ? plan.landmarks.filter((l) => l.slot === 'skyline' && l.placed).map((l) => {
     const r = Math.min(infoOf(l.name).w, 160) / 2 + 70;
     return [l.u - r, l.u + r];
   }) : [];
+  const gaps = []; // Querstraßen { side, u: wo die Lücke beginnt }
   for (const side of [1, -1]) {
     let u = 18 + rnd() * 6;
     let sinceStreet = 0;
@@ -958,7 +1030,8 @@ export function planTown(place, opts = {}) {
       const name = reg(base);
       const info = infoOf(name);
       // Querstraße: alle 110–160 m eine Lücke von 10 m (nicht in Dörfern)
-      if (size !== 'dorf' && sinceStreet > 110 + rnd() * 50) {
+      if (size !== 'dorf' && sinceStreet > (modell ? MODELL_QUER : 110) + rnd() * 50) {
+        gaps.push({ side, u });
         u += 10;
         sinceStreet = 0;
         continue;
@@ -979,7 +1052,7 @@ export function planTown(place, opts = {}) {
 
   // Großstadt: eine Gruppe Glastürme um die Mitte, hinter den Häuserzeilen gestaffelt, als Skyline über den Dächern
   // (nicht, wo ein Wahrzeichen steht, und gar nicht neben einer ganzen Skyline wie in Frankfurt)
-  if (size === 'gross' && !marks.some((m) => m.slot === 'skyline' && infoOf(m.name).h > 150 && infoOf(m.name).w > 200)) {
+  if (size === 'gross' && !modell && !marks.some((m) => m.slot === 'skyline' && infoOf(m.name).h > 150 && infoOf(m.name).w > 200)) {
     const towers = ['glassTower1', 'glassTower2', 'glassTower3'];
     const n = 7;
     for (let k = 0; k < n; k++) {
@@ -1037,7 +1110,7 @@ export function planTown(place, opts = {}) {
           add(trees.length ? tree(alt) : 'flowerTub', sx(side, trees.length ? 2.05 : 1.2), top, -(u + 13), rnd() * 6.28);
         }
         // Kleinkram am Rand des Gehwegs (nah an der Hauswand stört er niemanden)
-        const small = ['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter'];
+        const small = modell ? MODELL_KLEIN : ['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter'];
         if (rnd() < 0.7) {
           const nm = small[k++ % small.length];
           const si = infoOf(nm);
@@ -1059,6 +1132,16 @@ export function planTown(place, opts = {}) {
       }
       u += 28 + rnd() * 4;
     }
+  }
+  // SkylineTV-LIVE-Stadt: an jeder Querstraße ein Straßenschild mit dem Namen eines Zuschauers (modellstadt.js
+  // strassenNamen), am Eck der Häuserzeile vor der Lücke, die Tafel quer zur Straße: Man liest sie beim Heranfahren
+  if (modell) {
+    gaps.sort((a, b) => a.u - b.u || b.side - a.side);
+    const names = strassenNamen(gaps.length);
+    gaps.forEach((gp, i) => {
+      plan.texts.push({ name: 'streetSign', x: sx(gp.side, lineD - 0.45), y: top, z: -(gp.u + 0.5), ry: 0, text: names[i] });
+    });
+    plan.modell.strassen = names;
   }
   // Ortsschild und Ortsende mit dem Namen, den auch das Navi zeigt (opts.signName vom Straßenbau, sonst gekürzt: bis zur
   // ersten Klammer, zum ersten Komma oder Gedankenstrich, höchstens 24 Zeichen)
@@ -1133,6 +1216,11 @@ export function planTown(place, opts = {}) {
   plan.layout = townLayout(plan, infoOf);
   return plan;
 }
+
+// SkylineTV-LIVE-Stadt: Querstraßen schon nach 40–90 m (sonst 110–160 m), denn jede trägt den Namen eines Zuschauers
+const MODELL_QUER = 40;
+// … und am Rand des Gehwegs liegen Papphaufen zwischen dem übrigen Kleinkram
+const MODELL_KLEIN = ['papphaufen', 'bin', 'bench', 'papphaufen', 'postBox', 'flowerTub', 'papphaufen', 'hydrant', 'bikeStand', 'adColumn'];
 
 // Was die Farben des Orts trägt (Häuser; Hochhäuser, Wahrzeichen und Glastürme behalten ihre), Reet bleibt Reet
 const PAINTED = new Set(['village', 'shop', 'town']);

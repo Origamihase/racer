@@ -1,0 +1,94 @@
+// Prüft die SkylineTV-LIVE-Stadt (src/world/kit/modellstadt.js), Adams erträumte Modellbahnstadt aus dem
+// Hamburg-Stream vom 29.03.2018: ein zusätzlicher Ort, der keinen anderen ersetzt oder verändert, mit ganz vielen
+// Brunnen, Papphaufen und Straßen nach Zuschauern, im Navi wie in der Welt. node tools/modellstadt-test.mjs
+import { readFileSync } from 'node:fs';
+import { installDom } from './lib/fakedom.mjs';
+
+installDom();
+const G = await import('../src/map/graph.js');
+const { W } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const L = await import('../src/world/kit/layout.js');
+const BP = await import('../src/world/kit/brunnenpass.js');
+const M = await import('../src/world/kit/modellstadt.js');
+const { MODELLSTADT, profileOf } = await import('../src/world/kit/ortsprofil.js');
+const { STAMM } = await import('../src/data.js');
+const { MEME_CHAT } = await import('../src/data-memes.js');
+const { EXTRA_VARIANTS } = await import('../src/world/kit/nebenbrunnen.js');
+
+let fails = 0;
+const ok = (c, msg) => {
+  if (!c) {
+    fails++;
+    console.log('FEHLER: ' + msg);
+  }
+};
+
+// --- Karte: der letzte Ort, an der Anschlussstelle Hamburg-Veddel hinter Hamburg ------------------------------------
+const p = G.places.find((q) => q.key === MODELLSTADT);
+ok(p && p.i === G.places.length - 1, 'die SkylineTV-LIVE-Stadt ist nicht der letzte Ort der Karte (alle anderen behalten ihre Nummer)');
+if (!p) process.exit(1);
+const nd = G.nodes[p.node];
+ok(nd.id === 'AS Hamburg-Veddel', `hängt an ${nd.id} statt an der Anschlussstelle Hamburg-Veddel`);
+// wer dort ohne Ziel abfährt, fährt wie bisher nach Hamburg (trip.js: der erste Ort des Knotens)
+ok(G.places[nd.places[0].place].key === 'Hamburg' && p.zubKm > nd.places[0].zubKm, 'Hamburg ist nicht mehr der erste Ort an der Ausfahrt Hamburg-Veddel');
+ok(p.cc === 'DE' && L.sizeOf(p.pop) === 'gross' && G.townLen(p.pop) === 1200, 'keine Großstadt mit 1,2 km Ortsdurchfahrt');
+// das Navi findet den Weg von überall dorthin, von wo es auch nach Hamburg findet
+const erreichbar = (i) => G.routeTo(i).cost.reduce((a, c) => a + (Number.isFinite(c) ? 1 : 0), 0);
+const hh = G.places.find((q) => q.key === 'Hamburg');
+ok(erreichbar(p.i) > 0 && erreichbar(p.i) === erreichbar(hh.i), 'im Navi nicht von überall erreichbar');
+
+// --- Brunnenpass: eigener Hauptbrunnen ohne Figur, kein anderer Ort hat dasselbe Paar ---------------------------------
+const pass = BP.passOf(p);
+ok(pass && pass.fig === null && pass.name === null, `Hauptbrunnen mit erfundener Figur: ${JSON.stringify(pass)}`);
+const same = [...BP.allPasses()].filter(([k, q]) => k !== p.key && q.kind === pass.kind && q.fig === pass.fig && q.stone === pass.stone);
+ok(same.length === 0, `derselbe Brunnen wie ${same.map(([k]) => k).join(', ')}`);
+ok(L.goalName(p) === `${L.fountainName(p)}, SkylineTV-LIVE-Stadt`, `Navi-Ziel „${L.goalName(p)}“`);
+ok(profileOf(p).own, 'kein eigener Steckbrief');
+
+// --- Der Plan: ganz viele Brunnen, Papphaufen, Straßen nach Zuschauern, die entführte Figur ---------------------------
+const city = createCityKit(W);
+const place = { key: p.key, name: p.name, lat: p.lat, lon: p.lon, cc: p.cc, n: p.n, pop: p.pop };
+for (const seed of [undefined, 3, 11]) {
+  const plan = city.planTown(place, { len: 1200, goal: 720, mainKind: L.goalKind(place), ...(seed === undefined ? {} : { seed }) });
+  const where = `Plan${seed === undefined ? '' : ' (Keim ' + seed + ')'}`;
+  const extra = plan.fountains.filter((f) => !f.goal);
+  ok(extra.length >= 40, `${where}: nur ${extra.length} Brunnen neben dem Hauptbrunnen`);
+  // jeder Platz ein anderer Brunnen (Art bzw. Spielart der Nebenbrunnen)
+  const defs = plan.items.filter((it) => it.fountain !== undefined).map((it) => it.name);
+  ok(new Set(defs).size === defs.length, `${where}: zwei Plätze mit demselben Brunnen`);
+  ok(extra.every((f) => !f.special), `${where}: Ursprung oder Endgegner in der Modellstadt`);
+  // auf jedem Brunnenplatz ein Papphaufen, und weitere am Gehweg
+  const piles = plan.items.filter((it) => it.name === 'papphaufen');
+  const onSquare = (it) => plan.squares.some((q) => q.kind === 'extra' && -it.z > q.u0 && -it.z < q.u1);
+  ok(piles.filter(onSquare).length >= extra.length - 2 && piles.length > extra.length, `${where}: zu wenig Papphaufen (${piles.length})`);
+  // Straßenschilder: die Stammgäste zuerst, kein Name zweimal
+  const signs = plan.texts.filter((t) => t.name === 'streetSign').map((t) => t.text);
+  ok(signs.length >= 12, `${where}: nur ${signs.length} Straßenschilder`);
+  ok(new Set(signs).size === signs.length, `${where}: ein Straßenname zweimal`);
+  ok(STAMM.slice(0, Math.min(12, signs.length)).every((s, i) => signs[i].startsWith(s.name + '-')), `${where}: Straßen nicht zuerst nach den Stammgästen benannt`);
+  ok(signs.every((s) => /^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß0-9]+-(Straße|Weg|Allee|Gasse|Ring|Damm)$/.test(s)), `${where}: Straßenname ${signs.find((s) => !/-(Straße|Weg|Allee|Gasse|Ring|Damm)$/.test(s))}`);
+  // ein Schild steht im Gehweg vor einer Querstraße, nicht in einem Haus
+  const houses = plan.items.filter((it) => ['village', 'shop', 'town', 'city'].includes(city.info(it.name).kind)).map((it) => L.aabb(it.fp));
+  for (const t of plan.texts.filter((q) => q.name === 'streetSign')) {
+    ok(houses.every(([x0, x1, z0, z1]) => t.x < x0 - 0.2 || t.x > x1 + 0.2 || t.z < z0 - 0.2 || t.z > z1 + 0.2), `${where}: Straßenschild ${t.text} steht in einem Haus`);
+  }
+  ok(plan.texts.filter((t) => t.name === 'figurEntfuehrt').length === 1, `${where}: der Sockel der entführten Figur fehlt`);
+  ok(!plan.items.some((it) => /^glassTower|^messe$|^deptStore$/.test(it.name)), `${where}: Glastürme, Messe oder Kaufhaus in der Modellbahnstadt`);
+  ok(plan.items.every((it) => it.name !== 'papphaufen' || city.info(it.name).h < 0.95), `${where}: Papphaufen zu hoch (verdeckt Brunnen)`);
+}
+// die Liste der Brunnen reicht für jeden Platz: Arten und Spielarten zusammen, ohne Sonderbrunnen
+const all = M.MODELL_BRUNNEN.length + Object.values(EXTRA_VARIANTS).reduce((a, v) => a + v.length, 0);
+const defs = new Set([...M.MODELL_BRUNNEN, ...Object.entries(EXTRA_VARIANTS).flatMap(([k, v]) => v.map((_, i) => (i ? `${k}~${i}` : k)))]);
+ok(all >= 50 && defs.size === all && !M.MODELL_BRUNNEN.includes('fountainOrigin') && !M.MODELL_BRUNNEN.includes('fountainBoss'), 'Brunnenliste');
+
+// --- Chat: Zeilen mit Quelle, nur wenn die Stadt Ziel ist oder der Wagen durch sie fährt -------------------------------
+const lines = MEME_CHAT.filter((l) => l.startsWith('[modellstadt]'));
+// das Stichwort gilt, wenn die Stadt Navi-Ziel ist oder der Wagen durch sie fährt (game/parts/ereignisse.js FACTS)
+const facts = readFileSync(new URL('../src/game/parts/ereignisse.js', import.meta.url), 'utf8');
+ok(lines.length >= 4 && facts.includes("modellstadt: (g) => hier(g, 'SkylineTV-LIVE-Stadt')"), 'Chat-Zeilen der Modellstadt fehlen');
+ok(lines.some((l) => l.includes('Papphaufen')) && lines.some((l) => l.includes('entführt')), 'Chat ohne Papphaufen oder „entführt“');
+
+console.log(`SkylineTV-LIVE-Stadt: Ort ${p.i} an ${nd.id} (${p.zubKm} km), Hauptbrunnen ${L.fountainName(p)}, ${M.strassenNamen(3).join(', ')} …`);
+console.log(fails ? `${fails} FEHLER` : 'alles in Ordnung');
+process.exit(fails ? 1 : 0);

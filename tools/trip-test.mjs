@@ -32,7 +32,7 @@ for (const n of G.nodes) ok(n.edges.length > 0, 'Knoten ohne Straße: ' + n.id);
 {
   ok(JSON.stringify(placeParks()) === JSON.stringify(PARKS), 'Ladeparks: dieselbe Regel liefert dieselbe Liste');
   ok(PARKS.length >= 380 && PARKS.length <= 480, 'Ladeparks: Anzahl ' + PARKS.length);
-  ok(G.places.length === 426 && PARKS.every((p) => !G.places.some((q) => q.name === p.name)), 'Ladeparks sind keine Orte');
+  ok(G.places.length === 427 && PARKS.every((p) => !G.places.some((q) => q.name === p.name)), 'Ladeparks sind keine Orte');
   ok(new Set(PARKS.map((p) => p.name)).size === PARKS.length && PARKS.every((p) => p.name.startsWith('Ladepark ')), 'Ladeparks: Namen eindeutig');
   const hb = PARKS.find((p) => p.name === 'Ladepark Hammersbach');
   ok(hb && G.nodeTitle(hb.node) === 'Ausfahrt Hammersbach' && G.roads[hb.road].label === 'A45', 'Ladepark Hammersbach an der A45 (Anker der Regel)');

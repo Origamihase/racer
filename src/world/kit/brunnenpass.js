@@ -13,7 +13,7 @@
 // meiden dieselbe Figur. Wo ein Ort einen berühmten Brunnen hat, steht der (REAL).
 import { places } from '../../map/graph.js';
 import { WALLS } from './steckbrief.js';
-import { profileOf, fountainChoices, sizeOf, hashKey, ownKind, SPECIAL } from './ortsprofil.js';
+import { profileOf, fountainChoices, sizeOf, hashKey, ownKind, SPECIAL, isModellstadt } from './ortsprofil.js';
 
 /** Steine (sRGB; sand = wie gebaut). Der Brunnen färbt seine Steinflächen danach um (fountains.js). */
 export const STONES = {
@@ -221,10 +221,16 @@ function formOf(key, kind) {
 // --- die Verteilung über alle Orte --------------------------------------------------------------------------------
 let TABLE = null;
 
+// Die SkylineTV-LIVE-Stadt (ortsprofil.js MODELLSTADT) kam am 07.12.2026 als zusätzlicher Ort dazu: Sie nimmt an der
+// Verteilung nicht teil (weder als Ort noch als Nachbar), damit kein Brunnen eines anderen Orts sich ändert; ihren
+// Hauptbrunnen wählt sie für sich (passOf → choose).
+const VERTEILT = () => places.filter((p) => !isModellstadt(p));
+
 function neighbours() {
   const near = new Map();
-  for (const p of places) {
-    const d = places.filter((q) => q !== p).map((q) => [q, Math.hypot(q.lat - p.lat, (q.lon - p.lon) * Math.cos((p.lat * Math.PI) / 180))]);
+  const all = VERTEILT();
+  for (const p of all) {
+    const d = all.filter((q) => q !== p).map((q) => [q, Math.hypot(q.lat - p.lat, (q.lon - p.lon) * Math.cos((p.lat * Math.PI) / 180))]);
     d.sort((a, b) => a[1] - b[1]);
     near.set(p.key, d.slice(0, 4).map(([q]) => q.key));
   }
@@ -240,8 +246,11 @@ function build() {
   const near = neighbours();
   // die echten Brunnen zuerst (ihr Paar aus Art, Figur und Stein ist vergeben), dann die großen Orte vor den kleinen
   const first = (p) => (REAL[p.key] ? 0 : 1);
-  const order = places.slice().sort((a, b) => first(a) - first(b) || (b.pop ?? 0) - (a.pop ?? 0) || (a.key < b.key ? -1 : 1));
+  const order = VERTEILT().sort((a, b) => first(a) - first(b) || (b.pop ?? 0) - (a.pop ?? 0) || (a.key < b.key ? -1 : 1));
   for (const p of order) table.set(p.key, choose(p, used, near, table));
+  // zuletzt die SkylineTV-LIVE-Stadt: Art und Stein für sich gewählt, ohne Figur (Adam hat keine genannt, und eine
+  // erfundene stünde im Album und in den Texten von BrunnenTV, brunnentexte.js)
+  for (const p of places) if (isModellstadt(p)) table.set(p.key, { ...choose(p), fig: null, name: null });
   return table;
 }
 

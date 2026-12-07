@@ -114,6 +114,7 @@ export const FACTS = {
   fulda: (g) => hier(g, 'Fulda'),
   bonn: (g) => hier(g, 'Bonn'),
   dortmund: (g) => hier(g, 'Dortmund'),
+  modellstadt: (g) => hier(g, 'SkylineTV-LIVE-Stadt'),
   koeln: (g) => hier(g, 'Köln'),
   konstanz: (g) => hier(g, 'Konstanz'),
   luebeck: (g) => hier(g, 'Lübeck'),

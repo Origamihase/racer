@@ -75,6 +75,16 @@ export const MAIN = {
 };
 
 export const SPECIAL = { Augsburg: 'fountainOrigin', 'Nürnberg': 'fountainBoss' };
+
+/**
+ * Die SkylineTV-LIVE-Stadt: Adams erträumte Modellbahnstadt aus dem Hamburg-Stream vom 29.03.2018 (Miniatur Wunderland,
+ * 4:38:55): „Ich würde so eine SkylineTV-LIVE-Stadt bauen mit ganz vielen Brunnen, Papphaufen, Straßen, die sind dann
+ * benannt nach den einzelnen Zuschauern.“ Ein zusätzlicher Ort der Karte (der Besitzer am 07.12.2026: „soll keine
+ * bestehende Stadt ersetzen, sondern zusätzlich eingebaut werden“); was ihn ausmacht, steht in modellstadt.js.
+ */
+export const MODELLSTADT = 'SkylineTV-LIVE-Stadt';
+/** Ist place die SkylineTV-LIVE-Stadt? */
+export const isModellstadt = (place) => !!place && (place.key ?? place.name) === MODELLSTADT;
 // Radius der Brunnen, die Hauptbrunnen eines Orts sein können (info.r aus fountains.js; tools/citykit-test.mjs prüft,
 // dass beide übereinstimmen): damit lässt sich die Insel eines Zielbrunnens ohne Grafik planen
 export const FOUNTAIN_R = {
