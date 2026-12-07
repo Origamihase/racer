@@ -356,7 +356,7 @@ export class EreignissePart {
       this.burst(CHAT.frog, 4, 1.5);
     }
 
-    // Aktion aus dem Live-Bereich: Kofferraum öffnen, hupen lassen oder ein Wunsch fürs Megafon
+    // Aktion aus dem Live-Bereich: Kofferraum öffnen, hupen lassen, Wololo oder ein Wunsch fürs Megafon
     // (Aktionen warten, bis die Szene vorbei ist: Der Megafon-Wunsch soll nicht in die Folge platzen)
     if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat) {
       T.trunk = rand(140, 220);
@@ -372,6 +372,10 @@ export class EreignissePart {
       } else if (a.id === 'hupe') {
         this.later(0.9, () => this.honk(true));
         this.later(1.4, () => this.chat('Bimmel hurra! 📯'));
+      } else if (a.id === 'wololo') {
+        // der Clip über die Effekte (Regler „Effekte“), danach bekehrt sich der Chat
+        this.later(0.9, () => this.audio.wololo());
+        this.later(2.4, () => this.burst(CHAT.wololo, 3, 2.5));
       } else {
         const text = pick(MEGAFON_WUENSCHE);
         this.voiceUntil = Math.max(this.voiceUntil, this.t + 3);

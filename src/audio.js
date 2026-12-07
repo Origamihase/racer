@@ -1,6 +1,6 @@
 // Alle Geräusche werden mit der Web-Audio-API erzeugt (keine Audiodateien):
 // E-Motor-Surren, Abrollgeräusch, Fahrtwind, Regen, Wischer-Motor, Blinker, Hupe,
-// Martinshorn, Spenden-Pling, OMI-Gong, Crash und kleine Jingles.
+// Martinshorn, Spenden-Pling, OMI-Gong, Crash und kleine Jingles. Einzige Ausnahme: der Wololo-Clip (WOLOLO).
 import { clamp } from './util.js';
 
 /**
@@ -17,8 +17,19 @@ export const RADAR_BEEP = { freq: [2637, 3136], dur: 0.075, gap: 0.085, every: 0
  */
 export const HORN = { freq: [410, 512], mix: [1, 0.85], detune: [-4, 3], attack: 0.012, release: 0.022, dur: 0.36, vol: 0.065, rasp: 0.2 };
 
+/**
+ * Wololo (Chat-Aktion, data.js AKTIONEN): der einzige Clip aus einer Datei, url relativ zu index.html. Er läuft über ein
+ * <audio>-Element (wie das Lied im Radio: so klingt er auch, wenn das Spiel per Doppelklick ohne Server läuft), mit
+ * level() mal vol – also unter den Reglern Gesamt und Effekte, ohne Geräusche stumm. dur: Länge in s; so lange sind
+ * Motor, Abrollen und Wind leiser (duck).
+ */
+export const WOLOLO = { url: 'audio/wololo.mp3', vol: 0.8, dur: 1.6, duck: 0.5 };
+
 export class Audio {
-  constructor() {
+  /** makeClip: baut das Abspielgerät für Wololo (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
+  constructor(makeClip = () => new window.Audio()) {
+    this.makeClip = makeClip;
+    this.wololoEl = null;
     this.ctx = null;
     this.enabled = true;
     this.volume = 0.8;
@@ -456,6 +467,32 @@ export class Audio {
 
   megafon() {
     this.tone(900, 0.4, 'square', 0.04, 0, 1300);
+  }
+
+  /** Wololo abspielen (von vorn, auch wenn er noch läuft). Gibt die Lautstärke zurück (0: stumm, nichts gespielt). */
+  wololo() {
+    const v = this.level() * WOLOLO.vol;
+    if (!(v > 0)) return 0;
+    if (!this.wololoEl) {
+      try {
+        this.wololoEl = this.makeClip();
+      } catch (e) {
+        return 0;
+      }
+      this.wololoEl.preload = 'auto';
+      this.wololoEl.src = WOLOLO.url;
+    }
+    const el = this.wololoEl;
+    try {
+      el.currentTime = 0;
+    } catch (e) {
+      /* noch nicht geladen: startet ohnehin von vorn */
+    }
+    el.volume = v;
+    const p = el.play?.();
+    if (p && p.catch) p.catch(() => {});
+    this.duckFor(WOLOLO.dur, WOLOLO.duck);
+    return v;
   }
 
   /** Der Brunnen antwortet im Interview (game/rubriken.js): Plätschern und ein paar Blasen, die aufsteigen. */
