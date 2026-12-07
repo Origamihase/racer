@@ -4,7 +4,8 @@
 // im zweiten Reiter, die Orte, deren Brunnen noch fehlt. Die große Karte zeigt dieselbe Sammlung als Abzeichen
 // (albumBadges, Ringe an Orten mit Folge). Daten: src/game/album.js, Bilder: src/save.js loadPictures. Im dritten Reiter
 // das Kaugummi-Heft: was Mini Adam an den Kaugummiautomaten gezogen hat (game/kaugummi.js, save.kaugummi).
-import { albumOf, albumCounts, missingPlaces, missingLine, episodeTitle, fmtStreamDate, placeOf, episodesByPlace } from '../game/album.js';
+import { cleanFanclub, FANCLUB } from '../game/spezialfolgen.js';
+import { albumOf, albumCounts, missingPlaces, missingLine, episodeTitle, fmtStreamDate, placeOf, episodesByPlace, suche } from '../game/album.js';
 import { BRUNNEN_DEBATTE, SCHOENNBRUN } from '../data.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { fountainCard } from './fountaincard.js';
@@ -57,6 +58,10 @@ export function renderAlbum(s, d) {
   chip('📺', folgen(c.episodes));
   chip('⛲', `${fmtNum(c.fountains)} von ${fmtNum(c.total)} Brunnen`);
   chip('🔎', missingLine(c.missing), 'miss');
+  // der 1. FC Brunnen-Fanclub (game/spezialfolgen.js), sobald es ihn gibt
+  const fc = cleanFanclub(d.save.fanclub);
+  if (fc.m > 0) chip(FANCLUB.icon, `${FANCLUB.name}: ${fc.m === 1 ? 'ein Mitglied' : fmtNum(fc.m) + ' Mitglieder'} · seit Folge ${fmtNum(fc.seit)}`, 'fanclub');
+  sucheBox(card, album, d.save);
   const tabs = el('div', 'seg album-tabs', card);
   for (const [k, label] of [['folgen', '📺 Folgen'], ['fehlen', '🔎 Fehlen noch'], ['kaugummi', '🍬 Kaugummi-Heft']]) {
     const b = button(tabs, label, 'albumtab', k === tab ? 'on' : 'off');
@@ -69,6 +74,34 @@ export function renderAlbum(s, d) {
   const menu = el('div', 'menu row', card);
   button(menu, '← Zurück', 'back', 'primary');
   if (tab === 'fehlen') button(menu, '🗺️ Auf der Karte', 'karte');
+}
+
+/** Wie eine Folge ihren Brunnen antraf (zustand.js), als Marke an ihrer Karte. */
+export const ZUSTAND_MARKE = { aus: '🔌 war aus', leer: '🕳️ war leer', gefroren: '🧊 zugefroren', kaputt: '🔧 kaputt', zaun: '🚧 mit Zaun' };
+
+/**
+ * Herrn Schönnbruns Suche (BrunnenTV, Nürnberg 2018: „Ich bin jahrelang gereist, hunderte Kilometer, hab viele
+ * Brunnen gesehen, viele waren aus, viele waren an. Ein paar waren kaputt, andere hatten einen Zaun.“): wie weit die
+ * Reise ging, wie die Brunnen waren und ob er den schönen Brunnen schon gefunden hat.
+ */
+export function sucheLines(album, save) {
+  const S = suche(album);
+  const km = Math.round((save && save.stats && save.stats.reiseKm) || 0);
+  const z = S.z;
+  const teile = [[z.an, 'an'], [z.aus, 'aus'], [z.leer, 'leer'], [z.kaputt, 'kaputt'], [z.zaun, 'mit Zaun'], [z.gefroren, 'zugefroren']].filter(([v]) => v > 0).map(([v, t]) => `${fmtNum(v)} ${t}`);
+  const weg = `${fmtNum(km)} km gereist, ${S.n === 1 ? 'einen Brunnen' : fmtNum(S.n) + ' Brunnen'} gesehen` + (teile.length ? `: ${teile.join(', ')}.` : '.');
+  const fund = S.fin
+    ? `Den schönen Brunnen hat er gefunden: am ${fmtStreamDate(S.fin.t)} in Nürnberg, Folge ${fmtNum(S.fin.n)}. Staffel 1 ist vorbei, jetzt läuft Staffel 2.`
+    : 'Den schönen Brunnen, der ihn verzaubert, sucht er noch.';
+  return { weg, fund, gefunden: !!S.fin };
+}
+
+function sucheBox(card, album, save) {
+  const L = sucheLines(album, save);
+  const box = el('section', 'album-suche' + (L.gefunden ? ' found' : ''), card);
+  el('h3', '', box, '🔎 Herrn Schönnbruns Suche');
+  el('p', '', box, L.weg);
+  el('p', 'album-suche-fund', box, (L.gefunden ? '🏆 ' : '💛 ') + L.fund);
 }
 
 /**
@@ -123,13 +156,15 @@ function episodeCard(grid, e, pic) {
   }
   const tx = el('div', 'ep-text', art);
   const top = el('div', 'ep-top', tx);
-  el('span', 'ep-n', top, `Folge ${fmtNum(e.n)}` + (e.w ? ' · unterwegs' : ''));
+  el('span', 'ep-n', top, `Folge ${fmtNum(e.n)}` + (e.w ? ' · unterwegs' : '') + (e.f ? ' · 🏆 Staffelfinale' : ''));
   const when = [fmtStreamDate(e.t), Number.isFinite(e.u) ? fmtClock(e.u) + ' Uhr' : ''].filter(Boolean).join(' · ');
   if (when) el('span', 'ep-when', top, when);
   el('div', name.length > 18 ? 'ep-place long' : 'ep-place', tx, name);
   const kind = el('div', 'ep-kind', tx, episodeTitle(e));
   // im Ausland schreibt der Chat „BrunnenTV international“
   if (p && p.cc !== 'DE') el('span', 'ep-intl', kind, '🌍 international');
+  // wie der Brunnen war (Herrn Schönnbruns Suche)
+  if (ZUSTAND_MARKE[e.z]) el('span', 'ep-intl', kind, ZUSTAND_MARKE[e.z]);
   const lines = e.d ? BRUNNEN_DEBATTE[e.d] : null;
   if (lines) {
     const chat = el('div', 'ep-chat', art);

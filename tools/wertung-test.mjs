@@ -1,0 +1,95 @@
+// Herr Schönnbruns Wertung (src/game/wertung.js) und die feste Eröffnung (src/game/eroeffnung.js): Die Maße in
+// src/game/brunnenmasse.js passen zu den gebauten Brunnen (tools/brunnen-messen.mjs --pruefen), jede Stufe der Skala
+// kommt vor, ein Regenbogen nur in der Sonne und nur, wo Wasser spritzt, Zustände deckeln die Wertung, das Finale
+// erzwingt den VIP-Brunnen, und jeder Satz passt in seinen Platz der Folge.
+import { execFileSync } from 'node:child_process';
+import { places } from '../src/map/graph.js';
+import { MASSE } from '../src/game/brunnenmasse.js';
+import { STUFEN, ZUSTAND, WERTUNG_CHAT, wertungFor, lichtAus, spritzPunkte, stufeZu, meter } from '../src/game/wertung.js';
+import { EROEFFNUNG, FRAGE, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
+import { TV } from '../src/world/xxl/brunnentv.js';
+import { VOICES } from '../src/data.js';
+import { estimateSpeech } from '../src/speech.js';
+import { mulberry32 } from '../src/util.js';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 25) console.error('FEHLER: ' + msg);
+  }
+};
+const SLACK = 1.35;
+const rate = VOICES.adam.rate;
+
+// 1. die Maße stimmen mit den gebauten Brunnen überein
+try {
+  execFileSync(process.execPath, ['tools/brunnen-messen.mjs', '--pruefen'], { stdio: 'pipe' });
+  ok(true, '');
+} catch (e) {
+  ok(false, 'brunnenmasse.js passt nicht mehr zu den Brunnen (node tools/brunnen-messen.mjs neu laufen lassen): ' + String(e.stdout || e.stderr).slice(0, 400));
+}
+ok(places.every((p) => MASSE[p.key ?? p.name]), 'ein Ort ohne Brunnenmaße');
+
+// 2. Sätze passen in die Folge: Eröffnung + zweiter Satz vor dem Ruf, Fazit vor NOMI
+const gruss = (TV.call - TV.line - 0.3) / SLACK;
+for (const e of EROEFFNUNG) for (const f of FRAGE) ok(estimateSpeech(e, rate) + estimateSpeech(f, rate) <= gruss, `Eröffnung + Frage zu lang: „${e} ${f}“`);
+ok(EROEFFNUNG.every((e) => /willkommen/i.test(e) && /BrunnenTV/.test(e)), 'jede Eröffnung heißt bei BrunnenTV willkommen');
+ok(ANTWORT_CHAT.every((l) => /Schöner Brunnen|ein schöner/i.test(l)), 'Chat-Antwort ohne „Schöner Brunnen“');
+const fazitRaum = (TV.nomi - TV.fazit - 0.3) / SLACK;
+for (const s of STUFEN) for (const l of s.fazit) ok(estimateSpeech(l, rate) <= fazitRaum, `Fazit zu lang: „${l}“`);
+for (const z of Object.values(ZUSTAND)) for (const l of z.fazit) ok(estimateSpeech(l, rate) <= fazitRaum, `Fazit (Zustand) zu lang: „${l}“`);
+ok(TV.call < TV.karte && TV.karte < TV.fazit && TV.fazit < TV.nomi && TV.nomi < TV.end, 'Ablauf der Folge: Ruf, Karte, Fazit, NOMI, Ende');
+for (const [k, l] of Object.entries(WERTUNG_CHAT)) ok(l.length >= 2, `Chat zur Wertung „${k}“ hat zu wenige Zeilen`);
+
+// 3. Skala: aufsteigend, jede Stufe kommt auf der Karte vor
+ok(STUFEN.every((s, i) => i === 0 || s.bis > STUFEN[i - 1].bis) && STUFEN.at(-1).bis === 10, 'Stufen nicht aufsteigend bis 10');
+ok(STUFEN[0].key === 'subtil' && STUFEN.find((s) => s.key === 'edel') && STUFEN.at(-1).key === 'vip', 'Skala reicht nicht von subtil über edel bis VIP');
+for (let g = 1; g <= 10; g++) ok(stufeZu(g).bis >= g, `Gesamt ${g} ohne Stufe`);
+ok(meter(44.5) === '44,5 m' && meter(2) === '2 m', 'Meterangabe mit Komma und festem Leerzeichen');
+ok(spritzPunkte(0) === 1 && spritzPunkte(30) === 10 && spritzPunkte(1) < spritzPunkte(4), 'Spritzpunkte');
+
+const SONNE = { level: 0, sky: 0 };
+const REGEN = { level: 0.6, sky: 1 };
+ok(lichtAus(SONNE).key === 'sonne' && lichtAus(REGEN).key === 'regen' && lichtAus({ level: 0, sky: 0.5 }).key === 'wolken', 'Licht aus dem Wetter');
+const zaehl = {};
+let bogenSonne = 0;
+for (const [i, p] of places.entries()) {
+  for (let k = 0; k < 4; k++) {
+    const R = mulberry32(i * 31 + k);
+    const w = wertungFor(p, { R, weather: SONNE });
+    zaehl[w.stufe.key] = (zaehl[w.stufe.key] || 0) + 1;
+    ok(w.gesamt >= 1 && w.gesamt <= 10 && w.gesamt <= w.stufe.bis, `${p.name}: Gesamt ${w.gesamt} passt nicht zur Stufe ${w.stufe.key}`);
+    ok(w.zeilen.every((z) => z.wert && !/undefined|NaN/.test(z.wert)), `${p.name}: leere Zeile`);
+    if (w.regenbogen) {
+      bogenSonne++;
+      ok(w.spritz >= 1.5, `${p.name}: Regenbogen ohne Sprühnebel`);
+    }
+    if (w.zeilen.some((z) => z.name === 'Gold')) ok(!!w.zeilen.length, '');
+    // 4. Regen und Wolken: kein Regenbogen
+    const r = wertungFor(p, { R: mulberry32(i * 31 + k), weather: REGEN, nachRegen: true });
+    ok(!r.regenbogen, `${p.name}: Regenbogen im Regen`);
+    ok(r.zeilen.find((z) => z.name === 'Licht').wert === 'Regen', `${p.name}: Licht im Regen`);
+  }
+}
+for (const s of STUFEN.slice(1)) ok(zaehl[s.key] > 0 || s.key === 'subtil', `Stufe ${s.key} kommt in der Sonne nie vor`);
+ok((zaehl.vip || 0) < places.length * 4 * 0.12, `VIP-Brunnen zu häufig: ${zaehl.vip}`);
+ok(bogenSonne > 0, 'in der Sonne nie ein Regenbogen');
+
+// 5. Zustände deckeln die Wertung, ausgeschaltete Brunnen spritzen nicht und haben keinen Regenbogen
+const hanau = places.find((p) => p.name === 'Hanau');
+for (const [k, z] of Object.entries(ZUSTAND)) {
+  const w = wertungFor(hanau, { R: mulberry32(5), weather: SONNE, zustand: k, bogen: true });
+  ok(w.gesamt <= z.deckel && w.titel === z.titel && w.zustand === k, `Zustand ${k}: Wertung nicht gedeckelt`);
+  if (!z.strahlen) ok(w.spritz === 0 && !w.regenbogen && w.zeilen[0].wert === 'kein Strahl', `Zustand ${k}: Brunnen spritzt trotzdem`);
+}
+
+// 6. das Finale erzwingt den wahrhaftigen VIP-Brunnen, auch im Regen
+const nbg = places.find((p) => p.name === 'Nürnberg');
+const vip = wertungFor(nbg, { R: mulberry32(1), weather: REGEN, force: 'vip' });
+ok(vip.stufe.key === 'vip' && vip.gesamt === 10 && vip.titel === 'Ein wahrhaftiger VIP-Brunnen', 'force vip');
+
+console.log(`wertung: ${checks - fails}/${checks} Prüfungen ok · Stufen in der Sonne: ${STUFEN.map((s) => `${s.key} ${zaehl[s.key] || 0}`).join(', ')} · Regenbögen ${bogenSonne}`);
+if (fails) process.exit(1);

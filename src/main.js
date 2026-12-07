@@ -2,6 +2,7 @@
 // Hauptprogramm: Renderer, Bildkomposition (Welt → Regentropfen/Effekte → Cockpit), Kameras
 // (Cockpit, Drohne, Szenen), Zustände und Menüs.
 // (zuerst: Der Fehlerkasten sieht so auch Fehler beim Aufbau der übrigen Module)
+import { FAR_LAYER } from './world/farshadow.js';
 import { reportError } from './ui/errorbox.js';
 import * as THREE from 'three';
 import { curveTable, curveAt, cloudSunAt } from './curve.js';
@@ -43,6 +44,8 @@ import { Game } from './game/game.js';
 import { Radio } from './radio.js';
 import { WAVE } from './game/wave.js';
 import { CHASSIS } from './game/chassis.js';
+import { Fahrbahn } from './game/fahrbahn.js';
+import { bridgesOf } from './world/xxl/bridges.js';
 import { Pickups } from './game/pickups.js';
 import { UI } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
@@ -164,6 +167,11 @@ const tesla = buildTesla();
 // Schaden außen: Dellen, Schrammen, Pflaster, Leuchten, Dampf (baut nur neu, wenn sich der Schaden ändert)
 const teslaDamage = new TeslaDamage(tesla.damageHooks);
 scene.add(tesla.root);
+// die Innenraumleuchte steht neben dem Wagen in der Szene (models/tesla.js: gleiche Zahl Lichter in jedem Durchgang)
+scene.add(tesla.cabinLight, tesla.cabinLight.target);
+// wie Sonne und Himmel auch auf der Ebene der weiten Schattenkarte: three.js übersetzt die Programme der feinen
+// Schattenkarte mit den Lichtern des Durchgangs davor (sky.js), und der ist oft der der weiten Karte
+tesla.cabinLight.layers.enable(FAR_LAYER);
 const cockpit = new Cockpit();
 // letzter Karosserie-Punkt vom Fahrerplatz aus: Haube springt vorn auf und zittert, Dampf, ab und zu ein Ruckeln
 const cabinDamage = new CabinDamage(cockpit, tesla.damageHooks);
@@ -225,6 +233,24 @@ cockpit.setMirrorTexture(mirrorRT.texture);
 facecam.setRearView(mirrorRT.texture);
 // … und durchs Seitenfenster, was links neben ihm ist: eine Kamera am Kopf des Fahrers schaut zum Fahrerfenster hinaus
 // (gefilmt nur mit der Facecam, auf „niedrig“ gar nicht: dann zieht dort die gemalte Landschaft vorbei)
+// Takt des ABS-Pulsierens am Gamepad (s bis zum nächsten)
+let absPulse = 0;
+// Fahrbahn unter den Rädern (game/fahrbahn.js): Fugen, Kanaldeckel, Brückenübergänge, rauer Standstreifen; die
+// Brückenenden je Abschnitt einmal gesammelt
+const fahrbahn = new Fahrbahn();
+const jointsOf = new WeakMap();
+function bridgeJoints(sec) {
+  if (!sec) return null;
+  let j = jointsOf.get(sec);
+  if (!j) {
+    j = [];
+    for (const b of bridgesOf(sec)) j.push(b.c0, b.c1);
+    jointsOf.set(sec, j);
+  }
+  return j;
+}
+// Takt des Zitterns an der Haftgrenze am Gamepad
+let gripPulse = 0;
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
 const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
@@ -346,6 +372,8 @@ const uiFacade = {
   nomi: (t, d) => ui.nomi(t, d),
   naviDurchsage: (t, d) => ui.naviDurchsage(t, d),
   studio: (t, d) => ui.studio(t, d),
+  // „Keine Gebote mehr“ (studio.announce): groß wie die Navi-Durchsage
+  studioDurchsage: (t, d) => ui.studioDurchsage(t, d),
   money: (a, l) => ui.money(a, l),
   durchsage: (l, t, d, b) => ui.durchsage(l, t, d, b),
   megafon: (t, d, b, l) => ui.megafon(t, d, b, l),
@@ -358,6 +386,7 @@ const uiFacade = {
   photo: (kmh, clock, limit) => requestPhoto({ kmh, clock, limit }),
   brunnenTV: (n, name, rubrik) => ui.brunnenTV(n, name, rubrik),
   brunnenAntwort: (t, d, l) => ui.brunnenAntwort(t, d, l),
+  wertung: (w, t) => ui.wertung(w, t),
 };
 
 // Das Spiel bietet auf echte Orte und braucht dafür die Fahrt der Welt (jedes Gebot setzt ihr Ziel), den Halt am
@@ -365,6 +394,9 @@ const uiFacade = {
 // Haltepunkt zum Stehen kam) sowie Brunnenplatz und Ort für die BrunnenTV-Szene
 const gameWorld = {
   trip: () => xxl.trip, stopping: () => !!xxl.arrival.pending, release: () => xxl.arrival.reset(), square: (sec) => xxl.square(sec), town: (sec) => xxl.town(sec),
+  // Herrn Schönnbruns Suche (game/zustand.js): Zustand des Hauptbrunnens einer Durchfahrt, Keim und Jahreszeit des Streams
+  zustand: (sec) => xxl.zustandOf(sec),
+  setZustand: (cfg) => (xxl.zustandCfg = cfg),
   // BrunnenTV unterwegs: der Wagen bleibt stehen, wo er steht, bis release()
   hold: (sec) => (xxl.arrival.held = { s: xxl.trip.s + 0.3, sec, place: sec.place, park: -1 }),
   // Laden ohne Plan: der Ladeplatz neben dem Wagen (Tempo v) und Taste L dort (plan.js Arrival.chargeSpot, charge)
@@ -607,6 +639,7 @@ function startRun() {
   fxState.fade = 1;
   cockpit.shake = 0;
   chassis.reset();
+  fahrbahn.reset();
   // jede Fahrt beginnt mit der Startszene im Ladepark des Startorts (ohne Ladepark gleich am Steuer)
   Object.assign(chargeRun, { hello: false, said: false, waveT: -1, greetT: Infinity });
   chargeRun.id++;
@@ -1015,6 +1048,9 @@ function step(dt, { render = true } = {}) {
         lane: input.lane,
         throttle: input.throttle,
         brake: input.brake,
+        // Pedale von Tasten, Knöpfen oder Touch bauen sich beim Halten auf (Player PEDAL), Trigger wirken direkt
+        gasKey: input.gasKey,
+        brakeKey: input.brakeKey,
         // nur diese Steuerung (die eigenen Eingaben des Spielers) darf den Rückwärtsgang einlegen
         reverse: true,
         horn: input.take('horn'),
@@ -1050,7 +1086,31 @@ function step(dt, { render = true } = {}) {
         jolt.hit(e.side < 0 ? 'left' : 'right', e.hard ? 0.5 : 0.3);
         input.rumble(e.hard ? 0.6 : 0.3, e.hard ? 140 : 80);
       }
-      chassis.update(dt, p.latAcc, p.firm);
+      // ABS bei Vollbremsung: feines Pulsieren im Pedal – am Gamepad und Handy, im Bild ein leichtes Zittern
+      absPulse -= dt;
+      if (p.abs > 0) {
+        cockpit.shake = Math.max(cockpit.shake, 0.05 * p.abs);
+        if (absPulse <= 0) {
+          absPulse = 0.14;
+          input.rumble(0.3 * p.abs, 70);
+        }
+      }
+      // Fahrbahn: jede Fuge zweimal (Vorder-, dann Hinterachse) – Karosserie, Ton und Gamepad; dazu die Rauheit des Belags
+      const sec = xxl.trip ? xxl.trip.section : null;
+      for (const b of fahrbahn.update({ s: p.s, v: p.speed, kind: sec ? sec.kind : 'ab', shoulder: p.onShoulder, joints: bridgeJoints(sec) })) {
+        chassis.bump(b.power, b.axle);
+        audio.thump(b.power);
+        if (b.power > 0.12) input.rumble(0.1 + 0.5 * b.power, 40 + 40 * b.power);
+      }
+      chassis.rough = fahrbahn.rough;
+      // Haftgrenze: Das Lenkrad zittert, am Gamepad ein feines Pulsieren, bevor der Wagen schiebt
+      chassis.grip = p.squeal;
+      gripPulse -= dt;
+      if (p.squeal > 0.25 && gripPulse <= 0) {
+        gripPulse = 0.12;
+        input.rumble(0.15 + 0.35 * p.squeal, 60);
+      }
+      chassis.update(dt, p.latAcc, p.firm, p.lonAcc);
       updateCarMatrix();
       updateLookAhead(dt, p);
       jolt.update(dt);
@@ -1078,7 +1138,7 @@ function step(dt, { render = true } = {}) {
       traffic.update(dt, simT, p, { difficulty: 0.2, leftOpen: false, rain: game.weather.level });
       // Sammelsachen bleiben an ihrem Platz auf der Straße (eingesammelt wird nichts mehr)
       pickups.update(dt, simT, p, camera, false);
-      chassis.update(dt, p.latAcc, p.firm);
+      chassis.update(dt, p.latAcc, p.firm, p.lonAcc);
       updateCarMatrix();
       placeDrone(dt, 'orbit');
       adamLook = Math.sin(stateT * 0.5) * 0.8;
@@ -1204,7 +1264,7 @@ function step(dt, { render = true } = {}) {
       ui.setTurn(turnIns);
     }
     cockpit.update({
-      dt, t: simT, steer: p.wheel, latAcc: p.latAccSm, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
+      dt, t: simT, steer: p.wheel, latAcc: p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
       sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
       screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || stopRun.rev), visible: cockpitOn,
     });
@@ -1217,6 +1277,8 @@ function step(dt, { render = true } = {}) {
     speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
     squeal: state === 'drive' ? p.squeal : 0, rattle: state === 'drive' ? (3 * p.hits) / p.maxHits : 0,
+    abs: state === 'drive' ? p.abs : 0,
+    rough: state === 'drive' ? fahrbahn.rough : 0,
   });
 
   // Effekte

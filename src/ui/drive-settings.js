@@ -10,11 +10,12 @@ export function driveDefaults(touch = IS_TOUCH) {
     steerSens: 1, // Lenkempfindlichkeit 0 … 1 (1 = wie gemessen und abgestimmt)
     laneAssist: 'sanft', // Spurhalteassistent: an | sanft | aus
     curveAssist: 'sanft', // Kurvenhilfe: aus | sanft | stark
+    regen: 'standard', // Rekuperation beim Gas-Loslassen: standard | niedrig (game/player.js REGEN)
     tipLane: false, // Spurwechsel per Tipp
     cruise: !!touch, // Tempomat: auf Handy und Tablet an
     touchMode: 'wischen', // Touch-Bedienung: wischen | tasten
     vibration: true,
-    tempoFeel: true, // Tempo-Gefühl: ab 150 km/h weitet sich der Blick im Cockpit (main.js TEMPO_FOV)
+    tempoFeel: true, // Tempo-Gefühl: ab 80 km/h weitet sich der Blick im Cockpit (main/kameras.js TEMPO_FOV)
   };
 }
 
@@ -25,6 +26,7 @@ export function driveSettings(settings = {}, touch = IS_TOUCH) {
     steerSens: (v) => typeof v === 'number' && v >= 0 && v <= 1,
     laneAssist: (v) => ['an', 'sanft', 'aus'].includes(v),
     curveAssist: (v) => ['aus', 'sanft', 'stark'].includes(v),
+    regen: (v) => ['standard', 'niedrig'].includes(v),
     tipLane: (v) => typeof v === 'boolean',
     cruise: (v) => typeof v === 'boolean',
     touchMode: (v) => ['wischen', 'tasten'].includes(v),
@@ -37,7 +39,7 @@ export function driveSettings(settings = {}, touch = IS_TOUCH) {
 
 /** Optionen für Player.configure(). */
 export function playerOptions(ds) {
-  return { tip: ds.tipLane, laneAssist: ds.laneAssist, curveAssist: ds.curveAssist, sens: ds.steerSens, cruise: ds.cruise };
+  return { tip: ds.tipLane, laneAssist: ds.laneAssist, curveAssist: ds.curveAssist, sens: ds.steerSens, cruise: ds.cruise, regen: ds.regen };
 }
 
 const el = (tag, cls, parent, text) => {
@@ -94,6 +96,8 @@ export function renderDriveSettings(list, ds, setting, button) {
     'An: Lässt du los, rückt er dich nach einer kurzen Pause in die Spurmitte. Sanft: Du bleibst, wo du hingetippt hast – nur nah an der Linie hilft er. Er zieht nie gegen deine Hand.');
   choice('curveAssist', 'Kurvenhilfe', [['aus', 'Aus'], ['sanft', 'Sanft'], ['stark', 'Stark']],
     'Aus: Du lenkst jede Kurve selbst. Sanft: Der Wagen fährt einen Teil mit, du korrigierst. Stark: entspannt, er folgt fast von allein.');
+  choice('regen', 'Rekuperation', [['standard', 'Standard'], ['niedrig', 'Niedrig']],
+    'Wie im echten Tesla: Gehst du vom Strom, bremst der Motor und lädt den Akku ein klein wenig nach. Niedrig: Er rollt freier aus.');
   toggle('tipLane', 'Spurwechsel per Tipp', 'Kurz tippen wechselt genau eine Spur, Halten lenkt frei. Aus: Tippen ist eine kleine Korrektur.');
   toggle('cruise', 'Tempomat', 'Hält dein Tempo. Strom macht schneller, Bremse langsamer – die Bremse gewinnt immer.');
   if (IS_TOUCH) {
@@ -101,5 +105,5 @@ export function renderDriveSettings(list, ds, setting, button) {
       'Wischen: Daumen links aufsetzen und zur Seite ziehen, kurz wischen wechselt die Spur. Tasten: zwei Lenkknöpfe.');
   }
   toggle('vibration', 'Vibration', 'Ein kurzes Rütteln bei Remplern, an der Leitplanke und nach einem haarscharfen Manöver (Handy und Gamepad).');
-  toggle('tempoFeel', 'Tempo-Gefühl', 'Ab 150 km/h weitet sich der Blick im Cockpit ein wenig. Aus: Der Blick bleibt immer gleich.');
+  toggle('tempoFeel', 'Tempo-Gefühl', 'Ab 80 km/h weitet sich der Blick im Cockpit nach und nach ein wenig. Aus: Der Blick bleibt immer gleich.');
 }

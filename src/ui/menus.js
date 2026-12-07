@@ -2,7 +2,7 @@
 // Einstellungen, „Über das Spiel“ und die große Karte (src/ui/mapscreen.js). Alles per Maus, Tastatur (Pfeile + Enter + Esc) und Gamepad.
 import { SAMMLUNG_TEXT } from '../data-sammlung.js';
 import { drawSammel } from './sammlung-bild.js';
-import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK } from '../data.js';
+import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, SPIELSTAND_GESICHERT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK } from '../data.js';
 import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
 import { renderDriveSettings, driveSettings } from './drive-settings.js';
@@ -10,6 +10,7 @@ import { MapScreen, visitLine } from './mapscreen.js';
 import { renderAlbum } from './album.js';
 import { drawRouteMap } from './routemap.js';
 import { fountainCard } from './fountaincard.js';
+import { saveRescued } from '../save.js';
 import { places } from '../map/graph.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
 import { drawQuote } from './quotechart.js';
@@ -378,7 +379,10 @@ export class Menus {
     const sn = d.streamNote;
     if (sn) el('p', 'refund-note', card, STREAM_GEBUCHT(fmtOdo(sn.distance / 1000).replace(/ /g, '\u00a0'), fmtCent(Math.abs(sn.money)), sn.money < 0));
     // mit einem Hinweis wird die Karte höher: Der Tastenhinweis am unteren Rand macht ihr Platz (style.css)
-    s.classList.toggle('has-note', !!(d.megafonNote || sn));
+    // der gespeicherte Spielstand war unlesbar: Er ist gesichert, das Spiel beginnt neu (save.js, Audit 4, Befund 7)
+    const kaputt = saveRescued();
+    if (kaputt) el('p', 'refund-note', card, SPIELSTAND_GESICHERT);
+    s.classList.toggle('has-note', !!(d.megafonNote || sn || kaputt));
     el('div', 'title-hint', s, 'Enter: Losfahren · Pfeiltasten oder WASD: fahren · Esc: Pause' + (canFullscreen() ? ' · F: Vollbild' : ''));
     // Vollbild: oben rechts in der Ecke (die Liste darunter bleibt kurz); ein iPhone kann es nur vom Home-Bildschirm
     if (canFullscreen()) button(s, fullscreenLabel(), 'vollbild', 'fs-btn fs-corner');
@@ -858,7 +862,7 @@ export class Menus {
     const p = (t) => el('p', '', card, t);
     p(`„${GAME_NAME}“ ist ein liebevolles, nicht-kommerzielles Fan-Spiel rund um SkylineTV LIVE. Mini Adam – der Plüsch-Adam mit Kappe, Bart und LIVE-Shirt – fährt den schwarzen Tesla Model 3 Long Range AWD mit 75-kWh-Akku vom Supercharger in Erlensee (und jeden weiteren Stream von einem anderen Ort) über echte Autobahnen, Landstraßen und Ortsdurchfahrten, während der Chat das Navi fernsteuert.`);
     p('Jedes Navi-Ziel ist der Hauptbrunnen eines echten Orts, und jedes Gebot legt mindestens einen Zehner drauf. Steht Mini Adam am Brunnen, bevor wieder jemand überbietet, kurbelt er das Fenster herunter und macht mit dem Megafon BrunnenTV aus dem Auto – jede Folge kommt ins Album. Geladen wird in den Ladeparks an den Ausfahrten.');
-    p('Fast alle Witze stammen aus dem SkylineTV LIVE Wiki: die freigeschaltete linke Spur, das Navi-Bieten, BrunnenTV mit Herrn Schönnbrun, Elsa, die Polizei Gifhorn, Meister Pünktlich (kommt gleich), Walte, die Farbe der Bank, Rahmen aus dem Live-Bereich, Sprachdurchsagen von Fräulein Kassandra und Brüll-William, das Sprachstudio in Mini Adams Ohr, Bananensaft statt Koriander, „You had 5 Jobs“ und die erlogenen Berufsbezeichnungen im Abspann.');
+    p('Fast alle Witze stammen aus dem SkylineTV LIVE Wiki, den Videos des Kanals und dem Podcast: die freigeschaltete linke Spur, das Navi-Bieten, BrunnenTV mit Herrn Schönnbrun, Elsa, die Polizei Gifhorn, Meister Pünktlich (kommt gleich), Walte, die Farbe der Bank, Rahmen aus dem Live-Bereich, Sprachdurchsagen von Fräulein Kassandra und Brüll-William, das Sprachstudio in Mini Adams Ohr, Bananensaft statt Koriander, „You had 5 Jobs“ und die erlogenen Berufsbezeichnungen im Abspann.');
     p('Geld gibt es wie im echten Stream nur vom Publikum: Spenden, Ortsspenden, Abos, VIPs und Navi-Gebote. Wie der Chat gerade gelaunt ist, steht nirgends – das Sprachstudio sagt es Mini Adam ins Ohr.');
     p('OMI ist der Boardcomputer auf dem Armaturenbrett. Alle Grafiken, Geräusche und Stimmen entstehen direkt im Browser – ohne Bilder- oder Tondateien.');
     const ext = (parent, text, href) => {

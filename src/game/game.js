@@ -31,6 +31,8 @@ import { SpurWetterPart } from './parts/spur-wetter.js';
 import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
 import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, untag } from './parts/stream.js';
+import { SpezialPart } from './parts/spezial.js';
+import { isWinter } from './zustand.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
@@ -147,9 +149,14 @@ export class Game {
     this.queue = [];
     this.clock = 18 * 60;
     // Reise: Beginn des Streams (Datum im BrunnenTV-Album) und seine Route für den Abspann (routelog.js)
-    this.streamT = Date.now();
-    this.gags.reset(this.streamT);
-    this.memes.reset(this.streamT);
+    // (die Uhr: im Spiel die echte; Prüfstände geben eine feste mit, ctx.uhr – Audit 4, Befund 3)
+    this.streamT = this.uhr ? this.uhr() : Date.now();
+    // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfelt alles je Stream neu)
+    this.gags.reset(this.stammSeed ?? this.streamT);
+    // Herrn Schönnbruns Suche (zustand.js): In welchem Zustand die Brunnen heute sind, würfelt die Welt je Durchfahrt
+    // mit dem Keim des Streams; zugefroren sind sie nur im Winter
+    this.world.setZustand?.({ salt: ((this.stammSeed ?? this.streamT) ^ 0x2b7e) >>> 0, winter: isWinter(this.streamT) });
+    this.memes.reset(this.stammSeed ?? this.streamT);
     this.raidT = -1e9; // wann König Knolli zuletzt raidete (FACTS.raid)
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
@@ -360,6 +367,11 @@ export class Game {
 
   chat(text, name = viewerName(), opts = {}) {
     if (!text) return; // (kein Satz des Vorrats passte gerade: chatLine)
+    // Mitglieder des 1. FC Brunnen-Fanclubs tragen ihr Abzeichen (parts/spezial.js)
+    if (!opts.badge && !opts.bot) {
+      const badge = this.fanclubBadge(name);
+      if (badge) opts = { ...opts, badge };
+    }
     if (this.ui.chat) this.ui.chat({ name, text: fillTemplate(text), ...opts });
   }
 
@@ -1025,4 +1037,4 @@ function attachParts(cls, parts) {
     }
   }
 }
-attachParts(Game, [SpurWetterPart, ZielPart, EreignissePart, StreamPart]);
+attachParts(Game, [SpurWetterPart, ZielPart, EreignissePart, StreamPart, SpezialPart]);

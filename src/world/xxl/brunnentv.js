@@ -10,23 +10,25 @@
 import { STILL_LOW } from '../kit/layout.js';
 
 /**
- * card: Bauchbinde „BrunnenTV · Folge N“ und Jingle · line: Mini Adam grüßt durchs Megafon · chat: der Chat jubelt ·
+ * card: Bauchbinde „BrunnenTV · Folge N“ und Jingle · line: Mini Adam eröffnet durchs Megafon („Willkommen bei
+ * BrunnenTV!“, dann meist „Was ist das für ein Brunnen?“ oder sein Gruß an diesen Brunnen) · chat: der Chat jubelt ·
  * call: Mini Adams Ruf „Schöner Brunnen!“ – in jeder Folge, in der Einstellung „Brunnen“, solange das Megafon oben
- * ist · nomi: OMI sagt etwas zum Brunnen · end: die Folge ist vorbei (der Wagen darf weiter; das erste Gebot der
- * nächsten Runde kommt frühestens pause Sekunden später; 12 s, seit sie sich nicht mehr überspringen lässt: die
- * Einstellung „Brunnen“ bleibt nach dem Ruf länger stehen).
+ * ist · karte: die Karte seiner Wertung am Rand (game/wertung.js), Zeile für Zeile · fazit: Herr Schönnbruns Fazit
+ * durchs Megafon, dazu Note und Stufe auf der Karte · nomi: OMI
+ * sagt etwas zum Brunnen · end: die Folge ist vorbei (der Wagen darf weiter; das erste Gebot der nächsten Runde kommt
+ * frühestens pause Sekunden später). Seit der festen Eröffnung und der Wertung (05.12.2026) dauert sie 16 s statt 12.
  * window: Fenster herunter [von, bis] und wieder hoch · lift: Megafon an den Mund und wieder hinunter (ab show ist es
  * in der Hand zu sehen, darunter liegt die Hand unter der Gürtellinie) · look: Kopf zum Fenster · cams: Schnitte auf
  * die Kameras „Fenster“ und „Brunnen“ · back: zurück zur Kamera des Spielers · fade: Abblenden, wo die Kamera ins
  * Cockpit springt.
  */
 export const TV = {
-  card: 1.0, line: 2.3, chat: 2.6, call: 6.0, nomi: 10.0, end: 12.0, pause: 1.5,
-  window: { down: [0.4, 1.4], up: [10.6, 11.6] },
-  lift: { up: [1.2, 2.0], down: [10.2, 10.8], show: 0.4 },
-  look: { on: [1.0, 1.6], off: [10.2, 11.0] },
-  cams: { fenster: 2.2, brunnen: 5.6, mitte: 8.4 },
-  back: [11.2, 12.0],
+  card: 1.0, line: 2.0, chat: 2.6, call: 8.0, karte: 9.0, fazit: 10.4, nomi: 14.0, end: 16.0, pause: 1.5,
+  window: { down: [0.4, 1.4], up: [14.6, 15.6] },
+  lift: { up: [1.2, 2.0], down: [14.2, 14.8], show: 0.4 },
+  look: { on: [1.0, 1.6], off: [14.2, 15.0] },
+  cams: { fenster: 1.8, brunnen: 7.6, mitte: 10.2 },
+  back: [15.2, 16.0],
   fade: 0.25,
 };
 
@@ -135,10 +137,11 @@ const MOUTH = [-0.39, 1.0, 0.18];
  * Figur hinauf, „Figur“ fährt nah an die Spitze, „Taube“ schaut von hoch oben auf Brunnen und Wagen.
  * dolly: wie weit sie in schmalen Bildern höchstens zurückfahren darf (dollyFor). Die Kameras stehen über Fahrbahn,
  * Platz und Insel, nie im Wagen oder im Brunnen, auch zurückgefahren, und sehen, was sie zeigen (sees; tools/brunnen-
- * test.mjs prüft das an jedem Ort mit jeder Einstellung). Ergebnis: die Einstellungen nach Namen und seq (die
- * Abschnitte der Folge der Reihe nach: [von, bis, Name]).
+ * test.mjs prüft das an jedem Ort mit jeder Einstellung). extra: weitere Einstellungen, die gebaut werden sollen
+ * (Staffelfinale, finale.js). Ergebnis: die Einstellungen nach Namen und seq (die Abschnitte der Folge der Reihe nach:
+ * [von, bis, Name]).
  */
-export function tvShots(f, r, fi = null, plan = CLASSIC) {
+export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   const P = { ...CLASSIC, ...(plan || {}) };
   // Totale: auf einen Punkt zwischen Fenster und Brunnen, näher am Fenster (der Wagen steht groß rechts im Bild)
   const totale = [-2.6 - 0.12 * r, 2.3 + 0.05 * r, 5.6 + 0.25 * r];
@@ -165,7 +168,8 @@ export function tvShots(f, r, fi = null, plan = CLASSIC) {
     fenster: { a: fenster, b: [fenster[0] + 0.22, fenster[1] + 0.02, fenster[2] + 0.18], look: [MOUTH[0] - 0.28, MOUTH[1] + 0.02, MOUTH[2] - 0.08], fov: 44, dolly: 1, sees: 'fenster' },
     brunnen: { a: brunnen, b: [brunnen[0] - 0.9, brunnen[1] + 0.3, brunnen[2] + 0.4], look: [f.x * 0.55 + 0.1, 1.0 + 0.06 * r, f.z * 0.5 + 0.3], fov: 46, dolly: 1.8, sees: 'beide' },
   };
-  const need = new Set(Object.values(P));
+  // (extra: Einstellungen, die die Folge außerhalb ihrer Abschnitte braucht – die Erzählung des Staffelfinales)
+  const need = new Set([...Object.values(P), ...extra]);
   if (need.has('kran')) {
     const a = [-2.3 - 0.1 * r, 6.2 + 0.2 * r, 8.6 + 0.3 * r];
     all.kran = { a, b: [a[0] + 0.3, a[1] - 1.9, a[2] - 1.6], look: tLook, fov: 50, dolly: 1.6, sees: 'beide' };
@@ -220,6 +224,25 @@ export function tvShots(f, r, fi = null, plan = CLASSIC) {
   if (!seq.some((q) => q[2] === 'fenster')) out.fenster.t = [TV.cams.fenster, TV.cams.brunnen];
   if (!seq.some((q) => q[2] === 'brunnen')) out.brunnen.t = [TV.cams.brunnen, TV.back[0]];
   return out;
+}
+
+/**
+ * Die Kamera gehört nur auf den Brunnen (game/eroeffnung.js KAMERA): Die Einstellung am Fenster (Abschnitt b) endet
+ * zur Sekunde t, und die Einstellung des Rufs (c) übernimmt schon dort – sie fährt dann langsamer, dieselbe Bahn.
+ * Ohne Schnitt läuft die Folge wie geplant (b bis TV.cams.brunnen). t liegt mindestens 0,6 s in b und vor dem Ruf.
+ * Ändert S (seq und die Zeiten der beiden Einstellungen); Ergebnis: die Sekunde des Schnitts oder null.
+ */
+export function schneide(S, t) {
+  if (!S || !S.seq || S.seq.length < 3 || !(t > 0)) return null;
+  const [b, c] = [S.seq[1], S.seq[2]];
+  if (b[2] !== S.plan.b || c[2] !== S.plan.c || b[1] !== c[0]) return null;
+  const at = Math.min(Math.max(t, b[0] + 0.6), TV.cams.brunnen);
+  b[1] = at;
+  c[0] = at;
+  S[b[2]] = { ...S[b[2]], t: [b[0], at] };
+  S[c[2]] = { ...S[c[2]], t: [at, c[1]] };
+  S.weg = at;
+  return at;
 }
 
 /**

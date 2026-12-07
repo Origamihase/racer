@@ -212,6 +212,10 @@ export class Input {
     if (t < this.lastPoll) t = this.lastPoll;
     let gas = this.keys.has('gas') || this.touch.gas ? 1 : 0;
     let brake = this.keys.has('brake') || this.touch.brake ? 1 : 0;
+    // Pedal-Analog: Trigger am Gamepad (stufenlos). Ohne ihn kommt das Pedal von einer Taste, einem Knopf oder vom
+    // Touch – das baut sich in der Fahrphysik beim Halten auf (Player PEDAL), der Trigger wirkt direkt
+    let gasAn = 0;
+    let brakeAn = 0;
     let analog = this.touch.analog || 0;
     const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
     const seen = this.padSeen;
@@ -227,8 +231,8 @@ export class Input {
       }
       const rt = p.buttons[PAD_DRIVE.gas[0]]?.value || 0;
       const lt = p.buttons[PAD_DRIVE.brake[0]]?.value || 0;
-      if (rt > 0.05) gas = Math.max(gas, Math.min(1, (rt - 0.05) / 0.9));
-      if (lt > 0.05) brake = Math.max(brake, Math.min(1, (lt - 0.05) / 0.9));
+      if (rt > 0.05) gasAn = Math.max(gasAn, Math.min(1, (rt - 0.05) / 0.9));
+      if (lt > 0.05) brakeAn = Math.max(brakeAn, Math.min(1, (lt - 0.05) / 0.9));
       if (p.buttons[PAD_DRIVE.gas[1]]?.pressed) gas = 1;
       if (p.buttons[PAD_DRIVE.brake[1]]?.pressed) brake = 1;
       if (rt > 0.05 || lt > 0.05) this.lastDevice = 'gamepad';
@@ -275,8 +279,11 @@ export class Input {
     this.steer = this.sk.dir !== 0 ? this.sk.dir : this.analog;
     this.lane = this.touch.lane;
     this.touch.lane = 0;
-    this.throttle = gas;
-    this.brake = brake;
+    // gasKey/brakeKey: das Pedal kommt von einer Taste (digital) und nicht von einem weiter gedrückten Trigger
+    this.gasKey = gas > 0 && gas > gasAn;
+    this.brakeKey = brake > 0 && brake > brakeAn;
+    this.throttle = Math.max(gas, gasAn);
+    this.brake = Math.max(brake, brakeAn);
   }
 
   /** Rütteln: Gamepad (wo der Browser es kann) und Handy (Einstellung „Vibration“). */

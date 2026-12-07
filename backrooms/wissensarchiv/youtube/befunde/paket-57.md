@@ -1,0 +1,194 @@
+# Befunde Paket 57
+
+## Lahnstein (Lost Place Schwimmbad, Innenstadt) | 30.11.17 | komplette Aufzeichnung (Z273llf3ERk, Stream 30.11.2017, hochgeladen 2018-01-08, Livestream-Aufzeichnung 4:07:17)
+https://youtu.be/Z273llf3ERk
+Kurzinhalt: SkylineTV LIVE aus Lahnstein bei Koblenz bei Schneeregen und ca. 0 Grad: Start im Hotelzimmer (9. Stock, 50 € mit Upgrade) mit Tee-Chaos, dann Live-Lost-Place-Tour mit Lost-Place-YouTuber „der ominöse Alex“ durch das verlassene Dorint-Schwimmbad; danach Stadtführung durch Lahnstein mit Patrick und seinem Bruder. Chat-Zusammenfassung/Technik: CF; Mods Malte, CF (Christine evtl.); Hosting QS4U.
+
+### Teil 1: Hotelzimmer (0:00:00 – ca. 0:55:00)
+- [Gag] 0:00:00 – Begrüßung „Hey Party People, herzlich willkommen! SkylineTV Live, diesmal aus Lahnstein.“
+- [Gag] 0:00:26 – Running Gag Ortswahl: „erneut wieder Leute den lustigen Gag erlaubt, mich in irgendein Dorf zu schicken“ – im Winter.
+- [Fakt] 0:00:44 – Hotelzimmer für 50 € bekommen, dazu „ein motherfucking Upgrade“ mit Aussicht aus dem neunten Stock; Adam wollte an der Rezeption schon „Rezeption“ rufen (Running Gag „Rezeption!“, auch 0:07:58).
+- [Ort] 0:01:29 – Es schneit in Lahnstein; Hotel liegt weit außerhalb („Lahnstein Ost“, „so weit weg vom Schuss“), später Auto nötig.
+- [Gag] 0:02:07 – „Und hier rauche ich immer mit allen Homies, als Nichtraucher.“ (Balkon)
+- [Fakt] 0:02:26 – Wetter-Tipp kachelmannwetter.com, „fast so genau wie auf wetter.com“.
+- [Person] 0:02:35 – CF fasst den Chat zusammen und macht die technische Begleitung; Moderation heute Malte, CF schaut drüber; Christine evtl. später (hatte einen schweren Tag) [kein Gag]. QS4U hostet die Homepage „SkylineTV.Live“ (dort sieht man, wo Adam als Nächstes hingeht).
+- [Gag] 0:03:30 – Hotel-Schild „Handtücher auf den Boden legen“ sei „die reinste Verarsche“ – „ist für die Umwelt. Ja, ist klar.“
+- [Fakt] 0:03:44 – Adam hat seinen Adventskalender mitgenommen, weil morgen der 1. Dezember ist; will um 0 Uhr öffnen.
+- [Gag] 0:03:56 – Bitte, erst nach 0 Uhr zu spenden wegen der Umsatzsteuererklärung – „Nein, Spaß.“
+- [Fakt] 0:04:18 – HDMI-Kabel wackelig, Tapeband zur Fixierung; zweites HDMI-Kabel im Koffer.
+- [Fakt] 0:05:30 – Einblick in SIM-Karten-Sammlung und SIM-Adapter (Rest; der Großteil ist im Rucksack verbaut).
+- [Fakt] 0:05:48 – „Wofür gehen die Spenden drauf“: nächstes Projekt neuer Koffer – Griff abgerissen, ein Rad kaputt, Adam trägt ihn mit „felsenhafter Kraft“, hat Muskelkater. Malte: „neuer Koffer ist genehmigt“ (0:06:58).
+- [Gag] 0:07:03 – Nächstes Projekt Rucksack: Reißverschluss kaputt; Vorführung misslingt, „Pitchukor“-Fluch, „die Hotelnachbarn, was werden sie denken?“
+- [Fakt] 0:08:44 – Laptop (MSI) war vor 2,5 Monaten in Reparatur; Tastatur wieder Schrott: Tasten C, R und Löschen gehen nicht („Alter, es ging drei Tage nicht“). MSI hatte damals „Wasserschaden“ behauptet; „Die müssen ihre Reparatur reparieren.“
+- [Gag] 0:09:05 – Adam findet den Windows-Editor nicht, Cortana „will mir irgendwas anschwitzen“; Chat-Tipp Windows-Taste + „Editor“ (0:22:34) – „Ich habe zehn Jahre nach dieser Lösung gesucht.“ / „Ich bin nun mal kein Informatiker … Ich kenne mich halt mit Druckern aus.“
+- [Fakt] 0:11:07 – „Requisiten-Koffer“: u. a. Chili-Pulver und ein selbst zu bauendes Haarreif-/Kopfteil für 45 Cent („Wozu zahle ich dann 45 Cent?“), fällt ständig vom Kopf.
+- [Fakt] 0:12:01 – Gästeplan: „Alex, das Phantom“ / „der ominöse Alex“ führt um 19 Uhr durch den Lost Place, danach Stadtführung durch Patrick und seinen Bruder.
+- [Gag] 0:12:36 – „Die Bankkarte von Lucy – sie ist bis heute noch nicht aufgetaucht.“ (Insider)
+- [Gag] 0:14:17 – „Ich werde es reklamieren, wie so ein Wutbürger“; Anekdote: zwei Wutbürger auf Ryanair-Flug nach Krakau beschwerten sich über den Bus zum Flugzeug in Frankfurt bei 32 € Ticketpreis.
+- [Gag] 0:14:50 – Lange Anekdote über gescheiterte Kameramann-Suche: Kontakt aus Koblenz, wortkarg am Telefon, „Ja, das kann ich eigentlich machen“ – Adam schwört „auf Koran und Bibel und Buddha … und auf Panini-Sticker-Sammelalbum WM 2016 und auf Hotelrezeptionsmappe“, dass er „eigentlich“ sagte; der Mann hat nie zurückgerufen (0:18:44).
+- [Gag] 0:16:59 – Running Gag Kameramann/Zoom-Counter: Adams Horrorvorstellung, der Kameramann hält die Kamera schief und sagt nur „ja, kann ich machen“. Später spricht Adam mit seiner Kamera als „Kameramann“: „Mach scharf, du scheiß Kameramann“ – „Jo, kann ich machen“ (0:24:25, 0:39:12, 0:46:55).
+- [Fakt] 0:19:15 – Was Kameramänner erwartet: 4 Stunden Full HD am Stück, „manchmal gibt es Eskalation mit der Polizei“, manchmal ruft die Rezeption an und fragt, wie viele Leute bei ihm übernachten.
+- [Person] 0:18:50 – Chat: David Sondermann wäre als Kameramann nach Koblenz gekommen.
+- [Gag] 0:19:41 – „WM 2016? Na, Frauenfußball natürlich.“ / Bei Ja-Nein-Fragen gibt es bei Adam „Ja, Nein und Vielleicht“ – wie bei den Briefen aus der Grundschule.
+- [Mechanik] 0:20:28 – Spende „Herr Security“ 2 € für „Amundsen-Südpolstation“ (Running Gag Antarktis-Ziel); Roland 2 € für Weimar (0:31:36); Meister Propper 10 € für „Nürnberg Christkindlmarkt“ (0:32:11) – „ein sehr schöner Ort … fast so wie Lahnstein“; Holger K. Superstar 2 € (0:32:27); MassengeschmackTV (Holger) 5 € für „Torfhaus im Harz“ (0:41:24) – „da hat jemand wieder Spaß, mich irgendwo hinzuschicken“ (wird Paket 58!); Oliver K für die Station (0:42:10) mit Hinweis Auslandsziele haben ein Minimum.
+- [Mechanik] 0:41:36 – Gebote: man kann in Klammern „dedizierte Wünsche“ angeben, z. B. diesmal „mit Alex und Lost Place“.
+- [Mechanik] 0:26:35 – Diese Woche wieder „Deutschland ab Null“ ohne Mindestsumme; Polen/Ausland mit hoher Grenze. Am 14.12. (Donnerstag) will Adam „definitiv in Polen“ sein – wer nicht für „Südpolen“ stimmt, wird „mit dem Bannhammer ganz zärtlich am Nacken gestreichelt“.
+- [Gag] 0:23:24 – Minibar-Plünderung: Mineralwasser; „Lost Kühlschrank“ mit stinkender, tropfender Mini-Nutella (MHD 31.07.2018) – Idee aus dem Chat: an CFNewX schicken (Nutella-Test); „mit der Nutella satanische Botschaften an die Wand schreiben“; Adam: „Ich bin ein sehr hygienischer Mensch.“
+- [Mechanik] 0:27:32 – Adams eigener YouTube-Adventskalender: jeden Morgen 7–8 Uhr ein „Türchen“ = Resteverwertung (komplette Stream-Aufzeichnungen wie Augsburg, das wegen 30 s Musik geschnitten wurde, oder Highlight-Ausschnitte, z. B. nur über „Käse-Theo“ aus Wilhelmshaven). 1. Türchen: Bonusstream aus Krakau von vorgestern. Gewinn: „Nichts. Vielleicht eine Nutella.“
+- [Gag] 0:28:31 – Tee-Auswahl; „Ich trinke keinen Kaffee“ – entkoffeinierter Kaffee: „Warum trinkt man dann sowas?“
+- [Fakt] 0:28:31 – Adam trinkt keinen Kaffee.
+- [Gag] 0:30:17 – „Ich bin ja nur Teekochervertreiber“; „dass ich mit Teekochern in einem Full-HD-Stream doch sehr verantwortungsvoll umgehe“ (Anspielung auf frühere Teekocher-Vorfälle).
+- [Gag] 0:32:35 – Chat schlägt vor, Unterwäsche im Wasserkocher zu waschen; Adam kocht eine Socke/Unterhose im Wasserkocher, der überläuft und nicht ausgeht – „Wieso geht das Ding nicht aus?“; dampfende Wäsche auf dem Balkon. Nebenbei: „meine Waschmaschine ist kaputt … die habe ich geschrottet“ (0:34:29).
+- [Gag] 0:35:31 – Chat: „Am 24.12. hat Adam Polizei hinter dem Adventskalender.“
+- [Fakt] 0:35:54 – Adam hört angeblich „Vengaboys“ (auf Frage nach Musik im Kopfhörer).
+- [Fakt] 0:37:05 – „Dafür würde mich meine Mutter lieben. Wenn sie es nicht schon täte.“ Nebenbei Andeutung zur Religion der Mutter (Familie, nur als Fakt) [kein Gag]
+- [Gag] 0:38:26 – Mathe-Logik: „schon vorher zur Hälfte nicht ging … dann ist immer noch nur ein Viertel nicht beschädigt“ (die Hälfte der Zimmerbeleuchtung geht nicht).
+- [Gag] 0:38:39 – Chat: „Bist du in HD oder in Lahnstein?“
+- [Gag] 0:39:22 – Chat: „Kannst du alternativ einfach 10 Minuten ruhig da sitzen?“ – „dann denkt ihr, es gäbe einen Todesfall bei mir“.
+- [Gag] 0:40:00 – Teebeutel-Wurf: auf Chatwunsch klatscht Adam drei Teebeutel (Pfefferminz, Kamille, Bio English Breakfast) draußen an die Balkonscheibe/-wand – „Das ist doch Kunst in Full HD … genau wie der Lost Place“; Chat (Velasco): „ich finde keine Worte“; Tim Peters: „wirft die Tasse gegen die Scheibe und trinkt den Teebeutel“; Adam will es morgen mit dem Wasserkocher wegmachen. Später Chat (Sören): „siehst du, was passiert, wenn du Teebeutel an die Wand wirfst?“ (1:10:23 im Lost Place).
+- [Gag] 0:48:34 – Tee „schmeckt ein bisschen nach Textil“ (Wasserkocher mit Socke).
+- [Fakt] 0:48:48 – Adam hat ein Instagram-Profil, auf dem er Speisen postet.
+- [Gag] 0:49:51 – „Ich kann mir nicht erklären, was wir in den letzten 45 Minuten gemacht haben. Vielleicht sollten wir sowas öfters machen.“
+- [Mechanik] 0:50:22 – Chat-Abstimmung Aufzug oder Treppe: Treppe vom 9. Stock (Aufzug = 20 s Unterbrechung). Chat (Bim Bam): „springt vom Balkon“ – „aus versicherungstechnischen Gründen“ nicht.
+- [Gag] 0:53:27 – Chat: „Seit wann nächtigt Herr Wolke in einem Parkhaus?“ – „Seitdem die Parkhauszimmer nur 50 Euro kosten. Und dann gab es auch noch Cashback.“ / „Stalker-Simulator 2018“ – „mit C kann ich springen. Scheiße, mein C funktioniert ja nicht.“
+- [Fakt] 0:55:46 – Das Hotel ist strenggenommen Teil des Lost-Place-Komplexes (Dorint).
+- [Fakt] 0:56:39 – Draußen wieder 6 Mbit Upload; im Hotel schlechtes Internet, Bandbreite 4,5–5 Mbit, CF soll notfalls auf 3 runter.
+- [Idee] Hotelzimmer-Level mit Minibar-Fundstücken („Lost Kühlschrank“), Teebeutel-Wurf an die Scheibe als Minispiel; Durchsage „Kameramann, kannst du scharf machen?“ – „Ja, kann ich machen.“
+
+### Teil 2: Lost Place Dorint-Schwimmbad mit Alex (ca. 0:57:00 – ...)
+- [Person] 0:57:05 – „Der ominöse Alex“ erscheint wirklich („Normalerweise wird für irgendeinen Meister Propper abgestimmt und dann erscheint er nicht“): selbst Streamer mit YouTube-Kanal/Team, spezialisiert auf Lost Places, aus Koblenz (3–4 km entfernt); sein Kameramann fällt aus [kein Gag – Gesundheit]. Kannte SkylineTV vorher nicht; Trolle in seinem Chat hätten ihn hingewiesen.
+- [Fakt] 0:57:16 – Adam hat bewusst keinen Kameramann für den Lost Place gebucht – „dann wird er mich nie wiedersehen“.
+- [Fakt] 0:59:05 – Adam war schon im Lost Place „Hotel Geiger“ in Berchtesgaden, aber vorher aufgezeichnet, aus Angst, es live nicht hinzubekommen; diesmal live.
+- [Fakt] 0:59:28 – Alex' Lost-Place-Ausrüstung normalerweise: Bundeswehrhose, schwarzer Pulli, Kopfkamera, Sicherheitsschuhe, ggf. Atemmaske; man geht zu zweit/dritt zur Absicherung. Gutachten im Internet: Bau wegen Baufälligkeit geschlossen – Adam: „Aber dann haben wir den wenigstens in Full HD.“
+- [Fakt] 1:01:40 – Lahnstein wurde vorgeschlagen, weil Alex die Szene kennt; anderes Werk in der Gegend gilt als von Junkies/Obdachlosen besucht [kein Gag].
+- [Fakt] 1:02:10 – Stream kurz weg, weil „das eine Teil durchgebrannt“; Neustart im Auto von Alex.
+- [Gag] 1:02:22 – „Geheimnisvolle Kassette“ aus dem Lost Place („Instrumentalmusik Nummer 11“, aus dem Büro des Dorint-Schwimmbads, vermutlich 80er oder älter) wird im Auto abgespielt – Alex' Ritual vor Lost-Place-Touren, „meine Jungs hassen sie“; Chat: „Fahrstuhlmusik“; Kai: damit wurde das Schwimmbad beschallt.
+- [Fakt] 1:04:25 – Alex war als Kind (ca. 2003/04) mit den Eltern in diesem Schwimmbad: Außenanlage, Thermalbad im Keller, Dampfsauna, normale Sauna.
+- [Gag] 1:06:56 – Schreck durch eine Katze – „Alte Katze, du kannst doch nicht so einen Schock machen hier.“
+- [Fakt] 1:07:45 – Alex' Team drehte als Halloween-Special nachts in einem riesigen Kloster („an religiöse Orte gehen wir nie wieder nachts“), Labyrinth mit 60 Türen.
+- [Mechanik] 1:09:41 – „Hallo 210 Leute“; falls es ausfällt: „weil Telekom, Vodafone und O2 gemeinschaftlich entschieden haben, dieses Projekt einzustellen“.
+- [Fakt] 1:10:44 – Lost-Place-Brauch: Holzbalken mit Schnur vor die Tür legen, um anderen zu zeigen, dass jemand drin ist; Adam will nächstes Mal „so ein Brikett“ mitbringen.
+- [Fakt] 1:12:39 – Chat (David) fragt nach Hausfriedensbruch: rechtliche „Grauzone“, kein Verbotsschild gesehen; Grundsatz: nichts zerstören, nichts an die Wände schreiben. Adam: „Wer meine Zeichenkenntnisse kennt, der weiß, ich würde es nicht schöner machen.“
+- [Ort] 1:13:55 – Rundgang: Dampfbad, Haupthalle mit Schwimmbecken (unten Erwachsenen-, oben Kinderbereich), Palmen stehen noch, Außenbecken mit Schachfeld und Liegewiese, Sprudelliegen, Spinde mit Nummernbändchen, Technik-/„Hauptzentrale“, Cafeteria, Sauna-Bereich (Damen-/Herrensauna getrennt), Fango-Küche, Wannenbäder, Teeküche, Wellness-Kabinen. Lage: Oberlahnstein, beim Tennis-Center (1:37:11); über Gänge direkt mit dem Hotel verbunden (1:37:58).
+- [Gag] 1:15:45 – Zum Warmwasserbecken: „das ist da, wo ich immer am Anfang hingehe und am Ende gerne bleiben möchte“.
+- [Fakt] 1:16:26 – Alex' erste Lost-Place-Tour war hier, mit Kollege Dennis und schlechten Taschenlampen – er rannte vor Schreck raus und verdrehte sich ein Bein.
+- [Fakt] 1:17:22 – Ein Bild der Burg Lahneck (in Lahnstein) liegt im Lost Place; Preislisten in D-Mark und Euro.
+- [Person] 1:17:45 – Alex' YouTube-Kanal heißt laut Transkript „BUZZ SPEZNAS“ (Buchstaben vorgelesen, Schreibweise unsicher) – Lost Places.
+- [Gag] 1:18:29 – Adam: mit dem hellen Licht könnte man „im Notfall immer noch sagen, ja, wir wurden gebucht“.
+- [Gag] 1:19:01 – Vandalen mit Partymatten: „so falsche Party People“.
+- [Gag] 1:20:05 – „Ich hätte auch noch meine Boxershorts mitnehmen können, die ich vorhin im Hotel nass gemacht habe.“
+- [Fakt] 1:21:09 – Größte Gefahr laut Alex: die Polizei; Notfallplan verstecken, Adam zeigt Infrarot-Modus der Kamera (reicht 2–3 m).
+- [Gag] 1:22:36 – Adam tritt in eine Pfütze, nasse Socken: „dann wasch ich meine Socken mit dem Wasserkocher“; Alex bekommt angeboten, frische Socken im Hotelzimmer zu holen.
+- [Fakt] 1:23:20 – Lost-Place-Regel: „sich gegenseitig keine Angst machen“, nicht in Situationen reinsteigern.
+- [Mechanik] 1:25:37 – Zuschauerzahl ca. 224, später 227 (1:53:36) und „nur 230 Leute“ (2:05:17).
+- [Fakt] 1:26:54 – Adam trägt „nur so 20-Euro-Schuhe“ – „im Notfall später wegwerfen“.
+- [Gag] 1:27:19 – Gefundene Tabletten mit Aufschrift „DPD No. 1“ – Adam: „Das ist für die Paketboten, damit sie den Stress auslösen.“ Chat googelt: Tabletten zur Chlorgehalt-Bestimmung (1:29:21).
+- [Fakt] 1:27:46 – Kalender von 2006 gefunden; Wasserproben-Protokolle (Innen-, Außen-, Rund-, 15-Grad- und 37-Grad-Becken); Chat (Rebecca) meint, 2005 geschlossen – „Rebecca, Quelle Internet?“
+- [Gag] 1:29:06 – „Es ist schon sehr, sehr kühl, Leute. Kuschelt euch ein, ich kann es immer nicht genügend häufig sagen.“ (wiederkehrender Spruch „Kuschelt euch ein“)
+- [Gag] 1:29:50 – Alte Mentos-Rolle gefunden – „Chat, will jemand? Ich biete immer meinen Zuschauern das an.“; The Freshmaker will sie.
+- [Fakt] 1:31:33 – Solarium-Tabelle nach Hauttyp: Adam sieht sich ganz unten (6 Minuten): „Ich bin extrem hell.“
+- [Mechanik] 1:32:11 – Chat wünscht eine Durchsage mit dem alten Tischmikro – kein Strom.
+- [Fakt] 1:34:40 – Cafeteria-Preisliste mit D-Mark/Euro (Bounty, Balisto, „Yes-Torte“, Diätwaffel, großes Bier 0,5 l, Schöller-Eis); Foto der Mitarbeiter.
+- [Gag] 1:36:59 – Chat: „Wann kommt der erste Unterwasser-Stream in Full HD?“ – „Sobald ich mein Ersatzteil wieder habe.“
+- [Gag] 1:38:20 – Hotel: „Wer will denn hier schon rein außer Lost Placer? Wahrscheinlich das Lost Place Hotel.“
+- [Fakt] 1:39:12 – Alex war auf ca. 9 Lost Places, nie etwas „Leichenartiges“ gefunden (Chat-Spekulationen werden zurückgewiesen).
+- [Mechanik] 1:42:02 – Abstimmung „gruselig oder safe?“ – „Chat entscheidet“ – gruselig (Licht dunkler).
+- [Fakt] 1:42:31 – Adam hat ein Loch in der Hose, USB-Stick fällt raus.
+- [Gag] 1:43:42 – „Wir glauben fest daran, dass wir irgendwann mal eine Million finden.“ – „Vielleicht nur in D-Mark, aber immerhin.“
+- [Fakt] 1:44:12 – Chat (DexTV): kaputter Rückprojektionsfernseher/CRT-Monitor; 70er-Jahre-Flair. Keller wird nicht betreten (Empfang), Chat will natürlich in den Keller.
+- [Brunnen] 1:53:20 – Chat: „Im Keller ist ein Brunnen.“ – Adam: „Schön für euch.“ (keine Besichtigung)
+- [Person] 1:53:40 – Sprachstudio (CF) meinte, Adam solle die Zuschauerzahl nicht weitersagen – „er macht manchmal so Scherze“.
+- [Fakt] 1:54:50 – Chat-Hinweis Asbest: wenig anfassen; Alex trägt sonst Handschuhe.
+- [Fakt] 1:55:24 – Alles wird später als „schön aufbereitete Aufzeichnung“ geschnitten.
+- [Gag] 1:55:41 – Uhr stehengeblieben auf halb drei; eine andere Uhr geht noch (4 Minuten nach).
+- [Fakt] 1:58:17 – Bei Alex' Erstbesuch fotografierte ein in der Szene berühmter Fotograf mit Softboxen Models im Keller.
+- [Gag] 2:00:51 – Sauna: „Ich wollte schon immer auch mal mit euch in die Sauna gehen“; Notrufknopf wird nicht gedrückt (Chat wettet 100 €, dass er nicht geht).
+- [Gag] 2:02:06 – „Heute ist Damen-Tag“ (Chat) – getrennte Damen-/Herrensauna: „Das machen wir aber beim SkylineTV-User-Treffen anders.“
+- [Fakt] 2:02:51 – Beide lehnen es ab, Lost Places wie Horrorfilme „für die Klicks“ zu inszenieren (Anspielung auf großen YouTube-Kanal ohne Namen); live wird nichts geschönt.
+- [Gag] 2:05:23 – Falls ein Obdachloser sie hört: „Wir sind nur 230 Leute“ und „Das ist ein 480p“ – „dann ist der Obdachlose beruhigt“ [kein Gag über Obdachlose selbst].
+- [Fakt] 2:04:23 – Schild: Dachterrasse wegen Sanierung „bis auf weiteres“ geschlossen; Wendeltreppe zum Hotel.
+- [Gag] 2:12:10 – Raum „sieht aus wie eine Psychiatrie“ – Adam: Foto nehmen, „altes Klinikgebäude entdeckt“ drüberschreiben, „am 1. April lade ich das dann hoch“ (Clickbait-Parodie).
+- [Gag] 2:12:59 – Wannenbad mit Schlauch und Stromreglern (TÜV Rheinland, abgelaufen); Chat spinnt „Säurebad“, „Embryos in Einmachgläsern“ – Adam: „Sag mal, habt ihr sie noch alle?“; ernsthafte Vorschläge: Moorbad, Fango, Kneippkur (Christine), Fußentspannung.
+- [Person] 2:15:29 – Patrick (Stadtführer) ist evtl. schon da, Adam grüßt ihn im Stream.
+- [Gag] 2:18:24 – Kartons voller „Nachricht“-Zettel vom Hotel: „Was die Rezeption wohl meint, wenn ich so einen Zettel bei denen hinterlasse?“
+- [Fakt] 2:19:36 – Werbeplakat „Mercure Hotels präsentiert die Nacht, die nicht enden wollte“; Adam vermutet, das Hotel lädt hier Müll ab.
+- [Gag] 2:20:47 – Stuhl und Liege: „könnte auch eine Gewahrsamstelle in Frankfurt sein“ (Anspielung auf frühere Polizei-Erlebnisse).
+- [Gag] 2:21:20 – „Ich dachte, da wären jetzt drei Chinesen mit dem Kontrabass.“ / „Horrortür“.
+- [Gag] 2:21:41 – „Teeküche! Hätte ich das vorher gewusst.“ – leer: „Das ist bitte für eine traurige Teeküche.“
+- [Fakt] 2:23:07 – Fernsehzeitschrift von 2009 gefunden; Adam hat zu Hause eine Fernsehzeitschrift von 1997 als Kind aufgehoben.
+- [Fakt] 2:24:00 – In einem Karton liegen alte Arztunterlagen/Rezepte/Befunde (1989–91, Patient Jahrgang 1937) mit Originalunterschriften; Adam liest einen Befund vor, Namen werden nicht gezeigt; Adam findet das „verantwortungslos“ (Datenschutz) [kein Gag – Gesundheit Dritter].
+- [Fakt] 2:26:20 – Adam wollte früher im alten Klinikum in „Gefahren“ (Hörfehler, Ort unklar) einen Lost Place machen, hatte aber schon vorher Probleme mit der Polizei; dort gab es einen Skandal um herumliegende Akten.
+- [Gag] 2:30:00 – Chat-Troll „hinter dir hängt …“ – wird ignoriert [kein Gag].
+- [Fakt] 2:32:43 – Chat vermutet, die Kassette könnte Diktate enthalten; Alex: „Faszination und Grausamkeit liegen enger beieinander, als man glaubt“ (sein Spruch); „leeres Gefühl“ im Lost Place.
+- [Fakt] 2:34:46 – Adam: „ich bin derjenige, der bei Unfällen immer versucht, weiterzufahren“ (nicht gaffen).
+- [Gag] 2:35:51 – Höhepunkt Lost Place: Geräusche/Stimmen – Adam und Alex verstecken sich im Dunkeln und beraten einen „Polizei-Plan“ (Licht drauf; wenn Polizei, sofort weg), dann entpuppen sich die „Eindringlinge“ als Patrick und David (Stadtführer), die sie gesucht haben: „Hallo, hallo! – Verarsche ich nur!“ (2:38:16). Adam: „Ich versuche möglichst leise zu atmen. Und je leiser ich versuche zu atmen, desto lauter werde ich.“ Chat feiert das; „Ihr braucht jetzt erst mal einen Beruhigungstee“ – „aber nicht aus dieser Teeküche hier“.
+- [Gag] 2:40:03 – „Wir sind Abrissunternehmen“ als Ausrede; Adam: „die finden mich so oder so, weil ich es filme in Full HD“.
+- [Fakt] 2:42:20 – Mit T-Mobile wird es im Keller kritisch, Adam hört CF nicht mehr; der Keller wird trotzdem kurz besucht („Wenn wir jetzt zu vier sind, ist Keller kein Problem“).
+- [Fakt] 2:42:58 – Patrick/David waren hier ca. 2004 mit 11–12 Jahren schwimmen (Mutter eines Kumpels arbeitete hier).
+- [Gag] 2:43:45 – Chat: „Da ruft Polizei und Adam wieder den Big Boss an“; Adam wollte „Polizei Gelsenkirchen“ o. ä. rufen (Insider zu früheren Polizei-Streams, Ortsname unklar).
+- [Gag] 2:44:09 – „Vielleicht ganz gut, dass in dem Hotelzimmer eine saubere Unterhose auf mich wartet.“ / Tic Tac „für die Diskussion mit dem Polizisten … einen frischen Atem“.
+- [Gag] 2:47:19 – Chat fragt, ob auf einer alten Plastikflasche Pfand ist – Adam: altes Lidl-Symbol, „das schluckt er nicht mehr“ (Pfand-Thema, Christine).
+- [Fakt] 2:48:19 – Abrechnungsunterlagen mit Restforderung 54.000 Mark gefunden.
+- [Gag] 2:48:41 – Date-Idee: Freundin an unbekannten Ort „entführen“ und hierher fahren – entweder „eine geklatscht“ oder sie findet es „abgöttisch, tierisch geil“.
+- [Gag] 2:51:41 – Graffiti „CF“ an der Wand – „Man könnte meinen, ich hätte das Graffiti heute hingesprüht. Habe ich aber nicht.“ (Gruß ans Sprachstudio CF)
+- [Fakt] 2:51:13 – Thermalbad-Bühne: „super Location für Rap-Videos“.
+- [Mechanik] 2:56:03 – „Viele Insider im Chat“ – Adam will sie „wegmoderieren“, „ich schwinge gleich mal den Bann an“.
+- [Gag] 2:57:06 – Fundstücke-Liste: Kurthemen, Dorint-„Mare“-Flyer, Becher, Bücher, Hosen, Packungen, Tabletten „und natürlich jede Menge Akten“; Chat: „Guckt mal ins Fach 666“ – es gibt nur 66.
+- [Mechanik] 2:57:57 – Chat-Abstimmung, ob noch der zweite Keller: 1 Ja, 1 Nein – ausgelassen; Verweis auf Alex' Video.
+- [Fakt] 3:00:00 – Örtliches Telefonbuch 2010/11 und ein Thriller-Roman liegen herum.
+- [Fakt] 3:04:04 – Tiere: draußen ein Fuchs und eine Katze gesehen.
+- [Fakt] 3:04:23 – Hotel: früher Dorint, später Mercure, jetzt laut Alex „Wyndham Garden“ – Adam korrigiert sich („Ich war im Wyndham Garden Hotel“, 3:09:13); Google 3,4 Sterne. Adam vermutet, die Hotelbetreiber haben Müll im Lost Place abgeladen.
+- [Gag] 3:05:00 – „So langsam kenne ich mich hier aus … dann ziehen wir nächstes Mal mit einem her“ – Lost Place als Übergangswohnung.
+- [Person] 3:06:13 – Alex streamt auf Twitch (gleicher Name wie YouTube); Format: Zuschauer schicken Video-Links, er reagiert („Reaction“), Punktesystem.
+- [Fakt] 3:07:12 – Draußen neblig und kalt – Chat: „Nebel des Grauens“.
+- [Gag] 3:10:13 – „Die Leute schicken mich auch nach Danzig und halten das für Südpolen.“ (Running Gag Südpolen/Danzig)
+- [Fakt] 3:10:34 – Live ist auch Schutz: falls die Polizei Kameramaterial einzieht.
+- [Person] 3:09:30 – Abschied Alex (muss früh zur Frühschicht); Einladung zu einem neuen, unbekannten Lost Place zusammen; Adam: „Ohne dich hätte ich es nicht geschafft.“
+- [Person] 3:11:32 – Stadtführer: Brüder Patrick und David (Adam verwechselt sie erst: „Patrick, David“).
+
+### Teil 3: Stadtführung Lahnstein mit Patrick und David (ca. 3:11:30 – 4:07:17)
+- [Fakt] 3:12:07 – Wechsel von der schweren Kamera auf den Selfie-Stick („mein Arm ist so fucking schwer“); Fahrt im Auto der Brüder in die Stadt; Idee Abstecher Koblenz-Weihnachtsmarkt verworfen (öffnet erst am 2.; Chat mit „250 Leuten, die können das alles googeln“).
+- [Person] 3:14:50 – Patrick (20) und David (23), aufgewachsen in Lahnstein, einer wohnt jetzt in Koblenz; Patrick kennt Adam über „Massengeschmack“/„Netzprediger“, „wo du noch Sidekick warst“, darüber zu SkylineTV gekommen; schaut „nebenbei“. Einer hat einmal 11,11 € für Lahnstein geboten (3:16:58).
+- [Fakt] 3:17:02 – Eine Person hat das Ganze mit Alex eingefädelt; Lahnstein-Lost-Place taucht oft auf, wenn man „Lost Place Deutschland“ googelt.
+- [Ort] 3:17:54 – Start vor der Stadthalle (Oberlahnstein); Rathaus gegenüber; Platz für Karneval, Street-Food-Festival, Oldtimer-Festival im Sommer.
+- [Person] 3:19:16 – Chat: „DJ PA grüßt Knuddelhoff und die zwei Monchichis“ (Insider, unaufgelöst).
+- [Ort] 3:19:31 – Burgstraße: „wo immer Läden eröffnen und wieder zumachen“ – Brüder: „Lahnstein ist komplett ein Lost Place“; abends fährt man nach Koblenz.
+- [Person] 3:20:45 – Kirchturmglocken; „Sprachstudio sagt Feierabend“ – CF muss morgen arbeiten und viel für Samstagabend vorbereiten.
+- [Mechanik] 3:21:41 – Adam holt das Spendenvorlesen nach („Fehlverhalten, das ich jetzt korrigieren möchte“), über die Homepage skylinetv.live: Erik für „Mannheim Weihnachtsmärkte Wasserturm Kapuziner Planken Paradeplatz“; „Kurwa Krakow Abby“ für „zwei Polnische“; Roland (Weimar); Amundsen-Scott-Südpolstation; Meister Propper 2× 10 € (Nürnberg) und 50 € für Lübeck; Hans Meiser Notruf („du kleiner Schlawiner“); Malte 40 € über Streamtip als „Anzahlung für den Koffer“ (3:24:06) – „Danke, Ente, Ente, Ente … danke, Malte“; Sammelspende „MassengeschmackTV Gemeinschaftskasse“ (Holger, Mario, Nils, Alex, Lars, Julian, Volker, Thomas, „sogar Pony“, CF, Frau Nussbaum …) mit ca. 95 € Restspenden – „Ich selbst hab mir 10 Euro geschickt“ (Witz). Spenden gehen in Ersatzteile, HDMI-Kabel, Koffer.
+- [Fakt] 3:23:02 – „Es wirkt immer ein bisschen seltsam, wenn man an Leuten vorbeikommt und ich lese irgendwelche Spenden vor.“
+- [Mechanik] 3:26:34 – Gewonnen hat „Torfhaus im Harz“ (MassengeschmackTV-Kasse): „Ist das ein Gebäck, was ich bei Lidl kaufe?“ / „Ist das ein Gebäude oder ein Dorf?“; Sprachstudio liest Wikipedia vor (Siedlung von Altenau-Schulenberg im Oberharz); „Das war es dann mit Südpolen“; Chat (Kevin): „Eine Woche Harz“. „Wahrscheinlich gibt es da auch wieder Zimmer für 30 Euro.“ Später: Torfhaus hat ca. 140 Einwohner (3:38:31); Adam: „Je mehr ich darüber nachdenke, dass ich nächste Woche in irgendeinem Torfhaus bin“, „Da wart ihr noch nicht in Torfhaus“; Befürchtung „Ranzfahrt“: „14 Stunden für 400 Kilometer“ (3:52:10).
+- [Fakt] 3:24:26 – Adam kauft Bücher bewusst im örtlichen Buchhandel, fährt dafür in Frankfurt extra raus: „Ich zahle mehr für die Fahrt als für das Buch.“
+- [Ort] 3:25:09 – Leerstehende Läden („ein weiteres Lost Place“), ehemaliges Spielzeuggeschäft „Sport und Spiel“, Bundesliga-Fanshop (Adam verwechselt Vereine: „Borussia München-Gladbach“ – „Sorry, alle Fans …“), Fotostudio seit 20–25 Jahren, ehemaliger „Ihr Platz“ (Chat: gehörte zu Schlecker), Friseur „Flinke Schere“ („aus unserem Portfolio der schönen Friseurnamen“, 3:46:25), Imbissbude „Rudi Peter“ (Schüler-Treff, „die Pommes sind da richtig lecker“), Restaurant „Al Trullo“, „Restaurante Pinocchio“, Bar „Wohnzimmer“ (einzige akzeptable Bar), Kino „Turmtheater-Lichtspiele“ mit großem und kleinem Saal.
+- [Gag] 3:31:05 – Über Neueröffnungen: nach ein paar Monaten merken sie, „sie hätten genauso ein Torfhaus im Harz eröffnen können“; Friseur seit zwei Monaten: „noch vier Wochen geben wir ihn“.
+- [Fakt] 3:32:54 – „Es fühlt sich sehr ungewohnt an, hier so legal zu drehen und nicht Angst zu haben, dass gleich die Polizei kommt.“
+- [Fakt] 3:34:04 – Lahnstein: Ober- und Niederlahnstein, laut den Brüdern „um die 10.000“ Einwohner (aus dem Gedächtnis); eigenes Bier (Lahnsteiner Brauerei), Mineralwasser „Lahnperle“ (3:46:19); gute Zuganbindung Richtung Frankfurt; Streik-Plakate.
+- [Gag] 3:37:04 – Adams Selbstkritik: „Ich mache das immer schlecht … irgendwann habe ich es mir mit jedem verscherzt. Nächste Woche verscherze ich mich mit … Torfhaus.“ – „Am Ende nehme ich eigentlich immer einen sehr guten Eindruck mit.“
+- [Ort] 3:37:28 – Hexenturm (beleuchtet) und weitere Türme; einer war früher Lost Place mit riesiger Wendeltreppe.
+- [Mechanik] 3:40:39 – Idee aus dem Sprachstudio: in Torfhaus vielleicht die „Fletball-WM“ (Running Gag) machen.
+- [Mechanik] 3:42:11 – Adam wirbt: wer übernächste Woche wieder Lahnstein will (mit Lost Place, Patrick und David oder Alex), soll dafür abstimmen – „Ich hab immer ganz gute Erfahrungen gemacht, wenn ich Werbung mache für einzelne Orte.“
+- [Gag] 3:42:39 – Die Brüder sprechen etwas Polnisch („Polsku“); Chat-Insider „Nussstulle“, „Kylie Fan“ werden aufgezählt.
+- [Fakt] 3:43:15 – Aufzeichnungen: „Morgen kommt ein Bonusstream“ (Krakau); YouTube-Probleme mit Augsburg.
+- [Gag] 3:44:46 – Passanten: „Filmteam!“ – „In Lahnstein heißt ein Selfie-Stick mit ein bisschen Licht schon Filmteam.“ / „Wir drehen einen Spielfilm.“
+- [Gag] 3:46:34 – Herrenloser Einkaufswagen: „Ein Einkaufswagen ist ein Lost Place.“; einer der Brüder arbeitete im Baumarkt und hat einen ganzen Spind voller Einkaufswagen-Chips.
+- [Gag] 3:48:08 – Dönerbude, „der einzige Gast ist Schildkröte“ (Schildkröte als Deko/Figur).
+- [Gag] 3:49:04 – „David, du stellst dir das vor, weil du immer nur betrunken den Weg abgegangen bist.“ – Brüder-Necken.
+- [Fakt] 3:50:30 – Hauptbox-Akku fast leer, „ich hör es schon piepen … oder habe ich einen Tinnitus“; Stream über 30 Minuten überzogen.
+- [Person] 3:51:16 – Steffen von QS4U (Hoster von skylinetv.live) im Chat: „Wohnzimmer“-Bar gibt es auch in Coburg.
+- [Fakt] 3:51:03 – Adolfstraße (bis Hausnr. ca. 150–160); Frühmesserstraße; Videothek „Mediastore“ hält sich erstaunlicherweise.
+- [Gag] 3:54:41 – Filmplakate am Kino („Fack ju Göhte 3“ – „was der Lehrer da macht … das geht doch nicht“; „Mord im Orient-Express“; „Fifty Shades“-Fortsetzung, Adam erzählt die Handlung schief nach).
+- [Person] 3:55:09 – Alex (Kanal „Buzz Spetsnaz“ o. ä.) bedankt sich im Chat „für das Tic Tac“.
+- [Gag] 3:55:44 – „Wenn ihr schon keinen Brunnen bekommt, dann kriegt ihr heute euren QR-Code“ – QR-Codes am Kino; Christine: „QR-Code-Mania“.
+- [Brunnen] 3:58:15 – Ein Brunnen (Chat: „Münzbrunnen“) mit liegengelassenen Inlineskates; Adam weigert sich erst: „mit der Kamera kann ich doch unmöglich BrunnenTV machen … man sieht doch gar nichts“. Chat: „Schöner Brunnen“ (Elton Power), „Schön“ (Rebecca), „BrunnenTV“ (Sam) – Adam gibt nach: „wegen einem Zuschauer … Prioritäten setzen“; „Geldgeil? Ich krieg für nichts so wenig wie für BrunnenTV.“ (3:59:15) – kurzes „BrunnenTV aus Lahnstein“ (3:59:27).
+- [Brunnen] 3:59:34 – BrunnenTV-Regeln laut Adam: „Ist immer unterschiedlich lang … manchmal singt er, manchmal nicht. Und manchmal gucken Bewohner schon aus dem Fenster.“ Für nächstes Mal hat er sich etwas Längeres als 15 Sekunden überlegt, braucht dafür „die andere Kamera“.
+- [Gag] 4:00:39 – Chat: „Adam war es peinlich vor den beiden jungen Burschen“ – „Gegenbeweis. Bewiesen … mathematisch.“
+- [Fakt] 4:00:55 – Malte fragt „wieso machst du das überhaupt?“ – Adam: „ich gehe jeden Donnerstag von 18 bis 22 durch eine andere Stadt … ich sehe viel von der Welt, ich lerne nette Leute kennen, ich mache Lost Places“.
+- [Gag] 4:01:14 – „Prank des Jahres“: Adam erzählt, wie er sich mit Panzerrucksack und herausragendem Selfie-Stick in der Tür verfing und Alex ihn befreien musste, „während wir gedacht haben, die Polizei sucht uns“; die Brüder sahen im Stream nur Flüstern und schwarzes Bild.
+- [Gag] 4:04:04 – „Es hätte auch sein können, dass wir erwischt werden von … denen aus Torfhaus. Ah ne, da bin ich ja alleine, forever alone.“
+- [Gag] 4:04:48 – „Rezeption, sorry.“ (Licht Richtung Hotel geleuchtet)
+- [Fakt] 4:05:21 – Adam rechnet mit Kritik am Zeigen der Akten, hat Namen abgedeckt und achtet in der Aufzeichnung darauf [kein Gag].
+- [Gag] 4:05:45 – Viel Klebeband an der Ersatzmontur: „Protzt nur so von Professionalität.“
+- [Person] 4:05:57 – Dank an Fahrer Patrick/David, Mods CF, Malte, Christine, Hosting, CF im Sprachstudio für technischen Dienst.
+- [Gag] 4:06:43 – Verabschiedung: „Macht es gut, wie immer kuschelt euch ein, macht nicht zu lang heute und dann sehen wir uns bald wieder. Bis dann.“
+- [Idee] Lost-Place-Level „verlassenes Thermalbad“ mit Fundstücken (Kassette Nr. 11, DPD-Tabletten, D-Mark-Preisliste, Mentos), Polizei-Fehlalarm als Event (Versteckspiel; dann sind es nur die Stadtführer); Durchsage „Wir sind nur 230 Leute“ / „Das ist ein 480p“; Brunnen-Rubrik „Brunnen bei Nacht – man sieht nichts“; Ortsrätsel „Torfhaus – Gebäck oder Dorf?“; Running Gag „Kuschelt euch ein“ als Abschiedsdurchsage.
+
+FERTIG: 1 Videos gelesen

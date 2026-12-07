@@ -488,9 +488,12 @@ export function buildTesla() {
   // Innenlicht (nur beim Kameraschwenk hell, damit man Mini Adam gut sieht): ein Spot von vorne oben
   // auf ihn – eine Punktleuchte schien durchs Glas auf Motorhaube und Türen (helle Flecken im Lack)
   const cabinLight = new THREE.SpotLight(0xfff1dd, 0, 2.2, 0.62, 0.6, 1.5);
-  cabinLight.position.set(SEAT_X, 1.24, uToZ(2.24));
-  cabinLight.target.position.set(SEAT_X, 0.96, uToZ(2.66));
-  root.add(cabinLight, cabinLight.target);
+  // Sie hängt nicht am Wagen, sondern steht (über main.js) direkt in der Szene und läuft mit ihm mit: Spiegel,
+  // Seitenfenster und Rückfahrkamera blenden den Wagen aus, und mit ihm wäre die Leuchte verschwunden – three.js zählte
+  // dann eine Lichtquelle weniger und übersetzte für jedes Material, das danach zu sehen ist, ein zweites Programm
+  // (Ruckler mitten in der Fahrt). So bleibt die Zahl der Lichter immer gleich; ausgeblendet wird sie über die Stärke.
+  mitfahren(cabinLight, root, new THREE.Vector3(SEAT_X, 1.24, uToZ(2.24)));
+  mitfahren(cabinLight.target, root, new THREE.Vector3(SEAT_X, 0.96, uToZ(2.66)));
 
   // weicher Bodenschatten (sonst schwebt der Wagen, vor allem bei Regen ohne Sonnenschatten)
   const groundMat = W.basic({ color: 0x000000, map: contactShadowTexture(), transparent: true, opacity: 0.55, depthWrite: false });
@@ -738,6 +741,14 @@ export function buildTesla() {
     setWipers(a0, a1) {
       wipers.set(a0, a1);
     },
+    /**
+     * Nicken (pitch, um x) und Wanken (roll, um z) der Karosserie, wie sie der Wurzel gegeben werden: Die Räder rücken
+     * um so viel zurück, dass sie auf der Straße bleiben (kleine Winkel: Höhe x·roll − z·pitch), auch beim Hub heave
+     * der Karosserie über einer Fuge.
+     */
+    setChassis(pitch, roll, heave = 0) {
+      for (const w of wheels) w.position.y = TESLA.wheelR + w.position.z * pitch - w.position.x * roll - heave;
+    },
     setBrake(b) {
       if (b === brake) return;
       brake = b;
@@ -760,4 +771,22 @@ export function buildTesla() {
       recLed.visible = Math.sin(t * 4) > -0.2;
     },
   };
+}
+
+/**
+ * obj (nicht im Wagen eingehängt) folgt dem Wagen root an der Stelle local (in Wagenkoordinaten): seine Weltmatrix
+ * wird bei jedem Durchgang aus der des Wagens gerechnet, auch wenn der Wagen gerade ausgeblendet ist.
+ */
+function mitfahren(obj, root, local) {
+  const lokal = new THREE.Matrix4().makeTranslation(local.x, local.y, local.z);
+  obj.position.copy(local);
+  obj.matrixAutoUpdate = false;
+  const folgen = () => {
+    root.updateWorldMatrix(true, false);
+    obj.matrixWorld.multiplyMatrices(root.matrixWorld, lokal);
+    obj.matrix.copy(obj.matrixWorld);
+    obj.matrixWorldNeedsUpdate = false;
+  };
+  obj.updateMatrixWorld = folgen;
+  obj.updateWorldMatrix = folgen;
 }

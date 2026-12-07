@@ -592,6 +592,7 @@ function soften(mat) {
 // 3 Ring, der sich auf der Fläche ausbreitet (aFlow = Wachstum und Phase, uv.x = Dauer).
 // uWater = (Zeit in s, Regen 0 … 1). Steht die Zeit, steht das Wasser – es bleibt aber als Wasser lesbar.
 const WATER_PARS = /* glsl */ `uniform vec2 uWater;
+uniform vec2 uShow;
 varying float vKind;
 varying vec2 vWuv;
 varying vec4 vFlow;
@@ -608,14 +609,16 @@ if (aKind > 1.5) {
   vLife = ckTau;
   if (aKind < 2.5) {
     float ckS = ckTau * ckT;
-    transformed += aFlow.xyz * ckS;
+    // Wasserspiel (BrunnenTV Spezial): die Tropfen fliegen im Takt höher und weiter
+    float ckBoost = 1.0 + uShow.x * (0.25 + 0.3 * sin(uShow.y * 3.6 + aFlow.w * 6.2832));
+    transformed += aFlow.xyz * ckS * ckBoost;
     transformed.y -= 4.905 * ckS * ckS;
   } else {
     transformed += aFlow.xyz * ckTau;
   }
 } else if (aKind > 0.5) {
   // Wülste laufen mit dem Wasser den Strahl entlang
-  transformed += normal * (sin(uv.y * 7.0 - uWater.x * aFlow.x * 7.0 + aFlow.z) * aFlow.y);
+  transformed += normal * (sin(uv.y * 7.0 - uWater.x * aFlow.x * 7.0 + aFlow.z) * aFlow.y * (1.0 + uShow.x * 1.4));
 }
 `;
 const WATER_FRAG = /* glsl */ `#include <color_fragment>
@@ -650,8 +653,18 @@ const WATER_FRAG = /* glsl */ `#include <color_fragment>
   }
 }
 `;
-// Strahlen und Tropfen: in der Mitte durchscheinend, zu den Rändern hin dichter und heller (wie ein echter Wasserstrahl)
+// Strahlen und Tropfen: in der Mitte durchscheinend, zu den Rändern hin dichter und heller (wie ein echter Wasserstrahl).
+// Im Wasserspiel (uShow.x > 0, BrunnenTV Spezial) leuchtet das Wasser in wandernden Farben (Farbenspiel wie am Bellagio).
 const WATER_GLINT = /* glsl */ `#include <emissivemap_fragment>
+if (uShow.x > 0.001) {
+  // kräftige Farben (Farbton rund um den Kreis, volle Sättigung), langsam wandernd und je Strahl versetzt
+  float ckH = fract(uShow.y * 0.16 + vWuv.y * 0.08 + vWuv.x * 0.04 + vFlow.z * 0.11);
+  vec3 ckHue = clamp(abs(fract(ckH + vec3(0.0, 0.6667, 0.3333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+  // im Takt der Musik pulsiert das Licht
+  float ckBeat = 0.75 + 0.25 * sin(uShow.y * 7.48);
+  diffuseColor.rgb = mix(diffuseColor.rgb, ckHue * 0.6, 0.85 * uShow.x);
+  totalEmissiveRadiance += ckHue * (0.85 * ckBeat * uShow.x);
+}
 if (vKind > 0.5 && vKind < 2.5) {
   float ckF = 1.0 - abs(dot(normal, normalize(vViewPosition)));
   diffuseColor.a = mix(0.5, 0.95, ckF * ckF);
@@ -676,10 +689,11 @@ if (vKind < 0.5) {
 `;
 // Durchscheinend, aber mit Tiefenschreiben: Becken und Boden liegen darunter, also stimmt die Reihenfolge innerhalb
 // eines Brunnens (erst die Fläche, dann Strahlen und Tropfen darüber).
-function waterMaterial(F, uWater) {
+function waterMaterial(F, uWater, uShow) {
   const mat = F.std({ vertexColors: true, roughness: 0.16, metalness: 0, envMapIntensity: 1.1, transparent: true });
   return patch(mat, 'water', (shader) => {
     shader.uniforms.uWater = uWater;
+    shader.uniforms.uShow = uShow;
     shader.vertexShader = 'attribute vec4 aFlow;\nattribute float aKind;\n' + WATER_PARS + shader.vertexShader.replace('#include <begin_vertex>', WATER_VERT);
     shader.fragmentShader = WATER_PARS + shader.fragmentShader.replace('#include <color_fragment>', WATER_FRAG).replace('#include <emissivemap_fragment>', WATER_GLINT);
   });
@@ -691,13 +705,15 @@ export function cityCore(F) {
   let c = cores.get(F);
   if (!c) {
     const uWater = { value: new THREE.Vector2(0, 0) };
+    // Wasserspiel: Stärke 0 … 1, Zeit der Show (BrunnenTV Spezial, scenes/tv.js)
+    const uShow = { value: new THREE.Vector2(0, 0) };
     c = {
       F,
       // Schatten von den Vorderseiten: mit dem großen Bias der Sonne (≈ 0,2 m) bliebe sonst unter jedem Dachüberstand
       // ein heller Streifen stehen (die Rückseite der dünnen Dachplatte liegt zu nah an der Wand darunter)
       matte: soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })),
       glossy: soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT })),
-      water: waterMaterial(F, uWater),
+      water: waterMaterial(F, uWater, uShow),
       // Leuchtendes (Ampel, Lichterketten): ohne Licht und Schatten, damit es auch im Schatten leuchtet
       glow: F.basic({ vertexColors: true }),
       uWater,
@@ -707,6 +723,10 @@ export function cityCore(F) {
       /** Wasser bewegen: t = Zeit in Sekunden (steht sie, steht das Wasser), rain = Regenstärke 0 … 1. */
       setWater(t, rain = 0) {
         uWater.value.set(t % 3600, rain);
+      },
+      /** Wasserspiel der Brunnen (BrunnenTV Spezial): k = Stärke 0 … 1, t = Zeit der Show in Sekunden. */
+      setShow(k, t = 0) {
+        uShow.value.set(k, t % 3600);
       },
     };
     cores.set(F, c);
@@ -1363,6 +1383,14 @@ class Part {
       }
     }
     this._tris(P, N, idx, col, { flat: true, kind: 1, k: o.k, flow: [o.speed ?? Math.max(0.6, Math.hypot(v0[0], v0[1], v0[2]) * 0.5), r * (o.pulse ?? 0.28), o.ph ?? 0, 0] }, null, UV);
+    // für die Wertung von BrunnenTV (game/wertung.js): wie hoch das Wasser dieses Strahls über dem Boden steht (höchster
+    // Punkt seiner Bahn, in den Maßen des fertigen Bausteins) – done() trägt Zahl und Höhe der Strahlen in die info
+    const ta = Math.min(T, Math.max(0, v0[1] / g));
+    const e = this.bau.m.elements;
+    const ax = p0[0] + v0[0] * ta;
+    const ay = p0[1] + v0[1] * ta - 0.5 * g * ta * ta;
+    const az = p0[2] + v0[2] * ta;
+    this.bau.jets.push(e[1] * ax + e[5] * ay + e[9] * az + e[13]);
     return [px, py, pz, T];
   }
 
@@ -1457,6 +1485,7 @@ export class Bau {
     this.flip = false;
     this.stack = [];
     this.recol = null;
+    this.jets = [];
     this.T = new Part(this, false);
     this.F = new Part(this, false);
     this.G = new Part(this, true);
@@ -1764,7 +1793,9 @@ export class Bau {
     const light = this.L.geometry();
     const roof = this.R.geometry();
     const tris = (this.T.p.length + this.F.p.length + this.G.p.length + this.W.p.length + this.L.p.length + this.R.p.length) / 9;
-    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris } };
+    // Strahlen (Part.jet): wie viele, und wie hoch das Wasser am höchsten steht (Meter über dem Boden des Bausteins)
+    const jets = this.jets.length ? { n: this.jets.length, top: Math.max(...this.jets) } : null;
+    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris, ...(jets ? { jets } : {}) } };
   }
 }
 

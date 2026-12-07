@@ -1,7 +1,7 @@
 // BrunnenTV am Navi-Ziel: Einstellungen, Megafon, Album-Standbild – aus main.js gelöst. Was die Folge vom Spiel
 // braucht, holt sie über den Szenen-Kontext m (scenes/context.js).
 import * as THREE from 'three';
-import { TV, ONE_SIDED, dollyFor, megaphoneAt, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, windowAt } from '../world/xxl/brunnentv.js';
+import { TV, ONE_SIDED, dollyFor, megaphoneAt, schneide, shotAt, shotPose, lookAt as tvLookAt, tvShots, tvPlan, windowAt } from '../world/xxl/brunnentv.js';
 import { goalKind } from '../world/kit/layout.js';
 import { places } from '../map/graph.js';
 import { buildHandMegaphone } from '../models/megaphone.js';
@@ -9,7 +9,14 @@ import { clamp, smoothstep } from '../util.js';
 import { storeSave } from '../save.js';
 import { stopRun } from './stop.js';
 import { standSeen } from '../world/xxl/popstand.js';
+import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { m } from './context.js';
+import { spezialFx, spezialFxStop } from './spezial-fx.js';
+import { ERZAEHLUNG } from '../game/finale.js';
+
+// Staffelfinale (finale.js): die Abschnitte der Folge – und dazu die Einstellungen der Erzählung
+const FINALE_PLAN = { a: 'kran', b: 'fenster', c: 'brunnen', d: 'frosch' };
+const FINALE_CAMS = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 
 // --- BrunnenTV am Navi-Ziel (world/xxl/brunnentv.js TV, Game.startBrunnenTV) ----------------------------------------
 // Der Wagen steht neben dem Brunnen, das Spiel läuft weiter und führt die Zeit der Folge (Sätze, Chat, OMI). Hier
@@ -70,7 +77,10 @@ export function tvBegin(e) {
   r.plan = tvPlan(e.n, key, r.plan);
   // Wo ist Walte? Er steht am Rand der Brunnen-Kamera (city.js group.walte): in seiner Folge läuft sie ab dem Ruf
   if (e.walte) r.plan = { ...r.plan, c: 'brunnen', d: 'brunnen' };
-  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided } : { oneSided }, r.plan);
+  // das Staffelfinale hat feste Abschnitte und für seine Erzählung eigene Einstellungen (finaleCam)
+  const fin = !!(m.game.tv && m.game.tv.fin);
+  if (fin) r.plan = { ...FINALE_PLAN };
+  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided } : { oneSided }, r.plan, fin ? FINALE_CAMS : []);
   Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi });
   r.from.copy(m.camera.position);
   m.camera.getWorldDirection(r.fromLook).multiplyScalar(20).add(m.camera.position);
@@ -85,6 +95,24 @@ export function tvBegin(e) {
   // Wo ist Walte? (memes.js folgeStart): Heute steht er halb hinter dem Brunnen (city.js group.walte)
   r.walte = (e.walte && e.town && e.town.group && e.town.group.walte) || null;
   if (r.walte) r.walte.visible = true;
+  // Zeigt die Wertung einen Regenbogen (game/wertung.js), steht er im Sprühnebel über dem Becken (regenbogen.js)
+  const w = m.game.tv && m.game.tv.wertung;
+  bogenWeg();
+  if (w && w.regenbogen) {
+    r.bogen = makeRegenbogen(w.spritz);
+    r.bogen.position.set(q.world.x, q.world.y + (fi && fi.water > 0 ? fi.water : 0.5), q.world.z);
+    r.bogen.userData.set(0);
+    m.scene.add(r.bogen);
+  }
+}
+
+/** Der Regenbogen der Folge verschwindet (Ende der Folge, neue Folge). */
+function bogenWeg() {
+  const b = tvRun.bogen;
+  if (!b) return;
+  b.removeFromParent();
+  b.userData.dispose();
+  tvRun.bogen = null;
 }
 
 /** Nach game.update: Ist die Folge vorbei (ihr Fahrplan zu Ende), übernimmt der Spieler, wo er steht. */
@@ -107,6 +135,8 @@ export function tvHorn() {
 
 export function tvStop() {
   tvRun.on = false;
+  spezialFxStop();
+  bogenWeg();
   if (tvRun.walte) tvRun.walte.visible = false;
   tvRun.walte = null;
   tvRun.walteView = false;
@@ -118,7 +148,9 @@ export function tvStop() {
 /** Nach der Welt: Fenster, Megafon und Kamera dieses Bilds. Ergebnis: { inside, look, megafon } für Mini Adam. */
 export function tvPlace(dt) {
   const r = tvRun;
-  const t = m.game.brunnenT();
+  // (die sichtbare Zeit: im Staffelfinale steht sie still, solange Herr Schönnbrun erzählt – dann zeigt finaleCam das Bild)
+  const t = m.game.tvVisT();
+  const fc = m.game.finaleCam();
   m.updateCarMatrix();
   m.tesla.setWindow(windowAt(t));
   const mk = megaphoneAt(t);
@@ -126,6 +158,13 @@ export function tvPlace(dt) {
   let fade = 0;
   let inside = false;
   const S = r.shots;
+  // die Kamera gehört nur auf den Brunnen: Nach der Eröffnung (oder mitten in der Regel) schneidet sie vom Fenster weg
+  // (game/eroeffnung.js KAMERA; das Staffelfinale hat seine eigenen Schnitte)
+  const gtv = m.game.tv;
+  if (gtv && gtv.schnitt && S.von !== gtv.schnitt && !gtv.fin) {
+    S.von = gtv.schnitt;
+    schneide(S, gtv.schnitt);
+  }
   const shot = shotAt(t, S);
   // die erste Einstellung der Folge (dorthin gleitet die Drohne, aus dem Cockpit wird abgeblendet) und die letzte
   const first = S.seq[0][2];
@@ -138,6 +177,13 @@ export function tvPlace(dt) {
     m.setFov(58);
     inside = true;
     fade = t / TV.fade;
+  } else if (fc && S[fc.name]) {
+    // Erzählung des Staffelfinales: jede Einstellung fährt ihre Bahn in der Länge ihres Satzes
+    const s = { ...S[fc.name], t: [0, Math.max(0.5, fc.d)] };
+    shotPose(s, fc.u, r.pose, dollyFor(aspect, s.dolly));
+    m.camera.position.fromArray(r.pose.pos).applyMatrix4(m.carMatrix);
+    m.camera.lookAt(m.tmpV2.fromArray(r.pose.look).applyMatrix4(m.carMatrix));
+    m.setFov(s.fov);
   } else if (shot !== 'zurueck') {
     const s = S[shot];
     shotPose(s, t, r.pose, dollyFor(aspect, s.dolly));
@@ -176,8 +222,15 @@ export function tvPlace(dt) {
   }
   m.fxState.fade = clamp(fade, 0, 1);
   r.inside = inside;
+  // der Regenbogen: zur Kamera gedreht (nur um die Senkrechte), blendet nach der Bauchbinde ein und zum Schluss aus
+  if (r.bogen) {
+    r.bogen.rotation.set(0, Math.atan2(m.camera.position.x - r.bogen.position.x, m.camera.position.z - r.bogen.position.z), 0);
+    r.bogen.userData.set(0.78 * smoothstep(TV.card, TV.card + 1.5, t) * (1 - smoothstep(TV.back[0] - 0.6, TV.back[0], t)));
+  }
   // Walte im Bild der Brunnen-Kamera (nicht im Abblenden): Wer ihn jetzt entdeckt und hupt, hat ihn gefunden (tvHorn)
   r.walteView = !!(r.walte && shot === 'brunnen' && fade < 0.5 && standSeen(r.walte, [{ cam: m.camera, far: 60 }]));
+  // Spezialfolgen: Wasserspiel und Stickstoffnebel (spezial-fx.js)
+  spezialFx(r, t);
   // das Megafon vom Beifahrersitz ist in seiner Hand
   m.tesla.seatMegaphone(!m.tesla.adam.megaphoneShown);
   // das Standbild fürs Album: in der Brunnen-Kamera mit dem Megafon am Fenster

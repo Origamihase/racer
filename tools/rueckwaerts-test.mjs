@@ -12,6 +12,7 @@
 // - Nichts zählt doppelt oder rückwärts: Reisekilometer, Strecke, saubere Strecke, Regenstrecke, linke Spur, Uhr,
 //   Blitzer (Blitz, Lob, Foto), Abschnitte, Orte, Gabelungen und Ankünfte.
 // - Wer nie rückwärts fährt, fährt genau wie vorher: derselbe Stream mit und ohne die Erlaubnis stimmt auf den Cent.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { Player, REVERSE } from '../src/game/player.js';
 import { Game } from '../src/game/game.js';
 import { Trip } from '../src/game/trip.js';
@@ -191,6 +192,7 @@ function stream(seed = 11) {
   let ids = 0;
   const trip = new Trip({ rng: Math.random });
   game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(),
@@ -328,6 +330,7 @@ function back(g, sec, each) {
   const nav = new NavModel(trip);
   let ids = 0;
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(),

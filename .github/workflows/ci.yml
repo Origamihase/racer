@@ -4,7 +4,8 @@
 #   damit Pull Requests sich nicht mehr gegenseitig in dieser einen großen Datei in die Quere kommen,
 # - ESLint findet nichts (`npm run lint`),
 # - alle Prüfstände (`npm test`) laufen durch,
-# - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`),
+# - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`), danach eine Dauerfahrt
+#   von 8 Spielminuten mit Autopilot, die Hälfte im Regen (`npm run dauerfahrt`, eigener Job),
 # - und als dritter Job: die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und
 #   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
 #   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“);
@@ -33,9 +34,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -71,7 +72,7 @@ jobs:
 
       - name: docs/ für GitHub Pages bereitlegen
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: docs
 
@@ -80,9 +81,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -101,20 +102,46 @@ jobs:
 
       - name: Bild der Probe
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: browser-probe
           path: browser-probe.png
           if-no-files-found: ignore
+
+  # (Audit 4, Befund 2) acht Spielminuten am Stück mit dem Autopilot, die Hälfte im Regen: Das Bild darf nie stehen.
+  # Eigener Job neben der Welt-Probe: Der Rechner der CI braucht dafür rund eine Viertelstunde.
+  dauerfahrt:
+    name: Dauerfahrt
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Dauerfahrt (8 Spielminuten, Hälfte im Regen)
+        run: npm run dauerfahrt
 
   welt:
     name: Welt-Probe
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -165,7 +192,7 @@ jobs:
 
       - name: Bilder der Rundfahrt
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: bilderbogen
           path: |
@@ -176,7 +203,7 @@ jobs:
 
   pages:
     name: Pages
-    needs: [pruefen, browser, welt]
+    needs: [pruefen, browser, dauerfahrt, welt]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -193,4 +220,4 @@ jobs:
     steps:
       - name: Veröffentlichen
         id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

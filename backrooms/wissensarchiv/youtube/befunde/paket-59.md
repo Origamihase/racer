@@ -1,0 +1,308 @@
+# Befunde Paket 59
+
+## Nürnberg (LEGO, U-Bahn und Kaiserburg) | 1.2.18 | komplette Aufzeichnung (15dMc9rcCLo, Stream 01.02.2018, hochgeladen 2018-02-02, Livestream-Aufzeichnung 4:19:29)
+https://youtu.be/15dMc9rcCLo
+Kurzinhalt: SkylineTV LIVE aus Nürnberg mit Kamera-„Ehrenmann“ Ice Dragon und Guide „Mr. Monster Jammer“ (Florian, technischer Modellbauer): Kaiserburg mit Hufabdruck-Legende, Hauptmarkt mit dem „Schönen Brunnen“ (großes BrunnenTV mit Herrn Schönenbrunnen), Tchibo-Besuch, Heilig-Geist-Spital; später LEGO, U-Bahn usw. Sprachstudio: CF; Chat-Mods Malte, CF, Ice Dragon. Adam kommt gerade aus Kapstadt zurück.
+
+### Teil 1: Kaiserburg und Mr. Monster Jammer (0:00:00 – ca. 0:39:00)
+- [Gag] 0:00:00 – Begrüßung: „Hi Party People! Ich bin Adam und ich stehe gerade live in Nürnberg, weil das ist das Konzept.“ Jeden Donnerstag 18–22 Uhr in einer anderen Stadt, „manchmal im Ausland, manchmal im Inland“; es gibt auch eine Zusammenfassung „mit allergrößter Mühe“ geschnitten.
+- [Person] 0:00:28 – „Ehrenkameramann“ Ice Dragon (wohnt in der Nähe): „Was wäre ich ohne ihn? Richtig, ein Mensch ohne Kamera-Ehrenmann.“
+- [Person] 0:00:53 – „Ehrenmannigkeit im Sprachstudio bei CF“: fasst den Chat im Ohr zusammen; Mods Malte, CF und jetzt auch Ice Dragon (mit Handy nebenbei).
+- [Gag] 0:01:10 – Passanten-Dialog-Parodie: „Dann sage ich, ich bin Farid, der Magier.“ – „Farid, hast du dir Haare wachsen lassen?“
+- [Fakt] 0:01:28 – Rassistische/Nazi-Kommentare im Chat werden sofort rausgeworfen; „Denn dafür stream ich in Full HD.“ [kein Gag – Politik/Moderation]
+- [Person] 0:01:54 – Guides angekündigt: „Mr. Monster Jammer“ (Treffpunkt Kaiserburg) und später „Meister Proper“.
+- [Fakt] 0:02:21 – Adam ist „wieder aus Kapstadt hierher geflogen“; kalt, man sieht den Atem: „Deswegen kann ich so tun, als wenn ich Raucher bin.“
+- [Gag] 0:02:41 – Geburtstags-Überraschung von Ice Dragon: ein Mikrofon-Windschutz (Schaumstoff-Popschutz) mit dem originalen „Live“-Logo – „Ach du Scheiße. Ein Überfall.“ / „Das war doch jetzt scheißteuer, oder nicht?“; dazu passender Pullover; „Damit können wir so richtig fett auf Reporter machen“, „Profi-Umfragen … Meinungsforschung“.
+- [Gag] 0:05:13 – Wahrsager-Geschichte: Jahrmarkt-Wahrsager sagte, das ausgeliehene Mikrofon halte „ungefähr bis Mitte 2018“ – durch den Windschutz „schlagartig die Lebenszeit … um zwei Jahre verlängert“.
+- [Fakt] 0:05:13 – Adam will das damals ausgeliehene Mikrofon mit übrig bleibenden Spenden abkaufen.
+- [Mechanik] 0:06:23 – Erste Spende: Mr. Monster Jammer 2,38 € für „Gifhorn mit Gugu“; „Ludwigsburg mit Sabrina“ hat schon vor 18 Uhr den Anfang gemacht (Abstimmung, wohin es nächsten Donnerstag geht).
+- [Gag] 0:06:57 – Spenden „helfen das zu finanzieren, was ihr nicht mehr seht, weil es verdeckt ist, professionellerweise“ (der Windschutz).
+- [Gag] 0:07:11 – „Wir erkennen ihn an einer roten Rose, das hoffe ich einfach mal.“
+- [Mechanik] 0:07:37 – „7 spendete 7 Euro für Siegen“ (User namens „7“, Verwirrung über den Betrag).
+- [Fakt] 0:08:23 – Adam übernachtet in Nürnberg, fliegt morgen um 7 Uhr für ca. 9 € nach Krakau – „günstiger mit dem Flugzeug, als ich für 100 Kilometer mit der Bahn bezahlen würde“; Rückflug für 19 € schon vorsorglich gebucht.
+- [Gag] 0:08:56 – Neues Mikrofon „deckt alles … wenn Polizei gefahren kommt … das wird alles übertönt von diesem geilen Schaumstoff“.
+- [Person] 0:09:27 – Chat: Agent Eskalateur hat in der Burg mit dem Geschichts-LK übernachtet; Bim Bam: „dieser Weg wird halt schwerer sein“.
+- [Mechanik] 0:09:50 – Hering 2 € und „Fette Sau“ 3,01 € für Ludwigsburg – „Also echt vielen Dank, du fette Sau.“
+- [Gag] 0:10:37 – Chat: „muss das Rauchen aufgeben, da geht die Puste aus“ – „Hä, ich rauche doch gar nicht.“
+- [Mechanik] 0:10:50 – „897 Euro“ (Username) spendet 2,26 € für „Büsing am Hohen“ (Hörfehler) – „Ich hoffe, so nennst du dich auch vor dem Finanzamt.“
+- [Gag] 0:11:09 – Heiko: Adam muss mit dem Popschutz mehr schleppen – „beim Kameramann kommt ja auch jede Woche ein neuer Stick dazu“.
+- [Fakt] 0:11:19 – Chat fragt nach Nürnberger Lebkuchen.
+- [Gag] 0:12:12 – Kamera wird leichter, je mehr Datenvolumen verbraucht wird: „nach Südafrika … 20 GB weniger im Gepäck“.
+- [Fakt] 0:12:36 – „Kleiner Shitstorm“ nach Adams Video über die Deutsche Bahn: Leute von „Drehscheibe Online“ (Bahnforum) haben ihn beleidigt; er wartet dort noch auf die Freischaltung.
+- [Gag] 0:13:01 – „Ich habe den Zockerblick nach so ein paar Monaten.“
+- [Gag] 0:13:51 – Adam über früher: in winzigen Orten „gehe ich in so ein Teil und randaliere da, aber jetzt nicht mehr. 2018 wird anders“.
+- [Person] 0:14:12 – Mr. Monster Jammer heißt Florian, seit zwei Jahren zugezogen (stammt aus Thüringen, 0:29:55). Tipp: „Wenn ihr gucken wollt, ob jemand lügt … fragt nach dem Vornamen.“
+- [Fakt] 0:14:41 – Stream-Start verwirrt: Florian sollte an der blau markierten Stelle warten, Adam begann woanders (Starbucks), weil O2 „noch nicht“ bereit war.
+- [Person] 0:15:12 – Rückblick Krakau: Auftritt von Jana (bekannt von „Massengeschmack“) als „Guide mit vier Buchstaben“ war abgesprochen; Florian war enttäuscht, dass es nicht echt war.
+- [Gag] 0:16:20 – „Kannst mich auch Günther nennen.“ – „Ach, machen wir Mr. Monster Jammer.“
+- [Person] 0:16:52 – Rabenpoet: „Es ist Meister Propper“ – Meister Proper (Daniel) ist eingeladen, aber unsicher, ob er kommt.
+- [Mechanik] 0:17:05 – Mima 10 € für Ludwigsburg („hilft, die Fahrt dorthin zu finanzieren“).
+- [Person] 0:17:16 – Sabrina (Ludwigsburg) kennt Adam aus der Produktion „Netzpräger“ (Hörfehler); „genauso trocken wie ich“ – Chat macht Zweideutigkeiten draus: „Schämt ihr euch denn?“
+- [Fakt] 0:18:03 – Zuschauerzahl 164.
+- [Gag] 0:18:15 – CF im Sprachstudio trinkt „einmal pro vier Stunden“ – „wenn er schon den ganzen Tag in der Sauna sitzen muss“ (Sprachstudio = Sauna-Running-Gag).
+- [Ort] 0:18:33 – Frauenkirche mit „Männleinlaufen“ (Florian verballhornt: die Musikerfiguren machen „Smash Smash“ und „Bim Bam“ – Chatnamen als Figuren), Restaurant mit Nussstullen.
+- [Ort] 0:19:15 – Kaiserburg-Legende: Ein Ritter ist mit seinem Pferd runtergesprungen, Hufabdruck in der Mauer.
+- [Gag] 0:19:31 – User „Nase“ fragt, worum es geht – „Du hast Nase gefunden?“ – „Nee, aber ich glaube den Hufabdruck.“
+- [Fakt] 0:19:44 – Adam-Erklärformel: „mit vier Handyprovidern gleichzeitig durch die Gegend und stream in Full HD“.
+- [Mechanik] 0:20:08 – NEU: „offizielle SkylineTV-Hymne“ soll künftig immer am Anfang gesungen werden: alle aufstehen, Hand aufs Herz, „Wir sind in Nürnberg und streamen in Full HD“ (Eigenreim, kein Songtext).
+- [Gag] 0:21:27 – Chat: im Rollstuhl, Aufstehen sei Diskriminierung – „ich meine das ja nur mental aufstehen“; Fleischschluppe: „ich habe Knie“. [kein Gag – Gesundheit]
+- [Ort] 0:21:51 – Aussicht: Wolkenkratzer und Fernsehturm.
+- [Gag] 0:22:23 – Neue Hymne in Planung: „Steh auf, wenn du in Full HD streamst“.
+- [Mechanik] 0:22:38 – Hering und „Imp oder Fake-Imp“ für Ludwigsburg; Erik 2 € für Mannheim – „hilft, Haribo Goldbären von der Tankstelle zu finanzieren. Nein, Spaß … weil ich das halt frech finde“ (Tankstellenpreise).
+- [Gag] 0:23:15 – Kicker-Redaktion: „Kicker haben wir in Erfurt gesehen“ – Verwechslung Kicker (Magazin) und Kicker.
+- [Fakt] 0:24:37 – Reichsparteitagsgelände wurde erwogen, aber wegen Dunkelheit verworfen; Florian erklärt es neutral als „negativen Wahnsinn“ (Kongresshalle, Deutsches Stadion). [kein Gag – Politik/Geschichte]
+- [Gag] 0:25:29 – Wikipedia-Spendenaufruf-Parodie: Wenn Wikipedia wie SkylineTV wäre, käme mitten im Artikel: welcher Artikel als nächstes, entscheidet sich bis 22 Uhr – „Man muss dann manchmal einfach immer weiterlesen, weil sich die Spendenphase verlängert.“
+- [Fakt] 0:25:47 – Florian scherzt: „Da muss man ja auch 500 Euro spenden, um nach Dingsda zu kommen.“
+- [Mechanik] 0:26:11 – Gugu-Missverständnis: Gugu dachte, nur die Gewinnerstadt behält die Spenden, und stellte nach dem Stream PayPal-Käuferschutzanträge über 60, 80 und 100 € (240 €); Adam erstattete zurück und schrieb nun klar auf die Homepage, dass Spenden immer gespendet sind (diesmal „für Mikrofon“).
+- [Fakt] 0:27:00 – Adam führt eine Tabelle, woher neue Zuschauer kommen: 8 von 10 über YouTube-Vorschläge oder Weiterempfehlungen.
+- [Fakt] 0:27:57 – Vor ca. zwei Wochen gewann die führende Stadt mit 220 €; bei großen Einzelbeträgen rät Adam eher zum Verteilen.
+- [Person] 0:28:37 – Gugu kommt aus Gifhorn und würde dort als Guide zeigen; Ludwigsburg/Sabrina auch im Rennen.
+- [Gag] 0:29:15 – „Wir bekommen bei SkylineTV die Sightseeing-Sendung … Das Sightseeing-Magazin“; „Alter, das geht hier vier Stunden.“
+- [Gag] 0:29:42 – Chat fragt, ob ein Grill für Nürnberger Würstchen ausgepackt wird – „Ja, machen wir. Selbstgemacht.“
+- [Mechanik] 0:30:13 – Eric 5,01 € für Mannheim („gut erreichbar von Frankfurt aus“).
+- [Gag] 0:30:40 – Passant gefragt: „Ich mache zwar ein Sightseeing-Format, aber ich habe keine Ahnung.“ / „Das dauert mir zu lange. Tschüss.“
+- [Ort] 0:31:40 – Kneipentipps aus dem Chat: „Schmelztiegel“ (Kellergewölbe), „Bratwurströslein“ (sehr voll, laut).
+- [Gag] 0:32:13 – „kaum sind wir irgendwo drin, heißt es, dafür haben wir für Nürnberg gespendet“.
+- [Ort] 0:33:09 – Hufabdruck gefunden („Das Freistück sogar. Bonus.“) – „am Ende ist es eh nur so ein Ranzabdruck, sorry Stadt Nürnberg“.
+
+### Teil 2: Ratespiel, Schöner Brunnen, Hauptmarkt (ca. 0:33:47 – 1:09:00)
+- [Mechanik] 0:33:51 – Chat-Ratespiel „Ratet den Beruf von Mr. Monster Jammer“ (wie letzte Woche): Tipps IT, Maurer, Metzger, Heilpraktiker, Erzieher („Ich hasse Kinder, ich hasse Menschen“), Bestatter, Insolvenzverwalter („Ich bin insolvent, aber kein Insolvenzverwalter“), Schornsteinfeger.
+- [Gag] 0:34:50 – Adam: „Ich hasse auch Menschen und ich lasse es jeden Donnerstag zwischen 18 und 22 Uhr die jeweilige Stadt spüren.“
+- [Fakt] 0:35:25 – Berufsschule in Biedenkopf (Hessen) – Adam: der Chat kann gern für Biedenkopf abstimmen.
+- [Fakt] 0:35:37 – Adam läuft langsam „aus technischen Gründen“ (Stream-Stabilität).
+- [Person] 0:36:18 – Auflösung: „technischer Modellbauer, Fachrichtung Anschauung“ – baut Anschauungsmodelle und Prototypen; Gesellenstück: eine LED, 25-fach vergrößert im Halbschnitt.
+- [Fakt] 0:38:32 – Adam-Traum: bei einer Million ein Modell der Frankfurter Skyline bauen lassen.
+- [Fakt] 0:38:44 – Zuschauer pflegen eine Karte aller SkylineTV-Live-Orte mit Reiseweg; Adam will sie auf der Homepage verlinken.
+- [Brunnen] 0:39:11 – Hauptmarkt (Christkindlesmarkt-Platz): Florian „ärgert“ Adam – das goldene Ding, das er für eine Weihnachtspyramide hielt, steht das ganze Jahr: „das ist ein Brunnen … er heißt Schöner Brunnen“. Chat: „Brunnen-TV, Brunnen-TV“; heute kommen „noch viele Brunnen“.
+- [Brunnen] 0:40:33 – Wikipedia-Nürnberg-Artikel zeigt ein Foto mit Unterschrift „Schöner Brunnen“.
+- [Mechanik] 0:40:48 – Live-Stalking auf der Website erst jetzt aktiviert – „damit ihr irgendwo anrufen könnt und sagen: zwei Cheeseburger bitte“.
+- [Brunnen] 0:41:04 – Adam erklärt BrunnenTV für Neue: bei jedem Brunnen ein kurzer Ausschnitt „mit einer komischen Stimme“, hochgeladen auf Kanälen nur aus solchen Ausschnitten; wer zufällig ein Brunnenvideo findet, kennt den Kontext nicht – „Sturm der Faszination“ im Chat bei jedem Brunnen.
+- [Brunnen] 0:41:44 – Legende vom Ring am Schönen Brunnen: am goldenen (Messing-)Ring drehen bringe Glück; Nürnberger meinen, der Stahlring auf der anderen Seite sei richtig; der Originalring ist nicht mehr da. Gelesen: Frau dreht dreimal → schwanger.
+- [Gag] 0:42:30 – „Es ist wie bei mir bei den Livestreams. Ich drehe dreimal und schon ist jemand schwanger.“
+- [Gag] 0:43:02 – Florian behauptet, er sei Meister Proper – Prüffrage: die zwei Ziffern in dessen E-Mail-Adresse? „4 und 7“ – falsch.
+- [Ort] 0:43:21 – Christkindlesmarkt (im Dezember so voll, dass man nicht treten kann); Adam ist „Fan von kleineren Weihnachtsmärkten“.
+- [Brunnen] 0:44:25 – Tafel vorgelesen: ältester öffentlicher Röhrenbrunnen der Stadt, vollendet 1396, 40 Figuren, 19 m hohe gotische Steinpyramide; Adam scheitert am Vorlesen: „Habt ihr mal ein paar Leerzeichen übrig?“ / „Die waren definitiv bekifft.“
+- [Brunnen] 0:46:10 – „Das war nicht der Ring, sondern einfach nur irgendeine Kanone“; Rohr: „ist dunkel da drin“; Schild „kein Trinkwasser“.
+- [Brunnen] 0:47:03 – Florian: Brunnen war bis vor Kurzem eingerüstet – „extra für dich wieder eröffnet“.
+- [Gag] 0:47:20 – Adam will Touristen am Ring „Bescheid geben, dass sie schwanger werden können“.
+- [Brunnen] 0:48:05 – Gitter um den Brunnen, weil er zu oft beschädigt wurde – „Womit die aber nicht gerechnet haben … mit uns.“
+- [Brunnen] 0:48:37 – Ring-Legende erzählt: Lehrling will Meisterstochter; Meister fordert einen drehbaren Ring im Gitter; Lehrling schmiedet ihn nahtlos ein und verschwindet; Tochter weint – „Er war der Herr der Ringe.“
+- [Gag] 0:49:52 – Naiso: „Ich habe dreimal am Ring gedreht und wurde dick.“ – „In dir wächst ein Kinn.“
+- [Fakt] 0:50:26 – 184 Zuschauer: „wenn ihr Bock habt, schwanger zu werden, dann kommt einfach zu mir und ich zeig euch dann den Ring“.
+- [Gag] 0:51:16 – Man müsse beim Drehen auf dem Rohr stehen (Kupferstich zeigt einen Jungen) – „Meinst du, das ist stabil genug?“ – „Nein.“ – „Aber deswegen sollst du es ja tun.“
+- [Gag] 0:51:49 – Popschutz als „offizielle SkylineTV-Kanone … unschuldigen Passanten Schaumstoff aufs Maul“.
+- [Gag] 0:52:27 – Kletterversuch mit Krampf; Chat (JESD): „es waren keine Krämpfe, das waren Wehen“; „sieht aus wie illegale Mercedes-Werbung“.
+- [Gag] 0:53:51 – Nach dem dreimal Drehen: „Ich hab irgendwie meine Tage nicht bekommen“ – „Hast du Hunger auf Gurken?“
+- [Mechanik] 0:54:58 – Chat-Deal (Spende in Aussicht): Adam soll sich heute auf mindestens fünf Touristen-Selfies drängeln.
+- [Gag] 0:55:35 – Kletterei: „Geschmeidig wie eine Baumnatter … wendig wie ein Panther.“
+- [Fakt] 0:55:48 – Adam isst „stets einen Tic Tac“, ist „süchtig“; Grund: die leeren Tic-Tac-Boxen (orange, zum Auseinanderhalten) dienen als beschriftete SIM-Karten-Boxen pro Land (Polen, Südafrika – dort kleineres Format); Mini-Beschriftungsgerät für 20 €; im Flieger holt er die Box des Ziellands raus.
+- [Ort] 0:56:10 – Frauenkirche: jeden Tag um 12 kommt der Kaiser raus, Figuren laufen dreimal herum.
+- [Brunnen] 0:57:39 – Chat: Adam sorgt dafür, „dass das Brunnen-TV immer ewig weiterläuft, weil er den finalen Brunnen nicht macht – den Endgegner“; CF meinte, der Schöne Brunnen wäre ein schönes Staffelfinale.
+- [Brunnen] 0:58:22 – „Der Herr Schönenbrunnen ist halt erkältet“ (Adam putzt sich die Nase).
+- [Brunnen] 0:58:42 – GROSSES BRUNNENTV am Schönen Brunnen (komische Stimme): „Ich bin jahrelang gereist. Hundert Kilometer. Hab viele Brunnen gesehen. Viele waren aus. Viele waren an. Ein paar waren kaputt, andere hatten einen Zaun.“ Suche „nach dem schönen Brunnen, der mich verzaubert … nach der großen Liebe“; „Normalerweise liefen alle Leute weg. Doch diesmal sagten die Leute ja“; „ist der schöne Brunnen ein schöner Brunnen?“ – „Herr Schönenbrunnen“; Finale mehrfach gebrüllt „Ein schöner Brun(nen)!“ (0:59:48–1:00:18).
+- [Gag] 1:00:24 – „Ja, so ein kleiner schöner Brunnen für zwischendurch“; „In den Streams wirkt das immer nicht so laut und peinlich“; Adam war hinterher „ein bisschen schwindelig“. (Reaktionen von Passanten nur neutral: [kein Gag – Passanten])
+- [Ort] 1:01:12 – Hauptmarkt: Wochenmarkt, Weihnachtsmarkt, im Sommer Beachvolleyball, letztes Jahr Freestyle-Motocross-Rampe.
+- [Gag] 1:02:12 – Florian korrigiert sich: man kann nicht Nussstullen essen, „man kann Bimbap essen“ – Verwechslung mit den Figuren.
+- [Ort] 1:03:08 – Lebkuchen Schmidt (älteste Lebküchnerei, 1610 erwähnt) – geschlossen; Adam: „Drehanfrage bitte genehmigen“; Läden in Bayern schließen um 20 Uhr – „Wie lebt es sich dann so in Bayern?“ – „Bayerisch.“
+- [Fakt] 1:04:07 – Chat-Frage nach „Fackelzügen“ – Adam: das ist die Sorte Witz, vor der er gewarnt hat. [kein Gag – Politik]
+- [Brunnen] 1:04:24 – Nächster Brunnen: „Oh, ein schöner Brunnen. Aber das ist nicht der Schöne Brunnen.“ – „den filmen wir heute einfach nicht“.
+- [Mechanik] 1:04:29 – Niceo 5 € für „Bienenkopf“ (statt Biedenkopf).
+- [Ort] 1:04:51 – Tchibo-Filiale („jede Woche eine neue Welt“): Adam stöbert (faltbare Wäschekörbe, Spannbettlaken); erzählt, dass T-Shirts von dort früher „bestialisch gestunken“ hätten – Verkäuferin so nett, „ich konnte sie nicht verarschen“. (Marke nur als Fakt)
+- [Ort] 1:07:31 – Heilig-Geist-Spital: „Krankenhaus auf dem Wasser“, heute Restaurant; Fluss Pegnitz.
+- [Mechanik] 1:08:11 – „7 spendete sieben Euro für Siegen“ („Sieben-Siegen-Spende“); Herbert G. 25 € für Schönbrunn (in Baden) – „Wie kommt ihr auf sowas?“
+- [Mechanik] 1:08:43 – Florians Idee „Adam-Troll-4-Stunden“ (Gebot als Text statt Ort, z. B. „Adam troll verschoben“).
+
+### Teil 3: Kino, Mütze mit Diebstahlsicherung, LEGO-Laden, Flucht-Prank (ca. 1:09:00 – 2:19:00)
+- [Gag] 1:09:03 – „Ich bin auch so ein kleiner Bestimmer … manchmal muss es wirklich richtig nach meiner Nase gehen.“
+- [Ort] 1:09:34 – Größter Kinokomplex Deutschlands am Wasser (unterirdisch); früher ein 4D-Simulationskino mit beweglichen Sitzen (abgerissen).
+- [Gag] 1:10:03 – „Wie viel D hat euer Kino?“ – Frankfurt 5D, in Krakau sogar ein 7D-Kino: „Ich bin noch nicht mal fertig beim Zu-Ende-Denken, was die vierte Dimension ist“; 24 Säle × 3D = „72 D“.
+- [Gag] 1:11:22 – Vor einem Restaurant: „Ist gar nicht mal so geil hier bei Ihnen“; Chat Schmüpfel3000: „Was ist hier los?“ – „Ich wollte nur einen Livestream machen … Ich bin nur dabei, mir einen Traum zu erfüllen.“
+- [Ort] 1:12:09 – Kaiserstraße, „die rüchige Ecke“.
+- [Mechanik] 1:12:21 – Zuschauervorschlag „SkylineTV-Lego-Abend“: Adam hat ein Konzept, verrät es aber erst nach Abstimmung – „Sonst kommt irgendein YouTuber und klaut mir das Konzept. Weil ich ja auch so groß bin.“
+- [Person] 1:12:40 – Nussstulle wollte letzte Woche in Frankfurt zum „Held der Steine“-Laden.
+- [Mechanik] 1:13:13 – User „Ich-kack-mir-in-die-Hosen“ 2 € für Ludwigsburg („hilft, dass ich vor dem Stream für 50 Cent auf ein Bezahlklo kann“); Sieglinde Siegesmund („Schwester von Le Flott“) 17,70 € für Siegen.
+- [Brunnen] 1:14:31 – Florian: „wir haben auch einen Brunnen an der Lorenzkirche“ – Adam: „Das ist wunderbar. Ich liebe Brunnen.“
+- [Fakt] 1:14:49 – Adam: „Allerdings bin ich sehr kurzsichtig.“
+- [Mechanik] 1:15:17 – Abstimmung im Chat per Taste; „F“ wird nur geschrieben, wenn die Verbindung weg ist – „haben wir seit Monaten nicht mehr benutzt, weil die Verbindung immer da ist“.
+- [Brunnen] 1:15:48 – „Da ist noch ein Brunnen. Guck mal, noch einer.“
+- [Fakt] 1:17:27 – Nürnberg hat die einzige fahrerlose (autonome) U-Bahn Deutschlands; Adam hat sie nachmittags getestet: Stream mit vier gebündelten Verbindungen funktioniert in der U-Bahn (Hbf – Wöhrder Wiese).
+- [Gag] 1:18:31 – O2-Shop in Nürnberg geschlossen: „Moment mal, wir haben ja gar keinen Empfang mit unseren Geräten.“ (Marke nur als Fakt)
+- [Fakt] 1:19:08 – Musik aus einem Laden – „GEMA!“ (Musik im Stream wird gemieden).
+- [Gag] 1:19:13 – Kartonhaufen vor einem Laden, angeblich „zufällig“ – in Wahrheit gestern von Adam organisiert („kleinen Obolus“): „als hätte sich jemand gedacht, Adam, du springst gern in Kartons“.
+- [Mechanik] 1:19:52 – Running Gag Kartonsprung: „Es ist ein legendärer Trend, dass ich einfach in Pappkartonstapel springe“; heute vor allem Plastik: „Das ist die nächste Stufe. Level 2.“ Aufgeschoben bis Ladenschluss.
+- [Fakt] 1:19:52 – Zuschauer: 534 (später 203/226 live).
+- [Gag] 1:20:58 – Adam als Interviewer: „Ich bin nur so ein YouTube-Affe, der einfach irgendwelche Interviews macht“; Passanten-Tipp: „Hauptbahnhof“.
+- [Mechanik] 1:22:31 – „Mein Hund Nanga“ 2 €; 3,50 € für „Kommune 1 mit Rainer Langhans“ – Adam will ihn anfragen, falls der Ort gewinnt.
+- [Gag] 1:23:21 – Interview mit einer chinesischen Touristin in Mischsprache: „Like every city in China.“ [kein Gag – Passanten, nur Fakt]
+- [Gag] 1:25:18 – Kleiderladen: Verkäuferin will Männerjacken (100 €) verkaufen – „Du bist eine gute Verkäuferin, aber so viel Geld habe ich gar nicht für eine Jacke“; Adam kauft eine Mütze (ca. 5–10 €) mit abnehmbarem Fell-Bommel (Druckknopf) und lässt den Bommel da.
+- [Fakt] 1:25:50 – Adam: „ich würde was nicht Tierisches nehmen“; hinterher Gewissensbisse, „ein bisschen gegen meine Prinzipien“ – Chat: „Adam weint sich hoffentlich heute in den Schlaf“.
+- [Gag] 1:29:32 – Bezahlversuch: „Ich gebe dir 10 südafrikanische Rand“ – dann polnische Złoty verwechselt.
+- [Gag] 1:31:15 – „Made in PRC. Was ist denn das?“ – „Puerto Rico, Croatia.“
+- [Gag] 1:31:23 – Diebstahlsicherung an der Mütze nicht entfernt – piept an jedem Laden; Florians Idee: „Tiermörder“ rufen (für 15 € Spende); Chat (Mark): „bring die Mütze zurück, aber behalte den Chip“.
+- [Gag] 1:35:31 – Florians Idee: beide eine Mütze, verschiedene Läden, „ein Lied spielen“ mit den piependen Schranken.
+- [Fakt] 1:37:45 – Mütze zurück an die Filiale; Sicherungs-Clip darf Adam behalten.
+- [Fakt] 1:39:04 – Im Handy-Shop: Adam hat bereits den größten Vertrag (20 GB); Empfang in Nürnberger U-Bahn schlecht; Vertrag läuft bis mindestens Juni. (Marke nur als Fakt)
+- [Gag] 1:40:58 – Idee: Chip in die Schranke halten, wenn Florian rausgeht – verworfen, „dann rufen sie die Polizei“.
+- [Gag] 1:42:03 – Florian moderiert allein: „Ich bin hier nur Aushilfe. Ich bin Praktikant.“; Mystery-Rede: „SkylineTV ist nicht das, was ihr euch vorstellt … Es gibt Vorgespräche … Adam reist mit der Bahncard an. Von wegen, fährt der Jaguar hier auf.“
+- [Gag] 1:44:06 – LEGO-Store-Chef „Klaus Lego … der Erfinder aus Billund“ – Drehen erlaubt, aber keine Mitarbeiter filmen.
+- [Ort] 1:45:16 – LEGO Store Nürnberg: Minifiguren-Bauwand (3 Figuren 7 €, Einzelfigur 2,49 €).
+- [Gag] 1:46:17 – Florian baut Adam, Adam baut „Kameramann Ehrenmann Ice Dragon“; Idee „SkylineTV-Set bestehend aus Polizei, betagter Dame …“; Chat: „Sucht mal ein Brunnen-Set“ (Herr Bausel: Brunnen in einem Modular-Haus-Set).
+- [Gag] 1:50:24 – Chat: „Bei Adam nachbauen muss aber ein Loch in der Hose sein.“
+- [Fakt] 1:49:52 – Adam vermisst „eine große Packung nur Bausteine, ohne Schnickschnack … Ich will Wolkenkratzer bauen, mit eigenen Bauklötzen“.
+- [Gag] 1:51:03 – Lego-Ice-Dragon mit Briefumschlag auf der Brust „weil du so viel schleppst“; Lego-Adam ohne Pulli, Jacke und Mikro, dafür eine „sehr spacey Pistole“.
+- [Fakt] 1:52:39 – Kamera: Sony AX100.
+- [Gag] 1:52:56 – Figurenspiel: „Hallo, ich bin Adam, ich rede monoton und drehe jeden Donnerstag …“; „Ich wünsche mir mal vier Stunden Livestream nur mit diesen zwei Figuren.“ Adam köpft versehentlich eine Figur.
+- [Gag] 1:55:15 – Figuren-Szene „Kapstadt, auf dem großen Berg“: Drehgenehmigungs-Abzocke – „Give me 1000 Rand … okay, give me 200 Rand.“
+- [Fakt] 1:56:09 – „ich liebe Kinder, denn Kinder sind super, nur halt nicht, wenn ich die ganzen Keime an der Hand habe“.
+- [Fakt] 1:56:21 – Adam hat letzte Woche zwei Lego-Sets geschenkt bekommen.
+- [Person] 1:57:05 – Jemand bot Adam an, mit ihm den Millennium Falcon (800 €) zu bauen; die Person ist jetzt in England und hat eingeladen (evtl. im Mai).
+- [Fakt] 1:57:39 – „irgendein Gegenstand von Star Wars, den ich nicht kenne, weil ich kein Star Wars gucke“.
+- [Gag] 1:58:30 – PRANK: Florian und Ice Dragon rennen mit Kamera weg, während Adam nur Lego-Figuren hat – „was ist eigentlich, wenn die mal wegrennen?“; CF verrät nichts; Adam irrt umher. Florian: „Das war nur ein Prank … Das ist Satire.“; „Ich glaube, er wünscht sich gerade zurück nach Augsburg zu Malte.“
+- [Gag] 2:02:00 – Wiedersehen: „Du bist einfach nur in die falsche Richtung gelaufen“; Florian entschuldigt sich offiziell.
+- [Person] 2:03:36 – Lego-Fan Tank (Tankred) baut vor dem Laden auf dem Boden das Lego-Architecture-Kapitol (ca. 100 €, ca. 6 Std. Bauzeit) als Einweihungsgeschenk für seine neue Nürnberger Wohnung; besitzt ca. 120 Modelle, u. a. Saturn V (1 m hoch, ca. 130 €); Lego seit er 6 Jahre alt ist; baut am liebsten mit Rotwein und Bach. (Privatperson, nur Fakt)
+- [Fakt] 2:07:44 – Adam: „Ich hatte Duplo damals gespielt und irgendwie die Lego-Phase leider verpasst. Ich hatte nie Lego zu Hause.“
+- [Fakt] 2:12:57 – Adam findet schade, dass im Lego-Laden kaum etwas aufgebaut ausgestellt ist.
+- [Fakt] 2:15:29 – Lego-VIP-Karte: Punkte für Rabatt (Tank bekam ca. 50 € Rabatt).
+- [Mechanik] 2:16:49 – Adam verteilt SkylineTV-Karten an Passanten; Selbstbeschreibung: „ich bin normalerweise in einer anderen Stadt, aber manchmal mache ich auch so Bonusstreams … ich komme aus Frankfurt“.
+- [Gag] 2:18:59 – Florians Entschuldigungsgeschenk: „einen formschönen Müllbeutel“ – „Oh, wie schön, ich liebe Müllbeutel.“ Inhalt: russische Süßigkeiten („letztes Jahr China, neben China liegt Russland“).
+
+### Teil 4: Kartons, Schild-Streich, Ehekarussell, Abstimmungsende, Weg zur U-Bahn (ca. 2:19:00 – 2:53:00)
+- [Gag] 2:20:08 – Russische Süßigkeiten „können gegebenenfalls als Bombe eingesetzt werden“ – bleiben vorerst im Beutel.
+- [Fakt] 2:20:28 – „Wenn die Leute Züge mögen.“ – „Es reicht schon, dass ich Züge mag. Das ist mein Format.“
+- [Fakt] 2:20:36 – Nürnberger U-Bahn: einzige selbstfahrende U-Bahn, weltweit einziger Mischbetrieb automatisch/mit Fahrer; automatische Linien zu 99 % pünktlich (andere ca. 95 %); erste deutsche Eisenbahnstrecke Nürnberg–Fürth mit dem „Adler“ (kleine Dampflok), Eisenbahnmuseum. (Florian nennt sie „erste der Welt“ – so im Transkript)
+- [Mechanik] 2:22:15 – Kartonsprung per Chat-Entscheid mit Delay (ca. 8 Sekunden): „Wenn die jetzt nicht binnen 5 Sekunden schreiben, machen wir es nicht.“ – „Spring.“
+- [Gag] 2:22:57 – Schaufensterschild „I love erneut reduziert“ aus dem Müll – „Ich wollte schon immer ein ‚I love erneut reduziert‘-Schild haben.“
+- [Gag] 2:23:22 – „Jetzt müssten wir mal mit Malte reden, ob das Diebstahl ist … aber Malte hat ja eine Kita aufgemacht oder sowas“ (Malte als Rechtsauskunft-Running-Gag).
+- [Gag] 2:24:11 – Florian: aus Erfahrung (Augsburg) wird gleich diskutiert, „wie weit der Poller weggetragen wurde“.
+- [Fakt] 2:25:09 – Florian hat seine Ausbildung bei einem Hersteller von Schaufensterdeko gemacht; das Pappmaterial heißt „Swap“ (so im Transkript); der Rabattladen war Kunde.
+- [Gag] 2:25:22 – Großes Schild wird vor die Ladentür gestellt – „Das ist noch asozialer als das Schild … Die kommen nicht mehr raus“; Adam: „ihr müsst mich doch immer bremsen, ihr seid doch dafür da“; Chat: „rückgängig, weglaufen“. Florian: „Das Eskalationsbarometer deiner letzten Streams war sehr, sehr gering.“ – Adam: „Im Ausland bin ich da immer gerne ein bisschen vorsichtiger.“ Adam entschärft das Ganze („Spaß muss sein“).
+- [Gag] 2:28:23 – „NWO Collection“-Schilder: „Wir verschönern Läden.“
+- [Gag] 2:29:36 – „Wozu haben wir so einen perversen 4K-Zoom? … von euren Spenden seit zwei Jahren die Kamera … Der perverse 4K-Zoom. In Full HD.“
+- [Person] 2:30:52 – Rückblick Augsburg-Folge mit Malte: Chat fand „Poller24.de“ – „Über Spitzer kannst du die reale Welt nicht darstellen.“
+- [Gag] 2:31:20 – „Immerhin fällt auf, dass jeder Laden vier Buchstaben hat“ (Anspielung auf den Guide mit vier Buchstaben).
+- [Fakt] 2:31:56 – Equipment-Wert: „1000 Euro Mikro“; Popschutz wird vor der Eskalation abgenommen („das Wertvollste im Ganzen“).
+- [Fakt] 2:32:44 – Kartonsprung in einen Müllsack-Haufen; Adam verletzt sich leicht (Chat: Sack voller alter Rasierklingen), später Knie angeschlagen – „ein Schmerz, der nach 10 Sekunden wieder weggeht“. [kein Gag – Gesundheit]
+- [Fakt] 2:33:31 – „In den Streams hört es sich so leise an, als hätte es eh keiner gemerkt“ – vor Ort ist es peinlicher.
+- [Brunnen] 2:33:54 – „Aber das ist ein schöner Brunnen. Das ist das Ehekarussell“ (Hans-Sachs-Brunnen): Figuren stellen die Ehe dar, endet mit Totenköpfen; ohne Wasser („kein offizieller Brunnen“; „Komisch, dass immer kein Wasser ist … Es ist halt Winter“); „Ist das ein schöner Brunnen? Das ist keine schöne Ehe.“; Florian: der Bildhauer stehe auf überdimensionale männliche Genitalien, auch an der Ziege.
+- [Ort] 2:37:11 – U-Bahnhof Weißer Turm (U1 – alte, nicht automatische Linie; U2/U3 automatisch).
+- [Gag] 2:38:00 – Linie „U11“: „offizielle Linie oder Kifferlinie?“ – Adam: „ich habe in Frankfurt jetzt die U98“.
+- [Gag] 2:39:11 – Standardfrage-Insider: Florian fragt, ob er erster Schatzmeister im Ringtennisverein Fürth sei; im Raum Nürnberg kein Ringtennisverein, aber 22 Faustball- und zwei Indiaka-Vereine; Florians Idee: in jeder Stadt ohne Verein den ersten „SkylineTV-Verein“ gründen, „wo es ein Mitglied gibt, das nie erscheint“.
+- [Mechanik] 2:39:54 – „ich guck mal gerade auf die von mir programmierte Homepage“: noch 15 Minuten Abstimmung; Spenden: 2 € für Gifhorn, Dok F 10 € für Ludwigsburg; Ludwigsburg führt mit 34,01 €.
+- [Mechanik] 2:40:53 – Username „Boris Becker Insolvenzverwaltung“ spendet 15 € für Siegen – „Siegen wird Ludwigsburg besiegen“; Siegen jetzt vorne. Adam will keine Wortspiele mehr.
+- [Fakt] 2:40:28 – Hintergrund: Polizeihubschrauber, „Bim Bam an der Kirche“.
+- [Gag] 2:42:00 – „Ihr erkennt ja an dem Logo, wir sind investigativ, wir sind journalistisch. Und ich springe weder in den Papphaufen noch packe ich Schilder vor eine Tür.“
+- [Mechanik] 2:42:11 – Chat-User Roman schreibt „Siegen, der letzte Dreck“ – Adam: wer will, dass Roman Guide in Siegen wird, spendet „für Siegen mit Roman“; YouTube-Direktnachrichten sieht Adam nie, besser E-Mail/SMS.
+- [Mechanik] 2:43:13 – „Das Geschäft läuft … Das Geld fließt. Es deckt die Produktion bereits um 20, 30 Prozent.“
+- [Fakt] 2:44:28 – Polizeiautos grün und blau gemischt: „im Osten wurde das von einem Tag auf den anderen gemacht … hier kriegen wir das seit Jahren nicht hin“.
+- [Fakt] 2:45:01 – U-Bahn fährt bis ca. 1 Uhr.
+- [Gag] 2:45:13 – Gruppe Passanten (Spanisch/Polnisch/Russisch durcheinander): „Spanien ist gut … viel Sonne“; Adam verteilt Karten: „Solche Gespräche liebt ihr doch, oder? … Ich kenn euch doch, ihr Schlawiner.“ [kein Gag – Passanten]
+- [Gag] 2:48:00 – Florian: „du siehst aber auch aus wie so eine deutsche Kartoffel“ – „Ach, dankeschön.“
+- [Fakt] 2:48:39 – Adam: „Wichtig ist ja eigentlich nur, dass ich lache.“
+- [Ort] 2:49:07 – Spielothek: Adam erzählt von einem Mann, der alte Merkur-Drehautomaten ausnahm, weil das Bonusspiel einer ca. 90-teiligen Lochkarte folgte; dahinter Rotlichtviertel (nicht gefilmt).
+- [Ort] 2:50:12 – U-Bahnhof Plärrer (Umsteigeplatz, U2/U3) am Stadtgraben; erinnert Adam an Wien.
+- [Gag] 2:50:55 – Roulette-Trick: „ich bin in den meisten Casinos gesperrt, weil ich bin Kessel-gucken“ (Michael-Kessel-Wortspiel).
+- [Mechanik] 2:51:44 – „Chat, wollen wir Bahn fahren?“ – Sorge um den Empfang; Fahrkarte für Florian.
+
+### Teil 5: Fahrerlose U-Bahn, Spenderraten, Wüstenrot-Schild, Imbiss mit Maggi (ca. 2:52:00 – 3:33:00)
+- [Ort] 2:52:51 – Fahrerlose U-Bahn: „dadurch, dass die alle autonom sind, sind wir komplett auf uns alleine gestellt … nur 10.000 verschiedene Kameras“; Schwarzfahren kostet 60 €.
+- [Mechanik] 2:53:54 – 14 € für Ludwigsburg; Spendenphase verlängert sich um 5 Minuten, wenn kurz vor Ende noch ein Gebot kommt.
+- [Gag] 2:54:22 – Chat: „Live-Glücksspiel mit Adam: drei Stationen umsonst oder 60 Euro“; „Wer kontrolliert die Kontrolleure?“
+- [Gag] 2:55:01 – Fahrerlose Bahn fährt ein: „Sieht das nicht geil aus?“; Adam vorne am Panoramafenster: „so als kleines Dorfkind aus Frankfurt“.
+- [Mechanik] 2:56:27 – Username „Martin Schulz“ 8 € und Cent für Siegen.
+- [Gag] 2:57:19 – Fahrkartenkontrolleur steigt aus, als sie einsteigen: „Wir haben gerade den Fahrkartenkontrolleur verpasst. Wie genial ist das denn? Filmfehler.“ Florian hat ein City-Plus-Ticket.
+- [Gag] 2:57:58 – Florian: „Du hattest ja auch eine Erlaubnis, den Böller im Hotel zu zünden“ – Adam: „Das war ja nur gespielt.“ (Rückblick)
+- [Fakt] 2:58:11 – Stream-Technik: Telekom + Telekom + Vodafone + O2 + Handy-Hotspot + neue Sticks – „wir sind an einem Maximum angelangt … Kamera-Ehrenmann glüht schon durch die ganze Strahlung“; Krönung: Vertrag als mobiler Hotspot eingerichtet. (Marken nur als Fakt)
+- [Ort] 2:59:30 – Falsche Richtung gefahren, Flohmarktgelände Richtung Fürth.
+- [Gag] 3:00:29 – Florian zählt ironisch auf, was er alles „nicht“ vorbereitet hat (Kartons, Reduziert-Schilder, russische Süßigkeiten, sich „von Adam interviewen lassen“).
+- [Gag] 3:00:57 – Chat-Insider „Maggi“: Florian hat tatsächlich eine 500-ml-Flasche Maggi dabei – „seit wann trägst du ganz einfach so ein Maggi mit dir rum?“
+- [Gag] 3:02:54 – „Jetzt habe ich richtig Bock, Fensterscheiben zu putzen vom Auto und dann Geld zu verlangen für eine unaufgeforderte Dienstleistung.“
+- [Mechanik] 3:03:14 – Spendentext-Vorlesepflicht: „Sie fliegen, um zu siegen …“ (Reim, 15 € für Siegen) – „Das hilft, diesen Polizeieinsatz zu finanzieren.“
+- [Mechanik] 3:03:38 – „Gustav Gans“ spendet 50 € für Ludwigsburg – Florian: „Ist das nicht krass … 50 Euro, da arbeitet man schon eine ganze Weile für.“ Adam: kein schlechtes Gewissen, das Geld fließt ins Projekt, er finanziert selbst ähnlich mit; „gibt mir ein unheimliches Gemeinschaftsgefühl, dass Leute genauso für dieses Projekt brennen wie ich“.
+- [Gag] 3:04:12 – Laden „City Walk Steffi“: „bestimmt sieht der Betreiber aus wie Steffi … Steffi, wir sind verabredet“; Sushi-Box: „mein Lieblingsgericht … schmeckt nicht so wie es heißt“.
+- [Mechanik] 3:06:00 – NEU: CF erfindet „das große Spenderraten“: CF nennt Spendername und Betrag, Adam rät die Stadt – „Was ist schlimmer als verlieren“ 25 € → Siegen (richtig). „Das sollten wir jetzt immer so machen.“
+- [Fakt] 3:06:47 – Geschenk für Großspender: Strandmatte/Geschenk mit SkylineTV-Logo, gedruckt von Ice Dragon, mit Schleife.
+- [Ort] 3:07:02 – „Umsonstladen“ (Jesus Freaks) mit kaputtem Schuh und Brechstange im Schaufenster.
+- [Mechanik] 3:08:26 – „Erster SkylineTV-Fanclub“ 9,50 € – Adam rät falsch, ist für Siegen; „das ist schon ein Viertel Vertrag für jeden Monat“.
+- [Gag] 3:09:42 – Chat: „Adam, wie spricht man Starbucks richtig aus?“ – „Star Bluffs“ (Hörfehler) / „ganz seltener Konsonant“.
+- [Mechanik] 3:10:00 – „Binde“ 3 € – Ratespiel (Biene Maja? Biedenkopf?).
+- [Fakt] 3:10:49 – Adam wurde schon beim Schwarzfahren erwischt, z. B. in Krakau (ca. 22 €), wollte eigentlich am Automaten zahlen, hatte es nicht passend.
+- [Gag] 3:11:13 – Turnbock im Schaufenster: „Wer von euch im Chat möchte gerne über den Bock gespannt werden?“
+- [Mechanik] 3:11:34 – Mark 2 € „für welche Stadt wäre wirklich verheerend?“ – Rätsel; Torfhaus „wäre langweilig, würde ich irgendwas aus der Hütte machen“; Lösung: „Elend“ (Ort im Harz) – „Stimmt, Elend wäre verheerend.“
+- [Mechanik] 3:13:10 – „Gebrochenes Bein in Rüsselsheim“ 20 € – Adam rät richtig Ludwigsburg; „das zweite Drittel des O2-Vertrags für den Monat“.
+- [Gag] 3:13:48 – Florian: „Wie geil findest du sinnlose 2-Euro-Spenden, die auf einen dummen Witz hinauszielen … so wie ich das immer mache“ – nach PayPal-Gebühren und Umsatzsteuer bleibt ca. 1 €; Adam schaut bewusst nicht, wer hinter Namen steckt.
+- [Fakt] 3:15:05 – „Die Leute mögen mich so, wenn ich zocke … wenn ich mein Geld verschleudere? Ach so, stimmt, ich habe ja keins.“
+- [Ort] 3:15:12 – Planetarium Nürnberg neben den Stadtwerken.
+- [Fakt] 3:15:52 – Adam: „das ist halt diese Eskalation, die erst alle witzig finden, und dann heißt es: hättest du das nicht gemacht“.
+- [Gag] 3:16:18 – Chat „petzt“ bei Jana, was Adam heute angestellt hat (Mütze zurückgegeben).
+- [Gag] 3:16:54 – Spielhalle direkt neben der Polizei: „Wenn ihr eine Spielhalle betreiben wollt, dann ist der beste Tipp, direkt Nachbar von der Polizei zu werden.“
+- [Mechanik] 3:17:27 – Umfrage: soll es ein SkylineTV-Forum geben? Adam ist Forenliebhaber, schwört auf vBulletin-artige Forensoftware (so im Transkript „Volt Club“); Florian skeptisch: nur Threads wie „Was ist mein Guide von Beruf?“.
+- [Mechanik] 3:17:56 – „Was ist besser als Gewinnen“ 10 € für Siegen (Platz 2); „Malte ist kamerageil“ 2 € für Augsburg – Idee „Casino mit Malte“.
+- [Ort] 3:18:32 – Marktkauf: „mein Lieblingssupermarkt … da werden Kindheitsträume wahr – ich war früher immer bei Marktkauf“.
+- [Mechanik] 3:19:38 – Niceo 7,99 € über Streamtip ohne Stadt, „für Florian, den netten und sympathischen Guide“ – Adam: wegen Finanzamt/Umsatzsteuer lieber direkt an den Guide spenden. Florian spendet 7,99 € für „Vier Stunden Adam trollen“ (Ortsspende-Idee).
+- [Fakt] 3:20:25 – Hassnachrichten aus Wüstenrot nach dem Wüstenrot-Stream (Busfahrer-Gruß, Parkplatz, defekte Ampel; „Ein Stadtmensch sollte sich vom Dorf fernhalten“) – Adam: „Ich bin doch auf dem Dorf großgewachsen“; „Wüstenrot, ihr braucht ein neues Verkehrssystem … eine autonome U-Bahn. Wüstenrot, glaubt daran.“ (Absender nur neutral)
+- [Gag] 3:21:41 – Adam packt ein Verkehrsschild-Modell aus („gebaut von einem Anschauungsmodellbauer – wir wollen keine Namen nennen“) für die defekte Ampel in Wüstenrot; stellt es auf die Straße, es fällt um, ein Auto fährt fast drüber – „Wüstenrot, also das kann euch blühen“.
+- [Gag] 3:23:35 – Florian allein: „Vertragsstrafe 5000 Euro“; „die Securities … als Adam kam in seinem fetten Jaguar … und sich immer so bodenständig geben: Ich fahre mit der Bahn.“
+- [Ort] 3:24:20 – Imbiss/Lokanta am Plärrer: Nudelbox mit Käse, kleine Pommes; Adam: „Nehmen Sie auch südafrikanische Rand?“; Florian zeigt den Laden-Aufkleber Videoüberwachung – „weil wir die Videoüberwachung sind“.
+- [Gag] 3:28:02 – „das Ding riecht nach Tschernobyl“ (Essen).
+- [Gag] 3:28:57 – Chat (Kassandra/„Caphandra“) will eine Cola – „Dann soll sich Kassandra eine Cola holen.“ (Kassandra = Chat-Figur)
+- [Gag] 3:29:12 – Maggi-Probe auf den Nudeln: „eine überwürzte defekte Suppe“; Chat soll „Maggi mit Herzchen“ schreiben.
+- [Mechanik] 3:30:34 – Anonym 7,99 € für Ludwigsburg – „hilft, dieses Maggi zu finanzieren, das ich noch nicht mal bezahlt habe“.
+- [Mechanik] 3:33:05 – 8,10 € via Streamtip: „Tagesticket für Mr. Monster Jammer“.
+
+### Teil 6: Maggi-Finale, russische Süßigkeiten, Abstimmungsergebnis, Lego-Challenge, Abschied (ca. 3:33:00 – 4:19:29)
+- [Fakt] 3:33:34 – Florian scherzt über eine „heimische Nürnberger Gaststätte“ mit einem Nazi-Spruch, nimmt es sofort zurück („Kleiner Spaß“). [kein Gag – Politik]
+- [Gag] 3:34:29 – Adam isst Pommes mit Maggi „nur wegen dem Chat“ – „Ja gut, ist Plastik, ne? Was hab ich erwartet?“; dann: „Das schmeckt richtig gut“ – Florian: „mein Ironiedetektor kommt zu keinem eindeutigen Ergebnis“.
+- [Gag] 3:35:38 – Ziel: Maggi-Running-Gag durch Übertreibung beenden („wenn ich mit dieser Nummer durch bin … dann ist es vorbei mit diesem Scheiß“); Ursprung: Smash schrie im Chat „Maggi“; Chat: „zur Strafe die Flasche auf Ex trinken“.
+- [Gag] 3:36:57 – „Wer hat hier das Format? Ich oder du? … Wer leckt hier Tische ab? Okay, das macht Malte.“ (Malte-Running-Gag)
+- [Gag] 3:37:51 – Elton: Maggi in die Haare – „disqualifiziert aufgrund von unlauterem Wettbewerb … aufgrund von Gründen … technische Gründe … verzögerter Betriebsablauf“ (Bahn-Durchsage-Parodie).
+- [Fakt] 3:38:19 – Russische Süßigkeiten aus dem Russenladen (Florian kaufte sie, weil letzte Woche der Asia-Laden so gut ankam): Waffelriegel mit Glasur, Kilo 5,99 € → Riegel 21 Cent (Chat-Raten: Gustav Gans gewinnt mit 30 Cent); Laden bestand „zu 90 Prozent aus Wodka“.
+- [Gag] 3:39:43 – „Willkommen bei Glasieren24 … lernen wir Schokoperlen“; „Auf einer Skala von 1 bis Smash – wie Maggi ist das?“
+- [Fakt] 3:41:49 – Technikfrage von „Alpha Popo“ – Adam scherzt „viermal Aldi Talk gebündelt“, erklärt dann: großer Telekom-Vertrag plus Tagespässe, größter Vodafone- und größter O2-Vertrag, Zusatzverträge, Roaming aus Polen; Telekom MultiSIM mit drei gleichzeitig aktiven SIMs; in Polen Datenvolumen günstig, Südafrika teurer; Verträge werden durch Spenden mitfinanziert. (Marken nur als Fakt)
+- [Person] 3:43:07 – „Alpha Popo“ entpuppt sich als verifizierter Kanal mit einer halben Million Abos (Kong Po 700.000) – „Ja gut, das ist mir doch egal.“
+- [Mechanik] 3:43:35 – Hymne zum zweiten Mal, neuer Text: „Wir fuhren mit der U-Bahn und streamten in Full HD“ – „Alle Leute mit einer halben Milliarde Abonnenten, alle aufstehen! Auch die Leute mit zwei Abonnenten, wie zum Beispiel Nussstulle.“ (Eigenreim)
+- [Fakt] 3:45:03 – Florians ursprüngliche Idee: sich mit Kamera und Mikro als Fake-Adam an eine Ecke stellen, „als hätte ich dein Konzept geklaut“ – „Skylight Tee-V“ mit Bericht über Teesorten.
+- [Gag] 3:46:07 – Pinkes Nilpferd-Riegel („Happy Hippo, der zu fett geworden ist“) – Adam: „Ich weiß doch, wie ich meine Schäfchen lenke.“
+- [Fakt] 3:46:39 – Adam wartet nach Abstimmungsende noch, ob PayPal-Transaktionen nachkommen – „Ich bin da ein bisschen vorsichtiger geworden.“
+- [Gag] 3:46:55 – „Ich möchte die Zuschauer auf eine Reise nehmen, die nicht in Elend endet. Nicht im Oberharz.“
+- [Gag] 3:47:41 – „138 Leute, jeder grüßt jetzt irgendein Schwein und ich lese das jetzt alles vor.“
+- [Person] 3:48:03 – Chat-User Holginato beginnt jeden Satz mit „Es liegt in der Natur …“ – Adam: „als professioneller Troll … genau durch diese Phase musst du durch. Und irgendwann in fünf Jahren sehen wir uns wieder.“
+- [Fakt] 3:48:42 – Florian: die Insider-Witze „sind gerade das Geile an SkylineTV“ – Adam: Neue denken „was ist das hier für eine komische Kaffeefahrt, warum schütten die sich Maggi auf den Kaffee“.
+- [Mechanik] 3:50:45 – Ergebnis: Ludwigsburg gewinnt mit 129 €, knapp vor Siegen; „Ich krebse immer mit jedem Euro rum.“
+- [Fakt] 3:51:05 – Warum kein Twitch mehr: der Multistream-Dienst fügte ungefragt Werbung in die Videobeschreibung ein; Twitch-Kanal „SkylineTV Live“ existiert, aber nur ca. 12 Zuschauer; Plan: eigenen Server bauen, weil 5 Mbit bei Twitch nicht angenommen werden.
+- [Gag] 3:52:26 – „Lieber Sprachstudio, du hattest nur eine Aufgabe. Eine einzige Aufgabe.“ – Spende von Mr. Monster Jammer ging unter; später: Adam selbst hatte sie überhört („Dann habe ich den armen Mann ganz umsonst angeschissen“), will sich „eine App programmieren, wo ich die Häkchen mache“.
+- [Mechanik] 3:54:50 – Nachgelesen: 2 € „Mr. Monster Jammer hat etwas Fell- und Pelzfreies für Adam aus dem Laden mitgehen lassen. Überraschung.“
+- [Mechanik] 3:55:32 – Geschenk Lego-Set mit Challenge-Brief „Mister Adams meisterhafte monstermäßige Fähigkeiten-Challenge“: das Modell IN der geschlossenen Tüte zusammenbauen, ohne sie zu beschädigen; Lohn: Titel „bester Lego-Bauer des SkylineTV-Live-Teams“, danach darf jeder ihn zum „Lego-Duell“ herausfordern; dazu ein QR-Code („jemand aus dem Chat will doch immer QR-Codes sehen“). Für den künftigen „großen SkylineTV-Lego-Abend“ (evtl. im Frühling bei Schlechtwetter) aufgehoben.
+- [Gag] 3:58:13 – Florian: Lego-Challenge auch geeignet, „wenn du mal wieder in einem Hotel einen Böller zünden möchtest … und dann der Vermieter kommt“ (Rückblick).
+- [Person] 3:58:49 – Florian würde Guide sein in Erlangen, Fürth, Emskirchen; „Augsburg mit Malte wäre lustig“.
+- [Fakt] 3:59:52 – Russischer Hippo-Riegel zu hart: „Das ist nichts für meine Zähne“ – Adam hat Zahnschmerzen. [kein Gag – Gesundheit]
+- [Gag] 4:03:20 – „Ich sag einfach Bliac … weil ich sag zu allen russischen Sachen Bliac.“; Vorurteile gegenüber russischen Süßigkeiten „beseitigt“.
+- [Gag] 4:04:05 – Passant als „neues Werbegesicht“ für „Abonnieren nicht vergessen, liken“ – Adam vergisst in vier Stunden immer die Handlungsaufforderungen; Idee: Trailer nur aus solchen Passanten-Sätzen.
+- [Fakt] 4:05:14 – Adam: „das erste Mal, dass ich mir eine Szene von meiner eigenen Show gerne angucke“ (die Schilder-Szene) – will sie am Flughafen auf dem Weg nach Krakau ansehen.
+- [Fakt] 4:05:46 – Zuschauer laut Aktualisierung: 185.
+- [Fakt] 4:06:28 – HDMI-Kabel-Saga: ca. sechstes oder siebtes Micro-HDMI-Kabel gekauft (verschiedene Händler, eins direkt zurückgeschickt), jetzt ein dreifach abgeschirmtes, das nicht mehr grün flimmert; Premium-Kabel für 40 €; Ice Dragon sichert das Kabel gegen „Sabotageversuche“; Chat (Schaf) verlangt die Quittung – Adam zeigt sie: „Leute, eure Gebühren sind gut aufgehoben. Jede Woche ein Kabel.“ Dazu Headset gekauft, weil am kaputten Laptop die Klinkenbuchse defekt ist (zum Schneiden unterwegs). Rucksack-Reißverschluss kaputt.
+- [Gag] 4:08:01 – Florian: „Guten Abend. Willkommen bei der Tagesschau. Nürnberg. Adam, zeig deine Quittung.“
+- [Gag] 4:09:09 – Abschied: „So langsam aber sicher sind wir durch den Winter durch. Ich habe heute schon erste Frühlingsgefühle gehabt, als ich bei plus vier Grad meinen eigenen Atem gesehen habe.“
+- [Fakt] 4:10:28 – Fazit Florian: „Das Eskalationsniveau ist deutlich gestiegen. Das war mein Ziel.“
+- [Mechanik] 4:11:19 – CFs „Alter“ = Chris spendet 100 € via Streamtip („ich hoffe, ihr hattet einen schönen Abend in Nürnberg“) – Adam gibt eine „Kassandra-mäßige Chris-Zusammenfassung“ des Abends (Maggi, Schilder, Lego-Mann, fahrerlose U-Bahn, Kartonbad, Mini-Verletzung, Lego-Team).
+- [Person] 4:12:22 – Ice Dragon heißt Chris: „unser Ehrenmann, Kameramann Chris, der für dieses Projekt so viel hinter der Kamera, aber auch zwischen den Streams macht“ (Geschenk vom Anfang war von ihm). Es gibt also „Kameramann Chris“ und Spender Chris.
+- [Gag] 4:13:44 – Zu viel Maggi: „Okay, das war zu viel.“; Florian: „nächste Woche der Erste sein, der in den Chat Maggi schreit“ – Adam: „Ich schmeiß dich raus.“ – „Ich wollte schon immer mal den Bannhammer spüren … Ich bin Masochist.“
+- [Fakt] 4:14:46 – Malte hat seine Süßigkeiten aus dem Asialaden (letzte Woche, „Kreativpause“) noch nicht bekommen; Kontakt per E-Mail auf der SkylineTV-Website, Antworten teilweise erst nach drei Wochen.
+- [Gag] 4:15:37 – Sicherungs-Clip: „Ich find's irre lustig, wenn du den in der Jacke vergisst und nächste Woche in irgendeinen Laden reingehst.“
+- [Fakt] 4:16:04 – „Jeden Donnerstag 18 bis 22 Uhr aus einer anderen Stadt – in Deutschland, Polen oder im Rest der Welt.“
+- [Gag] 4:16:42 – Spontanlied: „Ehrenmann, er ist ein Ehrenmann … der die Kamera halten kann“ (Eigenreim) – „Ehrenmann, den Malte leiden kann.“
+- [Person] 4:17:23 – Dank an CF (Sprachstudio, Chat-Zusammenfassung, Spenden) und Mods Malte, CF, Ice Dragon.
+- [Ort] 4:17:51 – Nächste Woche: Ludwigsburg mit Sabrina – „Film-Stadt, Regisseur-Stadt“; „Das wird eine Folge mit mindestens zwei Böcken“ (beide haben „Bock“); vielleicht bringt Kevin „noch einen Bock mit … dann spanne ich ihn über einen Bock“.
+- [Gag] 4:18:53 – Schluss: „Macht es gut, genießt das Leben, und wenn ihr in Nürnberg essen wollt, fahrt mit der fahrerlosen U-Bahn zum Plärrer“ (Imbiss-Empfehlung mit Seitenhieb).
+
+### Ideen (Paket 59)
+- [Idee] BrunnenTV-Spezial „Der Schöne Brunnen“ als Endgegner-/Staffelfinale-Brunnen: Herr Schönenbrunnen-Monolog („Viele waren aus. Viele waren an. Ein paar waren kaputt, andere hatten einen Zaun.“) als Sprachdurchsage; Ring dreimal drehen als Minispiel (Messingring = „Touristenfalle“, Stahlring = „richtig“).
+- [Idee] Kartonsprung-Level-System: Level 1 Pappe, Level 2 Plastik/Müllsäcke; Chat entscheidet mit 5-Sekunden-Delay („Spring.“).
+- [Idee] Piepende Mütze: ein Diebstahlsicherungs-Clip im Inventar löst an jedem Laden-Eingang Alarm aus („ein Lied auf den Schranken spielen“).
+- [Idee] Spenderraten (CF nennt Name und Betrag, Adam rät die Stadt) als Chat-/Gebotsmechanik; Sonderorte „Elend“ (verheerend) und „Adam trollen 4 Stunden“.
+- [Idee] Fahrerlose U-Bahn als Bonus-Fahrzeug mit Panoramafenster; Kontrolleur, der genau beim Einsteigen aussteigt („Filmfehler“).
+- [Idee] Lego-Challenge „Modell in der geschlossenen Tüte bauen“ und Lego-Figuren-Team (Adam + Kamera-Ehrenmann) als Sammelobjekte.
+- [Idee] Maggi als Chat-Running-Gag-Item (Flasche „500 ml“), das ab einer Grenze „zu viel“ wird; Hymne „Wir sind in <Ort> und streamen in Full HD“ mit „alle aufstehen, Hand aufs Herz“ als Startritual.
+- [Idee] Verkehrsschild-Modell für die defekte Ampel in Wüstenrot als Weltobjekt; Durchsage „Wüstenrot, ihr braucht eine autonome U-Bahn“.
+- [Idee] HDMI-Kabel-Running-Gag („jede Woche ein Kabel“, Quittung zeigen) als Chatzeile.
+
+FERTIG: 1 Videos gelesen

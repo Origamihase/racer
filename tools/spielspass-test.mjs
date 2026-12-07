@@ -203,15 +203,15 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   g.scenery.request = (type, s, data) => (req.push({ type, s, data }), reqOrig(type, s, data));
   const lm = [];
   let links = 0;
-  // (40 Minuten Stream: in so viel Zeit kommen sicher mehrere Baustellen, egal wie der Zufall sonst verbraucht wird)
-  for (let t = 0; t < 2400 && !g.over; t += 0.5) {
+  // (50 Minuten Stream: in so viel Zeit kommen sicher mehrere Baustellen, egal wie der Zufall sonst verbraucht wird)
+  for (let t = 0; t < 3000 && !g.over; t += 0.5) {
     S.step(0.5);
     if (g.landmark && g.bau.zone) lm.push({ s: g.landmark.s, s0: g.bau.zone.s0 });
     // (die linken Spuren sind dort gesperrt: keine Freischaltung „Linke Spur frei“, solange eine Baustelle steht)
     if (g.bau.zone && g.left.open && g.player.s > g.bau.zone.s0 - 300) links++;
   }
   const b = g.bau.stats;
-  ok(b.built >= 2 && b.clean >= 1 && b.touched === 0, `Baustellen im Stream: ${JSON.stringify(b)}`);
+  ok(b.built >= 2 && b.clean >= 1 && b.touched === 0, `Baustellen im Stream: ${JSON.stringify(b)} nach ${(g.player.s / 1000).toFixed(1)} km`);
   ok(S.log.speak.some((x) => x.text === BAUSTELLE_LINES.omi), 'OMI kündigt die Baustelle nicht an');
   const s0 = req.find((r) => r.type === 'bauSchild');
   ok(s0 && req.some((r) => r.type === 'speed' && r.data.limit === 80) && req.filter((r) => r.type === 'baken').length === Math.ceil(BAU_LEN / 100) * b.built, `Schild, 80, Baken: ${req.map((r) => r.type).join(',')}`);

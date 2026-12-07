@@ -89,7 +89,7 @@ export const STECKBRIEFE = {
   Erfurt: { l: 'TH', s: 'fachwerk gruenderzeit platte', f: 'pastell creme saniert', d: 'biber schiefer', b: 'linde', la: 'gas', p: 'kopf', fa: 'rot weiss', x: 'tram', t: 'Krämerbrücke, Dom und Severi, bunte Bürgerhäuser am Fischmarkt' },
   Erkelenz: { l: 'NW', s: 'brick default', f: 'backstein creme', d: 'engobe anthrazit', b: 'ahorn', la: 'alt', p: 'platten', t: 'Backsteinstadt am Rand des Braunkohletagebaus Garzweiler' },
   Erlangen: { l: 'BY', s: 'barock sandstein nachkrieg', f: 'sandgelb barock', d: 'biber', b: 'linde', la: 'alt', p: 'sand', t: 'Barocke Hugenottenstadt aus dem Reißbrett mit Schlossgarten' },
-  Erlensee: { l: 'HE', s: 'default fachwerk', f: 'pastell creme', d: 'ziegel biber', b: 'kastanie', la: 'alt', p: 'platten', t: 'Adams Heimatort zwischen Hanau und Wetterau, Langendiebach und Rückingen' },
+  Erlensee: { l: 'HE', s: 'default fachwerk', f: 'pastell creme', d: 'ziegel biber', b: 'kastanie', la: 'alt', p: 'platten', t: 'Am Supercharger hier begannen Tesla-Streams, zwischen Hanau und Wetterau' },
   Eschborn: { l: 'HE', s: 'nachkrieg default', f: 'grau weiss', d: 'anthrazit', b: 'kugel', la: 'modern', p: 'granit', t: 'Bürostadt am Frankfurter Kreuz mit Fachwerkkern und Glasbauten' },
   Essen: { l: 'NW', s: 'nachkrieg gruenderzeit', f: 'grau creme', d: 'anthrazit', b: 'platane', la: 'modern', p: 'platten', t: 'Ruhrmetropole: Zollverein, Villa Hügel, Kettwig mit Fachwerk' },
   Feucht: { l: 'BY', s: 'sandstein fachwerk default', f: 'sandgelb weiss', d: 'biber', b: 'kiefer', la: 'alt', p: 'platten', t: 'Markt im Reichswald südöstlich von Nürnberg mit Zeidlerschloss' },

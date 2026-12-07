@@ -103,7 +103,7 @@ export const STAMM_LINES = {
 
 // Das Autoradio (src/radio.js, Game.onRadio): Was der Chat sagt, wenn Mini Adam umschaltet – je Sender und fürs Ausschalten
 export const RADIO_LINES = {
-  jamfm: ['JAM FM! Da war Adam doch auch 📻', 'Ahh, JAM FM, die alte Heimat ❤', 'JAM FM im Wagen, so muss das', 'Lauter! 🔊',
+  jamfm: ['JAM FM! Da war Adam doch auch 📻', 'Ahh, JAM FM, da war Adam live zu Gast ❤', 'JAM FM im Wagen, so muss das', 'Lauter! 🔊',
     'Grüße an JAM FM aus dem Tesla 👋', 'Endlich Musik zum Fahren 🎶'],
   bayern1: ['Bayern 1, jetzt wird es gemütlich 😄', 'Oldies für die Autobahn 🎶', 'Bayern 1? Respekt, Mini Adam', 'Die Musik von früher, schön ❤',
     'Jetzt noch eine Brotzeit dazu 🥨', 'Mitsingen ist Pflicht'],
@@ -319,7 +319,6 @@ export const BRUNNEN_MEGAFON = [
   'Durchsage an den Brunnen: Der Chat hat dich lieb!',
   'Achtung! Wasser läuft, Kamera läuft. BrunnenTV!',
   'Hier spricht BrunnenTV. Bitte kräftig sprudeln!',
-  'Fünf von fünf Tropfen für {ort}!',
   'Bitte weiterplätschern! Hier ist BrunnenTV!',
 ];
 /**
@@ -1197,7 +1196,7 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab' },
   { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
   { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
-  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Wo ist der Kameramann mit der Laternen-Superkraft?', when: 'land' },
+  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
   { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet' },
@@ -1464,21 +1463,26 @@ export const SHOP = [
     effect: (l) => `Stromverbrauch der Stream-Technik −${l * 15}\u00a0%`,
   },
   {
+    // „Der Boden ist Lava“: Durchsage-Dauerbrenner seit 2018 (Wissensarchiv running-gags.md). Wirkt in steering.js
+    // (Haftgrenze, Querfahrt, Nässe) – auch beim schnellen Spurwechsel und später beim Zittern an der Haftgrenze
     id: 'reifen', icon: '🛞', name: 'Sportreifen', cat: 'Fahrwerk', prices: [350, 900],
-    desc: 'Mehr Grip für schnelle Spurwechsel und flotte Kurven, auch bei Regen.',
+    desc: 'Mehr Grip für schnelle Spurwechsel und flotte Kurven, auch bei Regen. Der Boden ist Lava? Die Reifen kleben trotzdem.',
     effect: (l) => `Haftung +${l * 12}\u00a0%, Spurwechsel +${l * 12}\u00a0%, besserer Nassgrip`,
   },
   {
-    // wirkt in src/game/chassis.js (Wanken, Kopf, Kameras: straffer und schneller ruhig) und steering.js (Kurvendrift)
+    // wirkt in src/game/chassis.js (Wanken, Nicken, Kopf, Kameras: straffer und schneller ruhig) und steering.js
+    // (Kurvendrift). „Ich wusste, dass das eskaliert“: Adams Catchphrase seit 2017 (Wissensarchiv running-gags.md)
     id: 'fahrwerk', icon: '🛠️', name: 'Sportfahrwerk', cat: 'Fahrwerk', prices: [450, 1100],
-    desc: 'Straffere Dämpfer und dickere Stabis: Nach dem Spurwechsel steht der Wagen sofort ruhig, in Kurven hält er die Linie.',
-    effect: (l) => `Wanken −${[0, 18, 32][l]}\u00a0%, schneller ruhig, Kurvendrift −${Math.round((1 - 1 / (1 + 0.2 * l)) * 100)}\u00a0%`,
+    desc: 'Straffere Dämpfer und dickere Stabis: Beim Spurwechsel und Bremsen steht der Wagen sofort ruhig. Ich wusste, dass das eskaliert – diesmal nicht.',
+    effect: (l) => `Wanken und Nicken −${[0, 18, 32][l]}\u00a0%, schneller ruhig, Kurvendrift −${Math.round((1 - 1 / (1 + 0.2 * l)) * 100)}\u00a0%`,
   },
   {
-    // wirkt in src/game/player.js (BRAKES, brakeDecel): mehr Verzögerung, bei Nässe weniger Verlust; Bremsweg ∝ 1 / a
+    // wirkt in src/game/player.js (BRAKES, brakeDecel, PEDAL.brakePer): mehr Verzögerung, bei Nässe weniger Verlust,
+    // das Tasten-Pedal spricht schneller an, das ABS rattert sanfter. „Spielstopp!“: Adams Ausruf ab 2025, wenn etwas
+    // aus dem Ruder läuft (Wissensarchiv running-gags.md)
     id: 'bremse', icon: '🛑', name: 'Sportbremsen', cat: 'Fahrwerk', prices: [400, 950],
-    desc: 'Größere Scheiben und griffigere Beläge: Der Wagen steht früher, auch wenn die Straße nass ist.',
-    effect: (l) => `Bremsweg −${Math.round((1 - 1 / (1 + 0.08 * l)) * 100)}\u00a0%, bei Nässe −${Math.round((1 - 0.82 / ((1 + 0.08 * l) * (1 - 0.18 * (1 - 0.25 * l)))) * 100)}\u00a0%`,
+    desc: 'Größere Scheiben und griffigere Beläge für den Moment, in dem es heißt: Spielstopp! Der Wagen steht früher, auch wenn die Straße nass ist.',
+    effect: (l) => `Bremse spricht ${l * 18}\u00a0% schneller an, ABS sanfter, Bremsweg −${Math.round((1 - 1 / (1 + 0.08 * l)) * 100)}\u00a0%, bei Nässe −${Math.round((1 - 0.82 / ((1 + 0.08 * l) * (1 - 0.18 * (1 - 0.25 * l)))) * 100)}\u00a0%`,
   },
   {
     id: 'polster', icon: '🧸', name: 'Plüsch-Polster', cat: 'Fahrwerk', prices: [500, 1300],
@@ -1553,6 +1557,8 @@ export const STREAM_GEBUCHT = (km, euro, minus) =>
     ? `📼 Letzter Stream ohne Abspann gebucht: ${km}, −${euro} vom Guthaben.`
     : `📼 Letzter Stream ohne Abspann gebucht: ${km}, +${euro} im Guthaben.`;
 export const MEGAFON_ERSTATTET = (euro) => `📢 Das Megafon gehört jetzt zur Ausstattung – deine ${euro} sind zurück im Guthaben.`;
+/** Der Spielstand ließ sich nicht lesen (save.js saveRescued): Das Spiel beginnt neu, die Kopie liegt im Browser. */
+export const SPIELSTAND_GESICHERT = '⚠️ Dein Spielstand ließ sich nicht lesen. Das Spiel beginnt neu, eine Kopie des alten liegt im Browser unter „mini-adam-tesla-navi-v1-kaputt“.';
 
 // Abspann-Crew
 /**

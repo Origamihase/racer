@@ -1,0 +1,263 @@
+# Befunde Paket 61
+
+## Bielefeld | 15.2.18 | komplette Aufzeichnung (R3Z_xuWR_9w, Stream 15.02.2018, hochgeladen 2018-03-30, Livestream-Aufzeichnung 4:54:19)
+https://youtu.be/R3Z_xuWR_9w
+Kurzinhalt: SkylineTV LIVE aus Bielefeld bei Regen, Schnee und Kälte: Zuschauerin Melle führt als Guide durch Altstadt und Umgebung, ihr Freund Deus ist Ehren-Kameramann. Running Gag des Abends: „Bielefeld gibt es doch gar nicht“ (Pappkulissen, Statisten, Komparsen). Sprachstudio: CF; Chat-Mods Malte und Ice Dragon.
+
+### Teil 1 (0:00:00 – ca. 0:37:00)
+- [Gag] 0:00:00 – Begrüßung „Hey Party People, willkommen zum Donnerstagabend-Stream“, „jeden Donnerstag von 18 bis 22 Uhr live … auch im Winter, auch im Regen“; SkylineTV LIVE sei „eure einzige Konstante in eurem Leben“ (alles andere vergeht, der Stream bleibt).
+- [Person] 0:00:36 – Im Ohr: „der Ehrenmann CF“, fasst den Chat zusammen (Sprachstudio).
+- [Fakt] 0:00:46 – Parallel auf Twitch, YouTube und Facebook – „bei Facebook achtet da gar keiner drauf“; Chat vor allem auf YouTube im Blick.
+- [Mechanik] 0:01:03 – Auf skylinetv.live entscheidet man über den nächsten Ort (nächster Donnerstag) und sieht Adams aktuelle Position (Live-Tracking).
+- [Person] 0:01:14 – Kamera: Deus („ein Ehrenmann hat sich gefunden“), Freund der Guide Melle; Melle hatte sich als Guide für die Gegend angeboten.
+- [Gag] 0:01:34 – Adam hat bei der Begrüßung lässig die Hand in die Hosentasche gesteckt und dabei CF (Ohrstöpsel-Kabel) ausgestöpselt.
+- [Fakt] 0:01:58 – Melle kam mit einer Notlüge raus, eigentlich hätte sie Chorprobe gehabt – „Nur den 122 Leuten“ sagen wir es.
+- [Person] 0:02:18 – Chat-Moderation: „Ehrenmann Malte und Ehrenmann Ice Dragon“ – „unsere Ehrenmoderationsmänner“.
+- [Gag] 0:02:33 – „Ehrenpärchen“: Melle und Deus; „das allererste Ehrenpärchen war Ice Dragon und seine Freundin“. „Logistik“ = Koffer abstellen, übernachten, in deren Auto mitfahren.
+- [Gag] 0:03:04 – Running Gag des Abends: Bielefeld-Verschwörung – Melle habe „die ganzen Pappaufsteller“ und Statisten bestellt; „Ihr könnt halt in dem Textfeld eintragen, was ihr wollt … Das gibt es doch gar nicht. Ihr seid so doof.“
+- [Mechanik] 0:03:27 – Grußwunsch für den kranken Marlon: „Grüße ist ganz schwierig“ – dann doch „wenn wir ihn grüßen, wird er schneller gesund“.
+- [Fakt] 0:04:00 – Wetter: die ganze Woche schön, heute Regen, Schnee, Eisregen, kalte Finger.
+- [Fakt] 0:04:41 – Wieder „5 Mbit mit Full HD“, Datenverbindungs-„Cocktail“ aus O2, Vodafone (Gigaboost) und etwas Telekom; Gag: die Provider mussten in der Kulisse Bielefeld erst „ihre Stammzellen“ (Funkmasten) errichten.
+- [Ort] 0:05:11 – Start am Rathausplatz zwischen neuem Rathaus (70er-Jahre-Bau, „Bürgerberatung … wie Eheberatung nur für Bürger“) und altem Rathaus (das nicht das älteste ist).
+- [Gag] 0:06:50 – Melle: Habe alles erst letzte Woche erfahren und viel Zeit gebraucht, „das alles aus Pappmaché noch nachzubauen“; Adam: wie in der „Truman Show“, sie soll sagen, wenn da „eine Pappwand“ ist.
+- [Fakt] 0:07:39 – Adam setzt seine Mütze auf, vor einem Jahr an einer Bude gekauft; neue Zuschauer, die schreiben „seit dem X-Stream dabei“, kennen sie noch nicht; Plastik-Etikett extra drangelassen (auch in der Waschmaschine). 0:32:25 Chat (Sam): das Plastikteil nervt – Adam will „mehr über Scheiße abstimmen lassen“.
+- [Ort] 0:08:23 – Typisch Bielefeld: Verbindungsbrücken zwischen Gebäuden ab dem 1. OG.
+- [Gag] 0:09:19 – Das „Piep-Ding von Nürnberg“ (Diebstahlsicherung) hat Adam noch – es piept, peinlich bei Galeria Kaufhof in Frankfurt (rein, raus, jedes Mal Alarm), piept sogar an Aufzügen; heute im Koffer gelassen, kann nächste Woche wieder in den Rucksack.
+- [Gag] 0:09:47 – Passanten werden zu „Komparse 624 und 625“, die „kriegen jetzt extra Geld“ und dürfen nicht reden – Upgrade „in der Bielefeld-App“ nötig. Strandkorb im Bild = Requisiten ausgegangen.
+- [Person] 0:11:29 – Chat (Specki Meck): Warum Bielefeld, Detmold ist schöner – Melle arbeitet in Bielefeld (8 Std. am Tag), beide (Melle, Deus) hatten heute einen Vollzeitjob.
+- [Gag] 0:12:19 – Adam sagt zu einem Passanten „Bielefeld gibt es doch gar nicht“ – der Mann hat drei Kalender „Bielefeld gibt es doch“ herausgebracht (Kalendervertrieb im Internet) und kennt den Spruch zur Genüge. [kein Gag – Passant, neutral]
+- [Gag] 0:13:04 – Chat (bm24): „In Bielefeld kann man arbeiten“ – Melle: Sie ist „Mitverschwörerin“ und sorgt dafür, dass Leute von außerhalb glauben, es gebe Bielefeld (Pappfronten bauen).
+- [Brunnen] 0:14:51 – Brunnenstraße am Weg (Zuschauer hatte auf der Website-Karte gesehen, dass die Tour dort vorbeigeht). 0:19:10 – Wassertürme der Dürkopp-Werke – „Für die Brunnen. Ja, für die Brunnen wahrscheinlich. Deswegen auch die Brunnenstraße gleich daneben.“
+- [Ort] 0:15:15 – Ehemalige Dürkopp-Werke (im Transkript „Dürrkopf“): früher Nähmaschinen (Leineweberstadt Bielefeld), Gelände zu Büros und Wohnungen umgebaut, Block 1–4 mit Verbindungsbrücken, zwei Wassertürme, ca. 6000 Mitarbeiter früher, Straßenbahn fährt durchs Gelände, denkmalgeschützt, Innenhof mit künstlichem Teich (gerade leer) und Brücken, begrüntes Parkhaus.
+- [Gag] 0:17:58 – „Disco-Auto!“ (Auto mit blinkenden Lichtern), 0:33:42 „Disco-Ampel“ – Adam will die Ampel haben.
+- [Gag] 0:24:04 – Adams Rant über Frankfurter Neubauten: „Appartements zum goldenen Hengst“, 1300 Euro für „Leben auf gehobenem Niveau“, Domain mit nie gehörter Endung – „bin dann lachend rausgegangen“.
+- [Gag] 0:26:40 – „Ansage an Bielefeld: Ihr habt so viele Komplexe. Chillt mal euer Leben, Bielefeld.“ (Wortspiel Gebäudekomplexe)
+- [Fakt] 0:26:58 – Adam: „Das ist so ein Gag, dass ich die Namen falsch ausspreche“ („Dürer-Dingser-Bumser-Werke“).
+- [Fakt] 0:27:36 – Chat fragt nach dem Klacken: Melle klackt nervös mit dem Knopf; Adam: „Ich bin jeden Donnerstag nervös.“
+- [Gag] 0:28:59 – Adams Taschentuch-Zaubertrick (weißes Taschentuch) für die Kinder vor den Bildschirmen („Wizard von Oz“, „Sandmann spielen wir gleich nach“) – misslingt: „Scheiße. Ah, ich habe Scheiße gesagt vor den Kindern.“
+- [Gag] 0:31:20 – Twitch-Zuschauerzahl „nur ein Zuschauer“ – Adam schaltet selbst ein: „um 100 % verdoppelt“; zufällige Twitch-Zuschauer denken: „das ist ja kein Gaming-Content“.
+- [Ort] 0:32:38 – Arcadia Hotel Bielefeld: werde laut Melle etwa alle zwei Jahre wegen eventuell leckender Gasleitung evakuiert (Leute in Schutzanzügen).
+- [Ort] 0:33:24 – Stadtbahn Linie 4 (neue Bahnen), Straße Niedernwall (Ring um die Altstadt), Haltestelle Rathaus, altes Rathaus und Stadttheater, dann Fußgängerzone Altstadt (neu gepflastert), Alter Markt (Weihnachtsmarkt); größerer Markt am Kesselbrink.
+- [Fakt] 0:36:53 – Adam hat den Stream „auf normal gestellt“, damit man zurückspulen kann (statt niedriger Latenz); kurze Technikpause (Licht flackert).
+
+### Teil 2 (ca. 0:37:00 – 1:46:10)
+- [Fakt] 0:37:33 – Chat meldet „asynchron“ (Bild/Ton) – Adam: „Ich fall vom Glauben ab“; liegt meist am Browser, Schuld sei YouTube; „das schneide ich dann raus“.
+- [Ort] 0:38:19 – Bielefelder Designladen verkauft designte Deich-Sandsäcke für 14,90 Euro.
+- [Gag] 0:38:50 – Chat (Quellbrunn Löwe): Wurde die Truman Show in Bielefeld gedreht? Melle: ja, „verschiedene Drehorte der Truman Show“, z. B. das Bankgebäude mit Fassaden-Aufzug.
+- [Mechanik] 0:39:32 – Spenden-Vorlesen mit Hilfe vom Sprachstudio (CF kopiert die Texte rein): Sir Charles Popoloch 2,69 € für Niederstetten („Hartley besuchen“), Jakuno 2 € Göppingen, Mark 2 € Berlin („roter Teppich für Adam“), „die Knattertante“ 30 € für Worms. Adam applaudiert mit Handschuhen („man hört das nicht“).
+- [Fakt] 0:41:23 – 175 Zuschauer, davon 10 auf Twitch.
+- [Ort] 0:41:36 – Theater am Alten Markt (auf dem Grund des mittelalterlichen Rathauses), Nikolaikirche (älteste Kirche, „das war es auch schon mit Facts über Kirchen“), Kneipe/Club „Stahlwerk“ mit rotem Licht – Adam hält es zuerst für den „Bielefelder Stadtpuff“ – „für das wir bereits eine Drehgenehmigung haben“.
+- [Gag] 0:42:00 – Melle: „Wir laufen übrigens gerade durch ein Trümmerfeld“ (im Krieg zerstört) – Adam: „noch nie hat jemand seine Stadt so beschrieben“.
+- [Mechanik] 0:42:10 – Chat (Nanya): Kryptowährungen als Bezahlung? – „steht auf der To-do-Liste“, Bitcoin zuerst, später Ripple.
+- [Gag] 0:44:05 – „Ich rechne heute mit einem Verlust von drei Fingern von zehn“ (Kälte); Adam trägt eine „wunderschöne Handtasche“.
+- [Fakt] 0:44:56 – Adam: „Jede Stadt mit Primark ist Weltstadt“ – Bielefeld hat seit dem Sommer einen, also „offiziell aufgestiegen“.
+- [Ort] 0:45:21 – Sparrenburg und Arminia Bielefeld wurden gewünscht; Sparrenburg heute nicht, „aus persönlichen Gründen“ (daneben die Musikschule – Melles geschwänzte Chorprobe). Adams Hörfehler-Gag „Husik-Schule“ für „Husiker“, die nur „Hu“ rufen.
+- [Gag] 0:46:02 – Immobilien-Logo-Rant: Adam gibt sich als Gründer von „Adam Immobilien“ aus – „Es muss ein Haus sein … ein Dach ist charakteristisch für ein Haus.“
+- [Gag] 0:47:44 – „Gemälde analysieren“ (Rubrik): Adam deutet ein Werbebild mit Haus als Kunstwerk von 1743 – Skandal ums Format „25 zu 9“, Künstler spalten sich in „25:9-Lager“ und „4:3-Lager“; „ein Bild von einem Bild von einer Pappmaché“; „Szene Beratung vor Ort“ (1750).
+- [Gag] 0:50:00 – „Bielefelder Eingeborene“: In Bielefeld wohnt ja niemand; Passanten antworten nicht – „die sind schüchtern“, Komparsen haben ihren Arbeitsauftrag.
+- [Gag] 0:50:56 – Moderne Kunst: „wenn man nicht erkennen kann, ob es moderne Kunst ist oder einfach nur hingeschissen, dann ist es moderne“ – vermutlich hat die Betreiberin es gehört.
+- [Ort] 0:51:56 – Kachelhaus (Restaurant mit selbstgemachter Limonade): Anfang 20. Jh., Meißner Kacheln, auf Treibsand gebaut, Besitzer zog nach 4–5 Jahren entnervt aus. Auf einem Dach steht ein Weihnachtsmannschlitten – Requisiten-Gag; Chat (Heiko): „Schlitten aus Bochum“.
+- [Ort] 0:54:13 – Mirabellenplatz mit ca. 400 Jahre altem Mirabellenbaum, einer der wenigen Reste aus der Vorkriegszeit; daneben die alte Synagoge (Gebäude). Melle entdeckte den Ort, als sie sich verlaufen hatte.
+- [Gag] 0:56:04 – Adam holt überraschend echte Mirabellen aus dem Rucksack (nicht abgesprochen); „Gut, dass wir die vom Baum gepflückt haben. Gerade eben.“; „Mirabellen – würde ich alles stehen und liegen lassen“; eine Mirabelle, die in den Becher fällt, bringe „sieben Jahre schönes Stream-Wetter“.
+- [Gag] 0:59:46 – Gesangsübung „Melle bringt Adam das Singen bei“: Korken zwischen die Zähne, Vokale üben, dann Tonleiter; Adam: „eine halbe Oktave Moll in C-Dur daneben“; Melle erzählt, sie habe beim ersten Mal ihrer Gesangslehrerin vor die Füße gespuckt.
+- [Fakt] 1:01:21 – Stream lief nur in 720p statt Full HD; laut Ice Dragon sind 5 Mbit in 720p teils besser als in 1080p; „die Aufnahme … ist sowieso in Full HD“.
+- [Gag] 1:06:13 – Spende „Meinen Finger: 2 Euro für In deinen Po“ – Adam liest es mit Korken im Mund vor; Konter: wenn „In deinen Po“ gewinnt, „gewinnt er nur in deinen Po, nicht meinen Finger“; „Po“ könnte auch für Polen oder Portugal stehen.
+- [Mechanik] 1:07:00 – Gebot „TV-Zapping / Pay-TV-Abend in Polen“: einmaliger Abend, gemeinsam polnisches Fernsehen schauen, alle zwei Minuten umschalten; Adam will ein Interface bauen, mit dem Zuschauer selbst die Fernbedienung übernehmen (evtl. 1 € Schutzgebühr, für Erotiksender mehr); stationär, mit Einspielern und Clip-Spendensystem. 1:09:06 Malte: braucht 1100 Mindestsumme – Adam: nein, null; wenn ein Ausland-Mindestgebot nicht erreicht wird, macht er etwas Ähnliches (dann eben polnisches Fernsehen in Deutschland). 1:08:57 Spende Hering 10 € für TV-Zapping in Polen.
+- [Gag] 1:09:29 – Die „SkylineTV-LIVE-Hymne“ (seit 3–4 Wochen): „Wir sind in <Stadt> und wir streamen in Full HD“, Stadtname variabel; Adam und Melle singen sie im Kanon. Melle: „Endlich konnte ich das mal mit jemandem singen, der vom Gesang auch ein bisschen was versteht.“ (Eigener Text des Streams, keine fremden Lyrics.)
+- [Fakt] 1:10:20 – Auch auf YouNow live („Hallo, hallo, du zwei Leute“).
+- [Person] 1:11:34 – Twitch-Zuschauer Hechtsniper: der Twitch-Stream sei wieder eingeführt, damit Hechtsniper gucken kann.
+- [Ort] 1:13:00 – Dionysos-Statue (Gott des Weines, Weinranken – „Weinfrisur“).
+- [Mechanik] 1:13:44 – Melle liest Spenden „Adam imitierend“ vor: Morris 2 € für „unter deinem Schreibtisch“, Meister Proper 75 € für Malente – „Du musst jetzt abgehen, weil 75 Euro gespendet wurde“ – „Eskalation!“, Melle singt Dank; so viel wie letzte Woche insgesamt.
+- [Gag] 1:15:36 – „Ist der Deos“-Singsang, als Kameramann Deus zurückkehrt (war kurz etwas abholen; Melle filmte solange).
+- [Gag] 1:17:00 – Die Dionysos-Statue wird zur „Meister-Proper-Statue“ erklärt: Inschrift „zu Ehren der großzügigen Spende während des Bielefeld-Streams von Meister Proper – putzt wirklich alles weg“.
+- [Gag] 1:18:04 – „Toga – gleich neben Togo“.
+- [Fakt] 1:19:12 – Viele wollten nochmal nach Wüstenrot – „Habe ich wahr gemacht. Da haben wir das auch abgehakt.“
+- [Brunnen] 1:20:18 – Leineweber-Denkmal (Figur nach dem Modell „Jobst“, ca. 1906, am Kirchhof an ursprünglichem Platz): eigentlich ein Brunnen mit Wasseranlagen, im Winter abgestellt – „Das ergibt ja gar keinen Brunnen.“ Wird manchmal verkleidet. Laut Bielefeld-Verschwörung soll dort „der Eingang zu Atlantis“ sein, „da fließt normalerweise Wasser“.
+- [Idee] 1:22:28 – Adam: fancy Streamer machen Hintergrundmusik (Dubstep) – Melle schlägt vor, Spenden künftig mit gesungenem Dank-Lied zu quittieren.
+- [Mechanik] 1:23:13 – „Das ultimative SkylineTV-LIVE-Sektenbegrüßungsverfahren“ für neue Zuschauer; 1:25:04 Begrüßung für Neuling Dati: „Ich bin Adam und ich streame … von 18 bis 22 Uhr live aus einer anderen Stadt“ (versprochen: „jeden Tag“), Abstimmung auf der Homepage, GPS-Position, Donate oder Like – „manchmal ist es Sightseeing, manchmal ist es Blödsinn“.
+- [Gag] 1:25:34 – Chat: „Live ist echt langweilig für vier Stunden, wer guckt das?“ – Adam: „Waren wir nicht verabredet? So Komparse 23?“
+- [Gag] 1:26:03 – Laden „Depot“ – Adam ruft „Depot!“ hinein.
+- [Ort] 1:26:18 – Sitz der „Neuen Westfälischen“ (NW) in der Fußgängerzone; gegenüber das Westfalenblatt (Konkurrenz). Adams Frage: warum lokale Zeitungen immer in Fußgängerzonen sitzen (auch Buxtehude).
+- [Mechanik] 1:27:25 – Spende „Rudi Völler“ 7,50 € für den Ort „Gefroren“; Dank an alle, die für den Pay-TV-Abend in Polen gestimmt haben.
+- [Fakt] 1:28:07 – Chat fragt nach Drachenlord – Adam: nicht persönlich, „möchte keine Hater reaktivieren“. [kein Gag]
+- [Gag] 1:28:18 – Zeitungsvorlesung am Aushang: Artikel über einen Anwalt, der massenhaft unbestellte Pizzen bekommt (bis zu 30 am Tag); Adam kommentiert Quellenverweise und fehlende Gedankenstriche („Da verweise ich auf spiegel.de“) und meint, wer Essen ungewollt in den Stream bestellt bekommt, kann „ein Lied davon singen“. (Inhalt des Artikels betrifft Privatperson – nur als Fakt.)
+- [Fakt] 1:32:02 – Laut Adam verdienen Zeitungen heute „nicht mehr mit Zeitungen, sondern mit Merch“.
+- [Gag] 1:32:27 – „Oh, hier ist ein Knopf. Endlich kann ich den Stream hier starten.“ – ein Stapel Pappkartons im Schaufenster kippt fast um: „Ein Papphaufen!“
+- [Mechanik] 1:33:48 – Spenden „Steffi Graf“ 25 € für Malente und „Boris Becker Insolvenzverwaltung“ 8,95 € fürs TV-Zapping. Gag: „Komisch, dass Steffi Graf persönlich gespendet hat … Boris Becker seine Insolvenzverwaltung.“ Deutlich mehr als letzte Woche – „Das finanziert diese Mütze, dass ich sie mal in die Reinigung packe.“
+- [Ort] 1:34:42 – Jahnplatz: Zentrum Bielefelds, alle Stadtbahnen und Busse, Uhr in der Mitte („versucht, Berlin ein bisschen nachzumachen“).
+- [Gag] 1:35:21 – Adams Fake-Werbespot für eine Taschentuchmarke „DB“ (DB gibt Sicherheit … kommt 10 Sekunden zu spät) – „So viel zu unserem Sponsoring heute Abend.“
+- [Gag] 1:36:09 – Melle: alle Autos haben zwar Bielefelder Kennzeichen, sind aber Fake – Adam: „Die Technik der Autos ist aus dem Miniatur Wunderland.“ Passanten = Schauspieler, „deswegen sind die alle so unkommunikativ“.
+- [Gag] 1:37:00 – Das „Bielefelder Lichtkonzept“ (sinnlos platzierte Dreiergruppen-Laternen) – laut Melle Fake-Laternen, die nur angehen, wenn Besuch da ist. Passanten werden zu „Komparsengruppe 1/2“ („Ich bin immer Nummer 1“).
+- [Gag] 1:39:48 – „Wieso ist CF wieder nackt?“ – CF (Sprachstudio) spendet 20 € für Malente; „Du bist ein Lümmel, du bist nackt.“
+- [Person] 1:40:20 – Passantin spricht Adam als erste „offensiv“ an, schneidet ihm das Plastik-Etikett von der Mütze ab (das er seit einem Jahr nicht abzutrennen wagte) – Adam: „jetzt sehe ich aus wie ein richtiger Reporter“; er hebt das Etikett aus Nostalgie auf. Chat: man nähe es wieder dran. Melle erklärt sie scherzhaft zur „Statistin Nummer drei“. [Passantin, neutral]
+- [Mechanik] 1:42:19 – Adam darf den Weg wählen: Bahnhofstraße (Einkaufsmeile) oder Kesselbrink (großer Platz, Flohmarkt, Skatepark, Clubs) – Chat-Umfrage von Malte/CF; 1:43:31 Malte hatte vorher schon „einen nicht autorisierten Poll“ zum Mützen-Etikett gemacht. 1:45:24 Zwischenstand 10 zu 11.
+- [Gag] 1:42:45 – „Malte Ente“ statt Malente (Adams Versprecher), „ein Kurort“.
+- [Gag] 1:44:37 – Ordnungsamt-Außendienst fährt durch und winkt – „Habe ich schön organisiert“; „Ordnungsamt befürwortet diese Eskalation“.
+
+### Teil 3 (ca. 1:46:10 – 2:27:10)
+- [Mechanik] 1:46:28 – Umfrage-Ergebnis: Bahnhofstraße gewinnt. Adam: Abstimmen „nimmt die eigene Entscheidung weg“ – künftig könne man auch abstimmen, wann er seine Wäsche wäscht.
+- [Gag] 1:47:51 – Adam ruft live beim Sportgeschäft gegenüber an, um „die Frau mit den Tennisschlägern“ im Schaufenster/Obergeschoss zu sprechen, und beobachtet dabei das Fenster; wird verbunden, landet bei einem Herrn – „Okay, nee, irgendwie hat das nicht so geklappt.“ (Telefonstreich, Mitarbeitende nur neutral)
+- [Fakt] 1:51:00 – Kesselbrink war früher Kuhweide; laut Melle mussten Bielefelder früher per Gesetz ein Tier halten (Dung für die Felder).
+- [Fakt] 1:51:54 – Zwischendurch ein „gehaltener Anruf“ auf Skype mit CF; Adam hinterlässt CF eine „geheime Botschaft“ bei Facebook.
+- [Gag] 1:53:22 – Karstadt-Witz: Man geht nicht „zur Karstadt“, sondern „zur Karstadt in Bielefeld“ – Melle: das Schild ist „nur heute angebracht“, damit Adam einen Beweis hat. Chat (H&G): Kann man für Karstadt spenden? – ja, aber Drehgenehmigung nötig.
+- [Mechanik] 1:53:52 – Adam wirbt fürs Gebot „Pay-TV-Zapping in Polen“ („letzte Möglichkeit“) und Malente.
+- [Gag] 1:54:22 – Lichterhimmel über der Bahnhofstraße erinnert Adam an Las Vegas – „#BielefelderLichtkonzept, ein weiterer Meilenstein“. Graffiti und Kaugummis loben als „Detailreichheit dieser Fake-Stadt“.
+- [Gag] 1:55:28 – Adam spricht einen Passanten als „Komparse“ an („Wir waren verabredet?“) – Missverständnis.
+- [Fakt] 1:56:08 – Melle verrät: „Melle“ kommt von Melanie („die Dunkle“); Twitch-Gag „Mirabelle – Bier à la Melle“ als „kryptische Schleichwerbung“.
+- [Gag] 1:56:53 – Hinter einem Bauzaun nur Müll: Adam verleiht den „Titel für die kreativste Baustelle 2018“ an „die Stadt Bielefeld, die es gar nicht gibt“ (Gerüst ohne Gebäude).
+- [Ort] 1:58:24 – Neues Einkaufszentrum „Loom“ (eröffnet letzten Sommer): überall Steckdosen zum freien Benutzen.
+- [Mechanik] 1:59:06 – Spenden: Julius 2,22 € für Zapping in Polen; „Mario Basler“ 3,45 € für „Weizen und ein paar Kippen in irgendeiner Kamelle“ (Kneipe).
+- [Fakt] 2:00:00 – Einwohnerzahl laut Chat ca. 300.000.
+- [Gag] 1:59:58 – Pappkarton-Hausbau: Adam stapelt mit einer Hand Kartons aus dem Müll zu einem Haus (Ziel „3 Meter 45“), Wind wirft alles um – „Das Konzept überwältigt mich noch nicht“; Melle: „moderne Kunst“; „uns hat die Pappe ein bisschen durch die Bahnhofstraße gerettet“, Adam will öfter Papprequisiten nutzen. Chat (Hechtsniper): Jeden Donnerstag liegt Pappe im Müll.
+- [Fakt] 2:05:48 – Twitch: „Adam ist ja auch nicht mehr der Jüngste“ – Adam fühlt sich „kerngesund“ und „so jung“, wartet auf typische Rückenprobleme. [kein Gag – Gesundheit, nur Fakt]
+- [Brunnen] 2:07:49 – Brunnen an der Bahnhofstraße mit steinerner „Decke“ obendrauf, im Winter aus: „wie festgefrorener schwarzer Schnee“; normalerweise läuft Wasser herunter und kleine Kinder klettern hoch und rutschen aus – „kleine Kinder oder Moderatoren oder große Adams“. „Ansonsten wäre das ein ganz schöner Brunnen.“
+- [Mechanik] 2:09:26 – Noch ca. 50 Minuten bis zum Abstimmungsende für nächsten Donnerstag.
+- [Gag] 2:10:06 – Adams Mütze sitzt schief, Melle zupft sie zurecht.
+- [Fakt] 2:11:20 – 177 „Partypeople“ (Zuschauer) auf der Bahnhofstraße.
+- [Gag] 2:11:35 – „Seit wann haben Kameramänner Hände?“ – „Sie sind bestimmt gerade eben erst gewachsen.“
+- [Gag] 2:12:45 – Adam behauptet, Kochlöffel habe sich in „Box“ umbenannt (anderes Restaurant daneben) – Chat glaubt es; „Sorry, ich wollte euch nicht verarschen, aber es kam eins zum anderen.“
+- [Ort] 2:13:08 – Leinemeisterhaus (60er-Jahre-Konzept: Büros vorn, Wohnungen hinten für die dort Arbeitenden). Selbstbedienungsautomaten beim Fastfood.
+- [Ort] 2:14:38 – Hauptbahnhof Bielefeld: Am Gebäude steht nirgends „Bielefeld Hauptbahnhof“ (Teil der Bielefeld-Verschwörung), oben Werbung für die Seidenstickerhalle; Currywurstbude vor dem Bahnhof.
+- [Gag] 2:17:58 – „Kurze Gegendarstellung“: Adam korrigiert förmlich seine Aussage, vor Wiesbaden Hbf gebe es eine Pommesbude – er meinte Mainz Hbf (Wiesbaden ist Kopfbahnhof: Tankstelle, Einkaufszentrum, Subway, Kiosk).
+- [Ort] 2:15:49 – Hotel Bielefelder Hof: Bielefeld hat „ein Dohlen-Problem“; Dohlen schlafen auf dem denkmalgeschützten Dach (keine Abwehr erlaubt), nisten im Park hinter der Stadthalle; laut Melle sind in den 60ern zwei Dohlen aus der Uni ausgebüxt. Adam: deshalb könne „Bielefeld 21“ nicht gebaut werden (drei Dohlen-Tunnel). Chat (Webcrap): „Die Dohlen würden sagen, Bielefeld hat ein Menschenproblem.“ Zweiter Schwarm an der Uni – laut Verschwörung versteckt die Uni ein Raumschiff, „die Dohlen sind nur Ablenkung“.
+- [Mechanik] 2:19:44 – Neuzuschauer Christian Teichner (Klarname als Nick): „Komm mal nach Berlin“ – Adam erklärt das Prinzip (Abstimmung auf der Homepage, Gebot wird verlängert, wenn kurz vor Schluss geboten wird).
+- [Fakt] 2:20:46 – Adam hatte angeboten, seine südafrikanischen SIM-Karten weiterzugeben; bekam eine anonyme Mail ohne Signatur – zögert, weil die Karten mit seinem Reisepass registriert sind („ich rede noch mit meinem Rechtsanwalt“), will als Antwort einfach den Clip schicken.
+- [Gag] 2:23:19 – Frage nach Streaming-Software: Adam behauptet, er nutze ein altes Galaxy S3 mit der Eigenproduktion „STV Live“, „da kann man drei SIM-Karten auf den Bildschirm kleben“.
+- [Fakt] 2:22:13 – Kälte: Adams kleiner Finger „ist schon ziemlich tot“ – „der hübscheste Finger, den ich besitze“.
+- [Mechanik] 2:24:04 – Chat-Umfrage: Jazzlokal am Alten Markt oder Universität (alle Fakultäten unter einem Dach, „Universität der kurzen Wege“) inklusive Busfahrt. 2:27:02 Zwischenstand 19:7 für die Uni.
+- [Fakt] 2:25:17 – Westfalentarif-Ticket: werktags ab 19 Uhr sowie am Wochenende bis zu 5 Personen gratis mitnehmen, Fahrräder inklusive. Melle nennt Deus „Schatzi“.
+- [Gag] 2:26:12 – „Stream Brothers“: Adam und Christian Teichner (der auf seinem anderen Kanal auch streamt); Melle: eher „Sing Brothers“ – bei der nächsten Spende wird gesungen.
+- [Gag] 2:26:52 – Adams Wortspiel „Votes … Einheit für Devote“.
+
+### Teil 4 (ca. 2:27:10 – 3:03:50)
+- [Gag] 2:27:22 – Adam zählt Umfrage-Sekunden herunter wie ein Elternteil („bei fünf hast du dein Zimmer aufgeräumt … dann gibt es keinen McDonald's-Besuch“) – „um komplett unsere Glaubwürdigkeit als Elternteile zu verlieren“.
+- [Fakt] 2:27:50 – Heute Telekom-SIM drin, „manchmal ist es auch du oder du“ (wechselnde Provider).
+- [Mechanik] 2:27:59 – Universität gewinnt; Bus statt Stadtbahn, weil die Zuschauer „für eine Busfahrt gewartet“ haben („Da können wir nicht einfach umspringen“). Adam fragt einen Taxifahrer und eine Passantin nach dem Bus (Linie 21 oder 61); Stadtbahn Linie 4 Richtung Lohmannshof wäre schneller. 2:28:55 – „Nachdem wir in Nürnberg sogar in Full HD aus der U-Bahn gestreamt haben.“
+- [Gag] 2:30:26 – „Ich folge gerne dem Rat von fremden Frauen. Aber nur gesetzt im Fall, ich möchte trotzdem mit dem Bus fahren … Ich frage für einen Freund.“ Die Passantin wartet selbst auf die 61; sie ist Sängerin, Melle kennt sie vom Konzert in der Oetkerhalle. [Passantin, neutral]
+- [Ort] 2:33:15 – Bus 61 Richtung Halle Bahnhof ZOB, 20:41 ab Hbf, Ausstieg Universität/Studentenwohnheim.
+- [Mechanik] 2:34:10 – Spenden werden ab jetzt besungen: Melle singt spontan „Quellbrülllöwe, danke für 5 Euro“ (Malente) – Adam: „Quellbrunnenlöwe … Brunnen ist auch in Ordnung, ich erlaube den Nickname auch so.“ [Brunnen-Bezug im Nicknamen]
+- [Gag] 2:35:11 – Melle besingt „Samsung der Bär“ (40 € für Malente) – Adam: „GEMA? … Ah nein, es war ja meine eigene Stimme. Algorithmus verarscht.“
+- [Fakt] 2:35:52 – Adam: „jeden Abend denke ich mir: richtig Bock auf Malente“ – wirbt dennoch fürs TV-Zapping, das er „mit Liebe voll ausgearbeitet“ machen will.
+- [Gag] 2:36:47 – Im Bus nach ganz hinten „wie Schulkids-Gangster“. Spende Holger K. 3 € für „Gefroren“ – Melle improvisiert a cappella.
+- [Fakt] 2:38:00 – Melle lobt Adams „Rap-Künste“ beim letzten Stream in Ludwigsburg.
+- [Mechanik] 2:38:35 – Redberry 6 € fürs TV-Zapping; Adam verspricht ironisch, ab dem nächsten Mal keine Beeinflussung mehr – „weil ab dann ist mir das wieder egal“, er lässt sich „überall hinschicken … denn das sind die Regeln“.
+- [Fakt] 2:39:15 – Melle hört momentan viel Jazz.
+- [Fakt] 2:39:39 – Ein Streaming-Zusatzdienst (für YouNow o. Ä.) für 12 US-Dollar im Monat „hat noch nie funktioniert“.
+- [Gag] 2:40:15 – Busansagen per künstlicher Sprachausgabe: Adam dachte, die Ansager wohnen im Bus – „jedes Mal, wenn man auf den Stopp-Knopf drückt, stirbt ein Ansager“.
+- [Gag] 2:41:24 – Spende „Tanja Rönk (Bürgermeisterin von Malente)“ 10 € fürs TV-Zapping in Polen – Adam: „weil sie nicht möchte, dass ich zu ihr fahre … haben wir jemals euren Ort nach einem Livestream schlecht dargestellt?“ – „Dieser Ausschnitt war aus rechtlichen Gründen nicht verfügbar …“ (Fake-Spendername)
+- [Mechanik] 2:42:03 – Lego Studio 2 € für Malente („auf nach England“ – „I see what you did there“); Lukas Heil 3,33 € für „Hand binden mit mir“ (neuer Vorschlag); Adam: Meist gewinnen am Ende kleine 2–3-Euro-Spenden von Einzelnen, denen sich dann „großzügige Ehrenmänner“ anschließen. 11,50 € fürs TV-Zapping; 15 € für Malente.
+- [Mechanik] 2:44:27 – Käuferschutz-Rückbuchungen: einmal 240 € zurückgebucht, weil auf der Homepage nicht klar genug stand, dass jede Gebotszahlung eine Spende ist (auch wenn der Ort verliert) – jetzt deutlicher formuliert; zuletzt 5 € „Pizza“ zurückgebucht, weil keine Pizza gegessen wurde. Bitte vorher absprechen.
+- [Fakt] 2:45:16 – Chat fragt nach polnischen Chips beim TV-Zapping – Adam kann sie besorgen, „sehr kreative Sorten“ (Pizza, Cheeseburger).
+- [Mechanik] 2:45:34 – Song-Wünsche aus dem Chat für Spendenlieder; neues Format: Adam gibt einen Text zu bekannter Melodie vor, Melle singt („du bist meine automatische Singmaschine“). Beispiel: „Es kam ein Lego-Studio an und spendete 2 Mark“.
+- [Mechanik] 2:48:29 – Bietphase endet in elf Minuten; kommt ein Gebot, verlängert sie sich um fünf Minuten, bis fünf Minuten lang keins mehr kommt.
+- [Ort] 2:48:39 – Vorbei an der Rudolf-Oetker-Halle; Melle: Der bekannte Lebensmittelkonzern stammt ursprünglich aus Bielefeld, die Familie hat viel gespendet und gebaut.
+- [Fakt] 2:50:00 – Stream kurz weg: „dieses blöde HDMI“ ist locker, mit dem neuen Kabel passiere das „nur noch einmal pro acht Wochen“.
+- [Ort] 2:50:38 – Universität Bielefeld: riesiger Komplex abseits, Studentenwohnheime davor; laut Melle ist die Sanierung so langwierig, dass man danach „wieder vorne anfangen“ kann, und hängt im Zeitplan hinterher.
+- [Mechanik] 2:52:08 – Adam bittet CF, das „Powered by“ in der Videobeschreibung nach unten zu setzen; noch ca. fünf Minuten bis zur Entscheidung. Familie Winkler 2 € fürs TV-Zapping.
+- [Gag] 2:52:44 – „In diesem Saloon ist nur Platz für einen von uns.“ (Adam und Melle reden durcheinander)
+- [Mechanik] 2:52:51 – Melle spendet live bar fürs TV-Zapping – Adam: „Ich kann das nicht annehmen … Okay, ich kann es annehmen“, trägt es manuell in seine Datenbank ein („innerhalb von 20 Sekunden“). Nur annehmbar, weil fürs TV-Zapping, nicht für Malente. Danach spendet auch Deus 10 € fürs TV-Zapping – „Ein Hoch auf unseren Kamera-Ehrenmann“.
+- [Fakt] 2:54:42 – Melle ist nicht gebürtige Bielefelderin, sondern kommt aus der Nähe von Frankfurt, wohnte drei Jahre in Frankfurt-Ginnheim (U1-Endstation), zog wegen Deus nach Bielefeld.
+- [Mechanik] 2:56:18 – Paypal-Spende 2 € für „Verzögert hahaha“; „Martin Schulz Insolvenzverwaltung“ 9 € TV-Zapping (Fake-Name eines Politikers, nur als Fakt [kein Gag]); „Jogi Löw“ 13,76 € für Malente; „Adam Wolke“ 6,66 € fürs TV-Zapping – „Das wäre Adams Choice“. Hering verlangt den „Lü-lü-lü-Song“ für Familie Winkler, „sonst Käuferschutzantrag“ – Adam schiebt ihn immer weiter auf.
+- [Gag] 2:58:30 – Melle singt für alle Spender a cappella einen Musical-Klassiker über großzügige Spender (Text nicht zitiert); Zuschauer: „saustarke Stimme“; Adam klatscht „stellvertretend für alle 250 Leute in den Livestreams“.
+- [Fakt] 2:59:32 – ca. 250 Zuschauer über alle Plattformen.
+- [Person] 3:01:23 – Zuschauer Lucky But: „Ich bin Bielefelder“.
+- [Gag] 3:02:12 – Melles „Einschub“: Sie wollte Adam Marzipankuchen backen, hat es nicht geschafft; Adam: „Jetzt reicht's“ – sie habe schon so viel getan (Guide, Sachen im Parkhaus gelagert, Freund macht ehrenamtlich Kamera, spendet auch noch). Ihre Antwort: „Mirabellen“ als Codewort.
+- [Ort] 3:02:55 – Uni-Baustelle „fast Lost Place mäßig“, „fast wie Waldschänke“ (?); Schild „Achtung, Videoüberwachung“ – „Wir haben auch eine Kamera … streamt ihr das dann auch in Full HD?“
+
+### Teil 5 (ca. 3:03:50 – 3:38:05)
+- [Gag] 3:03:49 – Baustelle mit Schranke hinter dem Zaun – „Ist doch logisch. Damit man da nicht durch kann.“
+- [Gag] 3:04:27 – „Lü-lü-lü“-Spendenlied: Melle singt die Melodie eines aus der Community bekannten Insider-Songs (Chat: „Lügenlord“-Song), Adam setzt statt des Originalnamens die Spendernamen ein (Adam Wolke, The Wheel, Tom Knoll, Jan, Abby Mark TV, Blaues Hufeisen, Anna Scott …). 3:10:16 Hechtsniper kannte den Insider nicht – Adam: „eigentlich war das auch Insider“. (Kein Text zitiert.)
+- [Person] 3:04:30 – CF verabschiedet sich kurzzeitig aus dem Sprachstudio („Tschüss CF!“), kommt später wieder; Adam lobt CF als „Ehrenmann“.
+- [Mechanik] 3:07:16 – Weitere Spenden werden zu Pop-Melodien besungen: „Elendiger aus Elend“ 3 €, „Der goldene Reiter“ 2 € „für den Lost Place“, Holger K. 33 € für „Ausland mit Malte“ (Melle: „Scheiße, fucking Lamenty“ – Versprecher); Spende „Meister Proper zu Hause“ mit Zusatz „Wenn er nicht kommt, dann kommst halt du“.
+- [Gag] 3:10:49 – „Jetzt würde man da ein Raumschiff verbergen. Aber das tun wir natürlich nicht“ (Bielefeld-Verschwörung, Uni).
+- [Gag] 3:11:53 – Verschwörungstheoretiker-Parodie für einen YouTube-Clip: Adam als „Professor Eduard Eduard“ („ich habe Leute studieren gelernt“) und Melle als „freie Professorin“; Pseudo-Beweise mit raketenförmigen Türmen, Zahl sechs, Quersumme, erfundenes Buch „Die große Bielefeld-Verschwörung“ von „Charles Charles 1933“, „Chemtrails auf dem Boden“; Abmoderation „Wir denken frei, wir schauen nicht weg“, Ankündigung nächste Woche: Verschwörung um polnische Sender. Chat: „gruselig authentisch“, die Mütze mache es „recht seriös“. (Politische Anspielungen wie „BRD GmbH“, „NATO“ nur als Fakt [kein Gag])
+- [Ort] 3:16:40 – Uni: Jura-Bibliothek und normale Bibliothek, noch beleuchtet.
+- [Mechanik] 3:17:06 – Spenden: Holger K. 3,33 €, Meister Proper 10 € für „bei Meister Proper zu Hause“ (Adam: geht, wenn er eine Anschrift im Einverständnis bekommt), „Gingis Khan“ 2 € („mir egal, bitte Dschinghis Khan singen“), Abby Turk TV 2 € TV-Zapping. Melle singt den Refrain an (kein Text zitiert); Adam verschwindet derweil zum Müll wegbringen („Kunde befriedigen“).
+- [Gag] 3:19:52 – Uni-Halle abends fast leer: Adam erklärt die Uni zum „Lost Place Universität Bielefeld – eine Universität, die es nicht mehr aktiv offiziell gibt, in einer Stadt, die es nicht gibt“; Chat: „Vielleicht ist es ein Portal.“
+- [Ort] 3:21:10 – „Treppe ins Nichts“ in der Unihalle (Baustellenwand dahinter), geflügeltes Wort unter Studenten („man trifft sich an der Treppe ins Nichts“) – laut Melle „Drehort der Truman Show“ – „Hier ist die Fassade zu Ende“; Chat: nicht klopfen, sonst verschwindet ihr. Hering: „endlich eine Treppe, bei der die Studenten nicht im Weg sitzen“.
+- [Fakt] 3:23:38 – Noch 35 Minuten Stream.
+- [Gag] 3:24:56 – „Gruppe der Unsichtbaren“ hat gerade ihren Theaterauftritt (leere Fläche).
+- [Ort] 3:25:13 – Zentrum der Uni: Hörsaal 1 und 12, Bäcker, Sparkasse, Cafés, Supermarkt, Uni-Shop mit Merch („Damit machen die Leute ja heutzutage Geld“); „wie der Frankfurter Flughafen, du kannst hier wohnen“. Uni-Form: „schlauchförmige Schläuche, die aneinander schlauchen“.
+- [Gag] 3:27:11 – Adam versucht, aus einem gesicherten Info-Terminal auszubrechen (F12, F11, F1, Strg+Alt+Entf) – kommt nur bis zu einer Sperrseite: Link auf den eigenen YouTube-Kanal ist gesperrt. „Ich wollte jetzt auch nicht SkylineTV.live als Startseite eintragen.“
+- [Fakt] 3:28:22 – Adam hat nie studiert („war voll mit Aufträgen“); Melle hätte nur Literaturwissenschaft oder Gesang studiert.
+- [Ort] 3:29:11 – Hallenbad der Uni („Schwimmbad im Lost Place“), mit Boje und Kanubooten; Melles Chor hat dort einmal gesungen (gute Akustik); dahinter die Sportfakultät.
+- [Gag] 3:31:00 – „Campus“ sei die Mehrzahl „für die Familie von Natascha Kampus“; Uni-Becken „verdient den Integrations-Bambi – gleich neben Bushido“. Uniklinikum Aachen sei „irre hässlich, deswegen sind wir da auch nie hingefahren“.
+- [Gag] 3:31:50 – „CF hat natürlich immer recht, wenn er sagt, der Chat will mehr Becken.“ CF ist zu laut im Ohr: „Mein Ohr blutet.“
+- [Fakt] 3:32:40 – Uni Bielefeld hat laut Melle ein erfolgreiches Quidditch-Team.
+- [Gag] 3:34:15 – Kickertisch ohne Bälle, von einer Krankenkasse gesponsert – „das wäre eure Chance gewesen, ins Fernsehen zu kommen“. Chat (Tom Knoll): „TK hat mich jemand gerufen?“
+- [Mechanik] 3:35:14 – Spenden: „Martin Bescheuert“ 2 € für „Irgendwann wird Siegen bestimmt mal siegen“, „Abby Squirte TV“ 2 € TV-Zapping, „Rudi erzeugt Strom durch Rotation“ 2 € TV-Zapping. Adam: „offen wie das Scheunentor von Adam, dem Vollerwerbslandwirt“ (wiederkehrende Rolle; „Adam der Bauer“ klingt ihm zu primitiv, „Adam De Bauer war ein Arbeitstitel“).
+- [Mechanik] 3:36:29 – Stand: Malente vorn, TV-Zapping Zweiter; Abstimmung endet 21:43 Uhr, sonst +5 Minuten. 3:36:42 – Neue Regel „Paragraph 3 SkylineTV-LIVE-AGB“: Barspenden von Guides werden nicht mehr angenommen, „denn die haben schon genug gemacht“ (auch nicht fürs TV-Zapping).
+- [Gag] 3:37:53 – Adam will eine Stange herunterrutschen – Melle: „Bitte nicht“ – Adam: „Könnte ich unfruchtbar werden?“
+
+### Teil 6 (ca. 3:38:05 – 4:11:40)
+- [Gag] 3:38:44 – Hinterhalt für zwei Studierende („die Quidditch-Leute“), die vor der Kamera flüchten wollen; Adam bietet seine Jacke an. Sie schreiben gleich eine Klausur (Ökologie); Adam erfindet spontan eine Dozentin „Frau Mersus“ – „Ich liebe das, wenn Namen ganz schnell ausgedacht werden müssen.“ [Passanten, neutral]
+- [Person] 3:40:16 – Den Stream-Zusammenschnitt macht „dankenswerterweise wieder Jana“, letzte Woche hat ihn Danny gemacht. Adam ärgert sich vorab über die Mütze im Video.
+- [Gag] 3:40:44 – „Ausflug nach Hannover“: Adam verdeckt Buchstaben an einem Schild so, dass „CeBIT“ dasteht – Reporter-Parodie: „über 5000 Aussteller … Motto dieser CeBIT ist Bielefeld … mit neuester Hardware feststellen, ob es Bielefeld wirklich gibt“; Reporter machen „willkürlich im Satz eine Pause“.
+- [Gag] 3:42:42 – „Der Chat ist immer anderer Meinung als ich … Es wird schon zum Running Gag“ (Chat will, dass Adam über Absperrungen springt und Stangen runterrutscht); „Der Chat ist immer pro Schmerzen.“
+- [Ort] 3:43:08 – Uni-Neubau (ca. 2012), Promenade („kein Meer, aber viel Gebäude“), Labore, Verbindungsbrücke zu den Uni-Parkhäusern (lange gesperrt).
+- [Mechanik] 3:43:49 – Spenden-Ton: „Es hat gerade Bling bei mir gemacht, wie jeden Tag die Geldzählmaschine.“ Spenden mit derben Nicknames werden ungerührt verlesen („Mir brennt der Lümmel“ 2 € für „Rein bei Sinsheim“) – Adam: „Es wird immer absurder … immer so gegen 21:30 bis 22 Uhr kommt genau sowas.“
+- [Fakt] 3:45:35 – Melle singt in zwei Chören, u. a. im Chor „Pinduk“ an der Uni – das Akronym bedeutet sinngemäß „Pinduk ist nicht der Unichor“; kein Vorsingen nötig.
+- [Gag] 3:45:55 – „Oh fuck, ein Poller. Und das kaputte Schild, das war ich nicht.“
+- [Fakt] 3:48:13 – Adam kann „zwei, drei Sportarten“ auf gewissem Niveau, eine betreibt er aktiv; Fußball kann er nicht, spielt es aber gern; sucht seit drei erfolglosen Versuchen in Frankfurt einen Verein, „wo man wirklich wahllos auf den Ball drauftreten kann“, hat Angst vor dem Ball im Gesicht; Idee: mit über 75-Jährigen spielen.
+- [Fakt] 3:49:40 – Gespräch über Castingshows (falsches Selbstvertrauen) – Adam: „eklige Methoden, die wir hier nicht anwenden“.
+- [Gag] 3:51:30 – Melle liest einen polnischen Spendentext vor – Adam: „Dein Akzent ist voll deutsch … Ich lerne ja extra Sprachen, die ich gar nicht beherrsche.“ Spende von „Paypal“ – „Erlasst mir doch einfach die Gebühren.“
+- [Mechanik] 3:52:42 – Großspenden in der Schlussphase: Chris 98,53 € für TV-Zapping („lass dich noch mal drücken“, „nächste Woche ist letzte Gelegenheit, dann geht's zurück nach Deutschland und dann kriegt Chris sein Schal wieder“); Adam stellt vor Freude ein umgefallenes Fahrrad auf. „Knecht Ruprecht“ 66 € für Malente – Melle: „du musst das Fahrrad wieder umkippen“ – „Wheel Talk“ (statt Real Talk) als neues Wortspiel.
+- [Gag] 3:54:30 – Adam: „Ich hoffe, ich kann dich live auch ein bisschen unterhalten. Denn das ist meine Bestimmung.“
+- [Gag] 3:55:00 – Adam rutscht/stolpert bei der Aufregung („Oh, Scheiße!“), braucht ein Taschentuch; danach: Wambord 100 € und Snowball 65 € für TV-Zapping – „jede Spende für jeden Ort wäre super gewesen. Aber dieser Ort …“.
+- [Gag] 3:56:22 – Erneut „Tanja Renk, Bürgermeisterin“ 2 € TV-Zapping – „Die will wirklich, dass wir da nicht hinfahren.“ (Fake-Name)
+- [Mechanik] 3:57:01 – „Steffi Graf“ spendet 150 € – Adam: „The fuck?“ – deckt die Kosten dieser und der letzten beiden Wochen (zusammen nicht mal 150 €), evtl. bleibt etwas für neue Gepäckstücke; dann merkt er: „Die hat für Malente gespendet. Was?“ – kurzes Verschwinden. Chat: „Ruft mal bitte jemand die 112 für Adam.“ Melle soll als „Spenden-Gesangs-Dame“ singen; improvisiertes Dankeslied zur Melodie eines bekannten deutschen Sängers mit Namen „Graf“ (kein Text zitiert).
+- [Gag] 3:59:37 – „Geht einfach auf Bing. Denn Bing liefert hervorragende Ergebnisse.“ (ironisch)
+- [Gag] 4:01:53 – Jede Spende für Polen – Adam stellt ein weiteres Fahrrad auf; ein Spender heißt selbst „TV-Zapping in Polen“ („vielen Dank, TV-Zapping in Polen, für deine Spende für TV-Zapping in Polen“).
+- [Mechanik] 4:03:03 – Meister Proper spendet 250 € für Malente. Melle hatte vor der Sendung versprochen zu jodeln, „nur bei Hammerspenden von Meister Proper von mindestens 240 Euro“ – sie jodelt („Meister Proper, jodle-hü …“); Adam versucht es auch („Er stellt Käuferschutzantrag“). Melle wirbt eine Passantin scherzhaft für einen „Jodelkurs zu Ehren von Meister Proper, ab nächsten Donnerstag von 18 bis 22 Uhr“. 4:07:04 – „Meister Proper hat uns einfach fertiggemacht.“
+- [Fakt] 4:04:03 – Abschied von Facebook (ein Zuschauer); Adam hat früher mal 50 € in Werbung gesteckt, Live-Videos bewerben macht er nicht, „weil ich ja nicht die Spendenkohle von anderen Leuten raushaue“.
+- [Gag] 4:07:24 – „Ich habe die Kontrolle verloren über diesen Stream. Ich komme nicht mehr klar auf mein Leben“ – Artikulation wie in der Frankfurter Straßenbahn Linie 11/12.
+- [Mechanik] 4:07:36 – Stand: Malente vorn mit gutem Vorsprung, TV-Zapping Platz 2; Bieten bis 22:13 Uhr. Adam entschuldigt sich für „sehr flapsige Dankeschöns für Malente“; fürs TV-Zapping habe er wochenlang Werbung gemacht, keine Wettbewerbsverzerrung.
+- [Gag] 4:08:27 – „In den letzten zwei Minuten sind wir 20 Meter gegangen – 0,2 km/h auf meinem Schrittzähler, den ich mir nicht geholt habe.“
+- [Gag] 4:09:54 – Chat fragte, warum in Bielefeld kein Schnee liegt – Melle zeigt ein Häufchen „schmutzigen Schnee“, extra „besorgt zur Feier des Tages“.
+- [Person] 4:09:45 – Zuschauer Lucky Buzz: „Danke, dass du in Bielefeld warst.“
+- [Fakt] 4:10:25 – Adams Rohmaterial liegt auf sechs Festplatten (320 GB bis 1 TB); er überlegt eine 8-TB-Platte (ca. 180 € = „8 Bahnfahrten“), um Trailer schneiden zu können; Spende Boris B. 2 € TV-Zapping.
+
+### Teil 7 (ca. 4:11:40 – 4:54:19, Ende)
+- [Fakt] 4:12:14 – Adam schämt sich, seit 30 Minuten in der Kälte am Uniplatz zu stehen; alle geplanten Stationen geschafft außer dem Stahlwerk (Melle ist mit den Leuten dort befreundet).
+- [Mechanik] 4:12:50 – Chris spendet 250 € fürs TV-Zapping – „Gleich zwei Weihnachtsgeschenke auf einmal … das größte Weihnachten, was ich jemals hatte. Was natürlich logisch ist, weil ich habe kaum Weihnachten gefeiert.“ Adam muss vor Rührung die Nase putzen.
+- [Fakt] 4:13:40 – Adam über sich: steckte Geld in Wüstenrot in Automaten (Rückblick) und gab mal zu viel Trinkgeld bei einer „rotzfrechen“ Gaststätte.
+- [Gag] 4:14:03 – Running Gag des Spendenendspurts: Für jede Großspende will Adam ein umgefallenes Fahrrad aufstellen – „Ich muss es inszenieren … gleiches Recht für alle“; für Knecht Ruprecht will er ein Auto „umkippen“ (Alarmanlage blinkt – Melle rät ab). Chris schickt extra eine Nachricht, er solle bitte kein Fahrrad umschmeißen.
+- [Fakt] 4:14:39 – „Inoffizielles Stopp“: In den Vorwochen kamen ca. 70 bzw. 160 € zusammen, 160 deckten die Hälfte der Kosten; „hebt euch noch was auf für euer Leben“.
+- [Gag] 4:16:08 – Chat (Robert): „War ja ganz schön enttäuschend heute“ – „Ich distanziere mich von Robert heute. Christine, kannst du den Bannhammer schwingen?“ (Christine hat gerade Pause).
+- [Person] 4:16:25 – Mod Christine erwähnt (Bannhammer).
+- [Mechanik] 4:16:31 – Spende „Axel Kurt“ (o. Ä.) 80 € für Malente; Adam googelt live, dass es eine Punkband „Wieso“ gibt; „Spotify habe ich gekündigt, um Geld zu sparen. Bei YouTube habe ich noch ein Abo. Kostet 0 Euro.“ – „Scheiß auf GEMA bei den Spenden.“
+- [Fakt] 4:19:22 – Adam: „Jetzt zieht das erstmals nach 29 Jahren, oder wie alt bin ich jetzt, in meinem Rücken.“ (Alter Anfang 2018 laut eigener Aussage ca. 29)
+- [Gag] 4:20:12 – Adam „kurz vor dem Eskalieren … kurz vor Mitternacht ist das meistens so. Das passiert bei mir auch immer zu Hause.“
+- [Person] 4:21:00 – Jakuno (Spender, „der Ehrenmann von letzter Woche“) war Ehren-Kameramann in einem früheren Stream; seine Webadresse steht in der damaligen Videobeschreibung. Spende Jakuno 2 € „Eine Stadt freut sich auf keine Spende“.
+- [Gag] 4:22:18 – „Jetzt schröpfe ich eure Zeit aus wie ein Mietnomade Verzugsfristen.“ Melle und Deus haben Urlaub.
+- [Mechanik] 4:22:48 – Weitere Spendenlieder: Melle singt ein lateinisches Anime-Opening für Knecht Ruprecht (180 € für Malente insgesamt) – „Man kann alles auf lateinischen Text singen“; Adam improvisiert einen Techno-Song-Dank („Knecht Ruprecht, I like you, donate“). Danach singt Melle auf Chatwunsch ein klassisches Ave Maria (erste Strophe) und später „Stille Nacht“ (Volkslied, gemeinfrei).
+- [Gag] 4:26:27 – Sicherheitsdienst-Szenario: „Wir streamen live.“ – „Ja, okay, aber nicht zu laut live streamen.“
+- [Mechanik] 4:27:40 – Begrüßung für Twitch-Neuling Semphusten: „wir sind durch Bielefeld gezogen, haben uns darüber lustig gemacht, dass es Bielefeld gar nicht gibt“.
+- [Gag] 4:28:40 – Adam wäre gern in den Uni-Pool gesprungen, „scheißegal, was die Security sagt“.
+- [Mechanik] 4:29:10 – Spender „Jetzt beginnt die dritte Halbzeit“ 233,77 € fürs TV-Zapping (Facebook-Messenger hält den Namen für eine Domain – „Facebook, ihr seid wirklich voll Idioten“); „Peniskopf“ 3,33 € für Bulgarien.
+- [Fakt] 4:31:05 – Vorwurf aus dem Chat (Smash, Doc F.): TV-Zapping sei eingefädelt – Adam „schwört auf alles, was mir heilig ist“, nichts getürkt; bietet an, sein Paypal-Konto per TeamViewer zu zeigen; er habe Besuchern gesagt, er fahre evtl. nach Deutschland; seit den großen Spenden enthalte er sich jeder Werbung. Chat: „Bald ist so viel Geld zusammen, dass Adam sich klonen kann.“
+- [Gag] 4:32:25 – Für die absolute Spendeneskalation gebe es „einen ganz speziellen Raum“ – „Ich habe den Schlüssel nicht mitgenommen.“
+- [Mechanik] 4:33:49 – „Rudi Rüssel“ 200 € für Malente – „Davon können wir echt einige Streams in der Zukunft sichern.“ „Worms rollt das Feld von hinten auf.“
+- [Fakt] 4:38:20 – Chat (Annoje): heute kein Geld für Essen/Trinken ausgegeben, Busfahrt gratis – Adam will „aus Respekt allen Spendern gegenüber“ wieder eine Kostenauflistung machen; neues Kabel gegen grünes Flimmern im Stream.
+- [Fakt] 4:38:57 – Uni-Gebäude ist die ganze Nacht offen (laut Melle).
+- [Mechanik] 4:39:45 – Endstand laut Adam: Malente führt mit ca. 1.123 €, TV-Zapping ca. 925,77 € – Malente wird Ziel für nächsten Donnerstag. 4:42:49: zwischenzeitlich „1.089 Euro“ genannt; Spende 2,77 € für Worms.
+- [Fakt] 4:40:41 – Vor Kapstadt hat Adam Powerbanks für 200 € gekauft, um stundenlang Bonus-Stream machen zu können.
+- [Fakt] 4:42:03 – Mikrofon-Akku leer („Melle hat das Mikro leer gesungen“), Ton über Empfänger/Handy.
+- [Gag] 4:43:23 – „Wir machen jetzt einfach Bonus-Stream. Ab jetzt ist Ende. Bonus, ihr habt keinen Anspruch mehr.“
+- [Gag] 4:45:01 – Melle: „Die Kulissen bleiben tatsächlich immer stehen. Wir erweitern die wöchentlich … aus Pappmaché.“
+- [Fakt] 4:47:14 – Adam hat früher in Hamburg gewohnt (Bahn alle 20 Minuten, „wenn überhaupt“).
+- [Gag] 4:47:37 – Vorhaben, „über sieben Brücken zu gehen“ (Bielefelder Verbindungsbrücken).
+- [Gag] 4:48:38 – Offizielle Verabschiedung: Dank an Ehren-Kameramann Deus („Hast du einen guten Fang gemacht“), Guide Melle, CF im Sprachstudio (Technik, Titel, Spenden zusammengetragen), Chatmoderatoren „Ice Dragon“ und „Walte“ (Malte) für den Bannhammer. Danach Stadtbahn Linie 4 Richtung Rathaus (zuerst oberirdisch, dann Tunnel – Stream bricht dann ab).
+- [Fakt] 4:52:07 – Melle hatte die Mirabellen/Physalis spontan an einem Bahnhofsmarkt in Hagen gekauft (Mindesteinkauf für die Toiletten-Wertmarke).
+- [Ort] 4:53:23 – Siegfriedplatz („Siggi“): gepflasterter Platz, auf dem die Bielefelder im Sommer picknicken (Sit-ins); Haltestelle Graf-von-Stauffenberg-Straße.
+- [Person] 4:54:00 – Ein Zuschauer verabschiedet sich – Ende der Aufzeichnung kurz vor dem Tunnel.
+
+### Ideen-Sammlung Paket 61
+- [Idee] Bielefeld-Kulissenlevel: Pappaufsteller, Komparsen mit Nummern („Komparse 624“), Fassaden, die beim Anlehnen umfallen, „Bielefelder Lichtkonzept“-Laternen, Weihnachtsmannschlitten auf dem Dach; Durchsage „Bielefeld gibt es doch gar nicht“.
+- [Idee] SkylineTV-Hymne als Stadt-Jingle: „Wir sind in <Stadt> und wir streamen in Full HD“ (eigener Stream-Text, Stadtname variabel).
+- [Idee] Spenden-Sängerin als Spielmechanik: Spenden werden zu improvisierten Melodien besungen; Jodeln erst ab einer Hammerspende (240+).
+- [Idee] Brunnen-Rubrik „Winterpause“: abgeschaltete Brunnen (Leineweber-Denkmal, Brunnen mit Steindecke) – „Das ergibt ja gar keinen Brunnen“; Eingang nach Atlantis unter dem Leineweber.
+- [Idee] Fahrrad-aufstellen-Danke als Minianimation bei Großspenden; Dohlenschwarm über dem Bahnhof als Weltobjekt; Treppe ins Nichts als Level-Ende.
+- [Idee] Chat-Umfrage-Kreuzungen (Bahnhofstraße vs. Kesselbrink, Jazzlokal vs. Uni inkl. Busfahrt).
+
+FERTIG: 1 Videos gelesen

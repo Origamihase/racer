@@ -46,7 +46,7 @@ export const GRENZEN = {
   aussen: { dreiecke: 3_300_000, aufrufe: 610 }, // gemessen: 2.644.881 und 488
   geometrien: 700, // gemessen: 531
   texturen: 180, // gemessen: 141
-  programmeNeu: 18, // gemessen: 14 (Audit 3, Befund 3: Ziel ist 0 – wer welche vorwärmt, senkt die Grenze)
+  programmeNeu: 2, // gemessen: 0 (Audit 4, Befund 5; vorher 14 bzw. 5: Innenraumleuchte, Schattenwerfer, Umgebungsbild)
 };
 // ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung
 const STUETZ = { hinten: 100, vorn: 300, fehler: 0.4, winkel: 0.006 };

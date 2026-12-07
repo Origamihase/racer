@@ -166,7 +166,8 @@ export class UI {
     this.tvEl.appendChild(schoennbrunBadge(document, 'brunnentv-badge', 46));
     const tv = el('div', 'brunnentv-words', this.tvEl);
     const logo = el('div', 'brunnentv-logo', tv);
-    el('span', '', logo, 'BrunnenTV');
+    // (der Name der Sendung: in einer Sprachversion ihr eigener, „FountainTV“ – game/spezialfolgen.js)
+    this.tvLogo = el('span', '', logo, 'BrunnenTV');
     el('span', 'brunnentv-host', logo, SCHOENNBRUN.host);
     const line = el('div', 'brunnentv-line', tv);
     this.tvEpisode = el('span', 'brunnentv-episode', line, '');
@@ -730,16 +731,49 @@ export class UI {
    * steht dann über dem Untertitel, statt zu warten, bis keiner mehr spricht (in der Folge spricht fast immer jemand).
    * n = 0 blendet sie aus.
    */
-  brunnenTV(n, name = '', rubrik = '') {
+  brunnenTV(n, name = '', rubrik = '', logo = '') {
     this.tvEl.classList.toggle('hidden', !n);
     this.tvEl.parentElement.classList.toggle('tv', !!n);
     if (!n) return;
+    this.tvLogo.textContent = logo || 'BrunnenTV';
     this.tvEpisode.textContent = 'Folge ' + fmtNum(n);
     this.tvPlace.textContent = 'Heute aus ' + name;
     this.tvRubrik.textContent = rubrik;
     this.tvEl.classList.remove('pop');
     void this.tvEl.offsetWidth;
     this.tvEl.classList.add('pop');
+  }
+
+  /**
+   * Herr Schönnbruns Wertung (game/wertung.js) am rechten Rand unter dem Chat, solange die Folge läuft (der Wagen
+   * steht): Zeile für Zeile Spritzhöhe, Strahlen, Symmetrie, Licht, Regenbogen, Gold, Größe mit Fantasiemaß, nach
+   * titelIn Sekunden die Gesamtwertung „x von 10“ und die Stufe. w = null blendet sie aus.
+   */
+  wertung(w, titelIn = 1.4) {
+    if (!this.wertungEl) this.wertungEl = el('div', 'wertung hidden', this.hud);
+    const box = this.wertungEl;
+    box.textContent = '';
+    box.classList.toggle('hidden', !w);
+    if (!w) return;
+    const head = el('div', 'wertung-head', box);
+    el('span', 'wertung-logo', head, '⛲ Herr Schönnbruns Wertung');
+    const list = el('div', 'wertung-rows', box);
+    w.zeilen.forEach((z, i) => {
+      const row = el('div', 'wertung-row' + (z.name === 'Regenbogen' && w.regenbogen ? ' bogen' : ''), list);
+      row.style.animationDelay = (0.15 + i * 0.22).toFixed(2) + 's';
+      el('span', 'wertung-icon', row, z.icon);
+      el('span', 'wertung-name', row, z.name);
+      el('span', 'wertung-wert', row, z.wert);
+      if (z.punkte !== null) {
+        const bar = el('span', 'wertung-bar', row);
+        el('i', '', bar).style.width = Math.round(z.punkte * 10) + '%';
+      }
+    });
+    const foot = el('div', 'wertung-fazit' + (w.stufe.key === 'vip' && w.zustand === 'an' ? ' vip' : ''), box);
+    foot.style.animationDelay = Math.max(0.15 + w.zeilen.length * 0.22, titelIn).toFixed(2) + 's';
+    el('span', 'wertung-note', foot, `${w.gesamt} von 10`);
+    el('span', 'wertung-titel', foot, w.titel);
+    return box;
   }
 
   /** Rubriken (rubriken.js): Der Brunnen antwortet oder nimmt die Münze – er plätschert, der Untertitel schreibt es. */
@@ -943,9 +977,11 @@ export class UI {
       // ein längeres Guthaben lässt einer stehenden Gutschrift weniger Platz
       if (this.moneyPops.firstChild) this.fitMoneyPop();
     }
-    this.batteryEl.textContent = Math.round(p.battery) + ' %';
+    // Rekuperation lädt gerade (Gas losgelassen, game/player.js REGEN): ein Blitz hinter der Zahl, der Balken leuchtet auf
+    const regen = p.regenA > 0.3 && !p.empty;
+    this.batteryEl.textContent = Math.round(p.battery) + (regen ? ' % ⚡' : ' %');
     this.batteryFill.style.width = clamp(p.battery, 0, 100) + '%';
-    this.batteryFill.className = 'battery-fill' + (p.battery < 15 ? ' low' : p.battery < 30 ? ' mid' : '');
+    this.batteryFill.className = 'battery-fill' + (p.battery < 15 ? ' low' : p.battery < 30 ? ' mid' : '') + (regen ? ' regen' : '');
     if (g.akku) this.showAkkuCard(g.akku.card());
     this.dmgBadge.update(p.damage);
     this.cruiseBadge.update(p);

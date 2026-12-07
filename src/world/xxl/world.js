@@ -112,6 +112,8 @@ export class XxlWorld {
      * trägt es userData.dispose, ruft sie das beim Abräumen des Stücks.
      */
     this.makeFountain = (opts) => this.towns.fountain(opts);
+    // Herrn Schönnbruns Suche: Keim und Jahreszeit des Streams für die Zustände der Brunnen (zustandOf, Game.start)
+    this.zustandCfg = null;
     this.view = null;
     this.zones = []; // Knotenpunkte der gezeichneten Autobahn: {s, type: +1 Ausfahrt / −1 Einfädeln}
     // Ende bzw. Anfang der gezeichneten Autobahn für den Verkehr (Traffic.end, Traffic.begin)
@@ -466,7 +468,7 @@ export class XxlWorld {
     const sq = squareOf(sec);
     let fountain = null;
     if (sq && sq.s >= ch.a && sq.s < ch.b) {
-      fountain = this.makeFountain({ r: sq.r - 0.45, place: sec.place, seed: hashString(secSeedKey(sec)), heading: sq.heading });
+      fountain = this.makeFountain({ r: sq.r - 0.45, place: sec.place, seed: hashString(secSeedKey(sec)), heading: sq.heading, zcfg: this.zustandCfg });
       fountain.position.set(sq.x, ISLAND_H, -(sq.s - ch.a));
       fountain.rotation.y = sq.heading;
       group.add(fountain);
@@ -717,6 +719,17 @@ export class XxlWorld {
    * world: Lage des Brunnens im Bild (Kameraraum der Welt vor der Krümmung, wie alle Rahmen); yaw: Drehung um y, mit
    * der seine Vorderseite (+z) zum haltenden Wagen zeigt. Gilt für dieses Bild (die Welt bewegt sich mit s).
    */
+  /**
+   * Herrn Schönnbruns Suche (game/zustand.js): der Zustand des Hauptbrunnens einer Ortsdurchfahrt – wie gebaut, sonst wie
+   * er gebaut würde. zustandCfg ({ salt, winter }) setzt das Spiel je Stream (Game.start); ohne ist jeder Brunnen an.
+   */
+  zustandOf(sec) {
+    for (const p of this.pieces.values()) if (p.sec === sec && p.fountain && p.fountain.userData.zustand) return p.fountain.userData.zustand;
+    const sq = squareOf(sec);
+    if (!sq || !(sec.place >= 0)) return 'an';
+    return this.towns.zustandAt(sq.r - 0.45, sec.place, hashString(secSeedKey(sec)), this.zustandCfg);
+  }
+
   square(sec = null) {
     const T = this.trip;
     if (!sec) sec = this.arrival.pending ? this.arrival.pending.sec : this.arrival.held ? this.arrival.held.sec : null;

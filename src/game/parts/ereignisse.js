@@ -86,7 +86,7 @@ export const FACTS = {
   studio: (g) => g.t - g.studio.last < 20,
   durchsage: (g) => g.t - g.said.t < 20,
   kassandra: (g) => g.t - g.said.t < 20 && g.said.voice === 'kassandra',
-  donnerstag: () => new Date().getDay() === 4,
+  donnerstag: (g) => new Date(g.streamT ?? Date.now()).getDay() === 4,
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
   // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen rollt (die Paketsuche)
   gleich: (g) => !!g.gags.nextTown(),

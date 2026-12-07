@@ -33,6 +33,7 @@
 //   (gemessen am Verbrauch je Schritt; geladen wird in diesen Streams nie, der Akku bleibt darum rechnerisch voll).
 // Dazu misst es das Tempo der Reise (Fahrzeiten, Ankünfte je Stunde, Gebote und Einnahmen je Minute). Die Zahlen
 // stehen am Ende der Ausgabe; wer an den Bieterregeln dreht, liest sie dort ab.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { places, nodeTitle, deEdge, OFF_KM } from '../src/map/graph.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
@@ -416,6 +417,7 @@ function stream(driver, hours, seed, firstRound = false) {
   // Mini Adams Ruf „Schöner Brunnen!“ (Game.brunnenCall): wann ihn die Sprachausgabe sprach
   const calls = [];
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(),
@@ -707,7 +709,9 @@ function stream(driver, hours, seed, firstRound = false) {
       // jede Folge läuft ganz (überspringen lässt sie sich nicht) und hat ihren Ruf genau einmal, zu seiner Zeit
       const said = calls.filter((c) => c.t >= tvT0 && c.t <= game.t);
       ok(said.length === 1 && said.every((c) => c.text === SCHOENER_BRUNNEN.say), `Folge von ${dur.toFixed(1)} s: ${said.length}× „Schöner Brunnen!“`);
-      ok(Math.abs(dur - TV.end) < 2.5 * DT, `Folge von ${dur.toFixed(2)} s statt ${TV.end} s`);
+      // (im Staffelfinale am Schönen Brunnen steht die Zeit der Folge still, solange Herr Schönnbrun erzählt: fin.x)
+      const soll = TV.end + (tvBefore.fin && tvBefore.fin.x ? tvBefore.fin.x : 0);
+      ok(Math.abs(dur - soll) < 2.5 * DT, `Folge von ${dur.toFixed(2)} s statt ${soll.toFixed(2)} s`);
       if (said.length) m.calls++;
     }
     const sBefore = trip.s;

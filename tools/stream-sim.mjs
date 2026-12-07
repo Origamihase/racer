@@ -3,6 +3,7 @@
 // (Arrival) und einem Fahrer, der dem Navi folgt – wie tools/journey-test.mjs, nur klein und wiederverwendbar.
 // Mitgeschrieben wird, was Spieler und Chat erfahren: jede Chatzeile, jede gesprochene Zeile (mit Stimme), jeder
 // Hinweis am Rand – je mit Spielzeit und der Lage in diesem Moment (Abschnitt, Tempo, Regen, Funkloch, Folge).
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { Trip, J } from '../src/game/trip.js';
 import { Game, FACTS } from '../src/game/game.js';
@@ -56,7 +57,7 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   let ids = 0;
   const requests = [];
   const ui = loose({
-    chat: (m) => log.chat.push({ t: game.t, name: m.name, text: m.text, bot: m.bot || null, gag: !!m.gag, at: state() }),
+    chat: (m) => log.chat.push({ t: game.t, name: m.name, text: m.text, bot: m.bot || null, gag: !!m.gag, badge: m.badge || null, at: state() }),
     toast: (text, kind, key) => log.toast.push({ t: game.t, text, kind, key, at: state() }),
     nomi: (text) => log.speak.push({ t: game.t, who: 'nomi', text, at: state() }),
     naviDurchsage: (text) => log.speak.push({ t: game.t, who: 'navi', text, label: 'Navi-Durchsage', at: state() }),
@@ -64,11 +65,12 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
     studioDurchsage: (text) => log.speak.push({ t: game.t, who: 'studio', text, label: 'Sprachstudio-Durchsage', at: state() }),
     megafon: (text, dur, buyer, label) => log.speak.push({ t: game.t, who: 'megafon', text, label: label || 'Megafon-Wunsch von ' + buyer, at: state() }),
     durchsage: (voice, text) => log.speak.push({ t: game.t, who: 'durchsage', text, voice, at: state() }),
-    brunnenTV: (n, name, rubrik) => log.tv.push({ t: game.t, n, name, rubrik: rubrik || '' }),
+    brunnenTV: (n, name, rubrik, logo) => log.tv.push({ t: game.t, n, name, rubrik: rubrik || '', logo: logo || '' }),
     brunnenAntwort: (text, dur, label) => (log.speak.push({ t: game.t, who: 'quelle', text, label, at: state() }), { text }),
     funkloch: (on) => log.funk.push({ t: game.t, on, at: state() }),
   });
   game = new Game({
+    uhr: PRUEF_UHR,
     traffic: traffic || loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     // (die Bestellungen stehen wie in world/scenery.js in requests: Der Übertragungswagen der Live-Memes sieht dort nach,
     // ob die Welt ihn aufstellen konnte; was weit hinter dem Wagen liegt, ist abgeräumt)

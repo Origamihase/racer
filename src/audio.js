@@ -139,7 +139,7 @@ export class Audio {
   }
 
   /** Laufende Geräusche an den Fahrzustand anpassen. */
-  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0 }) {
+  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0, rough = 0 }) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const v = paused ? 0 : speed;
@@ -151,8 +151,9 @@ export class Audio {
     this.motor.gain.setTargetAtTime(paused ? 0 : (0.012 + throttle * 0.03 + v * 0.0004) * cab * duck, t, 0.08);
     this.whine.frequency.setTargetAtTime(500 + v * 48, t, 0.05);
     this.whineGain.gain.setTargetAtTime(paused ? 0 : (0.0025 + throttle * 0.006) * Math.min(1, v / 8) * duck, t, 0.08);
-    this.roadFilter.frequency.setTargetAtTime(200 + v * 22, t, 0.1);
-    this.roadGain.gain.setTargetAtTime(paused ? 0 : clamp(v / 60, 0, 1) * 0.11 * cab * duck, t, 0.1);
+    // Abrollen: ein rauer Belag (Ort, Standstreifen: game/fahrbahn.js) rauscht lauter und tiefer
+    this.roadFilter.frequency.setTargetAtTime((200 + v * 22) * (1 - 0.3 * rough), t, 0.1);
+    this.roadGain.gain.setTargetAtTime(paused ? 0 : clamp(v / 60, 0, 1) * 0.11 * (0.85 + 0.8 * rough) * cab * duck, t, 0.1);
     this.windGain.gain.setTargetAtTime(paused ? 0 : clamp((v / 65) ** 2, 0, 1) * 0.08 * duck, t, 0.1);
     this.windFilter.frequency.setTargetAtTime(500 + v * 14, t, 0.1);
     this.rainGain.gain.setTargetAtTime(paused ? 0 : rain * 0.05 * (0.7 + v / 120), t, 0.3);
@@ -171,6 +172,18 @@ export class Audio {
     // Reifen an der Haftgrenze, Klappern des beschädigten Wagens
     if (squeal > 0 || this.squealGain) this.squeal(paused ? 0 : squeal);
     if (!paused) this.rattle(rattle, v, dt);
+    // ABS: leises, schnelles Rattern der Bremse bei Vollbremsung (abs 0 … 1, mit Sportbremsen sanfter)
+    this.absT = (this.absT || 0) - dt;
+    if (!paused && abs > 0 && this.absT <= 0) {
+      this.absT = 1 / 14;
+      this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + Math.random() * 40, q: 1.2 });
+    }
+  }
+
+  /** Ein Rad über eine Fuge (game/fahrbahn.js): ein dumpfes Klack, power 0 … 1. */
+  thump(power) {
+    if (!this.ready || power <= 0) return;
+    this.noiseBurst(0.05 + 0.04 * power, 0.05 + 0.12 * power, { type: 'lowpass', freq: 150 + 120 * power, q: 1 });
   }
 
   // --- Einmal-Geräusche ------------------------------------------------
@@ -541,6 +554,30 @@ export class Audio {
     this.tone(659.25, 0.5, 'sine', 0.022, 1.87);
     this.tone(783.99, 0.5, 'sine', 0.018, 1.87);
     this.noiseBurst(0.8, 0.025, { type: 'highpass', freq: 3500, when: 1.95 });
+  }
+
+  /**
+   * Musik zum Wasserspiel (BrunnenTV Spezial, game/spezialfolgen.js – wie die Wassershow am Bellagio mit Musik): ein
+   * leiser Walzer unter den Sätzen der Folge, ab when Sekunden, gut dur Sekunden lang, zum Schluss ein Plätschern.
+   */
+  wasserspiel(dur = 8, when = 3.3) {
+    if (!this.ready) return;
+    const beat = 0.42;
+    // je Takt: Bass auf eins, zwei Akkordtöne auf zwei und drei; darüber eine Melodie, die steigt wie ein Strahl
+    const chords = [[174.61, 349.23, 440], [130.81, 329.63, 392], [146.83, 349.23, 440], [130.81, 329.63, 466.16]];
+    const melody = [523.25, 587.33, 659.25, 698.46, 783.99, 698.46, 659.25, 587.33, 523.25, 659.25, 783.99, 880, 783.99, 659.25, 587.33, 523.25];
+    const bars = Math.max(1, Math.floor(dur / (beat * 3)));
+    for (let b = 0; b < bars; b++) {
+      const t0 = when + b * beat * 3;
+      const [bass, x, y] = chords[b % chords.length];
+      this.tone(bass, beat * 0.9, 'sine', 0.045, t0);
+      for (const k of [1, 2]) {
+        this.tone(x, beat * 0.5, 'triangle', 0.018, t0 + k * beat);
+        this.tone(y, beat * 0.5, 'triangle', 0.016, t0 + k * beat);
+      }
+      for (let k = 0; k < 3; k++) this.tone(melody[(b * 3 + k) % melody.length], beat * 0.85, 'triangle', 0.03, t0 + k * beat);
+    }
+    this.noiseBurst(1.4, 0.02, { type: 'highpass', freq: 3800, when: when + bars * beat * 3 });
   }
 
   record() {

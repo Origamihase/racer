@@ -972,7 +972,7 @@ console.log(`Bausteine: ${blocks} Fassungen, Geometrie im Rahmen von info (Urspr
   const told = names.map((n) => fresh.info(n));
   ok(names.every((n) => !fresh.built(n) && !fresh.built(n, true)), `Wahrzeichen: kit.info baut (${names.filter((n) => fresh.built(n)).join(', ')})`);
   const stale = names.filter((n, i) => {
-    const { tris, ...built } = fresh.geo(n).info;
+    const { tris, jets, ...built } = fresh.geo(n).info;
     return JSON.stringify(Object.entries(built).sort()) !== JSON.stringify(Object.entries(told[i]).sort());
   });
   ok(!stale.length, `Wahrzeichen: Maße in landmark-dims.js passen nicht zum Bau (${stale.join(', ')}): node tools/landmark-dims.mjs`);

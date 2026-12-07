@@ -21,7 +21,7 @@ export const MEME_CHAT = [
   'Kriegt der Hase heute wieder einen eigenen Sitzplatz? 🐇',
   'Kopfhörer gut festhalten, nicht dass sie wieder im Gulli landen 🎧',
   'Krabbencocktail-Chips für Mini Adam! 🦀',
-  'Wo ist der Kameramann mit der Laternen-Superkraft? 🏮',
+  'Wer knipst hier die Laternen aus? Superkraft! 🏮',
   'Walte nimmt bestimmt wieder das bessere Hotelzimmer. Sparfuchs 🦊',
   'Hab gerade Elsa im Fernseher im Schaufenster gesehen. Elsa-Inception 🐟📺',
   'Titel der Biografie: »13 SIM-Karten waren nicht genug«. Ich kauf sie sofort 📖',
@@ -203,12 +203,12 @@ export const ABBRUCH = {
 /** Countdown-Ampeln mit QR-Code „Grün kaufen“ (Jerewan 24.05.2025: Adams Idee). Der Chat bietet natürlich 5 Cent. */
 export const AMPEL = ['5 Cent für Grün! 🚦', 'QR-Code scannen, Grün kaufen 😂', 'Ich kauf die Ampel grün! 💶', 'Countdown-Ampel, wie Adam es wollte 🚦'];
 
-/** Die 0900-Tombola (Podcast: als Kind Flyer „Tolle Gewinne!“ verteilt; niemand rief an, aber Omas schenkten Kekse). */
+/** Die 0190-Tombola (Podcast: als Kind Flyer „Tolle Gewinne!“ verteilt; niemand rief an, aber Omas schenkten Kekse). */
 export const TOMBOLA = [
   'Da hängt ein Zettel: »Tombola! Tolle Gewinne!« 😂',
   'Tombola-Zettel! Ruft da jemand an? ☎️',
   'Niemand hat damals angerufen, aber es gab Kekse von den Omas 🍪',
-  'Die 0900-Tombola lebt! 🎟️',
+  'Die 0190-Tombola lebt! 🎟️',
 ];
 
 /**

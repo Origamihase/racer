@@ -25,7 +25,34 @@ const H = STEER.h;
 const G = 9.81;
 
 /** Voreinstellungen der Fahrhilfen (main.js setzt die gespeicherten Werte mit configure()). */
-export const DRIVE_DEFAULTS = { tip: false, laneAssist: 'sanft', curveAssist: 'sanft', sens: 1, cruise: false };
+export const DRIVE_DEFAULTS = { tip: false, laneAssist: 'sanft', curveAssist: 'sanft', sens: 1, cruise: false, regen: 'standard' };
+
+/**
+ * Pedale von Tasten, Knöpfen und Touch (ctl.gasKey/brakeKey; Trigger am Gamepad wirken direkt): Sie setzen mit gas0
+ * bzw. brake0 des Pedals ein und wachsen beim Halten in gasT bzw. brakeT Sekunden stetig auf voll – kurz tippen
+ * bremst sanft, halten voll. Loslassen wirkt sofort. Sportbremsen sprechen je Stufe um brakePer schneller an.
+ */
+export const PEDAL = { gas0: 0.45, gasT: 0.3, brake0: 0.3, brakeT: 0.42, brakePer: 0.18 };
+/** Wie stark ein seit hold Sekunden gehaltenes Tasten-Pedal tritt (0 … 1). */
+export function pedalRamp(hold, p0, T) {
+  const x = clamp(hold / T, 0, 1);
+  return p0 + (1 - p0) * x * x * (3 - 2 * x);
+}
+
+/**
+ * Rekuperation wie im echten Tesla: Ohne Pedal bremst der Motor als Generator. Die Leistung ist begrenzt, darum
+ * verzögert er bei hohem Tempo schwächer (power / v, m/s² · m/s) und höchstens mit cap m/s²; unter fade[1] m/s läuft
+ * es sanft aus, unter fade[0] rollt der Wagen nur noch. Einstellung „Niedrig“: Anteil low. Ein kleiner Teil fließt in
+ * den Akku zurück (charge: Prozent je m/s² · m/s und Sekunde, vor AKKU_TEMPO, beim 75-kWh-Akku); solange er
+ * rekuperiert, zieht der Antrieb keinen Strom. Ab light m/s² leuchten die Bremslichter wie beim echten Wagen.
+ */
+export const REGEN = { power: 40, cap: 1.8, fade: [1.2, 4.2], low: 0.5, charge: 0.003, eta: 0.9, light: 1.3 };
+/** Verzögerung der Rekuperation (m/s²) bei Tempo v (m/s), Stufe 'standard' | 'niedrig' | 'aus'. */
+export function regenDecel(v, mode = 'standard') {
+  if (mode === 'aus' || v <= REGEN.fade[0]) return 0;
+  const x = clamp((v - REGEN.fade[0]) / (REGEN.fade[1] - REGEN.fade[0]), 0, 1);
+  return Math.min(REGEN.cap, REGEN.power / v) * x * x * (3 - 2 * x) * (mode === 'niedrig' ? REGEN.low : 1);
+}
 
 /**
  * Bremse bei vollem Pedal: Verzögerung a (m/s²), je Stufe Sportbremsen per mehr; Nässe kostet den Anteil wet davon,
@@ -50,6 +77,19 @@ export const REVERSE = { press: 0.9, hold: 0.5, still: 0.1, vmax: 4.2, acc: 1.5,
  * Annäherung (mindestens min, höchstens max), abklingend mit decel m/s²; so lange zieht das Strompedal nicht. Ab hard
  * km/h Annäherung kostet der Stoß zwei Karosserie-Punkte statt einem.
  */
+/**
+ * Antrieb (Strompedal voll): a m/s², mit Tempo fallend (Kurve fall bis vmax, nie unter floor); dazu unten heraus
+ * low m/s² mehr, das bis lowTo m/s ausläuft – wie beim echten Model 3 (0 auf 100 in gut 4,5 s), oben heraus
+ * unverändert. Der Beschleunigungs-Boost aus dem Shop multipliziert alles.
+ */
+export const DRIVE = { a: 5.4, fall: 2.6, floor: 0.12, low: 3, lowTo: 30 };
+/** Antrieb bei vollem Pedal (m/s²) bei Tempo v, Höchsttempo vmax, Boost-Faktor mul. */
+export function driveAccel(v, vmax, mul = 1) {
+  const D = DRIVE;
+  const low = D.low * Math.max(0, 1 - v / D.lowTo) ** 2;
+  return (D.a * Math.max(D.floor, 1 - Math.pow(clamp(v / vmax, 0, 1), D.fall)) + low) * mul;
+}
+
 export const RECOIL = { k: 0.08, min: 1.5, max: 4, decel: 7, hard: 90 };
 
 export class Player {
@@ -107,6 +147,16 @@ export class Player {
     this.yaw = 0;
     this.psi = 0;
     this.latAcc = 0;
+    this.lonAcc = 0; // Längsbeschleunigung (m/s², vorwärts positiv) für das Nicken (chassis.js)
+    this.lonSum = 0;
+    this.regenA = 0; // Verzögerung der Rekuperation in diesem Bild (m/s²)
+    this.regenSum = 0;
+    this.accE = 0; // gewonnene Bewegungsenergie in diesem Bild (½·Δv², m²/s²)
+    this.regenE = 0; // was die Rekuperation in diesem Bild in den Akku bringt (Summe a·v·h)
+    this.gasHold = 0; // so lange werden die Tasten-Pedale schon gehalten (PEDAL)
+    this.brakeHold = 0;
+    this.pedalBrake = 0; // wie weit das Bremspedal gerade tritt (nach der Rampe der Tasten)
+    this.abs = 0; // ABS regelt (0 … 1, Stärke des Ratterns)
     this.latAccSm = 0; // geglättet, für die Wackel-Elsa (Wanken und Kameras: src/game/chassis.js)
     this.steer = 0;
     this.wheel = 0;
@@ -255,14 +305,22 @@ export class Player {
 
     // --- Akku --------------------------------------------------------------
     const vr = this.speed / 55;
-    const drivePct = 0.25 * vr * vr * (0.4 + 0.6 * Math.max(this.throttle, 0.35));
+    // wer rekuperiert, verbraucht keinen Fahrstrom (die Stream-Technik zieht weiter)
+    const drivePct = this.regenA > 0.3 ? 0 : 0.25 * vr * vr * (0.4 + 0.6 * Math.max(this.throttle, 0.35));
     const drain = (this.streamDrain + drivePct) * (75 / this.capacity) * AKKU_TEMPO;
     this.battery = Math.max(0, this.battery - drain * dt);
     this.empty = this.battery <= 0;
 
     // --- Eingaben dieses Bildes ----------------------------------------------
-    const throttle = this.empty ? 0 : clamp(ctl.throttle || 0, 0, 1);
-    const brake = clamp(ctl.brake || 0, 0, 1);
+    // Tasten-Pedale bauen sich beim Halten auf (PEDAL; gemessen zur Bildmitte), Trigger und Autopilot wirken direkt
+    const gasIn = clamp(ctl.throttle || 0, 0, 1);
+    const brakeIn = clamp(ctl.brake || 0, 0, 1);
+    this.gasHold = ctl.gasKey && gasIn > 0 ? this.gasHold + dt : 0;
+    this.brakeHold = ctl.brakeKey && brakeIn > 0 ? this.brakeHold + dt : 0;
+    const brakeT = PEDAL.brakeT * (1 - PEDAL.brakePer * this.brakeLevel);
+    const throttle = this.empty ? 0 : ctl.gasKey ? gasIn * pedalRamp(this.gasHold - dt / 2, PEDAL.gas0, PEDAL.gasT) : gasIn;
+    const brake = ctl.brakeKey ? brakeIn * pedalRamp(this.brakeHold - dt / 2, PEDAL.brake0, brakeT) : brakeIn;
+    this.pedalBrake = brake;
     // Gang (REVERSE): R legt nur der Spieler selbst ein (env.reverse), nie Autopilot, Vorführung oder Halt; ohne
     // diese Erlaubnis bremst R bis zum Stand und legt D ein
     const mayR = env.reverse === true;
@@ -279,6 +337,9 @@ export class Player {
     const log = keyed ? ctl.steerLog : null;
     const C = this.ctrl;
     C.analog = clamp(keyed ? ctl.analog || 0 : ctl.steer || 0, -1, 1);
+    // nur die Hand des Spielers (Stick, Touch-Zug) wird bei hohem Tempo ruhiger (STEER.calm); Autopilot und Bots, die
+    // steer selbst setzen, lenken wie berechnet
+    C.calmAnalog = keyed;
     const o = this.opts;
     const copt = this.copt;
     copt.tip = !!o.tip;
@@ -315,6 +376,8 @@ export class Player {
     this.kS = s0;
     let li = 0;
     let aSum = 0;
+    this.lonSum = 0;
+    this.regenSum = 0;
     let over = 0;
     let N = 0;
     let ta = t0;
@@ -360,7 +423,23 @@ export class Player {
 
     // --- Ausgaben für Anzeige, Kamera und Spielregeln ------------------------------
     this.vx = this.vs + this.vc + this.vi;
-    if (N && dt > 0) this.latAcc = aSum / dt;
+    if (N && dt > 0) {
+      this.latAcc = aSum / dt;
+      this.lonAcc = this.lonSum / dt;
+      this.regenA = this.regenSum > 0 ? this.regenSum / dt : 0;
+    }
+    // Rekuperation lädt ein klein wenig nach (nicht mit leerem Akku: bei 0 % bleibt der Wagen stehen)
+    const kE = REGEN.charge * AKKU_TEMPO * (75 / this.capacity);
+    if (this.regenE > 0 && !this.empty) this.battery = Math.min(100, this.battery + this.regenE * kE);
+    // … und Schnellerwerden kostet die gewonnene Bewegungsenergie, von der beim Rekuperieren nur eta zurückkommt
+    if (this.accE > 0) this.battery = Math.max(0, this.battery - (this.accE * kE) / REGEN.eta);
+    this.accE = 0;
+    this.empty = this.battery <= 0;
+    this.regenE = 0;
+    // Bremslichter: Pedal oder kräftige Rekuperation (wie beim echten Wagen)
+    if (this.gear === 'D' && this.regenA >= REGEN.light) this.braking = Math.max(this.braking, 0.2);
+    // ABS regelt bei voller Bremse in Fahrt (mit Sportbremsen sanfter); nass schon etwas früher
+    this.abs = this.gear === 'D' && this.speed > 3 && brake >= 0.9 - 0.15 * wet ? 1 - 0.25 * this.brakeLevel : 0;
     this.latAccSm += (clamp(this.latAcc, -12, 12) - this.latAccSm) * (1 - Math.exp(-8 * dt));
     this.steer = this.u;
     // Lenkrad, Hände und Vorderräder: der Lenkbefehl plus das, was die Kurve gerade braucht
@@ -421,13 +500,19 @@ export class Player {
       const want = clamp((Math.min(this.cruiseSet, top) - v) * 0.9, -2.2, 1.6) - (top < this.cruiseSet ? fall : 0);
       this.aAuto += clamp(want - this.aAuto, -5 * H, 5 * H);
       acc = this.aAuto;
-      throttle = clamp((acc + drag + slope) / 5.4, 0, 1);
+      throttle = clamp((acc + drag + slope) / DRIVE.a, 0, 1);
     } else {
       if (throttle > 0.02 && v < top) {
-        acc += throttle * 5.4 * this.accelMul * Math.max(0.12, 1 - Math.pow(clamp(v / vmax, 0, 1), 2.6));
+        acc += throttle * driveAccel(v, vmax, this.accelMul);
       }
       if (brake > 0.02) acc -= brake * brakeDecel(this.brakeLevel, wet);
-      if (throttle <= 0.02 && brake <= 0.02) acc -= drag + (this.empty ? 1.4 : 0);
+      if (throttle <= 0.02 && brake <= 0.02) {
+        // ohne Pedal: Rekuperation (REGEN), mit leerem Akku rollt er wie bisher schwer aus
+        const rg = this.empty ? 0 : regenDecel(v, this.opts.regen);
+        acc -= drag + rg + (this.empty ? 1.4 : 0);
+        this.regenSum += rg * H;
+        this.regenE = (this.regenE || 0) + rg * v * H;
+      }
       acc -= slope;
       // über der Obergrenze sanft herunter (Software-Drossel: Höchsttempo, Halt, beim braven Fahrer das Tempolimit)
       if (v > top) acc = Math.min(acc, -fall - clamp((v - top) * 0.8, 0.3, v > vmax ? 1.5 : 2.5));
@@ -438,6 +523,8 @@ export class Player {
     this.throttle += (throttle - this.throttle) * (1 - Math.exp(-8 * H));
     this.speed = Math.max(0, v + acc * H);
     if (v <= top && this.speed > top) this.speed = top;
+    this.lonSum += this.speed - v;
+    if (this.speed > v) this.accE += (this.speed * this.speed - v * v) / 2;
     this.s += this.speed * H;
   }
 
@@ -464,6 +551,8 @@ export class Player {
     this.throttle += (drive * 0.5 - this.throttle) * (1 - Math.exp(-8 * H));
     this.speed = Math.max(0, v + acc * H);
     if (v <= top && this.speed > top) this.speed = top;
+    // rückwärts schneller werden heißt nach hinten beschleunigen
+    this.lonSum -= this.speed - v;
     const s1 = this.s - this.speed * H;
     // nie hinter das Ende des Rückwegs – und wer schon dahinter steht (eben erst in einen neuen Abschnitt gerollt),
     // bleibt stehen, statt nach vorn zu springen

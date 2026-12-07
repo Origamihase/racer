@@ -11,6 +11,10 @@ export function warmPrograms() {
   const { renderer, scene, camera, tesla, xxl, scenery, pickups, cockpit, facecam, compScene, compCam, windshield } = m;
   // compile geht auch an unsichtbaren Teilen vorbei (Schadensbild, Wölkchen); nur was erst später entsteht, muss
   // hier kurz da sein: das offene Fahrerfenster (eigenes Programm, BrunnenTV) und der Vorpass der nassen Scheibe
+  let scheibenForm = null;
+  tesla.root.traverse((o) => {
+    if (o.material === tesla.glass) scheibenForm = o.geometry;
+  });
   tesla.setWindow(0.01);
   // was nicht an jedem Ladepark des Titels liegt (die Karte entscheidet, ob dort Äcker oder ein Dorf mit Kirche sind):
   // Äcker der Landstraße und der Autobahn, Schmuck der Dorfkirche, gelbe Markierung der Baustelle – je ein unsichtbar
@@ -33,6 +37,16 @@ export function warmPrograms() {
   const warmPickup = pickups.warmSample();
   const warmGroup = new THREE.Group();
   warmGroup.add(warmGate);
+  // die Schattenwerfer der Orte (Audit 4, Befund 5): Ihre Tiefen-Programme entstanden erst im ersten Ort, je eins für
+  // Mini Adams Arme (Skinning), die weichen Figuren mit Morph-Zielen, Instanzen und Ausgestanztes (Textur mit
+  // Alphatest) – vier Ruckler in den ersten Minuten. Je ein winziges Muster wirft hier schon beim Laden Schatten.
+  const schatten = schattenMuster();
+  warmGroup.add(schatten.group);
+  // die Scheibe des geschlossenen Fahrerfensters (oben öffnet setWindow es für sein eigenes Programm einen Spalt)
+  const scheibe = new THREE.Mesh(scheibenForm, tesla.glass);
+  scheibe.frustumCulled = false;
+  scheibe.position.set(0, -50, 0);
+  warmGroup.add(scheibe);
   scene.add(warmGroup);
   const unculled = [];
   for (const root of [...warmScenery, warmGate, warmPickup]) {
@@ -51,13 +65,18 @@ export function warmPrograms() {
     xxl.fang.warm(renderer);
     renderer.setRenderTarget(m.worldRT);
     renderer.compile(scene, camera);
-    // Spiegel, Seitenfenster und Rückfahrkamera zeigen die Welt ohne den eigenen Wagen, also ohne seine
-    // Innenraumleuchte: eine Lichtquelle weniger, für three.js je Material ein anderes Programm
-    const shown = tesla.root.visible;
-    tesla.root.visible = false;
-    renderer.setRenderTarget(m.mirrorRT);
-    renderer.compile(scene, m.rearCam);
-    tesla.root.visible = shown;
+    // einmal die Schattenkarte der Sonne mit allen Mustern und dem Wagen zeichnen: compile übersetzt nur die Programme
+    // der Materialien, die Tiefen-Programme der Schattenwerfer entstehen erst beim Zeichnen der Karte (Audit 4,
+    // Befund 5 – Mini Adams Arme, sein Schnurrbart, die Kurvenschilder kamen sonst erst unterwegs dazu)
+    if (renderer.shadowMap.enabled) {
+      const shown = tesla.root.visible;
+      tesla.root.visible = true;
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      tesla.root.visible = shown;
+    }
+    // (Spiegel, Seitenfenster und Rückfahrkamera blenden den Wagen aus; seine Innenraumleuchte zählt trotzdem mit,
+    // models/tesla.js – sie brauchen also dieselben Programme wie die Welt)
     renderer.setRenderTarget(facecam.rt);
     renderer.compile(facecam.scene, facecam.camera);
     renderer.setRenderTarget(null);
@@ -72,8 +91,79 @@ export function warmPrograms() {
   tesla.setWindow(0);
   for (const o of unculled) o.frustumCulled = true;
   scene.remove(warmGroup);
+  schatten.dispose();
   scenery.warmDone(warmScenery);
   pickups.warmDone(warmPickup);
   for (const mesh of fieldWarm) scene.remove(mesh);
   fieldGeo.dispose();
+}
+
+/**
+ * Je ein winziges Stück jeder Art von Schattenwerfer, die erst unterwegs dazukommt: mit Skinning, mit zwei Morph-Zielen
+ * (Position und Normale, wie softMesh.js addMorphs), als Instanz, mit Textur (mit und ohne Alphatest) und mit
+ * Schatten von der Vorderseite. three.js baut für jede Art ein eigenes Tiefen-Programm; mit ihnen beim Laden übersetzt es alle vorab.
+ */
+function schattenMuster() {
+  const group = new THREE.Group();
+  const geos = [];
+  const mats = [];
+  const tri = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.01, 0, 0, 0, 0.01, 0], 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2));
+    geos.push(g);
+    return g;
+  };
+  const mat = (o = {}) => {
+    const m = new THREE.MeshLambertMaterial(o);
+    mats.push(m);
+    return m;
+  };
+  // Skinning: ein Knochen
+  const skin = tri();
+  skin.setAttribute('skinIndex', new THREE.Uint16BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4));
+  skin.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  const bone = new THREE.Bone();
+  const skinned = new THREE.SkinnedMesh(skin, mat());
+  skinned.add(bone);
+  skinned.bind(new THREE.Skeleton([bone]));
+  // zwei Morph-Ziele mit Normalen
+  const morph = tri();
+  const zero = () => new THREE.Float32BufferAttribute(new Float32Array(9), 3);
+  morph.morphAttributes.position = [zero(), zero()];
+  morph.morphAttributes.normal = [zero(), zero()];
+  morph.morphTargetsRelative = true;
+  const morphed = new THREE.Mesh(morph, mat());
+  morphed.updateMorphTargets();
+  // Instanzen
+  const inst = new THREE.InstancedMesh(tri(), mat(), 1);
+  inst.setMatrixAt(0, new THREE.Matrix4());
+  // ausgestanzt: Textur mit Alphatest
+  const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  tex.needsUpdate = true;
+  const cut = new THREE.Mesh(tri(), mat({ map: tex, alphaTest: 0.5 }));
+  // Vorderseite wirft (shadowSide wie citycore.js matte: Brücken, Häuser der Orte)
+  const front = new THREE.Mesh(tri(), mat({ shadowSide: THREE.FrontSide }));
+  // mit Textur ohne Alphatest: three.js reicht die Textur auch dann an die Tiefe weiter, ein eigenes Programm (Schilder)
+  const bild = new THREE.Mesh(tri(), mat({ map: tex }));
+  for (const o of [skinned, morphed, inst, cut, front, bild]) {
+    o.castShadow = true;
+    o.receiveShadow = false;
+    o.frustumCulled = false;
+    o.position.set(0, -50, 0);
+    group.add(o);
+  }
+  return {
+    group,
+    dispose() {
+      for (const g of geos) if (g !== cut.geometry) g.dispose();
+      // das ausgestanzte Material bleibt: three.js baut für Textur mit Alphatest je Material eine eigene Tiefen-Variante
+      // und gäbe mit ihr auch ihr Programm wieder frei – der Aufkleber auf dem Dach übersetzte es dann in der
+      // Drohnenansicht neu (Textur 1×1 Pixel, Dreieck: kaum Speicher)
+      for (const m of mats) if (m !== cut.material) m.dispose();
+      inst.dispose();
+      skinned.skeleton.dispose();
+    },
+  };
 }

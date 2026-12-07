@@ -17,6 +17,7 @@
 //   Spenden, Abos, VIP, Zuschauer und den Ton des Chats.
 // - Die Leute des Streams (data.js CREW): wie oft König Knolli raidet und jubelt, die Mods (mit MOD), Discord, die
 //   Meldung nach dem Funkloch und das stille Herz; der Abspann der Reise mit der Zeile des Gedenkens im Wortlaut.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { readFileSync } from 'fs';
 import { PerspectiveCamera } from 'three';
 import { Trip, J } from '../src/game/trip.js';
@@ -85,6 +86,7 @@ function journey(driver, minutes, seed, hook = null) {
   const chat = [];
   const toasts = [];
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(),
@@ -101,6 +103,8 @@ function journey(driver, minutes, seed, hook = null) {
   });
   // (die Streams laufen hier ihre volle Länge: Ob nach einer Folge noch jemand bietet, prüft ansagen-test)
   game.endless = true;
+  // (Gags, Memes, Stammgäste … mit der Saat des Streams: jeder Lauf gleich, Audit 4, Befund 3)
+  game.stammSeed = seed;
   game.start({ upgrades: {}, best: {} });
   const p = game.player;
   p.s = trip.s;
@@ -324,6 +328,9 @@ console.log('Werkstatt-Rechnung (Reise):');
       if (r === 3 && game.navi.target && !game.tv && game.player.speed > 15) once('r3', () => bump(game));
     },
     bill(game, b) {
+      // Runde 1 soll aus der Kasse bezahlt werden: genug darin, unabhängig davon, was die erste Runde gerade einspielte
+      // (Laden und Bußgelder schwanken mit der Fahrweise des Bots)
+      if (b.n === 1) game.money = Math.max(game.money, b.amount + 100);
       if (b.n === 3) game.money = 40.5;
     },
   };

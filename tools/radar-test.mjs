@@ -15,6 +15,7 @@
 // - Der Artikel: steht im Shop, hat eine Stufe, übersteht Speichern und Laden; alte Spielstände laden unverändert.
 // - Der Piepser (src/audio.js, mit einem mitschreibenden Audio-Kontext): hoch, lang genug und stark genug, um bei
 //   130 km/h über Motor, Abrollen und Wind zu liegen, die er kurz leiser macht; OMIs Gong kommt danach.
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { Game } from '../src/game/game.js';
 import { Trip } from '../src/game/trip.js';
 import { BOARD, CHAT, SHOP, UPGRADE_LIMITS, BUSSGELD } from '../src/data.js';
@@ -85,6 +86,7 @@ function stream({ radar = 0, kmh, cameras = 1, seed = 7, exitAt = null, leaveAt 
   let ids = 0;
   const trip = new Trip({ rng: Math.random });
   game = new Game({
+    uhr: PRUEF_UHR,
     traffic: witness('traffic', log, now, { cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: witness('scenery', log, now, { request: () => ++ids, landmarkSpot: (s) => s, placed: () => null, blocked: blocked || (() => false) }),
     road: witness('road', log, now),
@@ -161,7 +163,7 @@ function world(r, what) {
     ok(req.some((e) => e.args[0] === 'speed' && e.args[1] === z.limitS && e.args[2].limit === 120), `${what}: kein Tempo-120-Schild bei ${z.limitS}`);
     ok(req.some((e) => e.args[0] === 'blitzer' && e.args[1] === z.camS), `${what}: kein Blitzer bei ${z.camS}`);
     ok(req.some((e) => e.args[0] === 'speed' && e.args[1] === z.endS && e.args[2].limit === 'ende'), `${what}: kein Ende-Schild bei ${z.endS}`);
-    ok(z.limitS - z.bornS === 520 && z.camS - z.bornS === 1120 && z.endS - z.bornS === 1300, `${what}: Die Zone hat andere Maße`);
+    ok(Math.abs(z.limitS - z.bornS - 520) < 1e-6 && Math.abs(z.camS - z.bornS - 1120) < 1e-6 && Math.abs(z.endS - z.bornS - 1300) < 1e-6, `${what}: Die Zone hat andere Maße`);
   }
   ok(r.limitShown > 0, `${what}: Der Bildschirm des Autos zeigt in der Zone keine 120`);
 }

@@ -34,7 +34,7 @@ const PLATES = [
 
 const COMPANIES = [
   ['Plüsch-Logistik', 'Wir liefern Mini Adams in ganz Deutschland', '#ffffff', '#c8102e'],
-  ['Brunnenbau Schönnbrun', 'Seit 1887 – Brunnen mit Gefühl', '#e8f1f8', '#1d5fa8'],
+  ['Brunnenbau Schönnbrun', 'So muss ein Brunnen aussehen', '#e8f1f8', '#1d5fa8'],
   ['Kürbis-Express', 'Frisch vom Feld – 13,37 € das Kilo', '#f6f6ee', '#3c8d2f'],
   ['Pappkarton & Söhne', 'Haufenweise Kartons seit 1972', '#d8b98a', '#5a3b1c'],
   ['Elsa Fischtransporte', 'Kassel · frisch & königlich', '#ffffff', '#1d3f9a'],

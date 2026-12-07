@@ -42,6 +42,7 @@
 //    Hanaus Säule steht hinter dem Brunnen (parks.js postAt): erst der Brunnen, dann die Säule. Der Weg der Szene rollt
 //    dafür ohne Sprung erst vor bis an den Haltepunkt und setzt dann rückwärts in die Bucht (charge.js stopPlan,
 //    creepPath).
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { fmtNum } from '../src/util.js';
 import { mainSource, gameSource } from './lib/main-source.mjs';
 import { PerspectiveCamera } from 'three';
@@ -109,6 +110,7 @@ function postRun({ plan, brakeAt, key }) {
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
   let ids = 0;
   const game = new Game({
+    uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
     scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
     road: loose(), sky: loose(), rain: loose(), windshield: loose({ firmware: 0, manual: () => 'wipe' }),
