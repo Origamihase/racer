@@ -2,7 +2,7 @@
 // Wird sie eingehängt, während sie noch eingehängt ist (Gemini-Prüfauftrag 29.11.2026, O9), beendet mount() zuerst das
 // alte Einhängen: Bildschleife, Horcher an Leinwand und Fenster und der Größen-Beobachter laufen danach je einmal, nicht
 // doppelt; stop() lässt nichts zurück. Gezählt an einem kleinen DOM (tools/lib/fakedom.mjs), das jede Anmeldung mitschreibt.
-import { node, installDom } from './lib/fakedom.mjs';
+import { node, all, ctx2d, installDom } from './lib/fakedom.mjs';
 
 let checks = 0;
 let fails = 0;
@@ -61,8 +61,60 @@ ok(aus.horcher === 0 && aus.schleifen === 0 && aus.beobachter === 0, `Karte: nac
 m.stop();
 ok(JSON.stringify(stand()) === JSON.stringify(aus), 'Karte: ein zweites stop() wirft oder ändert etwas');
 
+// Antippen eines Orts (Fehler 07.12.2026, Stand 7dc142c): Aus dem Titel geöffnet verdeckte das Feld this.pick (Startort
+// wählen) die Methode pick(x, y), die den angetippten Ort sucht. Ein Tipp rief so den Startort-Wähler mit Bildpunkten auf,
+// select(null) warf „reading 'key'“, jedes Bild danach „reading 'x'“ – die Ortskarte mit „Nächsten Stream hier starten“
+// erschien nie. Geprüft aus dem Titel und aus der Pause: Tipp auf Fulda öffnet seine Karte, die Marken darüber zeichnen ohne Fehler, der Knopf
+// ruft den Wähler mit dem Ortsnamen, ein Tipp ins Leere schließt.
+const { places } = await import('../src/map/graph.js');
+const { PLACE_BY_INDEX, THEMES } = await import('../src/map/mapview.js');
+// nur die Zeichen über der Karte (Herzen, Auswahl): die Kacheln brauchen Path2D, das es ohne Browser nicht gibt
+const marken = (k) => k.drawMarks(ctx2d(), k.viewNow(), THEMES.light);
+const fulda = places.findIndex((p) => p.key === 'Fulda');
+ok(fulda >= 0, 'Karte: Fulda fehlt unter den Orten');
+for (const titel of [true, false]) {
+  const wo = titel ? 'Titel' : 'Pause';
+  const gewaehlt = [];
+  const save = structuredClone(DEFAULT_SAVE);
+  save.visits = { Fulda: 2 };
+  const k = new MapScreen();
+  const sec = lauscht(node('section'));
+  k.mount(sec, { save, pick: titel ? (key) => (gewaehlt.push(key), { nav: null, home: key }) : null });
+  k.w = 800;
+  k.h = 600;
+  k.ps = 1;
+  const q = PLACE_BY_INDEX[fulda];
+  k.x = q.x;
+  k.y = q.y;
+  k.scale = 200;
+  let fehler = null;
+  try {
+    k.tap(400, 300, 1000);
+    marken(k);
+  } catch (e) {
+    fehler = e;
+  }
+  ok(!fehler, `Karte (${wo}): Antippen von Fulda wirft (${fehler && fehler.message})`);
+  ok(k.sel === fulda, `Karte (${wo}): Antippen wählt ${JSON.stringify(k.sel)} statt Fulda (${fulda})`);
+  ok(gewaehlt.length === 0, `Karte (${wo}): Antippen rief den Startort-Wähler mit ${JSON.stringify(gewaehlt)}`);
+  ok(!k.card.classList.contains('hidden') && k.card.textContent.includes('Fulda'), `Karte (${wo}): Ortskarte von Fulda nicht offen`);
+  const knopf = all(k.card).find((n) => n.tag === 'button' && n.className.includes('mc-pick'));
+  if (titel) {
+    ok(!!knopf, 'Karte (Titel): besuchter Ort ohne Knopf „Nächsten Stream hier starten“');
+    const klick = knopf && [...live.entries()].find(([, t]) => t === knopf);
+    if (klick) klick[0]();
+    ok(gewaehlt.length === 1 && gewaehlt[0] === 'Fulda', `Karte (Titel): Knopf wählt ${JSON.stringify(gewaehlt)} statt Fulda`);
+  } else ok(!knopf, 'Karte (Pause): Startort-Knopf in der Pause');
+  k.tap(5, 5, 5000);
+  ok(k.sel === -1 && k.card.classList.contains('hidden'), `Karte (${wo}): Tipp ins Leere lässt ${JSON.stringify(k.sel)} gewählt`);
+  for (const falsch of [null, undefined, 'Fulda', 1e9]) k.select(falsch);
+  ok(k.sel === -1, `Karte (${wo}): select mit ungültigem Wert behält ${JSON.stringify(k.sel)}`);
+  marken(k);
+  k.stop();
+}
+
 if (fails) {
   console.error(`karte-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);
 }
-console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig)`);
+console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause)`);
