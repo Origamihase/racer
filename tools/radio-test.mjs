@@ -42,6 +42,8 @@ function fakeAudio(fail = () => false) {
     },
     load() {},
     removeEventListener() {},
+    currentTime: 0,
+    muted: false,
   };
   return el;
 }
@@ -129,6 +131,37 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   ok(el.src === RADIO.stations[song].urls[0], 'Lied fängt nicht von vorn an');
 }
 
+// im Stream: erst die Ansage, dann das Lied (Eigentümer, 07.12.2026). cue startet das Gerät in der Geste (Autoplay)
+// und hält es gleich stumm am Anfang an; release() lässt das Lied von vorn laufen; ohne Freigabe nach RADIO.cueMax
+{
+  let el = null;
+  const r = new Radio(() => (el = fakeAudio()));
+  const song = RADIO.stations.findIndex((s) => s.song);
+  r.tune(song, { cue: true });
+  await tick();
+  ok(r.status === 'ansage' && el.paused && el.played.length === 1 && el.currentTime === 0, `Lied wartet nicht auf die Ansage: ${r.status} ${el.paused}`);
+  el.emit('playing');
+  ok(r.status === 'ansage', 'playing während der Ansage zählt als Empfang');
+  for (let i = 0; i < 30 * 15; i++) r.update(1 / 30, { sound: true });
+  ok(r.status === 'ansage' && el.paused && el.volume === 0, `Lied läuft während der Ansage: ${r.status} ${el.volume}`);
+  el.currentTime = 3;
+  r.release();
+  ok(!el.paused && !el.muted && el.currentTime === 0 && r.status === 'sucht' && el.played.length === 2, `nach der Ansage kein Lied: ${r.status} ${el.paused}`);
+  el.emit('playing');
+  ok(r.status === 'an', `Lied an: ${r.status}`);
+  r.release();
+  ok(el.played.length === 2, 'release ohne Ansage startet neu');
+  // keine Freigabe: spätestens nach RADIO.cueMax
+  r.tune(-1);
+  r.tune(song, { cue: true });
+  await tick();
+  for (let i = 0; i < 30 * (RADIO.cueMax + 1); i++) r.update(1 / 30, { sound: true });
+  ok(r.status !== 'ansage' && !el.paused, `ohne Freigabe nie: ${r.status}`);
+  // Webradio wartet nie
+  r.tune(0, { cue: true });
+  ok(r.status === 'sucht', `JAM FM wartet: ${r.status}`);
+}
+
 // eine Adresse geht nicht: die nächste; keine geht: „kein Empfang“
 {
   let el = null;
@@ -179,7 +212,7 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   // Weiterschalten entfällt die Ansage
   const said = [];
   const orig = g.studio.radio.bind(g.studio);
-  g.studio.radio = (t) => (said.push(t), orig(t));
+  g.studio.radio = (t, done) => (said.push(t), orig(t, done));
   S.step(10);
   g.onRadio('bananensaft');
   S.step(3);
@@ -194,6 +227,23 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   g.onRadio(null);
   S.step(3);
   ok(said.length === 2, 'Ansage trotz Weiterschalten');
+  // done: kommt, wenn die Ansage zu Ende ist (dann beginnt das Lied), und gleich bei Sendern ohne Ansage
+  S.step(10);
+  // (die Sprachausgabe der Simulation meldet kein Ende: hier endet jeder Satz nach seiner Dauer)
+  const say0 = g.speech.say;
+  g.speech.say = (text, voice, o) => {
+    const d = say0(text, voice, o);
+    if (d && o?.onEnd) g.later(d, o.onEnd);
+    return d;
+  };
+  let fertig = 0;
+  g.onRadio('bananensaft', () => fertig++);
+  S.step(0.3);
+  ok(fertig === 0, 'Lied beginnt vor der Ansage');
+  S.step(20);
+  ok(fertig === 1, `Lied beginnt nach der Ansage nicht: ${fertig}`);
+  g.onRadio('jamfm', () => fertig++);
+  ok(fertig === 2, 'JAM FM wartet auf eine Ansage');
 }
 // die Ansagen: nur Adams echte Worte aus dem Stream (Transkript vom Eigentümer, 07.12.2026)
 ok(RADIO_ANSAGE.bananensaft.every((t) => t.includes('Origamihase') && t.includes('Krass, ist das selbst geschrieben? Weil das hat so viele Insider.')), 'Ansage beim Einschalten');

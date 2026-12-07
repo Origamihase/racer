@@ -254,15 +254,23 @@ export class Studio {
   /**
    * Die Ansage zum Lied Bananensaft Boost im Autoradio (Game.onRadio, data.js RADIO_ANSAGE): gleich, mit dem Gong der
    * Durchsagen, das Radio wird dabei leiser (voiceUntil). Wartet sie hinter anderen Stimmen, entfällt sie nach 8 Sekunden;
-   * in einer Szene und im Funkloch schweigt das Studio. Gibt zurück, wie lange sie dauert (s, 0: keine).
+   * in einer Szene und im Funkloch schweigt das Studio. done: wenn sie fertig gesprochen ist oder entfällt (beim
+   * Einschalten beginnt dann das Lied). Gibt zurück, wie lange sie dauert (s, 0: keine – done kommt dann nicht).
    */
-  radio(text) {
+  radio(text, done = null) {
     const g = this.g;
     if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
     g.audio.tone?.(659.25, 0.16, 'sine', 0.05);
     g.audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
-    const dur = g.speech.say(text, this.voice(), { priority: true, stale: 8, onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    let fertig = false;
+    const end = () => {
+      if (fertig) return;
+      fertig = true;
+      done?.();
+    };
+    const dur = g.speech.say(text, this.voice(), { priority: true, stale: 8, onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => (line && (line.t = 0), end()), onEnd: end });
+    if (!dur) return 0;
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     g.voiceUntil = Math.max(g.voiceUntil, this.until);

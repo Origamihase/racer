@@ -1427,9 +1427,10 @@ loadLandscape()
 /** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
 function radioCycle() {
   audio.init();
-  const S = radio.cycle();
+  // im Stream sagt das Sprachstudio Bananensaft Boost erst an, das Lied beginnt danach (radio.release)
+  const S = radio.cycle({ cue: game.running });
   ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio');
-  if (game.running) game.onRadio(S && S.id);
+  if (game.running) game.onRadio(S && S.id, () => radio.release());
 }
 
 /** Beschriftung des Radio-Knopfs in der Pause. */
