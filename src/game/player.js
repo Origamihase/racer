@@ -540,7 +540,7 @@ export class Player {
     const top = Math.min(R.vmax, this.limits.vmax, Math.sqrt(2 * R.soft * room));
     const stop = this.mayR ? gas : 1;
     const drive = this.mayR && !this.empty && stop <= 0.02 ? pedal : 0;
-    let acc = 0;
+    let acc;
     if (stop > 0.02) acc = -R.brake * stop * (1 - wet * 0.18);
     else if (drive > 0.02) acc = drive * R.acc;
     else acc = -R.coast;

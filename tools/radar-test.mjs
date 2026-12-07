@@ -394,7 +394,7 @@ ok(slowPlain.game.stats.blitzerClean === 1 && slowRadar.game.stats.blitzerClean 
 // über 2 kHz, weit über Abrollen und Wind (bei gut 1 kHz); jeder Ton hält seine volle Stärke mindestens 50 ms; er ist
 // mindestens so stark wie alle Fahrgeräusche zusammen, die er dabei auf weniger als die Hälfte drückt, und danach
 // klingen sie wieder wie vorher; OMIs Gong kommt erst, wenn er fertig ist.
-let beepInfo = '';
+let beepInfo;
 {
   const { Audio, RADAR_BEEP } = await import('../src/audio.js');
   const RMS = { sine: Math.SQRT1_2, square: 1, triangle: 1 / Math.sqrt(3), sawtooth: 1 / Math.sqrt(3) };

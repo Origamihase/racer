@@ -1014,7 +1014,7 @@ export class UI {
     let target;
     let short = '';
     let km = '';
-    let bid = '';
+    let bid;
     let join = '\u00a0· ';
     const t = nv.shown;
     if (t) {

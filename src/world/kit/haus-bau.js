@@ -601,7 +601,7 @@ export function house(b, p) {
       if (i === dc) b.door(colX(i), p.doorW ?? 1.05, 2.1, p.door ?? DOORS[0], { y: base, steps: !p.stoop, light: p.light, frame, glass: p.doorGlass });
       else if (i !== bay) b.win(colX(i), base + 0.9, ww, wh, winOpt(0, i));
     }
-    if (p.stoop && base > 0.4) over = Math.max(over, stoop(b, colX(dc), p.doorW ?? 1.05, base));
+    if (p.stoop && base > 0.4) stoop(b, colX(dc), p.doorW ?? 1.05, base); // (sein Überstand zählte nie: gleich danach 0,45)
     over = 0.45;
     if (near && p.lamp !== false) {
       // Laterne neben der Tür

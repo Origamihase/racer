@@ -916,7 +916,7 @@ function step(dt, { render = true } = {}) {
   input.poll();
   pollMenuPad(menus.open);
   const p = game.player;
-  let ctl = null;
+  let ctl;
   let cockpitOn = false;
   let adamWave = 0;
   let adamLook = 0;

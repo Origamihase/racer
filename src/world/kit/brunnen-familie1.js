@@ -451,7 +451,7 @@ function pondFountain(b, v) {
     }
     F.lathe(x, wy, z, [[r * 0.8, 0], [r * 0.72, top * 0.8], [r * 0.5, top]], mix(STONE, CITY.slate, 0.25), { seg: near ? 12 : 7, ks: [0.85, 0.95, 1.05] });
   };
-  let h = 6.7;
+  let h;
   if (v.centre === 'drei') {
     [[-1.5, 3.2], [0, 5.0], [1.5, 3.2]].forEach(([x, jh], i) => {
       nozzle(x, 0, 0.8);

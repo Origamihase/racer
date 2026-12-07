@@ -158,7 +158,7 @@ for (const device of ['keyboard', 'gamepad']) {
   ok(!Object.keys(input.padSteer).length, 'releaseAll: Steuerkreuz bleibt gemerkt');
   buttons[PAD_DRIVE.left].pressed = false;
   input.poll((t += 16));
-  input.poll((t += 16));
+  input.poll(t + 16);
   ok(input.steer === 0, 'Steuerkreuz losgelassen: lenkt weiter');
   delete globalThis.navigator.getGamepads;
 }
@@ -265,7 +265,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
 // Ein simulierter endloser Stream (das echte Spiel, tools/stream-sim.mjs): Mitgeschrieben wird von außen – jede Spende
 // beim Aufruf, jedes Gebot an der Kasse, Abos, VIPs und Raids aus den Zeilen von James und den Hinweisen am Rand. Im
 // Abspann steht jeder Name genau einmal in seiner Gruppe, mit seiner Summe oder Anzahl, und kein Name, der nichts gab.
-let credits = '';
+let credits;
 {
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 11, endless: true });
   const g = sim.game;
