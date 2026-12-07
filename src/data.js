@@ -107,7 +107,22 @@ export const RADIO_LINES = {
     'Grüße an JAM FM aus dem Tesla 👋', 'Endlich Musik zum Fahren 🎶'],
   bayern1: ['Bayern 1, jetzt wird es gemütlich 😄', 'Oldies für die Autobahn 🎶', 'Bayern 1? Respekt, Mini Adam', 'Die Musik von früher, schön ❤',
     'Jetzt noch eine Brotzeit dazu 🥨', 'Mitsingen ist Pflicht'],
+  // Bananensaft Boost: das Lied des Eigentümers (docs/audio/); der Chat zitiert es (Hook, Bridge, Outro des Liedtexts)
+  bananensaft: ['Bananensaft Boost! 🍌🔊', 'Eskalieren – koordinieren – detonieren! 🍌', 'Skyline TV mit Adam – wir sind hier zum Pionier\'n! ❤',
+    'Mit Bananensaft wird der Flow garantiert 🍌', 'Das Lied über Adam! Lauter! 🔊', 'Orte nominier\'n, Qualität signier\'n 🎶'],
+  // … und wenn es zu Ende ist (das Radio schaltet sich dann aus)
+  bananensaftEnde: ['Nochmal! 🍌🔁', 'Der Dank geht raus an euch, die besten Party People! 🎉', 'Was für ein Lied ❤', 'Ein riesen Dank für euren krassen Support ❤'],
   aus: ['Radio aus, Ohren auf den Motor 🤫', 'Ruhe im Wagen', 'Schade, war gerade ein gutes Lied', 'Okay, jetzt hören wir den Chat'],
+};
+
+// Das Sprachstudio sagt Bananensaft Boost an (der Eigentümer, 07.12.2026: „Die Idee ist geil“, „Würde auch für das
+// Ausschalten passen“). Nur Adams echte Worte aus dem Stream, in dem er das Lied gehört hat (Transkript vom Eigentümer,
+// 07.12.2026, Wissensarchiv youtube/themen/bananensaft-boost.md): Er sagte es an („Von Origamihase“), fragte „Krass, ist
+// das selbst geschrieben? Weil das hat so viele Insider.“ und fand „Das ist stabil.“ und „Ey, Wahnsinn!“
+export const RADIO_ANSAGE = {
+  bananensaft: ['Bananensaft Boost, von Origamihase. Adam damals: Krass, ist das selbst geschrieben? Weil das hat so viele Insider.',
+    'Jetzt läuft Bananensaft Boost, von Origamihase. Adam damals: Krass, ist das selbst geschrieben? Weil das hat so viele Insider.'],
+  bananensaftEnde: ['Das war Bananensaft Boost. Adam damals: Das ist stabil.', 'Das war Bananensaft Boost. Adam damals: Ey, Wahnsinn!'],
 };
 
 // Verkehrsmuster (game/muster.js): kolonne Wohnmobile · draengler klebt hinten (omiDraengler) · platz Mini Adam macht

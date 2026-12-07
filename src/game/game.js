@@ -5,7 +5,7 @@
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
-  frontalCost, damageCost, BUSSGELD, RADIO_LINES,
+  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE,
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
 import { Player } from './player.js';
@@ -770,6 +770,11 @@ export class Game {
    * aber nicht bei jedem schnellen Weiterschalten (höchstens alle 8 Sekunden).
    */
   onRadio(id) {
+    // Bananensaft Boost sagt das Sprachstudio an, beim Einschalten und wenn das Lied zu Ende ist (nicht beim schnellen
+    // Weiterschalten: läuft nach 1,5 s schon etwas anderes, entfällt die Ansage)
+    this.radioId = id;
+    const ansage = RADIO_ANSAGE[id];
+    if (ansage) this.later(1.5, () => this.radioId === id && this.studio.radio(pick(ansage)));
     if (this.t - (this.radioT ?? -99) < 8) return;
     this.radioT = this.t;
     const lines = RADIO_LINES[id || 'aus'];

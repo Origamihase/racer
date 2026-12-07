@@ -1438,4 +1438,10 @@ function radioButtonLabel() {
 }
 radio.onChange = (r) => {
   if (r.status === 'kein Empfang') ui.toast(`📻 ${r.station.name}: kein Empfang`, 'warn', 'radio');
+  // Bananensaft Boost ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es, und der Chat hört mit
+  if (r.ended) {
+    ui.toast('📻 Bananensaft Boost ist zu Ende · Radio aus', 'info', 'radio');
+    for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
+    if (game.running) game.onRadio('bananensaftEnde');
+  }
 };
