@@ -19,6 +19,7 @@ import { firstTips } from './tipps.js';
 import { albumLast, redraw } from './bild.js';
 import { xxlNav, xxlHorizon, HORIZON } from './fahrt.js';
 import { m } from '../scenes/context.js';
+import { places } from '../map/graph.js';
 
 export function installPruefstand() {
   const { game, traffic, scenery, cockpit, windshield, tesla, ui, menus, input, renderer, camera, save, facecam, scene, sky, road, xxl, gegen, pickups, auto } = m;
@@ -26,6 +27,8 @@ export function installPruefstand() {
     game, traffic, scenery, cockpit, windshield, tesla, ui, menus, input, renderer, camera, save, facecam, adamMood,
     // die freie Sicht und die Plätze der Einblendungen (tools/sicht-check.js misst das HUD dagegen)
     sicht,
+    // die Orte der großen Karte (Klick-Probe: einen Ort finden, der auf der Karte zu sehen ist, und ihn antippen)
+    orte: places,
     // für Prüfstände: Szene, three.js und die Weltmaterial-Fabrik (siehe curve.js)
     scene, THREE, W, sky, road,
     // der eine Stadtbaukasten des Spiels (die XXL-Welt baut ihre Orte daraus), auch für Prüfstände

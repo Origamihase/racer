@@ -7,17 +7,18 @@ solche Art heute von selbst findet – und ehrlich auch, welche nicht.
 **Die Regel:** Jeder Fehler, der gefunden wird, bekommt mit seiner Korrektur eine Prüfung, die ihn künftig von selbst
 findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. Geht das nicht, steht hier, warum.
 
-## Die fünf Stufen
+## Die sechs Stufen
 
 | Befehl | Was läuft | Dauer | In der CI |
 | --- | --- | --- | --- |
 | `npm test` | alle Prüfstände ohne Grafik (`tools/*-test.mjs`), parallel | rund 5 Minuten | Job „Build und Prüfstände“ |
 | `npm run smoke` | das gebaute Spiel startet in Chromium, fährt, pausiert, verliert den Grafik-Kontext | 2 Minuten | Job „Browser-Probe“ |
 | `npm run dauerfahrt` | 8 Spielminuten am Stück mit Autopilot, die Hälfte im Regen: kein Fehler, das Bild steht nie, nichts wächst | lokal rund 2, in der CI rund 15 Minuten | Job „Dauerfahrt“ |
+| `npm run klick` | das gebaute Spiel wie ein Mensch bedienen: jeder Knopf in Titel, Pause und Abspann, jeder Regler, Shop, Karte antippen, Startort wählen, jede Taste, Touch im Handyformat | lokal rund 2½ Minuten | Job „Klick-Probe“ |
 | `npm run welt` | die feste Rundfahrt in Chromium, an jedem Halt Prüfungen am Bild der Welt | rund 15 Minuten | Job „Welt-Probe“ |
 | Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
 
-Nur wenn die ersten vier auf `main` grün sind, geht das Spiel live.
+Nur wenn die ersten fünf auf `main` grün sind, geht das Spiel live.
 
 ## Fehlerarten und ihre Prüfung
 
@@ -38,6 +39,7 @@ Nur wenn die ersten vier auf `main` grün sind, geht das Spiel live.
 | Ein Prüfstand läuft jedes Mal anders | Audit 4: Game.start säte Gags, Memes und Stammgäste aus der echten Uhrzeit, der Monat entschied über gefrorene Brunnen; geld-test fiel ab und zu zufällig durch | `pruefuhr-test`: jedes `new Game` in `tools/` bekommt die feste Uhr aus `tools/lib/pruefuhr.mjs` |
 | Eine Anzeige fehlt nur im echten Spiel | Audit 4: Die Prüfstände geben dem Spiel Attrappen mit allen Anzeigen, die Fassade in `src/main.js` hatte `studioDurchsage` nicht; jedes Streamende ohne neues Gebot brach im Browser mit einem Fehler ab | `uifassade-test`: jede Anzeige, die `src/game` über `ui.` ruft, steht in `uiFacade` |
 | Ruckler, weil ein Programm erst unterwegs übersetzt wird | Audit 4: Die Innenraumleuchte verschwand mit dem ausgeblendeten Wagen (Spiegel, Seitenfenster), für three.js eine Lichtquelle weniger und für jedes Material ein zweites Programm; dazu Schattenwerfer, die erst unterwegs kamen, und der Würfel des Umgebungsbilds bei jedem Wetterwechsel | Welt-Probe: Shader-Programme unterwegs (Grenze 2, gemessen 0) |
+| Ein Knopf, ein Menü oder die Karte wirft beim Bedienen | Audit 5: Ein Feld `this.pick` (Startort wählen, PR #148) überdeckte die Methode `pick(x, y)` der Karte; jedes Antippen der Titelkarte warf, und alle Prüfungen waren grün, weil keine je etwas anklickte | Klick-Probe (`tools/klick-probe.mjs`): findet neue Knöpfe von selbst, schlägt am Stand vor der Korrektur (7dc142c) beim ersten Antippen der Karte an. Ohne Browser: ESLint-Regel `racer/keine-feld-methode` (`tools/eslint/`) für jede Klasse und `klassen-test` für Game mit seinen Teilen (über Dateien hinweg). TypeScript (`checkJs`) und ESLint von Haus aus melden diese Art nicht. |
 | Die Seite wirft einen Fehler | Audit 3: kein Fehlerkasten | Browser-Probe und Welt-Probe sammeln jeden Fehler der Seite; die Welt-Probe über alle Straßenarten statt nur am Start. |
 
 ## Was keine Prüfung von selbst findet
@@ -48,6 +50,15 @@ sich das Bild an einem Halt geändert hat, aber nicht, ob es vorher schon falsch
 die man von hinten sieht, schlug in jedem Ort hundertfach an (Markisen, Dachkanten, Schilder sind mit Absicht offen)
 und ist deshalb nicht dabei. Eine Glitch-Suche mit Augen bleibt sinnvoll; mit `tools/lib/spielseite.mjs` und
 `tools/lib/rundfahrt.mjs` liegt das Werkzeug dafür jetzt im Repo, statt nach jeder Suche verloren zu gehen.
+
+## Neue Knöpfe und Menüs
+
+Wer einen Knopf, ein Menü, einen Regler oder eine neue Geste auf der Karte einbaut, lässt vor dem Pull Request
+`npm run klick` laufen. Die Probe findet Knöpfe mit `data-action` in den Menüs von selbst. Was sie nicht von selbst
+erreicht (ein Knopf, der erst unter einer Bedingung erscheint, wie „Nächsten Stream hier starten“ nur bei besuchten
+Orten), bekommt im selben Pull Request einen eigenen Schritt in `tools/klick-probe.mjs`. Knöpfe, die den Zustand
+wechseln (Losfahren, Weiter, Neu starten, Hauptmenü, Stream beenden), drückt der Ablauf der Probe einzeln; ein neuer
+solcher Knopf kommt in `ZUSTAND` und in den Ablauf.
 
 ## Einen Prüfstand anlegen
 
