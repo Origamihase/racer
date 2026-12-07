@@ -138,14 +138,15 @@ const AS_IF = new Map();
 
 export class Trip {
   /**
-   * @param {{start?: number, rng?: () => number}} opts start: Knoten, in dessen Ort die Fahrt beginnt
+   * @param {{start?: number, place?: number, rng?: () => number}} opts start: Knoten, in dessen Ort die Fahrt beginnt;
+   *   place: welcher seiner Orte (Index in places; ohne oder fremd: sein erster)
    */
   constructor(opts = {}) {
     this.rng = opts.rng || Math.random;
-    this.reset(opts.start);
+    this.reset(opts.start, opts.place);
   }
 
-  reset(startNode) {
+  reset(startNode, startPlace = -1) {
     if (startNode === undefined || startNode < 0) startNode = nodes.findIndex((n) => n.id === 'Erlensee');
     this.frames = new Map(); // id → {id, kind, links}
     this.links = []; // {id, type: 'exit'|'merge', a: Autobahnrahmen, b: Rahmen abseits, s}
@@ -167,11 +168,12 @@ export class Trip {
     const frame = this.newFrame('off');
     const path = new Path(-300, frame);
     this.cur = path;
-    const pl = nd.places.length ? nd.places[0].place : -1;
+    // an einem Knoten mit mehreren Orten (Langen, Dreieich, Walldorf) beginnt sie im genannten, sonst im ersten
+    const pl = nd.places.some((p) => p.place === startPlace) ? startPlace : nd.places.length ? nd.places[0].place : -1;
     this.home = pl; // der Ort, in dem die Fahrt begonnen hat (−1: keiner)
     const len = pl >= 0 ? townLen(places[pl].pop) : 300;
     this.add(path, 'stadt', Math.max(len, 500), { node: startNode, place: pl, start: true, spotS: 0 });
-    // führt er über Wasser (kein Startort der Spiele, starts.js; aber jeder Knoten kann Start sein), so lang, dass die
+    // führt er über Wasser (jeder Ort kann Startort sein, starts.js), so lang, dass die
     // Brücke Platz hat (map/crossings.js), und dann mindestens J.back wie hinter jedem Ort: die erste Autobahn erscheint
     // im Waldstück auf dem Zubringer (bei einem mittellangen läge es noch im Startort)
     const wl = pl >= 0 ? zubWaterLen(pl, startNode, true) : 0;

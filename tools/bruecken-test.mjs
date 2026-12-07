@@ -9,7 +9,9 @@ const G = await import('../src/map/graph.js');
 const { Trip, J } = await import('../src/game/trip.js');
 const { NavModel } = await import('../src/map/navroute.js');
 const { sectionWater, zubLine, townEdge, BRIDGE } = await import('../src/map/crossings.js');
-const { STARTS, startNode } = await import('../src/game/starts.js');
+const { startNode } = await import('../src/game/starts.js');
+// die zwölf Startorte bis zum 07.12.2026 (seitdem kann jeder Ort einer sein; den Weg aus jedem prüft startorte-test)
+const STARTS = ['Erlensee', 'Gelnhausen', 'Bad Vilbel', 'Idstein', 'Bad Orb', 'Langen', 'Friedrichsdorf', 'Bensheim', 'Schlüchtern', 'Bingen am Rhein', 'Wetzlar', 'Pfungstadt'];
 const { checkSection } = await import('./bruecken-check.mjs');
 const { closeScene } = await import('../src/map/roadahead.js');
 const { bridgesOf } = await import('../src/world/xxl/bridgeplan.js');

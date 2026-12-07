@@ -18,7 +18,7 @@ import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
 import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken } from './fullscreen.js';
 import { controlRows, keysOf, padOf } from './controls.js';
 import { thanksGroups } from './abspann.js';
-import { nextStart, startName } from '../game/starts.js';
+import { FIRST_START, startName } from '../game/starts.js';
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -372,7 +372,7 @@ export class Menus {
     el('span', '', stats, '🛣️ ' + fmtOdo(d.stats.reiseKm || 0) + ' gesamt');
     el('span', '', stats, '❤️ ' + visitLine(d.visits));
     // wo der nächste Stream beginnt (game/starts.js; dort steht der Wagen schon im Ladepark)
-    el('span', '', stats, '📍 Start ' + startName(nextStart(d.start)));
+    el('span', '', stats, '📍 Start ' + startName(d.startNext || FIRST_START));
     // das gekaufte Megafon ist erstattet worden (save.js refundMegafon): die Zeile steht bis zum ersten Besuch im Shop
     if (d.megafonNote) el('p', 'refund-note', card, MEGAFON_ERSTATTET(fmtEuro(d.megafonNote)));
     // der letzte Stream endete ohne Abspann (Seite zu, Absturz): Er ist gebucht, bis zur nächsten Fahrt steht es hier
@@ -383,6 +383,12 @@ export class Menus {
     const kaputt = saveRescued();
     if (kaputt) el('p', 'refund-note', card, SPIELSTAND_GESICHERT);
     s.classList.toggle('has-note', !!(d.megafonNote || sn || kaputt));
+    // ein langer Startort (Frankfurt am Main, Bad Homburg vor der Höhe) bricht die Zeile um: Dann stünde die zweite auf
+    // dem Tastenhinweis am unteren Rand, der macht ihr Platz wie einem Hinweis
+    requestAnimationFrame(() => {
+      const first = stats.firstElementChild;
+      if (first && stats.lastElementChild.offsetTop > first.offsetTop + 2) s.classList.add('has-note');
+    });
     el('div', 'title-hint', s, 'Enter: Losfahren · Pfeiltasten oder WASD: fahren · Esc: Pause' + (canFullscreen() ? ' · F: Vollbild' : ''));
     // Vollbild: oben rechts in der Ecke (die Liste darunter bleibt kurz); ein iPhone kann es nur vom Home-Bildschirm
     if (canFullscreen()) button(s, fullscreenLabel(), 'vollbild', 'fs-btn fs-corner');

@@ -36,8 +36,12 @@ export const DEFAULT_SAVE = {
   // so viel änderte der zuletzt abgebrochene Stream am Guthaben (settlePending), bis zur nächsten Fahrt sagt es der Titel;
   // null: nichts
   streamNote: null,
-  // Startort des letzten Streams (Kennung aus game/starts.js STARTS): der nächste beginnt im Ort danach; null: noch keiner
+  // Startort des letzten Streams (Schlüssel des Orts, game/starts.js); null: noch keiner (der erste beginnt in Erlensee)
   start: null,
+  // Startort des nächsten Streams, schon gezogen oder auf der Karte gewählt (der Titel zeigt den Wagen dort); null: wird gezogen
+  startNext: null,
+  // Startorte, die in dieser Runde schon dran waren (erst wenn alle durch sind, kommt einer wieder)
+  startsUsed: [],
   // Stammzuschauer (game/stamm.js): je Name Streams, Abo-Monate, gemeinsame Folgen und Orte
   stamm: {},
   // das Kaugummi-Heft (game/kaugummiheft.js): Ziehungen, Scambetrüge, Runden, Farben je Kammer, Automaten je Ort
@@ -122,6 +126,8 @@ export function loadSave() {
       pending: cleanStream(data.pending),
       streamNote: cleanNote(data.streamNote),
       start: typeof data.start === 'string' ? data.start : null,
+      startNext: typeof data.startNext === 'string' ? data.startNext : null,
+      startsUsed: Array.isArray(data.startsUsed) ? data.startsUsed.filter((k) => typeof k === 'string').slice(-500) : [],
       stamm: cleanStamm(data.stamm),
       kaugummi: cleanHeft(data.kaugummi),
       fanclub: cleanFanclub(data.fanclub),

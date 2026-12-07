@@ -47,7 +47,9 @@ import { squareOf } from '../src/world/xxl/plan.js';
 import { places } from '../src/map/graph.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
 import { mulberry32, makeStream, DRIVERS } from './stream-sim.mjs';
-import { STARTS, nextStart, startNode, startPlace } from '../src/game/starts.js';
+import { drawStart, upcomingStart, useStart, chooseStart, startKey, startNode, startPlace } from '../src/game/starts.js';
+// die zwölf Startorte bis zum 07.12.2026 (seitdem kann jeder Ort einer sein; alle prüft tools/startorte-test.mjs)
+const ALTE = ['Erlensee', 'Gelnhausen', 'Bad Vilbel', 'Idstein', 'Bad Orb', 'Langen', 'Friedrichsdorf', 'Bensheim', 'Schlüchtern', 'Bingen am Rhein', 'Wetzlar', 'Pfungstadt'];
 import { ROLL_T, rollPose } from '../src/world/xxl/charge.js';
 import { STREET } from '../src/world/kit/layout.js';
 
@@ -394,35 +396,57 @@ console.log('3. Blitzer im Ort und auf der Landstraße:');
 // --- 4. Jeder Stream an einem anderen Ort ------------------------------------------------------------------------------
 console.log('4. Startorte:');
 {
-  // die Reihe: zuerst Erlensee, dann nie zweimal hintereinander derselbe, und jeder kommt dran
-  ok(nextStart(null) === 'Erlensee' && nextStart(undefined) === 'Erlensee' && nextStart('Atlantis') === 'Erlensee', 'der erste Stream beginnt nicht in Erlensee');
-  let last = null;
+  // (seit 07.12.2026 kann jeder Ort Startort sein, gezogen statt in fester Reihe: tools/startorte-test.mjs prüft jeden)
+  // zuerst Erlensee, dann nie zweimal hintereinander derselbe, und erst wenn alle dran waren, einer wieder
+  ok(drawStart(null, []) === 'Erlensee' && drawStart(undefined) === 'Erlensee' && drawStart('Atlantis', []) === 'Erlensee', 'der erste Stream beginnt nicht in Erlensee');
+  // „Der Standort sollte bereits vorher besucht worden sein“: nur Orte mit Herz (save.visits) und Erlensee
+  const rnd = mulberry32(9);
+  const leer = { start: null, startNext: null, startsUsed: [], visits: {} };
+  for (let i = 0; i < 3; i++) ok(useStart(leer, upcomingStart(leer, rnd)) === 'Erlensee', 'ohne Besuche beginnt jeder Stream in Erlensee');
+  ok(!chooseStart(leer, 'Hamburg') && leer.startNext === null, 'ein nie besuchter Ort ist auf der Karte wählbar');
+  const visits = {};
+  for (const p of places) if (p.i % 7 === 0) visits[p.key] = 1;
+  const sv = { start: null, startNext: null, startsUsed: [], visits };
+  const pool = new Set(Object.keys(visits).map(startKey).filter(Boolean));
+  pool.add('Erlensee');
   const seen = new Set();
-  for (let i = 0; i < 2 * STARTS.length; i++) {
-    const n = nextStart(last);
+  let last = null;
+  for (let i = 0; i < pool.size; i++) {
+    const n = useStart(sv, upcomingStart(sv, rnd));
     ok(n !== last, `zweimal hintereinander ${n}`);
+    ok(pool.has(n), `${n} ist kein besuchter Startort`);
+    ok(!seen.has(n), `${n} kommt wieder, bevor alle dran waren`);
     seen.add(n);
     last = n;
   }
-  ok(seen.size === STARTS.length && STARTS.length >= 8, `nur ${seen.size} verschiedene Startorte`);
-  // der Spielstand merkt sich den letzten (save.js), Unsinn darin fällt auf den Anfang der Reihe zurück
+  ok(seen.size === pool.size && pool.size >= 40, `nur ${seen.size} von ${pool.size} besuchten Startorten`);
+  const n3 = useStart(sv, upcomingStart(sv, rnd));
+  ok(pool.has(n3) && n3 !== last, 'nach allen beginnt eine neue Runde');
+  ok(chooseStart(sv, [...pool].find((k) => k !== n3)) && pool.has(sv.startNext), 'ein besuchter Ort ist auf der Karte wählbar');
+  // der Spielstand merkt sich den letzten, den nächsten und die gezogenen (save.js), Unsinn darin fällt auf Erlensee zurück
   const { loadSave } = await import('../src/save.js');
   const stored = (v) => {
     globalThis.localStorage = { getItem: () => JSON.stringify(v), setItem() {} };
     return loadSave();
   };
-  ok(nextStart(stored({ start: 'Gelnhausen' }).start) === STARTS[STARTS.indexOf('Gelnhausen') + 1], 'Spielstand: Startort nach Gelnhausen');
-  ok(stored({ start: 42 }).start === null && nextStart(stored({}).start) === 'Erlensee', 'Spielstand: unbrauchbarer Startort');
+  const s1 = stored({ start: 'Gelnhausen', startNext: 'Idstein', startsUsed: ['Erlensee', 'Gelnhausen'], visits: { Idstein: 1, Gelnhausen: 2 } });
+  ok(upcomingStart(s1, rnd) === 'Idstein', 'Spielstand: der schon gezogene nächste Startort bleibt');
+  const s2 = stored({ start: 'Gelnhausen', startsUsed: ['Erlensee', 'Gelnhausen'], visits: { Gelnhausen: 1, Hanau: 1, Wiesbaden: 3 } });
+  const n2 = upcomingStart(s2, rnd);
+  ok((n2 === 'Hanau' || n2 === 'Wiesbaden') && s2.startNext === n2, 'Spielstand: ein neuer wird gezogen und gemerkt');
+  ok(stored({ start: 42 }).start === null && upcomingStart(stored({})) === 'Erlensee', 'Spielstand: unbrauchbarer Startort');
+  // ältere Spielstände nannten den Knoten: AS Bad Vilbel ist der Ort Bad Vilbel
+  ok(startKey('AS Bad Vilbel') === 'Bad Vilbel', 'Startort aus älterem Spielstand');
   delete globalThis.localStorage;
 
-  // jeder Startort: Ort in Deutschland, Fahrt beginnt im Ladepark (das Ausparken endet am Startpunkt in der Spur), der
+  // die zwölf früheren Startorte: Ort in Deutschland, Fahrt beginnt im Ladepark (das Ausparken endet am Startpunkt in der Spur), der
   // Ortsplan stellt Park und Brunnenplatz, und der Autopilot findet auf die Autobahn
   const { W } = await import('../src/curve.js');
   const { createCityKit } = await import('../src/world/kit/city.js');
   const { townPlan } = await import('../src/world/xxl/towns.js');
   const K = createCityKit(W);
   const rows = [];
-  for (const id of STARTS) {
+  for (const id of ALTE) {
     const ni = startNode(id);
     ok(ni >= 0 && startPlace(id) >= 0, `Startort ${id}: kein Knoten mit Ort`);
     if (ni < 0) continue;

@@ -42,9 +42,9 @@ export const DRIVERS = {
  * Liefert { game, trip, p, log, step(secs), state() }; log.chat/log.say/log.toast: [{ t, text, name|voice, at }],
  * at = state() im Moment der Meldung; Chatzeilen der Running Gags (gags.js) tragen gag: true.
  */
-export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false, start, wallet = 0, charge = false, live = false, album = null } = {}) {
+export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, traffic = null, endless = false, start, place, wallet = 0, charge = false, live = false, album = null } = {}) {
   Math.random = mulberry32(seed);
-  const trip = new Trip({ rng: Math.random, start });
+  const trip = new Trip({ rng: Math.random, start, place });
   const arrival = new Arrival();
   arrival.hold = true;
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);

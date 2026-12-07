@@ -52,7 +52,7 @@ import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
 import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy } from './data.js';
 import { loadLandscape } from './map/landscape.js';
-import { nextStart } from './game/starts.js';
+import { upcomingStart, useStart, chooseStart } from './game/starts.js';
 import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach } from './map/roadahead.js';
 import { recordVisit } from './ui/mapscreen.js';
 import { albumBadges } from './ui/album.js';
@@ -95,8 +95,10 @@ const megafonBack = refundMegafon(save);
 // (… aber nicht, wenn er in einem anderen Tab noch läuft: Den bucht jener Tab selbst)
 const recovered = livePending(save, TAB) ? null : settlePending(save);
 if (megafonBack || recovered) storeSave(save);
-// Startort des nächsten Streams (game/starts.js): nie der vom letzten Mal; im Titel wartet der Wagen schon dort
-let startId = nextStart(save.start);
+// Startort des nächsten Streams (game/starts.js): zufällig gezogen, nie der vom letzten Mal, oder auf der Karte gewählt;
+// im Titel wartet der Wagen schon dort
+let startId = upcomingStart(save);
+storeSave(save);
 let shopRefund = 0;
 let mapHudT = 0; // die Navi-Zeile des HUD folgt der Fahrt viermal je Sekunde
 let turnIns = null; // ihre letzte Ansage (NavModel.instruction), auch für die Tipps der ersten Minuten
@@ -483,7 +485,7 @@ const menus = new Menus(app, {
     if (name === 'settings') return { ...settings, speechSupported: speech.supported };
     if (name === 'title') return save;
     if (name === 'pause') return game;
-    if (name === 'karte') return { save, nav: xxlNav, odo: paused ? game.odometer : null, home: startId };
+    if (name === 'karte') return { save, nav: xxlNav, odo: paused ? game.odometer : null, home: startId, pick: state === 'title' ? pickStart : null };
     // BrunnenTV-Album: Folgen aus dem Spielstand, Bilder unter ihrem eigenen Schlüssel (frisch gelesen)
     if (name === 'album') return { save, pics: loadPictures(), tab: 'folgen' };
     // Guthaben frisch, falls im Shop aus dem Abspann heraus eingekauft wurde
@@ -581,6 +583,19 @@ function applySettings(key) {
   }
 }
 
+/**
+ * Auf der großen Karte aus dem Titel gewählt: Der nächste Stream beginnt im Ort key (game/starts.js chooseStart). Der
+ * Wagen steht sofort in dessen Ladepark (wie beim Titel), die Karte bekommt das neue Navi. null: dort kann keiner beginnen.
+ */
+function pickStart(key) {
+  if (state !== 'title' || !chooseStart(save, key)) return null;
+  storeSave(save);
+  startId = save.startNext;
+  xxlStart(true);
+  applyCosmetics();
+  return { nav: xxlNav, home: startId };
+}
+
 function toTitle() {
   state = 'title';
   stateT = 0;
@@ -591,7 +606,8 @@ function toTitle() {
   ui.show(false);
   speech.stopAll();
   game.startTitle();
-  startId = nextStart(save.start);
+  startId = upcomingStart(save);
+  storeSave(save);
   xxlStart(true);
   applyCosmetics();
   menus.hide();
@@ -622,9 +638,8 @@ function startRun() {
   elsewhere = false;
   runSince = Date.now();
   save.streamNote = null;
-  // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause im nächsten)
-  startId = nextStart(save.start);
-  save.start = startId;
+  // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause in einem neu gezogenen)
+  startId = useStart(save, upcomingStart(save));
   storeSave(save);
   // der erste Zwischenstand gleich nach dem Losfahren: Ein anderer Tab mit offenem Stream erfährt so bald davon
   interimT = 1;

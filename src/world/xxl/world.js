@@ -134,13 +134,13 @@ export class XxlWorld {
   }
 
   /** Neue Fahrt ab dem Ort des Knotens start (Standard: Erlensee). */
-  reset(start) {
+  reset(start, place) {
     for (const p of this.pieces.values()) this.dropPiece(p);
     this.pieces.clear();
     this.towns.reset();
     this.bridges.reset();
     this.bands.reset();
-    this.trip = new Trip({ start });
+    this.trip = new Trip({ start, place });
     this.s = this.trip.s;
     this.arrival.reset();
     this.version = -1;

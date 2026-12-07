@@ -6,7 +6,7 @@ import { autoTarget, autoDrive, AUTO } from '../world/xxl/world.js';
 import { chargeOf } from '../world/xxl/charge.js';
 import { NavModel } from '../map/navroute.js';
 import { skyline } from '../map/skyline.js';
-import { startNode } from '../game/starts.js';
+import { startNode, startPlace } from '../game/starts.js';
 import { chargeRun, chargePlug } from '../scenes/start.js';
 import { stopRun } from '../scenes/stop.js';
 import { tvStop } from '../scenes/tv.js';
@@ -27,7 +27,7 @@ export const xxlScreenRoad = { lanes: null, extraLane: null, autobahn: true };
 export function xxlStart(title) {
   const { xxl, traffic, game } = m;
   const p = game.player;
-  xxl.reset(startNode(m.startId));
+  xxl.reset(startNode(m.startId), startPlace(m.startId));
   // am Navi-Ziel bleibt der Wagen am Brunnen stehen, bis das Spiel ihn weiterfahren lässt (BrunnenTV)
   xxl.arrival.hold = !title;
   m.courseTrip = xxl.trip;
