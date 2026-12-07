@@ -19,7 +19,12 @@ import { dirname, join } from 'node:path';
 import { nodes, edges, roads, distKm, deTo } from '../../src/map/graph.js';
 import { placeParks, parkCandidate } from '../../src/map/parks.js';
 import { ladenetz, onRoad, LADENETZ } from '../../src/map/ladenetz.js';
-import { STARTS } from '../../src/game/starts.js';
+// Die zwölf Startorte, als die Parks gesetzt wurden (27.11.2026; seit 07.12. kann jeder Ort Startort sein, game/starts.js):
+// An ihren Ausfahrten setzte das Werkzeug keinen Park dazu. Die Liste bleibt, damit ein neuer Lauf dieselben Parks findet.
+const STARTS = [
+  'Erlensee', 'Gelnhausen', 'AS Bad Vilbel', 'Idstein', 'Bad Orb', 'Langen', 'Friedrichsdorf', 'Bensheim',
+  'Schlüchtern', 'Bingen am Rhein', 'Wetzlar', 'Pfungstadt',
+];
 
 /** So weit (km Luftlinie) um die schlimmste Stelle werden Ausfahrten probiert; höchstens so viele Parks kommen dazu. */
 const SUCHE = { km: 120, max: 80 };
@@ -29,7 +34,7 @@ const NETZ = join(here, 'netz.json');
 
 /**
  * Darf an dieser Ausfahrt ein zusätzlicher Park liegen? Wie jeder Park (parks.js parkCandidate), dazu nicht an einem
- * Startort (game/starts.js: dort beginnt der Stream im Ort), nicht an einem Terminal (Fähre, Autozug, Luftfracht) und
+ * der zwölf alten Startorte (STARTS oben), nicht an einem Terminal (Fähre, Autozug, Luftfracht) und
  * zuerst (streng) nur, wo eine einzige Autobahn durchläuft: Wo zwei sich treffen, wechselt die Route dort oft die
  * Autobahn, und jedes Abfahren ohne Plan führte sonst in den Park statt in den Ort. Erst wo das nicht reicht, auch dort.
  */

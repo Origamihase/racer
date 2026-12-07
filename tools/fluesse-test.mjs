@@ -426,7 +426,7 @@ for (const key of ['Bremen', 'Bremerhaven', 'Kiel']) {
   const { checkSection } = await import('./bruecken-check.mjs');
   const { closeScene, RIVER_SCENE } = await import('../src/map/roadahead.js');
   const { PLACE_BY_INDEX, kmPerUnit } = await import('../src/map/mapview.js');
-  const { STARTS, startPlace } = await import('../src/game/starts.js');
+  const { startKey } = await import('../src/game/starts.js');
   /** Liegt (x, y) im Vieleck P = [x, y, …]? */
   const inside = (P, x, y) => {
     let c = false;
@@ -554,7 +554,13 @@ for (const key of ['Bremen', 'Bremerhaven', 'Kiel']) {
     ok(!!cc && checkSection(sec, cc.pieces).length === 0, `${key}: über Wasser führt die Ortsdurchfahrt der Karte nur auf ihrer Brücke (${cc ? checkSection(sec, cc.pieces).join('; ') : ''})`);
     ok(nav.rivers.some((m) => m.name === rv.name), `${key}: das Navi schreibt den Namen des Flusses an seine Brücke`);
   }
-  ok(!STARTS.some((id) => riverOnMap(startPlace(id))), 'kein Startort hat einen Fluss (die Startszene baut keinen, die Karte zeigte dort sonst einen)');
+  // Startorte sind seit 07.12.2026 auch Frankfurt, Köln und Hamburg: Die Startszene baut den Fluss nicht, ihr Navi
+  // führt den Weg aus dem Ort deshalb nicht über ihn (riverOfSec ohne Start; startorte-test prüft den Weg der Karte)
+  for (const { p } of towns) {
+    if (!startKey(p.key)) continue;
+    const t = new Trip({ start: p.node, place: G.places.indexOf(p) });
+    ok(t.section.start && !riverOfSec(t.section, G.places), `${p.key}: die Startszene hätte einen Fluss`);
+  }
 
   // --- 7. Das Auto ist auf der Karte genau dort über Wasser, wo die Welt Wasser hat -----------------------------------
   // Fahrten in jeden Flussort von allen Seiten (jede Straße an seinem Knoten, mindestens vier Richtungen) und wieder

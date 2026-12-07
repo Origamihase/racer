@@ -16,7 +16,7 @@ import { FONT, drawCar, drawFlag, drawHeart, drawRiverName, drawKaugummi } from 
 import { hatAutomat, ECHT } from '../world/xxl/kaugummi.js';
 import { fmtNum } from '../util.js';
 import { fmtKm, fmtOdo, waterAlong, waterLabelOk } from '../map/navroute.js';
-import { startNode, startName } from '../game/starts.js';
+import { startNode, startName, startKey, besucht } from '../game/starts.js';
 
 const MIN_SCALE = 2.6; // ganze Welt
 const MAX_SCALE = 9000; // Straßen in den Orten
@@ -136,6 +136,9 @@ export class MapScreen {
     this.nav = d.nav || null;
     // Startort des Streams (game/starts.js, Kennung des Knotens): ohne laufende Fahrt misst die Ortskarte von dort
     this.start = d.home || HOME;
+    // aus dem Titel geöffnet: Ein Ort der Karte kann der Startort des nächsten Streams werden (main.js pickStart liefert
+    // das neue Navi des Titels, in dem der Wagen jetzt dort im Ladepark steht, oder null)
+    this.pick = d.pick || null;
     this.dist = null; // Straßenkilometer ab hier: beim nächsten Antippen neu
     // kein Schwung, kein Flug und kein halber Doppeltipp vom letzten Öffnen
     this.vel = [0, 0];
@@ -461,6 +464,25 @@ export class MapScreen {
     for (const b of badgesAt(i)) row(b.icon, b.text);
     // Kaugummiautomat an der Ortsdurchfahrt (world/xxl/kaugummi.js)
     if (hatAutomat(p)) row('🍬', 'Kaugummiautomat an der Durchfahrt' + (ECHT[p.key] ? ', echt seit ' + ECHT[p.key].datum : ''));
+    // Startort des nächsten Streams (game/starts.js): nur aus dem Titel heraus wählbar
+    if (this.pick) {
+      if (startKey(this.start) === p.key) row('📍', 'Hier startet der nächste Stream', 'mc-start');
+      else if (!startKey(p.key)) row('📍', 'Kein Startort: Von hier führen keine Straßen zu genug anderen Orten');
+      else if (!besucht(this.save.visits, p.key)) row('📍', 'Startort, sobald ein Stream hier angekommen ist');
+      else {
+        const b = el('button', 'btn mc-pick', card, '📍 Nächsten Stream hier starten');
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          const r = this.pick(p.key);
+          if (!r) return;
+          this.nav = r.nav || null;
+          this.start = r.home;
+          this.dist = null;
+          this.need = true;
+          this.select(i);
+        });
+      }
+    }
     // Ort nicht unter der Karte verstecken
     requestAnimationFrame(() => {
       const r = card.getBoundingClientRect();
