@@ -4,6 +4,9 @@
 // Bananensaft Boost (der Eigentümer, 07.12.2026: sein eigenes Lied über Adam und SkylineTV LIVE, „Nachdem das MP3 fertig
 // abgespielt wurde, soll sich der Radio auch ausschalten“) ist kein Webradio, sondern ein Lied aus docs/audio/: Es läuft
 // jedes Mal von vorn, im Hintergrund hält es an und spielt danach weiter, und am Ende schaltet sich das Radio aus.
+// Im Stream sagt das Sprachstudio es zuerst an, und erst danach beginnt das Lied (der Eigentümer, 07.12.2026: „Mach bitte
+// zuerst die Ansage für den Song und spiele erst danach den Song ab“): Das Radio wartet (cue, Status 'ansage'), bis das
+// Spiel es mit release() freigibt – spätestens nach RADIO.cueMax Sekunden.
 //
 // Die Sender kommen als Webradio aus dem Netz (ein <audio>-Element, nicht über Web Audio: so braucht der Strom keine
 // Freigabe für fremde Seiten). Klappt eine Adresse nicht, versucht es die nächste; klappt keine, zeigt das Radio
@@ -41,6 +44,8 @@ export const RADIO = {
   duck: 0.3,
   fade: 0.25,
   wait: 12,
+  // so lange wartet ein Lied höchstens auf seine Ansage (falls die Freigabe ausbleibt)
+  cueMax: 20,
 };
 
 export class Radio {
@@ -50,7 +55,8 @@ export class Radio {
     this.el = null;
     this.index = -1; // -1: aus, sonst RADIO.stations[index]
     this.url = 0; // welche Adresse des Senders gerade versucht wird
-    this.status = 'aus'; // 'aus' | 'sucht' | 'an' | 'kein Empfang'
+    this.status = 'aus'; // 'aus' | 'ansage' (ein Lied wartet auf seine Ansage) | 'sucht' | 'an' | 'kein Empfang'
+    this.playing = null; // das Versprechen des letzten play() (cue hält danach an)
     this.level = 0; // aktuelle Lautstärke (blendet weich)
     this.since = 0; // Sekunden seit dem Umschalten (für RADIO.wait)
     this.onChange = null; // (radio) => void: Sender oder Empfang hat sich geändert
@@ -68,17 +74,24 @@ export class Radio {
   get label() {
     const S = this.station;
     if (!S) return null;
-    return this.status === 'kein Empfang' ? S.name + ' · kein Empfang' : this.status === 'sucht' ? S.name + ' · sucht …' : S.name;
+    return this.status === 'kein Empfang' ? S.name + ' · kein Empfang' : this.status === 'sucht' ? S.name + ' · sucht …' : this.status === 'ansage' ? S.name + ' · gleich …' : S.name;
   }
 
-  /** Weiterschalten: aus → erster Sender → zweiter → … → aus. Muss aus einer Nutzer-Geste kommen (Autoplay). */
-  cycle() {
-    this.tune(this.index + 1 < RADIO.stations.length ? this.index + 1 : -1);
+  /**
+   * Weiterschalten: aus → erster Sender → zweiter → … → aus. Muss aus einer Nutzer-Geste kommen (Autoplay). cue: ein Lied
+   * wartet auf seine Ansage (tune).
+   */
+  cycle({ cue = false } = {}) {
+    this.tune(this.index + 1 < RADIO.stations.length ? this.index + 1 : -1, { cue });
     return this.station;
   }
 
-  /** Einen Sender wählen (-1: aus). */
-  tune(index) {
+  /**
+   * Einen Sender wählen (-1: aus). cue: Ist es ein Lied, beginnt es erst mit release() (die Ansage läuft vorher); das
+   * Abspielgerät wird trotzdem jetzt, in der Nutzer-Geste, einmal gestartet und gleich angehalten – so darf es später
+   * ohne Geste spielen (Autoplay, vor allem auf dem iPhone).
+   */
+  tune(index, { cue = false } = {}) {
     this.index = index;
     this.ended = false;
     this.url = 0;
@@ -86,7 +99,43 @@ export class Radio {
     if (index < 0) {
       this.stop();
       this.status = 'aus';
-    } else this.play();
+    } else {
+      this.play();
+      if (cue && this.station.song) this.cue();
+    }
+    this.onChange?.(this);
+  }
+
+  /** Das Lied wartet auf seine Ansage: angehalten am Anfang, stumm. */
+  cue() {
+    this.status = 'ansage';
+    const el = this.el;
+    const n = this.attempt;
+    el.muted = true;
+    const hold = () => {
+      if (this.status !== 'ansage' || n !== this.attempt) return;
+      el.pause?.();
+      try {
+        el.currentTime = 0;
+      } catch {}
+    };
+    hold();
+    const p = this.playing;
+    if (p && p.then) p.then(hold, () => {});
+  }
+
+  /** Die Ansage ist vorbei (oder entfällt): Das wartende Lied beginnt jetzt, von vorn. */
+  release() {
+    if (this.status !== 'ansage' || !this.el) return;
+    this.el.muted = false;
+    this.status = 'sucht';
+    this.since = 0;
+    try {
+      this.el.currentTime = 0;
+    } catch {}
+    const n = this.attempt;
+    const p = this.el.play?.();
+    if (p && p.catch) p.catch(() => this.failed(n));
     this.onChange?.(this);
   }
 
@@ -94,7 +143,7 @@ export class Radio {
   hold(on) {
     if (this.index < 0 || !this.el) return;
     if (on) this.el.pause?.();
-    else if (this.status === 'kein Empfang') return;
+    else if (this.status === 'kein Empfang' || this.status === 'ansage') return;
     // ein Lied spielt dort weiter, wo es angehalten hat; ein Live-Strom steigt neu ein
     else if (this.station.song && this.el.src) {
       const p = this.el.play?.();
@@ -125,24 +174,25 @@ export class Radio {
         this.onChange?.(this);
       });
       this.el.addEventListener?.('playing', () => {
-        if (this.status !== 'an' && this.index >= 0) {
+        if (this.status !== 'an' && this.status !== 'ansage' && this.index >= 0) {
           this.status = 'an';
           this.onChange?.(this);
         }
       });
     }
     this.status = 'sucht';
+    this.el.muted = false;
     this.el.volume = this.level = 0;
     this.el.src = S.urls[this.url];
     const n = ++this.attempt;
-    const p = this.el.play?.();
+    const p = (this.playing = this.el.play?.());
     if (p && p.catch) p.catch(() => this.failed(n));
   }
 
   /** Diese Adresse geht nicht: die nächste, sonst „kein Empfang“. */
   failed(n = this.attempt) {
     const S = this.station;
-    if (!S || this.status === 'kein Empfang' || n !== this.attempt || this.failedAt === n) return;
+    if (!S || this.status === 'kein Empfang' || this.status === 'ansage' || n !== this.attempt || this.failedAt === n) return;
     this.failedAt = n;
     if (this.url + 1 < S.urls.length) {
       this.url++;
@@ -171,6 +221,10 @@ export class Radio {
   update(dt, { sound = true, duck = false, gain = 1 } = {}) {
     if (this.index < 0 || !this.el) return;
     this.since += dt;
+    if (this.status === 'ansage') {
+      if (this.since > RADIO.cueMax) this.release();
+      return;
+    }
     if (this.status === 'sucht' && this.since > RADIO.wait) {
       this.failed();
       return;
