@@ -554,7 +554,7 @@ export const CHAT = {
     '[donnerstag] ENDLICH DONNERSTAG 🎉', '[start] Schon live? Rekordpünktlich ⏰',
     '[studio] Gruß an die ruhige Stimme im Ohr 🎧', '[studio] Wer hat heute Dienst am Mikro? 🎙️',
     '[weit] Fünf Minuten noch, sagt Meister Pünktlich 😂', '[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲',
-    '[nah] Ich wette, ?CF steht schon am Ziel', '[laden] Der Strom kommt in die Streamkosten-Tabelle 🤓',
+    '[nah] Ich wette, Zehäffchen steht schon am Ziel', '[laden] Der Strom kommt in die Streamkosten-Tabelle 🤓',
     '[laden] Ich hab dir einen Bananensaft bestellt 🍌', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅',
     '[durchsage] Bitte lies meine auch vor, ist ganz brav', '[durchsage] DIE BOX SOLL LAUTER 🔊',
     '[ort] Drehgenehmigung dabei? 📝', '[ort] Diesmal die richtige Bude? 🌭', '[ort] Magnet kaufen nicht vergessen! 🧲',
@@ -1615,7 +1615,7 @@ export const CREW_LINES = {
 export const ABSPANN_CREW = [
   ['Fahrer', 'Mini Adam'],
   ['Kamera', 'stationär'],
-  ['Sprachstudio', '?CF und IceBonbon'],
+  ['Sprachstudio', 'Zehäffchen und IceBonbon'],
   ['Scheibenwischer', 'Auto-Wischer (Beta)'],
   ['Navigation', 'ferngesteuert vom Chat'],
 ];
