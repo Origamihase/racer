@@ -314,6 +314,11 @@ export const AKTIONEN = [
   { id: 'trunk', name: 'Kofferraum öffnen', price: 5 },
   { id: 'hupe', name: 'Einmal hupen', price: 2 },
   { id: 'megafon', name: 'Megafon-Wunsch', price: 4 },
+  // Wololo (Michael, 07.12.2026: „Der Chat soll diesen … Sound triggern können – natürlich gegen Geld“): der Ruf der
+  // Mönche aus Adams Lieblingsspiel. Auf der Gamescom LAN 2024 spielte Adam es live, der Chat spielte per Soundalerts
+  // ständig Sounds dazwischen, und Adam: „ich mache eine kleine Mönchsplage, wir konvertieren das halbe Dorf“
+  // (https://youtu.be/Prc_B7Q2AHw?t=1960, Wissensarchiv youtube/befunde/paket-02.md). Der Clip liegt in docs/audio/.
+  { id: 'wololo', name: 'Wololo', price: 3 },
 ];
 // Was Brüll-William dann durchs Megafon ruft
 export const MEGAFON_WUENSCHE = [
@@ -755,6 +760,9 @@ export const CHAT = {
   rueckwaerts: ['Retourgang! Endlich 🎉', 'Rückwärts?! 😂', 'Moonwalk im Tesla 🕺', 'Einmal zurückspulen bitte ⏪',
     'Hast du was vergessen? 😅', 'Rückfahrkamera an, Chat schaut mit 📹', 'Adam parkt auf der Autobahn ein 🅿️',
     'Rückwärts ist auch eine Richtung 😄'],
+  // nach dem Wololo (Aktion): die Mönchsplage von der Gamescom LAN (siehe AKTIONEN)
+  wololo: ['Wololo! 🧙', 'WOLOLO 🧙🧙🧙', 'Kleine Mönchsplage 😂', 'Wir konvertieren das halbe Dorf!', 'Mini Adam ist jetzt bekehrt 🙏',
+    'Wo sind meine Priester?'],
   trunk: ['Kofferraum auf! 😂', 'Was ist da drin?', 'Bitspende-Eskalation', 'Konfetti im Kofferraum?'],
   brunnen: ['BRUNNENTV!!!', 'Herr Schönnbrun!', 'Brunnen gesichtet! ⛲', 'Neue Folge BrunnenTV!'],
   elsa: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Spirit-Animal gesichtet!', '👑🐟', 'Pssst, heute kein Fischbrötchen vor Elsa 🐟🙈'],
