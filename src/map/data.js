@@ -432,6 +432,7 @@ export const PLACES = [
 ["Zürich","Zürich",47.3667,8.55,"CH",1,415367],
 ["Èze","Èze",43.728,7.3619,"FR",1,2610],
 ["Überlingen","Überlingen",47.7698,9.1714,"DE",1,21507],
+["SkylineTV-LIVE-Stadt","SkylineTV-LIVE-Stadt",53.5437,9.9885,"DE",1,300000],
 ];
 export const NODES = [
 ["Puttgarden","Puttgarden",54.5,11.22,3,"DE",500,[]],
@@ -1021,7 +1022,7 @@ export const NODES = [
 ["Dreieck Heumar","Dreieck Heumar",50.9154,7.0486,2,"DE",0,[]],
 ["Kreuz Köln-Süd","Kreuz Köln-Süd",50.8777,6.935,2,"DE",0,[]],
 ["Kreuz Hamburg-Ost","Kreuz Hamburg-Ost",53.5811,10.195,2,"DE",0,[]],
-["AS Hamburg-Veddel","Hamburg-Veddel",53.5108,10.0417,1,"DE",0,[[162,6.6]]],
+["AS Hamburg-Veddel","Hamburg-Veddel",53.5108,10.0417,1,"DE",0,[[162,6.6],[426,7]]],
 ["Kreuz Hamburg-Nordwest","Kreuz Hamburg-Nordwest",53.6309,9.9152,2,"DE",0,[]],
 ["Bad Homburger Kreuz","Bad Homburger Kreuz",50.2021,8.6304,2,"DE",0,[]],
 ["Nordwestkreuz Frankfurt","Nordwestkreuz Frankfurt",50.1227,8.5781,2,"DE",0,[]],

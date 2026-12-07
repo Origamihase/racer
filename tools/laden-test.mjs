@@ -143,19 +143,24 @@ function drive(trip, metres, onStep, step = 5) {
 {
   const runs = Number(process.argv[2] || 24);
   // Ziele, die über Straßen erreichbar sind (Inseln hinter Fähre und Luftfracht: dort hält der Wagen an der Säule des Ziels)
-  const byRoad = G.places.filter((p) => G.nodes[p.node].edges.some((de) => G.deKind(de) === 'ab' || G.deKind(de) === 'land'));
+  // (ohne die SkylineTV-LIVE-Stadt, den letzten Ort der Karte: Sie verschöbe die Ziehung aller Fahrten, und die
+  // Stichprobe soll dieselbe bleiben; sie bekommt am Ende ihre eigene Fahrt)
+  const byRoad = G.places.filter((p) => p.key !== 'SkylineTV-LIVE-Stadt' && G.nodes[p.node].edges.some((de) => G.deKind(de) === 'ab' || G.deKind(de) === 'land'));
+  const modell = G.places.find((p) => p.key === 'SkylineTV-LIVE-Stadt');
   // wie das Spiel (akku.js planStop): erreicht der Wagen den nächsten am Weg nicht, nennt OMI den nächsten über Straßen
   const fits = (q) => need(q) <= LADENETZ.max;
   let samples = 0;
   let worst = { pct: 0 };
   let km = 0;
-  for (let r = 0; r < runs; r++) {
+  for (let r = 0; r <= runs; r++) {
     const rnd = rng(500 + r);
-    const trip = new Trip({ rng: rnd, start: byRoad[Math.floor(rnd() * byRoad.length)].node });
+    // die letzte Fahrt: von Erlensee in die SkylineTV-LIVE-Stadt und von dort weiter
+    const last = r === runs;
+    const trip = new Trip({ rng: rnd, start: last ? G.places.find((p) => p.key === 'Erlensee').node : byRoad[Math.floor(rnd() * byRoad.length)].node });
     for (let leg = 0; leg < 3; leg++) {
       const d = trip.distances();
       const cand = byRoad.filter((p) => p.i !== trip.home && isFinite(d.toPlace(p.i).cost));
-      trip.setTarget(cand[Math.floor(rnd() * cand.length)].i);
+      trip.setTarget(last && leg === 0 ? modell.i : cand[Math.floor(rnd() * cand.length)].i);
       let arrived = false;
       let next = trip.s;
       drive(trip, 3000000, (t, evs) => {
@@ -181,7 +186,7 @@ function drive(trip, metres, onStep, step = 5) {
     }
     km += trip.km;
   }
-  console.log(`${runs} Fahrten, ${km.toFixed(0)} Reisekilometer, ${samples} Proben: der nächste Ladeplatz höchstens ${worst.pct.toFixed(0)} % entfernt (${worst.name}, Fahrt ${worst.run})`);
+  console.log(`${runs + 1} Fahrten (die letzte in die SkylineTV-LIVE-Stadt), ${km.toFixed(0)} Reisekilometer, ${samples} Proben: der nächste Ladeplatz höchstens ${worst.pct.toFixed(0)} % entfernt (${worst.name}, Fahrt ${worst.run})`);
 }
 
 console.log(fails ? `${fails} FEHLER` : 'alles in Ordnung');

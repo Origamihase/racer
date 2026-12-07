@@ -963,7 +963,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       }
     }
     ok(!wrong.length, 'Ein Name je Ort: ' + wrong.slice(0, 12).join(' | '));
-    ok(e.places === 426 && e.card >= 420 && e.noRoute <= 3 && e.split > 20 && e.cardGoal >= 330 && e.bannerGoal >= 400, 'Ein Name je Ort: zu wenig geprüft ' + JSON.stringify(e));
+    ok(e.places === 427 && e.card >= 420 && e.noRoute <= 3 && e.split > 20 && e.cardGoal >= 330 && e.bannerGoal >= 400, 'Ein Name je Ort: zu wenig geprüft ' + JSON.stringify(e));
     // die Kurznamen des Stadtbaukastens streichen Zusätze („Frankfurt (Oder)“ → „Frankfurt“): Navi, Karte, Schilder
     // und Orte der Welt rufen sie nicht
     const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');

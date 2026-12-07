@@ -49,6 +49,16 @@ export const MEME_CHAT = [
   '[bonn] Die KiBa-Schuld von 2017 ist immer noch offen!',
   // Dortmund: scharfe Currywurst, danach die Pappe ablecken, der Eimer Wasser (Dresden 2017, Berlin)
   '[dortmund] Nach der scharfen Wurst die Pappe ablecken! Der Eimer Wasser steht bereit 🌶️🪣',
+  // SkylineTV-LIVE-Stadt (Adams erträumte Modellbahnstadt, Hamburg 29.03.2018 im Miniatur Wunderland, 4:38:55: „ganz
+  // vielen Brunnen, Papphaufen, Straßen, die sind dann benannt nach den einzelnen Zuschauern … ungefähr 600 verschiedene
+  // Straßen und dann muss halt jedes Jahr angebaut werden“). Im selben Stream ruft der Chat „Brunnen, Papphaufen“
+  // (0:42:28), gestohlene Figuren heißen dort „entführt“ (Adam, 4:49:32: „Ich mag das Vokabular“); „Komm her, du Haufen,
+  // ich liebe Haufen!“ ruft Adam in Konstanz am 18.05.2017 (Highlights 26:22)
+  '[modellstadt] Brunnen, Papphaufen! ⛲📦',
+  '[modellstadt] Komm her, du Haufen, ich liebe Haufen! 📦',
+  '[modellstadt] Ungefähr 600 Straßen, und jedes Jahr wird angebaut 🏗️',
+  '[modellstadt] Gibt es hier auch eine Straße mit meinem Namen? 🪧',
+  '[modellstadt] Hier wird keine Figur gestohlen. Die wird entführt 😄',
   // Köln: mit dem Zug ins Studiopublikum von TV Total (Podcast)
   '[koeln] Hier saß Adam früher im Studiopublikum von TV Total 📺',
   '[koeln] Mit dem Zug zur Studioaufzeichnung, das waren Zeiten 🚆',

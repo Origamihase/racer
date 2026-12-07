@@ -14,6 +14,7 @@ import {
 import { places, routeFrom, stateOfNode } from '../map/graph.js';
 import { FONT, drawCar, drawFlag, drawHeart, drawRiverName, drawKaugummi } from '../map/symbols.js';
 import { hatAutomat, ECHT } from '../world/xxl/kaugummi.js';
+import { isModellstadt } from '../world/kit/ortsprofil.js';
 import { fmtNum } from '../util.js';
 import { fmtKm, fmtOdo, waterAlong, waterLabelOk } from '../map/navroute.js';
 import { startNode, startName } from '../game/starts.js';
@@ -100,7 +101,7 @@ export function visitSummary(visits = {}) {
   return { idx, countries: cc.size };
 }
 
-/** „3 von 426 Orten“: die besuchten Orte, wie die große Karte und der Titel der Reise sie zählen. */
+/** „3 von 427 Orten“: die besuchten Orte, wie die große Karte und der Titel der Reise sie zählen. */
 export function visitLine(visits) {
   return `${fmtNum(visitSummary(visits).idx.length)} von ${fmtNum(places.length)} Orten`;
 }
@@ -448,7 +449,8 @@ export class MapScreen {
     close.addEventListener('click', () => this.select(-1));
     const n = (this.save.visits || {})[p.key] || 0;
     el('div', 'mc-name', card, p.name);
-    el('div', 'mc-sub', card, countryName(p.cc) + (p.pop > 0 ? ' · ' + fmtNum(p.pop) + ' Einwohner' : ''));
+    // die SkylineTV-LIVE-Stadt hat keine Einwohnerzahl (ihre steht nur für die Größe des Orts): Adams Zahl der Straßen
+    el('div', 'mc-sub', card, isModellstadt(p) ? 'Adams Modellbahnstadt · ungefähr 600 Straßen' : countryName(p.cc) + (p.pop > 0 ? ' · ' + fmtNum(p.pop) + ' Einwohner' : ''));
     const row = (icon, text, cls = '') => {
       const r = el('div', 'mc-row ' + cls, card);
       el('span', 'mc-icon', r, icon);

@@ -285,4 +285,7 @@ export const STECKBRIEFE = {
   Zilshausen: { l: 'RP', s: 'schiefer', f: 'weiss grau', d: 'schiefer', b: 'linde', la: 'alt', p: 'basalt', t: 'Hunsrückdorf über dem Baybachtal, Schiefer' },
   'Zinnwald-Georgenfeld': { l: 'SN', s: 'schiefer default', f: 'holz grau', d: 'schiefer', b: 'birke', la: 'alt', p: 'kopf', t: 'Bergbaudorf im Osterzgebirge an der tschechischen Grenze' },
   'Überlingen': { l: 'BW', s: 'alpine fachwerk', f: 'weiss pastell', d: 'biber', b: 'platane', la: 'alt', p: 'kopf', t: 'Münsterstadt am Bodensee mit Seepromenade' },
+  // Kein Ort aus Wikipedia: Adams erträumte Modellbahnstadt (Hamburg-Stream 29.03.2018, 4:38:55; ortsprofil.js
+  // MODELLSTADT). Bunt wie eine Modellbahnanlage, Stadtfarben Schwarz und Weiß wie das LIVE-Shirt.
+  'SkylineTV-LIVE-Stadt': { l: 'HH', s: 'fachwerk default gruenderzeit', f: 'bunt pastell', d: 'ziegel hell', b: 'kugel', la: 'alt', p: 'platten', fa: 'schwarz weiss', x: 'keinetram blumen', t: 'Adams erträumte Modellbahnstadt: ganz viele Brunnen, Papphaufen und Straßen, benannt nach den Zuschauern' },
 };

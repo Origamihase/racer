@@ -1,6 +1,6 @@
 # Die Karte von „Navi ferngesteuert XXL“
 
-`netz.json` ist die Quelle der Spielkarte: 426 Orte aus dem SkylineTV-LIVE-Wiki, 892 Knoten (Ausfahrten, Kreuze,
+`netz.json` ist die Quelle der Spielkarte: 426 Orte aus dem SkylineTV-LIVE-Wiki und die erträumte SkylineTV-LIVE-Stadt, 892 Knoten (Ausfahrten, Kreuze,
 Endpunkte, 236 Rasthöfe), 256 Straßen und 1096 Etappen mit zusammen rund 65.900 km Autobahnen und Landstraßen von Lappland bis
 Malta, in den USA und Japan, dazu Fähren, Autozüge und Luftfracht ab Frankfurt.
 
@@ -32,6 +32,12 @@ Das Netz (Orte, Straßen, Reihenfolge der Knoten) stammt aus dem Wiki und ist vo
 3. `build_net.py`, `build_graph.py`: Koordinaten auflösen, alle Wiki-Orte an die nächste Straße hängen
    (Anschlussstelle mit Zubringer), Knoten und Etappen bilden.
 4. `enrich.py`, `pack.py`: Einwohnerzahlen ergänzen und alles in `netz.json` schreiben.
+
+Von Hand dazu kam am 07.12.2026 die **SkylineTV-LIVE-Stadt**, Adams erträumte Modellbahnstadt aus dem Hamburg-Stream
+vom 29.03.2018 (Miniatur Wunderland, 4:38:55). Sie steht als letzter Ort in `netz.json` (so behalten alle anderen
+ihre Nummer), liegt in der Speicherstadt beim Miniatur Wunderland und hängt an der Anschlussstelle Hamburg-Veddel
+hinter Hamburg (7,0 km statt 6,6 km): Wer dort ohne Ziel abfährt, fährt weiter nach Hamburg. Ihre Einwohnerzahl gibt
+nur die Größe des Orts an (Großstadt, 1,2 km Ortsdurchfahrt) und wird nirgends angezeigt.
 
 Koordinaten und Einwohnerzahlen stammen aus dem Ortsverzeichnis von [GeoNames](https://www.geonames.org/)
 (Lizenz CC BY 4.0).

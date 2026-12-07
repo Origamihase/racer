@@ -118,6 +118,29 @@ function drawTownSign(ctx, W, H, { name, sub, next, exit }) {
   }
 }
 
+/** Straßennamensschild: weiß, schwarzer Rand innen, schwarze Schrift (SkylineTV-LIVE-Stadt, layout.js). */
+function drawStreetSign(ctx, W, H, { name }) {
+  ctx.fillStyle = '#f8f7f2';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#1f1f1d';
+  ctx.lineWidth = H * 0.05;
+  roundRect(ctx, H * 0.09, H * 0.09, W - H * 0.18, H * 0.82, H * 0.07);
+  ctx.stroke();
+  fitText(ctx, name, W / 2, H / 2, W - H * 0.5, H * 0.62, '#1f1f1d');
+}
+/** Messingtafel am Sockel einer entführten Figur: eingravierte dunkle Schrift. */
+function drawPlaque(ctx, W, H, { name }) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#e9c873');
+  g.addColorStop(1, '#b88a3a');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#7a5a24';
+  ctx.lineWidth = H * 0.06;
+  ctx.strokeRect(H * 0.08, H * 0.08, W - H * 0.16, H * 0.84);
+  fitText(ctx, name, W / 2, H / 2, W - H * 0.45, H * 0.6, '#3b2a10');
+}
+
 /** Wegweiser: blau (Autobahn) oder gelb (Landstraße); Zeilen mit Zielen, Pfeil links oder rechts. */
 function drawDirSign(ctx, W, H, { lines, dir, blue }) {
   const bg = blue ? '#1f5fae' : '#ffd23f';
@@ -675,6 +698,34 @@ prop('bin', 'small', (b) => {
   F.lathe(0, 0.45, 0.06, [[0.2, 0], [0.24, 0.05], [0.25, 0.5], [0.27, 0.53], [0.27, 0.58], [0.2, 0.6], [0.08, 0.62]], 0x3f7d55, { seg: near ? 14 : 8, bottom: true, ks: [0.75, 0.85, 1, 1, 1.05, 1, 0.9] });
   if (near) F.lathe(0, 0.97, 0.06, [[0.1, 0], [0.1, 0.03]], CITY.ink, { seg: 10, top: true });
   return { w: 0.6, d: 0.6, h: 1.1 };
+});
+// Papphaufen (SkylineTV-LIVE-Stadt, modellstadt.js): ein flacher Haufen leerer Kartons, wie Adam sie anspringt – ein
+// großer offener, zwei kleinere darauf und daneben, ein platt gedrückter angelehnt, Klebeband über den Deckeln. Niedrig
+// (unter 0,95 m), so verdeckt er keinen Brunnen; die Schauseite (+z) liegt zur Straße
+const KARTON = [0xc69c64, 0xb88d57, 0xd2ab72, 0xa98150];
+const TAPE = 0xe6d7b4;
+function karton(b, x, z, w, h, d, ry, col, o = {}) {
+  const { F } = b;
+  b.at(x, o.y ?? 0, z, ry, () => {
+    F.box(0, 0, 0, w, h, d, col, { g: [0.86, 1.03] });
+    if (b.lod > 0) return;
+    // Klebeband über den Deckel und die Kante herunter
+    F.box(0, h, 0, 0.07, 0.006, d + 0.006, TAPE);
+    if (o.open) {
+      // aufgeklappte Laschen vorn und hinten
+      for (const s of [-1, 1]) b.xf([0, h, (s * d) / 2], [s * 1.1, 0, 0], 1, () => F.box(0, 0, (s * d) / 4, w * 0.98, 0.008, d / 2, mix(col, 0xffffff, 0.08)));
+    }
+  });
+}
+prop('papphaufen', 'small', (b) => {
+  karton(b, -0.42, -0.05, 0.78, 0.5, 0.62, 0.12, KARTON[0], { open: true });
+  karton(b, 0.38, 0.1, 0.62, 0.42, 0.5, -0.25, KARTON[1]);
+  karton(b, -0.3, -0.08, 0.5, 0.34, 0.42, 0.45, KARTON[2], { y: 0.5 });
+  karton(b, 0.42, 0.02, 0.4, 0.3, 0.36, 0.1, KARTON[3], { y: 0.42 });
+  karton(b, 0.82, -0.3, 0.36, 0.28, 0.34, 0.7, KARTON[2]);
+  // platt gedrückter Karton, schräg angelehnt
+  b.xf([-0.05, 0, -0.42], [-0.32, 0.1, 0], 1, () => b.F.box(0, 0, 0, 1.05, 0.72, 0.02, KARTON[3], { g: [0.86, 1.02] }));
+  return { w: 2.0, d: 1.25, h: 0.9 };
 });
 prop('postBox', 'small', (b) => {
   const { F, G } = b;
@@ -1471,6 +1522,46 @@ unique('townExit', 'sign', { w: 2.0, d: 0.2, h: 2.25 }, (kit, o = {}) => {
   g.userData.info = { w: 2.0, d: 0.2, h: 2.2, text: t.name };
   return g;
 });
+// SkylineTV-LIVE-Stadt (modellstadt.js): Straßenschild an jeder Querstraße, beidseitig beschriftet, die Tafel quer zur
+// Straße (schaut nach +z, dem Wagen entgegen), oben an einem schlanken Pfosten
+const STREET_SIGN = { w: 1.5, h: 0.34, y: 2.75 };
+unique('streetSign', 'sign', { w: 1.6, d: 0.12, h: 3.0 }, (kit, o = {}) => {
+  const S = STREET_SIGN;
+  const b = new Bau();
+  // der Pfosten endet unter dem Rahmen (durch die Tafel hindurch stünde er vor dem Namen)
+  post(b, 0, 0, S.y - S.h / 2 - 0.02, 0.035, POLE);
+  // Rahmen aus Blech um die Tafel, damit sie von der Seite eine Kante hat
+  b.F.box(0, S.y - S.h / 2 - 0.02, 0, S.w + 0.04, S.h + 0.04, 0.04, mix(PAL.steel, 0xffffff, 0.3));
+  const g = compose(kit.core, [{ g: b.done({}) }]);
+  const t = { name: o.name ?? 'BrunnenBine-Allee' };
+  panel(kit, g, 'strasse:' + keyOf(t), S.w, S.h, 512, (c, w, h) => drawStreetSign(c, w, h, t), 0, S.y, 0.021);
+  const back = panel(kit, g, 'strasse:' + keyOf(t), S.w, S.h, 512, (c, w, h) => drawStreetSign(c, w, h, t), 0, S.y, -0.021);
+  back.rotation.y = Math.PI;
+  g.userData.info = { w: 1.6, d: 0.12, h: S.y + S.h / 2 + 0.06, text: t.name };
+  return g;
+});
+// … und der leere Sockel einer „entführten“ Figur (wie im Miniatur Wunderland): Steinsockel, oben nur noch die beiden
+// Schuhe aus Bronze, vorn eine Messingtafel. Niedrig (unter 0,95 m), so verdeckt er keinen Brunnen
+unique('figurEntfuehrt', 'small', { w: 0.62, d: 0.62, h: 0.9 }, (kit, o = {}) => {
+  const b = new Bau();
+  const { F } = b;
+  const stone = 0xd8cfc0;
+  const bronze = 0x7d6236;
+  F.box(0, 0, 0, 0.62, 0.1, 0.62, mix(stone, 0x000000, 0.12));
+  F.box(0, 0.1, 0, 0.5, 0.62, 0.5, stone, { g: [0.9, 1.02] });
+  F.box(0, 0.72, 0, 0.58, 0.05, 0.58, mix(stone, 0xffffff, 0.15));
+  // die Füße: zwei Schuhe und die abgebrochenen Knöchel
+  for (const s of [-1, 1]) {
+    F.rbox(s * 0.07, 0.77, 0.03, 0.08, 0.06, 0.17, 0.03, bronze, { seg: 2 });
+    F.cyl(s * 0.07, 0.83, -0.01, 0.028, 0.032, 0.05, bronze, { seg: 8 });
+  }
+  const g = compose(kit.core, [{ g: b.done({}) }]);
+  const t = { name: o.name ?? 'Entführt' };
+  panel(kit, g, 'tafel:' + keyOf(t), 0.42, 0.15, 256, (c, w, h) => drawPlaque(c, w, h, t), 0, 0.46, 0.252);
+  g.userData.info = { w: 0.62, d: 0.62, h: 0.9, text: t.name };
+  return g;
+});
+
 /** Rückseite einer Texttafel: helles Blech mit Kante, damit von hinten nichts offen wirkt. */
 function backPanel(kit, g, W, H, x, y, z) {
   const b = new Bau();

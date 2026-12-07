@@ -425,7 +425,8 @@
 "Zinnwald-Georgenfeld": {"name": "Zinnwald-Georgenfeld", "lat": 50.73, "lon": 13.77, "cc": "DE", "n": 1, "pop": 400},
 "Zürich": {"name": "Zürich", "lat": 47.3667, "lon": 8.55, "cc": "CH", "n": 1, "pop": 415367},
 "Èze": {"name": "Èze", "lat": 43.728, "lon": 7.3619, "cc": "FR", "n": 1, "pop": 2610},
-"Überlingen": {"name": "Überlingen", "lat": 47.7698, "lon": 9.1714, "cc": "DE", "n": 1, "pop": 21507}
+"Überlingen": {"name": "Überlingen", "lat": 47.7698, "lon": 9.1714, "cc": "DE", "n": 1, "pop": 21507},
+"SkylineTV-LIVE-Stadt": {"name": "SkylineTV-LIVE-Stadt", "lat": 53.5437, "lon": 9.9885, "cc": "DE", "n": 1, "pop": 300000}
 },
 "nodes": {
 "Puttgarden": {"name": "Puttgarden", "lat": 54.5, "lon": 11.22, "kind": "via", "cc": "DE", "pop": 500, "places": []},
@@ -1015,7 +1016,7 @@
 "Dreieck Heumar": {"name": "Dreieck Heumar", "lat": 50.9154, "lon": 7.0486, "kind": "kreuz", "cc": "DE", "pop": 0, "places": [], "grob": {"lat": 50.885, "lon": 7.075, "places": []}},
 "Kreuz Köln-Süd": {"name": "Kreuz Köln-Süd", "lat": 50.8777, "lon": 6.935, "kind": "kreuz", "cc": "DE", "pop": 0, "places": [], "grob": {"lat": 50.875, "lon": 6.935, "places": []}},
 "Kreuz Hamburg-Ost": {"name": "Kreuz Hamburg-Ost", "lat": 53.5811, "lon": 10.195, "kind": "kreuz", "cc": "DE", "pop": 0, "places": [], "grob": {"lat": 53.585, "lon": 10.155, "places": []}},
-"AS Hamburg-Veddel": {"name": "Hamburg-Veddel", "lat": 53.5108, "lon": 10.0417, "kind": "as", "cc": "DE", "pop": 0, "places": [["Hamburg", 6.6]], "grob": {"lat": 53.51, "lon": 10.045, "places": [["Hamburg", 6.8]]}},
+"AS Hamburg-Veddel": {"name": "Hamburg-Veddel", "lat": 53.5108, "lon": 10.0417, "kind": "as", "cc": "DE", "pop": 0, "places": [["Hamburg", 6.6], ["SkylineTV-LIVE-Stadt", 7.0]], "grob": {"lat": 53.51, "lon": 10.045, "places": [["Hamburg", 6.8], ["SkylineTV-LIVE-Stadt", 7.2]]}},
 "Kreuz Hamburg-Nordwest": {"name": "Kreuz Hamburg-Nordwest", "lat": 53.6309, "lon": 9.9152, "kind": "kreuz", "cc": "DE", "pop": 0, "places": [], "grob": {"lat": 53.615, "lon": 9.905, "places": []}},
 "Bad Homburger Kreuz": {"name": "Bad Homburger Kreuz", "lat": 50.2021, "lon": 8.6304, "kind": "kreuz", "cc": "DE", "pop": 0, "places": [], "grob": {"lat": 50.2, "lon": 8.635, "places": []}},
 "Nordwestkreuz Frankfurt": {"name": "Nordwestkreuz Frankfurt", "lat": 50.1227, "lon": 8.5781, "kind": "kreuz", "cc": "DE", "pop": 0, "places": [], "grob": {"lat": 50.137, "lon": 8.605, "places": []}},

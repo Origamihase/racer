@@ -9,7 +9,7 @@ import { BOTS, SCHOENNBRUN, GAGS, viewerNameAt, fillTemplate, canBuy } from '../
 import { fmtCent, fmtNum, mulberry32 } from '../util.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
 import { places } from '../map/graph.js';
-import { STREET } from '../world/kit/layout.js';
+import { STREET, isModellstadt } from '../world/kit/layout.js';
 
 /**
  * Die Bezahlschranke (world/xxl/schranke.js): Erst nach first Sekunden Stream, danach frühestens gap Sekunden nach der
@@ -326,10 +326,13 @@ export class StreamGags {
   }
 
   // --- 6. Das Leid mit der Paketsuche --------------------------------------------------------------------------------
-  /** Ein Ort für das Paket: ein echter Ort der Karte (big: eine Großstadt für das Paketzentrum), nie der, in dem er ist. */
+  /**
+   * Ein Ort für das Paket: ein echter Ort der Karte (big: eine Großstadt für das Paketzentrum), nie der, in dem er ist –
+   * und nie die erträumte SkylineTV-LIVE-Stadt (Paketzentren gibt es dort nicht).
+   */
   somewhere(big = false) {
     const here = this.g.world.trip().section;
-    const list = places.filter((p) => (!big || p.pop >= 100000) && p.i !== here.place);
+    const list = places.filter((p) => (!big || p.pop >= 100000) && p.i !== here.place && !isModellstadt(p));
     return list[Math.floor(this.rnd() * list.length)];
   }
 
