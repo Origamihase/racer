@@ -265,24 +265,33 @@ try {
   await klick('.screen-shop:not(.hidden) [data-action="back"]', 'Shop: Zurück');
   await klick('.screen-title [data-action="karte"]', 'Titel: Karte');
   // Orte, die auf der Karte gerade zu sehen sind (pick: welcher Ort unter einem Bildpunkt liegt), gelten als besucht;
-  // dann jeden wie ein Mensch antippen und „Nächsten Stream hier starten“ drücken
+  // dann einen nach dem anderen wie ein Mensch antippen und „Nächsten Stream hier starten“ drücken. Nach einem neuen
+  // Startort zeigt die Karte einen anderen Ausschnitt: die Lage der Orte dann neu suchen.
   const canvas = await (await page.$('.screen-karte:not(.hidden) canvas')).boundingBox();
-  const treffer = await page.evaluate(([w, h]) => {
-    const ms = __MA.menus.mapScreen;
-    const r = ms.canvas ? ms.canvas.getBoundingClientRect() : { left: 0, top: 0 };
-    const gefunden = new Map();
-    for (let y = 20; y < h - 20; y += 12)
-      for (let x = 20; x < w - 20; x += 12) {
-        const i = ms.pick(x, y);
-        if (i >= 0 && !gefunden.has(i)) gefunden.set(i, { i, x, y, key: __MA.orte[i].key, r: [r.left, r.top] });
-      }
-    const liste = [...gefunden.values()];
-    for (const t of liste) __MA.save.visits[t.key] = 1;
-    return liste;
-  }, [canvas.width, canvas.height]);
-  pruefe(treffer.length >= 5, `nur ${treffer.length} Orte auf der Karte zu finden`);
+  const sichtbar = () =>
+    page.evaluate(([w, h]) => {
+      const ms = __MA.menus.mapScreen;
+      const r = ms.canvas.getBoundingClientRect();
+      const gefunden = new Map();
+      for (let y = 20; y < h - 20; y += 12)
+        for (let x = 20; x < w - 20; x += 12) {
+          // nur, wo die Karte oben liegt (nicht unter Überschrift, Knöpfen oder Ortskarte)
+          if (document.elementFromPoint(r.left + x, r.top + y) !== ms.canvas) continue;
+          const i = ms.pick(x, y);
+          if (i >= 0 && !gefunden.has(i)) gefunden.set(i, { i, x, y, key: __MA.orte[i].key });
+        }
+      const liste = [...gefunden.values()];
+      for (const t of liste) __MA.save.visits[t.key] = 1;
+      return liste;
+    }, [canvas.width, canvas.height]);
+  const versucht = new Set();
   let starts = 0;
-  for (const t of treffer.filter((_, j) => j % Math.ceil(treffer.length / 8) === 0)) {
+  let orte = await sichtbar();
+  pruefe(orte.length >= 5, `nur ${orte.length} Orte auf der Karte zu finden`);
+  for (let n = 0; n < 40 && starts < 4; n++) {
+    const t = orte.find((o) => !versucht.has(o.i));
+    if (!t) break;
+    versucht.add(t.i);
     schritt = `Karte: ${t.key} antippen`;
     await page.mouse.click(canvas.x + t.x, canvas.y + t.y);
     klicks++;
@@ -296,8 +305,14 @@ try {
       gedrueckt.add('startort');
       await ruhe(400);
     }
+    // die Ortskarte wieder zu (Esc, wie ein Mensch; ohne offene Ortskarte schlösse Esc die ganze Karte), dann die Orte
+    // neu suchen
+    if (await page.evaluate(() => __MA.menus.mapScreen.sel >= 0)) await page.keyboard.press('Escape');
+    await ruhe();
+    pruefe((await wo()).menu === 'karte', `Karte nach ${t.key} nicht mehr offen`);
+    orte = await sichtbar();
   }
-  pruefe(starts >= 2, `nur ${starts}-mal bot ein angetippter Ort „Nächsten Stream hier starten“`);
+  pruefe(starts >= 3, `nur ${starts}-mal bot einer von ${versucht.size} angetippten Orten „Nächsten Stream hier starten“`);
   await page.evaluate(() => __MA.menus.back());
   await ruhe();
   zeit(`Geld: ${gekauft} Teile gekauft, ${starts}-mal den Startort gewählt`);
