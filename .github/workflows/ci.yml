@@ -10,7 +10,8 @@
 #   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
 #   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“);
 #   danach prüft die Fangboden-Probe (`npm run fangboden`) die Fangböden unter den engen Kurven im Browser.
-# Nur wenn alle drei auf main grün sind, geht genau dieses gebaute docs/ live (Job Pages).
+# - und die Klick-Probe (`npm run klick`, eigener Job) bedient das Spiel wie ein Mensch: jeder Knopf, jedes Menü, die Karte.
+# Nur wenn alle auf main grün sind, geht genau dieses gebaute docs/ live (Job Pages).
 # Dafür muss unter Settings → Pages → Build and deployment die Source auf „GitHub Actions“ stehen.
 name: CI
 
@@ -134,6 +135,40 @@ jobs:
       - name: Dauerfahrt (8 Spielminuten, Hälfte im Regen)
         run: npm run dauerfahrt
 
+  # (Audit 5, Befund 1) das Spiel wie ein Mensch bedienen: jeder Knopf, jedes Menü, die Karte antippen, jede Taste,
+  # Touch im Handyformat. Keine andere Prüfung klickt; so blieb am 07.12.2026 das Antippen der Titelkarte kaputt.
+  klick:
+    name: Klick-Probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Jeden Knopf drücken
+        run: KLICK_BILD=klick-probe.png npm run klick
+
+      - name: Bild, wo es hakte
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: klick-probe
+          path: klick-probe.png
+          if-no-files-found: ignore
+
   welt:
     name: Welt-Probe
     runs-on: ubuntu-latest
@@ -203,7 +238,7 @@ jobs:
 
   pages:
     name: Pages
-    needs: [pruefen, browser, dauerfahrt, welt]
+    needs: [pruefen, browser, dauerfahrt, klick, welt]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
