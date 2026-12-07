@@ -22,6 +22,8 @@ export class Audio {
     this.ctx = null;
     this.enabled = true;
     this.volume = 0.8;
+    // Regler „Effekte“ (Einstellungen): alle Geräusche dieser Klasse, unter dem Gesamtregler volume
+    this.effects = 1;
     this.ready = false;
     // kurz leiser (duckFor): bis duckUntil (Zeit des Audio-Kontexts) tragen Motor, Abrollen und Wind nur duckTo
     this.duckUntil = 0;
@@ -48,7 +50,7 @@ export class Audio {
     const ctx = new AC();
     this.ctx = ctx;
     this.master = ctx.createGain();
-    this.master.gain.value = this.enabled ? this.volume : 0;
+    this.master.gain.value = this.level();
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14;
     comp.ratio.value = 4;
@@ -133,9 +135,14 @@ export class Audio {
     this.rainTick = 0;
   }
 
+  /** Lautstärke aller Geräusche: Gesamtregler mal Effekte-Regler, stumm ohne Geräusche. */
+  level() {
+    return this.enabled ? clamp(this.volume * this.effects, 0, 1) : 0;
+  }
+
   setEnabled(on) {
     this.enabled = on;
-    if (this.master) this.master.gain.setTargetAtTime(on ? this.volume : 0, this.ctx.currentTime, 0.05);
+    if (this.master) this.master.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.05);
   }
 
   /** Laufende Geräusche an den Fahrzustand anpassen. */

@@ -212,7 +212,7 @@ ok(RADIO_ANSAGE.bananensaftEnde.every((t) => /Adam damals: (Das ist stabil\.|Ey,
 {
   ok(cleanSettings({ radioVolume: 2 }).radioVolume === 0.5 && cleanSettings({ radioVolume: 0.2 }).radioVolume === 0.2, 'Radio-Lautstärke im Spielstand');
   const menus = readFileSync(new URL('../src/ui/menus.js', import.meta.url), 'utf8');
-  ok(/radioRow, '📻 Radio'/.test(menus) && /setting\('radioVolume'/.test(menus), 'Regler Radio-Lautstärke fehlt in den Einstellungen');
+  ok(/slider\('radioVolume', '📻 Radio'/.test(menus) && /this\.h\.setting\(key, parseFloat/.test(menus), 'Regler Radio-Lautstärke fehlt in den Einstellungen');
   ok(/gain: settings\.radioVolume \* settings\.volume/.test(mainSource()), 'Regler wirkt nicht aufs Radio');
 }
 
