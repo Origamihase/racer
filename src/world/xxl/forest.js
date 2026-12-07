@@ -82,9 +82,9 @@ function deerGeo() {
     const eye = new THREE.SphereGeometry(0.03, 6, 5);
     parts.push(part(eye, dark, 0.9, 1.65, z * 0.95));
   }
-  const spot = new THREE.SphereGeometry(0.2, 8, 6);
-  spot.scale(1, 0.5, 1.4);
-  parts.push(part(spot, light, 0.02, 0.72, 0));
+  const fleck = new THREE.SphereGeometry(0.2, 8, 6);
+  fleck.scale(1, 0.5, 1.4);
+  parts.push(part(fleck, light, 0.02, 0.72, 0));
   return mergeGeometries(parts);
 }
 function hideGeo() {
@@ -622,8 +622,8 @@ function houseSide(out, rnd, ctx, s0, s1, side) {
       // ein Baum oder Busch im Garten
       if (rnd() < 0.6) {
         const gx = ctx.edge(sc, side) + side * 0.4;
-        const k = 0.55 + rnd() * 0.3;
-        if (!ctx.blocked(gx, s + 1.5, 1)) addProp(out, rnd() < 0.5 ? T.bush : T.decid, gx, s + 1.5, k, k, k, rnd() * 6.3, tint(rnd));
+        const kk = 0.55 + rnd() * 0.3;
+        if (!ctx.blocked(gx, s + 1.5, 1)) addProp(out, rnd() < 0.5 ? T.bush : T.decid, gx, s + 1.5, kk, kk, kk, rnd() * 6.3, tint(rnd));
       }
     }
     s += w + 2.5 + rnd() * 5;

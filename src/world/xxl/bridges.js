@@ -210,13 +210,13 @@ function structure(b, X) {
   }
 
   // Stirn der Flügelwand am Ende der Kappen: schließt unter dem Bankett bis zum Fuß des Damms (zum Wasser hin)
-  for (const zs of [1, -1]) {
+  for (const seite of [1, -1]) {
     for (const [sg, x0, vX] of [[1, X.xR, X.vR], [-1, X.xL, X.vL]]) {
-      const z = zs * L;
+      const z = seite * L;
       const foot = damFoot(b, sg, vX, z);
       if (!foot) continue;
       const yb = terrainAt(b, DofZ(x0, z)) - 0.45;
-      quadTo(F, [x0, -0.04, z], [vX, -0.04, z], [foot[0], foot[1] - 0.3, z], [x0, yb, z], [0, 0, -zs], CONCRETE, { k: 0.9 });
+      quadTo(F, [x0, -0.04, z], [vX, -0.04, z], [foot[0], foot[1] - 0.3, z], [x0, yb, z], [0, 0, -seite], CONCRETE, { k: 0.9 });
     }
   }
 
@@ -290,8 +290,8 @@ function structure(b, X) {
       if (!X.ab) {
         // Schutzplanke vor dem Geländer (an der Autobahn hat Road ihre eigenen)
         const xg = (side > 0 ? X.eR : X.eL) + side * 0.6;
-        const m = Math.max(2, Math.round(len / 4));
-        for (let i = 0; i <= m; i++) F.box(xg + side * 0.12, capH, zA - (len * i) / m, 0.1, 0.62, 0.07, 0x8e9398);
+        const teile = Math.max(2, Math.round(len / 4));
+        for (let i = 0; i <= teile; i++) F.box(xg + side * 0.12, capH, zA - (len * i) / teile, 0.1, 0.62, 0.07, 0x8e9398);
         rail(xg, capH + 0.42, 0.05, 0.3, 0xb9bdc0);
       }
     }

@@ -813,10 +813,10 @@ export function planTown(place, opts = {}) {
     const park = add(c.kind, x0, 0, -c.u, toRoad(1), c.price ? { extras: { price: c.price } } : {});
     // gleich vor dem Park der Pizzaautomat, wie immer defekt (Memes): sein Platz gehört mit zum freien Stück
     // (vor dem Park, nicht dahinter: dahinter kann am Ortsende die Containerbrücke stehen)
-    const span = { side: 1, u0: c.u - info.w / 2 - 3, u1: c.u + info.w / 2 + 1 };
+    const pizzaSpan = { side: 1, u0: c.u - info.w / 2 - 3, u1: c.u + info.w / 2 + 1 };
     add('pizza_automat', x0 + 1.0, 0, -(c.u - info.w / 2 - 1.7), toRoad(1));
-    busy.push(span);
-    keep.push(span);
+    busy.push(pizzaSpan);
+    keep.push(pizzaSpan);
     for (const [i, car] of info.parked) {
       const [bx, bz] = info.bays[i];
       add(car, x0 - bz + 0.2, info.ground, -(c.u - bx), Math.PI / 2);
@@ -876,7 +876,7 @@ export function planTown(place, opts = {}) {
    */
   function planModellBrunnen() {
     const P = MODELL_PLAETZE;
-    const mr = rng(hashKey('Brunnenplätze ' + (place.key ?? place.name)));
+    const brunnenRng = rng(hashKey('Brunnenplätze ' + (place.key ?? place.name)));
     const looks = prof.looks.map(([l]) => l);
     const list = MODELL_BRUNNEN.filter((k) => k !== mainKind).map((k) => ({ kind: k, def: k }));
     for (const [kind, vs] of Object.entries(EXTRA_VARIANTS)) {
@@ -921,14 +921,14 @@ export function planTown(place, opts = {}) {
       const td = lineD + d2 - 2.1;
       const tu = u1 - 2.1;
       const roomy = Math.max(Math.abs(td - (lineD + d2 / 2)), Math.abs(tu - u2)) >= r + 2.1;
-      add(roomy ? tree('streetTree') : 'flowerTub', sx(side, td), top, -tu, mr() * 6);
-      add('papphaufen', sx(side, lineD + 1.05), top, -(u0 + 2.2), toRoad(side) + (mr() - 0.5) * 0.5);
+      add(roomy ? tree('streetTree') : 'flowerTub', sx(side, td), top, -tu, brunnenRng() * 6);
+      add('papphaufen', sx(side, lineD + 1.05), top, -(u0 + 2.2), toRoad(side) + (brunnenRng() - 0.5) * 0.5);
       // der leere Sockel: vorn an der anderen Ecke, die Tafel zur Straße
       if (++n === P.entfuehrt) {
         plan.texts.push({ name: 'figurEntfuehrt', x: sx(side, lineD + 1.0), y: top, z: -(u1 - 1.3), ry: toRoad(side), text: 'Entführt' });
         plan.entfuehrt = { side, u: u1 - 1.3 };
-      } else if (people) add(pick(mr, ['mann_stand', 'frau_stand', 'opa_stand', 'kind_cheer']), sx(side, lineD + 1), top, -(u2 + r + 1), toRoad(side));
-      at[side] = u1 + span(mr, P.gap);
+      } else if (people) add(pick(brunnenRng, ['mann_stand', 'frau_stand', 'opa_stand', 'kind_cheer']), sx(side, lineD + 1), top, -(u2 + r + 1), toRoad(side));
+      at[side] = u1 + span(brunnenRng, P.gap);
     }
     plan.modell = { plaetze: n };
   }
@@ -1165,9 +1165,9 @@ export function planTown(place, opts = {}) {
     // (wo ein Wahrzeichen am Ufer steht, bleiben sie weg: taken)
     const hw = (STREET.curbR - STREET.curbL) / 2 + STREET.pave;
     const bank = (lx, sg, d) => {
-      const D = sg * (river.half + d);
-      const X = (lx + D * river.sin) / river.cos;
-      return taken.some((t) => (t.sg === 0 || t.sg === sg) && X > t.X0 && X < t.X1) ? null : riverAt(river, X, D);
+      const abstand = sg * (river.half + d);
+      const X = (lx + abstand * river.sin) / river.cos;
+      return taken.some((t) => (t.sg === 0 || t.sg === sg) && X > t.X0 && X < t.X1) ? null : riverAt(river, X, abstand);
     };
     for (const sg of [-1, 1]) {
       for (const dir of [-1, 1]) {
@@ -1372,7 +1372,7 @@ export function planRest(opts = {}) {
   const title = opts.title ?? `Rastanlage ${signName(opts.name ?? 'Kirchheim')}`;
   const rnd = rng(opts.seed ?? hashKey(title));
   const { len, lawn, pave } = REST;
-  const [r0, r1] = REST.road;
+  const [r0, rest1] = REST.road;
   const items = [];
   const add = (name, x, y, z, ry, o = {}) => {
     const info = infoOf(name);
@@ -1391,7 +1391,7 @@ export function planRest(opts = {}) {
   const marks = [];
 
   // Zufahrt mit Randlinien und Pfeilen
-  paved.push({ kind: 'road', x0: r0, x1: r1, z0: -len, z1: 0 });
+  paved.push({ kind: 'road', x0: r0, x1: rest1, z0: -len, z1: 0 });
   marks.push({ kind: 'line', x0: r0 + 0.15, x1: r0 + 0.3, z0: -len + 2, z1: -2 });
   for (const u of [24, 100, 160]) marks.push({ kind: 'arrow', x: REST.lane, z: -u, ry: 0 });
 
@@ -1402,7 +1402,7 @@ export function planRest(opts = {}) {
   // 2. Tankdach mit Vorplatz, dahinter der Lkw-Hof (Reihen längs, Fahrerhaus in Fahrtrichtung)
   const canU = 32;
   const canopy = add('rasthof_canopy', 14.5, 0, -canU, FACE_ROAD);
-  pave2('yard', r1, 38, 10, 56);
+  pave2('yard', rest1, 38, 10, 56);
   const lorryX = [42.5, 49.5, 56.5, 63.5];
   const lorryU = [23, 41.5, 64];
   pave2('yard', 38, 68, 10, 76);
@@ -1421,14 +1421,14 @@ export function planRest(opts = {}) {
 
   // 3. Ladepark: Vorderkante an der Zufahrt, Buchten quer (Bug nach +x), Säulen am Bug
   const parkU = 67;
-  const park = add('ladepark', r1, 0, -parkU, FACE_ROAD);
+  const park = add('ladepark', rest1, 0, -parkU, FACE_ROAD);
   const pi = infoOf('ladepark');
   const bays = pi.bays.map(([bx, bz], i) => {
-    const [x, z] = toRoad(r1, -parkU, bx, bz);
+    const [x, z] = toRoad(rest1, -parkU, bx, bz);
     return { id: i, x, z, ry: -Math.PI / 2 };
   });
   const posts = pi.posts.map(([px, pz, top, kind]) => {
-    const [x, z] = toRoad(r1, -parkU, px, pz);
+    const [x, z] = toRoad(rest1, -parkU, px, pz);
     return { x, y: top, z, kind };
   });
   // Geparkte E-Autos (vorwärts eingeparkt, ihre Kabel stecken: rest.js PARKED); Bucht 1 bis 5 bleibt frei
@@ -1444,7 +1444,7 @@ export function planRest(opts = {}) {
   // Haltepunkt: Mitte der Heldenbucht, rückwärts eingeparkt (Bug zur Zufahrt, −x): die Säule steht dann an der linken
   // hinteren Ecke des Autos, an der Ladeklappe. Auf ihrem Poller steht der Popcorn-Eimer.
   const stop = { x: hero.x, y: pi.ground, z: hero.z, ry: Math.PI / 2 };
-  const P = (lx, lz) => toRoad(r1, -parkU, lx, lz);
+  const P = (lx, lz) => toRoad(rest1, -parkU, lx, lz);
   const postX = pi.posts[pi.heroPost][0];
   const [pcx, pcz] = P(pi.popcorn[0], pi.popcorn[2]);
   const popcorn = [pcx, pi.popcorn[1], pcz];
@@ -1467,10 +1467,10 @@ export function planRest(opts = {}) {
   const shopX = 21;
   const shop = add('rasthof_pavilion', shopX, 0, -shopU, FACE_ROAD);
   const si = infoOf('rasthof_pavilion');
-  pave2('yard', r1, 17, 80, 141);
+  pave2('yard', rest1, 17, 80, 141);
   // Gehweg bis an die Glasfront (5 m hinter der Vorderkante des Bausteins, unter dem Vordach)
   pave2('walk', 17, shopX + 5, 80, 141);
-  for (let u = 84; u <= 137.01; u += 2.6) marks.push({ kind: 'line', x0: r1 + 0.3, x1: 16.8, z0: -u - 0.06, z1: -u + 0.06 });
+  for (let u = 84; u <= 137.01; u += 2.6) marks.push({ kind: 'line', x0: rest1 + 0.3, x1: 16.8, z0: -u - 0.06, z1: -u + 0.06 });
   let k = 0;
   for (let u = 85.3; u < 137; u += 2.6, k++) {
     if (k % 3 === 1 || rnd() < 0.3) continue;
@@ -1492,7 +1492,7 @@ export function planRest(opts = {}) {
   for (const [x, u] of [[55, 90], [62, 104], [56, 120], [63, 134]]) add(pick(rnd, ['parkTree', 'parkTree2']), x, lawn, -u, rnd() * 6.28);
 
   // 6. Laternen an der Zufahrt (Arm über die Fahrbahn), wo nichts im Weg steht
-  for (const u of [8, 57, 82, 143, 174]) add('lampModern', r1 + 0.5, u < 10 ? lawn : pave, -u, FACE_ROAD);
+  for (const u of [8, 57, 82, 143, 174]) add('lampModern', rest1 + 0.5, u < 10 ? lawn : pave, -u, FACE_ROAD);
   for (const u of [20, 60, 100, 140]) add('lampModern', r0 - 0.5, lawn, -u, Math.PI / 2);
 
   // 7. Baumgürtel: links zur Autobahn (zwei versetzte Reihen), rechts hinten eine Reihe Fichten
@@ -1506,7 +1506,7 @@ export function planRest(opts = {}) {
   const ground = { base: [REST.x0, REST.x1, -len, 0], lawn, pave, stripe: REST.stripe, ramp: REST.ramp, paved, marks, holes: [] };
   // unter dem Ladepark liegt sein eigener Boden: dort kein Rasen
   const pk = aabb(park.fp);
-  ground.holes.push({ x0: pk[0], x1: Math.min(pk[1], r1 + pi.groundD), z0: pk[2], z1: pk[3] });
+  ground.holes.push({ x0: pk[0], x1: Math.min(pk[1], rest1 + pi.groundD), z0: pk[2], z1: pk[3] });
 
   const box = (fp) => aabb(fp).map(r1c);
   const shopBox = box(shop.fp);
@@ -1514,7 +1514,7 @@ export function planRest(opts = {}) {
   const layout = {
     len,
     name: title,
-    streets: [{ id: 'schleife', kind: 'loop', width: r1 - r0, pts: [[REST.lane, 0], [REST.lane, -len]], lanes: [REST.lane] }],
+    streets: [{ id: 'schleife', kind: 'loop', width: rest1 - r0, pts: [[REST.lane, 0], [REST.lane, -len]], lanes: [REST.lane] }],
     entry: [REST.lane, 0],
     exit: [REST.lane, -len],
     paved: paved.filter((p) => p.kind !== 'road').map((p) => ({ kind: p.kind, x0: r1c(p.x0), x1: r1c(p.x1), z0: r1c(p.z0), z1: r1c(p.z1) })),

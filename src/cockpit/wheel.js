@@ -191,12 +191,12 @@ export function buildColumn(S) {
   for (const s of [-1, 1]) {
     const base = v3(s * 0.03, -0.006, -0.052);
     const tip = v3(s * 0.118, -0.03, -0.046);
-    const pts = [];
+    const rand = [];
     for (let i = 0; i <= 6; i++) {
       const t = i / 6;
-      pts.push(base.clone().lerp(tip, t).add(v3(0, -0.006 * Math.sin(Math.PI * t), 0)));
+      rand.push(base.clone().lerp(tip, t).add(v3(0, -0.006 * Math.sin(Math.PI * t), 0)));
     }
-    const stalk = sweep(pts, (t) => ring(0.0052 - 0.0012 * t, 0.0052 - 0.0012 * t, 12, 2), { up: v3(0, 1, 0) });
+    const stalk = sweep(rand, (t) => ring(0.0052 - 0.0012 * t, 0.0052 - 0.0012 * t, 12, 2), { up: v3(0, 1, 0) });
     S.gloss.push(prep(stalk.applyMatrix4(m), PAL.gloss));
     const knob = new THREE.SphereGeometry(0.0068, 16, 12);
     knob.scale(1.5, 1, 1);

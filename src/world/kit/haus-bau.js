@@ -446,7 +446,7 @@ export function house(b, p) {
   const cols = p.cols ?? Math.max(2, Math.round(w / 2.4));
   const colX = (i, n = cols, width = w) => -width / 2 + (width / n) * (i + 0.5);
   const frame = p.frame ?? PAL.frame;
-  const WHITE = p.wall ?? 0xffffff;
+  const wand = p.wall ?? 0xffffff;
   const par = roof === 'flat' ? p.parapet ?? 0 : 0; // Attika: die Wand steigt über die oberste Fensterreihe
   let over = 0.1;
   let top = 0; // höchster Punkt eines Schaugiebels
@@ -454,32 +454,32 @@ export function house(b, p) {
   // Sockel und Wandkörper
   F.rbox(0, 0, -d / 2, w + 0.1, base, d + 0.1, R, p.baseCol ?? PAL.stone);
   const wallKs = [0.9, 1, 1, 0.88];
-  const body = (y0, y1, depth, z) => T.rbox(0, y0, z, w, y1 - y0, depth, R, WHITE, {
+  const body = (y0, y1, depth, z) => T.rbox(0, y0, z, w, y1 - y0, depth, R, wand, {
     prof: [[0, 0], [0, 0.5], [0, y1 - y0 - 0.5], [0, y1 - y0]], ks: wallKs, top: false,
   });
   if (jet > 0) {
     body(base, base + gh, d, -d / 2);
-    T.rbox(0, base + gh, zc, w, H - base - gh, dd, R, WHITE, { prof: [[0, 0], [0, H - base - gh - 0.5], [0, H - base - gh]], ks: [0.94, 1, 0.88], top: false, bottom: true });
+    T.rbox(0, base + gh, zc, w, H - base - gh, dd, R, wand, { prof: [[0, 0], [0, H - base - gh - 0.5], [0, H - base - gh]], ks: [0.94, 1, 0.88], top: false, bottom: true });
     if (near) for (let i = 0; i <= cols; i++) F.box(-w / 2 + 0.2 + ((w - 0.4) * i) / cols, base + gh - 0.3, jet / 2, 0.16, 0.3, jet, PAL.timber, { skip: 'k' });
   } else if (p.lowerCol !== undefined && floors > 1) {
     // Erdgeschoss fest gefärbt (Putz, dunkles Holz), darüber die Tönung (Holz, Putz)
     F.rbox(0, base, -d / 2, w, gh, d, R, p.lowerCol, { prof: [[0, 0], [0, gh]], ks: [0.9, 1], top: false });
-    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, WHITE, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.94, 1, 0.88], top: false });
+    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.94, 1, 0.88], top: false });
   } else body(base, H + par, d, -d / 2);
 
   // Giebeldreiecke und Dach
   if (roof === 'side') {
-    b.at(0, 0, zc, Math.PI / 2, () => T.extrude([[-dd / 2, H], [dd / 2, H], [0, H + rh]], -w / 2 + 0.01, w / 2 - 0.01, WHITE, { sides: false, g: [0.94, 1] }));
+    b.at(0, 0, zc, Math.PI / 2, () => T.extrude([[-dd / 2, H], [dd / 2, H], [0, H + rh]], -w / 2 + 0.01, w / 2 - 0.01, wand, { sides: false, g: [0.94, 1] }));
     b.gable(0, H, zc, w, dd, rh, rc, { axis: 'x', og: sideOver, oe: p.oe, t: p.roofT, ...rp });
   } else if (roof === 'front' && p.gable) {
     // Schaugiebel: Mauerscheibe 0,45 m stark vor dem Dach, ragt über die Dachfläche; das Dach beginnt dahinter
     const gz = 0.45;
-    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - gz, WHITE, { sides: false, g: [0.94, 1] });
+    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - gz, wand, { sides: false, g: [0.94, 1] });
     const back = -d - (p.og ?? 0.3);
     b.gable(0, H, (back + jet - gz) / 2, w, jet - gz - back, rh, rc, { axis: 'z', oe: sideOver ?? p.oe, og: 0, t: p.roofT, ...rp });
-    top = showGable(b, p.gable, w, H, rh, jet, gz, { wall: WHITE, frame, cream: p.band ?? CITY.sand, hoist: p.hoist });
+    top = showGable(b, p.gable, w, H, rh, jet, gz, { wall: wand, frame, cream: p.band ?? CITY.sand, hoist: p.hoist });
   } else if (roof === 'front') {
-    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - 0.01, WHITE, { sides: false, g: [0.94, 1] });
+    T.extrude([[-w / 2, H], [w / 2, H], [0, H + rh]], -d + 0.01, jet - 0.01, wand, { sides: false, g: [0.94, 1] });
     b.gable(0, H, zc, w, dd, rh, rc, { axis: 'z', oe: sideOver ?? p.oe, og: p.og, t: p.roofT, ...rp });
     if (p.horse && near) {
       // gekreuzte Giebelbretter (Pferdeköpfe) über dem First
@@ -519,7 +519,7 @@ export function house(b, p) {
   // Holzverschalung: feine Schattenfugen und helle Eckbretter
   if (style === 'siding' && near) {
     for (let y = (p.lowerCol !== undefined ? base + gh : base) + 0.35; y < H - 0.1; y += 0.34) {
-      b.sides(w, d, (len) => T.rect(0, y, 0.008, len - 2 * R, 0.035, WHITE, { k: 0.84 }), p.terrace ? 'f' : 'frl');
+      b.sides(w, d, (len) => T.rect(0, y, 0.008, len - 2 * R, 0.035, wand, { k: 0.84 }), p.terrace ? 'f' : 'frl');
     }
   }
   if ((style === 'siding' || p.corners) && p.corners !== false) {
@@ -532,11 +532,11 @@ export function house(b, p) {
   if (style === 'panel') {
     for (let f = 1; f <= floors; f++) {
       const y = f === floors ? H - 0.05 : base + gh + (f - 1) * fh - 0.03;
-      b.sides(w, d, (len) => T.rect(0, y, 0.008, len - 2 * R, 0.06, WHITE, { k: 0.78 }), p.terrace ? 'f' : 'frl');
+      b.sides(w, d, (len) => T.rect(0, y, 0.008, len - 2 * R, 0.06, wand, { k: 0.78 }), p.terrace ? 'f' : 'frl');
     }
     if (near) {
       b.at(0, 0, jet, 0, () => {
-        for (let i = 1; i < cols; i++) T.rect(-w / 2 + (w / cols) * i, base, 0.008, 0.05, H - base, WHITE, { k: 0.8 });
+        for (let i = 1; i < cols; i++) T.rect(-w / 2 + (w / cols) * i, base, 0.008, 0.05, H - base, wand, { k: 0.8 });
       });
     }
   }
@@ -616,15 +616,15 @@ export function house(b, p) {
     const ad = p.setback ?? 2.1;
     const aw = w / cols;
     const ah = gh - 0.15;
-    T.box(0, base + ah, ad / 2, w, gh - ah + 0.35, ad, WHITE, { skip: 'k', g: [0.9, 1] });
+    T.box(0, base + ah, ad / 2, w, gh - ah + 0.35, ad, wand, { skip: 'k', g: [0.9, 1] });
     F.box(0, base + ah - 0.02, ad / 2, w - 0.1, 0.03, ad - 0.1, 0x6a645c, { skip: 't' });
     for (let i = 0; i <= cols; i++) {
       const x = -w / 2 + aw * i + (i === 0 ? 0.25 : i === cols ? -0.25 : 0);
-      T.box(x, 0, ad - 0.3, 0.5, base + ah, 0.6, WHITE, { skip: 'k', g: [0.86, 1] });
+      T.box(x, 0, ad - 0.3, 0.5, base + ah, 0.6, wand, { skip: 'k', g: [0.86, 1] });
       if (near && i < cols) {
         // Bogen: zwei Zwickel unter dem Sturz
         const xm = -w / 2 + aw * (i + 0.5);
-        for (const sgn of [-1, 1]) T.box(xm + sgn * (aw / 2 - 0.55), base + ah - 0.45, ad - 0.05, 0.7, 0.45, 0.1, WHITE, { skip: 'k' });
+        for (const sgn of [-1, 1]) T.box(xm + sgn * (aw / 2 - 0.55), base + ah - 0.45, ad - 0.05, 0.7, 0.45, 0.1, wand, { skip: 'k' });
       }
     }
     over = Math.max(over, ad + 0.05);
@@ -663,9 +663,9 @@ export function house(b, p) {
     const run = (dh + 0.55) * slope + (roof === 'side' ? 0 : 0.3);
     for (let i = 0; i < n; i++) {
       const x = colX(i, n) * (n === 1 ? 0 : 0.92);
-      T.box(x, y0, zf - run / 2, dw, dh, run, WHITE, { skip: 'kb', k: 0.97 });
+      T.box(x, y0, zf - run / 2, dw, dh, run, wand, { skip: 'kb', k: 0.97 });
       b.gable(x, y0 + dh, zf - run / 2, dw, run, 0.5, rc, { axis: 'z', oe: 0.14, og: 0.14, t: 0.12, ridge: false, ...rp });
-      T.extrude([[x - dw / 2, y0 + dh], [x + dw / 2, y0 + dh], [x, y0 + dh + 0.5]], zf - 0.02, zf, WHITE, { sides: false, caps: 'f' });
+      T.extrude([[x - dw / 2, y0 + dh], [x + dw / 2, y0 + dh], [x, y0 + dh + 0.5]], zf - 0.02, zf, wand, { sides: false, caps: 'f' });
       b.at(x, 0, zf, 0, () => b.win(0, y0 + 0.22, 0.75, 0.8, { frame, cross: 1, sill: false, fw: 0.07 }));
     }
   }
@@ -674,7 +674,7 @@ export function house(b, p) {
     const bx = colX(bay);
     const bw = Math.min(w / cols + 0.7, 2.7);
     const bh = gh + (bayF - 1) * fh - 0.15;
-    T.box(bx, base, jet + 0.35, bw, bh, 0.7, WHITE, { skip: 'b', g: [0.92, 1] });
+    T.box(bx, base, jet + 0.35, bw, bh, 0.7, wand, { skip: 'b', g: [0.92, 1] });
     for (let f = 0; f < bayF; f++) {
       const y = f === 0 ? base + 0.75 : base + gh + (f - 1) * fh + 0.82;
       b.at(bx, 0, jet + 0.7, 0, () => b.win(0, y, bw - 0.75, wh + 0.2, winOpt(f, bay)));

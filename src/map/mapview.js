@@ -991,16 +991,16 @@ function clipHalf(P, axis, v, keepGreater) {
  */
 export function clipRing(R, x0, y0, x1, y1) {
   const P = R.pts;
-  let Q = [];
+  let quads = [];
   for (const c of R.chunks) {
-    if (isOut(c.box, x0, y0, x1, y1)) Q.push(P[c.i0 * 2], P[c.i0 * 2 + 1]);
-    else for (let i = c.i0; i < c.i1; i++) Q.push(P[i * 2], P[i * 2 + 1]);
+    if (isOut(c.box, x0, y0, x1, y1)) quads.push(P[c.i0 * 2], P[c.i0 * 2 + 1]);
+    else for (let i = c.i0; i < c.i1; i++) quads.push(P[i * 2], P[i * 2 + 1]);
   }
-  Q.push(P[P.length - 2], P[P.length - 1]);
-  Q = clipHalf(Q, 0, x0, true);
-  Q = clipHalf(Q, 0, x1, false);
-  Q = clipHalf(Q, 1, y0, true);
-  return clipHalf(Q, 1, y1, false);
+  quads.push(P[P.length - 2], P[P.length - 1]);
+  quads = clipHalf(quads, 0, x0, true);
+  quads = clipHalf(quads, 0, x1, false);
+  quads = clipHalf(quads, 1, y0, true);
+  return clipHalf(quads, 1, y1, false);
 }
 
 const GEO = [null, null];
@@ -1109,14 +1109,14 @@ function displacerFor(css, b, navi) {
   const kAt = (y) => pxPerKm(cs, y);
   // immer dieselben Linien (das Gitter der Straßen bleibt), was bei diesem Maßstab fehlt, mit w = 0
   const lines = roadLines();
-  const roads = lines.map((l) => {
+  const strassen = lines.map((l) => {
     const k = kAt(l.y);
     const R = roadsShown(k, vis, null, navi);
     const on = l.kind === 'ab' || (l.kind === 'land' ? !!R.land : !!R.zub && R.zub(l.f));
     return { pts: l.pts, w: on ? roadStroke(l.kind, k, navi) : 0 };
   });
-  roads.lines = lines;
-  hit = { D: makeDisplacer(roads, cs, (c, y) => riverPx(c, kAt(y), navi)), done: new Map(), roads, css: cs, kAt };
+  strassen.lines = lines;
+  hit = { D: makeDisplacer(strassen, cs, (c, y) => riverPx(c, kAt(y), navi)), done: new Map(), roads: strassen, css: cs, kAt };
   DISPLACED.set(key, hit);
   if (DISPLACED.size > 12) DISPLACED.delete(DISPLACED.keys().next().value);
   return hit;
@@ -1161,9 +1161,9 @@ export function displacedRiverPaths(css, b, navi, key, r) {
       if (!open) under.moveTo(P[0], P[1]);
       for (let i = 2; i < P.length; i += 2) under.lineTo(P[i], P[i + 1]);
       open = true;
-      for (const Q of overRuns(P, c.over)) {
-        over.moveTo(Q[0], Q[1]);
-        for (let i = 2; i < Q.length; i += 2) over.lineTo(Q[i], Q[i + 1]);
+      for (const lauf of overRuns(P, c.over)) {
+        over.moveTo(lauf[0], lauf[1]);
+        for (let i = 2; i < lauf.length; i += 2) over.lineTo(lauf[i], lauf[i + 1]);
       }
     });
   }

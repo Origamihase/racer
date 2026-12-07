@@ -232,13 +232,13 @@ export function sleeveGeometry(len) {
     uv: 'keep',
   });
   // Steppnaht rund um den umgeschlagenen Saum, auf der Saumlinie
-  const ring = [];
+  const kranz = [];
   const rn = [];
   for (let k = 0; k <= 64; k++) {
     const a = (k / 64) * Math.PI * 2;
     const n = v3(Math.sin(a), 0, Math.cos(a));
-    ring.push(n.clone().multiplyScalar(0.0558).setY(len - 0.024));
+    kranz.push(n.clone().multiplyScalar(0.0558).setY(len - 0.024));
     rn.push(n);
   }
-  return mergeGeometries([sleeve, ...stitches(ring, rn, { ...STITCH, len: 0.0048, w: 0.0013, h: 0.0006, color: SHIRT_THREAD })]);
+  return mergeGeometries([sleeve, ...stitches(kranz, rn, { ...STITCH, len: 0.0048, w: 0.0013, h: 0.0006, color: SHIRT_THREAD })]);
 }

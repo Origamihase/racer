@@ -382,7 +382,7 @@ export class XxlWorld {
     let fs = null;
     if (view && isFinite(view.s1)) for (const c of view.secs) if (c.fork && c.fork.forced) fs = c.fork.s;
     if (fs === null) this.abEnd = null;
-    else if (!this.abEnd || this.abEnd.fs !== fs) this.abEnd = { fs, s1: view.s1, openLeft: (s) => closeLine(fs, s), rampX: rampR, rampSlope };
+    else if (!this.abEnd || this.abEnd.fs !== fs) this.abEnd = { fs, s1: view.s1, openLeft: (sv) => closeLine(fs, sv), rampX: rampR, rampSlope };
     // Anlagen der Anschlussstellen vor der Szenerie (sie hält Abstand von ihnen)
     this.anschluesse.sync(view, T);
     const zsig = (view ? view.frame + ':' + view.s0 + ':' + view.s1 + ':' : '') + this.zones.map((z) => z.type + '@' + Math.round(z.s)).join(',') + '|' + this.boards.map(Math.round).join(',') + '|' + this.anschluesse.list.map((a) => a.key + '@' + Math.round(a.sc)).join(',');
@@ -443,8 +443,8 @@ export class XxlWorld {
     }
     for (const id of keep) {
       const fv = this.frames.get(id);
-      const ps = lists.get(id) || [];
-      const sig = ps.map((p) => p.key).sort().join(',');
+      const liste = lists.get(id) || [];
+      const sig = liste.map((p) => p.key).sort().join(',');
       if (fv.propSig === sig) continue;
       fv.propSig = sig;
       if (!fv.props) fv.props = new PropSet(fv.track);
@@ -452,7 +452,7 @@ export class XxlWorld {
       // beim Wechsel der Autobahn), bekommen alle übrigen Bäume bitgleich dieselben Matrizen wie vorher. Ein neuer
       // Bezugspunkt verschiebt sie um Rundungsreste der float32-Matrizen (einzelne Pixel an Kanten flackern).
       if (fv.propRef === null || Math.abs(s - fv.propRef) > PROP_REANCHOR) fv.propRef = Math.round(s);
-      fv.props.fill(ps.map((p) => p.props), fv.propRef);
+      fv.props.fill(liste.map((p) => p.props), fv.propRef);
     }
     this.frames.releaseExcept(keep);
   }

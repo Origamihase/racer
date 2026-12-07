@@ -140,10 +140,10 @@ function strandInto(B, c, sRef, ctx) {
       const ys = [yb, yb, yb, -0.1];
       // Böschung: Normale aus Neigung (nach außen geneigt), Bankett oben waagrecht
       const rise = yb + 0.1;
-      const L = Math.hypot(rise, run) || 1;
-      const nX = (sg * r.lx * rise) / L;
-      const nZ = (-sg * r.ls * rise) / L;
-      const nY = run / L;
+      const laenge = Math.hypot(rise, run) || 1;
+      const nX = (sg * r.lx * rise) / laenge;
+      const nZ = (-sg * r.ls * rise) / laenge;
+      const nY = run / laenge;
       const ids = off.map((o, k) => {
         let x = r.x + sg * r.lx * o;
         const s = r.s + sg * r.ls * o;
