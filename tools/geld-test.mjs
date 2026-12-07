@@ -527,7 +527,7 @@ console.log('Die Leute des Streams (Reise):');
   ok(![...ABSPANN_CREW, ...ABSPANN_REISE].some(([k, v]) => /Großbieter|Drohne/.test(k) || v === 'BontanaBack' || v === 'die Drohne'), `Abspann mit Großbieter oder Drohne: ${names}`);
   // das Sprachstudio steht genau einmal im Abspann, mit seinen beiden Leuten (Wunsch des Eigentümers)
   const studio = [...ABSPANN_CREW, ...ABSPANN_REISE].filter(([k, v]) => /Sprachstudio/.test(k + v));
-  ok(studio.length === 1 && studio[0][0] === 'Sprachstudio' && studio[0][1] === '?CF und IceBonbon', `Sprachstudio im Abspann: ${studio.map((r) => r.join(': ')).join(' | ')}`);
+  ok(studio.length === 1 && studio[0][0] === 'Sprachstudio' && studio[0][1] === 'Zehäffchen und IceBonbon', `Sprachstudio im Abspann: ${studio.map((r) => r.join(': ')).join(' | ')}`);
   ok(GEDENKEN === 'triazanonym (TriazNervensäge) und Pascal (pscldpr) – Behalten wir ewig in Gedanken wie seine historische Texte', `Gedenken nicht im Wortlaut: ${GEDENKEN}`);
   console.log(`  Abspann: ${[...ABSPANN_CREW, ...ABSPANN_REISE].map(([k, v]) => `${k}: ${v}`).join(' · ')} · am Ende: „${GEDENKEN}“`);
 }

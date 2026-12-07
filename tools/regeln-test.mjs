@@ -60,8 +60,8 @@ const REGELN = [
   },
   {
     name: 'Nur echte Stimmen und Parodienamen',
-    warum: 'Prüfung 30.11.: erfundene Durchsage-Stimmen, echte Namen statt Wils und ?CF, Marken in den Brunnensprüchen',
-    muster: /Turbo-Tina|Flüster-Fritz|Amtsrat Förmlich|\bNils\b|!CF\b|Ritter Sport|Mozartkugel|BahnCard|\bNemo\b|Rainer Zufall/,
+    warum: 'Prüfung 30.11.: erfundene Durchsage-Stimmen, echte Namen statt Wils und Zehäffchen (bis 07.12. „?CF“), Marken in den Brunnensprüchen',
+    muster: /Turbo-Tina|Flüster-Fritz|Amtsrat Förmlich|\bNils\b|!CF\b|\?CF\b|Ritter Sport|Mozartkugel|BahnCard|\bNemo\b|Rainer Zufall/,
   },
   {
     name: 'Kein „Dagegen zahlen“ beim Streamabbruch',
