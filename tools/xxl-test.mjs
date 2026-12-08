@@ -519,7 +519,7 @@ const wall = {};
     for (const w of [0, 0.6, 1, 0]) {
       sc.setWet(w);
       for (let kk = 0; kk < 160; kk++) {
-        let plan = [];
+        let plan;
         try {
           plan = sc.planFields(kk);
         } catch (e) {

@@ -533,7 +533,7 @@ export function fangFind(px, pz, j0, j1, drop, wet, list = null) {
     if (list) list.push({ x, z: -d, Y, h, fx });
     if (!top || h > top.h) top = { x, z: -d, wet: !!w, h, d };
   };
-  let ma = at(j0);
+  const ma = at(j0);
   let sa = gOf(ma);
   let ua = uOf(ma);
   for (let j = j0 + 1; j <= j1; j++) {
@@ -574,7 +574,6 @@ export function fangFind(px, pz, j0, j1, drop, wet, list = null) {
         pre(ja, j, root(ja, j, fm, gm, 1, sb));
       }
     }
-    ma = mb;
     sa = sb;
     ua = ub;
   }

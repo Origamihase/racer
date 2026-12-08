@@ -1041,7 +1041,7 @@ export class Scenery {
       r.blocked = true;
       return;
     }
-    let obj = null;
+    let obj;
     switch (r.type) {
       case 'brunnen':
         obj = this.acquire('brunnen', () => this.makeFountain());

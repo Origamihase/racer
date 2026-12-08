@@ -427,7 +427,7 @@ function postStream() {
   out.town = town;
   return out;
 }
-let postRun = null;
+let postRun;
 {
   const R = postStream();
   const name = postName(R.town);

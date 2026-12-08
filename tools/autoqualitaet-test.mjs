@@ -180,7 +180,7 @@ function run(q, { hz = 60, seconds, cost, maxPR = q.base, hitch = () => 0, slowM
   let r = run(q, { seconds: 300, cost: () => 12, hitch: (t, i) => (i % 150 === 149 ? 40 : 0) });
   ok(r.steps.length === 0, `mit einzelnen Rucklern: kein Schritt hinab (${r.steps.length})`);
   run(q, { seconds: 30, cost: () => 40, t0: 300 });
-  r = run(q, { seconds: 120, cost: () => 12, hitch: (t, i) => (i % 37 === 36 ? 40 : 0), t0: 330 });
+  run(q, { seconds: 120, cost: () => 12, hitch: (t, i) => (i % 37 === 36 ? 40 : 0), t0: 330 });
   ok(q.level === 0 && q.pixelRatio === 1, `trotz Rucklern (etwa einer je Messung) wieder volle Qualität (${q.level}/${q.pixelRatio.toFixed(2)})`);
   console.log('9. Einzelne Ruckler: kosten nichts, halten den Weg hinauf nicht auf');
 }
