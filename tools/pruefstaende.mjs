@@ -15,11 +15,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Die langsamen zuerst, damit sie nicht am Ende allein laufen. Nur eine Reihenfolge: Wer hier fehlt, läuft danach.
+// Geordnet nach der Dauer in der CI am 08.12.2026 (PR #166, 4 Kerne); stand ein langsamer hinten, lief er zuletzt allein
+// und der Job dauerte gut zwei Minuten länger (CI-Prüfung, Befund 3). Braucht ein Prüfstand, der hier fehlt oder weit
+// hinten steht, länger als LANGSAM, sagt der Lauf am Ende, dass er nach vorn gehört.
 const ZUERST = [
-  'geld', 'startorte', 'journey', 'testlauf3', 'citykit', 'xxl', 'stopp', 'streamgags', 'course', 'wiper', 'map', 'reihen', 'licht',
-  'ansagen', 'laden2', 'trip', 'winken2', 'testlauf4', 'brunnen', 'rueckwaerts', 'verkehr', 'menues',
-  'radar', 'zwischenstand', 'orbit', 'steer', 'shape', 'album', 'sicht', 'tipps', 'save', 'testlauf5', 'testlauf6', 'steckbrief', 'minus', 'ladepreis', 'fluesse', 'flusskarte', 'bruecken', 'ufer', 'landschaft', 'laden', 'spielspass', 'radio', 'brunnentexte', 'wertung', 'kamera', 'rubriken', 'spezialfolgen', 'autoqualitaet', 'anschluss', 'memeslive', 'sammlung',
+  'zielwahl', 'citykit', 'startorte', 'testlauf5', 'journey', 'memeslive', 'dauerlauf', 'wertung', 'stopp', 'geld', 'reihen',
+  'streamgags', 'xxl', 'spielspass', 'course', 'map', 'wiper', 'ansagen', 'testlauf3', 'brunnen', 'rubriken', 'fangboden', 'hymne',
+  'laden2', 'lava', 'flusskarte', 'heyomi', 'trip', 'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
 ];
+const LANGSAM = 45_000;
 // (Messwerkzeuge heißen nicht -test.mjs, etwa tools/fine-mess.mjs: So läuft hier nur, was bestehen muss.)
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -78,6 +82,13 @@ await Promise.all(Array.from({ length: jobs }, async () => {
     else console.log(`✗ ${r.name} (${sek(r.ms)}, Exit ${r.code})\n${r.aus.trimEnd()}\n`);
   }
 }));
+
+// (ein langsamer Prüfstand hinter schnellen: Er beginnt spät und läuft am Ende allein, die anderen Kerne warten)
+const zuSpaet = ergebnisse.filter((r) => r.ms > LANGSAM && liste.indexOf(r.name) > ergebnisse.filter((x) => x.ms > r.ms).length + jobs);
+for (const r of zuSpaet) {
+  const text = `${r.name} brauchte ${sek(r.ms)}, steht aber weit hinten: in ZUERST (tools/pruefstaende.mjs) nach vorn stellen`;
+  console.log(process.env.GITHUB_ACTIONS ? `::notice title=Reihenfolge der Prüfstände::${text}` : `Hinweis: ${text}`);
+}
 
 const durch = ergebnisse.filter((r) => !r.ok);
 console.log(`\n${ergebnisse.length - durch.length}/${ergebnisse.length} grün in ${sek(Date.now() - t0)}`);

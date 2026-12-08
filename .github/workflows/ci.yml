@@ -4,14 +4,16 @@
 #   damit Pull Requests sich nicht mehr gegenseitig in dieser einen großen Datei in die Quere kommen,
 # - ESLint findet nichts (`npm run lint`),
 # - alle Prüfstände (`npm test`) laufen durch,
-# - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`), danach eine Dauerfahrt
-#   von 8 Spielminuten mit Autopilot, die Hälfte im Regen (`npm run dauerfahrt`, eigener Job),
+# - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`), danach prüft die
+#   Fangboden-Probe (`npm run fangboden`) die Fangböden unter den engen Kurven im Browser,
+# - eine Dauerfahrt von 8 Spielminuten mit Autopilot, die Hälfte im Regen (`npm run dauerfahrt`, eigener Job),
 # - und als dritter Job: die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und
 #   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
-#   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“);
-#   danach prüft die Fangboden-Probe (`npm run fangboden`) die Fangböden unter den engen Kurven im Browser.
+#   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“).
 # - und die Klick-Probe (`npm run klick`, eigener Job) bedient das Spiel wie ein Mensch: jeder Knopf, jedes Menü, die Karte.
-# Nur wenn alle auf main grün sind, geht genau dieses gebaute docs/ live (Job Pages).
+# - die Safari-Probe (`npm run safari`, eigener Job, kein Pflicht-Check) lädt das Spiel in WebKit, am Rechner und als
+#   iPhone, und bedient es dort (bis 08.12.2026 lief jede Prüfung nur in Chromium).
+# Nur wenn alle außer der Safari-Probe auf main grün sind, geht genau dieses gebaute docs/ live (Job Pages).
 # Dafür muss unter Settings → Pages → Build and deployment die Source auf „GitHub Actions“ stehen.
 name: CI
 
@@ -80,7 +82,7 @@ jobs:
   browser:
     name: Browser-Probe
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
 
@@ -96,10 +98,16 @@ jobs:
         run: npm run build
 
       - name: Chromium
-        run: npx playwright install --with-deps chromium
+        uses: ./.github/actions/browser
 
       - name: Spiel im Browser anfahren
         run: SMOKE_BILD=browser-probe.png npm run smoke
+
+      # Fangboden im Browser: Tafeln der Grafikkarte gleich der Rechnung in Node, Programme beim Laden fertig, und er
+      # füllt nur, was sonst Himmel wäre (kein Bildpunkt der Welt ändert sich). Lief bis 08.12.2026 hinter der
+      # Rundfahrt in der Welt-Probe, die als längster Job die Wartezeit jedes Pull Requests bestimmt (CI-Prüfung, Befund 3).
+      - name: Fangboden-Probe
+        run: npm run fangboden
 
       - name: Bild der Probe
         if: always()
@@ -130,7 +138,7 @@ jobs:
         run: npm run build
 
       - name: Chromium
-        run: npx playwright install --with-deps chromium
+        uses: ./.github/actions/browser
 
       - name: Dauerfahrt (8 Spielminuten, Hälfte im Regen)
         run: npm run dauerfahrt
@@ -140,7 +148,8 @@ jobs:
   klick:
     name: Klick-Probe
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # braucht rund 5 Minuten; hängt sie, soll sie den Pull Request nicht 50 Minuten lang festhalten
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
 
@@ -156,7 +165,7 @@ jobs:
         run: npm run build
 
       - name: Chromium
-        run: npx playwright install --with-deps chromium
+        uses: ./.github/actions/browser
 
       - name: Jeden Knopf drücken
         run: KLICK_BILD=klick-probe.png npm run klick
@@ -167,6 +176,45 @@ jobs:
         with:
           name: klick-probe
           path: klick-probe.png
+          if-no-files-found: ignore
+
+  # (CI-Prüfung 08.12.2026, Befund 2) das Spiel in WebKit, der Technik von Safari (auf dem iPhone ist jeder Browser
+  # WebKit): am Rechner und als iPhone 15 hochkant. Fand beim ersten Lauf, dass ⏸ am Handy hochkant die Karte öffnete.
+  # Hält Pages nicht auf und ist kein Pflicht-Check, bis sie eine Weile verlässlich grün war (WebKit unter Linux ist
+  # nicht genau Safari).
+  safari:
+    name: Safari-Probe
+    runs-on: ubuntu-latest
+    # braucht rund 4 Minuten; ohne Cache lädt apt für WebKit bis zu 9 Minuten Pakete
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: WebKit
+        uses: ./.github/actions/browser
+        with:
+          browser: webkit
+
+      - name: Spiel in WebKit (Rechner und iPhone)
+        run: SAFARI_BILD=safari-probe npm run safari
+
+      - name: Bilder der Probe
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: safari-probe
+          path: safari-probe
           if-no-files-found: ignore
 
   welt:
@@ -188,7 +236,7 @@ jobs:
         run: npm run build
 
       - name: Chromium
-        run: npx playwright install --with-deps chromium
+        uses: ./.github/actions/browser
 
       # Pull Request: den Stand von main daneben bauen (mit den Werkzeugen dieses Stands gefahren, damit beide Runden
       # dieselben Halte und Kameras haben)
@@ -211,11 +259,6 @@ jobs:
           if [ -n "${MAIN:-}" ]; then
             wait "$MAIN" || { echo "::warning::Die Rundfahrt mit dem Stand von main ist gescheitert (kein Bilderbogen)"; tail -n 20 welt-main.log; rm -rf bilder/main; }
           fi
-
-      # Fangboden im Browser: Tafeln der Grafikkarte gleich der Rechnung in Node, Programme beim Laden fertig, und er
-      # füllt nur, was sonst Himmel wäre (kein Bildpunkt der Welt ändert sich)
-      - name: Fangboden-Probe
-        run: npm run fangboden
 
       - name: Bilderbogen (was sieht anders aus als auf main)
         if: always() && github.event_name == 'pull_request'

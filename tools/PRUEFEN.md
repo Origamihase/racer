@@ -7,18 +7,26 @@ solche Art heute von selbst findet – und ehrlich auch, welche nicht.
 **Die Regel:** Jeder Fehler, der gefunden wird, bekommt mit seiner Korrektur eine Prüfung, die ihn künftig von selbst
 findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. Geht das nicht, steht hier, warum.
 
-## Die sechs Stufen
+## Die Stufen
 
-| Befehl | Was läuft | Dauer | In der CI |
+| Befehl | Was läuft | Dauer in der CI (08.12.2026) | In der CI |
 | --- | --- | --- | --- |
-| `npm test` | alle Prüfstände ohne Grafik (`tools/*-test.mjs`), parallel | rund 5 Minuten | Job „Build und Prüfstände“ |
+| `npm test` | alle Prüfstände ohne Grafik (`tools/*-test.mjs`), parallel | rund 9 Minuten | Job „Build und Prüfstände“ |
 | `npm run smoke` | das gebaute Spiel startet in Chromium, fährt, pausiert, verliert den Grafik-Kontext | 2 Minuten | Job „Browser-Probe“ |
-| `npm run dauerfahrt` | 8 Spielminuten am Stück mit Autopilot, die Hälfte im Regen: kein Fehler, das Bild steht nie, nichts wächst | lokal rund 2, in der CI rund 15 Minuten | Job „Dauerfahrt“ |
-| `npm run klick` | das gebaute Spiel wie ein Mensch bedienen: jeder Knopf in Titel, Pause und Abspann, jeder Regler, Shop, Karte antippen, Startort wählen, jede Taste, Touch im Handyformat | lokal rund 2½ Minuten | Job „Klick-Probe“ |
-| `npm run welt` | die feste Rundfahrt in Chromium, an jedem Halt Prüfungen am Bild der Welt | rund 15 Minuten | Job „Welt-Probe“ |
+| `npm run fangboden` | die Fangböden unter den engen Kurven im Browser: gleich der Rechnung in Node, füllen nur Himmel | 1 Minute | Job „Browser-Probe“ (bis 08.12.2026 in der Welt-Probe) |
+| `npm run dauerfahrt` | 8 Spielminuten am Stück mit Autopilot, die Hälfte im Regen: kein Fehler, das Bild steht nie, nichts wächst | rund 14 Minuten (lokal 2) | Job „Dauerfahrt“ |
+| `npm run klick` | das gebaute Spiel wie ein Mensch bedienen: jeder Knopf in Titel, Pause und Abspann, jeder Regler, Shop, Karte antippen, Startort wählen, jede Taste, Touch im Handyformat | rund 4½ Minuten | Job „Klick-Probe“ |
+| `npm run safari` | das gebaute Spiel in WebKit, der Technik von Safari, am Rechner und als iPhone: Losfahren, Fahren, Pause und Weiter, jeder Touch-Knopf | rund 2 Minuten | Job „Safari-Probe“ (kein Pflicht-Check) |
+| `npm run welt` | die feste Rundfahrt in Chromium, an jedem Halt Prüfungen am Bild der Welt | rund 10 Minuten, im Pull Request mit dem Bilderbogen 15 bis 20 | Job „Welt-Probe“ |
 | Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
 
-Nur wenn die ersten fünf auf `main` grün sind, geht das Spiel live.
+Nur wenn Prüfstände, Browser-Probe, Dauerfahrt, Klick-Probe und Welt-Probe auf `main` grün sind, geht das Spiel live.
+Die Safari-Probe hält das nicht auf: Sie ist neu, und WebKit unter Linux ist nicht genau Safari. Bleibt sie eine Weile
+verlässlich grün, kann sie unter Settings → Branches zu den Pflicht-Checks.
+
+Die Prüfstände laufen in der Reihenfolge von `ZUERST` in `tools/pruefstaende.mjs`, die langsamsten zuerst, damit
+kein langer am Ende allein läuft. Braucht einer über 45 Sekunden und steht weit hinten, sagt der Lauf es mit einem
+Hinweis („Reihenfolge der Prüfstände“).
 
 ## Fehlerarten und ihre Prüfung
 
@@ -40,6 +48,7 @@ Nur wenn die ersten fünf auf `main` grün sind, geht das Spiel live.
 | Eine Anzeige fehlt nur im echten Spiel | Audit 4: Die Prüfstände geben dem Spiel Attrappen mit allen Anzeigen, die Fassade in `src/main.js` hatte `studioDurchsage` nicht; jedes Streamende ohne neues Gebot brach im Browser mit einem Fehler ab | `uifassade-test`: jede Anzeige, die `src/game` über `ui.` ruft, steht in `uiFacade` |
 | Ruckler, weil ein Programm erst unterwegs übersetzt wird | Audit 4: Die Innenraumleuchte verschwand mit dem ausgeblendeten Wagen (Spiegel, Seitenfenster), für three.js eine Lichtquelle weniger und für jedes Material ein zweites Programm; dazu Schattenwerfer, die erst unterwegs kamen, und der Würfel des Umgebungsbilds bei jedem Wetterwechsel | Welt-Probe: Shader-Programme unterwegs (Grenze 2, gemessen 0) |
 | Ein Knopf, ein Menü oder die Karte wirft beim Bedienen | Audit 5: Ein Feld `this.pick` (Startort wählen, PR #148) überdeckte die Methode `pick(x, y)` der Karte; jedes Antippen der Titelkarte warf, und alle Prüfungen waren grün, weil keine je etwas anklickte | Klick-Probe (`tools/klick-probe.mjs`): findet neue Knöpfe von selbst, schlägt am Stand vor der Korrektur (7dc142c) beim ersten Antippen der Karte an. Ohne Browser: ESLint-Regel `racer/keine-feld-methode` (`tools/eslint/`) für jede Klasse und `klassen-test` für Game mit seinen Teilen (über Dateien hinweg). TypeScript (`checkJs`) und ESLint von Haus aus melden diese Art nicht. Verwandt: ESLint `no-shadow` in `src/` (ein innerer Name verdeckt einen äußeren gleichen Namens). |
+| Etwas klappt nur in Chromium oder nur quer | CI-Prüfung 08.12.: Keine Prüfung lief außerhalb von Chromium, das Handy nur quer. Am Handy hochkant lag im Pausenmenü „Karte“ genau unter ⏸; der Klick, den der Browser nach dem Antippen nachschickt, traf sie, und jedes ⏸ öffnete die Karte | Safari-Probe (`tools/safari-probe.mjs`): WebKit am Rechner und als iPhone 15 hochkant, ⏸ muss die Pause öffnen. Am Stand vor der Korrektur rot, in WebKit und im Handy-Chromium. |
 | Die Seite wirft einen Fehler | Audit 3: kein Fehlerkasten | Browser-Probe und Welt-Probe sammeln jeden Fehler der Seite; die Welt-Probe über alle Straßenarten statt nur am Start. |
 
 ## Was keine Prüfung von selbst findet

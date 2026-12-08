@@ -205,6 +205,11 @@ export class Input {
     el.addEventListener('pointerup', off);
     el.addEventListener('pointercancel', off);
     el.addEventListener('pointerleave', off);
+    // Nach dem Loslassen schickt der Browser noch einen click an die Stelle des Fingers. Hat der Knopf inzwischen etwas
+    // geöffnet, trifft dieser click, was jetzt dort liegt: Am Handy hochkant lag unter ⏸ im Pausenmenü „Karte“, und
+    // jedes Antippen von ⏸ öffnete die Karte (gefunden von der Safari-Probe am 08.12.2026). preventDefault auf
+    // pointerdown verhindert diesen click nicht, auf touchend schon.
+    el.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
   }
 
   /** Einmal pro Bild vor der Fahrphysik. t: Zeitpunkt des Bildes (ms, wie performance.now()). */

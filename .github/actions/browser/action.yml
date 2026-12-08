@@ -1,0 +1,59 @@
+# Browser für die Browser-Prüfungen, mit Zwischenspeicher (CI-Prüfung 08.12.2026, Befund 5).
+# Langsam waren nicht die Browser (5 s), sondern die Systempakete (Schriften, Bibliotheken): meist in Sekunden vom
+# Ubuntu-Spiegel, aber 18 von 237 Mal über eine Minute und bis zu 6 Minuten (für WebKit einmal 176 MB in 9 Minuten).
+# Darum liegen die Pakete von apt und der Browser im Cache. Der Schlüssel trägt Browser, Version des Runner-Abbilds
+# und von Playwright: Ein neues Abbild oder ein neues Playwright legt einen frischen Cache an, statt alte Pakete
+# mitzuschleppen. Gespeichert wird gleich nach dem Laden, nicht erst am Ende des Jobs: Sonst bliebe der Cache leer,
+# solange die Prüfung danach rot ist.
+# Chromium kommt nur in der schlanken Kopflos-Fassung (chromium-headless-shell): Alle Prüfungen starten es kopflos,
+# die volle Fassung brauchte keine.
+name: Browser für Playwright
+description: Chromium (Kopflos-Fassung) oder WebKit samt Systempaketen, aus dem Cache, wenn möglich
+inputs:
+  browser:
+    description: chromium oder webkit
+    default: chromium
+runs:
+  using: composite
+  steps:
+    - name: Version von Playwright und Runner-Abbild
+      id: version
+      shell: bash
+      run: |
+        echo "playwright=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+        # ImageOS und ImageVersion setzt GitHub auf seinen Runnern (im Ausdruck env.* stehen sie nicht)
+        echo "abbild=${ImageOS:-unbekannt}-${ImageVersion:-0}" >> "$GITHUB_OUTPUT"
+
+    - name: Cache holen
+      id: cache
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/apt-archiv
+        key: ${{ inputs.browser }}-${{ steps.version.outputs.abbild }}-playwright-${{ steps.version.outputs.playwright }}
+
+    - name: ${{ inputs.browser }} und Systempakete
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: |
+        mkdir -p ~/apt-archiv/partial
+        echo "Dir::Cache::Archives \"$HOME/apt-archiv\";" | sudo tee /etc/apt/apt.conf.d/90racer-archiv > /dev/null
+        if [ "$BROWSER" = chromium ]; then
+          npx playwright install --with-deps --only-shell chromium
+        else
+          npx playwright install --with-deps "$BROWSER"
+        fi
+        # apt legt die Pakete als root ab; der Cache wird als Runner gespeichert
+        sudo chown -R "$(id -u):$(id -g)" ~/apt-archiv
+        echo "apt-Archiv: $(du -sh ~/apt-archiv | cut -f1), Browser: $(du -sh ~/.cache/ms-playwright | cut -f1)"
+
+    - name: Cache ablegen
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/apt-archiv
+        key: ${{ steps.cache.outputs.cache-primary-key }}

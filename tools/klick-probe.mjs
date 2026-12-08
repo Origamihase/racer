@@ -389,6 +389,34 @@ try {
   }
   zeit(`Handy: ${touch.length} Touch-Knöpfe angetippt`);
 
+  // Hochkant, und der Finger bleibt wie bei einem Menschen ein paar Bilder auf ⏸ (bei page.tap öffnet die stehende
+  // Spielschleife die Pause erst nach dem Loslassen). Am 08.12.2026 lag im Pausenmenü hochkant „Karte“ genau unter ⏸;
+  // der Klick, den der Browser nach dem Loslassen nachschickt, traf sie, und jedes ⏸ öffnete die Karte (gefunden von
+  // der Safari-Probe, CI-Prüfung Befund 2).
+  schritt = 'Handy hochkant: ⏸ halten';
+  await page.setViewportSize({ width: 393, height: 852 });
+  await fahre();
+  await ruhe();
+  const pz = await page.$eval('.t-pause', (b) => {
+    const r = b.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  const cdp = await page.context().newCDPSession(page);
+  for (let i = 0; i < 20 && (await wo()).menu !== 'pause'; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pz] });
+    await fahre(3);
+    await ruhe();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    klicks++;
+    await ruhe();
+    const { menu } = await wo();
+    pruefe(!menu || menu === 'pause', `⏸ hochkant öffnet „${menu}“ statt der Pause`);
+    if (!menu) await fahre(15);
+  }
+  pruefe((await wo()).menu === 'pause', '⏸ hochkant öffnet die Pause nicht');
+  await klick('.screen-pause [data-action="resume"]', 'Handy hochkant: Weiter');
+  zeit('Handy hochkant: ⏸ gehalten, Pause und Weiter');
+
   if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
   pruefe(!fehler.length, `${fehler.length} Fehler der Seite`);
   console.log(`\nKlick-Probe grün: ${klicks} Klicks, Tipps und Tasten in ${menues.size} Menüs, ${gedrueckt.size} verschiedene Knöpfe`);
