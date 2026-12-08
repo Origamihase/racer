@@ -65,9 +65,12 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
 
 /**
  * Eine Fahrt über minutes Minuten mit dem Autopiloten der Prüfstände. speech: was die Sprachausgabe tut (Standard:
- * jeder Satz spricht sofort 2,5 s lang und endet ohne Meldung, wie im Prüfstand Wololo).
+ * jeder Satz spricht sofort 2,5 s lang und endet ohne Meldung, wie im Prüfstand Wololo). kauf: Spielsekunden, zu denen
+ * ein Zuschauer „Hey OMI“ kauft (außerhalb einer Szene), zusätzlich zu den Käufen des Chats – für Fälle, die eine Bitte
+ * brauchen, statt auf einen Keim zu hoffen, bei dem der Chat sie kauft (CI-Prüfung vom 08.12.2026).
  */
-function drive(seed, minutes, speechFor = null) {
+function drive(seed, minutes, speechFor = null, kauf = []) {
+  const offen = [...kauf];
   Math.random = mulberry32(seed);
   const trip = new Trip({ rng: Math.random });
   const arrival = new Arrival();
@@ -128,6 +131,10 @@ function drive(seed, minutes, speechFor = null) {
     ctl.throttle = p.speed < v - 0.5 ? 1 : 0;
     ctl.brake = p.speed > v + 3 ? 0.4 : 0;
     game.offAutobahn = sec.kind !== 'ab';
+    if (offen.length && game.t >= offen[0] && !game.tv && !game.charging && !game.automat) {
+      offen.shift();
+      game.heyOmi('Prüfstand');
+    }
     const before = { ...game.heizung };
     game.update(DT, ctl, camera);
     for (const k of Object.keys(game.heizung)) if (game.heizung[k] && !before[k]) heat.push({ t: game.t, k });
@@ -210,7 +217,7 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
     };
     return new Proxy(sp, { get: (t, k) => (k in t ? t[k] : noop) });
   };
-  const { said } = drive(4242, 30, slow);
+  const { said } = drive(4242, 30, slow, [90, 420]);
   const bitten = said.filter((s) => BITTEN.includes(s.text));
   ok(bitten.length > 0, 'langsame Sprachausgabe: keine Bitte');
   for (const b of bitten) {
@@ -237,7 +244,7 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
       },
       { get: (t, k) => (k in t ? t[k] : noop) },
     );
-  const r = drive(4242, 30, drop);
+  const r = drive(4242, 30, drop, [90, 420]);
   ok(r.said.some((s) => BITTEN.includes(s.text)), 'verdrängt: keine Bitte');
   ok(!r.said.some((s) => s.voice === 'board' && HEY_OMI.some((v) => v.omi === s.text && v.omi !== 'Kein Problem.')), 'OMI antwortet auf eine verdrängte Bitte');
   ok(!r.game.heizung.temp && !r.game.heizung.sitz && !r.game.heizung.beifahrer, 'verdrängte Bitte heizt trotzdem');

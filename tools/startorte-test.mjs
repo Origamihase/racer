@@ -8,7 +8,12 @@
 //    Wasser, wo die Welt eine Brücke baut, und jede Brücke der Welt liegt auf dem Weg der Karte (bruecken-check.mjs).
 //    Das gilt auch in Frankfurt, Köln und Hamburg: Wo der Stream beginnt, liegt der Fluss nicht auf dem Weg.
 // 3. Ein Stream läuft: Das erste Gebot gilt einem anderen Ort, den das Navi über Straßen erreicht, und die erste
-//    BrunnenTV-Folge kommt in den ersten 25 Minuten (Lissabon, am Rand der Karte, braucht am längsten).
+//    BrunnenTV-Folge kommt – im Mittel aller Startorte nach wenigen Minuten. Wie lange es aus einem Startort am Rand
+//    der Karte dauert, hängt am Chat: Nimmt ein Gebot vor dem Zuschlag das nahe Ziel weg, bleibt dort oft nur ein
+//    ferner Ort (Florida, Detroit, Barcelona: bis gut 36 Minuten). Darum fährt jeder Startort mit seiner eigenen Saat,
+//    und geprüft werden der Mittelwert, der Anteil später Folgen und eine harte Grenze je Ort (CI-Prüfung vom
+//    08.12.2026: Mit einer Saat für alle hingen fast alle Orte an denselben ersten Würfen, und die Grenze von
+//    25 Minuten hielt nur mit Glück).
 // Dazu: Orte ohne Straßen zu genug anderen (Inseln, Großbritannien, Japan …) sind keine Startorte, alle anderen schon.
 const ctx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (q) => ({ width: String(q).length * 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
@@ -138,29 +143,36 @@ ok(stat.bridges >= 20, `zu wenig Brücken am Start geprüft (${stat.bridges})`);
 
 console.log('3. Ein Stream aus jedem Startort:');
 {
+  // (gemessen über acht Gegenproben, Rüttel 0 bis 7: Mittel 5,9 bis 6,1 min, über 20 min 3 bis 7 Orte, über
+  // 25 min 0 bis 2, spätestens 36,1 min)
+  const GRENZE = { mittel: 7.5, spaet: [20, 0.04], sehrSpaet: [25, 0.02], hart: 50 };
   let sum = 0;
   let worst = { t: 0, name: '' };
-  for (const id of list) {
+  const times = [];
+  for (const [i, id] of list.entries()) {
     const pi = startPlace(id);
     const name = places[pi].name;
-    const S = makeStream({ seed: 4, start: places[pi].node, place: pi, endless: true });
+    const S = makeStream({ seed: 1000 + i, start: places[pi].node, place: pi, endless: true });
     const g = S.game;
     let first = null;
-    for (let k = 0; k < 25 * 60 && !g.over && !S.log.tv.length; k++) {
+    for (let k = 0; k < GRENZE.hart * 60 && !g.over && !S.log.tv.length; k++) {
       S.step(1);
       if (first === null && g.navi.target) first = g.navi.target.place;
     }
     ok(S.trip.home === pi, `${name}: Stream beginnt woanders`);
     ok(first !== null && first !== pi, `${name}: erstes Gebot ${first === null ? 'fehlt' : 'auf den Startort'}`);
     if (first !== null) ok(isFinite(G.routeFrom(G.stateOfNode(places[pi].node), true).toPlace(first).secs), `${name}: erstes Ziel ${places[first].name} nicht über Straßen erreichbar`);
-    ok(S.log.tv.length >= 1, `${name}: in 25 Minuten keine BrunnenTV-Folge (erstes Ziel ${first !== null ? places[first].name : '–'})`);
-    if (S.log.tv.length) {
-      const t = S.log.tv[0].t / 60;
-      sum += t;
-      if (t > worst.t) worst = { t, name };
-    }
+    ok(S.log.tv.length >= 1, `${name}: in ${GRENZE.hart} Minuten keine BrunnenTV-Folge (erstes Ziel ${first !== null ? places[first].name : '–'})`);
+    const t = S.log.tv.length ? S.log.tv[0].t / 60 : GRENZE.hart;
+    times.push(t);
+    sum += t;
+    if (t > worst.t) worst = { t, name };
   }
-  console.log(`  erste Folge im Mittel nach ${(sum / list.length).toFixed(1)} min, spätestens nach ${worst.t.toFixed(1)} min (${worst.name})`);
+  const mean = sum / list.length;
+  const after = (m) => times.filter((t) => t > m).length;
+  ok(mean <= GRENZE.mittel, `erste Folge im Mittel erst nach ${mean.toFixed(1)} min`);
+  for (const [m, part] of [GRENZE.spaet, GRENZE.sehrSpaet]) ok(after(m) <= part * list.length, `${after(m)} von ${list.length} Startorten erst nach über ${m} min bei BrunnenTV`);
+  console.log(`  erste Folge im Mittel nach ${mean.toFixed(1)} min, ${after(GRENZE.spaet[0])} Orte nach über ${GRENZE.spaet[0]} min, spätestens nach ${worst.t.toFixed(1)} min (${worst.name})`);
 }
 
 for (const [k, n] of kinds) if (n > 4) console.log(`  (… ${n}× ${k})`);

@@ -44,7 +44,8 @@ export class Durchsagen {
    * Neuer Stream: Zufall neu säen, Stapel voll. used: schon gesagte (Index in ALL), last: die zuletzt gesagte (kommt
    * auch nach einem neuen Durchgang nicht gleich wieder), moments: wann was zuletzt war, spender: wer zuletzt groß
    * gespendet hat, pending: gekauft, aber noch nicht gesprochen ({ i, name, at, hold, before }), boughtT: wann zuletzt
-   * eine gekauft wurde, count: so viele gezogen.
+   * eine gekauft wurde, count: so viele gezogen, extra: so viele Durchsagen außer der Reihe (Game.extraDurchsage) sind
+   * gekauft und warten noch auf ihre Lücke.
    */
   reset(seed) {
     this.rnd = mulberry32(seed >>> 0);
@@ -55,6 +56,7 @@ export class Durchsagen {
     this.pending = null;
     this.boughtT = -99;
     this.count = 0;
+    this.extra = 0;
     // (lief im letzten Bild ein Ladestopp, eine Folge? updateDurchsagen merkt so ihr Ende)
     this.wasCharging = false;
     this.wasTv = false;

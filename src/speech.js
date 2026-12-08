@@ -154,13 +154,15 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, priority, cut, stale, onStart, onEnd, onDrop }
+   * Text sprechen. opts: { episode, priority, cut, keep, stale, onStart, onEnd, onDrop }
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt. Untertitel zeigt der
    * Aufrufer mit onStart (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der Satz wird nie oder
    * nicht zu Ende gesprochen (aus der Warteschlange geworfen, veraltet, beim Beginn einer Folge abgebrochen).
    * episode: ein Satz der laufenden Folge BrunnenTV (episode(true)) – vor allen anderen, unter sich der Reihe nach, nie
    * abgebrochen. priority: OMI drängelt sich vor die Zuschauer und das Studio. cut: sofort – was gerade spricht, endet
-   * (nur kein Satz der Folge), die Warteschlange wartet dahinter.
+   * (nur kein Satz der Folge), die Warteschlange wartet dahinter. keep: Mini Adams eigenes Megafon (Taste H) – OMI
+   * drängelt sich nicht daran vorbei, es wartet und spricht ganz (bis 08.12.2026 warf jeder Satz OMIs ein wartendes
+   * Megafon still aus der Warteschlange: Taste gedrückt, Hupe, nichts gesagt; gefunden von der Gegenprobe der CI-Prüfung).
    */
   say(text, voiceKey = 'board', opts = {}) {
     const v = VOICES[voiceKey] || VOICES.board;
@@ -179,9 +181,10 @@ export class Speech {
     } else if (opts.priority) {
       // OMI drängelt sich vor (laufende Zuschauer-Durchsage wird abgebrochen)
       // (unter sich in der Reihenfolge, in der sie kamen – wie ihre Untertitel; die Folge bleibt vorn)
-      for (const q of this.queue) if (!q.opts.priority && !q.opts.episode) q.opts.onDrop?.();
-      this.queue = this.queue.filter((q) => q.opts.priority || q.opts.episode);
-      if (cur && !cur.opts.priority && !cur.opts.episode) this.cancelCurrent(true);
+      const bleibt = (q) => q.opts.priority || q.opts.episode || q.opts.keep;
+      for (const q of this.queue) if (!bleibt(q)) q.opts.onDrop?.();
+      this.queue = this.queue.filter(bleibt);
+      if (cur && !bleibt(cur)) this.cancelCurrent(true);
       this.queue.push(item);
     } else {
       if (this.queue.length > 2) return 0;

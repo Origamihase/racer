@@ -127,7 +127,9 @@ export class Lava {
     const reach = tb - LAVA.T * LAVA.reach[1];
     // (und das Ziel so weit, dass nach dem Countdown noch eine Minute Fahrt bleibt: quiet)
     const goal = g.navi.target ? g.navi.driveSecs() - tb - LAVA.T : Infinity;
-    if (!this.quiet() || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min || goal < 60) {
+    // (nicht, solange eine andere Durchsage außer der Reihe wartet, ds.extra: Lava hielte ihr die Lücke zu, bis sie
+    // bezahlt und ungehört verfällt – die Hymne nach der Fähre)
+    if (!this.quiet() || g.ds.extra || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min || goal < 60) {
       this.next = g.t + LAVA.retry;
       return;
     }
@@ -171,7 +173,9 @@ export class Lava {
       g.ui.wette(null);
       return;
     }
-    const left = Math.max(0, Math.ceil(this.on.end - g.t));
+    // (−1e-6: end ist g.t + 10 in Fließkomma, und (t + 10) − t ist manchmal 10,000000000002 – dann stand am Rand ein Bild
+    // lang 11; gefunden von der Gegenprobe der CI-Prüfung vom 08.12.2026)
+    const left = Math.max(0, Math.ceil(this.on.end - g.t - 1e-6));
     if (this.shown && this.shown.left === left) return;
     this.shown = { text: LAVA_TEXTE.zeile, progress: 1 - (this.on.end - g.t) / LAVA.T, left };
     g.ui.wette(this.shown);

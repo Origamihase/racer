@@ -74,6 +74,9 @@ ok(flagge('US') === '🇺🇸' && flagge('') === '', 'Flagge');
   ok(besonderesFor(10, hof, R).spezial === WASSERSPIEL, 'Folge 10 ohne Wasserspiel');
   const ri = { key: 'interview' };
   ok(besonderesFor(25, hof, R, { rubrik: ri }).rubrik === null, 'Jubiläum lässt die Rubrik stehen');
+  // (eine Sprachversion grüßt mit eigenem Satz, wo die Rubrik ihre Frage hätte: keine Rubrik, auch keine halbe)
+  for (const k of ['Los Angeles', 'Flensburg', 'Dinxperlo', 'Luxemburg']) ok(besonderesFor(5, byKey(k), R, { rubrik: ri }).rubrik === null, `Sprachversion in ${k} behält die Rubrik`);
+  ok(besonderesFor(5, hof, R, { rubrik: ri }).rubrik === ri, 'Rubrik ohne Sprachversion verloren');
   const aus = besonderesFor(10, hof, R, { zustand: 'aus' });
   ok(aus.spezial !== WASSERSPIEL && aus.jubelOffen, 'Wasserspiel an einem Brunnen ohne Wasser');
   ok(besonderesFor(11, hof, R, { jubel: true }).spezial === WASSERSPIEL, 'verschobenes Jubiläum kommt nicht');

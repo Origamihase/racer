@@ -263,8 +263,11 @@ export class EreignissePart {
     if (!this.tv && D.wasTv) this.dsMoment('folge');
     D.wasCharging = !!this.charging;
     D.wasTv = !!this.tv;
-    // (hält eine Durchsage außer der Reihe die Lücke frei, dsHold – der Boden ist Lava –, wartet der Stapel)
-    if (T.durchsage <= 0 && !D.pending && this.t >= this.studio.until && this.t >= this.dsHold && !this.tv && !this.charging && !this.automat) {
+    // (hält eine Durchsage außer der Reihe die Lücke frei, dsHold – der Boden ist Lava –, wartet der Stapel; ebenso,
+    // solange eine andere außer der Reihe gekauft ist und noch nicht sprach, D.extra: Bis 08.12.2026 kaufte der Stapel
+    // dann seine nächste, die in jeder Lücke schneller war, und eine schon bezahlte Hymne verfiel nach einer Minute
+    // ungehört; gefunden von der Gegenprobe der CI-Prüfung, Befund 1)
+    if (T.durchsage <= 0 && !D.pending && !D.extra && this.t >= this.studio.until && this.t >= this.dsHold && !this.tv && !this.charging && !this.automat) {
       T.durchsage = D.gap();
       const i = D.draw((d) => this.dsFits(d));
       if (i >= 0) {
@@ -324,10 +327,15 @@ export class EreignissePart {
     // und sie wartet dann, bis sie DS.quiet Sekunden fertig sind)
     const held = hold > DS.speak ? this.t + hold : 0;
     if (held) this.dsHold = Math.max(this.dsHold || 0, held);
+    // (bis sie spricht oder entfällt, kauft der Stapel keine neue: D.extra, updateDurchsagen)
+    D.extra++;
+    let offen = true;
     // (hält sie die Lücke noch selbst frei, gibt sie sie wieder her: Sie spricht jetzt, oder sie entfällt)
     const release = () => {
       if (this.voiceUntil === H) this.voiceUntil = Math.max(before, this.t);
       if (held && this.dsHold === held) this.dsHold = 0;
+      if (offen) D.extra = Math.max(0, D.extra - 1);
+      offen = false;
     };
     const go = () => {
       if (this.t > until || this.tv || this.charging || this.automat || !still()) return void release();
@@ -402,8 +410,10 @@ export class EreignissePart {
    */
   hymne(kind, ort = '') {
     const D = this.ds;
-    // (hält eine andere Durchsage die Lücke frei – Lava vor ihrer Brücke –, kauft niemand die Hymne: Sie müsste warten)
-    if (D.pending || this.tv || this.charging || this.automat || this.t < (this.dsHold || 0)) return;
+    // (hält eine andere Durchsage die Lücke frei – Lava vor ihrer Brücke –, kauft niemand die Hymne: Sie müsste warten;
+    // ebenso, solange eine andere außer der Reihe gekauft ist, D.extra: Bis 08.12.2026 kaufte nach der Fähre jemand
+    // gleich am Ortsschild die zweite, die zuerst sprach, und die erste verfiel bezahlt und ungehört – CI-Gegenprobe)
+    if (D.pending || D.extra || this.tv || this.charging || this.automat || this.t < (this.dsHold || 0)) return;
     const list = HYMNE[kind];
     const d = list[Math.floor(D.rnd() * list.length)];
     const name = D.buyer();
@@ -481,8 +491,9 @@ export class EreignissePart {
     // (Aktionen warten, bis die Szene vorbei ist: Der Megafon-Wunsch soll nicht in die Folge platzen)
     if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat) {
       T.trunk = rand(140, 220);
-      // („Hey OMI“ hat drei Bitten, jede einmal im Stream: Danach bittet niemand mehr)
-      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiN < HEY_OMI.length)));
+      // („Hey OMI“ hat drei Bitten, jede einmal im Stream: Danach bittet niemand mehr; und keine, solange eine gekaufte
+      // Durchsage noch wartet – zwei bezahlte in derselben Lücke, und eine verfällt ungehört)
+      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || (this.heyOmiN < HEY_OMI.length && !this.ds.pending && !this.ds.extra))));
       const name = viewerName();
       this.donate(name, a.price, a.name, { label: 'Aktionen' });
       this.eco.cheer('funny');

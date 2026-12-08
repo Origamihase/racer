@@ -9,12 +9,12 @@ import { untag } from './parts/stream.js';
 /**
  * Was das Studio vom Spiel liest oder aufruft (und sonst nichts): Spielzeit und Kasse, den Chat (für den Hallo-Satz
  * des Neuen), die Ökonomie (Stufe und Anlass) samt Game.causeTrue, ob ein Satz gerade stimmt (Game.fits), ob ein
- * Funkloch oder eine Szene läuft, bis wann OMI spricht (und bis wann eine Durchsage die Lücke freihält), die
- * Sprachausgabe, Töne und den Untertitel.
+ * Funkloch oder eine Szene läuft, ob der Wagen am Brunnen zum Halt bremst (halt, navi), bis wann OMI spricht (und bis
+ * wann eine Durchsage die Lücke freihält), die Sprachausgabe, Töne und den Untertitel.
  */
 export const STUDIO_HOST = [
   't', 'money', 'chat', 'chatLine', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging', 'voiceUntil', 'speech',
-  'audio', 'ui', 'automat', 'dsHold',
+  'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi',
 ];
 
 /**
@@ -113,11 +113,12 @@ export class Studio {
   }
 
   /**
-   * Ist das Studio gleich dran (die Stimmungsansage in s Sekunden fällig, ein „Alter!“ wartet)? Eine Sprachdurchsage
-   * lässt ihm dann den Vortritt (game/parts/ereignisse.js dsQuiet).
+   * Ist das Studio gleich dran (die Stimmungsansage in s Sekunden fällig, ein „Alter!“ oder ein Lob wartet)? Eine
+   * Sprachdurchsage lässt ihm dann den Vortritt (game/parts/ereignisse.js dsQuiet).
    */
   soon(s) {
-    return this.due <= s || this.extra?.kind === 'alter';
+    // (auch ein wartendes Lob: Sonst nähme eine Durchsage ihm die Lücke)
+    return this.due <= s || this.extra?.kind === 'alter' || !!this.cheer;
   }
 
   /**
@@ -162,13 +163,18 @@ export class Studio {
     // sonst ein paar Sekunden Abstand zum letzten Satz, etwa wenn die Stufe gleich nach einem Dank wechselt). Ein Gruß
     // wartet nicht auf die Pause zwischen den Zugaben: Der Neue hat ja schon Hallo gesagt.
     const alter = x?.kind === 'alter' && g.t - this.last > 3;
-    const mood = !alter && this.due <= 0 && g.t - this.last > 8;
+    // (wartet ein Lob fürs Manöver, wartet die Stimmungsansage: Das Lob gilt nur PRAISE.wait Sekunden, sie kann warten.
+    // Bis 08.12.2026 nahm sie ihm oft die Lücke, und nur etwa jede dritte Serie wurde gelobt; gefunden von der Gegenprobe
+    // der CI-Prüfung)
+    const mood = !alter && !this.cheer && this.due <= 0 && g.t - this.last > 8;
     // ein Lob fürs Manöver gleich, sobald niemand spricht (der Moment ist schnell vorbei), vor Gruß und Zugabe
     const cheer = !alter && !mood && this.cheer && g.t - this.last > PRAISE.pause && g.t - g.voiceUntil > PRAISE.pause;
     const greet = !alter && !mood && !cheer && this.greet && g.t - this.last > 10 && this.due > 6;
     if (!alter && !mood && !cheer && !greet && !(x && g.t - this.extraT > 75 && g.t - this.last > 15 && this.due > 10)) return;
-    // (in einer Szene – Folge, Ladestopp – schweigt das Studio und spricht danach)
-    if (g.funkloch > 0 || g.tv || g.charging || g.automat || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.t < (g.dsHold || 0) || g.speech.busy || g.speech.queue.length) return;
+    // (in einer Szene – Folge, Ladestopp – schweigt das Studio und spricht danach; ebenso, während der Wagen am Brunnen zum
+    // Halt bremst: Gleich beginnt die Folge und schnitte den Satz ab – gefunden von der Gegenprobe der CI-Prüfung vom
+    // 08.12.2026, ein Gruß setzte ein Bild vor „Willkommen bei BrunnenTV“ ein)
+    if (g.funkloch > 0 || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.t < (g.dsHold || 0) || g.speech.busy || g.speech.queue.length) return;
     let text;
     if (mood) {
       // Woran es liegt, sagt es gern dazu: bei guter Laune das Schöne, bei schlechter den Kummer – und in der Mitte

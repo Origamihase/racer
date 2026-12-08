@@ -465,7 +465,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       if (stage === 2 && g.tv && g.t > R.t0 + TV.call + 1 && !R.wish) {
         R.wish = true;
         // und Mini Adam ruft durchs Megafon (Taste H)
-        speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam');
+        speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { keep: true });
       }
       S.step(1 / 30);
       clock.t += 1 / 30;
@@ -524,6 +524,17 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     sp.episode(false);
     ok(dropped.join() === 'Alt' && sp.current && sp.current.text === 'Frisch', `3: veraltet ${dropped}, spricht ${sp.current && sp.current.text}`);
     sp.stopAll();
+    // OMI drängelt sich vor: Ein wartender Zuschauer-Satz entfällt, Mini Adams Megafon (keep, Taste H) wartet und spricht
+    clock.t += 1;
+    runTimers();
+    const weg = [];
+    sp.say('Eine Zuschauer-Durchsage spricht.', 'karla');
+    sp.say('Megafon', 'adam', { keep: true, onDrop: () => weg.push('Megafon') });
+    sp.say('Zuschauer', 'karla', { onDrop: () => weg.push('Zuschauer') });
+    sp.say('OMI', 'board', { priority: true });
+    const reihe = [sp.current && sp.current.text, ...sp.queue.map((q) => q.text)].filter(Boolean);
+    ok(weg.join() === 'Zuschauer' && reihe.join() === 'Megafon,OMI', `3: OMI drängelt, entfallen ${weg}, der Reihe nach ${reihe}`);
+    sp.stopAll();
     // höflich: Ein Satz, der laut Schätzung gleich fertig ist, darf ausreden – spricht er länger (die Stimme ist
     // langsamer als geschätzt), endet er spätestens nach EPISODE.polite
     clock.t += 1;
@@ -566,7 +577,8 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       sub.lines = sub.lines.filter((l) => l.t > 0);
       sub.showLine();
       const c = speech.current;
-      // das Studio spricht seit einer halben Sekunde, sein Untertitel steht: OMI hat etwas Wichtiges
+      // das Studio spricht seit einer halben Sekunde, sein Untertitel steht: OMI hat etwas Wichtiges (Date.now ist
+      // hier die gestellte Uhr clock, also Spielzeit: jeder Lauf gleich, auf jedem Rechner)
       if (asked === null && c && /^sprachstudio/.test(c.voiceKey) && Date.now() - c.start > 500 && sub.lines.some((l) => l.who === 'studio')) {
         asked = g.t;
         studioText = c.text;

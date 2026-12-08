@@ -148,17 +148,30 @@ export class Akku {
     let planned = trip.stop >= 0 || trip.post >= 0;
     // ein geplanter Park, den der Weg nach einem neuen Ziel nicht mehr erreicht (der Stopp wurde am Brunnen geplant, das
     // nächste Gebot führt anderswohin, der Park ist jetzt ein langer Umweg): OMI streicht ihn und sucht neu, statt den
-    // Akku auf dem Umweg leer zu fahren (Prüfstand zielwahl, Keim 513: 21 s ohne Strom vor der Einfahrt)
-    if (trip.stop >= 0 && p.battery < A.early && this.g.t >= (this.recheck ?? 0)) {
+    // Akku auf dem Umweg leer zu fahren (Prüfstand zielwahl, Keim 513: 21 s ohne Strom vor der Einfahrt) – aber nur,
+    // wenn es ohne ihn etwas Besseres gibt: einen Platz in Reichweite oder einen näheren. Ist der geplante der nächste,
+    // bleibt er, auch knapp: Sonst strich OMI ihn alle fünf Sekunden, nannte ihn gleich wieder, und der Wagen fuhr
+    // an ihm vorbei leer (CI-Prüfung vom 08.12.2026, zielwahl unter verschobenem Zufall). Einmal geprüft, bleibt es bei
+    // dieser Entscheidung, bis ein neues Ziel oder ein anderer Stopp den Weg ändert.
+    const key = trip.stop + ':' + trip.version;
+    if (trip.stop >= 0 && p.battery < A.early && this.g.t >= (this.recheck ?? 0) && key !== this.keep) {
       this.recheck = this.g.t + 5;
       const r = trip.nextRest();
-      // (… aber nur einmal je Park: Plant der Spieler ihn danach wieder ein, weil OMI nichts Näheres fand, bleibt er
-      // eingeplant – sonst strich und nannte OMI ihn alle fünf Sekunden neu, Prüfstand zielwahl, Keim 533)
+      // (… und nur einmal je Park: Plant der Spieler ihn danach wieder ein, bleibt er eingeplant – sonst strich und
+      // nannte OMI ihn alle fünf Sekunden neu, Prüfstand zielwahl, Keim 533; dropped, nach dem Laden wieder keiner)
       if (r && r.planned && !this.reachable(r) && r.park !== this.dropped) {
-        this.dropped = r.park;
-        this.g.say(fillTemplate(A.tooFar, { park: r.name }), 'think', { priority: false });
+        const pk = trip.stop;
         trip.setStop(-1);
-        planned = false;
+        const alt = trip.nextRest(fits);
+        // (derselbe Park ohne Plan, als Abstecher gerechnet, zählt nicht als etwas Besseres)
+        if (alt && (alt.park !== pk || alt.post >= 0) && (fits(alt) || alt.km < r.km)) {
+          this.dropped = r.park;
+          this.g.say(fillTemplate(A.tooFar, { park: r.name }), 'think', { priority: false });
+          planned = false;
+        } else {
+          trip.setStop(pk);
+          this.keep = trip.stop + ':' + trip.version;
+        }
       }
     }
     if (this.hadPlan && !planned) this.warned = 0;

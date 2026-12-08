@@ -1,0 +1,52 @@
+// Rüttel-Probe: alle Prüfstände noch einmal, mit verschobenem Zufall (tools/lib/ruettel.mjs). Ein Prüfstand, der hier
+// durchfällt, ist nur mit Glück grün: Die nächste fremde Änderung, die irgendwo einmal mehr würfelt, macht ihn rot,
+// obwohl das Spiel in Ordnung ist (CI-Prüfung vom 08.12.2026: 11 von 25 roten Läufen seit 25.11. waren solche
+// Fehlalarme). Läuft jede Nacht in GitHub Actions (.github/workflows/ruettel.yml), kein Pflicht-Check.
+//   npm run ruettel                 – K = 1, 2 und 3 nacheinander, alle Prüfstände
+//   npm run ruettel -- 2            – nur K = 2
+//   npm run ruettel -- 1 3 geld     – K = 1 und 3, nur Prüfstände mit „geld“ im Namen (wie npm test -- geld)
+// Was tun, wenn einer durchfällt: siehe tools/PRUEFEN.md, „Zufall“.
+import { spawn } from 'node:child_process';
+import { appendFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const hier = dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const ks = args.filter((a) => /^\d+$/.test(a)).map(Number);
+const filter = args.filter((a) => !/^\d+$/.test(a));
+const K = ks.length ? ks : [1, 2, 3];
+const preload = `--import=${pathToFileURL(join(hier, 'lib', 'ruettel.mjs')).href}`;
+
+function runde(k) {
+  return new Promise((fertig) => {
+    const env = { ...process.env, RUETTEL: String(k), NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} ${preload}`.trim() };
+    const p = spawn(process.execPath, [join(hier, 'pruefstaende.mjs'), ...filter], { env, stdio: ['ignore', 'pipe', 'inherit'] });
+    let aus = '';
+    p.stdout.on('data', (d) => {
+      aus += d;
+      process.stdout.write(d);
+    });
+    p.on('close', (code) => {
+      const m = aus.match(/^Durchgefallen: (.*)$/m);
+      fertig({ k, ok: code === 0, durch: m ? m[1].split(', ') : code === 0 ? [] : ['(Lauf abgebrochen)'] });
+    });
+  });
+}
+
+const ergebnis = [];
+for (const k of K) {
+  console.log(`\n=== Rüttel ${k}: jeder Würfel wirft vorher ${k}× weg ===`);
+  ergebnis.push(await runde(k));
+}
+
+const zeilen = ergebnis.map((r) => `| ${r.k} | ${r.ok ? 'alle grün' : r.durch.join(', ')} |`);
+const text = ['## Rüttel-Probe', '', '| Verschoben um | Durchgefallen |', '| --- | --- |', ...zeilen, ''].join('\n');
+console.log(`\n${text}`);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
+const glueck = [...new Set(ergebnis.flatMap((r) => r.durch))];
+if (glueck.length) {
+  const msg = `Nur mit Glück grün: ${glueck.join(', ')} – siehe tools/PRUEFEN.md, „Zufall“`;
+  console.log(process.env.GITHUB_ACTIONS ? `::error title=Rüttel-Probe::${msg}` : msg);
+  process.exit(1);
+}

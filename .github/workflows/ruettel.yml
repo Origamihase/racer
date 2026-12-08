@@ -1,0 +1,48 @@
+# Rüttel-Probe, jede Nacht: alle Prüfstände noch einmal mit verschobenem Zufall (`npm run ruettel`, tools/ruettel.mjs).
+# Fällt hier einer durch, ist er nur mit Glück grün – die nächste fremde Änderung, die irgendwo einmal mehr würfelt,
+# macht ihn in einem Pull Request rot, obwohl das Spiel in Ordnung ist. So fällt er vorher auf (CI-Prüfung vom
+# 08.12.2026, Befund 1: 11 von 25 roten Läufen seit 25.11. waren solche Fehlalarme).
+# Kein Pflicht-Check und kein Teil der CI eines Pull Requests: Sie hält nichts auf und veröffentlicht nichts. Die Liste
+# steht in der Zusammenfassung des Laufs; was dann zu tun ist, steht in tools/PRUEFEN.md unter „Zufall“.
+name: Rüttel-Probe
+
+on:
+  schedule:
+    # 02:17 UTC (03:17 Uhr MEZ): nachts, nicht zur vollen Stunde, wenn GitHub am vollsten ist
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruettel
+  cancel-in-progress: true
+
+jobs:
+  ruetteln:
+    name: Prüfstände, Zufall um ${{ matrix.k }} verschoben
+    runs-on: ubuntu-latest
+    # npm test braucht in der CI rund 9 Minuten
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      # (einige Prüfstände lesen das gebaute Spiel)
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Prüfstände mit verschobenem Zufall
+        run: npm run ruettel -- ${{ matrix.k }}

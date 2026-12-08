@@ -316,7 +316,7 @@ let parkLine;
     const toasts = [];
     const pops = [];
     g.ui.toast = (text, kind, key, parts) => toasts.push({ text, kind, key, parts, t: g.t, tally: g.tally.laden });
-    g.ui.money = (v, label) => pops.push({ v, label, t: g.t });
+    g.ui.money = (v, label) => pops.push({ v, label, t: g.t, kwh: g.ladeBill.kwh });
     const out = { S, g, toasts, pops, c: null, t0: -1, t1: -1, battery: null, money: null };
     // (vor dem ersten Gebot eingeplant, stürzt das erste Gebot ab – ein Fehler der Navi-Auktion von vorher, siehe NOTES)
     for (let i = 0; i < 30 * 900 && g.navi.opening; i++) S.step(1 / 30);
@@ -355,8 +355,6 @@ let parkLine;
     return out;
   };
   // a) eingeplante Säule, voll geladen, tief im Minus
-  // (Saat 4: Mit Saat 3 wird seit den Durchsagen vom 28.11.2026 vor der nächsten Ankunft ein zweiter Ladestopp fällig;
-  // die Runde zählt dann beide zusammen, richtig, aber hier geht es um die Zeile des einen)
   const a = charge({ seed: 4, after: 1200 });
   const g = a.g;
   const want = ladeKosten(100 - (a.c ? a.c.from : 0), g.player.capacity, a.c ? a.c.price.euro : 0);
@@ -374,10 +372,19 @@ let parkLine;
   const james = a.S.log.chat.find((m) => m.bot === 'james' && /^Ladestrom/.test(m.text));
   // (die Kasse stand bei −1000 €, damit die Spenden während des Ladens sie nicht ins Plus heben)
   ok(james && aPreis.cur === 'EUR' && james.text.startsWith(`Ladestrom (${a.c.name}): 71,3${NB}kWh × ${aPreis.label} = ${fmtCent(want.euro)} – die Stream-Kasse steht jetzt bei −`) && new RegExp(`−[\\d.]+,\\d\\d${NB}€\\.$`).test(james.text), `a: James ${james && james.text}`);
-  // die Runde am nächsten Ziel nennt den Ladestrom in einer eigenen Zeile
+  // die Runde am nächsten Ziel nennt den Ladestrom in einer eigenen Zeile: diesen Stopp und jeden weiteren seit der
+  // letzten Runde zusammen (je nach Zufall wird vor der nächsten Ankunft ein zweiter fällig, CI-Prüfung 08.12.2026;
+  // bis dahin hing die Probe an Keim 4, mit dem es bei einem blieb)
   const card = a.toasts.find((x) => x.key === 'rechnung' && x.t > a.t1);
   const line = card && card.parts.find((x) => /^Ladestrom/.test(x[0]));
-  ok(card && line && line[0] === `Ladestrom −${fmtCent(want.euro)} (71,3${NB}kWh)` && line[1] === 'minus schaden', `a: Runde ${card ? card.text : '(keine Ankunft)'}`);
+  const vorher = a.toasts.filter((x) => x.key === 'rechnung' && x.t < a.t0).at(-1);
+  const stroeme = a.pops.filter((x) => x.label === 'Ladestrom');
+  const runde = card ? stroeme.filter((x) => x.t > (vorher ? vorher.t : -Infinity) && x.t <= card.t) : [];
+  const davor = stroeme.filter((x) => x.t <= (vorher ? vorher.t : -Infinity)).at(-1);
+  const rEuro = Math.round(runde.reduce((s, x) => s - x.v, 0) * 100) / 100;
+  const rKwh = runde.length ? runde.at(-1).kwh - (davor ? davor.kwh : 0) : 0;
+  ok(card && line && runde[0] === pop && line[0] === `Ladestrom −${fmtCent(rEuro)} (${fmtKwh(rKwh)})` && line[1] === 'minus schaden', `a: Runde ${card ? card.text : '(keine Ankunft)'} (${runde.length} Ladestopps: ${fmtCent(rEuro)}, ${fmtKwh(rKwh)})`);
+  if (runde.length === 1) ok(line && line[0] === `Ladestrom −${fmtCent(want.euro)} (71,3${NB}kWh)`, `a: Runde mit einem Stopp ${line && line[0]}`);
   // nach der Runde zählt die nächste ohne diesen Strom
   ok(card && card.tally === 0, `a: der Ladestrom bleibt in der nächsten Runde stehen (${card && card.tally})`);
   // Abspann: eine eigene Zeile mit Zahl der Stopps und kWh, in der Farbe der Abzüge

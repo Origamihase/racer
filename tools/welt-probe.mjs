@@ -37,15 +37,18 @@ const DOCS = arg('docs') || undefined;
 const HALTE = Number(arg('halte')) || Infinity;
 
 // Last je Bild (alle Durchgänge zusammen: Schatten, Rückspiegel, Seitenfenster, Facecam) und Bestand über die Fahrt.
-// Gemessen am 29.11.2026 auf main: siehe die Zeile „Last“ und „Bestand“ am Ende jedes Laufs. Luft: rund ein Viertel.
+// Gemessen auf main: siehe die Zeile „Last“ und „Bestand“ am Ende jedes Laufs. Am 29.11.2026 rund ein Viertel Luft,
+// am 08.12.2026 (main 6f59019) nur noch 3 bis 10 % bei Last: Zwei Pull Requests, die die Welt je etwas reicher
+// machen, können sich hier gegenseitig rot machen. So ist es gewollt – wer die Grenze hebt, misst vorher die Bildzeit.
 export const GRENZEN = {
-  // gemessen: 3.805.429 und 724. Die Flüsse aus OpenStreetMap (PR #113) bringen mehr Brücken, die Rundfahrt hält
-  // seitdem auch an der Kinzig neben der Ausfahrt Wächtersbach mit ihren vielen Zubringerstücken; dort zeichnet schon
-  // main 856 Aufrufe (eigene Zählung mit allen Durchgängen, die Brücke selbst kostet 20), der Pull Request 874.
+  // gemessen am 08.12.: 3.804.069 und 727 (29.11.: 3.805.429 und 724). Die Flüsse aus OpenStreetMap (PR #113) bringen
+  // mehr Brücken, die Rundfahrt hält seitdem auch an der Kinzig neben der Ausfahrt Wächtersbach mit ihren vielen
+  // Zubringerstücken; dort zeichnet schon main 856 Aufrufe (eigene Zählung mit allen Durchgängen, die Brücke selbst
+  // kostet 20), der Pull Request 874.
   cockpit: { dreiecke: 4_100_000, aufrufe: 800 },
-  aussen: { dreiecke: 3_300_000, aufrufe: 610 }, // gemessen: 2.644.881 und 488
-  geometrien: 700, // gemessen: 531
-  texturen: 180, // gemessen: 141
+  aussen: { dreiecke: 3_300_000, aufrufe: 610 }, // gemessen am 08.12.: 3.212.084 und 579 (29.11.: 2.644.881 und 488)
+  geometrien: 700, // gemessen am 08.12.: 583 (29.11.: 531)
+  texturen: 180, // gemessen am 08.12.: 153 (29.11.: 141)
   programmeNeu: 2, // gemessen: 0 (Audit 4, Befund 5; vorher 14 bzw. 5: Innenraumleuchte, Schattenwerfer, Umgebungsbild)
 };
 // ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung

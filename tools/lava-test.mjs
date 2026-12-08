@@ -28,8 +28,14 @@ const src = readFileSync(new URL('../src/game/lava.js', import.meta.url), 'utf8'
 for (const u of ['https://youtu.be/u8sHNWmPoNY?t=11786', 'https://youtu.be/iFPh4Q1aXaY?t=6913', 'https://youtu.be/CcC1Kzms8r4?t=4820']) ok(src.includes(u), `Quelle ${u} fehlt`);
 
 // --- Im simulierten Stream ------------------------------------------------------------------------------------------
+// Acht Streams: Ob eine gewollte Durchsage ihre Brücke erwischt, hängt an der Strecke (OMI und die Navi-Ansagen sprechen
+// in ihre Lücke, ein Funkloch beendet sie); im Mittel gelingen gut sieben von zehn, auf ungünstigen Strecken vier. Die
+// Probe verlangt drei von zehn: So fällt auf, wenn Lava kaum noch zu hören ist, aber kein Zufall kippt sie. Bis zur
+// CI-Prüfung vom 08.12.2026 (Befund 1) verlangten vier Streams sechs von zehn und kippten bei jeder dritten bis
+// vierten unbeteiligten Änderung am Zufall.
+const STREAMS = [1, 2, 3, 4, 5, 6, 7, 8];
 const sum = { bought: 0, started: 0, won: 0, lost: 0 };
-for (const seed of [1, 2, 3, 4]) {
+for (const seed of STREAMS) {
   const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
   const g = sim.game;
   const rows = [];
@@ -57,6 +63,7 @@ for (const seed of [1, 2, 3, 4]) {
     // Durchsage in den letzten Sekunden der Probe hat ihren Countdown erst angefangen; dann muss er nur bis dahin stimmen)
     const r = rows.filter((y) => y.t >= x.t - 0.01 && y.t <= x.t + LAVA.T + 1 && y.row && y.row.text === LAVA_TEXTE.zeile);
     const n = x.t + LAVA.T + 1 <= g.t ? 5 : Math.min(5, Math.floor(g.t - x.t));
+    if (!n && !r.length) continue;
     ok(r.length >= n && r[0].row.left === LAVA.T && r.every((y, i) => i === 0 || y.row.left < r[i - 1].row.left), `Saat ${seed}: Countdown am Rand fehlt oder springt`);
   }
   // der Käufer zahlt die Durchsage, bei Erfolg den Bonus
@@ -66,9 +73,9 @@ for (const seed of [1, 2, 3, 4]) {
   for (const w of wins) ok(sim.log.chat.some((c) => c.t >= w.t && c.t <= w.t + 3 && /auf der Brücke, als die Lava kam/.test(c.text)), `Saat ${seed}: Bonus nach dem Erfolg fehlt im Chat`);
   ok(rows.filter((y) => y.row && y.row.text === LAVA_TEXTE.zeile).every((y) => !y.tv), `Saat ${seed}: Lava-Zeile in BrunnenTV`);
 }
-ok(sum.started >= 5 && sum.started >= sum.bought * 0.6, `nur ${sum.started} Lava-Countdowns (${sum.bought} gewollt) in vier Streams zu 50 min`);
-ok(sum.won >= 2, `nur ${sum.won} geschafft`);
-console.log(`  ${sum.bought} gewollt, ${sum.started} gekauft und gesprochen, ${sum.won} geschafft, ${sum.lost} Lava in vier Streams zu 50 min`);
+ok(sum.started >= 5 && sum.started >= sum.bought * 0.3, `nur ${sum.started} Lava-Countdowns (${sum.bought} gewollt) in ${STREAMS.length} Streams zu 50 min`);
+ok(sum.won >= 3, `nur ${sum.won} geschafft`);
+console.log(`  ${sum.bought} gewollt, ${sum.started} gekauft und gesprochen, ${sum.won} geschafft, ${sum.lost} Lava in ${STREAMS.length} Streams zu 50 min`);
 
 // --- Direkt: bei null auf der Brücke / daneben ----------------------------------------------------------------------
 {
