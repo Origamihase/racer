@@ -4,6 +4,7 @@
 // Stickstoff nur an Brunnen ohne Wasser, Sprachversion nach Land, Flensburg dänisch, Bilbao Fanclub, nichts im
 // Staffelfinale). Im simulierten Stream ruft Mini Adam in jeder besonderen Folge „Schöner Brunnen!“ (der Besitzer,
 // 27.11.2026: „sonst ist es kein BrunnenTV“), die Bauchbinde nennt die Folge, und der Fanclub wächst im Spielstand.
+import { RUF_FRUEH } from '../src/game/eroeffnung.js';
 import { places } from '../src/map/graph.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
@@ -26,7 +27,7 @@ const ok = (c, msg) => {
 const byKey = (k) => places.find((p) => p.key === k);
 
 // --- Texte an jedem Ort --------------------------------------------------------------------------------------------
-const room = (TV.call - TV.line - 0.3) / 1.35;
+const room = (TV.gruss - TV.line - 0.3) / 1.35;
 const fits = (l) => estimateSpeech(l, VOICES.adam.rate) <= room;
 const ruf = SCHOENER_BRUNNEN.say;
 let flussOrte = 0;
@@ -145,6 +146,9 @@ for (const [seed, force, album] of [[3, { spezial: 'wasserspiel' }, 0], [5, { sp
     const at = (x) => x.t - e.t0;
     const call = log.say.filter((x) => inside(x.t) && x.text === ruf);
     ok(call.length === 1 && Math.abs(at(call[0]) - TV.call) < 0.6, `Seed ${seed}, Folge ${e.n}: Ruf „Schöner Brunnen!“ ${call.length}×`);
+    // der Ruf kommt am Schluss (Besitzer, 08.12.2026): Vorher sagt niemand in der Folge „Schöner Brunnen“
+    const frueh = call.length ? log.say.filter((x) => inside(x.t) && x.t < call[0].t && RUF_FRUEH.test(x.text)) : [];
+    ok(!frueh.length, `Seed ${seed}: „Schöner Brunnen“ vor dem Ruf: ${frueh.map((x) => x.text).join(' | ')}`);
     const row = log.tv.find((x) => x.n === e.n);
     if (e.spezial) {
       ok(row && row.rubrik.startsWith(e.spezial.icon), `Seed ${seed}, Folge ${e.n}: Bauchbinde ohne Spezial ${JSON.stringify(row)}`);

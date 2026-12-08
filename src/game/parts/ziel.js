@@ -18,7 +18,7 @@ import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
 import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH } from '../rubriken.js';
 import { wertungFor, WERTUNG_CHAT } from '../wertung.js';
-import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA } from '../eroeffnung.js';
+import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
 import { ZUSTAND_TEXTE } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
 
@@ -883,7 +883,7 @@ export class ZielPart {
    * zweiter Satz – oft die Frage „Was ist das für ein Brunnen?“, die sein Ruf beantwortet, sonst sein Gruß an diesen
    * Brunnen (Figur, Name, echter Brunnen), die Zeile einer Rubrik oder der Gag im Ausland. Beide stehen unten im Bild
    * wie ein Megafon-Wunsch, nur mit Herrn Schönnbrun statt eines Käufers – als der moderiert Mini Adam die Folge
-   * (SCHOENNBRUN.label; die Bauchbinde darüber nennt ihn auch). Beide zusammen sind vor seinem Ruf (TV.call) zu Ende:
+   * (SCHOENNBRUN.label; die Bauchbinde darüber nennt ihn auch). Beide zusammen sind zu TV.gruss zu Ende (sein Ruf kommt erst nach dem Fazit, TV.call):
    * Mit langem Ortsnamen bleiben die kürzeren Sätze.
    */
   brunnenMegafon(tv) {
@@ -897,11 +897,12 @@ export class ZielPart {
     }
     // (echte Stimmen sprechen oft langsamer als geschätzt: Die Sätze lassen dem Ruf Luft)
     const est = (l) => estimateSpeech(l, VOICES.adam.rate);
-    const room = (TV.call - TV.line - 0.3) / SPEECH_SLACK;
+    const room = (TV.gruss - TV.line - 0.3) / SPEECH_SLACK;
     const R = tv.rng;
     const eroeffnung = tv.eroeffnung || EROEFFNUNG[Math.floor(R() * EROEFFNUNG.length)];
     const left = room - est(eroeffnung);
-    const fit = (list) => list.filter((l) => est(l) <= left);
+    // (sein Ruf „Schöner Brunnen!“ kommt erst am Schluss: Die Eröffnung nimmt ihn nicht vorweg, RUF_FRUEH)
+    const fit = (list) => list.filter((l) => est(l) <= left && !RUF_FRUEH.test(l));
     // (in Polen grüßt er auf Polnisch, in Frankreich nur verlegen: Podcast, Polnisch statt Französisch – data-memes.js;
     // dieser Gag geht dem Gruß an den Brunnen vor)
     const abroad = MEGAFON_AUSLAND[places[tv.place]?.cc];
@@ -996,8 +997,10 @@ export class ZielPart {
     const R = tv.rng;
     this.stats.wertung = Math.max(this.stats.wertung || 0, w.gesamt);
     if (!tv.rubrik) {
-      const room = (TV.nomi - TV.fazit - 0.3) / SPEECH_SLACK;
-      const fits = w.fazit.filter((l) => estimateSpeech(l, VOICES.adam.rate) <= room);
+      const room = (TV.call - TV.fazit - 0.3) / SPEECH_SLACK;
+      // (gleich danach kommt sein Ruf: ein Fazit ohne „Schöner Brunnen“, wenn es eins gibt)
+      const kurz = w.fazit.filter((l) => estimateSpeech(l, VOICES.adam.rate) <= room);
+      const fits = kurz.some((l) => !RUF_FRUEH.test(l)) ? kurz.filter((l) => !RUF_FRUEH.test(l)) : kurz;
       const line = fits.length ? fits[Math.floor(R() * fits.length)] : w.fazit.reduce((a, b) => (b.length < a.length ? b : a));
       this.audio.megafon();
       const dur = this.speech.say(line, 'adam', { episode: true, onStart: (d) => this.ui.megafon(line, d + 1, '', SCHOENNBRUN.label) });
@@ -1054,7 +1057,7 @@ export class ZielPart {
     const R = tv.rng;
     const I = INTERVIEW;
     this.audio.brunnenBlubb?.();
-    const line = this.ui.brunnenAntwort?.(I.blubb[Math.floor(R() * I.blubb.length)], TV.nomi - ANTWORT_T - 0.1, 'Der Brunnen antwortet');
+    const line = this.ui.brunnenAntwort?.(I.blubb[Math.floor(R() * I.blubb.length)], TV.call - ANTWORT_T - 0.1, 'Der Brunnen antwortet');
     if (line && typeof line === 'object') line.top = true;
     const c = I.chatAntwort[Math.floor(R() * I.chatAntwort.length)];
     this.later(0.5, () => this.chat(c, viewerNameAt(Math.floor(R() * 9973))));
@@ -1103,7 +1106,7 @@ export class ZielPart {
     const W = WUNSCHBRUNNEN;
     this.audio.pling();
     this.audio.brunnenBlubb?.();
-    const line = this.ui.brunnenAntwort?.(W.blubb[Math.floor(R() * W.blubb.length)], TV.nomi - ANTWORT_T - 0.1, 'Der Brunnen nimmt die Münze');
+    const line = this.ui.brunnenAntwort?.(W.blubb[Math.floor(R() * W.blubb.length)], TV.call - ANTWORT_T - 0.1, 'Der Brunnen nimmt die Münze');
     if (line && typeof line === 'object') line.top = true;
   }
 

@@ -22,6 +22,13 @@ export const EROEFFNUNG = [
   'Na ja, willkommen bei BrunnenTV.',
 ];
 
+/**
+ * Sein Ruf „Schöner Brunnen!“ kommt am Schluss der Folge (der Besitzer am 08.12.2026: „‚Schöner Brunnen‘ soll nicht
+ * gleich am Anfang von BrunnenTV zu hören sein, sondern eher am Ende.“). Was Mini Adam vorher durchs Megafon sagt –
+ * Eröffnung, zweiter Satz, Fazit –, nimmt ihn nicht vorweg: Sätze, auf die das passt, bleiben dort weg.
+ */
+export const RUF_FRUEH = /sch(ö|oe?)+ner\s+brunnen/i;
+
 /** Die Frage nach dem Brunnen (der Ruf „Schöner Brunnen!“ beantwortet sie). */
 export const FRAGE = ['Was ist das für ein Brunnen?', 'Was ist das für ein Brunnen?', 'Was haben wir denn da?', 'Was haben wir hier?'];
 

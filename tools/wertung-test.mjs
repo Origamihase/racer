@@ -33,15 +33,15 @@ try {
 }
 ok(places.every((p) => MASSE[p.key ?? p.name]), 'ein Ort ohne Brunnenmaße');
 
-// 2. Sätze passen in die Folge: Eröffnung + zweiter Satz vor dem Ruf, Fazit vor NOMI
-const gruss = (TV.call - TV.line - 0.3) / SLACK;
+// 2. Sätze passen in die Folge: Eröffnung + zweiter Satz vor der Wertung (TV.gruss), Fazit vor dem Ruf am Schluss
+const gruss = (TV.gruss - TV.line - 0.3) / SLACK;
 for (const e of EROEFFNUNG) for (const f of FRAGE) ok(estimateSpeech(e, rate) + estimateSpeech(f, rate) <= gruss, `Eröffnung + Frage zu lang: „${e} ${f}“`);
 ok(EROEFFNUNG.every((e) => /willkommen/i.test(e) && /BrunnenTV/.test(e)), 'jede Eröffnung heißt bei BrunnenTV willkommen');
 ok(ANTWORT_CHAT.every((l) => /Schöner Brunnen|ein schöner/i.test(l)), 'Chat-Antwort ohne „Schöner Brunnen“');
-const fazitRaum = (TV.nomi - TV.fazit - 0.3) / SLACK;
+const fazitRaum = (TV.call - TV.fazit - 0.3) / SLACK;
 for (const s of STUFEN) for (const l of s.fazit) ok(estimateSpeech(l, rate) <= fazitRaum, `Fazit zu lang: „${l}“`);
 for (const z of Object.values(ZUSTAND)) for (const l of z.fazit) ok(estimateSpeech(l, rate) <= fazitRaum, `Fazit (Zustand) zu lang: „${l}“`);
-ok(TV.call < TV.karte && TV.karte < TV.fazit && TV.fazit < TV.nomi && TV.nomi < TV.end, 'Ablauf der Folge: Ruf, Karte, Fazit, NOMI, Ende');
+ok(TV.gruss <= TV.fazit && TV.karte < TV.fazit && TV.fazit < TV.call && TV.call < TV.nomi && TV.nomi < TV.end, 'Ablauf der Folge: Gruß, Karte, Fazit, Ruf, NOMI, Ende');
 for (const [k, l] of Object.entries(WERTUNG_CHAT)) ok(l.length >= 2, `Chat zur Wertung „${k}“ hat zu wenige Zeilen`);
 
 // 3. Skala: aufsteigend, jede Stufe kommt auf der Karte vor

@@ -1,18 +1,18 @@
 // Rubriken von BrunnenTV: Manche Folgen haben ein eigenes Format (der Besitzer am 28.11.2026 zur Probe-Rubrik: „ja,
-// gerne“). Die erste ist das Brunnen-Interview: Mini Adam stellt dem Brunnen durchs Megafon eine Frage, ruft wie in
-// jeder Folge „Schöner Brunnen!“, dann antwortet der Brunnen – er plätschert –, und OMI übersetzt.
+// gerne“). Die erste ist das Brunnen-Interview: Mini Adam stellt dem Brunnen durchs Megafon eine Frage, der Brunnen
+// antwortet – er plätschert –, Mini Adam ruft wie in jeder Folge zum Schluss „Schöner Brunnen!“, und OMI übersetzt.
 //
 // Der Ruf „Schöner Brunnen!“ bleibt in jeder Rubrik, wie er ist (der Besitzer, 27.11.: „‚Schöner Brunnen‘ muss
 // wirklich immer sein, sonst ist es kein BrunnenTV“): Eine Rubrik ersetzt nur den Gruß davor und OMIs Satz danach.
 //
-// Längen wie in brunnentexte.js: Die Frage ersetzt den Gruß und muss vor dem Ruf zu Ende sein (höchstens gut 38
+// Längen wie in brunnentexte.js: Die Frage ersetzt den Gruß und muss zu TV.gruss zu Ende sein (höchstens gut 38
 // Zeichen), OMIs Übersetzung bleibt unter 91 Zeichen (tools/rubriken-test.mjs prüft beides an jedem Ort).
 // Platzhalter wie in brunnentexte.js fuelle: {brunnen}, {ort}, {stein}, {n}.
 // Reine Daten und Logik ohne Grafik (läuft unter Node).
 import { TV } from '../world/xxl/brunnentv.js';
 
 /**
- * Wann die Antwort des Brunnens kommt (Sekunden der Folge): nach dem Ruf, vor OMIs Übersetzung (TV.nomi) – wo sonst
+ * Wann die Antwort des Brunnens kommt (Sekunden der Folge): nach der Frage, vor dem Ruf am Schluss (TV.call) – wo sonst
  * Herr Schönnbrun sein Fazit spricht (TV.fazit; in einer Rubrik steht die Wertung nur auf der Karte).
  */
 export const ANTWORT_T = TV.fazit + 0.2;

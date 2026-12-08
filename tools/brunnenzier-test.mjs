@@ -30,7 +30,7 @@ const ok = (c, msg) => {
     if (fails <= 25) console.error('FEHLER: ' + msg);
   }
 };
-const room = (TV.call - TV.line - 0.3) / 1.35;
+const room = (TV.gruss - TV.line - 0.3) / 1.35;
 const OMI_MAX = 91;
 const PAARE = [['gitter', 'poller'], ['tafel', 'trinkwasser'], ['gitter', 'blumen'], ['gitter', 'tafel'], ['gitter', 'trinkwasser'], ['masken', 'blumen']];
 const DEUTSCH = new Set(['DE', 'AT', 'CH', 'LI', 'LU']);
