@@ -404,6 +404,19 @@ const LAMPS = {
 const MIRROR = [null, { droop: 0.07, fold: 0.12 }, { droop: 0.2, fold: 0.28 }, { droop: 0.5, fold: 0.62 }];
 
 /**
+ * Leere Form mit denselben Attributen wie die, die später kommt (Lage, Normale, auf Wunsch UV): three.js übersetzt
+ * für eine Form ohne Normalen ein eigenes Programm (seit 0.187 zählt HAS_NORMAL mit). Mit leeren Attributen gilt schon beim
+ * Vorwärmen das Programm, das die Fahrt braucht, sonst kam es erst beim ersten Blick auf den Schaden (Drohne).
+ */
+function leereForm(uv = false) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([], 3));
+  if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute([], 2));
+  return g;
+}
+
+/**
  * @param {object} h Haken aus tesla.js (damageHooks): root, body, slots, seams (Fugen), sticker, plateF, plateR, mirrors (Gehäuse,
  *   Glas), mirrorZ, bodyPoint(u, φ, v), sidePhi(s, φ), L, n, lampUV { head(s), drl(s), tail(s) } (je (a, t) → [u, φ])
  */
@@ -426,15 +439,15 @@ export class TeslaDamage {
       map: atlas, transparent: true, depthWrite: false, roughness: 0.55, metalness: 0, side: THREE.DoubleSide,
       polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
     });
-    this.decals = new THREE.Mesh(new THREE.BufferGeometry(), this.decalMat);
+    this.decals = new THREE.Mesh(leereForm(true), this.decalMat);
     this.decals.renderOrder = 1;
     this.decals.visible = false;
     const cover = (opacity) => W.basic({
       color: 0x050607, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide,
       polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6,
     });
-    this.outMesh = new THREE.Mesh(new THREE.BufferGeometry(), cover(0.9));
-    this.flickMesh = new THREE.Mesh(new THREE.BufferGeometry(), cover(0));
+    this.outMesh = new THREE.Mesh(leereForm(), cover(0.9));
+    this.flickMesh = new THREE.Mesh(leereForm(), cover(0));
     this.outMesh.renderOrder = this.flickMesh.renderOrder = 1;
     this.outMesh.visible = this.flickMesh.visible = false;
     this.steam = new SteamWisps({ count: 14, size: 0.55, origin: new THREE.Vector3(0, 0.72, this.zF + 0.32), spread: 0.45, rise: 0.9 });
@@ -789,7 +802,7 @@ export class TeslaDamage {
       }
     }
     this.decals.geometry.dispose();
-    const ng = new THREE.BufferGeometry();
+    const ng = pos.length ? new THREE.BufferGeometry() : leereForm(true);
     if (pos.length) {
       ng.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       ng.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
@@ -820,7 +833,7 @@ export class TeslaDamage {
       parts.push(surfacePatch(this.h.bodyPoint, uvFn, { ns: kind === 'drl' ? 2 : 8, nt: 22, lift: 0.011 }));
     }
     mesh.geometry.dispose();
-    mesh.geometry = parts.length ? mergeSimple(parts) : new THREE.BufferGeometry();
+    mesh.geometry = parts.length ? mergeSimple(parts) : leereForm();
     mesh.visible = parts.length > 0;
   }
 

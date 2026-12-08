@@ -1,0 +1,295 @@
+# Befunde Paket 67
+
+## Malta | 7.6.18 | komplette Aufzeichnung (XuR-yL3Ily0, Stream 07.06.2018, hochgeladen 2018-07-01, Livestream-Aufzeichnung 5:10:28)
+https://youtu.be/XuR-yL3Ily0
+Kurzinhalt: SkylineTV LIVE auf Malta am maltesischen Nationalfeiertag (Sette Giugno). Start auf der Fähre von Gozo nach Malta, dann holt Adam Guide „Mr. Monster Jammer“ am Terminal ab und fährt zum ersten Mal live im Linksverkehr mit einem Automatik-Mietwagen (Mellieħa Bay, Mdina mit Game-of-Thrones-Tor, Mosta, Valletta). Abschluss mit der Feier am Grand Harbour, Feuerwerk und einem großen BrunnenTV-Comeback am Brunnen vor dem Stadttor von Valletta. Sprachstudio/Technik: CF; Mods CF, Malte, Ice Dragon.
+
+### Teil 1: Fähre Gozo – Malta (0:00:00 – 0:33:00)
+- [Fakt] 0:02:17 – Holpriger Start: nur zwei Verbindungen; 0:03:16 Stream-Schlüssel für Twitch fehlt („Ich habe einen Fehler gemacht“), deshalb startet der Stream erst nur auf YouTube (0:07:24); 0:10:40 dank CF auch auf Twitch.
+- [Ort] 0:05:27 – „So, da sind wir live vom Boot, denn hinter uns liegt jetzt Gozo.“ Überfahrt Gozo → Malta dauert ca. 25 Minuten, Fähre um 18 Uhr; Autofähre, als Fußgänger knapp 10 € (0:14:04); Pendlerpass ca. 200 € für ein halbes/ganzes Jahr (0:15:45).
+- [Gag] 0:08:19 – Bei starkem Wind: „das haben wir alles nur diesem 20.000-Euro-Mikrofon zu verdanken“ (später im Stream wird es zum „1000-Euro-Mikrofon“, 2:40:07).
+- [Fakt] 0:08:39 – WeStream-Abo (ca. 10 €) zum Ändern der Ziele „on the fly“; wird von Janas Karte abgebucht, die sie Adam mal geliehen hatte (0:10:50) – „sie hört es ja jetzt, wenn sie es schneidet in zwei, drei Tagen“ (Jana schneidet die Aufzeichnungen). Später fragt Jana im Chat: „Was geht von meiner Karte ab?“ (3:31:36).
+- [Person] 0:09:35 – Mods: CF, Malte und Ice Dragon. CF „sorgt wieder, dass die Technik komplett da ist. Alles, was ich so verhaue, korrigiert er“ und sagt Adam den Chat durchs Ohr. QSO4U hostet.
+- [Gag] 0:11:27 – „Ich habe auch natürlich wieder einen Guide bei mir: das sind im Prinzip alle Leute aus Malta … ich habe alle Leute hier eingeladen, deswegen schauen die auch so lustig“ (0:13:05 „Das mit den Guides war natürlich nur ein Spaß“).
+- [Ort] 0:11:53 – Comino: Insel mit offiziell drei bzw. fünf Einwohnern; laut Guide (0:39:11) ein Felsen mit Höhlen, kleiner Festung, Hotel, Ferienhäusern und der Blue Lagoon (extrem blaues, klares Wasser, viele Touristen).
+- [Gag] 0:12:59 – Chat: „Wo ist Svenja aus Potsdam?“ – Adam: „In Potsdam.“
+- [Person] 0:13:12 – Guide Mr. Monster Jammer („Monster Gemma“ im Transkript) hat Adam nach Malta geholt („Adam, komm mal nach Malta, ich zeig dir was“), hat aber die Fähre verpasst, weil er an einem Terminal ohne Boot wartete.
+- [Fakt] 0:14:36 – Adam hat sich nicht mit Sonnencreme eingeschmiert („die Sonne ballert gar nicht so, weil es windig ist“) und wundert sich über Kopfschmerzen.
+- [Gag] 0:15:03 – Chat: Bist du wirklich wegen einer Spende nach Malta gefahren? – „Ja, ich bin zufällig immer am Donnerstag da, wo die Leute spenden.“
+- [Fakt] 0:15:23 – Adam ist „seit vorgestern“ auf Malta.
+- [Gag] 0:16:14 – „Jetzt kommen sie, am Ende kommen sie alle. Am Ende bekomme ich nach der Sendung immer die Fragen: Darf ich mitkommen?“
+- [Mechanik] 0:17:00 – Live-Stalking: Adams Position ist auf der Homepage skylinetv.live zu sehen („von der Navigation aus einfach auf Live-Stalking drücken“), ab 0:17:51 „direkt auf dem offenen Meer“.
+- [Gag] 0:18:14 – Chat: Würdest du für 2000 € über Bord springen? – „Das wäre wegen des Zeitplans ein bisschen blöd.“
+- [Gag] 0:19:07 – „Ich meine, ich habe 15 Netze aneinander gebündelt“ (Übertreibung; real: zwei/drei SIM-Karten); 0:23:30 der Rucksack enthalte „15.000 Objekte“, eine Kontrolle würde „10 Stunden dauern“; 0:34:38 „15.000 Bildschirme“.
+- [Fakt] 0:19:24 – Keine Pillen gegen Seekrankheit genommen.
+- [Gag] 0:20:00 – Schiffsdurchsage („Women and children first“) und eine Lautsprecher-Box-Durchsage laufen gleichzeitig: „Da haben sich zwei Durchsagen überlappt. Aber die zweite Durchsage ist nicht von mir.“
+- [Ort] 0:21:08 – Malta: kaum Sandstrand, „Stein, Stein, Stein“, und wo man baden kann, „sind dann immer jeweils 10.000 Hotels“.
+- [Mechanik] 0:21:38 – Hymne auf See: „Wir sind auf offenem Meer und wir streamen in Full HD, streamen Full HD …“ („Sagt man offene See oder offenes Meer?“).
+- [Fakt] 0:22:14 – WLAN auf dem Boot „funktioniert beschissen“; Adam hat den Rucksack umgebaut (Überraschung für später, „wenn wir in der Dunkelheit sind“), behauptet scherzhaft, oben sei eine Satellitenantenne dran.
+- [Fakt] 0:23:40 – Adams „große Theorie“: Auf Malta wird es extrem früh dunkel (Abgleich mit CF am Vorabend), „dafür ballert die Sonne extrem“. Zieht sich durch den Stream (3:05:43: „Es wird hier viel schneller dunkel. Und das ist für mich nicht nachvollziehbar“).
+- [Mechanik] 0:24:13 – Städtegebote: Zuschauer entscheiden per Spende, wo Adam nächsten Donnerstag hinfliegt; Deutschland „ab 0 Euro“, zwei Auslandsziele mit geringem Minimum; „es zählt immer das, wofür am meisten zusammengekommen ist“.
+- [Gag] 0:24:33 – Manuel spendet 150 € für „Hogwarts“ – „Ich weiß jetzt nicht, ob ich über den Betrag überraschter sein soll oder über den Ort.“ Es folgen Spenden für Ravenclaw, Hufflepuff, Gryffindor, Slytherin („Sizzl… Sizzlering“), „Hogwarts-Hütte beim Butterbier“, „Honigtopf“ („ich weiß, dass es ein Haus bei Winnie Puuh ist“) und später „Tropfender Kessel“ – Running Gag „Das ist ein Haus in Hogwarts, ich weiß, ich weiß“ (0:29:39). Adam: Sollte es gewinnen, holt er sich „Harry-Potter-Hardcore-Fans“.
+- [Fakt] 0:25:53 – Konsequent donnerstags 18–22 Uhr; „richtig lustig wird es erst … wenn wir in Asien sind“, Hawaii wäre 6 Uhr morgens.
+- [Gag] 0:27:20 – „Falsche Bude.“ (nachdem jemand ihm den Hogwarts-Hinweis zugeflüstert hat); „Raus. Alle raus.“
+- [Fakt] 0:28:05 – Heute ist Nationalfeiertag auf Malta.
+- [Gag] 0:28:32 – Chat: „Dann kannst du den Boden küssen, wenn du an Land bist, das ist ein Brauch.“ – „Wenn das ein Brauch ist, dann sollte ich das tun.“ Malte im Chat (0:33:58): „Ich würde den Boden lecken.“
+- [Fakt] 0:28:47 – Preise auf Malta günstig: Wasser 20–30 Cent im Laden, auf der Fähre Softdrinks 1,80 €, Chips 90 Cent; Gummibärchen 1,20 € (in anderen Stream-Ländern ca. 1,80–1,90 €) – „Deutschland ist immer am günstigsten.“
+- [Mechanik] 0:31:05 – Box-Regel angepasst: Nachrichten mit „187-Dingern“ werden geschwärzt („War lustig, haben alle gelacht, aber wir müssen ein bisschen aufpassen. Ich hab dich im Auge.“).
+- [Fakt] 0:31:38 – Zuschauer: 45 Twitch, 220 YouTube.
+- [Mechanik] 0:32:26 – Preise Lautsprecher-Durchsagen: 5 € für die „ganz normale Sprachnachricht“ unterwegs, 2 € wenn man im Auto sitzt (2 € lohnten sich wegen Umsatzsteuer und Transaktionsgebühren eigentlich nicht; Guthabenkonto wird zu wenig genutzt). 2:12:41: „wir hatten 20 Minuten am Stück 50.000 Nachrichten und am Ende bleibt 12 Euro hängen“.
+- [Person] 0:33:05 – Begrüßung „Hallo, Mr. Monster Jammer. Best Friends for Life.“ – „Mensch, du siehst ja richtig Kulturi-mäßig aus.“ – „Mir fehlt noch so ein Hawaii-Hemd.“
+- [Idee] Hogwarts-Spendenserie als Ortsvorschlags-Gag („Ich weiß, das ist ein Haus in Hogwarts“); Durchsage „Wir sind auf offenem Meer und wir streamen in Full HD“; Running Gag „15 gebündelte Netze / 15.000 Objekte im Rucksack“.
+
+### Teil 2: Ankunft, Mietwagen, erste Fahrt im Linksverkehr (0:33:00 – 1:05:00)
+- [Fakt] 0:34:20 – Mr. Monster Jammer ist mit einer Billig-Airline („mit den Russen“) gekommen, „die sind gar nicht so zuverlässig“; er ist seit über einer Woche auf Malta (0:36:44), zum zweiten Mal (0:38:55).
+- [Mechanik] 0:34:31 – Tonakku: „Leute, wenn der Ton bald weg ist, sagt einfach nur Bescheid“ – Codewort „Ton F“ / „Ton ist scheiße“ (0:48:27).
+- [Person] 0:34:44 – Meister Proper spendet 25 € für Valencia (Auftakt einer ganzen Spendenserie, s. u.).
+- [Person] 0:35:07 – Mr. Monster Jammer: Im Chat hieß es die ganze Zeit „Malta mit Malte“, also lud er Malte ein; dann kam Meister Proper und berief sich auf die „Guide-Regel“, „und dann ist Malte halt leider wieder weggegangen“. Erklärung: Malte ist „immer bemüht, stets als Guide zur Verfügung zu stehen“, Meister Proper „das Gegenteil“; beide unterstützen den Stream auch finanziell. „Immer wenn du Meister Proper ankündigst, ist noch ein anderer Guide dabei.“
+- [Fakt] 0:38:02 – Adam wollte sparsam sein und hat „ein ranziges Hotel erwischt“; Aufpreis für Klimaanlage, obwohl laut Buchungsportal nur „Deckenlüfter“ inklusive; Seife musste er sich aus einem Ersatzfach seines Koffers zusammensuchen (0:39:52).
+- [Fakt] 0:38:42 – Adam: „Es ist egal, wie schön die Ecke ist, es gibt immer Müll.“ (zieht sich als Beobachtung durch den Stream).
+- [Fakt] 0:40:22 – 320 Sonnentage, „immer dieser Wind“, nie unerträglich warm (Guide).
+- [Mechanik] 0:41:00 – Chat-Umfrage: 64 % für „Auto im Linksverkehr“ statt Bus.
+- [Gag] 0:42:13 – Chat: „Was macht man als Urlauber auf Malte?“ – Guide: „in manchen Sprachen heißt Malta Malte“; „Ich weiß auch nicht, wieso man Ferien auf Malte verbringen sollte.“ Running Gag Malta/Malte (2:18:23: „Malta war schon immer Malta. Malta war schon immer Malte.“; 2:11:41: schlechte Bildqualität = „das Netz von Malte“).
+- [Gag] 0:42:44 – WLAN-Passwort „1 1 1 1 1“.
+- [Gag] 0:43:24 – Chat: „Das sieht aus, als würden sich die Autos am Strand sonnen“; Guide: das wohlig-warme Gefühl, in ein aufgeheiztes Auto einzusteigen.
+- [Mechanik] 0:44:33 – Spenden-Reset: Ortsgebote verfallen nach jedem Stream („nach jedem Stream wird resettet“); bei Unklarheiten E-Mail schreiben.
+- [Fakt] 0:45:06 – Mietwagen mit Automatik, Lenkrad rechts. Adam ist auf Malta erst zweimal gefahren und noch nie zuvor im Linksverkehr: „Leute, ihr müsst mir wirklich helfen … das ist jetzt kein Spiel.“
+- [Gag] 0:45:47 – „Schreibt bitte in jedem zweiten Wort links“ – Chat-Missverständnis: „Werden Links vom Nightbot gesperrt?“ – „Nein, nicht Links, also nicht Links … dass ich links fahren soll.“
+- [Gag] 0:46:36 – Chat: Auf Malta ist „keine einzige Wolke am Himmel“ – „Stimmt, ich bin ja auf dem Boden.“ (Wortspiel mit Adam Wolke).
+- [Gag] 0:46:44 – Requisiten-Gag: Mr. Monster Jammer zeigt „Maltes vergessenes Buch zum Thema Arbeitsrecht“ – „Da steht auch drin: Malte Malteson aus der Klasse 6b vom Gymnasium Emskirchen“, mit Notizen zum Thema Livestreaming. Adam: „Unser Jurist Malte, der mich auch immer berät in Sachen Unternehmensfragen.“ (Vorbild für Walte).
+- [Gag] 0:48:43 – Chat-Fahrlehrer: „Die Spiegel müssen noch ausgeklappt werden“ („guter Hinweis, hätte ich nicht gemacht“); „Das Lenkrad ist auf der falschen Seite“ – „Jetzt fangen die Probleme wirklich an.“
+- [Gag] 0:49:24 – Chat: „der erste Unfall in der Geschichte von SkylineTV LIVE“; Guide hat in fünf Tagen Malta acht Unfälle beobachtet ([kein Gag] als Unfall-Gag mit Opfern; nur die Fahrangst-Komik nutzen).
+- [Gag] 0:50:26 – Laptop darf nicht zugeklappt werden, „weil dann kündigt Twitch die Partnerschaft, die ich niemals haben wollte und auch gar nicht habe“.
+- [Gag] 0:50:37 – Adam will „auf die Kupplung treten – das geht aber nicht“ (Automatik); 0:51:43 „Ich bin jetzt auf N. N steht für Neutral, habe ich gerade gelernt.“
+- [Gag] 0:52:01 – Auf der Hinfahrt vom Flughafen „10.000 Sachen falsch gemacht, war komplett auf falschen Spuren, aber es hat keiner gemerkt, weil keiner da war“ – Blitzer für falsche Seite gibt es nicht, „die gucken dann verwirrt und denken sich: okay, der wollte niemanden überholen“.
+- [Gag] 0:52:52 – Chat: „Welche Farbe haben die Airbags?“ – „Wir werden sehen, in 20 Minuten ungefähr.“
+- [Fakt] 0:53:09 – „Welches Navi nehmen wir überhaupt? Hier ist ja gar kein Navi“ – Handy-Navi; Route: Mellieħa Bay → Mdina → Valletta (Feierlichkeiten zum Nationalfeiertag).
+- [Ort] 0:54:18 – Mdina: Drehort von Game of Thrones („Eingangstor der Game-of-Thrones-Szene“), Stadt „komplett ohne Autos“ und mit fast keinen Einwohnern.
+- [Gag] 0:54:52 – Box-Text eines Kindes: Fischaugen-Kamera auf ein ferngesteuertes Auto schrauben, „damit kannst du dann zu Leuten fahren und Quatsch machen“ – „Wenn Kinder mir sowas vorschlagen, kann ich automatisch nur Ja sagen.“
+- [Gag] 0:57:03 – Handbremse noch angezogen; „Mut zur Lücke“ beim Ausparken.
+- [Gag] 0:58:43 – „Ich habe weit und breit kein McDonald's gesehen“; Display-Symbole „sagen immer Werkstatt, Werkstatt“ (0:58:58).
+- [Fakt] 0:59:08 – Chat: langweilig – Adam: Malta hat ca. 490.000 Einwohner, 360.000 davon im Ballungsraum um Valletta; Strecken dauern; „schaut sonst die Zusammenfassung an“.
+- [Gag] 1:01:28 – „Hupen, ihr seid vom Fernsehen.“ – „Die Hupe geht nicht.“ – „Drück da nicht so doll drauf rum, wir brauchen den Airbag noch.“
+- [Fakt] 1:01:52 – Adam hat auf der Hinfahrt Bremse und Gas gleichzeitig gedrückt; „kein Wunder, dass es so nach Bremse gerochen hat … verbrannt“ – Chat und Guide raten ab 1:50:36 immer wieder: „Bremse und Gas mit einem Fuß!“ (Fahrschul-Diskussion bis 1:53:15).
+- [Fakt] 1:02:43 – Ca. 3000 Bauern auf Malta können die Insel komplett mit Gemüse, Obst und Fleisch versorgen (Guide).
+- [Ort] 1:03:24 – Red Tower, Festung/Wachturm; „an jedem Zipfel von Malta irgendwelche Wachtürme“.
+- [Gag] 1:03:59 – „Kreisverkehr ist sowieso das Allerschlimmste, weil das ist zweispurig“ (Running Gag: „Wieso ist einfach jeder Kreisverkehr zweispurig?“ 2:04:52).
+- [Gag] 1:04:49 – Chat: „Schneller fahren, die Schilder sind pro Person angegeben“ – „Ah, also 2 mal 60 für 120.“
+- [Idee] Spiel-Modus „Linksverkehr“: Chat-Fahrlehrer-Durchsagen („Spiegel ausklappen!“, „Bremse und Gas mit einem Fuß!“, „Schreibt in jedem zweiten Wort links“), Kupplung tritt ins Leere, zweispuriger Kreisverkehr als Endgegner; Walte-Requisite „Arbeitsrecht-Buch, Klasse 6b“.
+
+### Teil 3: Mellieħa Bay, Kinnie, neue Stimmen (1:05:00 – 1:35:00)
+- [Ort] 1:05:10 – Mellieħa Bay: Parkplatz gefunden – „Heute geht alles reibungslos“; Parkplätze und Toiletten auf Malta kostenlos.
+- [Fakt] 1:06:58 – Katzen überall: „Manche sind sehr klug, die gehen zu den ganzen Restaurants, die sind auch sehr dick. Andere sind nicht so klug, die sind auch sehr schlank.“ (Guide).
+- [Fakt] 1:08:51 – Muscheln mitnehmen ist auf Malta streng verboten.
+- [Fakt] 1:09:05 – Oben ohne verpönt, kein FKK; sehr christliches Land; „es gibt in Malta 365 Kirchen, für jeden Tag eine“. Chat: Was passiert im Schaltjahr? – „Dann wird eine abgerissen. Temporär.“
+- [Ort] 1:09:32 – Festung über Mellieħa mit Bunker aus dem Zweiten Weltkrieg (3000 Luftangriffe in 2,5 Jahren, Platz für ca. 5000 Menschen, von Hand in den Fels geschlagen) ([kein Gag], Krieg).
+- [Fakt] 1:10:33 – Stream bricht ab; 1:12:00 Erklärung: Adam hat Steckdosenadapter vergessen (britisches System, „weil Malta ja mal eine britische Kolonie war“) und alle Akkus beim Testlauf auf der Fähre am Vortag verbraucht (CF hat sich alles geduldig angeguckt); musste in 24 Stunden möglichst viele Akkus laden, drei USB-Geräte gleichzeitig am Laptop.
+- [Fakt] 1:12:50 – Ansteckmikro: Ein Einzelteil war bei Tom; beim ersten Einsatz übersteuert.
+- [Gag] 1:13:26 – „Ich präsentiere die einzige Besucherin dieses Cafés.“
+- [Gag] 1:13:51 – Chat: „Gönnt euch einen Mojito.“ – „Ihr wisst, dass ich Auto fahre? Ihr wisst, dass ich links fahren muss. Ihr wisst, dass ich Automatik fahre.“
+- [Fakt] 1:14:02 – Chat: In Prora ist der Strand schöner – Strand hier künstlich aufgeschüttet; natürlicher Sand auf Malta eher rot.
+- [Fakt] 1:14:30 – „Ihr macht schon die ganzen Wortspiele und so. Auf euch kann ich mich verlassen. Wenn ich mal irgendwas denke … irgendeiner spricht es immer aus.“
+- [Fakt] 1:14:52 – Strandcafé: Tee 1 €, „we can make any food off the menu you wish“; teuer auf Malta sind nur Sonnencreme und After-Sun (ca. 11 € pro Flasche).
+- [Gag] 1:16:17 – Nickname „Drunken Disaster“ – „da gab es bestimmt eine böse Geschichte mit bösem Erwachen“.
+- [Fakt] 1:16:31 – Maltesisches Nationalgericht laut Guide: Bragioli (Fleisch in Tomatensauce).
+- [Mechanik] 1:17:22 – Ratespiel mit Passanten („wo kommst du her?“) scheitert, weil die angesprochene Frau Malteserin ist; sie spricht einen Satz Maltesisch („klingt nach Arabisch und Italienisch“); Adam: „Es ist mein erstes Mal auf der linken Seite.“
+- [Mechanik] 1:19:39 – NEUE BOX-STIMMEN: mehrere englische Stimmen, „ganz neu ist ein Typ, den ich eingebaut habe, der so klingt, als wenn er schreien würde“ (Schreihals – Vorbild Brüll-William) und „eine Stimme, ich habe ihn einfach nur den Creepy Opa genannt, der flüstert“ (nur für englische Texte). Bestätigt 2:11:07: „ganz neu ist eben dieser Schreihals und auch neu eine Stimme mit diesem creepy flüsternden Opa“.
+- [Gag] 1:21:27 – Box (nach dem Formatieren der Speicherkarte): „Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.“ – „Ganz herzlichen Dank für diesen sehr subtilen Humor … ab mit der Brechstange.“ (Unterhosen-Witz erneut, vgl. London Paket 63).
+- [Fakt] 1:21:58 – Spezielle 4K-Speicherkarte, ca. 90 €.
+- [Gag] 1:22:07 – Box: „Lieber Adam, lieber Monster Jammer, ich wünsche euch einen angenehmen Tag. Möge die Macht mit euch sein. Lebe lang und in Frieden.“ – „Das ist aber nett. Nette Kinder heutzutage.“
+- [Fakt] 1:22:24 – Lieblingstiere: Mr. Monster Jammer das Faultier; Adam mag Koalas, „vor allen Dingen auch Affen. Die sind so schön schlau“.
+- [Gag] 1:23:14 – Schild Kameraüberwachung: „Aktuell im Einsatz. Das kann ich nur bestätigen, liebes Malta. Von 18 bis 22 Uhr.“
+- [Fakt] 1:25:27 – Geschenk des Guides: Kinnie, maltesisches Softdrink („wird nur hier gebraut“), bittersüß mit Orange und Kräutern; Adam (1:31:58): „schmeckt ein bisschen wie Cola, aber es ist einfach so sauer“ – Guide: „süße Sachen sind ja nicht erfrischend bei Hitze“. Später findet man einen Kinnie-Automaten (4:09:45).
+- [Fakt] 1:27:14 – Auf Malta ist fast alles auf Englisch beschriftet (Straßenschilder, Speisekarten).
+- [Gag] 1:30:47 – Chat: „Gehen die Automaten?“ – „Die Automaten? Welche Automaten?“ (Running Gag „die Automaten wollen geben“; 3:31:01 Casino: „Und wollte der Automat geben oder nicht?“ – „Nein.“).
+- [Gag] 1:32:28 – Chat: Könnt ihr das Autodach aufmachen? – Dachverkleidung ist locker – „Vermieter, ich habe gedacht, das gehört so“.
+- [Gag] 1:33:07 – Box: „Ich bin die kleine Schwester von Mr. Monster Jammer, er hat mich am Flughafen vergessen … Mama und Papa sind schon sauer.“ – „Stimmt, dass ich eine kleine Schwester habe? Seit wann?“
+- [Fakt] 1:34:16 – Mietwagen startet jedes Mal mit Radiomusik, Reifendruck-Warnung „deflated“ – „man kann einfach auf X drücken“; Autos und Busse auf Malta „nicht in so einem ultra guten Zustand“; Beulen am Auto normal (2:14:43).
+- [Idee] Stimmen-Auswahl erweitern: „Schreihals“ (Brüll-William-Ursprung, Malta 7.6.18) und „Creepy Opa“ (Flüsterstimme); Durchsage „Möge die Macht mit euch sein“; Getränke-Objekt „bittersüße Insel-Limo“ (Parodie); Schild-Gag „Kameraüberwachung aktiv von 18 bis 22 Uhr“.
+
+### Teil 4: Fahrt Richtung Mdina (1:35:00 – 2:15:00)
+- [Gag] 1:35:17 – Navi-Ansage: „Und Leute, bevor ihr denkt, das ist Kassandra, das war sie nicht. Die ist ja viel freundlicher.“ (Fräulein-Kassandra-Bezug).
+- [Gag] 1:38:25 – Tonausfall: „Da wurde versehentlich von einer Putzfrau der Stecker gezogen … von unserer Putzfrau Veronika“ (Ausrede-Figur mit Akzent-Parodie „Ich nix Kamerafrau“; Herkunfts-Stereotyp hier weggelassen) – mögliches Vorbild/Bezug zur Spielstimme Weronika.
+- [Fakt] 1:38:08 – „Ich nehme euch immer mit auf eine virtuelle Fahrt.“
+- [Fakt] 1:39:11 – Box-Wortspiel über eine Lehrerin „Frau Leber“ und eine Krankheit ([kein Gag], Krankheit).
+- [Gag] 1:40:00 – Box spielt eine Frankfurter U-Bahn-Ansage (U1 Richtung Ginnheim, U3 Richtung Oberursel-Hohemark, U8 Richtung Riedberg) – Heimatbezug Frankfurt mitten auf Malta.
+- [Fakt] 1:41:09 – Zuschauer: 78 Twitch, über 200 YouTube.
+- [Gag] 1:41:24 – Zu CF wegen verspätet durchgesagter Spenden: „Bitte immer sofort. Seit Jahren sage ich: bitte immer sofort.“
+- [Gag] 1:41:36 – „Nicht hupen, ich überlege noch. Hupen mich nicht weg.“; 1:41:59 „Aber ich bin doch nur ein dummer Tourist, der einfach, während er das erste Mal im Linksverkehr fährt, auch noch zehn andere Sachen macht.“
+- [Gag] 1:42:07 – Box-Text „Okay Google, wie ist das Wetter in Siegen?“ – das Handy antwortet live („19 Grad, bewölkt“); Adam versucht minutenlang, „Okay Google“ abzuschalten (Angst, dass Zuschauer Anrufe oder den Notruf auslösen; Chat schlägt SMS „es ist aus“ an die Freundin vor), stellt schließlich die Erkennungssprache um – „Solange du dem Chat nicht verrätst, welche Sprache es ist.“
+- [Mechanik] 1:46:54 – Spenden-Vorlesen im Auto: 3 € für den „Tropfenden Kessel“, Mauerblümchen, Meister Proper „fast 35 € für Valencia – zur Belohnung bekommst du einen Kreisverkehr“.
+- [Fakt] 1:48:09 – „Baustellen ohne Ende“; außerorts meist Tempo 80.
+- [Gag] 1:50:00 – Enge Dorfstraßen mit Gegenverkehr: Guide: Malteser sind nett, „meist gibt das letzte Auto dann Lichthupe“; Busse fahren durch Gassen, „da scharren die Spiegel am Haus vorbei“ – „Busfahrer möchte ich hier wirklich nicht sein.“
+- [Fakt] 1:51:16 – Ein VW Käfer begegnet ihnen.
+- [Mechanik] 1:51:35 – Spenden für Ortsvorschläge laufen bis 21 Uhr, „plus zusätzliche Zeit für die Verlängerung“; Chatter Schocker „sucht dringend eine Freundin“, dafür könne man auch spenden.
+- [Fakt] 1:52:05 – Adam fährt selten Auto: „mir ist die Zeit halt immer zu schade, wenn ich da irgendwie 18 Stunden unterwegs bin für einen Stream – in der Zeit habe ich schon wieder zwei Stunden Material geschnitten“.
+- [Gag] 1:52:31 – „Wir haben ein bisschen Pixelsuppe, Leute … hier sind keine Häuser, hier ist gar nichts.“
+- [Gag] 1:53:38 – „Heute, Leute, bauen wir den ersten Unfall.“ – „Fuck you“-Schreie in engen Kurven, „Danke, Turi. Ich nix deutsch.“
+- [Gag] 1:54:13 – Chat: „Zieh den linken Schuh aus.“ – „Ich zieh dich gleich aus.“
+- [Gag] 1:55:41 – Box: „Hallo Adam, hier spricht deine Nita [Hörfehler, vermutlich Oma] … Das haben wir dir nicht christlich beigebracht … Komm sofort nach Hause.“ – „Lass uns am Esstisch darüber reden. Ich wusste das nicht.“
+- [Gag] 1:56:04 – Box: „Achtung, Achtung! Hier spricht das Bundesamt für Güterverkehr. Sie sind linksseitig überladen. Fahren Sie sofort links ran.“ – Adam: „Ich habe zwei oder drei Rucksäcke links … Ersatzrucksack … die sind alle links, da habt ihr recht.“
+- [Gag] 1:56:42 – „Hinten unser zweiter Guide, der nicht gesehen werden möchte“ (Running Gag des unsichtbaren Guides, vgl. „geheimer Stalker“ London).
+- [Fakt] 1:57:11 – Adam hat zwei Tage den Stream vorbereitet, zahlt ca. 300 € drauf; kein Making-of geschafft; die Einspieler-Software gibt das Livesignal nicht richtig weiter, deshalb heute komplett abgeschaltet „mit hervorragendem Ergebnis“ (Details 3:03:16: teure Software, zweiter Rechner, Fehlerprotokoll an Hersteller, keine Antwort).
+- [Gag] 1:59:08 – Box: „Hier spricht der Lebemann aus Hamburg. Ich bin fasziniert von deiner wilden Fahrt. Ich wäre zu alt für diesen Scheiß, ich lasse mich lieber fahren.“
+- [Fakt] 1:59:36 – Streaming-Einstellung: Ton hat Vorrang vor Bild („egal wie vermatscht es ist, es sollte immer noch ein bisschen Ton da sein“).
+- [Gag] 1:59:49 – Box: „Hier spricht die Mutter von Mr. Monster Jammer. Er hat gelogen, sein Lieblingstier ist Pummel-Hummel. Nun muss ich die ganze Zeit Pummel-Hummel trösten.“
+- [Gag] 2:00:24 – „Die Achterbahnfahrt ist gleich vorbei“; „10.000 Katzen, die auf dem Weg rumlaufen“.
+- [Ort] 2:01:03 – Typische maltesische Straßenhäuser: zwei Etagen, kleiner Balkon oder Erker, „sehen immer so ein bisschen aus wie Festungen“; manche schön renoviert, manche Ruinen; Bauschäden werden toleranter behandelt als in Deutschland. Im Hotel kam die Hälfte des Duschwassers aus dem Schlauch.
+- [Gag] 2:02:10 – Box: „Sicherheitshinweis: Bitte lassen Sie Ihre Katzen nicht unbeaufsichtigt. Please don't lassen your Katze außer Augen.“
+- [Fakt] 2:02:23 – Katzen-Diskussion: Guide fand in einer Müllecke ein Nest mit sieben, acht Katzen, ist „kein Katzenfreund“ („Ein Hund macht alles, dass er anerkannt wird. Die Katze sagt einfach: fick dich“); Adam findet Katzen „ganz cool“, 2:31:26 „ich liebe ja auch Katzen“. Chat-Umfrage Hund vs. Katze: 50/50 (2:07:32). Katzen schlafen im Hotel in Feuerschalen.
+- [Gag] 2:03:44 – Wellensittich-Frage: „Meine Schwester hatte einen Wellensittich … Geschichten, die völlig egal sind, Teil 324.“
+- [Ort] 2:04:06 – Ta' Qali: Nationalstadion und Handwerkerdorf auf einem ehemaligen Militärflughafen, in den Hangars Schmuck, Souvenirs und Glasbläsereien (drei Glasfirmen).
+- [Gag] 2:05:20 – „Man macht immer einen Schulterblick bei jedem Scheiß“; später Checkliste „Rückspiegel, Seitenspiegel, Schulterblick“ (3:37:30) – „Ich bin die Liste komplett durchgegangen.“
+- [Gag] 2:05:52 – Box: „Hier spricht Meister Proper. Wo treffen wir uns nächste Woche? Gehst du endlich deine Zusage ein und kommst mal zu dem Ort, an dem ich auf dich warte? Ich bin langsam sauer auf dich.“ – „Dann ist das ein Missverständnis, weil ich bin eigentlich immer hingefahren, wo für abgestimmt wird.“
+- [Gag] 2:07:09 – „Die Google-Tante ist auch so geil, die sagt mir nach zehn Metern, wenn ich schon längst reingefahren bin, dass ich reinfahren soll. Wir haben 2018!“ (3:57:13 erneut: „Du bist zu spät!“).
+- [Gag] 2:08:37 – Nach Stream-Neustart: „Sorry, Leute, Malta hat ein Gesetz erlassen … aber dann haben wir so ein 32-köpfiges Technikerteam, das hat sich sofort hingesetzt, ist in einen Flieger gestiegen.“
+- [Gag] 2:10:00 – Box mit neuer Stimme: „Nächste Station Friedhof Sindlingen, bitte steigen Sie alle aus. Die Fahrt endet hier.“ (Frankfurter Haltestellen-Parodie; Stimme „in nächtelanger Kleinarbeit“ eingebaut) ([kein Gag] wegen Friedhofs-/Gräber-Bezug nur vorsichtig nutzen).
+- [Fakt] 2:10:29 – Stream läuft mit drei SIM-Karten; mit Kameramann gäbe es bald wieder „schöneres Bild“.
+- [Mechanik] 2:11:18 – „Solange wir im Auto sind, immer 2 Euro die Sprachnachricht, wenn wir draußen sind 5 Euro“ – „andere YouTuber … haben auch immer nur Durchsagen für 4 oder 5 Euro, und die sitzen irgendwo“.
+- [Mechanik] 2:13:36 – Spenden: 5 € für Mödlareuth („Dorf mit 40 Einwohnern, Bayern“), Meister Proper 40 € für Valencia, 3 € für Bulgarien.
+- [Fakt] 2:14:56 – 249 Zuschauer.
+- [Idee] Box-Durchsagen-Pool (harmlos): „Bundesamt für Güterverkehr – Sie sind linksseitig überladen“, „Lassen Sie Ihre Katzen nicht unbeaufsichtigt“, „Hier spricht die Mutter … Pummel-Hummel trösten“, „Okay Google, wie ist das Wetter in Siegen?“ (Handy antwortet); Ausrede-Durchsage „32-köpfiges Technikerteam ist schon im Flieger“; Navi-Gag „sagt die Abzweigung zehn Meter zu spät an“.
+
+### Teil 5: Mdina – Game-of-Thrones-Tor, Würfel, Frau Leber (2:15:00 – 2:57:00)
+- [Gag] 2:15:16 – Adam liest Verbots-Piktogramme am Parkplatz falsch und kreativ vor: „Livestreaming ist erlaubt, ist sogar explizit darauf hingewiesen … es ist gestattet, sein Fahrrad zu nehmen und dann ganz, ganz schnell damit zu fahren.“ Später am Stadttor (2:36:52): „Es ist nicht gestattet zu trompeten“ (Hupverbot), „elektronische Fledermäuse sind auch verboten“, Drohnenverbot, Segway verboten, „Frauen mit Hupen erlaubt“; 3:06:07 „runterfallen ist verboten laut dem Schild“.
+- [Ort] 2:16:17 – Mdina: komplett mittelalterliche, ummauerte Stadt, kaum bewohnt, hauptsächlich Kirchen und Klöster, „unheimlich still“, enge Gassen, keine Autos, „kein Fun Park“, alles original; Läden fast alle nach außen an die Stadtmauer verbannt (2:50:21).
+- [Gag] 2:17:03 – Chat: „Das sieht aus wie der Innenhof der JVA.“ – „Da habe ich nicht so viel Erfahrung, weil die Polizei hat mich immer schon vorher rausgelassen.“
+- [Gag] 2:17:49 – Überwachungskamera zwischen Abflussrohren – Chat: „Das ist ein Duschkopf“; „Stammen die Kameras auch noch aus dem Mittelalter?“ – „nicht mal schwarz-weiß, einfach nur schwarz … Gameboy-Classic-Auflösung“.
+- [Gag] 2:20:53 – Chat: Stellt eine Filmszene nach – Problem: „wir beide haben Game of Thrones nicht gesehen“; Chat: „Den Baum da kennt man von SkylineTV LIVE – Staffel 2, Folge 71.“ Chat: „Ihr habt beide GoT nicht gesehen und belagert uns hier“ (2:22:45).
+- [Mechanik] 2:22:29 – Mindestsumme für Valencia: 410 € (Malte).
+- [Gag] 2:22:03 – Chat-Filmidee: „Ein riesiger eiserner Würfel fällt vom Himmel und begräbt Adam unter sich“ – Adam spielt es an einem würfelförmigen Monument nach, das Drehbuch schreibt der Chat live („Die Würfel sind gefallen!“, „Oh nein, die Riesen dort, sie spielen Kniffel“, „Es ist ein Eierspalterwürfel“), danach ein derbes „Tutorial“ (nicht zitierbar); „Das war eine Kunstinstallation wie bei der Blauen Nacht 2018“. ([kein Gag]: Adam selbst vermutet, es könnte ein Kriegsmahnmal sein – „klingt schon nach Krieg“; nur der Würfel-vom-Himmel-Teil ist nutzbar.)
+- [Fakt] 2:28:48 – Erwähnt: Stream „vor zwei Wochen“ in Bocholt (Grenznähe Niederlande).
+- [Gag] 2:29:14 – „So, gleich haben wir wieder einen wunderschönen Ausblick über Nürnberg. Äh, Malta, sorry.“ (Ortsverwechslung; 2:38:45 „sieht aus wie irgendein Ding in Nürnberg, da hätten wir uns die Reise sparen können“).
+- [Gag] 2:29:27 – „Das ist ein Ort, hier gehe ich halt wirklich öfters hin, um in einer Blumenhose nachzudenken.“
+- [Gag] 2:30:41 – Chat: „Romantisch, das abendliche Malte.“ – „Nein, du bist romantisch.“
+- [Gag] 2:31:07 – „Hier ist der Weg gewesen, an dem der König in Game of Thrones vorbeiging.“ – „Hier ist auch der Weg gewesen, wo Adam Wolke vorbeiging in SkylineTV LIVE.“
+- [Gag] 2:31:34 – „Es riecht nach Fast Food. Typisch Mittelalter.“
+- [Idee] 2:32:28 – Guide: „Eigentlich müsstet ihr raten, wie viele Katzen wir heute noch sehen.“
+- [Gag] 2:33:56 – Chat: Für wie viel Geld machst du nächste Woche eine 5000-Kalorien-Challenge in vier Stunden? – „Was für ein Scheiß.“
+- [Fakt] 2:35:31 – Hintergrund des Feiertags (Sette Giugno, Aufstand gegen die britische Kolonialmacht mit Todesopfern; später laut Passant Selbstverwaltung/Parlament, 4:51:56) ([kein Gag], Tod/Politik).
+- [Mechanik] 2:36:28 – Spenden: 2 € für „Uns Kirchen“, 2 € von „440 Hertz“, Meister Proper 50 € für Valencia („Eieieiei“).
+- [Ort] 2:37:20 – Das „legendäre Tor“ von Mdina (Game-of-Thrones-Drehort); Kanonen; erstmals eine Malta-Flagge, „ein bisschen verkehrt rum … sieht eher aus wie die Flagge von Monaco“ (2:39:15).
+- [Gag] 2:40:00 – Flüster-Einheit in der stillen Stadt: „Lüstern flüstern – die neue Show mit Adam: beruhigende gelbe Lichteinfälle auf antikem Boden, gepaart mit schönen Flüstereinheiten“; „wenn sich andere Touristen das abgucken, dann werden sie auch flüstern, obwohl es überhaupt keinen Grund gibt“ – prompt platzt eine sehr laute Box-Durchsage hinein (2:41:48).
+- [Fakt] 2:41:12 – Kloster, das die Nonnen nicht verlassen dürfen, auch nach dem Tod nicht ([kein Gag], Tod).
+- [Gag] 2:42:08 – Die Creepy-Opa-Stimme liest einen englischen Wikipedia-Text über Mdina vor, inklusive „backslash single quote“ (Escape-Fehler im Text; tritt 3:27:08 erneut auf) – „Das ist tatsächlich unsere Creepy-Stimme.“
+- [Ort] 2:42:54 – Klassische rote britische Telefonzelle und britische Briefkästen (Kolonialzeit).
+- [Gag] 2:43:33 – Box in Dauerschleife: „Get to the chopper!“ – Adam: „Sorry, sorry, sorry … Wir haben nur dreimal sorry, das wird auch bezahlt.“
+- [Person] 2:44:36 – Spende für Ilshofen von „Jakuno, unser Ehrenkameramann aus Ludwigsburg … mit Sabrina“.
+- [Mechanik] 2:44:52 – Spenden (der Link, 5 € für Mödlareuth) finanzieren das maltesische SIM-Kartenpaket.
+- [Gag] 2:45:37 – Erinnerung an Malente: dort beim Supermarkt-Einkauf (mit Drehgenehmigung) übergroße Hygieneartikel gekauft, „ungeöffnet übrig … falls irgendjemand die braucht“.
+- [Gag] 2:46:27 – Guide: „Im Zweifelsfall sag einfach: heute ist Feiertag.“
+- [Person] 2:46:47 – Frau Leber: Adams ehemalige Lehrerin, wiederkehrende Erzählfigur (bereits früher erwähnt: hat mal ein Buch auf den Tisch geworfen). Neue Geschichte: Sie klappte das Buch zu, sagte „So ein Unfug muss ich mir nicht mehr geben“ und ging raus – in Wirklichkeit hatte sie nur ein wichtiges Telefonat. Adam: „Deswegen benutze ich das Wort [Unfug] immer ganz gerne, das kommt alles von ihr.“ 4:10:22: „Frau Leber war das Schlimmste.“ (Echter Name einer Privatperson; im Spiel nur mit Parodienamen, Beschimpfungen weggelassen.)
+- [Gag] 2:47:41 – Box-Gruß: „Hallo Adam, Grüße aus Halle an der Saale. Paramsamsam.“
+- [Mechanik] 2:49:42 – Max 5 € für Siegen – „Siegen ist weiter im Rennen … Irgendwann wird Siegen siegen.“ Abstimmung bis 21 Uhr, Verlängerung um 5 Minuten bei einem Gebot kurz vorher.
+- [Gag] 2:50:00 – „Das ist der sogenannte Standard Tower. Ein typischer Tower.“
+- [Gag] 2:50:42 – Chat: „Habt ihr schon Pappkartons gesehen?“ – „Lustigerweise eine Menge Müll gesehen, aber keine Pappkartons.“ (Pappe-Ritual).
+- [Fakt] 2:51:50 – Upload: Muss ein Stream neu hochgeladen werden, nimmt Adam das hochwertigere SD-Karten-Material; in 90 % der Fälle nicht mehr nötig; 25 GB Full HD; die Zusammenfassung enthält auch Speicherkarten-Material.
+- [Fakt] 2:54:20 – Adams Antwort-E-Mails landen seit zwei Wochen im Spam-Filter („besonders bei Google“) – Gruß an den Zuschauer, der ihn nach Schottland eingeladen hat.
+- [Gag] 2:54:58 – Box-Dauerschleife „Wie kommst du nach King's Cross?“ (Erinnerung an London).
+- [Mechanik] 2:55:37 – Box-Technik: Badword-Filter eingebaut, Bitte „keine Nazi-Parolen“; Adam sucht einen Java-Algorithmus gegen doppelte Texte („die Hälfte des Codes von SkylineTV LIVE ist in Java“); 4:08:53: „Nach dem aktuellen Stand haben sich alle benommen“, „Schwarzwort-Filterliste“; 4:10:57 Chat-Vorschlag Textanhang – „gute Idee, aber manipulierbar“.
+- [Fakt] 2:56:20 – Zuschauer: 218 YouTube, 47 Twitch.
+- [Fakt] 2:57:11 – Viele lassen auf Malta Autos und Türen offen – Guide: „so christlich, die klauen nicht“; „sehr netter Eindruck, aber halt sehr vermüllt“.
+- [Idee] Weltobjekt „Würfel, der vom Himmel fällt“ (Kniffel-Riesen); Flüster-Modus „Lüstern flüstern“ mit Creepy-Opa-Stimme; Pannen-Durchsage mit „backslash single quote“; Running Gag „Irgendwann wird Siegen siegen“; Schilder-Fehllesung als Mini-Rubrik („Trompeten verboten“, „Frauen mit Hupen erlaubt“).
+
+### Teil 6: Mosta, Rekordspenden, Lüfter-Rucksack (2:57:00 – 3:23:00)
+- [Fakt] 2:59:13 – Treppen in Deutschland haben ein genormtes Höhen-Breiten-Verhältnis, auf Malta nicht.
+- [Ort] 2:59:49 – Blick auf die Kirche (Rotunde) von Mosta, eine der größten Kuppeln der Welt.
+- [Fakt] 3:00:03 – Chat: Noch nie so viel unbebaute Fläche im Livestream.
+- [Gag] 3:00:29 – „Ich hab ein Alter gehört. Ein Alter oder ein Malta?“ – CF und der Chat sagten gleichzeitig „Malta“ – „Wir sind ja schon seelenverbunden.“; Guide grüßt CF – „Nee, CF wollte nichts mit dir zu tun haben … Nein, der macht nur Spaß.“
+- [Mechanik] 3:01:16 – Meister Proper spendet 215 € für Valencia („damit ich ihm seine Füße küssen kann“) – „Das ist echt eine Malta-Spende“; Mindestsumme für Valencia erreicht. Zweitplatziert ist Hogwarts – „Sie verarschen mich doch hier gerade.“ „Ich mache ja immer Werbung für den Zweitplatzierten.“
+- [Gag] 3:02:30 – Adam singt Meister Proper eine improvisierte „maltesische Nationalhymne mit modifiziertem Meister-Proper-Text“ (Fantasie-Kauderwelsch mit Harry-Potter-Zaubersprüchen, kein echter Hymnentext).
+- [Fakt] 3:04:20 – Für Nachzügler Chris: „eine Kapander-mäßige Zusammenfassung in doppelter Geschwindigkeit“ des bisherigen Streams.
+- [Gag] 3:06:40 – Box: „Hier ist Meister Proper, ich brauche die 215 Euro für Valencia zurück, die waren eigentlich für Mr. Monster Jammer bestimmt, für seine Lego-Piraten-Achterbahn und ein Karussell.“ – Adam: „Ich darf doch keine Spenden weiterleiten.“ Guide fragt, ob das schon in seinem Guide-Gehalt drin sei – „aufgrund des vierstelligen Betrages ist das mit drin“; Adam lenkt ab: „Lalala, Ablenkung, Ablenkung, Frau, Frau, hallo Frau …“
+- [Gag] 3:08:07 – Chat: „Wo du diesem Guide Geld zahlst, ich würde keinen Cent geben“ – „Er hat mich gebucht.“
+- [Mechanik] 3:09:47 – Rekord: Chris spendet 430 € – „Der Chat rastet verständlicherweise aus. Es ist schon ein bisschen krank.“ Adam erklärt es einem Passanten aus London auf Englisch („Was ist Ehrenmann auf Englisch? Verdammte Scheiße.“) und sagt über sich: „Ich klinge wie ein deutscher Mann, der versucht, Englisch zu sprechen“; war „ungefähr acht Wochen vorher“ in London.
+- [Fakt] 3:11:36 – Linksverkehr „ist auch ein Stress, den ich mir nur wegen des Teams gemacht habe“; bei der Hinfahrt vom Flughafen „habe ich echt die Krise bekommen, und ich kriege selten die Krise“.
+- [Gag] 3:11:59 – Chat: „spend heißt ausgeben, donate ist das richtige Wort“ – „Habe ich doch gesagt.“
+- [Fakt] 3:13:46 – Spenden tragen die kalkulierten Malta-Kosten; Adam schleppt zwei Powerbanks plus kleine, Ersatzkabel, „im Prinzip habe ich mittlerweile jedes Teil doppelt“; Equipment verschleißt.
+- [Mechanik] 3:14:37 – DER LÜFTER-RUCKSACK (Überraschung des Abends): Schon in Südafrika überhitzte die Technik (Mini-Modem zeigte „zu heiß“). Zuschauer Andi Badran hat (abgesprochen) einen Lüfter gebastelt: vorne am Streaming-Rucksack ein blau leuchtender LED-Ventilator, der Luft einzieht und alles kühlt (WLAN-Router, Modems, Powerbanks, Getränke); betreibbar mit ca. acht Batterien oder einer Powerbank, drei Stufen. „Es gewährleistet auch, dass die Leute … uns als Team von SkylineTV LIVE endlich so wahrnehmen, wie es sich gehört.“ – Hotelrezeptionistin brach mitten im Wort ab, Leute drehen sich um. „Bitte schickt mir nicht noch weitere Ventilatoren, das ist nicht mehr nötig.“
+- [Fakt] 3:18:11 – Ein Schneider in Frankfurt schnitt das passgenaue Loch, ließ sich aber anderthalb Wochen Zeit; Adam holte den Rucksack erst am Abflugtag um 15 Uhr ab, klebte den Lüfter mit Klebeband fest (hält noch nicht richtig), ließ den kaputten Reißverschluss reparieren; ein gelbes Netzwerkkabel hängt raus, „aber es sieht einfach geil aus“.
+- [Idee] 3:22:45 – Chat-Idee: Der Ventilator blinkt bunt, wenn der Lautsprecher redet – Adam: „Ich könnte es programmieren.“
+- [Idee] Rucksack-Upgrade „Lüfter mit blauer LED“ (Ursprung Malta 7.6.18, Bastelei eines Zuschauers) als Spielobjekt mit Hitze-Mechanik; Durchsage „Ich brauche die 215 Euro zurück, die waren für die Lego-Piraten-Achterbahn“; Ablenkungs-Gag „Lalala, Frau, Frau!“; Rekordspenden-Event „Der Chat rastet aus“.
+
+### Teil 7: Fahrt nach Valletta, Spendenschluss (3:23:00 – 4:16:00)
+- [Fakt] 3:25:31 – Panne beim Abstimmungssystem („endet Donnerstag 21 Uhr – das hatten wir ja noch nie“), obwohl es „zuverlässig ein Jahr lang funktioniert“ hat; Adam schließt manuell, lässt aber wegen möglicher laufender Transaktionen noch offen; Battle Den Helder gegen Valencia (3:28:13).
+- [Fakt] 3:26:40 – Kamera heute: ein Camcorder von Panasonic (genaues Modell unsicher); 4:11:44 kostete ca. 400 €.
+- [Gag] 3:30:11 – Chatter hat den Dortmund-Stream verpasst, wohnt aber dort – er will wohl sehen, „wie es aussieht, wenn da eskaliert wurde, also wenn die Pappkartons nicht mehr da stehen, wo sie stehen sollen“.
+- [Fakt] 3:35:16 – „Danke, CF, danke fürs Dabeisein, mach doch Feierabend“ (scherzhaft); CF bleibt bis 4:32.
+- [Mechanik] 3:39:23 – Chat-Umfrage „Baut Adam heute noch einen Unfall?“ – 54 % Ja – „Was seid ihr für Mistkerle!“
+- [Gag] 3:39:43 – Feuerwehrauto mit Blaulicht fährt 30 km/h; andere überholen es.
+- [Fakt] 3:42:54 – Insgesamt ca. 270 Zuschauer.
+- [Mechanik] 3:43:26 – Spendenrunde im Auto: „hilft uns, dieses Benzingeld zu finanzieren“, 8 € „finanziert eine Stoßstange in Malta“, Spender „Peniskopf – dein Name ist hoffentlich nicht Programm“; bei Meister Prober 20 €: „Mit 20 Euro muss ich kurz anhalten.“ Chat-Vorschlag (3:45:11): „ab 20 Euro die Warnblinkanlage anmachen“ – „Ich werde darüber nachdenken.“ 3:47:38: „Danke für deine Spende, das hilft, diesen Fahrverstoß gerade zu finanzieren“ (bei Gelb gefahren).
+- [Fakt] 3:46:21 – Ein fertiges Video liegt auf Adams Festplatte, Upload über Hotel-Internet hätte 4,5 Tage gedauert; morgen fliegt er direkt zurück nach Frankfurt.
+- [Fakt] 3:47:51 – Auf Malta kaum McDonald's/Burger-Ketten, „generell sehr wenig Ketten“, meist Familienbetriebe; Restaurants fast günstiger als Fast Food.
+- [Fakt] 3:48:47 – Guide: Spielfiguren einer bekannten Spielzeugmarke werden auf Malta hergestellt („dann müsste ich einen Spielzeug-Stream auf Malta machen“).
+- [Gag] 3:49:26 – Navi-Zeit: „Es ist immer die doppelte Fahrzeit“ („aus technischen Gründen – weil ich ein Idiot bin, was das angeht“).
+- [Gag] 3:50:18 – Chat fragt wieder, was Adam arbeitet („Hauptberuf-Frage“) – Adam erfindet live eine Geschichte: Er baue in einem Süßwarenwerk in Frankfurt eine Maschine, die Gummibärchen-Farben richtig verteilt, weil sich Leute beschweren, es seien zu viele rote (Marke neutral; frei erfunden). Guide erinnert: Adam schrieb mal selbst einen Beschwerdebrief („meine Wette auf Arbeit“) – „Wahrscheinlich bin ich der Grund dafür, dass du einen Job hast.“ 4:08:47: „Oh, Leute, diese Hauptberuf-Frage.“
+- [Gag] 3:51:38 – Drängler hupt – „Ich bin doch Tourist, ich weiß es doch alles nicht … Er hat Stress mit seiner Freundin, nicht ich.“
+- [Gag] 3:52:36 – Chat: „Adam hat doch einen Führerschein aus Thailand.“
+- [Mechanik] 3:53:18 – 50 € für Den Helder; Meister Proper legt 40 € für Valencia nach (3:54:00).
+- [Gag] 3:53:49 – „Joa, hier haben wir LKW-Party. Das ist Malta.“
+- [Gag] 3:55:38 – „Ich meine, morgen bin ich eh aus dem Land raus, was wollen die denn machen?“ – „Ich bin wirklich ein schmieriger Tourist.“
+- [Mechanik] 3:57:23 – #Magnetgate: Chat fragt, ob Adam „es schafft“ – den Kühlschrankmagneten (Sammel-Ritual) besorgt er „morgen, 6 Uhr morgens am Flughafen“; „der ganze Flughafen Malta wird durchsucht bis zum bitteren Ende“.
+- [Fakt] 3:58:58 – Parkflächen auf Malta farblich markiert, weiß = parken erlaubt; Adam parkt auf unmarkierter Fläche: „ich mache gleich einen Zettel rein, dass ich in Full HD streame“.
+- [Gag] 3:59:50 – Guide ohne Mikro – „Ich kann ihn synchronisieren, ich rede die ganze Zeit.“
+- [Fakt] 4:01:08 – Auf Malta fahren Busse, aber keine Eisenbahn; die britische Strecke Mdina–Valletta ist stillgelegt, nur ein Bahnhof existiert noch.
+- [Brunnen] 4:01:55 – Floriana: „Der Eingang von Valletta ist hier hinter diesem Brunnen“; 4:06:26 „dann sind wir auch schon am Eingangsbrunnen“.
+- [Gag] 4:02:09 – „Vorhin hat jemand geschrieben: langweiligster Stream ever. Vorhin hat aber auch jemand geschrieben: bester Stream ever.“
+- [Fakt] 4:02:28 – Valletta ist 2018 Kulturhauptstadt Europas und laut Guide die kleinste Hauptstadt Europas, ca. 3 km lang und 700 m breit (Einwohnerzahl im Transkript unsicher).
+- [Fakt] 4:04:58 – Technik-Lehre: Im Ausland kauft Adam immer lokale SIM-Karten, weil Roaming-Modems sich teils minutenlang nicht einbuchen.
+- [Mechanik] 4:06:11 – „Expressrunde“ (Schnellfragerunde aus dem Chat), abwechselnd YouTube- und Twitch-Chat („letztes Mal Twitch, heute YouTube“). Antworten: Camcorder statt DSLM; Ringtennisverein „sobald ich in einer Stadt bin, wo meine Anfrage stattgefunden hat“; Schwimmbad oder offenes Wasser – offenes Wasser; Alter „irgendwo Ende 20“; letzte Postkarte vor ca. zwei Jahren („Ich mag das ganz gerne“); Haarausfall „finde ich gut, solange es im Rahmen stattfindet“; Freundin suchen „sobald die Leute dafür abstimmen“; Sprachen außer Deutsch „keine richtig, aber alles nur so ein bisschen“; Spenden-Schriftfarbe Pink/Violett („je nach Bildschirmkalibrierung“).
+- [Gag] 4:10:09 – „Wenn ihr nicht wisst, wie ihr easy schreiben müsst, dann sagt einfach easy mit I-Z-I.“
+- [Gag] 4:10:44 – Chat: „Küss den Boden!“ – „Ich komme nicht ran. Dann fällt mir der Ventilator aus der Tasche.“
+- [Gag] 4:14:07 – „Das sind Menschen. Sehr viele Menschen. Das ist gut. Ich liebe Menschen.“
+- [Mechanik] 4:16:28 – Abstimmung endgültig geschlossen: Adam lässt CF im WordPress das Spendenformular „kaputt machen“ („Entferne alle Blöcke innerhalb dieser Seite. Doch, es muss sein, sonst spenden die Leute wieder.“). Ergebnis: Valencia hatte die Mindestsumme erreicht (Sieger wird im Transkript nicht ausdrücklich verkündet).
+- [Fakt] 4:17:02 – „Ich habe ja eine 3-Meter-Selfie-Stick-Stange“ – filmt über die Köpfe hinweg; der riesige Selfie-Stick lagert in Hamburg (5:07:11).
+- [Gag] 4:19:37 – Guide hat schlechtes Internet – „Oh, du hast schlechtes Internet, aber ich streame in Full HD.“
+- [Idee] Spenden-Tempo-Regel „ab 20 Euro anhalten / Warnblinker an“; Chat-Umfrage „Baut Adam heute noch einen Unfall?“; Sammel-Quest „#Magnetgate – Kühlschrankmagnet um 6 Uhr am Flughafen“; Expressrunde als Chat-Ritual; „langweiligster Stream ever / bester Stream ever“ als Chatzeilen-Paar.
+
+### Teil 8: Feier am Grand Harbour, Fake-Silvester, BrunnenTV (4:16:00 – 5:10:28, Ende)
+- [Ort] 4:15:04 – Valletta, Feier zum Nationalfeiertag am Hafen: „Bumbum-Musik“, viele ältere Leute, Kunstprojekte, Lichteffekte; Kreuzfahrtschiff, große Jacht.
+- [Gag] 4:24:04 – „Es scheint mir so, als wenn die Leute in Malta mit wenig schnell zufrieden sind … hier muss es halt nicht so knallen wie bei Cobra 11.“
+- [Fakt] 4:24:17 – Box-Durchsage über eine reale Zuschauerin in der Menge, die sich umdreht – Adam: „Lass uns mal ein paar Schritte weiter, weil es mir gerade peinlich ist.“ ([kein Gag], Spott über Passanten; nutzbar nur das Format „Diese Nachricht wird sich in 10, 9, 8 … selbst zerstören“).
+- [Ort] 4:26:20 – Show: Eine riesige Frauenfigur soll im Wasser versenkt werden; laut Passant (4:51:30) Symbol einer prähistorischen Fruchtbarkeitsgöttin aus den maltesischen Tempeln; Adam: „Ich glaube auch, wir ziehen hier voll dekadent und unwissend über einen Brauch hinweg … und die einzige Ehre, die ich dem erweise, ist, dass ich das in Full HD auf Twitch und YouTube übertrage.“ Das Warten zieht sich ewig.
+- [Gag] 4:29:50 – Chat: „Am Montag gibt es eine dicke, fette Anzeige wegen dieser Langweiligkeit.“ – „An SkylineTV LIVE oder an die Stadt Valletta?“ – „Wahrscheinlich an beide.“
+- [Person] 4:32:38 – „Unser Ehrenmann CF“ verabschiedet sich (Skype-Akku leer); 4:56:37 ohne CF im Ohr: „Ich höre jetzt wieder dreidimensional … Ich höre meine Stimme links, aber es ist ja auch Linksverkehr hier.“
+- [Gag] 4:33:11 – „Die Leute flüstern hier tatsächlich aus irgendeinem Grund“; Fahrzeug mit Riesen-Wischmopp: „Ist denn das jetzt hier eine Wischmopp-Party?“; 4:47:35 „anscheinend muss man leise sein, wenn man ein lautes Feuerwerk genießen möchte“.
+- [Gag] 4:33:41 – Call-in-Show-Parodie während des Wartens: „Ich komme mir ein bisschen vor wie bei 9Live … der Countdown läuft runter, aber dann dauert es trotzdem noch zehn Minuten … Jetzt nochmal schnell durchrufen!“ – Guide als Anruferin: „Hallo, hier ist die Erika, ich mache Urlaub auf Malta.“ – „Wie alt bist du denn?“ – „51 … eigentlich bin ich minderjährig, aber ich wollte halt endlich was gewinnen.“
+- [Gag] 4:35:28 – Nach dem Höhepunkt: „Keiner klatscht. Also, zwei Leute klatschen.“ – „Das hat sich gelohnt.“ „Wow.“ (4:36:24, ironisch).
+- [Fakt] 4:36:09 – Feuerwerkskörper „von den alten Streams“ darf man nicht ins Flugzeug packen; Adam hat extra mehr Akkus bestellt für solche Ereignisse.
+- [Gag] 4:36:47 – „Da brauche ich in Frankfurt ja nicht aufs Mainfest. Ich gehe einfach hierher.“; Adam filmt einfach den Handybildschirm einer Zuschauerin ab (4:37:02).
+- [Gag] 4:38:16 – Chat: Rhein in Flammen ist „zehnmal geiler“ – „Ja, aber es ist Malta. Es ist warm dafür.“ Chat-Wertung: „Feuerwerk 1 von 10“ (4:44:56).
+- [Idee] 4:39:28 – Guide möchte nachträglich herausgeschnitten werden; Idee: „Allgemein könntest du immer, wenn du Leute anonymisieren musst, das Gesicht von Malte draus machen.“
+- [Gag] 4:39:46 – Fake-Silvester mitten im Juni: „Party People, auf diesem Wege möchte ich mich ganz, ganz herzlich bedanken für ein sehr, sehr erfolgreiches 2018 … ich hoffe, auch dieser Silvester-Stream auf Malta wird euch lange im Gedächtnis bleiben.“ – Chat: „Wann gibt's Sekt?“ – „Frohes Neues euch allen!“
+- [Gag] 4:41:45 – Adam improvisiert ein eigenes Malta-Lied: „Malta, wir sind hier. Hier gibt es gutes Bier. Aber Getränke, auch die sind süß-sauer, die trinkt hier jeder Malteser Bauer. Uts, uts, uts.“ (Adams eigener Stegreif-Text; Kinnie-Bezug).
+- [Fakt] 4:45:37 – Passantin: Das Programm begann um 22 Uhr, nicht wie auf Facebook angegeben um 23 Uhr – „Gut, dass wir hierher gegangen sind.“
+- [Gag] 4:46:32 – „Ist das nicht ein geiler Rucksack? Ohne Scheiß. … Ich finde das einfach, das sieht so geil aus.“
+- [Fakt] 4:48:31 – Adam isst während des Streams nichts, an Streamtagen oft den ganzen Tag nicht – „ich merke den Hunger dann erst später“.
+- [Fakt] 4:49:05 – Für spontane Interviews hat Adam „immer eine Frage, die man notfalls nehmen kann“.
+- [Gag] 4:50:27 – Notfallfrage an Passanten: „Entschuldigung, bist du in Malta glücklich?“ – Adam behauptet, in Deutschland liege „noch Schnee“ (im Juni).
+- [Fakt] 4:53:02 – Ein Passant will nicht auf YouTube gezeigt werden (Datenschutz, DSGVO) – Adam respektiert es und kündigt Weichzeichner an; „wir haben nur 3000 Zuschauer“; danach: „Interessant, wie weite Kreise die DSGVO zieht“ ([kein Gag]: das anschließende Gespräch über Regierungskritik ist Politik).
+- [Fakt] 4:57:37 – Drehgenehmigungen je Land: In den USA kümmert es niemanden (Adam drehte mal in New York für eine reguläre SkylineTV-Folge), in England auch nicht (Erinnerung an die Buchladen-Szene mit Tim, London).
+- [Brunnen] 4:57:26 – „Wir haben hier einen relativ schönen Brunnen“; 4:59:51 „Schöner Brunnen? Ein wirklich schöner Brunnen.“
+- [Gag] 4:59:55 – Zebrastreifen: „Das ist in Malta nur eine Einladung anzuhalten“; mehrere Verkehrspolizisten regeln einen Zebrastreifen, „selbst der kleine Verkehrspolizist kann sich nicht durchsetzen“.
+- [Fakt] 5:01:27 – Kein Flaschenpfand auf Malta (nur auf Glasflaschen, Korrektur 5:07:00) – „das ist das Ergebnis davon“ (Müll).
+- [Fakt] 5:02:29 – Auf Malta drängt sich niemand in die Kamera, „keiner, der Hallo gesagt hat, alle nüchtern“; Guide war auf einem maltesischen Fest mit Volkstänzen und Trachten.
+- [Brunnen] 5:04:03 – BRUNNENTV-COMEBACK am großen Brunnen vor dem Stadttor von Valletta: „Okay, das ist, Leute, das ist wirklich ein guter Brunnen. Da kann man nichts sagen.“ (5:05:04). Chat: „BrunnenTV, Chance für ein Comeback, Adam. Schöner Brunnen, let's go.“ – „Der ist ja schöner als der Schöne Brunnen.“ (Nürnberg-Bezug). Adam: „Ich komme mir vor wie in Las Vegas.“
+- [Brunnen] 5:06:34 – Münzen im Brunnen: „gefälschte Euro-Münzen, die die Polizei findet, dürfen in den Brunnen“; „hier haben wir übrigens auch die einzige Pfandflasche Maltas, das war ein Pilotprojekt, die ist dann auch hier im Brunnen – wenn man sie zurückgibt, gibt es 25 Cent“. Chat: Sammel die Münzen auf, „dann lassen sich bestimmt 100 Euro machen“ – „Die sind ja alle gefälscht.“
+- [Brunnen] 5:07:44 – Adams eigene BrunnenTV-Definition für Neulinge: „BrunnenTV ist eine kleine Miniserie, die ich mal gemacht habe. Immer wenn wir einen Brunnen gesehen haben, habe ich in einer creepy Stimme über diesen Brunnen geredet, und das haben dann findige Zuschauer ausgeschnitten und als Clip hochgeladen auf Kanäle, die eben nur diese BrunnenTV-Ausschnitte hatten.“
+- [Brunnen] 5:08:16 – Der neue Clip in der Brunnen-Stimme: „Willkommen bei BrunnenTV … hier auf Malta, wo ich schon vorher dachte, ich habe den definitiven Brunnen gefunden – Brunnen, die sogar Schöner Brunnen heißen – hier auf Malta habe ich den definitiven Brunnen gefunden. Ein Brunnen, der einfach schön … Es ist so ein Schöner Brunnen. Schön. Schön. Schön.“ – abgebrochen, weil ein Passant stehen bleibt und starrt.
+- [Gag] 5:09:22 – Guide: Vergleichsweise wenig Leute haben geguckt, „weil die dachten, du redest halt so, das ist eine andere Sprache“ – „Sprachen, die so klingen wie der Typ von Schöner Brunnen – gibt's bestimmt.“
+- [Gag] 5:10:11 – „Ich habe das Gefühl, meiner ist nicht lang genug – mein Selfie-Stick.“ (Ende der Aufzeichnung ohne formelle Verabschiedung).
+- [Idee] BrunnenTV-Rubrik „Der definitive Brunnen“ (Malta, Valletta-Tor) mit Adams Original-Definition als Intro-Durchsage; Brunnen-Gag „einzige Pfandflasche Maltas, Pilotprojekt, 25 Cent“; Fake-Silvester-Durchsage „Danke für ein erfolgreiches 2018“ (jederzeit im Jahr); 9Live-Anruferin „Erika macht Urlaub auf Malta“; Lied-Schnipsel „Malta, wir sind hier, hier gibt es gutes Bier“ (Adams eigener Text).
+
+### Ideen-Sammlung Paket 67
+- Idee: Linksverkehr-Level (Malta) mit Chat-Fahrlehrer-Durchsagen, Automatik ohne Kupplung, „Bremse und Gas mit einem Fuß!“, zweispurigem Kreisverkehr, Umfrage „Baut Adam heute noch einen Unfall?“ (54 % Ja).
+- Idee: Brüll-William-Ursprung: Am 7.6.18 sind „der Schreihals“ und der flüsternde „Creepy Opa“ ganz neu in der Stimmenauswahl; Kassandra gilt als „viel freundlicher“ als die Navi-Stimme.
+- Idee: Durchsagen (harmlos): „Hier spricht das Bundesamt für Güterverkehr. Sie sind linksseitig überladen. Fahren Sie sofort links ran.“; „Bitte lassen Sie Ihre Katzen nicht unbeaufsichtigt.“; „Get to the chopper!“; „Möge die Macht mit euch sein.“; „Okay Google, wie ist das Wetter in Siegen?“; „Die Würfel sind gefallen!“
+- Idee: Rucksack-Lüfter mit blauer LED als Upgrade gegen Überhitzung (Zuschauer-Bastelei), optional bunt blinkend bei jeder Durchsage.
+- Idee: BrunnenTV-Malta-Folge „Der definitive Brunnen“ inkl. Adams Original-Erklärung von BrunnenTV und dem Pfandflaschen-Pilotprojekt-Gag.
+- Idee: Walte-Requisite „Arbeitsrecht-Buch von Walte Walteson, Klasse 6b“; Running Gag Malta/Malte („Ferien auf Malte“, „das Netz von Malte“).
+- Idee: Chat-Zeilen: „Wo ist Svenja aus Potsdam? – In Potsdam.“, „Die Schilder sind pro Person angegeben“, „langweiligster Stream ever / bester Stream ever“, „#Magnetgate“, „Irgendwann wird Siegen siegen“, „Der Baum ist aus SkylineTV LIVE, Staffel 2, Folge 71“.
+- Idee: Fake-Silvester-Event mitten im Sommer („Frohes Neues!“) und 9Live-Warteschleifen-Parodie als Lückenfüller, wenn ein Event auf sich warten lässt.
+- Idee: Spenden-Battle-Mechanik mit Rekordspende (430 €) und Ortsnamen wie Valencia, Den Helder, Siegen, Mödlareuth, Hogwarts (als Zweitplatzierter).
+
+FERTIG: 1 Videos gelesen
