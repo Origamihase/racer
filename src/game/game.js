@@ -20,6 +20,7 @@ import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
 import { Wetten } from './wetten.js';
+import { Lava } from './lava.js';
 import { Kaugummi } from './kaugummi.js';
 import { Baustelle } from './baustelle.js';
 import { Verkehrsmuster } from './muster.js';
@@ -90,6 +91,8 @@ export class Game {
     // die Stammzuschauer mit Gedächtnis (stamm.js): eigener Zufall, ihr Gedächtnis steht im Spielstand (save.stamm)
     this.stamm = new Stammgaeste(this);
     this.wetten = new Wetten(this);
+    // „Der Boden ist Lava“ (lava.js): mit eigenem Zufall
+    this.lava = new Lava(this);
     // die Kaugummiautomaten-Sidequest (kaugummi.js): eigener Zufall, das Kaugummi-Heft steht im Spielstand
     this.kaugummi = new Kaugummi(this);
     // eine Runde am Automaten ist fertig (main.js speichert das Heft)
@@ -170,6 +173,7 @@ export class Game {
     this.stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
+    this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);
     this.kaugummi.reset((this.stammSeed ?? this.streamT) ^ 0x6b75);
     this.ui.wette(null);
     this.bau.reset((this.stammSeed ?? this.streamT) ^ 0xba57);
@@ -684,6 +688,7 @@ export class Game {
     this.memes.update(dt);
     // Spontan-Wetten: ein Angebot am Rand, die laufende Wette in der Jobliste
     this.wetten.update(dt);
+    this.lava.update();
     // Kaugummiautomaten: der Hinweis am Rand, die laufende Runde
     this.kaugummi.update();
     // Verkehrsmuster (muster.js): Wohnmobil-Kolonne, Drängler, Schwertransport

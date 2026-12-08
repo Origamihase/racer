@@ -1,0 +1,87 @@
+// Prüfstand „Der Boden ist Lava“ (Besitzer, 08.12.2026, Idee 5 aus dem Wissensarchiv): Ein Zuschauer kauft die
+// Sprachdurchsage „Achtung, der Boden ist Lava in zehn, neun, acht …“, wenn eine Brücke voraus liegt; am Rand läuft der
+// Countdown (Zeile der Spontan-Wette), bei null muss Mini Adam auf der Brücke sein. Geschafft: Jubel und ein Bonus des
+// Käufers; sonst „Lava!“. Nie in einer Szene, nie neben einer Wette, die Durchsage hält die Regeln der anderen ein.
+// node tools/lava-test.mjs
+import { readFileSync } from 'node:fs';
+import { LAVA, LAVA_TEXTE } from '../src/game/lava.js';
+import { DURCHSAGEN } from '../src/data.js';
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 25) console.log('  FEHLER: ' + msg);
+  }
+};
+
+// --- Texte und Quellen ------------------------------------------------------------------------------------------------
+ok(LAVA_TEXTE.durchsage.startsWith('Achtung, der Boden ist Lava in zehn, neun, acht'), 'Durchsage nicht im echten Wortlaut (Magdeburg 03.05.2018)');
+ok(!/[0-9€]/.test(LAVA_TEXTE.durchsage) && LAVA_TEXTE.durchsage.length <= 78, 'Durchsage mit Ziffern oder zu lang');
+ok(!DURCHSAGEN.some((d) => d.text === LAVA_TEXTE.durchsage), 'Lava-Durchsage steht auch im Stapel');
+ok(['kassandra', 'weronika', 'karla', 'william', 'kevin'].includes(LAVA.voice), `Lava mit Stimme ${LAVA.voice}`);
+ok(LAVA.T === 10, 'Countdown nicht zehn Sekunden wie in der Durchsage');
+const src = readFileSync(new URL('../src/game/lava.js', import.meta.url), 'utf8');
+for (const u of ['https://youtu.be/u8sHNWmPoNY?t=11786', 'https://youtu.be/iFPh4Q1aXaY?t=6913', 'https://youtu.be/CcC1Kzms8r4?t=4820']) ok(src.includes(u), `Quelle ${u} fehlt`);
+
+// --- Im simulierten Stream ------------------------------------------------------------------------------------------
+const sum = { bought: 0, started: 0, won: 0, lost: 0 };
+for (const seed of [1, 2, 3, 4]) {
+  const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
+  const g = sim.game;
+  const rows = [];
+  const wette = g.ui.wette.bind(g.ui);
+  g.ui.wette = (row) => (rows.push({ t: g.t, row: row && { ...row }, tv: !!g.tv }), wette(row));
+  for (let t = 0; t < 3000; t += 0.5) sim.step(0.5);
+  const L = g.lava;
+  for (const k in sum) sum[k] += L.stats[k];
+  const said = sim.log.say.filter((x) => x.text === LAVA_TEXTE.durchsage);
+  ok(said.length === L.stats.started, `Saat ${seed}: ${said.length} Durchsagen, ${L.stats.started} Countdowns`);
+  ok(L.stats.won + L.stats.lost <= L.stats.started && L.stats.started - L.stats.won - L.stats.lost <= 1, `Saat ${seed}: Countdowns ohne Ergebnis`);
+  ok(L.stats.bought - L.stats.started <= 1, `Saat ${seed}: ${L.stats.bought} gekauft, nur ${L.stats.started} gesprochen`);
+  for (const x of said) {
+    ok(x.voice === LAVA.voice, `Saat ${seed}: Lava mit Stimme ${x.voice}`);
+    ok(!x.at.tv && !x.at.charging, `Saat ${seed}: Lava in einer Szene`);
+    ok(x.at.kmh >= LAVA.kmh - 5, `Saat ${seed}: Lava bei ${x.at.kmh} km/h`);
+    // die Zeile am Rand läuft ab der Durchsage zehn Sekunden herunter
+    const r = rows.filter((y) => y.t >= x.t - 0.01 && y.t <= x.t + LAVA.T + 1 && y.row && y.row.text === LAVA_TEXTE.zeile);
+    ok(r.length >= 5 && r[0].row.left === LAVA.T && r.every((y, i) => i === 0 || y.row.left < r[i - 1].row.left), `Saat ${seed}: Countdown am Rand fehlt oder springt`);
+  }
+  // der Käufer zahlt die Durchsage, bei Erfolg den Bonus
+  const wins = sim.log.toast.filter((x) => x.key === 'lava' && x.text.startsWith('🌉 Keine Lava!'));
+  ok(wins.length === L.stats.won, `Saat ${seed}: ${wins.length} Erfolgsmeldungen, ${L.stats.won} geschafft`);
+  ok(sim.log.toast.filter((x) => x.key === 'lava' && x.text.startsWith('🌋 Lava!')).length === L.stats.lost, `Saat ${seed}: Lava-Meldungen passen nicht`);
+  for (const w of wins) ok(sim.log.chat.some((c) => c.t >= w.t && c.t <= w.t + 3 && /auf der Brücke, als die Lava kam/.test(c.text)), `Saat ${seed}: Bonus nach dem Erfolg fehlt im Chat`);
+  ok(rows.filter((y) => y.row && y.row.text === LAVA_TEXTE.zeile).every((y) => !y.tv), `Saat ${seed}: Lava-Zeile in BrunnenTV`);
+}
+ok(sum.started >= 5, `nur ${sum.started} Lava-Countdowns in vier Streams zu 50 min`);
+ok(sum.won >= 2, `nur ${sum.won} geschafft`);
+console.log(`  ${sum.bought} gekauft, ${sum.started} gesprochen, ${sum.won} geschafft, ${sum.lost} Lava in vier Streams zu 50 min`);
+
+// --- Direkt: bei null auf der Brücke / daneben ----------------------------------------------------------------------
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  sim.step(30);
+  const g = sim.game;
+  for (const auf of [true, false]) {
+    g.lava.onBridge = () => auf;
+    g.lava.start('Testzuschauer');
+    const n = sim.log.toast.length;
+    sim.step(LAVA.T + 0.6);
+    const t = sim.log.toast.slice(n).find((x) => x.key === 'lava');
+    ok(t && t.text.startsWith(auf ? '🌉 Keine Lava! Testzuschauer legt' : '🌋 Lava!'), `direkt ${auf ? 'auf' : 'neben'} der Brücke: ${t ? t.text : 'keine Meldung'}`);
+    ok(!g.lava.on, 'Countdown läuft nach null weiter');
+  }
+  // eine Szene bricht den Countdown ab
+  g.lava.start('Testzuschauer');
+  g.tv = { fake: true };
+  g.lava.update();
+  ok(!g.lava.on, 'Countdown läuft in BrunnenTV weiter');
+  g.tv = null;
+}
+
+console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
+if (fails) process.exit(1);

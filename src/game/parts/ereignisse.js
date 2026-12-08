@@ -225,14 +225,16 @@ export class EreignissePart {
    * Brunnen) und nicht kurz vor dem Brunnen (DS.goal: gleich beginnt die Folge), kein Funkloch, in der Sprachausgabe
    * spricht und wartet niemand, seit DS.quiet Sekunden keine Stimme (OMI, Studio, Megafon: voiceUntil; quietFrom, bis wann
    * die anderen sprachen), die letzte Durchsage mindestens DS.min her, und das Sprachstudio ist nicht gleich dran (es hat
-   * Vorrang). goal false: auch kurz vor dem Brunnen (die Hymne am Ortsschild, hymne).
+   * Vorrang). goal false: auch kurz vor dem Brunnen (die Hymne am Ortsschild, hymne); studio false: Das Studio wartet
+   * ohnehin (eine Durchsage, die sich die Lücke länger freihält, extraDurchsage hold).
    */
-  dsQuiet(quietFrom, goal = true) {
+  dsQuiet(quietFrom, goal = true, studio = true) {
     if (this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.funkloch > 0) return false;
     if (goal && this.navi.target && this.navi.driveSecs() < DS.goal) return false;
     if (this.speech.busy || this.speech.queue.length) return false;
     if (this.t - this.said.t < DS.min) return false;
-    return this.t >= quietFrom + DS.quiet && this.t >= this.studio.until + DS.quiet && !this.studio.soon(DS.studio);
+    const studioFrei = !studio || !this.studio.soon(DS.studio);
+    return studioFrei && this.t >= quietFrom + DS.quiet && this.t >= this.studio.until + DS.quiet;
   }
 
   /** Stimmt jedes Stichwort der Durchsage d (when, FACTS) gerade? */
@@ -299,20 +301,26 @@ export class EreignissePart {
    * Eine Sprachdurchsage außer der Reihe (Hey OMI, die Hymne): Sie zählt in den Takt der Durchsagen (die nächste vom
    * Stapel kommt erst nach dem üblichen Abstand, DS.gap), hält sich die Lücke frei wie eine gekaufte (voiceUntil) und
    * spricht in der ersten ruhigen (dsQuiet; goal false: auch kurz vor dem Brunnen). still(): gilt sie noch (sonst
-   * entfällt sie), wait: so lange wartet sie höchstens. Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
+   * entfällt sie), ready(): ist ihr Moment da (sonst wartet sie), wait: so lange wartet sie höchstens, hold: so lange
+   * hält sie sich die Lücke frei (Studio und Stapel warten; gesprochen oder entfallen, gibt sie sie wieder her). Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
    * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist.
    */
-  extraDurchsage(text, voice, name, { goal = true, wait = 40, still = () => true, done = null } = {}) {
+  extraDurchsage(text, voice, name, { goal = true, wait = 40, hold = DS.speak, still = () => true, ready = () => true, done = null } = {}) {
     const D = this.ds;
     D.boughtT = this.t;
     const before = this.voiceUntil;
-    this.voiceUntil = Math.max(this.voiceUntil, this.t + DS.speak);
-    const hold = this.voiceUntil;
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + hold);
+    const H = this.voiceUntil;
     const until = this.t + wait;
+    // (hält sie die Lücke noch selbst frei, gibt sie sie wieder her: Sie spricht jetzt, oder sie entfällt)
+    const release = () => {
+      if (this.voiceUntil === H) this.voiceUntil = Math.max(before, this.t);
+    };
     const go = () => {
-      if (this.t > until || this.tv || this.charging || this.automat || !still()) return;
-      if (!this.dsQuiet(this.voiceUntil > hold ? this.voiceUntil : before, goal)) return void this.later(0.5, go);
+      if (this.t > until || this.tv || this.charging || this.automat || !still()) return void release();
+      if (!ready() || !this.dsQuiet(this.voiceUntil > H ? this.voiceUntil : before, goal, hold <= DS.speak)) return void this.later(0.5, go);
       const item = { dropped: false, ended: false, line: null };
+      release();
       const dur = this.speech.say(text, voice, {
         ds: true,
         onStart: (d) => (item.line = this.ui.durchsage(VOICES[voice].label, text, d + 1, name)),
