@@ -436,7 +436,7 @@ for (const C of CASES) {
   ok(!tooOften && !twoAtOnce, `wandernder Verlauf: ${tooOften} Mal schneller als alle ${FANG.every} Bilder, ${twoAtOnce} Bilder mit zwei Tafeln`);
   // nach dem Zurücksetzen der Grafikkarte sind die Tafeln leer: alle sofort neu
   restore();
-  const rr = frame((u += 0.6), [...wider, far]);
+  const rr = frame(u + 0.6, [...wider, far]);
   const live = F.slots.filter((S) => S.bend).length;
   ok(live >= 1 && rr.n === live, `nach dem Zurücksetzen der Grafikkarte ${rr.n} von ${live} Tafeln neu gerechnet`);
   console.log(`Neu rechnen: erste ${r0.n}, starr ${steady} in 300 Bildern, Loch sofort ${rh.n}, fernes Loch ${farN}, wandernd ${wobN} in 240 Bildern, nach Zurücksetzen ${rr.n}/${live}`);

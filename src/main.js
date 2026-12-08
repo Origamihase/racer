@@ -130,7 +130,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = quality.shadows;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.domElement.id = 'view';
 app.prepend(renderer.domElement);
@@ -916,7 +916,7 @@ function step(dt, { render = true } = {}) {
   input.poll();
   pollMenuPad(menus.open);
   const p = game.player;
-  let ctl = null;
+  let ctl;
   let cockpitOn = false;
   let adamWave = 0;
   let adamLook = 0;

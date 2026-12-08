@@ -290,8 +290,8 @@ const NB = ' ';
 }
 
 // --- 3. Laden kostet Geld und geht immer ----------------------------------------------------------------------------
-let laden = '';
-let parkLine = '';
+let laden;
+let parkLine;
 {
   ok(/Das Laden des Autos soll auch auf die Rechnung/.test(src('src/data.js')), 'Ladestrom: der Wunsch des Besitzers fehlt');
   const k95 = ladeKosten(95, 75, 0.59);

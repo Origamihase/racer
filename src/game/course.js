@@ -539,7 +539,7 @@ function groupAb(r, room, odd, st, t) {
   const p = st.gentle ? 1 : r();
   // sanfte Schwünge (st.gentle) mit einer echten Geraden dazwischen: ein Zug der Straße, kein S
   const gap = (a, b) => (st.gentle ? between(r, 260, 420) : between(r, a, b));
-  let g = null;
+  let g;
   if (odd === 1 && p >= 0.3) {
     // Anfang und Ende gleichsinnig, ruhig: drei weite Bögen mit Geraden dazwischen
     const A = (st.gentle ? between(r, 3, 6) : between(r, 5, 10)) * RAD * sg;
@@ -1596,7 +1596,7 @@ export class MapPlanner {
       // Ziel am Ende: Winkelhalbierende zur Fortsetzung geradeaus (die andere Hälfte biegt der nächste Abschnitt)
       // auf der Autobahn geradeaus weiter (wer abfährt, biegt auf der Rampe ab), auf der Landstraße dorthin, wohin die
       // Fahrt weitergeht
-      let hn = null;
+      let hn;
       if (kind === 'land' && path) {
         hn = this.nextHead(sec, trip, path);
         if (!this.sure) P.guess = { h: hn };

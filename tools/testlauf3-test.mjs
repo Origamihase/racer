@@ -265,7 +265,7 @@ function newGame(seed, { ui = {}, world = {} } = {}) {
   return { game, trip, arrival, chat, said };
 }
 
-let stream12 = [];
+let stream12;
 
 // --- 3. Winken nur zu vier Anlässen ---------------------------------------------------------------------------------
 {

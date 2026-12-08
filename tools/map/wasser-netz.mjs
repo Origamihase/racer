@@ -341,7 +341,7 @@ export function abgleich(rivers, lakes, net) {
           for (let k = 1; k < N; k++) arc.push([c[0] + Math.cos(as + (d * k) / N) * R, c[1] + Math.sin(as + (d * k) / N) * R, 'bucht']);
           P.splice(best.i + 1, 0, ...e1, ...arc, ...e2);
           stats.buchten++;
-          ch = true;
+          // (zählt nicht als Änderung des Kreises: continue überspringt „if (ch)“ unten – so war es schon immer, Audit 5)
           continue;
         }
       }
@@ -371,7 +371,7 @@ export function abgleich(rivers, lakes, net) {
         P.splice(bi + 1, 0, ...ring, [P[bi][0], P[bi][1], 'bucht']);
         stats.buchten++;
         if (ABGLEICH.debug) console.log('Bucht', latOfY(c[1]).toFixed(3), c[0].toFixed(3));
-        ch = true;
+        // (wie oben: zählt nicht als Änderung)
         continue;
       }
       for (const run of runsIn(P, closed, c, ru)) {

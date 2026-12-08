@@ -191,7 +191,7 @@ export function applyZustand(obj, z, core, isl) {
   const b = new Bau({ lod: 0 });
   const rnd = rng(17 + Math.round(wy * 100));
   if (geo && water) {
-    let next = null;
+    let next;
     if (z === 'aus' || z === 'kaputt') next = filterWater(geo, (k) => k === POOL, true);
     else if (z === 'leer' || z === 'gefroren') next = null;
     else next = geo; // zaun: das Wasser läuft

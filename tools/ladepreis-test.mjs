@@ -33,7 +33,7 @@ const { LADEPREIS, WAEHRUNG, LANDESWAEHRUNG, EURO_LAENDER, waehrungOf, preisFuer
 const { nodes, places } = await import('../src/map/graph.js');
 const { PARKS } = await import('../src/map/parks.js');
 const { fmtCent, fmtKwh } = await import('../src/util.js');
-let summary = '';
+let summary;
 {
   ok(LADEPREIS.de[0] === 0.46 && LADEPREIS.de[1] === 0.59 && LADEPREIS.ausland[0] > LADEPREIS.de[1], `Bänder ${JSON.stringify(LADEPREIS)}`);
   ok(/Verwende für Deutschland 0,46 bis 0,59 €\/kWh \(mit Ladekarte\)\.\s+\/\/ Im Ausland soll der Preis höher sein/.test(src('src/map/ladepreis.js')), 'der Wunsch des Besitzers steht nicht über den Preisen');
@@ -91,7 +91,7 @@ let summary = '';
 // --- 2. Die Rechnung nimmt den Preis des Ladeplatzes ------------------------------------------------------------------
 const { ladeKosten, ladeCount, ladePreisText } = await import('../src/data.js');
 const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
-let bill = '';
+let bill;
 {
   ok(!/export const LADEN\b|euroPerKwh:\s*\d/.test(src('src/data.js')) && !/LADEN\./.test(src('src/game/parts/ziel.js') + src('src/game/akku.js')), 'ein fester Preis neben map/ladepreis.js');
   ok(/price: ladePreis\(\{ park: e\.park, post \}\)/.test(src('src/game/akku.js')) && /price: c\.price/.test(src('src/game/akku.js')), 'der Akku nimmt den Preis nicht beim Einstecken aus ladePreis');
@@ -146,7 +146,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const { postScreen, PREIS_SCREEN } = await import('../src/world/kit/rest.js');
 const { cityKit, townPlan, parkPlan } = await import('../src/world/xxl/towns.js');
 const { STREET } = await import('../src/world/kit/layout.js');
-let screens = '';
+let screens;
 {
   const K = cityKit();
   const D = postScreen('dc');
@@ -245,7 +245,7 @@ let screens = '';
 
 // --- 4. Ein Gebot hat immer ein Ziel, auch mit eingeplantem Ladepark vor dem ersten Gebot (navi.js, ziel.js) ------
 const { OPENING } = await import('../src/game/navi.js');
-let crash = '';
+let crash;
 {
   // so stürzte der Stream ab (Zufall 2, zügig): nach 5 s plant L den Ladepark Aschaffenburg ein (damals der nächste;
   // heute ist es der Ladepark Offenbach am Main, und vor ihm liegen Orte ohne Wenden), er liegt hinter dem Wagen

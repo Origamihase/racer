@@ -336,9 +336,18 @@ function patchVertex(src) {
 // Schattenwerfer werden genauso gebogen wie das, was man sieht: three.js zeichnet die Schattenkarte mit eigenen
 // Tiefen-Materialien, deren Shader hier einmal für alle mitgebogen werden (es gibt nur die Welt-Schatten der Sonne,
 // das Cockpit hat keine). Ihre Uniform-Kopien teilen sich die Textur über deren Quelle (siehe curveTable.commit).
-for (const lib of [THREE.ShaderLib.depth, THREE.ShaderLib.distanceRGBA]) {
+for (const lib of [THREE.ShaderLib.depth, THREE.ShaderLib.distance]) {
   lib.vertexShader = patchVertex(lib.vertexShader);
   lib.uniforms.uCurve = { value: TEX };
+}
+
+// Lambert- und Phong-Materialien nehmen seit three.js 0.187 auch das Umgebungsbild der Szene (scene.environment) als
+// Grundlicht dazu: Wiese, Bäume und Häuser würden blass und heller als gewollt. Wie bis 0.170 bekommt dieses Licht nur
+// das Standard-Material (Straße, Wagen, Glas); die Welt ist auf Licht von Sonne und Himmel ohne es abgestimmt.
+{
+  const ibl = '#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )\n\t\t\tiblIrradiance += getIBLIrradiance( geometryNormal );';
+  if (!THREE.ShaderChunk.lights_fragment_maps.includes(ibl)) throw new Error('curve.js: three.js hat lights_fragment_maps geändert');
+  THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(ibl, ibl.replace(' || defined( LAMBERT ) || defined( PHONG )', ''));
 }
 
 /** Macht ein eingebautes three.js-Material „kurvig“. */
