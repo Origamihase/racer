@@ -7,7 +7,7 @@ const typ = engine === 'webkit' ? webkit : firefox;
 const name = `${engine}${geraet ? '-' + geraet : ''}`;
 const log = (s) => console.log(`[${name}] ${s}`);
 const fehler = [];
-const browser = await typ.launch();
+const browser = await typ.launch(engine === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false, 'webgl.enable-webgl2': true, 'gfx.webrender.software': true } } : {});
 const ctxOpt = geraet === 'iphone' ? { ...devices['iPhone 15'] } : { viewport: { width: 640, height: 360 } };
 const page = await (await browser.newContext(ctxOpt)).newPage();
 page.on('pageerror', (e) => fehler.push(`Seitenfehler: ${e.message}`));

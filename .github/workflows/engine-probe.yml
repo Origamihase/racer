@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lauf: ['webkit', 'webkit iphone', 'firefox']
+        lauf: ['safari', 'firefox']
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -26,10 +26,10 @@ jobs:
         run: |
           (cd docs && python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &)
           sleep 2
-          node tools/engine-probe.mjs ${{ matrix.lauf }}
+          if [ "${{ matrix.lauf }}" = safari ]; then SAFARI_BILD=. node tools/safari-probe.mjs; else node tools/engine-probe.mjs firefox; fi
       - if: always()
         uses: actions/upload-artifact@v6
         with:
           name: engine-${{ strategy.job-index }}
-          path: engine-*.png
+          path: '*.png'
           if-no-files-found: ignore

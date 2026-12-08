@@ -1,0 +1,160 @@
+// Safari-Probe: lädt das gebaute Spiel in WebKit, der Technik von Safari (auf dem iPhone ist jeder Browser WebKit, auch
+// Chrome), einmal am Rechner und einmal als iPhone, und bedient es wie ein Mensch. Fällt durch, wenn die Seite einen
+// Fehler wirft oder etwas davon nicht klappt:
+//   Titelbild mit WebGL 2 – „Losfahren“ anklicken bzw. antippen – der Wagen fährt – das Bild ist nicht leer –
+//   Pause und Weiter (Esc am Rechner, ⏸ am Handy) – am Handy jeder Touch-Knopf – kein Fehlerkasten.
+// Bis zur CI-Prüfung vom 08.12.2026 (Befund 2) lief keine Prüfung außerhalb von Chromium; dabei hat das Spiel eigenen
+// Code für Safari (Vollbild mit webkit-Präfix, Autoplay-Sperre des iPhones, webkitAudioContext).
+// WebKit unter Linux ist nicht genau Safari auf dem iPhone (andere Grafikschicht), fängt aber fehlende Funktionen und
+// Skriptfehler. Firefox prüft sie nicht: Kopflos in der CI bekommt er keinen WebGL-Kontext.
+//
+//   npm run safari                  (braucht docs/game.js und WebKit: npm run build && npx playwright install webkit)
+//   npm run safari -- iphone        nur einer der Läufe (rechner, iphone)
+//   SAFARI_BILD=ordner npm run safari   legt je Lauf ein Bildschirmfoto ab
+import { webkit, devices } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { mkdirSync } from 'node:fs';
+import { dirname, extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
+const ARTEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
+// wie GitHub Pages: docs/ über http (WebKit lädt Module und Audio von file:// anders als vom Server)
+const server = createServer(async (req, res) => {
+  const pfad = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
+  try {
+    if (pfad.split(/[/\\]/).includes('..')) throw new Error('außerhalb von docs/');
+    const body = await readFile(join(docs, pfad || 'index.html'));
+    res.writeHead(200, { 'content-type': ARTEN[extname(pfad || 'index.html')] || 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    res.writeHead(404);
+    res.end();
+  }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const seite = `http://127.0.0.1:${server.address().port}/index.html?debug`;
+
+const LAEUFE = {
+  rechner: { viewport: { width: 1280, height: 720 } },
+  iphone: { ...devices['iPhone 15'] },
+};
+const wahl = process.argv.slice(2).filter((n) => n in LAEUFE);
+const bilder = process.env.SAFARI_BILD;
+if (bilder) mkdirSync(bilder, { recursive: true });
+// („ResizeObserver loop …“ meldet WebKit als Fehler, obwohl nichts kaputt ist; der Fehlerkasten übergeht ihn auch,
+// src/ui/errorbox.js)
+const HARMLOS = /ResizeObserver loop/;
+
+const pruefe = (ok, was) => {
+  if (!ok) throw new Error(was);
+};
+let durch = 0;
+const browser = await webkit.launch();
+for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
+  const handy = name === 'iphone';
+  const fehler = [];
+  const page = await (await browser.newContext(LAEUFE[name])).newPage();
+  page.on('pageerror', (e) => HARMLOS.test(e.message) || fehler.push(`Seitenfehler: ${e.message}`));
+  page.on('console', (m) => m.type() === 'error' && !HARMLOS.test(m.text()) && fehler.push(`Konsole: ${m.text()}`));
+  page.on('crash', () => fehler.push('die Seite ist abgestürzt'));
+  const wo = () => page.evaluate(() => ({ state: __MA.state, menu: __MA.menus.current, paused: __MA.menus.current === 'pause' }));
+  let schritt = '';
+  let t0 = Date.now();
+  const ok = (was) => {
+    console.log(`  ✓ ${was} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    t0 = Date.now();
+  };
+  console.log(`WebKit, ${handy ? 'iPhone 15' : 'Rechner 1280 × 720'}:`);
+  try {
+    schritt = 'Laden bis zum Titelbild';
+    await page.goto(seite);
+    await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 180_000, polling: 500 });
+    const gl = await page.evaluate(() => {
+      const c = __MA.renderer.getContext();
+      return `${c.getParameter(c.VERSION)}, ${__MA.renderer.info.programs.length} Shader-Programme`;
+    });
+    pruefe(/WebGL 2/.test(gl), `kein WebGL 2: ${gl}`);
+    ok(`Titelbild (${gl})`);
+
+    schritt = '„Losfahren“';
+    await page.evaluate(() => __MA.tips?.stop?.());
+    if (handy) await page.tap('.screen-title [data-action="start"]');
+    else await page.click('.screen-title [data-action="start"]');
+    await page.waitForFunction(() => ['charge', 'drive'].includes(__MA.state), null, { timeout: 60_000, polling: 250 });
+    await page.evaluate(() => __MA.skipIntro());
+    await page.waitForFunction(() => __MA.state === 'drive', null, { timeout: 120_000, polling: 250 });
+    ok(`„Losfahren“ ${handy ? 'angetippt' : 'angeklickt'}, die Fahrt läuft`);
+
+    schritt = 'Fahren';
+    const km = await page.evaluate(() => __MA.game.odometer);
+    await page.waitForFunction((a) => __MA.game.odometer > a + 5, km, { timeout: 120_000, polling: 250 });
+    ok(`der Wagen fährt (${await page.evaluate(() => (__MA.game.player.speed * 3.6).toFixed(0))} km/h)`);
+
+    schritt = 'Bild';
+    // (wie die Browser-Probe: ein frisch gezeichnetes Bild verkleinert abtasten)
+    const farben = await page.evaluate(() => {
+      const k = document.createElement('canvas');
+      k.width = 64;
+      k.height = 36;
+      const x = k.getContext('2d');
+      __MA.step(1 / 30);
+      x.drawImage(__MA.renderer.domElement, 0, 0, 64, 36);
+      const d = x.getImageData(0, 0, 64, 36).data;
+      const s = new Set();
+      for (let i = 0; i < d.length; i += 4) s.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4));
+      return s.size;
+    });
+    pruefe(farben > 20, `Bild wirkt leer (${farben} Farbtöne)`);
+    ok(`Bild hat ${farben} Farbtöne`);
+
+    schritt = 'Pause und Weiter';
+    // (am Anfang läuft vielleicht noch eine Szene, etwa das Ausparken; solange nimmt die Fahrt die Pause nicht an:
+    // wie die Klick-Probe wiederholt drücken)
+    for (let i = 0; i < 30 && !(await wo()).paused; i++) {
+      if (handy) await page.tap('.t-pause').catch(() => {});
+      else await page.keyboard.press('Escape');
+      await page.waitForFunction(() => __MA.menus.current === 'pause', null, { timeout: 2_000, polling: 250 }).catch(() => {});
+    }
+    pruefe((await wo()).paused, `${handy ? '⏸' : 'Esc'} öffnet die Pause nicht (${JSON.stringify(await wo())})`);
+    if (handy) await page.tap('.screen-pause [data-action="resume"]');
+    else await page.click('.screen-pause [data-action="resume"]');
+    await page.waitForFunction(() => __MA.menus.current !== 'pause' && __MA.state === 'drive', null, { timeout: 30_000, polling: 250 });
+    ok(`Pause (${handy ? '⏸ angetippt' : 'Esc'}) und Weiter`);
+
+    if (handy) {
+      schritt = 'Touch-Knöpfe';
+      const knoepfe = await page.$$eval('.t-small, .tc-pedal', (bs) =>
+        bs.filter((b) => b.getClientRects().length).map((b) => {
+          const r = b.getBoundingClientRect();
+          return { k: b.className, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+        }),
+      );
+      pruefe(knoepfe.length >= 5, `nur ${knoepfe.length} Touch-Knöpfe sichtbar`);
+      for (const t of knoepfe) {
+        schritt = `Touch-Knopf ${t.k}`;
+        await page.touchscreen.tap(t.x, t.y);
+        await page.waitForTimeout(300);
+        if ((await wo()).paused) await page.tap('.screen-pause [data-action="resume"]');
+      }
+      ok(`${knoepfe.length} Touch-Knöpfe angetippt`);
+    }
+
+    schritt = 'Fehler';
+    await page.waitForTimeout(1000);
+    if (await page.isVisible('.errbox')) pruefe(false, `Fehlerkasten sichtbar: ${await page.textContent('.errbox')}`);
+    pruefe(!fehler.length, `${fehler.length} Fehler der Seite`);
+    ok('kein Fehler, kein Fehlerkasten');
+  } catch (e) {
+    durch++;
+    console.error(`  ✗ ${schritt}: ${String(e.message).split('\n')[0]}`);
+    if (fehler.length) console.error(`  Fehler in der Seite:\n    ${[...new Set(fehler)].slice(0, 20).join('\n    ')}`);
+  }
+  if (bilder) await page.screenshot({ path: join(bilder, `safari-${name}.png`) }).catch(() => {});
+  await page.context().close();
+}
+await browser.close();
+server.close();
+console.log(durch ? `\nSafari-Probe: ${durch} Lauf/Läufe mit Fehler` : '\nSafari-Probe grün');
+process.exit(durch ? 1 : 0);
