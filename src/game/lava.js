@@ -171,7 +171,9 @@ export class Lava {
       g.ui.wette(null);
       return;
     }
-    const left = Math.max(0, Math.ceil(this.on.end - g.t));
+    // (−1e-6: end ist g.t + 10 in Fließkomma, und (t + 10) − t ist manchmal 10,000000000002 – dann stand am Rand ein Bild
+    // lang 11; gefunden von der Gegenprobe der CI-Prüfung vom 08.12.2026)
+    const left = Math.max(0, Math.ceil(this.on.end - g.t - 1e-6));
     if (this.shown && this.shown.left === left) return;
     this.shown = { text: LAVA_TEXTE.zeile, progress: 1 - (this.on.end - g.t) / LAVA.T, left };
     g.ui.wette(this.shown);

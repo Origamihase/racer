@@ -261,8 +261,11 @@ export class EreignissePart {
     if (!this.tv && D.wasTv) this.dsMoment('folge');
     D.wasCharging = !!this.charging;
     D.wasTv = !!this.tv;
-    // (hält eine Durchsage außer der Reihe die Lücke frei, dsHold – der Boden ist Lava –, wartet der Stapel)
-    if (T.durchsage <= 0 && !D.pending && this.t >= this.studio.until && this.t >= this.dsHold && !this.tv && !this.charging && !this.automat) {
+    // (hält eine Durchsage außer der Reihe die Lücke frei, dsHold – der Boden ist Lava –, wartet der Stapel; ebenso,
+    // solange eine andere außer der Reihe gekauft ist und noch nicht sprach, D.extra: Bis 08.12.2026 kaufte der Stapel
+    // dann seine nächste, die in jeder Lücke schneller war, und eine schon bezahlte Hymne verfiel nach einer Minute
+    // ungehört; gefunden von der Gegenprobe der CI-Prüfung, Befund 1)
+    if (T.durchsage <= 0 && !D.pending && !D.extra && this.t >= this.studio.until && this.t >= this.dsHold && !this.tv && !this.charging && !this.automat) {
       T.durchsage = D.gap();
       const i = D.draw((d) => this.dsFits(d));
       if (i >= 0) {
@@ -320,10 +323,15 @@ export class EreignissePart {
     // und sie wartet dann, bis sie DS.quiet Sekunden fertig sind)
     const held = hold > DS.speak ? this.t + hold : 0;
     if (held) this.dsHold = Math.max(this.dsHold || 0, held);
+    // (bis sie spricht oder entfällt, kauft der Stapel keine neue: D.extra, updateDurchsagen)
+    D.extra++;
+    let offen = true;
     // (hält sie die Lücke noch selbst frei, gibt sie sie wieder her: Sie spricht jetzt, oder sie entfällt)
     const release = () => {
       if (this.voiceUntil === H) this.voiceUntil = Math.max(before, this.t);
       if (held && this.dsHold === held) this.dsHold = 0;
+      if (offen) D.extra = Math.max(0, D.extra - 1);
+      offen = false;
     };
     const go = () => {
       if (this.t > until || this.tv || this.charging || this.automat || !still()) return void release();

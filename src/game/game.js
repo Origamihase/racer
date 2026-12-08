@@ -494,6 +494,13 @@ export class Game {
     const nomi = this.cockpit.nomi;
     nomi.setMood(mood, 3.2);
     const go = () => {
+      // (beginnt zwischen Gong und Satz eine Szene, gilt dasselbe wie oben: Wichtiges wartet bis nach ihr, Geplauder
+      // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
+      // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
+      if (!scene && (this.charging || this.tv || this.automat)) {
+        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi]);
+        return;
+      }
       // ihr Satz in einer Folge BrunnenTV gehört zur Folge (episode: der Reihe nach, nie unterbrochen); ihr Untertitel
       // steht, sobald sie wirklich spricht, und geht mit, wenn der Satz entfällt
       let line = null;
