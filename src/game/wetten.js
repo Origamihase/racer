@@ -96,7 +96,8 @@ export class Wetten {
   /** Passt gerade ein Angebot (nichts anderes läuft, das die Hupe oder die Aufmerksamkeit braucht)? */
   quiet() {
     const g = this.g;
-    return !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && !g.stuck && !g.navi.stopping && !(g.landmark && !g.landmark.greeted) && g.player.kmh > 40;
+    // (läuft der Lava-Countdown, gehört ihm die Zeile am Rand: lava.js)
+    return !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && !g.stuck && !g.navi.stopping && !(g.landmark && !g.landmark.greeted) && g.player.kmh > 40 && !(g.lava && (g.lava.on || g.lava.waiting));
   }
 
   update(dt) {

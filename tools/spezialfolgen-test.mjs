@@ -10,7 +10,7 @@ import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { mulberry32 } from '../src/util.js';
 import {
-  SPEZIALE, SPRACHEN, FANCLUB, WASSERSPIEL, FLUSS, STICKSTOFF, OMI_MAX, besonderesFor, spracheFor, flussAm, mitArtikel, fuelleSpezial, isJubilaeum, cleanFanclub, beitreten, flagge,
+  SPEZIALE, SPRACHEN, FANCLUB, WASSERSPIEL, FLUSS, STICKSTOFF, VALLETTA, OMI_MAX, besonderesFor, spracheFor, flussAm, mitArtikel, fuelleSpezial, isJubilaeum, cleanFanclub, beitreten, flagge,
 } from '../src/game/spezialfolgen.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
@@ -38,6 +38,7 @@ for (const p of places) {
     ['Wasserspiel', WASSERSPIEL.gruss, WASSERSPIEL.omi],
     ...(FLUSS.laender.includes(p.cc) ? [['Fluss', FLUSS.gruss, FLUSS.omi.slice(-1)]] : []),
     ['Stickstoff', STICKSTOFF.gruss, STICKSTOFF.omi],
+    ...(VALLETTA.orte.includes(p.key) ? [['Valletta', VALLETTA.gruss, VALLETTA.omi]] : []),
     ['Fanclub', FANCLUB.aufruf, [...FANCLUB.omi, ...FANCLUB.omiGruendung]],
     ...SPRACHEN.map((s) => [s.key, s.gruss, s.omi]),
   ];
@@ -87,6 +88,16 @@ ok(flagge('US') === '🇺🇸' && flagge('') === '', 'Flagge');
   ok(spracheFor(byKey('Luxemburg')).key === 'luxemburg' && spracheFor(byKey('Dinxperlo')).key === 'niederlande', 'Luxemburg/Niederlande');
   ok(spracheFor(byKey('Paris')) === null && spracheFor(hof) === null, 'Sprachversion, wo keine hingehört');
   ok(besonderesFor(5, byKey('Bilbao'), R).fanclub === FANCLUB, 'Bilbao ohne Fanclub');
+  // das Comeback in Valletta (Malta 2018): nur die erste Folge dort, nur wenn der Brunnen an ist; ein Jubiläum wartet
+  const val = byKey('Valletta');
+  ok(!!val && besonderesFor(7, val, R, { erste: true }).spezial === VALLETTA, 'Valletta: erste Folge ohne Comeback');
+  ok(besonderesFor(7, val, za, { erste: false }).spezial !== VALLETTA, 'Valletta: Comeback in jeder Folge');
+  ok(besonderesFor(7, val, R, { erste: true, zustand: 'aus' }).spezial !== VALLETTA, 'Valletta: Comeback an einem Brunnen, der aus ist');
+  ok(besonderesFor(7, hof, R, { erste: true }).spezial !== VALLETTA, 'Comeback außerhalb von Valletta');
+  const vj = besonderesFor(10, val, R, { erste: true });
+  ok(vj.spezial === VALLETTA && vj.jubelOffen, 'Valletta: Jubiläum verdrängt das Comeback oder geht verloren');
+  ok(besonderesFor(7, val, R, { erste: true, finale: true }).spezial === null, 'Valletta im Finale');
+  ok(VALLETTA.erklaerung.includes('creepy Stimme') && VALLETTA.chat.some((l) => l.startsWith('BrunnenTV, Chance für ein Comeback')), 'Valletta: Erklärung oder Chat aus dem Stream fehlt');
   ok(besonderesFor(2, hof, za).fanclub === null, 'Fanclub vor Folge 3');
   ok(besonderesFor(5, hof, za, { rubrik: ri }).fanclub === null, 'Fanclub neben einer Rubrik');
   // Anteile über viele Folgen (deutsche Orte mit Fluss)
@@ -134,7 +145,7 @@ function episodes(sim, n, secs = 2400) {
   }
   return out;
 }
-for (const [seed, force, album] of [[3, { spezial: 'wasserspiel' }, 0], [5, { spezial: 'stickstoff' }, 0], [7, { fanclub: true }, 0], [9, null, 9]]) {
+for (const [seed, force, album] of [[3, { spezial: 'wasserspiel' }, 0], [5, { spezial: 'stickstoff' }, 0], [7, { fanclub: true }, 0], [9, null, 9], [11, { spezial: 'valletta' }, 0]]) {
   const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, album: album ? Array.from({ length: album }, (_, i) => ({ n: i + 1, p: 'Fulda', k: 'x', t: 0, u: 0 })) : null });
   const { game, log } = sim;
   game.forceSpezial = force;

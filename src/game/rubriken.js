@@ -135,8 +135,36 @@ export const WUNSCH = {
   omi: ['Der Wunschbrunnen in {ort} hat geliefert: {wunsch}.', 'Wunsch erfüllt: {wunsch}. Danke, Brunnen in {ort}!'],
 };
 
+// BrunnenTV Sport (Besitzer, 08.12.2026, Idee 8 aus dem Wissensarchiv): Magdeburg, 03.05.2018, am Brunnen am
+// Ulrichsplatz (https://youtu.be/CcC1Kzms8r4?t=2559). Adam watet barfuß durch den Brunnen, der Stadtführer nimmt das
+// Mikrofon und wird zum Sportreporter: „Hier sehen Sie einen Adam, der sich gerade bereit macht für seinen
+// 50-Meter-Sprint durch den Brunnen“, „Wie bereiten Sie sich auf Ihren täglichen Sportmarathon vor?“ – Adam: „Training,
+// Training, Training. Das ist alles.“ – „Sie haben ein sehr erfolgreiches Zweitformat namens BrunnenTV. Wird das jetzt
+// Ihr drittes Standbein, BrunnenTV Sport?“ Im Wasser dann: „Oh, das ist kalt.“ Im Spiel fragt ein namenloser
+// Sportreporter (Stimme Brüll-William) statt des Grußes, Herr Schönnbrun antwortet nach dem Ruf (antwort), OMI fasst
+// zusammen. Die Kamera bleibt beim Brunnen auf Augenhöhe: Der Sport ist nur zu hören.
+export const SPORT = {
+  key: 'sport',
+  name: 'BrunnenTV Sport',
+  icon: '🏃',
+  chance: 0.1,
+  reporter: 'Sportreporter',
+  stimme: 'william',
+  // die Frage des Reporters statt des Grußes (vor dem Ruf zu Ende: höchstens gut 38 Zeichen)
+  fragen: ['Wie bereiten Sie sich vor?', 'Ihr Sportmarathon: Wie trainieren Sie?', 'Wird das jetzt BrunnenTV Sport?', 'Ihr drittes Standbein: BrunnenTV Sport?'],
+  // Herrn Schönnbruns Antwort nach dem Ruf (an der Stelle seines Fazits; „Das ist alles.“ passt nicht mehr vor OMIs Satz)
+  antwort: ['Training, Training, Training.'],
+  omi: [
+    'BrunnenTV Sport: der Fünfzig-Meter-Sprint durch den Brunnen. Training ist alles.',
+    'BrunnenTV Sport, das dritte Standbein. Wie in Magdeburg 2018: Oh, das ist kalt.',
+    'Sportmarathon am Brunnen in {ort}: Training, Training, Training.',
+  ],
+  chat: ['BRUNNENTV SPORT 🏃', 'Renn mal durchs Wasser! 💦', 'Das dritte Standbein 😂', 'Sportmarathon 💪', 'Fünfzig Meter durch den Brunnen 😱'],
+  chatNach: ['Training, Training, Training 💪', 'Das ist alles 😂', 'Oh, das ist kalt 🥶', 'Viel Erfolg, Herr Schönnbrun! 🏅'],
+};
+
 /** Alle Rubriken. */
-export const RUBRIKEN = [INTERVIEW, WUNSCHBRUNNEN];
+export const RUBRIKEN = [INTERVIEW, WUNSCHBRUNNEN, SPORT];
 
 /**
  * Welche Rubrik Folge n hat (oder null für eine gewöhnliche Folge). R: der Zufall der Folge (game.js startBrunnenTV),

@@ -4,7 +4,7 @@
 // im zweiten Reiter, die Orte, deren Brunnen noch fehlt. Die große Karte zeigt dieselbe Sammlung als Abzeichen
 // (albumBadges, Ringe an Orten mit Folge). Daten: src/game/album.js, Bilder: src/save.js loadPictures. Im dritten Reiter
 // das Kaugummi-Heft: was Mini Adam an den Kaugummiautomaten gezogen hat (game/kaugummi.js, save.kaugummi).
-import { cleanFanclub, FANCLUB } from '../game/spezialfolgen.js';
+import { cleanFanclub, FANCLUB, VALLETTA } from '../game/spezialfolgen.js';
 import { albumOf, albumCounts, missingPlaces, missingLine, episodeTitle, fmtStreamDate, placeOf, episodesByPlace, suche } from '../game/album.js';
 import { BRUNNEN_DEBATTE, SCHOENNBRUN } from '../data.js';
 import { schoennbrunBadge } from './schoennbrun.js';
@@ -156,7 +156,7 @@ function episodeCard(grid, e, pic) {
   }
   const tx = el('div', 'ep-text', art);
   const top = el('div', 'ep-top', tx);
-  el('span', 'ep-n', top, `Folge ${fmtNum(e.n)}` + (e.w ? ' · unterwegs' : '') + (e.f ? ' · 🏆 Staffelfinale' : ''));
+  el('span', 'ep-n', top, `Folge ${fmtNum(e.n)}` + (e.w ? ' · unterwegs' : '') + (e.f ? ' · 🏆 Staffelfinale' : '') + (e.v ? ' · 🏆 Der definitive Brunnen' : ''));
   const when = [fmtStreamDate(e.t), Number.isFinite(e.u) ? fmtClock(e.u) + ' Uhr' : ''].filter(Boolean).join(' · ');
   if (when) el('span', 'ep-when', top, when);
   el('div', name.length > 18 ? 'ep-place long' : 'ep-place', tx, name);
@@ -165,6 +165,12 @@ function episodeCard(grid, e, pic) {
   if (p && p.cc !== 'DE') el('span', 'ep-intl', kind, '🌍 international');
   // wie der Brunnen war (Herrn Schönnbruns Suche)
   if (ZUSTAND_MARKE[e.z]) el('span', 'ep-intl', kind, ZUSTAND_MARKE[e.z]);
+  // das Comeback in Valletta: Adams eigene Erklärung, was BrunnenTV ist
+  if (e.v) {
+    const box = el('div', 'ep-chat', art);
+    el('span', 'ep-chat-k', box, '📺 BrunnenTV');
+    el('span', 'ep-chat-v', box, VALLETTA.erklaerung);
+  }
   const lines = e.d ? BRUNNEN_DEBATTE[e.d] : null;
   if (lines) {
     const chat = el('div', 'ep-chat', art);

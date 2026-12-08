@@ -503,9 +503,12 @@ console.log('Die Leute des Streams (Reise):');
     const disc = by(r, (m) => CREW_LINES.discord.includes(m.text));
     n.discord += disc.length;
     ok(disc.every((m) => CREW.discord.includes(m.name) && (m.badge === 'MOD') === CREW.mods.includes(m.name)) && disc.length >= 1 && disc.length <= Math.ceil(min(r) / CREW.discordEvery[0]), `${where}: ${disc.length} Discord-Zeilen`);
-    const hearts = by(r, (m) => m.name === CREW.heart);
+    // (dazu höchstens einmal das Münchner Herz, wenn München im Navi steht)
+    const herz = by(r, (m) => m.name === CREW.heart);
+    const hearts = herz.filter((m) => m.text === '❤');
     n.heart += hearts.length;
-    ok(hearts.every((m) => m.text === '❤') && hearts.length >= 1 && hearts.length <= Math.ceil(min(r) / CREW.heartEvery[0]), `${where}: ${hearts.length} Herzen`);
+    ok(herz.length - hearts.length <= 1 && herz.every((m) => m.text === '❤' || m.text === CREW.herzMuenchen), `${where}: das Herz schreibt etwas anderes`);
+    ok(hearts.length >= 1 && hearts.length <= Math.ceil(min(r) / CREW.heartEvery[0]), `${where}: ${hearts.length} Herzen`);
     const backs = by(r, (m) => m.name === 'Nora' && m.text.startsWith('Verbindung zum Streaming-Server steht wieder'));
     n.funkloch += backs.length;
     for (const x of backs) {

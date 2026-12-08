@@ -5,7 +5,7 @@
 // 27.11.2026: „sonst ist es kein BrunnenTV“).
 import { places } from '../src/map/graph.js';
 import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH, RUBRIKEN, ANTWORT_T, rubrikFor } from '../src/game/rubriken.js';
+import { INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH, RUBRIKEN, ANTWORT_T, rubrikFor } from '../src/game/rubriken.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
@@ -62,6 +62,21 @@ for (const r of RUBRIKEN) ok(!JSON.stringify(r).includes(SCHOENER_BRUNNEN.say), 
   ok(WUNSCH.nicht.every((l) => l.replace('{ort}', ort).length <= 80), 'Wunschbrunnen: Zeile „nicht erfüllt“ zu lang');
   ok(WUNSCH.chance > 0.3 && WUNSCH.chance < 0.9, 'Wunschbrunnen: erfüllt sich immer oder nie');
 }
+// BrunnenTV Sport (Magdeburg 2018): Fragen vor dem Ruf, die echte Antwort, OMI kurz, an jedem Ort
+{
+  ok(SPORT.fragen.filter(fits).length >= 3, `BrunnenTV Sport: nur ${SPORT.fragen.filter(fits).length} Fragen passen vor den Ruf`);
+  ok(SPORT.antwort.includes('Training, Training, Training.'), 'BrunnenTV Sport: Adams Antwort fehlt');
+  ok(estimateSpeech(SPORT.antwort[0], VOICES.adam.rate) * 1.2 <= TV.nomi - ANTWORT_T, 'BrunnenTV Sport: Antwort reicht bis in OMIs Satz');
+  ok(VOICES[SPORT.stimme] && !['adam', 'brunnen', 'schoennbrun', 'board'].includes(SPORT.stimme), `BrunnenTV Sport: Reporter mit Stimme ${SPORT.stimme}`);
+  for (const p of places) {
+    const T = folgeTexte(p);
+    for (const l of SPORT.omi) {
+      const t = fuelle(l, T, '9.999');
+      ok(t.length <= 91 && !/[{}]/.test(t), `${p.name}: BrunnenTV Sport, OMI zu lang oder Platzhalter (${t.length}): ${t}`);
+    }
+  }
+  for (const k of ['chat', 'chatNach']) ok(SPORT[k].length >= 3 && SPORT[k].every((l) => l.length <= 48), `BrunnenTV Sport ${k}: zu wenige oder zu lange Zeilen`);
+}
 console.log(`  Texte: ${INTERVIEW.fragen.length} Fragen (an jedem Ort mindestens ${minFragen} passend), Übersetzungen ≤ 91 Zeichen`);
 
 // --- Wann eine Folge ein Interview ist -----------------------------------------------------------------------------
@@ -71,8 +86,9 @@ console.log(`  Texte: ${INTERVIEW.fragen.length} Fragen (an jedem Ort mindestens
   ok(rubrikFor(5, () => 0, { abroad: true }) === null, 'Rubrik im Ausland');
   ok(rubrikFor(5, () => 0, { last: INTERVIEW }) === null, 'zweimal hintereinander Interview');
   ok(rubrikFor(5, () => 0) === INTERVIEW && rubrikFor(5, () => INTERVIEW.chance + 0.01) === WUNSCHBRUNNEN && rubrikFor(5, () => 0.99) === null, 'Rubrik nicht nach dem Zufall der Folge');
-  ok(rubrikFor(1, R, { force: 'interview' }) === INTERVIEW && rubrikFor(1, R, { force: 'wunsch' }) === WUNSCHBRUNNEN, 'erzwungene Rubrik fehlt');
-  const n = { interview: 0, wunsch: 0 };
+  ok(rubrikFor(1, R, { force: 'interview' }) === INTERVIEW && rubrikFor(1, R, { force: 'wunsch' }) === WUNSCHBRUNNEN && rubrikFor(1, R, { force: 'sport' }) === SPORT, 'erzwungene Rubrik fehlt');
+  ok(rubrikFor(5, () => INTERVIEW.chance + WUNSCHBRUNNEN.chance + 0.01) === SPORT, 'BrunnenTV Sport nicht nach dem Zufall der Folge');
+  const n = { interview: 0, wunsch: 0, sport: 0 };
   let last = null;
   let twice = 0;
   for (let i = 0; i < 4000; i++) {
@@ -82,8 +98,8 @@ console.log(`  Texte: ${INTERVIEW.fragen.length} Fragen (an jedem Ort mindestens
     last = r;
   }
   ok(twice === 0, 'Rubrik zweimal hintereinander');
-  ok(n.interview > 500 && n.interview < 1000 && n.wunsch > 350 && n.wunsch < 800, `Anteil der Rubriken: ${JSON.stringify(n)} von 4000`);
-  console.log(`  Anteil: Interview ${((n.interview / 40)).toFixed(0)} %, Wunschbrunnen ${((n.wunsch / 40)).toFixed(0)} % der Folgen (ab Folge 2, nie zweimal dieselbe hintereinander)`);
+  ok(n.interview > 500 && n.interview < 1000 && n.wunsch > 350 && n.wunsch < 800 && n.sport > 220 && n.sport < 560, `Anteil der Rubriken: ${JSON.stringify(n)} von 4000`);
+  console.log(`  Anteil: Interview ${((n.interview / 40)).toFixed(0)} %, Wunschbrunnen ${((n.wunsch / 40)).toFixed(0)} %, BrunnenTV Sport ${((n.sport / 40)).toFixed(0)} % der Folgen (ab Folge 2, nie zweimal dieselbe hintereinander)`);
 }
 
 // --- Im simulierten Stream -----------------------------------------------------------------------------------------
@@ -93,7 +109,10 @@ function episodes(sim, n, secs = 2400) {
   for (let t = 0; t < secs && out.length < n; t += 0.5) {
     sim.step(0.5);
     if (sim.game.tv && !tv) tv = { t0: sim.game.tv.t0, t1: Infinity, rubrik: sim.game.tv.rubrik, frage: null };
-    if (sim.game.tv && tv) tv.frage = sim.game.tv.frage || tv.frage;
+    if (sim.game.tv && tv) {
+      tv.frage = sim.game.tv.frage || tv.frage;
+      tv.reporter = sim.game.tv.reporter || tv.reporter;
+    }
     if (!sim.game.tv && tv) {
       tv.t1 = sim.game.t;
       out.push(tv);
@@ -104,7 +123,8 @@ function episodes(sim, n, secs = 2400) {
 }
 {
   let inter = 0;
-  for (const [seed, force] of [[3, 'interview'], [8, 'interview'], [4, null], [11, null]]) {
+  let sport = 0;
+  for (const [seed, force] of [[3, 'interview'], [8, 'interview'], [4, null], [11, null], [6, 'sport'], [12, 'sport']]) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
     const { game, log } = sim;
     game.forceRubrik = force;
@@ -120,6 +140,18 @@ function episodes(sim, n, secs = 2400) {
       // (ohne Rubrik steht dort nichts oder eine Spezialfolge, Fanclub-Folge, Sprachversion: spezialfolgen-test)
       ok(tvRow && (e.rubrik ? tvRow.rubrik === `${e.rubrik.icon} ${e.rubrik.name}` : !RUBRIKEN.some((r) => tvRow.rubrik.includes(r.name))), `Seed ${seed}: Bauchbinde ohne Rubrik ${JSON.stringify(tvRow)}`);
       if (e.rubrik === WUNSCHBRUNNEN) continue;
+      if (e.rubrik === SPORT) {
+        // der Reporter fragt vor dem Ruf (mit seiner Stimme), Herr Schönnbrun antwortet danach, dann OMI
+        sport++;
+        ok(e.reporter, `Seed ${seed}: BrunnenTV Sport ohne Reporter`);
+        const q = says.find((x) => SPORT.fragen.includes(x.text));
+        ok(q && q.voice === SPORT.stimme && at(q) < TV.call, `Seed ${seed}: Reporterfrage fehlt, falsche Stimme oder nach dem Ruf ${JSON.stringify(q)}`);
+        const a = says.find((x) => SPORT.antwort.includes(x.text));
+        ok(a && a.voice === 'adam' && at(a) > TV.call && at(a) < TV.nomi, `Seed ${seed}: Antwort „Training, Training, Training“ fehlt oder zur falschen Zeit`);
+        const omi = says.filter((x) => x.voice === 'board' && inside(x.t) && at(x) >= TV.nomi - 0.1);
+        ok(omi.length === 1 && /BrunnenTV Sport|Sportmarathon/.test(omi[0].text), `Seed ${seed}: OMI ohne Sport-Satz ${JSON.stringify(omi.map((x) => x.text))}`);
+        continue;
+      }
       if (e.rubrik !== INTERVIEW) {
         ok(!log.speak.some((x) => inside(x.t) && x.who === 'quelle'), `Seed ${seed}: Brunnen antwortet ohne Interview`);
         continue;
@@ -136,6 +168,7 @@ function episodes(sim, n, secs = 2400) {
     }
   }
   ok(inter >= 4, `nur ${inter} Interview-Folgen im Stream`);
+  ok(sport >= 4, `nur ${sport} Folgen BrunnenTV Sport im Stream`);
   console.log(`  Stream: ${inter} Interview-Folgen in der Reihenfolge Frage, „Schöner Brunnen!“, Plätschern, Übersetzung`);
 }
 

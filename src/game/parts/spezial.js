@@ -5,10 +5,11 @@
 // Der Ruf „Schöner Brunnen!“ bleibt in jeder Folge, wie er ist.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { viewerNameAt } from '../../data.js';
+import { albumOf } from '../album.js';
 import { mulberry32, fmtNum } from '../../util.js';
 import { places } from '../../map/graph.js';
 import { TV } from '../../world/xxl/brunnentv.js';
-import { besonderesFor, isJubilaeum, fuelleSpezial, fanclubOf, beitreten, flagge, FANCLUB, STICKSTOFF, WASSERSPIEL, FLUSS, OMI_MAX } from '../spezialfolgen.js';
+import { besonderesFor, isJubilaeum, fuelleSpezial, fanclubOf, beitreten, flagge, FANCLUB, STICKSTOFF, WASSERSPIEL, FLUSS, VALLETTA, OMI_MAX } from '../spezialfolgen.js';
 
 const pickR = (list, R) => list[Math.floor(R() * list.length)];
 
@@ -22,6 +23,9 @@ export class SpezialPart {
     const p = places[tv.place];
     const R = mulberry32((Math.imul(tv.n, 2654435761) ^ Math.imul(tv.place + 7, 40503) ^ 0x5bd1e995) >>> 0);
     const fc = fanclubOf(this.save);
+    // (die Folge steht schon im Album: die erste an diesem Ort, wenn dort sonst keine steht)
+    const album = albumOf(this.save);
+    const erste = !!p && !album.list.some((e) => e.p === p.key && e.n !== tv.n);
     const b = besonderesFor(tv.n, p, R, {
       last: this.tvLastBesonderes,
       rubrik: tv.rubrik,
@@ -30,6 +34,7 @@ export class SpezialPart {
       gegruendet: fc.m > 0,
       force: this.forceSpezial,
       jubel: isJubilaeum(tv.n) || !!this.jubelOffen,
+      erste,
     });
     this.jubelOffen = b.jubelOffen;
     this.tvLastBesonderes = { spezial: b.spezial, fanclub: b.fanclub };
@@ -41,6 +46,11 @@ export class SpezialPart {
     // die Eröffnung der Folge (liest der Gruß, wo es eine gibt): Sprachversion vor Spezial
     const er = (b.sprache && b.sprache.eroeffnung) || (b.spezial && b.spezial.eroeffnung);
     if (er) tv.eroeffnung = er;
+    // das Comeback in Valletta: Im Album steht bei der Folge Adams Erklärung, was BrunnenTV ist (ui/album.js)
+    if (b.spezial === VALLETTA) {
+      const e = album.list.find((x) => x.n === tv.n);
+      if (e) e.v = 1;
+    }
     // die Fanclub-Folge vor der Gründung gründet ihn
     if (b.fanclub) tv.gruendung = fc.m === 0;
     // (die Musik setzt nach Herrn Schönnbruns Hymne ein und endet vor dem Abblenden)
