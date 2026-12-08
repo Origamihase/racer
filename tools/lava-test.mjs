@@ -35,13 +35,20 @@ for (const seed of [1, 2, 3, 4]) {
   const rows = [];
   const wette = g.ui.wette.bind(g.ui);
   g.ui.wette = (row) => (rows.push({ t: g.t, row: row && { ...row }, tv: !!g.tv }), wette(row));
+  const spenden = [];
+  const donate = g.donate.bind(g);
+  g.donate = (name, v, what, o) => (spenden.push({ t: g.t, name, v, what, label: o && o.label }), donate(name, v, what, o));
   for (let t = 0; t < 3000; t += 0.5) sim.step(0.5);
   const L = g.lava;
   for (const k in sum) sum[k] += L.stats[k];
   const said = sim.log.say.filter((x) => x.text === LAVA_TEXTE.durchsage);
   ok(said.length === L.stats.started, `Saat ${seed}: ${said.length} Durchsagen, ${L.stats.started} Countdowns`);
   ok(L.stats.won + L.stats.lost <= L.stats.started && L.stats.started - L.stats.won - L.stats.lost <= 1, `Saat ${seed}: Countdowns ohne Ergebnis`);
-  ok(L.stats.bought - L.stats.started <= 1, `Saat ${seed}: ${L.stats.bought} gekauft, nur ${L.stats.started} gesprochen`);
+  // (bezahlt wird nur, was zu hören ist: Kommt die Brücke nicht rechtzeitig in Reichweite, entfällt der Kauf)
+  const paid = spenden.filter((d) => d.what === 'Sprachdurchsage' && said.some((x) => Math.abs(x.t - d.t) < 0.01));
+  ok(paid.length === said.length, `Saat ${seed}: ${paid.length} bezahlte Lava-Durchsagen, ${said.length} gesprochen`);
+  const bonus = spenden.filter((d) => d.label === 'Aktionen' && d.what === '');
+  ok(bonus.length >= L.stats.won && bonus.filter((d) => d.v >= LAVA.bonus[0] && d.v <= LAVA.bonus[1]).length >= L.stats.won, `Saat ${seed}: Bonus fehlt`);
   for (const x of said) {
     ok(x.voice === LAVA.voice, `Saat ${seed}: Lava mit Stimme ${x.voice}`);
     ok(!x.at.tv && !x.at.charging, `Saat ${seed}: Lava in einer Szene`);
@@ -57,9 +64,9 @@ for (const seed of [1, 2, 3, 4]) {
   for (const w of wins) ok(sim.log.chat.some((c) => c.t >= w.t && c.t <= w.t + 3 && /auf der Brücke, als die Lava kam/.test(c.text)), `Saat ${seed}: Bonus nach dem Erfolg fehlt im Chat`);
   ok(rows.filter((y) => y.row && y.row.text === LAVA_TEXTE.zeile).every((y) => !y.tv), `Saat ${seed}: Lava-Zeile in BrunnenTV`);
 }
-ok(sum.started >= 5, `nur ${sum.started} Lava-Countdowns in vier Streams zu 50 min`);
+ok(sum.started >= 5 && sum.started >= sum.bought * 0.6, `nur ${sum.started} Lava-Countdowns (${sum.bought} gewollt) in vier Streams zu 50 min`);
 ok(sum.won >= 2, `nur ${sum.won} geschafft`);
-console.log(`  ${sum.bought} gekauft, ${sum.started} gesprochen, ${sum.won} geschafft, ${sum.lost} Lava in vier Streams zu 50 min`);
+console.log(`  ${sum.bought} gewollt, ${sum.started} gekauft und gesprochen, ${sum.won} geschafft, ${sum.lost} Lava in vier Streams zu 50 min`);
 
 // --- Direkt: bei null auf der Brücke / daneben ----------------------------------------------------------------------
 {

@@ -229,6 +229,7 @@ export class Game {
     this.stuckChatT = 0;
     // Stimmen: bis wann OMI oder eine Durchsage zu hören ist (Spielzeit; das Sprachstudio: studio.until)
     this.voiceUntil = 0;
+    this.dsHold = 0; // bis dahin hält eine Durchsage außer der Reihe die Lücke vor dem Sprachstudio frei (extraDurchsage)
     this.sammel = null;
     this.duel = null;
     // für den Abspann: die größte Spende, wer wie viel gespendet und geboten hat (Summe und Anzahl je Name), wer wie

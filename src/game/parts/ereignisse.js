@@ -258,7 +258,8 @@ export class EreignissePart {
     if (!this.tv && D.wasTv) this.dsMoment('folge');
     D.wasCharging = !!this.charging;
     D.wasTv = !!this.tv;
-    if (T.durchsage <= 0 && !D.pending && this.t >= this.studio.until && !this.tv && !this.charging && !this.automat) {
+    // (hält eine Durchsage außer der Reihe die Lücke frei, dsHold – der Boden ist Lava –, wartet der Stapel)
+    if (T.durchsage <= 0 && !D.pending && this.t >= this.studio.until && this.t >= this.dsHold && !this.tv && !this.charging && !this.automat) {
       T.durchsage = D.gap();
       const i = D.draw((d) => this.dsFits(d));
       if (i >= 0) {
@@ -302,23 +303,28 @@ export class EreignissePart {
    * Stapel kommt erst nach dem üblichen Abstand, DS.gap), hält sich die Lücke frei wie eine gekaufte (voiceUntil) und
    * spricht in der ersten ruhigen (dsQuiet; goal false: auch kurz vor dem Brunnen). still(): gilt sie noch (sonst
    * entfällt sie), ready(): ist ihr Moment da (sonst wartet sie), wait: so lange wartet sie höchstens, hold: so lange
-   * hält sie sich die Lücke frei (Studio und Stapel warten; gesprochen oder entfallen, gibt sie sie wieder her). Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
+   * hält sie sich die Lücke vor dem Sprachstudio frei (dsHold; der Stapel wartet ohnehin auf den Takt; gesprochen oder entfallen, gibt sie sie wieder her). Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
    * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist.
    */
   extraDurchsage(text, voice, name, { goal = true, wait = 40, hold = DS.speak, still = () => true, ready = () => true, done = null } = {}) {
     const D = this.ds;
     D.boughtT = this.t;
     const before = this.voiceUntil;
-    this.voiceUntil = Math.max(this.voiceUntil, this.t + hold);
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + DS.speak);
     const H = this.voiceUntil;
     const until = this.t + wait;
+    // (eine längere Lücke hält sie nur vor dem Sprachstudio frei, dsHold – OMI und die Navi-Ansagen sprechen weiter,
+    // und sie wartet dann, bis sie DS.quiet Sekunden fertig sind)
+    const held = hold > DS.speak ? this.t + hold : 0;
+    if (held) this.dsHold = Math.max(this.dsHold || 0, held);
     // (hält sie die Lücke noch selbst frei, gibt sie sie wieder her: Sie spricht jetzt, oder sie entfällt)
     const release = () => {
       if (this.voiceUntil === H) this.voiceUntil = Math.max(before, this.t);
+      if (held && this.dsHold === held) this.dsHold = 0;
     };
     const go = () => {
       if (this.t > until || this.tv || this.charging || this.automat || !still()) return void release();
-      if (!ready() || !this.dsQuiet(this.voiceUntil > H ? this.voiceUntil : before, goal, hold <= DS.speak)) return void this.later(0.5, go);
+      if (!ready() || !this.dsQuiet(this.voiceUntil > H ? this.voiceUntil : before, goal, !held)) return void this.later(0.5, go);
       const item = { dropped: false, ended: false, line: null };
       release();
       const dur = this.speech.say(text, voice, {

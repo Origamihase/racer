@@ -114,8 +114,8 @@ export class Lava {
   }
 
   /**
-   * Kommt eine Brücke in LAVA.ahead Sekunden, kauft ein Zuschauer die Durchsage; sie hält sich die Lücke frei
-   * (extraDurchsage, die nächste vom Stapel wartet) und spricht, sobald die Brücke in Reichweite ist (reachable) und es
+   * Kommt eine Brücke in LAVA.ahead Sekunden, will ein Zuschauer die Durchsage kaufen; sie hält sich die Lücke vor
+   * Sprachstudio und Stapel frei (extraDurchsage hold, dsHold; OMI und die Navi-Ansagen sprechen weiter) und spricht, sobald die Brücke in Reichweite ist (reachable) und es
    * still ist. Mit ihr beginnt der Countdown (start). Ist die Brücke vorbei, bevor sie sprechen konnte, entfällt sie.
    */
   update() {
@@ -125,7 +125,9 @@ export class Lava {
     // (die Brücke muss so weit weg sein, dass bis zu ihrem Countdown die letzte Durchsage DS.min her ist)
     const tb = this.nextBridge();
     const reach = tb - LAVA.T * LAVA.reach[1];
-    if (!this.quiet() || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min) {
+    // (und das Ziel so weit, dass nach dem Countdown noch eine Minute Fahrt bleibt: quiet)
+    const goal = g.navi.target ? g.navi.driveSecs() - tb - LAVA.T : Infinity;
+    if (!this.quiet() || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min || goal < 60) {
       this.next = g.t + LAVA.retry;
       return;
     }
@@ -133,8 +135,7 @@ export class Lava {
     this.waiting = true;
     this.stats.bought++;
     this.next = g.t + this.between(LAVA.gap[0], LAVA.gap[1]);
-    g.donate(name, g.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
-    // (bis sie spricht, hält sie sich die Lücke frei: Studio und Stapel warten)
+    // (bis sie spricht, hält sie sich die Lücke frei: Studio und Stapel warten; bezahlt wird erst, wenn sie spricht)
     const wait = tb + 2;
     g.T.durchsage = Math.max(g.T.durchsage, wait + 2);
     g.extraDurchsage(LAVA_TEXTE.durchsage, LAVA.voice, name, {
@@ -154,6 +155,8 @@ export class Lava {
     this.waiting = false;
     this.on = { end: g.t + LAVA.T, name };
     this.stats.started++;
+    // (bezahlt wird, was zu hören ist: Kommt die Brücke nicht in Reichweite, bevor es still ist, entfällt der Kauf)
+    g.donate(name, g.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
     g.burst(['Boden ist Lava! 🌋', 'Schnell auf die Brücke! 🌉', 'LAVA-ALARM 🔥', 'Zehn, neun, acht … 😱'], 2, 2);
     this.row();
   }
