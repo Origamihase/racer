@@ -1122,6 +1122,51 @@
    "zeichen": 246141,
    "status": "fertig",
    "quelle": "whisper"
+  },
+  {
+   "nr": 64,
+   "ids": [
+    "iFPh4Q1aXaY"
+   ],
+   "zeichen": 305656,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 65,
+   "ids": [
+    "f1jqNVUH5Co"
+   ],
+   "zeichen": 288115,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 66,
+   "ids": [
+    "CcC1Kzms8r4"
+   ],
+   "zeichen": 340762,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 67,
+   "ids": [
+    "XuR-yL3Ily0"
+   ],
+   "zeichen": 279536,
+   "status": "fertig",
+   "quelle": "whisper"
+  },
+  {
+   "nr": 68,
+   "ids": [
+    "nDh92KoOLdU"
+   ],
+   "zeichen": 241757,
+   "status": "fertig",
+   "quelle": "whisper"
   }
  ]
 }

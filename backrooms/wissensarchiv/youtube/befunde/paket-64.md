@@ -1,0 +1,198 @@
+# Befunde Paket 64
+
+## Ingolstadt | 15.3.18 | komplette Aufzeichnung (iFPh4Q1aXaY, Stream 15.03.2018, hochgeladen 2018-04-12, Livestream-Aufzeichnung 4:18:17)
+https://youtu.be/iFPh4Q1aXaY
+Kurzinhalt: SkylineTV LIVE aus Ingolstadt („die Autostadt“), Start im Hellen an einem Parkplatz (Festplatz), Guide ist Malte (per Ortsabstimmung „Malteskalation“ gewünscht, wohnt nicht in Ingolstadt), Kamera Ehrenmann Ice Dragon, Sprachstudio CF. Rundgang durch die Altstadt (Altes Rathaus, Obere Apotheke, Bauernmarkt, Donau, Schloss), Running Gag des Abends: Adam hat eine Universal-Fernbedienung gekauft, um Schaufenster-Fernseher umzuschalten, aber die Batterien vergessen; Polizeihubschrauber über dem Klenzepark; Abschluss per Taxi am Audi-Forum mit Zuschauer Lukas. Ortsabstimmung gewinnt Hamburg (Altstadt/Neustadt mit Holger K.).
+
+### Teil 1 (0:00:00 – 0:50:00)
+- [Mechanik] 0:00:00 – Begrüßung: „Hey Party People, mein Name ist Adam. Ich bin jeden Donnerstag von 18 bis 22 Uhr in einer anderen Stadt“ – „manchmal auch in kleinen Dörfern, manchmal aber auch in Weltstädten, wie zum Beispiel Kapstadt, Bielefeld oder Ingolstadt.“
+- [Ort] 0:00:12 – Ingolstadt „die Autostadt“; Drehgenehmigung beim Audi-Forum angefragt – abgelehnt (0:18:52: „Schade Schokolade“). Marke neutral.
+- [Person] 0:00:24 – Kamera: „Ehrenmann Ice Dragon“ – kam ungefragt, nachdem Ingolstadt gewählt war, über die Telegram-Gruppe („Ja, wann soll ich da sein, Adam?“); Adam: „Ich verwöhnter Bengel“; Anzahl seiner Folgen „steht im Wiki“.
+- [Person] 0:00:54 – CF ehrenamtlich im Sprachstudio, fasst den Chat zusammen und moderiert („zum unzähligsten Mal“); Chat-Mods außerdem Ice Dragon und Maike.
+- [Gag] 0:01:23 – Malte ist Guide, weil sich die Leute eine „Malteskalation“ gewünscht haben (Wortschöpfung aus der freien Ortsabstimmung); Adam: „Ich versuche ja immer konsequent alle Guides loszuwerden“; Malte: „SkylineTV ist ja nicht skalierbar.“
+- [Fakt] 0:02:04 – Rückblick auf das „Massenbesäufnis“ beim letzten Malte-Stream; Malte hat sich heute den Magen verdorben, also kein Alkohol – „Gleich beim nächsten Mal ohne Malte, mit Adam, mit Alkohol. Stimmt dafür ab.“
+- [Gag] 0:02:46 – Malte verliert kurz vor Start eine Kontaktlinse („Ich sehe nur noch 2D“), hat Ersatzlinsen; „Kontaktlinsen-Aufbewahrungsflüssigkeit“ als Lieblingswort; Chat: „macht euch eine Kontaktlinsensuppe“.
+- [Mechanik] 0:04:51 – Wortwitze gegen kleine Spende auf der Homepage, werden von der Lautsprecherbox vorgelesen: „die 100-Euro-Box, die ich bei Amazon geholt habe“ (Marke neutral), verschluckt die ersten zwei Wörter, wird zurückgeschickt; Workaround: vorab ein unhörbarer Text.
+- [Gag] 0:05:31 – Panne: Die Box spielt versehentlich alte private Audioaufnahmen von Adams Handy ab (Taste „nächster Track“); Chat/Malte rätseln über Polizei und „Datenschutzskandal“; „Ich kenne keinen Sven.“ Adam: „ich bin halt so ehrlich … ich hätte jetzt auch sagen können, Verbindung ist weg.“
+- [Person] 0:07:49 – Sprachassistentin zurück: „Hallo, ich bin es wieder, Fräulein Kassandra“ – sagt Spenden für die Ortsabstimmung und Zuschauerzahl an (125); über Horst von letzter Woche: „Er benutzte böse Wörter. Aber ich möchte nicht schlecht über meine Kollegen reden.“
+- [Gag] 0:08:38 – Kassandra: „eine von Adam programmierte und zugelassene App nach Paragraf 53d“ – Malte (Jurist): „welches Gesetz? … Eskalationsgesetz?“; Malte erkennt Adams Texte daran, dass nur „Paragraph“ ohne Gesetz dasteht.
+- [Gag] 0:09:18 – Klohäuschen ist gratis, aber Münzeinwurf ohne Wechselgeld: „man muss die 0 Euro exakt bezahlen“; Käuferschutz-Witz.
+- [Mechanik] 0:09:40 – Box-Gruß „Viele Grüße aus Nürnberg. Skaliert mal schön in Ingolstadt.“; Nickname und Betrag werden nicht vorgelesen – „ich würde es nicht mal mitbekommen, wenn mir irgendjemand 3000 Euro schickt.“
+- [Gag] 0:10:00 – Panne: Adam stand am falschen Parkplatz („Alter Volksfestplatz“ statt „Festplatz“), Malte und Ice Dragon warteten; Ice Dragon hatte Standortverfolgung an; skylinetv.live zeigt den Live-Standort.
+- [Person] 0:11:23 – Chatter „Gornminister“: liest man vor, geht es immer ums Trinken („das ist doch Killepitsch“).
+- [Ort] 0:13:24 – Grüne Polizeiautos in Bayern („so niedlich, wie die hier noch alle grün sind“).
+- [Gag] 0:12:03 – Running Gag Malte wechselt ständig den Beruf: „Hobbyanwalt“, früher Kindergärtner, umgeschult; 0:17:28 „ich fange nächste Woche eine Ausbildung bei der Polizei an“ – Adam: „alle zwei Wochen neuen Job“; später „Ich bin Polizist, Alter“, Kleingärtner (1:36:36), Jurist.
+- [Fakt] 0:12:44 – Adam war „mehrmals“ bei Jan Böhmermann in der Sendung bzw. hat dort vor Jahren mehrmals angerufen; liegt auf seinem Kanal („da war er noch nicht bekannt“).
+- [Mechanik] 0:13:24 – Kassandra liest Spende vor: Sonnenritter 10 € für „das große Schlag den Adam“ (Ortsabstimmung als freier Text). Box schluckt das erste Wort – „Billiger Elektromüll“.
+- [Gag] 0:15:27 – Chat: alle Audis zählen; Malte erklärt das alte Käfer-Spiel (Käfer sehen = knuffen) – „ich bin zu jung für sowas“.
+- [Fakt] 0:16:08 – Malte: Adam als „beschäftigter Businessman“ mit „jede Woche eine Geschäftsreise zu einem anderen Ort“ (Kapstadt, London).
+- [Fakt] 0:16:48 – Adam hatte bei der Weihnachtsfeier die Idee, selbst einen Escape Room aufzubauen (mit digitalen Elementen).
+- [Fakt] 0:18:09 – Adam hat rund acht Stunden in ein Feature gesteckt (bereits vorgelesene Texte erneut abspielen).
+- [Fakt] 0:19:32 – Panda-Mütze dabei, aber nicht getragen: „man verspielt sich den letzten seriösen Part“; Stuttgart-21-Forum dient Adam als Referenz bei Drehanfragen.
+- [Gag] 0:20:16 – Malte: „mit dir kann man Pferde stehlen“ (Hörfehler „Pferde stillen“), kommt später zurück (0:55:16).
+- [Fakt] 0:20:57 – Adam macht vor dem Stream Thumbnail-Fotos; diesmal „das Polizeiselfie“.
+- [Gag] 0:21:37 – Malte gibt 45-Minuten-Ingolstadt-Doku aus dem Zug als Wissen wieder; Malte war erst einmal in Ingolstadt, früher dort nur umgestiegen.
+- [Gag] 0:23:46 – Café „Le Café“: „Die große Professionalität symbolisiert sich durch den Akzent über dem E.“
+- [Gag] 0:24:30 – Malte-Legende: Marktstand mitten auf der Kreuzung, „Riesenstau in Ingolstadt … bis zur nächsten Woche“.
+- [Fakt] 0:25:11 – Adam war vor dem Stream (ca. 15:30) über eine Stunde allein in einem veganen Café („Liebe Vegan“, Kupferstraße), Tagesgericht schon aus, 7 € mit Trinkgeld für kleinen Salat und veganen Drink; „war sehr nett“.
+- [Mechanik] 0:26:38 – Chat-Frage des Abends: Unterschied Landmilch/Weidemilch – Passanten werden gefragt; Auflösung 0:43:29: Weidemilch-Siegel = mindestens 120 Tage je 6 Stunden auf der Weide.
+- [Gag] 0:27:58 – Chat: „die wollte halt vegan geben“ (Running Gag „… will geben“).
+- [Gag] 0:28:42 – Box-Durchsagen: Horrorfilm-Parodie „Hallo Adam, ich möchte ein Spiel spielen“, „Meine Stadt Ingolstadt bringt mich ins Fernsehen“ – „Das Fernsehen? Das ist SkylineTV.“; 0:30:09 „Das für nur 20.000 Euro. Das lohnt sich nicht.“
+- [Mechanik] 0:30:52 – Mod-Witz: „Heiko bitte für 300 Sekunden sperren, danke.“
+- [Gag] 0:31:33 – Maltes erfundene „Ingolstadt-Facts“: Hotel Adler mit „größter Mitarbeiterdichte pro Quadratmeter“, Obere Apotheke „1837 erste Apotheke Bayerns“ (Adam: „Du lügst“ – korrigiert 1537), Altes Rathaus „gebaut von 1487 bis 1487“, Ingolstadt benannt nach „Ingo dem Großen, Gründer von Audi“.
+- [Fakt] 0:32:58 – Adam mag Gummi-/Tennisböden auf Spielplätzen.
+- [Gag] 0:33:42 – „Falsche Bude“: eine zugeschraubte „Soda-Bude“, niemand weiß wofür.
+- [Brunnen] 0:34:23 – Chat: In solche Buden werden im Winter Brunnen eingehaust. Malte: „Brunnen-TV? Das wäre was für Brunnen-TV gewesen.“ Adam: „Hätte nicht das würdige Ende damals in Nürnberg stattgefunden.“ – Malte: „weil es dir zu peinlich ist, keine weiteren Brunnenfolgen mehr?“ – Adam: „Es hat sich halt totgelaufen.“ (BrunnenTV galt im März 2018 als in Nürnberg beendet.)
+- [Gag] 0:35:06 – Wipp-/Spielgerät, Malte tut sich weh; Kassandra: „Baut ein Katapult“; Malte als Polizist zur Sachbeschädigung: „Ich bin Polizist, Alter.“
+- [Fakt] 0:38:02 – Malte: „Adam hat nur diesen einen Schal“; Adam: trägt seit acht Wochen dieselbe schwarze Hose, „keiner sagt irgendwas“, keine Hosen mehr mit Loch.
+- [Mechanik] 0:38:44 – Passanten-Spiel „Zugezogen oder schon hier lebend?“ – Malte muss raten; Quote: „Er hat immer so scheiß Quoten“, „normalerweise eine Quote von einem Drittel“.
+- [Gag] 0:43:29 – Chat-Troll: Adam fragt in der Apotheke nach „Peps“; der Apotheker kennt nur ein altes Sodbrennen-Mittel ([kein Gag], Drogenbezug).
+- [Gag] 0:44:52 – Passanten empfehlen eine Burgerkette – Adam: „Adam im Glück“ – Malte: „Vielleicht war es doch Eva.“
+- [Fakt] 0:46:13 – Adam ist Fan offener Küchen; rauchende Köche mit Schürze: „so etwas dulde ich nicht.“
+- [Fakt] 0:46:54 – Pappe-Springen nur ohne Plastik im Haufen; Adam hat „den Pieper“ im Koffer vergessen.
+- [Fakt] 0:47:34 – Adam ruft in einen Handyladen, er sei mit seinem Netz sehr zufrieden, „wir streamen Full HD“, „auf dem Weg zum Sponsorvertrag“; 100 GB Datenvolumen ([kein Gag], echte Marken).
+- [Idee] Durchsage „Fräulein Kassandra ist wieder da“ (mit Seitenhieb auf Horst); Pannen-Ereignis „Box spielt private Sprachaufnahmen“; Malte-Quatschfakten als Stadtführer-Durchsagen („gebaut von 1487 bis 1487“); Klohäuschen „0 Euro passend zahlen“ als Weltobjekt; Brunnen-Rubrik „Brunnenhaus im Winterschlaf“.
+
+### Teil 2 (0:50:00 – 1:40:00)
+- [Mechanik] 0:50:18 – Ortsabstimmung auf skylinetv.live: Mr. Monster Jammer mehrmals 2 € für eine „Satiriker-Stadt Göttingen“; „Der Dieselskandal“ 5 € für „Wolfenbüttel mit Dieter und Rolf“ (Malte: „berühmtes YouTube-Paar“ – erfunden).
+- [Gag] 0:51:08 – Herrenmodeladen „Man“ verkauft Brautkleider – Malte: „die neue Ingolstadt-Ehe … zwei Männer, zwei Damen und einen Hund“.
+- [Gag] 0:52:30 – Audi BKK, Autobanken; Malte: Das Rathaus heißt so, „weil man geraten hat“.
+- [Fakt] 0:53:55 – Malte erfindet ein historisches Wippen-Unglück mit Todesopfer samt Gedenktafel ([kein Gag], Tod).
+- [Fakt] 0:54:35 – Adam: früher gab es „viel geilere Geräte auf Spielplätzen“; in seiner Heimatstadt stand in der Fußgängerzone ein großes Schiff zum Klettern, ersetzt durch „eine kleine Scheiß-Wippe“.
+- [Fakt] 0:57:18 – 178 Zuschauer („178 Party People“); Richthausplatz/Rathausplatz.
+- [Fakt] 0:57:59 – Adam: „Einigen Leuten sieht man sofort an, dass sie doch nicht möchten. Dann nehme ich darauf Rücksicht.“
+- [Gag] 0:58:40 – Mr. Monster Jammer im Chat: „Adam, ich crashe den Stream in 15 Minuten.“
+- [Gag] 0:59:21 – Malte: „Nein, Adam, ich werde nicht mit dir knutschen. Das wolltest du in Augsburg schon. Nein heißt nein.“
+- [Gag] 0:59:21 – Malte parodiert eine Auto-Finanzbank: „Renditen von bis zu 5,3 Audis … auf 30 Jahre über 8 Audis“; „Was kostet ein Audi pro 100 Gramm? 1,99 im Angebot“; Metzger mit „Hack halb Audi, halb VW“ (Marken nur als Parodie).
+- [Gag] 1:00:54 – Vegan-Restaurant-Schild „Hier ist vegan lecker“ – „Jetzt weiß ich, warum das vorhin nicht so lecker war bei dem anderen Laden.“
+- [Gag] 1:01:51 – Box-Zungenbrecher „Brautkleid bleibt Brautkleid und Blaukraut bleibt Blaukraut“.
+- [Gag] 1:02:31 – QR-Code am Laden: „die Leute lieben QR-Codes … scannt ihn zu Hause ab und tut so, als wenn ihr in Ingolstadt seid“.
+- [Gag] 1:03:11 – Box: „Was ist, wenn ich Lederjacken trage und Charisma habe?“ – Passanten drehen sich um; Adam will „irgendwann eine zweite Kamera“ für die Reaktionen (wiederholt 2:44:38).
+- [Gag] 1:03:54 – Malte: „wenn du bankrott gehen würdest, dann würden wir einfach für dich spenden.“
+- [Mechanik] 1:04:35 – Regeln: skylinetv.live zeigt GPS-Standort; Abstimmung bis 21 Uhr plus Verlängerung bei spätem Gebot; „Diesmal ist Ausland wieder ein bisschen teurer, weil ich nächste Woche in Deutschland sein muss“; Durchsagen per Box. BM24 „Ehrenspender“.
+- [Mechanik] 1:05:16 – Kassandra erinnert an eine übersehene Spende: Chris86… hatte letzten Donnerstag in London 50 € über Streamtip „für Getränke“ geschickt.
+- [Gag] 1:05:56 – „Fräulein Kassandra, liste alle Getränke ohne Alkohol auf.“ – „Gibt es keine.“
+- [Gag] 1:06:37 – Adam: „die Kassandra ist halt nicht so helle … grammatikalisch“ (Kassandra beschwert sich 3:04:03: „Adam, wie kannst du eigentlich behaupten, dass ich nicht so helle bin?“).
+- [Ort] 1:06:37 – „die sinnloseste Absperrung in Ingolstadt“ (Kette); Malte-Legende: 33 Krötenarten wohnen in der Kette, „Anzeige nach § 44 Ingolstadt“.
+- [Fakt] 1:07:19 – Adams Ausrüstung laut Malte: Mikrofon „eigentlich 1000 Euro“, Amazon-Box zum Zurückschicken, zwei Handys (eins mit Sprachstudio/Chat, eins mit Durchsagen und Fräulein Kassandra).
+- [Mechanik] 1:09:24 – Spiel „Ketten-Balancieren“: wer am längsten draufbleibt („50 Euro am Gegenteiltag“); Zeiten ca. 2,2–4,2 Sekunden; Malte stürzt: „das war ein Stunt, also das war Absicht“.
+- [Gag] 1:12:49 – Nightbot löscht Chatnachrichten mit zu vielen A's – „Nightbot will halt auch ein bisschen seine Kohle verdienen. Er will auch geben.“
+- [Ort] 1:13:29 – Donau; Malte: „die ist zubetoniert worden für eine Straße“ – „Strandnähe“.
+- [Mechanik] 1:14:10 – Spiel „Autos zum Hupen bringen“: abwechselnd winken, Autos zählen (Bus zählt doppelt?); niemand hupt.
+- [Gag] 1:18:20 – „Liebe Twitch-Leute, wir liefern einfach Gaming-Content. Nur ein bisschen improvisiert, weil wir kein Geld für Computerspiele haben.“
+- [Gag] 1:16:59 – Abstieg zur Donau: „Leichter Wasserschaden, aber sonst neu“ (Rückgabe-Witz); Chat: Kameradrohne; „Wir suchen das Rheingold.“
+- [Fakt] 1:19:44 – Malte behauptet, mit Nachnamen „Richter“ zu heißen („Praktisch“) – wohl Gag, nur als Behauptung.
+- [Gag] 1:21:06 – Hoodie-Enthüllung: Adam, Malte UND Ice Dragon tragen alle den SkylineTV-LIVE-Hoodie – „Selfie Time“, „drei Hoodies gleichzeitig zu sehen“, „Man könnte uns für Drillinge halten“; Kizzi (war schon „Ehrenfrau“ an der Kamera) fragt nach dem SkylineTV-Tanga; Hoodies sind nicht käuflich.
+- [Mechanik] 1:25:16 – Hymne: „Wir sind in Ingolstadt und streamen in Full HD“ (Malte stolpert über das zweite „wir“); 1:29:25 „Hand auf die Bluetooth-Box“, gesungen, dann als Kanon – „wir müssen noch ein bisschen üben bis zum großen SkylineTV-Live-Konzert“.
+- [Fakt] 1:27:20 – Chat-Fakt: Das Reinheitsgebot wurde 1516 in Ingolstadt ausgerufen.
+- [Mechanik] 1:28:00 – Spenden via Kassandra: 2 € Kassel; 2 € „Sorge im Harz – besser als Elend“ (Orte nebeneinander, Harzer Schmalspurbahn); 2 € Wolfsburg; 4 € von „Vogelpark Walsrode“; 3,15 € mit Fantasie-Ort („verschwiegen wie die Vase der Triade der 7. Dynastie“) – Adam bittet, Durchsagetexte ins richtige Textfeld zu schicken.
+- [Gag] 1:30:59 – Box-Test: „Eine Flasche Pommes bitte“ (Meme).
+- [Idee] 1:31:42 – Malte: zum Drive-in gehen und der Chat bestellt per Box – Adam: Leute zahlen 2 € und bestellen „87.236“ Burger; Malte zitiert falsche Paragraphen (§ 44 BGB, § 123).
+- [Fakt] 1:33:04 – Adam: „Ich habe mir extra den Horst erfunden, damit er mich hier so beleidigen kann“ – die Box-/Assistenten-Figur Horst ist Adams eigene Erfindung (nach einem derben Ausrutscher Adams gegenüber Heiko, für den er sich entschuldigt).
+- [Gag] 1:33:04 – QR-Code-Schild „Altstadtrundgang … Stadt an der Donau“ mit „fast abgeschnittenem QR-Code nach § 23 BGB“; Malte korrigiert Grammatik („ob es noch gilt“).
+- [Ort] 1:34:27 – Bauernmarkt/Markthalle: Passanten halten das Team für den Bayerischen Rundfunk – „Ich finde es immer so sympathisch, wenn die Leute uns für öffentlich-rechtlich halten.“; Malte: „wir sind ein öffentlicher Stream und mit mir ist es auch rechtlich“; Riesenbohnen in Tomatensoße.
+- [Fakt] 1:36:36 – Adam sammelt SIM-Karten in Bonbon-Döschen, beschriftet nach Land – drei Boxen (u. a. Südafrika, Polen); Ice Dragon nimmt Adams Müll ab („ehrenamtlicher Müllsammler“).
+- [Fakt] 1:38:00 – Adam liebte früher in der Klasse Stuhlpyramiden.
+- [Fakt] 1:38:44 – In Bayern haben die Läden schon vor 20 Uhr zu.
+- [Gag] 1:39:26 – Twitch-Erklärung: „Wir machen einfach einen Spaziergang. Mit unserem Computer.“
+- [Idee] Weltobjekt „sinnloseste Absperrung“ mit Mini-Spiel Ketten-Balancieren; Durchsage „Liste alle Getränke ohne Alkohol auf – Gibt es keine“; Drillinge-Hoodie-Selfie als Sammelmoment; Chat-Zeile „Nightbot will auch geben“; Hymne als Kanon.
+
+### Teil 3 (1:40:00 – 2:31:00)
+- [Gag] 1:40:47 – Box spielt erneut den Unterhosen-Witz („Treffen sich zwei Unterhosen …“, Ursprung London 8.3.18); Malte: „War das was Rassistisches? Nein, das ist einfach nur Bullshit.“; danach „Achtung, Techno-Party!“ (Songtext nicht zitiert).
+- [Gag] 1:41:32 – An Twitch-Neuling: „in den ersten beiden Stunden haben wir nur Bullshit gemacht“.
+- [Mechanik] 1:42:54 – Zugezogen-Raten mit Preis: Wer falsch geraten wird, bekommt südafrikanische Rand, „die ich noch dabei habe“; Adam übertreibt den Wert (später „Ein südafrikanischer Rand sind 37 Euro. True story.“, 2:21:50; tatsächlich 200 Rand ≈ 13 €, 4:07:42); Scheine mit Nelson Mandela vorne und Big-Five-Tieren hinten.
+- [Gag] 1:45:39 – „Ratespiel: Wer ist der Boss?“ – „Der Kameramann ist der Boss der Bosse“; Malte: „Wir arbeiten für die SkylineTV Live GmbH & Co. KG mit Sitz in Krakau, Polen, aus steuerlichen Gründen.“
+- [Gag] 1:46:19 – Box-Dauerschleife „Achtung, der Kameramann hat eine Bombe“ und derbe Texte – Adam muss die Box kurz ausmachen: „Das Konzept ist eigentlich, dass die Leute uns Sachen zuschicken können und dann wird es halt vorgelesen.“
+- [Mechanik] 1:48:20 – Adams Standardfrage: Dönerpreise im Städtevergleich – Passanten: Bad Tölz 5–6 €, Dortmund 3,80 €, Berlin ca. 2,80 €, Augsburg 4,50 €, früherer Studienort 2,50 €; Malte: „nichts ist regional so unterschiedlich wie ein Döner“.
+- [Fakt] 1:49:01 – Veganes Café hat 4,7 von 5 Sternen; Adam: „Ich freu mich nur darauf, wenn die nachher 4,3 haben. Nein, Spaß.“
+- [Ort] 1:50:23 – Audi-Werk: eigene Bushaltestellen („Audi Tor 10“), sieben Kantinen („die beste ist A6“), „Audi-Döner“; Adam „als Dorfkind“ staunt.
+- [Fakt] 1:51:04 – „Ich habe eine Anfrage gemacht, aber irgendwie ist das Format nicht seriös genug … Bei Stuttgart 21 haben sie mich reingelassen, aber beim Audi-Forum nicht.“
+- [Gag] 1:53:07 – Supermarkt-Drehanfrage, Antwort mit Werbeslogan „wir lieben Lebensmittel“ – „Ja gut, aber das heißt doch nicht, dass ich sie kaputt mache.“ (Marke neutral); Chat: „Audi-Döner mit Schrauben und Öl als Soße … der Audi-Spieß ist ein Radgestell“.
+- [Gag] 1:53:49 – Idee einer „Gründershow“, in der jeden Donnerstag 18–22 Uhr Erfindungen vorgestellt werden (z. B. ein Fahrradständer als Spielgerät).
+- [Mechanik] 1:55:13 – Spiel „DDR“ (spontaner Name) / „Der Boden ist Lava“: über ein Klettergerät von einer Seite zur anderen ohne Bodenberührung, Zeit wird gestoppt – Malte 11,78 s und 6,98 s, Adam ca. 8,5 s und 10,2 s („Krampf am Untersackmuskel“); Adams Hose reißt fast.
+- [Mechanik] 1:55:53 – Gong „18 Uhr, willkommen bei SkylineTV Live“ = Hinweis, dass die Spendenphase nur noch eine Stunde dauert (Adam „noch im London-Style“, Zeitverschiebung).
+- [Gag] 1:56:37 – Box: „Achtung, hier spricht die Polizei Ingolstadt … das ist eine Übung.“
+- [Fakt] 1:57:22 – Adam fummelt live an den Android-Akkueinstellungen, damit die Durchsage-App im Hintergrund läuft: „Immer wenn ich ein Problem habe, dann will ich das zu Ende lösen“ – Countdown, „Akkuoptimierungen ignorieren … Ich hab's gefunden und ich werde es nie wieder finden.“; „Personal … besteht aus drei ehrenamtlichen Leuten“; 216 Zuschauer.
+- [Fakt] 1:59:25 – YouTube-Kommentar kritisiert Adams Malente-Beitrag („Ihr habt für Malente abgestimmt“, 3,5 Minuten aus ca. 30 Minuten Material, über 4 Stunden Arbeit); Adam räumt ein: „Eigentlich hat sie auch recht. Ich habe Malente schlecht dargestellt, einfach nur auf Kosten von billigen Witzen.“ ([kein Gag] – Privatperson); „was haben die Orte für mich getan?“ – in Malente 1.500 €, drei Drehanfragen, „noch nicht mal der Typ, der alleine Dart gespielt hat, hat mich reingelassen“.
+- [Gag] 2:01:30 – Neues Ritual des Abends: Jeden Passanten zuerst fragen, „ob er bei Audi arbeitet“.
+- [Gag] 2:02:18 – „Das ist genauso flach wie mein Beitrag über Malente. … in der Not frisst man jedes Brot an Comedy.“
+- [Gag] 2:02:59 – „Die will geben.“ (Running Gag)
+- [Fakt] 2:07:15 – Box-Text mit Kanzlerkandidaten-Parodie ([kein Gag], Politik).
+- [Gag] 2:11:27 – Passant: Audi-Werk nachts „so ein bisschen Skyline-mäßig“ beleuchtet – „Skyline! Das ist witzig, weil unser Format so heißt.“; „Wir suchen nämlich noch einen romantischen Ort für heute Abend.“
+- [Gag] 2:12:07 – Adam: „Eis, Baby, Eis“ (zu Ice Dragon).
+- [Gag] 2:14:51 – Passanten-Tipps (Schloss, Oldtimer-Hotel an der Saturn-Arena, Hohe Schule – „wo Frankenstein studiert hat“); Passant: „Herrgott, habt ihr keinen Kugel?“ (= Google, bayerisch); Adam: „Ich frage immer die Leute und die helfen mir dann weiter, weil immer die Begleitung … sich selbst nicht auskennt. Das ist so ein bisschen das Konzept.“ – „Schlecht vorbereitet.“
+- [Gag] 2:16:12 – Malte: „Ich komme nicht von hier, ich wohne hier nicht. Ich liebe es, andere Leute in die Pfanne zu hauen.“
+- [Fakt] 2:18:53 – Malte ist zum vierten Mal dabei („und dreimal habe ich angerufen“).
+- [Gag] 2:21:10 – Rand-Wechselgeschäft mit Studenten: Adam hat Rand, Złoty und britische Pfund dabei – „Ja, ich komm halt viel rum.“
+- [Gag] 2:23:56 – Box: „Weißt du nicht, mit wem du redest? Ich bin Holger K.“ – Adam: „Das sind unsere Kritiker.“
+- [Person] 2:24:38 – Passant moderiert in die Kamera: „200 Zuschauer sind eindeutig viel zu wenig dafür, dass es drei innovative Moderatoren sind und einer davon die Kamera halten muss.“ Adam war schon in Bamberg („Bierhauptstadt“) – mit Malte.
+- [Fakt] 2:26:39 – Box-Parolen mit politischem Anklang ([kein Gag], Politik); Passant: „der Chat eigentlich feiert euch“.
+- [Fakt] 2:27:21 – Adam: „Man muss nicht immer auf geile Macker machen. Das ist auch mein Erfolgsrezept.“
+- [Fakt] 2:28:01 – Adam: letzte Woche London (vier Tage weg), am 18. Januar Kapstadt; „je weiter weg, umso länger dauert's“.
+- [Fakt] 2:30:05 – Adam: „ich versuche jedes Mal so eine Art Klassenfahrt zu machen“; Konzept „so ein bisschen Joko und Klaas, nur dass ich meistens alleine bin. Und dann ist es ein Joklaas.“; „Ich habe fünf verschiedene Rollen. Vorletzte Woche war ich MC Adam. Dafür schäme ich mich am meisten.“; Passanten: „Joko und Klaas für Arme“.
+- [Idee] Mini-Spiel „Der Boden ist Lava“ mit Zeitmessung; Ritual-Chatzeile „Arbeitest du bei Audi?“ (Parodie: „bei der Autofabrik“); Dönerpreis-Index pro Stadt; Währungs-Sammelobjekte (Rand mit Big Five, Złoty, Pfund); „Joklaas“ als Format-Gag; Gong-Durchsage „Noch eine Stunde Spendenphase“.
+
+### Teil 4 (2:31:00 – 3:24:00)
+- [Fakt] 2:31:31 – Adam: „Ich finde es sympathisch, dass es immer so kurze Texte sind, weil eigentlich haben sie die Möglichkeit, mich da eine halbe Minute zu ballern.“
+- [Gag] 2:32:52 – „Das ist vor 22 Uhr. Ihr könnt uns gar nichts in Ingolstadt.“
+- [Fakt] 2:34:57 – Adam und Malte überlegen einen Talk-Stream über Polen (Krakau-Thema „abgeschlossen, weil wir zurück sind“), Bilder und Momente zeigen, „nicht für 20 Zuschauer, sondern für 25“; Chat soll abstimmen.
+- [Mechanik] 2:36:20 – Option: nächste Woche mit CF etwas in Berlin; Ideen gesucht („Sushi essen? Vier Stunden … ein typischer Twitch-Stream?“).
+- [Gag] 2:37:40 – Kassandra: „Alle wollen so einen Hoodie haben. Ich nicht. … Ich bin lieber nackt.“ – Adam: „zieh dir was Warmes an“ – Kassandra will einen „SkylineTV-Hut“ („gibt's noch nicht“).
+- [Person] 2:38:20 – Chat: Leute können Adam und Malte nicht mehr auseinanderhalten; Zuschauer „BimBam“ streamt selbst auf Twitch.
+- [Mechanik] 2:39:00 – Kassandra-Spenden: anonym 15 € „Schlag den Adam“; Kassandra flirtet: „Hallo Malte, du Schnucki“; Meister Proper 30 € für „Hamburg, Altstadt und Neustadt mit Holger K.“ („finanziert 45 Euro … Strecke nach Ingolstadt“).
+- [Fakt] 2:40:23 – Adam hofft, nicht nach Sorge geschickt zu werden – Erinnerung an die Folge in Elend; Malte: „Du hast nicht mal studiert“ (Running Gag zwischen beiden).
+- [Mechanik] 2:41:05 – Adams Plan des Abends: Universal-Fernbedienung (online beim Elektromarkt bestellt, „steuert bis zu vier Geräte“, „für garantiert alle Geräte“), um Schaufenster-Fernseher umzuschalten („ich will nicht so viel Werbung“) – Batterien vergessen; Fernsehbox, Mikro, Box sind akkubetrieben; Läden ab 20 Uhr zu; Smartphone-App funktioniert nicht; der Schaufenster-„Fernseher“ zeigt nur eine Diashow („Das ist nur ein PowerPoint“).
+- [Idee] 2:50:51 – Adam arbeitet an einer Fernseh-App: auf Smart-TVs im Schaufenster eine SkylineTV-Live-App installieren, „dass da halt immer nur SkylineTV Live kommt und es nicht deinstalliert werden kann“.
+- [Gag] 2:45:19 – Mr. Monster Jammer bietet an, das Team im Auto zum Batterienholen zu fahren („roter VW am Klenzepark“) – Adam: „am Anfang sag ich, keine Guides, aber zum Fahren und Batterien beschaffen, da ist er gut genug“; 3:04:03 stellt sich als Prank heraus, 4:10:33 „offizielles Sorry an Malte und Adam für den Prank“.
+- [Fakt] 2:50:09 – Im Januar in Südafrika plus 30 Grad.
+- [Gag] 2:52:54 – „Das Schloss ist geschlossen.“ – Malte: „Ja, endlich. Das war mein Witz. … Du machst ja sonst nichts in unserer Beziehung.“
+- [Gag] 2:54:20 – Box: „Bitte helfen Sie mir. Ich brauche Batterien.“ – Adam: „Oh, großer Holger, schick Batterien herab.“; Box-Taufe: „Adam, geh zum Fluss und taufe Malte … Adam, der heilige Erlöser, live in 4K.“
+- [Fakt] 2:55:01 – Erinnerung: In einem früheren Stream (Hamburg/Reeperbahn, mit Vivi Joy) brachte jemand kommentarlos Batterien vorbei.
+- [Mechanik] 2:55:44 – Spenden: 15,15 € für Hamburg mit Holger K. – Kassandra: „Wer ist dieser Holger K.? Ist er süß und willig?“ – „Das ist immer Insider“; AkronymTV 11,11 € für „Schlag den Malte, Adam als Gastjoker“; Zwischenstand: Hamburg 45 € vorn, Platz 2 „Schlag den Adam“, Platz 3 „Schlag den Malte“.
+- [Fakt] 2:57:06 – Nächste Woche ist „ein Jahr SkylineTV live jeden Donnerstag“.
+- [Mechanik] 2:57:06 – SkylineTV-Live-Wiki (skylinetv.live/wiki, noch nicht auf der Homepage verlinkt): Episodenliste, Artikel zu jedem Stream, gepflegt u. a. von Malte, David, CF; der Ingolstadt-Artikel existiert schon während des Streams; Trivia „Malte hat die gleiche Sehstärke wie Adam“; Adam ärgert sich über „Stream startete drei Minuten später“; live Bearbeitungskonflikt, Zuschauer vandalieren mit „Maggi, Maggi, Maggi“; Adam: „Das ist meine Form der Mitarbeiter-Motivation.“
+- [Gag] 3:01:12 – Box: „Hallo liebe Passanten, bitte schenkt mir Beachtung, ich bin ein einsamer Mensch“ – „jetzt war gerade keiner da“.
+- [Fakt] 3:02:35 – Malte: In Karlsruhe baut man seit 20 Jahren an einer U-Bahn.
+- [Mechanik] 3:02:35 – AkronymTV flog in der letzten Minute aus dem Spendenfenster („rigoros“); Abstimmung wurde dann verlängert.
+- [Fakt] 3:05:26 – Ein Netz-Stick fiel raus – „wir haben ja so viele Netze, das merkt man gar nicht“ (drei Netze).
+- [Fakt] 3:06:46 – Box-Text mit Drohungen gegen Dritte ([kein Gag], weggelassen).
+- [Mechanik] 3:07:32 – Spenden: 3 € Hamburg mit Holger K.; AkronymTV 23,45 € „Schlag den Adam“.
+- [Gag] 3:08:54 – Kameramann läuft rückwärts; Ampel-Ansage „klingt so künstlich“ – „hol dir mal für 100 Euro einen Bluetooth-Lautsprecher“.
+- [Ort] 3:09:39 – Fußgängerbrücke über die Donau; Anspielung auf die HSB-Haltestelle aus der Elend-Folge.
+- [Gag] 3:11:51 – Polizeihubschrauber kreist minutenlang über dem Team im Klenzepark: „Das ist unser Kamera-Helikopter. Du wolltest doch die zweite Kamera“, „vielleicht streamt der in Full HD“, Chat: „gleich springt Meister Proper runter“; Malte: „Der Helikopterpilot ist bewusstlos“; „Wir berichten live von einem Hubschrauber-Einsatz.“; dunkler Park „das ist eine Counter-Strike-Map … ich hab Angst“.
+- [Mechanik] 3:15:26 – Meister Proper 20 € für Hamburg mit Holger K. (Kassandra: „vom Helikopter“).
+- [Gag] 3:16:07 – „Frankfurt Finanzamt, bitte nicht kommen, die Umsatzsteuererklärung habe ich am 11. abgegeben.“
+- [Fakt] 3:19:07 – Chat spekuliert über Polizeisuche/Kriminalfälle ([kein Gag], weggelassen).
+- [Ort] 3:21:11 – Saturn-Arena (gesponserte Halle) und Oldtimer-Ausstellung im Fenster.
+- [Idee] Quest „Batterien für die Universal-Fernbedienung“ (Durchsage „Großer Holger, schick Batterien herab“); Wiki-Vandalismus-Gag „Maggi, Maggi, Maggi“; Hubschrauber als „zweite SkylineTV-Kamera“; Spielmechanik Spendenfenster schließt „rigoros“; Kassandra-Wunsch „SkylineTV-Hut“ als Shop-Item.
+
+### Teil 5 (3:24:00 – 4:18:17)
+- [Fakt] 3:24:01 – Chat erinnert an „die Szene von Konstanz mit dem Dealer“ (frühere Folge).
+- [Mechanik] 3:25:30 – Zuschauer Lukas schreibt, er arbeite gerade im Audi-Forum – Adam verspricht „ein Händeschütteln, einen Glückwunsch und 20 südafrikanische Rand“.
+- [Gag] 3:26:54 – Malte soll „entertainen“, während Adam das Taxi bestellt – philosophiert über Geborenwerden und „ich atme viel Luft, das mache ich eigentlich fast den ganzen Tag“.
+- [Mechanik] 3:28:55 – Abstimmung beendet: „Hamburg, Altstadt, Neustadt mit Holger K. hat gewonnen“; Wiki-Trivia zur Maggi-Vandalisierung wird live ergänzt.
+- [Gag] 3:33:07 – Taxi bestellt, dann Zweifel – „Falsche Bude!“
+- [Fakt] 3:31:42 – Plan für Hamburg: notfalls „alle Holgers im Chat“ als Backup; Adam über Holger K.: der „Typ, für den ich nicht mehr arbeite“; Idee Miniatur Wunderland; Adams Fahrer „MG Chris“ (hatte ihn nach Köln gefahren) – „auf der Vergütungsskala auch als Ehrenmann anzusiedeln“.
+- [Person] 3:35:11 – Malte lädt für Donnerstag, 26. April, nach Greifswald ein (er kennt sich dort aus, organisiert Interviewpartner und Drehanträge; Altstadt, Universität, Hafen, „Strand“ am Bodden); Malte wohnte vorher an der Ostsee, lebt jetzt in Augsburg; Tim (Timberwambo) wünscht Magdeburg – „Ende April Greifswald, erste Maiwoche Magdeburg“; Malte hat auch für Ingolstadt gespendet.
+- [Gag] 3:37:14 – „Da ist wieder so ein geiler großer Fernseher und ich kann ihn nicht steuern, weil ich die Batterien vergessen habe. Ich schäme mich zutiefst … im Namen aller Adams möchte ich mich entschuldigen.“
+- [Fakt] 3:39:31 – Adam: „ich hatte in meinem Leben noch nie einen so krass gefühlt langen Winter. Einfach durch die ganzen Streams“ (Minusgrade auch in Krakau).
+- [Fakt] 3:42:16 – Hamburg wird das vierte Mal Hamburg (Tour-Folge, Hafen-City-Tour mit Holger K., Hamburger Studio).
+- [Mechanik] 3:42:56 – Adam pflegt im Wiki auf seiner Benutzerseite eine Release-Liste der Aufzeichnungen und schreibt seit 1. März Gründe für Verspätungen dazu (Musik-Claims, abgestürzte YouTube-Verarbeitung, Upload-Versionen 2 oder 4); Vorgehen gegen Strikes: ganze Aufzeichnung hochladen, gesperrte Zeitmarken im Schnitt entfernen; Malte: „wie bei der Deutschen Bahn“.
+- [Fakt] 3:45:39 – Lego-Baustream ist noch offen, wartet auf Tim (in England), evtl. im Sommer.
+- [Fakt] 3:46:20 – Der Augsburg-Stream mit 6 Stunden 30 Minuten ist der längste Stream aller Zeiten; Malte will im Wiki eine Datenbank (Länge, verwendete Insider, Wetter) einbauen; Zusammenfassungen ca. 15 Minuten, dazu Highlight-Clips.
+- [Gag] 3:47:45 – Taxifahrer ist „der erste Taxifahrer, der nach einer Karte gefragt hat“ – Malte ist „mein Kartenmann“; Zusammenfassungen: „viel Belangloses, aber manchmal auch was Lustiges“.
+- [Ort] 3:51:23 – Audi-Forum bei Nacht: beleuchteter Glaspavillon, Elektro-Modell mit Ladekabel im Showroom, Sportwagen-Modelle (Marke neutral); Adresse Auto-Union-Straße 1.
+- [Person] 3:51:23 – Zuschauer Lukas kommt vorbei („Bin ich jetzt berühmt?“), kennt Adam seit der Emskirchen-Folge, „stiller Beobachter“, arbeitet im Kino im Audi-Forum („Mädchen für alles“, ein Saal, zwei Filme am Tag). Adam stellt Malte vor als „Walte, der Ehrenmann“ (laut Transkript – Vorbild für Walte). Adam: „nach vier Stunden sehe ich immer aus, wo ich mir denke, warum machst du dieses Format so lange?“
+- [Fakt] 3:53:29 – Heute war Jahrespressekonferenz; Adam kann Drehanfragen „frühestens am Donnerstag davor um 21 Uhr“ stellen, weil er den Ort erst sieben Tage vorher kennt. Museum 2 € (Studenten 1 €), Fahrstuhl als „Zeitreise“.
+- [Gag] 3:57:33 – „Bin ich auf dem Kreuzfahrtschiff gelandet?“ (Kino, Restaurant, Museum auf dem Werksgelände); Adam will „ein Audi-Werk, nur halt ohne Audis … dass der Bahnhof dann im Wohnzimmer drin ist“; „SkylineTV-Kino mit Güterbahnhof – damit die kleine Filmrolle im Riesenwaggon kommt“; „bald SkylineTV Live BKK – gilt für alle Ehrenmänner“.
+- [Fakt] 4:02:59 – 227 Zuschauer; Malte nimmt den Zug 23:11 nach Augsburg, Adam fährt über Augsburg mit ICE und ist um 5:33 in Frankfurt – „ich habe ja keinen Bock, ein Hotelzimmer zu bezahlen“.
+- [Gag] 4:05:00 – Lukas: Pizzaboten finden das Werk nie; Witz, dass ein neues Auto auf dem Gelände „eingesammelt“ wird.
+- [Gag] 4:07:01 – Rand-Übergabe an Lukas: Adam hat nur noch einen 200er (≈13 €) – „Bevor ich dir gar nichts gebe, gebe ich dir 200 Rand.“; Malte: „Ich bin Jurist, ich habe immer einen Stift dabei“ (Autogramm auf dem Schein); Adam: „Schickt mich doch nochmal nach Südafrika“ (ca. 6.000 €).
+- [Gag] 4:09:44 – „Hamburg hat gewonnen. Das hört man nicht oft.“
+- [Mechanik] 4:11:13 – Kassandra: Zuschauerrekord auf Twitch „an die 30 Leute“; Aufruf, den Stream parallel auf Twitch zu öffnen – „Danke, ihr Schnuckis.“
+- [Gag] 4:12:37 – Malte: „Könnte man sich fast verlieben? … Ich habe einfach keine Gefühle für dich.“; Box: „Vielen Dank, dass Sie mit Alphataxi gefahren sind. Bitte bewerten Sie uns“ – „Er hatte halt nur keine Batterien.“
+- [Mechanik] 4:13:18 – Abmoderation: nächste Woche Hamburg, „ich versuche irgendeinen Holger K. aufzutreiben“; Dank an CF (Chat zusammenfassen, Chat-Aufzeichnung für die Synchronisation, Moderation, App am Laufen halten), Ice Dragon („Ehrenkamera-Mann … völlig unentgeltlich“, „schleppt ihr mal so ein Ding vier Stunden lang mit dem Licht rum“), Malte; Malte wirbt für Greifswald am 26. April („tiefster Osten“); Hubschrauber „war die zweite SkylineTV-Live-Kamera, aber es hat noch nicht geklappt, die zu schalten“; Gruß an Meister Proper „und alle 35 anderen“; „Brüder, Familie, la familia“.
+- [Gag] 4:16:43 – Eine Plastiktüte fliegt durchs Bild: „Was für ein schöner Abschluss. American Beauty.“ – Adam nimmt Atmosphäre als Schnittbild auf; „Heute Nacht im Zug muss ich 12.000 Nachrichten nachlesen.“
+- [Idee] Weltobjekt Autofabrik-Parodie mit Kino, Bahnhof und „Kreuzfahrtschiff“-Gag; Durchsage „Vielen Dank, dass Sie mit <Taxi> gefahren sind, bitte bewerten Sie uns“ (Firmenname neutral); Abschluss-Durchsage „Brüder, Familie, la familia“; Running Gag „Batterien vergessen – im Namen aller Adams entschuldige ich mich“; „Walte, der Ehrenmann“ als belegte Namensform.
+
+FERTIG: 1 Videos gelesen

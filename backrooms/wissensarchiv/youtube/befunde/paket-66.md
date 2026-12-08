@@ -1,0 +1,324 @@
+## Magdeburg | 3.5.18 | komplette Aufzeichnung (CcC1Kzms8r4, Stream 3.5.18, live, 4:45:51)
+https://youtu.be/CcC1Kzms8r4
+Kurzinhalt: Donnerstagsstream in Magdeburg (Sachsen-Anhalt) mit Tim „Timberwambo“ als Stadtführer, der Adam schon nach London geholt hatte. Start am Hauptbahnhof (Baustelle Damaschkeplatz), über Ulrichsplatz und Denkmal zum „Blauen Bock“-Platz mit Brunnen. Wette: Tim muss neun Magdeburger finden, die das Magdeburger Lied singen können. Kamera macht MG Chris aus Hamburg, CF sitzt im Sprachstudio.
+
+### Teil 1 (0:00:00 – 0:41:21)
+- [Gag] 0:00:00 – Begrüßung: „Hey Party People! Willkommen in Magdeburg.“ Danach die Standard-Intro: jeden Donnerstag 18–22 Uhr in einer anderen Stadt, „mal im internationalen Gewässer, mal in einer zünftigen deutschen Stadt“.
+- [Gag] 0:00:40 – „Wer guckt sich das vier Stunden an? So wie ich mich das jeden Tag frage.“
+- [Gag] 0:01:21 – Erfundene Herkunft der Bietidee: „Das war meine Großmutter … sie ist viel im E-Commerce tätig gewesen und sagte mir: Alter!“
+- [Mechanik] 0:01:21 – Aufzeichnungen haben „seit ein paar Monaten“ ein Chat-Replay (Link in der Beschreibung). Dazu gibt es eine Zusammenfassung und einzelne Highlight-Uploads.
+- [Mechanik] 0:01:21–0:02:03 – Die nächste Stadt wird auf skylinetv.live/naechster-ort ersteigert; die Stadt mit der höchsten Summe gewinnt. Schluss ist um 21 Uhr. Jedes neue Gebot verlängert um 5 Minuten, bis 5 Minuten lang keins mehr kommt. „Einfach und kinderleicht. Kinderleicht und einfach.“
+- [Gag] 0:02:03 – „Warum sagt man Minus in Stadt Bindestrich?“
+- [Person] 0:02:03–0:02:44 – Tim („Tim Bawambo“, Timberwambo) hat Adam „damals schon nach London geholt“, „mit so einer Kneifzange“; jetzt holt er ihn nach Magdeburg. Er wird als „best friends for life again“ begrüßt.
+- [Gag] 0:02:44 / 0:41:21 – Running Gag Unterhosenwitz („Treffen sich zwei Unterhosen. Warst du im Urlaub? Du bist so braun.“). Tim wollte ihn eigentlich schon vor der Box bringen.
+- [Mechanik] 0:03:29–0:04:56 – Wette: Tim muss Magdeburger finden, die eine Strophe und den Refrain des „Magdeburger Lieds“ singen. Gefordert waren zehn, nach Feilschen neun, Frist bis 21 Uhr. Der Verlierer wird bestraft, die Strafe bestimmt der Chat. Adam: „Ich bin ein alter Fälscher … wie eine Fälschung.“
+- [Fakt] 0:03:29 – Tim sagt, das Magdeburger Lied („Ich kenne eine Stadt am großen Strom …“, Elbe, Dom) lerne man im Kindergarten. Im Stadion des 1. FCM sängen es 20.000 Leute (0:06:56). Liedtext hier nicht weiter zitiert.
+- [Mechanik] 0:04:14 – Die Durchsagen werden über die Homepage gesteuert; vorgelesen wird alles, was eingeht. „Ich habe darauf keinen Einfluss.“
+- [Gag] 0:04:56 – „Wie hoch ist die Wahrscheinlichkeit, vor dem Magdeburger Hauptbahnhof Magdeburger zu finden?“ – „50/50.“ – „Da würde ich mein ganzes Geld drauf verwenden.“
+- [Gag] 0:04:56 – Ritual: „Hallo Chat, hallo Sprachstudio, hallo Kameramann.“ Dazu „Twitch sieht gut aus … YouTube-Zuschauer sehen auch gut aus. An sich kann man ja aus jedem was machen.“ (0:05:36)
+- [Person] 0:05:36 / 0:21:30 – CF sitzt im Sprachstudio bzw. in der Regie: Er liest Chat von Twitch und YouTube vor und kümmert sich um die Technik.
+- [Ort] 0:06:16 – Route laut Plan: zuerst Rathaus und Johanneskirche.
+- [Gag] 0:06:56 – Erster Passant: „Kennen Sie das Magdeburg-Lied?“ – „Nein.“ – „Schade, tschüss.“ – „Das ist ja schon eine gute Quote.“
+- [Ort] 0:07:36–0:11:08 – Hauptbahnhof Magdeburg, Baustelle Damaschkeplatz (Untertunnelung). Tim: „sollte offiziell 2020 fertig sein, jetzt heißt es 2022“, darum fahren dort keine Straßenbahnen.
+- [Fakt] 0:07:36 – [kein Gag] Grußbotschaft für eine Satirepartei, Kreisverband Magdeburg. Tim sagt, er sei dort Mitglied, als „Beisitzende für Genussmittel, Whisky und Zigarre“. Politik, nur als Fakt notiert.
+- [Ort] 0:09:02 – Hasselbachplatz ist als Kneipenmeile bekannt, benannt nach einem früheren Bürgermeister. Adams Kalauer: „Hasselplatz ist der Platz, an dem es die ganze Unterwäsche gibt.“
+- [Mechanik] 0:09:44 – Spende „Meister Proper“, 10 € „für gefahren“, „darin ist auch der Famila-Parkplatzbesuch inkludiert“. Adam: „Geld stinkt nicht … komischer Spruch eigentlich.“
+- [Gag] 0:11:08–0:12:33 – Aussprachestreit „Magdeburg“ vs. „Machdeburch“. Tim: „Ein echter Magdeburger sagt …“; Adam: „Das habe ich noch nie gehört.“
+- [Gag] 0:12:33 – Der Eismann klingelt: „Das ist laut, Tim. Wir müssen von hier verschwinden.“
+- [Gag] 0:13:15 – Strafe schon vorgemerkt: „auf jeden Fall essen wir heute Abend noch Straf-Currywurst“.
+- [Gag] 0:13:55 – Passant wird nicht abgewartet: „Wolltest du noch einen schönen Tag wünschen? Sofort Kontaktabbruch.“
+- [Ort] 0:13:55 – Am City Carré wird außen herumgegangen, weil man mit Kamera rausfliegen würde. Kino Cinemaxx: Tim ist dort „sehr oft und sehr gerne“. Adam witzelt über das Plakat „2D-Brille sichern“.
+- [Person] 0:15:58–0:18:06 – Tim hat eine Kino-Flatrate („CineGoldCard“). Rekord: vier Filme hintereinander, bei fünf „bist du einfach durch“. Kosten: Halbjahr 250 €, Jahr 400 €. Er betreibt eine kleine Kinoseite und will über Infinity War schreiben. Er hat ein starkes visuelles Gedächtnis.
+- [Gag] 0:15:58 – Adam spielt den „ZDF-Reporter“: „Tim, du bist tatsächlich Inhaber einer …“
+- [Gag] 0:16:38 – Adam: „Ich habe früher viele Dates gleichzeitig gehabt und die ganzen Familien vermischt.“
+- [Gag] 0:17:22 – „Das Kino-Gedächtnis. Und das Popcorn ist dein Antrieb.“ Breitere Logensitze kosten 1,50 € extra.
+- [Gag] 0:18:06–0:18:46 – Durchsage droht mit Infinity-War-Spoilern, falls nicht 100 € gespendet werden. Tim: „Batman stirbt im Film.“
+- [Fakt] 0:18:06 – Adam zahlt das Mikrofon noch an „Tom“ ab.
+- [Gag] 0:19:26 – Ein zugezogener Passant erinnert sich: „Stimmt, das singen die immer.“ Adam: „Ich bin mir nicht ganz sicher, ob er mich nicht veräppelt.“
+- [Gag] 0:20:06 – Adam fragt Passanten: „Hallo, Überfall. – Nein. Sinngemäß Überfall.“ Dann: „Das ist Tim und der möchte mir einen Bären aufbinden.“
+- [Gag] 0:21:30 – „Jede ordentliche Stadt hat einen Media Markt … in Magdeburg heißt es ‚Redikrax‘.“ Zur Theorie: Saturn im Zentrum, Media Markt am Stadtrand; Magdeburg hat sogar zwei.
+- [Person] 0:22:12–0:22:54 – Die Kamera macht MG Chris, aus Hamburg hergefahren. Spitzname-Debatte: „Annabelle“ wird zu „Anerkennen“, „denn er ist anerkennen“.
+- [Gag] 0:22:54 – „Ich bin heute durcheinander. Keine Ahnung, das ist das gute Wetter.“
+- [Fakt] 0:22:54–0:24:18 – Chatkritik an einem Highlight-Clip (Fernseher im Bibelmuseum) und am Profilbild. Adam gesteht: „ein bisschen gewagt“, er lade jetzt regelmäßig Highlight-Clips hoch. Er grenzt sich ab: „Ehrlich gesagt bin ich gar nicht so viel auf YouTube.“
+- [Ort] 0:24:18 – Rückblick Bad Godesberg mit Haribo-Shop-Clip, „eines der ersten Einspieler“, danach auf dem Berg.
+- [Gag] 0:24:59 – Die „sinnloseste Haltestelle“ ist eine Raucherecke, daneben raucht einer an der Wand. Durchsage: „Adam, dein Guide ist bewaffnet.“ – „Ich bin sein Body-Guide.“
+- [Ort] 0:25:44 – Zuckerbäckerstil-Bauten (Tim: 1950er/60er). „Chat guckt links, weil wir gucken rechts.“
+- [Ort] 0:27:11–0:27:52 – Ost-Ampelmädchen mit Rock und Zöpfen. Adam vergleicht mit den Mainzelmännchen-Ampeln in Mainz. Chat: „Frauen, die rot sehen.“
+- [Gag] 0:28:33 – Durchsage vom „Gorminister“: „Macht ihr heute wieder was mit Saufen?“
+- [Gag] 0:28:33 – Ein älteres Paar: „gehört haben wir's schon beim Fußball“. Idee: Fußballfans fragen.
+- [Ort] 0:29:13 – Ulrichsplatz (kleiner Park). Adam rezensiert ein Plakat einer Wohnungsgesellschaft („Meine Wohnung ist, wie ich, gut in Form“) als „scheiß Werbung“. [kein Gag] echte Firma.
+- [Mechanik] 0:30:40 – Chatwunsch: Adam soll die Pose der Frau auf dem Plakat nachstellen, rechtes Knie am Boden, „schön grinsen“. „Hier ist Vogelscheiße.“ Tim: „Top Haltungsnoten.“
+- [Gag] 0:30:40 – Durchsage im Namen von „Meister Proper“: Treffen am Hasselbachplatz, Adam soll nach Gifhorn zu Famila kommen. Adam überlegt eine Drehanfrage: „Sky in Malente hat mich auch reingelassen“.
+- [Person] 0:32:05 – „Fräulein Cassandra ist nämlich heute bei mir.“ Adam: „Kassandra ist eigentlich eine kleine Haterin.“ (Durchsage mit Beleidigung, 0:32:52)
+- [Gag] 0:32:52 – Die „Frau-Zie-Bärchen“-Durchsagen wollen wissen, was getrunken wird. Adam: „Veronika, komm noch mal her.“ Tim hält das Mikro.
+- [Gag] 0:33:35 – Durchsage: „Achtung, Überfall! Legen Sie sich flach auf den Boden und legen Sie Ihre Besitztümer vor sich.“ Tim: „Besitztümer? Wir sind in Magdeburg … da würde man sagen: Hoch die Hände.“
+- [Fakt] 0:33:35 – Chat-Info: Tokio Hotel stammt aus Magdeburg. Später gibt es eine Durchsage mit Tokio-Hotel-Text (0:38:31); der Text wird hier nicht zitiert.
+- [Ort] 0:34:20–0:37:10 – Denkmal am Ulrichsplatz: Ein sowjetischer Hauptmann fing am 13.3.1969 ein vierjähriges Mädchen auf, das aus dem fünften Stock gefallen war. Er steht als Erster im Goldenen Buch der Stadt, außerdem gibt es einen Kurzfilm (20 Minuten, 0:38:31) und ein Kinderbuch. [kein Gag] Unglück realer Personen.
+- [Ort] 0:35:46 – Ulrichsplatz: Der Wiederaufbau der Ulrichskirche wurde per Volksentscheid abgelehnt.
+- [Fakt] 0:38:31 – [kein Gag] Statusbericht eines Zuschauers aus dem Krankenhaus („hoffe auf baldige Entlassung, hier läuft dauerhaft RTL“). Gesundheit, nur als Fakt.
+- [Gag] 0:38:31 – „Denn ich habe auch eine geheime Person, die mir Informationen zuspielt.“
+- [Ort] 0:39:16–0:40:00 – Wo bis vor ein, zwei Jahren der „Blaue Bock“ stand, ist jetzt ein großes Loch. Tim nennt ihn „für mich eigentlich schon Wahrzeichen von Magdeburg“. Eine Doku von 1990 kündigte den Abriss an: „stand dort länger leer … als ich auf der Welt war“. Dort entsteht ein Glasbau der Stadtwerke.
+- [Brunnen] 0:39:16–0:41:21 – Fontäne bzw. Brunnen am Platz. Der Chat will, dass Adam durchs Wasser rennt: „Bist du bereit zu eskalieren, Adam?“ Tim: „Ist ja eh ein Brunnen. Kann man den Leuten Brunnen zeigen?“ Adam: „Ich wollte eigentlich Brunnen vermeiden.“ Wassertiefe knapp unter Knie.
+- [Fakt] 0:40:41 – Adam: „Ich war ja letztes Mal auch schon im Wasser drin.“
+- [Gag] 0:41:21 – Fußball-Sprechchor-Durchsage. Adam erzählt den Unterhosenwitz vor vielen Leuten im Hintergrund: „Die gucken mich ja eh peinlich an, ob jetzt im Bild oder nicht.“
+- [Idee] Wett-Minispiel „Finde neun Magdeburger“: Passanten ansprechen, Trefferquote wie „50/50“, Straf-Currywurst als Verliererpreis. Dazu eine Durchsage „Achtung, Überfall! Legen Sie Ihre Besitztümer vor sich.“
+
+### Teil 2 (0:42:04 – 1:23:10)
+- [Brunnen] 0:42:04–0:46:24 – Adam watet bzw. „sprintet“ barfuß durch den Brunnen am Ulrichsplatz. Tim kommentiert als Sportreporter: „Herr Wolke, wie bereiten Sie sich auf Ihren täglichen Sportmarathon vor?“ – „Training, Training, Training.“ Im Wasser: „Oh, das ist kalt … das ist so warm“, „rutschig“. Danach „erfrischt, sollte ich öfters machen“. Adam warnt: „Ganz schön rutschig im Brunnen, empfehle ich nicht.“
+- [Brunnen] 0:42:44 – Tim: „Sie haben ein sehr erfolgreiches Zweitformat namens BrunnenTV. Wird das Ihr drittes Standbein ‚BrunnenTV Sport‘?“ Adam: „Das habe ich schon vor zwei Jahren ausgegeben an der Supermarktkasse.“
+- [Mechanik] 0:43:36 – Gebot im Chat: „Mosho bietet 5 Euro für den Flachkörper“, also bäuchlings in den Brunnen. Adam lehnt ab.
+- [Gag] 0:43:36 – „Ich hab so viele Beinhaare …“ Der Chat wünscht sich, dass er ausrutscht.
+- [Brunnen] 0:45:42–0:46:24 – Chat: „Das ist ein Wunschbrunnen, such das Geld am Boden.“ Es liegt aber kein Geld drin. Am Brunnen steht „Kein Trinkwasser“: „Jetzt weiß ich, warum.“
+- [Gag] 0:45:42 – Die Passanten fanden es „sehr amüsant“; Adam lässt die Füße „nur kurz abtropfen“.
+- [Gag] 0:46:24 – Tims „Informant“: „Bei dem Tempo schaffen wir es nicht rechtzeitig zum Hassel.“
+- [Gag] 0:47:09 – Barfuß durch die Vogelkacke: „Das neue Spiel von Mattel: Umgehe den Schiss.“ Chat: Barfußlaufen koste in Magdeburg 15 €. Adam: „Ist doch mein Körper … ich würde ja auch oberkörperfrei rumlaufen.“
+- [Mechanik] 0:47:49 – Chatwunsch: 15 Sekunden laut „Hilfe“ rufen. Adam: „Das muss die Box für mich übernehmen.“
+- [Gag] 0:48:35 – Durchsage: „Adam weiß wohl nicht, dass es eine Telefonzelle gibt, in der er sich umziehen könnte wie Superman.“ Tim: „Die Magdeburger kannst du nicht erschüttern, die sind komische Sachen gewohnt.“
+- [Gag] 0:49:15 – Adam fragt Passanten: „Habt ihr am Samstagabend schon was vor? Ich frage für einen Freund.“
+- [Ort] 0:49:55 – Tims Route: Rathaus, Johanneskirche, Breiter Weg, Hundertwasserhaus, Landtag, Kloster Unser Lieben Frauen, Fürstenwall, Magdeburger Dom (reingehen geht nicht), Brücke, Hasselbachplatz.
+- [Gag] 0:51:18 – Bei Rot über die Straße: „Wir sind ein schlechtes Beispiel für die Kinder.“
+- [Fakt] 0:51:18–0:52:00 – [kein Gag] Politik: Tim spielt mit dem Namen des Oberbürgermeisters und des Ministerpräsidenten. Nur als Fakt notiert.
+- [Ort] 0:52:41–0:53:25 – Am Lottoladen überlegt Adam, ein „echtes Sachsen-Anhalt-Rubbellos“ zu kaufen; in London hatten sie keins gefunden. Der Breite Weg reicht vom Universitätsplatz bis zum Hasselbachplatz. Tim: „Der Breite Weg ist der Namensgeber für den Broadway in New York.“ Den Breiter-Weg-Mythos kennt man aus früheren Paketen.
+- [Gag] 0:53:25 – Durchsage zur Erlkönig-Melodie: „Wer reitet so spät durch Nacht und Wind? Es ist der Adam mit seinem Tim.“
+- [Gag] 0:53:25 – Adam über die Fortsetzungsgeschichte „Rollstuhl-Holger“: „zieht sich schon über so viele Folgen“. [kein Gag] wegen des Gesundheitsbezugs.
+- [Gag] 0:54:07 – Adams Hose ist an einer Stelle nass: „Am assigsten sieht aus, dass das Ding höher nass ist als das. Was habe ich denn da getrieben?“ Tim: „Das ist modern, Adam.“
+- [Gag] 0:54:07 – Adam: „Da machen wir eine gemeinsame Klassenfahrt … jeden Donnerstag.“
+- [Gag] 0:54:48 – Passantin singt eine halbe Zeile, dann „Aua“. Adam: „Die Leute haben dann keinen Bock noch zu singen … Dankeschön für nichts.“
+- [Gag] 0:55:30–0:56:14 – Tim zieht etwas Gefundenes aus dem Müll („Tim, du sollst doch nicht immer alles wegschmeißen“). Ein Zuschauer erkennt ein Kartoffelbrötchen vom Discounter: „Respekt.“ Adam: „Dann sagt ihr wirklich: macht alles für die Quote.“
+- [Fakt] 0:56:58–0:58:19 – Tim erzählt von seinem letzten Absturz in London: ein österreichischer Pub („Katzenjammer“), Maßbier, warme Jägermeister, „am nächsten Tag überlegt, wie du nach Hause gekommen bist“. Eine halbe Flasche Whisky über den Abend sei „schon böse“. Tim ist eher Genießer.
+- [Gag] 0:56:58 – Durchsage „Gorminister“: Adam soll das Brötchen essen, „wenn man schon nicht weiß, wie viel du trinken kannst“.
+- [Brunnen] 0:59:01 – Am Rathaus/Alten Markt steht der Till-Eulenspiegel-Brunnen, „natürlich jetzt aber gerade nicht an“.
+- [Ort] 0:59:01–0:59:43 – Die Fassade der Stadtsparkasse sieht aus wie ein Gerüst: „Das ist einfach die ganz normale Sparkassenfassade in Full HD.“ Sie verdeckt die frühere Sicht aufs Rathaus.
+- [Ort] 0:59:43–1:01:09 – Rathausplatz/Alter Markt: Der goldene Magdeburger Reiter (Otto der Große) ist eine Replik, das Original steht im Rathaus. Tim nennt Otto „1932“, ein Versprecher. Daneben steht der Roland. Chat-Info (1:06:42): Roland-Figuren symbolisieren städtische Freiheit; der Ratskeller gehört zu den ältesten erhaltenen Räumen. „Kaiser-Otto-Stadt Magdeburg.“
+- [Mechanik] 1:01:51 – Der Chat will, dass Adam vor den Wohnungsgesellschafts-Bannern die „gelernte Stellung“ (die Plakatpose) zeigt.
+- [Ort] 1:01:51–1:02:31 / 1:07:24–1:09:26 – Johanneskirche: Sie war bis etwa Mitte der 1990er Ruine, mit Bäumen im Inneren, wurde laut Tim viermal fast vollständig zerstört und immer wieder aufgebaut. Heute ist sie eine Konzerthalle mit guter Akustik. Magdeburg wurde am 16. Januar 1945 zerstört.
+- [Gag] 1:02:31 – „Lass mich nicht lügen“: Adam fragt, was die Floskel soll. Tim: „Mit solchen Sätzen schützt man sich selber.“
+- [Ort] 1:02:31–1:03:16 – Auf dem Platz ist der Weihnachtsmarkt mit Riesenrad: „eigentlich nur Saufen und Fressen angesagt“.
+- [Fakt] 1:03:16–1:03:59 – Otto von Guericke und die Magdeburger Halbkugeln: 16 Pferde, acht je Seite, schaffen es nicht, die Kugeln auseinanderzureißen. Guericke war auch Erfinder der Luftpumpe. Chat-Korrektur (1:05:21): „Das Vakuum hält nicht die Kugeln zusammen, der äußere Luftdruck tut es.“
+- [Gag] 1:03:59–1:04:40 – Durchsage „Meister Proper“: „Habe mich mal wieder verlaufen, bin jetzt im Zoo im Löwengehege. Könntet ihr mich abholen?“ Adam: „Schnapp dir einen Löwen und reite auf ihm hierher.“
+- [Fakt] 1:05:21–1:06:42 – Reisebüro eines TV-Reisesenders. Tims Eltern waren günstig in Dubai, mit Essen im Burj al Arab (erst verwechselt mit dem Burj Khalifa). Adam: „Wir gehen da irgendwann live rein, wenn mal was in Europa abgestimmt wurde.“ [kein Gag] echte Firma.
+- [Gag] 1:07:24–1:08:45 – Durchsage: „Was ist, wenn ich Lederjacken trage und Charisma habe?“ Adam verkündet daraufhin die Lebensberatung per Lautsprecher: „Wir ersetzen keinen Arzt … das macht der Arzt, der ersetzt sich selbst. Keine Rechtsberatung“, „unter dem Deckmantel der Satire“. „Rechtsanwaltskammer Frankfurt Main, ich habe das nur aus Satire gemacht.“
+- [Gag] 1:10:07 – Adam fragt Passanten nach dem „Nürnberger Lied“ und verbessert sich: „Nürnberg ist leicht südlicher.“ (Die anschließend gesungene Schmähstrophe eines Passanten wird hier nicht zitiert.)
+- [Ort] 1:10:47–1:18:17 – Spontaner Besuch in Tims Whisky- und Zigarrenladen am Alten Markt, wo gerade ein Tasting mit einem Brand-Ambassador einer Schweizer Brennerei läuft. Adam probiert und sagt, es sei „das erste Mal in meinem Leben, dass ich Whisky trinke, ohne das Gesicht zu verziehen“. Gekauft wird eine 0,5-l-Flasche für etwa 30 €. Die Whiskys reifen in alten Bierfässern. [kein Gag] echte Firmen, keine Werbung.
+- [Gag] 1:11:27 – „Hallo Herr Sommer. Ich bin Herr Wolke.“ – „Solange es nur eine Wolke ist … wenn die ganze Familie kommt, wird's schwierig am Himmel.“ Adam: Witze über den Nachnamen „prägen meine ganze Kindheit“.
+- [Fakt] 1:12:07 – Adam: „Ich selbst bin nicht so viel Alkohol gewöhnt.“
+- [Mechanik] 1:17:36–1:19:39 – Im Laden schaltet Adam die Lautsprecherbox aus: „Ich konnte das nicht riskieren … unkalkulierbar mit euch, unkalkulierbar mit euren Parolen.“ Wer eine Durchsage im Laden abspielen wollte, solle bei PayPal einen „Gehörverschutz-Antrag“ stellen.
+- [Mechanik] 1:18:17 – Die Zusammenfassung „fasst immer den kompletten Stream zusammen“; der Laden wird extra von außen gefilmt, damit man es „schön elegant reinschneiden“ kann.
+- [Mechanik] 1:19:39 – Die Wette wird gesenkt: Tim braucht nur noch fünf Leute. Die Box-Gesangsdurchsage zählt als eins, also fehlen noch vier.
+- [Gag] 1:20:20 – Die einzige Durchsage in der Pause: „Achtung, der Boden ist Lava in 10, 9, 8 …“
+- [Gag] 1:21:00 – Tim hat Zahnseide-Sticks dabei, „wichtig für nachher, um einen gewissen Geschmack wegzubekommen, was kein Geschmack ist, sondern nur Schmerz“. Ankündigung: „Wir eskalieren ab 21 Uhr.“
+- [Ort] 1:21:40–1:22:23 – Allee-Center vs. City Carré: „Das City Carré ist out … weiß jeder Magdeburger.“ Adam macht seine „kleine Audio-Kostprobe“ wie ein Hörspiel: Massagesessel, „noch nie habe ich gesehen, dass sich da wirklich jemand massieren lässt“. Tim schon: für zwei Euro, „war ganz okay“.
+- [Fakt] 1:23:10 – Adam musste im Allee-Center schon einmal sein Weihnachtsmannkostüm ausziehen. Er hatte sich verkleidet, um seinen alten Gitarrenlehrer bei einem Auftritt zu überraschen.
+- [Idee] Brunnen-Rubrik „BrunnenTV Sport“: 50-Meter-Brunnen-Sprint mit Sportreporter-Kommentar, Rutsch-Gefahr und „Kein Trinkwasser“-Schild. Dazu eine Durchsage „Achtung, der Boden ist Lava in 10, 9, 8 …“ und die Lautsprecher-Lebensberatung „Wir ersetzen keinen Arzt“.
+
+### Teil 3 (1:24:00 – 2:04:54)
+- [Ort] 1:24:00 – Fressmeile im Allee-Center. Chatwunsch: Adam soll seine Heimatstadt Frankfurt vorstellen. Adam: „Wir hatten schon mal einen Stream in Frankfurt … an dem Abend hatte keiner Bock … müssen wir wiederholen.“
+- [Mechanik] 1:24:41 – Gebote laufen bis 21 Uhr. „Die Gesamtgebote der letzten Wochen schreien danach, dass man es mal ausprobiert“ (gemeint: günstig ersteigern). Nächsten Donnerstag ist Feiertag. Adam: „Jedes Mal gucke ich auf so eine fertige Liste … das wurde diesmal Zweiter, aber sonst nie erwähnt.“
+- [Gag] 1:25:22 – Zwei Jugendliche „aus dem Dorf“ kennen das Lied nicht: „Die Aufgabe ist für den Arsch.“
+- [Person] 1:26:02–1:27:39 – Begegnung mit jungen Musikern aus Frankfurt („7-6er Boys“). Kartentausch, Adam verteilt SkylineTV-Karten. Adam: „Wenn ich in Ingolstadt streame, mache ich 40.000 (Aufrufe) … ansonsten deutlich weniger.“ Ihr erstes Lied hat 30.000: „Radikale Konkurrenz.“
+- [Fakt] 1:27:39 – Adam hat sein Gewerbe in Hamburg angemeldet, wohnt in Frankfurt und ist „sowieso immer in ganz Deutschland unterwegs“.
+- [Ort] 1:27:39 – „Und hier noch eine Telefonzelle. Ja, sowas gibt es noch.“
+- [Gag] 1:28:22–1:29:02 – Adam regt sich über den Akzent auf einem Eiscafé-Schild auf, „nach dem E! Kein Wunder, dass ihr pleite geht“. Tim und der Kameramann erklären: Das ist Italienisch. Adam: „SkylineTV-Live-Qualitätsindex: Ich arbeite nur mit Kameramännern, die Italienisch sprechen.“ Tom Knoll spreche auch fließend.
+- [Fakt] 1:28:22 – Tim hatte Russisch in der Schule, Adam Französisch.
+- [Gag] 1:29:42 – „Ich habe Fuchsohren“: Adam hört angeblich jede Durchsage. Nach dem Wiedereinschalten: „Jetzt hab ich's wieder auf Ballern eingestellt.“
+- [Person] 1:30:29–1:32:30 – André, ein Bekannter Tims, bringt Pfefferminzlikör („Pfeffi“) „als Kultur“ mit. Adam: „Du willst mich nur schwächen für nachher.“ Zum Geschmack: „Das ist wie Meridol.“ Sprechchor-Durchsage „Malte, Malte, Malte …“ (1:31:09), Adam: „Machen wir hier Malte als Konkurrent.“ Idee: „Pfeffi-Eskalation“.
+- [Fakt] 1:31:49–1:39:20 – [kein Gag] Politik: André und Tim sind in derselben Satirepartei (Kreisverband). Es gibt Spaßposten wie Beisitzende für Pfeffi, für Verantwortungslosigkeit und eine „Männerbeauftragte“; etwa 10–12 Aktive. Tim will 2022 bei der Oberbürgermeisterwahl kandidieren. André ist Social-Media-Beauftragte(r). Nur als Fakt notiert.
+- [Fakt] 1:33:11 – Durchsage: „Adam, hier ist ein Rap für dich … voll okay.“ André hatte schon zwei Durchsagen gemacht, darunter „der Pfeffi kommt“.
+- [Mechanik] 1:33:52 – Stand der Wette: auf fünf gesenkt, „ich muss nur drei finden“. André singt eine Strophe und zählt.
+- [Gag] 1:33:52–1:34:35 – Adam fragt an der Straßenbahn: „Kann irgendjemand das Magdeburg-Lied?“ und versteht als Antwort „Grenzkredit“ statt „Grenzgebiet“: „Tim, die wollen mir einen Grenzkredit verkaufen.“
+- [Mechanik] 1:34:35–1:35:15 – André hat eine Spielzeug-Schaumstoffpistole (Nerf-artig) zum „Eskalieren“ dabei. Adam: „Ich ballere einfach dich ab.“
+- [Ort] 1:37:20 – Treffpunkt für 21 Uhr: „Curry 54“, Strafe bzw. Essen mit Zuschauern („Jetzt wisst ihr Bescheid“).
+- [Fakt] 1:37:20–1:38:40 – Tim leiht Adam eine große Powerbank, „Partei-Spende“. Adam hat am 8. eine Adresse, an die sie geschickt werden kann.
+- [Gag] 1:38:40 – Chat fragt: „Ist das hier live?“ Adam: „Das ist nicht live. Meine Lippen bewegen sich nur zu einer Synchronisation, die ich im Sprachstudio bei mir selbst mache in Frankfurt.“
+- [Gag] 1:39:20 – Touristen fotografieren sich an einer Tür: „Wir können nicht Touristen fragen.“ Und: „80 Sekunden kommt nur eine Person vorbei.“
+- [Ort] 1:39:20–1:40:44 – Breiter Weg: Die beiden Gebäude „Max und Moritz“ haben als einzige den 16. Januar 1945 überstanden (über 90 % der Stadt zerstört, „genauso schlimm wie Dresden, wird gern vergessen“). Sie waren Vorbild für den Wiederaufbau. Ein Torbogen-Denkmal (1:51:04) zeigt: „Hier begann im Jahr 1951 der Neuaufbau.“ Adam: „Die haben angefangen, das Tor zu bauen, anstatt ein Haus?“
+- [Gag] 1:40:44–1:41:25 – „Der geilste Grundriss“ im Aushang: eine „Einzimmerwohnung“ mit etwa 112 m², „Ist das alles Wand hier?“ Es ist Gewerbefläche, Baujahr 52. Tim: „Fernwartung per TeamViewer.“
+- [Mechanik] 1:41:25–1:49:01 – Die Plakatpose wird für die Zusammenfassung nachgestellt (rechtes Knie am Boden, linkes Bein hoch, „ganz freundlich in die Kamera lächeln“). Chat: Terminator schreibt „einmal nach Hauptstadt, da, wo ich nie gerne bin“; Adam: „Jetzt weißt du, wie es mir geht.“
+- [Gag] 1:41:25–1:44:06 – Die Lautsprecherbox ist robust: Adam hat sie mit dem „Gammelschuh“ abgefedert, „sie ist gehüpft … 30 Zentimeter“. Splitter flogen, das Graue ist abgerubbelt, Rückgabefrist noch drei Tage: „Das sind ganz normale Eskalationen. Ich musste das doch testen.“ Er stellt den Sturz „im Zeitverhältnis 1 zu 10“ nach. Chat: Wenn er sie so zurückschickt, „wird sein Account für immer gesperrt“. Adam: „Die können doch mit mir reden.“
+- [Fakt] 1:43:26 – „Ich habe das Mikro noch nicht abbezahlt … ich will auch mal vernünftig bleiben, sonst denken die Leute, ich habe gesoffen.“
+- [Gag] 1:42:06 – Adam bittet: „Lieber Chat, bitte schickt jetzt eine Sprachnachricht über die Box: ‚Aua, aua, aua.‘“
+- [Mechanik] 1:44:06–1:45:27 / 1:50:23 – Eine Passantin singt „Ich kenne eine Stadt von Magdeburg, die ist so schön“. Adam wertet: „Das gilt nicht“. Der Chat entscheidet dagegen: „Es zählte.“ Adam: „Der Chat kennt doch nicht mal das Lied richtig.“ Tim: „Der Chat weiß alles.“ Ein Zuschauer hatte den Text ständig gepostet.
+- [Person] 1:45:27–1:47:33 – Gespräch mit einer Passantin, die gerade aus dem Zirkus kommt. Adam fragt: „Wenn ich einen Zirkus aufmachen würde, was sollte der beinhalten?“ Antwort: Musik, Tanz, Tiger, Seiltänzer, Clown. Adam verteilt Karten.
+- [Gag] 1:46:48 – Eine zeitgesteuerte Durchsage kommt mitten im Gespräch: „Das ist zeitgesteuert. Typisch.“
+- [Gag] 1:49:43–1:51:04 – Adam desinfiziert die Hände mit viel zu viel Mittel, „Guck mal, wie viel auf dem Boden ist“; Tim findet es „sehr verschwenderisch“. Chat: „Umweltverschmutzung“. Durchsage mit Anleitung zur Händedesinfektion (30 Sekunden): „Adam hat genau die richtige Menge verwendet“, aber „keine hundertprozentige Desinfektion“. Adam: „Der Chat hat entschieden, ich desinfiziere jetzt meine Hose.“
+- [Gag] 1:51:47 – „Brillenschmidt!“ Adam ruft den Ladennamen dreimal hallend.
+- [Ort] 1:52:28–1:56:39 – Grüne Zitadelle, das letzte Werk Hundertwassers. Adam nennt ihn erst „Friedrich Kunstreich Hundertwasser“, korrigiert dann zu Friedensreich (2:01:31). Fertig etwa 2005, „keine zwei Fenster identisch“, mit Cafés, Wohnungen und Kindergarten; dort wird auch geheiratet. Barfuß-Laden: „für mich ideal, ich liebe barfuß“. Ein „Kusszone“-Pfeil führt nur zum Optiker.
+- [Gag] 1:54:29 – Hydranten-Schild: „Das ist Google Maps nur für Hydranten.“
+- [Gag] 1:53:49 – [kein Gag] Eine Durchsage mit Hilferuf (mutmaßlich Trolltext) wird vorgelesen. Weggelassen.
+- [Mechanik] 1:57:25–1:59:30 – Ankündigung: Samstagabend gibt es extra SkylineTV LIVE auf Twitch und YouTube, eine „Veranstaltung“, die Auflösung kommt später. Tim bietet für nächsten Donnerstag an: bei ihm zu Hause smoken, Cocktails, Lego-Stream („das Lego habe ich noch ungeöffnet zu Hause“), Nerf-Schlacht, Karaoke. Adam: „Man kann einfach ‚Wawambo Party‘ in die Ortsabstimmung eingeben. Man muss keinen konkreten Ort benennen, man kann auch sagen, was ich irgendwo tun soll.“
+- [Brunnen] 1:59:30 – Brunnen im Innenhof der Grünen Zitadelle: „Das ist wirklich ein schöner Brunnen. Ich würde da gerne raufklettern, aber das kann man natürlich nicht.“
+- [Gag] 2:00:10 – „Kameramensch Chris aus Hamburg, soll ich dich Huckepack nehmen?“ – „Der Bildstabilisator macht seine ganze Arbeit.“ Ein Kunstwerk als Galgen: „Kunst. Sag ich einfach mal: Kunst.“
+- [Gag] 2:00:50 – 360-Grad-Stream: „Da brauche ich das 20.000-Euro-Equipment – oder der Kameramann dreht sich einfach einmal.“
+- [Fakt] 2:01:31 – Adam hat jemanden zu Hause, der mitguckt und Google-Infos per Durchsage schickt. „Grüße gehen an meine Mutti.“
+- [Gag] 2:01:31 – „Manchmal erkenne ich so Schlawiner aus 80 Metern … der hat Eskalationspotenzial gewittert.“
+- [Person] 2:02:11–2:04:54 – Zuschauer „Couch-Claim“ stößt früher dazu und wird zur Begrüßung von Tim mit Schaumstoffpfeilen „abgeballert“: „Das Erste, was er mitbekommt, ist, dass er abgeballert wird.“ Adams „Lieblingsfrage“: „Woher kennst du SkylineTV?“ Antwort: durch die Deutsche-Bahn-Ansagen. Adam: „Du bist manchmal im Bild. Akzeptiere das.“
+- [Gag] 2:02:52 – Eine Durchsage liest eine Produktrezension der Lautsprecherbox vor. Adam: „Danke für diese Produktwerbung. Wenn Amazon den Rückversand ablehnt, könnt ihr ihn ab nächster Woche bei mir erwerben.“
+- [Idee] Spielmechanik „Abstimmung ohne Ort“: Statt einer Stadt wird eine Aktion ersteigert („Wawambo Party“). Weltobjekt „Lautsprecherbox“, die man mit dem Schuh abfedern muss. Durchsagen „Aua, aua, aua“ und „Händedesinfektion korrekt durchführen“.
+
+### Teil 4 (2:05:34 – 2:45:27)
+- [Mechanik] 2:05:34 – Spende „Spendeneskalation zum Vatertag“: 7,77 € für Emskirchen. Adam fragt Couch-Claim, ob er „ein Hater“ ist wie er selbst, also in der Emskirchen-Sache. Antwort: „Aber natürlich … den Lord höchstpersönlich.“ (Emskirchen-Fehde aus früheren Paketen)
+- [Mechanik] 2:06:16 – Stand der Wette: „Offiziell zwei. Das ist so eine Definitionssache geworden.“ Couch-Claim kann das Lied, „spart sich auf“.
+- [Gag] 2:06:56–2:08:23 – Tim hat einen „Bot“ programmiert, eine Touristeninformation per Box: „Die Touristeninformation Magdeburg begrüßt Sie am Kunstmuseum Kloster Unser Lieben Frauen …“ Laut Text ist das Kloster das älteste Gebäude Magdeburgs, 1015 von Erzbischof Gero gegründet und Mittelpunkt der Straße der Romanik. Adam: „Okay, ich hab's kapiert. Fräulein Kassandra, jetzt zahl ich's dir heim.“ Kassandra soll wiederholen, was zuletzt gesagt wurde. Tim: „Du klaust einfach von meinem hart geschriebenen Bot.“
+- [Person] 2:08:23 – Der Nick „Couch-Claim“ / „Couch-Client“ geht auf einen Freund („Sofa-Client“) zurück und wird zu „Couch“ bzw. „Couchi“ verkürzt.
+- [Gag] 2:09:04 – Adam lacht auf seine bekannte Art: „Vielleicht ist es euch schon mal aufgefallen, ich lache des Öfteren so.“
+- [Fakt] 2:09:04–2:09:45 – „Wir können offiziell bestätigen, dass ich bei Instagram sogar zurückschreibe. Sehr schnell sogar.“ Bei Mails schafft er es nicht. Tim: „Bot schreiben.“ Adam: „Ihr könnt eure Antworten von Fräulein Kassandra bekommen“ (Mail an Adam).
+- [Fakt] 2:09:45 – Größenvergleich: Couch-Claim ist 1,85 m groß, Adam „auch 1,84“, Tim ist 21 Jahre alt (2:11:45).
+- [Fakt] 2:10:25–2:11:05 – Couch-Claim ist 14 Jahre alt. Adam: „Muss ich jetzt nicht Erziehungsberechtigte …? Ich mach das halt erst seit einem Jahr.“ Laut Jugendschutz bis 22 Uhr okay. Adam: „Ich übernehme die volle Verantwortung.“ Couch-Claim muss um 22:30 zu Hause sein. Er bekommt keinen Alkohol; Tim erklärt die Altersgrenzen 16/18 (2:12:29–2:13:15).
+- [Gag] 2:10:25 – Aussprachestreit, Teil 2: Couch-Claim sagt auch „Magdeburch“. Adam: „Ich dachte, Tim ist der Einzige, der diese Theorie vertritt.“
+- [Fakt] 2:11:45 – [kein Gag] Politik: Hinweis auf eine Veranstaltung einer rechtsextremen Partei in Ostritz als „Ortsidee“. Nicht als Gag.
+- [Ort] 2:12:29 – Kloster Unser Lieben Frauen in „3D“. Am Fürstenwall findet jährlich das „Spektakulum“ (Kaiser-Otto-Fest) mit Mittelalterständen statt.
+- [Gag] 2:13:55–2:14:36 – Prost „auf Couchi“, der zusehen muss. Tim über Pfeffi: „Das kannst du trinken, wenn du abends noch fahren musst und die Polizei dich anhält: Ich habe einen Kaugummi gekaut.“ Adam: „18 %? Oh, was hast du denn gedacht?“ (Die Kindermagazin-Bemerkung davor bleibt weg.)
+- [Fakt] 2:15:16 – Nahverkehr in Magdeburg: Straßenbahn bis etwa 22 Uhr, danach Busse im Halbstundentakt, ab 2 Uhr stündlich.
+- [Gag] 2:15:56 – Tim: „Sollen wir so tun, als wären wir eine Doku? Wir sind vom MDR natürlich.“
+- [Gag] 2:16:36 – Adam: „Alkohol kommt immer gut an, Alkohol verbindet.“ Selbstironisch: „Wahrscheinlich ist es meine Präsentationsform von Alkohol, die das Ganze scheitern lassen würde.“
+- [Mechanik] 2:17:16–2:21:22 – Showdown der Wette: Eine Gruppe junger Leute bekommt „einen Schluck Pfeffi“, wenn sie singt. Einer, den sie kennen („Paule“), singt Strophe und Refrain komplett, die anderen singen mit. Tim: „Damit habe ich das Spiel gewonnen.“ Adam: „und nichts gewonnen … einfach mal was gewinnen und dann verlieren.“ Ein Passant: „Die größte Aufgabe wäre, fünf Leute in Magdeburg zu finden, die es NICHT kennen.“
+- [Gag] 2:18:39 – „Du könntest einfach cheaten und den Text googeln. – Verdammt, die Regel haben wir nie eingeführt.“
+- [Gag] 2:19:20 – Adam: „Ihr kennt wirklich jeder jeden, oder?“ – „Magdeburg ist halt klein.“
+- [Gag] 2:20:00 – Durchsage: Die Lautsprecherbox „tut immer noch so wie Au Au Au Au“.
+- [Gag] 2:21:22 – „Wir müssen uns von extremem Alkoholkonsum distanzieren.“
+- [Fakt] 2:22:02–2:23:23 – Adam stellt SkylineTV für Passanten vor: „Ich war mal in London, in Kapstadt, Südafrika, Polen … Mix aus Sightseeing und Eskalation.“ Eine Lautsprecherdurchsage kostet 2 €; „dann zahle ich Umsatzsteuer und PayPal-Gebühren und dann habe ich so 20 Euro“ (ironisch). Offizieller Sitz Hamburg, „aber halt immer woanders“.
+- [Fakt] 2:22:42 – „Konfrontationen aller übelster Sorte“. Offizielle Ansage an Polizei und Staatsanwaltschaft: „Ich habe die Frau nicht richtig im Bild.“
+- [Mechanik] 2:24:05 – Technik: Im Rucksack stecken zwei USB-LTE-Modems und WLAN.
+- [Person] 2:24:05–2:26:50 – Eine Studentin (Medienbildung, Uni Magdeburg) fragt nach einem zwölfwöchigen Praktikum. Adam: „Du müsstest nach Kapstadt fliegen können, da verschleppt zu werden, von der GSG 9 gerettet zu werden …“ Er „verbringt drei Tage in der Woche nur damit, die Sachen zu schneiden oder schneiden zu lassen“. Kontakt per SMS mit „Codewort Praktikum“: „sonst kriege ich heute Abend 20 SMS, wo drinsteht Praktikum“.
+- [Gag] 2:25:26 – Gruß an einen Lokalradiosender: „Letzte Chance … nehmt sie euch.“
+- [Fakt] 2:26:09 – „Keiner bei SkylineTV Live trinkt eigentlich Kaffee.“ Adam trinkt „überhaupt nicht“ Kaffee; auch in Tims Partei trinke keiner Kaffee. Und: „Ich trinke nie“ (2:26:50, im Gespräch mit der Studentin).
+- [Gag] 2:28:10 – „Kinder, es sind laufende Kinder. Gleich hast du eine kleine Öko-Mutti am Hals.“ – „Das ist Panorama-Recht. Bis Ende Mai kann sie mir nichts.“ (Anspielung auf die DSGVO ab 25.5.18)
+- [Fakt] 2:29:31–2:30:12 – Spende „Lila Launebär“, 10 € für „Gefahren“: „Ist wieder da, ich dachte, er wäre inaktiv.“ Stand der Gebote: G4 („Gefahren“?) führt mit nur 20 €, Zweiter Emskirchen, Dritter Münster. Adam: „Da muss ich glaube ich doch noch was raushauen.“
+- [Gag] 2:30:12–2:30:53 – Durchsage „Meister Proper“: „Wir haben uns doch am Gymnasium verabredet. Ich warte, aber nicht mehr lange.“ Und: „Übrigens, ich habe vorhin Frau Leber getroffen.“
+- [Gag] 2:30:53 – „Darum habe ich ganz gerne mal einen Guide dabei: weil ihr dann zu schwatzen anfangt.“
+- [Ort] 2:31:35 – Domplatz, dort wird gerade eine Open-Air-Theaterbühne aufgebaut, später spielt a-ha. Tim: „Hier könnte man wirklich gut BrunnenTV machen.“
+- [Ort] 2:32:17–2:33:38 – Landtag, die Stelle einer früheren Glasplatte mit Blick auf ein steinzeitliches Lagerfeuer (inzwischen entfernt), ein „gemauertes Grab ab 10. Jahrhundert“. Stadtmodell in Blindenschrift, an dem Tim die gelaufene Route zeigt.
+- [Ort] 2:33:38 – „Das große Finale der Trilogie“: Adam hat schon zweimal Currywurst probiert, heute „Curry 54“.
+- [Ort] 2:34:23 – Turm „Kiek in de Köken“ (Plattdeutsch für „Guck in die Küche“), alter Wachturm. Magdeburger Dom, laut Tim der erste gotische Dom Deutschlands, Baubeginn 1207, fertig 1520, über 100 m hoch.
+- [Mechanik] 2:35:03–2:35:47 – Spenden: 15,01 € für Münster („mit Sympathie“) und 25 € für „Blind Booking Europa“. Adam: „Das Blind Booking hat ein Minimum … wird bestimmt ein schöner Flug ins Unbekannte. Ich würde dann das Billigste nehmen.“ Weitere 25 € für Magdeburg. Spenden finanzieren das Mikrofon und die Fixkosten (Tickets Deutsche Bahn usw.). Dank an den Hoster.
+- [Fakt] 2:36:31–2:38:32 – Tim hatte am Dom eine Drehgenehmigung angefragt: Sie kostet 200 €, und wegen einer Generalprobe wäre es sowieso nicht gegangen. Adam zählt Erfahrungen mit Drehgenehmigungen auf: Miniatur Wunderland Hamburg, Flippermuseum Krakau (kostenfrei), Boulderhalle Lüneburg (umsonst), Soltau Kinderparadies (kleine Gebühr), Oktoberfest (zu teuer, deshalb ganze Folge davor und Gelände erst „illegal zur zweiten Hälfte“ betreten), Nürnberg Volksfest mit Pressesprecher, Elbphilharmonie (kostenfrei). Fotografieren im Dom kostet 2 €.
+- [Fakt] 2:38:32 – Die schwarzen Sandsteinfiguren am Dom kommen vom sauren Regen der Industriezeit; der Kölner Dom wäre restauriert auch heller.
+- [Gag] 2:40:33 – Adam liest einen Chat versehentlich falsch vor: „Wir zahlen so viel für die Kohle …“ Er will „den Hate ankurbeln“ (Kirchensteuer und Eintritt). „Ich unterbreche auch wahllos einfach seit 18 Uhr alle Leute.“
+- [Mechanik] 2:41:16 – Die Plakatpose soll noch einmal vor dem Logo der Wohnungsgesellschaft gemacht werden.
+- [Fakt] 2:41:16–2:44:42 – Panne, der Stream fällt aus. Die Aufzeichnung enthält dazwischen Fremdton: einen Whisper-Fehler „Untertitelung des ZDF“ und offenbar ein älteres Einspiel aus Stralsund. Darin erzählt Adam von einem Bäcker am Hauptbahnhof, der morgens um 10 Uhr nur fünf Brötchen im Angebot hatte; Brötchen für 1,20 €: „Einfach nur fünf Brötchen.“
+- [Gag] 2:44:42–2:45:27 – Adams förmliche Entschuldigung: „Es folgt eine Entschuldigung. Hiermit möchte ich, Adam Wolke, Programmbetreiber dieser Sendung und Hauptverantwortlicher, mich entschuldigen … schwerwiegende Panne … Stromversorgung zu einem der Geräte im Rucksack gekappt … Es wurden umfangreiche Maßnahmen eingeleitet: Ich habe umfangreiche Kabel gekauft, gerade bei Saturn in Magdeburg.“
+- [Idee] Durchsage im Pressesprecher-Stil: „Es folgt eine Entschuldigung. Es wurden umfangreiche Maßnahmen eingeleitet. Ich habe umfangreiche Kabel gekauft.“ Weltobjekt Bäckerei „Fünf Brötchen“ (Komplettangebot). Dazu der „Touristen-Bot“, der Sehenswürdigkeiten vorliest, bis man ihn stoppt.
+
+### Teil 5 (2:46:07 – 3:25:52)
+- [Mechanik] 2:46:07 – Die Plakatpose wird vor dem Logo der Wohnungsgesellschaft wiederholt: rechtes Knie runter, linkes Bein hoch, „schön lächeln“. Tim: „Der Adam macht wieder seine Tonübung und grinst dabei wie ein Affe.“ Adam: „Wer das nicht verstanden hat … das hat was mit dem Anfang vom Stream zu tun.“
+- [Gag] 2:46:07–2:46:47 – Vor dem Scharf-Essen essen sie „was Fettiges“, eine Salami im Brötchen. Running Gag „Wir machen keine Werbung“, mehrfach wiederholt.
+- [Fakt] 2:47:27–2:48:07 – Beim Abriss der Plattenbauten neben dem Hundertwasserhaus fand man direkt neben einem Stahlträger einen Blindgänger aus dem Zweiten Weltkrieg. [kein Gag]
+- [Gag] 2:49:00–2:49:48 – Ampel mit „Bitte warten“: „Kein Wunder, dass wir stehen bleiben, weil da ‚Bitte warten‘ steht.“ Adam entdeckt den Knopf unten am Ampeltaster: „Da bin ich nicht völlig dämlich, nur ein bisschen dämlich.“
+- [Mechanik] 2:49:48–2:50:29 – Adam bedankt sich nachträglich für die Spende von „Knecht Ruprecht“, die er vergessen hatte, und für alle Spender.
+- [Gag] 2:51:09 – „Straßenlaternen gibt es hier auch nicht … wir müssen unser eigenes Licht machen.“
+- [Gag] 2:51:51 – „Jetzt stehen wir hier wie zwei bedepperte Pudel.“
+- [Gag] 2:51:51–2:52:32 – [kein Gag] Politik. Durchsage: „Die Partei Magdeburg erklärt hiermit den Kanal SkylineTV offiziell für übernommen.“ Kurz darauf folgt der offizielle „Rücktritt“ und „Skyline Partei“. Nur als Fakt notiert. Dazu der Unterhosenwitz per Durchsage.
+- [Ort] 2:53:14–2:53:54 – Döner für 3,50 €. Tim empfiehlt einen Grill am Hasselbachplatz („mega geiler Döner“). Gruß an CF: „Wenn du mal nach Magdeburg kommst, gehen wir dahin.“ CF will einen „Jahresvorrat“, Tim könnte „am Achten“ einen vorbeibringen.
+- [Mechanik] 2:54:34–2:58:47 – Fräulein Kassandra liefert die Zuschauerzahl („Wie viele sind wir, Fräulein Kassandra?“): 225 auf YouTube, „Ich wiederhole: 225, 225“. Später 237: „237 möchten dich jetzt nackt sehen.“ Adam: „Das ist meine App, die redet immer Scheiße.“ Er nennt sie „Frau Leckassandra“.
+- [Gag] 2:55:14 – Zusammenfassung für Nachzügler: „Du hast verpasst, wie Adam durch einen Brunnen läuft, ganz neu jetzt: BrunnenlaufenTV.“
+- [Brunnen] 2:55:14–2:56:36 – Ein Zuschauer bot 20 € fürs Reinspringen in den Brunnen, Adam hat es übersehen: „Das ist schon die Grenze, da mache ich alles. Nächstes Mal.“ „5 Euro waren zu wenig.“ Idee aus dem Chat: einen Ort „(Strand)“ eintragen, „dann schwimme ich vier Stunden“. Adam: „Wenn man ein Gewässer angibt, versuche ich halt immer das Beste draus zu machen.“
+- [Ort] 2:56:36 – Hasselbachplatz, „heute ohne Wasserwerfer“ (Aufstiegsfeier des 1. FCM in die 2. Liga). Viele Bars.
+- [Person] 2:57:26–3:00:48 – Ein Kioskbetreiber ruft „YouTube! YouTube! Komm her!“ und schenkt zwei kleine Pfeffi „aufs Haus“. Tim stellt Adam vor: „jeden Donnerstag 18–22 Uhr in einer anderen Stadt … bereitet das tagelang vor … und er ist verdammt sexy“. Adam korrigiert: „Ich zahle jede Woche ungefähr 400–500 Euro drauf.“ Tim: „Das heißt aber nicht, dass es sich jedes Mal rentiert.“ Adam zu Tim: „Du kannst mal Pressesprecher werden.“ Kosovo-Empfehlung: „Da müsst ihr mal hin.“
+- [Fakt] 2:58:06 – „Einmal war ich in Kapstadt, einmal waren wir in London.“
+- [Gag] 3:00:48 – Kiosk-Schild „Kiosk“: „Heiko sagt, das war ungefähr so kreativ wie der Name Kiosk als Kiosk. – Ja, aber da weiß man, was man hat.“ Auf einem Etikett steht „mit Farbstoff“: „Wie schön, dass es so drunter steht, als wenn es ein Vorteil wäre.“
+- [Mechanik] 3:00:48–3:01:29 – Spenden: „Adam Wolke“ (Fake-Name) 30 € für Münster, „Edmund Stoiber“ 5 € für Blind Booking Europa, „Meister Proper“ 80 € für Gifhorn. Adam: „Sollen wir noch 200 Euro für Magdeburg nächste Woche?“ Später: „Bürgermeister von Gifhorn“ 20 € für Blind Booking (3:20:15), „The Wheel, Tom Knoll“ 10,01 € für Blind Booking Europa (3:24:20), „Stefan“ 50 € (3:12:34).
+- [Gag] 3:02:13 – Durchsage: „Dieser Guide ist minderjährig, und aufgrund von Jugendschutzgesetzen nach Paragraf 45b müssen wir die Alkoholausgabe an Couch-Chef einstellen.“
+- [Gag] 3:02:53 – Adams Handy spielt per Bluetooth plötzlich eine Frankfurter U-Bahn-Ansage ab („Nächste Station Heddernheim … Umsteigemöglichkeit zur U1“): „Das ist Frankfurt! Ich habe mich schon wieder mit meinem Bluetooth-Handy verwählt.“ Adam rätselt über die Riedberg-Linie.
+- [Person] 3:04:13 – Beim Curry-Laden sind dabei: Paule, Sebastian und weitere Zuschauer bzw. Bekannte. Adam: „Jetzt bin ich die einzige arme Sau, die irgendwas macht.“
+- [Fakt] 3:05:00 – Adam: „Ich esse ja meistens nur Burger, ich habe glaube ich noch nie Currywurst in meinem Leben gegessen.“ Er korrigiert sich gleich selbst, Berlin-Clip (3:05:41): „Ich bin schon leicht umgekippt von der Currywurst in Berlin.“ (siehe auch „Finale der Trilogie“, 2:33:38)
+- [Fakt] 3:05:41 – [kein Gag] Ein TV-Moderator ist bei einem Currywurst-Test umgekippt (Gesundheit Dritter, nur Fakt).
+- [Mechanik] 3:06:24–3:07:08 – Currywurst-Schärfe-Challenge im „Curry 54“ am Hasselbachplatz 54, Stufen in Scoville: Haussoße („würzig, mit Zwiebeln, leicht scharf“), Beyond Insanity 120.000, Megadeth 200.000, Ground Zero 234.000, Mad Dog 600.000 („wird schon böse“), La Bomb 1.000.000 als erstes Ziel, danach geht es noch höher. Regeln (3:18:49): Wer Milch trinkt, ist raus; Bier, Wasser und Cola sind erlaubt. „Wieso macht man das nicht wie beim Dopen? – Weil wir sind nicht Russland.“ Adam: „Mir schlottern ein bisschen die Knie.“ Tim bezahlt: „Das ist meine Spende.“ Adam nennt ihn „Currywurst-Ehrenmann“.
+- [Gag] 3:07:50 – Adam: „Es wird immer auf dem Klo gelitten.“
+- [Gag] 3:07:50 – Chat: „Adam schafft nicht mal die Haussoße.“
+- [Gag] 3:08:30 – Chatfrage an Paule: „Wie nennt man den Plural von Bier? – Kasten.“
+- [Gag] 3:11:13–3:11:54 – Ein fremder Gast ruft „Wer ist Adam?“ und stört kurz. Adam: „Wenn nochmal jemand nach Adam verlangt: Den haben wir nicht.“
+- [Mechanik] 3:11:54 – Frage nach GEMA-freier Musik: Jemand hat eine Gitarre dabei und spielt Backgroundmusik.
+- [Fakt] 3:13:18–3:15:22 – [kein Gag] Politik: Die Satirepartei stellt ihr „Programm“ vor (Bierpreisbremse, Maulkorbpflicht für Wölfe, „Bartbeauftragter“). Nur als Fakt.
+- [Fakt] 3:16:43–3:17:28 – Curry 54: Die Wurst ist ohne Darm und vom Fleischer nach Vorgabe des Besitzers gemacht. Laut Tim „2008 beste Currywurst Deutschlands“ bei einem TV-Sender, mit Pokal. Der Name kommt von der Hausnummer.
+- [Gag] 3:18:08 – Chat aus Moskau. Adam: „Moskau. Da war ich.“ Durchsage: „Hier sitzen ein paar Verwirrte, die morgen beim Kacken …“ Tim: „Das können Leute eingeben? – Leute können zwei Euro spenden und dann kommt diese Nachricht immer rein.“
+- [Fakt] 3:19:30–3:20:15 – Tim hat einen Millennium-Falcon-Flaschenöffner. Adam hat den Millennium Falcon als Lego-Modell zu Hause, noch nicht aufgebaut: „Ich will das ja im Stream machen, aber ich brauche dafür Zeit.“ Tim: „Ich sitze daneben und gebe unqualifizierte Kommentare mit einer Pulle Whisky.“ Etwa 40 Stunden Bauzeit.
+- [Gag] 3:20:15 – Erlkönig-Durchsage, Fortsetzung („Gar schöne Spiele spiel ich mit dir“). Adam: „Für deine Mutti ist es schön, dass sie dieses güldene Gewand hat.“
+- [Gag] 3:22:18 – Durchsage: „Geile Runde. Extra Danke an Wawambo und Adam. Bitte Eskalieren nicht vergessen.“ Adam: „Wir sitzen hier mit sechs Mann, ist das nicht Eskalation genug?“ Tontechnisch: „alle reden durcheinander … aber das ist normal. Redet miteinander!“
+- [Fakt] 3:23:40 – Couch-Claim ist 14 und in der neunten Klasse. Adam: „Ich glaube, ich habe jetzt das erste Mal Verantwortung in meinem Leben.“
+- [Gag] 3:24:20–3:25:04 – Eine Kollegin von Tim spielt die „private Servicekraft“. „Letztendlich ist Freizeit nur Arbeiten ohne Chef.“
+- [Gag] 3:25:52 – Zwischengang Pfeffersoße: „Schmeckt exakt wie grüne Pfeffersoße zum Rinderfilet, nur dass die rot ist.“ Gebot: „Ich spende 10 Euro, wenn Couch-Client die La Bomb probiert.“
+- [Idee] Schärfe-Leiter als Minispiel mit Scoville-Stufen von der Haussoße bis La Bomb (Milch disqualifiziert). Durchsage „Kassandra-Zuschauerzähler“ („Ich wiederhole: 225“). Weltobjekt Kiosk, wo jemand „YouTube! Komm her!“ ruft. Bluetooth-Panne mit einer Frankfurter U-Bahn-Ansage mitten in Magdeburg.
+
+### Teil 6 (3:26:32 – 4:05:40)
+- [Gag] 3:26:32 – Couch-Claim muss morgen eine Bio-Klausur schreiben: „Einer hat mit dem anderen nichts zu tun.“ Adam lässt die Kamera auf „den armen Couchi“ drehen, der nichts essen darf.
+- [Mechanik] 3:27:13–3:27:53 – Tim und Adam überlegen eine SkylineTV-App: Streamhinweise, letzte Spenden, „Fräulein Kassandra müsste mit dabei sein … man müsste mit ihr reden können“. Adam: „Im Prinzip ist er schon halb fertig, ich muss ihn nur noch veröffentlichen“ (gemeint: der Bot).
+- [Fakt] 3:28:34 – Tim hat ein robustes Outdoor-Handy, weil er Handys „immer sehr schnell kaputt“ macht.
+- [Gag] 3:29:16–3:29:59 – Spendenverwechslung: „Danke für deine 6,99 Euro für 7,99 … ach, andersrum.“ Tim hat für Gifhorn gespendet, obwohl er Magdeburg wollte.
+- [Mechanik] 3:30:39 – Regel: Geschafft ist eine Stufe, wenn alle Wurststücke weg sind. Soße abklopfen gilt nicht. „Ist das heiß oder scharf? – Heiß.“
+- [Gag] 3:31:20 – Fehlinterpretierte Durchsage: „Wer auf Adams Kosten ein Bier trinken möchte, soll die Hand NICHT in die Luft halten.“ Adam: „Das funktioniert so nicht, Lautsprecher.“
+- [Gag] 3:31:20–3:32:06 – Deine-Mutter-Witz per Durchsage („geht mit nur einem Schuh … ‚nein, gefunden‘“).
+- [Fakt] 3:32:06 – Tim isst La Bomb „aus Bock, ich mag dieses Schärfegefühl und diesen Schmerz“.
+- [Mechanik] 3:32:47 – Der erste Teilnehmer steigt aus und ist damit „offizieller Verlierer des Abends“.
+- [Person] 3:32:47–3:34:07 – Ein Mitesser kennt SkylineTV über ein „YouTube-Netzwerk“ und die Live-Trends.
+- [Ort] 3:33:27 – Laut Gesprächsgast ist das Kloster ein Heavy-Metal-Treff.
+- [Fakt] 3:34:07 – Wäre man beim Aufstieg des 1. FCM am Hasselbachplatz gewesen, „da will man nicht hier sein“.
+- [Gag] 3:35:29 – „Tut uns leid, das Format ist ausgelegt für ein Mikrofon. Hätte ich das gewusst, hätte ich acht Mikrofone mitgebracht.“
+- [Gag] 3:36:52 – Adam wartet bei Megadeth nicht wegen der Schärfe, „sondern weil die scheiße heiß sind“. Unpassende Witze am Tisch werden abgewürgt: „Nein, das haben wir nicht gehört.“
+- [Fakt] 3:37:38–3:38:19 – Mikrofon-Fachsimpelei: ein Kondensatormikrofon, Adams Funkmikro mit „Autokorrektur“. Adam: „Ich habe keine Ahnung vom Mikrofon. Mit dem Prost komm ich klar.“
+- [Gag] 3:38:19 – Ein Chatter fragt: „Bist du in deiner Freizeit Rapper oder Auktionator?“ Adam: „Manchmal gibt es eine sehr große Menge von Informationen, die man in sehr kurzer Zeit unterbringen muss.“
+- [Fakt] 3:39:04–3:40:26 – [kein Gag] Am Tisch wird über einen bekannten YouTuber („Drachenlord“) gesprochen, Belästigungsvorfälle inklusive. Einer meint, er „braucht echt Hilfe“. Private Person bzw. Gesundheit, nur als Fakt, keinesfalls Gag.
+- [Fakt] 3:39:04 – Wacken-Anekdote eines Gasts: Er hat scharfe Chips gegessen und sich übergeben.
+- [Gag] 3:40:26 – „Meine Nase läuft wie Ulle“, ein Wortspiel.
+- [Mechanik] 3:41:08–3:41:49 – Ground Zero, 234.000: „Die hat eine schöne Note … meine Brust hat 9000 Grad.“ Ein Mitesser aus Gifhorn kennt den Stream „weil er aus Gifhorn ist“.
+- [Gag] 3:42:29 – „Ich finde einfach nur die scheiß Wurst scheiß. Ich hätte gerne kalte Wurst bei der nächsten Soße.“
+- [Gag] 3:43:10 – „Liebes Internet, denkt nicht, dass ich auf den schlechten Biergeschmack gekommen bin, das war kostenlos.“ Es gibt auch extrem scharfe Pommes, „noch über La Bomb“.
+- [Gag] 3:44:33 – Durchsage: Emskirchen sei „der tollste Kiez auf unserem Planeten“. Adam soll wieder nach Emskirchen. Tim: „Hauptsache keine Currywurst mehr.“ Die Adresse „Schauerberg 8, das obere Tor ist immer offen“ ist ein Insider aus der Drachenlord-Thematik, [kein Gag].
+- [Mechanik] 3:45:54 – Chat: „Seit wann ist Milch trinken gleich raus?“ Tim: „Weil Milch einfach den Schmerz lindert und das unfair ist.“
+- [Gag] 3:45:54–3:46:34 – Durchsage „Meister Proper“: „Ich suche dich in Magdeburg schon über eine Stunde … Ich fahre jetzt nach Hause. Nächste Woche nach Gifhorn, einkaufen bei Famila. Dann aber wirklich.“ (derber Abschiedsgruß)
+- [Gag] 3:46:34 – Adam tränt: „Ich weine nicht. Es ist emotional für mich. Es ist ein wichtiger Stream, weil Tim dabei ist.“ Er hat links gekaut, darum ist das rechte Auge trocken.
+- [Gag] 3:47:14 – Adam stottert vor Schärfe („kein … kein … kein …“). Ruf: „BrunnenTV, schnell!“ „Ich kann schon mal den Notarzt rufen.“ [kein Gag] wegen des Gesundheitsbezugs, nur als Fakt.
+- [Gag] 3:47:54 – Adam isst eine Pommes dazwischen. Tim warnt: „Salz macht die Poren auf.“ Adam: „Mein Plan hat Lücken.“
+- [Fakt] 3:48:35 – Auf einem Foto aus London war Adam mit zwei Freunden aus Hamburg zu sehen. Durchsage: „Bitte bringt Adam einen Kotzbeutel.“
+- [Gag] 3:49:15–3:49:56 – „Trink die Milch, die rettet dich.“ Adam: „Ich darf nicht. Wegen irgendeiner bescheuerten Regel. Ich hab nie dem zugestimmt.“
+- [Fakt] 3:50:36 – Adam sagt, in Berlin seien es 250.000 Scoville gewesen, „da ist er zusammengebrochen“. Heute schafft er Mad Dog mit 600.000, also eine Steigerung.
+- [Gag] 3:50:36–3:51:16 – Die Überfall-Durchsage wird mit einem Zusatz erweitert („… oder holen Sie den …“). [kein Gag] wegen des Bezugs auf eine reale Privatperson.
+- [Gag] 3:51:16 – Durchsage: „Milch ist Gift. Euer Simon. Darauf erst mal eine Sojamilch.“
+- [Fakt] 3:51:56 – Adam verteidigt sich gegen den Vorwurf, er habe sich über den umgekippten TV-Moderator lustig gemacht: „Ich habe ihn als Warnung erwähnt.“ Tim: „So sehen wir Leute leiden. Das ist doch das, was der Chat immer möchte.“ Chat: „Endlich sieht man Adam wieder leiden.“
+- [Mechanik] 3:52:40 – Eine Durchsage mit fremdem „Akzent“ wurde vom Absender mit anderer Stimme programmiert.
+- [Gag] 3:54:46 – Durchsage: „Der Minderjährige muss 22 Uhr zu Hause sein, Jugendschutzgesetz. Gebt ihm einen Kurzen als Proviant mit.“ Couch-Claim: „Ich dachte, ich darf bis 23 draußen sein.“
+- [Fakt] 3:56:08 – Adam hat sich vorgestern auf die Wange gebissen, „offene Stelle“. Darum brennt es besonders. Er steigt nach Mad Dog (600.000) aus: „Ich bin raus, einmal reicht.“ La Bomb mit einer Million nimmt er nicht.
+- [Mechanik] 3:56:50–3:59:30 – Finale zwischen Tim und Paule. Paule trinkt Milch und ist raus. Tim isst La Bomb mit einer Million und gewinnt. Preis: Ein Barkeeper (Kevin) der Stammtisch-Bar spendiert dem Gewinner ein Bier. Tim: „Ich habe extra mit La Bomb schon trainiert und geübt.“
+- [Gag] 3:57:30 – Eine Liedtext-Durchsage („Bittersweet“) wird nicht zitiert. Adam: „Wenn das Bittersweet war, hätte ich das auch so schon gewusst.“
+- [Fakt] 4:00:10 – Adam: „Ich habe erst aufgehört, als ich die 600.000 geschafft habe. Das ist meine Ehre.“
+- [Fakt] 4:00:50–4:02:17 – Tim zu Adam: „Denk an deine Gesundheit, lass es.“ Adam: „Mir war schwarz vor Augen.“ Sein Kurzschluss danach: „Ich glaube, ich habe ein paar Filmrisse gerade.“ [kein Gag]
+- [Gag] 4:01:31 – Die Runde singt eine Schlagerzeile (nicht zitiert). Adam: „Legt euch mit mir an!“
+- [Mechanik] 4:02:17 – Frage: Was passiert, wenn das Mindestgebot für Blind Booking Europa nicht zusammenkommt? Antwort: Dann gewinnt der Zweitplatzierte.
+- [Fakt] 4:03:39 – „Ich hab seit Jahren keine Milch mehr getrunken.“ Jetzt trinkt Adam ein Glas Milch.
+- [Gag] 4:04:20 – Durchsage im Mama-Stil: „Ich habe deine Sachen gereinigt und wieder in dein Zimmer gestellt.“ – „Danke, Mama.“
+- [Mechanik] 4:04:20–4:05:40 – Ankündigung: Am Samstag ab 19 Uhr gibt es einen Bonusstream in Nürnberg zur „Blauen Nacht“, Open End. Kamera macht Ice Dragon („Kamera-Ehrenmann“), dabei sind Mr. Monsterjammer und eventuell noch jemand: „Denn ich liebe es, mehrere Gäste zu haben.“ Adam stellt klar, dass es nicht „Schlag den Star“ ist, das er irgendwann angekündigt hatte, damit niemand enttäuscht ist.
+- [Idee] Schärfe-Finale mit Kassandra-Durchsagen: „Bitte bringt Adam einen Kotzbeutel“, „Milch ist Gift“. Adams Spruch „Ich weine nicht, es ist emotional“ als Chatzeile. Mechanik „Milch = disqualifiziert“.
+
+### Teil 7 (4:06:20 – 4:45:08)
+- [Mechanik] 4:06:20–4:07:47 – Spendenrunde, die Kassandra vorliest: „Boris B.“ 23 € für Blind Booking Europa, „Steffi Graf“ 50 € für Gifhorn „inklusive Famila-Parkplatz, die Revanche“ und noch einmal 2 € Blind Booking. Adam: „Sorry, meine Emotion ist gerade ein bisschen heruntergefahren … nicht wegen Gifhorn, da kam damals die Polizei … sondern ich muss gerade noch hochkommen.“
+- [Gag] 4:06:20–4:07:01 – Idee am Tisch: Einen Fremden für ein Späti-Bier die La Bomb probieren lassen. „Zählt das als Körperverletzung? – Anstiftung.“ Wird verworfen.
+- [Fakt] 4:08:27 – Tim hat das ganze Essen „für den Stream gesponsert“: „Tim, Ehrenmann.“ Adam fragt: „Brauchst du einen Bewirtungsbeleg?“
+- [Mechanik] 4:09:07 – Adam hat mehrere Hotspots dabei; nach dem WLAN-Wechsel werden Durchsagen „zufällig“ vorgelesen.
+- [Fakt] 4:09:07–4:09:48 – Ein Gast arbeitet seit sieben Jahren jeden Sommer auf Festivals für eine Biermarke. Tim lästert über diese Marke („Wasser mit …“). [kein Gag] wegen der echten Marke.
+- [Mechanik] 4:09:48–4:14:30 – Rekordspende: 650 € (später genannt als 651 bzw. 615) für Blind Booking Europa, von „Chris“. Am Tisch: „Das ist doch niemals echt?“ – „Damit wäre das die größte Einzelspende, die jemals reinkam.“ Tim ärgert sich, weil er „den bisherigen Platz“ hatte. Adam: „Ich habe pro Stream ungefähr 400 Euro minus … in den letzten Wochen etwas mehr draufzahlen dürfen. Das kommt jetzt nicht ungelegen.“
+- [Gag] 4:11:48 – Adam liest vor: „Ich habe mal melancholische Musik dazu … Kann's gar nicht fassen.“ „Muss ich jetzt tatsächlich noch mal weinen?“
+- [Mechanik] 4:14:30–4:19:14 – Weil Paule gesagt hatte „Wenn nochmal so eine Spende kommt, esse ich das ohne Milch“, kommt eine weitere Großspende, auch von „Meister Proper“. Paule muss La Bomb ohne Milch essen und rettet sich mit Sahne: „Ich wusste gar nicht, wie lecker Sahne ist.“ Tim: „Paule, guck in die Kamera, ich will dich sterben sehen.“ „Alle haben vorher gewusst, dass sie alles auf eigene Verantwortung machen.“
+- [Gag] 4:19:14–4:19:55 – „Ich kann davon ausgehen, dass morgen die Toilette nicht begehbar ist. Übermorgen auch nicht.“ – „Du zahlst die neue Kloschüssel … und Schmerzensgeld für die Kanalarbeiter.“
+- [Person] 4:19:55 – Adam dankt Tim für „Organisation, Vorbereitung … dass du ganz Magdeburg mobilisiert hast“.
+- [Gag] 4:20:35–4:21:57 – Paules Kumpel lädt Adam nach Malmö ein: „Komm doch nächsten Donnerstag nach Malmö.“ Adam: „Das könnte man ja im Blind Booking Europa verstecken.“
+- [Fakt] 4:21:57 – Mit den Spenden finanziert Adam „nicht nur die Fahrtkosten für Samstag“, sondern zahlt das Mikrofon ab („das Geld hat Tom immer noch nicht“), finanziert vergangene Wochen nach und künftige vor und kann „mal einen Tag nehmen, um wieder Beiträge zu machen“.
+- [Mechanik] 4:22:38–4:24:39 – Weitere Spenden: „Kleinvieh macht auch Mett“ 2,95 €, Knecht Ruprecht 60 €, „Maus“ 10 € bzw. 2 €, Chris noch einmal 100 € für Blind Booking. „Gibt es keine Begrenzung? – Nein, fünf Minuten immer danach, altbekannte Regel.“ Die späteste Spende kam bisher „23 Uhr noch was“. Adam erklärt seine Kosten: Kameramann, Unterkunft, Anreise, Datenverträge („vier Netze“).
+- [Fakt] 4:25:19–4:30:43 – Adam erzählt die Gifhorn-Geschichte. Er war allein mit Selfiestick unterwegs, weil Kameramänner teils 300–400 € kosten. Vorher war er mit Genehmigung auf einem Wasserturm. Am Famila-Parkplatz warf er einen Euro in ein Kinder-Schaukelauto, auf dem ein Kind nur so saß. Eine ältere Dame sprach er als „betagte Dame“ an („grenzwertig“). Eine Frau beschwerte sich, er lief „mitten im Satz“ weg. Running Gag dazu: „falsche Bude“, ein Ort, an dem er nicht hingehört. Zwei Streifenwagen kamen, die Frau saß mit drin; die Polizei untersagte ihm „zu meiner eigenen Sicherheit“ das Weiterstreamen, er machte den Ersatzstream aus dem Hotelzimmer. Alle Polizisten hat er „nachsynchronisiert“ und vom „Juristen Malte“ prüfen lassen. Gifhorn liegt in Niedersachsen und ist der erste bzw. zweite YouTube-Suchvorschlag zu SkylineTV (neben Emskirchen). [kein Gag] für die Darstellung von Passanten.
+- [Fakt] 4:27:20–4:28:01 – Adam hat vor fünf Wochen heimlich eine zweite Box gekauft, weil die andere nicht richtig funktioniert: „Ich schäme mich dafür … erzähle ich im Making-of.“
+- [Fakt] 4:28:41 – Selbstkritik: Er versuche, sich „nicht wesentlich über Leute lustig zu machen“. Der Rentner mit der Universalfernbedienung im Museum vergangene Woche „war jetzt auch ein bisschen schwierig“; den Fernseher hat er danach „aufgeräumt“.
+- [Mechanik] 4:30:02 – Chatfrage: „Was muss ich spenden für eine Reise nach Nordkorea?“ Adam: „Das ist nicht in der Liste … da geht es ab 5.000 Dollar los.“
+- [Mechanik] 4:30:43–4:33:29 – Kopf-an-Kopf-Rennen: Blind Booking Europa 1.002 € gegen Gifhorn 1.000,01 €, dann zieht Gifhorn durch 200 € von „Meister Proper“ auf 1.200,01 € davon. Tim spendet 12,01 €.
+- [Person] 4:32:48 – Meister Proper sei „fast schon eine urbane Legende … ich weiß, dass es ihn gibt, weil immer Geld von ihm reinkommt“. Spekulation: Pseudonym oder „Kollektiv“. Adam: „Das nimmt dem Namen ein bisschen die Mystik … Das ist Romantik.“
+- [Gag] 4:33:29–4:34:14 – „1.500 Euro, dann frisst du noch eine Wurst.“ Paule will bei einem Gifhorn-Stream ein kleines Konzert geben, „und dann kommt die Polizei Gifhorn“. Tim: „Wenn es nach Gifhorn geht, komme ich mit … dann rufe ich extra die Polizei.“ Adam: „Polizei Gifhorn, ich komme vorbei, aber nicht auf mich schießen, bitte. Nicht schon wieder.“
+- [Fakt] 4:34:14 – Nächster Donnerstag ist Herrentag bzw. Vatertag. Adam: „Ich habe keine Pläne für Herrentag.“
+- [Gag] 4:34:54 – „Wir sind von extra 3“ (Satire-Ausrede). Die folgende Tisch-Diskussion über Toiletten-Spuren wird hier nicht ausgeführt.
+- [Gag] 4:36:55 – Durchsage: „Hier spricht die Mutter von Couch-Client. Komm sofort nach Hause oder deine Kaninchen landen im Backofen.“ – „Welche Kaninchen?“ Später: „Hier ist der Papa von Couch-Client, … ich will kuscheln.“ (4:38:19)
+- [Mechanik] 4:37:36–4:38:19 – Erklärung Blind Booking: Adam sucht selbst einen Ort aus, je nachdem, wo es last minute günstige Flüge gibt und was dort zu sehen ist, „möglichst viel Abwechslung, von Moskau bis Bad Herz-Fehlt-Alles“.
+- [Gag] 4:39:00 – Adam: „Ihr seid krank. Also sinngemäß. Also ihr seid geil, aber auch ganz viel gestört.“ Ein Gast: „Ich habe die Tränen genossen. Am liebsten hätte ich die Pommes in die Tränen reingedippt.“
+- [Fakt] 4:41:30 – Der Akku des Empfängerteils ist leer, ab jetzt läuft der Ton übers eingebaute Mikrofon. „Wir haben jetzt schon eine Dreiviertelstunde extra gegeben.“
+- [Mechanik] 4:42:17–4:43:45 – Danksagungsritual: an Chris aus Hamburg an der Kamera („Lob an Chris“), Tim (Organisation, Übernachtung, Logistik), CF im Sprachstudio und die Chat-Moderatoren, die „den Hatern die Prügel rausgeschmissen“ haben („heute war friedlich“). Seit etwa zwei Wochen kann das Sprachstudio „durchgehend Einspieler einspielen“. „Wir gehen nachher noch alle knutschen.“
+- [Gag] 4:43:45 – „Danke an Curry 36, kleiner Spaß, weil ich es vorhin falsch gesagt habe.“
+- [Mechanik] 4:44:27 – Ergebnis: Der Chat meldet „Gifhorn hat gewonnen“. Man muss noch ein paar Minuten warten, falls jemand im Zahlungsprozess ist. Nächster Stream also Gifhorn, Rückkehr an den Polizeiort.
+- [Gag] 4:45:08 – Verabschiedung: „Macht es gut. Bis Samstag, ab 19 Uhr. Alles Weitere bei Twitter und Facebook. Wir bereiten deine schlaflose Nacht.“
+- [Idee] Gebotsduell „Blind Booking Europa gegen Gifhorn“ als Finale mit Fünf-Minuten-Verlängerung. Mysteriöser Großspender „Meister Proper“ als NPC, der sich ständig verläuft (Zoo, Gymnasium, Hasselbachplatz) und nie erscheint. Durchsage „Hier spricht die Mutter von …: Komm sofort nach Hause“. Ort-Typ „falsche Bude“.
+
+FERTIG: 1 Videos gelesen
