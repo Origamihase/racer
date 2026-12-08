@@ -1349,8 +1349,8 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Psst. Bitte kein Fischbrötchen vor Elsa bestellen.' },
   // Frau Eber (Adams ehemalige Lehrerin, nur mit Parodienamen): die Box im Magdeburg-Stream vom 03.05.2018, 2:30:46
   // (https://youtu.be/CcC1Kzms8r4?t=9046), gekürzt; gesprochen hat sie im Stream ein Spender mit dem Namen eines
-  // Putzmittels, im Spiel Meister Pünktlich. Mini Adam antwortet im Chat wie Adam damals (adam: data-memes.js
-  // DURCHSAGE_ANTWORT, game/parts/ereignisse.js)
+  // Putzmittels, im Spiel Meister Pünktlich. Ein Zuschauer antwortet im Chat mit Adams Worten von damals (adam:
+  // data-memes.js DURCHSAGE_ANTWORT, game/parts/ereignisse.js)
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Übrigens, ich habe vorhin Frau Eber getroffen.', adam: 'eber' },
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich warte am Gymnasium, aber nicht mehr lange.' },
   // Linksverkehr (Besitzer, 08.12.2026, Idee 9): die Box im Malta-Stream vom 07.06.2018, 1:56:04

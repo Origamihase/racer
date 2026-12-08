@@ -315,31 +315,33 @@ export class Memes {
   }
 
   /**
-   * Frau Eber (FRAU_EBER): Einer fragt nach der schlimmsten Lehrerin, Mini Adam antwortet wie Adam in Malta, und der
-   * Chat schimpft – jeder mit einer anderen Geschichte, keine Zeile zweimal.
+   * Frau Eber (FRAU_EBER): Einer fragt nach der schlimmsten Lehrerin, ein anderer antwortet mit Adams Satz aus Malta
+   * (Mini Adam schreibt nicht in den Chat), und der Chat schimpft – jeder mit einer anderen Geschichte, keine Zeile zweimal.
    */
   askEber() {
     this.eberN++;
     const E = FRAU_EBER;
     this.say(this.pick(E.frage));
     const answer = this.pick(E.antwort);
+    const answerName = this.name();
     const pool = E.echo.slice();
     const n = Math.round(this.between(...MEMES.eberEcho));
     const echos = [];
     for (let i = 0; i < n && pool.length; i++) echos.push([pool.splice(Math.floor(this.rnd() * pool.length), 1)[0], this.name(), this.between(1.3, 2.6)]);
     this.g.later(this.between(1.8, 3), () => {
-      this.say(answer, ADAM_CHAT.name, { badge: ADAM_CHAT.badge });
+      this.say(answer, answerName);
       let t = 0;
       for (const [text, name, dt] of echos) this.g.later((t += dt), () => this.say(text, name));
     });
   }
 
-  /** Mini Adam antwortet im Chat auf eine Durchsage (DURCHSAGE_ANTWORT; dur: so lange spricht sie). */
+  /** Der Chat antwortet auf eine Durchsage mit Adams Worten von damals (DURCHSAGE_ANTWORT; dur: so lange spricht sie). */
   durchsageAntwort(key, dur) {
     const list = DURCHSAGE_ANTWORT[key];
     if (!this.active || !list) return;
     const text = this.pick(list);
-    this.g.later(dur + this.between(0.6, 1.4), () => this.say(text, ADAM_CHAT.name, { badge: ADAM_CHAT.badge }));
+    const name = this.name();
+    this.g.later(dur + this.between(0.6, 1.4), () => this.say(text, name));
   }
 
   /** Der Lach-Schwall (LOL): der Chat schreibt LOL, kurz das Lachen vom Band, das Sprachstudio meldet es. */

@@ -151,7 +151,8 @@ export const ALTER_FRAGE = {
 /**
  * Frau Eber, Adams ehemalige Lehrerin (Besitzer, 08.12.2026: „Bau bitte Frau Eber ein. Beschimpfungen dürfen sein
  * (aber lieber clever und nicht zu derb)“). Eine echte Privatperson: im Spiel nur unter diesem Parodienamen, nie ein
- * Bild von ihr. Die Frage stellte der Chat in Malta wirklich, und Adam antwortete „Nja, Frau Leber war das Schlimmste.“
+ * Bild von ihr. Die Frage stellte der Chat in Malta wirklich, und Adam antwortete „Nja, Frau Leber war das Schlimmste.“;
+ * im Spiel zitiert ihn ein Zuschauer (Mini Adam schreibt nicht in den Chat)
  * (07.06.2018, 4:10:19, https://youtu.be/XuR-yL3Ily0?t=15019). Was der Chat danach schreibt, hat jedes Mal eine
  * Geschichte von ihm zum Grund: das Buch auf den Tisch geknallt, „So ein Unfug“ und raus zum Telefonat, danach „Jetzt
  * hoffe ich, dass da mehr Qualität drin ist“, „die dumme Nuss“ (alles Malta, 2:46:47–2:49:14); der Tadel für „Schule
@@ -165,7 +166,8 @@ export const FRAU_EBER = {
     'Mini Adam, gab es eine Lehrerin, die schlimmer war als Frau Eber?',
     'War irgendeine Lehrerin so schlimm wie Frau Eber?',
   ],
-  antwort: ['Nja, Frau Eber war das Schlimmste 🙂', 'Frau Eber war das Schlimmste.', 'Nein. Frau Eber war das Schlimmste 🙌'],
+  // (Mini Adam schreibt nicht in den Chat – Besitzer, 08.12.2026 –: ein Zuschauer antwortet mit Adams Satz)
+  antwort: ['Hat er doch selbst gesagt: Frau Eber war das Schlimmste 😂', 'O-Ton Adam: »Frau Eber war das Schlimmste.«', 'Frau Eber war das Schlimmste. Hat er in Malta gesagt 📕'],
   echo: [
     'Frau Eber, die dumme Nuss 🥜',
     'Buch zuklappen, »So ein Unfug«, rausgehen – und dann nur telefonieren. Pädagogisch wertvoll ☎️📕',
@@ -180,12 +182,13 @@ export const FRAU_EBER = {
 };
 
 /**
- * Die Durchsage, auf die Mini Adam im Chat antwortet (data.js DURCHSAGEN, Feld adam): Meister Pünktlich hat Frau Eber
+ * Die Durchsage, auf die der Chat mit Adams Antwort von damals reagiert (data.js DURCHSAGEN, Feld adam; Mini Adam
+ * selbst schreibt nicht in den Chat): Meister Pünktlich hat Frau Eber
  * getroffen (Magdeburg 03.05.2018, 2:30:53: „Übrigens, ich habe vorhin Frau Leber getroffen.“ – „Eine nette Frau.“ –
  * „Nein, nein, … ohne Scheiß. In den ersten zehn Minuten ist sie zu jedem nett. Aber dann …“).
  */
 export const DURCHSAGE_ANTWORT = {
-  eber: ['In den ersten zehn Minuten ist sie zu jedem nett. Aber dann … 😬'],
+  eber: ['In den ersten zehn Minuten ist sie zu jedem nett. Aber dann … 😬', 'Nett? Die ersten zehn Minuten vielleicht. Aber dann … 😬'],
 };
 
 /** Pi auf 250 Stellen (Podcast): Bei der Zahlen-Aktion schreibt einer Pi, der Rest zählt die Dreien. */

@@ -1,8 +1,8 @@
 // Frau Eber (Besitzer, 08.12.2026: „Bau bitte Frau Eber ein. Beschimpfungen dürfen sein (aber lieber clever und nicht zu
 // derb)“): Adams ehemalige Lehrerin, im Spiel nur mit Parodienamen (data-memes.js FRAU_EBER, DURCHSAGE_ANTWORT; data.js
-// DURCHSAGEN). Geprüft: In einem langen Stream fragt der Chat genau einmal nach ihr, Mini Adam antwortet „Frau Eber war
-// das Schlimmste“ mit seinem Abzeichen, danach schimpfen zwei bis drei Leute mit verschiedenen Zeilen; die Durchsage von
-// Meister Pünktlich passt in die Grenzen der Durchsagen, und nach ihr antwortet Mini Adam im Chat.
+// DURCHSAGEN). Geprüft: In einem langen Stream fragt der Chat genau einmal nach ihr, ein Zuschauer antwortet mit Adams Satz
+// „Frau Eber war das Schlimmste“ (Mini Adam schreibt nicht in den Chat), danach schimpfen zwei bis drei Leute mit verschiedenen Zeilen; die Durchsage von
+// Meister Pünktlich passt in die Grenzen der Durchsagen, und nach ihr antwortet ein Zuschauer mit Adams Worten.
 //   node tools/frau-eber-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { FRAU_EBER, DURCHSAGE_ANTWORT, ADAM_CHAT } from '../src/data-memes.js';
@@ -26,6 +26,7 @@ const ok = (c, msg) => {
   ok(new Set(alle).size === alle.length, 'Frau Eber: doppelte Zeilen');
   ok(FRAU_EBER.frage.every((l) => l.includes('Frau Eber')), 'jede Frage nennt Frau Eber');
   ok(FRAU_EBER.antwort.every((l) => l.includes('Frau Eber war das Schlimmste')), 'jede Antwort ist Adams Satz aus Malta');
+  ok(DURCHSAGE_ANTWORT.eber.every((l) => l.includes('ersten zehn Minuten')), 'die Antwort auf die Durchsage ist Adams Satz aus Magdeburg');
   ok(FRAU_EBER.echo.length >= MEMES.eberEcho[1] + 3, 'genug Zeilen zum Schimpfen, damit es sich nicht wiederholt');
   const ds = DURCHSAGEN.filter((d) => d.adam);
   ok(ds.length === 1 && ds[0].text.includes('Frau Eber') && DURCHSAGE_ANTWORT[ds[0].adam], 'die Durchsage von Meister Pünktlich mit Antwort');
@@ -45,7 +46,7 @@ const ok = (c, msg) => {
   const i = chat.indexOf(fragen[0]);
   const danach = chat.slice(i + 1).filter((m) => m.t - fragen[0].t < 20);
   const antwort = danach.find((m) => FRAU_EBER.antwort.includes(m.text));
-  ok(antwort && antwort.name === ADAM_CHAT.name && antwort.badge === ADAM_CHAT.badge, 'Mini Adam antwortet mit Abzeichen');
+  ok(antwort && antwort.name !== fragen[0].name, 'ein anderer Zuschauer antwortet');
   const echo = danach.filter((m) => FRAU_EBER.echo.includes(m.text));
   ok(echo.length >= MEMES.eberEcho[0] && echo.length <= MEMES.eberEcho[1], `${echo.length} schimpfen statt ${MEMES.eberEcho.join(' bis ')}`);
   ok(new Set(echo.map((m) => m.text)).size === echo.length, 'zweimal dieselbe Zeile');
@@ -61,7 +62,10 @@ const ok = (c, msg) => {
   const gesagt = sim.log.speak.find((s) => s.who === 'durchsage' && s.text === ALL[k].text);
   ok(!!gesagt, 'Durchsage von Meister Pünktlich nicht gesprochen');
   const ant = chat.slice(n0).find((m) => DURCHSAGE_ANTWORT.eber.includes(m.text));
-  ok(ant && ant.name === ADAM_CHAT.name && gesagt && ant.t > gesagt.t, 'Mini Adams Antwort auf die Durchsage fehlt');
+  ok(ant && gesagt && ant.t > gesagt.t, 'die Antwort auf die Durchsage fehlt');
+  // Mini Adam schreibt nicht in den Chat (Besitzer, 08.12.2026)
+  const eberZeilen = new Set([...FRAU_EBER.frage, ...FRAU_EBER.antwort, ...FRAU_EBER.echo, ...DURCHSAGE_ANTWORT.eber]);
+  ok(!chat.some((m) => eberZeilen.has(m.text) && (m.name === ADAM_CHAT.name || m.badge)), 'eine Frau-Eber-Zeile kommt von Mini Adam');
 }
 
 console.log(`Frau Eber: ${checks - fails} von ${checks} Prüfungen grün`);
