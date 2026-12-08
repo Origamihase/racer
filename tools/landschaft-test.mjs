@@ -4,7 +4,8 @@
 // 2. Die Karte malt so viel Wald, wie WorldCover hat (FOREST_T in landpaint.js), und Siedlungsfläche nicht mehr als dort.
 // 3. Die Welt neben der Straße (world/xxl/landcover.js, fieldplan.js) folgt der Karte: auf Fahrten durch Deutschland
 //    sind die Läufe lückenlos, lang genug und für denselben Abschnitt dieselben; Felder liegen nur an Landstraßen und
-//    Zubringern, nur in Ackerläufen, nie auf Brücken oder an den Enden des Abschnitts, und überlappen sich nicht.
+//    Zubringern, nur in Ackerläufen, nie auf Brücken oder an den Enden des Abschnitts, und überlappen sich nicht. Ihre
+//    Flächen (world/xxl/roadkit.js) zeigen mit der Vorderseite nach oben, auf beiden Seiten der Straße.
 // 4. Der Horizont (map/skyline.js): vor München die Alpen im Süden, im Breisgau der Schwarzwald im Osten, in Hamburg
 //    flach; Schnee nur, wo die Gipfel hoch genug sind.
 const G = await import('../src/map/graph.js');
@@ -15,6 +16,7 @@ const { fieldsOf, CROPS, FIELD } = await import('../src/world/xxl/fieldplan.js')
 const { bridgesOf } = await import('../src/world/xxl/bridgeplan.js');
 const { skyline, ringAt } = await import('../src/map/skyline.js');
 const { Trip, J } = await import('../src/game/trip.js');
+const { buildPiece } = await import('../src/world/xxl/roadkit.js');
 
 let fails = 0;
 let checks = 0;
@@ -83,7 +85,7 @@ const byName = (name) => {
   if (i < 0) throw new Error('Ort fehlt: ' + name);
   return i;
 };
-const stat = { trips: 0, secs: 0, km: 0, kinds: { wiese: 0, feld: 0, wald: 0, dorf: 0 }, fields: 0, fieldKm: 0, crops: new Set() };
+const stat = { trips: 0, secs: 0, km: 0, kinds: { wiese: 0, feld: 0, wald: 0, dorf: 0 }, fields: 0, fieldKm: 0, crops: new Set(), fieldSides: [0, 0] };
 const seen = new WeakSet();
 function checkSection(sec) {
   const len = sec.s1 - sec.s0;
@@ -114,6 +116,7 @@ function checkSection(sec) {
     return;
   }
   ok(JSON.stringify(fieldsOf({ ...sec })) === JSON.stringify(F), `${sec.kind} ${sec.de}: Felder hängen nicht nur an der Lage`);
+  feldOben(sec, F);
   const B = bridgesOf(sec);
   for (const f of F) {
     stat.fields++;
@@ -132,6 +135,32 @@ function checkSection(sec) {
       const over = Math.min(f.s1, g.s1) - Math.max(f.s0, g.s0) > 0.01 && Math.min(f.d1, g.d1) - Math.max(f.d0, g.d0) > 0.01;
       ok(!over, `${sec.kind} ${sec.de}: Felder überlappen`);
     }
+  }
+}
+// Äcker als Fläche: Das Material ist doppelseitig, three.js kehrt auf der Rückseite die Normale um. Lag ein Acker mit
+// der Rückseite oben, bekam er keine Sonne und blieb fast schwarz (so links der Straße bis 08.12.2026).
+const PAVE = { name: 'pave', isMaterial: true };
+const MATS = new Proxy({}, { get: (t, k) => (k === 'pave' ? () => PAVE : (t[k] ??= { name: String(k), isMaterial: true })) });
+function feldOben(sec, F) {
+  for (const f of F) {
+    const { side } = f;
+    stat.fieldSides[side > 0 ? 1 : 0]++;
+    const g = buildPiece(MATS, sec, null, null, f.s0, Math.min(f.s1, f.s0 + 40), false);
+    let up = 0;
+    let down = 0;
+    g.traverse((o) => {
+      if (!o.isMesh || o.material !== MATS.field) return;
+      const P = o.geometry.attributes.position.array;
+      const I = o.geometry.index.array;
+      for (let t = 0; t < I.length; t += 3) {
+        const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+        // y-Anteil von (b − a) × (c − a)
+        const ny = (P[b + 2] - P[a + 2]) * (P[c] - P[a]) - (P[b] - P[a]) * (P[c + 2] - P[a + 2]);
+        if (ny > 0) up++;
+        else down++;
+      }
+    });
+    ok(up > 0 && down === 0, `${sec.kind} ${sec.de}: Acker ${side < 0 ? 'links' : 'rechts'} bei ${(f.s0 - sec.s0).toFixed(0)} m liegt mit ${down} von ${up + down} Dreiecken auf dem Rücken`);
   }
 }
 function drive(from, to) {
@@ -171,6 +200,7 @@ const tWorld = Date.now() - t1;
 ok(stat.secs > 8, `nur ${stat.secs} Abschnitte mit Landschaft`);
 for (const k of KINDS) ok(stat.kinds[k] > 0, `nirgends ${k} neben der Straße`);
 ok(stat.fields > 10 && stat.crops.size >= 4, `nur ${stat.fields} Felder (${stat.crops.size} Feldfrüchte)`);
+ok(stat.fieldSides[0] >= 5 && stat.fieldSides[1] >= 5, `Äcker als Fläche nur ${stat.fieldSides} mal links/rechts geprüft`);
 
 // --- 4. Horizont -----------------------------------------------------------------------------------------------
 const sky = (lat, lon) => {
