@@ -9,6 +9,7 @@ import { FLOOR, GRANITE, IRON, JET, SAND, STONE, SURF, TAU, basin, bear, bowl, f
 
 /** Die Arten dieser Familie, in der Reihenfolge der Anmeldung (fountains.js setzt die Familien zusammen). */
 const defs = {};
+const BRASS = 0xc99a3e; // Messing (Speier des Marktbrunnens)
 
 // --- 1. Dorfbrunnen: Steintrog mit Brunnenstock, Auslauf und Schwengel -----------------------------------------
 defs.fountainTrough = {
@@ -71,7 +72,16 @@ function marketFountain(b, o = {}) {
   F.lathe(0, by, 0, [[0.66, 0], [0.66, 0.95], [0.72, 1.0], [0.72, 1.1], [0.5, 1.16], [0.36, 1.34], [0.3, ch - 0.34], [0.4, ch - 0.2], [0.54, ch - 0.12], [0.54, ch], [0.3, ch + 0.05]], stone, { ...cs, ks: [0.72, 0.9, 0.95, 1, 0.96, 0.94, 1, 1, 1, 1.04, 1] });
   b.W.pool(0, wy, 0, rw, SURF, { r0: 0.6, hit: 1.56, rings: 1, seg: o.oct ? 8 : segs(R, !near), a0: o.oct ? Math.PI / 8 : 0, a1: o.oct ? Math.PI / 8 + TAU : TAU });
   const ns = o.spouts ?? 4;
-  for (let i = 0; i < ns; i++) spout(b, (i / ns) * TAU + Math.PI / ns, 0.42, by + 1.78, wy, { len: 0.42, v: 1.55, col: o.spoutCol });
+  // Speier (brunnenpass.js SPEIER): schlichtes Eisenrohr, Messingrohr mit Knauf oder Rohr aus einem Löwenmaul
+  const brass = o.speier === 'messing';
+  for (let i = 0; i < ns; i++) {
+    const a = (i / ns) * TAU + Math.PI / ns;
+    if (o.speier === 'loewe') {
+      const sy = by + 1.8;
+      b.at(Math.sin(a) * 0.335, sy, Math.cos(a) * 0.335, a, () => mask(b, 0, 0, 0, 0.95, BRASS));
+      spout(b, a, 0.5, sy - 0.03, wy, { len: 0.3, v: 1.5, col: o.spoutCol });
+    } else spout(b, a, 0.42, by + 1.78, wy, { len: 0.42, v: 1.55, col: brass ? BRASS : o.spoutCol, pipe: brass ? 0.05 : undefined });
+  }
   if (near) {
     // Blumenschmuck auf dem Sockelgesims, Moos am Fuß, Tauben
     for (let i = 0; i < 8; i++) {
@@ -105,7 +115,9 @@ defs.fountainBowls = {
     const pale = mix(CITY.redStone, 0xffffff, 0.35);
     paving(b, 4.3);
     const R = 2.7;
-    const rw = basin(b, 0, 0.1, 0, R, 0.7, { col: pale, t: 0.32 });
+    // (achteckig, wo der Brunnenpass es sagt: brunnenpass.js formOf)
+    const oct = !!currentDeco()?.form?.oct;
+    const rw = basin(b, 0, 0.1, 0, R, 0.7, { col: pale, t: 0.32, oct });
     const wy = 0.1 + 0.7 - 0.12;
     F.lathe(0, 0.1, 0, [[0.6, 0], [0.6, 0.62], [0.5, 0.72], [0.3, 0.9], [0.22, 1.5], [0.3, 1.68]], stone, { seg: near ? 18 : 10, top: false, ks: [0.7, 0.9, 0.95, 0.95, 1, 0.9] });
     const [w1, r1] = bowl(b, 0, 1.7, 0, 1.5, { col: pale });
@@ -113,7 +125,7 @@ defs.fountainBowls = {
     const [w2, r2] = bowl(b, 0, 2.95, 0, 0.85, { col: pale });
     // Knospe als Spitze, daraus sprudelt es
     const bud = () => F.lathe(0, 3.05, 0, [[0.12, 0], [0.1, 0.3], [0.17, 0.42], [0.12, 0.6], [0.05, 0.66]], stone, { seg: near ? 14 : 8, ks: [0.8, 1, 1, 1.05, 1] });
-    W.pool(0, wy, 0, rw, SURF, { r0: 0.55, hit: 1.78, rings: 1, seg: segs(R, !near) });
+    W.pool(0, wy, 0, rw, SURF, { r0: 0.55, hit: 1.78, rings: 1, seg: oct ? 8 : segs(R, !near), a0: oct ? Math.PI / 8 : 0, a1: oct ? Math.PI / 8 + TAU : TAU });
     W.pool(0, w1, 0, r1, SURF, { r0: 0.2, hit: 0.98, rings: 1, seg: segs(1.5, !near) });
     W.pool(0, w2, 0, r2, SURF, { r0: 0.1, hit: 0.2, rings: 1, seg: segs(0.85, !near) });
     topFig(b, 0, 3.05, 0, 0.95, () => {
@@ -135,7 +147,8 @@ defs.fountainBowls = {
     if (near) {
       moss(b, 2.1, 0.1, -2.0, 0.26);
       moss(b, -2.6, 0.1, 1.2, 0.22);
-      pigeon(b, Math.sin(4) * (R - 0.1), 0.8, Math.cos(4) * (R - 0.1), 2.5, 0xe8e2d8);
+      const pr = oct ? R * Math.cos(Math.PI / 8) - 0.14 : R - 0.1;
+      pigeon(b, Math.sin(4) * pr, 0.8, Math.cos(4) * pr, 2.5, 0xe8e2d8);
       tub(b, 3.55, 0.1, 1.2, 0.36, [PAL.red, 0xf4a6c0]);
       tub(b, -3.5, 0.1, -1.4, 0.36, [PAL.signYellow, PAL.orange]);
     }
