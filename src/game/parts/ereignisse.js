@@ -116,6 +116,8 @@ export const FACTS = {
   // der Wagen fährt gerade durch ihn · polen/frankreich ebenso fürs Land · raid König Knolli raidet seit höchstens
   // anderthalb Minuten · uewagen ein Übertragungswagen steht gerade voraus am Rand
   hamburg: (g) => hier(g, 'Hamburg'),
+  // Frau Eber (data-memes.js): in Mdina erzählte Adam ihre Unfug-Geschichte
+  mdina: (g) => hier(g, 'Mdina'),
   trier: (g) => hier(g, 'Trier'),
   fulda: (g) => hier(g, 'Fulda'),
   bonn: (g) => hier(g, 'Bonn'),
@@ -302,6 +304,8 @@ export class EreignissePart {
     if (!dur) return;
     this.said = { t: this.t, voice: d.voice, end: this.t + dur };
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
+    // (eine Durchsage, auf die der Chat mit Adams Antwort von damals reagiert: Meister Pünktlich hat Frau Eber getroffen)
+    if (d.adam) this.memes?.durchsageAntwort?.(d.adam, dur);
   }
 
   /**
