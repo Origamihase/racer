@@ -116,11 +116,18 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     ok(m > MOOD_START + 0.1, `Seed ${seed}: zügig zum nahen Ziel hebt die Stimmung nicht deutlich (${m.toFixed(2)})`);
     ok(fast.game.zufrieden.value > ZUFRIEDEN.start + 1, `Seed ${seed}: zügig hebt die Zufriedenheit nicht (${fast.game.zufrieden.value.toFixed(1)})`);
     const slow = makeStream({ driver: DRIVERS.troedler, seed });
-    slow.step(240);
+    // je Seed: Auf der Fahrt zum ersten Ziel sinkt sie deutlich unter den Start. Wo sie nach 240 s steht, hängt am
+    // Zeitpunkt einzelner Ereignisse (eine geschaffte Folge BrunnenTV oder Sammelaktion hebt sie; bietet nach der Folge
+    // niemand, ist der Stream vorbei, und sie bleibt stehen), deshalb gilt der Stand nach 240 s im Schnitt aller Seeds (unten)
+    let low = MOOD_START;
+    let folge = false;
+    for (let t = 0; t < 240; t++) {
+      slow.step(1);
+      folge = folge || !!slow.game.tv || !!slow.game.over;
+      if (!folge) low = Math.min(low, slow.game.eco.peek().mood);
+    }
     const ms = slow.game.eco.peek().mood;
-    // je Seed deutlich unter dem Start; wie tief, hängt am Zeitpunkt einzelner Aktionen (eine geschaffte Sammelaktion
-    // hebt die Stimmung), deshalb gilt die strengere Grenze für den Schnitt aller Seeds (unten)
-    ok(ms < MOOD_START - 0.1, `Seed ${seed}: Trödeln senkt die Stimmung nicht (${ms.toFixed(2)})`);
+    ok(low < MOOD_START - 0.1, `Seed ${seed}: Trödeln senkt die Stimmung nicht (bis zum ersten Ziel ${low.toFixed(2)})`);
     avg.fast += m / seeds.length;
     avg.slow += ms / seeds.length;
   }
@@ -502,7 +509,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(sum.tagged >= 20 && Object.keys(sum.keys).length >= 4, `Ansagen: zu wenige Sätze mit Stichwort geprüft (${sum.tagged}: ${JSON.stringify(sum.keys)})`);
   // Running Gags: jede Zeile mit Anlass, mindestens 40 neue (dazu die Ereignis-Zeilen), keine doppelt, nichts Gesperrtes
   const memes = CHAT.meme;
-  const events = ['IST DAS LIVE?? 🤨', 'Funkloch vorbei. Tschüss, du Betrüger!', 'Null Balken 📵', 'Wer hat die Polizei Gifhorn gerufen? 😂', 'Wackel mal am Kabel'];
+  const events = ['IST DAS LIVE?? 🤨', 'Funkloch vorbei. Tschüss, du Betrüger!', 'Nur Notrufe, zwei Striche 📵', 'Wer hat die Polizei Gifhorn gerufen? 😂', 'Wackel mal am Kabel'];
   ok(memes.length >= 40 && memes.every((l) => tags(l).length > 0), `Running Gags: ${memes.length} Zeilen, ${memes.filter((l) => !tags(l).length).length} ohne Anlass`);
   ok(events.every((l) => [CHAT.funklochBack, CHAT.funkloch, CHAT.police, CHAT.frog].some((p) => p.includes(l))), 'Running Gags: Ereignis-Zeilen fehlen');
   const others = Object.entries(CHAT).filter(([k, v]) => k !== 'meme' && Array.isArray(v)).flatMap(([, v]) => v.map(untag));
