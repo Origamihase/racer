@@ -9,7 +9,7 @@ import { PAL } from './kit/palette.js';
 import { VIEW_BEHIND } from './road.js';
 import { ringAt } from '../map/skyline.js';
 import { worldLight } from './light.js';
-import { CLOUD, SHADOW_FADE, setCloudShadows } from '../curve.js';
+import { CLOUD, SHADOW_FADE, setCloudShadows, sunUniforms } from '../curve.js';
 import { setWind } from './wind.js';
 import { FarShadow, FAR_LAYER } from './farshadow.js';
 
@@ -20,15 +20,19 @@ import { FarShadow, FAR_LAYER } from './farshadow.js';
 // Seiten und hinten, lang an der fernen Kante (bei „hoch“ von knapp 120 bis 180 m).
 const SHADOW = { u: 96, v: 176, back: 40, side: 30, edge: 0.04, far: 0.29 };
 // three.js füllt Schatten bis genau an den Kastenrand und schaltet dahinter hart auf „kein Schatten“. Hier laufen
-// sie stattdessen weich aus (shadowCoord 0…1 über den Kasten; v wächst in Fahrtrichtung). PCFSoftShadowMap nutzt
-// shadowRadius nicht: placeShadow legt dort die Blickrichtung längs der Straße ab (+1 voraus … −1 zurück), damit
-// gerade die ferne Kante lang ausläuft und die nahe hinter der Kamera kurz.
+// sie stattdessen weich aus (shadowCoord 0…1 über den Kasten; v wächst in Fahrtrichtung). Die Blickrichtung längs
+// der Straße (+1 voraus … −1 zurück) steht in uFar.z (curve.js, placeShadow setzt sie), damit gerade die ferne
+// Kante lang ausläuft und die nahe hinter der Kamera kurz. Was die Sonne nicht über curve() kennt, blickt voraus.
 // (als Text in curve.js, weil die weite Schattenkarte dort mit dem Gegenstück dieses Gewichts rechnet)
 const EDGE = SHADOW_FADE.edge;
 const FAR = SHADOW_FADE.far;
 if (Number(EDGE) !== SHADOW.edge || Number(FAR) !== SHADOW.far) throw new Error('sky.js: SHADOW und SHADOW_FADE (curve.js) laufen auseinander');
 const FADE = /* glsl */ `
-		float shFar = clamp( shadowRadius, - 1.0, 1.0 );
+		#ifdef CW_SUN
+		float shFar = uFar.z;
+		#else
+		float shFar = 1.0;
+		#endif
 		float shFade = smoothstep( 0.0, ${EDGE}, shadowCoord.x ) * smoothstep( 0.0, ${EDGE}, 1.0 - shadowCoord.x )
 			* smoothstep( 0.0, mix( ${EDGE}, ${FAR}, max( - shFar, 0.0 ) ), shadowCoord.y )
 			* smoothstep( 0.0, mix( ${EDGE}, ${FAR}, max( shFar, 0.0 ) ), 1.0 - shadowCoord.y );
@@ -41,8 +45,11 @@ const FADE = /* glsl */ `
 {
   const chunk = THREE.ShaderChunk.shadowmap_pars_fragment;
   const end = 'return mix( 1.0, shadow, shadowIntensity );';
-  // nur das erste Vorkommen: getShadow (Richtungslicht); das zweite gehört zu getPointShadow
-  if (chunk.includes(end)) THREE.ShaderChunk.shadowmap_pars_fragment = chunk.replace(end, FADE.trim());
+  // nur das erste Vorkommen: getShadow mit PCF (main.js nimmt PCFShadowMap); die anderen gehören zu VSM, BASIC und
+  // getPointShadow
+  const pcf = chunk.indexOf('#if defined( SHADOWMAP_TYPE_PCF )\n\t\tfloat getShadow(');
+  if (pcf < 0 || chunk.indexOf(end, pcf) < 0) throw new Error('sky.js: getShadow in shadowmap_pars_fragment hat sich geändert');
+  THREE.ShaderChunk.shadowmap_pars_fragment = chunk.slice(0, pcf) + chunk.slice(pcf).replace(end, FADE.trim());
 }
 // Versatz der Schattenabfrage längs der Normalen mal (1 − |cos|) des Lichteinfalls: Flächen, die die Sonne
 // streift, brauchen viel davon (dort ändert sich die Tiefe über ein Texel um Meter), der Boden und alles, was zur
@@ -522,6 +529,9 @@ export class Sky {
     // (Größe setzt shadowBox, die Neigung kommt in shadowmap_vertex dazu, siehe oben). Vorher 20 cm Tiefe und feste
     // 4 cm: Auf großen glatten Wänden, die die Sonne fast streift (Giebel in Paris), lagen breite schräge Streifen.
     this.sun.shadow.bias = -0.0002;
+    // weiche Kante: three.js 0.187 kennt PCFSoftShadowMap nicht mehr, PCF streut fünf Abfragen über diesen Radius
+    // (in Texeln). Mit 2 kommt die Kante der alten am nächsten; 1 zeigt Treppchen, ab 3 krisselt sie.
+    this.sun.shadow.radius = 2;
     // Achsen des Schattenbilds (wie three.js sie mit lookAt bildet): eU quer (ohne z-Anteil), eV längs
     this.far = new FarShadow(); // Schatten der Landschaft; Größe setzt main.js mit der Qualität
     this.eU = new THREE.Vector3();
@@ -1169,7 +1179,7 @@ export class Sky {
     const cx = u / eU.x;
     this.sun.target.position.set(cx, 0, (v - eV.x * cx) / eV.z);
     this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 200);
-    sh.radius = -fz;
+    sunUniforms.uFar.value.z = -fz;
   }
 
   /**

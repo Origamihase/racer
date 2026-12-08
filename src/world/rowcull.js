@@ -237,6 +237,9 @@ class RowMatrix extends THREE.InterleavedBufferAttribute {
   get updateRanges() {
     return this.data.updateRanges;
   }
+  // InstancedMesh.dispose ruft seit three.js 0.187 instanceMatrix.dispose(); bei BufferAttribute meldet das nur dem
+  // WebGPU-Renderer etwas, unter WebGL bleibt es wie vorher folgenlos
+  dispose() {}
 }
 
 /**
