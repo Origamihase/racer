@@ -15,7 +15,7 @@ import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
 import { chargeOf } from '../src/world/xxl/charge.js';
 import { camerasOf } from '../src/world/xxl/blitzer.js';
 import { AUTOMAT, ECHT, KAMMER, automatOf, automatenOrte, hatAutomat, nebenAutomat, automatFrei } from '../src/world/xxl/kaugummi.js';
-import { Kaugummi, KG, KG_WETTEN, KG_TEXT, EINSATZ, TIPP, chanceJa, heftCounts, dingName } from '../src/game/kaugummi.js';
+import { Kaugummi, KG, KG_WETTEN, KG_TEXT, AUTOMATEN_TV, EINSATZ, TIPP, chanceJa, heftCounts, dingName } from '../src/game/kaugummi.js';
 import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
 import { FINES } from '../src/data.js';
@@ -120,7 +120,7 @@ function host({ name = 'Borken (Hessen)', wallet = 0, money = 10, seed = 7 } = {
     },
     ui: {
       toast: (text, kind, key) => (log.toast.push({ text, kind, key }), { t: 3 }),
-      dropKey: () => {}, money: (v, label) => log.money.push({ v, label }), wette: (r) => log.wette.push(r),
+      dropKey: () => {}, money: (v, label) => log.money.push({ v, label }), wette: (r) => log.wette.push(r), adam: () => {},
     },
     chat: (text, who) => log.chat.push({ text, who }),
     later: (d, fn) => timers.push([g.t + d, fn]),
@@ -327,6 +327,40 @@ function runde(nr, opts = {}) {
   g.end('quit');
   ok(g.over.kaugummi && g.over.kaugummi.runden === 1, `Abspann: ${JSON.stringify(g.over.kaugummi)}`);
   ok(/kaugummi: input\.take\('kaugummi'\)/.test(src('main.js')), 'main.js reicht Taste K ans Spiel');
+}
+// --- 7a. Automaten-TV (Graz 14.09.2017): bei der ersten Runde manchmal, in Herrn Schönnbruns Stimme, nie zweimal --------
+{
+  ok(AUTOMATEN_TV.text === 'Schöner Automat. Automaten-TV?', 'Automaten-TV nicht im Wortlaut aus Graz');
+  ok(src('game/kaugummi.js').includes('https://youtu.be/8L9Rw61VUUk?t=5108'), 'Quelle für Automaten-TV fehlt');
+  let mit = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const S = makeStream({ seed });
+    const g = S.game;
+    const rand = [];
+    const adam = g.ui.adam.bind(g.ui);
+    g.ui.adam = (text, dur, name) => (rand.push({ text, name }), adam(text, dur, name));
+    S.step(20);
+    g.world.hold = () => {};
+    for (let k = 0; k < 2; k++) {
+      const { sec, a } = echt[k ? 'Gifhorn' : 'Borken (Hessen)'];
+      g.kaugummi.done = new WeakSet();
+      g.kaugummi.start({ a, sec });
+      for (let t = 0; t < 120 && g.automat; t += 0.5) {
+        if (g.automat.phase === 'angebot') g.honk();
+        S.step(0.5);
+      }
+    }
+    const said = S.log.say.filter((x) => x.text === AUTOMATEN_TV.text);
+    ok(said.length <= 1, `Saat ${seed}: Automaten-TV ${said.length}-mal`);
+    ok(said.every((x) => x.voice === 'schoennbrun' && x.at), `Saat ${seed}: Automaten-TV nicht in Herrn Schönnbruns Stimme`);
+    if (said.length) {
+      mit++;
+      ok(rand.some((r) => r.text === AUTOMATEN_TV.text && r.name === 'Herr Schönnbrun'), `Saat ${seed}: Automaten-TV nicht am Rand mit seinem Namen`);
+      ok(S.log.chat.some((c) => c.t > said[0].t && AUTOMATEN_TV.chat.includes(c.text)), `Saat ${seed}: der Chat antwortet nicht auf Automaten-TV`);
+    }
+  }
+  ok(mit >= 2 && mit <= 7, `Automaten-TV in ${mit} von 8 Streams`);
+  console.log(`  Automaten-TV in ${mit} von 8 Streams`);
 }
 // --- 7b. Finden: Tipp vorweg (Chat, Sprachstudio, Rand), K hält daneben, Zeichen im Navi und auf der Karte ------------
 /** Ein Wagen fährt mit v m/s auf den Automaten zu (Start d0 Meter vor seinem Halt); der Halt bremst wie der Begrenzer. */
