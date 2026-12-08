@@ -1358,6 +1358,18 @@ export const DURCHSAGEN = [
   { voice: 'kassandra', text: 'Der alte Mini Adam würde sich die ganze Bürstenliste bis zum Ende anhören.' },
   { voice: 'weronika', text: 'Hallo Leipzig! Ist die Bürstenfrau wieder auf der Messe? Auf Wieder-Bürsten!', when: 'leipzig' },
   { voice: 'karla', text: 'Grüße nach Berlin! Auf der Grünen Woche gibt es für jedes Problem die passende Bürste.', when: 'berlin' },
+  // die Bürstenfrau in den Twitch-Clips: ihre Sortimentsliste (Grüne Woche 17.01.2026, „Alle Bürsten“; Leipzig 07.02.2026, „Alle
+  // Bürsten da!“, mit den neuen Bürsten), ihr Abschied („Abgestoppt und losgebürstet“, „Fröhliches Bürsten“)
+  { voice: 'william', text: 'Wir haben alle Bürsten da! Meerschweinchenbürsten! Weißbierglasbürsten! BÜRSTEN!' },
+  { voice: 'kassandra', text: 'Neu im Bürsten-Wunderland: Wellensittichbürsten und Goldfischbürsten.' },
+  { voice: 'karla', text: 'Abgestoppt und losgebürstet! Fröhliches Bürsten!' },
+  // „Erfinder von IRL“ (Twitch-Clips: Zipline 12.10.2023, Wackelbrücke 31.03.2024, der Pokal für Joko und Klaas mit der
+  // Aufschrift „… beim Erfinder von IRL, in Klammern Adam, damit das halt nicht unklar ist“, 26.04.2026)
+  { voice: 'william', text: 'Hier fährt der Erfinder von IRL. In Klammern Mini Adam, damit das nicht unklar ist.' },
+  // Wacken 01.08.2026 (Twitch-Clip „Adam gibt den Knossi-Mods etwas zurück“): Adam bot an, für die Mods zu
+  // programmieren, „No KI, das heißt 100 % unqualifizierter Code, schlecht dokumentiert, viele Bugs … aber dafür
+  // Handmade.“ Ein Zuschauer zitiert ihn
+  { voice: 'kassandra', text: 'Zitat: No KI, hundert Prozent unqualifizierter Code. Aber dafür handmade.' },
   // Scambetrug (Wiki: „liegt vor, wenn trotz eingeworfener Münze kein Automateninhalt gezogen werden kann“, die
   // Kaugummiwetten vom 24.03.2022; die Scambetrugstüten auf der Caggtus 2024 und der Polaris 2025; die Scam-Tombola,
   // 08.03.2025; „Tschüss du Betrüger!“ für den Slushi-Verkäufer mit dem Pfand, das es nicht gab)
