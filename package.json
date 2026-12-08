@@ -17,6 +17,7 @@
     "smoke": "node tools/browser-smoke.mjs",
     "klick": "node tools/klick-probe.mjs",
     "safari": "node tools/safari-probe.mjs",
+    "ruettel": "node tools/ruettel.mjs",
     "dauerfahrt": "node tools/dauerfahrt.mjs"
   },
   "repository": {

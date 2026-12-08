@@ -19,6 +19,7 @@ findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. 
 | `npm run safari` | das gebaute Spiel in WebKit, der Technik von Safari, am Rechner und als iPhone: Losfahren, Fahren, Pause und Weiter, jeder Touch-Knopf | rund 2 Minuten | Job „Safari-Probe“ (kein Pflicht-Check) |
 | `npm run welt` | die feste Rundfahrt in Chromium, an jedem Halt Prüfungen am Bild der Welt | rund 10 Minuten, im Pull Request mit dem Bilderbogen 15 bis 20 | Job „Welt-Probe“ |
 | Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
+| `npm run ruettel` | alle Prüfstände noch einmal, der Zufall um 1, 2 und 3 Würfe verschoben (siehe „Zufall“) | dreimal `npm test`, in der CI parallel | Workflow „Rüttel-Probe“, jede Nacht, kein Pflicht-Check |
 
 Nur wenn Prüfstände, Browser-Probe, Dauerfahrt, Klick-Probe und Welt-Probe auf `main` grün sind, geht das Spiel live.
 Die Safari-Probe hält das nicht auf: Sie ist neu, und WebKit unter Linux ist nicht genau Safari. Bleibt sie eine Weile
@@ -45,6 +46,7 @@ Hinweis („Reihenfolge der Prüfstände“).
 | Etwas, das sich bewegen sollte, steht still | Testfahrt 01.12.: Passanten mitten im Schritt eingefroren | `gehende-test`: keine Figur in Schritthaltung steht still in einem Ortsplan (alle 426 Orte, drei Größen); jeder Gehende hat einen freien Weg auf dem Gehweg, bewegt sich über die Zeit in beide Richtungen, bleibt mal stehen, und sein Fuß am Boden rutscht nicht. |
 | Fehler, die nur im Regen oder erst nach Minuten auftreten | Audit 4: Im Regen warf die Planung der Äcker in jedem Bild einen Fehler, das Bild stand still (`scenery.wet` war Wasser-Abfrage und Nässe zugleich) | Dauerfahrt (`tools/dauerfahrt.mjs`) im Browser; ohne Grafik `xxl-test` (Äcker bei Nässe) |
 | Ein Prüfstand läuft jedes Mal anders | Audit 4: Game.start säte Gags, Memes und Stammgäste aus der echten Uhrzeit, der Monat entschied über gefrorene Brunnen; geld-test fiel ab und zu zufällig durch | `pruefuhr-test`: jedes `new Game` in `tools/` bekommt die feste Uhr aus `tools/lib/pruefuhr.mjs` |
+| Ein Prüfstand ist nur mit Glück grün | CI-Prüfung 08.12.: 11 von 25 roten Läufen seit 25.11. waren Fehlalarme. Eine fremde Änderung würfelte irgendwo einmal mehr, und startorte, geld, lava, journey, testlauf5 … fielen durch, obwohl das Spiel stimmte | Rüttel-Probe (`npm run ruettel`, jede Nacht): verschiebt den Zufall jedes Prüfstands und meldet, wer dann durchfällt. Sie fand dabei echte Fehler im Spiel: Die gekaufte Hymne verfiel ungesprochen, OMI strich einen knappen Ladestopp alle fünf Sekunden und der Wagen fuhr leer, das Lob der Serie ging meist unter. |
 | Eine Anzeige fehlt nur im echten Spiel | Audit 4: Die Prüfstände geben dem Spiel Attrappen mit allen Anzeigen, die Fassade in `src/main.js` hatte `studioDurchsage` nicht; jedes Streamende ohne neues Gebot brach im Browser mit einem Fehler ab | `uifassade-test`: jede Anzeige, die `src/game` über `ui.` ruft, steht in `uiFacade` |
 | Ruckler, weil ein Programm erst unterwegs übersetzt wird | Audit 4: Die Innenraumleuchte verschwand mit dem ausgeblendeten Wagen (Spiegel, Seitenfenster), für three.js eine Lichtquelle weniger und für jedes Material ein zweites Programm; dazu Schattenwerfer, die erst unterwegs kamen, und der Würfel des Umgebungsbilds bei jedem Wetterwechsel | Welt-Probe: Shader-Programme unterwegs (Grenze 2, gemessen 0) |
 | Ein Knopf, ein Menü oder die Karte wirft beim Bedienen | Audit 5: Ein Feld `this.pick` (Startort wählen, PR #148) überdeckte die Methode `pick(x, y)` der Karte; jedes Antippen der Titelkarte warf, und alle Prüfungen waren grün, weil keine je etwas anklickte | Klick-Probe (`tools/klick-probe.mjs`): findet neue Knöpfe von selbst, schlägt am Stand vor der Korrektur (7dc142c) beim ersten Antippen der Karte an. Ohne Browser: ESLint-Regel `racer/keine-feld-methode` (`tools/eslint/`) für jede Klasse und `klassen-test` für Game mit seinen Teilen (über Dateien hinweg). TypeScript (`checkJs`) und ESLint von Haus aus melden diese Art nicht. Verwandt: ESLint `no-shadow` in `src/` (ein innerer Name verdeckt einen äußeren gleichen Namens). |
@@ -79,6 +81,27 @@ solcher Knopf kommt in `ZUSTAND` und in den Ablauf.
   weiterer Schritt in `tools/welt-probe.mjs`.
 - Vor dem Einbau am alten Stand beweisen: den Stand vor der Korrektur bauen (`git worktree add ../alt <commit>`,
   dort `node build.mjs`) und `npm run welt -- --docs ../alt/docs` laufen lassen. Die neue Prüfung muss dort rot sein.
+
+## Zufall
+
+Die Prüfstände spielen ganze Streams mit festem Keim (`Math.random = mulberry32(seed)`). Alle Würfel des Spiels ziehen
+aus dieser einen Zahlenfolge: Würfelt eine neue Funktion irgendwo einmal mehr, verläuft jeder Stream danach anders.
+Ein Prüfstand darf deshalb nie verlangen, was nur mit einem bestimmten Keim stimmt. Statt eines Keims, der zufällig
+passt:
+
+- **Die Lage bauen, statt sie zu suchen.** Was geprüft werden soll, direkt herstellen (den Wagen vor den Blitzer
+  setzen, das Gebot selbst abgeben), statt unter vielen Keimen einen zu suchen, bei dem es vorkommt.
+- **Regeln je Lauf, Häufigkeiten über viele.** Was immer gelten muss (keine Durchsage in BrunnenTV hinein), gilt in
+  jedem Stream. Was nur meistens gilt (wie oft, wie lange, wie viele), zählt über viele Streams mit eigenen Keimen,
+  mit Abstand zur Grenze. Die Grenze steht mit dem gemessenen Bereich im Kommentar.
+- **Messen, was das Spiel tut, nicht was nebenbei passiert.** Etwa die Raid-Uhr ohne Funklöcher (geld), nicht die
+  Uhrzeit des Streams.
+
+Fällt ein Prüfstand in der Rüttel-Probe durch: im Protokoll nachsehen, ob er einen Fehler im Spiel gefunden hat (dann
+den beheben, wie jeden anderen) oder nur Glück brauchte (dann den Prüfstand nach den Punkten oben umbauen). Lokal:
+`npm run ruettel -- 2 geld` (Verschiebung 2, nur `geld`); einen einzelnen Prüfstand mit
+`RUETTEL=2 NODE_OPTIONS=--import=./tools/lib/ruettel.mjs node tools/geld-test.mjs`. Einen anderen Keim zu wählen,
+bis er grün ist, behebt nichts: Die nächste fremde Änderung macht ihn wieder rot.
 
 ## Grenzen anheben
 
