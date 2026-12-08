@@ -128,6 +128,9 @@ export class WorldNavi {
     this.earlier = new Map();
     if (album && Array.isArray(album.list)) for (const e of album.list) if (e && e.p && !e.w) this.earlier.set(e.p, (this.earlier.get(e.p) || 0) + 1);
     this.bid = 0;
+    // Ein Cent mehr (game/memes.js CENT_MEHR): derselbe Bieter bot für dasselbe Ziel noch einmal einen Cent mehr. Er
+    // zählt zum Gebot (gebot), die Zehner der Auktion bleiben Zehner; das nächste Gebot legt auf bid auf
+    this.cent = 0;
     this.bidder = '';
     this.target = null;
     // arrived: gerade führt kein Gebot (vor dem ersten Gebot des Streams und nach jeder Ankunft bis zum nächsten)
@@ -268,6 +271,7 @@ export class WorldNavi {
    */
   overbid(s, bidder, increment = 10, target) {
     this.bid = Math.round((this.bid + increment) * 100) / 100;
+    this.cent = 0;
     this.changes++;
     this.target = target;
     this.bidder = bidder;
@@ -365,6 +369,11 @@ export class WorldNavi {
     return this.target || this.stopping;
   }
 
+  /** Das führende Gebot, wie es angesagt wird: mit dem Cent mehr, falls jemand ihn draufgelegt hat. */
+  get gebot() {
+    return Math.round((this.bid + this.cent) * 100) / 100;
+  }
+
   /** Das Navi-Ziel in Worten (Pause-Karte): der Brunnen und sein Ort. */
   get label() {
     const t = this.shown;
@@ -390,7 +399,7 @@ export class WorldNavi {
   screen() {
     const S = this.screenOut;
     S.bidder = this.shown ? this.bidder : '';
-    S.bid = this.shown ? fmtEuro(this.bid) : '';
+    S.bid = this.shown ? fmtEuro(this.gebot, this.cent ? 2 : 0) : '';
     // (das Navi selbst meldet „Ziel erreicht“ schon am Zielpunkt, wie jedes Navi – darum gilt das Kärtchen ab dort)
     const r = this.stopping || this.reached;
     S.bar = r ? (this.window > 0 ? `📡 Neue Runde: noch ${this.window} s für Gebote` : '📡 Neue Runde: Gebote ab 10 €') : this.missed ? '📡 Der Chat bietet weiter …' : '📡 Der Chat bietet: Gebote ab 10 €';

@@ -245,6 +245,9 @@ export class ZielPart {
     if (next.delay > 6) {
       if (chaos) this.later(rand(2.5, 4), () => this.chat(this.chatLine(CHAT.bidCalm)));
       this.announceTarget(t);
+      // das Ziel steht eine Weile (nicht BontanaBacks Auftritt): Einmal je Stream bietet derselbe Bieter gleich noch
+      // einmal, einen Cent mehr (memes.js)
+      if (plan.kind !== 'bontana') this.memes.bid(bidder, t, next.delay);
       this.onMood('curious', 1);
       if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
       // die Fahrt wendet über die nächste Ausfahrt und ihre Rampen (nv.wende gibt es nur, wenn sie zurückführt) – das
@@ -323,9 +326,34 @@ export class ZielPart {
     this.T.bid = this.bidPlan.delay;
   }
 
+  /**
+   * Ein Cent mehr (data-memes.js CENT_MEHR; Twitch-Clip vom 08.11.2025, „von Bulgarien zu Bulgarien“): Wer vorn liegt,
+   * bietet für sein eigenes Ziel noch einmal, einen Cent mehr. Das Gebot wird bezahlt wie jedes andere, James meldet
+   * es, die Navi-Durchsage kommt ein zweites Mal mit demselben Ziel, der Chat staunt, das Sprachstudio liest Adams
+   * Worte vor. Nur, wenn sich seitdem nichts geändert hat (dasselbe Ziel, derselbe Bieter, die Auktion offen).
+   */
+  centMehr(bidder, t) {
+    const nv = this.navi;
+    if (this.auction.phase !== 'offen' || nv.stopping || nv.target !== t || nv.bidder !== bidder || nv.cent || this.tv) return false;
+    nv.cent = 0.01;
+    const b = nv.gebot;
+    nv.changes++;
+    this.stats.naviChanges++;
+    this.earn(b, 'Navi-Gebote');
+    this.thank('bids', bidder, b);
+    this.bot('james', `${bidder} bietet ${fmtEuro(b, 2)} – neues Ziel: ${t.name}`);
+    this.bidChip(bidder, t);
+    this.audio.naviAlert();
+    this.auction.said = null;
+    this.announceTarget(t);
+    this.memes.centMehr(t);
+    return true;
+  }
+
   /** Das Gebot am Rand (oben, als Hinweis der Auktion – ein neues ersetzt das alte): wer vorn liegt, wie viel, wohin. */
   bidChip(bidder, t) {
-    this.ui.toast(`🔨 ${bidder} bietet ${fmtEuro(this.navi.bid)} → ${t.name}`, 'info', 'auktion');
+    const nv = this.navi;
+    this.ui.toast(`🔨 ${bidder} bietet ${fmtEuro(nv.gebot, nv.cent ? 2 : 0)} → ${t.name}`, 'info', 'auktion');
   }
 
   /**
@@ -345,7 +373,7 @@ export class ZielPart {
     const nv = this.navi;
     // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false)
     const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
-    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.bid, nv.bid % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true });
+    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true });
     this.ui.naviNews();
     // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
     if (t.name === 'München' && !this.herzMuenchen) {
@@ -368,8 +396,9 @@ export class ZielPart {
     this.duel = null;
     this.audio.zuschlag();
     const who = nv.bidder;
-    this.ui.toast(`🔨 Zuschlag: ${who} · ${fmtEuro(nv.bid)} · ${t.name}`, 'good', 'auktion');
-    this.bot('james', `Zuschlag für ${who}: ${fmtEuro(nv.bid)}!` + (race ? ' Das Rennen ist entschieden.' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
+    const zu = fmtEuro(nv.gebot, nv.cent ? 2 : 0);
+    this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
+    this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
     this.later(0.8, () => this.burst(CHAT.zuschlag, 2, 2.5));
     this.announceTarget(t);
   }

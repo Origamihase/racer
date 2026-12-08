@@ -1,5 +1,6 @@
 // Menüs: Titel, Pause („Kappandramäßige Zusammenfassung“), Abspann, Shop, Steuerung,
 // Einstellungen, „Über das Spiel“ und die große Karte (src/ui/mapscreen.js). Alles per Maus, Tastatur (Pfeile + Enter + Esc) und Gamepad.
+import { POKAL } from '../data-memes.js';
 import { SAMMLUNG_TEXT } from '../data-sammlung.js';
 import { drawSammel } from './sammlung-bild.js';
 import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, SPIELSTAND_GESICHERT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK } from '../data.js';
@@ -544,6 +545,9 @@ export class Menus {
     for (const [k, v, wide] of ABSPANN_REISE) if (st.brunnenTV || !v.includes('{folgen}')) credit(crew, k, [fillTemplate(v, { folgen })], wide === 'wide');
     // Trier, 2021 zweimal verfehlt (game/memes.js): Kam Mini Adam diesmal an, steht es hier
     if (o.memes?.trier) credit(crew, 'Trier', ['endlich erreicht 🍷'], true);
+    // der Pokal (data-memes.js POKAL; Adam prämierte 2026 Gäste, die es live in seinen Stream geschafft hatten): für
+    // jeden, der in diesem Stream geraidet hat
+    for (const gast of o.fans?.raids || []) credit(crew, POKAL.titel, [fillTemplate(POKAL.text, { name: gast.name })], true);
     // eine stille Zeile (Stuttgarter Zeitung, 20.10.2026: mobile Streams seit 2013)
     el('p', 'seit2013', card, SEIT_2013);
     // Wie im echten Abspann danach die Unterstützenden, alle mit Namen, je Art (src/ui/abspann.js); eine eigene Zeile

@@ -171,6 +171,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   const { FACTS } = await import('../src/game/game.js');
   const { Durchsagen, DS, ALL, SLOTS, MOMENTS } = await import('../src/game/durchsagen.js');
   const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
+  const { LAVA_TEXTE } = await import('../src/game/lava.js');
   // nur echte Stimmen aus dem Live-Bereich (Wiki „Sprachdurchsagen“, Prüfung 30.11.2026): die vier bekannten und das
   // Sprachdurchsagenkind Kevin
   const VIEWERS = ['kassandra', 'weronika', 'karla', 'william', 'kevin'];
@@ -248,7 +249,9 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   for (const [drv, seed] of [['mittel', 11], ['gemuetlich', 12], ['zuegig', 14], ['mittel', 3], ['gemuetlich', 4], ['zuegig', 25]]) {
     const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true });
     sim.step(1200);
-    const ds = sim.log.speak.filter((x) => x.who === 'durchsage');
+    // (ohne die Lava-Durchsage: Sie kauft jemand, sobald eine Brücke passt, auch ein zweites Mal im Stream, und sie
+    // wartet keine Stille ab, damit der Countdown zur Brücke passt – game/lava.js LAVA, eigener Prüfstand lava-test)
+    const ds = sim.log.speak.filter((x) => x.who === 'durchsage' && x.text !== LAVA_TEXTE.durchsage);
     const voices = new Set(ds.map((x) => x.voice));
     sum.push(`${drv} ${ds.length}`);
     takt.n += ds.length;
