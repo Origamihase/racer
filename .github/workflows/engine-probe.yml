@@ -1,0 +1,35 @@
+# Einmalige Messung für die CI-Prüfung vom 08.12.2026 (nur auf diesem Zweig, wird wieder entfernt)
+name: Engine-Probe
+on:
+  push:
+    branches: [claude/project-thread-5xni5r]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: ['webkit', 'webkit iphone', 'firefox']
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit firefox
+      - name: Probe
+        run: |
+          (cd docs && python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 2
+          node tools/engine-probe.mjs ${{ matrix.lauf }}
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: engine-${{ strategy.job-index }}
+          path: engine-*.png
+          if-no-files-found: ignore
