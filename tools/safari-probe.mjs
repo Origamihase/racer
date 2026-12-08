@@ -112,10 +112,15 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
     schritt = 'Pause und Weiter';
     // (am Anfang läuft vielleicht noch eine Szene, etwa das Ausparken; solange nimmt die Fahrt die Pause nicht an:
     // wie die Klick-Probe wiederholt drücken)
+    // Öffnet der Knopf ein anderes Menü (am 08.12.2026 am Handy hochkant die Karte: Der Klick, den der Browser nach dem
+    // Antippen nachschickt, traf „Karte“ im eben geöffneten Pausenmenü), ist das ein Fehler, kein Grund zu wiederholen.
     for (let i = 0; i < 30 && !(await wo()).paused; i++) {
       if (handy) await page.tap('.t-pause').catch(() => {});
       else await page.keyboard.press('Escape');
-      await page.waitForFunction(() => __MA.menus.current === 'pause', null, { timeout: 2_000, polling: 250 }).catch(() => {});
+      await page.waitForFunction(() => __MA.menus.current, null, { timeout: 2_000, polling: 250 }).catch(() => {});
+      await page.waitForTimeout(400);
+      const { menu } = await wo();
+      pruefe(!menu || menu === 'pause', `${handy ? '⏸' : 'Esc'} öffnet „${menu}“ statt der Pause`);
     }
     pruefe((await wo()).paused, `${handy ? '⏸' : 'Esc'} öffnet die Pause nicht (${JSON.stringify(await wo())})`);
     if (handy) await page.tap('.screen-pause [data-action="resume"]');
