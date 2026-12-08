@@ -127,7 +127,9 @@ export class Lava {
     const reach = tb - LAVA.T * LAVA.reach[1];
     // (und das Ziel so weit, dass nach dem Countdown noch eine Minute Fahrt bleibt: quiet)
     const goal = g.navi.target ? g.navi.driveSecs() - tb - LAVA.T : Infinity;
-    if (!this.quiet() || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min || goal < 60) {
+    // (nicht, solange eine andere Durchsage außer der Reihe wartet, ds.extra: Lava hielte ihr die Lücke zu, bis sie
+    // bezahlt und ungehört verfällt – die Hymne nach der Fähre)
+    if (!this.quiet() || g.ds.extra || tb < LAVA.ahead[0] || tb > LAVA.ahead[1] || g.t + reach < g.said.t + DS.min || goal < 60) {
       this.next = g.t + LAVA.retry;
       return;
     }

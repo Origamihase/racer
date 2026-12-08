@@ -838,7 +838,8 @@ export class Game {
     this.megafonCd = 15;
     this.audio.megafon();
     const n = this.traffic.megafon(this.player);
-    this.speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam');
+    // (keep: OMI drängelt sich nicht daran vorbei, speech.js say)
+    this.speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { keep: true });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 4);
     this.eco.cheer('megafon');
     this.onMood('megafon', 2.6);

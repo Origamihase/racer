@@ -410,8 +410,10 @@ export class EreignissePart {
    */
   hymne(kind, ort = '') {
     const D = this.ds;
-    // (hält eine andere Durchsage die Lücke frei – Lava vor ihrer Brücke –, kauft niemand die Hymne: Sie müsste warten)
-    if (D.pending || this.tv || this.charging || this.automat || this.t < (this.dsHold || 0)) return;
+    // (hält eine andere Durchsage die Lücke frei – Lava vor ihrer Brücke –, kauft niemand die Hymne: Sie müsste warten;
+    // ebenso, solange eine andere außer der Reihe gekauft ist, D.extra: Bis 08.12.2026 kaufte nach der Fähre jemand
+    // gleich am Ortsschild die zweite, die zuerst sprach, und die erste verfiel bezahlt und ungehört – CI-Gegenprobe)
+    if (D.pending || D.extra || this.tv || this.charging || this.automat || this.t < (this.dsHold || 0)) return;
     const list = HYMNE[kind];
     const d = list[Math.floor(D.rnd() * list.length)];
     const name = D.buyer();
@@ -489,8 +491,9 @@ export class EreignissePart {
     // (Aktionen warten, bis die Szene vorbei ist: Der Megafon-Wunsch soll nicht in die Folge platzen)
     if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat) {
       T.trunk = rand(140, 220);
-      // („Hey OMI“ hat drei Bitten, jede einmal im Stream: Danach bittet niemand mehr)
-      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiN < HEY_OMI.length)));
+      // („Hey OMI“ hat drei Bitten, jede einmal im Stream: Danach bittet niemand mehr; und keine, solange eine gekaufte
+      // Durchsage noch wartet – zwei bezahlte in derselben Lücke, und eine verfällt ungehört)
+      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || (this.heyOmiN < HEY_OMI.length && !this.ds.pending && !this.ds.extra))));
       const name = viewerName();
       this.donate(name, a.price, a.name, { label: 'Aktionen' });
       this.eco.cheer('funny');
