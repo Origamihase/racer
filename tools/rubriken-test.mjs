@@ -145,13 +145,13 @@ function episodes(sim, n, secs = 2400) {
       ok(tvRow && (e.rubrik ? tvRow.rubrik === `${e.rubrik.icon} ${e.rubrik.name}` : !RUBRIKEN.some((r) => tvRow.rubrik.includes(r.name))), `Seed ${seed}: Bauchbinde ohne Rubrik ${JSON.stringify(tvRow)}`);
       if (e.rubrik === WUNSCHBRUNNEN) continue;
       if (e.rubrik === SPORT) {
-        // der Reporter fragt vor dem Ruf (mit seiner Stimme), Herr Schönnbrun antwortet danach, dann OMI
+        // der Reporter fragt (mit seiner Stimme), Herr Schönnbrun antwortet, dann kommt der Ruf (am Schluss), dann OMI
         sport++;
         ok(e.reporter, `Seed ${seed}: BrunnenTV Sport ohne Reporter`);
         const q = says.find((x) => SPORT.fragen.includes(x.text));
         ok(q && q.voice === SPORT.stimme && at(q) < TV.call, `Seed ${seed}: Reporterfrage fehlt, falsche Stimme oder nach dem Ruf ${JSON.stringify(q)}`);
         const a = says.find((x) => SPORT.antwort.includes(x.text));
-        ok(a && a.voice === 'adam' && at(a) > TV.call && at(a) < TV.nomi, `Seed ${seed}: Antwort „Training, Training, Training“ fehlt oder zur falschen Zeit`);
+        ok(a && a.voice === 'adam' && at(a) > TV.gruss && call.length && a.t < call[0].t, `Seed ${seed}: Antwort „Training, Training, Training“ fehlt oder nicht zwischen Frage und Ruf`);
         const omi = says.filter((x) => x.voice === 'board' && inside(x.t) && at(x) >= TV.nomi - 0.1);
         ok(omi.length === 1 && /BrunnenTV Sport|Sportmarathon/.test(omi[0].text), `Seed ${seed}: OMI ohne Sport-Satz ${JSON.stringify(omi.map((x) => x.text))}`);
         continue;

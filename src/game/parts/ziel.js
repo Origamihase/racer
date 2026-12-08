@@ -1103,7 +1103,7 @@ export class ZielPart {
     this.later(0.5, () => this.chat(c, viewerNameAt(Math.floor(R() * 9973))));
   }
 
-  /** BrunnenTV Sport (rubriken.js): Herr Schönnbrun antwortet dem Reporter nach dem Ruf, an der Stelle seines Fazits. */
+  /** BrunnenTV Sport (rubriken.js): Herr Schönnbrun antwortet dem Reporter an der Stelle seines Fazits, vor dem Ruf. */
   sportAntwort(tv) {
     if (!tv.reporter) return;
     const line = this.tvFresh(SPORT.antwort, tv.rng);

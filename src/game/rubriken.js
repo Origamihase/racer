@@ -141,7 +141,7 @@ export const WUNSCH = {
 // 50-Meter-Sprint durch den Brunnen“, „Wie bereiten Sie sich auf Ihren täglichen Sportmarathon vor?“ – Adam: „Training,
 // Training, Training. Das ist alles.“ – „Sie haben ein sehr erfolgreiches Zweitformat namens BrunnenTV. Wird das jetzt
 // Ihr drittes Standbein, BrunnenTV Sport?“ Im Wasser dann: „Oh, das ist kalt.“ Im Spiel fragt ein namenloser
-// Sportreporter (Stimme Brüll-William) statt des Grußes, Herr Schönnbrun antwortet nach dem Ruf (antwort), OMI fasst
+// Sportreporter (Stimme Brüll-William) statt des Grußes, Herr Schönnbrun antwortet vor dem Ruf (antwort, der Ruf kommt am Schluss), OMI fasst
 // zusammen. Die Kamera bleibt beim Brunnen auf Augenhöhe: Der Sport ist nur zu hören.
 export const SPORT = {
   key: 'sport',
@@ -152,7 +152,7 @@ export const SPORT = {
   stimme: 'william',
   // die Frage des Reporters statt des Grußes (vor dem Ruf zu Ende: höchstens gut 38 Zeichen)
   fragen: ['Wie bereiten Sie sich vor?', 'Ihr Sportmarathon: Wie trainieren Sie?', 'Wird das jetzt BrunnenTV Sport?', 'Ihr drittes Standbein: BrunnenTV Sport?'],
-  // Herrn Schönnbruns Antwort nach dem Ruf (an der Stelle seines Fazits; „Das ist alles.“ passt nicht mehr vor OMIs Satz)
+  // Herrn Schönnbruns Antwort an der Stelle seines Fazits, vor dem Ruf („Das ist alles.“ passt nicht mehr davor)
   antwort: ['Training, Training, Training.'],
   omi: [
     'BrunnenTV Sport: der Fünfzig-Meter-Sprint durch den Brunnen. Training ist alles.',
