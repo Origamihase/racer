@@ -273,8 +273,8 @@ export function beitreten(fc, namen, folge) {
  * (rubriken.js; eine Spezialfolge außer dem Jubiläum lässt sie stehen), zustand: wie der Brunnen heute ist (Herrn
  * Schönnbruns Suche: 'an', 'aus', 'leer' …), finale: das Staffelfinale am Schönen Brunnen (dann nichts), gegruendet:
  * gibt es den Fanclub schon, force: { spezial, fanclub } erzwingen (Debug, Prüfstände), jubel: ein Jubiläum ist fällig
- * (Standard: Folge n ist eins), erste: die erste Folge an diesem Ort (für Valletta). Ergebnis rubrik: die Rubrik, die bleibt (das Jubiläum verdrängt sie); jubelOffen: das
- * Jubiläum fiel aus (Brunnen ohne Wasser, Finale) und kommt in der nächsten Folge.
+ * (Standard: Folge n ist eins), erste: die erste Folge an diesem Ort (für Valletta). Ergebnis rubrik: die Rubrik, die bleibt (das Jubiläum verdrängt sie, eine
+ * Sprachversion auch); jubelOffen: das Jubiläum fiel aus (Brunnen ohne Wasser, Finale) und kommt in der nächsten Folge.
  */
 export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = 'an', finale = false, gegruendet = false, force = null, jubel = isJubilaeum(n), erste = false } = {}) {
   const out = { spezial: null, sprache: spracheFor(p), fanclub: null, rubrik, jubelOffen: false };
@@ -298,6 +298,11 @@ export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = '
     else if (fluss && p.key === 'Braunschweig') out.spezial = FLUSS;
     else if (fluss && n >= FLUSS.ab && lastKey !== 'fluss' && R() < FLUSS.chance) out.spezial = FLUSS;
   }
+  // (eine Sprachversion grüßt mit ihrem eigenen zweiten Satz, wo die Rubrik ihre Frage oder ihren Aufruf hätte: Sie hat
+  // keine Rubrik. Bis 08.12.2026 blieb die Rubrik stehen, halb: Im Wunschbrunnen rief niemand zur Münze und keiner
+  // wünschte etwas, im Interview antwortete der Brunnen auf eine Frage, die nie gestellt wurde – gefunden vom Prüfstand
+  // rubriken, als eine fremde Änderung den Zufall verschob)
+  if (out.sprache && out.sprache.gruss && out.sprache.gruss.length) out.rubrik = null;
   if (out.spezial) {
     // eine Spezialfolge ohne Rubrik (nur das Jubiläum verdrängt eine)
     out.rubrik = null;

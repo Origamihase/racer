@@ -242,5 +242,29 @@ function episodes(sim, n, secs = 2400) {
   console.log(`  Wunschbrunnen: ${folgen} Folgen, erfüllt ${res.regen}× Regen, ${res.raid}× Raid, ${res.geld}× Geldregen, ${res.nicht}× nicht`);
 }
 
+// --- Rubrik in einer Sprachversion: keine, auch keine halbe ------------------------------------------------------
+{
+  // (gebaut, nicht gesucht: Wunschbrunnen erzwungen, die Folge direkt in Flensburg, Amsterdam und Chicago – Danske,
+  // Niederlande, FountainTV. Ihr Gruß ersetzt den Aufruf zur Münze, also hat die Folge keine Rubrik. Bis 08.12.2026
+  // blieb sie halb: Bauchbinde Wunschbrunnen, aber kein Aufruf und kein Wunsch; rubriken fand es erst, als eine fremde
+  // Änderung den Zufall verschob)
+  for (const key of ['Flensburg', 'Amsterdam', 'Chicago']) {
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1, endless: true });
+    const { game, log } = sim;
+    game.forceRubrik = 'wunsch';
+    sim.step(5);
+    const place = places.findIndex((p) => p.key === key);
+    const t0 = game.t;
+    game.startBrunnenTV({ place, name: places[place].name, goal: places[place].name }, null, { way: true });
+    const tv = game.tv;
+    for (let t = 0; t < 30 && game.tv; t += 0.5) sim.step(0.5);
+    const aufruf = log.say.some((x) => x.t >= t0 && WUNSCHBRUNNEN.aufruf.includes(x.text));
+    const wunsch = log.chat.some((m) => m.t >= t0 && m.text.startsWith('🪙 Ich wünsche mir'));
+    ok(tv && tv.sprache && !tv.rubrik && !tv.wunsch && !aufruf && !wunsch, `${key}: Sprachversion ${tv && tv.sprache ? tv.sprache.key : '–'} mit Rubrik ${tv && tv.rubrik ? tv.rubrik.key : '–'}, Aufruf ${aufruf}, Wunsch ${wunsch}`);
+    ok(log.say.filter((x) => x.t >= t0 && x.text === SCHOENER_BRUNNEN.say).length === 1, `${key}: Ruf „Schöner Brunnen!“ fehlt`);
+  }
+  console.log('  Sprachversionen (Flensburg, Amsterdam, Chicago): keine Rubrik, auch keine halbe');
+}
+
 console.log(fails ? `rubriken-test: ${fails} Fehler (${checks} Prüfungen)` : `rubriken-test: alles gut (${checks} Prüfungen)`);
 if (fails) process.exit(1);
