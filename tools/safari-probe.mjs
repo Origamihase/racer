@@ -60,6 +60,23 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
   page.on('console', (m) => m.type() === 'error' && !HARMLOS.test(m.text()) && fehler.push(`Konsole: ${m.text()}`));
   page.on('crash', () => fehler.push('die Seite ist abgestürzt'));
   const wo = () => page.evaluate(() => ({ state: __MA.state, menu: __MA.menus.current, paused: __MA.menus.current === 'pause' }));
+  // (für die Meldung, wenn etwas hakt: was das Bild gerade zeigt und warum)
+  const lage = () =>
+    page
+      .evaluate(() => {
+        const t = document.querySelector('.touch');
+        return {
+          state: __MA.state,
+          menu: __MA.menus.current,
+          body: document.body.className,
+          coarse: matchMedia('(pointer: coarse)').matches,
+          touch: t ? getComputedStyle(t).display : 'fehlt',
+          knoepfe: document.querySelectorAll('.t-small, .tc-pedal').length,
+          vollbild: !!(document.fullscreenElement || document.webkitFullscreenElement),
+          sichtbar: document.visibilityState,
+        };
+      })
+      .catch((e) => String(e.message).split('\n')[0]);
   let schritt = '';
   let t0 = Date.now();
   const ok = (was) => {
@@ -114,7 +131,10 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
     // wie die Klick-Probe wiederholt drücken)
     // Öffnet der Knopf ein anderes Menü (am 08.12.2026 am Handy hochkant die Karte: Der Klick, den der Browser nach dem
     // Antippen nachschickt, traf „Karte“ im eben geöffneten Pausenmenü), ist das ein Fehler, kein Grund zu wiederholen.
+    let versuche = 0;
+    if (handy) console.log(`  (ZZ vor der Pause) ${JSON.stringify(await lage())}`);
     for (let i = 0; i < 30 && !(await wo()).paused; i++) {
+      versuche++;
       if (handy) await page.tap('.t-pause').catch(() => {});
       else await page.keyboard.press('Escape');
       await page.waitForFunction(() => __MA.menus.current, null, { timeout: 2_000, polling: 250 }).catch(() => {});
@@ -126,7 +146,8 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
     if (handy) await page.tap('.screen-pause [data-action="resume"]');
     else await page.click('.screen-pause [data-action="resume"]');
     await page.waitForFunction(() => __MA.menus.current !== 'pause' && __MA.state === 'drive', null, { timeout: 30_000, polling: 250 });
-    ok(`Pause (${handy ? '⏸ angetippt' : 'Esc'}) und Weiter`);
+    if (handy) console.log(`  (ZZ nach Weiter) ${JSON.stringify(await lage())}`);
+    ok(`Pause (${handy ? '⏸ angetippt' : 'Esc'}, ${versuche}. Versuch) und Weiter`);
 
     if (handy) {
       schritt = 'Touch-Knöpfe';
@@ -154,6 +175,7 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
   } catch (e) {
     durch++;
     console.error(`  ✗ ${schritt}: ${String(e.message).split('\n')[0]}`);
+    console.error(`  Lage: ${JSON.stringify(await lage())}`);
     if (fehler.length) console.error(`  Fehler in der Seite:\n    ${[...new Set(fehler)].slice(0, 20).join('\n    ')}`);
   }
   if (bilder) await page.screenshot({ path: join(bilder, `safari-${name}.png`) }).catch(() => {});
