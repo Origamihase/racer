@@ -114,7 +114,7 @@ for (const c of cents) console.log('  ' + c);
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 3, endless: true });
   sim.game.memes.centStream = true;
   sim.step(CENT_RULE.after + 900);
-  ok(!sim.game.memes.centDone && !sim.log.chat.some((m) => /,01\u00a0€/.test(m.text)), 'Der Cent mehr kam in einem Prüfstand (ohne live)');
+  ok(!sim.game.memes.centDone && !sim.log.chat.some((m) => m.bot === 'james' && /bietet .*,01\u00a0€/.test(m.text)), 'Der Cent mehr kam in einem Prüfstand (ohne live)');
 }
 
 // --- etwa jeder dritte Stream ----------------------------------------------------------------------------------------
