@@ -240,9 +240,8 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   // Mindestabstand), prüft jeder Stream für sich; den Takt (Anzahl, mittlerer Abstand) prüft der Schnitt aller sechs.
   // Bis zur CI-Prüfung vom 08.12.2026 (Befund 1) galt der Takt für jeden der drei Streams einzeln: Er lag im Mittel bei
   // 27 s, in einzelnen Streams bei 24, und jede unbeteiligte Änderung am Zufall konnte die Probe kippen.
-  // Ausnahmen mit Absicht: „Der Boden ist Lava“ ist ein Spiel, das wiederkommt, und spricht nach einer Ansage ohne
-  // Pause (LAVA.quiet, ihr Moment ist kurz); eine Folge BrunnenTV darf eine Durchsage beenden (speech.js episode).
-  const { LAVA, LAVA_TEXTE } = await import('../src/game/lava.js');
+  // Ausnahme mit Absicht: Eine Folge BrunnenTV darf eine Durchsage beenden (speech.js episode). „Der Boden ist Lava“
+  // zählt nicht mit (siehe unten).
   const dur = (x) => Math.max(1.2, x.text.length / 14);
   const sum = [];
   const takt = { n: 0, gaps: [], runs: 0 };
@@ -257,8 +256,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
     takt.n += ds.length;
     takt.runs++;
     ok(ds.length >= 28 && ds.length <= 60, `${drv} ${seed}: ${ds.length} Durchsagen in 20 min`);
-    const stapel = ds.filter((x) => x.text !== LAVA_TEXTE.durchsage);
-    ok(new Set(stapel.map((x) => x.text)).size === stapel.length, `${drv} ${seed}: eine Durchsage kam doppelt`);
+    ok(new Set(ds.map((x) => x.text)).size === ds.length, `${drv} ${seed}: eine Durchsage kam doppelt`);
     ok(voices.size === VIEWERS.length, `${drv} ${seed}: nur ${voices.size} von ${VIEWERS.length} Stimmen`);
     ok(ds.every((x) => !x.at.tv && !x.at.charging), `${drv} ${seed}: Durchsage in einer Szene`);
     // Abstände beim Fahren (ohne Folge und Ladestopp dazwischen)
@@ -276,8 +274,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
     };
     for (const x of ds) {
       const own = said.find((y) => y.t === x.t && y.text === x.text);
-      const quiet = x.text === LAVA_TEXTE.durchsage ? LAVA.quiet : DS.quiet;
-      const before = said.filter((y) => y !== own && y.t <= x.t && end(y) + quiet > x.t + 0.05);
+      const before = said.filter((y) => y !== own && y.t <= x.t && end(y) + DS.quiet > x.t + 0.05);
       ok(!before.length, `${drv} ${seed}: Durchsage um ${x.t.toFixed(1)} s gleich nach „${before.map((y) => y.text).join(' | ')}“`);
       const after = said.filter((y) => y !== own && y.voice !== 'board' && !y.at.tv && y.t > x.t && y.t < x.t + dur(x) + DS.quiet - 0.05);
       ok(!after.length, `${drv} ${seed}: gleich nach der Durchsage um ${x.t.toFixed(1)} s: „${after.map((y) => y.text).join(' | ')}“`);
