@@ -163,6 +163,8 @@ export class Game {
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
     // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)
     this.heyOmiN = 0;
+    // die SkylineTV-Hymne am Ortsschild (ziel.js hymneAmZiel): an welchen Zielorten schon gewürfelt
+    this.hymneOrte = new Set();
     this.heizung = { temp: false, sitz: false, beifahrer: false };
     // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfeln die Stammgäste je Stream neu)
     this.stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17);

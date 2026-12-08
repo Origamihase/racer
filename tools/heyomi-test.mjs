@@ -154,9 +154,11 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
     const bitten = said.filter((s) => BITTEN.includes(s.text));
     ok(bitten.length <= thanks.length, `Saat ${seed}: ${bitten.length} Bitten bei ${thanks.length} Käufen`);
     ok(cards.filter((c) => BITTEN.includes(c.text)).length === bitten.length, `Saat ${seed}: nicht jede Bitte hat ihre Karte`);
+    // (der Reihe nach, jede höchstens einmal; fand eine keine ruhige Lücke, entfällt sie)
+    const order = bitten.map((b) => BITTEN.indexOf(b.text));
+    ok(order.every((k, i) => !i || k > order[i - 1]), `Saat ${seed}: Bitten nicht der Reihe nach (${order.join(', ')})`);
     bitten.forEach((b, i) => {
-      const v = HEY_OMI[i % HEY_OMI.length];
-      ok(b.text === v.bitte, `Saat ${seed}: Bitte ${i + 1} kommt nicht der Reihe nach`);
+      const v = HEY_OMI[order[i]];
       ok(!b.tv, `Saat ${seed}: Bitte mitten in einer Folge`);
       ok(['kassandra', 'weronika', 'karla', 'william'].includes(b.voice) && VOICES[b.voice], `Saat ${seed}: Bitte mit Stimme ${b.voice}`);
       const card = cards.find((c) => c.text === b.text && Math.abs(c.t - b.t) < 0.01);

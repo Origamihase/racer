@@ -1349,6 +1349,25 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Psst. Bitte kein Fischbrötchen vor Elsa bestellen.' },
 ];
 
+/**
+ * Die SkylineTV-Hymne als Sprachdurchsage (Besitzer, 08.12.2026, Idee 6 aus dem Wissensarchiv, „aber als
+ * Sprachdurchsage“): Adams eigener Reim, eingeführt in Nürnberg am 01.02.2018 als „offizielle SkylineTV-Hymne“ mit
+ * „alle aufstehen, Hand aufs Herz“ (https://youtu.be/15dMc9rcCLo?t=1208), wieder in Bielefeld, London-Camden Town („ein
+ * bisschen sperrig, aber das ist Sinn und Zweck dieser Hymne“, https://youtu.be/u8sHNWmPoNY?t=1158) und Ingolstadt
+ * 2018. Ein Zuschauer kauft sie gleich nach dem Ortsschild des Navi-Ziels (ort, {ort}: der Zielort; ziel.js
+ * hymneAmZiel) – und auf der Fähre nach Malta hieß sie „Wir sind auf offenem Meer und wir streamen in Full HD“
+ * (07.06.2018, https://youtu.be/XuR-yL3Ily0?t=1298; meer, nach jeder Fähre). Regeln wie für DURCHSAGEN.
+ */
+export const HYMNE = {
+  ort: [
+    { voice: 'william', text: 'Alle aufstehen, Hand aufs Herz! Wir sind in {ort} und wir streamen in Full HD!' },
+    { voice: 'karla', text: 'Die offizielle SkylineTV-Hymne: Wir sind in {ort} und wir streamen in Full HD!' },
+  ],
+  meer: [{ voice: 'kassandra', text: 'Hand aufs Herz! Wir sind auf offenem Meer und wir streamen in Full HD!' }],
+  // so oft nach dem Ortsschild des Ziels (höchstens einmal je Ziel); nach einer Fähre immer
+  chance: 0.6,
+};
+
 export const DURCHSAGEN_REGEN = [
   { voice: 'karla', text: 'Guten Tag, hier ist der Herr mit den Schirmen. Ich würde meine Schirme gerne heute noch abholen.' },
   { voice: 'weronika', text: 'Mini Adam, dein Scheibenwischer winkt mir zu. Ist noch Wischwasser drin?' },

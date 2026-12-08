@@ -26,6 +26,7 @@ import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
+import { SPORT } from '../src/game/rubriken.js';
 import { MOOD_START, Economy } from '../src/game/economy.js';
 import { AUKTION, QUOTE_DT, TROEDEL, FACTS, untag, fountainIn } from '../src/game/game.js';
 import { drawQuote } from '../src/ui/quotechart.js';
@@ -306,12 +307,14 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
       const omi = spoken.filter((x) => x.who === 'nomi');
       ok(omi.length === 1, `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: OMI ${omi.length}× (${omi.map((x) => x.text).join(' | ')})`);
       ok(!spoken.some((x) => x.who === 'studio' || x.who === 'durchsage'), `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: ${spoken.filter((x) => x.who === 'studio' || x.who === 'durchsage').map((x) => x.who + ': ' + x.text).join(' | ')}`);
-      ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
-      ok(log.say.filter(inside).every((x) => ['adam', 'brunnen', 'board'].includes(x.voice)), `Seed ${seed}: in der Folge spricht ${log.say.filter(inside).map((x) => x.voice).join(', ')}`);
+      // (einzige andere Stimme: der Sportreporter der Rubrik BrunnenTV Sport, rubriken.js SPORT)
+      const reporter = (x) => SPORT.fragen.includes(x.text.replace(/^»|«$/g, ''));
+      ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label || (x.label === SPORT.reporter && reporter(x))), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
+      ok(log.say.filter(inside).every((x) => ['adam', 'brunnen', 'board'].includes(x.voice) || (x.voice === SPORT.stimme && reporter(x))), `Seed ${seed}: in der Folge spricht ${log.say.filter(inside).map((x) => x.voice).join(', ')}`);
     }
     // was Mini Adam durchs Megafon sagt (Folge, Wunsch, Taste H), spricht er selbst
     const mega = new Set(log.speak.filter((x) => x.who === 'megafon').map((x) => x.text.replace(/^»|«$/g, '')));
-    const voices = log.say.filter((x) => mega.has(x.text) || /^Achtung, Achtung! Bitte machen Sie die Spur frei!$/.test(x.text)).map((x) => x.voice);
+    const voices = log.say.filter((x) => (mega.has(x.text) && !SPORT.fragen.includes(x.text)) || /^Achtung, Achtung! Bitte machen Sie die Spur frei!$/.test(x.text)).map((x) => x.voice);
     ok(voices.every((v) => v === 'adam' || v === 'brunnen'), `Seed ${seed}: Megafon mit den Stimmen ${[...new Set(voices)].join(', ')}`);
     ok(!log.speak.some((x) => x.text === 'Sie haben Ihr Ziel erreicht.'), `Seed ${seed}: OMI sagt beim Halt noch „Sie haben Ihr Ziel erreicht.“`);
   }

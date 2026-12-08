@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, HEY_OMI, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
+import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, HEY_OMI, HYMNE, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
 import { clamp, rand, randInt, chance, pick, fmtEuro, fmtClock, fmtNum } from '../../util.js';
 import { Vector3 } from 'three';
 import { elephantPair } from '../../world/traffic.js';
@@ -225,11 +225,11 @@ export class EreignissePart {
    * Brunnen) und nicht kurz vor dem Brunnen (DS.goal: gleich beginnt die Folge), kein Funkloch, in der Sprachausgabe
    * spricht und wartet niemand, seit DS.quiet Sekunden keine Stimme (OMI, Studio, Megafon: voiceUntil; quietFrom, bis wann
    * die anderen sprachen), die letzte Durchsage mindestens DS.min her, und das Sprachstudio ist nicht gleich dran (es hat
-   * Vorrang).
+   * Vorrang). goal false: auch kurz vor dem Brunnen (die Hymne am Ortsschild, hymne).
    */
-  dsQuiet(quietFrom) {
+  dsQuiet(quietFrom, goal = true) {
     if (this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.funkloch > 0) return false;
-    if (this.navi.target && this.navi.driveSecs() < DS.goal) return false;
+    if (goal && this.navi.target && this.navi.driveSecs() < DS.goal) return false;
     if (this.speech.busy || this.speech.queue.length) return false;
     if (this.t - this.said.t < DS.min) return false;
     return this.t >= quietFrom + DS.quiet && this.t >= this.studio.until + DS.quiet && !this.studio.soon(DS.studio);
@@ -296,56 +296,97 @@ export class EreignissePart {
   }
 
   /**
-   * „Hey OMI“ (AKTIONEN heyomi, HEY_OMI; Besitzer, 08.12.2026): Eine Sprachdurchsage bittet OMI um Wärme, und OMI hört
-   * aufs Wort wie Nomi im NIO 2024. Die Bitte spricht in der nächsten ruhigen Lücke (wie der Megafon-Wunsch), OMI
-   * antwortet, sobald sie verklungen ist (nie mitten hinein), und danach ist es auf dem Mittelbildschirm warm
-   * (screenState heizung) – bis zum Ende des Streams, „bis zum Ende des Tages“. Mini Adam merkt es (adam), der Chat
-   * freut sich (CHAT.heyOmi). Die drei Bitten kommen der Reihe nach; beginnt vorher eine Szene, entfällt alles.
+   * Eine Sprachdurchsage außer der Reihe (Hey OMI, die Hymne): Sie zählt in den Takt der Durchsagen (die nächste vom
+   * Stapel kommt erst nach dem üblichen Abstand, DS.gap), hält sich die Lücke frei wie eine gekaufte (voiceUntil) und
+   * spricht in der ersten ruhigen (dsQuiet; goal false: auch kurz vor dem Brunnen). still(): gilt sie noch (sonst
+   * entfällt sie), wait: so lange wartet sie höchstens. Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
+   * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist.
    */
-  heyOmi(name) {
-    const v = HEY_OMI[this.heyOmiN++ % HEY_OMI.length];
-    const voice = pick(HEY_OMI_STIMMEN);
-    this.voiceUntil = Math.max(this.voiceUntil, this.t + 3);
-    const scene = () => this.tv || this.charging || this.automat;
-    this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
-      if (scene()) return;
-      let line = null;
-      let dropped = false;
-      let done = false;
-      const answer = () => {
-        if (done || dropped) return;
-        // spricht die Bitte noch (die Sprachausgabe braucht länger als geschätzt), wartet OMI, bis sie fertig ist
-        if (this.speech.current && this.speech.current.text === v.bitte) return void this.later(0.3, answer);
-        done = true;
-        if (scene()) return;
-        this.say(v.omi, 'happy');
-        this.heizung[v.heiz] = true;
-        this.eco.cheer('funny');
-        this.burst(CHAT.heyOmi, 3, 2.5);
-        if (!v.adam) return;
-        this.later(2.4, () => {
-          if (scene()) return;
-          let said = null;
-          const dur = this.speech.say(v.adam, 'adam', { onStart: (d) => (said = this.ui.adam(v.adam, d + 0.8)), onDrop: () => said && (said.t = 0) });
-          if (dur) this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
-        });
-      };
-      const dur = this.speech.say(v.bitte, voice, {
+  extraDurchsage(text, voice, name, { goal = true, wait = 40, still = () => true, done = null } = {}) {
+    const D = this.ds;
+    D.boughtT = this.t;
+    const before = this.voiceUntil;
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + DS.speak);
+    const hold = this.voiceUntil;
+    const until = this.t + wait;
+    const go = () => {
+      if (this.t > until || this.tv || this.charging || this.automat || !still()) return;
+      if (!this.dsQuiet(this.voiceUntil > hold ? this.voiceUntil : before, goal)) return void this.later(0.5, go);
+      const item = { dropped: false, ended: false, line: null };
+      const dur = this.speech.say(text, voice, {
         ds: true,
-        onStart: (d) => {
-          line = this.ui.durchsage(VOICES[voice].label, v.bitte, d + 1, name);
-          this.later(d + 0.4, answer);
-        },
-        onEnd: () => this.later(0.4, answer),
+        onStart: (d) => (item.line = this.ui.durchsage(VOICES[voice].label, text, d + 1, name)),
+        onEnd: () => (item.ended = true),
         onDrop: () => {
-          dropped = true;
-          if (line) line.t = 0;
+          item.dropped = true;
+          if (item.line) item.line.t = 0;
         },
       });
       if (!dur) return;
       this.said = { t: this.t, voice, end: this.t + dur };
-      this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 3);
+      this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
+      // (der Takt läuft ab hier: Die nächste vom Stapel kommt im üblichen Abstand nach dieser)
+      this.T.durchsage = Math.max(this.T.durchsage, D.gap());
+      done?.(dur, item);
+    };
+    this.later(DS.speak, go);
+  }
+
+  /**
+   * „Hey OMI“ (AKTIONEN heyomi, HEY_OMI; Besitzer, 08.12.2026): Eine Sprachdurchsage bittet OMI um Wärme, und OMI hört
+   * aufs Wort wie Nomi im NIO 2024. Die Bitte ist eine Durchsage außer der Reihe (extraDurchsage), OMI antwortet, sobald
+   * sie verklungen ist (nie mitten hinein; verdrängt, gar nicht), und danach ist es auf dem Mittelbildschirm warm
+   * (screenState heizung) – bis zum Ende des Streams, „bis zum Ende des Tages“. Mini Adam merkt es (adam), der Chat
+   * freut sich (CHAT.heyOmi). Die drei Bitten kommen der Reihe nach, jede einmal im Stream (updateEvents).
+   */
+  heyOmi(name) {
+    const v = HEY_OMI[this.heyOmiN++ % HEY_OMI.length];
+    const voice = pick(HEY_OMI_STIMMEN);
+    const scene = () => this.tv || this.charging || this.automat;
+    this.extraDurchsage(v.bitte, voice, name, {
+      done: (dur, item) => {
+        // (OMI braucht einen Moment länger: Bis sie fertig ist, spricht keiner dazwischen)
+        this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 3);
+        let answered = false;
+        const answer = () => {
+          if (answered || item.dropped) return;
+          // spricht die Bitte noch (die Sprachausgabe braucht länger als geschätzt), wartet OMI, bis sie fertig ist
+          if (!item.ended && this.speech.current && this.speech.current.text === v.bitte) return void this.later(0.3, answer);
+          answered = true;
+          if (scene()) return;
+          this.say(v.omi, 'happy');
+          this.heizung[v.heiz] = true;
+          this.eco.cheer('funny');
+          this.burst(CHAT.heyOmi, 3, 2.5);
+          if (!v.adam) return;
+          this.later(2.4, () => {
+            if (scene()) return;
+            let said = null;
+            const d = this.speech.say(v.adam, 'adam', { onStart: (dd) => (said = this.ui.adam(v.adam, dd + 0.8)), onDrop: () => said && (said.t = 0) });
+            if (d) this.voiceUntil = Math.max(this.voiceUntil, this.t + d + 0.6);
+          });
+        };
+        this.later(dur + 0.4, answer);
+      },
     });
+  }
+
+  /**
+   * Die SkylineTV-Hymne als Sprachdurchsage (data.js HYMNE): kind 'ort' gleich nach dem Ortsschild des Navi-Ziels (ort:
+   * sein Name), 'meer' nach einer Fähre. Ein Zuschauer kauft sie, und sie spricht als Durchsage außer der Reihe
+   * (extraDurchsage) – auch kurz vor dem Brunnen: Der Zielort ist oft nur eine halbe Minute lang. Wartet schon eine
+   * gekaufte Durchsage, gibt es keine Hymne; im Ort nur, solange der Wagen dort und das Ziel dasselbe ist.
+   */
+  hymne(kind, ort = '') {
+    const D = this.ds;
+    if (D.pending || this.tv || this.charging || this.automat) return;
+    const list = HYMNE[kind];
+    const d = list[Math.floor(D.rnd() * list.length)];
+    const name = D.buyer();
+    const target = this.navi.target;
+    this.donate(name, this.eco.durchsagePrice(), 'Sprachdurchsage', { label: 'Sprachdurchsagen' });
+    const still = () => kind !== 'ort' || (this.roadKind() === 'stadt' && this.navi.target === target);
+    this.extraDurchsage(fillTemplate(d.text, { ort }), d.voice, name, { goal: false, wait: kind === 'ort' ? 40 : 60, still });
   }
 
   // --- Ereignisse ------------------------------------------------------------------
@@ -416,7 +457,8 @@ export class EreignissePart {
     // (Aktionen warten, bis die Szene vorbei ist: Der Megafon-Wunsch soll nicht in die Folge platzen)
     if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat) {
       T.trunk = rand(140, 220);
-      const a = pick(AKTIONEN.filter((x) => !x.needs || this.up[x.needs]));
+      // („Hey OMI“ hat drei Bitten, jede einmal im Stream: Danach bittet niemand mehr)
+      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiN < HEY_OMI.length)));
       const name = viewerName();
       this.donate(name, a.price, a.name, { label: 'Aktionen' });
       this.eco.cheer('funny');
