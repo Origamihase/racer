@@ -754,17 +754,20 @@ section('Rechenzeit');
   p.speed = 130 * KMH;
   const N = 4000;
   const ctl = { steer: 0, steerKey: 0, steerLog: [], analog: 0, throttle: 0.5, brake: 0 };
-  // fünf Blöcke, der schnellste zählt: auf einem ausgelasteten Rechner misst ein einzelner Lauf vor allem die anderen
+  // fünf Blöcke, der schnellste zählt, gemessen an der Rechenzeit dieses Prozesses (process.cpuUsage wie in
+  // shape-test), nicht an der Wanduhr: Auf einem geteilten Rechner misst die Wanduhr vor allem die anderen
+  // (CI-Prüfung vom 08.12.2026, Befund 6)
   let us = Infinity;
   for (let b = 0; b < 5; b++) {
-    const t0 = performance.now();
+    const c0 = process.cpuUsage();
     for (let i = 0; i < N; i++) {
       ctl.steerLog = i % 40 === 0 ? [[0.3, 1]] : i % 40 === 10 ? [[0.5, 0]] : [];
       ctl.steer = ctl.steerKey = i % 40 < 10 ? 1 : 0;
       p.update(1 / 60, ctl, { wet: 0.3, kappa: 1 / 900, grade: 0.01 });
       if (p.x > 9) p.x = 0;
     }
-    us = Math.min(us, ((performance.now() - t0) / N) * 1000);
+    const c = process.cpuUsage(c0);
+    us = Math.min(us, (c.user + c.system) / N);
   }
   check('Fahrphysik kostet nichts Messbares (< 40 µs pro Bild)', us < 40, `${us.toFixed(1)} µs pro Bild bei 60 fps`);
 }

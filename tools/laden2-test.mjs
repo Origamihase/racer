@@ -563,7 +563,8 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       sub.lines = sub.lines.filter((l) => l.t > 0);
       sub.showLine();
       const c = speech.current;
-      // das Studio spricht seit einer halben Sekunde, sein Untertitel steht: OMI hat etwas Wichtiges
+      // das Studio spricht seit einer halben Sekunde, sein Untertitel steht: OMI hat etwas Wichtiges (Date.now ist
+      // hier die gestellte Uhr clock, also Spielzeit: jeder Lauf gleich, auf jedem Rechner)
       if (asked === null && c && /^sprachstudio/.test(c.voiceKey) && Date.now() - c.start > 500 && sub.lines.some((l) => l.who === 'studio')) {
         asked = g.t;
         studioText = c.text;
