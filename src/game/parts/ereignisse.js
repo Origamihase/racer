@@ -228,13 +228,13 @@ export class EreignissePart {
    * Vorrang). goal false: auch kurz vor dem Brunnen (die Hymne am Ortsschild, hymne); studio false: Das Studio wartet
    * ohnehin (eine Durchsage, die sich die Lücke länger freihält, extraDurchsage hold).
    */
-  dsQuiet(quietFrom, goal = true, studio = true) {
+  dsQuiet(quietFrom, goal = true, studio = true, gap = DS.quiet) {
     if (this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.funkloch > 0) return false;
     if (goal && this.navi.target && this.navi.driveSecs() < DS.goal) return false;
     if (this.speech.busy || this.speech.queue.length) return false;
     if (this.t - this.said.t < DS.min) return false;
     const studioFrei = !studio || !this.studio.soon(DS.studio);
-    return studioFrei && this.t >= quietFrom + DS.quiet && this.t >= this.studio.until + DS.quiet;
+    return studioFrei && this.t >= quietFrom + gap && this.t >= this.studio.until + gap;
   }
 
   /** Stimmt jedes Stichwort der Durchsage d (when, FACTS) gerade? */
@@ -306,7 +306,7 @@ export class EreignissePart {
    * hält sie sich die Lücke vor dem Sprachstudio frei (dsHold; der Stapel wartet ohnehin auf den Takt; gesprochen oder entfallen, gibt sie sie wieder her). Ergebnis über done(dur, item): gesprochen, mit Dauer; item.dropped
    * wird wahr, wenn die Sprachausgabe sie verdrängt, item.ended, sobald sie verklungen ist.
    */
-  extraDurchsage(text, voice, name, { goal = true, wait = 40, hold = DS.speak, still = () => true, ready = () => true, done = null } = {}) {
+  extraDurchsage(text, voice, name, { goal = true, wait = 40, hold = DS.speak, still = () => true, ready = () => true, done = null, quiet = DS.quiet } = {}) {
     const D = this.ds;
     D.boughtT = this.t;
     const before = this.voiceUntil;
@@ -324,7 +324,9 @@ export class EreignissePart {
     };
     const go = () => {
       if (this.t > until || this.tv || this.charging || this.automat || !still()) return void release();
-      if (!ready() || !this.dsQuiet(this.voiceUntil > H ? this.voiceUntil : before, goal, !held)) return void this.later(0.5, go);
+      // (hält eine andere die Lücke frei, etwa Lava für ihre Brücke, wartet sie dahinter)
+      const fremd = this.t < (this.dsHold || 0) && this.dsHold !== held;
+      if (fremd || !ready() || !this.dsQuiet(this.voiceUntil > H ? this.voiceUntil : before, goal, !held, quiet)) return void this.later(0.5, go);
       const item = { dropped: false, ended: false, line: null };
       release();
       const dur = this.speech.say(text, voice, {
@@ -393,7 +395,8 @@ export class EreignissePart {
    */
   hymne(kind, ort = '') {
     const D = this.ds;
-    if (D.pending || this.tv || this.charging || this.automat) return;
+    // (hält eine andere Durchsage die Lücke frei – Lava vor ihrer Brücke –, kauft niemand die Hymne: Sie müsste warten)
+    if (D.pending || this.tv || this.charging || this.automat || this.t < (this.dsHold || 0)) return;
     const list = HYMNE[kind];
     const d = list[Math.floor(D.rnd() * list.length)];
     const name = D.buyer();

@@ -20,9 +20,9 @@ import { bridgesOf } from '../world/xxl/bridgeplan.js';
  * so schnell muss der Wagen mindestens fahren, reach: so viel schneller oder langsamer als jetzt darf er werden müssen
  * (Anteil des Tempos), retry: so lange wartet die nächste Prüfung, wenn gerade keine Brücke passt, ahead: in so vielen
  * Sekunden muss die nächste Brücke kommen, damit jemand die Durchsage kauft, start: sie spricht, sobald die Brücke
- * beim jetzigen Tempo in T × start Sekunden beginnt (und es still ist).
+ * beim jetzigen Tempo in T × start Sekunden beginnt (und es still ist: quiet Sekunden nach der letzten Stimme statt DS.quiet).
  */
-export const LAVA = { first: [240, 420], gap: [420, 720], T: 10, voice: 'william', bonus: [5, 10], kmh: 40, reach: [0.55, 1.35], retry: 3, ahead: [14, 40], start: 1.0 };
+export const LAVA = { first: [240, 420], gap: [420, 720], T: 10, voice: 'william', bonus: [5, 10], kmh: 40, reach: [0.55, 1.35], retry: 3, ahead: [14, 40], start: 1.0, quiet: 0 };
 
 export const LAVA_TEXTE = {
   durchsage: 'Achtung, der Boden ist Lava in zehn, neun, acht …',
@@ -143,6 +143,8 @@ export class Lava {
       hold: wait,
       // (sie spricht, wenn der Wagen die Brücke beim jetzigen Tempo knapp nach null erreicht: Ein bisschen Gas genügt)
       ready: () => this.nextBridge() <= LAVA.T * LAVA.start && this.reachable(),
+      // (ihr Moment ist kurz – bei Tempo 140 wenige Sekunden: Nach OMI und den Navi-Ansagen genügt eine kurze Pause)
+      quiet: LAVA.quiet,
       still: () => this.quiet() && this.nextBridge() < Infinity,
       done: () => this.start(name),
     });
