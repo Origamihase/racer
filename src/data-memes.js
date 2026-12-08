@@ -101,6 +101,18 @@ export const MEME_CHAT = [
   '[bremen] Die Ortsspende »Überteuertes Fischbrötchen in Bremen« ist noch offen 🐟',
   '[laboe] Fischbrötchen für 2,20 €! … und der Stand hat zu 😭',
   '[hamburg] Fischbrötchen am Hafen? Aber nicht zum Innsbruck-Preis 🐟',
+  // Frau Eber (Adams ehemalige Lehrerin; ihr echter Name kommt nie vor, nur dieser Parodiename): in Mdina erzählte
+  // er, wie sie das Buch zuklappte, „So ein Unfug muss ich mir nicht mehr geben“ sagte und rausging – in Wahrheit nur
+  // für ein Telefonat; „Deswegen benutze ich das Wort immer ganz gerne, das kommt alles von ihr“ (Malta 07.06.2018,
+  // https://youtu.be/XuR-yL3Ily0?t=10007). In Hamburg (29.03.2018, https://youtu.be/s-PawEX72hw?t=2778) der Tadel für
+  // den Zwischenruf „Schule darf keinen Spaß machen“: „störte den Unterricht durch Zwischenrufe … und verhielt sich
+  // unsozial auch während der Pausen“ – „Ich weiß bis heute nicht, was heißt während der Pausen.“ Bei mieser Laune
+  // im Chat (mau) zitiert einer sie.
+  '[mdina] Mdina! Hier kam die Geschichte: Buch zu, »So ein Unfug«, raus zum Telefonieren 📕☎️',
+  '[mdina] In dieser stillen Stadt hat Adam über Frau Eber ausgepackt 🤫📕',
+  '[hamburg] Hier gab es die Tadel-Geschichte: »Schule darf keinen Spaß machen« 📝',
+  '[hamburg] Unsozial während der Pausen? Bis heute weiß keiner, was Frau Eber damit meinte 📝',
+  '[mau] So ein Unfug muss ich mir nicht mehr geben! *Buch zu* 📕 (frei nach Frau Eber)',
   // ein Übertragungswagen steht am Rand (Memes.uewagen)
   '[uewagen] Da steht ein Ü-Wagen! Hupen, dann sind wir im Fernsehen 📺',
 ];
@@ -134,6 +146,46 @@ export const ALTER_FRAGE = {
   frage: ['Wie alt bist du eigentlich, Mini Adam?', 'Mini Adam, wie alt bist du?', 'Ganz ehrlich: Wie alt bist du?'],
   antwort: ['Paar und dreißig. Circa 🙂', 'Paar und dreißig, ich rechne gleich noch mal 🙌', 'Moment, ich rechne kurz 🙂', 'Gute Frage. Paar und dreißig 🙂'],
   echo: ['Alter! 😂', 'Mittelalter? 🏰', 'Er rechnet noch 😂', 'Paar und dreißig, wie immer 😂', 'Ein ganzes Alter, mindestens'],
+};
+
+/**
+ * Frau Eber, Adams ehemalige Lehrerin (Besitzer, 08.12.2026: „Bau bitte Frau Eber ein. Beschimpfungen dürfen sein
+ * (aber lieber clever und nicht zu derb)“). Eine echte Privatperson: im Spiel nur unter diesem Parodienamen, nie ein
+ * Bild von ihr. Die Frage stellte der Chat in Malta wirklich, und Adam antwortete „Nja, Frau Leber war das Schlimmste.“
+ * (07.06.2018, 4:10:19, https://youtu.be/XuR-yL3Ily0?t=15019). Was der Chat danach schreibt, hat jedes Mal eine
+ * Geschichte von ihm zum Grund: das Buch auf den Tisch geknallt, „So ein Unfug“ und raus zum Telefonat, danach „Jetzt
+ * hoffe ich, dass da mehr Qualität drin ist“, „die dumme Nuss“ (alles Malta, 2:46:47–2:49:14); der Tadel für „Schule
+ * darf keinen Spaß machen“ und „unsozial auch während der Pausen“ (Hamburg 29.03.2018, 0:45:43); „In den ersten zehn
+ * Minuten ist sie zu jedem nett“ (Magdeburg 03.05.2018, https://youtu.be/CcC1Kzms8r4?t=9060). Seine derben Wörter
+ * bleiben draußen, und das Wortspiel mit der Krankheit (Malta 1:39:11) auch: keine Gags über Krankheiten.
+ */
+export const FRAU_EBER = {
+  frage: [
+    'Adam, hattest du eine Lehrerin, die so gemein war wie Frau Eber?',
+    'Mini Adam, gab es eine Lehrerin, die schlimmer war als Frau Eber?',
+    'War irgendeine Lehrerin so schlimm wie Frau Eber?',
+  ],
+  antwort: ['Nja, Frau Eber war das Schlimmste 🙂', 'Frau Eber war das Schlimmste.', 'Nein. Frau Eber war das Schlimmste 🙌'],
+  echo: [
+    'Frau Eber, die dumme Nuss 🥜',
+    'Buch zuklappen, »So ein Unfug«, rausgehen – und dann nur telefonieren. Pädagogisch wertvoll ☎️📕',
+    'Jetzt hoffe ich, dass da mehr Qualität drin ist. Sagt die, die rausgegangen ist 😤',
+    'Tadel zurück: Frau Eber störte den Unterricht durch Rausgehen 📝',
+    '»Unsozial während der Pausen« – sagt die, die Bücher auf den Tisch knallt 📕',
+    'Schule darf keinen Spaß machen. Frau Eber hat sich voll daran gehalten 😑',
+    'In den ersten zehn Minuten ist sie ja zu jedem nett. Danach: Frau Eber 😬',
+    'Daher hat er sein Lieblingswort: Unfug 😂',
+    'Wenn das Frau Eber sieht, knallt sie wieder ein Buch auf den Tisch 📕',
+  ],
+};
+
+/**
+ * Die Durchsage, auf die Mini Adam im Chat antwortet (data.js DURCHSAGEN, Feld adam): Meister Pünktlich hat Frau Eber
+ * getroffen (Magdeburg 03.05.2018, 2:30:53: „Übrigens, ich habe vorhin Frau Leber getroffen.“ – „Eine nette Frau.“ –
+ * „Nein, nein, … ohne Scheiß. In den ersten zehn Minuten ist sie zu jedem nett. Aber dann …“).
+ */
+export const DURCHSAGE_ANTWORT = {
+  eber: ['In den ersten zehn Minuten ist sie zu jedem nett. Aber dann … 😬'],
 };
 
 /** Pi auf 250 Stellen (Podcast): Bei der Zahlen-Aktion schreibt einer Pi, der Rest zählt die Dreien. */

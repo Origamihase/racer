@@ -39,6 +39,11 @@ const REGELN = [
     muster: /Plüschtier|Plüschbär|Stofftier|Kuscheltier/i,
   },
   {
+    name: 'Frau Eber, nie ihr echter Name, nichts Derbes',
+    warum: 'Eigentümer 08.12.: Adams ehemalige Lehrerin ist eine echte Privatperson und heißt im Spiel Frau Eber; Beschimpfungen ja, aber clever und nicht zu derb',
+    muster: /Frau Leber|\bLeber\b|Zirrhose|Fotze|Fatze/i,
+  },
+  {
     name: 'Kein „Zukunftsadam“',
     warum: 'Eigentümer 28.11.: tut ihm weh, kommt nirgends vor',
     muster: /Zukunfts-?adam/i,
@@ -106,7 +111,7 @@ for (const r of REGELN) {
 }
 
 // Gegenprobe: Jede Regel schlägt an einem Beispiel an (ein Muster mit Tippfehler fände nie etwas und bliebe grün)
-const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
+const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
 REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausser({ text: BEISPIELE[i] })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht`));
 
 console.log(failed ? `\n${failed} von ${checks} Prüfungen durchgefallen` : `Regeln der Texte: ${REGELN.length} Regeln über ${texte.length} Zeichenketten aus src/ und ${seiten.length} Seiten, ${checks} Prüfungen grün`);

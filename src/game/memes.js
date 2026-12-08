@@ -5,7 +5,7 @@
 // Übertragungswagen) oder der Spieler etwas tut; das Glücksrad nur im Spiel selbst (on, siehe Game).
 import {
   MEME_CHAT, MEME_PAARE, ADAM_CHAT, ALTER_FRAGE, PI, LOL, ZOOM, FLEETBALL, GLUECKSRAD, WALTE, AMPEL, TOMBOLA, UEWAGEN,
-  PIZZA, KNOELLCHEN, WISCHWASSER, ABBRUCH, INSELRADIO,
+  PIZZA, KNOELLCHEN, WISCHWASSER, ABBRUCH, INSELRADIO, FRAU_EBER, DURCHSAGE_ANTWORT,
 } from '../data-memes.js';
 import { BOTS, BUSSGELD, viewerNameAt, fillTemplate } from '../data.js';
 import { fmtCent, fmtEuro, mulberry32 } from '../util.js';
@@ -20,6 +20,9 @@ import { places } from '../map/graph.js';
 export const MEMES = {
   chat: [70, 140], paar: [600, 1100], adam: [420, 780], alter: [700, 1300], alterMax: 2, lol: [360, 720], lolLevel: 2,
   wait: 6, echo: 0.55, pi: 0.4,
+  // Frau Eber (FRAU_EBER): die Frage nach der schlimmsten Lehrerin, höchstens eberMax je Stream; danach schimpfen
+  // eberEcho Leute im Chat
+  eber: [900, 2100], eberMax: 1, eberEcho: [2, 3],
 };
 
 /**
@@ -83,10 +86,11 @@ export class Memes {
   reset(seed) {
     this.rnd = mulberry32((seed ^ 0x6d3e) >>> 0);
     const b = (a) => this.between(a[0], a[1]);
-    this.T = { chat: b(MEMES.chat), paar: b(MEMES.paar), adam: b(MEMES.adam), alter: b(MEMES.alter), lol: b(MEMES.lol) };
+    this.T = { chat: b(MEMES.chat), paar: b(MEMES.paar), adam: b(MEMES.adam), alter: b(MEMES.alter), lol: b(MEMES.lol), eber: b(MEMES.eber) };
     this.used = new Set();
     this.paareUsed = new Set();
     this.alterN = 0;
+    this.eberN = 0;
     this.zooms = 0;
     this.fleetN = 0;
     // Glücksrad: wann es wieder darf, der Lauf gerade ({ list, k, at, win, name })
@@ -220,6 +224,13 @@ export class Memes {
         this.askAge();
       }
     }
+    if (T.eber <= 0) {
+      if (this.scene() || this.eberN >= MEMES.eberMax) wait('eber');
+      else {
+        T.eber = this.between(...MEMES.eber);
+        this.askEber();
+      }
+    }
     if (T.lol <= 0) {
       if (this.scene() || (g.eco?.level ?? 0) < MEMES.lolLevel || g.funkloch > 0) wait('lol');
       else {
@@ -301,6 +312,34 @@ export class Memes {
       this.say(answer, ADAM_CHAT.name, { badge: ADAM_CHAT.badge });
       this.g.later(this.between(1.2, 2), () => this.say(echo, name));
     });
+  }
+
+  /**
+   * Frau Eber (FRAU_EBER): Einer fragt nach der schlimmsten Lehrerin, Mini Adam antwortet wie Adam in Malta, und der
+   * Chat schimpft – jeder mit einer anderen Geschichte, keine Zeile zweimal.
+   */
+  askEber() {
+    this.eberN++;
+    const E = FRAU_EBER;
+    this.say(this.pick(E.frage));
+    const answer = this.pick(E.antwort);
+    const pool = E.echo.slice();
+    const n = Math.round(this.between(...MEMES.eberEcho));
+    const echos = [];
+    for (let i = 0; i < n && pool.length; i++) echos.push([pool.splice(Math.floor(this.rnd() * pool.length), 1)[0], this.name(), this.between(1.3, 2.6)]);
+    this.g.later(this.between(1.8, 3), () => {
+      this.say(answer, ADAM_CHAT.name, { badge: ADAM_CHAT.badge });
+      let t = 0;
+      for (const [text, name, dt] of echos) this.g.later((t += dt), () => this.say(text, name));
+    });
+  }
+
+  /** Mini Adam antwortet im Chat auf eine Durchsage (DURCHSAGE_ANTWORT; dur: so lange spricht sie). */
+  durchsageAntwort(key, dur) {
+    const list = DURCHSAGE_ANTWORT[key];
+    if (!this.active || !list) return;
+    const text = this.pick(list);
+    this.g.later(dur + this.between(0.6, 1.4), () => this.say(text, ADAM_CHAT.name, { badge: ADAM_CHAT.badge }));
   }
 
   /** Der Lach-Schwall (LOL): der Chat schreibt LOL, kurz das Lachen vom Band, das Sprachstudio meldet es. */
