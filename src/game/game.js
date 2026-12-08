@@ -161,6 +161,9 @@ export class Game {
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
+    // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)
+    this.heyOmiN = 0;
+    this.heizung = { temp: false, sitz: false, beifahrer: false };
     // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfeln die Stammgäste je Stream neu)
     this.stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
@@ -1032,6 +1035,7 @@ export class Game {
       temp: Math.round(17 - W.level * 6),
       funkloch: this.funkloch > 0 ? 1 : 0,
       wiperOn: W.level > 0.05,
+      heizung: this.heizung,
       damage: p.damage,
       lowBattery: this.akku.card(),
     };

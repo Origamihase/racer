@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Ereignisse unterwegs: Blitzer, Polizei Gifhorn, Durchsagen, Rahmen, Elsa,
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
+import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, HEY_OMI, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
 import { clamp, rand, randInt, chance, pick, fmtEuro, fmtClock, fmtNum } from '../../util.js';
 import { Vector3 } from 'three';
 import { elephantPair } from '../../world/traffic.js';
@@ -12,6 +12,9 @@ import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, ALL as DS_ALL } from '../durchsagen.js';
 import { places } from '../../map/graph.js';
+
+/** Wer bei „Hey OMI“ die Bitte vorliest: die erwachsenen Stimmen der Sprachdurchsagen (VOICES). */
+const HEY_OMI_STIMMEN = ['kassandra', 'weronika', 'karla', 'william'];
 
 /** Der Schlüssel des Orts i der Karte ('' ohne Ort). */
 const placeKey = (i) => (i >= 0 && places[i] ? places[i].key : '');
@@ -292,6 +295,59 @@ export class EreignissePart {
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
   }
 
+  /**
+   * „Hey OMI“ (AKTIONEN heyomi, HEY_OMI; Besitzer, 08.12.2026): Eine Sprachdurchsage bittet OMI um Wärme, und OMI hört
+   * aufs Wort wie Nomi im NIO 2024. Die Bitte spricht in der nächsten ruhigen Lücke (wie der Megafon-Wunsch), OMI
+   * antwortet, sobald sie verklungen ist (nie mitten hinein), und danach ist es auf dem Mittelbildschirm warm
+   * (screenState heizung) – bis zum Ende des Streams, „bis zum Ende des Tages“. Mini Adam merkt es (adam), der Chat
+   * freut sich (CHAT.heyOmi). Die drei Bitten kommen der Reihe nach; beginnt vorher eine Szene, entfällt alles.
+   */
+  heyOmi(name) {
+    const v = HEY_OMI[this.heyOmiN++ % HEY_OMI.length];
+    const voice = pick(HEY_OMI_STIMMEN);
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + 3);
+    const scene = () => this.tv || this.charging || this.automat;
+    this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
+      if (scene()) return;
+      let line = null;
+      let dropped = false;
+      let done = false;
+      const answer = () => {
+        if (done || dropped) return;
+        // spricht die Bitte noch (die Sprachausgabe braucht länger als geschätzt), wartet OMI, bis sie fertig ist
+        if (this.speech.current && this.speech.current.text === v.bitte) return void this.later(0.3, answer);
+        done = true;
+        if (scene()) return;
+        this.say(v.omi, 'happy');
+        this.heizung[v.heiz] = true;
+        this.eco.cheer('funny');
+        this.burst(CHAT.heyOmi, 3, 2.5);
+        if (!v.adam) return;
+        this.later(2.4, () => {
+          if (scene()) return;
+          let said = null;
+          const dur = this.speech.say(v.adam, 'adam', { onStart: (d) => (said = this.ui.adam(v.adam, d + 0.8)), onDrop: () => said && (said.t = 0) });
+          if (dur) this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
+        });
+      };
+      const dur = this.speech.say(v.bitte, voice, {
+        ds: true,
+        onStart: (d) => {
+          line = this.ui.durchsage(VOICES[voice].label, v.bitte, d + 1, name);
+          this.later(d + 0.4, answer);
+        },
+        onEnd: () => this.later(0.4, answer),
+        onDrop: () => {
+          dropped = true;
+          if (line) line.t = 0;
+        },
+      });
+      if (!dur) return;
+      this.said = { t: this.t, voice, end: this.t + dur };
+      this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 3);
+    });
+  }
+
   // --- Ereignisse ------------------------------------------------------------------
   updateEvents(dt, camera) {
     const p = this.player;
@@ -372,6 +428,8 @@ export class EreignissePart {
       } else if (a.id === 'hupe') {
         this.later(0.9, () => this.honk(true));
         this.later(1.4, () => this.chat('Bimmel hurra! 📯'));
+      } else if (a.id === 'heyomi') {
+        this.heyOmi(name);
       } else if (a.id === 'wololo') {
         // der Clip über die Effekte (Regler „Effekte“), danach bekehrt sich der Chat
         this.later(0.9, () => this.audio.wololo());

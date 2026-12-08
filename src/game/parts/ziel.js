@@ -314,7 +314,7 @@ export class ZielPart {
     this.stats.naviChanges++;
     this.ui.toast(`🎡 Glücksrad: ${t.name}`, 'good', 'auktion');
     this.audio.naviAlert();
-    this.announceTarget(t);
+    this.announceTarget(t, false);
     this.onMood('curious', 1);
     if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
     if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
@@ -330,19 +330,22 @@ export class ZielPart {
 
   /**
    * Ein neues Ziel steht (das letzte Gebot eines Rennens, ein einzelnes ruhiges Gebot oder der Zuschlag): die
-   * Navi-Durchsage – Gong, OMI sagt, wer das Ziel geändert hat und wohin („Dachs hat das Navi-Ziel geändert. Neues
-   * Ziel: Würzburg.“), großer Untertitel unten (Besitzer, 26.11.2026: „muss auf jeden Fall abgespielt werden und wenn
+   * Navi-Durchsage – Gong, OMI sagt, wer das Ziel geändert hat, für wie viel und wohin („Das Naviziel wurde von
+   * Dachs umgestellt für 40 €. Das neue Ziel lautet Würzburg.“), großer Untertitel unten (Besitzer, 26.11.2026: „muss auf jeden Fall abgespielt werden und wenn
    * die Durchsage kommt, ist es ein großes Ding“; sie ersetzt „Ferngesteuert von“ im Navi). Sie geht nie verloren: in
    * einer Szene wartet sie bis zu deren Ende (say, heldSay), in der Warteschlange veraltet sie nicht. Die Navi-Zeile
    * zeigt das Ziel hervorgehoben.
    * Was das Navi sonst dazu sagt – die Zeile zum Ort, „Bitte wenden“ –, steht als Hinweis mit dem Schlüssel 'navi'
    * darunter: immer nur einer, und er geht mit dem Ziel, zu dem er gehört.
    */
-  announceTarget(t) {
+  announceTarget(t, betrag = true) {
     if (this.auction.said === t) return;
     this.auction.said = t;
     this.naviSaidT = this.t;
-    this.say(fillTemplate(BOARD.neuesZiel, { wer: this.navi.bidder || 'Der Chat', ort: t.name }), 'happy', { navi: true });
+    const nv = this.navi;
+    // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false)
+    const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
+    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.bid, nv.bid % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true });
     this.ui.naviNews();
   }
 
