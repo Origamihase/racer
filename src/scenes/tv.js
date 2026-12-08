@@ -23,7 +23,8 @@ const FINALE_CAMS = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 // gehen das Fahrerfenster herunter und wieder hoch, Mini Adam hebt das Megafon (das vom Beifahrersitz, gebaut bei der
 // ersten Folge) an den Mund und schaut zum Brunnen, und Kameras im Rahmen des Wagens zeigen die Folge (tvShots): die
 // erste Folge klassisch „Totale“, „Fenster“, „Brunnen“, jede weitere mit eigenen Fahrten aus dem Vorrat (tvPlan: Kran,
-// Gegenüber, Profil, Kreis, Frosch, Figur, Taube). Von der Drohne gleitet die Kamera in die erste, aus dem Cockpit wird kurz
+// Gegenüber, Profil; nach der Eröffnung nur der Brunnen auf Augenhöhe: Brunnen, Kreis, Nah – Wagen und Mini Adam sind
+// dann nicht mehr im Bild, wie im echten BrunnenTV). Von der Drohne gleitet die Kamera in die erste, aus dem Cockpit wird kurz
 // abgeblendet; zurück zur Kamera des Spielers geht es am Ende mit kurzem Abblenden. Überspringen lässt sich die Folge
 // nicht (brunnentv.js): Tasten, Tipps aufs Bild und Gamepad-Knöpfe ändern an ihr nichts, sie endet bei TV.end, und der
 // Spieler fährt los, wo er steht (Fenster zu, Megafon zurück).

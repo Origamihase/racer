@@ -493,7 +493,13 @@ let stream12;
       for (const [role, sv, sp2] of [['Frau', f, pf], ['Mann', m, pm]]) ok(sv !== v || Math.abs(sp2 - p) >= 0.15, `${dev}: Studio-${role} klingt wie ${who} (${sv.name} ${sp2} / ${v.name} ${p})`);
     }
     // gibt es genug Stimmen, bekommt jeder seine eigene; die Frau ist keine Männerstimme, der Mann eine, wo es eine gibt
-    const males = sp.voices.filter((v) => male(v) && v !== omi);
+    // BrunnenTV hat seine Stimme für sich (Besitzer, 08.12.2026): niemand sonst spricht mit ihr, solange es eine
+    // andere als OMIs und ihre gibt – und sie ist die tiefste Männerstimme (DEEP_MALE), wo es eine gibt
+    const others = ['sprachstudio', 'sprachstudioM', 'william', 'kevin', 'kassandra', 'weronika', 'karla', 'board'];
+    if (sp.voices.some((v) => v !== omi && v !== adam)) for (const k of others) ok(sp.pickVoice(k) !== adam, `${dev}: ${k} spricht mit der Stimme von BrunnenTV (${adam.name})`);
+    ok(sp.pickVoice('brunnen') === adam && sp.pickVoice('schoennbrun') === adam, `${dev}: Ruf oder Herr Schönnbrun mit anderer Stimme als Mini Adam`);
+    if (sp.voices.some((v) => male(v) && v !== omi)) ok(male(adam), `${dev}: BrunnenTV ohne Männerstimme (${adam.name})`);
+    const males = sp.voices.filter((v) => male(v) && v !== omi && v !== adam);
     if (names.length >= 4) ok(new Set([omi, adam, f, m]).size === 4, `${dev}: OMI ${omi.name}, Mini Adam ${adam.name}, Studio ${f.name} / ${m.name}`);
     ok(!male(f) || sp.voices.every(male), `${dev}: Studio-Frau ist ${f.name}`);
     if (males.length) ok(male(m) && pm === VOICES.sprachstudioM.pitch, `${dev}: Studio-Mann ist ${m.name} (${pm})`);
