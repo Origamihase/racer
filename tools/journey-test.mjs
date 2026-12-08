@@ -405,7 +405,7 @@ function numbers(trip, nav, nv, N, game) {
  * Ein Stream: hours Stunden Spielzeit mit einem Fahrer. Liefert die Messwerte. firstRound: nur die erste Runde – der
  * Stream endet, sobald der Wagen an einem Brunnen steht oder an einem vorbeigerollt ist (m.open sagt, wie es ausging).
  */
-function stream(driver, hours, seed, firstRound = false) {
+function stream(driver, hours, seed, firstRound = false, mehr = null) {
   Math.random = mulberry32(seed);
   const trip = new Trip({ rng: Math.random });
   const arrival = new Arrival();
@@ -606,7 +606,9 @@ function stream(driver, hours, seed, firstRound = false) {
 
   const steps = Math.round((hours * 3600) / DT);
   const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false };
-  for (let i = 0; i < steps && !(firstRound && m.open.end); i++) {
+  // (mehr(m): nach hours weiterfahren, höchstens noch einmal so lange, solange es true sagt – für Härtetests, die eine
+  // Mindestzahl an Fällen brauchen, statt eines Keims, der sie zufällig liefert)
+  for (let i = 0; (i < steps || (mehr && i < 2 * steps && mehr(m))) && !(firstRound && m.open.end); i++) {
     limitsFor(trip, lim, arrival.stop(trip));
     p.setLimits(lim);
     // der Fahrer: folgt dem Navi (Ausfahrt nehmen, sonst mittlere Spur) – oder fährt an einer Ausfahrt vorbei
@@ -900,10 +902,10 @@ for (const { driver, m } of rows) {
 // Härtetest: Bieterduell auf den letzten Metern
 {
   if (LOG) console.log(DUELLIST.name + ':');
-  // (Startwert so gewählt, dass der Stream genug Duelle und Ankünfte enthält – wer an den Bieterregeln dreht oder an
-  // den Listen, aus denen das Spiel würfelt (zuletzt die Lava-Durchsage, die nur noch vor Studio und Stapel wartet), verschiebt
-  // den Zufall und sucht hier notfalls neu)
-  const m = stream(DUELLIST, HOURS, 844);
+  // (genug Duelle und Ankünfte, um etwas zu prüfen: Fehlen nach HOURS Stunden welche, fährt der Stream weiter, statt
+  // dass ein Startwert gesucht wird, der sie zufällig liefert – mit Keim 843 und 844 fiel der Härtetest je nach fremder
+  // Änderung durch, CI-Prüfung vom 08.12.2026)
+  const m = stream(DUELLIST, HOURS, 844, false, (x) => x.duels < 10 || x.arrivals < 3);
   console.log(
     `${DUELLIST.name}: ${fmt(m.hours)} h, ${m.duels} Duelle auf den letzten 150 m, ${m.bids} Gebote · danach ${m.arrivals}× am Brunnen gestanden (BrunnenTV;` +
       ` ${m.late2}× knapp hinter dem Haltepunkt), ${m.rolled}× vorbeigerollt, ${m.duels - m.duelCut - m.spots}× war das Ziel am Brunnen gerade ein anderes` +

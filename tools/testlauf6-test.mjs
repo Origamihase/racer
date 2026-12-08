@@ -234,25 +234,36 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   const v = D.vars();
   ok(v.ziel === 'Dreieich' && v.brunnen === 'Bärenbrunnen' && v.gleich === 'Langen' && v.spender === 'Akkuhesse' && !!v.city && v.ort === undefined, `Platzhalter ${JSON.stringify(v)}`);
   // im Stream (20 Minuten, Simulator): öfter als vorher (29 je 20 min), im Schnitt alle 25 bis 45 s beim Fahren, nie
-  // in einer Szene, nie Stimme an Stimme, viele Stimmen, keine doppelt
+  // in einer Szene, nie Stimme an Stimme, viele Stimmen, keine doppelt.
+  // Sechs Streams, je Fahrertyp zwei Startwerte. Was immer gelten muss (keine doppelt, Stille davor und danach, der
+  // Mindestabstand), prüft jeder Stream für sich; den Takt (Anzahl, mittlerer Abstand) prüft der Schnitt aller sechs.
+  // Bis zur CI-Prüfung vom 08.12.2026 (Befund 1) galt der Takt für jeden der drei Streams einzeln: Er lag im Mittel bei
+  // 27 s, in einzelnen Streams bei 24, und jede unbeteiligte Änderung am Zufall konnte die Probe kippen.
+  // Ausnahmen mit Absicht: „Der Boden ist Lava“ ist ein Spiel, das wiederkommt, und spricht nach einer Ansage ohne
+  // Pause (LAVA.quiet, ihr Moment ist kurz); eine Folge BrunnenTV darf eine Durchsage beenden (speech.js episode).
+  const { LAVA, LAVA_TEXTE } = await import('../src/game/lava.js');
   const dur = (x) => Math.max(1.2, x.text.length / 14);
   const sum = [];
-  for (const [drv, seed] of [['mittel', 11], ['gemuetlich', 12], ['zuegig', 14]]) {
+  const takt = { n: 0, gaps: [], runs: 0 };
+  for (const [drv, seed] of [['mittel', 11], ['gemuetlich', 12], ['zuegig', 14], ['mittel', 3], ['gemuetlich', 4], ['zuegig', 25]]) {
     const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true });
     sim.step(1200);
     const ds = sim.log.speak.filter((x) => x.who === 'durchsage');
     const voices = new Set(ds.map((x) => x.voice));
     sum.push(`${drv} ${ds.length}`);
-    ok(ds.length >= 33 && ds.length <= 55, `${drv} ${seed}: ${ds.length} Durchsagen in 20 min`);
-    ok(new Set(ds.map((x) => x.text)).size === ds.length, `${drv} ${seed}: eine Durchsage kam doppelt`);
+    takt.n += ds.length;
+    takt.runs++;
+    ok(ds.length >= 28 && ds.length <= 60, `${drv} ${seed}: ${ds.length} Durchsagen in 20 min`);
+    const stapel = ds.filter((x) => x.text !== LAVA_TEXTE.durchsage);
+    ok(new Set(stapel.map((x) => x.text)).size === stapel.length, `${drv} ${seed}: eine Durchsage kam doppelt`);
     ok(voices.size === VIEWERS.length, `${drv} ${seed}: nur ${voices.size} von ${VIEWERS.length} Stimmen`);
     ok(ds.every((x) => !x.at.tv && !x.at.charging), `${drv} ${seed}: Durchsage in einer Szene`);
     // Abstände beim Fahren (ohne Folge und Ladestopp dazwischen)
     const scenes = [...sim.log.tv.map((x) => x.t)];
     const gaps = [];
     for (let k = 1; k < ds.length; k++) if (!scenes.some((t) => t > ds[k - 1].t && t < ds[k].t)) gaps.push(ds[k].t - ds[k - 1].t);
-    const mean = gaps.reduce((a, b) => a + b, 0) / gaps.length;
-    ok(mean >= 25 && mean <= 45 && Math.min(...gaps) >= DS.min - 0.01, `${drv} ${seed}: beim Fahren alle ${mean.toFixed(1)} s, kürzester Abstand ${Math.min(...gaps).toFixed(1)} s`);
+    takt.gaps.push(...gaps);
+    ok(Math.min(...gaps) >= DS.min - 0.01, `${drv} ${seed}: kürzester Abstand ${Math.min(...gaps).toFixed(1)} s`);
     // still davor (jede Stimme) und danach (Studio, Megafon, nächste Durchsage; OMI darf sich vordrängeln)
     // (OMI drängelt sich vor: Wen sie unterbricht – Studio, Durchsage –, der endet mit ihrem Einsatz, studio.js hush)
     const said = sim.log.say;
@@ -262,12 +273,18 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
     };
     for (const x of ds) {
       const own = said.find((y) => y.t === x.t && y.text === x.text);
-      const before = said.filter((y) => y !== own && y.t <= x.t && end(y) + DS.quiet > x.t + 0.05);
+      const quiet = x.text === LAVA_TEXTE.durchsage ? LAVA.quiet : DS.quiet;
+      const before = said.filter((y) => y !== own && y.t <= x.t && end(y) + quiet > x.t + 0.05);
       ok(!before.length, `${drv} ${seed}: Durchsage um ${x.t.toFixed(1)} s gleich nach „${before.map((y) => y.text).join(' | ')}“`);
-      const after = said.filter((y) => y !== own && y.voice !== 'board' && y.t > x.t && y.t < x.t + dur(x) + DS.quiet - 0.05);
+      const after = said.filter((y) => y !== own && y.voice !== 'board' && !y.at.tv && y.t > x.t && y.t < x.t + dur(x) + DS.quiet - 0.05);
       ok(!after.length, `${drv} ${seed}: gleich nach der Durchsage um ${x.t.toFixed(1)} s: „${after.map((y) => y.text).join(' | ')}“`);
     }
   }
+  const mittel = takt.gaps.reduce((a, b) => a + b, 0) / takt.gaps.length;
+  const jeStream = takt.n / takt.runs;
+  ok(jeStream >= 33 && jeStream <= 55, `im Schnitt ${jeStream.toFixed(1)} Durchsagen in 20 min`);
+  ok(mittel >= 25 && mittel <= 45, `beim Fahren im Schnitt alle ${mittel.toFixed(1)} s`);
+  sum.push(`im Schnitt alle ${mittel.toFixed(1)} s`);
   console.log(`  ${ALL.length} Durchsagen (${DURCHSAGEN.length - 17} neu, ${lage} zur Lage), ${VIEWERS.length} Stimmen; je 20 min: ${sum.join(', ')}`);
   // das Spiel: ruhige Lücke, Vortritt fürs Studio, Ladestopp beendet eine laufende Durchsage, der Megafon-Wunsch wartet,
   // eigener Zufall gesät, die Karte nennt die Stimme

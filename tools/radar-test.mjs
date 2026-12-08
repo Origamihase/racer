@@ -11,14 +11,15 @@
 //   geblitzt. Zwei Blitzer: zwei Ansagen.
 // - Nach einem Blitz stichelt der Chat in etwa jedem zweiten Stream: ohne Radarwarner mit einem Wink zum Shop, mit
 //   ihm erst recht – höchstens eine Zeile je Blitz, nie vor dem Foto, nie nach einer braven Vorbeifahrt.
-// - Derselbe Stream mit und ohne Radarwarner: Kasse, Abrechnung und Statistik stimmen auf den Cent überein.
+// - Derselbe Stream mit und ohne Radarwarner: Blitze, Fotos, Bußgeld und Blitzer-Statistik stimmen überein, und der
+//   Radarwarner bucht nichts. (Nicht die ganze Kasse: siehe unten bei „Derselbe Stream“.)
 // - Der Artikel: steht im Shop, hat eine Stufe, übersteht Speichern und Laden; alte Spielstände laden unverändert.
 // - Der Piepser (src/audio.js, mit einem mitschreibenden Audio-Kontext): hoch, lang genug und stark genug, um bei
 //   130 km/h über Motor, Abrollen und Wind zu liegen, die er kurz leiser macht; OMIs Gong kommt danach.
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { Game } from '../src/game/game.js';
 import { Trip } from '../src/game/trip.js';
-import { BOARD, CHAT, SHOP, UPGRADE_LIMITS, BUSSGELD } from '../src/data.js';
+import { BOARD, CHAT, SHOP, UPGRADE_LIMITS, BUSSGELD, DURCHSAGEN, DURCHSAGEN_REGEN } from '../src/data.js';
 import { loadSave, storeSave } from '../src/save.js';
 
 const DT = 1 / 30;
@@ -71,6 +72,10 @@ const WARNING = /blitz|radar|tempolimit/i;
 // Keine Vorwarnung ist der Job des Abends „An einem Blitzer vorbei, ohne geblitzt zu werden“: Die Job-Liste nennt ihn,
 // und wer dafür eine Spende versprochen hat, schreibt es kurz nach dem Start in den Chat – wo auch immer ein Blitzer steht
 const JOB_CALLS = new Set(['jobs', 'jobDone']);
+// Nach einem Foto darf eine Durchsage zum Stichwort „geblitzt“ darüber spotten, auch wenn sie erst kurz vor dem nächsten
+// Blitzer spricht (bis zu DS.moment Sekunden später): Sie meint das Foto, nicht den Blitzer, der kommt
+const NACH_FOTO = [...DURCHSAGEN, ...DURCHSAGEN_REGEN].filter((d) => d.when && d.when.split(' ').includes('geblitzt')).map((d) => d.text);
+const nachFoto = (r, e) => calls(r, 'fx', 'flash').some((f) => f.t < e.t) && NACH_FOTO.some((t) => textOf(e).includes(JSON.stringify(t).slice(1, -1)));
 const jobTalk = (game, e) => JOB_CALLS.has(e.call) || (e.call === 'chat' && game.jobs.some((j) => e.args[0].name === j.pledger && e.args[0].text.includes(j.wenn)));
 
 /**
@@ -175,7 +180,7 @@ function unannounced(r, what) {
   ok(r.lamp.length === 0, `${what}: Das Lämpchen geht an`);
   for (const z of r.zones) {
     for (const e of r.log) {
-      if (e.s < z.bornS || e.s >= z.camS || jobTalk(r.game, e)) continue;
+      if (e.s < z.bornS || e.s >= z.camS || jobTalk(r.game, e) || nachFoto(r, e)) continue;
       if (e.who !== 'ui' && e.who !== 'speech' && e.who !== 'audio' && e.who !== 'cockpit' && e.who !== 'nomi') continue;
       ok(!WARNING.test(e.call) && !WARNING.test(textOf(e)), `${what}: Vorwarnung ${e.who}.${e.call}(${textOf(e)}) ${(z.camS - e.s).toFixed(0)} m vor dem Blitzer`);
     }
@@ -244,6 +249,27 @@ function announced(r, what) {
   });
 }
 
+/**
+ * Derselbe Stream ohne (a) und mit Radarwarner (b): Was am Blitzer geschieht, ist dasselbe, und der Radarwarner bucht
+ * nichts. Nicht verglichen werden die ganze Kasse, Zuschauer und Jobs: Wann das Sprachstudio spricht, hängt an OMIs
+ * Sätzen, auch an der Warnung des Radarwarners. Das Studio würfelt dann etwas später, der Zufall läuft auseinander, und
+ * Spenden fallen anders. Bis zur CI-Prüfung vom 08.12.2026 (Befund 1) verglich die Probe alles auf den Cent und lief
+ * nur mit eigens gesuchten Startwerten durch; jede Änderung an Stimmung oder Ansagen konnte sie kippen.
+ */
+function gleich(a, b, what) {
+  const BLITZ = ['photos', 'fines', 'blitzerClean'];
+  ok(BLITZ.every((k) => a.game.stats[k] === b.game.stats[k]), `${what}: Blitzer-Statistik ohne ${JSON.stringify(BLITZ.map((k) => a.game.stats[k]))}, mit ${JSON.stringify(BLITZ.map((k) => b.game.stats[k]))}`);
+  ok(a.game.breakdown['Bußgeld'] === b.game.breakdown['Bußgeld'], `${what}: Bußgeld ohne ${a.game.breakdown['Bußgeld']} €, mit ${b.game.breakdown['Bußgeld']} €`);
+  ok(flashes(a) === flashes(b) && calls(a, 'ui', 'photo').length === calls(b, 'ui', 'photo').length, `${what}: Blitze oder Fotos weichen ab`);
+  ok(same(a.zones, b.zones), `${what}: Die Blitzer stehen woanders`);
+  // jede Buchung mit Radarwarner gibt es auch ohne ihn (keine Gebühr, kein Abo für den Artikel)
+  const ohne = new Set(calls(a, 'ui', 'money').map((e) => e.args[1]));
+  const neu = calls(b, 'ui', 'money').map((e) => e.args[1]).filter((l) => !ohne.has(l) && /radar|warn|blitz/i.test(l));
+  ok(neu.length === 0, `${what}: Mit Radarwarner wird gebucht: ${neu.join(', ')}`);
+  const job = (r) => r.game.jobs.filter((j) => j.stat === 'blitzerClean').map((j) => [j.done, j.progress]);
+  ok(same(job(a), job(b)), `${what}: Der Blitzer-Job zählt mit Radarwarner anders`);
+}
+
 // --- 1. Ohne Radarwarner, mit 150 am Blitzer vorbei ---------------------------------------------------------------------
 const fastPlain = stream({ kmh: 150 });
 world(fastPlain, 'ohne, 150');
@@ -270,9 +296,6 @@ ok(flashes(stream({ radar: 1, kmh: 125 })) === 0 && flashes(stream({ kmh: 125 })
 ok(flashes(stream({ radar: 1, kmh: 128 })) === 1 && flashes(stream({ kmh: 128 })) === 1, 'Mit 128 km/h wird nicht geblitzt');
 
 // --- 4. Zwei Blitzer in einem Stream ----------------------------------------------------------------------------------------
-// (Startwert 10: Wann das Sprachstudio spricht, hängt an OMIs Sätzen – auch an der Warnung des Radarwarners. Fällt
-// ein Satz des Studios genau in die Warnung, würfelt es später und der Zufall läuft auseinander; wer an Stimmung oder
-// Ansagen dreht, sucht hier notfalls neu)
 const twoRadar = stream({ radar: 1, kmh: 150, cameras: 2, seed: 10 });
 ok(twoRadar.zones.length === 2 && twoRadar.zones[1].bornS > twoRadar.zones[0].endS, 'Der zweite Blitzer kommt nicht');
 world(twoRadar, 'mit, zwei Blitzer');
@@ -287,12 +310,13 @@ flashed(twoPlain, 'ohne, zwei Blitzer', 150);
   const teases = (r) => calls(r, 'ui', 'chat').filter((e) => CHAT.radarFehlt.includes(e.args[0].text) || CHAT.radarTrotz.includes(e.args[0].text));
   const SEEDS = 40;
   let teased = 0;
+  let teasedBoxed = 0;
   for (let seed = 1; seed <= SEEDS; seed++) {
     const plain = stream({ kmh: 150, seed });
     const boxed = stream({ radar: 1, kmh: 150, seed });
     const a = teases(plain);
     const b = teases(boxed);
-    ok(a.length <= 1 && b.length === a.length, `Stichelei, Stream ${seed}: ohne Radarwarner ${a.length} Zeilen, mit ihm ${b.length} (höchstens eine, beide Male gleich viele)`);
+    ok(a.length <= 1 && b.length <= 1, `Stichelei, Stream ${seed}: ohne Radarwarner ${a.length} Zeilen, mit ihm ${b.length} (höchstens eine)`);
     ok(a.every((e) => CHAT.radarFehlt.includes(e.args[0].text)), `Stichelei, Stream ${seed}: ohne Radarwarner steht „${a[0]?.args[0].text}“ im Chat`);
     ok(b.every((e) => CHAT.radarTrotz.includes(e.args[0].text)), `Stichelei, Stream ${seed}: mit Radarwarner steht „${b[0]?.args[0].text}“ im Chat`);
     // erst wenn das Foto da ist – vor dem Blitzer wäre sie eine Vorwarnung
@@ -300,22 +324,19 @@ flashed(twoPlain, 'ohne, zwei Blitzer', 150);
       const photo = calls(r, 'ui', 'photo')[0];
       ok(list.every((e) => photo && e.t > photo.t + 1 && e.s > r.zones[0].camS), `Stichelei, Stream ${seed}: Sie kommt nicht nach dem Foto`);
     }
-    ok(plain.game.money === boxed.game.money && same(plain.game.stats, boxed.game.stats), `Stichelei, Stream ${seed}: Kasse oder Statistik weichen mit Radarwarner ab`);
+    gleich(plain, boxed, `Stichelei, Stream ${seed}`);
     teased += a.length;
+    teasedBoxed += b.length;
   }
-  ok(teased >= SEEDS * 0.3 && teased <= SEEDS * 0.7, `Der Chat stichelt in ${teased} von ${SEEDS} Streams – gedacht ist etwa jeder zweite`);
+  // (Wurf mit 50 %: 25 bis 75 % von 40 Streams verfehlt er nur in etwa einem von tausend Fällen; „nie“ oder „immer“ fällt auf)
+  ok(teased >= SEEDS * 0.25 && teased <= SEEDS * 0.75, `Der Chat stichelt ohne Radarwarner in ${teased} von ${SEEDS} Streams – gedacht ist etwa jeder zweite`);
+  ok(teasedBoxed >= SEEDS * 0.25 && teasedBoxed <= SEEDS * 0.75, `Der Chat stichelt mit Radarwarner in ${teasedBoxed} von ${SEEDS} Streams – gedacht ist etwa jeder zweite`);
   // brav vorbei: niemand stichelt
   ok(teases(slowPlain).length === 0 && teases(slowRadar).length === 0, 'Der Chat stichelt, obwohl es nicht geblitzt hat');
 }
 
-// --- Derselbe Stream mit und ohne Radarwarner: Kasse, Abrechnung, Statistik, Jobs ------------------------------------------
-for (const [a, b, what] of [[fastPlain, fastRadar, '150'], [slowPlain, slowRadar, '110'], [twoPlain, twoRadar, 'zwei Blitzer']]) {
-  ok(a.game.money === b.game.money && same(a.game.breakdown, b.game.breakdown), `${what}: Kasse ohne ${a.game.money.toFixed(2)} €, mit ${b.game.money.toFixed(2)} €`);
-  ok(same(a.game.stats, b.game.stats), `${what}: Statistik weicht ab`);
-  ok(a.game.viewers === b.game.viewers && a.game.t === b.game.t && a.game.player.s === b.game.player.s, `${what}: Zuschauer, Zeit oder Strecke weichen ab`);
-  ok(same(a.game.jobs, b.game.jobs), `${what}: Die Jobs weichen ab`);
-  ok(same(a.zones, b.zones), `${what}: Die Blitzer stehen woanders`);
-}
+// --- Derselbe Stream mit und ohne Radarwarner: Blitze, Fotos, Bußgeld, Blitzer-Statistik ---------------------------------
+for (const [a, b, what] of [[fastPlain, fastRadar, '150'], [slowPlain, slowRadar, '110'], [twoPlain, twoRadar, 'zwei Blitzer']]) gleich(a, b, what);
 // Der Job „An einem Blitzer vorbei, ohne geblitzt zu werden“ zählt wie immer (stat blitzerClean)
 ok(slowPlain.game.stats.blitzerClean === 1 && slowRadar.game.stats.blitzerClean === 1 && fastRadar.game.stats.blitzerClean === 0, 'Der Blitzer-Job zählt anders');
 
@@ -535,4 +556,4 @@ if (fails) {
   console.error(`radar-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);
 }
-console.log(`radar-test: ok (${checks} Prüfungen: ohne Radarwarner keine Vorwarnung, mit ihm eine je Blitzer; Blitz, Bußgeld, Foto und Kasse wie immer${beepInfo})`);
+console.log(`radar-test: ok (${checks} Prüfungen: ohne Radarwarner keine Vorwarnung, mit ihm eine je Blitzer; Blitz, Bußgeld und Foto wie immer, der Radarwarner bucht nichts${beepInfo})`);

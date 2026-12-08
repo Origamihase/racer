@@ -114,7 +114,15 @@ function journey(driver, minutes, seed, hook = null) {
   const lim = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, slack: 0, closing: 0 };
   p.lawful = true; // ein braver Fahrer: auch sein Pedal hält die Tempolimits (Player.lawful)
   const sloppy = new WeakMap();
-  const run = { rounds: [[]], bids: 0, booked: 0, bidSum: 0, earned: 0, bills: [], zSum: 0, zN: 0, viewSum: 0, viewers: [] };
+  const run = { rounds: [[]], bids: 0, booked: 0, bidSum: 0, earned: 0, bills: [], zSum: 0, zN: 0, viewSum: 0, raids: [], live: 0 };
+  // (der Sprung des Raids im selben Bild gemessen: Die Zahl je Sekunde verfehlt ihn, wenn gleich danach ein Funkloch
+  // beginnt; dazu die Zeit ohne Funkloch bis dahin, denn nur dann laufen die Uhren der Leute – CI-Prüfung vom 08.12.2026)
+  const raid = game.raid.bind(game);
+  game.raid = () => {
+    const v0 = game.viewers;
+    raid();
+    run.raids.push({ t: game.t, live: run.live, jump: game.viewers - v0 });
+  };
   const payBill = game.payBill.bind(game);
   game.payBill = (b) => {
     if (hook && hook.bill) hook.bill(game, b);
@@ -163,6 +171,7 @@ function journey(driver, minutes, seed, hook = null) {
     if (game.tv && driver.skip) ctl.throttle = game.t - game.tv.t0 < 0.9 ? 0 : 1;
     game.offAutobahn = sec.kind !== 'ab';
     const tvBefore = game.tv;
+    if (game.funkloch <= 0) run.live += DT;
     game.update(DT, ctl, camera);
     p.battery = 100;
     if (hook && hook.frame) hook.frame(game);
@@ -170,7 +179,6 @@ function journey(driver, minutes, seed, hook = null) {
     run.zSum += game.zufrieden.value;
     run.zN++;
     run.viewSum += game.viewers;
-    if (i % 30 === 0) run.viewers.push(game.viewers);
     const evs = trip.update(p.s, p.x);
     for (const e of evs) game.onTrip(e);
     const rest = arrival.update(trip, evs, p.speed);
@@ -482,11 +490,11 @@ console.log('Die Leute des Streams (Reise):');
     n.minutes += min(r);
     const raids = by(r, (m) => m.name === 'Nora' && m.text.startsWith('Raid! ' + CREW.knolli));
     n.raid += raids.length;
-    ok(raids.length === 1 && raids[0].t >= CREW.raid.first[0] * 60 && raids[0].t <= CREW.raid.first[1] * 60 + 10, `${where}: ${raids.length} Raids, der erste nach ${raids.length ? fmt(raids[0].t / 60, 1) : '–'} min`);
+    // (der erste nach CREW.raid.first Minuten Stream ohne Funkloch: Im Funkloch stehen die Uhren der Leute)
+    const live = r.raids[0]?.live ?? -1;
+    ok(raids.length === 1 && live >= CREW.raid.first[0] * 60 - 1 && live <= CREW.raid.first[1] * 60 + 1, `${where}: ${raids.length} Raids, der erste nach ${raids.length ? fmt(raids[0].t / 60, 1) : '–'} min (${fmt(live / 60, 1)} min ohne Funkloch)`);
     for (const x of raids) {
-      const k = Math.round(x.t);
-      // (die Zahl gleich nach dem Raid: Beginnt kurz danach ein Funkloch, fällt sie in der Sekunde darauf schon wieder)
-      const jump = Math.max(r.viewers[k], r.viewers[k + 1]) - r.viewers[k - 1];
+      const jump = r.raids.find((y) => Math.abs(y.t - x.t) < 0.01)?.jump ?? 0;
       const people = Number(x.text.match(/mit ([\d.]+) Leuten/)[1].replace('.', ''));
       const hello = by(r, (m) => m.name === CREW.knolli && m.t > x.t && m.t < x.t + 3 && CREW_LINES.knolliHallo.includes(m.text)).length;
       const raiders = by(r, (m) => m.t > x.t && m.t < x.t + 8 && CREW_LINES.raider.includes(m.text)).length;

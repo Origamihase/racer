@@ -28,9 +28,8 @@
 //    liegt auf dem Brunnenplatz. (Halt erst am Brunnen, dann an der Säule: stopp-test; Laden mit L dort: laden2-test.)
 
 // Der Wochentag steht fest (ein Donnerstag, wie journey-test einen Mittwoch festhält): Das Stichwort „donnerstag“ der
-// Sprachdurchsagen (game/parts/ereignisse.js) fragt die echte Uhr, an anderen Tagen zögen die Streams anders – und die
-// Keime unten, die an einem Blitzer auf der Landstraße vorbeiführen, gelten für einen festen Lauf, nicht für den
-// Kalender (am Freitag, 27.11.2026 fand keiner einen).
+// Sprachdurchsagen (game/parts/ereignisse.js) fragt die echte Uhr, an anderen Tagen zögen die Streams anders (am
+// Freitag, 27.11.2026 fand die damalige Keimsuche keinen Blitzer auf der Landstraße).
 Date.prototype.getDay = () => 4;
 import { Group } from 'three';
 import { Trip, PROFILES } from '../src/game/trip.js';
@@ -47,7 +46,7 @@ import { squareOf } from '../src/world/xxl/plan.js';
 import { places } from '../src/map/graph.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
 import { mulberry32, makeStream, DRIVERS } from './stream-sim.mjs';
-import { drawStart, upcomingStart, useStart, chooseStart, startKey, startNode, startPlace } from '../src/game/starts.js';
+import { drawStart, upcomingStart, useStart, chooseStart, startKey, startNode, startPlace, startList } from '../src/game/starts.js';
 // die zwölf Startorte bis zum 07.12.2026 (seitdem kann jeder Ort einer sein; alle prüft tools/startorte-test.mjs)
 const ALTE = ['Erlensee', 'Gelnhausen', 'Bad Vilbel', 'Idstein', 'Bad Orb', 'Langen', 'Friedrichsdorf', 'Bensheim', 'Schlüchtern', 'Bingen am Rhein', 'Wetzlar', 'Pfungstadt'];
 import { ROLL_T, rollPose } from '../src/world/xxl/charge.js';
@@ -331,26 +330,33 @@ console.log('3. Blitzer im Ort und auf der Landstraße:');
 
   // im Spiel: zu schnell und langsam genug, mit und ohne Radarwarner (stream-sim; der brave Fahrer fährt das Tempo, das
   // ihm sein Begrenzer gibt – hier 20 km/h über dem Limit oder genau das Limit)
+  const blitzerStart = new Map();
   for (const [radar, over, kind] of [[false, true, 'stadt'], [false, false, 'stadt'], [true, true, 'stadt'], [false, true, 'land'], [true, false, 'land']]) {
-    // (der Stream mit dem ersten Keim, der in einer halben Stunde an einem Blitzer dieser Art vorbeikommt – Blitzer auf
-    // der Landstraße sind ab Erlensee selten, und jede Änderung am Ablauf eines Streams mischt die Keime neu: darum
-    // hinter den bewährten Keimen weitere der Reihe nach)
+    // (gebaut statt gesucht: ein Stream aus einem Startort, dessen Weg hinaus an einem Blitzer dieser Art vorbeiführt.
+    // Der Weg aus dem Startort liegt fest, bevor das erste Gebot kommt (navi.js OPENING), also unabhängig vom Zufall.
+    // Bis 08.12.2026 suchte der Prüfstand unter bis zu 156 Keimen je eine halbe Stunde Stream ab Erlensee, und jede
+    // fremde Änderung am Ablauf eines Streams mischte die Keime neu – CI-Prüfung vom 08.12.2026)
     let S = null;
     let cam = null;
-    for (const seed of [5, 2, 3, 7, 11, 13, ...Array.from({ length: 150 }, (_, i) => 14 + i)]) {
-      S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, upgrades: radar ? { radar: 1 } : {} });
-      for (let i = 0; i < 30 * 60 && !cam && !S.game.over; i++) {
+    const ids = blitzerStart.has(kind) ? [blitzerStart.get(kind)] : startList();
+    for (const id of ids) {
+      S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true, start: startNode(id), place: startPlace(id), upgrades: radar ? { radar: 1 } : {} });
+      for (let i = 0; i < 90 && !cam && !S.game.over; i++) {
         S.step(1);
         // (der nächste Blitzer überhaupt: davor steht kein anderer, der den Wagen schon blitzt)
         const next = camerasAlong(S.trip.cur.sections, S.p.s - 50, S.p.s + 3000)[0];
         cam = next && next.kind === kind && next.s >= S.p.s + 400 ? next : null;
+        if (next && !cam) break;
       }
-      if (cam) break;
+      if (cam) {
+        blitzerStart.set(kind, id);
+        break;
+      }
     }
     const g = S.game;
     const p = g.player;
     const what = `${kind === 'stadt' ? 'Ort' : 'Landstraße'}, ${radar ? 'mit' : 'ohne'} Radarwarner, ${over ? 'zu schnell' : 'langsam genug'}`;
-    ok(!!cam, `${what}: kein Blitzer am Weg`);
+    ok(!!cam, `${what}: kein Startort, dessen Weg hinaus an einem Blitzer vorbeiführt${blitzerStart.has(kind) ? ' (wie im Fall davor)' : ''}`);
     if (!cam) continue;
     const set = p.setLimits.bind(p);
     p.setLimits = (L) => {
