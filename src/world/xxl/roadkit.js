@@ -933,7 +933,9 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
         const i1 = fieldBuf.vert(x1, GROUND_Y_FIELD, z, 0, 1, 0, u1, v1);
         fieldBuf.color(tone.r, tone.g, tone.b);
         fieldBuf.color(tone.r, tone.g, tone.b);
-        if (last >= 0) fieldBuf.quad(last, last + 1, i1, i0);
+        // Vorderseite nach oben: links der Straße laufen x0 → x1 nach außen, also andersherum (sonst lag der Acker
+        // mit der Rückseite oben, DoubleSide kehrte die Normale nach unten, und er blieb ohne Sonne fast schwarz)
+        if (last >= 0) upQuad(fieldBuf, last, last + 1, i1, i0);
         last = i0;
         if (s >= b) break;
       }
