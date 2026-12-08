@@ -1,0 +1,1295 @@
+# Befunde Twitch Paket 03
+
+Quelle: Whisper-Transkripte (automatisch, Hörfehler möglich). Clips von skylinetvlive (Creator SkylineTVlive), Uploader = Clipper laut info-Datei.
+
+## Emily Furz bekommt ihre eigene Medizin ab (twc-TiredPiercingFungusUnSane-mp8ivPBSjUNUwYem, 2023-08-27, clip, TRY_AND_ERR0R)
+Link: https://clips.twitch.tv/TiredPiercingFungusUnSane-mp8ivPBSjUNUwYem
+Kurzinhalt: Gamescom 2023: Gespräch mit Emily („Emily Furz“) über Toilettenpannen, einlagiges Klopapier, Sanifair für 20 Cent und Po-Duschen.
+- [Person] Emily (Streamerin, „Emily Furz“ laut Titel); Phoebe (00:50).
+- [Gag] 00:26 – „Bei welchem Sanifair für 20 Cent muss man dann landen, damit man das erwischt?“ – einlagiges Klopapier.
+- [Fakt] Raststätten-Toiletten (Sanifair, 20 Cent) als Gesprächsthema.
+- [Idee] Raststätten-Rubrik: Klopapier-Lagen-Test.
+
+## Adam freestyle (twc-ViscousPowerfulFalconKippa-4KmNo0PXKDq1GbqL, 2023-08-27, clip, KIESKAUER)
+Link: https://clips.twitch.tv/ViscousPowerfulFalconKippa-4KmNo0PXKDq1GbqL
+Kurzinhalt: Gamescom 2023: „Adam freestyle“ über eine enttäuschende Goodie-Tüte (Sachen für 3 Euro, ein Shirt mit Hund statt Kuh, zwei billige Bänder).
+- [Gag] 00:00 – Freestyle: „Ich dachte, die Tüte sei voll … aber stattdessen Sachen für 3 Euro.“ (eigener Text von Adam)
+- [Gag] 00:21 – „Und da drauf keine Kuh, sondern Hund, ja.“
+- [Gag] 00:37 – „Ey, ich bin noch gar nicht arm.“ (Wortspiel Arm/arm)
+
+## Adam landet butterweich (twc-FantasticBetterGaragePanicBasket-b3mHC0uug5V3y9x0, 2023-09-09, clip, Mondschwinge)
+Link: https://clips.twitch.tv/FantasticBetterGaragePanicBasket-b3mHC0uug5V3y9x0
+Kurzinhalt: Heißluftballon-Landung (Sept. 2023): Adam zählt die Zentimeter runter, Ballon hebt nochmal ab, „butterweiche Landung“.
+- [Gag] 00:14 – „Und noch 50 cm. 40 cm. 30 cm …“
+- [Gag] 00:34 – „Das ist mal eine butterweiche Landung.“ – dann „Ich dachte, wir waren schon auf dem Boden.“
+- [Person] 00:07 – Nico.
+- [Idee] Landungs-Countdown-Durchsage in Zentimetern.
+
+## Ist total ruhig (Ballonfahrt) (twc-GorgeousTangentialLettucePMSTwin-c8bJx5J2azQZIUHa, 2023-09-09, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/GorgeousTangentialLettucePMSTwin-c8bJx5J2azQZIUHa
+Kurzinhalt: Ballonfahrt – „ist total ruhig“; kein gesprochener Text.
+- [Fakt] kein verwertbarer Inhalt (Stille im Ballon).
+
+## Der Tankwart ist gelandet (twc-KitschyDaintyWaspDancingBaby-jYzvfIvAw1iIUy0n, 2023-09-09, clip, minecarb)
+Link: https://clips.twitch.tv/KitschyDaintyWaspDancingBaby-jYzvfIvAw1iIUy0n
+Kurzinhalt: Ballonfahrt: „Die Figur, der Tankwart“; Adam kommt in „Chiller-Flair“.
+- [Gag] 00:00 – „Die Figur, der Tankwart.“ (Titel: „Der Tankwart ist gelandet“, Bezug unsicher)
+- [Fakt] 00:11 – „Chat, geil, dass ihr dabei seid, dass ihr sowas auch feiert.“
+
+## autobahn observation (twc-LittleKindDootCeilingCat-VgzVMhWAaLO_AHfv, 2023-09-09, clip, 001110100010110100101001)
+Link: https://clips.twitch.tv/LittleKindDootCeilingCat-VgzVMhWAaLO_AHfv
+Kurzinhalt: Adam zoomt aus dem Ballon auf die Autobahn und spielt einen US-Verfolgungsjagd-Sender: „Welcome to Chase Network“.
+- [Gag] 00:04 – „Welcome to Chase Network … the first operator working in Germany.“
+- [Gag] 00:23 – „Welcher Stream hat den krassesten Zoom?“
+- [Idee] Ballon-Kamera mit „Chase Network“-Durchsage über der Autobahn.
+
+## Adam hebt ab - Heißluftballon 20230909 (twc-PiliableStrangeClipsmomKeyboardCat-pPKuFDUzx5ofzkly, 2023-09-09, clip, MastDarmMartin)
+Link: https://clips.twitch.tv/PiliableStrangeClipsmomKeyboardCat-pPKuFDUzx5ofzkly
+Kurzinhalt: Ballon hebt ab (Sept. 2023); eine Durchsage (TTS) bedankt sich für „die vielen tollen Streams“ (Witz über das Risiko); toller Ausblick auf die vielen Ballons.
+- [Fakt] 00:00 – TTS-Durchsage: „… bedanken … Wir werden dich in guter Erinnerung behalten.“ (damals Scherz; heute [kein Gag])
+- [Person] 00:26 – Daniel (Ballonfahrer).
+- [Gag] 00:32 – „Was für ein geiler Ausblick auf die ganzen Balloons.“
+
+## Biertaufe (twc-SilkyAverageFungusNomNom-wHwSNSXl9YdUEqMF, 2023-09-09, clip, blacklionn_)
+Link: https://clips.twitch.tv/SilkyAverageFungusNomNom-wHwSNSXl9YdUEqMF
+Kurzinhalt: Ballonfahrer-Taufe nach der Landung: Adam wird mit Bier übergossen und erhält einen Adelstitel („Baron von Bad Sassendorf mit toller Sicht auf die Soester Börde“).
+- [Ort] Bad Sassendorf, Soester Börde.
+- [Gag] 00:16 – „Alter, ihr gießt mich mit Bier.“ / 00:14 „Ich kam doch in friedlicher Mission.“
+- [Fakt] 00:27 – Ballonfahrertitel „Baron … von Bad Sassendorf“ (Hörfehler möglich).
+- [Fakt] 00:37 – „Der junge Frankfurter“ = Adam.
+- [Idee] Ballontaufe mit Adelstitel als Achievement.
+
+## adam hat überall internet, das kann doch nicht sein (ballonfahrt) (twc-StupidFrailHamburgerDBstyle-_Zgdy0h7nj1TO_Cq, 2023-09-09, clip, eisenmann076)
+Link: https://clips.twitch.tv/StupidFrailHamburgerDBstyle-_Zgdy0h7nj1TO_Cq
+Kurzinhalt: Im Ballon hat Adam Internet – ein Zuschauer findet, das kann nicht sein; Witz über Ballonflug im Tornadogebiet.
+- [Gag] 00:04 – „Kann auch nicht sein, dass Skyline der einzige Mensch ist, der überall Internet bekommt.“
+- [Gag] 00:20 – „Was haltet ihr eigentlich von einem Heißluftballonflug in einem Tornadogebiet?“
+
+## Adams neues tattoo (twc-HandsomeApatheticGalagoKlappa-2_7Tn-BFNvPIG6Y3, 2023-09-10, clip, KIESKAUER)
+Link: https://clips.twitch.tv/HandsomeApatheticGalagoKlappa-2_7Tn-BFNvPIG6Y3
+Kurzinhalt: Adams neues Tattoo wird gezeigt; „Der Tattoo-Mann hat auch schon den Stream gefunden.“
+- [Fakt] Adam bekommt ein neues Tattoo (Sept. 2023; Motiv nicht genannt).
+
+## Marc überrascht Adam (twc-InnocentSmallLouseHeyGuys-XEGnaUe3ZAc4noEY, 2023-09-10, clip, KIESKAUER)
+Link: https://clips.twitch.tv/InnocentSmallLouseHeyGuys-XEGnaUe3ZAc4noEY
+Kurzinhalt: Marc überrascht Adam; Adam dachte erst an einen Stalker.
+- [Person] Marc (laut Titel), „Steve“ (00:17, unsicher).
+- [Gag] 00:21 – „Wie sehr seid ihr durchgeschwitzt? Von der Skala von 1 bis 2?“
+
+## Party in der Stadt (twc-SmallTawdryBananaDancingBaby-Qg9V-i9vS3qtz62C, 2023-09-16, clip, Delta33st)
+Link: https://clips.twitch.tv/SmallTawdryBananaDancingBaby-Qg9V-i9vS3qtz62C
+Kurzinhalt: Dreharbeiten: Adam muss stehen und „Party in der Stadt!“ rufen.
+- [Gag] 00:09 – „Der Text ist: Party in der Stadt!“
+- [Idee] Durchsage „Party in der Stadt!“ beim Einfahren in eine Stadt.
+
+## Ronny riecht an Adams Füßen @Equal Games 23 (twc-TenderPoisedTruffleSpicyBoy-mpxK2u4AWvG4gHHP, 2023-09-20, clip, CoreDeee)
+Link: https://clips.twitch.tv/TenderPoisedTruffleSpicyBoy-mpxK2u4AWvG4gHHP
+Kurzinhalt: Equal Games 2023: Ronny riecht an Adams Wandersocken („ich bin ja real“); der Kameramann hat die gleiche Marke.
+- [Person] Ronny.
+- [Gag] 00:06 – „Naja, ich bin ja real.“ – Wandersocken trotz Bühnenauftritt.
+- [Gag] 00:10 – „Der Kameramann hat die gleiche Marke wie ich!“
+
+## Adam Interview (twc-DeterminedRespectfulSpindleTinyFace-OZ29Yuz1s5sfS7vS, 2023-09-26, clip, KIESKAUER)
+Link: https://clips.twitch.tv/DeterminedRespectfulSpindleTinyFace-OZ29Yuz1s5sfS7vS
+Kurzinhalt: Adam wird im Stil eines Passantengesprächs zu seinen Schuhen interviewt: Tipp, immer zwei gleich große Schuhe zu kaufen.
+- [Gag] 00:14 – „Guckt immer, dass ihr zwei gleiche Schuhe kauft – ich habe schon mal Größe 40 und Größe 43 gekauft.“
+- [Fakt] 00:06 – Schuhe aus einem kleinen Laden „in der Nähe von Frankfurt“.
+
+## Adam klaut das Internet (twc-BlatantObedientDonkeyNinjaGrumpy-HAqeeVN_GYZryRME, 2023-09-27, clip, willi063)
+Link: https://clips.twitch.tv/BlatantObedientDonkeyNinjaGrumpy-HAqeeVN_GYZryRME
+Kurzinhalt: Adam „klaut“ Emily das Internet: Je näher er kam, desto schlechter wurde ihr Netz.
+- [Person] Emily.
+- [Gag] 00:06 – „Immer wenn ich näher gekommen bin, wurde mein Internet schlechter. Und dann hat mein Chat gesagt: Adam ist in deiner Nähe.“
+- [Idee] Mechanik: Adams Antennen saugen Netz anderer Streamer ab.
+
+## haha schuh (twc-BetterPreciousLobsterMau5-_k0CDbrSVilB1Dou, 2023-09-30, clip, dsc200)
+Link: https://clips.twitch.tv/BetterPreciousLobsterMau5-_k0CDbrSVilB1Dou
+Kurzinhalt: Stein im Schuh; Begleiter drängt zum Weitergehen.
+- [Gag] 00:14 – „Wenn ich den ganzen Abend mit dem Stein da drin rumlaufen muss …“
+
+## Kettensäge geht nicht (twc-BoxyPricklyDurianDogFace-6K7R1tShIf4zYZ6d, 2023-09-30, clip, KIESKAUER)
+Link: https://clips.twitch.tv/BoxyPricklyDurianDogFace-6K7R1tShIf4zYZ6d
+Kurzinhalt: Laut Titel „Kettensäge geht nicht“; kein Text im Transkript.
+- [Fakt] kein verwertbarer Inhalt.
+
+## Traumatica Horror Inferno (twc-InterestingFrigidGuanacoPogChamp-rmGzU9UMGg7no8AB, 2023-09-30, clip, ghalii)
+Link: https://clips.twitch.tv/InterestingFrigidGuanacoPogChamp-rmGzU9UMGg7no8AB
+Kurzinhalt: Horror-Event „Traumatica“ (Europa-Park, laut Titel); nur Bruchstücke.
+- [Ort] Traumatica Horror Inferno (laut Titel).
+
+## Im Eis (twc-SourBraveMeatloafNerfBlueBlaster-ltqOa9ME-sGl3YCu, 2023-10-12, clip, NilsCLXI)
+Link: https://clips.twitch.tv/SourBraveMeatloafNerfBlueBlaster-ltqOa9ME-sGl3YCu
+Kurzinhalt: Adam streamt live „im Eis“ (Gletscher/Eishöhle, Okt. 2023) – widerspricht „jeglichen physikalischen Grundsätzen“.
+- [Gag] 00:21 – „Dass wir jetzt hier live streamen, widerspricht jeglichen physikalischen Grundsätzen.“
+- [Mechanik] 00:28 – „Wir müssen Puffer nutzen.“ – Stream-Puffer bei schlechtem Empfang.
+- [Ort] „im Eis“ (Eishöhle/Gletscher, unsicher).
+
+## Mikro verloren (twc-TenderObservantBearBIRB-lUpdlpvgg6m5YqBk, 2023-10-12, clip, KIESKAUER)
+Link: https://clips.twitch.tv/TenderObservantBearBIRB-lUpdlpvgg6m5YqBk
+Kurzinhalt: Im Schnee/Eis: Adam findet die Tür nicht, verliert sein Mikro, ohne es zu merken.
+- [Gag] 00:21 – „Ich hab das Mikro verloren, ich hab's noch nicht mal gemerkt.“
+
+## Olivia hat Silber (twc-WimpyFairDragonfruitTwitchRaid-7GLqi2J7pdHsaYfY, 2023-10-12, clip, richtigebude)
+Link: https://clips.twitch.tv/WimpyFairDragonfruitTwitchRaid-7GLqi2J7pdHsaYfY
+Kurzinhalt: „Olivia/Oliver kriegt das Silberne.“ (Medaille/Preis, 9 s).
+- [Fakt] kaum verwertbarer Inhalt.
+
+## Stegi (twc-ClumsyBrainyWorm4Head-YePtOL_somw15t8s, 2023-10-13, clip, S4MstagNachmittag)
+Link: https://clips.twitch.tv/ClumsyBrainyWorm4Head-YePtOL_somw15t8s
+Kurzinhalt: Gespräch mit Stegi über Streamen ohne Facecam; Adam: „Stegi, spätestens 2024 mit Facecam.“
+- [Person] Stegi.
+- [Gag] 00:10 – „Deswegen sage ich jetzt schon: Stegi, spätestens 2024 mit Facecam.“
+
+## Adam voll im Spiel (twc-FlaccidDrabStinkbugOhMyDog-5bxrTYBX3vKSHMUS, 2023-10-14, clip, NilsCLXI)
+Link: https://clips.twitch.tv/FlaccidDrabStinkbugOhMyDog-5bxrTYBX3vKSHMUS
+Kurzinhalt: Adam spielt ein Kipp-Geschicklichkeitsspiel (Holzlabyrinth) – merkt am Ende, dass er gar nicht spielt.
+- [Gag] 00:46 – „Ah, ich spiele nicht, das erklärt es. Dankeschön.“
+
+## Achievement Guide Zieh eine Karte Sim (twc-TriumphantInterestingDaikonVoteNay-Aq4P6aPQhkiFleF8, 2023-10-15, clip, knutowskie)
+Link: https://clips.twitch.tv/TriumphantInterestingDaikonVoteNay-Aq4P6aPQhkiFleF8
+Kurzinhalt: Spiel „Zieh eine Karte Sim“: Mit Hilfe des Entwicklers findet Adam einen versteckten Pixel/eine Fläche – erstes Achievement seines Lebens.
+- [Fakt] 00:25 – „Das erste Spiel, bei dem ich die Errungenschaft schaffe, durch den Support des Spielentwicklers.“
+- [Mechanik] „Zieh eine Karte“ (Spiel/Stream-Format, vgl. Paket 02 Clip 209 „der zieht einfach die Karte“).
+- [Gag] 00:42 – „Da musste der Entwickler extra vorbeikommen.“
+
+## Freefalltower (twc-StrongIntelligentSheepTF2John--cT5J0-ygfExlG-P, 2023-10-22, clip, pfadawan)
+Link: https://clips.twitch.tv/StrongIntelligentSheepTF2John--cT5J0-ygfExlG-P
+Kurzinhalt: Freefall-Tower (Okt. 2023): Adam flucht beim Hochfahren, jubelt dann.
+- [Gag] 00:03 – „Ich muss vor allen Dingen lockerlassen …“
+- [Gag] 00:17 – „Jawoll! Yes!“
+
+## FreefallTVlive (twc-TubularFastSnakeHassanChop-f3zufLaWMPwCJlJJ, 2023-10-22, clip, DaTyyyp)
+Link: https://clips.twitch.tv/TubularFastSnakeHassanChop-f3zufLaWMPwCJlJJ
+Kurzinhalt: Gleiche Freefall-Fahrt, andere Clip-Version.
+- [Gag] 00:09 – „Oh, das geht gut!“ – „Jawoll!“
+
+## Lola attackiert Adam (twc-CourageousOilyButterShazBotstix-PAaVP7PpPAjGEq-3, 2023-10-24, clip, ghalii)
+Link: https://clips.twitch.tv/CourageousOilyButterShazBotstix-PAaVP7PpPAjGEq-3
+Kurzinhalt: Lola überrascht/attackiert Adam (Spaß).
+- [Person] Lola.
+- [Gag] 00:07 – „Überraschung!“ – „Oh mein Gott, das kam überraschend.“
+
+## Wer hat gefragt? (twc-AlertToughEelTheTarFu-Uly3N4DSjX1hjzEg, 2023-10-25, clip, KIESKAUER)
+Link: https://clips.twitch.tv/AlertToughEelTheTarFu-Uly3N4DSjX1hjzEg
+Kurzinhalt: Adam erzählt vom Flight Simulator: Controller vibriert, wenn er über die Mittellichter fährt.
+- [Fakt] 00:00 – „Ich habe gestern Microsoft Flight Simulator gespielt.“
+- [Gag] 00:08 – „Da habe ich aber auch immer so ein bisschen die Mittellichter mitgenommen.“
+
+## takeoff (twc-BlatantBreakableCrocodileSSSsss-7GBBoZDDiZUcinhI, 2023-10-25, clip, KIESKAUER)
+Link: https://clips.twitch.tv/BlatantBreakableCrocodileSSSsss-7GBBoZDDiZUcinhI
+Kurzinhalt: Adam fährt (im Auto) einem abhebenden Flugzeug hinterher, Gischt wie ein Sturm.
+- [Gag] 00:10 – „Oh, holy macaroni.“
+- [Gag] 00:26 – „Krank, und das live. Wir fahren einfach einem abhebenden Flieger hinterher.“
+- [Idee] Flughafen-Event: Startbahn-Gischt.
+
+## max Kruse (twc-LaconicTangentialCobblerTBCheesePull-YEqbhTqkjVYZTlwH, 2023-10-26, clip, KIESKAUER)
+Link: https://clips.twitch.tv/LaconicTangentialCobblerTBCheesePull-YEqbhTqkjVYZTlwH
+Kurzinhalt: Adam ruft eine Nummer an und landet bei Max Kruse – „verwählt“.
+- [Person] Max Kruse (Fußballer).
+- [Gag] 00:12 – „Oh, Max Kruse, sorry, falsch. Ich hab mich verwählt.“
+
+## Wir waren schon überall (twc-RefinedSarcasticTortoiseLitFam-Wk27AeHBajYg0XsA, 2023-10-26, clip, NilsCLXI)
+Link: https://clips.twitch.tv/RefinedSarcasticTortoiseLitFam-Wk27AeHBajYg0XsA
+Kurzinhalt: Mit Max (Kruse) und Jens: Adam rappt/reimt „Wir waren schon überall“ – „Nur Spanien, Tschechien und Kanada.“
+- [Person] Max, Jens.
+- [Fakt] 00:08 – Mit Jens war Adam in Spanien, Tschechien und Kanada.
+- [Gag] 00:14 – „Ja, aber ich meine überall im übertragenen Sinne.“ – „Das hat nicht in die Zeile gepasst.“
+
+## Max mag kein Alge (twc-RoundSilkyCheetahSeemsGood-3L1iy3fvVEnKSI2X, 2023-10-26, clip, Delta33st)
+Link: https://clips.twitch.tv/RoundSilkyCheetahSeemsGood-3L1iy3fvVEnKSI2X
+Kurzinhalt: Max probiert ein Algen-Getränk, spuckt es aus, sagt aber „Schmeckt gut“; Adam trinkt nicht viel Alkohol.
+- [Gag] 00:10 – „Du hast doch gerade ausgespuckt.“ – „Schmeckt gut.“
+- [Fakt] 00:22 – Adam: „Ich trinke ja auch nicht so viel Alkohol.“
+
+## Handcreme zum verkaufen (twc-BenevolentSuccessfulMooseFreakinStinkin-9wlEg-r0HcgAFFXA, 2023-11-12, clip, KIESKAUER)
+Link: https://clips.twitch.tv/BenevolentSuccessfulMooseFreakinStinkin-9wlEg-r0HcgAFFXA
+Kurzinhalt: Adam will Handcreme kaufen, die nicht zum Verkauf steht – „ich brauche eine ganze Packung“.
+- [Gag] 00:25 – „Ich dachte, ihr verkauft komplett, weil ich brauche eine ganze Packung.“
+
+## TAMPA BAY (twc-CovertFilthyVultureDatSheffy-Plkhq593Jp9rupA0, 2023-11-12, clip, KIESKAUER)
+Link: https://clips.twitch.tv/CovertFilthyVultureDatSheffy-Plkhq593Jp9rupA0
+Kurzinhalt: Tampa (Nov. 2023): Adam ruft mit der Menge „Tampa! Bay!“, entschuldigt sich bei den Anwohnern.
+- [Ort] Tampa Bay (USA), NFL-Spiel (Buccaneers, unsicher).
+- [Gag] 00:08 – „I'm sorry to all the people living here.“
+- [Fakt] 00:13 – „Du bist jetzt eingefleischter Bucs-Fan.“
+
+## Adam schiebt Frau Avatar (twc-CrypticHeadstrongNewtBrainSlug-1ipDby4F5PAMXDmN, 2023-12-02, clip, SkylineTVlive)
+Link: https://clips.twitch.tv/CrypticHeadstrongNewtBrainSlug-1ipDby4F5PAMXDmN
+Kurzinhalt: Adam schiebt „Frau Avatar“ in einem Karton – „Transportmöglichkeit der Zukunft“; sie fragt, ob sie im Fernsehen „Scheiße“ sagen darf.
+- [Gag] 00:18 – „Du musst ein Mikrofon halten und beschreiben, ob das eine Transportmöglichkeit der Zukunft ist.“
+- [Gag] 00:28 – „Ich würde 10 aus 10 das empfehlen.“
+- [Gag] 00:39 – „Darf ich Scheiße auf dem Fernseher sagen?“
+- [Idee] Karton-Fahrzeug als Easter-Egg-Transportmittel.
+
+## Leise rieselt der Schnee - Core Edition (twc-MoldyPoliteCaterpillarTheTarFu-s9brWpl_ylgzcyOp, 2023-12-16, clip, Wetterchen)
+Link: https://clips.twitch.tv/MoldyPoliteCaterpillarTheTarFu-s9brWpl_ylgzcyOp
+Kurzinhalt: „Leise rieselt der Schnee – Core Edition“: Adam singt den Clean-Part, ein anderer growlt (Dez. 2023).
+- [Gag] 00:22 – „Wie geht's denn dann weiter?“ – „Ja, das weiß ich nicht.“ (keiner kennt den Text)
+- [Fakt] Weihnachtslied in Metalcore-Version (kein Text zitiert).
+
+## Adams Friend Peter Giesel (twc-CovertAlertPresidentPanicVis-Pqc2An750_vtbV-U, 2023-12-31, clip, KIESKAUER)
+Link: https://clips.twitch.tv/CovertAlertPresidentPanicVis-Pqc2An750_vtbV-U
+Kurzinhalt: Silvester 2023 (USA, unsicher): Adam spricht von „meinem Freund Peter Giesel“ und einem schönen Blick.
+- [Person] Peter Giesel (Adam nennt ihn „meinen Freund“).
+- [Gag] 00:11 – „Ich habe nur meinen Freund Peter Giesel …“ (Insider, Kontext unsicher)
+
+## Rezo (twc-BrightGiantOctopusWholeWheat-XRXaeFEuXzzwrbaH, 2024-01-13, clip, KIESKAUER)
+Link: https://clips.twitch.tv/BrightGiantOctopusWholeWheat-XRXaeFEuXzzwrbaH
+Kurzinhalt: KI-Durchsage im Rezo-Stil: „In diesem Video zeige ich auf, was sich Adam durch seine Programmierung zu Schulden kommen ließ. Ich habe für alles Quellen.“
+- [Mechanik] 00:05 – KI-Stimme/Durchsage im Stil von Rezo.
+- [Gag] 00:10 – „Ich habe für alles Quellen.“
+- [Gag] 00:17 – „Im Moor der Verwirrung führt oft der Weg in die Irre.“
+- [Idee] Rätsel-Hinweis-Durchsage in Influencer-Stimme.
+
+## Big Brother Stimme (twc-RepleteHardBorkItsBoshyTime-VWkBkzhtRsaD4XoB, 2024-01-13, clip, KIESKAUER)
+Link: https://clips.twitch.tv/RepleteHardBorkItsBoshyTime-VWkBkzhtRsaD4XoB
+Kurzinhalt: Spiel-Stream mit „Big Brother“-Stimme: „Adam, verlasse diese Straße. Sie gehört nicht zum Spiel.“
+- [Mechanik] 00:07 – Spielleiter-Stimme ruft Adam zurück auf den erlaubten Weg.
+- [Idee] Durchsage „Adam, verlasse diese Straße. Sie gehört nicht zum Spiel.“ bei Fahrt außerhalb der Route.
+
+## Alexa! (twc-DistinctVenomousMuleLitFam-mL_sWwDW-Z6xiw9b, 2024-01-20, clip, Regrito)
+Link: https://clips.twitch.tv/DistinctVenomousMuleLitFam-mL_sWwDW-Z6xiw9b
+Kurzinhalt: USA (Jan. 2024): Adam testet Alexa – Wecker mit drohendem Text, Alexa antwortet überfreundlich.
+- [Gag] 00:04 – Alexa soll Text vorlesen: „Just behave or I'm gonna get the manager and kick your ass out of here.“
+- [Gag] 00:27 – Alexa: „Your kindness really gives me a charge.“
+- [Mechanik] Alexa als TTS-Spielzeug im Stream.
+
+## Andreas und Alexa (twc-EmpathicTentativeGerbilDatBoi-lCobpQ-ICKYQ2BWE, 2024-01-20, clip, KIESKAUER)
+Link: https://clips.twitch.tv/EmpathicTentativeGerbilDatBoi-lCobpQ-ICKYQ2BWE
+Kurzinhalt: Andreas lässt Alexa „Bleach auf Amazon kaufen“ – Alexa schlägt Batterien vor; „hier ist Miami“.
+- [Person] Andreas.
+- [Ort] 00:24 – Miami.
+- [Gag] 00:20 – „Warum haben die das gemacht? Was erwarten die davon?“
+
+## Road Trip USA! Wurde ich gescammt von der Autovermietung? Durch die tropischen Inseln im Süden Floridas. (twc-ResourcefulAthleticClintmullinsShadyLulu-r0z4R-QfnHjVcBwO, 2024-01-23, clip, Phased93)
+Link: https://clips.twitch.tv/ResourcefulAthleticClintmullinsShadyLulu-r0z4R-QfnHjVcBwO
+Kurzinhalt: Road-Trip USA durch die Florida Keys (laut Titel); nur Musik.
+- [Ort] Florida Keys / „tropische Inseln im Süden Floridas“ (laut Titel); Mietwagen-Frage „gescammt von der Autovermietung?“.
+
+## Hallo Wilhelm :D (twc-BreakableInventiveCookieTheThing-TRlq3HZzxwBofsei, 2024-01-25, clip, DJSK8TER)
+Link: https://clips.twitch.tv/BreakableInventiveCookieTheThing-TRlq3HZzxwBofsei
+Kurzinhalt: Adam grüßt „Wilhelm“ – der spricht nur Amerikanisch.
+- [Gag] 00:08 – „Scheiße, der spricht ja nur amerikanisch.“
+- [Person] Wilhelm (Passant/Bekannter, unsicher).
+
+## totaler scam (twc-CogentCharmingChicken4Head-0CHbfkkkb8FOHbKW, 2024-01-25, clip, KIESKAUER)
+Link: https://clips.twitch.tv/CogentCharmingChicken4Head-0CHbfkkkb8FOHbKW
+Kurzinhalt: Spielhalle: „Das ist doch totaler Scam!“ – erinnert Adam an Japan, „wieder so schön laut“.
+- [Gag] 00:02 – „Das ist doch totaler Scam!“
+- [Fakt] 00:10 – Vergleich mit Japan: „Das ist wieder so schön laut.“
+
+## Weihnachtsbaumgurke (twc-BitterRespectfulBearBudStar-OIiPk0CunuMyrMdv, 2024-01-27, clip, IceDragonEU)
+Link: https://clips.twitch.tv/BitterRespectfulBearBudStar-OIiPk0CunuMyrMdv
+Kurzinhalt: Weihnachtsbaumgurke als „typisch deutsch“ (in USA-Ausstellung, unsicher); Adam ordnet sie eher der slawischen Tradition zu.
+- [Gag] 00:02 – „Familie besucht, üblicher Familienstreit. Gurken am Weihnachtsbaum.“
+- [Fakt] 00:14 – Adam: eher slawische Tradition.
+- [Idee] Weltobjekt „Weihnachtsbaumgurke“.
+
+## Adam der Zauberer (twc-AbstruseAnnoyingSlothPermaSmug-cM1yhaLTmXMH0G2Z, 2024-01-28, clip, Regrito)
+Link: https://clips.twitch.tv/AbstruseAnnoyingSlothPermaSmug-cM1yhaLTmXMH0G2Z
+Kurzinhalt: USA (Jan. 2024): Adam „zaubert“ an einer interaktiven Installation (Frosch aktiviert); danach Dank an Unterstützer.
+- [Gag] 00:17 – „Hab ich den Frosch aktiviert? Ich hab gezaubert. War ich das?“
+- [Mechanik] 00:38 – „Sorry, dass ich alles einzeln vorgelesen habe“ – Adam liest Spenden/Subs einzeln vor; Namen „Benjo“, „Easy Marie“ (unsicher).
+
+## Adam hat nicht geguckt (twc-AntsyLightLampOpieOP-WqH_q27ZjLccE80t, 2024-01-30, clip, manicpanic111)
+Link: https://clips.twitch.tv/AntsyLightLampOpieOP-WqH_q27ZjLccE80t
+Kurzinhalt: Adam muss „kurz eine Sprachnachricht machen“ und beteuert: „Ich schwöre, ich hab nicht geguckt.“
+- [Gag] 00:44 – „Ich schwöre, ich hab nicht geguckt.“
+
+## Timing on point (Hooters Orlando) (twc-EagerCalmPistachioAMPEnergy-w2ceHY07XVOp87Hr, 2024-01-30, clip, SirLeOssi)
+Link: https://clips.twitch.tv/EagerCalmPistachioAMPEnergy-w2ceHY07XVOp87Hr
+Kurzinhalt: Hooters Orlando (Jan. 2024): „Timing on point“ – Ausrufe, Fluch abgebrochen.
+- [Ort] Orlando, Florida (laut Titel).
+- [Fakt] kaum verwertbarer Text.
+
+## Adams friend Jens aus Rastatt (twc-LitigiousStupidHerringTheTarFu-7BQp4wVW0Ksxc27E, 2024-01-30, clip, schwester_jakob)
+Link: https://clips.twitch.tv/LitigiousStupidHerringTheTarFu-7BQp4wVW0Ksxc27E
+Kurzinhalt: USA: „Grüße gehen raus“ – Adam erzählt Einheimischen, sein Freund Jens aus Rastatt habe auch so ein Fahrzeug, sehr günstig.
+- [Gag] 00:05 – „Mein Freund Jens aus Rastatt hat auch einen dieser …“ (Insider „my friend Jens“, vgl. „my friend Peter Giesel“)
+- [Gag] 00:00 – „Grüße gehen raus.“
+- [Ort] Rastatt (als Herkunft von „Jens“ genannt).
+- [Idee] Running Gag „Mein Freund Jens aus Rastatt“ als Smalltalk-Zeile mit NPCs.
+
+## Ja mach Arsch (twc-RoughPeppyPenguinJebaited-RIggKycPNYp9mHs2, 2024-01-30, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/RoughPeppyPenguinJebaited-RIggKycPNYp9mHs2
+Kurzinhalt: Fahrgeschäft/Achterbahn: „Ja, mach Arsch!“ – dann nur Schreie.
+- [Gag] 00:04 – „Ja, mach Arsch, ja!“
+
+## Emergency stop (twc-RudeNaiveChickpeaArgieB8-nqBR33RBy8OAqffj, 2024-01-30, clip, manicpanic111)
+Link: https://clips.twitch.tv/RudeNaiveChickpeaArgieB8-nqBR33RBy8OAqffj
+Kurzinhalt: Fahrgeschäft: Die Tür geht auf – „Emergency Stop!“.
+- [Gag] 00:00 – „Scheiße, die Tür ist auf! Emergency Stop!“ / 00:06 „Das soll so natürlich nicht sein, ne?“
+
+## Alarm für Cobra 11 (twc-VastDarlingPanCeilingCat-6944Lbqf0vbDBk9i, 2024-01-30, clip, KIESKAUER)
+Link: https://clips.twitch.tv/VastDarlingPanCeilingCat-6944Lbqf0vbDBk9i
+Kurzinhalt: Fahrgeschäft/Zug („Alarm für Cobra 11“ laut Titel): Klappe geht immer wieder auf; Adam erklärt „German Pfand“.
+- [Gag] 00:21 – „Ich hab so Angst, dass es wieder aufgeht.“
+- [Fakt] 00:31 – „Das ist ein German Pfand.“
+- [Person] 00:27 – „Signia“ (unsicher).
+
+## Crep versaut (twc-DarkSmilingJamAMPEnergy-dEuVywN8XgYpUKB8, 2024-02-04, clip, itsNikkilicious)
+Link: https://clips.twitch.tv/DarkSmilingJamAMPEnergy-dEuVywN8XgYpUKB8
+Kurzinhalt: Adam versucht einen Crêpe umzuklappen – misslingt.
+- [Gag] 00:09 – „Das war nichts. Sorry.“ – „Ist nicht schlimm.“
+
+## Adam würde niemals faken (twc-InterestingAntsyBillNerfRedBlaster-k3Mg-Tr9fFerkHZv, 2024-02-04, clip, KIESKAUER)
+Link: https://clips.twitch.tv/InterestingAntsyBillNerfRedBlaster-k3Mg-Tr9fFerkHZv
+Kurzinhalt: Adam muss mit der Straßenbahn zurück, peinlicher Moment vor einer Kamera; „Ich würde niemals irgendwas faken.“
+- [Gag] 00:13 – „Ich würde niemals irgendwas faken.“
+- [Person] 00:20 – Nils (Begleiter/Kameramann).
+
+## tischongs (twc-SingleYawningFlamingoFunRun-wAbYgDLIHSAgwDsK, 2024-02-10, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SingleYawningFlamingoFunRun-wAbYgDLIHSAgwDsK
+Kurzinhalt: Gruppe ruft im Chor „Tisch uns!“ (Titel „tischongs“), Gratulation.
+- [Gag] 00:03 – Chor „Tisch uns, Tisch uns!“ (Bedeutung unsicher).
+
+## Dracons Faktenpistole (twc-SlickBombasticHorseradishDBstyle-1ibqD_bvVzo0aUOS, 2024-02-10, clip, Andy_Flow)
+Link: https://clips.twitch.tv/SlickBombasticHorseradishDBstyle-1ibqD_bvVzo0aUOS
+Kurzinhalt: Adam beschreibt Dracos „Faktenpistole“: Statista-Diagramme, virtuelle Pistole „strrr“ gegen E-Auto-Skeptiker.
+- [Person] Draco (Streamer, „unten rechts mit Cowboyhut“).
+- [Gag] 00:09 – „… so eine kleine virtuelle Pistole, wo wir mit Fakten strrrr, strrrr.“
+- [Fakt] Politikbezug (Habeck) → [kein Gag]; E-Auto-Diskussion.
+
+## Flirten? kann er! (twc-AntsyLachrymoseGullHumbleLife-iySeJ5Y2uLrlFEHk, 2024-02-12, clip, ZacPoly)
+Link: https://clips.twitch.tv/AntsyLachrymoseGullHumbleLife-iySeJ5Y2uLrlFEHk
+Kurzinhalt: Flirt-Wortgefecht mit einer jungen Frau; Etiketten-Spruch, „Nee, ich bin 18!“, „aber vergeben“.
+- [Gag] 00:05 – „Ich habe auch schon öfter Spezies getroffen, bei denen das Etikett abgegangen ist und die trotzdem genauso gut geschmeckt haben.“
+- [Fakt] Flirt-Szene; keine weiteren Details.
+
+## Dekolleté GANZ genau angeschaut (twc-ObliviousColorfulPepperNerfRedBlaster-7r1TfH2tXZ1xQTdC, 2024-02-12, clip, itsNikkilicious)
+Link: https://clips.twitch.tv/ObliviousColorfulPepperNerfRedBlaster-7r1TfH2tXZ1xQTdC
+Kurzinhalt: Adam lobt Glitzer an einer Passantin und schaut mit Erlaubnis aufs Dekolleté.
+- [Fakt] 00:03 – „Ich liebe Glitzer.“
+- [Fakt] Szene mit Privatperson, [kein Gag].
+
+## "Ja das ist auch immer geil!" 😄😭 (twc-DignifiedHardQueleaThunBeast-Py_lYMJSC8smwg_Y, 2024-02-13, clip, SkylineTVlive)
+Link: https://clips.twitch.tv/DignifiedHardQueleaThunBeast-Py_lYMJSC8smwg_Y
+Kurzinhalt: Jemand bekommt das Mikro und macht ein Interview; „Die haben immer coole Musik hier“ – „Ja, das ist auch immer geil.“
+- [Gag] 00:18 – „Die haben immer coole Musik hier, ne?“ – „Ja, das ist auch immer geil.“
+
+## Junge Frau ist bewaffnet (twc-DreamyDrabDurianFunRun-CPvtBW6DAiz70OpL, 2024-02-13, clip, SkylineTVlive)
+Link: https://clips.twitch.tv/DreamyDrabDurianFunRun-CPvtBW6DAiz70OpL
+Kurzinhalt: Karneval (Feb. 2024): „Adam trifft Lisa – ein Trauerspiel in drei Akten“; Adam bietet sich als Security an, sie ist „tatsächlich bewaffnet“.
+- [Gag] 00:04 – „Adam trifft Lisa. Ein Trauerspiel in drei Akten.“
+- [Gag] 00:24 – „Wenn du möchtest, können wir auch deine Security sein.“
+- [Gag] 00:48 – „Ja, ich bin tatsächlich bewaffnet.“ (Kostüm, unsicher)
+
+## Drehwurm (twc-PlainUnusualSparrowHeyGirl-5GHOJmxdBkR4IbTs, 2024-02-28, clip, manicpanic111)
+Link: https://clips.twitch.tv/PlainUnusualSparrowHeyGirl-5GHOJmxdBkR4IbTs
+Kurzinhalt: USA (Feb. 2024): Drehkarussell für 25 Dollar; Adam moderiert schwindelig, nennt sich „Erfinder von IRL“; Sponsor-Rasierer-Werbung.
+- [Gag] 00:05 – „Professionelle Anmoderation bedeutet auch, … auch wenn einem selbst sehr schwindelig wird.“
+- [Gag] 00:19 – „Beachtet immer: Ich bin der Erfinder von IRL.“ – 00:30 „Das ist ein scheiß Flex, oder?“
+- [Fakt] 00:00 – Fahrt kostet 25 Dollar.
+- [Fakt] 00:44 – Werbung für Braun-Rasierer (Sponsor; [kein Gag] als Werbung).
+
+## Polizei Autos für Hugo (twc-SpunkyShortCheetahHeyGuys-lTEZAoMK_aWD87gq, 2024-02-28, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SpunkyShortCheetahHeyGuys-lTEZAoMK_aWD87gq
+Kurzinhalt: USA: Adam zeigt krasse Polizeiwagen – „einfach so Privat-PKWs“ (für Hugo, laut Titel).
+- [Fakt] 00:11 – Zivil-Polizeiwagen wie Privat-PKWs.
+- [Person] Hugo (laut Titel).
+
+## Werbepartner im US-TV platziert! :D (twc-BillowingSpikyRingBCouch-EtuDPb1zC3Stspk1, 2024-02-29, clip, itsNikkilicious)
+Link: https://clips.twitch.tv/BillowingSpikyRingBCouch-EtuDPb1zC3Stspk1
+Kurzinhalt: Adam will den Sponsor-Rasierer „ins amerikanische Fernsehen bringen“.
+- [Gag] 00:16 – „Ich habe den Jungs versprochen, dass ich den Rasierer gut platzieren werde. Ich weiß noch nicht, ob sie das auch darunter verstanden haben.“
+- [Fakt] Sponsoring (echte Marke) → [kein Gag] als Werbung; der Platzierungs-Witz ist verwertbar.
+
+## Übertreib doch nicht (twc-DifferentMildMulePogChamp-q1cb3hec420wG5Dl, 2024-02-29, clip, KIESKAUER)
+Link: https://clips.twitch.tv/DifferentMildMulePogChamp-q1cb3hec420wG5Dl
+Kurzinhalt: „Junge, übertreib doch nicht dein Leben!“ (9 s).
+- [Gag] 00:00 – „Junge, übertreib doch nicht dein Leben! Was ist denn mit dir los?“
+
+## I love it (twc-RudeMoralCaterpillarDoubleRainbow-TF15UopGPXh0Uk0i, 2024-02-29, clip, manicpanic111)
+Link: https://clips.twitch.tv/RudeMoralCaterpillarDoubleRainbow-TF15UopGPXh0Uk0i
+Kurzinhalt: USA: Ein herzlicher Fremder („Ich liebe es, ich liebe dich“); Adam: Dialoge, die er später analysieren muss.
+- [Gag] 00:25 – „Dialoge, die ich auch später nochmal genauer analysieren muss.“
+
+## You're german right? (twc-DeadPreciousDaikonStrawBeary-Pol5ov13CeN0qEjJ, 2024-03-01, clip, manicpanic111)
+Link: https://clips.twitch.tv/DeadPreciousDaikonStrawBeary-Pol5ov13CeN0qEjJ
+Kurzinhalt: USA: Ein Österreicher erkennt Adam angeblich aus dem TV; Adam: lange bei RTL (Scherz?), Notar bei „Schlag den Star“, „der nie im Bild ist“; eher bekannt durch Knossi.
+- [Gag] 00:36 – „Bei Schlag den Star, da gibt's immer diesen Notar. Ich bin der Notar, der nie im Bild ist.“
+- [Gag] 00:08 – „Ja, ich war mal lange Zeit auf RTL.“ (vermutlich Scherz, unsicher)
+- [Fakt] 00:48 – „Wenn, dann kennst du mich von so Knossi-Geschichten.“
+
+## nice view (twc-YawningStupidChimpanzeeGingerPower-YKulDoBZ1RYdqYEn, 2024-03-01, clip, KIESKAUER)
+Link: https://clips.twitch.tv/YawningStupidChimpanzeeGingerPower-YKulDoBZ1RYdqYEn
+Kurzinhalt: New York (März 2024), Aussicht auf Empire State Building und One World Trade Center; Adam stellt sich Ladies als „Mr. Fahim“ mit fünf Bitcoins vor.
+- [Ort] New York – Empire State Building, One World Trade Center.
+- [Gag] 00:09 – „My name is Adam, I am Mr. Fahim! I have five Bitcoins. Please follow me on Instagram SkylineTV live and I am beautiful!“
+
+## Adam macht Werbung am Time Square (twc-DifficultHelplessGazelleSmoocherZ-ODb5wOdrhcziLBbI, 2024-03-02, clip, willi063)
+Link: https://clips.twitch.tv/DifficultHelplessGazelleSmoocherZ-ODb5wOdrhcziLBbI
+Kurzinhalt: Times Square: Adams Botschaft erscheint auf einer Leinwand – Fake-Bluescreen, Dank an die Community, „über 10 Jahre“; „Das bin ich!“.
+- [Ort] Times Square, New York.
+- [Gag] 00:05 – „Ich hab den Bluescreen!“ (Gag-Video auf dem Screen)
+- [Fakt] 00:11 – „Adam, … Streamer, … für über 10 Jahre“ (Text auf der Leinwand, Hörfehler).
+- [Gag] 00:15 – „Das sind wir! Das bin ich!“
+
+## Adam auf dem Times Square Part 2 mit Monte (twc-GlutenFreeKindMousePunchTrees-FAVYO1A2sTfKyxtn, 2024-03-02, clip, KIESKAUER)
+Link: https://clips.twitch.tv/GlutenFreeKindMousePunchTrees-FAVYO1A2sTfKyxtn
+Kurzinhalt: Times Square Teil 2 mit Monte: weitere Leinwand-Spots, darunter Sponsoren-Spots; Grüße an Jens und Max.
+- [Ort] Times Square.
+- [Person] Monte, Jens, Max.
+- [Gag] 00:44 – „Nein, Monte ist auf dem Times Square! Juhu!“
+- [Fakt] Sponsoren-Spots → [kein Gag] als Werbung.
+
+## Satter Hugo Treuekarte (twc-HealthyQuaintKeyboardOneHand-NnDgN-rijM4Z6MVZ, 2024-03-02, clip, manicpanic111)
+Link: https://clips.twitch.tv/HealthyQuaintKeyboardOneHand-NnDgN-rijM4Z6MVZ
+Kurzinhalt: „Can I pay by satter Hugo Treuekarte?“ (4 s).
+- [Gag] 00:00 – „Can I pay by satter-Hugo-Treuekarte?“ – Insider „satter Hugo“.
+- [Person] Hugo.
+- [Idee] Bezahlmittel „Satter-Hugo-Treuekarte“ an Raststätten.
+
+## Adam auf dem Times Square (twc-OilyBlazingFloofPupper-cknKobV42UpGWxf3, 2024-03-02, clip, KIESKAUER)
+Link: https://clips.twitch.tv/OilyBlazingFloofPupper-cknKobV42UpGWxf3
+Kurzinhalt: Times Square (andere Clip-Version): Bluescreen-Gag und Community-Dank.
+- [Gag] 00:05 – „Ich hab den Bluescreen! Ich hab den Bluescreen!“
+
+## Adam in Gefahr! (New York) (twc-AssiduousHappyCougarShadyLulu-bT-WReYPcRuURXpg, 2024-03-03, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/AssiduousHappyCougarShadyLulu-bT-WReYPcRuURXpg
+Kurzinhalt: New York: „noch mal, ganz laut“ – kaum Text.
+- [Fakt] kein verwertbarer Inhalt.
+
+## SIE ist komplett verstört von Adams Verhalten! (twc-BadAliveBorkTinyFace-XInUs4pSCuWiN8yp, 2024-03-03, clip, itsNikkilicious)
+Link: https://clips.twitch.tv/BadAliveBorkTinyFace-XInUs4pSCuWiN8yp
+Kurzinhalt: New York: Adam rasiert sich in einer Bar mit „Butterbier“ – „alte deutsche Tradition, weil wir einen Harry-Potter-Fanclub haben“; eine Frau ist verstört.
+- [Gag] 00:11 – „Meine Idee ist jetzt, dass man es auch mit Butterbier benutzt, aber ist halt auch nur so eine Idee.“
+- [Gag] 00:15 – „Es ist nur eine alte deutsche Tradition, weil wir einen Harry-Potter-Fanclub haben.“
+- [Fakt] Sponsor-Rasierer → [kein Gag] als Werbung.
+
+## Freiheitsstatue (twc-BlueCuteSpiderCeilingCat-T756bIjC72wXaiV0, 2024-03-03, clip, KIESKAUER)
+Link: https://clips.twitch.tv/BlueCuteSpiderCeilingCat-T756bIjC72wXaiV0
+Kurzinhalt: Freiheitsstatue – „noch nie in einem Livestream gesehen“; wirkt klein neben den Wolkenkratzern.
+- [Ort] Freiheitsstatue, New York.
+- [Fakt] 00:22 – Touren auf den Sockel nur ohne Gepäck.
+
+## Adam rennt nach Foto in Rotor (twc-CarelessObservantGoshawkGrammarKing-pdJx-bzSh-en3oNd, 2024-03-03, clip, civil_cannibal)
+Link: https://clips.twitch.tv/CarelessObservantGoshawkGrammarKing-pdJx-bzSh-en3oNd
+Kurzinhalt: Laut Titel rennt Adam nach einem Foto in den Rotor (Helikopter); kein Text.
+- [Fakt] kein verwertbarer Inhalt (nur Titel: Hubschrauber).
+
+## was macht adam am heli??? (twc-CourteousRepleteAlfalfaCoolCat-Ar1fCrUKtztcTyl-, 2024-03-03, clip, goodguymai)
+Link: https://clips.twitch.tv/CourteousRepleteAlfalfaCoolCat-Ar1fCrUKtztcTyl-
+Kurzinhalt: „Was macht Adam am Heli?“ – kein Text (Whisper-Halluzination am Ende).
+- [Fakt] kein verwertbarer Inhalt.
+
+## cringe level over 9000 (twc-CrazyManlyMonkeyGrammarKing-vLrLinnmRWdu23-k, 2024-03-03, clip, KIESKAUER)
+Link: https://clips.twitch.tv/CrazyManlyMonkeyGrammarKing-vLrLinnmRWdu23-k
+Kurzinhalt: „Uber to India then.“ – Chat sagt, Adam könne Polnisch: „I speak also Polish.“
+- [Fakt] 00:13 – „I speak also Polish.“ (Adam spricht Polnisch)
+- [Person] 00:08 – „Luke“ (Chat).
+
+## Rasur Harry Potter Butterbier Bart (twc-DoubtfulTolerantWasabiTooSpicy-wfB29fxrPiloHlJc, 2024-03-03, clip, Lord0fBulleT)
+Link: https://clips.twitch.tv/DoubtfulTolerantWasabiTooSpicy-wfB29fxrPiloHlJc
+Kurzinhalt: Butterbier-Rasur in New York (weitere Version) – Entschuldigungen: „Das war ein paar Sekunden.“
+- [Gag] 00:22 – Butterbier-Rasur-Idee.
+- [Gag] 00:42 – „Ich bin so sorry. Das war ein paar Sekunden.“
+
+## Rasur in Bier Bar. (New York) (twc-FilthySparklyBeeOneHand-1T540omnNN52rPqP, 2024-03-03, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/FilthySparklyBeeOneHand-1T540omnNN52rPqP
+Kurzinhalt: Butterbier-Rasur (weitere Version) – Personal bittet, woanders weiterzumachen.
+- [Gag] 00:28 – „It was just for a few seconds. I'm so sorry for that.“
+
+## shocked FACE (twc-PlainPowerfulKiwiAllenHuhu-ngGYCO9-QYeYpmh6, 2024-03-03, clip, Andy_Flow)
+Link: https://clips.twitch.tv/PlainPowerfulKiwiAllenHuhu-ngGYCO9-QYeYpmh6
+Kurzinhalt: Butterbier-Rasur (weitere Version), „shocked face“ einer Zuschauerin.
+- [Gag] 00:30 – „Es ist nur eine alte deutsche Tradition.“
+
+## Anruf bei Lola (twc-ProductiveGentleSoybeanTBTacoRight-_gk1yn37J1jjj0Rr, 2024-03-03, clip, 1000_zuschauer)
+Link: https://clips.twitch.tv/ProductiveGentleSoybeanTBTacoRight-_gk1yn37J1jjj0Rr
+Kurzinhalt: Anruf bei Lola: Ronny Berger, Isabel und Skyline singen ihr „Happy Birthday“ (März 2024).
+- [Person] Ronny Berger, Isabel, Lola.
+- [Fakt] 00:00 – „Hier sind Ronny Berger und Isabel und Skyline.“ – Lola hat Anfang März Geburtstag (unsicher).
+
+## Karening sorry do you mind Karening (twc-RudeImpossibleUdonNotATK-TnDDjW7xTAsXjOvO, 2024-03-03, clip, explosions_in_the_sky1)
+Link: https://clips.twitch.tv/RudeImpossibleUdonNotATK-TnDDjW7xTAsXjOvO
+Kurzinhalt: Butterbier-Rasur (weitere Version), Titel „Karening“.
+- [Gag] 00:33 – „Ist das okay, wenn wir es irgendwo anders machen?“ – „Es war nur ein paar Sekunden.“
+
+## Big Streamer E Pensi (twc-SourAmazingTaroSeemsGood-x64Z7_2SDG00NVOU, 2024-03-03, clip, civil_cannibal)
+Link: https://clips.twitch.tv/SourAmazingTaroSeemsGood-x64Z7_2SDG00NVOU
+Kurzinhalt: „Ich bin ein großer deutscher Streamer.“ – „Oh, okay.“
+- [Gag] 00:00 – „Ich bin ein großer deutscher Streamer.“ – trockene Reaktion „Oh, okay.“
+- [Idee] NPC-Reaktion „Oh, okay.“ auf Adams Promi-Ansage.
+
+## Abgehoben in NY City. (twc-SullenBadBillRalpherZ-aboR7kA2EkjGHPoC, 2024-03-03, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/SullenBadBillRalpherZ-aboR7kA2EkjGHPoC
+Kurzinhalt: Hubschrauberflug über New York City: World Trade Center.
+- [Ort] New York, Hubschrauberflug, World Trade Center.
+
+## jumpscare  achterbahn (twc-SeductiveEnjoyableWeaselTheTarFu-OZYvyKCP5SgGp-kH, 2024-03-05, clip, Mondschwinge)
+Link: https://clips.twitch.tv/SeductiveEnjoyableWeaselTheTarFu-OZYvyKCP5SgGp-kH
+Kurzinhalt: Achterbahn mit Jumpscare: „Alles hat geruckelt, alles war kaputt“ – und das war erst der Wartebereich.
+- [Gag] 00:18 – „Alter, das ist der Wartebereich.“
+
+## Riesenwurm taste test (Texas) (twc-EvilJollySushiSoonerLater-IRYVHRUEhB7kkpys, 2024-03-06, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/EvilJollySushiSoonerLater-IRYVHRUEhB7kkpys
+Kurzinhalt: Texas: „Riesenwurm taste test“ – „Boah, ist das fest! Aber es ist kein Fest!“
+- [Ort] Texas.
+- [Gag] 00:12 – „Boah, ist das fest! Aber es ist kein Fest!“
+- [Gag] 00:30 – „Spaß-Fakt: Mir ist jetzt schon schlecht.“
+
+## Peinlich (twc-HedonisticCleverPlumFreakinStinkin-gl_h5awK815IfyNo, 2024-03-06, clip, civil_cannibal)
+Link: https://clips.twitch.tv/HedonisticCleverPlumFreakinStinkin-gl_h5awK815IfyNo
+Kurzinhalt: „Are you staying here …?“ (5 s, peinlich laut Titel).
+- [Fakt] kein verwertbarer Inhalt.
+
+## Das passiert mir sonst nicht (Texas) (twc-ThoughtfulHyperOstrichNerfRedBlaster-jTp64CVzDmq5ZH9p, 2024-03-06, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/ThoughtfulHyperOstrichNerfRedBlaster-jTp64CVzDmq5ZH9p
+Kurzinhalt: Texas: Ein Laden ist stolz, von Millionen gesehen worden zu sein; Adam: „Das passiert mir sonst nicht.“
+- [Gag] 00:15 – „Entschuldigung, das passiert mir sonst nicht.“
+
+## Zipline 5 (twc-FitInexpensiveSandpiperPeoplesChamp-4rrEvnCVsonoE_5z, 2024-03-07, clip, civil_cannibal)
+Link: https://clips.twitch.tv/FitInexpensiveSandpiperPeoplesChamp-4rrEvnCVsonoE_5z
+Kurzinhalt: Zipline 5: Adam startet zu spät.
+- [Gag] 00:02 – „Oh nein, nein, nein, zu spät, ich bin zu spät.“
+
+## BOMBASTISCHES SIDE EYE (twc-SpikyAmazonianScallionUnSane-gUUjiHfOcBj1d0aq, 2024-03-07, clip, I_Die_First_I)
+Link: https://clips.twitch.tv/SpikyAmazonianScallionUnSane-gUUjiHfOcBj1d0aq
+Kurzinhalt: „Ich liebe sie alle.“ (Titel „bombastisches Side Eye“).
+- [Gag] 00:00 – „Ich liebe sie alle.“
+
+## Adam findet noch einen Deutsch-Texaner (twc-AltruisticJoyousStorkBIRB-3AU9rtvgIBhIJmGX, 2024-03-08, clip, civil_cannibal)
+Link: https://clips.twitch.tv/AltruisticJoyousStorkBIRB-3AU9rtvgIBhIJmGX
+Kurzinhalt: Texas (März 2024): Bei Deutsch-Texanern lehnt Adam Bier ab – „sehr untypisch deutsch, aber ich bin kein Biertrinker“ – und nimmt Limonade.
+- [Fakt] 00:30 – „Das ist sehr, sehr untypisch deutsch, aber ich bin kein Biertrinker.“
+- [Fakt] 00:36 – Adam trinkt lieber Limonade.
+- [Ort] Texas, deutschstämmige Gegend.
+
+## NEIN NEIN NEIN (twc-CreativeSmilingDootBudBlast-SSZuFCtskULwD_wI, 2024-03-08, clip, psygnosiz)
+Link: https://clips.twitch.tv/CreativeSmilingDootBudBlast-SSZuFCtskULwD_wI
+Kurzinhalt: Plötzliches „Nein, nein, nein, nein!“ (Schreck/Fahrgeschäft).
+- [Gag] 00:02 – „NEIN, NEIN, NEIN, NEIN!“
+
+## Streamsnipe (twc-DeadSourBasenjiPicoMause-b-yxe9-_s1sIpZWl, 2024-03-08, clip, manicpanic111)
+Link: https://clips.twitch.tv/DeadSourBasenjiPicoMause-b-yxe9-_s1sIpZWl
+Kurzinhalt: USA: Mitarbeiter einer Kette haben Adam im Livestream gesehen und überraschen ihn mit Geschenken; einer stammt aus Magdeburg; Adam aus Frankfurt.
+- [Fakt] 00:19 – Adam auf die Frage nach der Herkunft: „Frankfurt!“
+- [Gag] 00:14 – „Nein, ich muss mich entschuldigen, ich muss Geschenke mitbringen!“
+- [Gag] 00:22 – „Ich bin aber irritiert, dass ihr Deutsch sprecht!“
+- [Mechanik] Streamsnipe: Leute finden Adam über den Livestream.
+
+## Stress mit unerwarteter Wendung (twc-DullHelpfulKoupreyPRChase-6Yf8WsVMQfqAwWfw, 2024-03-08, clip, civil_cannibal)
+Link: https://clips.twitch.tv/DullHelpfulKoupreyPRChase-6Yf8WsVMQfqAwWfw
+Kurzinhalt: USA: Jemand fragt Adam nach Kriegsangst in Deutschland; Adam antwortet ironisch.
+- [Fakt] Politik/Krieg → [kein Gag].
+- [Gag] 00:28 – „Ja, auch meine primäre Quelle der Infos.“ (ironisch über eine Boulevardzeitung) – nur neutral.
+- [Fakt] 00:05 – „It's not turnable off, because I'm live.“
+
+## ADAM FINDET EINEN TEXASDEUTSCHEN!!!!!!!!!!!! (twc-WimpyBigSheepBloodTrail-jiAXJ2X7M2eYyktF, 2024-03-08, clip, civil_cannibal)
+Link: https://clips.twitch.tv/WimpyBigSheepBloodTrail-jiAXJ2X7M2eYyktF
+Kurzinhalt: Texas: Adam trifft einen Mann, der noch etwas „Old-Deutsch“ (Texasdeutsch) spricht.
+- [Gag] 00:14 – „Ist das Texas-Deutsch?“ – „Old-Deutsch.“
+- [Ort] Texas (deutsche Siedlergegend).
+- [Idee] NPC, der altertümliches Texasdeutsch spricht.
+
+## I'm a MFer (twc-VivaciousAdorableMacaroniPermaSmug-kcw1_c-9k8zjhICu, 2024-03-09, clip, manicpanic111)
+Link: https://clips.twitch.tv/VivaciousAdorableMacaroniPermaSmug-kcw1_c-9k8zjhICu
+Kurzinhalt: USA: Adam fragt nach scharfem Popcorn (Jalapeño Ranch), will es nächste Woche probieren.
+- [Fakt] 00:03 – Adam mag Scharfes, hat aber Angst, dass Popcorn zu scharf ist.
+
+## Boot Tour (twc-ClumsyElatedEchidnaCoolStoryBob-OR6uC46zQemtzl8g, 2024-03-13, clip, KIESKAUER)
+Link: https://clips.twitch.tv/ClumsyElatedEchidnaCoolStoryBob-OR6uC46zQemtzl8g
+Kurzinhalt: „Partypeople, es ist soweit“: Adam kündigt im Stil eines Werbespots ein großes Boots-Event an – zwei Tage live, Route durch Deutschland und Nachbarländer (Parodie, unsicher).
+- [Gag] 00:00 – „Mein großes Event steht bevor. Ich habe ein komplettes Boot gemietet.“
+- [Mechanik] Anrede „Partypeople“ (transkribiert „Partybübel“).
+- [Idee] Durchsage im Event-Werbespot-Stil.
+
+## Ganz viele Schilder (twc-GeniusTangibleCucumberM4xHeh-fW4bnvXi_-3KU0VG, 2024-03-13, clip, KIESKAUER)
+Link: https://clips.twitch.tv/GeniusTangibleCucumberM4xHeh-fW4bnvXi_-3KU0VG
+Kurzinhalt: Adam zählt die Schilder eines Restaurants: über 40, verzählt sich.
+- [Gag] 00:06 – „Hier ist Schild 1, hier ist Schild 2 …“ bis „Wir müssen auf 40 kommen.“
+- [Gag] 00:50 – „Da habe ich mich eh verzählt, weil es zu viele sind.“
+- [Idee] Weltobjekt: Restaurant mit absurd vielen Schildern; Zähl-Minispiel.
+
+## HELGAAA (twc-AgileQuaintDurianAsianGlow-I8SovnV0f0aYsrhh, 2024-03-16, clip, Joycetick)
+Link: https://clips.twitch.tv/AgileQuaintDurianAsianGlow-I8SovnV0f0aYsrhh
+Kurzinhalt: Bei 40 Subs schreit man „Helga!“ – Adam schreit, die Halle reagiert kaum.
+- [Mechanik] 00:00 – „Macht man das, wenn man 40 Subs bekommt? Man schreit einfach Helga.“ – Helga-Ruf als Sub-Ritual (Anspielung auf das Festival-Ritual).
+- [Gag] 00:19 – „Hinter fast letzter Reihe hat jemand reagiert.“
+
+## Adam gibt Rabatt (twc-PerfectSnappyBatteryPanicBasket-A-rvg0rLoQnSu1wM, 2024-03-16, clip, manicpanic111)
+Link: https://clips.twitch.tv/PerfectSnappyBatteryPanicBasket-A-rvg0rLoQnSu1wM
+Kurzinhalt: Adam gibt bei einem Stand „50 % Rabatt zum Testen“ (Rollentausch).
+- [Gag] 00:05 – „Also hier zum Beispiel 50 % Rabatt zum Testen.“
+
+## Hier kommt der Polnisch-Flex (twc-FlaccidUglyWalrusHoneyBadger-n4svpJwOb4eQy7WD, 2024-03-24, clip, ghalii)
+Link: https://clips.twitch.tv/FlaccidUglyWalrusHoneyBadger-n4svpJwOb4eQy7WD
+Kurzinhalt: „Hier kommt der Polnisch-Flex“: Adam spricht eine Minute mit polnischen Künstlern auf Polnisch („keiner versteht was“).
+- [Fakt] 00:00 – Adam spricht Polnisch („Wollt ihr den ultimativen Polnisch-Flex?“).
+- [Gag] 00:03 – „Eine Minute reden, keiner versteht was.“
+- [Idee] Durchsage/Fähigkeit „Polnisch-Flex“ in Polen-Leveln.
+
+## knabe malz (twc-SmokyHyperLocustChefFrank-BTbEkuDMYkDhwF-g, 2024-03-24, clip, Vizeezi)
+Link: https://clips.twitch.tv/SmokyHyperLocustChefFrank-BTbEkuDMYkDhwF-g
+Kurzinhalt: Jemand gönnt sich Malzbier; Adam: „Das klingt nach einer weiteren Produktplatzierung.“
+- [Gag] 00:06 – „Das klingt nach einer weiteren Produktplatzierung.“
+- [Person] 00:11 – „Kumpel Henno“ (gegrüßt, unsicher).
+
+## :tf: (twc-SparklyLitigiousLettuceBatChest-HNU7c9cBR9J7WwxT, 2024-03-24, clip, vapingdawg)
+Link: https://clips.twitch.tv/SparklyLitigiousLettuceBatChest-HNU7c9cBR9J7WwxT
+Kurzinhalt: Fotoshooting mit einer Cosplayerin mit Augenklappe – mehrere misslungene Versuche.
+- [Gag] 00:38 – „Was soll ich sagen? Ich kann nicht anders.“
+- [Gag] 00:45 – „Jetzt habe ich extra die Strähne weggemacht, dass ich was sehe.“
+
+## Navi ferngesteuert Erklärung (twc-SmoggyDelightfulOkapiKippa-mQTxgUy9o5mAmHyN, 2024-03-29, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SmoggyDelightfulOkapiKippa-mQTxgUy9o5mAmHyN
+Kurzinhalt: Ostern 2024: Adam erklärt das Format „Navi ferngesteuert“ – Zuschauer bieten auf der Homepage, das höchste Gebot setzt das Navi-Ziel.
+- [Mechanik] 00:00 – „Navi ferngesteuert“: ganzes Osterwochenende, jeden Tag mehrere Stunden unterwegs zu einem Ziel.
+- [Mechanik] 00:08 – Ziel wird automatisch ans Navi geschickt, Einstellung über die Homepage; wer mehr bietet, stellt das Ziel um.
+- [Mechanik] 00:15 – Jeder Geldbetrag geht an Adam, keine Rückerstattung.
+- [Mechanik] 00:18 – Regeln: nur sicher befahrbare Ziele; keine Inseln mit langer Fährwartezeit, keine Krisengebiete, keine Privatadressen; Ziele, wo er den Ort erkunden und drehen darf.
+- [Mechanik] 00:41 – Je später am Wochenende, desto seltener Umstellungen, weil man immer mehr bieten muss.
+- [Idee] Kernmechanik fürs Spiel exakt so übernehmen (Gebot überbietet, Ziel springt um).
+
+## Im Bus vorne gesessen (twc-TastyCarefulPotatoYouWHY-6FO3XzrwnHh_hjzK, 2024-03-29, clip, KIESKAUER)
+Link: https://clips.twitch.tv/TastyCarefulPotatoYouWHY-6FO3XzrwnHh_hjzK
+Kurzinhalt: TTS/Durchsage disst Adam: Er habe früher im Bus ganz vorne gesessen und gepetzt; „einfach Birkenstock, einen Fuß aus dem Fenster“.
+- [Gag] 00:00 – „Du hast früher bestimmt im Bus ganz vorne gesessen … beim Busfahrer gepetzt.“
+- [Gag] 00:11 – „Fahr doch mal entspannt … Birkenstock, einen Fuß aus dem Fenster. Hast doch sowieso Automatik.“
+- [Mechanik] Spendendurchsagen per TTS während der Navi-Fahrt.
+
+## Mit 100 Sachen 80 (twc-UglyWiseLampPhilosoraptor-8wlj9iPDRAv-5F5T, 2024-03-29, clip, KIESKAUER)
+Link: https://clips.twitch.tv/UglyWiseLampPhilosoraptor-8wlj9iPDRAv-5F5T
+Kurzinhalt: TTS-Durchsage: „Hier ist Adam. Ich komm mit 100 Sachen 80.“
+- [Gag] 00:00 – „Hier ist Adam. Ich komm mit 100 Sachen 80.“
+- [Idee] Sprachdurchsage beim Tempolimit-Schild.
+
+## Satter Hugo Cam (twc-EnchantingPowerfulDragonflyAsianGlow-Z0TtsCMkoBznY-XR, 2024-03-30, clip, MaurisonX)
+Link: https://clips.twitch.tv/EnchantingPowerfulDragonflyAsianGlow-Z0TtsCMkoBznY-XR
+Kurzinhalt: Autohaus/Automesse: „kleine satte Hugo Cam“ zeigt Neuwagen.
+- [Mechanik] 00:07 – „Satte-Hugo-Cam“ (zusätzliche Kameraperspektive, benannt nach Hugo).
+- [Gag] 00:17 – „Guten Tag, Gruß und auf Wiedersehen.“
+
+## Ist Monte scheißegal (twc-AmusedWittyMageDansGame-7_nY3Q7JoENWlTDb, 2024-03-31, clip, KIESKAUER)
+Link: https://clips.twitch.tv/AmusedWittyMageDansGame-7_nY3Q7JoENWlTDb
+Kurzinhalt: Navi ferngesteuert: Monte (MontanaBlack) ist es egal, ob sich Leute aufregen – „Teil des Spiels“; Drohung, Adam kurz vorm Ziel zurück nach Dänemark zu schicken.
+- [Person] Monte (MontanaBlack).
+- [Mechanik] 00:30 – Jemand hat das Ziel geändert; Venedig wäre realistisch gewesen, Dänemark „reißt den Bock raus“.
+- [Gag] 00:42 – „Wenn ich richtig gute Laune habe, schicke ich dich kurz vorm Ziel direkt wieder zurück nach Dänemark.“
+- [Gag] 00:51 – „Es hat noch nie jemand bei diesem Format so viel Sadismus bewiesen wie du.“
+
+## Monte schickt Adam zurück nach Dänemark (twc-EphemeralBlueMilkAMPEnergy-f81x_qaaEIqxATqX, 2024-03-31, clip, cptbalu1990)
+Link: https://clips.twitch.tv/EphemeralBlueMilkAMPEnergy-f81x_qaaEIqxATqX
+Kurzinhalt: Navi-Durchsage: Ziel von „Mr. Fister“ (Montes Account) für rund 35.700 € (unsicher) auf Skagen, Dänemark umgestellt.
+- [Mechanik] 00:21 – Durchsage-Wortlaut: „Das Navi-Ziel wurde von … umgestellt für … Euro. Das neue Ziel lautet …“
+- [Ort] 00:27 – Skagen, Dänemark.
+- [Fakt] 00:21 – Betrag ca. „35 Komma 70“ – genaue Zahl unsicher (Hörfehler).
+- [Gag] 00:00 – „1. April …“ (Aprilscherz-Bezug, unsicher).
+
+## Krümelmonster (twc-GrotesqueImpossibleChickenMcaT-FrCe0K8Rsy7ybv5n, 2024-03-31, clip, KIESKAUER)
+Link: https://clips.twitch.tv/GrotesqueImpossibleChickenMcaT-FrCe0K8Rsy7ybv5n
+Kurzinhalt: Navi-Fahrt: Ein Mann im Krümelmonster-Kostüm; Gespräch über dreckige Scheiben – „bei dir fliegen die Fliegen direkt in die Fresse“.
+- [Gag] 00:18 – „Du hast das Problem halt nicht, ne? Die Fliegen fliegen direkt in deine Fresse statt auf eine Scheibe.“
+- [Mechanik] 00:12 – „Scheibe ist dreckig“ – wiederkehrendes Thema (vgl. Paket 02, Clip 51).
+- [Idee] Fliegen auf der Windschutzscheibe, Scheibenwisch-Knopf.
+
+## Monte hat es wirklich gemacht (twc-InterestingRenownedLlamaPeoplesChamp-OxwsFVd5n4XFwAku, 2024-03-31, clip, KIESKAUER)
+Link: https://clips.twitch.tv/InterestingRenownedLlamaPeoplesChamp-OxwsFVd5n4XFwAku
+Kurzinhalt: Navi-Fahrt: Monte („Mr. Fister“) stellt das Ziel wirklich um – neues Ziel Gardasee; Durchsage lädt erst nicht wegen Funkloch.
+- [Mechanik] 00:30 – „Handynetz. Komm, lad die Durchsage.“ – Durchsage verzögert im Funkloch.
+- [Ort] 00:55 – „Das neue Ziel lautet Gardasee.“
+- [Gag] 00:58 – „Er hat es wirklich gemacht.“
+
+## Erfinder von IRL (twc-NaiveLongCakeOMGScoots-AehngsE3gAimu7ty, 2024-03-31, clip, KIESKAUER)
+Link: https://clips.twitch.tv/NaiveLongCakeOMGScoots-AehngsE3gAimu7ty
+Kurzinhalt: „Ich bin der Erfinder von IRL!“ – Wackelbrücke.
+- [Gag] 00:00 – „Ich bin der Erfinder von IRL!“ (Running Gag)
+- [Gag] 00:10 – „Alter, was für eine Wackelbrücke!“
+
+## Neues Ziel: Venedig (twc-QuaintLazyEndiveRalpherZ-2iwN-_DoMwZ-AraE, 2024-03-31, clip, KIESKAUER)
+Link: https://clips.twitch.tv/QuaintLazyEndiveRalpherZ-2iwN-_DoMwZ-AraE
+Kurzinhalt: Navi-Umstellungs-Sound ertönt: Ziel von „Alex Koschka“ (unsicher) für 34.171 € (unsicher) auf Venedig, Markusplatz gestellt – „Es bleibt Italien!“
+- [Mechanik] 00:00 – „Das ist doch der Sound!“ – eigener Sound für Ziel-Umstellungen.
+- [Ort] 00:22 – Venedig, Markusplatz.
+- [Fakt] 00:15 – Betrag „34,171 Euro“ (unklar, ob 34,17 € oder höher; unsicher).
+- [Idee] Gefürchteter Umstellungs-Sound als Audio-Cue.
+
+## wir müssen gehen (twc-WimpyCorrectLarkPipeHype-BqVs9fU6A_-UGXoQ, 2024-03-31, clip, KIESKAUER)
+Link: https://clips.twitch.tv/WimpyCorrectLarkPipeHype-BqVs9fU6A_-UGXoQ
+Kurzinhalt: Rotes Licht geht an – „Wir müssen gehen!“
+- [Gag] 00:07 – „Oh, wir müssen gehen. Wir müssen gehen.“
+
+## das ist doch ganz einfach (twc-GracefulAmusedSalmonPhilosoraptor-4k2Lr0axXgoEjJ-c, 2024-04-01, clip, KIESKAUER)
+Link: https://clips.twitch.tv/GracefulAmusedSalmonPhilosoraptor-4k2Lr0axXgoEjJ-c
+Kurzinhalt: Italien (Ostern 2024): Adam übt „Torta alla Limonata“.
+- [Gag] 00:00 – „Das ist doch ganz einfach. Torto alla Limonata.“ (mehrfach falsch)
+
+## do you have limo (twc-IronicDrabNeanderthalPanicVis-0dlW5FCeZ_aqBSWS, 2024-04-01, clip, KIESKAUER)
+Link: https://clips.twitch.tv/IronicDrabNeanderthalPanicVis-0dlW5FCeZ_aqBSWS
+Kurzinhalt: Italien: Adam will Limo bestellen und scheitert an der Sprache.
+- [Gag] 00:07 – „Ach, kack drauf! Ich muss das einmal lernen!“
+- [Gag] 00:14 – „Excusey! Wie heißt das?“
+
+## Unfall (twc-EagerDirtyPeafowlFrankerZ-Gwzsu9QIffRWGBMb, 2024-04-06, clip, NilsCLXI)
+Link: https://clips.twitch.tv/EagerDirtyPeafowlFrankerZ-Gwzsu9QIffRWGBMb
+Kurzinhalt: Fahrt/Spiel: Abbiegen; Adam „fährt einen Menschen um“ (Spiel/Simulation, unsicher) – „Unfall!“.
+- [Gag] 00:14 – „Hey, Mensch umgefahren. Welcher Mensch war das? Tut mir leid.“ (vermutlich im Spiel/Simulator)
+
+## Abfahrt (twc-FairImportantPuffinLitty-57ABGqoakV508N9g, 2024-04-06, clip, NilsCLXI)
+Link: https://clips.twitch.tv/FairImportantPuffinLitty-57ABGqoakV508N9g
+Kurzinhalt: Messe: Adam lässt sich von Niklas fahren und „aus Spaß“ bei Fotos beschleunigen.
+- [Person] Niklas.
+- [Gag] 00:00 – „Kannst du dann so ein bisschen beschleunigen, so auf lustig?“
+- [Gag] 00:23 – „Wo seid ihr gewesen, als ich Meet & Greet geschrien habe?“
+
+## Was man NICHT im Bewerbungsgespräch sagen sollte (twc-AliveStormySangPanicVis-x_HqTffpFKyl3AI4, 2024-04-08, clip, schwester_jakob)
+Link: https://clips.twitch.tv/AliveStormySangPanicVis-x_HqTffpFKyl3AI4
+Kurzinhalt: Fake-Bewerbungsgespräch mit derben Antworten; jemand hat früher Floorball gespielt.
+- [Fakt] Inhalt größtenteils derb/sexuell – nicht verwertbar.
+- [Fakt] 00:26 – Gesprächspartner: früher Floorball gespielt.
+
+## Hi Lea, hier ist Adam (twc-DullLachrymoseTaroAMPEnergyCherry-jAVI1MvB1ROD69Eq, 2024-04-08, clip, schwester_jakob)
+Link: https://clips.twitch.tv/DullLachrymoseTaroAMPEnergyCherry-jAVI1MvB1ROD69Eq
+Kurzinhalt: Adam spricht eine Grußnachricht für „Lea“ ein, bricht ab, als er erfährt, dass sie 17 ist („Lösch schnell, das war meine Flirtstimme“).
+- [Gag] 00:35 – „Lösch, lösch schnell. Das war meine Flirtstimme.“
+- [Fakt] Grußnachrichten für Fans; Privatperson → [kein Gag] für Details.
+
+## Adams Fibo Erfrischung ! (twc-BetterPoliteEggTF2John-sn7-KYfbvM9xMgre, 2024-04-13, clip, FLiXxery89)
+Link: https://clips.twitch.tv/BetterPoliteEggTF2John-sn7-KYfbvM9xMgre
+Kurzinhalt: FIBO (Fitnessmesse, Apr. 2024): Adam steckt zur Erfrischung den Kopf ins Wasser.
+- [Ort] FIBO (Köln).
+- [Gag] 00:14 – „Okay, warte, Chat, wir ziehen durch.“ / 00:25 „Das war erfrischend.“
+
+## Adam muss zum Flieger (twc-PiliableRichLampBIRB-7Ok83xYJSMV4JytT, 2024-04-13, clip, KIESKAUER)
+Link: https://clips.twitch.tv/PiliableRichLampBIRB-7Ok83xYJSMV4JytT
+Kurzinhalt: Am Flughafen spielt Adam einen aufgebrachten Fluggast („Ich muss zum Flieger!“), Personal geht schon „in Habachtstellung“.
+- [Gag] 00:04 – „Ich muss zum Flieger, ich muss zum Flieger!“
+- [Gag] 00:20 – „Ich darf hier filmen. Ich bin freier Bürger.“ (Parodie)
+- [Idee] NPC-Fluggast „Ich muss zum Flieger!“.
+
+## keine 20 sekunden (twc-ScaryAverageCroquetteSpicyBoy-3IL7AivDgB2SfdFD, 2024-04-13, clip, KIESKAUER)
+Link: https://clips.twitch.tv/ScaryAverageCroquetteSpicyBoy-3IL7AivDgB2SfdFD
+Kurzinhalt: FIBO: Adam rutscht bei einer Halte-Challenge ab („keine 20 Sekunden“).
+- [Gag] 00:42 – „Ich bin auch eigentlich ein sportlicher Typ! Ich halte immer viel durch!“
+
+## Adam trifft Sascha Huber (twc-SingleLittleCasetteCoolCat-Xlr2HWiL16xfiKJi, 2024-04-13, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SingleLittleCasetteCoolCat-Xlr2HWiL16xfiKJi
+Kurzinhalt: Adam trifft Sascha Huber: „Adam, die Legende!“ – „Man erkennt mich an den mehreren Kameraperspektiven.“
+- [Person] Sascha Huber (Fitness-YouTuber).
+- [Gag] 00:14 – „Man erkennt mich an den mehreren Kameraperspektiven!“
+- [Fakt] 00:17 – „Einfach immer und überall live! … Adam taucht auf, egal wo.“
+
+## Ohshiet (twc-BlushingGlamorousShallotBuddhaBar-Bb4hZ5bUgpyLVP-c, 2024-04-20, clip, malakka__)
+Link: https://clips.twitch.tv/BlushingGlamorousShallotBuddhaBar-Bb4hZ5bUgpyLVP-c
+Kurzinhalt: 4/20 (Apr. 2024): Jemand ist sichtlich stoned, Umstehende warnen.
+- [Fakt] Drogen/Privatperson → [kein Gag].
+
+## etwas perverses (twc-CrazyColorfulSardineNotATK-68yiX7XFUOwyi7lm, 2024-04-20, clip, KIESKAUER)
+Link: https://clips.twitch.tv/CrazyColorfulSardineNotATK-68yiX7XFUOwyi7lm
+Kurzinhalt: Ein Handzeichen könnte etwas Perverses bedeuten – Adam distanziert sich bei Twitch.
+- [Gag] 00:09 – „Ich distanziere mich davon, Twitch.“
+
+## Adam hat schon gekifft (twc-EagerFrailBearTebowing-XrruX2RUyvirIQ9U, 2024-04-20, clip, KIESKAUER)
+Link: https://clips.twitch.tv/EagerFrailBearTebowing-XrruX2RUyvirIQ9U
+Kurzinhalt: 4/20-Event: Adam erzählt, er habe schon im Stream gekifft (Niederlande, „Happy 420“).
+- [Fakt] 00:04 – „Ich habe ja auch schon mal im Stream gekifft, als wir in den Niederlanden waren.“
+
+## ich kann mich auch ausziehen (twc-LightPerfectAdminChocolateRain-iTG60Gozw7bs5z7M, 2024-04-20, clip, KIESKAUER)
+Link: https://clips.twitch.tv/LightPerfectAdminChocolateRain-iTG60Gozw7bs5z7M
+Kurzinhalt: 4/20: Adam hat 6.000 Zuschauer statt 3.000 – Witze, wie viele es beim Ausziehen wären.
+- [Fakt] 00:03 – ca. 6.000 Zuschauer, vorher 3.000 (Apr. 2024).
+- [Gag] 00:10 – „Wenn ihr gleich weggeht, sind es wieder nur 3.000.“
+
+## "die größte f*tze" (twc-SilkyOriginalMarrowBigBrother-Hu1FDi_hsRMEpP8t, 2024-04-20, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SilkyOriginalMarrowBigBrother-Hu1FDi_hsRMEpP8t
+Kurzinhalt: 4-s-Clip mit derber Selbstbezeichnung (Kontext unklar).
+- [Fakt] kein verwertbarer Inhalt (derb, nicht zitiert).
+
+## Happy 420 Gönrgy (twc-SmoothRefinedToadOSfrog-9BcRx2_NUEd4p37N, 2024-04-20, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SmoothRefinedToadOSfrog-9BcRx2_NUEd4p37N
+Kurzinhalt: „Happy 420!“ – ein Fan schaut Adam „seit du der alte Adam warst“.
+- [Gag] 00:11 – „Ich bin famous.“
+- [Fakt] 00:08 – „Seit du der alte Adam warst“ – Fan seit langem.
+
+## Sie wollte mit Adam schlafen (twc-FaithfulSpookyChipmunkChefFrank-uZ-ODcPgtYPvL2n_, 2024-04-29, clip, KIESKAUER)
+Link: https://clips.twitch.tv/FaithfulSpookyChipmunkChefFrank-uZ-ODcPgtYPvL2n_
+Kurzinhalt: Adam beantwortet eine Frage zu einer Frau, die ihm ein Angebot machte – er lehnte dankend ab.
+- [Fakt] Privates Detail Dritter → [kein Gag]; Adam lehnte ab.
+
+## fäden ziehen (twc-StormySpinelessLegFailFish-NwOOGwgcLqLuC3re, 2024-04-29, clip, KIESKAUER)
+Link: https://clips.twitch.tv/StormySpinelessLegFailFish-NwOOGwgcLqLuC3re
+Kurzinhalt: Bei einer Behandlung werden Fäden gezogen; Adam bittet die Regie, eklige Stellen zu blurren.
+- [Fakt] Gesundheit (Fäden ziehen, Apr. 2024) → [kein Gag].
+- [Mechanik] 00:05 – „Das kann man ein bisschen blurren … ich sag der Regie Bescheid.“
+
+## model (twc-WrongStrongVampireSaltBae-6S_OSGOYp2nzQow6, 2024-04-30, clip, dsc200)
+Link: https://clips.twitch.tv/WrongStrongVampireSaltBae-6S_OSGOYp2nzQow6
+Kurzinhalt: Adam spielt Modelfotograf: „Modelpose Nummer 1“, „Dummheitsblick“ – „klingt professionell“.
+- [Gag] 00:14 – „Tu so, als wenn du die AGB niemals gelesen hast.“
+- [Gag] 00:49 – „Ergibt alles überhaupt keinen Sinn, aber klingt professionell.“
+
+## are you famous? (twc-SpotlessNastyAdminYouWHY-O_XpQmqgXQ1EpB8h, 2024-05-05, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SpotlessNastyAdminYouWHY-O_XpQmqgXQ1EpB8h
+Kurzinhalt: Liverpool (Mai 2024): Ein Einheimischer fragt, ob Adam ein Star ist – Adam: „Knossi.“
+- [Gag] 00:09 – „What's your name?“ – „Knossi.“ (Adam gibt sich als Knossi aus)
+- [Ort] Liverpool/England.
+
+## free shots (twc-TallSingleCroissantBCWarrior-0c7foBpL-FuHCdsL, 2024-05-05, clip, KIESKAUER)
+Link: https://clips.twitch.tv/TallSingleCroissantBCWarrior-0c7foBpL-FuHCdsL
+Kurzinhalt: Liverpool: Ein „semi-famous“ Influencer namens Theo macht Werbung für sein Lokal an der Anfield Road („Salt & Pepper Chicken“); Adam versteht nichts.
+- [Ort] Anfield Road, Liverpool.
+- [Gag] 00:34 – „In Germany, we say: jede Chance nutzen.“
+- [Gag] 00:38 – „Im Endergebnis hab ich eigentlich nichts verstanden. Habt ihr was?“
+
+## livapoo (twc-TriumphantOriginalOstrichTTours-hmYapuj_tlsiACIF, 2024-05-05, clip, KIESKAUER)
+Link: https://clips.twitch.tv/TriumphantOriginalOstrichTTours-hmYapuj_tlsiACIF
+Kurzinhalt: Liverpool (Mai 2024): „Wir sind in Liverpool!“ – Sprechchöre.
+- [Ort] Liverpool.
+- [Fakt] Sprechchöre, kein weiterer Inhalt.
+
+## Jeremy und Adam labbern irgendwas auf Polnisch (twc-AmusedAnimatedEggPraiseIt-awLX2-ODY9jX7S9U, 2024-05-06, clip, hannss27)
+Link: https://clips.twitch.tv/AmusedAnimatedEggPraiseIt-awLX2-ODY9jX7S9U
+Kurzinhalt: Mit Jeremy (Polnisch, laut Titel): „… dass ich jetzt endlich weiß, wie ich mit Parfüm umzugehen habe.“
+- [Person] Jeremy (spricht Polnisch, laut Titel).
+- [Gag] 00:00 – „Ich bin sehr beeindruckt, dass ich jetzt endlich weiß, wie ich mit Parfüm umzugehen habe.“
+
+## Jeremy 🇵🇱 Zapach (twc-ShyDepressedDogBudBlast-HGDo24u3tm8hMlpB, 2024-05-06, clip, Invad0rKim)
+Link: https://clips.twitch.tv/ShyDepressedDogBudBlast-HGDo24u3tm8hMlpB
+Kurzinhalt: Interview auf Polnisch/Deutsch mit Jeremy über TikTok; Zitat (frei nach da Vinci) „Simplicity ist die größte Form von Kompetenz“ – ohne Edits sei höhere Kunst.
+- [Fakt] 00:14 – Adam/Jeremy wechseln ins Polnische.
+- [Gag] 00:24 – „Simplicity ist die größte Form von Kompetenz.“ (frei zitiert, unsicher wer spricht)
+- [Fakt] 00:33 – „Wenn es dir so gut ist, ohne Edits zu gehen, das ist eine höhere Form von Kunst.“ (Live statt Schnitt)
+
+## montes kameramann (twc-DullMagnificentBulgogiM4xHeh-yt2Oo3DOwOX1-jjv, 2024-05-11, clip, KIESKAUER)
+Link: https://clips.twitch.tv/DullMagnificentBulgogiM4xHeh-yt2Oo3DOwOX1-jjv
+Kurzinhalt: TTS-Durchsage in Monte-Manier: Sein Kameramann sei „ein Dulli“, Adam soll Kurse geben – „als Deutschlands größter Streamer“.
+- [Mechanik] 00:00 – TTS-Spende imitiert Monte (vermutlich KI-Stimme).
+- [Gag] 00:12 – „Der verwackelt andauernd das Bild. Machst du so Konsultationen …?“
+- [Person] Monte (als Absender imitiert).
+
+## eleven meters (twc-FragileGenerousGuanacoYee-MYvFf2BfKbfSVqIB, 2024-05-11, clip, KIESKAUER)
+Link: https://clips.twitch.tv/FragileGenerousGuanacoYee-MYvFf2BfKbfSVqIB
+Kurzinhalt: Adam sucht „wie ein dummer Idiot auf der Live-Television in Deutschland“ einen Stand am Riesenrad („eleven meters“).
+- [Gag] 00:12 – „… weil ich es suchte wie ein dummer Idiot, auf der Live-Television in Deutschland.“
+- [Ort] Riesenrad (Volksfest/Event, unsicher).
+
+## Hafengeburtstag Hamburg - mit 1h Schlaf in der letzten Nacht auf der letzten Kreuzfahrt-Nacht haha (twc-NurturingRelatedBaguetteTheRinger-ceNUuS5ZsRoX9LS1, 2024-05-17, clip, PhilippTT_Showbizz)
+Link: https://clips.twitch.tv/NurturingRelatedBaguetteTheRinger-ceNUuS5ZsRoX9LS1
+Kurzinhalt: Hamburger Hafengeburtstag (Mai 2024), nach der letzten Kreuzfahrt-Nacht mit 1 h Schlaf; Fan lobt die entspannten Streams.
+- [Ort] Hamburg, Hafengeburtstag.
+- [Fakt] Laut Titel: nur 1 Stunde Schlaf nach der letzten Kreuzfahrt-Nacht.
+- [Fakt] 00:00 – Fan: „Ich liebe diese Streams und sie sind immer so maximal entspannt.“
+
+## Lola merkt nichts (twc-AbstemiousZanyLettuceAllenHuhu-dIFvC8i6DG7YKViz, 2024-05-19, clip, willi063)
+Link: https://clips.twitch.tv/AbstemiousZanyLettuceAllenHuhu-dIFvC8i6DG7YKViz
+Kurzinhalt: „Wer nicht will, der hat schon.“ (Lola merkt nichts, laut Titel).
+- [Gag] 00:00 – „Wer nicht will, der hat schon.“
+- [Person] Lola (laut Titel).
+
+## Sie kann nicht glauben was sie hört (twc-ArborealLazyChamoisGrammarKing-H33Ba39xgrWylGoq, 2024-05-19, clip, manicpanic111)
+Link: https://clips.twitch.tv/ArborealLazyChamoisGrammarKing-H33Ba39xgrWylGoq
+Kurzinhalt: Adam spricht über eine Nasen-OP (Knubbel weg) und unterschiedliche Reaktionen; danach derbes Gespräch.
+- [Fakt] Gesundheit/Körper (Nasen-OP) → [kein Gag]; derber Rest nicht verwertet.
+
+## Streamsniper Lola (twc-AverageWealthyArugulaDoritosChip-PbN_AQbo7HozHN_A, 2024-05-20, clip, grinsepilz)
+Link: https://clips.twitch.tv/AverageWealthyArugulaDoritosChip-PbN_AQbo7HozHN_A
+Kurzinhalt: Adam will Lola in den Stream holen, sie kommt nicht – „Stream-Sniperin Lola sitzt im Bus, kompletter Plottwist“.
+- [Person] Lola.
+- [Gag] 00:28 – „Lola sitzt im Bus, okay, kompletter Plottwist.“
+
+## NPC joint in die Lobby (twc-CoweringCrispyAxeChocolateRain-asxM-PQRAoanSPJy, 2024-05-20, clip, KIESKAUER)
+Link: https://clips.twitch.tv/CoweringCrispyAxeChocolateRain-asxM-PQRAoanSPJy
+Kurzinhalt: Fußballfans stellen sich ins Bild; Adam: „Direktes Reinlaufen suggeriert mir, dass Sie ein Interview wollen“; Holstein-Kiel-Fans.
+- [Gag] 00:05 – „Ein direktes Ins-Bild-Treten suggeriert mir, dass Sie ein Interview wollen.“
+- [Gag] 00:29 – „Ist es Motivation oder schon eine Drohung? Man weiß es nicht.“
+- [Fakt] Holstein Kiel (Aufstieg Mai 2024).
+
+## versteinert sprachlos und eskalation auf einmal (twc-AuspiciousWildStrawberryUnSane-wCx_U6c2UvqgdQdW, 2024-05-25, clip, vspowerr)
+Link: https://clips.twitch.tv/AuspiciousWildStrawberryUnSane-wCx_U6c2UvqgdQdW
+Kurzinhalt: Schlagermove Hamburg: Adam dachte, jemand will ihn umarmen; Neujahrsvorsatz-Satz „Im Umgang mit Menschen möchte ich souveräner werden“.
+- [Ort] Schlagermove, Hamburg.
+- [Gag] 00:19 – „Im Umgang mit Menschen möchte ich zukünftig souveräner werden.“ – „… noch eine Schippe drauflegen.“
+
+## KuchenTv (twc-ExquisiteSmoggyShingleKeepo-UVC9MoQ5tCCPLonX, 2024-05-25, clip, donstiven)
+Link: https://clips.twitch.tv/ExquisiteSmoggyShingleKeepo-UVC9MoQ5tCCPLonX
+Kurzinhalt: KuchenTV wird erwähnt; jemand „arbeitet nicht während des Trinkens“.
+- [Person] KuchenTV.
+- [Gag] 00:07 – „Ich arbeite nicht während des Trinkens.“
+
+## Ok (twc-MiniatureCrowdedDugongBudBlast-07b25H7s1Q_MggGj, 2024-05-25, clip, 069marcello)
+Link: https://clips.twitch.tv/MiniatureCrowdedDugongBudBlast-07b25H7s1Q_MggGj
+Kurzinhalt: Schlagermove (andere Version des „souveräner werden“-Moments).
+- [Gag] 00:06 – „Im Umgang mit Menschen möchte ich zukünftig souveräner werden.“
+
+## Adam wird geküsst (Schlagermove Hamburg) (twc-ProtectiveAmazingFalconSMOrc-GEFQWm2bXIBKFHdJ, 2024-05-25, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/ProtectiveAmazingFalconSMOrc-GEFQWm2bXIBKFHdJ
+Kurzinhalt: Schlagermove: Adam wird geküsst, hat akustisch nichts verstanden.
+- [Gag] 00:06 – „Ich hab's akustisch nicht verstanden. Hat's irgendwas Böses gesagt?“
+
+## Adam der Kämpfer (twc-RoughAmorphousBee4Head-ImiSMNHWh4WUyikH, 2024-05-25, clip, willi063)
+Link: https://clips.twitch.tv/RoughAmorphousBee4Head-ImiSMNHWh4WUyikH
+Kurzinhalt: Ein Kind kennt Adam als „Skyline TV“ (hat für Montana Black ein Event moderiert); Adam leiht sich ein Schaumstoffschwert für ein Duell und verliert.
+- [Fakt] 00:10 – Adam moderierte ein ganzes Event für Montana Black.
+- [Gag] 00:34 – „Oha, mit dem hab ich viel mehr Kraft.“ – „Das war ein guter Tausch.“
+- [Gag] 00:54 – „Ein massiver Schlag in die Fresse konnte das Duell beenden.“
+
+## Erfolgreich? Wie hat Adam das nur gemacht? (twc-FaintCuteSashimiSwiftRage-F5O6luUJu4Hm_H-H, 2024-06-04, clip, willi063)
+Link: https://clips.twitch.tv/FaintCuteSashimiSwiftRage-F5O6luUJu4Hm_H-H
+Kurzinhalt: Adam schafft etwas ohne zu wissen wie – „Ich hinterfrage gerade die Welt.“
+- [Gag] 00:11 – „Ich hinterfrage gerade die Welt.“
+- [Gag] 00:28 – „Wie hab ich das denn gemacht?“
+
+## Straßendoktor (twc-ObeseKitschyPeppermintWOOP-3k9_pek2MQGNzcSf, 2024-06-07, clip, KIESKAUER)
+Link: https://clips.twitch.tv/ObeseKitschyPeppermintWOOP-3k9_pek2MQGNzcSf
+Kurzinhalt: Mexiko (Juni 2024): Straßendoktoren messen Blutdruck; ein Passant ruft „Ich liebe dich“.
+- [Ort] Mexiko (Universitätsgegend).
+- [Gag] 00:29 – „Du bist wie ein Straßen-Doktor? Wie ein Street-Doktor?“
+- [Fakt] Gesundheitsangebot → neutral.
+
+## Opernsänger kann Deutsch (twc-TacitNicePidgeonWoofer-jkavRW3-wf90_XUK, 2024-06-07, clip, KIESKAUER)
+Link: https://clips.twitch.tv/TacitNicePidgeonWoofer-jkavRW3-wf90_XUK
+Kurzinhalt: Mexiko: Opernsänger, einer spricht etwas Deutsch.
+- [Ort] Mexiko.
+- [Fakt] 00:17 – „Wir singen Opera.“
+
+## gay... äh geil (twc-IcyExcitedPeafowlKAPOW-7jPl-PEYh75mA0Kw, 2024-06-14, clip, KIESKAUER)
+Link: https://clips.twitch.tv/IcyExcitedPeafowlKAPOW-7jPl-PEYh75mA0Kw
+Kurzinhalt: EM 2024: Adam verspricht sich („gay … äh geil“).
+- [Gag] 00:12 – „Wenn man so hofft, dass man nicht weit genug am Mikrofon war, aber da gibt es kein Erbarmen.“
+- [Fakt] EM-Übertragung (Juni 2024).
+
+## Anton wäscht extra Hände 😂 (twc-KnottyPoorGrassVoteNay-FcOJDJ8vaRx3TUa6, 2024-06-14, clip, Kushke)
+Link: https://clips.twitch.tv/KnottyPoorGrassVoteNay-FcOJDJ8vaRx3TUa6
+Kurzinhalt: Adam probiert etwas Leckeres („10 von 10“); laut Titel wäscht Anton extra Hände.
+- [Person] Anton (laut Titel).
+- [Gag] 00:05 – „Das ist echt eine 10 von 10.“
+
+## Kuss Dodge (twc-NurturingFunnyOrangeCharlieBitMe-x7FgIJxzoFW932Zv, 2024-06-14, clip, JeankrikriAkaOverlord)
+Link: https://clips.twitch.tv/NurturingFunnyOrangeCharlieBitMe-x7FgIJxzoFW932Zv
+Kurzinhalt: Eine Frau wollte Adam küssen – „Kuss-Dodge“.
+- [Gag] 00:07 – „Die wollte mich küssen?“
+
+## Adams Bestrafung (twc-OriginalImportantWeaselUncleNox-rRxzqgr_DdYXkKlf, 2024-06-14, clip, KIESKAUER)
+Link: https://clips.twitch.tv/OriginalImportantWeaselUncleNox-rRxzqgr_DdYXkKlf
+Kurzinhalt: Bestrafungsspiel: Ohrläppchen-Schnipsen; Isar darf auch einmal.
+- [Gag] 00:08 – „Stell dich nicht so an, Adam!“
+- [Person] Isar (Begleiter, unsicher), „Tone“.
+- [Mechanik] Bestrafung nach verlorenem Spiel.
+
+## Sie wurden gescamt (twc-SpunkyTrustworthyAsteriskVoteNay-6SnLjDDxbLEw4NZp, 2024-06-14, clip, iRex0308)
+Link: https://clips.twitch.tv/SpunkyTrustworthyAsteriskVoteNay-6SnLjDDxbLEw4NZp
+Kurzinhalt: Adam und Begleiter „schenken“ einem Paar einen Kaffeebecher als Konzept-Gag („monatelang überlegt“).
+- [Gag] 00:14 – „Wir haben uns das Konzept monatelang überlegt.“
+- [Gag] 00:19 – „Immer gut, wenn man sich das vor dem Verschenken überlegt.“
+
+## BITTE WAS ????? (twc-BoldVictoriousBananaBibleThump-_gZ6yDLpWjZLFzLU, 2024-06-15, clip, shadowshark12)
+Link: https://clips.twitch.tv/BoldVictoriousBananaBibleThump-_gZ6yDLpWjZLFzLU
+Kurzinhalt: EM 2024: Gesichtsbemalung mit zwei Flaggen (Spanien/Kroatien) – Adam verspricht sich peinlich.
+- [Gag] 00:22 – Versprecher bei „Gesichtsbemalung“ („Entschuldigung“).
+- [Gag] 00:00 – Idee: je Seite die passende Flagge zu den jeweiligen Fans drehen.
+- [Gag] 00:25 – „I'm so sorry, but my Deutsch is schlecht.“
+
+## Happy (twc-DepressedHyperWolfAMPEnergy-dtcZ9dt_hIoE0jZR, 2024-06-15, clip, frekkaTV)
+Link: https://clips.twitch.tv/DepressedHyperWolfAMPEnergy-dtcZ9dt_hIoE0jZR
+Kurzinhalt: Nur Musik, „Nice, nice, nice“.
+- [Fakt] kein verwertbarer Inhalt.
+
+## Auto fährt auf dem Radweg (twc-AbrasiveBlushingJalapenoTriHard-IyCG0-3PX2SQWYQM, 2024-06-16, clip, cptbalu1990)
+Link: https://clips.twitch.tv/AbrasiveBlushingJalapenoTriHard-IyCG0-3PX2SQWYQM
+Kurzinhalt: Hannover: Ein Auto fährt auf dem Radweg – „Vielleicht denkt er, er wäre ein Fahrrad“.
+- [Ort] Hannover.
+- [Gag] 00:20 – „Vielleicht denkt er, er wäre ein Fahrrad.“
+
+## TAUBEN SIND DROHNEN!! (twc-AbstruseTentativeTofuWoofer-IzPYZQuEjxJb9HmO, 2024-06-16, clip, civil_cannibal)
+Link: https://clips.twitch.tv/AbstruseTentativeTofuWoofer-IzPYZQuEjxJb9HmO
+Kurzinhalt: TTS-Durchsage nach einer Begegnung mit einer „Taubenfrau“: „Tauben sind Drohnen!“; Adam: Nils soll es sofort abspielen; jemand erinnert an geliehene Kanalpunkte.
+- [Gag] 00:00 – „Tauben sind Drohnen! … Die Pappe-Taube wird deine Frequenzbänder stören! Run!“
+- [Mechanik] 00:10 – Durchsagen werden von Nils (Regie) abgespielt/freigegeben.
+- [Mechanik] 00:16 – „Ich hab dir Kanalpunkte geliehen, you remember?“ – Kanalpunkte-Gag.
+- [Idee] Verschwörungs-Durchsage „Tauben sind Drohnen!“ bei Taubenschwärmen.
+
+## Frau zaubert Taube aus dem Beutel (twc-BlueColdbloodedWombatCharlietheUnicorn-RRxEF47bbTiMGFN4, 2024-06-16, clip, cptbalu1990)
+Link: https://clips.twitch.tv/BlueColdbloodedWombatCharlietheUnicorn-RRxEF47bbTiMGFN4
+Kurzinhalt: Eine Tierärztin holt eine Taube aus einem Beutel (hat sie wegen Verschnürung eingefangen) – wirkt wie ein Zaubertrick.
+- [Fakt] 00:22 – „Ich bin Tierärztin.“ Taube wurde befreit, „ihr geht's super“.
+- [Gag] Titel: „Frau zaubert Taube aus dem Beutel“.
+
+## Immer weiter Hustlen (twc-InterestingSeductiveSnoodKeepo-ZFhIM_dgcQSUJUmi, 2024-06-16, clip, whitetee2)
+Link: https://clips.twitch.tv/InterestingSeductiveSnoodKeepo-ZFhIM_dgcQSUJUmi
+Kurzinhalt: Ein Bettler: „Wir werden zwar gefilmt, aber immer weiter schnorren – man hört nie auf zu hustlen“; Adam sucht Münzen und einen US-Schein.
+- [Fakt] Privatperson in Notlage → [kein Gag].
+- [Fakt] 00:14 – Adam hat Münzen, sucht einen Schein aus Amerika.
+
+## sie (twc-HedonisticRichHyenaBabyRage-548VEY0EfysjzhwB, 2024-06-27, clip, spuky201o)
+Link: https://clips.twitch.tv/HedonisticRichHyenaBabyRage-548VEY0EfysjzhwB
+Kurzinhalt: Eine Gesprächspartnerin stellt klar, dass sie eine Frau ist, weil der Chat rätselte; Kommentare wurden gelöscht.
+- [Mechanik] 00:13 – Abfällige Chatkommentare werden gelöscht.
+- [Fakt] Persönliches Detail einer Dritten → [kein Gag].
+
+## Ladies first (twc-ElatedDistinctDiamondGOWSkull-EhKHjX3wQnvnXJHZ, 2024-06-28, clip, civil_cannibal)
+Link: https://clips.twitch.tv/ElatedDistinctDiamondGOWSkull-EhKHjX3wQnvnXJHZ
+Kurzinhalt: Foto-Wunsch „von Knossi“; „Ladies first?“ – „Nein, Adam Saga first.“
+- [Gag] 00:07 – „Ladies first?“ – „Nein, nein, Adam Saga first.“
+- [Fakt] 00:01 – Fan kennt Adam „von Knossi“.
+
+## Jesus Christus auf der Dokomi (twc-HonestDeterminedRhinocerosKappa-5H1c7Mw5nvCaLA5B, 2024-06-28, clip, nasdaqqq)
+Link: https://clips.twitch.tv/HonestDeterminedRhinocerosKappa-5H1c7Mw5nvCaLA5B
+Kurzinhalt: DoKomi 2024 (Jesus-Cosplay laut Titel); kaum Inhalt.
+- [Ort] DoKomi.
+- [Fakt] kaum verwertbarer Inhalt.
+
+## Da hats gekracht (twc-NicePiercingMagpieKAPOW-25sjfJU7_HPN4BcR, 2024-06-28, clip, Syruun)
+Link: https://clips.twitch.tv/NicePiercingMagpieKAPOW-25sjfJU7_HPN4BcR
+Kurzinhalt: „Wir sind vorhin auf den Parkplatz gefahren und ich traute meinen Augen nicht.“ (4 s)
+- [Gag] 00:00 – „… ich traute meinen Glauben nicht“ (Versprecher).
+
+## UwU 4 (twc-ShinyLivelyCoyoteCoolStoryBob-aFadpOyG3WJK8Pyv, 2024-06-28, clip, civil_cannibal)
+Link: https://clips.twitch.tv/ShinyLivelyCoyoteCoolStoryBob-aFadpOyG3WJK8Pyv
+Kurzinhalt: Adam und eine Cosplayerin sammeln „ein Uwe“ (UwU) ein – gemeinsames „Uwe!“.
+- [Gag] 00:00 – „Wir müssen noch ein Uwe einsammeln.“
+- [Idee] Sammelobjekt „Uwe“ (UwU) auf Conventions.
+
+## hallo (twc-SnappyCrackyCrabHoneyBadger-j6c_ReaJ5RhPqZ2k, 2024-06-28, clip, civil_cannibal)
+Link: https://clips.twitch.tv/SnappyCrackyCrabHoneyBadger-j6c_ReaJ5RhPqZ2k
+Kurzinhalt: „Hallo. Hi. Dann laufen wir einfach weiter.“ (5 s)
+- [Fakt] kein verwertbarer Inhalt.
+
+## oh du sprichst deutsch!? (twitchcon) (twc-CaringSullenCockroachUWot-a9jopZh-3K7RAoUD, 2024-06-29, clip, eisenmann076)
+Link: https://clips.twitch.tv/CaringSullenCockroachUWot-a9jopZh-3K7RAoUD
+Kurzinhalt: TwitchCon Rotterdam 2024: Ein Niederländer spricht akzentfrei Deutsch (Mutter ist Deutsche).
+- [Ort] TwitchCon (Juni 2024, Niederlande).
+- [Gag] 00:10 – „Boah, das hast du so komplett akzentfrei gesagt.“
+
+## Deutschlaaaaaand (twc-BadLivelyOctopusBudStar-k_HQ1C-1phYq_biA, 2024-07-05, clip, KIESKAUER)
+Link: https://clips.twitch.tv/BadLivelyOctopusBudStar-k_HQ1C-1phYq_biA
+Kurzinhalt: EM 2024: Ein Fan tippt 5:0 für Deutschland, Stimmung kippt in Sekunden; Adam tippt 3:0.
+- [Gag] 00:15 – „Wie konnte das so schnell eskalieren? … Temperamentwechsel innerhalb von Sekunden.“
+- [Gag] 00:21 – „Denk ich ja fast, ich bin zu Besuch bei meiner Familie.“
+- [Fakt] 00:24 – Adams Tipp: Deutschland gewinnt 3:0.
+
+## Adam am blasen (twc-HeadstrongCovertGarlicTTours-xZTcf3RnoKNqDxvA, 2024-07-05, clip, KIESKAUER)
+Link: https://clips.twitch.tv/HeadstrongCovertGarlicTTours-xZTcf3RnoKNqDxvA
+Kurzinhalt: Adam bläst ein Instrument (Horn), Wortspiele; jemand nennt ihn „Knossis Kollegen – Spaß“; Biersorten aus aller Welt.
+- [Gag] 00:32 – „Du bist Knossis Kollege. Spaß, Spaß, Spaß.“
+- [Gag] 00:00 – „Der klingt geil, aber auch ein bisschen traurig.“
+
+## Kuss im Hintergrund (twc-NiceImpartialMallardNomNom-JWxK09ilzuuS8oCw, 2024-07-05, clip, AbryssLIVE)
+Link: https://clips.twitch.tv/NiceImpartialMallardNomNom-JWxK09ilzuuS8oCw
+Kurzinhalt: VfB-Stuttgart-Fans singen „Europapokal“ (Fangesang, nicht zitiert).
+- [Fakt] Stuttgart-Fans feiern Europapokal (Juli 2024).
+
+## Backflips (twc-StylishArbitraryBibimbapPeteZaroll-pF8LzFpr7AeGqI00, 2024-07-05, clip, KIESKAUER)
+Link: https://clips.twitch.tv/StylishArbitraryBibimbapPeteZaroll-pF8LzFpr7AeGqI00
+Kurzinhalt: Jemand macht Backflips; Adam mahnt zur Sicherheit.
+- [Gag] 00:12 – „Mit Brille oder ohne. So dass ihr es sicher macht. Das ist das Allerwichtigste.“
+
+## IRL überall 4.0 (twc-ColdbloodedSlipperySkunkDendiFace-5sBSIvoFF8bSFMaF, 2024-07-15, clip, eisenmann076)
+Link: https://clips.twitch.tv/ColdbloodedSlipperySkunkDendiFace-5sBSIvoFF8bSFMaF
+Kurzinhalt: „IRL überall 4.0“: dieselbe TTS-Zeile wie beim Ballon – „Kann nicht sein, dass Skyline der einzige Mensch ist, der überall Internet bekommt“.
+- [Mechanik] 00:02 – Wiederkehrende TTS-Durchsage (vgl. Clip 9) – Running Gag „Adam hat überall Internet“.
+- [Gag] 00:19 – „Was für geile unterschiedliche Streams wir haben, oder?“
+- [Idee] Durchsage „Skyline ist der einzige Mensch, der überall Internet hat“ bei Funkloch-freien Stellen.
+
+## ADAM IN GEFAHR (twc-FriendlyEndearingSnoodPeanutButterJellyTime-Ncla4tc7LGEE_HC7, 2024-07-15, clip, civil_cannibal)
+Link: https://clips.twitch.tv/FriendlyEndearingSnoodPeanutButterJellyTime-Ncla4tc7LGEE_HC7
+Kurzinhalt: USA (Juli 2024), Hurrikan-/Unwetterjagd: Adam navigiert durch Sturm („Oh Junge, das fegt hier aber“).
+- [Gag] 00:05 – „Links, links, okay, shit. Sorry, verwechselt.“
+- [Gag] 00:21 – „Oh, Junge, das fegt hier aber.“
+- [Fakt] Unwetterjagd in den USA (Juli 2024).
+
+## Mega Blitz (twc-HelplessBlightedAsparagusSuperVinlin-GPHVKRkFrBYXW0D8, 2024-07-15, clip, Freaky_Playz_)
+Link: https://clips.twitch.tv/HelplessBlightedAsparagusSuperVinlin-GPHVKRkFrBYXW0D8
+Kurzinhalt: „Oh, mega Blitz, Alter.“ (Gewitter).
+- [Gag] 00:00 – „Oh, mega Blitz, Alter.“
+
+## Mitten im Tornado (twc-KnottyFamousSandpiperKappaPride-rUHdHcYziduglDve, 2024-07-15, clip, KIESKAUER)
+Link: https://clips.twitch.tv/KnottyFamousSandpiperKappaPride-rUHdHcYziduglDve
+Kurzinhalt: „Leute, wir sind mitten im Tornadogebiet!“ – und schon wieder draußen: „Das ist nicht glaubwürdig.“
+- [Gag] 00:00 – „Wir sind mitten im Tornadogebiet! Ich weiß nicht, wann wir hier wieder rauskommen.“ – 00:05 „Achso, jetzt kommen wir raus.“
+- [Gag] 00:08 – „Ja, Leute, das ist nicht glaubwürdig.“
+
+## Tesla Panne (twc-RespectfulKnottyDonkeySoBayed-MDRIJ3-1Lx-NC1sy, 2024-07-15, clip, KIESKAUER)
+Link: https://clips.twitch.tv/RespectfulKnottyDonkeySoBayed-MDRIJ3-1Lx-NC1sy
+Kurzinhalt: USA: Adam fragt, ob er rechts halten darf, um VIP zu vergeben; der Tesla meldet eine Panne, Adam muss manuell eingreifen.
+- [Mechanik] 00:00 – Adam vergibt VIP-Status am Handy während der Fahrt.
+- [Gag] 00:20 – „Tesla hat mich schon bei anderen Vergehen nicht gewarnt.“
+- [Fakt] 00:31 – „Oh nein, der Tesla schreibt, er hat eine Panne.“ (Mietwagen USA, Juli 2024)
+- [Idee] Tesla-Pannenmeldung als Event.
+
+## Adam in Gefahr (Blitz während Adam Ast wegräumt") (twc-DoubtfulGloriousNikudonNerfBlueBlaster-ypiR9-pCgYwE_AH4, 2024-07-16, clip, flo350)
+Link: https://clips.twitch.tv/DoubtfulGloriousNikudonNerfBlueBlaster-ypiR9-pCgYwE_AH4
+Kurzinhalt: „Hurricane-Jagd“: Adam räumt einen Ast von der Straße, während es blitzt.
+- [Gag] 00:00 – „Es ist Hurricane-Jagd. Wer hätte gedacht, dass auch Sachen auf der Straße liegen und entfernt werden müssen.“
+- [Gag] 00:07 – „Scheiße, ist das hier nass!“
+- [Idee] Hindernis „Ast auf der Straße“ – aussteigen und wegräumen.
+
+## Fritten in's Eis (twc-BeautifulSmellyAxeChefFrank-CO42sKJBGQ91S7u8, 2024-07-17, clip, manicpanic111)
+Link: https://clips.twitch.tv/BeautifulSmellyAxeChefFrank-CO42sKJBGQ91S7u8
+Kurzinhalt: USA: Pommes in Eis (Schoko) dippen – Adam skeptisch.
+- [Gag] 00:15 – „Ah, ich habe Eistee verstanden.“
+- [Gag] 00:40 – „Das sieht nach etwas aus, was ich nicht tun sollte.“
+- [Idee] Raststätten-Snack „Pommes in Eis“.
+
+## Trödeladam (twc-BumblingDeliciousWhaleLeeroyJenkins-46OlESX-98Bcaf4M, 2024-07-17, clip, civil_cannibal)
+Link: https://clips.twitch.tv/BumblingDeliciousWhaleLeeroyJenkins-46OlESX-98Bcaf4M
+Kurzinhalt: „Trödeladam“: Adam hat sich verquatscht, „Okay, stop!“.
+- [Gag] 00:03 – „Ich hab mich verquatscht.“
+
+## U.S.A (twc-ConfidentCourageousCakeBrainSlug-7_hH-D0iSf98kpXz, 2024-07-17, clip, Arnie412)
+Link: https://clips.twitch.tv/ConfidentCourageousCakeBrainSlug-7_hH-D0iSf98kpXz
+Kurzinhalt: USA: Riesige Portion – „Alles ist groß hier“, derber Statistik-Witz.
+- [Gag] 00:05 – „USA, USA. Alles ist groß hier.“
+- [Fakt] Rest derb, nicht zitiert.
+
+## Adam VS Kellnerin (twc-DependableFrigidShrimpPicoMause-JiIYSn-VNYUAIlRj, 2024-07-17, clip, jannes185)
+Link: https://clips.twitch.tv/DependableFrigidShrimpPicoMause-JiIYSn-VNYUAIlRj
+Kurzinhalt: Streit mit einer unfreundlichen Kellnerin (laute Musik), Beleidigungen; Adam: „Excuse me, that's just German.“
+- [Gag] 00:18 – „Excuse me, that's just German.“
+- [Fakt] Streit mit Privatperson → [kein Gag] für Beleidigungen.
+
+## Schweizer Tradition (twc-EndearingGiftedBottlePeteZarollTie-XliuHgqU4rLKtDY5, 2024-07-17, clip, KIESKAUER)
+Link: https://clips.twitch.tv/EndearingGiftedBottlePeteZarollTie-XliuHgqU4rLKtDY5
+Kurzinhalt: USA: Gespräch mit einer Schweizerin über Tradition (Shake Shack, McDonald's); sie sagt, Adam habe sich schon schlecht benommen.
+- [Gag] 00:16 – „Ich dachte, was 40 Jahre sich hier hält, das hat Tradition.“
+- [Gag] 00:27 – „Da hat die Tradition nicht gereicht, oder?“
+- [Fakt] Politischer Witz bei 00:38 → [kein Gag], weggelassen.
+
+## Adam singt :D (twc-ExcitedShortWeaselPhilosoraptor-kv_yjX4gkQRMGu7O, 2024-07-17, clip, spuky201o)
+Link: https://clips.twitch.tv/ExcitedShortWeaselPhilosoraptor-kv_yjX4gkQRMGu7O
+Kurzinhalt: Chicago: Adam singt improvisiert eine Version von „99 Luftballons“ („ich kenn den Text nicht“).
+- [Ort] Chicago.
+- [Gag] 00:08 – „Ich kenn den Text nicht, improvisier. Ihr versteht sowieso nichts von mir.“
+- [Fakt] Liedtext nicht zitiert.
+
+## Mutter (twc-HelpfulAlluringAirGuitarHeyGuys-qqJ6eMyeoTva7KxM, 2024-07-17, clip, chapTV)
+Link: https://clips.twitch.tv/HelpfulAlluringAirGuitarHeyGuys-qqJ6eMyeoTva7KxM
+Kurzinhalt: Begegnung mit unangenehmen Leuten; Adam will dringend weg und geht bewusst in die falsche Richtung.
+- [Gag] 00:50 – „Ich gehe jetzt zielstrebig auf die nächste Kreuzung, obwohl ich ganz genau weiß, dass es die falsche Richtung ist.“
+
+## "Natürlich, sie sind deutscher" (twc-NeighborlyZanyArugulaPeteZaroll-GEkESLSq0ufXcvVJ, 2024-07-17, clip, SirLeOssi)
+Link: https://clips.twitch.tv/NeighborlyZanyArugulaPeteZaroll-GEkESLSq0ufXcvVJ
+Kurzinhalt: Kellnerin: „Brauchen Sie Besteck? – Natürlich, Sie sind Deutscher.“
+- [Gag] 00:05 – „Natürlich, Sie sind Deutscher.“
+- [Gag] 00:17 – „Da hat sie doch die ganze Nettigkeit wieder ausgeglichen.“
+
+## music to loud (twc-SparklingSlickWormCharlieBitMe-tzxwDaFhQdHZmdz7, 2024-07-17, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SparklingSlickWormCharlieBitMe-tzxwDaFhQdHZmdz7
+Kurzinhalt: Adam bittet höflich, die Musik leiser zu machen – die Kellnerin lässt sie lauter drehen.
+- [Gag] 00:14 – „Ich vermute, wenn ich jetzt Ja sage, sagen Sie, das ist uns egal.“
+- [Gag] 00:19 – „He wants the music a little louder.“ – „No, no, no.“
+
+## Netter Abschied (twc-SuperHorribleMonkeyBudStar-FCYsY1j9XrDacNcp, 2024-07-17, clip, NilsCLXI)
+Link: https://clips.twitch.tv/SuperHorribleMonkeyBudStar-FCYsY1j9XrDacNcp
+Kurzinhalt: Rechnung kommt mit einer unfreundlichen Notiz („verpissen Sie sich“ mit Herz).
+- [Gag] 00:24 – „Es gibt halt engagiertere Kellner … und es gibt halt sowas.“
+- [Fakt] 00:30 – Beleidigung auf der Rechnung (Privatperson, [kein Gag]).
+
+## Laufhaus (twc-BitterPeacefulHyenaOSsloth-WIfVFeitOuz_hSEl, 2024-07-20, clip, DerKeller94)
+Link: https://clips.twitch.tv/BitterPeacefulHyenaOSsloth-WIfVFeitOuz_hSEl
+Kurzinhalt: Stadionführung: Chat „steuert den Kameramann“ („Geht mal zurück, Chat“).
+- [Gag] 00:04 – „Seit wann könnt ihr den Kameramann steuern?“
+- [Ort] Bundesliga-Stadion (unsicher welches).
+
+## 🤣🤣🤣 (twc-AmorphousFriendlyAlfalfaDancingBanana-VnGXn_vrTi3oSGx_, 2024-07-27, clip, MrDrD34TH)
+Link: https://clips.twitch.tv/AmorphousFriendlyAlfalfaDancingBanana-VnGXn_vrTi3oSGx_
+Kurzinhalt: Adam will schnell einen Clip mit Kissen machen – „die Guckenhalle“ (unsicher) ist unangenehm.
+- [Gag] 00:06 – „Aber ich will diesen einen Clip haben.“
+
+## adam super romantic in paris (twc-AnimatedEsteemedChimpanzeeHassanChop-74p94ReXBAySIqgo, 2024-07-27, clip, moritzschmid1)
+Link: https://clips.twitch.tv/AnimatedEsteemedChimpanzeeHassanChop-74p94ReXBAySIqgo
+Kurzinhalt: Paris (Juli 2024, Olympia): Adam will „Herz machen“ und scherzt übers Ablecken – „das schickt sich nicht“.
+- [Ort] Paris.
+- [Gag] 00:22 – „Aber das schickt sich nicht, ne?“
+
+## 2 Tüten Chips! (twc-WrongFunWalrusStoneLightning-GPTw0gj1xiTDBdGm, 2024-07-27, clip, SNAMBEATS)
+Link: https://clips.twitch.tv/WrongFunWalrusStoneLightning-GPTw0gj1xiTDBdGm
+Kurzinhalt: Greifautomat: Zwei Tüten Chips hängen fest – „Fahr nicht weg, mein Engel!“
+- [Gag] 00:06 – „Zwei Tüten! Zwei Tüten!“
+- [Gag] 00:17 – „Fahr nicht weg, mein Engel! Warum fährst du weg?“
+- [Idee] Greifautomat-Minispiel an Raststätten.
+
+## adam verliert (twc-LitigiousThankfulPhoneStoneLightning-ckjTUvv7WNbSzkUq, 2024-07-29, clip, moritzschmid1)
+Link: https://clips.twitch.tv/LitigiousThankfulPhoneStoneLightning-ckjTUvv7WNbSzkUq
+Kurzinhalt: Fahrgeschäft/Wettkampf: „Ich will nicht! Ich will das nicht!“ – Adam verliert.
+- [Gag] 00:12 – „Nein! Ich will nicht! Ich will das nicht!“
+
+## Waaaaaacken. (twc-ImpossibleDoubtfulAubergineMingLee-jbaoL8GDyiy3DIQt, 2024-08-03, clip, TSCDon_Marcus)
+Link: https://clips.twitch.tv/ImpossibleDoubtfulAubergineMingLee-jbaoL8GDyiy3DIQt
+Kurzinhalt: Wacken 2024: Menge schreit „Wacken!“.
+- [Ort] Wacken Open Air.
+- [Gag] 00:25 – „Da muss man aufpassen, dass man sich fast nicht anstecken lässt.“
+
+## Lütjenbornholt! (twc-IncredulousBlatantWeaselPicoMause-WtO6pVFO5FU5__fc, 2024-08-03, clip, Arnie412)
+Link: https://clips.twitch.tv/IncredulousBlatantWeaselPicoMause-WtO6pVFO5FU5__fc
+Kurzinhalt: Wacken: Camp „Lütjenbornholt“ mit Ortseingangsschild und eigenem Duschsystem; ein Camper gibt „ungefragte Gesundheits-Tipps“; Adam ist kein Biertrinker.
+- [Ort] Wacken, Camp „Lütjenbornholt“ mit eigenem Ortsschild.
+- [Gag] 00:28 – „Hier in Lütjenbornholt, da hilft man sich gegenseitig.“
+- [Gag] 00:33 – „Wenn du noch mehr ungefragte Gesundheits-Tipps haben willst, sag einfach Bescheid.“
+- [Fakt] 00:39 – „Ich bin gar nicht so ein Biertrinker.“
+- [Mechanik] 00:02 – Begrüßung „Willkommen, Party People.“
+
+## Adam mäht den Rasen (twc-NeighborlyRealAmazonBIRB-xGLR7qvqL-ltrTN2, 2024-08-03, clip, KIESKAUER)
+Link: https://clips.twitch.tv/NeighborlyRealAmazonBIRB-xGLR7qvqL-ltrTN2
+Kurzinhalt: Wacken: Adam mäht den Rasen – „wie gut das aussieht“.
+- [Gag] 00:30 – „Wie gut das aussieht, nachdem man Rasen gemäht hat.“
+
+## Ich bin 28 (twc-OpenSassyHerdTinyFace--GBToIFaVlOifwLG, 2024-08-03, clip, KIESKAUER)
+Link: https://clips.twitch.tv/OpenSassyHerdTinyFace--GBToIFaVlOifwLG
+Kurzinhalt: „Wer bist du?“ – „28.“ – Max wird „Max Jahre alt“.
+- [Gag] 00:00 – Verwechslung von Name und Alter.
+
+## Hut auf (twc-RichNaiveJuiceOptimizePrime-pwZd1oKfb6BbVgkw, 2024-08-03, clip, KIESKAUER)
+Link: https://clips.twitch.tv/RichNaiveJuiceOptimizePrime-pwZd1oKfb6BbVgkw
+Kurzinhalt: Dank für Sub-Monate; „Ich hab 'n Hut auf.“
+- [Mechanik] 00:00 – Dank für Resubs („Danke für Monat 4“, „Golem … Monat 1“).
+- [Gag] 00:03 – „Ich hab 'n Hut auf.“
+
+## big f (twc-StupidRealDelicataCclamChamp-8UScTHaYrPoc-CKB, 2024-08-03, clip, KIESKAUER)
+Link: https://clips.twitch.tv/StupidRealDelicataCclamChamp-8UScTHaYrPoc-CKB
+Kurzinhalt: „Was machst du hier?“ – „Ich weiß gar nicht, was ich hier mache.“ – „Lieben Dank an die Regie.“
+- [Gag] 00:08 – „Eigentlich eine gute Frage. Ich weiß gar nicht, was ich hier mache.“
+
+## Einmal die Festplatte formatieren (twc-ClumsyCogentShrewTBCheesePull-M8PG-rgwHmbZZcNW, 2024-08-10, clip, dramalexi)
+Link: https://clips.twitch.tv/ClumsyCogentShrewTBCheesePull-M8PG-rgwHmbZZcNW
+Kurzinhalt: Treffen mit Knossi: „Jetzt haben wir noch mal ordentlich die Festplatte formatiert“; Getränk, das Adam nur zwei Schlucke mag.
+- [Person] Knossi.
+- [Gag] 00:10 – „Jetzt haben wir nochmal ordentlich die Festplatte formatiert.“
+- [Fakt] 00:00 – „Ein ganz kurioses Getränk, das ich nur zwei Schlucke lang mag.“
+
+## Gutes Wetter, gute Menschen: Bad Arolsen (twc-EvilBumblingSnakeGingerPower-EsXUEXP8yc_gil4s, 2024-08-10, clip, SimpelNik)
+Link: https://clips.twitch.tv/EvilBumblingSnakeGingerPower-EsXUEXP8yc_gil4s
+Kurzinhalt: Bad Arolsen (Aug. 2024): Ein Fan sagt, Adam habe Montana Black und Knossi groß gemacht – Adam: „da ich IRL erfunden habe“; Sponsor-Rabatt übers Panel.
+- [Ort] Bad Arolsen.
+- [Gag] 00:11 – „Sie traten auf mich zu, da ich IRL erfunden habe.“
+- [Fakt] 00:21 – Sponsoren-Rabatt über Adams Panel (echte Marke, [kein Gag] als Werbung).
+
+## Knossi Tipp (twc-PhilanthropicSquareStarSwiftRage-hHu_uhVyW1KBW_0r, 2024-08-10, clip, SanitoeterAUT)
+Link: https://clips.twitch.tv/PhilanthropicSquareStarSwiftRage-hHu_uhVyW1KBW_0r
+Kurzinhalt: KI-/TTS-Durchsage im Knossi-Stil empfiehlt Glücksspiel-Buden; Adam ruft „Nein! Nein!“.
+- [Mechanik] 00:03 – TTS-Durchsage mit Promi-Stimme (Knossi).
+- [Fakt] Glücksspiel-/Minderjährigen-Inhalt → [kein Gag].
+- [Gag] 00:12 – Adams Abwehr „Nein! Nein! Nein!“.
+
+## Hallo, ich bin berühmt! (twc-RamshackleOilyOilRitzMitz-Nz7sf4tpHHpew5G4, 2024-08-10, clip, hanebuechen)
+Link: https://clips.twitch.tv/RamshackleOilyOilRitzMitz-Nz7sf4tpHHpew5G4
+Kurzinhalt: „Hallo, ich bin berühmt.“ (8 s)
+- [Gag] 00:00 – „Hallo, ich bin berühmt. Das musste ich auch mal loswerden.“
+
+## Erstes Gespräch zwischen Adam & Monte (twc-SullenFurryLasagnaWTRuck-E3KYckaYSBi_bTvF, 2024-08-10, clip, KIESKAUER)
+Link: https://clips.twitch.tv/SullenFurryLasagnaWTRuck-E3KYckaYSBi_bTvF
+Kurzinhalt: Adam erzählt die „ultimative Flex-Geschichte“: Monte schrieb ihn damals an – er solle die Streams mit Jens machen.
+- [Fakt] 00:04 – „… dass Monte mich damals angeschrieben hat und gesagt hat: … machst aber hier die Streams mit dem Jens.“
+- [Person] Monte, Jens (Knossi).
+- [Mechanik] 00:17 – Anrede „Party People“.
+
+## Impotent vor dem PC (twc-GlutenFreeGloriousTurtleTwitchRPG-vTyxYPEv3j30mkF2, 2024-08-17, clip, Gutriechende_Imbissratte)
+Link: https://clips.twitch.tv/GlutenFreeGloriousTurtleTwitchRPG-vTyxYPEv3j30mkF2
+Kurzinhalt: Adam bekommt eine „Real-Life-Donation“ (10 €), eingewickelt in einen Zettel „Impotent vorm PC“ – ein alter Insider, den er „nie wieder loswird“.
+- [Gag] 00:09 – Zettel „Impotent vorm PC“ – „Ich werde das nie wieder los. Das ist ein halbes Jahr her.“
+- [Mechanik] 00:04 – Real-Life-Donation: Bargeld über den Zaun zugeschoben.
+- [Idee] Chatzeile „Impotent vorm PC“ als alter Insider.
+
+## handshake fail trilux (twc-ViscousDarlingCurlewFunRun-Bvcju7lBmXI0LvKh, 2024-08-17, clip, notKongi)
+Link: https://clips.twitch.tv/ViscousDarlingCurlewFunRun-Bvcju7lBmXI0LvKh
+Kurzinhalt: Missglückter Handschlag; „Wie geht's dir, mein Freund?“
+- [Gag] 00:03 – Endlos-„Wie geht's dir?“.
+
+## SO hat SIE es zu Satter Hugo geschafft! (twc-NeighborlyArtisticIcecreamBuddhaBar-ytQ9OxwIs3MavScm, 2024-08-18, clip, itsNikkilicious)
+Link: https://clips.twitch.tv/NeighborlyArtisticIcecreamBuddhaBar-ytQ9OxwIs3MavScm
+Kurzinhalt: Ein Fan heißt „A-Ma-Ron“ (nicht der typische Aaron); Adam bittet um Follows; laut Titel „so hat sie es zu Satter Hugo geschafft“.
+- [Gag] 00:08 – „Ich bin nicht der typische A-Ron. Ich bin A-Ma-Ron.“
+- [Mechanik] 00:24 – „Wenn euch dieses Programm gefällt, dann lasst mir doch ein Follow da.“
+- [Person] Satter Hugo (laut Titel, Insider).
+
+FERTIG: 210 Clips gelesen
