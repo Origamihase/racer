@@ -71,6 +71,8 @@ export class Akku {
     this.low = { lvl: 0, t: 0 };
     this.hint = false;
     this.hintT = 0;
+    // der Park, den OMI zuletzt als zu weit gestrichen hat (journeyBattery); nach dem Laden wieder keiner
+    this.dropped = -1;
   }
 
   /**
@@ -150,7 +152,10 @@ export class Akku {
     if (trip.stop >= 0 && p.battery < A.early && this.g.t >= (this.recheck ?? 0)) {
       this.recheck = this.g.t + 5;
       const r = trip.nextRest();
-      if (r && r.planned && !this.reachable(r)) {
+      // (… aber nur einmal je Park: Plant der Spieler ihn danach wieder ein, weil OMI nichts Näheres fand, bleibt er
+      // eingeplant – sonst strich und nannte OMI ihn alle fünf Sekunden neu, Prüfstand zielwahl, Keim 533)
+      if (r && r.planned && !this.reachable(r) && r.park !== this.dropped) {
+        this.dropped = r.park;
         this.g.say(fillTemplate(A.tooFar, { park: r.name }), 'think', { priority: false });
         trip.setStop(-1);
         planned = false;
@@ -393,6 +398,7 @@ export class Akku {
     this.g.stats.parkCharges++;
     this.meter = meterAkku();
     this.warned = 0;
+    this.dropped = -1;
     // voll geladen, und der Strom kommt auf die Rechnung (Besitzer, 25.11.2026) – ohne Blick auf den Kontostand; am Rand
     // ein Hinweis für beides
     const bill = c.billed ? { kwh: 0, euro: 0 } : this.g.payCharge(100 - c.from, { name: c.name, price: c.price });

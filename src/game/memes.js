@@ -5,7 +5,7 @@
 // Übertragungswagen) oder der Spieler etwas tut; das Glücksrad nur im Spiel selbst (on, siehe Game).
 import {
   MEME_CHAT, MEME_PAARE, ALTER_FRAGE, PI, LOL, ZOOM, FLEETBALL, GLUECKSRAD, WALTE, AMPEL, TOMBOLA, UEWAGEN,
-  PIZZA, KNOELLCHEN, WISCHWASSER, ABBRUCH, INSELRADIO, FRAU_EBER, DURCHSAGE_ANTWORT,
+  PIZZA, KNOELLCHEN, WISCHWASSER, ABBRUCH, INSELRADIO, FRAU_EBER, DURCHSAGE_ANTWORT, CENT_MEHR,
 } from '../data-memes.js';
 import { BOTS, BUSSGELD, viewerNameAt, fillTemplate } from '../data.js';
 import { fmtCent, fmtEuro, mulberry32 } from '../util.js';
@@ -50,6 +50,13 @@ export const WALTE_RULE = { chance: 0.35, ask: 2.5, reward: [2, 6] };
  */
 export const ABBRUCH_RULE = { after: 7200, check: 600, chance: 0.05, level: 0, goal: 400 };
 
+/**
+ * Ein Cent mehr (CENT_MEHR): in etwa jedem chance-ten Stream, frühestens after Sekunden nach Streambeginn, beim ersten
+ * Gebot, nach dem mindestens calm Sekunden kein Gebot kommt und dessen Ziel noch mindestens drive
+ * Sekunden entfernt ist. Derselbe Bieter bietet delay Sekunden später noch einmal, für dasselbe Ziel, einen Cent mehr.
+ */
+export const CENT_RULE = { chance: 0.35, after: 600, calm: 30, drive: 120, delay: [9, 13] };
+
 /** Knöllchen am Ladepark (KNOELLCHEN): nach so vielen Ladestopps je mit chance, höchstens einmal je Stream. */
 export const KNOELLCHEN_RULE = { chance: 0.3 };
 
@@ -92,6 +99,9 @@ export class Memes {
     this.alterN = 0;
     this.eberN = 0;
     this.eberStream = this.rnd() < MEMES.eberChance;
+    // Ein Cent mehr: in diesem Stream? schon gewesen?
+    this.centStream = this.rnd() < CENT_RULE.chance;
+    this.centDone = false;
     this.zooms = 0;
     this.fleetN = 0;
     // Glücksrad: wann es wieder darf, der Lauf gerade ({ list, k, at, win, name })
@@ -381,6 +391,32 @@ export class Memes {
   raid() {
     if (!this.active || !this.chance(0.5)) return;
     this.g.later(this.between(4.5, 6), () => this.say(this.fresh(MEME_CHAT.filter((l) => l.startsWith('[raid]')))));
+  }
+
+  /**
+   * Ein Gebot steht eine Weile (ziel.js changeNavi, nach der Navi-Durchsage): Einmal je Stream (CENT_RULE) bietet
+   * derselbe Bieter kurz darauf noch einmal, für dasselbe Ziel, einen Cent mehr (Game.centMehr). Nur im Spiel selbst:
+   * Es bewegt Geld und Stimmen.
+   */
+  bid(bidder, t, calm) {
+    const g = this.g;
+    if (!this.active || !this.live || !this.centStream || this.centDone || g.t < CENT_RULE.after) return;
+    if (calm < CENT_RULE.calm || g.navi.driveSecs() < CENT_RULE.drive) return;
+    this.centDone = true;
+    g.later(this.between(...CENT_RULE.delay), () => g.centMehr?.(bidder, t));
+  }
+
+  /** Nach dem Cent mehr (Game.centMehr): Der Chat staunt, das Sprachstudio liest Adams Worte vor. */
+  centMehr(t) {
+    const g = this.g;
+    const lines = CENT_MEHR.chat.map((l) => fillTemplate(l, { ort: t.name }));
+    const n = 2 + Math.floor(this.rnd() * 2);
+    for (let i = 0; i < n; i++) {
+      const k = Math.floor(this.rnd() * lines.length);
+      const l = lines.splice(k, 1)[0];
+      g.later(1.6 + i * this.between(0.9, 1.6), () => this.say(l));
+    }
+    g.studio.remember(CENT_MEHR.studio, 45);
   }
 
   /** Ein Navi-Ziel ist erreicht (ziel.js onArrive): Trier merkt sich der Abspann. */

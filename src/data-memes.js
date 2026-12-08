@@ -86,6 +86,21 @@ export const MEME_CHAT = [
   '[leipzig] Leipzig! Ist die Bürstenfrau wieder auf der Messe? 🧹❤',
   '[leipzig] Auf der Messe hier gab es den eigenen Scambetrugstüten-Stand 🛍️',
   '[berlin] Grüne Woche! Für jedes Problem die passende Bürste 🧹',
+  // … und aus den Twitch-Clips (Grüne Woche 17.01.2026, Clip „Alle Bürsten“; Leipzig 07.02.2026, Clip „Alle Bürsten
+  // da!“): Viele hören sich die Liste seit drei Jahren an; Adam wollte beim Wiedersehen mitsprechen, aber „Es ist eine
+  // andere Reihenfolge“, und sie: „Es kommt immer mal eine neue Bürste dazu“ (Wellensittich-, Goldfisch-,
+  // Elefantenzahnbürsten)
+  'Mitsprechen bei der Bürstenliste? Keine Chance, „es ist eine andere Reihenfolge“ 😂🧹',
+  'Viele hören sich die Bürstenliste schon seit drei Jahren an. Ich auch 🧹❤',
+  'Es kommt immer mal eine neue Bürste dazu. Jetzt auch Elefantenzahnbürsten 🐘🧹',
+  // „Erfinder von IRL“: Adams Ruf auf der Zipline (Twitch-Clip 12.10.2023) und auf der Wackelbrücke (31.03.2024), der
+  // Pokal für Joko und Klaas (ProSieben-Liveshow, 26.04.2026: „für erfolgreichen und netten Auftritt beim Erfinder von
+  // IRL, in Klammern Adam, damit das halt nicht unklar ist, live auf Twitch“). König Knolli bekommt ihn im Abspann (POKAL).
+  '„Ich bin der Erfinder von IRL!“ 😂',
+  '[raid] Kriegt König Knolli auch einen Pokal? Für erfolgreichen und netten Auftritt beim Erfinder von IRL 🏆',
+  // Navi-Ziel per Gebot, Clip „Zieländerung v. Bulgarien zu Bulgarien.“ (08.11.2025): Adam vor der Durchsage zu einer
+  // Adresse in Sofia: „Ich muss nicht tagelang tausende Kilometer fahren, oder? Bitte, bitte, bitte.“
+  '[weit] „Ich muss nicht tagelang tausende Kilometer fahren, oder? Bitte, bitte, bitte.“ 😂',
   // Scambetrug (Wiki: Münze rein, nichts raus; Kaugummiwetten 24.03.2022, Mystery-Tüten auf Caggtus und Polaris,
   // „Geniale Erfindung oder Scambetrug?“ in Hannover 2024, Jordanien 2020, New York 2024)
   'Münze rein, nichts raus: Das ist ein astreiner Scambetrug 😤',
@@ -302,3 +317,31 @@ export const SUPERMARKT = [
   'Frau Anna Nas wird an der Information erwartet.',
   'Herr Ingo Wer, Ihre Kaugummis warten an der Kasse.',
 ];
+
+/**
+ * Ein Cent mehr (Twitch-Clip „Zieländerung v. Bulgarien zu Bulgarien.“, 08.11.2025, https://clips.twitch.tv/CrispyCaringParrotBuddhaBar-6U8yxjmoZSbeBf4J):
+ * Ein Bieter stellt das Navi auf eine Adresse in Sofia, Bulgarien; kurz darauf bietet derselbe Bieter noch einmal, für
+ * dasselbe Ziel, einen Cent mehr, und die Navi-Durchsage kommt ein zweites Mal. Adam: „Hat der gleiche Bieter nochmal
+ * geboten? … Nochmal für dasselbe Ziel. Ein Cent mehr. Vielen Dank.“ Im Spiel (game/memes.js, nur im Spiel selbst)
+ * höchstens einmal je Stream. Mini Adam schreibt nicht in den Chat: Seine Worte liest das Sprachstudio vor, der Chat
+ * zitiert sie. {ort}: das Ziel.
+ */
+export const CENT_MEHR = {
+  studio: 'Der gleiche Bieter hat nochmal geboten. Nochmal für dasselbe Ziel. Ein Cent mehr. Vielen Dank.',
+  chat: [
+    'Zieländerung von {ort} zu {ort} 😂',
+    '„Hat der gleiche Bieter nochmal geboten?“ 😂',
+    'Ein Cent mehr, für dasselbe Ziel. Ehrenmensch 🫡',
+    'Das Navi-Ziel wurde umgestellt … auf dasselbe Ziel 😂',
+  ],
+};
+
+/**
+ * Der Pokal im Abspann (ProSieben-Liveshow, 26.04.2026, Twitch-Clips „Geschenk für Joko und Klaas“ und „Joko bekommt
+ * seinen Pokal.“): Adam prämierte Gäste, die es live in seinen Stream geschafft haben. Im Spiel bekommt ihn, wer
+ * geraidet hat (König Knolli), mit Adams Aufschrift; {name}: der Gast.
+ */
+export const POKAL = {
+  titel: 'Pokal',
+  text: '{name}: für erfolgreichen und netten Auftritt beim Erfinder von IRL (Mini Adam, damit das nicht unklar ist), live im Stream 🏆',
+};
