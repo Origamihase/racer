@@ -8,7 +8,8 @@
 // (layout.js goalKind), t: Beginn des Streams (ms seit 1970, zugleich seine Kennung), u: Uhr der Reise in Minuten,
 // d: eine Streitfrage des Wikis, die zu dieser Folge passt (optional, BRUNNEN_DEBATTE in data.js), w: 1 für eine
 // Folge an einem Brunnen unterwegs, nicht am Navi-Ziel (optional), z: Zustand des Brunnens, wenn er nicht an war
-// (zustand.js: aus, leer, gefroren, kaputt, zaun; optional), f: 1 für das Staffelfinale am Schönen Brunnen (optional) }.
+// (zustand.js: aus, leer, gefroren, kaputt, zaun; optional), f: 1 für das Staffelfinale am Schönen Brunnen (optional),
+// v: 1 für das Comeback am definitiven Brunnen in Valletta (spezialfolgen.js VALLETTA; optional) }.
 // Dazu im Album fin = { n, t }: Folge und Stream, in dem Herr Schönnbrun den Schönen Brunnen gefunden hat.
 import { places } from '../map/graph.js';
 import { goalKind, fountainName, FOUNTAIN_TITLE } from '../world/kit/layout.js';

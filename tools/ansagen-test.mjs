@@ -26,6 +26,7 @@ import { mainSource, gameSource } from './lib/main-source.mjs';
 import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
+import { SPORT } from '../src/game/rubriken.js';
 import { MOOD_START, Economy } from '../src/game/economy.js';
 import { AUKTION, QUOTE_DT, TROEDEL, FACTS, untag, fountainIn } from '../src/game/game.js';
 import { drawQuote } from '../src/ui/quotechart.js';
@@ -167,14 +168,14 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
       sum.arrivals++;
       const z = zs.filter((x) => x.t < a.t).pop();
       ok(z && z.text.endsWith(' · ' + a.name), `${drv} ${seed}: Ankunft in ${a.name} um ${a.t.toFixed(0)} s ohne Zuschlag dafür`);
-      const said = log.speak.filter((x) => x.who === 'navi' && x.t < a.t && x.text.includes(' hat das Navi-Ziel geändert. Neues Ziel: ')).pop();
-      const ok2 = said && said.text.endsWith(' Neues Ziel: ' + a.name + '.') && said.label === 'Navi-Durchsage';
+      const said = log.speak.filter((x) => x.who === 'navi' && x.t < a.t && x.text.startsWith('Das Naviziel wurde vo')).pop();
+      const ok2 = said && said.text.endsWith(' Das neue Ziel lautet ' + a.name + '.') && said.label === 'Navi-Durchsage';
       if (ok2) sum.announced++;
       ok(ok2, `${drv} ${seed}: Ankunft in ${a.name}, aber OMI sagte zuletzt „${said ? said.text : '–'}“`);
     }
   }
   ok(sum.zuschlag >= 6 && sum.arrivals >= 4, `Auktion zu wenig geprüft: ${sum.zuschlag} Zuschläge, ${sum.arrivals} Ankünfte`);
-  console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät) · ${sum.zuschlag} Zuschläge (${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „… hat das Navi-Ziel geändert. Neues Ziel: <Ort>.“`);
+  console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät) · ${sum.zuschlag} Zuschläge (${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
 }
 
 // --- Bieterfenster und Streamende --------------------------------------------------------------------------------
@@ -306,12 +307,14 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
       const omi = spoken.filter((x) => x.who === 'nomi');
       ok(omi.length === 1, `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: OMI ${omi.length}× (${omi.map((x) => x.text).join(' | ')})`);
       ok(!spoken.some((x) => x.who === 'studio' || x.who === 'durchsage'), `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: ${spoken.filter((x) => x.who === 'studio' || x.who === 'durchsage').map((x) => x.who + ': ' + x.text).join(' | ')}`);
-      ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
-      ok(log.say.filter(inside).every((x) => ['adam', 'brunnen', 'board'].includes(x.voice)), `Seed ${seed}: in der Folge spricht ${log.say.filter(inside).map((x) => x.voice).join(', ')}`);
+      // (einzige andere Stimme: der Sportreporter der Rubrik BrunnenTV Sport, rubriken.js SPORT)
+      const reporter = (x) => SPORT.fragen.includes(x.text.replace(/^»|«$/g, ''));
+      ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label || (x.label === SPORT.reporter && reporter(x))), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
+      ok(log.say.filter(inside).every((x) => ['adam', 'brunnen', 'board'].includes(x.voice) || (x.voice === SPORT.stimme && reporter(x))), `Seed ${seed}: in der Folge spricht ${log.say.filter(inside).map((x) => x.voice).join(', ')}`);
     }
     // was Mini Adam durchs Megafon sagt (Folge, Wunsch, Taste H), spricht er selbst
     const mega = new Set(log.speak.filter((x) => x.who === 'megafon').map((x) => x.text.replace(/^»|«$/g, '')));
-    const voices = log.say.filter((x) => mega.has(x.text) || /^Achtung, Achtung! Bitte machen Sie die Spur frei!$/.test(x.text)).map((x) => x.voice);
+    const voices = log.say.filter((x) => (mega.has(x.text) && !SPORT.fragen.includes(x.text)) || /^Achtung, Achtung! Bitte machen Sie die Spur frei!$/.test(x.text)).map((x) => x.voice);
     ok(voices.every((v) => v === 'adam' || v === 'brunnen'), `Seed ${seed}: Megafon mit den Stimmen ${[...new Set(voices)].join(', ')}`);
     ok(!log.speak.some((x) => x.text === 'Sie haben Ihr Ziel erreicht.'), `Seed ${seed}: OMI sagt beim Halt noch „Sie haben Ihr Ziel erreicht.“`);
   }

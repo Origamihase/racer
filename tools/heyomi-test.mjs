@@ -1,0 +1,247 @@
+// Prüfstand „Hey OMI“ (Besitzer, 08.12.2026, Idee 3 aus dem Wissensarchiv: der Sitzheizungs-Troll aus dem NIO 2024):
+// - die Aktion im Live-Bereich (data.js AKTIONEN heyomi): Preis wie die anderen Aktionen, kein Upgrade nötig
+// - die Sätze (HEY_OMI): Wortlaut der drei Twitch-Clips, Quellen in data.js, keine Flüche, jede Bitte beginnt mit
+//   „Hey OMI“, Mini Adams Satz nicht immer
+// - im echten Spiel: Auf einer Fahrt kauft der Chat „Hey OMI“, James dankt, eine Sprachdurchsage liest die Bitte vor
+//   (mit Karte), OMI antwortet erst danach, dann ist es auf dem Mittelbildschirm warm (screenState heizung), der Chat
+//   freut sich; nie in einer Folge, und die drei Bitten kommen der Reihe nach
+// - OMI wartet, solange die Bitte noch spricht (die Sprachausgabe braucht länger als geschätzt), und antwortet gar
+//   nicht, wenn die Bitte verdrängt wurde
+// node tools/heyomi-test.mjs
+import { PRUEF_UHR } from './lib/pruefuhr.mjs';
+import { readFileSync } from 'node:fs';
+import { PerspectiveCamera } from 'three';
+import { Trip, J } from '../src/game/trip.js';
+import { Game } from '../src/game/game.js';
+import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
+import { AKTIONEN, HEY_OMI, CHAT, VOICES } from '../src/data.js';
+
+let fails = 0;
+let checks = 0;
+const ok = (cond, msg) => {
+  checks++;
+  if (!cond) {
+    fails++;
+    console.log('  FEHLER: ' + msg);
+  }
+};
+
+// --- Die Aktion und ihre Sätze ---------------------------------------------------------------------------------------
+const A = AKTIONEN.find((a) => a.id === 'heyomi');
+ok(!!A, '„Hey OMI“ fehlt in AKTIONEN');
+if (A) {
+  const others = AKTIONEN.filter((a) => a !== A).map((a) => a.price);
+  ok(A.name === 'Hey OMI' && !A.needs, `Aktion ${JSON.stringify(A)}`);
+  ok(A.price >= Math.min(...others) && A.price <= Math.max(...others), `„Hey OMI“ kostet ${A.price} €, die anderen ${others.join('/')} €`);
+}
+const data = readFileSync(new URL('../src/data.js', import.meta.url), 'utf8');
+for (const clip of ['AbstruseMotionlessChinchillaLitty-FF6_ZQgE7cxPoiZL', 'ExcitedSlickMonitorOpieOP-GYYAI7h18zZifetp', 'SillyOilyLionKappaRoss-7dT9JErKhp1y11F3']) {
+  ok(data.includes('https://clips.twitch.tv/' + clip), `Quelle ${clip} fehlt in data.js`);
+}
+ok(HEY_OMI.length === 3, `${HEY_OMI.length} Bitten statt der drei aus den Clips`);
+const FLUCH = /schei|fuck|leck mich|arsch/i;
+for (const v of HEY_OMI) {
+  ok(v.bitte.startsWith('Hey OMI, '), `Bitte beginnt nicht mit „Hey OMI“: ${v.bitte}`);
+  ok(['temp', 'sitz', 'beifahrer'].includes(v.heiz), `unbekannte Heizung ${v.heiz}`);
+  ok(v.omi && v.omi.length <= 60, `OMIs Antwort fehlt oder zu lang: ${v.omi}`);
+  ok(![v.bitte, v.omi, v.adam || ''].some((l) => FLUCH.test(l)), `Fluch im Satz: ${v.bitte}`);
+}
+ok(HEY_OMI.some((v) => !v.adam) && HEY_OMI.some((v) => v.adam), 'Mini Adam soll nicht immer etwas sagen');
+ok(Array.isArray(CHAT.heyOmi) && CHAT.heyOmi.length >= 4 && CHAT.heyOmi.every((l) => l.length <= 40), 'CHAT.heyOmi fehlt oder Zeilen zu lang');
+ok(CHAT.heyOmi.includes('Wer trollt, der fliegt! 😂'), 'der Titel des Clips fehlt im Chat');
+
+// --- Im Spiel --------------------------------------------------------------------------------------------------------
+function mulberry32(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const NONE = [];
+const noop = () => {};
+const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
+
+/**
+ * Eine Fahrt über minutes Minuten mit dem Autopiloten der Prüfstände. speech: was die Sprachausgabe tut (Standard:
+ * jeder Satz spricht sofort 2,5 s lang und endet ohne Meldung, wie im Prüfstand Wololo).
+ */
+function drive(seed, minutes, speechFor = null) {
+  Math.random = mulberry32(seed);
+  const trip = new Trip({ rng: Math.random });
+  const arrival = new Arrival();
+  arrival.hold = true;
+  const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
+  let ids = 0;
+  const chat = [];
+  const said = [];
+  const cards = [];
+  let game = null;
+  const speech = speechFor
+    ? speechFor(() => game, said)
+    : loose({ say: (t, v, o) => (said.push({ t: game.t, text: t, voice: v, tv: !!game.tv }), o && o.onStart && o.onStart(2.5), 2.5), busy: false, queue: NONE, current: null });
+  game = new Game({
+    uhr: PRUEF_UHR,
+    traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
+    scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
+    road: loose(),
+    sky: loose(),
+    rain: loose(),
+    windshield: loose({ firmware: 0, manual: () => 'wipe' }),
+    cockpit: loose({ nomi: loose() }),
+    audio: loose(),
+    speech,
+    ui: loose({
+      chat: (m) => chat.push({ t: game.t, ...m }),
+      durchsage: (label, text, dur, buyer) => (cards.push({ t: game.t, label, text, buyer, tv: !!game.tv }), { t: dur }),
+    }),
+    fx: loose(),
+    pickups: loose({ update: () => NONE }),
+    world: { trip: () => trip, stopping: () => !!arrival.pending, release: () => arrival.reset(), square: () => null, town: () => null },
+  });
+  game.endless = true;
+  game.stammSeed = seed;
+  game.start({ upgrades: {}, best: {} });
+  const p = game.player;
+  p.s = trip.s;
+  p.x = trip.x;
+  p.speed = 40 / 3.6;
+  const lim = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, slack: 0, closing: 0 };
+  p.lawful = true;
+  const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false };
+  const DT = 1 / 30;
+  const heat = [];
+  for (let i = 0; i < (minutes * 60) / DT; i++) {
+    limitsFor(trip, lim, arrival.stop(trip));
+    p.setLimits(lim);
+    const sec = trip.section;
+    let want = J.L0;
+    if (sec.kind === 'ab') {
+      const f = sec.fork;
+      want = 5.625;
+      if (f && !f.taken && f.s - trip.s < J.decel - 10 && (f.forced || trip.planFor(f) === 'exit')) want = J.L0;
+    }
+    const dx = game.bau.steer(want, p.s) - (p.x + p.vx * AUTO.look);
+    ctl.steer = Math.abs(dx) > AUTO.tol ? Math.max(-1, Math.min(1, dx * AUTO.gain)) : 0;
+    const v = Math.min(lim.vmax, game.bau.zoneLimit(p.s), 140 / 3.6);
+    ctl.throttle = p.speed < v - 0.5 ? 1 : 0;
+    ctl.brake = p.speed > v + 3 ? 0.4 : 0;
+    game.offAutobahn = sec.kind !== 'ab';
+    const before = { ...game.heizung };
+    game.update(DT, ctl, camera);
+    for (const k of Object.keys(game.heizung)) if (game.heizung[k] && !before[k]) heat.push({ t: game.t, k });
+    p.battery = 100;
+    if (game.over) break;
+    const evs = trip.update(p.s, p.x);
+    for (const e of evs) game.onTrip(e);
+    const rest = arrival.update(trip, evs, p.speed);
+    if (rest) game.onTrip(rest);
+  }
+  return { game, chat, said, cards, heat };
+}
+
+const BITTEN = HEY_OMI.map((v) => v.bitte);
+{
+  let bought = 0;
+  let answered = 0;
+  let cheered = 0;
+  let adam = 0;
+  for (const seed of [11, 4242, 90001, 7]) {
+    const { game, chat, said, cards, heat } = drive(seed, 30);
+    const thanks = chat.filter((m) => m.name === 'James' && /»Hey OMI«/.test(m.text));
+    bought += thanks.length;
+    const bitten = said.filter((s) => BITTEN.includes(s.text));
+    ok(bitten.length <= thanks.length, `Saat ${seed}: ${bitten.length} Bitten bei ${thanks.length} Käufen`);
+    ok(cards.filter((c) => BITTEN.includes(c.text)).length === bitten.length, `Saat ${seed}: nicht jede Bitte hat ihre Karte`);
+    // (der Reihe nach, jede höchstens einmal; fand eine keine ruhige Lücke, entfällt sie)
+    const order = bitten.map((b) => BITTEN.indexOf(b.text));
+    ok(order.every((k, i) => !i || k > order[i - 1]), `Saat ${seed}: Bitten nicht der Reihe nach (${order.join(', ')})`);
+    bitten.forEach((b, i) => {
+      const v = HEY_OMI[order[i]];
+      ok(!b.tv, `Saat ${seed}: Bitte mitten in einer Folge`);
+      ok(['kassandra', 'weronika', 'karla', 'william'].includes(b.voice) && VOICES[b.voice], `Saat ${seed}: Bitte mit Stimme ${b.voice}`);
+      const card = cards.find((c) => c.text === b.text && Math.abs(c.t - b.t) < 0.01);
+      ok(card && card.label === VOICES[b.voice].label && card.buyer, `Saat ${seed}: Karte der Bitte ohne Stimme oder Spender`);
+      // OMIs Antwort erst, wenn die Bitte verklungen ist (2,5 s), und vor der nächsten Bitte
+      const next = bitten[i + 1]?.t ?? Infinity;
+      const omi = said.find((s) => s.voice === 'board' && s.text === v.omi && s.t > b.t && s.t < next);
+      if (!omi) return; // (eine Szene kam dazwischen: dann entfällt die Antwort)
+      answered++;
+      ok(omi.t >= b.t + 2.5, `Saat ${seed}: OMI antwortet ${(omi.t - b.t).toFixed(2)} s nach der Bitte, mitten hinein`);
+      ok(omi.t < b.t + 6, `Saat ${seed}: OMI antwortet erst ${(omi.t - b.t).toFixed(1)} s nach der Bitte`);
+      ok(heat.some((h) => h.k === v.heiz && h.t >= b.t && h.t <= omi.t + 0.1) || heat.every((h) => h.k !== v.heiz || h.t < b.t), `Saat ${seed}: ${v.heiz} nicht geheizt`);
+      ok(game.heizung[v.heiz], `Saat ${seed}: Heizung ${v.heiz} am Ende aus`);
+      if (chat.some((m) => m.t > omi.t - 0.5 && m.t < omi.t + 4 && CHAT.heyOmi.includes(m.text))) cheered++;
+      if (v.adam && said.some((s) => s.voice === 'adam' && s.text === v.adam && s.t > omi.t && s.t < omi.t + 5)) adam++;
+    });
+    ok(game.screenState().heizung === game.heizung, `Saat ${seed}: Mittelbildschirm kennt die Heizung nicht`);
+    ok((game.breakdown.Aktionen || 0) >= thanks.length * (A?.price || 0) - 1e-6, `Saat ${seed}: Aktionen nicht verbucht`);
+    // ein neuer Stream: wieder kalt, und es beginnt mit der ersten Bitte
+    game.start({ upgrades: {}, best: {} });
+    ok(!game.heizung.temp && !game.heizung.sitz && !game.heizung.beifahrer && game.heyOmiN === 0, `Saat ${seed}: neuer Stream noch geheizt`);
+  }
+  ok(bought >= 3, `nur ${bought}× „Hey OMI“ in vier Streams zu 30 min`);
+  ok(answered >= Math.ceil(bought * 0.6), `OMI antwortet nur ${answered}× auf ${bought} Käufe`);
+  ok(cheered >= Math.ceil(answered / 2), `Chat freut sich nur ${cheered}× bei ${answered} Antworten`);
+  console.log(`  ${bought}× „Hey OMI“ gekauft, ${answered}× antwortet OMI, ${cheered}× freut sich der Chat, ${adam}× sagt Mini Adam etwas`);
+}
+
+// --- OMI wartet auf das Ende der Bitte, und eine verdrängte Bitte bekommt keine Antwort ---------------------------------
+{
+  // eine Sprachausgabe, die länger spricht als geschätzt (current bleibt 6 s stehen) und das Ende meldet (onEnd)
+  const slow = (G, said) => {
+    const sp = {
+      busy: false,
+      queue: [],
+      current: null,
+      say(text, voice, o = {}) {
+        const g = G();
+        said.push({ t: g.t, text, voice });
+        if (!BITTEN.includes(text)) return 1;
+        sp.current = { text, opts: o };
+        o.onStart && o.onStart(2.5);
+        g.later(6, () => {
+          sp.current = null;
+          o.onEnd && o.onEnd();
+        });
+        return 2.5;
+      },
+    };
+    return new Proxy(sp, { get: (t, k) => (k in t ? t[k] : noop) });
+  };
+  const { said } = drive(4242, 30, slow);
+  const bitten = said.filter((s) => BITTEN.includes(s.text));
+  ok(bitten.length > 0, 'langsame Sprachausgabe: keine Bitte');
+  for (const b of bitten) {
+    const v = HEY_OMI.find((x) => x.bitte === b.text);
+    const omi = said.find((s) => s.voice === 'board' && s.text === v.omi && s.t > b.t && s.t < b.t + 12);
+    if (omi) ok(omi.t >= b.t + 6, `langsame Sprachausgabe: OMI fällt der Bitte nach ${(omi.t - b.t).toFixed(1)} s ins Wort`);
+  }
+  // verdrängt: Die Sprachausgabe wirft die Bitte gleich wieder hinaus (onDrop, dann onEnd)
+  const drop = (G, said) =>
+    new Proxy(
+      {
+        busy: false,
+        queue: NONE,
+        current: null,
+        say(text, voice, o = {}) {
+          said.push({ t: G().t, text, voice });
+          o.onStart && o.onStart(2.5);
+          if (BITTEN.includes(text)) {
+            o.onDrop && o.onDrop();
+            o.onEnd && o.onEnd();
+          }
+          return 2.5;
+        },
+      },
+      { get: (t, k) => (k in t ? t[k] : noop) },
+    );
+  const r = drive(4242, 30, drop);
+  ok(r.said.some((s) => BITTEN.includes(s.text)), 'verdrängt: keine Bitte');
+  ok(!r.said.some((s) => s.voice === 'board' && HEY_OMI.some((v) => v.omi === s.text && v.omi !== 'Kein Problem.')), 'OMI antwortet auf eine verdrängte Bitte');
+  ok(!r.game.heizung.temp && !r.game.heizung.sitz && !r.game.heizung.beifahrer, 'verdrängte Bitte heizt trotzdem');
+}
+
+console.log(`heyomi-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);
+process.exit(fails ? 1 : 0);

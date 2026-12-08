@@ -10,6 +10,7 @@ import { fmtNum, fmtCent } from '../src/util.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice } from '../src/data.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
+import { SPORT } from '../src/game/rubriken.js';
 import { drawSchoennbrunLogo } from '../src/ui/schoennbrun.js';
 import { StreamGags, GATE, VEREIN, CODE, TRACKER, PAKET, SCHADE, MITLEID, MYSTERY } from '../src/game/gags.js';
 import { FACTS } from '../src/game/game.js';
@@ -122,7 +123,10 @@ function episodes(sim, n, secs = 1800) {
       ok(greet.every((m) => m.t >= e.t0 + TV.chat && m.t <= e.t0 + TV.chat + 3), `Seed ${seed}: Gruß zur falschen Zeit`);
       ok(new Set(greet.map((m) => m.text)).size === greet.length, `Seed ${seed}: derselbe Gruß zweimal`);
       const mega = log.speak.filter((x) => inside(x.t) && x.who === 'megafon');
-      ok(mega.length >= 1 && mega.every((x) => x.label === SCHOENNBRUN.label), `Seed ${seed}: Megafon in der Folge ohne Herrn Schönnbrun`);
+      // (Herr Schönnbrun ruft in jeder Folge; einzige andere Stimme: der Sportreporter der Rubrik BrunnenTV Sport mit
+      // seiner Frage, rubriken.js SPORT)
+      const reporter = (x) => x.label === SPORT.reporter && SPORT.fragen.includes(x.text.replace(/^»|«$/g, ''));
+      ok(mega.some((x) => x.label === SCHOENNBRUN.label) && mega.every((x) => x.label === SCHOENNBRUN.label || reporter(x)), `Seed ${seed}: Megafon in der Folge ohne Herrn Schönnbrun`);
       all++;
     }
     ok(log.chat.filter((m) => m.gag && SCHOENNBRUN.gruss.includes(m.text) && !eps.some((e) => m.t >= e.t0 && m.t <= e.t1)).length === 0, `Seed ${seed}: Gruß an Herrn Schönnbrun außerhalb einer Folge`);
