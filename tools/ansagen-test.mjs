@@ -320,7 +320,10 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   const sp = new Speech();
   sp.voices = [{ name: 'Google Deutsch', lang: 'de-DE' }, { name: 'Anna', lang: 'de-DE' }];
   const omi = sp.pickVoice('board');
-  ok(['adam', 'brunnen', 'william', 'sprachstudio', 'kassandra'].every((k) => sp.pickVoice(k) !== omi), 'Mit zwei Stimmen klingt jemand wie OMI');
+  // (Mini Adam klingt nie wie OMI; die Stimme von BrunnenTV nimmt sonst niemand, Besitzer 08.12.2026 – mit nur zwei
+  // Stimmen sprechen die anderen deshalb mit OMIs Stimme in ihrer eigenen Höhe, VOICES)
+  ok(['adam', 'brunnen', 'schoennbrun'].every((k) => sp.pickVoice(k) !== omi), 'Mit zwei Stimmen klingt Mini Adam wie OMI');
+  ok(['william', 'sprachstudio', 'sprachstudioM', 'kassandra'].every((k) => sp.pickVoice(k) !== sp.pickVoice('adam')), 'Mit zwei Stimmen spricht jemand mit der Stimme von BrunnenTV');
   sp.voices = [{ name: 'Anna', lang: 'de-DE' }];
   ok(sp.pickVoice('adam') === sp.voices[0], 'Mit einer Stimme bleibt Mini Adam stumm');
   console.log(`  Reihenfolge: ${episodes.length} Folgen, je genau ein Satz von OMI, Studio und Durchsagen danach; Megafon immer mit Mini Adams Stimme`);

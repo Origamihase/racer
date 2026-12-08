@@ -24,6 +24,8 @@ const DEEP_MALE = [
 const FEMALE = [/Katja/i, /Amala/i, /Seraphina/i, /Petra/i, /Marlene/i, /Vicki/i, /Hedda/i, /Helena/i, /Anna/i, /Google Deutsch/i, /\bfemale\b/i, /weiblich/i];
 const MALE = [/Killian/i, /Florian/i, /Conrad/i, /Stefan/i, /Markus/i, /Yannick/i, /Bernd/i, /Ralf/i, /Klaus/i, /Christoph/i, /Viktor/i, /Kasper/i, /Jonas/i, /\bmale\b/i, /männlich/i];
 const isMale = (v) => MALE.some((re) => re.test(v.name));
+/** Wer mit der Stimme von BrunnenTV spricht (VOICES): Mini Adam, sein Ruf „Schöner Brunnen!“, Herr Schönnbrun. */
+export const BRUNNENTV = new Set(['adam', 'brunnen', 'schoennbrun']);
 /** So viele Millisekunden nach cancel() wartet der nächste Satz (Chrome verschluckt sonst sein speak()). */
 const CANCEL_GAP = 60;
 /**
@@ -67,7 +69,11 @@ export class Speech {
   /**
    * Die Stimme zu einem Sprecher (VOICES). Wer nicht OMI ist, klingt nie wie sie (der Eigentümer: „Man sieht das
    * Megafon, hört aber OMI.“): Hat das Gerät mehr als eine deutsche Stimme, bekommt OMI ihre, und alle anderen nehmen
-   * eine andere – auch Mini Adam, wenn keine tiefe Männerstimme da ist.
+   * eine andere – auch Mini Adam, wenn keine tiefe Männerstimme da ist. Und BrunnenTV hat seine Stimme für sich (der
+   * Besitzer am 08.12.2026: „BrunnenTV sollte die tiefste verfügbare männliche Stimme haben (Schöööner Brunnen). Das
+   * Sprachstudio (und andere) sollte nicht die selbe Stimme verwenden.“): Mini Adam, sein Ruf und Herr Schönnbrun
+   * (BRUNNENTV) sprechen mit der tiefsten Männerstimme des Geräts (DEEP_MALE), und niemand sonst nimmt sie, solange es
+   * irgendeine andere gibt – auch wenn sie die einzige Männerstimme ist (dann spricht eine andere Stimme tiefer).
    */
   pickVoice(key) {
     if (!this.voices.length) return null;
@@ -76,43 +82,52 @@ export class Speech {
       return key === 'sprachstudio' ? st.f : st.m;
     }
     const omi = key === 'board' ? null : this.pickVoice('board');
-    const free = (v) => v !== omi || this.voices.length === 1;
-    const pref = {
+    // (OMI wählt zuerst, BrunnenTV danach ohne OMIs Stimme – OMI also ohne Rücksicht auf BrunnenTV)
+    const tv = BRUNNENTV.has(key) || key === 'board' ? null : this.brunnenVoice();
+    // frei: weder OMIs noch die von BrunnenTV; gibt es nur diese beiden, lieber OMIs (in anderer Höhe, VOICES)
+    const tiers = [(v) => v !== omi && v !== tv, (v) => v !== tv, (v) => v !== omi];
+    const pref = BRUNNENTV.has(key) ? DEEP_MALE : {
       board: [/Google Deutsch/i, /Anna/i, /Hedda/i, /Katja/i, /Petra/i, /Helena/i],
       kassandra: [/Anna/i, /Google Deutsch/i, /Katja/i, /Hedda/i],
       weronika: [/Hedda/i, /Petra/i, /Google Deutsch/i],
       karla: [/Katja/i, /Google Deutsch/i, /Anna/i],
-      william: [/Stefan/i, /Markus/i, /Yannick/i, /Conrad/i, /Google Deutsch/i],
+      william: [/Stefan/i, /Markus/i, /Yannick/i, /Conrad/i, /Killian/i, /Florian/i, /Google Deutsch/i],
       // (Kevin, das Sprachdurchsagenkind: eine andere Stimme als seine Nachbarn, wo das Gerät eine hat; den Rest
       // machen Höhe und Tempo, VOICES)
       kevin: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
-      schoennbrun: [/Stefan/i, /Markus/i, /Yannick/i, /Conrad/i],
-      adam: DEEP_MALE,
-      brunnen: DEEP_MALE,
     }[key] || [];
-    for (const re of pref) {
-      const v = this.voices.find((x) => re.test(x.name) && free(x));
+    for (const free of tiers) {
+      for (const re of pref) {
+        const v = this.voices.find((x) => re.test(x.name) && free(x));
+        if (v) return v;
+      }
+      const v = this.voices.find(free);
       if (v) return v;
     }
-    return this.voices.find(free) || this.voices[0];
+    return this.voices[0];
+  }
+
+  /** Die Stimme von BrunnenTV (Mini Adam, sein Ruf, Herr Schönnbrun): die tiefste Männerstimme des Geräts. */
+  brunnenVoice() {
+    return this.pickVoice('adam');
   }
 
   /**
    * Die beiden Stimmen des Sprachstudios: die beste deutsche Frauenstimme (f, VOICES.sprachstudio) und die beste
-   * Männerstimme (m, VOICES.sprachstudioM) des Geräts – nie OMIs und nie Mini Adams (seine tiefe Stimme bei BrunnenTV),
-   * solange es andere gibt. Ist Mini Adams Stimme die einzige Männerstimme, leiht sie dem Studio-Mann ihre Stimme in
-   * normaler Höhe (Mini Adam spricht viel tiefer, VOICES.adam); gibt es gar keine, spricht eine andere Stimme tiefer,
-   * gibt es nur eine, spricht sie beide Rollen deutlich höher und tiefer (STUDIO_PITCH). Ergebnis: { f, m, pf, pm }
-   * (Stimmen und ihre Tonhöhen).
+   * Männerstimme (m, VOICES.sprachstudioM) des Geräts – nie OMIs und nie die von BrunnenTV (brunnenVoice), solange es
+   * andere gibt. Ist die Stimme von BrunnenTV die einzige Männerstimme, spricht der Studio-Mann mit einer anderen Stimme
+   * tiefer (STUDIO_PITCH); gibt es nur eine Stimme außer OMI und BrunnenTV, spricht sie beide Rollen deutlich höher und
+   * tiefer. Ergebnis: { f, m, pf, pm } (Stimmen und ihre Tonhöhen).
    */
   studioVoices() {
     const pf0 = VOICES.sprachstudio.pitch;
     const pm0 = VOICES.sprachstudioM.pitch;
     if (!this.voices.length) return { f: null, m: null, pf: pf0, pm: pm0 };
     const omi = this.pickVoice('board');
-    const adam = this.pickVoice('adam');
+    const adam = this.brunnenVoice();
     let pool = this.voices.filter((v) => v !== omi && v !== adam);
-    if (!pool.length) pool = this.voices.filter((v) => v !== omi);
+    // (nur OMI und BrunnenTV: lieber OMIs Stimme in anderer Höhe als die von BrunnenTV)
+    if (!pool.length) pool = this.voices.filter((v) => v !== adam);
     if (!pool.length) pool = this.voices;
     const find = (prefs, list) => {
       for (const re of prefs) {
@@ -124,7 +139,7 @@ export class Speech {
     const women = pool.filter((v) => !isMale(v));
     const f = find(FEMALE, women) || women[0] || pool[0];
     const rest = pool.filter((v) => v !== f);
-    const m = find(MALE, rest) || (adam !== f && isMale(adam) ? adam : null) || rest[0] || f;
+    const m = find(MALE, rest) || rest[0] || f;
     // dieselbe Stimme für beide, oder keine echte Frau / kein echter Mann: über die Tonhöhe getrennt
     const pf = m === f || isMale(f) ? STUDIO_PITCH.f : pf0;
     const pm = m === f || !isMale(m) ? STUDIO_PITCH.m : pm0;
