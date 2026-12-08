@@ -428,12 +428,12 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   for (const what of ['durchsage', 'omi']) {
     clock.timers = [];
     const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' } };
-    for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage']) sub[m] = UI.prototype[m];
+    for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage', 'naviDurchsage']) sub[m] = UI.prototype[m];
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
     const g = S.game;
     const speech = new Speech();
     g.speech = speech;
-    for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam']) g.ui[m] = (...a) => sub[m](...a);
+    for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam', 'naviDurchsage']) g.ui[m] = (...a) => sub[m](...a);
     const offset = clock.t - g.t;
     const R = { what, trigger: null, t0: null, quiet: null, subGone: null, cut: null, waited: [], marks: {} };
     let line = null;
@@ -480,7 +480,10 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
         for (const [k, at] of [['card', TV.card + 0.05], ['line', TV.line + 0.1], ['call', TV.call + 0.1], ['nomi', TV.nomi + 0.5]]) {
           if (!R.marks[k] && dt >= at) R.marks[k] = { text: sub.subText.textContent, speaking: engine.speaking ? engine.speaking.text : null };
         }
-        if (!g.tv && dt > TV.end + 12) break;
+        // (bietet gleich nach der Folge jemand ein neues Ziel, spricht zuerst die Navi-Durchsage – sie hat Vorrang –, und
+        // was gewartet hat, kommt danach: so lange läuft die Probe weiter, höchstens 30 s über das Ende der Folge)
+        const spoke = (re) => engine.log.some((e) => e.start >= R.t0 + offset + TV.end - 1 && re.test(e.text));
+        if (!g.tv && dt > TV.end + 12 && (dt > TV.end + 30 || (spoke(/^Achtung, gleich wird es eng\.$/) && spoke(/Achtung, Achtung/)))) break;
       }
     }
     const t0 = R.t0 + offset;
@@ -545,12 +548,12 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   {
     clock.timers = [];
     const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' } };
-    for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage']) sub[m] = UI.prototype[m];
+    for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage', 'naviDurchsage']) sub[m] = UI.prototype[m];
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
     const g = S.game;
     const speech = new Speech();
     g.speech = speech;
-    for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam']) g.ui[m] = (...a) => sub[m](...a);
+    for (const m of ['megafon', 'nomi', 'studio', 'durchsage', 'adam', 'naviDurchsage']) g.ui[m] = (...a) => sub[m](...a);
     const OMI = 'Achtung, da vorne steht ein Brunnen.';
     let asked = null;
     let studioText = null;

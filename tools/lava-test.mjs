@@ -53,9 +53,11 @@ for (const seed of [1, 2, 3, 4]) {
     ok(x.voice === LAVA.voice, `Saat ${seed}: Lava mit Stimme ${x.voice}`);
     ok(!x.at.tv && !x.at.charging, `Saat ${seed}: Lava in einer Szene`);
     ok(x.at.kmh >= LAVA.kmh - 5, `Saat ${seed}: Lava bei ${x.at.kmh} km/h`);
-    // die Zeile am Rand läuft ab der Durchsage zehn Sekunden herunter
+    // die Zeile am Rand läuft ab der Durchsage zehn Sekunden herunter (ganz, wenn der Stream so lange noch läuft: Eine
+    // Durchsage in den letzten Sekunden der Probe hat ihren Countdown erst angefangen; dann muss er nur bis dahin stimmen)
     const r = rows.filter((y) => y.t >= x.t - 0.01 && y.t <= x.t + LAVA.T + 1 && y.row && y.row.text === LAVA_TEXTE.zeile);
-    ok(r.length >= 5 && r[0].row.left === LAVA.T && r.every((y, i) => i === 0 || y.row.left < r[i - 1].row.left), `Saat ${seed}: Countdown am Rand fehlt oder springt`);
+    const n = x.t + LAVA.T + 1 <= g.t ? 5 : Math.min(5, Math.floor(g.t - x.t));
+    ok(r.length >= n && r[0].row.left === LAVA.T && r.every((y, i) => i === 0 || y.row.left < r[i - 1].row.left), `Saat ${seed}: Countdown am Rand fehlt oder springt`);
   }
   // der Käufer zahlt die Durchsage, bei Erfolg den Bonus
   const wins = sim.log.toast.filter((x) => x.key === 'lava' && x.text.startsWith('🌉 Keine Lava!'));
