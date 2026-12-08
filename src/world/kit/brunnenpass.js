@@ -71,7 +71,10 @@ export const REAL = {
   'München': { name: 'Fischbrunnen', kinds: ['fountainMarket', 'fountainBowls'], fig: 'fischer', stone: 'grau', mat: 'dunkel' },
   Stuttgart: { name: 'Galateabrunnen', kinds: ['fountainMarket', 'fountainBowls'], fig: 'nymphe', stone: 'weiss', mat: 'stein' },
   Salzburg: { name: 'Residenzbrunnen', kinds: ['fountainDolphin'], fig: 'pferd', stone: 'weiss', mat: 'stein' },
-  Valletta: { name: 'Tritonenbrunnen', kinds: ['fountainBowls', 'fountainDolphin'], fig: 'neptun', stone: 'travertin', mat: 'bronze' },
+  // Valletta: drei Tritonen aus Bronze (zwei sitzen, einer kniet) tragen auf einem Sockel aus Seetang eine große runde
+  // Schale, darunter konzentrische Becken aus Travertin (Vincent Apap, 1959; https://en.wikipedia.org/wiki/Tritons%27_Fountain).
+  // Gebaut auf der Grundfläche des Schalenbrunnens (extra, fountains.js), ohne Ortsfigur: die Tritonen sind die Figuren
+  Valletta: { name: 'Tritonenbrunnen', kinds: ['fountainBowls'], fig: null, stone: 'travertin', mat: 'bronze', extra: 'tritonen' },
   Hanau: { name: 'Märchenbrunnen', kinds: ['fountainMarket'], fig: 'rotkaeppchen', stone: 'rot', mat: 'bunt', crest: [0xc8322d, 0xf2c230] }, // Wappen: rote Sparren auf Gold
   Kopenhagen: { name: 'Gefionbrunnen', kinds: ['fountainBowls', 'fountainRing'], fig: 'ochse', stone: 'grau', mat: 'bronze' },
   Rom: { name: 'Trevi-Brunnen', kinds: ['fountainDolphin'], fig: 'neptun', stone: 'travertin', mat: 'stein' },
@@ -210,12 +213,70 @@ function crestOf(place) {
 
 /**
  * Bauform innerhalb der Art (die Arten mit dem meisten Orten): achteckig oder rund, Säule niedrig bis hoch, wie viele
- * Röhren. Nur Zierde, beim Ausschluss von Doppelten zählt sie nicht mit.
+ * Röhren und woraus sie kommen (Speier: schlichtes Eisenrohr, Messingrohr oder Löwenmaul). Nur Zierde, beim Ausschluss
+ * von Doppelten zählt sie nicht mit. Ein berühmter Brunnen (real) behält seine schlichte Form: Was er nicht hat, bekommt
+ * er auch nicht angedichtet.
  */
-function formOf(key, kind) {
+function formOf(key, kind, real = false) {
   const u = (s) => u01('Form ' + s + ' ' + key);
-  if (kind === 'fountainMarket') return { oct: u('eck') < 0.45, ch: [2.8, 3.1, 3.3, 3.6][Math.floor(u('hoch') * 4)], spouts: [3, 4, 4, 6][Math.floor(u('rohr') * 4)] };
+  if (kind === 'fountainMarket') {
+    const form = { oct: u('eck') < 0.45, ch: [2.8, 3.1, 3.3, 3.6][Math.floor(u('hoch') * 4)], spouts: [3, 4, 4, 6][Math.floor(u('rohr') * 4)] };
+    if (!real) form.speier = SPEIER[Math.floor(u('speier') * SPEIER.length)];
+    return form;
+  }
+  // der Schalenbrunnen auch mit achteckigem Becken
+  if (kind === 'fountainBowls' && !real) return { oct: u('eck') < 0.4 };
   return null;
+}
+/** Woraus die Röhren des Marktbrunnens kommen (brunnen-familie1.js marketFountain). */
+export const SPEIER = ['rohr', 'messing', 'loewe', 'loewe'];
+
+/**
+ * Zierden: was am und um den Hauptbrunnen dazukommt (der Besitzer am 08.12.2026: „Sorge bitte für noch mehr Details
+ * und Varianz bei den Brunnen. Bau diese Details auch in die Beschreibungen bei BrunnenTV ein.“). Gebaut in
+ * brunnen-zier.js, besprochen in game/brunnentexte.js ZIER. Je Zierde die Arten, an die sie passt (Becken, Platz rund
+ * um den Brunnen), und ob sie nur in deutschsprachigen Orten steht (Schild mit deutscher Aufschrift).
+ *   gitter     schmiedeeisernes Gitter rund ums Becken, vorn offen
+ *   blumen     Blumenkästen außen am Beckenrand
+ *   laternen   zwei Kandelaber hinter dem Brunnen
+ *   poller     Steinpoller mit Ketten am Rand des Pflasters, vorn offen
+ *   masken     Löwenmasken rundum außen am Becken
+ *   tafel      Bronzetafel mit dem Namen des Brunnens auf einem Steinpfosten
+ *   trinkwasser Emailleschild „Kein Trinkwasser“ an einem Pfosten
+ */
+const BECKEN = ['fountainMarket', 'fountainBowls', 'fountainGothic', 'fountainObelisk', 'fountainDolphin', 'fountainFrog', 'fountainGoose', 'fountainFish', 'fountainRing'];
+const PLATZ = ['fountainMarket', 'fountainBowls', 'fountainGothic', 'fountainObelisk', 'fountainDolphin', 'fountainFrog', 'fountainGoose', 'fountainFish', 'fountainRing', 'fountainWell', 'fountainCube', 'fountainLion', 'fountainSphere', 'fountainWood', 'fountainPump', 'fountainCascade'];
+const SCHILD = [...PLATZ, 'fountainTrough'];
+export const ZIERDEN = {
+  gitter: { kinds: [...BECKEN, 'fountainWell'], w: 1 },
+  blumen: { kinds: BECKEN.filter((k) => k !== 'fountainRing'), w: 1.2 },
+  laternen: { kinds: PLATZ.filter((k) => k !== 'fountainSphere'), w: 0.85 },
+  poller: { kinds: PLATZ.filter((k) => !['fountainSphere', 'fountainFrog', 'fountainFish', 'fountainGoose', 'fountainCascade'].includes(k)), w: 0.9 },
+  masken: { kinds: BECKEN.filter((k) => !['fountainObelisk', 'fountainGothic'].includes(k)), w: 1 },
+  tafel: { kinds: SCHILD, w: 0.7 },
+  trinkwasser: { kinds: SCHILD, w: 0.8, de: true },
+};
+// Was nicht zusammen an einen Brunnen gehört: zwei Absperrungen, zwei Schilder auf demselben Platz, ein Schild im
+// Gitter, Gitter vor den Blumenkästen, Kästen über den Masken
+const ZIER_PAAR = [['gitter', 'poller'], ['tafel', 'trinkwasser'], ['gitter', 'blumen'], ['gitter', 'tafel'], ['gitter', 'trinkwasser'], ['masken', 'blumen']];
+const DEUTSCH = new Set(['DE', 'AT', 'CH', 'LI', 'LU']);
+
+/** Die Zierden eines Orts: zwei, mancher Ort eine oder drei; berühmte und besondere Brunnen keine. */
+function zierOf(place, kind, real) {
+  if (real) return [];
+  const key = place.key ?? place.name;
+  const de = DEUTSCH.has(place.cc ?? 'DE');
+  const cand = Object.entries(ZIERDEN).filter(([, z]) => z.kinds.includes(kind) && (!z.de || de));
+  cand.sort((a, b) => rank('Zier ' + key, b[0], b[1].w) - rank('Zier ' + key, a[0], a[1].w));
+  const h = u01('Zierzahl ' + key);
+  const n = h < 0.2 ? 1 : h < 0.75 ? 2 : 3;
+  const out = [];
+  for (const [z] of cand) {
+    if (out.length >= n) break;
+    if (ZIER_PAAR.some(([a, b]) => (a === z && out.includes(b)) || (b === z && out.includes(a)))) continue;
+    out.push(z);
+  }
+  return out;
 }
 
 // --- die Verteilung über alle Orte --------------------------------------------------------------------------------
@@ -259,13 +320,13 @@ function choose(place, used = null, near = null, table = null) {
   const size = sizeOf(place.pop ?? 0);
   const special = SPECIAL[key];
   const crest = crestOf(place);
-  if (special) return { kind: special, fig: null, stone: 'sand', mat: 'bronze', crest, name: null, extra: null, real: true, form: null };
+  if (special) return { kind: special, fig: null, stone: 'sand', mat: 'bronze', crest, name: null, extra: null, real: true, form: null, zier: [] };
   const kinds = kindWeights(place, size);
   const real = REAL[key];
   if (real) {
     const kind = real.kinds.find((k) => kinds.has(k)) ?? [...kinds.entries()].sort((a, b) => b[1] - a[1])[0][0];
     const stone = NATIVE.has(kind) ? 'sand' : real.stone;
-    const pass = { kind, fig: real.fig, stone, mat: real.mat ?? 'bronze', crest: real.crest ?? crest, name: real.name, extra: real.extra ?? null, real: true, form: formOf(key, kind) };
+    const pass = { kind, fig: real.fig, stone, mat: real.mat ?? 'bronze', crest: real.crest ?? crest, name: real.name, extra: real.extra ?? null, real: true, form: formOf(key, kind, true), zier: [] };
     if (real.figOpt) pass.figOpt = real.figOpt;
     if (used) used.add(`${kind}|${real.fig}|${stone}`);
     return pass;
@@ -295,7 +356,7 @@ function choose(place, used = null, near = null, table = null) {
   const pick = cand.find(([, k, f, s]) => !used || !used.has(`${k}|${f}|${s}`)) ?? cand[0];
   const [, kind, fig, stone] = pick;
   if (used) used.add(`${kind}|${fig}|${stone}`);
-  return { kind, fig, stone, mat: matOf(place, fig), crest, name: FIG_NAMES[fig], extra: null, real: false, form: formOf(key, kind) };
+  return { kind, fig, stone, mat: matOf(place, fig), crest, name: FIG_NAMES[fig], extra: null, real: false, form: formOf(key, kind), zier: zierOf(place, kind, false) };
 }
 
 /** Pass des Hauptbrunnens eines Orts (für Orte der Karte aus der gemeinsamen Verteilung, sonst für sich gewählt). */

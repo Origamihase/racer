@@ -17,6 +17,9 @@ import { STONE, TAU, figureAt, fountainJet, segs, statueRecol, stoneRecol, setDe
 import { BRUNNEN_1 } from './brunnen-familie1.js';
 import { BRUNNEN_2 } from './brunnen-familie2.js';
 import { BRUNNEN_3 } from './brunnen-familie3.js';
+import { buildZier, zierExtras } from './brunnen-zier.js';
+import { tritonFountain } from './brunnen-tritonen.js';
+import { places } from '../../map/graph.js';
 
 // Alle Arten in der Reihenfolge ihrer Anmeldung: die drei Familien (brunnen-familie*.js), dazu die Ortsbrunnen
 // ('Ort:…', kit.forPlace)
@@ -90,7 +93,8 @@ function makeTownFountain(b, lod, pass) {
   setDeco(DECO);
   let info;
   try {
-    info = defs[kind].make(b, lod);
+    // (Valletta: der Tritonenbrunnen auf der Grundfläche seiner Art, brunnen-tritonen.js)
+    info = pass.extra === 'tritonen' ? tritonFountain(b, lod) : defs[kind].make(b, lod);
     const rim = RIM[kind];
     if (DECO.fig && !DECO.placed && rim) {
       const [x, y, z, ry, ph] = rim;
@@ -98,9 +102,11 @@ function makeTownFountain(b, lod, pass) {
       figureAt(b, x, y + ph, z, ry, ph > 0.3 ? 0.9 : pass.real ? 1.15 : 0.82); // ein berühmter Brunnen zeigt seine Figur größer
       if (ph > 0.3 && !CREST[kind]) crestAt(b, x + Math.sin(ry) * 0.215, y + ph * 0.52, z + Math.cos(ry) * 0.215, ry, Math.min(0.3, ph * 0.6), pass.crest);
     }
-    const cr = CREST[kind];
+    const cr = pass.extra === 'tritonen' ? null : CREST[kind];
     // (am achteckigen Becken liegt die vordere Seite um cos 22,5° näher)
     if (cr) crestAt(b, cr[0], cr[1], cr[2] * (pass.form?.oct ? Math.cos(Math.PI / 8) : 1) + 0.012, 0, cr[3], pass.crest);
+    // Zierden am Becken und auf dem Pflaster (brunnen-zier.js)
+    buildZier(b, pass, stone);
     if (pass.extra === 'hochstrahl') {
       // ein Strahl weit über die Dächer (Jet d’eau in Genf, Hochstrahlbrunnen in Wien)
       const rnd = rng(301);
@@ -192,12 +198,17 @@ export function createFountainKit(F) {
    * Figur, Wappen. Er bleibt im Cache, solange ein Stück von ihm in der Welt steht (release gibt ihn wieder frei).
    */
   kit.forPlace = (pass, key, r) => {
-    const plain = !pass.fig && !pass.extra && !STONES[pass.stone]?.hex && !CREST[pass.kind];
+    const plain = !pass.fig && !pass.extra && !STONES[pass.stone]?.hex && !CREST[pass.kind] && !pass.zier?.length;
     if (plain) return kit.onIsland(pass.kind, r);
     const def = 'Ort:' + key;
     if (!defs[def]) {
       const base = defs[pass.kind];
       defs[def] = { kind: 'fountain', far: base.far, fade: base.fade, low: base.low, make: (b, lod) => makeTownFountain(b, lod, pass) };
+      // beschriftete Zierden (Namenstafel, Schild „Kein Trinkwasser“) als eigene Meshes
+      if (pass.zier?.some((z) => z === 'tafel' || z === 'trinkwasser')) {
+        const name = places.find((p) => p.key === key)?.name ?? key;
+        defs[def].extras = (k) => zierExtras(k, pass, name);
+      }
     }
     kit.hold(def);
     const group = kit.onIsland(pass.kind, r, def);

@@ -321,10 +321,12 @@ export const ECHT = {
     fakt: 'Der Residenzbrunnen gilt als größter Barockbrunnen nördlich der Alpen 🐴',
   },
   Valletta: {
+    // (drei Tritonen aus Bronze tragen die große Schale, zwei sitzend, einer kniend; azuritblau seit 2018 –
+    // https://en.wikipedia.org/wiki/Tritons%27_Fountain; so steht er auch im Spiel, world/kit/brunnen-tritonen.js)
     mega: ['Bonġu Valletta! BrunnenTV!', 'Hallo Tritonen! BrunnenTV!'],
-    chat: ['Malta! ☀️', 'Triton mit Dreizack 🔱', 'Urlaubsbrunnen 🏖️'],
-    omi: ['Ganz oben steht der Meeresgott mit Dreizack. Unter ihm fällt Wasser von Schale zu Schale.'],
-    fakt: 'Der Tritonenbrunnen steht direkt vor dem Stadttor von Valletta 🔱',
+    chat: ['Malta! ☀️', 'Drei Tritonen stemmen die Schale 💪', 'Urlaubsbrunnen 🏖️'],
+    omi: ['Drei Tritonen halten die große Schale hoch. Zwei sitzen, einer kniet.'],
+    fakt: 'Der Tritonenbrunnen steht direkt vor dem Stadttor von Valletta ⛲',
   },
   Hanau: {
     mega: ['Hallo Hanau! Es war einmal!', 'Märchenbrunnen, hier ist BrunnenTV!'],
@@ -500,6 +502,90 @@ export const ART = {
   },
 };
 
+/** Was ein besonderer Brunnen statt seiner Art zeigt (brunnenpass.js REAL extra): der Tritonenbrunnen in Valletta. */
+export const ART_EXTRA = {
+  tritonen: {
+    mega: ['Hallo Tritonen! Starke Arme!', 'Drei Tritonen, eine Riesenschale!'],
+    chat: ['Die Tritonen sind blau 💙', 'Die Schale ist riesig 😱', 'Fischschwanz statt Beine 🐟'],
+    omi: ['Die Tritonen haben Fischschwänze und tragen die Schale. Über ihren Rand fällt das Wasser.'],
+  },
+};
+
+/**
+ * Was die Zierden eines Brunnens zeigen (brunnenpass.js ZIERDEN, gebaut in world/kit/brunnen-zier.js), dazu die
+ * Bauform (Speier des Marktbrunnens, achteckiges Becken). Der Besitzer am 08.12.2026: „Sorge bitte für noch mehr
+ * Details und Varianz bei den Brunnen. Bau diese Details auch in die Beschreibungen bei BrunnenTV ein.“ Nur, was
+ * wirklich dasteht; wo es passt, mit echten Sätzen aus BrunnenTV: das Gitter mit dem goldenen Ring am Schönen Brunnen
+ * (Nürnberg 2018), „Schöner Brunnen. Schönes Licht.“ (Stuttgart 2017), die Wiki-Kritik, ein Trinkbrunnen sei kein
+ * valider Brunnen (Santa Monica 2022).
+ */
+export const ZIER = {
+  gitter: {
+    mega: ['Ein Gitter wie am Schönen Brunnen!', 'Hinter Gittern: ein schöner Brunnen!'],
+    chat: ['Das Gitter! Wie in Nürnberg 😍', 'Hängt da ein goldener Ring im Gitter? 💍', 'Gitter mit goldenen Spitzen ✨'],
+    omi: ['Ein Gitter mit goldenen Spitzen. Einen Ring zum Drehen gibt es hier nicht.', 'Das Gitter schützt das Becken. Vorn ist es offen, für die Kamera.'],
+  },
+  blumen: {
+    mega: ['Blumenkästen am Becken! So schön!', 'Hier blüht sogar das Becken!'],
+    chat: ['Die Blumenkästen am Rand 🌸', 'Wer gießt die Blumen? 💦🌼', 'Blumen und Brunnen ❤'],
+    omi: ['Am Beckenrand hängen Blumenkästen. Gießen ist hier kein Problem.', 'Ich habe die Blumenkästen gezählt. Alle blühen.'],
+  },
+  laternen: {
+    mega: ['Schöner Brunnen. Schöne Laternen!', 'Zwei Laternen! Schönes Licht!'],
+    chat: ['Schöner Brunnen, schöne Laternen ✨', 'Die Laternen 😍', 'Abends bestimmt wunderschön 🏮'],
+    omi: ['Zwei Laternen stehen am Brunnen. Schöner Brunnen, schönes Licht.', 'Hinter dem Brunnen zwei Laternen. Für BrunnenTV bei Nacht ist gesorgt.'],
+  },
+  poller: {
+    mega: ['Poller mit Ketten! Abstand halten!', 'Steinpoller! Ich parke draußen!'],
+    chat: ['Die Ketten zwischen den Pollern ⛓️', 'Nicht mit dem Tesla reinfahren 😂', 'Poller-Parcours 😄'],
+    omi: ['Steinpoller mit Ketten rund um den Brunnen. Ich parke lieber draußen.', 'Zwischen den Pollern hängen Ketten. Hier fährt niemand aufs Pflaster.'],
+  },
+  masken: {
+    mega: ['Hallo Löwenköpfe am Becken!', 'Löwen rundum! Schönes Becken!'],
+    chat: ['Die Löwenköpfe rundum 🦁', 'Goldene Löwenköpfe am Becken 😍', 'Wie viele Löwen sind das? 🦁'],
+    omi: ['Rund um das Becken schauen Löwenköpfe aus Messing heraus. Keiner brüllt.', 'Ich habe die Löwenköpfe am Becken gezählt. Alle schauen nach draußen.'],
+  },
+  tafel: {
+    mega: ['Laut Tafel: {brunnen}!', 'Da steht es: {brunnen}!'],
+    chat: ['Da steht sogar der Name auf der Tafel 📜', 'Bronzetafel! Sehr offiziell 🧐', 'Steht auf der Tafel: {brunnen} ✨'],
+    omi: ['Auf der Bronzetafel steht sein Name: {brunnen}. Ich habe vorgelesen.', 'Die Tafel nennt Brunnen und Ort. Sehr ordentlich beschriftet.'],
+  },
+  trinkwasser: {
+    mega: ['Kein Trinkwasser! Steht da!', 'Achtung: kein Trinkwasser!'],
+    chat: ['„Kein Trinkwasser“ 😂', 'Kein Trinkbrunnen, also ein valider Brunnen? 🤔', 'Nicht trinken, Adam! 🚱'],
+    omi: ['Auf dem Schild steht: Kein Trinkwasser. Ich trinke ohnehin nur Strom.', 'Kein Trinkwasser, sagt das Schild. Also ein echter Brunnen, kein Trinkbrunnen.'],
+  },
+  speierLoewe: {
+    mega: ['Röhren aus Löwenmäulern! Toll!'],
+    chat: ['Das Wasser kommt aus Löwenmäulern 🦁💦', 'Die Löwen an der Säule 😍'],
+    omi: ['Die Röhren kommen aus Löwenmäulern aus Messing. Ein Brunnen mit Biss.'],
+  },
+  speierMessing: {
+    mega: ['Messingröhren! Frisch poliert!'],
+    chat: ['Die Messingrohre glänzen ✨', 'Wer poliert die Röhren? 🧽'],
+    omi: ['Die Röhren sind aus Messing und glänzen. Hier poliert jemand fleißig.'],
+  },
+  achteck: {
+    mega: ['Acht Ecken, ein schöner Brunnen!'],
+    chat: ['Achteckiges Becken 😍', 'Acht Ecken, ich hab gezählt 🧐'],
+    omi: ['Das Becken hat acht Ecken. Ich habe zweimal nachgezählt.'],
+  },
+};
+/** Welche Sätze aus ZIER ein Pass hat: seine Zierden, dazu die Bauform (Speier, achteckiges Becken). */
+export function zierKeys(pass) {
+  if (!pass) return [];
+  const out = [...(pass.zier ?? [])];
+  if (pass.form?.speier === 'loewe') out.push('speierLoewe');
+  if (pass.form?.speier === 'messing') out.push('speierMessing');
+  if (pass.form?.oct && (pass.kind === 'fountainMarket' || pass.kind === 'fountainBowls') && !pass.extra) out.push('achteck');
+  return out;
+}
+/**
+ * Anteil der Sätze über die Zierden an den eigenen Sätzen einer Folge (mega, chat, omi): Sie stehen so oft in der
+ * Liste, dass etwa dieser Anteil der Ziehungen auf sie fällt – die Details sollen in den Folgen auch vorkommen.
+ */
+export const ZIER_ANTEIL = 0.45;
+
 /** Woraus ein Brunnen ist, dessen Art ihren eigenen Werkstoff hat (brunnenpass.js NATIVE; sonst sein Stein). */
 export const STOFF = {
   fountainWallace: 'Gusseisen', fountainPump: 'Gusseisen', fountainPilz: 'Beton', fountainCube: 'Granit', fountainSphere: 'Granit',
@@ -559,7 +645,7 @@ export const ANTEIL = { mega: 0.75, omi: 0.75 };
  */
 export function folgeTexte(at) {
   const place = typeof at === 'number' ? places[at] : at;
-  const out = { brunnen: null, ort: place ? place.name : '', stein: null, stoff: null, mega: [], chat: [], omi: [], fakt: null, echt: false };
+  const out = { brunnen: null, ort: place ? place.name : '', stein: null, stoff: null, mega: [], chat: [], omi: [], fakt: null, echt: false, zier: [] };
   if (!place) return out;
   const key = place.key ?? place.name;
   const pass = passOf(place);
@@ -582,8 +668,8 @@ export function folgeTexte(at) {
     const f = fig.fassung?.[pass.mat];
     if (f) for (const k of ['mega', 'chat', 'omi']) out[k].push(...(f[k] ?? []));
   }
-  // was die Art selbst zeigt (Frösche, Delfine, Löwenköpfe …)
-  const art = pass && ART[pass.kind];
+  // was die Art selbst zeigt (Frösche, Delfine, Löwenköpfe …; der Tritonenbrunnen das Seine)
+  const art = pass && ((pass.extra && ART_EXTRA[pass.extra]) || ART[pass.kind]);
   if (art) for (const k of ['mega', 'chat', 'omi']) out[k].push(...art[k]);
   // (dazu immer die echten Sätze aus BrunnenTV)
   out.mega.push(...ECHT_SAETZE.mega);
@@ -598,6 +684,16 @@ export function folgeTexte(at) {
   // woraus er ist (das Interview fragt danach): eigener Werkstoff der Art, sonst sein Stein (wie gebaut: Sandstein)
   out.stoff = (pass && STOFF[pass.kind]) ?? out.stein ?? (st ? st.name : null);
   if (pass && pass.fig && FASSUNG_OMI[pass.mat]) out.omi.push(...FASSUNG_OMI[pass.mat]);
+  // die Zierden (Gitter, Laternen, Tafel …): so oft in der Liste, dass etwa ZIER_ANTEIL der Ziehungen auf sie fällt
+  const zk = zierKeys(pass).filter((z) => ZIER[z]);
+  if (zk.length) {
+    out.zier = zk;
+    for (const k of ['mega', 'chat', 'omi']) {
+      const own = zk.flatMap((z) => ZIER[z][k]);
+      const times = Math.max(1, Math.round((ZIER_ANTEIL * out[k].length) / ((1 - ZIER_ANTEIL) * own.length)));
+      for (let i = 0; i < times; i++) out[k].push(...own);
+    }
+  }
   if (!out.fakt) {
     const t = profileOf(place).note;
     if (t) out.fakt = { tpl: FAKT.zeile, t };
