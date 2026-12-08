@@ -21,13 +21,14 @@ import { PerspectiveCamera } from 'three';
 import { places, townLen } from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
 import { Game, AUKTION, WAY } from '../src/game/game.js';
-import { TV, windowAt, megaphoneAt, lookAt, shotAt, tvShots, shotPose, dollyFor, stillShot, stillKind, STILL, tvPlan, POOL, CLASSIC, ONE_SIDED, NUR_BRUNNEN, NUR_HALB, EYE, carOff } from '../src/world/xxl/brunnentv.js';
+import { TV, windowAt, megaphoneAt, lookAt, shotAt, tvShots, shotPose, dollyFor, stillShot, stillKind, STILL, tvPlan, POOL, CLASSIC, ONE_SIDED, NUR_BRUNNEN, NUR_HALB, EYE, carOff, postClear, POST_OFF } from '../src/world/xxl/brunnentv.js';
 import { squareOf, Arrival, autoTarget } from '../src/world/xxl/plan.js';
 import { Economy } from '../src/game/economy.js';
 import { albumOf } from '../src/game/album.js';
 import { FOUNTAIN_R, goalKind, goalName, sightBlockers } from '../src/world/kit/layout.js';
 import { MEGA } from '../src/models/miniAdam.js';
-import { EROEFFNUNG } from '../src/game/eroeffnung.js';
+import { EROEFFNUNG, RUF_FRUEH } from '../src/game/eroeffnung.js';
+import { passOf } from '../src/world/kit/brunnenpass.js';
 import { SHOP, UPGRADE_LIMITS, AKTIONEN, GAME_NAME, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, BOARD, BRUNNEN_NOMI, BRUNNEN_MEGAFON, SCHOENER_BRUNNEN, SCHOENNBRUN, VOICES, ABSPANN_REISE, fillTemplate } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
@@ -102,17 +103,19 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   ok(Object.values(POOL).flat().every((n) => used.has(n)), `Einstellungen nie gewählt: ${Object.values(POOL).flat().filter((n) => !used.has(n)).join(', ')}`);
 }
 // Kameras für jeden Ort: Brunnen (Mitte, Radius des Hauptbrunnens) im Rahmen des haltenden Wagens
-const cams = { places: 0, minFountain: Infinity, maxAngle: 0, maxPortrait: 0, lines: 0, shots: new Set(), minCarOff: 180 };
+const cams = { places: 0, minFountain: Infinity, maxAngle: 0, maxPortrait: 0, lines: 0, shots: new Set(), minCarOff: 180, minPost: Infinity, frei: {} };
 // Pläne, die zusammen jede Einstellung des Vorrats einmal zeigen (die erste ist die klassische Folge)
-const CAM_PLANS = [CLASSIC, { a: 'kran', b: 'profil', c: 'kreis', d: 'nah' }, { a: 'gegen', b: 'fenster', c: 'brunnen', d: 'kreis' }, { a: 'totale', b: 'fenster', c: 'kreis', d: 'brunnen' }];
+const CAM_PLANS = [CLASSIC, { a: 'kran', b: 'profil', c: 'gegenschwenk', d: 'gegenschwenk' }, { a: 'gegen', b: 'fenster', c: 'schwenk', d: 'schwenk' }, { a: 'totale', b: 'profil', c: 'gegenschwenk', d: 'gegenschwenk' }];
 // dazu die Einstellungen, die nur noch die Erzählung des Staffelfinales braucht, und das Standbild „dreiviertel“
-const CAM_EXTRA = ['frosch', 'figur', 'taube', 'dreiviertel'];
+// (Brunnen, Kreis und Nah: die Folge mit Walte und die Erzählung des Staffelfinales)
+const CAM_EXTRA = ['frosch', 'figur', 'taube', 'dreiviertel', 'brunnen', 'kreis', 'nah'];
 // Der Ort wie in der Welt (towns.js townPlan mit dem Baukasten der Stadt; ihre Schilder malen auf Canvas, hier ohne Bild)
 const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : noop), set: (t, k, v) => ((t[k] = v), true) });
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { townPlan } = await import('../src/world/xxl/towns.js');
+const { zierPlan } = await import('../src/world/kit/brunnen-zier.js');
 const city = createCityKit(W);
 /**
  * Was die Sicht von a nach b (Punkte im Plan, [x, y, z]) verstellt: wie am Halt (citykit-test) alles Hohe im Grundriss,
@@ -170,14 +173,28 @@ const portraitHalf = (Math.atan(Math.tan((78 * Math.PI) / 360) * PORTRAIT) * 180
     const info = city.info(goalKind(p));
     // jede Einstellung des Vorrats (POOL) in ihrem Abschnitt: vier Pläne decken alle ab
     const shots = {};
+    const zp = zierPlan(passOf(p));
     for (const pl of CAM_PLANS) {
-      const S = tvShots(f, sq.r, { r: info.r, h: info.h, oneSided: ONE_SIDED.has(goalKind(p)) }, pl, CAM_EXTRA);
+      const S = tvShots(f, sq.r, { r: info.r, h: info.h, oneSided: ONE_SIDED.has(goalKind(p)), posts: zp }, pl, CAM_EXTRA);
       for (const [, , name] of S.seq) shots[name] = S[name];
       for (const name of CAM_EXTRA) shots[name] = S[name];
     }
     cams.places++;
+    for (const n of ['schwenk', 'gegenschwenk']) {
+      const fr0 = shots[n].orbit ? shots[n].frei : 'ersatz';
+      cams.frei[fr0] = (cams.frei[fr0] || 0) + 1;
+    }
     const plan = townPlan(city, sec);
     const main = plan.fountains[0];
+    // Laternen und Pfosten (Tafel, Schild) der Zierden am Brunnen (brunnen-zier.js), im Rahmen des Wagens: Keine
+    // Kamera nach der Eröffnung fährt durch sie hindurch oder streift sie
+    const fd = Math.hypot(f.x, f.z) || 1;
+    const [zs, zc] = [-f.x / fd, -f.z / fd];
+    const toCar = ([x, z]) => [f.x + x * zc + z * zs, f.z - x * zs + z * zc];
+    const posts = [...zp.lamps, ...(zp.sign ? [zp.sign] : [])].map(toCar);
+    const lampsCar = zp.lamps.map(toCar);
+    const signCar = zp.sign ? toCar(zp.sign) : null;
+    const S0 = shots;
     // Rahmen des Wagens → Plan: x ab der Spur, z ab dem Anfang des Abschnitts
     const toPlan = (q) => [q[0] + J.L0, q[1], q[2] - (sq.stop - sec.s0)];
     for (const [name, s] of Object.entries(shots)) {
@@ -210,6 +227,21 @@ const portraitHalf = (Math.atan(Math.tan((78 * Math.PI) / 360) * PORTRAIT) * 180
             cams.minCarOff = Math.min(cams.minCarOff, off);
             ok(off > NUR_HALB, `${p.name}: Kamera ${name} (${fmt}) hat den Wagen im Bild (${off.toFixed(0)}° neben der Blickrichtung)`);
             ok(Math.abs(pos[1] - EYE) < 0.01, `${p.name}: Kamera ${name} nicht auf Augenhöhe (${pos[1].toFixed(2)} m)`);
+            const nah = Math.min(Infinity, ...posts.map(([x, z]) => Math.hypot(pos[0] - x, pos[2] - z)));
+            cams.minPost = Math.min(cams.minPost, nah);
+            ok(nah > 0.7, `${p.name}: Kamera ${name} (${fmt}) streift eine Laterne oder einen Pfosten (${nah.toFixed(2)} m)`);
+            // im Schwenk steht keine Laterne vorn zwischen Kamera und Brunnen, kein Pfosten dicht davor
+            if (name.endsWith('schwenk') && S0[name] && S0[name].orbit) {
+              const D = Math.hypot(pos[0] - f.x, pos[2] - f.z);
+              const frei = lampsCar.every(([x, z]) => postClear(pos, [f.x, f.z], [x, 0, z], D, POST_OFF.lamp, Math.max(1.5, 0.75 * D))) && (!signCar || postClear(pos, [f.x, f.z], [signCar[0], 0, signCar[1]], D, POST_OFF.sign));
+              // (frei: wie streng der Bogen gesucht wurde – 3 alle Zierden neben dem ganzen Brunnen, 2 neben der
+              // Blickrichtung, 1 ohne die niedrigen Pfosten, 0 ohne)
+              const lampenFrei = lampsCar.every(([x, z]) => postClear(pos, [f.x, f.z], [x, 0, z], D, POST_OFF.lamp));
+              if (S0[name].frei >= 2) ok(frei, `${p.name}: Im ${name} steht eine Laterne oder ein Pfosten vorn im Bild`);
+              const knapp = !signCar || postClear(pos, [f.x, f.z], [signCar[0], 0, signCar[1]], D, POST_OFF.knapp);
+              if (S0[name].frei === 1) ok(lampenFrei && knapp, `${p.name}: Im ${name} steht eine Laterne oder ein Pfosten vorn im Bild`);
+              if (S0[name].frei === 0) ok(lampenFrei, `${p.name}: Im ${name} steht eine Laterne vorn im Bild`);
+            }
           }
           // Fenster und Mitte des Brunnens im Bild: quer gut 86° breit, hochkant nur so breit wie portraitHalf (über die
           // Profil: hochkant nur das Fenster, der Brunnen darf dort am Rand angeschnitten sein)
@@ -236,7 +268,7 @@ const stills = { places: 0, kinds: {}, minFountain: Infinity, maxAngle: 0, lines
   const yaw = (pos, p) => Math.atan2(p[0] - pos[0], -(p[2] - pos[2]));
   const pitch = (pos, p) => Math.atan2(p[1] - pos[1], Math.hypot(p[0] - pos[0], p[2] - pos[2]));
   const deg = (a) => Math.abs((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * 180 / Math.PI;
-  ok(['vorn', 'dreiviertel', 'tief', 'auto', 'vorn', 'dreiviertel'].every((k, i) => stillKind(i + 1) === k) && STILL.t > TV.call && STILL.t < TV.nomi, 'Standbilder: Blickwinkel nicht reihum oder Zeitpunkt außerhalb des Rufs');
+  ok(['vorn', 'dreiviertel', 'tief', 'auto', 'vorn', 'dreiviertel'].every((k, i) => stillKind(i + 1) === k) && STILL.t > TV.cams.brunnen && STILL.t < TV.back[0], 'Standbilder: Blickwinkel nicht reihum oder Zeitpunkt außerhalb der Brunnen-Kamera');
   for (const p of places) {
     const len = townLen(p.pop);
     const sec = { kind: 'stadt', place: p.i, s0: 1000, s1: 1000 + len, spotS: 1000 + Math.round(len * 0.6) };
@@ -369,14 +401,16 @@ for (const [name, skipAt] of [['none', null]]) {
   once(card.filter((e) => e.n > 0), TV.card, 'Bauchbinde');
   // Mini Adam durchs Megafon: die Eröffnung und ein zweiter Satz ab TV.line (eroeffnung.js), sein Fazit bei TV.fazit
   // (wertung.js) – je mit Untertitel
-  const gruss = adam.filter((e) => e.t < TV.call);
-  const gsubs = subs.filter((e) => e.t < TV.call);
+  const gruss = adam.filter((e) => e.t < TV.gruss);
+  const gsubs = subs.filter((e) => e.t < TV.gruss);
   for (const [list, what] of [[gruss, 'Megafon-Gruß'], [gsubs, 'Megafon-Untertitel']]) {
     if (end > TV.line) ok(list.length === 2 && list.every((e) => Math.abs(e.t - TV.line) < 2 * DT), `${name}: ${what} ${list.length}× (${list.map((e) => e.t).join(', ')} s, erwartet 2× ${TV.line} s)`);
   }
   ok(gruss.length && EROEFFNUNG.includes(gruss[0].text), `${name}: Eröffnung „${gruss[0]?.text}“`);
-  const fazit = adam.filter((e) => e.t >= TV.call);
+  const fazit = adam.filter((e) => e.t >= TV.gruss);
   once(fazit, TV.fazit, 'Fazit von Herrn Schönnbrun');
+  // der Ruf kommt am Schluss (Besitzer, 08.12.2026): Vorher sagt Mini Adam „Schöner Brunnen“ nicht, danach nichts mehr
+  ok(adam.every((e) => e.t < TV.call && !RUF_FRUEH.test(e.text)), `${name}: Vor dem Ruf schon „Schöner Brunnen“ oder danach noch ein Satz: ${adam.map((e) => `${e.t} „${e.text}“`).join(' · ')}`);
   // der Ruf in jeder Folge genau einmal: zu seiner Zeit, übersprungen vorher mit dem Ende der Folge (beim Losfahren)
   const callT = Math.min(TV.call, end);
   for (const [list, what] of [[call, '„Schöner Brunnen!“'], [callSub, 'Untertitel „SCHÖÖÖÖÖÖÖNER BRUNNEN!!!!!“']]) {
@@ -393,7 +427,7 @@ for (const [name, skipAt] of [['none', null]]) {
     ok(subs[0].label === SCHOENNBRUN.label, `${name}: Untertitel des Megafons „${subs[0].label}“`);
     ok(adam[0].text === subs[0].text && !/\{|\}/.test(subs[0].text), `${name}: Megafon-Gruß „${subs[0].text}“`);
     const lang = gruss.reduce((a, e) => a + estimateSpeech(e.text, VOICES.adam.rate), 0);
-    ok(lang * 1.35 <= TV.call - TV.line - 0.3 + 1e-9, `${name}: Gruß „${gruss.map((e) => e.text).join(' ')}“ läuft in den Ruf hinein`);
+    ok(lang * 1.35 <= TV.gruss - TV.line - 0.3 + 1e-9, `${name}: Gruß „${gruss.map((e) => e.text).join(' ')}“ läuft ins Fazit hinein`);
   }
   if (call.length && callSub.length) ok(call[0].text === S.say && callSub[0].label === SCHOENNBRUN.label, `${name}: Ruf „${call[0].text}“ / ${callSub[0].label}`);
   if (end > TV.chat) ok(r.log.filter((e) => e.k === 'chat' && e.t >= TV.chat && e.t < TV.chat + 3.5).length >= 3, `${name}: der Chat jubelt kaum`);
@@ -404,10 +438,10 @@ for (const [name, skipAt] of [['none', null]]) {
 {
   const S = SCHOENER_BRUNNEN;
   const dur = estimateSpeech(S.say, VOICES.brunnen.rate);
-  ok(shotAt(TV.call) === 'brunnen' && megaphoneAt(TV.call) === 1 && megaphoneAt(TV.call + dur) === 1 && TV.call > TV.chat && TV.call + dur <= TV.nomi, `Ruf bei ${TV.call} s, ${dur.toFixed(2)} s lang: Einstellung ${shotAt(TV.call)}, Megafon ${megaphoneAt(TV.call + dur).toFixed(2)}`);
+  ok(shotAt(TV.call) === 'brunnen' && megaphoneAt(TV.call) === 1 && megaphoneAt(TV.call + dur) === 1 && TV.call > TV.fazit + 3 && TV.call > TV.end * 0.7 && TV.call + dur <= TV.nomi, `Ruf bei ${TV.call} s, ${dur.toFixed(2)} s lang: Einstellung ${shotAt(TV.call)}, Megafon ${megaphoneAt(TV.call + dur).toFixed(2)}`);
   ok(VOICES.brunnen.pitch < VOICES.adam.pitch && VOICES.adam.pitch <= 0.5 && VOICES.brunnen.rate < 0.75, `Stimmen: Gruß ${JSON.stringify(VOICES.adam)}, Ruf ${JSON.stringify(VOICES.brunnen)}`);
   ok(/^SCH(Ö){5,}NER BRUNNEN!{3,}$/.test(S.text) && S.say === 'Schöner Brunnen!' && /^SCH(Ö){3}NER BRUNNEN!$/.test(S.chat[0]), `Ruf: „${S.text}“ / „${S.say}“ / „${S.chat[0]}“`);
-  const room = TV.call - TV.line - 0.3;
+  const room = TV.gruss - TV.line - 0.3;
   const plain = BRUNNEN_MEGAFON.filter((l) => !l.includes('{ort}'));
   ok(plain.length >= 3 && plain.every((l) => estimateSpeech(l, VOICES.adam.rate) <= room), `Grüße ohne Ort passen nicht vor den Ruf: ${plain.filter((l) => estimateSpeech(l, VOICES.adam.rate) > room).join(' | ')}`);
   const longest = places.reduce((a, p) => (p.name && p.name.length > a.length ? p.name : a), '');
@@ -652,7 +686,10 @@ console.log(`BrunnenTV-Fahrplan: Bauchbinde ${TV.card} s, Gruß ${TV.line} s, Ch
 console.log(`Folge ohne Überspringen: ${tl(runs.none)}, der Ruf genau einmal`);
 console.log(`Standbilder an ${stills.places} Orten: ${Object.entries(stills.kinds).map(([k, v]) => `${k} ${v}`).join(', ')}; mindestens ${stills.minFountain.toFixed(2)} m vom Becken, Brunnen höchstens ${stills.maxAngle.toFixed(0)}° neben der Bildmitte, ${stills.lines} Sichtlinien frei`);
 ok(Object.values(POOL).flat().every((n) => cams.shots.has(n)), `Einstellungen ungeprüft: ${Object.values(POOL).flat().filter((n) => !cams.shots.has(n)).join(', ')}`);
-console.log(`Kameras (${[...cams.shots].join(', ')}) an ${cams.places} Orten: mindestens ${cams.minFountain.toFixed(2)} m vom Becken, Fenster und Brunnen höchstens ${cams.maxAngle.toFixed(0)}° neben der Blickrichtung (hochkant zurückgefahren ${cams.maxPortrait.toFixed(0)}° von ${portraitHalf.toFixed(0)}°), nach der Eröffnung (${[...NUR_BRUNNEN].join(', ')}) der Wagen mindestens ${cams.minCarOff.toFixed(0)}° neben der Blickrichtung, ${cams.lines} Sichtlinien zu Fenster und Brunnen frei von Häusern, Bäumen und Laternen`);
+console.log(`Kameras (${[...cams.shots].join(', ')}) an ${cams.places} Orten: mindestens ${cams.minFountain.toFixed(2)} m vom Becken, Fenster und Brunnen höchstens ${cams.maxAngle.toFixed(0)}° neben der Blickrichtung (hochkant zurückgefahren ${cams.maxPortrait.toFixed(0)}° von ${portraitHalf.toFixed(0)}°), nach der Eröffnung (${[...NUR_BRUNNEN].join(', ')}) der Wagen mindestens ${cams.minCarOff.toFixed(0)}° neben der Blickrichtung, Laternen und Pfosten mindestens ${cams.minPost.toFixed(2)} m entfernt, ${cams.lines} Sichtlinien zu Fenster und Brunnen frei von Häusern, Bäumen und Laternen`);
+// Schwenk und Gegenschwenk: an fast jedem Ort ein Bogen ohne Laterne und Pfosten vorn im Bild, an jedem ein Bogen
+ok((cams.frei[3] || 0) >= 0.95 * 2 * cams.places && (cams.frei[0] || 0) <= 0.02 * 2 * cams.places && !cams.frei[-1] && !cams.frei.ersatz, `Schwenk: Bögen ${JSON.stringify(cams.frei)}`);
+console.log(`Schwenk an ${cams.places} Orten (je zwei Richtungen): Zierden neben dem ganzen Brunnen ${cams.frei[3] || 0}, neben der Blickrichtung ${cams.frei[2] || 0}, Pfosten knapp daneben ${cams.frei[1] || 0}, nur Laternen frei ${cams.frei[0] || 0}, ohne Zierden ${cams.frei[-1] || 0}, ersetzt durch „Brunnen“ ${cams.frei.ersatz || 0}`);
 console.log(`Unterwegs: Folge in ${way.place} (nicht das Ziel), angeboten ${WAY.before} m vor bis ${WAY.after} m hinter dem Halt, ${way.offers}× Hinweis „Taste B“; Brunnenspenden ${way.gifts.join(' + ')} € (im Schnitt ${way.wayMean.toFixed(2)} € gegen ${way.arrive.toFixed(2)} € Ortsspenden am Ziel), Runde und Ziel unverändert`);
 console.log(`Megafon: kein Shop-Artikel, Taste H ohne Upgrade (${mega.toasts.join(' / ')}), ein gekauftes einmal erstattet (${MEGAFON_PRICE} €, auf dem Titel bis zum ersten Besuch im Shop); Abspann der Reise mit „${ABSPANN_REISE.at(-1)[0]}: ${fillTemplate(ABSPANN_REISE.at(-1)[1], { folgen: '1 Folge' })}“`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `brunnen-test: alles grün (${checks} Prüfungen)`);

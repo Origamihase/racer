@@ -8,7 +8,8 @@
 // Gebaut wird in den Bau des Ortsbrunnens (fountains.js makeTownFountain), also in dieselben Draw Calls wie der
 // Brunnen; nur die beschrifteten Tafeln sind eigene Meshes (extras). Vorn (+z) bleibt frei: dort schaut BrunnenTV auf
 // den Brunnen, dort sitzt das Wappen. Hinter dem Brunnen (−z) stehen die Laternen, im Bild aus Augenhöhe also links und
-// rechts neben ihm.
+// rechts neben ihm. Tafel und Schild stehen vorn auf der Seite des haltenden Wagens (−x): Der Kameraschwenk von
+// BrunnenTV (world/xxl/brunnentv.js) fährt auf der anderen Seite (+x) und sieht sie neben dem Brunnen, nicht vor ihm.
 import { CITY, mix, textPanel, fitFont, FONT } from './citycore.js';
 import { blossom, lantern, BLOOM } from './parts.js';
 import { TAU, STONE, mask } from './brunnen-formen.js';
@@ -44,13 +45,13 @@ export const BECKEN = {
  * Radius]: Kübel, Bänke, Schwengel …).
  */
 export const PLATZ = {
-  fountainWell: { edge: 1.15, pave: 2.3, sign: [0.75, 1.55] },
-  fountainCube: { edge: 2.02, pave: 2.75, sign: [0.3, 2.3] },
-  fountainLion: { edge: 1.7, pave: 2.75, lamp: 2.0, sign: [0.62, 2.15] },
-  fountainSphere: { edge: 2.02, pave: 2.55, sign: [0.65, 2.3] },
-  fountainWood: { edge: 1.95, pave: 2.55, sign: [0.2, 2.25] },
-  fountainPump: { edge: 1.1, pave: 1.85, sign: [0.95, 1.5] },
-  fountainCascade: { edge: 2.9, pave: 4.1, sign: [0.55, 3.45] },
+  fountainWell: { edge: 1.15, pave: 2.3, sign: [-0.75, 1.55] },
+  fountainCube: { edge: 2.02, pave: 2.75, sign: [-0.3, 2.3] },
+  fountainLion: { edge: 1.7, pave: 2.75, lamp: 2.0, sign: [-0.62, 2.15] },
+  fountainSphere: { edge: 2.02, pave: 2.55, sign: [-0.65, 2.3] },
+  fountainWood: { edge: 1.95, pave: 2.55, sign: [-0.2, 2.25] },
+  fountainPump: { edge: 1.1, pave: 1.85, sign: [-0.95, 1.5] },
+  fountainCascade: { edge: 2.9, pave: 4.1, sign: [-0.55, 3.45] },
   fountainTrough: { edge: 1.9, pave: 2.5, sign: [-0.75, 1.75] },
 };
 // Was auf dem Pflaster der Arten schon steht (Kübel, Sitzwürfel, Bänke; brunnen-familie*.js): [x, z, Radius]
@@ -90,7 +91,7 @@ const free = (kind, x, z, r) => (BELEGT[kind] ?? []).every(([bx, bz, br]) => Mat
 /** Pflasterradius und Rand des Brunnens einer Art. */
 function platzOf(pass) {
   const B = beckenOf(pass);
-  if (B) return { edge: B.edge, pave: B.pave, lamp: 2.3, sign: [0.62, B.edge + 0.42] };
+  if (B) return { edge: B.edge, pave: B.pave, lamp: 2.3, sign: [-0.62, B.edge + 0.42] };
   const P = PLATZ[pass.kind];
   return P ? { lamp: 2.3, ...P } : null;
 }
@@ -244,15 +245,18 @@ function masken(b, B) {
 }
 
 /** Pfosten für Tafel und Schild vorn rechts (oder links), an der ersten freien Stelle: [x, z, Blick]. */
+// Wohin Tafel und Schild schauen: auf der Seite des Wagens (−x) schräg nach vorn zur anderen Seite, wo der Schwenk von
+// BrunnenTV fährt – so ist die Schrift dort lesbar
+const facing = (a) => (a < 0 ? 0.85 : a * 0.5);
 function signSpot(kind, P) {
   const [a0, r] = P.sign;
   for (const d of [0, 0.15, -0.15, 0.3, -0.3, 0.45, 0.6, -a0 * 2]) {
     const a = a0 + d;
     const x = Math.sin(a) * r;
     const z = Math.cos(a) * r;
-    if (free(kind, x, z, 0.42)) return [x, z, a * 0.5];
+    if (free(kind, x, z, 0.42)) return [x, z, facing(a)];
   }
-  return [Math.sin(a0) * r, Math.cos(a0) * r, a0 * 0.5];
+  return [Math.sin(a0) * r, Math.cos(a0) * r, facing(a0)];
 }
 const TAFEL = { w: 0.6, h: 0.34, y: 0.62 };
 const SCHILD = { w: 0.44, h: 0.3, y: 1.12 };
@@ -352,9 +356,13 @@ export function zierExtras(kit, pass, place) {
   return out;
 }
 
-/** Wo die Zierden eines Passes stehen (für Prüfstände): Laternen [[x, z, Winkel]], Pfosten [x, z, Blick] oder null. */
+/**
+ * Wo die Zierden eines Passes stehen, die es dort gibt (für Prüfstände und die Kameras von BrunnenTV): Laternen
+ * [[x, z, Winkel]], der Pfosten von Tafel oder Schild [x, z, Blick] oder null.
+ */
 export function zierPlan(pass) {
   const P = platzOf(pass);
+  const z = pass.zier ?? [];
   if (!P) return { lamps: [], sign: null };
-  return { lamps: lampSpots(pass.kind, P), sign: signSpot(pass.kind, P) };
+  return { lamps: z.includes('laternen') ? lampSpots(pass.kind, P) : [], sign: z.includes('tafel') || z.includes('trinkwasser') ? signSpot(pass.kind, P) : null };
 }

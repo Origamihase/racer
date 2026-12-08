@@ -3,6 +3,7 @@
 // simulierten Stream läuft jede Interview-Folge in der richtigen Reihenfolge – Frage, „Schöner Brunnen!“, der Brunnen
 // plätschert, OMI übersetzt –, und der Ruf „Schöner Brunnen!“ kommt in jeder Folge, mit Rubrik wie ohne (der Besitzer,
 // 27.11.2026: „sonst ist es kein BrunnenTV“).
+import { RUF_FRUEH } from '../src/game/eroeffnung.js';
 import { places } from '../src/map/graph.js';
 import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
 import { INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH, RUBRIKEN, ANTWORT_T, rubrikFor } from '../src/game/rubriken.js';
@@ -23,7 +24,7 @@ const ok = (c, msg) => {
 };
 
 // --- Texte an jedem Ort --------------------------------------------------------------------------------------------
-const room = (TV.call - TV.line - 0.3) / 1.35;
+const room = (TV.gruss - TV.line - 0.3) / 1.35;
 const fits = (l) => estimateSpeech(l, VOICES.adam.rate) <= room;
 let minFragen = Infinity;
 for (const p of places) {
@@ -44,7 +45,7 @@ for (const p of places) {
 for (const f of INTERVIEW.fragen) ok(f.a.length >= 2 && f.q.endsWith('?'), `Frage ohne zwei Antworten oder Fragezeichen: ${f.q}`);
 ok(new Set(INTERVIEW.fragen.map((f) => f.q)).size === INTERVIEW.fragen.length, 'eine Frage doppelt');
 for (const k of ['blubb', 'chatFrage', 'chatAntwort', 'chatNach']) ok(INTERVIEW[k].length >= 3 && INTERVIEW[k].every((l) => l.length <= 48), `${k}: zu wenige oder zu lange Zeilen`);
-ok(ANTWORT_T > TV.call + 2 && ANTWORT_T < TV.nomi - 1, `Antwort des Brunnens bei ${ANTWORT_T} s liegt nicht zwischen Ruf und OMI`);
+ok(ANTWORT_T > TV.gruss && ANTWORT_T < TV.call - 2, `Antwort des Brunnens bei ${ANTWORT_T} s liegt nicht zwischen Frage und Ruf`);
 // keine Rubrik ersetzt den Ruf: Er steht in keiner ihrer Zeilen
 for (const r of RUBRIKEN) ok(!JSON.stringify(r).includes(SCHOENER_BRUNNEN.say), `${r.key}: Ruf in der Rubrik selbst`);
 // Wunschbrunnen: Aufrufe vor dem Ruf, OMIs Sätze mit dem längsten Wunsch und einem langen Ort unter 91 Zeichen
@@ -136,18 +137,21 @@ function episodes(sim, n, secs = 2400) {
       const says = log.say.filter((x) => inside(x.t));
       const call = says.filter((x) => x.text === SCHOENER_BRUNNEN.say);
       ok(call.length === 1 && Math.abs(at(call[0]) - TV.call) < 0.6, `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: Ruf „Schöner Brunnen!“ ${call.length}×`);
+      // der Ruf kommt am Schluss (Besitzer, 08.12.2026): Vorher sagt niemand in der Folge „Schöner Brunnen“
+      const frueh = call.length ? log.say.filter((x) => inside(x.t) && x.t < call[0].t && RUF_FRUEH.test(x.text)) : [];
+      ok(!frueh.length, `Seed ${seed}: „Schöner Brunnen“ vor dem Ruf: ${frueh.map((x) => x.text).join(' | ')}`);
       const tvRow = log.tv.find((x) => x.n && Math.abs(x.t - e.t0 - TV.card) < 0.6);
       // (ohne Rubrik steht dort nichts oder eine Spezialfolge, Fanclub-Folge, Sprachversion: spezialfolgen-test)
       ok(tvRow && (e.rubrik ? tvRow.rubrik === `${e.rubrik.icon} ${e.rubrik.name}` : !RUBRIKEN.some((r) => tvRow.rubrik.includes(r.name))), `Seed ${seed}: Bauchbinde ohne Rubrik ${JSON.stringify(tvRow)}`);
       if (e.rubrik === WUNSCHBRUNNEN) continue;
       if (e.rubrik === SPORT) {
-        // der Reporter fragt vor dem Ruf (mit seiner Stimme), Herr Schönnbrun antwortet danach, dann OMI
+        // der Reporter fragt (mit seiner Stimme), Herr Schönnbrun antwortet, dann kommt der Ruf (am Schluss), dann OMI
         sport++;
         ok(e.reporter, `Seed ${seed}: BrunnenTV Sport ohne Reporter`);
         const q = says.find((x) => SPORT.fragen.includes(x.text));
         ok(q && q.voice === SPORT.stimme && at(q) < TV.call, `Seed ${seed}: Reporterfrage fehlt, falsche Stimme oder nach dem Ruf ${JSON.stringify(q)}`);
         const a = says.find((x) => SPORT.antwort.includes(x.text));
-        ok(a && a.voice === 'adam' && at(a) > TV.call && at(a) < TV.nomi, `Seed ${seed}: Antwort „Training, Training, Training“ fehlt oder zur falschen Zeit`);
+        ok(a && a.voice === 'adam' && at(a) > TV.gruss && call.length && a.t < call[0].t, `Seed ${seed}: Antwort „Training, Training, Training“ fehlt oder nicht zwischen Frage und Ruf`);
         const omi = says.filter((x) => x.voice === 'board' && inside(x.t) && at(x) >= TV.nomi - 0.1);
         ok(omi.length === 1 && /BrunnenTV Sport|Sportmarathon/.test(omi[0].text), `Seed ${seed}: OMI ohne Sport-Satz ${JSON.stringify(omi.map((x) => x.text))}`);
         continue;
@@ -159,12 +163,12 @@ function episodes(sim, n, secs = 2400) {
       inter++;
       ok(!!e.frage, `Seed ${seed}: Interview ohne Frage`);
       const q = says.find((x) => e.frage && x.text.startsWith(e.frage.q.split('{')[0]));
-      ok(q && at(q) < TV.call && at(q) >= TV.line - 0.1, `Seed ${seed}: Frage nicht vor dem Ruf (${q ? at(q).toFixed(2) : 'fehlt'})`);
+      ok(q && at(q) < TV.gruss && at(q) >= TV.line - 0.1, `Seed ${seed}: Frage nicht am Anfang (${q ? at(q).toFixed(2) : 'fehlt'})`);
       const blubb = log.speak.filter((x) => inside(x.t) && x.who === 'quelle');
       ok(blubb.length === 1 && Math.abs(at(blubb[0]) - ANTWORT_T) < 0.6 && INTERVIEW.blubb.includes(blubb[0].text), `Seed ${seed}: Antwort des Brunnens ${blubb.length}×`);
       const omi = says.filter((x) => x.text.startsWith('Übersetzung:'));
       ok(omi.length === 1 && at(omi[0]) >= TV.nomi - 0.1, `Seed ${seed}: OMI übersetzt ${omi.length}× (${omi.map(at).join(', ')})`);
-      ok(q && call.length && blubb.length && omi.length && q.t < call[0].t && call[0].t < blubb[0].t && blubb[0].t < omi[0].t, `Seed ${seed}: Reihenfolge Frage, Ruf, Plätschern, Übersetzung`);
+      ok(q && call.length && blubb.length && omi.length && q.t < blubb[0].t && blubb[0].t < call[0].t && call[0].t < omi[0].t, `Seed ${seed}: Reihenfolge Frage, Plätschern, Ruf, Übersetzung`);
     }
   }
   ok(inter >= 4, `nur ${inter} Interview-Folgen im Stream`);

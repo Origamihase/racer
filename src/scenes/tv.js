@@ -13,6 +13,7 @@ import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { m } from './context.js';
 import { spezialFx, spezialFxStop } from './spezial-fx.js';
 import { ERZAEHLUNG } from '../game/finale.js';
+import { zierPlan } from '../world/kit/brunnen-zier.js';
 
 // Staffelfinale (finale.js): die Abschnitte der Folge – und dazu die Einstellungen der Erzählung
 const FINALE_PLAN = { a: 'kran', b: 'fenster', c: 'brunnen', d: 'frosch' };
@@ -23,8 +24,8 @@ const FINALE_CAMS = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 // gehen das Fahrerfenster herunter und wieder hoch, Mini Adam hebt das Megafon (das vom Beifahrersitz, gebaut bei der
 // ersten Folge) an den Mund und schaut zum Brunnen, und Kameras im Rahmen des Wagens zeigen die Folge (tvShots): die
 // erste Folge klassisch „Totale“, „Fenster“, „Brunnen“, jede weitere mit eigenen Fahrten aus dem Vorrat (tvPlan: Kran,
-// Gegenüber, Profil; nach der Eröffnung nur der Brunnen auf Augenhöhe: Brunnen, Kreis, Nah – Wagen und Mini Adam sind
-// dann nicht mehr im Bild, wie im echten BrunnenTV). Von der Drohne gleitet die Kamera in die erste, aus dem Cockpit wird kurz
+// Gegenüber, Profil; nach der Eröffnung nur der Brunnen auf Augenhöhe: der Schwenk um ihn oder der Gegenschwenk – Wagen
+// und Mini Adam sind dann nicht mehr im Bild, wie im echten BrunnenTV). Von der Drohne gleitet die Kamera in die erste, aus dem Cockpit wird kurz
 // abgeblendet; zurück zur Kamera des Spielers geht es am Ende mit kurzem Abblenden. Überspringen lässt sich die Folge
 // nicht (brunnentv.js): Tasten, Tipps aufs Bild und Gamepad-Knöpfe ändern an ihr nichts, sie endet bei TV.end, und der
 // Spieler fährt los, wo er steht (Fenster zu, Megafon zurück).
@@ -81,7 +82,9 @@ export function tvBegin(e) {
   // das Staffelfinale hat feste Abschnitte und für seine Erzählung eigene Einstellungen (finaleCam)
   const fin = !!(m.game.tv && m.game.tv.fin);
   if (fin) r.plan = { ...FINALE_PLAN };
-  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided } : { oneSided }, r.plan, fin ? FINALE_CAMS : []);
+  // (Laternen und Pfosten der Zierden: Der Schwenk fährt an ihnen vorbei, nicht hinter ihnen her)
+  const posts = fi && fi.pass ? zierPlan(fi.pass) : null;
+  r.shots = tvShots({ x: r.f.x, z: r.f.z }, q.r, fi && fi.r > 0 ? { r: fi.r, h: fi.h, oneSided, posts } : { oneSided, posts }, r.plan, fin ? FINALE_CAMS : []);
   Object.assign(r, { on: true, tv: e, inside: m.view === 'cockpit', picDone: false, isl: q.r, fi });
   r.from.copy(m.camera.position);
   m.camera.getWorldDirection(r.fromLook).multiplyScalar(20).add(m.camera.position);

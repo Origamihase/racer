@@ -1,18 +1,18 @@
 // Rubriken von BrunnenTV: Manche Folgen haben ein eigenes Format (der Besitzer am 28.11.2026 zur Probe-Rubrik: „ja,
-// gerne“). Die erste ist das Brunnen-Interview: Mini Adam stellt dem Brunnen durchs Megafon eine Frage, ruft wie in
-// jeder Folge „Schöner Brunnen!“, dann antwortet der Brunnen – er plätschert –, und OMI übersetzt.
+// gerne“). Die erste ist das Brunnen-Interview: Mini Adam stellt dem Brunnen durchs Megafon eine Frage, der Brunnen
+// antwortet – er plätschert –, Mini Adam ruft wie in jeder Folge zum Schluss „Schöner Brunnen!“, und OMI übersetzt.
 //
 // Der Ruf „Schöner Brunnen!“ bleibt in jeder Rubrik, wie er ist (der Besitzer, 27.11.: „‚Schöner Brunnen‘ muss
 // wirklich immer sein, sonst ist es kein BrunnenTV“): Eine Rubrik ersetzt nur den Gruß davor und OMIs Satz danach.
 //
-// Längen wie in brunnentexte.js: Die Frage ersetzt den Gruß und muss vor dem Ruf zu Ende sein (höchstens gut 38
+// Längen wie in brunnentexte.js: Die Frage ersetzt den Gruß und muss zu TV.gruss zu Ende sein (höchstens gut 38
 // Zeichen), OMIs Übersetzung bleibt unter 91 Zeichen (tools/rubriken-test.mjs prüft beides an jedem Ort).
 // Platzhalter wie in brunnentexte.js fuelle: {brunnen}, {ort}, {stein}, {n}.
 // Reine Daten und Logik ohne Grafik (läuft unter Node).
 import { TV } from '../world/xxl/brunnentv.js';
 
 /**
- * Wann die Antwort des Brunnens kommt (Sekunden der Folge): nach dem Ruf, vor OMIs Übersetzung (TV.nomi) – wo sonst
+ * Wann die Antwort des Brunnens kommt (Sekunden der Folge): nach der Frage, vor dem Ruf am Schluss (TV.call) – wo sonst
  * Herr Schönnbrun sein Fazit spricht (TV.fazit; in einer Rubrik steht die Wertung nur auf der Karte).
  */
 export const ANTWORT_T = TV.fazit + 0.2;
@@ -141,7 +141,7 @@ export const WUNSCH = {
 // 50-Meter-Sprint durch den Brunnen“, „Wie bereiten Sie sich auf Ihren täglichen Sportmarathon vor?“ – Adam: „Training,
 // Training, Training. Das ist alles.“ – „Sie haben ein sehr erfolgreiches Zweitformat namens BrunnenTV. Wird das jetzt
 // Ihr drittes Standbein, BrunnenTV Sport?“ Im Wasser dann: „Oh, das ist kalt.“ Im Spiel fragt ein namenloser
-// Sportreporter (Stimme Brüll-William) statt des Grußes, Herr Schönnbrun antwortet nach dem Ruf (antwort), OMI fasst
+// Sportreporter (Stimme Brüll-William) statt des Grußes, Herr Schönnbrun antwortet vor dem Ruf (antwort, der Ruf kommt am Schluss), OMI fasst
 // zusammen. Die Kamera bleibt beim Brunnen auf Augenhöhe: Der Sport ist nur zu hören.
 export const SPORT = {
   key: 'sport',
@@ -152,7 +152,7 @@ export const SPORT = {
   stimme: 'william',
   // die Frage des Reporters statt des Grußes (vor dem Ruf zu Ende: höchstens gut 38 Zeichen)
   fragen: ['Wie bereiten Sie sich vor?', 'Ihr Sportmarathon: Wie trainieren Sie?', 'Wird das jetzt BrunnenTV Sport?', 'Ihr drittes Standbein: BrunnenTV Sport?'],
-  // Herrn Schönnbruns Antwort nach dem Ruf (an der Stelle seines Fazits; „Das ist alles.“ passt nicht mehr vor OMIs Satz)
+  // Herrn Schönnbruns Antwort an der Stelle seines Fazits, vor dem Ruf („Das ist alles.“ passt nicht mehr davor)
   antwort: ['Training, Training, Training.'],
   omi: [
     'BrunnenTV Sport: der Fünfzig-Meter-Sprint durch den Brunnen. Training ist alles.',
