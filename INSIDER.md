@@ -53,7 +53,6 @@ Gesammelt aus dem Wiki-Export vom 15.11.2026, aus Zeitungs- und Radioberichten u
 | Container-Sieger, seit 2013 | Abspann: Sieger des Großen Bruders (König-Knolli-Edition) und die stille Zeile „Live von überall, seit 2013.“ | Stuttgarter Zeitung, 20.10.2026 |
 | Gifhorn | „Sie löschen jetzt alle Frequenzen!“ in Chat und Laufschrift der Polizei, lustige Namen in der Supermarkt-Durchsage. | Henke's Corner #72 |
 | Biografie | „Dreizehn SIM-Karten waren nicht genug“ sagt OMI beim Funkloch und steht im Abspann. | Henke's Corner #72 |
-| Mini Adams eigene Zeilen | Mini Adam schreibt selbst in den Chat, immer mit 🙌, 🌠 oder 🙂. | Henke's Corner #72 |
 | Pi | Bei der Synchro-Zahl schreibt jemand Pi in den Chat. | Henke's Corner #72 |
 | Kindheit und Jugend | Die 0900-Tombola (Zettel an der Countdown-Ampel), „Moment, ich rechne kurz“ bei der Altersfrage, Klinkenputzen bei BrunnenTV, Homepage-Unternehmer mit 15 und Goldschmied in Travemünde als Berufe im Abspann, TV Total in Köln. | Henke's Corner #72 |
 | Sitcom-Lachen | Spammt der Chat LOL, kommt ein Konserven-Lachen, und das Sprachstudio sagt es an. | Henke's Corner #72 |

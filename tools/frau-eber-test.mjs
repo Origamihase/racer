@@ -5,7 +5,7 @@
 // Meister Pünktlich passt in die Grenzen der Durchsagen, und nach ihr antwortet ein Zuschauer mit Adams Worten.
 //   node tools/frau-eber-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { FRAU_EBER, DURCHSAGE_ANTWORT, ADAM_CHAT } from '../src/data-memes.js';
+import { FRAU_EBER, DURCHSAGE_ANTWORT } from '../src/data-memes.js';
 import { DURCHSAGEN } from '../src/data.js';
 import { ALL } from '../src/game/durchsagen.js';
 import { MEMES } from '../src/game/memes.js';
@@ -39,6 +39,8 @@ const ok = (c, msg) => {
 {
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
   const g = sim.game;
+  // (sie kommt nur in etwa jedem zwanzigsten Stream: hier ist es einer davon)
+  g.memes.eberStream = true;
   sim.step(MEMES.eber[1] * 2 + 400);
   const chat = sim.log.chat;
   const fragen = chat.filter((m) => FRAU_EBER.frage.includes(m.text));
@@ -64,8 +66,22 @@ const ok = (c, msg) => {
   const ant = chat.slice(n0).find((m) => DURCHSAGE_ANTWORT.eber.includes(m.text));
   ok(ant && gesagt && ant.t > gesagt.t, 'die Antwort auf die Durchsage fehlt');
   // Mini Adam schreibt nicht in den Chat (Besitzer, 08.12.2026)
-  const eberZeilen = new Set([...FRAU_EBER.frage, ...FRAU_EBER.antwort, ...FRAU_EBER.echo, ...DURCHSAGE_ANTWORT.eber]);
-  ok(!chat.some((m) => eberZeilen.has(m.text) && (m.name === ADAM_CHAT.name || m.badge)), 'eine Frau-Eber-Zeile kommt von Mini Adam');
+  const selbst = chat.filter((m) => m.name === 'Mini Adam' || m.badge === 'STREAMER');
+  ok(!selbst.length, `Mini Adam schreibt in den Chat: ${selbst.slice(0, 3).map((m) => m.text).join(' | ')}`);
+}
+
+// --- etwa jeder zwanzigste Stream (Besitzer, 08.12.2026: „Alle 20 Streams genügt.“) ----------------------------------
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 1 });
+  const m = sim.game.memes;
+  let n = 0;
+  const N = 4000;
+  for (let s = 1; s <= N; s++) {
+    m.reset(s);
+    if (m.eberStream) n++;
+  }
+  ok(Math.abs(n / N - 1 / 20) < 0.015, `Frau Eber in ${((n / N) * 100).toFixed(1)} % der Streams statt etwa 5 %`);
+  console.log(`  Frau Eber in ${((n / N) * 100).toFixed(1)} % der Streams (etwa jeder ${Math.round(N / n)}.)`);
 }
 
 console.log(`Frau Eber: ${checks - fails} von ${checks} Prüfungen grün`);

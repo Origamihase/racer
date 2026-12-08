@@ -4,7 +4,7 @@
 // den Memes so wie ohne sie. Geld bewegen nur die Memes, bei denen die Welt mitspielt (Walte am Brunnenplatz, der
 // Übertragungswagen) oder der Spieler etwas tut; das Glücksrad nur im Spiel selbst (on, siehe Game).
 import {
-  MEME_CHAT, MEME_PAARE, ADAM_CHAT, ALTER_FRAGE, PI, LOL, ZOOM, FLEETBALL, GLUECKSRAD, WALTE, AMPEL, TOMBOLA, UEWAGEN,
+  MEME_CHAT, MEME_PAARE, ALTER_FRAGE, PI, LOL, ZOOM, FLEETBALL, GLUECKSRAD, WALTE, AMPEL, TOMBOLA, UEWAGEN,
   PIZZA, KNOELLCHEN, WISCHWASSER, ABBRUCH, INSELRADIO, FRAU_EBER, DURCHSAGE_ANTWORT,
 } from '../data-memes.js';
 import { BOTS, BUSSGELD, viewerNameAt, fillTemplate } from '../data.js';
@@ -12,17 +12,17 @@ import { fmtCent, fmtEuro, mulberry32 } from '../util.js';
 import { places } from '../map/graph.js';
 
 /**
- * Takt der Memes (Sekunden Stream): chat eine Zeile aus MEME_CHAT, paar ein Frage-Antwort-Paar, adam Mini Adams eigene
- * Zeile ohne Anlass, alter die Frage nach dem Alter (höchstens alterMax je Stream), lol der Lach-Schwall (nur ab
- * Stimmung lolLevel). In einer Szene (Folge, Ladestopp) wartet, was fällig ist, wait Sekunden. echo: so oft
- * antwortet der Chat auf Mini Adam.
+ * Takt der Memes (Sekunden Stream): chat eine Zeile aus MEME_CHAT, paar ein Frage-Antwort-Paar, alter die Frage nach dem Alter (höchstens alterMax je Stream), lol der Lach-Schwall (nur ab
+ * Stimmung lolLevel). In einer Szene (Folge, Ladestopp) wartet, was fällig ist, wait Sekunden. Mini Adam selbst
+ * schreibt nie in den Chat (Besitzer, 08.12.2026: „Mini Adam sollte nicht in den Chat schreiben“).
  */
 export const MEMES = {
-  chat: [70, 140], paar: [600, 1100], adam: [420, 780], alter: [700, 1300], alterMax: 2, lol: [360, 720], lolLevel: 2,
-  wait: 6, echo: 0.55, pi: 0.4,
-  // Frau Eber (FRAU_EBER): die Frage nach der schlimmsten Lehrerin, höchstens eberMax je Stream; danach schimpfen
-  // eberEcho Leute im Chat
-  eber: [900, 2100], eberMax: 1, eberEcho: [2, 3],
+  chat: [70, 140], paar: [600, 1100], alter: [700, 1300], alterMax: 2, lol: [360, 720], lolLevel: 2,
+  wait: 6, pi: 0.4,
+  // Frau Eber (FRAU_EBER): die Frage nach der schlimmsten Lehrerin nur in etwa jedem zwanzigsten Stream (eberChance;
+  // Besitzer, 08.12.2026: „Bitte nicht jedes Mal. Alle 20 Streams genügt.“), dann höchstens eberMax mal; danach
+  // schimpfen eberEcho Leute im Chat
+  eber: [900, 2100], eberChance: 0.05, eberMax: 1, eberEcho: [2, 3],
 };
 
 /**
@@ -86,11 +86,12 @@ export class Memes {
   reset(seed) {
     this.rnd = mulberry32((seed ^ 0x6d3e) >>> 0);
     const b = (a) => this.between(a[0], a[1]);
-    this.T = { chat: b(MEMES.chat), paar: b(MEMES.paar), adam: b(MEMES.adam), alter: b(MEMES.alter), lol: b(MEMES.lol), eber: b(MEMES.eber) };
+    this.T = { chat: b(MEMES.chat), paar: b(MEMES.paar), alter: b(MEMES.alter), lol: b(MEMES.lol), eber: b(MEMES.eber) };
     this.used = new Set();
     this.paareUsed = new Set();
     this.alterN = 0;
     this.eberN = 0;
+    this.eberStream = this.rnd() < MEMES.eberChance;
     this.zooms = 0;
     this.fleetN = 0;
     // Glücksrad: wann es wieder darf, der Lauf gerade ({ list, k, at, win, name })
@@ -156,18 +157,6 @@ export class Memes {
     if (text) this.g.ui.chat({ name, text: fillTemplate(text), gag: true, ...opts });
   }
 
-  /** Mini Adam schreibt selbst (ADAM_CHAT, mit 🙌 🌠 🙂), und manchmal erkennt ihn der Chat daran. */
-  adam(kind) {
-    if (!this.active) return;
-    const A = ADAM_CHAT;
-    this.say(this.pick(A[kind]), A.name, { badge: A.badge });
-    if (this.chance(MEMES.echo)) {
-      const text = this.pick(A.echo);
-      const name = this.name();
-      this.g.later(this.between(1.2, 2.4), () => this.say(text, name));
-    }
-  }
-
   /** James meldet etwas (wie in gags.js: direkt, ohne die Uhr des Chats zu schieben). */
   james(text) {
     const b = BOTS.james;
@@ -210,13 +199,6 @@ export class Memes {
         this.pair();
       }
     }
-    if (T.adam <= 0) {
-      if (this.scene()) wait('adam');
-      else {
-        T.adam = this.between(...MEMES.adam);
-        this.adam('sonst');
-      }
-    }
     if (T.alter <= 0) {
       if (this.scene() || this.alterN >= MEMES.alterMax) wait('alter');
       else {
@@ -225,7 +207,7 @@ export class Memes {
       }
     }
     if (T.eber <= 0) {
-      if (this.scene() || this.eberN >= MEMES.eberMax) wait('eber');
+      if (this.scene() || !this.eberStream || this.eberN >= MEMES.eberMax) wait('eber');
       else {
         T.eber = this.between(...MEMES.eber);
         this.askEber();
@@ -306,10 +288,11 @@ export class Memes {
     const A = ALTER_FRAGE;
     this.say(this.pick(A.frage));
     const answer = this.pick(A.antwort);
+    const answerName = this.name();
     const echo = this.pick(A.echo);
     const name = this.name();
     this.g.later(this.between(1.8, 3), () => {
-      this.say(answer, ADAM_CHAT.name, { badge: ADAM_CHAT.badge });
+      this.say(answer, answerName);
       this.g.later(this.between(1.2, 2), () => this.say(echo, name));
     });
   }
@@ -400,11 +383,10 @@ export class Memes {
     this.g.later(this.between(4.5, 6), () => this.say(this.fresh(MEME_CHAT.filter((l) => l.startsWith('[raid]')))));
   }
 
-  /** Ein Navi-Ziel ist erreicht (ziel.js onArrive): Mini Adam bedankt sich; Trier merkt sich der Abspann. */
+  /** Ein Navi-Ziel ist erreicht (ziel.js onArrive): Trier merkt sich der Abspann. */
   arrive(t, key) {
     if (!this.active) return;
     const g = this.g;
-    g.later(this.between(4.5, 6.5), () => this.adam('ziel'));
     if (key === 'Trier') this.trierReached = true;
     // in Nordfriesland grüßt das Inselradio (06.02.2020 Sylt: Interview bei Radio Nordfriesland), je Stream einmal
     const p = places[t.place];
@@ -417,10 +399,9 @@ export class Memes {
     }
   }
 
-  /** Eine Folge BrunnenTV ist vorbei: Mini Adam schreibt in den Chat; Walte bleibt versteckt, wenn keiner ihn fand. */
+  /** Eine Folge BrunnenTV ist vorbei: Walte bleibt versteckt, wenn keiner ihn fand. */
   folgeEnde() {
     if (!this.active) return;
-    this.g.later(this.between(2, 3.5), () => this.adam('folge'));
     if (this.walte && !this.walte.found) this.say(this.pick(WALTE.weg));
     this.walte = null;
   }

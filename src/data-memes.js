@@ -124,27 +124,14 @@ export const MEME_PAARE = [
 ];
 
 /**
- * Mini Adams eigene Zeilen im Chat (Podcast: unter fast jeder Nachricht 🙌 und 🌠, dazu der alte Lächler 🙂). Er
- * schreibt nach einem erreichten Ziel (ziel), nach einer Folge BrunnenTV (folge) oder einfach so (sonst); der Chat
- * erkennt ihn daran (echo). Abzeichen im Chat: STREAMER.
- */
-export const ADAM_CHAT = {
-  name: 'Mini Adam',
-  badge: 'STREAMER',
-  ziel: ['Angekommen 🙌🌠', 'Danke Chat 🙌🌠', 'Geschafft 🙂', 'Ihr seid die Besten 🙌'],
-  folge: ['Schöner Brunnen 🙌🌠', 'Danke fürs Zuschauen 🌠', 'Das war eine schöne Folge 🙂'],
-  sonst: ['Gute Fahrt allen 🌠', 'Weiter geht es 🙌', 'Hallo zusammen 🙂', 'Schön, dass ihr da seid 🙌🌠'],
-  echo: ['Da sind sie wieder, 🙌 und 🌠', 'Echter Adam-Stil 🙌🌠', 'Die Sternschnuppe darf nie fehlen 🌠', '🙌🌠'],
-};
-
-/**
  * Wie alt ist Mini Adam? (Podcast: Als Kind gab es keine Geburtstage, er muss bis heute rechnen; „Ich bin
  * paarunddreißig, muss gleich noch mal rechnen, circa“, Henke's Corner 10:23. Der Besitzer, 30.11.2026: Er sagte oft,
- * er sei „paar und dreißig“.) Einer fragt, Mini Adam antwortet kurz, der Chat spielt mit der Alter-Skala.
+ * er sei „paar und dreißig“.) Einer fragt, ein anderer antwortet mit Adams Satz (Mini Adam schreibt nicht in den
+ * Chat, Besitzer 08.12.2026), der Chat spielt mit der Alter-Skala.
  */
 export const ALTER_FRAGE = {
   frage: ['Wie alt bist du eigentlich, Mini Adam?', 'Mini Adam, wie alt bist du?', 'Ganz ehrlich: Wie alt bist du?'],
-  antwort: ['Paar und dreißig. Circa 🙂', 'Paar und dreißig, ich rechne gleich noch mal 🙌', 'Moment, ich rechne kurz 🙂', 'Gute Frage. Paar und dreißig 🙂'],
+  antwort: ['Paar und dreißig. Circa. Sagt er doch immer 😂', 'Paar und dreißig, er rechnet gleich noch mal 😄', 'Moment, er muss erst rechnen 😂', 'Wie immer: paar und dreißig'],
   echo: ['Alter! 😂', 'Mittelalter? 🏰', 'Er rechnet noch 😂', 'Paar und dreißig, wie immer 😂', 'Ein ganzes Alter, mindestens'],
 };
 
