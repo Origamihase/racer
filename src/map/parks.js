@@ -234,6 +234,28 @@ export function nearestParks() {
   return NEAR;
 }
 
+let NEAR_TOWNS = null;
+/**
+ * Für jeden Zustand der Karte der nächste Ort über Straßen (eine Suche von allen Knoten mit Ort zugleich, einmal
+ * gerechnet; je Knoten der Ort an der Ausfahrt, nodes[].places[0], durch den die Fahrt dort zuerst fährt): { place:
+ * Int32Array (Index in places oder −1), km: Kartenkilometer bis zum Knoten }. Jeder Ort hat eine Ladesäule (postAt):
+ * der Abstecher, wenn am Weg nichts in Reichweite ist (trip.js restsAhead).
+ */
+export function nearestTowns() {
+  if (!NEAR_TOWNS) {
+    const goals = [];
+    const of = [];
+    nodes.forEach((nd, n) => {
+      if (!nd.places.length) return;
+      goals.push(stateOfNode(n));
+      of.push(nd.places[0].place);
+    });
+    const r = routeGoal(goals, { cost: 0, km: 0, secs: 0 }, true);
+    NEAR_TOWNS = { place: Int32Array.from(r.goalOf, (g) => (g >= 0 ? of[g] : -1)), km: r.km };
+  }
+  return NEAR_TOWNS;
+}
+
 /**
  * Der beste Weg von überall zum Ladepark i (wie routeTo zu einem Ort, Ziel ist sein Knoten). Ergebnis wie routeTo, dazu
  * park = i und place = −1. road: nur über Straßen.

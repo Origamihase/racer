@@ -201,7 +201,10 @@ function numbers(trip, nav, nv, N, game) {
   let newLeg = false;
   let D = Infinity; // Entfernung zum Ziel beim letzten Schritt
   let fresh = true; // seit dem letzten Schritt wurde neu geplant
-  let stopSeen = trip.stop; // ein Ladestopp eingeplant oder gestrichen: neuer Plan (der Weg führt durch den Park)
+  // ein Ladestopp eingeplant oder gestrichen: neuer Plan (der Weg führt durch den Park oder als Abstecher durch den Ort
+  // einer Ladesäule, trip.setPost)
+  const stopKey = () => trip.stop + ':' + (trip.postRoute ? trip.post : -1);
+  let stopSeen = stopKey();
   let shown = Infinity; // die zuletzt angezeigte Entfernung in Metern
   let inMetres = false;
   const calmDone = new WeakSet(); // Gabelungen, an denen die Ansage schon Meter zählt
@@ -274,9 +277,9 @@ function numbers(trip, nav, nv, N, game) {
           before = c;
         } else if ((e.type === 'fork' && e.wrong) || e.type === 'arrive') fresh = true;
       }
-      if (trip.stop !== stopSeen) {
+      if (stopKey() !== stopSeen) {
         fresh = true;
-        stopSeen = trip.stop;
+        stopSeen = stopKey();
       }
       const sec = trip.section;
       ok(Math.abs(trip.km - (full + (trip.s - sec.s0) * sec.kmPerM)) < 1e-6, `Kilometerzähler ${trip.km} ≠ Summe der Abschnitte ${full + (trip.s - sec.s0) * sec.kmPerM}`);
@@ -359,8 +362,9 @@ function numbers(trip, nav, nv, N, game) {
         } else if (e.kind === 'tafel') {
           N.tables++;
           const row = e.rows.find((r) => r.place === trip.target);
-          // mit geplantem Ladestopp zählt das Navi den Abstecher durch den Park mit, die Tafel nicht
-          if (!row || trip.stop >= 0) continue;
+          // mit geplantem Ladestopp zählt das Navi den Abstecher durch den Park (oder den Ort einer Ladesäule) mit, die
+          // Tafel nicht
+          if (!row || trip.stop >= 0 || trip.postRoute) continue;
           N.tableRows++;
           // an der Stelle der Tafel (der Wagen ist in diesem Schritt ein paar Meter weiter): dieselbe Zahl, ganzzahlig
           const there = d.km + legKm(e.s, trip.s).km;
