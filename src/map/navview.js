@@ -20,6 +20,7 @@ import {
 import { roadAhead, closeScene, curvePoint } from './roadahead.js';
 import { Persp, TiltView, ribbon } from './persp.js';
 import { places } from './graph.js';
+import { SPIEGEL, seiten } from './linksverkehr.js';
 import { goalName } from '../world/kit/layout.js';
 import { fmtOdo, waterAlong, waterLabelOk } from './navroute.js';
 import { FONT, TRANSIT_COLOR, rrect, fit, drawTurnIcon, drawTransitShape, drawShield, drawFlag, drawHeart, drawRiverName, drawKaugummi } from './symbols.js';
@@ -1167,6 +1168,13 @@ const HOP_HEAD = { faehre: 'Überfahrt mit der Fähre', zug: 'Mit dem Autozug', 
  * Stücken {t} bzw. {no} (Nummer im Kästchen); name: das Stück, das zuletzt gekürzt werden darf}.
  */
 export function naviLine(ins, hop) {
+  const L = naviLineSim(ins, hop);
+  if (!SPIEGEL.on) return L;
+  // Linksverkehr: die Ansage der seitenverkehrten Simulation mit getauschten Seiten (map/linksverkehr.js)
+  return { ...L, forms: L.forms.map((f) => f.map((p) => (typeof p.t === 'string' ? { ...p, t: seiten(p.t) } : p))) };
+}
+
+function naviLineSim(ins, hop) {
   if (hop) {
     const head = ins.head && ins.turn === hop.kind ? ins.head : HOP_HEAD[hop.kind];
     return { lead: '', forms: [[{ t: head, name: true }, { t: '– gleich geht es weiter' }], [{ t: head, name: true }]] };

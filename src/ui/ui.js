@@ -2,6 +2,7 @@
 // Bots, die Streifen oben (Navi, Hinweise) und unten (Untertitel, BrunnenTV), Rahmen und Blitzerfotos. Wo was wohnt
 // und welches Rechteck dabei frei bleibt, steht in sicht.js: Über der Bildmitte liegt nichts, solange gefahren wird.
 import { fmtNum, fmtCent, fmtEuro, fmtClock, clamp, tachoKmh, fmtKonto, kontoMinus } from '../util.js';
+import { seiten } from '../map/linksverkehr.js';
 import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { drawTurnIcon } from '../map/symbols.js';
@@ -999,8 +1000,8 @@ export class UI {
       // Balken auf dem Handy), steht nur das Wichtigste da
       const shared = this.turnEl.offsetWidth > 0;
       this.leftLaneEl.classList.toggle('chip', shared);
-      lt.textContent = shared ? brief : sign + (inLane ? 'Du fährst links · noch ' : 'Linke Spur frei · noch ') + secs;
-      if (!shared && lt.scrollWidth > lt.clientWidth + 1) lt.textContent = brief;
+      lt.textContent = seiten(shared ? brief : sign + (inLane ? 'Du fährst links · noch ' : 'Linke Spur frei · noch ') + secs);
+      if (!shared && lt.scrollWidth > lt.clientWidth + 1) lt.textContent = seiten(brief);
       this.leftLaneEl.classList.toggle('active', inLane);
       this.leftLaneEl.classList.toggle('warn', warn);
       this.leftLaneFill.style.width = clamp(L.timer / (L.dur || 60), 0, 1) * 100 + '%';

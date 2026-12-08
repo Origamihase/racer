@@ -395,7 +395,7 @@ console.log('Werkstatt-Rechnung (Reise):');
   for (const b of run.bills) ok(b.toast.parts.every(([t, c]) => (c ? !/^\s|\s$/.test(t) : /^(\u00a0· | )$/.test(t))), `Trenner der Zeile: ${JSON.stringify(b.toast.parts)}`);
   // Im Browser geht der Hinweis über die UI-Fassade in main.js: Sie muss die Teile weiterreichen, sonst steht die Zeile
   // einfarbig am Rand (so war es bis 694f1ff – die Bilder zeigten es, dieser Test nicht)
-  const facade = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').match(/^\s*toast: \(([^)]*)\) => ui\.toast\(([^)]*)\)/m);
+  const facade = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').match(/^\s*toast: \(([^)]*)\) => ui\.toast\((.*)\),\s*$/m);
   ok(facade && facade[1].split(',').length === 4 && /\bparts\b/.test(facade[2]), `UI-Fassade (main.js) reicht die Teile eines Hinweises nicht weiter: ${facade && facade[0].trim()}`);
   console.log(`  60 min zügig: ${run.bills.map((b) => `Runde ${b.n} +${fmt(b.income)} € / −${fmt(b.paid)} € (Kasse ${fmt(b.left)} €)`).join(' · ')} · „${b1 && b1.toast.text}“`);
   // ohne Absicht: wie oft rempelt und kratzt der zügige Fahrer ohne Verkehr? (gar nicht – die Rechnung kommt vom Verkehr)

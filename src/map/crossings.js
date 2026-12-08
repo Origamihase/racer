@@ -20,6 +20,7 @@ import { edges, nodes, places, deEdge, townLen } from './graph.js';
 import { edgeLine, PLACE_BY_INDEX, townKm, kmPerUnit, project } from './mapview.js';
 import { waterData } from './water.js';
 import { riverOf } from './rivers.js';
+import { secLinks } from './linksverkehr.js';
 
 /**
  * Maße (Meter der Welt). half: halbe Breite des Wassers je Klasse (Strom, Fluss, kleiner Fluss) · lake: so breit
@@ -368,6 +369,8 @@ export function sectionWater(sec) {
       ref = 'Z' + sec.place + (sec.back ? 'z' : 'h');
     }
   }
+  // Linksverkehr (linksverkehr.js): in der seitenverkehrten Welt der Simulation kreuzt das Wasser andersherum schräg
+  if (raw && secLinks(sec)) raw = raw.map((q) => ({ ...q, sin: -q.sin }));
   if (raw && raw.length && mapLen > 0) {
     const k = L / mapLen; // Weltmeter je Karteneinheit
     const list = raw.map((q) => {

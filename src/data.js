@@ -1347,6 +1347,10 @@ export const DURCHSAGEN = [
   { voice: 'karla', text: 'Grüße nach Laboe! Hier gibt es Fischbrötchen ganz günstig. Leider hat der Stand zu.', when: 'laboe' },
   { voice: 'kevin', text: 'Der alte Mini Adam würde jetzt ein Fischbrötchen kaufen. Vorher fragt er nach dem Preis.' },
   { voice: 'weronika', text: 'Psst. Bitte kein Fischbrötchen vor Elsa bestellen.' },
+  // Linksverkehr (Besitzer, 08.12.2026, Idee 9): die Box im Malta-Stream vom 07.06.2018, 1:56:04
+  // (https://youtu.be/XuR-yL3Ily0?t=6964), wörtlich (gekürzt um „Achtung, Achtung!“ und „Fahren Sie sofort links ran.“,
+  // damit sie auf die Karte passt); nur, wo links gefahren wird (game/linksfahrt.js)
+  { voice: 'kassandra', text: 'Hier spricht das Bundesamt für Güterverkehr. Sie sind linksseitig überladen.', when: 'linksverkehr' },
 ];
 
 /**

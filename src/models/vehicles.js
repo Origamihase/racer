@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
 import { plateTexture, trailerTexture, truckRearTexture, contactShadowTexture } from '../textures.js';
+import { schriftTextur } from '../schrift.js';
 import { loft, loftPoint, loftStations, ringPhi, surfacePatch, curve1, withArches, sideArches, colorize, boxAt, discX } from './loft.js';
 import { lerp, pick, weightedPick } from '../util.js';
 
@@ -122,7 +123,7 @@ export function bodyMaterial(color, map = null) {
 
 function plateMaterial(text) {
   const m = mats();
-  if (!m.plates.has(text)) m.plates.set(text, W.std({ map: plateTexture(text), roughness: 0.6 }));
+  if (!m.plates.has(text)) m.plates.set(text, W.std({ map: plateTexture(text, true), roughness: 0.6 }));
   return m.plates.get(text);
 }
 
@@ -586,7 +587,7 @@ function policeDecals() {
   ctx.fillText('POLIZEI', 512, 84);
   ctx.font = 'bold 40px Arial, sans-serif';
   ctx.fillText('Gifhorn', 512, 166);
-  const tex = new THREE.CanvasTexture(c);
+  const tex = schriftTextur(new THREE.CanvasTexture(c));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mat = W.std({ map: tex, transparent: true, depthWrite: false, roughness: 0.4 });

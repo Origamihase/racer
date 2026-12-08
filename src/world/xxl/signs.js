@@ -14,6 +14,7 @@ import { drawTurnIcon } from '../../map/symbols.js';
 import { cityKit } from './towns.js';
 import { buildAutomat } from '../../models/kaugummiautomat.js';
 import { STREET } from '../kit/layout.js';
+import { schriftTextur, schriftFeld, sammleFelder } from '../../schrift.js';
 
 const FONT = '"DIN Alternate", "Arial Narrow", Arial, sans-serif';
 const BLUE = '#1452a8';
@@ -38,7 +39,9 @@ function fitText(ctx, text, x, y, maxW, align = 'left') {
   ctx.textAlign = align;
   ctx.fillText(text, 0, 0);
   ctx.restore();
-  return w * sx;
+  const tw = w * sx;
+  schriftFeld(ctx, align === 'right' ? x - tw : align === 'center' ? x - tw / 2 : x, y - size * 0.62, tw, size * 1.24);
+  return tw;
 }
 
 function makeCanvas(w, h) {
@@ -78,6 +81,7 @@ function shield(ctx, label, kind, x, y, hgt) {
   ctx.fillStyle = ab ? WHITE : INK;
   ctx.textAlign = 'center';
   ctx.fillText(label, x + w / 2, y + hgt * 0.04);
+  schriftFeld(ctx, x, y - hgt / 2, w, hgt);
   return w;
 }
 
@@ -156,6 +160,7 @@ function boardTexture(b, wM, hM, k = 1) {
     ctx.fillStyle = WHITE;
     ctx.textAlign = 'center';
     ctx.fillText(String(b.no), nx + nw / 2, py + ps / 2 + 2);
+    schriftFeld(ctx, nx, py + 2, nw, ps - 4);
     ctx.textAlign = 'left';
     hx = nx + nw + 20;
   }
@@ -481,7 +486,18 @@ function layout0(e) {
   }
 }
 
+/**
+ * Textur der Tafel e mit Schrift für den Linksverkehr angemeldet: Vorwegweiser und Ausfahrt drehen nur ihre
+ * Schriftfelder zurück (die Pfeile zeigen im Bild zur linken Ausfahrt), alle anderen Tafeln ganz.
+ */
 function textureOf(e, L) {
+  if (e.kind !== 'vorweg' && e.kind !== 'ausfahrt') return schriftTextur(zeichne(e, L));
+  let t = null;
+  const zellen = sammleFelder(() => (t = zeichne(e, L)));
+  return schriftTextur(t, zellen);
+}
+
+function zeichne(e, L) {
   switch (e.kind) {
     case 'vorweg':
       return boardTexture(e.board, L.tw, L.th, L.k);

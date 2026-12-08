@@ -1,6 +1,7 @@
 // Der große Mittelbildschirm (wie im Model 3): links die Fahrzeugansicht mit Spuren und
 // Verkehr, rechts die Navi-Karte mit Route – ferngesteuert von den Zuschauern.
 import { clamp, lerp, tachoKmh } from '../util.js';
+import { SPIEGEL, seiten } from '../map/linksverkehr.js';
 import { roundRect } from '../textures.js';
 import { drawDamageCar, damageBand } from './screen-damage.js';
 import { NaviScreen } from '../map/navview.js';
@@ -475,7 +476,8 @@ export class CenterScreen {
       const d = clamp(dist, -18, 120);
       const k = 1 / (1 + (d + 18) / 26);
       const y = lerp(horizonY + 6, bottom, k * 1.05);
-      const x = vx + lat * 30 * k;
+      // Linksverkehr: die Simulation ist seitenverkehrt, die Ansicht zeigt das Bild
+      const x = vx + (SPIEGEL.on ? -lat : lat) * 30 * k;
       return [x, y, k];
     };
     const px = st.playerX;
@@ -568,10 +570,10 @@ export class CenterScreen {
       fitText(ctx, dmg.text, SPLIT / 2, CH - 86, SPLIT - 28);
     } else if (onAb && st.leftLane > 0) {
       ctx.fillStyle = '#2f6fe4';
-      ctx.fillText('Linke Spur frei · ' + Math.ceil(st.leftLane) + ' s', SPLIT / 2, CH - 86);
+      ctx.fillText(seiten('Linke Spur frei · ') + Math.ceil(st.leftLane) + ' s', SPLIT / 2, CH - 86);
     } else if (onAb) {
       ctx.fillStyle = T.sub;
-      ctx.fillText('Rechtsfahrgebot aktiv', SPLIT / 2, CH - 86);
+      ctx.fillText(seiten('Rechtsfahrgebot aktiv'), SPLIT / 2, CH - 86);
     }
   }
 

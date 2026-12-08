@@ -1,5 +1,6 @@
 // Koriander auf der Fahrbahn (nein!). Akku und Bananensaft gibt es im Ladepark (Akku.tickCharge).
 import * as THREE from 'three';
+import { schriftTextur } from '../schrift.js';
 import { W, curveAt, curvePoint } from '../curve.js';
 import { ROAD, roundRect } from '../textures.js';
 import { rand, pick, lerp, smoothstep } from '../util.js';
@@ -21,7 +22,8 @@ function canvasTexture(w, h, draw) {
 }
 
 function corianderTexture() {
-  return canvasTexture(320, 320, (ctx, w, h) => {
+  // die Banderole liest sich auch im Linksverkehr (schrift.js)
+  return schriftTextur(canvasTexture(320, 320, (ctx, w, h) => {
     ctx.translate(w / 2, h / 2 + 30);
     // Stiele
     ctx.strokeStyle = '#4f8a2b';
@@ -70,7 +72,7 @@ function corianderTexture() {
     ctx.font = 'bold 20px Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('KORIANDER', 0, 106, 114);
-  });
+  }));
 }
 
 /**

@@ -1,6 +1,7 @@
 // Prozedurale Texturen (Canvas) – keine externen Bilddateien nötig.
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
+import { schriftTextur } from './schrift.js';
 
 let maxAniso = 8;
 export function setMaxAnisotropy(v) {
@@ -291,10 +292,12 @@ export function masonryTexture() {
   return tex(c, { repeat: true });
 }
 
-// Kennzeichen (EU-Streifen, schwarze Schrift)
+// Kennzeichen (EU-Streifen, schwarze Schrift). fremd: an einem Wagen der Welt (im Linksverkehr mit Schrift, die
+// zurückgespiegelt wird, schrift.js), nicht am eigenen Tesla (der wird als Ganzes zurückgespiegelt).
 const plateCache = new Map();
-export function plateTexture(text) {
-  if (plateCache.has(text)) return plateCache.get(text);
+export function plateTexture(text, fremd = false) {
+  const key = (fremd ? 'w:' : 't:') + text;
+  if (plateCache.has(key)) return plateCache.get(key);
   const c = canvas(256, 56);
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#f5f5f0';
@@ -320,8 +323,8 @@ export function plateTexture(text) {
   ctx.font = 'bold 38px "DIN Alternate", "Arial Narrow", Arial, sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, 142, 30);
-  const t = tex(c);
-  plateCache.set(text, t);
+  const t = fremd ? schriftTextur(tex(c)) : tex(c);
+  plateCache.set(key, t);
   return t;
 }
 
@@ -486,7 +489,7 @@ export function signTexture(lines, { w = 512, h = 256, bg = '#1452a8', fg = '#ff
       ctx.stroke();
     });
   }
-  return tex(c);
+  return schriftTextur(tex(c));
 }
 
 export function roundRect(ctx, x, y, w, h, r) {
@@ -550,7 +553,7 @@ export function speedSignTexture(limit, art = 'eu', bau = false) {
       word(String(limit), 132, 108);
       word('km/h', 210, 34);
     }
-    return tex(c);
+    return schriftTextur(tex(c));
   }
   const grund = art === 'gelb' ? '#f6c61a' : '#fff';
   if (ende) {
@@ -584,7 +587,7 @@ export function speedSignTexture(limit, art = 'eu', bau = false) {
       }
     }
     ctx.restore();
-    return tex(c);
+    return schriftTextur(tex(c));
   }
   ctx.fillStyle = '#d4141b';
   ctx.beginPath();
@@ -602,7 +605,7 @@ export function speedSignTexture(limit, art = 'eu', bau = false) {
     ctx.font = 'bold 30px Arial, sans-serif';
     ctx.fillText('km/h', 128, 182);
   }
-  return tex(c);
+  return schriftTextur(tex(c));
 }
 
 // LKW-Plane mit fiktiver Spedition
@@ -628,7 +631,7 @@ export function trailerTexture(company, slogan, color = '#f2f2f2', accent = '#c8
   ctx.fillStyle = '#333';
   ctx.font = 'bold 34px Arial, sans-serif';
   fitTextCenter(ctx, slogan, W / 2, H * 0.72, W - 120);
-  return tex(c);
+  return schriftTextur(tex(c));
 }
 
 export function truckRearTexture(text = 'Abstand halten!') {
@@ -652,5 +655,5 @@ export function truckRearTexture(text = 'Abstand halten!') {
     ctx.fillStyle = (x / 32) % 2 ? '#d01818' : '#ffffff';
     ctx.fillRect(x, H - 26, 32, 18);
   }
-  return tex(c);
+  return schriftTextur(tex(c));
 }

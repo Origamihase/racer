@@ -102,6 +102,8 @@ for (const [k, P] of Object.entries(PROFILES)) MID[k] = k === 'ab' ? 0 : P.lanes
  */
 export function curvePoint(L, d, X, out) {
   const n = L.n;
+  // Linksverkehr (course.preview: mirror): X kommt aus der seitenverkehrten Simulation, rechts dort ist in echt links
+  if (L.mirror) X = -X;
   if (n < 2 || d <= 0) {
     // hinter dem Auto: gerade zurück in der Richtung am Auto
     const [tx, tz] = n >= 2 ? dir(L, 0) : [0, 1];

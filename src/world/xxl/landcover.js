@@ -13,6 +13,7 @@ import { edgeLine } from '../../map/mapview.js';
 import { zubLine } from '../../map/crossings.js';
 import { coverMask } from '../../map/landpaint.js';
 import { landscapeVersion } from '../../map/landscape.js';
+import { secLinks } from '../../map/linksverkehr.js';
 
 /**
  * step: Abstand der Proben (Meter der Welt) · near: Abstände der Proben quer zur Straße (km auf der Karte) mit Gewicht ·
@@ -94,6 +95,9 @@ function plan(sec) {
   const q = { x: 0, y: 0, dx: 0, dy: 0 };
   const m = { forest: 0, urban: 0, crop: 0, data: false };
   const sides = { left: [], right: [] };
+  // Linksverkehr (map/linksverkehr.js): die Simulation ist dort seitenverkehrt, was nach der Karte links liegt, steht
+  // in ihr rechts (gezeichnet wird gespiegelt, dann stimmt es wieder)
+  const SG = secLinks(sec) ? -1 : 1;
   let any = false;
   for (let i = 0; i < n; i++) {
     const s = (len * i) / (n - 1);
@@ -101,8 +105,8 @@ function plan(sec) {
     const kpu = kmPerUnit(q.y);
     for (const [name, sg] of [['left', -1], ['right', 1]]) {
       // rechts der Fahrtrichtung: Karten-y zeigt nach Süden, also (−dy, dx)
-      const nx = -q.dy * sg;
-      const ny = q.dx * sg;
+      const nx = -q.dy * sg * SG;
+      const ny = q.dx * sg * SG;
       let f = 0;
       let u = 0;
       let cr = 0;

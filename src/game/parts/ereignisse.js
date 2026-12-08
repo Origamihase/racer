@@ -12,6 +12,7 @@ import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, ALL as DS_ALL } from '../durchsagen.js';
 import { places } from '../../map/graph.js';
+import { secLinks } from '../../map/linksverkehr.js';
 
 /** Wer bei „Hey OMI“ die Bitte vorliest: die erwachsenen Stimmen der Sprachdurchsagen (VOICES). */
 const HEY_OMI_STIMMEN = ['kassandra', 'weronika', 'karla', 'william'];
@@ -93,6 +94,8 @@ export const FACTS = {
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
   // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen rollt (die Paketsuche)
   gleich: (g) => !!g.gags.nextTown(),
+  // … linksverkehr: der Wagen fährt in einem Land mit Linksverkehr (map/linksverkehr.js; die Box des Bundesamts)
+  linksverkehr: (g) => !!g.world.trip && secLinks(g.world.trip()?.section),
   glotz: (g) => g.viewers > 0 && g.funkloch <= 0,
   faehrt: (g) => g.player.kmh >= 3,
   // … und für die Sprachdurchsagen (game/durchsagen.js): land auf der Landstraße · spaet ab acht Uhr abends (die Uhr des
