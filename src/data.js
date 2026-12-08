@@ -1655,6 +1655,10 @@ export const SPIELSTAND_GESICHERT = '⚠️ Dein Spielstand ließ sich nicht les
  * - Wils oder DomZe erinnern alle discordEvery Minuten an den Discord.
  * - Nach jedem Funkloch meldet einer von back nach backAfter Sekunden (nach Nora), dass der Stream wieder läuft.
  * - „❤“ schickt alle heart Minuten ein Herz, still – niemand antwortet.
+ * - Das Münchner Herz (der Besitzer, 08.12.2026, Idee 18 aus dem Wissensarchiv): Steht München im Navi, schreibt „❤“
+ *   einmal je Stream herzMuenchen, herzAfter Sekunden nach der Navi-Durchsage. Wer es weiß, versteht es: Verena erzählt
+ *   auf ihrem Twitch-Kanal von „unserem Date, was gar kein Date war“ in einer Münchner Hotellobby
+ *   (https://www.twitch.tv/videos/2906839726 ab 1:10:44); Kennenlernen und erster Kuss dürfen ins Spiel (Besitzer, 02.12.).
  */
 export const CREW = {
   knolli: 'König Knolli',
@@ -1665,6 +1669,7 @@ export const CREW = {
   discord: ['Wils', 'DomZe'], discordEvery: [9, 15],
   back: ['IceBonbon', 'Muyinnchen'], backAfter: 1.6,
   heart: '❤', heartEvery: [7, 14],
+  herzMuenchen: 'Hotellobby? ❤', herzAfter: 7,
 };
 export const CREW_LINES = {
   raid: 'Raid! {name} kommt mit {n} Leuten vorbei. Willkommen!',

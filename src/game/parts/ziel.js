@@ -347,6 +347,11 @@ export class ZielPart {
     const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
     this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.bid, nv.bid % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true });
     this.ui.naviNews();
+    // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
+    if (t.name === 'München' && !this.herzMuenchen) {
+      this.herzMuenchen = true;
+      this.later(CREW.herzAfter, () => this.chat(CREW.herzMuenchen, CREW.heart));
+    }
   }
 
   /**

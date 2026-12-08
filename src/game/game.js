@@ -168,6 +168,7 @@ export class Game {
     this.heyOmiN = 0;
     // die SkylineTV-Hymne am Ortsschild (ziel.js hymneAmZiel): an welchen Zielorten schon gewürfelt
     this.hymneOrte = new Set();
+    this.herzMuenchen = false; // das Münchner Herz (ziel.js announceTarget) hat in diesem Stream geschrieben
     this.heizung = { temp: false, sitz: false, beifahrer: false };
     // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfeln die Stammgäste je Stream neu)
     this.stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17);
