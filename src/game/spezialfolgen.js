@@ -79,7 +79,30 @@ export const STICKSTOFF = {
   nebel: { ab: 0.4, dauer: 3.6 },
 };
 
-export const SPEZIALE = [WASSERSPIEL, FLUSS, STICKSTOFF];
+/**
+ * Das BrunnenTV-Comeback in Valletta (Besitzer, 08.12.2026, Idee 4 aus dem Wissensarchiv): Malta, 07.06.2018, am
+ * Tritonenbrunnen vor dem Stadttor (https://youtu.be/XuR-yL3Ily0?t=18304, 5:05:04: „Das ist wirklich ein guter Brunnen.
+ * Da kann man nichts sagen.“). Der Chat: „BrunnenTV, Chance für ein Comeback, Adam“, „Der ist ja schöner als der
+ * Schöne Brunnen“ (5:05:34). Dann die Folge (5:08:16): „Hier auf Malta habe ich den definitiven Brunnen gefunden.“
+ * Davor erklärt Adam den Neuen, was BrunnenTV ist (5:07:44, erklaerung: steht im Album bei dieser Folge). Nur die erste
+ * Folge an diesem Brunnen, und nur, wenn er an ist; die Texte sagen nichts über die Figur (die zeigt das Modell).
+ */
+export const VALLETTA = {
+  key: 'valletta',
+  name: 'BrunnenTV Spezial: Der definitive Brunnen',
+  icon: '🏆',
+  orte: ['Valletta'],
+  gruss: ['Hier auf Malta: der definitive Brunnen!', 'Das ist wirklich ein guter Brunnen!', 'Da kann man echt nichts sagen!'],
+  omi: [
+    'Malta, 2018: das BrunnenTV-Comeback. Hier fand Herr Schönnbrun den definitiven Brunnen.',
+    'Nach dem Schönen Brunnen in Nürnberg nun der definitive Brunnen. Da kann man nichts sagen.',
+  ],
+  chat: ['BrunnenTV, Chance für ein Comeback! 🔥', 'Der ist ja schöner als der Schöne Brunnen! 😱', 'Schöner Brunnen, let’s go!', 'Das ist mal ein Brunnen! 😍'],
+  erklaerung:
+    '„BrunnenTV ist eine kleine Miniserie, die ich mal gemacht habe. Immer wenn wir einen Brunnen gesehen haben, habe ich in einer creepy Stimme über diesen Brunnen geredet, und das haben dann findige Zuschauer ausgeschnitten.“ (Adam, Valletta 2018)',
+};
+
+export const SPEZIALE = [WASSERSPIEL, FLUSS, STICKSTOFF, VALLETTA];
 
 // Wie ein Fluss mit Artikel heißt: die meisten deutschen Flüsse sind weiblich (die Oker, die Fulda, die Donau)
 const MAENNLICH = new Set(['Rhein', 'Main', 'Neckar', 'Lech', 'Inn', 'Roter Main', 'Weißer Main', 'Regen', 'Kocher', 'Hochrhein', 'Oberrhein', 'Niederrhein', 'Alpenrhein']);
@@ -250,16 +273,21 @@ export function beitreten(fc, namen, folge) {
  * (rubriken.js; eine Spezialfolge außer dem Jubiläum lässt sie stehen), zustand: wie der Brunnen heute ist (Herrn
  * Schönnbruns Suche: 'an', 'aus', 'leer' …), finale: das Staffelfinale am Schönen Brunnen (dann nichts), gegruendet:
  * gibt es den Fanclub schon, force: { spezial, fanclub } erzwingen (Debug, Prüfstände), jubel: ein Jubiläum ist fällig
- * (Standard: Folge n ist eins). Ergebnis rubrik: die Rubrik, die bleibt (das Jubiläum verdrängt sie); jubelOffen: das
+ * (Standard: Folge n ist eins), erste: die erste Folge an diesem Ort (für Valletta). Ergebnis rubrik: die Rubrik, die bleibt (das Jubiläum verdrängt sie); jubelOffen: das
  * Jubiläum fiel aus (Brunnen ohne Wasser, Finale) und kommt in der nächsten Folge.
  */
-export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = 'an', finale = false, gegruendet = false, force = null, jubel = isJubilaeum(n) } = {}) {
+export function besonderesFor(n, p, R, { last = null, rubrik = null, zustand = 'an', finale = false, gegruendet = false, force = null, jubel = isJubilaeum(n), erste = false } = {}) {
   const out = { spezial: null, sprache: spracheFor(p), fanclub: null, rubrik, jubelOffen: false };
   // (am Schönen Brunnen läuft das Staffelfinale: nichts dazu – das Jubiläum wartet auf die nächste Folge)
   if (finale) return { ...out, sprache: null, jubelOffen: jubel };
   const f = force || {};
   const lastKey = last && last.spezial ? last.spezial.key : null;
   if (f.spezial) out.spezial = SPEZIALE.find((s) => s.key === f.spezial) ?? null;
+  // die erste Folge am definitiven Brunnen (Valletta) ist das Comeback: Ein Jubiläum wartet dann auf die nächste
+  else if (erste && p && VALLETTA.orte.includes(p.key) && zustand === 'an') {
+    out.spezial = VALLETTA;
+    out.jubelOffen = jubel;
+  }
   // das Wasserspiel braucht Wasser: Ist der Brunnen heute aus, leer, gefroren …, feiert die nächste Folge das Jubiläum
   else if (jubel && zustand === 'an') out.spezial = WASSERSPIEL;
   else if (jubel) out.jubelOffen = true;

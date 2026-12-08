@@ -19,7 +19,7 @@
 //
 // Eigener Zufall (mulberry32, je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
-import { viewerNameAt, fillTemplate, canBuy, WETTEN_LINES } from '../data.js';
+import { viewerNameAt, fillTemplate, canBuy, WETTEN_LINES, SCHOENNBRUN } from '../data.js';
 import { mulberry32, fmtEuro, fmtCent } from '../util.js';
 import { places } from '../map/graph.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
@@ -32,6 +32,20 @@ import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '
  * remind: Steht der Wagen länger daneben, kommt der Hinweis am Rand so oft wieder.
  */
 export const KG = { aus: 1.3, angebot: 7, ruhig: 1.35, schnell: 0.6, mash: 0.42, hurry: 1.6, nach: 2.6, ein: 1.1, remind: 8, doppelt: 0.03 };
+
+/**
+ * Automaten-TV (der Besitzer, 08.12.2026, Idee 14 aus dem Wissensarchiv): In Graz am 14.09.2017 steht Adam vor einem
+ * Automaten und sagt „Schöner Automat. Automaten-TV?“ (https://youtu.be/8L9Rw61VUUk?t=5108), später „Wollt ihr
+ * Automaten-TV? Dann suche ich euch nächstes Mal ganz viele Automaten raus.“ (https://youtu.be/8L9Rw61VUUk?t=7900). Keine
+ * Folge von BrunnenTV: Bei der ersten Runde eines Streams sagt Mini Adam es manchmal (chance) in Herrn Schönnbruns
+ * Stimme, am Rand mit seinem Namen; der Chat antwortet. at: so viele Sekunden nach dem Aussteigen.
+ */
+export const AUTOMATEN_TV = {
+  text: 'Schöner Automat. Automaten-TV?',
+  chance: 0.6,
+  at: 1.2,
+  chat: ['Automaten-TV! 📺', 'Automaten-TV statt BrunnenTV? 😄', 'Ja, Automaten-TV! 🍬📺', '„Dann suche ich euch nächstes Mal ganz viele Automaten raus.“ 😄'],
+};
 
 /**
  * Der Tipp vorweg (der Besitzer, 01.12.2026: „Alles drei bauen“ – Chat-Tipp, Zeichen im Navi, Halt mit K – und:
@@ -191,6 +205,7 @@ export class Kaugummi {
     this.near = false;
     this.want = null; // { a, sec, braked }: K vorweg gedrückt, der Wagen hält dort
     this.kartonSaid = false;
+    this.atv = false; // Automaten-TV war in diesem Stream schon dran (oder ist entfallen)
     this.n = Math.floor(this.rnd() * 1000) + 500;
     this.stats = { runden: 0, ziehungen: 0, scam: 0, ausgaben: 0, gewonnen: 0 };
     // die zuletzt gefragte Wette je Automat: nie zweimal dieselbe hintereinander
@@ -379,8 +394,24 @@ export class Kaugummi {
       this.kartonSaid = true;
       g.later(2.6, () => this.say(this.pick(KG_TEXT.karton)));
     }
+    // bei der ersten Runde des Streams manchmal: „Schöner Automat. Automaten-TV?“
+    if (!this.atv) {
+      this.atv = true;
+      if (this.rnd() < AUTOMATEN_TV.chance) g.later(AUTOMATEN_TV.at, () => this.automatenTV());
+    }
     g.ui.wette(this.row());
     return R;
+  }
+
+  /** Mini Adam als Herr Schönnbrun am Automaten (AUTOMATEN_TV): gesprochen, am Rand mit Namen, der Chat antwortet. */
+  automatenTV() {
+    const g = this.g;
+    if (!this.run || this.run.phase === 'ein') return;
+    const text = AUTOMATEN_TV.text;
+    const dur = g.speech?.say?.(text, 'schoennbrun', {}) || 2.4;
+    g.ui.adam(text, dur + 0.8, SCHOENNBRUN.name);
+    this.stats.automatenTV = (this.stats.automatenTV || 0) + 1;
+    g.later(dur + 0.6, () => this.say(this.pick(AUTOMATEN_TV.chat)));
   }
 
   /** K in der Runde. */

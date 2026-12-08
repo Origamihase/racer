@@ -901,9 +901,9 @@ for (const { driver, m } of rows) {
 {
   if (LOG) console.log(DUELLIST.name + ':');
   // (Startwert so gewählt, dass der Stream genug Duelle und Ankünfte enthält – wer an den Bieterregeln dreht oder an
-  // den Listen, aus denen das Spiel würfelt (zuletzt der Gruß des Chats zum Streamstart und der Zuschlag), verschiebt
+  // den Listen, aus denen das Spiel würfelt (zuletzt die Lava-Durchsage, die nur noch vor Studio und Stapel wartet), verschiebt
   // den Zufall und sucht hier notfalls neu)
-  const m = stream(DUELLIST, HOURS, 843);
+  const m = stream(DUELLIST, HOURS, 844);
   console.log(
     `${DUELLIST.name}: ${fmt(m.hours)} h, ${m.duels} Duelle auf den letzten 150 m, ${m.bids} Gebote · danach ${m.arrivals}× am Brunnen gestanden (BrunnenTV;` +
       ` ${m.late2}× knapp hinter dem Haltepunkt), ${m.rolled}× vorbeigerollt, ${m.duels - m.duelCut - m.spots}× war das Ziel am Brunnen gerade ein anderes` +

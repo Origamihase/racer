@@ -635,16 +635,25 @@ export class CenterScreen {
       ctx.fillStyle = '#e6e8eb';
     }
     icons.forEach((ic, i) => ctx.fillText(ic, 70 + i * 90, CH - 32));
+    // „Hey OMI“ (game.js heizung): Hat OMI die Heizung aufgedreht, steht die Temperatur höher und leuchtet orange; die
+    // Sitzheizung auf höchster Stufe zeigt links daneben einen Sitz mit drei roten Wellen (der des Beifahrers gespiegelt)
+    const H = st.heizung || NO_HEAT;
     ctx.font = '600 26px "Helvetica Neue", Arial, sans-serif';
-    ctx.fillStyle = '#e6e8eb';
+    ctx.fillStyle = H.temp ? '#ff8a3d' : '#e6e8eb';
     ctx.textAlign = 'right';
-    ctx.fillText('21,0 °', CW - 26, CH - 32);
+    ctx.fillText(H.temp ? '24,0 °' : '21,0 °', CW - 26, CH - 32);
+    let seatX = CW - 140;
+    for (const k of ['beifahrer', 'sitz']) {
+      if (!H[k]) continue;
+      drawSeatHeat(ctx, seatX, CH - 32, k === 'beifahrer', this.spin);
+      seatX -= 40;
+    }
     if (st.wiperOn) {
-      // rechts neben den Symbolen (die enden bei x ≈ 630), damit sich nichts überlappt
+      // rechts neben den Symbolen (die enden bei x ≈ 630), damit sich nichts überlappt – auch nicht mit der Sitzheizung
       ctx.textAlign = 'left';
       ctx.fillStyle = '#4c8dff';
       ctx.font = '600 22px "Helvetica Neue", Arial, sans-serif';
-      fitText(ctx, 'Wischer: Auto (Beta)', 656, CH - 32, CW - 130 - 656, 14);
+      fitText(ctx, 'Wischer: Auto (Beta)', 656, CH - 32, Math.min(CW - 130, seatX + 22) - 656, 14);
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
@@ -719,6 +728,47 @@ export class CenterScreen {
  * Spuransicht sind flach (oft nur 4–10 px hoch), mit zu großem Radius überschlägt sich der Pfad
  * und es entstehen Schnörkel statt Kapseln.
  */
+const NO_HEAT = { temp: false, sitz: false, beifahrer: false };
+
+/**
+ * Sitzheizung auf höchster Stufe im Dock (drawDock): ein Sitz von der Seite um (x, y), 30 px hoch, mit drei roten
+ * Wärmewellen, die leicht flimmern (t: Uhr des Bildschirms); mirror: der Beifahrersitz, nach rechts gewandt.
+ */
+function drawSeatHeat(ctx, x, y, mirror, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (mirror) ctx.scale(-1, 1);
+  ctx.strokeStyle = '#e6e8eb';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // Lehne, Sitzfläche, Kopfstütze
+  ctx.beginPath();
+  ctx.moveTo(-9, -14);
+  ctx.lineTo(-5, 6);
+  ctx.lineTo(10, 6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-9.5, -18, 2.5, 0, Math.PI * 2);
+  ctx.stroke();
+  // drei Wellen: höchste Stufe
+  ctx.strokeStyle = '#ff4b3a';
+  ctx.lineWidth = 2.5;
+  for (let i = 0; i < 3; i++) {
+    const bx = -1 + i * 5.5;
+    const ph = t * 6 + i;
+    ctx.beginPath();
+    for (let k = 0; k <= 8; k++) {
+      const yy = 2 - k * 2.2;
+      const xx = bx + Math.sin(k * 1.1 + ph) * 1.4;
+      if (k) ctx.lineTo(xx, yy);
+      else ctx.moveTo(xx, yy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function pill(ctx, x, y, w, h, r) {
   roundRect(ctx, x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)));
 }

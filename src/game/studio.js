@@ -9,11 +9,12 @@ import { untag } from './parts/stream.js';
 /**
  * Was das Studio vom Spiel liest oder aufruft (und sonst nichts): Spielzeit und Kasse, den Chat (für den Hallo-Satz
  * des Neuen), die Ökonomie (Stufe und Anlass) samt Game.causeTrue, ob ein Satz gerade stimmt (Game.fits), ob ein
- * Funkloch oder eine Szene läuft, bis wann OMI spricht, die Sprachausgabe, Töne und den Untertitel.
+ * Funkloch oder eine Szene läuft, bis wann OMI spricht (und bis wann eine Durchsage die Lücke freihält), die
+ * Sprachausgabe, Töne und den Untertitel.
  */
 export const STUDIO_HOST = [
   't', 'money', 'chat', 'chatLine', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging', 'voiceUntil', 'speech',
-  'audio', 'ui', 'automat',
+  'audio', 'ui', 'automat', 'dsHold',
 ];
 
 /**
@@ -167,7 +168,7 @@ export class Studio {
     const greet = !alter && !mood && !cheer && this.greet && g.t - this.last > 10 && this.due > 6;
     if (!alter && !mood && !cheer && !greet && !(x && g.t - this.extraT > 75 && g.t - this.last > 15 && this.due > 10)) return;
     // (in einer Szene – Folge, Ladestopp – schweigt das Studio und spricht danach)
-    if (g.funkloch > 0 || g.tv || g.charging || g.automat || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.speech.busy || g.speech.queue.length) return;
+    if (g.funkloch > 0 || g.tv || g.charging || g.automat || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.t < (g.dsHold || 0) || g.speech.busy || g.speech.queue.length) return;
     let text;
     if (mood) {
       // Woran es liegt, sagt es gern dazu: bei guter Laune das Schöne, bei schlechter den Kummer – und in der Mitte
@@ -238,7 +239,7 @@ export class Studio {
     const g = this.g;
     if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
     // spricht gerade jemand (OMI, eine Durchsage, das Studio selbst), käme der Tipp zu spät: dann steht er nur im Chat
-    if (g.t < g.voiceUntil + 0.3 || g.t < this.until || g.speech.busy || g.speech.queue.length) return 0;
+    if (g.t < g.voiceUntil + 0.3 || g.t < this.until || g.t < (g.dsHold || 0) || g.speech.busy || g.speech.queue.length) return 0;
     // und nie vor etwas, das das Studio ohnehin gleich sagen will (Stimmung, Lob, Gruß, Dank): Der Tipp schiebt nichts
     // auf, er passt nur in eine Lücke
     if (this.due < 10 || this.cheer || this.greet || this.extra) return 0;

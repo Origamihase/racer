@@ -381,6 +381,7 @@ const uiFacade = {
   money: (a, l) => ui.money(a, l),
   durchsage: (l, t, d, b) => ui.durchsage(l, t, d, b),
   megafon: (t, d, b, l) => ui.megafon(t, d, b, l),
+  adam: (t, d, n) => ui.adam(t, d, n),
   rahmen: (r, b) => ui.rahmen(r, b),
   funkloch: (on) => ui.funkloch(on),
   damage: () => ui.damage(),

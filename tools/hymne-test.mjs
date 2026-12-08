@@ -1,0 +1,82 @@
+// Prüfstand SkylineTV-Hymne als Sprachdurchsage (Besitzer, 08.12.2026, Idee 6 aus dem Wissensarchiv): Adams Reim „Wir
+// sind in {Ort} und wir streamen in Full HD“ (Nürnberg 2018 und weitere Streams) kommt als gekaufte Durchsage kurz nach
+// dem Ortsschild des Navi-Ziels (eigener Kauf, data.js HYMNE) – mit dem richtigen Ortsnamen, nur im Ort, höchstens einmal je Ziel –, und nach einer
+// Fähre heißt sie „Wir sind auf offenem Meer und wir streamen in Full HD“.
+// node tools/hymne-test.mjs
+import { readFileSync } from 'node:fs';
+import { HYMNE, DURCHSAGEN } from '../src/data.js';
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 25) console.log('  FEHLER: ' + msg);
+  }
+};
+
+// --- Die Durchsagen ---------------------------------------------------------------------------------------------------
+const ort = HYMNE.ort;
+const meer = HYMNE.meer;
+ok(ort.length >= 2 && ort.every((d) => d.text.includes('Wir sind in {ort} und wir streamen in Full HD!')), 'Hymne am Ortsschild fehlt oder ohne Ort');
+ok(meer.length === 1 && meer[0].text.includes('Wir sind auf offenem Meer und wir streamen in Full HD!'), 'Hymne auf der Fähre fehlt');
+ok(ort.some((d) => d.text.startsWith('Alle aufstehen, Hand aufs Herz!')), '„Alle aufstehen, Hand aufs Herz“ fehlt');
+ok(HYMNE.chance > 0.2 && HYMNE.chance < 1, `Hymne kommt immer oder fast nie (${HYMNE.chance})`);
+// Regeln wie für die Durchsagen (testlauf6-test): keine Ziffern, kurz genug für die Karte, Zuschauerstimmen
+for (const d of [...ort, ...meer]) {
+  const full = d.text.replace('{ort}', 'x'.repeat(24));
+  ok(full.length <= 98 && full.split(/[.!?:] /).every((x) => x.length <= 78) && !/[0-9€]/.test(d.text), `Hymne zu lang oder mit Ziffern: ${d.text}`);
+  ok(['kassandra', 'weronika', 'karla', 'william', 'kevin'].includes(d.voice), `Hymne mit Stimme ${d.voice}`);
+  ok(!DURCHSAGEN.some((x) => x.text === d.text), 'Hymne steht auch im Stapel der Durchsagen');
+}
+const data = readFileSync(new URL('../src/data.js', import.meta.url), 'utf8');
+for (const u of ['https://youtu.be/15dMc9rcCLo?t=1208', 'https://youtu.be/XuR-yL3Ily0?t=1298']) ok(data.includes(u), `Quelle ${u} fehlt in data.js`);
+
+// --- Im simulierten Stream ------------------------------------------------------------------------------------------
+const HYMNEN = new Set(ort.map((d) => d.text.split('{ort}')[0]));
+let sung = 0;
+let targets = 0;
+for (const seed of [1, 2, 3, 4, 5]) {
+  const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
+  for (let t = 0; t < 3000; t += 0.5) sim.step(0.5);
+  targets += sim.game.stats.brunnenTV;
+  const h = sim.log.say.filter((x) => x.text.includes('und wir streamen in Full HD!') && [...HYMNEN].some((p) => x.text.startsWith(p)));
+  const seen = new Set();
+  for (const x of h) {
+    sung++;
+    const name = x.text.split(' Wir sind in ').pop().split(' und wir streamen')[0].replace(/^.*Hymne: Wir sind in /, '');
+    ok(x.at.kind === 'stadt', `Saat ${seed}: Hymne außerhalb eines Orts (${x.at.kind})`);
+    ok(x.at.target === name, `Saat ${seed}: Hymne nennt ${name}, Ziel ist ${x.at.target}`);
+    ok(!x.at.tv && !x.at.charging, `Saat ${seed}: Hymne in einer Szene`);
+    ok(!seen.has(name), `Saat ${seed}: Hymne zweimal für ${name}`);
+    seen.add(name);
+  }
+}
+ok(sung >= 3, `nur ${sung} Hymnen bei ${targets} Zielen`);
+console.log(`  ${sung} Hymnen bei ${targets} erreichten Zielen in fünf Streams zu 50 min, alle im Zielort mit seinem Namen`);
+
+// --- Nach der Fähre -------------------------------------------------------------------------------------------------
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 9, endless: true });
+  sim.step(60);
+  const g = sim.game;
+  // (wartet schon eine gekaufte Durchsage, gibt es keine Hymne: erst, wenn sie gesprochen hat)
+  for (let t = 0; t < 120 && (g.ds.pending || g.tv || g.charging); t += 0.5) sim.step(0.5);
+  ok(!g.ds.pending && !g.tv && !g.charging, 'Fähre: keine ruhige Fahrt zum Prüfen');
+  g.onTrip({ type: 'transit', kind: 'faehre', from: 0, to: 1, sec: null });
+  let said = null;
+  for (let t = 0; t < 40 && !said; t += 0.5) {
+    sim.step(0.5);
+    said = sim.log.say.find((x) => x.text === meer[0].text) || null;
+  }
+  ok(!!said, 'nach der Fähre keine Hymne „auf offenem Meer“ binnen 40 s');
+  const n = sim.log.say.filter((x) => x.text === meer[0].text).length;
+  g.onTrip({ type: 'transit', kind: 'zug', from: 0, to: 1, sec: null });
+  sim.step(60);
+  ok(sim.log.say.filter((x) => x.text === meer[0].text).length === n, 'Hymne „auf offenem Meer“ nach dem Autozug');
+}
+
+console.log(`hymne-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);
+process.exit(fails ? 1 : 0);

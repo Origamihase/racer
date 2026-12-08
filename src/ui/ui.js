@@ -657,9 +657,9 @@ export class UI {
     return this.speak('nomi', text, Math.max(2.2, dur));
   }
 
-  /** Mini Adam sagt selbst etwas, ohne Megafon (der Gruß zu Beginn jedes Streams): Mikrofon und sein Name. */
-  adam(text, dur = 3) {
-    return this.speak('adam', '»' + text + '«', Math.max(2.2, dur), 'Mini Adam');
+  /** Mini Adam sagt selbst etwas, ohne Megafon (der Gruß zu Beginn jedes Streams): Mikrofon und sein Name (oder name). */
+  adam(text, dur = 3, name = 'Mini Adam') {
+    return this.speak('adam', '»' + text + '«', Math.max(2.2, dur), name);
   }
 
   /** Eine Durchsage des Sprachstudios, so groß wie die Navi-Durchsage (studio.js announce: „Keine Gebote mehr“). */

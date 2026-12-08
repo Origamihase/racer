@@ -20,6 +20,7 @@ import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
 import { Wetten } from './wetten.js';
+import { Lava } from './lava.js';
 import { Kaugummi } from './kaugummi.js';
 import { Baustelle } from './baustelle.js';
 import { Verkehrsmuster } from './muster.js';
@@ -90,6 +91,8 @@ export class Game {
     // die Stammzuschauer mit Gedächtnis (stamm.js): eigener Zufall, ihr Gedächtnis steht im Spielstand (save.stamm)
     this.stamm = new Stammgaeste(this);
     this.wetten = new Wetten(this);
+    // „Der Boden ist Lava“ (lava.js): mit eigenem Zufall
+    this.lava = new Lava(this);
     // die Kaugummiautomaten-Sidequest (kaugummi.js): eigener Zufall, das Kaugummi-Heft steht im Spielstand
     this.kaugummi = new Kaugummi(this);
     // eine Runde am Automaten ist fertig (main.js speichert das Heft)
@@ -161,10 +164,17 @@ export class Game {
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
+    // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)
+    this.heyOmiN = 0;
+    // die SkylineTV-Hymne am Ortsschild (ziel.js hymneAmZiel): an welchen Zielorten schon gewürfelt
+    this.hymneOrte = new Set();
+    this.herzMuenchen = false; // das Münchner Herz (ziel.js announceTarget) hat in diesem Stream geschrieben
+    this.heizung = { temp: false, sitz: false, beifahrer: false };
     // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfeln die Stammgäste je Stream neu)
     this.stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
+    this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);
     this.kaugummi.reset((this.stammSeed ?? this.streamT) ^ 0x6b75);
     this.ui.wette(null);
     this.bau.reset((this.stammSeed ?? this.streamT) ^ 0xba57);
@@ -219,6 +229,7 @@ export class Game {
     this.stuckChatT = 0;
     // Stimmen: bis wann OMI oder eine Durchsage zu hören ist (Spielzeit; das Sprachstudio: studio.until)
     this.voiceUntil = 0;
+    this.dsHold = 0; // bis dahin hält eine Durchsage außer der Reihe die Lücke vor dem Sprachstudio frei (extraDurchsage)
     this.sammel = null;
     this.duel = null;
     // für den Abspann: die größte Spende, wer wie viel gespendet und geboten hat (Summe und Anzahl je Name), wer wie
@@ -679,6 +690,7 @@ export class Game {
     this.memes.update(dt);
     // Spontan-Wetten: ein Angebot am Rand, die laufende Wette in der Jobliste
     this.wetten.update(dt);
+    this.lava.update();
     // Kaugummiautomaten: der Hinweis am Rand, die laufende Runde
     this.kaugummi.update();
     // Verkehrsmuster (muster.js): Wohnmobil-Kolonne, Drängler, Schwertransport
@@ -1032,6 +1044,7 @@ export class Game {
       temp: Math.round(17 - W.level * 6),
       funkloch: this.funkloch > 0 ? 1 : 0,
       wiperOn: W.level > 0.05,
+      heizung: this.heizung,
       damage: p.damage,
       lowBattery: this.akku.card(),
     };

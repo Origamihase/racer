@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Navi-Ziel: Ausfahrten, die Auktion ums Ziel, Ankunft, Halt am Brunnen,
 // Rechnung und BrunnenTV.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, CREW, BOARD, VOICES, REISE_AKKU, damageCost, damageCount, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
+import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto } from '../../util.js';
 import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
@@ -16,7 +16,7 @@ import { estimateSpeech } from '../../speech.js';
 import { TROEDEL } from './stream.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
-import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, WUENSCHE, WUNSCH } from '../rubriken.js';
+import { rubrikFor, ANTWORT_T, INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH } from '../rubriken.js';
 import { wertungFor, WERTUNG_CHAT } from '../wertung.js';
 import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from '../eroeffnung.js';
 import { ZUSTAND_TEXTE } from '../zustand.js';
@@ -314,7 +314,7 @@ export class ZielPart {
     this.stats.naviChanges++;
     this.ui.toast(`🎡 Glücksrad: ${t.name}`, 'good', 'auktion');
     this.audio.naviAlert();
-    this.announceTarget(t);
+    this.announceTarget(t, false);
     this.onMood('curious', 1);
     if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
     if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
@@ -330,20 +330,28 @@ export class ZielPart {
 
   /**
    * Ein neues Ziel steht (das letzte Gebot eines Rennens, ein einzelnes ruhiges Gebot oder der Zuschlag): die
-   * Navi-Durchsage – Gong, OMI sagt, wer das Ziel geändert hat und wohin („Dachs hat das Navi-Ziel geändert. Neues
-   * Ziel: Würzburg.“), großer Untertitel unten (Besitzer, 26.11.2026: „muss auf jeden Fall abgespielt werden und wenn
+   * Navi-Durchsage – Gong, OMI sagt, wer das Ziel geändert hat, für wie viel und wohin („Das Naviziel wurde von
+   * Dachs umgestellt für 40 €. Das neue Ziel lautet Würzburg.“), großer Untertitel unten (Besitzer, 26.11.2026: „muss auf jeden Fall abgespielt werden und wenn
    * die Durchsage kommt, ist es ein großes Ding“; sie ersetzt „Ferngesteuert von“ im Navi). Sie geht nie verloren: in
    * einer Szene wartet sie bis zu deren Ende (say, heldSay), in der Warteschlange veraltet sie nicht. Die Navi-Zeile
    * zeigt das Ziel hervorgehoben.
    * Was das Navi sonst dazu sagt – die Zeile zum Ort, „Bitte wenden“ –, steht als Hinweis mit dem Schlüssel 'navi'
    * darunter: immer nur einer, und er geht mit dem Ziel, zu dem er gehört.
    */
-  announceTarget(t) {
+  announceTarget(t, betrag = true) {
     if (this.auction.said === t) return;
     this.auction.said = t;
     this.naviSaidT = this.t;
-    this.say(fillTemplate(BOARD.neuesZiel, { wer: this.navi.bidder || 'Der Chat', ort: t.name }), 'happy', { navi: true });
+    const nv = this.navi;
+    // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false)
+    const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
+    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.bid, nv.bid % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true });
     this.ui.naviNews();
+    // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
+    if (t.name === 'München' && !this.herzMuenchen) {
+      this.herzMuenchen = true;
+      this.later(CREW.herzAfter, () => this.chat(CREW.herzMuenchen, CREW.heart));
+    }
   }
 
   /**
@@ -443,6 +451,16 @@ export class ZielPart {
     }
   }
 
+  /**
+   * Am Ortsschild des Navi-Ziels (onTrip): Manchmal kauft jemand die SkylineTV-Hymne als Sprachdurchsage (data.js
+   * HYMNE, ereignisse.js hymne) – „Wir sind in … und wir streamen in Full HD!“. Je Ort höchstens einmal im Stream.
+   */
+  hymneAmZiel(place) {
+    if (this.hymneOrte.has(place)) return;
+    this.hymneOrte.add(place);
+    if (this.ds.rnd() < HYMNE.chance) this.hymne('ort', places[place].name);
+  }
+
   /** An der Ausfahrt zum Navi-Ziel vorbeigefahren (onTrip): Das verstimmt den Chat. */
   missedTarget() {
     this.eco.cheer('missedTarget');
@@ -466,6 +484,8 @@ export class ZielPart {
       // (hat tickHalt den Halt schon selbst festgestellt, ist die Ankunft längst gefeiert)
       if (this.navi.stopping) this.arriveAtFountain();
     } else if (e.type === 'charge') this.akku.start(e);
+    else if (e.type === 'enter' && e.sec.kind === 'stadt' && this.navi.target && e.sec.place === this.navi.target.place) this.hymneAmZiel(e.sec.place);
+    else if (e.type === 'transit' && e.kind === 'faehre') this.hymne('meer');
     else if (e.type === 'fork') {
       // anders gefahren als angesagt: Die Fahrt plant von dort neu, und OMI sagt es (am geplanten Ladestopp vorbei:
       // der Stopp ist weg, die nächste Warnung bietet den nächsten Park an)
@@ -842,6 +862,12 @@ export class ZielPart {
           if (tv.debate) this.later(3.2, () => this.chat(this.chatLine(BRUNNEN_DEBATTE[tv.debate])));
           return;
         }
+        // (BrunnenTV Sport: Der Chat feuert an)
+        if (tv.rubrik === SPORT) {
+          const line = SPORT.chat[Math.floor(R() * SPORT.chat.length)];
+          this.later(1.2 + R(), () => this.chat(line, viewerNameAt(Math.floor(R() * 9973))));
+          return;
+        }
         // (im Wunschbrunnen wirft ein Zuschauer die Münze und wünscht sich etwas, das das Spiel erfüllen kann)
         if (tv.rubrik === WUNSCHBRUNNEN) {
           this.wunschStart(tv);
@@ -868,8 +894,8 @@ export class ZielPart {
       [TV.karte, () => this.ui.wertung?.(tv.wertung, TV.fazit - TV.karte)],
       [TV.fazit, () => this.brunnenFazit(tv)],
       [TV.call + LACHEN_NACH, () => tv.finale && this.finaleLachen()],
-      [ANTWORT_T, () => (tv.rubrik === INTERVIEW ? this.brunnenAntwort(tv) : tv.wunsch && this.wunschMuenze(tv))],
-      [TV.nomi, () => this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true })],
+      [ANTWORT_T, () => (tv.rubrik === INTERVIEW ? this.brunnenAntwort(tv) : tv.rubrik === SPORT ? this.sportAntwort(tv) : tv.wunsch && this.wunschMuenze(tv))],
+      [TV.nomi, () => this.say(tv.frage ? this.interviewOmi(tv) : tv.wunsch ? this.wunschOmi(tv) : tv.reporter ? this.sportOmi(tv) : this.brunnenOmi(tv), 'love', { priority: false, scene: true })],
     ];
     // (in Reihenfolge ihrer Zeit: das Lachen nach dem Ruf liegt zwischen den übrigen)
     moments.sort((a, b) => a[0] - b[0]);
@@ -927,6 +953,13 @@ export class ZielPart {
         tv.frage = fragen.find((f) => f.q === q);
         text = fuelle(q, T || {}, tv.n);
       }
+    } else if (tv.rubrik === SPORT) {
+      // BrunnenTV Sport: Statt des Grußes fragt der Sportreporter (mit eigener Stimme, SPORT.stimme)
+      const fragen = fit(SPORT.fragen);
+      if (fragen.length) {
+        text = this.tvFresh(fragen, R);
+        tv.reporter = true;
+      }
     } else if (tv.rubrik === WUNSCHBRUNNEN) {
       // im Wunschbrunnen der Aufruf, eine Münze zu werfen
       const aufruf = fit(WUNSCHBRUNNEN.aufruf);
@@ -940,7 +973,10 @@ export class ZielPart {
     if (!text) text = ohneTV(fit(all))[0] ?? null;
     // eine Spezialfolge, Sprachversion oder Fanclub-Folge grüßt mit ihrem eigenen zweiten Satz (parts/spezial.js)
     const besonders = this.spezialGruss(tv, fit);
-    if (besonders) text = besonders;
+    if (besonders) {
+      text = besonders;
+      tv.reporter = false;
+    }
     // Die Kamera gehört nur auf den Brunnen (eroeffnung.js KAMERA): Manchmal bleibt sie zu lange bei Mini Adam, dann
     // ist sein zweiter Satz die Regel (in Polen immer: BrunnenTV Polska); sonst schneidet sie nach der Eröffnung
     // (die Regel ziehen nur Folgen ohne Rubrik, Zustand und Spezialfolge – ihr eigener Zufall, ein Zug)
@@ -957,17 +993,21 @@ export class ZielPart {
     // Sätze der Folge (episode): Was sonst noch reden wollte, wartet dahinter; der zweite kommt nach dem ersten, jeder
     // mit seinem Untertitel. Die Kamera am Fenster schneidet auf den Brunnen (tv.schnitt, scenes/tv.js): nach der
     // Eröffnung, oder mitten in der Regel, wenn sie zu lange geblieben ist
-    const sag = (line, onStart) => this.speech.say(line, 'adam', { episode: true, onStart: (d) => (this.ui.megafon(line, d + 1, '', SCHOENNBRUN.label), onStart?.(d)) });
+    const sag = (line, onStart, voice = 'adam', label = SCHOENNBRUN.label) => this.speech.say(line, voice, { episode: true, onStart: (d) => (this.ui.megafon(line, d + 1, '', label), onStart?.(d)) });
     let dur = sag(eroeffnung, (d) => {
       if (!tv.kamera && this.tv === tv) tv.schnitt = this.brunnenT() + d + 0.15;
     });
     if (text) {
-      dur += sag(text, () => {
-        if (!tv.kamera || this.tv !== tv) return;
-        tv.schnitt = this.brunnenT() + KAMERA.nach;
-        // (in Polen ruft der Chat BrunnenTV Polska, spezialChat; sonst die Regel)
-        if (!tv.sprache?.kamera) this.later(KAMERA.nach + 0.4, () => this.chat(KAMERA.chat[Math.floor(KR() * KAMERA.chat.length)], viewerNameAt(Math.floor(KR() * 9973))));
-      });
+      dur += sag(
+        text,
+        () => {
+          if (!tv.kamera || this.tv !== tv) return;
+          tv.schnitt = this.brunnenT() + KAMERA.nach;
+          // (in Polen ruft der Chat BrunnenTV Polska, spezialChat; sonst die Regel)
+          if (!tv.sprache?.kamera) this.later(KAMERA.nach + 0.4, () => this.chat(KAMERA.chat[Math.floor(KR() * KAMERA.chat.length)], viewerNameAt(Math.floor(KR() * 9973))));
+        },
+        ...(tv.reporter ? [SPORT.stimme, SPORT.reporter] : []),
+      );
     }
     tv.gruss = text ? [eroeffnung, text] : [eroeffnung];
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
@@ -1061,6 +1101,23 @@ export class ZielPart {
     if (line && typeof line === 'object') line.top = true;
     const c = I.chatAntwort[Math.floor(R() * I.chatAntwort.length)];
     this.later(0.5, () => this.chat(c, viewerNameAt(Math.floor(R() * 9973))));
+  }
+
+  /** BrunnenTV Sport (rubriken.js): Herr Schönnbrun antwortet dem Reporter nach dem Ruf, an der Stelle seines Fazits. */
+  sportAntwort(tv) {
+    if (!tv.reporter) return;
+    const line = this.tvFresh(SPORT.antwort, tv.rng);
+    this.audio.megafon();
+    const dur = this.speech.say(line, 'adam', { episode: true, onStart: (d) => this.ui.megafon(line, d + 1, '', SCHOENNBRUN.label) });
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
+  }
+
+  /** BrunnenTV Sport: OMIs Satz nach der Antwort; danach feuert der Chat noch einmal an. */
+  sportOmi(tv) {
+    const R = tv.rng;
+    const c = SPORT.chatNach[Math.floor(R() * SPORT.chatNach.length)];
+    this.later(2.4, () => this.chat(c, viewerNameAt(Math.floor(R() * 9973))));
+    return fuelle(this.tvFresh(SPORT.omi, R), tv.texte || {}, fmtNum(tv.n));
   }
 
   /** Interview: OMI übersetzt, was der Brunnen geantwortet hat; danach staunt der Chat. */
