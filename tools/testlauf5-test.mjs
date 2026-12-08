@@ -337,7 +337,7 @@ console.log('3. Blitzer im Ort und auf der Landstraße:');
     // hinter den bewährten Keimen weitere der Reihe nach)
     let S = null;
     let cam = null;
-    for (const seed of [5, 2, 3, 7, 11, 13, ...Array.from({ length: 50 }, (_, i) => 14 + i)]) {
+    for (const seed of [5, 2, 3, 7, 11, 13, ...Array.from({ length: 150 }, (_, i) => 14 + i)]) {
       S = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, upgrades: radar ? { radar: 1 } : {} });
       for (let i = 0; i < 30 * 60 && !cam && !S.game.over; i++) {
         S.step(1);
