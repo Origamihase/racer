@@ -44,7 +44,7 @@ for (let n = 1; n < 40; n++) {
   ok(schneide(tvShots({ x: -6, z: -4 }, 4.6, null, pl), 99) === TV.cams.brunnen, 'Schnitt nach dem Ruf');
 }
 // die Regel passt nach jeder Eröffnung vor den Ruf
-const room = (TV.call - TV.line - 0.3) / 1.35;
+const room = (TV.gruss - TV.line - 0.3) / 1.35;
 for (const e of EROEFFNUNG) ok(KAMERA.mega.some((l) => estimateSpeech(e, VOICES.adam.rate) + estimateSpeech(l, VOICES.adam.rate) <= room), `Regel passt nicht nach „${e}“`);
 const polska = SPRACHEN.find((s) => s.key === 'polska');
 ok(polska && polska.kamera && polska.cc.includes('PL'), 'BrunnenTV Polska fehlt');

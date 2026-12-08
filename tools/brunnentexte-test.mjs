@@ -19,7 +19,7 @@ const ok = (c, msg) => {
   }
 };
 // wie Game.brunnenMegafon: so lang darf ein Gruß sein (Sprechzeit mit Luft für langsame Stimmen)
-const room = (TV.call - TV.line - 0.3) / 1.35;
+const room = (TV.gruss - TV.line - 0.3) / 1.35;
 const OMI_MAX = 91;
 
 for (const f of Object.keys(FIG_NAMES)) ok(FIGUR[f] && FIGUR[f].mega.length >= 3 && FIGUR[f].chat.length >= 3 && FIGUR[f].omi.length >= 2, `Figur ${f}: zu wenige Sätze`);

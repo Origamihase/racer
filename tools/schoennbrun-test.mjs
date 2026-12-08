@@ -76,7 +76,7 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
 {
   const VERBOT = /Zukunftsadam|Maaßen|tot\b|Tod\b|gestorben|Krankenhaus/i;
   // (der Gruß muss vor dem Ruf zu Ende sein, wie brunnenMegafon es misst)
-  const room = (TV.call - TV.line - 0.3) / 1.35;
+  const room = (TV.gruss - TV.line - 0.3) / 1.35;
   for (const [z, T] of Object.entries(ZUSTAND_TEXTE)) {
     ok(T.mega.length >= 2 && T.chat.length >= 3 && T.omi.length >= 2, `${z}: zu wenige Sätze`);
     for (const l of T.mega) ok(estimateSpeech(l, VOICES.adam.rate) <= room, `${z}: Gruß zu lang „${l}“`);

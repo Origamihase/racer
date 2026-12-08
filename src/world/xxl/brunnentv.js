@@ -12,23 +12,27 @@ import { STILL_LOW } from '../kit/layout.js';
 /**
  * card: Bauchbinde „BrunnenTV · Folge N“ und Jingle · line: Mini Adam eröffnet durchs Megafon („Willkommen bei
  * BrunnenTV!“, dann meist „Was ist das für ein Brunnen?“ oder sein Gruß an diesen Brunnen) · chat: der Chat jubelt ·
- * call: Mini Adams Ruf „Schöner Brunnen!“ – in jeder Folge, in der Einstellung „Brunnen“, solange das Megafon oben
- * ist · karte: die Karte seiner Wertung am Rand (game/wertung.js), Zeile für Zeile · fazit: Herr Schönnbruns Fazit
- * durchs Megafon, dazu Note und Stufe auf der Karte · nomi: OMI
- * sagt etwas zum Brunnen · end: die Folge ist vorbei (der Wagen darf weiter; das erste Gebot der nächsten Runde kommt
- * frühestens pause Sekunden später). Seit der festen Eröffnung und der Wertung (05.12.2026) dauert sie 16 s statt 12.
+ * gruss: bis dahin ist die Eröffnung gesprochen · karte: die Karte seiner Wertung am Rand (game/wertung.js), Zeile für
+ * Zeile · fazit: Herr Schönnbruns Fazit durchs Megafon, dazu Note und Stufe auf der Karte · call: Mini Adams Ruf
+ * „Schöner Brunnen!“ – in jeder Folge, gegen Ende, solange das Megafon oben ist · nomi: OMI sagt etwas zum Brunnen ·
+ * end: die Folge ist vorbei (der Wagen darf weiter; das erste Gebot der nächsten Runde kommt frühestens pause Sekunden
+ * später). Seit der festen Eröffnung und der Wertung (05.12.2026) dauerte sie 16 s statt 12.
+ * Der Ruf kommt am Schluss (der Besitzer am 08.12.2026: „‚Schöner Brunnen‘ soll nicht gleich am Anfang von BrunnenTV zu
+ * hören sein, sondern eher am Ende.“ – so enden auch die meisten Clips auf dem Kanal BrunnenTV: „meist endet ein Clip
+ * einfach mit ‚Schöner Brunnen‘“, wissensarchiv/brunnentv/befunde.md): Eröffnung, Wertung und Fazit, dann der Ruf,
+ * dann OMI; seitdem dauert die Folge 17,4 s.
  * window: Fenster herunter [von, bis] und wieder hoch · lift: Megafon an den Mund und wieder hinunter (ab show ist es
  * in der Hand zu sehen, darunter liegt die Hand unter der Gürtellinie) · look: Kopf zum Fenster · cams: Schnitte auf
  * die Kameras „Fenster“ und „Brunnen“ · back: zurück zur Kamera des Spielers · fade: Abblenden, wo die Kamera ins
  * Cockpit springt.
  */
 export const TV = {
-  card: 1.0, line: 2.0, chat: 2.6, call: 8.0, karte: 9.0, fazit: 10.4, nomi: 14.0, end: 16.0, pause: 1.5,
-  window: { down: [0.4, 1.4], up: [14.6, 15.6] },
-  lift: { up: [1.2, 2.0], down: [14.2, 14.8], show: 0.4 },
-  look: { on: [1.0, 1.6], off: [14.2, 15.0] },
-  cams: { fenster: 1.8, brunnen: 7.6, mitte: 10.2 },
-  back: [15.2, 16.0],
+  card: 1.0, line: 2.0, chat: 2.6, gruss: 8.0, karte: 7.8, fazit: 9.2, call: 12.8, nomi: 15.4, end: 17.4, pause: 1.5,
+  window: { down: [0.4, 1.4], up: [16.0, 17.0] },
+  lift: { up: [1.2, 2.0], down: [15.6, 16.2], show: 0.4 },
+  look: { on: [1.0, 1.6], off: [15.6, 16.4] },
+  cams: { fenster: 1.8, brunnen: 7.6, mitte: 12.6 },
+  back: [16.6, 17.4],
   fade: 0.25,
 };
 
@@ -74,14 +78,19 @@ export function shotAt(t, S = null) {
 /**
  * Kamerafahrten (der Besitzer am 27.11.2026 zum Vorschlag „Neue Kamerafahrten“: „1 und 3 klingen toll“): Statt immer
  * Totale, Fenster, Brunnen wählt jede Folge für jeden ihrer vier Abschnitte eine Einstellung aus einem Vorrat.
- * a: Eröffnung bis zum Gruß (Wagen und Brunnen) · b: der Gruß durchs Fenster · c: der Ruf „Schöner Brunnen!“ (nur der
- * Brunnen, auf Augenhöhe, NUR_BRUNNEN) · d: OMIs Satz (nur der Brunnen). Steht in c und d dieselbe Einstellung, ist es eine lange Fahrt wie früher.
+ * a: Eröffnung bis zum Gruß (Wagen und Brunnen) · b: der Gruß durchs Fenster · c: Wertung und Fazit (nur der Brunnen,
+ * auf Augenhöhe, NUR_BRUNNEN) · d: der Ruf „Schöner Brunnen!“ und OMIs Satz (nur der Brunnen). Steht in c und d
+ * dieselbe Einstellung, ist es eine lange Fahrt.
+ * Seit dem 08.12.2026 ist das immer der Schwenk um den Brunnen (der Besitzer zu Vorher/Nachher-Bildern, die einen
+ * Brunnen auf Augenhöhe von vorn, schräg und nah zeigen: „So ein kleiner Kameraschwenk, wie auf den Bildern, würde mir
+ * bei BrunnenTV gefallen. Es soll nur nicht Mini Adam und sein Tesla zu sehen sein. Mit dem Kameraschwenk sieht man den
+ * Brunnen noch schöner.“): „Schwenk“ oder „Gegenschwenk“, dieselbe Fahrt in der anderen Richtung.
  * sees: was die Einstellung im Bild haben muss ('beide': Fenster und Brunnen; 'fenster'; 'brunnen'; 'nurBrunnen': der
  * Brunnen und nichts vom Wagen), so prüft es
  * tools/brunnen-test.mjs an jedem Ort.
  */
 export const SLOTS = { a: [0, TV.cams.fenster], b: [TV.cams.fenster, TV.cams.brunnen], c: [TV.cams.brunnen, TV.cams.mitte], d: [TV.cams.mitte, TV.back[0]] };
-export const POOL = { a: ['totale', 'kran', 'gegen'], b: ['fenster', 'profil'], c: ['brunnen', 'kreis'], d: ['brunnen', 'nah', 'kreis'] };
+export const POOL = { a: ['totale', 'kran', 'gegen'], b: ['fenster', 'profil'], c: ['schwenk', 'gegenschwenk'], d: ['schwenk', 'gegenschwenk'] };
 /**
  * Nach der Eröffnung gehört das Bild nur dem Brunnen (der Besitzer am 08.12.2026 mit einem Bild aus dem echten
  * BrunnenTV: „Im Original ist nur der Brunnen zu sehen. Adam ist nicht im Bild. Nur der Brunnen.“ – Mini Adam mit dem
@@ -89,11 +98,11 @@ export const POOL = { a: ['totale', 'kran', 'gegen'], b: ['fenster', 'profil'], 
  * das Bild, Wagen und Mini Adam sind nicht darin (sees 'nurBrunnen'; tools/brunnen-test.mjs prüft das an jedem Ort,
  * quer und hochkant).
  */
-export const NUR_BRUNNEN = new Set([...POOL.c, ...POOL.d]);
+export const NUR_BRUNNEN = new Set([...POOL.c, ...POOL.d, 'brunnen', 'kreis', 'nah']);
 /** Augenhöhe der Kamera am Brunnen (wie jemand, der mit dem Handy vor ihm steht) */
 export const EYE = 1.55;
 /** Die klassische Folge (so sah jede bis zum 27.11. aus; auch die erste Folge jedes Spielstands). */
-export const CLASSIC = { a: 'totale', b: 'fenster', c: 'brunnen', d: 'brunnen' };
+export const CLASSIC = { a: 'totale', b: 'fenster', c: 'schwenk', d: 'schwenk' };
 /** Brunnenarten mit nur einer Schauseite (hinten eine schlichte Wand). */
 export const ONE_SIDED = new Set(['fountainLion', 'fountainCascade']);
 
@@ -122,12 +131,14 @@ export function tvPlan(n, key = '', prev = null) {
       h = Math.floor(h / list.length) ^ hash32(slot + h);
       h >>>= 0;
     }
+    // (der Schwenk läuft durch c und d: eine lange Fahrt, nicht zwei halbe)
+    plan.d = plan.c;
     const same = prev ? ['a', 'b', 'c', 'd'].filter((x) => plan[x] === prev[x]).length : 0;
     // nicht genau die klassische Folge (die bekommt nur die erste) und nicht fast die von eben
     const classic = ['a', 'b', 'c', 'd'].every((x) => plan[x] === CLASSIC[x]);
     if (!classic && same <= 2) return plan;
   }
-  return { a: 'kran', b: 'profil', c: 'kreis', d: 'frosch' };
+  return { a: 'kran', b: 'profil', c: 'gegenschwenk', d: 'gegenschwenk' };
 }
 
 // Fahrerfenster und Mund von Mini Adam im Rahmen des Wagens (x rechts, y oben, vorn −z; models/tesla.js, Adam sitzt
@@ -168,6 +179,29 @@ export function carOff(pos, look) {
   return min;
 }
 
+/** Wie weit (Grad, quer) Laterne und Pfosten der Zierden neben der Blickrichtung stehen müssen, wenn sie vor dem Brunnen stehen. */
+export const POST_OFF = { lamp: 24, sign: 16, knapp: 9 };
+/**
+ * In welcher Reihenfolge der Schwenk seinen Bogen sucht: [Länge (rad), Strenge] – lange Bögen streng, dann kürzere,
+ * erst dann lange mit knappem Abstand zu den Pfosten; SCHWENK_ANY, wenn an den Zierden kein Bogen vorbeikommt.
+ */
+const SCHWENK_ORDER = [[0.75, 3], [0.6, 3], [0.75, 2], [0.6, 2], [0.45, 3], [0.45, 2], [0.75, 1], [0.6, 1], [0.45, 1], [0.3, 3], [0.3, 2], [0.3, 1], [0.2, 3], [0.2, 2], [0.2, 1]];
+const SCHWENK_ANY = [[0.75, 0], [0.6, 0], [0.45, 0], [0.3, 0], [0.2, 0], [0.75, -1], [0.45, -1], [0.2, -1]];
+
+/**
+ * Stört der Pfosten q (Laterne, Tafel, Schild; [x, y, z]) den Blick von p auf die Mitte c ([x, z]) des Brunnens im
+ * Abstand D nicht? Nicht näher als near (Meter), und steht er näher an der Kamera als die Mitte, dann mindestens off
+ * Grad neben der Blickrichtung.
+ */
+export function postClear(p, c, q, D, off, near = 1.5) {
+  const dq = Math.hypot(p[0] - q[0], p[2] - q[2]);
+  if (dq < near) return false;
+  if (dq >= D) return true;
+  let a = Math.atan2(q[0] - p[0], -(q[2] - p[2])) - Math.atan2(c[0] - p[0], -(c[1] - p[2]));
+  a -= Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
+  return Math.abs(a) * (180 / Math.PI) >= off;
+}
+
 /** Steht pos (Rahmen des Wagens) mit Abstand neben dem Wagen (auch neben Mini Adams Arm am Fenster)? */
 function besideCar(pos) {
   return Math.abs(pos[0]) > CAR_BOX.half + 0.7 || Math.abs(pos[2]) > CAR_BOX.front + 0.6;
@@ -184,7 +218,9 @@ function besideCar(pos) {
  * Brunnens über ihn zum Wagen, „Profil“ schaut quer durchs offene Fenster auf Mini Adam mit dem Megafon,
  * „Frosch“ schaut vom Pflaster am Becken zur Figur hinauf, „Figur“ fährt nah an die Spitze, „Taube“ schaut von hoch
  * oben auf Brunnen und Wagen (diese drei nur noch in der Erzählung des Staffelfinales, finale.js).
- * Nach der Eröffnung nur der Brunnen, auf Augenhöhe (NUR_BRUNNEN, seit 08.12.2026): „Brunnen“ steht schräg vor ihm
+ * Nach der Eröffnung der Schwenk (seit 08.12.2026, siehe POOL): ein langsamer Bogen um den Brunnen auf Augenhöhe, von
+ * weit draußen näher heran, an Laternen und Pfosten der Zierden vorbei (fi.posts), „Gegenschwenk“ andersherum.
+ * Für die Folge mit Walte und die Erzählung des Staffelfinales (NUR_BRUNNEN, seit 08.12.2026): „Brunnen“ steht schräg vor ihm
  * (von der Straße voraus, der Wagen hinter der Kamera) und fährt langsam heran, „Kreis“ geht im Bogen vor ihm entlang,
  * „Nah“ steht näher und schaut zur Figur hinauf. Der Brunnen füllt das Bild wie im echten BrunnenTV. „Dreiviertel“ ist
  * die frühere Brunnen-Kamera (von vorn links aus der Höhe auf Brunnen und Wagen) – nur noch fürs Standbild im Album.
@@ -247,12 +283,89 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
     }
     return [ths, Ds];
   };
+  // Schwenk: ein langsamer Bogen um den Brunnen auf Augenhöhe, der von weit draußen (der Platz um ihn mit im Bild, wie
+  // auf den Vorschaubildern: 8 bis 9 m vor einem Marktbrunnen) näher heranfährt; der Blick hebt sich dabei etwas zur
+  // Spitze. Gesucht wird der längste Bogen (bis 0,75 rad, gut 40°) nahe der Mitte der freien Seite, an dem an keiner
+  // Stelle ein Stück vom Wagen im Bild ist; der Gegenschwenk läuft den Bogen in der anderen Richtung (auch er beginnt
+  // weit und endet nah).
+  // Laternen und Pfosten der Zierden (fi.posts aus brunnen-zier.js zierPlan, im Rahmen des Brunnens): Was näher an der
+  // Kamera steht als die Mitte des Brunnens, steht seitlich, nicht vor ihm – eine Laterne mindestens POST_OFF.lamp
+  // neben der Blickrichtung, ein Pfosten mit Tafel oder Schild POST_OFF.sign –, und keins näher als 1,5 m
+  const posts = [
+    ...(fi && fi.posts && fi.posts.lamps ? fi.posts.lamps : []).map(([x, z]) => [at(x, 0, z), POST_OFF.lamp]),
+    ...(fi && fi.posts && fi.posts.sign ? [[at(fi.posts.sign[0], 0, fi.posts.sign[1]), POST_OFF.sign]] : []),
+  ];
+  // (strict 3: alle Zierden neben der ganzen Breite des Brunnens; 2: POST_OFF neben der Blickrichtung; 1: die
+  // niedrigen Pfosten nur POST_OFF.knapp; 0: nur die Laternen; −1: ohne Zierden)
+  let strict = 3;
+  const breit = (D) => (Math.atan((0.7 * fr) / D) * 180) / Math.PI;
+  const offAt = (off, D) => (strict === 3 ? Math.max(off, breit(D)) : strict === 1 && off === POST_OFF.sign ? POST_OFF.knapp : off);
+  // (eine Laterne steht auch am Rand nicht groß im Vordergrund: höchstens ein Viertel näher als die Mitte des Brunnens)
+  const nearAt = (off, D) => (off === POST_OFF.lamp && strict >= 2 ? Math.max(1.5, 0.75 * D) : 1.5);
+  const clear = (p, D) => strict < 0 || posts.every(([q, off]) => (strict === 0 && off === POST_OFF.sign) || postClear(p, [f.x, f.z], q, D, offAt(off, D), nearAt(off, D)));
+  // Blick des Schwenks: wie aim, nur reicht das Bild unten bis an den Fuß des Beckens vorn (es steht D − 0,75 fr vor
+  // der Kamera), damit der ganze Brunnen mit etwas Platz drumherum im Bild ist – wie auf den Vorschaubildern
+  const aimS = (D) => {
+    const aT = Math.atan((top + 0.35 - EYE) / D);
+    const aB = Math.atan((EYE - 0.15) / Math.max(1.2, D - 0.75 * fr));
+    const fov = Math.min(FOV_NUR, Math.max(50, ((aT + aB) * 180) / Math.PI * 1.12));
+    // (passt nicht alles hinein, bleibt die Spitze im Bild und unten wird angeschnitten)
+    const half = (fov * Math.PI) / 360;
+    const pitch = aT - half * 0.92;
+    return { y: EYE + D * Math.tan(Math.max(pitch, (aT - aB) / 2)), fov };
+  };
+  // (any: ohne Rücksicht auf die Zierden, strict 0)
+  const schwenk = (rev, any = false) => {
+    const Dw = Math.min(fr + 6, Math.max(D0 + 1.5, 2.4 * fr));
+    const Dn = Math.max(fr + 1.0, Math.min(D0, 0.75 * Dw));
+    const mid = oneSided ? 0.75 : 1.0;
+    // (lange Bögen zuerst – er soll ein Schwenk sein, kein Standbild –, und dabei so streng wie möglich: SCHWENK_ORDER)
+    for (const [L, st] of any ? SCHWENK_ANY : SCHWENK_ORDER) {
+      strict = st;
+      for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
+        const d0 = Math.max(fr + 1.1, Dw * k);
+        const d1 = Math.max(fr + 0.9, Math.min(d0 - 0.3, Dn * Math.max(k, 0.85)));
+        const w = aimS(d0);
+        const n = aimS(d1);
+        for (const dc of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]) {
+          const c = mid + dc;
+          const [a0, a1] = rev ? [c + L / 2, c - L / 2] : [c - L / 2, c + L / 2];
+          let ok = true;
+          for (let j = 0; j <= 8 && ok; j++) {
+            const u = j / 8;
+            const D = d0 + (d1 - d0) * u;
+            const p = eye(a0 + (a1 - a0) * u, D);
+            ok = besideCar(p) && D > fr + 0.6 && clear(p, D) && carOff(p, [f.x, w.y + (n.y - w.y) * u, f.z]) > NUR_HALB + 4;
+          }
+          if (ok) {
+            const fov = Math.min(FOV_NUR, Math.max(w.fov, n.fov));
+            return { orbit: { a0, a1, D: d0, D1: d1, y: EYE, c: [f.x, f.z] }, look: [f.x, w.y, f.z], look1: [f.x, n.y, f.z], fov, dolly: 1, sees: 'nurBrunnen', frei: strict };
+          }
+        }
+      }
+    }
+    return null;
+  };
+  const ersatz = [];
+  for (const [name, rev] of [['schwenk', false], ['gegenschwenk', true]]) {
+    if (!need.has(name)) continue;
+    let s = schwenk(rev);
+    // (nur wo kein Bogen an den Zierden vorbeikommt, ohne sie)
+    if (!s) s = schwenk(rev, true);
+    if (s) all[name] = s;
+    else {
+      // (wo kein Bogen frei ist, fährt die Kamera wie „Brunnen“ langsam heran)
+      ersatz.push(name);
+      need.add('brunnen');
+    }
+  }
   if (need.has('brunnen')) {
     const th = oneSided ? 0.7 : 1.1;
     const { y, fov } = aim(D0);
     const [[t0, t1], [d0, d1]] = place([th + 0.08, th - 0.06], [D0 + 0.3, D0 - 0.25], y);
     all.brunnen = { a: eye(t0, d0), b: eye(t1, d1), look: [f.x, y, f.z], fov, dolly: 1, sees: 'nurBrunnen' };
   }
+  for (const name of ersatz) all[name] = { ...all.brunnen };
   if (need.has('kreis')) {
     // im Bogen vor dem Brunnen entlang, auf Augenhöhe (der Wagen bleibt hinter der Kamera)
     const [a0, a1] = oneSided ? [0.95, 0.5] : [1.2, 0.75];
@@ -358,17 +471,20 @@ export function shotPose(s, t, out = { pos: [0, 0, 0], look: [0, 0, 0] }, dolly 
   const k = smooth(s.t[0], s.t[1], t);
   if (s.orbit) {
     // Bogen um den Brunnen: Winkel von a0 nach a1 um look (im Rahmen des Brunnens wie tvShots at: 0 = zum Wagen)
+    // (der Schwenk fährt dabei näher heran, D bis D1, und hebt den Blick, look bis look1)
     const o = s.orbit;
     const a = o.a0 + (o.a1 - o.a0) * k;
-    const c = s.look;
+    const D = o.D1 === undefined ? o.D : o.D + (o.D1 - o.D) * k;
+    const l1 = s.look1 || s.look;
+    const c = [0, 1, 2].map((i) => s.look[i] + (l1[i] - s.look[i]) * k);
     // (um die Mitte des Brunnens o.c; die Kamera schaut auf look)
     const fx = o.c ? o.c[0] : c[0];
     const fz = o.c ? o.c[1] : c[2];
     const d = Math.hypot(fx, fz) || 1;
     const sn = -fx / d;
     const cs = -fz / d;
-    const x = Math.sin(a) * o.D;
-    const z = Math.cos(a) * o.D;
+    const x = Math.sin(a) * D;
+    const z = Math.cos(a) * D;
     const p = [fx + x * cs + z * sn, o.y, fz - x * sn + z * cs];
     for (let i = 0; i < 3; i++) {
       out.look[i] = c[i];
