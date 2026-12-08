@@ -23,14 +23,17 @@ const MIN = Number(process.argv[3]) || 75;
 const KEIM = Number(process.env.KEIM) || 500; // erster Keim (KEIM=600 node … prüft andere Streams)
 const LOG = process.argv[4] === 'log';
 
-// Grenzen (gemessen am 29.11.2026, siehe Ausgabe; wer an ETAPPEN dreht, liest die Zahlen dort ab)
+// Grenzen (gemessen am 29.11.2026, siehe Ausgabe; wer an ETAPPEN dreht, liest die Zahlen dort ab). Am 08.12.2026 über
+// acht Gegenproben mit verschobenem Zufall (npm run ruettel) nachgemessen und mit Abstand gesetzt: Die späten Etappen
+// lagen im Median zwischen 95 und 150 km – die meisten sind Etappe 4 mit Wunsch 96 km, also stand die alte Grenze von
+// 100 km mitten in der Streuung, und eine fremde Änderung am Zufall (PR #168) machte den Prüfstand rot.
 const GRENZEN = {
-  frueh: { km: 60, min: 12 }, // Median der Etappen 1–2: höchstens so lang
-  spaet: { km: 100, faktor: 1.8 }, // Median der Etappen 4–6: mindestens so lang und so viel länger als 1–2
-  kurz: [0.12, 0.45], // Anteil der Gebote ab Etappe 1 unter 45 km
-  weit: 0.06, // höchstens so viele über 400 km
-  zurueck: 0.12, // Anteil der Ankünfte im Umkreis eines früheren Ziels (nicht des letzten)
-  album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne
+  frueh: { km: 60, min: 13 }, // Median der Etappen 1–2: höchstens so lang (gemessen 40–44 km, 9,3–11,3 min)
+  spaet: { km: 80, faktor: 1.8 }, // Median der Etappen 4–6: mindestens so lang und so viel länger als 1–2 (95–150 km, 2,4- bis 3,7-fach)
+  kurz: [0.12, 0.45], // Anteil der Gebote ab Etappe 1 unter 45 km (28–33 %)
+  weit: 0.06, // höchstens so viele über 400 km (0,3–1,2 %)
+  zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
+  album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne (das 0,57- bis 0,73-fache)
 };
 
 let fails = 0;
