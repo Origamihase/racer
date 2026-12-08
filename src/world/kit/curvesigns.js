@@ -6,6 +6,7 @@
 // mit der Straße (src/curve.js), so stehen die Tafeln auch in der Kurve quer zur Fahrbahn. Wenige Instanzen-Netze
 // (Tafeln, Ränder, Pfosten) statt vieler Einzelteile: sechs Zeichenaufrufe für alle Schilder.
 import * as THREE from 'three';
+import { schriftTextur } from '../../schrift.js';
 import { W } from '../../curve.js';
 import { ROAD } from '../../textures.js';
 import { MEDIAN_X } from '../road.js';
@@ -178,7 +179,8 @@ function atlasTexture() {
   drawAdvice(ctx, 0, 256, 100);
   drawAdvice(ctx, 256, 256, 80);
   drawChevron(ctx, 0, 512);
-  const t = new THREE.CanvasTexture(c);
+  // Linksverkehr: nur die Zahlen der Scheiben drehen sich zurück, Kurvenzeichen und Winkel zeigen wie die Kurve
+  const t = schriftTextur(new THREE.CanvasTexture(c), [[0, 256, 256, 256], [256, 256, 256, 256]]);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;

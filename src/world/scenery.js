@@ -21,6 +21,7 @@ import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
 import { LAYER } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
+import { schriftTextur } from '../schrift.js';
 
 export const SEG = 100;
 // Äcker neben der Autobahn (XXL, wo die Karte Ackerland zeigt): Felder in Zellen längs der Strecke (Länge FC.len mit
@@ -1111,13 +1112,15 @@ export class Scenery {
   }
 
   // --- Bauteile --------------------------------------------------------
-  canvasTex(key, w, h, draw) {
+  /** Leinwand-Textur (zwischengespeichert); schrift: im Linksverkehr zurückgespiegelt (schrift.js), nicht bei Pfeilen. */
+  canvasTex(key, w, h, draw, schrift = true) {
     if (this.texCache.has(key)) return this.texCache.get(key);
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     draw(c.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(c);
+    if (schrift) schriftTextur(t);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
     this.texCache.set(key, t);
@@ -1468,7 +1471,7 @@ export class Scenery {
         ctx.strokeStyle = '#9a9a96';
         ctx.lineWidth = 4;
         ctx.strokeRect(0, 0, w, h);
-      });
+      }, false);
       this.mats.bake = W.std({ map: tex, roughness: 0.45, side: THREE.DoubleSide });
       this.mats.bakeFoot = W.std({ vertexColors: true, roughness: 0.85 });
       this.mats.bakeLamp = W.basic({ color: 0xffc21a });

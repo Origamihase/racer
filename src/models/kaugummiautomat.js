@@ -8,6 +8,7 @@
 // Kammern laufen von links nach rechts (von vorn gesehen) entlang +x. Teile, die sich bewegen (Drehgriff und Klappe je
 // Kammer), sind eigene Netze; alles andere ist je Material zu einem Netz verschmolzen (wenige Zeichenaufrufe).
 import * as THREE from 'three';
+import { schriftTextur } from '../schrift.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
@@ -237,7 +238,8 @@ function atlas() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('Kaugummi', rx + rw / 2, ry + rh / 2 + 3);
-  atlasTex = new THREE.CanvasTexture(c);
+  // Linksverkehr: die Schilder drehen sich an ihrem Platz zurück (schrift.js)
+  atlasTex = schriftTextur(new THREE.CanvasTexture(c), [...KINDS.map((k) => labelRect(k)), ATLAS.roof]);
   atlasTex.colorSpace = THREE.SRGBColorSpace;
   atlasTex.anisotropy = 8;
   return atlasTex;

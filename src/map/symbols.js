@@ -2,6 +2,7 @@
 // Autobahnschild, Fähre, Autozug und Flugzeug, Pfeile der Navi-Ansage, Herz für besuchte Orte. Gebraucht von der Navi-
 // Ansicht im Mittelbildschirm (navview.js), der großen Karte im Menü (src/ui/mapscreen.js), den Kacheln (mapview.js)
 // und der Navi-Zeile im HUD.
+import { SPIEGEL } from './linksverkehr.js';
 export const FONT = '"Helvetica Neue", Arial, sans-serif';
 const ADAM = { skin: '#d9a477', cap: '#141416', live: '#e0301e' };
 /** Farben der Überfahrten (Linie und Bildzeichen). */
@@ -32,7 +33,8 @@ export function fit(ctx, text, maxW) {
 export function drawTurnIcon(ctx, turn, cx, cy, s, color = '#ffffff') {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.scale(s / 100, s / 100);
+  // Linksverkehr: Ausfahrt und Einfädeln auf der anderen Seite (map/linksverkehr.js)
+  ctx.scale(SPIEGEL.on && (turn === 'exit' || turn === 'merge') ? -s / 100 : s / 100, s / 100);
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineCap = 'round';

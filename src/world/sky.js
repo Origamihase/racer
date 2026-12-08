@@ -1119,7 +1119,12 @@ export class Sky {
   turn(psi) {
     this.psi = psi;
     this.root.rotation.y = -psi;
-    this.sunDir.copy(this.sunDirMap).applyAxisAngle(UP, -psi);
+    // Linksverkehr (world/spiegel.js): Die Simulation ist dort seitenverkehrt, das Bild wird zurückgespiegelt – der
+    // Himmel nach der Karte (Hügel, Sonne) wird darum in der Simulation gespiegelt (psi kommt schon gespiegelt)
+    this.root.scale.x = this.mirror ? -1 : 1;
+    this.sunDir.copy(this.sunDirMap);
+    if (this.mirror) this.sunDir.x = -this.sunDir.x;
+    this.sunDir.applyAxisAngle(UP, -psi);
     this.envRotation.set(0, -psi, 0);
     this.scene.environmentRotation.copy(this.envRotation);
     this.shadowAxes();

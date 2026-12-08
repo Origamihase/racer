@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { FAR_LAYER } from '../farshadow.js';
 import { PAL } from './palette.js';
+import { schriftTextur, sammleFelder } from '../../schrift.js';
 
 export { PAL };
 
@@ -536,7 +537,9 @@ function atlasTexture() {
     drawers.get(key)(ctx, c.x, c.y, c.w, c.h);
     ctx.restore();
   }
-  atlasTex = new THREE.CanvasTexture(cv);
+  // im Linksverkehr dreht sich jedes Feld an seinem Platz zurück (schrift.js)
+  const felder = [...cells.values()].map((c) => [c.x - PAD, c.y - PAD, c.w + 2 * PAD, c.h + 2 * PAD]);
+  atlasTex = schriftTextur(new THREE.CanvasTexture(cv), felder);
   atlasTex.colorSpace = THREE.SRGBColorSpace;
   atlasTex.anisotropy = 8;
   return atlasTex;
@@ -745,8 +748,10 @@ export function textMaterial(core, key, w, h, draw, { side = THREE.FrontSide } =
     const cv = document.createElement('canvas');
     cv.width = w;
     cv.height = h;
-    draw(cv.getContext('2d'), w, h);
-    const t = new THREE.CanvasTexture(cv);
+    // Linksverkehr (schrift.js): meldet die Zeichnung Schriftfelder (Wegweiser mit Pfeilen), drehen nur die sich
+    // zurück, sonst die ganze Tafel
+    const felder = sammleFelder(() => draw(cv.getContext('2d'), w, h));
+    const t = schriftTextur(new THREE.CanvasTexture(cv), felder.length ? felder : null);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
     m = soften(core.F.lambert({ map: t, side, ...FRONT }));

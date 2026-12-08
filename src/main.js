@@ -6,6 +6,9 @@ import { FAR_LAYER } from './world/farshadow.js';
 import { reportError } from './ui/errorbox.js';
 import * as THREE from 'three';
 import { curveTable, curveAt, cloudSunAt } from './curve.js';
+import { SPIEGEL, installSpiegelRender, secLinks, ueberfahrtFade } from './world/spiegel.js';
+import { seiten } from './map/linksverkehr.js';
+import { schriftSpiegeln } from './schrift.js';
 import { Course, MapPlanner } from './game/course.js';
 import * as mapGraph from './map/graph.js';
 import * as mapShapes from './map/shapes.js';
@@ -154,6 +157,9 @@ photoCam.layers.enable(FANG_LAYER);
 
 const sky = new Sky(renderer, scene, { shadows: quality.shadows, shadowSize: quality.shadowSize });
 sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
+// Linksverkehr (world/spiegel.js): in GB, IE, MT und JP zeichnen alle Kameras der Welt seitenverkehrt, die weite
+// Schattenkarte der Landschaft nicht
+installSpiegelRender(renderer, scene, (cam) => cam === sky.far.camera);
 const road = new Road(scene, ROAD_OPTS);
 const scenery = new Scenery(scene);
 // die Welt der Reise (src/world/xxl): Autobahnen, Ausfahrten, Rampen, Landstraßen und Orte aus der echten Karte
@@ -293,6 +299,11 @@ audio.enabled = settings.sound;
 audio.volume = settings.volume;
 audio.effects = settings.effectsVolume;
 const speech = new Speech();
+{
+  // gesprochen wie gezeigt: im Linksverkehr mit getauschten Seiten (siehe uiFacade)
+  const say = speech.say.bind(speech);
+  speech.say = (text, ...rest) => say(seiten(text), ...rest);
+}
 speech.enabled = settings.speech;
 speech.volume = settings.speechVolume * settings.volume;
 const input = new Input();
@@ -365,23 +376,25 @@ const fx = {
     fxState.trunk = dur;
   },
 };
+// Linksverkehr (map/linksverkehr.js seiten): Was das Spiel an Seiten nennt (links/rechts), gilt in der seitenverkehrten
+// Simulation; im Bild stimmt es mit getauschten Seiten. Getauscht wird hier, wo die Texte das Spiel verlassen.
 const uiFacade = {
   reset: () => ui.reset(),
-  chat: (m) => ui.chat(m),
+  chat: (m) => ui.chat(m && typeof m.text === 'string' ? { ...m, text: seiten(m.text) } : m),
   // parts: eine Zeile in Teilen ([Text, Klasse]), etwa die Zeile der Runde mit Einnahmen grün und Reparatur rot
-  toast: (t, k, key, parts) => ui.toast(t, k, key, parts),
+  toast: (t, k, key, parts) => ui.toast(seiten(t), k, key, parts),
   dropKey: (key) => ui.dropKey(key),
   noticeBusy: () => ui.noticeBusy(),
   naviNews: () => ui.naviNews(),
-  nomi: (t, d) => ui.nomi(t, d),
-  naviDurchsage: (t, d) => ui.naviDurchsage(t, d),
-  studio: (t, d) => ui.studio(t, d),
+  nomi: (t, d) => ui.nomi(seiten(t), d),
+  naviDurchsage: (t, d) => ui.naviDurchsage(seiten(t), d),
+  studio: (t, d) => ui.studio(seiten(t), d),
   // „Keine Gebote mehr“ (studio.announce): groß wie die Navi-Durchsage
-  studioDurchsage: (t, d) => ui.studioDurchsage(t, d),
+  studioDurchsage: (t, d) => ui.studioDurchsage(seiten(t), d),
   money: (a, l) => ui.money(a, l),
-  durchsage: (l, t, d, b) => ui.durchsage(l, t, d, b),
-  megafon: (t, d, b, l) => ui.megafon(t, d, b, l),
-  adam: (t, d, n) => ui.adam(t, d, n),
+  durchsage: (l, t, d, b) => ui.durchsage(l, seiten(t), d, b),
+  megafon: (t, d, b, l) => ui.megafon(seiten(t), d, b, l),
+  adam: (t, d, n) => ui.adam(seiten(t), d, n),
   rahmen: (r, b) => ui.rahmen(r, b),
   funkloch: (on) => ui.funkloch(on),
   damage: () => ui.damage(),
@@ -437,6 +450,42 @@ game.onKaugummi = () => storeSave(save);
 // Krümmung (1/m, links positiv) und Steigung unter dem Wagen für die Lenkung: course.fill() misst sie am Ende jedes
 // Bildes, also genau dort, wo das nächste beginnt; beim Fahren gehen sie mit den Eingaben (ctl) an game.update
 const courseEnv = { kappa: 0, grade: 0 };
+// Linksverkehr (world/spiegel.js): Gilt er im Abschnitt des Wagens, wird die Welt gespiegelt gezeichnet; der eigene
+// Wagen und der Himmel spiegeln sich dabei zurück. spiegelFade: Abblende am Übergang zwischen den Terminals einer
+// Überfahrt, die die Seite wechselt (0 … 1)
+let spiegelFade = 0;
+const spiegelSteer = [];
+/** Lenktasten mit Zeitstempel ([t, Richtung]) seitenverkehrt (ohne neue Felder je Bild). */
+function spiegelLog(log) {
+  spiegelSteer.length = log.length;
+  for (let i = 0; i < log.length; i++) {
+    const e = spiegelSteer[i] || (spiegelSteer[i] = [0, 0]);
+    e[0] = log[i][0];
+    e[1] = -log[i][1];
+  }
+  return spiegelSteer;
+}
+function setSpiegel(on) {
+  SPIEGEL.on = on;
+  tesla.root.scale.x = on ? -1 : 1;
+  sky.mirror = on;
+  schriftSpiegeln(on);
+}
+function spiegelTick() {
+  const tr = xxl.trip;
+  if (!tr || !tr.section) return;
+  // Prüfstand: __MA.spiegel = false zeigt auch im Linksverkehr die Welt der Simulation (ungespiegelt)
+  const on = secLinks(tr.section) && !(DEBUG && window.__MA && window.__MA.spiegel === false);
+  if (on !== SPIEGEL.on) setSpiegel(on);
+  spiegelFade = 0;
+  const L = tr.cur.sections;
+  for (let i = 0; i + 1 < L.length; i++) {
+    const a = L[i];
+    if (a.kind !== 'term' || a.arrival || a.s1 < tr.s - 200 || a.s1 > tr.s + 200) continue;
+    const b = L[i + 1];
+    if (b.kind === 'term' && b.arrival && secLinks(a) !== secLinks(b)) spiegelFade = Math.max(spiegelFade, ueberfahrtFade(a.s1 - tr.s));
+  }
+}
 
 // --- Mini Adams Mimik (main/mimik.js) ---------------------------------------------------------------
 // beide Figuren: die im Auto (Drohne, Titel, Abspann) und die in der Facecam
@@ -1061,11 +1110,13 @@ function step(dt, { render = true } = {}) {
       }
       ctl = {
         // Lenktasten mit Zeitstempel (steerLog) und Tastenstand am Bildende, Stick/Touch-Zug, Wisch-Spurwechsel
-        steer: input.steer,
-        steerKey: input.steerKey,
-        steerLog: input.steerLog,
-        analog: input.analog,
-        lane: input.lane,
+        // (Linksverkehr: Die Simulation ist seitenverkehrt, Lenken nach rechts fährt dort nach links – auf dem Bild,
+        // das wieder gespiegelt ist, also nach rechts; world/spiegel.js)
+        steer: SPIEGEL.on ? -input.steer : input.steer,
+        steerKey: SPIEGEL.on ? -input.steerKey : input.steerKey,
+        steerLog: SPIEGEL.on ? spiegelLog(input.steerLog) : input.steerLog,
+        analog: SPIEGEL.on ? -input.analog : input.analog,
+        lane: SPIEGEL.on ? -input.lane : input.lane,
         throttle: input.throttle,
         brake: input.brake,
         // Pedale von Tasten, Knöpfen oder Touch bauen sich beim Halten auf (Player PEDAL), Trigger wirken direkt
@@ -1207,7 +1258,8 @@ function step(dt, { render = true } = {}) {
       sky.turn(0);
     } else {
       if (courseTick) courseTick(s, dt);
-      const st = course.fill(courseTrip, s, curveTable, dt);
+      spiegelTick();
+      const st = course.fill(courseTrip, s, curveTable, dt, SPIEGEL.on);
       courseEnv.kappa = st.kappa;
       courseEnv.grade = st.grade;
       // Prüfstand: Blickrichtung des Horizonts festhalten (__MA.horizonAt)
@@ -1231,19 +1283,21 @@ function step(dt, { render = true } = {}) {
     scenery.update(s, dt);
     sky.setOvercast(cloud * 0.95);
     rain.update(dt, simT, { speed: p.speed, s, camX: camera.position.x, intensity: w });
-    tesla.update(dt, stopRun.on ? stopRun.v : p.v, p.wheel, simT); // rückwärts drehen die Räder rückwärts
+    // Lenkrad, Hände und Vorderräder zeigen die Lenkung des Bilds (Linksverkehr: die Simulation lenkt seitenverkehrt)
+    const wheelV = SPIEGEL.on ? -p.wheel : p.wheel;
+    tesla.update(dt, stopRun.on ? stopRun.v : p.v, wheelV, simT); // rückwärts drehen die Räder rückwärts
     teslaDamage.update(dt, simT, p.damage, p.speed);
     cabinDamage.update(dt, simT, p.damage, p.speed, cockpitOn);
     // (am Supercharger, im Titel und in der Startszene, steht der Wagen beim Laden in P: ohne Bremslicht; beim Ladestopp
     // leuchtet es, solange er in R wartet und wenn er vor der Bucht anhält)
     tesla.setBrake(stopRun.on ? stopRun.brake : state !== 'charge' && !(state === 'title' && chargeRun.parked) && (p.braking > 0.1 || p.speed < 1));
     tesla.setReverse(p.gear === 'R' || stopRun.rev);
-    const adamOpts = adamFrame(dt, { steer: p.wheel, wave: adamWave, look: adamLook, megafon: adamMegafon });
+    const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon });
     tesla.adam.animate(simT, adamOpts);
     facecam.adam.animate(simT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
     const sunHere = cloudSunAt(p.x, 0);
-    facecam.update({ t: simT, dt, steer: p.wheel, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
+    facecam.update({ t: simT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
     sky.cloudShade = showcase ? 0 : 1;
@@ -1284,7 +1338,7 @@ function step(dt, { render = true } = {}) {
       ui.setTurn(turnIns);
     }
     cockpit.update({
-      dt, t: simT, steer: p.wheel, latAcc: p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
+      dt, t: simT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
       sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
       screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || stopRun.rev), visible: cockpitOn,
     });
@@ -1311,6 +1365,8 @@ function step(dt, { render = true } = {}) {
   U.uGlitch.value = fxState.glitch > 0 ? 0.6 + 0.4 * Math.sin(simT * 40) : 0;
   U.uGreen.value = fxState.green > 0 ? (Math.sin(simT * 26) > 0.2 ? 1 : 0.15) : 0;
   U.uFade.value = state === 'charge' || stopRun.on || stopRun.fadeT > 0 || tvRun.on || kgRun.on ? clamp(fxState.fade, 0, 1) : 0;
+  // Überfahrt in ein Land mit der anderen Fahrseite: kurz schwarz, in der Dunkelheit kippt die Welt (spiegelTick)
+  U.uFade.value = Math.max(U.uFade.value, spiegelFade);
   U.uSat.value = 1.08 - cloud * 0.25;
 
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);

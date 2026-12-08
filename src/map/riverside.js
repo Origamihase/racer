@@ -16,6 +16,7 @@
 // Abstand halten die Enden vom Anfang und Ende des Abschnitts (Knotenpunkte, Ortstafeln, Szenenwechsel) und von den
 // Ruhezonen der Brücken.
 import { edges, deEdge } from './graph.js';
+import { secLinks } from './linksverkehr.js';
 import { edgeLine, kmPerUnit } from './mapview.js';
 import { waterData } from './water.js';
 import { BRIDGE, sectionWater } from './crossings.js';
@@ -225,12 +226,14 @@ export function sectionShores(sec) {
   const L = sec.len;
   const k = L / sh.len;
   const rev = sec.de & 1;
+  // Linksverkehr (linksverkehr.js): in der seitenverkehrten Welt der Simulation liegt das Ufer auf der anderen Seite
+  const M = secLinks(sec) ? -1 : 1;
   // Ruhezonen der Brücken auf diesem Abschnitt
   const zones = sectionWater(sec).map((w) => [w.s - w.zone - SHORE.clear, w.s + w.zone + SHORE.clear]);
   for (const q of sh.list) {
     const a0 = rev ? sh.len - q.a1 : q.a0;
     const a1 = rev ? sh.len - q.a0 : q.a1;
-    const side = rev ? -q.side : q.side;
+    const side = (rev ? -q.side : q.side) * M;
     const half = shoreHalf(q.cls);
     const bank = BRIDGE.bank;
     // der Bogen am Ende braucht die Breite des Flusses samt Ufern

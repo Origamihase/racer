@@ -10,6 +10,7 @@ import { stillShot, STILL } from '../world/xxl/brunnentv.js';
 import { storePicture, PIC_MAX } from '../save.js';
 import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { m } from '../scenes/context.js';
+import { SPIEGEL } from '../world/spiegel.js';
 
 // Bildeffekte über dem fertigen Bild aus Welt und Cockpit (sonst wirkt das Cockpit wie aufgeklebt):
 // Vignette, Blitz und Überblendung per Mischung; Frosch-Grünstich und Funkloch-Bildstörung brauchen
@@ -142,6 +143,29 @@ function renderWorld(cam, { cockpitOn, drops }) {
   renderer.render(m.compScene, m.compCam);
 }
 
+const kopf = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), qc: new THREE.Quaternion(), rel: new THREE.Matrix4(), inv: new THREE.Matrix4(), rp: new THREE.Vector3(), rq: new THREE.Quaternion(), sc: new THREE.Vector3() };
+/**
+ * Kamera im Cockpit bei Linksverkehr: merkt die Lage (kopf.pos, kopf.q) und setzt die Kamera der Welt auf die
+ * gespiegelte Lage im Wagen (x im Wagen umgekehrt, Drehung gleich); kopf.qc ist die Drehung für die Kamera des
+ * Cockpits (Drehung im Wagen gespiegelt: x, −y, −z, w).
+ */
+function spiegelKopf(camera) {
+  camera.updateMatrixWorld();
+  kopf.pos.copy(camera.position);
+  kopf.q.copy(camera.quaternion);
+  kopf.rel.copy(kopf.inv.copy(carMatrix).invert()).multiply(camera.matrixWorld);
+  kopf.rel.decompose(kopf.rp, kopf.rq, kopf.sc);
+  // Cockpit: gleiche Stelle, gespiegelte Drehung im Wagen
+  const q = kopf.rq;
+  const carQ = tmpQ.setFromRotationMatrix(carMatrix);
+  kopf.qc.set(q.x, -q.y, -q.z, q.w).premultiply(carQ);
+  // Welt: gespiegelte Stelle, gleiche Drehung
+  kopf.rp.x = -kopf.rp.x;
+  camera.position.copy(kopf.rp.applyMatrix4(carMatrix));
+  camera.updateMatrixWorld();
+}
+const tmpQ = new THREE.Quaternion();
+
 export function renderFrame(cockpitOn) {
   const { renderer, scene, tesla, cockpit, camera, facecam, simT } = m;
   frameNo++;
@@ -170,11 +194,21 @@ export function renderFrame(cockpitOn) {
     takePhoto(photoRequest);
     photoRequest = null;
   }
+  // Linksverkehr (world/spiegel.js): Die Welt wird gespiegelt gezeichnet, das Cockpit nicht. Damit das Auge auf dem
+  // Fahrersitz links bleibt und Kopf und Innenraum zur echten Kurve drehen, sitzt die Kamera der Welt in der
+  // Simulation rechts (gespiegelte Lage im Wagen) und die des Cockpits schaut gespiegelt (Drehung im Wagen)
+  const mirrored = cockpitOn && SPIEGEL.on;
+  if (mirrored) spiegelKopf(camera);
   renderWorld(camera, { cockpitOn, drops: cockpitOn });
+  if (mirrored) {
+    camera.position.copy(kopf.pos);
+    camera.quaternion.copy(kopf.q);
+    camera.updateMatrixWorld();
+  }
   if (cockpitOn) {
     const cockpitCam = m.cockpitCam;
     cockpitCam.position.copy(camera.position);
-    cockpitCam.quaternion.copy(camera.quaternion);
+    cockpitCam.quaternion.copy(mirrored ? kopf.qc : camera.quaternion);
     cockpitCam.fov = camera.fov;
     cockpitCam.aspect = camera.aspect;
     cockpitCam.updateProjectionMatrix();

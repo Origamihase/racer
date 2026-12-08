@@ -1100,7 +1100,7 @@ export class Course {
    * des Wegs, den er fährt (vor einer Gabelung der Zweig, den das Navi nimmt). trip = null: Endlos-Kurs oder
    * Kurvenprobe (mode). Ändert sich der Weg im Blickfeld, blendet die Tabelle in gut einer Sekunde über.
    */
-  fill(trip, sPlayer, table, dt = 1 / 60) {
+  fill(trip, sPlayer, table, dt = 1 / 60, mirror = false) {
     if (table && (table.n !== T_N || table.d0 !== T_D0 || table.ds !== T_DS)) throw new Error('course.fill: Tabelle passt nicht zu curve.js');
     const s = sPlayer;
     const jump = !(Math.abs(s - this.lastS) < 200) || trip !== this.lastTrip;
@@ -1140,7 +1140,11 @@ export class Course {
     const th0 = o.th;
     const y0 = o.y;
     const st = this.state;
-    st.kappa = o.k;
+    // Linksverkehr (mirror, world/spiegel.js): Die Simulation fährt dort eine seitenverkehrte Welt, Krümmung und Kurs
+    // der Tabelle (und des Spielers) also mit umgekehrtem Vorzeichen; die Lage auf der Karte (mapX, mapZ) bleibt echt
+    const M = mirror ? -1 : 1;
+    this.mirror = M;
+    st.kappa = M * o.k;
     st.grade = o.g;
     st.xref = o.xr;
     if (!jump) {
@@ -1149,7 +1153,7 @@ export class Course {
       st.mapZ -= Math.cos(th0) * ds;
     }
     st.s = s;
-    st.psi = th0;
+    st.psi = M * th0;
     st.y = y0;
     const w = sstep(this.blend);
     let oth0 = 0;
@@ -1191,8 +1195,8 @@ export class Course {
         y = q.y - oy0 + (y - (q.y - oy0)) * w;
         g = q.g + (g - q.g) * w;
       }
-      K[j] = k;
-      TH[j] = th;
+      K[j] = M * k;
+      TH[j] = M * th;
       Y[j] = y;
       GR[j] = g;
       XR[j] = o.xr;
@@ -1251,16 +1255,22 @@ export class Course {
     const pv = this.pv;
     const m = Math.min(pv.x.length, Math.floor(dMax / step) + 1);
     pv.n = m;
+    // Linksverkehr: die Linie ist echt, die Lagen der Simulation daneben (closeScene, X rechts) liegen in echt links
+    pv.mirror = this.mirror === -1;
     if (this.nSegs && sPlayer === this.lastS) {
       const h = this.hq;
+      // (Linksverkehr: Die Tabelle ist seitenverkehrt wie die Simulation; das Navi zeigt die echte Straße)
+      const M = this.mirror || 1;
       for (let i = 0; i < m; i++) {
         this.tableAt(i * step, h);
-        pv.x[i] = h.x + lat * Math.cos(h.th) - lat;
+        pv.x[i] = M * (h.x + lat * Math.cos(h.th) - lat);
         pv.z[i] = lat * Math.sin(h.th) - h.z;
       }
-      pv.psi = this.state.psi;
+      pv.psi = M * this.state.psi;
       return pv;
     }
+    // (aus den Profilen: Sie sind echt; die Linie lat der seitenverkehrten Simulation liegt in echt bei −lat)
+    if (this.mirror === -1) lat = -lat;
     const segs = this.pvSegs;
     const n = this.collect(trip, sPlayer, segs);
     const o = this.o2;

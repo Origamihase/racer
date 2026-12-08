@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
 import { bench, tub, ballTree, puffs, spruce, lantern, blossom, flowerBed, bike } from './parts.js';
 import { PAVES } from './steckbrief.js';
+import { schriftFeld } from '../../schrift.js';
 
 const TAU = Math.PI * 2;
 const IRON = PAL.darkMetal;
@@ -158,7 +159,12 @@ function drawDirSign(ctx, W, H, { lines, dir, blue }) {
   const x1 = dir === 'left' ? W - H * 0.14 : W - H * 0.1 - aw;
   const n = lines.length;
   const lh = (H * 0.78) / n;
-  lines.forEach((t, i) => fitText(ctx, t, (x0 + x1) / 2, H * 0.11 + lh * (i + 0.5), x1 - x0, lh * 0.95, fg));
+  lines.forEach((t, i) => {
+    const cy = H * 0.11 + lh * (i + 0.5);
+    fitText(ctx, t, (x0 + x1) / 2, cy, x1 - x0, lh * 0.95, fg);
+    // Linksverkehr: nur die Zeilen drehen sich zurück, der Pfeil zeigt im Bild wie die gespiegelte Straße (schrift.js)
+    schriftFeld(ctx, x0, cy - lh / 2, x1 - x0, lh);
+  });
 }
 
 /** Stoffbanner: helles Tuch, Rand in Farbe, Schrift in Dunkel, Herzen an den Enden. */
