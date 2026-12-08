@@ -132,7 +132,6 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
     // Öffnet der Knopf ein anderes Menü (am 08.12.2026 am Handy hochkant die Karte: Der Klick, den der Browser nach dem
     // Antippen nachschickt, traf „Karte“ im eben geöffneten Pausenmenü), ist das ein Fehler, kein Grund zu wiederholen.
     let versuche = 0;
-    if (handy) console.log(`  (ZZ vor der Pause) ${JSON.stringify(await lage())}`);
     for (let i = 0; i < 30 && !(await wo()).paused; i++) {
       versuche++;
       if (handy) await page.tap('.t-pause').catch(() => {});
@@ -145,8 +144,9 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
     pruefe((await wo()).paused, `${handy ? '⏸' : 'Esc'} öffnet die Pause nicht (${JSON.stringify(await wo())})`);
     if (handy) await page.tap('.screen-pause [data-action="resume"]');
     else await page.click('.screen-pause [data-action="resume"]');
-    await page.waitForFunction(() => __MA.menus.current !== 'pause' && __MA.state === 'drive', null, { timeout: 30_000, polling: 250 });
-    if (handy) console.log(`  (ZZ nach Weiter) ${JSON.stringify(await lage())}`);
+    // (die Touch-Knöpfe kommen mit dem nächsten Bild zurück, body.playing; WebKit zeichnet hier in Software, ein Bild
+    // braucht bis zu einer halben Sekunde)
+    await page.waitForFunction(() => __MA.menus.current !== 'pause' && __MA.state === 'drive' && document.body.classList.contains('playing'), null, { timeout: 30_000, polling: 250 });
     ok(`Pause (${handy ? '⏸ angetippt' : 'Esc'}, ${versuche}. Versuch) und Weiter`);
 
     if (handy) {

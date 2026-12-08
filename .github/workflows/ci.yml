@@ -185,7 +185,8 @@ jobs:
   safari:
     name: Safari-Probe
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # braucht rund 4 Minuten; ohne Cache lädt apt für WebKit bis zu 9 Minuten Pakete
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
 
