@@ -448,7 +448,19 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     [/Wann sind wir da|bald da|noch an\?|kommt bestimmt ein Brunnen/, 'ziel'],
   ];
   // geprüft und für wahr befunden, obwohl ein Wort passt: Fragen und Witze, die nichts über den Moment behaupten
-  const FREE = new Set(['Ist das Bild wirklich Full HD?', 'Die Stimmung im Chat steigt. Es regnet Herzen.', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅']);
+  const FREE = new Set([
+    'Ist das Bild wirklich Full HD?', 'Die Stimmung im Chat steigt. Es regnet Herzen.', '[kassandra] Fräulein Kassandra, bitte langsamer lesen 😅',
+    // (data-chat.js: Adam zitiert, oder etwas von früher – über den Moment sagen sie nichts)
+    '„Komisch, dass sie das Argument mit Full HD nicht gelten lässt.“ 😅',
+    'Adam isst „extrem langsam“ – darum gibt\'s keine XXL-Essenschallenges 🍽️',
+    'Adams Passanten-Begrüßung 2017: „Hallo. Ich streame in Full HD.“ Kam nicht so an 😅',
+    'Woher man Adam kennt? „Ich bin der Notar, der nie im Bild ist.“ 😂',
+    '[lange] „So langsam komme ich an meine Grenzen, aber für euch ziehe ich weiter durch“ 💪',
+    '[steht ort] „Hier wird nicht grün …“ Und der Chat verliert langsam die Geduld 🚦',
+    'Schneller! Adam guckt eh alles in 1,5-fach, „normale Menschen reden viel zu langsam“ ⏩',
+    'Mehr Tempo! Adam lief 2017 im Regen 100 m in rund 13,79 s, das geht doch 🏃',
+    '[land] Nur Landstraße? Adam behauptete mal: „Es gibt gar keine Autobahn ins Saarland“ 😂',
+  ]);
   const general = { ambient: CHAT.ambient, cheerful: CHAT.cheerful, restless: CHAT.restless, flott: CHAT.flott, schneller: CHAT.schneller, meme: CHAT.meme, levels: STUDIO.levels.flat(), short: STUDIO.short.flat() };
   const tags = (l) => (l.startsWith('[') ? l.slice(1, l.indexOf(']')).split(' ') : []);
   let audited = 0;
