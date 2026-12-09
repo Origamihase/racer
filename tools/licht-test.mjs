@@ -73,6 +73,17 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   ok(mx < 1.25, `kein Farbkanal in der Sonne über dem 1,25-Fachen von früher (${mx.toFixed(2)}): helle Flächen brennen nicht aus`);
 }
 
+// 2a. Bodenlicht bei schönem Wetter (Stylized 3D, Paket P5): so hell wie das frühere olivgrüne (±2 %), aber warm
+// (Rot zu Grün mindestens ein Siebtel höher). Das frühere Licht und der Regen behalten ihr Bodenlicht (Punkt 1).
+{
+  const neu = LIGHT.fair.ground;
+  const alt = linear(0xc3cf9c);
+  const k = Y(neu) / Y(alt);
+  ok(Math.abs(k - 1) < 0.02, `Bodenlicht bei Sonne: ${pct(k)} der früheren Helligkeit (erlaubt ±2 %)`);
+  const warm = (c) => c[0] / c[1];
+  ok(warm(neu) > warm(alt) * 1.15, `Bodenlicht bei Sonne warm statt olivgrün (Rot zu Grün ${warm(neu).toFixed(2)}, früher ${warm(alt).toFixed(2)})`);
+}
+
 // 3. Regen wie früher: ab FAIR_END Wert für Wert das frühere Gesetz
 {
   ok(FAIR_END > 0.3 && FAIR_END <= 0.55, `FAIR_END ${FAIR_END}: unter der Bewölkung eines Schauers (ab 0,57)`);

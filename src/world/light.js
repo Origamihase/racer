@@ -11,9 +11,14 @@ export const linear = (hex) => [lin(((hex >> 16) & 255) / 255), lin(((hex >> 8) 
 // zusammen so viel Licht an wie mit dem früheren Licht (SOFT: Sonne 3,05 und Himmel 2,05, dort war der Schatten
 // halb so hell wie die Sonne). Jetzt ist er ein Viertel so hell und bläulich: Schatten und Schattenseiten werden
 // deutlich, ohne dass das Bild dunkler wird.
+// Licht von unten (Boden der Hemisphäre): Das frühere Licht und der Regen behalten das olivgrüne #c3cf9c (OKLab L 0,83,
+// C 0,069, Farbton 119°). Bei schönem Wetter wirft der besonnte Boden aus Wiese und Pflaster warmes Licht zurück
+// (Stylized 3D, Paket P5): Farbton 100° bei derselben Helligkeit und Buntheit. So bekommen Schattenseiten, Unterseiten
+// und Kronen warmes statt olivgrünes Streulicht, ohne heller oder dunkler zu werden; die Schatten bleiben, wie sie sind.
 const GROUND = linear(0xc3cf9c);
+const GROUND_FAIR = linear(0xd3cb97);
 export const LIGHT = {
-  fair: { sun: 4.88, sunColor: linear(0xffe9c4), hemi: 1.435, sky: linear(0xa8c4ff), ground: GROUND },
+  fair: { sun: 4.88, sunColor: linear(0xffe9c4), hemi: 1.435, sky: linear(0xa8c4ff), ground: GROUND_FAIR },
   // das frühere, weiche Schönwetterlicht: Von ihm aus blendet das Wetter wie eh und je zum Regen
   soft: { sun: 3.05, sunColor: linear(0xfff0d9), hemi: 2.05, sky: [0.69, 0.79, 1.0], ground: GROUND },
   rain: { sun: 0.36, sunColor: linear(0xfff0d9), hemi: 1.6, sky: [0.6, 0.66, 0.74], ground: GROUND },
