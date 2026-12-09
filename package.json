@@ -11,6 +11,7 @@
     "welt": "node tools/welt-probe.mjs",
     "fangboden": "node tools/fangboden-probe.mjs",
     "bilderbogen": "node tools/bilderbogen.mjs",
+    "farbinventur": "node tools/farbinventur.mjs",
     "map": "node tools/map/export.mjs",
     "test": "node tools/pruefstaende.mjs",
     "lint": "eslint .",

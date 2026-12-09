@@ -202,8 +202,11 @@ export function alsPng(b) {
   return PNG.sync.write(png);
 }
 
+/** Breite des Stegs zwischen Bildern nebeneinander (der Bilderbogen teilt die Bilder der Welt-Probe daran auf). */
+export const STEG = 4;
+
 /** Bilder nebeneinander (gleiche Höhe vorausgesetzt), mit einem schmalen Steg dazwischen. */
-export function nebeneinander(bilder, steg = 4) {
+export function nebeneinander(bilder, steg = STEG) {
   const h = Math.max(...bilder.map((b) => b.h));
   const w = bilder.reduce((a, b) => a + b.w, 0) + steg * (bilder.length - 1);
   const data = Buffer.alloc(w * h * 4, 255);

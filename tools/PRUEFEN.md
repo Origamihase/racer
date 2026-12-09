@@ -35,6 +35,7 @@ Hinweis („Reihenfolge der Prüfstände“).
 | --- | --- | --- |
 | Gerade Bauteile in der gebogenen Welt | Brücken über Flüsse standen in der Kurve neben ihrer Straße; Wasser ragte aus der Böschung | Welt-Probe, „Stützpunkte“ (`tools/lib/stuetzpunkte.mjs`): misst an jedem Halt für jede Kante jedes gebogenen Netzes, wie weit sie nach dem Biegen neben ihrer Kurve liegt. Am Stand vor der Glitch-Suche schlägt sie an beiden Kurvenbrücken der Rundfahrt an. |
 | Etwas sieht anders aus als vorher, ohne dass es jemand wollte | Bankette mit fremdem Grünton an Rampen, Dunst nach hinten, Schattenstreifen auf Wänden, Bänke im Blumenkübel, Haus im Damm der Überführung | Bilderbogen: zeigt jeden Halt der Rundfahrt, der anders aussieht als auf `main` (vier Ansichten: Cockpit mit Rückspiegel, Drohne, Blick zurück, von oben). Er urteilt nicht, er zeigt, wo jemand hinsehen muss. |
+| Der Stil driftet: zu hell, zugelaufenes Schwarz, zu satt, Kunstrasen-Grün | Analyse „Stylized 3D“, Phase 1 (09.12.2026): Außenansichten im Median bei L 0,73 bis 0,79, im Regen fast ein Fünftel des Cockpits schwarz, das Wiesengrün des Bodens (C 0,156) bedeckt bis zu 69 % des Bilds | Bilderbogen, Stil-Kennzahlen (`tools/lib/stilmass.mjs`): Helligkeit, fast Schwarz, sehr Sattes, Wiesengrün und Körnung je Ansicht, `main` gegen den Pull Request, dazu der Regenhalt der Rundfahrt. Sie urteilen nicht; die Ziele stehen im Styleguide und in `ZIEL`. Farbinventur (`npm run farbinventur`): Farbwerte im Quelltext, wie viele aus der Palette. |
 | Die Welt wird je Bild teurer | Audit 1: Welt bis zu dreimal je Bild gezeichnet; Audit 2: Wahrzeichen, Verkehr | Welt-Probe, „Last“: Dreiecke und Zeichenaufrufe je Bild mit festen Grenzen (`GRENZEN` in `tools/welt-probe.mjs`). Die Zahlen hängen nicht vom Rechner ab. |
 | Etwas bleibt je Ort oder Abschnitt liegen | Audit 2: Geometrie der Fangruppe nie entsorgt, Baustein-Cache wächst; Audit 3: Shader erst unterwegs übersetzt | Welt-Probe, „Bestand“: Geometrien, Texturen und neue Shader-Programme über sieben Orte und 70 km. Ohne Grafik: Dauerlauf (Listen, Maps und Sets im Zustand des Spiels wachsen nicht ohne Ende). |
 | Einblendung in der Bildmitte oder über einem anderen Teil | Regel des Eigentümers vom 19.11., am 09.12. bekräftigt („Während der Fahrt soll nichts in die Bildschirmmitte.“); Audit 2: Verkehr taucht mitten im Bild auf | Welt-Probe, „Freie Sicht“: `tools/sicht-check.js` löst jede Einblendung aus und misst ihren Kasten, im Cockpit und in der Drohnensicht, in sechs Fenstergrößen von 1920 × 1080 bis 667 × 375 (`GROESSEN`), in einer schmalen und einer breiten Schrift (Liberation Sans, DejaVu Sans), damit das Ergebnis nicht von den Schriften des Rechners abhängt. Ausnahmen nur mit Namen: die gekauften Abdeckungen und die Bauchbinde von BrunnenTV, das im Stand läuft. Die Liste „bekannter Abweichungen“ ist seit dem 09.12. weg; die vier Fenstergrößen dazu fanden noch mehr (oberer Streifen, lange Untertitel, Info-Feld, Funkloch-Text). |
@@ -114,3 +115,16 @@ In der Zusammenfassung des CI-Laufs steht eine Tabelle der Halte, die anders aus
 „bilderbogen“ liegt je Halt ein Streifen: oben `main`, in der Mitte der neue Stand, unten der Unterschied in Magenta.
 Lokal: `npm run welt -- --bilder a` auf dem einen Stand, `--bilder b` auf dem anderen, dann
 `npm run bilderbogen -- a b bogen`.
+
+Unter der Tabelle stehen die Stil-Kennzahlen (seit dem 09.12.2026, Paket P0 des Umbaus zu „Stylized 3D“): je Ansicht
+über alle Halte, die beide Läufe haben, der Wert von `main` und, wenn er sich ändert, der neue dahinter. Gemessen wird
+im Farbraum OKLab mit denselben Formeln wie in der Analyse der Phase 1 (Helligkeit L von 0 bis 1, Buntheit C): Median
+und 95. Perzentil der Helligkeit, fast schwarz (L unter 0,25), sehr satt (C über 0,15), mittlere Buntheit, Wiesengrün
+(Farbton 110 bis 160° bei C über 0,06) mit Buntheit und Farbton, Körnung (mittlerer Laplace der Helligkeit × 100). Der
+Regenhalt am Ende der Rundfahrt (`regen-1`) steht für sich. Aufgeklappt: dieselben Zahlen je Halt; im Artefakt als
+`bogen/kennzahlen.json`. Die Zahlen hängen nicht vom Rechner ab (feste Rundfahrt, Software-Grafik), wohl aber von der
+Bildgröße: Die Halte sind 640 × 360 Pixel je Ansicht, die Bilder der Phase 1 waren 1600 × 900.
+
+`npm run farbinventur` zählt die Farbwerte im Quelltext von Welt, Modellen und Cockpit (0xRRGGBB und '#rrggbb'): wie
+viele fast schwarz, fast weiß oder sehr satt sind, wie viele genau einen Wert der Palette (`src/world/kit/palette.js`)
+treffen, und in welchen Dateien sich die Ausreißer sammeln.
