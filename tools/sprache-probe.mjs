@@ -1,0 +1,158 @@
+// Messwerkzeug: Wer unterbricht wen in der Sprachausgabe, und wie lange wartet wer? Hängt die echte Warteschlange
+// (speech.js) in simulierte Streams (stream-sim, mit Live-Memes, Akku und Mini Adams Megafon) – mit einer Spieluhr statt
+// Date.now/setTimeout – und zählt je Sprecherart: gesprochen, mitten im Satz abgebrochen (von wem), verfallen,
+// abgewiesen, Wartezeit. Gebaut für die Prüfung vom 09.12.2026 (Besitzer: „Prüfe bitte, ob eine Sprachdurchsage eine
+// andere Sprachdurchsage unterbricht …“); der Prüfstand sprache-test.mjs nutzt messen().
+//   node tools/sprache-probe.mjs [Minuten je Stream, Standard 20]
+import { fileURLToPath } from 'node:url';
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { Speech } from '../src/speech.js';
+
+/** Die Art eines Satzes nach Stimme und Optionen (wie ihn das Spiel einreiht). */
+export function art(voice, o) {
+  if (o.episode) return 'BrunnenTV-Folge';
+  if (o.ds) return 'Sprachdurchsage (gekauft)';
+  if (voice === 'board') return o.stale === Infinity ? 'Navi-Durchsage' : o.priority && o.stale <= 5 ? 'OMI (Ausfahrt, Blitzer)' : o.priority ? 'OMI (wichtig)' : 'OMI (Geplauder)';
+  if (/^sprachstudio/.test(voice)) return o.priority ? 'Sprachstudio (Durchsage/Radio)' : o.stale ? 'Sprachstudio (Tipp)' : 'Sprachstudio';
+  if (voice === 'adam') return o.keep || (o.priority && o.stale <= 5) ? 'Megafon (Taste H)' : 'Mini Adam / Megafon-Wunsch';
+  return 'sonst: ' + voice;
+}
+
+export const LAEUFE = [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13], ['mittel', 21], ['zuegig', 22]];
+
+/**
+ * Misst die Streams laeufe ([Fahrer, Saat]) zu je min Minuten. Ergebnis: { sum: Map(Art → { n, ok, cut, drop, rej,
+ * wait[] }), cuts: Map('Art ← von wem' → Anzahl), saetze: [{ k, text, t0, started, wait, stale, cutBy, dropped }] }.
+ */
+export function messen({ min = 20, laeufe = LAEUFE } = {}) {
+  // --- Spieluhr: Date.now und setTimeout laufen mit der Spielzeit ---------------------------------------------------
+  const saved = { now: Date.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let now = 1e12;
+  let timers = [];
+  let tid = 0;
+  Date.now = () => now;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: now + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((t) => t.id !== id));
+  const advance = (ms) => {
+    const end = now + ms;
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      const t = timers[0];
+      if (!t || t.at > end) break;
+      timers.shift();
+      now = Math.max(now, t.at);
+      t.fn();
+    }
+    now = end;
+  };
+  const sum = new Map();
+  const cuts = new Map();
+  const saetze = [];
+  const row = (k) => sum.get(k) || (sum.set(k, { n: 0, ok: 0, cut: 0, drop: 0, rej: 0, wait: [] }), sum.get(k));
+  try {
+    for (const [drv, seed] of laeufe) {
+      timers = [];
+      const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true, live: true, charge: true });
+      const { game } = sim;
+      // (die Untertitel des Simulators sind Zahlen; die echte UI gibt ein Objekt, dessen t onDrop auf 0 setzt)
+      for (const m of ['nomi', 'naviDurchsage', 'studio', 'studioDurchsage', 'megafon', 'durchsage', 'adam']) {
+        const f = game.ui[m];
+        game.ui[m] = (...a) => (f(...a), { t: 1 });
+      }
+      const sp = new Speech();
+      game.speech = sp;
+      // wer gerade spricht oder abbricht (für „von wem“)
+      let wer = null;
+      const mit = (obj, m, name) => {
+        const f = obj[m].bind(obj);
+        obj[m] = (...a) => {
+          const vor = wer;
+          wer = name;
+          try {
+            return f(...a);
+          } finally {
+            wer = vor;
+          }
+        };
+      };
+      mit(game.studio, 'hush', 'OMI (Studio verstummt)');
+      mit(game, 'updateDurchsagen', 'Ladestopp beginnt');
+      mit(sp, 'episode', 'Beginn BrunnenTV');
+      const say = sp.say.bind(sp);
+      sp.say = (text, voice = 'board', opts = {}) => {
+        const k = art(voice, opts);
+        const r = row(k);
+        r.n++;
+        const rec = { lauf: `${drv}/${seed}`, k, text, t0: game.t, started: null, stale: sp.staleOf({ opts }) };
+        saetze.push(rec);
+        const o = { ...opts };
+        o.onStart = (d) => {
+          if (rec.started === null) {
+            rec.started = game.t;
+            rec.wait = game.t - rec.t0;
+          }
+          opts.onStart?.(d);
+        };
+        o.onDrop = () => {
+          if (rec.started !== null && !rec.ended) {
+            r.cut++;
+            const by = wer || '?';
+            rec.cutBy = by;
+            rec.cutAfter = game.t - rec.started;
+            const key = `${k} ← ${by}`;
+            cuts.set(key, (cuts.get(key) || 0) + 1);
+          } else if (rec.started === null) {
+            r.drop++;
+            rec.dropped = game.t - rec.t0;
+          }
+          opts.onDrop?.();
+        };
+        o.onEnd = () => {
+          if (rec.started !== null && !rec.cutBy && !rec.ended) {
+            rec.ended = true;
+            r.ok++;
+            r.wait.push(rec.wait);
+          }
+          opts.onEnd?.();
+        };
+        const vor = wer;
+        wer = k;
+        const d = say(text, voice, o);
+        wer = vor;
+        if (!d) {
+          r.rej++;
+          rec.rejected = true;
+        }
+        return d;
+      };
+      for (let t = 0; t < min * 60 * 30; t++) {
+        if (!sim.step(sim.DT)) break;
+        advance(1000 * sim.DT);
+        // Mini Adam drückt ab und zu selbst das Megafon (Taste H)
+        if (t % (30 * 47) === 0 && !game.tv && !game.charging) game.useMegafon();
+      }
+      sp.stopAll();
+    }
+  } finally {
+    Date.now = saved.now;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  return { sum, cuts, saetze };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const MIN = Number(process.argv[2]) || 20;
+  const { sum, cuts, saetze } = messen({ min: MIN });
+  const pct = (a, n) => (n ? ((100 * a) / n).toFixed(0) + ' %' : '–');
+  const q = (xs, p) => (xs.length ? xs.slice().sort((a, b) => a - b)[Math.floor(p * (xs.length - 1))].toFixed(1) : '–');
+  console.log(`${LAEUFE.length} Streams zu ${MIN} min (echte Warteschlange speech.js, Dauer geschätzt):\n`);
+  console.log('Art'.padEnd(34) + 'Sätze  ganz   abgebr. verfallen abgewiesen  Wartezeit Median/90%/max');
+  for (const [k, r] of [...sum].sort()) console.log(k.padEnd(34) + String(r.n).padStart(5) + pct(r.ok, r.n).padStart(7) + String(r.cut).padStart(8) + String(r.drop).padStart(10) + String(r.rej).padStart(11) + `     ${q(r.wait, 0.5)} / ${q(r.wait, 0.9)} / ${q(r.wait, 1)} s`);
+  console.log('\nMitten im Satz abgebrochen (wer ← von wem):');
+  for (const [k, n] of [...cuts].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(4)}  ${k}`);
+  console.log('\nBeispiele (abgebrochen):');
+  for (const s of saetze.filter((x) => x.cutBy).slice(0, 25)) console.log(`  ${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 60)}“ (${s.k}) nach ${s.cutAfter.toFixed(1)} s von ${s.cutBy}`);
+  console.log('\nVerfallen, ohne zu sprechen:');
+  for (const s of saetze.filter((x) => x.dropped !== undefined).slice(0, 25)) console.log(`  ${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 60)}“ (${s.k}) nach ${s.dropped.toFixed(1)} s Warten`);
+}

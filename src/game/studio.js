@@ -122,14 +122,16 @@ export class Studio {
   }
 
   /**
-   * OMI hat das Wort (Game.say): Das Studio verstummt mitten im Satz und wartet, bis sie fertig ist – sein Untertitel
-   * geht mit (wie bei jedem abgebrochenen Satz), statt nach ihrem halb gesagt wieder dazustehen.
+   * OMI hat das Wort (Game.say): Das Studio fängt nichts Neues an, bis sie fertig ist; einen Satz, den es gerade
+   * spricht, sagt es zu Ende, und OMI kommt gleich danach (speech.js say: niemand fällt einem anderen ins Wort).
    */
   hush() {
     const g = this.g;
     if (g.t >= this.until) return;
+    // (ein Satz, den es gerade spricht, redet aus: OMI wartet in der Warteschlange davor, speech.js say – bis
+    // 09.12.2026 brach er mitten im Wort ab)
+    if (/^sprachstudio/.test(g.speech.current?.voiceKey || '')) return;
     this.until = g.t;
-    if (/^sprachstudio/.test(g.speech.current?.voiceKey || '')) g.speech.cancelCurrent(true);
   }
 
   /**

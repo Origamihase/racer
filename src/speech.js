@@ -1,6 +1,11 @@
 // Sprachausgabe (Web Speech API, deutsche Stimme): eine Warteschlange für alle Stimmen – OMI, Sprachstudio,
-// Sprachdurchsagen, Mini Adam, Herr Schönnbrun. Eine Folge BrunnenTV hat Vorrang vor allem (episode), OMI vor den
-// Sprachdurchsagen der Zuschauer und vor dem Sprachstudio. Ohne Sprachausgabe läuft alles mit geschätzter Dauer weiter.
+// Sprachdurchsagen, Mini Adam, Herr Schönnbrun. Es spricht immer nur einer, und keiner fällt einem anderen ins Wort
+// (Besitzer, 09.12.2026: „Prüfe bitte, ob eine Sprachdurchsage eine andere Sprachdurchsage unterbricht, oder ob sie
+// sauber über die Warteschlange verarbeitet wird. Bezieht sich die Sprachdurchsage auf ein aktuelles Event, soll sie
+// höher priorisiert werden oder verfallen, wenn die Durchsage nicht halbwegs zeitnah abgespielt werden kann.“):
+// Eine Folge BrunnenTV hat Vorrang vor allem (episode), was zu einem Ereignis gehört (priority: OMI, die Navi-Durchsage,
+// Mini Adams Megafon) stellt sich vor den Rest, und jeder Satz, der zu lange warten musste, verfällt (STALE).
+// Ohne Sprachausgabe läuft alles mit geschätzter Dauer weiter.
 import { VOICES } from './data.js';
 
 /** Geschätzte Sprechdauer in Sekunden (rate: Tempo der Stimme, VOICES) – auch ohne Sprachausgabe und in Node. */
@@ -35,6 +40,15 @@ const CANCEL_GAP = 60;
  * einer Folge gewartet hat, ist veraltet und entfällt an ihrem Ende (opts.stale je Satz).
  */
 export const EPISODE = { polite: 0.4, stale: 15 };
+/**
+ * So viele Sekunden darf ein Satz in der Warteschlange warten, wenn er selbst nichts sagt (opts.stale): wichtig – mit
+ * Vorrang (priority), meist ein Ereignis, das bald vorbei ist; sonst – alle anderen (wie hinter einer Folge, EPISODE).
+ * Wer länger wartet, verfällt still (onDrop), statt verspätet zu kommen. Was immer kommen muss (die Navi-Durchsage,
+ * „Keine Gebote“), trägt stale: Infinity.
+ */
+export const STALE = { wichtig: 20, sonst: EPISODE.stale };
+/** Höchstens so viele Sätze ohne Vorrang warten; wer dann noch kommt, wird gar nicht erst eingereiht (say gibt 0). */
+export const QUEUE_MAX = 3;
 /** Tonhöhe der Studio-Stimmen, wenn das Gerät für eine von beiden keine passende Stimme hat: deutlich höher und tiefer. */
 export const STUDIO_PITCH = { f: 1.0, m: 0.7 };
 
@@ -154,50 +168,64 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, priority, cut, keep, stale, onStart, onEnd, onDrop }
-   * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt. Untertitel zeigt der
-   * Aufrufer mit onStart (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der Satz wird nie oder
-   * nicht zu Ende gesprochen (aus der Warteschlange geworfen, veraltet, beim Beginn einer Folge abgebrochen).
-   * episode: ein Satz der laufenden Folge BrunnenTV (episode(true)) – vor allen anderen, unter sich der Reihe nach, nie
-   * abgebrochen. priority: OMI drängelt sich vor die Zuschauer und das Studio. cut: sofort – was gerade spricht, endet
-   * (nur kein Satz der Folge), die Warteschlange wartet dahinter. keep: Mini Adams eigenes Megafon (Taste H) – OMI
-   * drängelt sich nicht daran vorbei, es wartet und spricht ganz (bis 08.12.2026 warf jeder Satz OMIs ein wartendes
-   * Megafon still aus der Warteschlange: Taste gedrückt, Hupe, nichts gesagt; gefunden von der Gegenprobe der CI-Prüfung).
+   * Text sprechen. opts: { episode, priority, stale, onStart, onEnd, onDrop }
+   * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
+   * zeigt der Aufrufer mit onStart (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der Satz wird nie
+   * oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
+   * Niemand fällt einem anderen ins Wort: Ein neuer Satz wartet, bis der laufende fertig ist – nur eine Folge BrunnenTV
+   * beginnt sofort (episode(true), höflich), ihre Sätze (episode) kommen vor allen anderen und der Reihe nach.
+   * priority: gehört zu einem Ereignis (OMI, die Navi-Durchsage, Mini Adams Megafon) – vor alle ohne Vorrang, unter sich
+   * nach ihrer Frist (stale): wer am wenigsten Zeit hat, zuerst. stale: so viele Sekunden darf er warten, sonst verfällt er (STALE; Infinity: kommt immer).
+   * (Bis 09.12.2026 brach jeder Satz OMIs den laufenden ab – eine gekaufte Durchsage, das Sprachstudio, eine Ausfahrt –
+   * und warf alles Wartende ohne Vorrang aus der Warteschlange; die Sondenmessung tools/sprache-probe.mjs zählte in zwei
+   * Stunden Stream 50 abgebrochene Sätze. Und veraltet war ein Satz nur am Ende einer Folge: Ein Tipp des Studios oder
+   * eine Ansage mit „in 750 Metern“ kam auch zwanzig Sekunden zu spät noch.)
    */
   say(text, voiceKey = 'board', opts = {}) {
     const v = VOICES[voiceKey] || VOICES.board;
     const dur = estimateSpeech(text, v.rate);
     const item = { text, voiceKey, opts, dur, at: Date.now() };
+    const rank = (q) => (q.opts.episode ? 0 : q.opts.priority ? 1 : 2);
+    const r = rank(item);
+    this.prune();
+    if (r === 2 && this.queue.filter((q) => rank(q) === 2).length >= QUEUE_MAX) return 0;
+    // hinter alle, die schon warten und höheren Rang haben; unter denen mit Vorrang kommt zuerst, wer am wenigsten Zeit
+    // hat (die Ausfahrt in 750 Metern vor der Akku-Warnung, die Navi-Durchsage, die immer kommt, zuletzt), bei gleicher
+    // Frist und ohne Vorrang der Reihe nach
+    const due = (q) => q.at + this.staleOf(q) * 1000;
+    let i = 0;
+    while (i < this.queue.length && (rank(this.queue[i]) < r || (rank(this.queue[i]) === r && (r !== 1 || due(this.queue[i]) <= due(item))))) i++;
+    this.queue.splice(i, 0, item);
+    // ein Satz der Folge: Was dann noch spricht und nicht zur Folge gehört, endet (wie beim Beginn der Folge, episode)
     const cur = this.current;
-    // hinter die Sätze der Folge, die schon warten (ihre Reihenfolge bleibt)
-    const front = () => {
-      let i = 0;
-      while (i < this.queue.length && this.queue[i].opts.episode) i++;
-      return i;
-    };
-    if (opts.episode || opts.cut) {
-      this.queue.splice(opts.episode || this.inEpisode ? front() : 0, 0, item);
-      if (cur && !cur.opts.episode) this.cancelCurrent(true);
-    } else if (opts.priority) {
-      // OMI drängelt sich vor (laufende Zuschauer-Durchsage wird abgebrochen)
-      // (unter sich in der Reihenfolge, in der sie kamen – wie ihre Untertitel; die Folge bleibt vorn)
-      const bleibt = (q) => q.opts.priority || q.opts.episode || q.opts.keep;
-      for (const q of this.queue) if (!bleibt(q)) q.opts.onDrop?.();
-      this.queue = this.queue.filter(bleibt);
-      if (cur && !bleibt(cur)) this.cancelCurrent(true);
-      this.queue.push(item);
-    } else {
-      if (this.queue.length > 2) return 0;
-      this.queue.push(item);
-    }
+    if (opts.episode && cur && !cur.opts.episode) this.cancelCurrent(true);
     this.pump();
     return dur;
   }
 
+  /** Wie lange ein wartender Satz höchstens warten darf (Sekunden, opts.stale oder STALE). */
+  staleOf(q) {
+    if (q.opts.episode) return Infinity;
+    return q.opts.stale ?? (q.opts.priority ? STALE.wichtig : STALE.sonst);
+  }
+
+  /** Was zu lange gewartet hat, verfällt (onDrop) – es käme nicht mehr halbwegs zeitnah. */
+  prune() {
+    const now = Date.now();
+    const gone = [];
+    this.queue = this.queue.filter((q) => {
+      const fresh = (q.again && this.inEpisode) || now - q.at <= this.staleOf(q) * 1000;
+      if (!fresh) gone.push(q);
+      return fresh;
+    });
+    for (const q of gone) q.opts.onDrop?.();
+  }
+
   /**
    * Eine Folge BrunnenTV beginnt (on) oder endet. Beginn: Was gerade spricht und kein Satz der Folge ist, endet höflich
-   * – ist es in EPISODE.polite Sekunden fertig, darf es ausreden, sonst (und spätestens dann) endet es; was wartet,
-   * bleibt hinten stehen. Ende: Veraltetes (EPISODE.stale) entfällt, der Rest kommt der Reihe nach.
+   * – ist es in EPISODE.polite Sekunden fertig, darf es ausreden, sonst (und spätestens dann) endet es; was immer kommen
+   * muss (stale: Infinity, etwa die Navi-Durchsage), stellt sich dann wieder an und kommt nach der Folge ganz. Was wartet,
+   * bleibt hinten stehen. Ende: Veraltetes (STALE) entfällt, der Rest kommt der Reihe nach.
    */
   episode(on) {
     if (!!on === this.inEpisode) return;
@@ -208,22 +236,37 @@ export class Speech {
       const c = this.current;
       if (!c || c.opts.episode) return;
       const left = (c.start ?? Date.now()) + c.dur * 1000 - Date.now();
-      if (left > EPISODE.polite * 1000) this.cancelCurrent(true);
+      if (left > EPISODE.polite * 1000) this.cutForEpisode(c);
       else {
         this.politeTimer = setTimeout(() => {
           this.politeTimer = null;
-          if (this.current === c) this.cancelCurrent(true);
+          if (this.current === c) this.cutForEpisode(c);
         }, Math.max(0, left));
       }
       return;
     }
-    const now = Date.now();
-    this.queue = this.queue.filter((q) => {
-      const fresh = q.opts.episode || now - q.at <= (q.opts.stale ?? EPISODE.stale) * 1000;
-      if (!fresh) q.opts.onDrop?.();
-      return fresh;
-    });
+    for (const q of this.queue) {
+      if (!q.again) continue;
+      q.again = false;
+      q.at = Date.now();
+    }
+    this.prune();
     this.pump();
+  }
+
+  /**
+   * Die Folge beginnt mitten in Satz c: Er endet. Muss er immer kommen (stale Infinity, die Navi-Durchsage) oder ist er
+   * wichtig, ohne nur jetzt zu gelten (priority ohne eigenes stale: eine Akku-Warnung OMIs), kommt er nach der Folge
+   * noch einmal ganz, vor allen anderen – wie das, was OMI in einer Szene sagen wollte (Game.sayHeld). Was nur jetzt
+   * gilt (eine Ausfahrt, ein Blitzer) oder kein Ereignis ist (Studio, Durchsage), entfällt.
+   */
+  cutForEpisode(c) {
+    this.cancelCurrent(true);
+    if (this.staleOf(c) !== Infinity && !(c.opts.priority && c.opts.stale === undefined)) return;
+    let i = 0;
+    while (i < this.queue.length && this.queue[i].opts.episode) i++;
+    // (again: Seine Wartezeit beginnt erst, wenn die Folge vorbei ist)
+    this.queue.splice(i, 0, { text: c.text, voiceKey: c.voiceKey, opts: c.opts, dur: c.dur, at: Date.now(), again: true });
   }
 
   /** Der laufende Satz endet jetzt (dropped: nicht zu Ende gesprochen – sein Untertitel geht mit, onDrop). */
@@ -260,6 +303,9 @@ export class Speech {
       }, CANCEL_GAP);
       return;
     }
+    // was zu lange gewartet hat, verfällt jetzt (prune), statt verspätet zu kommen
+    this.prune();
+    if (!this.queue.length || (this.inEpisode && !this.queue[0].opts.episode)) return;
     const item = this.queue.shift();
     this.busy = true;
     this.current = item;

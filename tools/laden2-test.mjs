@@ -351,12 +351,14 @@ console.log('2. Eine Ladesäule in jedem Ort, von weitem zu sehen:');
 // Spielzeit, Stimmen 35 % langsamer als geschätzt, speak() gleich nach cancel() verschluckt): Eine Folge unterwegs
 // beginnt mitten in einer langen Sprachdurchsage bzw. mitten in einem langen Satz OMIs. Binnen 0,5 s ist es still (der
 // Satz endet höflich, sein Untertitel geht mit), die Hymne (TV.card) spielt in die Stille, Eröffnung und Gruß, Ruf, Fazit und OMIs Satz der
-// Folge beginnen zu ihrer Zeit, der Reihe nach, ganz gesprochen, mit ihrem Untertitel; was derweil sprechen wollte
-// (OMI, ein Megafon-Wunsch), wartet und spricht danach, Veraltetes entfällt.
+// Folge beginnen zu ihrer Zeit, der Reihe nach, ganz gesprochen, mit ihrem Untertitel; was derweil sprechen wollte,
+// wartet und spricht danach (OMIs Wichtiges, auch ihr abgebrochener Satz), was nur im Moment galt (Mini Adams Megafon,
+// Taste H), entfällt, ebenso Veraltetes (speech.js STALE; Besitzer, 09.12.2026).
 console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
 {
   const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
-  const { Speech, estimateSpeech, EPISODE } = await import('../src/speech.js');
+  const { Speech, estimateSpeech, EPISODE, STALE } = await import('../src/speech.js');
+  const { MEGAFON_STALE } = await import('../src/game/game.js');
   const { UI } = await import('../src/ui/ui.js');
   const { TV } = await import('../src/world/xxl/brunnentv.js');
   const { SCHOENER_BRUNNEN } = await import('../src/data.js');
@@ -459,13 +461,14 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
         R.omiAsked = true;
         // (so viele Sätze spricht die Folge: Eröffnung und zweiter Satz, Ruf, Fazit – nicht in einer Rubrik –, OMI)
         R.saetze = g.tv.gruss.length + 1 + (g.tv.rubrik ? 0 : 1) + 1;
-        // OMI will mitten in der Folge etwas Wichtiges sagen (am Spiel vorbei direkt in die Sprachausgabe)
-        speech.say('Achtung, gleich wird es eng.', 'board', { priority: true });
+        // OMI will mitten in der Folge etwas Wichtiges sagen (am Spiel vorbei direkt in die Sprachausgabe; es gilt eine
+        // Minute)
+        speech.say('Achtung, gleich wird es eng.', 'board', { priority: true, stale: 60 });
       }
       if (stage === 2 && g.tv && g.t > R.t0 + TV.call + 1 && !R.wish) {
         R.wish = true;
-        // und Mini Adam ruft durchs Megafon (Taste H)
-        speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { keep: true });
+        // und Mini Adam ruft durchs Megafon (Taste H, wie game.js useMegafon)
+        speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { priority: true, stale: MEGAFON_STALE, onDrop: () => (R.megafonWeg = true) });
       }
       S.step(1 / 30);
       clock.t += 1 / 30;
@@ -483,7 +486,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
         // (bietet gleich nach der Folge jemand ein neues Ziel, spricht zuerst die Navi-Durchsage – sie hat Vorrang –, und
         // was gewartet hat, kommt danach: so lange läuft die Probe weiter, höchstens 30 s über das Ende der Folge)
         const spoke = (re) => engine.log.some((e) => e.start >= R.t0 + offset + TV.end - 1 && re.test(e.text));
-        if (!g.tv && dt > TV.end + 12 && (dt > TV.end + 30 || (spoke(/^Achtung, gleich wird es eng\.$/) && spoke(/Achtung, Achtung/)))) break;
+        if (!g.tv && dt > TV.end + 12 && (dt > TV.end + 30 || spoke(/^Achtung, gleich wird es eng\.$/))) break;
       }
     }
     const t0 = R.t0 + offset;
@@ -507,33 +510,42 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     const during = engine.log.filter((e) => e.start >= t0 && e.start < (nomi ? nomi.end : t0 + TV.end));
     ok(during.length === R.saetze && during.every((e) => !e.lost && e.cut === undefined), `${name}: in der Folge ${JSON.stringify(R.ep)}`);
     ok(R.marks.line && R.marks.line.text.includes(greet ? greet.text.slice(0, 12) : '?') && R.marks.call && R.marks.call.text === '»' + SCHOENER_BRUNNEN.text + '«', `${name}: Untertitel ${JSON.stringify(R.marks)}`);
-    // danach: was gewartet hat, spricht (OMIs Wichtiges, Mini Adams Megafon) – der abgebrochene Satz kommt nicht wieder
-    ok(after.some((e) => e.text === 'Achtung, gleich wird es eng.') && after.some((e) => /Achtung, Achtung/.test(e.text)) && !after.some((e) => e.text === R.text), `${name}: nach der Folge ${JSON.stringify(after.map((e) => e.text.slice(0, 24)))}`);
+    // danach: was gewartet hat, spricht (OMIs Wichtiges); Mini Adams Megafon galt nur im Moment und ist verfallen; der
+    // abgebrochene Satz kommt wieder, wenn er OMIs wichtiger war (ganz, genau einmal), eine Durchsage nicht
+    const again = after.filter((e) => e.text === R.text);
+    ok(after.some((e) => e.text === 'Achtung, gleich wird es eng.') && !after.some((e) => /Achtung, Achtung/.test(e.text)) && R.megafonWeg, `${name}: nach der Folge ${JSON.stringify(after.map((e) => e.text.slice(0, 24)))}, Megafon ${R.megafonWeg ? 'verfallen' : 'nicht verfallen'}`);
+    ok(what === 'omi' ? again.length === 1 && again[0].done : !again.length, `${name}: der abgebrochene Satz kommt nach der Folge ${again.length}× wieder`);
     runs.push(R);
   }
-  // veraltet: was länger als EPISODE.stale wartete, entfällt am Ende der Folge (onDrop), Frisches bleibt
+  // veraltet: was länger als STALE.sonst wartete, entfällt am Ende der Folge (onDrop), Frisches bleibt
   {
     const sp = new Speech();
     const dropped = [];
-    sp.say('Erster Satz, der gerade spricht.', 'board', { priority: true });
+    sp.say('Erster Satz, der gerade spricht.', 'karla');
     sp.episode(true);
     sp.say('Alt', 'karla', { onDrop: () => dropped.push('Alt') });
-    clock.t += EPISODE.stale + 1;
+    clock.t += STALE.sonst + 1;
     runTimers();
     sp.say('Frisch', 'karla', { onDrop: () => dropped.push('Frisch') });
     sp.episode(false);
     ok(dropped.join() === 'Alt' && sp.current && sp.current.text === 'Frisch', `3: veraltet ${dropped}, spricht ${sp.current && sp.current.text}`);
     sp.stopAll();
-    // OMI drängelt sich vor: Ein wartender Zuschauer-Satz entfällt, Mini Adams Megafon (keep, Taste H) wartet und spricht
+    // Vorrang ohne Unterbrechung (Besitzer, 09.12.2026): Die laufende Durchsage redet aus, wer zu einem Ereignis gehört,
+    // stellt sich vor die anderen – wer am wenigsten Zeit hat, zuerst (Megafon vor OMI) –, niemand wird hinausgeworfen
     clock.t += 1;
     runTimers();
     const weg = [];
-    sp.say('Eine Zuschauer-Durchsage spricht.', 'karla');
-    sp.say('Megafon', 'adam', { keep: true, onDrop: () => weg.push('Megafon') });
+    sp.say('Eine Zuschauer-Durchsage spricht.', 'karla', { onDrop: () => weg.push('Durchsage') });
     sp.say('Zuschauer', 'karla', { onDrop: () => weg.push('Zuschauer') });
-    sp.say('OMI', 'board', { priority: true });
+    sp.say('OMI', 'board', { priority: true, onDrop: () => weg.push('OMI') });
+    sp.say('Megafon', 'adam', { priority: true, stale: MEGAFON_STALE, onDrop: () => weg.push('Megafon') });
     const reihe = [sp.current && sp.current.text, ...sp.queue.map((q) => q.text)].filter(Boolean);
-    ok(weg.join() === 'Zuschauer' && reihe.join() === 'Megafon,OMI', `3: OMI drängelt, entfallen ${weg}, der Reihe nach ${reihe}`);
+    ok(!weg.length && reihe.join() === 'Eine Zuschauer-Durchsage spricht.,Megafon,OMI,Zuschauer', `3: Vorrang, entfallen ${weg}, der Reihe nach ${reihe}`);
+    // was zu lange wartet, verfällt, sobald es dran wäre: das Megafon nach MEGAFON_STALE Sekunden, OMI danach nicht
+    clock.t += MEGAFON_STALE + 0.5;
+    runTimers();
+    sp.prune();
+    ok(weg.join() === 'Megafon' && sp.queue[0]?.text === 'OMI', `3: verfallen ${weg}, als Nächstes ${sp.queue[0]?.text}`);
     sp.stopAll();
     // höflich: Ein Satz, der laut Schätzung gleich fertig ist, darf ausreden – spricht er länger (die Stimme ist
     // langsamer als geschätzt), endet er spätestens nach EPISODE.polite
@@ -554,8 +566,8 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     ok(still && e0.cut !== undefined && e0.cut - t1 <= EPISODE.polite + 1e-6 && gone.length === 1, `3: höflich ${still ? 'ausreden lassen' : 'sofort abgebrochen'}, Ende ${e0.cut === undefined ? '–' : (e0.cut - t1).toFixed(2) + ' s'} nach Beginn der Folge`);
     sp.stopAll();
   }
-  // OMI fällt dem Sprachstudio ins Wort (game.js say): Das Studio verstummt, und sein Untertitel geht mit – er steht
-  // nicht nach OMIs Satz halb gesagt wieder da; ihrer kommt, sobald sie spricht
+  // OMI fällt dem Sprachstudio nicht ins Wort (game.js say; Besitzer, 09.12.2026): Das Studio sagt seinen Satz ganz, mit
+  // seinem Untertitel, und OMI kommt gleich danach, ganz, mit ihrem
   {
     clock.timers = [];
     const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' } };
@@ -586,17 +598,21 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       }
       if (asked !== null) {
         seen.push({ dt: +(g.t - asked).toFixed(3), studio: sub.lines.some((l) => l.who === 'studio'), omi: sub.subText.textContent === OMI, speaking: engine.speaking ? engine.speaking.text : null });
-        if (g.t - asked > 6) break;
+        if (g.t - asked > 16) break;
       }
     }
-    const goneAt = seen.find((s) => !s.studio);
     const omiAt = seen.find((s) => s.omi);
-    const back = seen.some((s, k) => k > 0 && s.studio && !seen[k - 1].studio);
     const said = engine.log.find((e) => e.text === OMI);
-    // (OMI beginnt nach game.js say 0,35 s später, dazu höchstens die kleine Lücke nach cancel(), speech.js CANCEL_GAP)
+    // (derselbe Satz kann früher im Stream schon einmal gekommen sein: der, der sprach, als OMI etwas sagen wollte)
+    const st = engine.log.findLast((e) => e.text === studioText && e.start <= said?.start);
+    const endDt = st ? st.end - (asked + clock.t - g.t) : Infinity;
+    // (sein Untertitel bleibt stehen – bis 09.12.2026 ging er mit dem abgebrochenen Satz sofort; er läuft nach der
+    // geschätzten Dauer ab, die nachgebaute Stimme ist langsamer – und OMI beginnt nach der kleinen Pause zwischen zwei
+    // Sätzen)
+    const studioBis = seen.filter((s) => s.dt < Math.min(endDt, 1) - 0.05).every((s) => s.studio);
     ok(asked !== null, '3 Studio: Das Sprachstudio sprach in 150 s nie');
-    ok(goneAt && goneAt.dt <= 1 / 30 + 1e-6 && !back, `3 Studio: Untertitel des Studios ${goneAt ? `weg nach ${goneAt.dt} s` : 'bleibt'}${back ? ', kommt wieder' : ''}`);
-    ok(omiAt && said && said.done && omiAt.dt <= 0.35 + 0.1 + 2 / 30, `3 Studio: OMIs Untertitel ${omiAt ? `ab ${omiAt.dt} s` : 'fehlt'}, gesprochen ${said ? (said.done ? 'ganz' : 'abgebrochen') : 'nie'} (Studio: ${studioText && studioText.slice(0, 30)})`);
+    ok(st && st.done && st.cut === undefined && studioBis, `3 Studio: Satz des Studios ${st ? (st.done ? 'ganz' : 'abgebrochen') : 'fehlt'}, Untertitel ${studioBis ? 'steht' : 'fehlt'} bis zum Ende`);
+    ok(omiAt && said && said.done && said.start >= st.end - 1e-6 && said.start - st.end <= 0.4, `3 Studio: OMI ${said ? `ab ${(said.start - st.end).toFixed(2)} s nach dem Studio, ${said.done ? 'ganz' : 'abgebrochen'}` : 'nie'} (Studio: ${studioText && studioText.slice(0, 30)})`);
     speech.stopAll();
   }
   Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
