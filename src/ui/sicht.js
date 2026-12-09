@@ -6,9 +6,11 @@
 // tools/sicht-check.js misst im Browser jede Einblendung gegen dasselbe Rechteck.
 
 /**
- * Was der Chat kauft, um im Weg zu sein – die einzigen Einblendungen, die in die freie Sicht dürfen (RAHMEN in
- * data.js, jede höchstens so lange wie dort ihr dur): „Bildhälfte abdecken“, Elsa, die durchs Bild fliegt, und der
- * Pappkartonhaufen. Nichts sonst beruft sich auf diese Ausnahme, auch nicht, solange eine von ihnen im Bild ist.
+ * Was der Chat kauft, um im Weg zu sein – die einzigen Einblendungen, die während der Fahrt in die freie Sicht dürfen
+ * (RAHMEN in data.js, jede höchstens so lange wie dort ihr dur): „Bildhälfte abdecken“, Elsa, die durchs Bild fliegt,
+ * und der Pappkartonhaufen (Besitzer 09.12.2026: beide bleiben). Nichts sonst beruft sich auf diese Ausnahme, auch
+ * nicht, solange eine von ihnen im Bild ist. Keine Einblendungen, sondern das Bild selbst sind die übrigen Ausnahmen
+ * vom 09.12.2026: die Bildstörung im Funkloch, der Scheibenwischer und der Regen. BrunnenTV läuft im Stand.
  */
 export const COVERS = ['haelfte', 'elsa', 'pappkarton'];
 

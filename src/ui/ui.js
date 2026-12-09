@@ -7,7 +7,7 @@ import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
-import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud } from './sicht.js';
+import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 
@@ -108,6 +108,7 @@ export class UI {
 
     // --- Streifen oben, zwischen Info-Feld und Chat: was das Navi sagt, darunter ein Hinweis nach dem anderen ---
     const strip = el('div', 'top-strip', this.hud);
+    this.topStrip = strip;
     // Ziel und Entfernung in einer Reihe, das Gebot dahinter: wird es eng, rückt das Gebot in eine zweite Reihe, dann
     // kürzt sich der Zielname
     this.naviEl = el('div', 'navi-line', strip);
@@ -264,6 +265,63 @@ export class UI {
     // ragt der Mittelbildschirm rechts aus dem Bild? (sicht.js cockpitParts; Handy hochkant) – dann die Akku-Kopie
     this.hud.classList.toggle('screen-cut', cockpitParts(W, window.innerHeight).screen.right > W);
     this.naviMax = Math.min(760, mid);
+    this.fitStrips(true);
+  }
+
+  /**
+   * Freie Sicht für die beiden Streifen (sicht.js freeView, Besitzer 09.12.2026: „Während der Fahrt soll nichts in die
+   * Bildschirmmitte.“): Ragt der obere Streifen unter seinen Rand oder der Untertitel über seinen – lange Sätze, eine
+   * breite Schrift, ein schmales Fenster –, wird ihre Schrift in Stufen kleiner (style.css .eng, .enger), bis sie
+   * passen; ebenso die Karte „So steuerst du“, wenn sie unten links an das Info-Feld stößt. Gemessen wird nur, wenn
+   * sich etwas geändert hat (Text, Fenster, Ansicht, Rahmen). In einer Szene (BrunnenTV, Ladestopp: der Wagen steht)
+   * bleibt der Untertitel, wie er ist.
+   */
+  fitStrips(force = false) {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const top = this.topStrip;
+    const bottom = this.subEl.parentNode;
+    const rahmen = this.rahmenEl.firstElementChild;
+    const view = W + 'x' + H + '|' + document.body.className + '|' + this.hud.className;
+    const keyTop = view + '|' + top.textContent + '|' + this.leftLaneEl.className + '|' + this.turnEl.className;
+    const keySub = view + '|' + this.subEl.className.replace(/ enger?/g, '') + '|' + this.subEl.textContent + '|' + bottom.className + '|' + (rahmen ? rahmen.className : '');
+    const hint = this.hintEl;
+    const keyHint = hint.classList.contains('hidden') ? '' : view + '|' + hint.className.replace(/ enger?/g, '') + '|' + hint.textContent + '|' + this.infoEl.textContent;
+    if (!force && keyTop === this.fitTopKey && keySub === this.fitSubKey && keyHint === this.fitHintKey) return;
+    let free = null;
+    const frei = () => (free = free || freeView(W, H, { touch: COARSE.matches, narrow: this.hud.classList.contains('hud-narrow') }));
+    // (Lage aus offsetTop und offsetHeight: Das Einfliegen eines Hinweises oder Untertitels verschiebt sie nicht)
+    const stufen = (box, over) => {
+      box.classList.remove('eng', 'enger');
+      for (const c of ['eng', 'enger']) {
+        if (!over()) return;
+        box.classList.add(c);
+      }
+    };
+    if (force || keyTop !== this.fitTopKey) {
+      this.fitTopKey = keyTop;
+      stufen(top, () => {
+        const y = top.getBoundingClientRect().top;
+        let unten = 0;
+        for (const e of top.querySelectorAll('.navi-line, .top-row > *, .notice > *')) if (e.offsetHeight) unten = Math.max(unten, y + e.offsetTop + e.offsetHeight);
+        return unten > frei().top;
+      });
+    }
+    if (force || keySub !== this.fitSubKey) {
+      this.fitSubKey = keySub;
+      const szene = bottom.classList.contains('tv') || this.hud.classList.contains('subs');
+      stufen(this.subEl, () => !szene && this.subEl.offsetHeight > 0 && bottom.getBoundingClientRect().top + this.subEl.offsetTop < frei().bottom);
+    }
+    // „So steuerst du“ unten links (der Facecam-Platz): Ist das Info-Feld darüber zu hoch, fällt erst die Unterzeile
+    // weg, dann die Überschrift (auf Touch-Geräten liegt die Karte auf dem Chat, dort passt sie immer)
+    if (force || keyHint !== this.fitHintKey) {
+      this.fitHintKey = keyHint;
+      stufen(hint, () => {
+        if (!hint.offsetHeight) return false;
+        const info = this.infoEl.getBoundingClientRect();
+        return hint.offsetLeft < info.right && hint.offsetTop < info.bottom + 6;
+      });
+    }
   }
 
   /**
@@ -647,6 +705,7 @@ export class UI {
     this.subEl.className = 'sub-bar sub-' + l.who + (!l.label && l.text.length <= SHORT_LINE ? ' short' : '');
     this.subLabel.textContent = l.label;
     this.subText.textContent = l.text;
+    this.fitStrips();
   }
 
   /** Die Navi-Durchsage zu einem neuen Ziel (game.js say navi): OMIs Satz, groß und rot wie früher der Bieterbalken. */
@@ -953,7 +1012,10 @@ export class UI {
     if (g && tacho !== null) this.showKmh(tacho);
     // Zahlen nur 10× pro Sekunde
     this.lastHud -= dt;
-    if (this.lastHud > 0 || !g) return;
+    if (this.lastHud > 0 || !g) {
+      this.fitStrips();
+      return;
+    }
     this.lastHud = 0.1;
     const p = g.player;
     this.viewersEl.textContent = '👁 ' + fmtNum(Math.round(g.viewers));
@@ -1048,5 +1110,6 @@ export class UI {
         if (short && first() > max) this.naviTarget.textContent = short;
       }
     }
+    this.fitStrips();
   }
 }
