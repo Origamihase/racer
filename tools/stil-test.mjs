@@ -154,6 +154,35 @@ ok(PAVEMENT.slab.length === 2, 'Gehweg-Platten (PAVEMENT) fehlen');
   console.warn = warn;
   ok(!warnungen.length, `Materialklassen: three.js warnt (${warnungen[0]})`);
 }
+// Nässe (setWet läuft jedes Bild): trocken gilt wieder die Klasse. Bis zur Korrektur in P3 setzte setWet die
+// Schutzplanken der Autobahn in jedem Bild auf Rauheit 0,38 zurück, unter die Grenze der lackierten Klasse.
+{
+  // Leinwand als Attrappe (wie xxl-test): die Texturen werden gebaut, aber nicht gemalt
+  const bild = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+  const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => bild(w, h) : k === 'createImageData' ? (w, h) => bild(w, h) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
+  const { Road, RAIL } = await import('../src/world/road.js');
+  const { RoadMaterials } = await import('../src/world/xxl/roadkit.js');
+  const road = new Road({ add() {} });
+  const kit = new RoadMaterials();
+  const mats = new Set(Object.values(kit).filter((m) => m?.isMaterial));
+  road.group.traverse((o) => {
+    for (const m of [o.material].flat()) if (m?.isMaterial) mats.add(m);
+  });
+  const klassen = [...mats].filter((m) => m.userData.klasse);
+  ok(klassen.includes(road.railMat) && klassen.includes(kit.rail), 'Schutzplanken: ohne Materialklasse (userData.klasse)');
+  ok(RAIL.roughness >= KLASSE.lack.rauheit[0] && RAIL.metalness <= KLASSE.lack.metall[1], `Schutzplanke (RAIL): Rauheit ${RAIL.roughness}, Metall ${RAIL.metalness} außerhalb der lackierten Klasse`);
+  const imRahmen = (m) => {
+    const K = KLASSE[m.userData.klasse];
+    return m.roughness >= K.rauheit[0] - 1e-9 && m.roughness <= K.rauheit[1] + 1e-9 && m.metalness >= K.metall[0] && m.metalness <= K.metall[1] + 1e-9 && m.envMapIntensity <= K.spiegelung + 1e-9;
+  };
+  for (const w of [0, 1, 0.4, 0]) {
+    road.setWet(w);
+    kit.setWet(w);
+  }
+  for (const m of klassen) ok(imRahmen(m), `nach dem Regen trocken: ${m.name || m.type} (${m.userData.klasse}) mit Rauheit ${m.roughness}, Metall ${m.metalness}, Spiegelung ${m.envMapIntensity} außerhalb der Klasse`);
+  ok(road.railMat.roughness === RAIL.roughness && kit.rail.roughness === RAIL.roughness, `Schutzplanken trocken: Rauheit ${road.railMat.roughness} und ${kit.rail.roughness} statt ${RAIL.roughness}`);
+}
 
 if (failed) {
   console.error(`stil-test: ${failed} Fehler`);

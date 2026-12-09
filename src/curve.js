@@ -720,14 +720,20 @@ export const W = {
   },
   /** Matt (Standard der Welt): Rauheit 0,85 bis 1, kein Metall; Fassaden mit wand: true. */
   matt(params) {
-    return W.std(klasse('matt', params));
+    return markiert(W.std(klasse('matt', params)), 'matt');
   },
   /** Lackiert: Rauheit 0,45 bis 0,6, Metall höchstens 0,3, Spiegelung höchstens 0,5. */
   lack(params) {
-    return W.std(klasse('lack', params));
+    return markiert(W.std(klasse('lack', params)), 'lack');
   },
   /** Glas der Welt: Rauheit 0,2 bis 0,35, kein Metall, Spiegelung höchstens 0,4, nie schwärzer als L 0,35. */
   glas(params) {
-    return W.std(klasse('glas', params));
+    return markiert(W.std(klasse('glas', params)), 'glas');
   },
 };
+
+/** Die Klasse steht am Material (userData.klasse), damit Prüfungen auch später noch nachsehen können (stil-test). */
+function markiert(m, name) {
+  m.userData.klasse = name;
+  return m;
+}

@@ -19,6 +19,13 @@ export function wetAsphalt(m, w) {
   m.color.setScalar(1 - w * 0.42);
   m.envMapIntensity = ASPHALT.envMapIntensity + w * 1.2;
 }
+// Schutzplanke (Autobahn und XXL-Straßen, roadkit.js): lackiert (Materialklassen, curve.js KLASSE). Mit Metall 0,75
+// spiegelte sie die Umgebung und lief je nach Blickwinkel dunkel an. Nässe w macht sie glatter; trocken gilt wieder
+// die Rauheit der Klasse (setWet läuft jedes Bild und darf die Grenze der Klasse nicht überschreiben).
+export const RAIL = { metalness: 0.3, roughness: 0.45 };
+export function wetRail(m, w) {
+  m.roughness = RAIL.roughness - w * 0.2;
+}
 
 /** z-Reihen: vorne dicht, in der Ferne grober (die Krümmung braucht Stützpunkte). */
 function makeRows(behind = VIEW_BEHIND, ahead = VIEW_AHEAD) {
@@ -255,9 +262,7 @@ export class Road {
 
     // --- Schutzplanken --------------------------------------------------
     this.railTex = guardrailTexture();
-    // lackiert statt blank (Materialklassen, curve.js KLASSE): Mit Metall 0,75 spiegelte die Planke die Umgebung und
-    // lief je nach Blickwinkel dunkel an
-    this.railMat = W.lack({ map: this.railTex, metalness: 0.3, roughness: 0.45, side: THREE.DoubleSide });
+    this.railMat = W.lack({ map: this.railTex, ...RAIL, side: THREE.DoubleSide });
     const rUV = (x, y, z, side) => [-z / 4, side];
     const rails = [];
     const addRail = (x, facing) => {
@@ -433,7 +438,7 @@ export class Road {
   setWet(w) {
     this.wet = w;
     wetAsphalt(this.roadMat, w);
-    this.railMat.roughness = 0.38 - w * 0.2;
+    wetRail(this.railMat, w);
     this.grassMat.color.setScalar(1 - w * 0.25);
   }
 
