@@ -367,7 +367,8 @@ export class StreamPart {
           : lv > 2 && chance(lv === 4 ? 0.65 : 0.4) ? CHAT.cheerful
             : chance(MEME_SHARE) ? CHAT.meme
               : this.zufriedenPool() || CHAT.ambient;
-      this.chat(this.chatLine(pool) || this.chatLine(CHAT.ambient));
+      // (ist der Wagen an einem Ort, den SkylineTV LIVE schon kennt, erinnert sich der Chat: ereignisse.js ortChat)
+      this.chat(this.ortChat() || this.chatLine(pool) || this.chatLine(CHAT.ambient));
     }
     // ab und zu will jemand einen Gruß: „Wink mal!“, kurz danach winkt er (wave.js; nicht in einer Szene am Brunnen
     // oder an der Ladesäule – dort hat er anderes zu tun, der Wunsch kommt dann etwas später)
