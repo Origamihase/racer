@@ -7,14 +7,18 @@ import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
 import { bench, tub, ballTree, puffs, spruce, lantern, blossom, flowerBed, bike } from './parts.js';
 import { PAVES } from './steckbrief.js';
+import { frei } from './stil.js';
 import { schriftFeld } from '../../schrift.js';
 
 const TAU = Math.PI * 2;
 const IRON = PAL.darkMetal;
 const POLE = mix(PAL.steel, 0xffffff, 0.15);
 const GREEN_IRON = 0x2f5f4a;
-const LIT = { red: 0xff4a3a, amber: 0xffb21a, green: 0x5cff8a, warm: 0xffe7a0 };
-const DARK = { red: 0x5a2420, amber: 0x5e4416, green: 0x23503a };
+// Lichter und ausgeschaltete Ampellichter behalten ihre Farbe (Stilfilter, stil.js: Lesbarkeit beim Fahren geht vor)
+const LIT = frei({ red: 0xff4a3a, amber: 0xffb21a, green: 0x5cff8a, warm: 0xffe7a0 });
+const DARK = frei({ red: 0x5a2420, amber: 0x5e4416, green: 0x23503a });
+// Scheiben der alten Laterne: auch ein Licht
+const LATERNE = frei(0xffe2a0);
 
 // --- kleine Helfer ------------------------------------------------------------------------------------------------
 /** Pfosten mit Fußring und runder Kappe. */
@@ -316,10 +320,12 @@ defs.plaza = {
   },
 };
 
-// dasselbe Pflaster in den Tönen der Steckbriefe (steckbrief.js PAVES): 'plaza:kopf', 'plaza:klinker' …
+// dasselbe Pflaster in den Tönen der Steckbriefe (steckbrief.js PAVES): 'plaza:kopf', 'plaza:klinker' … Das Pflaster
+// am Brunnenplatz bleibt, wie es ist (Stilfilter, stil.js; Entscheidung D4 vom 09.12.2026); PLAZA oben ist aus
+// Palettenwerten gemischt und kommt deshalb ohnehin unverändert durch.
 for (const [key, P] of Object.entries(PAVES)) {
   if (key === 'platten') continue;
-  const cols = [mix(P.slab[0], 0xffffff, 0.08), P.slab[1]];
+  const cols = frei([mix(P.slab[0], 0xffffff, 0.08), P.slab[1]]);
   defs['plaza:' + key] = {
     kind: 'ground', far: true, fade: 0.2, low: 1,
     make(b) {
@@ -369,7 +375,7 @@ prop('lampGas', 'lamp', (b) => {
   F.frust(0, 3.4, 0, 0.12, 0.12, 0.2, 0.2, 0.08, iron);
   // jede Scheibe nach außen gedreht (G.rect schaut nach +z, von hinten unsichtbar)
   for (const [x, z, ry] of [[0, 0.2, 0], [0, -0.2, Math.PI], [0.2, 0, Math.PI / 2], [-0.2, 0, -Math.PI / 2]]) {
-    b.at(x, 0, z, ry, () => G.rect(0, 3.48, 0, 0.36, 0.62, 0xffe2a0, { k: 1.15 }));
+    b.at(x, 0, z, ry, () => G.rect(0, 3.48, 0, 0.36, 0.62, LATERNE, { k: 1.15 }));
   }
   for (const [x, z] of [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]]) F.box(x, 3.48, z, 0.035, 0.62, 0.035, iron);
   F.frust(0, 4.1, 0, 0.27, 0.27, 0.04, 0.04, 0.34, iron);
@@ -1414,7 +1420,7 @@ prop('signPosts', 'sign', (b) => {
  * Lichter geparkter Autos sind aus (der Eigentümer, 21.11.: „Parkende Autos sollten kein aktives Rücklicht haben“):
  * dunkelrotes Glas hinten, graues vorn. Es leuchtet nur der fahrende Verkehr (models/vehicles.js).
  */
-export const LAMP_OFF = { tail: 0x6a2420, head: 0x8f8c82 };
+export const LAMP_OFF = frei({ tail: 0x6a2420, head: 0x8f8c82 });
 
 /**
  * Spielzeugauto, Mitte im Ursprung, Front nach +z. Weiche Wanne in der Instanzfarbe, darauf ein „Glashaus“ aus

@@ -16,6 +16,7 @@ import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
 import { dropInGeo } from './kit/nature.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
+import { frei } from './kit/stil.js';
 import { bakenBetween, gelbRand, gelbLeit, gelbDecke, bauStil, BAU_FARBE } from './baustelle-plan.js';
 import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
@@ -1481,8 +1482,9 @@ export class Scenery {
     const lamps = [];
     const plate = new THREE.PlaneGeometry(0.25, 1.0);
     plate.translate(0, 0.78, 0);
-    const foot = box(0.42, 0.1, 0.62, { col: 0x1c1c1e });
-    const post = box(0.05, 0.3, 0.05, { col: 0x2a2a2c });
+    // Baustellenzeug behält seine Farben (Stilfilter, kit/stil.js: Lesbarkeit beim Fahren geht vor)
+    const foot = box(0.42, 0.1, 0.62, { col: frei(0x1c1c1e) });
+    const post = box(0.05, 0.3, 0.05, { col: frei(0x2a2a2c) });
     const lamp = new THREE.CylinderGeometry(0.09, 0.09, 0.07, 10);
     lamp.rotateX(Math.PI / 2);
     for (const b of bakenBetween(k * 100, (k + 1) * 100)) {
@@ -1510,9 +1512,7 @@ export class Scenery {
     if (!this.mats.bakeFoot) this.makeBaken(0);
     const parts = [];
     const one = [];
-    const orange = geraet === 'fass' ? 0xf0661c : 0xe2431f;
-    const white = 0xf4f4ee;
-    const black = 0x1c1c1e;
+    const [orange, white, black] = frei([geraet === 'fass' ? 0xf0661c : 0xe2431f, 0xf4f4ee, 0x1c1c1e]);
     if (geraet === 'fass') {
       one.push(rod(0.36, 0.36, 0.07, { seg: 14, top: true, col: black }));
       const bands = [[0.07, 0.3, orange], [0.3, 0.45, white], [0.45, 0.6, orange], [0.6, 0.75, white], [0.75, 0.92, orange]];

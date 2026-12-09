@@ -12,11 +12,15 @@
 import * as THREE from 'three';
 import { FAR_LAYER } from '../farshadow.js';
 import { PAL } from './palette.js';
+import { stil, frei, abgeleitet } from './stil.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
 
 export { PAL };
 
-/** Ergänzende Farben nur für die Stadt (die gemeinsame Palette bleibt, wie sie ist). sRGB-Hex. */
+/**
+ * Ergänzende Farben nur für die Stadt (die gemeinsame Palette bleibt, wie sie ist). sRGB-Hex. Wie PAL kuratiert: Der
+ * Stilfilter (stil.js) lässt sie unverändert.
+ */
 export const CITY = {
   sand: 0xe8cfa0,
   sandDark: 0xc9a877,
@@ -28,16 +32,17 @@ export const CITY = {
   slateDark: 0x66727f,
   copper: 0x7fc4ae,
   gold: 0xf0c04a,
-  ivory: 0xfaf7f0,
+  ivory: PAL.frame,
   ink: 0x3a3f47,
   wood: 0xb98a5a,
   woodDark: 0x8a5a3c,
-  leaf: 0x6fb352,
-  leafDark: 0x4a8f4a,
+  leaf: PAL.crown[1],
+  leafDark: PAL.crown[2],
   skin: [0xf2c9a0, 0xe0ac7e, 0xc98b62, 0x9a6a48],
   hair: [0x4a3324, 0x2f2a28, 0xc9a24e, 0xb5b0a8, 0x8a4a2a],
-  cloth: [0xe5483a, 0x3f8fd0, 0x4fae6a, 0xf2b632, 0xb07cc6, 0xf08a2c, 0x5fbfb0, 0xf4a6c0, 0x6b7fa8, 0xfaf7f0],
+  cloth: [0xe5483a, 0x3f8fd0, 0x4fae6a, 0xf2b632, 0xb07cc6, 0xf08a2c, 0x5fbfb0, 0xf4a6c0, 0x6b7fa8, PAL.frame],
 };
+frei(CITY);
 
 const TAU = Math.PI * 2;
 const _c = new THREE.Color();
@@ -68,7 +73,7 @@ export function mix(a, b, t) {
   const r = Math.round(ar + (((b >> 16) & 255) - ar) * t);
   const g = Math.round(ag + (((b >> 8) & 255) - ag) * t);
   const bl = Math.round(ab + ((b & 255) - ab) * t);
-  return (r << 16) | (g << 8) | bl;
+  return abgeleitet((r << 16) | (g << 8) | bl, a, b);
 }
 
 /** Zufallszahlen mit festem Startwert (Bausteine sehen bei jedem Laden gleich aus). */
@@ -827,8 +832,11 @@ function roundRing(w, d, r, seg) {
 
 /** Ein Eimer: sammelt Dreiecke (Ort, Normale, Farbe, bei G auch Atlas-Koordinaten, bei W die Angaben zur Bewegung). */
 class Part {
-  constructor(bau, withUv, withFlow = false) {
+  constructor(bau, withUv, withFlow = false, gefiltert = false) {
     this.bau = bau;
+    // Farben dieses Eimers laufen durch den Stilfilter (nicht bei T und R: dort steht Weiß als Faktor der
+    // Instanzfarbe; nicht bei W und L: Wasser und Lichter behalten ihre Farbe)
+    this.stil = gefiltert;
     this.p = [];
     this.n = [];
     this.c = [];
@@ -845,7 +853,9 @@ class Part {
   _tris(P, N, idx, col, o, K, UV, FL) {
     // b.recol: Farben beim Bauen umfärben (Ortsbrunnen: Stein der Gegend, Figur in Bronze oder Gold; nie das Wasser)
     const rc = this.bau.recol;
-    const rgb = lin(rc && !this.fl && typeof col === 'number' ? rc(col) : col);
+    const c = rc && !this.fl && typeof col === 'number' ? rc(col) : col;
+    // Schrift und Zeichen aus dem Atlas (UV) bleiben, wie sie sind: Weiß ist dort der Faktor der Textur
+    const rgb = lin(this.stil && !UV ? stil(c) : c);
     const B = this.bau;
     const e = B.m.elements;
     const q = B.nm.elements;
@@ -1473,6 +1483,8 @@ class Part {
 }
 
 const PANE = mix(PAL.glass, PAL.glassDark, 0.3);
+// Bausteine, deren Instanzfarbe eine Fassade ist: der Stilfilter hält sie unter den weißen Fensterrahmen (stil.js)
+const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
 const SOFFIT = 0xf3ead8; // Untersichten von Dächern und Vordächern: hell, damit sie im Schatten nicht zulaufen
 
 /**
@@ -1492,8 +1504,8 @@ export class Bau {
     this.recol = null;
     this.jets = [];
     this.T = new Part(this, false);
-    this.F = new Part(this, false);
-    this.G = new Part(this, true);
+    this.F = new Part(this, false, false, true);
+    this.G = new Part(this, true, false, true);
     this.W = new Part(this, true, true);
     this.L = new Part(this, false);
     // Dachflächen in Weiß (nur Schattierung): ihre Farbe kommt beim Verschmelzen dazu, je Haus die Dachfarbe seines
@@ -1881,9 +1893,9 @@ export function composeGeo(items) {
     dst.i += n;
   };
   for (const it of items) {
-    put(M, it.g.tint, it, lin(it.tint ?? (it.g.info.tints ? it.g.info.tints[0] : 0xffffff)));
+    put(M, it.g.tint, it, lin(stil(it.tint ?? (it.g.info.tints ? it.g.info.tints[0] : 0xffffff), BAUTEN.has(it.g.info.kind))));
     put(M, it.g.fixed, it, ONE);
-    put(M, it.g.roof, it, lin(it.roof ?? it.g.info.roofCol ?? 0xffffff));
+    put(M, it.g.roof, it, lin(stil(it.roof ?? it.g.info.roofCol ?? 0xffffff)));
     put(G, it.g.gloss, it, ONE);
     put(Wt, it.g.water, it, ONE);
     put(L, it.g.light, it, ONE);
