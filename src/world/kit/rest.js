@@ -14,8 +14,8 @@ const C = {
   fascia: 0xb8b2a6, yard: 0x9a968c, teal: 0x5fbfa0, screen: 0x3d4a55, body: 0xcfd4d6, cable: 0x4a4543,
   cabinet: 0xa9b3a8, cap: 0x7f9b86, mustard: 0xe8b13a, ev: 0x9ccf8f, timber: 0xb98e5e, timberDark: 0x8f6a46,
   lawn: PAL.grass[2], warm: 0xfff1c9, cab: 0xeef0ee, tyre: 0x4a4f57, frame: PAL.frame, door: 0x7d93a6, red: 0xd9604a,
-  // Unterseiten der Dächer leuchten (wie echte Tank- und Ladedächer): unbeleuchtet lägen sie im olivgrünen Bodenlicht
-  // des Himmels und sähen schmutzig aus
+  // Unterseiten der Dächer leuchten (wie echte Tank- und Ladedächer): unbeleuchtet lägen sie im schwachen Bodenlicht
+  // des Himmels (bei Wolken olivgrün) und sähen schmutzig aus
   soffit: 0xc9c2b2, soffitShade: 0xb3ab9a, plug: 0x5a5552,
   // Solarmodule auf den Ladedächern, Dachhaut des Tankdachs, Bananensaft-Glas auf der Raststätte
   pump: 0xf4efe6, pv: 0x2c4a73, pvFrame: 0xc3c8cc, membrane: 0xc9c6bd, juice: 0xf3cf3f, glassRim: 0xe4eef0, straw: 0xe5483a,

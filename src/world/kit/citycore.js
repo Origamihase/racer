@@ -572,7 +572,7 @@ function patch(mat, key, fn) {
 // Schatten und liefe mit dem bloßen Himmelslicht grau zu. In einer echten Straße werfen Pflaster und Nachbarhäuser
 // Sonnenlicht zurück: Dieses Licht kommt hier aus der Gegenrichtung der Sonne, flach von unten, und hängt an der
 // Stärke der Sonne (im Regen verschwindet es von selbst). Dazu kommt das Licht, das der sonnige Boden senkrecht nach
-// oben wirft: Unterseiten von Balkonen, Markisen und Traufen bekämen sonst nur das olivgrüne Bodenlicht des Himmels.
+// oben wirft: Unterseiten von Balkonen, Markisen und Traufen bekämen sonst nur das schwache Bodenlicht des Himmels.
 const SOFT_GLSL = /* glsl */ `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
 {
@@ -920,7 +920,7 @@ class Part {
         let NZ = q[2] * nx + q[5] * ny + q[8] * nz;
         const nl = Math.hypot(NX, NY, NZ) || 1;
         let k = noShade ? k0 : k0 * B.shade(Y);
-        // Flächen, die nach unten schauen, bekommen nur Bodenlicht (olivgrünes Himmelslicht von unten und das Licht vom
+        // Flächen, die nach unten schauen, bekommen nur Bodenlicht (Himmelslicht von unten und das Licht vom
         // sonnigen Pflaster, siehe SOFT_GLSL): etwas aufhellen, damit Balkone, Markisen und Traufen nicht absaufen
         if (NY < -0.5 * nl && !noShade) k *= 1 + 1.1 * (-NY / nl - 0.5);
         if (K) k *= K[i / 3];
