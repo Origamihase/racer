@@ -7,6 +7,7 @@
 // Die Tabelle (Q, Kurs, Höhe, Krümmung …) steckt in EINER Textur, die wie früher die Kurve `uCurve` heißt: Jeder
 // eigene Shader, der `uCurve: curveUniforms.uCurve` bindet und `curveWorld()` aus CURVE_GLSL aufruft, biegt sich mit.
 import * as THREE from 'three';
+import { stil, hell } from './world/kit/stil.js';
 
 /** Tabelle: N Stützstellen im Abstand DS ab D0 Meter (hinter dem Spieler negativ). */
 export const CURVE_N = 512;
@@ -658,10 +659,55 @@ export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex) {
   return sphere;
 }
 
-/** Material-Fabrik für die Welt: alle Materialien sind automatisch gebogen. */
+// Materialklassen der Welt (Stylized 3D, Paket P3; Styleguide 2): Die Welt ist matt, Glanz bleibt dem Spielerauto, dem
+// Cockpit und kleinen Akzenten. W.matt, W.lack und W.glas halten die Werte ihrer Klasse ein (was außerhalb liegt, wird
+// auf die Grenze gezogen) und schicken die Farbe durch den Stilfilter (world/kit/stil.js); mit Textur (map) bleibt die
+// Farbe ein Faktor und unberührt. Spiegelung: Anteil der Umgebungskarte (envMapIntensity).
+export const KLASSE = {
+  // Gelände, Bauten, Möbel ohne Eckfarben
+  matt: { rauheit: [0.85, 1], metall: [0, 0], spiegelung: 1, rau: 0.9 },
+  // Spielzeugautos, Leitplanken, Pfosten, Geländer, Masten
+  lack: { rauheit: [0.45, 0.6], metall: [0, 0.3], spiegelung: 0.5, rau: 0.5 },
+  // Fenster und Scheiben: nie schwärzer als L 0,35 (OKLab)
+  glas: { rauheit: [0.2, 0.35], metall: [0, 0], spiegelung: 0.4, rau: 0.28, hell: 0.35 },
+};
+/** Mehr Metall nur mit ausdrücklicher Ausnahme (glanz: true): sonst spiegelt es die Umgebung dunkel oder grünlich. */
+export const METALL_MAX = 0.3;
+
+const grenze = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v));
+
+/** Regel für W.std: Metall höchstens METALL_MAX, außer mit glanz: true (Spielerauto, kleine Chromteile). */
+function metall(params) {
+  if (!('glanz' in params) && !(params.metalness > METALL_MAX)) return params;
+  const { glanz, ...p } = params;
+  if (!glanz && p.metalness > METALL_MAX) p.metalness = METALL_MAX;
+  return p;
+}
+
+/**
+ * Werte einer Klasse: Rauheit, Metall und Spiegelung in ihren Grenzen, Farbe durch den Stilfilter; wand: true gibt ihr
+ * die Obergrenze der Wände (L 0,90) wie im Stadt-Baukasten.
+ */
+function klasse(name, { wand = false, ...params }) {
+  const K = KLASSE[name];
+  const p = { ...params };
+  p.roughness = grenze(params.roughness ?? K.rau, K.rauheit);
+  p.metalness = grenze(params.metalness ?? K.metall[0], K.metall);
+  p.envMapIntensity = Math.min(params.envMapIntensity ?? 1, K.spiegelung);
+  if (typeof params.color === 'number' && !params.map) {
+    const farbe = stil(params.color, wand);
+    p.color = K.hell ? hell(farbe, K.hell) : farbe;
+  }
+  return p;
+}
+
+/**
+ * Material-Fabrik für die Welt: alle Materialien sind automatisch gebogen. std, lambert und basic lassen ihre Farbe,
+ * wie sie ist (Modelle, Schilder, Lichter); phys ist das Spielerauto (Klarlack, Glanz wie gehabt).
+ */
 export const W = {
   std(params) {
-    return curve(new THREE.MeshStandardMaterial(params));
+    return curve(new THREE.MeshStandardMaterial(metall(params)));
   },
   lambert(params) {
     return curve(new THREE.MeshLambertMaterial(params));
@@ -671,5 +717,17 @@ export const W = {
   },
   phys(params) {
     return curve(new THREE.MeshPhysicalMaterial(params));
+  },
+  /** Matt (Standard der Welt): Rauheit 0,85 bis 1, kein Metall; Fassaden mit wand: true. */
+  matt(params) {
+    return W.std(klasse('matt', params));
+  },
+  /** Lackiert: Rauheit 0,45 bis 0,6, Metall höchstens 0,3, Spiegelung höchstens 0,5. */
+  lack(params) {
+    return W.std(klasse('lack', params));
+  },
+  /** Glas der Welt: Rauheit 0,2 bis 0,35, kein Metall, Spiegelung höchstens 0,4, nie schwärzer als L 0,35. */
+  glas(params) {
+    return W.std(klasse('glas', params));
   },
 };

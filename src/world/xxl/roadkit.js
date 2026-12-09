@@ -467,7 +467,8 @@ export class RoadMaterials {
     // am Außenrand und an den Enden geht es in den Boden über (aGround, siehe buildPiece)
     this.grass = blendGround(W.lambert({ map: this.grassTex, ...LAYER.verge }), 'vGround', true);
     this.railTex = guardrailTexture();
-    this.rail = W.std({ map: this.railTex, metalness: 0.75, roughness: 0.38, envMapIntensity: 0.9, side: THREE.DoubleSide });
+    // lackiert wie die Schutzplanken in road.js (Materialklassen, curve.js KLASSE)
+    this.rail = W.lack({ map: this.railTex, metalness: 0.3, roughness: 0.45, side: THREE.DoubleSide });
     // Gehweg der Orte: matt und in den Farben des Stadtbaukastens, wie dessen Plätze (auch im Regen)
     this.strip = W.lambert({ map: paverTexture(PAVEMENT.cobble) });
     this.walk = W.lambert({ map: slabTexture(PAVEMENT.slab) });

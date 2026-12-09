@@ -254,15 +254,15 @@ export class Scenery {
       concreteDark: W.std({ color: 0x8f8c84, roughness: 0.95 }),
       // Stahl steht oft hinter Schildtafeln (Pfosten, Mast). Schräg gesehene Pfostenflanken stachen aus 50–100 m
       // als feine helle Linie durch die Tafel davor; der Versatz wächst mit der Schräge und hält sie dahinter.
-      // Frontal gesehene Flächen verschiebt er praktisch nicht.
-      steel: W.std({ color: 0x9aa1a8, metalness: 0.7, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 0 }),
+      // Frontal gesehene Flächen verschiebt er praktisch nicht. Lackiert statt blank (Materialklassen, curve.js KLASSE).
+      steel: W.lack({ color: 0x9aa1a8, metalness: 0.3, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 0 }),
       dark: W.std({ color: 0x2a2b2e, roughness: 0.7 }),
       white: W.std({ color: 0xf2f2ef, roughness: 0.6 }),
-      orange: W.std({ color: 0xe86b12, roughness: 0.6 }),
+      orange: W.std({ color: 0xe86b12, roughness: 0.6 }), // Notrufsäule: Signalfarbe, ohne Stilfilter
       grass: W.lambert({ map: grassTexture() }), // wie das Bankett an der Fahrbahn (auch bei Regen gleich dunkel)
-      stone: W.std({ color: 0xa79e8e, roughness: 0.95 }),
+      stone: W.matt({ color: 0xa79e8e, roughness: 0.95 }),
       water: W.std({ color: 0x9ccfff, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.55, envMapIntensity: 1.5 }),
-      redRoof: W.std({ color: 0xa3402a, roughness: 0.8 }),
+      redRoof: W.matt({ color: 0xa3402a }),
       glassBlue: W.std({ color: 0x5f7fa3, metalness: 0.8, roughness: 0.15, envMapIntensity: 1.2 }),
     };
     this.mats.grass.color = GRASS_TINT;
@@ -1747,7 +1747,7 @@ export class Scenery {
     const g = new THREE.Group();
     const white = W.std({ color: 0xf1f1ee, roughness: 0.45, metalness: 0.1 });
     const dark = W.std({ color: 0x24262b, roughness: 0.6 });
-    const glass = W.std({ color: 0x1b2430, roughness: 0.15, metalness: 0.6 });
+    const glass = W.glas({ color: 0x1b2430 });
     // Kasten und Fahrerhaus
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.5, 4.4), white);
     body.position.set(0, 1.65, 0.8);
@@ -1755,7 +1755,7 @@ export class Scenery {
     cab.position.set(0, 1.3, -2.3);
     const hood = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 0.6), white);
     hood.position.set(0, 0.85, -3.4);
-    const wind = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), W.std({ ...FRONT, color: 0x1b2430, roughness: 0.15, metalness: 0.6 }));
+    const wind = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), W.glas({ ...FRONT, color: 0x1b2430 }));
     wind.position.set(0, 1.75, -3.21);
     wind.rotation.set(-0.35, Math.PI, 0);
     const side = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), glass);
@@ -1799,7 +1799,7 @@ export class Scenery {
       mast.add(seg);
     }
     mast.position.set(0.3, 0, 1.8);
-    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.95, 20, 8, 0, Math.PI * 2, 0, 0.75), W.std({ color: 0xe9eaec, roughness: 0.35, side: THREE.DoubleSide }));
+    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.95, 20, 8, 0, Math.PI * 2, 0, 0.75), W.lack({ color: 0xe9eaec, side: THREE.DoubleSide }));
     dish.position.set(0.3, 8.75, 1.8);
     dish.rotation.set(0.5, 0, -0.9);
     const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 6), this.mats.steel);
@@ -1833,10 +1833,11 @@ export class Scenery {
 
   makeBlitzer() {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.7, 0.55), W.std({ color: 0x9da3a8, metalness: 0.4, roughness: 0.5 }));
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.7, 0.55), W.lack({ color: 0x9da3a8, metalness: 0.3 }));
     body.position.y = 1.35;
-    // Fenster 1,5 cm vor dem Gehäuse (statt 5 mm) und mit Polygon-Offset
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.5), W.std({ ...FRONT, color: 0x101418, metalness: 0.8, roughness: 0.1 }));
+    // Fenster 1,5 cm vor dem Gehäuse (statt 5 mm) und mit Polygon-Offset. Dunkel wie die Kameraaugen der Blitzer im
+    // Ort (kit/street.js speedCamera): ein Kennzeichen des Blitzers, kein Fensterglas (curve.js W.glas)
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.5), W.std({ ...FRONT, color: 0x101418, metalness: 0.3, roughness: 0.1 }));
     win.position.set(0, 2.2, 0.29);
     const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), W.basic({ ...FRONT, color: 0xffffff }));
     flash.position.set(0, 1.75, 0.29);
@@ -1848,7 +1849,7 @@ export class Scenery {
 
   makeTurbine() {
     const g = new THREE.Group();
-    const m = W.std({ color: 0xf3f4f5, roughness: 0.55 });
+    const m = W.lack({ color: 0xf3f4f5, roughness: 0.55 });
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 2.4, 92, 12), m);
     tower.position.y = 46;
     const nac = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.8, 10), m);
@@ -1881,7 +1882,7 @@ export class Scenery {
 
   makeChurch() {
     const g = new THREE.Group();
-    const wall = W.std({ color: 0xf3ecdc, roughness: 0.9 });
+    const wall = W.matt({ color: 0xf3ecdc, wand: true });
     const nave = new THREE.Mesh(new THREE.BoxGeometry(9, 8, 18), wall);
     nave.position.set(0, 4, 4);
     // Walmdach über dem Schiff: die vierseitige Pyramide zuerst drehen (Kanten parallel zu den Wänden) und erst dann
@@ -1891,7 +1892,7 @@ export class Scenery {
     roof.position.set(0, 10.5, 4);
     const tower = new THREE.Mesh(new THREE.BoxGeometry(4.5, 20, 4.5), wall);
     tower.position.set(0, 10, -7);
-    const spire = new THREE.Mesh(new THREE.ConeGeometry(3.4, 10, 4), W.std({ color: 0x4a8576, roughness: 0.7 }));
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(3.4, 10, 4), W.matt({ color: 0x4a8576 }));
     spire.rotation.y = Math.PI / 4;
     spire.position.set(0, 25, -7);
     // Zierrat als ein eingefärbtes Stück: Rundbogenfenster, Tür, Schallluken, Turmuhren, Turmkugel. Alles steht
@@ -1992,7 +1993,7 @@ export class Scenery {
         return t;
       })();
       this.mats.noiseWall = W.std({ map: tex, roughness: 0.8 });
-      this.mats.wallPost = W.std({ color: 0x74838a, metalness: 0.4, roughness: 0.55 });
+      this.mats.wallPost = W.lack({ color: 0x74838a, metalness: 0.3, roughness: 0.55 });
       this.wallPostGeo = new THREE.BoxGeometry(0.42, 4.45, 0.24);
       this.wallPostGeo.translate(0, 2.225, 0);
     }

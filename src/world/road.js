@@ -255,7 +255,9 @@ export class Road {
 
     // --- Schutzplanken --------------------------------------------------
     this.railTex = guardrailTexture();
-    this.railMat = W.std({ map: this.railTex, metalness: 0.75, roughness: 0.38, envMapIntensity: 0.9, side: THREE.DoubleSide });
+    // lackiert statt blank (Materialklassen, curve.js KLASSE): Mit Metall 0,75 spiegelte die Planke die Umgebung und
+    // lief je nach Blickwinkel dunkel an
+    this.railMat = W.lack({ map: this.railTex, metalness: 0.3, roughness: 0.45, side: THREE.DoubleSide });
     const rUV = (x, y, z, side) => [-z / 4, side];
     const rails = [];
     const addRail = (x, facing) => {
@@ -278,7 +280,7 @@ export class Road {
     // Pfosten (alle 2 m) – periodische Instanzen, verschoben um s mod 2
     const postGeo = new THREE.BoxGeometry(0.1, 0.8, 0.07);
     postGeo.translate(0, 0.4, 0);
-    const postMat = W.std({ color: 0x8e9398, metalness: 0.6, roughness: 0.5 });
+    const postMat = W.lack({ color: 0x8e9398, metalness: 0.3 });
     this.postSpacing = 2;
     const postX = [MEDIAN_X, ROAD.right + 0.72, ONCOMING(ROAD.right) - 0.72];
     const nPosts = Math.floor(700 / this.postSpacing);
