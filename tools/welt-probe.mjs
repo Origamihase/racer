@@ -4,14 +4,16 @@
 // die Prüfstände ohne Grafik kennen die Welt nur als Plan, und die Browser-Probe schaut nur an den Start.
 //
 //   npm run welt                          (braucht docs/game.js: npm run build)
-//   npm run welt -- --bilder ORDNER       legt zusätzlich von jedem Halt ein Bild ab (vier Ansichten nebeneinander)
+//   npm run welt -- --bilder ORDNER       legt zusätzlich von jedem Halt ein Bild ab (vier Ansichten nebeneinander),
+//                                         dazu vom Regenhalt am Ende (regen-1.png)
 //   npm run welt -- --docs ORDNER         ein anderer gebauter Stand (z. B. main, für tools/bilderbogen.mjs)
 //   npm run welt -- --nur-bilder          nur fahren und Bilder ablegen, nichts prüfen
 //   npm run welt -- --halte 8             nur die ersten 8 Halte (zum Ausprobieren)
 //
 // Geprüft wird:
 // 1. Rundfahrt: Jedes Ziel wird erreicht, jede Art von Halt kommt vor, die Seite wirft unterwegs keinen Fehler.
-// 2. Bild: Jede Ansicht jedes Halts zeigt etwas (kein schwarzes, weißes oder einfarbiges Bild).
+// 2. Bild: Jede Ansicht jedes Halts zeigt etwas (kein schwarzes, weißes oder einfarbiges Bild), auch beim Regenhalt
+//    am Ende der Rundfahrt (für die Stil-Kennzahlen im Bilderbogen, tools/lib/stilmass.mjs).
 // 3. Stützpunkte: Kein Bauteil läuft in einer Kurve sichtbar gerade weiter (tools/lib/stuetzpunkte.mjs) – so standen
 //    die Brücken über Flüsse neben ihrer Straße.
 // 4. Last: Dreiecke und Zeichenaufrufe je Bild bleiben unter den Grenzen (GRENZEN). Die Zahlen hängen nicht vom
@@ -98,40 +100,46 @@ const last = { cockpit: { dreiecke: 0, aufrufe: 0 }, aussen: { dreiecke: 0, aufr
 const bestand = { geometrien: 0, texturen: 0 };
 const ANSICHTEN = [['cockpit', 'cockpit', null], ['drohne', 'drone', null], ['zurück', 'drone', KAMERA.zurueck], ['hoch', 'drone', KAMERA.hoch]];
 
+/** Die vier Ansichten des Stands (ANSICHTEN); mitLast: Dreiecke und Aufrufe je Bild gegen GRENZEN prüfen. */
+async function ansichten(wo, mitLast) {
+  const reihe = [];
+  for (const [name, sicht, kam] of ANSICHTEN) {
+    await s.ev((v) => {
+      __MA.view = v;
+    }, sicht);
+    await s.kamera(kam);
+    await s.schritt(1 / 30);
+    const b = await s.bild(sicht === 'cockpit' ? 2 : 1);
+    reihe.push(b);
+    if (NUR_BILDER) continue;
+    ok(farben(b) > 20, `${wo}, Ansicht ${name}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+    if (mitLast && (name === 'cockpit' || name === 'drohne')) {
+      const L = await s.ev(() => {
+        const r = __MA.renderer.info;
+        r.autoReset = false;
+        r.reset();
+        __MA.redraw();
+        const out = { dreiecke: r.render.triangles, aufrufe: r.render.calls };
+        r.autoReset = true;
+        return out;
+      });
+      const art = name === 'cockpit' ? 'cockpit' : 'aussen';
+      last[art].dreiecke = Math.max(last[art].dreiecke, L.dreiecke);
+      last[art].aufrufe = Math.max(last[art].aufrufe, L.aufrufe);
+      ok(L.dreiecke <= GRENZEN[art].dreiecke, `${wo}, Ansicht ${name}: ${L.dreiecke.toLocaleString('de')} Dreiecke je Bild (Grenze ${GRENZEN[art].dreiecke.toLocaleString('de')})`);
+      ok(L.aufrufe <= GRENZEN[art].aufrufe, `${wo}, Ansicht ${name}: ${L.aufrufe} Zeichenaufrufe je Bild (Grenze ${GRENZEN[art].aufrufe})`);
+    }
+  }
+  await s.kamera(null);
+  return reihe;
+}
+
 let halte = [];
 try {
   halte = await rundfahrt(s, async (h) => {
     const th = Date.now();
     const wo = `Halt ${h.nr} (${h.art}${h.name ? ' ' + h.name : ''}, auf dem Weg nach ${h.ziel})`;
-    const reihe = [];
-    for (const [name, sicht, kam] of ANSICHTEN) {
-      await s.ev((v) => {
-        __MA.view = v;
-      }, sicht);
-      await s.kamera(kam);
-      await s.schritt(1 / 30);
-      const b = await s.bild(sicht === 'cockpit' ? 2 : 1);
-      reihe.push(b);
-      if (NUR_BILDER) continue;
-      ok(farben(b) > 20, `${wo}, Ansicht ${name}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
-      if (name === 'cockpit' || name === 'drohne') {
-        const L = await s.ev(() => {
-          const r = __MA.renderer.info;
-          r.autoReset = false;
-          r.reset();
-          __MA.redraw();
-          const out = { dreiecke: r.render.triangles, aufrufe: r.render.calls };
-          r.autoReset = true;
-          return out;
-        });
-        const art = name === 'cockpit' ? 'cockpit' : 'aussen';
-        last[art].dreiecke = Math.max(last[art].dreiecke, L.dreiecke);
-        last[art].aufrufe = Math.max(last[art].aufrufe, L.aufrufe);
-        ok(L.dreiecke <= GRENZEN[art].dreiecke, `${wo}, Ansicht ${name}: ${L.dreiecke.toLocaleString('de')} Dreiecke je Bild (Grenze ${GRENZEN[art].dreiecke.toLocaleString('de')})`);
-        ok(L.aufrufe <= GRENZEN[art].aufrufe, `${wo}, Ansicht ${name}: ${L.aufrufe} Zeichenaufrufe je Bild (Grenze ${GRENZEN[art].aufrufe})`);
-      }
-    }
-    await s.kamera(null);
+    const reihe = await ansichten(wo, true);
     // der Name ohne laufende Nummer der Fahrt: Kommt ein Halt dazu oder fällt einer weg, bleiben die übrigen vergleichbar
     if (BILDER) writeFileSync(join(BILDER, `${h.art}-${h.zahl}${h.name ? '-' + h.name.replace(/[^\wäöüÄÖÜß]+/g, '-').replace(/-$/, '') : ''}.png`), alsPng(nebeneinander(reihe)));
     if (!NUR_BILDER) {
@@ -155,6 +163,28 @@ if (!NUR_BILDER) {
   ok(neu.length <= GRENZEN.programmeNeu, `${neu.length} Shader-Programme erst unterwegs übersetzt (Grenze ${GRENZEN.programmeNeu}): jedes ruckelt beim ersten Auftreten`);
   console.log(`Last: Cockpit bis ${last.cockpit.dreiecke.toLocaleString('de')} Dreiecke und ${last.cockpit.aufrufe} Aufrufe je Bild; außen bis ${last.aussen.dreiecke.toLocaleString('de')} und ${last.aussen.aufrufe}`);
   console.log(`Bestand: bis ${bestand.geometrien} Geometrien, ${bestand.texturen} Texturen; ${neu.length} Shader-Programme unterwegs neu (nach ${bekannt.size} beim Laden)`);
+}
+
+// Regenhalt für die Stil-Kennzahlen des Bilderbogens (Paket P0 „Stylized 3D“, 09.12.2026: im Regen lief fast ein
+// Fünftel des Cockpits schwarz zu): wo der Wagen am Ende der Rundfahrt im letzten Ort steht, voller Regen, dieselben
+// vier Ansichten. Erst nach allen Halten und nach Last und Bestand: Tropfen auf der Scheibe und der Wischer sollen keinen
+// anderen Halt verändern, und die Prüfungen messen weiter dieselbe Fahrt.
+{
+  const tr = Date.now();
+  try {
+    const z = await s.wo();
+    if (z.state !== 'drive') throw new Error(`Die Fahrt ist zu Ende (${z.state})`);
+    await s.ev(() => __MA.rain(1));
+    // Licht und Wolken stehen sofort; nach drei Sekunden liegen Tropfen auf der Scheibe und der Wischer läuft
+    await s.schritt(3);
+    const reihe = await ansichten('Regenhalt', false);
+    if (BILDER) writeFileSync(join(BILDER, 'regen-1.png'), alsPng(nebeneinander(reihe)));
+    console.log(`✓ Regenhalt am Ende der Rundfahrt (${sek(tr)})`);
+  } catch (e) {
+    // mit dem Stand von main (nur Bilder für den Bilderbogen) bloß ein Hinweis: Dann fehlt dort dieses eine Bild
+    if (NUR_BILDER) console.log(`Regenhalt ausgelassen: ${e.message}`);
+    else ok(false, `Regenhalt: ${e.message}`);
+  }
 }
 ok(!s.fehler.length, `Die Seite meldet Fehler:\n    ${s.fehler.slice(0, 8).join('\n    ')}`);
 await s.zu();
