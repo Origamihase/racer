@@ -69,8 +69,8 @@ function mats() {
     glass: W.std({ color: 0x2c3d52, metalness: 0.5, roughness: 0.12, envMapIntensity: 1.15 }),
     detail: W.std({ vertexColors: true, roughness: 0.6, metalness: 0.15 }),
     // reines Rot: das Rücklicht leuchtet immer (am Tag gut sichtbar, bei Regen und trübem Himmel kräftiger, siehe
-    // setVehicleLights), das Bremslicht deutlich heller. Noch heller kippt es im ACES-Tonemapping nach Orange und
-    // sähe aus wie ein Blinker.
+    // setVehicleLights), das Bremslicht deutlich heller. Noch heller kippt es im Tonemapping (bis 09.12.2026 ACES,
+    // seitdem AgX) nach Orange und sähe aus wie ein Blinker.
     tail: W.std({ color: 0x2a0505, emissive: 0xff0000, emissiveIntensity: LIGHTS.tail[0], roughness: 0.3 }),
     brake: W.std({ color: 0x5a0a0a, emissive: 0xff0000, emissiveIntensity: LIGHTS.brake, roughness: 0.3 }),
     // dunkles Radhaus, von beiden Seiten sichtbar

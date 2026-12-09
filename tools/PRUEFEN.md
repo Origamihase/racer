@@ -122,8 +122,9 @@ im Farbraum OKLab mit denselben Formeln wie in der Analyse der Phase 1 (Helligke
 und 95. Perzentil der Helligkeit, fast schwarz (L unter 0,25), sehr satt (C über 0,15), mittlere Buntheit, Wiesengrün
 (Farbton 110 bis 160° bei C über 0,06) mit Buntheit und Farbton, Körnung (mittlerer Laplace der Helligkeit × 100). Der
 Regenhalt am Ende der Rundfahrt (`regen-1`) steht für sich. Aufgeklappt: dieselben Zahlen je Halt; im Artefakt als
-`bogen/kennzahlen.json`. Die Zahlen hängen nicht vom Rechner ab (feste Rundfahrt, Software-Grafik), wohl aber von der
-Bildgröße: Die Halte sind 640 × 360 Pixel je Ansicht, die Bilder der Phase 1 waren 1600 × 900.
+`bogen/kennzahlen.json`. Beide Stände fahren auf demselben Rechner; zwischen zwei Rechnern weichen die Zahlen in der
+letzten Stelle ab (Körnung im Cockpit lokal 5,21, in der CI 5,20). Sie hängen von der Bildgröße ab: Die Halte sind
+640 × 360 Pixel je Ansicht, die Bilder der Phase 1 waren 1600 × 900.
 
 `npm run farbinventur` zählt die Farbwerte im Quelltext von Welt, Modellen und Cockpit (0xRRGGBB und '#rrggbb'): wie
 viele fast schwarz, fast weiß oder sehr satt sind, wie viele genau einen Wert der Palette (`src/world/kit/palette.js`)
