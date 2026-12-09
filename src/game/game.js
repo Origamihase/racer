@@ -48,6 +48,8 @@ export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
  * Sekunden, ist es eine Serie: Der Chat rastet aus, der Rand oben sagt es, und das Studio lobt sie immer. Eine neue
  * Höchstgeschwindigkeit ab praiseKmh lobt es auch.
  */
+/** So viele Sekunden darf Mini Adams Megafon (Taste H) warten, bis ein laufender Satz fertig ist; danach entfällt es. */
+export const MEGAFON_STALE = 5;
 export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
 /** So viele Sekunden nach dem Start erinnert das Sprachstudio an frühere Streams (nach Gruß und ersten Geboten). */
 const MEMORY_AT = 40;
@@ -489,9 +491,12 @@ export class Game {
 
   /**
    * OMI spricht (mit Gong, Untertitel und Augen-Animation). navi: die Navi-Durchsage zu einem neuen Ziel (ziel.js
-   * announceTarget) – eigener Gong, großer Untertitel, veraltet nie in der Warteschlange.
+   * announceTarget) – eigener Gong, großer Untertitel, veraltet nie in der Warteschlange. priority: wichtig – vor den
+   * anderen in der Warteschlange, und in einer Szene wartet es bis nach ihr (sayHeld); false: Geplauder, entfällt in
+   * einer Szene. vorn: nur jetzt wichtig (eine Ausfahrt in 750 Metern, ein Blitzer) – vor den anderen, aber nie nach
+   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE).
    */
-  say(text, mood = 'talk', { priority = true, scene = false, navi = false } = {}) {
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     if (!scene && (this.charging || this.tv || this.automat)) {
@@ -514,9 +519,9 @@ export class Game {
       // steht, sobald sie wirklich spricht, und geht mit, wenn der Satz entfällt
       let line = null;
       const dur = this.speech.say(text, 'board', {
-        priority,
+        priority: priority || vorn,
         episode: scene && !!this.tv,
-        ...(navi ? { stale: Infinity } : {}),
+        ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
         onStart: (d) => {
           nomi.speak(d);
           line = navi ? this.ui.naviDurchsage(text, d + 1.5) : this.ui.nomi(text, d + 0.8);
@@ -525,8 +530,8 @@ export class Game {
       });
       this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.8);
     };
-    // OMI hat das Wort: Das Sprachstudio verstummt mitten im Satz und wartet, bis sie fertig ist – sein Untertitel
-    // geht mit (wie bei jedem abgebrochenen Satz), statt nach ihrem halb gesagt wieder dazustehen
+    // OMI hat das Wort: Das Sprachstudio sagt nichts Neues mehr, bis sie fertig ist (ein Satz, den es gerade spricht,
+    // redet aus – OMI kommt gleich danach, speech.js say)
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
     // (die Navi-Durchsage beginnt nach ihrem Gong)
@@ -847,8 +852,9 @@ export class Game {
     this.megafonCd = 15;
     this.audio.megafon();
     const n = this.traffic.megafon(this.player);
-    // (keep: OMI drängelt sich nicht daran vorbei, speech.js say)
-    this.speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { keep: true });
+    // (gehört zum Moment: vor allen ohne Vorrang, und kommt es nicht binnen MEGAFON_STALE Sekunden dran, entfällt es –
+    // dann sind die Autos ohnehin schon zur Seite gefahren)
+    this.speech.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { priority: true, stale: MEGAFON_STALE });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 4);
     this.eco.cheer('megafon');
     this.onMood('megafon', 2.6);

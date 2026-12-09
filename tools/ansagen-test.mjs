@@ -595,13 +595,18 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   // Sätze mit Vorrang hinter einem laufenden kommen in ihrer Reihenfolge, wie ihre Untertitel
   for (const t of ['Regen erkannt.', 'Neues Ziel: Hanau.', 'Akku fast leer.']) sp.say(t, 'board', { priority: true });
   ok(sp.current.text === 'Regen erkannt.' && sp.queue.map((q) => q.text).join('|') === 'Neues Ziel: Hanau.|Akku fast leer.', `Vorrang: ${sp.queue.map((q) => q.text).join(' | ')} warten (neuester zuerst?)`);
-  // eine Durchsage, die OMI aus der Warteschlange drängt, meldet das; eine, die gar nicht hineinkommt, hat Dauer 0
+  // OMI fällt niemandem ins Wort und wirft keine wartende Durchsage hinaus (Besitzer, 09.12.2026): Sie stellt sich davor;
+  // eine Durchsage, die zu lange gewartet hat, verfällt und meldet das; eine, die gar nicht hineinkommt, hat Dauer 0
   sp.stopAll();
   let dropped = 0;
-  sp.say('Sprachstudio spricht.', 'sprachstudio');
+  let cut = 0;
+  sp.say('Sprachstudio spricht.', 'sprachstudio', { onDrop: () => cut++ });
   ok(sp.say('Eine Durchsage.', 'kassandra', { onDrop: () => dropped++ }) > 0, 'Durchsage kommt nicht in die Warteschlange');
   sp.say('OMI sagt etwas.', 'board', { priority: true });
-  ok(dropped === 1 && !sp.queue.some((q) => q.text === 'Eine Durchsage.'), `Verdrängte Durchsage: onDrop ${dropped}×`);
+  ok(!cut && sp.current?.text === 'Sprachstudio spricht.' && sp.queue.map((q) => q.text).join('|') === 'OMI sagt etwas.|Eine Durchsage.', `OMI drängelt: ${cut}× abgebrochen, wartend ${sp.queue.map((q) => q.text).join(' | ')}`);
+  sp.queue.find((q) => q.text === 'Eine Durchsage.').at -= 60_000;
+  sp.prune();
+  ok(dropped === 1 && !sp.queue.some((q) => q.text === 'Eine Durchsage.'), `Veraltete Durchsage: onDrop ${dropped}×`);
   sp.stopAll();
   for (let i = 0; i < 4; i++) sp.say(`Satz ${i}.`, 'kassandra');
   ok(sp.say('Einer zu viel.', 'kassandra') === 0, 'Ein Satz über der vollen Warteschlange meldet eine Dauer');
@@ -617,7 +622,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   sp.say('Neuer Stream.', 'board');
   ok(sp.current?.text === 'Neuer Stream.', 'Nach stopAll aus der Pause spricht niemand');
   sp.stopAll();
-  console.log('  Sprachausgabe: Vorrang in Reihenfolge, verdrängte Durchsage gemeldet, Pause hält den Satz an, Neustart hebt sie auf');
+  console.log('  Sprachausgabe: Vorrang in Reihenfolge, niemand fällt ins Wort, veraltete Durchsage gemeldet, Pause hält den Satz an, Neustart hebt sie auf');
 }
 
 // Nach dem Stopp, Neustart oder Ende des Streams: geplante Ansagen, Abspann im Ladestopp, Zeiten des neuen Streams

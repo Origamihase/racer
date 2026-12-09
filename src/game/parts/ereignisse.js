@@ -152,7 +152,8 @@ export const FACTS = {
 export const ORTSGEDAECHTNIS = { share: 0.45, drin: [9, 16], ziel: [45, 90], zielAnteil: 0.5 };
 // Radarwarner (Shop): so viele Meter vor dem Tempo-120-Schild eines Blitzers schlägt er an (ahead); erst piept das
 // Kästchen (audio.js RADAR_BEEP, gut 0,6 s), lead Sekunden später – wenn es fertig ist – folgen OMIs Gong und ihre Ansage
-export const RADAR = { ahead: 180, lead: 0.7 };
+// stale: so viele Sekunden darf OMIs Warnung warten (ein laufender Satz redet aus), danach ist der Blitzer vorbei
+export const RADAR = { ahead: 180, lead: 0.7, stale: 3 };
 // so viele Meter vor dem ersten Schild der 120-Zone am Blitzer beginnt der Tempomat zu bremsen
 export const ZONE_LEAD = 250;
 
@@ -266,7 +267,7 @@ export class EreignissePart {
       if (!this.cam.warned.has(c.key)) {
         this.cam.warned.add(c.key);
         this.audio.radar();
-        this.later(RADAR.lead, () => this.say(BOARD.blitzer, 'wink'));
+        this.later(RADAR.lead, () => this.say(BOARD.blitzer, 'wink', { priority: false, vorn: true, stale: RADAR.stale }));
       }
       this.cam.alarm = c;
     }
@@ -405,21 +406,34 @@ export class EreignissePart {
       if (fremd || !ready() || !this.dsQuiet(this.voiceUntil > H ? this.voiceUntil : before, goal, !held, quiet)) return void this.later(0.5, go);
       const item = { dropped: false, ended: false, line: null };
       release();
+      // (done erst, wenn sie wirklich spricht: Verfällt sie in der Warteschlange, beginnt nichts und niemand zahlt – Lava
+      // bezahlt in done; bis 09.12.2026 kam done schon beim Einreihen. Spricht sie gleich beim Einreihen, kommt done
+      // nach said und voiceUntil unten: sofort)
+      let sofort = true;
+      let jetzt = null;
+      let started = false;
       const dur = this.speech.say(text, voice, {
         ds: true,
-        onStart: (d) => (item.line = this.ui.durchsage(VOICES[voice].label, text, d + 1, name)),
+        onStart: (d) => {
+          item.line = this.ui.durchsage(VOICES[voice].label, text, d + 1, name);
+          if (started) return;
+          started = true;
+          if (sofort) jetzt = d;
+          else done?.(d, item);
+        },
         onEnd: () => (item.ended = true),
         onDrop: () => {
           item.dropped = true;
           if (item.line) item.line.t = 0;
         },
       });
+      sofort = false;
       if (!dur) return;
       this.said = { t: this.t, voice, end: this.t + dur };
       this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
       // (der Takt läuft ab hier: Die nächste vom Stapel kommt im üblichen Abstand nach dieser)
       this.T.durchsage = Math.max(this.T.durchsage, D.gap());
-      done?.(dur, item);
+      if (jetzt !== null) done?.(jetzt, item);
     };
     this.later(DS.speak, go);
   }
@@ -582,7 +596,8 @@ export class EreignissePart {
           this.audio.megafon();
           // Mini Adam ruft den Wunsch durchs Megafon – mit seiner Stimme
           let line = null;
-          const dur = this.speech.say(text, 'adam', { onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
+          // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt)
+          const dur = this.speech.say(text, 'adam', { stale: 30, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
           if (!dur) return;
           this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
         });
@@ -653,7 +668,7 @@ export class EreignissePart {
       if (this.hasRadar && !b.announced && p.s > b.limitS - RADAR.ahead) {
         b.announced = true;
         this.audio.radar();
-        this.later(RADAR.lead, () => this.say(BOARD.blitzer, 'wink'));
+        this.later(RADAR.lead, () => this.say(BOARD.blitzer, 'wink', { priority: false, vorn: true, stale: RADAR.stale }));
       }
       if (!b.checked && p.s > b.camS) {
         b.checked = true;

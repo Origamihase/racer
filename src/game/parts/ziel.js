@@ -45,7 +45,8 @@ export function fountainIn(t) {
  * Vorwegweiser, signplan.js BOARD_D), bis late Meter davor; eine Ausfahrt, an der die Route vorbeiführt, höchstens alle
  * gap Sekunden.
  */
-export const EXIT_CALL = { at: 1000, late: 700, gap: 90 };
+// stale: so viele Sekunden darf die Ansage warten (ein laufender Satz redet aus), dann stimmen die Meter nicht mehr
+export const EXIT_CALL = { at: 1000, late: 700, gap: 90, stale: 4 };
 /** OMIs Satz zur nächsten Ausfahrt (trip.nextExit): Name wie auf dem Schild, Meter in Worten, was die Route dort tut. */
 export function exitLine(nx) {
   const L = BOARD.exit;
@@ -98,7 +99,7 @@ export class ZielPart {
     }
     this.exitSaid = nx.fork;
     this.exitSaidT = this.t;
-    this.say(exitLine(nx), 'talk', { priority: false });
+    this.say(exitLine(nx), 'talk', { priority: false, vorn: true, stale: EXIT_CALL.stale });
   }
 
   updateNavi(dt) {
@@ -1260,12 +1261,11 @@ export class ZielPart {
     const S = SCHOENER_BRUNNEN;
     if (this.tv) this.tv.called = true;
     this.audio.megafon();
-    // ein Satz der Folge (episode) und sofort (cut): vor allem, was sonst wartet; der Gruß davor redet aus (die Folge
+    // ein Satz der Folge (episode): vor allem, was sonst wartet; der Gruß davor redet aus (die Folge
     // wird nie unterbrochen – brunnenMegafon wählt ihn so kurz, dass er vorher endet). Sein Untertitel kommt mit ihm
     // und bleibt oben, bis er abläuft (top), auch wenn derweil ein anderer Satz kommt
     const dur = this.speech.say(S.say, 'brunnen', {
       episode: true,
-      cut: true,
       onStart: (d) => {
         const line = this.ui.megafon(S.text, d + 1.2, '', SCHOENNBRUN.label);
         if (line && typeof line === 'object') line.top = true;
