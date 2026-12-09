@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { PAL } from './palette.js';
 import { ball, rod, cone, disc, box, lathe, tube, face, prism, puffs, move, fuse, tone, blend, paint, tris } from './shapes.js';
+import { stil } from './stil.js';
 import { mulberry32 } from '../../util.js';
 
 const WHITE = 0xffffff;
@@ -1316,7 +1317,7 @@ export function createNatureKit(F) {
       if (g.tint) {
         const m = new THREE.InstancedMesh(g.tint, matte, 1);
         m.setMatrixAt(0, unit);
-        m.setColorAt(0, new THREE.Color(tint ?? g.info.tints[0]));
+        m.setColorAt(0, new THREE.Color(stil(tint ?? g.info.tints[0])));
         group.add(m);
       }
       if (g.body) group.add(new THREE.Mesh(g.body, matte));

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { stil, abgeleitet } from './stil.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -20,17 +21,18 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** Farbton heller (k > 1) oder dunkler machen, optional kräftiger (sat > 1); Hex rein, Hex raus. */
 export function tone(hex, k, sat = 1) {
   _a.setHex(hex).getHSL(_hsl, THREE.SRGBColorSpace);
-  return _a.setHSL(_hsl.h, clamp01(_hsl.s * sat), clamp01(_hsl.l * k), THREE.SRGBColorSpace).getHex();
+  return abgeleitet(_a.setHSL(_hsl.h, clamp01(_hsl.s * sat), clamp01(_hsl.l * k), THREE.SRGBColorSpace).getHex(), hex);
 }
 
 /** Zwei Farbtöne mischen (t = 0: a, t = 1: b). */
 export function blend(a, b, t) {
-  return _a.setHex(a).lerp(_b.setHex(b), t).getHex();
+  return abgeleitet(_a.setHex(a).lerp(_b.setHex(b), t).getHex(), a, b);
 }
 
 /**
  * Vertex-Farben setzen. col: Hex oder [unten, oben] (Verlauf über die Höhe y0 … y1, Vorgabe: Ausdehnung des
- * Teils). ao: so viel dunkler am Fuß (läuft nach oben weich aus), under: so viel dunkler an Unterseiten.
+ * Teils). ao: so viel dunkler am Fuß (läuft nach oben weich aus), under: so viel dunkler an Unterseiten. Die Farben
+ * laufen durch den Stilfilter (stil.js); Werte der Palette und reines Weiß bleiben, wie sie sind.
  */
 export function paint(geo, col = 0xffffff, { ao = 0.14, under = 0, y0, y1 } = {}) {
   const g = geo.index ? geo.toNonIndexed() : geo;
@@ -46,8 +48,8 @@ export function paint(geo, col = 0xffffff, { ao = 0.14, under = 0, y0, y1 } = {}
   }
   const span = Math.max(1e-6, hi - lo);
   const two = Array.isArray(col);
-  _a.setHex(two ? col[0] : col);
-  _b.setHex(two ? col[1] : col);
+  _a.setHex(stil(two ? col[0] : col));
+  _b.setHex(stil(two ? col[1] : col));
   const arr = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
     const t = clamp01((pos.getY(i) - lo) / span);
@@ -202,7 +204,7 @@ export function sweep(profile, x0, x1, n = 1) {
       for (const [x, [y, z, ny, nz, c]] of quad) {
         pos.push(x, y, z);
         nrm.push(0, ny, nz);
-        _a.setHex(c);
+        _a.setHex(stil(c));
         col.push(_a.r, _a.g, _a.b);
       }
     }

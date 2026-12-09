@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
 import { schriftTextur } from './schrift.js';
+import { PAL } from './world/kit/palette.js';
 
 let maxAniso = 8;
 export function setMaxAnisotropy(v) {
@@ -157,8 +158,11 @@ function noiseSpeckle(ctx, W, H, n, color, seed) {
 }
 
 // Grundton des Rasens (das Mittel der beiden Mähstreifen). Auch die Wiesen der XXL-Welt nehmen ihn als Grund: sonst
-// läge der gemähte Streifen der Autobahn als heller Balken in einer dunkleren Wiese.
-export const GRASS_RGB = [117, 189, 86];
+// läge der gemähte Streifen der Autobahn als heller Balken in einer dunkleren Wiese. Ein Grün aus einer Quelle: der
+// Ton ist PAL.grass[1] (Stylized 3D, Paket P2), alle Grüntöne des Rasens sind davon abgeleitet.
+export const GRASS_RGB = [(PAL.grass[1] >> 16) & 255, (PAL.grass[1] >> 8) & 255, PAL.grass[1] & 255];
+/** Rasenton heller (k > 1) oder dunkler, mit Deckkraft a, als CSS-Farbe. */
+const grasston = (k, a = 1) => `rgba(${GRASS_RGB.map((c) => Math.min(255, Math.round(c * k))).join(',')},${a})`;
 
 // Wiese am Fahrbahnrand (kachelbar, 6 m): zwei frische Grüntöne in Mähstreifen längs der Straße, kurze Halme
 // wie Filz und kleine Blümchen (Gänseblümchen, Löwenzahn, Klee).
@@ -167,8 +171,8 @@ export function grassTexture() {
   const c = canvas(S, S);
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, S, 0);
-  const A = '#7cc45c';
-  const B = '#6db650';
+  const A = grasston(1.05);
+  const B = grasston(0.95);
   // vier Streifen je 1,5 m, weich ineinander
   for (let i = 0; i < 4; i++) {
     const col = i % 2 ? B : A;
@@ -180,7 +184,7 @@ export function grassTexture() {
   g.addColorStop(1, mid);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, S, S);
-  blotches(ctx, S, S, 40, 24, 70, ['rgba(160,222,112,0.13)', 'rgba(70,140,64,0.12)'], 3);
+  blotches(ctx, S, S, 40, 24, 70, [grasston(1.25, 0.13), grasston(0.68, 0.12)], 3);
   // Halme: kurze, leicht schräge Striche in helleren und dunkleren Tönen
   const rnd = mulberry32(8);
   ctx.lineWidth = 1.5;
@@ -190,7 +194,7 @@ export function grassTexture() {
     const y = rnd() * S;
     const l = 4 + rnd() * 6;
     const a = (rnd() - 0.5) * 0.9;
-    ctx.strokeStyle = rnd() < 0.5 ? 'rgba(170,228,120,0.3)' : 'rgba(64,132,58,0.26)';
+    ctx.strokeStyle = rnd() < 0.5 ? grasston(1.3, 0.3) : grasston(0.62, 0.26);
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + Math.sin(a) * l, y - Math.cos(a) * l);

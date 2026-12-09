@@ -10,15 +10,19 @@
 // Gezählt werden sechsstellige Hex-Werte: 0xRRGGBB (Bausteine, Materialien, Lichter) und '#rrggbb' in Texten
 // (Zeichnungen auf Canvas). Nicht gezählt: Farben aus Zahlen (setRGB, Listen wie GRASS_RGB) und rgb()- oder
 // hsl()-Texte. Schilder, Markierungen, Leuchten und Anzeigen stehen mit in der Liste; sie sind im Styleguide von der
-// Palette ausgenommen, die Inventur zeigt sie trotzdem, damit nichts unbemerkt dazukommt.
+// Palette ausgenommen, die Inventur zeigt sie trotzdem, damit nichts unbemerkt dazukommt. Nicht gezählt: der Stilfilter
+// selbst (src/world/kit/stil.js, seine Tabelle alter Palettenwerte). Seit Paket P2 zählt als „folgt der Palette“ auch
+// ein alter Palettenwert, den der Stilfilter auf den neuen umzieht.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { oklab, farbton } from './lib/stilmass.mjs';
+import { UMZUG } from '../src/world/kit/stil.js';
 
 const WURZEL = new URL('..', import.meta.url).pathname;
 // dieselben Orte wie in der Phase 1: was die Welt, die Fahrzeuge, das Cockpit und ihre Texturen färbt
 export const ORTE = ['src/world', 'src/models', 'src/cockpit', 'src/fx', 'src/scenes', 'src/textures.js'];
 const PALETTE = 'src/world/kit/palette.js';
+const FILTER = 'src/world/kit/stil.js';
 const HEX = /0x([0-9a-fA-F]{6})\b/g;
 const TEXT = /['"`]#([0-9a-fA-F]{6})\b/g;
 
@@ -31,6 +35,7 @@ function dateien(p) {
   return readdirSync(voll, { recursive: true })
     .filter((f) => f.endsWith('.js'))
     .map((f) => join(voll, f))
+    .filter((f) => relative(WURZEL, f) !== FILTER)
     .sort();
 }
 
@@ -79,8 +84,9 @@ for (const art of ['0x', '#']) {
     sehrSatt: anteil(liste, (x) => x.C > 0.17),
     satt: anteil(liste, (x) => x.C > 0.13),
     gruen: { ...anteil(liste, gruen), C: gruene.length ? gruene.reduce((a, x) => a + x.C, 0) / gruene.length : null },
-    // Werte außerhalb von palette.js, die genau einen Wert der Palette treffen
-    ausPalette: { ...anteil(ausser, (x) => palette.has(x.wert)), von: ausser.length },
+    // Werte außerhalb von palette.js, die genau einen Wert der Palette treffen oder ein alter Palettenwert sind, den der
+    // Stilfilter auf den neuen umzieht
+    ausPalette: { ...anteil(ausser, (x) => palette.has(x.wert) || UMZUG.has(x.wert)), von: ausser.length },
   };
   const jeDatei = {};
   for (const x of liste.filter(extrem)) jeDatei[x.datei] = (jeDatei[x.datei] || 0) + 1;
@@ -96,7 +102,7 @@ for (const art of ['0x', '#']) {
     zeile('sehr satt (C über 0,17)', z.sehrSatt),
     zeile('satt (C über 0,13)', z.satt),
     zeile('Grüntöne (110 bis 160°, C über 0,05)', z.gruen) + (z.gruen.C === null ? '' : `, mittlere Buntheit ${z.gruen.C.toFixed(3).replace('.', ',')}`),
-    zeile(`gleich einem Wert der Palette (von ${z.ausPalette.von} außerhalb)`, z.ausPalette),
+    zeile(`folgt der Palette (von ${z.ausPalette.von} außerhalb)`, z.ausPalette),
     `  Dateien mit den meisten Ausreißern (C über 0,17 oder L unter 0,20): ${z.ausreisser.map(([f, n]) => `${f.replace(/^src\//, '')} ${n}`).join(', ') || 'keine'}`,
     '',
   );
