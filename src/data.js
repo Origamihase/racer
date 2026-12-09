@@ -3,6 +3,7 @@
 import { pick, randInt, chance, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 import { nickZu, NICK_TEILE } from './data-nicks.js';
+import { CHAT_MEHR } from './data-chat.js';
 
 // Der Name des Spiels ist „Mini Adam – Navi ferngesteuert BrunnenTV XXL“ (GAME_NAME: Über das Spiel, Seitentitel und
 // README sagen es so). Auf dem Titelbildschirm steht er unter dem großen „Mini Adam“: GAME_SUBTITLE, dahinter GAME_XXL
@@ -914,6 +915,11 @@ export const CHAT = {
     return n;
   },
 };
+// Dazu die Zeilen aus dem Wissensarchiv (data-chat.js, je Topf angehängt; die Quellen stehen dort beschrieben)
+for (const [topf, zeilen] of Object.entries(CHAT_MEHR)) {
+  if (!Array.isArray(CHAT[topf])) throw new Error(`data-chat.js: Topf ${topf} gibt es in CHAT nicht`);
+  CHAT[topf].push(...zeilen);
+}
 function threeNumber() {
   const len = randInt(2, 4);
   let s = '';
