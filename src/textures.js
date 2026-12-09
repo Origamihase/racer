@@ -87,13 +87,15 @@ function blotches(ctx, W, H, n, rMin, rMax, colors, seed) {
  * Autobahntextur (ROAD.width × ROAD.texLength), den die Kachel abdeckt: Flecken und Körner je Quadratmeter bleiben gleich.
  */
 export function asphaltBase(ctx, W, H, k = 1) {
-  noiseFill(ctx, W, H, [116, 113, 106], 9, 7, 1);
+  // ruhig (Stylized 3D, Paket P4): feines Korn höchstens ±3 Stufen (vorher ±4,5), Flecken und Zuschlagkörner auf ein
+  // Drittel, die Körner mit halbem Kontrast. Aus der Fahrt flirrten Tausende Pünktchen; die Markierungen bleiben scharf.
+  noiseFill(ctx, W, H, [116, 113, 106], 6, 7, 1);
   // Pixel je Meter im Verhältnis zur Autobahntextur (1024 × 1024)
   const px = Math.sqrt((W * H) / (1024 * 1024) / k);
-  blotches(ctx, W, H, Math.round(46 * k), 50 * px, 150 * px, ['rgba(255,255,255,0.03)', 'rgba(40,42,48,0.035)'], 42);
+  blotches(ctx, W, H, Math.round(15 * k), 50 * px, 150 * px, ['rgba(255,255,255,0.03)', 'rgba(40,42,48,0.035)'], 42);
   // Zuschlagkörner: einzelne helle und dunkle Pünktchen
-  noiseSpeckle(ctx, W, H, Math.round(2600 * k), 'rgba(176,176,172,0.22)', 13);
-  noiseSpeckle(ctx, W, H, Math.round(2200 * k), 'rgba(70,72,78,0.2)', 14);
+  noiseSpeckle(ctx, W, H, Math.round(870 * k), 'rgba(176,176,172,0.11)', 13);
+  noiseSpeckle(ctx, W, H, Math.round(730 * k), 'rgba(70,72,78,0.1)', 14);
 }
 
 export function roadTexture() {
@@ -164,8 +166,9 @@ export const GRASS_RGB = [(PAL.grass[1] >> 16) & 255, (PAL.grass[1] >> 8) & 255,
 /** Rasenton heller (k > 1) oder dunkler, mit Deckkraft a, als CSS-Farbe. */
 const grasston = (k, a = 1) => `rgba(${GRASS_RGB.map((c) => Math.min(255, Math.round(c * k))).join(',')},${a})`;
 
-// Wiese am Fahrbahnrand (kachelbar, 6 m): zwei frische Grüntöne in Mähstreifen längs der Straße, kurze Halme
-// wie Filz und kleine Blümchen (Gänseblümchen, Löwenzahn, Klee).
+// Wiese am Fahrbahnrand (kachelbar, 6 m): zwei frische Grüntöne in Mähstreifen längs der Straße, weiche helle und
+// dunkle Tupfer und wenige Blumen. Ruhig (Stylized 3D, Paket P4): Die 2.600 Halme und 51 Blümchen flirrten aus der
+// Fahrt; die Abwechslung tragen jetzt die großen Bahnen und Tupfer.
 export function grassTexture() {
   const S = 512;
   const c = canvas(S, S);
@@ -185,40 +188,24 @@ export function grassTexture() {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, S, S);
   blotches(ctx, S, S, 40, 24, 70, [grasston(1.25, 0.13), grasston(0.68, 0.12)], 3);
-  // Halme: kurze, leicht schräge Striche in helleren und dunkleren Tönen
+  // Blumen (Gänseblümchen, Löwenzahn, Klee) als weiche Tupfer auf einem verwackelten Raster: gleichmäßig verteilt,
+  // damit die Kachel nicht auffällt
   const rnd = mulberry32(8);
-  ctx.lineWidth = 1.5;
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 2600; i++) {
-    const x = rnd() * S;
-    const y = rnd() * S;
-    const l = 4 + rnd() * 6;
-    const a = (rnd() - 0.5) * 0.9;
-    ctx.strokeStyle = rnd() < 0.5 ? grasston(1.3, 0.3) : grasston(0.62, 0.26);
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.sin(a) * l, y - Math.cos(a) * l);
-    ctx.stroke();
-  }
-  // Blümchen auf einem verwackelten Raster (gleichmäßig verteilt, damit die Kachel nicht auffällt)
-  const N = 9;
+  const N = 4;
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) {
       if (rnd() < 0.3) continue;
-      const x = ((i + 0.15 + rnd() * 0.7) / N) * S;
-      const y = ((j + 0.15 + rnd() * 0.7) / N) * S;
+      const x = ((i + 0.2 + rnd() * 0.6) / N) * S;
+      const y = ((j + 0.2 + rnd() * 0.6) / N) * S;
       const kind = rnd();
-      const r = 2.1 + rnd() * 0.9;
-      ctx.fillStyle = kind < 0.55 ? '#ffffff' : kind < 0.88 ? '#ffe04a' : '#f6a9c4';
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-      if (kind < 0.55) {
-        ctx.fillStyle = '#ffd23f';
-        ctx.beginPath();
-        ctx.arc(x, y, r * 0.42, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const r = 4 + rnd() * 2;
+      const col = kind < 0.55 ? '255,255,255' : kind < 0.88 ? '255,224,74' : '246,169,196';
+      const t = ctx.createRadialGradient(x, y, 0, x, y, r);
+      t.addColorStop(0, `rgba(${col},0.85)`);
+      t.addColorStop(0.55, `rgba(${col},0.7)`);
+      t.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = t;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
   }
   return tex(c, { repeat: true });

@@ -60,7 +60,8 @@ export function meadowTexture(base = GRASS_RGB, seed = 31) {
   const ctx = c.getContext('2d');
   const img = ctx.createImageData(S, S);
   const rnd = mulberry32(seed);
-  // weiches Rauschen: grobe Zellen kachelbar interpoliert, dazu feine Halme
+  // weiches Rauschen: grobe Zellen kachelbar interpoliert, dazu ein Hauch Korn. Höchstens ±3 Stufen (Stylized 3D,
+  // Paket P4; vorher ±11): Aus der Fahrt flirrte das Pixelrauschen, die Abwechslung tragen die weichen Zellen
   const N = 16;
   const cells = Array.from({ length: N * N }, () => rnd() - 0.5);
   const cell = (i, j) => cells[((j + N) % N) * N + ((i + N) % N)];
@@ -75,7 +76,7 @@ export function meadowTexture(base = GRASS_RGB, seed = 31) {
       const su = fu * fu * (3 - 2 * fu);
       const sv = fv * fv * (3 - 2 * fv);
       const soft = (cell(i, j) * (1 - su) + cell(i + 1, j) * su) * (1 - sv) + (cell(i, j + 1) * (1 - su) + cell(i + 1, j + 1) * su) * sv;
-      const n = soft * 16 + (rnd() - 0.5) * 22;
+      const n = soft * 16 + (rnd() - 0.5) * 6;
       const k = (y * S + x) * 4;
       img.data[k] = base[0] + n * 0.8;
       img.data[k + 1] = base[1] + n;
