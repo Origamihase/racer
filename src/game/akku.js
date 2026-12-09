@@ -302,7 +302,8 @@ export class Akku {
       this.g.say(A.noPark, 'think', { priority: false });
       return;
     }
-    if (r.post >= 0) trip.setPost(r.post);
+    // (liegt der Ort abseits des Wegs, ist er ein Abstecher: trip.restsAhead, wenn am Weg nichts in Reichweite ist)
+    if (r.post >= 0) trip.setPost(r.post, !!r.abstecher);
     else trip.setStop(r.park);
     this.g.ui.dropKey('ladestopp');
     this.g.stats.stopsPlanned++;

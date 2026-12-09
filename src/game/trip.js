@@ -28,7 +28,7 @@ import {
   nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deTowards, straight, edgeLen, routeTo, routeFrom,
   stateOfNode, transitions, townLen, zubLen, spotIn, visitList, nodeTitle, exitNumber, dePos, turnAngle, PACE,
 } from '../map/graph.js';
-import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks } from '../map/parks.js';
+import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks, nearestTowns } from '../map/parks.js';
 import { zubWaterLen } from '../map/crossings.js';
 
 /** So weit (Reisekilometer) sucht nextRest geradeaus nach dem nächsten Ladepark. */
@@ -44,6 +44,19 @@ function parkRoute(pk) {
   if (!pol) {
     if (PARK_ROUTES.size >= 48) PARK_ROUTES.clear();
     PARK_ROUTES.set(pk, (pol = routeToPark(pk, true)));
+  }
+  return pol;
+}
+/**
+ * Routen zur Ladesäule eines Orts abseits des Wegs (setPost mit Abstecher, detourPost): wie routeTo zum Ort, dazu post
+ * = der Ort (daran erkennen plan, guidance und die Navi-Route den Abstecher). Gemerkt wie die Parks.
+ */
+const POST_ROUTES = new Map();
+function postRoute(place) {
+  let pol = POST_ROUTES.get(place);
+  if (!pol) {
+    if (POST_ROUTES.size >= 48) POST_ROUTES.clear();
+    POST_ROUTES.set(place, (pol = { ...routeTo(place, true), park: -1, post: place }));
   }
   return pol;
 }
@@ -157,6 +170,7 @@ export class Trip {
     this.target = -1;
     this.stop = -1; // geplanter Ladestopp (Index in PARKS) oder −1, siehe setStop
     this.post = -1; // geplanter Ladestopp an der Ladesäule eines Orts auf dem Weg (Index in places) oder −1, siehe setPost
+    this.postRoute = null; // liegt der Ort der geplanten Ladesäule abseits des Wegs: der Weg dorthin (Abstecher), sonst null
     this.policy = null; // Routenplan für die Entscheidungen: zum Ziel, bei geplantem Ladestopp erst zum Park (then: danach)
     this.planned = null; // der geplante Weg zum Ziel (siehe plan)
     this.ghosts = []; // {path, from, until, link}
@@ -426,9 +440,10 @@ export class Trip {
       const pi = this.policy.place;
       const last = path.sections[path.sections.length - 1];
       if (last && last.place === pi && last.kind !== 'ab') {
-        // wir kommen gerade von dort: ohne Ziel weiterfahren
+        // wir kommen gerade von dort: ohne Ziel weiterfahren – aus dem Ort einer Ladesäule abseits des Wegs heraus
+        // (setPost mit Abstecher) auf dem Weg zum Ziel
         const saved = this.policy;
-        this.policy = null;
+        this.policy = saved.then ?? null;
         this.leave2(path, n, via, this.pickLeave(n, via));
         this.policy = saved;
         return;
@@ -530,10 +545,10 @@ export class Trip {
   setTarget(placeIdx, road = false) {
     this.target = placeIdx;
     const T = placeIdx >= 0 ? routeTo(placeIdx, road) : null;
-    this.policy = this.stop >= 0 ? { ...this.stopRoute, then: T } : T;
+    this.policy = this.stop >= 0 ? { ...this.stopRoute, then: T } : this.postRoute ? { ...this.postRoute, then: T } : T;
     this.rePlan();
-    // (eine geplante Ladesäule, deren Ort nicht mehr auf dem neuen Weg liegt, entfällt)
-    if (this.post >= 0 && !this.restsAhead(1).some((r) => r.post === this.post)) this.setPost(-1);
+    // (eine geplante Ladesäule, deren Ort nicht mehr auf dem neuen Weg liegt, entfällt; ein Abstecher dorthin bleibt)
+    if (this.post >= 0 && !this.postRoute && !this.restsAhead(1).some((r) => r.post === this.post)) this.setPost(-1);
   }
   /**
    * Ladestopp planen: pk (Index in PARKS) oder −1 (aufheben). Bis zum Halt im Park gilt der Weg dorthin, dahinter der
@@ -542,6 +557,8 @@ export class Trip {
    * vorbeifährt, verliert ihn (Ereignis 'fork' mit stop).
    */
   setStop(pk) {
+    // (ein Park ersetzt eine geplante Ladesäule; ein Abstecher dorthin gibt seinen Weg zuerst wieder her)
+    if (pk >= 0 && this.postRoute) this.setPost(-1);
     const T = this.stop >= 0 && this.policy ? this.policy.then : this.policy;
     if (pk >= 0) this.post = -1;
     this.stop = pk;
@@ -552,13 +569,22 @@ export class Trip {
     this.version++;
   }
   /**
-   * Ladestopp an der Ladesäule eines Orts auf dem Weg planen: place (Index in places) oder −1 (aufheben). Der Weg bleibt,
-   * wie er ist (der Ort liegt auf ihm); an ihrem Haltepunkt meldet update 'post', der Wagen hält dort und lädt wie im
-   * Park. Ein geplanter Park entfällt dafür: es gibt immer nur einen geplanten Stopp.
+   * Ladestopp an der Ladesäule eines Orts planen: place (Index in places) oder −1 (aufheben). Liegt der Ort auf dem Weg,
+   * bleibt der Weg, wie er ist; abstecher: Er liegt abseits (restsAhead, wenn am Weg nichts in Reichweite ist) – dann
+   * führt der Weg erst durch den Ort, dahinter weiter zum Ziel (policy.then, wie beim Park). An ihrem Haltepunkt meldet
+   * update 'post', der Wagen hält dort und lädt wie im Park. Ein geplanter Park entfällt dafür: es gibt immer nur einen
+   * geplanten Stopp.
    */
-  setPost(place) {
+  setPost(place, abstecher = false) {
     if (place >= 0 && this.stop >= 0) this.setStop(-1);
+    const had = !!this.postRoute;
+    const T = had && this.policy ? this.policy.then : this.policy;
     this.post = place;
+    this.postRoute = place >= 0 && abstecher ? postRoute(place) : null;
+    if (had || this.postRoute) {
+      this.policy = this.postRoute ? { ...this.postRoute, then: T } : T;
+      this.rePlan();
+    }
     // das Navi zeichnet den Halt neu
     this.version++;
   }
@@ -987,7 +1013,7 @@ export class Trip {
    * ohne Ziel endet er am Haltepunkt des Parks. Ein Schatten mit onward (pastTarget) fährt am Ziel weiter nach diesem Plan.
    */
   plan() {
-    const pol0 = this.target >= 0 || this.stop >= 0 ? this.policy : null;
+    const pol0 = this.target >= 0 || this.stop >= 0 || this.postRoute ? this.policy : null;
     let P = this.planned;
     if (P && P.version === this.version && P.policy === pol0 && P.target === this.target) return P;
     P = this.planned = { version: this.version, policy: pol0, target: this.target, legs: [], end: this.s, done: false };
@@ -1012,9 +1038,19 @@ export class Trip {
         dry.policy = pol;
         goal = !pol;
       }
+      // die Ladesäule im Ort eines Abstechers (setPost): ebenso, ohne Ziel endet der Weg an ihrem Halt
+      let end = goal ? c.spotS : c.s1;
+      if (pol && pol.post >= 0 && c.kind === 'stadt' && c.place === pol.post && c.postS !== undefined && !c.postDone && c.postS > this.s && !goal) {
+        pol = pol.then;
+        dry.policy = pol;
+        if (!pol) {
+          goal = true;
+          end = c.postS;
+        }
+      }
       const hop = c.kind === 'term' && c.arrival && c.de >= 0 ? edges[c.de >> 1].km : 0;
-      legs.push({ sec: c, s0: c.s0, s1: goal ? c.spotS : c.s1, k: c.kmPerM, pace: PROFILES[c.profile].pace, fork: null, hop });
-      P.end = goal ? c.spotS : c.s1;
+      legs.push({ sec: c, s0: c.s0, s1: end, k: c.kmPerM, pace: PROFILES[c.profile].pace, fork: null, hop });
+      P.end = end;
       return goal;
     };
     let path = this.cur;
@@ -1125,8 +1161,8 @@ export class Trip {
     const t = this.shadow();
     t.asIf = true;
     t.target = place;
-    // wie setTarget: ein geplanter Ladestopp bleibt, der Weg führt erst durch den Park
-    t.policy = this.stop >= 0 ? { ...this.stopRoute, then: pol } : pol;
+    // wie setTarget: ein geplanter Ladestopp bleibt, der Weg führt erst durch den Park (oder den Ort des Abstechers)
+    t.policy = this.stop >= 0 ? { ...this.stopRoute, then: pol } : this.postRoute ? { ...this.postRoute, then: pol } : pol;
     t.planned = null;
     const r = t.reach();
     r.wende = false;
@@ -1159,7 +1195,7 @@ export class Trip {
    * Horizont der Fahrt (ihre Gabelung gibt es noch nicht).
    */
   guidance() {
-    if ((this.target < 0 && this.stop < 0) || !this.policy) {
+    if ((this.target < 0 && this.stop < 0 && !this.postRoute) || !this.policy) {
       // ohne Ziel: nur der Halt an einer geplanten Ladesäule auf dem eigenen Weg
       const sec = this.post >= 0 ? this.cur.sections.find((c) => c.s1 > this.s && c.kind === 'stadt' && c.place === this.post && c.postS !== undefined && !c.postDone) : null;
       if (!sec) return { type: 'none' };
@@ -1319,6 +1355,15 @@ export class Trip {
         const r = this.detour(pk);
         if (isFinite(r.km)) found.push({ park: pk, post: -1, name: PARKS[pk].name, node: PARKS[pk].node, m: r.m, realM: r.realM, km: r.km, planned: false, fork: null });
       }
+      // ebenso die Ladesäule des nächsten Orts über Straßen (jeder Ort hat eine): Ein Gebot änderte bei knappem Akku das
+      // Ziel, die Säule im Ort lag nicht mehr am Weg, und bis 08.12.2026 kannte der Abstecher nur Ladeparks – der nächste
+      // lag außer Reichweite, und der Wagen fuhr leer (Rüttel-Probe, zielwahl Keim 522 und 527)
+      const T = st >= 0 ? nearestTowns() : null;
+      const pi = T && isFinite(T.km[st]) ? T.place[st] : -1;
+      if (pi >= 0 && !found.some((r) => r.post === pi)) {
+        const r = this.detourPost(pi);
+        if (isFinite(r.km)) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, planned: false, fork: null, abstecher: true });
+      }
     }
     found.sort((a, b) => a.km - b.km);
     return found.slice(0, n);
@@ -1331,8 +1376,25 @@ export class Trip {
     const t = this.shadow();
     t.asIf = true;
     t.target = -1;
+    t.post = -1;
+    t.postRoute = null;
     t.stop = pk;
     t.policy = { ...parkRoute(pk), then: null };
+    t.planned = null;
+    return t.reach();
+  }
+  /**
+   * Der Weg zur Ladesäule des Orts place als Abstecher (setPost mit abstecher, gerechnet auf einem Schatten wie detour):
+   * reach bis zu ihrem Halt.
+   */
+  detourPost(place) {
+    const t = this.shadow();
+    t.asIf = true;
+    t.target = -1;
+    t.stop = -1;
+    t.post = place;
+    t.postRoute = postRoute(place);
+    t.policy = { ...t.postRoute, then: null };
     t.planned = null;
     return t.reach();
   }
@@ -1360,6 +1422,7 @@ export class Trip {
       for (const sec of br.sections) {
         if (sec.kind === 'park') return { type: 'park', park: sec.park };
         if (sec.kind === 'stadt' && sec.place === this.target) return { type: 'ziel', place: sec.place };
+        if (sec.kind === 'stadt' && this.post >= 0 && sec.place === this.post) return { type: 'post', place: sec.place };
         if (sec.kind === 'term' && !sec.arrival) return { type: sec.transit, to: sec.transitTo };
         if (sec.kind === 'ab' || sec.kind === 'land') return { type: sec.kind, road: deRoad(sec.de).label, towards: deTowards(sec.de).name, wende: sec.de === deRev(fork.de) };
       }
@@ -1371,7 +1434,7 @@ export class Trip {
     const pol = this.policy;
     if (!pol) return null;
     const st = stateOfNode(node);
-    if (pol.goal === st) return pol.park >= 0 ? { type: 'park', park: pol.park } : { type: 'ziel', place: pol.place };
+    if (pol.goal === st) return pol.park >= 0 ? { type: 'park', park: pol.park } : pol.post >= 0 ? { type: 'post', place: pol.post } : { type: 'ziel', place: pol.place };
     const t = pol.next[st];
     if (!t) return null;
     const kind = deKind(t.de);

@@ -446,6 +446,129 @@ let postRun;
   postRun = R;
 }
 
+// --- 3c. Abstecher zur Ladesäule eines Orts --------------------------------------------------------------------------
+// Ab Erlensee mit dem Ziel München und so wenig Akku, dass kein Ladepark in Reichweite liegt, weder am Weg noch als
+// Abstecher (Reichweite vorgegeben: 20 Reisekilometer; Aschaffenburg am Weg 39 km, Offenbach als Abstecher 26 km): OMI
+// nennt die Ladesäule des nächsten Orts als Abstecher (trip.js restsAhead, bis 08.12.2026 nur Ladeparks – dann gab es
+// nichts in Reichweite, und der Wagen fuhr leer: Rüttel-Probe, zielwahl Keim 522 und 527). Taste L plant ihn ein: Der Weg führt durch den Ort (setPost mit Abstecher), das Navi sagt „dann zur
+// Ladesäule …“ und im Ort den Halt. Der Wagen hält an der Säule, lädt, und danach gilt wieder der Weg nach München.
+// Ein neues Ziel davor behält den Abstecher; gestrichen gilt der alte Weg wieder.
+function abstecherStream() {
+  Math.random = mulberry32(5);
+  const trip = new Trip({ rng: Math.random });
+  const arrival = new Arrival();
+  const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
+  let ids = 0;
+  const out = { said: [], first: null, onRoute: null, parks: null, planned: null, sub: '', guide: null, halt: null, charged: null, after: null, wrong: 0, unit: null };
+  const game = new Game({
+    uhr: PRUEF_UHR,
+    traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
+    scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
+    road: loose(), sky: loose(), rain: loose(), windshield: loose({ firmware: 0, manual: () => 'wipe' }),
+    cockpit: loose({ nomi: loose() }), audio: loose(), speech: loose({ say: (t, v, o) => (o && o.onStart && o.onStart(2.5), 2.5), busy: false, queue: NONE, current: null }),
+    ui: loose({ nomi: (text) => out.said.push(text) }), fx: loose(), pickups: loose({ update: () => NONE }),
+    world: { trip: () => trip, stopping: () => !!arrival.pending, release: () => arrival.reset(), square: () => null, town: () => null },
+  });
+  game.start({ upgrades: {}, best: {} });
+  const muc = findPlace('München');
+  trip.setTarget(muc);
+  game.akku.reachable = (q) => q.km < 20;
+  const fits = (q) => game.akku.reachable(q);
+  const p = game.player;
+  p.s = trip.s;
+  p.x = trip.x;
+  p.speed = 40 / 3.6;
+  p.battery = 9.5;
+  const lim = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, slack: 0, closing: 0 };
+  p.lawful = true;
+  const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false };
+  for (let i = 0; i < 900 / DT; i++) {
+    game.T.bid = Math.max(game.T.bid, 60);
+    if (!out.planned && game.t > 1.5) {
+      out.first = trip.restsAhead(1, fits)[0] ?? null;
+      out.onRoute = trip.restsAhead(1)[0] ?? null;
+      out.parks = trip.restsAhead(4, fits).filter((r) => r.park >= 0);
+      // auf einem Schatten: Abstecher, neues Ziel davor, gestrichen (an der Fahrt ändert sich nichts)
+      if (out.first && out.first.post >= 0) {
+        const t = trip.shadow();
+        t.planned = null;
+        const before = t.policy;
+        t.setPost(out.first.post, true);
+        const via = { post: t.post, route: !!t.postRoute, then: t.policy.then === before, km: t.reach().km };
+        t.setTarget(findPlace('Würzburg'));
+        const neu = { post: t.post, route: !!t.postRoute, then: t.policy.then && t.policy.then.place === findPlace('Würzburg') };
+        t.setTarget(muc);
+        t.setPost(-1);
+        out.unit = { via, neu, back: t.policy && t.policy.place === muc && !t.postRoute && t.post === -1, direct: trip.reach().km };
+      }
+      game.akku.planStop();
+      out.planned = { stop: trip.stop, post: trip.post, route: !!trip.postRoute };
+      p.battery = 40;
+    }
+    if (out.planned && !out.sub && trip.post >= 0) {
+      const ins = new NavModel(trip).instruction();
+      if (ins.turn === 'exit') out.sub = ins.sub;
+    }
+    if (out.planned && !out.guide && trip.post >= 0) {
+      const g = trip.guidance();
+      if (g.type === 'stop') out.guide = { post: g.post, head: new NavModel(trip).instruction().head };
+    }
+    limitsFor(trip, lim, arrival.stop(trip));
+    p.setLimits(lim);
+    const sec = trip.section;
+    let want = J.L0;
+    if (sec.kind === 'ab') {
+      const f = sec.fork;
+      want = 5.625;
+      if (f && !f.taken && f.s - trip.s < J.decel - 10 && (f.forced || trip.planFor(f) === 'exit')) want = J.L0;
+    }
+    const dx = game.bau.steer(want, p.s) - (p.x + p.vx * AUTO.look);
+    ctl.steer = Math.abs(dx) > AUTO.tol ? Math.max(-1, Math.min(1, dx * AUTO.gain)) : 0;
+    const v = Math.min(lim.vmax, game.bau.zoneLimit(p.s), 130 / 3.6);
+    ctl.throttle = game.charging ? 0 : p.speed < v - 0.5 ? 1 : 0;
+    ctl.brake = p.speed > v + 3 ? 0.4 : 0;
+    const was = !!game.charging;
+    game.offAutobahn = trip.section.kind !== 'ab';
+    game.update(DT, ctl, camera);
+    if (was && !game.charging) {
+      const g = trip.guidance();
+      out.charged = { battery: p.battery, post: trip.post, route: !!trip.postRoute, target: trip.target, km: trip.reach().km, type: g.type };
+    }
+    const evs = trip.update(p.s, p.x);
+    for (const ev of evs) {
+      if (ev.type === 'fork' && ev.wrong) out.wrong++;
+      game.onTrip(ev);
+    }
+    const rest = arrival.update(trip, evs, p.speed);
+    if (rest && rest.type === 'charge') {
+      out.halt = { place: rest.sec.place, post: rest.post, park: rest.park, name: rest.name };
+      game.onTrip(rest);
+    }
+    // zwei Minuten nach dem Laden: auf dem Weg nach München, aus dem Ort der Säule heraus
+    if (out.charged && !out.after && game.t > out.chargedT + 120) out.after = { target: trip.target, kind: trip.section.kind, place: trip.section.place, km: trip.reach().km };
+    if (out.charged && out.chargedT === undefined) out.chargedT = game.t;
+    if (out.after) break;
+  }
+  return out;
+}
+{
+  const R = abstecherStream();
+  const town = R.first ? R.first.post : -1;
+  const name = town >= 0 ? postName(town) : '–';
+  ok(R.onRoute && !(R.onRoute.km < 20) && R.parks && R.parks.length && R.parks.every((r) => !(r.km < 20)) && R.first && R.first.post >= 0 && R.first.abstecher && R.first.km < 20, `Abstecher: am Weg ${R.onRoute ? `${R.onRoute.name} ${R.onRoute.km.toFixed(1)} km` : '–'}, Parks ${R.parks ? R.parks.map((r) => `${r.name} ${r.km.toFixed(1)} km`).join(', ') : '–'}, angeboten ${JSON.stringify(R.first)}`);
+  const warn = R.said.find((t) => t.startsWith('Akku'));
+  ok(warn && warn.includes(`${name} in `), `Abstecher: OMI „${warn || '–'}“`);
+  ok(R.planned && R.planned.post === town && R.planned.stop === -1 && R.planned.route, `Abstecher: eingeplant ${JSON.stringify(R.planned)}`);
+  const U2 = R.unit;
+  ok(U2 && U2.via.post === town && U2.via.route && U2.via.then && U2.via.km > U2.direct && U2.neu.post === town && U2.neu.route && U2.neu.then && U2.back, `Abstecher: Plan auf dem Schatten ${JSON.stringify(U2)}`);
+  ok(R.sub === `dann zur ${name}`, `Abstecher: Navi an der Ausfahrt „${R.sub}“`);
+  ok(R.guide && R.guide.post === town && R.guide.head === name, `Abstecher: Navi im Ort ${JSON.stringify(R.guide)}`);
+  ok(R.halt && R.halt.place === town && R.halt.post === town && R.halt.park === -1 && R.halt.name === name, `Abstecher: Halt ${JSON.stringify(R.halt)}`);
+  ok(R.charged && R.charged.battery === 100 && R.charged.post === -1 && !R.charged.route && R.charged.target === findPlace('München') && isFinite(R.charged.km) && R.charged.type !== 'none', `Abstecher: nach dem Laden ${JSON.stringify(R.charged)}`);
+  ok(R.after && R.after.target === findPlace('München') && !(R.after.kind === 'stadt' && R.after.place === town) && R.charged && R.after.km < R.charged.km - 1 && R.wrong === 0, `Abstecher: weiter ${JSON.stringify(R.after)}, ${R.wrong} falsche Abzweige`);
+  console.log(`  Abstecher: ${name} (${R.first ? R.first.km.toFixed(1) : '–'} km, am Weg erst ${R.onRoute ? `${R.onRoute.name} ${R.onRoute.km.toFixed(1)} km` : '–'}), geladen, weiter nach München (${R.after ? R.after.km.toFixed(0) : '–'} km)`);
+}
+
 // --- 4. Akku leer -----------------------------------------------------------------------------------------------------
 // Mit 10,6 % Akku auf der Autobahn, Tempomat auf 130 km/h, kein Ladestopp: Der Mittelbildschirm zeigt bei 10 % „Akku
 // fast leer“ mit dem nächsten Ladepark, bei 5 % „Akku kritisch“ (je AKKU_CARD.show Sekunden), leer „Akku leer“ bis
@@ -529,10 +652,11 @@ if (c1 && c2 && c3) {
 ok(E.toasts.filter((t) => t.key === 'akku').length === 1, `HUD meldet den leeren Akku ${E.toasts.filter((t) => t.key === 'akku').length}×`);
 ok(E.emptyAt !== null && E.vEmpty > 30 && E.faster === 0, `leer bei ${E.vEmpty.toFixed(1)} m/s, danach ${E.faster}× schneller geworden (Tempomat)`);
 ok(E.reason === 'akku' && E.stopT - E.emptyAt < 40, `leer: Ende ${E.reason} nach ${E.stopT !== null ? (E.stopT - E.emptyAt).toFixed(1) : '–'} s Ausrollen`);
-// mit Ziel liegt der erste Ladepark auf dem Weg außer Reichweite: Die Karte nennt wie OMI den Abstecher in Reichweite
+// mit Ziel liegt der erste Ladepark auf dem Weg außer Reichweite: Die Karte nennt wie OMI den Abstecher in Reichweite –
+// einen Ladepark oder die Ladesäule des nächsten Orts (trip.js restsAhead)
 const K = emptyRun({ target: 'München', battery: 10.05, reach: 32, secs: 4 });
 const k1 = K.cards[0];
-const told = K.said.filter((t) => t.includes('Ladepark')).pop() || '';
+const told = K.said.filter((t) => k1 && k1.park && t.includes(k1.park + ' in ')).pop() || '';
 ok(k1 && k1.lvl === 1 && k1.park !== '' && told.includes(k1.park + ' in ') && K.onRoute && k1.park !== K.onRoute,
   `Ladepark der Karte ${k1 ? k1.park : '–'}, OMI: „${told}“, erster auf dem Weg: ${K.onRoute}`);
 

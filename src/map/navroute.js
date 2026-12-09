@@ -912,6 +912,7 @@ function thenText(th) {
   if (!th) return '';
   if (th.type === 'ziel') return 'dann zum Ziel ' + places[th.place].name;
   if (th.type === 'park') return 'dann zum ' + PARKS[th.park].name;
+  if (th.type === 'post') return 'dann zur ' + postName(th.place);
   if (th.type === 'ab' || th.type === 'land') return (th.wende ? 'dann wenden: ' : 'dann ') + th.road + ' Richtung ' + th.towards;
   if (TRANSIT_NAME[th.type]) return 'dann ' + TRANSIT_NAME[th.type] + ' nach ' + nodes[th.to].name;
   return '';
@@ -1119,10 +1120,11 @@ export class NavModel {
     const last = path.sections[path.sections.length - 1];
     const saved = trip.policy;
     if (!pick || !pick.goal || !saved || !last) return pick;
-    // aus dem Park des Ladestopps heraus gilt der Weg zum Ziel (wie Trip.leave2)
+    // aus dem Park des Ladestopps (oder dem Ort eines Abstechers zur Ladesäule) heraus gilt der Weg zum Ziel (wie
+    // Trip.leave2)
     const park = saved.park >= 0;
     if (park ? last.park !== saved.park : last.place !== saved.place) return pick;
-    trip.policy = park ? saved.then : null;
+    trip.policy = saved.then ?? null;
     try {
       return trip.pickLeave(f.n, f.via);
     } finally {
@@ -1207,7 +1209,7 @@ export class NavModel {
   buildRoute(curPieces) {
     const trip = this.trip;
     let pol = trip.policy;
-    if ((trip.target < 0 && trip.stop < 0) || !pol) {
+    if ((trip.target < 0 && trip.stop < 0 && !trip.postRoute) || !pol) {
       this.route = null;
       return;
     }
@@ -1249,6 +1251,14 @@ export class NavModel {
             reached = true;
             return;
           }
+          // durch den Ort eines Abstechers zur Ladesäule (trip.setPost): ebenso
+          if (pol && pol.post >= 0 && pol.post === sec.place && sec.postS !== undefined && p.s1 >= sec.postS) {
+            pol = pol.then;
+            if (!pol) {
+              reached = true;
+              return;
+            }
+          }
         }
       }
     };
@@ -1267,6 +1277,18 @@ export class NavModel {
     let guard = 0;
     let join = true;
     while (!reached && st >= 0 && guard++ < 400) {
+      if (st === pol.goal && pol.post >= 0) {
+        // am Knoten eines Abstechers zur Ladesäule: in den Ort und weiter auf dem Weg zum Ziel
+        const C = placeXY(pol.post);
+        line.push([C.x, C.y]);
+        addStop(pol.post, line.len);
+        pol = pol.then;
+        if (!pol) {
+          reached = true;
+          break;
+        }
+        continue;
+      }
       if (st === pol.goal) {
         // am Knoten des Ladestopps: in den Park und weiter auf dem Weg zum Ziel
         if (!(pol.park >= 0)) break;
@@ -1630,7 +1652,7 @@ export class NavModel {
     } else if (sec.place >= 0) out.head = 'Richtung ' + places[sec.place].name;
     else out.head = 'Der Straße folgen';
     // am Ende des bekannten Wegs: Ziel oder Überfahrt als „dann …“
-    if (then && (then.type === 'ziel' || TRANSIT_NAME[then.type])) out.sub = thenText(then);
+    if (then && (then.type === 'ziel' || then.type === 'post' || TRANSIT_NAME[then.type])) out.sub = thenText(then);
     return out;
   }
   /** Das Autobahnende auf dem eigenen Weg: die Gabelung, an der alle Spuren hinausführen, oder null. */
