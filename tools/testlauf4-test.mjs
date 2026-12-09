@@ -302,9 +302,10 @@ console.log('2. Schöner Brunnen in jeder Folge:');
       this.text = text;
     }
   };
-  // der Untertitel-Stapel von ui.js an einem Streifen ohne DOM (wie ui.update: Zeit abziehen, Abgelaufene weg, zeigen)
+  // der Untertitel-Stapel von ui.js an einem Streifen ohne DOM (wie ui.update: Zeit abziehen, Abgelaufene weg, zeigen;
+  // einzupassen gibt es ohne DOM nichts: fitStrips tut nichts)
   const cls = { toggle() {}, add() {}, remove() {} };
-  const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' } };
+  const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
   for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage']) sub[m] = UI.prototype[m];
   const subTick = (dt) => {
     for (const l of sub.lines) l.t -= dt;

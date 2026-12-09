@@ -6,7 +6,9 @@
 // Ansicht (__MA.view = 'cockpit' | 'drone') und Fenstergröße, die geprüft werden soll. Der Hinweis des ersten Starts
 // wird mitgemessen, solange er steht (dazu vor dem Start localStorage.removeItem('mini-adam-so-steuerst-du')).
 // Rückgabe: { format, view, free, rows: [{ was, platz, kasten, frei, andere, instrumente }], fehler }.
-// „frei“: berührt die freie Sicht nicht (die gekauften Abdeckungen dürfen es, mit Namen). „andere“: was der Kasten
+// „frei“: berührt die freie Sicht nicht (die gekauften Abdeckungen dürfen es, mit Namen, und was nur im Stand zu sehen
+// ist: die Bauchbinde der Folge BrunnenTV – Besitzer 09.12.2026: „BrunnenTV findet nicht während der Fahrt statt.“,
+// main.js hält den Wagen dort an, p.speed = 0). „andere“: was der Kasten
 // sonst überdeckt (leer = nichts). „instrumente“: Innenspiegel, Mittelbildschirm (Cockpit) oder der eigene Wagen
 // (Drohne) unter dem Kasten – kein Fehler, aber es steht da.
 (() => {
@@ -68,8 +70,9 @@
       return f;
     };
     /**
-     * Misst die Kästen list = [[Name, Platz, Element, { on: worauf er liegen darf · cover: gekaufte Abdeckung · edge:
-     * Rahmen am Rand (liegt unter dem HUD, zählt nur gegen die freie Sicht) · optional: darf fehlen }]].
+     * Misst die Kästen list = [[Name, Platz, Element, { on: worauf er liegen darf · cover: gekaufte Abdeckung · stand:
+     * nur zu sehen, solange der Wagen steht (darf in die freie Sicht, nicht auf andere Teile) · edge: Rahmen am Rand
+     * (liegt unter dem HUD, zählt nur gegen die freie Sicht) · optional: darf fehlen }]].
      */
     const measure = (szene, list) => {
       ui.layout();
@@ -85,9 +88,9 @@
           for (const y of live) if (y !== x && !under(y.o) && S.overlap(x.r, y.r)) andere.push(y.was);
         }
         const instrumente = Object.entries(parts).filter(([, r]) => S.overlap(x.r, r)).map(([n]) => n);
-        const ok = (frei || !!x.o.cover) && !andere.length && x.r.left >= -0.5 && x.r.top >= -0.5 && x.r.right <= W + 0.5 && x.r.bottom <= H + 0.5;
+        const ok = (frei || !!x.o.cover || !!x.o.stand) && !andere.length && x.r.left >= -0.5 && x.r.top >= -0.5 && x.r.right <= W + 0.5 && x.r.bottom <= H + 0.5;
         if (!ok && !x.o.cover) fehler++;
-        rows.push({ szene, was: x.was, platz: x.platz, kasten: fmt(x.r), frei: x.o.cover ? 'Abdeckung' : frei, andere, instrumente, ok: ok || !!x.o.cover });
+        rows.push({ szene, was: x.was, platz: x.platz, kasten: fmt(x.r), frei: x.o.cover ? 'Abdeckung' : x.o.stand && !frei ? 'im Stand' : frei, andere, instrumente, ok: ok || !!x.o.cover });
       }
       for (const [was, , e, o = {}] of list) if (!shown(e) && !o.optional) (fehler++, rows.push({ szene, was, platz: 'NICHT ZU SEHEN', kasten: '', frei: false, andere: [], instrumente: [], ok: false }));
     };
@@ -102,7 +105,19 @@
     if (hint) measure('erster Start', [['So steuerst du', S.HOMES.steuerung, ui.hintEl, { on: ['Facecam', 'Chat'] }]]);
     ui.hintEl.classList.add('hidden');
 
-    // 0) Tacho und Navi-Karte der Drohnenansicht: in der Spalte des Chats, nie auf ihm (hochkant rückt er darunter)
+    // 0) die festen Felder: Info-Feld (mit fünfstelliger Zuschauerzahl, so breit wie es werden kann) und Chat, Tacho und
+    // Navi-Karte der Drohnenansicht in der Spalte des Chats, nie auf ihm (hochkant rückt er darunter)
+    clear();
+    const zuschauer = g.viewers;
+    const zahlen = () => {
+      ui.lastHud = 0;
+      ui.update(0.11, g);
+    };
+    g.viewers = 88888;
+    zahlen();
+    measure('Felder', [['Info-Feld', 'Ecke oben links, nie breiter als seine Spalte', ui.infoEl], ['Chat', 'Ecke oben rechts', ui.chatEl, { optional: true }]]);
+    g.viewers = zuschauer;
+    zahlen();
     clear();
     measure('Tacho und Karte', [['Tacho und Karte', S.HOMES.tacho, ui.droneHud.el, { optional: !drone }]]);
 
@@ -146,10 +161,11 @@
       measure('Untertitel ' + who, [['Untertitel ' + who, S.HOMES.untertitel, ui.subEl]]);
     }
     clear();
+    // (die Folge läuft im Stand: Bauchbinde und Untertitel stehen dort übereinander und dürfen in die freie Sicht)
     ui.brunnenTV(12, 'Rothenburg ob der Tauber');
-    measure('BrunnenTV', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl]]);
+    measure('BrunnenTV', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { stand: true }]]);
     ui.nomi('Sie haben Ihr Ziel erreicht.', 4);
-    measure('BrunnenTV und OMI', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { optional: true }], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl]]);
+    measure('BrunnenTV und OMI', [['BrunnenTV', S.HOMES.brunnentv, ui.tvEl, { optional: true, stand: true }], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl, { stand: true }]]);
     clear();
     ui.cameraLabel(drone ? '🎥 Drohne' : '🎥 Cockpit');
     measure('Kamera', [['Kamera-Schildchen', S.HOMES.kamera, ui.cameraHint]]);
