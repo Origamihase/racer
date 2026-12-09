@@ -3,7 +3,8 @@
 // zweites Mal zu filtern. Festgehalten sind auch die Korrekturen des Eigentümers vor P2: keine Doppelfilterung der
 // Palette (sonst würden kühle Nadelbäume und Laubkronen wieder Richtung Wiesengrün gezogen), Laubkronen kühler als die
 // Wiese (135 bis 142°), Fensterrahmen sichtbar heller als jede Wandfarbe; dazu D4 (wärmere Wiese, Brunnenplatz-Pflaster
-// unverändert). Gemessen in OKLab wie die Stil-Kennzahlen (tools/lib/stilmass.mjs).
+// unverändert). Gemessen in OKLab wie die Stil-Kennzahlen (tools/lib/stilmass.mjs). Seit Paket P3 auch die
+// Materialklassen des Material-Baukastens W (src/curve.js): Metall über 0,3 nur mit ausdrücklicher Ausnahme.
 import { readFileSync } from 'node:fs';
 import { oklab, farbton } from './lib/stilmass.mjs';
 import { PAL } from '../src/world/kit/palette.js';
@@ -13,6 +14,7 @@ import { tone, blend } from '../src/world/kit/shapes.js';
 import { LAMP_OFF, PAVEMENT } from '../src/world/kit/street.js';
 import { PAVES } from '../src/world/kit/steckbrief.js';
 import { GRASS_RGB } from '../src/textures.js';
+import { W, KLASSE, METALL_MAX } from '../src/curve.js';
 
 let failed = 0;
 const ok = (cond, msg) => {
@@ -122,6 +124,65 @@ for (const name of ['LIT', 'DARK', 'LATERNE']) {
 ok(istFrei(mix(CITY.sand, 0xffffff, 0.25)) && istFrei(mix(CITY.sand, PAL.stone, 0.55)), 'Brunnenplatz-Pflaster läuft durch den Stilfilter');
 for (const [k, P] of Object.entries(PAVES)) if (k !== 'platten') ok(istFrei(P.slab[1]) && istFrei(mix(P.slab[0], 0xffffff, 0.08)), `Brunnenplatz-Pflaster ${k} läuft durch den Stilfilter`);
 ok(PAVEMENT.slab.length === 2, 'Gehweg-Platten (PAVEMENT) fehlen');
+
+// --- 5. Materialklassen (curve.js W, Paket P3) -----------------------------------------------------------------------
+// Metall über 0,3 nur mit ausdrücklicher Ausnahme; die Klassen ziehen ihre Werte in die Grenzen und filtern die Farbe
+{
+  // three.js warnt bei Schlüsseln, die ein Material nicht kennt: glanz und wand dürfen dort nicht ankommen
+  const warnungen = [];
+  const warn = console.warn;
+  console.warn = (...a) => warnungen.push(a.join(' '));
+  const blank = W.std({ color: 0x8e9398, metalness: 0.75, roughness: 0.38 });
+  ok(blank.metalness === METALL_MAX, `W.std ohne Ausnahme: Metall ${blank.metalness} statt höchstens ${METALL_MAX}`);
+  const chrom = W.std({ color: 0xd2d6da, metalness: 0.85, roughness: 0.28, glanz: true });
+  ok(chrom.metalness === 0.85 && !('glanz' in chrom), 'W.std mit glanz: true behält sein Metall (und reicht glanz nicht an three.js weiter)');
+  ok(W.phys({ color: 0x060708, metalness: 0.5, clearcoat: 1 }).metalness === 0.5, 'W.phys (Spielerauto) behält sein Metall');
+  const farbe = (m) => m.color.getHex();
+  const lack = W.lack({ color: 0x9aa1a8, metalness: 0.7, roughness: 0.2, envMapIntensity: 0.9 });
+  ok(lack.metalness === KLASSE.lack.metall[1] && lack.roughness === KLASSE.lack.rauheit[0] && lack.envMapIntensity === KLASSE.lack.spiegelung, `W.lack: Metall ${lack.metalness}, Rauheit ${lack.roughness}, Spiegelung ${lack.envMapIntensity} außerhalb der Klasse`);
+  ok(farbe(lack) === stil(0x9aa1a8), `W.lack: Farbe ${hex(farbe(lack))} statt ${hex(stil(0x9aa1a8))} (Stilfilter)`);
+  const glas = W.glas({ color: 0x101418, metalness: 0.8, roughness: 0.1 });
+  const [Lg] = lch(farbe(glas));
+  ok(glas.metalness === 0 && glas.roughness === KLASSE.glas.rauheit[0] && glas.envMapIntensity <= KLASSE.glas.spiegelung, 'W.glas: Metall, Rauheit oder Spiegelung außerhalb der Klasse');
+  ok(Lg >= KLASSE.glas.hell - 0.005, `W.glas: Scheibe ${hex(farbe(glas))} bei L ${Lg.toFixed(3)}, dunkler als ${KLASSE.glas.hell}`);
+  const matt = W.matt({ color: PAL.wall[0], roughness: 0.5 });
+  ok(matt.roughness === KLASSE.matt.rauheit[0] && matt.metalness === 0 && farbe(matt) === PAL.wall[0], 'W.matt: Rauheit oder Metall außerhalb der Klasse, oder die Palettenfarbe wurde gefiltert');
+  const tex = W.lack({ map: { isTexture: true }, color: 0x123456 });
+  ok(farbe(tex) === 0x123456, 'W.lack mit Textur: die Farbe ist ein Faktor der Textur und bleibt unberührt');
+  const fassade = W.matt({ color: 0xf3ecdc, wand: true });
+  ok(farbe(fassade) === stil(0xf3ecdc, true) && lch(farbe(fassade))[0] <= 0.9 + 0.005, `W.matt mit wand: true: ${hex(farbe(fassade))} statt der Obergrenze der Wände`);
+  console.warn = warn;
+  ok(!warnungen.length, `Materialklassen: three.js warnt (${warnungen[0]})`);
+}
+// Nässe (setWet läuft jedes Bild): trocken gilt wieder die Klasse. Bis zur Korrektur in P3 setzte setWet die
+// Schutzplanken der Autobahn in jedem Bild auf Rauheit 0,38 zurück, unter die Grenze der lackierten Klasse.
+{
+  // Leinwand als Attrappe (wie xxl-test): die Texturen werden gebaut, aber nicht gemalt
+  const bild = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+  const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => bild(w, h) : k === 'createImageData' ? (w, h) => bild(w, h) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
+  const { Road, RAIL } = await import('../src/world/road.js');
+  const { RoadMaterials } = await import('../src/world/xxl/roadkit.js');
+  const road = new Road({ add() {} });
+  const kit = new RoadMaterials();
+  const mats = new Set(Object.values(kit).filter((m) => m?.isMaterial));
+  road.group.traverse((o) => {
+    for (const m of [o.material].flat()) if (m?.isMaterial) mats.add(m);
+  });
+  const klassen = [...mats].filter((m) => m.userData.klasse);
+  ok(klassen.includes(road.railMat) && klassen.includes(kit.rail), 'Schutzplanken: ohne Materialklasse (userData.klasse)');
+  ok(RAIL.roughness >= KLASSE.lack.rauheit[0] && RAIL.metalness <= KLASSE.lack.metall[1], `Schutzplanke (RAIL): Rauheit ${RAIL.roughness}, Metall ${RAIL.metalness} außerhalb der lackierten Klasse`);
+  const imRahmen = (m) => {
+    const K = KLASSE[m.userData.klasse];
+    return m.roughness >= K.rauheit[0] - 1e-9 && m.roughness <= K.rauheit[1] + 1e-9 && m.metalness >= K.metall[0] && m.metalness <= K.metall[1] + 1e-9 && m.envMapIntensity <= K.spiegelung + 1e-9;
+  };
+  for (const w of [0, 1, 0.4, 0]) {
+    road.setWet(w);
+    kit.setWet(w);
+  }
+  for (const m of klassen) ok(imRahmen(m), `nach dem Regen trocken: ${m.name || m.type} (${m.userData.klasse}) mit Rauheit ${m.roughness}, Metall ${m.metalness}, Spiegelung ${m.envMapIntensity} außerhalb der Klasse`);
+  ok(road.railMat.roughness === RAIL.roughness && kit.rail.roughness === RAIL.roughness, `Schutzplanken trocken: Rauheit ${road.railMat.roughness} und ${kit.rail.roughness} statt ${RAIL.roughness}`);
+}
 
 if (failed) {
   console.error(`stil-test: ${failed} Fehler`);

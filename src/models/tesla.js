@@ -427,13 +427,13 @@ export function buildTesla() {
   }
   const mirrorGeo = mergeGeometries(mirrorParts.map((g) => (g.index ? g.toNonIndexed() : g)));
   const mirrorMesh = new THREE.Mesh(mirrorGeo, paint);
-  const mirrorGlassMesh = new THREE.Mesh(mergeGeometries(mirrorGlass), W.std({ color: 0x9fb2c4, metalness: 1, roughness: 0.06 }));
+  const mirrorGlassMesh = new THREE.Mesh(mergeGeometries(mirrorGlass), W.std({ color: 0x9fb2c4, metalness: 1, roughness: 0.06, glanz: true }));
   root.add(mirrorMesh, mirrorGlassMesh);
 
   // Räder: Reifen + Aero-Radkappen (drehen sich)
   const tireGeo = tireGeometry(TESLA.wheelR, 0.235, 24);
   const tireMat = W.std({ color: 0x111111, roughness: 0.9 });
-  const aeroMat = W.std({ map: aeroWheelTexture(), roughness: 0.45, metalness: 0.5 });
+  const aeroMat = W.std({ map: aeroWheelTexture(), roughness: 0.45, metalness: 0.5, glanz: true });
   const wheels = [];
   for (const z of [TESLA.frontAxleZ, TESLA.rearAxleZ]) {
     for (const s of [-1, 1]) {

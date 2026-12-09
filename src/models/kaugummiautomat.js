@@ -260,8 +260,9 @@ function printPlane(w, h, rect, x, y, z) {
 let shared = null;
 function parts() {
   if (shared) return shared;
-  const chrome = W.std({ color: 0xd2d6da, metalness: 0.85, roughness: 0.28 });
-  const zinc = W.std({ color: 0x9aa1a6, metalness: 0.6, roughness: 0.5 });
+  // Chrom und Zink als kleiner Akzent: ausdrücklich mehr Metall, als die Welt sonst hat (curve.js METALL_MAX)
+  const chrome = W.std({ color: 0xd2d6da, metalness: 0.85, roughness: 0.28, glanz: true });
+  const zinc = W.std({ color: 0x9aa1a6, metalness: 0.6, roughness: 0.5, glanz: true });
   const dark = W.std({ color: 0x141414, roughness: 0.8 });
   const print = W.std({ map: atlas(), roughness: 0.22, metalness: 0.05 });
   const paint = {};

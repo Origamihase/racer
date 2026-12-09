@@ -71,6 +71,15 @@ export function stil(hex, wand = false) {
   return v;
 }
 
+/**
+ * Die Farbe, mindestens so hell wie L (OKLab), Farbton und Buntheit bleiben. Für Glas der Welt (curve.js W.glas):
+ * Scheiben werden nie schwärzer als L 0,35, sonst stehen sie als Löcher in der Fassade.
+ */
+export function hell(hex, L) {
+  const [l, a, b] = lab(hex);
+  return l >= L ? hex : hexAus(L, a, b);
+}
+
 // --- Rechnung in OKLab ---------------------------------------------------------------------------------------------
 const zuLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const zuSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);

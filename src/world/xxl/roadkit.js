@@ -13,7 +13,7 @@ import { W } from '../../curve.js';
 import { J, BETA, R as rampR, taperLen } from '../../game/trip.js';
 import { GRASS_RGB, ROAD, asphaltBase, guardrailTexture } from '../../textures.js';
 import { mulberry32 } from '../../util.js';
-import { ASPHALT, wetAsphalt } from '../road.js';
+import { ASPHALT, RAIL, wetAsphalt, wetRail } from '../road.js';
 import { LAYER, blendGround, meadowTexture } from './ground.js';
 import { STREET, profileOf } from '../kit/layout.js';
 import { PAVES } from '../kit/steckbrief.js';
@@ -467,7 +467,8 @@ export class RoadMaterials {
     // am Außenrand und an den Enden geht es in den Boden über (aGround, siehe buildPiece)
     this.grass = blendGround(W.lambert({ map: this.grassTex, ...LAYER.verge }), 'vGround', true);
     this.railTex = guardrailTexture();
-    this.rail = W.std({ map: this.railTex, metalness: 0.75, roughness: 0.38, envMapIntensity: 0.9, side: THREE.DoubleSide });
+    // lackiert wie die Schutzplanken in road.js (RAIL)
+    this.rail = W.lack({ map: this.railTex, ...RAIL, side: THREE.DoubleSide });
     // Gehweg der Orte: matt und in den Farben des Stadtbaukastens, wie dessen Plätze (auch im Regen)
     this.strip = W.lambert({ map: paverTexture(PAVEMENT.cobble) });
     this.walk = W.lambert({ map: slabTexture(PAVEMENT.slab) });
@@ -500,7 +501,7 @@ export class RoadMaterials {
     this.cobble.roughness = 0.82 - w * 0.5;
     this.cobble.color.setScalar(1 - w * 0.35);
     this.cobble.envMapIntensity = 0.6 + w * 0.8;
-    this.rail.roughness = 0.38 - w * 0.2;
+    wetRail(this.rail, w);
     this.grass.color.setScalar(1 - w * 0.25);
     this.field.color.setScalar(1 - w * 0.3);
     this.mark.roughness = this.mark2.roughness = 0.62 - w * 0.4;
