@@ -6,9 +6,9 @@
 //      entsteht unterwegs keins für den Fangboden.
 //   2. Tafeln: frisch gerechnet und zurückgelesen stimmen sie mit fangBake (CPU) überein – welche Felder ein Urbild
 //      haben, Falte, nass, die Höhen des Netzes.
-//   3. Bild: Himmel aus, Löschfarbe Magenta (dann ist jedes Loch in der Welt magenta). Ohne Fangboden zeigt die Ansicht
-//      über den Rhein bei St. Goar den Keil, mit ihm ist er (fast) weg; und in jeder Ansicht ändert der Fangboden nur
-//      Bildpunkte, die ohne ihn ein Loch waren – nie die Welt.
+//   3. Bild: Himmel aus, Löschfarbe Magenta, ohne Tonemapper (dann ist jedes Loch in der Welt magenta). Ohne
+//      Fangboden zeigt die Ansicht über den Rhein bei St. Goar den Keil, mit ihm ist er (fast) weg; und in jeder
+//      Ansicht ändert der Fangboden nur Bildpunkte, die ohne ihn ein Loch waren – nie die Welt.
 //
 //   npm run fangboden                       (braucht docs/game.js: npm run build)
 //   npm run fangboden -- --bilder ORDNER    legt die Bilder ab (ohne | mit Fangboden)
@@ -205,6 +205,10 @@ try {
           const cc = new M.THREE.Color();
           r.getClearColor(cc);
           const ca = r.getClearAlpha();
+          // ohne Tonemapper: AgX entsättigt das reine Magenta der Löschfarbe, dann wäre kein Loch mehr als solches zu
+          // erkennen. Die Welt zeichnet ohnehin in ein Ziel ohne Tonemapping; roh wird nur der letzte Schritt.
+          const tm = r.toneMapping;
+          r.toneMapping = M.THREE.NoToneMapping;
           const sv = sky.root.visible;
           // (Verkehr fährt in zwei Läufen nicht gleich: aus)
           const traffic = [];
@@ -220,6 +224,7 @@ try {
             M.redraw();
             url = r.domElement.toDataURL('image/png');
           } finally {
+            r.toneMapping = tm;
             sky.root.visible = sv;
             r.setClearColor(cc, ca);
             for (const [o, v] of traffic) o.visible = v;

@@ -101,16 +101,20 @@ const _v = new THREE.Vector3();
 const _s = new THREE.Vector3();
 const AXIS_Z = new THREE.Vector3(0, 0, 1);
 
-// Farben des Himmels als lineare HDR-Werte (dahinter in Klammern, was nach Sättigung und ACES auf dem Bildschirm
-// steht). Der Nebel hat die Farbe des Horizonts: so verschwindet das Ende der Welt im warmen Dunst.
+// Farben des Himmels als lineare HDR-Werte (dahinter in Klammern, was nach Sättigung und AgX mit Belichtung 1,2 auf
+// dem Bildschirm steht). Der Nebel hat die Farbe des Horizonts: so verschwindet das Ende der Welt im warmen Dunst.
+// Zenit und Mitte sind für AgX satter angelegt als unter ACES (bis 09.12.2026: 0,054/0,222/0,781 und 0,09/0,373/1,216,
+// damals #448fdb und #73b4e9): AgX nimmt kräftigem Blau gut ein Viertel seiner Buntheit, ohne Ausgleich würde der Himmel
+// blass und grau (Stylized 3D, Paket P1). Jetzt Zenit OKLab L 0,64 bei C 0,125, Mitte L 0,75 bei C 0,095: so kräftig wie
+// früher, nur einen Hauch ruhiger.
 const SKY = {
-  zenith: [0.054, 0.222, 0.781], // (#3f8fdc)
-  mid: [0.09, 0.373, 1.216], // (#6fb4ea)
-  low: [0.3, 0.92, 2.5], // (helles Blau über dem Dunst)
-  haze: [1.72, 1.5, 1.0], // (#f0ede2, warmer Dunst am Horizont)
-  rainTop: [0.257, 0.31, 0.388], // (#9aa7b6)
-  rainLow: [0.53, 0.663, 0.826], // (#c9d3dc)
-  rainFog: [0.467, 0.572, 0.744], // (#c2ccd8)
+  zenith: [0.013, 0.145, 0.766], // (#4c90d5)
+  mid: [0.042, 0.358, 1.403], // (#79b4e6)
+  low: [0.3, 0.92, 2.5], // (#b2d4f0, helles Blau über dem Dunst)
+  haze: [1.72, 1.5, 1.0], // (#e1dcd0, warmer Dunst am Horizont)
+  rainTop: [0.257, 0.31, 0.388], // (#99a2ac)
+  rainLow: [0.53, 0.663, 0.826], // (#b9c2cb)
+  rainFog: [0.467, 0.572, 0.744], // (#b4bdc7)
 };
 // Alles am Himmel (Wolken, Hügel, Ferndetails) wird im Vertex-Shader auf ein Fünftel an die Kamera herangeholt:
 // das Bild bleibt dasselbe, aber auch die Spiegel-Kamera (Sichtweite 700 m) schneidet nichts ab. Die Kuppel

@@ -129,8 +129,12 @@ try {
 let pixelRatio = quality.pr;
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+// Tonemapper AgX mit Belichtung 1,2 (Stylized 3D, Paket P1; Entscheidung D1 des Eigentümers vom 09.12.2026). AgX hält
+// die Tiefen offen, wo ACES sie zulaufen ließ (im Regen war fast ein Fünftel des Cockpits schwarz), und nimmt sehr
+// satten Farben wie dem Wiesengrün die Spitze. Belichtung 1,2 und nicht höher: Sonst läge die Helligkeit der
+// Außenansichten über dem Ziel des Styleguides. Den blasseren Himmel gleicht SKY in world/sky.js aus.
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.2;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = quality.shadows;
 renderer.shadowMap.type = THREE.PCFShadowMap;
