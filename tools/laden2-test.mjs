@@ -429,7 +429,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   const runs = [];
   for (const what of ['durchsage', 'omi']) {
     clock.timers = [];
-    const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' } };
+    const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
     for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage', 'naviDurchsage']) sub[m] = UI.prototype[m];
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
     const g = S.game;
@@ -570,7 +570,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   // seinem Untertitel, und OMI kommt gleich danach, ganz, mit ihrem
   {
     clock.timers = [];
-    const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' } };
+    const sub = { lines: [], line: null, subEl: { classList: cls, className: '' }, subLabel: { textContent: '' }, subText: { textContent: '' }, fitStrips() {} };
     for (const m of ['speak', 'showLine', 'megafon', 'nomi', 'studio', 'adam', 'durchsage', 'naviDurchsage']) sub[m] = UI.prototype[m];
     const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
     const g = S.game;

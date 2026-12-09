@@ -19,8 +19,9 @@
 // 5. Bestand: Geometrien, Texturen und Shader-Programme wachsen über die Rundfahrt nicht über ihre Grenzen (was je
 //    Ort oder Abschnitt liegen bleibt, fanden die Audits jedes Mal erst beim Lesen des Codes).
 // 6. Freie Sicht: Keine Einblendung des HUD ragt in die Bildmitte oder über ein anderes Teil (tools/sicht-check.js,
-//    die Regel des Eigentümers vom 19.11.2026), im Cockpit und in der Drohnensicht, breit und im Handyformat. Was
-//    heute schon abweicht, steht in BEKANNT; neu dazukommen darf nichts.
+//    die Regel des Eigentümers vom 19.11.2026, am 09.12.2026 bekräftigt: „Während der Fahrt soll nichts in die
+//    Bildschirmmitte.“), im Cockpit und in der Drohnensicht, in sechs Fenstergrößen von 1920 × 1080 bis 667 × 375.
+//    Ausnahmen gibt es nur mit Namen in sicht-check.js: die gekauften Abdeckungen und was nur im Stand zu sehen ist.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
@@ -58,16 +59,10 @@ const STUETZ_AUSSER = [
   [/XXL-Boden/, 'der Boden ist eine große flache Fläche, auf der nichts steht, was sich an ihr ausrichtet'],
   [/^(Wasser|Böschung|Stirn) < Brücke/, 'Wasser und Böschung unter einer Brücke liegen flach und biegen sich gemeinsam grob (dieselben Stützpunkte)'],
 ];
-// Freie Sicht: Abweichungen, die es am 29.11.2026 auf main schon gab (gemeldet, noch nicht entschieden). Neue fallen durch.
-const BEKANNT = [
-  'BrunnenTV und OMI · BrunnenTV',
-  'Streifen oben, voll · Hinweis',
-  'Streifen oben, Warnung · Hinweis (Warnung)',
-  'erster Start · So steuerst du',
-  // nur mit der breiten Schrift (DejaVu Sans): die längste Sprachdurchsage bricht neben dem Rosenrahmen in drei Zeilen
-  // und ragt 16 Pixel über den unteren Rand der freien Mitte (gefunden am 29.11.2026, als die CI andere Schriften hatte)
-  'Rahmen und Durchsage · Untertitel durchsage',
-];
+// Freie Sicht: die Fenstergrößen ohne Touch – breit (Desktop), 4:3 und Netbook, wo der obere Streifen zweizeilig
+// wird, und niedrig wie ein Handy quer. Bis zum 09.12.2026 waren es nur 1280 × 720 und 844 × 390: In den übrigen ragten
+// der obere Streifen, lange Untertitel und das Info-Feld in die Mitte, ohne dass es jemand sah.
+const GROESSEN = [[1920, 1080], [1280, 720], [1024, 768], [1024, 600], [844, 390], [667, 375]];
 // Freie Sicht: in diesen Schriften gemessen, damit das Ergebnis nicht von den Schriften des Rechners abhängt. Beide
 // bringt `npx playwright install --with-deps` mit. Liberation Sans hat die Maße von Arial (Windows), DejaVu Sans ist
 // breit wie die Schrift vieler Linux-Rechner: Was dort umbricht, wird höher und rückt zur Mitte.
@@ -169,8 +164,8 @@ if (!NUR_BILDER && HALTE === Infinity) {
   const ts = Date.now();
   const h = await oeffne({ keim: 3, docs: DOCS, hud: true, breite: 1280, hoehe: 720 });
   await h.page.addScriptTag({ content: readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8') });
-  const gesehen = new Set();
   let zeilen = 0;
+  let stand = 0;
   for (const schrift of SCHRIFTEN) {
     const stil = await h.page.addStyleTag({ content: `:root { --font: "${schrift}" !important; }` });
     // fehlt die Schrift, nähme der Browser still eine andere: Dann wäre es nicht die Messung, die es sein soll
@@ -180,7 +175,7 @@ if (!NUR_BILDER && HALTE === Infinity) {
       return breite(`"${f}", monospace`) !== breite('monospace');
     }, schrift);
     ok(da, `Freie Sicht: Die Schrift „${schrift}“ fehlt auf diesem Rechner (npx playwright install --with-deps chromium)`);
-    for (const [w, hh] of [[1280, 720], [844, 390]]) {
+    for (const [w, hh] of GROESSEN) {
       await h.page.setViewportSize({ width: w, height: hh });
       for (const v of ['cockpit', 'drone']) {
         await h.ev((x) => {
@@ -190,19 +185,16 @@ if (!NUR_BILDER && HALTE === Infinity) {
         const r = await h.ev(() => window.__sichtCheck());
         zeilen += r.rows.length;
         ok(r.rows.length > 30, `Freie Sicht ${schrift}, ${w} × ${hh}, ${v}: nur ${r.rows.length} Einblendungen gemessen`);
+        stand += r.rows.filter((x) => x.frei === 'im Stand').length;
         for (const row of r.rows.filter((x) => !x.ok)) {
-          const key = `${row.szene} · ${row.was}`;
-          gesehen.add(key);
-          ok(BEKANNT.includes(key), `Freie Sicht ${schrift}, ${w} × ${hh}, ${v}: „${key}“ (${row.platz}) liegt bei ${row.kasten}${row.frei === false ? ', ragt in die freie Bildmitte ' + r.free : ''}${row.andere && row.andere.length ? ', überdeckt ' + row.andere.join(', ') : ''}`);
+          ok(false, `Freie Sicht ${schrift}, ${w} × ${hh}, ${v}: „${row.szene} · ${row.was}“ (${row.platz}) liegt bei ${row.kasten}${row.frei === false ? ', ragt in die freie Bildmitte ' + r.free : ''}${row.andere && row.andere.length ? ', überdeckt ' + row.andere.join(', ') : ''}`);
         }
       }
     }
     await stil.evaluate((e) => e.remove());
   }
-  const weg = BEKANNT.filter((k) => !gesehen.has(k));
-  ok(!weg.length, `Freie Sicht: in BEKANNT steht, was nicht mehr abweicht – bitte dort streichen: ${weg.join(' | ')}`);
   ok(!h.fehler.length, `Freie Sicht: Die Seite meldet Fehler:\n    ${h.fehler.slice(0, 8).join('\n    ')}`);
-  console.log(`${failed ? '–' : '✓'} Freie Sicht: ${zeilen} Einblendungen in vier Ansichten und ${SCHRIFTEN.length} Schriften gemessen, ${gesehen.size} bekannte Abweichungen (${sek(ts)})`);
+  console.log(`${failed ? '–' : '✓'} Freie Sicht: ${zeilen} Einblendungen in ${GROESSEN.length} Fenstergrößen, zwei Ansichten und ${SCHRIFTEN.length} Schriften gemessen, ${stand} davon im Stand in der Mitte (BrunnenTV) (${sek(ts)})`);
   await h.zu();
 }
 

@@ -11,7 +11,7 @@ später anders entschieden hat, steht das dabei.
 | [COMMON.md](COMMON.md) | §9: Navi und Welt passen zusammen (bindend für alles) | Karte, Navi, Schilder, Flüsse, Brücken, Landschaft |
 | [ENGINE.md](ENGINE.md) | Die XXL-Welt: Rahmen und Scherung (2.2), Anschlussstellen (2.6), Straßenrand (4.4), Prüfungen (5), keine Zufallsschilder (Nachtrag 11:39 UTC) | world/xxl/*, scenery.js |
 | [REISE.md](REISE.md) | A5: Akku, Ladeparks, Ladesäulen, Bananensaft | akku.js, parks.js, ereignisse.js, stopp-test |
-| [SICHT.md](SICHT.md) | Freie Sicht: was wo auf dem Bildschirm stehen darf, und die geprüften Formate (4) | ui/sicht.js, sicht-test, sicht-check |
+| [SICHT.md](SICHT.md) | Freie Sicht: was wo auf dem Bildschirm stehen darf, die Ausnahmen und die geprüften Formate (4) | ui/sicht.js, sicht-test, sicht-check |
 
 Neue Entscheidungen gehören weiterhin zuerst in den Code-Kommentar an der Stelle, die sie betreffen (mit Datum und
 dem Wortlaut des Besitzers), und hierher nur, wenn sie für viele Dateien gelten.

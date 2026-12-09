@@ -5,9 +5,9 @@
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
-  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE,
+  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES,
 } from '../data.js';
-import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
+import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock, mulberry32 } from '../util.js';
 import { Player } from './player.js';
 import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
@@ -75,6 +75,9 @@ export class Game {
     this.zufrieden = new Satisfaction();
     this.tally = { income: 0, hits: 0, marks: 0, front: 0, extra: 0, laden: 0, kwh: 0 };
     this.ecoIn = { kmh: 0, limit: false, stuck: false, leftOpen: false, inLeft: false, funkloch: false };
+    // der Zufall des Chats (start würfelt ihn je Stream neu): welche Zeile kommt, ändert nichts am übrigen Stream
+    this.chatRnd = Math.random;
+    this.ortReset();
     this.seenAhead = new WeakSet();
     this.running = false;
     this.over = null;
@@ -219,6 +222,10 @@ export class Game {
     this.megafonCd = 0;
     this.chatT = 1.5;
     this.chatSeen = [];
+    // Welche Zeile der Chat aus einem Vorrat nimmt, würfelt sein eigener Zufall: So verschiebt eine neue Zeile in
+    // data-chat.js nicht alles, was danach im Stream geschieht (Prüfstände; Michaels Wunsch nach 5000 Zeilen, 08.12.)
+    this.chatRnd = mulberry32(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
+    this.ortReset();
     this.waves.reset();
     this.waveChatN = 0;
     this.waveChatT = chatGap(0);
@@ -418,13 +425,15 @@ export class Game {
     // (nur Sätze, die gerade stimmen: FACTS)
     const fits = pool.some((l) => l.charCodeAt(0) === 91) ? pool.filter((l) => this.fits(l)) : pool;
     if (!fits.length) return '';
-    let line = pick(fits);
-    for (let i = 0; i < 4 && seen.includes(line); i++) line = pick(fits);
+    const rnd = this.chatRnd;
+    let line = fits[Math.floor(rnd() * fits.length)];
+    for (let i = 0; i < 4 && seen.includes(line); i++) line = fits[Math.floor(rnd() * fits.length)];
     if (line.length > 3) {
       seen.push(line);
       if (seen.length > 14) seen.shift();
     }
-    return untag(line);
+    // (auch die Stadt eines Grußes würfelt der Zufall des Chats: fillTemplate fände sonst eine Lücke und würfelte selbst)
+    return untag(line).replace(/\{city\}/g, () => CHAT_CITIES[Math.floor(rnd() * CHAT_CITIES.length)]);
   }
 
   /** Gilt jedes Stichwort, mit dem der Satz beginnt? (FACTS; ohne Stichwort immer) */

@@ -13,6 +13,8 @@ import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, ALL as DS_ALL } from '../durchsagen.js';
 import { places } from '../../map/graph.js';
 import { secLinks } from '../../map/linksverkehr.js';
+import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
+import { untag } from './stream.js';
 
 /** Wer bei „Hey OMI“ die Bitte vorliest: die erwachsenen Stimmen der Sprachdurchsagen (VOICES). */
 const HEY_OMI_STIMMEN = ['kassandra', 'weronika', 'karla', 'william'];
@@ -137,7 +139,17 @@ export const FACTS = {
   frankreich: (g) => imLand(g, 'FR'),
   raid: (g) => g.t - g.raidT < 90,
   uewagen: (g) => !!(g.memes && g.memes.wagen && g.memes.wagen.seen),
+  // … und fürs Ortsgedächtnis des Chats (data-orte-chat.js, EreignissePart.ortChat): drin der Wagen ist in dem Ort,
+  // an den der Chat sich erinnert · unterwegs der Ort ist erst das Navi-Ziel
+  drin: (g) => !!g.ortCtx && g.ortCtx.drin,
+  unterwegs: (g) => !!g.ortCtx && !g.ortCtx.drin,
 };
+/**
+ * Das Ortsgedächtnis des Chats (EreignissePart.ortChat): Ist der Chat gerade dran, erinnert er sich mit dem Anteil
+ * share an den Ort oder das Land; danach frühestens wieder nach drin Sekunden (im Ort) oder ziel Sekunden (das Navi-Ziel,
+ * ein Land). Auf dem Weg zum Ziel nimmt er höchstens den Anteil zielAnteil seiner Zeilen, der Rest bleibt für die Ankunft.
+ */
+export const ORTSGEDAECHTNIS = { share: 0.45, drin: [9, 16], ziel: [45, 90], zielAnteil: 0.5 };
 // Radarwarner (Shop): so viele Meter vor dem Tempo-120-Schild eines Blitzers schlägt er an (ahead); erst piept das
 // Kästchen (audio.js RADAR_BEEP, gut 0,6 s), lead Sekunden später – wenn es fertig ist – folgen OMIs Gong und ihre Ansage
 // stale: so viele Sekunden darf OMIs Warnung warten (ein laufender Satz redet aus), danach ist der Blitzer vorbei
@@ -146,6 +158,55 @@ export const RADAR = { ahead: 180, lead: 0.7, stale: 3 };
 export const ZONE_LEAD = 250;
 
 export class EreignissePart {
+  /** Das Ortsgedächtnis vergisst (neuer Stream): keine Zeile ist schon gelaufen. */
+  ortReset() {
+    this.ortUsed = new Set();
+    this.ortN = new Map();
+    this.ortChatT = 0;
+    this.ortCtx = null;
+  }
+
+  /**
+   * Das Ortsgedächtnis des Chats (data-orte-chat.js; Michael, 08.12.: „ungefähr 5000“ Zeilen, aus dem Wissensarchiv):
+   * Fährt der Wagen durch einen Ort, in dem SkylineTV LIVE schon war, erinnert sich der Chat an ihn – sonst ans
+   * Navi-Ziel, ans Land, in dem der Wagen gerade fährt (außer Deutschland), und ans Land des Ziels. Jede Zeile kommt
+   * höchstens einmal je Stream. Ob ein Satz nur im Ort oder nur auf dem Weg dorthin passt, sagen die Stichworte
+   * drin/unterwegs (FACTS). Ergebnis: die Zeile ohne Stichworte, '' wenn gerade keine dran ist. Gewürfelt wird mit dem
+   * Zufall des Chats (chatRnd), das übrige Spiel merkt davon nichts.
+   */
+  ortChat() {
+    const O = ORTSGEDAECHTNIS;
+    if (this.t < this.ortChatT || this.chatRnd() >= O.share) return '';
+    const here = townHere(this);
+    const t = this.navi.target;
+    const tgt = t && places[t.place] ? t.place : -1;
+    const tr = this.world.trip ? this.world.trip() : null;
+    const land = tr && tr.country && tr.country !== 'DE' ? tr.country : '';
+    const zielLand = tgt >= 0 && places[tgt].cc !== 'DE' ? places[tgt].cc : '';
+    // [Zeilen, im Ort?, Pause danach, Schlüssel fürs Zählen]
+    const wahl = [
+      [here >= 0 && ORT_CHAT[placeKey(here)], true, O.drin, placeKey(here)],
+      [tgt >= 0 && tgt !== here && ORT_CHAT[placeKey(tgt)], false, O.ziel, placeKey(tgt)],
+      [land && LAND_CHAT[land], true, O.ziel, land],
+      [zielLand && zielLand !== land && LAND_CHAT[zielLand], false, O.ziel, zielLand],
+    ];
+    for (const [zeilen, drin, gap, key] of wahl) {
+      if (!zeilen) continue;
+      const n = this.ortN.get(key) || 0;
+      if (!drin && n >= Math.ceil(zeilen.length * O.zielAnteil)) continue;
+      this.ortCtx = { drin };
+      const frei = zeilen.filter((l) => !this.ortUsed.has(l) && this.fits(l));
+      this.ortCtx = null;
+      if (!frei.length) continue;
+      const line = frei[Math.floor(this.chatRnd() * frei.length)];
+      this.ortUsed.add(line);
+      this.ortN.set(key, n + 1);
+      this.ortChatT = this.t + gap[0] + this.chatRnd() * (gap[1] - gap[0]);
+      return untag(line);
+    }
+    return '';
+  }
+
   /**
    * Am Blitzer vorbei (Autobahn, Ort, Landstraße) mit dem Tempolimit limit. over: zu schnell – Blitz (flash(on)
    * schaltet die Blitzlinse der Welt), Bußgeld, Foto (mit dem Limit in der Datenzeile), Chat; sonst ein Lob. Ein
