@@ -5,6 +5,7 @@
 // Flächen versteckt, es wird nichts gerendert oder gezeichnet.
 import * as THREE from 'three';
 import { REAR_RECT, SCREEN_PX } from './screen.js';
+import { mitWeltTonwert } from '../fx/tonwerte.js';
 
 /**
  * Kamera in Wagenkoordinaten (x rechts, y oben, vorn = −z): Auge über dem Kennzeichen, Blick schräg nach hinten unten,
@@ -81,8 +82,8 @@ export class RearCam {
     const lineGeo = new THREE.PlaneGeometry((R.w / SCREEN_PX[0]) * pw, (R.h / SCREEN_PX[1]) * ph);
     const x = ((R.x + R.w / 2) / SCREEN_PX[0] - 0.5) * pw;
     const y = (0.5 - (R.y + R.h / 2) / SCREEN_PX[1]) * ph;
-    // das Bild der Welt wird wie im Innenspiegel getont (toneMapped), die Linien nicht
-    this.picture = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: this.rt.texture, alphaMap: this.mask, transparent: true, depthWrite: false }));
+    // das Bild der Welt bekommt die Tonwerte der Welt wie der Innenspiegel (fx/tonwerte.js), die Linien keine
+    this.picture = new THREE.Mesh(geo, mitWeltTonwert(new THREE.MeshBasicMaterial({ map: this.rt.texture, alphaMap: this.mask, transparent: true, depthWrite: false })));
     this.overlay = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ map: this.lines, alphaMap: this.mask, transparent: true, depthWrite: false, toneMapped: false }));
     this.picture.position.set(x, y, z);
     this.overlay.position.set(x, y, z + 0.0004);

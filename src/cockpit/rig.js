@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { lerp } from '../util.js';
 import { pillow, rbox, lathe, tube, place, prep, v3 } from './parts.js';
 import { labelQuad, blob, dashTopY } from './cabin.js';
+import { WELT_TONWERT, WELT_TONWERT_SCHRITT } from '../fx/tonwerte.js';
 
 const BODY = 0x26282d;
 const RUBBER = 0x1c1d20;
@@ -95,13 +96,14 @@ function liveMaterial() {
       uniform sampler2D tLive;
       uniform float uOn;
       varying vec2 vUv;
+      ${WELT_TONWERT}
       void main() {
         vec2 fw = fwidth(vUv);
         vec3 c = vec3(0.0);
         for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c += texture2D(tLive, vUv + (vec2(float(i), float(j)) - 1.5) * 0.25 * fw).rgb;
         c *= 0.0625 * 0.82 * uOn;
         gl_FragColor = vec4(c + vec3(0.012, 0.014, 0.018), 1.0);
-        #include <tonemapping_fragment>
+        ${WELT_TONWERT_SCHRITT}
         #include <colorspace_fragment>
       }`,
   });
