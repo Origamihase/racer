@@ -17,6 +17,7 @@ import { buildCabin, buildHood, roofGlassGeometry, blob, dashTopY, pillarPoint, 
 import { WHEEL, buildWheelParts, buildColumn } from './wheel.js';
 import { mittenGeometry, openHandGeometry, forearmGeometry, upperArmGeometry, sleeveGeometry, WRIST } from './hands.js';
 import { buildRig, setLiveCrop } from './rig.js';
+import { WELT_TONWERT, WELT_TONWERT_SCHRITT } from '../fx/tonwerte.js';
 import { buildProps } from './props.js';
 import { buildRadar } from './radar.js';
 import { grainTexture, weaveTexture, leatherTexture, perfTexture, walnutTexture, labelAtlas, decalAtlas, decalUV } from './cabinTextures.js';
@@ -120,6 +121,7 @@ function mirrorGlass(sx, oy, sy) {
       uniform sampler2D map;
       uniform vec3 uFit;
       varying vec2 vUv;
+      ${WELT_TONWERT}
       void main() {
         vec2 f = vec2((1.0 - vUv.x) * uFit.x, (vUv.y - uFit.y) * uFit.z);
         float e = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
@@ -128,7 +130,7 @@ function mirrorGlass(sx, oy, sy) {
         float band = f.x * 0.55 + f.y - 0.95;
         c += vec3(0.055, 0.06, 0.07) * (exp(-band * band * 18.0) + 0.35 * f.y);
         gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
+        ${WELT_TONWERT_SCHRITT}
         #include <colorspace_fragment>
       }`,
   });

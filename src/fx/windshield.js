@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import { WINDSHIELD, WIPERS } from '../cockpit/cockpit.js';
 import { clamp, lerp, mulberry32 } from '../util.js';
+import { WELT_TONWERT, WELT_TONWERT_SCHRITT } from './tonwerte.js';
 
 // Wasserfilm: x −0,78 … 0,78 m, u −0,03 … 0,945 m, quadratische Bildpunkte von gut 6 mm (Zeile 0 unten)
 const FILM = { x0: -0.78, u0: -0.03, w: 1.56, h: 0.975, cols: 256, rows: 160 };
@@ -1453,6 +1454,7 @@ export function createCompositeMaterial(sceneTex, ws) {
         g += min(textureLod(tGlow, p, cl).rgb * exp2(2.0 * cl), vec3(2.0)) * 0.5;
         return g * (1.3 / (max(max(g.r, g.g), g.b) + 0.4));
       }
+      ${WELT_TONWERT}
       void main() {
         vec2 uv = vUv;
         if (uGlitch > 0.0 && uPost > 0.5) {
@@ -1548,7 +1550,7 @@ export function createCompositeMaterial(sceneTex, ws) {
           col *= 1.0 - dot(vc, vc) * uVignette;
         }
         gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
+        ${WELT_TONWERT_SCHRITT}
         #include <colorspace_fragment>
         if (uPost > 0.5) {
           float g = dot(gl_FragColor.rgb, vec3(0.3, 0.6, 0.1));
@@ -1645,6 +1647,7 @@ function createDropLayer(ws, U) {
         float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
         return mix(b, a, h) - k * h * (1.0 - h);
       }
+      ${WELT_TONWERT}
       void main() {
         vec2 p = vLocal;
         // Kopf: Kreis vom Radius 1. Spur: verjüngt sich nach hinten, weich an den Kopf angesetzt.
@@ -1688,7 +1691,7 @@ function createDropLayer(ws, U) {
         float alpha = cover * vAlpha * mix((1.0 - e * e) * fade * 0.6 * (0.4 + 0.6 * uWet), 1.0, isHead);
         ${OUTPUT}
         gl_FragColor = vec4(col, alpha);
-        #include <tonemapping_fragment>
+        ${WELT_TONWERT_SCHRITT}
         #include <colorspace_fragment>
       }`,
     transparent: true,

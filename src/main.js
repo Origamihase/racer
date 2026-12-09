@@ -131,8 +131,8 @@ renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // Tonemapper AgX mit Belichtung 1,2 (Stylized 3D, Paket P1; Entscheidung D1 des Eigentümers vom 09.12.2026). AgX hält
 // die Tiefen offen, wo ACES sie zulaufen ließ (im Regen war fast ein Fünftel des Cockpits schwarz), und nimmt sehr
-// satten Farben wie dem Wiesengrün die Spitze. Belichtung 1,2 und nicht höher: Sonst läge die Helligkeit der
-// Außenansichten über dem Ziel des Styleguides. Den blasseren Himmel gleicht SKY in world/sky.js aus.
+// satten Farben wie dem Wiesengrün die Spitze. So rechnet das Cockpit; das Bild der Welt rechnet AgX mit einem eigenen
+// Look für Kontrast und Farbtiefe (fx/tonwerte.js, Nachjustierung nach Stufe 1), weil AgX allein es grau und flau ließ.
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.toneMappingExposure = 1.2;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1371,7 +1371,9 @@ function step(dt, { render = true } = {}) {
   U.uFade.value = state === 'charge' || stopRun.on || stopRun.fadeT > 0 || tvRun.on || kgRun.on ? clamp(fxState.fade, 0, 1) : 0;
   // Überfahrt in ein Land mit der anderen Fahrseite: kurz schwarz, in der Dunkelheit kippt die Welt (spiegelTick)
   U.uFade.value = Math.max(U.uFade.value, spiegelFade);
-  U.uSat.value = 1.08 - cloud * 0.25;
+  // Sättigung des Weltbilds: bei Sonne einen Hauch mehr, unter Wolken weniger. Bis zur Nachjustierung nach Stufe 1
+  // (09.12.2026) nahmen die Wolken 0,25 weg; mit AgX war das zu viel (bewölkt und im Regen grau statt farbig)
+  U.uSat.value = 1.08 - cloud * 0.15;
 
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
   document.body.classList.toggle('playing', state === 'drive' && !paused);
