@@ -66,21 +66,32 @@ const FADE = /* glsl */ `
 			}`);
 }
 // Hinter dem Wagen hört die Welt nach VIEW_BEHIND (140 m) auf: Fahrbahn, Planken und Wiese brachen dort im
-// Vorspann-Schwenk und im Innenspiegel mit harter Kante vor dem hellen Dunst ab (der Nebel beginnt erst bei 300 m).
+// Vorspann-Schwenk und im Innenspiegel mit harter Kante vor dem hellen Dunst ab (der Nebel beginnt erst bei 450 m).
 // Rückwärts wird der Nebel darum schon vorher dicht: zur Sichtweite kommt die Lage hinter dem Spieler (Welt-z, der
 // Wagen fährt nach −z; aus mvPosition zurückgerechnet, so zählt auch die Biegung der Welt mit). Das gilt für alle
 // Kameras nahe am Wagen (Cockpit, Drohne, Spiegel, Vorspann, Titel – auch eine Kamera weit vorn, die zurückschaut).
 // Steht eine freie Kamera selbst weit hinter dem Spieler (Prüfstand: Hof aus 300 m), blendet der Rückwärts-Nebel aus,
 // sonst hinge ihr ein Dunstvorhang vor der Nase. Nach vorn und zur Seite ändert sich nichts.
+// Der Rückwärts-Nebel setzt bei 40 m sacht ein und ist bei 135 m dicht (Quadrat des Übergangs, backFog): bei 80 m
+// ein Siebtel, bei 100 m knapp die Hälfte, bei 120 m sieben Achtel. Bäume und Häuser dahinter verblassen so nach und
+// nach wie in der Ferne (Stylized 3D, Paket P6). Bis 09.12.2026 lief er einfach von 60 bis 135 m und stand im
+// Innenspiegel und im Blick zurück als helle Wand mit blassen Schemen darin.
+const BACK_FOG = (VIEW_BEHIND - 100).toFixed(1);
 const BACK_NEAR = (VIEW_BEHIND - 80).toFixed(1);
 const BACK_FAR = (VIEW_BEHIND - 5).toFixed(1);
+/** Anteil des Rückwärts-Nebels z Meter hinter dem Spieler (wie im Shader, für tools/dunst-test.mjs). */
+export function backFog(z) {
+  const t = Math.min(1, Math.max(0, (z - Number(BACK_FOG)) / (Number(BACK_FAR) - Number(BACK_FOG))));
+  const s = t * t * (3 - 2 * t);
+  return s * s;
+}
 {
   const C = THREE.ShaderChunk;
   const v = 'varying float vFogDepth;';
   C.fog_pars_vertex = C.fog_pars_vertex.replace(v, `${v}\n\tvarying float vFogBack;`);
   C.fog_pars_fragment = C.fog_pars_fragment.replace(v, `${v}\n\tvarying float vFogBack;`);
   C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\n\tvFogBack = ( ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix ) ).z;');
-  C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `fogFactor = max( fogFactor, smoothstep( ${BACK_NEAR}, ${BACK_FAR}, vFogBack ) * ( 1.0 - smoothstep( ${BACK_NEAR}, ${BACK_FAR}, cameraPosition.z ) ) );\n\tgl_FragColor.rgb = mix(`);
+  C.fog_fragment = C.fog_fragment.replace('gl_FragColor.rgb = mix(', `float cwBackFog = smoothstep( ${BACK_FOG}, ${BACK_FAR}, vFogBack );\n\tfogFactor = max( fogFactor, cwBackFog * cwBackFog * ( 1.0 - smoothstep( ${BACK_NEAR}, ${BACK_FAR}, cameraPosition.z ) ) );\n\tgl_FragColor.rgb = mix(`);
 }
 // Der Himmel dahinter (Hügel, Dörfer, Windräder, Kuppel) hat keinen Nebel: Ohne Gegenstück stünden hinter den
 // verblassten Bäumen und Häusern wieder klare Hügel, darüber blauer Himmel (wie ein Dunstvorhang mit harter Oberkante).
@@ -103,20 +114,32 @@ const AXIS_Z = new THREE.Vector3(0, 0, 1);
 
 // Farben des Himmels als lineare HDR-Werte (dahinter in Klammern, was nach Sättigung und den Tonwerten der Welt,
 // fx/tonwerte.js, auf dem Bildschirm steht). Der Nebel hat die Farbe des Horizonts: so verschwindet das Ende der Welt im
-// warmen Dunst. Zenit und Mitte sind für AgX satter angelegt als unter ACES (bis 09.12.2026: 0,054/0,222/0,781 und
-// 0,09/0,373/1,216, damals #448fdb und #73b4e9): AgX nimmt kräftigem Blau gut ein Viertel seiner Buntheit (Stylized 3D,
-// Paket P1). Mit AgX allein stand der Zenit bei OKLab L 0,64 und C 0,125, die Mitte bei L 0,75 und C 0,095; das fand der
-// Eigentümer nach Stufe 1 „noch etwas fahl“. Mit dem Look der Welt jetzt Zenit L 0,61 bei C 0,150, Mitte L 0,74 bei
-// C 0,112: ein klarer Sonnenhimmel, ein Hauch kräftiger als vor dem Umbau.
-const SKY = {
+// Dunst. Der Dunst ist ein helles, kaum buntes Himmelsblau, nur wenig heller als das Blau darüber (OKLab L 0,87 und
+// 0,86): Was fern ist, wird heller und bläulicher wie unter freiem Himmel (Stylized 3D, Paket P6). Bis 09.12.2026 war
+// er warm und fast weiß (1,72/1,5/1,0, #e5dfd3, L 0,905): ein weißer Streifen unter den Hügeln, heller als alles davor
+// und dahinter, und rückwärts eine beigefarbene Wand. Zenit und Mitte sind für AgX satter angelegt als unter ACES (bis
+// 09.12.2026: 0,054/0,222/0,781 und 0,09/0,373/1,216, damals #448fdb und #73b4e9): AgX nimmt kräftigem Blau gut ein
+// Viertel seiner Buntheit (Stylized 3D, Paket P1). Mit AgX allein stand der Zenit bei OKLab L 0,64 und C 0,125, die
+// Mitte bei L 0,75 und C 0,095; das fand der Eigentümer nach Stufe 1 „noch etwas fahl“. Mit dem Look der Welt jetzt
+// Zenit L 0,61 bei C 0,150, Mitte L 0,74 bei C 0,112: ein klarer Sonnenhimmel, ein Hauch kräftiger als vor dem Umbau.
+export const SKY = {
   zenith: [0.013, 0.145, 0.766], // (#2986d8)
   mid: [0.042, 0.358, 1.403], // (#68b2ec)
   low: [0.3, 0.92, 2.5], // (#afd6f5, helles Blau über dem Dunst)
-  haze: [1.72, 1.5, 1.0], // (#e5dfd3, warmer Dunst am Horizont)
+  haze: [0.725, 1.021, 1.796], // (#c7d6e8, heller Dunst am Horizont, auch die Farbe des Nebels)
   rainTop: [0.257, 0.31, 0.388], // (#929ca6)
   rainLow: [0.53, 0.663, 0.826], // (#b8c2ca)
   rainFog: [0.467, 0.572, 0.744], // (#b2bbc6)
 };
+// Sichtweite des Nebels in Metern bei klarem Himmel und im Regen (dazwischen nach dem Wetter gemischt). Bei klarem
+// Himmel beginnt er bei 450 m und ist bei 1.550 m dicht, wo die Welt nach vorn endet: dünner in der Nähe, am Ende so
+// dicht wie zuvor, das Ende der Welt bleibt verdeckt (Stylized 3D, Paket P6; bis 09.12.2026 ab 300 m, von oben
+// verblasste die Landschaft schon nach wenigen hundert Metern ins Weißliche). Im Regen wie bisher 18 bis 430 m.
+export const FOG = { near: 450, far: 1550, rainNear: 18, rainFar: 430 };
+// Boden der Umgebungskarte (Spiegelungen in Lack und Glas): neutral warmgrau, so hell wie das frühere Dunkelgrün
+// (0,2/0,24/0,15, Stylized 3D, Paket P6). Das Grün lag als Olivstich auf den Flanken des schwarzen Teslas. Im Regen
+// wie bisher ein kühles Grau.
+export const ENV_GROUND = { fair: [0.235, 0.224, 0.205], rain: [0.12, 0.13, 0.13] };
 // Alles am Himmel (Wolken, Hügel, Ferndetails) wird im Vertex-Shader auf ein Fünftel an die Kamera herangeholt:
 // das Bild bleibt dasselbe, aber auch die Spiegel-Kamera (Sichtweite 700 m) schneidet nichts ab. Die Kuppel
 // kommt zuletzt und löscht danach die Tiefe, so liegt der ganze Himmel sicher hinter der Welt.
@@ -156,7 +179,7 @@ void main() {
   float t = clamp(h, 0.0, 1.0);
   vec3 col = mix(uLow, uMid, smoothstep(0.0, 0.3, t));
   col = mix(col, uZenith, smoothstep(0.2, 0.95, t));
-  // warmer Dunst über dem Horizont, nach hinten höher (siehe SKY_BACK)
+  // heller Dunst über dem Horizont, nach hinten höher (siehe SKY_BACK)
   col = mix(col, uHaze, exp(-t * 13.0));
   col = mix(col, uHaze, skyBack(d) * 0.9 * exp(-t * 9.0));
   float sd = max(dot(d, uSunDir), 0.0);
@@ -514,7 +537,7 @@ export class Sky {
     this.root.add(this.dome);
     scene.add(this.root);
 
-    scene.fog = new THREE.Fog(this.fogColor, 300, 1550);
+    scene.fog = new THREE.Fog(this.fogColor, FOG.near, FOG.far);
     // Nebel und Himmel teilen sich dieselbe Farbe, damit der Horizont im Regen mitgraut
     scene.fog.color = this.fogColor;
 
@@ -572,7 +595,7 @@ export class Sky {
     this.envScene.add(envDome);
     this.envGround = new THREE.Mesh(
       new THREE.CircleGeometry(48, 24).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.24, 0.15) }),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(...ENV_GROUND.fair) }),
     );
     this.envGround.position.y = -2;
     this.envScene.add(this.envGround);
@@ -709,7 +732,9 @@ export class Sky {
     });
     // Drei Ketten hintereinander: ferne blaue Berge, mittlere blaugrüne Höhen, nahe grüne Kuppen mit Wald. Ihre Höhen
     // kommen aus dem Horizont der Gegend (map/skyline.js, setSkyline); ohne ihn (Titel, keine Daten) aus erfundenen
-    // Kuppen. Die erfundenen bleiben schwach dabei, damit auch ein flacher Horizont lebt.
+    // Kuppen. Die erfundenen bleiben schwach dabei, damit auch ein flacher Horizont lebt. Je ferner die Kette, desto
+    // mehr Dunst (haze): Die fernen Berge sind bläulich aufgehellt, die mittleren Höhen ein wenig, die nahen Kuppen
+    // nicht (Stylized 3D, Paket P6; bis 09.12.2026 0,12 und 0,04, da standen auch die fernen so satt wie die nahen).
     const far = humps(31, 13, 0.5, 1.1, 110, 270, 60);
     const mid = humps(47, 19, 0.35, 0.8, 55, 150, 30);
     const near = humps(59, 30, 0.2, 0.5, 12, 62, 8);
@@ -717,8 +742,8 @@ export class Sky {
     this.horizon = null; // { cur: {near, mid, far, wood, snow, rockN, rockM}, to: … } je 360 Richtungen
     this.nearHeight = (a) => this.layerH(2, a);
     this.hillLayers = [
-      { R: 2350, n: 720, top: [0.17, 0.42, 1.0], haze: 0.12, foot: 0.52, key: 'far', ex: 4, base: 40, max: 420 },
-      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], haze: 0.04, foot: 0.55, key: 'mid', ex: 3.5, base: 20, max: 380 },
+      { R: 2350, n: 720, top: [0.17, 0.42, 1.0], haze: 0.3, foot: 0.52, key: 'far', ex: 4, base: 40, max: 420 },
+      { R: 2080, n: 900, top: [0.11, 0.38, 0.32], haze: 0.12, foot: 0.55, key: 'mid', ex: 3.5, base: 20, max: 380 },
       { R: 1820, n: 720, top: [0.15, 0.46, 0.1], haze: 0, foot: 0.6, woods: true, key: 'near', ex: 3.5, base: 6, max: 330 },
     ];
     const TAU = Math.PI * 2;
@@ -1202,8 +1227,8 @@ export class Sky {
     this.uniforms.uOvercast.value = o;
     this.fogColor.copy(this.fogClear).lerp(this.fogRain, o);
     const fog = this.scene.fog;
-    fog.near = lerp(300, 18, o);
-    fog.far = lerp(1550, 430, o);
+    fog.near = lerp(FOG.near, FOG.rainNear, o);
+    fog.far = lerp(FOG.far, FOG.rainFar, o);
     const light = worldLight(o, this.light);
     this.sun.intensity = light.sun;
     this.sun.color.fromArray(light.sunColor);
@@ -1232,7 +1257,12 @@ export class Sky {
 
     this.placeShadow(camera, s);
     this.far.place(camera, s, this.sunDir, this.eU, this.eV);
-    this.envGround.material.color.setRGB(lerp(0.2, 0.12, o), lerp(0.24, 0.13, o), lerp(0.15, 0.13, o));
+    const { fair, rain } = ENV_GROUND;
+    this.envGround.material.color.setRGB(
+      lerp(fair[0], rain[0], o),
+      lerp(fair[1], rain[1], o),
+      lerp(fair[2], rain[2], o),
+    );
     if (Math.abs(o - this.lastEnvOvercast) > 0.12) this.updateEnv();
   }
 }
