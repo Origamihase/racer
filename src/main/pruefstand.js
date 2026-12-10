@@ -8,7 +8,7 @@ import { createNatureKit } from '../world/kit/nature.js';
 import { cityKit } from '../world/xxl/towns.js';
 import { SCENE } from '../world/xxl/charge.js';
 import { shotAt, windowAt } from '../world/xxl/brunnentv.js';
-import { rowStats, setRowCull, setRowFirst } from '../world/rowcull.js';
+import { rowStats, setRowCull, setRowFirst, setRowLod } from '../world/rowcull.js';
 import { loadPictures } from '../save.js';
 import * as sicht from '../ui/sicht.js';
 import { skyline } from '../map/skyline.js';
@@ -38,19 +38,26 @@ export function installPruefstand() {
     get state() {
       return m.state;
     },
-    // Reihen der Bäume und Häuser (world/rowcull.js): gezeichnete und vorhandene Instanzen seit dem letzten Abruf;
+    // Reihen der Bäume und Häuser (world/rowcull.js): gezeichnete und vorhandene Instanzen seit dem letzten Abruf,
+    // davon je Form (forms: nah, mittel, fern), Zeichenaufrufe der Stücke (calls), gerechnete Hüllen (bounds);
     // rowCull = false zeichnet in jedem Durchgang alle, in derselben Reihenfolge (für Vergleichsbilder und Messungen)
     get rows() {
-      const r = { ...rowStats };
-      rowStats.drawn = rowStats.total = rowStats.bounds = 0;
+      const r = { ...rowStats, forms: [...rowStats.forms] };
+      rowStats.drawn = rowStats.total = rowStats.bounds = rowStats.calls = 0;
+      rowStats.forms.fill(0);
       return r;
     },
     set rowCull(on) {
       setRowCull(on);
     },
-    // rowFirst = false: die weite Schattenkarte zeichnet wieder ab der ersten Instanz (hinten nichts weggelassen)
+    // rowFirst = false: kein Durchgang lässt hinten Reihen weg (jeder zeichnet ab der ersten Instanz)
     set rowFirst(on) {
       setRowFirst(on);
+    },
+    // Formen der Ferne (Paket B1; Prüfschalter für die Laptop-Messung alt gegen neu, fällt mit Paket B2 wieder weg):
+    // true nach Abstand (Standard), 0 / 1 / 2 überall Nah-, Mittel- oder Fernform, false wie vor Paket B1
+    set fernformen(mode) {
+      setRowLod(mode);
     },
     // Qualität „Auto“ (adaptResolution): Sparstufe (Rückspiegel-Takt, Seitenfenster) und Schärfe; inside: Der Stand
     // der Bilder mit Cockpit ist an der Reihe, trial und wait gehören zu ihm
@@ -89,8 +96,9 @@ export function installPruefstand() {
       const n = Math.round(seconds / dt);
       for (let i = 0; i < n; i++) m.step(dt, { render: i === n - 1 });
     },
-    // denselben Stand noch einmal zeichnen, ohne dass die Welt weiterläuft (Vergleichsbilder, bild.js redraw)
-    redraw: () => redraw(m.shownInside),
+    // denselben Stand noch einmal zeichnen, ohne dass die Welt weiterläuft (Vergleichsbilder, bild.js redraw);
+    // redraw(true): im Cockpit mit Facecam und Seitenfenster, auch wo sie im Fenster keinen Platz hätte (Welt-Probe)
+    redraw: (mitFacecam) => redraw(m.shownInside, mitFacecam === true),
     setState: (s, t = 0) => {
       m.state = s;
       m.stateT = t;

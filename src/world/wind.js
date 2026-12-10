@@ -29,16 +29,22 @@ export function setWind(t, o) {
   windUniforms.uWind.value.set(t, WIND.fair + (WIND.rain - WIND.fair) * Math.min(Math.max(o, 0), 1));
 }
 
-/** Trägt cwWind in eine Pflanzen-Geometrie ein (Fuß bei y = 0). */
+/**
+ * Trägt cwWind in eine Pflanzen-Geometrie ein (Fuß bei y = 0). Trägt sie mehrere Formen (kit/shapes.js formen), gilt
+ * die Höhe der Nahform für alle: Sie schwingt wie allein, und Mittel- und Fernform schwingen wie sie, auch wo ihre
+ * Hülle ein paar Zentimeter höher reicht.
+ */
 export function windGeo(geo) {
   if (geo.attributes.cwWind) return geo;
   const p = geo.attributes.position;
+  const near = geo.userData.formen && geo.userData.formen[0];
   let h = 0;
-  for (let i = 0; i < p.count; i++) h = Math.max(h, p.getY(i));
+  if (near) for (let i = near.start; i < near.start + near.count; i++) h = Math.max(h, p.getY(geo.index ? geo.index.getX(i) : i));
+  else for (let i = 0; i < p.count; i++) h = Math.max(h, p.getY(i));
   const k = Math.min(Math.max(h / WIND.tall, 0.35), 1);
   const a = new Float32Array(p.count);
   for (let i = 0; i < p.count; i++) {
-    const s = h > 0 ? Math.max(p.getY(i), 0) / h : 0;
+    const s = h > 0 ? Math.min(Math.max(p.getY(i), 0) / h, 1) : 0;
     a[i] = s * s * k;
   }
   geo.setAttribute('cwWind', new THREE.BufferAttribute(a, 1));

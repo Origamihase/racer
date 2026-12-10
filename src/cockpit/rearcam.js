@@ -42,6 +42,7 @@ export class RearCam {
     const [w, h] = REAR_CAM.res;
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, stencilBuffer: true });
     this.cam = new THREE.PerspectiveCamera(REAR_CAM.fov, w / h, REAR_CAM.near, REAR_CAM.far);
+    this.cam.userData.rowLod = 'spiegel'; // Formen der Ferne wie im Rückspiegel (world/rowcull.js FORMEN)
     // derselbe Blick in Wagenkoordinaten: projiziert die Hilfslinien vom Boden in das Bild
     this.local = new THREE.PerspectiveCamera(REAR_CAM.fov, w / h, REAR_CAM.near, REAR_CAM.far);
     this.local.position.fromArray(REAR_CAM.eye);

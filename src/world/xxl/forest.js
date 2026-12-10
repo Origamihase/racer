@@ -13,6 +13,7 @@ import { W } from '../../curve.js';
 import { colorize } from '../../models/loft.js';
 import { coniferGeo, decidGeo, bushGeo } from '../scenery.js';
 import { PAL } from '../kit/palette.js';
+import { formen } from '../kit/shapes.js';
 import { GeoBuf, boxInto } from './roadkit.js';
 import { mulberry32 } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
@@ -50,7 +51,9 @@ function fernGeo() {
     p.setY(i, Math.max(0, p.getY(i) - r * r * 0.35));
   }
   g.computeVertexNormals();
-  return g;
+  // Formen der Ferne (rowcull.js): bis zur Mittelform derselbe Farn, in der Ferne (im Hauptbild ab 300 m, dort keine
+  // zwei Bildpunkte groß; in einer Reihe mit größeren Pflanzen um deren Maßstab später) keiner
+  return formen(g, g, null);
 }
 function deerGeo() {
   // ein Reh, rundlich und freundlich (schaut zur Straße: Kopf nach +x)
@@ -422,10 +425,13 @@ export class PropSet {
         _m.compose(_p, _q, _s);
         m.setMatrixAt(at, _m);
         m.setColorAt(at, _c.setHex(L[i + 8]));
-        // Hülle der Reihe: die Kugel der Form, mit der Instanz gedreht, verschoben und um ihr größtes Maß gestreckt
+        // Hülle der Reihe: die Kugel der Form, mit der Instanz gedreht, verschoben und um ihr größtes Maß gestreckt.
+        // Bäume, Büsche und Farn melden dieses Maß dazu: Die Reihe wechselt die Formen der Ferne um so viel später
+        // (rowcull.js FORMEN)
         const ball = S.ball[t];
+        const big = Math.max(Math.abs(L[i + 4]), Math.abs(L[i + 5]), Math.abs(L[i + 6]));
         _v.copy(ball.center).applyMatrix4(_m);
-        this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * Math.max(Math.abs(L[i + 4]), Math.abs(L[i + 5]), Math.abs(L[i + 6])));
+        this.cull.add(row, _v.x, _v.y, _v.z, ball.radius * big, S.geo[t].userData.formen ? big : 0);
       }
     }
     for (const m of this.meshes) {

@@ -83,6 +83,23 @@ export function mulberry32(seed) {
   };
 }
 
+/**
+ * Führt fn aus, ohne dass dabei aus der Zufallsfolge des Spiels gezogen wird. three.js würfelt für die Kennung (UUID)
+ * jeder Geometrie und jedes Puffers vier Zahlen aus Math.random; mit festem Keim (Prüfstände, Welt-Probe, Bilderbogen)
+ * verliefe jede Fahrt anders, sobald der Aufbau der Welt ein Objekt mehr anlegt (tools/PRUEFEN.md „Zufall“). Für
+ * Bauteile, die zu den bisherigen dazukommen und am Verlauf des Spiels nichts ändern sollen.
+ */
+const eigenerWurf = mulberry32(0x5eed);
+export function ohneWurf(fn) {
+  const wurf = Math.random;
+  Math.random = eigenerWurf;
+  try {
+    return fn();
+  } finally {
+    Math.random = wurf;
+  }
+}
+
 export function hashString(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i++) {

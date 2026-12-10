@@ -353,6 +353,98 @@ export function puffs(list, { floor = -Infinity, flat = 1, soft = 0, crease = 0,
   return g;
 }
 
+/**
+ * Hülle um einen Kugelhaufen (list wie bei puffs) als ein einziges Stück: ein Gitter aus seg Spalten und bands Bändern
+ * um die Mitte des Haufens, jede Ecke so weit hinausgeschoben, bis sie auf der äußersten Kugel liegt. Für die groben
+ * Formen der Ferne (nature.js, Fernformen): der Umriss des Haufens mit einem Bruchteil der Dreiecke.
+ * angle: so weit reicht das Gitter vom Scheitel hinab (π: rundum geschlossen, weniger: unten offene Kuppel, Büsche);
+ * floor: tiefer reicht keine Ecke; turn: Drehung der Spalten um die Hochachse; grow streckt die Hülle von ihrer Mitte
+ * aus (gleicht aus, dass ebene Flächen zwischen den Ecken innerhalb der runden Form liegen).
+ * Farben wie bei puffs: Verlauf über die Höhe, ao, under, dazu die sonnige Kuppe (cap) und k für das Ganze (eine Zahl
+ * oder je Farbkanal [r, g, b]). Die Normalen sind die des Ellipsoids um den Haufen: Das Licht läuft darüber wie über
+ * ein Kissen (puffs mit soft = 1); facet (0…1) mischt die der ebenen Flächen dazu (bei wenigen, großen Flächen
+ * leuchtet sonst im Gegenlicht ein Rand, den die runde Form von dort gar nicht zeigt).
+ */
+export function hull(list, { seg = 6, bands = 4, angle = Math.PI, floor = -Infinity, turn = 0, grow = 1, facet = 0, cap = 0, k = 1, ...o } = {}) {
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const [x, y, z, r, sy = 1] of list) {
+    const e = [r, r * sy, r];
+    [x, y, z].forEach((c, a) => {
+      lo[a] = Math.min(lo[a], c - e[a]);
+      hi[a] = Math.max(hi[a], c + e[a]);
+    });
+  }
+  lo[1] = Math.max(lo[1], floor);
+  const closed = angle >= Math.PI - 1e-6;
+  // die Mitte, von der aus gemessen wird: bei der Kuppel am Boden, sonst die der Umgebungsbox
+  const mid = [(lo[0] + hi[0]) / 2, closed ? (lo[1] + hi[1]) / 2 : lo[1], (lo[2] + hi[2]) / 2];
+  const rad2 = [((hi[0] - lo[0]) / 2) ** 2, (closed ? (hi[1] - lo[1]) / 2 : hi[1] - lo[1]) ** 2, ((hi[2] - lo[2]) / 2) ** 2];
+  // fernster Schnitt des Strahls mid + t · u mit einer der Kugeln (Ellipsoide mit Hochachse r · sy)
+  const reach = (u) => {
+    let best = 0;
+    for (const [x, y, z, r, sy = 1] of list) {
+      const q = [r, r * sy, r];
+      let A = 0;
+      let B = 0;
+      let C = -1;
+      [x, y, z].forEach((c, a) => {
+        const d = (mid[a] - c) / q[a];
+        const w = u[a] / q[a];
+        A += w * w;
+        B += w * d;
+        C += d * d;
+      });
+      const root = B * B - A * C;
+      if (root < 0) continue;
+      best = Math.max(best, (-B + Math.sqrt(root)) / A);
+    }
+    return best;
+  };
+  const at = (i, j) => {
+    const th = (i / bands) * angle;
+    const ph = turn + (j / seg) * Math.PI * 2;
+    const u = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+    const t = reach(u) * grow;
+    return [mid[0] + u[0] * t, Math.max(floor, mid[1] + u[1] * t), mid[2] + u[2] * t];
+  };
+  const pos = [];
+  const nrm = [];
+  const shade = [];
+  const tri = (a, b, c) => {
+    // Umlaufsinn so, dass die Fläche von der Mitte weg schaut
+    _p.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    _s.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
+    _p.cross(_s);
+    if (_p.lengthSq() < 1e-12) return;
+    const out = _p.x * (a[0] + b[0] + c[0] - 3 * mid[0]) + _p.y * (a[1] + b[1] + c[1] - 3 * mid[1]) + _p.z * (a[2] + b[2] + c[2] - 3 * mid[2]);
+    _p.normalize().multiplyScalar(out >= 0 ? facet : -facet);
+    for (const p of out >= 0 ? [a, b, c] : [a, c, b]) {
+      pos.push(p[0], p[1], p[2]);
+      _w.set((p[0] - mid[0]) / rad2[0], (p[1] - mid[1]) / rad2[1], (p[2] - mid[2]) / rad2[2]).normalize();
+      const top = clamp01((_w.y - 0.15) / 0.85);
+      shade.push(1 + cap * top * top);
+      if (facet > 0) _w.multiplyScalar(1 - facet).add(_p).normalize();
+      nrm.push(_w.x, _w.y, _w.z);
+    }
+  };
+  for (let j = 0; j < seg; j++) {
+    for (let i = 0; i < bands; i++) {
+      const [a, b, c, d] = [at(i, j), at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)];
+      if (i > 0) tri(a, c, b);
+      if (i < bands - 1 || !closed) tri(b, c, d);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  finish(g, o);
+  const col = g.attributes.color;
+  const [kr, kg, kb] = Array.isArray(k) ? k : [k, k, k];
+  for (let i = 0; i < col.count; i++) col.setXYZ(i, col.getX(i) * shade[i] * kr, col.getY(i) * shade[i] * kg, col.getZ(i) * shade[i] * kb);
+  return g;
+}
+
 /** Schon fertige Teile gemeinsam verschieben, drehen, skalieren (ihre Farben bleiben). */
 export function move(parts, { at, rot, s } = {}) {
   _e.set(rot ? rot[0] : 0, rot ? rot[1] : 0, rot ? rot[2] : 0);
@@ -380,6 +472,30 @@ export function fuse(...parts) {
     if (!same(idx[i], idx[i + 1]) && !same(idx[i + 1], idx[i + 2]) && !same(idx[i], idx[i + 2])) keep.push(idx[i], idx[i + 1], idx[i + 2]);
   }
   g.setIndex(keep);
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  return g;
+}
+
+/**
+ * Mehrere Formen desselben Dings (nah, mittel, fern; je eine Geometrie aus fuse, null: diese Form gibt es nicht)
+ * hintereinander in einer Geometrie. geo.userData.formen = [{ start, count } | null, …] sind ihre Bereiche im Index
+ * (ohne Index: in den Ecken): Gezeichnet wird je Instanz genau eine davon (world/rowcull.js wählt sie nach der
+ * Entfernung). Die erste Form steht am Anfang, ihre Ecken und ihr Index bleiben, wie sie allein wären. Dieselbe
+ * Geometrie zweimal genannt ist ein Bereich für beide Formen (formen(g, g, null): bis zur Mittelform dieselbe, in der
+ * Ferne nichts).
+ */
+export function formen(...geos) {
+  const list = [...new Set(geos.filter(Boolean))];
+  const g = list.length > 1 ? mergeGeometries(list) : list[0];
+  const spans = new Map();
+  let at = 0;
+  for (const f of list) {
+    const count = f.index ? f.index.count : f.attributes.position.count;
+    spans.set(f, { start: at, count });
+    at += count;
+  }
+  g.userData.formen = geos.map((f) => (f ? spans.get(f) : null));
   g.computeBoundingBox();
   g.computeBoundingSphere();
   return g;
