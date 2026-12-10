@@ -118,13 +118,20 @@ export function setFacecamBox(box) {
  * Durchgang läuft neu, mit neuer Schattenkarte – auch Rückspiegel und Rückfahrkamera, die sonst ihren eigenen Takt
  * haben, und Facecam und Seitenfenster, die sonst nur jedes zweite oder dritte Bild und in der Pause gar nicht gefilmt
  * werden.
+ * mitFacecam: Facecam und Seitenfenster auch dann filmen, wenn die Facecam in diesem Fenster keinen Platz hat (die
+ * Prüfstände zeichnen 640 × 360, ui.facecamTarget braucht mehr). So kann die Welt-Probe das Bild zählen, das beim
+ * Spielen im Cockpit jedes zweite oder dritte ist; das Bild selbst gilt nur für diese Zählung.
  */
-export function redraw(cockpitOn) {
+export function redraw(cockpitOn, mitFacecam = false) {
   redrawAll = true;
+  const box = facecamBox;
+  // (unten links, so klein wie die kleinste, die es im Spiel gibt: ui.js FC_MIN_W)
+  if (mitFacecam && cockpitOn && !box) facecamBox = { x: 14, y: window.innerHeight - 14 - 94.5, w: 168, h: 94.5, r: 12, alpha: 1 };
   try {
     renderFrame(cockpitOn);
   } finally {
     redrawAll = false;
+    facecamBox = box;
   }
 }
 

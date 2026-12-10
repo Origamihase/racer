@@ -5,7 +5,8 @@
 # - ESLint findet nichts (`npm run lint`),
 # - alle Prüfstände (`npm test`) laufen durch,
 # - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`), danach prüft die
-#   Fangboden-Probe (`npm run fangboden`) die Fangböden unter den engen Kurven im Browser,
+#   Fangboden-Probe (`npm run fangboden`) die Fangböden unter den engen Kurven im Browser, und die Welt-Probe meldet
+#   ohne Grenze, was das Cockpit-Bild mit Facecam und Seitenfenster kostet (`npm run welt -- --facecam`),
 # - eine Dauerfahrt von 8 Spielminuten mit Autopilot, die Hälfte im Regen (`npm run dauerfahrt`, eigener Job),
 # - und als dritter Job: die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und
 #   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
@@ -82,7 +83,8 @@ jobs:
   browser:
     name: Browser-Probe
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # (bis 10.12.2026 rund 5 Minuten bei einer Frist von 20; seitdem fährt hier die Facecam-Meldung eine zweite Rundfahrt)
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
 
@@ -108,6 +110,16 @@ jobs:
       # Rundfahrt in der Welt-Probe, die als längster Job die Wartezeit jedes Pull Requests bestimmt (CI-Prüfung, Befund 3).
       - name: Fangboden-Probe
         run: npm run fangboden
+
+      # (Ausbaustufe „Stylized 3D“, Paket B1, Entscheidung E9 vom 10.12.2026) Meldung ohne Grenze: Dreiecke und
+      # Zeichenaufrufe des Cockpit-Bilds mit Facecam und Seitenfenster, auf der Rundfahrt der Welt-Probe. Ein eigener
+      # Lauf, damit deren Bilder, Last und Bestand genau dieselbe Messung bleiben – und hier statt dort, weil die
+      # Welt-Probe als längster Job die Wartezeit jedes Pull Requests bestimmt. Die Zeile steht in der Zusammenfassung.
+      - name: Facecam-Meldung der Welt-Probe
+        run: |
+          set -o pipefail
+          npm run welt -- --facecam | tee facecam.log
+          grep '^Meldung ohne Grenze' facecam.log >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Bild der Probe
         if: always()
