@@ -29,6 +29,10 @@
 //      Schwelle erlaubt – die Schwelle mal ihrem eigenen Maßstab, aus ihrer Lage im Netz gelesen; dazu, dass jede
 //      Reihe genau den Maßstab ihrer größten Pflanze führt. Mit dem Prüfschalter „wie vor Paket B1“ zeichnet alles
 //      wie zuvor.
+//   8. Die Schattenkarte der Sonne ist von den Formen der Ferne ausgenommen (rowcull.js FORMEN, „schatten“: gemessen
+//      auf dem Laptop war sie mit ihnen an einer Stelle langsamer als ohne): Sie zeichnet von jedem Netz genau die
+//      Instanzen in genau der Form, die der Prüfschalter „wie vor Paket B1“ zeichnet – feste Fälle in 5., auf den
+//      Füllungen und Fahrten in 7. für jede Kamera dieser Art.
 // Den Vergleich der fertigen Bilder (mit und ohne Reihen, alte gegen neue Zeichenweise, Punkt für Punkt) macht der
 // Browser: __MA.rowCull, __MA.fernformen und __MA.redraw() mit ?debug. Er zeigt, ob eine Reihe fehlt; die Reihenfolge
 // der Instanzen ist in beiden Bildern die der Reihen. Gegenüber dem Stand vor den Reihen ist sie eine andere: Wo zwei
@@ -560,16 +564,21 @@ function passOf(mesh, cam, shadow = !!cam.isOrthographicCamera) {
   return { self, parts: drawn.slice(), early, material, scene: shadow ? null : SCENE };
 }
 const TAN29 = Math.tan((29 * Math.PI) / 180);
+/** Schwellen der Art von Durchgang dieser Kamera (FORMEN; unbekannte Art: wie das Hauptbild). null: keine Formen der Ferne. */
+const formenOf = (cam) => (Object.hasOwn(FORMEN, cam.userData.rowLod) ? FORMEN[cam.userData.rowLod] : FORMEN.bild);
+/** Zeichnet diese Kamera ihre Reihen wie vor Paket B1 (alle nah, ab der ersten Instanz)? Die Schattenkarte der Sonne. */
+const wieVorB1 = (cam) => formenOf(cam) === null;
 /**
  * Auge und Schwellen eines Durchgangs, wie rowcull.js sie liest: [x, z, Mittelform ab, Fernform ab]. Das Auge ist die
  * Kamera oder camera.userData.rowEye; die Schwellen stehen je Art von Durchgang in FORMEN und wachsen, wenn das Auge
  * die Ferne heranholt (Blickwinkel unter 58°). Sie gelten für Pflanzen bis Maßstab 1; für größere mal ihrem Maßstab.
+ * Ein Durchgang ohne Formen der Ferne (FORMEN: null) hat keine Schwelle: unendlich, jede gröbere Form wäre zu nah.
  */
 function eyeOf(cam) {
   const eye = cam.userData.rowEye || cam;
   const own = eye === cam || eye.parent !== null;
   const zoom = Math.max(1, eye.projectionMatrix.elements[5] * TAN29);
-  const T = FORMEN[cam.userData.rowLod] || FORMEN.bild;
+  const T = formenOf(cam) || [Infinity, Infinity];
   return [own ? eye.matrixWorld.elements[12] : eye.position.x, own ? eye.matrixWorld.elements[14] : eye.position.z, T[0] * zoom, T[1] * zoom];
 }
 /**
@@ -584,12 +593,15 @@ function eyeOf(cam) {
  * - Spart die gröbere Form eines Stücks höchstens STUECK Dreiecke, zeichnet es der feinere Nachbar mit: erst die
  *   fernen Stücke, dann die mittleren.
  * Ohne Formen: ein Stück mit allen Instanzen der sichtbaren Reihen und der ganzen Geometrie (null).
+ * Ein Durchgang ohne Formen der Ferne (die Schattenkarte der Sonne): ein Stück in der Nahform, was auch immer das
+ * Auge sieht und wie groß die Pflanzen sind.
  */
 function wantParts(mesh, cull, cam, first, last) {
   const st = mesh.userData.rowStart;
   const F = mesh.geometry.userData.formen;
   if (last < first) return [];
   if (!F) return st[last + 1] > st[first] ? [[st[first], st[last + 1] - st[first], null]] : [];
+  if (wieVorB1(cam)) return st[last + 1] > st[first] ? [[st[first], st[last + 1] - st[first], F[0]]] : [];
   const [x, z, d1, d2] = eyeOf(cam);
   // (alle Reihen der Buchführung, nicht nur die sichtbaren)
   const rows = [];
@@ -854,7 +866,8 @@ console.log('Formen der Ferne: Schwellen, Stücke, Zusammenlegen');
   curveTable.commit();
   // Die Werte selbst (Entscheidung E2 vom 10.12.2026 für das Hauptbild; die übrigen und STUECK sind in rowcull.js
   // hergeleitet und auf der Rundfahrt der Welt-Probe gemessen): Wer sie ändert, ändert Bild und Last
-  check(JSON.stringify(FORMEN) === '{"bild":[120,300],"schatten":[40,120],"spiegel":[60,160],"seite":[30,80],"weit":[0,0]}' && STUECK === 6000, `Schwellen ${JSON.stringify(FORMEN)}, kleine Stücke bis ${STUECK} Dreiecke`);
+  // (schatten: bis zur Laptop-Messung vom 10.12.2026 [40, 120]; seitdem null, die Karte der Sonne zeichnet wie vor B1)
+  check(JSON.stringify(FORMEN) === '{"bild":[120,300],"schatten":null,"spiegel":[60,160],"seite":[30,80],"weit":[0,0]}' && STUECK === 6000, `Schwellen ${JSON.stringify(FORMEN)}, kleine Stücke bis ${STUECK} Dreiecke`);
   // 16 Reihen von 200 m hinter bis 600 m vor dem Nullpunkt der geraden Welt. In jeder steht rechts der Straße ein
   // Streifen: 10 bis 20 m quer, von 5 m nach dem Anfang der Reihe bis 5 m vor ihrem Ende
   const R = 16;
@@ -951,7 +964,7 @@ console.log('Formen der Ferne: Schwellen, Stücke, Zusammenlegen');
     expect(text, want);
     delete top.userData.rowLod;
   };
-  klass('schatten', [rows(6, 7, 0), rows(4, 5, 1), rows(8, 9, 1), rows(0, 3, 2), rows(10, 15, 2)], 'Schattenkarte der Sonne (40 und 120 m): Reihen 6 und 7 nah, bis 4 und 9 mittel');
+  klass('schatten', [rows(0, 15, 0)], 'Schattenkarte der Sonne: keine Formen der Ferne, alle Reihen nah in einem Aufruf (wie vor Paket B1)');
   klass('spiegel', [rows(5, 8, 0), rows(3, 4, 1), rows(9, 10, 1), rows(0, 2, 2), rows(11, 15, 2)], 'Rückspiegel und Rückfahrkamera (60 und 160 m): Reihen 5 bis 8 nah, bis 3 und 10 mittel');
   klass('seite', [rows(6, 7, 0), rows(5, 5, 1), rows(8, 8, 1), rows(0, 4, 2), rows(9, 15, 2)], 'Seitenfenster (30 und 80 m): Reihen 6 und 7 nah, 5 und 8 mittel');
   klass('weit', [rows(0, 15, 2)], 'weite Schattenkarte: überall die Fernform, ein Aufruf');
@@ -1010,9 +1023,11 @@ console.log('Formen der Ferne: Schwellen, Stücke, Zusammenlegen');
   setRows(mesh2, per(60));
   const rows2 = (r0, r1, f) => rows(r0, r1, f, mesh2);
   expect('take: Die Reihen wechseln in der anderen Buchführung genauso (10 nah, 13 mittel)', [rows2(4, 10, 0), rows2(1, 3, 1), rows2(11, 13, 1), rows2(0, 0, 2), rows2(14, 15, 2)], top, mesh2);
-  // jede Art von Durchgang mit ihren Schwellen: die Schattenkarte der Sonne mit 40 und 120 m
-  sized({ 8: 2, 11: 2 });
-  klass('schatten', [rows(6, 8, 0), rows(4, 5, 1), rows(9, 11, 1), rows(0, 3, 2), rows(12, 15, 2)], 'Schattenkarte mit Maßstab 2 in den Reihen 8 (56 m; 80 m) und 11 (205 m; 240 m): nah bis 8, mittel bis 11');
+  // jede Art von Durchgang mit ihren Schwellen: der Rückspiegel mit 60 und 160 m
+  sized({ 9: 2, 12: 2 });
+  klass('spiegel', [rows(5, 9, 0), rows(3, 4, 1), rows(10, 12, 1), rows(0, 2, 2), rows(13, 15, 2)], 'Rückspiegel mit Maßstab 2 in den Reihen 9 (105 m; 120 m) und 12 (255 m; 320 m): nah bis 9, mittel bis 12');
+  // … die Schattenkarte der Sonne hat keine: auch mit großen Pflanzen alles nah
+  klass('schatten', [rows(0, 15, 0)], 'Schattenkarte der Sonne mit großen Pflanzen: unverändert alle Reihen nah');
   sized({ 0: 4, 15: 4 });
   klass('weit', [rows(0, 15, 2)], 'weite Schattenkarte: auch große Pflanzen in der Fernform');
   // … und mit herangeholter Ferne: Beides wächst miteinander (20° Blickwinkel: 377 m mal 1,25 sind 471 m)
@@ -1134,6 +1149,36 @@ console.log('Formen der Ferne: Schwellen, Stücke, Zusammenlegen');
   const plain = cullByRows(rowMesh(400), cull);
   setRows(plain, per(10));
   expect('Netz ohne Formen (Häuser): ein Aufruf mit der ganzen Geometrie', [rows(0, 15, null, plain)], top, plain);
+
+  // Die Schattenkarte der Sonne (rowLod „schatten“, FORMEN: null) zeichnet ihre Reihen wie vor Paket B1: alle in der
+  // Nahform, und hinten fehlt nichts – ab der ersten Instanz bis zur letzten Reihe, die sie sieht. Hier eine Karte,
+  // die nur die Reihen 5 bis 9 sieht; dieselbe Kamera als Hauptbild zeichnete nur diese, nach Abstand geformt
+  const sonne = fenster(5, 9);
+  sonne.userData.rowLod = 'schatten';
+  check(sees(sonne) === '0 bis 9' && sees(fenster(5, 9)) === '5 bis 9', `Schattenkarte der Sonne, sieht die Reihen 5 bis 9: Ihr Durchgang beginnt bei der ersten Reihe (${sees(sonne)}), der des Hauptbilds mit demselben Ausschnitt bei der ersten sichtbaren (${sees(fenster(5, 9))})`);
+  expect('… Bäume: ein Aufruf ab der ersten Instanz, alle Reihen bis 9 nah', [rows(0, 9, 0)], sonne, mesh, true);
+  expect('… das Hauptbild mit demselben Ausschnitt dagegen: nur die Reihen 5 bis 9, nah bis 9', [rows(5, 9, 0)], fenster(5, 9), mesh, false);
+  expect('… Farn: in allen Reihen bis 9, auch jenseits seiner Fernschwelle', [rows(0, 9, 0, fern)], sonne, fern, true);
+  expect('… Häuser: ein Aufruf ab der ersten Instanz mit der ganzen Geometrie', [rows(0, 9, null, plain)], sonne, plain, true);
+  // … und das sind genau die Instanzen im selben Bereich der Geometrie, die der Prüfschalter „wie vor Paket B1“ zeichnet
+  for (const [name, m] of [['Bäume', mesh], ['Farn', fern], ['Häuser', plain]]) {
+    setRowLod(false);
+    newFrame();
+    const alt = passOf(m, sonne, true);
+    setRowLod(true);
+    newFrame();
+    const neu = passOf(m, sonne, true);
+    const Fm = m.geometry.userData.formen;
+    const same = alt.parts.length === 0 && neu.self.count === 0 && neu.parts.length === 1 && neu.parts[0].start === alt.self.start && neu.parts[0].count === alt.self.count && (Fm ? neu.parts[0].group.start === alt.self.range.start && neu.parts[0].group.count === alt.self.range.count : neu.parts[0].group === null && alt.self.range.start === 0 && alt.self.range.count === Infinity);
+    check(same && neu.parts[0].start === 0 && neu.parts[0].count > 0, `… ${name}: dieselben Instanzen (${alt.self.start}+${alt.self.count}) im selben Bereich der Geometrie wie mit dem Prüfschalter „wie vor Paket B1“ (dort zeichnet das Netz selbst, hier sein Stellvertreter)`);
+  }
+  // Sieht sie nichts, zeichnet sie nichts; und die Prüfschalter „überall eine Form“ gelten auch ihr (hinten bleibt alles)
+  const blind = persp(40, 1, 0.3, 3000, [0, 50, 0], [0, 500, -1]);
+  blind.userData.rowLod = 'schatten';
+  expect('… eine Karte, die keine Reihe sieht: nichts', [], blind, mesh, true);
+  setRowLod(2);
+  expect('… setRowLod(2): auch die Karte der Sonne überall in der Fernform, weiter ab der ersten Instanz', [rows(0, 9, 2)], sonne, mesh, true);
+  setRowLod(true);
 
   // Die Sichten auf die Puffer verhalten sich für alle, die das Netz füllen, wie die Attribute von three.js
   const col = new THREE.Color(0.25, 0.5, 0.75);
@@ -1389,9 +1434,12 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
   newFrame();
   const lastsOld = cams.map(([, cam]) => cull.last(renderer, cam, live[0]));
   const firstsOld = cams.map(([, cam]) => cull.first(cam));
+  // je Netz und Kamera, was das Netz dabei selbst zeichnet: [erste Instanz, Zahl]
+  const selfOld = new Map();
   for (const mesh of live) {
     const st = mesh.userData.rowStart;
     const F = mesh.geometry.userData.formen;
+    selfOld.set(mesh, []);
     for (let c = 0; c < cams.length; c++) {
       const [name, cam] = cams[c];
       const from = lastsOld[c] < 0 ? 0 : Math.min(st[firstsOld[c]], st[lastsOld[c] + 1]);
@@ -1405,6 +1453,7 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
       if (F ? r.start !== F[0].start || r.count !== F[0].count : r.start !== 0 || r.count !== Infinity) miss(acc.old, () => `${name}: Bereich der Geometrie ${r.start}+${r.count} ist nicht die Nahform`);
       if (!whole(mesh)) miss(acc.old, () => `${name}: nach dem Durchgang gilt das Netz nicht wieder ganz (${mesh.count} von ${mesh.userData.rowTotal} Instanzen)`);
       acc.cams[name].before += pass.self.count;
+      selfOld.get(mesh).push([pass.self.start, pass.self.count]);
     }
   }
 
@@ -1469,6 +1518,14 @@ function checkSet(meshes, cull, cams, acc, stride = 1, phase = 0) {
       if (pass.self.count !== 0 || pass.early) miss(acc.hooks, () => `${name}: das Netz zeichnet selbst (${pass.self.count} Instanzen, ${pass.early} Stücke vor seinem Aufruf)`);
       if (pass.parts.some((p) => p.camera !== cam || p.geometry !== mesh.geometry || p.material !== pass.material || p.scene !== pass.scene || Object.getPrototypeOf(p.object) !== mesh || !(p.object.id < 0) || p.object.instanceMatrix.data !== mesh.instanceMatrix.data || p.object.instanceColor.data !== mesh.instanceColor.data || p.object.instanceColor.offset !== p.start * 3)) miss(acc.hooks, () => `${name}: ein Stück mit falscher Kamera, Geometrie, falschem Material oder falschen Puffern`);
       if (!whole(mesh)) miss(acc.hooks, () => `${name}: nach dem Durchgang gilt das Netz nicht wieder ganz (${mesh.count} von ${total} Instanzen)`);
+      // die Schattenkarte der Sonne: genau die Instanzen in genau der Form, die der Prüfschalter „wie vor Paket B1“
+      // zeichnet (dort das Netz selbst, hier ein Stück), ab der ersten Reihe
+      if (wieVorB1(cam)) {
+        acc.sunPasses++;
+        const [a, n] = selfOld.get(mesh)[c];
+        const one = n ? pass.parts.length === 1 && pass.parts[0].start === a && pass.parts[0].count === n && pass.parts[0].group === (F ? F[0] : null) : pass.parts.length === 0;
+        if (!one || firsts[c] !== 0 || a !== 0) miss(acc.sun, () => `${name}: zeichnet ${partsText(listOf(pass), F)} ab Reihe ${firsts[c]}, mit dem Prüfschalter „wie vor Paket B1“ ${a}+${n}`);
+      }
       const form = new Int8Array(total).fill(-1);
       for (const p of pass.parts) {
         const f = F && p.group ? F.indexOf(p.group) : 0;
@@ -1562,10 +1619,10 @@ const scaleAt = (A, i) => {
 // Streifen schließt die ganze Pflanze ein, nicht nur ihren Fußpunkt.
 const TOL = 1;
 // Höchster Anteil der Pflanzen am Rand der Autobahn, der auf echten Fahrten noch die Nahform zeigt (gemessen, mit Luft)
-const NAH = { Sicht: 0.3, Drohne: 0.3, Schattenkarte: 0.25 };
+const NAH = { Sicht: 0.3, Drohne: 0.3 };
 /** tol: so viele Meter darf eine Instanz in gröberer Form vor ihrer Schwelle stehen (siehe checkSet). */
 const coarseText = (a) => `die knappste steht ${f1(Math.abs(a.coarse))} m ${a.coarse < 0 ? 'davor' : 'dahinter'}, erlaubt wäre ${a.tol} m davor: so genau ist der Abstand der Reihen gerechnet`;
-const newSetAcc = (tol = 0) => ({ rows: tally(), boxes: tally(), balls: tally(), seen: tally(), hooks: tally(), forms: tally(), sizes: tally(), old: tally(), verts: 0, cams: {}, tol, coarse: Infinity, sized: 0, grown: 0, big: 1, gone: null, cleared: 0 });
+const newSetAcc = (tol = 0) => ({ rows: tally(), boxes: tally(), balls: tally(), seen: tally(), hooks: tally(), forms: tally(), sizes: tally(), old: tally(), sun: tally(), sunPasses: 0, verts: 0, cams: {}, tol, coarse: Infinity, sized: 0, grown: 0, big: 1, gone: null, cleared: 0 });
 const sizeText = (a) => `${a.sized} Reihen mit Pflanzen, davon ${pct(a.grown, a.sized)} mit einer über Normgröße, die größte im Maßstab ${a.big.toFixed(2)}: jede führt genau den Maßstab ihrer größten Pflanze${a.gone ? ` (${a.cleared}-mal ist das eine, die später wieder weggeräumt wurde)` : ''} (${told(a.sizes)})`;
 /**
  * Kameras einer Stelle: die des Spiels am Wagen bei x und ein paar beliebige. Für die Formen der Ferne wie im Spiel:
@@ -1709,10 +1766,11 @@ console.log('PropSet.fill (Bewuchs der XXL-Welt): Reihen entlang der Straße');
       }
     }
   }
-  for (const key of ['rows', 'boxes', 'balls', 'seen', 'hooks', 'forms', 'sizes', 'old']) {
+  for (const key of ['rows', 'boxes', 'balls', 'seen', 'hooks', 'forms', 'sizes', 'old', 'sun']) {
     acc[key].n += own[key].n;
     acc[key].first.push(...own[key].first);
   }
+  acc.sunPasses += own.sunPasses;
   acc.verts += own.verts;
   acc.coarse = Math.min(acc.coarse, own.coarse);
   acc.sized += own.sized;
@@ -1727,6 +1785,7 @@ console.log('PropSet.fill (Bewuchs der XXL-Welt): Reihen entlang der Straße');
   check(acc.forms.n === 0 && acc.coarse < 50, `nachgezählt: jede Instanz der sichtbaren Reihen genau einmal (nur der Farn fehlt in der Ferne), keine in gröberer Form näher am Auge als ihre Schwelle, die großen mal ihrem Maßstab (${coarseText(acc)}) (${told(acc.forms)})`);
   check(acc.sizes.n === 0 && acc.grown > 0 && acc.big > 1.5, sizeText(acc));
   check(acc.old.n === 0, `Prüfschalter „wie vor Paket B1“: das Netz zeichnet sich selbst in der Nahform bis zur letzten sichtbaren Reihe, hinten lässt nur die weite Schattenkarte weg (${told(acc.old)})`);
+  check(acc.sun.n === 0 && acc.sunPasses > 100, `Schattenkarte der Sonne (${acc.sunPasses} Durchgänge von Netzen, auch beliebige Kameras dieser Art): genau die Instanzen in der Nahform, die der Prüfschalter „wie vor Paket B1“ zeichnet, ab der ersten Reihe (${told(acc.sun)})`);
   console.log(`    gezeichnet im Rahmen der eigenen Straße:\n      ${camText(own)}`);
   // ein geleerter Rahmen
   ps.fill([], 0);
@@ -1848,6 +1907,7 @@ console.log('Scenery.pack (Rand der Autobahn) auf echten Fahrten, mit den Kamera
     check(a.forms.n === 0 && a.coarse < 50, `${label}: jede Instanz der sichtbaren Reihen genau einmal, keine in gröberer Form näher am Auge als ihre Schwelle, die großen mal ihrem Maßstab (${coarseText(a)}) (${told(a.forms)})`);
     check(a.sizes.n === 0 && a.grown > 0 && a.big > 1.5 && a.cleared > 0, `${label}: ${sizeText(a)}`);
     check(a.old.n === 0, `${label}: Prüfschalter „wie vor Paket B1“ zeichnet wie bisher (${told(a.old)})`);
+    check(a.sun.n === 0 && a.sunPasses > 100, `${label}: die Schattenkarte der Sonne (${a.sunPasses} Durchgänge von Netzen) zeichnet genau, was der Prüfschalter „wie vor Paket B1“ zeichnet (${told(a.sun)})`);
     console.log(`    gezeichnet:\n      ${camText(a)}`);
   }
   // Was die Reihen sparen sollen. Wie vor Paket B1 (Prüfschalter): Die Sicht zeichnet fast alles, Rückspiegel,
@@ -1860,7 +1920,10 @@ console.log('Scenery.pack (Rand der Autobahn) auf echten Fahrten, mit den Kamera
   // Seit B1 fehlen auch in der Sicht die Reihen hinter dem Wagen, und kein Durchgang zeichnet mehr als vorher
   check(share('Sicht') > 0.8 && share('Sicht') < before('Sicht') - 0.05 && Object.values(acc.cams).every((s) => s.drawn <= s.before), `jetzt: Sicht nach vorn ohne die Reihen hinter dem Wagen (${pct(acc.cams.Sicht.drawn, acc.cams.Sicht.total)}), kein Durchgang zeichnet mehr Instanzen als vorher`);
   // … und von den Pflanzen zeigt nur ein Teil die Nahform (vorher alle): das Hauptbild bis 120 m, die übrigen weniger
-  check(nearOf('Sicht') < NAH.Sicht && nearOf('Drohne') < NAH.Drohne && nearOf('Schattenkarte') < NAH.Schattenkarte && nearOf('weite Schattenkarte') === 0, `Pflanzen in der Nahform: Sicht ${pct(acc.cams.Sicht.forms[0], acc.cams.Sicht.plants)}, Drohne ${pct(acc.cams.Drohne.forms[0], acc.cams.Drohne.plants)}, Schattenkarte ${pct(acc.cams.Schattenkarte.forms[0], acc.cams.Schattenkarte.plants)} (höchstens ${Object.values(NAH).map((v) => v * 100).join(', ')} %), weite Schattenkarte keine`);
+  check(nearOf('Sicht') < NAH.Sicht && nearOf('Drohne') < NAH.Drohne && nearOf('weite Schattenkarte') === 0, `Pflanzen in der Nahform: Sicht ${pct(acc.cams.Sicht.forms[0], acc.cams.Sicht.plants)}, Drohne ${pct(acc.cams.Drohne.forms[0], acc.cams.Drohne.plants)} (höchstens ${Object.values(NAH).map((v) => v * 100).join(', ')} %), weite Schattenkarte keine`);
+  // … die Schattenkarte der Sonne ausgenommen: so viele Instanzen wie vor Paket B1, alle in der Nahform
+  const sun = acc.cams.Schattenkarte;
+  check(sun.drawn === sun.before && sun.drawn > 0 && sun.forms[1] === 0 && sun.forms[2] === 0, `Schattenkarte der Sonne: ${sun.drawn} Instanzen gezeichnet, vor Paket B1 ${sun.before}; Pflanzen in gröberer Form ${sun.forms[1] + sun.forms[2]}`);
   // neue Fahrt: Was von der alten in ungebauten Abschnitten liegen blieb, wird nicht gezeichnet
   sc.reset();
   frame.matrix.identity();
