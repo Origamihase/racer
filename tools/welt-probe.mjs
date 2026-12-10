@@ -9,6 +9,7 @@
 //   npm run welt -- --docs ORDNER         ein anderer gebauter Stand (z. B. main, für tools/bilderbogen.mjs)
 //   npm run welt -- --nur-bilder          nur fahren und Bilder ablegen, nichts prüfen
 //   npm run welt -- --halte 8             nur die ersten 8 Halte (zum Ausprobieren)
+//   npm run welt -- --facecam             nur die Meldung ohne Grenze: das Cockpit-Bild mit Facecam (siehe unten)
 //
 // Geprüft wird:
 // 1. Rundfahrt: Jedes Ziel wird erreicht, jede Art von Halt kommt vor, die Seite wirft unterwegs keinen Fehler.
@@ -18,6 +19,7 @@
 //    die Brücken über Flüsse neben ihrer Straße.
 // 4. Last: Dreiecke und Zeichenaufrufe je Bild bleiben unter den Grenzen (GRENZEN). Die Zahlen hängen nicht vom
 //    Rechner ab; wer die Welt mit Absicht reicher macht, hebt die Grenze im selben Pull Request an und sagt, warum.
+//    Dazu als Meldung ohne Grenze, in einem eigenen Lauf (--facecam): das Cockpit-Bild mit Facecam und Seitenfenster.
 // 5. Bestand: Geometrien, Texturen und Shader-Programme wachsen über die Rundfahrt nicht über ihre Grenzen (was je
 //    Ort oder Abschnitt liegen bleibt, fanden die Audits jedes Mal erst beim Lesen des Codes).
 // 6. Freie Sicht: Keine Einblendung des HUD ragt in die Bildmitte oder über ein anderes Teil (tools/sicht-check.js,
@@ -38,6 +40,7 @@ const BILDER = arg('bilder');
 const NUR_BILDER = !!arg('nur-bilder');
 const DOCS = arg('docs') || undefined;
 const HALTE = Number(arg('halte')) || Infinity;
+const FACECAM = !!arg('facecam');
 
 // Last je Bild (alle Durchgänge zusammen: Schatten, Rückspiegel, Seitenfenster, Facecam) und Bestand über die Fahrt.
 // Gemessen auf main: siehe die Zeile „Last“ und „Bestand“ am Ende jedes Laufs. Am 29.11.2026 rund ein Viertel Luft,
@@ -90,6 +93,81 @@ function farben(b) {
   return s.size;
 }
 
+// die vier Ansichten jedes Halts: Name, Sicht des Spiels, Kamera (null: die des Spiels)
+const ANSICHTEN = [['cockpit', 'cockpit', null], ['drohne', 'drone', null], ['zurück', 'drone', KAMERA.zurueck], ['hoch', 'drone', KAMERA.hoch]];
+
+// --- Meldung ohne Grenze: das Cockpit-Bild mit Facecam und Seitenfenster (--facecam) --------------------------------
+// Entscheidung des Eigentümers vom 10.12.2026 (Stylized 3D, Ausbaustufe, E9). Im Fenster der Probe (640 × 360) hat die
+// Facecam keinen Platz: Die Last mit Grenze zählt nie ihr Studio und nie das Seitenfenster, das die Welt ein weiteres
+// Mal zeichnet. Beim Spielen im Cockpit ist jedes zweite oder dritte Bild so eins. Die Grenzen sind am Bild ohne
+// Facecam gemessen und gelten weiter für dieses; hier steht, was das schwerere Bild kostet.
+// Ein eigener Lauf und nicht ein Bild mehr an jedem Halt der Probe: Das Bild mit Facecam legt ihr Studio auf der
+// Grafikkarte an und lädt, was nur das Seitenfenster sieht. In der Probe zählte beides beim Bestand mit, und was die
+// Fahrt später ohnehin geladen hätte, ließe sich nicht wieder herausrechnen (der erste Versuch zog so eine Textur zu
+// viel ab). So bleiben Bilder, Last und Bestand der Probe genau die Messung von zuvor. In der CI läuft die Meldung
+// neben der Browser-Probe: Die Rundfahrt der Probe ist dort der längste Job und soll nicht länger werden.
+// Gefahren wird dieselbe Rundfahrt mit denselben Schritten an jedem Halt (vier Ansichten); gezählt wird das Cockpit,
+// einmal ohne und einmal mit Facecam (__MA.redraw(true), src/main/bild.js).
+if (FACECAM) {
+  const t0 = Date.now();
+  const de = (n) => n.toLocaleString('de');
+  const f = await oeffne({ keim: 3, docs: DOCS });
+  console.log(`Spiel geladen und gestartet (${sek(t0)})`);
+  const max = { dreiecke: 0, aufrufe: 0, haltDreiecke: '', haltAufrufe: '', ohneDreiecke: 0, ohneAufrufe: 0 };
+  const mehr = { geometrien: 0, texturen: 0 };
+  let halte = 0;
+  let kann = true;
+  try {
+    await rundfahrt(f, async (h) => {
+      const th = Date.now();
+      let F = null;
+      for (const [name, sicht, kam] of ANSICHTEN) {
+        await f.ev((v) => {
+          __MA.view = v;
+        }, sicht);
+        await f.kamera(kam);
+        await f.schritt(1 / 30);
+        if (name !== 'cockpit') continue;
+        F = await f.ev(() => {
+          const r = __MA.renderer.info;
+          const bild = (mit) => {
+            r.reset();
+            __MA.redraw(mit);
+            return { dreiecke: r.render.triangles, aufrufe: r.render.calls };
+          };
+          r.autoReset = false;
+          const ohne = bild(false);
+          // (was das Bild ohne Facecam braucht, liegt jetzt auf der Grafikkarte: Der Rest kommt von ihr)
+          const vorher = { ...r.memory };
+          const mit = bild(true);
+          r.autoReset = true;
+          return { ohne, mit, geometrien: r.memory.geometries - vorher.geometries, texturen: r.memory.textures - vorher.textures };
+        });
+      }
+      await f.kamera(null);
+      // (ein gebauter Stand ohne __MA.redraw(true) zeichnet zweimal dasselbe Bild: Dann gibt es nichts zu melden)
+      if (F.mit.aufrufe <= F.ohne.aufrufe) {
+        kann = false;
+        throw new Error('genug');
+      }
+      halte++;
+      mehr.geometrien += F.geometrien;
+      mehr.texturen += F.texturen;
+      if (F.mit.dreiecke > max.dreiecke) Object.assign(max, { dreiecke: F.mit.dreiecke, ohneDreiecke: F.ohne.dreiecke, haltDreiecke: `Halt ${h.nr}` });
+      if (F.mit.aufrufe > max.aufrufe) Object.assign(max, { aufrufe: F.mit.aufrufe, ohneAufrufe: F.ohne.aufrufe, haltAufrufe: `Halt ${h.nr}` });
+      console.log(`✓ Halt ${h.nr} (${h.art}${h.name ? ' ' + h.name : ''}, auf dem Weg nach ${h.ziel}): mit Facecam ${de(F.mit.dreiecke)} Dreiecke und ${F.mit.aufrufe} Aufrufe, ohne ${de(F.ohne.dreiecke)} und ${F.ohne.aufrufe} (${sek(th)})`);
+      if (h.nr >= HALTE) throw new Error('genug');
+    }, HALTE < Infinity ? { muss: {} } : {});
+  } catch (e) {
+    if (e.message !== 'genug') ok(false, e.message);
+  }
+  ok(!f.fehler.length, `Die Seite meldet Fehler:\n    ${f.fehler.slice(0, 8).join('\n    ')}`);
+  await f.zu();
+  if (!kann) console.log('Meldung ohne Grenze: Das Cockpit-Bild mit Facecam ließ sich an diesem Stand nicht zeichnen (__MA.redraw(true) fehlt)');
+  else if (halte) console.log(`Meldung ohne Grenze: Cockpit mit Facecam und Seitenfenster bis ${de(max.dreiecke)} Dreiecke (${max.haltDreiecke}, ohne Facecam dort ${de(max.ohneDreiecke)}) und ${max.aufrufe} Aufrufe (${max.haltAufrufe}, ohne ${max.ohneAufrufe}) je Bild. Die Bilder mit Facecam laden auf ${halte} Halten ${mehr.geometrien} Geometrien und ${mehr.texturen} Texturen, die das Bild ohne sie dort nicht braucht (${sek(t0)})`);
+  process.exit(failed ? 1 : 0);
+}
+
 const t0 = Date.now();
 if (BILDER) mkdirSync(BILDER, { recursive: true });
 const s = await oeffne({ keim: 3, docs: DOCS });
@@ -98,7 +176,6 @@ const start = await s.ev(() => ({ programme: __MA.renderer.info.programs.map((p)
 const bekannt = new Set(start.programme);
 const last = { cockpit: { dreiecke: 0, aufrufe: 0 }, aussen: { dreiecke: 0, aufrufe: 0 } };
 const bestand = { geometrien: 0, texturen: 0 };
-const ANSICHTEN = [['cockpit', 'cockpit', null], ['drohne', 'drone', null], ['zurück', 'drone', KAMERA.zurueck], ['hoch', 'drone', KAMERA.hoch]];
 
 /** Die vier Ansichten des Stands (ANSICHTEN); mitLast: Dreiecke und Aufrufe je Bild gegen GRENZEN prüfen. */
 async function ansichten(wo, mitLast) {

@@ -335,11 +335,11 @@ export class Scenery {
       mesh.count = 0;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       this.track.add(mesh);
-      // (sub: Reihe des Platzes in seinem Abschnitt, ball: Hüllkugel der Form)
+      // (sub: Reihe des Platzes in seinem Abschnitt, ball: Hüllkugel der Form, formen: trägt Formen der Ferne)
       const store = { mat: new Float32Array(cap * NSLOTS * 16), col: new Float32Array(cap * NSLOTS * 3).fill(1), sub: new Uint8Array(cap * NSLOTS) };
       for (let i = 0; i < cap * NSLOTS; i++) ZERO.toArray(store.mat, i * 16);
       geo.computeBoundingSphere();
-      this.inst[name] = { mesh, cap, ball: geo.boundingSphere, ...store };
+      this.inst[name] = { mesh, cap, ball: geo.boundingSphere, formen: !!geo.userData.formen, ...store };
     }
     this.instDirty = false;
   }
@@ -512,11 +512,13 @@ export class Scenery {
       const i = slotIdx * def.cap + n;
       m4.toArray(def.mat, i * 16);
       col.setHex(color).toArray(def.col, i * 3);
-      // Reihe im Abschnitt nach dem Fußpunkt; ihre Hülle wächst um die Kugel der Form an dieser Stelle
+      // Reihe im Abschnitt nach dem Fußpunkt; ihre Hülle wächst um die Kugel der Form an dieser Stelle. Bäume und
+      // Büsche melden dazu ihren Maßstab: Die Reihe wechselt die Formen der Ferne um so viel später (rowcull.js FORMEN)
       const row = Math.min(SUB - 1, Math.max(0, Math.floor((-z - s0) / ROW)));
       def.sub[i] = row;
       v.copy(def.ball.center).applyMatrix4(m4);
-      this.slotRows.add(slotIdx * SUB + row, v.x, v.y, v.z, def.ball.radius * Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z)));
+      const big = Math.max(Math.abs(sc.x), Math.abs(sc.y), Math.abs(sc.z));
+      this.slotRows.add(slotIdx * SUB + row, v.x, v.y, v.z, def.ball.radius * big, def.formen ? big : 0);
       return true;
     };
 

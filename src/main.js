@@ -158,6 +158,8 @@ const photoCam = new THREE.PerspectiveCamera(24, 16 / 9, 0.2, 900);
 // Bilder von Spiegel, Rückfahrkamera und Seitenfenster
 camera.layers.enable(FANG_LAYER);
 photoCam.layers.enable(FANG_LAYER);
+// Formen der Ferne (world/rowcull.js FORMEN): Das kleine Bild im Spiegel wechselt früher zur gröberen Form
+rearCam.userData.rowLod = 'spiegel';
 
 const sky = new Sky(renderer, scene, { shadows: quality.shadows, shadowSize: quality.shadowSize });
 sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
@@ -265,6 +267,7 @@ function bridgeJoints(sec) {
 let gripPulse = 0;
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
+sideCam.userData.rowLod = 'seite'; // (Formen der Ferne, world/rowcull.js)
 const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
 facecam.setSideView(sideRT.texture);
 // Qualität „Auto“: Sparstufe und Schärfe, je ein Stand für Bilder mit und ohne Cockpit (autoquality.js, dort steht die
