@@ -45,6 +45,9 @@ const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14
 const DT = 1 / 30;
 const n = saetze.length;
 ok(n > 300, `nur ${n} Sätze gemessen`);
+// Nach dem Nachlauf der Messung (sprache-probe.mjs) ist jeder Satz entschieden: ganz gesprochen, abgebrochen, verfallen
+// oder abgewiesen – keiner hängt noch in der Warteschlange (sonst entginge er den Prüfungen unten).
+for (const s of saetze.filter((x) => !x.ended && !x.cutBy && x.dropped === undefined && !x.rejected)) ok(false, `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) hängt nach dem Nachlauf noch in der Warteschlange`);
 for (const s of saetze.filter((x) => x.cutBy)) ok(s.cutBy === 'Beginn BrunnenTV' || s.cutBy === 'Ladestopp beginnt', `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) nach ${s.cutAfter.toFixed(1)} s abgebrochen von ${s.cutBy}`);
 for (const s of saetze.filter((x) => x.started !== null)) ok(s.wait <= s.stale + DT + 0.3, `${s.lauf}: „${s.text.slice(0, 50)}“ (${s.k}) begann erst nach ${s.wait.toFixed(1)} s (Frist ${s.stale} s)`);
 for (const s of saetze.filter((x) => x.k === 'Navi-Durchsage')) ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);

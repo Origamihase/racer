@@ -79,7 +79,10 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
       mit(game, 'updateDurchsagen', 'Ladestopp beginnt');
       mit(sp, 'episode', 'Beginn BrunnenTV');
       const say = sp.say.bind(sp);
+      let nachlauf = false;
       sp.say = (text, voice = 'board', opts = {}) => {
+        // im Nachlauf spricht das Spiel weiter, gezählt wird aber nur, was in der Messzeit eingereiht wurde
+        if (nachlauf) return say(text, voice, opts);
         const k = art(voice, opts);
         const r = row(k);
         r.n++;
@@ -130,6 +133,16 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
         advance(1000 * sim.DT);
         // Mini Adam drückt ab und zu selbst das Megafon (Taste H)
         if (t % (30 * 47) === 0 && !game.tv && !game.charging) game.useMegafon();
+      }
+      // Nachlauf: Der Stream endet nicht mit der Messzeit. Was kurz vor Schluss eingereiht wurde (etwa eine
+      // Navi-Durchsage in den letzten Sekunden hinter einem Megafon-Ruf), bekommt die Zeit, die es im Spiel auch hätte –
+      // sonst zählte das Abschneiden der Messung als „nicht ganz gesprochen“ (Rüttel-Probe 09./10.12.2026).
+      nachlauf = true;
+      const erste = saetze.findIndex((s) => s.lauf === `${drv}/${seed}`);
+      const offen = () => erste >= 0 && saetze.slice(erste).some((s) => !s.ended && !s.cutBy && s.dropped === undefined && !s.rejected);
+      for (let t = 0; t < 3 * 60 * 30 && offen(); t++) {
+        if (!sim.step(sim.DT)) break;
+        advance(1000 * sim.DT);
       }
       sp.stopAll();
     }
