@@ -549,7 +549,8 @@ export class Sky {
     // Schattenkamera immer einrichten, damit ein späteres Umschalten auf „mittel“/„hoch“ sofort passt
     this.sun.shadow.mapSize.set(shadowSize, shadowSize);
     const c = this.sun.shadow.camera;
-    // Formen der Ferne (rowcull.js FORMEN): Bäume werfen ihren Schatten weiter weg mit der gröberen Form
+    // Art des Durchgangs für die Reihen am Rand (rowcull.js FORMEN): Die Karte der Sonne zeichnet sie wie vor Paket
+    // B1, ohne Formen der Ferne und ab der ersten Reihe (dort steht, warum)
     c.userData.rowLod = 'schatten';
     // „oben“ im Schattenbild ist Fahrtrichtung: so laufen die Seitenkanten des Kastens am Boden längs der Straße
     c.up.set(0, 0, -1);
@@ -1259,7 +1260,9 @@ export class Sky {
 
     this.placeShadow(camera, s);
     this.far.place(camera, s, this.sunDir, this.eU, this.eV);
-    // Formen der Ferne (rowcull.js): Für beide Schattenkarten zählt der Abstand zu der Kamera, der ihr Kasten folgt
+    // Formen der Ferne (rowcull.js): Für die Schattenkarten zählte der Abstand zu der Kamera, der ihr Kasten folgt.
+    // Zurzeit braucht ihn keine von beiden – die Karte der Sonne zeigt überall die Nahform, die weite überall die
+    // Fernform (FORMEN) –, das Auge steht aber bereit, sobald eine wieder nach Abstand wechselt
     this.sun.shadow.camera.userData.rowEye = this.far.camera.userData.rowEye = camera;
     const { fair, rain } = ENV_GROUND;
     this.envGround.material.color.setRGB(

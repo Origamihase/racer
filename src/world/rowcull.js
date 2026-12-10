@@ -23,7 +23,8 @@
 // ein Baum so klein, dass der Wechsel nicht auffällt. Das gilt für eine Pflanze in der Größe ihrer Geometrie. In der
 // Welt stehen sie gestreckt, im Mittel 1,4-mal und bis 2,1-mal so groß, und eine doppelt so große Pflanze ist an
 // derselben Schwelle doppelt so groß im Bild: Eine Reihe wechselt deshalb um den Maßstab ihrer größten Pflanze später
-// (siehe FORMEN).
+// (siehe FORMEN). Die Schattenkarte der Sonne ist davon ausgenommen: Sie zeichnet ihre Reihen wie vor Paket B1 (siehe
+// FORMEN, „schatten“).
 //
 // Gezeichnet wird so: three.js zeichnet von einem InstancedMesh immer die Instanzen 0 … count − 1 mit der ganzen
 // Geometrie. Das Netz selbst zeichnet deshalb im Durchgang nichts (count = 0); nach seinem Aufruf zeichnet sein Haken
@@ -60,15 +61,23 @@ const FAR = 100;
  * 600 m. Gemessen auf der Rundfahrt der Welt-Probe (die Reihen tragen dort fast alle eine Pflanze vom Maßstab 1,4 bis
  * 2,1): Das kostet im Mittel 5 % der Dreiecke eines Bilds mit Cockpit (1,10 auf 1,16 Mio.).
  * - bild: Hauptbild, Fotos (Entscheidung E2 vom 10.12.2026).
- * - schatten: Schattenkarte der Sonne. Die Schatten naher Bäume fallen vor dem Wagen auf die Straße; weiter weg
- *   verwischt sie die Karte ohnehin (gut 4 cm je Punkt, weich gefiltert).
+ * - schatten: Schattenkarte der Sonne. null: keine Formen der Ferne, und hinten fehlt nichts – sie zeichnet ihre
+ *   Reihen wie vor Paket B1, alle in der Nahform, von der ersten Instanz bis zur letzten Reihe, die sie sehen kann
+ *   (auch die hinter ihrem Kasten). Gebaut war sie in B1 mit Formen ab 40 und 120 m und ohne die Reihen dahinter. Auf
+ *   dem Laptop, an dem die Bildzeit gemessen wird (Adreno X1-85 unter Direct3D 11), kostet die Karte je nach Inhalt
+ *   eine von zwei Zeiten, und mit weniger Inhalt fiel sie an einer Stelle in die längere. Gemessen am 10.12.2026 auf
+ *   der Autobahn an der Kinzigbrücke, 1,4 km nach dem Start in Erlensee: 115.841 statt 164.288 Dreiecke in der Karte,
+ *   das Bild mit Cockpit aber 0,2 bis 1,5 ms langsamer als vor B1; mit der Karte wie vor B1 0,65 bis 0,95 ms
+ *   schneller. Jede Hälfte für sich (nur die Formen, nur das Weglassen) blieb dort langsam. Wonach der Treiber
+ *   entscheidet, ist nicht geklärt (fünf winzige Zeichenaufrufe weniger machten dieselbe Karte wieder schnell): Sie
+ *   bleibt deshalb genau, wie sie vor B1 war.
  * - spiegel: Rückspiegel und Rückfahrkamera, kleine Bilder (der Spiegel zeigt 60 m so groß wie das Hauptbild 290 m).
  * - seite: das Seitenfenster der Facecam, 72 Zeilen hoch (30 m dort wie 180 m im Hauptbild).
  * - weit: die weite Schattenkarte, 25 × 40 cm je Punkt und gröber: überall die Fernform.
  */
 export const FORMEN = {
   bild: [120, 300],
-  schatten: [40, 120],
+  schatten: null,
   spiegel: [60, 160],
   seite: [30, 80],
   weit: [0, 0],
@@ -77,9 +86,10 @@ const KLASSEN = Object.keys(FORMEN);
 /**
  * Kleine Stücke zusammenlegen: Spart die gröbere Form eines Stücks weniger als so viele Dreiecke, wird es mit der
  * feineren Form seines Nachbarn gezeichnet, in dessen Zeichenaufruf. Jede Form für sich hieße sonst oft ein Aufruf
- * für eine Handvoll Büsche (in der Schattenkarte fast immer). Gemessen auf der Rundfahrt der Welt-Probe: im Mittel
- * 10 Aufrufe je Bild mit Cockpit weniger für 19.000 Dreiecke mehr (von 375.000 der Pflanzen). Bis zu diesem Wert
- * kostet ein gesparter Aufruf unter 6.000 Dreiecke, darüber im Mittel rund 10.000.
+ * für eine Handvoll Büsche. Gemessen auf der Rundfahrt der Welt-Probe, in den Durchgängen mit Formen der Ferne (alle
+ * außer der Schattenkarte der Sonne): im Mittel 3,3 Aufrufe je Bild mit Cockpit weniger für 8.600 Dreiecke mehr (von
+ * 281.000 der Pflanzen dort). Bis zu diesem Wert kostet ein gesparter Aufruf unter 6.000 Dreiecke, darüber 7.000 bis
+ * 13.000 (gerechnet bis 15.000).
  */
 export const STUECK = 6000;
 // Stücke eines Durchgangs in der Reihenfolge der Instanzen: fern hinten, mittel hinten, nah, mittel vorn, fern vorn
@@ -252,6 +262,8 @@ export class RowCull {
    * an ihrem Ende aus dem Bild wandert, und baute sich mit der nächsten wieder auf – in einer Schleife der Autobahn,
    * wo die Bahn dem Auge von vorn wieder näher kommt, wechselten zehn ferne Reihen so mehrmals in einer Sekunde
    * zwischen Mittel- und Fernform (gemessen am 10.12.2026 an Halt 18 der Rundfahrt).
+   * Ein Durchgang ohne Schwellen (FORMEN: null, die Schattenkarte der Sonne) zeichnet wie vor Paket B1: first ist 0,
+   * alle Reihen bis last zeigen die Nahform.
    */
   plan(renderer, camera, object) {
     const frame = renderer.info.render.frame;
@@ -271,24 +283,27 @@ export class RowCull {
       const S = this.state;
       for (let i = 0, n = this.n * BANDS; i < n; i++) if (S[i] !== EMPTY) S[i] = OPEN;
     }
+    const klass = KLASSEN.indexOf(camera.userData.rowLod);
+    pass.klass = klass < 0 ? 0 : klass;
+    // Schwellen dieser Art von Durchgang; null: Er zeichnet seine Reihen wie vor Paket B1 (FORMEN, „schatten“)
+    const T = FORMEN[KLASSEN[pass.klass]];
     let first = 0;
     let last = this.n - 1;
     if (enabled) {
       _frustum.setFromProjectionMatrix(_proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       while (last >= 0 && !this.rowSeen(last)) last--;
-      // auch hinten fehlen die Reihen, die die Kamera nicht sehen kann
-      if (fromBack && (lod !== false || camera.userData.rowFirst)) while (first <= last && !this.rowSeen(first)) first++;
+      // auch hinten fehlen die Reihen, die die Kamera nicht sehen kann (mit dem Prüfschalter „wie vor Paket B1“ nur
+      // bei der Kamera, die es schon damals so hielt)
+      if (fromBack && (lod === false ? camera.userData.rowFirst : T !== null)) while (first <= last && !this.rowSeen(first)) first++;
     }
     pass.first = first;
     pass.last = last;
-    const klass = KLASSEN.indexOf(camera.userData.rowLod);
-    pass.klass = klass < 0 ? 0 : klass;
     // ohne Formen der Ferne: alles nah
     let n0 = first;
     let n1 = last;
     let m0 = first;
     let m1 = last;
-    if (lod === true && last >= first) {
+    if (lod === true && T !== null && last >= first) {
       const eye = camera.userData.rowEye || camera;
       // (die Kamera des Durchgangs steht, wo ihre Weltmatrix sagt; ein fremdes Auge ohne Eltern dort, wo es das Spiel
       // für dieses Bild hingestellt hat, auch wenn three.js seine Matrix erst mit dem eigenen Durchgang nachzieht)
@@ -296,7 +311,6 @@ export class RowCull {
       const x = own ? eye.matrixWorld.elements[12] : eye.position.x;
       const z = own ? eye.matrixWorld.elements[14] : eye.position.z;
       const zoom = Math.max(1, eye.projectionMatrix.elements[5] * TAN29);
-      const T = FORMEN[KLASSEN[pass.klass]];
       const d1 = T[0] * zoom;
       const d2 = T[1] * zoom;
       // (jede Reihe mit ihren Schwellen: mal dem Maßstab ihrer größten Pflanze)
