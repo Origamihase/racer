@@ -1269,16 +1269,18 @@ export class Trip {
    * dorthin, wie reach und der Kilometerzähler sie zählen), planned (der geplante Stopp), fork (die Gabelung, wenn die
    * Fahrt sie schon angelegt hat) } oder null. fits(r): erreicht der Wagen diesen Park? (das Spiel fragt seinen Akku)
    */
-  nextRest(fits = ALL) {
-    return this.restsAhead(1, fits)[0] ?? null;
+  nextRest(fits = ALL, near = POST.near, alle = false) {
+    return this.restsAhead(1, fits, near, alle)[0] ?? null;
   }
   /**
    * Die nächsten n Ladeplätze wie nextRest, nach Reisekilometern geordnet: die Ladesäulen der Orte auf dem Weg und die
    * Ladeparks an Ausfahrten des geplanten Wegs (und geradeaus dahinter); liegt dort keiner oder erreicht der Wagen den
-   * ersten nicht (fits), dazu der nächste Park über Straßen von der nächsten Gabelung aus, auch abseits des Wegs (ein
-   * Abstecher: km, m und realM wie nach setStop dorthin, siehe detour). Mit geplantem Stopp nur dieser.
+   * ersten nicht (fits), oder mit alle immer, dazu der nächste Park und die nächste Ladesäule über Straßen von der
+   * nächsten Gabelung aus, auch abseits des Wegs (ein Abstecher: km, m und realM wie nach setStop dorthin, siehe
+   * detour). Mit geplantem Stopp nur dieser. near: eine Säule am Weg, die näher als so viele Meter voraus steht, wird
+   * nicht mehr angeboten (davor halten geht nicht mehr).
    */
-  restsAhead(n = 2, fits = ALL) {
+  restsAhead(n = 2, fits = ALL, near = POST.near, alle = false) {
     const found = [];
     const s = this.s;
     const ex = parkExcursion();
@@ -1291,7 +1293,7 @@ export class Trip {
       const planned = c.place === this.post;
       if (this.stop >= 0 || (this.post >= 0 && !planned) || found.some((r) => r.post === c.place)) return false;
       // (zu nah, um noch davor zu halten: angeboten wird sie nicht mehr)
-      if (!planned && c.postS - s < POST.near) return false;
+      if (!planned && c.postS - s < near) return false;
       const r = this.reach(c.postS);
       found.push({ park: -1, post: c.place, name: postName(c.place), node: c.node, m: c.postS - s, realM: r.realM, km: r.km, planned, fork: null });
       return found.length >= n;
@@ -1338,7 +1340,11 @@ export class Trip {
       }
     };
     onRoute();
-    if (this.stop < 0 && this.post < 0 && (!found.length || !fits(found[0]))) {
+    // alle (Taste L, akku.js planStop): dazu immer der nächste Ladepark und die nächste Ladesäule über Straßen, auch
+    // abseits des Wegs – L soll wirklich zur nächsten Säule führen, nicht zur nächsten am geplanten Weg (Besitzer,
+    // Testfahrt 11.12.2026: „L führt nicht wirklich zur nächsten Ladesäule, sondern zu irgendeiner“); sortiert wird
+    // unten nach Reisekilometern
+    if (this.stop < 0 && this.post < 0 && (alle || !found.length || !fits(found[0]))) {
       // der nächste über Straßen von der nächsten Gabelung (bzw. dem Ende des Angelegten) aus
       const N = nearestParks();
       let st = -1;
@@ -1360,7 +1366,11 @@ export class Trip {
       // lag außer Reichweite, und der Wagen fuhr leer (Rüttel-Probe, zielwahl Keim 522 und 527)
       const T = st >= 0 ? nearestTowns() : null;
       const pi = T && isFinite(T.km[st]) ? T.place[st] : -1;
-      if (pi >= 0 && !found.some((r) => r.post === pi)) {
+      // (nicht der Ort, in dem der Wagen gerade fährt: Seine Säule liegt am Weg oder schon hinter ihm, und der Weg „zu
+      // ihm“ führte aus dem Ort hinaus und irgendwo im Kreis wieder herein – länger, als der Abstecher rechnet; der
+      // Prüfstand zielwahl, Keim 515, fuhr so nach der Folge in Schweinfurt leer)
+      const here = this.section && this.section.kind === 'stadt' ? this.section.place : -1;
+      if (pi >= 0 && pi !== here && !found.some((r) => r.post === pi)) {
         const r = this.detourPost(pi);
         if (isFinite(r.km)) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, planned: false, fork: null, abstecher: true });
       }

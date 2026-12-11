@@ -27,6 +27,12 @@ const SHADOW = { u: 96, v: 176, back: 40, side: 30, edge: 0.04, far: 0.29 };
 const EDGE = SHADOW_FADE.edge;
 const FAR = SHADOW_FADE.far;
 if (Number(EDGE) !== SHADOW.edge || Number(FAR) !== SHADOW.far) throw new Error('sky.js: SHADOW und SHADOW_FADE (curve.js) laufen auseinander');
+/**
+ * Die fünf Abfragen am weichen Schattenrand (siehe unten) in fester Lage: phi = Drehung (Bogenmaß, keine Hauptachse der
+ * Karte), k = Anteil von shadow.radius – in fester Lage dicht genug beieinander, dass jede ihre Nachbarn überlappt (mit
+ * dem vollen Radius standen fünf Abbilder der Kante nebeneinander, Streifen statt eines weichen Rands).
+ */
+const PCF = { phi: '0.4', k: '0.6' };
 const FADE = /* glsl */ `
 		#ifdef CW_SUN
 		float shFar = uFar.z;
@@ -49,7 +55,14 @@ const FADE = /* glsl */ `
   // getPointShadow
   const pcf = chunk.indexOf('#if defined( SHADOWMAP_TYPE_PCF )\n\t\tfloat getShadow(');
   if (pcf < 0 || chunk.indexOf(end, pcf) < 0) throw new Error('sky.js: getShadow in shadowmap_pars_fragment hat sich geändert');
-  THREE.ShaderChunk.shadowmap_pars_fragment = chunk.slice(0, pcf) + chunk.slice(pcf).replace(end, FADE.trim());
+  // die fünf Abfragen des weichen Rands in fester Lage statt je Bildpunkt gedreht (three.js dreht sie mit Rauschen nach
+  // gl_FragCoord): Das Rauschen hängt am Bildschirm, nicht an der Welt – fährt der Wagen, wandert jeder Punkt des
+  // Bodens über andere Bildpunkte, und die Schattenkanten krisselten in jedem Bild neu (Testfahrt 11.12.2026: „Die
+  // Schatten flimmern“; ohne Kantenglättung über mehrere Bilder mittelt sich das nicht weg)
+  const ign = 'float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;';
+  const tail = chunk.slice(pcf);
+  if (tail.indexOf(ign) < 0 || tail.indexOf(ign) > tail.indexOf(end)) throw new Error('sky.js: die Drehung der PCF-Abfragen in getShadow hat sich geändert');
+  THREE.ShaderChunk.shadowmap_pars_fragment = chunk.slice(0, pcf) + tail.replace(ign, `float phi = ${PCF.phi}; radius *= ${PCF.k};`).replace(end, FADE.trim());
 }
 // Versatz der Schattenabfrage längs der Normalen mal (1 − |cos|) des Lichteinfalls: Flächen, die die Sonne
 // streift, brauchen viel davon (dort ändert sich die Tiefe über ein Texel um Meter), der Boden und alles, was zur

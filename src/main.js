@@ -23,7 +23,6 @@ import { Sky } from './world/sky.js';
 import { Scenery } from './world/scenery.js';
 import { CurveSigns, gridBusy, profileLayout } from './world/kit/curvesigns.js';
 import { naviLayout } from './world/xxl/towns.js';
-import { SCENE } from './world/xxl/charge.js';
 import { PopStand, POP_STAND } from './world/xxl/popstand.js';
 import { Traffic } from './world/traffic.js';
 import { prewarmVehicles } from './models/vehicles.js';
@@ -64,7 +63,7 @@ import { clamp, mulberry32 } from './util.js';
 import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
-import { tvRun, sceneSkip, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
+import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
 import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
 import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, setFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
@@ -359,7 +358,10 @@ app.appendChild(touchEl);
 const touch = new TouchControls(touchEl, input);
 const jolt = new Jolt();
 
-const fxState = { flash: 0, glitch: 0, green: 0, trunk: 0, fade: 0, fadeTarget: 0 };
+const fxState = { flash: 0, glitch: 0, green: 0, greenDur: 0, trunk: 0, fade: 0, fadeTarget: 0 };
+/** Frosch-Flackern: so viele weiche grüne Wellen in fx.green(dur), höchstens so stark (uGreen, 1 = volle Tönung). */
+const FROSCH_WELLEN = 2;
+const FROSCH_WELLE = 0.55;
 const fx = {
   flash: (v = 1) => {
     fxState.flash = Math.max(fxState.flash, v);
@@ -369,6 +371,7 @@ const fx = {
   },
   green: (dur) => {
     fxState.green = Math.max(fxState.green, dur);
+    fxState.greenDur = fxState.green;
   },
   shake: (v, zone) => {
     cockpit.shake = Math.max(cockpit.shake, v);
@@ -425,7 +428,7 @@ const gameWorld = {
   // BrunnenTV unterwegs: der Wagen bleibt stehen, wo er steht, bis release()
   hold: (sec) => (xxl.arrival.held = { s: xxl.trip.s + 0.3, sec, place: sec.place, park: -1 }),
   // Laden ohne Plan: der Ladeplatz neben dem Wagen (Tempo v) und Taste L dort (plan.js Arrival.chargeSpot, charge)
-  chargeSpot: (v) => xxl.arrival.chargeSpot(xxl.trip, v),
+  chargeSpot: (v, press) => xxl.arrival.chargeSpot(xxl.trip, v, press),
   charge: (v) => xxl.arrival.charge(xxl.trip, v),
   // Taste K vor einem Kaugummiautomaten: bis daneben bremsen (game/kaugummi.js tickWant) bzw. den Halt streichen
   kgBrake: (sec, s) => xxl.arrival.kgBrake(xxl.trip, sec, s),
@@ -1049,9 +1052,9 @@ function step(dt, { render = true } = {}) {
         fxState.fade = stopRun.fadeT / STOP_FADE;
       }
       if (stopRun.on) {
-        // Ladestopp: jede Taste überspringt ihn (wie die Startszene); das Spiel läuft weiter, der Spieler steht an
-        // seinem Halt (Wagen und Kamera stellt stopPlace nach der Welt)
-        sceneSkip(stopRun, game.akku.sceneT(), SCENE.skip);
+        // Ladestopp: keine Taste überspringt ihn, wie BrunnenTV (Besitzer, Testfahrt 11.12.2026: „Szenen (Brunnen &
+        // Laden) sollten nicht überspringbar sein“); das Spiel läuft weiter, der Spieler steht an seinem Halt (Wagen und
+        // Kamera stellt stopPlace nach der Welt)
         STOP_CTL.device = input.lastDevice;
         p.speed = 0;
         game.update(dt, STOP_CTL, camera);
@@ -1370,7 +1373,10 @@ function step(dt, { render = true } = {}) {
   U.uTime.value = simT;
   U.uFlash.value = fxState.flash;
   U.uGlitch.value = fxState.glitch > 0 ? 0.6 + 0.4 * Math.sin(simT * 40) : 0;
-  U.uGreen.value = fxState.green > 0 ? (Math.sin(simT * 26) > 0.2 ? 1 : 0.15) : 0;
+  // Frosch (grünes Flackern, Codewort aus dem Stream): zwei weiche Wellen statt eines Stroboskops – das harte Blinken mit
+  // gut vier Blitzen je Sekunde über das ganze Bild war zu grell (Testfahrt 11.12.2026) und lag über der Grenze von drei
+  // Blitzen je Sekunde, die für Lichtempfindliche gilt
+  U.uGreen.value = fxState.green > 0 ? FROSCH_WELLE * Math.sin(Math.PI * FROSCH_WELLEN * (1 - fxState.green / (fxState.greenDur || 1))) ** 2 : 0;
   U.uFade.value = state === 'charge' || stopRun.on || stopRun.fadeT > 0 || tvRun.on || kgRun.on ? clamp(fxState.fade, 0, 1) : 0;
   // Überfahrt in ein Land mit der anderen Fahrseite: kurz schwarz, in der Dunkelheit kippt die Welt (spiegelTick)
   U.uFade.value = Math.max(U.uFade.value, spiegelFade);

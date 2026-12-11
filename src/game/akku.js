@@ -6,6 +6,8 @@ import { clamp, pick, fmtCent, fmtKwh } from '../util.js';
 import { stopPlan, STOP } from '../world/xxl/charge.js';
 import { ladePreis } from '../map/ladepreis.js';
 import { WAY } from './parts/ziel.js';
+import { POST } from '../map/parks.js';
+import { BRAKE_PLAN } from '../world/xxl/plan.js';
 
 /** Entfernung für OMIs Ansage: „39 Kilometern“, unter 10 km mit einer Nachkommastelle („4,5 Kilometern“). */
 function kmWords(km) {
@@ -264,9 +266,9 @@ export class Akku {
    * Ladeplatz neben dem Wagen ({ sec, park, post, name }, plan.js Arrival.chargeSpot) oder null: nicht in einer Szene
    * (Folge, Ladestopp, Halt am Brunnen). Ein Funkloch stört nicht: Sonst plante L dort einen Stopp oder striche ihn.
    */
-  chargeOffer() {
+  chargeOffer(press = false) {
     if (!this.g.running || this.g.over || this.g.tv || this.charging || this.g.automat || this.g.halt || !this.g.world.chargeSpot) return null;
-    return this.g.world.chargeSpot(this.g.player.speed);
+    return this.g.world.chargeSpot(this.g.player.speed, press);
   }
 
   /**
@@ -275,7 +277,7 @@ export class Akku {
    * gibt es nichts zu laden (dann plant L den nächsten Stopp).
    */
   chargeHere() {
-    if (!this.chargeOffer()) return false;
+    if (!this.chargeOffer(true)) return false;
     this.g.ui.dropKey('ladenHier');
     const e = this.g.world.charge(this.g.player.speed);
     if (e) this.start(e);
@@ -297,7 +299,15 @@ export class Akku {
       this.g.say(A.cancel, 'think', { priority: false });
       return;
     }
-    const r = trip.nextRest((q) => this.reachable(q));
+    // eine Säule am Weg zählt, solange der Wagen davor noch sanft zum Stehen kommt (BRAKE_PLAN): langsam in einem Ort
+    // ist die Säule voraus auch auf 60 m noch die nächste, nicht erst ab POST.near
+    const v = Math.max(0, this.g.player.speed);
+    const near = Math.min(POST.near, 40 + (v * v) / (2 * BRAKE_PLAN));
+    // der nächste Ladeplatz, den der Akku schafft – auch abseits des Wegs (restsAhead mit alle); schafft er keinen, der
+    // nächste überhaupt
+    const fits = (q) => this.reachable(q);
+    const rs = trip.restsAhead(4, fits, near, true);
+    const r = rs.find(fits) ?? rs[0] ?? null;
     if (!r) {
       this.g.say(A.noPark, 'think', { priority: false });
       return;
