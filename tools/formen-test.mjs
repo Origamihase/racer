@@ -273,8 +273,10 @@ console.log('formen() und ohneWurf()');
   let n = 0;
   const stub = () => (n++, 0.123);
   Math.random = stub;
+  // (zurückgelesen: In der Rüttel-Probe steht dort eine Hülle um den Stummel, tools/lib/ruettel.mjs)
+  const wuerfel = Math.random;
   const made = ohneWurf(() => [Math.random(), Math.random(), new THREE.BufferGeometry().uuid]);
-  const after = Math.random === stub;
+  const after = Math.random === wuerfel;
   let thrown = false;
   try {
     ohneWurf(() => {
@@ -283,7 +285,7 @@ console.log('formen() und ohneWurf()');
   } catch {
     thrown = true;
   }
-  const afterThrow = Math.random === stub;
+  const afterThrow = Math.random === wuerfel;
   Math.random = game;
   check(n === 0 && made[0] !== 0.123 && made[0] !== made[1] && made[0] >= 0 && made[0] < 1 && made[2].length === 36 && after && thrown && afterThrow, 'ohneWurf: eigene Zufallsfolge für alles, was darin entsteht (auch Kennungen von three.js), kein Zug aus Math.random des Spiels; danach steht Math.random wieder da, auch nach einem Fehler');
 }

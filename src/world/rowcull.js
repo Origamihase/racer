@@ -117,14 +117,6 @@ let fromBack = true;
 export function setRowFirst(on) {
   fromBack = !!on;
 }
-// Prüfschalter für die Formen der Ferne (?debug: __MA.fernformen; nur bis die Laptop-Messung alt gegen neu gemacht
-// ist, fällt mit Paket B2 wieder weg). true: nach Abstand. 0, 1, 2: überall diese eine Form (Vergleichsbilder).
-// false: wie vor Paket B1 – überall die Nahform, das Netz zeichnet sich selbst in einem Aufruf, und hinten lässt nur
-// weg, wer camera.userData.rowFirst trägt (die weite Schattenkarte).
-let lod = true;
-export function setRowLod(mode) {
-  lod = mode === 0 || mode === 1 || mode === 2 ? mode : mode !== false;
-}
 
 const BOX = 6; // minx, miny, minz, maxx, maxy, maxz
 const STRIP = 10; // vier Ecken (x, z) des Streifens in der gebogenen Welt, dann wie weit er links und rechts darüber hinausragt
@@ -292,9 +284,8 @@ export class RowCull {
     if (enabled) {
       _frustum.setFromProjectionMatrix(_proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       while (last >= 0 && !this.rowSeen(last)) last--;
-      // auch hinten fehlen die Reihen, die die Kamera nicht sehen kann (mit dem Prüfschalter „wie vor Paket B1“ nur
-      // bei der Kamera, die es schon damals so hielt)
-      if (fromBack && (lod === false ? camera.userData.rowFirst : T !== null)) while (first <= last && !this.rowSeen(first)) first++;
+      // auch hinten fehlen die Reihen, die die Kamera nicht sehen kann (außer in einem Durchgang ohne Schwellen)
+      if (fromBack && T !== null) while (first <= last && !this.rowSeen(first)) first++;
     }
     pass.first = first;
     pass.last = last;
@@ -303,7 +294,7 @@ export class RowCull {
     let n1 = last;
     let m0 = first;
     let m1 = last;
-    if (lod === true && T !== null && last >= first) {
+    if (T !== null && last >= first) {
       const eye = camera.userData.rowEye || camera;
       // (die Kamera des Durchgangs steht, wo ihre Weltmatrix sagt; ein fremdes Auge ohne Eltern dort, wo es das Spiel
       // für dieses Bild hingestellt hat, auch wenn three.js seine Matrix erst mit dem eigenen Durchgang nachzieht)
@@ -341,10 +332,6 @@ export class RowCull {
           n1 = m0 - 1;
         }
       }
-    } else if (lod === 1) {
-      n0 = last + 1;
-    } else if (lod === 2) {
-      n0 = m0 = last + 1;
     }
     pass.n0 = n0;
     pass.n1 = n1;
@@ -636,43 +623,14 @@ export function cullByRows(mesh, cull) {
     rowStats.calls++;
     renderer.renderBufferDirect(camera, scene, geometry, material, p, group);
   };
-  // wie vor Paket B1 (Prüfschalter, siehe setRowLod): eine zweite Sicht für das Netz selbst
-  let oldM = baseM;
-  let oldC = baseC;
-  let old = false;
+  // Das Netz selbst zeichnet im Durchgang nichts (count 0), danach gelten wieder alle Instanzen
   const before = (renderer, camera) => {
-    const pass = cull.plan(renderer, camera, mesh);
+    cull.plan(renderer, camera, mesh);
     mesh.count = 0;
-    old = lod === false;
-    if (!old) return;
-    const total = mesh.userData.rowTotal;
-    const s = pass.last < pass.first ? 0 : at(pass.first);
-    const n = pass.last < pass.first ? 0 : at(pass.last + 1) - s;
-    rowStats.drawn += n;
-    rowStats.forms[0] += n;
-    rowStats.total += total;
-    mesh.count = n;
-    const F = mesh.geometry && mesh.geometry.userData.formen;
-    if (F) mesh.geometry.setDrawRange(F[0].start, F[0].count);
-    if (!matrices) return;
-    if (oldM.offset !== s * 16) {
-      oldM = s ? new RowAttr(matrices, 16, s * 16) : baseM;
-      oldC = s ? new RowAttr(colors, 3, s * 3) : baseC;
-    }
-    mesh.instanceMatrix = oldM;
-    mesh.instanceColor = oldC;
   };
   const after = (renderer, camera, scene, geometry, material) => {
     const total = mesh.userData.rowTotal;
     mesh.count = total;
-    if (old) {
-      if (matrices) {
-        mesh.instanceMatrix = baseM;
-        mesh.instanceColor = baseC;
-      }
-      if (mesh.geometry && mesh.geometry.userData.formen) mesh.geometry.setDrawRange(0, Infinity);
-      return;
-    }
     rowStats.total += total;
     const pass = cull.passes.get(camera);
     if (!pass || pass.last < pass.first || !total) return;

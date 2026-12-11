@@ -4,7 +4,13 @@
 // Jeder Würfel, den ein Prüfstand Math.random zuweist (meist mulberry32(seed)), wirft vor seinem ersten echten Wurf K
 // Würfe weg. Erst beim ersten Wurf, nicht schon beim Zuweisen: Prüfstände, die das Würfeln für einen Moment verbieten
 // oder mitzählen (ladepreis, fangboden), sehen so keinen Wurf, den es nicht gab.
+// Und nur einmal je Würfel: Wer Math.random zurückstellt, was er vorher gelesen hat, stellt denselben, schon
+// verschobenen Würfel zurück. So tut es ohneWurf (src/util.js) nach dem Bau jeder Mittel- und Fernform (Ausbaustufe
+// „Stylized 3D“, Pakete B1 und B2). Bis 11.12.2026 wurde der Würfel dabei jedes Mal neu verschoben: Jeder Baum und
+// jedes Fahrzeug zog dann K Zahlen mehr, als sein Bau zieht, und formen-test und fernverkehr-test, die genau das
+// nachzählen, fielen in jeder Verschiebung durch.
 const K = Math.max(0, Math.floor(Number(process.env.RUETTEL) || 0));
+const verschoben = new WeakSet();
 
 let cur = Math.random;
 Object.defineProperty(Math, 'random', {
@@ -13,7 +19,7 @@ Object.defineProperty(Math, 'random', {
     return cur;
   },
   set(f) {
-    if (typeof f !== 'function' || !K) {
+    if (typeof f !== 'function' || !K || verschoben.has(f)) {
       cur = f;
       return;
     }
@@ -25,5 +31,6 @@ Object.defineProperty(Math, 'random', {
       }
       return f();
     };
+    verschoben.add(cur);
   },
 });

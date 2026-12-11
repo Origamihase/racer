@@ -3,6 +3,8 @@
 // Kameras, Render-Ziele und Welt kommen über den Kontext m (scenes/context.js).
 import * as THREE from 'three';
 import { W } from '../curve.js';
+import { ohneWurf } from '../util.js';
+import { fernMuster } from '../models/fernform.js';
 import { buildSchranke } from '../world/xxl/schranke.js';
 import { postScene } from './bild.js';
 import { m } from '../scenes/context.js';
@@ -50,6 +52,12 @@ export function warmPrograms() {
   scheibe.frustumCulled = false;
   scheibe.position.set(0, -50, 0);
   warmGroup.add(scheibe);
+  // die Fernform des Verkehrs (Ausbaustufe „Stylized 3D“, Paket B2): Ihr Programm entstand sonst erst beim ersten
+  // Fahrzeug jenseits von 200 m. Gebaut, ohne aus der Zufallsfolge des Spiels zu ziehen (sie bleibt wie zuvor)
+  const fern = ohneWurf(fernMuster);
+  fern.frustumCulled = false;
+  fern.position.set(0, -50, 0);
+  warmGroup.add(fern);
   scene.add(warmGroup);
   const unculled = [];
   for (const root of [...warmScenery, warmGate, warmPickup]) {
@@ -94,6 +102,7 @@ export function warmPrograms() {
   tesla.setWindow(0);
   for (const o of unculled) o.frustumCulled = true;
   scene.remove(warmGroup);
+  fern.geometry.dispose();
   schatten.dispose();
   scenery.warmDone(warmScenery);
   pickups.warmDone(warmPickup);

@@ -29,9 +29,6 @@ export class FarShadow {
     this.camera.layers.set(FAR_LAYER);
     // Bewuchs überall in der Fernform (rowcull.js FORMEN): Ein Punkt der Karte ist 25 × 40 cm und gröber
     this.camera.userData.rowLod = 'weit';
-    // (nur noch für den Prüfschalter „wie vor Paket B1“, rowcull.js setRowLod: Dort lässt allein diese Kamera auch
-    // hinten die Reihen weg, die sie nicht sieht; sonst tun das jetzt alle außer der Schattenkarte der Sonne)
-    this.camera.userData.rowFirst = true;
     this.camera.matrixAutoUpdate = false;
     this.material = new THREE.MeshDepthMaterial({ side: THREE.BackSide });
     this.material.colorWrite = false;
