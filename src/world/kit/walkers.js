@@ -6,7 +6,8 @@
 // eines Orts liegen in einer Geometrie je Material (zwei Draw Calls), nur ihre Lage und Normalen ändern sich.
 // Alles hängt allein von der Zeit ab (kein Zustand): wer zur selben Zeit hinsieht, sieht dasselbe.
 import * as THREE from 'three';
-import { composeGeo } from './citycore.js';
+import { composeGeo, FLECK, fleckNormalen } from './citycore.js';
+import { ohneWurf } from '../../util.js';
 import { FAR_LAYER } from '../farshadow.js';
 import { walkFrames, WALK_FRAMES, STRIDE } from './people.js';
 
@@ -37,7 +38,7 @@ function framesOf(kind, dogCol) {
     gp: arr(g.gloss, 'position') ?? new Float32Array(0),
     gn: arr(g.gloss, 'normal') ?? new Float32Array(0),
   });
-  f = { walk: src.walk.map(prep), stand: prep(src.stand), geo: src.stand, s: src.s };
+  f = { walk: src.walk.map(prep), stand: prep(src.stand), geo: src.stand, s: src.s, dog: src.dog };
   frameCache.set(key, f);
   return f;
 }
@@ -137,6 +138,52 @@ export function buildWalkers(core, list) {
   };
   const matte = add(geo.matte, core.matte, true);
   const gloss = add(geo.gloss, core.glossy, false);
+  // weiche Bodenflecken (citycore.js FLECK, Paket B3): einer unter jedem Gehenden, einer unter seinem Hund; sie gehen
+  // mit (ein Netz, ein Zeichenaufruf; ohneWurf wie in compose). Je Fleck [Gehender, Platz x, z in Figur-Koordinaten,
+  // Breite, Tiefe]
+  const spots = [];
+  ws.forEach((w, k) => {
+    w.fo = spots.length;
+    spots.push([k, 0, 0, 0.8 * w.F.s, 0.7 * w.F.s]);
+    if (w.F.dog) spots.push([k, w.F.dog[0], w.F.dog[2], 0.6, 0.85]);
+    w.fn = spots.length - w.fo;
+  });
+  const fg = ohneWurf(() => new THREE.BufferGeometry());
+  const fp = new Float32Array(spots.length * 12);
+  const fuv = new Float32Array(spots.length * 8);
+  const fi = [];
+  spots.forEach((_, j) => {
+    fuv.set([0, 0, 1, 0, 1, 1, 0, 1], j * 8);
+    fi.push(j * 4, j * 4 + 2, j * 4 + 1, j * 4, j * 4 + 3, j * 4 + 2);
+  });
+  fg.setAttribute('position', new THREE.BufferAttribute(fp, 3).setUsage(THREE.DynamicDrawUsage));
+  // (Normalen: sonst ein eigenes Programm, siehe citycore.js fleckGeo)
+  fg.setAttribute('normal', new THREE.BufferAttribute(fleckNormalen(spots.length * 4), 3));
+  fg.setAttribute('uv', new THREE.BufferAttribute(fuv, 2));
+  fg.setIndex(fi);
+  fg.boundingBox = matte.geometry.boundingBox.clone();
+  fg.boundingSphere = matte.geometry.boundingSphere.clone();
+  const flecken = ohneWurf(() => new THREE.Mesh(fg, core.fleck));
+  flecken.name = 'Bodenflecken';
+  flecken.renderOrder = -1;
+  group.add(flecken);
+  // Flecken eines Gehenden an seinen Platz (gedreht wie die Figur: c, s aus ry)
+  const fleckAn = (w, c, s, x, y, z) => {
+    for (let j = w.fo; j < w.fo + w.fn; j++) {
+      const [, ox, oz, fw, fd] = spots[j];
+      const cx = x + ox * c + oz * s;
+      const cz = z - ox * s + oz * c;
+      let o = j * 12;
+      for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+        const lx = (u - 0.5) * fw;
+        const lz = (v - 0.5) * fd;
+        fp[o] = cx + lx * c + lz * s;
+        fp[o + 1] = y + FLECK.y;
+        fp[o + 2] = cz - lx * s + lz * c;
+        o += 3;
+      }
+    }
+  };
   const st = { u: 0, ry: 0, g: 0, st: 0 };
   const write = (dstP, dstN, off, A, B, S, wa, wb, ws_, c, s, x, y, z) => {
     for (let i = 0; i < A.p.length; i += 3) {
@@ -184,8 +231,13 @@ export function buildWalkers(core, list) {
         if (!A.p.length) continue;
         write(mesh.geometry.attributes.position.array, mesh.geometry.attributes.normal.array, off, A, view(w.F.walk[i1], which), view(w.F.stand, which), wa, wb, st.st, c, s, w.x, w.y, z);
       }
+      fleckAn(w, c, s, w.x, w.y, z);
     }
     if (hi < 0) return;
+    const fa = fg.attributes.position;
+    fa.clearUpdateRanges();
+    fa.addUpdateRange(ws[lo].fo * 12, (ws[hi].fo + ws[hi].fn - ws[lo].fo) * 12);
+    fa.needsUpdate = true;
     // nur das Stück der Puffer neu hochladen, in dem sich etwas bewegt hat (die Gehenden liegen nach u sortiert)
     for (const [mesh, key, size] of [[matte, 'mo', 'mp'], [gloss, 'go', 'gp']]) {
       if (!mesh) continue;

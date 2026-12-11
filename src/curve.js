@@ -416,6 +416,131 @@ export function curve(material) {
   return material;
 }
 
+// --- weiche Formen und Kontakt-AO (Stylized 3D, Paket B3) -----------------------------------------------------
+// Organische Formen (Laubkronen, Büsche, Figuren) bekommen einen weichen Übergang vom Licht in den Schatten und ein
+// schmales, warmes Kantenlicht; alles, was auf dem Boden steht, über dem breiten, weichen Verlauf der Vertexfarben
+// ein schmales, kräftiges Kontakt-AO am Fuß. Beides hängt an einem Wert je Eckpunkt, cwForm (formWert): die Höhe h
+// über dem Fuß des Bausteins in Bandbreiten des Kontakt-AO (ab 1 gibt es kein Band mehr, ohne Fuß steht 2 da; sonst
+// wie gebaut, nur auf ±499 begrenzt: Der Shader mittelt h über jedes Dreieck, das stimmt nur, solange h an seinen
+// Ecken nicht beschnitten ist, etwa an einem Stamm, der vom Boden bis in die Krone eine Fläche ist) plus 1000 mal
+// die Weichheit in Hundertsteln (0 hart … 100 ganz weich: weicher Übergang und Kantenlicht in voller Stärke; die
+// gröberen Formen der Pflanzen sind etwas weniger weich als die Nahform, damit sie unter diesem Licht so hell sind wie
+// sie, world/kit/nature.js). Weil Bäume, Menschen und Häuser eines Stadtblocks in
+// einem Netz liegen, geht das nur je Eckpunkt, nicht je Material. Nur Materialien mit weich() lesen den Wert
+// (Pflanzen im Wind, mattes Material des Stadtbaukastens); jede Geometrie, die eines davon zeichnet, muss ihn tragen
+// (fehlt ein Attribut, liest der Shader, was zuletzt an seiner Stelle stand). Hart und ohne Fuß rechnet der Shader
+// genau wie Lambert.
+export const WEICH = {
+  // weicher Übergang: der Knick der Lambert-Formel rückt um diesen Anteil des Lichteinfalls in die Schattenseite,
+  // f = max(0, (cos + w) / (1 + w)); Wolken- und Schlagschatten wirken unverändert weiter
+  wrap: 0.3,
+  // Kantenlicht: Anteil der Sonne (samt Wolken und Schatten) an einer Fläche, die streifend zum Blick steht und
+  // der Sonne zugewandt ist; schmal ((1 − cos Blick)⁴) und warm
+  rim: 0.32,
+  farbe: [1, 0.8, 0.56],
+  // Kontakt-AO: so viel dunkler ganz unten am Fuß, auf senkrechten Flächen (nach oben Schauendes, der Boden eines
+  // Bausteins, bleibt); über eine Bandbreite (Höhe 0 … 1) läuft es als (1 − smoothstep)² aus
+  fuss: 0.24,
+};
+/**
+ * cwForm eines Eckpunkts: h = Höhe über dem Fuß in Bandbreiten (null: ohne Kontakt-AO); grad: Weichheit 0 … 1
+ * (true: 1, organische Form; false: hart), in Hundertsteln.
+ */
+export function formWert(h, grad) {
+  const n = Math.round(Math.min(Math.max(Number(grad) || 0, 0), 1) * 100);
+  return (h === null ? 2 : Math.min(Math.max(h, -499), 499)) + 1000 * n;
+}
+/** Weichheit (0 … 1) eines Werts cwForm. */
+export const weichheit = (v) => Math.floor((v + 500) / 1000) / 100;
+/** Ist cwForm v eine organische (weiche) Form? */
+export const istWeich = (v) => v >= 500;
+// x: wrap, y: Kantenlicht, z: Kontakt-AO (geteilt von allen weichen Materialien, der Prüfstand darf sie stellen)
+export const weichUniforms = {
+  uWeich: { value: new THREE.Vector4(WEICH.wrap, WEICH.rim, WEICH.fuss, 0) },
+  uWeichFarbe: { value: new THREE.Vector3(...WEICH.farbe) },
+};
+const WEICH_VERT = `#define CW_WEICH
+attribute float cwForm;
+varying float vCwWeich;
+varying vec2 vCwFuss;
+`;
+const WEICH_FRAG = `#define CW_WEICH
+uniform vec4 uWeich;
+uniform vec3 uWeichFarbe;
+varying float vCwWeich;
+varying vec2 vCwFuss;
+`;
+const W_BEGIN = '#include <begin_vertex>';
+// vCwWeich: Weichheit 0 … 1; vCwFuss: Höhe über dem Fuß (Bandbreiten) und wie senkrecht die Fläche steht (1 Wand …
+// 0 Boden)
+const WEICH_BEGIN = `
+float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
+vCwWeich = cwN * 0.01;
+vCwFuss = vec2( cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );
+`;
+const W_PARS = '#include <lights_lambert_pars_fragment>';
+// Lambert wie three.js (RE_Direct_Lambert), mit weichem Übergang und Kantenlicht, wo vCwWeich = 1 ist
+const WEICH_DIRECT = /* glsl */ `
+void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
+	float cwD = dot( geometryNormal, directLight.direction );
+	float cwW = uWeich.x * vCwWeich;
+	float dotNL = saturate( ( cwD + cwW ) / ( 1.0 + cwW ) );
+	vec3 irradiance = dotNL * directLight.color;
+	float cwV = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) );
+	cwV *= cwV;
+	irradiance += ( uWeich.y * vCwWeich * cwV * cwV * saturate( cwD * 2.0 + 0.3 ) ) * directLight.color * uWeichFarbe;
+	reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
+}
+#undef RE_Direct
+#define RE_Direct RE_Direct_Weich
+`;
+const W_COLOR = '#include <color_fragment>';
+const WEICH_FUSS = /* glsl */ `
+{
+	float cwF = 1.0 - smoothstep( 0.0, 1.0, vCwFuss.x );
+	diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCwFuss.y;
+}
+`;
+if (!THREE.ShaderLib.lambert.vertexShader.includes(W_BEGIN) || !THREE.ShaderLib.lambert.fragmentShader.includes(W_PARS)
+  || !THREE.ShaderLib.lambert.fragmentShader.includes(W_COLOR) || !THREE.ShaderLib.lambert.vertexShader.includes('#include <beginnormal_vertex>')) {
+  throw new Error('curve.js: three.js hat den Lambert-Shader geändert (weich)');
+}
+if (!THREE.ShaderChunk.lights_lambert_pars_fragment.includes('#define RE_Direct\t\t\t\tRE_Direct_Lambert')) throw new Error('curve.js: three.js hat RE_Direct_Lambert geändert');
+
+const weichMats = new Set();
+let weichAn = true;
+/**
+ * Macht ein Lambert-Material der Welt „weich“ (siehe WEICH): es liest cwForm. aussen: das Material wirft Schatten mit
+ * der Vorderseite (shadowSide FrontSide, Stadtbaukasten) – dort fragen organische Formen die Schattenkarte auf ihrer
+ * Rückseite nach außen versetzt ab (world/sky.js), sonst schnitte ihr eigener Schatten den weichen Übergang hart ab.
+ */
+export function weich(material, { aussen = false } = {}) {
+  const before = material.onBeforeCompile;
+  const key = material.customProgramCacheKey;
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    if (!weichAn) return;
+    Object.assign(shader.uniforms, weichUniforms);
+    shader.vertexShader = WEICH_VERT + (aussen ? '#define CW_WEICH_AUSSEN\n' : '') + shader.vertexShader.replace(W_BEGIN, W_BEGIN + WEICH_BEGIN);
+    shader.fragmentShader = WEICH_FRAG + shader.fragmentShader.replace(W_PARS, W_PARS + WEICH_DIRECT).replace(W_COLOR, W_COLOR + WEICH_FUSS);
+  };
+  // aussen im Schlüssel: zwei weiche Materialien gleicher Herkunft, eins davon aussen, teilen sonst ein Programm
+  material.customProgramCacheKey = () => key.call(material) + (weichAn ? (aussen ? '|weich-aussen' : '|weich') : '');
+  weichMats.add(material);
+  return material;
+}
+
+/**
+ * Prüfschalter (?debug: __MA.schattierung, nur bis zum Ausroll-PR des nächsten Pakets): aus übersetzt die weichen
+ * Materialien wie vor Paket B3 (ohne CW_WEICH; cwForm bleibt in den Geometrien, wird aber nicht gelesen).
+ */
+export function setWeich(an) {
+  if (weichAn === !!an) return;
+  weichAn = !!an;
+  for (const m of weichMats) m.needsUpdate = true;
+}
+export const weichIstAn = () => weichAn;
+
 // --- dasselbe auf der CPU (gleiche Formeln wie im Shader, z. B. für Kamera, Schilder, Raycasts) ----------------
 /** Bahn an der Stelle d (Meter voraus): x, z der Linie x = 0, Kurs th, Höhe y, Krümmung k, dk, Bezugslinie xr, Steigung g. */
 const curveFrame = { x: 0, z: 0, th: 0, y: 0, k: 0, dk: 0, xr: 0, g: 0 };

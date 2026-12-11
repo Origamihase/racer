@@ -14,6 +14,9 @@ import { FAR_LAYER } from '../farshadow.js';
 import { PAL } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
+import { weich, formWert } from '../../curve.js';
+import { contactShadowTexture } from '../../textures.js';
+import { ohneWurf } from '../../util.js';
 
 export { PAL };
 
@@ -715,15 +718,27 @@ export function cityCore(F) {
     const uWater = { value: new THREE.Vector2(0, 0) };
     // Wasserspiel: Stärke 0 … 1, Zeit der Show (BrunnenTV Spezial, scenes/tv.js)
     const uShow = { value: new THREE.Vector2(0, 0) };
+    // Bodenflecken: Material erst beim ersten Ort (siehe fleck), bis dahin nur die Regenstärke
+    let fleck = null;
+    let regen = 0;
     c = {
       F,
       // Schatten von den Vorderseiten: mit dem großen Bias der Sonne (≈ 0,2 m) bliebe sonst unter jedem Dachüberstand
       // ein heller Streifen stehen (die Rückseite der dünnen Dachplatte liegt zu nah an der Wand darunter)
-      matte: soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })),
+      // weich (curve.js): Kronen, Büsche und Figuren mit weichem Lichtübergang und Kantenlicht, Kontakt-AO am Fuß
+      matte: weich(soften(Object.assign(F.lambert({ vertexColors: true }), { shadowSide: THREE.FrontSide })), { aussen: true }),
       glossy: soften(F.std({ vertexColors: true, map: atlasTexture(), roughness: 0.42, metalness: 0, envMapIntensity: 0.8, ...FRONT })),
       water: waterMaterial(F, uWater, uShow),
       // Leuchtendes (Ampel, Lichterketten): ohne Licht und Schatten, damit es auch im Schatten leuchtet
       glow: F.basic({ vertexColors: true }),
+      // weiche Bodenflecken (compose, flecken): wie der Bodenschatten der Autos (dieselbe Textur, dasselbe Programm).
+      // Angelegt erst, wenn ein Ort sie braucht: Die Textur legt beim Laden wie bisher der Tesla an, mit vier Zahlen aus
+      // der Zufallsfolge des Spiels für ihre Kennung. Legte der Baukasten sie an, der vor dem Regen entsteht, zögen die
+      // Regenstriche ihre Plätze vier Zahlen später und lägen anders (tools/PRUEFEN.md, „Zufall“).
+      get fleck() {
+        if (!fleck) fleck = fleckMaterial(F, regen);
+        return fleck;
+      },
       uWater,
       textMats: new Map(),
       // je Seite (vorn / beidseitig) das zuletzt freigegebene Textmaterial, ohne Leinwand (siehe release)
@@ -731,6 +746,9 @@ export function cityCore(F) {
       /** Wasser bewegen: t = Zeit in Sekunden (steht sie, steht das Wasser), rain = Regenstärke 0 … 1. */
       setWater(t, rain = 0) {
         uWater.value.set(t % 3600, rain);
+        // die Bodenflecken werden bei Regen kräftiger, wie die der Autos (dort fehlt der Schatten der Sonne)
+        regen = rain;
+        if (fleck) fleck.opacity = fleckDeckung(rain);
       },
       /** Wasserspiel der Brunnen (BrunnenTV Spezial): k = Stärke 0 … 1, t = Zeit der Show in Sekunden. */
       setShow(k, t = 0) {
@@ -832,7 +850,7 @@ function roundRing(w, d, r, seg) {
 
 /** Ein Eimer: sammelt Dreiecke (Ort, Normale, Farbe, bei G auch Atlas-Koordinaten, bei W die Angaben zur Bewegung). */
 class Part {
-  constructor(bau, withUv, withFlow = false, gefiltert = false) {
+  constructor(bau, withUv, withFlow = false, gefiltert = false, matt = false) {
     this.bau = bau;
     // Farben dieses Eimers laufen durch den Stilfilter (nicht bei T und R: dort steht Weiß als Faktor der
     // Instanzfarbe; nicht bei W und L: Wasser und Lichter behalten ihre Farbe)
@@ -840,6 +858,9 @@ class Part {
     this.p = [];
     this.n = [];
     this.c = [];
+    // was das matte Material zeichnet (T, F, R), trägt cwForm (curve.js WEICH): Höhe über dem Fuß in Bandbreiten des
+    // Kontakt-AO (Bau.band) und das Kennzeichen organischer Formen (Bau.weich)
+    this.f = matt ? [] : null;
     this.uv = withUv ? [] : null;
     this.fl = withFlow ? [] : null;
     this.kd = withFlow ? [] : null;
@@ -920,6 +941,7 @@ class Part {
         let NZ = q[2] * nx + q[5] * ny + q[8] * nz;
         const nl = Math.hypot(NX, NY, NZ) || 1;
         let k = noShade ? k0 : k0 * B.shade(Y);
+        if (this.f) this.f.push(formWert(noShade || !B.band ? null : Y / B.band, B.weich));
         // Flächen, die nach unten schauen, bekommen nur Bodenlicht (Himmelslicht von unten und das Licht vom
         // sonnigen Pflaster, siehe SOFT_GLSL): etwas aufhellen, damit Balkone, Markisen und Traufen nicht absaufen
         if (NY < -0.5 * nl && !noShade) k *= 1 + 1.1 * (-NY / nl - 0.5);
@@ -1471,6 +1493,7 @@ class Part {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    if (this.f) g.setAttribute('cwForm', new THREE.Float32BufferAttribute(this.f, 1));
     if (this.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     if (this.fl) {
       g.setAttribute('aFlow', new THREE.Float32BufferAttribute(this.fl, 4));
@@ -1491,26 +1514,40 @@ const SOFFIT = 0xf3ead8; // Untersichten von Dächern und Vordächern: hell, dam
  * Der Bau: drei Eimer, ein Stapel von Verschiebungen/Drehungen und die Bauteile, die fast jedes Haus braucht
  * (Fenster, Türen, Dächer). lod 0 = nah (volle Details), 1 = fern (nur was die Silhouette und die Farbflächen trägt).
  * fade/low: bis zur Höhe fade wird alles zum Boden hin auf low abgedunkelt (weicher Bodenschatten in den Farben).
+ * fuss: Bandbreite (m) des schmalen, kräftigen Kontakt-AO darüber (curve.js WEICH), Vorgabe ein Zehntel von fade;
+ * 0 (und Vorgabe bei low = 1, ohne Bodenschatten) heißt ohne. weich (Eigenschaft, beim Bauen umzuschalten):
+ * organische Form (Kronen, Büsche, Figuren) mit weichem Lichtübergang und Kantenlicht.
  */
 export class Bau {
-  constructor({ lod = 0, fade = 2.4, low = 0.8 } = {}) {
+  constructor({ lod = 0, fade = 2.4, low = 0.8, fuss } = {}) {
     this.lod = lod;
     this.fade = fade;
     this.low = low;
+    this.band = fuss ?? (low < 1 ? fade * 0.1 : 0);
+    this.weich = false;
     this.m = new THREE.Matrix4();
     this.nm = new THREE.Matrix3();
     this.flip = false;
     this.stack = [];
     this.recol = null;
     this.jets = [];
-    this.T = new Part(this, false);
-    this.F = new Part(this, false, false, true);
+    this.T = new Part(this, false, false, false, true);
+    this.F = new Part(this, false, false, true, true);
     this.G = new Part(this, true, false, true);
     this.W = new Part(this, true, true);
     this.L = new Part(this, false);
     // Dachflächen in Weiß (nur Schattierung): ihre Farbe kommt beim Verschmelzen dazu, je Haus die Dachfarbe seines
     // Orts (Steckbrief) oder sonst info.roofCol – so braucht nicht jede Dachfarbe eine eigene Geometrie
-    this.R = new Part(this, false);
+    this.R = new Part(this, false, false, false, true);
+  }
+
+  /** fn als organische Form bauen (weich, siehe oben); danach gilt wieder, was vorher galt. */
+  organisch(fn) {
+    const w = this.weich;
+    this.weich = true;
+    fn();
+    this.weich = w;
+    return this;
   }
 
   shade(y) {
@@ -1836,11 +1873,13 @@ export function composeGeo(items) {
     nw += count(it.g.water);
     nl += count(it.g.light);
   }
-  const buf = (n, uv, flow) => ({
+  const buf = (n, uv, flow, form = false) => ({
     p: new Float32Array(n * 3), n: new Float32Array(n * 3), c: new Float32Array(n * 3),
-    uv: uv ? new Float32Array(n * 2) : null, fl: flow ? new Float32Array(n * 4) : null, kd: flow ? new Float32Array(n) : null, i: 0,
+    uv: uv ? new Float32Array(n * 2) : null, fl: flow ? new Float32Array(n * 4) : null, kd: flow ? new Float32Array(n) : null,
+    f: form ? new Float32Array(n) : null, i: 0,
   });
-  const M = buf(nm, false, false);
+  // das matte Material liest cwForm (curve.js weich): jede seiner Geometrien trägt es
+  const M = buf(nm, false, false, true);
   const G = buf(ng, true, false);
   const Wt = buf(nw, true, true);
   const L = buf(nl, false, false);
@@ -1870,6 +1909,10 @@ export function composeGeo(items) {
       dst.c[o + 2] = C[a + 2] * tint[2];
     }
     if (dst.uv) dst.uv.set(geo.attributes.uv.array, dst.i * 2);
+    if (dst.f) {
+      if (geo.attributes.cwForm) dst.f.set(geo.attributes.cwForm.array, dst.i);
+      else dst.f.fill(formWert(null, false), dst.i, dst.i + n);
+    }
     if (dst.fl) {
       const FL = geo.attributes.aFlow.array;
       const KD = geo.attributes.aKind.array;
@@ -1906,6 +1949,7 @@ export function composeGeo(items) {
     g.setAttribute('position', new THREE.BufferAttribute(d.p, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(d.n, 3));
     g.setAttribute('color', new THREE.BufferAttribute(d.c, 3));
+    if (d.f) g.setAttribute('cwForm', new THREE.BufferAttribute(d.f, 1));
     if (d.uv) g.setAttribute('uv', new THREE.BufferAttribute(d.uv, 2));
     if (d.fl) {
       g.setAttribute('aFlow', new THREE.BufferAttribute(d.fl, 4));
@@ -1925,11 +1969,82 @@ export function composeGeo(items) {
   return { matte: geo(M), gloss: geo(G), water, light: geo(L), tris: (nm + ng + nw + nl) / 3 };
 }
 
+// Weiche Bodenflecken (Stylized 3D, Paket B3, Kontakt-AO): unter Figuren, Bänken, Kübeln und Stämmen ein Fleck mit
+// der Textur des Bodenschattens der Autos (textures.js), info.fleck = [Breite, Tiefe] in m des Bausteins, mit ihm
+// gedreht und skaliert, 2 cm über seinem Fuß. Alle Flecken eines verschmolzenen Stücks liegen in einem Netz: je nahem
+// Ortsstück ein Zeichenaufruf. Bei Regen kräftiger (setWater). Material, Netze und Geometrien der Flecken entstehen in
+// ohneWurf (util.js): Sie kommen zum Bisherigen dazu, eine Fahrt mit festem Keim verläuft wie ohne sie.
+export const FLECK = { y: 0.02, klar: 0.38, regen: 0.6 };
+const fleckMats = new Set();
+let fleckeAn = true;
+const fleckDeckung = (rain) => FLECK.klar + (FLECK.regen - FLECK.klar) * Math.min(1, Math.max(0, rain));
+function fleckMaterial(F, rain) {
+  // die Textur gab es schon (Bodenschatten der Autos): außerhalb von ohneWurf holen (im Spiel steht sie längst, der
+  // Tesla hat sie angelegt). In ohneWurf angelegt, fehlten der Zufallsfolge des Spiels die vier Zahlen ihrer Kennung.
+  const map = contactShadowTexture();
+  const m = ohneWurf(() => F.basic({ color: 0x000000, map, transparent: true, opacity: fleckDeckung(rain), depthWrite: false }));
+  m.visible = fleckeAn;
+  fleckMats.add(m);
+  return m;
+}
+/** Prüfschalter (?debug: __MA.schattierung mit curve.js setWeich, __MA.bodenflecken allein): Bodenflecken zeigen oder nicht. */
+export function setFlecken(an) {
+  fleckeAn = !!an;
+  for (const m of fleckMats) m.visible = fleckeAn;
+}
+export const fleckenAn = () => fleckeAn;
+
+/** n Normalen nach oben (Bodenflecken). */
+export function fleckNormalen(n) {
+  const a = new Float32Array(n * 3);
+  for (let i = 1; i < a.length; i += 3) a[i] = 1;
+  return a;
+}
+
+/** Netz der Bodenflecken der Bausteine in items (null, wenn keiner einen hat). */
+export function fleckGeo(items) {
+  const P = [];
+  const U = [];
+  const I = [];
+  for (const it of items) {
+    const f = it.g && it.g.info && it.g.info.fleck;
+    if (!f) continue;
+    const s = it.s ?? 1;
+    const cs = Math.cos(it.ry ?? 0);
+    const sn = Math.sin(it.ry ?? 0);
+    const x = it.x ?? 0;
+    const y = (it.y ?? 0) + FLECK.y;
+    const z = it.z ?? 0;
+    const n = P.length / 3;
+    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+      // gedreht wie composeGeo die Bausteine dreht
+      const lx = (u - 0.5) * f[0] * s;
+      const lz = (v - 0.5) * f[1] * s;
+      P.push(x + lx * cs + lz * sn, y, z - lx * sn + lz * cs);
+      U.push(u, v);
+    }
+    I.push(n, n + 2, n + 1, n, n + 3, n + 2);
+  }
+  if (!I.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  // Normalen braucht das Material nicht, aber three.js übersetzt ohne sie ein eigenes Programm (vertexNormals): mit
+  // ihnen ist es das des Bodenschattens der Autos
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(fleckNormalen(P.length / 3), 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  g.setIndex(I);
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  g.userData.merged = true;
+  return g;
+}
+
 /**
  * Wie composeGeo, aber gleich als Group mit höchstens vier Meshes: so kostet ein ganzer Straßenzug zwei Draw Calls
- * (einen mehr, wenn ein Brunnen darin steht, und einen für Leuchtendes).
+ * (einen mehr, wenn ein Brunnen darin steht, und einen für Leuchtendes). flecken: dazu die weichen Bodenflecken
+ * (fleckGeo, ein Netz mehr; nur für nahe Stufen).
  */
-export function compose(core, items, { shadows = true } = {}) {
+export function compose(core, items, { shadows = true, flecken = false } = {}) {
   const geo = composeGeo(items);
   const group = new THREE.Group();
   const mesh = (g, mat, cast) => {
@@ -1946,7 +2061,17 @@ export function compose(core, items, { shadows = true } = {}) {
   mesh(geo.gloss, core.glossy, false);
   mesh(geo.water, core.water, false);
   mesh(geo.light, core.glow, false);
-  group.userData.tris = geo.tris;
+  const fm = flecken ? ohneWurf(() => {
+    const fg = fleckGeo(items);
+    if (!fg) return null;
+    const m = new THREE.Mesh(fg, core.fleck);
+    m.name = 'Bodenflecken';
+    // wie der Bodenschatten der Autos: vor allem anderen Durchsichtigen
+    m.renderOrder = -1;
+    return m;
+  }) : null;
+  if (fm) group.add(fm);
+  group.userData.tris = geo.tris + (fm ? fm.geometry.index.count / 3 : 0);
   return group;
 }
 
@@ -1988,8 +2113,9 @@ export function release(obj) {
 const KEEP_MAP = new THREE.Texture();
 
 /**
- * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, make(b, lod) → info,
- * build(kit, opts) → Group (nur für Einzelstücke mit Text oder beweglichen Teilen) }.
+ * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, low, fuss (siehe Bau;
+ * Schilder, kind 'sign', ohne), make(b, lod) → info, build(kit, opts) → Group (nur für Einzelstücke mit Text oder
+ * beweglichen Teilen) }.
  */
 export function makeKit(F, defs) {
   const core = cityCore(F);
@@ -2013,7 +2139,8 @@ export function makeKit(F, defs) {
       const key = name + '|' + lod;
       let g = cache.get(key);
       if (!g) {
-        const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8 });
+        // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
+        const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined) });
         const info = def.make(b, lod) || {};
         g = b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
         cache.set(key, g);

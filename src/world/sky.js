@@ -55,6 +55,10 @@ const FADE = /* glsl */ `
 // streift, brauchen viel davon (dort ändert sich die Tiefe über ein Texel um Meter), der Boden und alles, was zur
 // Sonne schaut, kaum, sonst lösen sich die Schatten vom Fuß. Die Sonnenrichtung steckt in der Tiefen-Zeile der
 // Schattenmatrix. Zur beschienenen Seite hin (sign): auch die Rückseite doppelseitiger Flächen bleibt hell.
+// Ausnahme (CW_WEICH_AUSSEN, curve.js weich): organische Formen eines Materials, das mit der Vorderseite Schatten wirft
+// (Stadtbaukasten). Ihre Rückseite läge zur Sonne hin versetzt schon hinter der eigenen Vorderseite, der Eigenschatten
+// begänne genau beim Lichteinfall 0 und schnitte den weichen Übergang (bis −WEICH.wrap) hart ab. Nach außen versetzt
+// liegt die Abfrage neben dem eigenen Umriss: Eine Krone bis gut 2 m Radius wird erst hinter dem Übergang dunkel.
 {
   const C = THREE.ShaderChunk;
   const nb = 'shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias, 0 );';
@@ -62,7 +66,11 @@ const FADE = /* glsl */ `
   C.shadowmap_vertex = C.shadowmap_vertex.replace(nb, `{
 				vec3 shSun = - normalize( vec3( directionalShadowMatrix[ i ][ 0 ].z, directionalShadowMatrix[ i ][ 1 ].z, directionalShadowMatrix[ i ][ 2 ].z ) );
 				float shCos = dot( shadowWorldNormal, shSun );
-				shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * ( sign( shCos ) * ( 1.0 - abs( shCos ) ) * directionalLightShadows[ i ].shadowNormalBias ), 0 );
+				float shSide = sign( shCos );
+				#ifdef CW_WEICH_AUSSEN
+				shSide = mix( shSide, 1.0, vCwWeich );
+				#endif
+				shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * ( shSide * ( 1.0 - abs( shCos ) ) * directionalLightShadows[ i ].shadowNormalBias ), 0 );
 			}`);
 }
 // Hinter dem Wagen hört die Welt nach VIEW_BEHIND (140 m) auf: Fahrbahn, Planken und Wiese brachen dort im

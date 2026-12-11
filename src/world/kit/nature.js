@@ -12,6 +12,7 @@ import { PAL } from './palette.js';
 import { ball, rod, cone, disc, box, lathe, tube, face, prism, puffs, hull, move, fuse, formen, tone, blend, paint, tris } from './shapes.js';
 import { stil } from './stil.js';
 import { mulberry32, ohneWurf } from '../../util.js';
+import { formWert } from '../../curve.js';
 
 const WHITE = 0xffffff;
 const FOOT = 0.3;
@@ -83,7 +84,7 @@ function blooms(list, n, size, cols, seed, gap = 3.5) {
 // Laub zum Einfärben über die Instanzfarbe: fast weiß, unten eine Spur dunkler; jeder Ballen bekommt eine sonnige
 // Kuppe (cap), so lesen sich die Kronen als Laubbüschel
 const LEAF = [tone(WHITE, 0.87), WHITE];
-const leaves = (list, seed, o = {}) => puffs(jitter(list, seed), { col: LEAF, ao: 0.14, under: 0.1, soft: 0.45, crease: 0.25, cap: 0.35, ...o });
+const leaves = (list, seed, o = {}) => puffs(jitter(list, seed), { col: LEAF, ao: 0.14, under: 0.1, soft: 0.45, crease: 0.25, cap: 0.35, weich: true, ...o });
 /** Stamm oder Pfosten, der FOOT unter den Boden reicht. */
 const stem = (r0, r1, h, col = PAL.trunk, o = {}) => rod(r0, r1, h + FOOT, { at: [0, -FOOT, 0], seg: 7, col: [tone(col, 0.86), tone(col, 1.1)], ao: 0.1, ...o });
 const post = (x, z, h, r = 0.06, col = PAL.timber) => rod(r, r, h + FOOT, { at: [x, -FOOT, z], seg: 6, top: true, col: [tone(col, 0.9), tone(col, 1.15)], ao: 0.1 });
@@ -104,7 +105,7 @@ const SKIRTS = [[2.5, 3.9, 1.5], [2.0, 3.5, 3.7], [1.45, 3.4, 5.9]];
 function coniferSkirts(col) {
   return SKIRTS.map(([r, h, y], i) => {
     const lip = h * 0.12;
-    return lathe([[0, y + lip * 0.7], [r * 0.88, y], [r, y + lip], [0, y + h]], { seg: 8 - i, rot: [0, i * 0.5, 0], col, ao: 0.14, under: 0.22 });
+    return lathe([[0, y + lip * 0.7], [r * 0.88, y], [r, y + lip], [0, y + h]], { seg: 8 - i, rot: [0, i * 0.5, 0], col, ao: 0.14, under: 0.22, weich: true });
   });
 }
 def('fichte', 'tree', () => ({
@@ -210,6 +211,8 @@ function flower(c, n, size, petal, heart, turn = 0) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(15).fill([N.x, N.y, N.z]).flat(), 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  // organisch wie das Laub, auf dem sie sitzt (curve.js WEICH): im weichen Übergang gleich hell wie ihr Grund
+  g.setAttribute('cwForm', new THREE.Float32BufferAttribute(new Array(15).fill(formWert(null, true)), 1));
   return g;
 }
 
@@ -226,7 +229,7 @@ const BUSH = [
   [0.84, 0.33, 0.24, 0.68, 1, [8, 3, reach(0.33, 0.68)], 0.97],
   [-0.8, 0.31, -0.26, 0.66, 1, [8, 3, reach(0.31, 0.66)], 1.0],
 ];
-const bushLeaves = (col, list = BUSH) => puffs(list, { floor: 0.02, col, ao: 0.14, under: 0.1, soft: 0.45, crease: 0.25, cap: 0.35, y0: 0, y1: 1.5 });
+const bushLeaves = (col, list = BUSH) => puffs(list, { floor: 0.02, col, ao: 0.14, under: 0.1, soft: 0.45, crease: 0.25, cap: 0.35, y0: 0, y1: 1.5, weich: true });
 // Mitte und Normale der Facette (Spalte j, Band i) einer Kuppe: die Kugelkappe besteht aus ebenen Trapezen. Eine
 // Blüte in deren Mitte liegt flach auf – auf der runden Kugel selbst stünde sie über den Facetten hervor.
 function facet([x, y, z, r, , [w, h, len]], j, i) {
@@ -1262,6 +1265,11 @@ function roofDrop() {
 // Damit beim Wechsel nichts springt, decken Mittel- und Fernform im Mittel über alle Blickrichtungen dieselbe Fläche
 // wie die Nahform und sind unter Sonne und Himmelslicht im Mittel gleich hell und gleich farbig. Die Maße unten
 // (Zuschläge auf Radien, Abdunklung) sind danach eingestellt; tools/formen-test.mjs misst es nach und hält es fest.
+// Seit Paket B3 gilt das unter dem weichen Licht der Pflanzen (curve.js WEICH): Größere, glattere Flächen fangen mehr
+// vom weichen Übergang und vom Kantenlicht als die vielen kleinen der Nahform, vor allem im Gegenlicht (die Fernform
+// der Fichte wäre dort 13 % heller). Die gröberen Formen sind deshalb etwas weniger weich (WEICHHEIT: nah, mittel,
+// fern), so viel, dass sie im Mittel über Richtungen und Sonnenstände wieder so hell sind wie die Nahform.
+const WEICHHEIT = { decid: [1, 0.94, 1], conifer: [1, 0.94, 0.85], bush: [1, 1, 0.95] };
 
 // Laubbaum. Mittelform: dieselben vier Ballen mit halb so vielen Dreiecken: der große als Ikosaeder der Feinheit 1
 // statt 2, die drei kleinen als Kugeln aus fünf Spalten und vier Bändern. Von der Straße sieht man Bäume von der
@@ -1275,8 +1283,8 @@ const DECID_COL = [tone(PAL.crown[0], 0.92), tone(PAL.crown[3], 1.12)];
 const DECID_MID = DECID.map(([x, y, z, r, sy = 1], i) => [x, y, z, r * (i ? 1.05 : 1.03), sy, i ? [5, 4, Math.PI] : 1, i ? 0.92 : 0.97]);
 const decidNear = () => fuse(decidTrunk(), leaves(DECID, 7, { col: DECID_COL, ao: 0.16 }));
 const decidFar = () => [
-  fuse(decidTrunk(5), leaves(DECID_MID, 7, { col: DECID_COL, ao: 0.16 })),
-  fuse(decidTrunk(3), hull(jitter(DECID, 7), { seg: 6, bands: 4, turn: 0.4, grow: 1.08, facet: 0.5, k: 0.913, col: DECID_COL, ao: 0.16, under: 0.1, cap: 0.35 })),
+  fuse(decidTrunk(5), leaves(DECID_MID, 7, { col: DECID_COL, ao: 0.16, weich: WEICHHEIT.decid[1] })),
+  fuse(decidTrunk(3), hull(jitter(DECID, 7), { seg: 6, bands: 4, turn: 0.4, grow: 1.08, facet: 0.5, k: 0.913, col: DECID_COL, ao: 0.16, under: 0.1, cap: 0.35, weich: WEICHHEIT.decid[2] })),
 ];
 
 // Fichte. Mittelform: die drei Röcke mit ihrer dunklen, runden Unterkante (die sieht man als Gürtel bis weit über
@@ -1301,7 +1309,7 @@ const girth = (n) => (n / Math.PI) * Math.sin(Math.PI / n);
 // (von links beschienen heller als von rechts). Mittel- und Fernform drehen die Normale ihrer Spitzen um denselben
 // Winkel mit; mit der geraden Normale wären sie je nach Sonnenstand bis zu 12 % heller oder dunkler als die Nahform.
 const twist = (i) => Math.PI / (8 - i);
-function coniferTiers(col, n, { wide = 1, turn, ao }) {
+function coniferTiers(col, n, { wide = 1, turn, ao, weich = 1 }) {
   return SKIRTS.map(([r, h, y], i) => {
     const lip = h * 0.12;
     const R = (r * wide * girth(8 - i)) / girth(n);
@@ -1321,12 +1329,12 @@ function coniferTiers(col, n, { wide = 1, turn, ao }) {
       // Unterseite als Fächer um die erste Ecke
       if (j > 0 && j < n - 1) list.push([at(R * 0.88, y, ang(0), [0, -1]), at(R * 0.88, y, b, [0, -1]), at(R * 0.88, y, a, [0, -1])]);
     }
-    return ecken(list, col, { ao, under: 0.22, y0: y, y1: y + h });
+    return ecken(list, col, { ao, under: 0.22, y0: y, y1: y + h, weich });
   });
 }
 const _n = new THREE.Vector3();
 const _f = new THREE.Vector3();
-function coniferCones(col, n, { wide, turn, ao, flat, k }) {
+function coniferCones(col, n, { wide, turn, ao, flat, k, weich = 1 }) {
   return SKIRTS.map(([r, h, y], i) => {
     const yr = y + h * 0.12 * 0.4;
     const R = r * wide;
@@ -1335,7 +1343,7 @@ function coniferCones(col, n, { wide, turn, ao, flat, k }) {
     const m = Math.hypot(1, slope);
     // (LatheGeometry beginnt bei +z und läuft über +x: bei gleicher Seitenzahl liegen die Ecken wie in der Nahform)
     const ring = Array.from({ length: n }, (_, j) => [R * Math.sin(i * turn + (j / n) * TAU), yr, R * Math.cos(i * turn + (j / n) * TAU)]);
-    const shade = { col, ao, under: 0.22, y0: y, y1: y + h };
+    const shade = { col, ao, under: 0.22, y0: y, y1: y + h, weich };
     const sides = ring.map((p, j) => {
       const q = ring[(j + 1) % n];
       const f = face([p, q, top], [p[0] + q[0], 0, p[2] + q[2]], shade);
@@ -1365,8 +1373,8 @@ function coniferCones(col, n, { wide, turn, ao, flat, k }) {
 }
 const coniferNear = () => fuse(coniferTrunk(), coniferSkirts(CONIFER_COL));
 const coniferFar = () => [
-  fuse(coniferTrunk(5), coniferTiers(CONIFER_COL, 5, { turn: 0.5, ao: 0.165 })),
-  fuse(coniferTrunk(3), coniferCones(CONIFER_COL, 4, { wide: 1.19, turn: 0.5 + TAU / 8, ao: 0.37, flat: 0.3, k: [0.977, 1, 0.97] })),
+  fuse(coniferTrunk(5), coniferTiers(CONIFER_COL, 5, { turn: 0.5, ao: 0.165, weich: WEICHHEIT.conifer[1] })),
+  fuse(coniferTrunk(3), coniferCones(CONIFER_COL, 4, { wide: 1.19, turn: 0.5 + TAU / 8, ao: 0.37, flat: 0.3, k: [0.977, 1, 0.97], weich: WEICHHEIT.conifer[2] })),
 ];
 
 // Busch. Mittelform: die drei Kuppen mit sieben und fünf Spalten in drei Bändern (zwei Bänder gäben ein Zeltdach
@@ -1396,6 +1404,8 @@ function tupfer(c, n, size, petal, heart) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(3).fill([N.x, N.y, N.z]).flat(), 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(3).fill([col.r, col.g, col.b]).flat(), 3));
+  // organisch wie die Blüte der Nahform (flower)
+  g.setAttribute('cwForm', new THREE.Float32BufferAttribute(new Array(3).fill(formWert(null, true)), 1));
   return g;
 }
 const bushFlecks = () => BUSH_MID_FLOWERS.map(([k, j, i], n) => {
@@ -1406,7 +1416,7 @@ const bushFlecks = () => BUSH_MID_FLOWERS.map(([k, j, i], n) => {
 const bushNear = () => fuse(bushLeaves(BUSH_COL), bushFlowers());
 const bushFar = () => [
   fuse(bushLeaves(BUSH_COL, BUSH_MID), bushFlecks()),
-  fuse(hull(BUSH, { seg: 5, bands: 2, angle: Math.PI / 2, floor: 0.02, grow: 1.15, facet: 0.3, k: [0.925, 0.9, 0.895], col: BUSH_COL, ao: 0.45, under: 0.1, cap: 0.6, y0: 0, y1: 1.5 })),
+  fuse(hull(BUSH, { seg: 5, bands: 2, angle: Math.PI / 2, floor: 0.02, grow: 1.15, facet: 0.3, k: [0.925, 0.9, 0.895], col: BUSH_COL, ao: 0.45, under: 0.1, cap: 0.6, y0: 0, y1: 1.5, weich: WEICHHEIT.bush[2] })),
 ];
 
 /**

@@ -498,6 +498,145 @@ for (const p of places) {
   city.release(g);
   console.log(`Fangruppe: frei an ${fans.ok} von ${fans.n} Brunnen (Erlensee bei x ${spot && spot.x.toFixed(1)}, u ${spot && (-spot.z).toFixed(1)})`);
 }
+// Weiche Bodenflecken (Stylized 3D, Paket B3; citycore.js compose mit flecken): unter jeder Figur, Bank, jedem Kübel
+// und Parkbaum ein Fleck nach info.fleck, alle in einem Netz mehr, sitzende Figuren ohne. Material, Netz und Geometrie
+// entstehen in ohneWurf (util.js): Der Bau zieht so viele Zahlen aus Math.random wie ohne Flecken, sonst führe der
+// Verkehr einer Fahrt mit festem Keim anders (siehe PRUEFEN.md, „Zufall“).
+{
+  const { WALK_KINDS } = await import('../src/world/kit/people.js');
+  const names = ['bench', 'benchPark', 'flowerTub', 'flowerTubSquare', 'parkTree', 'parkTree2', 'spruce', 'dog', WALK_KINDS[0] + '_walk', WALK_KINDS[0] + '_sit', 'lampOld'];
+  const items = names.map((name, i) => ({ g: city.kitOf(name).geo(name), x: i * 4, y: 0.2, z: -i, ry: i * 0.7, s: 1 + i * 0.05 }));
+  // die Textur der Flecken ist die des Bodenschattens der Autos: Im Spiel legt sie der Tesla beim Laden an (und zieht
+  // dafür wie eh und je vier Zahlen), lange vor dem ersten Ort; hier vor dem Zählen
+  const { contactShadowTexture } = await import('../src/textures.js');
+  contactShadowTexture();
+  // ein frischer Kern (eigener Schlüssel), dessen Material der Flecken noch nicht steht: Der des Baukastens hat es seit
+  // den Orten oben schon, im Spiel entsteht es beim ersten Ort mitten in der Fahrt
+  const { cityCore } = await import('../src/world/kit/citycore.js');
+  const kern = cityCore({ ...W });
+  const random = Math.random;
+  let drawn = 0;
+  Math.random = () => (drawn++, random());
+  // einmal vor dem Zählen gewürfelt: Die Rüttel-Probe (tools/lib/ruettel.mjs) lässt jeden neu zugewiesenen Würfel beim
+  // ersten Wurf K Zahlen wegwerfen, die zählten sonst beim ersten Bau mit (dieser Würfel hat keine Saat)
+  Math.random();
+  drawn = 0;
+  const ohne = city.compose(items, { flecken: false });
+  const nOhne = drawn;
+  drawn = 0;
+  const mit = city.compose(items, { flecken: true });
+  const nMit = drawn;
+  drawn = 0;
+  const kernFleck = kern.fleck;
+  const nMat = drawn;
+  Math.random = random;
+  ok(nMat === 0 && kernFleck && kernFleck !== city.core.fleck && kernFleck.map === contactShadowTexture(), `Bodenflecken: das Material zieht beim Entstehen ${nMat} Zahlen aus Math.random`);
+  const fl = mit.children.find((c) => c.name === 'Bodenflecken');
+  const mitFleck = items.filter((it) => it.g.info.fleck);
+  ok(items.length === names.length && mitFleck.length === names.length - 2, `Bodenflecken: ${mitFleck.length} von ${items.length} Bausteinen mit Fleck (gewollt alle außer der Sitzenden und der Laterne)`);
+  ok(nMit === nOhne, `Bodenflecken: der Bau zieht ${nMit} statt ${nOhne} Zahlen aus Math.random`);
+  ok(fl && mit.children.length === ohne.children.length + 1 && fl.geometry.index.count === 6 * mitFleck.length && fl.material.depthWrite === false && fl.renderOrder === -1
+    && mit.userData.tris === ohne.userData.tris + 2 * mitFleck.length, 'Bodenflecken: ein Netz mehr, zwei Dreiecke je Fleck, durchsichtig ohne Tiefe, vor allem anderen Durchsichtigen');
+  // mit Normalen und derselben Textur wie der Bodenschatten der Autos: dasselbe Programm (ohne Normalen übersetzte
+  // three.js ein eigenes, Welt-Probe 133 statt 132 beim Laden)
+  ok(fl && fl.geometry.attributes.normal && fl.geometry.attributes.normal.count === fl.geometry.attributes.position.count && fl.material.map === contactShadowTexture(),
+    'Bodenflecken: ohne Normalen oder mit anderer Textur als der Bodenschatten der Autos (eigenes Shader-Programm)');
+  if (fl) {
+    // jeder Fleck 2 cm über dem Fuß seines Bausteins, so groß wie info.fleck und mit dem Baustein gedreht und skaliert:
+    // Seine vier Ecken (± Breite / 2, ± Tiefe / 2) als Baustein durch composeGeo gelegt landen genau dort
+    const { composeGeo } = await import('../src/world/kit/citycore.js');
+    const { BufferGeometry, Float32BufferAttribute } = await import('three');
+    const P = fl.geometry.attributes.position.array;
+    let bad = 0;
+    mitFleck.forEach((it, k) => {
+      const [w, d] = it.g.info.fleck;
+      const ecken = new BufferGeometry();
+      ecken.setAttribute('position', new Float32BufferAttribute([-w / 2, 0, -d / 2, w / 2, 0, -d / 2, w / 2, 0, d / 2, -w / 2, 0, d / 2], 3));
+      ecken.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+      ecken.setAttribute('color', new Float32BufferAttribute(new Array(12).fill(1), 3));
+      const soll = composeGeo([{ g: { tint: ecken, info: {} }, x: it.x, y: it.y, z: it.z, ry: it.ry, s: it.s }]).matte.attributes.position.array;
+      for (let j = 0; j < 4; j++) {
+        const o = (k * 4 + j) * 3;
+        if (!near(P[o], soll[j * 3], 1e-5) || !near(P[o + 2], soll[j * 3 + 2], 1e-5) || !near(P[o + 1], it.y + 0.02, 1e-6)) bad++;
+      }
+    });
+    ok(bad === 0, `Bodenflecken: ${bad} Ecken nicht 2 cm über dem Fuß ihres Bausteins oder nicht mit ihm gedreht und skaliert wie in composeGeo`);
+  }
+  // bei Regen kräftiger (setWater, wie der Bodenschatten der Autos), und der Prüfschalter blendet sie aus
+  const { FLECK, setFlecken } = await import('../src/world/kit/citycore.js');
+  const mat = city.core.fleck;
+  city.core.setWater(0, 1);
+  const regen = mat.opacity;
+  city.core.setWater(0, 0);
+  ok(near(regen, FLECK.regen, 1e-9) && near(mat.opacity, FLECK.klar, 1e-9) && FLECK.regen > FLECK.klar, `Bodenflecken: Deckung ${mat.opacity} trocken, ${regen} im Regen (gewollt ${FLECK.klar} und ${FLECK.regen})`);
+  setFlecken(false);
+  const aus = mat.visible;
+  setFlecken(true);
+  ok(!aus && mat.visible, 'Bodenflecken: Prüfschalter blendet sie nicht aus und wieder ein');
+  city.release(ohne);
+  city.release(mit);
+  console.log(`Bodenflecken: ${mitFleck.length} Flecken in einem Netz, der Bau zieht ${nMit} Zahlen aus Math.random (ohne Flecken ${nOhne})`);
+}
+
+// Schattierung des Stadtbaukastens (Stylized 3D, Paket B3, curve.js WEICH): Jede Ecke des matten Materials trägt cwForm,
+// ihre Höhe über dem Fuß in Bandbreiten des Kontakt-AO und ihre Weichheit. Die Bandbreite ist ein Zehntel des breiten
+// Verlaufs (fade) des Bausteins; ohne Band bleiben Bausteine ohne Bodenschatten (low = 1, etwa das Pflaster), Schilder
+// und Ungeschattetes (flat). Organisch (weich) sind Figuren, Tiere und Laub, nicht Bänke, Häuser, Laternen, Stämme.
+{
+  const { weichheit } = await import('../src/curve.js');
+  const { Bau } = await import('../src/world/kit/citycore.js');
+  const lies = (g) => {
+    const out = [];
+    for (const part of [g.tint, g.fixed, g.roof]) {
+      if (!part) continue;
+      const p = part.attributes.position;
+      const f = part.attributes.cwForm;
+      for (let i = 0; i < p.count; i++) {
+        const v = f ? f.getX(i) : NaN;
+        // (Weichheit in Hundertsteln aus den Tausendern, wie der Shader; die Höhe ist der Rest)
+        out.push({ x: p.getX(i), y: p.getY(i), h: v - 1000 * Math.floor((v + 500) / 1000), w: weichheit(v) });
+      }
+    }
+    return out;
+  };
+  const ecken = (name) => lies(city.kitOf(name).geo(name));
+  // Bandbreite je Baustein (fade / 10): Häuser 2,4 m, Straßenmöbel 1,2 m, Figuren 0,9 m breiter Verlauf
+  for (const [name, band] of [['bench', 0.12], ['flowerTub', 0.12], ['lampOld', 0.12], ['treeLinde', 0.12], ['townHouse1', 0.24], ['mann_stand', 0.09]]) {
+    const e = ecken(name);
+    const falsch = e.filter((v) => !(Math.abs(v.h - Math.min(v.y / band, 499)) < 0.01)).length;
+    const fuss = e.filter((v) => Math.abs(v.y) < 1e-3 && Math.abs(v.h) < 0.01).length;
+    ok(e.length > 0 && falsch === 0 && fuss > 0, `Kontakt-AO ${name}: ${falsch} von ${e.length} Ecken nicht auf Höhe / ${band} m, ${fuss} am Fuß`);
+  }
+  for (const name of ['pavement', 'plaza', 'signPosts']) {
+    const e = ecken(name);
+    ok(e.length > 0 && e.every((v) => v.h === 2 && v.w === 0), `Kontakt-AO ${name}: ${e.filter((v) => v.h !== 2).length} von ${e.length} Ecken mit Band (gewollt keins: ohne Bodenschatten oder Schild)`);
+  }
+  // organisch: Figuren und Tiere ganz, Bäume in der Krone (oben weich, der Stamm am Fuß hart), Möbel und Häuser nie
+  for (const name of ['mann_stand', 'frau_walk', 'dog', 'pigeon']) {
+    const e = ecken(name);
+    ok(e.length > 0 && e.every((v) => v.w === 1), `organisch ${name}: ${e.filter((v) => v.w !== 1).length} von ${e.length} Ecken nicht weich`);
+  }
+  for (const name of ['bench', 'flowerTub', 'lampOld', 'townHouse1']) {
+    const e = ecken(name);
+    ok(e.length > 0 && e.every((v) => v.w === 0), `organisch ${name}: ${e.filter((v) => v.w !== 0).length} von ${e.length} Ecken weich (gewollt hart)`);
+  }
+  for (const name of ['treeLinde', 'parkTree', 'spruce']) {
+    const e = ecken(name);
+    const lo = e.reduce((a, v) => (v.y < a.y ? v : a));
+    const hi = e.reduce((a, v) => (v.y > a.y ? v : a));
+    ok(lo.w === 0 && hi.w === 1, `organisch ${name}: Krone oben ${hi.w ? 'weich' : 'hart'}, Stamm am Fuß ${lo.w ? 'weich' : 'hart'} (gewollt weich und hart)`);
+  }
+  // Bau.organisch gilt nur für das, was darin gebaut wird; Ungeschattetes (flat) bekommt kein Band
+  const b = new Bau({ fade: 1.2, low: 0.82 });
+  b.organisch(() => b.F.box(0, 0, 0, 1, 1, 1, 0xffffff));
+  b.F.box(2, 0, 0, 1, 1, 1, 0xffffff);
+  b.F.box(4, 0, 0, 1, 1, 1, 0xffffff, { flat: true });
+  const e = lies(b.done({}));
+  const teil = (k) => e.filter((v) => Math.round(v.x / 2) === k);
+  ok(teil(0).every((v) => v.w === 1 && Math.abs(v.h - v.y / 0.12) < 0.01) && teil(1).every((v) => v.w === 0 && Math.abs(v.h - v.y / 0.12) < 0.01)
+    && teil(2).every((v) => v.w === 0 && v.h === 2) && teil(0).length && teil(1).length && teil(2).length,
+  'Bau.organisch: nur das darin Gebaute weich, danach wieder hart; Band bei beiden, beim Ungeschatteten (flat) keins');
+}
 ok(xxl.posts === xxl.towns && xxl.posts > 400, `Ladesäulen: ${xxl.posts} in ${xxl.towns} Orten`);
 
 // Der Ladepark in Erlensee (xxl/charge.js), am Start und auf der Durchfahrt: er steht, wo der Weg des Wagens ihn
@@ -816,6 +955,12 @@ for (const [key, size] of [['Gründau', 'dorf'], ['Gifhorn', 'klein'], ['Fulda',
   const signs = group.children.filter((c) => c.name === 'townSign' || c.name === 'townExit');
   ok(signs.length === 2 && signs.every((c) => c.userData.info.text === plan.layout.name && plan.layout.name === L.signName(name)), `${where}: Ortsschild zeigt ${signs.map((c) => c.userData.info.text)} statt ${plan.layout.name}`);
   ok(group.fountains.length === plan.layout.fountains.length && group.fountains.every((f, i) => near(f.x, plan.layout.fountains[i].x) && near(f.z, plan.layout.fountains[i].z)), `${where}: Brunnenliste weicht vom Lageplan ab`);
+  // Bodenflecken (Paket B3): Nur die nahe Fassung eines Ortsstücks zeichnet sie (ein Netz mehr), die ferne nie
+  const stuecke = group.children.filter((c) => c.name.startsWith('Ortsstück'));
+  const mitFl = (o) => o.children.some((c) => c.name === 'Bodenflecken');
+  const nahFl = stuecke.filter((lod) => lod.levels[0].distance === 0 && mitFl(lod.levels[0].object)).length;
+  const fernFl = stuecke.filter((lod) => lod.levels.slice(1).some((lv) => mitFl(lv.object))).length;
+  ok(nahFl > 0 && fernFl === 0 && stuecke.every((lod) => lod.levels.length === 2), `${where}: Bodenflecken in ${nahFl} nahen und ${fernFl} fernen Fassungen der ${stuecke.length} Ortsstücke (gewollt nur nah)`);
   meshChecks.push(`${key} (${size}): Straße 0 … ${-len} m, ${plan.layout.squares.length} Plätze, ${plan.layout.buildings.length} Häuser`);
 }
 

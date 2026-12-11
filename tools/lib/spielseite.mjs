@@ -23,7 +23,11 @@ export const DOCS = join(HIER, '..', '..', 'docs');
 /** Vor dem ersten Script der Seite: fester Zufall und eine Uhr, die sich anhalten lässt (window.__UHR.halt()). */
 function vorab(keim) {
   let a = keim >>> 0;
+  // gezählt (welt-probe: zufall.json, der Bilderbogen vergleicht die Zahl mit main); was in ohneWurf (src/util.js)
+  // entsteht, zieht aus einer eigenen Folge und zählt nicht
+  window.__ZUFALL = 0;
   Math.random = () => {
+    window.__ZUFALL++;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;

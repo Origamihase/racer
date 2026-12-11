@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { stil, abgeleitet } from './stil.js';
+import { formWert } from '../../curve.js';
+import { ohneWurf } from '../../util.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -33,8 +35,11 @@ export function blend(a, b, t) {
  * Vertex-Farben setzen. col: Hex oder [unten, oben] (Verlauf über die Höhe y0 … y1, Vorgabe: Ausdehnung des
  * Teils). ao: so viel dunkler am Fuß (läuft nach oben weich aus), under: so viel dunkler an Unterseiten. Die Farben
  * laufen durch den Stilfilter (stil.js); Werte der Palette und reines Weiß bleiben, wie sie sind.
+ * weich: organische Form (Laub, Röcke; curve.js WEICH) – das Teil bekommt cwForm mit diesem Kennzeichen (die Höhe
+ * über dem Fuß trägt erst ein, wer die fertige Pflanze kennt: wind.js windGeo). fuse und formen geben Teilen ohne
+ * cwForm eines ohne Kennzeichen, sobald eines der anderen eines hat.
  */
-export function paint(geo, col = 0xffffff, { ao = 0.14, under = 0, y0, y1 } = {}) {
+export function paint(geo, col = 0xffffff, { ao = 0.14, under = 0, y0, y1, weich } = {}) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   if (g.attributes.uv) g.deleteAttribute('uv');
   const pos = g.attributes.position;
@@ -60,10 +65,26 @@ export function paint(geo, col = 0xffffff, { ao = 0.14, under = 0, y0, y1 } = {}
     arr[i * 3 + 2] = (_a.b + (_b.b - _a.b) * t) * k;
   }
   g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  if (weich !== undefined) g.setAttribute('cwForm', new THREE.BufferAttribute(new Float32Array(pos.count).fill(formWert(null, weich)), 1));
   return g;
 }
 
-/** Teil skalieren (s), drehen (rot, Euler XYZ) und verschieben (at), dann einfärben (col, ao, under, y0, y1). */
+/**
+ * Fehlt einem Teil cwForm, das ein anderes hat (siehe paint, weich), bekommt es eines ohne Kennzeichen (an einer
+ * Kopie: das Teil kann auch anderswo stecken; ohneWurf: die Kopie zieht für ihre Kennung nicht aus der Zufallsfolge
+ * des Spiels, der Bau zieht so viele Zahlen wie zuvor).
+ */
+function einheitlich(list) {
+  if (!list.some((g) => g.attributes.cwForm)) return list;
+  return list.map((g) => {
+    if (g.attributes.cwForm) return g;
+    const h = ohneWurf(() => g.clone());
+    h.setAttribute('cwForm', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(formWert(null, false)), 1));
+    return h;
+  });
+}
+
+/** Teil skalieren (s), drehen (rot, Euler XYZ) und verschieben (at), dann einfärben (col, ao, under, y0, y1, weich). */
 function finish(g, { at, rot, s, col, ...shade } = {}) {
   if (at || rot || s) {
     _e.set(rot ? rot[0] : 0, rot ? rot[1] : 0, rot ? rot[2] : 0);
@@ -461,7 +482,7 @@ export function move(parts, { at, rot, s } = {}) {
  * Achse eines Drehkörpers) fallen dabei weg.
  */
 export function fuse(...parts) {
-  const list = parts.flat(Infinity).filter(Boolean);
+  const list = einheitlich(parts.flat(Infinity).filter(Boolean));
   if (!list.length) return null;
   const g = mergeVertices(mergeGeometries(list), 1e-4);
   const idx = g.index.array;
@@ -487,7 +508,8 @@ export function fuse(...parts) {
  */
 export function formen(...geos) {
   const list = [...new Set(geos.filter(Boolean))];
-  const g = list.length > 1 ? mergeGeometries(list) : list[0];
+  const gleich = einheitlich(list);
+  const g = list.length > 1 ? mergeGeometries(gleich) : list[0];
   const spans = new Map();
   let at = 0;
   for (const f of list) {

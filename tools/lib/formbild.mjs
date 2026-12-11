@@ -4,8 +4,10 @@
 // desselben Dings vergleichen (nah gegen mittel gegen fern, src/world/kit/nature.js): Was sich beim Wechsel der Form
 // im Bild ändern würde, steht dann als Zahl da.
 // Gezeichnet wird parallel (ab 100 m Entfernung macht die Perspektive an einem Baum nichts mehr aus), Rückseiten
-// fallen weg wie im Spiel.
+// fallen weg wie im Spiel. Trägt die Geometrie cwForm (Paket B3, src/curve.js WEICH), schattiert der Zeichner wie die
+// weichen Materialien des Spiels: weicher Übergang und Kantenlicht, wo eine Ecke organisch ist, Kontakt-AO am Fuß.
 import { LIGHT } from '../../src/world/light.js';
+import { WEICH, weichheit } from '../../src/curve.js';
 
 const SUN = [0.52, 0.6, 0.6]; // Richtung zur Sonne im Kartenrahmen (src/world/sky.js sunDirMap): 37° über dem Horizont
 const SUN_UP = SUN[1] / Math.hypot(...SUN);
@@ -46,6 +48,7 @@ export function formbilder(geo, span, { blick = 0, hoch = 0, sonne = 135, box, p
   const C = geo.attributes.color;
   const C2 = geo.attributes.color2 || null;
   const E = geo.attributes.leuchten || null;
+  const CF = geo.attributes.cwForm || null;
   const I = geo.index.array;
   const [x0, y0, x1, y1] = box;
   const vx = 0.5 + (versatz ? versatz[0] : 0);
@@ -85,6 +88,10 @@ export function formbilder(geo, span, { blick = 0, hoch = 0, sonne = 135, box, p
   const eC = new Float64Array(9);
   const eC2 = new Float64Array(9);
   const eE = new Float64Array(9);
+  // je Ecke: Weichheit (0 … 1), Höhe über dem Fuß in Bandbreiten, wie senkrecht die Fläche steht (wie im Shader: je
+  // Ecke gerechnet, über das Dreieck gemittelt)
+  const eF = new Float64Array(9);
+  const klemm = (v) => Math.min(1, Math.max(0, v));
   for (let t = span.start; t < span.start + span.count; t += 3) {
     const ia = I[t];
     const ib = I[t + 1];
@@ -141,6 +148,12 @@ export function formbilder(geo, span, { blick = 0, hoch = 0, sonne = 135, box, p
                   if (C2) eC2[ecke * 3 + k] = C2.getComponent(i, k);
                   if (E) eE[ecke * 3 + k] = E.getComponent(i, k);
                 }
+                if (CF) {
+                  const org = weichheit(CF.getX(i));
+                  eF[ecke * 3] = org;
+                  eF[ecke * 3 + 1] = CF.getX(i) - 100000 * org;
+                  eF[ecke * 3 + 2] = 1 - Math.max(N.getY(i), 0);
+                }
               });
             }
             let nx = wa * eN[0] + wb * eN[3] + wc * eN[6];
@@ -150,14 +163,28 @@ export function formbilder(geo, span, { blick = 0, hoch = 0, sonne = 135, box, p
             nx /= len;
             ny /= len;
             nz /= len;
-            const lit = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]) * F.sun;
+            const cos = nx * L[0] + ny * L[1] + nz * L[2];
+            let lit = Math.max(0, cos) * F.sun;
+            let rand = 0;
+            let fuss = 1;
+            if (CF) {
+              // wie RE_Direct_Weich und WEICH_FUSS in src/curve.js (der Blick kommt von −V)
+              const org = wa * eF[0] + wb * eF[3] + wc * eF[6];
+              const cw = WEICH.wrap * org;
+              lit = klemm((cos + cw) / (1 + cw)) * F.sun;
+              const cv = (1 - klemm(-(nx * V[0] + ny * V[1] + nz * V[2]))) ** 2;
+              rand = WEICH.rim * org * cv * cv * klemm(cos * 2 + 0.3) * F.sun;
+              const hf = klemm(wa * eF[1] + wb * eF[4] + wc * eF[7]);
+              const cf = 1 - hf * hf * (3 - 2 * hf);
+              fuss = 1 - WEICH.fuss * cf * cf * (wa * eF[2] + wb * eF[5] + wc * eF[8]);
+            }
             const up = 0.5 * ny + 0.5;
             for (let k = 0; k < 3; k++) {
-              const col = wa * eC[k] + wb * eC[3 + k] + wc * eC[6 + k];
+              const col = (wa * eC[k] + wb * eC[3 + k] + wc * eC[6 + k]) * fuss;
               const selbst = E ? wa * eE[k] + wb * eE[3 + k] + wc * eE[6 + k] : 0;
-              const licht = lit * F.sunColor[k] + F.hemi * (F.ground[k] + (F.sky[k] - F.ground[k]) * up);
+              const licht = (lit + rand * WEICH.farbe[k]) * F.sunColor[k] + F.hemi * (F.ground[k] + (F.sky[k] - F.ground[k]) * up);
               farbe[k] = (col * licht) / Math.PI + selbst;
-              if (C2) farbe2[k] = ((wa * eC2[k] + wb * eC2[3 + k] + wc * eC2[6 + k]) * licht) / Math.PI + selbst;
+              if (C2) farbe2[k] = ((wa * eC2[k] + wb * eC2[3 + k] + wc * eC2[6 + k]) * fuss * licht) / Math.PI + selbst;
             }
           }
           const rgb = rgbB[q];

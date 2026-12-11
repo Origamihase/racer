@@ -8,10 +8,11 @@
 // hell und gleich farbig sein wie die Nahform, aus jeder Richtung und bei jedem Stand der Sonne zum Blick.
 // Verglichen wird die Pflanze in der Größe ihrer Geometrie. In der Welt stehen die meisten größer (bis zum 2,1-Fachen);
 // ihre Reihe wechselt um diesen Maßstab später, im Bild ist beim Wechsel also keine größer als hier.
-//   1. Bau: Dreieckszahlen, Bereiche im Index, die Nahform Bit für Bit die bisherige (Prüfsumme), Wind.
+//   1. Bau: Dreieckszahlen, Bereiche im Index, die Nahform Bit für Bit die bisherige (Prüfsumme), Wind, Schattierung
+//      (Paket B3: cwForm, organisch und Kontakt-AO am Fuß, src/curve.js WEICH).
 //   2. Gleichwertigkeit: jede gröbere Form gegen die Nahform gezeichnet (tools/lib/formbild.mjs: Umriss und Licht wie
-//      bei schönem Wetter), aus 12 Richtungen, mit 6 Sonnenständen und 2 Blickhöhen; dazu die Gegenprobe, dass der
-//      Vergleich einen anderen Baum auch erkennt.
+//      bei schönem Wetter, seit B3 mit der weichen Schattierung), aus 12 Richtungen, mit 6 Sonnenständen und 2
+//      Blickhöhen; dazu die Gegenprobe, dass der Vergleich einen anderen Baum auch erkennt.
 //   3. Maße: Höhe, Breite, Fuß.
 //   4. Wo die Formen ankommen: die Netze des Bewuchses (xxl/forest.js) und des Autobahnrands (scenery.js).
 //   5. Die Werkzeuge: formen() (doppelt genannte Geometrie, fehlende Form, ohne Index) und ohneWurf() (zusätzliche
@@ -36,8 +37,13 @@ let drawn = 0;
 Math.random = () => (drawn++, random());
 const { dropInGeo } = await import('../src/world/kit/nature.js');
 const { formen } = await import('../src/world/kit/shapes.js');
-const { windGeo, WIND } = await import('../src/world/wind.js');
+const { windGeo, WIND, PFLANZE_FUSS } = await import('../src/world/wind.js');
+const { formWert, istWeich, weichheit } = await import('../src/curve.js');
 const { ohneWurf } = await import('../src/util.js');
+// einmal vor dem Zählen gewürfelt: Die Rüttel-Probe (tools/lib/ruettel.mjs) lässt jeden neu zugewiesenen Würfel beim
+// ersten Wurf K Zahlen wegwerfen. Bis Paket B3 zogen schon die Importe oben; seit lib/formbild.mjs curve.js lädt, bevor
+// dieser Würfel liegt, zieht dort keiner mehr, und die K Zahlen fielen in den Bau des ersten Baums
+Math.random();
 const draws = {};
 const GEO = {};
 for (const name of ['decid', 'conifer', 'bush']) {
@@ -53,7 +59,8 @@ const FORM = ['nah', 'mittel', 'fern'];
 // hier etwas ändert, ändert die Last (tools/welt-probe.mjs) und das Bild an den Schwellen
 const DREIECKE = { decid: [302, 151, 42], conifer: [96, 64, 24], bush: [148, 86, 15] };
 // Prüfsumme der Nahform nach windGeo: ihr Index und alle Attribute ihrer Ecken (Lage, Normale, Farbe, Wind). Stand
-// main vor Paket B1 (31f48c0), dort mit demselben Verfahren gerechnet
+// main vor Paket B1 (31f48c0), dort mit demselben Verfahren gerechnet. cwForm (seit Paket B3) zählt nicht mit: Es
+// kam dazu, ohne an den anderen etwas zu ändern, und hat unten eine eigene Prüfung.
 const NAHFORM = { decid: '570bb44e6e9be828', conifer: '8a82ff3a11288eea', bush: '8c2f2e60e95d24ac' };
 // Zahlen aus Math.random beim Bau, wie vor Paket B1
 const WUERFE = { decid: 52, conifer: 40, bush: 60 };
@@ -104,7 +111,7 @@ for (const name of Object.keys(GEO)) {
   for (let i = 0; i < near.count; i++) nv = Math.max(nv, g.index.getX(i) + 1);
   const h = createHash('sha1');
   h.update(Buffer.from(new Uint32Array(Array.from({ length: near.count }, (_, i) => g.index.getX(i))).buffer));
-  const keys = Object.keys(g.attributes).sort();
+  const keys = Object.keys(g.attributes).filter((k) => k !== 'cwForm').sort();
   for (const k of keys) {
     const a = g.attributes[k];
     h.update(k);
@@ -127,6 +134,37 @@ for (const name of Object.keys(GEO)) {
   let curve = true;
   for (let v = 0; v < p.count; v++) curve &&= Math.abs(g.attributes.cwWind.getX(v) - Math.min(Math.max(p.getY(v), 0) / top, 1) ** 2 * k) < 1e-6;
   check(curve && M.every((m) => Math.abs(m[3] - k) < 1e-6), `… Wind: Gewicht jeder Ecke = (Höhe / ${f2(top)} m)² × ${f2(k)}, für alle drei Formen dieselbe Kurve; größtes Gewicht ${M.map((m) => f3(m[3])).join(' / ')} (die gröberen Formen schwanken nicht stärker als die Nahform)`);
+  // Schattierung (Paket B3): Jede Ecke trägt ihre Höhe über dem Fuß in Bandbreiten des Kontakt-AO (PFLANZE_FUSS) und
+  // ihre Weichheit. Organisch sind Laub und Blüten, nicht der Stamm: Die höchste Ecke jeder Form ist weich, die
+  // tiefste eines Baums (Stamm, 0,3 m im Boden) hart, ein Busch ist ganz weich. Alles Weiche einer Form ist gleich
+  // weich, die Nahform ganz (die gröberen so viel weniger, wie die Gleichwertigkeit unten verlangt)
+  const cf = g.attributes.cwForm;
+  let hoehe = !!cf;
+  const org = F.map(() => [0, 0]);
+  const grad = F.map(() => new Set());
+  const rand = F.map(() => [null, null]);
+  F.forEach((f, n) => {
+    const seen = new Set();
+    for (let i = f.start; cf && i < f.start + f.count; i++) {
+      const v = g.index.getX(i);
+      if (seen.has(v)) continue;
+      seen.add(v);
+      const w = weichheit(cf.getX(v));
+      // (cwForm ist eine Zahl um 10⁵ in 32 Bit: auf knapp 0,01 genau, an einem Fuß von 0,25 m gut 2 mm)
+      hoehe &&= Math.abs(cf.getX(v) - formWert(p.getY(v) / PFLANZE_FUSS, w)) < 1e-2;
+      if (w > 0) {
+        org[n][0]++;
+        grad[n].add(w);
+      }
+      org[n][1]++;
+      if (rand[n][0] === null || p.getY(v) > p.getY(rand[n][0])) rand[n][0] = v;
+      if (rand[n][1] === null || p.getY(v) < p.getY(rand[n][1])) rand[n][1] = v;
+    }
+  });
+  const oben = rand.every(([v]) => istWeich(cf.getX(v)));
+  const unten = rand.every(([, v]) => istWeich(cf.getX(v)) === !tree);
+  const gleich = grad.every((s) => s.size === 1) && grad[0].has(1);
+  check(hoehe && oben && unten && gleich && (tree ? org.every(([a, b]) => a > 0 && a < b) : org.every(([a, b]) => a === b)), `… Schattierung: cwForm jeder Ecke = Höhe / ${PFLANZE_FUSS} m (Kontakt-AO am Fuß); weich ${org.map(([a, b]) => `${a} von ${b}`).join(' / ')} Ecken (${tree ? 'Krone ja, Stamm nein' : 'ganz'}), Weichheit ${grad.map((s) => [...s].map(f2).join('+')).join(' / ')}`);
 }
 
 // --- Gleichwertigkeit ----------------------------------------------------------------------------------------------
