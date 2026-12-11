@@ -331,7 +331,7 @@ function sharedGeo() {
   // Bäume, Büsche und Farn wiegen sich im Wind (wind.js), Häuser, Tiere, Hochsitze und Bänke nicht
   const plant = windMaterials();
   shared = {
-    geo: [windGeo(coniferGeo()), windGeo(decidGeo()), windGeo(bushGeo()), windGeo(fernGeo()), wallGeo(), townRoofGeo(), deerGeo(), hideGeo(), benchGeo(), ...HOUSES.map(windowsGeo), gableGeo()],
+    geo: [windGeo(coniferGeo()), windGeo(decidGeo()), windGeo(bushGeo()), windGeo(fernGeo(), { weich: true }), wallGeo(), townRoofGeo(), deerGeo(), hideGeo(), benchGeo(), ...HOUSES.map(windowsGeo), gableGeo()],
     mat: TYPES.map((t) => (t === 'house' || t === 'gable' ? walls : t === 'roof' ? W.lambert({ vertexColors: true }) : PLANTS.has(t) ? plant.mat : mat)),
     depth: TYPES.map((t) => (PLANTS.has(t) ? plant.depth : undefined)),
     shadow: TYPES.map((t) => t !== 'fern' && !t.startsWith('win')),

@@ -73,14 +73,6 @@ const TAN29 = Math.tan((29 * Math.PI) / 180);
 /** Faktor der Schwelle für diese Kamera: 1 bis zum Blickwinkel der Fahrt (58°), darunter (Zoom) entsprechend mehr. */
 export const fernZoom = (camera) => Math.max(1, camera.projectionMatrix.elements[5] * TAN29);
 
-// Prüfschalter (?debug: __MA.fernverkehr; nur bis die Laptop-Messung alt gegen neu gemacht ist, fällt mit dem nächsten
-// Paket wieder weg): true nach Abstand, false zeichnet jedes Fahrzeug in der Nahform wie vor Paket B2, 'immer' jedes
-// in der Fernform (Vergleichsbilder aus der Nähe)
-let fernModus = true;
-export function setFernVerkehr(modus) {
-  fernModus = modus === 'immer' ? modus : modus !== false;
-}
-
 // Aufgesetzte Teile der Nahform (Lippen, Leuchten, Grill, Kennzeichen, Folie der Polizei) liegen wenige Millimeter bis
 // Zentimeter über dem Lack. Ab rund 130 m löst die Tiefe des Bilds das nicht mehr auf (bei 200 m noch rund 1 cm): Dann
 // gewann der Lack, eine dunkle Stoßstange wurde hell, und mit dem Abstand flimmerte es. Seit Paket B2 fiele das am
@@ -849,12 +841,6 @@ export class Vehicle {
    */
   formNach(d, zoom = 1) {
     if (!this.fern) return;
-    if (fernModus !== true) {
-      // Prüfschalter: überall die Nahform oder überall die Fernform; danach wieder nach der Seite der Schwelle
-      this.formNeu = true;
-      this.setFern(fernModus === 'immer');
-      return;
-    }
     const ab = FERN.ab * zoom;
     if (this.formNeu) {
       this.formNeu = false;

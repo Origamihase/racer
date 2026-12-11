@@ -5,7 +5,8 @@
 //
 //   npm run welt                          (braucht docs/game.js: npm run build)
 //   npm run welt -- --bilder ORDNER       legt zusätzlich von jedem Halt ein Bild ab (vier Ansichten nebeneinander),
-//                                         dazu vom Regenhalt am Ende (regen-1.png)
+//                                         dazu vom Regenhalt am Ende (regen-1.png), und zufall.json: wie viele
+//                                         Zahlen das Spiel bis zu jedem Halt aus seiner Zufallsfolge gezogen hat
 //   npm run welt -- --docs ORDNER         ein anderer gebauter Stand (z. B. main, für tools/bilderbogen.mjs)
 //   npm run welt -- --nur-bilder          nur fahren und Bilder ablegen, nichts prüfen
 //   npm run welt -- --halte 8             nur die ersten 8 Halte (zum Ausprobieren)
@@ -308,6 +309,9 @@ const t0 = Date.now();
 if (BILDER) mkdirSync(BILDER, { recursive: true });
 const s = await oeffne({ keim: 3, docs: DOCS });
 console.log(`Spiel geladen und gestartet (${sek(t0)})`);
+// Zahlen aus der Zufallsfolge des Spiels, gezählt beim Laden und nach jedem Halt (zufall.json neben den Bildern): Der
+// Bilderbogen sagt, ob sie auf main ebenso läuft (tools/PRUEFEN.md, „Zufall“)
+const zufall = { laden: await s.ev(() => window.__ZUFALL), halte: {} };
 const start = await s.ev(() => ({ programme: __MA.renderer.info.programs.map((p) => p.cacheKey) }));
 const bekannt = new Set(start.programme);
 const last = { cockpit: { dreiecke: 0, aufrufe: 0 }, aussen: { dreiecke: 0, aufrufe: 0 } };
@@ -357,7 +361,9 @@ try {
     const wo = `Halt ${h.nr} (${h.art}${h.name ? ' ' + h.name : ''}, auf dem Weg nach ${h.ziel})`;
     const reihe = await ansichten(wo, true);
     // der Name ohne laufende Nummer der Fahrt: Kommt ein Halt dazu oder fällt einer weg, bleiben die übrigen vergleichbar
-    if (BILDER) writeFileSync(join(BILDER, `${h.art}-${h.zahl}${h.name ? '-' + h.name.replace(/[^\wäöüÄÖÜß]+/g, '-').replace(/-$/, '') : ''}.png`), alsPng(nebeneinander(reihe)));
+    const datei = `${h.art}-${h.zahl}${h.name ? '-' + h.name.replace(/[^\wäöüÄÖÜß]+/g, '-').replace(/-$/, '') : ''}`;
+    if (BILDER) writeFileSync(join(BILDER, `${datei}.png`), alsPng(nebeneinander(reihe)));
+    zufall.halte[datei] = await s.ev(() => window.__ZUFALL);
     if (!NUR_BILDER) {
       const st = (await s.ev(stuetzFehler, [STUETZ.hinten, STUETZ.vorn, null])).filter((x) => x.fehler > STUETZ.fehler && x.winkel > STUETZ.winkel && x.weit <= STUETZ.vorn * 1.5 && !STUETZ_AUSSER.some(([re]) => re.test(x.name)));
       ok(!st.length, `${wo}: gerade in der Kurve –\n${st.slice(0, 6).map((x) => `    ${x.name}: Kante von ${x.lang} m weicht ${x.fehler} m ab, ${x.weit} m vor der Kamera (${x.stoff}, ${x.dreiecke} Dreiecke)`).join('\n')}`);
@@ -400,6 +406,7 @@ if (!NUR_BILDER) {
     await s.schritt(3);
     const reihe = await ansichten('Regenhalt', false);
     if (BILDER) writeFileSync(join(BILDER, 'regen-1.png'), alsPng(nebeneinander(reihe)));
+    zufall.halte['regen-1'] = await s.ev(() => window.__ZUFALL);
     console.log(`✓ Regenhalt am Ende der Rundfahrt (${sek(tr)})`);
   } catch (e) {
     // mit dem Stand von main (nur Bilder für den Bilderbogen) bloß ein Hinweis: Dann fehlt dort dieses eine Bild
@@ -407,6 +414,7 @@ if (!NUR_BILDER) {
     else ok(false, `Regenhalt: ${e.message}`);
   }
 }
+if (BILDER) writeFileSync(join(BILDER, 'zufall.json'), JSON.stringify(zufall, null, 1) + '\n');
 
 // --- 7. Verkehr in der Ferne: eine gebaute Lage ---------------------------------------------------------------------
 // An den Halten der Rundfahrt steht der Verkehr weit voraus (nach jedem Sprung setzt ihn das Spiel neu): Ein nahes

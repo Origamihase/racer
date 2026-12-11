@@ -71,7 +71,8 @@ function figure(b, p) {
   const pants = p.pants ?? PANTS[0];
   const hipY = 0.56 * s - (pose.dip ?? 0) * s;
   const P = {};
-  b.at(0, 0, 0, 0, () => {
+  // die ganze Figur ist eine organische Form (curve.js WEICH): weicher Lichtübergang, Kantenlicht
+  b.organisch(() => b.at(0, 0, 0, 0, () => {
     // Beine und Schuhe
     const hips = [[0.1 * s, hipY, 0], [-0.1 * s, hipY, 0]];
     const legR = 0.085 * s;
@@ -158,7 +159,7 @@ function figure(b, p) {
     P.neckY = neckY;
     P.s = s;
     if (p.extra) p.extra(b, P);
-  });
+  }));
   const top = P.head[1] + P.hr + (p.hatH ?? 0.06) * s;
   return { w: 0.62 * s, d: (pose.sit ? 0.75 : 0.5) * s, h: Math.max(top, P.hands[0][1] + 0.1, P.hands[1][1] + 0.1), P };
 }
@@ -246,8 +247,8 @@ const strawHat = (b, c, r, s) => {
 /** Hund an der Leine (Plüsch, sitzt bei p, schaut nach +z). */
 function dog(b, col = 0xc9a477, trot = null) {
   const { F, G } = b;
-  // sitzend schaut er ein wenig zur Seite, trabend geradeaus
-  b.at(0, 0, 0, trot === null ? 0.4 : 0, () => {
+  // sitzend schaut er ein wenig zur Seite, trabend geradeaus; Plüsch wie die Figuren (organisch, curve.js WEICH)
+  b.organisch(() => b.at(0, 0, 0, trot === null ? 0.4 : 0, () => {
     F.ball(0, 0.26, 0, 0.17, col, { ws: 9, hs: 5, sz: 1.35, sy: 0.85 });
     F.ball(0, 0.42, 0.2, 0.13, col, { ws: 9, hs: 5 });
     F.ball(0, 0.38, 0.32, 0.06, mix(col, 0xffffff, 0.35), { ws: 6, hs: 3, sz: 1.2 });
@@ -263,7 +264,7 @@ function dog(b, col = 0xc9a477, trot = null) {
     }
     b.xf([0, 0.32, -0.2], [-0.8, 0, 0], 1, () => F.cyl(0, 0, 0, 0.035, 0.02, 0.2, col, { seg: 5 }));
     F.lathe(0, 0.3, 0.17, [[0.1, 0], [0.1, 0.04]], PAL.red, { seg: 8, top: false });
-  });
+  }));
 }
 
 // Wo der Hund neben seinem Menschen sitzt und wo das Fahrrad lehnt (Ursprung der Figur)
@@ -426,7 +427,9 @@ function makePerson(b, kind, poseName, o = {}) {
   const balloonPose = K.p.balloon && (pose === 'stand' || pose === 'walk');
   // Schilder ragen über den Kopf: die Höhe zählt bis zur Oberkante des Schilds (Sichtprüfung, Schattenhülle)
   const h = sign ? Math.max(info.h, 2.2) : info.h;
-  return { w: info.w, d: info.d, h, pose: poseName, person: kind, sit: pose === 'sit', with: K.p.dog ? 'dog' : K.p.bike ? 'bikeLean' : K.p.guitar ? 'guitarCase' : balloonPose ? 'balloon_' + pose : undefined };
+  // weicher Bodenfleck unter den Füßen (citycore.js compose, B3); wer sitzt, sitzt auf etwas mit eigenem
+  const fleck = pose === 'sit' ? undefined : [0.8 * (K.p.s ?? 1), 0.7 * (K.p.s ?? 1)];
+  return { w: info.w, d: info.d, h, pose: poseName, person: kind, sit: pose === 'sit', with: K.p.dog ? 'dog' : K.p.bike ? 'bikeLean' : K.p.guitar ? 'guitarCase' : balloonPose ? 'balloon_' + pose : undefined, fleck };
 }
 
 const defs = {};
@@ -446,14 +449,17 @@ defs.walte = {
   kind: 'walte', tints: [0x2f8f5b], far: true, fade: 0.9, low: 0.84,
   make: (b) => {
     const info = figure(b, { skin: SKIN[1], hair: { style: 'short', col: HAIR[1] }, pants: PANTS[1], hat: beanie(0xf2c230), hatH: 0.12, pose: 'film', extra: phone });
-    return { w: info.w, d: info.d, h: info.h, pose: 'film', person: 'walte' };
+    return { w: info.w, d: info.d, h: info.h, pose: 'film', person: 'walte', fleck: [0.8, 0.7] };
   },
 };
 
 // Begleiter als eigene kleine Bausteine; ihr Platz neben der Figur steht in info.at (in Figur-Koordinaten)
-defs.dog = { kind: 'animal', tints: [0xc9a477, 0x8a5a3c, 0xf2f0ea, 0x3a3f47], far: true, fade: 0.5, low: 0.86, make: (b) => (dog(b, 0xffffff), { w: 0.4, d: 0.7, h: 0.6, at: DOG_AT }) };
+defs.dog = { kind: 'animal', tints: [0xc9a477, 0x8a5a3c, 0xf2f0ea, 0x3a3f47], far: true, fade: 0.5, low: 0.86, make: (b) => (dog(b, 0xffffff), { w: 0.4, d: 0.7, h: 0.6, at: DOG_AT, fleck: [0.6, 0.85] }) };
 /** Taube: rundlicher Körper, Köpfchen mit Schnabel, Schwanzfächer; pickt (o.peck) oder schaut geradeaus. */
 function pigeon(b, peck) {
+  b.organisch(() => taube(b, peck));
+}
+function taube(b, peck) {
   const { F, G } = b;
   const grey = 0x9aa3b5;
   F.ball(0, 0.1, 0, 0.075, grey, { ws: 8, hs: 4, sz: 1.45, sy: 0.9 });
@@ -488,10 +494,11 @@ let armGeos = null;
 /** Ein Arm hängt am Schultergelenk im Ursprung nach unten (−y): Ärmel (weiß, für die Instanzfarbe) und Fäustling. */
 function armGeometries() {
   if (armGeos) return armGeos;
-  const sleeve = new Bau();
-  sleeve.T.rod([0, 0, 0], [0, -0.33, 0], 0.068, 0xffffff, { seg: 7, caps: true });
-  const hand = new Bau();
-  hand.T.ball(0, -0.4, 0, 0.08, 0xffffff, { ws: 7, hs: 5 });
+  // weich wie die Figur, ohne Kontakt-AO (der Ursprung ist die Schulter, nicht der Boden)
+  const sleeve = new Bau({ fuss: 0 });
+  sleeve.organisch(() => sleeve.T.rod([0, 0, 0], [0, -0.33, 0], 0.068, 0xffffff, { seg: 7, caps: true }));
+  const hand = new Bau({ fuss: 0 });
+  hand.organisch(() => hand.T.ball(0, -0.4, 0, 0.08, 0xffffff, { ws: 7, hs: 5 }));
   armGeos = { sleeve: sleeve.done({}).tint, hand: hand.done({}).tint };
   return armGeos;
 }
@@ -619,8 +626,9 @@ function walkPose(g, hold) {
 const STAND_POSE = { ...POSES.stand, dip: 0 };
 
 /**
- * Die Bilder einer gehenden Art: { walk: [Geometrien je Bild], stand, s (Größe), hold }; jede Geometrie wie
- * kit.geo() (tint, fixed, gloss …). dogCol: Fell des Hundes (nur 'gassi': er trabt an der Leine mit).
+ * Die Bilder einer gehenden Art: { walk: [Geometrien je Bild], stand, s (Größe), hold, dog (Platz des Hundes in
+ * Figur-Koordinaten oder null) }; jede Geometrie wie kit.geo() (tint, fixed, gloss …). dogCol: Fell des Hundes (nur
+ * 'gassi': er trabt an der Leine mit).
  */
 export function walkFrames(kind, dogCol = 0xc9a477) {
   const K = KINDS[kind];
@@ -633,7 +641,7 @@ export function walkFrames(kind, dogCol = 0xc9a477) {
   };
   const walk = [];
   for (let i = 0; i < WALK_FRAMES; i++) walk.push(make(walkPose(i / WALK_FRAMES, hold), (i / WALK_FRAMES * 2) % 1));
-  return { walk, stand: make(STAND_POSE, 0), s: K.p.s ?? 1, hold };
+  return { walk, stand: make(STAND_POSE, 0), s: K.p.s ?? 1, hold, dog: K.p.dog ? DOG_AT : null };
 }
 
 /** Menschen. kit.pick(rnd, { kinds, poses }) wählt einen passenden Namen. */

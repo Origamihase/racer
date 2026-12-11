@@ -102,17 +102,65 @@ ok(walkers > towns, `nur ${walkers} Gehende in ${towns} Orten`);
 
 // --- 3. Bewegung über die Zeit ------------------------------------------------------------------------------------
 const plan = city.planTown(places.find((p) => p.name === 'Hanau') ?? places[0], { size: 'gross' });
+// Seit Paket B3 („Stylized 3D“) gehen weiche Bodenflecken mit; ihr Netz entsteht in ohneWurf (util.js). Der Bau der
+// Gehenden zieht darum so viele Zahlen aus Math.random wie vor B3 (WUERFE, gezählt mit main e86713e an derselben
+// Stelle dieses Prüfstands), sonst führe der Verkehr einer Fahrt mit festem Keim anders (PRUEFEN.md, „Zufall“).
+const WUERFE = 1076;
+// (die Textur der Flecken legt im Spiel der Tesla beim Laden an, lange vor dem ersten Ort: hier vor dem Zählen)
+const { contactShadowTexture } = await import('../src/textures.js');
+contactShadowTexture();
+const random = Math.random;
+let drawn = 0;
+Math.random = () => (drawn++, random());
+// einmal vor dem Zählen gewürfelt: Die Rüttel-Probe (tools/lib/ruettel.mjs) lässt jeden neu zugewiesenen Würfel beim
+// ersten Wurf K Zahlen wegwerfen, die zählten sonst mit (der Würfel hier hat keine Saat, kein Wert hängt an ihm)
+Math.random();
+drawn = 0;
 const g = buildWalkers(city.core, plan.walkers);
+Math.random = random;
+console.log(`Gehende von Hanau: der Bau zieht ${drawn} Zahlen aus Math.random`);
+ok(drawn === WUERFE, `der Bau der Gehenden zieht ${drawn} Zahlen aus Math.random statt ${WUERFE} wie vor Paket B3`);
 ok(g && g.userData.walkers.length === plan.walkers.length, 'Gruppe der Gehenden fehlt');
 if (g) {
   const ws = g.userData.walkers;
   const pos = g.children[0].geometry.attributes.position;
   const before = pos.array.slice();
+  // (Bodenflecken, Paket B3: ihr Netz schon vor dem Gehen, um zu sehen, ob ihre Lage neu hochgeladen wird)
+  const fl = g.children.find((c) => c.name === 'Bodenflecken');
+  const flStand = fl ? fl.geometry.attributes.position.version : 0;
   g.userData.update(7.3);
   let moved = 0;
   for (let i = 0; i < before.length; i++) if (Math.abs(before[i] - pos.array[i]) > 1e-4) moved++;
   ok(moved > before.length / 4, `nach 7,3 s bewegt sich kaum eine Ecke (${moved} von ${before.length})`);
   ok(pos.updateRanges.length === 1, 'Lage der Ecken wird nicht neu hochgeladen');
+  // Bodenflecken (Paket B3): einer unter jedem Gehenden, einer unter seinem Hund, in einem Netz; sie gehen mit
+  ok(fl && fl.geometry.index.count === 6 * ws.reduce((n, w) => n + w.fn, 0) && ws.every((w) => w.fn === (w.F.dog ? 2 : 1)) && fl.renderOrder === -1
+    && fl.geometry.attributes.normal?.count === fl.geometry.attributes.position.count && fl.material === city.core.fleck,
+  'Bodenflecken der Gehenden fehlen, zählen falsch oder haben keine Normalen (eigenes Shader-Programm)');
+  if (fl) {
+    const fp = fl.geometry.attributes.position.array;
+    // Mitte des Flecks j (Ecken j * 4 … j * 4 + 3)
+    const mitte = (j) => [0, 2].map((a) => [0, 1, 2, 3].reduce((m, e) => m + fp[(j * 4 + e) * 3 + a] / 4, 0));
+    let off = 0;
+    let hunde = 0;
+    let hundWeg = 0;
+    ws.forEach((w, k) => {
+      const s = g.userData.stateAt(k, 7.3);
+      const [cx, cz] = mitte(w.fo);
+      if (Math.abs(cx - w.x) > 1e-4 || Math.abs(cz + s.u) > 1e-4 || Math.abs(fp[w.fo * 12 + 1] - (w.y + 0.02)) > 1e-5) off++;
+      if (!w.F.dog) return;
+      // der Fleck des Hundes liegt unter dem Hund: dessen Platz neben der Figur (Figur-Koordinaten), mit ihr gedreht
+      hunde++;
+      const [hx, , hz] = w.F.dog;
+      const c = Math.cos(s.ry);
+      const sn = Math.sin(s.ry);
+      const [dx, dz] = mitte(w.fo + 1);
+      if (Math.abs(dx - (w.x + hx * c + hz * sn)) > 1e-4 || Math.abs(dz - (-s.u - hx * sn + hz * c)) > 1e-4) hundWeg++;
+    });
+    ok(off === 0, `${off} von ${ws.length} Bodenflecken nach 7,3 s nicht unter ihrem Gehenden`);
+    ok(hunde > 0 && hundWeg === 0, `${hundWeg} von ${hunde} Flecken der Hunde nach 7,3 s nicht unter ihrem Hund`);
+    ok(fl.geometry.attributes.position.updateRanges.length === 1 && fl.geometry.attributes.position.version > flStand, 'Lage der Bodenflecken wird nicht neu hochgeladen');
+  }
   const box = g.children[0].geometry.boundingBox;
   for (let i = 0; i < pos.array.length; i += 3) {
     if (pos.array[i] < box.min.x - 0.01 || pos.array[i] > box.max.x + 0.01 || pos.array[i + 2] < box.min.z - 0.01 || pos.array[i + 2] > box.max.z + 0.01) {

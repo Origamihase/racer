@@ -246,7 +246,8 @@ export function createCityKit(F, { bend = null } = {}) {
       };
       for (const [ci, list] of [...chunks].sort((a, b) => a[0] - b[0])) {
         const cz = -(ci + 0.5) * CHUNK;
-        const make = (far) => compose(core, list.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof })));
+        // nah mit den weichen Bodenflecken (citycore.js compose): ein Zeichenaufruf mehr je nahem Ortsstück
+        const make = (far) => compose(core, list.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof })), { flecken: !far });
         const lod = new THREE.LOD();
         lod.name = 'Ortsstück ' + ci;
         lod.position.set(cx, 0, cz);
@@ -266,7 +267,7 @@ export function createCityKit(F, { bend = null } = {}) {
       if (stand.length) {
         const sx = stand.reduce((a, it) => a + it.x, 0) / stand.length;
         const sz = stand.reduce((a, it) => a + it.z, 0) / stand.length;
-        const make = (far) => compose(core, stand.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - sx, y: it.y, z: it.z - sz, ry: it.ry, tint: it.tint })));
+        const make = (far) => compose(core, stand.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - sx, y: it.y, z: it.z - sz, ry: it.ry, tint: it.tint })), { flecken: !far });
         const lod = new THREE.LOD();
         lod.name = 'Popcorn-Stand';
         lod.position.set(sx, 0, sz);
@@ -284,7 +285,7 @@ export function createCityKit(F, { bend = null } = {}) {
         lod.visible = false;
         root.add(lod);
         root.walte = lod;
-        const make = (far) => compose(core, [{ g: kitOf(it.name).geo(it.name, far), x: 0, y: 0, z: 0, ry: it.ry, tint: it.tint }]);
+        const make = (far) => compose(core, [{ g: kitOf(it.name).geo(it.name, far), x: 0, y: 0, z: 0, ry: it.ry, tint: it.tint }], { flecken: !far });
         farJobs.push(() => level(lod, make(true), farAt));
         nearJobs.push(() => level(lod, make(false), 0));
       }
@@ -358,7 +359,7 @@ export function createCityKit(F, { bend = null } = {}) {
       group.position.set(x, y, z);
       group.rotation.y = heading;
       const pieces = g.items.filter((it) => kitOf(it.name).geo(it.name));
-      const merged = compose(core, pieces.map((it) => ({ g: kitOf(it.name).geo(it.name), x: it.x, y: it.y, z: it.z, ry: it.ry, tint: it.tint, roof: it.roof })));
+      const merged = compose(core, pieces.map((it) => ({ g: kitOf(it.name).geo(it.name), x: it.x, y: it.y, z: it.z, ry: it.ry, tint: it.tint, roof: it.roof })), { flecken: true });
       padBounds(merged);
       group.add(merged);
       for (const it of g.items) {
@@ -406,7 +407,7 @@ export function createCityKit(F, { bend = null } = {}) {
       const gb = new Bau({ fade: 0.2, low: 1 });
       restGround(gb, plan.ground);
       const ground = gb.done({});
-      const make = (far) => compose(core, [{ g: ground, x: -cx, z: -cz }, ...plan.items.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof }))]);
+      const make = (far) => compose(core, [{ g: ground, x: -cx, z: -cz }, ...plan.items.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof }))], { flecken: !far });
       const lod = new THREE.LOD();
       lod.name = 'Rastanlage';
       lod.position.set(cx, 0, cz);

@@ -63,13 +63,14 @@ export function moss(b, x, y, z, r, col = MOSS) {
 export function pigeon(b, x, y, z, ry = 0, col = 0x9aa3ad) {
   if (b.lod > 0) return;
   const { F } = b;
-  b.at(x, y, z, ry, () => {
+  // Tiere sind organische Formen wie die Figuren (curve.js WEICH)
+  b.organisch(() => b.at(x, y, z, ry, () => {
     F.ball(0, 0.13, 0, 0.11, col, { ws: 7, hs: 4, sz: 1.5 });
     F.ball(0, 0.27, 0.12, 0.07, mix(col, 0x4f8a8b, 0.35), { ws: 6, hs: 4 });
     F.cyl(0, 0.26, 0.19, 0.022, 0.004, 0.06, PAL.orange, { seg: 4 });
     b.xf([0, 0.13, -0.13], [-1.2, 0, 0], 1, () => F.frust(0, 0, 0, 0.1, 0.03, 0.14, 0.02, 0.17, mix(col, 0x33363c, 0.4)));
     for (const s of [-1, 1]) F.cyl(s * 0.04, 0, 0, 0.012, 0.012, 0.06, PAL.orange, { seg: 4 });
-  });
+  }));
 }
 
 /** Ente (Blick nach +z): schwimmend (swim, Ursprung auf dem Wasserspiegel) oder sitzend. */
@@ -77,13 +78,13 @@ export function duck(b, x, y, z, ry = 0, o = {}) {
   if (b.lod > 0) return;
   const { F } = b;
   const body = o.col ?? PAL.frame;
-  b.at(x, y, z, ry, () => {
+  b.organisch(() => b.at(x, y, z, ry, () => {
     F.ball(0, 0.1, 0, 0.17, body, { ws: 8, hs: 4, sz: 1.45, sy: 0.75 });
     b.xf([0, 0.16, -0.22], [-0.9, 0, 0], 1, () => F.frust(0, 0, 0, 0.16, 0.05, 0.03, 0.02, 0.14, body));
     F.cyl(0, 0.14, 0.16, 0.055, 0.05, 0.13, body, { seg: 6 });
     F.ball(0, 0.32, 0.18, 0.085, o.head ?? 0x3f7d55, { ws: 7, hs: 4 });
     b.xf([0, 0.3, 0.25], [Math.PI / 2, 0, 0], 1, () => F.frust(0, 0, 0, 0.07, 0.03, 0.05, 0.015, 0.09, PAL.orange));
-  });
+  }));
 }
 
 /**
@@ -175,7 +176,7 @@ export function puffs(b, list, col, o = {}) {
         if (!(hid[a] && hid[d] && hid[c])) idx.push(a, d, c);
       }
     }
-    part.mesh(P, N, idx, Array.isArray(col) ? col[i % col.length] : col, { k: o.k }, null, K);
+    b.organisch(() => part.mesh(P, N, idx, Array.isArray(col) ? col[i % col.length] : col, { k: o.k }, null, K));
   });
 }
 
@@ -211,9 +212,9 @@ export function spruce(b, x, y, z, r = 2.2, h = 8, col = PAL.conifer[0]) {
   skirts.forEach(([rr, hh, yy], i) => {
     const lip = hh * 0.14;
     const k0 = 0.78 + i * 0.06;
-    F.lathe(x, y + yy, z, [[rr * 0.55, lip * 0.2], [rr * 0.92, 0], [rr, lip * 0.55], [rr * 0.9, lip * 1.1], [0, hh]], mix(col, 0xffffff, i * 0.05), {
+    b.organisch(() => F.lathe(x, y + yy, z, [[rr * 0.55, lip * 0.2], [rr * 0.92, 0], [rr, lip * 0.55], [rr * 0.9, lip * 1.1], [0, hh]], mix(col, 0xffffff, i * 0.05), {
       seg: lo ? 7 : 12 - i * 2, crease: 0.2, bottom: true, ks: [k0 * 0.85, k0 * 0.9, k0, k0 * 1.05, 1.16],
-    });
+    }));
   });
 }
 

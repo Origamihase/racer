@@ -1,7 +1,7 @@
 // Debug-Schnittstelle für Tests und Prüfbilder (?debug, aus main.js gelöst): window.__MA. Sie liest und stellt, was
 // main.js hält (Zustand, Ansicht, Kurs, Qualität „Auto“ …), über den Kontext m (scenes/context.js).
 import * as THREE from 'three';
-import { W, curveTable, curveAt } from '../curve.js';
+import { W, curveTable, curveAt, setWeich, weichIstAn, weichUniforms } from '../curve.js';
 import { PROBE_MARKS } from '../game/course.js';
 import { installDebug } from '../world/xxl/debug.js';
 import { createNatureKit } from '../world/kit/nature.js';
@@ -9,7 +9,7 @@ import { cityKit } from '../world/xxl/towns.js';
 import { SCENE } from '../world/xxl/charge.js';
 import { shotAt, windowAt } from '../world/xxl/brunnentv.js';
 import { rowStats, setRowCull, setRowFirst } from '../world/rowcull.js';
-import { setFernVerkehr } from '../models/vehicles.js';
+import { setFlecken, fleckenAn } from '../world/kit/citycore.js';
 import { loadPictures } from '../save.js';
 import * as sicht from '../ui/sicht.js';
 import { skyline } from '../map/skyline.js';
@@ -55,11 +55,29 @@ export function installPruefstand() {
     set rowFirst(on) {
       setRowFirst(on);
     },
-    // Fernformen des Verkehrs (Paket B2; Prüfschalter für die Laptop-Messung alt gegen neu, fällt mit dem nächsten
-    // Paket wieder weg): true nach Abstand (Standard), false jedes Fahrzeug in der Nahform wie vor Paket B2, 'immer'
-    // jedes in der Fernform (Vergleichsbilder aus der Nähe)
-    set fernverkehr(modus) {
-      setFernVerkehr(modus);
+    // Zentrale Schattierung (Paket B3; Prüfschalter für die Laptop-Messung alt gegen neu, fällt mit dem nächsten
+    // Paket wieder weg): false übersetzt die weichen Materialien wie vor B3 (ohne weichen Übergang, Kantenlicht und
+    // Kontakt-AO am Fuß) und blendet die Bodenflecken aus; true wie gebaut. bodenflecken allein: nur die Flecken (ihre
+    // Füllrate getrennt messen, Entscheidung E8). weich: die Stärken (curve.js WEICH) zum Abstimmen, x Übergang,
+    // y Kantenlicht, z Kontakt-AO; weichFarbe: Farbe des Kantenlichts
+    set schattierung(an) {
+      setWeich(an);
+      setFlecken(an);
+    },
+    get schattierung() {
+      return weichIstAn();
+    },
+    set bodenflecken(an) {
+      setFlecken(an);
+    },
+    get bodenflecken() {
+      return fleckenAn();
+    },
+    get weich() {
+      return weichUniforms.uWeich.value;
+    },
+    get weichFarbe() {
+      return weichUniforms.uWeichFarbe.value;
     },
     // Qualität „Auto“ (adaptResolution): Sparstufe (Rückspiegel-Takt, Seitenfenster) und Schärfe; inside: Der Stand
     // der Bilder mit Cockpit ist an der Reihe, trial und wait gehören zu ihm

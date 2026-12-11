@@ -186,6 +186,30 @@ if (nurB.length) md.push('', `Nur in diesem Stand: ${nurB.join(', ')}`);
 if (nurA.length || nurB.length) md.push('', 'Die Rundfahrt hält an anderen Stellen (die Karte oder die Reihenfolge der Abschnitte hat sich geändert).');
 md.push('', `${gleich} Halte unverändert.`);
 
+// --- Zufall ---------------------------------------------------------------------------------------------------------
+// Die Welt-Probe zählt, wie viele Zahlen das Spiel bis zu jedem Halt aus seiner Zufallsfolge zieht (zufall.json). Zieht
+// dieser Stand anders als main, laufen Verkehr, Chat und OMI ab dort anders: Ein Halt kann sich dann ändern, ohne dass
+// der Pull Request ihn anfasst (Paket B3 „Stylized 3D“: OMI blickte ab Fulda anders, weil eine Textur beim Laden in
+// ohneWurf entstand). Nur ein Hinweis, kein Urteil: Wer gewollt Zufall dazunimmt, sieht hier, ab wo.
+const zufallVon = (d) => {
+  try {
+    return JSON.parse(readFileSync(join(d, 'zufall.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+};
+const za = zufallVon(A);
+const zb = zufallVon(B);
+const zufallText = (() => {
+  if (!za || !zb) return null;
+  const zahl = (n) => n.toLocaleString('de');
+  if (za.laden !== zb.laden) return `**Zufall:** Schon beim Laden zieht dieser Stand ${zahl(zb.laden)} Zahlen aus der Zufallsfolge des Spiels, main ${zahl(za.laden)}. Verkehr, Chat und OMI laufen darum an allen Halten anders; ein Unterschied dort muss nicht vom Pull Request kommen (tools/PRUEFEN.md, „Zufall“).`;
+  const erster = Object.keys(za.halte).find((h) => h in zb.halte && za.halte[h] !== zb.halte[h]);
+  if (erster) return `**Zufall:** Bis Halt ${erster.replaceAll('-', ' ')} zieht dieser Stand ${zahl(zb.halte[erster])} Zahlen aus der Zufallsfolge des Spiels, main ${zahl(za.halte[erster])}. Ab dort laufen Verkehr, Chat und OMI anders; ein Unterschied an diesem und späteren Halten muss nicht vom Pull Request kommen (tools/PRUEFEN.md, „Zufall“).`;
+  return `Zufall: Die Zufallsfolge des Spiels läuft wie auf main (bis zum letzten gemeinsamen Halt gleich viele Zahlen gezogen).`;
+})();
+if (zufallText) md.push('', zufallText);
+
 // --- Stil-Kennzahlen ------------------------------------------------------------------------------------------------
 const de = (x, n) => x.toFixed(n).replace('.', ',');
 const proz = (x) => `${de(x * 100, 1)} %`;

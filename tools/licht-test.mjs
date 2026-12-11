@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, formWert, weichheit, weich, weichUniforms, setWeich, weichIstAn } from '../src/curve.js';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
 import { WIND, windGeo, windSway, setWind, windUniforms, windMaterials, WIND_GLSL } from '../src/world/wind.js';
@@ -347,6 +347,96 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     const src = readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
     ok(/customDepthMaterial = /.test(src) && /windGeo\(coniferGeo\(\)\)/.test(src), `${f}: Pflanzen mit Wind, Schatten schwingen mit`);
   }
+}
+
+// Weiche Formen und Kontakt-AO (src/curve.js WEICH, Stylized 3D, Paket B3). Für harte Flächen rechnet der Shader
+// genau wie Lambert: Darum gelten alle Werte oben unverändert (Wiese, Schatten, Wand). Organische Formen (Kronen,
+// Büsche, Figuren) bekommen einen weichen Übergang ins Dunkle und ein schmales, warmes Kantenlicht; was auf dem Boden
+// steht, ein schmales, kräftiges Kontakt-AO am Fuß über dem breiten, weichen Verlauf seiner Farben.
+{
+  // dieselbe Rechnung wie RE_Direct_Weich und WEICH_FUSS (s: Weichheit 0 … 1; cos: Sonne zur Fläche; nv: Blick zur
+  // Fläche; h: Höhe über dem Fuß in Bandbreiten; ny: wie sehr die Fläche nach oben zeigt)
+  const kl = (v) => Math.min(1, Math.max(0, v));
+  const sonne = (cos, s) => kl((cos + WEICH.wrap * s) / (1 + WEICH.wrap * s));
+  const rand = (cos, nv, s) => WEICH.rim * s * (1 - kl(nv)) ** 4 * kl(cos * 2 + 0.3);
+  const fuss = (h, ny) => {
+    const t = kl(h);
+    return 1 - WEICH.fuss * (1 - t * t * (3 - 2 * t)) ** 2 * (1 - Math.max(ny, 0));
+  };
+  let hart = 0;
+  for (let c = -1; c <= 1; c += 0.01) for (let nv = 0; nv <= 1; nv += 0.05) hart = Math.max(hart, Math.abs(sonne(c, 0) - Math.max(c, 0)), rand(c, nv, 0));
+  ok(hart === 0, 'hart (Weichheit 0): Sonne genau wie Lambert, kein Kantenlicht');
+  ok(fuss(2, 0) === 1 && fuss(1, 0) === 1 && fuss(0, 1) === 1, 'kein Kontakt-AO ohne Fuß, ab einer Bandbreite über dem Fuß und auf Flächen, die nach oben zeigen');
+  // weicher Übergang: die Sonnenseite bleibt, wie sie war; der Knick rückt in den Schatten
+  const k0 = sonne(0, 1);
+  let mono = true;
+  let nieDunkler = true;
+  for (let c = -1; c < 1; c += 0.01) {
+    mono &&= sonne(c + 0.01, 1) >= sonne(c, 1);
+    nieDunkler &&= sonne(c, 1) >= Math.max(c, 0) - 1e-12;
+  }
+  ok(sonne(1, 1) === 1 && mono && nieDunkler, 'weich, voll beschienen so hell wie hart (die Sonnenseite wird nicht heller); nie dunkler als hart, stetig');
+  ok(k0 > 0.15 && k0 < 0.3, `weich, an der Schattengrenze ${pct(k0)} der Sonne statt 0 (gewollt 15 bis 30 %)`);
+  ok(sonne(-WEICH.wrap, 1) === 0 && sonne(-WEICH.wrap + 0.05, 1) > 0, `ganz im Schatten erst ${WEICH.wrap} jenseits der Grenze`);
+  // Kantenlicht: schmal, nur auf der Sonnenseite, warm; es hängt an der Sonne samt Wolken und Schatten (directLight.color)
+  ok(rand(1, 1, 1) === 0 && Math.abs(rand(1, 0, 1) - WEICH.rim) < 1e-12 && WEICH.rim <= 0.35, `Kantenlicht 0 bei Blick auf die Fläche, ${pct(WEICH.rim)} der Sonne bei streifendem Blick (höchstens 35 %)`);
+  ok(rand(1, 0.5, 1) < 0.025 && rand(1, 0.3, 1) < 0.1, `schmal: bei halb streifendem Blick ${pct(rand(1, 0.5, 1))}, bei 0,3 ${pct(rand(1, 0.3, 1))}`);
+  ok(rand(-0.15, 0, 1) === 0 && rand(0.35, 0, 1) === WEICH.rim, 'nur, wo die Sonne hinkommt: von der Sonne abgewandt keins, ab cos 0,35 volles');
+  ok(WEICH.farbe[0] === 1 && WEICH.farbe[0] > WEICH.farbe[1] && WEICH.farbe[1] > WEICH.farbe[2], `warm (${WEICH.farbe.join(' ')})`);
+  // Kontakt-AO: schmal und kräftig über dem breiten Verlauf
+  ok(Math.abs(1 - fuss(0, 0) - WEICH.fuss) < 1e-12 && WEICH.fuss >= 0.15 && WEICH.fuss <= 0.3, `am Fuß ${pct(1 - fuss(0, 0))} dunkler (gewollt 15 bis 30 %)`);
+  ok(1 - fuss(0.5, 0) < 0.07 && 1 - fuss(0.25, 0) > 0.1, `nach oben schnell weg: ein Viertel Bandbreite ${pct(1 - fuss(0.25, 0))}, halbe ${pct(1 - fuss(0.5, 0))}`);
+  // Zahl je Eckpunkt: Weichheit in Hundertsteln und Höhe kommen im Shader (32 Bit) heraus, wie sie hineingingen
+  let kod = 0;
+  for (let n = 0; n <= 100; n++) {
+    for (let h = -3; h <= 60; h += 0.37) {
+      const v = Math.fround(formWert(h, n / 100));
+      const cwN = Math.floor((v + 500) / 1000);
+      kod = Math.max(kod, Math.abs(cwN / 100 - n / 100), Math.abs(v - 1000 * cwN - h));
+      if (weichheit(v) !== n / 100) kod = Infinity;
+    }
+  }
+  ok(kod < 0.01, `cwForm: Weichheit genau, Höhe auf ${kod.toFixed(4)} Bandbreiten genau (32 Bit)`);
+  ok(formWert(null, true) === 100002 && formWert(null, false) === 2 && formWert(1e6, false) === 499, 'ohne Fuß: Höhe 2 (kein Band); große Höhen auf 499 begrenzt');
+  // Shader: weich() fügt genau das ein, Uniforms geteilt; ausgeschaltet (Prüfschalter) das Programm wie vor Paket B3
+  const curveSrc = readFileSync(new URL('../src/curve.js', import.meta.url), 'utf8');
+  ok(curveSrc.includes('float dotNL = saturate( ( cwD + cwW ) / ( 1.0 + cwW ) );') && curveSrc.includes('float cwW = uWeich.x * vCwWeich;')
+    && curveSrc.includes('irradiance += ( uWeich.y * vCwWeich * cwV * cwV * saturate( cwD * 2.0 + 0.3 ) ) * directLight.color * uWeichFarbe;')
+    && curveSrc.includes('diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCwFuss.y;') && curveSrc.includes('float cwF = 1.0 - smoothstep( 0.0, 1.0, vCwFuss.x );'),
+  'Shader und diese Rechnung stimmen überein (Übergang, Kantenlicht an der Sonne, Kontakt-AO)');
+  // … und er liest cwForm wie formWert und weichheit (Weichheit aus den Tausendern, Höhe aus dem Rest)
+  ok(curveSrc.includes('float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );') && curveSrc.includes('vCwWeich = cwN * 0.01;')
+    && curveSrc.includes('vCwFuss = vec2( cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );'),
+  'Shader liest cwForm wie formWert (Weichheit, Höhe über dem Fuß, senkrechte Flächen)');
+  const probe = (m) => {
+    const sh = { uniforms: THREE.UniformsUtils.clone(THREE.ShaderLib.lambert.uniforms), vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+    m.onBeforeCompile(sh, null);
+    return sh;
+  };
+  const hartMat = W.lambert({ vertexColors: true });
+  const weichMat = weich(W.lambert({ vertexColors: true }));
+  const a = probe(hartMat);
+  const b = probe(weichMat);
+  ok(b.vertexShader.includes('attribute float cwForm;') && b.fragmentShader.includes('#define RE_Direct RE_Direct_Weich') && b.uniforms.uWeich === weichUniforms.uWeich
+    && b.vertexShader.replace(/#define CW_WEICH[^]*?varying vec2 vCwFuss;\n/, '').replace(/float cwN = [^]*?vCwFuss = vec2\([^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n'),
+  'weich(): dasselbe Programm wie hart, dazu nur cwForm, Übergang, Kantenlicht und Kontakt-AO');
+  ok(weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich' && weichIstAn(), 'eigener Schlüssel, nur ein Programm mehr Text, keine neue Variante je Weichheit');
+  setWeich(false);
+  const c = probe(weichMat);
+  ok(c.vertexShader === a.vertexShader && c.fragmentShader === a.fragmentShader && weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey(), 'Prüfschalter aus: Programm und Schlüssel wie vor Paket B3');
+  setWeich(true);
+  // weich sind nur die Pflanzen im Wind und das matte Material des Stadtbaukastens; alles andere bleibt hart
+  ok(windMaterials().mat.customProgramCacheKey().endsWith('|weich'), 'Pflanzen im Wind: weich');
+  const kitSrc = readFileSync(new URL('../src/world/kit/citycore.js', import.meta.url), 'utf8');
+  ok(/matte: weich\(soften\(/.test(kitSrc) && (kitSrc.match(/\bweich\(/g) || []).length === 1, 'Stadtbaukasten: nur das matte Material weich (Glänzendes, Wasser, Leuchtendes, Texttafeln hart)');
+  // Schatten: Wer mit der Vorderseite Schatten wirft (Stadtbaukasten), fragt die Schattenkarte für organische Formen
+  // nach außen versetzt ab, sonst schnitte der eigene Schatten den weichen Übergang bei Lichteinfall 0 hart ab (sky.js)
+  const aussenMat = weich(W.lambert({ vertexColors: true }), { aussen: true });
+  ok(probe(aussenMat).vertexShader.includes('#define CW_WEICH_AUSSEN') && !b.vertexShader.includes('CW_WEICH_AUSSEN')
+    && aussenMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich-aussen'
+    && /#ifdef CW_WEICH_AUSSEN\s*shSide = mix\( shSide, 1\.0, vCwWeich \);\s*#endif/.test(sky)
+    && /matte: weich\(soften\(Object\.assign\([^\n]*shadowSide: THREE\.FrontSide \}\)\), \{ aussen: true \}\)/.test(kitSrc),
+  'Schatten mit der Vorderseite (Stadtbaukasten): organische Formen fragen die Schattenkarte nach außen versetzt ab, mit eigenem Schlüssel');
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

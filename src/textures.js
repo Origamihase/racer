@@ -412,9 +412,9 @@ export function contactShadowTexture() {
   if (contactTex) return contactTex;
   const W = 64;
   const H = 128;
-  const c = canvas(W, H);
-  const ctx = c.getContext('2d');
-  const img = ctx.createImageData(W, H);
+  // als Daten statt auf einer Leinwand (dieselben Werte, gespiegelt gleich): so gibt es ihn auch ohne Seite, etwa in
+  // den Prüfständen der Orte, die die Bodenflecken der Figuren mitbauen (kit/citycore.js compose)
+  const data = new Uint8Array(W * H * 4);
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const u = Math.abs((x + 0.5) / W * 2 - 1);
@@ -423,11 +423,16 @@ export function contactShadowTexture() {
       const d = Math.pow(Math.pow(u, 5) + Math.pow(v, 5), 1 / 5);
       const t = Math.min(1, Math.max(0, (1 - d) / 0.42));
       const a = t * t * (3 - 2 * t);
-      img.data[(y * W + x) * 4 + 3] = Math.round(a * 255);
+      data[(y * W + x) * 4 + 3] = Math.round(a * 255);
     }
   }
-  ctx.putImageData(img, 0, 0);
-  contactTex = tex(c, { aniso: false, srgb: false });
+  const t = new THREE.DataTexture(data, W, H);
+  // wie eine Leinwand-Textur: linear gefiltert, mit Mipmaps
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  contactTex = t;
   return contactTex;
 }
 

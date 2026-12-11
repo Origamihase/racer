@@ -683,9 +683,10 @@ prop('adColumn', 'stop', (b) => {
   return { w: 1.5, d: 1.5, h: 4.0, r: 0.75 };
 });
 // --- Sitzen, Müll, Post, Hydrant, Poller -------------------------------------------------------------------------
+// fleck: weicher Bodenfleck darunter (citycore.js compose, B3), Breite und Tiefe in m
 prop('bench', 'seat', (b) => {
   bench(b, 0, 0, 0, 0);
-  return { w: 2.0, d: 0.7, h: 0.95 };
+  return { w: 2.0, d: 0.7, h: 0.95, fleck: [2.3, 1.05] };
 });
 prop('benchPark', 'seat', (b) => {
   const { F } = b;
@@ -701,7 +702,7 @@ prop('benchPark', 'seat', (b) => {
   }
   for (let i = 0; i < 4; i++) F.rbox(0, 0.42, 0.14 - i * 0.1, w, 0.04, 0.085, 0.02, CITY.wood, { seg: 2, k: 1 - (i % 2) * 0.05 });
   for (let i = 0; i < 3; i++) b.xf([0, 0.52 + i * 0.12, -0.24 - i * 0.03], [-0.26, 0, 0], 1, () => F.rbox(0, 0, 0, w, 0.085, 0.035, 0.015, CITY.wood, { seg: 2 }));
-  return { w: 2.0, d: 0.7, h: 0.92 };
+  return { w: 2.0, d: 0.7, h: 0.92, fleck: [2.2, 1.05] };
 });
 prop('bin', 'small', (b) => {
   const { F } = b;
@@ -836,7 +837,7 @@ prop('phoneBoxRed', 'small', (b) => phoneBooth(b, true), { tints: [0xd23a2c] });
 // --- Grün ---------------------------------------------------------------------------------------------------------
 prop('flowerTub', 'green', (b) => {
   tub(b, 0, 0, 0, 0.5);
-  return { w: 1.1, d: 1.1, h: 1.0 };
+  return { w: 1.1, d: 1.1, h: 1.0, fleck: [1.45, 1.45] };
 });
 prop('flowerTubSquare', 'green', (b) => {
   const { F } = b;
@@ -844,7 +845,7 @@ prop('flowerTubSquare', 'green', (b) => {
   F.box(0, 0.5, 0, 0.9, 0.04, 0.9, CITY.leafDark);
   if (b.lod === 0) for (let i = 0; i < 9; i++) blossom(b, -0.3 + (i % 3) * 0.3, 0.64 + (i % 2) * 0.05, -0.3 + Math.floor(i / 3) * 0.3, 0.15, i % 4 === 3 ? CITY.leaf : [PAL.red, PAL.signYellow, 0xf4a6c0][i % 3]);
   else F.ball(0, 0.56, 0, 0.45, PAL.red, { ws: 6, hs: 3, sy: 0.5 });
-  return { w: 1.0, d: 1.0, h: 0.85 };
+  return { w: 1.0, d: 1.0, h: 0.85, fleck: [1.4, 1.4] };
 });
 prop('flowerBed', 'green', (b) => {
   flowerBed(b, 0, 0, 0, 1.4);
@@ -998,17 +999,18 @@ prop('streetTree', 'tree', (b) => streetTree(b, PAL.crown[1], false), { tints: [
 prop('streetTree2', 'tree', (b) => streetTree(b, PAL.crown[0], false));
 prop('streetTreeTall', 'tree', (b) => streetTree(b, PAL.conifer[0], true));
 // Bäume auf Rasen (Rastanlage, Parks): ohne Gitter, mit kräftigerer Krone; Fichte für Baumgürtel
+// (Bäume auf Rasen mit Bodenfleck um den Stamm; die Straßenbäume stehen in ihrer dunklen Baumscheibe)
 prop('parkTree', 'tree', (b) => {
   ballTree(b, 0, 0, 0, 2.3, 6.8, PAL.crown[1]);
-  return { w: 4.8, d: 4.8, h: 7.3, r: 2.4 };
+  return { w: 4.8, d: 4.8, h: 7.3, r: 2.4, fleck: [1.5, 1.5] };
 });
 prop('parkTree2', 'tree', (b) => {
   ballTree(b, 0, 0, 0, 2.0, 5.9, PAL.crown[3]);
-  return { w: 4.2, d: 4.2, h: 6.3, r: 2.1 };
+  return { w: 4.2, d: 4.2, h: 6.3, r: 2.1, fleck: [1.5, 1.5] };
 });
 prop('spruce', 'tree', (b) => {
   spruce(b, 0, 0, 0, 2.3, 8.5, PAL.conifer[0]);
-  return { w: 4.6, d: 4.6, h: 8.5, r: 2.3 };
+  return { w: 4.6, d: 4.6, h: 8.5, r: 2.3, fleck: [1.4, 1.4] };
 });
 
 // --- Markt ---------------------------------------------------------------------------------------------------------

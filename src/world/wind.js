@@ -8,7 +8,7 @@
 //
 // Höchstens WIND.max Meter: Die Hüllen der Reihen (curveBound) haben 0,25 m Luft, mehr darf sich nichts bewegen.
 import * as THREE from 'three';
-import { W, CLOUD } from '../curve.js';
+import { W, CLOUD, weich, formWert, weichheit } from '../curve.js';
 
 const len = Math.hypot(CLOUD.wind[0], CLOUD.wind[1]);
 export const WIND = {
@@ -29,14 +29,24 @@ export function setWind(t, o) {
   windUniforms.uWind.value.set(t, WIND.fair + (WIND.rain - WIND.fair) * Math.min(Math.max(o, 0), 1));
 }
 
+// Kontakt-AO am Fuß der Pflanzen (curve.js WEICH): Bandbreite in m der Pflanze (die Instanz skaliert es mit)
+export const PFLANZE_FUSS = 0.25;
+
 /**
  * Trägt cwWind in eine Pflanzen-Geometrie ein (Fuß bei y = 0). Trägt sie mehrere Formen (kit/shapes.js formen), gilt
  * die Höhe der Nahform für alle: Sie schwingt wie allein, und Mittel- und Fernform schwingen wie sie, auch wo ihre
  * Hülle ein paar Zentimeter höher reicht.
+ * Dazu cwForm (curve.js WEICH) für das weiche Material: die Höhe über dem Fuß in Bandbreiten (PFLANZE_FUSS) aus der
+ * fertigen Lage; organisch ist, was beim Bauen so gekennzeichnet wurde (kit/shapes.js, Laub und Röcke), ohne
+ * Kennzeichen alles, wenn weich gesetzt ist (Farn).
  */
-export function windGeo(geo) {
+export function windGeo(geo, { weich: alles = false } = {}) {
   if (geo.attributes.cwWind) return geo;
   const p = geo.attributes.position;
+  const alt = geo.attributes.cwForm;
+  const f = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) f[i] = formWert(p.getY(i) / PFLANZE_FUSS, alt ? weichheit(alt.getX(i)) : alles);
+  geo.setAttribute('cwForm', new THREE.BufferAttribute(f, 1));
   const near = geo.userData.formen && geo.userData.formen[0];
   let h = 0;
   if (near) for (let i = near.start; i < near.start + near.count; i++) h = Math.max(h, p.getY(geo.index ? geo.index.getX(i) : i));
@@ -84,11 +94,12 @@ function addWind(material, key) {
 }
 
 /**
- * Material für Pflanzen: wie W.lambert({ vertexColors: true }), dazu der Wind. depth gehört als customDepthMaterial
- * an jedes InstancedMesh damit, sonst stünden die Schatten still.
+ * Material für Pflanzen: wie W.lambert({ vertexColors: true }), dazu der Wind und die weichen Formen (curve.js weich;
+ * jede Geometrie damit braucht cwForm, windGeo trägt es ein). depth gehört als customDepthMaterial an jedes
+ * InstancedMesh damit, sonst stünden die Schatten still.
  */
 export function windMaterials() {
-  const mat = addWind(W.lambert({ vertexColors: true }), 'curved-world-wind');
+  const mat = weich(addWind(W.lambert({ vertexColors: true }), 'curved-world-wind'));
   // Tiefen-Material wie das von three.js für die Sonne (RGBA gepackt); dessen Shader ist schon gebogen (curve.js)
   const depth = addWind(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'depth-wind');
   return { mat, depth };

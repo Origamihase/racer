@@ -18,7 +18,7 @@
 //      Aufgesetzte Flächen rücken im Material in der Tiefe zum Auge (Attribut lage), verdeckte Deckel fehlen.
 //      Gerechnet in beiden ungünstigen Fällen der groben Tiefe und in hellem wie in dunklem Lack.
 //   4. Lichter und Werte: Rück- und Bremslicht, Rauheit und Metall jeder Fläche wie bei den Materialien der Nahform.
-//   5. Umschalten: Schwelle, Band, Zoom, frisch eingesetzte Fahrzeuge, Sonderfahrzeuge, Prüfschalter.
+//   5. Umschalten: Schwelle, Band, Zoom, frisch eingesetzte Fahrzeuge, Sonderfahrzeuge.
 //   6. Im Verkehr: Traffic.formen und Gegenverkehr.formen wählen je Bild für jedes Fahrzeug genau eine Form.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -55,12 +55,15 @@ Math.random = () => {
   saat = (saat * 16807) % 2147483647;
   return saat / 2147483647;
 };
-const { Vehicle, CAR_TYPES, COLORS, FERN, LIGHTS, fernZoom, setFernVerkehr, setVehicleLights, prewarmVehicles } = await import('../src/models/vehicles.js');
+const { Vehicle, CAR_TYPES, COLORS, FERN, LIGHTS, fernZoom, setVehicleLights, prewarmVehicles } = await import('../src/models/vehicles.js');
 const { TEIL, FARBEN_MAX, GENAU, LAGE_STUFEN, SCHILD_FELD_ANTEIL, hautAbweichung, paletteLesen, fernMuster } = await import('../src/models/fernform.js');
 const { ohneWurf } = await import('../src/util.js');
 const { METALL_MAX } = await import('../src/curve.js');
 const TYPEN = [...Object.keys(CAR_TYPES), 'lkw'];
-// (gezählt ab hier: Was die Module beim Laden ziehen, hängt an der Reihenfolge der Importe)
+// (gezählt ab hier: Was die Module beim Laden ziehen, hängt an der Reihenfolge der Importe. Und einmal vorher
+// gewürfelt: Die Rüttel-Probe, tools/lib/ruettel.mjs, lässt den Würfel beim ersten Wurf K Zahlen wegwerfen. Bis Paket B3
+// zogen die Importe; seit lib/formbild.mjs curve.js lädt, bevor dieser Würfel liegt, fiel das sonst ins Gezählte)
+Math.random();
 saat = 12345;
 wuerfe = 0;
 const gezogen = {};
@@ -867,7 +870,7 @@ console.log('Lichter und Werte: Rück- und Bremslicht, Farbe, Rauheit und Metall
 }
 
 // --- Umschalten ----------------------------------------------------------------------------------------------------
-console.log('Umschalten: Schwelle, Band, Zoom, Sonderfahrzeuge, Prüfschalter');
+console.log('Umschalten: Schwelle, Band, Zoom, Sonderfahrzeuge');
 {
   check(FERN.ab === 200 && FERN.band === 0.05, `Schwelle ${FERN.ab} m (Entscheidung E2: Verkehr ab 200 m), Band ±${FERN.band * 100} %`);
   const v = bau('kombi', 0x8a8f96);
@@ -939,22 +942,6 @@ console.log('Umschalten: Schwelle, Band, Zoom, Sonderfahrzeuge, Prüfschalter');
     return s.fern === null && s.istFern === false && sicht() === vorher;
   });
   check(sonder.every(Boolean), 'Polizei, Begleitfahrzeug und Schwertransport haben keine Fernform und bleiben auf jede Entfernung, wie sie sind');
-  // Prüfschalter
-  setFernVerkehr(false);
-  v.formNach(500);
-  const aus = zustand();
-  setFernVerkehr('immer');
-  v.formNach(5);
-  const immer = zustand();
-  setFernVerkehr(true);
-  v.formNach(195);
-  const danach = zustand();
-  v.formNeu = false;
-  setFernVerkehr('immer');
-  v.formNach(5);
-  setFernVerkehr(true);
-  v.formNach(205);
-  check(aus === 'nah' && immer === 'fern' && danach === 'nah' && zustand() === 'fern', 'Prüfschalter: false zeigt überall die Nahform (wie vor Paket B2), „immer“ überall die Fernform; zurück auf true gilt sofort wieder die Seite der Schwelle');
 }
 
 // --- Im Verkehr ----------------------------------------------------------------------------------------------------
