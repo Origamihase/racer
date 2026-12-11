@@ -16,13 +16,14 @@
 //   sofort, der Entgegenkommende federt ein Stück zurück (GEGEN.crash) und wartet, der Spieler ebenso (Player.collide);
 //   das Ereignis nennt die Annäherung (closing, m/s), nach der die Werkstatt rechnet. Seitlich gestreift (beide waren
 //   schon nebeneinander) bleibt es ein seitlicher Rempler.
-// - Höchstens GEGEN.max zugleich (je Fahrzeug etwa sieben Zeichenaufrufe), aus einem eigenen kleinen Vorrat.
+// - Höchstens GEGEN.max zugleich (je Fahrzeug etwa sieben Zeichenaufrufe, in der Ferne einer: models/fernform.js), aus
+//   einem eigenen kleinen Vorrat.
 // Gesetzt werden sie wie der Verkehr: im Rahmen ihres Abschnitts (trip.locate), mit dessen Scherung zum Spieler.
 import * as THREE from 'three';
 import { Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
 import { squareOf } from './plan.js';
-import { appearScale } from '../traffic.js';
+import { appearScale, augenAbstand } from '../traffic.js';
 
 const KMH = 1 / 3.6;
 export const GEGEN = {
@@ -115,6 +116,7 @@ export class Gegenverkehr {
     v.inUse = true;
     v.group.visible = true;
     v.setBrake?.(false);
+    v.formNeu = true; // (Fernform: nimmt beim nächsten Bild die Form seiner Seite der Schwelle, Vehicle.formNach)
     return v;
   }
 
@@ -291,6 +293,11 @@ export class Gegenverkehr {
     }
     this.place(trip, sP, shears);
     return this.events;
+  }
+
+  /** Nah- oder Fernform nach dem Abstand zum Auge, wie der Verkehr der Autobahn (traffic.js formen). */
+  formen(ex, ez, zoom) {
+    for (const c of this.cars) c.v.formNach?.(augenAbstand(c.v, ex, ez), zoom);
   }
 
   /** Setzen wie der Verkehr: Rahmen des Abschnitts (im Bogen eines Knotens der der Autobahn), dazu dessen Scherung. */

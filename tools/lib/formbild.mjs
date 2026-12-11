@@ -11,22 +11,60 @@ const SUN = [0.52, 0.6, 0.6]; // Richtung zur Sonne im Kartenrahmen (src/world/s
 const SUN_UP = SUN[1] / Math.hypot(...SUN);
 
 /**
- * geo: BufferGeometry mit position, normal, color und Index; span: { start, count } im Index.
+ * geo: BufferGeometry mit position, normal, color und Index; span: { start, count } im Index. Trägt sie dazu das
+ * Attribut leuchten (was eine Ecke von selbst leuchtet, linear; Rücklichter), kommt es zum beleuchteten Wert dazu.
  * blick: Richtung, aus der die Kamera schaut (Grad um die Hochachse), hoch: so viele Grad schaut sie von oben herab;
  * sonne: Winkel der Sonne zur Blickrichtung (Grad um die Hochachse; 180: im Rücken der Kamera, 0: Gegenlicht).
  * box: [x0, y0, x1, y1] in Metern quer und hoch, ppm: Bildpunkte je Meter.
- * Ergebnis: { w, h, tief (Float32, Infinity = leer), rgb (Float32, linear), n (belegte Punkte) }.
+ * stufe (m, sonst 0): die Tiefe so grob, wie das Bild des Spiels sie in der Ferne hält. Dort misst die Grafikkarte sie
+ * in Schritten (24 Bit, nahe Ebene 0,25 m: im Abstand z rund z² / (0,25 · 2²⁴), auf 600 m knapp 9 cm) und rechnet sie
+ * auch nur auf etwa einen Schritt genau. Liegen zwei Flächen weniger als einen Schritt hintereinander, ist offen,
+ * welche stehen bleibt. Hier die beiden ungünstigsten Fälle: Die Fläche, die später im Index steht, überschreibt jede,
+ * die weniger als einen Schritt vor ihr liegt (im Spiel, wenn beide in denselben Schritt fallen) – oder, mit frueh,
+ * sie verliert gegen jede, vor der sie weniger als einen Schritt liegt (im Spiel durch das Rauschen der Rechnung).
+ * lagen: Trägt die Geometrie das Attribut lage (src/models/fernform.js: 1 aufgesetzt, 0 Grund, −1 zurückgesetzt),
+ * rückt jede Fläche bei grober Tiefe um lage mal so viele Schritte zum Auge, wie es das Material der Fernform tut
+ * (LAGE_STUFEN).
+ * Trägt sie ein zweites Farbattribut color2, entsteht in einem Durchgang ein zweites Bild derselben Form in diesen
+ * Grundfarben (rgb2: gleiche Flächen, gleiches Licht – für dasselbe Fahrzeug in einer anderen Wagenfarbe).
+ * versatz: [quer, hoch] in Rasterpunkten (−0,5 … 0,5): Jeder Punkt wird um so viel neben seiner Mitte abgetastet.
+ * Mehrere Bilder mit verschiedenem Versatz ergeben zusammen ein feineres Raster (schmale Bänder zählen dann nach
+ * ihrer Fläche, nicht danach, ob eine Rasterzeile sie gerade trifft).
+ * Ergebnis: { w, h, tief (Float32, Infinity = leer), rgb (Float32, linear), rgb2 (oder null), n (belegte Punkte) }.
  */
-export function formbild(geo, span, { blick = 0, hoch = 0, sonne = 135, box, ppm = 16 }) {
+export function formbild(geo, span, { stufe = 0, frueh = false, lagen = 0, ...sicht }) {
+  return formbilder(geo, span, sicht, [{ stufe, frueh, lagen }])[0];
+}
+
+/**
+ * Wie formbild, aber mehrere Bilder derselben Ansicht in einem Durchgang: faelle [{ stufe, frueh, lagen }, …], je Fall
+ * ein Bild (dieselben Flächen, dasselbe Licht, nur die Tiefe anders gerechnet).
+ */
+export function formbilder(geo, span, { blick = 0, hoch = 0, sonne = 135, box, ppm = 16, versatz = null }, faelle) {
   const P = geo.attributes.position;
   const N = geo.attributes.normal;
   const C = geo.attributes.color;
+  const C2 = geo.attributes.color2 || null;
+  const E = geo.attributes.leuchten || null;
   const I = geo.index.array;
   const [x0, y0, x1, y1] = box;
+  const vx = 0.5 + (versatz ? versatz[0] : 0);
+  const vy = 0.5 + (versatz ? versatz[1] : 0);
   const w = Math.max(1, Math.ceil((x1 - x0) * ppm));
   const h = Math.max(1, Math.ceil((y1 - y0) * ppm));
-  const tief = new Float32Array(w * h).fill(Infinity);
-  const rgb = new Float32Array(w * h * 3);
+  // je Fall: Schritt der Tiefe, welcher ungünstige Fall, Vorrücken je Lage; sein Bild; die Tiefe der drei Ecken
+  const nB = faelle.length;
+  const stufeB = faelle.map((f) => f.stufe || 0);
+  const fruehB = faelle.map((f) => !!f.frueh);
+  const lageB = faelle.map((f) => ((f.stufe || 0) > 0 && (f.lagen || 0) > 0 && geo.attributes.lage) || null);
+  const lagenB = faelle.map((f) => f.lagen || 0);
+  const tiefB = faelle.map(() => new Float32Array(w * h).fill(Infinity));
+  const rgbB = faelle.map(() => new Float32Array(w * h * 3));
+  const rgb2B = faelle.map(() => (C2 ? new Float32Array(w * h * 3) : null));
+  const nPunkte = new Int32Array(nB);
+  const azB = new Float64Array(nB);
+  const bzB = new Float64Array(nB);
+  const czB = new Float64Array(nB);
   const a = (blick * Math.PI) / 180;
   const e = (hoch * Math.PI) / 180;
   // Kamera: rechts R, oben U, in die Tiefe V (von der Kamera weg)
@@ -39,7 +77,14 @@ export function formbild(geo, span, { blick = 0, hoch = 0, sonne = 135, box, ppm
   const L = [Math.sin(s) * cu, SUN_UP, Math.cos(s) * cu];
   const F = LIGHT.fair;
   const dot = (p, q, i) => p.getX(i) * q[0] + p.getY(i) * q[1] + p.getZ(i) * q[2];
-  let n = 0;
+  const farbe = [0, 0, 0];
+  const farbe2 = [0, 0, 0];
+  // Werte der drei Ecken des Dreiecks, das gerade gezeichnet wird (erst geholt, wenn ein Punkt von ihm stehen bleibt):
+  // Normale, Grundfarbe, zweite Grundfarbe, Leuchten – je Ecke drei
+  const eN = new Float64Array(9);
+  const eC = new Float64Array(9);
+  const eC2 = new Float64Array(9);
+  const eE = new Float64Array(9);
   for (let t = span.start; t < span.start + span.count; t += 3) {
     const ia = I[t];
     const ib = I[t + 1];
@@ -55,40 +100,81 @@ export function formbild(geo, span, { blick = 0, hoch = 0, sonne = 135, box, ppm
     const az = dot(P, V, ia);
     const bz = dot(P, V, ib);
     const cz = dot(P, V, ic);
+    for (let q = 0; q < nB; q++) {
+      // (aufgesetzt ist eine Fläche als Ganzes: Die Lage der ersten Ecke gilt)
+      const vor = lageB[q] ? lageB[q].getX(ia) * lagenB[q] * stufeB[q] : 0;
+      azB[q] = az - vor;
+      bzB[q] = bz - vor;
+      czB[q] = cz - vor;
+    }
     const px0 = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
     const px1 = Math.min(w - 1, Math.ceil(Math.max(ax, bx, cx)));
     const py0 = Math.max(0, Math.floor(Math.min(ay, by, cy)));
     const py1 = Math.min(h - 1, Math.ceil(Math.max(ay, by, cy)));
+    let geholt = false;
     for (let py = py0; py <= py1; py++) {
       for (let px = px0; px <= px1; px++) {
-        const x = px + 0.5;
-        const y = py + 0.5;
+        const x = px + vx;
+        const y = py + vy;
         const wa = ((bx - x) * (cy - y) - (by - y) * (cx - x)) / area;
         const wb = ((cx - x) * (ay - y) - (cy - y) * (ax - x)) / area;
         const wc = 1 - wa - wb;
         if (wa < 0 || wb < 0 || wc < 0) continue;
-        const z = wa * az + wb * bz + wc * cz;
         const o = py * w + px;
-        if (z >= tief[o]) continue;
-        if (tief[o] === Infinity) n++;
-        tief[o] = z;
-        let nx = wa * N.getX(ia) + wb * N.getX(ib) + wc * N.getX(ic);
-        let ny = wa * N.getY(ia) + wb * N.getY(ib) + wc * N.getY(ic);
-        let nz = wa * N.getZ(ia) + wb * N.getZ(ib) + wc * N.getZ(ic);
-        const len = Math.hypot(nx, ny, nz) || 1;
-        nx /= len;
-        ny /= len;
-        nz /= len;
-        const lit = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]) * F.sun;
-        const up = 0.5 * ny + 0.5;
-        for (let k = 0; k < 3; k++) {
-          const col = wa * C.getComponent(ia, k) + wb * C.getComponent(ib, k) + wc * C.getComponent(ic, k);
-          rgb[o * 3 + k] = (col * (lit * F.sunColor[k] + F.hemi * (F.ground[k] + (F.sky[k] - F.ground[k]) * up))) / Math.PI;
+        let gefaerbt = false;
+        for (let q = 0; q < nB; q++) {
+          const z = wa * azB[q] + wb * bzB[q] + wc * czB[q];
+          const tief = tiefB[q];
+          const stufe = stufeB[q];
+          if (stufe > 0 ? (fruehB[q] ? z >= tief[o] - stufe : z > tief[o] + stufe) : z >= tief[o]) continue;
+          if (tief[o] === Infinity) nPunkte[q]++;
+          // (bei grober Tiefe bleibt die vorderste stehen: Wer mehr als einen Schritt hinter ihr liegt, verliert)
+          tief[o] = Math.min(z, tief[o]);
+          if (!gefaerbt) {
+            gefaerbt = true;
+            if (!geholt) {
+              geholt = true;
+              [ia, ib, ic].forEach((i, ecke) => {
+                for (let k = 0; k < 3; k++) {
+                  eN[ecke * 3 + k] = N.getComponent(i, k);
+                  eC[ecke * 3 + k] = C.getComponent(i, k);
+                  if (C2) eC2[ecke * 3 + k] = C2.getComponent(i, k);
+                  if (E) eE[ecke * 3 + k] = E.getComponent(i, k);
+                }
+              });
+            }
+            let nx = wa * eN[0] + wb * eN[3] + wc * eN[6];
+            let ny = wa * eN[1] + wb * eN[4] + wc * eN[7];
+            let nz = wa * eN[2] + wb * eN[5] + wc * eN[8];
+            const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+            nx /= len;
+            ny /= len;
+            nz /= len;
+            const lit = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]) * F.sun;
+            const up = 0.5 * ny + 0.5;
+            for (let k = 0; k < 3; k++) {
+              const col = wa * eC[k] + wb * eC[3 + k] + wc * eC[6 + k];
+              const selbst = E ? wa * eE[k] + wb * eE[3 + k] + wc * eE[6 + k] : 0;
+              const licht = lit * F.sunColor[k] + F.hemi * (F.ground[k] + (F.sky[k] - F.ground[k]) * up);
+              farbe[k] = (col * licht) / Math.PI + selbst;
+              if (C2) farbe2[k] = ((wa * eC2[k] + wb * eC2[3 + k] + wc * eC2[6 + k]) * licht) / Math.PI + selbst;
+            }
+          }
+          const rgb = rgbB[q];
+          rgb[o * 3] = farbe[0];
+          rgb[o * 3 + 1] = farbe[1];
+          rgb[o * 3 + 2] = farbe[2];
+          if (C2) {
+            const rgb2 = rgb2B[q];
+            rgb2[o * 3] = farbe2[0];
+            rgb2[o * 3 + 1] = farbe2[1];
+            rgb2[o * 3 + 2] = farbe2[2];
+          }
         }
       }
     }
   }
-  return { w, h, tief, rgb, n };
+  return faelle.map((_, q) => ({ w, h, tief: tiefB[q], rgb: rgbB[q], rgb2: rgb2B[q], n: nPunkte[q] }));
 }
 
 /** Helligkeit (Y, linear) eines Farbwerts. */

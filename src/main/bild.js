@@ -11,6 +11,7 @@ import { storePicture, PIC_MAX } from '../save.js';
 import { carMatrix, localToWorld, tmpV, tmpV2 } from './kameras.js';
 import { m } from '../scenes/context.js';
 import { SPIEGEL } from '../world/spiegel.js';
+import { fernZoom } from '../models/vehicles.js';
 
 // Bildeffekte über dem fertigen Bild aus Welt und Cockpit (sonst wirkt das Cockpit wie aufgeklebt):
 // Vignette, Blitz und Überblendung per Mischung; Frosch-Grünstich und Funkloch-Bildstörung brauchen
@@ -178,6 +179,10 @@ export function renderFrame(cockpitOn) {
   frameNo++;
   // neue Bilder von Mittelbildschirm und OMI auf die Grafikkarte, bevor der erste Durchgang beginnt
   flushLiveCanvases(renderer);
+  // Verkehr: weit vom Auge des Bilds die Fernform (models/fernform.js), für alle Durchgänge dieses Bilds dieselbe
+  const zoom = fernZoom(camera);
+  m.traffic.formen(camera.position.x, camera.position.z, zoom);
+  m.gegen.formen(camera.position.x, camera.position.z, zoom);
   // die weite Schattenkarte (Schatten der Landschaft) gilt für alle Durchgänge dieses Bilds
   m.sky.far.render(renderer, scene, tesla.root);
   // (__MA.redraw: Rückspiegel und Rückfahrkamera laufen vor renderWorld und läsen sonst die Schattenkarte des Bilds davor)

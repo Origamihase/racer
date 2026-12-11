@@ -52,6 +52,14 @@ export function brakeLight(c, acc, dt, hard = false) {
 }
 const _cf = { x: 0, z: 0, th: 0, y: 0, k: 0, dk: 0, xr: 0, g: 0 };
 
+/** Abstand eines Fahrzeugs (Mitte seiner Länge) zum Auge bei (ex, ez), am Boden gemessen. */
+export function augenAbstand(v, ex, ez) {
+  const p = v.group.position;
+  const dx = p.x - ex;
+  const dz = p.z - ez;
+  return Math.sqrt(dx * dx + dz * dz);
+}
+
 let nextId = 1;
 
 const NONE = Object.freeze([]);
@@ -134,6 +142,7 @@ export class Traffic {
     v.group.visible = true;
     v.setBrake(false);
     v.setBlink(0);
+    v.formNeu = true; // (Fernform: nimmt beim nächsten Bild die Form seiner Seite der Schwelle, Vehicle.formNach)
     return v;
   }
 
@@ -266,6 +275,16 @@ export class Traffic {
   placeAll(sPlayer) {
     for (const c of this.cars) this.place(c, sPlayer);
     for (const o of this.oncoming) this.placeOncoming(o, sPlayer);
+  }
+
+  /**
+   * Nah- oder Fernform jedes Fahrzeugs nach seinem Abstand zum Auge bei (ex, ez) wählen (models/vehicles.js FERN,
+   * Vehicle.formNach); zoom: Faktor der Schwelle (fernZoom). Einmal je Bild vor dem Zeichnen (main/bild.js): Die Form
+   * gilt dann für alle Durchgänge dieses Bilds.
+   */
+  formen(ex, ez, zoom) {
+    for (const c of this.cars) c.v.formNach(augenAbstand(c.v, ex, ez), zoom);
+    for (const o of this.oncoming) o.v.formNach(augenAbstand(o.v, ex, ez), zoom);
   }
 
   /** Spieler-Infos: { s, x, speed, len, w } */

@@ -26,6 +26,10 @@
 //    die Regel des Eigentümers vom 19.11.2026, am 09.12.2026 bekräftigt: „Während der Fahrt soll nichts in die
 //    Bildschirmmitte.“), im Cockpit und in der Drohnensicht, in sechs Fenstergrößen von 1920 × 1080 bis 667 × 375.
 //    Ausnahmen gibt es nur mit Namen in sicht-check.js: die gekauften Abdeckungen und was nur im Stand zu sehen ist.
+// 7. Verkehr in der Ferne: Nach jedem Bild trägt jedes Fahrzeug die Form seines Abstands zum Auge dieses Bilds (weiter
+//    als FERN.ab die Fernform, src/models/vehicles.js und fernform.js), und genau eine der beiden ist sichtbar. Was die
+//    Formen selbst taugen, rechnet tools/fernverkehr-test.mjs ohne Grafik; dass das Spiel sie je Bild auch wählt
+//    (main/bild.js renderFrame), sieht nur der Browser.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
@@ -72,6 +76,8 @@ const GROESSEN = [[1920, 1080], [1280, 720], [1024, 768], [1024, 600], [844, 390
 // bringt `npx playwright install --with-deps` mit. Liberation Sans hat die Maße von Arial (Windows), DejaVu Sans ist
 // breit wie die Schrift vieler Linux-Rechner: Was dort umbricht, wird höher und rückt zur Mitte.
 const SCHRIFTEN = ['Liberation Sans', 'DejaVu Sans'];
+// Verkehr in der Ferne: Schwelle (m) und Band wie FERN in src/models/vehicles.js (unten gegen den Quelltext geprüft)
+const FERN = { ab: 200, band: 0.05 };
 
 let failed = 0;
 const ok = (cond, msg) => {
@@ -85,6 +91,12 @@ const sek = (t) => `${((Date.now() - t) / 1000).toFixed(0)} s`;
 // die Formel der Biegung steht in stuetzpunkte.mjs noch einmal (in der Seite gibt es curvePoint nicht): Die Konstante
 // muss dieselbe sein
 ok(/const U0 = 0\.7;/.test(readFileSync(new URL('../src/curve.js', import.meta.url), 'utf8')), 'src/curve.js: U0 ist nicht mehr 0,7 – tools/lib/stuetzpunkte.mjs (bieg) anpassen');
+// ebenso Schwelle, Band und Zoom der Fernformen des Verkehrs (verkehrsFormen rechnet in der Seite nach, was das Spiel wählt)
+{
+  const q = readFileSync(new URL('../src/models/vehicles.js', import.meta.url), 'utf8');
+  ok(q.includes(`export const FERN = { ab: ${FERN.ab}, band: ${FERN.band} };`) && q.includes('export const fernZoom = (camera) => Math.max(1, camera.projectionMatrix.elements[5] * TAN29);') && q.includes('const TAN29 = Math.tan((29 * Math.PI) / 180);'),
+    'src/models/vehicles.js: FERN oder fernZoom haben sich geändert – tools/welt-probe.mjs (FERN, verkehrsFormen) anpassen');
+}
 
 /** Wie viele Farbtöne (je Kanal 16 Stufen) ein Bild hat: ein leeres hat eine Handvoll. */
 function farben(b) {
@@ -92,6 +104,130 @@ function farben(b) {
   for (let i = 0; i < b.data.length; i += 16) s.add((b.data[i] >> 4) * 256 + (b.data[i + 1] >> 4) * 16 + (b.data[i + 2] >> 4));
   return s.size;
 }
+
+/**
+ * In der Seite, nach einem Bild: die Form jedes Fahrzeugs des Verkehrs gegen seinen Abstand zum Auge dieses Bilds
+ * (lage false). Gibt zurück, wie viele in Nah- und Fernform stehen (je Quelle), wie viele keine Fernform haben
+ * (Polizei, Schwertransport, Begleitfahrzeug) und was nicht stimmt (falsch).
+ * lage true: die gebaute Lage (siehe unten, „eine gebaute Lage“) – setzt eigene Fahrzeuge in feste Abstände, zeichnet,
+ * rückt sie, zeichnet wieder, räumt sie weg; gibt die Bilder (Zahl), die Fahrzeuge und was nicht stimmt zurück.
+ */
+function verkehrsFormen([ab, band, lage]) {
+  const T = __MA.traffic;
+  const G = __MA.gegen;
+  const cam = __MA.camera;
+  const e = cam.matrixWorld.elements;
+  const zoom = Math.max(1, cam.projectionMatrix.elements[5] * Math.tan((29 * Math.PI) / 180));
+  // (Ort in der Welt aus den Matrizen, nicht aus der Rechnung des Spiels)
+  const abstand = (v) => Math.hypot(v.group.matrixWorld.elements[12] - e[12], v.group.matrixWorld.elements[14] - e[14]);
+  /** 'nah' | 'fern', oder was an der Sichtbarkeit der beiden Formen nicht stimmt. */
+  const form = (v) => {
+    const fern = v.fern ? v.fern.filter((o) => o.visible).length : 0;
+    const nah = v.nah.filter((o) => o.visible).length;
+    if (fern === 0 && nah === v.nah.length) return 'nah';
+    if (v.fern && fern === v.fern.length && nah === 0) return 'fern';
+    return `${nah} von ${v.nah.length} Netzen der Nahform und ${fern} von ${v.fern ? v.fern.length : 0} der Fernform sichtbar`;
+  };
+  const wer = (name, v, d) => `${name} ${v.kind} in ${d.toFixed(1)} m${zoom > 1 ? ` (Zoom ${zoom.toFixed(2)})` : ''}`;
+
+  if (!lage) {
+    const out = { nah: 0, fern: 0, gegenNah: 0, gegenFern: 0, ohne: 0, falsch: [] };
+    for (const [name, vor, liste] of [['Verkehr', '', [...T.cars, ...T.oncoming]], ['Gegenverkehr', 'gegen', G.cars]]) {
+      for (const c of liste) {
+        const v = c.v;
+        if (!v.fern) {
+          // (nur diese drei behalten immer die Nahform: selten, mit eigenen Lichtern)
+          if (['polizei', 'schwer', 'begleit'].includes(v.kind)) out.ohne++;
+          else out.falsch.push(`${name} ${v.kind}: hat keine Fernform`);
+          continue;
+        }
+        const d = abstand(v);
+        const f = form(v);
+        const soll = d > ab * zoom * (1 + band) ? 'fern' : d < ab * zoom * (1 - band) ? 'nah' : null;
+        if (f !== 'nah' && f !== 'fern') out.falsch.push(`${wer(name, v, d)}: ${f}`);
+        else if (soll && soll !== f) out.falsch.push(`${wer(name, v, d)}: in der ${f === 'fern' ? 'Fern' : 'Nah'}form`);
+        else out[f === 'fern' ? (vor ? 'gegenFern' : 'fern') : vor ? 'gegenNah' : 'nah']++;
+      }
+    }
+    return out;
+  }
+
+  const P = __MA.game.player;
+  const out = { bilder: 0, fahrzeuge: 0, zoom, falsch: [] };
+  const eigene = [];
+  const gegen = [];
+  // Ein Fahrzeug ziel Meter (mal dem Zoom dieser Kamera) vor das Auge stellen, drei Meter neben die Achse; ziel < 0:
+  // dahinter. Direkt in der Welt und nicht auf seiner Spur (Traffic.place): Auf Zubringern und in Orten liegt die
+  // Autobahn des Verkehrs hunderte Meter neben dem Wagen, und wo die Probe am Ende steht, soll nichts ändern.
+  const setze = (v, ziel) => {
+    const d = Math.abs(ziel) * zoom;
+    v.group.position.set(e[12] + 3, 0, e[14] - Math.sign(ziel) * Math.sqrt(d * d - 9));
+    v.group.rotation.set(0, 0, 0);
+    v.group.scale.setScalar(1);
+    v.group.updateMatrixWorld(true);
+  };
+  const neu = (kind, ziel) => {
+    const c = T.spawn(P.s + ziel, 2, { kind, speed: 30 });
+    setze(c.v, ziel);
+    eigene.push(c);
+    out.fahrzeuge++;
+    return c;
+  };
+  /** Zeichnen und nachsehen: erwartet je Fahrzeug [Name, Fahrzeug, Form, Zone], Zone = Abstand / (Schwelle × Zoom). */
+  const bild = (erwartet) => {
+    __MA.redraw();
+    out.bilder++;
+    for (const [name, v, soll, zone] of erwartet) {
+      const d = abstand(v);
+      const f = form(v);
+      const z = d / (ab * zoom);
+      if (z < zone[0] || z > zone[1]) out.falsch.push(`${wer(name, v, d)}: Die Lage kam nicht zustande (soll bei ${zone.map((x) => Math.round(x * ab * zoom)).join(' bis ')} m stehen)`);
+      else if (f !== soll) out.falsch.push(`${wer(name, v, d)}: ${f === 'nah' || f === 'fern' ? `in der ${f === 'fern' ? 'Fern' : 'Nah'}form` : f}, soll ${soll}`);
+    }
+  };
+  const NAH = [0, 1 - band];
+  const FERN = [1 + band, 99];
+  const BAND_UNTEN = [1 - band, 1];
+  const BAND_OBEN = [1, 1 + band];
+  try {
+    // 1. frisch eingesetzt: Jedes nimmt die Form seiner Seite der Schwelle, auch im Band; hinter dem Wagen wie davor;
+    //    das Begleitfahrzeug hat keine Fernform
+    const a = [['kompakt', 60, 'nah', NAH], ['lkw', 150, 'nah', NAH], ['kombi', 197, 'nah', BAND_UNTEN], ['suv', 203, 'fern', BAND_OBEN], ['transporter', 260, 'fern', FERN], ['wohnmobil', 420, 'fern', FERN], ['klein', -150, 'nah', NAH], ['limo', -260, 'fern', FERN], ['begleit', 320, 'nah', FERN]]
+      .map(([kind, ziel, soll, zone]) => [`Verkehr, frisch eingesetzt auf ${ziel} m,`, neu(kind, ziel).v, soll, zone]);
+    bild(a);
+    // 2. eins wandert: im Band bleibt die Form, wie sie ist, dahinter wechselt sie, und zurück ebenso
+    const kombi = eigene[2];
+    for (const [ziel, soll, zone] of [[205, 'nah', BAND_OBEN], [215, 'fern', FERN], [195, 'fern', BAND_UNTEN], [185, 'nah', NAH]]) {
+      setze(kombi.v, ziel);
+      bild([[`Verkehr, gerückt auf ${ziel} m,`, kombi.v, soll, zone]]);
+    }
+    // 3. Gegenverkehr der Landstraße (Gegenverkehr.formen): frisch weit weg, dann nah, im Band, weit
+    const g = { v: G.acquire('kompakt') };
+    G.cars.push(g);
+    gegen.push(g);
+    out.fahrzeuge++;
+    let frisch = true;
+    for (const [ziel, soll, zone] of [[260, 'fern', FERN], [150, 'nah', NAH], [205, 'nah', BAND_OBEN], [230, 'fern', FERN]]) {
+      setze(g.v, ziel);
+      bild([[`Gegenverkehr, ${frisch ? 'frisch eingesetzt' : 'gerückt'} auf ${ziel} m,`, g.v, soll, zone]]);
+      frisch = false;
+    }
+  } finally {
+    // wegräumen: Der Verkehr ist danach wieder, wie er war
+    for (const c of eigene) {
+      const i = T.cars.indexOf(c);
+      if (i >= 0) T.cars.splice(i, 1);
+      T.releaseVehicle(c.v);
+    }
+    for (const g of gegen) {
+      const i = G.cars.indexOf(g);
+      if (i >= 0) G.cars.splice(i, 1);
+      G.release(g);
+    }
+  }
+  return out;
+}
+const verkehr = { nah: 0, fern: 0, gegenNah: 0, gegenFern: 0, ohne: 0 };
 
 // die vier Ansichten jedes Halts: Name, Sicht des Spiels, Kamera (null: die des Spiels)
 const ANSICHTEN = [['cockpit', 'cockpit', null], ['drohne', 'drone', null], ['zurück', 'drone', KAMERA.zurueck], ['hoch', 'drone', KAMERA.hoch]];
@@ -190,6 +326,9 @@ async function ansichten(wo, mitLast) {
     reihe.push(b);
     if (NUR_BILDER) continue;
     ok(farben(b) > 20, `${wo}, Ansicht ${name}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+    const V = await s.ev(verkehrsFormen, [FERN.ab, FERN.band, false]);
+    for (const k of Object.keys(verkehr)) verkehr[k] += V[k];
+    ok(!V.falsch.length, `${wo}, Ansicht ${name}: Verkehr in der falschen Form –\n${V.falsch.slice(0, 6).map((x) => `    ${x}`).join('\n')}`);
     if (mitLast && (name === 'cockpit' || name === 'drohne')) {
       const L = await s.ev(() => {
         const r = __MA.renderer.info;
@@ -240,6 +379,11 @@ if (!NUR_BILDER) {
   ok(neu.length <= GRENZEN.programmeNeu, `${neu.length} Shader-Programme erst unterwegs übersetzt (Grenze ${GRENZEN.programmeNeu}): jedes ruckelt beim ersten Auftreten`);
   console.log(`Last: Cockpit bis ${last.cockpit.dreiecke.toLocaleString('de')} Dreiecke und ${last.cockpit.aufrufe} Aufrufe je Bild; außen bis ${last.aussen.dreiecke.toLocaleString('de')} und ${last.aussen.aufrufe}`);
   console.log(`Bestand: bis ${bestand.geometrien} Geometrien, ${bestand.texturen} Texturen; ${neu.length} Shader-Programme unterwegs neu (nach ${bekannt.size} beim Laden)`);
+  // Nur auf der ganzen Rundfahrt verlangt (auf den ersten Halten allein muss kein Fahrzeug da sein), und nur die
+  // Fernform: Nach jedem Sprung setzt das Spiel den Verkehr weit voraus, ein nahes Fahrzeug an einem Halt wäre Zufall.
+  // Beide Formen und den Wechsel prüft die gebaute Lage unten.
+  if (HALTE === Infinity) ok(verkehr.fern > 0, `Verkehr in der Ferne: auf der Rundfahrt kein Fahrzeug in der Fernform gesehen (${verkehr.nah} in der Nahform) – so prüft die Probe an den Halten nichts`);
+  console.log(`Verkehr in der Ferne: ${verkehr.nah + verkehr.fern} Fahrzeuge in den Bildern der Rundfahrt, ${verkehr.fern} davon in der Fernform; Gegenverkehr der Landstraße ${verkehr.gegenNah + verkehr.gegenFern}, davon ${verkehr.gegenFern}; ohne Fernform (Polizei, Schwertransport, Begleitfahrzeug) ${verkehr.ohne}`);
 }
 
 // Regenhalt für die Stil-Kennzahlen des Bilderbogens (Paket P0 „Stylized 3D“, 09.12.2026: im Regen lief fast ein
@@ -261,6 +405,30 @@ if (!NUR_BILDER) {
     // mit dem Stand von main (nur Bilder für den Bilderbogen) bloß ein Hinweis: Dann fehlt dort dieses eine Bild
     if (NUR_BILDER) console.log(`Regenhalt ausgelassen: ${e.message}`);
     else ok(false, `Regenhalt: ${e.message}`);
+  }
+}
+
+// --- 7. Verkehr in der Ferne: eine gebaute Lage ---------------------------------------------------------------------
+// An den Halten der Rundfahrt steht der Verkehr weit voraus (nach jedem Sprung setzt ihn das Spiel neu): Ein nahes
+// Fahrzeug kommt dort kaum je ins Bild, und keins wechselt die Form. Deshalb zum Schluss die Lage gebaut statt gesucht
+// (tools/PRUEFEN.md, „Zufall“), dort, wo der Wagen gerade steht, und ohne dass die Welt weiterläuft: Fahrzeuge in
+// festen Abständen vor und hinter dem Auge, eins wandert durch das Band und zurück, dazu eins des Gegenverkehrs der
+// Landstraße und ein Begleitfahrzeug, das keine Fernform hat. Nach jedem Bild (__MA.redraw: derselbe Weg wie jedes
+// Bild der Fahrt, main/bild.js renderFrame) muss jedes die Form tragen, die sein Abstand zum Auge verlangt.
+if (!NUR_BILDER) {
+  const tv = Date.now();
+  try {
+    // (ein Bild der Fahrt: Die letzte Ansicht hatte eine eigene Kamera, jetzt steht wieder die des Spiels)
+    await s.ev(() => {
+      __MA.view = 'drone';
+    });
+    await s.schritt(1 / 30);
+    const L = await s.ev(verkehrsFormen, [FERN.ab, FERN.band, true]);
+    ok(!L.falsch.length, `Verkehr in der Ferne, gebaute Lage –\n${L.falsch.slice(0, 8).map((x) => `    ${x}`).join('\n')}`);
+    ok(L.bilder >= 9 && L.fahrzeuge >= 10, `Verkehr in der Ferne, gebaute Lage: nur ${L.fahrzeuge} Fahrzeuge in ${L.bilder} Bildern`);
+    if (!L.falsch.length) console.log(`✓ Verkehr in der Ferne, gebaute Lage: ${L.fahrzeuge} Fahrzeuge in ${L.bilder} Bildern, jedes in der Form seines Abstands zum Auge (${sek(tv)})`);
+  } catch (e) {
+    ok(false, `Verkehr in der Ferne, gebaute Lage: ${e.message}`);
   }
 }
 ok(!s.fehler.length, `Die Seite meldet Fehler:\n    ${s.fehler.slice(0, 8).join('\n    ')}`);

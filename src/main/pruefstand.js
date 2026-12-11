@@ -8,7 +8,8 @@ import { createNatureKit } from '../world/kit/nature.js';
 import { cityKit } from '../world/xxl/towns.js';
 import { SCENE } from '../world/xxl/charge.js';
 import { shotAt, windowAt } from '../world/xxl/brunnentv.js';
-import { rowStats, setRowCull, setRowFirst, setRowLod } from '../world/rowcull.js';
+import { rowStats, setRowCull, setRowFirst } from '../world/rowcull.js';
+import { setFernVerkehr } from '../models/vehicles.js';
 import { loadPictures } from '../save.js';
 import * as sicht from '../ui/sicht.js';
 import { skyline } from '../map/skyline.js';
@@ -54,10 +55,11 @@ export function installPruefstand() {
     set rowFirst(on) {
       setRowFirst(on);
     },
-    // Formen der Ferne (Paket B1; Prüfschalter für die Laptop-Messung alt gegen neu, fällt mit Paket B2 wieder weg):
-    // true nach Abstand (Standard), 0 / 1 / 2 überall Nah-, Mittel- oder Fernform, false wie vor Paket B1
-    set fernformen(mode) {
-      setRowLod(mode);
+    // Fernformen des Verkehrs (Paket B2; Prüfschalter für die Laptop-Messung alt gegen neu, fällt mit dem nächsten
+    // Paket wieder weg): true nach Abstand (Standard), false jedes Fahrzeug in der Nahform wie vor Paket B2, 'immer'
+    // jedes in der Fernform (Vergleichsbilder aus der Nähe)
+    set fernverkehr(modus) {
+      setFernVerkehr(modus);
     },
     // Qualität „Auto“ (adaptResolution): Sparstufe (Rückspiegel-Takt, Seitenfenster) und Schärfe; inside: Der Stand
     // der Bilder mit Cockpit ist an der Reihe, trial und wait gehören zu ihm
