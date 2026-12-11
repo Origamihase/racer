@@ -7,7 +7,6 @@ import { places } from '../map/graph.js';
 import { buildHandMegaphone } from '../models/megaphone.js';
 import { clamp, smoothstep } from '../util.js';
 import { storeSave } from '../save.js';
-import { stopRun } from './stop.js';
 import { standSeen } from '../world/xxl/popstand.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { m } from './context.js';
@@ -49,17 +48,11 @@ export function hookTv() {
     storeSave(m.save);
     tvBegin(e);
   };
-  // Fürs Überspringen (sceneSkip) zählt auf dem Handy auch ein Tipp aufs Bild, in jeder Touch-Bedienung (in
-  // „Wischen“ meldet ihn schon die Lenkfläche); die Knöpfe liegen darüber und fangen ihren Druck selbst. Ebenso in der
-  // Startszene (chargeStep), wo die Touch-Bedienung noch gar nicht zu sehen ist
+  // Fürs Überspringen der Startszene (start.js) zählt auf dem Handy auch ein Tipp aufs Bild, wo die Touch-Bedienung
+  // noch gar nicht zu sehen ist; BrunnenTV und Ladestopp lassen sich nicht überspringen (Testfahrt 11.12.2026)
   m.renderer.domElement.addEventListener('pointerdown', () => {
-    if (stopRun.on || m.state === 'charge') m.input.anyKey = true;
+    if (m.state === 'charge') m.input.anyKey = true;
   });
-}
-
-/** Überspringen einer Szene (Ladestopp; BrunnenTV nicht): jede Taste oder Bestätigung, sobald skip Sekunden vorbei sind. */
-export function sceneSkip(r, t, skip) {
-  if (r.skipT < 0 && t > skip && (m.input.anyKey || m.input.take('confirm'))) r.skipT = t;
 }
 
 /** Game.onBrunnenTV: Der Wagen steht am Brunnen. Ohne Brunnen der Welt (Prüfstand) läuft der Fahrplan ohne Bild. */

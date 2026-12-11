@@ -64,7 +64,7 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
     world: {
       trip: () => trip, stopping: () => !!arrival.pending, release: () => arrival.release(), square: () => null, town: () => null,
       hold: (sec) => (arrival.held = { s: trip.s + 0.3, sec, place: sec.place, park: -1 }),
-      chargeSpot: (v) => arrival.chargeSpot(trip, v), charge: (v) => arrival.charge(trip, v),
+      chargeSpot: (v, press) => arrival.chargeSpot(trip, v, press), charge: (v) => arrival.charge(trip, v),
     },
   });
   game.start({ upgrades: {}, best: {} });

@@ -428,11 +428,12 @@ let stream12;
   ok(!/sceneSkip\(tvRun/.test(main) && !/tvRun\.skipT/.test(main), 'main.js: Tasten oder Gamepad überspringen die Folge');
   const at = main.indexOf("domElement.addEventListener('pointerdown'");
   const tap = main.slice(at, at + 160);
-  ok(tap.includes('stopRun.on') && !tap.includes('tvRun'), `main.js: ein Tipp aufs Bild überspringt die Folge (${tap.split('\n')[1]})`);
+  // (seit der Testfahrt vom 11.12.2026 auch den Ladestopp nicht mehr: nur die Startszene, state 'charge')
+  ok(at >= 0 && !tap.includes('stopRun') && !tap.includes('tvRun') && !/sceneSkip\(stopRun/.test(main), `main.js: ein Tipp aufs Bild überspringt die Folge oder den Ladestopp (${tap.split('\n')[1]})`);
   // kein Text, kein Tipp, keine Taste spricht mehr vom Überspringen der Folge (Startszene und Ladestopp schon)
   const texts = ['ui/controls.js', 'ui/first-tips.js', 'ui/drive-hint.js', 'ui/menus.js', 'data.js', 'world/xxl/brunnentv.js'].map((f) => [f, src(f)]);
   for (const [f, t] of texts) ok(!/BrunnenTV[^'`\n]{0,40}(überspring|skip)|(überspring|skip)[^'`\n]{0,40}BrunnenTV/i.test(t.replace(/^\s*(\/\/|\*).*$/gm, '')), `${f}: Text über das Überspringen von BrunnenTV`);
-  ok(/id: 'skip'.*note: 'Startszene und Ladestopp\.'/.test(src('ui/controls.js')), 'Steuerung: „Szene überspringen“ nennt noch BrunnenTV');
+  ok(/id: 'skip'.*note: 'Nur die Startszene – BrunnenTV und Ladestopp laufen immer ganz\.'/.test(src('ui/controls.js')), 'Steuerung: „Szene überspringen“ nennt mehr als die Startszene');
   // eine Folge am Ziel, während der Spieler alles drückt, was die Steuerung hergibt: Sie läuft bis TV.end
   for (const way of [false, true]) {
     const log = [];

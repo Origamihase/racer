@@ -250,7 +250,10 @@ function stream(skip, plan = true) {
     // keine Gebote: die Route bleibt, wie sie ist (der Zufall läuft in allen drei Streams gleich)
     game.T.bid = Math.max(game.T.bid, 60);
     if (!planned && game.t > 1) {
-      game.akku.planStop();
+      // der erste Ladepark am Weg (Taste L nähme seit dem 11.12.2026 den wirklich nächsten Ladeplatz, hier die Säule im
+      // Nachbarort Hanau als Abstecher: geprüft wird aber der Stopp im Park)
+      const r = trip.restsAhead(4).find((q) => q.park >= 0);
+      if (r) trip.setStop(r.park);
       planned = trip.stop >= 0;
       ok(planned, 'Ladestopp lässt sich nicht einplanen');
     }

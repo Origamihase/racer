@@ -706,7 +706,7 @@ export class Traffic {
   }
 
   /** Polizei Gifhorn kommt von hinten auf der Überholspur. */
-  police(sPlayer, text) {
+  police(sPlayer, text, vPlayer = 0) {
     this.policeText = text;
     // einzige Rücksicht auf die freigeschaltete Spur: Dort säße sie Mini Adam sonst im Nacken
     const lane = this.leftOpen ? 1 : 0;
@@ -714,8 +714,11 @@ export class Traffic {
     // Anlauf von hinten, kommt sie diesmal nicht
     const s = this.begin !== null ? Math.max(sPlayer - 170, this.begin + 40) : sPlayer - 170;
     if (s > sPlayer - 60) return null;
-    const car = this.spawn(s, lane, { kind: 'polizei', speed: 185 * KMH, behavior: 'polizei' });
-    car.v0 = 185 * KMH;
+    // (schneller als der Wagen, auch wenn Mini Adam rast: Sonst fuhr sie mit Martinshorn ewig unsichtbar hinter ihm her –
+    // Testfahrt 11.12.2026: „Ich höre oft eine Polizeisirene, aber sehe keine Polizei“)
+    const v = Math.max(185 * KMH, vPlayer + POLICE_GAIN);
+    const car = this.spawn(s, lane, { kind: 'polizei', speed: v, behavior: 'polizei' });
+    car.v0 = v;
     car.passed = true; // kommt von hinten – erst wenn sie vorbei ist, kann man sie überholen
     return car;
   }
@@ -741,6 +744,9 @@ function workSpeed(c, W) {
   if (u > BAU_LEN) return Infinity;
   return Math.sqrt(WORK.v * WORK.v + 2 * WORK.dec * Math.max(0, -u));
 }
+
+// so viel schneller als Mini Adam fährt die Polizei mindestens heran (m/s, 60 km/h): Sie ist in gut zehn Sekunden vorbei
+const POLICE_GAIN = 60 * KMH;
 
 // so weit vor der letzten Ausfahrt einer endenden Autobahn kommen keine Fahrzeuge mehr hinzu und alle ordnen sich rechts ein
 const END_ROOM = 650;

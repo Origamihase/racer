@@ -555,10 +555,15 @@ export class EreignissePart {
     }
 
     // Frosch-Flackern
+    // (Codewort „Frosch“, wenn das Bild grün flackert – ein schlechtes HDMI-Kabel: youtu.be/u8sHNWmPoNY?t=3637; seltener
+    // seit der Testfahrt vom 11.12.2026, und beim ersten Mal sagt der Rand, was das Grün ist: „Es blinkt manchmal über das
+    // ganze Bild grün – warum?“)
     if (T.frog <= 0) {
-      T.frog = rand(170, 300);
+      T.frog = rand(300, 480);
       this.eco.cheer('funny');
-      this.fx.green(1.4);
+      this.fx.green(1.6);
+      if (!this.frogSeen) this.ui.toast('🐸 Frosch! Grünes Flackern = das HDMI-Kabel wackelt', 'info', 'frosch');
+      this.frogSeen = true;
       this.burst(CHAT.frog, 4, 1.5);
     }
 
@@ -578,7 +583,12 @@ export class EreignissePart {
         // die Kofferraum-Kamera ist ein Zoom, und darin liegt das Fleetball-Set (memes.js)
         this.memes.trunk();
       } else if (a.id === 'hupe') {
-        this.later(0.9, () => this.honk(true));
+        // (die Hupe ist Mini Adams eigene, ferngesteuert aus dem Chat: Der Rand sagt, wer gehupt hat – Testfahrt
+        // 11.12.2026: „Es hupt – aber wer hupt?“)
+        this.later(0.9, () => {
+          this.ui.toast(`📯 ${name} hupt per Fernsteuerung`, 'info', 'hupe');
+          this.honk(true);
+        });
         this.later(1.4, () => this.chat('Bimmel hurra! 📯'));
       } else if (a.id === 'heyomi') {
         this.heyOmi(name);
@@ -820,7 +830,7 @@ export class EreignissePart {
 
   callPolice(text) {
     if (this.policeCar) return;
-    this.policeCar = this.traffic.police(this.player.s, text);
+    this.policeCar = this.traffic.police(this.player.s, text, this.player.speed);
     if (!this.policeCar) return; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
     this.burst(CHAT.police, 3, 2.5);
     this.later(1, () => this.cockpit.nomi.setMood('worried', 2.5));

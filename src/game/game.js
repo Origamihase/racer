@@ -53,6 +53,16 @@ export const MEGAFON_STALE = 5;
 export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
 /** So viele Sekunden nach dem Start erinnert das Sprachstudio an frühere Streams (nach Gruß und ersten Geboten). */
 const MEMORY_AT = 40;
+/**
+ * Martinshorn (Game.sirenLevel): hinter dem Wagen erst auf behind Metern zu hören – dort ist die Polizei im Spiegel, in
+ * der Rückfahrkamera und aus der Drohne zu sehen –, vor ihm bis ahead Meter. Vorher fuhr sie hörbar 170 m hinter ihm,
+ * wo niemand sie sah (Testfahrt 11.12.2026).
+ */
+export const SIRENE = { behind: 90, ahead: 260 };
+/** Lautstärke des Martinshorns (0 … 1) bei ds Metern von der Polizei zum Wagen (positiv: sie ist vorn). */
+export function sirenAt(ds) {
+  return clamp(1 - (ds < 0 ? -ds / SIRENE.behind : ds / SIRENE.ahead), 0, 1);
+}
 const ZAHLWORT = ['null', 'eins', 'zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf'];
 
 export class Game {
@@ -172,6 +182,7 @@ export class Game {
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
+    this.frogSeen = false; // der Rand hat das Frosch-Flackern in diesem Stream schon erklärt (ereignisse.js)
     // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)
     this.heyOmiN = 0;
     // die SkylineTV-Hymne am Ortsschild (ziel.js hymneAmZiel): an welchen Zielorten schon gewürfelt
@@ -282,7 +293,7 @@ export class Game {
     // (die beiden Uhren des Sprachstudios laufen bei ihm, studio.js countdown; gewürfelt werden sie hier zwischen den
     // anderen, damit der Zufall des Streams derselbe bleibt)
     const { studio, greet, ...T } = {
-      bid: 0, durchsage: rand(28, 40), rahmen: rand(70, 100), funkloch: rand(110, 170), frog: rand(160, 260),
+      bid: 0, durchsage: rand(28, 40), rahmen: rand(70, 100), funkloch: rand(110, 170), frog: rand(240, 360),
       trunk: rand(120, 200), numbers: rand(80, 130), police: rand(200, 300), wiperChat: 0, sammel: rand(75, 110),
       studio: rand(26, 34), greet: rand(100, 170), cent5: rand(100, 160),
     };
@@ -760,7 +771,7 @@ export class Game {
     this.sirenLevel = 0;
     if (this.policeCar) {
       if (!this.traffic.cars.includes(this.policeCar)) this.policeCar = null;
-      else this.sirenLevel = clamp(1 - Math.abs(this.policeCar.s - p.s) / 260, 0, 1);
+      else this.sirenLevel = sirenAt(this.policeCar.s - p.s);
     }
 
     this.updateLeftLane(dt);
