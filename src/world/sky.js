@@ -81,7 +81,7 @@ const FADE = /* glsl */ `
 				float shCos = dot( shadowWorldNormal, shSun );
 				float shSide = sign( shCos );
 				#ifdef CW_WEICH_AUSSEN
-				shSide = mix( shSide, 1.0, vCwWeich );
+				shSide = mix( shSide, 1.0, cwWeich );
 				#endif
 				shadowWorldPosition = worldPosition + vec4( shadowWorldNormal * ( shSide * ( 1.0 - abs( shCos ) ) * directionalLightShadows[ i ].shadowNormalBias ), 0 );
 			}`);
