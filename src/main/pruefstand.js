@@ -1,7 +1,7 @@
 // Debug-Schnittstelle für Tests und Prüfbilder (?debug, aus main.js gelöst): window.__MA. Sie liest und stellt, was
 // main.js hält (Zustand, Ansicht, Kurs, Qualität „Auto“ …), über den Kontext m (scenes/context.js).
 import * as THREE from 'three';
-import { W, curveTable, curveAt, setWeich, weichIstAn, weichUniforms } from '../curve.js';
+import { W, curveTable, curveAt, setWeich, weichIstAn, setWeichAlt, weichIstAlt, weichUniforms } from '../curve.js';
 import { PROBE_MARKS } from '../game/course.js';
 import { installDebug } from '../world/xxl/debug.js';
 import { createNatureKit } from '../world/kit/nature.js';
@@ -72,6 +72,14 @@ export function installPruefstand() {
     },
     get bodenflecken() {
       return fleckenAn();
+    },
+    // Rechnung der weichen Materialien wie gemergt mit B3 (true) oder die günstigere Fassung (false, gleiches Bild);
+    // nur für die Laptop-Messung der Korrektur, fällt mit dem Ausroll-PR von B4
+    set weichAlt(an) {
+      setWeichAlt(an);
+    },
+    get weichAlt() {
+      return weichIstAlt();
     },
     get weich() {
       return weichUniforms.uWeich.value;
