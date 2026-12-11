@@ -84,6 +84,16 @@ export const FORMEN = {
 };
 const KLASSEN = Object.keys(FORMEN);
 /**
+ * Blattkarten der neuen Bäume (Prototyp Paket B4 hinter ?debug, world/baumwechsel.js, kit/baeume.js): Ein Netz, das
+ * userData.karten trägt (das Material der Karten), zeichnet nach seinen Formen die Karten (der vierte Bereich seiner
+ * Geometrie) als eigenen Aufruf auf denselben Instanzen – nur im Hauptbild (Art „bild“, also auch Fotos), nur in den
+ * Reihen der Nahform und davon nur in denen bis weite Meter vom Auge (gemessen wie FORMEN, mit Zoom und dem Maßstab
+ * der größten Pflanze der Reihe), nie in der Schattenkarte. an: aus der Qualität (main.js: aus bei „mittel“ und
+ * „niedrig“, bei „Auto“ erst ab der zweiten Sparstufe, Entscheidung E4.1). weite: Entscheidung E4.2 vergleicht 70 m
+ * mit 120 m (= Schwelle der Nahform).
+ */
+export const KARTEN = { weite: 70, an: true };
+/**
  * Kleine Stücke zusammenlegen: Spart die gröbere Form eines Stücks weniger als so viele Dreiecke, wird es mit der
  * feineren Form seines Nachbarn gezeichnet, in dessen Zeichenaufruf. Jede Form für sich hieße sonst oft ein Aufruf
  * für eine Handvoll Büsche. Gemessen auf der Rundfahrt der Welt-Probe, in den Durchgängen mit Formen der Ferne (alle
@@ -105,7 +115,7 @@ const _to = new Int32Array(ROLES);
 
 // Zähler für Prüfstände und Messungen (?debug: __MA.rows): gezeichnete und vorhandene Instanzen seit dem letzten
 // reset, davon je Form (nah, mittel, fern), Zeichenaufrufe der Stücke, gerechnete Hüllen
-export const rowStats = { drawn: 0, total: 0, bounds: 0, calls: 0, forms: [0, 0, 0] };
+export const rowStats = { drawn: 0, total: 0, bounds: 0, calls: 0, forms: [0, 0, 0], karten: 0 };
 // Für Prüfbilder und Messungen: aus zeichnet jeder Durchgang alle Instanzen. Ihre Reihenfolge bleibt die der Reihen,
 // der Vergleich an/aus zeigt also genau das, worauf es ankommt: ob irgendwo eine Reihe fehlt
 let enabled = true;
@@ -260,7 +270,7 @@ export class RowCull {
   plan(renderer, camera, object) {
     const frame = renderer.info.render.frame;
     let pass = this.passes.get(camera);
-    if (!pass) this.passes.set(camera, (pass = { frame: -1, first: 0, last: -1, n0: 0, n1: -1, m0: 0, m1: -1, klass: 0 }));
+    if (!pass) this.passes.set(camera, (pass = { frame: -1, first: 0, last: -1, n0: 0, n1: -1, m0: 0, m1: -1, k0: 0, k1: -1, klass: 0 }));
     if (pass.frame === frame) return pass;
     pass.frame = frame;
     // Die Kugeln gelten, solange die Bahn (curveStamp) und die Lage des Netzes dieselben sind: in allen Durchgängen
@@ -294,6 +304,8 @@ export class RowCull {
     let n1 = last;
     let m0 = first;
     let m1 = last;
+    pass.k0 = 0;
+    pass.k1 = -1;
     if (T !== null && last >= first) {
       const eye = camera.userData.rowEye || camera;
       // (die Kamera des Durchgangs steht, wo ihre Weltmatrix sagt; ein fremdes Auge ohne Eltern dort, wo es das Spiel
@@ -331,6 +343,16 @@ export class RowCull {
           n0 = m0;
           n1 = m0 - 1;
         }
+      }
+      // Reihen mit Blattkarten (KARTEN): die Hülle der nahen Reihen, die näher als weite stehen
+      if (pass.klass === 0 && KARTEN.an && KARTEN.weite > 0 && n0 <= n1) {
+        const dk = KARTEN.weite * zoom;
+        let ka = n0;
+        while (ka <= n1 && !this.within(ka, x, z, dk * Z[ka])) ka++;
+        let kb = n1;
+        if (ka <= n1) while (!this.within(kb, x, z, dk * Z[kb])) kb--;
+        pass.k0 = ka;
+        pass.k1 = kb;
       }
     }
     pass.n0 = n0;
@@ -582,7 +604,8 @@ export function cullByRows(mesh, cull) {
   const baseM = mesh.instanceMatrix;
   const baseC = mesh.instanceColor;
   // Stellvertreter je Art von Durchgang und Stück
-  const slots = new Array(KLASSEN.length * ROLES).fill(null);
+  // (und einer für die Blattkarten, KARTEN)
+  const slots = new Array(KLASSEN.length * ROLES + 1).fill(null);
   const ids = [];
   const slot = (k) => {
     let p = slots[k];
@@ -694,6 +717,16 @@ export function cullByRows(mesh, cull) {
         rowStats.drawn += count;
         rowStats.forms[form] += count;
         draw(renderer, camera, scene, geometry, material, k0 + _slot[i], _from[i], count, F[form]);
+      }
+    }
+    // Blattkarten (nicht in Schattenkarten: Die rufen ohne Szene)
+    const karten = mesh.userData.karten;
+    if (karten && scene && F[3] && pass.k0 <= pass.k1) {
+      const s = at(pass.k0);
+      const count = at(pass.k1 + 1) - s;
+      if (count > 0) {
+        rowStats.karten += count;
+        draw(renderer, camera, scene, geometry, karten, KLASSEN.length * ROLES, s, count, F[3]);
       }
     }
   };
