@@ -666,11 +666,13 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
       if (game.akku.warns > warned) {
         m.warns++;
         if (trip.stop < 0 && trip.post < 0 && !game.charging) {
-          const r = trip.nextRest((q) => game.akku.reachable(q));
           game.akku.planStop();
           // (der Weg führt jetzt über den Park: Was das Navi hinter dem Horizont versprach, galt dem alten Weg)
           promised.clear();
-          if (r && (r.post >= 0 ? trip.post === r.post : trip.stop === r.park)) {
+          // (Taste L nimmt seit dem 11.12.2026 den wirklich nächsten Ladeplatz, auch abseits des Wegs – nicht immer den,
+          // den OMI nennt; gezählt wird, was eingeplant ist, mit nextRest, das dann nur ihn kennt)
+          const r = trip.stop >= 0 || trip.post >= 0 ? trip.nextRest() : null;
+          if (r && r.planned) {
             m.planned++;
             m.parkKm.push(r.km);
           }

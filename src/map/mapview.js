@@ -573,7 +573,10 @@ export function placeLabels(view, cands, { dots = [], avoid = [], pad = 4, gap =
     const n = c.r > 0 ? 8 : 1;
     for (let k = last !== undefined && c.r > 0 ? -1 : 0; k < n; k++) {
       const spot = k < 0 ? last : order[k];
-      if (k >= 0 && spot === last) continue;
+      // (die Stelle vom letzten Bild kam schon mit k = −1 dran – nur bei Namen mit Punkt: Ein Schild hat eine einzige
+      // Stelle, und übersprang es sie, weil es im letzten Bild dort stand, fehlte es in jedem zweiten Bild – die
+      // Autobahnschilder im Navi blinkten, Testfahrt 11.12.2026)
+      if (k >= 0 && c.r > 0 && spot === last) continue;
       const [x0, y0] = c.r > 0 ? spotBox(sx, sy, c.r, gap, c.w, c.h, spot) : [sx - c.w / 2, sy - c.h / 2];
       const x1 = x0 + c.w;
       const y1 = y0 + c.h;

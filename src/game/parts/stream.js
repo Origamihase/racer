@@ -258,6 +258,8 @@ export class StreamPart {
         this.audio.confetti();
         break;
       case 'hupen':
+        // (Mini Adams eigene Hupe, ferngesteuert: Der Rand sagt, wer da hupt)
+        this.ui.toast('📯 Hupkonzert vom Chat: Mini Adams Hupe dreimal', 'info', 'hupe');
         for (let i = 0; i < 3; i++) this.later(0.5 + i * 0.45, () => this.audio.horn());
         break;
       case 'kofferraum':
@@ -272,7 +274,7 @@ export class StreamPart {
         this.later(7, () => this.running && this.end('abbruch'));
         break;
       case 'frosch':
-        this.fx.green(1.4);
+        this.fx.green(1.6);
         this.burst(CHAT.frog, 3, 1.5);
         break;
       default:

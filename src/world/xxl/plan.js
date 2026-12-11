@@ -343,10 +343,14 @@ export class Arrival {
    * und Halt), und dort wurde in dieser Durchfahrt noch nicht geladen. Ergebnis { sec, park, post, name }: derselbe
    * Ladestopp wie geplant (Akku.chargeOffer bietet ihn am Rand an, Taste L startet ihn mit charge).
    */
-  chargeSpot(trip, speed) {
+  chargeSpot(trip, speed, press = false) {
     const c = trip.section;
     const Z = POST_ZONE;
-    if (this.held || !c || c.charged || speed <= -0.15 || speed >= Z.crawl || trip.x < Z.x) return null;
+    // press (Taste L): auch in langsamer Fahrt, wenn der Wagen mit BRAKE_PLAN noch in der Zone zum Stehen kommt – sonst
+    // plante L dort die nächste, ferne Säule ein (Testfahrt 11.12.2026: „Ich stehe neben der Tankstelle und drücke L. Er
+    // plant den nächsten Stopp zu einer fernen Tankstelle“)
+    const fast = speed >= Z.crawl;
+    if (this.held || !c || c.charged || speed <= -0.15 || (fast && (!press || speed > Z.press)) || trip.x < Z.x) return null;
     if (this.pending && this.pending.sec !== c) return null;
     const park = c.kind === 'park' && c.spotS !== undefined && c.park >= 0;
     if (!park && (c.kind !== 'stadt' || c.start || c.postS === undefined)) return null;
@@ -354,7 +358,9 @@ export class Arrival {
     const pa = c.postAt || POST;
     const mid = park ? PARK.u : pa.u;
     const halt = park ? PARK.halt : pa.halt;
-    if (u < mid - Z.back || u > halt + Z.ahead) return null;
+    // (in Fahrt zählt, wo er nach dem sanften Bremsen steht, wie charge ihn hält)
+    const stand = fast ? u + 0.3 + (speed * speed) / (2 * BRAKE_PLAN) : u;
+    if (stand < mid - Z.back || stand > halt + Z.ahead) return null;
     return park ? { sec: c, park: c.park, post: -1, name: PARKS[c.park].name } : { sec: c, park: -1, post: c.place, name: postName(c.place) };
   }
 
@@ -364,7 +370,7 @@ export class Arrival {
    * dort meldet update das Ereignis. null: hier gibt es nichts zu laden, oder es beginnt erst nach dem Bremsen.
    */
   charge(trip, speed) {
-    const o = this.chargeSpot(trip, speed);
+    const o = this.chargeSpot(trip, speed, true);
     if (!o) return null;
     if (speed < 0.15) return this.chargeAt(trip, o);
     this.pending = { s: trip.s + 0.3 + (speed * speed) / (2 * BRAKE_PLAN), sec: o.sec, place: -1, park: o.park, post: o.post, square: null };
@@ -405,9 +411,10 @@ export class Arrival {
  * Zone der Ladesäule eines Orts bzw. der Bucht eines Ladeparks (Meter ab Abschnittsbeginn, POST bzw. PARK): von back
  * Metern vor der Mitte des Parks bis ahead Meter hinter den Haltepunkt, in der eigenen Spur (Wagenmitte rechts von x).
  * Steht der Wagen dort still Sekunden, lädt er an der geplanten Säule von selbst; unter crawl (m/s, gut 7 km/h) bietet
- * der Rand das Laden an (Taste L).
+ * der Rand das Laden an (Taste L). Taste L wirkt bis press (m/s, 50 km/h), wenn der Wagen nach dem sanften Bremsen
+ * (BRAKE_PLAN) in der Zone steht (chargeSpot mit press).
  */
-export const POST_ZONE = { back: 12, ahead: 15, x: 7.6, still: 0.6, crawl: 2 };
+export const POST_ZONE = { back: 30, ahead: 25, x: 7.6, still: 0.6, crawl: 2, press: 50 / 3.6 };
 
 /**
  * Linke Grenze der Wagenmitte neben der Brunneninsel (base: die Grenze des Profils): auf 20 m vor der Insel schiebt sie
