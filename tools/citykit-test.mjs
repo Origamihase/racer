@@ -5,7 +5,8 @@
 // Dazu der Zielbrunnen in allen Größen (Kamera für die Nahaufnahme 2–4 m vor dem Brunnen, freie Sicht) und der
 // Lageplan fürs Navi (layout.js townLayout) gegen den Plan und, für einige Orte, gegen die gebauten Meshes; dazu die
 // Rastanlage (Schleife, Heldenbucht, Säule, Kamera, Tür) gegen ihre gebauten Meshes, jeder Baustein gegen seine
-// Angaben (Ursprung, Breite, Tiefe, Höhe) und das Gelände der Wahrzeichen auf offene Ränder.
+// Angaben (Ursprung, Breite, Tiefe, Höhe) und das Gelände der Wahrzeichen auf offene Ränder. Das Auto mit Surfbrett
+// (carVanSurf) parkt nur in Seebädern (Bäderarchitektur im Steckbrief; Michael 12.12.: nicht in Hanau oder Petersberg).
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
@@ -103,7 +104,7 @@ function checkLayout(plan, where) {
   ok(houses.length === L.buildings.length, `${where}: ${L.buildings.length} Häuser im Lageplan, ${houses.length} im Plan`);
   ok(plan.items.filter((it) => city.info(it.name).kind === 'landmark').length === L.landmarks.length, `${where}: Wahrzeichen fehlen im Lageplan`);
 }
-const stats = { plans: 0, fountains: 0, kinds: {}, perSize: {}, sight: { min: Infinity, sum: 0, n: 0 }, specials: {} };
+const stats = { surf: { seebad: 0, falsch: 0, orte: new Set() }, plans: 0, fountains: 0, kinds: {}, perSize: {}, sight: { min: Infinity, sum: 0, n: 0 }, specials: {} };
 const t0 = Date.now();
 for (const [key, name, lat, lon, cc, n, pop] of PLACES) {
   const place = { key, name, lat, lon, cc, n, pop };
@@ -114,6 +115,11 @@ for (const [key, name, lat, lon, cc, n, pop] of PLACES) {
       const plan = city.planTown(place, { size, seed, goal });
       const where = `${key} ${size} Keim ${k}`;
       stats.plans++;
+      const surf = plan.items.filter((it) => it.name === 'carVanSurf').length;
+      if (L.profileOf(place).looks.some(([l]) => l === 'baeder')) {
+        stats.surf.seebad += surf;
+        if (surf) stats.surf.orte.add(name);
+      } else stats.surf.falsch += surf;
       stats.perSize[size] = (stats.perSize[size] ?? 0) + plan.fountains.length;
       ok(plan.fountains.length >= 1, `${where}: kein Brunnen`);
       const main = plan.fountains[0];
@@ -1097,6 +1103,9 @@ for (const e of terrainEdges) {
 }
 
 const avg = stats.sight.sum / Math.max(1, stats.sight.n);
+ok(stats.surf.falsch === 0, `Surfbrett außerhalb der Seebäder: ${stats.surf.falsch} Autos`);
+ok(stats.surf.seebad > 0, 'kein Surfbrett in den Seebädern');
+console.log(`Surfbrett: ${stats.surf.seebad} Autos in ${stats.surf.orte.size} Seebädern (${[...stats.surf.orte].join(', ')}), sonst keins`);
 console.log(`Orte: ${PLACES.length} · Pläne: ${stats.plans} (je Ort 4 Größen × ${SEEDS} Keime, mit und ohne Ziel) · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 console.log(`Brunnen gesamt: ${stats.fountains} · je Größe: ${SIZES.map((s) => `${s} ${(stats.perSize[s] / (PLACES.length * SEEDS)).toFixed(2)}`).join(', ')} je Ort`);
 console.log('Arten:', Object.entries(stats.kinds).map(([k, v]) => `${k} ${v}`).join(', '));

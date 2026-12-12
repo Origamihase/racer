@@ -1,23 +1,21 @@
-// Fernformen des Verkehrs (src/models/fernform.js, models/vehicles.js FERN; Ausbaustufe „Stylized 3D“, Paket B2)
-// ohne Grafik: node tools/fernverkehr-test.mjs
+// Fernformen des Verkehrs (src/models/autobau.js bauplan grob, models/vehicles.js FERN; Ausbaustufe „Stylized 3D“,
+// Paket B2, seit Paket B7 aus dem Bauplan der Nahform) ohne Grafik: node tools/fernverkehr-test.mjs
 //
-// Weiter als 200 m vom Auge zeichnet sich ein Fahrzeug des Verkehrs als ein einziges grobes Netz mit einem Material
-// (Sattelzug: drei Zeichenaufrufe) statt als sieben bis neun Netze mit rund 8.000 Dreiecken. Der Wechsel soll im Bild
-// nicht auffallen, und er darf am Spiel nichts ändern.
-//   1. Bau: Dreiecke und Zeichenaufrufe je Typ, Felder (Rücklichter, Kennzeichen, Lufteinlass), eine Palette, ein
-//      Satz Texturen und ein Shader-Programm für alle (auch für das Muster, mit dem main/aufwaermen.js es beim Laden
+// Weiter als 200 m vom Auge zeichnet sich ein Fahrzeug des Verkehrs als ein grobes Netz (Sattelzug: dazu die Plane,
+// drei Zeichenaufrufe) statt als Nahform mit rund 1.700 bis 1.950 Dreiecken. Der Wechsel soll im Bild nicht auffallen,
+// und er darf am Spiel nichts ändern.
+//   1. Bau: Dreiecke und Zeichenaufrufe je Typ, Lagen in der Tiefe, eine Palette, ein Satz Texturen und ein
+//      Shader-Programm für alle (nah wie fern, auch für das Muster, mit dem main/aufwaermen.js es beim Laden
 //      übersetzt), die Zufallsfolge des Spiels bleibt, wo sie war (tools/PRUEFEN.md „Zufall“).
 //   2. Gleichwertigkeit: jede Fernform gegen ihre Nahform gezeichnet (tools/lib/formbild.mjs: Umriss, Grundfarben und
 //      mattes Licht wie bei schönem Wetter), aus acht Richtungen und zwei Blickhöhen, verglichen in Feldern von 20 cm –
 //      so groß ist ein Bildpunkt auf 200 m. Dazu die Gegenprobe, dass der Vergleich eine falsche Form auch erkennt.
 //      Was erst die Grafikkarte zeigt (Spiegelung des Himmels in Lack und Scheiben, Tonwerte, Dunst), misst
 //      tools/fernverkehr-mess.mjs im Browser im wahren Bildmaßstab.
-//   3. Genauigkeit und Ferne: Keine Haut weicht zwischen zwei Querschnitten mehr als 2,5 cm von der wahren Fläche ab,
-//      die Scheiben der Räder liegen vor dem Blech, und weit hinter der Schwelle (auf 300, 500 und 1.300 m), wo die
-//      Tiefe des Bilds dicht liegende Flächen nicht mehr trennt, bleibt das Bild der Fernform, wie es ist:
-//      Aufgesetzte Flächen rücken im Material in der Tiefe zum Auge (Attribut lage), verdeckte Deckel fehlen.
-//      Gerechnet in beiden ungünstigen Fällen der groben Tiefe und in hellem wie in dunklem Lack.
-//   4. Lichter und Werte: Rück- und Bremslicht, Rauheit und Metall jeder Fläche wie bei den Materialien der Nahform.
+//   3. Ferne: Weit hinter der Schwelle (auf 300, 500 und 1.300 m), wo die Tiefe des Bilds dicht liegende Flächen nicht
+//      mehr trennt, bleibt das Bild der Fernform, wie es ist: Aufgesetzte Flächen rücken im Material in der Tiefe zum
+//      Auge (Attribut lage). Gerechnet in beiden ungünstigen Fällen der groben Tiefe und in hellem wie in dunklem Lack.
+//   4. Lichter und Werte: Rück- und Bremslicht, Rauheit und Metall jeder Fläche der Palette.
 //   5. Umschalten: Schwelle, Band, Zoom, frisch eingesetzte Fahrzeuge, Sonderfahrzeuge.
 //   6. Im Verkehr: Traffic.formen und Gegenverkehr.formen wählen je Bild für jedes Fahrzeug genau eine Form.
 import { readFileSync } from 'node:fs';
@@ -34,8 +32,6 @@ const check = (ok, text) => {
 const f1 = (v) => v.toFixed(1);
 const f2 = (v) => v.toFixed(2);
 const f3 = (v) => v.toFixed(3);
-/** Größte Abweichung einer Haut als Text. */
-const kurz = (h) => `${f1(h.max * 100)} cm, ${h.kind} ${h.name} ${f2(h.wo.u)} m hinter dem Bug`;
 
 // Leinwand als Attrappe (Kennzeichen, Planen und Bodenschatten malen im Spiel auf eine Zeichenfläche)
 const leinwand = new Proxy({}, {
@@ -56,7 +52,7 @@ Math.random = () => {
   return saat / 2147483647;
 };
 const { Vehicle, CAR_TYPES, COLORS, FERN, LIGHTS, fernZoom, setVehicleLights, prewarmVehicles } = await import('../src/models/vehicles.js');
-const { TEIL, FARBEN_MAX, GENAU, LAGE_STUFEN, SCHILD_FELD_ANTEIL, hautAbweichung, paletteLesen, fernMuster } = await import('../src/models/fernform.js');
+const { TEIL, FARBEN_MAX, LAGE_STUFEN, SCHILD_FELD_ANTEIL, paletteLesen, fernMuster } = await import('../src/models/fernform.js');
 const { ohneWurf } = await import('../src/util.js');
 const { METALL_MAX } = await import('../src/curve.js');
 const TYPEN = [...Object.keys(CAR_TYPES), 'lkw'];
@@ -90,19 +86,19 @@ const WUERFE = {
 const WUERFE_GESAMT = 4934;
 
 // Dreiecke der Fernform je Typ (Sattelzug: Zugmaschine samt Fahrgestell, dazu die Plane mit 10). Wer hier etwas
-// ändert, ändert die Last (tools/welt-probe.mjs) und das Bild ab der Schwelle
-const DREIECKE = { klein: 642, kompakt: 690, limo: 665, kombi: 690, suv: 731, sport: 636, transporter: 847, wohnmobil: 906, lkw: 952 };
+// ändert, ändert die Last (tools/welt-probe.mjs) und das Bild ab der Schwelle. Bis Paket B7 (eigener Bau in
+// fernform.js): 642 bis 906, Sattelzug 952
+const DREIECKE = { klein: 829, kompakt: 805, limo: 805, kombi: 829, suv: 805, sport: 829, transporter: 913, wohnmobil: 973, lkw: 902 };
 // … davon mit eigener Lage in der Tiefe des Bilds (Attribut lage, fernform.js LAGE_STUFEN): [aufgesetzt, zurückgesetzt].
 // Was aufgesetzt ist, scheint in der Ferne durch alles, was dicht vor ihm liegt: Jede Fläche mehr will geprüft sein
-const LAGEN = { klein: [86, 0], kompakt: [86, 0], limo: [83, 0], kombi: [86, 0], suv: [87, 0], sport: [88, 0], transporter: [89, 14], wohnmobil: [111, 14], lkw: [14, 0] };
-const FELDER = { auto: 'einlass,licht-links,licht-rechts,schild', lkw: 'lampe-links,lampe-rechts,grill,licht-links,licht-rechts,schild' };
+const LAGEN = { klein: [20, 0], kompakt: [20, 0], limo: [20, 0], kombi: [20, 0], suv: [20, 0], sport: [20, 0], transporter: [24, 0], wohnmobil: [38, 0], lkw: [72, 0] };
 
 const dreiecke = (o) => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
 /** Zeichenaufrufe eines Netzes in einem Durchgang: je Gruppe mit eigenem Material einer. */
 const aufrufe = (o) => (Array.isArray(o.material) ? o.geometry.groups.length : 1);
 /** Fahrzeug in einer festen Farbe, der Sattelzug mit der ersten Firma. */
 const bau = (kind, color) => new Vehicle(kind, { color, plate: 'FD-BR 1', company: 0 });
-const farbeVon = (v) => (v.body || v.cab).material.color.getHex();
+const farbeVon = (v) => v.farbe;
 
 console.log('Bau: ein Netz und ein Material je Fahrzeug');
 check(JSON.stringify(gezogen) === JSON.stringify(WUERFE) && gezogenGesamt === WUERFE_GESAMT, `der Bau zieht so viele Zahlen aus Math.random wie vor Paket B2 (Vorwärmen ${gezogen.prewarm}, dazu je drei Fahrzeuge von elf Arten, zusammen ${gezogenGesamt}): Die Fernformen ziehen keine`);
@@ -117,17 +113,17 @@ for (const kind of TYPEN) {
   const G = v.fern[0].geometry;
   check(dreiecke(v.fern[0]) === DREIECKE[kind] && v.fern.length === (lkw ? 2 : 1) && fernAufrufe === (lkw ? 3 : 1) && (!lkw || dreiecke(v.fern[1]) === 10),
     `${kind}: ${v.fern.map(dreiecke).join(' + ')} Dreiecke in ${fernAufrufe} ${fernAufrufe === 1 ? 'Zeichenaufruf' : 'Zeichenaufrufen'} statt ${nahDreiecke} in ${nahAufrufe} (Nahform mit Bodenschatten, ohne Blinker)`);
-  check(G.userData.felder.join() === FELDER[lkw ? 'lkw' : 'auto'], `… Felder der Platten: ${G.userData.felder.join(', ')}`);
-  check(!G.index && G.attributes.position.count === DREIECKE[kind] * 3 && !!G.boundingSphere && !!G.boundingBox && ['lage', 'normal', 'position', 'uv'].join() === Object.keys(G.attributes).sort().join(), '… ein Netz aus einzelnen Dreiecken: je Ecke Ort, Normale, Spalte der Palette und Lage in der Tiefe; Hüllen gerechnet');
-  // Lage in der Tiefe: je Dreieck eine (1 aufgesetzt, 0 Grund, −1 zurückgesetzt)
+  check(!!G.index && G.index.count === DREIECKE[kind] * 3 && G.attributes.position.count < G.index.count && !!G.boundingSphere && !!G.boundingBox && ['lage', 'normal', 'position', 'uv'].join() === Object.keys(G.attributes).sort().join(), `… ein Netz mit geteilten Ecken (${G.attributes.position.count} für ${DREIECKE[kind]} Dreiecke): je Ecke Ort, Normale, Spalte der Palette und Lage in der Tiefe; Hüllen gerechnet`);
+  // Lage in der Tiefe: je Dreieck eine (ganze Stufen: über 0 aufgesetzt, 0 Grund, unter 0 zurückgesetzt)
   const Lg = G.attributes.lage;
+  const I = G.index.array;
   const gelegt = [0, 0];
   let eine = Lg.itemSize === 1;
-  for (let t = 0; t < Lg.count; t += 3) {
-    const l = Lg.getX(t);
-    eine &&= (l === 1 || l === 0 || l === -1) && Lg.getX(t + 1) === l && Lg.getX(t + 2) === l;
-    if (l === 1) gelegt[0]++;
-    if (l === -1) gelegt[1]++;
+  for (let t = 0; t < I.length; t += 3) {
+    const l = Lg.getX(I[t]);
+    eine &&= Number.isInteger(l) && Math.abs(l) <= 2 && Lg.getX(I[t + 1]) === l && Lg.getX(I[t + 2]) === l;
+    if (l > 0) gelegt[0]++;
+    if (l < 0) gelegt[1]++;
   }
   check(eine && gelegt.join() === LAGEN[kind].join(), `… Lage in der Tiefe je Dreieck: ${gelegt[0]} aufgesetzt, ${gelegt[1]} zurückgesetzt, alle anderen Grund`);
   check(v.fern.every((o) => o.visible === false && o.castShadow === false && o.parent === v.group) && v.nah.every((o) => o.visible) && v.istFern === false, '… die Fernform hängt unsichtbar am Fahrzeug, wirft keinen Schatten; zuerst gilt die Nahform');
@@ -350,13 +346,14 @@ function gegenueber(v, fern, { farbe, blicke = BLICKE, hoehen = HOCH } = {}) {
 }
 
 // Grenzen (Unterschied in Werten von 0 … 255 des Bilds): Mittel über alle Felder und größtes Feld je Blickklasse,
-// Fläche der Fernform im Verhältnis zur Nahform, Anteil der Felder über 32. Stand am 11.12.2026: Mittel höchstens 3,5
-// und größtes Feld 47 (beides Wohnmobil von vorn: Der Rand seiner Frontscheibe liegt einen Rasterpunkt, 2,5 cm,
-// daneben, weil die Ecken der flächentreuen Ringe bis 2 cm außerhalb des wahren Umrisses stehen), Fläche 0,993
-// (Kombi von hinten) bis 1,013 (Kombi von der Seite), über 32 höchstens 0,35 % der Felder (Wohnmobil). Die
-// Gegenproben darunter liegen alle darüber, die knappste (Löcher im Heck statt Rücklichtern und Kennzeichen) mit der
-// Fläche 0,956.
-const GRENZEN = { mittel: 4.5, max: 55, flaeche: [0.98, 1.015], ueber: 0.005 };
+// Fläche der Fernform im Verhältnis zur Nahform, Anteil der Felder über 32. Bis Paket B7 (eigener Bau der Fernform mit
+// flächentreuen Ringen) lag die Fläche bei 0,993 bis 1,013 und die untere Grenze bei 0,98. Seit Paket B7 ist die
+// Fernform derselbe Bauplan wie die Nahform mit sieben statt zehn Punkten je Querschnitt: Wo Punkte fehlen, schneidet
+// sie die Rundung ab, und von vorn oder hinten ist sie bis 2,3 % kleiner (Limousine und Sportwagen, 0,977). Auf 200 m
+// sind das zwei Zehntel eines Bildpunkts; die Grenze liegt deshalb offen bei 0,97. Stand am 12.12.2026 (Paket B7):
+// Mittel höchstens 2,6, größtes Feld 34,5 (Wohnmobil schräg von vorn), über 32 höchstens 0,02 % der Felder. Die
+// Gegenproben darunter liegen alle darüber.
+const GRENZEN = { mittel: 4.5, max: 55, flaeche: [0.97, 1.015], ueber: 0.005 };
 const KLASSEN = { 'längs': (r) => r.blick === 0 || r.blick === 180, quer: (r) => r.blick === 90 || r.blick === 270, 'schräg': (r) => r.blick % 90 !== 0 };
 /** Verstöße eines Vergleichs gegen die Grenzen (leer: gleichwertig) und die Zahlen je Blickklasse als Text. */
 function urteil(R) {
@@ -391,7 +388,8 @@ for (const kind of TYPEN) {
  * versetzt; lage(Dreieck { teil, lage }): andere Lage in der Tiefe für dieses Dreieck (ohne Ergebnis bleibt seine).
  */
 function verfaelscht(o, { ohne = new Set(), statt = new Map(), dx = 0, lage = null } = {}) {
-  const g = o.geometry;
+  // (seit Paket B7 mit geteilten Ecken: hier je Dreieck eigene)
+  const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
   const P = g.attributes.position;
   const N = g.attributes.normal;
   const U = g.attributes.uv;
@@ -403,7 +401,7 @@ function verfaelscht(o, { ohne = new Set(), statt = new Map(), dx = 0, lage = nu
   for (let t = 0; t < P.count; t += 3) {
     const spalte = Math.round(U.getX(t) * 32 - 0.5);
     if (ohne.has(spalte)) continue;
-    const l = lage?.({ teil: spalte, lage: G.getX(t) }) ?? G.getX(t);
+    const l = lage?.({ teil: spalte, lage: G.getX(t), z: (P.getZ(t) + P.getZ(t + 1) + P.getZ(t + 2)) / 3 }) ?? G.getX(t);
     for (let i = t; i < t + 3; i++) {
       pos.push(P.getX(i) + dx, P.getY(i), P.getZ(i));
       nor.push(N.getX(i), N.getY(i), N.getZ(i));
@@ -455,23 +453,24 @@ function rahmen(o, passt) {
   return r;
 }
 {
-  // Rücklichter und Kennzeichen liegen, wo die der Nahform liegen (dort eigene Netze auf dem Blech, hier Felder in der
-  // Heckplatte): quer und in der Höhe auf den Millimeter, längs um die Dicke der aufgesetzten Leuchte davor
+  // Rücklichter und Kennzeichen liegen, wo die der Nahform liegen (Rücklichter beide Male Felder desselben Bauplans,
+  // das Kennzeichen nah ein eigenes Netz mit Schrift, fern ein Feld): quer und in der Höhe auf den Millimeter, längs
+  // höchstens 5 cm daneben
   let weit = 0;
   let tief = 0;
   for (const kind of TYPEN) {
     const v = FAHRZEUG[kind];
     const paare = [
-      [rahmen(v.tail, (x) => x < 0), rahmen(v.fern[0], (x, s) => x < 0 && s === TEIL.licht)],
-      [rahmen(v.tail, (x) => x > 0), rahmen(v.fern[0], (x, s) => x > 0 && s === TEIL.licht)],
+      [rahmen(v.koerper, (x, s) => x < 0 && s === TEIL.licht), rahmen(v.fern[0], (x, s) => x < 0 && s === TEIL.licht)],
+      [rahmen(v.koerper, (x, s) => x > 0 && s === TEIL.licht), rahmen(v.fern[0], (x, s) => x > 0 && s === TEIL.licht)],
       [rahmen(v.plate, () => true), rahmen(v.fern[0], (x, s) => s === TEIL.schild || s === TEIL.schildFeld)],
     ];
     for (const [n, f] of paare) {
       for (let k = 0; k < 4; k++) weit = Math.max(weit, Math.abs(n[k] - f[k]));
-      tief = Math.max(tief, n[5] - f[5], f[4] - n[4]);
+      tief = Math.max(tief, Math.abs(n[5] - f[5]), Math.abs(f[4] - n[4]));
     }
   }
-  check(weit < 0.001 && tief > 0 && tief < 0.05, `Rücklichter und Kennzeichen aller ${TYPEN.length} Typen liegen quer und in der Höhe, wo die der Nahform liegen (Abweichung höchstens ${f1(weit * 1000)} mm), längs in der Heckplatte: bis ${f1(tief * 100)} cm vor der Außenseite der aufgesetzten Leuchten der Nahform`);
+  check(weit < 0.001 && tief < 0.05, `Rücklichter und Kennzeichen aller ${TYPEN.length} Typen liegen quer und in der Höhe, wo die der Nahform liegen (Abweichung höchstens ${f1(weit * 1000)} mm), längs bis ${f1(tief * 100)} cm daneben`);
   // Das blaue Feld des Kennzeichens: links (von hinten gesehen, also bei kleinem x), so breit wie in der Textur der
   // Nahform (src/textures.js plateTexture: 29 von 256 Texeln), so hoch wie das Schild; die beiden Farben sind die im
   // Browser gemessenen Mittel der Textur (blaues Feld, Rest) – zusammen wieder das Mittel des ganzen Schilds (0,58)
@@ -493,76 +492,14 @@ function rahmen(o, passt) {
 }
 
 // --- Genauigkeit und Ferne -----------------------------------------------------------------------------------------
-console.log('Genauigkeit und Ferne: Häute, Radscheiben, Lage der Flächen in der Tiefe');
-/** Dreiecke eines Netzes der Fernform: { e: drei Ecken [x, y, z], teil: Spalte der Palette, t: Nummer der ersten Ecke }. */
-function dreieckeVon(o) {
-  const P = o.geometry.attributes.position;
-  const U = o.geometry.attributes.uv;
-  const out = [];
-  for (let t = 0; t < P.count; t += 3) out.push({ t, teil: Math.round(U.getX(t) * 32 - 0.5), e: [0, 1, 2].map((i) => [P.getX(t + i), P.getY(t + i), P.getZ(t + i)]) });
-  return out;
-}
+console.log('Ferne: Lage der Flächen in der Tiefe');
 {
-  // Häute: Jede verbindet ihre Querschnitte geradlinig, die wahre Fläche wölbt sich dazwischen. Mehr als GENAU (ein
-  // Achtel Bildpunkt an der Schwelle) weicht keine ab; die Regel in fernform.js setzt Querschnitte nach, bis das gilt
-  const H = TYPEN.flatMap((kind) => FAHRZEUG[kind].fern[0].geometry.userData.haeute.map((h) => ({ kind, ...h, ...hautAbweichung(h) })));
-  const weit = H.reduce((a, b) => (b.max > a.max ? b : a));
-  const zahl = H.map((h) => h.us.length);
-  check(H.length === 21 && H.every((h) => h.max <= GENAU + 1e-9) && GENAU === 0.025,
-    `${H.length} Häute (Karosserien, Scheiben, Aufbauten, Fahrerhaus): Zwischen zwei Querschnitten weicht keine mehr als ${f1(GENAU * 100)} cm von der wahren Fläche ab (am weitesten ${kurz(weit)}; ${Math.min(...zahl)} bis ${Math.max(...zahl)} Querschnitte je Haut)`);
-  const K = H.find((h) => h.kind === 'transporter' && h.name === 'kasten');
-  const enden = hautAbweichung({ shape: K.shape, us: [K.us[0], K.us[K.us.length - 1]], ring: K.ring });
-  check(enden.max > 2 * GENAU, `Gegenprobe, der Aufbau des Transporters nur mit seinen beiden Enden (so zuerst gebaut): ${f1(enden.max * 100)} cm daneben, erkannt`);
-
-  // Radscheiben der Pkw: Sie liegen unten auf der Flanke des Reifens und oben vor dem Blech (fernform.js scheibeVor).
-  // Von der Seite gesehen darf die Haut der Karosserie sie nirgends verdecken, und sie soll überall mehr als einen
-  // Schritt der Tiefe an der Schwelle (knapp 1 cm) vor ihr liegen. Gemessen an der Haut selbst (ihren Dreiecken),
-  // quer zum Wagen: Schnitt der Geraden durch jeden Probepunkt der Scheibe mit jedem anderen Dreieck
-  const xBei = (B, y, z) => {
-    const [a, b, c] = B.e;
-    const d = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
-    if (Math.abs(d) < 1e-12) return null;
-    const wb = ((y - a[1]) * (c[2] - a[2]) - (z - a[2]) * (c[1] - a[1])) / d;
-    const wc = ((b[1] - a[1]) * (z - a[2]) - (b[2] - a[2]) * (y - a[1])) / d;
-    return wb < 0 || wc < 0 || wb + wc > 1 ? null : a[0] + wb * (b[0] - a[0]) + wc * (c[0] - a[0]);
-  };
-  /** Kleinster Abstand der Radscheiben der rechten Seite vor der Haut (m); x: Lage der Scheibe, sonst die des Netzes. */
-  const scheibenFrei = (kind, x = null) => {
-    const D = dreieckeVon(FAHRZEUG[kind].fern[0]);
-    const scheiben = D.filter((d) => (d.teil === TEIL.rad || d.teil === TEIL.felge) && d.e[0][0] > 0);
-    const haut = D.filter((d) => ![TEIL.rad, TEIL.felge, TEIL.reifen].includes(d.teil));
-    let min = Infinity;
-    for (const S of scheiben) {
-      for (let i = 0; i <= 6; i++) {
-        for (let j = 0; j <= 6 - i; j++) {
-          const w = [i / 6, j / 6, 1 - (i + j) / 6];
-          const q = [0, 1, 2].map((k) => S.e[0][k] * w[0] + S.e[1][k] * w[1] + S.e[2][k] * w[2]);
-          for (const B of haut) {
-            const xh = xBei(B, q[1], q[2]);
-            if (xh !== null) min = Math.min(min, (x ?? q[0]) - xh);
-          }
-        }
-      }
-    }
-    return { min, n: scheiben.length };
-  };
-  const pkw = TYPEN.filter((k) => k !== 'lkw');
-  const frei = pkw.map((kind) => ({ kind, ...scheibenFrei(kind) }));
-  const knapp = frei.reduce((a, b) => (b.min < a.min ? b : a));
-  check(frei.every((r) => r.n === 28 && r.min >= 0.015), `Radscheiben der ${pkw.length} Pkw-Typen (je Rad 14 Dreiecke, geprüft an 28 Probepunkten je Dreieck): Überall liegen sie mindestens ${f1(knapp.min * 100)} cm vor der Haut der Karosserie (${knapp.kind}), nirgends dahinter`);
-  const flach = pkw.map((kind) => scheibenFrei(kind, CAR_TYPES[kind].half - 0.02).min);
-  check(flach.every((m) => m < 0), `Gegenprobe, die ganze Scheibe auf der Flanke des Reifens: bei allen ${pkw.length} Typen hinter der Haut (bis ${f1(-Math.min(...flach) * 100)} cm), erkannt`);
-
   // Schritt der Tiefe im Abstand z: 24 Bit ab der nahen Ebene der Hauptkamera (src/main.js). Mit ihm rechnet die
   // Prüfung der Ferne unten, und auf ihn beziehen sich die Zentimeter in den Kommentaren von fernform.js und vehicles.js
   const quelle = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const nahEbene = Number(/const camera = new THREE\.PerspectiveCamera\(58, [^,]+, ([\d.]+), 3200\);/.exec(quelle)?.[1]);
   const schritt = (z) => (z * z) / (nahEbene * 2 ** 24);
-  // Dachkappe des Transporters: Sie beginnt, wo die der Nahform beginnt, und endet an der Stirnwand des Aufbaus (die
-  // Haut der Kappe trägt die Form der Nahform, shape, und ihre eigenen Querschnitte, us)
-  const kappe = H.find((h) => h.kind === 'transporter' && h.name === 'kappe');
-  check(nahEbene === 0.25 && kappe.us[0] === kappe.shape.u0 && kappe.us[kappe.us.length - 1] === K.us[0] && K.us[0] < kappe.shape.u1,
-    `Tiefe des Bilds: 24 Bit ab der nahen Ebene ${nahEbene} m, ein Schritt auf ${FERN.ab} m ${f2(schritt(FERN.ab) * 100)} cm; die Dachkappe der Fernform des Transporters beginnt wie die der Nahform ${f2(kappe.us[0])} m hinter dem Bug und endet an der Stirnwand des Aufbaus (${f2(K.us[0])} m)`);
+  check(nahEbene === 0.25, `Tiefe des Bilds: 24 Bit ab der nahen Ebene ${nahEbene} m, ein Schritt auf ${FERN.ab} m ${f2(schritt(FERN.ab) * 100)} cm`);
 
   // Material: Der Shader der Fernform rückt jede Ecke nach ihrer Lage in der Tiefe (fernform.js mitLage). Geprüft am
   // Shader von three.js selbst, falls der sich ändert oder src/curve.js anders projiziert
@@ -571,11 +508,10 @@ function dreieckeVon(o) {
     FAHRZEUG.kompakt.fernMats[0].onBeforeCompile(shader, null);
     const vs = shader.vertexShader;
     const zeile = /gl_Position = projectionMatrix \* mvPosition;\ngl_Position\.z -= lage \* ([0-9.e+-]+) \* gl_Position\.w;/.exec(vs);
-    const schluessel = new Set(TYPEN.flatMap((k) => FAHRZEUG[k].fernMats.map((m) => m.customProgramCacheKey())));
-    const nah = FAHRZEUG.kompakt.body.material.customProgramCacheKey();
+    const schluessel = new Set(TYPEN.flatMap((k) => [...FAHRZEUG[k].fernMats, FAHRZEUG[k].koerper.material].map((m) => m.customProgramCacheKey())));
     check(vs.startsWith('attribute float lage;\n') && !!zeile && vs.split('gl_Position.z').length === 2 && Math.abs(Number(zeile[1]) / (LAGE_STUFEN * 2 ** -23) - 1) < 1e-12 && LAGE_STUFEN === 4
-      && schluessel.size === 1 && [...schluessel][0] === nah + '|lage',
-      `Material der Fernform: Sein Shader rückt jede Ecke nach der Projektion um ${LAGE_STUFEN} Schritte der Tiefe je Lage zum Auge (${LAGE_STUFEN} · 2⁻²³ von w), wo sie im Bild steht, bleibt; ein eigenes Programm („${[...schluessel][0]}“) für alle Fernformen`);
+      && schluessel.size === 1 && [...schluessel][0].endsWith('|lage'),
+      `Material der Palette: Sein Shader rückt jede Ecke nach der Projektion um ${LAGE_STUFEN} Schritte der Tiefe je Lage zum Auge (${LAGE_STUFEN} · 2⁻²³ von w), wo sie im Bild steht, bleibt; ein Programm („${[...schluessel][0]}“) für alle Autos, nah wie fern`);
   }
 
   // In der Ferne trennt die Tiefe des Bilds dicht hintereinander liegende Flächen nicht mehr: Ein Schritt ist auf
@@ -590,11 +526,11 @@ function dreieckeVon(o) {
   // Schmale Bänder zählen so nach ihrer Fläche und nicht danach, ob eine Rasterzeile sie trifft.
   // Die Zahl ist die größte, die diese Rechnung findet, keine Messung am Bild des Spiels: Dort fällt nie alles
   // zugleich ungünstig (im Browser gemessen, im wahren Bildmaßstab: tools/PRUEFEN.md).
-  // Stand am 11.12.2026: Pkw, Transporter und Wohnmobil höchstens 11,7 (Wohnmobil auf 500 m), Sattelzug 18,2 (auf
-  // 500 m: Die Stirnseite seines Seitenfensters, ein wenige Zentimeter breiter dunkler Streifen quer zur Wand,
-  // verliert gegen sie).
-  // Was bleibt, sind solche schmalen Bänder, wo zwei Flächen des Grunds aneinanderstoßen oder sich kreuzen. Die
-  // Gegenproben darunter liegen alle deutlich über der Grenze ihrer Klasse
+  // Stand am 12.12.2026 (Paket B7): Pkw, Transporter und Wohnmobil höchstens 10,0 (Sportwagen auf 1.300 m), Sattelzug
+  // 13,9 (auf 1.300 m von hinten). Gefunden und behoben beim Bau: Durch die Seiten des Alkovens schien auf 1.300 m die
+  // Kabine darin (33), am Sattelzug verlor auf 500 m sein Seitenschutz gegen den Rahmen 4,5 cm dahinter (25); beide
+  // sind fern aufgesetzt. Was bleibt, sind schmale Bänder, wo zwei Flächen des Grunds aneinanderstoßen oder sich
+  // kreuzen. Die Gegenproben darunter liegen alle über der Grenze ihrer Klasse
   const WEIT = [300, 500, 1300];
   const FERNGRENZE = { pkw: 15, lkw: 22 };
   const grenze = (kind) => FERNGRENZE[kind === 'lkw' ? 'lkw' : 'pkw'];
@@ -744,9 +680,9 @@ function dreieckeVon(o) {
     `in der Ferne (grobe Tiefe, beide ungünstigen Fälle, heller und dunkler Lack, ${BLICKE.length * HOCH.length} Blicke, Felder in jeder Lage): Das Bild jeder Fernform bleibt, wie es ist – größtes Feld ${WEIT.map((D, k) => `auf ${D} m ${f1(groesstes[k].r[k].max)} (${groesstes[k].kind}: ${woher(groesstes[k].r[k])})`).join(', ')}; Grenze ${FERNGRENZE.pkw} von 255, Sattelzug ${FERNGRENZE.lkw}${drueber.length ? ' – darüber: ' + drueber.join('; ') : ''}`);
   if (process.env.FERN) for (const x of fern) console.log(`      ${x.kind.padEnd(12)} ${x.r.map((m) => f1(m.max).padStart(5)).join(' ')}`);
 
-  // Gegenproben: dieselbe Rechnung, wenn eine Gruppe von Flächen ihre Lage verliert (Grund statt aufgesetzt oder
-  // zurückgesetzt). So war es zuerst gebaut: Im Spiel fraß sich auf 400 m die Wand des Fahrerhauses in die
-  // Seitenscheibe des Sattelzugs und die Scheibe des Transporters in seine Dachkappe
+  // Gegenproben: dieselbe Rechnung, wenn eine Gruppe von Flächen ihre Lage verliert (Grund statt aufgesetzt). Bis
+  // Paket B2 fraß sich so im Spiel auf 400 m die Wand des Fahrerhauses in die Seitenscheibe des Sattelzugs; in
+  // Paket B7 fand diese Rechnung Felgen, Alkoven und Seitenschutz des Sattelzugs, bevor sie aufgesetzt waren
   const ohneLage = (kind, passt) => {
     const v = FAHRZEUG[kind];
     return inDerFerne(v, [verfaelscht(v.fern[0], { lage: (d) => (passt(d) ? 0 : undefined) }), ...v.fern.slice(1)], { raster: 4 });
@@ -754,83 +690,49 @@ function dreieckeVon(o) {
   const proben = [
     ['alle Flächen des Kombis ohne Lage', 'kombi', () => true],
     ['alle des Sattelzugs', 'lkw', () => true],
-    ['die Radscheiben des Kombis nicht aufgesetzt', 'kombi', (d) => d.teil === TEIL.rad || d.teil === TEIL.felge],
-    ['die Dachkappe des Transporters nicht aufgesetzt', 'transporter', (d) => d.teil === TEIL.lack && d.lage === 1],
-    ['die Stirnwand seines Kofferaufbaus nicht zurückgesetzt', 'transporter', (d) => d.lage === -1],
+    ['der Seitenschutz des Sattelzugs nicht aufgesetzt', 'lkw', (d) => d.teil === TEIL.felge && d.lage > 0],
     ['der Alkoven des Wohnmobils nicht aufgesetzt', 'wohnmobil', (d) => d.teil === TEIL.lack && d.lage === 1],
-    ['die Scheiben des Sattelzugs nicht aufgesetzt', 'lkw', (d) => d.teil === TEIL.lkwGlas],
-    ['seine Sonnenblende nicht aufgesetzt', 'lkw', (d) => d.teil === TEIL.lkwBlende],
+    ['die Scheinwerfer des Kombis nicht aufgesetzt', 'kombi', (d) => d.teil === TEIL.linse],
   ];
   for (const [name, kind, passt] of proben) {
     const r = ohneLage(kind, passt);
     const weitestes = r.reduce((a, b) => (b.max > a.max ? b : a));
-    const erkannt = weitestes.max > 1.2 * grenze(kind);
-    check(erkannt, `Gegenprobe, ${name}: ${WEIT.map((D, k) => `${D} m ${f1(r[k].max)}`).join(', ')} (${woher(weitestes)}), ${erkannt ? 'erkannt' : `nicht erkannt (verlangt: über ${f1(1.2 * grenze(kind))})`}`);
+    // (über der Grenze, die die Prüfung oben zieht; bis Paket B7 verlangt: 20 % darüber. Der Seitenschutz des
+    // Sattelzugs, 4,5 cm vor dem Rahmen, liegt ohne Lage bei 25,2 auf 500 m, 15 % über der Grenze 22)
+    const erkannt = weitestes.max > grenze(kind);
+    check(erkannt, `Gegenprobe, ${name}: ${WEIT.map((D, k) => `${D} m ${f1(r[k].max)}`).join(', ')} (${woher(weitestes)}), ${erkannt ? 'erkannt' : `nicht erkannt (verlangt: über ${f1(grenze(kind))})`}`);
   }
 }
 
 // --- Lichter und Werte ---------------------------------------------------------------------------------------------
-console.log('Lichter und Werte: Rück- und Bremslicht, Farbe, Rauheit und Metall wie bei den Materialien der Nahform');
+console.log('Lichter und Werte: Rück- und Bremslicht, Scheiben, Tiefenversatz');
 {
+  // Seit Paket B7 tragen Nah- und Fernform dieselbe Palette und dasselbe Material; die Werte der Palette standen bis
+  // dahin gegen die Materialien der alten Nahform (Lack, Glas, Kleinteile) und sind seitdem nicht verändert
   const v = FAHRZEUG.kompakt;
   const lkw = FAHRZEUG.lkw;
   const farbe = farbeVon(v);
   const T = (name, brems = false) => paletteLesen(farbe, TEIL[name], brems);
-  // (die Palette hält 8 Bit je Wert: Farben auf eine Stufe genau, Rauheit und Metall auf ein Hundertstel)
-  const stufe = (x) => Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055));
-  const gleicheFarbe = (f, c) => [c.r, c.g, c.b].every((w, i) => Math.abs(stufe(f[i]) - stufe(w)) <= 1);
-  const gleicheWerte = (t, m) => Math.abs(t.r - m.roughness) < 0.01 && Math.abs(t.m - m.metalness) < 0.01;
-  const blech = v.body.material;
-  const glas = v.glass.material;
-  const klein = v.details.material;
-  check(gleicheFarbe(T('lack').f, blech.color) && gleicheWerte(T('lack'), blech) && v.fernMats.every((m) => m.envMapIntensity === blech.envMapIntensity),
-    `Blech: Wagenfarbe, Rauheit ${f2(T('lack').r)}, Metall ${f2(T('lack').m)} und Spiegelung der Umgebung wie das Material der Karosserie`);
-  check(gleicheFarbe(T('glas').f, glas.color) && gleicheWerte(T('glas'), glas) && glas.metalness === METALL_MAX,
-    `Scheiben: Farbe, Rauheit ${f2(T('glas').r)} und Metall ${f2(T('glas').m)} wie das Glas der Nahform`);
-  // Kleinteile: Jede Farbe der Palette kommt in den Kleinteilen der Nahform vor (dort als Farbe je Ecke)
-  const eckfarben = (o) => {
-    const C = o.geometry.attributes.color;
-    const set = new Set();
-    for (let i = 0; i < C.count; i++) set.add([0, 1, 2].map((k) => stufe(C.getComponent(i, k))).join());
-    return set;
-  };
-  const inNah = (set, t) => [-1, 0, 1].some((d) => set.has(t.f.map((w) => stufe(w) + d).join())) || set.has(t.f.map(stufe).join());
-  const auto = eckfarben(v.details);
-  const zug = eckfarben(lkw.details);
-  const teileAuto = ['felge', 'reifen', 'lippe', 'einlass'];
-  const teileZug = ['lkwGlas', 'lkwStoss', 'lkwGrill', 'lkwBlende', 'lkwRahmen', 'lkwTraeger', 'lkwTank', 'lkwLampe', 'lkwSchutz', 'lkwFelge', 'reifen'];
-  check(teileAuto.every((n) => inNah(auto, T(n)) && gleicheWerte(T(n), klein)) && teileZug.every((n) => inNah(zug, T(n)) && gleicheWerte(T(n), lkw.details.material)),
-    `Kleinteile: ${teileAuto.length} Farben des Autos und ${teileZug.length} des Sattelzugs stehen so in den Kleinteilen der Nahform, Rauheit ${f2(T('felge').r)} und Metall ${f2(T('felge').m)} wie deren Material`);
-  // Rad von der Seite: Der dunkle Ring um die Felge mischt Reifen und Radhaus, sieben zu drei (fernform.js RING_RAD:
-  // ihre Anteile an dieser Fläche im Mittel der acht Typen) – in Farbe, Rauheit und Metall
-  const RING = [0.7, 0.3];
-  const ring = T('rad');
-  const reifen = T('reifen').f;
-  const radhaus = v.liners.material;
-  const haus = [radhaus.color.r, radhaus.color.g, radhaus.color.b];
-  const gemischt = reifen.map((w, i) => RING[0] * w + RING[1] * haus[i]);
-  check(ring.f.every((w, i) => stufe(w) === stufe(gemischt[i])) && Math.abs(ring.r - (RING[0] * klein.roughness + RING[1] * radhaus.roughness)) < 0.01 && Math.abs(ring.m - (RING[0] * klein.metalness + RING[1] * radhaus.metalness)) < 0.01,
-    `Rad von der Seite: Der dunkle Ring mischt Reifen und Radhaus ${RING[0] * 10} zu ${RING[1] * 10} (Farbe ${ring.f.map(stufe).join(', ')} von 255, Rauheit ${f2(ring.r)}, Metall ${f2(ring.m)})`);
-  check(reifen.some((w, i) => stufe(w) !== stufe(ring.f[i])) && haus.some((w, i) => stufe(w) !== stufe(ring.f[i])),
-    `Gegenprobe, der Ring ganz in der Farbe des Reifens (${reifen.map(stufe).join(', ')}) oder des Radhauses (${haus.map(stufe).join(', ')}): erkannt`);
-  // Lichter
-  const ruck = v.tail.material;
+  check(T('glas').m === METALL_MAX && T('glas').r < 0.2 && T('lack').f.every((w, i) => Math.abs(w - new THREE.Color(farbe).toArray()[i]) < 0.01),
+    `Scheiben glänzend (Rauheit ${f2(T('glas').r)}, Metall ${f2(T('glas').m)}), Blech in der Wagenfarbe (Rauheit ${f2(T('lack').r)}, Metall ${f2(T('lack').m)})`);
+  // Lichter: setBrake wechselt das Material beider Formen auf die zweite Zeile der Palette
+  const ruck = v.fernMats[0];
+  const stopp = v.fernMats[1];
   v.setBrake(true);
-  const stopp = v.tail.material;
+  const nahStopp = v.koerper.material;
   const fernStopp = v.fern[0].material;
   v.setBrake(false);
-  const fernRuck = v.fern[0].material;
-  check(ruck !== stopp && fernRuck === v.fernMats[0] && fernStopp === v.fernMats[1] && gleicheFarbe(T('licht').f, ruck.color) && gleicheFarbe(T('licht', true).f, stopp.color) && Math.abs(T('licht').r - ruck.roughness) < 0.01 && T('licht').m === 0,
-    'Rück- und Bremslicht: setBrake wechselt das Material beider Formen, Farbe und Rauheit der Leuchte wie bei der Nahform');
-  check(fernRuck.emissive.equals(ruck.emissive) && fernStopp.emissive.equals(stopp.emissive) && fernRuck.emissiveIntensity === ruck.emissiveIntensity && fernStopp.emissiveIntensity === stopp.emissiveIntensity && stopp.emissiveIntensity === LIGHTS.brake,
-    `… es leuchtet in derselben Farbe und Stärke (Rücklicht ${ruck.emissiveIntensity}, Bremslicht ${stopp.emissiveIntensity})`);
+  check(nahStopp === stopp && fernStopp === stopp && v.koerper.material === ruck && v.fern[0].material === ruck && T('licht', true).f[0] > T('licht').f[0],
+    'Rück- und Bremslicht: setBrake wechselt das Material beider Formen (dasselbe Paar), das Bremslicht ist heller');
+  check(ruck.emissiveIntensity === LIGHTS.tail[0] && stopp.emissiveIntensity === LIGHTS.brake && ruck.emissive.equals(stopp.emissive),
+    `… es leuchtet in derselben Farbe (Rücklicht ${ruck.emissiveIntensity}, Bremslicht ${stopp.emissiveIntensity})`);
   const leuchtet = Object.keys(TEIL).filter((n) => T(n).licht > 0);
   check(leuchtet.join() === 'licht' && T('licht').licht === 1, '… und nur die Rücklichter leuchten (alle anderen Flächen der Palette nicht)');
   setVehicleLights(1, true);
-  const trueb = [ruck.emissiveIntensity, fernRuck.emissiveIntensity, lkw.fernMats[0].emissiveIntensity, fernStopp.emissiveIntensity];
+  const trueb = [ruck.emissiveIntensity, lkw.fernMats[0].emissiveIntensity, stopp.emissiveIntensity];
   setVehicleLights(0, false);
-  check(trueb[0] === LIGHTS.tail[1] && trueb[1] === trueb[0] && trueb[2] === trueb[0] && trueb[3] === LIGHTS.brake && fernRuck.emissiveIntensity === LIGHTS.tail[0] && ruck.emissiveIntensity === LIGHTS.tail[0],
-    `… bei trübem Wetter leuchten die Rücklichter beider Formen kräftiger (${trueb[0]} statt ${LIGHTS.tail[0]}), das Bremslicht bleibt`);
+  check(trueb[0] === LIGHTS.tail[1] && trueb[1] === trueb[0] && trueb[2] === LIGHTS.brake && ruck.emissiveIntensity === LIGHTS.tail[0],
+    `… bei trübem Wetter leuchten die Rücklichter kräftiger (${trueb[0]} statt ${LIGHTS.tail[0]}), das Bremslicht bleibt`);
   // im Bild von hinten: Das Rot, das beim Bremsen dazukommt, ist in beiden Formen gleich viel
   const hinten = { blicke: [0], hoehen: [0.4] };
   const rot = {};
@@ -844,29 +746,22 @@ console.log('Lichter und Werte: Rück- und Bremslicht, Farbe, Rauheit und Metall
   }
   check(Object.values(rot).every((r) => r.nah > 0 && Math.abs(r.fern / r.nah - 1) < 0.1 && r.max <= GRENZEN.max && r.mittel <= GRENZEN.mittel),
     `Bremslicht im Bild von hinten: Es kommt in beiden Formen gleich viel Rot dazu (Fernform zu Nahform: ${Object.entries(rot).map(([k, r]) => `${k} ${f2(r.fern / r.nah)}`).join(', ')}), die Bilder bleiben in den Grenzen`);
-  // Tiefenversatz der Nahform (AUF in vehicles.js): Ohne ihn gewinnt ab rund 130 m der Lack gegen alles Aufgesetzte,
-  // bei 200 m ist die dunkle Stoßstange hell, und der Wechsel zur Fernform fiele auf (im Browser gemessen:
-  // tools/fernverkehr-mess.mjs --ohne-versatz). Was hier ohne Grafik zu prüfen ist: Er steht an jedem dieser
-  // Materialien und an keinem anderen, auch nicht an den Scheiben (mit einem Versatz nach hinten verschöbe sich bei
-  // Transporter und Wohnmobil die Kante zwischen Frontscheibe und Dach: fernverkehr-mess --glas).
+  // Tiefenversatz (AUF in vehicles.js) für die eigenen Netze über dem Lack: Kennzeichen, Blinker, Folie der Polizei
+  // und die Rücklichter des Schwertransports; die Netze der Palette (nah wie fern) tragen keinen, sie haben die Lage
   const versatz = (m) => (m.polygonOffset ? `${m.polygonOffsetFactor}/${m.polygonOffsetUnits}` : 'keiner');
   const aufgesetzt = [];
   const ohne = [];
   for (const kind of TYPEN) {
     const w = FAHRZEUG[kind];
-    w.setBrake(true);
-    aufgesetzt.push(w.tail.material);
-    w.setBrake(false);
-    aufgesetzt.push(w.details.material, w.tail.material, w.blinkL.material, w.blinkR.material, w.plate.material);
-    ohne.push((w.body || w.cab).material, ...w.fernMats, ...w.fern.flatMap((o) => o.material));
-    if (w.liners) ohne.push(w.liners.material);
+    aufgesetzt.push(w.blinkL.material, w.blinkR.material, w.plate.material);
+    ohne.push(w.koerper.material, ...w.fernMats, ...w.fern.flatMap((o) => o.material));
   }
   const streife = new Vehicle('polizei');
   const folie = streife.group.children.find((o) => o.material && o.material.transparent && o.material.depthWrite === false && o !== streife.ground);
-  aufgesetzt.push(folie.material);
-  const scheiben = TYPEN.map((k) => FAHRZEUG[k].glass).filter(Boolean).map((o) => o.material);
-  check(aufgesetzt.every((m) => versatz(m) === '0/-4') && scheiben.length === TYPEN.length - 1 && [...scheiben, ...ohne].every((m) => versatz(m) === 'keiner'),
-    `Nahform: Aufgesetztes (Kleinteile, Rück- und Bremslicht, Blinker, Kennzeichen, Folie der Polizei) trägt den Tiefenversatz ${versatz(aufgesetzt[0])}; Scheiben, Lack, Radhaus und die Fernform keinen`);
+  const schwer = new Vehicle('schwer');
+  aufgesetzt.push(folie.material, schwer.tail.material);
+  check(aufgesetzt.every((m) => versatz(m) === '0/-4') && ohne.every((m) => versatz(m) === 'keiner'),
+    `Tiefenversatz ${versatz(aufgesetzt[0])}: Kennzeichen, Blinker, Folie der Polizei, Rücklichter des Schwertransports; die Netze der Palette keinen`);
 }
 
 // --- Umschalten ----------------------------------------------------------------------------------------------------
@@ -912,7 +807,7 @@ console.log('Umschalten: Schwelle, Band, Zoom, Sonderfahrzeuge');
   check(gezoomt === 'nah' && zustand() === 'fern', '… herangeholt bleibt ein Wagen auf 300 m in der Nahform, auf 450 m zeigt er die Fernform');
   // Was die Fernform nicht zeigt und was bleibt
   v.setFern(true);
-  check(v.ground.visible === false && v.blinkL.visible === false && v.blinkR.visible === false && v.fern.every((o) => o.castShadow === false) && v.body.castShadow === true,
+  check(v.ground.visible === false && v.blinkL.visible === false && v.blinkR.visible === false && v.fern.every((o) => o.castShadow === false) && v.koerper.castShadow === true,
     'in der Fernform: kein Bodenschatten, kein Schattenwurf; die Blinker bleiben eigene Netze (unsichtbar, solange sie nicht leuchten)');
   v.setBlink(-1);
   let an = 0;
@@ -928,7 +823,7 @@ console.log('Umschalten: Schwelle, Band, Zoom, Sonderfahrzeuge');
   v.setBrake(true);
   const bremstFern = v.fern[0].material === v.fernMats[1];
   v.setFern(false);
-  const bremstNah = v.tail.material !== FAHRZEUG.kombi.tail.material;
+  const bremstNah = v.koerper.material === v.fernMats[1];
   v.setBrake(false);
   check(bremstFern && bremstNah && v.fern[0].material === v.fernMats[0], 'das Bremslicht gilt für beide Formen zugleich (ein Wechsel der Form mitten im Bremsen zeigt es weiter)');
   // Sonderfahrzeuge

@@ -8,7 +8,8 @@ import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compos
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike } from './parts.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
-import { AUTOS, CAR_TYPES } from '../../models/vehicles.js';
+import { CAR_TYPES } from '../../models/vehicles.js';
+import { ohneWurf } from '../../util.js';
 import { parkNetze } from '../../models/autobau.js';
 import { schriftFeld } from '../../schrift.js';
 
@@ -1428,89 +1429,17 @@ prop('signPosts', 'sign', (b) => {
 export const LAMP_OFF = frei({ tail: 0x6a2420, head: 0x8f8c82 });
 
 /**
- * Spielzeugauto, Mitte im Ursprung, Front nach +z. Weiche Wanne in der Instanzfarbe, darauf ein „Glashaus“ aus
- * dunklen, glänzenden Scheiben mit Dach in Wagenfarbe; dicke Räder, die ein wenig aus der Flanke schauen.
- * p: L Länge, W Breite, bh Höhe der Wanne, ch Höhe der Kabine, cabL/cab Länge und Lage der Kabine, roof (Farbe des
- * Dachs, sonst Wagenfarbe), wr Radradius.
- */
-function toyCar(b, p) {
-  const { F, G, T } = b;
-  const near = b.lod === 0;
-  const { L: len, W: w } = p;
-  const wr = p.wr ?? 0.3;
-  const clr = 0.13;
-  const bh = p.bh ?? 0.66;
-  const ch = p.ch ?? 0.56;
-  const y1 = clr + bh;
-  const cz = p.cab ?? -0.1;
-  const cl = p.cabL ?? len * 0.55;
-  const r = p.r ?? 0.36;
-  const seg = near ? 4 : 2;
-  const pane = mix(PAL.glassDark, PAL.glass, 0.3);
-  // Wanne: unten eingezogen, oben weich gerundet
-  T.rbox(0, clr, 0, w, bh, len, r, 0xffffff, { seg, prof: [[0.1, 0], [0.01, 0.12], [0, 0.2], [0, bh - 0.14], [0.07, bh]], ks: [0.62, 0.86, 0.95, 1.03, 1.08] });
-  // Glashaus und Dach
-  G.rbox(0, y1 - 0.02, cz, w - 0.2, ch - 0.1, cl, 0.3, pane, { seg, prof: [[0, 0], [0.09, ch - 0.1]], top: false, ks: [0.95, 1.12] });
-  const roofCol = p.roof ?? 0xffffff;
-  (p.roof ? F : T).rbox(0, y1 + ch - 0.13, cz, w - 0.34, 0.13, cl - 0.16, 0.24, roofCol, { seg, prof: [[0, 0], [0, 0.07], [0.05, 0.13]], ks: [0.9, 1.05, 1.1] });
-  // Mittelsäulen in Wagenfarbe
-  // Mittelsäulen in Wagenfarbe, nach innen geneigt wie die Scheiben
-  const lean = Math.atan2(0.09, ch - 0.1);
-  for (const s of [-1, 1]) b.xf([s * ((w - 0.2) / 2 - 0.015), y1 - 0.02, cz + (p.pillar ?? 0)], [0, 0, s * lean], 1, () => T.box(0, 0, 0, 0.07, ch - 0.11, 0.12, 0xffffff, { skip: 'bt', k: 1.02 }));
-  // Räder mit dunklem Radkasten dahinter
-  const wz = p.wz ?? len * 0.31;
-  for (const s of [-1, 1]) {
-    for (const z of [wz, -wz]) {
-      b.xf([s * (w / 2 - 0.1), wr, z], [0, 0, (s * Math.PI) / 2], 1, () => {
-        if (!near) {
-          F.cyl(0, -0.11, 0, wr, wr, 0.22, CITY.ink, { seg: 8 });
-          return;
-        }
-        F.lathe(0, -0.11, 0, [[wr * 0.6, 0], [wr * 0.92, 0], [wr, 0.04], [wr, 0.18], [wr * 0.92, 0.22], [wr * 0.6, 0.22]], CITY.ink, { seg: 14, top: false, ks: [0.8, 0.9, 1, 1, 0.9, 0.8] });
-        F.lathe(0, 0.11, 0, [[wr * 0.6, 0], [wr * 0.5, 0.02], [wr * 0.18, 0.05], [0, 0.06]], PAL.steel, { seg: 10, ks: [0.9, 1, 1.1, 1.15] });
-      });
-      if (near) {
-        const P = [];
-        for (let i = 0; i <= 10; i++) {
-          const a = (i / 10) * Math.PI;
-          P.push([Math.cos(a) * (wr + 0.07), wr + Math.sin(a) * (wr + 0.07)]);
-        }
-        b.at(s * (w / 2 + 0.002), 0, z, (s * Math.PI) / 2, () => G.poly(P.map(([u, v]) => [u, v, 0]), mix(CITY.ink, PAL.steel, 0.15), { k: 0.9 }));
-      }
-    }
-  }
-  // Lichter, Stoßfänger und Nummernschilder
-  const by = clr + 0.08;
-  for (const z of [len / 2, -len / 2]) {
-    const back = z < 0;
-    F.rbox(0, by, z - (back ? -0.06 : 0.06), w - 0.12, 0.16, 0.2, 0.08, mix(PAL.steel, 0xffffff, 0.35), { seg: 2 });
-    b.at(0, 0, z + (back ? -0.041 : 0.041), back ? Math.PI : 0, () => {
-      G.rect(0, by + 0.025, 0, 0.5, 0.11, PAL.frame);
-      G.rect(-0.22, by + 0.025, 0.002, 0.05, 0.11, PAL.signBlue);
-    });
-    for (const s of [-1, 1]) {
-      const x = s * (w / 2 - 0.3);
-      const y = clr + bh * 0.62;
-      b.xf([x, y, z - (back ? -0.02 : 0.02)], [back ? -Math.PI / 2 : Math.PI / 2, 0, 0], 1, () => {
-        const lamp = back ? LAMP_OFF.tail : LAMP_OFF.head;
-        if (near) G.lathe(0, 0, 0, [[0.11, 0], [0.11, 0.025], [0.07, 0.055], [0, 0.065]], lamp, { seg: 12, ks: [0.85, 1, 1.15, 1.25] });
-        else G.disc(0, 0.04, 0, 0.11, lamp, { up: true, seg: 6, k: 1.15 });
-      });
-    }
-  }
-  if (near && p.extra) p.extra(b, len, w, y1 + ch);
-  return { w: w + 0.06, d: len + 0.12, h: y1 + ch };
-}
-/**
- * Prototyp B6 (models/vehicles.js AUTOS, ?autos=neu): das geparkte Auto im neuen Bauplan des Verkehrs
- * (models/autobau.js), auf die Maße des Spielzeugautos gestreckt (L Länge, W Breite), Front nach +z wie toyCar.
- * Lichter aus wie bei toyCar (LAMP_OFF).
+ * Geparktes Auto im Bauplan des Verkehrs (models/autobau.js), auf die Maße des Stellplatzes gestreckt (L Länge, Wd
+ * Breite), Front nach +z. Lichter aus (LAMP_OFF). Die Fernfassung (lod 1) ist die grobe Fernform des Verkehrs. Die Netze
+ * entstehen ohne Wurf (ohneWurf): der Baukasten zieht dieselben Zufallszahlen wie vor Paket B7.
  */
 const parkCache = new Map();
 function parkAuto(b, typ, L, Wd, extra) {
   const p = CAR_TYPES[typ];
-  if (!parkCache.has(typ)) parkCache.set(typ, parkNetze(p, LAMP_OFF));
-  const netz = parkCache.get(typ);
+  const grob = b.lod > 0;
+  const key = typ + '|' + (grob ? 1 : 0);
+  if (!parkCache.has(key)) parkCache.set(key, ohneWurf(() => parkNetze(p, LAMP_OFF, grob)));
+  const netz = parkCache.get(key);
   const sx = Wd / (2 * p.half + 0.06);
   const sz = L / p.L;
   b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => b.xf([0, 0, 0], [0, 0, 0], [sx, 1, sz], () => {
@@ -1518,28 +1447,22 @@ function parkAuto(b, typ, L, Wd, extra) {
     b.G.geometrie(netz.glas, false);
     b.F.geometrie(netz.rest, false);
   }));
-  if (extra) extra(b, L, Wd, p.H);
+  if (extra && !grob) extra(b, L, Wd, p.H);
   return { w: Wd + 0.06, d: L + 0.12, h: p.H };
 }
 const CAR_TINTS = [0xe5483a, 0x3f8fd0, 0xf2b632, 0x4fae6a, 0xf4a6c0, 0xfdfbf5, 0x6b7fa8, 0xb07cc6];
-prop('carSmall', 'car', (b) => (AUTOS.neu ? parkAuto(b, 'klein', 3.2, 1.62) : toyCar(b, { L: 3.2, W: 1.62, r: 0.5, bh: 0.62, ch: 0.6, cabL: 1.75, cab: -0.12, wz: 1.0 })), { tints: CAR_TINTS });
-prop('carCompact', 'car', (b) => (AUTOS.neu ? parkAuto(b, 'kompakt', 3.9, 1.72) : toyCar(b, { L: 3.9, W: 1.72, cabL: 2.1, cab: -0.3 })), { tints: CAR_TINTS });
-prop('carVan', 'car', (b) => AUTOS.neu ? parkAuto(b, 'suv', 4.5, 1.85, (bb, len, w, top) => {
-  // Dachträger mit Surfbrett wie beim Spielzeugauto, aber sichtbar auf Füßen über dem Dach (Runde 2: flach auf dem Dach
-  // las sich das Brett als heller Streifen); Brett schmal und spitz, Träger dunkel
+prop('carSmall', 'car', (b) => parkAuto(b, 'klein', 3.2, 1.62), { tints: CAR_TINTS });
+prop('carCompact', 'car', (b) => parkAuto(b, 'kompakt', 3.9, 1.72), { tints: CAR_TINTS });
+prop('carVan', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85), { tints: CAR_TINTS });
+// Der Wagen mit Surfbrett parkt nur in Seebädern (Ortsbild 'baeder', world/town/layout.js): der Eigentümer 12.12., ein
+// Surfbrett passt an die Küste, nicht nach Hanau. Dunkler Dachträger auf Füßen, Brett schmal und spitz.
+prop('carVanSurf', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85, (bb, len, w, top) => {
   const dach = top + 0.02;
   for (const z of [-0.8, 0.5]) {
     bb.F.box(0, dach + 0.05, z, w - 0.8, 0.035, 0.05, PAL.ink);
     for (const s of [-1, 1]) bb.F.box(s * (w / 2 - 0.42), dach - 0.01, z, 0.05, 0.065, 0.06, PAL.ink);
   }
   bb.F.rbox(0, dach + 0.085, -0.15, 0.46, 0.06, 2.3, 0.23, PAL.signYellow, { seg: 4 });
-}) : toyCar(b, {
-  L: 4.5, W: 1.85, bh: 0.78, ch: 0.82, cabL: 3.6, cab: -0.25, r: 0.4, wr: 0.32, roof: PAL.frame, pillar: 0.5,
-  extra: (bb, len, w, top) => {
-    // Dachträger mit Surfbrett: ein Hauch Urlaub
-    for (const z of [-0.9, 0.5]) bb.F.box(0, top - 0.01, z, w - 0.6, 0.05, 0.05, PAL.steel);
-    bb.F.rbox(0, top + 0.04, -0.2, 0.5, 0.07, 2.4, 0.24, PAL.signYellow, { seg: 3 });
-  },
 }), { tints: CAR_TINTS });
 
 // --- Einzelstücke mit Text ------------------------------------------------------------------------------------------

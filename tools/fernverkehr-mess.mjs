@@ -26,8 +26,10 @@
 // von hinten im Mittel einer Zelle bis 9,9 von 255 neben der Fernform, mit 37 Bildpunkten über 32, mit ihm bis 3,2
 // und keinem; von vorn bis 12,4 mit 71 (34 davon am Sattelzug, dem der Grill fehlte), mit ihm bis 4,1 und 5.
 // Was auch mit Versatz bleibt, ist das Flimmern der Felgen: Sie liegen mit dem Reifen in einem Netz.
+// Seit Paket B7 sind Leuchten, Lippen und Grill Flächen des Bauplans (Lage statt Versatz); der Schalter nimmt den
+// Versatz nur noch Kennzeichen und Blinkern.
 //
-// --glas N: gibt den Scheiben der Nahform für die Messung einen Tiefenversatz von N Stufen (nur hier in der Seite; im
+// --glas N (bis Paket B7; seitdem sind die Scheiben Flächen des Bauplans und der Schalter ohne Wirkung): gibt den Scheiben der Nahform für die Messung einen Tiefenversatz von N Stufen (nur hier in der Seite; im
 // Spiel tragen sie keinen). So am 11.12.2026 verworfen, mit --tiefe --nahform (weißer Lack, neun Typen, acht Blicke):
 // ohne Versatz der Scheiben auf 150 m im Mittel 0,13 von 255 daneben, größter Bildpunkt 41, 3 Bildpunkte über 32, auf
 // 200 m 0,28, 61 und 7; mit --glas 4 0,33, 70 und 32 und 0,57, 93 und 40. Besser war er in keiner Zelle, schlechter
@@ -373,7 +375,7 @@ for (const typ of TYPEN) {
     if (farbe !== null) {
       // Der Verkehr würfelt den Lack beim Bau: ein Fahrzeug in der gewünschten Farbe bauen und im Vorrat nach vorn
       // stellen, spawn nimmt das erste freie
-      let v = liste.find((x) => x.body && x.body.material.color.getHex() === farbe);
+      let v = liste.find((x) => x.farbe === farbe);
       if (!v) {
         let muster = null;
         for (const l of T.pool.values()) muster ??= l[0];
@@ -398,14 +400,13 @@ for (const typ of TYPEN) {
     // Zoom der Messkamera läge die Schwelle weit hinter dem Fahrzeug
     c.v.formNach = () => {};
     // (die Materialien teilen sich alle Fahrzeuge der Seite: Der Schalter gilt dann für den ganzen Lauf)
-    if (ohneVersatz) for (const o of [c.v.details, c.v.tail, c.v.blinkL, c.v.blinkR, c.v.plate]) if (o) for (const m of [].concat(o.material)) m.polygonOffset = false;
+    if (ohneVersatz) for (const o of [c.v.blinkL, c.v.blinkR, c.v.plate]) if (o) for (const m of [].concat(o.material)) m.polygonOffset = false;
     if (glas !== null && c.v.glass) {
       c.v.glass.material.polygonOffset = glas !== 0;
       c.v.glass.material.polygonOffsetUnits = glas;
     }
     window.__mess = c;
-    const lack = c.v.body || c.v.cab;
-    return { fern: !!c.v.fern, laenge: c.v.length, hoehe: c.v.height, farbe: lack ? '0x' + lack.material.color.getHex().toString(16).padStart(6, '0') : '' };
+    return { fern: !!c.v.fern, laenge: c.v.length, hoehe: c.v.height, farbe: c.v.farbe !== undefined ? '0x' + c.v.farbe.toString(16).padStart(6, '0') : '' };
   }, [typ, D, BREMS, FARBE, OHNE_VERSATZ, GLAS]);
   if (!F.fern) {
     log(`${typ}: hat keine Fernform, übersprungen`);

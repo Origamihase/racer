@@ -9,8 +9,9 @@
 //    (world/xxl/gegenverkehr.js), im Ort 40–50 km/h, draußen 70–95 km/h, ab und zu ein Transporter; nie auf der
 //    Autobahn, nie an einer Brunneninsel, höchstens GEGEN.max zugleich. Wer in seiner Spur bleibt, wird nie berührt;
 //    wer in der Gegenspur steht, vor dem halten sie an, und wer hineinfährt, rempelt (ein Ereignis 'crash').
-// 7. „Parkende Autos sollten kein aktives Rücklicht haben“: Die Spielzeugautos am Straßenrand und in den Parks
-//    (kit/street.js toyCar) haben dunkle Rücklichter und graue Scheinwerfer; es leuchtet nur der fahrende Verkehr.
+// 7. „Parkende Autos sollten kein aktives Rücklicht haben“: Die geparkten Autos am Straßenrand und in den Parks
+//    (kit/street.js parkAuto, seit Paket B7 im Bauplan des Verkehrs) haben dunkle Rücklichter und graue Scheinwerfer,
+//    nah wie fern; es leuchtet nur der fahrende Verkehr.
 // 6. „Finger beim Winken ausstrecken“: Die winkende Hand ist offen – Handteller, vier gespreizte Finger und der Daumen
 //    (Figur in Außenansicht und Facecam: adamSculpt.js armOpenL/R; Ich-Perspektive: hands.js openHandGeometry); sie
 //    ersetzt den Fäustling nur beim Winken, beim Jubeln, mit Megafon oder Flasche bleibt die Faust. Geprüft an den
@@ -69,7 +70,8 @@ import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenve
 import { APPEAR } from '../src/world/traffic.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
 import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
-import { Group } from 'three';
+import { Group, Color } from 'three';
+import { parkNetze } from '../src/models/autobau.js';
 import { CHEER } from '../src/game/economy.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { Menus } from '../src/ui/menus.js';
@@ -698,10 +700,30 @@ console.log('7. Geparkte Autos leuchten nicht:');
   const lum = (c) => (0.2126 * ((c >> 16) & 255) + 0.7152 * ((c >> 8) & 255) + 0.0722 * (c & 255)) / 255;
   ok(lum(LAMP_OFF.tail) < 0.6 * lum(PAL.red) && ((LAMP_OFF.tail >> 16) & 255) > ((LAMP_OFF.tail >> 8) & 255), `Rücklicht aus ${LAMP_OFF.tail.toString(16)} (Helligkeit ${lum(LAMP_OFF.tail).toFixed(2)}, an ${lum(PAL.red).toFixed(2)})`);
   ok(lum(LAMP_OFF.head) < 0.65, `Scheinwerfer aus ${LAMP_OFF.head.toString(16)} (Helligkeit ${lum(LAMP_OFF.head).toFixed(2)})`);
+  // die Netze der geparkten Autos selbst: Rückleuchten und Scheinwerfer tragen die Farben von LAMP_OFF, nichts darin
+  // ist so hell und rot wie ein Rücklicht im Betrieb (nah und fern, alle drei Typen der Straße)
   const street = readFileSync(new URL('../src/world/kit/street.js', import.meta.url), 'utf8');
-  const toy = street.slice(street.indexOf('function toyCar('), street.indexOf('const CAR_TINTS'));
-  ok(/const lamp = back \? LAMP_OFF\.tail : LAMP_OFF\.head;/.test(toy) && !/PAL\.red|0xfff4cc/.test(toy), 'street.js: Lampen der Spielzeugautos leuchten noch');
-  console.log(`  Spielzeugautos: Rücklicht ${LAMP_OFF.tail.toString(16)} (Helligkeit ${lum(LAMP_OFF.tail).toFixed(2)} statt ${lum(PAL.red).toFixed(2)}), Scheinwerfer ${LAMP_OFF.head.toString(16)} (${lum(LAMP_OFF.head).toFixed(2)} statt ${lum(0xfff4cc).toFixed(2)})`);
+  ok(/parkNetze\(p, LAMP_OFF, grob\)/.test(street), 'street.js: geparkte Autos bauen nicht mit LAMP_OFF');
+  const farbe = (h) => new Color(h).toArray().map((v) => v.toFixed(4)).join();
+  const an = new Color(PAL.red);
+  let netze = 0;
+  for (const typ of ['klein', 'kompakt', 'suv']) {
+    for (const grob of [false, true]) {
+      const n = parkNetze(CAR_TYPES[typ], LAMP_OFF, grob);
+      const da = new Set();
+      let hell = 0;
+      for (const g of [n.lack, n.glas, n.rest]) {
+        const c = g.attributes.color.array;
+        for (let i = 0; i < c.length; i += 3) {
+          da.add([c[i], c[i + 1], c[i + 2]].map((v) => v.toFixed(4)).join());
+          if (c[i] >= an.r * 0.9 && c[i] > 3 * c[i + 1] && c[i] > 0.2) hell++;
+        }
+      }
+      ok(da.has(farbe(LAMP_OFF.tail)) && da.has(farbe(LAMP_OFF.head)) && hell === 0, `geparktes Auto ${typ}${grob ? ' fern' : ''}: Lampen nicht aus (${hell} helle rote Ecken)`);
+      netze++;
+    }
+  }
+  console.log(`  geparkte Autos (${netze} Netze): Rücklicht ${LAMP_OFF.tail.toString(16)} (Helligkeit ${lum(LAMP_OFF.tail).toFixed(2)} statt ${lum(PAL.red).toFixed(2)}), Scheinwerfer ${LAMP_OFF.head.toString(16)} (${lum(LAMP_OFF.head).toFixed(2)} statt ${lum(0xfff4cc).toFixed(2)})`);
 }
 
 // --- 8. Gegenverkehr auf Orts- und Landstraßen --------------------------------------------------------------------

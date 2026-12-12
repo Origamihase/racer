@@ -1,9 +1,14 @@
-// Neuer Bauplan der Pkw (Ausbaustufe „Stylized 3D“, Paket B6, Prototyp für Gate 2; Prüfschalter __MA.autos).
+// Bauplan der Autos (Ausbaustufe „Stylized 3D“: Paket B6 die Nahform, Paket B7 die Fernform, Polizei und das Ende des
+// alten Autobaus).
 //
-// Ein Pkw ist hier ein einziges Netz, gezeichnet mit dem Material der Fernform (models/fernform.js: eine Palette als
-// Textur, je Fläche eine Spalte, je Wagenfarbe eine Zeile, beim Bremsen die nächste). Damit kommen weder eine Textur
-// noch ein Shader-Programm dazu, und ein Auto kostet nah einen Zeichenaufruf (dazu Kennzeichen und, wenn sie
-// leuchten, Blinker) statt sieben.
+// Ein Pkw ist hier ein einziges Netz, gezeichnet mit dem Material der Palette (models/fernform.js: eine Palette als
+// Textur, je Fläche eine Spalte, je Wagenfarbe eine Zeile, beim Bremsen die nächste). Ein Auto kostet nah einen
+// Zeichenaufruf (dazu Kennzeichen und, wenn sie leuchten, Blinker), fern einen.
+// Fernform ab 200 m (bauplan grob): derselbe Plan an weniger Stellen (Enden, Haube, fünf je Radlauf, sonst höchstens
+// 1,2 m Abstand), sieben der zehn Ringpunkte, Räder als Achtecke, Kennzeichen als Flächen der Palette, ohne
+// Spiegelfuß. So bleibt die Silhouette der Nahform, nur gröber.
+// Polizei: der Kombi mit blauem Band über die Flanken und gelbem Neonstreifen darüber (Spalten polizeiBlau,
+// polizeiGelb), nah wie fern.
 //
 // Form: vier Grundsilhouetten nach dem Heck (Schrägheck, Stufenheck, Kombi/SUV, Kasten) aus den Maßen von CAR_TYPES.
 // - Unterbau: ein grober Loft (Querschnitte an wenigen Stellen, zehn Punkte je Seite) mit Schweller, Kontakt-AO über
@@ -18,7 +23,7 @@
 //   einer. Getrennt bleibt eine Ecke nur, wo die Farbe wechselt oder zwei Flächen schärfer als KANTE abknicken (dort
 //   soll die Kante hart bleiben, etwa zwischen Haube und Scheibe).
 import * as THREE from 'three';
-import { TEIL, paletteUv, teilFarbe } from './fernform.js';
+import { TEIL, paletteUv, teilFarbe, SCHILD_FELD_ANTEIL } from './fernform.js';
 import { lerp } from '../util.js';
 
 /** Flächen, die schärfer als so viele Grad abknicken, behalten eine harte Kante (eigene Ecken je Seite). */
@@ -228,8 +233,52 @@ function rad(netz, s, x, r, zz, bw = 0.11) {
   }
 }
 
-/** Quader (Spiegel, Blinker) um die Mitte c mit halben Maßen h, alle sechs Seiten in einer Spalte. */
-function quader(netz, c, h, teil, lage = 0) {
+/**
+ * Rad der Fernform: Achteck aus Lauffläche, Flanke und Felge (ohne Nabe und Innenseite; auf 200 m ist ein Rad zwei
+ * bis drei Bildpunkte groß).
+ */
+function radGrob(netz, s, x, r, zz, bw = 0.11) {
+  const n = 8;
+  const xa = x + s * bw;
+  const xi = x - s * bw;
+  const ring = (rr, xx) => Array.from({ length: n }, (_, i) => {
+    // (eine Ecke unten: das Rad steht wie das runde der Nahform auf dem Boden, eine flache Seite unten schwebte 2–4 cm)
+    const w = (i / n) * Math.PI * 2;
+    return [xx, r - rr * Math.cos(w), zz + rr * Math.sin(w)];
+  });
+  const aussen = ring(r, xa);
+  const innen = ring(r, xi);
+  const felge = ring(r * 0.64, xa + s * 0.004);
+  // dunkle Nabe als Viereck auf jeder zweiten Ecke der Felge, so groß wie die runde der Nahform (0,22 · r; ohne sie war
+  // die Felge auf 200 m von der Seite ein heller Fleck, wo die Nahform dunkel ist)
+  const nabe = Array.from({ length: n / 2 }, (_, j) => {
+    const w = ((2 * j) / n) * Math.PI * 2;
+    const rr = r * 0.22 * Math.sqrt(Math.PI / 2);
+    return [xa + s * 0.012, r - rr * Math.cos(w), zz + rr * Math.sin(w)];
+  });
+  for (let j = 0; j < n / 2; j++) {
+    const a = felge[2 * j];
+    const b = felge[2 * j + 1];
+    const c = felge[(2 * j + 2) % n];
+    const h0 = nabe[j];
+    const h1 = nabe[(j + 1) % (n / 2)];
+    netz.tri(a, b, h0, 'felge', [s, 0, 0]);
+    netz.tri(b, c, h1, 'felge', [s, 0, 0]);
+    netz.tri(b, h1, h0, 'felge', [s, 0, 0]);
+  }
+  netz.quad(nabe[0], nabe[1], nabe[2], nabe[3], 'lippe', [s, 0, 0]);
+  for (let i = 0; i < n; i++) {
+    const k = (i + 1) % n;
+    const radial = [0, aussen[i][1] + aussen[k][1] - 2 * r, aussen[i][2] + aussen[k][2] - 2 * zz];
+    netz.quad(aussen[i], aussen[k], innen[k], innen[i], 'reifen', radial);
+    netz.quad(aussen[i], aussen[k], felge[k], felge[i], 'reifen', [s, 0, 0]);
+    // (innen geschlossen wie die Nahform: schräg von hinten sah man sonst durch den Reifen)
+    netz.tri(innen[i], innen[k], [xi, r, zz], 'reifen', [-s, 0, 0]);
+  }
+}
+
+/** Quader (Spiegel, Blinker) um die Mitte c mit halben Maßen h, alle sechs Seiten in einer Spalte (lageHeck: eigene Lage der Seite nach +z). */
+function quader(netz, c, h, teil, lage = 0, lageHeck = lage) {
   const e = (sx, sy, sz) => [c[0] + sx * h[0], c[1] + sy * h[1], c[2] + sz * h[2]];
   for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
     const pts = [];
@@ -242,7 +291,7 @@ function quader(netz, c, h, teil, lage = 0) {
     }
     const d = [0, 0, 0];
     d[ax] = s;
-    netz.quad(...pts, teil, d, lage);
+    netz.quad(...pts, teil, d, ax === 2 && s === 1 ? lageHeck : lage);
   }
 }
 
@@ -250,7 +299,7 @@ function quader(netz, c, h, teil, lage = 0) {
  * Der Bauplan eines Typs (Maße aus models/vehicles.js CAR_TYPES): Silhouette, Querschnitte, Leuchten. Liefert die
  * Rechenwerte, aus denen pkwNetz (fahrender Verkehr) und parkNetz (geparkte Autos) bauen.
  */
-export function bauplan(p) {
+export function bauplan(p, grob = false) {
   const { L, half, H, belt, hood, ws, re, ce, rear, axles, wr, cl, nose } = p;
   const box = rear === 'box';
   const sedan = rear === 'sedan';
@@ -274,16 +323,18 @@ export function bauplan(p) {
     for (const a of axles) k = Math.max(k, 1 - Math.min(1, Math.max(0, (Math.abs(u - a) - rA * 0.6) / (rA * 0.9))));
     return 0.028 * k * k * (3 - 2 * k);
   };
-  // Stellen der Querschnitte: Enden, Haube, Kabine, je Radlauf sieben, dazwischen höchstens 0,55 m
-  let us = [0, 0.07, 0.2, 0.4, hood, L - 0.4, L - 0.2, L - 0.07, L];
+  // Stellen der Querschnitte: Enden, Haube, Kabine, je Radlauf sieben, dazwischen höchstens 0,55 m. Fernform (grob):
+  // Enden, Haube, je Radlauf fünf, dazwischen höchstens 1,2 m (auf 200 m ist ein Bildpunkt 20 cm groß)
+  let us = grob ? [0, 0.2, hood, L - 0.2, L] : [0, 0.07, 0.2, 0.4, hood, L - 0.4, L - 0.2, L - 0.07, L];
   if (!box) us.push(ce);
-  for (const a of axles) for (const k of [-1, -0.87, -0.5, 0, 0.5, 0.87, 1]) us.push(a + k * rA);
+  for (const a of axles) for (const k of grob ? [-1, -0.6, 0, 0.6, 1] : [-1, -0.87, -0.5, 0, 0.5, 0.87, 1]) us.push(a + k * rA);
+  const weit = grob ? 1.2 : 0.55;
   us = [...new Set(us.map((u) => Math.round(Math.min(L, Math.max(0, u)) * 1000) / 1000))].sort((x, y) => x - y);
   const dicht = [];
   for (let i = 0; i < us.length; i++) {
-    if (i && us[i] - dicht[dicht.length - 1] < 0.03) continue;
+    if (i && us[i] - dicht[dicht.length - 1] < (grob ? 0.06 : 0.03)) continue;
     if (i) {
-      const n = Math.ceil((us[i] - dicht[dicht.length - 1]) / 0.55);
+      const n = Math.ceil((us[i] - dicht[dicht.length - 1]) / weit);
       const u0 = dicht[dicht.length - 1];
       for (let k = 1; k < n; k++) dicht.push(u0 + ((us[i] - u0) * k) / n);
     }
@@ -324,11 +375,27 @@ export function bauplan(p) {
     const y3 = Math.max(y1 + 0.004, yt - (box ? 0.08 : 0.065));
     return { u, yt, pts: [[wb, yb - 0.04], [wb - 0.012, y1], [lerp(wb - 0.012, wt, 0.55), lerp(y1, y3, 0.55)], [wt, y3], [wt - (box ? 0.04 : 0.07), yt], [0, yt + (box ? 0.005 : 0.018)]] };
   });
-  return { p, L, half, H, belt, hood, ws, re, ce, box, sedan, coupe, axles, wr, rA, oben, unten, breit, ringe, kab, beltEnd };
+  return { p, L, half, H, belt, hood, ws, re, ce, box, sedan, coupe, axles, wr, rA, oben, unten, breit, dach, ringe, kab, beltEnd, grob };
 }
 
 /** Spalte je Feld des Unterbaus (Querschnitt-Punkt j bis j + 1). */
 const UNTERBAU = ['lippe', 'lippe', 'lackTief', 'lackTief', 'lack', 'lack', 'lack', 'lack', 'lack'];
+/** Fernform: Punkte je Querschnitt (von den zehn der Nahform) und die Spalte je Feld dazwischen. */
+const GROB_PUNKTE = [0, 1, 2, 4, 6, 7, 9];
+const GROB_UNTERBAU = ['rad', 'lippe', 'lackTief', 'lack', 'lack', 'lack'];
+/** Kennzeichen der Fernform als Feld nach hinten (Mitte auf Höhe y in der Ebene zz), links das blaue Feld. */
+function schild(n, y, zz) {
+  const xF = -0.26 + 0.52 * SCHILD_FELD_ANTEIL;
+  const q = (x0, x1, teil) => n.quad([x0, y - 0.056, zz], [x1, y - 0.056, zz], [x1, y + 0.056, zz], [x0, y + 0.056, zz], teil, [0, 0, 1], 1);
+  q(-0.26, xF, 'schildFeld');
+  q(xF, 0.26, 'schild');
+}
+
+/** Höhe der Mitte des Kennzeichens (Kastenwagen tief am Stoßfänger, sonst zwischen Leuchtenband und Stoßfänger). */
+function plateY(b) {
+  const h = b.ringe[b.ringe.length - 1].pts;
+  return b.box ? 0.55 : (h[4][1] + h[5][1]) / 2 + 0.02;
+}
 
 /** Das ganze Auto als Netz (Mitte im Ursprung, Bug bei −z wie models/vehicles.js carGeometry). */
 function autoNetz(b) {
@@ -336,10 +403,17 @@ function autoNetz(b) {
   const z = (u) => u - L / 2;
   const n = new Netz();
   const mitte = (b.belt + p.cl) / 2;
+  const grob = b.grob;
   // Unterboden und Radhaus dunkel, Schweller und Stoßfänger fast schwarz, Kontakt-AO über dem Schweller
   // Glättgruppen (Michaels Runde 2: knackige Flächen statt Schlieren): Unterboden, Schweller, Flanke, Schulter, Haube
-  // und Deckel; an den Grenzen eine harte Kante, innerhalb weich
-  loft(n, ringe, (i, j) => (j < 2 ? 'rad' : UNTERBAU[j]), z, mitte, (j) => [1, 1, 2, 2, 3, 3, 4, 5, 5][j]);
+  // und Deckel; an den Grenzen eine harte Kante, innerhalb weich.
+  // Fernform: sieben der zehn Punkte je Querschnitt (ohne die Kante des Kontakt-AO, die Mitte der Flanke und die Mitte
+  // der Haube); Spalten und Gruppen wie bei den Feldern, die sie zusammenfassen
+  const ringeG = grob ? ringe.map((r) => ({ ...r, pts: GROB_PUNKTE.map((j) => r.pts[j]) })) : ringe;
+  // Polizei: blaues Band über die Flanke (vom Kontakt-AO bis zur Schulter), darüber der Neonstreifen auf der Schulter
+  const pol = b.polizei ? (j, t) => (j === 4 || j === 5 ? 'polizeiBlau' : j === 6 ? 'polizeiGelb' : t) : (j, t) => t;
+  if (grob) loft(n, ringeG, (i, j) => pol(GROB_PUNKTE[j] === 4 ? 4 : GROB_PUNKTE[j] === 6 ? 6 : -1, GROB_UNTERBAU[j]), z, mitte, (j) => [1, 2, 3, 3, 4, 5][j]);
+  else loft(n, ringe, (i, j) => pol(j, j < 2 ? 'rad' : UNTERBAU[j]), z, mitte, (j) => [1, 1, 2, 2, 3, 3, 4, 5, 5][j]);
   // Kabine
   const uB = (ws + re) / 2;
   loft(n, kab, (i, j) => {
@@ -373,8 +447,13 @@ function autoNetz(b) {
       feld(n, 0.08, b.breit(L) - 0.25, b.belt + 0.15, b.H - 0.35, z(L) + 0.004, 1, 'glas', 1);
     }
     // Front und Heck des Unterbaus: Bänder (Stoßfänger, Lufteinlass, Leuchtenband)
-    stirn(n, ringe[0], z(0), -1, (j) => (j < 2 ? 'rad' : j === 2 ? 'lippe' : j === 3 ? 'einlass' : 'lack'));
-    stirn(n, ringe[ringe.length - 1], z(L), 1, (j) => (j < 4 ? (j < 2 ? 'rad' : 'lippe') : 'lack'));
+    if (grob) {
+      stirn(n, ringeG[0], z(0), -1, (j) => (j < 1 ? 'rad' : j < 3 ? 'lippe' : 'lack'));
+      stirn(n, ringeG[ringeG.length - 1], z(L), 1, (j) => (j < 1 ? 'rad' : j < 3 ? 'lippe' : 'lack'));
+    } else {
+      stirn(n, ringe[0], z(0), -1, (j) => (j < 2 ? 'rad' : j === 2 ? 'lippe' : j === 3 ? 'einlass' : 'lack'));
+      stirn(n, ringe[ringe.length - 1], z(L), 1, (j) => (j < 4 ? (j < 2 ? 'rad' : 'lippe') : 'lack'));
+    }
     const f = ringe[0].pts;
     const wF = f[5][0];
     // Scheinwerfer oben an der Front unter der Haubenkante (dunkler Rahmen, darin die helle Linse), dazwischen der Grill
@@ -393,25 +472,30 @@ function autoNetz(b) {
       const yT1 = Math.min(h[7][1] - 0.015, yT0 + 0.12);
       feld(n, wH * 0.5, wH * 0.93, yT0, yT1, z(L) + 0.004, 1, 'licht', 1);
     }
+    // Fernform: das Kennzeichen als Feld (nah ist es ein eigenes Netz mit der Schrift), links das blaue Feld
+    if (grob) schild(n, plateY(b), z(L) + 0.006);
   });
   // Außenspiegel: Gehäuse in Wagenfarbe auf dunklem Fuß an der Scheibenkante
+  // (Fernform: nur das Gehäuse, ohne Fuß)
   const uS = hood + 0.16;
   const wS = b.breit(uS);
   const yS = b.oben(uS) + 0.09;
   quader(n, [wS + 0.07, yS, z(uS)], [0.075, 0.045, 0.03], 'lack');
-  quader(n, [wS - 0.01, yS - 0.04, z(uS) + 0.005], [0.03, 0.02, 0.022], 'rahmen');
+  if (!grob) quader(n, [wS - 0.01, yS - 0.04, z(uS) + 0.005], [0.03, 0.02, 0.022], 'rahmen');
   n.beide(() => {
     // Wohnmobil: Alkoven über dem Fahrerhaus (ein Kasten in Wagenfarbe, unten ein dunkles Fensterband nach vorn)
     if (p.alkoven) {
       const a0 = 0.5;
       const a1 = p.cargo + 0.2;
       const hw = b.half + 0.01;
-      quader(n, [0, b.H - 0.34, z((a0 + a1) / 2)], [hw, 0.34, (a1 - a0) / 2], 'lack');
-      feld(n, 0.15, hw - 0.25, b.H - 0.5, b.H - 0.3, z(a0) - 0.003, -1, 'glas', 1);
+      // (fern aufgesetzt: Auf 1.300 m schien sonst die Kabine darin durch seine Seiten; nur nicht seine Rückseite, die
+      // im Aufbau steckt: aufgesetzt schiene sie durch dessen Wand)
+      quader(n, [0, b.H - 0.34, z((a0 + a1) / 2)], [hw, 0.34, (a1 - a0) / 2], 'lack', grob ? 1 : 0, 0);
+      feld(n, 0.15, hw - 0.25, b.H - 0.5, b.H - 0.3, z(a0) - 0.003, -1, 'glas', grob ? 2 : 1);
     }
   });
   // Räder (sitzen im Radlauf: die Lauffläche bleibt unter der Kante, siehe bauplan)
-  for (const a of axles) rad(n, 1, b.half - 0.13, wr, z(a));
+  for (const a of axles) (grob ? radGrob : rad)(n, 1, b.half - 0.13, wr, z(a));
   n.spiegeln();
   return n.fertig();
 }
@@ -421,16 +505,15 @@ const cache = new Map();
  * Netz eines Pkw-Typs (p aus CAR_TYPES) samt Kennzeichen und Blinkern: { geo, plate, blinkL, blinkR, bauplan }.
  * Einmal gebaut, von allen Wagen geteilt.
  */
-export function pkwNetz(key, p) {
+export function pkwNetz(key, p, { polizei = false } = {}) {
   if (cache.has(key)) return cache.get(key);
-  const b = bauplan(p);
+  const b = { ...bauplan(p), polizei };
   const geo = autoNetz(b);
   const { L } = b;
   const h = b.ringe[b.ringe.length - 1].pts;
   const f = b.ringe[0].pts;
   const plate = new THREE.PlaneGeometry(0.52, 0.112);
-  const yP = b.box ? 0.55 : (h[4][1] + h[5][1]) / 2 + 0.02;
-  plate.translate(0, yP, L / 2 + 0.012);
+  plate.translate(0, plateY(b), L / 2 + 0.012);
   const blink = (s) => {
     const n = new Netz();
     const wF = f[5][0];
@@ -446,7 +529,7 @@ export function pkwNetz(key, p) {
     g.deleteAttribute('lage');
     return g;
   };
-  const out = { geo, plate, blinkL: blink(-1), blinkR: blink(1), bauplan: b };
+  const out = { geo, plate, blinkL: blink(-1), blinkR: blink(1), bauplan: b, fern: autoNetz({ ...bauplan(p, true), polizei }) };
   cache.set(key, out);
   return out;
 }
@@ -459,6 +542,13 @@ export function pkwNetz(key, p) {
  */
 export function lkwNetz(L, raeder) {
   if (cache.has('lkw')) return cache.get('lkw');
+  const out = { geo: lkwBau(L, raeder, false), fern: lkwBau(L, raeder, true) };
+  cache.set('lkw', out);
+  return out;
+}
+
+/** Die Zugmaschine als Netz; grob: Fernform (weniger Querschnitte, Achteck-Räder, ohne Kleinteile). */
+function lkwBau(L, raeder, grob) {
   const z = (u) => u - L / 2;
   const n = new Netz();
   const breite = linie([[0, 1.08], [0.06, 1.17], [0.2, 1.22], [0.4, 1.25]]);
@@ -471,7 +561,7 @@ export function lkwNetz(L, raeder) {
     const yt = dach(u);
     return { u, pts: [[0, yb], [w - 0.06, yb], [w, yb + 0.08], [w, yG], [w - 0.02, yF], [w - 0.1, yt - 0.12], [w - 0.3, yt], [0, yt + 0.02]] };
   };
-  const ringe = [0, 0.06, 0.2, 0.3, 0.4, 1.3, 2.3].map(ring);
+  const ringe = (grob ? [0, 0.2, 0.3, 1.3, 2.3] : [0, 0.06, 0.2, 0.3, 0.4, 1.3, 2.3]).map(ring);
   loft(n, ringe, (i, j) => {
     const um = (ringe[i].u + ringe[i + 1].u) / 2;
     if (j < 2) return 'lippe';
@@ -493,32 +583,35 @@ export function lkwNetz(L, raeder) {
     quader(n, [0, 0.78, z(3.25)], [0.5, 0.22, 2.7], 'lippe');
     quader(n, [0, 1.12, z(9.7)], [1.2, 0.15, 6.8], 'lippe');
     quader(n, [0, 0.6, z(16.45)], [1.2, 0.075, 0.06], 'felge');
+    // (nah ist das Kennzeichen ein eigenes Netz mit der Schrift, wie bisher am Auflieger-Rahmen)
+    if (grob) schild(n, 1.12, z(16.5) + 0.03);
   });
   // je Seite (rechts gebaut, gespiegelt): Trittstufe, Spiegel, Tank, Kotflügel, Seitenschutz, Rückleuchte
+  // (Fernform: ohne Spiegelhalter; die Trittstufe bleibt, ohne sie fehlte vorn unten ein dunkler Block)
   quader(n, [1.1, 0.85, z(0.45)], [0.12, 0.22, 0.28], 'rahmen');
   quader(n, [1.4, 2.6, z(0.55)], [0.045, 0.28, 0.04], 'rahmen');
-  quader(n, [1.3, 2.6, z(0.55)], [0.06, 0.02, 0.02], 'rahmen');
+  if (!grob) quader(n, [1.3, 2.6, z(0.55)], [0.06, 0.02, 0.02], 'rahmen');
   quader(n, [0.95, 0.75, z(3.2)], [0.28, 0.28, 0.6], 'felge');
   quader(n, [0.95, 1.1, z(4.9)], [0.3, 0.03, 0.62], 'lippe');
-  quader(n, [1.22, 0.95, z(9.12)], [0.025, 0.2, 3.55], 'felge');
+  // (Seitenschutz fern aufgesetzt: Er steht nur 4,5 cm vor dem Rahmen)
+  quader(n, [1.22, 0.95, z(9.12)], [0.025, 0.2, 3.55], 'felge', grob ? 1 : 0);
   quader(n, [0.95, 1.05, z(L) + 0.02], [0.2, 0.07, 0.025], 'licht', 1);
-  for (const [u, r, wdt] of raeder) rad(n, 1, 1.25 - wdt / 2 - 0.02, r, z(u), wdt / 2);
+  for (const [u, r, wdt] of raeder) (grob ? radGrob : rad)(n, 1, 1.25 - wdt / 2 - 0.02, r, z(u), wdt / 2);
   n.spiegeln();
-  const out = { geo: n.fertig() };
-  cache.set('lkw', out);
-  return out;
+  return n.fertig();
 }
 
-/** Zahlen eines Netzes für Prüfstände und den Prototyp-Bericht: Dreiecke und Ecken. */
+/** Zahlen eines Netzes für Prüfstände und Berichte: Dreiecke und Ecken. */
 export const netzZahlen = (g) => ({ dreiecke: (g.index ? g.index.count : g.attributes.position.count) / 3, ecken: g.attributes.position.count });
 
 /**
  * Geparktes Auto für den Stadtbaukasten (world/kit/street.js): dieselbe Form, Farben als Ecken-Farben (Lack weiß, die
  * Instanzfarbe färbt ihn), Lichter aus (Rückleuchten dunkelrot, Scheinwerfer grau, LAMP_OFF). Liefert drei Netze ohne
- * Index: lack (für den Eimer mit Instanzfarbe), glas (glänzend) und rest.
+ * Index: lack (für den Eimer mit Instanzfarbe), glas (glänzend) und rest. grob = true liefert die Fernform (Baukasten-
+ * Fassung lod 1).
  */
-export function parkNetze(p, lampen) {
-  const geo = autoNetz(bauplan(p));
+export function parkNetze(p, lampen, grob = false) {
+  const geo = autoNetz(bauplan(p, grob));
   const uv = geo.attributes.uv;
   const farbe = new Map();
   const spalte = (i) => Math.round(uv.getX(i) * 32 - 0.5);
