@@ -19,6 +19,7 @@ import { firstTips } from './tipps.js';
 import { albumLast, redraw } from './bild.js';
 import { xxlNav, xxlHorizon, HORIZON } from './fahrt.js';
 import { m } from '../scenes/context.js';
+import { AUTOS, Vehicle } from '../models/vehicles.js';
 import { places } from '../map/graph.js';
 
 export function installPruefstand() {
@@ -82,6 +83,15 @@ export function installPruefstand() {
     set view(v) {
       m.view = v;
     },
+    // Prototyp B6 (Gate 2): Pkw nah im neuen Bauplan ('neu') oder wie bisher ('alt'); models/vehicles.js AUTOS
+    get autos() {
+      return AUTOS.neu ? 'neu' : 'alt';
+    },
+    set autos(v) {
+      AUTOS.neu = v === 'neu';
+    },
+    // ein Fahrzeug für Prüfbilder (Nahaufnahmen alt gegen neu), nicht im Verkehr: kind wie randomKind, opts { color, plate }
+    fahrzeug: (kind, opts) => new Vehicle(kind, opts),
     start: () => m.startRun(),
     // die Startszene überspringen
     skipIntro: () => {
