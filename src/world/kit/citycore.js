@@ -975,7 +975,7 @@ class Part {
    * Farben bekommen den Bodenschatten wie alle; Stilfilter und Umfärben nicht (die Farben sind schon die der Palette),
    * auch nicht das Aufhellen nach unten (die dunklen Unterseiten der Polster sind gewollt). Organisch (weich).
    */
-  geometrie(g) {
+  geometrie(g, organisch = true) {
     const B = this.bau;
     const e = B.m.elements;
     const q = B.nm.elements;
@@ -999,7 +999,7 @@ class Part {
         this.p.push(e[0] * x + e[4] * y + e[8] * z + e[12], Y, e[2] * x + e[6] * y + e[10] * z + e[14]);
         this.n.push(NX / nl, NY / nl, NZ / nl);
         this.c.push(C[i] * sh, C[i + 1] * sh, C[i + 2] * sh);
-        if (this.f) this.f.push(formWert(B.band ? Y / B.band : null, true));
+        if (this.f) this.f.push(formWert(B.band ? Y / B.band : null, organisch));
         if (this.uv) this.uv.push(WHITE_U, WHITE_V);
         if (this.fl) {
           this.fl.push(0, 0, 0, 0);

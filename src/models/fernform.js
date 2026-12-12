@@ -131,9 +131,22 @@ const TEILE = [
   ['lkwLampe', { f: () => lin(0xe7eef5), ...KLEIN }],
   ['lkwSchutz', { f: () => lin(0x9aa0a6), ...KLEIN }],
   ['lkwFelge', { f: () => lin(0x8a8f96), ...KLEIN }],
+  // Nahform der Pkw im neuen Bauplan (Paket B6, models/autobau.js; Prüfschalter __MA.autos): Lack im Kontakt-AO über
+  // dem Schweller, der helle Himmelsreflex oben in den Scheiben, dunkle Fensterrahmen und B-Säulen, Blinkerglas
+  ['lackTief', { f: (z) => z.lack.map((v) => v * 0.7), ...LACK }],
+  ['glasHell', { f: () => misch([[GLAS, 0.62], [lin(0x9fb6cc), 0.38]]), r: 0.12, m: METALL_MAX }],
+  ['rahmen', { f: () => lin(0x16181b), ...KLEIN }],
+  ['blinker', { f: () => lin(0xd98a2b), r: 0.3, m: 0 }],
 ];
 /** Nummer der Spalte je Teil. */
 export const TEIL = Object.fromEntries(TEILE.map(([name], i) => [name, i]));
+/** Textur-Koordinate, mit der eine Fläche die Spalte teil der Palette liest (die Zeile wählt das Material). */
+export const paletteUv = (teil) => [(teil + 0.5) / SPALTEN, 0.5 / ZEILEN];
+/**
+ * Farbe (linear) einer Spalte für eine Wagenfarbe ohne Palette (geparkte Autos im Stadtbaukasten, models/autobau.js):
+ * lack 0xrrggbb oder null für Weiß (dort färbt die Instanzfarbe).
+ */
+export const teilFarbe = (name, lack = 0xffffff) => TEILE[TEIL[name]][1].f({ lack: lin(lack), brems: false });
 // Das blaue Feld des Kennzeichens: von hinten gesehen links, bei kleinem x (Netz.platte: links)
 const SCHILD_LINKS = { anteil: SCHILD_FELD_ANTEIL, teil: TEIL.schildFeld };
 

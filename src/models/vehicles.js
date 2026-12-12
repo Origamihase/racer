@@ -7,6 +7,7 @@ import { plateTexture, trailerTexture, truckRearTexture, contactShadowTexture } 
 import { schriftTextur } from '../schrift.js';
 import { loft, loftPoint, loftStations, ringPhi, surfacePatch, curve1, withArches, sideArches, colorize, boxAt, discX } from './loft.js';
 import { autoFern, lkwFern, planeFern, seiten, fernMaterialien, fernRuecklichter, SCHEINWERFER } from './fernform.js';
+import { pkwNetz, lkwNetz } from './autobau.js';
 import { lerp, pick, weightedPick, ohneWurf } from '../util.js';
 
 export const CAR_TYPES = {
@@ -69,6 +70,14 @@ export const LIGHTS = { tail: [0.3, 0.55], brake: 0.95, blinkHz: 1.45 };
  * Begleitfahrzeug behalten immer die Nahform (selten, mit eigenen Lichtern).
  */
 export const FERN = { ab: 200, band: 0.05 };
+
+/**
+ * Prüfschalter des Prototyps B6 (Ausbaustufe „Stylized 3D“, Gate 2; __MA.autos = 'neu' | 'alt'): neu zeigt die Pkw
+ * nah im neuen Bauplan (models/autobau.js). Er wirkt sofort auf den fahrenden Verkehr; geparkte Autos baut der
+ * Stadtbaukasten beim Bauen eines Orts, sie folgen also erst in neu gebauten Orten (oder mit ?autos=neu von Anfang an).
+ * Ohne Schalter ist das Spiel wie vorher: Die neue Form entsteht unsichtbar und ohne Zufall (ohneWurf).
+ */
+export const AUTOS = { neu: typeof location !== 'undefined' && /[?&]autos=neu/.test(location.search) };
 const TAN29 = Math.tan((29 * Math.PI) / 180);
 /** Faktor der Schwelle für diese Kamera: 1 bis zum Blickwinkel der Fahrt (58°), darunter (Zoom) entsprechend mehr. */
 export const fernZoom = (camera) => Math.max(1, camera.projectionMatrix.elements[5] * TAN29);
@@ -763,7 +772,10 @@ export class Vehicle {
       this.trailer.castShadow = true;
       this.cab.castShadow = true;
       this.nah = [this.cab, this.details, this.trailer, this.tail, this.plate];
-      ohneWurf(() => this.baueFern('lkw', cabColor, ci));
+      ohneWurf(() => {
+        this.baueFern('lkw', cabColor, ci);
+        this.baueNeu('lkw');
+      });
     } else {
       const g = carGeometry(typeKey);
       const p = CAR_TYPES[typeKey];
@@ -786,7 +798,10 @@ export class Vehicle {
       this.plate = new THREE.Mesh(g.plateGeo, plateMaterial(plate ?? (this.police ? 'GF-3333' : pick(PLATES))));
       this.group.add(this.body, this.glass, this.details, this.liners, this.tail, this.blinkL, this.blinkR, this.plate);
       this.nah = [this.body, this.glass, this.details, this.liners, this.tail, this.plate];
-      if (kind === typeKey) ohneWurf(() => this.baueFern(typeKey, farbe));
+      if (kind === typeKey) ohneWurf(() => {
+        this.baueFern(typeKey, farbe);
+        this.baueNeu(typeKey);
+      });
       if (kind === 'begleit') {
         this.amber = g.lightbarGeo.map((geo) => new THREE.Mesh(geo, amberMats().off));
         this.group.add(...this.amber);
@@ -824,13 +839,53 @@ export class Vehicle {
   }
 
   /**
+   * Nahform im neuen Bauplan (Prototyp B6, AUTOS): ein Netz mit dem Material der Fernform (gleiche Palette, gleiche
+   * Wagenfarbe), dazu ein eigenes Kennzeichen und Blinker an den neuen Stellen. Unsichtbar, bis AUTOS.neu gilt.
+   */
+  baueNeu(typ) {
+    if (!this.fernMats) return;
+    const lkw = typ === 'lkw';
+    const g = lkw ? lkwNetz(TRUCK_L, truckGeometry().fern.raeder) : pkwNetz(typ, CAR_TYPES[typ]);
+    const koerper = new THREE.Mesh(g.geo, this.fernMats[0]);
+    koerper.castShadow = true;
+    // Sattelzug: Plane (Firmenschrift) und Kennzeichen bleiben die bisherigen Netze
+    this.bleibt = lkw ? [this.trailer, this.plate] : [];
+    this.neuNah = lkw ? [koerper] : [koerper, new THREE.Mesh(g.plate, this.plate.material)];
+    for (const o of this.neuNah) {
+      o.visible = false;
+      this.group.add(o);
+    }
+    this.blinkAlt = [this.blinkL.geometry, this.blinkR.geometry];
+    this.blinkNeu = lkw ? this.blinkAlt : [g.blinkL, g.blinkR];
+    this.neuAn = false;
+  }
+
+  /** Sichtbarkeit nach Fern/Nah und dem Prüfschalter AUTOS. */
+  zeige() {
+    const neu = !!this.neuNah && AUTOS.neu;
+    this.neuAn = AUTOS.neu;
+    for (const o of this.nah) o.visible = !this.istFern && (!neu || o === this.ground || this.bleibt.includes(o));
+    if (this.fern) for (const o of this.fern) o.visible = this.istFern;
+    if (this.neuNah) {
+      for (const o of this.neuNah) o.visible = neu && !this.istFern;
+      const [l, r] = neu ? this.blinkNeu : this.blinkAlt;
+      this.blinkL.geometry = l;
+      this.blinkR.geometry = r;
+    }
+  }
+
+  /**
    * Fern- oder Nahform zeigen. Die Fernform wirft keinen Schatten (so weit reicht die Schattenkarte der Sonne nicht)
    * und hat keinen Bodenschatten.
    */
   setFern(fern) {
     const an = fern && !!this.fern;
-    if (an === this.istFern) return;
+    if (an === this.istFern && (!this.neuNah || this.neuAn === AUTOS.neu)) return;
     this.istFern = an;
+    if (this.neuNah) {
+      this.zeige();
+      return;
+    }
     for (const o of this.nah) o.visible = !an;
     for (const o of this.fern) o.visible = an;
   }
@@ -841,6 +896,7 @@ export class Vehicle {
    */
   formNach(d, zoom = 1) {
     if (!this.fern) return;
+    if (this.neuNah && this.neuAn !== AUTOS.neu) this.setFern(this.istFern);
     const ab = FERN.ab * zoom;
     if (this.formNeu) {
       this.formNeu = false;
@@ -889,6 +945,7 @@ export class Vehicle {
     this.brake = b;
     this.tail.material = b ? mats().brake : mats().tail;
     if (this.fern) this.fern[0].material = this.fernMats[b ? 1 : 0];
+    if (this.neuNah) this.neuNah[0].material = this.fernMats[b ? 1 : 0];
   }
 
   setBlink(dir) {
@@ -937,6 +994,8 @@ export function prewarmVehicles() {
   policeTexture();
   policeDecals();
   ohneWurf(() => {
+    for (const k of Object.keys(CAR_TYPES)) pkwNetz(k, CAR_TYPES[k]);
+    lkwNetz(TRUCK_L, truckGeometry().fern.raeder);
     for (const k of [...Object.keys(CAR_TYPES), 'lkw']) fernGeometry(k);
     planeFernGeometry();
   });

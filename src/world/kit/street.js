@@ -8,6 +8,8 @@ import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compos
 import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike } from './parts.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
+import { AUTOS, CAR_TYPES } from '../../models/vehicles.js';
+import { parkNetze } from '../../models/autobau.js';
 import { schriftFeld } from '../../schrift.js';
 
 const TAU = Math.PI * 2;
@@ -1499,10 +1501,33 @@ function toyCar(b, p) {
   if (near && p.extra) p.extra(b, len, w, y1 + ch);
   return { w: w + 0.06, d: len + 0.12, h: y1 + ch };
 }
+/**
+ * Prototyp B6 (models/vehicles.js AUTOS, ?autos=neu): das geparkte Auto im neuen Bauplan des Verkehrs
+ * (models/autobau.js), auf die Maße des Spielzeugautos gestreckt (L Länge, W Breite), Front nach +z wie toyCar.
+ * Lichter aus wie bei toyCar (LAMP_OFF).
+ */
+const parkCache = new Map();
+function parkAuto(b, typ, L, Wd, extra) {
+  const p = CAR_TYPES[typ];
+  if (!parkCache.has(typ)) parkCache.set(typ, parkNetze(p, LAMP_OFF));
+  const netz = parkCache.get(typ);
+  const sx = Wd / (2 * p.half + 0.06);
+  const sz = L / p.L;
+  b.xf([0, 0, 0], [0, Math.PI, 0], 1, () => b.xf([0, 0, 0], [0, 0, 0], [sx, 1, sz], () => {
+    b.T.geometrie(netz.lack, false);
+    b.G.geometrie(netz.glas, false);
+    b.F.geometrie(netz.rest, false);
+  }));
+  if (extra) extra(b, L, Wd, p.H);
+  return { w: Wd + 0.06, d: L + 0.12, h: p.H };
+}
 const CAR_TINTS = [0xe5483a, 0x3f8fd0, 0xf2b632, 0x4fae6a, 0xf4a6c0, 0xfdfbf5, 0x6b7fa8, 0xb07cc6];
-prop('carSmall', 'car', (b) => toyCar(b, { L: 3.2, W: 1.62, r: 0.5, bh: 0.62, ch: 0.6, cabL: 1.75, cab: -0.12, wz: 1.0 }), { tints: CAR_TINTS });
-prop('carCompact', 'car', (b) => toyCar(b, { L: 3.9, W: 1.72, cabL: 2.1, cab: -0.3 }), { tints: CAR_TINTS });
-prop('carVan', 'car', (b) => toyCar(b, {
+prop('carSmall', 'car', (b) => (AUTOS.neu ? parkAuto(b, 'klein', 3.2, 1.62) : toyCar(b, { L: 3.2, W: 1.62, r: 0.5, bh: 0.62, ch: 0.6, cabL: 1.75, cab: -0.12, wz: 1.0 })), { tints: CAR_TINTS });
+prop('carCompact', 'car', (b) => (AUTOS.neu ? parkAuto(b, 'kompakt', 3.9, 1.72) : toyCar(b, { L: 3.9, W: 1.72, cabL: 2.1, cab: -0.3 })), { tints: CAR_TINTS });
+prop('carVan', 'car', (b) => AUTOS.neu ? parkAuto(b, 'suv', 4.5, 1.85, (bb, len, w, top) => {
+  for (const z of [-0.9, 0.5]) bb.F.box(0, top - 0.01, z, w - 0.6, 0.05, 0.05, PAL.steel);
+  bb.F.rbox(0, top + 0.04, -0.2, 0.5, 0.07, 2.4, 0.24, PAL.signYellow, { seg: 3 });
+}) : toyCar(b, {
   L: 4.5, W: 1.85, bh: 0.78, ch: 0.82, cabL: 3.6, cab: -0.25, r: 0.4, wr: 0.32, roof: PAL.frame, pillar: 0.5,
   extra: (bb, len, w, top) => {
     // Dachträger mit Surfbrett: ein Hauch Urlaub
