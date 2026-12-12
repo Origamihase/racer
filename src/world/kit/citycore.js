@@ -969,6 +969,47 @@ class Part {
     return this;
   }
 
+  /**
+   * Fertige Geometrie mit eigenen Farben je Ecke (linear) und Normalen ablegen, mit oder ohne Index: die Laubkronen und
+   * Fichten der Orte (kit/baeume.js polsterKrone, fichteKrone). Lage und Normalen folgen der Lage des Bauteils, die
+   * Farben bekommen den Bodenschatten wie alle; Stilfilter und Umfärben nicht (die Farben sind schon die der Palette),
+   * auch nicht das Aufhellen nach unten (die dunklen Unterseiten der Polster sind gewollt). Organisch (weich).
+   */
+  geometrie(g) {
+    const B = this.bau;
+    const e = B.m.elements;
+    const q = B.nm.elements;
+    const P = g.attributes.position.array;
+    const N = g.attributes.normal.array;
+    const C = g.attributes.color.array;
+    const n = g.index ? g.index.count : g.attributes.position.count;
+    for (let t = 0; t < n; t += 3) {
+      for (let s = 0; s < 3; s++) {
+        const k = t + (s === 0 ? 0 : (s === 1) !== B.flip ? 1 : 2);
+        const i = (g.index ? g.index.getX(k) : k) * 3;
+        const x = P[i];
+        const y = P[i + 1];
+        const z = P[i + 2];
+        const Y = e[1] * x + e[5] * y + e[9] * z + e[13];
+        const NX = q[0] * N[i] + q[3] * N[i + 1] + q[6] * N[i + 2];
+        const NY = q[1] * N[i] + q[4] * N[i + 1] + q[7] * N[i + 2];
+        const NZ = q[2] * N[i] + q[5] * N[i + 1] + q[8] * N[i + 2];
+        const nl = Math.hypot(NX, NY, NZ) || 1;
+        const sh = B.shade(Y);
+        this.p.push(e[0] * x + e[4] * y + e[8] * z + e[12], Y, e[2] * x + e[6] * y + e[10] * z + e[14]);
+        this.n.push(NX / nl, NY / nl, NZ / nl);
+        this.c.push(C[i] * sh, C[i + 1] * sh, C[i + 2] * sh);
+        if (this.f) this.f.push(formWert(B.band ? Y / B.band : null, true));
+        if (this.uv) this.uv.push(WHITE_U, WHITE_V);
+        if (this.fl) {
+          this.fl.push(0, 0, 0, 0);
+          this.kd.push(0);
+        }
+      }
+    }
+    return this;
+  }
+
   tri(a, b, c, col, o) {
     return this._tris([...a, ...b, ...c], null, [0, 1, 2], col, o);
   }

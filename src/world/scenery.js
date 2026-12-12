@@ -14,6 +14,7 @@ import { buildElsa, animateElsa } from '../models/elsa.js';
 import { mulberry32, fbm1, smoothstep } from '../util.js';
 import { MEDIAN_X, ONCOMING, GRASS_TINT } from './road.js';
 import { dropInGeo } from './kit/nature.js';
+import { neuePflanze } from './kit/baeume.js';
 import { box, rod, ball, lathe, bar, sweep, move, fuse, tone, blend } from './kit/shapes.js';
 import { PAL } from './kit/palette.js';
 import { frei } from './kit/stil.js';
@@ -22,7 +23,6 @@ import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
 import { LAYER } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
-import { baumNetz } from './baumwechsel.js';
 import { schriftTextur } from '../schrift.js';
 
 export const SEG = 100;
@@ -118,9 +118,9 @@ const BANNERS = [
 // ---------------------------------------------------------------------------
 // Geometrien für Instanzen: aus dem Natur-Baukasten (gleicher Ursprung, gleiche Maße wie die alten Klötze).
 // Exportiert, weil auch andere Teile der Welt (z. B. der Wald der XXL-Welt) mit denselben Bausteinen bauen.
-export const coniferGeo = () => dropInGeo('conifer');
-export const decidGeo = () => dropInGeo('decid');
-export const bushGeo = () => dropInGeo('bush');
+export const coniferGeo = () => neuePflanze('conifer');
+export const decidGeo = () => neuePflanze('decid');
+export const bushGeo = () => neuePflanze('bush');
 export const houseGeo = () => dropInGeo('house');
 export const roofGeo = () => dropInGeo('roof');
 
@@ -328,7 +328,6 @@ export class Scenery {
       const m = name === 'house' ? W.lambert({ vertexColors: true }) : name === 'roof' ? mat : plant.mat;
       const mesh = cullByRows(new THREE.InstancedMesh(geo, m, cap * NSLOTS), this.cull);
       if (m === plant.mat) mesh.customDepthMaterial = plant.depth;
-      baumNetz(mesh, name);
       mesh.frustumCulled = false;
       mesh.castShadow = true;
       mesh.layers.enable(FAR_LAYER);

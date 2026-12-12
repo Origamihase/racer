@@ -880,7 +880,8 @@ console.log('Formen der Ferne: Schwellen, Stücke, Zusammenlegen');
   const top = persp(90, 1, 1, 3000, [0, 900, -150], [0, 0, -151]);
   const eye = persp(58, 16 / 9, 0.25, 3200, [0, 1.2, -150], [0, 1.2, -190]);
   top.userData.rowEye = eye;
-  // drei Formen mit den Dreieckszahlen des Laubbaums (302, 151, 42): Die mittlere spart 151, die ferne weitere 109
+  // drei Formen mit erdachten Dreieckszahlen (302, 151, 42, die des Laubbaums aus Paket B1): Die mittlere spart 151,
+  // die ferne weitere 109
   const F = [{ start: 0, count: 906 }, { start: 906, count: 453 }, { start: 1359, count: 126 }];
   const mesh = cullByRows(rowMesh(2000, F), cull);
   /** Die Reihen r0 … r1 als Stück in der Form f. */

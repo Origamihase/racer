@@ -9,7 +9,6 @@ import { cityKit } from '../world/xxl/towns.js';
 import { SCENE } from '../world/xxl/charge.js';
 import { shotAt, windowAt } from '../world/xxl/brunnentv.js';
 import { rowStats, setRowCull, setRowFirst } from '../world/rowcull.js';
-import { setBaeume, baeumeNeu } from '../world/baumwechsel.js';
 import { loadPictures } from '../save.js';
 import * as sicht from '../ui/sicht.js';
 import { skyline } from '../map/skyline.js';
@@ -54,14 +53,6 @@ export function installPruefstand() {
     // rowFirst = false: kein Durchgang lässt hinten Reihen weg (jeder zeichnet ab der ersten Instanz)
     set rowFirst(on) {
       setRowFirst(on);
-    },
-    // Prototyp der neuen Bäume (Paket B4, world/baumwechsel.js, kit/baeume.js; fällt mit ihrem Ausroll-PR): baeume
-    // 'neu' zeichnet Laubbaum, Fichte und Busch in der neuen, rein geometrischen Form, 'alt' wie gebaut
-    set baeume(art) {
-      setBaeume(art === 'neu');
-    },
-    get baeume() {
-      return baeumeNeu() ? 'neu' : 'alt';
     },
     // Qualität „Auto“ (adaptResolution): Sparstufe (Rückspiegel-Takt, Seitenfenster) und Schärfe; inside: Der Stand
     // der Bilder mit Cockpit ist an der Reihe, trial und wait gehören zu ihm

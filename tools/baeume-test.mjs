@@ -1,14 +1,13 @@
-// Prototyp der neuen Bäume (Stylized 3D, Ausbaustufe B4, Gate 1; src/world/kit/baeume.js, world/baumwechsel.js), rein
-// aus Geometrie (Kurswechsel vom 12.12.: keine Blattkarten, keine Textur, kein eigenes Programm), ohne Grafik:
+// Die neuen Bäume (Stylized 3D, Ausbaustufe B4 Gate 1, ausgerollt in B5; src/world/kit/baeume.js), rein aus Geometrie
+// (keine Blattkarten, keine Textur, kein eigenes Programm), ohne Grafik:
 // node tools/baeume-test.mjs
-//   1. Bau: drei Bereiche (nah, mittel, fern), Dreiecke im Budget, Fernform die aus Paket B1, alles in der Hüllkugel
-//      der bisherigen Pflanze (die Reihen sind mit ihr gerechnet), Wind und Schattierung, keine Atlas-Koordinaten.
+//   1. Bau: drei Bereiche (nah, mittel, fern), Dreiecke im Budget, Ecken geteilt (Michaels Regel vom 12.12.), alles
+//      in der Hüllkugel der Pflanze vor B4 (die Reihen sind mit ihr gerechnet), Wind und Schattierung, keine
+//      Atlas-Koordinaten. Wie gleich die gröberen Formen der Nahform sind, prüft tools/formen-test.mjs.
 //   2. Farben: Farbton der Palette; beim Laubbaum die Unterseiten der Etagen deutlich dunkler und kühler als die
 //      Oberseiten; der Busch hat Blüten.
-//   3. Schalter: tauscht die Geometrie in allen angemeldeten Netzen und wieder zurück, zieht nichts aus der
-//      Zufallsfolge des Spiels, hängt nichts an die Netze (kein zweites Material).
-//   4. Zeichnen in den Reihen: dasselbe Material, höchstens ein Aufruf je Stück wie bei den alten Bäumen; Blattatlas
-//      und Kartenzeichnung gibt es nicht mehr.
+//   3. Zeichnen in den Reihen: ein Material, höchstens ein Aufruf je Form und Stück; Blattatlas, Kartenzeichnung und
+//      der Prüfschalter des Prototyps (__MA.baeume, world/baumwechsel.js) sind fort (E3).
 import * as THREE from 'three';
 
 let fails = 0;
@@ -16,10 +15,6 @@ const ok = (c, t) => {
   if (!c) fails++;
   console.log((c ? '  ✓ ' : '  ✗ ') + t);
 };
-const random = Math.random;
-let drawn = 0;
-Math.random = () => (drawn++, random());
-const { dropInGeo } = await import('../src/world/kit/nature.js');
 const { neuePflanze, pflanzenZahlen, FARBEN } = await import('../src/world/kit/baeume.js');
 const { windGeo, WIND } = await import('../src/world/wind.js');
 const { weichheit } = await import('../src/curve.js');
@@ -36,10 +31,14 @@ const BUDGET = { decid: [300, 450], conifer: [150, 180], bush: [150, 240] };
 // jede Fläche mit eigenen Ecken, und kostete auf dem Adreno bis +1,2 ms (Laptop-Messung 12.12.). Seither teilen die
 // Polster ihre Ecken; die Grenze lässt etwa 10 % Luft über dem Bau.
 const ECKEN = { decid: 350, conifer: 240, bush: 175 };
+// Ecken der gröberen Formen: Sie stehen ab 120 und 300 m zu Hunderten in einer Reihe, auf dem Adreno zählt jede.
+// Polster und Quirle teilen ihre Ecken (die Fichte ab der Mittelform auch die Spitze jedes Quirls); die Grenze lässt
+// etwa 10 % Luft über dem Bau
+const ECKEN_GROB = { decid: [165, 95], conifer: [128, 62], bush: [48, 27] };
+// Hüllkugel der Pflanzen vor Paket B4 (nature.js dropInGeo, main d26eac4): Mitte und Halbmesser in Metern
+const HUELLE = { decid: [[-0.0373, 3.8966, 0.0846], 4.2277], conifer: [[0, 4.5, 0], 4.812], bush: [[0.0642, 0.7866, 0], 1.7546] };
 for (const art of ['decid', 'conifer', 'bush']) {
-  const alt = dropInGeo(art);
-  alt.computeBoundingSphere();
-  const S = alt.boundingSphere;
+  const S = { center: new THREE.Vector3(...HUELLE[art][0]), radius: HUELLE[art][1] };
   const g = neuePflanze(art);
   const F = g.userData.formen;
   const z = pflanzenZahlen(art);
@@ -47,17 +46,23 @@ for (const art of ['decid', 'conifer', 'bush']) {
   const [lo, hi] = BUDGET[art];
   ok(z[0] >= lo && z[0] <= hi, `${art}: Nahform ${z[0]} Dreiecke (Budget ${lo} bis ${hi})`);
   ok(z[1] < z[0] && z[2] < z[1], `${art}: Mittelform ${z[1]}, Fernform ${z[2]} gröber als die Nahform`);
-  ok(z[2] === alt.userData.formen[2].count / 3, `${art}: Fernform die aus Paket B1`);
-  const ecken = new Set();
-  for (let k = F[0].start; k < F[0].start + F[0].count; k++) ecken.add(g.index.getX(k));
-  ok(ecken.size <= ECKEN[art], `${art}: Nahform ${ecken.size} Ecken (höchstens ${ECKEN[art]}, geteilt statt facettiert)`);
-  ok(!g.attributes.uv && Object.keys(g.attributes).sort().join() === Object.keys(alt.attributes).filter((n) => n !== 'uv').concat(alt.attributes.cwForm ? [] : ['cwForm']).sort().join(),
-    `${art}: dieselben Attribute wie die alte Form, ohne Atlas-Koordinaten (${Object.keys(g.attributes).join(', ')})`);
-  // in der Hüllkugel der bisherigen Pflanze (die Reihen haben 0,25 m Luft, der Wind braucht 0,15 davon)
+  const ecken = F.map((f) => {
+    const e = new Set();
+    for (let k = f.start; k < f.start + f.count; k++) e.add(g.index.getX(k));
+    return e.size;
+  });
+  ok(ecken[0] <= ECKEN[art], `${art}: Nahform ${ecken[0]} Ecken (höchstens ${ECKEN[art]}, geteilt statt facettiert)`);
+  ok(ecken[1] <= ECKEN_GROB[art][0] && ecken[2] <= ECKEN_GROB[art][1], `${art}: Mittelform ${ecken[1]}, Fernform ${ecken[2]} Ecken (höchstens ${ECKEN_GROB[art].join(' und ')})`);
+  ok(!g.attributes.uv && Object.keys(g.attributes).sort().join() === 'color,cwForm,normal,position',
+    `${art}: dieselben Attribute wie die Pflanzen vor B4, ohne Atlas-Koordinaten (${Object.keys(g.attributes).join(', ')})`);
+  // Hüllkugel: Die Reihen rechnen mit der Kugel der Geometrie selbst (scenery.js inst.ball, xxl/forest.js ball), über
+  // alle drei Formen; was übersteht, wird also richtig weggelassen. Die gröberen Formen sind für dieselbe Fläche etwas
+  // breiter gestreckt (Fichte fern etwas höher); gegen die Pflanze vor B4 stehen sie bis 0,3 m über, so bleiben die
+  // Abstände der Pflanzungen (scenery.js DECID_CROWN, TREE_ROOM) stimmig
   const P = g.attributes.position;
   let over = -Infinity;
   for (let i = 0; i < P.count; i++) over = Math.max(over, Math.hypot(P.getX(i) - S.center.x, P.getY(i) - S.center.y, P.getZ(i) - S.center.z) - S.radius);
-  ok(over <= 0.005, `${art}: alles in der Hüllkugel der bisherigen Pflanze (größter Überstand ${over.toFixed(3)} m)`);
+  ok(over <= 0.3, `${art}: alle drei Formen höchstens 0,3 m über der Hüllkugel der Pflanze vor B4 (größter Überstand ${over.toFixed(3)} m)`);
   const w = windGeo(g);
   const ws = w.attributes.cwWind;
   let wmax = 0;
@@ -118,7 +123,7 @@ const d = seiten('decid');
 ok(d.unten && d.unten[0] <= d.oben[0] * 0.85, `decid: Unterseiten dunkler (L ${d.unten && d.unten[0].toFixed(3)} gegen ${d.oben[0].toFixed(3)} oben)`);
 ok(d.unten && d.unten[1] > d.oben[1] && d.oben[1] >= 133 && d.unten[1] <= 144, `decid: Unterseiten kühler (Farbton ${d.unten && d.unten[1].toFixed(1)}° gegen ${d.oben[1].toFixed(1)}° oben, beide im Fenster)`);
 const bu = seiten('bush', false);
-ok(bu.weiss >= 5 * 24, `bush: Blüten (${bu.weiss / 24} flache Oktaeder)`);
+ok(bu.weiss >= 5 * 18, `bush: Blüten (${bu.weiss / 18} flache Kuppeln aus sechs Dreiecken)`);
 {
   // Unterkante im Boden: der Rand jedes Polsters liegt unter null (keine Kerbe zwischen Busch und Wiese)
   const g = neuePflanze('bush');
@@ -129,28 +134,8 @@ ok(bu.weiss >= 5 * 24, `bush: Blüten (${bu.weiss / 24} flache Oktaeder)`);
   ok(tief <= -0.03, `bush: Unterkante im Boden (tiefste Ecke ${tief.toFixed(3)} m)`);
 }
 
-// --- 3. Schalter ----------------------------------------------------------------------------------------------
-console.log('3. Schalter');
-const { baumNetz, setBaeume, baeumeNeu } = await import('../src/world/baumwechsel.js');
-const mat = new THREE.MeshBasicMaterial();
-const netze = ['decid', 'conifer', 'bush', 'fern'].map((art) => {
-  const m = new THREE.InstancedMesh(new THREE.BoxGeometry(), mat, 4);
-  return { m, art, alt: m.geometry };
-});
-for (const n of netze) baumNetz(n.m, n.art);
-const n0 = drawn;
-setBaeume(true);
-ok(baeumeNeu() && netze.slice(0, 3).every((n) => n.m.geometry !== n.alt && n.m.geometry.userData.formen.length === 3 && n.m.material === mat && Object.keys(n.m.userData).length === 0)
-  && netze[3].m.geometry === netze[3].alt, 'neu: Bäume und Büsche bekommen die neue Geometrie (Material und userData wie zuvor), der Farn bleibt');
-ok(drawn === n0, `der Bau beim ersten Einschalten zieht nichts aus Math.random (${drawn - n0})`);
-const spaet = new THREE.InstancedMesh(new THREE.BoxGeometry(), mat, 4);
-baumNetz(spaet, 'conifer');
-ok(spaet.geometry === netze[1].m.geometry, 'ein später angelegtes Netz (neue Ortsstücke) folgt dem Schalter');
-setBaeume(false);
-ok(!baeumeNeu() && netze.every((n) => n.m.geometry === n.alt), 'alt: alles wieder wie gebaut');
-
 // --- 4. Zeichnen in den Reihen ------------------------------------------------------------------------------
-console.log('4. Zeichnen in den Reihen');
+console.log('3. Zeichnen in den Reihen');
 const RC = await import('../src/world/rowcull.js');
 const TX = await import('../src/textures.js');
 const { RowCull, cullByRows, ROW } = RC;
@@ -159,8 +144,8 @@ const cull = new RowCull();
 const rows = 12;
 cull.reset(rows);
 const JE = 40; // Bäume je Reihe (genug, dass kein Stück zum Nachbarn fällt, rowcull.js STUECK)
-const mesh = cullByRows(new THREE.InstancedMesh(dropInGeo('decid'), mat, rows * JE), cull);
-baumNetz(mesh, 'decid');
+const mat = new THREE.MeshBasicMaterial();
+const mesh = cullByRows(new THREE.InstancedMesh(neuePflanze('decid'), mat, rows * JE), cull);
 mesh.userData.rowStart = new Uint32Array(rows + 1);
 const _m = new THREE.Matrix4();
 for (let r = 0; r < rows; r++) {
@@ -188,16 +173,15 @@ const pass = (scene, lod) => {
   return calls.map((c) => ({ ...c, form: mesh.geometry.userData.formen.indexOf(c.group) }));
 };
 const scene = new THREE.Scene();
+const BAU = await import('../src/world/kit/baeume.js');
+ok(!('setBaeume' in BAU) && !('baumNetz' in BAU), 'kein Prüfschalter mehr (E3)');
 for (const [lod, name] of [[undefined, 'Hauptbild'], ['spiegel', 'Rückspiegel'], ['seite', 'Seitenfenster'], [null, 'Schattenkarte']]) {
   const sc = lod === null ? null : scene;
-  setBaeume(false);
-  const a = pass(sc, lod || undefined);
-  setBaeume(true);
   const n = pass(sc, lod || undefined);
-  ok(n.every((c) => c.m === mat && c.form >= 0) && n.length === a.length && n.map((c) => c.form).join() === a.map((c) => c.form).join() && n.reduce((s, c) => s + c.n, 0) === a.reduce((s, c) => s + c.n, 0),
-    `${name}: ${n.length} Aufrufe wie bei den alten Bäumen (Formen ${n.map((c) => c.form).join(', ') || 'keine'}), dasselbe Material`);
+  const formen = n.map((c) => c.form);
+  ok(n.length > 0 && n.every((c) => c.m === mat && c.form >= 0) && new Set(formen).size === formen.length && formen.join() === [...formen].sort().join(),
+    `${name}: ${n.length} Aufrufe (Formen ${formen.join(', ')}), je Form höchstens einer, dasselbe Material, ${n.reduce((s, c) => s + c.n, 0)} Bäume`);
 }
-setBaeume(false);
 
 console.log(fails ? `\n${fails} Fehler` : '\nAlles in Ordnung.');
 process.exit(fails ? 1 : 0);

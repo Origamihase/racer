@@ -1,29 +1,27 @@
-// Prototyp der neuen Bäume (Stylized 3D, Ausbaustufe B4, Gate 1): Laubbaum, Fichte und Busch rein aus Geometrie.
-// Nur hinter ?debug (__MA.baeume = 'neu', world/baumwechsel.js); das Spiel zeichnet weiter die Formen aus nature.js.
+// Laubbaum, Fichte und Busch der Landschaft (Stylized 3D, Ausbaustufe: Prototyp B4, ausgerollt mit B5), rein aus
+// Geometrie. scenery.js und xxl/forest.js zeichnen sie als Instanzen (world/rowcull.js wählt je Reihe die Form).
 //
-// Bauweise (dritte Fassung nach Michaels Kurswechsel vom 12.12.: keine Blattkarten mehr, eine skulptierte Formensprache
-// für alle drei Pflanzen wie bei der Fichte; keine Textur, kein eigenes Programm, kein zusätzlicher Zeichenaufruf):
-// - Laubbaum: Krone aus fünf bis sieben Laubetagen (etage unten), jede ein flaches Polster mit gelapptem, eingekerbtem
-//   Rand, unten abgeflacht. Untere Etagen breit, Hauptkrone versetzt, Spitze leicht verschoben. Astgabeln vom Stamm
-//   reichen sichtbar unter die Polster.
-// - Normalen: etwa 60 % Kugel um die Kronenmitte, 40 % die eigene des Polsters (geteilte Ecken, keine Facetten:
-//   jede Ecke kostet auf dem Adreno den vollen Vertex-Shader). So läuft das Licht
+// Bauweise (nach Michaels Kurswechsel vom 12.12.2026: keine Blattkarten, eine skulptierte Formensprache für alle drei
+// Pflanzen; keine Textur, kein eigenes Programm, kein zusätzlicher Zeichenaufruf):
+// - Laubbaum: Krone aus acht Laubetagen (etage unten), jede ein flaches Polster mit gelapptem, eingekerbtem Rand,
+//   unten abgeflacht. Untere Etagen breit, Hauptkrone versetzt, Spitze leicht verschoben. Drei Astgabeln vom Stamm
+//   enden in den unteren Polstern.
+// - Normalen: etwa 60 % Kugel um die Kronenmitte, 40 % die eigene des Polsters. Geteilte Ecken, keine Facetten: Jede
+//   Ecke kostet auf dem Adreno den vollen Vertex-Shader (Runde 3 facettiert: bis +1,2 ms im Wald). So läuft das Licht
 //   über die ganze Krone wie über ein Kissen, und doch fängt jede Etage ihr eigenes.
 // - Farben je Ecke: Verlauf der Palette von unten nach oben (PAL.crown, Farbton im Fenster 135 bis 142° des Stil-Tests),
 //   Oberseiten wärmer und heller, Unterseiten der Etagen und die Gabeln deutlich dunkler und kühler.
 // - Busch: fünf runde, gestufte Polster, ihr Rand im Boden, starkes Boden-AO, kleine weiße Blüten auf der Oberfläche.
 // - Fichte: fünf Quirle aus fünf bis sieben hängenden, gezackten Lappen, unregelmäßig verdreht und geneigt.
-// - Je Pflanze drei Formen (nah, mittel, fern; kit/shapes.js formen): die Mittelform gröber, die Fernform die aus
-//   nature.js (Paket B1), wie sie ist.
-// Alles bleibt in der Hüllkugel der bisherigen Form (die Reihen in rowcull.js sind mit ihr gerechnet).
+// - Je Pflanze drei Formen (nah, mittel, fern; kit/shapes.js formen) aus denselben Polstern und Quirlen: die
+//   Mittelform ohne Bauch und zweite Schulter, die Fernform nur aus den Spitzen der Lappen; beide angeglichen (ANGLEICH).
+// Alles bleibt in der Hüllkugel der Pflanzen vor B4 (tools/baeume-test.mjs hält sie fest).
 import * as THREE from 'three';
-import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PAL } from './palette.js';
 import { rod, tube, fuse, formen, tone, paint } from './shapes.js';
-import { fernform } from './nature.js';
 import { stil } from './stil.js';
 import { mulberry32, ohneWurf } from '../../util.js';
-import { formWert } from '../../curve.js';
+import { formWert, istWeich, weichheit } from '../../curve.js';
 
 const FOOT = 0.3;
 const _a = new THREE.Color();
@@ -64,7 +62,7 @@ function stamm(top, r0, r1, { seg = 6, steps = 4, schwung = [0.12, 0.08], anlauf
  * facettierte Flächen mit eigenen Ecken kosteten in Runde 3 im Wald +0,7 ms. Ergebnis mit Index, glatten Normalen und
  * Rollen je Ecke (0 Unterseite, 1 Rand, 2 Zwischenring, 3 Scheitel) für die Farben.
  */
-function etage({ c, r, h, u, n = 5, kerbe = 0.2, dreh = 0, kipp = [0, 0], ring = true, bauch = true, unterseite = true, schulter = [0.72, 0.55], schulter2 = null, ton = 1, amBoden = false, seed = 1 }) {
+function etage({ c, r, h, u, n = 5, kerbe = 0.2, dreh = 0, kipp = [0, 0], ring = true, bauch = true, unterseite = true, schulter = [0.72, 0.55], schulter2 = null, ton = 1, amBoden = false, seed = 1, wieRing = ring, wieSchulter2 = !!schulter2, fern = false }) {
   const rnd = mulberry32(seed);
   const [rx, rz] = Array.isArray(r) ? r : [r, r];
   const m = 2 * n;
@@ -87,10 +85,13 @@ function etage({ c, r, h, u, n = 5, kerbe = 0.2, dreh = 0, kipp = [0, 0], ring =
     const y = amBoden ? -0.05 - kipp[0] * Math.cos(a) * rx * k - kipp[1] * Math.sin(a) * rz * k : dy;
     rand.push([Math.cos(a) * rx * k, y, Math.sin(a) * rz * k]);
     const kz = k * schulter[0] * (0.95 + rnd() * 0.1);
-    if (ring) zw.push([Math.cos(a + 0.1) * rx * kz, (schulter[1] + (rnd() - 0.5) * 0.12) * h, Math.sin(a + 0.1) * rz * kz]);
+    // wieRing, wieSchulter2: Zufall ziehen, als gäbe es diese Ringe (eine gröbere Form behält so den Rand der Nahform)
+    const yz = wieRing ? rnd() : 0;
+    if (ring) zw.push([Math.cos(a + 0.1) * rx * kz, (schulter[1] + (yz - 0.5) * 0.12) * h, Math.sin(a + 0.1) * rz * kz]);
+    const r2 = wieSchulter2 ? [rnd(), rnd()] : null;
     if (schulter2) {
-      const k2 = k * schulter2[0] * (0.96 + rnd() * 0.08);
-      zw2.push([Math.cos(a + 0.05) * rx * k2, (schulter2[1] + (rnd() - 0.5) * 0.1) * h, Math.sin(a + 0.05) * rz * k2]);
+      const k2 = k * schulter2[0] * (0.96 + r2[0] * 0.08);
+      zw2.push([Math.cos(a + 0.05) * rx * k2, (schulter2[1] + (r2[1] - 0.5) * 0.1) * h, Math.sin(a + 0.05) * rz * k2]);
     }
   }
   const oben = rand.map((p) => ecke(p[0], p[1], p[2], 1));
@@ -101,7 +102,16 @@ function etage({ c, r, h, u, n = 5, kerbe = 0.2, dreh = 0, kipp = [0, 0], ring =
   const tief = bauch ? rand.map((p) => ecke(p[0] * 0.68, p[1] * 0.5 - u * 0.62, p[2] * 0.68, 0)) : null;
   const boden = ecke((rnd() - 0.5) * 0.15 * rx, -u, (rnd() - 0.5) * 0.15 * rz, 0);
   const idx = [];
-  for (let j = 0; j < m; j++) {
+  if (fern) {
+    // Fernform: nur die Spitzen der Lappen, Dach zum Scheitel und (unterseite) Boden zum tiefsten Punkt
+    for (let j = 0; j < m; j += 2) {
+      const j1 = (j + 2) % m;
+      if (ring) idx.push(oben[j], mitte[j], oben[j1], oben[j1], mitte[j], mitte[j1], mitte[j], scheitel, mitte[j1]);
+      else idx.push(oben[j], scheitel, oben[j1]);
+      if (unterseite) idx.push(unten[j], unten[j1], boden);
+    }
+  }
+  for (let j = 0; j < m && !fern; j++) {
     const j1 = (j + 1) % m;
     if (schulter2) idx.push(oben[j], flanke[j], oben[j1], oben[j1], flanke[j], flanke[j1]);
     const o = schulter2 ? flanke : oben;
@@ -197,7 +207,8 @@ const decidLaub = (o) => laub(fuseRoh(ETAGEN.map((e) => etage({ n: 4, kerbe: 0.2
 // höheren Etagen müssten durch die unteren hindurch und stachen dort heraus (Runde 3).
 const decidHolz = () => [stamm(4.9, 0.4, 0.2, { steps: 3 }), ...ETAGEN.slice(0, 3).map((e, i) => gabel([0.08, 2.7 + i * 0.12, 0.05], e, 0.14))];
 // Mittelform: dieselben Etagen ohne Zwischenring, vier Lappen; die Spitze fällt weg, Stamm als Stange
-const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), laub(fuseRoh(ETAGEN.map((e) => etage({ kerbe: 0.18, ...e, n: 4, ring: false, bauch: false }))), { col: DECID_COL, y0: 3.2, y1: 7.6, c: KM, R: KR }));
+const decidFern = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), decidLaub({ fern: true, ring: false, wieRing: true }));
+const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), decidLaub({ ring: false, bauch: false, wieRing: true }));
 
 /** Etagen (mit Index) hintereinander, ohne Ecken zu verschmelzen (Farben und Rollen kommen danach). */
 function fuseRoh(list) {
@@ -232,7 +243,7 @@ const FR = [2.5, 4.9, 2.5];
  * Ein Quirl als Stern: Spitze oben, 2n Ecken im Kranz (Lappen außen und tiefer, Kerben innen und höher), unten zu
  * einem Punkt in der Achse. jitter: Unregelmäßigkeit der Lappen (0: glatt, für die Mittelform).
  */
-function quirl([y, h, R, n], i, { rnd, jitter = 1, droop = 0.3, kerbe = 0.58 }) {
+function quirl([y, h, R, n], i, { rnd, jitter = 1, droop = 0.3, kerbe = 0.58, fern = false, spitze = false }) {
   const base = i * 0.9 + rnd() * 0.6 * jitter;
   const tiltX = (rnd() - 0.5) * 0.09 * jitter;
   const tiltZ = (rnd() - 0.5) * 0.09 * jitter;
@@ -259,13 +270,18 @@ function quirl([y, h, R, n], i, { rnd, jitter = 1, droop = 0.3, kerbe = 0.58 }) 
     _v.set(p[0] / l, slope, p[2] / l).normalize();
     return [_v.x, _v.y, _v.z];
   };
-  for (let j = 0; j < 2 * n; j++) {
+  // Fernform: nur die Spitzen der Lappen
+  const schritt = fern ? 2 : 1;
+  for (let j = 0; j < 2 * n; j += schritt) {
     const p = ring[j];
-    const q = ring[(j + 1) % (2 * n)];
+    const q = ring[(j + schritt) % (2 * n)];
     const mid = [(p[0] + q[0]) / 2, 0, (p[2] + q[2]) / 2];
-    push(top, mantel(mid));
-    push(q, mantel(q));
+    // Umlauf gegen den Uhrzeigersinn von außen (sonst zeigt das Material, das nur Vorderseiten zeichnet, die
+    // Innenseite der hinteren Hälfte)
+    // (spitze: eine gemeinsame Ecke an der Spitze statt einer je Lappen, für die gröberen Formen)
+    push(top, spitze ? [0, 1, 0] : mantel(mid));
     push(p, mantel(p));
+    push(q, mantel(q));
     // Unterseite: nach unten, etwas nach außen
     const d = (pp) => {
       const l = Math.hypot(pp[0], pp[2]) || 1;
@@ -273,19 +289,19 @@ function quirl([y, h, R, n], i, { rnd, jitter = 1, droop = 0.3, kerbe = 0.58 }) 
       return [_v.x, _v.y, _v.z];
     };
     push(bottom, [0, -1, 0]);
-    push(p, d(p));
     push(q, d(q));
+    push(p, d(p));
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
   return { g, ring };
 }
-function coniferKrone({ jitter, lappen = null, seed = 23 }) {
+function coniferKrone({ jitter, lappen = null, seed = 23, fern = false, spitze = false }) {
   const rnd = mulberry32(seed);
   const parts = QUIRLE.map((q, i) => {
     const qq = lappen ? [q[0], q[1], (q[2] * girth(q[3])) / girth(lappen), lappen] : q;
-    const { g } = quirl(qq, i, { rnd, jitter });
+    const { g } = quirl(qq, i, { rnd, jitter, fern, spitze });
     // Verlauf je Quirl (unten dunkler), dazu über den ganzen Baum (untere Quirle dunkler)
     const k = 0.9 + 0.1 * (i / (QUIRLE.length - 1));
     const p = paint(g, CONIFER_COL, { ao: 0.2, under: 0.24, y0: q[0] - 0.4, y1: q[0] + q[1], weich: lappen ? 0.94 : true });
@@ -299,7 +315,8 @@ function coniferKrone({ jitter, lappen = null, seed = 23 }) {
 const girth = (n) => (n / Math.PI) * Math.sin(Math.PI / n);
 const coniferHolz = () => stamm(2.2, 0.3, 0.2, { seg: 5, steps: 2, schwung: [0.06, 0.04], anlauf: 1.6 });
 const coniferNah = () => fuse(coniferHolz(), coniferKrone({ jitter: 1 }).parts);
-const coniferMitte = () => fuse(rod(0.3, 0.2, 2.5, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), coniferKrone({ jitter: 0, lappen: 4, seed: 23 }).parts);
+const coniferFern = () => fuse(rod(0.3, 0.2, 2.5, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), coniferKrone({ jitter: 1, lappen: 4, fern: true, spitze: true }).parts);
+const coniferMitte = () => fuse(rod(0.3, 0.2, 2.5, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), coniferKrone({ jitter: 1, lappen: 5, spitze: true }).parts);
 
 // --- Busch ----------------------------------------------------------------------------------------
 // fünf runde Polster, deren Rand ganz knapp unter dem Boden liegt (ohne Unterseite; 3 × 1,8 m, 1,45 m hoch wie bisher):
@@ -344,14 +361,14 @@ function blueten(polster) {
     const x = p.c[0] + Math.cos(a) * p.r[0] * f;
     const z = p.c[2] + Math.sin(a) * p.r[1] * f;
     const y = Math.max(...polster.map((g) => hoehe(g, x, z)));
-    // runde Normalen: sechs geteilte Ecken je Blüte statt 24 einzelner (die Ecken zahlt der Vertex-Shader)
-    const o = new THREE.OctahedronGeometry(0.11);
-    o.deleteAttribute('normal');
-    o.deleteAttribute('uv');
-    const g = mergeVertices(o);
-    g.scale(1, 0.5, 1);
+    // flache Kuppel aus sechs Ecken im Kreis (Rand knapp in der Oberfläche) und einer erhabenen Mitte: runder Umriss
+    // ohne Spitzen an der Außenkante (B5; das Oktaeder davor stand an vier Ecken spitz über), sieben geteilte Ecken
+    const pos = [x, y + 0.06, z];
+    for (let k = 0; k < 6; k++) pos.push(x + Math.cos((k * Math.PI) / 3 + a) * 0.1, y - 0.01, z + Math.sin((k * Math.PI) / 3 + a) * 0.1);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex([0, 2, 1, 0, 3, 2, 0, 4, 3, 0, 5, 4, 0, 6, 5, 0, 1, 6]);
     g.computeVertexNormals();
-    g.translate(x, y + 0.035, z);
     return paint(g, BLUETE, { ao: 0, weich: true });
   });
 }
@@ -360,17 +377,142 @@ function bushNah() {
   const bl = blueten(polster);
   return fuse(laub(fuseRoh(polster), LAUB_BUSCH), bl);
 }
-const bushMitte = () => fuse(laub(fuseRoh(buschPolster({ n: 3, ring: false, schulter2: null })), LAUB_BUSCH));
+const bushFern = () => fuse(laub(fuseRoh(buschPolster({ fern: true, ring: false, wieRing: true, schulter2: null, wieSchulter2: true })), LAUB_BUSCH));
+const bushMitte = () => fuse(laub(fuseRoh(buschPolster({ fern: true, schulter2: null, wieSchulter2: true })), LAUB_BUSCH));
+
+// --- Bäume der Orte (Paket B5) ----------------------------------------------------------------------
+// Die Bäume der Baukästen (Straßenbäume der Steckbriefe, Park- und Kugelbäume, Fichten; kit/parts.js, kit/street.js)
+// bekommen dieselbe Formensprache: statt weicher Ballen gestufte Laubpolster mit dunklen, kühlen Unterseiten, die
+// Fichte aus den Quirlen. Sie werden in die Bausteine des Baukastens eingebaut (citycore.js Part.geometrie).
+
+/**
+ * Laubkrone aus Polstern an Stelle von Ballen: liste [[x, y, z, r, sy = 1], …] wie parts.js puffs (Mitte, Radius,
+ * Höhe als Teil des Radius), col die Grundfarbe; grob: ohne Bauch (Fernfassung des Baukastens).
+ * Jeder Ballen wird zu einem Polster und, wenn er hoch genug ist, einem zweiten, kleineren darüber (die Stufen).
+ */
+export function polsterKrone(liste, col, { grob = false, seed = 1 } = {}) {
+  return ohneWurf(() => {
+    const pads = [];
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    let cx = 0;
+    let cz = 0;
+    let rmax = 0;
+    let w = 0;
+    liste.forEach(([x, y, z, r, sy = 1], i) => {
+      const hh = r * sy;
+      const s = seed * 7 + i * 4;
+      const stufen = hh > 0.75 ? 2 : 1;
+      const unten = stufen === 2 ? y - hh * 0.28 : y;
+      pads.push(etage({ c: [x, unten - hh * 0.15, z], r: [r * 1.14, r * 1.02], h: hh * (stufen === 2 ? 0.62 : 0.85), u: hh * 0.5, n: 4, kerbe: 0.26, schulter: [0.8, 0.6], dreh: s * 0.71, kipp: [((s % 5) - 2) * 0.02, ((s % 3) - 1) * 0.03], seed: 3 + s, bauch: !grob }));
+      if (stufen === 2) pads.push(etage({ c: [x + r * 0.08, y + hh * 0.3, z - r * 0.06], r: [r * 0.8, r * 0.7], h: hh * 0.55, u: hh * 0.32, n: 4, kerbe: 0.26, schulter: [0.8, 0.6], dreh: s * 0.71 + 1.3, seed: 5 + s, bauch: false }));
+      y0 = Math.min(y0, y - hh);
+      y1 = Math.max(y1, y + hh);
+      cx += x * r ** 3;
+      cz += z * r ** 3;
+      w += r ** 3;
+      rmax = Math.max(rmax, Math.hypot(x, z) + r);
+    });
+    const c = [cx / w, (y0 + y1) / 2, cz / w];
+    const R = [rmax, Math.max(0.5, (y1 - y0) / 2), rmax];
+    return laub(fuseRoh(pads), { col: [tone(col, 0.9), tone(col, 1.12)], y0, y1, c, R });
+  });
+}
+
+/**
+ * Fichte der Orte: die Quirle der Landschaftsfichte (ohne Stamm) auf Radius r und Höhe h gebracht, Fuß im Ursprung;
+ * grob: die Quirle der Mittelform.
+ */
+export function fichteKrone(r, h, { grob = false } = {}) {
+  return ohneWurf(() => {
+    const g = fuse(...coniferKrone(grob ? { jitter: 1, lappen: 5, spitze: true } : { jitter: 1 }).parts);
+    const sx = r / 2.45;
+    const sy = h / 9.3;
+    const P = g.attributes.position;
+    const N = g.attributes.normal;
+    for (let i = 0; i < P.count; i++) {
+      P.setXYZ(i, P.getX(i) * sx, P.getY(i) * sy, P.getZ(i) * sx);
+      _n.set(N.getX(i) / sx, N.getY(i) / sy, N.getZ(i) / sx).normalize();
+      N.setXYZ(i, _n.x, _n.y, _n.z);
+    }
+    return g;
+  });
+}
 
 /** Grundfarben [unten, oben] je Pflanze (für den Prüfstand: Farbton der Palette). */
 export const FARBEN = { decid: DECID_COL, conifer: CONIFER_COL, bush: BUSH_COL };
 
 const BAU = {
-  decid: { nah: () => fuse(decidHolz(), decidLaub()), mitte: decidMitte },
-  conifer: { nah: coniferNah, mitte: coniferMitte },
-  bush: { nah: bushNah, mitte: bushMitte },
+  decid: { nah: () => fuse(decidHolz(), decidLaub()), mitte: decidMitte, fern: decidFern, mitte0: KM },
+  conifer: { nah: coniferNah, mitte: coniferMitte, fern: coniferFern, mitte0: FM },
+  bush: { nah: bushNah, mitte: bushMitte, fern: bushFern, mitte0: BM },
 };
 const CACHE = new Map();
+
+// --- Abgleich der gröberen Formen (Ausrollen, Paket B5) -------------------------------------------------------
+// Mittel- und Fernform sollen beim Wechsel (120 und 300 m) nicht auffallen: im Mittel über alle Blickrichtungen dieselbe
+// Fläche, gleich hell und gleich farbig wie die Nahform (tools/formen-test.mjs misst es). Jede gröbere Form wird dazu
+// um die Hochachse in der Breite (s) und über dem Boden in der Höhe (sy) gestreckt, ihre Normalen um t zur Kugel um die
+// Kronenmitte gebogen (gleicht aus, wie stark sie auf den Sonnenstand anspricht) und ihre Farbe je Kanal mit k getönt.
+// Die Werte sind gesucht, nicht geschätzt (Suche über dieselben Bilder wie der Test).
+const ANGLEICH = {
+  decid: {
+    mitte: { s: 1.19, sy: 1.01, zyl: 0.7, k: [1.113, 1.107, 1.151] },
+    fern: { s: 1.235, sy: 1.01, zyl: 0.713, k: [1.038, 1.016, 1.072] },
+  },
+  conifer: {
+    mitte: { s: 1.01, zyl: 0.412, w: 0.399, k: [1.05, 1.023, 0.985] },
+    fern: { s: 0.88, sy: 1.03, t: 0.089, zyl: 0.627, w: 0.262, k: [1.244, 1.141, 1.107] },
+  },
+  bush: {
+    mitte: { s: 1.075, t: 0.401, zyl: 0.2, w: 0.975, k: [1.229, 1.151, 1.322] },
+    fern: { s: 1.175, sy: 1.235, t: 0.01, zyl: -0.01, w: 0, k: [1.565, 1.43, 1.615] },
+  },
+};
+/** Geometrie g (an Ort und Stelle) nach a = { s, sy, t, k } angleichen; c: Kronenmitte. */
+export function angleichen(g, { s = 1, sy = 1, t = 0, zyl = 0, w = 1, k = [1, 1, 1] } = {}, c = [0, 0, 0]) {
+  const P = g.attributes.position;
+  const N = g.attributes.normal;
+  const C = g.attributes.color;
+  const F = g.attributes.cwForm;
+  for (let i = 0; i < P.count; i++) {
+    // (in der Höhe nur über dem Boden: der Fuß bleibt, wo er steckt)
+    P.setXYZ(i, P.getX(i) * s, P.getY(i) > 0 ? P.getY(i) * sy : P.getY(i), P.getZ(i) * s);
+    if (t || zyl) {
+      _n.set(N.getX(i), N.getY(i), N.getZ(i));
+      _v.set(P.getX(i) - c[0] * s, P.getY(i) - c[1] * sy, P.getZ(i) - c[2] * s).normalize();
+      _n.lerp(_v, t).normalize();
+      // zyl: zur Waagrechten nach außen (fängt weniger Licht von oben, mehr von der Seite)
+      _v.set(P.getX(i) - c[0] * s, 0, P.getZ(i) - c[2] * s).normalize();
+      _n.lerp(_v, zyl).normalize();
+      N.setXYZ(i, _n.x, _n.y, _n.z);
+    } else if (s !== sy) {
+      // gestreckt: Normalen mit der inversen Streckung
+      _n.set(N.getX(i) / s, N.getY(i) / sy, N.getZ(i) / s).normalize();
+      N.setXYZ(i, _n.x, _n.y, _n.z);
+    }
+    if (C) C.setXYZ(i, C.getX(i) * k[0], C.getY(i) * k[1], C.getZ(i) * k[2]);
+    // w: Weichheit (curve.js WEICH) der organischen Ecken mal w (größere, glattere Flächen fangen mehr vom weichen
+    // Übergang und vom Kantenlicht als die vielen kleinen der Nahform)
+    if (F && w !== 1 && istWeich(F.getX(i))) F.setX(i, formWert(null, weichheit(F.getX(i)) * w));
+  }
+  if (F) F.needsUpdate = true;
+  P.needsUpdate = true;
+  N.needsUpdate = true;
+  if (C) C.needsUpdate = true;
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  return g;
+}
+/** Die drei Formen von name mit dem Abgleich a ({ mitte, fern }; Vorgabe ANGLEICH), ohne Zwischenspeicher. */
+export function pflanzeMit(name, a = ANGLEICH[name]) {
+  const b = BAU[name];
+  return ohneWurf(() => {
+    const mitte = angleichen(b.mitte(), a.mitte, b.mitte0);
+    const fern = angleichen(b.fern(), a.fern, b.mitte0);
+    return formen(b.nah(), mitte, fern);
+  });
+}
 
 /**
  * Die neue Pflanze name ('decid', 'conifer', 'bush') als eine Geometrie mit drei Bereichen (kit/shapes.js formen,
@@ -379,18 +521,9 @@ const CACHE = new Map();
  */
 export function neuePflanze(name) {
   if (!CACHE.has(name)) {
-    const b = BAU[name];
-    CACHE.set(name, ohneWurf(() => formen(b.nah(), b.mitte(), ohneUv(fernform[name]()))));
+    CACHE.set(name, pflanzeMit(name));
   }
   return CACHE.get(name);
-}
-
-/** Fernform ohne uv (Nah- und Mittelform haben keine), damit alle Bereiche dieselben Attribute tragen. */
-function ohneUv(g) {
-  if (!g.attributes.uv) return g;
-  const h = g.clone();
-  h.deleteAttribute('uv');
-  return h;
 }
 
 /** Dreiecke je Bereich [nah, mittel, fern], für Prüfstände und den Bericht. */

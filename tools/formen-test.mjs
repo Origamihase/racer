@@ -1,4 +1,4 @@
-// Formen der Ferne von Bäumen und Büschen (src/world/kit/nature.js, kit/shapes.js formen) ohne Grafik:
+// Formen der Ferne von Bäumen und Büschen (src/world/kit/baeume.js, kit/shapes.js formen) ohne Grafik:
 // node tools/formen-test.mjs
 //
 // Seit Paket B1 der Ausbaustufe (Stylized 3D) trägt jede Pflanze drei Formen in einer Geometrie: nah, mittel, fern.
@@ -35,7 +35,7 @@ const mean = (x) => x.reduce((p, c) => p + c, 0) / x.length;
 const random = Math.random;
 let drawn = 0;
 Math.random = () => (drawn++, random());
-const { dropInGeo } = await import('../src/world/kit/nature.js');
+const { neuePflanze } = await import('../src/world/kit/baeume.js');
 const { formen } = await import('../src/world/kit/shapes.js');
 const { windGeo, WIND, PFLANZE_FUSS } = await import('../src/world/wind.js');
 const { formWert, istWeich, weichheit } = await import('../src/curve.js');
@@ -48,22 +48,26 @@ const draws = {};
 const GEO = {};
 for (const name of ['decid', 'conifer', 'bush']) {
   const before = drawn;
-  GEO[name] = dropInGeo(name);
+  GEO[name] = neuePflanze(name);
   draws[name] = drawn - before;
 }
 Math.random = random;
 
 const NAMEN = { decid: 'Laubbaum', conifer: 'Nadelbaum', bush: 'Busch' };
 const FORM = ['nah', 'mittel', 'fern'];
-// Dreiecke je Form. Die Nahformen sind die bisherigen; mittel und fern sind mit ihnen abgeglichen (siehe unten). Wer
-// hier etwas ändert, ändert die Last (tools/welt-probe.mjs) und das Bild an den Schwellen
-const DREIECKE = { decid: [302, 151, 42], conifer: [96, 64, 24], bush: [148, 86, 15] };
-// Prüfsumme der Nahform nach windGeo: ihr Index und alle Attribute ihrer Ecken (Lage, Normale, Farbe, Wind). Stand
-// main vor Paket B1 (31f48c0), dort mit demselben Verfahren gerechnet. cwForm (seit Paket B3) zählt nicht mit: Es
-// kam dazu, ohne an den anderen etwas zu ändern, und hat unten eine eigene Prüfung.
-const NAHFORM = { decid: '570bb44e6e9be828', conifer: '8a82ff3a11288eea', bush: '8c2f2e60e95d24ac' };
-// Zahlen aus Math.random beim Bau, wie vor Paket B1
-const WUERFE = { decid: 52, conifer: 40, bush: 60 };
+// Dreiecke je Form (seit Paket B5). Die Nahformen sind die von Gate 1 (B4 Runde 3b, geteilte Ecken); mittel und fern
+// entstehen aus denselben Polstern und Quirlen mit weniger Ringen und sind mit ihnen abgeglichen (baeume.js ANGLEICH,
+// siehe unten). Wer hier etwas ändert, ändert die Last (tools/welt-probe.mjs) und das Bild an den Schwellen
+const DREIECKE = { decid: [424, 136, 70], conifer: [154, 106, 46], bush: [226, 57, 19] };
+// Prüfsumme der Nahform nach windGeo: ihr Index und alle Attribute ihrer Ecken (Lage, Normale, Farbe, Wind). Laubbaum:
+// Stand des Prototyps hinter __MA.baeume, wie ihn Gate 1 freigegeben hat (main d26eac4, dort mit demselben Verfahren
+// gerechnet: 3c2f0eb3cca256ef). Zwei Abweichungen davon aus B5: Der Nadelbaum wendet die Dreiecke seiner Quirle richtig
+// herum (sie zeigten die Innenseite der hinteren Hälfte; Gate 1: 3c9ed38c30adb386), und die Blüten des Buschs sind
+// flache Kuppeln statt Oktaeder (Michael: an der Außenkante etwas spitz; Gate 1: debdb2f3600d545b); die Polster beider
+// sind dieselben. cwForm (seit Paket B3) zählt nicht mit und hat unten eine eigene Prüfung.
+const NAHFORM = { decid: '3c2f0eb3cca256ef', conifer: 'df236626cbb0a5cd', bush: 'bae28173fcc6e8da' };
+// Zahlen aus Math.random beim Bau: keine (baeume.js baut in ohneWurf)
+const WUERFE = { decid: 0, conifer: 0, bush: 0 };
 
 /** Ecken eines Bereichs: [kleinste Höhe, größte Höhe, größter Abstand von der Hochachse, größtes Windgewicht]. */
 function masse(g, span) {
@@ -118,13 +122,15 @@ for (const name of Object.keys(GEO)) {
     h.update(Buffer.from(new Float32Array(a.array.subarray(0, nv * a.itemSize)).buffer));
   }
   const sum = h.digest('hex').slice(0, 16);
-  check(sum === NAHFORM[name] && keys.join() === 'color,cwWind,normal,position', `… die Nahform ist Bit für Bit die von vor Paket B1 (Index und ${keys.join(', ')} ihrer ${nv} Ecken: ${sum})`);
-  check(draws[name] === WUERFE[name], `… und der Bau zieht ${draws[name]} Zahlen aus Math.random wie zuvor (die neuen Formen keine)`);
+  check(sum === NAHFORM[name] && keys.join() === 'color,cwWind,normal,position', `… die Nahform ist Bit für Bit die von Gate 1 (Index und ${keys.join(', ')} ihrer ${nv} Ecken: ${sum})`);
+  check(draws[name] === WUERFE[name], `… und der Bau zieht ${draws[name]} Zahlen aus Math.random (gebaut in ohneWurf)`);
   // Maße: gröber heißt etwas praller (weniger Buchten bei gleicher Fläche), aber nicht sichtbar größer
   const M = F.map((f) => masse(g, f));
   const tree = name !== 'bush';
-  check(M.every((m) => m[1] - M[0][1] >= 0 && m[1] - M[0][1] <= 0.25 && m[2] - M[0][2] >= 0 && m[2] - M[0][2] <= 0.5), `… Höhe ${M.map((m) => f2(m[1])).join(' / ')} m, größte Breite ab der Achse ${M.map((m) => f2(m[2])).join(' / ')} m: gröber höchstens 0,25 m höher und 0,5 m breiter`);
-  check(tree ? M.every((m) => Math.abs(m[0] + 0.3) < 1e-6) : M.every((m) => m[0] <= 0.03 && m[0] >= -0.06), `… Fuß bei ${M.map((m) => f2(m[0])).join(' / ')} m (${tree ? 'jede Form steckt 0,3 m im Boden: kein Spalt am Hang' : 'der Busch sitzt auf: fern höchstens 3 cm über dem Boden, das sind ab 120 m keine 0,02 Bildpunkte'})`);
+  // (seit B5: Die gröberen Formen tragen weniger Zacken am Rand und werden für dieselbe Fläche breiter gestreckt;
+  // ihre äußerste Spitze reicht daher bis 0,75 m weiter, eine schlankere Fernform darf bis 0,2 m schmaler sein)
+  check(M.every((m) => m[1] - M[0][1] >= 0 && m[1] - M[0][1] <= 0.3 && m[2] - M[0][2] >= -0.2 && m[2] - M[0][2] <= 0.75), `… Höhe ${M.map((m) => f2(m[1])).join(' / ')} m, größte Breite ab der Achse ${M.map((m) => f2(m[2])).join(' / ')} m: gröber höchstens 0,3 m höher, 0,2 m schmaler bis 0,75 m breiter`);
+  check(tree ? M.every((m) => m[0] <= -0.3 + 1e-6 && m[0] >= -0.31) : M.every((m) => m[0] <= 0.03 && m[0] >= -0.06), `… Fuß bei ${M.map((m) => f3(m[0])).join(' / ')} m (${tree ? 'jede Form steckt 0,3 bis 0,31 m im Boden: kein Spalt am Hang; die Wurzelfüße der Nahform reichen ein paar Millimeter tiefer' : 'der Busch sitzt auf: fern höchstens 3 cm über dem Boden, das sind ab 120 m keine 0,02 Bildpunkte'})`);
   // Wind: Die Nahform schwankt wie bisher (in der Prüfsumme). Alle drei Formen folgen derselben Kurve über die Höhe,
   // gemessen an der Höhe der Nahform: Auf gleicher Höhe schwanken sie gleich weit, und wo eine gröbere Form ein paar
   // Zentimeter höher ragt, bleibt ihr Gewicht beim Höchstwert der Nahform
@@ -161,15 +167,18 @@ for (const name of Object.keys(GEO)) {
       if (rand[n][1] === null || p.getY(v) < p.getY(rand[n][1])) rand[n][1] = v;
     }
   });
-  const oben = rand.every(([v]) => istWeich(cf.getX(v)));
-  const unten = rand.every(([, v]) => istWeich(cf.getX(v)) === !tree);
-  const gleich = grad.every((s) => s.size === 1) && grad[0].has(1);
-  check(hoehe && oben && unten && gleich && (tree ? org.every(([a, b]) => a > 0 && a < b) : org.every(([a, b]) => a === b)), `… Schattierung: cwForm jeder Ecke = Höhe / ${PFLANZE_FUSS} m (Kontakt-AO am Fuß); weich ${org.map(([a, b]) => `${a} von ${b}`).join(' / ')} Ecken (${tree ? 'Krone ja, Stamm nein' : 'ganz'}), Weichheit ${grad.map((s) => [...s].map(f2).join('+')).join(' / ')}`);
+  // (Eine gröbere Form darf ganz hart sein: Die Fernform des Buschs gleicht ohne Weichheit am besten, baeume.js
+  // ANGLEICH w 0; dann ist sie ganz ohne weiche Ecken.)
+  const hart = org.map(([a]) => a === 0);
+  const oben = rand.every(([v], n) => hart[n] || istWeich(cf.getX(v)));
+  const unten = rand.every(([, v], n) => hart[n] || istWeich(cf.getX(v)) === !tree);
+  const gleich = grad.every((s, n) => s.size === (hart[n] ? 0 : 1)) && grad[0].has(1) && !hart[0];
+  check(hoehe && oben && unten && gleich && (tree ? org.every(([a, b]) => a > 0 && a < b) : org.every(([a, b], n) => a === b || (n > 0 && a === 0))), `… Schattierung: cwForm jeder Ecke = Höhe / ${PFLANZE_FUSS} m (Kontakt-AO am Fuß); weich ${org.map(([a, b]) => `${a} von ${b}`).join(' / ')} Ecken (${tree ? 'Krone ja, Stamm nein' : 'ganz'}), Weichheit ${grad.map((s) => [...s].map(f2).join('+')).join(' / ')}`);
 }
 
 // --- Gleichwertigkeit ----------------------------------------------------------------------------------------------
 // Bildausschnitt je Pflanze in Metern (quer und hoch), mit Rand
-const BOX = { decid: [-4, -0.4, 4, 8.4], conifer: [-3.2, -0.4, 3.2, 9.6], bush: [-2, -0.2, 2, 1.8] };
+const BOX = { decid: [-4.5, -0.4, 4.5, 8.6], conifer: [-3.2, -0.4, 3.2, 9.6], bush: [-2, -0.2, 2, 1.8] };
 // Sonne zum Blick: im Rücken der Kamera, schräg, seitlich, Gegenlicht – auf beiden Seiten
 const SONNEN = [180, 120, 60, 0, 300, 240];
 // Blickhöhen: aus dem Wagen fast waagrecht; die Drohne und Kuppen sehen ferne Bäume bis etwa 10° von oben
@@ -202,10 +211,16 @@ function messen(g, name, f, hoch, other = g) {
 // dort gut 70 Bildpunkte hoch, bei 1080 Zeilen; ein größerer wechselt entsprechend später und ist dann ebenso hoch):
 // eng. Die Fernform wechselt bei 300 m (knapp 30 Bildpunkte): Ihr Umriss darf gröber abweichen, im Mittel über die
 // Richtungen müssen Fläche und Helligkeit trotzdem stimmen (ein Wald aus ihr soll nicht heller, dunkler oder lichter
-// wirken)
+// wirken).
+// Seit Paket B5 (neue Pflanzen aus Polstern und Quirlen, geteilte Ecken) sind einige Grenzen weiter als in B1, offen
+// und mit Grund: Die gröberen Formen entstehen aus denselben Polstern wie die Nahform, nur mit weniger Ringen; deren
+// gezackte Ränder lassen sich mit den Dreiecken, die die Bilanz auf dem Laptop zulässt (Mittelform ein Drittel, Fernform
+// ein Sechstel bis Achtel der Nahform), nicht Zacke für Zacke nachbilden. Deshalb: Umriss (nur) mittel 0,08 → 0,20 und
+// fern bis 0,24 für alle; Fläche je Blick mittel ±0,05 → ±0,08, im Mittel ±0,02 → ±0,04; Helligkeit je Blick mittel
+// 0,9…1,1 → 0,8…1,2 und je Sonnenstand fern ±0,07 → ±0,09. Helligkeit und Farbe im Mittel bleiben so eng wie in B1.
 const GRENZE = {
-  1: { fl: 0.02, flEin: 0.05, nur: 0.08, he: 0.02, heSonne: 0.05, heEin: [0.9, 1.1], farbe: 0.015 },
-  2: { fl: 0.03, flEin: 0.15, nur: { decid: 0.12, conifer: 0.15, bush: 0.24 }, he: 0.04, heSonne: 0.07, heEin: [0.8, 1.3], farbe: 0.02 },
+  1: { fl: 0.04, flEin: 0.08, nur: 0.2, he: 0.02, heSonne: 0.05, heEin: [0.8, 1.2], farbe: 0.015 },
+  2: { fl: 0.03, flEin: 0.15, nur: 0.24, he: 0.04, heSonne: 0.09, heEin: [0.8, 1.3], farbe: 0.02 },
 };
 const within = (m, name, f) => {
   const G = GRENZE[f];
@@ -266,7 +281,7 @@ console.log('Netze mit Formen');
   };
   const got = TYPES.map((name, t) => (ps.meshes[t] && forms(ps.meshes[t]) ? `${name} ${forms(ps.meshes[t])}` : '')).filter(Boolean).join(', ');
   const fern = ps.meshes[PROP.fern].geometry.userData.formen;
-  check(got === 'conifer 96/64/24, decid 302/151/42, bush 148/86/15, fern 56/56/0' && fern[0] === fern[1] && fern[2] === null, `Bewuchs (xxl/forest.js): ${got}; der Farn ist nah und mittel derselbe Bereich, fern gibt es ihn nicht`);
+  check(got === 'conifer 154/106/46, decid 424/136/70, bush 226/57/19, fern 56/56/0' && fern[0] === fern[1] && fern[2] === null, `Bewuchs (xxl/forest.js): ${got}; der Farn ist nah und mittel derselbe Bereich, fern gibt es ihn nicht`);
   check(ps.meshes[PROP.decid].geometry === GEO.decid && ps.meshes[PROP.conifer].geometry === GEO.conifer && ps.meshes[PROP.bush].geometry === GEO.bush, '… Bäume und Busch sind dieselben Geometrien wie oben geprüft');
   // Rand der Autobahn
   const sc = new Scenery(new THREE.Group());
