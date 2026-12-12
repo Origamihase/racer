@@ -7,6 +7,9 @@
 // Im Stream sagt das Sprachstudio es zuerst an, und erst danach beginnt das Lied (der Eigentümer, 07.12.2026: „Mach bitte
 // zuerst die Ansage für den Song und spiele erst danach den Song ab“): Das Radio wartet (cue, Status 'ansage'), bis das
 // Spiel es mit release() freigibt – spätestens nach RADIO.cueMax Sekunden.
+// Push Don’t Blush (der Eigentümer, 12.12.2026: sein unveröffentlichtes Lied zur Wiederbelebungs-Aktion im Stream bei der
+// Frauen-EM 2025 in Basel, YouTube lbItN-BYlKE) kommt gleich nach Bananensaft Boost und ist auch ein Lied: Ansage, Lied,
+// am Ende ist das Radio aus (ended; endedSong sagt, welches Lied es war).
 //
 // Die Sender kommen als Webradio aus dem Netz (ein <audio>-Element, nicht über Web Audio: so braucht der Strom keine
 // Freigabe für fremde Seiten). Klappt eine Adresse nicht, versucht es die nächste; klappt keine, zeigt das Radio
@@ -37,6 +40,12 @@ export const RADIO = {
       urls: ['audio/bananensaft-boost.mp3'],
       song: true,
     },
+    {
+      id: 'pushdontblush',
+      name: 'Push Don’t Blush',
+      urls: ['audio/push-dont-blush.mp3'],
+      song: true,
+    },
   ],
   // (gain aus den Einstellungen: Radio-Lautstärke mal Lautstärke; mit 0,5 und 0,8 sind es 0,28 – der Eigentümer fand 0,55
   // „ein wenig laut“ und wollte einen Regler)
@@ -63,6 +72,7 @@ export class Radio {
     this.attempt = 0; // Nummer des Versuchs (play): Fehler eines älteren Versuchs zählen nicht
     this.failedAt = -1;
     this.ended = false; // true: das Lied ist zu Ende gespielt und hat das Radio ausgeschaltet (bis zum nächsten Umschalten)
+    this.endedSong = null; // welches Lied (RADIO.stations-Eintrag) zuletzt zu Ende gespielt hat
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -168,8 +178,10 @@ export class Radio {
       this.el.addEventListener?.('error', () => this.failed(this.attempt));
       // ein Lied ist zu Ende: Das Radio schaltet sich aus (ein Live-Strom endet nie, bricht er ab, meldet er error)
       this.el.addEventListener?.('ended', () => {
-        if (!this.station?.song) return;
+        const song = this.station;
+        if (!song?.song) return;
         this.tune(-1);
+        this.endedSong = song;
         this.ended = true;
         this.onChange?.(this);
       });

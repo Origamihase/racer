@@ -1503,7 +1503,7 @@ loadLandscape()
 /** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
 function radioCycle() {
   audio.init();
-  // im Stream sagt das Sprachstudio Bananensaft Boost erst an, das Lied beginnt danach (radio.release)
+  // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach (radio.release)
   const S = radio.cycle({ cue: game.running });
   ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio');
   if (game.running) game.onRadio(S && S.id, () => radio.release());
@@ -1515,10 +1515,11 @@ function radioButtonLabel() {
 }
 radio.onChange = (r) => {
   if (r.status === 'kein Empfang') ui.toast(`📻 ${r.station.name}: kein Empfang`, 'warn', 'radio');
-  // Bananensaft Boost ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es, und der Chat hört mit
+  // ein Lied ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es, und der Chat hört mit
   if (r.ended) {
-    ui.toast('📻 Bananensaft Boost ist zu Ende · Radio aus', 'info', 'radio');
+    const song = r.endedSong;
+    ui.toast(`📻 ${song.name} ist zu Ende · Radio aus`, 'info', 'radio');
     for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
-    if (game.running) game.onRadio('bananensaftEnde');
+    if (game.running) game.onRadio(song.id + 'Ende');
   }
 };

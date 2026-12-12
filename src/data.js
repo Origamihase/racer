@@ -113,6 +113,13 @@ export const RADIO_LINES = {
     'Mit Bananensaft wird der Flow garantiert 🍌', 'Das Lied über Adam! Lauter! 🔊', 'Orte nominier\'n, Qualität signier\'n 🎶'],
   // … und wenn es zu Ende ist (das Radio schaltet sich dann aus)
   bananensaftEnde: ['Nochmal! 🍌🔁', 'Der Dank geht raus an euch, die besten Party People! 🎉', 'Was für ein Lied ❤', 'Ein riesen Dank für euren krassen Support ❤'],
+  // Push Don’t Blush: das unveröffentlichte Lied des Eigentümers zur Wiederbelebungs-Aktion im Stream bei der Frauen-EM
+  // 2025 in Basel (YouTube lbItN-BYlKE, 12:30–14:20); der Chat zitiert den Liedtext (Refrain) und den Stream: „Chat sagt,
+  // nichts machen ist schlimmer als falsch machen“, 30 Mal drücken, Hände in die Brustmitte, 5 bis 6 cm, zweimal beatmen
+  pushdontblush: ['Push Don’t Blush! 🫀🔊', 'Push don’t blush, keep the beat alive 🎶', 'Middle of her chest, deep and fast 🫀',
+    'Hands-only hero, make it last 💪', 'Nichts machen ist schlimmer als falsch machen ❤', 'Unveröffentlicht? Und wir hören es im Tesla 😱'],
+  pushdontblushEnde: ['Nochmal! 🫀🔁', 'You’re the reason she can survive ❤', '30 Mal drücken, dann zweimal beatmen. Gemerkt! 🫀',
+    'Hände in die Brustmitte, 5 bis 6 cm tief 👐'],
   aus: ['Radio aus, jetzt liest das Sprachstudio wieder vor 🎧', 'Ruhe im Wagen', 'Schade, war gerade ein gutes Lied', 'Okay, jetzt hören wir den Chat'],
 };
 
@@ -124,6 +131,22 @@ export const RADIO_ANSAGE = {
   bananensaft: ['Bananensaft Boost, von Origamihase. Adam damals: Krass, ist das selbst geschrieben? Weil das hat so viele Insider.',
     'Jetzt läuft Bananensaft Boost, von Origamihase. Adam damals: Krass, ist das selbst geschrieben? Weil das hat so viele Insider.'],
   bananensaftEnde: ['Das war Bananensaft Boost. Adam damals: Das ist stabil.', 'Das war Bananensaft Boost. Adam damals: Ey, Wahnsinn!'],
+  // Push Don’t Blush (der Eigentümer, 12.12.2026): unveröffentlicht, geschrieben zur Aktion im Stream bei der Frauen-EM
+  // 2025 in Basel (YouTube lbItN-BYlKE „Schweiz-Trip zur Frauen-EM“, 23.07.2025): eine Erste-Hilfe-Trainingspuppe mit
+  // weiblicher Anatomie, ein Prototyp für einen Bruchteil der Kosten. Nur Zahlen und Sätze aus dem Stream: 13:26 „Chat
+  // sagt, nichts machen ist schlimmer als falsch machen.“, 13:28 61 % aller Frauen bekommen im Notfall in der
+  // Öffentlichkeit keine Herz-Lungen-Wiederbelebung, 13:33 95 % aller Erste-Hilfe-Trainingspuppen haben einen männlichen
+  // Körper, 12:47 30 Mal drücken, Hände in die Brustmitte, Drucktiefe 5 bis 6 cm. (Keine Marke, kein Sponsor im Spiel.)
+  pushdontblush: [
+    'Push Don’t Blush, von Origamihase. Unveröffentlicht! Geschrieben zur Aktion bei der Frauen-EM in Basel: 61 Prozent aller Frauen '
+      + 'bekommen im Notfall in der Öffentlichkeit keine Herz-Lungen-Wiederbelebung, und 95 Prozent aller Erste-Hilfe-Trainingspuppen '
+      + 'haben einen männlichen Körper.',
+    'Jetzt läuft Push Don’t Blush, ein unveröffentlichtes Lied von Origamihase. Bei der Frauen-EM in Basel gab es dazu eine '
+      + 'Trainingspuppe mit weiblicher Anatomie, denn 95 Prozent aller Erste-Hilfe-Trainingspuppen haben einen männlichen Körper. '
+      + 'Und 61 Prozent aller Frauen bekommen im Notfall in der Öffentlichkeit keine Herz-Lungen-Wiederbelebung.',
+  ],
+  pushdontblushEnde: ['Das war Push Don’t Blush. Der Chat damals: Nichts machen ist schlimmer als falsch machen.',
+    'Das war Push Don’t Blush. Merkt euch: 30 Mal drücken, Hände in die Brustmitte, fünf bis sechs Zentimeter tief.'],
 };
 
 // Verkehrsmuster (game/muster.js): kolonne Wohnmobile · draengler klebt hinten (omiDraengler) · platz Mini Adam macht
