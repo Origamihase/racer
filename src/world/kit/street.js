@@ -5,7 +5,7 @@
 // einer Texttafel je Text (Leinwand einmal gemalt, im Cache); alles andere ist Instanz-Geometrie.
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
-import { bench, tub, ballTree, polster, spruce, lantern, blossom, flowerBed, bike } from './parts.js';
+import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike } from './parts.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
 import { schriftFeld } from '../../schrift.js';
@@ -896,13 +896,14 @@ prop('treeKastanie', 'tree', (b) => {
   grate(b);
   trunk(b, 2.4, PAL.trunk, 0.18);
   const near = b.lod === 0;
-  polster(b, near ? [[0, 4.0, 0, 1.95, 0.78], [0.9, 3.7, 0.5, 1.15], [-0.95, 3.75, -0.4, 1.15], [0.1, 4.9, 0.1, 1.3, 0.8]] : [[0, 4.2, 0, 2.0, 0.95]], TREE_COL.kastanie);
+  const krone = polster(b, near ? [[0, 4.0, 0, 1.95, 0.78], [0.9, 3.7, 0.5, 1.15], [-0.95, 3.75, -0.4, 1.15], [0.1, 4.9, 0.1, 1.3, 0.8]] : [[0, 4.2, 0, 2.0, 0.95]], TREE_COL.kastanie);
   if (near) {
+    // Blütenkerzen auf der Oberfläche der Polster (ihr Fuß 0,08 m darin), nicht auf einem gedachten Kugelradius
     for (let i = 0; i < 9; i++) {
       const a = i * 2.39;
       const y = 3.7 + (i % 3) * 0.55;
-      const rr = Math.sqrt(Math.max(0, 1 - ((y - 4.0) / 1.55) ** 2)) * 1.75;
-      b.F.cyl(Math.sin(a) * rr, y, Math.cos(a) * rr, 0.11, 0.02, 0.42, 0xfaf4ea, { seg: 5 });
+      const p = aufKrone(krone, a, y, 0.08);
+      if (p) b.F.cyl(p[0], y, p[1], 0.11, 0.02, 0.42, 0xfaf4ea, { seg: 5 });
     }
   }
   return { w: 4.0, d: 4.0, h: 6.2, r: 2.0 };
@@ -958,12 +959,13 @@ prop('treeObst', 'tree', (b) => {
   const near = b.lod === 0;
   b.F.rod([0, 0, 0], [0.12, 1.5, 0.05], 0.15, PAL.trunk, { seg: 6, r1: 0.12 });
   b.F.rod([0.12, 1.5, 0.05], [0, 2.1, 0], 0.12, PAL.trunk, { seg: 6, r1: 0.1 });
-  polster(b, near ? [[0, 2.9, 0, 1.55, 0.85], [0.7, 2.7, 0.4, 0.95], [-0.7, 2.75, -0.35, 0.95], [0, 3.6, 0, 0.95]] : [[0, 3.0, 0, 1.6, 0.9]], TREE_COL.obst);
+  const krone = polster(b, near ? [[0, 2.9, 0, 1.55, 0.85], [0.7, 2.7, 0.4, 0.95], [-0.7, 2.75, -0.35, 0.95], [0, 3.6, 0, 0.95]] : [[0, 3.0, 0, 1.6, 0.9]], TREE_COL.obst);
+  // Äpfel zur Hälfte im Laub: ihre Mitte 0,04 m hinter der Oberfläche der Polster
   if (near) for (let i = 0; i < 10; i++) {
     const a = i * 2.39;
     const y = 2.4 + (i % 4) * 0.35;
-    const rr = Math.sqrt(Math.max(0, 1 - ((y - 2.9) / 1.32) ** 2)) * 1.42;
-    b.F.ball(Math.sin(a) * rr, y, Math.cos(a) * rr, 0.11, PAL.red, { ws: 5, hs: 3 });
+    const p = aufKrone(krone, a, y, 0.04);
+    if (p) b.F.ball(p[0], y, p[1], 0.11, PAL.red, { ws: 5, hs: 3 });
   }
   return { w: 3.4, d: 3.4, h: 4.4, r: 1.7 };
 });

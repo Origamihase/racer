@@ -1,5 +1,6 @@
 // Kleinteile, die mehrere Baukästen brauchen: Bank, Blumenkübel, Vögel, Bäumchen, Laternenkopf.
 // Jede Funktion baut in den übergebenen Bau b; Maße in Metern, Ursprung am Fuß.
+import * as THREE from 'three';
 import { PAL, CITY, mix } from './citycore.js';
 import { polsterKrone, fichteKrone } from './baeume.js';
 
@@ -213,6 +214,37 @@ export function polster(b, list, col, o = {}) {
   let g = KRONEN.get(key);
   if (!g) KRONEN.set(key, (g = polsterKrone(list, col, { grob, seed: o.seed ?? 1 })));
   (o.part ?? b.F).geometrie(g);
+  return g;
+}
+
+const _ray = new THREE.Ray();
+const _ta = new THREE.Vector3();
+const _tb = new THREE.Vector3();
+const _tc = new THREE.Vector3();
+const _hit = new THREE.Vector3();
+/**
+ * Punkt der Kronenoberfläche g (polster) in Richtung a (Winkel um die Hochachse, x = sin a, z = cos a) auf Höhe y, von
+ * außen gesucht; tiefer: so viele Meter zur Achse hinein. null, wenn die Krone dort keine Fläche hat. Für Blüten und
+ * Früchte, die auf den Polstern sitzen sollen.
+ */
+export function aufKrone(g, a, y, tiefer = 0) {
+  const dx = Math.sin(a);
+  const dz = Math.cos(a);
+  _ray.origin.set(dx * 20, y, dz * 20);
+  _ray.direction.set(-dx, 0, -dz);
+  const P = g.attributes.position;
+  const n = g.index ? g.index.count : P.count;
+  let best = Infinity;
+  for (let t = 0; t < n; t += 3) {
+    const i = (k) => (g.index ? g.index.getX(t + k) : t + k);
+    _ta.fromBufferAttribute(P, i(0));
+    _tb.fromBufferAttribute(P, i(1));
+    _tc.fromBufferAttribute(P, i(2));
+    if (_ray.intersectTriangle(_ta, _tb, _tc, false, _hit)) best = Math.min(best, _hit.distanceTo(_ray.origin));
+  }
+  if (best === Infinity) return null;
+  const r = 20 - best - tiefer;
+  return [dx * r, dz * r];
 }
 
 /** Fichte: r = Radius des untersten Quirls, h = Höhe. Ursprung am Fuß des Stamms. */
