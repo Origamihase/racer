@@ -1,6 +1,8 @@
 // Kleinteile, die mehrere Baukästen brauchen: Bank, Blumenkübel, Vögel, Bäumchen, Laternenkopf.
 // Jede Funktion baut in den übergebenen Bau b; Maße in Metern, Ursprung am Fuß.
+import * as THREE from 'three';
 import { PAL, CITY, mix } from './citycore.js';
+import { polsterKrone, fichteKrone } from './baeume.js';
 
 export const BLOOM = [PAL.red, PAL.signYellow, 0xf4a6c0, PAL.blossom[1], PAL.orange, 0xb07cc6];
 export const MOSS = mix(CITY.leafDark, PAL.stone, 0.25);
@@ -197,25 +199,64 @@ export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {
   F.lathe(x, y, z, [[0.2, 0], [0.14, 0.3], [0.12, th], [0.2, th + r * 0.3]], PAL.trunk, { seg: 6, top: false, ks: [0.8, 0.9, 1, 0.9] });
   const cy = y + th + r * 0.75;
   const lo = b.lod > 0 || o.puff === false;
-  puffs(b, crownBalls(x, cy, z, r, lo), [col, mix(col, 0xffffff, 0.1), mix(col, 0x2f5f43, 0.12), mix(col, 0xffffff, 0.16)]);
+  polster(b, crownBalls(x, cy, z, r, lo), col, { grob: lo });
 }
 
 /**
- * Fichte aus drei pummeligen Röcken mit runder Unterkante, Spitze oben; r = Radius des untersten Rocks, h = Höhe.
- * Ursprung am Fuß des Stamms.
+ * Laubkrone aus gestuften Polstern (Stylized 3D, Paket B5; kit/baeume.js polsterKrone) an Stelle weicher Ballen:
+ * list wie bei puffs ([x, y, z, r, sy]), col die Grundfarbe; o.grob ohne Zwischenringe (Fernfassung). Jede Krone
+ * entsteht einmal je Liste und Farbe und wird dann nur noch in den Baustein gelegt.
  */
-export function spruce(b, x, y, z, r = 2.2, h = 8, col = PAL.conifer[0]) {
+const KRONEN = new Map();
+export function polster(b, list, col, o = {}) {
+  const grob = !!o.grob || b.lod > 0;
+  const key = JSON.stringify([list, col, grob, o.seed ?? 1]);
+  let g = KRONEN.get(key);
+  if (!g) KRONEN.set(key, (g = polsterKrone(list, col, { grob, seed: o.seed ?? 1 })));
+  (o.part ?? b.F).geometrie(g);
+  return g;
+}
+
+const _ray = new THREE.Ray();
+const _ta = new THREE.Vector3();
+const _tb = new THREE.Vector3();
+const _tc = new THREE.Vector3();
+const _hit = new THREE.Vector3();
+/**
+ * Punkt der Kronenoberfläche g (polster) in Richtung a (Winkel um die Hochachse, x = sin a, z = cos a) auf Höhe y, von
+ * außen gesucht; tiefer: so viele Meter zur Achse hinein. null, wenn die Krone dort keine Fläche hat. Für Blüten und
+ * Früchte, die auf den Polstern sitzen sollen.
+ */
+export function aufKrone(g, a, y, tiefer = 0) {
+  const dx = Math.sin(a);
+  const dz = Math.cos(a);
+  _ray.origin.set(dx * 20, y, dz * 20);
+  _ray.direction.set(-dx, 0, -dz);
+  const P = g.attributes.position;
+  const n = g.index ? g.index.count : P.count;
+  let best = Infinity;
+  for (let t = 0; t < n; t += 3) {
+    const i = (k) => (g.index ? g.index.getX(t + k) : t + k);
+    _ta.fromBufferAttribute(P, i(0));
+    _tb.fromBufferAttribute(P, i(1));
+    _tc.fromBufferAttribute(P, i(2));
+    if (_ray.intersectTriangle(_ta, _tb, _tc, false, _hit)) best = Math.min(best, _hit.distanceTo(_ray.origin));
+  }
+  if (best === Infinity) return null;
+  const r = 20 - best - tiefer;
+  return [dx * r, dz * r];
+}
+
+/** Fichte: r = Radius des untersten Quirls, h = Höhe. Ursprung am Fuß des Stamms. */
+export function spruce(b, x, y, z, r = 2.2, h = 8) {
   const { F } = b;
   const lo = b.lod > 0;
   F.lathe(x, y, z, [[0.24, 0], [0.18, 0.25], [0.15, h * 0.2]], PAL.trunk, { seg: 6, top: false, ks: [0.8, 0.9, 1] });
-  const skirts = [[r, h * 0.42, h * 0.16], [r * 0.78, h * 0.38, h * 0.38], [r * 0.54, h * 0.4, h * 0.6]];
-  skirts.forEach(([rr, hh, yy], i) => {
-    const lip = hh * 0.14;
-    const k0 = 0.78 + i * 0.06;
-    b.organisch(() => F.lathe(x, y + yy, z, [[rr * 0.55, lip * 0.2], [rr * 0.92, 0], [rr, lip * 0.55], [rr * 0.9, lip * 1.1], [0, hh]], mix(col, 0xffffff, i * 0.05), {
-      seg: lo ? 7 : 12 - i * 2, crease: 0.2, bottom: true, ks: [k0 * 0.85, k0 * 0.9, k0, k0 * 1.05, 1.16],
-    }));
-  });
+  // Krone: die Quirle der Landschaftsfichte (Paket B5, kit/baeume.js fichteKrone), in ihren eigenen Farben
+  const key = JSON.stringify(['fichte', r, h, lo]);
+  let g = KRONEN.get(key);
+  if (!g) KRONEN.set(key, (g = fichteKrone(r, h, { grob: lo })));
+  b.at(x, y, z, 0, () => F.geometrie(g));
 }
 
 /** Laternenkopf mit warmem Glas: hängt bei (x, y, z), Boden der Laterne. */
