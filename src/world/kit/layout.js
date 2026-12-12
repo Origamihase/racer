@@ -719,6 +719,8 @@ export function planTown(place, opts = {}) {
   const lamp = prof.lamp ?? (size === 'dorf' || size === 'klein' || look.old ? 'lampOld' : 'lampModern');
   const cars = prof.cars ?? look.cars;
   const tram = prof.tram ?? size === 'gross';
+  // Surfbrett auf dem Dach nur in Seebädern (Bäderarchitektur im Steckbrief); die Wahl des Wagens bleibt dieselbe
+  const seebad = prof.looks.some(([l]) => l === 'baeder');
   const fx = centre ? sx(1, md) : main.f.x;
   add(lamp, fx + mr + 1.4, top, -(uc - mr * 0.7), 0);
   add(lamp, fx - mr * 0.5, top, -(uc + mr + 1.6), 0);
@@ -1097,7 +1099,8 @@ export function planTown(place, opts = {}) {
         } else if (size !== 'dorf' && rnd() < cars) {
           let cu = a + 1;
           while (cu + 4.6 < b) {
-            const car = pick(rnd, ['carSmall', 'carCompact', 'carCompact', 'carVan']);
+            const wahl = pick(rnd, ['carSmall', 'carCompact', 'carCompact', 'carVan']);
+            const car = seebad && wahl === 'carVan' ? 'carVanSurf' : wahl;
             const ci = infoOf(car);
             if (onSquare(cu) || onSquare(cu + ci.d) || cu + ci.d > len - 2) break;
             add(car, sx(side, 1.15), top, -(cu + ci.d / 2), side > 0 ? Math.PI : 0);

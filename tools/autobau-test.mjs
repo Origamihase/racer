@@ -1,15 +1,17 @@
-// Neuer Bauplan der Autos (Stylized 3D, Ausbaustufe B6 Gate 2, Prototyp hinter __MA.autos; src/models/autobau.js),
-// ohne Grafik:
+// Bauplan der Autos (Stylized 3D, Pakete B6 und B7; src/models/autobau.js), ohne Grafik:
 // node tools/autobau-test.mjs
-//   1. Bau je Typ (acht Pkw-Typen und die Zugmaschine des Sattelzugs): Dreiecke und Ecken im Budget, Ecken geteilt
-//      (Michaels Regel vom 12.12.: keine zwei Ecken am selben Ort mit gleicher Spalte, gleicher Lage und gleicher
-//      Normale), keine doppelten Flächen, links und rechts gleich, Spalten nur aus der Palette der Fernform.
+//   1. Bau je Typ (acht Pkw-Typen, der Polizei-Kombi und die Zugmaschine des Sattelzugs), nah und fern: Dreiecke und
+//      Ecken im Budget, Ecken geteilt (Michaels Regel vom 12.12.: keine zwei Ecken am selben Ort mit gleicher Spalte,
+//      gleicher Lage und gleicher Normale), keine doppelten Flächen, links und rechts gleich, Spalten nur aus der
+//      Palette; die Fernform im Umriss der Nahform; die Polizei mit blauem Band und Neonstreifen, sonst keiner.
 //   2. Räder: stehen auf dem Boden (kein Schweben), ragen nicht über die Flanke hinaus, die Lauffläche bleibt unter
 //      der Kante ihres Radlaufs (kein Durchstoßen des Blechs nach oben).
-//   3. Zeichnen: ohne Schalter ist die neue Form unsichtbar und das Spiel zeichnet wie vorher; mit Schalter ein Netz
-//      mit dem Material der Fernform (dasselbe Objekt: kein neues Programm, keine neue Textur), Bremsen über dessen
-//      zweite Zeile; Pkw zwei Aufrufe statt sechs, Sattelzug fünf statt sieben.
-//   4. Geparkte Autos (Stadtbaukasten): dieselbe Form ohne Index mit Ecken-Farben, Lack weiß für die Instanzfarbe.
+//   3. Zeichnen (alle Arten des Verkehrs): ein Netz mit dem Material der Palette (dasselbe Objekt nah und fern: kein
+//      neues Programm, keine neue Textur), Bremsen über deren zweite Zeile; Pkw nah zwei Aufrufe, fern einer; in der
+//      Ferne nur die Fernform; Polizei, Begleitfahrzeug und Schwertransport bleiben nah. Vom alten Autobau ist nichts
+//      mehr da (kein Prüfschalter, keine alten Netze).
+//   4. Geparkte Autos (Stadtbaukasten): dieselbe Form nah und fern ohne Index mit Ecken-Farben, Lack weiß für die
+//      Instanzfarbe.
 import * as THREE from 'three';
 
 let fails = 0;
@@ -33,7 +35,8 @@ Math.random = () => {
 const { pkwNetz, lkwNetz, parkNetze, netzZahlen, bauplan } = await import('../src/models/autobau.js');
 const { TEIL } = await import('../src/models/fernform.js');
 const { ohneWurf } = await import('../src/util.js');
-const { Vehicle, CAR_TYPES, AUTOS } = await import('../src/models/vehicles.js');
+const vehicles = await import('../src/models/vehicles.js');
+const { Vehicle, CAR_TYPES } = vehicles;
 
 // --- 1. Bau ---------------------------------------------------------------------------------------------------
 console.log('1. Bau');
@@ -43,6 +46,12 @@ console.log('1. Bau');
 // Dreiecke in vier Netzen, neu rund 1.900 (zehn Räder). Die Grenzen lassen gut 10 % Luft über dem Bau.
 const BUDGET = { dreiecke: 2150, ecken: 2150 };
 const BUDGET_LKW = { dreiecke: 2100, ecken: 2350 };
+// Fernform (Paket B7, bauplan grob): Pkw 805 bis 973 Dreiecke und 1.059 bis 1.216 Ecken, Zugmaschine 902 und 1.314
+// (die Fernform aus Paket B2 hatte 636 bis 906 Dreiecke, Sattelzug 942, ohne geteilte Ecken). Darin die Räder
+// innen geschlossen und mit Nabe, die Trittstufe der Zugmaschine (der Vergleich mit der Nahform in
+// tools/fernverkehr-test.mjs fand sie fehlend). Wieder gut 10 % Luft.
+const BUDGET_FERN = { dreiecke: 1070, ecken: 1340 };
+const BUDGET_LKW_FERN = { dreiecke: 1000, ecken: 1450 };
 // Im Spiel entstehen die Netze in ohneWurf (src/util.js, models/vehicles.js prewarmVehicles): Die Zufallsfolge des
 // Spiels bleibt im Takt, ohne Schalter läuft alles wie vorher.
 const w0 = wuerfe;
@@ -50,17 +59,25 @@ const TRUCK_L = 16.5;
 const RAEDER = [[1.35, 0.52, 0.32], [4.9, 0.52, 0.55], [13.3, 0.48, 0.5], [14.6, 0.48, 0.5], [15.9, 0.48, 0.5]];
 const netze = [];
 ohneWurf(() => {
-  for (const k of Object.keys(CAR_TYPES)) netze.push([k, pkwNetz(k, CAR_TYPES[k]).geo]);
-  netze.push(['lkw', lkwNetz(TRUCK_L, RAEDER).geo]);
+  for (const k of Object.keys(CAR_TYPES)) {
+    const n = pkwNetz(k, CAR_TYPES[k]);
+    netze.push([k, n.geo, n.fern]);
+  }
+  const pol = pkwNetz('polizei', CAR_TYPES.kombi, { polizei: true });
+  netze.push(['polizei', pol.geo, pol.fern]);
+  const l = lkwNetz(TRUCK_L, RAEDER);
+  netze.push(['lkw', l.geo, l.fern]);
 });
+const formen = netze.flatMap(([k, nah, fern]) => [[k, nah, false], [k + ' fern', fern, true]]);
 ok(wuerfe === w0, `der Bau in ohneWurf zieht keine Zahl aus der Folge des Spiels (${wuerfe - w0})`);
 const spalten = new Set(Object.values(TEIL));
 // Doppelt ist eine Ecke, die eine andere am selben Ort mit gleicher Spalte, Lage und (fast) gleicher Normale schon
 // gibt: Die hätte geteilt sein können. Getrennte Normalen sind gewollt (Knick über KANTE oder Grenze einer Glättgruppe).
 const GLEICH = Math.cos((1 * Math.PI) / 180);
-for (const [k, g] of netze) {
+for (const [k, g, grob] of formen) {
   const z = netzZahlen(g);
-  const B = k === 'lkw' ? BUDGET_LKW : BUDGET;
+  const lkw = k.startsWith('lkw');
+  const B = grob ? (lkw ? BUDGET_LKW_FERN : BUDGET_FERN) : lkw ? BUDGET_LKW : BUDGET;
   ok(z.dreiecke <= B.dreiecke && z.ecken <= B.ecken, `${k}: ${z.dreiecke} Dreiecke, ${z.ecken} Ecken (Budget ${B.dreiecke} / ${B.ecken})`);
   ok(Object.keys(g.attributes).sort().join() === 'lage,normal,position,uv' && !!g.index, `${k}: indiziert, Attribute position, normal, uv, lage`);
   const P = g.attributes.position;
@@ -82,7 +99,14 @@ for (const [k, g] of netze) {
   ok(doppelt === 0, `${k}: keine Ecke doppelt, die geteilt sein könnte (${doppelt}); ${(P.count / z.dreiecke).toFixed(2)} Ecken je Dreieck (facettiert wären es 3)`);
   let fremd = 0;
   for (let i = 0; i < UV.count; i++) if (!spalten.has(spalte(i)) || Math.abs(UV.getY(i) - 0.5 / 128) > 1e-6) fremd++;
-  ok(fremd === 0 && Math.max(...spalten) < 32, `${k}: Spalten nur aus der Palette der Fernform (${spalten.size} von 32 belegt)`);
+  ok(fremd === 0 && Math.max(...spalten) < 32, `${k}: Spalten nur aus der Palette (${spalten.size} von 32 belegt)`);
+  let blau = 0;
+  let gelb = 0;
+  for (let i = 0; i < UV.count; i++) {
+    if (spalte(i) === TEIL.polizeiBlau) blau++;
+    if (spalte(i) === TEIL.polizeiGelb) gelb++;
+  }
+  ok(k.startsWith('polizei') ? blau > 0 && gelb > 0 : blau + gelb === 0, `${k}: ${k.startsWith('polizei') ? 'blaues Band und Neonstreifen' : 'ohne Farben der Polizei'} (${blau} / ${gelb} Ecken)`);
   // doppelte Flächen (dieselben drei Orte zweimal) und Spiegelgleichheit
   const I = g.index.array;
   const ort = (i) => `${Math.round(P.getX(i) * 1e3)},${Math.round(P.getY(i) * 1e3)},${Math.round(P.getZ(i) * 1e3)}`;
@@ -94,15 +118,29 @@ for (const [k, g] of netze) {
     flaechen.add(s);
   }
   ok(zweimal === 0, `${k}: keine Fläche doppelt (${zweimal})`);
+  // (außer dem blauen Feld am linken Rand des Kennzeichens, das die Fernform als Fläche trägt)
   const alle = new Set(Array.from({ length: P.count }, (_, i) => ort(i)));
   let einseitig = 0;
-  for (let i = 0; i < P.count; i++) if (!alle.has(`${Math.round(-P.getX(i) * 1e3)},${Math.round(P.getY(i) * 1e3)},${Math.round(P.getZ(i) * 1e3)}`)) einseitig++;
+  const schild = (i) => spalte(i) === TEIL.schild || spalte(i) === TEIL.schildFeld;
+  for (let i = 0; i < P.count; i++) if (!schild(i) && !alle.has(`${Math.round(-P.getX(i) * 1e3)},${Math.round(P.getY(i) * 1e3)},${Math.round(P.getZ(i) * 1e3)}`)) einseitig++;
   ok(einseitig === 0, `${k}: links und rechts gleich (${einseitig} Ecken ohne Gegenstück)`);
+}
+
+// Umriss: die Fernform füllt denselben Raum wie die Nahform (Länge, Breite, Höhe je bis 3 cm; ohne Spiegel, die
+// fern fehlen dürfen, misst die Breite an Rädern und Flanke: gleiche Box ohne den Spiegelfuß)
+for (const [k, nah, fern] of netze) {
+  nah.computeBoundingBox();
+  fern.computeBoundingBox();
+  const a = nah.boundingBox;
+  const b = fern.boundingBox;
+  const d = Math.max(Math.abs(a.max.y - b.max.y), Math.abs(a.min.y - b.min.y), Math.abs(a.max.z - b.max.z), Math.abs(a.min.z - b.min.z));
+  const breite = [a.max.x, b.max.x];
+  ok(d <= 0.03 && b.max.x <= a.max.x + 0.005 && b.max.x > a.max.x - 0.12, `${k}: Fernform im Umriss der Nahform (Länge, Höhe bis ${(d * 100).toFixed(1)} cm; halbe Breite ${breite.map((x) => x.toFixed(3)).join(' / ')} m)`);
 }
 
 // --- 2. Räder -------------------------------------------------------------------------------------------------
 console.log('2. Räder');
-for (const [k, g] of netze) {
+for (const [k, g] of formen) {
   const P = g.attributes.position;
   const UV = g.attributes.uv;
   let unten = Infinity;
@@ -128,44 +166,46 @@ for (const k of Object.keys(CAR_TYPES)) {
 
 // --- 3. Zeichnen ----------------------------------------------------------------------------------------------
 console.log('3. Zeichnen');
+ok(!('AUTOS' in vehicles), 'kein Prüfschalter AUTOS mehr (E3)');
 const sichtbar = (v) => {
   const m = [];
   v.group.traverseVisible((o) => o.isMesh && o !== v.ground && !(v.blinkL === o || v.blinkR === o) && m.push(o));
   return m;
 };
 const aufrufe = (ms) => ms.reduce((s, o) => s + (Array.isArray(o.material) ? o.geometry.groups.length : 1), 0);
-ok(AUTOS.neu === false, 'ohne ?autos=neu ist der Schalter aus');
-for (const kind of [...Object.keys(CAR_TYPES), 'lkw']) {
+// Aufrufe nah (fern) je Art; bis Paket B6 nah: Pkw sieben, Sattelzug acht, Polizei elf
+const SOLL = { lkw: [5, 3], polizei: [5], begleit: [4], schwer: [4] };
+for (const kind of [...Object.keys(CAR_TYPES), 'lkw', 'polizei', 'begleit', 'schwer']) {
   const v = new Vehicle(kind, { color: 0x3f8fd0, plate: 'FD-BR 1', company: 0 });
+  const [nahSoll, fernSoll] = SOLL[kind] ?? [2, 1];
   v.setFern(false);
-  const alt = sichtbar(v);
-  ok(!!v.neuNah && v.neuNah.every((o) => !o.visible), `${kind}: neue Form gebaut und unsichtbar (${aufrufe(alt)} Aufrufe wie bisher)`);
-  AUTOS.neu = true;
-  v.setFern(false);
-  const neu = sichtbar(v);
-  const soll = kind === 'lkw' ? 5 : 2;
-  ok(aufrufe(neu) === soll && aufrufe(neu) < aufrufe(alt), `${kind}: neu ${aufrufe(neu)} Aufrufe statt ${aufrufe(alt)}`);
-  ok(v.neuNah[0].material === v.fernMats[0] && v.fern[0].material === v.fernMats[0], `${kind}: Material der Fernform (dasselbe Objekt, kein neues Programm, keine neue Textur)`);
+  const nah = sichtbar(v);
+  ok(aufrufe(nah) === nahSoll && nah.includes(v.koerper) && v.koerper.material === v.fernMats[0], `${kind}: nah ${aufrufe(nah)} Aufrufe, Körper mit dem Material der Palette`);
+  ok(!('neuNah' in v) && !v.body && !v.cab && !v.details, `${kind}: keine Netze des alten Autobaus`);
   v.setBrake(true);
-  ok(v.neuNah[0].material === v.fernMats[1], `${kind}: Bremslicht über die zweite Zeile der Palette`);
+  ok(v.koerper.material === v.fernMats[1], `${kind}: Bremslicht über die zweite Zeile der Palette`);
   v.setBrake(false);
   v.setFern(true);
-  ok(sichtbar(v).every((o) => v.fern.includes(o)), `${kind}: in der Ferne nur die Fernform`);
-  AUTOS.neu = false;
-  v.setFern(false);
-  ok(sichtbar(v).length === alt.length && v.neuNah.every((o) => !o.visible), `${kind}: Schalter aus, wieder die alte Form`);
+  const fern = sichtbar(v);
+  if (fernSoll) {
+    ok(fern.every((o) => v.fern.includes(o)) && aufrufe(fern) === fernSoll && v.fern[0].material === v.fernMats[0], `${kind}: in der Ferne nur die Fernform (${aufrufe(fern)} ${aufrufe(fern) === 1 ? 'Aufruf' : 'Aufrufe'}, dasselbe Material)`);
+    v.setBrake(true);
+    ok(v.fern[0].material === v.fernMats[1], `${kind}: Bremslicht auch fern`);
+    v.setBrake(false);
+  } else ok(!v.fern && fern.length === nah.length, `${kind}: bleibt nah (selten, eigene Lichter)`);
 }
 
 // --- 4. Geparkte Autos ----------------------------------------------------------------------------------------
 console.log('4. Geparkte Autos');
-for (const k of ['klein', 'kompakt', 'suv']) {
-  const t = parkNetze(CAR_TYPES[k], { tail: 0x5a1414, head: 0x9a9a9a });
+for (const k of ['klein', 'kompakt', 'suv']) for (const grob of [false, true]) {
+  const t = parkNetze(CAR_TYPES[k], { tail: 0x5a1414, head: 0x9a9a9a }, grob);
   const n = t.lack.attributes.position.count + t.glas.attributes.position.count + t.rest.attributes.position.count;
-  ok(!t.lack.index && !!t.lack.attributes.color && n / 3 === netzZahlen(pkwNetz(k, CAR_TYPES[k]).geo).dreiecke, `${k}: ${n / 3} Dreiecke ohne Index mit Ecken-Farben, so viele wie die fahrende Form`);
+  const fahrend = pkwNetz(k, CAR_TYPES[k]);
+  ok(!t.lack.index && !!t.lack.attributes.color && n / 3 === netzZahlen(grob ? fahrend.fern : fahrend.geo).dreiecke, `${k}${grob ? ' fern' : ''}: ${n / 3} Dreiecke ohne Index mit Ecken-Farben, so viele wie die fahrende Form`);
   const c = t.lack.attributes.color;
   let weiss = 0;
   for (let i = 0; i < c.count; i++) if (c.getX(i) === 1 && c.getY(i) === 1 && c.getZ(i) === 1) weiss++;
-  ok(weiss > c.count / 2, `${k}: Lack weiß (die Instanzfarbe färbt ihn), ${weiss} von ${c.count} Ecken`);
+  ok(weiss > c.count / 2, `${k}${grob ? ' fern' : ''}: Lack weiß (die Instanzfarbe färbt ihn), ${weiss} von ${c.count} Ecken`);
 }
 
 Math.random = zufall;
