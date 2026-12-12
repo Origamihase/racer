@@ -261,7 +261,7 @@ export class Studio {
   }
 
   /**
-   * Die Ansage zum Lied Bananensaft Boost im Autoradio (Game.onRadio, data.js RADIO_ANSAGE): gleich, mit dem Gong der
+   * Die Ansage zu einem Lied im Autoradio (Bananensaft Boost, Push Don’t Blush) (Game.onRadio, data.js RADIO_ANSAGE): gleich, mit dem Gong der
    * Durchsagen, das Radio wird dabei leiser (voiceUntil). Wartet sie hinter anderen Stimmen, entfällt sie nach 8 Sekunden;
    * in einer Szene und im Funkloch schweigt das Studio. done: wenn sie fertig gesprochen ist oder entfällt (beim
    * Einschalten beginnt dann das Lied). Gibt zurück, wie lange sie dauert (s, 0: keine – done kommt dann nicht).

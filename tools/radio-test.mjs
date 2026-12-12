@@ -1,4 +1,5 @@
-// Prüfstand Autoradio (src/radio.js): zuerst aus, Taste R schaltet aus → JAM FM → Bayern 1 → Bananensaft Boost → aus,
+// Prüfstand Autoradio (src/radio.js): zuerst aus, Taste R schaltet aus → JAM FM → Bayern 1 → Bananensaft Boost →
+// Push Don’t Blush → aus,
 // eine Adresse, die nicht geht, führt zur nächsten (keine: „kein Empfang“), leiser beim Sprechen, stumm ohne Ton; der
 // Chat hört mit. Bananensaft Boost ist ein Lied aus docs/audio/: von vorn, im Hintergrund angehalten, am Ende Radio aus.
 import { readFileSync, statSync } from 'node:fs';
@@ -50,7 +51,7 @@ function fakeAudio(fail = () => false) {
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // Sender: JAM FM zuerst, dann Bayern 1, dann das Lied Bananensaft Boost; Webradio nur https (die Seite läuft über https)
-ok(RADIO.stations.map((s) => s.id).join() === 'jamfm,bayern1,bananensaft', `Sender: ${RADIO.stations.map((s) => s.id)}`);
+ok(RADIO.stations.map((s) => s.id).join() === 'jamfm,bayern1,bananensaft,pushdontblush', `Sender: ${RADIO.stations.map((s) => s.id)}`);
 const live = RADIO.stations.filter((s) => !s.song);
 ok(live.every((s) => s.urls.length >= 2 && s.urls.every((u) => u.startsWith('https://'))), 'Adressen: mindestens zwei je Sender, nur https');
 // das Lied liegt in docs/ (geht mit GitHub Pages live) und ist eine echte MP3 von vernünftiger Größe
@@ -73,8 +74,8 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   let el = null;
   const r = new Radio(() => (el = fakeAudio()));
   ok(r.index === -1 && r.label === null && r.status === 'aus' && el === null, 'Radio ist am Anfang nicht aus');
-  const order = [r.cycle(), r.cycle(), r.cycle(), r.cycle()].map((s) => s && s.id);
-  ok(order.join() === 'jamfm,bayern1,bananensaft,', `Reihenfolge: ${order}`);
+  const order = [r.cycle(), r.cycle(), r.cycle(), r.cycle(), r.cycle()].map((s) => s && s.id);
+  ok(order.join() === 'jamfm,bayern1,bananensaft,pushdontblush,', `Reihenfolge: ${order}`);
   ok(el.paused && el.src === '' && r.label === null, 'aus: spielt noch');
   r.cycle();
   ok(el.src === RADIO.stations[0].urls[0] && r.status === 'sucht' && /sucht/.test(r.label), `JAM FM: ${el.src} ${r.status}`);
@@ -121,6 +122,7 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   el.emit('ended');
   ok(r.index === -1 && r.status === 'aus' && r.label === null && r.ended && el.paused, `am Ende nicht aus: ${r.index} ${r.status}`);
   ok(changes.some(([st, e]) => st === 'aus' && e), 'am Ende kein onChange mit ended');
+  ok(r.endedSong?.id === 'bananensaft', `welches Lied zu Ende ist: ${r.endedSong?.id}`);
   // ein Live-Strom, der „endet“, schaltet das Radio nicht aus
   r.tune(0);
   ok(!r.ended, 'ended bleibt nach dem Umschalten');
@@ -129,6 +131,14 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   // wieder Bananensaft Boost: von vorn
   r.tune(song);
   ok(el.src === RADIO.stations[song].urls[0], 'Lied fängt nicht von vorn an');
+  // Push Don’t Blush (gleich nach Bananensaft Boost): auch nach diesem Lied ist das Radio aus, es geht nicht weiter
+  const push = RADIO.stations.findIndex((s) => s.id === 'pushdontblush');
+  ok(push === song + 1 && RADIO.stations[push].song, `Push Don’t Blush nicht nach Bananensaft Boost: ${push}`);
+  r.tune(push);
+  el.emit('playing');
+  ok(r.label === 'Push Don’t Blush' && el.src === 'audio/push-dont-blush.mp3', `Push Don’t Blush: ${r.label} ${el.src}`);
+  el.emit('ended');
+  ok(r.index === -1 && r.status === 'aus' && r.ended && r.endedSong?.id === 'pushdontblush' && el.paused, `nach Push Don’t Blush nicht aus: ${r.index} ${r.endedSong?.id}`);
 }
 
 // im Stream: erst die Ansage, dann das Lied (Eigentümer, 07.12.2026). cue startet das Gerät in der Geste (Autoplay)
@@ -244,16 +254,35 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   ok(fertig === 1, `Lied beginnt nach der Ansage nicht: ${fertig}`);
   g.onRadio('jamfm', () => fertig++);
   ok(fertig === 2, 'JAM FM wartet auf eine Ansage');
+  // Push Don’t Blush: Ansage beim Einschalten (das Lied beginnt danach) und am Ende, Chat beim Ende
+  S.step(10);
+  const n2 = said.length;
+  g.onRadio('pushdontblush', () => fertig++);
+  S.step(0.3);
+  ok(fertig === 2, 'Push Don’t Blush beginnt vor der Ansage');
+  S.step(25);
+  ok(fertig === 3 && RADIO_ANSAGE.pushdontblush.includes(said[n2]), `Ansage Push Don’t Blush: ${said.slice(n2)} ${fertig}`);
+  S.step(10);
+  const n3 = S.log.chat.length;
+  g.onRadio('pushdontblushEnde');
+  S.step(5);
+  ok(RADIO_ANSAGE.pushdontblushEnde.includes(said[n2 + 1]), `Ansage am Ende von Push Don’t Blush: ${said.slice(n2)}`);
+  ok(S.log.chat.slice(n3).some((c) => RADIO_LINES.pushdontblushEnde.includes(c.text)), 'Chat zum Ende von Push Don’t Blush');
 }
 // die Ansagen: nur Adams echte Worte aus dem Stream (Transkript vom Eigentümer, 07.12.2026)
 ok(RADIO_ANSAGE.bananensaft.every((t) => t.includes('Origamihase') && t.includes('Krass, ist das selbst geschrieben? Weil das hat so viele Insider.')), 'Ansage beim Einschalten');
 ok(RADIO_ANSAGE.bananensaftEnde.every((t) => /Adam damals: (Das ist stabil\.|Ey, Wahnsinn!)$/.test(t)), 'Ansage am Ende');
+// Push Don’t Blush (Eigentümer, 12.12.2026): als unveröffentlicht angesagt, mit dem Thema aus dem Stream (lbItN-BYlKE:
+// 61 % der Frauen ohne Wiederbelebung, 95 % männliche Trainingspuppen), ohne Marke oder Sponsor
+ok(RADIO_ANSAGE.pushdontblush.every((t) => t.includes('Origamihase') && /nveröffentlicht/.test(t) && t.includes('95 Prozent aller Erste-Hilfe-Trainingspuppen haben einen männlichen Körper')), 'Ansage Push Don’t Blush');
+ok(RADIO_ANSAGE.pushdontblush.every((t) => t.includes('61 Prozent aller Frauen bekommen im Notfall in der Öffentlichkeit keine Herz-Lungen-Wiederbelebung')), 'Ansage Push Don’t Blush ohne die 61 % (Eigentümer: die Fakten auf jeden Fall nennen)');
+ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_LINES.pushdontblush, ...RADIO_LINES.pushdontblushEnde].some((t) => /axa|uefa/i.test(t)), 'Marke in Push Don’t Blush');
 
 // main.js: das Radio gehört dem Wagen, ist zuerst aus und wird nicht gespeichert
 {
   const m = mainSource();
   ok(/const radio = new Radio\(\)/.test(m) && !/settings\.radio(?!Volume)|save\.radio/.test(m), 'Radio wird gespeichert oder fehlt');
-  ok(/if \(r\.ended\)[\s\S]{0,300}game\.onRadio\('bananensaftEnde'\)/.test(m), 'Ende des Lieds nicht verdrahtet');
+  ok(/if \(r\.ended\)[\s\S]{0,400}game\.onRadio\(song\.id \+ 'Ende'\)/.test(m), 'Ende des Lieds nicht verdrahtet');
   ok(/input\.take\('radio'\)\) radioCycle\(\)/.test(m) && /a === 'radio'/.test(m) && /radio\.update\(dt/.test(m) && /st\.radio = radio\.label/.test(m), 'Radio nicht verdrahtet');
   ok(/st\.radio/.test(readFileSync(new URL('../src/cockpit/screen.js', import.meta.url), 'utf8')), 'Mittelbildschirm zeigt das Radio nicht');
 }

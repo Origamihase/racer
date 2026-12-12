@@ -104,20 +104,3 @@ export function windMaterials() {
   const depth = addWind(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'depth-wind');
   return { mat, depth };
 }
-
-/**
- * Material der Blattkarten (Prototyp der neuen Bäume, Paket B4, kit/baeume.js): wie das der Pflanzen, dazu der
- * Blattatlas mit Alphatest, beide Seiten. Die Normale bleibt auf der Rückseite, wie sie ist: Sie ist die der Krone
- * (Kugel um ihre Mitte), nicht die der Karte, und eine umgedrehte machte jede zweite Karte dunkel.
- */
-export function kartenMaterial(map) {
-  const m = addWind(W.lambert({ vertexColors: true, map, alphaTest: 0.5, side: THREE.DoubleSide }), 'curved-world-wind-karten');
-  const before = m.onBeforeCompile;
-  m.onBeforeCompile = (shader, renderer) => {
-    before.call(m, shader, renderer);
-    const chunk = THREE.ShaderChunk.normal_fragment_begin;
-    if (!chunk.includes('normal *= faceDirection;')) throw new Error('wind.js: three.js hat normal_fragment_begin geändert');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', chunk.replace('normal *= faceDirection;', ''));
-  };
-  return weich(m);
-}
