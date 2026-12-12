@@ -2,8 +2,8 @@
 // ohne Grafik:
 // node tools/autobau-test.mjs
 //   1. Bau je Typ (acht Pkw-Typen und die Zugmaschine des Sattelzugs): Dreiecke und Ecken im Budget, Ecken geteilt
-//      (Michaels Regel vom 12.12.: keine zwei Ecken am selben Ort mit gleicher Spalte, gleicher Lage und Normalen
-//      unter KANTE), keine doppelten Flächen, links und rechts gleich, Spalten nur aus der Palette der Fernform.
+//      (Michaels Regel vom 12.12.: keine zwei Ecken am selben Ort mit gleicher Spalte, gleicher Lage und gleicher
+//      Normale), keine doppelten Flächen, links und rechts gleich, Spalten nur aus der Palette der Fernform.
 //   2. Räder: stehen auf dem Boden (kein Schweben), ragen nicht über die Flanke hinaus, die Lauffläche bleibt unter
 //      der Kante ihres Radlaufs (kein Durchstoßen des Blechs nach oben).
 //   3. Zeichnen: ohne Schalter ist die neue Form unsichtbar und das Spiel zeichnet wie vorher; mit Schalter ein Netz
@@ -37,11 +37,12 @@ const { Vehicle, CAR_TYPES, AUTOS } = await import('../src/models/vehicles.js');
 
 // --- 1. Bau ---------------------------------------------------------------------------------------------------
 console.log('1. Bau');
-// Budget: die alte Nahform hatte je Pkw 7.756 bis 9.504 Dreiecke und 6.397 bis 6.980 Ecken in sechs Netzen; die neue
-// liegt bei etwa 1.500 bis 1.750 Dreiecken und 1.500 bis 1.650 Ecken in einem. Zugmaschine alt 1.968 Dreiecke in vier
-// Netzen, neu rund 1.400. Die Grenzen lassen gut 10 % Luft über dem Bau.
-const BUDGET = { dreiecke: 1950, ecken: 1800 };
-const BUDGET_LKW = { dreiecke: 1550, ecken: 1800 };
+// Budget: die alte Nahform hatte je Pkw 7.756 bis 9.504 Dreiecke und 6.397 bis 6.980 Ecken in sechs Netzen. Die neue
+// lag in Runde 1 bei 1.500 bis 1.750 Dreiecken und Ecken; Runde 2 (Michael, 12.12.: rundere Räder mit 18 statt 12
+// Segmenten, harte Kanten an Schweller, Flanke und Schulter) hebt sie auf 1.700 bis 1.950. Zugmaschine alt 1.968
+// Dreiecke in vier Netzen, neu rund 1.900 (zehn Räder). Die Grenzen lassen gut 10 % Luft über dem Bau.
+const BUDGET = { dreiecke: 2150, ecken: 2150 };
+const BUDGET_LKW = { dreiecke: 2100, ecken: 2350 };
 // Im Spiel entstehen die Netze in ohneWurf (src/util.js, models/vehicles.js prewarmVehicles): Die Zufallsfolge des
 // Spiels bleibt im Takt, ohne Schalter läuft alles wie vorher.
 const w0 = wuerfe;
@@ -54,7 +55,9 @@ ohneWurf(() => {
 });
 ok(wuerfe === w0, `der Bau in ohneWurf zieht keine Zahl aus der Folge des Spiels (${wuerfe - w0})`);
 const spalten = new Set(Object.values(TEIL));
-const COS_KANTE = Math.cos((40 * Math.PI) / 180);
+// Doppelt ist eine Ecke, die eine andere am selben Ort mit gleicher Spalte, Lage und (fast) gleicher Normale schon
+// gibt: Die hätte geteilt sein können. Getrennte Normalen sind gewollt (Knick über KANTE oder Grenze einer Glättgruppe).
+const GLEICH = Math.cos((1 * Math.PI) / 180);
 for (const [k, g] of netze) {
   const z = netzZahlen(g);
   const B = k === 'lkw' ? BUDGET_LKW : BUDGET;
@@ -72,7 +75,7 @@ for (const [k, g] of netze) {
     const s = `${Math.round(P.getX(i) * 1e4)},${Math.round(P.getY(i) * 1e4)},${Math.round(P.getZ(i) * 1e4)},${spalte(i)},${LA.getX(i)}`;
     const n = new THREE.Vector3().fromBufferAttribute(N, i);
     const da = orte.get(s) ?? [];
-    if (da.some((m) => m.dot(n) > COS_KANTE)) doppelt++;
+    if (da.some((m) => m.dot(n) > GLEICH)) doppelt++;
     da.push(n);
     orte.set(s, da);
   }
