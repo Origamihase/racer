@@ -719,8 +719,9 @@ export function planTown(place, opts = {}) {
   const lamp = prof.lamp ?? (size === 'dorf' || size === 'klein' || look.old ? 'lampOld' : 'lampModern');
   const cars = prof.cars ?? look.cars;
   const tram = prof.tram ?? size === 'gross';
-  // Surfbrett auf dem Dach nur in Seebädern (Bäderarchitektur im Steckbrief); die Wahl des Wagens bleibt dieselbe
-  const seebad = prof.looks.some(([l]) => l === 'baeder');
+  // Surfbrett auf dem Dach nur in Orten an der Meeresküste (Steckbrief x 'kueste', unabhängig von der Bauweise: der
+  // Eigentümer 12.12., „auch an Orten wie Miami“); die Wahl des Wagens bleibt dieselbe
+  const seebad = prof.kueste;
   const fx = centre ? sx(1, md) : main.f.x;
   add(lamp, fx + mr + 1.4, top, -(uc - mr * 0.7), 0);
   add(lamp, fx - mr * 0.5, top, -(uc + mr + 1.6), 0);
