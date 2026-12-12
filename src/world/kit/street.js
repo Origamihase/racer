@@ -1454,8 +1454,8 @@ const CAR_TINTS = [0xe5483a, 0x3f8fd0, 0xf2b632, 0x4fae6a, 0xf4a6c0, 0xfdfbf5, 0
 prop('carSmall', 'car', (b) => parkAuto(b, 'klein', 3.2, 1.62), { tints: CAR_TINTS });
 prop('carCompact', 'car', (b) => parkAuto(b, 'kompakt', 3.9, 1.72), { tints: CAR_TINTS });
 prop('carVan', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85), { tints: CAR_TINTS });
-// Der Wagen mit Surfbrett parkt nur in Seebädern (Ortsbild 'baeder', world/town/layout.js): der Eigentümer 12.12., ein
-// Surfbrett passt an die Küste, nicht nach Hanau. Dunkler Dachträger auf Füßen, Brett schmal und spitz.
+// Der Wagen mit Surfbrett parkt nur in Küstenorten (Steckbrief x 'kueste', kit/layout.js): der Eigentümer 12.12., ein
+// Surfbrett passt an die Küste (auch Miami), nicht nach Hanau. Dunkler Dachträger auf Füßen, Brett schmal und spitz.
 prop('carVanSurf', 'car', (b) => parkAuto(b, 'suv', 4.5, 1.85, (bb, len, w, top) => {
   const dach = top + 0.02;
   for (const z of [-0.8, 0.5]) {

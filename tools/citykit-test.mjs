@@ -6,7 +6,8 @@
 // Lageplan fürs Navi (layout.js townLayout) gegen den Plan und, für einige Orte, gegen die gebauten Meshes; dazu die
 // Rastanlage (Schleife, Heldenbucht, Säule, Kamera, Tür) gegen ihre gebauten Meshes, jeder Baustein gegen seine
 // Angaben (Ursprung, Breite, Tiefe, Höhe) und das Gelände der Wahrzeichen auf offene Ränder. Das Auto mit Surfbrett
-// (carVanSurf) parkt nur in Seebädern (Bäderarchitektur im Steckbrief; Michael 12.12.: nicht in Hanau oder Petersberg).
+// (carVanSurf) parkt nur in Küstenorten (Steckbrief x 'kueste'; Michael 12.12.: nicht in Hanau oder Petersberg, aber
+// an jeder Küste, auch in Miami).
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
@@ -116,7 +117,7 @@ for (const [key, name, lat, lon, cc, n, pop] of PLACES) {
       const where = `${key} ${size} Keim ${k}`;
       stats.plans++;
       const surf = plan.items.filter((it) => it.name === 'carVanSurf').length;
-      if (L.profileOf(place).looks.some(([l]) => l === 'baeder')) {
+      if (L.profileOf(place).kueste) {
         stats.surf.seebad += surf;
         if (surf) stats.surf.orte.add(name);
       } else stats.surf.falsch += surf;
@@ -1103,9 +1104,10 @@ for (const e of terrainEdges) {
 }
 
 const avg = stats.sight.sum / Math.max(1, stats.sight.n);
-ok(stats.surf.falsch === 0, `Surfbrett außerhalb der Seebäder: ${stats.surf.falsch} Autos`);
-ok(stats.surf.seebad > 0, 'kein Surfbrett in den Seebädern');
-console.log(`Surfbrett: ${stats.surf.seebad} Autos in ${stats.surf.orte.size} Seebädern (${[...stats.surf.orte].join(', ')}), sonst keins`);
+ok(stats.surf.falsch === 0, `Surfbrett außerhalb der Küstenorte: ${stats.surf.falsch} Autos`);
+ok(stats.surf.seebad > 0, 'kein Surfbrett in den Küstenorten');
+ok(stats.surf.orte.has('Miami'), 'kein Surfbrett in Miami');
+console.log(`Surfbrett: ${stats.surf.seebad} Autos in ${stats.surf.orte.size} Küstenorten (${[...stats.surf.orte].join(', ')}), sonst keins`);
 console.log(`Orte: ${PLACES.length} · Pläne: ${stats.plans} (je Ort 4 Größen × ${SEEDS} Keime, mit und ohne Ziel) · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 console.log(`Brunnen gesamt: ${stats.fountains} · je Größe: ${SIZES.map((s) => `${s} ${(stats.perSize[s] / (PLACES.length * SEEDS)).toFixed(2)}`).join(', ')} je Ort`);
 console.log('Arten:', Object.entries(stats.kinds).map(([k, v]) => `${k} ${v}`).join(', '));
