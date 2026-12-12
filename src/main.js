@@ -21,6 +21,7 @@ import { Gegenverkehr } from './world/xxl/gegenverkehr.js';
 import { camerasAlong } from './world/xxl/blitzer.js';
 import { Sky } from './world/sky.js';
 import { Scenery } from './world/scenery.js';
+import { KARTEN } from './world/rowcull.js';
 import { CurveSigns, gridBusy, profileLayout } from './world/kit/curvesigns.js';
 import { naviLayout } from './world/xxl/towns.js';
 import { PopStand, POP_STAND } from './world/xxl/popstand.js';
@@ -274,6 +275,9 @@ facecam.setSideView(sideRT.texture);
 const auto = new AutoViews(quality.pr);
 // (in „Auto“ schaltet adaptResolution es auf langsamen Geräten ab, bevor das Bild unschärfer wird)
 const sideOn = () => settings.quality !== 'niedrig' && !(quality.auto && auto.level >= 2);
+// Blattkarten der neuen Bäume (Prototyp Paket B4 hinter ?debug, world/rowcull.js KARTEN): nur bei „hoch“, in „Auto“
+// bis zur ersten Sparstufe (Entscheidung E4.1)
+const kartenOn = () => settings.quality === 'hoch' || (quality.auto && auto.level < 2);
 // Popcorn-Stand der Ladeszene (world/xxl/popstand.js): Nach der Szene geht er nur, wo ihn keine der Kameras sieht, die
 // gerade Welt zeigen – die Hauptkamera, mit Cockpit der Rückspiegel (auch in der Heckscheibe der Facecam), ihr
 // Seitenfenster und in R die Rückfahrkamera
@@ -1389,6 +1393,7 @@ function step(dt, { render = true } = {}) {
   document.body.classList.toggle('drone', view === 'drone');
   // Facecam-Rahmen vor dem Rendern setzen, damit Bild und Rahmen im selben Bild an derselben Stelle sind
   setFacecamBox(ui.placeFacecam(paused ? 0 : dt, state === 'drive' && cockpitOn));
+  KARTEN.an = kartenOn();
   if (render) renderFrame((shownInside = cockpitOn));
   // in der Pause bleiben Banner, Geld-Anzeigen und Funkloch stehen
   ui.update(paused ? 0 : dt, state === 'drive' || state === 'charge' ? game : null, cockpit.screen.live || cockpit.screen.hudOut ? cockpit.screen.kmh : null);

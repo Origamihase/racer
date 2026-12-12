@@ -1420,6 +1420,12 @@ const bushFar = () => [
 ];
 
 /**
+ * Fernformen der Pflanzen, wie sie sind: Der Prototyp der neuen Bäume (Paket B4, kit/baeume.js) übernimmt sie hinter
+ * seiner neuen Nah- und Mittelform.
+ */
+export const fernform = { decid: () => decidFar()[1], conifer: () => coniferFar()[1], bush: () => bushFar()[1] };
+
+/**
  * Nahform (gebaut wie bisher) mit Mittel- und Fernform dahinter. Was dazukommt, zieht keine Zahlen aus der
  * Zufallsfolge des Spiels (ohneWurf): Der Verkehr einer Fahrt mit festem Keim bleibt derselbe wie ohne die Formen.
  */

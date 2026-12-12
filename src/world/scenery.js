@@ -22,6 +22,7 @@ import { fieldTexture, FIELD_V } from './xxl/fieldtex.js';
 import { CROPS } from './xxl/fieldplan.js';
 import { LAYER } from './xxl/ground.js';
 import { ROW, RowCull, cullByRows } from './rowcull.js';
+import { baumNetz } from './baumwechsel.js';
 import { schriftTextur } from '../schrift.js';
 
 export const SEG = 100;
@@ -327,6 +328,7 @@ export class Scenery {
       const m = name === 'house' ? W.lambert({ vertexColors: true }) : name === 'roof' ? mat : plant.mat;
       const mesh = cullByRows(new THREE.InstancedMesh(geo, m, cap * NSLOTS), this.cull);
       if (m === plant.mat) mesh.customDepthMaterial = plant.depth;
+      baumNetz(mesh, name);
       mesh.frustumCulled = false;
       mesh.castShadow = true;
       mesh.layers.enable(FAR_LAYER);

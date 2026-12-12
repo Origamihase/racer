@@ -1,6 +1,6 @@
 // Prozedurale Texturen (Canvas) – keine externen Bilddateien nötig.
 import * as THREE from 'three';
-import { mulberry32 } from './util.js';
+import { mulberry32, ohneWurf } from './util.js';
 import { schriftTextur } from './schrift.js';
 import { PAL } from './world/kit/palette.js';
 
@@ -652,4 +652,276 @@ export function truckRearTexture(text = 'Abstand halten!') {
     ctx.fillRect(x, H - 26, 32, 18);
   }
   return schriftTextur(tex(c));
+}
+
+// Blattatlas der neuen Bäume (Stylized 3D, Paket B4, Prototyp hinter ?debug: world/kit/baeume.js ATLAS): 512 × 512,
+// vier Zellen zu 256 – runde Blätter (Laubbaum), lange Blätter (Busch), Nadelzweig (Fichte), Blätter mit Blüten
+// (Busch). Gemalt als Daten statt auf einer Leinwand, so gibt es ihn auch in Prüfständen ohne Seite. Die Blätter sind
+// hell und grau (die Farbe kommt aus den Ecken der Karte), nur die Blütenzelle trägt ihre eigenen Farben. Gezeichnet
+// mit Alphatest (Kante bei 0,5): Die Farbe läuft unter dem Durchsichtigen weiter (sonst säumt ein dunkler Rand die
+// Blätter), und jede Mipmap-Stufe hält den Anteil deckender Punkte ihrer Zelle wie die volle Größe – sonst würden die
+// Blätter mit der Entfernung immer dünner, bis von der Karte nichts mehr übrig ist.
+let blattTex = null;
+export function blattAtlas() {
+  if (blattTex) return blattTex;
+  const S = 512;
+  const C = 256;
+  const rgba = new Float32Array(S * S * 4);
+  const hex = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
+  // Formen einer Zelle: { kind: 'blatt', x, y, a (Länge), b (Breite), w (Winkel), col: [r, g, b] (sRGB 0…1) } oder
+  // { kind: 'strich', x0, y0, x1, y1, r, col }; später gemalte liegen oben
+  const zellen = [[], [], [], []];
+  const rnd = mulberry32(431);
+  const grau = (lo, hi) => {
+    const g = lo + rnd() * (hi - lo);
+    return [g, g, g];
+  };
+  // runde Blätter: ein Büschel um die Mitte, Zweige darunter
+  {
+    const Z = zellen[0];
+    for (let i = 0; i < 5; i++) {
+      const w = -Math.PI / 2 + (i - 2) * 0.55;
+      Z.push({ kind: 'strich', x0: 128, y0: 200, x1: 128 + Math.cos(w) * 70, y1: 200 + Math.sin(w) * 70, r: 2.2, col: [0.42, 0.4, 0.36] });
+    }
+    for (let i = 0; i < 17; i++) {
+      const w = i * 2.39996;
+      const d = 22 + Math.sqrt(i / 17) * 70;
+      const x = 128 + Math.cos(w) * d;
+      const y = 122 + Math.sin(w) * d * 0.9;
+      Z.push({ kind: 'blatt', x, y, a: 30 + rnd() * 6, b: 19 + rnd() * 4, w: w + (rnd() - 0.5) * 0.6, col: grau(0.74, 1) });
+    }
+  }
+  // lange Blätter: ein Fächer von unten
+  {
+    const Z = zellen[1];
+    for (let i = 0; i < 15; i++) {
+      const w = -Math.PI / 2 + ((i / 14) * 2 - 1) * 1.25 + (rnd() - 0.5) * 0.15;
+      const d = 52 + rnd() * 26;
+      Z.push({ kind: 'blatt', x: 128 + Math.cos(w) * d, y: 214 + Math.sin(w) * d, a: 48 + rnd() * 10, b: 11 + rnd() * 3, w, col: grau(0.74, 1) });
+    }
+  }
+  // Nadelzweig: hängt von oben nach unten, Nadeln schräg nach unten, zwei Seitenzweige
+  {
+    const Z = zellen[2];
+    const ast = (x0, y0, x1, y1, n, len) => {
+      Z.push({ kind: 'strich', x0, y0, x1, y1, r: 2.6, col: [0.44, 0.38, 0.32] });
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n;
+        const x = x0 + (x1 - x0) * t;
+        const y = y0 + (y1 - y0) * t;
+        const w = Math.atan2(y1 - y0, x1 - x0);
+        for (const s of [-1, 1]) {
+          const a = w + s * 0.9 + (rnd() - 0.5) * 0.3;
+          const l = len * (0.8 + rnd() * 0.4) * (1 - t * 0.35);
+          Z.push({ kind: 'strich', x0: x, y0: y, x1: x + Math.cos(a) * l, y1: y + Math.sin(a) * l, r: 2.4, col: grau(0.68, 1) });
+        }
+      }
+    };
+    ast(128, 22, 134, 236, 22, 34);
+    ast(130, 80, 70, 170, 10, 24);
+    ast(132, 110, 196, 196, 10, 24);
+  }
+  // Blätter mit Blüten (Busch): grüne Blätter, darauf fünf Blüten aus fünf Blättern mit Herz
+  {
+    const Z = zellen[3];
+    const gruen = [hex(PAL.crown[1]), hex(PAL.crown[3]), hex(PAL.crown[0])];
+    for (let i = 0; i < 14; i++) {
+      const w = i * 2.39996;
+      const d = 20 + Math.sqrt(i / 14) * 72;
+      Z.push({ kind: 'blatt', x: 128 + Math.cos(w) * d, y: 128 + Math.sin(w) * d * 0.9, a: 30, b: 17, w, col: gruen[i % 3].map((c) => c * (0.85 + rnd() * 0.2)) });
+    }
+    const BL = [[0xf7a8c4, 0xfff1c9], [0xfdfbf5, 0xffd23f], [0xffe06a, 0xf3a33b], [0xf7a8c4, 0xfff1c9], [0xfdfbf5, 0xffd23f]];
+    BL.forEach(([petal, heart], i) => {
+      const w = i * 1.2566 + 0.4;
+      const x = 128 + Math.cos(w) * (i ? 58 : 0);
+      const y = 124 + Math.sin(w) * (i ? 52 : 0);
+      for (let k = 0; k < 5; k++) {
+        const a = k * 1.2566 + i;
+        Z.push({ kind: 'blatt', x: x + Math.cos(a) * 9, y: y + Math.sin(a) * 9, a: 11, b: 8, w: a, col: hex(petal) });
+      }
+      Z.push({ kind: 'blatt', x, y, a: 6, b: 6, w: 0, col: hex(heart) });
+    });
+  }
+  // malen: je Punkt 3 × 3 Proben, die oberste Form gibt die Farbe
+  const probe = (Z, x, y) => {
+    for (let k = Z.length - 1; k >= 0; k--) {
+      const f = Z[k];
+      if (x < f.box[0] || y < f.box[1] || x > f.box[2] || y > f.box[3]) continue;
+      if (f.kind === 'blatt') {
+        const dx = x - f.x;
+        const dy = y - f.y;
+        const c = Math.cos(f.w);
+        const s = Math.sin(f.w);
+        const u = (dx * c + dy * s) / f.a;
+        const v = (-dx * s + dy * c) / f.b;
+        // Blatt: Ellipse, zur Spitze (u > 0) schmaler
+        const vv = v / (u > 0 ? 1 - 0.45 * u * u : 1);
+        const q = u * u + vv * vv;
+        if (q > 1) continue;
+        // heller zur Spitze, Mittelrippe und Rand etwas dunkler
+        let k2 = 0.84 + 0.16 * (u * 0.5 + 0.5);
+        if (Math.abs(v * f.b) < 1.1 && f.a > 12) k2 *= 0.86;
+        if (q > 0.8) k2 *= 0.9;
+        return [f.col[0] * k2, f.col[1] * k2, f.col[2] * k2];
+      }
+      const ux = f.x1 - f.x0;
+      const uy = f.y1 - f.y0;
+      const l = ux * ux + uy * uy;
+      const t = Math.min(1, Math.max(0, ((x - f.x0) * ux + (y - f.y0) * uy) / l));
+      const ex = f.x0 + ux * t - x;
+      const ey = f.y0 + uy * t - y;
+      if (ex * ex + ey * ey <= f.r * f.r) return f.col;
+    }
+    return null;
+  };
+  // (Umgebungsbox je Form: Die meisten Proben treffen so nur zwei, drei Formen)
+  for (const Z of zellen) {
+    for (const f of Z) {
+      const r = f.kind === 'blatt' ? Math.max(f.a, f.b) : f.r;
+      f.box = f.kind === 'blatt' ? [f.x - r, f.y - r, f.x + r, f.y + r] : [Math.min(f.x0, f.x1) - r, Math.min(f.y0, f.y1) - r, Math.max(f.x0, f.x1) + r, Math.max(f.y0, f.y1) + r];
+    }
+  }
+  for (let z = 0; z < 4; z++) {
+    const ox = (z % 2) * C;
+    const oy = Math.floor(z / 2) * C;
+    const Z = zellen[z];
+    for (let y = 0; y < C; y++) {
+      for (let x = 0; x < C; x++) {
+        let n = 0;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        for (let sy = 0; sy < 3; sy++) {
+          for (let sx = 0; sx < 3; sx++) {
+            const c = probe(Z, x + (sx + 0.5) / 3, y + (sy + 0.5) / 3);
+            if (!c) continue;
+            n++;
+            r += c[0];
+            g += c[1];
+            b += c[2];
+          }
+        }
+        const i = ((oy + y) * S + ox + x) * 4;
+        if (n) {
+          rgba[i] = r / n;
+          rgba[i + 1] = g / n;
+          rgba[i + 2] = b / n;
+        }
+        rgba[i + 3] = n / 9;
+      }
+    }
+  }
+  // Farbe unter dem Durchsichtigen weiterführen (je Zelle, damit nichts über die Grenze läuft)
+  const voll = new Uint8Array(S * S);
+  for (let i = 0; i < S * S; i++) voll[i] = rgba[i * 4 + 3] > 0 ? 1 : 0;
+  for (let pass = 0; pass < 24; pass++) {
+    const neu = [];
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        if (voll[i]) continue;
+        let n = 0;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const X = x + dx;
+          const Y = y + dy;
+          if (X < 0 || Y < 0 || X >= S || Y >= S || (X >> 8) !== (x >> 8) || (Y >> 8) !== (y >> 8) || !voll[Y * S + X]) continue;
+          const j = (Y * S + X) * 4;
+          n++;
+          r += rgba[j];
+          g += rgba[j + 1];
+          b += rgba[j + 2];
+        }
+        if (n) neu.push(i, r / n, g / n, b / n);
+      }
+    }
+    if (!neu.length) break;
+    for (let k = 0; k < neu.length; k += 4) {
+      const i = neu[k];
+      rgba[i * 4] = neu[k + 1];
+      rgba[i * 4 + 1] = neu[k + 2];
+      rgba[i * 4 + 2] = neu[k + 3];
+      voll[i] = 1;
+    }
+  }
+  // was danach noch leer ist (weit weg von jedem Blatt): die mittlere Farbe der Zelle
+  for (let z = 0; z < 4; z++) {
+    const ox = (z % 2) * C;
+    const oy = Math.floor(z / 2) * C;
+    const m = [0, 0, 0];
+    let n = 0;
+    for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) {
+      const i = ((oy + y) * S + ox + x) * 4;
+      if (rgba[i + 3] <= 0) continue;
+      for (let c = 0; c < 3; c++) m[c] += rgba[i + c];
+      n++;
+    }
+    for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) {
+      const i = (oy + y) * S + ox + x;
+      if (voll[i]) continue;
+      for (let c = 0; c < 3; c++) rgba[i * 4 + c] = m[c] / n;
+    }
+  }
+  // Mipmaps: je Stufe 2 × 2 gemittelt, dann das Alpha je Zelle so gestreckt, dass gleich viele Punkte über der Kante
+  // liegen wie in voller Größe
+  const anteil = (A, w, z, s) => {
+    const half = w / 2;
+    const ox = (z % 2) * half;
+    const oy = Math.floor(z / 2) * half;
+    let n = 0;
+    for (let y = 0; y < half; y++) for (let x = 0; x < half; x++) if (A[((oy + y) * w + ox + x) * 4 + 3] * s > 0.5) n++;
+    return n / (half * half);
+  };
+  const ziel = [0, 1, 2, 3].map((z) => anteil(rgba, S, z, 1));
+  const toBytes = (A) => {
+    const out = new Uint8Array(A.length);
+    for (let i = 0; i < A.length; i++) out[i] = Math.round(Math.min(1, Math.max(0, A[i])) * 255);
+    return out;
+  };
+  const mipmaps = [{ data: toBytes(rgba), width: S, height: S }];
+  let prev = rgba;
+  for (let w = S / 2; w >= 1; w /= 2) {
+    const A = new Float32Array(w * w * 4);
+    for (let y = 0; y < w; y++) {
+      for (let x = 0; x < w; x++) {
+        for (let c = 0; c < 4; c++) {
+          const p = (X, Y) => prev[((2 * y + Y) * w * 2 + 2 * x + X) * 4 + c];
+          A[(y * w + x) * 4 + c] = (p(0, 0) + p(1, 0) + p(0, 1) + p(1, 1)) / 4;
+        }
+      }
+    }
+    if (w >= 2) {
+      for (let z = 0; z < 4; z++) {
+        let lo = 0.5;
+        let hi = 8;
+        for (let it = 0; it < 18; it++) {
+          const mid = (lo + hi) / 2;
+          if (anteil(A, w, z, mid) < ziel[z]) lo = mid;
+          else hi = mid;
+        }
+        const half = w / 2;
+        const ox = (z % 2) * half;
+        const oy = Math.floor(z / 2) * half;
+        for (let y = 0; y < half; y++) for (let x = 0; x < half; x++) {
+          const i = ((oy + y) * w + ox + x) * 4 + 3;
+          A[i] = Math.min(1, A[i] * hi);
+        }
+      }
+    }
+    mipmaps.push({ data: toBytes(A), width: w, height: w });
+    prev = A;
+  }
+  // (ohneWurf: Die Kennung der Textur zieht nicht aus der Zufallsfolge des Spiels)
+  const t = ohneWurf(() => new THREE.DataTexture(mipmaps[0].data, S, S));
+  t.mipmaps = mipmaps;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = false;
+  t.anisotropy = maxAniso;
+  t.needsUpdate = true;
+  blattTex = t;
+  return blattTex;
 }

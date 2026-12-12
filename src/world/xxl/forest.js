@@ -17,6 +17,7 @@ import { formen } from '../kit/shapes.js';
 import { GeoBuf, boxInto } from './roadkit.js';
 import { mulberry32 } from '../../util.js';
 import { ROW, RowCull, cullByRows } from '../rowcull.js';
+import { baumNetz } from '../baumwechsel.js';
 
 export const TYPES = ['conifer', 'decid', 'bush', 'fern', 'house', 'roof', 'deer', 'hide', 'bench', 'win0', 'win1', 'win2', 'win3', 'gable'];
 const T = Object.fromEntries(TYPES.map((t, i) => [t, i]));
@@ -397,6 +398,7 @@ export class PropSet {
         if (S.shadow[t]) m.layers.enable(FAR_LAYER);
         m.receiveShadow = true;
         m.name = 'XXL-' + TYPES[t];
+        baumNetz(m, TYPES[t]);
         m.setColorAt(0, _c.setRGB(1, 1, 1));
         this.group.add(m);
       }

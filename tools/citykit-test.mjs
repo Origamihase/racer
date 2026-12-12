@@ -562,17 +562,13 @@ for (const p of places) {
     });
     ok(bad === 0, `Bodenflecken: ${bad} Ecken nicht 2 cm über dem Fuß ihres Bausteins oder nicht mit ihm gedreht und skaliert wie in composeGeo`);
   }
-  // bei Regen kräftiger (setWater, wie der Bodenschatten der Autos), und der Prüfschalter blendet sie aus
-  const { FLECK, setFlecken } = await import('../src/world/kit/citycore.js');
+  // bei Regen kräftiger (setWater, wie der Bodenschatten der Autos)
+  const { FLECK } = await import('../src/world/kit/citycore.js');
   const mat = city.core.fleck;
   city.core.setWater(0, 1);
   const regen = mat.opacity;
   city.core.setWater(0, 0);
   ok(near(regen, FLECK.regen, 1e-9) && near(mat.opacity, FLECK.klar, 1e-9) && FLECK.regen > FLECK.klar, `Bodenflecken: Deckung ${mat.opacity} trocken, ${regen} im Regen (gewollt ${FLECK.klar} und ${FLECK.regen})`);
-  setFlecken(false);
-  const aus = mat.visible;
-  setFlecken(true);
-  ok(!aus && mat.visible, 'Bodenflecken: Prüfschalter blendet sie nicht aus und wieder ein');
   city.release(ohne);
   city.release(mit);
   console.log(`Bodenflecken: ${mitFleck.length} Flecken in einem Netz, der Bau zieht ${nMit} Zahlen aus Math.random (ohne Flecken ${nOhne})`);

@@ -1975,25 +1975,14 @@ export function composeGeo(items) {
 // Ortsstück ein Zeichenaufruf. Bei Regen kräftiger (setWater). Material, Netze und Geometrien der Flecken entstehen in
 // ohneWurf (util.js): Sie kommen zum Bisherigen dazu, eine Fahrt mit festem Keim verläuft wie ohne sie.
 export const FLECK = { y: 0.02, klar: 0.38, regen: 0.6 };
-const fleckMats = new Set();
-let fleckeAn = true;
 const fleckDeckung = (rain) => FLECK.klar + (FLECK.regen - FLECK.klar) * Math.min(1, Math.max(0, rain));
 function fleckMaterial(F, rain) {
   // die Textur gab es schon (Bodenschatten der Autos): außerhalb von ohneWurf holen (im Spiel steht sie längst, der
   // Tesla hat sie angelegt). In ohneWurf angelegt, fehlten der Zufallsfolge des Spiels die vier Zahlen ihrer Kennung.
   const map = contactShadowTexture();
   const m = ohneWurf(() => F.basic({ color: 0x000000, map, transparent: true, opacity: fleckDeckung(rain), depthWrite: false }));
-  m.visible = fleckeAn;
-  fleckMats.add(m);
   return m;
 }
-/** Prüfschalter (?debug: __MA.schattierung mit curve.js setWeich, __MA.bodenflecken allein): Bodenflecken zeigen oder nicht. */
-export function setFlecken(an) {
-  fleckeAn = !!an;
-  for (const m of fleckMats) m.visible = fleckeAn;
-}
-export const fleckenAn = () => fleckeAn;
-
 /** n Normalen nach oben (Bodenflecken). */
 export function fleckNormalen(n) {
   const a = new Float32Array(n * 3);

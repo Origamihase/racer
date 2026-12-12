@@ -516,57 +516,12 @@ if ( vCw.y < 1.0 ) {
 	diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCw.z;
 }
 `;
-// Prüfschalter (?debug: __MA.weichAlt, nur bis zum Ausroll-PR von Paket B4): die Rechnung wie gemergt mit Paket B3
-// (jeder Bildpunkt rechnet alles), für die Laptop-Messung alt gegen neu
-const ALT = {
-  vert: `#define CW_WEICH
-attribute float cwForm;
-varying float vCwWeich;
-varying vec2 vCwFuss;
-float cwWeich;
-`,
-  frag: `#define CW_WEICH
-uniform vec4 uWeich;
-uniform vec3 uWeichFarbe;
-varying float vCwWeich;
-varying vec2 vCwFuss;
-`,
-  begin: `
-float cwN = floor( ( cwForm + 500.0 ) / 1000.0 );
-vCwWeich = cwN * 0.01;
-cwWeich = vCwWeich;
-vCwFuss = vec2( cwForm - 1000.0 * cwN, 1.0 - max( objectNormal.y, 0.0 ) );
-`,
-  direct: /* glsl */ `
-void RE_Direct_Weich( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight ) {
-	float cwD = dot( geometryNormal, directLight.direction );
-	float cwW = uWeich.x * vCwWeich;
-	float dotNL = saturate( ( cwD + cwW ) / ( 1.0 + cwW ) );
-	vec3 irradiance = dotNL * directLight.color;
-	float cwV = 1.0 - saturate( dot( geometryNormal, geometryViewDir ) );
-	cwV *= cwV;
-	irradiance += ( uWeich.y * vCwWeich * cwV * cwV * saturate( cwD * 2.0 + 0.3 ) ) * directLight.color * uWeichFarbe;
-	reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
-}
-#undef RE_Direct
-#define RE_Direct RE_Direct_Weich
-`,
-  fuss: /* glsl */ `
-{
-	float cwF = 1.0 - smoothstep( 0.0, 1.0, vCwFuss.x );
-	diffuseColor.rgb *= 1.0 - uWeich.z * cwF * cwF * vCwFuss.y;
-}
-`,
-};
 if (!THREE.ShaderLib.lambert.vertexShader.includes(W_BEGIN) || !THREE.ShaderLib.lambert.fragmentShader.includes(W_PARS)
   || !THREE.ShaderLib.lambert.fragmentShader.includes(W_COLOR) || !THREE.ShaderLib.lambert.vertexShader.includes('#include <beginnormal_vertex>')) {
   throw new Error('curve.js: three.js hat den Lambert-Shader geändert (weich)');
 }
 if (!THREE.ShaderChunk.lights_lambert_pars_fragment.includes('#define RE_Direct\t\t\t\tRE_Direct_Lambert')) throw new Error('curve.js: three.js hat RE_Direct_Lambert geändert');
 
-const weichMats = new Set();
-let weichAn = true;
-let weichAlt = false;
 /**
  * Macht ein Lambert-Material der Welt „weich“ (siehe WEICH): es liest cwForm. aussen: das Material wirft Schatten mit
  * der Vorderseite (shadowSide FrontSide, Stadtbaukasten) – dort fragen organische Formen die Schattenkarte auf ihrer
@@ -577,35 +532,14 @@ export function weich(material, { aussen = false } = {}) {
   const key = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
-    if (!weichAn) return;
     Object.assign(shader.uniforms, weichUniforms);
-    const [v, f, b, d, fu] = weichAlt ? [ALT.vert, ALT.frag, ALT.begin, ALT.direct, ALT.fuss] : [WEICH_VERT, WEICH_FRAG, WEICH_BEGIN, WEICH_DIRECT, WEICH_FUSS];
-    shader.vertexShader = v + (aussen ? '#define CW_WEICH_AUSSEN\n' : '') + shader.vertexShader.replace(W_BEGIN, W_BEGIN + b);
-    shader.fragmentShader = f + shader.fragmentShader.replace(W_PARS, W_PARS + d).replace(W_COLOR, W_COLOR + fu);
+    shader.vertexShader = WEICH_VERT + (aussen ? '#define CW_WEICH_AUSSEN\n' : '') + shader.vertexShader.replace(W_BEGIN, W_BEGIN + WEICH_BEGIN);
+    shader.fragmentShader = WEICH_FRAG + shader.fragmentShader.replace(W_PARS, W_PARS + WEICH_DIRECT).replace(W_COLOR, W_COLOR + WEICH_FUSS);
   };
   // aussen im Schlüssel: zwei weiche Materialien gleicher Herkunft, eins davon aussen, teilen sonst ein Programm
-  material.customProgramCacheKey = () => key.call(material) + (weichAn ? (aussen ? '|weich-aussen' : '|weich') + (weichAlt ? '-alt' : '') : '');
-  weichMats.add(material);
+  material.customProgramCacheKey = () => key.call(material) + (aussen ? '|weich-aussen' : '|weich');
   return material;
 }
-
-/**
- * Prüfschalter (?debug: __MA.schattierung, nur bis zum Ausroll-PR des nächsten Pakets): aus übersetzt die weichen
- * Materialien wie vor Paket B3 (ohne CW_WEICH; cwForm bleibt in den Geometrien, wird aber nicht gelesen).
- */
-export function setWeich(an) {
-  if (weichAn === !!an) return;
-  weichAn = !!an;
-  for (const m of weichMats) m.needsUpdate = true;
-}
-export const weichIstAn = () => weichAn;
-/** Prüfschalter (?debug: __MA.weichAlt, fällt mit dem Ausroll-PR von Paket B4): true rechnet wie gemergt mit B3. */
-export function setWeichAlt(an) {
-  if (weichAlt === !!an) return;
-  weichAlt = !!an;
-  for (const m of weichMats) m.needsUpdate = true;
-}
-export const weichIstAlt = () => weichAlt;
 
 // --- dasselbe auf der CPU (gleiche Formeln wie im Shader, z. B. für Kamera, Schilder, Raycasts) ----------------
 /** Bahn an der Stelle d (Meter voraus): x, z der Linie x = 0, Kurs th, Höhe y, Krümmung k, dk, Bezugslinie xr, Steigung g. */

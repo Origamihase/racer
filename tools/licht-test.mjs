@@ -4,7 +4,7 @@
 // und bläulich. Und im Regen ist alles, wie es war: Ab Bewölkung FAIR_END gilt Wert für Wert das frühere Licht.
 import { LIGHT, FAIR_END, worldLight, linear } from '../src/world/light.js';
 import * as THREE from 'three';
-import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, formWert, weichheit, weich, weichUniforms, setWeich, weichIstAn, setWeichAlt, weichIstAlt } from '../src/curve.js';
+import { CLOUD, SHADOW_FADE, cloudField, cloudSunAt, setCloudShadows, sunUniforms, W, WEICH, formWert, weichheit, weich, weichUniforms } from '../src/curve.js';
 import { FarShadow, FAR, FAR_LAYER } from '../src/world/farshadow.js';
 import { readFileSync } from 'node:fs';
 import { WIND, windGeo, windSway, setWind, windUniforms, windMaterials, WIND_GLSL } from '../src/world/wind.js';
@@ -425,18 +425,9 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     && b.vertexShader.replace(/#define CW_WEICH[^]*?float cwWeich;\n/, '').replace(/float cwN = [^]*?vCw = vec3\([^\n]*\n/, '') === a.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n')
     && (b.vertexShader.match(/varying /g) || []).length === (a.vertexShader.match(/varying /g) || []).length + 1,
   'weich(): dasselbe Programm wie hart, dazu nur cwForm, Übergang, Kantenlicht und Kontakt-AO');
-  ok(weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich' && weichIstAn(), 'eigener Schlüssel, nur ein Programm mehr Text, keine neue Variante je Weichheit');
-  setWeich(false);
-  const c = probe(weichMat);
-  ok(c.vertexShader === a.vertexShader && c.fragmentShader === a.fragmentShader && weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey(), 'Prüfschalter aus: Programm und Schlüssel wie vor Paket B3');
-  setWeich(true);
-  // Prüfschalter weichAlt (bis B4): die Rechnung wie gemergt mit B3, mit eigenem Schlüssel; zurück wie eben
-  setWeichAlt(true);
-  const d = probe(weichMat);
-  ok(weichIstAlt() && weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich-alt' && !d.fragmentShader.includes('if ( vCw.x > 0.0 )')
-    && d.fragmentShader.includes('float cwW = uWeich.x * vCwWeich;') && d.vertexShader.includes('varying vec2 vCwFuss;'), 'Prüfschalter weichAlt: Rechnung wie mit B3 gemergt, eigener Schlüssel');
-  setWeichAlt(false);
-  ok(probe(weichMat).fragmentShader === b.fragmentShader && weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich', 'weichAlt aus: wieder die günstige Fassung');
+  ok(weichMat.customProgramCacheKey() === hartMat.customProgramCacheKey() + '|weich', 'eigener Schlüssel, nur ein Programm mehr Text, keine neue Variante je Weichheit');
+  const cSrc = readFileSync(new URL('../src/curve.js', import.meta.url), 'utf8');
+  ok(!cSrc.includes('weichAn') && !cSrc.includes('weichAlt') && !cSrc.includes('setWeich'), 'Prüfschalter von Paket B3 (schattierung, weichAlt) sind wieder weg (Entscheidung E3)');
   // weich sind nur die Pflanzen im Wind und das matte Material des Stadtbaukastens; alles andere bleibt hart
   ok(windMaterials().mat.customProgramCacheKey().endsWith('|weich'), 'Pflanzen im Wind: weich');
   const kitSrc = readFileSync(new URL('../src/world/kit/citycore.js', import.meta.url), 'utf8');
