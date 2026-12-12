@@ -45,6 +45,8 @@ class Netz {
   constructor() {
     this.f = [];
     this.fest = false;
+    // Glättgruppe der nächsten Flächen: Ecken teilen ihre Normale nur innerhalb einer Gruppe (harte Kante dazwischen)
+    this.glatt = 0;
   }
 
   /** Dreieck a, b, c (je [x, y, z]); außen: grob nach außen zeigende Richtung, danach wird die Drehung gewählt. */
@@ -55,7 +57,7 @@ class Netz {
     const fl = _n.length();
     if (fl < 1e-9) return;
     if (_n.x * aussen[0] + _n.y * aussen[1] + _n.z * aussen[2] < 0) [b, c] = [c, b];
-    this.f.push({ p: [a, b, c], teil: TEIL[teil], lage, fest: this.fest });
+    this.f.push({ p: [a, b, c], teil: TEIL[teil], lage, fest: this.fest, glatt: this.glatt });
   }
 
   /** fn baut schon beide Seiten (Front, Heck, Mitte): spiegeln lässt diese Flächen aus. */
@@ -74,10 +76,10 @@ class Netz {
   spiegeln() {
     const n = this.f.length;
     for (let i = 0; i < n; i++) {
-      const { p, teil, lage, fest } = this.f[i];
+      const { p, teil, lage, fest, glatt } = this.f[i];
       if (fest || p.every((q) => Math.abs(q[0]) < 1e-6)) continue;
       const m = p.map((q) => [-q[0], q[1], q[2]]);
-      this.f.push({ p: [m[0], m[2], m[1]], teil, lage });
+      this.f.push({ p: [m[0], m[2], m[1]], teil, lage, glatt });
     }
   }
 
@@ -108,9 +110,9 @@ class Netz {
     for (const liste of orte.values()) {
       const gruppen = [];
       for (const [fi, k] of liste) {
-        const lage = this.f[fi].lage;
-        let g = gruppen.find((gr) => gr.lage === lage && einh[gr.erste].dot(einh[fi]) > COS_KANTE);
-        if (!g) gruppen.push((g = { lage, erste: fi, n: new THREE.Vector3(), glieder: [] }));
+        const { lage, glatt } = this.f[fi];
+        let g = gruppen.find((gr) => gr.lage === lage && gr.glatt === glatt && einh[gr.erste].dot(einh[fi]) > COS_KANTE);
+        if (!g) gruppen.push((g = { lage, glatt, erste: fi, n: new THREE.Vector3(), glieder: [] }));
         g.n.add(nrm[fi]);
         g.glieder.push([fi, k]);
       }
@@ -120,7 +122,9 @@ class Netz {
         for (let j = i + 1; j < gruppen.length; j++) {
           const a = gruppen[i];
           const c = gruppen[j];
-          if (a.lage !== c.lage || a.n.clone().normalize().dot(c.n.clone().normalize()) <= COS_KANTE) continue;
+          const dot = a.n.clone().normalize().dot(c.n.clone().normalize());
+          // über eine Gruppengrenze nur, wo die Normalen ohnehin gleich sind (dann wäre die Kante keine)
+          if (a.lage !== c.lage || dot <= (a.glatt === c.glatt ? COS_KANTE : 0.9999)) continue;
           a.n.add(c.n);
           a.glieder.push(...c.glieder);
           gruppen.splice(j, 1);
@@ -159,9 +163,10 @@ class Netz {
 
 /**
  * Loft aus Querschnitten (rechte Hälfte): ringe[i] = { u, pts: [[x, y], …] } mit gleich vielen Punkten, Spalte je
- * Feld teil(i, j) (Feld zwischen Querschnitt i, i + 1 und Punkt j, j + 1; null: kein Feld), z(u) die Lage längs.
+ * Feld teil(i, j) (Feld zwischen Querschnitt i, i + 1 und Punkt j, j + 1; null: kein Feld), z(u) die Lage längs,
+ * glatt(j) die Glättgruppe der Felder zum Punkt j (harte Kanten zwischen den Gruppen, Netz.glatt).
  */
-function loft(netz, ringe, teil, z, mitte) {
+function loft(netz, ringe, teil, z, mitte, glatt = () => 0) {
   for (let i = 0; i < ringe.length - 1; i++) {
     const A = ringe[i];
     const B = ringe[i + 1];
@@ -174,7 +179,9 @@ function loft(netz, ringe, teil, z, mitte) {
       const d = [B.pts[j][0], B.pts[j][1], z(B.u)];
       const mx = (a[0] + b[0] + c[0] + d[0]) / 4;
       const my = (a[1] + b[1] + c[1] + d[1]) / 4;
+      netz.glatt = glatt(j);
       netz.quad(a, b, c, d, t, [mx, my - mitte, 0]);
+      netz.glatt = 0;
     }
   }
 }
@@ -196,9 +203,9 @@ function feld(netz, x0, x1, y0, y1, zz, dir, teil, lage) {
   for (const s of [1, -1]) netz.quad([s * x0, y0, zz], [s * x1, y0, zz], [s * x1, y1, zz], [s * x0, y1, zz], teil, [0, 0, dir], lage);
 }
 
-/** Rad (Zwölfeck) um (x, r, zz) quer zur Fahrt, außen bei x + s · bw; Flanke, Felge, Nabe, Lauffläche, Innenseite. */
+/** Rad (Achtzehneck, Runde 2: vorher zwölf, wirkte eckig) um (x, r, zz) quer zur Fahrt, außen bei x + s · bw; Flanke, Felge, Nabe, Lauffläche, Innenseite. */
 function rad(netz, s, x, r, zz, bw = 0.11) {
-  const n = 12;
+  const n = 18;
   const xa = x + s * bw;
   const xi = x - s * bw;
   const ring = (rr, xx) => Array.from({ length: n }, (_, i) => {
@@ -300,10 +307,13 @@ export function bauplan(p) {
   const beltEnd = sedan ? belt + 0.07 : belt + 0.12;
   const k0 = hood - 0.03;
   const k1 = box ? L : ce;
-  const dachPts = box ? [[k0, belt], [ws, H], [L, H]] : [[k0, belt], [lerp(hood, ws, 0.55), lerp(belt, H, 0.66)], [ws, H - 0.005], [(ws + re) / 2, H], [re, H - 0.02], [lerp(re, ce, 0.45), lerp(H, beltEnd, 0.5)], [ce, beltEnd]];
+  // Kasten: Frontscheibe unten steil, oben in den Dachbogen gerundet (Runde 2: vorher ein gerader, flacher Keil).
+  // Coupé (kurzes Dach, Sport): Dach flach bis weit hinter die Scheibe, dann Fließheck, keine B-Säule.
+  const coupe = !box && re - ws < 1;
+  const dachPts = box ? [[k0, belt], [hood + 0.1, lerp(belt, H, 0.5)], [lerp(hood + 0.1, ws, 0.6), lerp(belt, H, 0.9)], [ws, H], [L, H]] : coupe ? [[k0, belt], [lerp(hood, ws, 0.55), lerp(belt, H, 0.7)], [ws, H - 0.01], [re, H], [lerp(re, ce, 0.3), H - 0.03], [lerp(re, ce, 0.7), lerp(H, beltEnd, 0.6)], [ce, beltEnd]] : [[k0, belt], [lerp(hood, ws, 0.55), lerp(belt, H, 0.66)], [ws, H - 0.005], [(ws + re) / 2, H], [re, H - 0.02], [lerp(re, ce, 0.45), lerp(H, beltEnd, 0.5)], [ce, beltEnd]];
   const dach = linie(dachPts);
-  let ku = [k0, hood, lerp(hood, ws, 0.55), ws, (ws + re) / 2 - 0.08, (ws + re) / 2 + 0.08, re, lerp(re, ce, 0.45), ce];
-  if (box) ku = [k0, hood, lerp(hood, ws, 0.55), ws, ws + 0.5, ws + 0.6, p.cargo, p.cargo + 0.12, ...Array.from({ length: Math.ceil((L - p.cargo) / 1.2) }, (_, i) => Math.min(L, p.cargo + 0.12 + (i + 1) * 1.2)), L];
+  let ku = coupe ? [k0, hood, lerp(hood, ws, 0.55), ws, (ws + re) / 2, re, lerp(re, ce, 0.3), lerp(re, ce, 0.7), ce] : [k0, hood, lerp(hood, ws, 0.55), ws, (ws + re) / 2 - 0.08, (ws + re) / 2 + 0.08, re, lerp(re, ce, 0.45), ce];
+  if (box) ku = [k0, hood, hood + 0.1, lerp(hood + 0.1, ws, 0.6), ws, ws + 0.5, ws + 0.6, p.cargo, p.cargo + 0.12, ...Array.from({ length: Math.ceil((L - p.cargo) / 1.2) }, (_, i) => Math.min(L, p.cargo + 0.12 + (i + 1) * 1.2)), L];
   ku = [...new Set(ku.map((u) => Math.round(u * 1000) / 1000))].sort((x, y) => x - y).filter((u) => u >= k0 && u <= k1);
   const kab = ku.map((u) => {
     const wb = breit(u) - 0.07;
@@ -314,7 +324,7 @@ export function bauplan(p) {
     const y3 = Math.max(y1 + 0.004, yt - (box ? 0.08 : 0.065));
     return { u, yt, pts: [[wb, yb - 0.04], [wb - 0.012, y1], [lerp(wb - 0.012, wt, 0.55), lerp(y1, y3, 0.55)], [wt, y3], [wt - (box ? 0.04 : 0.07), yt], [0, yt + (box ? 0.005 : 0.018)]] };
   });
-  return { p, L, half, H, belt, hood, ws, re, ce, box, sedan, axles, wr, rA, oben, unten, breit, ringe, kab, beltEnd };
+  return { p, L, half, H, belt, hood, ws, re, ce, box, sedan, coupe, axles, wr, rA, oben, unten, breit, ringe, kab, beltEnd };
 }
 
 /** Spalte je Feld des Unterbaus (Querschnitt-Punkt j bis j + 1). */
@@ -327,7 +337,9 @@ function autoNetz(b) {
   const n = new Netz();
   const mitte = (b.belt + p.cl) / 2;
   // Unterboden und Radhaus dunkel, Schweller und Stoßfänger fast schwarz, Kontakt-AO über dem Schweller
-  loft(n, ringe, (i, j) => (j < 2 ? 'rad' : UNTERBAU[j]), z, mitte);
+  // Glättgruppen (Michaels Runde 2: knackige Flächen statt Schlieren): Unterboden, Schweller, Flanke, Schulter, Haube
+  // und Deckel; an den Grenzen eine harte Kante, innerhalb weich
+  loft(n, ringe, (i, j) => (j < 2 ? 'rad' : UNTERBAU[j]), z, mitte, (j) => [1, 1, 2, 2, 3, 3, 4, 5, 5][j]);
   // Kabine
   const uB = (ws + re) / 2;
   loft(n, kab, (i, j) => {
@@ -337,6 +349,7 @@ function autoNetz(b) {
     if (j === 0) return 'lack';
     if (j === 3) return 'lack';
     if (j === 4) {
+      if (um < hood) return 'lack';
       if (um < ws) return 'glas';
       if (!box && um > re) return 'glas';
       return 'lack';
@@ -347,11 +360,11 @@ function autoNetz(b) {
       if (um > ws + 0.5) return 'rahmen';
     } else {
       if (!sedan && p.rear === 'wagon' ? um > re + 0.02 : um > re - 0.04) return 'lack';
-      if (Math.abs(um - uB) < 0.081) return 'rahmen';
+      if (!b.coupe && Math.abs(um - uB) < 0.081) return 'rahmen';
     }
     if (um < b.hood) return 'lack';
     return j === 1 ? 'glas' : 'glasHell';
-  }, z, b.belt);
+  }, z, b.belt, (j) => [6, 6, 6, 7, 8][j]);
   n.beide(() => {
     // Heck der Kabine (Kasten: die ganze Rückwand mit zwei Scheiben; sonst das Stück über dem Deckel)
     const letzte = kab[kab.length - 1];
@@ -422,7 +435,10 @@ export function pkwNetz(key, p) {
     const n = new Netz();
     const wF = f[5][0];
     const wH = h[5][0];
-    quader(n, [s * wF * 0.7, f[4][1] - 0.005, -L / 2 - 0.004], [0.09, 0.014, 0.004], 'blinker');
+    // vorn unter dem Scheinwerfer, innen auf der flachen Front (Runde 2: am Stoßfänger stand er seitlich über die Ecke)
+    const yL1 = f[6][1] - 0.015;
+    const yL0 = Math.max(f[4][1] + 0.02, yL1 - 0.13);
+    quader(n, [s * wF * 0.66, yL0 - 0.028, -L / 2 - 0.004], [0.075, 0.012, 0.004], 'blinker');
     const yB = b.box ? 1.04 : h[5][1] - 0.045;
     quader(n, [s * (b.box ? wH - 0.125 : wH * 0.72), yB, L / 2 + 0.006], [0.07, 0.02, 0.004], 'blinker');
     const g = n.fertig();

@@ -1525,8 +1525,14 @@ const CAR_TINTS = [0xe5483a, 0x3f8fd0, 0xf2b632, 0x4fae6a, 0xf4a6c0, 0xfdfbf5, 0
 prop('carSmall', 'car', (b) => (AUTOS.neu ? parkAuto(b, 'klein', 3.2, 1.62) : toyCar(b, { L: 3.2, W: 1.62, r: 0.5, bh: 0.62, ch: 0.6, cabL: 1.75, cab: -0.12, wz: 1.0 })), { tints: CAR_TINTS });
 prop('carCompact', 'car', (b) => (AUTOS.neu ? parkAuto(b, 'kompakt', 3.9, 1.72) : toyCar(b, { L: 3.9, W: 1.72, cabL: 2.1, cab: -0.3 })), { tints: CAR_TINTS });
 prop('carVan', 'car', (b) => AUTOS.neu ? parkAuto(b, 'suv', 4.5, 1.85, (bb, len, w, top) => {
-  for (const z of [-0.9, 0.5]) bb.F.box(0, top - 0.01, z, w - 0.6, 0.05, 0.05, PAL.steel);
-  bb.F.rbox(0, top + 0.04, -0.2, 0.5, 0.07, 2.4, 0.24, PAL.signYellow, { seg: 3 });
+  // Dachträger mit Surfbrett wie beim Spielzeugauto, aber sichtbar auf Füßen über dem Dach (Runde 2: flach auf dem Dach
+  // las sich das Brett als heller Streifen); Brett schmal und spitz, Träger dunkel
+  const dach = top + 0.02;
+  for (const z of [-0.8, 0.5]) {
+    bb.F.box(0, dach + 0.05, z, w - 0.8, 0.035, 0.05, PAL.ink);
+    for (const s of [-1, 1]) bb.F.box(s * (w / 2 - 0.42), dach - 0.01, z, 0.05, 0.065, 0.06, PAL.ink);
+  }
+  bb.F.rbox(0, dach + 0.085, -0.15, 0.46, 0.06, 2.3, 0.23, PAL.signYellow, { seg: 4 });
 }) : toyCar(b, {
   L: 4.5, W: 1.85, bh: 0.78, ch: 0.82, cabL: 3.6, cab: -0.25, r: 0.4, wr: 0.32, roof: PAL.frame, pillar: 0.5,
   extra: (bb, len, w, top) => {
