@@ -819,7 +819,7 @@ export class Game {
    * aber nicht bei jedem schnellen Weiterschalten (höchstens alle 8 Sekunden).
    */
   onRadio(id, done = null) {
-    // Bananensaft Boost sagt das Sprachstudio an, beim Einschalten und wenn das Lied zu Ende ist (nicht beim schnellen
+    // Die Lieder (Bananensaft Boost, Push Don’t Blush) sagt das Sprachstudio an, beim Einschalten und wenn das Lied zu Ende ist (nicht beim schnellen
     // Weiterschalten: läuft nach der kurzen Pause schon etwas anderes, entfällt die Ansage). done: Die Ansage beim
     // Einschalten ist vorbei oder entfällt – erst dann beginnt das Lied (main.js radio.release)
     this.radioId = id;
