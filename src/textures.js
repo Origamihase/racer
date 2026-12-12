@@ -676,19 +676,29 @@ export function blattAtlas() {
     const g = lo + rnd() * (hi - lo);
     return [g, g, g];
   };
-  // runde Blätter: ein Büschel um die Mitte, Zweige darunter
+  // runde Blätter als dichtes Blattbüschel (Laubbaum): vier Polster aus je 15 Blättern, die zusammen die Zelle fast
+  // füllen und einen gewellten Umriss geben; zuerst die dunklen inneren Blätter, obenauf die hellen
   {
     const Z = zellen[0];
-    for (let i = 0; i < 5; i++) {
-      const w = -Math.PI / 2 + (i - 2) * 0.55;
-      Z.push({ kind: 'strich', x0: 128, y0: 200, x1: 128 + Math.cos(w) * 70, y1: 200 + Math.sin(w) * 70, r: 2.2, col: [0.42, 0.4, 0.36] });
-    }
-    for (let i = 0; i < 17; i++) {
-      const w = i * 2.39996;
-      const d = 22 + Math.sqrt(i / 17) * 70;
-      const x = 128 + Math.cos(w) * d;
-      const y = 122 + Math.sin(w) * d * 0.9;
-      Z.push({ kind: 'blatt', x, y, a: 30 + rnd() * 6, b: 19 + rnd() * 4, w: w + (rnd() - 0.5) * 0.6, col: grau(0.74, 1) });
+    // eigener Zufall, damit die anderen Zellen wie im ersten Prototyp bleiben (der zog hier 68 Werte)
+    for (let i = 0; i < 68; i++) rnd();
+    const r0 = mulberry32(433);
+    const hell = (lo, hi) => {
+      const g = lo + r0() * (hi - lo);
+      return [g, g, g];
+    };
+    const POLSTER = [[128, 152, 44], [80, 118, 38], [176, 114, 38], [128, 82, 40]];
+    for (const lage of [0, 1]) {
+      for (const [px, py, pr] of POLSTER) {
+        for (let i = 0; i < 15; i++) {
+          const w = i * 2.39996 + r0() * 0.4;
+          const d = Math.sqrt((i + 0.5) / 15) * pr * (lage ? 0.85 : 1.05);
+          const x = px + Math.cos(w) * d;
+          const y = py + Math.sin(w) * d;
+          if (lage && r0() < 0.45) continue;
+          Z.push({ kind: 'blatt', x, y, a: 24 + r0() * 6, b: 15 + r0() * 4, w: w + (r0() - 0.5) * 0.8, col: lage ? hell(0.88, 1) : hell(0.7, 0.86) });
+        }
+      }
     }
   }
   // lange Blätter: ein Fächer von unten

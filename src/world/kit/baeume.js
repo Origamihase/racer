@@ -2,7 +2,7 @@
 // Nur hinter ?debug (__MA.baeume = 'neu', world/baumwechsel.js); das Spiel zeichnet weiter die Formen aus nature.js.
 //
 // Bauweise (Phase A, Teil 3 und 4; Entscheidung E4):
-// - Krone: ein undurchsichtiger Kern aus wenigen groben Ballen, dazu 10 bis 14 Blattkarten nur am Rand. Die Karten sind
+// - Krone: ein undurchsichtiger Kern aus groben Ballen oder Polstern, dazu 10 bis 14 Blattkarten nur am Rand. Die Karten sind
 //   eine eigene Geometrie: rowcull.js zeichnet sie als zweiten Aufruf auf denselben Instanzen, nur in den nahen Reihen
 //   des Hauptbilds, ohne Schatten (siehe KARTEN dort).
 // - Normalen wie auf einer Kugel um die Kronenmitte (Kern und Karten): Das Licht läuft über die ganze Krone wie über
@@ -155,6 +155,35 @@ function randKarten(list, c, n, { e0, e1, s, tief = 0.9, raus = 0.55, zelle, see
   return out;
 }
 
+/**
+ * Karten je Polster: je Ballen je Karten am Rand, in Richtung von der Kronenmitte c zum Ballen (seitlich um ±spreiz
+ * verdreht, leicht angehoben), sonst wie randKarten. So bekommt jedes Polster seinen eigenen wolkigen Rand.
+ */
+function polsterKarten(list, c, { je = 2, spreiz = 0.55, heben = 0.25, s, tief = 0.9, raus = 0.5, zelle, seed }) {
+  const rnd = mulberry32(seed);
+  const out = [];
+  for (const [x, y, z] of list) {
+    const az0 = Math.atan2(z - c[2], x - c[0]);
+    const flach = Math.hypot(x - c[0], z - c[2]);
+    const el0 = Math.atan2(y - c[1], Math.max(flach, 0.3)) + heben;
+    for (let j = 0; j < je; j++) {
+      const az = az0 + (je > 1 ? (j / (je - 1) - 0.5) * 2 * spreiz : 0) + (rnd() - 0.5) * 0.3;
+      const el = Math.min(1.35, el0 + (rnd() - 0.5) * 0.4);
+      const u = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)];
+      const t = reichweite(list, c, u) * tief;
+      const at = [c[0] + u[0] * t, c[1] + u[1] * t, c[2] + u[2] * t];
+      const tilt = (rnd() - 0.5) * 0.6;
+      const a1 = new THREE.Vector3(-Math.sin(az), tilt, Math.cos(az)).normalize();
+      const out2 = new THREE.Vector3(...u);
+      const up = new THREE.Vector3(0, 1, 0).addScaledVector(out2, -out2.y).normalize();
+      const a2 = out2.clone().multiplyScalar(raus).addScaledVector(up.lengthSq() > 1e-6 ? up : a1, 1 - raus).normalize();
+      const k = s * (0.85 + rnd() * 0.3);
+      out.push({ at, u: a1.multiplyScalar(k).toArray(), v: a2.multiplyScalar(k).toArray(), zelle });
+    }
+  }
+  return out;
+}
+
 /** Stamm: Schlauch mit leichtem Schwung von FOOT unter dem Boden bis top, Wurzelanlauf am Fuß. */
 function stamm(top, r0, r1, { seg = 6, steps = 4, schwung = [0.12, 0.08], anlauf = 1.6 } = {}) {
   const pts = [0, 0.35, 0.7, 1].map((t) => [schwung[0] * t * t, -FOOT + (top + FOOT) * t, schwung[1] * t * t]);
@@ -168,20 +197,28 @@ function stamm(top, r0, r1, { seg = 6, steps = 4, schwung = [0.12, 0.08], anlauf
 const stummel = (y, a, len, r) => tube([[0.08, y, 0.05], [0.08 + Math.cos(a) * len, y + len * 0.75, 0.05 + Math.sin(a) * len]], r, { r1: r * 0.55, seg: 4, steps: 1, col: TRUNK, ao: 0 });
 
 // --- Laubbaum -------------------------------------------------------------------------------------
-// Krone aus drei groben Ballen (Mitte KM, Halbachsen KR für Normalen und Verlauf), Höhe bis 8 m, Radius bis 3,35 m wie
-// bisher (die Karten ragen bis dorthin)
+// Krone aus sechs Polstern verschiedener Größe (zweite Runde nach Michaels Durchsicht vom 12.12.: die drei großen
+// Ballen lasen sich wie eine glatte Kugel). Jedes Polster bekommt nur halb die Kugelnormale der ganzen Krone, so
+// fängt jedes sein eigenes Licht; tiefe Kehlen dazwischen. Mitte KM und Halbachsen KR für Normalen und Verlauf.
+// Höhe bis 8 m, Radius bis 3,35 m wie bisher (die Karten ragen bis dorthin).
 const DECID_COL = [tone(PAL.crown[0], 0.9), tone(PAL.crown[3], 1.12)];
+const P6 = [8, 4, Math.PI];
 const KRONE = [
-  [0, 5.05, 0, 2.35, 0.9, [9, 6, Math.PI]],
-  [1.2, 4.35, 0.5, 1.68, 0.92, [7, 5, Math.PI]],
-  [-1.12, 4.5, -0.55, 1.74, 0.92, [7, 5, Math.PI]],
+  [0.15, 5.6, 0.1, 1.7, 0.86, P6, 1.06],
+  [1.55, 4.6, 0.6, 1.5, 0.86, P6, 0.97],
+  [-1.5, 4.75, -0.5, 1.55, 0.86, P6, 1.0],
+  [0.4, 4.3, -1.55, 1.4, 0.88, P6, 0.94],
+  [-0.5, 4.2, 1.5, 1.4, 0.88, P6, 1.03],
+  [-0.6, 6.25, -0.55, 1.15, 0.86, P6, 1.08],
 ];
-const KM = [0.03, 4.85, -0.02];
-const KR = [2.85, 2.45, 2.85];
-const decidKern = () => innen(kugel(puffs(KRONE, { soft: 0, crease: 0.3, cap: 0.3, col: DECID_COL, ao: 0.16, under: 0.12, y0: 2.6, y1: 7.3, weich: true }), KM, KR, 0.8), KM, KR, 0.2);
-const decidHolz = () => [stamm(3.4, 0.4, 0.24), stummel(2.6, 0.4, 0.95, 0.12), stummel(2.9, 2.5, 0.85, 0.11), stummel(3.1, 4.4, 0.8, 0.1)];
-const decidKarten = () => karten(randKarten(KRONE, KM, 12, { e0: -0.3, e1: 1.15, s: 0.78, tief: 0.98, raus: 0.7, zelle: 'rund', seed: 41 }), { c: KM, R: KR, col: DECID_COL, y0: 2.6, y1: 7.6 });
-const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), innen(hull(KRONE, { seg: 7, bands: 4, grow: 1.05, facet: 0.25, cap: 0.3, col: DECID_COL, ao: 0.16, under: 0.12, y0: 2.6, y1: 7.3, weich: 0.94 }), KM, KR, 0.2));
+const KM = [0.0, 4.9, 0.0];
+const KR = [3.0, 2.3, 3.0];
+const decidKern = () => innen(kugel(puffs(KRONE, { soft: 0, crease: 0.42, cap: 0.3, col: DECID_COL, ao: 0.16, under: 0.12, y0: 3.0, y1: 7.2, weich: true }), KM, KR, 0.65), KM, KR, 0.25);
+const decidHolz = () => [stamm(3.6, 0.4, 0.24), stummel(2.85, 0.4, 0.8, 0.12), stummel(3.1, 2.5, 0.75, 0.11), stummel(3.3, 4.4, 0.7, 0.1)];
+// Blattbüschel-Karten: wenige große (Zelle 'rund' ist ein dichtes Büschel aus vier Polstern), halb im Kern, schräg
+// hinaus, so wird der Umriss wolkig statt rund
+const decidKarten = () => karten(polsterKarten(KRONE, KM, { je: 2, spreiz: 0.5, heben: 0.3, s: 1.0, tief: 0.95, raus: 0.45, zelle: 'rund', seed: 41 }), { c: KM, R: KR, col: DECID_COL, y0: 3.2, y1: 7.6 });
+const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), innen(hull(KRONE, { seg: 7, bands: 4, grow: 1.05, facet: 0.25, cap: 0.3, col: DECID_COL, ao: 0.16, under: 0.12, y0: 3.2, y1: 7.2, weich: 0.94 }), KM, KR, 0.25));
 
 // --- Fichte ---------------------------------------------------------------------------------------
 // Quirle [Fuß y, Höhe, Radius, Lappen]: jeder ein gezackter Stern aus hängenden Lappen, bis 9,3 m hoch, Radius bis 2,5 m
