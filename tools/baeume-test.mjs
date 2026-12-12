@@ -27,7 +27,10 @@ const { oklab, farbton } = await import('./lib/stilmass.mjs');
 
 // --- 1. Bau ---------------------------------------------------------------------------------------------------
 console.log('1. Bau');
-const BUDGET = { decid: [200, 270], conifer: [150, 180], bush: [80, 120] };
+// Laubbaum seit der zweiten Runde (12.12.) über dem Budget aus Phase A (~250): sechs Polster mit acht Segmenten, sonst
+// sieht man die Kanten. Höchstens etwas über der alten Nahform (302); auf dem Adreno kosten die Kerne Fläche, nicht
+// Dreiecke (Laptop-Messung B4: weniger Dreiecke als bisher und trotzdem +0,27 ms)
+const BUDGET = { decid: [280, 360], conifer: [150, 180], bush: [80, 120] };
 for (const art of ['decid', 'conifer', 'bush']) {
   const alt = dropInGeo(art);
   alt.computeBoundingSphere();
