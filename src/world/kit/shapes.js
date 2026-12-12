@@ -75,6 +75,15 @@ export function paint(geo, col = 0xffffff, { ao = 0.14, under = 0, y0, y1, weich
  * des Spiels, der Bau zieht so viele Zahlen wie zuvor).
  */
 function einheitlich(list) {
+  if (list.some((g) => g.index) && list.some((g) => !g.index)) {
+    // Gemischt (etwa geteiltes Laub neben gefärbten Röhren): die unindizierten Teile bekommen einen laufenden Index.
+    list = list.map((g) => {
+      if (g.index) return g;
+      const h = ohneWurf(() => g.clone());
+      h.setIndex([...Array(g.attributes.position.count).keys()]);
+      return h;
+    });
+  }
   if (!list.some((g) => g.attributes.cwForm)) return list;
   return list.map((g) => {
     if (g.attributes.cwForm) return g;

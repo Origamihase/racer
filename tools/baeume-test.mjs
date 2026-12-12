@@ -32,6 +32,10 @@ console.log('1. Bau');
 // mehr als die alte Form (148), auf dem Adreno zählt die Fläche, nicht die Dreiecke (Laptop-Messung B4). Fichte wie
 // angenommen.
 const BUDGET = { decid: [300, 450], conifer: [150, 180], bush: [150, 240] };
+// Ecken der Nahform (jede zählt der Vertex-Shader mit Biegung, Wind und Licht voll): Runde 3 hatte die Polster facettiert,
+// jede Fläche mit eigenen Ecken, und kostete auf dem Adreno bis +1,2 ms (Laptop-Messung 12.12.). Seither teilen die
+// Polster ihre Ecken; die Grenze lässt etwa 10 % Luft über dem Bau.
+const ECKEN = { decid: 350, conifer: 240, bush: 175 };
 for (const art of ['decid', 'conifer', 'bush']) {
   const alt = dropInGeo(art);
   alt.computeBoundingSphere();
@@ -44,6 +48,9 @@ for (const art of ['decid', 'conifer', 'bush']) {
   ok(z[0] >= lo && z[0] <= hi, `${art}: Nahform ${z[0]} Dreiecke (Budget ${lo} bis ${hi})`);
   ok(z[1] < z[0] && z[2] < z[1], `${art}: Mittelform ${z[1]}, Fernform ${z[2]} gröber als die Nahform`);
   ok(z[2] === alt.userData.formen[2].count / 3, `${art}: Fernform die aus Paket B1`);
+  const ecken = new Set();
+  for (let k = F[0].start; k < F[0].start + F[0].count; k++) ecken.add(g.index.getX(k));
+  ok(ecken.size <= ECKEN[art], `${art}: Nahform ${ecken.size} Ecken (höchstens ${ECKEN[art]}, geteilt statt facettiert)`);
   ok(!g.attributes.uv && Object.keys(g.attributes).sort().join() === Object.keys(alt.attributes).filter((n) => n !== 'uv').concat(alt.attributes.cwForm ? [] : ['cwForm']).sort().join(),
     `${art}: dieselben Attribute wie die alte Form, ohne Atlas-Koordinaten (${Object.keys(g.attributes).join(', ')})`);
   // in der Hüllkugel der bisherigen Pflanze (die Reihen haben 0,25 m Luft, der Wind braucht 0,15 davon)
@@ -112,6 +119,15 @@ ok(d.unten && d.unten[0] <= d.oben[0] * 0.85, `decid: Unterseiten dunkler (L ${d
 ok(d.unten && d.unten[1] > d.oben[1] && d.oben[1] >= 133 && d.unten[1] <= 144, `decid: Unterseiten kühler (Farbton ${d.unten && d.unten[1].toFixed(1)}° gegen ${d.oben[1].toFixed(1)}° oben, beide im Fenster)`);
 const bu = seiten('bush', false);
 ok(bu.weiss >= 5 * 24, `bush: Blüten (${bu.weiss / 24} flache Oktaeder)`);
+{
+  // Unterkante im Boden: der Rand jedes Polsters liegt unter null (keine Kerbe zwischen Busch und Wiese)
+  const g = neuePflanze('bush');
+  const F = g.userData.formen[0];
+  const P = g.attributes.position;
+  let tief = Infinity;
+  for (let k = F.start; k < F.start + F.count; k++) tief = Math.min(tief, P.getY(g.index.getX(k)));
+  ok(tief <= -0.03, `bush: Unterkante im Boden (tiefste Ecke ${tief.toFixed(3)} m)`);
+}
 
 // --- 3. Schalter ----------------------------------------------------------------------------------------------
 console.log('3. Schalter');
