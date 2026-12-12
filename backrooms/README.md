@@ -4,7 +4,7 @@ Hier liegt, was nicht zum Spiel gehört, aber zu gut ist, um verloren zu gehen. 
 
 ## wissensarchiv/ – SkylineTV-Wissensarchiv
 
-Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 09.12.2026 umfasst sieben Quellen mit zusammen 32.092 Einträgen, jeder mit Quelle:
+Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 12.12.2026 umfasst sieben Quellen mit zusammen 32.113 Einträgen, jeder mit Quelle:
 
 - **YouTube:** Der Kanal @SkylineTV ist komplett erfasst, 623 Videos. Alle 623 sind vollständig gelesen: 583 über YouTube-Transkripte, 9 über Gemini-Transkripte von Michael und 31 lange Aufzeichnungen von 2017/18 über Whisper. Whisper tippt auf Michaels Laptop die Tonspur ab. Darin steckt unter anderem die Entstehung von BrunnenTV (Augsburg, 04.05.2017).
 - **Twitch:** Alle 1.018 Clips und 7 VODs von skylinetvlive (2019 bis 2026), abgetippt mit Whisper und gelesen, 2.345 Einträge (`twitch/befunde/paket-01.md` bis `paket-05.md`, nach Datum geordnet). Ein VOD (1134958247) ist nur für Abonnenten und fehlt.
@@ -12,7 +12,7 @@ Ziel: „soviel wie möglich an SkylineTV-Live-Wissen sammeln“. Der Stand vom 
 - **SkylineTV-Wiki:** Der Export vom 15.11.2026 ist vollständig gelesen, 1.863 Seiten mit Inhalt.
 - **Presse:** 41 selbst recherchierte Berichte (dazu der StreamRecorder-Profiltext) und 153 weitere aus Michaels Gemini-Pressespiegel. Bei jedem steht, ob der Link geprüft wurde.
 - **Podcast:** Henke's Corner #72 (funk), die einzige Podcastfolge mit Adam, vollständig ausgewertet.
-- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U und vier Videos fremder Kanäle), der Jahresrückblick von Simplicissimus (7HxkY_QPg7U), Knossis Abschiedsstream und Verenas Streams danach, zusammen 371 Einträge. Alles zu Tod und Trauer ist „[kein Gag]“. Verena erzählt dort freiwillig öffentlich, wie sie und Adam sich kennengelernt haben (TwitchCon Paris 2023, das „Date, das gar kein Date war“, der erste Kuss). Diese Geschichten dürfen laut Michael ins Spiel. Alle Beteiligten haben ihre Geschichten selbst öffentlich erzählt; auf Michaels Wunsch stehen sie hier im Archiv.
+- **Nachrufe:** Reaktionen anderer Streamer auf Adams Tod (Zusammenschnitt X24jN1hYF_U und vier Videos fremder Kanäle), der Jahresrückblick von Simplicissimus (7HxkY_QPg7U), Knossis Abschiedsstream und Verenas Streams danach, zusammen 392 Einträge. Alles zu Tod und Trauer ist „[kein Gag]“. Verena erzählt dort freiwillig öffentlich, wie sie und Adam sich kennengelernt haben (TwitchCon Paris 2023, das „Date, das gar kein Date war“, der erste Kuss). Diese Geschichten dürfen laut Michael ins Spiel. Alle Beteiligten haben ihre Geschichten selbst öffentlich erzählt; auf Michaels Wunsch stehen sie hier im Archiv.
 
 Lebensdaten laut Michael: 03.10.1988 bis 18.10.2026. Abweichende Angaben in einzelnen Quellen sind dort vermerkt.
 
