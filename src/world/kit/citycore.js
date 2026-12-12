@@ -1547,6 +1547,24 @@ class Part {
 }
 
 const PANE = mix(PAL.glass, PAL.glassDark, 0.3);
+/**
+ * Häuser-Prototyp (Ausbaustufe „Stylized 3D“, Paket B8, Gate 3) hinter ?debug: mit ?haeuser=neu baut der Baukasten
+ * Fenster mit Tiefe (Variante A), Dächer mit mehr Überstand und Traufbrett, Sockel, Gurtgesims und Lisenen;
+ * ?untersicht=dunkel zeigt die dunklere Dachuntersicht. Ohne Schalter bleibt jedes Bild wie bisher. Er gilt nur beim
+ * Laden (der Baukasten merkt sich gebaute Stücke).
+ */
+export const HAEUSER = {
+  neu: typeof location !== 'undefined' && /[?&]haeuser=neu/.test(location.search),
+  dunkel: typeof location !== 'undefined' && /[?&]untersicht=dunkel/.test(location.search),
+};
+// Variante A: dunkleres blaugraues Glas mit Verlauf, die Füllungen dahinter, Schattenstreifen der Laibung
+const PANE_A = mix(PAL.glassDark, 0x4a5868, 0.35);
+const GARDINE = 0xeee6d6;
+const ROLLO = 0xd9cdb4;
+const RAUM = mix(PAL.glassDark, 0x1c222b, 0.6);
+const LAIBUNG = 0x3b3a3c;
+const SOFFIT_DUNKEL = 0x7d7064;
+
 // Bausteine, deren Instanzfarbe eine Fassade ist: der Stilfilter hält sie unter den weißen Fensterrahmen (stil.js)
 const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
 const SOFFIT = 0xf3ead8; // Untersichten von Dächern und Vordächern: hell, damit sie im Schatten nicht zulaufen
@@ -1678,6 +1696,7 @@ export class Bau {
       });
       return this;
     }
+    if (HAEUSER.neu && this.lod === 0) return this.winA(x, y, w, h, o);
     G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7] });
     if (far) {
       // flacher Rahmen aus vier Streifen (überlappt die Scheibe nicht, also flimmert nichts)
@@ -1709,6 +1728,79 @@ export class Bau {
       }
     }
     if (o.flowers) this.flowerBox(x, y - fw - 0.06, w + 0.1, o.flowers);
+    return this;
+  }
+
+  /**
+   * Fenster Variante A (B8): breitere, 11 cm vorstehende Fasche; in der Scheibe ein dunkler Schattenstreifen oben und
+   * an der Seite (Laibung); dunkleres Glas mit Verlauf; je Fenster eine Füllung (Gardine, halbes Rollo, dunkler Raum
+   * oder nichts) nach seinem Ort; tiefere Bank mit dunkler Unterseite. o.shop: Schaufenster (Sprossen, dunkler
+   * Innenraum, Auslage als Schattenriss). Alles in den vorhandenen Eimern: keine Textur, kein Aufruf mehr.
+   */
+  winA(x, y, w, h, o = {}) {
+    const G = this.G;
+    const fc = o.frame ?? PAL.frame;
+    const fw = o.fw ?? 0.11;
+    const out = 0.11;
+    const e = this.m.elements;
+    const wahl = (((Math.round((e[12] + x) * 7.3) * 73856093) ^ (Math.round(y * 5.1) * 19349663) ^ (Math.round(e[14] * 7.3) * 83492791)) >>> 0) % 7;
+    const dunkel = o.shop || wahl === 3;
+    G.rect(x, y, 0.012, w, h, dunkel ? RAUM : (o.pane ?? PANE_A), { g: o.shop ? [0.7, 1.15] : [1.25, 0.72] });
+    if (o.shop) {
+      // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
+      G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5));
+      const n = Math.max(2, Math.round(w / 0.9));
+      for (let i = 0; i < n; i++) {
+        const sx = x - w / 2 + ((i + 0.5) / n) * w;
+        const sh = 0.18 + ((wahl + i * 3) % 4) * 0.07;
+        G.rect(sx, y + 0.47, 0.017, 0.32, sh, mix(0x8a6f55, RAUM, 0.35 + 0.1 * (i % 2)));
+      }
+      const k = Math.max(1, Math.round(w / 1.2));
+      for (let i = 1; i < k; i++) G.rect(x - w / 2 + (i / k) * w, y, 0.04, 0.06, h, fc);
+    } else if (wahl === 0 || wahl === 4) {
+      // Gardinen links und rechts
+      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.36), y + 0.04, 0.016, w * 0.26, h - 0.12, GARDINE, { g: [0.9, 1.04] });
+    } else if (wahl === 1 || wahl === 5) {
+      // halb herabgelassenes Rollo
+      G.rect(x, y + h * 0.55, 0.016, w, h * 0.45, ROLLO, { g: [0.94, 1.02] });
+      G.rect(x, y + h * 0.55 - 0.03, 0.017, w, 0.04, mix(ROLLO, LAIBUNG, 0.4));
+    }
+    // Schattenstreifen der Laibung: oben und an der Seite, zu der das Licht nicht fällt
+    G.rect(x, y + h - 0.09, 0.018, w, 0.09, LAIBUNG, { k: 0.9 });
+    if (!o.flat) G.rect(x - w / 2 + 0.035, y, 0.018, 0.07, h - 0.09, LAIBUNG, { k: 0.95 });
+    if (o.flat) {
+      // große Häuser: flacher Rahmen wie bisher (Dreiecksbudget), aber Glas, Füllung und Laibungsschatten wie oben
+      const fwf = o.fw ?? 0.09;
+      G.rect(x, y + h, 0.015, w + 2 * fwf, fwf, fc);
+      G.rect(x, y - fwf, 0.015, w + 2 * fwf, fwf, fc);
+      G.rect(x - w / 2 - fwf / 2, y, 0.015, fwf, h, fc);
+      G.rect(x + w / 2 + fwf / 2, y, 0.015, fwf, h, fc);
+      if (o.shutter) for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fwf + w / 4 + 0.03), y - fwf, 0.015, w / 2, h + 2 * fwf, o.shutter);
+      return this;
+    }
+    // Fasche: vier Leisten
+    G.box(x, y + h, out / 2, w + 2 * fw, fw, out, fc, { skip: 'klr' });
+    G.box(x, y - fw, out / 2, w + 2 * fw, fw, out, fc, { skip: 'klr' });
+    G.box(x - w / 2 - fw / 2, y - fw, out / 2, fw, h + 2 * fw, out, fc, { skip: 'ktb' });
+    G.box(x + w / 2 + fw / 2, y - fw, out / 2, fw, h + 2 * fw, out, fc, { skip: 'ktb' });
+    const cross = o.shop ? 0 : o.cross ?? 2;
+    if (cross >= 1) G.rect(x, y, 0.045, 0.055, h, fc);
+    if (cross >= 2) G.rect(x, y + h * 0.58, 0.045, w, 0.055, fc);
+    if (o.sill !== false) {
+      // tiefere Bank mit dunkler Unterseite
+      const sc = o.sillCol ?? PAL.stone;
+      G.box(x, y - fw - 0.065, 0.11, w + 2 * fw + 0.16, 0.065, 0.22, sc, { skip: 'klrb' });
+      G.quad([x - w / 2 - fw - 0.08, y - fw - 0.065, 0.22], [x - w / 2 - fw - 0.08, y - fw - 0.065, 0], [x + w / 2 + fw + 0.08, y - fw - 0.065, 0], [x + w / 2 + fw + 0.08, y - fw - 0.065, 0.22], mix(sc, LAIBUNG, 0.6));
+    }
+    if (o.shutter) {
+      const sw = w / 2;
+      for (const s of [-1, 1]) {
+        const sx = x + s * (w / 2 + fw + sw / 2 + 0.03);
+        G.box(sx, y - fw, 0.025, sw, h + 2 * fw, 0.05, o.shutter, { skip: s > 0 ? 'ktbl' : 'ktbr' });
+        G.rect(sx, y - fw + 0.1, 0.056, sw - 0.14, h + 2 * fw - 0.2, o.shutter, { k: 0.86 });
+      }
+    }
+    if (o.flowers) this.flowerBox(x, y - fw - 0.065, w + 0.1, o.flowers);
     return this;
   }
 
@@ -1819,8 +1911,10 @@ export class Bau {
     const alongX = (o.axis ?? 'x') === 'x';
     const span = (alongX ? d : w) / 2;
     const len = (alongX ? w : d) / 2;
-    const oe = o.oe ?? 0.4;
-    const og = o.og ?? 0.3;
+    const neu = HAEUSER.neu && this.lod === 0 && o.ridge !== false;
+    // B8: Traufe 58 cm, Ortgang 40 cm, wo der Aufrufer nichts anderes verlangt
+    const oe = o.oe ?? (neu ? 0.58 : 0.4);
+    const og = o.og ?? (neu ? 0.4 : 0.3);
     const t = o.t ?? 0.24;
     const sl = rh / span;
     const lift = 0.07;
@@ -1830,8 +1924,27 @@ export class Bau {
     // o.part: Teil, in das die Dachfläche kommt (b.R: Farbe erst beim Verschmelzen, col ist dann Weiß)
     const P = o.part ?? this.F;
     this.at(x, 0, z, alongX ? Math.PI / 2 : 0, () => {
-      P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT, downTo: this.F });
+      P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? (HAEUSER.dunkel ? SOFFIT_DUNKEL : SOFFIT), downTo: this.F });
       if (this.lod === 0 && o.ridge !== false) P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 });
+      if (neu) {
+        // Traufbrett vor der Stirn beider Traufen, dunkles Holz
+        for (const sg of [-1, 1]) {
+          const xs = sg * (span + oe + 0.015);
+          this.F.box(xs, ye - t - 0.04, 0, 0.05, t + 0.06, 2 * (len + og) + 0.04, CITY.woodDark ?? PAL.timber, { skip: 'tb', g: [0.9, 1.02] });
+        }
+        // Ziegelreihen: drei leichte Helligkeitsbänder je Dachseite, knapp über der Fläche
+        for (const sg of [-1, 1]) {
+          for (const f of [0.25, 0.5, 0.75]) {
+            const x0 = sg * (span + oe) * (1 - f);
+            const x1 = sg * (span + oe) * (1 - f - 0.05);
+            const y0 = ye + (yr - ye) * f + 0.012;
+            const y1 = ye + (yr - ye) * (f + 0.05) + 0.012;
+            const a = [x0, y0, -len - og], bb = [x0, y0, len + og], c = [x1, y1, len + og], d2 = [x1, y1, -len - og];
+            if (sg < 0) P.quad(a, bb, c, d2, col, { k: 0.93 });
+            else P.quad(bb, a, d2, c, col, { k: 0.93 });
+          }
+        }
+      }
     });
     return this;
   }
@@ -1839,7 +1952,7 @@ export class Bau {
   /** Walmdach (bei quadratischem Grundriss ein Zeltdach) über w × d um (x, z), Traufe bei y. */
   hip(x, y, z, w, d, rh, col, o = {}) {
     const F = o.part ?? this.F;
-    const oe = o.oe ?? 0.4;
+    const oe = o.oe ?? (HAEUSER.neu && this.lod === 0 ? 0.58 : 0.4);
     const t = o.t ?? 0.22;
     const a = w / 2 + oe;
     const b = d / 2 + oe;
@@ -1867,7 +1980,7 @@ export class Bau {
     F.quad(lo(B), lo(C), C, B, col, { k: 0.8 });
     F.quad(lo(C), lo(D), D, C, col, { k: 0.8 });
     F.quad(lo(D), lo(A), A, D, col, { k: 0.8 });
-    this.F.quad(lo(A), lo(D), lo(C), lo(B), o.soffit ?? SOFFIT);
+    this.F.quad(lo(A), lo(D), lo(C), lo(B), o.soffit ?? (HAEUSER.dunkel ? SOFFIT_DUNKEL : SOFFIT));
     return this;
   }
 

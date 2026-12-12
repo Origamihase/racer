@@ -1,7 +1,7 @@
 // Stadt-Baukasten, Teil Häuser: das Haus selbst (house) mit Läden, Fachwerk, Giebeln, Balkonen und Stufen, dazu die
 // Bauteile besonderer Häuser (Bögen, Uhr, Fahne, Wetterhahn, Zwiebel, Kuppel), die auch die Wahrzeichen benutzen. Aus
 // town.js gelöst; dort stehen die Häuser des Baukastens. Dieselben Regeln wie dort (Kopf von town.js).
-import { PAL, CITY, mix, atlasAspect } from './citycore.js';
+import { PAL, CITY, mix, atlasAspect, HAEUSER } from './citycore.js';
 
 export const WHITE = 0xffffff;
 export const R = 0.14; // Eckradius der Hauswände
@@ -172,7 +172,7 @@ function shopFront(b, w, key, y0, o = {}) {
   const frame = o.frame ?? PAL.frame;
   // Schaufenster mit Brüstung
   G.box(wc, y0, 0.04, ww + 0.2, 0.42, 0.08, o.plinth ?? mix(PAL.stone, PAL.darkMetal, 0.25), { skip: 'kb' });
-  b.win(wc, y0 + 0.5, ww, 1.7, { cross: 0, frame, sill: false });
+  b.win(wc, y0 + 0.5, ww, 1.7, { cross: 0, frame, sill: false, shop: true });
   if (b.lod === 0 && ww > 2.4) G.rect(wc, y0 + 0.5, 0.04, 0.06, 1.7, frame);
   b.door(dx, doorW, 2.2, o.door ?? DOORS[0], { y: y0, glass: true, frame, steps: y0 > 0.2 });
   // Schild über der Front
@@ -466,6 +466,45 @@ export function house(b, p) {
     F.rbox(0, base, -d / 2, w, gh, d, R, p.lowerCol, { prof: [[0, 0], [0, gh]], ks: [0.9, 1], top: false });
     T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.94, 1, 0.88], top: false });
   } else body(base, H + par, d, -d / 2);
+
+  // B8 (?haeuser=neu): Sockel 55 cm in dunklerem Stein als Spritzwasserband, Gurtgesims zwischen den Geschossen,
+  // Ecklisenen an großen Wänden, Fallrohr an einer vorderen Ecke. Flach auf oder knapp vor der Wand, vor allem anderen
+  // (Türen und Fenster liegen davor).
+  if (HAEUSER.neu && near && !p.arcade) {
+    const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
+    b.sides(w, d, (len, side) => G.rect(0, 0, side === 'f' ? jet + 0.006 : 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1] }), p.terrace ? 'f' : 'frl');
+    if (floors > 1 && style !== 'timber' && style !== 'panel' && !p.lowerCol) {
+      const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
+      for (let f = 1; f < floors; f++) {
+        const y = base + gh + (f - 1) * fh - 0.16;
+        b.sides(w, d, (len, side) => F.box(0, y, (side === 'f' ? jet : 0) + 0.035, len + 0.06, 0.14, 0.07, gesims, { skip: 'k', g: [0.9, 1.04] }), p.terrace ? 'f' : 'frl');
+      }
+    }
+    if (w > 9 && !p.terrace && style !== 'timber') {
+      for (const sg of [-1, 1]) b.at(0, 0, jet, 0, () => T.box(sg * (w / 2 - 0.2), base + 0.55, 0.02, 0.4, H - base - 0.6, 0.04, wand, { skip: 'kb', k: 1.04 }));
+    }
+    // Fallrohr an jedem zweiten Haus (nach seinem Ort), damit Zeilen nicht in gleichen Strichen stehen
+    const e = b.m.elements;
+    const los = ((Math.round(e[12] * 3.1) * 73856093) ^ (Math.round(e[14] * 3.1) * 19349663)) >>> 0;
+    if (roof !== 'flat' && los % 2 === 0) {
+      const fx = (p.doorLeft ? 1 : -1) * (w / 2 - 0.12);
+      b.at(0, 0, jet, 0, () => F.box(fx, 0, 0.07, 0.08, H - 0.05, 0.08, mix(PAL.darkMetal, PAL.stone, 0.45), { skip: 'b', g: [0.9, 1.05] }));
+    }
+    // Giebelwand am Zeilen-Ende (Seitenwände eines Reihenhauses; in der Zeile verdeckt): Kaminzug bis in den Giebel,
+    // Rankgitter mit Blattflächen nahe dem Boden. Freistehende Häuser haben dort ohnehin Fenster.
+    if (p.terrace && roof !== 'flat') {
+      const oben = roof === 'side' ? H + rh * 0.62 : H - 0.05;
+      b.sides(w, d, (len, side) => {
+        T.box(len * 0.18, base + 0.55, 0.06, 0.75, oben - base - 0.55, 0.12, wand, { skip: roof === 'side' ? 'kb' : 'kbt', k: 0.95 });
+        const tx = -len * 0.22;
+        const holz = CITY.woodDark;
+        for (let i = 0; i < 4; i++) G.rect(tx - 0.6 + i * 0.4, base + 0.6, 0.02, 0.04, 1.9, holz);
+        for (let j = 0; j < 4; j++) G.rect(tx, base + 0.75 + j * 0.5, 0.022, 1.3, 0.04, holz);
+        const gruen = [CITY.leaf, CITY.leafDark];
+        for (let j = 0; j < 5; j++) G.rect(tx - 0.45 + ((j * 37) % 5) * 0.22, base + 0.6 + ((j * 53) % 7) * 0.24, 0.03 + j * 0.001, 0.42, 0.36, gruen[j % 2], { k: 0.92 + 0.04 * (j % 3) });
+      }, 'rl');
+    }
+  }
 
   // Giebeldreiecke und Dach
   if (roof === 'side') {
