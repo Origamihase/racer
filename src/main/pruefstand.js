@@ -8,7 +8,7 @@ import { createNatureKit } from '../world/kit/nature.js';
 import { cityKit } from '../world/xxl/towns.js';
 import { SCENE } from '../world/xxl/charge.js';
 import { shotAt, windowAt } from '../world/xxl/brunnentv.js';
-import { rowStats, setRowCull, setRowFirst, KARTEN } from '../world/rowcull.js';
+import { rowStats, setRowCull, setRowFirst } from '../world/rowcull.js';
 import { setBaeume, baeumeNeu } from '../world/baumwechsel.js';
 import { loadPictures } from '../save.js';
 import * as sicht from '../ui/sicht.js';
@@ -44,7 +44,7 @@ export function installPruefstand() {
     // rowCull = false zeichnet in jedem Durchgang alle, in derselben Reihenfolge (für Vergleichsbilder und Messungen)
     get rows() {
       const r = { ...rowStats, forms: [...rowStats.forms] };
-      rowStats.drawn = rowStats.total = rowStats.bounds = rowStats.calls = rowStats.karten = 0;
+      rowStats.drawn = rowStats.total = rowStats.bounds = rowStats.calls = 0;
       rowStats.forms.fill(0);
       return r;
     },
@@ -56,19 +56,12 @@ export function installPruefstand() {
       setRowFirst(on);
     },
     // Prototyp der neuen Bäume (Paket B4, world/baumwechsel.js, kit/baeume.js; fällt mit ihrem Ausroll-PR): baeume
-    // 'neu' zeichnet Laubbaum, Fichte und Busch neu mit Blattkarten, 'alt' wie gebaut. kartenWeite: bis so weit (m)
-    // zeichnen die nahen Reihen ihre Karten (world/rowcull.js KARTEN; 0: keine Karten), Entscheidung E4.2
+    // 'neu' zeichnet Laubbaum, Fichte und Busch in der neuen, rein geometrischen Form, 'alt' wie gebaut
     set baeume(art) {
       setBaeume(art === 'neu');
     },
     get baeume() {
       return baeumeNeu() ? 'neu' : 'alt';
-    },
-    set kartenWeite(meter) {
-      KARTEN.weite = Number(meter) || 0;
-    },
-    get kartenWeite() {
-      return KARTEN.weite;
     },
     // Qualität „Auto“ (adaptResolution): Sparstufe (Rückspiegel-Takt, Seitenfenster) und Schärfe; inside: Der Stand
     // der Bilder mit Cockpit ist an der Reihe, trial und wait gehören zu ihm

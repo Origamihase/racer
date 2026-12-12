@@ -1,22 +1,23 @@
-// Prototyp der neuen Bäume (Stylized 3D, Ausbaustufe B4, Gate 1): Laubbaum, Fichte und Busch mit Hybridkrone.
+// Prototyp der neuen Bäume (Stylized 3D, Ausbaustufe B4, Gate 1): Laubbaum, Fichte und Busch rein aus Geometrie.
 // Nur hinter ?debug (__MA.baeume = 'neu', world/baumwechsel.js); das Spiel zeichnet weiter die Formen aus nature.js.
 //
-// Bauweise (Phase A, Teil 3 und 4; Entscheidung E4):
-// - Krone: ein undurchsichtiger Kern aus groben Ballen oder Polstern, dazu 10 bis 14 Blattkarten nur am Rand. Die Karten sind
-//   eine eigene Geometrie: rowcull.js zeichnet sie als zweiten Aufruf auf denselben Instanzen, nur in den nahen Reihen
-//   des Hauptbilds, ohne Schatten (siehe KARTEN dort).
-// - Normalen wie auf einer Kugel um die Kronenmitte (Kern und Karten): Das Licht läuft über die ganze Krone wie über
-//   ein Kissen, die Karten leuchten nicht als einzelne Blätter auf.
-// - Farben je Ecke: von unten nach oben heller, nach innen dunkler; Farbton der Palette (PAL.crown, PAL.conifer, im
-//   Fenster 135 bis 142° des Stil-Tests).
-// - Stamm als Schlauch mit Wurzelanlauf und leichtem Schwung, zwei, drei Aststummel in die Krone.
+// Bauweise (dritte Fassung nach Michaels Kurswechsel vom 12.12.: keine Blattkarten mehr, eine skulptierte Formensprache
+// für alle drei Pflanzen wie bei der Fichte; keine Textur, kein eigenes Programm, kein zusätzlicher Zeichenaufruf):
+// - Laubbaum: Krone aus fünf bis sieben Laubetagen (etage unten), jede ein flaches Polster mit gelapptem, eingekerbtem
+//   Rand, unten abgeflacht. Untere Etagen breit, Hauptkrone versetzt, Spitze leicht verschoben. Astgabeln vom Stamm
+//   reichen sichtbar unter die Polster.
+// - Normalen: etwa 60 % Kugel um die Kronenmitte, 40 % die eigene des Polsters (leicht facettiert). So läuft das Licht
+//   über die ganze Krone wie über ein Kissen, und doch fängt jede Etage ihr eigenes.
+// - Farben je Ecke: Verlauf der Palette von unten nach oben (PAL.crown, Farbton im Fenster 135 bis 142° des Stil-Tests),
+//   Oberseiten wärmer und heller, Unterseiten der Etagen und die Gabeln deutlich dunkler und kühler.
+// - Busch: drei, vier gestufte, leicht facettierte Polster bis in den Boden, starkes Boden-AO, kleine weiße Blüten.
 // - Fichte: fünf Quirle aus fünf bis sieben hängenden, gezackten Lappen, unregelmäßig verdreht und geneigt.
-// - Je Pflanze drei Formen (nah, mittel, fern; kit/shapes.js formen): Die Mittelform ist der Kern gröber, ohne Karten,
-//   die Fernform die aus nature.js (Paket B1), wie sie ist.
+// - Je Pflanze drei Formen (nah, mittel, fern; kit/shapes.js formen): die Mittelform gröber, die Fernform die aus
+//   nature.js (Paket B1), wie sie ist.
 // Alles bleibt in der Hüllkugel der bisherigen Form (die Reihen in rowcull.js sind mit ihr gerechnet).
 import * as THREE from 'three';
 import { PAL } from './palette.js';
-import { rod, tube, puffs, hull, fuse, formen, tone, paint } from './shapes.js';
+import { rod, tube, fuse, formen, tone, paint } from './shapes.js';
 import { fernform } from './nature.js';
 import { stil } from './stil.js';
 import { mulberry32, ohneWurf } from '../../util.js';
@@ -27,10 +28,10 @@ const _a = new THREE.Color();
 const _b = new THREE.Color();
 const _v = new THREE.Vector3();
 const _n = new THREE.Vector3();
+const _f = new THREE.Vector3();
+const _e1 = new THREE.Vector3();
+const _e2 = new THREE.Vector3();
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-
-// Zellen des Blattatlas (textures.js blattAtlas, 512 × 512, vier Zellen zu 256): [x, y] in Zellen, y von oben
-export const ATLAS = { rund: [0, 0], lang: [1, 0], nadel: [0, 1], bluete: [1, 1] };
 
 const TRUNK = [tone(PAL.trunk, 0.84), tone(PAL.trunk, 1.1)];
 
@@ -46,144 +47,6 @@ function kugel(geo, c, R, k = 1) {
   return geo;
 }
 
-/** Nach innen dunkler: je Ecke mal (1 − innen · (1 − r)), r = Abstand zur Kronenmitte in Halbachsen (bis 1). */
-function innen(geo, c, R, k) {
-  const p = geo.attributes.position;
-  const col = geo.attributes.color;
-  for (let i = 0; i < p.count; i++) {
-    const r = Math.min(1, Math.hypot((p.getX(i) - c[0]) / R[0], (p.getY(i) - c[1]) / R[1], (p.getZ(i) - c[2]) / R[2]));
-    const f = 1 - k * (1 - r);
-    col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
-  }
-  return geo;
-}
-
-/**
- * Blattkarten: je Eintrag { at: Mitte, u: erste Achse (halbe Breite), v: zweite Achse (halbe Höhe, zeigt nach
- * „oben“ im Bild der Zelle), zelle: ATLAS-Eintrag }. Normalen wie die Krone (Ellipsoid um c mit R), Farben als
- * Verlauf col über y0 … y1 und nach innen dunkler; organisch (cwForm, die Höhe trägt wind.js windGeo ein).
- */
-function karten(list, { c, R, col, y0, y1, innen: ki = 0.2, grau = false, hell = 1.15 }) {
-  const pos = [];
-  const nrm = [];
-  const uv = [];
-  const farbe = [];
-  const two = Array.isArray(col);
-  _a.setHex(stil(two ? col[0] : col));
-  _b.setHex(stil(two ? col[1] : col));
-  const pad = 6 / 512;
-  for (const { at, u, v, zelle } of list) {
-    const [zx, zy] = ATLAS[zelle];
-    const u0 = zx * 0.5 + pad;
-    const u1 = zx * 0.5 + 0.5 - pad;
-    // (Zeilen des Atlas von oben: v = 0 ist seine oberste Zeile, siehe textures.js blattAtlas)
-    const vTop = zy * 0.5 + pad;
-    const vBot = zy * 0.5 + 0.5 - pad;
-    const ecke = (su, sv) => [at[0] + u[0] * su + v[0] * sv, at[1] + u[1] * su + v[1] * sv, at[2] + u[2] * su + v[2] * sv];
-    const P = [ecke(-1, -1), ecke(1, -1), ecke(1, 1), ecke(-1, 1)];
-    const T = [[u0, vBot], [u1, vBot], [u1, vTop], [u0, vTop]];
-    for (const i of [0, 1, 2, 0, 2, 3]) {
-      const [x, y, z] = P[i];
-      pos.push(x, y, z);
-      uv.push(T[i][0], T[i][1]);
-      _v.set((x - c[0]) / (R[0] * R[0]), (y - c[1]) / (R[1] * R[1]), (z - c[2]) / (R[2] * R[2])).normalize();
-      nrm.push(_v.x, _v.y, _v.z);
-      const t = clamp01((y - y0) / (y1 - y0));
-      const r = Math.min(1, Math.hypot((x - c[0]) / R[0], (y - c[1]) / R[1], (z - c[2]) / R[2]));
-      const f = (1 - ki * (1 - r)) * hell;
-      if (grau) {
-        // Zelle in ihren eigenen Farben (Blüten): nur der Verlauf der Helligkeit
-        const g = (0.86 + 0.14 * t) * f;
-        farbe.push(g, g, g);
-      } else farbe.push((_a.r + (_b.r - _a.r) * t) * f, (_a.g + (_b.g - _a.g) * t) * f, (_a.b + (_b.b - _a.b) * t) * f);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(farbe, 3));
-  g.setAttribute('cwForm', new THREE.Float32BufferAttribute(new Array(pos.length / 3).fill(formWert(null, true)), 1));
-  g.computeBoundingSphere();
-  return g;
-}
-
-/** Fernster Schnitt des Strahls c + t · u mit einem der Ballen [x, y, z, r, sy] (0: keiner). */
-function reichweite(list, c, u) {
-  let best = 0;
-  for (const [x, y, z, r, sy = 1] of list) {
-    const q = [r, r * sy, r];
-    let A = 0;
-    let B = 0;
-    let C = -1;
-    [x, y, z].forEach((m, i) => {
-      const d = (c[i] - m) / q[i];
-      const w = u[i] / q[i];
-      A += w * w;
-      B += w * d;
-      C += d * d;
-    });
-    const root = B * B - A * C;
-    if (root >= 0) best = Math.max(best, (-B + Math.sqrt(root)) / A);
-  }
-  return best;
-}
-
-/**
- * n Karten am Rand eines Kerns aus Ballen: Richtungen gleichmäßig um die Hochachse (goldener Winkel), in der Höhe
- * zwischen e0 und e1 (Bogenmaß über der Waagrechten). Jede Karte sitzt mit ihrer Mitte knapp unter der Oberfläche
- * (tief) und steht schräg hinaus, so bricht sie den Umriss; Größe s (halbe Kante) mit ±15 %.
- */
-function randKarten(list, c, n, { e0, e1, s, tief = 0.9, raus = 0.55, zelle, seed }) {
-  const rnd = mulberry32(seed);
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const az = i * 2.39996 + (rnd() - 0.5) * 0.5;
-    const el = e0 + (e1 - e0) * ((i + 0.5) / n + (rnd() - 0.5) * 0.3);
-    const u = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)];
-    const t = reichweite(list, c, u) * tief;
-    const at = [c[0] + u[0] * t, c[1] + u[1] * t, c[2] + u[2] * t];
-    // erste Achse waagrecht quer zur Richtung (leicht geneigt), zweite zwischen „nach außen“ und „hoch“
-    const tilt = (rnd() - 0.5) * 0.6;
-    const a1 = new THREE.Vector3(-Math.sin(az), tilt, Math.cos(az)).normalize();
-    const out2 = new THREE.Vector3(...u);
-    const up = new THREE.Vector3(0, 1, 0).addScaledVector(out2, -out2.y).normalize();
-    const a2 = out2.clone().multiplyScalar(raus).addScaledVector(up.lengthSq() > 1e-6 ? up : a1, 1 - raus).normalize();
-    const k = s * (0.85 + rnd() * 0.3);
-    out.push({ at, u: a1.multiplyScalar(k).toArray(), v: a2.multiplyScalar(k).toArray(), zelle });
-  }
-  return out;
-}
-
-/**
- * Karten je Polster: je Ballen je Karten am Rand, in Richtung von der Kronenmitte c zum Ballen (seitlich um ±spreiz
- * verdreht, leicht angehoben), sonst wie randKarten. So bekommt jedes Polster seinen eigenen wolkigen Rand.
- */
-function polsterKarten(list, c, { je = 2, spreiz = 0.55, heben = 0.25, s, tief = 0.9, raus = 0.5, zelle, seed }) {
-  const rnd = mulberry32(seed);
-  const out = [];
-  for (const [x, y, z] of list) {
-    const az0 = Math.atan2(z - c[2], x - c[0]);
-    const flach = Math.hypot(x - c[0], z - c[2]);
-    const el0 = Math.atan2(y - c[1], Math.max(flach, 0.3)) + heben;
-    for (let j = 0; j < je; j++) {
-      const az = az0 + (je > 1 ? (j / (je - 1) - 0.5) * 2 * spreiz : 0) + (rnd() - 0.5) * 0.3;
-      const el = Math.min(1.35, el0 + (rnd() - 0.5) * 0.4);
-      const u = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)];
-      const t = reichweite(list, c, u) * tief;
-      const at = [c[0] + u[0] * t, c[1] + u[1] * t, c[2] + u[2] * t];
-      const tilt = (rnd() - 0.5) * 0.6;
-      const a1 = new THREE.Vector3(-Math.sin(az), tilt, Math.cos(az)).normalize();
-      const out2 = new THREE.Vector3(...u);
-      const up = new THREE.Vector3(0, 1, 0).addScaledVector(out2, -out2.y).normalize();
-      const a2 = out2.clone().multiplyScalar(raus).addScaledVector(up.lengthSq() > 1e-6 ? up : a1, 1 - raus).normalize();
-      const k = s * (0.85 + rnd() * 0.3);
-      out.push({ at, u: a1.multiplyScalar(k).toArray(), v: a2.multiplyScalar(k).toArray(), zelle });
-    }
-  }
-  return out;
-}
-
 /** Stamm: Schlauch mit leichtem Schwung von FOOT unter dem Boden bis top, Wurzelanlauf am Fuß. */
 function stamm(top, r0, r1, { seg = 6, steps = 4, schwung = [0.12, 0.08], anlauf = 1.6 } = {}) {
   const pts = [0, 0.35, 0.7, 1].map((t) => [schwung[0] * t * t, -FOOT + (top + FOOT) * t, schwung[1] * t * t]);
@@ -193,32 +56,176 @@ function stamm(top, r0, r1, { seg = 6, steps = 4, schwung = [0.12, 0.08], anlauf
   ];
 }
 
-/** Aststummel von der Stammachse in Höhe y schräg hinauf in die Krone (Winkel a um die Hochachse). */
-const stummel = (y, a, len, r) => tube([[0.08, y, 0.05], [0.08 + Math.cos(a) * len, y + len * 0.75, 0.05 + Math.sin(a) * len]], r, { r1: r * 0.55, seg: 4, steps: 1, col: TRUNK, ao: 0 });
+/**
+ * Eine Laubetage (Polster) um c: oben eine flache Kuppe aus Rand, Zwischenring (ring) und Scheitel, unten eine kurze,
+ * flache Wölbung (schulter2: ein zweiter Ring zwischen Rand und Zwischenring, für runde Kuppen). Der Rand hat n Lappen (Radius r, auch [rx, rz]) und dazwischen n Kerben (um kerbe nach innen, etwas
+ * höher). h: Höhe der Kuppe über dem Rand, u: Tiefe der Unterseite. dreh: Drehung um die Hochachse, kipp: Neigung
+ * [dy/dx, dy/dz]. Der Rand hat oben und unten eigene Ecken (eine Kante zwischen Ober- und Unterseite). Ergebnis ohne
+ * Index, mit Normalen (glatt, um facette zur Flächennormale gekippt) und Rollen je Ecke (0 Unterseite, 1 Rand,
+ * 2 Zwischenring, 3 Scheitel) für die Farben.
+ */
+function etage({ c, r, h, u, n = 5, kerbe = 0.2, dreh = 0, kipp = [0, 0], ring = true, bauch = true, unterseite = true, schulter = [0.72, 0.55], schulter2 = null, ton = 1, facette = 0.3, seed = 1 }) {
+  const rnd = mulberry32(seed);
+  const [rx, rz] = Array.isArray(r) ? r : [r, r];
+  const m = 2 * n;
+  const pos = [];
+  const rolle = [];
+  const ecke = (x, y, z, ro) => {
+    pos.push(c[0] + x, c[1] + y + kipp[0] * x + kipp[1] * z, c[2] + z);
+    rolle.push(ro);
+    return rolle.length - 1;
+  };
+  const rand = [];
+  const zw = [];
+  const zw2 = [];
+  for (let j = 0; j < m; j++) {
+    const lappen = j % 2 === 0;
+    const a = dreh + (j * Math.PI) / n + (rnd() - 0.5) * (0.3 * Math.PI) / n;
+    const k = lappen ? 0.92 + rnd() * 0.16 : (1 - kerbe) * (0.94 + rnd() * 0.1);
+    const y = (lappen ? -0.08 : 0.1) * h + (rnd() - 0.5) * 0.14 * h;
+    rand.push([Math.cos(a) * rx * k, y, Math.sin(a) * rz * k]);
+    const kz = k * schulter[0] * (0.95 + rnd() * 0.1);
+    if (ring) zw.push([Math.cos(a + 0.1) * rx * kz, (schulter[1] + (rnd() - 0.5) * 0.12) * h, Math.sin(a + 0.1) * rz * kz]);
+    if (schulter2) {
+      const k2 = k * schulter2[0] * (0.96 + rnd() * 0.08);
+      zw2.push([Math.cos(a + 0.05) * rx * k2, (schulter2[1] + (rnd() - 0.5) * 0.1) * h, Math.sin(a + 0.05) * rz * k2]);
+    }
+  }
+  const oben = rand.map((p) => ecke(p[0], p[1], p[2], 1));
+  const flanke = zw2.map((p) => ecke(p[0], p[1], p[2], 1.5));
+  const mitte = zw.map((p) => ecke(p[0], p[1], p[2], 2));
+  const scheitel = ecke((rnd() - 0.5) * 0.22 * rx, h, (rnd() - 0.5) * 0.22 * rz, 3);
+  const unten = rand.map((p) => ecke(p[0], p[1], p[2], 0));
+  const tief = bauch ? rand.map((p) => ecke(p[0] * 0.68, p[1] * 0.5 - u * 0.62, p[2] * 0.68, 0)) : null;
+  const boden = ecke((rnd() - 0.5) * 0.15 * rx, -u, (rnd() - 0.5) * 0.15 * rz, 0);
+  const idx = [];
+  for (let j = 0; j < m; j++) {
+    const j1 = (j + 1) % m;
+    if (schulter2) idx.push(oben[j], flanke[j], oben[j1], oben[j1], flanke[j], flanke[j1]);
+    const o = schulter2 ? flanke : oben;
+    if (ring) {
+      idx.push(o[j], mitte[j], o[j1], o[j1], mitte[j], mitte[j1], mitte[j], scheitel, mitte[j1]);
+    } else idx.push(o[j], scheitel, o[j1]);
+    if (!unterseite) continue;
+    if (bauch) idx.push(unten[j], unten[j1], tief[j], tief[j], unten[j1], tief[j1], tief[j], tief[j1], boden);
+    else idx.push(unten[j], unten[j1], boden);
+  }
+  let g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('rolle', new THREE.Float32BufferAttribute(rolle, 1));
+  g.setAttribute('ton', new THREE.Float32BufferAttribute(new Float32Array(rolle.length).fill(ton), 1));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g = g.toNonIndexed();
+  // leicht facettiert: die glatte Normale zur Flächennormale gekippt
+  const p = g.attributes.position;
+  const nn = g.attributes.normal;
+  for (let i = 0; i < p.count; i += 3) {
+    _v.fromBufferAttribute(p, i);
+    _e1.fromBufferAttribute(p, i + 1).sub(_v);
+    _e2.fromBufferAttribute(p, i + 2).sub(_v);
+    _f.crossVectors(_e1, _e2).normalize();
+    for (let k = i; k < i + 3; k++) {
+      _n.fromBufferAttribute(nn, k).multiplyScalar(1 - facette).addScaledVector(_f, facette).normalize();
+      nn.setXYZ(k, _n.x, _n.y, _n.z);
+    }
+  }
+  return g;
+}
+
+/**
+ * Farben einer Krone aus Etagen: Verlauf col über y0 … y1 (wie shapes.js paint), Oberseiten wärmer und heller (Scheitel
+ * am meisten), Unterseiten dunkel und kühl, zur Kronenmitte c (Halbachsen R) dunkler; Normalen zu kugelK zur Kugel um c
+ * (Unterseiten zu kugelU, sonst leuchten die Unterseiten der oberen Etagen). Organisch (cwForm weich).
+ */
+function laub(g, { col, y0, y1, c, R, kugelK = 0.6, kugelU = 0.45, hell = 1.1, dunkel = 0.58, innen = 0.22, boden = 0, ton = 1 }) {
+  const p = g.attributes.position;
+  const ro = g.attributes.rolle;
+  const nn = g.attributes.normal;
+  _a.setHex(stil(col[0]));
+  _b.setHex(stil(col[1]));
+  const arr = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const t = clamp01((p.getY(i) - y0) / (y1 - y0));
+    let r = _a.r + (_b.r - _a.r) * t;
+    let gg = _a.g + (_b.g - _a.g) * t;
+    let b = _a.b + (_b.b - _a.b) * t;
+    const rolle = ro.getX(i);
+    if (rolle === 0) {
+      // Unterseite: dunkel, Rot zurück, Blau etwas mehr (kühl)
+      r *= dunkel * 0.88;
+      gg *= dunkel;
+      b *= dunkel * 1.08;
+    } else {
+      const w = (hell - 1) * (rolle / 3);
+      r *= 1 + w * 1.5;
+      gg *= 1 + w;
+      b *= 1 - w * 0.6;
+    }
+    const d = Math.min(1, Math.hypot((p.getX(i) - c[0]) / R[0], (p.getY(i) - c[1]) / R[1], (p.getZ(i) - c[2]) / R[2]));
+    let k = ton * g.attributes.ton.getX(i) * (1 - innen * (1 - d));
+    // Boden-AO (Busch): bis 0,5 m über dem Boden dunkler
+    if (boden) k *= 1 - boden * (1 - clamp01(p.getY(i) / 0.5)) ** 2;
+    arr.set([r * k, gg * k, b * k], i * 3);
+    // Normalen: Oberseite mehr Kugel als Unterseite
+    const kk = rolle === 0 ? kugelU : kugelK;
+    _v.set((p.getX(i) - c[0]) / (R[0] * R[0]), (p.getY(i) - c[1]) / (R[1] * R[1]), (p.getZ(i) - c[2]) / (R[2] * R[2])).normalize();
+    _n.fromBufferAttribute(nn, i).multiplyScalar(1 - kk).addScaledVector(_v, kk).normalize();
+    nn.setXYZ(i, _n.x, _n.y, _n.z);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  g.setAttribute('cwForm', new THREE.BufferAttribute(new Float32Array(p.count).fill(formWert(null, true)), 1));
+  g.deleteAttribute('rolle');
+  g.deleteAttribute('ton');
+  return g;
+}
+
+/** Astgabel: vom Stamm bei from schräg hinauf unter die Etage e (bis knapp unter ihre Unterseite). */
+const gabel = (from, e, r) => {
+  const to = [from[0] + (e.c[0] - from[0]) * 0.72, e.c[1] - e.u * 0.55, from[2] + (e.c[2] - from[2]) * 0.72];
+  return tube([from, to], r, { r1: r * 0.5, seg: 4, steps: 1, col: TRUNK, ao: 0 });
+};
 
 // --- Laubbaum -------------------------------------------------------------------------------------
-// Krone aus sechs Polstern verschiedener Größe (zweite Runde nach Michaels Durchsicht vom 12.12.: die drei großen
-// Ballen lasen sich wie eine glatte Kugel). Jedes Polster bekommt nur halb die Kugelnormale der ganzen Krone, so
-// fängt jedes sein eigenes Licht; tiefe Kehlen dazwischen. Mitte KM und Halbachsen KR für Normalen und Verlauf.
-// Höhe bis 8 m, Radius bis 3,35 m wie bisher (die Karten ragen bis dorthin).
+// Sieben Etagen: drei breite unten (3,6 bis 4,2 m), zwei in der versetzten Hauptkrone, darüber eine kleinere und die
+// leicht verschobene Spitze. Höhe bis 8 m, Radius bis 3,3 m wie bisher. Mitte KM und Halbachsen KR für Normalen und
+// Farben.
 const DECID_COL = [tone(PAL.crown[0], 0.9), tone(PAL.crown[3], 1.12)];
-const P6 = [8, 4, Math.PI];
-const KRONE = [
-  [0.15, 5.6, 0.1, 1.7, 0.86, P6, 1.06],
-  [1.55, 4.6, 0.6, 1.5, 0.86, P6, 0.97],
-  [-1.5, 4.75, -0.5, 1.55, 0.86, P6, 1.0],
-  [0.4, 4.3, -1.55, 1.4, 0.88, P6, 0.94],
-  [-0.5, 4.2, 1.5, 1.4, 0.88, P6, 1.03],
-  [-0.6, 6.25, -0.55, 1.15, 0.86, P6, 1.08],
+const ETAGEN = [
+  { c: [-1.45, 3.9, 0.45], r: [1.55, 1.4], h: 1.0, u: 0.6, dreh: 0.3, kipp: [-0.06, 0.02], seed: 3 },
+  { c: [1.4, 3.8, -0.35], r: [1.55, 1.4], h: 1.0, u: 0.6, dreh: 1.1, kipp: [0.06, -0.03], seed: 5 },
+  { c: [0.05, 4.05, 1.25], r: [1.35, 1.15], h: 0.95, u: 0.55, dreh: 2.0, kipp: [0, 0.06], seed: 7 },
+  { c: [0.5, 5.1, -0.95], r: [1.6, 1.35], h: 1.05, u: 0.6, dreh: 0.7, kipp: [0.03, -0.05], seed: 11 },
+  { c: [-0.9, 5.2, 0.35], r: [1.5, 1.35], h: 1.0, u: 0.55, dreh: 2.6, kipp: [-0.05, 0.03], seed: 13 },
+  { c: [1.1, 5.0, 0.9], r: [1.2, 1.1], h: 0.9, u: 0.5, dreh: 1.9, kipp: [0.05, 0.04], seed: 23 },
+  { c: [0.25, 6.2, -0.1], r: [1.4, 1.25], h: 1.05, u: 0.5, dreh: 1.6, bauch: false, seed: 17 },
+  { c: [-0.35, 6.85, 0.25], r: [0.9, 0.85], h: 0.85, u: 0.4, dreh: 0.4, bauch: false, seed: 19 },
 ];
-const KM = [0.0, 4.9, 0.0];
+const KM = [0.1, 5.0, 0.1];
 const KR = [3.0, 2.3, 3.0];
-const decidKern = () => innen(kugel(puffs(KRONE, { soft: 0, crease: 0.42, cap: 0.3, col: DECID_COL, ao: 0.16, under: 0.12, y0: 3.0, y1: 7.2, weich: true }), KM, KR, 0.65), KM, KR, 0.25);
-const decidHolz = () => [stamm(3.6, 0.4, 0.24), stummel(2.85, 0.4, 0.8, 0.12), stummel(3.1, 2.5, 0.75, 0.11), stummel(3.3, 4.4, 0.7, 0.1)];
-// Blattbüschel-Karten: wenige große (Zelle 'rund' ist ein dichtes Büschel aus vier Polstern), halb im Kern, schräg
-// hinaus, so wird der Umriss wolkig statt rund
-const decidKarten = () => karten(polsterKarten(KRONE, KM, { je: 2, spreiz: 0.5, heben: 0.3, s: 1.0, tief: 0.95, raus: 0.45, zelle: 'rund', seed: 41 }), { c: KM, R: KR, col: DECID_COL, y0: 3.2, y1: 7.6 });
-const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), innen(hull(KRONE, { seg: 7, bands: 4, grow: 1.05, facet: 0.25, cap: 0.3, col: DECID_COL, ao: 0.16, under: 0.12, y0: 3.2, y1: 7.2, weich: 0.94 }), KM, KR, 0.25));
+const decidLaub = (o) => laub(fuseRoh(ETAGEN.map((e) => etage({ n: 4, kerbe: 0.28, facette: 0.3, schulter: [0.8, 0.6], ...e, ...o }))), { col: DECID_COL, y0: 3.2, y1: 7.6, c: KM, R: KR });
+const decidHolz = () => {
+  const s = [0.1, 3.05, 0.06];
+  return [stamm(3.4, 0.4, 0.24, { steps: 3 }), ...ETAGEN.slice(0, 5).map((e, i) => gabel(i < 3 ? [0.08, 2.7 + i * 0.12, 0.05] : s, e, i < 3 ? 0.14 : 0.12))];
+};
+// Mittelform: dieselben Etagen ohne Zwischenring, vier Lappen; die Spitze fällt weg, Stamm als Stange
+const decidMitte = () => fuse(rod(0.4, 0.24, 3.7, { at: [0, -FOOT, 0], seg: 4, col: TRUNK, ao: 0.1 }), laub(fuseRoh(ETAGEN.map((e) => etage({ kerbe: 0.18, facette: 0.3, ...e, n: 4, ring: false, bauch: false }))), { col: DECID_COL, y0: 3.2, y1: 7.6, c: KM, R: KR }));
+
+/** Teile ohne Index (Etagen) hintereinander, ohne Ecken zu verschmelzen (Farben und Rollen kommen danach). */
+function fuseRoh(list) {
+  const g = new THREE.BufferGeometry();
+  for (const name of Object.keys(list[0].attributes)) {
+    const n = list.reduce((s, x) => s + x.attributes[name].array.length, 0);
+    const arr = new Float32Array(n);
+    let at = 0;
+    for (const x of list) {
+      arr.set(x.attributes[name].array, at);
+      at += x.attributes[name].array.length;
+    }
+    g.setAttribute(name, new THREE.BufferAttribute(arr, list[0].attributes[name].itemSize));
+  }
+  return g;
+}
 
 // --- Fichte ---------------------------------------------------------------------------------------
 // Quirle [Fuß y, Höhe, Radius, Lappen]: jeder ein gezackter Stern aus hängenden Lappen, bis 9,3 m hoch, Radius bis 2,5 m
@@ -281,11 +288,9 @@ function quirl([y, h, R, n], i, { rnd, jitter = 1, droop = 0.3, kerbe = 0.58 }) 
 }
 function coniferKrone({ jitter, lappen = null, seed = 23 }) {
   const rnd = mulberry32(seed);
-  const tips = [];
   const parts = QUIRLE.map((q, i) => {
     const qq = lappen ? [q[0], q[1], (q[2] * girth(q[3])) / girth(lappen), lappen] : q;
-    const { g, ring } = quirl(qq, i, { rnd, jitter });
-    if (i < 3) for (let j = 0; j < ring.length; j += 2) tips.push(ring[j]);
+    const { g } = quirl(qq, i, { rnd, jitter });
     // Verlauf je Quirl (unten dunkler), dazu über den ganzen Baum (untere Quirle dunkler)
     const k = 0.9 + 0.1 * (i / (QUIRLE.length - 1));
     const p = paint(g, CONIFER_COL, { ao: 0.2, under: 0.24, y0: q[0] - 0.4, y1: q[0] + q[1], weich: lappen ? 0.94 : true });
@@ -293,100 +298,76 @@ function coniferKrone({ jitter, lappen = null, seed = 23 }) {
     for (let v = 0; v < c.count; v++) c.setXYZ(v, c.getX(v) * k, c.getY(v) * k, c.getZ(v) * k);
     return kugel(p, FM, FR, 0.35);
   });
-  return { parts, tips };
+  return { parts };
 }
 // mittlere Breite eines n-Ecks über alle Blickrichtungen (wie nature.js girth)
 const girth = (n) => (n / Math.PI) * Math.sin(Math.PI / n);
 const coniferHolz = () => stamm(2.2, 0.3, 0.2, { seg: 5, steps: 2, schwung: [0.06, 0.04], anlauf: 1.6 });
-function coniferKarten() {
-  const { tips } = coniferKrone({ jitter: 1 });
-  const rnd = mulberry32(29);
-  // zehn Zweige an den Spitzen der unteren drei Quirle, hängend, quer zur Richtung nach außen
-  const pick = tips.filter((_, i) => i % 2 === 0).slice(0, 10);
-  const list = pick.map((p) => {
-    const l = Math.hypot(p[0], p[2]);
-    const o = [p[0] / l, 0, p[2] / l];
-    const q = [-o[2], 0, o[0]];
-    const k = 0.5 + rnd() * 0.12;
-    const at = [p[0] - o[0] * 0.18, p[1] - 0.05, p[2] - o[2] * 0.18];
-    // zweite Achse: schräg nach außen und oben (die Zelle zeigt den Zweig von seinem Ansatz oben nach unten hängend)
-    const v = new THREE.Vector3(o[0] * 0.55, 0.85, o[2] * 0.55).normalize().multiplyScalar(k * 0.72);
-    return { at, u: q.map((x) => x * k), v: v.toArray(), zelle: 'nadel' };
-  });
-  return karten(list, { c: FM, R: FR, col: CONIFER_COL, y0: 1.0, y1: 9.3, innen: 0.15 });
-}
 const coniferNah = () => fuse(coniferHolz(), coniferKrone({ jitter: 1 }).parts);
 const coniferMitte = () => fuse(rod(0.3, 0.2, 2.5, { at: [0, -FOOT, 0], seg: 3, col: TRUNK, ao: 0.1 }), coniferKrone({ jitter: 0, lappen: 4, seed: 23 }).parts);
 
 // --- Busch ----------------------------------------------------------------------------------------
-// zwei, drei Kuppen bis knapp unter den Boden (3 × 1,8 m, 1,45 m hoch wie bisher), Karten mit langen Blättern am Rand
-// und zwei mit Blüten
+// fünf gestufte, runde Polster, die auf dem Boden aufsitzen (ohne Unterseite; 3 × 1,8 m, 1,45 m hoch wie bisher): ein
+// hohes in der Mitte, vier niedrigere rundum; kleine weiße Blüten (flache Oktaeder) halb in den Oberseiten
 const BUSH_COL = [tone(PAL.crown[2], 0.95), tone(PAL.crown[3], 1.12)];
-const reach = (y, r) => Math.PI / 2 + Math.asin(Math.min(1, (y + 0.04) / r));
-const BUSCH = [
-  [0, 0.48, 0, 0.88, 0.98, [7, 3, reach(0.48, 0.88)]],
-  [0.8, 0.32, 0.22, 0.62, 1, [6, 3, reach(0.32, 0.62)]],
-  [-0.78, 0.3, -0.25, 0.6, 1, [6, 3, reach(0.3, 0.6)]],
+const BLUETE = 0xf2eee0;
+const POLSTER = [
+  { c: [0.1, 0.06, -0.05], r: [0.9, 0.74], h: 1.1, n: 5, dreh: 0.5, seed: 31 },
+  { c: [-0.68, 0.06, -0.15], r: [0.72, 0.62], h: 0.75, dreh: 2.2, kipp: [-0.06, 0], ton: 0.9, seed: 41 },
+  { c: [0.78, 0.04, -0.1], r: [0.68, 0.6], h: 0.68, dreh: 1.2, kipp: [0.06, 0], ton: 1.06, seed: 37 },
+  { c: [0.4, 0.03, 0.45], r: [0.6, 0.46], h: 0.56, n: 3, dreh: 1.7, kipp: [0.02, 0.06], ton: 0.94, seed: 43 },
+  { c: [-0.4, 0.03, 0.42], r: [0.58, 0.46], h: 0.54, n: 3, dreh: 0.8, kipp: [-0.03, 0.06], ton: 1.04, seed: 59 },
 ];
 const BM = [0, 0.35, 0];
 const BR = [1.5, 1.05, 1.0];
-const bushKern = () => innen(kugel(puffs(BUSCH, { floor: 0.02, soft: 0, crease: 0.3, cap: 0.35, col: BUSH_COL, ao: 0.16, under: 0.1, y0: 0, y1: 1.45, weich: true }), BM, BR, 0.75), BM, BR, 0.2);
-function bushKarten() {
-  const lang = randKarten(BUSCH, BM, 8, { e0: 0.05, e1: 1.2, s: 0.36, tief: 0.92, raus: 0.5, zelle: 'lang', seed: 53 });
-  const bluete = randKarten(BUSCH, BM, 2, { e0: 0.5, e1: 1.1, s: 0.26, tief: 0.97, raus: 0.25, zelle: 'bluete', seed: 59 });
-  return fuseKarten(karten(lang, { c: BM, R: BR, col: BUSH_COL, y0: 0, y1: 1.5 }), karten(bluete, { c: BM, R: BR, col: 0xffffff, y0: 0, y1: 1.5, grau: true }));
+const bushLaub = (o) => laub(fuseRoh(POLSTER.map((e) => etage({ n: 4, u: 0, kerbe: 0.14, facette: 0.1, unterseite: false, schulter: [0.56, 0.86], schulter2: [0.9, 0.48], ...e, ...o }))), { col: BUSH_COL, y0: 0, y1: 1.4, c: BM, R: BR, kugelK: 0.65, kugelU: 0.4, hell: 1.12, dunkel: 0.6, innen: 0.2, boden: 0.55, ton: 0.86 });
+// Blüten [Etage, Winkel, Anteil des Radius]
+const BLUETEN = [[0, 0.6, 0.55], [0, 3.6, 0.5], [1, 2.6, 0.55], [2, 0.3, 0.55], [4, 2.1, 0.5]];
+function blueten() {
+  return BLUETEN.map(([e, a, f]) => {
+    const p = POLSTER[e];
+    const x = Math.cos(a) * p.r[0] * f;
+    const z = Math.sin(a) * p.r[1] * f;
+    const y = p.c[1] + p.h * (0.5 + (1 - f / 0.9) * 0.45) + (p.kipp ? p.kipp[0] * x + p.kipp[1] * z : 0);
+    const g = new THREE.OctahedronGeometry(0.14);
+    g.scale(1, 0.6, 1);
+    g.translate(p.c[0] + x, y, p.c[2] + z);
+    return paint(g, BLUETE, { ao: 0, weich: true });
+  });
 }
-const bushMitte = () => fuse(innen(hull(BUSCH, { seg: 7, bands: 3, angle: Math.PI / 2, floor: 0.02, grow: 1.08, facet: 0.25, col: BUSH_COL, ao: 0.4, under: 0.1, cap: 0.5, y0: 0, y1: 1.5, weich: 0.95 }), BM, BR, 0.2));
-
-/** Zwei Kartengeometrien (ohne Index) hintereinander. */
-function fuseKarten(a, b) {
-  const g = new THREE.BufferGeometry();
-  for (const name of Object.keys(a.attributes)) {
-    const A = a.attributes[name];
-    const B = b.attributes[name];
-    const arr = new Float32Array(A.array.length + B.array.length);
-    arr.set(A.array);
-    arr.set(B.array, A.array.length);
-    g.setAttribute(name, new THREE.BufferAttribute(arr, A.itemSize));
-  }
-  g.computeBoundingSphere();
-  return g;
-}
+const bushNah = () => fuse(bushLaub(), blueten());
+const bushMitte = () => fuse(bushLaub({ n: 3, ring: false, schulter2: null }));
 
 /** Grundfarben [unten, oben] je Pflanze (für den Prüfstand: Farbton der Palette). */
 export const FARBEN = { decid: DECID_COL, conifer: CONIFER_COL, bush: BUSH_COL };
 
 const BAU = {
-  decid: { nah: () => fuse(decidHolz(), decidKern()), mitte: decidMitte, karten: decidKarten },
-  conifer: { nah: coniferNah, mitte: coniferMitte, karten: coniferKarten },
-  bush: { nah: () => fuse(bushKern()), mitte: bushMitte, karten: bushKarten },
+  decid: { nah: () => fuse(decidHolz(), decidLaub()), mitte: decidMitte },
+  conifer: { nah: coniferNah, mitte: coniferMitte },
+  bush: { nah: bushNah, mitte: bushMitte },
 };
 const CACHE = new Map();
 
-/** Ohne Atlas-Koordinaten (Kern, Mittel- und Fernform): uv 0, damit alle vier Bereiche dieselben Attribute tragen. */
-function mitUv(g) {
-  if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-  return g;
-}
-
 /**
- * Die neue Pflanze name ('decid', 'conifer', 'bush') als eine Geometrie mit vier Bereichen (kit/shapes.js formen,
- * userData.formen): nah, mittel, fern wie nature.js dropInGeo, dazu als vierter die Blattkarten der Nahform. Die
- * Karten liegen mit in der Geometrie, damit three.js sie mit dem Netz auf die Grafikkarte lädt; gezeichnet werden sie
- * mit eigenem Material (rowcull.js KARTEN). Noch ohne Wind (wind.js windGeo: Die Höhe der Nahform gilt auch für die
- * Karten). Einmal gebaut, ohne Zahlen aus der Zufallsfolge des Spiels.
+ * Die neue Pflanze name ('decid', 'conifer', 'bush') als eine Geometrie mit drei Bereichen (kit/shapes.js formen,
+ * userData.formen): nah, mittel, fern wie nature.js dropInGeo. Noch ohne Wind (wind.js windGeo). Einmal gebaut, ohne
+ * Zahlen aus der Zufallsfolge des Spiels.
  */
 export function neuePflanze(name) {
   if (!CACHE.has(name)) {
     const b = BAU[name];
-    CACHE.set(name, ohneWurf(() => {
-      const k = b.karten();
-      k.setIndex(Array.from({ length: k.attributes.position.count }, (_, i) => i));
-      return formen(mitUv(b.nah()), mitUv(b.mitte()), mitUv(fernform[name]()), k);
-    }));
+    CACHE.set(name, ohneWurf(() => formen(b.nah(), b.mitte(), ohneUv(fernform[name]()))));
   }
   return CACHE.get(name);
 }
 
-/** Dreiecke je Bereich [nah, mittel, fern, Karten], für Prüfstände und den Bericht. */
+/** Fernform ohne uv (Nah- und Mittelform haben keine), damit alle Bereiche dieselben Attribute tragen. */
+function ohneUv(g) {
+  if (!g.attributes.uv) return g;
+  const h = g.clone();
+  h.deleteAttribute('uv');
+  return h;
+}
+
+/** Dreiecke je Bereich [nah, mittel, fern], für Prüfstände und den Bericht. */
 export const pflanzenZahlen = (name) => neuePflanze(name).userData.formen.map((f) => f.count / 3);
