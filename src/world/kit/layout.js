@@ -145,6 +145,23 @@ const ROWS = {
   stadt: { edge: ['townHouse1', 'townHouse2', 'townHouse3', 'townHouse4', 'shopKiosk', 'shopElectro', 'apartment'], mid: ['shopBakery', 'shopIce', 'shopDoner', 'shopPharmacy', 'shopBooks', 'shopBank', 'shopVeg', 'shopCafe', 'shopToys', 'shopPizza', 'shopTravel', 'shopDriving', 'townHouse2', 'oldTown4', 'oldTown5', 'hotel', 'cinema'], gap: [0, 1.5], gapMid: [0, 0.3] },
   gross: { edge: ['apartment', 'apartment', 'office', 'townHouse2', 'shopElectro', 'shopDoner', 'hotel', 'messe'], mid: ['shopBakery', 'shopIce', 'shopDoner', 'shopPharmacy', 'shopBank', 'shopCafe', 'shopToys', 'shopPizza', 'shopTravel', 'townHouse2', 'hotel', 'cinema', 'apartment', 'office', 'office', 'deptStore'], gap: [0, 1], gapMid: [0, 0.3] },
 };
+/**
+ * Stadttiefe (B9b, Prototyp): an, wenn die Seite mit ?debug&stadttiefe=neu geladen ist (der Plan entsteht beim Laden),
+ * oder mit opts.tiefe in planTown. Ohne Schalter bleibt jeder Ort, wie er war.
+ */
+export const STADTTIEFE = {
+  neu: typeof location !== 'undefined' && /[?&]debug\b/.test(location.search) && /[?&]stadttiefe=neu\b/.test(location.search),
+};
+// je Größe: Häuser der hinteren Reihen (Fernform), Reihen (lass: Anteil freier Stellen, abstand: Hof bis zur Reihe davor),
+// quer: Anteil quer gestellter Häuser (andere Firstrichtung), luecke zwischen zwei Häusern, leer: Tiefe der Zeile, wo
+// vorn kein Haus steht (Park, Platz, Lücke), hof: wie tief Hof oder Garten reicht, baum: Anteil der Hofstücke mit Baum,
+// garten: Rasen und Hecken statt Pflaster, stummel: Anteil der Querstraßen mit Stummel, maxD: tiefste Hinterkante
+const TIEFE = {
+  dorf: { haeuser: ['cottage1', 'cottage2', 'cottage3', 'timberHouse1', 'timberHouse2', 'schuppen', 'schuppen', 'scheune'], reihen: [{ lass: 0.4, abstand: [10, 18] }], quer: 0.4, luecke: [6, 14], leer: 10, hof: 26, baum: 0.3, garten: true, stummel: 0, maxD: 48 },
+  klein: { haeuser: ['cottage1', 'cottage2', 'townHouse1', 'townHouse3', 'timberHouse1', 'schuppen'], reihen: [{ lass: 0.25, abstand: [8, 13] }], quer: 0.25, luecke: [3, 8], leer: 10, hof: 22, baum: 0.25, garten: true, stummel: 0.5, maxD: 50 },
+  stadt: { haeuser: ['townHouse1', 'townHouse2', 'townHouse3', 'townHouse4', 'oldTown1', 'oldTown2', 'oldTown4', 'oldTown5', 'apartment'], reihen: [{ lass: 0.15, abstand: [6, 10] }, { lass: 0.6, abstand: [4, 7] }], quer: 0.15, luecke: [1, 4], leer: 12, hof: 20, baum: 0.18, garten: false, stummel: 0.6, maxD: 62 },
+  gross: { haeuser: ['apartment', 'apartment', 'office', 'townHouse2', 'townHouse4', 'oldTown4', 'oldTown5'], reihen: [{ lass: 0.08, abstand: [5, 8] }, { lass: 0.35, abstand: [4, 7] }], quer: 0.15, luecke: [0, 2.5], leer: 14, hof: 20, baum: 0.15, garten: false, stummel: 0.6, maxD: 70 },
+};
 // Höchstens einmal je Ort (die Messe ist ein Unikat)
 const ONCE = new Set(['messe']);
 // Hafenorte: am Rand der Häuserzeilen stehen Speicher aus Backstein (wie in der Speicherstadt)
@@ -873,6 +890,145 @@ export function planTown(place, opts = {}) {
   }
 
   /**
+   * Stadttiefe (B9b, Prototyp): hinter der Zeile an der Straße eine zweite Reihe, in Stadt und Großstadt stellenweise
+   * eine dritte, gestaffelt nach der Größe des Orts (TIEFE); dazwischen Höfe (Pflaster) oder Gärten (Rasen, Hecken),
+   * Bäume darin, an einem Teil der Querstraßen ein kurzer Stummel mit Gasse und einem Querhaus oder einer Baumgruppe als
+   * Abschluss. Alles nur in der Fernform der Bausteine (it.fern: auch das nahe Ortsstück nimmt sie), also keine
+   * Fenstertiefe, keine Schilder, kein Aufruf mehr; eigener Zufall, der übrige Plan bleibt derselbe. Frei bleiben die
+   * Sichtlücken zu Wahrzeichen (views), das Band eines Flusses, der Ladepark und alles Hohe, was schon steht.
+   */
+  function planTiefe() {
+    const T = TIEFE[size];
+    const trnd = rng(hashKey('Stadttiefe ' + (place.key ?? place.name ?? 'Ort')));
+    const top0 = top;
+    const tiefe = (it) => {
+      it.fern = true;
+      it.tiefe = true;
+      return it;
+    };
+    // was schon hoch steht (Häuser, Wahrzeichen, Türme): daran stößt nichts; Bäume und Laternen zählen nicht
+    const hoch = plan.items.filter((it) => {
+      const k = infoOf(it.name).kind;
+      return HOUSE_KINDS.has(k) || k === 'landmark';
+    }).map((it) => aabb(it.fp));
+    const neu = [];
+    // Abstand eines Grundrisses von der Bordsteinkante seiner Seite: [vorn, hinten]
+    const dOf = (side, b) => (side > 0 ? [b[0] - STREET.curbR, b[1] - STREET.curbR] : [STREET.curbL - b[1], STREET.curbL - b[0]]);
+    // gesperrt bis zur Tiefe d (Abstand von der Bordsteinkante): Sichtlücken zu Wahrzeichen sind es nur bis dorthin, wo
+    // das Wahrzeichen beginnt (v.tief); dahinter schließt die zweite Reihe die Lücke, ohne es zu verdecken
+    const sperre = (side, u0, u1) => {
+      let t = keep.some((q) => q.side === side && u1 > q.u0 - 2 && u0 < q.u1 + 2) ? Infinity : 0;
+      for (const v of views) if (v.side === side && u1 > v.u0 - 2 && u0 < v.u1 + 2) t = Math.max(t, v.tief ?? Infinity);
+      return t;
+    };
+    const gesperrt = (side, u0, u1, d = 0) => sperre(side, u0, u1) > d;
+    const stummel = [];
+    // hinterste Kante der Häuser einer Seite zwischen u0 und u1 (ab Tiefe dMin), sonst die Flucht plus Standardtiefe
+    const hinten = (side, u0, u1, dMax, liste) => {
+      let d = -1;
+      for (const b of liste) {
+        const [f, h] = dOf(side, b);
+        if (h <= 0 || -b[3] > u1 || -b[2] < u0 || f > dMax) continue;
+        d = Math.max(d, h);
+      }
+      return d;
+    };
+    const frei = (b, pad = 0.8) => {
+      const p = [b[0] - pad, b[1] + pad, b[2] - pad, b[3] + pad];
+      if (hoch.some((q) => touches(q, p)) || neu.some((q) => touches(q, p)) || skyBoxes.some((q) => touches(q, p))) return false;
+      if (stummel.some((q) => touches(q, p))) return false;
+      return !(river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank + 2));
+    };
+    const setze = (name, side, d, u, quer) => {
+      const info = infoOf(name);
+      const ry = toRoad(side) + (quer ? (trnd() < 0.5 ? 1 : -1) * Math.PI / 2 : 0);
+      // quer gestellt: die Firstrichtung wechselt; das Haus steht dann mit seiner Mitte bei u (Breite längs der Tiefe)
+      const z = quer ? -u : -(u + info.w / 2);
+      const x = sx(side, quer ? d + info.w / 2 : d);
+      const it = add(name, x, 0, z, ry);
+      const b = aabb(it.fp);
+      const [f, h] = dOf(side, b);
+      if (f < lineD + 6 || h > lineD + T.maxD || -b[3] < 16 || -b[2] > len - 16 || gesperrt(side, -b[3], -b[2], f) || !frei(b)) {
+        plan.items.pop();
+        return null;
+      }
+      neu.push(b);
+      return tiefe(it);
+    };
+    const haus = () => reg(pick(trnd, T.haeuser));
+    // Querstraßen-Stummel: Gasse 10 m breit (die Lücke der Zeile), 32 m tief, am Ende ein Querhaus oder Bäume
+    for (const g of gaps) {
+      if (trnd() >= T.stummel || gesperrt(g.side, g.u, g.u + 10)) continue;
+      const lane = aabbOf(g.side, lineD, lineD + 34, g.u, g.u + 10);
+      if (hoch.some((q) => touches(q, lane))) continue;
+      for (let d = lineD + 4; d < lineD + 34; d += 8) tiefe(add('gasse', sx(g.side, d), 0, -(g.u + 5), toRoad(g.side)));
+      stummel.push(lane);
+      if (trnd() < 0.6) setze(haus(), g.side, lineD + 35, g.u + 5 - 6, false);
+      else for (const du of [1.5, 5, 8.5]) tiefe(add(tree(pick(trnd, ['streetTree', 'streetTree2', 'streetTreeTall'])), sx(g.side, lineD + 36 + trnd() * 3), top0, -(g.u + du), trnd() * 6.28));
+    }
+    // Reihen: die zweite hinter der Zeile an der Straße, die dritte hinter der zweiten
+    let vorne = hoch;
+    for (let r = 0; r < T.reihen.length; r++) {
+      const R = T.reihen[r];
+      const reihe = [];
+      for (const side of [1, -1]) {
+        let u = 18 + trnd() * 8;
+        while (u < len - 20) {
+          const name = haus();
+          const info = infoOf(name);
+          const quer = trnd() < T.quer;
+          const breite = quer ? info.d : info.w;
+          const sp = sperre(side, u, u + breite);
+          if (trnd() < R.lass || sp > lineD + T.maxD - 10) {
+            u += breite * 0.7 + span(trnd, T.luecke);
+            continue;
+          }
+          const back = hinten(side, u - 2, u + breite + 2, r === 0 ? lineD + 26 : Infinity, vorne);
+          const d0 = Math.max(back < 0 ? lineD + T.leer : back, lineD + 6, sp) + span(trnd, R.abstand);
+          const it = setze(name, side, d0, quer ? u + breite / 2 : u, quer);
+          if (it) reihe.push(aabb(it.fp));
+          u += breite + span(trnd, T.luecke);
+        }
+      }
+      vorne = reihe;
+      if (!reihe.length) break;
+    }
+    // Höfe und Gärten zwischen der Zeile und der zweiten Reihe, ab 8 m hinter der Flucht (dort enden die flachsten
+    // Häuser); was in ein Haus der hinteren Reihen fiele, entfällt. Bäume und im Dorf Hecken darin
+    // (in einer Sichtlücke wird der Park bis an die hintere Reihe verlängert: Rasen, Bäume erst ab ihrer freien Tiefe)
+    const boden = T.garten ? 'lawn' : plazaKind;
+    const bodenAlt = plan.items.filter((it) => infoOf(it.name).kind === 'ground' && !it.tiefe).map((it) => aabb(it.fp));
+    for (const side of [1, -1]) {
+      for (let u = 20; u + 8 <= len - 16; u += 8) {
+        const sp = sperre(side, u, u + 8);
+        if (sp === Infinity || plan.squares.some((q) => q.side === side && u + 8 > q.u0 && u < q.u1)) continue;
+        for (let d = lineD + 12; d < lineD + Math.max(T.hof, sp > 0 ? sp + 4 : 0); d += 8) {
+          const b = aabbOf(side, d - 4, d + 4, u, u + 8);
+          if (bodenAlt.some((q) => touches(q, b))) continue;
+          if (neu.some((q) => touches(q, b)) || stummel.some((q) => touches(q, b)) || skyBoxes.some((q) => touches(q, b))) break;
+          if (river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank)) break;
+          tiefe(add(sp > 0 ? 'lawn' : T.garten && trnd() < 0.35 ? plazaKind : boden, sx(side, d), 0, -(u + 4), 0));
+          if (sp > 0) {
+            if (d - 3 >= sp && trnd() < 0.5) tiefe(add(tree(pick(trnd, ['streetTree', 'streetTree2', 'streetTreeTall'])), sx(side, d - 1 + trnd() * 2), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
+          } else if (trnd() < T.baum) {
+            const tb = aabbOf(side, d - 3, d + 3, u + 1, u + 7);
+            if (frei(tb, 0.5)) tiefe(add(tree(pick(trnd, ['streetTree', 'streetTree2', 'streetTreeTall'])), sx(side, d - 2 + trnd() * 4), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
+          } else if (T.garten && trnd() < 0.5) {
+            tiefe(add('gartenHecke', sx(side, d + 3.4), top0, -(u + 4), toRoad(side)));
+          }
+        }
+      }
+    }
+    plan.tiefe = { haeuser: neu.length, stummel: stummel.length, maxD: lineD + T.maxD, sicht: views.map((v) => ({ side: v.side, u0: v.u0, u1: v.u1, tief: v.tief ?? null })) };
+  }
+  // Rechteck [x0, x1, z0, z1] einer Seite zwischen den Abständen d0 … d1 von der Bordsteinkante und u0 … u1
+  function aabbOf(side, d0, d1, u0, u1) {
+    const xa = sx(side, d0);
+    const xb = sx(side, d1);
+    return [Math.min(xa, xb), Math.max(xa, xb), -u1, -u0];
+  }
+
+  /**
    * Die Brunnenplätze der SkylineTV-LIVE-Stadt (2m): beide Seiten zugleich, immer auf der, die gerade weiter hinten
    * ist, damit sich rechts und links abwechseln. Jeder Platz bekommt den nächsten Brunnen der Liste (erst die Arten,
    * dann die Spielarten der Nebenbrunnen), wo ein Platz nicht hinpasst (Hauptplatz, Ladepark, Fluss), rückt er dahinter.
@@ -939,7 +1095,8 @@ export function planTown(place, opts = {}) {
   // --- 3. Wahrzeichen hinter der linken Zeile, je mit einer Lücke (Grünstreifen), durch die man es sieht -------------
   const skyBoxes = [];
   const views = []; // Sichtlücken: dort kein Straßenbaum vor dem Wahrzeichen
-  if (sight) views.push({ side: 1, u0: greenU0, u1: sq.u0 });
+  // tief: ab dieser Tiefe hinter der Bordsteinkante verstellt nichts mehr die Sicht (Stadttiefe, planTiefe)
+  if (sight) views.push({ side: 1, u0: greenU0, u1: sq.u0, tief: sq.d1 + 4 });
   const free = (side, u0, u1) => busy.every((b) => b.side !== side || u1 <= b.u0 || u0 >= b.u1);
   // Reihe um Reihe: vor dem Platz beginnend in Fahrtrichtung; was hinter dem Ortsende anfinge, kommt in eine Reihe
   // weiter hinten (Türme dürfen über das Ortsende hinaus stehen, sie sind von weitem zu sehen)
@@ -1001,7 +1158,7 @@ export function planTown(place, opts = {}) {
     plan.landmarks.push({ name: m.name, slot: 'skyline', placed: true, u, view: gu });
     if (gu === null) continue;
     busy.push({ side: -1, u0: gu - half, u1: gu + half });
-    views.push({ side: -1, u0: gu - half, u1: gu + half });
+    views.push({ side: -1, u0: gu - half, u1: gu + half, tief: deep });
     // Grünstreifen mit nur Niedrigem: Rasen, Beete und Bänke, zwei kleine Bäume an den Enden
     for (let du = -half + 4; du <= half - 4; du += 8) for (const d of [4, 12]) add('lawn', sx(-1, lineD + d), 0, -(gu + du), 0);
     for (let du = -half + 12; du <= half - 12; du += 12) add('flowerBed', sx(-1, lineD + 2.4), top, -(gu + du), 0);
@@ -1187,6 +1344,15 @@ export function planTown(place, opts = {}) {
     }
   }
 
+  // --- 5b. Stadttiefe (B9b, Prototyp hinter ?debug&stadttiefe=neu): zweite und stellenweise dritte Häuserreihe,
+  // Lücken hinter Parks und Plätzen geschlossen, Querstraßen-Stummel, Höfe und Gärten (planTiefe unten)
+  // (stumm, city.js: Bausteine, die erst die Stadttiefe braucht, ziehen beim Bau nicht aus der Zufallsfolge des Spiels)
+  const tief = opts.tiefe ?? STADTTIEFE.neu;
+  if (tief) (opts.stumm ?? ((f) => f()))(planTiefe);
+  // (der Rest des Plans fragt die Angaben aller Stücke ab, auch der hinteren Reihen: Abrufe, die es ohne Schalter nicht
+  // gibt, holen keine Würfe nach)
+  const infoRest = tief && opts.stumm ? (n) => opts.stumm(() => infoOf(n), true) : infoOf;
+
   // --- 6. Sichtlinien zum Brunnen freiräumen (Regel, nicht Zufall), und im Becken steht nichts --------------------
   plan.fountains = fountains;
   const boxes = plan.items.filter((it) => it.fountain !== undefined).map((it) => aabb(it.fp));
@@ -1199,25 +1365,25 @@ export function planTown(place, opts = {}) {
   // bleiben frei (Regel, nicht Zufall: vor der Einfahrt wächst kein Baum, und die Straßenbahn hält woanders)
   const st = opts.charge && opts.charge.stele;
   if (st) {
-    const drop = new Set(steleBlockers(plan, st, infoOf));
+    const drop = new Set(steleBlockers(plan, st, infoRest));
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
   }
   // --- 8. Masten im Streifen (opts.poles = [{ u, x }]: Blitzer, xxl/blitzer.js, und die Tafel einer Ladesäule hinter
   // dem Brunnenplatz, xxl/signplan.js): auf ihrem Platz steht nichts anderes (Regel, nicht Zufall: der Plan bleibt sonst
   // derselbe)
   for (const cm of opts.poles || []) {
-    const drop = new Set(poleBlockers(plan, cm, infoOf));
+    const drop = new Set(poleBlockers(plan, cm, infoRest));
     if (drop.size) plan.items = plan.items.filter((_, i) => !drop.has(i));
   }
   // --- 9. Im Fluss steht nichts (Regel, nicht Zufall): was mit seinem Grundriss ins Wasser oder auf die Uferkante
   // ragte, entfällt – bis auf das, was zum Fluss gehört (river: Laternen der Brücke) und die Wahrzeichen (die setzt der
   // Plan mit Abstand, tools/fluesse-test.mjs prüft es)
-  if (river) plan.items = plan.items.filter((it) => it.river || infoOf(it.name).kind === 'landmark' || !inRiver(it, RIVER_CLEAR));
+  if (river) plan.items = plan.items.filter((it) => it.river || infoRest(it.name).kind === 'landmark' || !inRiver(it, RIVER_CLEAR));
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);
-  planWalkers(plan, infoOf, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
-  plan.layout = townLayout(plan, infoOf);
+  planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
+  plan.layout = townLayout(plan, infoRest);
   return plan;
 }
 

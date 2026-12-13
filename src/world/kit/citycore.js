@@ -2304,6 +2304,27 @@ export function release(obj) {
 const KEEP_MAP = new THREE.Texture();
 
 /**
+ * Bausteine, die in fn zum ersten Mal gebaut werden, ziehen nicht aus der Zufallsfolge des Spiels (three.js würfelt die
+ * Kennungen der Geometrien). Für Prototypen hinter einem Schalter (Stadttiefe B9b): Sie bauen manche Fassung früher als
+ * das Spiel ohne Schalter; die Würfe holt der erste gewöhnliche Abruf dieser Fassung nach, die Folge läuft also an
+ * derselben Stelle weiter wie ohne Schalter (Verkehr, Chat und Bilder der Rundfahrt bleiben vergleichbar).
+ */
+let STUMM = 0;
+let STUNDUNG = 0;
+export function stumm(fn, nurStunden = false) {
+  // nurStunden: neu Gebautes zieht wie gewohnt, nur offene Würfe stumm gebauter Fassungen bleiben offen (Abrufe, die es
+  // ohne Schalter nicht gäbe, zum Beispiel die Angaben der hinteren Reihen im restlichen Plan des Orts)
+  if (nurStunden) STUNDUNG++;
+  else STUMM++;
+  try {
+    return fn();
+  } finally {
+    if (nurStunden) STUNDUNG--;
+    else STUMM--;
+  }
+}
+
+/**
  * Baukasten aus einer Tabelle von Bausteinen. defs[name] = { kind, tints, weight, far, fade, low, fuss (siehe Bau;
  * Schilder, kind 'sign', ohne), make(b, lod) → info, build(kit, opts) → Group (nur für Einzelstücke mit Text oder
  * beweglichen Teilen) }.
@@ -2311,6 +2332,7 @@ const KEEP_MAP = new THREE.Texture();
 export function makeKit(F, defs) {
   const core = cityCore(F);
   const cache = new Map();
+  const schuld = new Map(); // stumm gebaute Fassung → Zahl der Würfe, die ihr Bau aus der Zufallsfolge gezogen hätte
   const refs = new Map(); // Wahrzeichen → Zahl der gebauten, noch nicht freigegebenen Stücke (build / release)
   const kit = {
     core,
@@ -2330,11 +2352,30 @@ export function makeKit(F, defs) {
       const key = name + '|' + lod;
       let g = cache.get(key);
       if (!g) {
-        // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
-        const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined) });
-        const info = def.make(b, lod) || {};
-        g = b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
+        const bau = () => {
+          // (Schilder ohne Kontakt-AO: sie bleiben, wie sie sind)
+          const b = new Bau({ lod, fade: def.fade ?? 2.4, low: def.low ?? 0.8, fuss: def.fuss ?? (def.kind === 'sign' ? 0 : undefined) });
+          const info = def.make(b, lod) || {};
+          return b.done({ name, kind: def.kind, tints: def.tints ?? [0xffffff], weight: def.weight ?? 1, far: !!def.far, ...info });
+        };
+        if (STUMM) {
+          // (stumm: ohne Wurf gebaut; wie viele Zahlen der Bau gezogen hätte, zieht der erste gewöhnliche Abruf nach)
+          let n = 0;
+          g = ohneWurf(() => {
+            const w = Math.random;
+            Math.random = () => (n++, w());
+            try {
+              return bau();
+            } finally {
+              Math.random = w;
+            }
+          });
+          if (n) schuld.set(key, n);
+        } else g = bau();
         cache.set(key, g);
+      } else if (!STUMM && !STUNDUNG && schuld.has(key)) {
+        for (let i = schuld.get(key); i > 0; i--) Math.random();
+        schuld.delete(key);
       }
       return g;
     },

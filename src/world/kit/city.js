@@ -3,7 +3,7 @@
 // Ort in wenige verschmolzene Stücke, goalFountain() einen Zielbrunnen mit kleinem Platz an eine beliebige Stelle,
 // buildRest() eine ganze Rastanlage.
 import * as THREE from 'three';
-import { cityCore, compose, release, Bau } from './citycore.js';
+import { cityCore, compose, release, Bau, stumm } from './citycore.js';
 import { createTownKit } from './town.js';
 import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
@@ -171,7 +171,7 @@ export function createCityKit(F, { bend = null } = {}) {
         return out;
       };
       try {
-        return planTown(place, { ...opts, infoOf, has: (n) => owner.has(n), landmarks: opts.landmarks ?? landmarkFor(place) });
+        return planTown(place, { ...opts, infoOf, stumm, has: (n) => owner.has(n), landmarks: opts.landmarks ?? landmarkFor(place) });
       } catch (e) {
         if (e !== PAUSE) throw e;
         return null;
@@ -207,6 +207,14 @@ export function createCityKit(F, { bend = null } = {}) {
         // der Brunnen auf der Insel der Straße gehört dem Straßenbau (layout.js planTown, island)
         if (it.external) continue;
         // Wahrzeichen zuerst: ihre nahe Fassung entsteht erst in ihrem eigenen Schritt (nearJobs), nicht schon hier
+        // (die hinteren Reihen der Stadttiefe, layout.js planTiefe, sind gewöhnliche Bausteine in den Ortsstücken; ihre
+        // Abrufe holen keine Würfe nach, citycore.js stumm)
+        if (it.tiefe) {
+          const ci = Math.floor(-it.z / CHUNK);
+          if (!chunks.has(ci)) chunks.set(ci, []);
+          chunks.get(ci).push(it);
+          continue;
+        }
         if (info(it.name).kind === 'landmark') {
           marks.push(it);
           continue;
@@ -247,7 +255,7 @@ export function createCityKit(F, { bend = null } = {}) {
       for (const [ci, list] of [...chunks].sort((a, b) => a[0] - b[0])) {
         const cz = -(ci + 0.5) * CHUNK;
         // nah mit den weichen Bodenflecken (citycore.js compose): ein Zeichenaufruf mehr je nahem Ortsstück
-        const make = (far) => compose(core, list.map((it) => ({ g: kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof })), { flecken: !far });
+        const make = (far) => compose(core, list.map((it) => ({ g: it.tiefe ? stumm(() => kitOf(it.name).geo(it.name, true)) : kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof })), { flecken: !far });
         const lod = new THREE.LOD();
         lod.name = 'Ortsstück ' + ci;
         lod.position.set(cx, 0, cz);
@@ -256,7 +264,9 @@ export function createCityKit(F, { bend = null } = {}) {
         nearJobs.push(() => {
           level(lod, make(false), 0);
           for (const it of list) {
-            // eigene Angaben für die Zusätze eines Bausteins (z. B. Name und Zeichen auf der blauen Tafel)
+            // eigene Angaben für die Zusätze eines Bausteins (z. B. Name und Zeichen auf der blauen Tafel); die hinteren
+            // Reihen der Stadttiefe (it.fern, layout.js planTiefe) stehen nur in der Fernform da, ohne Zusätze
+            if (it.fern) continue;
             const ex = extrasOf(it, it.extras);
             if (ex) root.add(ex);
           }

@@ -34,6 +34,9 @@ addHouse('cottage3', 'village', [WALLS[2], WALLS[0], WALLS[4]], { w: 10.5, d: 8,
 addHouse('timberHouse1', 'village', [WALLS[6], WALLS[0], WALLS[1]], { w: 8, d: 9.5, floors: 2, roof: 'front', style: 'timber', jetty: 0.22, roofCol: PAL.roof[1], flowers: [PAL.red], flowersAll: true, door: DOORS[3], gableWin: 'win' });
 addHouse('timberHouse2', 'village', [WALLS[0], WALLS[6], WALLS[5]], { w: 10, d: 8, floors: 2, roof: 'side', style: 'timber', timberFrom: 0, roofCol: PAL.roof[0], flowers: [PAL.red, PAL.signYellow], door: DOORS[0], dormers: 1 });
 
+// Stadttiefe (B9b, layout.js planTiefe): Nebengebäude der hinteren Reihe im Dorf, Schuppen mit Tor und kleine Scheune
+addHouse('schuppen', 'village', [WALLS[6], WALLS[0], WALLS[1]], { w: 6, d: 5, floors: 1, roof: 'side', rh: 2.2, roofCol: PAL.roof[1], ground: 'garage', door: DOORS[0] });
+addHouse('scheune', 'village', [WALLS[0], WALLS[6]], { w: 11, d: 9, floors: 1, roof: 'side', rh: 4.2, roofCol: PAL.roof[0], ground: 'garage', door: DOORS[3], style: 'timber' });
 
 // --- Dorf: besondere Häuser ----------------------------------------------------------------------------------
 defs.farm = {
