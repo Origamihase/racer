@@ -20,11 +20,11 @@ export const WALKERS = {
 
 const frameCache = new Map();
 /** Bilder einer Art (und eines Hundefells), vorbereitet zum Überblenden: matte (tint, dann fixed) und gloss je Bild. */
-function framesOf(kind, dogCol) {
-  const key = kind + '|' + dogCol;
+function framesOf(kind, dogCol, form) {
+  const key = kind + '|' + dogCol + (form === 'alt' ? '' : '|' + form);
   let f = frameCache.get(key);
   if (f) return f;
-  const src = walkFrames(kind, dogCol);
+  const src = walkFrames(kind, dogCol, form);
   const cat = (a, b) => {
     const out = new Float32Array((a ? a.length : 0) + (b ? b.length : 0));
     if (a) out.set(a);
@@ -38,7 +38,7 @@ function framesOf(kind, dogCol) {
     gp: arr(g.gloss, 'position') ?? new Float32Array(0),
     gn: arr(g.gloss, 'normal') ?? new Float32Array(0),
   });
-  f = { walk: src.walk.map(prep), stand: prep(src.stand), geo: src.stand, s: src.s, dog: src.dog };
+  f = { walk: src.walk.map(prep), stand: prep(src.stand), geo: src.stand, s: src.s, stride: src.stride, dog: src.dog };
   frameCache.set(key, f);
   return f;
 }
@@ -82,15 +82,16 @@ function stateAt(w, t, out) {
 }
 
 /**
- * Gruppe aller Gehenden eines Orts. list: plan.walkers (layout.js: { kind, tint, dogCol, x, y, a, b, u0, off, speed,
+ * Gruppe aller Gehenden eines Orts (form: Fassung der Figuren, people.js MENSCHEN). list: plan.walkers (layout.js: { kind, tint, dogCol, x, y, a, b, u0, off, speed,
  * pause, spin }). core: Materialien des Baukastens. update(t, carU): carU = Ort des Wagens längs der Straße (m ab
  * Ortsbeginn) – nur wer in WALKERS.near davon geht, bewegt sich in diesem Bild.
  */
-export function buildWalkers(core, list) {
+export function buildWalkers(core, list, form = 'alt') {
   if (!list || !list.length) return null;
   const ws = list.map((p) => {
-    const F = framesOf(p.kind, p.dogCol);
-    const stride = STRIDE * F.s;
+    const F = framesOf(p.kind, p.dogCol, form);
+    // (der neue Körper aus Paket B10 macht längere Schritte: walkFrames liefert seine Schrittlänge)
+    const stride = F.stride ?? STRIDE * F.s;
     // ein Doppelschritt je Takt: der Fuß am Boden gleitet so schnell zurück, wie die Figur vorangeht
     const v = stride * p.cadence;
     const L = p.b - p.a;
@@ -206,7 +207,8 @@ export function buildWalkers(core, list) {
   const view = (f, which) => (which ? { p: f.gp, n: f.gn } : { p: f.mp, n: f.mn });
   let lastT = NaN;
   const update = (t, carU = null) => {
-    if (t === lastT) return;
+    // (versteckt: Prüfschalter des Menschen-Prototyps, nur die gezeigte Fassung bewegt sich)
+    if (t === lastT || !group.visible) return;
     lastT = t;
     let lo = Infinity;
     let hi = -1;

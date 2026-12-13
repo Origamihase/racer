@@ -7,7 +7,7 @@ import { cityCore, compose, composeGeo, release, Bau, stumm, teilung } from './c
 import { createTownKit } from './town.js';
 import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
-import { createPeopleKit } from './people.js';
+import { createPeopleKit, MENSCHEN } from './people.js';
 import { createLandmarkKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
@@ -31,6 +31,11 @@ export function createCityKit(F, { bend = null } = {}) {
   const street = createStreetKit(F);
   const fountains = createFountainKit(F);
   const people = createPeopleKit(F);
+  // Menschen-Prototyp (Paket B10, people.js MENSCHEN): je Fassung ein eigener Baukasten, erst wenn er gebraucht wird
+  const formKits = { alt: people };
+  const peopleOf = (form) => (formKits[form] ??= createPeopleKit(F, form));
+  // was in einer anderen Fassung anders aussieht: die Figuren und die Luftballons in ihrer Hand
+  const istMensch = (name) => people.info(name).kind === 'person' || name.startsWith('balloon_');
   // Grundfläche der Fangruppe um ihren Aufstellpunkt (so gedreht, wie sie steht), einmal ausgemessen
   let fanBox = null;
   const fanExt = () => {
@@ -128,6 +133,7 @@ export function createCityKit(F, { bend = null } = {}) {
     street,
     fountains,
     people,
+    peopleOf,
     fanExt,
     landmarks,
     rest,
@@ -263,7 +269,9 @@ export function createCityKit(F, { bend = null } = {}) {
       };
       for (const [ci, list] of [...chunks].sort((a, b) => a[0] - b[0])) {
         const cz = -(ci + 0.5) * CHUNK;
-        const vorn = list.filter((it) => !it.tiefe);
+        // Prüfschalter des Menschen-Prototyps: die Menschen jedes Ortsstücks als eigenes Stück je Fassung (siehe unten)
+        const pruef = MENSCHEN.pruef ? list.filter((it) => !it.tiefe && owner.get(it.name) === people && istMensch(it.name)) : [];
+        const vorn = list.filter((it) => !it.tiefe && !pruef.includes(it));
         const hinten = list.filter((it) => it.tiefe);
         const setz = (it, g) => ({ g, x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof });
         // die hinteren Reihen der Stadttiefe (layout.js planTiefe) in einem eigenen Schritt vorab verschmolzen, mit
@@ -289,6 +297,21 @@ export function createCityKit(F, { bend = null } = {}) {
         lod.position.set(cx, 0, cz);
         root.add(lod);
         farJobs.push(() => level(lod, make(true), farAt));
+        // je Fassung ein LOD wie das Ortsstück (nah mit Bodenflecken); gezeigt wird eine, __MA.menschen tauscht
+        if (pruef.length) {
+          for (const form of MENSCHEN.formen) {
+            const pk = peopleOf(form);
+            const ml = new THREE.LOD();
+            ml.name = 'Menschen ' + form + ' ' + ci;
+            ml.position.set(cx, 0, cz);
+            ml.userData.menschen = form;
+            ml.visible = form === MENSCHEN.zeigen;
+            root.add(ml);
+            const mk = (far) => compose(core, pruef.map((it) => setz(it, pk.geo(it.name, far))), { flecken: !far });
+            farJobs.push(() => level(ml, mk(true), farAt));
+            nearJobs.push(() => level(ml, mk(false), 0));
+          }
+        }
         nearJobs.push(() => {
           level(lod, make(false), 0);
           for (const it of list) {
@@ -349,6 +372,18 @@ export function createCityKit(F, { bend = null } = {}) {
           root.add(g);
           root.walkers = g;
           anim.push(g);
+          // Prüfschalter des Menschen-Prototyps: die Gehenden auch in den neuen Fassungen, eine davon sichtbar
+          if (!MENSCHEN.pruef) return;
+          g.userData.menschen = 'alt';
+          g.visible = MENSCHEN.zeigen === 'alt';
+          for (const form of MENSCHEN.formen) {
+            if (form === 'alt') continue;
+            const gf = buildWalkers(core, plan.walkers, form);
+            gf.userData.menschen = form;
+            gf.visible = form === MENSCHEN.zeigen;
+            root.add(gf);
+            anim.push(gf);
+          }
         });
       }
       const jobs = [...farJobs, ...nearJobs];

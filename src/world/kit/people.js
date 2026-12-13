@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { PAL, CITY, mix, rng, makeKit, compose, Bau } from './citycore.js';
 import { bike } from './parts.js';
+import { FORMEN, masse, tube, ik, dreh, sub, add as vadd, norm as vnorm } from './mensch.js';
 
 const TAU = Math.PI * 2;
 const INK = 0x3b3537;
@@ -164,15 +165,174 @@ function figure(b, p) {
   return { w: 0.62 * s, d: (pose.sit ? 0.75 : 0.5) * s, h: Math.max(top, P.hands[0][1] + 0.1, P.hands[1][1] + 0.1), P };
 }
 
+// --- Neuer Grundkörper (Paket B10, Prototyp; mensch.js) ------------------------------------------------------------
+// Entspannter Stand statt Stramm-Stehen: Arme leicht vom Körper weg und angewinkelt, ein Fuß etwas vor und außen,
+// die Knie weich (dip). Alle anderen Haltungen ziehen mit ihren Richtungen um; reach = wie weit die Hand von der
+// Schulter weg ist (Anteil der Armlänge), so beugen sich die Ellbogen.
+const NEU_POSES = {
+  stand: { ar: [0.34, -0.93, 0.12], al: [-0.3, -0.94, 0.14], fr: [0.1, ANK, -0.01], fl: [-0.13, ANK, 0.09], dip: 0.012, reach: 0.88 },
+  walk: { ...POSES.walk, reach: 0.92 },
+  wave: { ...POSES.wave, reach: 0.9 },
+  cheer: { ...POSES.cheer, reach: 0.95 },
+  sit: { ...POSES.sit, reach: 0.86 },
+  sign: { ...POSES.sign, reach: 0.82 },
+  film: { ...POSES.film, reach: 0.62 },
+  play: { ...POSES.play, reach: 0.78 },
+};
+
+/**
+ * Eine Figur auf dem neuen Grundkörper (Fassung form aus mensch.js FORMEN). Dieselben Angaben wie figure (s, skin,
+ * hair, pants, shoe, dress, hat, pose, arms, extra) und statur (1 schmal … 1,12 kräftig). Gesicht, Frisuren und Hüte
+ * wie bei den Plüschfiguren, ihre Maße hängen am Kopf. P wie bei figure, dazu P.rumpf (Höhen und Querschnitte des
+ * Rumpfs für Schürze und Weste).
+ */
+function figurNeu(b, p, form) {
+  const { F, G, T } = b;
+  const near = b.lod === 0;
+  const pname = p.pose ?? 'stand';
+  const pose = typeof pname === 'object' ? { reach: 0.92, ...pname } : NEU_POSES[pname] ?? POSES[pname];
+  const s = p.s ?? 1;
+  const M = masse(form, s, p.statur ?? 1);
+  const skin = p.skin ?? SKIN[0];
+  const pants = p.pants ?? PANTS[0];
+  const R = M.rumpf;
+  const sit = !!pose.sit;
+  const L1 = M.bein / 2;
+  const hipY = sit ? 0.56 * s : M.hipY - (pose.dip ?? 0) * s * M.schritt;
+  const dy = hipY - M.hipY; // um so viel liegt der Oberkörper tiefer (Sitzen, Schritt)
+  // Gegendrehung des Oberkörpers, wenn die Arme beim Gehen gegeneinander schwingen
+  const tw = pose.ar[1] < 0 && pose.al[1] < 0 && !sit ? -(pose.ar[2] - pose.al[2]) * 0.2 : 0;
+  const seg = near ? 5 : 4;
+  const P = {};
+  const q = M.hr / 0.26; // Maßstab für Gesicht, Frisur und Hut (die Plüschfigur hat 0,26 m Kopfradius)
+  b.organisch(() => b.at(0, 0, 0, 0, () => {
+    // Beine: Hüfte – Knie – Knöchel als eine Röhre je Bein, Knie nach vorn gebeugt
+    const feet = [];
+    for (const [i, sx] of [[0, 1], [1, -1]]) {
+      const hj = [sx * M.hipX, hipY, 0];
+      let knee;
+      let ankle;
+      if (sit) {
+        // Oberschenkel nach vorn, so tief, dass der Fuß den Boden erreicht; zu kurze Beine baumeln (Plüsch)
+        const kneeY = Math.max(M.ANK + L1, hipY - L1 * 0.7);
+        const dz = Math.sqrt(Math.max(0, L1 * L1 - (hipY - kneeY) ** 2));
+        knee = [hj[0], kneeY, dz];
+        ankle = [hj[0] * 1.05, Math.max(M.ANK, kneeY - L1), dz + 0.03 * s];
+      } else {
+        const f = i === 0 ? pose.fr : pose.fl;
+        const t = [sx * M.hipX * (Math.abs(f[0]) / 0.1), f[1] * s, f[2] * s * M.schritt];
+        const r = ik(hj, t, L1, L1, [0, 0, 1]);
+        knee = r.mid;
+        ankle = r.end;
+      }
+      const top = [hj[0], hj[1] + 0.05 * s, hj[2] - 0.01 * s];
+      if (p.dress && !sit) {
+        // unter dem Rock nur die Unterschenkel (Strumpf in Hautfarbe)
+        tube(F, [vadd(knee, [0, 0.06 * s, 0]), ankle], [M.knie * 0.85, M.knoechel * 0.85], skin, { seg });
+      } else if (p.dress) {
+        tube(T, [top, knee], [M.oberschenkel * 1.12, M.knie * 1.12], 0xffffff, { seg, capB: near });
+        tube(F, [knee, ankle], [M.knie * 0.8, M.knoechel * 0.85], skin, { seg });
+      } else if (near || sit) {
+        tube(F, [top, knee, ankle], [M.oberschenkel, M.knie, M.knoechel], pants, { seg });
+      } else {
+        // fern: ein gerades Stück je Bein
+        tube(F, [top, ankle], [M.oberschenkel, M.knoechel], pants, { seg });
+      }
+      feet.push(ankle);
+    }
+    // Keilschuhe: vorn flach, hinten etwas höher, die Sohle auf dem Boden
+    for (const f of feet) F.ball(f[0], f[1] - 0.05 * s, f[2] + 0.05 * s, M.schuh, p.shoe ?? SHOE[0], { ws: 4, hs: near ? 2 : 1, sz: 1.5, sy: 0.6, lat: [-0.25, Math.PI / 2] });
+    // Rumpf: Becken (Hose) und Oberkörper (Instanzfarbe) mit ovalem Querschnitt und echten Schultern
+    const span = M.yS - M.hipY;
+    const yB = hipY - span * 0.07;
+    const yH = hipY + span * 0.06;
+    const yT = hipY + span * 0.4;
+    const yBr = hipY + span * 0.74;
+    const ySc = M.yS + dy + (M.yN - M.yS) * 0.2;
+    const yK = M.yN + dy;
+    const rs = near ? 8 : 6;
+    if (p.dress && !sit) {
+      // Rock von der Taille bis über das Knie, unten weiter (eine Bahn, Instanzfarbe)
+      const kneeY = M.ANK + L1 + 0.04 * s;
+      const sz = R.huefte[1] / R.huefte[0];
+      T.lathe(0, kneeY, 0, [[R.huefte[0] * 1.42, 0], [R.huefte[0] * 1.08, yH - kneeY], [R.taille[0] * 1.02, yT - kneeY]], 0xffffff, { seg: rs, top: false, sz, ks: [0.86, 0.95, 1] });
+    } else {
+      // Becken: zwei Ringe (Hüfte, Taille), unten eine flache Spitze als Schritt
+      if (near) tube(p.dress ? T : F, [[0, (yB + yH) / 2, 0], [0, yT, 0]], [R.huefte, R.taille], p.dress ? 0xffffff : pants, { seg: rs, side: [1, 0, 0], capA: 0.3, ks: [0.94, 1] });
+      else tube(p.dress ? T : F, [[0, yB, 0], [0, yT, 0]], [R.huefte, R.taille], p.dress ? 0xffffff : pants, { seg: rs, side: [1, 0, 0], ks: [0.88, 1] });
+    }
+    if (near) tube(T, [[0, yT, 0], [0, yBr, 0], [0, ySc, 0], [0, yK, 0]], [R.taille, R.brust, R.schulter, R.kragen], 0xffffff, { seg: rs, side: [1, 0, 0], rot: [tw * 0.25, tw * 0.65, tw, tw], ks: [1, 1.02, 1.04, 1], capB: 0.3 });
+    else tube(T, [[0, yT, 0], [0, ySc, 0], [0, yK, 0]], [R.taille, R.schulter, R.kragen], 0xffffff, { seg: rs, side: [1, 0, 0], rot: [tw * 0.3, tw, tw] });
+    // Hals (nur die natürliche Fassung hat einen sichtbaren)
+    const hc = [0, yK + M.hals + M.hr * 0.94, pose.tilt ? 0.01 * s : 0];
+    if (near && M.hals > 0.02) tube(F, [[0, yK - 0.03 * s, 0], [0, hc[1] - M.hr * 0.6, 0]], [R.kragen[0] * 0.52, R.kragen[0] * 0.5], skin, { seg: 5, side: [1, 0, 0] });
+    P.head = hc;
+    P.hr = M.hr;
+    const hr = M.hr;
+    F.ball(hc[0], hc[1], hc[2], hr, skin, { ws: near ? 8 : 6, hs: near ? 5 : 3, sy: 0.96 });
+    if (near) {
+      // Gesicht wie bei den Plüschfiguren (Knopfaugen mit Glanzpunkt, Wangen, Näschen, Lächeln), am Kopf gemessen
+      for (const sx of [-1, 1]) {
+        const de = norm([sx * 0.34, 0.08, 0.94]);
+        facing(b, add(hc, de, hr * 0.985), de, () => {
+          G.disc(0, 0, 0.004, 0.05 * q, INK, { seg: 6 });
+          G.disc(-0.015 * q, 0.017 * q, 0.009, 0.016 * q, PAL.frame, { seg: 4, flat: true });
+        });
+        const dc = norm([sx * 0.56, -0.17, 0.81]);
+        facing(b, add(hc, dc, hr * 0.99), dc, () => G.disc(0, 0, 0.002, 0.048 * q, mix(skin, CHEEK, 0.55), { seg: 6, flat: true }));
+      }
+      F.ball(hc[0], hc[1] - 0.03 * q, hc[2] + hr * 0.97, 0.036 * q, mix(skin, 0xb5523b, 0.18), { ws: 4, hs: 2, lat: [-0.6, Math.PI / 2] });
+      const dm = norm([0, -0.33, 0.94]);
+      facing(b, add(hc, dm, hr * 0.985), dm, () => {
+        const pts = [];
+        for (let i = 0; i <= 4; i++) {
+          const a = Math.PI + (i / 4) * Math.PI;
+          pts.push([Math.cos(a) * 0.045 * q, Math.sin(a) * 0.03 * q + 0.008 * q, 0.003]);
+        }
+        G.poly(pts, mix(INK, 0xb5523b, 0.35), { flat: true });
+      });
+    }
+    if (p.hair) hair(b, p.hair, hc, hr, q, true, near ? 8 : 5);
+    if (p.hat) p.hat(b, hc, hr, q);
+    // Arme: Schulter – Ellbogen – Handgelenk als eine Röhre (Ärmel, Instanzfarbe), Fäustling in Hautfarbe
+    const sh = [dreh([M.schulter, M.yS + dy, 0], tw), dreh([-M.schulter, M.yS + dy, 0], tw)];
+    P.shoulders = sh;
+    P.hands = [];
+    for (const [i, q0] of sh.entries()) {
+      const sx = i === 0 ? 1 : -1;
+      const d = vnorm(i === 0 ? pose.ar : pose.al);
+      const t = vadd(q0, d, M.arm * (pose.reach ?? 0.92));
+      const { mid, end } = ik(q0, t, M.arm * 0.5, M.arm * 0.5, [sx * 0.45, -0.15, -1]);
+      P.hands.push(end);
+      if (p.arms === false) continue;
+      // der Ärmel beginnt im Rumpf (keine offene Kante an der Schulter, auch nicht bei erhobenem Arm)
+      const wrist = vadd(end, vnorm(sub(mid, end)), M.hand * 0.75);
+      // Ansatz knapp innerhalb des Schultergelenks, mit kurzer runder Kuppe (runde Schulter statt offener Kante)
+      const ansatz = vadd(q0, vnorm(sub(mid, q0)), -M.oberarm * 0.25);
+      if (near || Math.abs(pose.reach ?? 0.92) < 0.85) tube(T, [ansatz, mid, wrist], [M.oberarm, M.ellbogen, M.handgelenk], 0xffffff, { seg: near ? 5 : 4, capA: near ? 0.7 : false });
+      else tube(T, [ansatz, wrist], [M.oberarm, M.handgelenk], 0xffffff, { seg: 4 });
+      F.ball(end[0], end[1], end[2], M.hand, skin, { ws: near ? 5 : 4, hs: near ? 3 : 2, sx: 0.85 });
+    }
+    P.neckY = yK;
+    P.s = s;
+    P.rumpf = { yB, yH, yT, yBr, ySc, yK, R };
+    if (p.extra) p.extra(b, P);
+  }));
+  const top = P.head[1] + P.hr + (p.hatH ?? 0.06) * q;
+  const w = Math.max(0.62 * s, 2 * (M.schulter + 0.12 * s));
+  return { w, d: (sit ? 0.75 : 0.5) * s * (sit ? Math.max(1, M.schritt * 0.9) : 1), h: Math.max(top, P.hands[0][1] + 0.1, P.hands[1][1] + 0.1), P };
+}
+
 /**
  * Frisuren: eine Kappe aus einer Teilkugel, die genau auf dem Kopf sitzt (gleicher Mittelpunkt, etwas größer) und
  * nach hinten gekippt ist: vorn bleibt die Stirn frei, hinten reicht sie tief in den Nacken. So entsteht kein
  * Schnitt zweier Kugeln mit zackiger Haarlinie.
  */
-function hair(b, { style, col }, c, r, s, lean = false) {
+function hair(b, { style, col }, c, r, s, lean = false, wsNeu = 0) {
   const { F } = b;
   const near = b.lod === 0;
-  const ws = near ? (lean ? 10 : 12) : 6;
+  // wsNeu: Teilung für den neuen Körper (B10), sonst wie bisher
+  const ws = wsNeu || (near ? (lean ? 10 : 12) : 6);
   // lat0: Rand an den Seiten (rad über dem Äquator), tilt: wie weit der Rand vorn steigt und hinten fällt
   const cap = (lat0, tilt, grow = 1.06) => b.xf(c, [-tilt, 0, 0], 1, () => F.ball(0, 0, 0, r * grow, col, { ws, hs: near ? 3 : 2, lat: [lat0, Math.PI / 2] }));
   // Pony: flache Locke am vorderen Rand, leicht zur Seite gescheitelt
@@ -346,23 +506,23 @@ function phone(b, P) {
 // tints: Farben der Oberbekleidung (die erste ist die Vorgabe), poses: erlaubte Haltungen, p: Merkmale der Figur.
 const CLOTH = CITY.cloth;
 const KINDS = {
-  mann: { tints: [CLOTH[1], CLOTH[3], CLOTH[2], CLOTH[0], CLOTH[8]], poses: ['stand', 'walk', 'wave', 'cheer', 'sit'], p: { skin: SKIN[1], hair: { style: 'short', col: HAIR[0] }, pants: PANTS[0] } },
-  frau: { tints: [CLOTH[0], CLOTH[7], CLOTH[6], CLOTH[4], CLOTH[3]], poses: ['stand', 'walk', 'wave', 'cheer', 'sit'], p: { skin: SKIN[0], hair: { style: 'pony', col: HAIR[2] }, pants: PANTS[1], shoe: SHOE[1] } },
-  frau2: { tints: [CLOTH[5], CLOTH[6], CLOTH[1], CLOTH[7]], poses: ['stand', 'walk', 'wave'], p: { skin: SKIN[3], hair: { style: 'curly', col: HAIR[1] }, dress: true, shoe: SHOE[3], lean: true } },
-  opa: { tints: [0xb5523b, 0x6b7fa8, 0x7a8f5a], poses: ['stand', 'walk', 'sit'], p: { skin: SKIN[0], hair: { style: 'bald', col: HAIR[3] }, pants: PANTS[2], hat: flatCap(0x8a7f6f), hatH: 0.08, stick: true, lean: true } },
-  oma: { tints: [0xb07cc6, 0xf4a6c0, 0x5fbfb0], poses: ['stand', 'walk', 'wave', 'sit'], p: { skin: SKIN[1], hair: { style: 'bun', col: HAIR[3] }, dress: true, shoe: SHOE[0], bag: true, lean: true } },
+  mann: { tints: [CLOTH[1], CLOTH[3], CLOTH[2], CLOTH[0], CLOTH[8]], poses: ['stand', 'walk', 'wave', 'cheer', 'sit'], p: { statur: 1.1, skin: SKIN[1], hair: { style: 'short', col: HAIR[0] }, pants: PANTS[0] } },
+  frau: { tints: [CLOTH[0], CLOTH[7], CLOTH[6], CLOTH[4], CLOTH[3]], poses: ['stand', 'walk', 'wave', 'cheer', 'sit'], p: { statur: 0.94, skin: SKIN[0], hair: { style: 'pony', col: HAIR[2] }, pants: PANTS[1], shoe: SHOE[1] } },
+  frau2: { tints: [CLOTH[5], CLOTH[6], CLOTH[1], CLOTH[7]], poses: ['stand', 'walk', 'wave'], p: { statur: 0.96, skin: SKIN[3], hair: { style: 'curly', col: HAIR[1] }, dress: true, shoe: SHOE[3], lean: true } },
+  opa: { tints: [0xb5523b, 0x6b7fa8, 0x7a8f5a], poses: ['stand', 'walk', 'sit'], p: { statur: 1.08, skin: SKIN[0], hair: { style: 'bald', col: HAIR[3] }, pants: PANTS[2], hat: flatCap(0x8a7f6f), hatH: 0.08, stick: true, lean: true } },
+  oma: { tints: [0xb07cc6, 0xf4a6c0, 0x5fbfb0], poses: ['stand', 'walk', 'wave', 'sit'], p: { statur: 1.1, skin: SKIN[1], hair: { style: 'bun', col: HAIR[3] }, dress: true, shoe: SHOE[0], bag: true, lean: true } },
   kind: { tints: [CLOTH[3], CLOTH[0], CLOTH[1], CLOTH[2], CLOTH[7]], poses: ['stand', 'walk', 'wave', 'cheer'], p: { s: 0.66, skin: SKIN[2], hair: { style: 'curly', col: HAIR[4] }, pants: PANTS[3], shoe: SHOE[2], balloon: true, lean: true } },
   radler: { tints: [CLOTH[2], CLOTH[5], CLOTH[1]], poses: ['stand'], p: { skin: SKIN[1], hair: null, pants: PANTS[1], hat: helmet(0x3f8fd0), hatH: 0.14, bike: true } },
   gassi: { tints: [CLOTH[6], CLOTH[8], CLOTH[0]], poses: ['stand', 'walk'], p: { skin: SKIN[2], hair: { style: 'bob', col: HAIR[0] }, pants: PANTS[4], dog: true, lean: true } },
-  markt: { tints: [CLOTH[2], CLOTH[0], CLOTH[1]], poses: ['stand', 'wave'], p: { skin: SKIN[1], hair: { style: 'bald', col: HAIR[4] }, pants: PANTS[2], hat: strawHat, hatH: 0.24, apron: true, lean: true } },
+  markt: { tints: [CLOTH[2], CLOTH[0], CLOTH[1]], poses: ['stand', 'wave'], p: { statur: 1.12, skin: SKIN[1], hair: { style: 'bald', col: HAIR[4] }, pants: PANTS[2], hat: strawHat, hatH: 0.24, apron: true, lean: true } },
   musik: { tints: [CLOTH[4], CLOTH[8], CLOTH[0]], poses: ['play'], p: { skin: SKIN[3], hair: null, hat: beanie(0xe5483a), hatH: 0.12, pants: PANTS[1], guitar: true, lean: true } },
-  polizei: { tints: [0x3f5f9a], poses: ['stand', 'wave'], p: { skin: SKIN[0], hair: { style: 'bald', col: HAIR[0] }, pants: 0x2f4f86, shoe: SHOE[1], hat: policeCap, hatH: 0.26, vest: true, lean: true } },
+  polizei: { tints: [0x3f5f9a], poses: ['stand', 'wave'], p: { statur: 1.1, skin: SKIN[0], hair: { style: 'bald', col: HAIR[0] }, pants: 0x2f4f86, shoe: SHOE[1], hat: policeCap, hatH: 0.26, vest: true, lean: true } },
   fan: { tints: [CLOTH[0], CLOTH[3], CLOTH[1], CLOTH[2], CLOTH[7]], poses: ['cheer', 'wave', 'film', 'signHallo', 'signDanke', 'signEhre', 'signLive'], p: { skin: SKIN[0], hair: { style: 'short', col: HAIR[0] }, pants: PANTS[3] } },
   fan2: { tints: [CLOTH[7], CLOTH[6], CLOTH[4], CLOTH[0]], poses: ['cheer', 'wave', 'film', 'signHallo', 'signDanke'], p: { skin: SKIN[2], hair: { style: 'pony', col: HAIR[0] }, pants: PANTS[1] } },
 };
 const SIGNS = { signHallo: 'f:hallo', signDanke: 'f:danke', signEhre: 'f:ehre', signLive: 'f:live' };
 
-function makePerson(b, kind, poseName, o = {}) {
+function makePerson(b, kind, poseName, o = {}, form = 'alt') {
   const K = KINDS[kind];
   const sign = SIGNS[poseName];
   const pose = sign ? 'sign' : poseName;
@@ -385,6 +545,14 @@ function makePerson(b, kind, poseName, o = {}) {
   if (K.p.apron) {
     extras.push((bb, P) => {
       const s = P.s;
+      if (P.rumpf) {
+        // neuer Körper: Schürze vorn über dem ovalen Rumpf, von unter der Hüfte bis zur Brust
+        const { yB, yH, yT, yBr, R } = P.rumpf;
+        const sz = R.huefte[1] / R.huefte[0];
+        const prof = [[R.huefte[0] * 1.08, yB - 0.1 * s - yB], [R.huefte[0] * 1.07, yH - yB], [R.taille[0] * 1.07, yT - yB], [R.brust[0] * 1.06, yBr - yB]];
+        bb.F.lathe(0, yB, 0, prof, PAL.frame, { seg: 6, a0: -0.95, a1: 0.95, top: false, sz, ks: [0.9, 1, 1.02, 1] });
+        return;
+      }
       const y0 = P.neckY - 0.58 * s;
       const prof = [[0.205 * s, -0.12 * s], [0.226 * s, 0.1 * s], [0.238 * s, 0.3 * s], [0.212 * s, 0.42 * s]];
       bb.F.lathe(0, y0, 0, prof, PAL.frame, { seg: 6, a0: -0.95, a1: 0.95, top: false, ks: [0.9, 1, 1.02, 1] });
@@ -394,6 +562,28 @@ function makePerson(b, kind, poseName, o = {}) {
     extras.push((bb, P) => {
       const s = P.s;
       const near = bb.lod === 0;
+      if (P.rumpf) {
+        // neuer Körper: Gürtel um die Taille, Schnalle vorn, Stern auf der Brust
+        const { yT, yBr, R } = P.rumpf;
+        const sz = R.taille[1] / R.taille[0];
+        bb.F.lathe(0, yT - 0.035 * s, 0, [[R.taille[0] * 1.04, 0], [R.taille[0] * 1.04, 0.06 * s]], CITY.ink, { seg: near ? 8 : 6, top: false, sz });
+        if (!near) return;
+        bb.F.box(0, yT - 0.027 * s, R.taille[1] * 1.04 - 0.004, 0.07 * s, 0.045 * s, 0.022 * s, CITY.gold, { skip: 'kb' });
+        const a = -0.32;
+        const rx = R.brust[0] * 0.98;
+        const rz = R.brust[1] * 0.98;
+        const pz = [Math.sin(a) * rx, yBr, Math.cos(a) * rz + 0.004];
+        facing(bb, pz, norm([Math.sin(a) / rx, 0.05, Math.cos(a) / rz]), () => {
+          const pts = [[0, 0, 0]];
+          for (let i = 0; i <= 10; i++) {
+            const u = Math.PI / 2 + (i / 10) * TAU;
+            const rr = (i % 2 ? 0.017 : 0.038) * s;
+            pts.push([Math.cos(u) * rr, Math.sin(u) * rr, 0]);
+          }
+          bb.G.poly(pts, CITY.gold, { flat: true });
+        });
+        return;
+      }
       const y0 = P.neckY - 0.58 * s;
       // Gürtel auf der Naht von Hose und Jacke (gleiche Teilung wie der Rumpf, damit die Kanten parallel laufen)
       bb.F.lathe(0, y0 + 0.1 * s, 0, [[0.218 * s, 0], [0.222 * s, 0.06 * s]], CITY.ink, { seg: near ? 10 : 6, top: false });
@@ -415,7 +605,8 @@ function makePerson(b, kind, poseName, o = {}) {
       });
     });
   }
-  const info = figure(b, { ...p, extra: (bb, P) => extras.forEach((fn) => fn(bb, P)) });
+  const extra = (bb, P) => extras.forEach((fn) => fn(bb, P));
+  const info = form === 'alt' ? figure(b, { ...p, extra }) : figurNeu(b, { ...p, extra }, form);
   // Leine bis zum Halsband des Hundes, der als eigener Baustein daneben sitzt (dogFor)
   if (K.p.dog && b.lod === 0) {
     const h = info.P.hands[0];
@@ -432,26 +623,58 @@ function makePerson(b, kind, poseName, o = {}) {
   return { w: info.w, d: info.d, h, pose: poseName, person: kind, sit: pose === 'sit', with: K.p.dog ? 'dog' : K.p.bike ? 'bikeLean' : K.p.guitar ? 'guitarCase' : balloonPose ? 'balloon_' + pose : undefined, fleck };
 }
 
-const defs = {};
-for (const [kind, K] of Object.entries(KINDS)) {
-  for (const pose of K.poses) {
-    defs[kind + '_' + pose] = {
-      kind: 'person', tints: K.tints, far: true, fade: 0.9, low: 0.84,
-      make: (b) => makePerson(b, kind, pose),
+/**
+ * Prüfschalter des Menschen-Prototyps (Paket B10, ?debug&menschen=neu): Die Orte bauen ihre Menschen dann in allen
+ * drei Fassungen (alt, 32 = neuer Körper mit Kopf 1 : 3,2, 45 = 1 : 4,5) als eigene Stücke und zeigen eine davon; der
+ * Tausch geht in derselben Seite (__MA.menschen), für die Messung auf dem Laptop. Ohne Schalter bleibt alles wie es war.
+ */
+export const MENSCHEN = {
+  pruef: typeof location !== 'undefined' && /[?&]menschen=neu/.test(location.search),
+  formen: ['alt', '32', '45'],
+  zeigen: '45',
+};
+export { FORMEN };
+
+/** Die Figuren-Bausteine einer Fassung (form 'alt' oder ein Schlüssel aus FORMEN): Art_Haltung, Walte, Luftballons. */
+function figurDefs(form) {
+  const defs = {};
+  const fig = (b, p) => (form === 'alt' ? figure(b, p) : figurNeu(b, p, form));
+  for (const [kind, K] of Object.entries(KINDS)) {
+    for (const pose of K.poses) {
+      defs[kind + '_' + pose] = {
+        kind: 'person', tints: K.tints, far: true, fade: 0.9, low: 0.84,
+        make: (b) => makePerson(b, kind, pose, {}, form),
+      };
+    }
+  }
+  // Walte (Memes, „Wo ist Walte?“): versteckt sich in manchen Folgen hinter dem Zielbrunnen und filmt mit dem Handy –
+  // gelbe Mütze, grüne Jacke. Eine eigene Art (kind 'walte'), damit ihn keine Zufallswahl unter die Leute mischt; der
+  // Ort baut ihn als verstecktes Stück (city.js group.walte), das nur BrunnenTV zeigt (scenes/tv.js)
+  defs.walte = {
+    kind: 'walte', tints: [0x2f8f5b], far: true, fade: 0.9, low: 0.84,
+    make: (b) => {
+      const info = fig(b, { skin: SKIN[1], hair: { style: 'short', col: HAIR[1] }, pants: PANTS[1], hat: beanie(0xf2c230), hatH: 0.12, pose: 'film', extra: phone });
+      return { w: info.w, d: info.d, h: info.h, pose: 'film', person: 'walte', fleck: [0.8, 0.7] };
+    },
+  };
+  // Luftballon des Kindes: Ursprung wie die Figur (gleiche Lage), die Schnur beginnt in ihrer Hand
+  for (const pose of ['stand', 'walk']) {
+    defs['balloon_' + pose] = {
+      kind: 'small', tints: [PAL.red], far: true, fade: 0.1,
+      make: (b) => {
+        const P = fig(new Bau(), { ...KINDS.kind.p, pose }).P;
+        balloon(b, P.hands[0], 0xffffff);
+        return { w: 0.5, d: 0.4, h: P.hands[0][1] + 1.25, at: [0, 0, 0] };
+      },
     };
   }
+  return defs;
 }
-
-// Walte (Memes, „Wo ist Walte?“): versteckt sich in manchen Folgen hinter dem Zielbrunnen und filmt mit dem Handy –
-// gelbe Mütze, grüne Jacke. Eine eigene Art (kind 'walte'), damit ihn keine Zufallswahl unter die Leute mischt; der
-// Ort baut ihn als verstecktes Stück (city.js group.walte), das nur BrunnenTV zeigt (scenes/tv.js)
-defs.walte = {
-  kind: 'walte', tints: [0x2f8f5b], far: true, fade: 0.9, low: 0.84,
-  make: (b) => {
-    const info = figure(b, { skin: SKIN[1], hair: { style: 'short', col: HAIR[1] }, pants: PANTS[1], hat: beanie(0xf2c230), hatH: 0.12, pose: 'film', extra: phone });
-    return { w: info.w, d: info.d, h: info.h, pose: 'film', person: 'walte', fleck: [0.8, 0.7] };
-  },
-};
+const defs = figurDefs('alt');
+// (die Luftballons stehen in der Liste wie früher hinter dem Rad: dieselbe Reihenfolge der Bausteine wie vor B10)
+const BALLONS = { balloon_stand: defs.balloon_stand, balloon_walk: defs.balloon_walk };
+delete defs.balloon_stand;
+delete defs.balloon_walk;
 
 // Begleiter als eigene kleine Bausteine; ihr Platz neben der Figur steht in info.at (in Figur-Koordinaten)
 defs.dog = { kind: 'animal', tints: [0xc9a477, 0x8a5a3c, 0xf2f0ea, 0x3a3f47], far: true, fade: 0.5, low: 0.86, make: (b) => (dog(b, 0xffffff), { w: 0.4, d: 0.7, h: 0.6, at: DOG_AT, fleck: [0.6, 0.85] }) };
@@ -475,17 +698,7 @@ function taube(b, peck) {
 defs.pigeon = { kind: 'animal', far: false, fade: 0.2, make: (b) => (pigeon(b, false), { w: 0.16, d: 0.3, h: 0.25 }) };
 defs.pigeonPeck = { kind: 'animal', far: false, fade: 0.2, make: (b) => (pigeon(b, true), { w: 0.16, d: 0.3, h: 0.2 }) };
 defs.bikeLean = { kind: 'small', far: true, fade: 0.6, make: (b) => (bike(b, 0, 0, 0x4fae6a), { w: 0.6, d: 1.4, h: 1.05, at: BIKE_AT }) };
-// Luftballon des Kindes: Ursprung wie die Figur (gleiche Lage), die Schnur beginnt in ihrer Hand
-for (const pose of ['stand', 'walk']) {
-  defs['balloon_' + pose] = {
-    kind: 'small', tints: [PAL.red], far: true, fade: 0.1,
-    make: (b) => {
-      const P = figure(new Bau(), { ...KINDS.kind.p, pose }).P;
-      balloon(b, P.hands[0], 0xffffff);
-      return { w: 0.5, d: 0.4, h: P.hands[0][1] + 1.25, at: [0, 0, 0] };
-    },
-  };
-}
+Object.assign(defs, BALLONS);
 defs.guitarCase = { kind: 'small', far: false, fade: 0.2, make: (b) => (guitarCase(b), { w: 0.6, d: 1.0, h: 0.12, at: [0.25, 0, 0.75] }) };
 
 // --- Die Fangruppe: Körper verschmolzen, Arme als Instanzen, die winken ---------------------------------------------
@@ -630,23 +843,28 @@ const STAND_POSE = { ...POSES.stand, dip: 0 };
  * Figur-Koordinaten oder null) }; jede Geometrie wie kit.geo() (tint, fixed, gloss …). dogCol: Fell des Hundes (nur
  * 'gassi': er trabt an der Leine mit).
  */
-export function walkFrames(kind, dogCol = 0xc9a477) {
+export function walkFrames(kind, dogCol = 0xc9a477, form = 'alt') {
   const K = KINDS[kind];
   const hold = !!(K.p.stick || K.p.dog);
   const make = (pose, trot) => {
     const b = new Bau({ lod: 0, fade: 0.9, low: 0.84 });
-    makePerson(b, kind, pose);
+    makePerson(b, kind, pose, {}, form);
     if (K.p.dog) b.at(DOG_AT[0], 0, DOG_AT[2], 0, () => dog(b, dogCol, trot));
     return b.done({ name: kind + '_gehend', kind: 'person', tints: K.tints });
   };
   const walk = [];
   for (let i = 0; i < WALK_FRAMES; i++) walk.push(make(walkPose(i / WALK_FRAMES, hold), (i / WALK_FRAMES * 2) % 1));
-  return { walk, stand: make(STAND_POSE, 0), s: K.p.s ?? 1, hold, dog: K.p.dog ? DOG_AT : null };
+  // neuer Körper: längere Beine, längere Schritte (mensch.js masse().schritt); der Fuß am Boden gleitet mit
+  const s = K.p.s ?? 1;
+  const schritt = form === 'alt' ? 1 : masse(form, s, K.p.statur ?? 1).schritt;
+  return { walk, stand: make(STAND_POSE, 0), s, stride: STRIDE * s * schritt, hold, dog: K.p.dog ? DOG_AT : null };
 }
 
 /** Menschen. kit.pick(rnd, { kinds, poses }) wählt einen passenden Namen. */
-export function createPeopleKit(F) {
-  const kit = makeKit(F, defs);
+export function createPeopleKit(F, form = 'alt') {
+  // eine neue Fassung tauscht nur die Figuren (Art_Haltung, Walte, Luftballons); Tiere, Rad, Fangruppe bleiben
+  const kit = makeKit(F, form === 'alt' ? defs : { ...defs, ...figurDefs(form) });
+  kit.form = form;
   kit.kinds = Object.keys(KINDS);
   kit.posesOf = (kind) => KINDS[kind].poses.slice();
   kit.pick = (rnd, { kinds = null, poses = null } = {}) => {
