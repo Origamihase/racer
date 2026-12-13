@@ -1,8 +1,9 @@
-// B8 Häuser-Prototyp (Gate 3, Schalter ?haeuser=neu): Dreiecksbudget der neuen Nahform je Hausbaustein,
-// Fernform (ab 260 m) unverändert, keine kaputten Ecken. Ohne Schalter baut der Baukasten wie bisher
-// (das prüfen Bilderbogen und Welt-Probe am Bild); hier wird HAEUSER.neu im Speicher umgeschaltet.
-// Budget aus Phase A: je nahem Haus im Mittel +100 bis +170 Dreiecke; große Stadthäuser (Art city, viele
-// flache Fenster) dürfen im Mittel bis +300, kein Baustein mehr als 40 % über seiner bisherigen Nahform.
+// Häuser der Ausbaustufe „Stylized 3D“ (Pakete B8/B9): Dreiecksbudget der Nahform je Hausart gegen den Stand vor
+// B8, Fernform (ab 260 m) gleich wie vor B8, keine kaputten Ecken. Dazu die geteilten Ecken (B9, composeGeo mit
+// Index): jedes verschmolzene Stück zeichnet Dreieck für Dreieck Bit für Bit dasselbe wie ohne Index (gleiches Bild)
+// und braucht je Hausart mindestens 40 % weniger Ecken.
+// Budget aus Phase A, von Michael zu Gate 3 freigegeben: je nahem Haus im Mittel höchstens +170 Dreiecke gegen den
+// Stand vor B8 (main cd1350e), Großstadt (Art city, viele flache Fenster) +300.
 
 // Minimaler DOM-Ersatz wie in citykit-test: die Baukästen malen ihre Schilder auf Canvas (hier ohne Bild)
 const ctx = new Proxy({}, {
@@ -22,10 +23,16 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
-const { HAEUSER } = await import('../src/world/kit/citycore.js');
+const { composeGeo } = await import('../src/world/kit/citycore.js');
 
-const ARTEN = ['village', 'shop', 'town', 'city'];
-const TEILE = ['tint', 'fixed', 'gloss', 'water', 'light'];
+// Stand vor B8 (main cd1350e, gezählt mit derselben Zählung): Mittel der Dreiecke je Haus, nah und fern
+const VORHER = {
+  village: { nah: 1035, fern: 384 },
+  shop: { nah: 1156, fern: 358 },
+  town: { nah: 1011, fern: 378 },
+  city: { nah: 996, fern: 746 },
+};
+const TEILE = ['tint', 'fixed', 'gloss', 'water', 'light', 'roof'];
 let fehler = 0;
 const ok = (b, msg) => {
   if (!b) {
@@ -34,78 +41,94 @@ const ok = (b, msg) => {
   }
 };
 
-/** Dreiecke, Ecken und eine Prüfsumme der Lagen eines gebauten Bausteins (alle Materialteile). */
-function mass(g) {
-  let tris = 0;
-  let ecken = 0;
-  let summe = 0;
-  let kaputt = 0;
+// gezählt wie vor B8 (ohne die Dachflächen, roof): so sind die Zahlen in VORHER entstanden
+const tris = (g) => TEILE.filter((k) => k !== 'roof').reduce((n, k) => n + (g && g[k] ? g[k].attributes.position.count / 3 : 0), 0);
+const kaputt = (g) => {
+  let n = 0;
   for (const k of TEILE) {
     const x = g && g[k];
     if (!x) continue;
-    const pos = x.attributes.position.array;
-    tris += (x.index ? x.index.count : x.attributes.position.count) / 3;
-    ecken += x.attributes.position.count;
-    for (let i = 0; i < pos.length; i++) {
-      if (!Number.isFinite(pos[i])) kaputt++;
-      summe += pos[i] * ((i % 7) + 1);
+    for (const v of x.attributes.position.array) if (!Number.isFinite(v)) n++;
+  }
+  return n;
+};
+
+/** Ein verschmolzenes Stück mit Index gegen dasselbe ohne: Dreieck für Dreieck gleiche Bits in allen Attributen. */
+function gleich(items) {
+  const a = composeGeo(items, { teilen: false });
+  const b = composeGeo(items);
+  let ecken = [0, 0];
+  for (const k of ['matte', 'gloss', 'water', 'light']) {
+    const x = a[k];
+    const y = b[k];
+    if (!x || !y) {
+      if (x || y) return { fehler: `${k}: nur in einer Fassung` };
+      continue;
+    }
+    const I = y.index.array;
+    if (I.length !== x.attributes.position.count) return { fehler: `${k}: ${I.length / 3} statt ${x.attributes.position.count / 3} Dreiecke` };
+    for (const name of Object.keys(x.attributes)) {
+      const A = x.attributes[name];
+      const B = y.attributes[name];
+      if (!B) return { fehler: `${k}: ${name} fehlt` };
+      const ua = new Uint32Array(A.array.buffer, A.array.byteOffset, A.array.length);
+      const ub = new Uint32Array(B.array.buffer, B.array.byteOffset, B.array.length);
+      const sz = A.itemSize;
+      for (let i = 0; i < I.length; i++) {
+        for (let j = 0; j < sz; j++) if (ua[i * sz + j] !== ub[I[i] * sz + j]) return { fehler: `${k}: ${name} an Ecke ${i} anders` };
+      }
+    }
+    ecken = [ecken[0] + x.attributes.position.count, ecken[1] + y.attributes.position.count];
+  }
+  return { ecken };
+}
+
+const city = createCityKit(W);
+const je = {};
+for (const name of city.town.list()) {
+  const kind = city.info(name).kind;
+  if (!VORHER[kind]) continue;
+  const nah = city.town.geo(name, false);
+  const fern = city.town.geo(name, true);
+  ok(kaputt(nah) + kaputt(fern) === 0, `${name}: ungültige Lagen`);
+  const p = (je[kind] ??= { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 });
+  p.n++;
+  p.nah += tris(nah);
+  p.fern += tris(fern);
+  // ein Haus allein und gedreht verschmolzen, nah und fern
+  for (const g of [nah, fern]) {
+    const r = gleich([{ g, x: 3, y: 0.5, z: -7, ry: 0.7, tint: 0xd9c3a0 }]);
+    ok(!r.fehler, `${name}: mit Index nicht dasselbe Bild (${r.fehler})`);
+    if (r.ecken && g === nah) {
+      p.ohne += r.ecken[0];
+      p.mit += r.ecken[1];
     }
   }
-  return { tris, ecken, summe, kaputt };
-}
-
-function baue() {
-  const city = createCityKit(W);
-  const out = {};
-  for (const name of city.town.list()) {
-    const kind = city.info(name).kind;
-    if (!ARTEN.includes(kind)) continue;
-    out[name] = { kind, nah: mass(city.town.geo(name, false)), fern: mass(city.town.geo(name, true)) };
-  }
-  return out;
-}
-
-HAEUSER.neu = false;
-const alt = baue();
-HAEUSER.neu = true;
-const neu = baue();
-HAEUSER.neu = false;
-
-const je = {};
-let schlimmst = { name: '', q: 0 };
-const gleich = [];
-for (const [name, a] of Object.entries(alt)) {
-  const b = neu[name];
-  ok(b, `${name}: fehlt im neuen Bau`);
-  if (!b) continue;
-  ok(b.nah.kaputt === 0 && b.fern.kaputt === 0, `${name}: ${b.nah.kaputt + b.fern.kaputt} ungültige Lagen`);
-  ok(b.fern.tris === a.fern.tris && Math.abs(b.fern.summe - a.fern.summe) < 1e-3 * Math.max(1, Math.abs(a.fern.summe)),
-    `${name}: Fernform geändert (${a.fern.tris} → ${b.fern.tris} Dreiecke)`);
-  // Bausteine ohne Fenster nach Variante A (Wartehäuschen, Glastürme, Parkhaus …) bleiben, wie sie sind
-  ok(b.nah.tris >= a.nah.tris, `${name}: neue Nahform ärmer (${a.nah.tris} → ${b.nah.tris})`);
-  if (b.nah.tris === a.nah.tris) gleich.push(name);
-  const q = b.nah.tris / a.nah.tris;
-  if (q > schlimmst.q) schlimmst = { name, q };
-  ok(q <= 1.4, `${name}: Nahform +${((q - 1) * 100).toFixed(0)} % (Grenze 40 %)`);
-  const p = (je[a.kind] ??= { n: 0, plus: 0, ecken: 0 });
-  p.n++;
-  p.plus += b.nah.tris - a.nah.tris;
-  p.ecken += b.nah.ecken - a.nah.ecken;
 }
 const zeilen = [];
-for (const kind of ARTEN) {
+for (const [kind, v] of Object.entries(VORHER)) {
   const p = je[kind];
   ok(p && p.n > 0, `keine Häuser der Art ${kind}`);
   if (!p) continue;
-  const plus = p.plus / p.n;
+  const plus = p.nah / p.n - v.nah;
   const grenze = kind === 'city' ? 300 : 170;
-  ok(plus <= grenze, `${kind}: im Mittel +${plus.toFixed(0)} Dreiecke je Haus (Grenze +${grenze})`);
-  ok(plus >= 60, `${kind}: im Mittel nur +${plus.toFixed(0)} Dreiecke, kommt die neue Nahform überhaupt an?`);
-  zeilen.push(`${kind} ${p.n}× +${plus.toFixed(0)}`);
+  ok(plus <= grenze, `${kind}: im Mittel +${plus.toFixed(0)} Dreiecke je Haus gegen vor B8 (Grenze +${grenze})`);
+  ok(plus >= 60, `${kind}: im Mittel nur +${plus.toFixed(0)} Dreiecke, ist die Nahform aus B8 da?`);
+  ok(Math.abs(p.fern / p.n - v.fern) < 1, `${kind}: Fernform im Mittel ${(p.fern / p.n).toFixed(0)} statt ${v.fern} Dreiecke`);
+  const weg = 1 - p.mit / p.ohne;
+  ok(weg >= 0.4, `${kind}: geteilt nur ${(weg * 100).toFixed(0)} % weniger Ecken (mindestens 40 %)`);
+  zeilen.push(`${kind} ${p.n}× +${plus.toFixed(0)} Dreiecke, Ecken ${Math.round(p.ohne / p.n)} → ${Math.round(p.mit / p.n)} (−${(weg * 100).toFixed(0)} %)`);
 }
+
+// ein ganzes Ortsstück: viele Bausteine (Häuser, Bäume, Laternen …) zusammen, wie city.js die 100-m-Stücke baut
+const namen = city.town.list();
+const stueck = namen.slice(0, 60).map((name, i) => ({ g: city.town.geo(name, false), x: (i % 6) * 14, y: 0, z: -Math.floor(i / 6) * 12, ry: (i % 4) * 0.5, tint: 0xe9d7b0 }));
+const r = gleich(stueck);
+ok(!r.fehler, `Ortsstück aus 60 Bausteinen: mit Index nicht dasselbe Bild (${r.fehler})`);
+if (r.ecken) zeilen.push(`Ortsstück aus 60 Bausteinen ${r.ecken[0]} → ${r.ecken[1]} Ecken`);
 
 if (fehler) {
   console.error(`haeuser-test: ${fehler} Fehler`);
   process.exit(1);
 }
-console.log(`✓ haeuser-test: Nahform je Haus im Mittel ${zeilen.join(', ')} Dreiecke; höchstens +${((schlimmst.q - 1) * 100).toFixed(0)} % (${schlimmst.name}); Fernform unverändert; ${gleich.length} Bausteine ohne neue Fenster gleich`);
+console.log(`✓ haeuser-test: ${zeilen.join('; ')}; Fernform wie vor B8; mit Index Bit für Bit dasselbe Bild`);

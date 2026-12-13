@@ -99,7 +99,8 @@ export function buildWalkers(core, list) {
   }).sort((a, b) => a.a - b.a);
   // erste Lage: stehend am Startpunkt; composeGeo bringt Farben (Instanzfarbe der Kleidung) und Reihenfolge
   const items = ws.map((w) => ({ g: w.F.geo, x: w.x, y: w.y, z: -w.u0, ry: 0, tint: w.tint }));
-  const geo = composeGeo(items);
+  // ohne Index: jede Figur verschiebt ihre Ecken Bild für Bild einzeln (Lagen mp/gp in Reihenfolge der Quelle)
+  const geo = composeGeo(items, { teilen: false });
   let mo = 0;
   let go = 0;
   for (const w of ws) {
