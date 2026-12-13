@@ -1,9 +1,10 @@
 // Das Navi im Mittelbildschirm (nur „Navi ferngesteuert XXL“), in Fahrtrichtung und schräg von oben wie das Navi im
-// Lkw-Spiel: weit weg von der nächsten Handlung die echte Karte (Straßen, Orte, Route), nah an ihr und abseits der
-// Autobahn die Nahansicht – die Straße so, wie die Welt sie baut (roadahead.js, COMMON.md §9), mit ihren echten
-// Querschnitten (Fahrbahnen, Mittelstreifen, Leitlinien); beide liegen auf demselben Boden, blenden mit gleichem Kurs
-// und Maßstab über und gehen zum Horizont hin in Dunst über. Die Karte bekommt fast die ganze Fläche (Besitzer,
-// 26.11.2026: „eine große (korrekte) Karte und eine Zeile darüber“): oben eine einzige Zeile mit der Ansage als Satz
+// Lkw-Spiel: nah dran die Nahansicht – die Straße so, wie die Welt sie baut (roadahead.js, COMMON.md §9), mit ihren
+// echten Querschnitten (Fahrbahnen, Mittelstreifen, Leitlinien) und der Route genau darauf. Die echte Karte (Straßen,
+// Orte, Landschaft, Route) nur kurz als Überblick nach einem neuen Navi-Ziel und auf Überfahrten (Besitzer, 13.12.2026:
+// „Wenn sich das Navi-Ziel ändert, ist ein kurzer Zoom out in Ordnung. Bleib bitte sonst recht nah dran“). Beide liegen
+// auf demselben Boden, blenden mit gleichem Kurs und Maßstab über und gehen zum Horizont hin in Dunst über. Das Navi
+// bekommt fast die ganze Fläche (Besitzer, 26.11.2026: „eine große (korrekte) Karte und eine Zeile darüber“): oben eine einzige Zeile mit der Ansage als Satz
 // („In 800 m bei Ausfahrt 7 Hanau rechts abfahren“, naviLine), unten eine schmale Zeile mit dem Ziel, Kartenkilometern
 // und Ankunft in der Uhr des Spiels, darunter dünn der Fortschritt. Kein Bieterbalken (das Gebot steht im Chat), kein
 // zweites Schild für die nächste Ausfahrt (sie steht als Knopf auf der Karte). Überfahrten hüpfen, ein neues Ziel
@@ -142,6 +143,21 @@ function flagPop(m) {
   const rv = m.reroute;
   return rv < 2 ? 1 + 0.35 * Math.max(0, Math.sin(clamp((rv - 1.1) / 0.5, 0, 1) * Math.PI)) : 1;
 }
+/**
+ * Reisemaßstab der Nahansicht (Bildpunkte je Meter der Fahrt am Auto) auf Autobahn und Landstraße ohne nahe Handlung:
+ * rund 2,3 km bzw. 1,9 km Straße bis zum Dunst, die Autobahn gut 17 px breit.
+ */
+const CRUISE_Q = { ab: 0.5, land: 0.6 };
+/**
+ * Kurzer Überblick nach einem neuen Navi-Ziel (Besitzer, 13.12.2026: „Wenn sich das Navi-Ziel ändert, ist ein kurzer
+ * Zoom out in Ordnung“): bis hold Sekunden nach dem neuesten Ziel, zusammen höchstens max Sekunden und frühestens
+ * pause Sekunden nach dem letzten Überblick, die Karte so weit hinaus, dass die neue Route zwischen Ansage und Zielzeile
+ * passt (overviewK), höchstens bis minK Bildpunkte je Kartenkilometer und mindestens um den Faktor zoom weiter als die
+ * Nahansicht; liegt das Ziel nicht voraus, dreht sie dabei das Ziel nach oben. carY: Lage des Autos, wenn die Route
+ * erst zurückführt; rate: Tempo von Zoom und Drehung (1/s), fade: Sekunden für das Überblenden zwischen Karte und
+ * Nahansicht.
+ */
+const OVERVIEW = { hold: 4.5, max: 7, pause: 20, carY: 0.6, minK: 1.5, zoom: 0.5, rate: 2.6, fade: 0.6 };
 /** Lage des Autos im Bild (Anteil der Höhe): knapp über der Zielkarte, der Boden davor zählt. */
 const CAR_Y = 0.79;
 /**
@@ -161,7 +177,7 @@ const RIVER_NAME = { size: 15, close: 17, room: 34 };
  * Das Auto als kleiner schwarzer Pfeil, flach auf dem Boden (c = cos der Neigung staucht ihn), mit etwas Dicke wie ein
  * Spielzeug und einem weichen Hof.
  */
-function drawGroundCar(ctx, x, y, size, c, glow) {
+function drawGroundCar(ctx, x, y, size, c, glow, ang = 0) {
   ctx.save();
   ctx.translate(x, y);
   if (glow) {
@@ -171,15 +187,18 @@ function drawGroundCar(ctx, x, y, size, c, glow) {
     ctx.fill();
   }
   const k = size / 40;
+  // ang: Drehung auf dem Boden (im Uhrzeigersinn), wenn die Karte im Überblick nicht in Fahrtrichtung zeigt
+  const ca = Math.cos(ang);
+  const sa = Math.sin(ang);
+  const P = (px, py, dy = 0) => [(px * ca - py * sa) * k, (px * sa + py * ca) * k * c + dy];
   const body = (dy) => {
     ctx.beginPath();
-    const P = (px, py) => [px * k, py * k * c + dy];
-    ctx.moveTo(...P(0, -21));
-    ctx.lineTo(...P(13, 13.5));
-    ctx.quadraticCurveTo(...P(14.2, 17.4), ...P(10.6, 16.2));
-    ctx.lineTo(...P(0, 7));
-    ctx.lineTo(...P(-10.6, 16.2));
-    ctx.quadraticCurveTo(...P(-14.2, 17.4), ...P(-13, 13.5));
+    ctx.moveTo(...P(0, -21, dy));
+    ctx.lineTo(...P(13, 13.5, dy));
+    ctx.quadraticCurveTo(...P(14.2, 17.4, dy), ...P(10.6, 16.2, dy));
+    ctx.lineTo(...P(0, 7, dy));
+    ctx.lineTo(...P(-10.6, 16.2, dy));
+    ctx.quadraticCurveTo(...P(-14.2, 17.4, dy), ...P(-13, 13.5, dy));
     ctx.closePath();
   };
   const lift = 4 * (1 - c) + 1;
@@ -206,16 +225,17 @@ function drawGroundCar(ctx, x, y, size, c, glow) {
   ctx.fill();
   ctx.fillStyle = '#3a3d44';
   ctx.beginPath();
-  ctx.moveTo(0, -21 * k * c - 0.5);
-  ctx.lineTo(13 * k, 13.5 * k * c - 0.5);
-  ctx.quadraticCurveTo(14.2 * k, 17.4 * k * c - 0.5, 10.6 * k, 16.2 * k * c - 0.5);
-  ctx.lineTo(0, 7 * k * c - 0.5);
+  ctx.moveTo(...P(0, -21, -0.5));
+  ctx.lineTo(...P(13, 13.5, -0.5));
+  ctx.quadraticCurveTo(...P(14.2, 17.4, -0.5), ...P(10.6, 16.2, -0.5));
+  ctx.lineTo(...P(0, 7, -0.5));
   ctx.closePath();
   ctx.fill();
   // Mini Adams rote Kappe als Punkt vorn auf dem Pfeil
   ctx.fillStyle = '#e0301e';
   ctx.beginPath();
-  ctx.ellipse(0, -2 * k * c - 0.5, 3 * k, 3 * k * c, 0, 0, Math.PI * 2);
+  const cap = P(0, -2, -0.5);
+  ctx.ellipse(cap[0], cap[1], 3 * k, 3 * k * c, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -249,12 +269,21 @@ export class NaviScreen {
     this.cam = new Persp();
     this.tv = new TiltView(this.view, this.cam);
     this.tilt = undefined; // schräge Sicht möglich (WebGL)? Beim ersten Bild geprüft
-    this.logK = Math.log(12);
-    this.logQ = Math.log(0.17); // Maßstab der Nahansicht: Bildpunkte je Meter der Fahrt (am Auto)
+    this.logQ = Math.log(0.6); // Maßstab der Nahansicht: Bildpunkte je Meter der Fahrt (am Auto)
+    this.logK = this.logQ - Math.log(0.019); // … und der Karte: Bildpunkte je Kartenkilometer
+    this.ovFrom = 0; // Maßstab der Karte, als der Überblick begann
+    this.ovStart = 0; // this.t am Anfang des letzten Überblicks …
+    this.ovEndT = -Infinity; // … und an seinem Ende
+    this.lastTargetT = Infinity; // m.targetT im letzten Bild
+    this.carY = CAR_Y; // Lage des Autos im Bild (Anteil der Höhe): im Überblick ggf. weiter oben (OVERVIEW.carY) …
+    this.ovY = CAR_Y; // … dorthin rückt es im laufenden Überblick
+    this.ovPhi = null; // im Überblick oben: diese Richtung (Winkel in der Karte, zum Ziel) oder null (Fahrtrichtung)
+    this.phiOff = 0; // Drehung der Karte gegen die Fahrtrichtung (Bogenmaß), im Überblick zum Ziel hin
     this.kmPerM0 = 0; // Stauchung der letzten Straße (Kartenkilometer je Meter der Fahrt)
     this.budget = 3; // ms je Bild für die nächsten Kartenausschnitte (mindestens ein Stück)
-    this.closeW = 0; // 0 = Karte, 1 = Nahansicht (dazwischen blenden beide über)
-    this.closeOn = false;
+    this.closeW = 1; // 0 = Karte, 1 = Nahansicht (dazwischen blenden beide über)
+    this.closeOn = true;
+    this.ov = null; // Überblick nach einem neuen Ziel: 'out' (hinaus), 'back' (auf der Karte zurück), null (Nahansicht)
     this.prev = new Map(); // Lage der Namen vom letzten Bild
     this.tags = []; // Rechtecke der Ausfahrt-Knöpfe auf der Karte (die Namen weichen ihnen aus)
     this.top = LINE.y + LINE.h + 4; // bis hierher (Bildzeile) reicht die Ansage (mit dem Hinweis auf eine neue Route)
@@ -264,19 +293,14 @@ export class NaviScreen {
     this.stats = { ms: 0, n: 0, total: 0, max: 0 };
   }
 
-  /** Zielmaßstab in Bildpunkten je Kilometer, je nach Lage und nächster Handlung. */
-  targetK(m, ins, h) {
-    const kind = m.pose.kind;
+  /**
+   * Maßstab der Karte (Bildpunkte je Kartenkilometer), wenn sie statt der Nahansicht zu sehen ist: auf einer Überfahrt
+   * ihr Maßstab, sonst (kurz nach einem neuen Ziel) der Überblick über die neue Route (overviewK).
+   */
+  targetK(m, ins, w, h) {
     const hop = m.hop ? m.hopPose() : null;
     if (hop) return this.hopK((hop.a1 - hop.a0) * kmPerUnit(m.pose.y));
-    if (kind === 'stadt') return 150;
-    if (kind === 'zub' || kind === 'term') return 95;
-    if (kind === 'ramp' || kind === 'auf' || kind === 'conn') return 80;
-    const base = kind === 'land' ? 26 : 9;
-    if (ins.turn === 'exit' || ins.turn === 'arrive' || ins.turn === 'stop' || ins.turn === 'faehre' || ins.turn === 'zug' || ins.turn === 'flug') {
-      if (isFinite(ins.km) && ins.km > 0) return clamp(150 / Math.max(ins.km, 0.4), base, 110);
-    }
-    return base;
+    return this.overviewK(m, w, h, this.ovY, this.ovPhi ?? Math.atan2(m.pose.dy, m.pose.dx));
   }
 
   /** Maßstab einer Überfahrt von km Kartenkilometern: sie liegt ganz zwischen Auto und Ansage. */
@@ -285,27 +309,86 @@ export class NaviScreen {
   }
 
   /**
-   * Maßstab (Bildpunkte je Kartenkilometer), auf den die Karte als Nächstes hinauszoomt: der Reisemaßstab der Straße,
-   * vor und während einer Überfahrt ihr Maßstab. Der Kartenzeichner hält dafür eine Reserve bereit.
+   * Überblick nach einem neuen Navi-Ziel: so weit hinaus, dass die neue Route vom Auto bis zum Ziel zwischen Ansage,
+   * Zielzeile und Bildränder passt, aber nie weiter als OVERVIEW.minK (dort liegt die Reserve des Kartenzeichners
+   * bereit) und immer ein gutes Stück weiter als die Nahansicht (sonst wäre es kein Überblick). Geprüft wird mit der
+   * Kamera des Navis an jedem Punkt der Route (höchstens gut 300), für die Lage des Autos yCar (Anteil der Höhe) und
+   * die Richtung phi (Winkel in der Karte), die im Bild nach oben zeigt. Liefert
+   * den Maßstab in Bildpunkten je Kartenkilometer.
+   */
+  overviewK(m, w, h, yCar = this.carY, phi = Math.atan2(m.pose.dy, m.pose.dx)) {
+    const close = (this.ovFrom || Math.exp(this.logK)) * OVERVIEW.zoom;
+    const R = m.route;
+    if (!R || !w) return close;
+    const L = R.line;
+    const a0 = Math.max(m.routeA(), 0);
+    const P = L.pts;
+    const pose = m.pose;
+    const ku = kmPerUnit(pose.y);
+    const ux = Math.cos(phi);
+    const uy = Math.sin(phi);
+    // Punkte der Route im Rahmen des Autos (nach oben zeigt phi) in Kartenkilometern: seitlich, voraus
+    const pts = [];
+    const n = L.A.length;
+    const stride = Math.max(1, Math.ceil(n / 300));
+    const take = (x, y) => {
+      const ex = x - pose.x;
+      const ey = y - pose.y;
+      pts.push((ex * uy - ey * ux) * ku, (ex * ux + ey * uy) * ku);
+    };
+    for (let i = 0; i < n; i += stride) if (L.A[i] >= a0) take(P[i * 2], P[i * 2 + 1]);
+    if (n) take(P[n * 2 - 2], P[n * 2 - 1]);
+    const cam = (this.fitCam || (this.fitCam = new Persp())).set(w / 2, h * yCar, this.tilt ? TILT : 0, FOCAL);
+    const far = cam.k ? cam.depthAtY(FOG_Y[1] + 30) : Infinity;
+    const yMin = FOG_Y[1] + 16;
+    const yMax = h - GOAL.h - GOAL.gap - 14;
+    const o = [0, 0, 0];
+    const fits = (k) => {
+      for (let i = 0; i < pts.length; i += 2) {
+        const gz = pts[i + 1] * k;
+        if (gz > far) return false;
+        cam.project(pts[i] * k, gz, o);
+        if (!(o[2] > 0) || o[1] < yMin || o[1] > yMax || o[0] < 24 || o[0] > w - 24) return false;
+      }
+      return true;
+    };
+    if (fits(close)) return close;
+    if (!fits(OVERVIEW.minK)) return OVERVIEW.minK;
+    let lo = Math.log(OVERVIEW.minK);
+    let hi = Math.log(close);
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2;
+      if (fits(Math.exp(mid))) lo = mid;
+      else hi = mid;
+    }
+    return Math.exp(lo);
+  }
+
+  /**
+   * Maßstab (Bildpunkte je Kartenkilometer), auf den die Karte als Nächstes hinauszoomen kann: der gröbste Überblick
+   * nach einem neuen Ziel (das kann jederzeit kommen), vor und während einer Überfahrt ihr Maßstab. Der Kartenzeichner
+   * hält dafür eine Reserve bereit, damit das Hinauszoomen nie auf die Karte warten muss.
    */
   reserveK(m, ins, kT, hop) {
-    if (hop) return kT;
-    let k = Math.min(kT, m.trip.section.kind === 'land' ? 26 : 9);
+    // gut eine halbe Stufe gröber als das Ziel des Zooms: Der Zeichner hält die Reserve nur, solange sie deutlich gröber
+    // ist als die Ansicht (drawTilted), und so deckt sie den Boden, bis der vordere Ausschnitt im Zielmaßstab fertig ist
+    if (hop) return kT * 0.6;
+    let k = OVERVIEW.minK * 0.6;
     const R = m.route;
     if (R && TRANSIT_TURN[ins.turn]) {
       const a0 = m.routeA();
       const mp = R.line.map.find((q) => q.kind === 'transit' && q.a1 > a0);
-      if (mp) k = Math.min(k, this.hopK((mp.a1 - mp.a0) * kmPerUnit(m.pose.y)));
+      if (mp) k = Math.min(k, this.hopK((mp.a1 - mp.a0) * kmPerUnit(m.pose.y)) * 0.6);
     }
     return k;
   }
 
   /**
-   * Zielmaßstab der Nahansicht in Bildpunkten je Meter der Fahrt (am Auto): die nächste Handlung rückt bis knapp
-   * unter die Ansage; auf Autobahn und Landstraße ohne Handlung im Maßstab der Karte (kT Bildpunkte je Kartenkilometer
-   * über kmPerM), mit Handlung höchstens bis zu ihm oder 0,2 px/m hinaus.
+   * Zielmaßstab der Nahansicht in Bildpunkten je Meter der Fahrt (am Auto). Das Navi bleibt nah dran (Besitzer,
+   * 13.12.2026: „Bleib bitte sonst recht nah dran“): auf Autobahn und Landstraße im Reisemaßstab CRUISE_Q; kommt die
+   * nächste Handlung näher, rückt sie bis knapp unter die Ansage (weiter hinein, nie hinaus).
    */
-  targetQ(m, ins, h, kT) {
+  targetQ(m, ins) {
     const sec = m.trip.section;
     // die Stelle der Handlung knapp unter der Ansage, damit man sieht, wie der Weg dort abgeht: die Marke einer
     // Ausfahrt (am Ende der Sperrfläche) oder eines Terminals gut 20 px darunter, die Zielfahne mit ihrem ganzen Mast
@@ -313,12 +396,12 @@ export class NaviScreen {
     const fitQ = (d) => room / Math.max(d + 60, 1);
     const act = ins.dist > 0 && (ins.turn === 'exit' || ins.turn === 'arrive' || ins.turn === 'stop' || TRANSIT_TURN[ins.turn]);
     if (sec.kind === 'ab' || sec.kind === 'land') {
-      const q0 = kT * (sec.kmPerM || 0.02);
-      return act ? clamp(fitQ(ins.dist), Math.min(q0, 0.2), 1.6) : q0;
+      const q0 = CRUISE_Q[sec.kind];
+      return act ? clamp(fitQ(ins.dist), q0, 1.6) : q0;
     }
-    if (sec.kind === 'stadt') return act && ins.turn === 'arrive' ? clamp(fitQ(ins.dist), 0.25, 1.6) : 0.7;
+    if (sec.kind === 'stadt') return act && ins.turn === 'arrive' ? clamp(fitQ(ins.dist), 0.5, 1.6) : 0.7;
     if (sec.kind === 'term') return 0.8;
-    return act && ins.dist < 1200 ? clamp(fitQ(ins.dist), 0.25, 1.6) : 0.5;
+    return act && ins.dist < 1200 ? clamp(fitQ(ins.dist), 0.5, 1.6) : 0.6;
   }
 
   draw(ctx, x0, y0, w, h, st, step = 1 / 15) {
@@ -341,37 +424,77 @@ export class NaviScreen {
     const onRoad = sec.kind === 'ab' || sec.kind === 'land';
     const kmPerM = onRoad ? sec.kmPerM : 0;
     const ox = w / 2;
-    const oy = h * CAR_Y;
     // schräg nur mit WebGL (die Karte braucht es); sonst alles flach wie von oben – und wieder schräg, sobald ein
     // verlorenes WebGL zurück ist
     const wp = this.painter.warp;
     if (this.tilt === false && wp && wp.ready && wp.gen !== this.tiltGen) this.tilt = undefined;
     if (this.tilt === undefined) this.tilt = this.painter.canTilt();
-    const cam = this.cam.set(ox, oy, this.tilt ? TILT : 0, FOCAL);
 
-    // Nahansicht (die Straße, wie die Welt sie baut) nah an der nächsten Handlung und abseits von Autobahn und
-    // Landstraße, sonst die Karte; beim Wechsel blenden beide über, Kurs und Lage des Autos bleiben dieselben
-    const act = ins.dist > 0 && (ins.turn === 'exit' || ins.turn === 'arrive' || ins.turn === 'stop' || TRANSIT_TURN[ins.turn]);
-    const near = !hop && (!onRoad || (act && ins.dist < (this.closeOn ? 2600 : 2200)));
-    // Maßstäbe: Karte k (Bildpunkte je Kartenkilometer), Nahansicht q (je Meter der Fahrt); der gerade nicht gezeigte
-    // läuft über kmPerM des Abschnitts mit, damit der Wechsel ohne Sprung geht
-    const kT = this.targetK(m, ins, h);
+    // Die Nahansicht (die Straße genau so, wie die Welt sie baut) ist immer zu sehen – außer auf einer Überfahrt und
+    // kurz nach einem neuen Navi-Ziel: dann zoomt die Karte für den Überblick über die neue Route hinaus (OVERVIEW) und
+    // danach erst auf der Karte wieder bis zum Maßstab der Nahansicht hinein, bevor diese übernimmt. Beim Wechsel
+    // blenden beide über, Kurs und Lage des Autos bleiben dieselben.
     const follow = (cur, target, rate) => cur + (target - cur) * (1 - Math.exp(-dt * rate));
     if (kmPerM > 0) this.kmPerM0 = kmPerM;
+    const kpm = kmPerM || this.kmPerM0 || 0.019;
+    // ein neues Ziel (die Zeit seit dem letzten springt zurück); in einer schnellen Gebotsrunde kommen mehrere
+    // hintereinander: Der Überblick folgt dann dem jeweils neuesten, endet aber nach OVERVIEW.max, und der nächste kommt
+    // erst nach OVERVIEW.pause – sonst stünde die Karte im Bieterduell dauernd weit draußen
+    const phiH = Math.atan2(m.pose.dy, m.pose.dx);
+    const fresh = m.targetT < this.lastTargetT;
+    this.lastTargetT = m.targetT;
+    if (hop) this.ov = null;
+    else {
+      if (fresh && m.route && this.ov !== 'out' && this.t - this.ovEndT >= OVERVIEW.pause) {
+        this.ov = 'out';
+        this.ovStart = this.t;
+        this.ovFrom = Math.exp(this.logK);
+        // Liegt das neue Ziel nicht voraus (die Route führt erst zurück oder biegt weit ab), dreht die Karte für den
+        // Überblick so, dass das Ziel oben liegt, und rückt das Auto wenn nötig zur Mitte: so passt die ganze neue
+        // Route ins Bild. Gewählt wird, was am wenigsten hinauszoomen muss (Fahrtrichtung oben bevorzugt).
+        const L = m.route.line;
+        const n = L.pts.length;
+        const phiT = n >= 2 ? Math.atan2(L.pts[n - 1] - m.pose.y, L.pts[n - 2] - m.pose.x) : phiH;
+        let best = { k: this.overviewK(m, w, h, CAR_Y, phiH) * 1.25, y: CAR_Y, phi: null };
+        for (const y of [CAR_Y, OVERVIEW.carY]) {
+          const k = this.overviewK(m, w, h, y, phiT) * (y === CAR_Y ? 1.1 : 1);
+          if (k > best.k) best = { k, y, phi: phiT };
+        }
+        this.ovY = best.y;
+        this.ovPhi = best.phi;
+      }
+      if (this.ov === 'out' && (!m.route || m.targetT >= OVERVIEW.hold || this.t - this.ovStart >= OVERVIEW.max)) {
+        this.ov = 'back';
+        this.ovEndT = this.t;
+      }
+    }
+    let kT;
+    if (this.ov === 'back') {
+      // zurück: auf der Karte hinein bis fast zum Maßstab der Nahansicht, dann übernimmt sie
+      kT = this.targetQ(m, ins) / kpm;
+      if (Math.abs(this.logK - Math.log(kT)) < 0.3 && Math.abs(this.carY - CAR_Y) < 0.01 && Math.abs(this.phiOff) < 0.03) this.ov = null;
+    } else kT = this.targetK(m, ins, w, h);
+    this.carY = follow(this.carY, this.ov === 'out' ? this.ovY : CAR_Y, OVERVIEW.rate);
+    // Drehung der Karte gegen die Fahrtrichtung (im Überblick zum Ziel hin, sonst keine)
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    this.phiOff = this.ov === 'out' && this.ovPhi !== null ? this.phiOff + wrap(wrap(this.ovPhi - phiH) - this.phiOff) * (1 - Math.exp(-dt * OVERVIEW.rate)) : follow(this.phiOff, 0, OVERVIEW.rate);
+    if (hop || !this.ov) this.phiOff = 0;
+    const oy = h * this.carY;
+    const cam = this.cam.set(ox, oy, this.tilt ? TILT : 0, FOCAL);
+    const near = !hop && !this.ov;
     if (near) {
-      if (!this.closeOn && kmPerM > 0) this.logQ = this.logK + Math.log(kmPerM);
-      this.logQ = follow(this.logQ, Math.log(this.targetQ(m, ins, h, kT)), 1.1);
-      // abseits der Straßen mit der Stauchung der letzten: so liegt die Karte, die im Voraus entsteht, nah an dem
+      if (!this.closeOn) this.logQ = this.logK + Math.log(kpm);
+      this.logQ = follow(this.logQ, Math.log(this.targetQ(m, ins)), 1.1);
+      // die Karte läuft mit der Stauchung der Straße mit: so liegt die Karte, die im Voraus entsteht, nah an dem
       // Maßstab, mit dem sie zurückkommt
-      const kpm = kmPerM || this.kmPerM0;
-      if (kpm > 0) this.logK = this.logQ - Math.log(kpm);
+      this.logK = this.logQ - Math.log(kpm);
     } else {
-      if (this.closeOn && kmPerM > 0) this.logK = this.logQ - Math.log(kmPerM);
-      this.logK = follow(this.logK, Math.log(kT), hop ? 2.5 : 1.1);
-      if (kmPerM > 0) this.logQ = this.logK + Math.log(kmPerM);
+      if (this.closeOn) this.logK = this.logQ - Math.log(kpm);
+      this.logK = follow(this.logK, Math.log(kT), hop ? 2.5 : OVERVIEW.rate);
+      this.logQ = this.logK + Math.log(kpm);
     }
     this.closeOn = near;
-    this.closeW = clamp(this.closeW + (near ? dt : -dt) / 0.9, 0, 1);
+    this.closeW = clamp(this.closeW + (near ? dt : -dt) / OVERVIEW.fade, 0, 1);
     const cw = ease(this.closeW);
     const kNow = Math.exp(this.logK);
     m.chordKm = 40 / kNow;
@@ -395,14 +518,14 @@ export class NaviScreen {
     // Kartenansicht: Kurs aus dem Weg auf der Karte. So zeigt die Straße der Karte am Auto nach vorn wie die der
     // Nahansicht, und die Übergabe stimmt am Auto. Den Kurs der Welt (psi) nimmt sie nicht: die Welt staucht die Karte
     // und legt ihre Bögen zwischen gerade Ruhezonen, ihr Kurs weicht im Mittel gut 15° von dem der Karte ab.
-    const rot = -Math.PI / 2 - Math.atan2(m.pose.dy, m.pose.dx);
+    const rot = -Math.PI / 2 - phiH - this.phiOff;
     v.set(pose.x, pose.y, kNow * kmPerUnit(pose.y), rot, w, h, ox, oy);
     const reserve = this.reserveK(m, ins, kT, hop) * kmPerUnit(pose.y);
     if (cw < 1) this.drawMapGround(ctx, m, T, theme, hop, reserve);
     else if (this.tilt) {
-      // die Karte für ihre Rückkehr vorbereiten: die Reserve immer, den vorderen Ausschnitt abseits von Autobahn und
-      // Landstraße (dort kommt die Karte erst nach der Handlung zurück, weit weg von hier)
-      this.painter.drawTilted(null, this.tv, { yTop: FOG_Y[0] - 4, reserve, front: !onRoad, budget: this.budget });
+      // die Karte für ihre Rückkehr vorbereiten (ein neues Ziel kann jederzeit kommen): die Reserve für den Überblick und
+      // den vorderen Ausschnitt im Maßstab hier, mit dem das Hinauszoomen beginnt
+      this.painter.drawTilted(null, this.tv, { yTop: FOG_Y[0] - 4, reserve, budget: this.budget });
     }
     if (cw > 0) {
       ctx.globalAlpha = cw;
@@ -434,7 +557,7 @@ export class NaviScreen {
       ctx.arc(ox, oy - bounce * 26, 25, 0, Math.PI * 2);
       ctx.fill();
       drawTransitShape(ctx, hop.kind, ox, oy - bounce * 26, 1.05 + bounce * 0.25, TRANSIT_COLOR[hop.kind] || '#4d86c6');
-    } else drawGroundCar(ctx, ox, oy, 40, cam.c, theme === 'dark' ? 'rgba(76,141,255,0.24)' : 'rgba(47,111,228,0.17)');
+    } else drawGroundCar(ctx, ox, oy, 40, cam.c, theme === 'dark' ? 'rgba(76,141,255,0.24)' : 'rgba(47,111,228,0.17)', -this.phiOff);
 
     this.drawBanner(ctx, ins, w, theme, hop);
     if (rerouting) this.drawReroute(ctx, w, theme, m.reroute);
@@ -920,7 +1043,7 @@ export class NaviScreen {
     }
     const all = cands.concat(shields).sort((a, c) => c.imp - a.imp);
     // frei bleiben: Dunst und Ansage oben, Karten unten, Auto, Fahne
-    const avoid = [[0, 0, w, Math.max(this.top, yTop)], [0, h - GOAL.h - GOAL.gap - 6, w, h], [w / 2 - 34, h * CAR_Y - 30, w / 2 + 34, h * CAR_Y + 26]];
+    const avoid = [[0, 0, w, Math.max(this.top, yTop)], [0, h - GOAL.h - GOAL.gap - 6, w, h], [w / 2 - 34, h * this.carY - 30, w / 2 + 34, h * this.carY + 26]];
     if (flagAt) avoid.push([flagAt[0] - 6 * flagAt[2], flagAt[1] - 40 * flagAt[2], flagAt[0] + 26 * flagAt[2], flagAt[1] + 4]);
     for (const r of tags) avoid.push(r);
     const placed = placeLabels(tv, all, { dots, avoid, pad: 6, gap: 4, prev: this.prev });

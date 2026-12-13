@@ -166,7 +166,12 @@ export function ribbon(cam, G, hw, gzMin, gzMax, path = new Path2D(), caps = tru
       flush();
       run.push(ax + (bx - ax) * t0, az + dz * t0);
     }
-    run.push(ax + (bx - ax) * t1, az + dz * t1);
+    // doppelte Punkte (wo zwei Stücke einer Linie aneinanderstoßen) auslassen: an ihnen gäbe es keine Richtung, und die
+    // Gehrung spränge auf das Doppelte der Breite (kleine Zacken am Rand der Route)
+    const ex = ax + (bx - ax) * t1;
+    const ez = az + dz * t1;
+    const k = run.length;
+    if (Math.abs(ex - run[k - 2]) + Math.abs(ez - run[k - 1]) > 1e-3) run.push(ex, ez);
     if (t1 < 1) flush();
   }
   flush();

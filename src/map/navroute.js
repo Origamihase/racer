@@ -1031,6 +1031,9 @@ export class NavModel {
     this.heading = null; // geglättete Fahrtrichtung [dx, dy]
     this.hop = null; // laufende Überfahrt {line, a0, a1, t, dur, kind}
     this.reroute = 0; // Sekunden seit dem letzten neuen Ziel
+    // Sekunden seit einem neuen Navi-Ziel (nicht nach einer Neuplanung wegen einer verpassten Ausfahrt): so lange
+    // zoomt das Navi kurz hinaus auf die neue Route (navview.js OVERVIEW)
+    this.targetT = Infinity;
     this.oldRoute = null;
     this.events = [];
     this.lastS = -Infinity;
@@ -1355,12 +1358,14 @@ export class NavModel {
         if (newTarget && trip.target >= 0) {
           this.oldRoute = old;
           this.reroute = 0;
+          this.targetT = 0;
           ev.push({ type: 'reroute' });
         }
         this.target = trip.target;
       }
     }
     this.reroute += dt;
+    this.targetT += dt;
     const line = this.cur;
     let a = line.aOf(trip.s);
     if (a < 0) a = Math.min(this.lastA, line.len);
