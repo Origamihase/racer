@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { composeGeo, FLECK, fleckNormalen } from './citycore.js';
 import { ohneWurf } from '../../util.js';
 import { FAR_LAYER } from '../farshadow.js';
-import { walkFrames, WALK_FRAMES, STRIDE } from './people.js';
+import { walkFrames, WALK_FRAMES } from './people.js';
 
 export const WALKERS = {
   pause: [1.2, 3.2], // so lange bleibt einer am Ende seines Wegs stehen (s)
@@ -20,11 +20,11 @@ export const WALKERS = {
 
 const frameCache = new Map();
 /** Bilder einer Art (und eines Hundefells), vorbereitet zum Überblenden: matte (tint, dann fixed) und gloss je Bild. */
-function framesOf(kind, dogCol, form) {
-  const key = kind + '|' + dogCol + (form === 'alt' ? '' : '|' + form);
+function framesOf(kind, dogCol) {
+  const key = kind + '|' + dogCol;
   let f = frameCache.get(key);
   if (f) return f;
-  const src = walkFrames(kind, dogCol, form);
+  const src = walkFrames(kind, dogCol);
   const cat = (a, b) => {
     const out = new Float32Array((a ? a.length : 0) + (b ? b.length : 0));
     if (a) out.set(a);
@@ -82,16 +82,16 @@ function stateAt(w, t, out) {
 }
 
 /**
- * Gruppe aller Gehenden eines Orts (form: Fassung der Figuren, people.js MENSCHEN). list: plan.walkers (layout.js: { kind, tint, dogCol, x, y, a, b, u0, off, speed,
+ * Gruppe aller Gehenden eines Orts. list: plan.walkers (layout.js: { kind, tint, dogCol, x, y, a, b, u0, off, speed,
  * pause, spin }). core: Materialien des Baukastens. update(t, carU): carU = Ort des Wagens längs der Straße (m ab
  * Ortsbeginn) – nur wer in WALKERS.near davon geht, bewegt sich in diesem Bild.
  */
-export function buildWalkers(core, list, form = 'alt') {
+export function buildWalkers(core, list) {
   if (!list || !list.length) return null;
   const ws = list.map((p) => {
-    const F = framesOf(p.kind, p.dogCol, form);
-    // (der neue Körper aus Paket B10 macht längere Schritte: walkFrames liefert seine Schrittlänge)
-    const stride = F.stride ?? STRIDE * F.s;
+    const F = framesOf(p.kind, p.dogCol);
+    // Schrittlänge des Körpers (mensch.js masse().schritt: längere Beine, längere Schritte)
+    const stride = F.stride;
     // ein Doppelschritt je Takt: der Fuß am Boden gleitet so schnell zurück, wie die Figur vorangeht
     const v = stride * p.cadence;
     const L = p.b - p.a;
@@ -207,8 +207,7 @@ export function buildWalkers(core, list, form = 'alt') {
   const view = (f, which) => (which ? { p: f.gp, n: f.gn } : { p: f.mp, n: f.mn });
   let lastT = NaN;
   const update = (t, carU = null) => {
-    // (versteckt: Prüfschalter des Menschen-Prototyps, nur die gezeigte Fassung bewegt sich)
-    if (t === lastT || !group.visible) return;
+    if (t === lastT) return;
     lastT = t;
     let lo = Infinity;
     let hi = -1;

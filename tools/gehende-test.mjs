@@ -200,7 +200,8 @@ if (g) {
     ok(walk > 0 && stand > 0, `Gehender ${k} (${w.kind}) geht nie oder steht nie (${walk}/${stand})`);
     ok(fwd > 0 && back > 0, `Gehender ${k} (${w.kind}) geht nur in eine Richtung`);
     ok(hi - lo > (w.b - w.a) * 0.95, `Gehender ${k} (${w.kind}) geht seinen Weg nicht ab (${lo.toFixed(1)}…${hi.toFixed(1)} von ${w.a.toFixed(1)}…${w.b.toFixed(1)})`);
-    ok(w.v > 0.45 && w.v < 1.2, `Gehender ${k} (${w.kind}): Tempo ${w.v.toFixed(2)} m/s`);
+    // (seit B11 mit dem Grundkörper 1 : 4,5 und längeren Schritten: Erwachsene gehen bis gut 1,3 m/s wie in echt)
+    ok(w.v > 0.45 && w.v < 1.35, `Gehender ${k} (${w.kind}): Tempo ${w.v.toFixed(2)} m/s`);
   }
 }
 
