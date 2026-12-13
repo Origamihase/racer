@@ -21,7 +21,6 @@ import { xxlNav, xxlHorizon, HORIZON } from './fahrt.js';
 import { m } from '../scenes/context.js';
 import { Vehicle } from '../models/vehicles.js';
 import { places } from '../map/graph.js';
-import { MENSCHEN } from '../world/kit/people.js';
 
 export function installPruefstand() {
   const { game, traffic, scenery, cockpit, windshield, tesla, ui, menus, input, renderer, camera, save, facecam, scene, sky, road, xxl, gegen, pickups, auto } = m;
@@ -83,18 +82,6 @@ export function installPruefstand() {
     },
     set view(v) {
       m.view = v;
-    },
-    // Menschen-Prototyp (Paket B10, ?debug&menschen=neu): welche Fassung die Orte zeigen ('alt', '32', '45'); der
-    // Tausch geht in derselben Seite, auch für die schon gebauten Orte (Messung auf dem Laptop)
-    get menschen() {
-      return MENSCHEN.pruef ? MENSCHEN.zeigen : null;
-    },
-    set menschen(form) {
-      if (!MENSCHEN.formen.includes(form)) throw new Error('Fassung unbekannt: ' + form);
-      MENSCHEN.zeigen = form;
-      scene.traverse((o) => {
-        if (o.userData.menschen) o.visible = o.userData.menschen === form;
-      });
     },
     // ein Fahrzeug für Prüfbilder (Nahaufnahmen), nicht im Verkehr: kind wie randomKind, opts { color, plate }
     fahrzeug: (kind, opts) => new Vehicle(kind, opts),

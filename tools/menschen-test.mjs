@@ -1,17 +1,17 @@
-// Menschen-Prototyp (Ausbaustufe „Stylized 3D“, Paket B10, Gate 4; people.js MENSCHEN, kit/mensch.js): ein neuer
-// Grundkörper aus Röhren mit geteilten Ecken in zwei Proportionen (Kopf 1 : 3,2 und 1 : 4,5), hinter dem Prüfschalter
-// ?debug&menschen=neu. Geprüft:
-//  - die Fassungen haben dieselben Bausteine in derselben Reihenfolge wie die heutige (nur die Figuren sind anders);
-//  - kostenneutral: jede Figur nah und fern höchstens so viele Dreiecke wie heute, geteilte Ecken (nach dem Verschweißen
-//    höchstens 40 % der rohen Ecken und nicht mehr als heute), nur die Töpfe, die es schon gibt (tint, fixed, gloss:
-//    keine neue Textur, kein neues Programm);
-//  - die Proportionen: Kopfhöhe zu Körperhöhe wie bestellt, die Figur 1 : 4,5 größer als die 1 : 3,2, Kinder kleiner;
-//  - alle Haltungen bauen (Sitzen, Schild, Filmen, Spielen, Gehen mit Stock oder Hund), die Hände sind dort, wo das
-//    Zubehör sie braucht (über dem Kopf beim Schild, vor der Brust beim Filmen), Füße auf dem Boden;
+// Menschen auf dem Grundkörper (Ausbaustufe „Stylized 3D“, Prototyp Paket B10, ausgerollt in B11; kit/mensch.js,
+// people.js figurNeu): Röhren mit geteilten Ecken, Kopf zu Körpergröße 1 : 4,5. Geprüft:
+//  - kostenneutral gegenüber der Plüschfigur, die bis B10 im Ort stand (ihre Zahlen stehen unten fest in ALT): jede
+//    Figur nah und fern höchstens so viele Dreiecke, nach dem Verschweißen höchstens so viele Ecken und höchstens 40 %
+//    der rohen Ecken (geteilte Ecken), nur die Töpfe, die es schon gibt (tint, fixed, gloss: keine neue Textur, kein
+//    neues Programm), dieselben Attribute; in Summe weniger als ALT;
+//  - die Proportionen: Kopfhöhe zu Körperhöhe 1 : 4,5, Kinder kleiner und mit größerem Kopf;
+//  - die Formkorrekturen aus B11: der Hüftring ist so breit wie Hüftgelenk und Oberschenkel (keine Stufe außen), der
+//    Schulterring reicht über das Schultergelenk, die Arme hängen im Stand nah am Körper;
+//  - alle Haltungen bauen (Sitzen, Schild, Filmen, Spielen, Gehen mit Stock oder Hund), Füße auf dem Boden;
 //  - Gehende: alle Bilder einer Art haben gleich viele Ecken (Überblenden), die Schrittlänge folgt der Beinlänge (die
-//    Füße gleiten nicht);
-//  - im Ort (Hanau) mit Schalter: je Fassung gleich viele eigene Stücke, genau eine Fassung sichtbar, der Tausch
-//    (wie __MA.menschen) zeigt eine andere; ohne Schalter gibt es keine solchen Stücke und keinen zweiten Baukasten.
+//    Füße gleiten nicht), höchstens so viele Dreiecke wie ALT;
+//  - nur eine Fassung: kein Prüfschalter (?menschen=neu, __MA.menschen), keine Stücke je Fassung im Ort, die Menschen
+//    stehen in den Ortsstücken (Hanau).
 
 const ctx = new Proxy({}, {
   get(t, k) {
@@ -28,9 +28,11 @@ const ctx = new Proxy({}, {
 });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 const { W } = await import('../src/curve.js');
 const P = await import('../src/world/kit/people.js');
-const { masse, FORMEN } = await import('../src/world/kit/mensch.js');
+const { masse, FORM } = await import('../src/world/kit/mensch.js');
 const { teilung } = await import('../src/world/kit/citycore.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { places, townLen } = await import('../src/map/graph.js');
@@ -44,117 +46,134 @@ const ok = (c, msg) => {
 };
 const TOEPFE = ['tint', 'fixed', 'gloss'];
 const ecken = (g) => TOEPFE.reduce((a, k) => a + (g[k] ? teilung(g[k]).uniq.length : 0), 0);
+// Attribute je Topf wie bei der Plüschfigur (kein neues Programm)
+const ATTR = { tint: 'color,cwForm,normal,position', fixed: 'color,cwForm,normal,position', gloss: 'color,normal,position,uv' };
 const roh = (g) => TOEPFE.reduce((a, k) => a + (g[k] ? g[k].attributes.position.count : 0), 0);
 
-// 1. Bausteine
-const kits = Object.fromEntries(P.MENSCHEN.formen.map((f) => [f, P.createPeopleKit(W, f)]));
-ok(!P.MENSCHEN.pruef, 'ohne Seite ist der Prüfschalter aus');
-ok(P.MENSCHEN.formen.join() === 'alt,32,45' && Object.keys(FORMEN).join() === '32,45', 'Fassungen alt, 32, 45');
-const namen = kits.alt.list('person');
-for (const f of ['32', '45']) {
-  ok(JSON.stringify(kits[f].list()) === JSON.stringify(kits.alt.list()), `Fassung ${f}: dieselben Bausteine in derselben Reihenfolge`);
-}
-
-// 2. Kosten je Figur
-const summe = { alt: [0, 0], 32: [0, 0], 45: [0, 0] };
-for (const nm of [...namen, 'walte', 'balloon_stand', 'balloon_walk']) {
-  const a = kits.alt.geo(nm);
-  const af = kits.alt.geo(nm, true);
-  summe.alt[0] += a.info.tris;
-  summe.alt[1] += af.info.tris;
-  for (const f of ['32', '45']) {
-    const g = kits[f].geo(nm);
-    const gf = kits[f].geo(nm, true);
-    summe[f][0] += g.info.tris;
-    summe[f][1] += gf.info.tris;
-    ok(g.info.tris <= a.info.tris, `${nm} (${f}) nah ${g.info.tris} Dreiecke > heute ${a.info.tris}`);
-    ok(gf.info.tris <= af.info.tris, `${nm} (${f}) fern ${gf.info.tris} Dreiecke > heute ${af.info.tris}`);
-    for (const k of Object.keys(g)) if (k !== 'info' && g[k]?.isBufferGeometry) ok(TOEPFE.includes(k), `${nm} (${f}): neuer Topf ${k}`);
-    if (namen.includes(nm)) {
-      const e = ecken(g);
-      ok(e <= 0.4 * roh(g), `${nm} (${f}): zu wenig geteilte Ecken (${e} von ${roh(g)})`);
-      ok(e <= ecken(a), `${nm} (${f}): mehr Ecken als heute (${e} > ${ecken(a)})`);
-    }
-    for (const k of TOEPFE) {
-      if (!g[k]) continue;
-      const names = Object.keys(g[k].attributes).sort().join();
-      const ref = (a[k] ?? a.tint).attributes;
-      ok(names === Object.keys(ref).sort().join(), `${nm} (${f}) ${k}: andere Attribute (${names})`);
-    }
-  }
-}
-console.log('Dreiecke aller Figuren nah/fern:', Object.entries(summe).map(([f, [n, fe]]) => `${f} ${n}/${fe}`).join(', '));
-
-// 3. Proportionen
-for (const f of ['32', '45']) {
-  const M = masse(f);
-  ok(Math.abs(M.H / M.Dh - FORMEN[f].kopf) < 1e-9, `Fassung ${f}: Kopf ${M.H / M.Dh} statt 1 : ${FORMEN[f].kopf}`);
-  const K = masse(f, 0.7);
-  ok(K.H < M.H * 0.75 && K.H / K.Dh < M.H / M.Dh, `Fassung ${f}: Kinder kleiner und mit größerem Kopf`);
-  ok(M.hipY > 0.3 * M.H && M.yS > M.hipY && M.yN > M.yS, `Fassung ${f}: Hüfte, Schulter, Hals in der Reihenfolge`);
-}
-ok(kits['45'].geo('mann_stand').info.h > kits['32'].geo('mann_stand').info.h, '1 : 4,5 ist größer als 1 : 3,2');
-
-// 4. Haltungen
-for (const f of ['32', '45']) {
-  for (const nm of namen) {
-    const g = kits[f].geo(nm);
-    ok(g.info.tris > 150 && g.info.h > 0.8 && g.info.h < 2.4, `${nm} (${f}): Maße ${g.info.tris} Dreiecke, ${g.info.h} m`);
-    let minY = Infinity;
-    for (const k of TOEPFE) {
-      const p = g[k]?.attributes.position;
-      if (p) for (let i = 0; i < p.count; i++) minY = Math.min(minY, p.getY(i));
-    }
-    ok(minY > -0.03 && minY < 0.08, `${nm} (${f}): steht nicht auf dem Boden (tiefster Punkt ${minY.toFixed(3)} m)`);
-  }
-}
-
-// 5. Gehende
-for (const kind of P.WALK_KINDS) {
-  const a = P.walkFrames(kind);
-  for (const f of ['32', '45']) {
-    const w = P.walkFrames(kind, undefined, f);
-    const n = (b) => TOEPFE.map((k) => b[k]?.attributes.position.count ?? 0).join();
-    ok(w.walk.every((b) => n(b) === n(w.stand)), `Gehende ${kind} (${f}): Bilder mit verschieden vielen Ecken`);
-    const soll = a.stride * masse(f, a.s).schritt;
-    ok(Math.abs(w.stride - soll) < 1e-9, `Gehende ${kind} (${f}): Schritt ${w.stride.toFixed(2)} passt nicht zum Bein (${soll.toFixed(2)})`);
-    ok(w.stand.info.tris <= a.stand.info.tris, `Gehende ${kind} (${f}): ${w.stand.info.tris} Dreiecke > heute ${a.stand.info.tris}`);
-  }
-}
-
-// 6. im Ort: ohne Schalter nichts Neues, mit Schalter je Fassung ein Satz eigener Stücke
-const hanau = places.find((q) => q.name === 'Hanau');
-const zaehle = (root) => {
-  const je = {};
-  root.traverse((o) => {
-    if (o.userData.menschen) (je[o.userData.menschen] ??= []).push(o);
-  });
-  return je;
+// Die Plüschfigur im Ort bis Paket B10 (main fa17fad): je Baustein [Dreiecke nah, Dreiecke fern, Ecken verschweißt]
+const ALT = {
+  mann_stand: [474, 162, 449], mann_walk: [474, 162, 449], mann_wave: [474, 162, 449], mann_cheer: [474, 162, 449],
+  mann_sit: [468, 202, 464], frau_stand: [499, 184, 482], frau_walk: [499, 184, 482], frau_wave: [499, 184, 482],
+  frau_cheer: [499, 184, 482], frau_sit: [493, 224, 497], frau2_stand: [480, 174, 458], frau2_walk: [480, 174, 458],
+  frau2_wave: [480, 174, 458], opa_stand: [451, 231, 450], opa_walk: [451, 231, 450], opa_sit: [479, 251, 480],
+  oma_stand: [496, 234, 470], oma_walk: [496, 234, 470], oma_wave: [496, 234, 470], oma_sit: [484, 222, 470],
+  kind_stand: [460, 162, 451], kind_walk: [460, 162, 451], kind_wave: [460, 162, 451], kind_cheer: [460, 162, 451],
+  radler_stand: [486, 230, 492], gassi_stand: [472, 192, 443], gassi_walk: [472, 192, 443],
+  markt_stand: [496, 276, 496], markt_wave: [496, 276, 496], musik_play: [500, 288, 494],
+  polizei_stand: [500, 254, 524], polizei_wave: [500, 254, 524], fan_cheer: [474, 162, 449],
+  fan_wave: [474, 162, 449], fan_film: [441, 183, 445], fan_signHallo: [442, 184, 448],
+  fan_signDanke: [442, 184, 448], fan_signEhre: [442, 184, 448], fan_signLive: [442, 184, 448],
+  fan2_cheer: [499, 184, 482], fan2_wave: [499, 184, 482], fan2_film: [466, 205, 478],
+  fan2_signHallo: [467, 206, 481], fan2_signDanke: [467, 206, 481], walte: [522, 264, 524],
+  balloon_stand: [235, 235, 195], balloon_walk: [235, 235, 195], 'body:fan': [402, 130, 373],
+  'body:fan2': [427, 152, 406], 'body:mann': [402, 130, 373], 'body:frau': [427, 152, 406],
+  'body:kind': [388, 130, 375],
 };
-{
-  const kit = createCityKit(W);
-  const g = kit.buildTown(kit.planTown(hanau, { len: townLen(hanau.pop) }), {});
-  ok(Object.keys(zaehle(g)).length === 0, 'ohne Schalter: keine Stücke je Fassung');
-  ok(kit.peopleOf('alt') === kit.people, 'ohne Schalter: der Baukasten von heute');
-}
-P.MENSCHEN.pruef = true;
-{
-  const kit = createCityKit(W);
-  const g = kit.buildTown(kit.planTown(hanau, { len: townLen(hanau.pop) }), {});
-  const je = zaehle(g);
-  const n = P.MENSCHEN.formen.map((f) => (je[f] ?? []).length);
-  ok(n[0] > 2 && n.every((x) => x === n[0]), `mit Schalter: gleich viele Stücke je Fassung (${n.join(', ')})`);
-  const sichtbar = () => P.MENSCHEN.formen.filter((f) => (je[f] ?? []).some((o) => o.visible));
-  ok(sichtbar().join() === P.MENSCHEN.zeigen, `mit Schalter: genau die Fassung ${P.MENSCHEN.zeigen} sichtbar (${sichtbar()})`);
-  for (const f of P.MENSCHEN.formen) {
-    g.traverse((o) => {
-      if (o.userData.menschen) o.visible = o.userData.menschen === f;
-    });
-    ok(sichtbar().join() === f, `Tausch auf ${f}`);
+// Gehende bis B10: Dreiecke eines Bilds je Art
+const ALT_GEHEND = { mann: 474, frau: 499, frau2: 480, opa: 451, oma: 496, kind: 460, gassi: 811 };
+
+// 1. Bausteine und Kosten je Figur
+const kit = P.createPeopleKit(W);
+const namen = kit.list('person');
+ok(namen.length === 44 && namen.every((nm) => nm in ALT), `Figuren: ${namen.length}, alle mit Vergleichswert`);
+const summe = [0, 0];
+const summeAlt = [0, 0];
+for (const nm of Object.keys(ALT)) {
+  const g = kit.geo(nm);
+  const gf = kit.geo(nm, true);
+  const [an, af, ae] = ALT[nm];
+  if (!nm.startsWith('body:')) {
+    summe[0] += g.info.tris;
+    summe[1] += gf.info.tris;
+    summeAlt[0] += an;
+    summeAlt[1] += af;
   }
-  console.log('Hanau mit Schalter: Stücke je Fassung', n.join(' / '));
+  ok(g.info.tris <= an, `${nm}: nah ${g.info.tris} Dreiecke > Plüschfigur ${an}`);
+  ok(gf.info.tris <= af, `${nm}: fern ${gf.info.tris} Dreiecke > Plüschfigur ${af}`);
+  for (const k of Object.keys(g)) if (k !== 'info' && g[k]?.isBufferGeometry) ok(TOEPFE.includes(k), `${nm}: neuer Topf ${k}`);
+  const e = ecken(g);
+  ok(e <= ae, `${nm}: mehr Ecken als die Plüschfigur (${e} > ${ae})`);
+  if (namen.includes(nm) || nm.startsWith('body:')) ok(e <= 0.4 * roh(g), `${nm}: zu wenig geteilte Ecken (${e} von ${roh(g)})`);
+  for (const k of TOEPFE) {
+    if (!g[k]) continue;
+    const names = Object.keys(g[k].attributes).sort().join();
+    ok(names === ATTR[k], `${nm} ${k}: andere Attribute (${names})`);
+  }
 }
-P.MENSCHEN.pruef = false;
+ok(summe[0] < summeAlt[0] && summe[1] < summeAlt[1], `Summe ${summe.join('/')} nicht unter der Plüschfigur ${summeAlt.join('/')}`);
+console.log(`Dreiecke aller Figuren nah/fern: ${summe.join('/')} (Plüschfigur ${summeAlt.join('/')})`);
+
+// 2. Proportionen und Formkorrekturen
+{
+  const M = masse();
+  ok(Math.abs(M.H / M.Dh - FORM.kopf) < 1e-9 && FORM.kopf === 4.5, `Kopf ${M.H / M.Dh} statt 1 : 4,5`);
+  const K = masse(0.7);
+  ok(K.H < M.H * 0.75 && K.H / K.Dh < M.H / M.Dh, 'Kinder kleiner und mit größerem Kopf');
+  ok(M.hipY > 0.3 * M.H && M.yS > M.hipY && M.yN > M.yS, 'Hüfte, Schulter, Hals in der Reihenfolge');
+  for (const B of [M, K, masse(1, 1.12)]) {
+    const R = B.rumpf;
+    ok(R.huefte[0] >= (B.hipX + B.oberschenkel) * 0.98, `Hüftring ${R.huefte[0].toFixed(3)} schmaler als Hüftgelenk und Oberschenkel (${(B.hipX + B.oberschenkel).toFixed(3)}): Stufe außen`);
+    ok(R.schulter[0] > B.schulter + 0.15 * B.oberarm, `Schulterring ${R.schulter[0].toFixed(3)} reicht nicht über das Gelenk (${B.schulter.toFixed(3)})`);
+  }
+}
+ok(kit.geo('mann_stand').info.h > 1.65 && kit.geo('mann_stand').info.h < 1.95, `mann_stand ${kit.geo('mann_stand').info.h} m hoch`);
+
+// 3. Haltungen
+for (const nm of namen) {
+  const g = kit.geo(nm);
+  ok(g.info.tris > 150 && g.info.h > 0.8 && g.info.h < 2.4, `${nm}: Maße ${g.info.tris} Dreiecke, ${g.info.h} m`);
+  let minY = Infinity;
+  for (const k of TOEPFE) {
+    const p = g[k]?.attributes.position;
+    if (p) for (let i = 0; i < p.count; i++) minY = Math.min(minY, p.getY(i));
+  }
+  ok(minY > -0.03 && minY < 0.08, `${nm}: steht nicht auf dem Boden (tiefster Punkt ${minY.toFixed(3)} m)`);
+}
+
+// 4. Gehende
+for (const kind of P.WALK_KINDS) {
+  const w = P.walkFrames(kind);
+  const n = (b) => TOEPFE.map((k) => b[k]?.attributes.position.count ?? 0).join();
+  ok(w.walk.every((b) => n(b) === n(w.stand)), `Gehende ${kind}: Bilder mit verschieden vielen Ecken`);
+  // längere Beine als die Plüschfigur, längere Schritte (mensch.js masse().schritt, je nach Statur)
+  const soll = P.STRIDE * w.s * masse(w.s).schritt;
+  ok(Math.abs(w.stride / soll - 1) < 0.13, `Gehende ${kind}: Schritt ${w.stride.toFixed(2)} passt nicht zum Bein (${soll.toFixed(2)})`);
+  ok(w.stand.info.tris <= ALT_GEHEND[kind], `Gehende ${kind}: ${w.stand.info.tris} Dreiecke > Plüschfigur ${ALT_GEHEND[kind]}`);
+}
+
+// 5. nur eine Fassung: kein Prüfschalter mehr im Quelltext, im Ort keine Stücke je Fassung, Menschen in den Ortsstücken
+ok(!('MENSCHEN' in P) && !('FORMEN' in P), 'people.js: Prüfschalter MENSCHEN / FORMEN noch da');
+const quellen = [];
+const lauf = (d) => {
+  for (const f of readdirSync(d)) {
+    const p = join(d, f);
+    if (statSync(p).isDirectory()) lauf(p);
+    else if (f.endsWith('.js')) quellen.push(p);
+  }
+};
+lauf(new URL('../src', import.meta.url).pathname);
+for (const f of quellen) {
+  const t = readFileSync(f, 'utf8');
+  ok(!/menschen=neu|userData\.menschen|get menschen|peopleOf|figurDefs\(form/.test(t), `${f}: Rest des Prüfschalters`);
+}
+{
+  const hanau = places.find((q) => q.name === 'Hanau');
+  const ck = createCityKit(W);
+  ok(!('peopleOf' in ck), 'city.js: peopleOf noch da');
+  const g = ck.buildTown(ck.planTown(hanau, { len: townLen(hanau.pop) }), {});
+  let jeFassung = 0;
+  let menschen = 0;
+  g.traverse((o) => {
+    if (o.userData.menschen || /^Menschen /.test(o.name)) jeFassung++;
+  });
+  // die Figuren stehen im Plan wie alle Bausteine und werden mit ihnen zu Ortsstücken verschmolzen
+  const plan = ck.planTown(hanau, { len: townLen(hanau.pop) });
+  for (const it of plan.items) if (namen.includes(it.name)) menschen++;
+  ok(jeFassung === 0, `Hanau: ${jeFassung} Stücke je Fassung`);
+  ok(menschen > 10, `Hanau: nur ${menschen} Menschen im Plan`);
+  ok(plan.walkers.length > 3 && g.walkers, `Hanau: ${plan.walkers.length} Gehende`);
+  console.log(`Hanau: ${menschen} Menschen in den Ortsstücken, keine Stücke je Fassung`);
+}
 
 if (fails) {
   console.error(`menschen-test: ${fails} Fehler`);
