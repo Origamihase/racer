@@ -9,6 +9,7 @@
 // als Ausnahme bei der Regel, mit Grund.
 import { readFileSync } from 'node:fs';
 import { alleTexte } from './lib/quelltexte.mjs';
+import { inventur, palettenAnteil } from './lib/farbinventur.mjs';
 
 let failed = 0;
 let checks = 0;
@@ -114,5 +115,32 @@ for (const r of REGELN) {
 const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
 REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausser({ text: BEISPIELE[i] })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht`));
 
-console.log(failed ? `\n${failed} von ${checks} Prüfungen durchgefallen` : `Regeln der Texte: ${REGELN.length} Regeln über ${texte.length} Zeichenketten aus src/ und ${seiten.length} Seiten, ${checks} Prüfungen grün`);
+// Sperrklinke der Palette (Paket P10 des Umbaus zu „Stylized 3D“, plan/STIL.md): Der Anteil der Farbwerte im Quelltext
+// von Welt, Modellen und Cockpit, die der Palette NICHT folgen (tools/lib/farbinventur.mjs), darf nicht wachsen. Eine
+// neue Farbe kommt aus src/world/kit/palette.js (PAL.…); wer eine eigene braucht (ein echtes Wahrzeichen, ein Schild),
+// hebt STAND im selben Pull Request an und sagt, warum. Sinkt der Anteil deutlich, zieht man STAND nach: So geht die
+// Klinke nur in eine Richtung. Stand am 13.12.2026 (main e94d905, nach B1 bis B11): Vor dem Umbau (Phase 1, 09.12.)
+// folgten 15,7 % der Werte 0xRRGGBB der Palette.
+export const STAND = {
+  '0x': { ausserhalb: 2938, von: 3415 }, // 86,0 % außerhalb
+  '#': { ausserhalb: 393, von: 566 }, // 69,4 % außerhalb (Zeichnungen auf Canvas)
+};
+const farben = inventur();
+const pa = palettenAnteil(farben);
+const proz = (x) => `${(x * 100).toFixed(2).replace('.', ',')} %`;
+for (const art of ['0x', '#']) {
+  const soll = STAND[art].ausserhalb / STAND[art].von;
+  const ist = pa[art];
+  ok(ist.von > 0.8 * STAND[art].von, `Farben ${art}: nur ${ist.von} Werte gefunden (Stand ${STAND[art].von}): liest tools/lib/farbinventur.mjs noch richtig?`);
+  ok(ist.anteil <= soll + 1e-9, `Sperrklinke der Palette (plan/STIL.md): ${ist.ausserhalb} von ${ist.von} Farbwerten ${art} folgen der Palette nicht (${proz(ist.anteil)}), Stand ${proz(soll)}. Neue Farben aus PAL.… nehmen oder STAND mit Grund anheben`);
+  if (ist.anteil < soll - 0.005) console.log(`Hinweis: Farbwerte ${art} außerhalb der Palette nur noch ${proz(ist.anteil)} (Stand ${proz(soll)}): STAND in tools/regeln-test.mjs nachziehen`);
+}
+// Gegenprobe: ein einziger neuer Wert außerhalb der Palette schlägt an, einer aus der Palette nicht
+{
+  const neu = (wert) => [...farben, { datei: 'src/world/kit/probe.js', art: '0x', wert }];
+  ok(palettenAnteil(neu(0x123457))['0x'].anteil > pa['0x'].anteil, 'Sperrklinke der Palette: ein neuer fremder Farbwert fiele nicht auf');
+  ok(palettenAnteil(neu(0x93c75f))['0x'].anteil <= pa['0x'].anteil, 'Sperrklinke der Palette: ein Wert der Palette (PAL.grass[0]) zählt als fremd');
+}
+
+console.log(failed ? `\n${failed} von ${checks} Prüfungen durchgefallen` : `Regeln der Texte: ${REGELN.length} Regeln über ${texte.length} Zeichenketten aus src/ und ${seiten.length} Seiten; Palette: ${proz(pa['0x'].anteil)} der Werte 0xRRGGBB außerhalb (Stand ${proz(STAND['0x'].ausserhalb / STAND['0x'].von)}); ${checks} Prüfungen grün`);
 process.exit(failed ? 1 : 0);

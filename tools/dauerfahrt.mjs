@@ -31,8 +31,9 @@ const STUECK = 30; // Sekunden Spielzeit je Schritt der Probe
 // Bilder je Sekunde Spielzeit: 20, so grob wie die Spielschleife selbst rechnet (main.js frame: höchstens 1/20 s je
 // Schritt) – der Rechner der CI baut die Welt rund fünfmal langsamer als ein Laptop
 const DT = 1 / 20;
-// wie die Welt-Probe (tools/welt-probe.mjs GRENZEN): Über eine lange Fahrt darf nichts darüber hinaus wachsen
-const GRENZEN = { geometrien: 700, texturen: 180 };
+// wie die Welt-Probe (tools/welt-probe.mjs GRENZEN, seit P10 von „Stylized 3D“ am 13.12.2026 620 und 160 statt 700 und
+// 180): Über eine lange Fahrt darf nichts darüber hinaus wachsen. Gemessen am 13.12.: bis 518 Geometrien, 132 Texturen
+const GRENZEN = { geometrien: 620, texturen: 160 };
 
 const fehler = [];
 const s = await oeffne({ keim: KEIM, breite: 480, hoehe: 270, ...(argText('docs') ? { docs: argText('docs') } : {}) });

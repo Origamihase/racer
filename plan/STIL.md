@@ -1,0 +1,116 @@
+# STIL: der Look „Stylized 3D“ und wie er gehalten wird
+
+Styleguide der Miniaturwelt, wie er am 13.12.2026 gebaut ist (Abnahme P10). Er entstand in zwei Stufen: dem Umbau zu
+„Stylized 3D“ (Phase 1 vom 09.12.2026, Pakete P0 bis P6, P9) und der Ausbaustufe „Formensprache, Stylized Assets &
+Shading“ (Phase A vom 10.12.2026, Pakete B1 bis B11 mit B9b). Vorbild war der Stil von *Leaf it Alone*, nur als
+Richtung; kein Asset wurde übernommen. Wer an Farben, Licht, Materialien oder Formen der Welt dreht, hält sich an das
+Folgende. Ändert der Besitzer eine Regel, steht die neue hier mit Datum.
+
+Grundsatz: **ruhig, nicht verwaschen.** Flächen tragen Ruhe, Details kommen aus Form, Verlauf und Farbe, nicht aus
+Rauschen und nicht aus mehr Dreiecken. Lesbarkeit beim Fahren geht vor. Kein zusätzlicher Bilddurchgang, keine
+Nachbearbeitung, keine zusätzlichen Lichter.
+
+## 1 Ausgabe und Tonwerte
+
+- Tonemapper AgX (D1, 09.12.). Das Cockpit und die Facecam laufen mit reinem AgX bei Belichtung 1,2
+  (`src/main.js`).
+- Das Bild der Welt bekommt den Look aus `src/fx/tonwerte.js` (`LOOK`: Kontrast 1,1 um Mittelgrau, Tiefe 1,2,
+  Sättigung 1,0, Belichtung 1,3). Er gilt überall, wo die Welt gezeigt wird: Komposition, Tropfen auf der Scheibe,
+  Spiegel, Live-Display, Rückfahrkamera. Er nahm den Grauschleier nach Stufe 1 weg, ohne eigenen Durchgang.
+- Prüfstand: `tonwerte-test`.
+
+## 2 Palette und Farbe
+
+- Eine Quelle: `src/world/kit/palette.js` (`PAL`), dazu `CITY` in `citycore.js` und `PAL` des Innenraums in
+  `src/cockpit/cabin.js`. Neue Farben der Welt kommen von dort.
+- Grundfarben (vor Licht): Helligkeit OKLab L 0,30 bis 0,92. Buntheit nach Flächengröße: große Flächen (Wiese,
+  Felder, Kronen, Wände, Dächer, Straße, Wasser) höchstens C 0,15, mittlere Akzente (Türen, Markisen, Autos)
+  höchstens 0,19, kleine Akzente höchstens 0,22.
+- Farbton: Wiese warm um 132° (am Bildschirm 122 bis 128°, D4), Laubkronen kühler und dunkler als die Wiese
+  (138 bis 142°), Nadelbäume um 158°. Graue leicht warm. Kühle Töne nur für Wasser, Glas, Schiefer und Himmel.
+- Flächen, die sich berühren, trennen sich über Helligkeit (mindestens 0,06 in L), nicht über Buntheit allein.
+  Fensterrahmen stehen mindestens 0,06 heller als jede Wandfarbe.
+- Alles, was nicht aus der Palette kommt, zieht der Stilfilter (`src/world/kit/stil.js`) beim Bauen einmal auf diese
+  Regeln. Werte der Palette laufen nie durch ihn (keine Doppelfilterung). Canvas-Texturen nur auf Anmeldung, nie
+  Schilder, Texte oder Anzeigen.
+- **Sperrklinke der Palette** (P10): Der Anteil der Farbwerte im Quelltext von Welt, Modellen und Cockpit, die der
+  Palette nicht folgen, darf nicht wachsen (`STAND` in `tools/regeln-test.mjs`, gezählt von
+  `tools/lib/farbinventur.mjs`, Übersicht mit `npm run farbinventur`). Wer eine eigene Farbe braucht (ein echtes
+  Wahrzeichen, ein Schild), hebt `STAND` im selben Pull Request an und sagt, warum.
+- Prüfstände: `stil-test`, `regeln-test`.
+
+## 3 Material
+
+Jedes Material gehört zu einer Klasse des Baukastens `W` in `src/curve.js`; die Welt ist matt, Glanz bleibt dem
+Spielerauto, dem Cockpit und kleinen Akzenten.
+
+| Klasse | Wofür | Rauheit | Metall |
+| --- | --- | --- | --- |
+| matt | Gelände, Häuser, Pflanzen, Straße, Möbel | 0,85 bis 1 | 0 |
+| lack | Spielzeugautos, Leitplanken, Pfosten, Geländer | 0,45 bis 0,6 | höchstens 0,3 |
+| glas | Fenster, Schaufenster (deckend, mit Verlauf) | 0,2 bis 0,35 | 0 |
+| leuchtend | Lampen, Rücklichter, Displays (unbeleuchtet, kein Stilfilter) | – | – |
+
+Eigene Materialien behalten: der Tesla (Lack, Glas, Chrom), der Plüsch (`plush()` mit Sheen), das Cockpit
+(`src/cockpit/cockpit.js`). Die Körnung im Cockpit bleibt bei 0,35; halbiert war sie im Bild nicht zu sehen
+(P9, 13.12., vom Besitzer ohne Änderung geschlossen).
+
+## 4 Licht, Schatten, Nebel
+
+- Ein Sommernachmittag: warme Sonne, bläuliche Schatten, warmes Streulicht vom Boden (P5). Die Schattentiefe auf der
+  Wiese bleibt bei 24 % des Sonnenlichts (D2, endgültig 09.12.: nicht weiter aufhellen). Der Licht-Test hält
+  Regenlicht und früheres Schönwetterlicht Wert für Wert fest; er wird nie abgeschwächt.
+- Organische Formen (Kronen, Büsche, Farn, Figuren) bekommen einen weichen Lichtübergang und einen warmen Saum auf der
+  Sonnenseite, alles am Boden einen schmalen dunkleren Fuß, Figuren, Bänke und Kübel einen weichen Bodenfleck (B3,
+  E8). Alles in der zentralen Shader-Einspritzung von `src/curve.js`.
+- Die Schattenkarte der Sonne steht in einem weltfesten Raster und zeichnet wie vor B1 (kein Weglassen von Reihen,
+  keine Formen der Ferne). Für den Treiber des Adreno gibt es keine Sonderwege.
+- Dunst und Nebel in der Horizontfarbe des Himmels (bläulich, liest als Ferne), dünn in der Nähe (`FOG` in
+  `src/world/sky.js`: 450 bis 1.550 m, Regen 18 bis 430 m). Hinter dem Wagen ein weicher Rücknebel statt einer Wand
+  (P6).
+- Prüfstände: `licht-test`, `dunst-test`, `schattenraster-test`.
+
+## 5 Texturen
+
+- Kein Pixelrauschen: feines Rauschen höchstens ±3 Stufen, Abwechslung nur großflächig (P4). Markierungen bleiben
+  scharf und hell.
+- Neue Texturen nur, wenn eine andere wegfällt. Die Ausbaustufe kam ohne neue Textur aus: Die Bäume sind reine
+  Geometrie, der Blattatlas aus E4 entfiel mit dem Kurswechsel vom 12.12.
+
+## 6 Formensprache und Detailgrad
+
+- **Geteilte Ecken immer** (Regel des Besitzers vom 12.12.): keine Kopien von Ecken für harte Facetten. Der Adreno
+  zahlt den Vertex-Shader je Ecke. Scharfe Silhouetten kommen aus Form und Eckpunktfarben. Ortsstücke werden mit
+  Index gebaut.
+- Organisch weich, Architektur gerade: Pflanzen, Figuren, Wolken ohne sichtbare Facetten; Häuser mit geraden
+  Flächen, aber mit Verlauf über die Höhe, dunklem Fuß und dunkler Dachuntersicht.
+- Ein Detailgrad je Entfernung, mit denselben Farben und derselben Silhouette:
+  - Pflanzen: Mittelform ab 120 m, Fernform ab 300 m (E2; `FORMEN` in `src/world/rowcull.js`, im Rückspiegel und im
+    Seitenfenster früher).
+  - Verkehr: Fernform ab 200 m aus demselben Bauplan wie die Nahform (`FERN` in `src/models/vehicles.js`); Polizei,
+    Begleitfahrzeug und Schwertransport bleiben nah.
+  - Häuser: Fernform ab 260 m; Hinterhäuser der 2. und 3. Reihe in eigener schlichter Form (B9b).
+  - Menschen: ein Grundkörper im Maß 1 : 4,5 (B11); die Plüschform bleibt nur für Brunnen-Standbilder.
+- Spielzeugmaßstab: Proportionen von Häusern, Autos und Figuren bleiben spielzeughaft; geändert wurden Kanten,
+  Gliederung und Schattierung.
+- Prototypen kommen hinter einen Schalter unter `?debug`, werden auf dem Laptop gemessen und im Ausroll-Pull-Request
+  samt Schalter und altem Weg restlos entfernt (E3).
+
+## 7 Feste Ausnahmen
+
+Weder Palette noch Stilfilter verändern: Schilder, Markierungen, Ampeln, Lichter, Displays, Navi, Karte und HUD; Elsa
+in Königsblau; den Plüschmann (schwarze Cap, schwarzes Shirt, weißes LIVE-Logo); den schwarzen Tesla; das Pflaster am
+Brunnenplatz; Bilder aus dem Wissensarchiv und die Zeichnung der Kofferraum-Kamera.
+
+## 8 Budget und Messung
+
+- Die Grenzen der Welt-Probe (`GRENZEN` in `tools/welt-probe.mjs`) liegen seit P10 knapp über dem erreichten Stand.
+  Wer die Welt mit Absicht reicher macht, hebt sie im selben Pull Request an und sagt, warum.
+- Maßstab für die Bildzeit ist der Laptop des Besitzers (Adreno X1-85, Ansicht 1024 × 768): Jedes Paket der
+  Ausbaustufe wurde dort gegen den Stand nach Stufe 2 gemessen, die laufende Bilanz durfte an keiner Messstelle über
+  null steigen. Am knappsten ist das Cockpit bei km 0,8 (Puffer −0,10 ms). Gemessen wird die GPU-Zeit je Bild
+  (Zeitabfrage, Median über 60 Bilder) an festen Stellen, alt gegen neu möglichst in derselben Seite, weil die
+  Streuung zwischen zwei Ladevorgängen größer ist als die Wirkung eines Pakets. Keine Probe der CI sieht diese Zeit.
+- Jeder Pull Request zeigt den Bilderbogen gegen main mit den Stil-Kennzahlen (`tools/lib/stilmass.mjs`). Ziele:
+  Median der Außenansichten bei Sonne L 0,64 bis 0,72, fast Schwarz im Cockpit höchstens 3 % (Regen 6 %), sehr Sattes
+  höchstens 4 %, Wiese C 0,09 bis 0,11 bei 122 bis 128°.
