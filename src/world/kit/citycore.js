@@ -16,7 +16,7 @@ import { stil, frei, abgeleitet } from './stil.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
 import { weich, formWert } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
-import { ohneWurf } from '../../util.js';
+import { ohneWurf, keinWuerfel } from '../../util.js';
 
 export { PAL };
 
@@ -2367,7 +2367,7 @@ export function makeKit(F, defs) {
           let n = 0;
           g = ohneWurf(() => {
             const w = Math.random;
-            Math.random = () => (n++, w());
+            Math.random = keinWuerfel(() => (n++, w()));
             try {
               return bau();
             } finally {

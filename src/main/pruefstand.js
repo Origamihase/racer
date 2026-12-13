@@ -6,6 +6,7 @@ import { PROBE_MARKS } from '../game/course.js';
 import { installDebug } from '../world/xxl/debug.js';
 import { createNatureKit } from '../world/kit/nature.js';
 import { cityKit } from '../world/xxl/towns.js';
+import { applyZustand } from '../world/kit/brunnen-zustand.js';
 import { SCENE } from '../world/xxl/charge.js';
 import { shotAt, windowAt } from '../world/xxl/brunnentv.js';
 import { rowStats, setRowCull, setRowFirst } from '../world/rowcull.js';
@@ -150,6 +151,8 @@ export function installPruefstand() {
   });
   // die Welt selbst (Schilder, Automaten, Orte) für Prüfbilder
   window.__MA.welt = xxl;
+  // ein Brunnen in einem Zustand (aus, leer, gefroren …) für Prüfbilder: Sieht man, wovon die Folge spricht?
+  window.__MA.applyZustand = applyZustand;
   window.__MA.kit = { ...window.__MA.kit, nature: createNatureKit(W) };
   window.__MA.gegen = gegen;
   window.__MA.pose = () => xxlNav && { ...xxlNav.pose };

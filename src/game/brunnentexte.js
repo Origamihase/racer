@@ -523,7 +523,7 @@ export const ZIER = {
   gitter: {
     mega: ['Ein Gitter wie am Schönen Brunnen!', 'Hinter Gittern: ein schöner Brunnen!'],
     chat: ['Das Gitter! Wie in Nürnberg 😍', 'Hängt da ein goldener Ring im Gitter? 💍', 'Gitter mit goldenen Spitzen ✨'],
-    omi: ['Ein Gitter mit goldenen Spitzen. Einen Ring zum Drehen gibt es hier nicht.', 'Das Gitter schützt das Becken. Vorn ist es offen, für die Kamera.'],
+    omi: ['Ein Gitter mit goldenen Spitzen. Einen Ring zum Drehen gibt es hier nicht.', 'Das Gitter schützt den Brunnen. Vorn ist es offen, für die Kamera.'],
   },
   blumen: {
     mega: ['Blumenkästen am Becken! So schön!', 'Hier blüht sogar das Becken!'],
@@ -694,12 +694,19 @@ export function folgeTexte(at) {
       for (let i = 0; i < times; i++) out[k].push(...own);
     }
   }
+  // Was der Brunnen nicht hat, sagt keiner: Der Ziehbrunnen hat einen Schacht statt eines Beckens (Michael,
+  // 13.12.2026: „alle Beschreibungen der Brunnen müssen zum zu sehenden Brunnen passen“; tools/brunnentexte-test.mjs)
+  if (pass && OHNE_BECKEN.has(pass.kind)) for (const k of ['mega', 'chat', 'omi']) out[k] = out[k].filter((l) => !BECKEN_WORT.test(l));
   if (!out.fakt) {
     const t = profileOf(place).note;
     if (t) out.fakt = { tpl: FAKT.zeile, t };
   }
   return out;
 }
+
+/** Arten ohne Becken (das Wasser steht im Schacht) und die Wörter, die eins voraussetzen. */
+export const OHNE_BECKEN = new Set(['fountainWell']);
+export const BECKEN_WORT = /becken|schale/i;
 
 /** Füllt die Platzhalter eines Satzes der Folge. */
 export function fuelle(text, T, n = 1) {

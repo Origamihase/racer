@@ -1,0 +1,209 @@
+// Was man über einen Brunnen hört, sieht man auch (Testfahrt in Wüstenrot, 13.12.2026: Der Ziehbrunnen war „aus Eis“,
+// zu sehen war keins, und von unten sah man durch sein Dach; Michael: „Wichtig wäre noch, dass man Eis sieht, wenn von
+// Eis gesprochen wird“ und „dass alle Beschreibungen der Brunnen auch zum zu sehenden Brunnen passen“). Ohne Grafik,
+// an der Geometrie des Spiels, für jede Brunnenart:
+//   1. Dächer und Kuppeln: Keine nach oben schauende Fläche über Kopfhöhe ist von einer Kamera unter ihr (Zielkamera,
+//      BrunnenTV, rundum auf 0,4 bis 1,2 m) durch ihre Rückseite zu sehen – Rückseiten zeichnet das Spiel nicht.
+//   2. Zustände (game/zustand.js): Gewürfelt wird nur, was man sieht. Eis und leerer Boden liegen aus Augenhöhe
+//      (1,6 m, rundum) wirklich im Bild, das Rinnsal (kaputt) hat seine Düse, und was eine Art nicht zeigen kann, steht
+//      in UNSICHTBAR. Das Eis liegt nach oben gewickelt (sonst im Dunkeln) und nicht doppelt.
+//   3. Texte (game/brunnentexte.js): Kein Becken am Ziehbrunnen, kein Strahl an einem Brunnen ohne Strahl, und an einem
+//      Brunnen, der nicht an ist, sagt Mini Adam nichts über laufendes Wasser (ziel.js: auch der eigene Gruß trocken).
+import { readFileSync } from 'node:fs';
+
+const ctx = new Proxy({}, {
+  get(t, k) {
+    if (k === 'measureText') return (s) => ({ width: String(s).length * 10 });
+    if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} });
+    if (k === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+    if (k in t) return t[k];
+    return () => {};
+  },
+  set(t, k, v) {
+    t[k] = v;
+    return true;
+  },
+});
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
+
+const { W } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const { applyZustand, zustandSicht } = await import('../src/world/kit/brunnen-zustand.js');
+const { allPasses } = await import('../src/world/kit/brunnenpass.js');
+const { places } = await import('../src/map/graph.js');
+const { zustandFor, UNSICHTBAR } = await import('../src/game/zustand.js');
+const { folgeTexte, OHNE_BECKEN, BECKEN_WORT } = await import('../src/game/brunnentexte.js');
+const { MASSE } = await import('../src/game/brunnenmasse.js');
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 30) console.error('FEHLER: ' + msg);
+  }
+};
+
+const kit = createCityKit(W).fountains;
+const KINDS = [...new Set([...allPasses().values()].map((p) => p.kind))].sort();
+
+/** Alle Dreiecke (je drei Ecken) der Meshes von obj, ohne das Wasser (es ist durchsichtig und zeichnet beide Seiten). */
+function dreiecke(obj, mitZustand = true) {
+  const out = [];
+  obj.updateMatrixWorld(true);
+  obj.traverse((o) => {
+    if (!o.isMesh || !o.geometry || o.material === kit.core.water) return;
+    if (!mitZustand && o.userData.zustand) return;
+    const g = o.geometry;
+    const P = g.attributes.position.array;
+    const I = g.index ? g.index.array : null;
+    const n = I ? I.length : P.length / 3;
+    const e = o.matrixWorld.elements;
+    const at = (i) => [e[0] * P[i * 3] + e[4] * P[i * 3 + 1] + e[8] * P[i * 3 + 2] + e[12], e[1] * P[i * 3] + e[5] * P[i * 3 + 1] + e[9] * P[i * 3 + 2] + e[13], e[2] * P[i * 3] + e[6] * P[i * 3 + 1] + e[10] * P[i * 3 + 2] + e[14]];
+    for (let t = 0; t < n; t += 3) out.push([at(I ? I[t] : t), at(I ? I[t + 1] : t + 1), at(I ? I[t + 2] : t + 2), o.userData.zustand === true]);
+  });
+  return out;
+}
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** Trifft der Strahl o → o + d (ohne Anfang und Ende) das Dreieck? */
+function trifft(o, d, [a, b, c]) {
+  const e1 = sub(b, a);
+  const e2 = sub(c, a);
+  const p = cross(d, e2);
+  const det = dot(e1, p);
+  if (Math.abs(det) < 1e-12) return false;
+  const s = sub(o, a);
+  const u = dot(s, p) / det;
+  if (u < 0 || u > 1) return false;
+  const q = cross(s, e1);
+  const v = dot(d, q) / det;
+  if (v < 0 || u + v > 1) return false;
+  const t = dot(e2, q) / det;
+  return t > 1e-4 && t < 0.995;
+}
+/** Sieht eine der Kameras (Liste von Punkten) den Punkt Q, ohne dass ein Dreieck dazwischen liegt? */
+function sieht(kameras, Q, tris) {
+  for (const o of kameras) {
+    const d = sub(Q, o);
+    let frei = true;
+    for (let i = 0; i < tris.length && frei; i++) if (trifft(o, d, tris[i])) frei = false;
+    if (frei) return true;
+  }
+  return false;
+}
+const rundum = (r, h, n = 12) => Array.from({ length: n }, (_, k) => [Math.sin((k / n) * Math.PI * 2) * r, h, Math.cos((k / n) * Math.PI * 2) * r]);
+
+// --- 1. Dächer von unten ----------------------------------------------------------------------------------------
+// Je Art: Zellen (10 cm) einer nach oben schauenden Fläche über 1,7 m, unter der keine nach unten schauende liegt und
+// deren Unterseite eine Kamera unter ihr sieht. Was bleibt, sind Kanten (Zierleisten, Ränder von Schalen); die Grenze
+// liegt knapp über dem gemessenen Stand (13.12.2026). Vorher: Ziehbrunnen 353 Zellen, Holzbrunnen 16.
+const DACH_GRENZE = { fountainWell: 6, fountainWood: 6, fountainGothic: 75, fountainCascade: 55, fountainGrand: 30, fountainSphere: 20, fountainBoss: 16, fountainPilz: 12, fountainTempel: 10, fountainStar: 14, fountainObelisk: 6 };
+const C = 0.1;
+for (const k of KINDS) {
+  const obj = kit.build(k);
+  const tris = dreiecke(obj);
+  const up = new Map();
+  const down = new Map();
+  for (const [a, b, c] of tris) {
+    const n = cross(sub(b, a), sub(c, a));
+    const L = Math.hypot(...n);
+    if (L < 1e-9 || Math.abs(n[1] / L) < 0.25) continue;
+    const m = n[1] > 0 ? up : down;
+    const u = sub(b, a);
+    const v = sub(c, a);
+    const S = Math.max(1, Math.ceil(Math.max(Math.hypot(...u), Math.hypot(...v)) / (C / 2)));
+    for (let i = 0; i <= S; i++) {
+      for (let j = 0; j <= S - i; j++) {
+        const p = [a[0] + (u[0] * i + v[0] * j) / S, a[1] + (u[1] * i + v[1] * j) / S, a[2] + (u[2] * i + v[2] * j) / S];
+        if (n[1] > 0 && p[1] < 1.7) continue;
+        const key = Math.round(p[0] / C) + ',' + Math.round(p[2] / C);
+        if (!m.has(key)) m.set(key, []);
+        m.get(key).push(p[1]);
+      }
+    }
+  }
+  const kameras = [...rundum(4, 1.2), ...rundum(6, 0.6), ...rundum(3, 0.4)];
+  let offen = 0;
+  const flach = tris.map(([a, b, c]) => [a, b, c]);
+  for (const [key, ys] of up) {
+    const top = Math.min(...ys);
+    const d = down.get(key);
+    if (d && d.some((y) => y <= top + 0.02 && y > 1.2)) continue;
+    const [ix, iz] = key.split(',').map(Number);
+    const Q = [ix * C, top - 0.03, iz * C];
+    if (sieht(kameras.filter((o) => o[1] < Q[1]), Q, flach)) offen++;
+  }
+  ok(offen <= (DACH_GRENZE[k] ?? 4), `${k}: ${offen} Stellen eines Dachs oder einer Kuppel sind von unten durchsichtig (Grenze ${DACH_GRENZE[k] ?? 4})`);
+}
+
+// --- 2. Zustände ------------------------------------------------------------------------------------------------
+for (const k of KINDS) {
+  const probe = kit.build(k);
+  const info = probe.userData.info || {};
+  const water = probe.children.find((m) => m.isMesh && m.material === kit.core.water);
+  const s = zustandSicht(water?.geometry, info.water ?? 0.5);
+  const weg = UNSICHTBAR[k] ?? [];
+  if (!s.rinnsal) ok(weg.includes('kaputt'), `${k}: keine Düse für das Rinnsal, aber kaputt wird gewürfelt`);
+  if (!s.becken) for (const z of ['aus', 'leer', 'gefroren']) ok(weg.includes(z), `${k}: keine Wasserfläche, aber ${z} wird gewürfelt`);
+  for (const z of weg) for (let i = 0; i < 200; i++) ok(zustandFor({ key: 'Fulda', seed: i, salt: 3, winter: true, kind: k }) !== z, `${k}: ${z} gewürfelt, steht aber in UNSICHTBAR`);
+  // Eis und leerer Boden aus Augenhöhe (1,6 m, rundum, gut 2 m vor dem Brunnen): ein Teil davon liegt im Bild
+  for (const z of ['gefroren', 'leer']) {
+    if (weg.includes(z)) continue;
+    const obj = kit.build(k);
+    applyZustand(obj, z, kit.core, (info.r ?? 2) + 3);
+    const alle = dreiecke(obj);
+    const steine = alle.filter((t) => !t[3]).map(([a, b, c]) => [a, b, c]);
+    // die Fläche des Zustands: nach oben schauende Dreiecke des Zustands-Meshes (Eis, Beckenboden)
+    const flaeche = alle.filter((t) => t[3]).map(([a, b, c]) => [a, b, c]).filter(([a, b, c]) => {
+      const n = cross(sub(b, a), sub(c, a));
+      return n[1] / (Math.hypot(...n) || 1) > 0.9;
+    });
+    ok(flaeche.length > 0, `${k} ${z}: keine Fläche nach oben (Eis oder Beckenboden fehlen oder liegen im Dunkeln)`);
+    if (z === 'gefroren') {
+      const keys = new Set();
+      let doppelt = 0;
+      for (const [a, b, c] of flaeche) {
+        const id = [a, b, c].map((p) => p.map((v) => Math.round(v * 1000)).join(',')).sort().join('|');
+        if (keys.has(id)) doppelt++;
+        keys.add(id);
+      }
+      ok(doppelt === 0, `${k}: ${doppelt} Eisflächen liegen doppelt (flimmern)`);
+    }
+    const kameras = rundum((info.r ?? 2) + 1.8, 1.6, 8);
+    const proben = flaeche.filter((_, i) => i % Math.max(1, Math.floor(flaeche.length / 40)) === 0).map(([a, b, c]) => [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3 + 0.005, (a[2] + b[2] + c[2]) / 3]);
+    const sichtbar = proben.filter((Q) => sieht(kameras, Q, steine)).length;
+    ok(sichtbar >= Math.max(1, proben.length * 0.2), `${k} ${z}: aus Augenhöhe sieht man nur ${sichtbar} von ${proben.length} Stellen`);
+  }
+}
+// Wüstenrot (Ziehbrunnen „Bärenbrunnen“): an oder mit Zaun, nie aus Eis
+{
+  const w = places.find((p) => p.name === 'Wüstenrot');
+  ok(allPasses().get(w.key).kind === 'fountainWell', 'Wüstenrot hat keinen Ziehbrunnen mehr: Prüfung anpassen');
+  for (let i = 0; i < 500; i++) ok(['an', 'zaun'].includes(zustandFor({ key: w.key, seed: i * 31, salt: i, winter: true, kind: 'fountainWell' })), 'Wüstenrot: Zustand, den man nicht sieht');
+}
+
+// --- 3. Texte ---------------------------------------------------------------------------------------------------
+const STRAHL = /strahl|fontäne|spritz|sprudel|sprüh|düse|speit|spuckt/i;
+for (const p of places) {
+  const pass = allPasses().get(p.key);
+  const T = folgeTexte(p);
+  const m = MASSE[p.key];
+  for (const k of ['mega', 'chat', 'omi']) {
+    for (const l of T[k]) {
+      if (OHNE_BECKEN.has(pass.kind)) ok(!BECKEN_WORT.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat kein Becken`);
+      if (m && m[1] === 0) ok(!STRAHL.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat keinen Strahl`);
+    }
+  }
+}
+{
+  const ziel = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8');
+  ok(/const own = T && !abroad \? fit\(ohneTV\(this\.tvTrocken\(T\.mega\)/.test(ziel), 'ziel.js: Mini Adams eigener Gruß spricht an einem Brunnen, der aus ist, von laufendem Wasser');
+}
+
+console.log(`Brunnensicht: ${KINDS.length} Arten (Dächer von unten, Zustände aus Augenhöhe), Texte an ${places.length} Orten`);
+console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
+process.exit(fails ? 1 : 0);

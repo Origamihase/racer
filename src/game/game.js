@@ -34,7 +34,7 @@ import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
 import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
-import { isWinter } from './zustand.js';
+import { aussenTemp } from './zustand.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
@@ -175,8 +175,11 @@ export class Game {
     // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfelt alles je Stream neu)
     this.gags.reset(this.stammSeed ?? this.streamT);
     // Herrn Schönnbruns Suche (zustand.js): In welchem Zustand die Brunnen heute sind, würfelt die Welt je Durchfahrt
-    // mit dem Keim des Streams; zugefroren sind sie nur im Winter
-    this.world.setZustand?.({ salt: ((this.stammSeed ?? this.streamT) ^ 0x2b7e) >>> 0, winter: isWinter(this.streamT) });
+    // mit dem Keim des Streams; zugefroren sind sie nur bei Frost (im Winter, Außentemperatur 0 °C oder kälter, wie
+    // das Cockpit sie zeigt)
+    const salt = ((this.stammSeed ?? this.streamT) ^ 0x2b7e) >>> 0;
+    this.aussen = aussenTemp(this.streamT, salt);
+    this.world.setZustand?.({ salt, winter: this.aussen <= 0 });
     this.memes.reset(this.stammSeed ?? this.streamT);
     this.raidT = -1e9; // wann König Knolli zuletzt raidete (FACTS.raid)
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
@@ -1080,7 +1083,8 @@ export class Game {
       s: p.s,
       navi: this.navi.screen(p.s, this.clock, p.speed),
       clock: fmtClock(this.clock),
-      temp: Math.round(17 - W.level * 6),
+      // Außentemperatur des Streams (zustand.js aussenTemp), im Regen kühler (im Winter weniger)
+      temp: Math.round((this.aussen ?? 17) - W.level * ((this.aussen ?? 17) > 10 ? 6 : 2)),
       funkloch: this.funkloch > 0 ? 1 : 0,
       wiperOn: W.level > 0.05,
       heizung: this.heizung,

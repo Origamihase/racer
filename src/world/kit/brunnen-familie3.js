@@ -508,7 +508,7 @@ defs.fountainWood = {
     const sx = -L / 2 - 0.2;
     F.rbox(sx, 0.08, 0, 0.3, 1.78, 0.3, 0.04, wood, { seg: 2, ks: [0.85, 1.02] });
     const roof = 0x6b5a4c;
-    for (const k of [-1, 1]) b.xf([sx, 1.93, k * 0.13], [k * 0.62, 0, 0], 1, () => F.rbox(0, -0.02, 0, 0.46, 0.04, 0.32, 0.02, roof, { seg: 2 }));
+    for (const k of [-1, 1]) b.xf([sx, 1.93, k * 0.13], [k * 0.62, 0, 0], 1, () => F.rbox(0, -0.02, 0, 0.46, 0.04, 0.32, 0.02, roof, { seg: 2, bottom: true }));
     F.ball(sx, 2.06, 0, 0.05, CITY.gold, { ws: 8, hs: 5 });
     const heart = [];
     for (let i = 0; i <= 20; i++) {
