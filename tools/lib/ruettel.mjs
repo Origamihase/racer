@@ -9,7 +9,11 @@
 // „Stylized 3D“, Pakete B1 und B2). Bis 11.12.2026 wurde der Würfel dabei jedes Mal neu verschoben: Jeder Baum und
 // jedes Fahrzeug zog dann K Zahlen mehr, als sein Bau zieht, und formen-test und fernverkehr-test, die genau das
 // nachzählen, fielen in jeder Verschiebung durch.
+// Und keine Funktion, die als kein Würfel markiert ist (src/util.js keinWuerfel: die eigene Folge von ohneWurf, der
+// Zähler in citycore.js stumm, der nur an den bisherigen Würfel weiterreicht). Bis 13.12.2026 verschob die Probe auch
+// den Zähler: Er zählte K Würfe mehr, als der Bau zog, und stadttiefe-test fiel in jeder Verschiebung durch.
 const K = Math.max(0, Math.floor(Number(process.env.RUETTEL) || 0));
+const KEIN_WUERFEL = Symbol.for('racer.keinWuerfel');
 const verschoben = new WeakSet();
 
 let cur = Math.random;
@@ -19,7 +23,7 @@ Object.defineProperty(Math, 'random', {
     return cur;
   },
   set(f) {
-    if (typeof f !== 'function' || !K || verschoben.has(f)) {
+    if (typeof f !== 'function' || !K || verschoben.has(f) || f[KEIN_WUERFEL]) {
       cur = f;
       return;
     }

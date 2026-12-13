@@ -90,6 +90,19 @@ export function mulberry32(seed) {
  * Bauteile, die zu den bisherigen dazukommen und am Verlauf des Spiels nichts ändern sollen.
  */
 const eigenerWurf = mulberry32(0x5eed);
+/**
+ * Merkt eine Funktion, die Math.random nur für einen Moment ersetzt und dabei nicht selbst würfelt (die eigene Folge
+ * von ohneWurf, ein Zähler, der an den bisherigen Würfel weiterreicht), als keinen Würfel des Spiels: Die Rüttel-Probe
+ * (tools/lib/ruettel.mjs) verschiebt nur Würfel. Sie verschob auch den Zähler in citycore.js (stumm), der dann K Würfe
+ * mehr zählte, als der Bau zog, und die gestundeten Würfe zahlten das falsch zurück (stadttiefe-test, nächtliche
+ * Rüttel-Probe seit Paket B9b rot). Im Spiel ändert die Marke nichts.
+ */
+export const KEIN_WUERFEL = Symbol.for('racer.keinWuerfel');
+export function keinWuerfel(f) {
+  f[KEIN_WUERFEL] = true;
+  return f;
+}
+keinWuerfel(eigenerWurf);
 export function ohneWurf(fn) {
   const wurf = Math.random;
   Math.random = eigenerWurf;

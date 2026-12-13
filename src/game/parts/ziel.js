@@ -969,7 +969,8 @@ export class ZielPart {
     const generic = fits.length ? pick(fits) : null;
     const T = tv.texte;
     const ohneTV = (list) => list.filter((l) => !l.includes('BrunnenTV'));
-    const own = T && !abroad ? fit(ohneTV(T.mega.map((l) => fuelle(l, T, tv.n)))) : [];
+    // (an einem Brunnen, der nicht an ist, nichts über laufendes Wasser: tvTrocken)
+    const own = T && !abroad ? fit(ohneTV(this.tvTrocken(T.mega).map((l) => fuelle(l, T, tv.n)))) : [];
     const frage = fit(FRAGE);
     let text = null;
     // an einem Brunnen, der nicht an ist: meist ein Gruß zu seinem Zustand (zustand.js, wie in BrunnenTV)

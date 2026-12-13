@@ -43,13 +43,14 @@ defs.fountainWell = {
         }
       }
     }
-    // Pfosten, Dach aus zwei Schindelflächen mit Firstbalken
+    // Pfosten, Dach aus zwei Schindelflächen mit Firstbalken; die Platten sind unten geschlossen (Zielkamera und
+    // BrunnenTV schauen von unten hinauf: ohne Unterseite sah man durchs Dach, Testfahrt Wüstenrot 13.12.2026)
     const wood = CITY.woodDark;
     for (const x of [-1.12, 1.12]) F.rbox(x, y0 - 0.02, 0, 0.15, 2.4, 0.15, 0.035, wood, { seg: 2, ks: [0.85, 1.02] });
     const roof = PAL.roof[1];
     for (const k of [-1, 1]) {
       b.xf([k * 0.675, 2.675, 0], [0, 0, -k * 0.507], 1, () => {
-        F.rbox(0, -0.04, 0, 1.6, 0.08, 1.7, 0.035, roof, { seg: 2, ks: [0.86, 1.04] });
+        F.rbox(0, -0.04, 0, 1.6, 0.08, 1.7, 0.035, roof, { seg: 2, ks: [0.86, 1.04], bottom: true });
         if (near) for (let i = 0; i < 4; i++) F.box(-0.6 + i * 0.4, 0.035, 0, 0.03, 0.025, 1.66, mix(roof, CITY.ink, 0.2), { skip: 'b' });
       });
     }

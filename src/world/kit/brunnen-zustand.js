@@ -15,8 +15,8 @@ import { Bau, compose, mix, rng } from './citycore.js';
 const POOL = 0;
 const JET = 1;
 
-const ICE = 0xdcecf4;
-const ICE_DEEP = 0xa9cbe0;
+const ICE = 0xeef6fb;
+const ICE_DEEP = 0xb4d3e8;
 const DAMP = 0x6c6a64;
 const LEAF = [0x9a6b2f, 0xb88a3a, 0x7d5a2a];
 const ZINC = 0xb9bec4;
@@ -128,6 +128,130 @@ function rimAt(group, geo, wy, a) {
   return [dx * r, best[1], dz * r];
 }
 
+/**
+ * Dreiecke (je drei Ecken [x, y, z]) einer waagrechten Fläche, jedes einmal und nach oben gewickelt: Das Wasser zeigt
+ * beide Seiten, Eis und Beckenboden nur die Vorderseite – nach unten gewickelt lägen sie im Dunkeln.
+ */
+function obenAuf(tris) {
+  const out = [];
+  const seen = new Set();
+  const kv = (p) => p.map((v) => Math.round(v * 1000)).join(',');
+  for (let i = 0; i < tris.length; i += 3) {
+    const a = tris[i];
+    let c = tris[i + 1];
+    let d = tris[i + 2];
+    const id = [kv(a), kv(c), kv(d)].sort().join('|');
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if ((c[2] - a[2]) * (d[0] - a[0]) - (c[0] - a[0]) * (d[2] - a[2]) < 0) [c, d] = [d, c];
+    out.push(a, c, d);
+  }
+  return out;
+}
+
+/**
+ * Eis statt Wasser (Uelzen 2019: „Der heutige Brunnen ist aus Eis. Eis ist herum.“). Wer vom Eis spricht, muss es auch
+ * zeigen (Michael, 13.12.2026): Das Wasser steht bei den meisten Arten unter dem Beckenrand, aus Augenhöhe sah man die
+ * Eisfläche kaum, und in Wasserfarbe las sie sich wie Wasser. Darum wächst das Eis bis knapp über den Rand und etwas
+ * über ihn hinaus (eine weiße, dicke Platte mit Kante, Rissen und Buckeln), und an jeder Düse hängt ein großer
+ * Eisklumpen mit Zapfen.
+ */
+function eis(b, obj, geo, pool0, rnd) {
+  const { F } = b;
+  // jede Wasserfläche für sich (Schalen übereinander, Wasserspiele in Stufen): Dreiecke nach ihrer Höhe
+  const ebenen = new Map();
+  for (let i = 0; i < pool0.length; i += 3) {
+    const h = Math.round(((pool0[i][1] + pool0[i + 1][1] + pool0[i + 2][1]) / 3) * 20);
+    if (!ebenen.has(h)) ebenen.set(h, []);
+    ebenen.get(h).push(pool0[i], pool0[i + 1], pool0[i + 2]);
+  }
+  for (const pool of ebenen.values()) {
+    const wy = Math.min(...pool.map((p) => p[1]));
+    // Mitte und Größe der Wasserfläche, Höhe des Rands (gleich außerhalb, in acht Richtungen)
+    let cx = 0;
+    let cz = 0;
+    for (const [x, , zz] of pool) {
+      cx += x / pool.length;
+      cz += zz / pool.length;
+    }
+    const R = Math.max(...pool.map(([x, , zz]) => Math.hypot(x - cx, zz - cz))) || 1;
+    // Rand: in acht Richtungen ab der Mitte der höchste Stein gleich außerhalb der Wasserkante (über dem Wasser)
+    const stein = [];
+    obj.traverse((o) => {
+      if (o.isMesh && o.geometry && o.material !== obj.userData.waterMat && !o.userData.zustand) stein.push(o.geometry.attributes.position.array);
+    });
+    const rims = [];
+    // (so weit hinaus sucht der Rand: bei kleinen Schalen nur wenig, sonst zählten Figuren und Säulen daneben)
+    const weit = Math.min(0.5, Math.max(0.15, R * 0.5));
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const dx = Math.sin(a);
+      const dz = Math.cos(a);
+      const Rd = Math.max(...pool.map(([x, , zz]) => (x - cx) * dx + (zz - cz) * dz));
+      let best = -Infinity;
+      for (const S of stein) {
+        for (let j = 0; j < S.length; j += 3) {
+          const along = (S[j] - cx) * dx + (S[j + 2] - cz) * dz;
+          const across = Math.abs((S[j] - cx) * dz - (S[j + 2] - cz) * dx);
+          if (across < 0.4 && along > Rd - 0.05 && along < Rd + weit && S[j + 1] > wy && S[j + 1] < wy + 0.6) best = Math.max(best, S[j + 1]);
+        }
+      }
+      if (best > -Infinity) rims.push(best);
+    }
+    rims.sort((p, q) => p - q);
+    // (das untere Viertel: Pfosten und Säulen am Rand zählen nicht). Nur ein Becken mit Rand ringsum (mindestens fünf
+    // der acht Richtungen) wächst zu, höchstens 30 cm: Stufen eines Wasserspiels und Schalen zwischen Figuren hätten
+    // sonst eine schwebende Platte
+    const rand = rims.length >= 5 ? rims[Math.floor(rims.length / 4)] : wy;
+    const y = Math.max(wy + 0.015, Math.min(rand + 0.03, wy + 0.3));
+    const k = (R + Math.min(0.07, R * 0.15)) / R;
+    const at = ([x, , zz]) => [cx + (x - cx) * k, y, cz + (zz - cz) * k];
+    const top = obenAuf(pool.map(at));
+    F.mesh(top.flat(), null, top.map((_, i) => i), ICE, { k: 1.2 });
+    // die Kante der Platte: Ränder der Fläche (Kanten nur eines Dreiecks) 7 cm hinab, beidseitig
+    const key = (p) => p.map((v) => Math.round(v * 1000)).join(',');
+    const edges = new Map();
+    for (let i = 0; i < top.length; i += 3) {
+      for (let j = 0; j < 3; j++) {
+        const a = top[i + j];
+        const c = top[i + ((j + 1) % 3)];
+        const ka = key(a);
+        const kc = key(c);
+        const e = ka < kc ? ka + '|' + kc : kc + '|' + ka;
+        const v = edges.get(e);
+        edges.set(e, v ? null : [a, c]);
+      }
+    }
+    const P = [];
+    for (const v of edges.values()) {
+      if (!v) continue;
+      const [a, c] = v;
+      const a2 = [a[0], y - 0.07, a[2]];
+      const c2 = [c[0], y - 0.07, c[2]];
+      P.push(...a, ...a2, ...c2, ...a, ...c2, ...c, ...a, ...c2, ...a2, ...a, ...c, ...c2);
+    }
+    if (P.length) F.mesh(P, null, P.map((_, i) => i).filter((i) => i < P.length / 3), ICE_DEEP, { k: 0.95 });
+    // Risse und ein paar Buckel aus Eis auf der Platte
+    for (let i = 0; i < 9; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = (0.2 + rnd() * 0.65) * R;
+      b.at(cx + Math.sin(a) * r, y + 0.004, cz + Math.cos(a) * r, rnd() * 6.3, () => F.box(0, 0, 0, 0.014, 0.003, 0.3 + rnd() * 0.6, ICE_DEEP));
+    }
+    for (let i = 0, n = Math.min(10, 3 + Math.round(R * 2)); i < n; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = (0.25 + rnd() * 0.55) * R;
+      F.ball(cx + Math.sin(a) * r, y, cz + Math.cos(a) * r, Math.min(0.1 + rnd() * 0.14, R * 0.3), mix(ICE, 0xffffff, 0.4), { ws: 7, hs: 4, sy: 0.35, lat: [0, Math.PI / 2] });
+    }
+  }
+  for (const [x, y, zz] of nozzles(geo)) {
+    F.ball(x, y, zz, 0.11, ICE, { ws: 8, hs: 5 });
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + rnd();
+      F.lathe(x + Math.sin(a) * 0.05, y - 0.04, zz + Math.cos(a) * 0.05, [[0.04, 0], [0.004, -0.28 - rnd() * 0.2]], mix(ICE, 0xffffff, 0.3), { seg: 6 });
+    }
+  }
+}
+
 /** Ein Turnschuh, der zum Trocknen oben liegt (Tidenbrunnen Wilhelmshaven): Sohle, Schaft, Schnürung. */
 function shoe(b, x, y, z, ry) {
   const { F } = b;
@@ -177,6 +301,18 @@ function bauzaun(b, R) {
 }
 
 /**
+ * Was man an einem Brunnen dieser Wasser-Geometrie (Part.pool/jet/drops, aKind) von einem Zustand sähe: becken = es
+ * gibt eine Wasserfläche (still, leer, Eis), rinnsal = eine Düse sitzt hoch genug für das Rinnsal (kaputt). wy: Höhe
+ * des Wassers. Für Prüfstände (tools/brunnensicht-test.mjs): Ein Zustand, den man nicht sähe, darf nicht gewürfelt
+ * werden (game/zustand.js zustandFor).
+ */
+export function zustandSicht(geo0, wy) {
+  if (!geo0) return { becken: false, rinnsal: false };
+  const geo = geo0.index ? geo0.toNonIndexed() : geo0;
+  return { becken: trisOf(geo, POOL).length > 0, rinnsal: nozzles(geo).some((p) => p[1] > wy + 0.15) };
+}
+
+/**
  * Bringt den Brunnen obj (Group aus kit.forPlace/onIsland, Mitte am Boden) in den Zustand z. core: Materialien des
  * Baukastens, isl: Radius seiner Insel. Gibt z zurück (auch in obj.userData.zustand).
  */
@@ -187,7 +323,11 @@ export function applyZustand(obj, z, core, isl) {
   const wy = info.water ?? 0.5;
   const water = obj.children.find((m) => m.isMesh && m.material === core.water);
   obj.userData.waterMat = core.water;
-  const geo = water ? water.geometry : null;
+  const geo0 = water ? water.geometry : null;
+  // (seit B9 legt composeGeo gleiche Ecken zusammen, auch beim Wasser: Gelesen wird es hier Dreieck für Dreieck, als
+  // Folge von je drei Ecken – sonst wären es Ecken aus verschiedenen Flächen, und Eis, leerer Boden und stilles
+  // Wasser lagen als Zacken und Keile im Becken)
+  const geo = geo0 && geo0.index ? geo0.toNonIndexed() : geo0;
   const b = new Bau({ lod: 0 });
   const rnd = rng(17 + Math.round(wy * 100));
   if (geo && water) {
@@ -196,15 +336,15 @@ export function applyZustand(obj, z, core, isl) {
     else if (z === 'leer' || z === 'gefroren') next = null;
     else next = geo; // zaun: das Wasser läuft
     if (next !== geo) {
-      if (geo.userData.merged) geo.dispose();
+      if (geo0.userData.merged) geo0.dispose();
       if (next) water.geometry = next;
       else obj.remove(water);
     }
     const pool = trisOf(geo, POOL);
     if (z === 'leer' && pool.length) {
       // der Boden des Beckens, etwas tiefer als das Wasser stand: feucht und dunkel, ein paar Blätter
-      const idx = pool.map((_, i) => i);
-      b.F.mesh(pool.map(([x, y, zz]) => [x, y - 0.16, zz]).flat(), null, idx, DAMP, { k: 0.95 });
+      const idx = obenAuf(pool).map((_, i) => i);
+      b.F.mesh(obenAuf(pool.map(([x, y, zz]) => [x, y - 0.16, zz])).flat(), null, idx, DAMP, { k: 0.95 });
       const R = Math.max(...pool.map(([x, , zz]) => Math.hypot(x, zz)));
       for (let i = 0; i < 9; i++) {
         const a = rnd() * Math.PI * 2;
@@ -213,25 +353,7 @@ export function applyZustand(obj, z, core, isl) {
         b.at(Math.sin(a) * r, p[1] - 0.155, Math.cos(a) * r, rnd() * 6.3, () => b.F.box(0, 0, 0, 0.09, 0.004, 0.14, LEAF[i % 3]));
       }
     }
-    if (z === 'gefroren') {
-      // Eis an Stelle des Wassers (matt weiß-blau, zur Mitte tiefer), an jeder Düse ein Eisklumpen mit Zapfen
-      if (pool.length) {
-        const idx = pool.map((_, i) => i);
-        b.F.mesh(pool.map(([x, y, zz]) => [x, y + 0.012, zz]).flat(), null, idx, ICE, { k: 1.05 });
-        // ein paar Risse und dunklere Flecken auf dem Eis
-        const R = Math.max(...pool.map(([x, , zz]) => Math.hypot(x, zz)));
-        const y0 = pool[0][1] + 0.016;
-        for (let i = 0; i < 7; i++) {
-          const a = rnd() * Math.PI * 2;
-          const r = (0.2 + rnd() * 0.7) * R;
-          b.at(Math.sin(a) * r, y0, Math.cos(a) * r, rnd() * 6.3, () => b.F.box(0, 0, 0, 0.012, 0.002, 0.3 + rnd() * 0.5, ICE_DEEP));
-        }
-      }
-      for (const [x, y, zz] of nozzles(geo)) {
-        b.F.ball(x, y, zz, 0.07, ICE, { ws: 7, hs: 5 });
-        b.F.lathe(x, y - 0.03, zz, [[0.035, 0], [0.004, -0.22 - rnd() * 0.12]], mix(ICE, 0xffffff, 0.3), { seg: 6 });
-      }
-    }
+    if (z === 'gefroren') eis(b, obj, geo, pool, rnd);
     if (z === 'kaputt') {
       // ein Rinnsal aus der ersten Düse, die hoch genug sitzt
       const nz = nozzles(geo).filter((p) => p[1] > wy + 0.15);
@@ -252,6 +374,7 @@ export function applyZustand(obj, z, core, isl) {
       if (rim) shoe(b, rim[0], rim[1], rim[2], 0.5);
     }
   }
+  if (geo && geo !== geo0) geo.dispose();
   if (z === 'zaun') {
     const fr = info.r ?? 2;
     const R = Math.min(isl - 0.25, fr + 0.45);
