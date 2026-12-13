@@ -3,7 +3,7 @@
 // Ort in wenige verschmolzene Stücke, goalFountain() einen Zielbrunnen mit kleinem Platz an eine beliebige Stelle,
 // buildRest() eine ganze Rastanlage.
 import * as THREE from 'three';
-import { cityCore, compose, release, Bau, stumm } from './citycore.js';
+import { cityCore, compose, composeGeo, release, Bau, stumm, teilung } from './citycore.js';
 import { createTownKit } from './town.js';
 import { createStreetKit } from './street.js';
 import { createFountainKit } from './fountains.js';
@@ -12,6 +12,7 @@ import { createLandmarkKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
 import { buildWalkers } from './walkers.js';
+import { ohneWurf } from '../../util.js';
 import { planTown, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
 
 // Ein Ort wird in Stücke von 100 m Straße verschmolzen: wenige Draw Calls, und was hinter der Kamera liegt, fällt weg
@@ -166,6 +167,14 @@ export function createCityKit(F, { bend = null } = {}) {
         if (spent > budget) throw PAUSE;
         const t0 = performance.now();
         const out = info(name);
+        // in derselben Rate: die Fernfassung bauen (stumm, ihre Würfe zieht der erste Abruf im Ortsstück nach) und die
+        // Ecken beider Fassungen zusammenlegen (citycore.js teilung), damit der Bau der Ortsstücke nur noch verschmilzt
+        if (out.kind !== 'landmark') {
+          const k = kitOf(name);
+          for (const g of [k.geo(name), stumm(() => k.geo(name, true))]) {
+            if (g) for (const t of [g.tint, g.fixed, g.gloss, g.water, g.light, g.roof]) if (t) teilung(t);
+          }
+        }
         spent += performance.now() - t0;
         sized.add(name);
         return out;
@@ -254,8 +263,27 @@ export function createCityKit(F, { bend = null } = {}) {
       };
       for (const [ci, list] of [...chunks].sort((a, b) => a[0] - b[0])) {
         const cz = -(ci + 0.5) * CHUNK;
+        const vorn = list.filter((it) => !it.tiefe);
+        const hinten = list.filter((it) => it.tiefe);
+        const setz = (it, g) => ({ g, x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof });
+        // die hinteren Reihen der Stadttiefe (layout.js planTiefe) in einem eigenen Schritt vorab verschmolzen, mit
+        // geteilten Ecken; das Ortsstück nimmt sie dann als ein Stück dazu (nah und fern dieselben, kein Aufruf mehr).
+        // Ihre Abrufe holen keine Würfe nach (citycore.js stumm)
+        let tief = null;
+        let tiefFleck = [];
+        if (hinten.length) {
+          farJobs.push(() => {
+            tiefFleck = hinten.map((it) => setz(it, stumm(() => kitOf(it.name).geo(it.name, true))));
+            // (die vorab verschmolzenen Geometrien gibt es ohne Stadttiefe nicht: ihre Kennungen ohne Wurf)
+            const v = ohneWurf(() => composeGeo(tiefFleck));
+            tief = { g: { fixed: v.matte, gloss: v.gloss, water: v.water, light: v.light, info: { kind: 'tiefe' } }, x: 0, y: 0, z: 0, ry: 0 };
+          });
+        }
         // nah mit den weichen Bodenflecken (citycore.js compose): ein Zeichenaufruf mehr je nahem Ortsstück
-        const make = (far) => compose(core, list.map((it) => ({ g: it.tiefe ? stumm(() => kitOf(it.name).geo(it.name, true)) : kitOf(it.name).geo(it.name, far), x: it.x - cx, y: it.y, z: it.z - cz, ry: it.ry, tint: it.tint, roof: it.roof })), { flecken: !far });
+        const make = (far) => {
+          const items = vorn.map((it) => setz(it, kitOf(it.name).geo(it.name, far)));
+          return compose(core, tief ? [...items, tief] : items, { flecken: !far, fleckItems: far ? null : [...items, ...tiefFleck] });
+        };
         const lod = new THREE.LOD();
         lod.name = 'Ortsstück ' + ci;
         lod.position.set(cx, 0, cz);

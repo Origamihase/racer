@@ -12,7 +12,7 @@
 import { weighted } from './steckbrief.js';
 import { sizeOf, regionOf, profileOf, MAIN, SPECIAL, FOUNTAIN_R, STYLE_KINDS, OWN_KIND, fountainChoices, slotKind, ownKind, hashKey, isModellstadt } from './ortsprofil.js';
 import { MODELL_BRUNNEN, MODELL_PLAETZE, MODELL_ROWS, strassenNamen } from './modellstadt.js';
-import { riverSpan, riverHits, riverAt } from '../../map/rivers.js';
+import { riverSpan, riverHits, riverAt, riverAlong, riverCross } from '../../map/rivers.js';
 import { passOf } from './brunnenpass.js';
 import { extraVariant, EXTRA_VARIANTS, variantName } from './nebenbrunnen.js';
 
@@ -140,28 +140,26 @@ export const STILL_LOW = { a: 0.9, d: 1.05, y: 0.5 };
 
 // Häuser je Größe: Rand (außen) und Mitte; gap = Abstand zwischen zwei Häusern [min, max]
 const ROWS = {
-  dorf: { edge: ['cottage1', 'cottage2', 'cottage3', 'timberHouse1', 'timberHouse2', 'farm'], mid: ['timberHouse1', 'timberHouse2', 'cottage2', 'cottage1', 'inn'], gap: [3, 9], gapMid: [2, 5] },
+  dorf: { edge: ['cottage1', 'cottage2', 'cottage3', 'timberHouse1', 'timberHouse2', 'farm'], mid: ['timberHouse1', 'timberHouse2', 'cottage2', 'cottage1', 'inn'], gap: [5, 12], gapMid: [4, 8] },
   klein: { edge: ['cottage1', 'cottage2', 'townHouse1', 'townHouse3', 'timberHouse1'], mid: ['shopBakery', 'shopIce', 'shopPharmacy', 'shopBooks', 'shopFlowers', 'shopCafe', 'shopHair', 'shopKiosk', 'townHouse1', 'townHouse2', 'townHouse4', 'oldTown1', 'oldTown2', 'oldTown3'], gap: [2, 6], gapMid: [0, 0.4] },
   stadt: { edge: ['townHouse1', 'townHouse2', 'townHouse3', 'townHouse4', 'shopKiosk', 'shopElectro', 'apartment'], mid: ['shopBakery', 'shopIce', 'shopDoner', 'shopPharmacy', 'shopBooks', 'shopBank', 'shopVeg', 'shopCafe', 'shopToys', 'shopPizza', 'shopTravel', 'shopDriving', 'townHouse2', 'oldTown4', 'oldTown5', 'hotel', 'cinema'], gap: [0, 1.5], gapMid: [0, 0.3] },
   gross: { edge: ['apartment', 'apartment', 'office', 'townHouse2', 'shopElectro', 'shopDoner', 'hotel', 'messe'], mid: ['shopBakery', 'shopIce', 'shopDoner', 'shopPharmacy', 'shopBank', 'shopCafe', 'shopToys', 'shopPizza', 'shopTravel', 'townHouse2', 'hotel', 'cinema', 'apartment', 'office', 'office', 'deptStore'], gap: [0, 1], gapMid: [0, 0.3] },
 };
-/**
- * Stadttiefe (B9b, Prototyp): an, wenn die Seite mit ?debug&stadttiefe=neu geladen ist (der Plan entsteht beim Laden),
- * oder mit opts.tiefe in planTown. Ohne Schalter bleibt jeder Ort, wie er war.
- */
-export const STADTTIEFE = {
-  neu: typeof location !== 'undefined' && /[?&]debug\b/.test(location.search) && /[?&]stadttiefe=neu\b/.test(location.search),
-};
-// je Größe: Häuser der hinteren Reihen (Fernform), Reihen (lass: Anteil freier Stellen, abstand: Hof bis zur Reihe davor),
-// quer: Anteil quer gestellter Häuser (andere Firstrichtung), luecke zwischen zwei Häusern, leer: Tiefe der Zeile, wo
-// vorn kein Haus steht (Park, Platz, Lücke), hof: wie tief Hof oder Garten reicht, baum: Anteil der Hofstücke mit Baum,
-// garten: Rasen und Hecken statt Pflaster, stummel: Anteil der Querstraßen mit Stummel, maxD: tiefste Hinterkante
+// Stadttiefe (Stylized 3D, Paket B9b, planTiefe) je Größe: Hinterhäuser der hinteren Reihen (schlanke Form, town.js
+// addHinter), Reihen (lass: Anteil freier Stellen, abstand: Hof bis zur Reihe davor), luecke zwischen zwei Häusern,
+// leer: Tiefe der Zeile, wo vorn kein Haus steht (Park, Platz, Lücke), hof: wie tief Hof oder Garten reicht, baum:
+// Anteil der Hofstücke mit Baum, garten: Rasen und Hecken statt Pflaster, stummel: Anteil der Querstraßen mit Stummel
+// (nur Stadt und Großstadt: breitere Einmündung, am Ende ein Giebelhaus), maxD: tiefste Hinterkante. neben (Dorf): in
+// den Lücken der Zeile ein Schuppen oder eine Scheune 6–12 m hinter der Flucht (anteil), daneben Hausbaum oder Hecke
 const TIEFE = {
-  dorf: { haeuser: ['cottage1', 'cottage2', 'cottage3', 'timberHouse1', 'timberHouse2', 'schuppen', 'schuppen', 'scheune'], reihen: [{ lass: 0.4, abstand: [10, 18] }], quer: 0.4, luecke: [6, 14], leer: 10, hof: 26, baum: 0.3, garten: true, stummel: 0, maxD: 48 },
-  klein: { haeuser: ['cottage1', 'cottage2', 'townHouse1', 'townHouse3', 'timberHouse1', 'schuppen'], reihen: [{ lass: 0.25, abstand: [8, 13] }], quer: 0.25, luecke: [3, 8], leer: 10, hof: 22, baum: 0.25, garten: true, stummel: 0.5, maxD: 50 },
-  stadt: { haeuser: ['townHouse1', 'townHouse2', 'townHouse3', 'townHouse4', 'oldTown1', 'oldTown2', 'oldTown4', 'oldTown5', 'apartment'], reihen: [{ lass: 0.15, abstand: [6, 10] }, { lass: 0.6, abstand: [4, 7] }], quer: 0.15, luecke: [1, 4], leer: 12, hof: 20, baum: 0.18, garten: false, stummel: 0.6, maxD: 62 },
-  gross: { haeuser: ['apartment', 'apartment', 'office', 'townHouse2', 'townHouse4', 'oldTown4', 'oldTown5'], reihen: [{ lass: 0.08, abstand: [5, 8] }, { lass: 0.35, abstand: [4, 7] }], quer: 0.15, luecke: [0, 2.5], leer: 14, hof: 20, baum: 0.15, garten: false, stummel: 0.6, maxD: 70 },
+  dorf: { haeuser: ['hinterDorf1', 'hinterDorf2', 'hinterDorf3', 'hinterSchuppen', 'hinterSchuppen', 'hinterScheune'], reihen: [{ lass: 0.45, abstand: [10, 18] }], luecke: [6, 14], leer: 10, hof: 26, baum: 0.3, garten: true, stummel: 0, maxD: 48, neben: { haeuser: ['hinterSchuppen', 'hinterScheune', 'hinterSchuppen', 'hinterDorf1'], anteil: 0.75, d: [6, 12], baum: 0.55, hecke: 0.35 } },
+  klein: { haeuser: ['hinterDorf1', 'hinterDorf2', 'hinterStadt2', 'hinterStadt4', 'hinterAlt', 'hinterSchuppen'], reihen: [{ lass: 0.25, abstand: [8, 13] }], luecke: [3, 8], leer: 10, hof: 22, baum: 0.25, garten: true, stummel: 0, maxD: 50 },
+  stadt: { haeuser: ['hinterStadt1', 'hinterStadt2', 'hinterStadt3', 'hinterStadt4', 'hinterAlt', 'hinterAlt', 'hinterBlock'], reihen: [{ lass: 0.15, abstand: [6, 10] }, { lass: 0.6, abstand: [4, 7] }], luecke: [1, 4], leer: 12, hof: 20, baum: 0.18, garten: false, stummel: 0.25, maxD: 62 },
+  gross: { haeuser: ['hinterBlock', 'hinterBlock', 'hinterBuero', 'hinterStadt3', 'hinterStadt1', 'hinterStadt2'], reihen: [{ lass: 0.08, abstand: [5, 8] }, { lass: 0.35, abstand: [4, 7] }], luecke: [0, 2.5], leer: 14, hof: 20, baum: 0.15, garten: false, stummel: 0.35, maxD: 70 },
 };
+// Querstraße: so breit die Lücke in der Zeile, mit Stummel etwas breiter (die Einmündung liest sich aus der Fahrt), und
+// so lang der Stummel bis zum Giebelhaus an seinem Ende
+const QUER = { breit: 10, stummel: 12, lang: 32 };
 // Höchstens einmal je Ort (die Messe ist ein Unikat)
 const ONCE = new Set(['messe']);
 // Hafenorte: am Rand der Häuserzeilen stehen Speicher aus Backstein (wie in der Speicherstadt)
@@ -890,12 +888,13 @@ export function planTown(place, opts = {}) {
   }
 
   /**
-   * Stadttiefe (B9b, Prototyp): hinter der Zeile an der Straße eine zweite Reihe, in Stadt und Großstadt stellenweise
-   * eine dritte, gestaffelt nach der Größe des Orts (TIEFE); dazwischen Höfe (Pflaster) oder Gärten (Rasen, Hecken),
-   * Bäume darin, an einem Teil der Querstraßen ein kurzer Stummel mit Gasse und einem Querhaus oder einer Baumgruppe als
-   * Abschluss. Alles nur in der Fernform der Bausteine (it.fern: auch das nahe Ortsstück nimmt sie), also keine
-   * Fenstertiefe, keine Schilder, kein Aufruf mehr; eigener Zufall, der übrige Plan bleibt derselbe. Frei bleiben die
-   * Sichtlücken zu Wahrzeichen (views), das Band eines Flusses, der Ladepark und alles Hohe, was schon steht.
+   * Stadttiefe (Stylized 3D, Paket B9b): hinter der Zeile an der Straße eine zweite Reihe, in Stadt und Großstadt
+   * stellenweise eine dritte, gestaffelt nach der Größe des Orts (TIEFE), aus schlanken Hinterhäusern (town.js
+   * addHinter); dazwischen Höfe (Pflaster) oder Gärten (Rasen, Hecken), Bäume darin. Im Dorf steht in den Lücken der
+   * Zeile ein Schuppen oder eine Scheune nah dahinter, mit Hausbaum oder Hecke; in Stadt und Großstadt führt in einen
+   * Teil der Querstraßen ein kurzer Stummel mit Gasse und einem Giebelhaus als Abschluss. Bäume und Boden in der
+   * Fernform (it.fern: auch das nahe Ortsstück nimmt sie), keine Schilder, kein Aufruf mehr; eigener Zufall. Frei
+   * bleiben die Sichtlücken zu Wahrzeichen (views), das Band eines Flusses, der Ladepark und alles Hohe, was schon steht.
    */
   function planTiefe() {
     const T = TIEFE[size];
@@ -911,6 +910,17 @@ export function planTown(place, opts = {}) {
       const k = infoOf(it.name).kind;
       return HOUSE_KINDS.has(k) || k === 'landmark';
     }).map((it) => aabb(it.fp));
+    // Stücke am Fluss (Containerbrücken, Kai, Brücken): ihr Kasten in Flusskoordinaten [X0, X1, D0, D1] wie in
+    // tools/fluesse-test.mjs, gegen den das ganze Hinterhaus samt Umkreis geprüft wird (an Land; der achsparallele
+    // Kasten ihres Grundrisses allein ließe es in ihre schrägen Ecken rücken)
+    const amFluss = river ? plan.items.filter((it) => it.river).map((it) => {
+      const info = infoOf(it.name);
+      const X = riverAlong(river, it.x, -it.z);
+      const Q = riverCross(river, it.x, -it.z);
+      return info.river ? [X - info.d, X, -info.w / 2, info.w / 2] : [X - info.w / 2, X + info.w / 2, Q - info.d, Q];
+    }) : [];
+    // Brunnen am Gehweg (Trinkbrunnen): auch an sie stößt nichts
+    for (const it of plan.items) if (it.fountain !== undefined) hoch.push(aabb(it.fp));
     const neu = [];
     // Abstand eines Grundrisses von der Bordsteinkante seiner Seite: [vorn, hinten]
     const dOf = (side, b) => (side > 0 ? [b[0] - STREET.curbR, b[1] - STREET.curbR] : [STREET.curbL - b[1], STREET.curbL - b[0]]);
@@ -923,6 +933,7 @@ export function planTown(place, opts = {}) {
     };
     const gesperrt = (side, u0, u1, d = 0) => sperre(side, u0, u1) > d;
     const stummel = [];
+    const quer = []; // Mitte jeder Einmündung mit Stummel (Prüfbilder, debug.js towns)
     // hinterste Kante der Häuser einer Seite zwischen u0 und u1 (ab Tiefe dMin), sonst die Flucht plus Standardtiefe
     const hinten = (side, u0, u1, dMax, liste) => {
       let d = -1;
@@ -937,15 +948,21 @@ export function planTown(place, opts = {}) {
       const p = [b[0] - pad, b[1] + pad, b[2] - pad, b[3] + pad];
       if (hoch.some((q) => touches(q, p)) || neu.some((q) => touches(q, p)) || skyBoxes.some((q) => touches(q, p))) return false;
       if (stummel.some((q) => touches(q, p))) return false;
+      if (plan.squares.some((q) => touches(aabbOf(q.side, q.d0, q.d1, q.u0, q.u1), p))) return false;
+      if (amFluss.length) {
+        const cx = (b[0] + b[1]) / 2;
+        const cu = -(b[2] + b[3]) / 2;
+        const r = Math.hypot(b[1] - b[0], b[3] - b[2]) / 2 + pad;
+        const X = riverAlong(river, cx, cu);
+        const Q = riverCross(river, cx, cu);
+        if (amFluss.some((k) => X + r > k[0] && X - r < k[1] && Q + r > k[2] && Q - r < k[3])) return false;
+      }
       return !(river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank + 2));
     };
-    const setze = (name, side, d, u, quer) => {
+    // ein Hinterhaus mit seiner Vorderkante d hinter der Bordsteinkante, von u bis u + w längs der Straße
+    const setze = (name, side, d, u) => {
       const info = infoOf(name);
-      const ry = toRoad(side) + (quer ? (trnd() < 0.5 ? 1 : -1) * Math.PI / 2 : 0);
-      // quer gestellt: die Firstrichtung wechselt; das Haus steht dann mit seiner Mitte bei u (Breite längs der Tiefe)
-      const z = quer ? -u : -(u + info.w / 2);
-      const x = sx(side, quer ? d + info.w / 2 : d);
-      const it = add(name, x, 0, z, ry);
+      const it = add(name, sx(side, d), 0, -(u + info.w / 2), toRoad(side));
       const b = aabb(it.fp);
       const [f, h] = dOf(side, b);
       if (f < lineD + 6 || h > lineD + T.maxD || -b[3] < 16 || -b[2] > len - 16 || gesperrt(side, -b[3], -b[2], f) || !frei(b)) {
@@ -955,19 +972,51 @@ export function planTown(place, opts = {}) {
       neu.push(b);
       return tiefe(it);
     };
-    const haus = () => reg(pick(trnd, T.haeuser));
-    // Querstraßen-Stummel: Gasse 10 m breit (die Lücke der Zeile), 32 m tief, am Ende ein Querhaus oder Bäume
+    const haus = () => pick(trnd, T.haeuser);
+    const baum = () => tree(pick(trnd, ['streetTree', 'streetTree2', 'streetTreeTall']));
+    // Querstraßen-Stummel (Stadt, Großstadt): Gasse so breit wie die Einmündung, QUER.lang tief, am Ende quer davor ein
+    // Giebelhaus, breiter als die Gasse (so schließt es sie aus der Fahrt gesehen ab), daneben ein Baum
     for (const g of gaps) {
-      if (trnd() >= T.stummel || gesperrt(g.side, g.u, g.u + 10)) continue;
-      const lane = aabbOf(g.side, lineD, lineD + 34, g.u, g.u + 10);
-      if (hoch.some((q) => touches(q, lane))) continue;
-      for (let d = lineD + 4; d < lineD + 34; d += 8) tiefe(add('gasse', sx(g.side, d), 0, -(g.u + 5), toRoad(g.side)));
+      if (!g.stummel || gesperrt(g.side, g.u, g.u + g.breit)) continue;
+      const lane = aabbOf(g.side, lineD, lineD + QUER.lang, g.u, g.u + g.breit);
+      if (hoch.some((q) => touches(q, lane)) || (river && riverHits(river, lane[0], lane[1], -lane[3], -lane[2], river.bank + 2))) continue;
+      for (let d = lineD + 4; d < lineD + QUER.lang; d += 8) tiefe(add('gasse', sx(g.side, d), 0, -(g.u + g.breit / 2), toRoad(g.side)));
       stummel.push(lane);
-      if (trnd() < 0.6) setze(haus(), g.side, lineD + 35, g.u + 5 - 6, false);
-      else for (const du of [1.5, 5, 8.5]) tiefe(add(tree(pick(trnd, ['streetTree', 'streetTree2', 'streetTreeTall'])), sx(g.side, lineD + 36 + trnd() * 3), top0, -(g.u + du), trnd() * 6.28));
+      quer.push({ side: g.side, u: r1(g.u + g.breit / 2) });
+      const gw = infoOf('hinterGiebel').w;
+      setze('hinterGiebel', g.side, lineD + QUER.lang + 1.2, g.u + g.breit / 2 - gw / 2);
+      const tb = aabbOf(g.side, lineD + QUER.lang - 5, lineD + QUER.lang - 1, g.u + g.breit + 0.5, g.u + g.breit + 4.5);
+      if (frei(tb, 0.3)) tiefe(add(baum(), sx(g.side, lineD + QUER.lang - 3), top0, -(g.u + g.breit + 2.5), trnd() * 6.28));
+    }
+    // Dorf: in den Lücken der Zeile ein Nebengebäude nah dahinter, daneben ein Hausbaum oder vorn eine Hecke
+    if (T.neben) {
+      const N = T.neben;
+      for (const side of [1, -1]) {
+        const zeile = hoch.map((b) => [b, dOf(side, b)]).filter(([, [f]]) => f >= lineD - 0.5 && f < lineD + 2).map(([b]) => [-b[3], -b[2]]).sort((p, q) => p[0] - q[0]);
+        for (let i = 0; i + 1 < zeile.length; i++) {
+          const u0 = zeile[i][1];
+          const u1 = zeile[i + 1][0];
+          if (u1 - u0 < 5 || trnd() >= N.anteil) continue;
+          const name = pick(trnd, N.haeuser);
+          const w = infoOf(name).w;
+          // mittig hinter die Lücke; steht es dort an einem Nachbarn an, ein Stück weiter hinten (höchstens N.d[1])
+          const um = (u0 + u1) / 2 - w / 2 + (trnd() - 0.5) * 2;
+          let it = null;
+          for (let d = lineD + span(trnd, N.d); !it && d <= lineD + N.d[1] + 0.01; d += 1.5) it = setze(name, side, d, um);
+          const r = trnd();
+          if (r < N.baum) {
+            const du = trnd() < 0.5 ? u0 + 2.5 : u1 - 2.5;
+            const tb = aabbOf(side, lineD + 1, lineD + 5, du - 2, du + 2);
+            if (frei(tb, 0.3)) tiefe(add(baum(), sx(side, lineD + 3), top0, -du, trnd() * 6.28));
+          } else if (r < N.baum + N.hecke && it) {
+            const hb = aabbOf(side, lineD + 1.2, lineD + 2.4, (u0 + u1) / 2 - 4, (u0 + u1) / 2 + 4);
+            if (u1 - u0 >= 9 && frei(hb, 0.2)) tiefe(add('gartenHecke', sx(side, lineD + 1.8), top0, -(u0 + u1) / 2, toRoad(side)));
+          }
+        }
+      }
     }
     // Reihen: die zweite hinter der Zeile an der Straße, die dritte hinter der zweiten
-    let vorne = hoch;
+    let vorne = [...hoch, ...neu];
     for (let r = 0; r < T.reihen.length; r++) {
       const R = T.reihen[r];
       const reihe = [];
@@ -975,9 +1024,7 @@ export function planTown(place, opts = {}) {
         let u = 18 + trnd() * 8;
         while (u < len - 20) {
           const name = haus();
-          const info = infoOf(name);
-          const quer = trnd() < T.quer;
-          const breite = quer ? info.d : info.w;
+          const breite = infoOf(name).w;
           const sp = sperre(side, u, u + breite);
           if (trnd() < R.lass || sp > lineD + T.maxD - 10) {
             u += breite * 0.7 + span(trnd, T.luecke);
@@ -985,7 +1032,7 @@ export function planTown(place, opts = {}) {
           }
           const back = hinten(side, u - 2, u + breite + 2, r === 0 ? lineD + 26 : Infinity, vorne);
           const d0 = Math.max(back < 0 ? lineD + T.leer : back, lineD + 6, sp) + span(trnd, R.abstand);
-          const it = setze(name, side, d0, quer ? u + breite / 2 : u, quer);
+          const it = setze(name, side, d0, u);
           if (it) reihe.push(aabb(it.fp));
           u += breite + span(trnd, T.luecke);
         }
@@ -1009,17 +1056,17 @@ export function planTown(place, opts = {}) {
           if (river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank)) break;
           tiefe(add(sp > 0 ? 'lawn' : T.garten && trnd() < 0.35 ? plazaKind : boden, sx(side, d), 0, -(u + 4), 0));
           if (sp > 0) {
-            if (d - 3 >= sp && trnd() < 0.5) tiefe(add(tree(pick(trnd, ['streetTree', 'streetTree2', 'streetTreeTall'])), sx(side, d - 1 + trnd() * 2), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
+            if (d - 3 >= sp && trnd() < 0.5) tiefe(add(baum(), sx(side, d - 1 + trnd() * 2), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
           } else if (trnd() < T.baum) {
             const tb = aabbOf(side, d - 3, d + 3, u + 1, u + 7);
-            if (frei(tb, 0.5)) tiefe(add(tree(pick(trnd, ['streetTree', 'streetTree2', 'streetTreeTall'])), sx(side, d - 2 + trnd() * 4), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
+            if (frei(tb, 0.5)) tiefe(add(baum(), sx(side, d - 2 + trnd() * 4), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
           } else if (T.garten && trnd() < 0.5) {
             tiefe(add('gartenHecke', sx(side, d + 3.4), top0, -(u + 4), toRoad(side)));
           }
         }
       }
     }
-    plan.tiefe = { haeuser: neu.length, stummel: stummel.length, maxD: lineD + T.maxD, sicht: views.map((v) => ({ side: v.side, u0: v.u0, u1: v.u1, tief: v.tief ?? null })) };
+    plan.tiefe = { haeuser: neu.length, stummel: stummel.length, quer, maxD: lineD + T.maxD, sicht: views.map((v) => ({ side: v.side, u0: v.u0, u1: v.u1, tief: v.tief ?? null })) };
   }
   // Rechteck [x0, x1, z0, z1] einer Seite zwischen den Abständen d0 … d1 von der Bordsteinkante und u0 … u1
   function aabbOf(side, d0, d1, u0, u1) {
@@ -1177,7 +1224,8 @@ export function planTown(place, opts = {}) {
     const r = Math.min(infoOf(l.name).w, 160) / 2 + 70;
     return [l.u - r, l.u + r];
   }) : [];
-  const gaps = []; // Querstraßen { side, u: wo die Lücke beginnt }
+  const gaps = []; // Querstraßen { side, u: wo die Lücke beginnt, breit, stummel: führt ein Stummel hinein }
+  const stummelRnd = rng(hashKey('Stummel ' + (place.key ?? place.name ?? 'Ort')));
   for (const side of [1, -1]) {
     let u = 18 + rnd() * 6;
     let sinceStreet = 0;
@@ -1191,8 +1239,11 @@ export function planTown(place, opts = {}) {
       const info = infoOf(name);
       // Querstraße: alle 110–160 m eine Lücke von 10 m (nicht in Dörfern)
       if (size !== 'dorf' && sinceStreet > (modell ? MODELL_QUER : 110) + rnd() * 50) {
-        gaps.push({ side, u });
-        u += 10;
+        // (ob ein Stummel hineinführt, zieht ein eigener Zufall: die Zeile bleibt, wie sie war, nur um die Einmündung verschoben)
+        const stummel = !modell && stummelRnd() < TIEFE[size].stummel;
+        const breit = stummel ? QUER.stummel : QUER.breit;
+        gaps.push({ side, u, breit, stummel });
+        u += breit;
         sinceStreet = 0;
         continue;
       }
@@ -1344,14 +1395,13 @@ export function planTown(place, opts = {}) {
     }
   }
 
-  // --- 5b. Stadttiefe (B9b, Prototyp hinter ?debug&stadttiefe=neu): zweite und stellenweise dritte Häuserreihe,
-  // Lücken hinter Parks und Plätzen geschlossen, Querstraßen-Stummel, Höfe und Gärten (planTiefe unten)
+  // --- 5b. Stadttiefe (Stylized 3D, Paket B9b): zweite und stellenweise dritte Häuserreihe, Lücken hinter Parks und
+  // Plätzen geschlossen, Querstraßen-Stummel, Höfe und Gärten (planTiefe unten)
   // (stumm, city.js: Bausteine, die erst die Stadttiefe braucht, ziehen beim Bau nicht aus der Zufallsfolge des Spiels)
-  const tief = opts.tiefe ?? STADTTIEFE.neu;
-  if (tief) (opts.stumm ?? ((f) => f()))(planTiefe);
-  // (der Rest des Plans fragt die Angaben aller Stücke ab, auch der hinteren Reihen: Abrufe, die es ohne Schalter nicht
-  // gibt, holen keine Würfe nach)
-  const infoRest = tief && opts.stumm ? (n) => opts.stumm(() => infoOf(n), true) : infoOf;
+  if (opts.tiefe !== false) (opts.stumm ?? ((f) => f()))(planTiefe);
+  // (der Rest des Plans fragt die Angaben aller Stücke ab, auch der hinteren Reihen: Abrufe, die es ohne die Stadttiefe
+  // nicht gäbe, holen keine Würfe nach)
+  const infoRest = opts.tiefe !== false && opts.stumm ? (n) => opts.stumm(() => infoOf(n), true) : infoOf;
 
   // --- 6. Sichtlinien zum Brunnen freiräumen (Regel, nicht Zufall), und im Becken steht nichts --------------------
   plan.fountains = fountains;

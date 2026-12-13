@@ -280,6 +280,8 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
         wahrzeichen: t.plan.landmarks.filter((l) => l.placed).map((l) => l.name),
         // wo sie stehen (u längs der Straße, view: Mitte der Sichtlücke) für Prüfbilder
         lage: t.plan.landmarks.filter((l) => l.placed).map((l) => ({ name: l.name, slot: l.slot, u: l.u ?? null, view: l.view ?? null })),
+        // Querstraßen-Stummel der Stadttiefe (layout.js planTiefe): Seite und u der Einmündung
+        stummel: t.plan.tiefe ? t.plan.tiefe.quer : [],
       }));
     },
     /** Die letzten Ereignisse der Welt (Art:Ort), z. B. arrive:Hanau, rest:Hanau. */

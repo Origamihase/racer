@@ -1556,6 +1556,8 @@ const ROLLO = 0xd9cdb4;
 const RAUM = mix(PAL.glassDark, 0x1c222b, 0.6);
 const LAIBUNG = 0x3b3a3c;
 const SOFFIT_DACH = 0x7d7064; // Untersicht der Haus-Dächer (Sattel- und Walmdach)
+// für die schlanke Hinterhaus-Form (haus-bau.js hinterhaus): dieselben Farben wie die Fenster der Häuser vorn
+export const FENSTER = { glas: PANE_A, raum: RAUM, gardine: GARDINE, rollo: ROLLO, laibung: LAIBUNG, untersicht: SOFFIT_DACH };
 
 // Bausteine, deren Instanzfarbe eine Fassade ist: der Stilfilter hält sie unter den weißen Fensterrahmen (stil.js)
 const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
@@ -2233,9 +2235,10 @@ export function fleckGeo(items) {
 /**
  * Wie composeGeo, aber gleich als Group mit höchstens vier Meshes: so kostet ein ganzer Straßenzug zwei Draw Calls
  * (einen mehr, wenn ein Brunnen darin steht, und einen für Leuchtendes). flecken: dazu die weichen Bodenflecken
- * (fleckGeo, ein Netz mehr; nur für nahe Stufen).
+ * (fleckGeo, ein Netz mehr; nur für nahe Stufen). fleckItems: die Stücke für die Flecken, wenn items vorab Verschmolzenes
+ * enthält (city.js, Stadttiefe), sonst items.
  */
-export function compose(core, items, { shadows = true, flecken = false } = {}) {
+export function compose(core, items, { shadows = true, flecken = false, fleckItems = null } = {}) {
   const geo = composeGeo(items);
   const group = new THREE.Group();
   const mesh = (g, mat, cast) => {
@@ -2253,7 +2256,7 @@ export function compose(core, items, { shadows = true, flecken = false } = {}) {
   mesh(geo.water, core.water, false);
   mesh(geo.light, core.glow, false);
   const fm = flecken ? ohneWurf(() => {
-    const fg = fleckGeo(items);
+    const fg = fleckGeo(fleckItems ?? items);
     if (!fg) return null;
     const m = new THREE.Mesh(fg, core.fleck);
     m.name = 'Bodenflecken';
@@ -2305,9 +2308,10 @@ const KEEP_MAP = new THREE.Texture();
 
 /**
  * Bausteine, die in fn zum ersten Mal gebaut werden, ziehen nicht aus der Zufallsfolge des Spiels (three.js würfelt die
- * Kennungen der Geometrien). Für Prototypen hinter einem Schalter (Stadttiefe B9b): Sie bauen manche Fassung früher als
- * das Spiel ohne Schalter; die Würfe holt der erste gewöhnliche Abruf dieser Fassung nach, die Folge läuft also an
- * derselben Stelle weiter wie ohne Schalter (Verkehr, Chat und Bilder der Rundfahrt bleiben vergleichbar).
+ * Kennungen der Geometrien). Für Bausteine, die früher als gewohnt gebaut werden (Stadttiefe B9b, die Fernfassungen
+ * beim Planen in Raten, city.js planTown) oder die es ohne die Stadttiefe nicht gäbe: Die Würfe holt der erste
+ * gewöhnliche Abruf dieser Fassung nach, die Folge läuft also an derselben Stelle weiter wie vorher (Verkehr, Chat und
+ * Bilder der Rundfahrt bleiben vergleichbar).
  */
 let STUMM = 0;
 let STUNDUNG = 0;

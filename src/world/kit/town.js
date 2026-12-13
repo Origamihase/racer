@@ -6,7 +6,7 @@
 // Hier: die Häuser des Baukastens (Dorf, Kleinstadt, Großstadt, Hafen) und ihre regionalen Spielarten. Das Haus
 // selbst und die Bauteile stehen in haus-bau.js, die Gegenden in haus-regionen.js.
 import { PAL, CITY, mix, makeKit } from './citycore.js';
-import { DOORS, FLAG, R, WHITE, arch, archWin, clock, flag, hangIcon, house, icon3d, onion, slab, weathercock } from './haus-bau.js';
+import { DOORS, FLAG, R, WHITE, arch, archWin, clock, flag, hangIcon, hinterhaus, house, icon3d, onion, slab, weathercock } from './haus-bau.js';
 import { DRESS, MATERIAL, REGIONS, R_CREAM, hashName, regionalHouse, roleOf } from './haus-regionen.js';
 
 const WALLS = PAL.wall;
@@ -33,10 +33,6 @@ addHouse('cottage2', 'village', [WALLS[6], WALLS[3], WALLS[5], WALLS[1]], { w: 8
 addHouse('cottage3', 'village', [WALLS[2], WALLS[0], WALLS[4]], { w: 10.5, d: 8, floors: 1, roof: 'hip', rh: 3.2, roofCol: PAL.roof[4], ground: 'garage', door: DOORS[2] });
 addHouse('timberHouse1', 'village', [WALLS[6], WALLS[0], WALLS[1]], { w: 8, d: 9.5, floors: 2, roof: 'front', style: 'timber', jetty: 0.22, roofCol: PAL.roof[1], flowers: [PAL.red], flowersAll: true, door: DOORS[3], gableWin: 'win' });
 addHouse('timberHouse2', 'village', [WALLS[0], WALLS[6], WALLS[5]], { w: 10, d: 8, floors: 2, roof: 'side', style: 'timber', timberFrom: 0, roofCol: PAL.roof[0], flowers: [PAL.red, PAL.signYellow], door: DOORS[0], dormers: 1 });
-
-// Stadttiefe (B9b, layout.js planTiefe): Nebengebäude der hinteren Reihe im Dorf, Schuppen mit Tor und kleine Scheune
-addHouse('schuppen', 'village', [WALLS[6], WALLS[0], WALLS[1]], { w: 6, d: 5, floors: 1, roof: 'side', rh: 2.2, roofCol: PAL.roof[1], ground: 'garage', door: DOORS[0] });
-addHouse('scheune', 'village', [WALLS[0], WALLS[6]], { w: 11, d: 9, floors: 1, roof: 'side', rh: 4.2, roofCol: PAL.roof[0], ground: 'garage', door: DOORS[3], style: 'timber' });
 
 // --- Dorf: besondere Häuser ----------------------------------------------------------------------------------
 defs.farm = {
@@ -349,6 +345,27 @@ addHouse('townHouse1', 'town', tints(0, 2, 4, 7), { ...TH, w: 7, floors: 3, roof
 addHouse('townHouse2', 'town', tints(5, 1, 3, 6), { ...TH, w: 8, floors: 4, roof: 'mansard', dormers: 2, roofCol: ROOF[3], light: true, door: DOORS[1], shutter: PAL.door[2] });
 addHouse('townHouse3', 'town', tints(3, 0, 8, 5), { ...TH, w: 6.5, floors: 3, roof: 'front', roofCol: ROOF[1], door: DOORS[2], gableWin: 'round' });
 addHouse('townHouse4', 'town', tints(6, 4, 2, 0), { ...TH, w: 7.5, floors: 2, roof: 'side', dormers: 2, roofCol: ROOF[4], door: DOORS[3], shutter: PAL.door[1], flowersAll: true });
+
+// --- Stadttiefe (B9b, layout.js planTiefe): schlanke Hinterhäuser der hinteren Reihen und das Giebelhaus am Ende eines
+// Querstraßen-Stummels (haus-bau.js hinterhaus). Firstrichtungen und Höhen gemischt, damit die Dachlandschaft hinter der
+// Zeile nicht wie ein Schachbrett wirkt; Farben wie die Häuser vorn (Dorf, Stadt: Farben des Orts; Großstadt eigene)
+function addHinter(name, kind, ts, p) {
+  // (far: false, nah und fern dieselbe Form: ein Bau je Hinterhaus)
+  defs[name] = { kind, tints: ts, make: (b) => hinterhaus(b, p) };
+}
+addHinter('hinterDorf1', 'village', [WALLS[0], WALLS[1], WALLS[6], WALLS[4]], { w: 9, d: 8, floors: 1, fh: 2.8, roof: 'side', rh: 3.6, roofCol: ROOF[1], chimney: true });
+addHinter('hinterDorf2', 'village', [WALLS[6], WALLS[3], WALLS[5], WALLS[1]], { w: 8, d: 9, floors: 2, fh: 2.7, roof: 'front', roofCol: ROOF[0] });
+addHinter('hinterDorf3', 'village', [WALLS[2], WALLS[0], WALLS[4]], { w: 10, d: 8, floors: 1, fh: 2.9, roof: 'hip', rh: 3.2, roofCol: ROOF[4] });
+addHinter('hinterSchuppen', 'village', [WALLS[6], WALLS[0], WALLS[1]], { w: 6, d: 5, floors: 1, fh: 2.5, roof: 'side', rh: 2.0, roofCol: ROOF[1], tor: DOORS[0] });
+addHinter('hinterScheune', 'village', [WALLS[0], WALLS[6]], { w: 11, d: 9, floors: 1, fh: 4.2, roof: 'side', rh: 4.4, roofCol: ROOF[0], tor: DOORS[3] });
+addHinter('hinterStadt1', 'town', tints(0, 2, 4, 7), { w: 8, d: 10, floors: 3, roof: 'side', roofCol: ROOF[0], chimney: true });
+addHinter('hinterStadt2', 'town', tints(3, 0, 8, 5), { w: 7, d: 10, floors: 3, roof: 'front', roofCol: ROOF[1] });
+addHinter('hinterStadt3', 'town', tints(5, 1, 3, 6), { w: 10, d: 10, floors: 4, roof: 'hip', rh: 3.6, roofCol: ROOF[3] });
+addHinter('hinterStadt4', 'town', tints(6, 4, 2, 0), { w: 9, d: 9, floors: 2, roof: 'side', roofCol: ROOF[4], chimney: true });
+addHinter('hinterAlt', 'town', tints(5, 0, 6, 4), { w: 6, d: 10, floors: 3, fh: 2.6, roof: 'front', roofCol: ROOF[1] });
+addHinter('hinterGiebel', 'town', tints(0, 5, 3, 6), { w: 14, d: 10, floors: 3, roof: 'front', rh: 6.2, cols: 5, roofCol: ROOF[0], chimney: true });
+addHinter('hinterBlock', 'city', tints(5, 0, 2, 3, 4), { w: 16, d: 12, floors: 5, fh: 2.8, roof: 'flat', cols: 6 });
+addHinter('hinterBuero', 'city', tints(2, 5, 8, 3), { w: 18, d: 14, floors: 6, fh: 3.4, roof: 'flat', band: true, winH: 2.0 });
 
 // Altstadt: schmale Giebelhäuser, einzeln und als fertige Zeile
 const OLD = [
