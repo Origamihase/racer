@@ -441,7 +441,66 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       }
     }
   }
+  scene.route = easeSteps(scene.route);
+  scene.trail = easeSteps(scene.trail);
   return scene;
+}
+
+/**
+ * Stufen einer Linie [d, X, …] glätten: Wo zwei Abschnitte aneinanderstoßen, beginnt der nächste an derselben Stelle d
+ * oft seitlich versetzt (Mitte eines anderen Querschnitts, das Ende der Auffahrt neben dem Beschleunigungsstreifen).
+ * Die Route sprang dort quer und bekam Zacken; jetzt läuft sie von der alten Lage weich in die neue – um bis zu 3 m
+ * auf wenigen Metern, nach einer Auffahrt über den ganzen Beschleunigungsstreifen wie das Auto selbst. Doppelte Punkte
+ * fallen weg. Liefert eine neue Linie (oder dieselbe, wenn sie keine Stufe hat).
+ */
+export function easeSteps(pts) {
+  const n = pts.length / 2;
+  const steps = [];
+  let dups = 0;
+  for (let k = 1; k < n; k++) {
+    if (pts[k * 2] - pts[k * 2 - 2] > 0.05) continue;
+    const dx = pts[k * 2 + 1] - pts[k * 2 - 1];
+    if (Math.abs(dx) > 0.02) steps.push({ k, d: pts[k * 2], dx, span: Math.abs(dx) > 3 ? J.accel : Math.min(Math.max(Math.abs(dx) * 20, 8), 60) });
+    else dups++;
+  }
+  if (!steps.length && !dups) return pts;
+  // ohne den Punkt vor jeder Stufe und ohne Doppelte: die Linie liegt dann ganz in der neuen Lage
+  const base = [];
+  for (let k = 0; k < n; k++) {
+    if (k + 1 < n && pts[k * 2 + 2] - pts[k * 2] <= 0.05) continue;
+    base.push(pts[k * 2], pts[k * 2 + 1]);
+  }
+  if (!steps.length) return base;
+  const xOn = (d) => {
+    for (let i = 2; i < base.length; i += 2) {
+      if (base[i] >= d) {
+        const t = (d - base[i - 2]) / (base[i] - base[i - 2] || 1);
+        return base[i - 1] + (base[i + 1] - base[i - 1]) * t;
+      }
+    }
+    return NaN;
+  };
+  // Stützpunkte im Übergang, damit er auch auf langen geraden Stücken weich bleibt
+  const extra = [];
+  for (const st of steps) {
+    for (let i = 1; i <= 8; i++) {
+      const d = st.d + (st.span * i) / 8;
+      const X = xOn(d);
+      if (Number.isFinite(X)) extra.push(d, X);
+    }
+  }
+  const all = [];
+  for (let i = 0; i < base.length; i += 2) all.push([base[i], base[i + 1]]);
+  for (let i = 0; i < extra.length; i += 2) all.push([extra[i], extra[i + 1]]);
+  all.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const [d, X] of all) {
+    let c = 0;
+    for (const st of steps) if (d >= st.d && d < st.d + st.span) c -= st.dx * (1 - smooth((d - st.d) / st.span));
+    if (out.length && d - out[out.length - 2] <= 0.05) continue;
+    out.push(d, X + c);
+  }
+  return out;
 }
 
 const smooth = (t) => {
