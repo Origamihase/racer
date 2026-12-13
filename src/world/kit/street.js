@@ -353,6 +353,25 @@ defs.lawn = {
   },
 };
 
+/**
+ * Stadttiefe (B9b, layout.js planTiefe): Gasse eines Querstraßen-Stummels, 8 m lang (längs z, von der Straße weg) und
+ * 10 m breit (die Lücke der Häuserzeile): 6 m Fahrbahn, links und rechts 2 m Gehweg. Ursprung in der Mitte.
+ */
+defs.gasse = {
+  kind: 'ground', far: true, fade: 0.2, low: 1,
+  make(b) {
+    flat(b.F, -3, -4, 3, 4, 0.03, PAL.asphaltTown);
+    for (const s of [-1, 1]) flat(b.F, s > 0 ? 3 : -5, -4, s > 0 ? 5 : -3, 4, GROUND_Y, SLAB[s > 0 ? 0 : 1]);
+    return { w: 10, d: 8, h: GROUND_Y, r: 5 };
+  },
+};
+
+/** Stadttiefe (B9b): geschnittene Gartenhecke, 8 m lang längs x, 0,8 m tief, 1,2 m hoch, runde Kanten. */
+prop('gartenHecke', 'ground', (b) => {
+  b.F.rbox(0, 0, 0, 8, 1.2, 0.8, 0.25, 0x4f8f42, { seg: 2 });
+  return { w: 8, d: 0.8, h: 1.2 };
+}, { low: 1, fade: 0.4 });
+
 // --- Laternen ----------------------------------------------------------------------------------------------------
 prop('lampOld', 'lamp', (b) => {
   const { F } = b;

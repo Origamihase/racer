@@ -106,7 +106,8 @@ export async function oeffne(opt = {}) {
     if (m.type() === 'error') fehler.push(`Konsole: ${m.text()}`);
   });
   await page.addInitScript(vorab, keim);
-  await page.goto(pathToFileURL(index).href + '?debug');
+  // SPIEL_QUERY: weitere Schalter der Seite, etwa '&stadttiefe=neu' für einen Prototyp hinter ?debug
+  await page.goto(pathToFileURL(index).href + '?debug' + (process.env.SPIEL_QUERY || ''));
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 250 });
   const ev = (fn, arg) => page.evaluate(fn, arg);
   await ev(() => {
