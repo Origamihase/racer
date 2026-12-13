@@ -1627,8 +1627,13 @@ export class MapPainter {
     // Reserve, nur wenn sie deutlich gröber ist als die Ansicht (sonst bleibt die alte, wie sie ist)
     let rbox = null;
     if (reserve > 0 && reserve < view.scale * 0.7) {
+      // der Boden im Maßstab der Reserve, als Quadrat um das Auto, das ihn in jeder Richtung fasst: So deckt die Reserve
+      // auch, wenn die Karte sich mit dem Kurs dreht (das Navi zoomt nach einem neuen Ziel auf eine Route hinaus, die
+      // oft woandershin zeigt als die Straße gerade), und sie muss nur neu, wenn das Auto ein gutes Stück weiter ist
       const f = view.scale / reserve;
-      rbox = [view.x + (box[0] - view.x) * f, view.y + (box[1] - view.y) * f, view.x + (box[2] - view.x) * f, view.y + (box[3] - view.y) * f];
+      let r = 0;
+      for (const x of [box[0], box[2]]) for (const y of [box[1], box[3]]) r = Math.max(r, Math.hypot(x - view.x, y - view.y) * f);
+      rbox = [view.x - r, view.y - r, view.x + r, view.y + r];
       const br = Math.round(Math.log2(reserve) * 2);
       if (J[1] && (J[1].b !== br || !inside(J[1], rbox, 0))) J[1] = null;
       if (!J[1] && !(L[1] && !L[1].stale && L[1].b === br && inside(L[1], rbox, side * f * 0.07))) J[1] = this.tiltJob(1, rbox, br, ps, null);

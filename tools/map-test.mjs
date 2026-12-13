@@ -713,7 +713,9 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   const res = { frames: 0, map: 0, reserveOnly: 0, uncovered: 0, blocked: 0, hop: 0 };
   const W = 1024 - 372;
   const H = 640 - 64;
-  const drive = (target, seed, frames, before, each) => {
+  // targets: alle 450 Bilder ein neues Navi-Ziel aus dieser Liste (die Karte ist nur noch im Überblick nach einem neuen
+  // Ziel und auf Überfahrten zu sehen, sonst die Nahansicht)
+  const drive = (target, seed, frames, before, each, targets = []) => {
     let s0 = seed;
     const trip = new Trip({ rng: () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647) });
     const nav = new NavModel(trip);
@@ -743,10 +745,14 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       nav.update(1 / 15);
       if (before && before(nav)) continue;
       before = null;
+      if (targets.length && drawn > 0 && drawn % 450 === 0) trip.setTarget(findPlace(targets[(drawn / 450 - 1) % targets.length]));
       const t0 = tiles;
       if (each) each(navi);
       navi.draw(ctxOf({ width: 1024, height: 640 }), 0, 0, W, H, st, 1 / 15);
-      if (drawn++ > 0 && tiles - t0 > 1) res.blocked++;
+      if (drawn++ > 0 && tiles - t0 > 1) {
+        res.blocked++;
+        if (process.env.MAPTEST_DEBUG) console.log('blocked', drawn, navi.ov, Math.exp(navi.logK).toFixed(2), nav.hop ? 'hop' : '', navi.closeW.toFixed(2), P.lv.map((l) => l && l.b), JSON.stringify(navi.tv.bounds(16, FOG_Y[0] + 28).map(Math.round)), JSON.stringify(P.lv.map((l) => l && [l.x0, l.y0, l.x1, l.y1].map(Math.round))), JSON.stringify(P.jobs.map((j) => j && [j.b, j.next, j.tiles.length])));
+      }
       res.frames++;
       if (nav.hop) res.hop++;
       if (navi.closeW >= 1 || drawn === 1) continue;
@@ -758,7 +764,8 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       else if (!covers(P.lv[0])) res.reserveOnly++;
     }
   };
-  drive('Hamburg', 3, 6000);
+  const ZIELE = ['Kassel', 'Bremen', 'Fulda', 'Lübeck', 'Hannover', 'Göttingen', 'Hamburg'];
+  drive('Hamburg', 3, 6000, null, null, ZIELE);
   // Fähre Kiel–Oslo: ab 3 km vor dem Terminal mit Bild, über die Überfahrt hinweg (Hinauszoomen auf ihren Maßstab)
   drive('Oslo', 3, 1800, (nav) => !(nav.instruction().turn === 'faehre' && nav.instruction().dist < 3000));
   ok(res.map > 500 && res.hop > 40, 'schräge Karte: zu wenig Kartenbilder/Überfahrt geprüft ' + JSON.stringify(res));
@@ -783,7 +790,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
         lost.up = up[0];
       }
       if (n === 70) Object.assign(lost, { back: navi.tilt, after: up[0] - lost.up });
-    });
+    }, ZIELE);
     ok(n >= 70 && lost.tilt === false && lost.back === true && lost.after > 0, 'schräge Karte nach verlorenem WebGL: ' + JSON.stringify({ n, ...lost }));
   }
 
