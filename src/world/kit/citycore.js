@@ -1547,27 +1547,18 @@ class Part {
 }
 
 const PANE = mix(PAL.glass, PAL.glassDark, 0.3);
-/**
- * Häuser-Prototyp (Ausbaustufe „Stylized 3D“, Paket B8, Gate 3) hinter ?debug: mit ?haeuser=neu baut der Baukasten
- * Fenster mit Tiefe (Variante A), Dächer mit mehr Überstand und Traufbrett, Sockel, Gurtgesims und Lisenen;
- * ?untersicht=dunkel zeigt die dunklere Dachuntersicht. Ohne Schalter bleibt jedes Bild wie bisher. Er gilt nur beim
- * Laden (der Baukasten merkt sich gebaute Stücke).
- */
-export const HAEUSER = {
-  neu: typeof location !== 'undefined' && /[?&]haeuser=neu/.test(location.search),
-  dunkel: typeof location !== 'undefined' && /[?&]untersicht=dunkel/.test(location.search),
-};
-// Variante A: dunkleres blaugraues Glas mit Verlauf, die Füllungen dahinter, Schattenstreifen der Laibung
+// Häuser (Ausbaustufe „Stylized 3D“, Pakete B8/B9): nah Fenster mit Tiefe nach Variante A (winA), Dächer mit
+// 58 cm Traufe, 40 cm Ortgang, Traufbrett und dunkler Untersicht (Michael 13.12.: dunkel trennt Dachüberstand und
+// Fassade sauberer). Variante A: dunkleres blaugraues Glas mit Verlauf, die Füllungen dahinter, Schattenstreifen der Laibung
 const PANE_A = mix(PAL.glassDark, 0x4a5868, 0.35);
 const GARDINE = 0xeee6d6;
 const ROLLO = 0xd9cdb4;
 const RAUM = mix(PAL.glassDark, 0x1c222b, 0.6);
 const LAIBUNG = 0x3b3a3c;
-const SOFFIT_DUNKEL = 0x7d7064;
+const SOFFIT_DACH = 0x7d7064; // Untersicht der Haus-Dächer (Sattel- und Walmdach)
 
 // Bausteine, deren Instanzfarbe eine Fassade ist: der Stilfilter hält sie unter den weißen Fensterrahmen (stil.js)
 const BAUTEN = new Set(['town', 'city', 'village', 'rest', 'landmark']);
-const SOFFIT = 0xf3ead8; // Untersichten von Dächern und Vordächern: hell, damit sie im Schatten nicht zulaufen
 
 /**
  * Der Bau: drei Eimer, ein Stapel von Verschiebungen/Drehungen und die Bauteile, die fast jedes Haus braucht
@@ -1696,38 +1687,17 @@ export class Bau {
       });
       return this;
     }
-    if (HAEUSER.neu && this.lod === 0) return this.winA(x, y, w, h, o);
+    if (this.lod === 0) return this.winA(x, y, w, h, o);
+    // Fernform: Scheibe und flacher Rahmen aus vier Streifen (überlappt die Scheibe nicht, also flimmert nichts)
     G.rect(x, y, 0.015, w, h, pc, { g: [1.12, 0.7] });
-    if (far) {
-      // flacher Rahmen aus vier Streifen (überlappt die Scheibe nicht, also flimmert nichts)
-      G.rect(x, y + h, 0.015, w + 2 * fw, fw, fc);
-      G.rect(x, y - fw, 0.015, w + 2 * fw, fw, fc);
-      G.rect(x - w / 2 - fw / 2, y, 0.015, fw, h, fc);
-      G.rect(x + w / 2 + fw / 2, y, 0.015, fw, h, fc);
-      if (o.shutter) {
-        const sw = w / 2;
-        for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fw + sw / 2 + 0.03), y - fw, 0.015, sw, h + 2 * fw, o.shutter);
-      }
-      return this;
-    }
-    // vier Leisten; die winzigen Stirnflächen oben und unten fallen weg
-    G.box(x, y + h, out / 2, w + 2 * fw, fw, out, fc, { skip: 'klr' });
-    G.box(x, y - fw, out / 2, w + 2 * fw, fw, out, fc, { skip: 'klr' });
-    G.box(x - w / 2 - fw / 2, y - fw, out / 2, fw, h + 2 * fw, out, fc, { skip: 'ktb' });
-    G.box(x + w / 2 + fw / 2, y - fw, out / 2, fw, h + 2 * fw, out, fc, { skip: 'ktb' });
-    const cross = o.cross ?? 2;
-    if (cross >= 1) G.rect(x, y, 0.04, 0.055, h, fc);
-    if (cross >= 2) G.rect(x, y + h * 0.58, 0.04, w, 0.055, fc);
-    if (o.sill !== false) G.box(x, y - fw - 0.06, 0.075, w + 2 * fw + 0.14, 0.06, 0.15, o.sillCol ?? PAL.stone, { skip: 'klr' });
+    G.rect(x, y + h, 0.015, w + 2 * fw, fw, fc);
+    G.rect(x, y - fw, 0.015, w + 2 * fw, fw, fc);
+    G.rect(x - w / 2 - fw / 2, y, 0.015, fw, h, fc);
+    G.rect(x + w / 2 + fw / 2, y, 0.015, fw, h, fc);
     if (o.shutter) {
       const sw = w / 2;
-      for (const s of [-1, 1]) {
-        const sx = x + s * (w / 2 + fw + sw / 2 + 0.03);
-        G.box(sx, y - fw, 0.025, sw, h + 2 * fw, 0.05, o.shutter, { skip: s > 0 ? 'ktbl' : 'ktbr' });
-        G.rect(sx, y - fw + 0.1, 0.056, sw - 0.14, h + 2 * fw - 0.2, o.shutter, { k: 0.86 });
-      }
+      for (const s of [-1, 1]) G.rect(x + s * (w / 2 + fw + sw / 2 + 0.03), y - fw, 0.015, sw, h + 2 * fw, o.shutter);
     }
-    if (o.flowers) this.flowerBox(x, y - fw - 0.06, w + 0.1, o.flowers);
     return this;
   }
 
@@ -1745,7 +1715,13 @@ export class Bau {
     const e = this.m.elements;
     const wahl = (((Math.round((e[12] + x) * 7.3) * 73856093) ^ (Math.round(y * 5.1) * 19349663) ^ (Math.round(e[14] * 7.3) * 83492791)) >>> 0) % 7;
     const dunkel = o.shop || wahl === 3;
-    G.rect(x, y, 0.012, w, h, dunkel ? RAUM : (o.pane ?? PANE_A), { g: o.shop ? [0.7, 1.15] : [1.25, 0.72] });
+    // große Fassaden (o.flat, Büro- und Wohnblöcke): ruhiger (Michael 13.12.), weniger Füllungen, weicher im Kontrast
+    const ruhig = o.flat && !o.shop;
+    const fuellt = ruhig ? wahl === 0 || wahl === 1 : true;
+    const raum = ruhig ? mix(RAUM, o.pane ?? PANE_A, 0.5) : RAUM;
+    const rollo = ruhig ? mix(ROLLO, o.pane ?? PANE_A, 0.35) : ROLLO;
+    const gardine = ruhig ? mix(GARDINE, o.pane ?? PANE_A, 0.35) : GARDINE;
+    G.rect(x, y, 0.012, w, h, dunkel ? raum : (o.pane ?? PANE_A), { g: o.shop ? [0.7, 1.15] : [1.25, 0.72] });
     if (o.shop) {
       // Auslage: Regalbrett und drei Schattenrisse (Gläser, Tüten, Kisten) vor dem dunklen Raum
       G.rect(x, y + 0.42, 0.016, w - 0.1, 0.05, mix(fc, RAUM, 0.5));
@@ -1757,13 +1733,13 @@ export class Bau {
       }
       const k = Math.max(1, Math.round(w / 1.2));
       for (let i = 1; i < k; i++) G.rect(x - w / 2 + (i / k) * w, y, 0.04, 0.06, h, fc);
-    } else if (wahl === 0 || wahl === 4) {
+    } else if (fuellt && (wahl === 0 || wahl === 4)) {
       // Gardinen links und rechts
-      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.36), y + 0.04, 0.016, w * 0.26, h - 0.12, GARDINE, { g: [0.9, 1.04] });
-    } else if (wahl === 1 || wahl === 5) {
+      for (const sg of [-1, 1]) G.rect(x + sg * (w * 0.36), y + 0.04, 0.016, w * 0.26, h - 0.12, gardine, { g: [0.9, 1.04] });
+    } else if (fuellt && (wahl === 1 || wahl === 5)) {
       // halb herabgelassenes Rollo
-      G.rect(x, y + h * 0.55, 0.016, w, h * 0.45, ROLLO, { g: [0.94, 1.02] });
-      G.rect(x, y + h * 0.55 - 0.03, 0.017, w, 0.04, mix(ROLLO, LAIBUNG, 0.4));
+      G.rect(x, y + h * 0.55, 0.016, w, h * 0.45, rollo, { g: [0.94, 1.02] });
+      G.rect(x, y + h * 0.55 - 0.03, 0.017, w, 0.04, mix(rollo, LAIBUNG, ruhig ? 0.2 : 0.4));
     }
     // Schattenstreifen der Laibung: oben und an der Seite, zu der das Licht nicht fällt
     G.rect(x, y + h - 0.09, 0.018, w, 0.09, LAIBUNG, { k: 0.9 });
@@ -1911,8 +1887,8 @@ export class Bau {
     const alongX = (o.axis ?? 'x') === 'x';
     const span = (alongX ? d : w) / 2;
     const len = (alongX ? w : d) / 2;
-    const neu = HAEUSER.neu && this.lod === 0 && o.ridge !== false;
-    // B8: Traufe 58 cm, Ortgang 40 cm, wo der Aufrufer nichts anderes verlangt
+    const neu = this.lod === 0 && o.ridge !== false;
+    // nah: Traufe 58 cm, Ortgang 40 cm, wo der Aufrufer nichts anderes verlangt
     const oe = o.oe ?? (neu ? 0.58 : 0.4);
     const og = o.og ?? (neu ? 0.4 : 0.3);
     const t = o.t ?? 0.24;
@@ -1924,7 +1900,7 @@ export class Bau {
     // o.part: Teil, in das die Dachfläche kommt (b.R: Farbe erst beim Verschmelzen, col ist dann Weiß)
     const P = o.part ?? this.F;
     this.at(x, 0, z, alongX ? Math.PI / 2 : 0, () => {
-      P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? (HAEUSER.dunkel ? SOFFIT_DUNKEL : SOFFIT), downTo: this.F });
+      P.extrude(prof, -len - og, len + og, col, { g: [0.84, 1.05], crease: 2, down: o.soffit ?? SOFFIT_DACH, downTo: this.F });
       if (this.lod === 0 && o.ridge !== false) P.rod([0, yr - 0.02, -len - og - 0.03], [0, yr - 0.02, len + og + 0.03], 0.09, col, { seg: 6, caps: true, k: 0.86 });
       if (neu) {
         // Traufbrett vor der Stirn beider Traufen, dunkles Holz
@@ -1952,7 +1928,7 @@ export class Bau {
   /** Walmdach (bei quadratischem Grundriss ein Zeltdach) über w × d um (x, z), Traufe bei y. */
   hip(x, y, z, w, d, rh, col, o = {}) {
     const F = o.part ?? this.F;
-    const oe = o.oe ?? (HAEUSER.neu && this.lod === 0 ? 0.58 : 0.4);
+    const oe = o.oe ?? (this.lod === 0 ? 0.58 : 0.4);
     const t = o.t ?? 0.22;
     const a = w / 2 + oe;
     const b = d / 2 + oe;
@@ -1980,7 +1956,7 @@ export class Bau {
     F.quad(lo(B), lo(C), C, B, col, { k: 0.8 });
     F.quad(lo(C), lo(D), D, C, col, { k: 0.8 });
     F.quad(lo(D), lo(A), A, D, col, { k: 0.8 });
-    this.F.quad(lo(A), lo(D), lo(C), lo(B), o.soffit ?? (HAEUSER.dunkel ? SOFFIT_DUNKEL : SOFFIT));
+    this.F.quad(lo(A), lo(D), lo(C), lo(B), o.soffit ?? SOFFIT_DACH);
     return this;
   }
 
@@ -2009,34 +1985,95 @@ export class Bau {
 
 // ---------------------------------------------------------------------------
 const ONE = [1, 1, 1];
+const TEIL_ATTR = ['position', 'normal', 'color', 'cwForm', 'uv', 'aFlow', 'aKind'];
+
+/**
+ * Geteilte Ecken eines Bausteins (Ausbaustufe „Stylized 3D“, Paket B9; Michaels Regel vom 12.12.: der Adreno rechnet
+ * jede Ecke im Vertex-Shader). Der Bau legt jedes Dreieck mit drei eigenen Ecken an; Ecken, die in allen Attributen
+ * Bit für Bit gleich sind (Lage, Normale, Farbe, Form, Atlas, Strömung), zeichnen genau gleich und werden eine.
+ * uniq: Nummern der behaltenen Ecken der Quelle, ecke: je Ecke eines Dreiecks ihr Platz in uniq. Einmal je Baustein
+ * gerechnet (der Baukasten teilt seine Geometrien) und an ihr gemerkt.
+ */
+export function teilung(geo) {
+  if (geo.userData.teil) return geo.userData.teil;
+  const n = geo.attributes.position.count;
+  let teil;
+  if (geo.index) {
+    teil = { uniq: Int32Array.from({ length: n }, (_, i) => i), ecke: Uint32Array.from(geo.index.array) };
+  } else {
+    const bits = TEIL_ATTR.filter((k) => geo.attributes[k]).map((k) => {
+      const at = geo.attributes[k];
+      return [new Uint32Array(at.array.buffer, at.array.byteOffset, at.array.length), at.itemSize];
+    });
+    // offene Hash-Tafel über die Bits aller Attribute (ohne Zeichenketten: ein Baustein in rund 1 ms)
+    const cap = 1 << Math.ceil(Math.log2(n * 2 + 2));
+    const tafel = new Int32Array(cap).fill(-1);
+    const uniq = new Int32Array(n);
+    let nu = 0;
+    const ecke = new Uint32Array(n);
+    const gleich = (i, j) => {
+      for (const [u, sz] of bits) for (let k = 0; k < sz; k++) if (u[i * sz + k] !== u[j * sz + k]) return false;
+      return true;
+    };
+    for (let i = 0; i < n; i++) {
+      let h = 2166136261;
+      for (const [u, sz] of bits) for (let k = 0; k < sz; k++) h = Math.imul(h ^ u[i * sz + k], 16777619);
+      let slot = (h >>> 0) & (cap - 1);
+      for (;;) {
+        const p = tafel[slot];
+        if (p < 0) {
+          tafel[slot] = nu;
+          uniq[nu] = i;
+          ecke[i] = nu++;
+          break;
+        }
+        if (gleich(uniq[p], i)) {
+          ecke[i] = p;
+          break;
+        }
+        slot = (slot + 1) & (cap - 1);
+      }
+    }
+    teil = { uniq: uniq.slice(0, nu), ecke };
+  }
+  geo.userData.teil = teil;
+  return teil;
+}
 
 /**
  * Viele gesetzte Bausteine zu höchstens vier Geometrien verschmelzen: matt, glänzend, Wasser und Leuchtendes.
  * items: [{ g: Ergebnis von kit.geo(), x, y, z, ry, s, tint, roof }] (tint und roof als sRGB-Hex; roof färbt die
- * Dachflächen, Standard info.roofCol). Fehlt eine Art, ist sie null.
+ * Dachflächen, Standard info.roofCol). Fehlt eine Art, ist sie null. Seit Paket B9 mit Index und geteilten Ecken
+ * (teilung), dieselben Dreiecke in derselben Reihenfolge; teilen: false baut wie vorher ohne Index (die Gehenden
+ * verschieben ihre Ecken Bild für Bild einzeln, walkers.js).
  */
-export function composeGeo(items) {
-  let nm = 0;
-  let ng = 0;
-  let nw = 0;
-  let nl = 0;
-  const count = (g) => (g ? g.attributes.position.count : 0);
+export function composeGeo(items, { teilen = true } = {}) {
+  const ecken = (g) => (g ? (teilen ? teilung(g).uniq.length : g.attributes.position.count) : 0);
+  const spitzen = (g) => (g ? (teilen ? teilung(g).ecke.length : g.attributes.position.count) : 0);
+  const zahl = { M: [0, 0], G: [0, 0], W: [0, 0], L: [0, 0] };
+  const zu = (z, g) => {
+    z[0] += ecken(g);
+    z[1] += spitzen(g);
+  };
   for (const it of items) {
-    nm += count(it.g.tint) + count(it.g.fixed) + count(it.g.roof);
-    ng += count(it.g.gloss);
-    nw += count(it.g.water);
-    nl += count(it.g.light);
+    zu(zahl.M, it.g.tint);
+    zu(zahl.M, it.g.fixed);
+    zu(zahl.M, it.g.roof);
+    zu(zahl.G, it.g.gloss);
+    zu(zahl.W, it.g.water);
+    zu(zahl.L, it.g.light);
   }
-  const buf = (n, uv, flow, form = false) => ({
+  const buf = ([n, ni], uv, flow, form = false) => ({
     p: new Float32Array(n * 3), n: new Float32Array(n * 3), c: new Float32Array(n * 3),
     uv: uv ? new Float32Array(n * 2) : null, fl: flow ? new Float32Array(n * 4) : null, kd: flow ? new Float32Array(n) : null,
     f: form ? new Float32Array(n) : null, i: 0,
+    ix: teilen ? new Uint32Array(ni) : null, ii: 0,
   });
   // das matte Material liest cwForm (curve.js weich): jede seiner Geometrien trägt es
-  const M = buf(nm, false, false, true);
-  const G = buf(ng, true, false);
-  const Wt = buf(nw, true, true);
-  const L = buf(nl, false, false);
+  const M = buf(zahl.M, false, false, true);
+  const G = buf(zahl.G, true, false);
+  const Wt = buf(zahl.W, true, true);
+  const L = buf(zahl.L, false, false);
   const put = (dst, geo, it, tint) => {
     if (!geo) return;
     const s = it.s ?? 1;
@@ -2048,9 +2085,17 @@ export function composeGeo(items) {
     const P = geo.attributes.position.array;
     const N = geo.attributes.normal.array;
     const C = geo.attributes.color.array;
-    const n = P.length / 3;
+    const teil = teilen ? teilung(geo) : null;
+    const src = teil ? teil.uniq : null;
+    const n = src ? src.length : P.length / 3;
+    const UV = dst.uv ? geo.attributes.uv.array : null;
+    const CF = dst.f && geo.attributes.cwForm ? geo.attributes.cwForm.array : null;
+    const leer = dst.f && !CF ? formWert(null, false) : 0;
+    const FL = dst.fl ? geo.attributes.aFlow.array : null;
+    const KD = dst.fl ? geo.attributes.aKind.array : null;
     for (let k = 0; k < n; k++) {
-      const a = k * 3;
+      const q = src ? src[k] : k;
+      const a = q * 3;
       const o = (dst.i + k) * 3;
       dst.p[o] = x + (P[a] * cs + P[a + 2] * sn) * s;
       dst.p[o + 1] = y + P[a + 1] * s;
@@ -2061,31 +2106,32 @@ export function composeGeo(items) {
       dst.c[o] = C[a] * tint[0];
       dst.c[o + 1] = C[a + 1] * tint[1];
       dst.c[o + 2] = C[a + 2] * tint[2];
-    }
-    if (dst.uv) dst.uv.set(geo.attributes.uv.array, dst.i * 2);
-    if (dst.f) {
-      if (geo.attributes.cwForm) dst.f.set(geo.attributes.cwForm.array, dst.i);
-      else dst.f.fill(formWert(null, false), dst.i, dst.i + n);
-    }
-    if (dst.fl) {
-      const FL = geo.attributes.aFlow.array;
-      const KD = geo.attributes.aKind.array;
-      for (let k = 0; k < n; k++) {
-        const a = k * 4;
-        const o = (dst.i + k) * 4;
-        if (KD[k] >= 2) {
-          // Geschwindigkeiten mitdrehen und mitskalieren (die Schwerkraft im Shader bleibt, wie sie ist)
-          dst.fl[o] = (FL[a] * cs + FL[a + 2] * sn) * s;
-          dst.fl[o + 1] = FL[a + 1] * s;
-          dst.fl[o + 2] = (-FL[a] * sn + FL[a + 2] * cs) * s;
-        } else {
-          dst.fl[o] = FL[a];
-          dst.fl[o + 1] = FL[a + 1] * s;
-          dst.fl[o + 2] = FL[a + 2];
-        }
-        dst.fl[o + 3] = FL[a + 3];
-        dst.kd[dst.i + k] = KD[k];
+      if (UV) {
+        dst.uv[(dst.i + k) * 2] = UV[q * 2];
+        dst.uv[(dst.i + k) * 2 + 1] = UV[q * 2 + 1];
       }
+      if (dst.f) dst.f[dst.i + k] = CF ? CF[q] : leer;
+      if (FL) {
+        const b = q * 4;
+        const o4 = (dst.i + k) * 4;
+        if (KD[q] >= 2) {
+          // Geschwindigkeiten mitdrehen und mitskalieren (die Schwerkraft im Shader bleibt, wie sie ist)
+          dst.fl[o4] = (FL[b] * cs + FL[b + 2] * sn) * s;
+          dst.fl[o4 + 1] = FL[b + 1] * s;
+          dst.fl[o4 + 2] = (-FL[b] * sn + FL[b + 2] * cs) * s;
+        } else {
+          dst.fl[o4] = FL[b];
+          dst.fl[o4 + 1] = FL[b + 1] * s;
+          dst.fl[o4 + 2] = FL[b + 2];
+        }
+        dst.fl[o4 + 3] = FL[b + 3];
+        dst.kd[dst.i + k] = KD[q];
+      }
+    }
+    if (teil) {
+      const E = teil.ecke;
+      for (let t = 0; t < E.length; t++) dst.ix[dst.ii + t] = dst.i + E[t];
+      dst.ii += E.length;
     }
     dst.i += n;
   };
@@ -2109,6 +2155,7 @@ export function composeGeo(items) {
       g.setAttribute('aFlow', new THREE.BufferAttribute(d.fl, 4));
       g.setAttribute('aKind', new THREE.BufferAttribute(d.kd, 1));
     }
+    if (d.ix) g.setIndex(new THREE.BufferAttribute(d.ix, 1));
     g.computeBoundingBox();
     g.computeBoundingSphere();
     // eigens für diesen Aufruf verschmolzen (anders als die geteilten Bausteine): siehe release()
@@ -2120,7 +2167,8 @@ export function composeGeo(items) {
     // Tropfen fliegen über ihren Ruheort hinaus: Hülle für das Aussortieren großzügig fassen
     water.boundingSphere.radius += 6;
   }
-  return { matte: geo(M), gloss: geo(G), water, light: geo(L), tris: (nm + ng + nw + nl) / 3 };
+  const tris = (zahl.M[1] + zahl.G[1] + zahl.W[1] + zahl.L[1]) / 3;
+  return { matte: geo(M), gloss: geo(G), water, light: geo(L), tris };
 }
 
 // Weiche Bodenflecken (Stylized 3D, Paket B3, Kontakt-AO): unter Figuren, Bänken, Kübeln und Stämmen ein Fleck mit

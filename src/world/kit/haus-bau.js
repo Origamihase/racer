@@ -1,7 +1,7 @@
 // Stadt-Baukasten, Teil Häuser: das Haus selbst (house) mit Läden, Fachwerk, Giebeln, Balkonen und Stufen, dazu die
 // Bauteile besonderer Häuser (Bögen, Uhr, Fahne, Wetterhahn, Zwiebel, Kuppel), die auch die Wahrzeichen benutzen. Aus
 // town.js gelöst; dort stehen die Häuser des Baukastens. Dieselben Regeln wie dort (Kopf von town.js).
-import { PAL, CITY, mix, atlasAspect, HAEUSER } from './citycore.js';
+import { PAL, CITY, mix, atlasAspect } from './citycore.js';
 
 export const WHITE = 0xffffff;
 export const R = 0.14; // Eckradius der Hauswände
@@ -467,10 +467,10 @@ export function house(b, p) {
     T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.94, 1, 0.88], top: false });
   } else body(base, H + par, d, -d / 2);
 
-  // B8 (?haeuser=neu): Sockel 55 cm in dunklerem Stein als Spritzwasserband, Gurtgesims zwischen den Geschossen,
+  // Nahform (Stylized 3D, B8/B9): Sockel 55 cm in dunklerem Stein als Spritzwasserband, Gurtgesims zwischen den Geschossen,
   // Ecklisenen an großen Wänden, Fallrohr an einer vorderen Ecke. Flach auf oder knapp vor der Wand, vor allem anderen
   // (Türen und Fenster liegen davor).
-  if (HAEUSER.neu && near && !p.arcade) {
+  if (near && !p.arcade) {
     const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
     b.sides(w, d, (len, side) => G.rect(0, 0, side === 'f' ? jet + 0.006 : 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1] }), p.terrace ? 'f' : 'frl');
     if (floors > 1 && style !== 'timber' && style !== 'panel' && !p.lowerCol) {
