@@ -17,7 +17,8 @@ import { Trip } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { albumOf, suche } from '../src/game/album.js';
-import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter } from '../src/game/zustand.js';
+import { readFileSync } from 'node:fs';
+import { zustandFor, ZUSTAND_CHANCE, ZUSTAND_TEXTE, isWinter, aussenTemp, SOMMER_TEMP } from '../src/game/zustand.js';
 import { ERZAEHLUNG, FINALE_GRUSS, FINALE_OMI, FINALE_LACHEN, FINALE_CHAT, visT, isFinale, sucheZeile } from '../src/game/finale.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
@@ -60,7 +61,8 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
     ok(zustandFor({ key: 'Augsburg', seed: i, salt: 9, winter: true }) === 'an', 'Augsburg nicht an');
     ok(zustandFor({ key: 'Nürnberg', seed: i, salt: 9, winter: true }) === 'an', 'Nürnberg nicht an');
     const w = zustandFor({ key: 'Fulda', seed: i, salt: 9, winter: true, kind: 'fountainWell' });
-    ok(w !== 'aus' && w !== 'kaputt', 'Ziehbrunnen aus oder kaputt');
+    ok(w === 'an' || w === 'zaun', `Ziehbrunnen ${w}: Das sähe man ihm nicht an (Wasser und Eis liegen im Schacht)`);
+    for (const force of ['aus', 'leer', 'gefroren', 'kaputt']) ok(zustandFor({ key: 'Fulda', seed: i, salt: 9, force, kind: 'fountainWell' }) === 'an', `Ziehbrunnen erzwungen ${force}`);
   }
   ok(zustandFor({ key: 'Fulda', seed: 5, salt: 1, force: 'zaun' }) === 'zaun' && zustandFor({ key: 'Nürnberg', seed: 5, salt: 1, force: 'zaun' }) === 'an', 'force');
   // fest je Durchfahrt und Stream, verschieden über Streams
@@ -70,6 +72,24 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   for (let s = 0; s < 200; s++) if (zustandFor({ key: 'Fulda', seed: 77, salt: s, winter: true }) !== a) diff++;
   ok(diff > 10, 'Zustand ändert sich nie von Stream zu Stream');
   ok(isWinter(Date.UTC(2026, 11, 5)) && isWinter(Date.UTC(2027, 1, 10)) && !isWinter(Date.UTC(2026, 6, 1)), 'isWinter');
+  // Eis nur bei Frost (Testfahrt Wüstenrot, 13.12.2026: „Der heutige Brunnen ist aus Eis“ bei 17 °C im Cockpit): Die
+  // Außentemperatur des Streams ist im Sommer die alte, im Winter je Stream fest zwischen −4 und +5 °C, etwa die Hälfte
+  // der Winterstreams friert; so ruft Game.start setZustand (winter = Frost) und zeigt das Cockpit die Temperatur
+  ok(aussenTemp(Date.UTC(2026, 6, 1), 5) === SOMMER_TEMP && aussenTemp(Date.UTC(2026, 3, 1), 5) === SOMMER_TEMP, 'Außentemperatur im Sommer');
+  let frost = 0;
+  for (let s = 0; s < 1000; s++) {
+    const a = aussenTemp(Date.UTC(2026, 11, 13), s * 7919);
+    ok(Number.isInteger(a) && a >= -4 && a <= 5, `Wintertemperatur ${a}`);
+    ok(a === aussenTemp(Date.UTC(2026, 11, 20), s * 7919), 'Wintertemperatur nicht fest je Stream');
+    if (a <= 0) frost++;
+  }
+  ok(frost > 350 && frost < 650, `Frosttage im Winter: ${frost} von 1000`);
+  {
+    const src = readFileSync(new URL('../src/game/game.js', import.meta.url), 'utf8');
+    ok(/winter: this\.aussen <= 0/.test(src), 'Game.start: Brunnen frieren nur bei Frost (winter: this.aussen <= 0)');
+    ok(/temp: Math\.round\(\(this\.aussen/.test(src), 'Cockpit: zeigt die Außentemperatur des Streams');
+    ok(!/isWinter\(this\.streamT\)/.test(src), 'Game.start: Eis wieder nach dem Kalender');
+  }
 }
 
 // --- Texte ------------------------------------------------------------------------------------------------------

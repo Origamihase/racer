@@ -23,39 +23,74 @@ import { mulberry32 } from '../util.js';
 export const ZUSTAENDE = ['an', 'aus', 'leer', 'gefroren', 'kaputt', 'zaun'];
 
 /**
- * Wie oft ein Brunnen der Reise so ist (der Rest: an). Gefroren nur im Winter (Dezember bis Februar, nach dem Datum
- * des Streams); sonst ist er an.
+ * Wie oft ein Brunnen der Reise so ist (der Rest: an). Gefroren nur bei Frost: im Winter (Dezember bis Februar, nach
+ * dem Datum des Streams) an einem Tag mit 0 °C oder kälter (aussenTemp); sonst ist er an.
  */
 export const ZUSTAND_CHANCE = { aus: 0.08, leer: 0.05, kaputt: 0.06, zaun: 0.06, gefroren: 0.09 };
 
 /** Brunnen, die nie anders als an sind: der Ursprung (Augsburg) und der Schöne Brunnen (Nürnberg). */
 export const IMMER_AN = new Set(['Augsburg', 'Nürnberg']);
-/** Arten ohne Strahl (der Ziehbrunnen): aus oder kaputt sähe man ihnen nicht an. */
-const OHNE_STRAHL = new Set(['fountainWell']);
+/**
+ * Zustände, die man einer Art nicht ansähe – die werden dort nicht gewürfelt (der Brunnen ist dann an). Wer von Eis
+ * spricht, muss es zeigen (Michael, 13.12.2026, nach der Testfahrt in Wüstenrot: „Der heutige Brunnen ist aus Eis“ an
+ * einem Ziehbrunnen ohne sichtbares Eis). Geprüft an Bildern aus Augenhöhe (tools/brunnensicht-test.mjs prüft die
+ * Liste gegen die Geometrie: Rinnsal, Wasserfläche).
+ *   Ziehbrunnen  das Wasser steht tief im Schacht: aus, kaputt, leer und Eis lägen außer Sicht
+ *   Wallace      die kleine Schale sitzt zwischen den Karyatiden: leer und Eis sieht man nicht
+ *   Tröge        (Trog, Pumpe, Holzbrunnen) in den Trog sieht man nicht hinein: leer nicht
+ *   Tempel, Würfel, Bodendüsen: keine Düse sitzt hoch genug für das Rinnsal (kaputt), und den leeren Boden verdeckt
+ *                der Rand (Tempel, Würfel) oder er läge unter dem Pflaster (Bodendüsen)
+ */
+export const UNSICHTBAR = {
+  fountainWell: ['aus', 'kaputt', 'leer', 'gefroren'],
+  fountainWallace: ['leer', 'gefroren'],
+  fountainTrough: ['leer'],
+  fountainPump: ['leer'],
+  fountainWood: ['leer'],
+  fountainTempel: ['kaputt', 'leer'],
+  fountainCube: ['kaputt', 'leer'],
+  fountainJets: ['kaputt', 'leer'],
+};
+const unsichtbar = (kind, z) => !!UNSICHTBAR[kind]?.includes(z);
 
 /**
  * Der Zustand des Hauptbrunnens eines Orts bei einer Durchfahrt: key = Ortsschlüssel, seed = Keim der Durchfahrt
- * (Welt: hashString(secSeedKey(sec))), salt = Keim des Streams, winter = Stream im Winter, kind = Art des Brunnens.
+ * (Welt: hashString(secSeedKey(sec))), salt = Keim des Streams, winter = Frost an diesem Tag (aussenTemp ≤ 0; nur
+ * dann friert ein Brunnen zu), kind = Art des Brunnens.
  */
 export function zustandFor({ key = '', seed = 0, salt = 0, winter = false, kind = '', force = null } = {}) {
   if (IMMER_AN.has(key)) return 'an';
   // (Prüfbilder und Debug: ein Zustand für alle Brunnen, __MA.xxl.zustandCfg = { force })
-  if (force) return (force === 'aus' || force === 'kaputt') && OHNE_STRAHL.has(kind) ? 'an' : force;
+  if (force) return unsichtbar(kind, force) ? 'an' : force;
   const roll = mulberry32((Math.imul(seed >>> 0, 2654435761) ^ (salt >>> 0) ^ 0x51ab) >>> 0)();
   let sum = 0;
   for (const z of ['aus', 'leer', 'kaputt', 'zaun', 'gefroren']) {
     sum += ZUSTAND_CHANCE[z];
     if (roll < sum) {
       if (z === 'gefroren' && !winter) return 'an';
-      if ((z === 'aus' || z === 'kaputt') && OHNE_STRAHL.has(kind)) return 'an';
+      if (unsichtbar(kind, z)) return 'an';
       return z;
     }
   }
   return 'an';
 }
 
-/** Liegt ein Datum (ms) im Winter (Dezember, Januar, Februar)? Dann können Brunnen zugefroren sein. */
+/** Liegt ein Datum (ms) im Winter (Dezember, Januar, Februar)? */
 export const isWinter = (t) => [11, 0, 1].includes(new Date(t).getMonth());
+
+/** Außentemperatur (°C) im Sommerhalbjahr und an sonnigen Tagen der übrigen Monate: wie das Cockpit sie bisher zeigte. */
+export const SOMMER_TEMP = 17;
+
+/**
+ * Die Außentemperatur eines Streams (°C, ohne Regen), die das Cockpit zeigt: im Winter (Dezember bis Februar) je
+ * Stream fest zwischen −4 und +5 °C aus dem Keim salt (eigener Zufall, die Folge des Spiels bleibt), sonst
+ * SOMMER_TEMP. Nur bei 0 °C oder kälter frieren Brunnen zu (zustandFor, winter): Bis zur Testfahrt in Wüstenrot
+ * (13.12.2026) froren sie nach dem Kalender zu, während das Cockpit 17 °C zeigte.
+ */
+export function aussenTemp(t, salt) {
+  if (!isWinter(t)) return SOMMER_TEMP;
+  return Math.floor(mulberry32((salt ^ 0x7e3a1f) >>> 0)() * 10) - 4;
+}
 
 /**
  * Was Mini Adam, der Chat und OMI in einer Folge an einem Brunnen in diesem Zustand sagen. mega: Gruß durchs Megafon
