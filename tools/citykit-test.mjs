@@ -822,8 +822,13 @@ const { Towns } = await import('../src/world/xxl/towns.js');
   const sh = { a: -120, b: 0.348 };
   const shear = new Map([[7, sh]]);
   let s = S0 - 1700;
-  // weit voraus: der Plan steht nach wenigen Bildern (hier sind die Bausteine schon bekannt: nach dem ersten)
-  for (let i = 0; i < 40 && !towns.of(sec); i++) towns.update(s, shear, 0, 0);
+  // weit voraus: der Plan steht nach einigen Bildern (Raten von PLAN_MS je Bild, der Baukasten der Welt misst seine
+  // Bausteine erst noch). Wie viele Bilder, hängt an der Maschine: lokal um 20, auf dem CI-Läufer mehr. Die Grenze von
+  // 400 Bildern ist nur ein Riegel gegen eine Endlosschleife; die Zahl steht in der Ausgabe (B9: vorher Grenze 40,
+  // die auf dem CI-Läufer mit der Nahform von B8/B9 nicht mehr reichte)
+  let raten = 0;
+  for (; raten < 400 && !towns.of(sec); raten++) towns.update(s, shear, 0, 0);
+  xxl.raten = raten;
   const t = towns.of(sec);
   ok(t && root.children.includes(t.group) && !t.group.visible && t.group.pendingFar > 0 && t.group.pending > t.group.pendingFar, 'XXL-Ort: nicht angelegt');
   ok(t && JSON.stringify(t.plan) === JSON.stringify(townPlan(city, sec)), 'XXL-Ort: in Raten anders geplant als am Stück');
@@ -1159,7 +1164,7 @@ console.log(`Bausteine: ${blocks} Fassungen, Geometrie im Rahmen von info (Urspr
 }
 
 console.log('Zielbrunnen-Arten:', Object.entries(goalKinds).map(([k, v]) => `${k} ${v}`).join(', '));
-console.log(`Orte in der XXL-Welt: ${xxl.towns} mit Insel und als Startort, ${xxl.houses} Häuser, ${xxl.fountains} Brunnen, je einer davon das Ziel auf der Insel, ${xxl.posts} Ladesäulen mit Popcorn-Maschine, am Halt im Seitenfenster bei ${xxl.side.map((d) => d.toFixed(1)).join('–')}°; Lebenslauf: ${xxl.parts} Teile in Schritten gebaut, starr im gescherten Rahmen; Plan in Raten: ${xxl.calls} Aufrufe für Hanau, derselbe Plan`);
+console.log(`Orte in der XXL-Welt: ${xxl.towns} mit Insel und als Startort, ${xxl.houses} Häuser, ${xxl.fountains} Brunnen, je einer davon das Ziel auf der Insel, ${xxl.posts} Ladesäulen mit Popcorn-Maschine, am Halt im Seitenfenster bei ${xxl.side.map((d) => d.toFixed(1)).join('–')}°; Lebenslauf: ${xxl.parts} Teile in Schritten gebaut, starr im gescherten Rahmen; Plan in Raten: ${xxl.calls} Aufrufe für Hanau, derselbe Plan; Frankfurt in der Welt nach ${xxl.raten} Bildern geplant`);
 console.log('Hauptbrunnen der Orte (auf der Insel am Ziel):', Object.entries(islands).map(([k, v]) => `${k} ${v}`).join(', '));
 console.log(fails ? `${fails} FEHLER` : 'Alles in Ordnung: jeder Ort hat mindestens einen Brunnen, frei sichtbar und beleuchtet.');
 process.exit(fails ? 1 : 0);
