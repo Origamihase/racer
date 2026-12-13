@@ -1,7 +1,7 @@
 // Stadt-Baukasten, Teil Häuser: das Haus selbst (house) mit Läden, Fachwerk, Giebeln, Balkonen und Stufen, dazu die
 // Bauteile besonderer Häuser (Bögen, Uhr, Fahne, Wetterhahn, Zwiebel, Kuppel), die auch die Wahrzeichen benutzen. Aus
 // town.js gelöst; dort stehen die Häuser des Baukastens. Dieselben Regeln wie dort (Kopf von town.js).
-import { PAL, CITY, mix, atlasAspect } from './citycore.js';
+import { PAL, CITY, FENSTER, mix, atlasAspect } from './citycore.js';
 
 export const WHITE = 0xffffff;
 export const R = 0.14; // Eckradius der Hauswände
@@ -853,4 +853,128 @@ export const dome = (r, h, n = 6) => Array.from({ length: n + 1 }, (_, i) => [Ma
 /** Platz- oder Hofboden: flache Platte mit runder Kante (liegt 8 cm über dem Gelände, damit nichts flimmert). */
 export function slab(b, x, z, w, d, col, h = 0.08) {
   b.F.rbox(x, 0, z, w, h, d, 0.3, col, { prof: [[0.04, 0], [0, 0.04], [0, h]], ks: [0.85, 0.9, 1], seg: 2 });
+}
+
+/**
+ * Hinterhaus (Stylized 3D, Paket B9b): die schlanke Form der hinteren Reihen der Stadttiefe und der Häuser, die einen
+ * Querstraßen-Stummel abschließen. Nur, was man von der Straße aus sieht: Vorderwand und Seiten, keine Rückwand und kein
+ * Boden; Fenster als Farbfelder nur vorn (Glas, dunkler Raum, Gardine, Rollo, oben ein Schattenstreifen), Sockel als
+ * dunkles Band, Dach (Sattel quer oder längs, Walm, flach mit Attika und Aufbau) mit Untersicht und Traufbrett vorn,
+ * Schornstein nach Wunsch. Nah und fern dieselbe Form, rund 40 bis 150 Dreiecke statt 358 bis 384 der Fernform eines
+ * Hauses an der Straße. Dachflächen in b.R (Farbe des Orts beim Verschmelzen), Wände in T (Instanzfarbe).
+ * p: w, d, floors, fh (Geschosshöhe), roof ('side' First längs der Straße, 'front' Giebel zur Straße, 'hip', 'flat'),
+ * rh (Dachhöhe), cols (Fensterachsen), band (Fensterbänder je Geschoss, Büros), tor (Tor statt Fenster im Erdgeschoss:
+ * Schuppen, Scheune), door (Haustür), chimney, par (Attika), aufbau (Dachaufbau bei flachem Dach), roofCol.
+ */
+export function hinterhaus(b, p) {
+  const { T, F, G } = b;
+  const Rp = b.R;
+  const { w, d } = p;
+  const floors = p.floors ?? 2;
+  const fh = p.fh ?? 2.9;
+  const base = 0.4;
+  const roof = p.roof ?? 'side';
+  const par = roof === 'flat' ? p.par ?? 0.7 : 0;
+  const H = p.h ?? base + floors * fh;
+  const roofCol = p.roofCol ?? PAL.roof[0];
+  const span = roof === 'front' ? w / 2 : d / 2;
+  const rh = roof === 'flat' ? 0 : p.rh ?? span * (roof === 'hip' ? 0.7 : 0.95);
+  const dunkel = mix(PAL.stone, CITY.ink ?? 0x2a2a2a, 0.3);
+  const brett = CITY.woodDark ?? PAL.timber;
+  // Wände: vorn und an den Seiten (die Rückseite schaut nie zur Straße), Sockel als dunkles Band vorn
+  T.box(0, 0, -d / 2, w, H + par, d, WHITE, { skip: 'ktb', g: [0.86, 1] });
+  F.rect(0, 0, 0.012, w, base + 0.25, dunkel, { g: [0.85, 1] });
+  // Fenster: Farbfelder nach einem festen Muster je Achse und Geschoss (gleiches Haus, gleiches Bild)
+  const cols = p.cols ?? Math.max(1, Math.round(w / 2.6));
+  const ww = p.winW ?? Math.min(1.1, (w / cols) * 0.5);
+  const wh = p.winH ?? Math.min(1.4, fh * 0.48);
+  const seed = Math.round(w * 13 + d * 7 + floors * 3);
+  const fuellung = (i, f) => {
+    const k = ((i * 73 + f * 151 + seed * 29) ^ (seed >> 1)) % 9;
+    if (k === 0 || k === 5) return FENSTER.raum;
+    if (k === 1) return mix(FENSTER.gardine, FENSTER.glas, 0.45);
+    if (k === 2) return mix(FENSTER.rollo, FENSTER.glas, 0.35);
+    return FENSTER.glas;
+  };
+  const doorI = p.door === false || p.tor ? -1 : p.door ?? Math.floor(cols / 2);
+  for (let f = 0; f < floors; f++) {
+    const y = base + f * fh + fh * 0.3;
+    if (f === 0 && p.tor) {
+      // Tor über die halbe Breite, daneben dunkles Holz als Feld
+      G.rect(0, 0.05, 0.02, Math.min(3.6, w * 0.5), Math.min(3.2, fh * 0.85), p.tor, { g: [0.9, 1.04] });
+      continue;
+    }
+    if (p.band) {
+      // Fensterband: drei Felder je Geschoss, leicht verschieden (Büros, Wohnblöcke)
+      const bw = (w - 1.4) / 3;
+      for (let i = 0; i < 3; i++) G.rect(-w / 2 + 0.7 + bw * (i + 0.5), y, 0.02, bw - 0.08, wh, fuellung(i, f) === FENSTER.raum ? mix(FENSTER.raum, FENSTER.glas, 0.5) : FENSTER.glas, { g: [1.2, 0.75] });
+      continue;
+    }
+    for (let i = 0; i < cols; i++) {
+      const x = -w / 2 + (w / cols) * (i + 0.5);
+      if (f === 0 && i === doorI) {
+        G.rect(x, 0.05, 0.02, 1.1, Math.min(2.3, fh * 0.8), DOORS[(seed + i) % DOORS.length], { g: [0.9, 1.04] });
+        continue;
+      }
+      G.rect(x, y, 0.02, ww, wh, fuellung(i, f), { g: [1.2, 0.75] });
+      if (floors <= 3) G.rect(x, y + wh - 0.1, 0.024, ww, 0.1, FENSTER.laibung, { k: 0.9 });
+    }
+  }
+  // Dach
+  const oe = 0.45;
+  const t = 0.2;
+  let hTop;
+  if (roof === 'side') {
+    // First längs der Straße: Traufe vorn mit Untersicht und Traufbrett, Giebeldreiecke an den Seiten
+    const og = 0.3;
+    const sl = rh / span;
+    const ye = H - oe * sl;
+    const yr = H + rh;
+    const X = w / 2 + og;
+    Rp.quad([-X, ye, oe], [X, ye, oe], [X, yr, -d / 2], [-X, yr, -d / 2], WHITE, { g: [0.84, 1.05] });
+    Rp.quad([X, ye, -d - oe], [-X, ye, -d - oe], [-X, yr, -d / 2], [X, yr, -d / 2], WHITE, { g: [0.84, 1.05] });
+    F.quad([-X, ye - t, oe], [X, ye - t, oe], [X, ye, oe], [-X, ye, oe], brett);
+    F.quad([-X, ye - t, oe], [-X, ye - t, 0], [X, ye - t, 0], [X, ye - t, oe], FENSTER.untersicht);
+    T.tri([w / 2, H, 0], [w / 2, H, -d], [w / 2, yr, -d / 2], WHITE);
+    T.tri([-w / 2, H, -d], [-w / 2, H, 0], [-w / 2, yr, -d / 2], WHITE);
+    hTop = yr;
+  } else if (roof === 'front') {
+    // Giebel zur Straße: zwei Dachseiten, Giebeldreieck vorn mit Ortgangbrettern, Untersicht an beiden Traufen
+    const og = 0.3;
+    const sl = rh / span;
+    const ye = H - oe * sl;
+    const yr = H + rh;
+    const X = w / 2 + oe;
+    Rp.quad([-X, ye, -d], [-X, ye, og], [0, yr, og], [0, yr, -d], WHITE, { g: [0.84, 1.05] });
+    Rp.quad([X, ye, og], [X, ye, -d], [0, yr, -d], [0, yr, og], WHITE, { g: [0.84, 1.05] });
+    T.tri([-w / 2, H, 0], [w / 2, H, 0], [0, yr, 0], WHITE);
+    F.quad([-X, ye - t, og], [0, yr - t, og], [0, yr, og], [-X, ye, og], brett);
+    F.quad([0, yr - t, og], [X, ye - t, og], [X, ye, og], [0, yr, og], brett);
+    for (const s of [-1, 1]) {
+      const a = [s * X, ye - t, og];
+      const c = [s * w / 2, ye - t, -d];
+      if (s < 0) F.quad(a, [s * w / 2, ye - t, og], c, [s * X, ye - t, -d], FENSTER.untersicht);
+      else F.quad([s * w / 2, ye - t, og], a, [s * X, ye - t, -d], c, FENSTER.untersicht);
+    }
+    hTop = yr;
+  } else if (roof === 'hip') {
+    b.hip(0, H, -d / 2, w, d, rh, WHITE, { part: Rp });
+    hTop = H + rh;
+  } else {
+    // flach: Attika mit Abdeckung (oben die Dachfläche), ein Aufbau für die Silhouette
+    F.box(0, H + par, -d / 2, w + 0.16, 0.15, d + 0.16, mix(PAL.stone, 0x8d8a86, 0.5), { skip: 'kb', g: [0.92, 1.02] });
+    hTop = H + par + 0.15;
+    if (p.aufbau !== false) {
+      const ah = p.aufbau ?? 2.4;
+      F.box(w * 0.18, hTop, -d * 0.55, Math.min(5, w * 0.3), ah, Math.min(4, d * 0.3), mix(PAL.stone, 0x9a968f, 0.4), { skip: 'bk', g: [0.9, 1.03] });
+      hTop += ah;
+    }
+  }
+  if (p.chimney && roof !== 'flat') {
+    // Schornstein auf der hinteren Dachhälfte, schaut über den First
+    const cx = w * 0.22 * (seed % 2 ? 1 : -1);
+    F.box(cx, H + rh * 0.4, -d * 0.62, 0.55, rh * 0.6 + 0.9, 0.55, PAL.brick, { skip: 'bk', g: [0.9, 1.05] });
+    hTop = Math.max(hTop, H + rh + 0.9);
+  }
+  return { w, d, h: hTop + 0.1, eaves: H, over: oe, rh, hinter: true, ...(roof !== 'flat' ? { roofCol } : {}) };
 }

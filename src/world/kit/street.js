@@ -355,14 +355,15 @@ defs.lawn = {
 
 /**
  * Stadttiefe (B9b, layout.js planTiefe): Gasse eines Querstraßen-Stummels, 8 m lang (längs z, von der Straße weg) und
- * 10 m breit (die Lücke der Häuserzeile): 6 m Fahrbahn, links und rechts 2 m Gehweg. Ursprung in der Mitte.
+ * 12 m breit (die Einmündung in der Häuserzeile, QUER.stummel): 7 m Fahrbahn, links und rechts 2,5 m Gehweg. Ursprung in
+ * der Mitte.
  */
 defs.gasse = {
   kind: 'ground', far: true, fade: 0.2, low: 1,
   make(b) {
-    flat(b.F, -3, -4, 3, 4, 0.03, PAL.asphaltTown);
-    for (const s of [-1, 1]) flat(b.F, s > 0 ? 3 : -5, -4, s > 0 ? 5 : -3, 4, GROUND_Y, SLAB[s > 0 ? 0 : 1]);
-    return { w: 10, d: 8, h: GROUND_Y, r: 5 };
+    flat(b.F, -3.5, -4, 3.5, 4, 0.03, PAL.asphaltTown);
+    for (const s of [-1, 1]) flat(b.F, s > 0 ? 3.5 : -6, -4, s > 0 ? 6 : -3.5, 4, GROUND_Y, SLAB[s > 0 ? 0 : 1]);
+    return { w: 12, d: 8, h: GROUND_Y, r: 6 };
   },
 };
 

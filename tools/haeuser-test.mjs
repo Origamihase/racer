@@ -84,9 +84,10 @@ function gleich(items) {
 }
 
 const city = createCityKit(W);
-// erst mit B9b (Stadttiefe, nur in den hinteren Reihen und dort immer in der Fernform) dazugekommen: Vor B8 gab es sie
-// nicht, also zählen sie nicht ins Budget gegen VORHER; kaputte Lagen und der Index werden auch bei ihnen geprüft
-const NACH_B8 = new Set(['schuppen', 'scheune']);
+// die schlanken Hinterhäuser der Stadttiefe (B9b, town.js addHinter, haus-bau.js hinterhaus): Vor B8 gab es sie nicht,
+// also zählen sie nicht ins Budget gegen VORHER (ihr eigenes prüft stadttiefe-test); kaputte Lagen und der Index werden
+// auch bei ihnen geprüft
+const nachB8 = (name) => name.startsWith('hinter');
 const je = {};
 for (const name of city.town.list()) {
   const kind = city.info(name).kind;
@@ -94,7 +95,7 @@ for (const name of city.town.list()) {
   const nah = city.town.geo(name, false);
   const fern = city.town.geo(name, true);
   ok(kaputt(nah) + kaputt(fern) === 0, `${name}: ungültige Lagen`);
-  const p = NACH_B8.has(name.split('@')[0]) ? { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 } : (je[kind] ??= { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 });
+  const p = nachB8(name.split('@')[0]) ? { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 } : (je[kind] ??= { n: 0, nah: 0, fern: 0, ohne: 0, mit: 0 });
   p.n++;
   p.nah += tris(nah);
   p.fern += tris(fern);

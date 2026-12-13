@@ -105,7 +105,9 @@ const plan = city.planTown(places.find((p) => p.name === 'Hanau') ?? places[0], 
 // Seit Paket B3 („Stylized 3D“) gehen weiche Bodenflecken mit; ihr Netz entsteht in ohneWurf (util.js). Der Bau der
 // Gehenden zieht darum so viele Zahlen aus Math.random wie vor B3 (WUERFE, gezählt mit main e86713e an derselben
 // Stelle dieses Prüfstands), sonst führe der Verkehr einer Fahrt mit festem Keim anders (PRUEFEN.md, „Zufall“).
-const WUERFE = 1076;
+// Seit Paket B9b (breitere Einmündungen der Querstraßen mit Stummel) gehen in Hanau andere Gehende: 1208 Würfe, mit
+// main 8a1dc5a für genau diese Gehenden ebenso gezählt (vorher 1076 für die alten).
+const WUERFE = 1208;
 // (die Textur der Flecken legt im Spiel der Tesla beim Laden an, lange vor dem ersten Ort: hier vor dem Zählen)
 const { contactShadowTexture } = await import('../src/textures.js');
 contactShadowTexture();

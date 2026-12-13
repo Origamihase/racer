@@ -527,7 +527,8 @@ console.log('5. Ortsbilder:');
     const p = (byLook.get(look) || []).filter((q) => q.cc === 'DE' || look === 'alpine').sort((a, b) => a.pop - b.pop)[Math.floor(((byLook.get(look) || []).length - 1) / 2)] || (byLook.get(look) || [])[0];
     if (!p) continue;
     const plan = K.planTown(p, { len: townLen(p.pop), mainKind: goalKind(p), pavement: false, signs: false });
-    const houses = plan.items.filter(isHouse);
+    // (die schlanken Hinterhäuser der Stadttiefe, it.tiefe, tragen keine Kleidung: gezählt wird die Zeile an der Straße)
+    const houses = plan.items.filter((it) => isHouse(it) && !it.tiefe);
     const dressed = houses.filter((it) => it.name.endsWith('@' + look)).length;
     // ein gekleidetes Haus trägt eine Bauweise seines Steckbriefs (Rathaus, Kirche, Gasthof bleiben, wie sie sind)
     const mine = new Set(profileOf(p).looks.map(([l]) => l));
