@@ -51,16 +51,21 @@ const FACECAM = !!arg('facecam');
 // Gemessen auf main: siehe die Zeile „Last“ und „Bestand“ am Ende jedes Laufs. Am 29.11.2026 rund ein Viertel Luft,
 // am 08.12.2026 (main 6f59019) nur noch 3 bis 10 % bei Last: Zwei Pull Requests, die die Welt je etwas reicher
 // machen, können sich hier gegenseitig rot machen. So ist es gewollt – wer die Grenze hebt, misst vorher die Bildzeit.
+// Seit der Abnahme des Umbaus zu „Stylized 3D“ (Paket P10, 13.12.2026, plan/STIL.md §8) liegen die Grenzen rund 10 %
+// über dem erreichten Stand: Fernformen für Pflanzen, Verkehr und Häuser (B1, B2, B5, B7), geteilte Ecken (B9) und die
+// Menschen in den Ortsstücken (B11) haben die Last um ein Drittel gesenkt, und diese Luft soll nicht unbemerkt wieder
+// aufgebraucht werden. Was die Grenze anhebt, sagt im Pull Request, warum, und misst auf dem Laptop.
 export const GRENZEN = {
-  // gemessen am 08.12.: 3.804.069 und 727 (29.11.: 3.805.429 und 724). Die Flüsse aus OpenStreetMap (PR #113) bringen
-  // mehr Brücken, die Rundfahrt hält seitdem auch an der Kinzig neben der Ausfahrt Wächtersbach mit ihren vielen
-  // Zubringerstücken; dort zeichnet schon main 856 Aufrufe (eigene Zählung mit allen Durchgängen, die Brücke selbst
-  // kostet 20), der Pull Request 874.
-  cockpit: { dreiecke: 4_100_000, aufrufe: 800 },
-  aussen: { dreiecke: 3_300_000, aufrufe: 610 }, // gemessen am 08.12.: 3.212.084 und 579 (29.11.: 2.644.881 und 488)
-  geometrien: 700, // gemessen am 08.12.: 583 (29.11.: 531)
-  texturen: 180, // gemessen am 08.12.: 153 (29.11.: 141)
-  programmeNeu: 2, // gemessen: 0 (Audit 4, Befund 5; vorher 14 bzw. 5: Innenraumleuchte, Schattenwerfer, Umgebungsbild)
+  // gemessen am 13.12. (main e94d905): 2.699.079 und 620 (08.12.: 3.804.069 und 727, Grenze damals 4.100.000 und 800;
+  // am schwersten Halt, der Kinzig neben der Ausfahrt Wächtersbach, zeichnete main am 08.12. 856 Aufrufe)
+  cockpit: { dreiecke: 3_000_000, aufrufe: 680 },
+  // gemessen am 13.12.: 1.678.188 und 468 (08.12.: 3.212.084 und 579, Grenze damals 3.300.000 und 610)
+  aussen: { dreiecke: 1_850_000, aufrufe: 520 },
+  geometrien: 620, // gemessen am 13.12.: 562 (08.12.: 583, Grenze damals 700)
+  texturen: 160, // gemessen am 13.12.: 144 (08.12.: 153, Grenze damals 180)
+  // gemessen: 0 seit Audit 4 (Befund 5; vorher 14 bzw. 5: Innenraumleuchte, Schattenwerfer, Umgebungsbild), auch über
+  // alle Pakete von „Stylized 3D“; bis P10 durfte es 2 sein. Jedes Programm, das erst unterwegs übersetzt wird, ruckelt.
+  programmeNeu: 0,
 };
 // ab hier gilt ein Bauteil als „gerade in der Kurve“: Abweichung über 0,4 m und über 0,6 % der Entfernung
 const STUETZ = { hinten: 100, vorn: 300, fehler: 0.4, winkel: 0.006 };

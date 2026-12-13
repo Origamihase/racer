@@ -1,8 +1,8 @@
 // Farbinventur, Paket P0 des Umbaus zu „Stylized 3D“: Welche Farbwerte stehen im Quelltext von Welt, Modellen und
 // Cockpit, wie viele davon sind Werte der Palette (src/world/kit/palette.js), wie viele sind fast schwarz, fast weiß oder
 // sehr satt, und in welchen Dateien sammeln sich die Ausreißer. Grundlage war die Analyse der Phase 1 (09.12.2026:
-// 3.482 Werte 0xRRGGBB, davon nur ein kleiner Teil aus der Palette); später hält eine Sperrklinke in regeln-test fest,
-// dass der Anteil außerhalb der Palette nicht wächst (Paket P10).
+// 3.482 Werte 0xRRGGBB, davon nur ein kleiner Teil aus der Palette). Seit Paket P10 hält eine Sperrklinke in
+// regeln-test fest, dass der Anteil außerhalb der Palette nicht wächst (plan/STIL.md).
 //
 //   npm run farbinventur                   Übersicht
 //   npm run farbinventur -- --json DATEI   dazu alle Zahlen als JSON
@@ -13,54 +13,15 @@
 // Palette ausgenommen, die Inventur zeigt sie trotzdem, damit nichts unbemerkt dazukommt. Nicht gezählt: der Stilfilter
 // selbst (src/world/kit/stil.js, seine Tabelle alter Palettenwerte). Seit Paket P2 zählt als „folgt der Palette“ auch
 // ein alter Palettenwert, den der Stilfilter auf den neuen umzieht.
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { oklab, farbton } from './lib/stilmass.mjs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { ORTE, inventur, palettenWerte, dateien } from './lib/farbinventur.mjs';
 import { UMZUG } from '../src/world/kit/stil.js';
-
-const WURZEL = new URL('..', import.meta.url).pathname;
-// dieselben Orte wie in der Phase 1: was die Welt, die Fahrzeuge, das Cockpit und ihre Texturen färbt
-export const ORTE = ['src/world', 'src/models', 'src/cockpit', 'src/fx', 'src/scenes', 'src/textures.js'];
-const PALETTE = 'src/world/kit/palette.js';
-const FILTER = 'src/world/kit/stil.js';
-const HEX = /0x([0-9a-fA-F]{6})\b/g;
-const TEXT = /['"`]#([0-9a-fA-F]{6})\b/g;
 
 const i = process.argv.indexOf('--json');
 const JSON_AUS = i > 0 ? process.argv[i + 1] : null;
 
-function dateien(p) {
-  const voll = join(WURZEL, p);
-  if (statSync(voll).isFile()) return [voll];
-  return readdirSync(voll, { recursive: true })
-    .filter((f) => f.endsWith('.js'))
-    .map((f) => join(voll, f))
-    .filter((f) => relative(WURZEL, f) !== FILTER)
-    .sort();
-}
-
-/** Alle Farbwerte: [{ datei, art ('0x' | '#'), wert (Zahl), L, C, h }]. */
-export function inventur() {
-  const out = [];
-  const lab = new Float64Array(3);
-  for (const ort of ORTE) {
-    for (const f of dateien(ort)) {
-      const text = readFileSync(f, 'utf8');
-      const datei = relative(WURZEL, f);
-      for (const [re, art] of [[HEX, '0x'], [TEXT, '#']]) {
-        for (const m of text.matchAll(re)) {
-          const wert = parseInt(m[1], 16);
-          oklab((wert >> 16) & 255, (wert >> 8) & 255, wert & 255, lab);
-          out.push({ datei, art, wert, L: lab[0], C: Math.hypot(lab[1], lab[2]), h: farbton(lab[1], lab[2]) });
-        }
-      }
-    }
-  }
-  return out;
-}
-
 const alle = inventur();
-const palette = new Set([...readFileSync(join(WURZEL, PALETTE), 'utf8').matchAll(HEX)].map((m) => parseInt(m[1], 16)));
+const palette = palettenWerte();
 const anteil = (liste, f) => {
   const n = liste.filter(f).length;
   return { n, anteil: liste.length ? n / liste.length : 0 };
