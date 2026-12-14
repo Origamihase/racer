@@ -295,11 +295,14 @@ const ctl = (o = {}) => ({ steer: 0, steerKey: 0, steerLog: [], analog: 0, throt
   // Bremsen, auch nur kurz, schaltet ihn ab, bis wieder Strom kommt (Besitzer, 14.12.2026)
   run(b, 0.05, { brake: 0.3 });
   const vb = b.kmh;
-  const rg = b.regenSum;
-  run(b, 3);
+  // Tempomat aus: Er rollt aus und rekuperiert (Besitzer, 14.12.2026); regenSum gilt je Bild, daher hier aufsummiert
+  let rg = 0;
+  for (let i = 0; i < 3 * 60; i++) {
+    b.update(1 / 60, ctl(), {});
+    rg += b.regenSum;
+  }
   ok(b.cruiseSet === null && b.kmh < vb - 1, `kurz gebremst: Tempomat aus, rollt aus (${f1(vb)} → ${f1(b.kmh)} km/h)`);
-  // Tempomat aus: Er rollt aus und rekuperiert (Besitzer, 14.12.2026)
-  ok(b.regenSum > rg + 1, `Tempomat aus: rekuperiert beim Ausrollen (${f2(b.regenSum - rg)} m/s weniger durch Rekuperation)`);
+  ok(rg > 1, `Tempomat aus: rekuperiert beim Ausrollen (${f2(rg)} m/s durch Rekuperation)`);
   run(b, 1, { throttle: 1 });
   run(b, 6);
   const v2 = b.cruiseSet === null ? NaN : b.cruiseSet / KMH;
