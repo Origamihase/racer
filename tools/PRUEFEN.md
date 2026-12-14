@@ -113,6 +113,12 @@ passt:
 - **Messen, was das Spiel tut, nicht was nebenbei passiert.** Etwa die Raid-Uhr ohne Funklöcher (geld), nicht die
   Uhrzeit des Streams.
 
+Ist die Rüttel-Probe nachts rot, steht das im Issue „Rüttel-Probe rot“ (sie öffnet es oder schreibt hinein; wird sie
+wieder grün, schließt sie es). Bis 14.12.2026 meldete sie nur in der Zusammenfassung des Laufs, und sie war in vier
+von fünf Nächten rot, ohne dass es jemand sah (Code-Audit 6, Befund 4). Ein Prüfstand, der nach der Uhr der Maschine
+in Raten arbeitet, zählt seine Grenze nicht in Bildern oder Aufrufen, sondern in dem, was jede Rate sicher schafft
+(`citykit`: ein Ort ist nach höchstens so vielen Raten geplant, wie der Baukasten Bausteine hat).
+
 Fällt ein Prüfstand in der Rüttel-Probe durch: im Protokoll nachsehen, ob er einen Fehler im Spiel gefunden hat (dann
 den beheben, wie jeden anderen) oder nur Glück brauchte (dann den Prüfstand nach den Punkten oben umbauen). Lokal:
 `npm run ruettel -- 2 geld` (Verschiebung 2, nur `geld`); einen einzelnen Prüfstand mit

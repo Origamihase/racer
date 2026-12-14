@@ -341,8 +341,21 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
+      # GitHub lehnt eine Veröffentlichung manchmal ab („Deployment failed, try again later.“, 13.12.2026 20:23 UTC): Dann
+      # stand main mit allen Prüfungen grün, und die Seite blieb auf dem alten Stand, bis jemand den Lauf neu startete
+      # (Code-Audit 6, Befund 8). Ein zweiter Versuch nach einer Minute.
       - name: Veröffentlichen
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Eine Minute warten
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+
+      - name: Veröffentlichen, zweiter Versuch
+        id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
