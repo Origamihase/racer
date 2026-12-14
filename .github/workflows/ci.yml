@@ -157,11 +157,12 @@ jobs:
 
   # (Code-Audit 6, Befund 1) die Szenen des Spiels und die Brunnen aus der Nähe, in jedem Zustand und im Winter: Die
   # Fahrt-Probes sahen keinen Brunnen näher als 28 m, nie Winter, nie BrunnenTV, Ladestopp oder Kaugummiautomat.
+  # (Befund 7) dazu die Flimmer-Probe: Bild für Bild in Schritttempo, flimmert etwas, das ruhig stehen soll?
   szenen:
     name: Szenen-Probe
     runs-on: ubuntu-latest
-    # lokal rund 3 Minuten; der Rechner der CI zeichnet rund fünfmal langsamer
-    timeout-minutes: 30
+    # lokal rund 3 + 2 Minuten (CI 14.12.2026: Szenen 15 Minuten); der Rechner der CI zeichnet rund fünfmal langsamer
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
 
@@ -181,6 +182,10 @@ jobs:
 
       - name: Szenen, Brunnenzustände und Winter
         run: npm run szenen -- --bilder szenen-probe
+
+      - name: Flimmern in Schritttempo
+        if: always()
+        run: npm run flimmer -- --bilder szenen-probe/flimmern
 
       - name: Bilder der Szenen
         if: always()
