@@ -45,7 +45,8 @@ export function xxlStart(title) {
   tvStop();
   if (kgRun.on) kgStop();
   p.x = xxl.trip.x;
-  p.speed = title ? 0 : 40 / 3.6;
+  // (die Fahrt beginnt im Stand: Strom gibt nur der Spieler)
+  p.speed = 0;
   xxl.update(p.s, p.x, 0);
   xxlNav.update(0);
   xxlHorizon(true);

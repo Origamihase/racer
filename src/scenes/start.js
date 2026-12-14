@@ -53,7 +53,7 @@ export function chargePlug() {
 export function chargeBegin() {
   if (!chargePlug()) return false;
   const p = m.game.player;
-  Object.assign(chargeRun, { chimed: false, unplugged: false, shifted: false, skipT: -1 });
+  Object.assign(chargeRun, { chimed: false, unplugged: false, shifted: false, skipT: -1, lastV: 0 });
   chargeRun.keep = { speed: p.speed, wheel: p.wheel, throttle: p.throttle, braking: p.braking };
   m.ui.show(false, true);
   return true;
@@ -99,7 +99,9 @@ export function chargeStep(dt) {
   const p = m.game.player;
   p.speed = q.v;
   p.wheel = q.steer / 0.35; // models/tesla.js: Vorderräder −steer · 0,35 rad
-  p.throttle = t > S.roll && q.v < run.keep.speed - 0.05 ? 0.4 : 0;
+  // Strom nur beim Anrollen aus der Bucht (danach rollt er im Bogen und hält in der Spur an: charge.js CHARGE.vEnd)
+  p.throttle = t > S.roll && q.v > (run.lastV ?? 0) + 1e-4 ? 0.4 : 0;
+  run.lastV = q.v;
   p.braking = 0;
   run.town.charge.set((t - S.plug[0]) / (S.plug[1] - S.plug[0]));
   // der Leuchtring erlischt, sobald der Stecker sich löst; die Klappe schließt, wenn er draußen ist
