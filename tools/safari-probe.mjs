@@ -106,7 +106,10 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
 
     schritt = 'Fahren';
     const km = await page.evaluate(() => __MA.game.odometer);
+    // die Fahrt beginnt im Stand, Strom gibt nur der Spieler (Besitzer, 14.12.2026): die Taste für Strom halten
+    await page.keyboard.down('ArrowUp');
     await page.waitForFunction((a) => __MA.game.odometer > a + 5, km, { timeout: 120_000, polling: 250 });
+    await page.keyboard.up('ArrowUp');
     ok(`der Wagen fährt (${await page.evaluate(() => (__MA.game.player.speed * 3.6).toFixed(0))} km/h)`);
 
     schritt = 'Bild';

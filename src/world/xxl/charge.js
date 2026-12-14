@@ -24,8 +24,11 @@ export const CHARGE = {
   rear: 1.37, // Hinterachse hinter der Wagenmitte
   R: 7, // Bogen der Hinterachse beim Ausparken (Lenkeinschlag vorne atan(2,875 / 7) = 0,39 rad)
   v1: 5, // Tempo im Bogen (18 km/h)
-  vEnd: 40 / 3.6, // so rollt jede Fahrt los (main.js xxlStart): die Übergabe an das Spiel
-  acc: 5, // höchste Beschleunigung in der Spur
+  // Übergabe an das Spiel: so rollt jede Fahrt los (main.js xxlStart) und jeder Ladestopp aus, danach gibt nur der
+  // Spieler Strom (Besitzer, 14.12.2026: „Start und Ladestopp können gerne mit 30 km/h enden. Automatisch Gas soll
+  // trotzdem nicht gegeben werden.“; bis dahin 40 km/h). Ohne Pedal rollt der Wagen dann mit der Rekuperation aus.
+  vEnd: 30 / 3.6,
+  acc: 2.5, // höchste Beschleunigung in der Spur
   pass: POST.u, // Mitte des Parks in einem Ort ohne eigene Angabe (am Ortsanfang; sonst sec.postAt, map/parks.js postAt)
   drop: 0.04, // Höhe des abgesenkten Bordsteins an der Einfahrt
   ramp: 1, // Übergang des Bordsteins auf beiden Seiten der Einfahrt
@@ -54,10 +57,10 @@ const X0 = CHARGE.front - CHARGE.bay[1] + CHARGE.rear; // Hinterachse in der Buc
 const XS = lane + CHARGE.R; // Beginn des Bogens
 const SA = X0 - XS;
 const SB = (Math.PI / 2) * CHARGE.R;
-// Zeiten: sanft anfahren bis v1 (Weg = v1 · T / 2), Bogen mit v1, sanft beschleunigen bis vEnd (höchstens acc)
+// Zeiten: sanft anfahren bis v1 (Weg = v1 · T / 2), Bogen mit v1, in der Spur sanft auf vEnd (höchstens acc)
 const TA = (2 * SA) / CHARGE.v1;
 const TB = SB / CHARGE.v1;
-const TC = (1.5 * (CHARGE.vEnd - CHARGE.v1)) / CHARGE.acc;
+const TC = (1.5 * Math.abs(CHARGE.vEnd - CHARGE.v1)) / CHARGE.acc;
 const SC = (TC * (CHARGE.v1 + CHARGE.vEnd)) / 2;
 // Mitte des Parks, gemessen vom Startpunkt: die Übergabe (Wagenmitte am Startpunkt, Spur, geradeaus) liegt genau am
 // Ende des Wegs

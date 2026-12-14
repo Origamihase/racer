@@ -177,8 +177,10 @@ export class Player {
     this.limiter = 0; // Tempolimit-Hinweis
     this.empty = false;
     this.events = [];
-    // Tempomat: gehaltenes Tempo (m/s); null = aus
-    this.cruiseSet = this.opts.cruise ? this.speed : null;
+    // Tempomat: gehaltenes Tempo (m/s); null = aus bzw. (Einstellung an) noch kein Strom gegeben – er hält erst, was
+    // der Spieler mit Strom erreicht hat (Besitzer, 14.12.2026: „Wenn Gas gegeben wird und der Tempomat aktiv ist,
+    // darf das Tempo automatisch gehalten werden.“), nie von selbst das Tempo einer Szene oder des Starts
+    this.cruiseSet = null;
     this.aAuto = 0; // Beschleunigung von Tempomat und Drossel (ruckfrei nachgeführt)
     // Simulationsuhr (s): Zeitpunkt des Bildendes, für die Tastenkanten
     this.clock = 0;
@@ -197,7 +199,6 @@ export class Player {
   configure(opts) {
     Object.assign(this.opts, opts);
     if (!this.opts.cruise) this.cruiseSet = null;
-    else if (this.cruiseSet === null) this.cruiseSet = this.speed;
   }
 
   /**
@@ -517,8 +518,10 @@ export class Player {
       // über der Obergrenze sanft herunter (Software-Drossel: Höchsttempo, Halt, beim braven Fahrer das Tempolimit)
       if (v > top) acc = Math.min(acc, -fall - clamp((v - top) * 0.8, 0.3, v > vmax ? 1.5 : 2.5));
       this.aAuto = acc;
-      // Strom und Bremse verstellen das Tempo des Tempomaten
-      if (this.cruiseSet !== null) this.cruiseSet = v;
+      // Strom setzt das Tempo des Tempomaten (Einstellung an) und hebt es; jedes Bremsen, auch kurz, schaltet ihn ab,
+      // bis wieder Strom kommt (Besitzer, 14.12.2026)
+      if (brake > 0.02) this.cruiseSet = null;
+      else if (this.opts.cruise && throttle > 0.02) this.cruiseSet = v;
     }
     this.throttle += (throttle - this.throttle) * (1 - Math.exp(-8 * hSchritt));
     this.speed = Math.max(0, v + acc * hSchritt);

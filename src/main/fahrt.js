@@ -3,7 +3,7 @@
 // Autopilot der Prüfstände. Welt, Spiel, Verkehr und die Szenen kommen über den Kontext m (scenes/context.js).
 import { curveAt } from '../curve.js';
 import { autoTarget, autoDrive, AUTO } from '../world/xxl/world.js';
-import { chargeOf } from '../world/xxl/charge.js';
+import { CHARGE, chargeOf } from '../world/xxl/charge.js';
 import { NavModel } from '../map/navroute.js';
 import { skyline } from '../map/skyline.js';
 import { startNode, startPlace } from '../game/starts.js';
@@ -45,7 +45,8 @@ export function xxlStart(title) {
   tvStop();
   if (kgRun.on) kgStop();
   p.x = xxl.trip.x;
-  p.speed = title ? 0 : 40 / 3.6;
+  // (ohne Ladepark: mit dem Tempo der Übergabe, charge.js CHARGE.vEnd; Strom gibt danach nur der Spieler)
+  p.speed = title ? 0 : CHARGE.vEnd;
   xxl.update(p.s, p.x, 0);
   xxlNav.update(0);
   xxlHorizon(true);

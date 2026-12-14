@@ -381,31 +381,41 @@ async function kaugummi(s) {
   const at = await s.ev(() => {
     window.__szZiel('Borken (Hessen)');
     const r = __MA.xxl.warpTo('kaugummi', 90, 40000);
-    __MA.xxl.auto = true;
     return r ? r.at : null;
   });
   if (!ok(at !== null, 'Kaugummiautomat: keiner auf dem Weg nach Borken (Hessen)')) return;
+  // der Wagen bremst nie von selbst für den Automaten (Besitzer, 14.12.2026): Hier steht er schon daneben, wie nach
+  // dem eigenen Anhalten (world/xxl/kaugummi.js AUTOMAT.stop.at), und K beginnt die Runde
+  await s.ev((at) => {
+    __MA.xxl.auto = false;
+    // Kleingeld für die Ziehungen (im Minus bleibt der Automat zu; am Anfang des Streams ist die Kasse leer)
+    __MA.game.money = Math.max(__MA.game.money, 50);
+    __MA.xxl.standAt(at - 1.2);
+  }, at);
   await s.setzen();
-  const k = await s.ev(() => {
-    const K = __MA.game.kaugummi;
-    const p = K.press();
-    return { p, frei: K.free(), weg: K.want ? Math.round(K.want.a.s - __MA.trip.s) : null };
-  });
-  if (!ok(k.p && k.weg !== null, `Kaugummiautomat: K plant keinen Halt (${JSON.stringify(k)})`)) return;
-  const da = await fahreBis(s, () => __MA.kaugummi.on, 60);
-  if (!ok(da !== null, `Kaugummiautomat: K hält nicht am Automaten ${k.weg} m voraus, keine Runde beginnt (60 s)`)) return;
+  const k = await s.ev(() => ({ p: __MA.game.kaugummi.press(), on: !!__MA.game.automat }));
+  if (!ok(k.p && k.on, `Kaugummiautomat: K daneben beginnt keine Runde (${JSON.stringify(k)})`)) return;
+  const da = await fahreBis(s, () => __MA.kaugummi.on, 10);
+  if (!ok(da !== null, 'Kaugummiautomat: Die Szene beginnt nicht (10 s)')) return;
   const bilder = [];
   const phasen = new Set();
-  for (let i = 0; i < 40 && (await s.ev(() => __MA.kaugummi.on)); i++) {
+  // in Vierteln einer Sekunde: Beim Einsteigen (ein, 1,1 s) blendet das Bild über Schwarz ins Cockpit; ein Bild mitten in
+  // der Blende ist kein leeres Bild, dann zählt das nächste derselben Phase
+  const blende = new Set(['fertig', 'ein']);
+  let leer = null;
+  for (let i = 0; i < 160 && (await s.ev(() => __MA.kaugummi.on)); i++) {
     const ph = await s.ev(() => (__MA.game.automat ? __MA.game.automat.phase : null));
     if (ph && !phasen.has(ph)) {
-      phasen.add(ph);
       const b = await s.bild();
-      bilder.push(b);
-      ok(farben(b) > 20, `Kaugummiautomat, ${ph}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+      if (farben(b) > 20 || !blende.has(ph)) {
+        phasen.add(ph);
+        bilder.push(b);
+        ok(farben(b) > 20, `Kaugummiautomat, ${ph}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+      } else leer = { ph, n: farben(b) };
     }
-    await s.schritt(1);
+    await s.schritt(0.25);
   }
+  if (leer && !phasen.has(leer.ph)) ok(false, `Kaugummiautomat, ${leer.ph}: Das Bild wirkt leer (${leer.n} Farbtöne)`);
   ok(!(await s.ev(() => __MA.kaugummi.on)), 'Kaugummiautomat: Die Runde endet nicht (40 s)');
   ok(phasen.size >= 3, `Kaugummiautomat: nur die Abschnitte ${[...phasen].join(', ')}`);
   ablegen('kaugummi', bilder);

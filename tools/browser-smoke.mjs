@@ -57,7 +57,10 @@ try {
 
   schritt = 'Spielschleife in Echtzeit';
   t0 = Date.now();
+  // die Fahrt beginnt im Stand, Strom gibt nur der Spieler (Besitzer, 14.12.2026): hier die Taste für Strom halten
+  await page.keyboard.down('ArrowUp');
   await faehrt(a.km + 5, `Wagen kommt nicht voran (${a.km.toFixed(1)} m)`);
+  await page.keyboard.up('ArrowUp');
   const b = await lies();
   pruefe(b.state === 'drive', `Zustand nach der Fahrt: ${b.state}`);
   console.log(`✓ Spielschleife fährt (5 m in ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
