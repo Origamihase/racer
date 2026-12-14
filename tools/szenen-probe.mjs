@@ -1,0 +1,480 @@
+// Szenen-Probe: Was die Fahrt-Probes nie zu sehen bekommen – die Szenen des Spiels und die Brunnen aus der Nähe, in
+// jedem Zustand, auch im Winter. Entstanden aus Code-Audit 6 (13.12.2026, Befund 1): Die Testfahrt in Wüstenrot fand
+// einen Brunnen „aus Eis“ ohne Eis, und kein Prüfstand hätte es gemerkt – die Bild-Probes fuhren nur durch (der
+// Brunnen aus 28 m), ihr Datum stand fest auf dem 29.11. (nie Winter), und BrunnenTV zeichnete keine einzige.
+//
+//   npm run szenen                       (braucht docs/game.js: npm run build)
+//   npm run szenen -- --bilder ORDNER    legt die Bilder ab (Kontaktbögen je Szene und je Brunnenart)
+//   npm run szenen -- --nur buehne       nur ein Teil: folge, buehne, laden, kaugummi, winter (mit Komma mehrere)
+//
+// Geprüft wird, im echten Spiel (Licht, Schatten, Shader, Kameras der Szenen):
+// 1. BrunnenTV am Ziel (Hanau, Regenbogen erzwungen): Die Folge beginnt, wenn der Wagen am Brunnen hält; der Brunnen
+//    füllt das Bild, Mini Adam hebt das Megafon am offenen Fenster, der Regenbogen ist zu sehen, und nach der Folge
+//    darf der Wagen weiter.
+// 2. Brunnenbühne: Jede Brunnenart des Baukastens steht auf dem Brunnenplatz der Folge und wird aus Augenhöhe (1,75 m,
+//    von vorn) in jedem Zustand gezeichnet, den sie zeigen kann (game/zustand.js ZUSTAENDE ohne UNSICHTBAR): Jeder
+//    Zustand ändert das Bild gegenüber „an“, der Bauzaun deutlich, und gefroren liegt Eis im Bild (hell, bläulich,
+//    mehr als in jedem anderen Zustand). Gegenprobe im Lauf: dasselbe Bild mit verstecktem Eis fällt durch.
+// 3. Ladestopp: Einparken, Laden mit Popcorn und Bananensaft, Ausparken – die Szene läuft bis zum Ende, ihre Bilder
+//    zeigen etwas, danach fährt der Wagen.
+// 4. Kaugummiautomat: Die Runde läuft vom Aussteigen bis zum Einsteigen, ihre Bilder zeigen etwas.
+// 5. Winter (Dezember, ein Tag mit Frost): Die Außentemperatur liegt bei 0 °C oder darunter, die Welt würfelt mit
+//    Frost, und eine Folge an einem gefrorenen Brunnen zeigt mit der Kamera von BrunnenTV Eis.
+// Und überall: Die Seite wirft keinen Fehler.
+//
+// Die Grenzen sind am 14.12.2026 eingemessen (Bühne 384 × 216): kleinster Unterschied eines Zustands 25 Bildpunkte
+// (gotischer Brunnen, aus), kleinstes Eis 0,13 % des Bilds (Boss, aus 30 m), kleinster Bauzaun 0,72 %.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { oeffne, alsPng, nebeneinander } from './lib/spielseite.mjs';
+import { ZUSTAENDE, UNSICHTBAR, aussenTemp } from '../src/game/zustand.js';
+
+const arg = (name) => {
+  const i = process.argv.indexOf('--' + name);
+  return i >= 0 ? process.argv[i + 1] : null;
+};
+const BILDER = arg('bilder') || process.env.SZENEN_BILD || null;
+const NUR = arg('nur') ? new Set(arg('nur').split(',')) : null;
+const teil = (n) => !NUR || NUR.has(n);
+if (BILDER) mkdirSync(BILDER, { recursive: true });
+
+// Grenzen (Anteile des Bilds, siehe oben)
+const GRENZE = {
+  brunnenImBild: 0.04, // der Brunnen der Bühne bedeckt mindestens so viel vom Bild
+  zustandPunkte: 15, // so viele Bildpunkte ändert ein Zustand mindestens gegenüber „an“
+  zaun: 0.005, // der Bauzaun
+  eis: 0.001, // Eis (hell und bläulich) gegenüber „an“
+  eisMehr: 0.0008, // … und gegenüber jedem anderen Zustand
+  folgeBrunnen: 0.03, // der Zielbrunnen in der Folge
+  bogen: 0.002, // der Regenbogen
+  folgeEis: 0.001, // Eis in der Folge im Winter
+};
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    console.error('FEHLER: ' + msg);
+  }
+  return c;
+};
+const sek = (t0) => `${((Date.now() - t0) / 1000).toFixed(0)} s`;
+const pct = (x) => `${(x * 100).toFixed(2)} %`;
+const t00 = Date.now();
+
+/** Anteil der Bildpunkte, die sich zwischen a und b merklich unterscheiden (ein Kanal um mehr als 24). */
+function anders(a, b) {
+  let n = 0;
+  for (let i = 0; i < a.data.length; i += 4) if (Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2])) > 24) n++;
+  return n / (a.w * a.h);
+}
+/** Anteil der Bildpunkte, die in z anders sind als in a und dort wie Eis aussehen: hell, bläulich, wenig bunt. */
+function eis(z, a) {
+  let n = 0;
+  for (let i = 0; i < a.data.length; i += 4) {
+    const r = z.data[i];
+    const g = z.data[i + 1];
+    const b = z.data[i + 2];
+    if (Math.max(Math.abs(a.data[i] - r), Math.abs(a.data[i + 1] - g), Math.abs(a.data[i + 2] - b)) <= 24) continue;
+    if (b >= r + 4 && Math.max(r, g, b) - Math.min(r, g, b) <= 80 && (r + g + b) / 3 >= 120) n++;
+  }
+  return n / (a.w * a.h);
+}
+/** Wie viele Farbtöne (je Kanal 16 Stufen) ein Bild hat: ein leeres hat eine Handvoll. */
+function farben(b) {
+  const s = new Set();
+  for (let i = 0; i < b.data.length; i += 16) s.add((b.data[i] >> 4) * 256 + (b.data[i + 1] >> 4) * 16 + (b.data[i + 2] >> 4));
+  return s.size;
+}
+function ablegen(name, bilder) {
+  if (!BILDER || !bilder.length) return;
+  const reihen = [];
+  for (let i = 0; i < bilder.length; i += 4) reihen.push(nebeneinander(bilder.slice(i, i + 4)));
+  const w = Math.max(...reihen.map((r) => r.w));
+  const h = reihen.reduce((a, r) => a + r.h + 4, -4);
+  const data = Buffer.alloc(w * h * 4, 255);
+  let y0 = 0;
+  for (const r of reihen) {
+    for (let y = 0; y < r.h; y++) Buffer.from(r.data.buffer, r.data.byteOffset + y * r.w * 4, r.w * 4).copy(data, ((y0 + y) * w) * 4);
+    y0 += r.h + 4;
+  }
+  writeFileSync(join(BILDER, name + '.png'), alsPng({ w, h, data }));
+}
+
+// --- in der Seite ---------------------------------------------------------------------------------------------
+/**
+ * In der Seite: Das Navi-Ziel der Probe setzen. Das Spiel versteigert unterwegs selbst Ziele – fahreBis setzt es
+ * zurück, solange es nicht erreicht ist (wie tools/lib/rundfahrt.mjs). Und der Stream läuft durch, auch wenn niemand
+ * bietet, Rempler beenden ihn nicht (wie die Dauerfahrt): Die Probe soll ihre Szenen zeigen, nicht vom Zufall der
+ * Gebote abhängen.
+ */
+function ziel(name) {
+  __MA.game.endless = true;
+  __MA.game.player.maxHits = 1e6;
+  __MA.xxl.target(name);
+  window.__SZ_ZIEL = __MA.trip.target;
+}
+
+/** Die Helfer der Probe in der Seite anlegen (nach oeffne). */
+const einrichten = (s) => s.page.evaluate(`window.__szZiel = ${ziel.toString()}`);
+
+/** Navi-Ziel setzen (auch einen schon besuchten Ort) und bis kurz vor seinen Brunnenplatz springen. */
+function zumZiel([name, davor]) {
+  const i = __MA.orte.findIndex((p) => p.name === name);
+  const v = __MA.trip.visited;
+  if (v.includes(i)) v.splice(v.indexOf(i), 1);
+  window.__szZiel(name);
+  const r = __MA.xxl.warpTo('spot', davor, 40000);
+  __MA.xxl.auto = true;
+  return r ? r.at : null;
+}
+
+/** Fährt mit dem Autopiloten, bis wann() in der Seite wahr ist (höchstens max Sekunden Spielzeit); gibt die Zeit zurück. */
+async function fahreBis(s, wann, max, dt = 1) {
+  for (let t = 0; t <= max; t += dt) {
+    if (await s.ev(wann)) return t;
+    await s.ev(() => {
+      __MA.xxl.auto = true;
+      const T = __MA.trip;
+      if (T.target >= 0 && window.__SZ_ZIEL >= 0 && T.target !== window.__SZ_ZIEL && !T.visited.includes(window.__SZ_ZIEL)) T.setTarget(window.__SZ_ZIEL);
+    });
+    await s.schritt(dt);
+  }
+  return null;
+}
+
+// --- 1. BrunnenTV am Ziel, 2. Brunnenbühne -------------------------------------------------------------------------
+async function folgeUndBuehne(s) {
+  const t0 = Date.now();
+  await s.ev(() => {
+    __MA.game.forceRegenbogen = true;
+  });
+  const at = await s.ev(zumZiel, ['Hanau', 60]);
+  if (!ok(at !== null, 'BrunnenTV: Der Brunnenplatz von Hanau liegt nicht auf dem Weg')) return;
+  await s.setzen();
+  const nach = await fahreBis(s, () => __MA.tv.on, 60);
+  if (!ok(nach !== null, 'BrunnenTV: Der Wagen kommt in Hanau an, aber keine Folge beginnt (60 s)')) return;
+  const bilder = [];
+  const shots = new Set();
+  let megafon = false;
+  let brunnen = 0;
+  let bogen = 0;
+  for (const t of [1.2, 3.2, 6, 9, 12]) {
+    const jetzt = await s.ev(() => __MA.tv.t);
+    if (t > jetzt) await s.schritt(t - jetzt);
+    const tv = await s.ev(() => __MA.tv);
+    const b = await s.bild();
+    bilder.push(b);
+    shots.add(tv.shot);
+    ok(tv.on, `BrunnenTV: Die Folge ist bei ${t} s schon vorbei`);
+    ok(farben(b) > 20, `BrunnenTV bei ${t} s (${tv.shot}): Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+    if (tv.shot === 'fenster' && tv.megafon) megafon = true;
+    if (tv.shot !== 'fenster' && tv.shot !== 'totale') {
+      // der Brunnen und der Regenbogen: dasselbe Bild ohne sie
+      const ohne = await s.ev(() => {
+        const R = __MA.tvLauf;
+        const o = R.tv.fountain.object;
+        o.visible = false;
+        const url1 = (__MA.redraw(), __MA.redraw(), __MA.renderer.domElement.toDataURL('image/png'));
+        o.visible = true;
+        let url2 = null;
+        if (R.bogen) {
+          R.bogen.visible = false;
+          __MA.redraw();
+          __MA.redraw();
+          url2 = __MA.renderer.domElement.toDataURL('image/png');
+          R.bogen.visible = true;
+        }
+        return [url1, url2];
+      });
+      const { PNG } = await import('pngjs');
+      const lies = (u) => {
+        const p = PNG.sync.read(Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'));
+        return { w: p.width, h: p.height, data: p.data };
+      };
+      brunnen = Math.max(brunnen, anders(b, lies(ohne[0])));
+      if (ohne[1]) bogen = Math.max(bogen, anders(b, lies(ohne[1])));
+    }
+  }
+  ok(megafon, `BrunnenTV: Mini Adam hält am Fenster kein Megafon (Einstellungen ${[...shots].join(', ')})`);
+  ok(brunnen >= GRENZE.folgeBrunnen, `BrunnenTV: Der Zielbrunnen bedeckt nur ${pct(brunnen)} des Bilds (mindestens ${pct(GRENZE.folgeBrunnen)})`);
+  ok(bogen >= GRENZE.bogen, `BrunnenTV: Der erzwungene Regenbogen ist nicht zu sehen (${pct(bogen)} des Bilds, mindestens ${pct(GRENZE.bogen)})`);
+  ablegen('brunnentv', bilder);
+  console.log(`✓ BrunnenTV in Hanau: Einstellungen ${[...shots].join(', ')}, Brunnen ${pct(brunnen)}, Regenbogen ${pct(bogen)} des Bilds (${sek(t0)})`);
+
+  if (teil('buehne')) await buehne(s);
+
+  // die Folge geht zu Ende, der Wagen darf weiter
+  const frei = await fahreBis(s, () => !__MA.tv.on && __MA.tv.released, 40);
+  ok(frei !== null, 'BrunnenTV: Nach der Folge darf der Wagen nicht weiter (40 s)');
+  await s.ev(() => {
+    __MA.game.forceRegenbogen = null;
+  });
+}
+
+async function buehne(s) {
+  const t0 = Date.now();
+  const W0 = await s.ev(() => [innerWidth, innerHeight]);
+  await s.page.setViewportSize({ width: 384, height: 216 });
+  const arten = await s.ev(() => __MA.city.fountains.list().filter((n) => !n.includes('~') && !n.includes(':')));
+  ok(arten.length >= 26, `Brunnenbühne: nur ${arten.length} Brunnenarten im Baukasten`);
+  let gegenprobe = false;
+  const zeile = [];
+  for (const k of arten) {
+    // Bühne: der Brunnen der Folge weg, die Art k an seine Stelle (auf eine Insel wie im Spiel), Kamera vor ihn
+    await s.ev((k) => {
+      const R = __MA.tvLauf;
+      const q = R.tv.fountain;
+      const alt = q.object;
+      alt.visible = false;
+      const K = __MA.city.fountains;
+      const probe = K.build(k);
+      const fi = probe.userData.info || {};
+      __MA.city.release(probe);
+      const T = __MA.THREE;
+      // Vorderseite des Brunnens (+z seines Rahmens) im Rahmen des Wagens: Wandbrunnen zeigen nur dort etwas
+      const wq = new T.Quaternion();
+      alt.getWorldQuaternion(wq);
+      const vorn = new T.Vector3(0, 0, 1).applyQuaternion(wq);
+      const cq = new T.Quaternion();
+      __MA.tesla.root.updateMatrixWorld();
+      __MA.tesla.root.matrixWorld.decompose(new T.Vector3(), cq, new T.Vector3());
+      vorn.applyQuaternion(cq.invert());
+      const f = R.f;
+      // so weit weg, dass er mit Rand ins Bild passt (40° Blickwinkel), auf Augenhöhe
+      const D = Math.max((fi.r || 2) + 2, (Math.max(fi.h || 2, (fi.r || 2) * 1.2) * 1.45) / (2 * Math.tan((20 * Math.PI) / 180)));
+      const H = Math.max(0.6, (fi.h || 2) * 0.4);
+      window.__BUEHNE = {
+        k, alt, isl: Math.max(q.r - 0.45, (fi.r || 2) + 1), obj: null,
+        kamera(w) {
+          const a = Math.atan2(vorn.x, vorn.z) + w;
+          __MA.camHook = (c, m) => {
+            c.position.set(f.x + Math.sin(a) * D, 1.75, f.z + Math.cos(a) * D).applyMatrix4(m);
+            c.lookAt(new T.Vector3(f.x, H, f.z).applyMatrix4(m));
+            c.fov = 40;
+            c.updateProjectionMatrix();
+            c.updateMatrixWorld();
+          };
+        },
+        stelle(z) {
+          const B = window.__BUEHNE;
+          const K2 = __MA.city.fountains;
+          if (B.obj) {
+            B.obj.removeFromParent();
+            __MA.city.release(B.obj);
+            B.obj = null;
+          }
+          if (!z) return;
+          const o = K2.onIsland(B.k, B.isl);
+          __MA.applyZustand(o, z, K2.core, B.isl);
+          o.position.copy(B.alt.position);
+          o.quaternion.copy(B.alt.quaternion);
+          o.scale.copy(B.alt.scale);
+          B.alt.parent.add(o);
+          B.obj = o;
+        },
+      };
+    }, k);
+    const stelle = (z) => s.ev((z) => window.__BUEHNE.stelle(z), z);
+    // von vorn, schräg links oder schräg rechts: wo der Brunnen am meisten vom Bild bedeckt (ein Laternenpfahl, eine
+    // Bank kann vor ihm stehen). Die Kamera setzt ein Schritt der Spielschleife (1/30 s), gezeichnet wird ohne Schritt.
+    let best = null;
+    for (const w of [0, 0.6, -0.6]) {
+      await s.ev((w) => window.__BUEHNE.kamera(w), w);
+      await s.schritt(1 / 30);
+      await stelle(null);
+      const leer = await s.bild(1);
+      await stelle('an');
+      const an = await s.bild(1);
+      const v = anders(an, leer);
+      if (!best || v > best.v) best = { v, w, leer, an };
+    }
+    await s.ev((w) => window.__BUEHNE.kamera(w), best.w);
+    await s.schritt(1 / 30);
+    const bz = { an: best.an };
+    for (const z of ZUSTAENDE) {
+      if (z === 'an' || UNSICHTBAR[k]?.includes(z)) continue;
+      await stelle(z);
+      bz[z] = await s.bild(1);
+    }
+    ok(best.v >= GRENZE.brunnenImBild, `Brunnenbühne ${k}: Der Brunnen bedeckt nur ${pct(best.v)} des Bilds (mindestens ${pct(GRENZE.brunnenImBild)})`);
+    const px = best.an.w * best.an.h;
+    const werte = [];
+    for (const z of Object.keys(bz)) {
+      if (z === 'an') continue;
+      const d = anders(bz[z], bz.an);
+      werte.push(`${z} ${pct(d)}`);
+      ok(d * px >= GRENZE.zustandPunkte, `Brunnenbühne ${k}, ${z}: sieht aus wie „an“ (${Math.round(d * px)} Bildpunkte anders, mindestens ${GRENZE.zustandPunkte})`);
+      if (z === 'zaun') ok(d >= GRENZE.zaun, `Brunnenbühne ${k}: Der Bauzaun ändert nur ${pct(d)} des Bilds (mindestens ${pct(GRENZE.zaun)})`);
+    }
+    if (bz.gefroren) {
+      const e = eis(bz.gefroren, bz.an);
+      ok(e >= GRENZE.eis, `Brunnenbühne ${k}, gefroren: kein Eis im Bild (${pct(e)} hell und bläulich, mindestens ${pct(GRENZE.eis)})`);
+      for (const z of Object.keys(bz)) {
+        if (z === 'an' || z === 'gefroren') continue;
+        const m = eis(bz.gefroren, bz[z]);
+        ok(m >= GRENZE.eisMehr, `Brunnenbühne ${k}, gefroren: nicht mehr Eis als „${z}“ (${pct(m)}, mindestens ${pct(GRENZE.eisMehr)})`);
+      }
+      werte.push(`Eis ${pct(e)}`);
+      // Gegenprobe: dasselbe Bild, nur das Eis (die Teile des Zustands) versteckt – das muss durchfallen
+      if (!gegenprobe) {
+        await stelle('gefroren');
+        await s.ev(() => window.__BUEHNE.obj.traverse((o) => {
+          if (o.isMesh && o.userData.zustand) o.visible = false;
+        }));
+        const ohne = await s.bild(1);
+        const e2 = eis(ohne, bz.an);
+        gegenprobe = true;
+        ok(e2 < GRENZE.eis, `Brunnenbühne, Gegenprobe ${k}: Ohne die Teile des Eises zählt die Probe noch ${pct(e2)} Eis – sie sähe ein fehlendes Eis nicht`);
+      }
+    }
+    await stelle(null);
+    await s.ev(() => {
+      window.__BUEHNE.alt.visible = true;
+      __MA.camHook = null;
+    });
+    zeile.push(`${k} ${pct(best.v)} (${werte.join(', ')})`);
+    ablegen('buehne-' + k, [best.leer, ...Object.values(bz)]);
+  }
+  ok(gegenprobe, 'Brunnenbühne: keine Art friert zu – die Gegenprobe lief nicht');
+  await s.page.setViewportSize({ width: W0[0], height: W0[1] });
+  await s.schritt(1 / 30);
+  console.log(`✓ Brunnenbühne: ${arten.length} Brunnenarten in jedem Zustand, den sie zeigen können, aus Augenhöhe (${sek(t0)})`);
+  if (process.env.SZENEN_LAUT) for (const z of zeile) console.log('    ' + z);
+}
+
+// --- 3. Ladestopp --------------------------------------------------------------------------------------------------
+async function ladestopp(s) {
+  const t0 = Date.now();
+  const plan = await s.ev(() => {
+    window.__szZiel('Petersberg');
+    __MA.game.akku.planStop();
+    const T = __MA.trip;
+    return T.post >= 0 || T.stop >= 0;
+  });
+  if (!ok(plan, 'Ladestopp: L plant keinen Ladestopp')) return;
+  // bis kurz vor den nächsten Ort oder Park: Sprünge in Schritten, die Welt meldet den Halt nur beim Fahren
+  const da = await fahreBis(s, () => __MA.stop.on, 240, 1);
+  if (!ok(da !== null, 'Ladestopp: Der Wagen hält nicht zum Laden (240 s)')) return;
+  const bilder = [];
+  for (const t of [3, 6, 9, 12]) {
+    const jetzt = await s.ev(() => __MA.game.akku.sceneT());
+    if (t > jetzt) await s.schritt(t - jetzt);
+    const b = await s.bild();
+    bilder.push(b);
+    ok(farben(b) > 20, `Ladestopp bei ${t} s: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+    ok(await s.ev(() => __MA.stop.on), `Ladestopp: Die Szene ist bei ${t} s schon vorbei`);
+  }
+  const weiter = await fahreBis(s, () => !__MA.stop.on && !__MA.game.charging && __MA.game.player.speed > 3, 60);
+  ok(weiter !== null, 'Ladestopp: Nach dem Laden fährt der Wagen nicht weiter (60 s)');
+  ablegen('ladestopp', bilder);
+  console.log(`✓ Ladestopp: Einparken, Laden, Ausparken; danach fährt der Wagen (${sek(t0)})`);
+}
+
+// --- 4. Kaugummiautomat ---------------------------------------------------------------------------------------------
+async function kaugummi(s) {
+  const t0 = Date.now();
+  // der nächste Automat auf dem Weg nach Borken (Hessen), in einem Ort, der nicht das Ziel ist (vor dem Brunnen des
+  // Ziels bremst der Wagen für den Brunnen: kaugummi.js free, navi.stopping)
+  const at = await s.ev(() => {
+    window.__szZiel('Borken (Hessen)');
+    const r = __MA.xxl.warpTo('kaugummi', 90, 40000);
+    __MA.xxl.auto = true;
+    return r ? r.at : null;
+  });
+  if (!ok(at !== null, 'Kaugummiautomat: keiner auf dem Weg nach Borken (Hessen)')) return;
+  await s.setzen();
+  const k = await s.ev(() => {
+    const K = __MA.game.kaugummi;
+    const p = K.press();
+    return { p, frei: K.free(), weg: K.want ? Math.round(K.want.a.s - __MA.trip.s) : null };
+  });
+  if (!ok(k.p && k.weg !== null, `Kaugummiautomat: K plant keinen Halt (${JSON.stringify(k)})`)) return;
+  const da = await fahreBis(s, () => __MA.kaugummi.on, 60);
+  if (!ok(da !== null, `Kaugummiautomat: K hält nicht am Automaten ${k.weg} m voraus, keine Runde beginnt (60 s)`)) return;
+  const bilder = [];
+  const phasen = new Set();
+  for (let i = 0; i < 40 && (await s.ev(() => __MA.kaugummi.on)); i++) {
+    const ph = await s.ev(() => (__MA.game.automat ? __MA.game.automat.phase : null));
+    if (ph && !phasen.has(ph)) {
+      phasen.add(ph);
+      const b = await s.bild();
+      bilder.push(b);
+      ok(farben(b) > 20, `Kaugummiautomat, ${ph}: Das Bild wirkt leer (${farben(b)} Farbtöne)`);
+    }
+    await s.schritt(1);
+  }
+  ok(!(await s.ev(() => __MA.kaugummi.on)), 'Kaugummiautomat: Die Runde endet nicht (40 s)');
+  ok(phasen.size >= 3, `Kaugummiautomat: nur die Abschnitte ${[...phasen].join(', ')}`);
+  ablegen('kaugummi', bilder);
+  console.log(`✓ Kaugummiautomat: ${[...phasen].join(' → ')} (${sek(t0)})`);
+}
+
+// --- 5. Winter -----------------------------------------------------------------------------------------------------
+async function winter() {
+  const t0 = Date.now();
+  // ein Dezembertag mit Frost: Der Keim der Zustände hängt im Spiel an der Uhr (game.js: salt aus streamT)
+  let datum = null;
+  for (let d = 1; d <= 31 && datum === null; d++) {
+    const t = Date.UTC(2026, 11, d, 12);
+    if (aussenTemp(t, (t ^ 0x2b7e) >>> 0) <= -2) datum = t;
+  }
+  if (!ok(datum !== null, 'Winter: kein Dezembertag mit Frost')) return;
+  const s = await oeffne({ keim: 3, datum });
+  await einrichten(s);
+  try {
+    const w = await s.ev(() => ({ aussen: __MA.game.aussen, cfg: __MA.xxl.zustand() }));
+    ok(w.aussen <= 0 && w.cfg && w.cfg.winter === true, `Winter (${new Date(datum).toISOString().slice(0, 10)}): Außentemperatur ${w.aussen} °C, Brunnen würfeln ${w.cfg && w.cfg.winter ? 'mit' : 'ohne'} Frost`);
+    // (gewürfelt friert ein Brunnen nur bei Frost und selten: für das Bild wird es erzwungen)
+    await s.ev(() => __MA.xxl.zustand({ force: 'gefroren' }));
+    const at = await s.ev(zumZiel, ['Hanau', 60]);
+    if (!ok(at !== null, 'Winter: Der Brunnenplatz von Hanau liegt nicht auf dem Weg')) return;
+    await s.setzen();
+    if (!ok((await fahreBis(s, () => __MA.tv.on, 60)) !== null, 'Winter: keine Folge in Hanau')) return;
+    const z = await s.ev(() => __MA.tv.zustand);
+    ok(z === 'gefroren', `Winter: Die Folge in Hanau spielt an einem Brunnen im Zustand ${z}, nicht gefroren`);
+    // Bilder der echten Kameras von BrunnenTV, mit und ohne das Eis
+    const bilder = [];
+    let mehr = 0;
+    for (const t of [6, 9, 12]) {
+      const jetzt = await s.ev(() => __MA.tv.t);
+      if (t > jetzt) await s.schritt(t - jetzt);
+      const mit = await s.bild();
+      await s.ev(() => __MA.tvLauf.tv.fountain.object.traverse((o) => {
+        if (o.isMesh && o.userData.zustand) o.visible = false;
+      }));
+      const ohne = await s.bild();
+      await s.ev(() => __MA.tvLauf.tv.fountain.object.traverse((o) => {
+        if (o.isMesh && o.userData.zustand) o.visible = true;
+      }));
+      bilder.push(mit);
+      mehr = Math.max(mehr, eis(mit, ohne));
+    }
+    ok(mehr >= GRENZE.folgeEis, `Winter: In der Folge am gefrorenen Brunnen ist kein Eis zu sehen (${pct(mehr)}, mindestens ${pct(GRENZE.folgeEis)})`);
+    ablegen('winter', bilder);
+    ok(!s.fehler.length, `Winter: Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+    console.log(`✓ Winter (${new Date(datum).toISOString().slice(0, 10)}, ${w.aussen} °C): Folge am gefrorenen Brunnen zeigt Eis (${pct(mehr)} des Bilds) (${sek(t0)})`);
+  } finally {
+    await s.zu();
+  }
+}
+
+// --- Lauf ----------------------------------------------------------------------------------------------------------
+if (teil('folge') || teil('buehne') || teil('laden') || teil('kaugummi')) {
+  const s = await oeffne({ keim: 3 });
+  await einrichten(s);
+  try {
+    if (teil('folge') || teil('buehne')) await folgeUndBuehne(s);
+    if (teil('laden')) await ladestopp(s);
+    if (teil('kaugummi')) await kaugummi(s);
+    ok(!s.fehler.length, `Die Seite wirft Fehler:\n  ${s.fehler.slice(0, 5).join('\n  ')}`);
+  } finally {
+    await s.zu();
+  }
+}
+if (teil('winter')) await winter();
+
+console.log(`${checks - fails}/${checks} Prüfungen bestanden (${sek(t00)})`);
+if (fails) process.exit(1);

@@ -15,6 +15,7 @@ import * as sicht from '../ui/sicht.js';
 import { skyline } from '../map/skyline.js';
 import { stopRun } from '../scenes/stop.js';
 import { tvRun } from '../scenes/tv.js';
+import { kgRun } from '../scenes/kaugummi.js';
 import { adamMood } from './mimik.js';
 import { firstTips } from './tipps.js';
 import { albumLast, redraw } from './bild.js';
@@ -75,6 +76,14 @@ export function installPruefstand() {
       const t = game.tvVisT();
       const fc = game.finaleCam();
       return { on: tvRun.on, t: +t.toFixed(2), raw: +game.brunnenT().toFixed(2), fin: fc ? fc.name : null, zustand: game.tv ? game.tv.zustand : null, shot: tvRun.on ? (fc ? fc.name : shotAt(t, tvRun.shots)) : null, plan: tvRun.on && tvRun.shots ? tvRun.shots.plan : null, window: +windowAt(t).toFixed(2), megafon: tesla.adam.megaphoneShown, seat: !tesla.adam.megaphoneShown, game: game.tv ? { n: game.tv.n, goal: game.tv.goal, said: game.tv.said } : null, released: !xxl.arrival.held, walteView: !!tvRun.walteView };
+    },
+    /** BrunnenTV-Folge, wie die Szene sie hält (scenes/tv.js tvRun): Brunnenplatz (tv.fountain), Kameras, Regenbogen. */
+    get tvLauf() {
+      return tvRun;
+    },
+    /** Die Runde am Kaugummiautomaten, wie die Szene sie hält (scenes/kaugummi.js kgRun): on, run, Automat, Figur. */
+    get kaugummi() {
+      return kgRun;
     },
     /** BrunnenTV-Album: Folgen im Spielstand, gespeicherte Bilder, zuletzt aufgenommenes Standbild. */
     get album() {

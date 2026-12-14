@@ -60,7 +60,7 @@ const unsichtbar = (kind, z) => !!UNSICHTBAR[kind]?.includes(z);
  */
 export function zustandFor({ key = '', seed = 0, salt = 0, winter = false, kind = '', force = null } = {}) {
   if (IMMER_AN.has(key)) return 'an';
-  // (Prüfbilder und Debug: ein Zustand für alle Brunnen, __MA.xxl.zustandCfg = { force })
+  // (Prüfbilder und Debug: ein Zustand für alle Brunnen, die danach gebaut werden: __MA.xxl.zustand({ force }))
   if (force) return unsichtbar(kind, force) ? 'an' : force;
   const roll = mulberry32((Math.imul(seed >>> 0, 2654435761) ^ (salt >>> 0) ^ 0x51ab) >>> 0)();
   let sum = 0;
