@@ -57,19 +57,36 @@ for (let i = 0; i < 200; i++) {
 }
 
 // --- mitZufall -------------------------------------------------------------------------------------------------
-const global = mulberry32(42);
-Math.random = global;
-const innen = mitZufall(q, () => Math.random === q.random);
-ok(innen, 'mitZufall: drinnen würfelt Math.random nicht mit der Quelle');
-ok(Math.random === global, 'mitZufall: Math.random danach nicht zurückgesetzt');
-try {
-  mitZufall(q, () => {
-    throw new Error('x');
+// (gezählt statt verglichen: Die Rüttel-Probe hüllt jeden Würfel ein, der Math.random zugewiesen wird)
+{
+  let gz = 0;
+  const g = mulberry32(42);
+  Math.random = () => (gz++, g());
+  const m = zufall('pruef-mit');
+  const eigen = m.random;
+  let mz = 0;
+  m.random = () => (mz++, eigen());
+  Math.random();
+  const g0 = gz;
+  mitZufall(m, () => {
+    for (let i = 0; i < 5; i++) Math.random();
   });
-} catch {
-  /* erwartet */
+  ok(mz >= 5 && gz === g0, `mitZufall: drinnen zog Math.random ${mz}× aus der Quelle und ${gz - g0}× aus dem alten Würfel`);
+  const m0 = mz;
+  Math.random();
+  ok(gz > g0 && mz === m0, 'mitZufall: danach würfelt Math.random nicht wieder mit dem alten Würfel');
+  try {
+    mitZufall(m, () => {
+      throw new Error('x');
+    });
+  } catch {
+    /* erwartet */
+  }
+  const g1 = gz;
+  Math.random();
+  ok(gz > g1 && mz === m0, 'mitZufall: nach einem Fehler würfelt Math.random nicht wieder mit dem alten Würfel');
+  m.random = eigen;
 }
-ok(Math.random === global, 'mitZufall: nach einem Fehler Math.random nicht zurückgesetzt');
 
 // --- der echte Verkehr ------------------------------------------------------------------------------------------
 /** Fährt den Verkehr eine Minute (dazu alle Sonderfälle) und zählt, was er aus Math.random und aus „verkehr“ zieht. */
