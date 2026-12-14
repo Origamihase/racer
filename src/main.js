@@ -1054,6 +1054,8 @@ function step(dt, { render = true } = {}) {
         // Kamera stellt stopPlace nach der Welt)
         STOP_CTL.device = input.lastDevice;
         p.speed = 0;
+        // der Tempomat hält danach nichts von selbst: erst wieder, was der Spieler mit Strom erreicht (player.js cruiseSet)
+        p.cruiseSet = null;
         game.update(dt, STOP_CTL, camera);
         stopTick();
         if (stopRun.on) break;
@@ -1071,6 +1073,8 @@ function step(dt, { render = true } = {}) {
         // Fenster, Megafon und Kamera stellt tvPlace nach der Welt
         STOP_CTL.device = input.lastDevice;
         p.speed = 0;
+        // der Tempomat hält danach nichts von selbst: erst wieder, was der Spieler mit Strom erreicht (player.js cruiseSet)
+        p.cruiseSet = null;
         game.update(dt, STOP_CTL, camera);
         // Wo ist Walte? Hupen, wenn er im Bild ist (die Hupe selbst bleibt in der Folge stumm)
         if (input.take('horn')) tvHorn();
@@ -1094,6 +1098,7 @@ function step(dt, { render = true } = {}) {
         KG_CTL.horn = input.take('horn');
         KG_CTL.kaugummi = input.take('kaugummi') || input.take('brunnen');
         p.speed = 0;
+        p.cruiseSet = null;
         game.update(dt, KG_CTL, camera);
         kgTick();
         kgBtn.classList.toggle('show', !!game.automat);

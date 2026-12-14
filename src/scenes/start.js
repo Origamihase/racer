@@ -99,7 +99,7 @@ export function chargeStep(dt) {
   const p = m.game.player;
   p.speed = q.v;
   p.wheel = q.steer / 0.35; // models/tesla.js: Vorderräder −steer · 0,35 rad
-  // Strom nur beim Anrollen aus der Bucht (danach rollt er im Bogen und hält in der Spur an: charge.js CHARGE.vEnd)
+  // Strom, solange die Szene den Wagen beschleunigt (bis zur Übergabe mit charge.js CHARGE.vEnd)
   p.throttle = t > S.roll && q.v > (run.lastV ?? 0) + 1e-4 ? 0.4 : 0;
   run.lastV = q.v;
   p.braking = 0;

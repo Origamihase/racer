@@ -274,5 +274,25 @@ const ctl = (o = {}) => ({ steer: 0, steerKey: 0, steerLog: [], analog: 0, throt
   ok(calmSteer(60 / 3.6) === 1, 'unter 100 km/h keine Beruhigung');
 }
 
+// --- Kein Strom von selbst (Besitzer, 14.12.2026): Ohne Pedal rollt der Wagen aus, auch mit Tempomat (Einstellung
+// an), bis der Spieler Strom gegeben hat; erst dann hält der Tempomat das erreichte Tempo
+{
+  const run = (p, secs, o) => {
+    for (let i = 0; i < secs * 60; i++) p.update(1 / 60, ctl(o), {});
+  };
+  const a = car({}, { cruise: false });
+  a.speed = 30 * KMH;
+  run(a, 3);
+  ok(a.kmh < 29, `ohne Pedal, ohne Tempomat: rollt aus (${f1(a.kmh)} km/h nach 3 s)`);
+  const b = car({}, { cruise: true });
+  b.speed = 30 * KMH;
+  run(b, 3);
+  ok(b.cruiseSet === null && b.kmh < 29, `Tempomat an, noch kein Strom: rollt aus (${f1(b.kmh)} km/h, gesetzt ${b.cruiseSet})`);
+  run(b, 2, { throttle: 1 });
+  const v = b.kmh;
+  run(b, 5);
+  ok(b.cruiseSet !== null && Math.abs(b.kmh - v) < 1, `Tempomat nach Strom: hält ${f1(v)} km/h (nach 5 s ${f1(b.kmh)})`);
+}
+
 console.log(`${checks - fails} von ${checks} Prüfungen bestanden.`);
 if (fails) process.exit(1);

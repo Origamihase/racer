@@ -106,7 +106,7 @@ const gears = (r) => r.ev.filter((e) => e.type === 'gear').map((e) => e.gear);
 {
   // Tempo in R, sanft anfahren, kein Tempomat
   const p = car({ cruise: true });
-  ok(p.cruiseSet !== null, 'Tempomat (Einstellung) ist nicht an');
+  ok(p.opts.cruise && p.cruiseSet === null, 'Tempomat (Einstellung) ist nicht an oder hält schon ohne Strom');
   const r = drive(p, 12, { brake: 1 });
   const top = Math.max(...r.trace.map((q) => -q.v));
   ok(top <= REVERSE.vmax + 1e-9 && top > REVERSE.vmax - 0.05, `Höchsttempo rückwärts ${(top * 3.6).toFixed(1)} km/h`);
