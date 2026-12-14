@@ -139,9 +139,9 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
       const tx = Math.sin(a) * 25.2;
       const tz = zc + Math.cos(a) * 25.2;
       F.cyl(tx, 0, tz, 4.0, 3.8, H0 + 9, s % 2 ? D.sand : mix(D.sand, D.mid, 0.35), { seg: near ? 12 : 8, top: false, g: [0.86, 1.02] });
-      F.cyl(tx, H0 + 9, tz, 4.3, 4.3, 0.8, D.light, { seg: near ? 12 : 8 });
+      F.cyl(tx, H0 + 9, tz, 4.3, 4.3, 0.8, D.light, { seg: near ? 12 : 8, bottom: true });
       F.cyl(tx, H0 + 9.8, tz, 2.8, 2.6, 8.5, D.sand, { seg: near ? 10 : 6, top: false });
-      F.lathe(tx, H0 + 18.3, tz, [[3.2, 0], [3.0, 1.2], [2.0, 3.0], [0.8, 4.8], [0.35, 5.6]], D.sand, { seg: near ? 10 : 6 });
+      F.lathe(tx, H0 + 18.3, tz, [[3.2, 0], [3.0, 1.2], [2.0, 3.0], [0.8, 4.8], [0.35, 5.6]], D.sand, { seg: near ? 10 : 6, bottom: true });
       F.cyl(tx, H0 + 23.9, tz, 0.45, 0.35, 2.4, D.light, { seg: 5 });
       F.ball(tx, H0 + 26.6, tz, 0.4, D.gold, { ws: 6, hs: 3 });
       if (near) for (let k = 0; k < 3; k++) {
@@ -151,7 +151,7 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     // Tambour und Glocke (unten stark gekehlt, oben gewölbt), alles aus Sandstein; dunkle Flecken am Fuß
     const ds = near ? 24 : 12;
     const y1 = H0 + 0.6;
-    F.cyl(0, y1, zc, 17.0, 17.0, 3.4, D.light, { seg: ds, top: false });
+    F.cyl(0, y1, zc, 17.0, 17.0, 3.4, D.light, { seg: ds });
     F.cyl(0, y1 + 3.4, zc, 13.6, 13.6, 7, D.sand, { seg: ds, top: false, g: [0.9, 1.02] });
     if (near) {
       for (let i = 0; i < 12; i++) {
@@ -161,10 +161,11 @@ landmark('frauenkircheDresden', { places: ['Dresden'], slot: 'square', title: 'F
     }
     const yb = y1 + 10.4;
     const bell = [[16.4, 0], [14.6, 1.0], [13.4, 2.6], [12.9, 5], [13.1, 8.5], [12.9, 12], [11.9, 16.5], [9.8, 20.6], [6.9, 24.2], [4.6, 26.4]];
-    F.lathe(0, yb, zc, bell, [D.mid, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand], { seg: ds, g: [0.86, 1.08] });
+    F.lathe(0, yb, zc, bell, [D.mid, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand, D.sand], { seg: ds, g: [0.86, 1.08], bottom: true });
     // Laterne: Säulenkranz, kleine Haube, Spitze, goldene Kugel und Kreuz
     const ly = yb + 26.4;
-    F.cyl(0, ly, zc, 4.9, 4.9, 0.6, D.light, { seg: near ? 12 : 8 });
+    // (Ringe und Hauben, die über ihren Unterbau ragen, mit Untersicht: Man schaut zu ihnen hinauf – Code-Audit 6)
+    F.cyl(0, ly, zc, 4.9, 4.9, 0.6, D.light, { seg: near ? 12 : 8, bottom: true });
     F.cyl(0, ly + 0.6, zc, 3.4, 3.4, 7.4, near ? D.pane : D.mid, { seg: near ? 12 : 8, top: false });
     if (near) for (let i = 0; i < 8; i++) {
       const a = ((i + 0.5) / 8) * TAU;

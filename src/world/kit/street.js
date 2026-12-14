@@ -396,6 +396,8 @@ prop('lampGas', 'lamp', (b) => {
   // Querstange (Leiterhaken) und Laterne
   F.box(0, 3.15, 0, 0.62, 0.04, 0.04, iron);
   F.frust(0, 3.4, 0, 0.12, 0.12, 0.2, 0.2, 0.08, iron);
+  // Boden der Laterne: Von unten sah man sonst in den Kasten aus vier Scheiben hinein (Code-Audit 6)
+  F.box(0, 3.46, 0, 0.42, 0.03, 0.42, iron);
   // jede Scheibe nach außen gedreht (G.rect schaut nach +z, von hinten unsichtbar)
   for (const [x, z, ry] of [[0, 0.2, 0], [0, -0.2, Math.PI], [0.2, 0, Math.PI / 2], [-0.2, 0, -Math.PI / 2]]) {
     b.at(x, 0, z, ry, () => G.rect(0, 3.48, 0, 0.36, 0.62, LATERNE, { k: 1.15 }));
@@ -480,7 +482,7 @@ function trafficLight(b, state) {
     if (near) b.xf([0, y + 0.02, 0.25], [Math.PI / 2, 0, 0], 1, () => F.lathe(0, 0, 0, [[0.13, 0], [0.13, 0.12], [0.12, 0.12], [0.12, 0]], CITY.ink, { seg: 12, a0: -Math.PI / 2, a1: Math.PI / 2, top: false }));
   }
   // weißer Rand ums Gehäuse (Kontrasttafel)
-  G.rect(0, 1.98, 0.247, 0.54, 1.19, PAL.frame);
+  G.rect(0, 1.98, 0.247, 0.54, 1.19, PAL.frame, { beide: true }); // (der Rand steht frei über: auch von hinten sichtbar)
   G.rect(0, 2.04, 0.249, 0.38, 1.07, mix(PAL.darkMetal, 0x000000, 0.2));
   return { w: 0.6, d: 0.5, h: 3.1 };
 }
@@ -501,14 +503,17 @@ prop('countdownAmpel', 'signal', (b) => {
   post(b, 0, 0, A.h, 0.06, PAL.darkMetal);
   const dark = mix(PAL.darkMetal, 0x000000, 0.2);
   const [bw, bh, bd] = A.box;
-  F.rbox(0, A.y, 0.12, bw, bh, bd, 0.06, dark, { seg: 3, ks: [0.9, 1], prof: [[0, 0], [0, bh]] });
+  F.rbox(0, A.y, 0.12, bw, bh, bd, 0.06, dark, { seg: 3, ks: [0.9, 1], prof: [[0, 0], [0, bh]], bottom: true });
   // rotes Männchen leuchtet, das grüne ist dunkel
   L.disc(0, A.y + bh * 0.72, 0.225, 0.1, LIT.red, { seg: near ? 16 : 8, flat: true });
   G.disc(0, A.y + bh * 0.28, 0.224, 0.1, DARK.green, { seg: near ? 16 : 8 });
   // Countdown-Kasten rechts daneben (die Ziffern als Zusatz)
-  F.rbox(bw / 2 + A.cd[0] / 2 - 0.015, A.y + bh * 0.62, 0.12, A.cd[0], A.cd[1], 0.1, 0.03, dark, { seg: 2 });
+  F.rbox(bw / 2 + A.cd[0] / 2 - 0.015, A.y + bh * 0.62, 0.12, A.cd[0], A.cd[1], 0.1, 0.03, dark, { seg: 2, bottom: true });
   // Rücken der Schilder am Mast
-  F.box(0, A.qr.y + A.qr.h / 2, 0.075, A.qr.w + 0.02, A.qr.h + 0.02, 0.012, PAL.frame);
+  // (box steht auf y: Fuß 1 cm unter dem Schild, nicht in seiner Mitte – sonst ragte das Schild unten heraus)
+  F.box(0, A.qr.y - 0.01, 0.075, A.qr.w + 0.02, A.qr.h + 0.02, 0.012, PAL.frame);
+  // Rückseite des Tombola-Zettels (Papier; der Zettel vorn ist ein Zusatz und nur von vorn zu sehen)
+  b.xf([0, A.flyer.y + A.flyer.h / 2, 0.0655], [0, Math.PI, -0.08], 1, () => G.rect(0, -A.flyer.h / 2, 0, A.flyer.w, A.flyer.h, 0xfff6a8));
   return { w: 0.75, d: 0.4, h: A.h + 0.1 };
 });
 defs.countdownAmpel.extras = (kit) => {
@@ -634,10 +639,11 @@ prop('tramStop', 'stop', (b) => {
   // vier Pfosten, Rückwand und Seiten aus Glas mit hellen Rahmen
   for (const x of [-w / 2, w / 2]) for (const z of [z0 - 0.15, 0.55]) F.cyl(x, 0, z, 0.06, 0.06, 2.5, POLE, { seg: near ? 8 : 5 });
   b.at(0, 0, z0 - 0.16, 0, () => {
-    G.rect(0, 0.18, 0.01, w - 0.12, 2.18, glass, { g: [1.08, 0.92] });
-    if (near) for (const y of [0.18, 1.1, 2.33]) G.rect(0, y, 0.015, w - 0.1, 0.06, POLE);
+    // (Glas und Rahmen von beiden Seiten: Von hinten, vom Gehweg aus, sah man sonst durch die Wände – Code-Audit 6)
+    G.rect(0, 0.18, 0.01, w - 0.12, 2.18, glass, { g: [1.08, 0.92], beide: true });
+    if (near) for (const y of [0.18, 1.1, 2.33]) G.rect(0, y, 0.015, w - 0.1, 0.06, POLE, { beide: true });
   });
-  for (const s of [-1, 1]) b.at(s * (w / 2), 0, (z0 + 0.4) / 2, s * Math.PI / 2, () => G.rect(0, 0.18, 0.01, 0.75, 2.18, glass, { g: [1.08, 0.92] }));
+  for (const s of [-1, 1]) b.at(s * (w / 2), 0, (z0 + 0.4) / 2, s * Math.PI / 2, () => G.rect(0, 0.18, 0.01, 0.75, 2.18, glass, { g: [1.08, 0.92], beide: true }));
   // Werbefeld rechts in der Rückwand (Plakat aus dem Atlas), Bank in der Mitte
   b.at(w / 2 - 0.75, 0, z0 - 0.14, 0, () => G.rect(0, 0.4, 0.03, 1.1, 1.65, 0xffffff, { uv: atlasUV('p:live') }));
   bench(b, -0.5, 0, z0 + 0.32, 0, { w: 1.8 });
@@ -842,14 +848,14 @@ function phoneBooth(b, red) {
   }, 'frkl'));
   if (red) {
     // dunkles Leuchtband mit Hörer, darüber das Gewölbe
-    T.rbox(0, h - 0.2, 0, w + 0.06, 0.34, w + 0.06, 0.06, 0xffffff, { seg: 2 });
+    T.rbox(0, h - 0.2, 0, w + 0.06, 0.34, w + 0.06, 0.06, 0xffffff, { seg: 2, bottom: true });
     b.at(0, 0, w / 2 + 0.031, 0, () => b.sides(w + 0.06, w + 0.06, () => G.sign(0, h - 0.17, 0.002, 0.28, 'y:phoneRed'), 'frkl'));
     T.lathe(0, h + 0.14, 0, [[0.6, 0], [0.56, 0.08], [0.38, 0.2], [0.1, 0.28], [0, 0.29]], 0xffffff, { seg: 4, a0: Math.PI / 4, a1: Math.PI / 4 + TAU, facet: true });
     F.ball(0, h + 0.44, 0, 0.07, CITY.gold, { ws: 8, hs: 4 });
     return { w: w + 0.16, d: w + 0.16, h: h + 0.52 };
   }
   // flaches Dach, darauf ein Leuchtkasten mit dem Hörer-Zeichen
-  T.rbox(0, h - 0.15, 0, w + 0.1, 0.18, w + 0.1, 0.06, 0xffffff, { seg: 2 });
+  T.rbox(0, h - 0.15, 0, w + 0.1, 0.18, w + 0.1, 0.06, 0xffffff, { seg: 2, bottom: true });
   F.rbox(0, h + 0.03, 0, 0.42, 0.36, 0.42, 0.05, PAL.frame, { seg: 2 });
   b.at(0, 0, 0.211, 0, () => b.sides(0.422, 0.422, () => G.sign(0, h + 0.07, 0.002, 0.28, 'y:phone'), 'frkl'));
   return { w: w + 0.16, d: w + 0.16, h: h + 0.4 };
@@ -1047,7 +1053,7 @@ function stall(b, goods) {
   for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) F.cyl((x * w) / 2 - x * 0.08, 0, (z * d) / 2 - z * 0.08, 0.04, 0.04, 2.35, CITY.woodDark, { seg: 6 });
   F.rbox(0, 0.78, 0.2, w - 0.1, 0.08, d * 0.62, 0.04, CITY.wood, { seg: 2 });
   F.rbox(0, 0, 0.2, w - 0.2, 0.78, d * 0.6, 0.04, mix(CITY.wood, 0xffffff, 0.15), { seg: 2, prof: [[0, 0], [0, 0.78]], top: false, ks: [0.8, 1] });
-  // Satteldach aus Stoff, Streifen quer, Volant vorn
+  // Satteldach aus Stoff, Streifen quer, Volant vorn (von beiden Seiten: von hinten sieht man seine Innenseite)
   const n = near ? 7 : 3;
   for (let i = 0; i < n; i++) {
     const x0 = -w / 2 - 0.15 + ((w + 0.3) * i) / n;
@@ -1056,7 +1062,7 @@ function stall(b, goods) {
     const c = i % 2 ? PAL.frame : 0xffffff;
     part.quad([x0, 2.35, d / 2 + 0.2], [x1, 2.35, d / 2 + 0.2], [x1, 2.75, 0], [x0, 2.75, 0], c);
     part.quad([x0, 2.75, 0], [x1, 2.75, 0], [x1, 2.35, -d / 2 - 0.2], [x0, 2.35, -d / 2 - 0.2], c, { k: 0.9 });
-    part.quad([x0, 2.12, d / 2 + 0.2], [x1, 2.12, d / 2 + 0.2], [x1, 2.35, d / 2 + 0.2], [x0, 2.35, d / 2 + 0.2], c, { k: 0.95 });
+    part.quad([x0, 2.12, d / 2 + 0.2], [x1, 2.12, d / 2 + 0.2], [x1, 2.35, d / 2 + 0.2], [x0, 2.35, d / 2 + 0.2], c, { k: 0.95, beide: true });
   }
   // Untersicht und Giebel
   F.quad([-w / 2 - 0.15, 2.35, -d / 2 - 0.2], [w / 2 + 0.15, 2.35, -d / 2 - 0.2], [w / 2 + 0.15, 2.74, 0], [-w / 2 - 0.15, 2.74, 0], 0xf3ead8, { k: 0.8 });
@@ -1064,8 +1070,9 @@ function stall(b, goods) {
   for (const s of [-1, 1]) {
     const x = (s * (w + 0.3)) / 2;
     const tri = [[x, 2.35, d / 2 + 0.2], [x, 2.75, 0], [x, 2.35, -d / 2 - 0.2]];
-    if (s > 0) T.tri(tri[0], tri[2], tri[1], 0xffffff, { k: 0.85 });
-    else T.tri(tri[0], tri[1], tri[2], 0xffffff, { k: 0.85 });
+    // (Giebel von beiden Seiten: Wer unter oder vor dem Stand steht, sieht ihre Innenseite)
+    if (s > 0) T.tri(tri[0], tri[2], tri[1], 0xffffff, { k: 0.85, beide: true });
+    else T.tri(tri[0], tri[1], tri[2], 0xffffff, { k: 0.85, beide: true });
   }
   if (!near) return;
   goods(b);
@@ -1231,7 +1238,7 @@ function carouselParts(b, ring) {
   if (!ring) {
     F.lathe(0, 0, 0, [[R + 0.2, 0], [R + 0.2, 0.3], [R, 0.4], [0, 0.4]], CITY.woodDark, { seg: near ? 32 : 14, ks: [0.75, 0.9, 1, 1] });
     F.cyl(0, 0.4, 0, 0.55, 0.55, 3.4, PAL.frame, { seg: near ? 16 : 8, top: false });
-    // Dach: Zeltkegel in zwölf Bahnen, Volant, Spitze mit Fahne
+    // Dach: Zeltkegel in zwölf Bahnen, Volant (von beiden Seiten: von unten sieht man seine Innenseite), Spitze mit Fahne
     const n = 12;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU;
@@ -1239,7 +1246,7 @@ function carouselParts(b, ring) {
       const part = i % 2 ? F : T;
       const c = i % 2 ? PAL.frame : 0xffffff;
       part.tri([0, 6.2, 0], [Math.sin(a) * (R + 0.4), 4.0, Math.cos(a) * (R + 0.4)], [Math.sin(e) * (R + 0.4), 4.0, Math.cos(e) * (R + 0.4)], c, { g: [0.9, 1.05], gy: [4, 6.2] });
-      part.quad([Math.sin(a) * (R + 0.4), 4.0, Math.cos(a) * (R + 0.4)], [Math.sin(e) * (R + 0.4), 4.0, Math.cos(e) * (R + 0.4)], [Math.sin(e) * (R + 0.4), 3.55, Math.cos(e) * (R + 0.4)], [Math.sin(a) * (R + 0.4), 3.55, Math.cos(a) * (R + 0.4)], c, { k: 0.92 });
+      part.quad([Math.sin(a) * (R + 0.4), 4.0, Math.cos(a) * (R + 0.4)], [Math.sin(e) * (R + 0.4), 4.0, Math.cos(e) * (R + 0.4)], [Math.sin(e) * (R + 0.4), 3.55, Math.cos(e) * (R + 0.4)], [Math.sin(a) * (R + 0.4), 3.55, Math.cos(a) * (R + 0.4)], c, { k: 0.92, beide: true });
     }
     b.xf([0, 3.56, 0], [Math.PI, 0, 0], 1, () => F.disc(0, 0, 0, R + 0.4, 0xf3ead8, { up: true, seg: n, k: 0.8 }));
     F.cyl(0, 6.15, 0, 0.04, 0.03, 0.9, PAL.steel, { seg: 5 });
@@ -1638,7 +1645,8 @@ unique('finishGate', 'deco', { w: 11, d: 1.6, h: 6.4 }, (kit, o = {}) => {
     b.F.rbox(x, 0, 0, 1.5, 0.4, 1.5, 0.5, PAL.stone, { seg: 4 });
     for (let i = 0; i < 6; i++) b.F.ball(x, 0.7 + i * 0.85, 0, 0.62, cols[i % 2], { ws: 12, hs: 8, sy: 0.75 });
   }
-  b.F.rbox(0, 5.0, 0, width + 1.2, 1.4, 1.2, 0.6, cols[1], { seg: 5, prof: [[0.1, 0], [0, 0.25], [0, 1.15], [0.1, 1.4]], ks: [0.85, 1, 1.05, 1.1] });
+  // (mit Boden: Man fährt unter dem Querbalken hindurch und sieht ihn von unten)
+  b.F.rbox(0, 5.0, 0, width + 1.2, 1.4, 1.2, 0.6, cols[1], { seg: 5, prof: [[0.1, 0], [0, 0.25], [0, 1.15], [0.1, 1.4]], ks: [0.85, 1, 1.05, 1.1], bottom: true });
   const g = compose(kit.core, [{ g: b.done({}) }]);
   const t = { name };
   for (const s of [1, -1]) {

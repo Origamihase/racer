@@ -48,6 +48,9 @@ export const CITY = {
 frei(CITY);
 
 const TAU = Math.PI * 2;
+// Dreiecke eines Vierecks: nur die Vorderseite, oder beide Seiten (die Rückseite mit umgekehrtem Umlaufsinn)
+const VORN = [0, 1, 2, 0, 2, 3];
+const BEIDE = [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2];
 const _c = new THREE.Color();
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -1011,7 +1014,7 @@ class Part {
   }
 
   tri(a, b, c, col, o) {
-    return this._tris([...a, ...b, ...c], null, [0, 1, 2], col, o);
+    return this._tris([...a, ...b, ...c], null, o && o.beide ? [0, 1, 2, 0, 2, 1] : [0, 1, 2], col, o);
   }
 
   /**
@@ -1022,9 +1025,9 @@ class Part {
     return this._tris(P, N, idx, col, o, K, UV);
   }
 
-  /** Viereck a → b → c → d (gegen den Uhrzeigersinn von vorne gesehen). */
+  /** Viereck a → b → c → d (gegen den Uhrzeigersinn von vorne gesehen). o.beide: auch von hinten sichtbar. */
   quad(a, b, c, d, col, o) {
-    return this._tris([...a, ...b, ...c, ...d], null, [0, 1, 2, 0, 2, 3], col, o);
+    return this._tris([...a, ...b, ...c, ...d], null, o && o.beide ? BEIDE : VORN, col, o);
   }
 
   /** Ebenes, konvexes Vieleck als Fächer. */
@@ -1036,7 +1039,10 @@ class Part {
     return this._tris(P, null, idx, col, o);
   }
 
-  /** Rechteck in der Ebene z, schaut nach +z: x = Mitte, y = Unterkante. o.uv = Atlas-Feld [u0, v0, u1, v1]. */
+  /**
+   * Rechteck in der Ebene z, schaut nach +z: x = Mitte, y = Unterkante. o.uv = Atlas-Feld [u0, v0, u1, v1].
+   * o.beide: auch von hinten sichtbar (Latten, Bleche, Planen, die frei stehen; zwei Dreiecke mehr).
+   */
   rect(x, y, z, w, h, col, o) {
     const P = [x - w / 2, y, z, x + w / 2, y, z, x + w / 2, y + h, z, x - w / 2, y + h, z];
     let UV = null;
@@ -1044,7 +1050,7 @@ class Part {
       const [u0, v0, u1, v1] = o.uv;
       UV = [u0, v0, u1, v0, u1, v1, u0, v1];
     }
-    return this._tris(P, null, [0, 1, 2, 0, 2, 3], col, o, null, UV);
+    return this._tris(P, null, o && o.beide ? BEIDE : VORN, col, o, null, UV);
   }
 
   /** Scheibe um (x, y, z), schaut nach +z (o.up: nach oben). */
@@ -1096,14 +1102,17 @@ class Part {
 
   /**
    * Rotationskörper um die Senkrechte durch (x, z): prof = [[Radius, Höhe], …] von unten nach oben.
-   * o.seg Teilung, o.sx / o.sz elliptisch, o.a0 / o.a1 Teilbogen (0 = vorne, wächst nach rechts), o.ks Helligkeit
+   * o.seg Teilung, o.sx / o.sz elliptisch, o.a0 / o.a1 Teilbogen (0 = vorne, wächst nach rechts; nur a0: voller
+   * Umlauf ab a0), o.ks Helligkeit
    * je Profilpunkt, o.top / o.bottom Deckel (oben standardmäßig zu, unten offen). col darf je Band eine Farbe sein.
    * o.facet: ebene Flächen statt runder Schattierung (Achtecke).
    */
   lathe(x, y, z, prof, col, o = {}) {
     const seg = o.seg ?? 10;
     const a0 = o.a0 ?? 0;
-    const a1 = o.a1 ?? TAU;
+    // ohne a1 ein voller Umlauf ab a0 (gedrehte Achtecke, Pyramiden): früher endete er bei 2π, dann fehlte ein Keil
+    // der Breite a0 und die Seiten wurden ungleich – an Mühlen und Türmen sah man durch den Spalt (Code-Audit 6)
+    const a1 = o.a1 ?? a0 + TAU;
     const sx = o.sx ?? 1;
     const sz = o.sz ?? 1;
     const sn = [];
@@ -1329,7 +1338,7 @@ class Part {
     const seg = o.seg ?? 20;
     const tube = o.tube ?? 6;
     const a0 = o.a0 ?? 0;
-    const a1 = o.a1 ?? TAU;
+    const a1 = o.a1 ?? a0 + TAU; // (wie lathe: ohne a1 ein voller Umlauf ab a0)
     const P = [];
     const N = [];
     const idx = [];
@@ -1372,7 +1381,7 @@ class Part {
     const sx = o.sx ?? 1;
     const sz = o.sz ?? 1;
     const a0 = o.a0 ?? 0;
-    const a1 = o.a1 ?? TAU;
+    const a1 = o.a1 ?? a0 + TAU; // (wie lathe: ohne a1 ein voller Umlauf ab a0)
     const P = [];
     const UV = [];
     const K = [];

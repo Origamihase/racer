@@ -290,7 +290,7 @@ export function registerTuermeLondonAmsterdam(T) {
       const step = (wx1 - wx0) / n;
       for (let i = 0; i <= n; i++) {
         const x = -(wx1 - wx0) / 2 + i * step;
-        F.box(x, 0, 0.25, 0.9, wh + 0.4, 0.5, C.stoneLight, { skip: 'k' });
+        F.box(x, 0, 0.25, 0.9, wh + 0.4, 0.5, C.stoneLight, { skip: i === 0 || i === n ? '' : 'k' }); // (die Eckpfeiler stehen halb über die Ecke)
         if (near) pinnacle(b, x, 0.25, wh + 0.4, wh + 1.6, 0.8, 1.6, C.stoneLight);
       }
       for (let i = 0; i < n; i++) {

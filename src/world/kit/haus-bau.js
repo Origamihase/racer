@@ -199,20 +199,21 @@ export function timber(b, w, y0, y1, cols, o = {}) {
   const z = 0.012;
   const x0 = -w / 2 + R * 0.4;
   const x1 = w / 2 - R * 0.4;
-  const bar = (ax, ay, bx, by) => {
+  // rand: Balken, die bis in die runde Hausecke reichen und dort frei stehen, von beiden Seiten (Code-Audit 6)
+  const bar = (ax, ay, bx, by, rand = false) => {
     const dx = bx - ax;
     const dy = by - ay;
     const l = Math.hypot(dx, dy);
     const nx = (-dy / l) * (t / 2);
     const ny = (dx / l) * (t / 2);
-    G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c);
+    G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c, rand && b.lod === 0 ? { beide: true } : undefined);
   };
-  bar(x0, y0 + t / 2, x1, y0 + t / 2);
-  bar(x0, y1 - t / 2, x1, y1 - t / 2);
+  bar(x0, y0 + t / 2, x1, y0 + t / 2, true);
+  bar(x0, y1 - t / 2, x1, y1 - t / 2, true);
   const n = cols * 2;
   for (let i = 0; i <= n; i++) {
     const x = x0 + t / 2 + ((x1 - x0 - t) * i) / n;
-    if (i % 2 === 0 || b.lod === 0) bar(x, y0, x, y1);
+    if (i % 2 === 0 || b.lod === 0) bar(x, y0, x, y1, i === 0 || i === n);
   }
   if (b.lod === 0) {
     const mid = y0 + (y1 - y0) * 0.36;
@@ -235,16 +236,17 @@ function timberGable(b, w, y0, rh, o = {}) {
   const t = 0.16;
   const z = 0.012;
   const hw = w / 2 - R * 0.4;
-  const bar = (ax, ay, bx, by) => {
+  // rand: Balken, die bis in die runde Hausecke reichen und dort frei stehen, von beiden Seiten (Code-Audit 6)
+  const bar = (ax, ay, bx, by, rand = false) => {
     const dx = bx - ax;
     const dy = by - ay;
     const l = Math.hypot(dx, dy);
     const nx = (-dy / l) * (t / 2);
     const ny = (dx / l) * (t / 2);
-    G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c);
+    G.quad([ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z], [ax + nx, ay + ny, z], c, rand && b.lod === 0 ? { beide: true } : undefined);
   };
   const sl = rh / (w / 2);
-  bar(-hw, y0 + t / 2, hw, y0 + t / 2);
+  bar(-hw, y0 + t / 2, hw, y0 + t / 2, true);
   // Sparren parallel zur Dachkante, so weit darunter, dass sie ganz unter der Dachplatte liegen
   const dy = 0.36 * Math.hypot(1, sl);
   const xs = hw - (t * 0.5 + dy) / sl;
@@ -464,7 +466,7 @@ export function house(b, p) {
   } else if (p.lowerCol !== undefined && floors > 1) {
     // Erdgeschoss fest gefärbt (Putz, dunkles Holz), darüber die Tönung (Holz, Putz)
     F.rbox(0, base, -d / 2, w, gh, d, R, p.lowerCol, { prof: [[0, 0], [0, gh]], ks: [0.9, 1], top: false });
-    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.94, 1, 0.88], top: false });
+    T.rbox(0, base + gh, -d / 2, w + 0.04, H + par - base - gh, d + 0.04, R, wand, { prof: [[0, 0], [0, H + par - base - gh - 0.5], [0, H + par - base - gh]], ks: [0.94, 1, 0.88], top: false, bottom: near });
   } else body(base, H + par, d, -d / 2);
 
   // Nahform (Stylized 3D, B8/B9): Sockel 55 cm in dunklerem Stein als Spritzwasserband, Gurtgesims zwischen den Geschossen,
@@ -472,7 +474,9 @@ export function house(b, p) {
   // (Türen und Fenster liegen davor).
   if (near && !p.arcade) {
     const sockel = mix(p.baseCol ?? PAL.stone, CITY.ink ?? 0x2a2a2a, 0.28);
-    b.sides(w, d, (len, side) => G.rect(0, 0, side === 'f' ? jet + 0.006 : 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1] }), p.terrace ? 'f' : 'frl');
+    // (Sockel und Eckbretter reichen bis in die runde Hausecke und stehen dort frei: von der Seite sieht man ihre
+    // Rückseite, darum beidseitig – Code-Audit 6)
+    b.sides(w, d, (len, side) => G.rect(0, 0, side === 'f' ? jet + 0.006 : 0.006, len - 0.02, base + 0.55, sockel, { g: [0.86, 1], beide: true }), p.terrace ? 'f' : 'frl');
     if (floors > 1 && style !== 'timber' && style !== 'panel' && !p.lowerCol) {
       const gesims = mix(frame, wand === 0xffffff ? PAL.stone : wand, 0.35);
       for (let f = 1; f < floors; f++) {
@@ -481,7 +485,7 @@ export function house(b, p) {
       }
     }
     if (w > 9 && !p.terrace && style !== 'timber') {
-      for (const sg of [-1, 1]) b.at(0, 0, jet, 0, () => T.box(sg * (w / 2 - 0.2), base + 0.55, 0.02, 0.4, H - base - 0.6, 0.04, wand, { skip: 'kb', k: 1.04 }));
+      for (const sg of [-1, 1]) b.at(0, 0, jet, 0, () => T.box(sg * (w / 2 - 0.2), base + 0.55, 0.02, 0.4, H - base - 0.6, 0.04, wand, { skip: 'b', k: 1.04 })); // (mit Rückseite: an der runden Ecke steht die Lisene frei)
     }
     // Fallrohr an jedem zweiten Haus (nach seinem Ort), damit Zeilen nicht in gleichen Strichen stehen
     const e = b.m.elements;
@@ -536,7 +540,7 @@ export function house(b, p) {
     RF.box(0, H + rh, zc, w + 2 * so, 0.1, dd - 2 * MANSARD + 0.3, mix(rc, CITY.ink, 0.3));
   } else {
     // Flachdach: dicke, leicht überstehende Platte mit runden Ecken; mit Attika ein Gesims an der Straßenseite
-    F.rbox(0, H + par, zc, w + 0.24, 0.26, dd + 0.24, R + 0.1, p.roofCol ?? PAL.concrete, { prof: [[0, 0], [0, 0.2], [0.06, 0.26]], ks: [0.8, 0.95, 1] });
+    F.rbox(0, H + par, zc, w + 0.24, 0.26, dd + 0.24, R + 0.1, p.roofCol ?? PAL.concrete, { prof: [[0, 0], [0, 0.2], [0.06, 0.26]], ks: [0.8, 0.95, 1], bottom: near });
     if (par > 0) F.box(0, H + par - 0.34, jet + 0.14, w + 0.3, 0.34, 0.28, p.cornice ?? PAL.frame, { g: [0.86, 1.04] });
   }
 
@@ -564,7 +568,7 @@ export function house(b, p) {
   if ((style === 'siding' || p.corners) && p.corners !== false) {
     const cc = p.corners ?? frame;
     b.sides(w, d, (len) => {
-      for (const s of [-1, 1]) G.rect(s * (len / 2 - 0.09 - R * 0.3), base, 0.012, 0.18, H - base, cc);
+      for (const s of [-1, 1]) G.rect(s * (len / 2 - 0.09 - R * 0.3), base, 0.012, 0.18, H - base, cc, near ? { beide: true } : undefined);
     }, p.terrace ? 'f' : 'frl');
   }
   // Plattenbau: Fugen der Großtafeln, waagerecht in Höhe der Geschossdecken, senkrecht zwischen den Achsen
@@ -587,7 +591,7 @@ export function house(b, p) {
         const x = colX(i);
         const lw = Math.min(w / cols - 0.2, 2.4);
         F.box(x, y - 0.06, jet + 0.42, lw, 0.12, 0.84, PAL.concrete, { skip: 'k' });
-        F.box(x, y + 0.06, jet + 0.8, lw, 0.9, 0.08, p.loggia[(i + f) % p.loggia.length], { skip: 'bk' });
+        F.box(x, y + 0.06, jet + 0.8, lw, 0.9, 0.08, p.loggia[(i + f) % p.loggia.length], { skip: near ? 'b' : 'bk' }); // (Brüstung nah mit Rückseite: von der Seite sichtbar)
         if (near) for (const sgn of [-1, 1]) F.box(x + sgn * (lw / 2 - 0.04), y + 0.06, jet + 0.42, 0.08, 0.9, 0.76, PAL.concrete, { skip: 'b' });
       }
     }
@@ -659,11 +663,13 @@ export function house(b, p) {
     F.box(0, base + ah - 0.02, ad / 2, w - 0.1, 0.03, ad - 0.1, 0x6a645c, { skip: 't' });
     for (let i = 0; i <= cols; i++) {
       const x = -w / 2 + aw * i + (i === 0 ? 0.25 : i === cols ? -0.25 : 0);
-      T.box(x, 0, ad - 0.3, 0.5, base + ah, 0.6, wand, { skip: 'k', g: [0.86, 1] });
+      // (Pfeiler und Zwickel stehen frei vor der Fassade: Unter dem Gang und schräg von der Seite sieht man auch ihre
+      // Rückseite; ohne sie sah man durch sie hindurch – Code-Audit 6, Durchsicht-Prüfung)
+      T.box(x, 0, ad - 0.3, 0.5, base + ah, 0.6, wand, { skip: 'b', g: [0.86, 1] });
       if (near && i < cols) {
         // Bogen: zwei Zwickel unter dem Sturz
         const xm = -w / 2 + aw * (i + 0.5);
-        for (const sgn of [-1, 1]) T.box(xm + sgn * (aw / 2 - 0.55), base + ah - 0.45, ad - 0.05, 0.7, 0.45, 0.1, wand, { skip: 'k' });
+        for (const sgn of [-1, 1]) T.box(xm + sgn * (aw / 2 - 0.55), base + ah - 0.45, ad - 0.05, 0.7, 0.45, 0.1, wand, near ? undefined : { skip: 'k' });
       }
     }
     over = Math.max(over, ad + 0.05);
@@ -931,8 +937,9 @@ export function hinterhaus(b, p) {
     const ye = H - oe * sl;
     const yr = H + rh;
     const X = w / 2 + og;
-    Rp.quad([-X, ye, oe], [X, ye, oe], [X, yr, -d / 2], [-X, yr, -d / 2], WHITE, { g: [0.84, 1.05] });
-    Rp.quad([X, ye, -d - oe], [-X, ye, -d - oe], [-X, yr, -d / 2], [X, yr, -d / 2], WHITE, { g: [0.84, 1.05] });
+    // (Dachflächen beidseitig: Den Überstand am Ortgang sieht man von unten – Code-Audit 6)
+    Rp.quad([-X, ye, oe], [X, ye, oe], [X, yr, -d / 2], [-X, yr, -d / 2], WHITE, { g: [0.84, 1.05], beide: true });
+    Rp.quad([X, ye, -d - oe], [-X, ye, -d - oe], [-X, yr, -d / 2], [X, yr, -d / 2], WHITE, { g: [0.84, 1.05], beide: true });
     F.quad([-X, ye - t, oe], [X, ye - t, oe], [X, ye, oe], [-X, ye, oe], brett);
     F.quad([-X, ye - t, oe], [-X, ye - t, 0], [X, ye - t, 0], [X, ye - t, oe], FENSTER.untersicht);
     T.tri([w / 2, H, 0], [w / 2, H, -d], [w / 2, yr, -d / 2], WHITE);
@@ -945,8 +952,9 @@ export function hinterhaus(b, p) {
     const ye = H - oe * sl;
     const yr = H + rh;
     const X = w / 2 + oe;
-    Rp.quad([-X, ye, -d], [-X, ye, og], [0, yr, og], [0, yr, -d], WHITE, { g: [0.84, 1.05] });
-    Rp.quad([X, ye, og], [X, ye, -d], [0, yr, -d], [0, yr, og], WHITE, { g: [0.84, 1.05] });
+    // (Dachflächen beidseitig: Den Überstand über dem Giebel sieht man von der Straße aus von unten – Code-Audit 6)
+    Rp.quad([-X, ye, -d], [-X, ye, og], [0, yr, og], [0, yr, -d], WHITE, { g: [0.84, 1.05], beide: true });
+    Rp.quad([X, ye, og], [X, ye, -d], [0, yr, -d], [0, yr, og], WHITE, { g: [0.84, 1.05], beide: true });
     T.tri([-w / 2, H, 0], [w / 2, H, 0], [0, yr, 0], WHITE);
     F.quad([-X, ye - t, og], [0, yr - t, og], [0, yr, og], [-X, ye, og], brett);
     F.quad([0, yr - t, og], [X, ye - t, og], [X, ye, og], [0, yr, og], brett);

@@ -1,0 +1,138 @@
+// Durchsicht: Kein Bauteil der Orte, Rastanlagen, Brunnen, Menschen und Wahrzeichen lässt aus Augenhöhe den Himmel
+// durch sich hindurchsehen (Code-Audit 6, 13.12.2026). Das Spiel zeichnet nur Vorderseiten; eine Fläche ohne
+// Gegenstück verschwindet, sobald man von hinten oder von unten auf sie schaut. So sah man in Wüstenrot durch das Dach
+// des Ziehbrunnens (PR 210), und dieselbe Lücke hatten Flachdächer, Laubengänge, Karussells, die Haltestelle, die
+// Marktstände, der Zielbogen, die Erker, Mühlen (gedrehte Achtecke ohne a1 ließen einen Keil offen) und anderes.
+//
+// Gemessen ohne Grafikkarte (tools/lib/durchsicht.mjs): Jedes Bauteil über Augenhöhe (ab 2,2 m) aus acht Blicken
+// rundum auf 1,6 m, einmal wie im Spiel und einmal mit beiden Seiten; ein Bildpunkt, der nur mit beiden Seiten
+// Geometrie zeigt, ist ein Loch. Wahrzeichen hinter der Häuserzeile oder als Rückwand des Platzes zählen nur von vorn
+// und von der Seite, Häuser der zweiten und dritten Reihe nur von der Straße aus (dort stehen andere Häuser daneben).
+// Grenze: 0,4 % der Fläche und mindestens 8 Bildpunkte (darunter sind es Kanten einzelner Bildpunkte).
+//
+// Dazu die Gegenproben, ohne die der Prüfstand nichts beweist (eine Platte ohne Boden, ein einseitiges Blech, ein
+// Achteck mit a0), und der Formatwächter der Brunnen-Zustände (Befund 2): Ihre Leser nehmen je drei Ecken als
+// Dreieck und lehnen eine Geometrie mit Index laut ab, statt still Unsinn zu lesen.
+import * as THREE from 'three';
+
+const ctx = new Proxy({}, {
+  get(t, k) {
+    if (k === 'measureText') return (s) => ({ width: String(s).length * 10 });
+    if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {} });
+    if (k === 'getImageData') return (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+    if (k in t) return t[k];
+    return () => {};
+  },
+  set(t, k, v) {
+    t[k] = v;
+    return true;
+  },
+});
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
+
+const { W } = await import('../src/curve.js');
+const { createCityKit } = await import('../src/world/kit/city.js');
+const { Bau, compose } = await import('../src/world/kit/citycore.js');
+const { trisOf } = await import('../src/world/kit/brunnen-zustand.js');
+const { dreieckeVon, durchsicht } = await import('./lib/durchsicht.mjs');
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 40) console.error('FEHLER: ' + msg);
+  }
+};
+const pct = (x) => (x * 100).toFixed(2) + ' %';
+
+const GRENZE = 0.004;
+const MIN_LOCH = 8;
+const AUGE = 2.2;
+const loch = (d) => d.anteil > GRENZE && d.loch >= MIN_LOCH;
+
+const city = createCityKit(W);
+const water = city.fountains.core.water;
+
+// --- 1. Gegenproben: Was der Prüfstand finden soll, findet er --------------------------------------------------
+function probe(fn) {
+  const b = new Bau();
+  fn(b);
+  const g = compose(city.town.core, [{ g: b.done({ w: 8, d: 8, h: 6 }) }]);
+  return durchsicht(dreieckeVon(g));
+}
+const haus = (b, unten) => {
+  b.T.rbox(0, 0, -4, 8, 5, 8, 0.14, 0xffffff, { top: false });
+  b.F.rbox(0, 5, -4, 8.3, 0.3, 8.3, 0.2, 0x888888, unten ? { bottom: true } : {});
+};
+const offen = probe((b) => haus(b, false));
+const zu = probe((b) => haus(b, true));
+ok(loch(offen), `Gegenprobe: Flachdach ohne Boden über die Wand hinaus muss als Loch gelten (${pct(offen.anteil)}, ${offen.loch} Punkte)`);
+ok(!loch(zu), `Gegenprobe: Flachdach mit Boden ist dicht (${pct(zu.anteil)})`);
+const blech = (beide) => probe((b) => {
+  b.F.box(0, 0, 0, 0.1, 3, 0.1, 0x555555);
+  b.G.rect(0, 2, 0.06, 3, 2, 0xdddddd, beide ? { beide: true } : undefined);
+});
+ok(loch(blech(false)), `Gegenprobe: einseitige Tafel auf einem Mast ist von hinten ein Loch (${pct(blech(false).anteil)})`);
+ok(!loch(blech(true)), `Gegenprobe: Tafel mit beide: true ist dicht (${pct(blech(true).anteil)})`);
+// Achteck mit a0 und ohne a1: ein voller Umlauf ab a0 (bis PR „Dicht und ehrlich“ endete er bei 2π, ein Keil fehlte)
+const acht = probe((b) => b.F.lathe(0, 0, -3, [[3, 0], [3, 6]], 0x999999, { seg: 8, a0: Math.PI / 8 }));
+ok(!loch(acht), `lathe mit a0 und ohne a1 läuft ganz herum (Loch ${pct(acht.anteil)})`);
+const keil = probe((b) => b.F.lathe(0, 0, -3, [[3, 0], [3, 6]], 0x999999, { seg: 8, a0: Math.PI / 8, a1: 2 * Math.PI }));
+ok(loch(keil), `Gegenprobe: lathe von π/8 bis 2π lässt einen Keil offen (${pct(keil.anteil)})`);
+
+// --- 2. Formatwächter der Brunnen-Zustände -----------------------------------------------------------------------
+{
+  const wasser = new THREE.BufferGeometry();
+  const P = new Float32Array([0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1]);
+  wasser.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  wasser.setAttribute('aKind', new THREE.BufferAttribute(new Float32Array(4), 1));
+  wasser.setIndex([0, 1, 2, 2, 1, 3]);
+  let fehler = null;
+  try {
+    trisOf(wasser, 0);
+  } catch (e) {
+    fehler = e;
+  }
+  ok(fehler && /Index/.test(fehler.message), 'trisOf lehnt eine Geometrie mit Index ab (sie läse geteilte Ecken als Dreiecke)');
+  const flach = wasser.toNonIndexed();
+  ok(trisOf(flach, 0).length === 6, `trisOf liest ohne Index zwei Dreiecke (${trisOf(flach, 0).length / 3})`);
+}
+
+// --- 3. Alle Bauteile --------------------------------------------------------------------------------------------
+const KITS = ['town', 'street', 'rest', 'fountains', 'people', 'landmarks'];
+let gemessen = 0;
+let niedrig = 0;
+const schlimm = [];
+const t0 = Date.now();
+for (const kk of KITS) {
+  const K = city[kk];
+  for (const name of K.list()) {
+    const info = K.info(name);
+    if (!(info.h >= AUGE)) {
+      niedrig++;
+      continue;
+    }
+    const obj = K.build(name);
+    const tris = dreieckeVon(obj, (o) => o.material === water);
+    // Wahrzeichen: die drehenden Teile (name:spinN) stehen wie ihr Wahrzeichen
+    const slot = kk === 'landmarks' ? K.info(name.split(':')[0]).slot ?? K.build(name.split(':')[0]).userData.info.slot : null;
+    const vorn = slot === 'skyline' || slot === 'square';
+    const strasse = !!(obj.userData.info && obj.userData.info.hinter) || !!info.hinter;
+    const d = durchsicht(tris, { vorn, strasse });
+    obj.userData.unref?.();
+    gemessen++;
+    schlimm.push([d.anteil, `${kk}/${name}`]);
+    ok(!loch(d), `${kk}/${name}: man sieht durch ihn hindurch – ${pct(d.anteil)} der Fläche, ${d.loch} Bildpunkte, am meisten aus Blick ${d.schlimmster} (0 = vorn, 2 = rechts, 4 = hinten; Bild: node tools/durchsicht-bild.mjs ${name} ${d.schlimmster})`);
+  }
+}
+schlimm.sort((a, b) => b[0] - a[0]);
+console.log(`durchsicht: ${gemessen} Bauteile über Augenhöhe gemessen (${niedrig} niedrigere übersprungen) in ${((Date.now() - t0) / 1000).toFixed(1)} s; am durchlässigsten: ${schlimm.slice(0, 4).map(([a, n]) => `${n} ${pct(a)}`).join(', ')}`);
+ok(gemessen > 800, `es wurden zu wenige Bauteile gemessen (${gemessen}) – hat sich eine Liste geändert?`);
+
+if (fails) {
+  console.error(`durchsicht-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
+  process.exit(1);
+}
+console.log(`durchsicht-test: alle ${checks} Prüfungen bestanden`);

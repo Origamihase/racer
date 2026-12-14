@@ -434,8 +434,10 @@ function carousel(b) {
   for (let i = 0; i < n; i++) {
     const a0 = (i / n) * TAU;
     const a1 = ((i + 1) / n) * TAU;
-    F.lathe(0, 5.6, 0, [[R + 0.6, 0], [R * 0.5, 2.0], [0.4, 3.4]], i % 2 ? 0xffffff : FAIR.red, { seg: 3, a0, a1, top: false });
+    // Zeltdach mit Untersicht, Volant außen und innen: Man schaut von der Straße zu ihm hinauf (Code-Audit 6)
+    F.lathe(0, 5.6, 0, [[R + 0.6, 0], [R * 0.5, 2.0], [0.4, 3.4]], i % 2 ? 0xffffff : FAIR.red, { seg: 3, a0, a1, top: false, bottom: true });
     F.lathe(0, 5.0, 0, [[R + 0.6, 0], [R + 0.6, 0.6]], i % 2 ? FAIR.red : 0xffffff, { seg: 3, a0, a1, top: false });
+    F.lathe(0, 5.0, 0, [[R + 0.58, 0.6], [R + 0.58, 0]], i % 2 ? FAIR.red : 0xffffff, { seg: 3, a0, a1, top: false, k: 0.8 });
   }
   F.ball(0, 9.0, 0, 0.5, FAIR.yellow, { ws: 6, hs: 4 });
   const m = near ? 10 : 6;
