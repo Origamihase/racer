@@ -18,6 +18,7 @@ findet. Am besten eine, die die ganze Art trifft und nicht nur die eine Stelle. 
 | `npm run klick` | das gebaute Spiel wie ein Mensch bedienen: jeder Knopf in Titel, Pause und Abspann, jeder Regler, Shop, Karte antippen, Startort wählen, jede Taste, Touch im Handyformat | rund 4½ Minuten | Job „Klick-Probe“ |
 | `npm run safari` | das gebaute Spiel in WebKit, der Technik von Safari, am Rechner und als iPhone: Losfahren, Fahren, Pause und Weiter, jeder Touch-Knopf | rund 2 Minuten | Job „Safari-Probe“ (kein Pflicht-Check) |
 | `npm run szenen` | die Szenen im gebauten Spiel: BrunnenTV am Ziel mit Regenbogen, jede Brunnenart in jedem Zustand aus Augenhöhe, Ladestopp, Kaugummiautomat, eine Folge im Winter mit Frost | lokal rund 3 Minuten | Job „Szenen-Probe“ (seit 14.12.2026) |
+| `npm run flimmer` | Flimmern im gebauten Spiel: an sechs Stellen der Rundfahrt (Autobahn, Brücke, Ausfahrt, Ort, Brunnenplatz, Landstraße) Bild für Bild in Schritttempo; ein Bildpunkt flimmert, wenn er deutlich hin und gleich wieder zurück springt | lokal rund 2 Minuten | Job „Szenen-Probe“ (seit 14.12.2026) |
 | `npm run welt` | die feste Rundfahrt in Chromium, an jedem Halt Prüfungen am Bild der Welt | rund 10 Minuten, im Pull Request mit dem Bilderbogen 15 bis 20 | Job „Welt-Probe“ |
 | Bilderbogen | dieselbe Rundfahrt mit dem Stand von `main`, Halt für Halt verglichen | läuft neben der Welt-Probe | Job „Welt-Probe“, nur in Pull Requests |
 | `npm run welt -- --facecam` | dieselbe Rundfahrt noch einmal, nur gezählt: Dreiecke und Zeichenaufrufe des Cockpit-Bilds mit Facecam und Seitenfenster, als Meldung ohne Grenze | lokal rund 2 Minuten | Job „Browser-Probe“ (seit 10.12.2026) |
@@ -66,6 +67,7 @@ Hinweis („Reihenfolge der Prüfstände“).
 | Schattenkanten krisseln beim Fahren | Testfahrt Wüstenrot 13.12.: Das Raster der Schattenkarte rastete nur auf das Rücken der Welt mit s ein. An Steigungen wanderte es je Bild um Bruchteile eines Texels gegen die Welt (bis 0,21 Texel, gemessen an festen Punkten der echten Strecke), in Kurven drehte es sich mit dem Kurs | `schattenraster-test`: feste Punkte einer Fahrt über Gerade, Steigung, Kurve und gemischte Strecke springen Bild für Bild um ganze Texel, nur beim Neuausrichten des Kastens nach SH_DREH (4°) nicht; der Kasten bleibt in Fahrtrichtung und deckt den Boden um die Kamera; Gegenprobe mit dem alten Einrasten. |
 | Gesagt wird, was man nicht sieht | Testfahrt Wüstenrot 13.12.: „Der heutige Brunnen ist aus Eis“ bei 17 °C und an einem Ziehbrunnen, dessen Wasser im Schacht steht; von unten sah man durch sein Dach (Platten ohne Unterseite); seit B9 lasen die Zustände das Wasser als Dreiecke, das aber Ecken teilte (Keile statt Eis) | `brunnensicht-test`: jede Brunnenart von unten (keine Dachfläche zeigt ihre Rückseite), Eis und leerer Boden aus Augenhöhe im Bild, Rinnsal mit Düse, sonst steht der Zustand in `UNSICHTBAR` (`src/game/zustand.js`); kein Becken am Ziehbrunnen, kein Strahl ohne Strahl, kein nasser Gruß am trockenen Brunnen. `schoennbrun-test`: Eis nur bei Frost (Außentemperatur des Streams). |
 | Eine Szene oder ein Brunnen aus der Nähe sieht falsch aus, und keine Probe zeichnet sie | Testfahrt in Wüstenrot (13.12.2026): Der Ziehbrunnen war „aus Eis“, zu sehen war keins; nach Paket B9 waren alle Zustände der Brunnen Zacken und Keile im Becken, und kein Prüfstand zeichnete je einen (Code-Audit 6, Befund 1: die Bild-Probes sahen Brunnen nur im Vorbeifahren aus 28 m, ihr Datum war fest der 29.11., nie Winter, und BrunnenTV, Ladestopp und Kaugummiautomat hatten nie eine Probe). Beim Bau der Szenen-Probe gefunden: Mit gedrücktem Gas begann am Kaugummiautomaten nie eine Runde – der Begrenzer ließ den Wagen in dem Bild los, in dem er stand, im nächsten rollte er schon zu schnell an (`src/world/xxl/plan.js`, seitdem `KG_HALT`). Und: Der Debug-Weg für einen erzwungenen Zustand (`__MA.xxl.zustandCfg = { force }`, so stand er in `zustand.js`) änderte keinen Brunnen; seitdem `__MA.xxl.zustand({ force })` | Szenen-Probe (`tools/szenen-probe.mjs`, `npm run szenen`): fährt im echten Spiel bis zum Brunnen von Hanau und prüft die Folge (Megafon am Fenster, Brunnen und erzwungener Regenbogen im Bild, danach weiter); stellt jede Brunnenart des Baukastens auf den Platz und zeichnet sie von vorn aus 1,75 m in jedem Zustand, den sie zeigen kann: jeder Zustand ändert das Bild, der Bauzaun deutlich, gefroren liegt helles, bläuliches Eis im Bild und mehr als in jedem anderen Zustand (Gegenprobe im Lauf: ohne die Teile des Eises fällt das Bild durch); fährt einen Ladestopp und eine Runde am Kaugummiautomaten bis zum Ende; öffnet das Spiel an einem Dezembertag mit Frost (`oeffne({ datum })`) und sieht in der Folge am gefrorenen Brunnen mit den Kameras von BrunnenTV Eis. Gegenprobe: mit dem alten Begrenzer fällt der Kaugummiautomat durch. Die Bilder liegen im Artefakt „szenen-probe“. Ob es schön aussieht, beurteilt sie nicht. |
+| Etwas flimmert, das ruhig stehen soll (zwei Flächen in einer Ebene, Schattenakne, eine Form, die an einer Schwelle hin und her springt) | Code-Audit 6, Befund 7 (13.12.2026): Geprüft war Flimmern nur an einer Ursache, dem Raster der Sonnenschatten (Testfahrt Wüstenrot, PR 210) | Flimmer-Probe (`tools/flimmer-probe.mjs`, `npm run flimmer`): Die Kamera gleitet 3 m vor dem Wagen in 1,6 m Höhe mit ihm (ohne das Wackeln der Federung), 5 cm je Bild, der Verkehr ist weg; je drei Bilder hintereinander zählt sie die Bildpunkte, die um mehr als 20 Helligkeitsstufen hin und gleich wieder fast auf den alten Wert springen. Grenze 0,05 % des Bilds im Mittel (gemessen 14.12.2026: höchstens 0,025 %, an den meisten Stellen unter 0,005 %; was bleibt, sind dünne ferne Kanten ohne Kantenglättung). Gegenprobe im Lauf: zwei Wände 0,1 mm hintereinander (Z-Fighting) flimmern 0,32 %. Das Raster der Sonnenschatten bleibt Sache von `schattenraster-test`: Am Stand vor PR 210 misst die Flimmer-Probe an ihren Stellen (eben, kaum Kurve) dasselbe wie heute. |
 | Man sieht durch ein Bauteil hindurch | Audit 6 (13.12.): Nach dem Ziehbrunnen in Wüstenrot hatten 168 weitere Bauteile dieselbe Lücke: Flachdächer und Laubengänge an 88 Häusern ohne Unterseite, Glas der Haltestelle, Volant von Karussell und Marktständen, der Querbalken des Zielbogens, Erker, Turmhauben, die Terrasse in Helsinki, Lattenzäune; `lathe` mit `a0` und ohne `a1` endete bei 2π und ließ an Mühlen einen Keil offen; die Innenstadt von Frankfurt lag mit der Rückseite nach oben. Kein Prüfstand schaute je von unten oder von hinten | `durchsicht-test`: jedes Bauteil über Augenhöhe (968) aus acht Blicken rundum auf 1,6 m, einmal mit Vorderseiten wie im Spiel und einmal mit beiden; Loch = Geometrie nur mit Rückseiten, Grenze 0,4 % (mindestens 8 Bildpunkte). Wahrzeichen hinter der Häuserzeile zählen nur von vorn und der Seite, Häuser der zweiten Reihe nur von der Straße. Mit Gegenproben (Platte ohne Boden, einseitige Tafel, Keil) und dem Formatwächter der Brunnen-Zustände (`trisOf` lehnt Geometrie mit Index ab). Bild eines Lochs: `node tools/durchsicht-bild.mjs <Baustein> <Blick>`. Frei stehende Flächen (Glas, Latten, Volants, Giebel) bekommen `beide: true` (`rect`, `quad`, `tri`), Platten über einer Wand `bottom: true`. |
 | Die Seite wirft einen Fehler | Audit 3: kein Fehlerkasten | Browser-Probe und Welt-Probe sammeln jeden Fehler der Seite; die Welt-Probe über alle Straßenarten statt nur am Start. |
 
@@ -98,6 +100,29 @@ solcher Knopf kommt in `ZUSTAND` und in den Ablauf.
 - Vor dem Einbau am alten Stand beweisen: den Stand vor der Korrektur bauen (`git worktree add ../alt <commit>`,
   dort `node build.mjs`) und `npm run welt -- --docs ../alt/docs` laufen lassen. Die neue Prüfung muss dort rot sein.
 
+## Arbeitsregel: prüfen, was stimmen muss
+
+Code-Audit 6 (13.12.2026) fand, dass viele Prüfstände festschreiben, was der Code gerade tut, statt zu prüfen, was
+stimmen muss: Die Wasserflächen der Brunnen waren nach Paket B9 Unsinn, und kein Prüfstand merkte es, weil keiner die
+Zustände aufrief, und die, die es taten, hätten den Unsinn mitgezählt. Seitdem gilt für jeden Pull Request:
+
+1. **Eigenschaften statt Zahlen.** Für alles, was man sieht oder hört, prüft der Prüfstand, was stimmen muss (das Eis
+   ist im Bild hell und bläulich, durch ein Dach sieht man nicht hindurch, ein Haus hat höchstens so viele Dreiecke),
+   und nicht, welche Zahl heute herauskommt (genau 2567 Würfe, genau diese Pixelsumme). Eine feste Zahl nur dort, wo
+   sie selbst die Regel ist (Preise, Grenzen der Last), und dann mit Herkunft im Kommentar.
+2. **Jeder neue Prüfstand war einmal rot.** Er schlägt am alten Fehler an: am Stand vor der Korrektur
+   (`git worktree add ../alt <commit>`) oder mit einer Gegenprobe im Prüfstand selbst, die den Fehler nachbaut. Die
+   Beschreibung des Pull Requests sagt, wo und wie er rot war. Ein Prüfstand, der nie rot war, prüft vielleicht nichts.
+3. **Ein Umbau, der viele Stellen berührt, wird gesehen, bevor er gemergt wird.** Ändert ein Pull Request ein Format,
+   das andere lesen (Geometrie, Speicherstand, Plan einer Fahrt), oder die Hälfte einer Art von Bauteilen, dann
+   bekommt er einen zweiten, fremden Blick: eine Durchsicht des Diffs, die nicht vom Autor stammt, und Bilder der
+   Stellen, die das Format lesen (Szenen-Probe, Bilderbogen), im Pull Request. Wer welche Stelle liest, steht dann in
+   der Beschreibung.
+4. **Wer liest, prüft das Format.** Liest ein Teil Daten, die ein anderer baut, prüft er beim Lesen, ob sie die Form
+   haben, die er erwartet (`ohneIndex` in `brunnen-zustand.js`), statt still Unsinn zu rechnen.
+
+Die Vorlage für Pull Requests (`.github/pull_request_template.md`) fragt die Punkte 2 und 3 ab.
+
 ## Zufall
 
 Die Prüfstände spielen ganze Streams mit festem Keim (`Math.random = mulberry32(seed)`). Alle Würfel des Spiels ziehen
@@ -113,6 +138,24 @@ passt:
 - **Messen, was das Spiel tut, nicht was nebenbei passiert.** Etwa die Raid-Uhr ohne Funklöcher (geld), nicht die
   Uhrzeit des Streams.
 
+**Eigener Zufall je Bereich** (`src/zufall.js`, Code-Audit 6, Befund 5): Was nur schmückt oder für sich läuft, zieht
+nicht mehr aus dem einen `Math.random`. `zufall('optik')` würfelt Regen, Spritzwasser, Klänge, Konfetti, die
+Pappkartons und NOMIs Blinzeln; `zufall('verkehr')` alles, was der Verkehr der Autobahn entscheidet;
+`zufall('fahrzeugbau')` Farbe, Kennzeichen und Kennungen eines neu gebauten Fahrzeugs (ob ein Wagen neu entsteht oder
+aus dem Vorrat kommt, ändert so den Verkehr nicht). Schon vorher eigen waren der Gegenverkehr (`mulberry32(1121)`), der
+Chat (`chatRnd`) und die Saaten von Gags, Memes, Stammgästen, Wetten, Lava, Kaugummi, Baustelle und Mustern.
+`Game.start` setzt alle Bereiche mit dem Keim des Streams (`zufallKeim`). Im einen `Math.random` bleiben die
+Wirtschaft (Gebote), die Ereignisse des Streams und der Bau der Welt. Wer etwas Neues würfeln lässt, das am Verlauf
+eines Streams nichts ändern soll, nimmt einen Bereich (`zufall('name').random()`, oder `mitZufall(q, f)` um fremden
+Code, der `Math.random` ruft) und nicht `ohneWurf`. `tools/zufall-test.mjs` prüft, dass Bild, Klang und Verkehr nichts
+aus `Math.random` ziehen.
+
+Ist die Rüttel-Probe nachts rot, steht das im Issue „Rüttel-Probe rot“ (sie öffnet es oder schreibt hinein; wird sie
+wieder grün, schließt sie es). Bis 14.12.2026 meldete sie nur in der Zusammenfassung des Laufs, und sie war in vier
+von fünf Nächten rot, ohne dass es jemand sah (Code-Audit 6, Befund 4). Ein Prüfstand, der nach der Uhr der Maschine
+in Raten arbeitet, zählt seine Grenze nicht in Bildern oder Aufrufen, sondern in dem, was jede Rate sicher schafft
+(`citykit`: ein Ort ist nach höchstens so vielen Raten geplant, wie der Baukasten Bausteine hat).
+
 Fällt ein Prüfstand in der Rüttel-Probe durch: im Protokoll nachsehen, ob er einen Fehler im Spiel gefunden hat (dann
 den beheben, wie jeden anderen) oder nur Glück brauchte (dann den Prüfstand nach den Punkten oben umbauen). Lokal:
 `npm run ruettel -- 2 geld` (Verschiebung 2, nur `geld`); einen einzelnen Prüfstand mit
@@ -120,8 +163,9 @@ den beheben, wie jeden anderen) oder nur Glück brauchte (dann den Prüfstand na
 bis er grün ist, behebt nichts: Die nächste fremde Änderung macht ihn wieder rot.
 
 Auch three.js würfelt mit: Jedes Material, jede Geometrie und jede Textur zieht beim Bau vier Zahlen für ihre Kennung
-(UUID). Legt der Aufbau der Welt ein Objekt mehr oder weniger an, fährt der Verkehr der Rundfahrt in der Welt-Probe
-anders, und der Bilderbogen zeigt dann andere Autos statt der eigentlichen Änderung (Paket P3 „Stylized 3D“: Fünf
+(UUID). Legte der Aufbau der Welt ein Objekt mehr oder weniger an, fuhr bis 14.12.2026 der Verkehr der Rundfahrt in
+der Welt-Probe anders (seit dem eigenen Zufall je Bereich nicht mehr; Gebote und Ereignisse verschieben sich weiter),
+und der Bilderbogen zeigte dann andere Autos statt der eigentlichen Änderung (Paket P3 „Stylized 3D“: Fünf
 ungenutzte Materialien weniger verschoben den Verkehr der ganzen Rundfahrt, sechs Halte änderten sich nur dadurch, und
 Last und Bestand der Welt-Probe wichen ab). Solches Aufräumen gehört in einen Pull Request, der die Bilder ohnehin
 ändert, oder in seine Beschreibung.

@@ -4,6 +4,8 @@
 # 08.12.2026, Befund 1: 11 von 25 roten Läufen seit 25.11. waren solche Fehlalarme).
 # Kein Pflicht-Check und kein Teil der CI eines Pull Requests: Sie hält nichts auf und veröffentlicht nichts. Die Liste
 # steht in der Zusammenfassung des Laufs; was dann zu tun ist, steht in tools/PRUEFEN.md unter „Zufall“.
+# Ist sie rot, öffnet sie ein Issue „Rüttel-Probe rot“ (oder schreibt in das offene), wird sie wieder grün, schließt sie
+# es: Bis 14.12.2026 war sie in vier von fünf Nächten rot, und niemand sah es (Code-Audit 6, Befund 4).
 name: Rüttel-Probe
 
 on:
@@ -14,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: ruettel
@@ -46,3 +49,28 @@ jobs:
 
       - name: Prüfstände mit verschobenem Zufall
         run: npm run ruettel -- ${{ matrix.k }}
+
+  # ein rotes Ergebnis landet dort, wo man es sieht: im Issue „Rüttel-Probe rot“ (eins für alle Nächte)
+  melden:
+    name: Ergebnis melden
+    needs: ruetteln
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ERGEBNIS: ${{ needs.ruetteln.result }}
+      LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Issue öffnen, ergänzen oder schließen
+        run: |
+          TITEL='Rüttel-Probe rot'
+          NR=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq "map(select(.title == \"$TITEL\" and (.pull_request | not)))[0].number // empty")
+          if [ "$ERGEBNIS" = "failure" ]; then
+            TEXT="Die Rüttel-Probe der Nacht ($(date -u +%d.%m.%Y)) ist rot: $LAUF – welche Prüfstände nur mit Glück grün sind, steht in der Zusammenfassung des Laufs; was zu tun ist, in tools/PRUEFEN.md unter „Zufall“."
+            if [ -n "$NR" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$NR/comments" -f body="$TEXT" > /dev/null
+            else gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$TITEL" -f body="$TEXT" > /dev/null; fi
+          elif [ "$ERGEBNIS" = "success" ] && [ -n "$NR" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NR/comments" -f body="Wieder grün: $LAUF" > /dev/null
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$NR" -f state=closed > /dev/null
+          fi

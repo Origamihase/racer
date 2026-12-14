@@ -4,6 +4,10 @@ import * as THREE from 'three';
 import { CURVE_GLSL, curveUniforms } from '../curve.js';
 import { softDotTexture } from '../textures.js';
 import { smoothstep } from '../util.js';
+import { zufall } from '../zufall.js';
+
+// eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
+const OPTIK = zufall('optik');
 
 // Gischt: je Fahrzeug eine feste Zahl Teilchen pro Sekunde (früher je Bild, dann hing die Dichte an der
 // Bildrate), schwach und kurzlebig. So bleibt sie ein weicher Schleier tief hinter den Rädern, durch den man
@@ -16,9 +20,9 @@ export class Rain {
     const pos = new Float32Array(count * 2 * 3);
     const end = new Float32Array(count * 2);
     for (let i = 0; i < count; i++) {
-      const x = Math.random() * 60 - 30;
-      const y = Math.random() * 24;
-      const z = Math.random() * 70 - 55;
+      const x = OPTIK.random() * 60 - 30;
+      const y = OPTIK.random() * 24;
+      const z = OPTIK.random() * 70 - 55;
       for (let k = 0; k < 2; k++) {
         pos[(i * 2 + k) * 3] = x;
         pos[(i * 2 + k) * 3 + 1] = y;
@@ -142,24 +146,24 @@ export class Rain {
     }
     // erst ab Tempo spritzt es richtig
     const rate = SPRAY_RATE * amount * this.intensity * smoothstep(4, 22, speed);
-    let acc = (src ? src.sprayAcc || 0 : Math.random()) + rate * dt;
+    let acc = (src ? src.sprayAcc || 0 : OPTIK.random()) + rate * dt;
     const n = Math.floor(acc);
     acc -= n;
     if (src) src.sprayAcc = acc;
     const big = amount > 1.5;
     for (let i = 0; i < n && this.sprayData.length < this.maxSpray; i++) {
       // aus den Radspuren links und rechts, nicht über die ganze Breite
-      const side = Math.random() < 0.5 ? -1 : 1;
+      const side = OPTIK.random() < 0.5 ? -1 : 1;
       this.sprayData.push({
-        x: x + side * (width * 0.5 - 0.32) + (Math.random() - 0.5) * 0.35,
-        y: 0.18 + Math.random() * 0.2,
-        z: z + Math.random() * 0.4,
-        vx: side * Math.random() * 0.6,
-        vy: 0.3 + Math.random() * 0.7,
+        x: x + side * (width * 0.5 - 0.32) + (OPTIK.random() - 0.5) * 0.35,
+        y: 0.18 + OPTIK.random() * 0.2,
+        z: z + OPTIK.random() * 0.4,
+        vx: side * OPTIK.random() * 0.6,
+        vy: 0.3 + OPTIK.random() * 0.7,
         vz: speed * 0.9,
         life: 0,
-        max: 0.5 + Math.random() * 0.3,
-        size: (big ? 1.2 : 0.8) + Math.random() * 0.6,
+        max: 0.5 + OPTIK.random() * 0.3,
+        size: (big ? 1.2 : 0.8) + OPTIK.random() * 0.6,
         grow: big ? 2.2 : 1.6,
       });
     }

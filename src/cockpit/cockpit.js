@@ -21,6 +21,10 @@ import { WELT_TONWERT, WELT_TONWERT_SCHRITT } from '../fx/tonwerte.js';
 import { buildProps } from './props.js';
 import { buildRadar } from './radar.js';
 import { grainTexture, weaveTexture, leatherTexture, perfTexture, walnutTexture, labelAtlas, decalAtlas, decalUV } from './cabinTextures.js';
+import { zufall } from '../zufall.js';
+
+// eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
+const OPTIK = zufall('optik');
 
 // Augenposition (Fahrzeug-Koordinaten; vorne = -z). Mini Adam sitzt auf zwei Kissen.
 export const EYE = new THREE.Vector3(-0.37, 1.2, 0.27);
@@ -808,17 +812,17 @@ export class Cockpit {
     const blocked = (x, u) => busy.some(([x0, x1, u0, u1]) => x > x0 && x < x1 && u > u0 && u < u1);
     const max = this.confetti.instanceMatrix.count;
     for (let i = 0, tries = 0; i < n && tries < n * 4; tries++) {
-      const u = Math.random() * W.length * 0.9 + 0.03;
+      const u = OPTIK.random() * W.length * 0.9 + 0.03;
       const half = W.halfBase + (W.halfTop - W.halfBase) * (u / W.length) - 0.05;
-      const x = (Math.random() * 2 - 1) * half;
+      const x = (OPTIK.random() * 2 - 1) * half;
       if (blocked(x, u)) continue;
       i++;
       const p = W.base.clone().addScaledVector(W.U, u);
       p.x = x;
       p.addScaledVector(W.N, -0.006);
-      zq.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.random() * Math.PI);
+      zq.setFromAxisAngle(new THREE.Vector3(0, 0, 1), OPTIK.random() * Math.PI);
       q.copy(qBase).multiply(zq);
-      m.compose(p, q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.7 + Math.random() * 0.8));
+      m.compose(p, q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.7 + OPTIK.random() * 0.8));
       // voll (nach gut sechs Zielen): weiter im Ring über die ältesten, damit jede Kanone und jedes Ziel sichtbar bleibt
       const idx = this.confettiNext;
       this.confettiNext = (idx + 1) % max;

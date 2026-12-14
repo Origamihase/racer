@@ -20,7 +20,8 @@
     "safari": "node tools/safari-probe.mjs",
     "ruettel": "node tools/ruettel.mjs",
     "dauerfahrt": "node tools/dauerfahrt.mjs",
-    "szenen": "node tools/szenen-probe.mjs"
+    "szenen": "node tools/szenen-probe.mjs",
+    "flimmer": "node tools/flimmer-probe.mjs"
   },
   "repository": {
     "type": "git",

@@ -8,6 +8,7 @@ import {
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES,
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock, mulberry32 } from '../util.js';
+import { zufallKeim } from '../zufall.js';
 import { Player } from './player.js';
 import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
@@ -174,6 +175,8 @@ export class Game {
     this.streamT = this.uhr ? this.uhr() : Date.now();
     // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfelt alles je Stream neu)
     this.gags.reset(this.stammSeed ?? this.streamT);
+    // eigener Zufall je Bereich (zufall.js: Verkehr, Bild und Klang) mit dem Keim des Streams
+    zufallKeim(((this.stammSeed ?? this.streamT) ^ 0x7a6f) >>> 0);
     // Herrn Schönnbruns Suche (zustand.js): In welchem Zustand die Brunnen heute sind, würfelt die Welt je Durchfahrt
     // mit dem Keim des Streams; zugefroren sind sie nur bei Frost (im Winter, Außentemperatur 0 °C oder kälter, wie
     // das Cockpit sie zeigt)

@@ -823,12 +823,15 @@ const { Towns } = await import('../src/world/xxl/towns.js');
   const shear = new Map([[7, sh]]);
   let s = S0 - 1700;
   // weit voraus: der Plan steht nach einigen Bildern (Raten von PLAN_MS je Bild, der Baukasten der Welt misst seine
-  // Bausteine erst noch). Wie viele Bilder, hängt an der Maschine: lokal um 20, auf dem CI-Läufer mehr. Die Grenze von
-  // 400 Bildern ist nur ein Riegel gegen eine Endlosschleife; die Zahl steht in der Ausgabe (B9: vorher Grenze 40,
-  // die auf dem CI-Läufer mit der Nahform von B8/B9 nicht mehr reichte)
+  // Bausteine erst noch). Wie viele Bilder, hängt an der Uhr der Maschine: lokal um 20, auf dem CI-Läufer mehr. Fest
+  // ist nur, dass jede Rate mindestens einen neuen Baustein schafft (city.js planTown) – die Grenze ist darum die Zahl
+  // der Bausteine im Baukasten, nicht eine Zahl von Bildern. (Bis 14.12.2026 waren es 400 Bilder; in der Nacht zum
+  // 12.12. reichten sie dem Läufer der Rüttel-Probe nicht, Code-Audit 6, Befund 4. Davor 40, bis B8/B9.)
+  const RIEGEL = ['town', 'street', 'fountains', 'people', 'landmarks', 'rest'].reduce((a, k) => a + towns.kit[k].list().length, 0) + 1;
   let raten = 0;
-  for (; raten < 400 && !towns.of(sec); raten++) towns.update(s, shear, 0, 0);
+  for (; raten < RIEGEL && !towns.of(sec); raten++) towns.update(s, shear, 0, 0);
   xxl.raten = raten;
+  xxl.riegel = RIEGEL;
   const t = towns.of(sec);
   ok(t && root.children.includes(t.group) && !t.group.visible && t.group.pendingFar > 0 && t.group.pending > t.group.pendingFar, 'XXL-Ort: nicht angelegt');
   ok(t && JSON.stringify(t.plan) === JSON.stringify(townPlan(city, sec)), 'XXL-Ort: in Raten anders geplant als am Stück');
@@ -1164,7 +1167,7 @@ console.log(`Bausteine: ${blocks} Fassungen, Geometrie im Rahmen von info (Urspr
 }
 
 console.log('Zielbrunnen-Arten:', Object.entries(goalKinds).map(([k, v]) => `${k} ${v}`).join(', '));
-console.log(`Orte in der XXL-Welt: ${xxl.towns} mit Insel und als Startort, ${xxl.houses} Häuser, ${xxl.fountains} Brunnen, je einer davon das Ziel auf der Insel, ${xxl.posts} Ladesäulen mit Popcorn-Maschine, am Halt im Seitenfenster bei ${xxl.side.map((d) => d.toFixed(1)).join('–')}°; Lebenslauf: ${xxl.parts} Teile in Schritten gebaut, starr im gescherten Rahmen; Plan in Raten: ${xxl.calls} Aufrufe für Hanau, derselbe Plan; Frankfurt in der Welt nach ${xxl.raten} Bildern geplant`);
+console.log(`Orte in der XXL-Welt: ${xxl.towns} mit Insel und als Startort, ${xxl.houses} Häuser, ${xxl.fountains} Brunnen, je einer davon das Ziel auf der Insel, ${xxl.posts} Ladesäulen mit Popcorn-Maschine, am Halt im Seitenfenster bei ${xxl.side.map((d) => d.toFixed(1)).join('–')}°; Lebenslauf: ${xxl.parts} Teile in Schritten gebaut, starr im gescherten Rahmen; Plan in Raten: ${xxl.calls} Aufrufe für Hanau, derselbe Plan; Frankfurt in der Welt nach ${xxl.raten} Bildern geplant (Riegel ${xxl.riegel})`);
 console.log('Hauptbrunnen der Orte (auf der Insel am Ziel):', Object.entries(islands).map(([k, v]) => `${k} ${v}`).join(', '));
 console.log(fails ? `${fails} FEHLER` : 'Alles in Ordnung: jeder Ort hat mindestens einen Brunnen, frei sichtbar und beleuchtet.');
 process.exit(fails ? 1 : 0);

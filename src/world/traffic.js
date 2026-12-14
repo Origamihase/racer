@@ -7,6 +7,15 @@ import { ONCOMING } from './road.js';
 import { curveAt } from '../curve.js';
 import { clamp, lerp, rand, chance, smoothstep } from '../util.js';
 import { BAU_LEN, bauShift, bauLeftLogical } from './baustelle-plan.js';
+import { zufall, mitZufall } from '../zufall.js';
+
+// Eigener Zufall (zufall.js, Bereich „verkehr“): Alles, was der Verkehr würfelt – Spur, Tempo, Fahrzeugart,
+// Spurwechsel, Drängler –, zieht aus seiner eigenen Quelle. Ob ein Auto mehr oder weniger fährt, verschiebt so nicht
+// mehr die Gebote, den Chat oder die Gags. Der Bau eines Fahrzeugs (Farbe, Kennzeichen, die three.js-Kennungen und
+// die Würfe, die vehicles.js je nach Zwischenspeicher zieht) würfelt in „fahrzeugbau“: Ob ein Wagen neu gebaut oder
+// aus dem Vorrat geholt wird, ändert so auch den Verkehr nicht – gleicher Keim, gleicher Verkehr.
+const VERKEHR = zufall('verkehr');
+const BAU = zufall('fahrzeugbau');
 
 const LANE_SPEEDS = [
   [150, 205],
@@ -173,7 +182,7 @@ export class Traffic {
   spawn(s, lane, { kind, speed, behavior = 'normal' } = {}) {
     const k = kind || randomKind(lane >= 2, lane === 3 ? 0.3 : 0.22);
     const truck = k === 'lkw' || k === 'schwer';
-    if (truck && lane < 2) lane = 2 + Math.round(Math.random());
+    if (truck && lane < 2) lane = 2 + Math.round(VERKEHR.random());
     const v = this.acquire(k);
     const car = {
       id: nextId++,
@@ -195,7 +204,7 @@ export class Traffic {
       behavior,
       sirens: behavior === 'polizei',
       careless: chance(0.08 + this.difficulty * 0.18),
-      wobble: Math.random() * 10,
+      wobble: VERKEHR.random() * 10,
     };
     car.v0 = car.speed;
     car.born = this.growing ? this.t : -Infinity;
@@ -207,7 +216,7 @@ export class Traffic {
   }
 
   spawnOncoming(sPlayer, ahead = true) {
-    const lane = Math.floor(Math.random() * 4);
+    const lane = Math.floor(VERKEHR.random() * 4);
     const k = randomKind(lane >= 2, 0.2);
     const v = this.acquire(k);
     v.group.rotation.y = Math.PI;
@@ -220,7 +229,7 @@ export class Traffic {
       v.group.rotation.y = 0;
       return false;
     }
-    const o = { v, s, x: ONCOMING(ROAD.laneCenter(truck ? 2 + Math.round(Math.random()) : lane)), speed, v0: speed, truck, len: v.length, born: this.growing ? this.t : -Infinity };
+    const o = { v, s, x: ONCOMING(ROAD.laneCenter(truck ? 2 + Math.round(VERKEHR.random()) : lane)), speed, v0: speed, truck, len: v.length, born: this.growing ? this.t : -Infinity };
     // gleich an seinen Platz, sonst steht es ein Bild lang mitten auf dem eigenen Auto
     this.placeOncoming(o, sPlayer);
     this.oncoming.push(o);
@@ -794,8 +803,22 @@ function laneOverlap(o, lane) {
 }
 
 function pickLane() {
-  const r = Math.random();
+  const r = VERKEHR.random();
   return r < 0.17 ? 0 : r < 0.4 ? 1 : r < 0.66 ? 2 : 3;
+}
+
+// (eingehängt um jeden Weg, auf dem der Verkehr würfelt, auch über rand/chance aus util.js und beim Bau)
+{
+  const f = Traffic.prototype.acquire;
+  Traffic.prototype.acquire = function (kind) {
+    return mitZufall(BAU, () => f.call(this, kind));
+  };
+}
+for (const name of ['spawn', 'spawnOncoming', 'populate', 'update', 'megafon', 'elefantenrennen', 'kolonne', 'draengler', 'schwertransport', 'police']) {
+  const f = Traffic.prototype[name];
+  Traffic.prototype[name] = function (...args) {
+    return mitZufall(VERKEHR, () => f.apply(this, args));
+  };
 }
 
 export { laneOverlap, KMH };

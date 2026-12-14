@@ -10,6 +10,10 @@ import { fmtOdo, fmtKm } from '../map/navroute.js';
 import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
 import { schoennbrunBadge } from './schoennbrun.js';
+import { zufall } from '../zufall.js';
+
+// eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
+const OPTIK = zufall('optik');
 
 /** Zufriedenheit des Chats sichtbar im Chat-Kopf? Nein: Die Chat-Stimmung gehört nicht ins HUD (Besitzer, 17.11.). */
 
@@ -916,12 +920,12 @@ export class UI {
       for (let i = 0; i < 26; i++) {
         const b = el('span', 'box', pile, '');
         b.style.left = (i % 13) * 7.8 + (i >= 13 ? 3.5 : 0) + '%';
-        b.style.bottom = (i >= 13 ? 11 : 0) + Math.random() * 2 + '%';
-        b.style.transform = `rotate(${(Math.random() - 0.5) * 16}deg)`;
+        b.style.bottom = (i >= 13 ? 11 : 0) + OPTIK.random() * 2 + '%';
+        b.style.transform = `rotate(${(OPTIK.random() - 0.5) * 16}deg)`;
         b.style.animationDelay = (i * 0.05).toFixed(2) + 's';
       }
     } else if (r.id === 'haelfte') {
-      const side = Math.random() < 0.5 ? 'left' : 'right';
+      const side = OPTIK.random() < 0.5 ? 'left' : 'right';
       el('div', 'half half-' + side, layer, 'Bildhälfte abgedeckt');
     } else if (r.id === 'elsa') {
       el('div', 'elsa-fly', layer, '');
