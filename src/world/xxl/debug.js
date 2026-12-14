@@ -34,6 +34,16 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
   const tint = new Map();
   let colors = false;
   const api = {
+    /**
+     * Herrn Schönnbruns Suche (game/zustand.js): die Einstellung der Brunnenzustände des Streams ({ salt, winter, force })
+     * lesen oder ändern; cfg wird hineingemischt (null: jeder Brunnen an). Gilt für Brunnen, die danach gebaut werden.
+     * Prüfbilder: zustand({ force: 'gefroren' }). (Bis zur Szenen-Probe stand in zustand.js „__MA.xxl.zustandCfg =
+     * { force }“ – das setzte nur ein Feld dieser Liste und änderte keinen Brunnen.)
+     */
+    zustand(cfg) {
+      if (cfg !== undefined) world.zustandCfg = cfg ? { ...world.zustandCfg, ...cfg } : null;
+      return world.zustandCfg;
+    },
     /** Navi-Ziel nach Ortsnamen (Anfang genügt, Groß/klein egal); '' oder null löscht es. Gibt den Ort zurück. */
     target(name) {
       if (!name) {

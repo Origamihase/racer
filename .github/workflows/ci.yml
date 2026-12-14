@@ -155,6 +155,41 @@ jobs:
       - name: Dauerfahrt (8 Spielminuten, Hälfte im Regen)
         run: npm run dauerfahrt
 
+  # (Code-Audit 6, Befund 1) die Szenen des Spiels und die Brunnen aus der Nähe, in jedem Zustand und im Winter: Die
+  # Fahrt-Probes sahen keinen Brunnen näher als 28 m, nie Winter, nie BrunnenTV, Ladestopp oder Kaugummiautomat.
+  szenen:
+    name: Szenen-Probe
+    runs-on: ubuntu-latest
+    # lokal rund 3 Minuten; der Rechner der CI zeichnet rund fünfmal langsamer
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten
+        run: npm ci
+
+      - name: Spiel bauen (docs/game.js)
+        run: npm run build
+
+      - name: Chromium
+        uses: ./.github/actions/browser
+
+      - name: Szenen, Brunnenzustände und Winter
+        run: npm run szenen -- --bilder szenen-probe
+
+      - name: Bilder der Szenen
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: szenen-probe
+          path: szenen-probe
+          if-no-files-found: ignore
+
   # (Audit 5, Befund 1) das Spiel wie ein Mensch bedienen: jeder Knopf, jedes Menü, die Karte antippen, jede Taste,
   # Touch im Handyformat. Keine andere Prüfung klickt; so blieb am 07.12.2026 das Antippen der Titelkarte kaputt.
   klick:
@@ -293,7 +328,7 @@ jobs:
 
   pages:
     name: Pages
-    needs: [pruefen, browser, dauerfahrt, klick, welt]
+    needs: [pruefen, browser, dauerfahrt, klick, welt, szenen]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

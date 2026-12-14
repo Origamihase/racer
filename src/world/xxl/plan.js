@@ -224,6 +224,9 @@ export function squareWeight(sq, s) {
   return t >= 1 ? 1 : t * t * (3 - 2 * t);
 }
 
+/** So lange (s) hält der Begrenzer den Wagen am Kaugummiautomaten, bis das Spiel die Runde beginnt (Arrival.update). */
+export const KG_HALT = 1;
+
 /**
  * Ankunft am Navi-Ziel: kennt den Haltepunkt (vor der Ankunft aus dem Ziel, danach bis zum Stillstand) und meldet,
  * wenn der Wagen dort steht ({type: 'rest', place, sec, square}). Das Spiel kann daran die Brunnen-Szene hängen.
@@ -298,10 +301,15 @@ export class Arrival {
       if (e.type === 'park' && !e.sec.charged) this.pending = { s: e.sec.spotS + PARK_STOP_AFTER, sec: e.sec, place: -1, park: e.park, square: null };
       if (e.type === 'post') this.pending = { s: e.sec.postS + PARK_STOP_AFTER, sec: e.sec, place: -1, park: -1, post: e.place, square: null };
     }
+    // (der kurze Halt am Kaugummiautomaten endet von selbst, wenn das Spiel keine Runde beginnt: siehe unten)
+    if (this.held && this.held.kg !== undefined && !(t <= this.held.kg)) this.held = null;
     const p = this.pending;
     if (!p) return this.atPost(trip, speed, t);
-    // Halt am Kaugummiautomaten (kgBrake): steht der Wagen, ist es erledigt – die Runde beginnt das Spiel
+    // Halt am Kaugummiautomaten (kgBrake): Steht der Wagen, hält ihn der Begrenzer noch KG_HALT Sekunden, bis das Spiel
+    // die Runde beginnt (game/kaugummi.js tickWant, world.hold). Vorher endete der Halt im Bild, in dem der Wagen stand –
+    // mit Gas rollte er im nächsten wieder an, schneller als „still“, und die Runde begann nie (Szenen-Probe, 14.12.2026)
     if (p.kg) {
+      if (speed < 0.15 && trip.section === p.sec) this.held = { s: trip.s + 0.3, sec: p.sec, place: -1, park: -1, kg: (t ?? -Infinity) + KG_HALT };
       if (speed < 0.15 || trip.s > p.s + 5 || trip.section !== p.sec) this.pending = null;
       return null;
     }
@@ -391,6 +399,7 @@ export class Arrival {
   /** Den Halt am Kaugummiautomaten wieder streichen. */
   kgRelease() {
     if (this.pending && this.pending.kg) this.pending = null;
+    if (this.held && this.held.kg !== undefined) this.held = null;
   }
 
   /** Der Ladestopp am Platz o beginnt hier: einmal je Durchfahrt, ein anderswo geplanter Stopp ist damit erledigt. */

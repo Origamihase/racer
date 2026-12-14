@@ -21,7 +21,7 @@ const HIER = dirname(fileURLToPath(import.meta.url));
 export const DOCS = join(HIER, '..', '..', 'docs');
 
 /** Vor dem ersten Script der Seite: fester Zufall und eine Uhr, die sich anhalten lässt (window.__UHR.halt()). */
-function vorab(keim) {
+function vorab([keim, datum]) {
   let a = keim >>> 0;
   // gezählt (welt-probe: zufall.json, der Bilderbogen vergleicht die Zahl mit main); was in ohneWurf (src/util.js)
   // entsteht, zieht aus einer eigenen Folge und zählt nicht
@@ -68,7 +68,7 @@ function vorab(keim) {
   window.__UHR = {
     // ab jetzt eine feste Zeit: dieselbe in jedem Lauf (nur vorwärts, damit nichts rückwärts läuft)
     halt() {
-      fest = { p: Math.max(pn(), 600_000), d: Date.UTC(2026, 10, 29, 12) };
+      fest = { p: Math.max(pn(), 600_000), d: datum };
     },
     // die stehende Uhr um ms vorstellen und fällige Zeitgeber ausführen
     vor(ms) {
@@ -92,10 +92,11 @@ function vorab(keim) {
 /**
  * Öffnet das Spiel und fährt los. opt: keim (Zufall), breite, hoehe, docs (Ordner mit index.html und game.js, sonst
  * docs/ dieses Repos), hud (false blendet das HUD aus: Seine Animationen laufen nach der echten Uhr und machten jedes
- * Bild anders), fahrt (false: am Titel stehen bleiben), ton (false: stumm).
+ * Bild anders), fahrt (false: am Titel stehen bleiben), ton (false: stumm), datum (die feste Uhr der Seite in ms, sonst
+ * der 29.11.2026, 12 Uhr UTC: ein Sommer-Stream – die Szenen-Probe stellt den Dezember ein, für Frost und Eis).
  */
 export async function oeffne(opt = {}) {
-  const { keim = 1, breite = 640, hoehe = 360, docs = DOCS, hud = false, fahrt = true } = opt;
+  const { keim = 1, breite = 640, hoehe = 360, docs = DOCS, hud = false, fahrt = true, datum = Date.UTC(2026, 10, 29, 12) } = opt;
   const index = join(resolve(docs), 'index.html');
   if (!existsSync(join(resolve(docs), 'game.js'))) throw new Error(`${join(docs, 'game.js')} fehlt: zuerst „npm run build“`);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] });
@@ -105,7 +106,7 @@ export async function oeffne(opt = {}) {
   page.on('console', (m) => {
     if (m.type() === 'error') fehler.push(`Konsole: ${m.text()}`);
   });
-  await page.addInitScript(vorab, keim);
+  await page.addInitScript(vorab, [keim, datum]);
   // SPIEL_QUERY: weitere Schalter der Seite, etwa für einen Prototyp hinter ?debug
   await page.goto(pathToFileURL(index).href + '?debug' + (process.env.SPIEL_QUERY || ''));
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 250 });
