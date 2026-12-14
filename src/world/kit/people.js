@@ -455,16 +455,17 @@ function guitar(b, P) {
   const body = [hr[0] - 0.02, hr[1] - 0.02, hr[2] + 0.02];
   const dir = norm([hl[0] - body[0], hl[1] - body[1], hl[2] - body[2]]);
   const pts = [];
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * TAU;
+  // (zehn Punkte: Mit Vorder- und Rückseite bleibt die Figur so unter den 500 Dreiecken der Plüschfigur)
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * TAU;
     // zwei Bäuche: unten groß, oben klein, dazwischen die Taille
     const r = (Math.cos(a) > 0 ? 0.17 : 0.13) * s * (1 - 0.18 * Math.sin(a) ** 2);
     pts.push([Math.cos(a) * r + (Math.cos(a) > 0 ? 0.06 : -0.06) * s, Math.sin(a) * r * 0.95]);
   }
   facing(b, body, [0.12, 0.05, 1], () => {
     b.xf([0, 0, 0], [0, 0, Math.atan2(dir[1], dir[0]) + Math.PI], 1, () => {
-      // Rückseite liegt am Bauch an und bleibt offen
-      F.extrude(pts, -0.06 * s, 0.0, 0xd08a4a, { crease: 0.5, caps: 'f' });
+      // mit Rückseite: Der Korpus ist breiter als der Bauch, von hinten sah man sonst durch ihn hindurch (Code-Audit 6)
+      F.extrude(pts, -0.06 * s, 0.0, 0xd08a4a, { crease: 0.5 });
       G.disc(-0.01 * s, 0, 0.002, 0.05 * s, CITY.ink, { seg: 8 });
     });
   });

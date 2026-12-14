@@ -106,7 +106,7 @@ function church(b, p) {
   b.gable(0, nh, z0 - nl / 2, nw, nl, rh, roofCol, { axis: 'z', oe: 0.35, og: 0.25 });
   const ar = nw * 0.36;
   T.lathe(0, 0, z0 - nl, [[ar, 0], [ar, nh - 0.6]], WHITE, { seg: 8, a0: Math.PI / 2, a1: Math.PI * 1.5, top: false, ks: [0.88, 1] });
-  F.lathe(0, nh - 0.6, z0 - nl, [[ar + 0.3, 0], [ar * 0.6, rh * 0.42], [0, rh * 0.62]], roofCol, { seg: 8, a0: Math.PI / 2, a1: Math.PI * 1.5, g: [0.86, 1.04] });
+  F.lathe(0, nh - 0.6, z0 - nl, [[ar + 0.3, 0], [ar * 0.6, rh * 0.42], [0, rh * 0.62]], roofCol, { seg: 8, a0: Math.PI / 2, a1: Math.PI * 1.5, g: [0.86, 1.04], bottom: near });
   // Bogenfenster an den Längsseiten
   const nWin = p.wins ?? 3;
   for (const s of [-1, 1]) {
@@ -117,7 +117,7 @@ function church(b, p) {
   // Turm
   F.rbox(0, 0, -tw / 2, tw + 0.2, 0.6, tw + 0.2, R, PAL.stone);
   T.rbox(0, 0.6, -tw / 2, tw, th - 0.6, tw, R, WHITE, { top: false, prof: [[0, 0], [0, 1], [0, th - 1.2], [0, th - 0.6]], ks: [0.9, 1, 1, 0.9] });
-  F.rbox(0, th, -tw / 2, tw + 0.36, 0.3, tw + 0.36, R, PAL.stone);
+  F.rbox(0, th, -tw / 2, tw + 0.36, 0.3, tw + 0.36, R, PAL.stone, { bottom: near });
   // Portal, Schallöffnungen, Uhr
   G.extrude(arch(0, 1.7, 0.2, 2.9, near ? 10 : 6, p.pointed), 0.01, 0.06, DOORS[3], { caps: 'f', sides: false, g: [0.9, 1.05] });
   G.extrude(arch(0, 2.1, 0.2, 3.1, near ? 10 : 6, p.pointed), 0, near ? 0.1 : 0.02, PAL.stone, { caps: 'f', holes: [arch(0, 1.7, 0.2, 2.9, near ? 10 : 6, p.pointed)], sides: near });
@@ -142,7 +142,7 @@ function church(b, p) {
     top += 5.8;
   } else {
     const sh = p.sh ?? 8.5;
-    F.frust(0, top, -tw / 2, tw + 0.5, tw + 0.5, 0.12, 0.12, sh, p.spireCol ?? roofCol, { skip: 'b', g: [0.84, 1.06] });
+    F.frust(0, top, -tw / 2, tw + 0.5, tw + 0.5, 0.12, 0.12, sh, p.spireCol ?? roofCol, { skip: near ? '' : 'b', g: [0.84, 1.06] });
     top += sh - 0.1;
   }
   weathercock(b, 0, top - 0.1, -tw / 2);
@@ -666,7 +666,7 @@ defs.supermarket = {
     b.at(0, 0, -pd, 0, () => {
       F.rbox(0, 0, -hd / 2, w + 0.1, 0.3, hd + 0.1, R, PAL.stone);
       T.rbox(0, 0.3, -hd / 2, w, h - 0.3, hd, R, 0xffffff, { top: false, prof: [[0, 0], [0, 0.6], [0, h - 0.3]], ks: [0.9, 1, 1] });
-      F.rbox(0, h, -hd / 2, w + 0.3, 0.3, hd + 0.3, R + 0.1, PAL.concrete);
+      F.rbox(0, h, -hd / 2, w + 0.3, 0.3, hd + 0.3, R + 0.1, PAL.concrete, { bottom: near });
       b.sides(w, hd, (len) => G.rect(0, h - 1.5, 0.012, len - R, 1.0, PAL.awning[1]), 'frl');
       // Eingang
       F.rbox(0, 3.3, 1.3, 9, 0.3, 2.9, 0.4, PAL.awning[1], { bottom: true });
@@ -713,7 +713,7 @@ defs.chargePark = {
     // Shop dahinter
     b.at(0, 0, -11.2, 0, () => {
       T.rbox(0, 0.08, -2.2, 12, 3.4, 4.4, R, 0xffffff, { top: false, prof: [[0, 0], [0, 3.4]], ks: [0.9, 1] });
-      F.rbox(0, 3.48, -2.2, 12.4, 0.3, 4.8, R + 0.1, PAL.signGreen);
+      F.rbox(0, 3.48, -2.2, 12.4, 0.3, 4.8, R + 0.1, PAL.signGreen, { bottom: near });
       b.win(-2.6, 0.5, 5.2, 2.2, { cross: 0, sill: false });
       b.door(3.4, 1.4, 2.3, PAL.signGreen, { y: 0.08, glass: true });
       b.board(-2.6, 2.86, 3.0, 's:cafe');

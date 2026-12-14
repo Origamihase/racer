@@ -342,7 +342,8 @@ const FFM = [
 /** Innenstadt zwischen den Türmen: heller Boden und niedrige Blöcke mit Dachgärten, damit die Gruppe nicht auf der Wiese steht. */
 function downtown(b, x0, x1, z0, z1, avoid, seed) {
   const { F } = b;
-  F.poly([[x0, 0.06, z0], [x0, 0.06, z1], [x1, 0.06, z1], [x1, 0.06, z0]], 0xcfc8ba, { flat: true });
+  // (beide Flächen schauen nach oben; vorher lagen sie mit der Rückseite nach oben und waren von oben unsichtbar)
+  F.poly([[x0, 0.06, z0], [x1, 0.06, z0], [x1, 0.06, z1], [x0, 0.06, z1]], 0xcfc8ba, { flat: true });
   let k = seed;
   const cols = [0xe8dcc6, 0xd9cdb8, 0xf0e4d0, 0xc9cfd4, 0xe2d2bf];
   for (let x = x0 + 14; x < x1 - 14; x += 30) {
@@ -356,7 +357,7 @@ function downtown(b, x0, x1, z0, z1, avoid, seed) {
       // Dachgarten oder Kies: eine flache Fläche knapp über dem Dach
       const rw = w / 2 - 1.5;
       const rd = d / 2 - 1.5;
-      if (!b.lod) F.poly([[x - rw, h + 0.08, z + rd], [x - rw, h + 0.08, z - rd], [x + rw, h + 0.08, z - rd], [x + rw, h + 0.08, z + rd]], (k >> 3) % 3 ? 0x9fb08a : 0xb9b2a6, { flat: true });
+      if (!b.lod) F.poly([[x - rw, h + 0.08, z + rd], [x + rw, h + 0.08, z + rd], [x + rw, h + 0.08, z - rd], [x - rw, h + 0.08, z - rd]], (k >> 3) % 3 ? 0x9fb08a : 0xb9b2a6, { flat: true });
     }
   }
 }

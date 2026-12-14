@@ -340,7 +340,7 @@ export function registerHeimat(T) {
           // Fensterreihen auf der Schauseite
           for (const [y, h] of [[5, 1.6], [9.6, 2.0], [14.6, 2.0], [19.1, 1.0]]) towerWindows(b, 0, 0, R + 0.06, y, h, near ? 7 : 4, -Math.PI * 0.72, Math.PI * 0.72, C);
           // Kegeldach mit Traufe, zwei kleinen Gauben und Knauf
-          F.lathe(0, H, 0, [[R + 0.7, 0], [R + 0.5, 0.5], [0.25, 16.5]], C.slate, { seg, g: [0.88, 1.1] });
+          F.lathe(0, H, 0, [[R + 0.7, 0], [R + 0.5, 0.5], [0.25, 16.5]], C.slate, { seg, g: [0.88, 1.1], bottom: true });
           if (near) {
             for (const a of [-0.6, 0.6]) {
               const gx = Math.sin(a) * (R - 1.2);
@@ -843,7 +843,7 @@ export function registerHeimat(T) {
           const ez = z0 + k - 0.6;
           const R = 1.55;
           prism(F, ngon(8, R, Math.PI / 8, 0, 0, ex, ez), 4.6, top + 0.6, C.plaster, { g: [0.95, 1.02] });
-          prism(F, ngon(8, R + 0.12, Math.PI / 8, 0, 0, ex, ez), 4.2, 4.6, C.beam);
+          prism(F, ngon(8, R + 0.12, Math.PI / 8, 0, 0, ex, ez), 4.2, 4.6, C.beam, { bottom: true }); // (das Erkertürmchen kragt aus: Untersicht)
           prism(F, ngon(8, R + 0.12, Math.PI / 8, 0, 0, ex, ez), 7.3, 7.6, C.beam);
           for (let q = 0; q < 8; q++) {
             const a = ((q + 0.5) / 8) * TAU;

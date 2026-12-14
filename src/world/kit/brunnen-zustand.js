@@ -22,8 +22,19 @@ const LEAF = [0x9a6b2f, 0xb88a3a, 0x7d5a2a];
 const ZINC = 0xb9bec4;
 const FOOT = 0x8e8a84;
 
+/**
+ * Diese Leser nehmen je drei Ecken als ein Dreieck: Das gilt nur ohne Index. Seit composeGeo das Wasser mit Index
+ * ablegt (B9, PR 205), lasen sie geteilte Ecken als Dreiecke und bauten Keile statt Eis (PR 210). Wer eine Geometrie
+ * mit Index hereinreicht, bekommt jetzt einen Fehler statt stillen Unsinns (Code-Audit 6, Befund 2).
+ */
+function ohneIndex(geo, wer) {
+  if (geo.index) throw new Error(`brunnen-zustand ${wer}: Geometrie mit Index – erst toNonIndexed()`);
+  if (geo.attributes.position.count % 3) throw new Error(`brunnen-zustand ${wer}: ${geo.attributes.position.count} Ecken sind keine Dreiecke`);
+}
+
 /** Kopie der Wasser-Geometrie mit nur den Dreiecken, für die keep(kind) stimmt (still: Wellenringe aus). */
 function filterWater(geo, keep, still = false) {
+  ohneIndex(geo, 'filterWater');
   const kd = geo.attributes.aKind.array;
   const n = geo.attributes.position.count;
   const take = [];
@@ -52,8 +63,9 @@ function filterWater(geo, keep, still = false) {
   return out;
 }
 
-/** Die Dreiecke einer Wasserart als Liste von Eckpunkten [x, y, z] (je drei ein Dreieck). */
-function trisOf(geo, kind) {
+/** Die Dreiecke einer Wasserart als Liste von Eckpunkten [x, y, z] (je drei ein Dreieck). Geprüft im durchsicht-test. */
+export function trisOf(geo, kind) {
+  ohneIndex(geo, 'trisOf');
   const kd = geo.attributes.aKind.array;
   const P = geo.attributes.position.array;
   const out = [];
@@ -66,6 +78,7 @@ function trisOf(geo, kind) {
 
 /** Anfänge der Strahlen (Düsen): Eckpunkte der Strahlen mit Länge 0 (uv.y), zusammengefasst je Düse, höchstens max. */
 function nozzles(geo, max = 24) {
+  ohneIndex(geo, 'nozzles');
   const kd = geo.attributes.aKind.array;
   const P = geo.attributes.position.array;
   const UV = geo.attributes.uv.array;

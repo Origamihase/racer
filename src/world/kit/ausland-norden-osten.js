@@ -147,7 +147,8 @@ export function registerNordenOsten(T) {
     F.box(0, 0, -45, 80, 0.12, 90, C.plaza, { skip: 'b' });
     // breite Freitreppe hinauf zur Terrasse (8,4 m)
     for (let i = 0; i < 14; i++) F.box(0, 0, -4 - i * 1.2 - 0.6, 50, (i + 1) * 0.6, 1.2, C.step, { skip: 'b' });
-    F.box(0, 0, -50.4, 70, 8.4, 59.2, C.step, { skip: 'bf' });
+    // (mit Vorderseite: Die Treppe ist schmaler als die Terrasse, links und rechts davon sah man sonst in sie hinein)
+    F.box(0, 0, -50.4, 70, 8.4, 59.2, C.step, { skip: 'b' });
     const y0 = 8.4;
     // Kreuzbau: Querarm, vorn und hinten kurze Arme mit Säulenvorhallen
     F.box(0, y0, -50, 34, 18, 22, C.white, { g: [0.88, 1.04], skip: 'b' });

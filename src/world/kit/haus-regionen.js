@@ -321,7 +321,8 @@ function yard(b, w, sb, kind, doorX) {
       const x1 = sgn > 0 ? w / 2 - 0.1 : doorX - 0.8;
       if (x1 - x0 < 0.4) continue;
       F.box((x0 + x1) / 2, 0.5, -0.25, x1 - x0, 0.07, 0.05, R_FRAME);
-      if (near) for (let x = x0 + 0.06; x <= x1; x += 0.16) G.rect(x, 0.12, -0.22, 0.09, 0.85, R_FRAME);
+      // (die Latten sind von beiden Seiten zu sehen: vom Gehweg und vom Garten, schräg auch von der Nachbarseite)
+      if (near) for (let x = x0 + 0.06; x <= x1; x += 0.16) G.rect(x, 0.12, -0.22, 0.09, 0.85, R_FRAME, { beide: true });
       else G.rect((x0 + x1) / 2, 0.12, -0.22, x1 - x0, 0.8, R_FRAME, { k: 0.95 });
     }
   } else if (kind === 'garden') {
@@ -340,7 +341,7 @@ function yard(b, w, sb, kind, doorX) {
       const x1 = sgn > 0 ? w / 2 - 0.05 : doorX - 0.85;
       if (x1 - x0 < 0.3) continue;
       F.box((x0 + x1) / 2, 1.0, -0.12, x1 - x0, 0.05, 0.05, PAL.darkMetal);
-      if (near) for (let x = x0 + 0.05; x <= x1; x += 0.14) G.rect(x, 0.12, -0.1, 0.03, 0.9, PAL.darkMetal);
+      if (near) for (let x = x0 + 0.05; x <= x1; x += 0.14) G.rect(x, 0.12, -0.1, 0.03, 0.9, PAL.darkMetal, { beide: true });
     }
   }
 }

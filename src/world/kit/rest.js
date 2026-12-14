@@ -219,8 +219,8 @@ defs.autobahn_schild = {
       F.cyl(s * 1.05, -0.06, -0.14, 0.2, 0.2, 0.16, C.footing, { seg });
       F.ball(s * 1.05, 4.36, -0.14, 0.095, C.steel, { ws: seg, hs: 3, lat: [0, Math.PI / 2] });
     }
-    // Rückseite: helles Blech mit runder Kante, die Tafel selbst liegt 3 cm davor (extras)
-    F.rbox(0, 2.18, -0.03, 3.04, 2.24, 0.06, 0.12, C.steelLight, { seg: 2 });
+    // Rückseite: helles Blech mit runder Kante, die Tafel selbst liegt 2 mm davor (extras)
+    F.rbox(0, 2.18, -0.025, 3.04, 2.24, 0.07, 0.12, C.steelLight, { seg: 2, bottom: true });
     for (const y of [2.6, 3.9]) F.box(0, y, -0.1, 2.3, 0.08, 0.05, C.steel);
     return { w: 3.1, d: 0.4, h: 4.45 };
   },
