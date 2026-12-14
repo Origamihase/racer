@@ -3,6 +3,10 @@
 import * as THREE from 'three';
 import { damp, clamp } from '../util.js';
 import { LiveCanvas } from './livecanvas.js';
+import { zufall } from '../zufall.js';
+
+// eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
+const OPTIK = zufall('optik');
 
 const S = 256;
 
@@ -130,7 +134,7 @@ export class Nomi {
     this.nextBlink -= dt;
     if (this.nextBlink <= 0) {
       this.blink = 1;
-      this.nextBlink = 2.5 + Math.random() * 4;
+      this.nextBlink = 2.5 + OPTIK.random() * 4;
     }
     this.blink = Math.max(0, this.blink - dt * 7);
 

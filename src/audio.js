@@ -2,6 +2,10 @@
 // E-Motor-Surren, Abrollgeräusch, Fahrtwind, Regen, Wischer-Motor, Blinker, Hupe,
 // Martinshorn, Spenden-Pling, OMI-Gong, Crash und kleine Jingles. Einzige Ausnahme: der Wololo-Clip (WOLOLO).
 import { clamp } from './util.js';
+import { zufall } from './zufall.js';
+
+// eigener Zufall (zufall.js): was nur das Bild oder den Klang ausschmückt, zieht nicht aus Math.random
+const OPTIK = zufall('optik');
 
 /**
  * Der Piepser des Radarwarners: n Doppeltöne (freq, je dur Sekunden, der zweite gap später), alle every Sekunden, ab
@@ -75,7 +79,7 @@ export class Audio {
     const len = ctx.sampleRate * 2;
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < len; i++) d[i] = OPTIK.random() * 2 - 1;
     this.noiseBuf = buf;
     const noise = () => {
       const n = ctx.createBufferSource();
@@ -179,8 +183,8 @@ export class Audio {
     if (!paused && rain > 0.1) {
       this.rainTick -= dt;
       if (this.rainTick <= 0) {
-        this.rainTick = 0.02 + Math.random() * 0.12 / rain;
-        this.tick(2000 + Math.random() * 3000, 0.012 * rain);
+        this.rainTick = 0.02 + OPTIK.random() * 0.12 / rain;
+        this.tick(2000 + OPTIK.random() * 3000, 0.012 * rain);
       }
     }
     // Martinshorn (zwei Töne, eine Quarte auseinander)
@@ -194,7 +198,7 @@ export class Audio {
     this.absT = (this.absT || 0) - dt;
     if (!paused && abs > 0 && this.absT <= 0) {
       this.absT = 1 / 14;
-      this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + Math.random() * 40, q: 1.2 });
+      this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + OPTIK.random() * 40, q: 1.2 });
     }
   }
 
@@ -240,7 +244,7 @@ export class Audio {
     const g = ctx.createGain();
     this.env(g, t0, 0.01, vol, dur);
     n.connect(f).connect(g).connect(this.sfx);
-    n.start(t0, Math.random());
+    n.start(t0, OPTIK.random());
     n.stop(t0 + dur + 0.05);
   }
 
@@ -333,10 +337,10 @@ export class Audio {
     if (!this.ready || level <= 0 || speed < 3) return;
     this.rattleT = (this.rattleT || 0) - dt;
     if (this.rattleT > 0) return;
-    this.rattleT = (0.09 + Math.random() * 0.5) / (0.4 + level * 0.45) / Math.min(1.5, 0.5 + speed / 40);
-    const f = 900 + Math.random() * 1600;
+    this.rattleT = (0.09 + OPTIK.random() * 0.5) / (0.4 + level * 0.45) / Math.min(1.5, 0.5 + speed / 40);
+    const f = 900 + OPTIK.random() * 1600;
     this.noiseBurst(0.035, 0.012 + level * 0.008, { type: 'bandpass', freq: f, q: 5 });
-    if (level >= 2 && Math.random() < 0.3) this.tone(380 + Math.random() * 300, 0.03, 'triangle', 0.01 + level * 0.004);
+    if (level >= 2 && OPTIK.random() < 0.3) this.tone(380 + OPTIK.random() * 300, 0.03, 'triangle', 0.01 + level * 0.004);
   }
 
   scrape() {
@@ -434,7 +438,7 @@ export class Audio {
     const ng = ctx.createGain();
     ng.gain.value = HORN.rasp;
     n.connect(bp).connect(ng).connect(out);
-    n.start(t0, Math.random());
+    n.start(t0, OPTIK.random());
     n.stop(end);
   }
 
@@ -636,9 +640,9 @@ export class Audio {
     if (!this.ready) return;
     this.noiseBurst(1.6, 0.03, { type: 'bandpass', freq: 650, q: 1.2 });
     for (let v = 0; v < 5; v++) {
-      const f = 520 + v * 170 + Math.random() * 80;
-      const off = v * 0.045 + Math.random() * 0.05;
-      const n = 6 + Math.floor(Math.random() * 3);
+      const f = 520 + v * 170 + OPTIK.random() * 80;
+      const off = v * 0.045 + OPTIK.random() * 0.05;
+      const n = 6 + Math.floor(OPTIK.random() * 3);
       for (let i = 0; i < n; i++) {
         const fall = 1 - i / (n + 2);
         this.noiseBurst(0.11, 0.05 * fall, { type: 'bandpass', freq: f * (1 + 0.06 * Math.sin(i)), q: 5, when: off + i * (0.16 + v * 0.01) });
@@ -648,6 +652,6 @@ export class Audio {
 
   confetti() {
     this.noiseBurst(0.15, 0.3, { type: 'lowpass', freq: 600 });
-    for (let i = 0; i < 8; i++) this.tone(1500 + Math.random() * 2500, 0.05, 'sine', 0.02, 0.1 + i * 0.04);
+    for (let i = 0; i < 8; i++) this.tone(1500 + OPTIK.random() * 2500, 0.05, 'sine', 0.02, 0.1 + i * 0.04);
   }
 }
