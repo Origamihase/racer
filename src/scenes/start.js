@@ -7,8 +7,9 @@ import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
 
 // --- Startszene der Reise: am Supercharger in Erlensee (world/xxl/charge.js SCENE) ---------------------------------
-// Das Spiel steht so lange still: Der Spieler wartet schon in der Spur, wie xxlStart ihn hinstellt (40 km/h,
-// geradeaus), und das Ausparken endet genau dort. Die Szene bewegt nur Wagen, Stecker, Klappe und Kamera; Tempo und
+// Das Spiel steht so lange still: Der Spieler wartet schon in der Spur, wie xxlStart ihn hinstellt (mit dem Tempo der
+// Übergabe, charge.js CHARGE.vEnd: 30 km/h, geradeaus; Strom gibt danach nur der Spieler), und das Ausparken endet
+// genau dort. Die Szene bewegt nur Wagen, Stecker, Klappe und Kamera; Tempo und
 // Lenkung des Spielers zeigen so lange die des Wagens (Räder, Lenkrad, Tacho, Motor) und stehen danach wieder wie vorher.
 // Kamera: Schlüssel im Rahmen des Wagens (placeScene) – schräg von vorne oben auf Buchse und Säule (von der Seite stünde
 // die Säule davor), beim Ausparken schräg von vorne, zuletzt am Seitenfenster und hinein ins Cockpit.

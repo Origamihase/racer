@@ -1,7 +1,8 @@
 # Gemeinsame Regeln
 
 Die Abschnitte 1 bis 8 des ursprünglichen Auftrags (Ton, Grafikstil, Arbeitsweise der Pakete) sind heute in den
-Kommentaren der jeweiligen Dateien und in den Prüfständen festgehalten. Bindend für den ganzen Code ist vor allem §9.
+Kommentaren der jeweiligen Dateien und in den Prüfständen festgehalten. Bindend für den ganzen Code sind vor allem
+§9 und §10.
 
 ## 9. Navi und Welt passen zusammen (17.11.2026, 11:39 UTC, bindend)
 
@@ -34,3 +35,31 @@ das Navi sagt.**
 simulierten Fahrten (z. B. `tools/map-test.mjs`, `xxl-test.mjs`, `course-test.mjs`, `journey-test.mjs`,
 `bruecken-test.mjs`, `ufer-test.mjs`, `fluesse-test.mjs`). Jede Abweichung zwischen Navi und Welt ist ein schwerer
 Befund.
+
+## 10. Wer fährt: Strom und Bremse kommen nur vom Spieler (14.12.2026, bindend)
+
+Der Besitzer am 14.12.2026: „Am Kaugummi-Automaten soll nicht automatisch gebremst werden. Des Weiteren soll
+generell nicht automatisch Gas gegeben werden (bzw Strom statt Gas).“ Dazu: „Wenn Gas gegeben wird und der Tempomat
+aktiv ist, darf das Tempo automatisch gehalten werden.“ – „Der Tempomat soll automatisch abgeschalten werden, sobald
+gebremst wird (auch wenn es nur kurz ist), bis wieder Gas gegeben wird.“ – „Wenn der Tempomat aus ist, soll der Wagen
+ausrollen und rekuperieren.“ Nach Code-Audit 7 wählte er für Ziel und Tempomat „Alles selbst“: Er hält am Brunnen
+selbst an, die Folge startet im Fenster daneben; der Tempomat hält nur sein Tempo, kein Bremsen vor Blitzern.
+
+1. **Das Spiel bremst den Wagen des Spielers nie und gibt nie Strom.** Weder am Navi-Ziel noch im Ladepark, an einer
+   eingeplanten Ladesäule, am Kaugummiautomaten, vor einem Tempolimit, einem Ortsschild, einer Baustelle oder einem
+   Blitzer. Ohne Pedal rollt der Wagen aus und rekuperiert.
+2. **Der Tempomat hält nur das Tempo, das der Spieler mit Strom erreicht hat** (Einstellung an, `cruiseSet`). Er
+   kennt kein Tempolimit, keinen Halt und keine Zone der Welt; jedes Bremsen, auch kurz, schaltet ihn aus, ebenso ein
+   Gangwechsel und ein Frontal-Rempler, bis wieder Strom kommt.
+3. **Halte sind Fenster.** Am Navi-Ziel beginnt BrunnenTV, wenn der Wagen in seiner Spur neben dem Brunnen steht
+   (`ZIEL_FENSTER` in `src/world/xxl/plan.js`); wer zu weit rollt, darf zurücksetzen. Ein Ladestopp beginnt, wenn er in
+   der Zone der Säule bzw. Bucht steht (`POST_ZONE`). Der Rand sagt, wo es ist (Navi-Zeile, Hinweise am Rand).
+4. **Ausnahmen sind Szenen und brave Fahrer.** Während einer Szene (Startszene bis zur Übergabe mit 30 km/h,
+   Ladestopp bis zum Ausparken, BrunnenTV, Kaugummiautomat, Abspann nach dem Stream) führt die Szene den Wagen. Der Debug-Autopilot und die
+   Fahrer der Prüfstände (`Player.lawful`) halten Tempolimits und Halte der Welt selbst ein – für sie plant
+   `limitsFor` (`vmax`, `decel`).
+
+**Prüfen statt anschauen:** Die Pedal-Probe (`tools/pedal-probe.mjs`, `npm run pedal`) fährt das echte Spiel mit
+einem Fuß, der nur Strom und Bremse stellt, und meldet jedes Bild, in dem das Spiel selbst bremst oder Strom gibt.
+Eine Regel, die „generell“ gilt, heißt: alle Stellen suchen, an denen der Code Tempo oder Pedal setzt, nicht nur die
+eine, an der der Fehler auffiel (PR 216 entfernte nur das Bremsen am Kaugummiautomaten).

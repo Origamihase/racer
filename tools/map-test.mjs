@@ -938,7 +938,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       // Navi: Ansage der Ankunft mit der längsten Entfernung davor (das Ziel ist der Brunnen des Orts: „Marktbrunnen,
       // Würzburg“, wo es passt, sonst der Ort allein)
       texts.length = 0;
-      navi.drawBanner(ctx, { turn: 'arrive', dist: 1900, head: goalName(p), short: name, sub: 'Halt am Brunnen in der Ortsmitte', lanes: null }, W, 'light', null);
+      navi.drawBanner(ctx, { turn: 'arrive', dist: 1900, head: goalName(p), short: name, sub: 'Neben dem Brunnen anhalten', lanes: null }, W, 'light', null);
       if (texts.includes(goalName(p))) e.bannerGoal++;
       else if (!texts.includes(name)) wrong.push(`${name}: Ansage der Ankunft zeigt „${texts.find((q) => q.includes(name.slice(0, 3)))}“`);
       // die Zeile der Ansage vor einer Ausfahrt mit dem Namen des Orts und einer zweistelligen Nummer, in einem Satz

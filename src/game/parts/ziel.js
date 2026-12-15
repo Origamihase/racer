@@ -76,6 +76,19 @@ export const AUKTION = { lock: 5, window: 25, warn: 10 };
  * remind: Steht er länger da, kommt der Hinweis am Rand so viele Sekunden nach dem letzten wieder.
  */
 export const WAY = { before: 6, after: 2, lane: 0.8, still: 0.3, gifts: 2, remind: 8 };
+/**
+ * Halt am Navi-Ziel: Anhalten muss der Spieler selbst (Wer fährt, plan/COMMON.md; das Fenster neben dem Brunnen ist
+ * plan.js ZIEL_FENSTER). Der Rand hilft dabei (zielHinweis): tip Meter vor dem Zielpunkt einmal je Ziel; steht der Wagen
+ * stand Sekunden still, aber nicht neben dem Brunnen (höchstens near Meter davor oder dahinter), sagt er, wie weit es
+ * noch ist oder dass er zu weit ist – alle remind Sekunden wieder, solange er so steht.
+ */
+export const ZIEL_HALT = { tip: 250, stand: 0.8, near: 60, remind: 6 };
+export const ZIEL_TEXT = {
+  vorn: '⛲ Ziel in {m} m · neben dem Brunnen selbst anhalten',
+  noch: '⛲ Noch {m} m bis neben den Brunnen',
+  weit: '⛲ {m} m zu weit · im Stand die Bremse halten: rückwärts',
+  spur: '⛲ In der eigenen Spur neben dem Brunnen halten',
+};
 
 export class ZielPart {
   // --- Navi ------------------------------------------------------------------------
@@ -499,8 +512,9 @@ export class ZielPart {
 
   /**
    * Ereignisse der Fahrt (trip.js, main.js reicht sie von der Welt durch): Dort liegen Ankunft, Ausfahrten und
-   * Abzweige in der Strecke. Am Zielpunkt des Brunnenplatzes ('arrive') bremst der Wagen zum Halt; erreicht ist das
-   * Navi-Ziel, wenn er am Brunnen steht ('rest') – dann wird gefeiert (onArrive jubelt selbst), und BrunnenTV beginnt.
+   * Abzweige in der Strecke. Am Zielpunkt des Brunnenplatzes ('arrive') soll der Wagen halten – anhalten muss der
+   * Spieler selbst (zielHinweis); erreicht ist das Navi-Ziel, wenn er neben dem Brunnen steht ('rest', plan.js
+   * ZIEL_FENSTER) – dann wird gefeiert (onArrive jubelt selbst), und BrunnenTV beginnt.
    * Mini Adams Mimik reagiert auch sonst (neuer Weg: Blick aufs Navi), und wer an der geplanten Ausfahrt vorbeifährt,
    * verstimmt den Chat.
    */
@@ -508,11 +522,11 @@ export class ZielPart {
     if (!this.running) return;
     if (e.type === 'arrive') {
       this.navi.stop(e.place);
-      this.halt = { sec: e.sec, still: 0 };
+      this.halt = { sec: e.sec };
     } else if (e.type === 'pass') this.navi.visit(e.place);
     else if (e.type === 'rest') {
-      // (hat tickHalt den Halt schon selbst festgestellt, ist die Ankunft längst gefeiert)
-      if (this.navi.stopping) this.arriveAtFountain();
+      // (nur, solange das Spiel auf diesen Halt wartet: ein Gebot kann das Ziel eben noch geändert haben)
+      if (this.navi.stopping && this.halt) this.arriveAtFountain();
     } else if (e.type === 'charge') this.akku.start(e);
     else if (e.type === 'enter' && e.sec.kind === 'stadt' && this.navi.target && e.sec.place === this.navi.target.place) this.hymneAmZiel(e.sec.place);
     else if (e.type === 'transit' && e.kind === 'faehre') this.hymne('meer');
@@ -532,24 +546,51 @@ export class ZielPart {
   }
 
   /**
-   * Zwischen Zielpunkt und Halt am Brunnen warten die Bieter. Kommt der Wagen nicht zum Stehen – das Ziel wechselte
-   * erst im letzten Moment wieder hierher, etwa mitten im Bieterduell –, gibt die Welt den Halt auf: Dann war es keine
-   * Ankunft, der Chat neckt, und die Runde läuft mit dem nächsten Gebot weiter (ohne neuen Start bei 10 €).
+   * Zwischen Zielpunkt und Halt am Brunnen warten die Bieter. Anhalten muss der Spieler selbst: Steht er neben dem
+   * Brunnen, meldet die Welt 'rest' (onTrip). Rollt er vorbei – weiter, als er zurücksetzen darf (ZIEL_FENSTER.pass) –,
+   * gibt die Welt den Halt auf: Dann war es keine Ankunft, der Chat neckt, und die Runde läuft mit dem nächsten Gebot
+   * weiter (ohne neuen Start bei 10 €).
    */
-  tickHalt(dt) {
+  tickHalt() {
     this.T.bid = Math.max(this.T.bid, TV.pause);
-    if (!this.world.stopping()) {
-      this.halt = null;
-      this.navi.miss();
-      this.auction.phase = 'offen';
-      this.T.bid = rand(1.5, 3);
-      this.burst(CHAT.brunnenVorbei, 3, 2.5);
+    if (this.world.stopping()) return;
+    this.halt = null;
+    this.navi.miss();
+    this.auction.phase = 'offen';
+    this.T.bid = rand(1.5, 3);
+    this.burst(CHAT.brunnenVorbei, 3, 2.5);
+  }
+
+  /**
+   * Hinweise am Rand zum Halt am Navi-Ziel (ZIEL_HALT): einmal vorweg, dass er selbst neben dem Brunnen anhalten muss,
+   * und wenn er still steht, aber nicht neben dem Brunnen, wie weit es noch ist bzw. dass er zu weit ist. Die Welt
+   * kennt das Fenster (haltAbstand, plan.js Arrival.abstand); ohne sie (Node-Prüfstände ohne Welt) gibt es keinen.
+   */
+  zielHinweis(dt) {
+    const H = ZIEL_HALT;
+    const scene = !this.running || this.over || this.tv || this.charging || this.automat;
+    const a = !scene && this.world.haltAbstand ? this.world.haltAbstand() : null;
+    const zum = a && a.place >= 0 && (this.navi.target || this.halt) ? a : null;
+    if (!zum) {
+      if (this.zielHint) this.ui.dropKey('zielHalt');
+      this.zielHint = false;
+      this.zielStand = 0;
       return;
     }
-    // Die Welt meldet den Halt nur auf 2 m genau am Haltepunkt. Kam das Ziel so spät zurück, dass der Wagen erst ein
-    // paar Meter dahinter steht, bliebe er dort für immer gebremst – er steht am Brunnen, also zählt es als Ankunft.
-    this.halt.still = this.player.speed < 0.15 ? this.halt.still + dt : 0;
-    if (this.halt.still > 0.5) this.arriveAtFountain();
+    const t = this.navi.target;
+    if (t && zum.d < 0 && -zum.d <= H.tip && this.zielTipp !== t) {
+      this.zielTipp = t;
+      this.zielHint = true;
+      this.ui.toast(fillTemplate(ZIEL_TEXT.vorn, { m: Math.max(10, Math.round(-zum.d / 10) * 10) }), 'info', 'zielHalt');
+    }
+    this.zielStand = Math.abs(this.player.speed) < 0.15 ? (this.zielStand || 0) + dt : 0;
+    const daneben = Math.abs(zum.d) <= H.near && (zum.d !== 0 || !zum.lane);
+    if (this.zielStand < H.stand || !daneben) return;
+    if (this.zielHint && this.t - this.zielNoteT < H.remind) return;
+    this.zielNoteT = this.t;
+    this.zielHint = true;
+    const m = Math.max(1, Math.round(Math.abs(zum.d)));
+    this.ui.toast(zum.d < 0 ? fillTemplate(ZIEL_TEXT.noch, { m }) : zum.d > 0 ? fillTemplate(ZIEL_TEXT.weit, { m }) : ZIEL_TEXT.spur, 'info', 'zielHalt');
   }
 
   /** Der Wagen steht am Brunnen des Navi-Ziels: Ankunft feiern, dann BrunnenTV. */

@@ -154,8 +154,6 @@ export const ORTSGEDAECHTNIS = { share: 0.45, drin: [9, 16], ziel: [45, 90], zie
 // Kästchen (audio.js RADAR_BEEP, gut 0,6 s), lead Sekunden später – wenn es fertig ist – folgen OMIs Gong und ihre Ansage
 // stale: so viele Sekunden darf OMIs Warnung warten (ein laufender Satz redet aus), danach ist der Blitzer vorbei
 export const RADAR = { ahead: 180, lead: 0.7, stale: 3 };
-// so viele Meter vor dem ersten Schild der 120-Zone am Blitzer beginnt der Tempomat zu bremsen
-export const ZONE_LEAD = 250;
 
 export class EreignissePart {
   /** Das Ortsgedächtnis vergisst (neuer Stream): keine Zeile ist schon gelaufen. */
@@ -665,12 +663,8 @@ export class EreignissePart {
     // Kann die Welt ein Teil davon nicht aufstellen (es fiele auf eine Rampe oder hinter das Ende der Autobahn), gibt
     // es diesen Blitzer nicht – genauso Brunnen und Elsa (siehe unten)
     if (this.blitzer && !this.blitzer.checked && (this.blitzer.ids || []).some((id) => this.scenery.blocked(id))) this.dropRoadside('blitzer');
-    // der Tempomat hält die 120 am Blitzer: ab ZONE_LEAD Metern vor dem ersten Schild (dann ist er an der Kamera längst
-    // langsam genug), bis zum Ende der Zone (Player.limits.zone; das Strompedal des Spielers kennt sie nicht)
-    const zb = this.blitzer;
-    p.setLimits({ zone: zb && p.s > zb.limitS - ZONE_LEAD && p.s < zb.endS ? 120 / 3.6 : Infinity });
-    // … und die 80 in der Baustelle (baustelle.js zoneLimit)
-    if (this.bau.active) p.setLimits({ zone: Math.min(p.limits.zone, this.bau.zoneLimit(p.s)) });
+    // Den Blitzer und die 80 der Baustelle kennt der Tempomat nicht: Er hält nur das Tempo, das der Spieler mit Strom
+    // erreicht hat (Code-Audit 7: vorher bremste er 250 m vor dem 120-Schild von selbst, auch ohne Radarwarner)
     if (this.blitzer) {
       const b = this.blitzer;
       // Einen Blitzer kündigt niemand an: Die Warnung vorher ist ein Artikel des Shops (hasRadar) – Blitz, Bußgeld

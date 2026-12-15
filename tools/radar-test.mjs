@@ -348,7 +348,7 @@ ok(slowPlain.game.stats.blitzerClean === 1 && slowRadar.game.stats.blitzerClean 
   ok(near.zones.every((z) => z.endS + 100 <= 900 || z.bornS >= 900), 'Ausfahrt nah: Die Zone reicht über die Ausfahrt');
   flashed(near, 'Ausfahrt nah, hinter ihr', 150);
   // b) Der Wagen verlässt die Autobahn in der Zone, bevor der Radarwarner anschlägt: kein Blitz, kein Bußgeld, keine
-  //    Ansage, kein Lämpchen, die 120 verschwindet, der Tempomat lässt die Zone los – und Brunnen oder Elsa, die schon
+  //    Ansage, kein Lämpchen, die 120 verschwindet – und Brunnen oder Elsa, die schon
   //    bestellt waren, werden weder gemeldet noch gegrüßt
   const off = stream({ radar: 1, kmh: 150, leaveAt: 300, steps: 30 * 120, landmark: true });
   const g = off.game;
@@ -356,7 +356,7 @@ ok(slowPlain.game.stats.blitzerClean === 1 && slowRadar.game.stats.blitzerClean 
   ok(!g.blitzer, 'Ausfahrt mitten in der Zone: Der Blitzer bleibt nach der Ausfahrt bestehen');
   ok(flashes(off) === 0 && g.stats.photos === 0 && g.stats.fines === 0, 'Ausfahrt mitten in der Zone: Es blitzt abseits der Autobahn');
   ok(spoken(off).length === 0 && calls(off, 'audio', 'radar').length === 0 && off.lamp.length === 0, 'Ausfahrt mitten in der Zone: Der Radarwarner meldet einen Blitzer, der nicht mehr am Weg steht');
-  ok(g.player.limits.zone === Infinity && g.screenState().limit !== 120, 'Ausfahrt mitten in der Zone: Tempomat oder Bildschirm halten die 120');
+  ok(g.screenState().limit !== 120, 'Ausfahrt mitten in der Zone: Der Bildschirm hält die 120');
   ok(calls(off, 'scenery', 'request').some((e) => e.args[0] === 'brunnen' || e.args[0] === 'elsa'), 'Ausfahrt: Brunnen oder Elsa wurden gar nicht bestellt');
   ok(!g.landmark && calls(off, 'ui', 'toast').every((e) => !/Ein Brunnen!|Elsa!/.test(e.args[0])), 'Ausfahrt: Brunnen oder Elsa werden abseits der Autobahn gemeldet');
   // c) Die Welt kann Blitzer oder Brunnen nicht aufstellen (sie fielen auf eine Rampe: scenery.blocked): Es gibt sie

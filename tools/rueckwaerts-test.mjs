@@ -3,7 +3,7 @@
 // tools/journey-test.mjs).
 // node tools/rueckwaerts-test.mjs
 // - R gibt es nur aus den eigenen Eingaben des Spielers: Bremse ganz gehalten, im Stand, etwa 0,5 s – nie für den
-//   die Haltesteuerung am Fahrtende (Bremse 0,5) oder während die Welt den Wagen anhält.
+//   die Haltesteuerung am Fahrtende (Bremse 0,5) oder in einer Szene; am Brunnen darf er zurücksetzen.
 // - In R: höchstens REVERSE.vmax (≈ 15 km/h), sanft anfahren, kein Tempomat; Strom bremst bis zum Stand und legt D ein
 //   (im Stand genügt ein Tipp); ohne Erlaubnis bremst R bis zum Stand und legt D ein.
 // - Lenken rückwärts: das Heck geht zur gelenkten Seite, die Nase dreht zur anderen.
@@ -85,10 +85,11 @@ const gears = (r) => r.ev.filter((e) => e.type === 'gear').map((e) => e.gear);
     const q = car();
     ok(!drive(q, 10, { brake: 1 }, env).trace.some((t) => t.gear === 'R'), `Ohne Erlaubnis (${JSON.stringify(env)}) gibt es R`);
   }
-  // die Welt hält den Wagen an (vmax 0): nie R
+  // ein Halt der Welt (vmax 0) gilt nur für brave Fahrer: Wer am Brunnen zu weit gerollt ist, setzt zurück
+  // (Wer fährt, plan/COMMON.md; Code-Audit 7)
   const h = car();
   h.setLimits({ vmax: 0 });
-  ok(!drive(h, 5, { brake: 1 }).trace.some((t) => t.gear === 'R'), 'R, obwohl die Welt den Wagen anhält');
+  ok(drive(h, 5, { brake: 1 }).trace.some((t) => t.gear === 'R'), 'Kein R, weil die Welt einen Halt setzt (der gilt nur für brave Fahrer)');
   // in Fahrt: erst bremsen, R erst im Stand
   const m = car({ speed: 20 });
   const rm = drive(m, 6, { brake: 1 });
@@ -277,7 +278,8 @@ function back(g, sec, each) {
 }
 
 {
-  // während der Halt am Brunnen läuft (halt) oder BrunnenTV (tv): kein R, auch wenn der Spieler die Bremse hält
+  // während BrunnenTV läuft (tv): kein R, auch wenn der Spieler die Bremse hält; auf dem Weg zum Halt am Brunnen
+  // (halt) dagegen schon – wer zu weit gerollt ist, setzt zurück (Game.update gibt reverse wie hier)
   for (const key of ['halt', 'tv']) {
     const g = stream(41);
     const { game, p } = g;
@@ -292,10 +294,10 @@ function back(g, sec, each) {
     const n = Math.round(6 / DT);
     for (let i = 0; i < n; i++) {
       g2.p.battery = 100;
-      g2.p.update(DT, { steer: 0, throttle: 0, brake: 1 }, { reverse: !g2.game.halt && !g2.game.tv });
+      g2.p.update(DT, { steer: 0, throttle: 0, brake: 1 }, { reverse: !g2.game.tv });
       if (g2.p.gear === 'R') r = true;
     }
-    ok(!r, `R während ${key}`);
+    ok(r === (key === 'halt'), key === 'halt' ? 'Kein R auf dem Weg zum Halt am Brunnen' : `R während ${key}`);
     ok(p.gear === 'R', 'Im normalen Spiel legt die gehaltene Bremse kein R ein');
   }
 }

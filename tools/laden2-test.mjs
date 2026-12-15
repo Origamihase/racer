@@ -44,7 +44,7 @@ console.log('1. Laden mit L an jeder Säule und Bucht:');
  * schon ab u = at − 40 auf so viele m/s abbremsen und weiterkriechen); key: so viele Sekunden nach dem Halt (kriechend:
  * nach Erreichen von at) drückt er L. Ergebnis: Halt, Hinweise am Rand, Touch-Knopf, Beginn und Fahrplan des Ladestopps, Akku danach.
  */
-function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 900, battery = 30 }) {
+function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 900, battery = 30, stopAfterKey = false }) {
   Math.random = mulberry32(11);
   const trip = new Trip({ rng: Math.random });
   const arrival = new Arrival();
@@ -108,11 +108,17 @@ function run({ target, park = -1, planPost = false, at, crawl = 0, key, secs = 9
     const here = !done && u >= from0 && u < to0;
     const creeping = !done && crawl && u >= from0 - 40 && u < to0;
     if (here && !out.reached) out.reached = { u: +u.toFixed(2), t: game.t };
-    const slow = here && !crawl;
+    // (stopAfterKey: nach L hält er an, wie ein Mensch, der hier laden will)
+    const slow = here && (!crawl || (stopAfterKey && !!out.pressed));
     if (slow && p.speed < 0.15 && !out.stood) out.stood = { u: +u.toFixed(2), t: game.t };
-    const vWant = creeping ? crawl : v;
-    ctl.throttle = game.charging || slow ? 0 : p.speed < vWant - 0.2 ? 0.3 : 0;
-    ctl.brake = slow && p.speed > 0.02 ? 1 : p.speed > vWant + 0.3 ? 1 : 0;
+    let vWant = creeping ? crawl : v;
+    // am Brunnen des Ziels hält er selbst an (die Welt bremst den Spieler nie, plan/COMMON.md §10): Tempo, mit dem er
+    // mit 3 m/s² am Haltepunkt steht; in der Folge steht er (main.js gibt dem Wagen dann keine Pedale)
+    const halt = arrival.stop(trip);
+    const brunnen = !!halt && halt.place >= 0 && !done;
+    if (brunnen) vWant = Math.min(vWant, Math.sqrt(2 * 3 * Math.max(0, halt.s - p.s - 0.3)));
+    ctl.throttle = game.charging || game.tv || slow ? 0 : p.speed < vWant - 0.2 ? 0.3 : 0;
+    ctl.brake = game.tv ? 0 : slow && p.speed > 0.02 ? 1 : p.speed > vWant + 0.3 || (brunnen && halt.s - p.s < 0.3 && p.speed > 0.02) ? 1 : 0;
     const from = crawl ? out.reached : out.stood;
     if (key !== undefined && from && !out.pressed && !game.charging && game.t - from.t >= key) {
       ctl.ladestopp = true;
@@ -172,11 +178,13 @@ const a = run({ target: 'Hanau', at: 62, key: L_AFTER });
   ok(a.plan && a.plan.creep && a.held, `a: Szene ohne Vorrollen oder ungehalten (u ${a.charge && a.charge.u}, Halt ${dockHalt(apa.u).toFixed(2)})`);
   ok(a.battery === 100 && a.charges === 1 && a.rest && a.rest.place === a.town, `a: danach Akku ${a.battery}, ${a.charges} Stopps, Brunnen ${JSON.stringify(a.rest)}`);
 }
-// b) kriechend (5 km/h) neben der Säule L: Der Wagen hält sanft (weniger als 1,5 m), dann beginnt der Stopp
-const b = run({ target: 'Hanau', at: 60, crawl: 1.4, key: 0.5 });
+// b) kriechend (5 km/h) neben der Säule L, dann bremst er selbst (die Welt bremst ihn nicht, plan/COMMON.md §10): Der
+// Stopp beginnt, sobald er in der Zone steht, und der Rand sagt nach L, dass er anhalten soll
+const b = run({ target: 'Hanau', at: 60, crawl: 1.4, key: 0.5, stopAfterKey: true });
 {
   ok(b.pressed && b.pressed.kmh > 3 && b.pressed.offer, `b: beim Druck nicht kriechend oder ohne Angebot ${JSON.stringify(b.pressed)}`);
   ok(b.charge && b.charge.kmh < 0.6 && b.charge.u - b.pressed.u < 1.5 && b.charge.t - b.pressed.t < 1.5 && b.charge.post === b.town, `b: Stopp ${JSON.stringify(b.charge)} nach L ${JSON.stringify(b.pressed)}`);
+  ok(b.toasts.some((x) => x.key === 'ladenHier' && /anhalten/.test(x.text) && x.t >= b.pressed.t), `b: nach L in Fahrt sagt der Rand nicht, dass er anhalten soll (${b.toasts.filter((x) => x.key === 'ladenHier').map((x) => x.text).join(' | ')})`);
   ok(b.battery === 100 && b.rest && b.rest.place === b.town, `b: danach Akku ${b.battery}, Brunnen ${JSON.stringify(b.rest)}`);
 }
 // c) ohne L: stehen bleiben neben der Säule startet nichts (nur der Hinweis kommt alle WAY.remind Sekunden wieder)
@@ -199,8 +207,10 @@ const e = pk >= 0 ? run({ target: 'Würzburg', park: pk, at: PARK.u - 8, key: 1.
 {
   ok(pk >= 0, 'e: kein Ladepark Aschaffenburg');
   if (e) {
-    ok(e.stood && e.stood.u < PARK.halt - 4 && e.pressed && e.pressed.offer, `e: Halt im Park ${JSON.stringify(e.stood)}, L ${JSON.stringify(e.pressed)}`);
-    ok(e.charge && e.charge.park === pk && e.charge.post === -1 && e.charge.name === PARKS[pk].name && near(e.charge.t, e.pressed.t, DT + 1e-6), `e: Ladestopp ${JSON.stringify(e.charge)}`);
+    // (eingeplant: Wer in der Zone neben der Bucht steht, lädt nach POST_ZONE.still von selbst, wie an der geplanten
+    // Säule in d; die Welt bremst ihn nicht bis an den Haltepunkt)
+    ok(e.stood && e.stood.u < PARK.halt - 4, `e: Halt im Park ${JSON.stringify(e.stood)}`);
+    ok(e.charge && e.charge.park === pk && e.charge.post === -1 && e.charge.name === PARKS[pk].name && near(e.charge.t - e.stood.t, POST_ZONE.still, 0.1), `e: Ladestopp ${JSON.stringify(e.charge)}, Halt ${JSON.stringify(e.stood)}`);
     ok(e.plan && e.plan.creep && e.held && e.battery === 100 && e.charges === 1, `e: Szene ${!!(e.plan && e.plan.creep)}, gehalten ${e.held}, Akku ${e.battery}, ${e.charges} Stopps`);
     ok(e.trip.stop < 0, 'e: der geplante Park bleibt nach dem Laden eingeplant');
   }
@@ -215,7 +225,7 @@ console.log(`  a: stand bei u ${a.stood && a.stood.u} m, Hinweis „${(a.toasts.
   ` · b: kriechend ${b.pressed && b.pressed.kmh} km/h, Halt ${b.charge && (b.charge.u - b.pressed.u).toFixed(2)} m nach L, Stopp nach ${b.charge && (b.charge.t - b.pressed.t).toFixed(2)} s` +
   ` · c: ${c.stood ? ((c.offer.length * DT) | 0) + ' s' : '–'} gestanden ohne L, kein Stopp` +
   ` · d: geplant, von selbst nach ${d.charge && (d.charge.t - d.stood.t).toFixed(2)} s` +
-  ` · e: ${e && e.charge ? `${e.charge.name}, L bei u ${e.pressed.u} m (Halt ${PARK.halt}) → Stopp` : '–'}`);
+  ` · e: ${e && e.charge ? `${e.charge.name}, gestanden bei u ${e.stood.u} m (Halt ${PARK.halt}) → Stopp nach ${(e.charge.t - e.stood.t).toFixed(2)} s` : '–'}`);
 
 // --- 2. Eine Ladesäule in jedem Ort, von weitem zu sehen -------------------------------------------------------------
 // „Bitte überprüfe, ob in jedem Ort eine Ladesäule ist – ich habe keine gesehen.“ Jeder Ort der Karte (alle Größen),

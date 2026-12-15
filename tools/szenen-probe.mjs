@@ -376,8 +376,8 @@ async function ladestopp(s) {
 // --- 4. Kaugummiautomat ---------------------------------------------------------------------------------------------
 async function kaugummi(s) {
   const t0 = Date.now();
-  // der nächste Automat auf dem Weg nach Borken (Hessen), in einem Ort, der nicht das Ziel ist (vor dem Brunnen des
-  // Ziels bremst der Wagen für den Brunnen: kaugummi.js free, navi.stopping)
+  // der nächste Automat auf dem Weg nach Borken (Hessen), in einem Ort, der nicht das Ziel ist (zwischen Zielpunkt und
+  // Brunnen des Ziels gibt es keinen Tipp und keine Runde: kaugummi.js free, navi.stopping)
   const at = await s.ev(() => {
     window.__szZiel('Borken (Hessen)');
     const r = __MA.xxl.warpTo('kaugummi', 90, 40000);

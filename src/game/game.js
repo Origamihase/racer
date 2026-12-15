@@ -39,7 +39,7 @@ import { aussenTemp } from './zustand.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
-export { ELEFANT, FACTS, RADAR, ZONE_LEAD } from './parts/ereignisse.js';
+export { ELEFANT, FACTS, RADAR } from './parts/ereignisse.js';
 export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 
 /**
@@ -281,8 +281,13 @@ export class Game {
     this.akku.reset();
     // was OMI in einer Szene sagen wollte und erst danach sagt ([Satz, Stimmung], say)
     this.heldSay = [];
-    // zwischen Zielpunkt und Halt am Brunnen: { sec: Ortsdurchfahrt, still: so lange steht der Wagen schon }
+    // zwischen Zielpunkt und Halt am Brunnen: { sec: Ortsdurchfahrt } (anhalten muss der Spieler selbst)
     this.halt = null;
+    // Hinweise dazu am Rand (ziel.js zielHinweis): steht einer, Ziel des Tipps vorweg, so lange steht er still, zuletzt um
+    this.zielHint = false;
+    this.zielTipp = null;
+    this.zielStand = 0;
+    this.zielNoteT = 0;
     // Für jeden der fünf Jobs hat jemand im Chat eine Spende versprochen – und einer für alle zusammen
     const pledges = this.eco.pledges(5);
     this.jobs = shuffle(JOB_TEMPLATES).slice(0, 5).map((j, i) => ({ ...j, done: false, progress: 0, pledger: viewerName(), pledge: pledges.list[i] }));
@@ -682,8 +687,9 @@ export class Game {
     this.bau.update();
     const sBefore = p.s;
     // Krümmung und Steigung unter dem Wagen (Kurven-Paket, sonst 0); den Rückwärtsgang gibt es nur auf die eigenen
-    // Eingaben des Spielers (ctl.reverse aus main.js) und nie, während die Welt den Wagen am Brunnen anhält
-    p.update(dt, ctl, { wet: W.level, kappa: ctl.kappa || 0, grade: ctl.grade || 0, reverse: ctl.reverse === true && !this.halt && !this.tv });
+    // Eingaben des Spielers (ctl.reverse aus main.js) und nie in der Folge – am Brunnen darf er zurücksetzen, wenn er
+    // zu weit gerollt ist (ZIEL_FENSTER)
+    p.update(dt, ctl, { wet: W.level, kappa: ctl.kappa || 0, grade: ctl.grade || 0, reverse: ctl.reverse === true && !this.tv });
     const ds = p.s - sBefore;
     for (const e of p.events) {
       if (e.type === 'rail') {
@@ -787,7 +793,9 @@ export class Game {
     if (this.tv) this.tickBrunnenTV();
     // ein offener Wunsch aus dem Wunschbrunnen (rubriken.js)
     if (this.wunschOffen) this.wunschTick();
-    else if (this.navi.stopping) this.tickHalt(dt);
+    else if (this.navi.stopping) this.tickHalt();
+    // anhalten am Navi-Ziel muss der Spieler selbst: der Rand sagt, wo (ziel.js zielHinweis)
+    this.zielHinweis(dt);
     this.updateNavi(dt);
     this.exitCall();
     this.studio.countdown(dt);

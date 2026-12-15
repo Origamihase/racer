@@ -225,8 +225,21 @@ export function squareWeight(sq, s) {
 }
 
 /**
+ * Wer fährt (plan/COMMON.md): Strom und Bremse kommen nur vom Spieler. Die Welt bremst ihn an keinem Halt – er hält
+ * selbst an (Besitzer, 14.12.2026: „Am Kaugummi-Automaten soll nicht automatisch gebremst werden. Des Weiteren soll
+ * generell nicht automatisch Gas gegeben werden“; Code-Audit 7, seine Wahl „Alles selbst“). Am Navi-Ziel zählt der
+ * Halt, wenn der Wagen in seiner Spur (lane Meter um ihre Mitte) von before Metern vor bis after Meter hinter dem
+ * Haltepunkt steht – before = STOP_AFTER_SPOT: ab dem Zielpunkt, an dem das Navi die Ankunft zählt; bis after liegt der
+ * Brunnen noch im linken Seitenfenster (SIDE_VIEW). Wer zu weit rollt, darf bis pass Meter hinter dem Haltepunkt
+ * zurücksetzen (Bremse im Stand halten, dann Strom), erst dahinter ist der Brunnen verpasst.
+ */
+export const ZIEL_FENSTER = { before: STOP_AFTER_SPOT, after: 4, pass: 25, lane: 1.2 };
+
+/**
  * Ankunft am Navi-Ziel: kennt den Haltepunkt (vor der Ankunft aus dem Ziel, danach bis zum Stillstand) und meldet,
  * wenn der Wagen dort steht ({type: 'rest', place, sec, square}). Das Spiel kann daran die Brunnen-Szene hängen.
+ * Gebremst wird dafür nur von Fahrern, die Tempolimits und Halte selbst einplanen (Player.lawful: Autopilot und
+ * Prüfstände); der Spieler hält selbst, irgendwo im Fenster (ZIEL_FENSTER, an Säule und Bucht POST_ZONE).
  * Ebenso im Ladepark (geplanter Ladestopp oder rechts hinein, ohne Plan): Halt PARK_STOP_AFTER hinter dem Haltepunkt,
  * neben der freien Heldenbucht, dann {type: 'charge', park, post: −1, name, sec}. Einen Park hat der eigene Weg erst,
  * wenn der Wagen an seiner Ausfahrt abgefahren ist. Und an der Ladesäule eines Orts, wenn dort ein Stopp geplant ist
@@ -238,10 +251,12 @@ export function squareWeight(sq, s) {
 export class Arrival {
   constructor() {
     this.pending = null; // {s, sec, place, park, square} nach dem Ereignis 'arrive' bzw. 'park', bis der Wagen steht
-    this.stopOut = { s: 0, sec: null, place: -1, park: -1 };
+    this.stopOut = { s: 0, sec: null, place: -1, park: -1, post: -1 };
     this.hold = false; // true: nach dem Halt stehen bleiben, bis release() (z. B. während der Brunnen-Szene)
     this.held = null;
     this.stillT = null; // seit wann (Spielzeit) der Wagen in der Zone einer Ladesäule steht
+    this.fensterOut = { a: 0, b: 0, pass: 0, x0: 0, x1: 0 };
+    this.abstandOut = { d: 0, place: -1, park: -1, post: -1, lane: false };
   }
   reset() {
     this.pending = null;
@@ -268,6 +283,7 @@ export class Arrival {
         o.sec = c;
         o.place = -1;
         o.park = -1;
+        o.post = c.place;
         return o;
       }
       const park = c.kind === 'park';
@@ -282,6 +298,7 @@ export class Arrival {
       o.sec = c;
       o.place = park ? -1 : c.place;
       o.park = park ? c.park : -1;
+      o.post = -1;
       return o;
     }
     return null;
@@ -300,20 +317,68 @@ export class Arrival {
     }
     const p = this.pending;
     if (!p) return this.atPost(trip, speed, t);
-    if (speed < 0.15 && Math.abs(trip.s - p.s) < 2) {
+    const f = this.fenster(p);
+    if (speed < 0.15 && trip.section === p.sec && trip.s >= f.a && trip.s <= f.b && trip.x >= f.x0 && trip.x <= f.x1) {
       this.pending = null;
       if (p.park >= 0) return this.chargeAt(trip, { sec: p.sec, park: p.park, post: -1, name: PARKS[p.park].name });
       if (p.post >= 0) return this.chargeAt(trip, { sec: p.sec, park: -1, post: p.post, name: postName(p.post) });
       if (this.hold) this.held = { s: trip.s + 0.3, sec: p.sec, place: p.place, park: p.park };
       return { type: 'rest', place: p.place, sec: p.sec, square: p.square };
     }
-    if (trip.s > p.s + 5 || trip.section !== p.sec) this.pending = null;
+    if (trip.s > f.pass || trip.section !== p.sec) this.pending = null;
     return null;
   }
 
   /**
-   * An der geplanten Ladesäule eines Orts (trip.post): Steht der Wagen POST_ZONE.still Sekunden in ihrer Zone (in der
-   * eigenen Spur neben der Bucht bis kurz hinter den Haltepunkt), beginnt der Ladestopp – einmal je Durchfahrt
+   * Fenster eines Halts p (Meter der Straße): Steht der Wagen von a bis b, quer zwischen x0 und x1, zählt der Halt;
+   * hinter pass ist er verpasst. Am Navi-Ziel ZIEL_FENSTER um den Haltepunkt in der eigenen Spur, an Säule und Bucht
+   * ihre Zone (POST_ZONE, wie Taste L in chargeSpot). Gilt bis zum nächsten Aufruf (ein Objekt für alle).
+   */
+  fenster(p) {
+    const c = p.sec;
+    const f = this.fensterOut;
+    if (p.park >= 0 || p.post >= 0) {
+      const park = p.park >= 0;
+      const pa = c.postAt || POST;
+      f.a = c.s0 + (park ? PARK.u : pa.u) - POST_ZONE.back;
+      f.b = c.s0 + (park ? PARK.halt : pa.halt) + POST_ZONE.ahead;
+      f.pass = Math.max(f.b, p.s + 5);
+      f.x0 = POST_ZONE.x;
+      f.x1 = Infinity;
+      return f;
+    }
+    const F = ZIEL_FENSTER;
+    f.a = p.s - F.before;
+    f.b = p.s + F.after;
+    f.pass = p.s + F.pass;
+    f.x0 = J.L0 - F.lane;
+    f.x1 = J.L0 + F.lane;
+    return f;
+  }
+
+  /**
+   * Wie weit der Wagen vom Fenster des nächsten Halts entfernt ist ({ d, place, park, post, lane } oder null: kein Halt,
+   * oder er steht schon in einer Szene). d in Metern der Straße: < 0 noch davor, > 0 schon dahinter, 0 im Fenster;
+   * place/park/post: welcher Halt (wie in stop), lane: quer in seinem Fenster. Für die Hinweise am Rand: wie weit noch
+   * bis neben den Brunnen, oder dass er zu weit gerollt ist und zurücksetzen darf. Gilt bis zum nächsten Aufruf.
+   */
+  abstand(trip) {
+    if (this.held) return null;
+    const p = this.stop(trip);
+    if (!p) return null;
+    const f = this.fenster(p);
+    const o = this.abstandOut;
+    o.d = trip.s < f.a ? trip.s - f.a : trip.s > f.b ? trip.s - f.b : 0;
+    o.place = p.place;
+    o.park = p.park;
+    o.post = p.post ?? -1;
+    o.lane = trip.x >= f.x0 && trip.x <= f.x1;
+    return o;
+  }
+
+  /**
+   * An der geplanten Ladesäule eines Orts (trip.post) und im Ladepark: Steht der Wagen POST_ZONE.still Sekunden in
+   * ihrer Zone (in der eigenen Spur neben der Bucht bis kurz hinter den Haltepunkt), beginnt der Ladestopp – einmal je Durchfahrt
    * (sec.charged); der Wagen setzt von hier in die Bucht (charge.js stopPlan rollt ihn dafür erst vor bis an den
    * Haltepunkt). Ohne Plan nie von selbst: Wer dort nur hält (zum Winken, für einen Mitleidskauf, für den
    * Gegenverkehr), entscheidet mit L (charge). Ampeln und Verkehr in der eigenen Spur gibt es in den Orten nicht.
@@ -323,13 +388,19 @@ export class Arrival {
     const Z = POST_ZONE;
     const u = c ? trip.s - c.s0 : 0;
     const pa = c && c.postAt ? c.postAt : POST;
-    if (t === undefined || this.held || !c || c.kind !== 'stadt' || c.start || c.postS === undefined || c.charged || c.place !== trip.post || speed >= 0.15 || u < pa.u - Z.back || u > pa.halt + Z.ahead || trip.x < Z.x) {
+    // im Ladepark ebenso, schon vor dem Haltepunkt (geladen wird an jedem Park, an dem der Wagen hält; an einem Rasthof
+    // der Landstraße nur mit Plan, wie in stop)
+    const park = !!c && c.kind === 'park' && c.spotS !== undefined && c.park >= 0 && (!c.inline || c.park === trip.stop);
+    const post = !!c && c.kind === 'stadt' && !c.start && c.postS !== undefined && c.place === trip.post;
+    const mid = park ? PARK.u : pa.u;
+    const halt = park ? PARK.halt : pa.halt;
+    if (t === undefined || this.held || (!park && !post) || c.charged || speed >= 0.15 || u < mid - Z.back || u > halt + Z.ahead || trip.x < Z.x) {
       this.stillT = null;
       return null;
     }
     if (this.stillT === null) this.stillT = t;
     if (t - this.stillT < Z.still) return null;
-    return this.chargeAt(trip, { sec: c, park: -1, post: c.place, name: postName(c.place) });
+    return this.chargeAt(trip, park ? { sec: c, park: c.park, post: -1, name: PARKS[c.park].name } : { sec: c, park: -1, post: c.place, name: postName(c.place) });
   }
 
   /**
@@ -361,8 +432,8 @@ export class Arrival {
 
   /**
    * Taste L am Ladeplatz (chargeSpot): Steht der Wagen, beginnt der Ladestopp jetzt (Ereignis 'charge' als Ergebnis);
-   * kriecht er noch, bremst ihn der Begrenzer sanft zum Stand (Halt nach dem Bremsweg mit BRAKE_PLAN, wie am Ziel), und
-   * dort meldet update das Ereignis. null: hier gibt es nichts zu laden, oder es beginnt erst nach dem Bremsen.
+   * kriecht er noch, merkt sich die Welt den Halt, und sobald der Spieler in der Zone steht (er bremst selbst), meldet
+   * update das Ereignis. null: hier gibt es nichts zu laden, oder es beginnt erst nach dem Bremsen.
    */
   charge(trip, speed) {
     const o = this.chargeSpot(trip, speed, true);
@@ -442,14 +513,15 @@ function capOver(sections, s, out) {
 
 /**
  * Grenzen, Spuren und Tempo für die nächste Bewegung des Spielers (trip.profile an seiner jetzigen Stelle, also vor der
- * Bewegung, mit Vorausschau). out: {left, right, shoulder, lanes, extraLane, vmax, decel, hold, holdDecel, posted,
+ * Bewegung, mit Vorausschau). out: {left, right, shoulder, lanes, extraLane, vmax, decel, posted,
  * slack, closing}.
  * - Verzögerungs-/Beschleunigungsstreifen zählen als Spur bei J.L0 (kein Standstreifen).
  * - Tempo: Limit hier und jedes Limit voraus mit BRAKE_PLAN erreichbar; wer auf dem Verzögerungsstreifen ist (oder an
  *   einem Autobahnende), plant schon mit der Rampe. decel: BRAKE_PLAN, solange vmax deshalb gerade fällt, sonst 0.
- *   Das gilt für Tempomat, Autopilot und brave Fahrer (Player.lawful); posted: das Limit hier in km/h (0 = keins).
- * - Halt am Navi-Ziel: stop = {s} (Arrival.stop), dann fällt das Tempo bis dorthin auf 0 – in vmax und für jeden
- *   Fahrer in hold (holdDecel wie decel): Schneller als erlaubt darf der Spieler überall fahren, am Halt hält er.
+ *   Das gilt nur für Fahrer, die vmax selbst einhalten (Player.lawful: Autopilot und Prüfstände); der Tempomat hält
+ *   allein das Tempo, das der Spieler mit Strom erreicht hat (Code-Audit 7). posted: das Limit hier in km/h (0 = keins).
+ * - Halt am Navi-Ziel: stop = {s} (Arrival.stop), dann fällt vmax bis dorthin auf 0 – wieder nur für lawful. Das
+ *   Strompedal des Spielers kennt weder Tempolimit noch Halt: Er darf überall zu schnell fahren und hält selbst an.
  * - slack: die Grenzen wandern mit der Strecke (Verengung, Brunneninsel) und schieben den quer ruhenden Wagen nur mit.
  */
 export function limitsFor(trip, out, stop = null) {
@@ -463,8 +535,6 @@ export function limitsFor(trip, out, stop = null) {
   out.vmax = P.limit > 0 ? P.limit / 3.6 : Infinity;
   out.decel = 0;
   out.posted = P.limit > 0 ? P.limit : 0;
-  out.hold = Infinity;
-  out.holdDecel = 0;
   out.slack = LIMIT_SLACK;
   // rückwärts höchstens bis an den Anfang des eigenen Abschnitts: Gabelung, Einfädeln, Ortsmitte und Überfahrt dahinter
   // sind entschieden und gezählt (trip.update meldet sie nur vorwärts, und nur einmal)
@@ -472,13 +542,9 @@ export function limitsFor(trip, out, stop = null) {
   capOver(trip.cur.sections, s, out);
   const f = P.sec.fork;
   if (f && !f.taken && f.branch && (f.forced || (P.decel && trip.x > J.laneEdge))) capOver(f.branch.sections, s, out);
-  // Halt: geplant 0,3 m vor dem Haltepunkt (der Begrenzer läuft ein wenig nach)
-  if (stop) {
-    const d = stop.s - 0.3 - s;
-    capTo(out, 0, d);
-    out.hold = d > 0 ? Math.sqrt(2 * BRAKE_PLAN * d) : 0;
-    out.holdDecel = d > 0 ? BRAKE_PLAN : 0;
-  }
+  // Halt: geplant 0,3 m vor dem Haltepunkt (der Begrenzer läuft ein wenig nach) – nur für Fahrer, die vmax selbst
+  // einhalten (Player.lawful); das Strompedal des Spielers kennt keinen Halt (ZIEL_FENSTER)
+  if (stop) capTo(out, 0, stop.s - 0.3 - s);
   // Brunneninsel: die Gegenspur ist dort gesperrt, unsere Spur bleibt frei
   if (P.kind === 'stadt') out.left = squareXmin(squareOf(P.sec), s, out.left);
   out.closing = P.closing;
