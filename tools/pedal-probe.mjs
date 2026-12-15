@@ -4,8 +4,10 @@
 // der eingeplanten Ladesäule bis zum Stand, und der Tempomat bremste vor jedem Tempolimit und 250 m vor dem 120-Schild
 // eines Blitzers – auch ohne Radarwarner. Der Prüfstand, der PR 216 bewachen sollte, las nur den Quelltext.
 //
-//   npm run pedal                        (braucht docs/game.js: npm run build)
-//   npm run pedal -- --nur ziel,blitzer  nur Teile: ziel, halt, zurueck, blitzer, ort, laden, fahrt (mit Komma mehrere)
+//   npm run pedal                        (braucht docs/game.js: npm run build) alle Teile, je in eigenem Prozess
+//   npm run pedal -- --parallel 2        höchstens 2 Teile gleichzeitig (sonst Kerne des Rechners, höchstens 4)
+//   npm run pedal -- --nur ziel,blitzer  nur Teile: ziel, halt, zurueck, blitzer, ort, laden, fahrt (mit Komma
+//                                        mehrere; hintereinander in einem Prozess)
 //
 // Im echten Spiel lenkt der Autopilot (Spur und Kurven), die Pedale stellt die Probe wie ein Mensch: Sie hängt sich
 // vor Player.update und setzt Strom und Bremse der Fahrersteuerung (die Szenen haben ihre eigene, die bleibt, wie sie
@@ -22,12 +24,15 @@
 // 2. halt: Navi-Ziel Hanau, der Fahrer bremst selbst und hält neben dem Brunnen – die Folge beginnt.
 // 3. zurueck: Er rollt in Hanau 9 m zu weit: keine Folge, der Rand sagt, wie weit; Bremse im Stand halten (R), zurück neben den
 //    Brunnen – die Folge beginnt.
-// (Die drei Teile am Brunnen fahren je in einer frisch geöffneten Seite vom Start in Erlensee nach Hanau, die übrigen
-// nacheinander in einer weiteren.)
+// (Jeder Teil fährt in einer frisch geöffneten Seite vom Start in Erlensee los; mit --nur fahren die drei Teile am
+// Brunnen je in einer eigenen Seite, die übrigen nacheinander in einer weiteren. Gezeichnet wird unterwegs nicht.)
 // 4. ort: Tempomat auf 90 km/h auf der Landstraße, ein Ort mit Tempo 50 voraus – im Ort noch 90 km/h.
 // 5. blitzer: Tempomat auf 160 km/h, ein Blitzer auf der Autobahn, kein Radarwarner – an der Kamera noch 160 km/h.
 // 6. laden: Ladestopp eingeplant, voller Strom – der Wagen fährt an Säule bzw. Park vorbei, kein Ladestopp.
 // 7. fahrt: zwei Minuten freie Fahrt, abwechselnd 40 s Strom und 20 s ohne Pedal, mit allem, was unterwegs kommt.
+import { spawn } from 'node:child_process';
+import { availableParallelism } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { oeffne } from './lib/spielseite.mjs';
 
 const arg = (name) => {
@@ -175,11 +180,23 @@ function einrichten() {
   };
 }
 
+/**
+ * Die Welt sek Sekunden weiterlaufen lassen (Bilder zu je 1/30 s) wie s.schritt, aber ohne zu zeichnen: Die Probe
+ * braucht keine Bilder, und in Chromium ohne Grafikkarte kostete das Zeichnen zwei Drittel ihrer Zeit (CI 15.12.2026:
+ * 44 Minuten statt 12).
+ */
+function lauf(s, sek) {
+  return s.ev((a) => {
+    window.__UHR.vor(a * 1000);
+    __MA.step(a, 1 / 30, false);
+  }, sek);
+}
+
 async function fahre(s, sekunden, bis = null, dt = 0.5) {
   for (let t = 0; t < sekunden; t += dt) {
     if (bis && (await s.ev(bis))) return t;
     await s.ev(() => window.__ppHalteZiel());
-    await s.schritt(dt);
+    await lauf(s, dt);
   }
   return bis ? null : sekunden;
 }
@@ -204,14 +221,14 @@ async function zielUnterStrom(s) {
   });
   if (!ok(z !== null, 'ziel: Der Brunnenplatz von Hanau liegt nicht auf dem Weg')) return;
   const at = z.at;
-  await s.setzen();
+  await lauf(s, 6 / 30);
   await verstoesse(s);
   let minKmh = Infinity;
   let spotKmh = null;
   let folge = false;
   for (let t = 0; t < 30; t += 0.5) {
     await s.ev(() => window.__ppHalteZiel());
-    await s.schritt(0.5);
+    await lauf(s, 0.5);
     const q = await s.ev((at) => ({ s: __MA.game.player.s, kmh: __MA.game.player.speed * 3.6, tv: __MA.tv.on || !!__MA.game.tv }), at);
     if (q.s > at - 150) minKmh = Math.min(minKmh, q.kmh);
     if (spotKmh === null && q.s >= at) spotKmh = q.kmh;
@@ -234,7 +251,7 @@ async function selbstAnhalten(s, zuWeit) {
     return window.__ppZiel('Hanau', 300);
   });
   if (!ok(z !== null, `${name}: Der Brunnenplatz von Hanau liegt nicht auf dem Weg`)) return;
-  await s.setzen();
+  await lauf(s, 6 / 30);
   // der Haltepunkt am Brunnen (plan.js STOP_AFTER_SPOT hinter dem Zielpunkt); zu weit: 9 m dahinter
   const halt = await s.ev((zuWeit) => {
     const T = __MA.trip;
@@ -304,12 +321,20 @@ async function blitzer(s) {
     __MA.game.up.radar = 0;
     window.__PP.lastV = null;
     window.__PP.leer = true;
-    const r = __MA.xxl.warpTo('ab', 20, 60000);
+    if (!__MA.xxl.warpTo('ab', 20, 60000)) return null;
+    // ein Stück Autobahn, auf dem 3 km keine Ausfahrt kommt: Bis 160 km/h braucht der Wagen gut 600 m, und hinter dem
+    // Blitzer muss noch 1,4 km Autobahn sein (ereignisse.js notBlocked), sonst stellt das Spiel ihn nicht auf
+    let r = null;
+    for (let k = 0; k < 60 && !r; k++) {
+      const nx = __MA.trip.nextExit();
+      if (__MA.trip.section.kind === 'ab' && (!nx || nx.dist > 3000)) r = { at: p.s };
+      else __MA.xxl.warp(nx ? nx.dist + 200 : 500);
+    }
     p.speed = 100 / 3.6;
     return r;
   });
-  if (!ok(r !== null, 'blitzer: keine Autobahn auf dem Weg')) return;
-  await s.setzen();
+  if (!ok(r !== null, 'blitzer: keine Autobahn ohne Ausfahrt auf 3 km auf dem Weg')) return;
+  await lauf(s, 6 / 30);
   // Strom bis 160 km/h, dann nie wieder ein Pedal: Der Tempomat hält, was der Spieler erreicht hat
   await s.ev(() => {
     window.__PP.fuss = window.__ppTempomat(160);
@@ -341,7 +366,7 @@ async function blitzer(s) {
   let min = Infinity;
   let set = null;
   for (let t = 0; t < 60 && atCam === null; t += 0.25) {
-    await s.schritt(0.25);
+    await lauf(s, 0.25);
     const q = await s.ev(() => {
       const g = __MA.game;
       return { s: g.player.s, kmh: g.player.speed * 3.6, set: g.player.cruiseSet, b: g.blitzer ? g.blitzer.camS : null };
@@ -381,7 +406,7 @@ async function ort(s) {
     return r;
   });
   if (!ok(r !== null, 'ort: kein Ort auf dem Weg')) return;
-  await s.setzen();
+  await lauf(s, 6 / 30);
   // Strom bis 90 km/h, dann nie wieder ein Pedal: Der Tempomat hält
   await s.ev(() => {
     window.__PP.fuss = window.__ppTempomat(90);
@@ -395,7 +420,7 @@ async function ort(s) {
   let posted = 0;
   let set = null;
   for (let t = 0; t < 40 && im === null; t += 0.25) {
-    await s.schritt(0.25);
+    await lauf(s, 0.25);
     const q = await s.ev(() => {
       const p = __MA.game.player;
       const T = __MA.trip;
@@ -469,7 +494,8 @@ async function freieFahrt(s) {
 /** Eine frische Seite (Start in Erlensee), darin die Teile der Reihe nach. */
 async function seite(teile) {
   if (!teile.some(([n]) => teil(n))) return;
-  const s = await oeffne({ keim: 3 });
+  // (klein: Gezeichnet wird nur beim Laden und bis zur Fahrt)
+  const s = await oeffne({ keim: 3, breite: 320, hoehe: 180 });
   try {
     await s.ev(einrichten);
     for (const [n, fn] of teile) {
@@ -487,9 +513,51 @@ async function seite(teile) {
     await s.zu();
   }
 }
-await seite([['ziel', zielUnterStrom]]);
-await seite([['halt', (s) => selbstAnhalten(s, false)]]);
-await seite([['zurueck', (s) => selbstAnhalten(s, true)]]);
-await seite([['ort', ort], ['blitzer', blitzer], ['laden', laden], ['fahrt', freieFahrt]]);
-console.log(`${checks - fails}/${checks} Prüfungen bestanden (${sek(t00)})`);
-if (fails) process.exit(1);
+/**
+ * Ohne --nur: jeder Teil in einem eigenen Prozess mit eigener Seite, bis zu --parallel (sonst so viele, wie der
+ * Rechner Kerne hat, höchstens 4) gleichzeitig. Hintereinander in einer Seite dauerte die Probe auf CI 44 Minuten.
+ * Was ein Teil schreibt, steht zusammen, sobald er fertig ist.
+ */
+async function alleTeile() {
+  const neben = Math.max(1, Number(arg('parallel')) || Math.min(4, availableParallelism()));
+  const datei = fileURLToPath(import.meta.url);
+  const offen = [...TEILE];
+  let summe = 0;
+  let gut = 0;
+  let rot = 0;
+  const einer = async () => {
+    while (offen.length) {
+      const n = offen.shift();
+      const r = await new Promise((fertig) => {
+        const k = spawn(process.execPath, [datei, '--nur', n], { stdio: ['ignore', 'pipe', 'pipe'] });
+        let text = '';
+        k.stdout.on('data', (d) => (text += d));
+        k.stderr.on('data', (d) => (text += d));
+        k.on('close', (code) => fertig({ code, text }));
+      });
+      const m = /(\d+)\/(\d+) Prüfungen bestanden/.exec(r.text);
+      if (m) {
+        gut += Number(m[1]);
+        summe += Number(m[2]);
+      }
+      if (r.code !== 0 || !m) rot++;
+      const zeilen = r.text.split('\n').filter((z) => z && !/Prüfungen bestanden/.test(z));
+      console.log(zeilen.join('\n') + (r.code !== 0 && !zeilen.some((z) => z.startsWith('✗')) ? `\n✗ ${n}: Prozess endet mit ${r.code}` : ''));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(neben, offen.length) }, einer));
+  console.log(`${gut}/${summe} Prüfungen bestanden (${sek(t00)}, ${neben} Teile gleichzeitig)`);
+  if (rot || gut < summe) process.exit(1);
+}
+
+const TEILE = ['ziel', 'halt', 'zurueck', 'ort', 'blitzer', 'laden', 'fahrt'];
+if (!NUR) {
+  await alleTeile();
+} else {
+  await seite([['ziel', zielUnterStrom]]);
+  await seite([['halt', (s) => selbstAnhalten(s, false)]]);
+  await seite([['zurueck', (s) => selbstAnhalten(s, true)]]);
+  await seite([['ort', ort], ['blitzer', blitzer], ['laden', laden], ['fahrt', freieFahrt]]);
+  console.log(`${checks - fails}/${checks} Prüfungen bestanden (${sek(t00)})`);
+  if (fails) process.exit(1);
+}

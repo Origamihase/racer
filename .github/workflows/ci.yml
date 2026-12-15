@@ -135,8 +135,10 @@ jobs:
   dauerfahrt:
     name: Dauerfahrt
     runs-on: ubuntu-latest
-    # (Pedal-Probe lokal rund 8 Minuten, meist Fahrphysik und Aufbau der Welt)
-    timeout-minutes: 55
+    # (Dauerfahrt auf CI rund 14 Minuten; die Pedal-Probe zeichnet nicht und fährt ihre sieben Teile zu viert
+    # gleichzeitig, lokal knapp 2 Minuten. Am 15.12.2026 zeichnete sie noch und fuhr alles nacheinander: grün, aber
+    # nach 44 Minuten, und der Job lief in seine Zeitgrenze.)
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
 
@@ -159,6 +161,7 @@ jobs:
 
       - name: Pedal-Probe (das Spiel bremst nie und gibt nie Strom für den Spieler)
         if: always()
+        timeout-minutes: 20
         run: npm run pedal
 
   # (Code-Audit 6, Befund 1) die Szenen des Spiels und die Brunnen aus der Nähe, in jedem Zustand und im Winter: Die
