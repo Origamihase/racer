@@ -5,7 +5,8 @@
 // 3. Die Welt neben der Straße (world/xxl/landcover.js, fieldplan.js) folgt der Karte: auf Fahrten durch Deutschland
 //    sind die Läufe lückenlos, lang genug und für denselben Abschnitt dieselben; Felder liegen nur an Landstraßen und
 //    Zubringern, nur in Ackerläufen, nie auf Brücken oder an den Enden des Abschnitts, und überlappen sich nicht. Ihre
-//    Flächen (world/xxl/roadkit.js) zeigen mit der Vorderseite nach oben, auf beiden Seiten der Straße.
+//    Flächen (world/xxl/roadkit.js) zeigen mit der Vorderseite nach oben, auf beiden Seiten der Straße, und kein
+//    Dreieck eines Ackers ist breiter als FIELD_QUER oder länger als eine Stützweite (sonst bleibt es in der Kurve gerade).
 // 4. Der Horizont (map/skyline.js): vor München die Alpen im Süden, im Breisgau der Schwarzwald im Osten, in Hamburg
 //    flach; Schnee nur, wo die Gipfel hoch genug sind.
 const G = await import('../src/map/graph.js');
@@ -16,7 +17,7 @@ const { fieldsOf, CROPS, FIELD } = await import('../src/world/xxl/fieldplan.js')
 const { bridgesOf } = await import('../src/world/xxl/bridgeplan.js');
 const { skyline, ringAt } = await import('../src/map/skyline.js');
 const { Trip, J } = await import('../src/game/trip.js');
-const { buildPiece } = await import('../src/world/xxl/roadkit.js');
+const { buildPiece, FIELD_QUER } = await import('../src/world/xxl/roadkit.js');
 
 let fails = 0;
 let checks = 0;
@@ -148,6 +149,8 @@ function feldOben(sec, F) {
     const g = buildPiece(MATS, sec, null, null, f.s0, Math.min(f.s1, f.s0 + 40), false);
     let up = 0;
     let down = 0;
+    let breit = 0;
+    let lang = 0;
     g.traverse((o) => {
       if (!o.isMesh || o.material !== MATS.field) return;
       const P = o.geometry.attributes.position.array;
@@ -158,9 +161,17 @@ function feldOben(sec, F) {
         const ny = (P[b + 2] - P[a + 2]) * (P[c] - P[a]) - (P[b] - P[a]) * (P[c + 2] - P[a + 2]);
         if (ny > 0) up++;
         else down++;
+        breit = Math.max(breit, Math.max(P[a], P[b], P[c]) - Math.min(P[a], P[b], P[c]));
+        lang = Math.max(lang, Math.max(P[a + 2], P[b + 2], P[c + 2]) - Math.min(P[a + 2], P[b + 2], P[c + 2]));
       }
     });
     ok(up > 0 && down === 0, `${sec.kind} ${sec.de}: Acker ${side < 0 ? 'links' : 'rechts'} bei ${(f.s0 - sec.s0).toFixed(0)} m liegt mit ${down} von ${up + down} Dreiecken auf dem Rücken`);
+    // Die Welt wird Ecke für Ecke gebogen: Ein Dreieck quer über den ganzen Acker (bis 110 m) blieb in einer
+    // Landstraßenkurve gerade und lag 0,9 m neben der Fläche (Code-Audit 8, Welt-Probe). Quer darf zur Bandbreite
+    // noch die Änderung des Straßenrands innerhalb einer Stützweite kommen (unter einem Meter), längs die Rundung der
+    // Lage in float32.
+    stat.fieldBreit = Math.max(stat.fieldBreit ?? 0, breit);
+    ok(breit <= FIELD_QUER + 1 && lang <= 8 + 1e-3, `${sec.kind} ${sec.de}: Acker ${side < 0 ? 'links' : 'rechts'} bei ${(f.s0 - sec.s0).toFixed(0)} m (${(f.d1 - f.d0).toFixed(0)} m tief): ein Dreieck ist ${breit.toFixed(1)} m breit und ${lang.toFixed(1)} m lang (höchstens ${FIELD_QUER} m und eine Stützweite von 8 m) – in einer Kurve bliebe es gerade`);
   }
 }
 function drive(from, to) {
@@ -237,7 +248,7 @@ console.log(
 console.log(
   `Welt: ${stat.trips} Fahrten, ${stat.secs} Abschnitte, ${stat.km.toFixed(1)} km je Seite: ` +
     KINDS.map((k) => `${k} ${((stat.kinds[k] / (2 * stat.km)) * 100).toFixed(0)} %`).join(', ') +
-    `; ${stat.fields} Felder (${stat.fieldKm.toFixed(1)} km, ${[...stat.crops].join(', ')}) in ${tWorld} ms`,
+    `; ${stat.fields} Felder (${stat.fieldKm.toFixed(1)} km, ${[...stat.crops].join(', ')}; Dreiecke quer bis ${(stat.fieldBreit ?? 0).toFixed(1)} m) in ${tWorld} ms`,
 );
 console.log(
   `Horizont (${tSky.toFixed(1)} ms): München Süden ${(maxIn(mu.far, 150, 210) * DEG).toFixed(2)}°, Freiburg Osten ${(maxIn(fr.near, 60, 120) * DEG).toFixed(2)}°, Hamburg ${(all(hh, 'near') * DEG).toFixed(2)}°, Innsbruck ${(all(ib, 'near') * DEG).toFixed(1)}°`,

@@ -360,6 +360,13 @@ function paverTexture(colors) {
   return pavingTexture(paverPat, colors);
 }
 const GROUND_Y_FIELD = -0.02; // auf Höhe des Bodens (ground.js GROUND_Y), der Polygon-Versatz hebt die Äcker darüber
+// Äcker quer in Bändern von höchstens so viel Metern. Die Welt wird erst im Shader zur Kurve gebogen, Ecke für Ecke
+// (curve.js), und ein Acker ist bis 110 m tief (FIELD.depth): Lief ein Viereck mit 8 m Stützweite in einem Stück quer
+// über den ganzen Acker, blieb seine Diagonale in der Kurve gerade und lag in einer Landstraßenkurve mit 160 m Radius
+// 0,9 m neben der gebogenen Fläche – die Reihen knickten (Code-Audit 8, Welt-Probe am ersten Halt an einer Brücke der
+// Landstraße). Der Fehler wächst mit Breite mal Stützweite; 16 m mal 8 m bleibt unter dem der Fahrbahn selbst
+// (rund 15 m breit, 10 m Stützweite). tools/landschaft-test.mjs prüft es an jedem Acker.
+export const FIELD_QUER = 16;
 
 /** Meter je Kachel längs (Pflasterstreifen, Plattenweg) und quer (Pflasterstreifen; der Plattenweg zählt Platten). */
 const STRIP_TILE = STRIP_LEN * STRIP_NV;
@@ -918,26 +925,26 @@ export function buildPiece(mats, sec, prev, next, sa, sb, inCurve) {
       const jit = h - Math.floor(h);
       tone.setRGB(C.rgb[0] * (0.92 + jit * 0.14), C.rgb[1] * (0.92 + jit * 0.12), C.rgb[2] * (0.94 + jit * 0.1), THREE.SRGBColorSpace);
       const step = inCurve ? 3 : 8;
-      let last = -1;
+      // quer in nq Bänder (FIELD_QUER): Jede Reihe von Ecken geht vom Rand der Straße (d0) bis zum Ende des Ackers (d1)
+      const nq = Math.max(1, Math.ceil((f.d1 - f.d0) / FIELD_QUER - 1e-9));
+      let last = null;
       for (let s = a; ; s = Math.min(b, s + step)) {
         crossSection(sec, prev, next, s, XF);
         const band = XF.kerb ? KERB.pave + KERB.garden : XF.rails ? Math.max(VERGE, 1.6) : XF.verge;
         const edge = (f.side < 0 ? XF.aL - band : XF.aR + band) + off(s);
-        const x0 = edge + f.side * f.d0;
-        const x1 = edge + f.side * f.d1;
         const z = -(s - sRef);
-        const u0 = f.along ? f.d0 / C.row : s / C.row;
-        const u1 = f.along ? f.d1 / C.row : s / C.row;
-        const v0 = f.along ? s / FIELD_V : f.d0 / FIELD_V;
-        const v1 = f.along ? s / FIELD_V : f.d1 / FIELD_V;
-        const i0 = fieldBuf.vert(x0, GROUND_Y_FIELD, z, 0, 1, 0, u0, v0);
-        const i1 = fieldBuf.vert(x1, GROUND_Y_FIELD, z, 0, 1, 0, u1, v1);
-        fieldBuf.color(tone.r, tone.g, tone.b);
-        fieldBuf.color(tone.r, tone.g, tone.b);
-        // Vorderseite nach oben: links der Straße laufen x0 → x1 nach außen, also andersherum (sonst lag der Acker
-        // mit der Rückseite oben, DoubleSide kehrte die Normale nach unten, und er blieb ohne Sonne fast schwarz)
-        if (last >= 0) upQuad(fieldBuf, last, last + 1, i1, i0);
-        last = i0;
+        const reihe = [];
+        for (let j = 0; j <= nq; j++) {
+          const d = j === nq ? f.d1 : f.d0 + ((f.d1 - f.d0) * j) / nq;
+          const u = f.along ? d / C.row : s / C.row;
+          const v = f.along ? s / FIELD_V : d / FIELD_V;
+          reihe.push(fieldBuf.vert(edge + f.side * d, GROUND_Y_FIELD, z, 0, 1, 0, u, v));
+          fieldBuf.color(tone.r, tone.g, tone.b);
+        }
+        // Vorderseite nach oben (upQuad): Lag der Acker mit der Rückseite oben, kehrte DoubleSide die Normale nach
+        // unten, und er blieb ohne Sonne fast schwarz (links der Straße bis 08.12.2026)
+        if (last) for (let j = 0; j < nq; j++) upQuad(fieldBuf, last[j], last[j + 1], reihe[j + 1], reihe[j]);
+        last = reihe;
         if (s >= b) break;
       }
     }
