@@ -893,7 +893,19 @@ hookStop();
 hookTv();
 
 // --- Fenstergröße & Auflösung -----------------------------------------------------
+// die Punktdichte, mit der die Schärfe (quality.pr) zuletzt bestimmt wurde
+let dprNow = window.devicePixelRatio || 1;
 function onResize() {
+  // die Punktdichte hat sich geändert (Browser-Zoom, Fenster auf einem anderen Bildschirm): Schärfe neu wie beim Laden
+  // der Seite, fest wie „Auto“ (applySettings). (Audit 8, Befund UT-4, 16.12.2026: Sie blieb auf dem Wert des Starts –
+  // von 1 auf 2 zeichnete „Hoch“ mit halber Auflösung, von 2 auf 1 mit 2,25-fachen Bildpunkten)
+  const dpr = window.devicePixelRatio || 1;
+  if (dpr !== dprNow) {
+    dprNow = dpr;
+    quality = qualityPreset();
+    auto.reset(quality.pr);
+    pixelRatio = quality.pr;
+  }
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   drawSize();
@@ -994,6 +1006,9 @@ function frame(now) {
 function step(dt, { render = true } = {}) {
   simT += dt;
   stateT += dt;
+  // (ein Wechsel der Punktdichte meldet nicht immer ein resize – Chromium mit emulierter Punktdichte etwa weder resize
+  // noch matchMedia: Jeder Schritt sieht nach, onResize stellt die Schärfe neu)
+  if ((window.devicePixelRatio || 1) !== dprNow) onResize();
   input.poll();
   pollMenuPad(menus.open);
   const p = game.player;
