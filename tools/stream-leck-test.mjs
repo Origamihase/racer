@@ -18,8 +18,17 @@
 //   5. Das HUD (ui.js, echt, in einem kleinen DOM): Endet der Stream mitten in einer Folge BrunnenTV – in jedem ihrer
 //      Abschnitte –, zeigt es nach dem nächsten Start dasselbe wie ein frisches (Audit 8, Befund C2, 16.12.2026:
 //      Herrn Schönnbruns Karte blieb stehen).
-// Gegenprobe am Ende: Ein eingebautes Leck und eine eingebaute alte Zeitmarke werden gefunden.
+//   6. Statisch, für jedes Feld, auch eins, das die Fahrt des ersten Streams nie berührt: Jedes Feld, das eine Methode
+//      einer Klasse in src/game schreibt (`this.x = …`), setzt auch ihr Reset (reset() oder start(), samt der eigenen
+//      Methoden, die er ruft; Game mit seinen Teilen aus src/game/parts als eine Klasse, Reset = start). Ausnahmen nur
+//      mit Grund in RESET_FREI. (Code-Audit 9, Befund WT2, 16.12.2026: 1. bis 3. sehen nur Felder, die der erste Stream
+//      verändert; er kommt nie nach München, nie in ein Land mit Linksverkehr – ein Game.start ohne herzMuenchen und
+//      ein Linksfahrt.reset ohne done blieben grün.)
+// Gegenprobe am Ende: Ein eingebautes Leck und eine eingebaute alte Zeitmarke werden gefunden; in 6. ein aus dem Reset
+// gestrichenes Feld (Game und eine zweite Klasse).
 //   node tools/stream-leck-test.mjs
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import * as espree from 'espree';
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { Trip, J } from '../src/game/trip.js';
@@ -384,6 +393,123 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
   neu.ui.brunnenTV(0);
   ok(mit > 0 && !unterschiede(sFrisch, sicht(neu.ui)).length, `Gegenprobe HUD: stehende Bauchbinde ${mit} Unterschiede, ausgeblendet ${unterschiede(sFrisch, sicht(neu.ui)).length}`);
   if (fails === vorher) console.log(`  HUD: nach dem Ende in der Folge (${MOMENTE.map(([n]) => n).join(', ')}; auch Neustart) zu sehen wie frisch nach dem Start (${sFrisch.size} sichtbare Elemente)`);
+
+}
+
+// --- 6. Statisch: ein Feld, das der Reset nie setzt ------------------------------------------------------------------
+/**
+ * Felder, die eine Methode schreibt und der Reset ihrer Klasse nicht – mit Grund. 'Klasse.feld', oder 'Klasse' für alle
+ * Felder einer Klasse, die je Stream neu gebaut wird.
+ */
+const RESET_FREI = [
+  ['Game.sirenLevel', 'Lautstärke des Martinshorns: update setzt sie am Anfang jedes Bilds (0, dann die Polizei), startTitle auf 0'],
+  ['Game.device', 'das Eingabegerät des Spielers (Tastatur, Touch, Gamepad) gehört zur Sitzung, nicht zum Stream: genannt wird die Taste des zuletzt bedienten'],
+  ['WorldNavi.list', 'Zwischenspeicher der Gebotsziele: WorldNavi.reset leert listKey, candidates() rechnet die Liste vor dem ersten Lesen neu (wie in BLEIBT)'],
+  ['Player.mayR', 'Player.update schreibt es am Anfang jedes Bilds aus env.reverse, bevor reverseStep es liest (wie in BLEIBT)'],
+  ['SteerControl.cancelT', 'Zeit des letzten Abbruch-Tipps, gelesen nur zusammen mit lc.back und gleich pressT; reset setzt lc = null und pressT = −1e9'],
+  ['Wetten.shown', 'die zuletzt gezeigte Zeile der Wette: watch() liest sie nur bei laufender Wette, accept() schreibt sie (row) beim Annehmen davor'],
+  ['Trip', 'die Fahrt baut die Welt je Stream neu (world/xxl/world.js reset: new Trip)'],
+];
+const SRC_GAME = new URL('../src/game/', import.meta.url);
+/** Alle Quelltexte unter src/game: relativer Pfad → Text */
+function spielQuellen() {
+  const out = new Map();
+  const lauf = (dir, rel) => {
+    for (const f of readdirSync(dir)) {
+      const pfad = new URL(f, dir);
+      if (statSync(pfad).isDirectory()) lauf(new URL(f + '/', dir), rel + f + '/');
+      else if (f.endsWith('.js')) out.set(rel + f, readFileSync(pfad, 'utf8'));
+    }
+  };
+  lauf(SRC_GAME, '');
+  return out;
+}
+function besuche(n, f) {
+  if (!n || typeof n.type !== 'string') return;
+  f(n);
+  for (const k in n) {
+    const v = n[k];
+    if (Array.isArray(v)) v.forEach((c) => besuche(c, f));
+    else if (v && typeof v.type === 'string') besuche(v, f);
+  }
+}
+/**
+ * Felder, die eine Methode schreibt, aber weder der Reset noch eine Methode, die er ruft: ['Klasse.feld', [Methoden]].
+ * quellen: relativer Pfad unter src/game → Text.
+ */
+const BAEUME = new Map(); // Text → Syntaxbaum (die Gegenproben ändern nur eine Datei)
+function resetLuecken(quellen) {
+  const klassen = new Map();
+  for (const [datei, text] of quellen) {
+    if (!BAEUME.has(text)) BAEUME.set(text, espree.parse(text, { ecmaVersion: 'latest', sourceType: 'module' }));
+    const ast = BAEUME.get(text);
+    besuche(ast, (k) => {
+      if ((k.type !== 'ClassDeclaration' && k.type !== 'ClassExpression') || !k.id) return;
+      const methoden = new Map();
+      for (const m of k.body.body) {
+        if (m.type !== 'MethodDefinition' || m.static || m.kind === 'get' || m.kind === 'set' || m.key.type !== 'Identifier') continue;
+        const r = { schreibt: new Set(), ruft: new Set() };
+        besuche(m.value.body, (x) => {
+          const ziel = x.type === 'AssignmentExpression' ? x.left : x.type === 'UpdateExpression' ? x.argument : null;
+          if (ziel && ziel.type === 'MemberExpression' && ziel.object.type === 'ThisExpression' && !ziel.computed) r.schreibt.add(ziel.property.name);
+          if (x.type === 'CallExpression' && x.callee.type === 'MemberExpression' && x.callee.object.type === 'ThisExpression' && !x.callee.computed) r.ruft.add(x.callee.property.name);
+        });
+        methoden.set(m.key.name, r);
+      }
+      klassen.set(k.id.name, { datei, methoden });
+    });
+  }
+  // Game und seine Teile (attachParts in game.js) sind eine Klasse
+  const teile = /attachParts\(Game, \[([^\]]+)\]\)/.exec(quellen.get('game.js') || '');
+  const game = klassen.get('Game');
+  if (!teile || !game) return [['Game', ['attachParts(Game, […]) oder die Klasse Game nicht gefunden']]];
+  for (const t of teile[1].split(',').map((x) => x.trim())) {
+    const k = klassen.get(t);
+    if (!k) return [[t, ['Teil von Game nicht gefunden']]];
+    for (const [n, m] of k.methoden) game.methoden.set(n, m);
+    klassen.delete(t);
+  }
+  const out = [];
+  for (const [name, { methoden }] of klassen) {
+    const wurzeln = (name === 'Game' ? ['start'] : ['reset', 'start']).filter((w) => methoden.has(w));
+    if (!wurzeln.length) continue;
+    const erreicht = new Set();
+    const offen = [...wurzeln];
+    while (offen.length) {
+      const m = offen.pop();
+      if (erreicht.has(m) || !methoden.has(m)) continue;
+      erreicht.add(m);
+      offen.push(...methoden.get(m).ruft);
+    }
+    const gesetzt = new Set();
+    for (const m of erreicht) for (const f of methoden.get(m).schreibt) gesetzt.add(f);
+    const je = new Map();
+    for (const [m, r] of methoden) {
+      if (erreicht.has(m) || m === 'constructor') continue;
+      for (const f of r.schreibt) if (!gesetzt.has(f)) je.set(f, [...(je.get(f) || []), m]);
+    }
+    for (const [f, ms] of je) out.push([`${name}.${f}`, ms]);
+  }
+  return out;
+}
+{
+  const vorher = fails;
+  const quellen = spielQuellen();
+  const frei = (id) => RESET_FREI.some(([p]) => p === id || p === id.split('.')[0]);
+  const luecken = resetLuecken(quellen);
+  const offen = luecken.filter(([id]) => !frei(id));
+  ok(!offen.length, `${offen.length} Felder schreibt eine Methode, aber nie der Reset ihrer Klasse (reset/start; ein zweiter Stream in derselben Seite erbt sie):\n    ${offen.map(([id, ms]) => `${id} (geschrieben in ${ms.join(', ')})`).join('\n    ')}`);
+  // eine Ausnahme ohne Treffer ist veraltet (Feld umbenannt oder zurückgesetzt): Liste nachführen
+  const alt = RESET_FREI.filter(([p]) => !luecken.some(([id]) => id === p || id.split('.')[0] === p)).map(([p]) => p);
+  ok(!alt.length, `RESET_FREI: ${alt.join(', ')} ohne Treffer – Ausnahme streichen`);
+  // Gegenprobe: ein Feld, das der Reset setzt und eine andere Methode auch, aus dem Reset gestrichen, fällt auf – in Game
+  // (Zuweisung in Game.start) und in Linksfahrt (in reset)
+  for (const [datei, feld] of [['game.js', 'herzMuenchen'], ['linksfahrt.js', 'done']]) {
+    const text = quellen.get(datei);
+    const kaputt = new Map(quellen).set(datei, text.replace(new RegExp(`\\n {4}this\\.${feld} = [^;\\n]*;[^\\n]*`), ''));
+    ok(kaputt.get(datei) !== text && resetLuecken(kaputt).some(([id]) => id.endsWith('.' + feld)), `Gegenprobe: ${datei} ohne this.${feld} im Reset fällt nicht auf`);
+  }
+  if (fails === vorher) console.log(`  statisch: ${quellen.size} Dateien in src/game, jedes Feld, das eine Methode schreibt, setzt auch der Reset (ausgenommen: ${RESET_FREI.map(([p]) => p).join(', ')})`);
 }
 
 // --- Gegenprobe: Ein eingebautes Leck und eine alte Zeitmarke fallen auf, BLEIBT nimmt genau seine Felder aus ------
