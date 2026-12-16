@@ -233,18 +233,37 @@ try {
     ext.loseContext();
     await new Promise((r) => setTimeout(r, 300));
     const pausiert = __MA.menus.current === 'pause';
+    // (Audit 9, Befund ZS7, 16.12.2026) Aus der verlorenen, leeren Leinwand wird kein Bild genommen: weder ein
+    // Blitzerfoto (im nächsten Bild) noch das Standbild einer Folge (beim Beenden oder Neustart aus der Pause) – vorher
+    // landete dann ein durchsichtiges Bild als Standbild der Folge im Album
+    const leinwand = __MA.renderer.domElement;
+    const male = CanvasRenderingContext2D.prototype.drawImage;
+    let kopiert = 0;
+    CanvasRenderingContext2D.prototype.drawImage = function (src, ...a) {
+      if (src === leinwand) kopiert++;
+      return male.call(this, src, ...a);
+    };
+    const standbild = __MA.album.shot;
+    try {
+      __MA.game.ui.photo(150, '12:00', 120);
+      __MA.redraw();
+      __MA.albumShot({ f: { x: 0, z: 9 }, isl: 3, fi: null, tv: { n: 999 } });
+    } finally {
+      CanvasRenderingContext2D.prototype.drawImage = male;
+    }
     ext.restoreContext();
     await new Promise((r) => setTimeout(r, 500));
-    return { pausiert, verloren: __MA.renderer.getContext().isContextLost() };
+    return { pausiert, verloren: __MA.renderer.getContext().isContextLost(), kopiert, standbild: __MA.album.shot !== standbild };
   });
   if (verloren === null) console.log('– WEBGL_lose_context fehlt, Kontextverlust nicht geprüft');
   else {
     pruefe(verloren.pausiert, 'Kontextverlust öffnet die Pause nicht');
+    pruefe(!verloren.kopiert && !verloren.standbild, `ohne Grafik-Kontext ${verloren.kopiert} Bild(er) aus der leeren Leinwand kopiert (Blitzerfoto, Standbild der Folge)`);
     pruefe(!verloren.verloren, 'Grafik-Kontext kommt nicht zurück');
     const k1 = await lies();
     await page.evaluate(() => __MA.resume());
     await faehrt(k1.km, 'nach dem Kontextverlust fährt der Wagen nicht weiter');
-    console.log('✓ Kontextverlust pausiert, danach geht es weiter');
+    console.log('✓ Kontextverlust pausiert, nimmt kein Bild aus der leeren Leinwand, danach geht es weiter');
   }
 
   schritt = 'Seite ohne Fehler';

@@ -18,7 +18,7 @@ import { tvRun } from '../scenes/tv.js';
 import { kgRun } from '../scenes/kaugummi.js';
 import { adamMood } from './mimik.js';
 import { firstTips } from './tipps.js';
-import { albumLast, redraw } from './bild.js';
+import { albumLast, redraw, takeAlbumShot } from './bild.js';
 import { xxlNav, xxlHorizon, HORIZON } from './fahrt.js';
 import { m } from '../scenes/context.js';
 import { Vehicle } from '../models/vehicles.js';
@@ -90,6 +90,9 @@ export function installPruefstand() {
     get kaugummi() {
       return kgRun;
     },
+    // Standbild fürs Album aufnehmen wie am Ende einer Folge (r wie tvRun: f, isl, fi, tv.n; tools/browser-smoke.mjs:
+    // nicht aus einem verlorenen Grafik-Kontext)
+    albumShot: (r) => takeAlbumShot(r),
     /** BrunnenTV-Album: Folgen im Spielstand, gespeicherte Bilder, zuletzt aufgenommenes Standbild. */
     get album() {
       const a = save.album || { n: 0, list: [] };

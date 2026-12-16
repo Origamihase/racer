@@ -303,6 +303,8 @@ function postPass() {
 /** Blitzerfoto: der Tesla von vorne, Mini Adam hinterm Steuer, im Blitzlicht (limit: das Tempolimit am Blitzer). */
 function takePhoto({ kmh, clock, limit = 120 }) {
   const { renderer, tesla, U, photoCam } = m;
+  // ohne Grafik-Kontext kein Foto aus der leeren Leinwand (wie beim Standbild der Folge, takeAlbumShot; Audit 9, ZS7)
+  if (renderer.getContext().isContextLost()) return;
   // immer 4:3 (wie das Polaroid), auch auf dem Handy hochkant: das Bild wird dafür verzerrt gerendert
   // und beim Kopieren ins 4:3-Foto wieder entzerrt
   photoCam.aspect = 4 / 3;
@@ -364,6 +366,10 @@ function encodePicture(canvas, type, q) {
  */
 export function takeAlbumShot(r) {
   const { renderer, camera, U } = m;
+  // Ohne Grafik-Kontext (verloren, main.js pausiert dann) zeichnet renderWorld nichts, kopiert würde die leere Leinwand:
+  // dann kein Standbild, das Album zeigt für die Folge die gezeichnete Karte. (Audit 9, Befund ZS7, 16.12.2026: Nach dem
+  // Verlust speicherten „Stream beenden“ und „Neustart“ aus der Pause ein durchsichtiges Bild als Standbild der Folge.)
+  if (renderer.getContext().isContextLost()) return;
   const t0 = performance.now();
   const P = ALBUM_PIC;
   if (!albumCam) {
