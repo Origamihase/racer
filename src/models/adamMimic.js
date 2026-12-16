@@ -251,14 +251,22 @@ export class Mimic {
     const wantPitch = clamp(-Math.atan2(dy, Math.hypot(dx, dz)) * 0.45, -0.22, 0.2);
     const H = this.head;
     if (dt > 0) {
+      // exakt gelöst statt mit einem Euler-Schritt (Audit 8, Befund CM-1, 16.12.2026: Der Schritt war nur bis dt ≈ 0,09 s
+      // stabil; nach einer kurzen Pause – simT läuft weiter, animate nicht – kam ein Schritt mit dt bis 0,5 s, und der Kopf
+      // schlug weit über sein Ziel hinaus bis an die Klemme). So ist die Bewegung bei jeder Schrittweite dieselbe.
       const w0 = 9;
-      H.vy += (w0 * w0 * (wantYaw - H.yaw) - 2 * w0 * H.vy) * dt;
-      H.vp += (w0 * w0 * (wantPitch - H.pitch) - 2 * w0 * H.vp) * dt;
-      H.yaw += H.vy * dt;
-      H.pitch += H.vp * dt;
+      const k = Math.exp(-w0 * dt);
+      const cy = H.vy + w0 * (H.yaw - wantYaw);
+      const cp = H.vp + w0 * (H.pitch - wantPitch);
+      H.yaw = wantYaw + (H.yaw - wantYaw + cy * dt) * k;
+      H.pitch = wantPitch + (H.pitch - wantPitch + cp * dt) * k;
+      H.vy = (H.vy - w0 * cy * dt) * k;
+      H.vp = (H.vp - w0 * cp * dt) * k;
     } else {
+      // (neue Zeitachse: der Kopf steht am Ziel still – mit dem alten Schwung schösse er im nächsten Bild darüber hinaus)
       H.yaw = wantYaw;
       H.pitch = wantPitch;
+      H.vy = H.vp = 0;
     }
 
     // --- Sprechen: Unterkiefer im Silbentakt (unregelmäßig, nie mechanisch) ---
