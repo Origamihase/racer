@@ -37,6 +37,9 @@ function imLand(g, cc) {
   return !!tr && tr.country === cc;
 }
 
+/** Der Streckenrekord des echten Streams: 14 Stunden 36 Minuten Sendezeit (06.02.2021), in Sekunden (Hugo, FACTS). */
+export const REKORD_AIR = 14.6 * 3600;
+
 // (FREQUENZEN LÖSCHEN: der Hausmeister vom ersten Gifhorn-Stream, Podcast Henke's Corner #72)
 const POLICE_TEXTS = ['POLIZEI GIFHORN', 'GUTE FAHRT, ADAM!', 'GIFHORN GRÜSST', 'BITTE LÄCHELN', 'FREQUENZEN LÖSCHEN!'];
 // Rechts oben deckt der Innenspiegel aus Mini Adams Sicht ab etwa 17,8° rechts der Blickrichtung ab
@@ -72,12 +75,17 @@ export const FACTS = {
   ziel: (g) => !!g.navi.target,
   stau: (g) => !!g.stuck,
   netz: (g) => g.funkloch <= 0 && g.t - g.funklochT > 60,
-  // … und für die Running Gags (CHAT.meme): start die ersten 150 s · lange nach einer Stunde · weit das Ziel mehr als
-  // zehn Minuten entfernt · nah weniger als eine · steht ohne Szene · laden an der Säule · tv in der Folge · folge2 ab der
-  // zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku unter 25 % · party beste Laune · studio das
-  // Sprachstudio sprach eben · durchsage eine Durchsage lief eben (kassandra: ihre) · donnerstag Streamtag
+  // … und für die Running Gags (CHAT.meme): start die ersten 150 s · lange nach einer Stunde Sendezeit · rekord vor
+  // dem Streckenrekord · weit das Ziel mehr als zehn Minuten entfernt · nah weniger als eine · steht ohne Szene · laden
+  // an der Säule · tv in der Folge · folge2 ab der zweiten · wende das Navi will wenden · siegen/gifhorn das Ziel · akku
+  // unter 25 % · party beste Laune · studio das Sprachstudio sprach eben · durchsage eine Durchsage lief eben
+  // (kassandra: ihre) · donnerstag Streamtag
   start: (g) => g.t < 150,
-  lange: (g) => g.t > 3600,
+  // (Audit 9, Befund ZA1, 16.12.2026: lange zählte Spielsekunden; die Sendezeit, die Pause und Abspann nennen, ist die
+  // Reiseuhr – airtime –, auf der Autobahn rund sechsmal so schnell. rekord: der Streckenrekord von 14 Stunden 36
+  // Minuten Sendezeit ist noch nicht erreicht – was „heute knacken wir ihn“ sagt, stimmt nur so lange.)
+  lange: (g) => g.airtime > 3600,
+  rekord: (g) => g.airtime < REKORD_AIR,
   weit: (g) => !!g.navi.target && g.navi.driveSecs() > 600,
   nah: (g) => !!g.navi.target && g.navi.driveSecs() < 60,
   steht: (g) => g.player.kmh < 3 && !g.tv && !g.charging && !g.automat,
@@ -750,13 +758,16 @@ export class EreignissePart {
 
     // Uhrzeit (Hugo)
     const hour = Math.floor(this.clock / 60) % 24;
+    // (Audit 9, Befund ZA1, 16.12.2026: in Sendezeit wie Pause und Abspann, der Reiseuhr – mit Spielsekunden kam die
+    // Rekord-Zeile am ersten Abend nie und am zweiten mit „fehlen nur noch 11 Stunden“ bei Sendezeit 26 h.)
+    const air = this.airtime;
     if (hour !== this.lastHugo && this.t > 5) {
       this.lastHugo = hour;
       if (hour === 21) this.bot('hugo', '21 Uhr: Ortsspenden-Schluss! … Verlängerung um 5 Minuten 😉');
       else if (hour === 22) this.bot('hugo', 'Eigentlich wäre jetzt Sendeschluss. Wir fahren einfach weiter!');
       // (nach einer Stunde Sendezeit: der Streckenrekord von 14 Stunden 36 Minuten, 06.02.2021)
-      else if (hour >= 19 && this.t > 3600 && this.t < 14.6 * 3600 && hour % 2 === 0) {
-        this.bot('hugo', `Es ist ${hour} Uhr. Bis zum Rekord von 14 Stunden 36 Minuten fehlen nur noch ${((h) => (h === 1 ? 'eine Stunde' : fmtNum(h) + ' Stunden'))(Math.ceil(14.6 - this.t / 3600))} 🙂`);
+      else if (hour >= 19 && air > 3600 && air < REKORD_AIR && hour % 2 === 0) {
+        this.bot('hugo', `Es ist ${hour} Uhr. Bis zum Rekord von 14 Stunden 36 Minuten fehlen nur noch ${((h) => (h === 1 ? 'eine Stunde' : fmtNum(h) + ' Stunden'))(Math.ceil((REKORD_AIR - air) / 3600))} 🙂`);
       } else if (hour >= 19) this.bot('hugo', `Es ist ${hour} Uhr. Sendezeit läuft.`);
       else if (hour === 0) this.bot('hugo', 'Mitternacht! Der Stream läuft einfach weiter. 🌙');
       else if (hour < 6) this.bot('hugo', `Es ist ${hour} Uhr nachts. Sendezeit läuft immer noch.`);

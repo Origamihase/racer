@@ -40,7 +40,7 @@ import { aussenTemp } from './zustand.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
-export { ELEFANT, FACTS, RADAR } from './parts/ereignisse.js';
+export { ELEFANT, FACTS, RADAR, REKORD_AIR } from './parts/ereignisse.js';
 export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 
 /**
@@ -255,8 +255,10 @@ export class Game {
     this.crewT = { raid: M(CREW.raid.first), knolli: Infinity, mod: M(CREW.modEvery), discord: M(CREW.discordEvery), heart: M(CREW.heartEvery) };
     this.viewers = this.eco.viewers;
     this.peakViewers = 240;
-    // Einschaltquote (QUOTE_DT): Zuschauer je Schritt und die Folgen mit ihrer Zeit, für die Kurve im Abspann
-    this.quote = { dt: QUOTE_DT, v: [], tv: [], next: 0 };
+    // Einschaltquote (QUOTE_DT): Zuschauer je Schritt mit ihrer Sendezeit (a) und die Folgen mit ihrer Sendezeit, für
+    // die Kurve im Abspann. (Audit 9, Befund ZA2/ZT5, 16.12.2026: Die Kurve lief in Spielsekunden – im selben Abspann
+    // „Sendezeit 8 h 50 min“, die Achse darüber endete bei „1:15 h“. Die Sendezeit ist die Reiseuhr, airtime.)
+    this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0 };
     this.recordShown = false;
     this.lastHorn = -99;
     // die haarscharfen Manöver der letzten MANOEUVRE.window Sekunden (Spielzeit), für die Serie
@@ -1043,7 +1045,7 @@ export class Game {
       route: this.route.finish(this.odometer),
       air: this.airtime,
       // die Einschaltquote des Streams (Kurve im Abspann)
-      quote: { dt: this.quote.dt, v: [...this.quote.v, Math.round(this.viewers)], tv: this.quote.tv.slice(), t: this.t },
+      quote: { dt: this.quote.dt, v: [...this.quote.v, Math.round(this.viewers)], a: [...this.quote.a, Math.round(this.airtime)], tv: this.quote.tv.slice(), t: this.airtime },
       // (mit Vorzeichen: Die Schäden können mehr kosten, als der Stream eingebracht hat)
       money: Math.round(this.money * 100) / 100,
       breakdown: { ...this.breakdown },

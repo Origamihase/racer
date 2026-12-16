@@ -35,7 +35,7 @@ const ok = (cond, msg) => {
 
 // Felder, die groß sein dürfen, mit Grund. Pfad ab game, * = beliebiger Name.
 const DARF_WACHSEN = [
-  [/^quote\.v$/, 'Einschaltquote des Abspanns: alle fünf Sekunden eine Zahl (720 je Stunde)'],
+  [/^quote\.[va]$/, 'Einschaltquote des Abspanns: alle fünf Sekunden eine Zahl und ihre Sendezeit (je 720 je Stunde)'],
   [/^routelog\./, 'Logbuch der Route für die Karte des Abspanns (routelog.js dünnt selbst aus)'],
   [/^(supporters|thanks|donors|bidders|gifters|vips|raids)\b/, 'Namen für „Danke an“ im Abspann: je Zuschauer ein Eintrag'],
   [/^stamm\./, 'Stammzuschauer und ihr Gedächtnis: begrenzt durch die Zahl der Namen'],

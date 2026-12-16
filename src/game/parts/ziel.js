@@ -781,7 +781,8 @@ export class ZielPart {
     this.tv.wertung = this.brunnenWertung(this.tv);
     // ab jetzt gehört die Sprachausgabe der Folge: Was spricht, endet höflich, alles andere wartet dahinter (speech.js)
     this.speech.episode?.(true);
-    this.quote.tv.push({ t: this.t, n });
+    // (in Sendezeit wie die Kurve, Audit 9, Befund ZA2/ZT5)
+    this.quote.tv.push({ t: this.airtime, n });
     this.routeMark('brunnen', way ? { n, place: t.place, way: true } : { n, place: t.place });
     // die Stammgäste zählen die Folge mit und erinnern sich an den Ort (stamm.js)
     this.stamm.episode(t.name);

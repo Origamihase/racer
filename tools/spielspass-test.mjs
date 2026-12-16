@@ -149,7 +149,8 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();
       const b = g.wetten.bet;
       if (b && Number.isFinite(b.end) && !g.tv && !g.charging && !g.automat && rows.length && rows.at(-1)) {
-        lag = Math.max(lag, rows.at(-1).left - Math.ceil(b.end - g.t));
+        // (jede Wette in ihrer eigenen Zeit: die aufs Navi-Ziel in der Uhr des Spiels, Wetten.now; Audit 9, Befund ZA4)
+        lag = Math.max(lag, rows.at(-1).left - Math.ceil(b.end - g.wetten.now(b)));
         watched++;
       }
     }
@@ -226,7 +227,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
         bet = g.wetten.bet;
         if (bet && vorbei) S.arrival.stop = () => null;
       }
-      if (bet && g.wetten.bet && g.navi.stopping) frist.push(g.wetten.bet.end - g.t);
+      if (bet && g.wetten.bet && g.navi.stopping) frist.push(g.wetten.bet.end - g.wetten.now(g.wetten.bet));
       if (bet && !g.wetten.bet && decided < 0) decided = g.t;
     }
     return { S, g, bet, ends, frist };

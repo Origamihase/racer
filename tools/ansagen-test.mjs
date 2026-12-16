@@ -28,7 +28,7 @@ import * as DATA from '../src/data.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
 import { MOOD_START, Economy } from '../src/game/economy.js';
-import { AUKTION, QUOTE_DT, TROEDEL, FACTS, untag, fountainIn } from '../src/game/game.js';
+import { AUKTION, QUOTE_DT, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
 import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
 import { UI } from '../src/ui/ui.js';
@@ -272,7 +272,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(q.tv.length === sim.game.stats.brunnenTV && q.tv.every((e) => e.t > 0 && e.n > 0), 'Einschaltquote: Folgen fehlen');
   sim.game.end('quit');
   const o = sim.game.over.quote;
-  ok(o && o.v.length === q.v.length + 1 && o.t === sim.game.t, 'Abspann ohne Einschaltquote');
+  // (die Achse in Sendezeit wie die Abrechnung, je Wert seine Sendezeit; Audit 9, Befund ZA2/ZT5)
+  ok(o && o.v.length === q.v.length + 1 && o.a.length === o.v.length && o.t === sim.game.airtime && o.t === sim.game.over.air, 'Abspann ohne Einschaltquote');
   // gezeichnet mit einer Leinwand zum Mitschreiben (Node hat keine): Kurve, Folgen, Spitze
   const calls = [];
   const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 60 }) : k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : (...a) => calls.push([k, ...a])), set: (t, k, v) => ((t[k] = v), true) });
@@ -446,6 +447,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     [/langsam|Schnecke|Traktor|Pommes werden kalt|mehr Strom|Laster haben/, 'langsam'],
     [/10 € mehr|Navi-Ziel ändert|stabilisiert/, 'offen'],
     [/Wann sind wir da|bald da|noch an\?|kommt bestimmt ein Brunnen/, 'ziel'],
+    // (der Streckenrekord von 14 Stunden 36 Minuten Sendezeit liegt noch vor uns; Audit 9, Befund ZA1)
+    [/Rekord von (14|vierzehn) Stunden|vierzehn Stunden und sechsunddreißig/, 'rekord'],
   ];
   // geprüft und für wahr befunden, obwohl ein Wort passt: Fragen und Witze, die nichts über den Moment behaupten
   const FREE = new Set([
@@ -501,7 +504,9 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     stau: (at) => at.stuck,
     netz: (at, t, funk) => !at.funkloch && !funk.some((f) => f.on && f.t <= t && t - f.t <= 60),
     start: (at, t) => t < 150,
-    lange: (at, t) => t > 3600,
+    // (in Sendezeit, der Reiseuhr wie Pause und Abspann; Audit 9, Befund ZA1)
+    lange: (at) => at.air > 3600,
+    rekord: (at) => at.air < REKORD_AIR,
     weit: (at) => at.secs > 600 && at.secs < Infinity,
     nah: (at) => at.secs < 60,
     steht: (at) => at.kmh < 3 && !at.tv && !at.charging,
