@@ -576,8 +576,11 @@ function abstecherStream() {
 // Mit 10,6 % Akku auf der Autobahn, Tempomat auf 130 km/h, kein Ladestopp: Der Mittelbildschirm zeigt bei 10 % „Akku
 // fast leer“ mit dem nächsten Ladepark, bei 5 % „Akku kritisch“ (je AKKU_CARD.show Sekunden), leer „Akku leer“ bis
 // zum Ende, und das HUD sagt es einmal; leer hält der Tempomat nichts mehr, der Wagen rollt aus, und im Stand endet
-// die Fahrt mit „akku“.
-function emptyRun({ target = null, battery = 10.6, reach = null, secs = 600 } = {}) {
+// die Fahrt mit „akku“. Mit pedal ('strom': Trigger/Autopilot, 'taste': Taste/Knopf/Touch) tritt der Fahrer ohne
+// Tempomat die ganze Zeit voll Strom: Auch das Pedal bewegt den leeren Wagen nicht (Code-Audit 9, Befund WT1,
+// 16.12.2026: bis dahin fuhr nur der Tempomat in den leeren Akku, der Wächter des Pedals in Player.update war von
+// keinem Prüfstand bewacht).
+function emptyRun({ target = null, battery = 10.6, reach = null, secs = 600, pedal = null } = {}) {
   Math.random = mulberry32(5);
   const trip = new Trip({ rng: Math.random });
   const arrival = new Arrival();
@@ -598,15 +601,15 @@ function emptyRun({ target = null, battery = 10.6, reach = null, secs = 600 } = 
   // Reichweite vorgegeben (reach: Reisekilometer), statt sie aus dem gemessenen Verbrauch zu schätzen
   if (reach !== null) game.akku.reachable = (q) => q.km < reach;
   const p = game.player;
-  p.configure({ ...DRIVE_DEFAULTS, cruise: true });
+  p.configure({ ...DRIVE_DEFAULTS, cruise: !pedal });
   p.s = trip.s;
   p.x = trip.x;
   p.speed = 130 / 3.6;
-  p.cruiseSet = p.speed;
+  p.cruiseSet = pedal ? null : p.speed;
   p.battery = battery;
   const lim = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, slack: 0, closing: 0 };
   p.lawful = true; // ein braver Fahrer: auch sein Pedal hält die Tempolimits (Player.lawful)
-  const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false };
+  const ctl = { steer: 0, throttle: pedal ? 1 : 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false, gasKey: pedal === 'taste' };
   let last = null;
   for (let i = 0; i < secs / DT; i++) {
     game.T.bid = Math.max(game.T.bid, 60);
@@ -655,6 +658,15 @@ if (c1 && c2 && c3) {
 ok(E.toasts.filter((t) => t.key === 'akku').length === 1, `HUD meldet den leeren Akku ${E.toasts.filter((t) => t.key === 'akku').length}×`);
 ok(E.emptyAt !== null && E.vEmpty > 30 && E.faster === 0, `leer bei ${E.vEmpty.toFixed(1)} m/s, danach ${E.faster}× schneller geworden (Tempomat)`);
 ok(E.reason === 'akku' && E.stopT - E.emptyAt < 40, `leer: Ende ${E.reason} nach ${E.stopT !== null ? (E.stopT - E.emptyAt).toFixed(1) : '–'} s Ausrollen`);
+// dasselbe mit voll getretenem Strompedal statt Tempomat, über jeden Weg des Pedals (Trigger direkt, Taste mit Anstieg):
+// ab dem leeren Akku nie schneller, und das Ende „akku“ kommt nach dem Ausrollen wie ohne Pedal (Befund WT1)
+const pedalRuns = [];
+for (const pedal of ['strom', 'taste']) {
+  const P = emptyRun({ pedal, secs: 400 });
+  pedalRuns.push(`${pedal} ${(P.vEmpty * 3.6).toFixed(0)} km/h, ${P.stopT !== null ? (P.stopT - P.emptyAt).toFixed(1) : '–'} s`);
+  ok(P.emptyAt !== null && P.vEmpty > 30 && P.faster === 0, `Pedal ${pedal}: leer bei ${P.vEmpty.toFixed(1)} m/s, danach ${P.faster}× schneller geworden`);
+  ok(P.reason === 'akku' && P.stopT - P.emptyAt < 40, `Pedal ${pedal}: Ende ${P.reason} nach ${P.stopT !== null ? (P.stopT - P.emptyAt).toFixed(1) : '–'} s Ausrollen (leer bei ${P.emptyAt !== null ? P.emptyAt.toFixed(0) : '–'} s)`);
+}
 // mit Ziel liegt der erste Ladepark auf dem Weg außer Reichweite: Die Karte nennt wie OMI den Abstecher in Reichweite –
 // einen Ladepark oder die Ladesäule des nächsten Orts (trip.js restsAhead)
 const K = emptyRun({ target: 'München', battery: 10.05, reach: 32, secs: 4 });
@@ -732,7 +744,8 @@ const fly = { n: 0, ok: 0, margin: Infinity, apex: -Infinity, door: 0 };
 }
 
 console.log(
-  `Akku leer: Karten bei ${E.cards.map((c) => c.pct.toFixed(1) + ' %').join(' / ')} (${c1 ? c1.park + ', ' + c1.km.toFixed(1) + ' km' : '–'}), ausgerollt aus ${(E.vEmpty * 3.6).toFixed(0)} km/h in ${E.stopT !== null ? (E.stopT - E.emptyAt).toFixed(1) : '–'} s`,
+  `Akku leer: Karten bei ${E.cards.map((c) => c.pct.toFixed(1) + ' %').join(' / ')} (${c1 ? c1.park + ', ' + c1.km.toFixed(1) + ' km' : '–'}), ausgerollt aus ${(E.vEmpty * 3.6).toFixed(0)} km/h in ${E.stopT !== null ? (E.stopT - E.emptyAt).toFixed(1) : '–'} s; ` +
+    `mit voll getretenem Pedal (${pedalRuns.join('; ')})`,
 );
 console.log(
   `Ladestopp: Halt bei u ${PARK.halt} m, Einparken ${dockStat.len.toFixed(2)} m in ${dockStat.T.toFixed(2)} s (Abstand ${dockStat.minC.toFixed(2)} m zu ${dockStat.minWho}), ` +
