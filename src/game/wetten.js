@@ -169,8 +169,13 @@ export class Wetten {
     if (W.void && W.void(g, b)) return this.finish('void');
     if (W.done(g, b)) return this.finish('won');
     if ((W.lost && W.lost(g, b)) || g.t > b.end) return this.finish('lost');
+    // verglichen wird mit der zuletzt gezeigten Zeile; row() merkt sich die neue in shown, also nur, wenn sie gezeigt
+    // wird (Audit 8, Befund S6, 16.12.2026: Verglichen wurde die neue Zeile mit sich selbst – die Jobliste zeigte Stand
+    // und Restzeit vom Annehmen der Wette bis zu ihrem Ende unverändert)
+    const prev = this.shown;
     const row = this.row();
-    if (!this.shown || Math.abs(row.progress - this.shown.progress) > 0.02 || row.left !== this.shown.left) g.ui.wette(row);
+    if (!prev || Math.abs(row.progress - prev.progress) > 0.02 || row.left !== prev.left) g.ui.wette(row);
+    else this.shown = prev;
   }
 
   /** Die Zeile der Wette unter den Jobs: Text, Stand, Restzeit (ganze Sekunden, null ohne Frist). */

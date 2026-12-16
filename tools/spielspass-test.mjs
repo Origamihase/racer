@@ -139,12 +139,21 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     // quiet –, und verschiebt dann den Stream; hier geht es nur um die Wetten)
     g.lava.update = () => {};
     const rows = [];
-    g.ui.wette = (r) => rows.push(r);
+    g.ui.wette = (r) => rows.push(r && { ...r, t: g.t });
+    // was die Jobliste gerade zeigt, gegen die echte Restzeit der laufenden Wette (Audit 8, Befund S6, 16.12.2026:
+    // watch() verglich die neue Zeile mit sich selbst, die Liste zeigte Stand und Restzeit vom Annehmen bis zum Ende)
+    let lag = 0;
+    let watched = 0;
     for (let t = 0; t < 1200 && !g.over; t += 0.5) {
       S.step(0.5);
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();
+      const b = g.wetten.bet;
+      if (b && Number.isFinite(b.end) && !g.tv && !g.charging && !g.automat && rows.length && rows.at(-1)) {
+        lag = Math.max(lag, rows.at(-1).left - Math.ceil(b.end - g.t));
+        watched++;
+      }
     }
-    return { S, g, rows };
+    return { S, g, rows, lag, watched };
   };
   const yes = run(true);
   const w = yes.g.wetten.stats;
@@ -153,6 +162,18 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const offers = yes.S.log.toast.filter((x) => x.key === 'wette' && /wettet/.test(x.text));
   ok(offers.length && offers.every((x) => !x.at.tv && !x.at.charging && /Hupen/.test(x.text)), 'Angebot während einer Folge oder ohne Hupen-Hinweis');
   ok(yes.rows.some((r) => r && r.progress >= 0 && /🎲/.test(r.text)) && yes.rows.at(-1) === null || yes.g.wetten.bet, 'Zeile der laufenden Wette unter den Jobs');
+  // die Zeile läuft mit: Je Wette mit Frist zeigt die Jobliste jede Sekunde die neue Restzeit, nie mehr als eine Sekunde
+  // hinter der echten
+  const wetten = [];
+  for (const r of yes.rows) {
+    if (!r) wetten.push(null);
+    else if (wetten.length && wetten.at(-1)) wetten.at(-1).push(r);
+    else wetten.push([r]);
+  }
+  const mitFrist = wetten.filter((x) => x && x[0].left > 5);
+  const stehen = mitFrist.filter((x) => x.length < x[0].left / 2 || x.some((r, i) => i && r.left >= x[i - 1].left && r.progress === x[i - 1].progress));
+  ok(mitFrist.length >= 2 && !stehen.length, `Zeile der laufenden Wette steht still: ${stehen.map((x) => `${x[0].text}: ${x.map((r) => r.left).join(' ')}`).join('; ') || mitFrist.length + ' Wetten mit Frist'}`);
+  ok(yes.watched > 100 && yes.lag <= 1, `Die Jobliste zeigt die Restzeit der Wette bis zu ${yes.lag} s zu hoch (${yes.watched} Stichproben)`);
   // ohne Annahme: Der Stream verläuft genau wie ohne Wetten (eigener Zufall, keine Kasse)
   const no = run(false, 5);
   const off = (() => {
