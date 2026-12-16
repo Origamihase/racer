@@ -595,6 +595,56 @@ section('Fahr-Einstellungen (alte Spielstände)');
   check('… und erreichen die Fahrphysik', po.laneAssist === 'an' && po.curveAssist === 'stark' && po.sens === 0.4 && po.tip === true && po.cruise === true);
 }
 
+// --- 9c. Lenkempfindlichkeit und ruhiger Blick (Besitzer, 16.12.2026) -----------------------------------------------
+section('Lenkempfindlichkeit und ruhiger Blick (16.12.2026)');
+{
+  // „Die Lenkempfindlichkeit kann auf der Tastatur gerne noch etwas runter. Es ruckelt auch auf der niedrigsten Stufe.“
+  const hold = (kmh, sens) => drive({ kmh, dur: 1.6, edges: [[0.1, 1], [0.7, 0]], opts: { sens } }).r;
+  const yawOf = (kmh, sens) => {
+    const p = new Player();
+    p.configure({ cruise: true, laneAssist: 'aus', curveAssist: 'aus', tip: false, sens });
+    p.reset({});
+    p.setLimits(WIDE);
+    p.speed = p.cruiseSet = kmh * KMH;
+    const ys = [];
+    let key = 0;
+    for (let f = 0; f < 96; f++) {
+      const t = f / 60;
+      const want = t >= 0.1 && t < 0.7 ? 1 : 0;
+      const log = want !== key ? [[0, want]] : [];
+      key = want;
+      p.update(1 / 60, { steer: key, steerKey: key, steerLog: log, analog: 0, throttle: 0, brake: 0, lane: 0 }, { wet: 0, kappa: 0, grade: 0 });
+      ys.push(p.yaw);
+    }
+    let rate = 0;
+    let acc = 0;
+    for (let i = 2; i < ys.length; i++) {
+      const r = (ys[i] - ys[i - 1]) * 60;
+      rate = Math.max(rate, Math.abs(r));
+      acc = Math.max(acc, Math.abs(r - (ys[i - 1] - ys[i - 2]) * 60) * 60);
+    }
+    return { rate: (rate * 180) / Math.PI, acc: (acc * 180) / Math.PI };
+  };
+  for (const kmh of [50, 100, 130]) {
+    const a = hold(kmh, 1);
+    const b = hold(kmh, 0);
+    const dxA = a.at(-1).x - a[0].x;
+    const dxB = b.at(-1).x - b[0].x;
+    check(`${kmh} km/h: ganz links lenkt 0,6 s Halten höchstens 60 % so weit wie ganz rechts`, dxB > 0.2 && dxB <= 0.6 * dxA, `${f3(dxB)} m statt ${f3(dxA)} m`);
+    const ya = yawOf(kmh, 1);
+    const yb = yawOf(kmh, 0);
+    // bei 50 km/h stößt ganz rechts die Gier an ihre weiche Grenze (0,22 rad), daher dort nur 70 %
+    const q = kmh < 80 ? 0.7 : 0.5;
+    check(`${kmh} km/h: Blick schwenkt ganz links höchstens ${q * 100} % so schnell`, yb.rate <= q * ya.rate, `${yb.rate.toFixed(0)} statt ${ya.rate.toFixed(0)} °/s`);
+    // vorher (harte Kappe, ungefilterte Gier): 4657 / 1880 / 1398 °/s² ganz rechts, 5045 / 1517 / 1124 ganz links
+    check(`${kmh} km/h: kein Ruck im Blick (Gier-Beschleunigung ganz links < 700 °/s², ganz rechts < 1800)`, yb.acc < 700 && ya.acc < 1800, `${yb.acc.toFixed(0)} / ${ya.acc.toFixed(0)} °/s²`);
+  }
+  const mid = hold(100, 0.5);
+  const lo = hold(100, 0);
+  const hi = hold(100, 1);
+  check('Regler wirkt stetig (0 < 0,5 < 1)', lo.at(-1).x < mid.at(-1).x && mid.at(-1).x < hi.at(-1).x);
+}
+
 // --- 9b. Feinmotorik (Nachtrag 11:23): nur Tipps, ±0,2 m um eine Ziellinie, alt gegen neu ------------------------
 section('Feinmotorik (tools/fine-mess.mjs, 10 Fahrer)');
 {
