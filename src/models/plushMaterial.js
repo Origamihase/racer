@@ -156,13 +156,29 @@ vPlushLogo = plushLogo;
  * Beleuchtung von three.js mit weichem Schattenrand und Flausch-Rand (siehe Kopf der Datei). Nur das diffuse Licht
  * greift um die Form herum; Glanz und Stoffglanz rechnen mit dem echten N·L (sonst glitzern Kanten auf der
  * Schattenseite).
+ * (Audit 9, Befund RD1, 16.12.2026: Seit three.js 0.187 (08.12.2026) heißt die letzte Zeile von RE_Direct_Physical
+ * anders – das alte Muster „irradiance * BRDF_Lambert( material.diffuseColor )“ traf nicht mehr, replace gab den
+ * Baustein unverändert zurück, und Mini Adam hatte acht Tage lang weder weichen Schattenrand noch Flausch-Rand. Jetzt
+ * gegen die Zeile von 0.187, mit deren Faktoren (Fresnel, Energieausgleich des Stoffglanzes je Licht – früher galt der
+ * am Ende für das ganze Licht); fehlt sie, bricht das Laden ab wie in curve.js. Prüfstand für alle Shader-Eingriffe:
+ * tools/shadermuster-test.mjs.)
  */
+const PLUSH_DIFFUSE = 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );\n}';
+{
+  const c = THREE.ShaderChunk.lights_physical_pars_fragment;
+  const a = c.indexOf('void RE_Direct_Physical(');
+  const b = c.indexOf(PLUSH_DIFFUSE, a);
+  // (sheenEnergyComp, der Energieausgleich des Stoffglanzes, steht in derselben Funktion davor)
+  if (a < 0 || b < 0 || !c.slice(a, b).includes('irradiance *= sheenEnergyComp;')) throw new Error('plushMaterial.js: three.js hat RE_Direct_Physical geändert');
+}
 function plushLights() {
   return THREE.ShaderChunk.lights_physical_pars_fragment.replace(
-    'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );\n}',
+    PLUSH_DIFFUSE,
     'float plushNL = dot( geometryNormal, directLight.direction );\n' +
-      '\treflectedLight.directDiffuse += saturate( ( plushNL + PLUSH_WRAP ) / ( 1.0 + PLUSH_WRAP ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );\n' +
-      '\treflectedLight.directDiffuse += directLight.color * plushRimColor * plushRim( geometryNormal, geometryViewDir ) * saturate( plushNL * 0.5 + 0.62 ) * ( 0.55 + 0.75 * saturate( - dot( directLight.direction, geometryViewDir ) ) ) * RECIPROCAL_PI;\n}',
+      '\tvec3 plushLight = directLight.color;\n' +
+      '\t#ifdef USE_SHEEN\n\t\tplushLight *= sheenEnergyComp;\n\t#endif\n' +
+      '\treflectedLight.directDiffuse += saturate( ( plushNL + PLUSH_WRAP ) / ( 1.0 + PLUSH_WRAP ) ) * plushLight * diffuseBRDF * ( 1.0 - F );\n' +
+      '\treflectedLight.directDiffuse += plushLight * plushRimColor * plushRim( geometryNormal, geometryViewDir ) * saturate( plushNL * 0.5 + 0.62 ) * ( 0.55 + 0.75 * saturate( - dot( directLight.direction, geometryViewDir ) ) ) * RECIPROCAL_PI;\n}',
   );
 }
 
