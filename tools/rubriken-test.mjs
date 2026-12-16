@@ -7,6 +7,7 @@ import { RUF_FRUEH } from '../src/game/eroeffnung.js';
 import { places } from '../src/map/graph.js';
 import { folgeTexte, fuelle } from '../src/game/brunnentexte.js';
 import { INTERVIEW, WUNSCHBRUNNEN, SPORT, WUENSCHE, WUNSCH, RUBRIKEN, ANTWORT_T, rubrikFor } from '../src/game/rubriken.js';
+import { WETTEN } from '../src/game/wetten.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES, SCHOENER_BRUNNEN } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
@@ -264,6 +265,48 @@ function episodes(sim, n, secs = 2400) {
     ok(log.say.filter((x) => x.t >= t0 && x.text === SCHOENER_BRUNNEN.say).length === 1, `${key}: Ruf „Schöner Brunnen!“ fehlt`);
   }
   console.log('  Sprachversionen (Flensburg, Amsterdam, Chicago): keine Rubrik, auch keine halbe');
+}
+
+// --- Der Halt am Ziel gibt nach, sobald die Welt ihn aufgibt – was nebenher auch läuft -----------------------------
+// (Audit 8, Befund S4, 16.12.2026: Solange ein Wunsch aus dem Wunschbrunnen offen war, lief tickHalt nicht – game.js
+// „if (wunschOffen) wunschTick(); else if (navi.stopping) tickHalt();“. Rollte der Wagen in dieser Zeit am Brunnen des
+// Ziels vorbei, blieben Halt und Auktion bis zu zwei Minuten stehen: keine Gebote, kein Laden hier. Geprüft wird der
+// Halt neben allem, was Game.update in derselben Runde abarbeitet und das lange offen bleibt)
+{
+  const wunsch = (g) => (g.wunschOffen = { kind: 'geld', name: 'Testerin', ok: true, ort: 'Fulda', rng: mulberry32(1), at: g.t + WUNSCH.delay[1] });
+  const lagen = {
+    nichts: () => {},
+    'offener Wunsch': wunsch,
+    'offener Wunsch im Funkloch': (g) => {
+      wunsch(g);
+      g.funkloch = 20;
+    },
+    'laufende Wette': (g) => {
+      g.wetten.offer = { kind: 'haarscharf', w: WETTEN.haarscharf.make(g, () => 0), name: 'Testerin', text: 'haarscharf', until: g.t + 12 };
+      g.wetten.horn();
+    },
+    'Regenschauer': (g) => Object.assign(g.weather, { level: 0.8, target: 0.8, active: true, dur: 120 }),
+  };
+  const zeiten = [];
+  for (const [lage, setze] of Object.entries(lagen)) {
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed: 3, endless: true });
+    const g = sim.game;
+    for (let t = 0; t < 900 && !(g.auction.phase === 'fest' && g.navi.target); t += 0.5) sim.step(0.5);
+    ok(g.auction.phase === 'fest' && !!g.navi.target, `Halt neben „${lage}“: kein Ziel mit Zuschlag in 900 s`);
+    if (!g.navi.target) continue;
+    // der Wagen kommt am Zielpunkt an (die Welt meldet 'arrive', der Halt beginnt) …
+    g.onTrip({ type: 'arrive', place: g.navi.target.place, sec: sim.trip.section });
+    setze(g);
+    ok(!!g.halt && !!g.navi.stopping && (lage !== 'laufende Wette' || !!g.wetten.bet), `Halt neben „${lage}“: Ankunft ohne Halt oder ohne die Lage`);
+    // … und rollt am Brunnen vorbei: Die Welt gibt den Halt auf
+    g.world.stopping = () => false;
+    const t0 = g.t;
+    for (let i = 0; i < 150 * 30 && g.halt; i++) sim.step(sim.DT);
+    const nach = g.t - t0;
+    ok(!g.halt && nach < 0.1 && g.auction.phase === 'offen', `Halt neben „${lage}“: aufgegeben nach ${g.halt ? 'mehr als 150' : nach.toFixed(2)} s, Auktion „${g.auction.phase}“`);
+    zeiten.push(`${lage} ${nach.toFixed(2)} s`);
+  }
+  console.log(`  Halt am Ziel aufgegeben, sobald die Welt ihn aufgibt: ${zeiten.join(', ')}`);
 }
 
 console.log(fails ? `rubriken-test: ${fails} Fehler (${checks} Prüfungen)` : `rubriken-test: alles gut (${checks} Prüfungen)`);

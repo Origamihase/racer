@@ -820,9 +820,11 @@ export class Game {
     // der Ladestopp und danach der Zuckerschub des Bananensafts
     this.akku.tick();
     if (this.tv) this.tickBrunnenTV();
-    // ein offener Wunsch aus dem Wunschbrunnen (rubriken.js)
+    // ein offener Wunsch aus dem Wunschbrunnen (rubriken.js) – und, ganz unabhängig davon, der Halt am Ziel (Audit 8,
+    // Befund S4, 16.12.2026: Mit „else“ lief tickHalt nicht, solange ein Wunsch offen war, bis zu zwei Minuten; rollte der
+    // Wagen am Brunnen des Ziels vorbei, blieben Halt und Auktion so lange stehen: keine Gebote, kein Laden mit L)
     if (this.wunschOffen) this.wunschTick();
-    else if (this.navi.stopping) this.tickHalt();
+    if (this.navi.stopping) this.tickHalt();
     // anhalten am Navi-Ziel muss der Spieler selbst: der Rand sagt, wo (ziel.js zielHinweis)
     this.zielHinweis(dt);
     this.updateNavi(dt);
