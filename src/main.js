@@ -1449,6 +1449,10 @@ function safeScreen() {
   try {
     st = game.running || game.over ? game.screenState() : idleScreen();
   } catch (e) {
+    // der Bildschirm zeigt dann die Werte des Titels – und der Fehlerkasten den Fehler (gleiche zählt er nur hoch).
+    // (Audit 8, Befund UT-7, 16.12.2026: Der Fehler ging still verloren; der Spieler sah nur falsche Werte, voller Akku,
+    // 18:00, 17 °C, und keine Testfahrt bemerkte ihn)
+    reportError(e, 'Bildschirm');
     st = idleScreen();
   }
   // (das Radio gehört zum Wagen, nicht zur Fahrt: oben in der Leiste, solange es an ist)
