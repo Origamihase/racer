@@ -296,10 +296,12 @@ export const frontalCost = (kmh) => Math.round((REPARATUR.bump * (FRONTAL.base +
  * nutzbaren Kapazität (Player.capacity: 75 kWh, je Stufe Akku-Puffer 4 mehr – dasselbe Maß, nach dem er sich leert),
  * zum Preis des Ladeplatzes (map/ladepreis.js: in Deutschland 0,46 bis 0,59 €/kWh, im Ausland mehr). Gebucht wird am
  * Ende des Ladens aus der Stream-Kasse, auch ins Minus (Game.payCharge); vorher fragt niemand nach dem Kontostand.
- * Ladestrom für pct Prozent eines Akkus mit capacity kWh zu euroPerKwh: { kwh, euro } (Euro auf den Cent).
+ * Ladestrom für pct Prozent eines Akkus mit capacity kWh zu euroPerKwh: { kwh (auf 0,1 kWh), euro } (Euro auf den Cent).
+ * (Audit 9, Befund ZA3, 16.12.2026: Die Rechnung zeigt die kWh mit einer Stelle, der Betrag kam aber aus den ungerundeten
+ * – „74,7 kWh × 0,52 €/kWh = 38,86 €“, nachgerechnet 38,84 €. Jetzt ist der Betrag gezeigte kWh × Preis.)
  */
 export function ladeKosten(pct, capacity, euroPerKwh) {
-  const kwh = (Math.max(0, pct) / 100) * capacity;
+  const kwh = Math.round((Math.max(0, pct) / 100) * capacity * 10) / 10;
   return { kwh, euro: Math.round(kwh * euroPerKwh * 100) / 100 };
 }
 /**

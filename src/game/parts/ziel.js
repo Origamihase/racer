@@ -678,6 +678,9 @@ export class ZielPart {
     L.n++;
     L.kwh += kwh;
     L.amount = Math.round((L.amount + euro) * 100) / 100;
+    // (Audit 9, Befund ZA3: Jeder Stopp ist für sich auf den Cent gebucht. Geht „74,7 kWh à 0,52 €/kWh“ über mehrere
+    // Stopps nicht mehr auf den Cent auf, nennt der Abspann den Schnitt, ladePreisText „Ø“, statt eine falsche Rechnung.)
+    if (L.preis && price.cur === 'EUR' && ladeKosten(100, Math.round(L.kwh * 10) / 10, price.euro).euro !== L.amount) L.preis = '';
     this.tally.laden = (this.tally.laden || 0) + euro;
     this.tally.kwh = (this.tally.kwh || 0) + kwh;
     if (!this.over) this.ui.money(-euro, 'Ladestrom');
