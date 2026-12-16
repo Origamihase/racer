@@ -30,6 +30,7 @@ export class SteerKeys {
     this.down = []; // [{ id, dir }] in der Reihenfolge des Drückens
     this.dir = 0;
     this.edges = []; // [[Zeit, Richtung]] seit dem letzten take()
+    this.taken = 0; // Richtung nach der letzten Kante, die take() genommen hat (der Stand am Ende seines Fensters)
   }
 
   press(id, dir, t) {
@@ -59,16 +60,37 @@ export class SteerKeys {
   }
 
   /**
-   * Kanten im Zeitfenster (t0, t1] als [Anteil 0 … 1, Richtung] für die Fahrphysik; danach ist das Protokoll leer.
-   * Kanten vor t0 (spät zugestellte Ereignisse) liegen am Bildanfang.
+   * Kanten im Zeitfenster (t0, t1] als [Anteil 0 … 1, Richtung] für die Fahrphysik; taken ist danach der Stand bei t1.
+   * Kanten vor t0 (spät zugestellte Ereignisse) liegen am Bildanfang; Kanten nach t1 bleiben im Protokoll für den
+   * nächsten Teilschritt. (Audit 9, Befund ZT2, 16.12.2026: Ein Bild unter 20 je Sekunde rechnet mehrere Schritte –
+   * vorher nahm der erste alle Kanten des Bilds, gestaucht auf seine Zeit, und derselbe Tipp lenkte mal zu wenig, mal
+   * fast doppelt so weit)
    */
   take(t0, t1, out = []) {
     out.length = 0;
     const span = t1 - t0;
-    for (const [t, d] of this.edges) out.push([span > 0 ? Math.min(1, Math.max(0, (t - t0) / span)) : 1, d]);
-    this.edges.length = 0;
+    let n = 0;
+    for (const [t, d] of this.edges) {
+      if (t > t1) break;
+      out.push([span > 0 ? Math.max(0, (t - t0) / span) : 1, d]);
+      this.taken = d;
+      n++;
+    }
+    this.edges.splice(0, n);
     return out;
   }
+}
+
+/**
+ * Zeitpunkte (ms, wie performance.now()), zu denen die Teilschritte eines Bilds die Eingabe abfragen (main.js frame):
+ * die Zeit von der letzten Abfrage t0 bis jetzt t1 gleichmäßig auf die Schritte verteilt – bei einem gekappten Bild (über
+ * 1/4 s) ist das die echte Zeit, linear auf die gerechnete abgebildet. Jede Tastenkante wirkt so in dem Schritt, in
+ * dessen Zeit sie fiel (Audit 9, Befund ZT2, 16.12.2026).
+ */
+export function stepTimes(t0, t1, steps, out = []) {
+  out.length = steps;
+  for (let i = 0; i < steps; i++) out[i] = i === steps - 1 ? t1 : t0 + ((t1 - t0) * (i + 1)) / steps;
+  return out;
 }
 
 /** Stick: Totzone, dann eine sanfte Kurve (fein um die Mitte, voll am Anschlag). */
@@ -82,10 +104,11 @@ const now = () => (typeof performance !== 'undefined' ? performance.now() : Date
 
 /**
  * Zeitpunkt eines Ereignisses auf der Uhr von performance.now(). Ältere Browser zählen event.timeStamp anders (ab
- * 1970); weicht er mehr als eine Sekunde ab, gilt jetzt.
+ * 1970); weicht er mehr als eine Sekunde ab, gilt jetzt. Nie später als jetzt: Eine Kante aus der Zukunft wartete sonst
+ * auf einen späteren Teilschritt (SteerKeys.take).
  */
 export function eventTime(e, tn = now()) {
-  return e && e.timeStamp > 0 && Math.abs(e.timeStamp - tn) < 1000 ? e.timeStamp : tn;
+  return e && e.timeStamp > 0 && Math.abs(e.timeStamp - tn) < 1000 ? Math.min(e.timeStamp, tn) : tn;
 }
 
 export class Input {
@@ -221,9 +244,13 @@ export class Input {
     el.addEventListener('touchend', (e) => e.preventDefault(), { passive: false });
   }
 
-  /** Einmal pro Bild vor der Fahrphysik. t: Zeitpunkt des Bildes (ms, wie performance.now()). */
+  /**
+   * Einmal je Schritt vor der Fahrphysik. t: Zeitpunkt des Schritts (ms, wie performance.now(); main.js stepTimes) –
+   * Lenkkanten nach t bleiben für den nächsten Schritt liegen.
+   */
   poll(t = now()) {
     if (t < this.lastPoll) t = this.lastPoll;
+    const tNow = Math.max(t, now());
     let gas = this.keys.has('gas') || this.touch.gas ? 1 : 0;
     let brake = this.keys.has('brake') || this.touch.brake ? 1 : 0;
     // Pedal-Analog: Trigger am Gamepad (stufenlos). Ohne ihn kommt das Pedal von einer Taste, einem Knopf oder vom
@@ -250,8 +277,9 @@ export class Input {
       if (p.buttons[PAD_DRIVE.gas[1]]?.pressed) gas = 1;
       if (p.buttons[PAD_DRIVE.brake[1]]?.pressed) brake = 1;
       if (rt > 0.05 || lt > 0.05) this.lastDevice = 'gamepad';
-      // Steuerkreuz: digital wie die Pfeiltasten (Zeitpunkt: letzte Meldung des Pads)
-      const pt = p.timestamp > 0 && p.timestamp <= t ? Math.max(this.lastPoll, p.timestamp) : t;
+      // Steuerkreuz: digital wie die Pfeiltasten (Zeitpunkt: letzte Meldung des Pads; nach t wartet die Kante wie eine
+      // Taste auf ihren Teilschritt)
+      const pt = p.timestamp > 0 && p.timestamp <= tNow ? Math.max(this.lastPoll, p.timestamp) : t;
       for (const [i, dir] of [[PAD_DRIVE.left, -1], [PAD_DRIVE.right, 1]]) {
         const id = 'pad' + p.index + ':' + i;
         const down = !!p.buttons[i]?.pressed;
@@ -288,9 +316,9 @@ export class Input {
     this.sk.take(this.lastPoll, t, this.steerLog);
     this.lastPoll = t;
     this.analog = Math.max(-1, Math.min(1, analog));
-    // steerKey: Lenktasten am Bildende (zu steerLog); steer: mit Taste deren Richtung, sonst der stufenlose Wert
-    this.steerKey = this.sk.dir;
-    this.steer = this.sk.dir !== 0 ? this.sk.dir : this.analog;
+    // steerKey: Lenktasten am Ende des Schritts (zu steerLog); steer: mit Taste deren Richtung, sonst der stufenlose Wert
+    this.steerKey = this.sk.taken;
+    this.steer = this.steerKey !== 0 ? this.steerKey : this.analog;
     this.lane = this.touch.lane;
     this.touch.lane = 0;
     // gasKey/brakeKey: das Pedal kommt von einer Taste (digital) und nicht von einem weiter gedrückten Trigger

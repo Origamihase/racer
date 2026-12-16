@@ -6,7 +6,8 @@
 //   node tools/steer-test.mjs [--verbose]
 import { Player, KMH, BRAKES } from '../src/game/player.js';
 import { STEER, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams, calmSteer, agileSteer, speedSteer } from '../src/game/steering.js';
-import { SteerKeys, stickCurve } from '../src/input.js';
+import { SteerKeys, Input, stickCurve, stepTimes } from '../src/input.js';
+import { readFileSync } from 'node:fs';
 import { dragToAnalog, swipeDir, TOUCH_DEAD } from '../src/ui/touch-model.js';
 import { Damage, ZONES, damageLine } from '../src/game/damage.js';
 import { Chassis, CHASSIS } from '../src/game/chassis.js';
@@ -246,6 +247,74 @@ for (const wet of [0, 1]) {
   check('mit Spurhalteassistent: Bahnabweichung ≤ 2 cm', md1 <= 0.02, `${(md1 * 1000).toFixed(2)} mm`);
   const md2 = fpsDiff({ opts: { tip: true, laneAssist: 'sanft' }, limits: {}, x0: LANE(1) });
   check('mit Spurwechsel per Tipp: Bahnabweichung ≤ 2 cm', md2 <= 0.02, `${(md2 * 1000).toFixed(2)} mm`);
+}
+{
+  // Unter 20 Bildern je Sekunde rechnet main.js frame() ein Bild in mehreren Schritten zu höchstens 1/20 s, jeder fragt
+  // die Eingabe zu seiner Zeit ab (input.js stepTimes, SteerKeys.take). Die echte Eingabe in dieser Schleife: Der Browser
+  // stellt alle Tasten eines Bilds vor dem Bild zu, dann kommen die Schritte. Dasselbe Tastenskript fährt bei 10, 6 und
+  // 4 Bildern je Sekunde dieselbe Bahn wie bei 60, und jeder Tipp versetzt den Wagen gleich weit. (Audit 9, Befund ZT2,
+  // 16.12.2026: Alle Schritte fragten mit derselben Zeit ab, der erste nahm alle Kanten des Bilds – ein Tipp von 90 ms
+  // versetzte bei 10 fps 0,150 m, bei 6 fps 0,414 m statt 0,224 m)
+  const viaInput = (fps, edges, dur) => {
+    let clock = 5000;
+    Object.defineProperty(performance, 'now', { value: () => clock, configurable: true });
+    const input = new Input();
+    const p = new Player();
+    p.configure({ cruise: true, laneAssist: 'aus', curveAssist: 'aus', tip: false, sens: 1 });
+    p.reset({});
+    p.setLimits(WIDE);
+    p.x = 0;
+    p.speed = 130 * KMH;
+    p.cruiseSet = p.speed;
+    // die Kanten als Tasten: Richtung 1 = → gedrückt, −1 = ← gedrückt, 0 = beide los (in ms ab dem Start)
+    const keys = [];
+    let held = null;
+    for (const [t, d] of edges) {
+      if (held) keys.push({ t: 5000 + t * 1000, code: held, down: false });
+      held = d > 0 ? 'ArrowRight' : d < 0 ? 'ArrowLeft' : null;
+      if (held) keys.push({ t: 5000 + t * 1000, code: held, down: true });
+    }
+    const frameMs = 1000 / fps;
+    const out = [];
+    const times = [];
+    let ki = 0;
+    for (let f = 1; f <= Math.round(dur * fps); f++) {
+      const end = 5000 + f * frameMs;
+      for (; ki < keys.length && keys[ki].t <= end; ki++) {
+        clock = keys[ki].t;
+        input.onKey({ code: keys[ki].code, timeStamp: keys[ki].t, target: null, preventDefault() {} }, keys[ki].down);
+      }
+      clock = end;
+      const real = Math.min(frameMs / 1000, 1 / 4);
+      const steps = Math.max(1, Math.ceil(real * 20 - 1e-6));
+      stepTimes(input.lastPoll, clock, steps, times);
+      for (let i = 0; i < steps; i++) {
+        input.poll(times[i]);
+        p.update(real / steps, { steer: input.steer, steerKey: input.steerKey, steerLog: input.steerLog, analog: input.analog, throttle: 0, brake: 0, lane: 0 }, { wet: 0, kappa: 0 });
+      }
+      out.push({ t: f / fps, x: p.x });
+    }
+    delete performance.now;
+    return out;
+  };
+  // die Bahn bei 60 fps zu den Bildzeiten des langsamen Laufs (1/10, 1/6, 1/4 s liegen alle auf 60-fps-Bildern)
+  const slowDiff = (fps, edges, dur) => {
+    const ref = viaInput(60, edges, dur);
+    const slow = viaInput(fps, edges, dur);
+    return Math.max(...slow.map((q) => Math.abs(q.x - ref[Math.round(q.t * 60) - 1].x)));
+  };
+  for (const fps of [10, 6, 4]) {
+    const md = slowDiff(fps, SCRIPT, 5.5);
+    check(`${fps} fps (${Math.ceil(Math.min(1 / fps, 1 / 4) * 20 - 1e-6)} Schritte je Bild, echte Eingabe): Bahn wie bei 60 fps (≤ 2 cm)`, md <= 0.02, `${(md * 1000).toFixed(2)} mm`);
+    const taps = [40, 90, 150].map((ms) => {
+      const e = [[T0, 1], [T0 + ms / 1000, 0]];
+      return [ms, viaInput(fps, e, 1.6).at(-1).x, viaInput(60, e, 1.6).at(-1).x];
+    });
+    check(`${fps} fps: ein Tipp versetzt den Wagen so weit wie bei 60 fps (± 5 mm)`, taps.every(([, a, b]) => Math.abs(a - b) <= 0.005), taps.map(([ms, a, b]) => `${ms} ms ${f3(a)} statt ${f3(b)} m`).join(', '));
+  }
+  // die Schleife von main.js: jeder Schritt fragt mit seiner eigenen Zeit ab
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  check('main.js frame(): jeder Teilschritt fragt die Eingabe zu seiner Zeit ab (stepTimes → step → input.poll(t))', /stepTimes\(input\.lastPoll, performance\.now\(\), steps, pollAt\);\s*for \(let i = 0; i < steps; i\+\+\) step\(dt, \{[^}]*t: pollAt\[i\] \}\);/.test(main) && /function step\(dt, \{ render = true, t \} = \{\}\) \{[\s\S]{0,400}?input\.poll\(t\);/.test(main));
 }
 {
   // Wiederholbarkeit: kein Zufall in der Antwort

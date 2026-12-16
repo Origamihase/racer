@@ -34,7 +34,7 @@ import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
-import { Input } from './input.js';
+import { Input, stepTimes } from './input.js';
 import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
@@ -990,6 +990,7 @@ function pollMenuPad(active) {
 }
 
 let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
+const pollAt = []; // Zeitpunkte der Teilschritte eines Bilds für die Eingabe (stepTimes)
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000;
@@ -1011,20 +1012,24 @@ function frame(now) {
   try {
     // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s)
     if (drawn && !mapOpen) adaptResolution(Math.min(real, 1 / 20));
-    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1 });
+    // jeder Schritt fragt die Eingabe zu seiner eigenen Zeit ab: Eine Lenkkante wirkt in dem Schritt, in dem sie geschah
+    // (Audit 9, Befund ZT2, 16.12.2026: Alle fragten mit derselben Zeit ab, der erste nahm alle Kanten des Bilds)
+    stepTimes(input.lastPoll, performance.now(), steps, pollAt);
+    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1, t: pollAt[i] });
     drawn = !mapOpen;
   } catch (e) {
     reportError(e, 'Bild');
   }
 }
 
-function step(dt, { render = true } = {}) {
+function step(dt, { render = true, t } = {}) {
   simT += dt;
   stateT += dt;
   // (ein Wechsel der Punktdichte meldet nicht immer ein resize – Chromium mit emulierter Punktdichte etwa weder resize
   // noch matchMedia: Jeder Schritt sieht nach, onResize stellt die Schärfe neu)
   if ((window.devicePixelRatio || 1) !== dprNow) onResize();
-  input.poll();
+  // (t: Zeit des Teilschritts aus frame; ohne sie – Prüfstand __MA.step – jetzt)
+  input.poll(t);
   pollMenuPad(menus.open);
   const p = game.player;
   let ctl;
