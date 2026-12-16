@@ -573,7 +573,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
       let cur = null;
       let gap = 0;
       const env = {
-        state: 'charge', stateT: 0, simT: 0, SCENE, PARTYPEOPLE, CHARGE_LINES,
+        state: 'charge', stateT: 0, simT: 0, worldT: 0, SCENE, PARTYPEOPLE, CHARGE_LINES,
         chargeRun: { hello: false, said: false, waveT: -1, id: 1, greetT: Infinity },
         speech: { say: (text, voice, opts) => (q.push({ text, voice, opts, dur: estimateSpeech(text, VOICES[voice].rate) * slow }), log.push({ t: env.stateT, what: 'queue', text, prio: !!opts.priority }), 1) },
         ui: { studio: (text) => log.push({ t: env.stateT, what: 'studio', text }), adam: (text) => log.push({ t: env.stateT, what: 'adam', text }) },
@@ -596,14 +596,14 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
       };
       let t = 0;
       for (; t < Math.min(skipAt, SCENE.end); t += 1 / 30) {
-        env.stateT = env.simT = t;
+        env.stateT = env.simT = env.worldT = t;
         tick(t, SCENE, env.chargeRun, streamStart);
         pump(t);
       }
       env.state = 'drive';
       toDrive(env.chargeRun, streamStart, env.game);
       for (const t1 = t + 6; t < t1; t += 1 / 30) {
-        env.stateT = env.simT = t;
+        env.stateT = env.simT = env.worldT = t;
         pump(t);
       }
       return { log, run: env.chargeRun, at: (what) => log.filter((x) => x.what === what) };

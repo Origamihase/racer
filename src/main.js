@@ -862,6 +862,9 @@ setSceneContext({
   get simT() {
     return simT;
   },
+  get worldT() {
+    return worldT;
+  },
   get shownInside() {
     return shownInside;
   },
@@ -957,7 +960,12 @@ let shownInside = false; // das letzte Bild war eines mit Cockpit (für die Qual
 
 // --- Hauptschleife ----------------------------------------------------------------------
 let last = performance.now();
+// simT läuft in jedem Schritt (Kamera, Titel, Szenenbilder, Bildtakt). Die Weltuhr worldT zählt nur die Schritte, in
+// denen die Welt fortgeschrieben wird: In der Pause steht sie wie die Welt (Audit 9, Befund ZT7, 16.12.2026: Orte,
+// Gegenverkehr, Wagen, Figuren, OMIs Gruß und die Bildeffekte liefen auf simT – nach „Weiter“ sprangen die Gehenden an
+// eine andere Stelle ihres Wegs, OMIs Gong kam mitten in der Pause, Glitch und Frosch liefen hinter dem Menü ab)
 let simT = 0;
+let worldT = 0;
 const menuPad = { prev: {} };
 
 /** Gamepad im Menü. Die Kanten werden in jedem Bild verfolgt, ausgelöst wird nur bei offenem Menü
@@ -1037,8 +1045,8 @@ function step(dt, { render = true, t } = {}) {
   let adamWave = 0;
   let adamLook = 0;
   let adamMegafon = 0;
-  // OMIs Gruß, wenn Mini Adam ausgeredet hat (auch erst nach der Übergabe)
-  if (simT >= chargeRun.greetT) chargeGreet();
+  // OMIs Gruß, wenn Mini Adam ausgeredet hat (auch erst nach der Übergabe; auf der Weltuhr: nicht mitten in der Pause)
+  if (worldT >= chargeRun.greetT) chargeGreet();
 
   if (input.take('mute')) {
     settings.sound = !settings.sound;
@@ -1308,6 +1316,8 @@ function step(dt, { render = true, t } = {}) {
   const cloud = Math.max(w, game.weather ? game.weather.sky || 0 : 0);
   const frozen = paused;
   if (!frozen) {
+    // die Weltuhr geht mit der Welt (alles in diesem Block liest sie und keine andere Uhr – weltuhr-test)
+    worldT += dt;
     // zuerst die Fahrt fortschreiben (trip.update) – der Kurs liest gleich danach, welchen Weg sie nimmt
     xxlStep(p, w, dt);
     // Ladestopp: Wagen und Kamera der Szene im Rahmen des Parks, wie ihn xxlStep eben gestellt hat
@@ -1353,18 +1363,18 @@ function step(dt, { render = true, t } = {}) {
     skyView.hillY = clamp(curveAt(1500).y * 0.7, -90, 90);
     cockpit.scene.environmentRotation.copy(sky.envRotation);
     const L = game.left || { glow: 0 };
-    road.update(s, dt, simT, L.glow || 0, L.open && L.timer < 10 ? 1 : 0);
+    road.update(s, dt, worldT, L.glow || 0, L.open && L.timer < 10 ? 1 : 0);
     curveSigns.update(course, s, xxlSignShear);
     road.setWet(w);
     scenery.setWet(w);
     scenery.update(s, dt);
     sky.setOvercast(cloud * 0.95);
-    rain.update(dt, simT, { speed: p.speed, s, camX: camera.position.x, intensity: w });
+    rain.update(dt, worldT, { speed: p.speed, s, camX: camera.position.x, intensity: w });
     // Lenkrad, Hände und Vorderräder zeigen die Lenkung des Bilds (Linksverkehr: die Simulation lenkt seitenverkehrt)
     const wheelV = SPIEGEL.on ? -p.wheel : p.wheel;
-    tesla.update(dt, stopRun.on ? stopRun.v : p.v, wheelV, simT); // rückwärts drehen die Räder rückwärts
-    teslaDamage.update(dt, simT, p.damage, p.speed);
-    cabinDamage.update(dt, simT, p.damage, p.speed, cockpitOn);
+    tesla.update(dt, stopRun.on ? stopRun.v : p.v, wheelV, worldT); // rückwärts drehen die Räder rückwärts
+    teslaDamage.update(dt, worldT, p.damage, p.speed);
+    cabinDamage.update(dt, worldT, p.damage, p.speed, cockpitOn);
     // (am Supercharger, im Titel und in der Startszene, steht der Wagen beim Laden in P: ohne Bremslicht; beim Ladestopp
     // leuchtet es, solange er in R wartet und wenn er vor der Bucht anhält)
     tesla.setBrake(stopRun.on ? stopRun.brake : state !== 'charge' && !(state === 'title' && chargeRun.parked) && (p.braking > 0.1 || p.speed < 1));
@@ -1372,11 +1382,11 @@ function step(dt, { render = true, t } = {}) {
     // Audit 9, Befund ZS2)
     tesla.setReverse(p.gear === 'R' || (stopRun.on && stopRun.rev));
     const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon });
-    tesla.adam.animate(simT, adamOpts);
-    facecam.adam.animate(simT, adamOpts);
+    tesla.adam.animate(worldT, adamOpts);
+    facecam.adam.animate(worldT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
     const sunHere = cloudSunAt(p.x, 0);
-    facecam.update({ t: simT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
+    facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
     sky.cloudShade = showcase ? 0 : 1;
@@ -1417,7 +1427,7 @@ function step(dt, { render = true, t } = {}) {
       ui.setTurn(turnIns);
     }
     cockpit.update({
-      dt, t: simT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
+      dt, t: worldT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
       sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
       screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || (stopRun.on && stopRun.rev)), visible: cockpitOn,
     });
@@ -1435,14 +1445,17 @@ function step(dt, { render = true, t } = {}) {
     rough: state === 'drive' ? fahrbahn.rough : 0,
   });
 
-  // Effekte
+  // Effekte: Rütteln und Blitz gehören zur Kamera und klingen auch in der Pause ab; Glitch-Bild und Frosch-Flackern
+  // stehen wie die Welt (Audit 9, Befund ZT7, 16.12.2026: sie liefen hinter dem Pausenmenü ab und waren nach „Weiter“
+  // vorbei)
+  const worldDt = frozen ? 0 : dt;
   cockpit.shake = Math.max(0, cockpit.shake - dt * 1.6);
   fxState.flash = Math.max(0, fxState.flash - dt * 3.5);
-  fxState.glitch = Math.max(0, fxState.glitch - dt);
-  fxState.green = Math.max(0, fxState.green - dt);
-  U.uTime.value = simT;
+  fxState.glitch = Math.max(0, fxState.glitch - worldDt);
+  fxState.green = Math.max(0, fxState.green - worldDt);
+  U.uTime.value = worldT;
   U.uFlash.value = fxState.flash;
-  U.uGlitch.value = fxState.glitch > 0 ? 0.6 + 0.4 * Math.sin(simT * 40) : 0;
+  U.uGlitch.value = fxState.glitch > 0 ? 0.6 + 0.4 * Math.sin(worldT * 40) : 0;
   // Frosch (grünes Flackern, Codewort aus dem Stream): zwei weiche Wellen statt eines Stroboskops – das harte Blinken mit
   // gut vier Blitzen je Sekunde über das ganze Bild war zu grell (Testfahrt 11.12.2026) und lag über der Grenze von drei
   // Blitzen je Sekunde, die für Lichtempfindliche gilt

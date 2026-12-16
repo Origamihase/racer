@@ -220,6 +220,9 @@ export class UI {
     this.lines = [];
     this.newsT = 0;
     this.photoT = 0;
+    // Gutschrift neben dem Guthaben und Name der Kamera: Restzeit in Spielzeit (update zählt herunter, in der Pause nicht)
+    this.moneyT = 0;
+    this.camT = 0;
     this.rahmenList = [];
     this.photos = [];
 
@@ -747,8 +750,9 @@ export class UI {
     this.popAmount = amount;
     this.fitMoneyPop();
     this.moneySlot.classList.add('popping');
-    clearTimeout(this.moneyTimer);
-    this.moneyTimer = setTimeout(() => this.clearMoneyPop(), 1900);
+    // 1,9 s Spielzeit wie Foto und Rahmen: In der Pause bleibt sie stehen (Audit 9, Befund ZT7, 16.12.2026: mit
+    // setTimeout lief die Gutschrift einer Spende kurz vor der Pause hinter dem Pausenmenü ab)
+    this.moneyT = 1.9;
   }
 
   /**
@@ -774,7 +778,7 @@ export class UI {
   }
 
   clearMoneyPop() {
-    clearTimeout(this.moneyTimer);
+    this.moneyT = 0;
     this.moneyPops.textContent = '';
     this.moneySlot.classList.remove('popping');
   }
@@ -971,8 +975,8 @@ export class UI {
   cameraLabel(text) {
     this.cameraHint.textContent = text;
     this.cameraHint.classList.remove('hidden');
-    clearTimeout(this.camTimer);
-    this.camTimer = setTimeout(() => this.cameraHint.classList.add('hidden'), 1600);
+    // 1,6 s Spielzeit, in der Pause steht sie (Audit 9, Befund ZT7)
+    this.camT = 1.6;
   }
 
   // --- pro Bild ------------------------------------------------------------------------
@@ -1001,6 +1005,8 @@ export class UI {
       this.photoT -= dt;
       if (this.photoT <= 0) this.photoEl.classList.add('hidden');
     }
+    if (this.moneyT > 0 && (this.moneyT -= dt) <= 0) this.clearMoneyPop();
+    if (this.camT > 0 && (this.camT -= dt) <= 0) this.cameraHint.classList.add('hidden');
     for (const r of this.rahmenList) {
       r.t -= dt;
       if (r.t < 0.6) r.el.classList.add('out');

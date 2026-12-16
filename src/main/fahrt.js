@@ -84,8 +84,11 @@ export function xxlHorizon(snap = false) {
 }
 /** Einmal pro Bild nach der Bewegung: Strecke und Navi fortschreiben, Grenzen setzen, Verkehr und Sammelsachen einordnen. */
 export function xxlStep(p, w, dt) {
-  const { xxl, traffic, pickups, game, simT } = m;
-  xxl.update(p.s, p.x, w, p.speed, simT);
+  // (Orte – Gehende, Wasser –, Ankunft an der Säule und Gegenverkehr laufen auf der Weltuhr: Sie steht in der Pause wie
+  // die Welt. Audit 9, Befund ZT7, 16.12.2026: mit simT sprangen die Gehenden nach „Weiter“ an eine andere Stelle ihres
+  // Wegs, und eine Pause an der Säule zählte als Stillstand zum Laden)
+  const { xxl, traffic, pickups, game, worldT } = m;
+  xxl.update(p.s, p.x, w, p.speed, worldT);
   xxlNav.update(dt);
   xxlHorizon();
   p.setLimits(xxl.limitsFor(xxlLimits));
@@ -112,7 +115,7 @@ export function xxlStep(p, w, dt) {
   pickups.group.visible = traffic.group.visible;
   game.offAutobahn = !v || v.role !== 'cur';
   // Gegenverkehr abseits der Autobahn: Ein Rempler zählt nur im Spiel (wer in die Gegenspur gerät, Game.onCrash)
-  const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, simT);
+  const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, worldT);
   if (m.state === 'drive' && game.running) for (const e of gev) if (e.type === 'crash') game.onCrash(e);
 }
 /**

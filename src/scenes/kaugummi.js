@@ -222,7 +222,8 @@ export function kgPlace(dt) {
     if (R.ergebnis === 'ja') r.adam.setMood('joy', 2.2);
     else r.adam.setMood(R.z.scam ? 'ouch' : 'proud', 2);
   }
-  r.adam.animate(m.simT, { reach: reach.k > 0 ? reach : null, talk: 0 });
+  // (Weltuhr wie Mini Adam im Wagen: Nach einer Pause rechnet seine Mimik keinen Schritt über die ganze Pause)
+  r.adam.animate(m.worldT, { reach: reach.k > 0 ? reach : null, talk: 0 });
   // --- Kamera ---------------------------------------------------------------------------------------------------
   if (R.phase === 'fertig' || R.phase === 'ein') shot(KG_SHOTS.ende, k.x);
   else if (R.phase === 'ziehen' && z && !R.w.mash) {
