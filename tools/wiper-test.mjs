@@ -153,5 +153,58 @@ check(wipes[3] > wipes[1], `höhere Firmware wischt öfter (Stufe 1: ${wipes[1]}
   check(!ev.count.wipe && !ev.count.twitch, 'trocken: kein Wisch und kein Zucken außer Fehlalarmen');
 }
 
+// Wasserfilm nach einer trockenen Zeit (Code-Audit 8, Befund CM-2, 16.12.2026): Die Uhr des Films (decayFilm, alle
+// 0,2 s ein Schritt) zählte auf der trockenen Scheibe weiter; der erste Strich danach verging im selben Bild mit der
+// ganzen trockenen Zeit als einem Schritt. Für jede Art, den Film zu malen – Wisch, Wisch ohne Wischwasser (Schlieren),
+// Tropfenbahnen im ersten Schauer –: Der Film verläuft Bild für Bild gleich, ob die Scheibe 0,1 s, eine Minute oder eine
+// halbe Stunde trocken war, und der erste Strich ist nach seinem Bild noch da.
+{
+  const summe = (ws) => {
+    let s = 0;
+    for (const v of ws.filmF) s += v;
+    return s;
+  };
+  const ARTEN = {
+    Wisch: (ws) => ws.attempt('wipe'),
+    'Wisch ohne Wischwasser': (ws) => {
+      ws.setSmear(1);
+      ws.attempt('wipe');
+    },
+    Schauer: (ws) => ws.setRain(0.8),
+  };
+  for (const [art, los] of Object.entries(ARTEN)) {
+    let erst = null;
+    for (const trocken of [0.1, 60, 1800]) {
+      const ws = new Windshield();
+      ws.debugSeed(5);
+      ws.setAuto(false);
+      for (let t = 0; t < trocken; t += DT) ws.update(DT, { speed: 30, camera, carMatrix });
+      los(ws);
+      const verlauf = [];
+      for (let i = 0; i < 600; i++) {
+        ws.update(DT, { speed: 30, camera, carMatrix });
+        verlauf.push(summe(ws));
+      }
+      const bild = verlauf.findIndex((v) => v > 0);
+      // (der Wisch malt im ersten Bild; im Schauer malen die Tropfen erst, wenn einer wandert)
+      if (art === 'Schauer') check(bild >= 0, `Film nach ${trocken} s trocken, ${art}: keine Tropfenbahn in 10 s`);
+      else check(bild === 0, `Film nach ${trocken} s trocken, ${art}: Der erste Strich (Bild 0) ist nach seinem Bild nicht mehr da, Film erst ab Bild ${bild}`);
+      if (!erst) {
+        erst = { trocken, bild, verlauf };
+        continue;
+      }
+      let d = 0;
+      let wo = -1;
+      verlauf.forEach((v, i) => {
+        if (Math.abs(v - erst.verlauf[i]) > d) {
+          d = Math.abs(v - erst.verlauf[i]);
+          wo = i;
+        }
+      });
+      check(bild === erst.bild && d < 1e-6, `Film nach ${trocken} s trocken, ${art}: erster Strich im Bild ${bild} (nach ${erst.trocken} s: ${erst.bild}), Verlauf weicht bis ${d.toFixed(1)} ab (Bild ${wo})`);
+    }
+  }
+}
+
 console.log(`wiper-test: ${checks - failed}/${checks} Prüfungen bestanden`);
 if (failed) process.exit(1);

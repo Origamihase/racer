@@ -1073,7 +1073,10 @@ export class Windshield {
    * wenn sich etwas geändert hat.
    */
   decayFilm(dt) {
-    this.filmAcc += dt;
+    // die Uhr des Films läuft nur, solange es einen gibt (Audit 8, Befund CM-2, 16.12.2026: auf der trockenen Scheibe
+    // zählte sie weiter, und der erste Strich danach – Wisch, Schliere, Tropfenbahn – verging im selben Bild mit der
+    // ganzen trockenen Zeit als einem Schritt)
+    this.filmAcc = this.filmBlank ? 0 : this.filmAcc + dt;
     this.uploadAcc += dt;
     if (!this.filmBlank && this.filmAcc >= 0.2) {
       const step = this.filmAcc;
