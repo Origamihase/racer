@@ -949,8 +949,10 @@ export class Game {
     }
     this.stats.cleanDistance = 0;
     this.eco.cheer('crash', front ? 1.5 : 1);
-    this.audio.crash(e.zone, e.power);
-    this.fx.shake(1, e.zone);
+    // Ton und Kopfruck nehmen die Seite am Wagen, OMIs Satz unten die der Simulation (seiten() tauscht sie fürs Bild):
+    // Player.wagenSeite (Audit 9, Befund FP2)
+    this.audio.crash(e.wagen, e.power);
+    this.fx.shake(1, e.wagen);
     // frontal erschrickt Mini Adam (der verlegene Gruß danach folgt der Regel in wave.js wie nach jedem Rempler)
     this.onMood(front ? 'startled' : 'ouch', 1);
     this.cockpit.nomi.setMood('dizzy', 3);

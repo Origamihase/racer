@@ -5,7 +5,9 @@
 // richtigen Seite, das Tauschen der Seiten in Texten, Mini Adams erste Fahrt links und die Box des Bundesamts, und die
 // Schrift auf den Fahrzeugen der Welt (Abschnitt 6, Audit 9, Befund RD4).
 // node tools/linksverkehr-test.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as G from '../src/map/graph.js';
 import * as shapes from '../src/map/shapes.js';
 import { sectionWater } from '../src/map/crossings.js';
@@ -318,6 +320,180 @@ await loadLandscape();
   ruf('BITTE RECHTS FAHREN');
   ok(gerufen.join(' | ') === 'BITTE LINKS FAHREN | POLIZEI GIFHORN | BITTE RECHTS FAHREN', `Laufschrift der Polizei: ${gerufen.join(' | ')}`);
   console.log(`  Schrift auf Fahrzeugen: ${schrift.length} Leinwände mit Schrift an ${autos.length} Fahrzeugen geprüft, Laufschrift in beiden Richtungen neu beschrieben`);
+}
+
+// --- 7. Seiten am eigenen Wagen: Schaden, Kopfruck, Ansage ------------------------------------------------------
+// (Audit 9, Befund FP2, 16.12.2026) Die Simulation rechnet im Linksverkehr seitenverkehrt, gezeichnet wird gespiegelt,
+// der eigene Wagen aber zurückgespiegelt (main.js setSpiegel: tesla.root.scale.x = −1). Was die Simulation an einer
+// Seite trifft – Leitplanke, Bake, seitlicher Rempler –, liegt im Bild auf der anderen. Schramme, Delle, Staubwölkchen,
+// Schadensbild und Kopfruck sitzen am Wagen und kamen auf die Seite der Simulation: Wer im Bild rechts an der Planke
+// entlangschrammte, bekam die Schramme links, und der Kopf ruckte von der Planke weg, während OMI (über seiten()) die
+// richtige Seite sagte. Geprüft gegen die Bildseite des Auslösers – mit der Projektion von world/spiegel.js und dem
+// Wagen mit scale.x wie setSpiegel –, je Auslöser, in beiden Richtungen; dazu jede Stelle in src/, die einen Schaden
+// setzt oder den Kopf rucken lässt: Sie nimmt die Seite am Wagen (Player.wagenSeite).
+{
+  const THREE = await import('three');
+  const { installSpiegelRender } = await import('../src/world/spiegel.js');
+  const { Player } = await import('../src/game/player.js');
+  const { Game } = await import('../src/game/game.js');
+  const { Baustelle } = await import('../src/game/baustelle.js');
+  const { Jolt } = await import('../src/fx/jolt.js');
+  // Bildseite: Punkte, projiziert im Durchgang der Welt (installSpiegelRender spiegelt dort die Projektion)
+  const welt = new THREE.Scene();
+  const geraet = { state: { setMaterial() {} }, renderBufferDirect() {}, punkte: [], render: (s, kam) => (geraet.x = geraet.punkte.map((v) => v.clone().project(kam).x)) };
+  installSpiegelRender(geraet, welt);
+  const kamera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1000);
+  const bildseite = (punkte, spiegel) => {
+    SPIEGEL.on = spiegel;
+    geraet.punkte = punkte;
+    geraet.render(welt, kamera);
+    SPIEGEL.on = false;
+    return geraet.x.map((x) => (x < 0 ? 'links' : 'rechts'));
+  };
+  // am Wagen: 'left' liegt bei x < 0 (damage-fx.js Schrammen und Dellen, damage-cabin.js Wölkchen, fx/jolt.js)
+  const LOKAL = { left: -1, right: 1 };
+  const WORT = { links: 'left', rechts: 'right' };
+  const genannt = (t) => (/\blinke?[nrs]?\b/i.test(t) ? 'links' : /\brechte?[nrs]?\b|\brechts\b/i.test(t) ? 'rechts' : null);
+  const noop = () => {};
+  const X0 = 1.875; // Mitte der Spur 2 der Autobahn
+  const faelle = [];
+  for (const spiegel of [false, true]) {
+    const richtung = spiegel ? 'Linksverkehr' : 'Rechtsverkehr';
+    for (const seite of [-1, 1]) {
+      const sim = seite < 0 ? 'links' : 'rechts';
+      // ein Wagen auf der Autobahn, Kamera hinter dem Fahrer, der eigene Wagen wie setSpiegel
+      const neu = (x) => {
+        const p = new Player();
+        p.reset({});
+        p.spiegel = spiegel;
+        p.x = x;
+        return p;
+      };
+      const am = (p) => {
+        kamera.position.set(p.x, 1.2, 0.5);
+        kamera.lookAt(p.x, 1.0, -20);
+        kamera.updateMatrixWorld(true);
+        const wagen = new THREE.Group();
+        wagen.scale.x = spiegel ? -1 : 1;
+        wagen.position.set(p.x, 0, 0);
+        wagen.updateMatrixWorld(true);
+        // Bildseite des Auslösers (Simulation: seite) und einer Stelle am Wagen (Zone)
+        return {
+          ausloeser: bildseite([new THREE.Vector3(p.x + seite * 2, 0.7, -3)], spiegel)[0],
+          zone: (z) => (z in LOKAL ? bildseite([new THREE.Vector3(LOKAL[z] * 0.95, 0.6, -1).applyMatrix4(wagen.matrixWorld)], spiegel)[0] : null),
+          ruck: (z) => {
+            const j = new Jolt();
+            j.hit(z, 1);
+            return j.v.x ? bildseite([new THREE.Vector3(Math.sign(j.v.x) * 0.95, 1.2, 0).applyMatrix4(wagen.matrixWorld)], spiegel)[0] : 'kein Ruck zur Seite';
+          },
+        };
+      };
+      const fall = (was, aus, wo) => {
+        faelle.push(was);
+        for (const [k, v] of Object.entries(wo)) ok(v === aus, `${richtung}, ${was} (Simulation ${sim}, im Bild ${aus}): ${k} ${v}`);
+      };
+      // Leitplanke: hineinlenken, bis rails() schrammt; der Kopf ruckt mit dem, was main.js jolt.hit gibt (e.wagen)
+      {
+        const p = neu(seite < 0 ? -7.5 : 9.7);
+        const schienen = [];
+        for (let i = 0; i < 120 && !schienen.length; i++) {
+          p.update(1 / 60, { steer: seite, throttle: 0.3, brake: 0, steerKey: seite, steerLog: [], analog: 0 }, {});
+          for (const e of p.events) if (e.type === 'rail') schienen.push(e);
+        }
+        const B = am(p);
+        const zonen = Object.keys(p.damage.scratches).filter((z) => p.damage.scratches[z] > 0);
+        ok(schienen.length > 0 && zonen.length === 1, `${richtung}, Leitplanke ${sim}: keine Schramme (${zonen.join()})`);
+        if (schienen.length && zonen.length === 1) {
+          // (ohne e.wagen gab main.js die Seite der Simulation: e.side)
+          const e = schienen[0];
+          ok(e.wagen in LOKAL, `${richtung}, Leitplanke ${sim}: Ereignis rail ohne Seite am Wagen (e.wagen, für jolt.hit in main.js)`);
+          fall('Leitplanke', B.ausloeser, { Schramme: B.zone(zonen[0]), Kopfruck: B.ruck(e.wagen ?? (e.side < 0 ? 'left' : 'right')) });
+        }
+      }
+      // seitlicher Rempler über Game.onCrash: Delle (und Wölkchen), Schadensbild, Kopfruck (fx.shake) und OMIs Satz,
+      // den main.js über seiten() sagt
+      {
+        const p = neu(X0);
+        const log = {};
+        const g = {
+          player: p, gags: { fail: noop }, stats: { crashes: 0, cleanDistance: 0 }, tally: { hits: 0, front: 0, extra: 0 }, eco: { cheer: noop },
+          audio: { crash: noop }, fx: { shake: (v, z) => (log.ruck = z) }, onMood: noop, cockpit: { nomi: { setMood: noop } }, ui: { damage: noop, toast: noop },
+          later: (dt, f) => f(), say: (t) => (log.satz = t), chat: noop, burst: noop, dsMoment: noop, end: noop, waveAt: noop,
+        };
+        const ev = { type: 'crash', car: { s: p.s, speed: p.speed, len: 4.5, w: 1.9 }, dx: seite * 1.5, ds: 0, lonOverlap: 4, latOverlap: 0.4 };
+        const zufall = Math.random;
+        Math.random = () => 0; // OMIs erster Satz nennt die Seite („Nur eine Schramme {wo}.“)
+        try {
+          Game.prototype.onCrash.call(g, ev);
+        } finally {
+          Math.random = zufall;
+        }
+        const B = am(p);
+        const zonen = Object.keys(p.damage.zones).filter((z) => p.damage.zones[z] > 0);
+        ok(zonen.length === 1 && !!log.satz, `${richtung}, Rempler ${sim}: Delle ${zonen.join()}, Satz ${log.satz}`);
+        SPIEGEL.on = spiegel;
+        const satz = log.satz ? seiten(log.satz) : '';
+        SPIEGEL.on = false;
+        if (zonen.length === 1) {
+          fall('seitlicher Rempler', B.ausloeser, { Delle: B.zone(zonen[0]), Schadensbild: genannt(p.damage.word(zonen[0])), Kopfruck: B.ruck(log.ruck), 'OMI sagt': genannt(satz) });
+          ok(WORT[genannt(p.damage.word(zonen[0]))] === zonen[0], `Schadensbild nennt ${p.damage.word(zonen[0])} für ${zonen[0]}`);
+        }
+      }
+      // Bake der Baustelle (Baustelle.touch: angelehnt oder geschoben)
+      {
+        const p = neu(X0);
+        const bau = { g: { t: 100, player: p, audio: { scrape: noop }, fx: { shake: noop }, eco: { cheer: noop }, chat: noop, chatLine: String }, zone: { entered: true, done: false, touches: 0 }, touchT: -1e9, rnd: () => 1 };
+        Baustelle.prototype.touch.call(bau, seite, true);
+        const B = am(p);
+        const zonen = Object.keys(p.damage.scratches).filter((z) => p.damage.scratches[z] > 0);
+        ok(zonen.length === 1, `${richtung}, Bake ${sim}: keine Schramme`);
+        if (zonen.length === 1) fall('Bake', B.ausloeser, { Schramme: B.zone(zonen[0]) });
+      }
+    }
+  }
+  // jede Stelle in src/, die einen Schaden setzt, den Kopf rucken lässt oder den Rumms spielt, nimmt die Seite am Wagen
+  // (wagen, e.wagen, Player.wagenSeite) oder eine ohne Seite ('front', 'rear'); fx.shake reicht seine Zone an jolt.hit
+  // weiter (main.js), geprüft werden dort seine Aufrufer
+  const SENKEN = [['damage.scrape(', 0], ['damage.hit(', 0], ['jolt.hit(', 0], ['fx.shake(', 1], ['audio.crash(', 0]];
+  const WEITER = ['main.js: jolt.hit(zone, v)'];
+  const dateien = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? dateien(join(d, e.name)) : e.name.endsWith('.js') ? [join(d, e.name)] : []));
+  const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+  let stellen = 0;
+  const weiter = [];
+  for (const f of dateien(SRC)) {
+    const text = readFileSync(f, 'utf8');
+    for (const [name, n] of SENKEN) {
+      for (let i = text.indexOf(name); i >= 0; i = text.indexOf(name, i + 1)) {
+        // Argumente bis zur schließenden Klammer, an Kommas der obersten Ebene getrennt
+        const args = [''];
+        let tiefe = 1;
+        let j = i + name.length;
+        for (; j < text.length && tiefe > 0; j++) {
+          const ch = text[j];
+          if ('([{'.includes(ch)) tiefe++;
+          else if (')]}'.includes(ch) && --tiefe === 0) break;
+          if (ch === ',' && tiefe === 1) args.push('');
+          else args[args.length - 1] += ch;
+        }
+        const a = (args[n] || '').trim();
+        const wo = `${f.slice(SRC.length)}: ${text.slice(i, j + 1)}`;
+        if (WEITER.includes(`${f.slice(SRC.length)}: ${text.slice(i, j + 1).replace(/^.*?jolt/, 'jolt')}`)) {
+          weiter.push(wo);
+          continue;
+        }
+        if (n > 0 && args.length <= n) continue; // fx.shake(v) ohne Zone: Wackeln ohne Seite
+        stellen++;
+        ok(/wagen/i.test(a) || /^'(front|rear)'$/.test(a), `nimmt die Seite der Simulation statt der am Wagen – ${wo}`);
+      }
+    }
+  }
+  ok(stellen >= 6, `nur ${stellen} Stellen mit Schaden, Kopfruck oder Rumms gefunden`);
+  ok(weiter.length === WEITER.length, `Weiterreichen nicht gefunden: ${WEITER.join(', ')} (gefunden: ${weiter.join(', ')})`);
+  // wer den eigenen Wagen zurückspiegelt, sagt es auch dem Player
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const setzt = main.split(/\nfunction /).filter((fn) => fn.includes('tesla.root.scale.x ='));
+  ok(setzt.length > 0 && setzt.every((fn) => /\.player\.spiegel = on\b/.test(fn)), 'main.js: wo der eigene Wagen zurückgespiegelt wird (tesla.root.scale.x), bekommt der Player kein spiegel');
+  console.log(`  Seiten am eigenen Wagen: ${faelle.length} Fälle (Leitplanke, seitlicher Rempler, Bake je Seite, beide Richtungen) gegen die Bildseite, ${stellen} Stellen in src/ nehmen die Seite am Wagen`);
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

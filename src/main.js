@@ -503,6 +503,8 @@ function spiegelLog(log) {
 function setSpiegel(on) {
   SPIEGEL.on = on;
   tesla.root.scale.x = on ? -1 : 1;
+  // der zurückgespiegelte Wagen: Schaden und Kopfruck auf seiner Seite, nicht auf der der Simulation (Player.wagenSeite)
+  game.player.spiegel = on;
   sky.mirror = on;
   schriftSpiegeln(on);
 }
@@ -1249,10 +1251,11 @@ function step(dt, { render = true, t } = {}) {
       kgBtn.classList.toggle('show', game.kaugummi.hint || game.kaugummi.on);
       driveHintTick(dt, ctl);
       tipsTick(dt, ctl, camKey);
-      // Leitplanke: der Kopf ruckt zur Planke hin, Gamepad und Handy rütteln kurz
+      // Leitplanke: der Kopf ruckt zur Planke hin, Gamepad und Handy rütteln kurz (zur Seite am Wagen: im Linksverkehr
+      // steht die Planke, die die Simulation links hat, im Bild rechts – Player.wagenSeite, Audit 9, Befund FP2)
       for (const e of p.events) {
         if (e.type !== 'rail') continue;
-        jolt.hit(e.side < 0 ? 'left' : 'right', e.hard ? 0.5 : 0.3);
+        jolt.hit(e.wagen, e.hard ? 0.5 : 0.3);
         input.rumble(e.hard ? 0.6 : 0.3, e.hard ? 140 : 80);
       }
       // ABS bei Vollbremsung: feines Pulsieren im Pedal – am Gamepad und Handy, im Bild ein leichtes Zittern

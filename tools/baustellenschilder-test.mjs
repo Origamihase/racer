@@ -50,7 +50,8 @@ for (const keim of KEIME) {
   const next = ziele(keim);
   T.setTarget(next(), true);
   const p = W.p;
-  Object.assign(p, { damage: { scrape() {} }, w: 1.9, limits: { left: -7.8, right: 10 }, setLimits(l) { this.limits = { ...this.limits, ...l }; } });
+  // (wagenSeite: die Seite am Wagen wie Player.wagenSeite im Rechtsverkehr)
+  Object.assign(p, { damage: { scrape() {} }, wagenSeite: (z) => z, w: 1.9, limits: { left: -7.8, right: 10 }, setLimits(l) { this.limits = { ...this.limits, ...l }; } });
   const noop = () => {};
   const g = {
     audio: { scrape: noop }, fx: { shake: noop }, eco: { cheer: noop }, ui: { toast: noop }, studio: { praise: noop },

@@ -104,7 +104,23 @@ export class Player {
     // brav: Auch das Strompedal hält das Tempolimit der Welt (Autopilot, Prüffahrer). Der Spieler ist es nicht – er
     // darf auf jeder Straße schneller fahren als erlaubt (Besitzer, 21.11.2026), und sein Tempomat hält nur sein Tempo
     this.lawful = false;
+    // Linksverkehr (main.js setSpiegel mit SPIEGEL.on): Die Simulation rechnet seitenverkehrt, der eigene Wagen wird
+    // aber zurückgespiegelt gezeichnet – eine Seite der Simulation ist am Wagen dann die andere (wagenSeite)
+    this.spiegel = false;
     this.reset({});
+  }
+
+  /**
+   * Die Seite am Wagen zu einer Seite der Simulation ('left'/'right'; vorn und hinten bleiben). Im Linksverkehr
+   * (spiegel) wird die seitenverkehrte Simulation gespiegelt gezeichnet, der eigene Wagen aber zurückgespiegelt: Was die
+   * Simulation links trifft (die Mittelleitplanke), trifft im Bild und am Wagen rechts. Schramme, Delle, Staubwölkchen,
+   * Schadensbild und Kopfruck nehmen diese Seite; Sätze nennen weiter die der Simulation, die seiten() fürs Bild tauscht.
+   * (Audit 9, Befund FP2, 16.12.2026: Schaden und Kopfruck kamen auf die Seite der Simulation – im Linksverkehr auf
+   * die falsche, OMI sagte dazu die richtige.)
+   */
+  wagenSeite(zone) {
+    if (!this.spiegel) return zone;
+    return zone === 'left' ? 'right' : zone === 'right' ? 'left' : zone;
   }
 
   /** Neue Fahrt mit den gekauften Upgrades. */
@@ -600,13 +616,17 @@ export class Player {
     if (this.scrapeCooldown <= 0) {
       this.scrapeCooldown = 0.6;
       this.speed *= hard ? 0.9 : 0.97;
-      // kostet keinen Punkt, zeichnet aber die Seite
-      this.damage.scrape(side < 0 ? 'left' : 'right');
-      this.events.push({ type: 'rail', side, hard });
+      // kostet keinen Punkt, zeichnet aber die Seite – am Wagen (wagenSeite), dorthin ruckt auch der Kopf (main.js)
+      const wagen = this.wagenSeite(side < 0 ? 'left' : 'right');
+      this.damage.scrape(wagen);
+      this.events.push({ type: 'rail', side, hard, wagen });
     }
   }
 
-  /** Zusammenstoß verarbeiten. Gibt true zurück, wenn er zählt; ev.zone (front/rear/left/right) und ev.power (m/s). */
+  /**
+   * Zusammenstoß verarbeiten. Gibt true zurück, wenn er zählt; ev.zone (front/rear/left/right, Seite der Simulation),
+   * ev.wagen (dieselbe Zone am Wagen, wagenSeite: Schaden, Kopfruck) und ev.power (m/s).
+   */
   collide(ev) {
     // Auseinanderschieben gibt es immer, nur der Karosserie-Punkt hat eine Schonfrist
     const counts = this.cooldown <= 0;
@@ -664,10 +684,11 @@ export class Player {
         this.vi += dir * Math.max(1.5, vx * dir) - vx;
       }
     }
+    ev.wagen = this.wagenSeite(ev.zone);
     if (!counts) return false;
-    this.damage.hit(ev.zone);
+    this.damage.hit(ev.wagen);
     // ein harter Frontal-Rempler kostet zwei Punkte
-    if (c.oncoming && ev.headOn && ev.closing * 3.6 >= RECOIL.hard) this.damage.hit(ev.zone);
+    if (c.oncoming && ev.headOn && ev.closing * 3.6 >= RECOIL.hard) this.damage.hit(ev.wagen);
     this.hits = this.damage.hits;
     this.cooldown = 1.6;
     return true;

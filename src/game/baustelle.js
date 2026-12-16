@@ -227,8 +227,9 @@ export class Baustelle {
     this.touchT = g.t;
     Z.touches++;
     if (pushed) {
-      // (gestreift hat er sie ja: eine Schramme an der Seite, wie an der Leitplanke)
-      g.player.damage.scrape(side < 0 ? 'left' : 'right');
+      // (gestreift hat er sie ja: eine Schramme an der Seite, wie an der Leitplanke – an der Seite des Wagens, im
+      // Linksverkehr der anderen als in der Simulation: Player.wagenSeite, Audit 9, Befund FP2)
+      g.player.damage.scrape(g.player.wagenSeite(side < 0 ? 'left' : 'right'));
       g.audio.scrape();
       g.fx.shake(0.2);
       g.eco.cheer('scrape');
