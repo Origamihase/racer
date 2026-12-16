@@ -9,8 +9,11 @@
 export const BUILD = typeof __BUILD__ !== 'undefined' ? __BUILD__ : 'dev';
 /** So viele verschiedene Meldungen zeigt der Kasten höchstens; gleiche zählt er nur hoch. */
 const MAX = 4;
-const shown = new Map(); // Meldung → { row, n }
+// Meldung → { row, n, count } – jede, die der Kasten kennt; row und count sind null, wo er sie nicht (mehr) zeigt: über
+// MAX hinaus oder weggeklickt. Sie zählt dann still weiter und steht nicht noch einmal in der Konsole.
+const shown = new Map();
 let box = null;
+let rows = 0; // Zeilen im Kasten
 
 /** Die Stelle im Code: erste Zeile des Stapels, die auf game.js zeigt (Zeile:Spalte im Bundle). */
 function where(err) {
@@ -32,14 +35,19 @@ function ensureBox() {
   close.type = 'button';
   close.textContent = '×';
   close.title = 'Ausblenden';
+  // nur ausblenden, nicht vergessen (Audit 9, Befund LF2, 16.12.2026): Das × löschte auch das Gedächtnis, und ein
+  // Fehler, der in jedem Bild wiederkommt (der Normalfall in der Spielschleife), stellte den Kasten im nächsten Bild
+  // wieder auf. Was er kennt, zählt jetzt still weiter; erst eine neue Meldung zeigt ihn wieder.
   close.addEventListener('click', () => {
+    for (const e of shown.values()) {
+      e.row?.remove();
+      e.row = e.count = null;
+    }
+    rows = 0;
     box.remove();
-    box = null;
-    shown.clear();
   });
   head.appendChild(close);
   box.appendChild(head);
-  document.body.appendChild(box);
   return box;
 }
 
@@ -53,13 +61,19 @@ export function reportError(err, context = '') {
   const had = shown.get(key);
   if (had) {
     had.n++;
-    had.count.textContent = ` ×${had.n}`;
+    if (had.count) had.count.textContent = ` ×${had.n}`;
     return false;
   }
-  // (die eine gewollte Fehlermeldung des Spiels in der Konsole: der Fehler selbst, mit Stapel)
+  // (die eine gewollte Fehlermeldung des Spiels in der Konsole: der Fehler selbst, mit Stapel – je Meldung einmal)
   // eslint-disable-next-line no-console
   if (typeof console !== 'undefined') console.error(context ? `[${context}]` : '', err);
-  if (shown.size >= MAX || !ensureBox()) return true;
+  // (ohne DOM, in den Prüfständen, merkt er sich nichts: Dort steht jeder Fehler in der Konsole)
+  if (!ensureBox()) return true;
+  const known = { row: null, n: 1, count: null };
+  shown.set(key, known);
+  // (über MAX hinaus gemerkt, nicht gezeigt: Bisher kam eine solche Meldung nie ins Gedächtnis, und jede Wiederholung
+  // schrieb sie neu in die Konsole, in jedem Bild – Audit 9, Befund LF2)
+  if (rows >= MAX) return true;
   const row = document.createElement('div');
   row.className = 'errbox-row';
   const text = document.createElement('span');
@@ -71,7 +85,10 @@ export function reportError(err, context = '') {
   at.textContent = `${where(err)} · Stand ${BUILD}`;
   row.append(text, count, at);
   box.appendChild(row);
-  shown.set(key, { row, n: 1, count });
+  known.row = row;
+  known.count = count;
+  rows++;
+  if (!box.parentNode) document.body.appendChild(box);
   // steht noch der Ladebildschirm, sagt auch er, dass es nicht weitergeht
   const status = document.querySelector('#loading .load-status');
   if (status && !status.dataset.fehler) {
