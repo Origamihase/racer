@@ -11,7 +11,7 @@ import * as G from '../src/map/graph.js';
 import * as shapes from '../src/map/shapes.js';
 import { sectionWater } from '../src/map/crossings.js';
 import { Trip, J } from '../src/game/trip.js';
-import { Course, MapPlanner, JX, KINDS, DS, R_CREST, R_SAG, SIGN_R, ADVISE_R, PROBE_MARKS } from '../src/game/course.js';
+import { Course, MapPlanner, JX, KINDS, DS, BLEND, R_CREST, R_SAG, SIGN_R, ADVISE_R, PROBE_MARKS } from '../src/game/course.js';
 import { curveTable, curveAt, curveOffset, curveShrink, curvePoint, CURVE_N, CURVE_D0, CURVE_DS } from '../src/curve.js';
 
 /** Name der Verläufe aus src/map/shapes.js: die echten aus Paket K1 (abgeglichen) oder der Platzhalter. */
@@ -507,6 +507,7 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
   let fills = 0;
   const fillMs = [];
   let coh = 0;
+  let blendTurn = 0;
   let mapTh = null;
   let mapSec = null;
   let lastK = 0;
@@ -550,6 +551,7 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
       }
     }
     if (trip.target < 0) nextTarget();
+    const bl0 = course.blend;
     const t0 = performance.now();
     const st = course.fill(trip, s, curveTable, dt);
     const ms = performance.now() - t0;
@@ -560,8 +562,12 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
     }
     fills++;
     // Stetigkeit: Ein Punkt der Strecke (fest in s) erscheint im neuen Bild genau dort, wohin ihn die Fahrt des
-    // Autos trägt (verschoben um den Weg, gedreht um die Kursänderung), bis 600 m voraus
+    // Autos trägt (verschoben um den Weg, gedreht um die Kursänderung), bis 600 m voraus. Nur während einer
+    // Überblendung (der Weg voraus hat sich geändert) darf weiter als BLEND.safe voraus etwas wandern, langsam: vom
+    // Fahrer aus gesehen höchstens mit BLEND.turn um ihn herum (Testfahrt 16.12.2026: „der Hintergrund hat sich viel
+    // zu schnell bewegt“). Eine lange Überblendung reicht dabei auch in die Ruhezone (CALM) hinein
     if (have && !lite) {
+      const blending = bl0 < 1 || course.blend < 1;
       gpuPoint(old, 0, 0, -step, GP);
       const ox = GP.x;
       const oz = GP.z;
@@ -571,6 +577,9 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
       const c = Math.cos(-tho);
       const sn = Math.sin(-tho);
       let worst = 0;
+      let worstAt = '';
+      let turn = 0;
+      let turnAt = '';
       for (let dOld = -300; dOld <= 600; dOld += 25) {
         for (const xx of [-30, 0, 7.25, 15, 60]) {
           gpuPoint(old, xx, 0, -dOld, GP);
@@ -580,11 +589,24 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
           const ez = -sn * wx + c * wz;
           const ey = GP.y - oy;
           gpuPoint(curveTable.data, xx, 0, -(dOld - step), GP);
-          worst = Math.max(worst, Math.hypot(GP.x - ex, GP.y - ey, GP.z - ez));
+          const miss = Math.hypot(GP.x - ex, GP.y - ey, GP.z - ez);
+          if (blending && dOld > BLEND.safe) {
+            // Winkel, um den der Punkt vom Fahrer aus wandert, je Sekunde
+            const w = miss / Math.hypot(ex, ey, ez) / dt;
+            if (w > turn) {
+              turn = w;
+              turnAt = `${dOld} m voraus, ${xx} m daneben`;
+            }
+          } else if (miss > worst) {
+            worst = miss;
+            worstAt = `${dOld} m voraus, ${xx} m daneben`;
+          }
         }
       }
       coh = Math.max(coh, worst);
-      if (worst > 0.05) ok(false, `${label}: die Welt springt um ${fix(worst * 100)} cm bei s=${fix(s, 0)} (${trip.section.kind})`);
+      blendTurn = Math.max(blendTurn, turn);
+      if (worst > 0.05) ok(false, `${label}: die Welt springt um ${fix(worst * 100)} cm, ${worstAt}, bei s=${fix(s, 0)} (${trip.section.kind}${blending ? `, Überblendung über ${fix(course.blendT)} s` : ''})`);
+      if (turn > BLEND.turn * 1.02) ok(false, `${label}: die Welt zieht während einer Überblendung mit ${fix(turn * 1000, 1)} mrad/s (höchstens ${fix(BLEND.turn * 1000)}) um den Fahrer, ${turnAt}, bei s=${fix(s, 0)}`);
     }
     old.set(curveTable.data);
     have = true;
@@ -680,7 +702,7 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
   console.log(
     `${label}: ${fix(metres / 1000, 0)} km, ${secs.length} Abschnitte (${KIND_ORDER.filter((k) => byKind[k]).map((k) => `${k} ${byKind[k].n}×/${fix(byKind[k].km)} km`).join(', ')}), ` +
       `${events.length} Knotenpunkte geprüft, Füllen ⌀ ${fix(sumFill / Math.max(1, fills - 21), 3)} ms (Median ${fix(quant(fillMs, 0.5), 3)}, 99 % unter ${fix(quant(fillMs, 0.99), 2)}, höchstens ${fix(maxFill, 1)} ms Uhrzeit auf dem geteilten Rechner), ` +
-      `Profile: ${course.stats.builds}× in ⌀ ${fix(course.stats.buildMs / Math.max(1, course.stats.builds), 2)} ms (höchstens ${fix(course.stats.maxBuildMs, 1)} ms), Stetigkeit ±${fix(coh * 1000, 1)} mm`,
+      `Profile: ${course.stats.builds}× in ⌀ ${fix(course.stats.buildMs / Math.max(1, course.stats.builds), 2)} ms (höchstens ${fix(course.stats.maxBuildMs, 1)} ms), Stetigkeit ±${fix(coh * 1000, 1)} mm, Überblendungen höchstens ${fix(blendTurn * 1000, 1)} mrad/s`,
   );
   return { rec, secs, driven, course, src, label };
 }
@@ -706,7 +728,8 @@ function oldTheta(D, d) {
 
 const runs = [drive(shapes, `${SHAPES}-Verläufe`, 60000, 11), drive(synth, 'Künstliche Verläufe', 60000, 12), drive(shapes, `Zufallsfahrt (${SHAPES})`, 30000, 13, 0.5)];
 // Noch eine Zufallsfahrt nur für die Stetigkeit (nicht in den Kennzahlen): Sie fährt mehrmals in der rechten Spur an
-// einer geplanten Ausfahrt vorbei. Der gezeichnete Zweig muss dann vor der Gabelung wechseln, nicht erst an ihr
+// einer geplanten Ausfahrt vorbei. Der gezeichnete Zweig wechselt dann erst an der Gabelung (LANE_KEEP in course.js),
+// und die Welt dahinter blendet langsam um
 drive(shapes, `Zufallsfahrt 2 (${SHAPES})`, 30000, 55, 0.5);
 
 // --- 7. Spaß: Kennzahlen je Straßenart und Karten-Treue --------------------------------------------------------
