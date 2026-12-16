@@ -205,6 +205,14 @@ export class Speech {
     return dur;
   }
 
+  /**
+   * Ist der Satz text noch nicht gesagt: spricht er gerade, oder wartet er (auch hinter einer Folge)? Danach wartet der
+   * Abspann eines Streams, der von selbst endet (Game.endNach): end() bricht mit stopAll ab, was dann noch spricht.
+   */
+  pending(text) {
+    return this.current?.text === text || this.queue.some((q) => q.text === text);
+  }
+
   /** Wie lange ein wartender Satz höchstens warten darf (Sekunden, opts.stale oder STALE). */
   staleOf(q) {
     if (q.opts.episode) return Infinity;

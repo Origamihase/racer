@@ -309,7 +309,8 @@ export class ZielPart {
   /**
    * Im Bieterfenster hat niemand geboten: Der Stream ist vorbei. James schreibt es, das Sprachstudio sagt es durch
    * (so wichtig wie die Navi-Durchsage zu einem neuen Ziel), der Chat verabschiedet sich, dann der Abspann mit dem
-   * Grund 'stream' (wie nach der Werkstatt, menus.js REASONS) – erst, wenn die Durchsage zu Ende ist.
+   * Grund 'stream' (wie nach der Werkstatt, menus.js REASONS) – erst, wenn die Durchsage zu Ende ist: Spricht gerade
+   * jemand, wartet sie, bis er fertig ist (Game.endNach; Audit 8, Befund SZ2, 16.12.2026).
    */
   streamOver() {
     this.auction.phase = 'aus';
@@ -317,7 +318,7 @@ export class ZielPart {
     this.bot('james', 'Keine Gebote mehr – niemand will weiter. Der Stream ist vorbei. Danke fürs Zuschauen! ❤');
     const dur = this.studio.announce(STUDIO.keineGebote);
     this.burst(CHAT.streamEnde, 3, 2.4);
-    this.later(Math.max(3.2, dur + 1.2), () => this.end('stream'));
+    this.endNach('stream', STUDIO.keineGebote, Math.max(3.2, dur + 1.2));
   }
 
   /**

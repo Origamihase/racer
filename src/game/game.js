@@ -52,6 +52,11 @@ export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 /** So viele Sekunden darf Mini Adams Megafon (Taste H) warten, bis ein laufender Satz fertig ist; danach entfällt es. */
 export const MEGAFON_STALE = 5;
 export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
+/**
+ * Ein Stream, der von selbst endet (Game.endNach), wartet auf seinen Abschiedssatz: alle poll Sekunden nachsehen, ob er
+ * gesagt ist, dann noch pause Sekunden bis zum Abspann; höchstens max Sekunden länger als geplant.
+ */
+export const ENDE_NACH = { poll: 0.2, pause: 1.2, max: 30 };
 /** So viele Sekunden nach dem Start erinnert das Sprachstudio an frühere Streams (nach Gruß und ersten Geboten). */
 const MEMORY_AT = 40;
 /**
@@ -985,6 +990,28 @@ export class Game {
   }
 
   // --- Ende ------------------------------------------------------------------------------------
+  /**
+   * Der Stream endet von selbst ('stream': niemand bietet mehr, 'abbruch': der Streamabbruch) mit einem Abschiedssatz
+   * text (die Durchsage, OMI): nach sek Sekunden – spricht der Satz da noch oder wartet er in der Sprachausgabe, erst
+   * ENDE_NACH.pause Sekunden nach seinem Ende (speech.pending), höchstens ENDE_NACH.max Sekunden länger. end() bricht
+   * mit speech.stopAll() ab, was dann noch spricht (Audit 8, Befund SZ2, 16.12.2026: Der Abspann kam nach der
+   * geschätzten Dauer. Sprach gerade jemand, stellte sich der Satz hinten an und wurde mitten im Satz abgeschnitten;
+   * echte Stimmen sind zudem langsamer als geschätzt). Spricht der Satz gar nicht (ohne Sprachausgabe, in einer Szene
+   * zurückgehalten, verworfen), bleibt es bei sek.
+   */
+  endNach(reason, text, sek) {
+    const A = this.auction;
+    const bis = this.t + sek + ENDE_NACH.max;
+    const sieh = (sprach) => {
+      // (nur in diesem Stream: Game.start legt eine neue Auktion an)
+      if (!this.running || this.auction !== A) return;
+      if (this.t < bis && this.speech.pending?.(text)) this.later(ENDE_NACH.poll, () => sieh(true));
+      else if (sprach && this.t < bis) this.later(ENDE_NACH.pause, () => sieh(false));
+      else this.end(reason);
+    };
+    this.later(sek, () => sieh(false));
+  }
+
   end(reason) {
     if (this.over) return;
     this.running = false;

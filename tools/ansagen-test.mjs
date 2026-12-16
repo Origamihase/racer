@@ -769,5 +769,152 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   console.log('  Pause: Die Frist der wartenden Sätze steht still (Blitzer, Ausfahrt, OMI, Studio nach 30 s und 5 min Pause); ohne Pause verfällt die Ausfahrt weiter');
 }
 
+// --- Ein Stream, der von selbst endet, lässt seinen Abschiedssatz ausreden ----------------------------------------------
+// (Audit 8, Befund SZ2, 16.12.2026: Der Abspann kam nach der geschätzten Dauer – „Keine Gebote mehr“ dur + 1,2 s nach
+// dem Einreihen, beim Streamabbruch 7 s nach der vollen Sammelaktion. Sprach gerade jemand, stellte sich der Satz
+// hinten an, und end() brach ihn mit speech.stopAll() mitten im Satz ab; OMIs „Für heute ist Schluss“ auch ohne andere
+// Stimmen.) Echte Sprachausgabe (src/speech.js) mit einer Uhr im Spieltakt, für beide Enden ('stream', 'abbruch') und
+// was in dem Moment spricht: niemand, ein langer Satz, ein langer und einer mit Vorrang dahinter, eine Stimme, die
+// 1,3-mal so lange braucht wie geschätzt (Chrome, nachgebaut); und die Sprache wird ausgeschaltet (stopAll), während er
+// noch wartet – dann endet der Stream trotzdem, wie geplant.
+{
+  const { ABBRUCH } = await import('../src/data-memes.js');
+  const { estimateSpeech } = await import('../src/speech.js');
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
+  const clock = { t: 1e6, timers: [], id: 0 };
+  const tick = (ms) => {
+    const end = clock.t + ms;
+    for (;;) {
+      const due = clock.timers.filter((q) => q.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      clock.t = Math.max(clock.t, due.at);
+      clock.timers = clock.timers.filter((q) => q !== due);
+      due.fn();
+    }
+    clock.t = end;
+  };
+  globalThis.setTimeout = (fn, ms = 0) => {
+    clock.timers.push({ id: ++clock.id, at: clock.t + ms, fn });
+    return clock.id;
+  };
+  globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
+  Date.now = () => clock.t;
+  // Chrome mit einer Stimme, die langsamer spricht als geschätzt
+  const langsam = () => {
+    globalThis.window = {
+      speechSynthesis: {
+        getVoices: () => [{ name: 'Anna', lang: 'de-DE' }],
+        speak(u) {
+          this.u = u;
+          u.timer = setTimeout(() => u.onend?.(), estimateSpeech(u.text, u.rate) * 1300);
+        },
+        cancel() {
+          if (this.u) clearTimeout(this.u.timer);
+        },
+        pause() {},
+        resume() {},
+      },
+    };
+    globalThis.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+  };
+  const LANG = 'Herzlich willkommen im Chat! Schön, dass du da bist, mach es dir gemütlich, wir fahren gleich weiter zum nächsten Brunnen.';
+  const VORRANG = 'Achtung, Blitzer voraus. Bitte das Tempo beachten.';
+  const lagen = ['niemand', 'langer Satz', 'langer Satz, Vorrang wartet', 'langsame Stimme', 'Sprache aus'];
+  const zeilen = [];
+  try {
+    for (const reason of ['stream', 'abbruch']) {
+      const text = reason === 'stream' ? DATA.STUDIO.keineGebote : ABBRUCH.omi;
+      for (const lage of lagen) {
+        if (lage === 'langsame Stimme') langsam();
+        const sp = new Speech();
+        const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1 });
+        const g = sim.game;
+        g.speech = sp;
+        g.eco.windowBid = () => false;
+        const D = { start: [], end: [], drop: [], dur: 0 };
+        const say = sp.say.bind(sp);
+        sp.say = (t, v, o = {}) => {
+          if (t !== text) return say(t, v, o);
+          return (D.dur = say(t, v, { ...o, onStart: (d) => (D.start.push(g.t), o.onStart?.(d)), onEnd: () => (D.end.push(g.t), o.onEnd?.()), onDrop: () => (D.drop.push(g.t), o.onDrop?.()) }));
+        };
+        let endT = -1;
+        const end = g.end.bind(g);
+        g.end = (r) => (endT < 0 && (endT = g.t), end(r));
+        let t0 = -1;
+        const frame = () => {
+          sim.step(sim.DT);
+          tick(sim.DT * 1000);
+        };
+        // der Moment: das Bieterfenster läuft ab bzw. die Sammelaktion ist voll – was dann spricht (sonst nichts)
+        const lageSetzen = () => {
+          sp.stopAll();
+          if (lage !== 'niemand') sp.say(LANG, 'sprachstudio');
+          if (lage === 'langer Satz, Vorrang wartet') sp.say(VORRANG, 'board', { priority: true });
+        };
+        if (reason === 'stream') {
+          for (let i = 0; i < 900 * 30 && t0 < 0 && !g.over; i++) {
+            if (g.auction.phase === 'fenster' && g.auction.until - g.t < 2 * sim.DT) {
+              lageSetzen();
+              t0 = g.t;
+            }
+            frame();
+          }
+        } else {
+          for (let i = 0; i < 40 * 30; i++) frame();
+          lageSetzen();
+          t0 = g.t;
+          g.finishSammel({ id: 'abbruch', name: ABBRUCH.name }, 500);
+        }
+        // (die Sprache wird ausgeschaltet, während der Abschiedssatz noch hinter dem langen wartet: main.js applySettings)
+        let aus = false;
+        for (let i = 0; i < 120 * 30 && !g.over; i++) {
+          frame();
+          if (lage === 'Sprache aus' && !aus && D.dur && !D.start.length) {
+            aus = true;
+            sp.enabled = false;
+            sp.stopAll();
+          }
+        }
+        tick(100);
+        const name = `${reason} (${lage})`;
+        const nach = endT - (D.end.at(-1) ?? NaN);
+        if (lage === 'Sprache aus') {
+          // (geplant: „Keine Gebote mehr“ nach ihrer geschätzten Dauer, der Streamabbruch nach 7 s)
+          const plan = reason === 'stream' ? Math.max(3.2, D.dur + 1.2) : 7;
+          ok(aus && g.over && g.over.reason === reason && !D.start.length && endT - t0 <= plan + 0.5, `${name}: Der Stream endet nicht wie geplant, als der Satz verworfen ist (Ende ${endT < 0 ? 'nie' : (endT - t0).toFixed(1) + ' s danach'}, geplant ${plan.toFixed(1)} s)`);
+        } else {
+          const gesprochen = D.end.length && D.start.length ? D.end.at(-1) - D.start.at(-1) : 0;
+          const soll = D.dur * (lage === 'langsame Stimme' ? 1.3 : 1);
+          ok(g.over && g.over.reason === reason && D.start.length && !D.drop.length && gesprochen >= soll - 0.1 && nach >= 1.1 && nach <= 2, `${name}: Der Abschiedssatz wird abgeschnitten – gesprochen ${gesprochen.toFixed(1)} von ${soll.toFixed(1)} s, Abspann ${nach.toFixed(1)} s nach seinem Ende${D.drop.length ? ', abgebrochen' : ''}`);
+        }
+        zeilen.push(`${name} ${endT < 0 ? '–' : (endT - t0).toFixed(1) + ' s'}`);
+        globalThis.window = saved.window;
+        globalThis.SpeechSynthesisUtterance = saved.utt;
+      }
+    }
+  } finally {
+    Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
+    Date.now = saved.now;
+  }
+  // … und hängt die Sprachausgabe, wartet der Abspann höchstens ENDE_NACH.max Sekunden länger als geplant
+  {
+    const { ENDE_NACH } = await import('../src/game/game.js');
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1 });
+    const g = sim.game;
+    sim.step(5);
+    g.speech.pending = () => true;
+    const t0 = g.t;
+    g.streamOver();
+    while (!g.over && g.t - t0 < 120) sim.step(sim.DT);
+    const plan = Math.max(3.2, Math.max(1.2, DATA.STUDIO.keineGebote.length / 14) + 1.2) + ENDE_NACH.max;
+    ok(g.over && g.over.reason === 'stream' && Math.abs(g.t - t0 - plan) < 0.3, `Hängende Sprachausgabe: Abspann ${g.over ? (g.t - t0).toFixed(1) + ' s' : 'nie'} nach dem Fenster, Obergrenze ${plan.toFixed(1)} s`);
+  }
+  console.log(`  Streamende: Der Abschiedssatz spricht aus, dann der Abspann (${zeilen.join(', ')})`);
+}
+
 console.log(`ansagen-test: ${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);
