@@ -75,10 +75,21 @@ export class Stammgaeste {
     }
   }
 
+  /**
+   * Der Eintrag eines Stammgasts im Spielstand – ist er nicht (mehr) da, steht er wieder da wie nach seinem ersten Stream.
+   * (Audit 9, Befund ZS3, 16.12.2026: Wird der Spielstand mitten im Stream ersetzt – „Spielstand zurücksetzen“ aus der
+   * Pause, oder der Stand eines anderen Tabs, main/tabs.js –, kennt er die Stammgäste dieses Streams nicht mehr. Die
+   * nächste Folge BrunnenTV warf in episode und lief ohne ihre Szene, jede Abo-Verlängerung warf in resub.)
+   */
+  entry(name) {
+    const save = this.g.save;
+    if (!save.stamm || typeof save.stamm !== 'object' || Array.isArray(save.stamm)) save.stamm = {};
+    return save.stamm[name] || (save.stamm[name] = { n: 1, m: 1, b: 0, towns: [] });
+  }
+
   /** Eine Zeile eines Stammgasts im Chat, mit seinem Abzeichen (★ und die Abo-Monate). */
   say(name, line, vars = {}) {
-    const e = this.g.save.stamm[name];
-    this.g.chat(fillTemplate(line, vars), name, { badge: `★${e ? e.m : 1}` });
+    this.g.chat(fillTemplate(line, vars), name, { badge: `★${this.entry(name).m}` });
   }
 
   /**
@@ -93,12 +104,12 @@ export class Stammgaeste {
   resub() {
     if (!this.here.length || this.rnd() >= STAMM_CFG.resub) return null;
     const s = this.pick(this.here);
-    return { name: s.name, months: this.g.save.stamm[s.name].m };
+    return { name: s.name, months: this.entry(s.name).m };
   }
 
   /** Abzeichen für einen Namen im Chat: ★ und die Monate bei Stammgästen, sonst nichts. */
   badge(name) {
-    const e = this.here.some((s) => s.name === name) && this.g.save.stamm[name];
+    const e = this.here.some((s) => s.name === name) && this.entry(name);
     return e ? { badge: `★${e.m}` } : {};
   }
 
@@ -110,11 +121,10 @@ export class Stammgaeste {
   episode(town) {
     const g = this.g;
     if (!this.here.length) return;
-    const st = g.save.stamm;
     const known = [];
     const round = [];
     for (const s of this.here) {
-      const e = st[s.name];
+      const e = this.entry(s.name);
       e.b++;
       if (town && e.towns.includes(town)) known.push(s);
       if (STAMM_CFG.milestones.includes(e.b)) round.push(s);
@@ -137,7 +147,7 @@ export class Stammgaeste {
       line = this.pick(STAMM_LINES.folge.zaehlt);
     }
     if (!who) return;
-    const e = st[who.name];
+    const e = this.entry(who.name);
     const vars = { b: e.b, ort: town || 'hier', n: e.n };
     g.later(this.between(STAMM_CFG.delay[0], STAMM_CFG.delay[1]), () => this.say(who.name, line, vars));
   }
