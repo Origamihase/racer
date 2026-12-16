@@ -15,6 +15,9 @@
 //   3. Der zweite Stream verläuft danach Bild für Bild wie der frische: gleiche Chatzeilen, Sätze und Hinweise.
 //   4. Das Autoradio ist nach dem Ende (jeder Grund, auch mitten in einer Folge) und im Titel nicht mehr leiser
 //      (Game.radioDuck, main.js), im laufenden Stream beim Sprechen schon.
+//   5. Das HUD (ui.js, echt, in einem kleinen DOM): Endet der Stream mitten in einer Folge BrunnenTV – in jedem ihrer
+//      Abschnitte –, zeigt es nach dem nächsten Start dasselbe wie ein frisches (Audit 8, Befund C2, 16.12.2026:
+//      Herrn Schönnbruns Karte blieb stehen).
 // Gegenprobe am Ende: Ein eingebautes Leck und eine eingebaute alte Zeitmarke werden gefunden.
 //   node tools/stream-leck-test.mjs
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
@@ -24,6 +27,8 @@ import { Game } from '../src/game/game.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
 import { mulberry32 } from './stream-sim.mjs';
 import { mainSource } from './lib/main-source.mjs';
+import { installHud } from './lib/fakedom.mjs';
+import { TV } from '../src/world/xxl/brunnentv.js';
 
 let fails = 0;
 let checks = 0;
@@ -72,8 +77,11 @@ const NONE = [];
 const noop = () => {};
 const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
 
-/** Ein Spiel mit Fahrt über die echte Karte, ohne Grafik (wie stream-sim.mjs); die Fahrt lässt sich je Stream tauschen. */
-function makeGame() {
+/**
+ * Ein Spiel mit Fahrt über die echte Karte, ohne Grafik (wie stream-sim.mjs); die Fahrt lässt sich je Stream tauschen.
+ * ui: die Anzeigen (sonst eine Attrappe, die Chat und Hinweise mitschreibt).
+ */
+function makeGame(ui = null) {
   Math.random = mulberry32(KEIM);
   const h = { log: [] };
   let ids = 0;
@@ -90,7 +98,7 @@ function makeGame() {
     cockpit: loose({ nomi: loose() }),
     audio: loose(),
     speech: loose({ say: (t, v, o) => (rec('say')(t, v), o && o.onStart && o.onStart(2.5), 2.5), busy: false, queue: NONE, current: null }),
-    ui: loose({ chat: (m) => rec('chat')(m.name, m.text), toast: rec('toast'), nomi: rec('nomi'), studio: rec('studio'), naviDurchsage: rec('navi') }),
+    ui: ui || loose({ chat: (m) => rec('chat')(m.name, m.text), toast: rec('toast'), nomi: rec('nomi'), studio: rec('studio'), naviDurchsage: rec('navi') }),
     fx: loose(),
     pickups: loose({ update: () => NONE }),
     world,
@@ -307,6 +315,75 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
     if (grund === 'folge') ok(imStream && !g.tv && !g.halt && !g.charging, `Titel nach dem Ende in der Folge: Szene steht noch (Folge ${!!g.tv}, Halt ${!!g.halt}, Laden ${!!g.charging})`);
   }
   if (fails === vorher) console.log('  Autoradio: leiser, wenn OMI im Stream spricht; nach jedem Ende (auch in der Folge) und im Titel wieder laut');
+}
+
+// --- 5. Das HUD nach dem Ende mitten in einer Folge -----------------------------------------------------------------
+// (Audit 8, Befund C2, 16.12.2026: Herrn Schönnbruns Karte (ui.wertung) ging nur mit dem Ende der Folge – endete der
+// Stream mitten in ihr, stand sie im nächsten Stream am Rand, bis dessen erste Folge vorbei war.) Geprüft wird die
+// ganze Art am echten HUD, angeschlossen wie in main.js (uiFacade): Der erste Stream endet in jedem Abschnitt seiner
+// ersten Folge (Eröffnung, Karte, Fazit, Ruf, OMI), dann Titel und Start, einmal „Neustart“ aus der Pause. Was danach
+// vom HUD zu sehen ist – jedes Element außerhalb von .hidden mit Klassen, eigenem Text und der Zahl seiner sichtbaren
+// Kinder –, gleicht dem frischen HUD nach dem Start.
+{
+  const vorher = fails;
+  installHud();
+  const { UI } = await import('../src/ui/ui.js');
+  const fassade = /const uiFacade = \{([\s\S]*?)\n\};/.exec(mainSource());
+  const TEILE = fassade ? [...fassade[1].matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]) : [];
+  ok(['reset', 'brunnenTV', 'wertung', 'megafon'].every((k) => TEILE.includes(k)), `main.js: uiFacade nicht gefunden (${TEILE.join(', ')})`);
+  /** Ein Spiel am echten HUD (das Blitzerfoto malt main.js erst mit der Grafik: hier keins). */
+  const amHud = () => {
+    const ui = new UI(document.createElement('div'));
+    const teile = Object.fromEntries(TEILE.map((k) => [k, k === 'photo' ? noop : (...a) => ui[k](...a)]));
+    return { ui, h: makeGame(loose(teile)) };
+  };
+  /** Was vom HUD zu sehen ist: Pfad → Klassen · eigener Text · Zahl der sichtbaren Kinder (ohne alles in .hidden). */
+  const sicht = (ui) => {
+    const out = new Map();
+    const walk = (n, pfad) => {
+      const kinder = n.children.filter((k) => !k.classList.contains('hidden'));
+      const text = n.kids.filter((k) => k.tag === '#text').map((k) => k.own).join('');
+      out.set(pfad, `${n.className} · ${text} · ${kinder.length}`);
+      const zahl = {};
+      for (const k of kinder) {
+        const name = k.tag + (k.className ? '.' + k.className.split(' ')[0] : '');
+        zahl[name] = (zahl[name] || 0) + 1;
+        walk(k, `${pfad} > ${name}${zahl[name] > 1 ? '#' + zahl[name] : ''}`);
+      }
+    };
+    walk(ui.hud, 'hud');
+    return out;
+  };
+  const neu = amHud();
+  neu.h.game.startTitle();
+  beginne(neu.h);
+  const sFrisch = sicht(neu.ui);
+  const MOMENTE = [['Eröffnung', TV.chat + 0.5], ['Karte', TV.karte + 0.4], ['Fazit', TV.fazit + 0.6], ['Ruf', TV.call + 0.6], ['OMI', TV.nomi + 0.6]];
+  const LAEUFE = [...MOMENTE.map(([name, t]) => [name, t, 'Ende, Titel, Start']), ['Karte', TV.karte + 0.4, 'Neustart aus der Pause']];
+  for (const [name, t, weg] of LAEUFE) {
+    const { ui, h } = amHud();
+    const g = h.game;
+    g.startTitle();
+    beginne(h);
+    for (let i = 0; i < 3000 && !g.tv; i++) fahre(h, 1);
+    while (g.tv && g.tvVisT() < t) fahre(h, 1 / 30);
+    const zuSehen = [...sicht(ui).keys()];
+    const karte = zuSehen.some((k) => k.includes('div.wertung'));
+    ok(!!g.tv && zuSehen.some((k) => k.includes('div.brunnentv')) && karte === t > TV.karte, `Prüfstand ${name}: Folge ${!!g.tv} (t ${g.tvVisT().toFixed(1)}), Bauchbinde oder Karte nicht wie erwartet zu sehen (Karte ${karte})`);
+    if (weg === 'Ende, Titel, Start') {
+      g.end('quit');
+      g.startTitle();
+    }
+    beginne(h);
+    const diff = unterschiede(sFrisch, sicht(ui));
+    ok(!diff.length, `HUD nach dem Ende in der Folge (${name}, ${weg}): ${diff.length} Stellen anders als im frischen HUD nach dem Start:\n    ${diff.slice(0, 12).join('\n    ')}`);
+  }
+  // Gegenprobe: Eine Bauchbinde, die nach dem Start noch steht, fällt auf; ausgeblendet zählt sie nicht mehr
+  neu.ui.brunnenTV(7, 'Hanau');
+  const mit = unterschiede(sFrisch, sicht(neu.ui)).length;
+  neu.ui.brunnenTV(0);
+  ok(mit > 0 && !unterschiede(sFrisch, sicht(neu.ui)).length, `Gegenprobe HUD: stehende Bauchbinde ${mit} Unterschiede, ausgeblendet ${unterschiede(sFrisch, sicht(neu.ui)).length}`);
+  if (fails === vorher) console.log(`  HUD: nach dem Ende in der Folge (${MOMENTE.map(([n]) => n).join(', ')}; auch Neustart) zu sehen wie frisch nach dem Start (${sFrisch.size} sichtbare Elemente)`);
 }
 
 // --- Gegenprobe: Ein eingebautes Leck und eine alte Zeitmarke fallen auf, BLEIBT nimmt genau seine Felder aus ------

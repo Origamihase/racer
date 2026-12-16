@@ -537,6 +537,9 @@ export class UI {
     this.jobsDone = null;
     this.subEl.classList.add('hidden');
     this.brunnenTV(0);
+    // (Audit 8, Befund C2, 16.12.2026: Herrn Schönnbruns Karte ging nur mit dem Ende der Folge (endBrunnenTV) – endete
+    // der Stream mitten in der Folge, stand sie im nächsten am Rand, bis dessen erste Folge vorbei war)
+    if (this.wertungEl) this.wertung(null);
     this.photoEl.classList.add('hidden');
     this.hintEl.classList.add('hidden');
     // Funkloch-Anzeige samt „● LIVE“-Schild zurück (eine Fahrt kann mitten im Funkloch enden)
