@@ -1193,9 +1193,13 @@ function step(dt, { render = true } = {}) {
         kappa: DEBUG && window.__MA && window.__MA.kappaProbe ? window.__MA.kappaProbe(p.s) : courseEnv.kappa,
         grade: DEBUG && window.__MA && window.__MA.gradeProbe ? window.__MA.gradeProbe(p.s) : courseEnv.grade,
       };
-      // der Autopilot hält das Tempolimit, der Spieler darf schneller (Player.lawful)
-      p.lawful = !!(DEBUG && window.__MA.xxl && window.__MA.xxl.auto);
-      if (p.lawful) xxlAuto(p, ctl);
+      // der Autopilot hält das Tempolimit, der Spieler darf schneller (Player.lawful). auto = 'lenken': Er lenkt nur, Strom
+      // und Bremse bleiben die der Eingabe, und der Wagen ist nicht brav (Code-Audit 8, Befund T3, 16.12.2026: so tritt
+      // der Fuß der Pedal-Probe wie der eines Menschen über die Eingabe aufs Pedal – vorher schrieb sie ihn erst kurz vor
+      // Player.update in ctl und übertünchte, was dazwischen an Pedal dazukam)
+      const pilot = DEBUG && window.__MA.xxl ? window.__MA.xxl.auto : false;
+      p.lawful = !!pilot && pilot !== 'lenken';
+      if (pilot) xxlAuto(p, ctl, p.lawful);
       game.update(dt, ctl, camera);
       if ((interimT -= dt) <= 0) storeInterim();
       waveAtWalkers(dt, p);
