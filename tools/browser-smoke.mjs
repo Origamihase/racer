@@ -6,7 +6,8 @@
 //   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
 //   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
 //   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
-//   keinen Stream doppelt – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild.
+//   keinen Stream doppelt – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild – ein
+//   verdeckter Tab lädt bis zum Titel.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
 //   SMOKE_BILD=probe.png npm run smoke   legt zusätzlich ein Bildschirmfoto ab (der Fahrt, oder dort, wo es hakte)
@@ -519,6 +520,31 @@ try {
     rmSync(kaputt, { recursive: true, force: true });
   }
   console.log('✓ läuft game.js nicht, sagt es das Ladebild');
+
+  // Im Hintergrund geöffnet (Strg+Klick, Mittelklick), lud ein Tab nichts, bis man ihn ansah: Der Lader in index.html
+  // wartete auf requestAnimationFrame, und das ruft ein verdeckter Tab nicht (Audit 9, Befund LF4, 16.12.2026). Hier
+  // ein Tab, der verdeckt ist und nie ein Bild zeichnet (Playwright hält jeden Tab sichtbar): Das Spiel lädt trotzdem
+  // bis zum Titel – nichts, was laden muss, wartet auf ein Bild.
+  schritt = 'Verdeckter Tab';
+  const verdeckt = await browser.newContext({ viewport: { width: 640, height: 360 } });
+  await verdeckt.addInitScript(() => {
+    Object.defineProperty(Document.prototype, 'visibilityState', { get: () => 'hidden', configurable: true });
+    Object.defineProperty(Document.prototype, 'hidden', { get: () => true, configurable: true });
+    window.requestAnimationFrame = () => 0;
+  });
+  const page4 = await verdeckt.newPage();
+  page4.on('pageerror', (e) => fehler.push(`Seitenfehler (verdeckt): ${e.message}`));
+  await page4.goto(seite);
+  const geladenVerdeckt = await page4
+    .waitForFunction(() => performance.getEntriesByName('ma:inject').length, null, { timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false);
+  const titelVerdeckt = geladenVerdeckt && (await page4.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 }).then(() => page4.evaluate(() => performance.getEntriesByName('ma:frame').length)).catch(() => null));
+  await verdeckt.close();
+  pruefe(geladenVerdeckt, 'Der verdeckte Tab lädt game.js nicht');
+  pruefe(titelVerdeckt === 0, titelVerdeckt === null ? 'Der verdeckte Tab kommt nicht bis zum Titel' : 'Prüfung: Der verdeckte Tab hat doch ein Bild gezeichnet');
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ im verdeckten Tab lädt das Spiel bis zum Titel, ohne ein Bild');
   console.log('\nBrowser-Probe grün');
 } catch (e) {
   console.error(`✗ ${schritt}: ${e.message}`);
