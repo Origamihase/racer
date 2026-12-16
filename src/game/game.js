@@ -37,6 +37,7 @@ import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
+import { reportError } from '../ui/errorbox.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
@@ -723,7 +724,19 @@ export class Game {
       if (any) {
         const due = this.queue.filter((q) => q.at <= now);
         this.queue = this.queue.filter((q) => q.at > now);
-        for (const q of due) q.fn();
+        // jede kommt dran, auch wenn eine davor wirft – sie sind schon aus der Liste (Audit 9, Befund LF1, 16.12.2026:
+        // Die übrigen dieses Bilds gingen verloren). Den ersten Fehler wirft es danach weiter wie bisher (Fehlerkasten
+        // „Bild“, in den Prüfständen laut), jeden weiteren meldet es selbst.
+        let first = null;
+        for (const q of due) {
+          try {
+            q.fn();
+          } catch (e) {
+            if (first) reportError(e, 'Bild');
+            else first = { e };
+          }
+        }
+        if (first) throw first.e;
       }
     }
 

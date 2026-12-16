@@ -7,6 +7,7 @@
 // Mini Adams Megafon) stellt sich vor den Rest, und jeder Satz, der zu lange warten musste, verfällt (STALE).
 // Ohne Sprachausgabe läuft alles mit geschätzter Dauer weiter.
 import { VOICES } from './data.js';
+import { rufe } from './ui/errorbox.js';
 
 /** Geschätzte Sprechdauer in Sekunden (rate: Tempo der Stimme, VOICES) – auch ohne Sprachausgabe und in Node. */
 export function estimateSpeech(text, rate = 1) {
@@ -241,7 +242,7 @@ export class Speech {
       if (!fresh) gone.push(q);
       return fresh;
     });
-    for (const q of gone) q.opts.onDrop?.();
+    for (const q of gone) rufe(q.opts.onDrop, 'Sprache');
   }
 
   /**
@@ -308,8 +309,8 @@ export class Speech {
         /* egal */
       }
     }
-    if (dropped) c?.opts.onDrop?.();
-    c?.opts.onEnd?.();
+    if (dropped) rufe(c?.opts.onDrop, 'Sprache');
+    rufe(c?.opts.onEnd, 'Sprache');
     this.pump();
   }
 
@@ -334,13 +335,17 @@ export class Speech {
     this.current = item;
     item.start = jetzt();
     const v = VOICES[item.voiceKey] || VOICES.board;
-    item.opts.onStart?.(item.dur);
+    // Die Rückrufe der Sätze (Untertitel, Spiel) gehen über rufe: Wirft einer, steht der Fehler im Kasten, und die
+    // Warteschlange läuft weiter (Audit 9, Befund LF1, 16.12.2026: Ein Fehler in onStart flog aus pump, bevor der Satz
+    // seine Uhr hatte – busy blieb stehen, und niemand sprach mehr bis zum nächsten Stream; einer in onDrop oder onEnd
+    // ließ die übrigen Rückrufe und den nächsten Satz aus)
+    rufe(item.opts.onStart, 'Sprache', item.dur);
     const done = () => {
       if (this.current !== item) return;
       if (item.timer) clearTimeout(item.timer);
       this.current = null;
       this.busy = false;
-      item.opts.onEnd?.();
+      rufe(item.opts.onEnd, 'Sprache');
       // eine kleine Pause zwischen zwei Sätzen – in einer Folge kommt ihr nächster Satz gleich (der Ruf, wenn der Gruß
       // etwas länger brauchte als geschätzt)
       setTimeout(() => this.pump(), this.queue[0]?.opts.episode ? 0 : 250);

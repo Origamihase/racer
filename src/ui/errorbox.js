@@ -98,6 +98,20 @@ export function reportError(err, context = '') {
   return true;
 }
 
+/**
+ * Einen Rückruf rufen: fn(...args), und was er wirft, steht im Fehlerkasten (context), statt weiterzufliegen. Für
+ * Rückrufe in Warteschlangen und Verteilern, nach denen es weitergehen muss (Audit 9, Befund LF1, 16.12.2026: Ein
+ * Fehler in einem Rückruf der Sprachausgabe ließ sie bis zum nächsten Stream verstummen, einer in einem Hörer der Welt
+ * nahm den übrigen die Ereignisse des Bilds). tools/rueckrufe-test.mjs sucht jede Schleife, die Rückrufe ungeschützt ruft.
+ */
+export function rufe(fn, context, ...args) {
+  try {
+    return fn?.(...args);
+  } catch (e) {
+    reportError(e, context);
+  }
+}
+
 if (typeof window !== 'undefined' && window.addEventListener) {
   // („ResizeObserver loop …“ meldet der Browser als Fehler, obwohl nichts kaputt ist: Er hat eine Größenmeldung nur aufs
   // nächste Bild verschoben)
