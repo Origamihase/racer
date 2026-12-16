@@ -16,7 +16,7 @@ import { STREET } from '../src/world/kit/layout.js';
 import { TESLA } from '../src/models/tesla.js';
 import { Trip, J } from '../src/game/trip.js';
 import { findPlace } from '../src/map/graph.js';
-import { Arrival, limitsFor, AUTO } from '../src/world/xxl/plan.js';
+import { Arrival, limitsFor, AUTO, POST_ZONE } from '../src/world/xxl/plan.js';
 import { Game, AKKU_CARD, akkuLevel } from '../src/game/game.js';
 import { AKKU_HOST } from '../src/game/akku.js';
 import { checkHost } from './lib/host.mjs';
@@ -674,6 +674,139 @@ const k1 = K.cards[0];
 const told = K.said.filter((t) => k1 && k1.park && t.includes(k1.park + ' in ')).pop() || '';
 ok(k1 && k1.lvl === 1 && k1.park !== '' && told.includes(k1.park + ' in ') && K.onRoute && k1.park !== K.onRoute,
   `Ladepark der Karte ${k1 ? k1.park : '–'}, OMI: „${told}“, erster auf dem Weg: ${K.onRoute}`);
+
+// --- 4b. Leer an den Ladeplatz ----------------------------------------------------------------------------------------
+// (Audit 9, Befund SG1, 16.12.2026) Besitzer: Ein Stream endet am Navi-Ziel ohne neues Gebot oder mit leerem Akku – wer
+// leer noch an eine Ladung kommt, wird nicht beendet, wer nicht, schon. Geladen wird erst im Stand (an der geplanten
+// Säule und im Park nach POST_ZONE.still von selbst, sonst mit L), das Ende „akku“ kam aber schon unter 1,5 m/s: Wer mit
+// dem letzten Prozent an die Säule rollte und in ihrer Zone hielt, war einen Meter vor dem Stand raus. Ein Mensch am
+// Steuer (die Welt bremst nicht, plan/COMMON.md §10), der Ladeplatz der Welt wie in main.js (chargeSpot, charge, Arrival
+// mit Spielzeit): Ziel Hanau, die Säule steht hinter dem Brunnenplatz. Nach dem Halt am Brunnen fährt er weiter, und der
+// Akku ist leer, sobald der Wagen ohne Strom gerade bis ziel(pa) rollt (Meter ab Beginn des Orts; pa: Lage der Säule,
+// map/parks.js postAt); er rollt aus, ohne Pedal. park: statt dessen in den ersten Ladepark am Weg (eingeplant wie in
+// Abschnitt 3), pa ist dort PARK. plan: die Säule ist eingeplant (L auf der Autobahn); taste: so viele Sekunden nach dem
+// Stand drückt er L.
+function leerZurSaeule({ park = false, plan = true, ziel, taste = null, secs = 420 }) {
+  Math.random = mulberry32(11);
+  const trip = new Trip({ rng: Math.random });
+  const arrival = new Arrival();
+  arrival.hold = true;
+  const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
+  let ids = 0;
+  const game = new Game({
+    uhr: PRUEF_UHR,
+    traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
+    scenery: loose({ request: () => ++ids, landmarkSpot: (s) => s, placed: () => null }),
+    road: loose(), sky: loose(), rain: loose(), windshield: loose({ firmware: 0, manual: () => 'wipe' }),
+    cockpit: loose({ nomi: loose() }), audio: loose(), speech: loose({ say: (t, v, o) => (o && o.onStart && o.onStart(2.5), 2.5), busy: false, queue: NONE, current: null }),
+    ui: loose(), fx: loose(), pickups: loose({ update: () => NONE }),
+    world: {
+      trip: () => trip, stopping: () => !!arrival.pending, release: () => arrival.release(), square: () => null, town: () => null,
+      hold: (sec) => (arrival.held = { s: trip.s + 0.3, sec, place: sec.place, park: -1 }),
+      chargeSpot: (v, press) => arrival.chargeSpot(trip, v, press), charge: (v) => arrival.charge(trip, v),
+    },
+  });
+  game.start({ upgrades: {}, best: {} });
+  const town = park ? -1 : findPlace('Hanau');
+  if (!park) trip.setTarget(town);
+  const p = game.player;
+  p.s = trip.s;
+  p.x = trip.x;
+  p.speed = 40 / 3.6;
+  p.battery = 9.5;
+  const lim = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, slack: 0, closing: 0 };
+  const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false, ladestopp: false };
+  const out = { plan: null, park: -1, leer: null, zone: null, stand: null, ende: null, laden: null, voll: null, hinweis: false, gedrueckt: null };
+  // (im Park steht kein Brunnen davor)
+  let brunnen = park;
+  for (let i = 0; i < secs / DT; i++) {
+    game.T.bid = Math.max(game.T.bid, 60);
+    if (!out.plan && game.t > 1.5) {
+      if (park) {
+        const r = trip.restsAhead(4).find((q) => q.park >= 0);
+        if (r) trip.setStop(r.park);
+        out.park = trip.stop;
+      } else if (plan) game.akku.planStop();
+      out.plan = { post: trip.post, stop: trip.stop };
+      p.battery = 40;
+    }
+    limitsFor(trip, lim, arrival.stop(trip));
+    p.setLimits(lim);
+    const sec = trip.section;
+    let want = J.L0;
+    if (sec.kind === 'ab') {
+      const f = sec.fork;
+      want = 5.625;
+      if (f && !f.taken && f.s - trip.s < J.decel - 10 && (f.forced || trip.planFor(f) === 'exit')) want = J.L0;
+    }
+    const dx = game.bau.steer(want, p.s) - (p.x + p.vx * AUTO.look); // (Baustelle: in der Gasse, game/baustelle.js)
+    ctl.steer = Math.abs(dx) > AUTO.tol ? Math.max(-1, Math.min(1, dx * AUTO.gain)) : 0;
+    const hier = park ? sec.kind === 'park' && out.park >= 0 && sec.park === out.park : sec.kind === 'stadt' && sec.place === town;
+    const u = hier ? p.s - sec.s0 : -1;
+    const pa = park ? PARK : hier && sec.postAt ? sec.postAt : POST;
+    // bis dahin wie in laden2-test: 50 km/h im Ort und im Park, am Brunnen hält er selbst (mit 3 m/s² am Haltepunkt)
+    let v = sec.kind === 'stadt' || sec.kind === 'park' ? 50 / 3.6 : sec.kind === 'ab' ? 130 / 3.6 : 90 / 3.6;
+    const halt = arrival.stop(trip);
+    const amBrunnen = !!halt && halt.place >= 0 && !brunnen;
+    if (amBrunnen) v = Math.min(v, Math.sqrt(2 * 3 * Math.max(0, halt.s - p.s - 0.3)));
+    // (nicht, solange er noch auf die 50 km/h herunterbremst)
+    if (hier && brunnen && !out.leer && p.speed <= v + 0.5 && u + (p.speed * p.speed) / (2 * 1.45) >= ziel(pa)) {
+      p.battery = 0;
+      out.leer = { u: +u.toFixed(1), kmh: +(p.speed * 3.6).toFixed(1) };
+      out.zone = [+(pa.u - POST_ZONE.back).toFixed(1), +(pa.halt + POST_ZONE.ahead).toFixed(1)];
+    }
+    ctl.throttle = out.leer || game.charging ? 0 : p.speed < v - 0.2 ? 0.3 : 0;
+    ctl.brake = out.leer ? 0 : p.speed > v + 0.3 || (amBrunnen && halt.s - p.s < 0.3 && p.speed > 0.02) ? 1 : 0;
+    ctl.ladestopp = taste !== null && !!out.stand && !out.gedrueckt && !game.charging && game.t - out.stand.t >= taste;
+    if (ctl.ladestopp) out.gedrueckt = { t: +(game.t - out.stand.t).toFixed(2), hinweis: game.akku.hint };
+    const was = !!game.charging;
+    game.offAutobahn = sec.kind !== 'ab';
+    game.update(DT, ctl, camera);
+    if (out.leer && !out.stand && p.speed < 0.15) out.stand = { u: +u.toFixed(1), t: game.t };
+    if (out.stand && !game.charging && game.akku.hint) out.hinweis = true;
+    if (game.over) {
+      out.ende = { grund: game.over.reason, u: +u.toFixed(1), kmh: +(p.speed * 3.6).toFixed(1), t: +(out.leer ? game.t : -1).toFixed(2) };
+      break;
+    }
+    if (was && !game.charging) out.voll = { akku: p.battery, t: game.t };
+    const evs = trip.update(p.s, p.x);
+    for (const ev of evs) game.onTrip(ev);
+    const rest = arrival.update(trip, evs, p.speed, game.t);
+    if (rest && rest.type === 'charge') game.onTrip(rest);
+    if (game.charging && !out.laden) out.laden = { u: +(p.s - game.charging.sec.s0).toFixed(1), post: game.charging.post, park: game.charging.park, nachStand: out.stand ? +(game.t - out.stand.t).toFixed(2) : null };
+    // am Brunnen angekommen: weiter zur Säule dahinter
+    if (rest && rest.type === 'rest') {
+      brunnen = true;
+      arrival.release();
+    }
+    if (out.voll && game.t - out.voll.t > 5) break;
+  }
+  out.town = town;
+  out.running = game.running && !game.over;
+  return out;
+}
+{
+  const inZone = (R) => !!R.stand && !!R.zone && R.stand.u >= R.zone[0] && R.stand.u <= R.zone[1];
+  // a) eingeplant, mit 0 % in die Zone gerollt: Er lädt dort von selbst, der Stream geht weiter
+  const mitte = (pa) => (pa.u + pa.halt) / 2;
+  const A = leerZurSaeule({ plan: true, ziel: mitte });
+  ok(A.plan && A.plan.post === A.town && A.leer && A.leer.kmh > 30, `leer an der geplanten Säule: Plan ${JSON.stringify(A.plan)}, leer ab ${JSON.stringify(A.leer)}`);
+  ok(!A.ende && inZone(A), `leer an der geplanten Säule: Ende ${JSON.stringify(A.ende)} statt Laden (Zone ${A.zone}, Stand ${JSON.stringify(A.stand)})`);
+  ok(A.laden && A.laden.post === A.town && A.laden.nachStand >= POST_ZONE.still - DT && A.voll && A.voll.akku === 100 && A.running, `leer an der geplanten Säule: Laden ${JSON.stringify(A.laden)}, danach ${JSON.stringify(A.voll)}, Stream läuft: ${A.running}`);
+  // b) ohne Plan: Er steht in der Zone, nichts endet, der Rand bietet L an; mit L lädt er
+  const B = leerZurSaeule({ plan: false, ziel: mitte, taste: 8 });
+  ok(B.plan && B.plan.post < 0 && !B.ende && inZone(B) && B.hinweis && B.gedrueckt && B.gedrueckt.hinweis, `leer an der Säule ohne Plan: Ende ${JSON.stringify(B.ende)}, Stand ${JSON.stringify(B.stand)} (Zone ${B.zone}), Hinweis ${B.hinweis}, L ${JSON.stringify(B.gedrueckt)}`);
+  ok(B.laden && B.laden.post === B.town && B.voll && B.voll.akku === 100 && B.running, `leer an der Säule ohne Plan: nach L ${JSON.stringify(B.laden)}, danach ${JSON.stringify(B.voll)}`);
+  // c) vor der Zone liegen geblieben (und oben: leer auf der Autobahn): Dort kommt er an keine Ladung mehr – Ende „akku“
+  const C = leerZurSaeule({ plan: true, ziel: (pa) => pa.u - POST_ZONE.back - 12 });
+  ok(C.leer && C.ende && C.ende.grund === 'akku' && C.zone && C.ende.u < C.zone[0] && !C.laden, `leer vor der Zone der Säule: Ende ${JSON.stringify(C.ende)} (Zone ${C.zone}), Laden ${JSON.stringify(C.laden)}`);
+  ok(E.reason === 'akku', 'leer auf der Autobahn: kein Ende „akku“');
+  // d) dasselbe im Ladepark: mit 0 % neben die Heldenbucht gerollt, er lädt von selbst
+  const D = leerZurSaeule({ park: true, ziel: mitte });
+  ok(D.park >= 0 && D.leer && D.leer.kmh > 30 && !D.ende && inZone(D), `leer im Ladepark: Park ${D.park}, leer ab ${JSON.stringify(D.leer)}, Ende ${JSON.stringify(D.ende)} (Zone ${D.zone}, Stand ${JSON.stringify(D.stand)})`);
+  ok(D.laden && D.laden.park === D.park && D.voll && D.voll.akku === 100 && D.running, `leer im Ladepark: Laden ${JSON.stringify(D.laden)}, danach ${JSON.stringify(D.voll)}, Stream läuft: ${D.running}`);
+  console.log(`  Leer an den Ladeplatz: geplant ab ${A.leer ? A.leer.kmh : '–'} km/h gerollt, Stand bei u ${A.stand ? A.stand.u : '–'} m, lädt nach ${A.laden ? A.laden.nachStand : '–'} s; ohne Plan L nach ${B.gedrueckt ? B.gedrueckt.t : '–'} s; im Ladepark Stand bei u ${D.stand ? D.stand.u : '–'} m, lädt nach ${D.laden ? D.laden.nachStand : '–'} s; vor der Zone (u ${C.ende ? C.ende.u : '–'} m) Ende „${C.ende ? C.ende.grund : '–'}“`);
+}
 
 // --- Popcorn ins Auto ------------------------------------------------------------------------------------------------
 // Die Maschine steht oben auf der Heldensäule (kit/rest.js popcorn_post, um POST_POP.yaw gedreht), der Wagen rückwärts

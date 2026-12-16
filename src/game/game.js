@@ -869,9 +869,13 @@ export class Game {
     if (p.shoulderTime <= 0) this.shoulderWarned = false;
 
     // Akku: OMI nennt den nächsten Ladepark, der Mittelbildschirm zeigt die Akku-Karte (akku.js watch);
-    // leer hält der Tempomat nichts mehr (Player.longStep): Der Wagen rollt aus, im Stand ist die Fahrt zu Ende
+    // leer hält der Tempomat nichts mehr (Player.longStep): Der Wagen rollt aus, im Stand ist die Fahrt zu Ende – außer
+    // neben einem Ladeplatz (Akku.chargeOffer): Dort lädt er noch, an der geplanten Säule und im Park von selbst, sonst
+    // mit L. (Audit 9, Befund SG1, 16.12.2026: Laden beginnt erst im Stand, das Ende kam schon unter 1,5 m/s – wer mit
+    // dem letzten Prozent an die Säule rollte, war mitten in ihrer Zone raus. Besitzer: Ein Stream endet am Navi-Ziel
+    // ohne neues Gebot oder mit leerem Akku; wer leer noch an eine Ladung kommt, wird nicht beendet, wer nicht, schon.)
     this.akku.watch();
-    if (p.empty && p.speed < 1.5) this.end('akku');
+    if (p.empty && p.speed < 1.5 && !this.akku.chargeOffer()) this.end('akku');
   }
 
   // --- Tasten ---------------------------------------------------------------------------
