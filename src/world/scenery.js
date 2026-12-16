@@ -1116,9 +1116,8 @@ export class Scenery {
   }
 
   // --- Bauteile --------------------------------------------------------
-  /** Leinwand-Textur (zwischengespeichert); schrift: im Linksverkehr zurückgespiegelt (schrift.js), nicht bei Pfeilen. */
-  canvasTex(key, w, h, draw, schrift = true) {
-    if (this.texCache.has(key)) return this.texCache.get(key);
+  /** Leinwand-Textur, die dem Aufrufer gehört (er gibt sie mit seinem Stück frei); schrift: im Linksverkehr zurückgespiegelt (schrift.js), nicht bei Pfeilen. */
+  leinwand(w, h, draw, schrift = true) {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
@@ -1127,12 +1126,21 @@ export class Scenery {
     if (schrift) schriftTextur(t);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
+    return t;
+  }
+
+  /**
+   * Leinwand-Textur (zwischengespeichert) für die Stücke der Vorräte. (Audit 8, Befund W1, 16.12.2026: Der Speicher warf
+   * ab 91 Einträgen den ältesten hinaus und gab ihn frei, auch wenn ein Stück im Vorrat ihn noch zeigte; die
+   * Kilometerschilder legten alle 500 m einen neuen Schlüssel an, nach rund 43 km waren BrunnenTV-Tafel, Elsa-Schild,
+   * Ü-Wagen und Baustellenschild freigegeben und in schrift.js abgemeldet: im Linksverkehr Spiegelschrift.) Die Vorräte
+   * leben so lange wie die Szenerie, ihre Texturen auch: Hier wird nichts freigegeben, und es gibt nur feste Schlüssel
+   * (Banner, Baken, Baustellenschilder, Ü-Wagen, Brunnen, Elsa). Was je Stelle neu wäre, nimmt leinwand().
+   */
+  canvasTex(key, w, h, draw, schrift = true) {
+    if (this.texCache.has(key)) return this.texCache.get(key);
+    const t = this.leinwand(w, h, draw, schrift);
     this.texCache.set(key, t);
-    if (this.texCache.size > 90) {
-      const first = this.texCache.keys().next().value;
-      this.texCache.get(first).dispose();
-      this.texCache.delete(first);
-    }
     return t;
   }
 
@@ -1141,7 +1149,9 @@ export class Scenery {
     if (!this.kmGeo) this.kmGeo = { post: new THREE.BoxGeometry(0.08, 1.4, 0.08), board: new THREE.PlaneGeometry(0.5, 0.38) };
     const post = new THREE.Mesh(this.kmGeo.post, this.mats.steel);
     post.position.y = 0.7;
-    const tex = this.canvasTex('km:' + text, 128, 96, (ctx, w, h) => {
+    // eigene Textur, freigegeben mit dem Schild (Audit 8, Befund W1: je Schild ein neuer Text, im Zwischenspeicher
+    // verdrängten sie die Texturen der Vorräte)
+    const tex = this.leinwand(128, 96, (ctx, w, h) => {
       ctx.fillStyle = '#fafaf5';
       ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = '#111';
@@ -1161,6 +1171,7 @@ export class Scenery {
     g.userData.active = true;
     g.userData.onRelease = () => {
       board.material.dispose();
+      tex.dispose();
       this.track.remove(g);
     };
     this.track.add(g);
