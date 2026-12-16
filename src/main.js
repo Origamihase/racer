@@ -142,8 +142,16 @@ renderer.domElement.id = 'view';
 app.prepend(renderer.domElement);
 // Grafikkarte zurückgesetzt (Treiber, Energiesparen, zu viele Tabs): three.js wartet auf den neuen Kontext und lädt
 // danach alles von selbst wieder hoch. Bis dahin bleibt das Bild stehen – also hält das Spiel an, statt blind
-// weiterzufahren; weiter geht es wie nach jeder Pause.
-renderer.domElement.addEventListener('webglcontextlost', () => pause());
+// weiterzufahren; weiter geht es wie nach jeder Pause, aber erst mit dem neuen Kontext. (Audit 8, Befund UT-1,
+// 16.12.2026: pause() wirkt nur in der Fahrt – ging der Kontext in der Startszene verloren, übergab sie an den Spieler,
+// und der Wagen fuhr ohne Bild los; „Weiter“ gab die Fahrt auch frei, solange der Kontext fehlte. Jetzt merkt sich
+// ctxLost den Verlust: toDrive hält dann sofort an, resume wartet auf webglcontextrestored)
+let ctxLost = false;
+renderer.domElement.addEventListener('webglcontextlost', () => {
+  ctxLost = true;
+  pause();
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => (ctxLost = false));
 setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
 
 // --- Welt ----------------------------------------------------------------------
@@ -729,6 +737,8 @@ function startRun() {
 }
 
 function resume() {
+  // (ohne Grafik-Kontext bleibt die Pause, bis er wieder da ist: ctxLost)
+  if (ctxLost) return;
   paused = false;
   menus.hide();
   speech.pause(false);
@@ -785,6 +795,8 @@ function toDrive() {
   if (!showDriveHint(ui, input.lastDevice, driveSettings(settings))) {
     ui.toast(matchMedia('(pointer: coarse)').matches ? 'Tipp: ◀ ▶ lenken · Strom und Bremse rechts · 🎥 Kamera' : 'Tipp: ← → lenken · ↑ Strom · ↓ Bremse · V Kamera', 'info');
   }
+  // ging der Grafik-Kontext in der Startszene verloren, fährt der Spieler nicht ohne Bild los (ctxLost)
+  if (ctxLost) pause();
 }
 
 // --- Kontext der ausgelagerten Teile (src/scenes/, src/main/) ------------------------------------------------------
