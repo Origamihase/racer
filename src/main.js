@@ -706,6 +706,13 @@ function startRun() {
   audio.init();
   // „Neustart“ aus der Pause: Der laufende Stream wird abgerechnet wie beim Beenden (Einnahmen und Schäden zählen)
   if (streamOpen()) settleStream(save, { ...game.interim(), tab: TAB });
+  // … und endet er mitten in einer Folge BrunnenTV, bekommt das Album ihr Standbild jetzt, wie beim Beenden (tv.js
+  // tvTick): Noch steht der Wagen am Brunnen. (Audit 8, Befund UT-6, 16.12.2026: xxlStart räumte die Szene ohne
+  // Standbild ab – in den ersten 8,6 s einer Folge stand sie danach nur als gezeichnete Karte im Album)
+  if (tvRun.on && !tvRun.picDone) {
+    tvRun.picDone = true;
+    takeAlbumShot(tvRun);
+  }
   elsewhere = false;
   runSince = Date.now();
   save.streamNote = null;
