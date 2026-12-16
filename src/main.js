@@ -1510,8 +1510,19 @@ function idleScreen() {
 }
 
 // --- Start ---------------------------------------------------------------------------------
-window.addEventListener('pointerdown', () => audio.init());
-window.addEventListener('keydown', () => audio.init());
+// Jede Nutzer-Geste weckt den Ton (audio.init) und gibt auf dem iPhone/iPad die Sprachausgabe und die <audio>-Elemente
+// frei: WebKit verlangt für den ersten speak() und das erste play() jedes Elements eine Geste, danach dürfen sie auch aus
+// der Spielschleife und aus Zeitgebern kommen. (Audit 9, Befund BR2, 16.12.2026: Das Spiel sprach nie in einer Geste –
+// auf dem iPhone blieben OMI, Sprachstudio und BrunnenTV stumm, Wololo und das Radio per Taste R ebenso.) Mehrere Arten,
+// weil WebKit nicht jede als Geste zählt (ein Finger oft erst beim Loslassen: touchend, click); was frei ist, tut nichts
+// mehr. (capture: vor jedem Hörer, der das Ereignis anhält)
+const geste = () => {
+  audio.init();
+  speech.unlock();
+  radio.unlock();
+  audio.unlockClip();
+};
+for (const art of ['pointerdown', 'keydown', 'touchend', 'click']) window.addEventListener(art, geste, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => {
   // im Hintergrund läuft requestAnimationFrame nicht, also den Ton direkt anhalten
   if (document.hidden) {

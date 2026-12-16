@@ -48,9 +48,11 @@ const pruefe = (ok, was) => {
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 let page;
 
-async function oeffne(opts = { viewport: { width: 800, height: 500 } }) {
+async function oeffne(opts = { viewport: { width: 800, height: 500 } }, init = null) {
   if (page) await page.context().close();
-  page = await (await browser.newContext(opts)).newPage();
+  const kontext = await browser.newContext(opts);
+  if (init) await kontext.addInitScript(init);
+  page = await kontext.newPage();
   page.on('pageerror', (e) => fehler.push(`${schritt}: Seitenfehler ${e.message} ${(e.stack || '').split('\n')[1]?.trim() || ''}`));
   page.on('console', (m) => {
     if (m.type() === 'error' && !NETZ.test(m.text())) fehler.push(`${schritt}: Konsole ${m.text()}`);
@@ -241,7 +243,40 @@ async function bisFahrt(was) {
  *   UT-4  Ändert sich die Punktdichte (Zoom, anderer Bildschirm), zeichnet das Spiel so scharf wie frisch geladen.
  *   UT-1  Grafik-Kontext verloren in der Startszene: Die Fahrt beginnt angehalten, „Weiter“ wartet auf den Kontext.
  *   UT-7  Wirft der Mittelbildschirm, steht der Fehler im Fehlerkasten (einmal, danach gezählt).
+ *   BR2   (Audit 9) Die Sprachausgabe und jedes <audio>-Element bekommen ihren ersten Aufruf in einer echten Geste
+ *         (iPhone/iPad: sonst stumm) – mitgeschrieben über die ganzen Zustände (GESTE_SPION).
  */
+// BR2 (Audit 9, 16.12.2026): speak() und play() mitschreiben, samt dem Ereignis, in dem sie kommen (window.event gibt es
+// nur, während ein Ereignis zugestellt wird). Die Sprachausgabe bekommt deutsche Stimmen, damit das Spiel wirklich
+// spricht (ohne Stimmen, wie in der CI, zählt es nur die Dauer); ein Satz dauert so lange, wie speech.js ihn schätzt.
+const GESTE_SPION = () => {
+  window.__geste = [];
+  const ids = new WeakMap();
+  let n = 0;
+  const wo = () => (window.event ? (window.event.isTrusted ? '' : 'künstlich ') + window.event.type : null);
+  const stimmen = [{ name: 'Anna', lang: 'de-DE' }, { name: 'Markus', lang: 'de-DE' }];
+  const sprache = {
+    speaking: false, paused: false, pending: false, onvoiceschanged: null,
+    getVoices: () => stimmen,
+    speak(u) {
+      window.__geste.push({ ziel: 'Sprache', text: String(u.text).slice(0, 40), in: wo() });
+      setTimeout(() => u.onend?.({}), Math.max(1200, (String(u.text).length / 14) * 1000));
+    },
+    cancel() {}, pause() {}, resume() {},
+  };
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: sprache });
+  window.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+    }
+  };
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    if (!ids.has(this)) ids.set(this, `<audio> ${++n}`);
+    window.__geste.push({ ziel: ids.get(this), text: this.getAttribute('src') || '', in: wo() });
+    return play.call(this);
+  };
+};
 async function zustaende() {
   const offen = [];
   const befund = (ok, was) => {
@@ -250,7 +285,7 @@ async function zustaende() {
   // ein Schritt ohne Bild (Gamepad, Kontextverlust: nur die Logik der Bilder)
   const tick = (n = 1) => page.evaluate((n) => __MA.step(n / 30, 1 / 30, false), n);
   schritt = 'Zustände: Laden';
-  await oeffne();
+  await oeffne(undefined, GESTE_SPION);
 
   // UT-2: Radio im Titel an, nach „Losfahren“ aus
   schritt = 'Zustände (UT-2): Taste R im Titel';
@@ -403,9 +438,19 @@ async function zustaende() {
   befund(/Bildschirm: Klick-Probe: Mittelbildschirm wirft ×\d+/.test(kasten) && gewollt.length === 1, `UT-7: Ein Fehler des Mittelbildschirms steht nicht im Fehlerkasten (Kasten „${kasten}“, ${gewollt.length}× in der Konsole)`);
   await fahre(6);
 
+  // BR2 (Audit 9): Was das Spiel ohne Geste spricht und spielt (Spielschleife, Zeitgeber, Chat), hat seine Freigabe
+  // vorher in einer echten Geste bekommen – die Sprachausgabe und jedes <audio>-Element (Radio, Wololo)
+  schritt = 'Zustände (BR2): Ton in einer Geste freigegeben';
+  const geste = await page.evaluate(() => window.__geste);
+  const erste = new Map();
+  for (const c of geste) if (!erste.has(c.ziel)) erste.set(c.ziel, c);
+  const ohneGeste = [...erste.values()].filter((c) => !c.in || c.in.startsWith('künstlich'));
+  pruefe(erste.has('Sprache') && geste.some((c) => !c.in), `BR2: Die Probe sah das Spiel nicht ohne Geste sprechen und spielen (${geste.length} Aufrufe)`);
+  befund(erste.size >= 3 && !ohneGeste.length, `BR2: ${erste.size} Ziele, ohne Freigabe in einer echten Geste: ${ohneGeste.map((c) => `${c.ziel} („${c.text}“ ${c.in || 'in keiner Geste'})`).join(', ') || '–'}`);
+
   schritt = 'Zustände';
   for (const o of offen) console.error(`  ✗ ${o}`);
-  pruefe(!offen.length, `${offen.length} von 6 Zuständen halten nicht (oben)`);
+  pruefe(!offen.length, `${offen.length} von 7 Zuständen halten nicht (oben)`);
 }
 // (KLICK_AB=zustand: nur die Zustände, dann ist die Probe fertig)
 const NUR_ZUSTAENDE = new Error('nur die Zustände');
@@ -607,7 +652,7 @@ try {
 
   // ---------- Zustände (Audit 8) ----------
   await zustaende();
-  zeit('Zustände (Audit 8): Radio, Standbild, Gamepad-Regler, Punktdichte, Kontextverlust, Fehlerkasten');
+  zeit('Zustände (Audit 8, 9): Radio, Standbild, Gamepad-Regler, Punktdichte, Kontextverlust, Fehlerkasten, Ton in der Geste');
 
   if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
   pruefe(!fehler.length, `${fehler.length} Fehler der Seite`);

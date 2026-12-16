@@ -47,6 +47,7 @@ const STILL = [
   ['src/speech.js', 'window.speechSynthesis.cancel()', 'Browser: Sprachausgabe verweigert'],
   ['src/speech.js', 'new SpeechSynthesisUtterance(item.text)', '* Browser: ohne Stimme weiter als Untertitel (der try-Block umschließt auch pickVoice, pitchFor, arm)'],
   ['src/speech.js', 'window.speechSynthesis.pause()', 'Browser: Sprachausgabe verweigert'],
+  ['src/speech.js', "new SpeechSynthesisUtterance('')", 'Browser: Sprachausgabe verweigert die Freigabe (unlock) – die nächste Geste versucht es wieder'],
   ['src/ui/drive-hint.js', 'localStorage.getItem(SEEN)', 'Speicher gesperrt (privates Fenster): einmal je Sitzung'],
   ['src/ui/first-tips.js', 'return localStorage.getItem(KEY)', 'Speicher gesperrt: Tipps von vorn'],
   ['src/ui/first-tips.js', 'localStorage.setItem(KEY, tips.stored)', 'Speicher gesperrt: Tipps nur für diese Sitzung'],

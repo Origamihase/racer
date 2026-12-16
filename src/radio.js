@@ -81,6 +81,8 @@ export class Radio {
     this.failedAt = -1;
     this.ended = false; // true: das Lied ist zu Ende gespielt und hat das Radio ausgeschaltet (bis zum nächsten Umschalten)
     this.endedSong = null; // welches Lied (RADIO.stations-Eintrag) zuletzt zu Ende gespielt hat
+    this.frei = false; // das Gerät ist in einer Nutzer-Geste freigegeben (unlock, iPhone)
+    this.freiOffen = false;
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -174,32 +176,61 @@ export class Radio {
     if (this.index >= 0) this.tune(-1);
   }
 
+  /** Das Abspielgerät (einmal gebaut, mit seinen Hörern). */
+  geraet() {
+    if (this.el) return this.el;
+    this.el = this.make();
+    this.el.preload = 'none';
+    this.el.loop = false;
+    // (für einen Live-Strom: nichts zwischenspeichern, was nicht gebraucht wird)
+    // (ein Fehler kommt oft doppelt: als Ereignis und als abgelehntes play(); er zählt einmal je Versuch)
+    this.el.addEventListener?.('error', () => this.failed(this.attempt));
+    // ein Lied ist zu Ende: Das Radio schaltet sich aus (ein Live-Strom endet nie, bricht er ab, meldet er error)
+    this.el.addEventListener?.('ended', () => {
+      const song = this.station;
+      if (!song?.song) return;
+      this.tune(-1);
+      this.endedSong = song;
+      this.ended = true;
+      this.onChange?.(this);
+    });
+    this.el.addEventListener?.('playing', () => {
+      if (this.status !== 'an' && this.status !== 'ansage' && this.index >= 0) {
+        this.status = 'an';
+        this.onChange?.(this);
+      }
+    });
+    return this.el;
+  }
+
+  /**
+   * iPhone/iPad (WebKit): Ein <audio>-Element spielt ohne Nutzer-Geste erst, wenn es einmal in einer gestartet wurde –
+   * sonst lehnt es play() ab (NotAllowedError). main.js ruft das in jeder Geste (Tippen, Klick, Taste), bis es geklappt
+   * hat: das Gerät anlegen, ohne Adresse starten und gleich wieder anhalten (still) – nur, solange das Radio aus ist.
+   * (Audit 9, Befund BR2, 16.12.2026: Taste R startete das Radio aus der Spielschleife, ohne Geste – auf dem iPad mit
+   * Tastatur hieß es „kein Empfang“; nur der Knopf in der Pause ging, er schaltet im Klick.)
+   */
+  unlock() {
+    if (this.frei || this.freiOffen || this.index >= 0) return;
+    const el = this.geraet();
+    const p = el.play?.();
+    el.pause?.();
+    if (!p || !p.then) {
+      this.frei = true;
+      return;
+    }
+    // (abgelehnt mit NotAllowedError: Diese Geste zählte nicht als Geste – die nächste versucht es wieder)
+    this.freiOffen = true;
+    p.then(
+      () => (this.frei = true),
+      (e) => (this.frei = !e || e.name !== 'NotAllowedError'),
+    ).finally(() => (this.freiOffen = false));
+  }
+
   play() {
     const S = this.station;
     if (!S) return;
-    if (!this.el) {
-      this.el = this.make();
-      this.el.preload = 'none';
-      this.el.loop = false;
-      // (für einen Live-Strom: nichts zwischenspeichern, was nicht gebraucht wird)
-      // (ein Fehler kommt oft doppelt: als Ereignis und als abgelehntes play(); er zählt einmal je Versuch)
-      this.el.addEventListener?.('error', () => this.failed(this.attempt));
-      // ein Lied ist zu Ende: Das Radio schaltet sich aus (ein Live-Strom endet nie, bricht er ab, meldet er error)
-      this.el.addEventListener?.('ended', () => {
-        const song = this.station;
-        if (!song?.song) return;
-        this.tune(-1);
-        this.endedSong = song;
-        this.ended = true;
-        this.onChange?.(this);
-      });
-      this.el.addEventListener?.('playing', () => {
-        if (this.status !== 'an' && this.status !== 'ansage' && this.index >= 0) {
-          this.status = 'an';
-          this.onChange?.(this);
-        }
-      });
-    }
+    this.geraet();
     this.status = 'sucht';
     this.el.muted = false;
     this.el.volume = this.level = 0;

@@ -480,20 +480,51 @@ export class Audio {
     this.tone(900, 0.4, 'square', 0.04, 0, 1300);
   }
 
-  /** Wololo abspielen (von vorn, auch wenn er noch läuft). Gibt die Lautstärke zurück (0: stumm, nichts gespielt). */
-  wololo() {
-    const v = this.level() * WOLOLO.vol;
-    if (!(v > 0)) return 0;
+  /** Das Abspielgerät für Wololo (einmal gebaut; null, wo es keins gibt, etwa ohne Browser). */
+  clipGeraet() {
     if (!this.wololoEl) {
       try {
         this.wololoEl = this.makeClip();
       } catch (e) {
-        return 0;
+        return null;
       }
       this.wololoEl.preload = 'auto';
-      this.wololoEl.src = WOLOLO.url;
     }
-    const el = this.wololoEl;
+    return this.wololoEl;
+  }
+
+  /**
+   * iPhone/iPad (WebKit): Das Abspielgerät von Wololo spielt ohne Nutzer-Geste erst, wenn es einmal in einer gestartet
+   * wurde (wie das Radio, radio.js unlock). main.js ruft das in jeder Geste, bis es geklappt hat: ohne Adresse starten
+   * und gleich anhalten (still), nur solange es nichts spielt. (Audit 9, Befund BR2, 16.12.2026: Wololo kommt aus dem
+   * Chat, nie in einer Geste – auf dem iPhone spielte der Clip nie.)
+   */
+  unlockClip() {
+    if (this.clipFrei || this.clipOffen) return;
+    const el = this.clipGeraet();
+    if (!el || el.paused === false) return;
+    const p = el.play?.();
+    el.pause?.();
+    if (!p || !p.then) {
+      this.clipFrei = true;
+      return;
+    }
+    // (abgelehnt mit NotAllowedError: Diese Geste zählte nicht als Geste – die nächste versucht es wieder)
+    this.clipOffen = true;
+    p.then(
+      () => (this.clipFrei = true),
+      (e) => (this.clipFrei = !e || e.name !== 'NotAllowedError'),
+    ).finally(() => (this.clipOffen = false));
+  }
+
+  /** Wololo abspielen (von vorn, auch wenn er noch läuft). Gibt die Lautstärke zurück (0: stumm, nichts gespielt). */
+  wololo() {
+    const v = this.level() * WOLOLO.vol;
+    if (!(v > 0)) return 0;
+    const el = this.clipGeraet();
+    if (!el) return 0;
+    // (die Adresse erst beim ersten Wololo: Freigegeben wird das Gerät ohne, unlockClip)
+    if (!el.src) el.src = WOLOLO.url;
     try {
       el.currentTime = 0;
     } catch (e) {

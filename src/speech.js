@@ -40,6 +40,8 @@ const CANCEL_GAP = 60;
  * und Navi schwiegen, bis die Wanduhr aufgeholt hatte; ein Satz von vor dem Zurückstellen verfiel nie.)
  */
 const jetzt = () => performance.now();
+/** So viele Millisekunden wartet unlock, bis eine neue Geste es wieder versuchen darf (der leere Satz meldete sich nicht). */
+const FREIGABE_WARTEN = 1000;
 /**
  * Eine Folge BrunnenTV gehört der Sprachausgabe allein (Besitzer, 21.11.2026: Sie beginnt sofort, ihre Sätze kommen der
  * Reihe nach und ohne Unterbrechung, alles andere wartet dahinter). polite: so viele Sekunden darf ein Satz, der beim
@@ -79,6 +81,9 @@ export class Speech {
     // eine Folge BrunnenTV läuft (episode): nur ihre Sätze sprechen, alles andere wartet
     this.inEpisode = false;
     this.politeTimer = null;
+    // freigegeben (unlock, iPhone): true, oder seit wann (jetzt) der leere Satz unterwegs ist, oder null
+    this.frei = null;
+    this.freiU = null;
     if (this.supported) {
       const load = () => {
         const all = window.speechSynthesis.getVoices();
@@ -372,6 +377,35 @@ export class Speech {
     item.done = done;
     item.due = jetzt() + sec * 1000;
     item.timer = setTimeout(done, sec * 1000);
+  }
+
+  /**
+   * iPhone/iPad (WebKit): Die Sprachausgabe spricht erst, wenn einmal speak() in einer Nutzer-Geste kam – vorher
+   * verwirft sie jeden Satz still, ohne Ton und ohne Ereignis. main.js ruft das in jeder Geste (Tippen, Klick, Taste),
+   * bis die Sprachausgabe sich gemeldet hat: ein leerer, stummer Satz an der Warteschlange vorbei – kein Untertitel, kein
+   * onStart, der laufende Satz bleibt, und wartet einer, wartet der leere hinter ihm. (Audit 9, Befund BR2, 16.12.2026:
+   * Das Spiel rief speak() nur aus der Spielschleife und aus Zeitgebern – auf dem iPhone blieben OMI, das Sprachstudio
+   * und BrunnenTV stumm, und jeder Satz hielt die Warteschlange bis zum Sicherheitsnetz auf.)
+   */
+  unlock() {
+    if (!this.supported || this.frei === true) return;
+    // (einer zur Zeit; meldet er sich nicht – auf dem iPhone, wenn diese Geste nicht als Geste zählte –, darf es eine
+    // spätere Geste nach FREIGABE_WARTEN wieder versuchen)
+    if (this.frei !== null && jetzt() - this.frei < FREIGABE_WARTEN) return;
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      u.onstart = u.onend = u.onerror = () => {
+        this.frei = true;
+        this.freiU = null;
+      };
+      // (festhalten, bis er sich meldet: Chrome sammelt einen Satz sonst ein, bevor onend kommt)
+      this.freiU = u;
+      this.frei = jetzt();
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      /* egal */
+    }
   }
 
   stopAll() {
