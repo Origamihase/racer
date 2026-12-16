@@ -198,6 +198,98 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   ok(el.src === RADIO.stations[0].urls[1], 'zu lange gesucht: keine nächste Adresse');
 }
 
+// Unterbricht das Radio selbst ein offenes play() (Hintergrund, Ansage, Umschalten, aus), ist das kein Empfangsfehler.
+// (Audit 9, Befund BR4, 16.12.2026: Der Tab ging in den Hintergrund, während ein Sender noch suchte – der Browser lehnte
+// das offene play() mit AbortError ab, und das Radio sprang auf die nächste Adresse und startete sie im Hintergrund; ein
+// Lied meldete „kein Empfang“.) Die Attrappe verhält sich dabei wie der Browser: play() bleibt offen, bis der Strom
+// läuft; pause(), eine neue Adresse und load() lehnen es mit AbortError ab.
+{
+  const browserAudio = () => {
+    const el = fakeAudio();
+    let offen = null;
+    let src = '';
+    const abbruch = (warum) => {
+      if (!offen) return;
+      const o = offen;
+      offen = null;
+      o.reject(Object.assign(new Error(`The play() request was interrupted by ${warum}.`), { name: 'AbortError' }));
+    };
+    Object.defineProperty(el, 'src', {
+      get: () => src,
+      set: (v) => {
+        abbruch('a new load request');
+        src = v;
+      },
+    });
+    el.play = function () {
+      this.paused = false;
+      this.played.push(src);
+      return new Promise((resolve, reject) => (offen = { resolve, reject }));
+    };
+    el.pause = function () {
+      this.paused = true;
+      abbruch('a call to pause()');
+    };
+    el.load = () => abbruch('a new load request');
+    // der Strom läuft
+    el.start = () => {
+      offen?.resolve();
+      offen = null;
+      el.emit('playing');
+    };
+    return el;
+  };
+  const ticks = async () => {
+    for (let i = 0; i < 4; i++) await tick();
+  };
+  const song = RADIO.stations.findIndex((s) => s.song);
+  const hinten = (r) => r.hold(true);
+  const faelle = [
+    ['Live-Sender sucht, Tab geht in den Hintergrund', (r) => r.tune(0), hinten],
+    ['Lied sucht, Tab geht in den Hintergrund', (r) => r.tune(song), hinten],
+    ['Lied wartet auf die Ansage, Tab geht in den Hintergrund', (r) => r.tune(song, { cue: true }), hinten],
+    ['Lied nach der Ansage sucht, Tab geht in den Hintergrund', (r) => (r.tune(song, { cue: true }), r.release()), hinten],
+    ['Live-Sender sucht, weitergeschaltet', (r) => r.tune(0), (r) => r.cycle()],
+    ['Live-Sender sucht, ausgeschaltet', (r) => r.tune(0), (r) => r.off()],
+  ];
+  for (const [name, an, dazwischen] of faelle) {
+    let el = null;
+    const r = new Radio(() => (el = browserAudio()));
+    const meldungen = [];
+    r.onChange = (x) => meldungen.push(x.status);
+    an(r);
+    await ticks();
+    const vorher = { index: r.index, status: r.status, played: el.played.length };
+    dazwischen(r);
+    await ticks();
+    const nachher = r.index === vorher.index ? vorher.status : r.status;
+    ok(
+      r.url === 0 && r.status === nachher && !meldungen.includes('kein Empfang') && el.played.length === vorher.played + (r.index !== vorher.index && r.index >= 0 ? 1 : 0),
+      `${name}: Der Abbruch zählt als Empfangsfehler (Status ${vorher.status} → ${r.status}, Adresse ${r.url}, ${el.played.length - vorher.played} neue play(): ${el.played.slice(vorher.played).join(', ')})`,
+    );
+    // wieder sichtbar: Der Sender steigt wieder ein (ein Lied spielt weiter), und läuft er, ist er an
+    if (dazwischen === hinten) {
+      r.hold(false);
+      await ticks();
+      if (r.status !== 'ansage') {
+        el.start();
+        ok(r.status === 'an' && !el.paused && r.url === 0, `${name}: danach nicht wieder an (${r.status}, Adresse ${r.url}, ${el.paused ? 'angehalten' : 'spielt'})`);
+      }
+    }
+  }
+  // Gegenprobe: Ein echter Fehler (keine Quelle) zählt weiter
+  let el = null;
+  const r = new Radio(() => (el = browserAudio()));
+  r.tune(0);
+  el.play = function () {
+    this.played.push(this.src);
+    return Promise.reject(Object.assign(new Error('no supported source'), { name: 'NotSupportedError' }));
+  };
+  r.failed();
+  await ticks();
+  ok(r.status === 'kein Empfang' && el.played.length === RADIO.stations[0].urls.length, `Gegenprobe: Ein echter Fehler zählt nicht (${r.status}, ${el.played.length} Adressen)`);
+}
+
 // im Stream: der Chat hört mit (nicht bei jedem schnellen Weiterschalten)
 {
   const S = makeStream({ driver: DRIVERS.mittel, seed: 2, endless: true });

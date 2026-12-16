@@ -57,6 +57,14 @@ export const RADIO = {
   cueMax: 20,
 };
 
+/**
+ * Ein abgelehntes play() ist nur ein Empfangsfehler, wenn es nicht unterbrochen wurde: AbortError heißt, pause() oder
+ * eine neue Adresse kam dazwischen – das tut das Radio selbst (Hintergrund, Ansage, Umschalten). (Audit 9, Befund BR4,
+ * 16.12.2026: Ging der Tab in den Hintergrund, während ein Sender noch suchte, galt der Abbruch durch pause() als Fehler:
+ * Ein Live-Sender sprang auf die nächste Adresse und startete sie im Hintergrund, ein Lied meldete „kein Empfang“.)
+ */
+const unterbrochen = (e) => !!e && e.name === 'AbortError';
+
 export class Radio {
   /** make: baut das Abspielgerät (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
   constructor(make = () => new window.Audio()) {
@@ -145,7 +153,7 @@ export class Radio {
     } catch {}
     const n = this.attempt;
     const p = this.el.play?.();
-    if (p && p.catch) p.catch(() => this.failed(n));
+    if (p && p.catch) p.catch((e) => unterbrochen(e) || this.failed(n));
     this.onChange?.(this);
   }
 
@@ -198,7 +206,7 @@ export class Radio {
     this.el.src = S.urls[this.url];
     const n = ++this.attempt;
     const p = (this.playing = this.el.play?.());
-    if (p && p.catch) p.catch(() => this.failed(n));
+    if (p && p.catch) p.catch((e) => unterbrochen(e) || this.failed(n));
   }
 
   /** Diese Adresse geht nicht: die nächste, sonst „kein Empfang“. */
