@@ -50,14 +50,21 @@ export class Audio {
     if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
   }
 
+  /**
+   * Ton fortsetzen (Tab wieder sichtbar, jede Nutzer-Geste über init): in jedem Zustand außer 'running' und 'closed'.
+   * Neben 'suspended' kennt WebKit (Safari, jeder Browser auf dem iPhone) 'interrupted' – nach Anruf, Siri, Wecker oder
+   * App-Wechsel. (Audit 8, Befund UT-8, 16.12.2026: Fortgesetzt wurde nur 'suspended'; nach einer solchen Unterbrechung
+   * blieben Motor, Effekte und Klicks wohl stumm bis zum Neuladen – ein Verdacht, ohne iPhone nicht nachgestellt.)
+   */
   resume() {
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    const s = this.ctx && this.ctx.state;
+    if (s && s !== 'running' && s !== 'closed') this.ctx.resume().catch(() => {});
   }
 
   /** Muss nach einer Nutzer-Geste aufgerufen werden. */
   init() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      this.resume();
       return;
     }
     const AC = window.AudioContext || window.webkitAudioContext;

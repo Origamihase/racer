@@ -222,6 +222,21 @@ export class RowCull {
     if (z + r > B[o + 5]) B[o + 5] = z + r;
   }
 
+  /**
+   * Alle Quader um dz längs z verschieben: Der Raum des Netzes ist nachgerückt (scenery.js reanchor; Audit 8, Befund
+   * TW1, 16.12.2026). 1 mm nach außen, damit float32 keinen Quader kleiner rundet (bei den Längen dort höchstens 0,25 mm).
+   */
+  shiftZ(dz) {
+    const B = this.box;
+    for (let i = 0, n = this.n * BANDS; i < n; i++) {
+      if (this.state[i] === EMPTY) continue;
+      B[i * BOX + 2] += dz - 0.001;
+      B[i * BOX + 5] += dz + 0.001;
+      this.state[i] = OPEN;
+    }
+    this.stamp = -1;
+  }
+
   /** Reihe row wieder leer. */
   clearRow(row) {
     this.state.fill(EMPTY, row * BANDS, (row + 1) * BANDS);

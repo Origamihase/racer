@@ -14,7 +14,11 @@
 //    höchstens +15 % Dreiecke im ganzen Ort; die Zahlen und die Bauzeit in Schritten stehen in der Ausgabe;
 //  - die Zufallsfolge des Spiels (three.js würfelt die Kennungen der Geometrien) steht nach Plan und Bau jedes Orts an
 //    derselben Stelle wie ohne Stadttiefe (citycore.js stumm): Verkehr und Chat laufen, wie sie liefen. Gezählt in zwei
-//    frischen Prozessen (--wuerfe).
+//    frischen Prozessen (--wuerfe);
+//  - in keinem Haus und Wahrzeichen steht ein Baum (weder Stamm noch Krone: ihr Kreis max(w, d)/2 um den Stamm), und
+//    kein Boden- oder Heckenstück liegt ganz in einem (Audit 8, Befund BK-2, 16.12.2026: Bäume am Stummel und im Dorf
+//    standen vor den hinteren Reihen, Bäume und Rasen einer Sichtlücke kamen ohne Prüfung – 124 Bäume wuchsen aus
+//    Hinterhäusern und Glastürmen, gut 1500 Hofstücke lagen unsichtbar unter Häusern).
 
 // Minimaler DOM-Ersatz wie in citykit-test: die Baukästen malen ihre Schilder auf Canvas (hier ohne Bild)
 const ctx = new Proxy({}, {
@@ -68,6 +72,15 @@ const ok = (c, msg) => {
 const HAUS = new Set(['village', 'shop', 'town', 'city', 'region']);
 const hoch = (it) => HAUS.has(city.info(it.name).kind) || city.info(it.name).kind === 'landmark';
 const touches = (a, b, p = 0.3) => a[0] < b[1] - p && b[0] < a[1] - p && a[2] < b[3] - p && b[2] < a[3] - p;
+// Punkt (x, z) gegen einen gedrehten Grundriss: wie weit außerhalb, je Achse (negativ: innen)
+const achsen = (f, x, z) => {
+  const c = Math.cos(f.ang);
+  const s = Math.sin(f.ang);
+  return [Math.abs((x - f.cx) * c - (z - f.cz) * s) - f.hw, Math.abs((x - f.cx) * s + (z - f.cz) * c) - f.hd];
+};
+const abstand = (f, x, z) => Math.hypot(...achsen(f, x, z).map((v) => Math.max(0, v)));
+const drin = (f, x, z, pad) => achsen(f, x, z).every((v) => v <= pad);
+const inHaus = { baeume: 0, tiefe: 0, boden: 0 };
 const dOf = (side, b) => (side > 0 ? [b[0] - L.STREET.curbR, b[1] - L.STREET.curbR] : [L.STREET.curbL - b[1], L.STREET.curbL - b[0]]);
 const planOf = (p, an) => {
   const sec = { kind: 'stadt', place: p.i, s0: 5000, s1: 5000 + townLen(p.pop), spotS: 5000 + Math.round(townLen(p.pop) * 0.6), frame: 7 };
@@ -133,6 +146,23 @@ for (const p of places) {
     }
   }
   for (const f of b.fountains) ok(L.sightBlockers(b, f).length === 0, `${name}: Brunnen ${f.kind} verdeckt`);
+  // kein Baum (Stamm oder Krone) in einem Haus oder Wahrzeichen, kein Boden- oder Heckenstück ganz darin (Befund BK-2)
+  const haus = b.items.filter((it) => hoch(it));
+  for (const it of b.items) {
+    const info = city.info(it.name);
+    if (info.kind === 'tree') {
+      inHaus.baeume++;
+      if (it.tiefe) inHaus.tiefe++;
+      const r = Math.max(info.w, info.d) / 2;
+      const h = haus.find((q) => abstand(q.fp, it.x, it.z) < r - 0.05);
+      ok(!h, `${name}: ${it.name}${it.tiefe ? ' (Stadttiefe)' : ''} bei u ${Math.round(-it.z)} mit ${h && abstand(h.fp, it.x, it.z) === 0 ? 'dem Stamm' : 'der Krone'} in ${h?.name}${h?.tiefe ? ' (Stadttiefe)' : ''}`);
+    } else if (info.kind === 'ground' || /Hecke/.test(it.name)) {
+      inHaus.boden++;
+      const bx = L.aabb(it.fp);
+      const h = haus.find((q) => q !== it && [[bx[0], bx[2]], [bx[1], bx[2]], [bx[1], bx[3]], [bx[0], bx[3]]].every(([x, z]) => drin(q.fp, x, z, 0.05)));
+      ok(!h, `${name}: ${it.name}${it.tiefe ? ' (Stadttiefe)' : ''} bei u ${Math.round(-it.z)} liegt ganz in ${h?.name}`);
+    }
+  }
   const g = (je[b.size] ??= { orte: 0, haeuser: 0, stummel: 0, giebel: 0, neben: 0 });
   g.orte++;
   g.haeuser += b.tiefe.haeuser;
@@ -199,6 +229,7 @@ for (const name of ['Hanau', 'Fulda', 'Petersberg', 'Frankfurt am Main', dorf.na
   ok(i < 0, `Zufallsfolge: nach ${i % 2 ? 'dem Bau' : 'dem Plan'} von ${FOLGE[i >> 1]} ${b[i]} statt ${a[i]} Würfe`);
   zeilen.push(`Zufallsfolge nach Plan und Bau von ${FOLGE.length} Orten wie ohne Stadttiefe (${a[a.length - 1]} Würfe)`);
 }
+ok(inHaus.baeume > 5000 && inHaus.tiefe > 1000 && inHaus.boden > 50000, `Bäume und Böden gegen die Häuser nur an wenigen geprüft: ${JSON.stringify(inHaus)}`);
 {
   const d = je.dorf;
   ok(d && d.neben / d.orte >= 6, `Dörfer: im Mittel nur ${d ? (d.neben / d.orte).toFixed(1) : 0} Nebengebäude 6–12 m hinter der Flucht`);
@@ -210,4 +241,5 @@ if (fehler.length) {
   console.log(fehler.map((f) => 'FEHLER: ' + f).join('\n'));
   process.exit(1);
 }
+zeilen.push(`kein Baum und kein ganzes Boden- oder Heckenstück in einem Haus oder Wahrzeichen (${inHaus.baeume} Bäume, davon ${inHaus.tiefe} der Stadttiefe, ${inHaus.boden} Stücke)`);
 console.log(`✓ stadttiefe-test: ${n} Orte; ` + Object.entries(je).map(([k, g]) => `${k} ${g.orte} Orte, ${(g.haeuser / g.orte).toFixed(0)} Häuser${k === 'dorf' ? ` (${(g.neben / g.orte).toFixed(1)} nah hinter der Zeile)` : ''} und ${(g.stummel / g.orte).toFixed(1)} Stummel je Ort`).join('; ') + '\n  ' + zeilen.join('\n  '));

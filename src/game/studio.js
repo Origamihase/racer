@@ -222,8 +222,9 @@ export class Studio {
   }
 
   /**
-   * Eine Durchsage, die immer kommt (STUDIO.keineGebote): sofort, vor allem anderen, nie veraltet in der
-   * Warteschlange, groß wie die Navi-Durchsage. Gibt zurück, wie lange sie dauert (s), damit der Abspann wartet.
+   * Eine Durchsage, die immer kommt (STUDIO.keineGebote): mit Vorrang, nie veraltet in der Warteschlange, groß wie die
+   * Navi-Durchsage. Gibt zurück, wie lange sie dauert (s, geschätzt) – spricht gerade jemand, kommt sie erst danach,
+   * darum wartet der Abspann auf die Sprachausgabe selbst (Game.endNach; Audit 8, Befund SZ2, 16.12.2026).
    */
   announce(text) {
     const g = this.g;

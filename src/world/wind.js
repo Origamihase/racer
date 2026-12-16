@@ -69,6 +69,12 @@ export function windSway(x, z, t, w = 1) {
   return A * w * s;
 }
 
+// (Audit 8, Befund TW1, 16.12.2026) Um so viel längs z verschoben (oder ein Vielfaches davon), schwingt eine Pflanze
+// im selben Takt: Beide Wellen (windSway, WIND_GLSL) laufen dann genau 10 und 17 Perioden weiter. Der Takt hängt an der
+// Lage der Instanz in ihrem Netz; rückt der Bezugspunkt eines Netzes um so viel nach (scenery.js reanchor), zuckt
+// dabei kein Baum.
+export const WIND_TAKT_Z = (20 * Math.PI) / Math.abs(WIND.dir[1] * 0.08 - 0.047);
+
 export const WIND_GLSL = /* glsl */ `
 {
   vec2 cwB = instanceMatrix[ 3 ].xz;

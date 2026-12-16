@@ -9,15 +9,22 @@
 //   npm run pedal -- --nur ziel,blitzer  nur Teile: ziel, halt, zurueck, blitzer, ort, laden, fahrt (mit Komma
 //                                        mehrere; hintereinander in einem Prozess)
 //
-// Im echten Spiel lenkt der Autopilot (Spur und Kurven), die Pedale stellt die Probe wie ein Mensch: Sie hängt sich
-// vor Player.update und setzt Strom und Bremse der Fahrersteuerung (die Szenen haben ihre eigene, die bleibt, wie sie
-// ist); der Wagen ist dabei nicht brav (Player.lawful = false), wie beim Spieler. Ein Wächter prüft jedes Bild:
+// Im echten Spiel lenkt der Autopilot (Spur und Kurven, __MA.xxl.auto = 'lenken'), die Pedale tritt die Probe wie ein
+// Mensch: Ihr Fuß kommt über die Eingabe (Input.poll, wie ein Trigger am Gamepad, der direkt wirkt), und der Wagen ist
+// dabei nicht brav (Player.lawful = false), wie beim Spieler. Ein Wächter vor Player.update prüft jedes Bild der
+// Fahrersteuerung (die Szenen haben ihre eigene, die bleibt, wie sie ist):
+// - Beim Wagen kommt der Fuß an: Strom und Bremse, wie getreten, keine Taste, die sie erst aufbaut, und der Wagen ist
+//   nicht brav – sonst „Pedal der Welt“ (main.js, Game.update oder der Autopilot gäben Pedal dazu; Code-Audit 8,
+//   Befund T3, 16.12.2026: bis dahin schrieb die Probe ihren Fuß selbst kurz vor Player.update in die Steuerung und
+//   übertünchte so, was die Welt davor an Pedal gab).
 // - Strom ganz durch: Der Wagen wird nicht langsamer, als Fahrwiderstand und Steigung erklären (keine Bremse der Welt).
-// - Kein Pedal, Tempomat aus: Er wird nicht schneller, als die Steigung erklärt (kein Strom von selbst), und aus dem
-//   Stand rollt er nicht an.
-// - Tempomat an: Er bremst nie unter das gesetzte Tempo.
+// - Kein Pedal, Tempomat aus: Er wird nicht schneller, als Fahrwiderstand, Rekuperation und Steigung erklären (kein
+//   Strom von selbst), und aus dem Stand rollt er nicht an.
+// - Tempomat an: Er steht auf dem Tempo, das der Fuß zuletzt mit Strom erreicht hat, bremst nie darunter und
+//   beschleunigt, sobald er übernommen hat (nach 2 s), nicht darüber hinaus.
 // - Zwischen zwei Bildern der Fahrersteuerung ändert nichts das Tempo, außer einer Szene dazwischen.
-// Ausgenommen sind Bilder mit Rempler, Leitplanke, Gangwechsel, Rückwärtsgang und leerem Akku.
+// Ausgenommen sind (außer bei „Pedal der Welt“) Bilder mit Rempler, Leitplanke, Gangwechsel, Rückwärtsgang und leerem
+// Akku.
 //
 // Die Teile:
 // 1. ziel: Navi-Ziel Hanau, voller Strom ab 260 m vor dem Brunnenplatz – der Wagen fährt durch, keine Folge.
@@ -58,16 +65,30 @@ const t00 = Date.now();
 // --- in der Seite ---------------------------------------------------------------------------------------------------
 /**
  * Der Fuß der Probe und der Wächter (in der Seite, einmal nach oeffne). __PP.fuss(p, trip, g) gibt { throttle, brake }
- * für das nächste Bild der Fahrersteuerung; __PP.verstoss sammelt, was der Wächter fand.
+ * für das nächste Bild (__PP.f: was der Fuß in diesem Bild tritt); __PP.verstoss sammelt, was der Wächter fand.
  */
 function einrichten() {
   const g = __MA.game;
   g.endless = true;
   g.player.maxHits = 1e6;
   const p = g.player;
+  const input = __MA.input;
   const orig = p.update.bind(p);
+  const poll = input.poll.bind(input);
   const G = 9.81;
-  const P = (window.__PP = { fuss: () => ({ throttle: 0, brake: 0 }), verstoss: [], bilder: 0, szenen: 0, lastV: null, sceneSince: false, stoss: false, leer: false, t: 0 });
+  // (soll: Tempo des letzten Bilds mit Strom, { lo, hi } – darauf setzt Strom den Tempomaten; tempomat: seit wann er
+  // ohne Pedal hält, in s)
+  const P = (window.__PP = { fuss: () => ({ throttle: 0, brake: 0 }), f: { throttle: 0, brake: 0 }, verstoss: [], bilder: 0, szenen: 0, lastV: null, sceneSince: false, stoss: false, leer: false, t: 0, soll: null, tempomat: 0 });
+  // der Fuß tritt wie der eines Menschen: über die Eingabe, die main.js zu Beginn jedes Bilds liest – wie ein Trigger
+  // am Gamepad, der direkt wirkt (keine Taste, deren Pedal sich beim Halten erst aufbaut: Player PEDAL)
+  input.poll = (t) => {
+    poll(t);
+    const f = (P.f = P.fuss(p, __MA.trip, g));
+    input.throttle = f.throttle;
+    input.brake = f.brake;
+    input.gasKey = false;
+    input.brakeKey = false;
+  };
   // ein Rempler schiebt den Wagen nach dem Bild (Game.onCrash): Das zählt nicht als Pedal
   const collide = p.collide.bind(p);
   p.collide = (ev) => {
@@ -79,6 +100,8 @@ function einrichten() {
     if (!normal) {
       P.szenen++;
       P.sceneSince = true;
+      // (eine Szene hält den Wagen an und schaltet den Tempomaten ab: Danach hält er erst wieder, was der Fuß gibt)
+      P.soll = null;
       return orig(dt, ctl, env);
     }
     P.t += dt;
@@ -87,17 +110,17 @@ function einrichten() {
       __MA.traffic.reset();
       __MA.gegen.reset();
     }
-    const f = P.fuss(p, __MA.trip, g);
-    ctl.throttle = f.throttle;
-    ctl.brake = f.brake;
-    ctl.gasKey = false;
-    ctl.brakeKey = false;
-    p.lawful = false;
+    const f = P.f;
     const v0 = p.speed;
     const gear0 = p.gear;
+    const set0 = p.cruiseSet;
     const melde = (art, extra = {}) => {
       if (P.verstoss.length < 200) P.verstoss.push({ art, t: +P.t.toFixed(2), kmh: +(v0 * 3.6).toFixed(1), sec: __MA.trip.section.kind, place: __MA.trip.section.place, ...extra });
     };
+    // beim Wagen kommt an, was der Fuß tritt – alles andere gab die Welt dazu (main.js, Game.update, der Autopilot)
+    if (ctl.throttle !== f.throttle || ctl.brake !== f.brake || ctl.gasKey || ctl.brakeKey || p.lawful) {
+      melde('Pedal der Welt', { fuss: { strom: f.throttle, bremse: f.brake }, wagen: { strom: ctl.throttle, bremse: ctl.brake, tasten: !!(ctl.gasKey || ctl.brakeKey), brav: p.lawful } });
+    }
     if (P.lastV !== null && !P.sceneSince && !P.stoss && Math.abs(v0 - P.lastV) > 0.05) melde('Tempo zwischen zwei Bildern geändert', { vorher: +(P.lastV * 3.6).toFixed(1) });
     P.stoss = false;
     const r = orig(dt, ctl, env);
@@ -105,6 +128,11 @@ function einrichten() {
     P.bilder++;
     P.lastV = v1;
     P.sceneSince = false;
+    // Strom setzt den Tempomaten auf das Tempo, das er erreicht (Player.longStep), jedes Bremsen schaltet ihn ab
+    const strom = f.throttle > 0.02 && f.brake <= 0.02;
+    if (f.brake > 0.02) P.soll = null;
+    else if (strom) P.soll = { lo: Math.min(v0, v1), hi: Math.max(v0, v1) };
+    P.tempomat = !strom && f.brake <= 0.02 && p.cruiseSet !== null ? P.tempomat + dt : 0;
     const stoerung = p.events.some((e) => e.type === 'rail' || e.type === 'collision' || e.type === 'crash' || e.type === 'gear');
     if (stoerung || p.recoil > 0 || gear0 !== 'D' || p.gear !== 'D' || p.empty) return r;
     const grade = env.grade || 0;
@@ -115,10 +143,21 @@ function einrichten() {
     if (f.throttle >= 0.99 && f.brake === 0) {
       if (v0 < p.vmax * 0.95 && acc < -(drag + slope) - 0.4) melde('bremst unter vollem Strom', info);
     } else if (f.throttle === 0 && f.brake === 0) {
-      if (p.cruiseSet === null) {
-        if (v0 > 0.5 && acc > -drag - slope + 0.3) melde('wird ohne Pedal schneller', info);
+      if (set0 === null) {
+        // ohne Pedal verzögern ihn Fahrwiderstand und Rekuperation (Code-Audit 8, Befund T3: ohne sie blieb Strom der
+        // Welt bis zur Stärke der Rekuperation unbemerkt, bei 90 km/h 1,6 m/s²)
+        const rg = __MA.regenDecel(v0, p.opts.regen);
+        if (v0 > 0.5 && acc > -(drag + rg) - slope + 0.3) melde('wird ohne Pedal schneller', { ...info, rekuperation: +rg.toFixed(2) });
         if (v0 <= 0.5 && v1 > v0 + Math.max(0, -slope) * dt + 0.02) melde('rollt ohne Pedal an', info);
-      } else if (v0 < p.cruiseSet - 0.3 && acc < -(drag + slope) - 0.4) melde('Tempomat bremst unter sein Tempo', { ...info, tempomat: +(p.cruiseSet * 3.6).toFixed(1) });
+      } else {
+        // der Tempomat hält das Tempo, das der Fuß zuletzt mit Strom erreicht hat: Er bremst nicht darunter und
+        // beschleunigt nicht darüber hinaus – erst nach 2 s, denn gleich nach dem Loslassen läuft der Antrieb noch ab
+        // (Player.longStep aAuto, 5 m/s³) und trägt ihn kurz darüber: bei 90 km/h etwa 1 s lang bis 98 km/h
+        const tempomat = { ...info, tempomat: +(set0 * 3.6).toFixed(1), fuss: P.soll && +(P.soll.hi * 3.6).toFixed(1) };
+        if (!P.soll || set0 < P.soll.lo - 0.1 || set0 > P.soll.hi + 0.05) melde('Tempomat steht nicht auf dem Tempo des Fußes', tempomat);
+        if (v0 < set0 - 0.3 && acc < -(drag + slope) - 0.4) melde('Tempomat bremst unter sein Tempo', tempomat);
+        if (P.tempomat > 2 && v0 > set0 + 0.1 && acc > 0.05) melde('Tempomat beschleunigt über sein Tempo', tempomat);
+      }
     }
     return r;
   };
@@ -214,7 +253,7 @@ function wache(liste, wo) {
 async function zielUnterStrom(s) {
   const t0 = Date.now();
   const z = await s.ev(() => {
-    __MA.xxl.auto = true;
+    __MA.xxl.auto = 'lenken';
     const z = window.__ppZiel('Hanau', 260);
     window.__PP.fuss = () => ({ throttle: 1, brake: 0 });
     return z;
@@ -247,7 +286,7 @@ async function selbstAnhalten(s, zuWeit) {
   const t0 = Date.now();
   const name = zuWeit ? 'zurueck' : 'halt';
   const z = await s.ev(() => {
-    __MA.xxl.auto = true;
+    __MA.xxl.auto = 'lenken';
     return window.__ppZiel('Hanau', 300);
   });
   if (!ok(z !== null, `${name}: Der Brunnenplatz von Hanau liegt nicht auf dem Weg`)) return;
@@ -311,7 +350,7 @@ async function selbstAnhalten(s, zuWeit) {
 async function blitzer(s) {
   const t0 = Date.now();
   const r = await s.ev(() => {
-    __MA.xxl.auto = true;
+    __MA.xxl.auto = 'lenken';
     // ein fernes Ziel über die Autobahn (A3 nach Würzburg: lange Stücke ohne Ausfahrt, dort darf ein Blitzer stehen)
     __MA.xxl.target('Würzburg');
     window.__PP_ZIEL = __MA.trip.target;
@@ -391,7 +430,7 @@ async function blitzer(s) {
 async function ort(s) {
   const t0 = Date.now();
   const r = await s.ev(() => {
-    __MA.xxl.auto = true;
+    __MA.xxl.auto = 'lenken';
     // (Hanau als Ziel: Der Weg dorthin führt über die Landstraße in den Ort)
     __MA.xxl.target('Hanau');
     window.__PP_ZIEL = __MA.trip.target;
@@ -446,7 +485,7 @@ async function ort(s) {
 async function laden(s) {
   const t0 = Date.now();
   const plan = await s.ev(() => {
-    __MA.xxl.auto = true;
+    __MA.xxl.auto = 'lenken';
     window.__PP_ZIEL = -1;
     const g = __MA.game;
     g.player.battery = 40;
@@ -474,7 +513,7 @@ async function laden(s) {
 async function freieFahrt(s) {
   const t0 = Date.now();
   await s.ev(() => {
-    __MA.xxl.auto = true;
+    __MA.xxl.auto = 'lenken';
     window.__PP_ZIEL = -1;
     const g = __MA.game;
     g.player.battery = 100;

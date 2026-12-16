@@ -9,10 +9,15 @@ import { places } from '../../src/map/graph.js';
 
 export const ZIELE = ['Hanau', 'Petersberg', 'Bad Salzschlirf', 'Borken (Hessen)', 'Edertal', 'Witzenhausen', 'Beverungen'];
 
-// so viele Halte je Art höchstens (die ersten, die kommen)
-export const QUOTE = { stadt: 3, platz: 3, zub: 3, auf: 2, ab: 3, ausfahrt: 3, ramp: 2, conn: 2, land: 3, park: 1, bruecke: 5 };
+// so viele Halte je Art höchstens (die ersten, die kommen). Brücken je Art der Straße (bruecke-ab, -zub, -land): Eine
+// Quote für alle nahm die ersten fünf, und das waren fünf Autobahnbrücken über Kinzig und Fulda – an einer Brücke von
+// Zubringer oder Landstraße hielt die Rundfahrt nie (Code-Audit 8, Befund T4, 16.12.2026). Die fünf der Autobahn bleiben.
+export const QUOTE = {
+  stadt: 3, platz: 3, zub: 3, auf: 2, ab: 3, ausfahrt: 3, ramp: 2, conn: 2, land: 3, park: 1,
+  'bruecke-ab': 5, 'bruecke-zub': 2, 'bruecke-land': 2,
+};
 // was die Rundfahrt mindestens zeigen muss
-export const MUSS = { stadt: 2, platz: 2, zub: 2, auf: 1, ab: 2, ausfahrt: 2, ramp: 1, conn: 1, land: 2, bruecke: 3 };
+export const MUSS = { stadt: 2, platz: 2, zub: 2, auf: 1, ab: 2, ausfahrt: 2, ramp: 1, conn: 1, land: 2, 'bruecke-ab': 3, 'bruecke-zub': 1, 'bruecke-land': 1 };
 
 /**
  * Läuft in der Seite: sucht ab der Stelle des Wagens den nächsten Halt, dessen Art noch frei ist (frei: { Art: Zahl }),
@@ -33,7 +38,7 @@ function sucheHalt([frei, weit, ziel]) {
       if (frei.ausfahrt > 0 && c.fork && !c.fork.taken && (c.fork.forced || T.planFor(c.fork) === 'exit')) out.push({ art: 'ausfahrt', at: c.fork.s - 160, ort: c.place });
       if (frei.platz > 0 && c.kind === 'stadt' && c.spotS !== undefined && !c.start) out.push({ art: 'platz', at: c.spotS - 28, ort: c.place });
     }
-    if (frei.bruecke > 0) for (const b of X.bridges(1500)) out.push({ art: 'bruecke', at: b.sc - b.half - 70, name: `${b.name} (${b.kind})` });
+    for (const b of X.bridges(1500)) if (frei['bruecke-' + b.kind] > 0) out.push({ art: 'bruecke-' + b.kind, at: b.sc - b.half - 70, name: `${b.name} (${b.kind})` });
     return out.filter((k) => k.at > T.s + 30).sort((a, b) => a.at - b.at);
   };
   while (T.s - start < weit) {
@@ -84,7 +89,8 @@ export async function rundfahrt(s, halt, { ziele = ZIELE, quote = QUOTE, muss = 
       await halt(eintrag);
     }
   }
-  const fehlt = Object.entries(muss).map(([art, n]) => [art, n - (quote[art] - frei[art])]).filter(([, n]) => n > 0);
+  // (eine Art, die MUSS nennt und die Quote nicht, fehlt ganz – vorher ergab das NaN, und niemand merkte es)
+  const fehlt = Object.entries(muss).map(([art, n]) => [art, n - ((quote[art] ?? 0) - (frei[art] ?? 0))]).filter(([, n]) => n > 0);
   if (fehlt.length) throw new Error(`Rundfahrt zeigt zu wenig: ${fehlt.map(([art, n]) => `${n} × ${art} fehlt`).join(', ')}`);
   return halte;
 }

@@ -271,7 +271,8 @@ export class StreamPart {
         this.bot('claudia', ABBRUCH.voll);
         this.later(2.2, () => this.say(ABBRUCH.omi, 'sleepy'));
         this.later(1.5, () => this.burst(CHAT.streamEnde, 3, 2.4));
-        this.later(7, () => this.running && this.end('abbruch'));
+        // (der Abspann wartet, bis OMI ausgeredet hat: Game.endNach – Audit 8, SZ2, 16.12.2026)
+        this.endNach('abbruch', ABBRUCH.omi, 7);
         break;
       case 'frosch':
         this.fx.green(1.6);

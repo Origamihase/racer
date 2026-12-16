@@ -43,10 +43,12 @@ export function fountainIn(t) {
 /**
  * OMI und die nächste Ausfahrt (Game.exitCall): Sie nennt sie ab at Metern Straße vor der Gabelung (dem ersten
  * Vorwegweiser, signplan.js BOARD_D), bis late Meter davor; eine Ausfahrt, an der die Route vorbeiführt, höchstens alle
- * gap Sekunden.
+ * gap Sekunden. Dreht ein Gebot danach den Plan dort (bis trip.js J.lock davor plant die Fahrt den Zweig neu), sagt sie
+ * die Ansage mit dem neuen Plan gleich noch einmal (Game.exitFix) – höchstens bis fix Meter davor: Dort beginnt der
+ * Verzögerungsstreifen (trip.js J.decel), ein späterer Satz endete erst an der Gabelung.
  */
 // stale: so viele Sekunden darf die Ansage warten (ein laufender Satz redet aus), dann stimmen die Meter nicht mehr
-export const EXIT_CALL = { at: 1000, late: 700, gap: 90, stale: 4 };
+export const EXIT_CALL = { at: 1000, late: 700, gap: 90, stale: 4, fix: 250 };
 /** OMIs Satz zur nächsten Ausfahrt (trip.nextExit): Name wie auf dem Schild, Meter in Worten, was die Route dort tut. */
 export function exitLine(nx) {
   const L = BOARD.exit;
@@ -100,17 +102,44 @@ export class ZielPart {
    */
   exitCall() {
     const nx = this.world.trip().nextExit();
-    if (!nx || nx.fork === this.exitSaid || nx.dist > EXIT_CALL.at) return;
+    if (nx && nx.fork === this.exitSaid) {
+      this.exitFix(nx);
+      return;
+    }
+    if (!nx || nx.dist > EXIT_CALL.at) return;
+    // (exitSaidPlan: der Plan, den sie zu dieser Gabelung gesagt hat – null, wenn sie sie still übergeht)
     if (nx.dist < EXIT_CALL.late) {
       this.exitSaid = nx.fork;
+      this.exitSaidPlan = null;
       return;
     }
     if (this.charging || this.tv || this.automat || this.t < this.voiceUntil) return;
     if (!nx.exit && this.t - this.exitSaidT < EXIT_CALL.gap) {
       this.exitSaid = nx.fork;
+      this.exitSaidPlan = null;
       return;
     }
     this.exitSaid = nx.fork;
+    this.exitSaidT = this.t;
+    this.exitSaidPlan = nx.plan;
+    this.say(exitLine(nx), 'talk', { priority: false, vorn: true, stale: EXIT_CALL.stale });
+  }
+
+  /**
+   * Die genannte Gabelung voraus: Hat ein Gebot den Plan dort umgedreht, den OMI gesagt hat („Dort fahren wir ab.“ –
+   * jetzt bleibt die Route auf der Autobahn, oder umgekehrt), sagt sie gleich dieselbe Ansage mit dem neuen Plan und den
+   * Metern von jetzt. Sie wartet nicht, bis sie frei ist: Die Ansage des neuen Ziels kommt erst nach ihrem Gong und
+   * dauert, bis die Gabelung fast da ist – unter den Sätzen mit Vorrang kommt zuerst, wer weniger Zeit hat (speech.js),
+   * die Navi-Durchsage danach. Spricht gerade jemand, redet er aus (wartet die Ansage länger als EXIT_CALL.stale,
+   * entfällt sie wie die erste). (Audit 8, Befund N2, 16.12.2026: OMI merkte sich nur die Gabelung, nicht ihren Plan –
+   * ein Gebot zwischen ihrer Ansage und J.lock drehte die Route, und ihr Satz blieb falsch stehen. Wer nach Gehör fuhr,
+   * fuhr falsch.)
+   */
+  exitFix(nx) {
+    const said = this.exitSaidPlan;
+    if (!said || nx.plan === said || (nx.plan !== 'exit' && nx.plan !== 'stay') || nx.kind === 'ende' || nx.dist < EXIT_CALL.fix) return;
+    if (this.charging || this.tv || this.automat) return;
+    this.exitSaidPlan = nx.plan;
     this.exitSaidT = this.t;
     this.say(exitLine(nx), 'talk', { priority: false, vorn: true, stale: EXIT_CALL.stale });
   }
@@ -309,7 +338,8 @@ export class ZielPart {
   /**
    * Im Bieterfenster hat niemand geboten: Der Stream ist vorbei. James schreibt es, das Sprachstudio sagt es durch
    * (so wichtig wie die Navi-Durchsage zu einem neuen Ziel), der Chat verabschiedet sich, dann der Abspann mit dem
-   * Grund 'stream' (wie nach der Werkstatt, menus.js REASONS) – erst, wenn die Durchsage zu Ende ist.
+   * Grund 'stream' (wie nach der Werkstatt, menus.js REASONS) – erst, wenn die Durchsage zu Ende ist: Spricht gerade
+   * jemand, wartet sie, bis er fertig ist (Game.endNach; Audit 8, Befund SZ2, 16.12.2026).
    */
   streamOver() {
     this.auction.phase = 'aus';
@@ -317,7 +347,7 @@ export class ZielPart {
     this.bot('james', 'Keine Gebote mehr – niemand will weiter. Der Stream ist vorbei. Danke fürs Zuschauen! ❤');
     const dur = this.studio.announce(STUDIO.keineGebote);
     this.burst(CHAT.streamEnde, 3, 2.4);
-    this.later(Math.max(3.2, dur + 1.2), () => this.end('stream'));
+    this.endNach('stream', STUDIO.keineGebote, Math.max(3.2, dur + 1.2));
   }
 
   /**

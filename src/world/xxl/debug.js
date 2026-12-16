@@ -200,7 +200,10 @@ export function installDebug(M, world, getPlayer, hooks = {}) {
       }
       return out.sort((a, b) => a.sc - b.sc);
     },
-    /** Autopilot an/aus (folgt dem Navi, hält die Spur und das Tempolimit). */
+    /**
+     * Autopilot an/aus (folgt dem Navi, hält die Spur und das Tempolimit); 'lenken': Er lenkt nur, Strom und Bremse
+     * kommen von der Eingabe (die Pedal-Probe tritt sie wie ein Mensch).
+     */
     auto: false,
     /**
      * Wie Autopilot und Sprünge an Gabelungen entscheiden: 'exit' (jede Ausfahrt nehmen), 'stay' (immer auf der

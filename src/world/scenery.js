@@ -4,7 +4,7 @@
 // Die Welt ist in 100-m-Segmente geteilt, die vor dem Spieler neu gebaut werden.
 import * as THREE from 'three';
 import { FAR_LAYER } from './farshadow.js';
-import { windGeo, windMaterials } from './wind.js';
+import { windGeo, windMaterials, WIND_TAKT_Z } from './wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
 import {
@@ -43,6 +43,14 @@ const NSLOTS = AHEAD + BEHIND + 1;
 const SUB = Math.round(SEG / ROW);
 // leerer Platz im Vorrat der Bäume und Häuser (Größe 0)
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+// Bezugspunkt der Instanzen (Audit 8, Befund TW1, 16.12.2026): Bäume, Büsche, Häuser und Dächer liegen in ihren Netzen
+// bei z = −(s − ref), die Netze bei −ref in der Spur (die bei +s steht). Vorher lagen sie bei z = −s, das hob sich erst
+// im Shader in float32 auf: Ab 262 km (524, 1049 km) sprangen sie in Stufen von 3 cm (6, 12 cm) statt gleichmäßig, im
+// Schritttempo ein Bild still, im nächsten ein Sprung. ref rückt nach, sobald der Wagen REANCHOR Meter davon weg ist
+// (wie der Bewuchs der Stücke, world.js PROP_REANCHOR: Instanzen bis rund 4 km davon, float32 genau auf 0,5 mm), auf
+// ein Vielfaches von WIND_TAKT_Z: Beim Nachrücken schwingt keine Pflanze anders als vorher (wind.js). Auf den ersten
+// gut 2 km bleibt ref 0, dort liegt alles wie früher.
+const REANCHOR = 2048;
 
 // Elsa-Statue: aus Mini Adams Sicht deckt der Innenspiegel rechts oben etwa 17–41° ab. Nah hinter der
 // Leitplanke (der Sockel bleibt gut einen halben Meter hinter den Leitpfosten) und etwas größer als früher
@@ -58,6 +66,12 @@ const FOUNTAIN_X = ROAD.right + 9;
 const LANDMARK_X = [FOUNTAIN_X, ELSA_STATUE.x, ELSA_FAR.x];
 const UEWAGEN_X = ROAD.right + 4.5; // Übertragungswagen (Memes): gleich hinter der Leitplanke
 const REQUEST_X = { uewagen: [UEWAGEN_X], brunnen: [FOUNTAIN_X], elsa: [ELSA_STATUE.x, ELSA_FAR.x], blitzer: [ROAD.right + 1.6], speed: [ROAD.right + 1.3, MEDIAN_X], bauSchild: [ROAD.right + 1.3, MEDIAN_X] };
+// Tempo- und Baustellenschilder: Ihr Stück steht bei x = 0 im Abschnitt (die Pfosten bei REQUEST_X), und buildSlot
+// prüft auch diese Stelle (wouldBlock)
+const MITTE = new Set(['speed', 'bauSchild']);
+// Stücke auf der Fahrbahn (Baken und Markierung einer Baustelle): Sie brauchen nur die Fahrbahn, nicht das Gebiet am
+// Rand (keepOut mit fahrbahn = true; Audit 8, Befund TW2, 16.12.2026)
+const FAHRBAHN = new Set(['baken', 'bauLeit']);
 const WAVE_T = 2.6; // so lange winkt Elsa zurück (s)
 
 // Bildseiten von Schildern, Tafeln und Fenstern vor einer Fläche: Die Tiefenauflösung reicht in 450 m
@@ -269,8 +283,9 @@ export class Scenery {
     this.mats.grass.color = GRASS_TINT;
     this.mats.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
     // Gebiete anderer Straßen (Keil an Knotenpunkten, vor dem Anfang und hinter dem Ende der Autobahn) bleiben frei
-    // (setzt die Welt). keepOut(x, s) → true: dort steht nichts · noCross(s0, s1) → true: keine Brücken,
-    // Schilderbrücken und Lärmschutzwände in diesem Stück. null = alles erlaubt.
+    // (setzt die Welt). keepOut(x, s, fahrbahn) → true: dort steht nichts (fahrbahn: ein Stück auf der Fahrbahn, es
+    // braucht nur sie) · noCross(s0, s1) → true: keine Brücken, Schilderbrücken und Lärmschutzwände in diesem Stück.
+    // null = alles erlaubt.
     this.keepOut = null;
     this.noCross = null;
     // XXL: wet(x, s) → true: dort liegen Wasser, Böschung oder Aue einer Brücke bzw. eines Flusses daneben (tiefer als
@@ -286,6 +301,8 @@ export class Scenery {
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
     this.gantryTexts = () => null;
+    // Bezugspunkt der Instanzen (REANCHOR)
+    this.ref = 0;
 
     this.makeInstanced();
   }
@@ -409,6 +426,19 @@ export class Scenery {
     if (obj.userData.onRelease) obj.userData.onRelease();
   }
 
+  /** Ein Stück, das kein zweites Mal gebraucht wird, nach dem Abbau ganz entfernen: aus dem Vorrat, aus dem Baum, Geometrie frei (Material geteilt). */
+  forget(obj) {
+    const type = obj.userData.type;
+    const pool = this.pools.get(type);
+    if (pool) {
+      const i = pool.indexOf(obj);
+      if (i >= 0) pool.splice(i, 1);
+      if (!pool.length) this.pools.delete(type);
+    }
+    this.track.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+  }
+
   /**
    * Zum Übersetzen der Shader beim Start (main.js boot, Audit 3, Befund 3): je ein Stück jeder Sorte, die sonst erst
    * mitten in der Fahrt entsteht (Kirche, Brunnen, Elsa-Statue, Übertragungswagen, Blitzer …). Sie stehen sichtbar im
@@ -419,7 +449,8 @@ export class Scenery {
       turbine: () => this.makeTurbine(), church: () => this.makeChurch(), notruf: () => this.makeNotruf(),
       gantry: () => this.makeGantry(), bridge: () => this.makeBridge(), noisewall: () => this.makeNoiseWall(),
       brunnen: () => this.makeFountain(), elsaStatue: () => this.makeElsaStatue(), uewagen: () => this.makeUeWagen(),
-      blitzer: () => this.makeBlitzer(), bauSchild: () => this.makeBauSchild(),
+      // (unter dem Schlüssel, unter dem placeRequest es holt – Audit 8, Befund W4: unter 'bauSchild' wartete es vergeblich)
+      blitzer: () => this.makeBlitzer(), 'bauSchild:dreieck': () => this.makeBauSchild('dreieck'),
     };
     return Object.entries(kinds).map(([k, make]) => this.acquire(k, make));
   }
@@ -459,6 +490,7 @@ export class Scenery {
     this.updating = true;
     this.time += dt;
     this.track.position.z = s;
+    if (Math.abs(s - this.ref) > REANCHOR) this.reanchor(Math.round(s / WIND_TAKT_Z) * WIND_TAKT_Z);
     const kNow = Math.floor(s / SEG);
     for (let k = kNow - BEHIND; k <= kNow + AHEAD; k++) {
       if (k < 0) continue;
@@ -475,6 +507,23 @@ export class Scenery {
     if (this.requests.length > 40) this.requests = this.requests.filter((r) => r.s > s - 500);
     this.updating = false;
     if (this.instDirty) this.pack();
+  }
+
+  /**
+   * Neuer Bezugspunkt der Instanzen (REANCHOR): Die Netze rücken nach, die besetzten Plätze aller Abschnitte und die
+   * Hüllen ihrer Reihen um ebenso viel zurück. In der Welt bleibt alles, wo es war (bis auf Rundung in float32,
+   * höchstens 0,25 mm), und gelegt wird vor dem nächsten Bild (pack).
+   */
+  reanchor(ref) {
+    const d = ref - this.ref;
+    this.ref = ref;
+    for (const def of Object.values(this.inst)) {
+      def.mesh.position.z = -ref;
+      const { mat } = def;
+      for (let o = 0; o < mat.length; o += 16) if (mat[o] !== 0 || mat[o + 1] !== 0 || mat[o + 2] !== 0) mat[o + 14] += d;
+    }
+    this.slotRows.shiftZ(d);
+    this.instDirty = true;
   }
 
   buildSlot(slotIdx, k) {
@@ -509,7 +558,8 @@ export class Scenery {
       counts[name]++;
       q.setFromAxisAngle(up, rotY);
       sc.set(sx ?? scale, sy ?? scale, sz ?? scale);
-      m4.compose(v.set(x, y, z), q, sc);
+      // im Netz relativ zum Bezugspunkt (REANCHOR); keepOut, Äcker und Reihe oben und unten rechnen mit der Lage z
+      m4.compose(v.set(x, y, z + this.ref), q, sc);
       const i = slotIdx * def.cap + n;
       m4.toArray(def.mat, i * 16);
       col.setHex(color).toArray(def.col, i * 3);
@@ -687,10 +737,14 @@ export class Scenery {
       if (free) this.clearPlants(free, slotIdx);
     }
 
-    // XXL: was auf fremdem Gebiet stünde (Schilder, Windräder, Wahrzeichen …), bleibt unsichtbar
+    // XXL: was auf fremdem Gebiet stünde (Schilder, Windräder, Wahrzeichen …), bleibt unsichtbar. Nicht die Äcker: Ihre
+    // Fläche hat keinen Fußpunkt, sie liegen nur, wo die Karte der gezeichneten Autobahn Ackerland zeigt, und nicht im
+    // Nassen (planFields). (Audit 8, Befund TW1, 16.12.2026: Ihr Netz stand am Ursprung, geprüft wurde keepOut(0, 0) –
+    // an einer Autobahn, die unterwegs beginnt, ist das „vor ihrem Anfang“, und alle Äcker dort blieben unsichtbar.)
     if (this.keepOut) {
       for (const it of slot.items) {
-        if (!this.keepOut(it.position.x, -it.position.z)) continue;
+        if (it.userData.type === 'fields') continue;
+        if (!this.keepOut(it.position.x, -it.position.z, it.userData.fahrbahn === true)) continue;
         it.visible = false;
         // eine Bestellung des Spiels: Es soll sie nicht mehr ansagen (blocked)
         const r = it.userData.requestId && this.requests.find((req) => req.id === it.userData.requestId);
@@ -790,9 +844,17 @@ export class Scenery {
     const U = geo.attributes.uv;
     const C = geo.attributes.color;
     const col = new THREE.Color();
+    // (Audit 8, Befund TW1, 16.12.2026) Die Fläche steht am Anfang ihres Abschnitts, ihre Ecken liegen relativ dazu,
+    // die Texturkoordinaten längs um ganze Kacheln zurückgezogen (die Textur wiederholt sich: dasselbe Bild). Vorher
+    // standen sie bei z = −s im Netz am Ursprung und ruckelten nach Stunden wie die Bäume (REANCHOR); längs hatten die
+    // Reihen bei 1000 km nur noch 1/8 Reihe Auflösung.
+    const s0 = slot.k * SEG;
+    m.position.z = -s0;
     let q = 0;
     for (const [x0, x1, a, b, c, along, id] of fields) {
       const cr = CROPS[c];
+      const u0 = Math.floor(s0 / cr.row);
+      const v0 = Math.floor(s0 / FIELD_V);
       const j = fhash(id, 41);
       col.setRGB(cr.rgb[0] * (0.92 + j * 0.14), cr.rgb[1] * (0.92 + j * 0.12), cr.rgb[2] * (0.94 + j * 0.1), THREE.SRGBColorSpace);
       const ns = Math.max(1, Math.ceil((b - a) / 10));
@@ -808,9 +870,9 @@ export class Scenery {
           for (let v = 0; v < 4; v++) {
             const [x, ss] = corners[v];
             const vi = q * 4 + v;
-            P.setXYZ(vi, x, -0.02, -ss);
+            P.setXYZ(vi, x, -0.02, -(ss - s0));
             const d = Math.abs(x);
-            U.setXY(vi, along ? d / cr.row : ss / cr.row, along ? ss / FIELD_V : d / FIELD_V);
+            U.setXY(vi, along ? d / cr.row : ss / cr.row - u0, along ? ss / FIELD_V - v0 : d / FIELD_V);
             C.setXYZ(vi, col.r, col.g, col.b);
           }
           q++;
@@ -917,6 +979,18 @@ export class Scenery {
   }
 
   /**
+   * Fände eine Bestellung type bei s keinen Platz? Dieselben Prüfungen wie placeRequest und buildSlot: die Stellen
+   * REQUEST_X, bei Tempo- und Baustellenschildern auch ihre Lage x = 0 (MITTE), bei Baken und Markierung nur die
+   * Fahrbahn (FAHRBAHN). Nur true heißt blockiert: Das Spiel fragt, bevor es bestellt (game/baustelle.js; Audit 8,
+   * Befund TW2, 16.12.2026).
+   */
+  wouldBlock(type, s) {
+    if (FAHRBAHN.has(type)) return !!this.keepOut && this.keepOut(0, s, true);
+    const xs = REQUEST_X[type] || [0];
+    return !this.edgeFree(MITTE.has(type) ? [...xs, 0] : xs, s);
+  }
+
+  /**
    * Konnte die Bestellung id nicht stehen (fremdes Gebiet, siehe keepOut)? Dann weiß das Spiel, dass es sie nicht
    * ansagen und nicht prüfen darf (ein Brunnen, den niemand sieht; ein Blitzer auf einer Rampe).
    */
@@ -1012,7 +1086,8 @@ export class Scenery {
       for (let i = i0; i < i1; i++) {
         const o = i * 16;
         if (mat[o] === 0 && mat[o + 1] === 0 && mat[o + 2] === 0) continue; // leerer Platz
-        if (test(mat[o + 12], mat[o + 14])) {
+        // (z im Netz liegt relativ zum Bezugspunkt, test bekommt die Lage z = −s)
+        if (test(mat[o + 12], mat[o + 14] - this.ref)) {
           ZERO.toArray(mat, o);
           hit = true;
         }
@@ -1041,8 +1116,10 @@ export class Scenery {
   placeRequest(slot, r) {
     r.built = true;
     const z = -r.s;
-    // auf fremdem Gebiet (Rampe, hinter dem Ende der Autobahn) steht nichts – wie alles andere am Rand (buildSlot)
-    if (!this.edgeFree(REQUEST_X[r.type] || [0], r.s)) {
+    // auf fremdem Gebiet (Rampe, hinter dem Ende der Autobahn) steht nichts – wie alles andere am Rand (buildSlot); was
+    // auf der Fahrbahn steht, braucht nur sie (FAHRBAHN)
+    const fahrbahn = FAHRBAHN.has(r.type);
+    if (fahrbahn ? this.keepOut && this.keepOut(0, r.s, true) : !this.edgeFree(REQUEST_X[r.type] || [0], r.s)) {
       r.blocked = true;
       return;
     }
@@ -1096,7 +1173,12 @@ export class Scenery {
           const u0 = k * 100;
           // (zuerst das Abdecken, darüber die neuen Linien: gezeichnet wird in dieser Reihenfolge)
           const all = [...gelbDecke(u0, u0 + 100, phase, st), ...gelbRand(u0, u0 + 100, st), ...gelbLeit(u0, u0 + 100, phase, st)];
-          return this.makeBauGelb(all, k) || new THREE.Group();
+          const m = this.makeBauGelb(all, k) || new THREE.Group();
+          // gehört dieser einen Baustelle: Ihre Phase im Strichmuster kehrt kaum wieder, beim Abbau geht das Stück ganz
+          // (Audit 8, Befund W4, 16.12.2026: blieb je Baustelle mit 6–8 eigenen Netzen unsichtbar im Vorrat, im Baum
+          // und auf der Grafikkarte, über einen langen Stream ohne Ende)
+          m.userData.onRelease = () => this.forget(m);
+          return m;
         });
         obj.position.set(0, 0, z);
         break;
@@ -1109,6 +1191,7 @@ export class Scenery {
         return;
     }
     obj.userData.requestId = r.id;
+    obj.userData.fahrbahn = fahrbahn;
     slot.items.push(obj);
     // Bäume, die schon im Weg stehen (auch in den Nachbarsegmenten), verschwinden
     const free = this.plantFree(r);
@@ -1116,9 +1199,8 @@ export class Scenery {
   }
 
   // --- Bauteile --------------------------------------------------------
-  /** Leinwand-Textur (zwischengespeichert); schrift: im Linksverkehr zurückgespiegelt (schrift.js), nicht bei Pfeilen. */
-  canvasTex(key, w, h, draw, schrift = true) {
-    if (this.texCache.has(key)) return this.texCache.get(key);
+  /** Leinwand-Textur, die dem Aufrufer gehört (er gibt sie mit seinem Stück frei); schrift: im Linksverkehr zurückgespiegelt (schrift.js), nicht bei Pfeilen. */
+  leinwand(w, h, draw, schrift = true) {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
@@ -1127,12 +1209,21 @@ export class Scenery {
     if (schrift) schriftTextur(t);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
+    return t;
+  }
+
+  /**
+   * Leinwand-Textur (zwischengespeichert) für die Stücke der Vorräte. (Audit 8, Befund W1, 16.12.2026: Der Speicher warf
+   * ab 91 Einträgen den ältesten hinaus und gab ihn frei, auch wenn ein Stück im Vorrat ihn noch zeigte; die
+   * Kilometerschilder legten alle 500 m einen neuen Schlüssel an, nach rund 43 km waren BrunnenTV-Tafel, Elsa-Schild,
+   * Ü-Wagen und Baustellenschild freigegeben und in schrift.js abgemeldet: im Linksverkehr Spiegelschrift.) Die Vorräte
+   * leben so lange wie die Szenerie, ihre Texturen auch: Hier wird nichts freigegeben, und es gibt nur feste Schlüssel
+   * (Banner, Baken, Baustellenschilder, Ü-Wagen, Brunnen, Elsa). Was je Stelle neu wäre, nimmt leinwand().
+   */
+  canvasTex(key, w, h, draw, schrift = true) {
+    if (this.texCache.has(key)) return this.texCache.get(key);
+    const t = this.leinwand(w, h, draw, schrift);
     this.texCache.set(key, t);
-    if (this.texCache.size > 90) {
-      const first = this.texCache.keys().next().value;
-      this.texCache.get(first).dispose();
-      this.texCache.delete(first);
-    }
     return t;
   }
 
@@ -1141,7 +1232,9 @@ export class Scenery {
     if (!this.kmGeo) this.kmGeo = { post: new THREE.BoxGeometry(0.08, 1.4, 0.08), board: new THREE.PlaneGeometry(0.5, 0.38) };
     const post = new THREE.Mesh(this.kmGeo.post, this.mats.steel);
     post.position.y = 0.7;
-    const tex = this.canvasTex('km:' + text, 128, 96, (ctx, w, h) => {
+    // eigene Textur, freigegeben mit dem Schild (Audit 8, Befund W1: je Schild ein neuer Text, im Zwischenspeicher
+    // verdrängten sie die Texturen der Vorräte)
+    const tex = this.leinwand(128, 96, (ctx, w, h) => {
       ctx.fillStyle = '#fafaf5';
       ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = '#111';
@@ -1161,6 +1254,7 @@ export class Scenery {
     g.userData.active = true;
     g.userData.onRelease = () => {
       board.material.dispose();
+      tex.dispose();
       this.track.remove(g);
     };
     this.track.add(g);

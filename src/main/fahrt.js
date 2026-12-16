@@ -115,11 +115,19 @@ export function xxlStep(p, w, dt) {
   const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, simT);
   if (m.state === 'drive' && game.running) for (const e of gev) if (e.type === 'crash') game.onCrash(e);
 }
-/** Autopilot zum Prüfen (?debug, __MA.xxl.auto): folgt dem Navi, hält Spur und Tempo, lenkt in den Kurven mit. */
-export function xxlAuto(p, ctl) {
+/**
+ * Autopilot zum Prüfen (?debug, __MA.xxl.auto): folgt dem Navi, hält Spur und Tempo, lenkt in den Kurven mit. Ohne
+ * pedale lenkt er nur, Strom und Bremse bleiben die der Eingabe (__MA.xxl.auto = 'lenken', die Pedal-Probe).
+ */
+export function xxlAuto(p, ctl, pedale = true) {
   const { xxl, game } = m;
+  const { throttle, brake } = ctl;
   let k = 0;
   for (let d = 0; d <= AUTO.ahead; d += 20) k = Math.max(k, Math.abs(curveAt(d).k));
   // (in einer Baustelle mitten durch die Gasse und mit ihren 80: game/baustelle.js)
   autoDrive(ctl, p, game.bau.steer(autoTarget(xxl.trip, xxl.choice), p.s), Math.min(xxlLimits.vmax, game.bau.zoneLimit(p.s)), k);
+  if (!pedale) {
+    ctl.throttle = throttle;
+    ctl.brake = brake;
+  }
 }

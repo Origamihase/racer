@@ -49,6 +49,9 @@ export const DEFAULT_SAVE = {
   // der 1. FC Brunnen-Fanclub (game/spezialfolgen.js): m Mitglieder, seit Folge (0: noch nicht gegründet), die letzten
   // Namen (sie tragen im Chat ihr Abzeichen)
   fanclub: { m: 0, seit: 0, namen: [] },
+  // ein Jubiläum von BrunnenTV fiel aus (Brunnen ohne Wasser, Staffelfinale) und kommt in der nächsten Folge
+  // (game/parts/spezial.js; Audit 8, Befund S5, 16.12.2026: vorher nur am Spiel, nach dem Neuladen verloren)
+  jubelOffen: false,
 };
 
 /** Ein gespeicherter Teil-Spielstand (best, stats, …) – oder nichts, wenn dort etwas anderes steht als ein Objekt. */
@@ -133,6 +136,8 @@ export function loadSave() {
       stamm: cleanStamm(data.stamm),
       kaugummi: cleanHeft(data.kaugummi),
       fanclub: cleanFanclub(data.fanclub),
+      // (ältere Stände kennen es nicht: kein Jubiläum offen; alles außer true ebenso)
+      jubelOffen: data.jubelOffen === true,
     };
     for (const k of RETIRED.top) delete save[k];
     for (const k of RETIRED.best) delete save.best[k];

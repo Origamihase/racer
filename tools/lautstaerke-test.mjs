@@ -47,6 +47,22 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
   ok((src.match(/connect\(ctx\.destination\)/g) || []).length === 1, 'ein Geräusch umgeht den Hauptknoten');
 }
 
+// Fortsetzen: Der Audio-Kontext wird in jedem Zustand außer 'running' und 'closed' fortgesetzt – auch im
+// 'interrupted' von WebKit (iPhone: Anruf, Siri, App-Wechsel), beim Zurückkehren in den Tab (resume) und bei jeder
+// Geste (init). (Audit 8, Befund UT-8, 16.12.2026: nur 'suspended')
+{
+  for (const state of ['suspended', 'interrupted', 'running', 'closed']) {
+    for (const weg of ['resume', 'init']) {
+      const a = new Audio();
+      let calls = 0;
+      a.ctx = { state, resume: () => (calls++, Promise.resolve()), suspend: () => Promise.resolve() };
+      a[weg]();
+      const soll = state === 'running' || state === 'closed' ? 0 : 1;
+      ok(calls === soll, `Audio.${weg}() im Zustand „${state}“: ${calls}× fortgesetzt statt ${soll}×`);
+    }
+  }
+}
+
 // Sprache: jede Äußerung trägt Stimme × Regler; ohne Ton im Browser nur Untertitel
 {
   const spoken = [];

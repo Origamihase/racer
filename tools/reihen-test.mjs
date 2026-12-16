@@ -1824,7 +1824,8 @@ console.log('Scenery.pack (Rand der Autobahn) auf echten Fahrten, mit den Kamera
       for (let row = 0; row < sc.cull.n && row + 1 < st.length; row++) {
         const lo = ks[(row / per) | 0] * SEG + (row % per) * ROW;
         for (let i = st[row]; i < st[row + 1]; i++) {
-          const sAt = -def.mesh.instanceMatrix.array[i * 16 + 14];
+          // (im Netz relativ zum Bezugspunkt der Szenerie, scenery.js REANCHOR)
+          const sAt = sc.ref - def.mesh.instanceMatrix.array[i * 16 + 14];
           if (sAt < lo - 0.01 || sAt > lo + ROW + 0.01) miss(along, () => `Instanz bei s=${f1(sAt)} in der Reihe ab ${lo}`);
         }
       }
@@ -1885,7 +1886,7 @@ console.log('Scenery.pack (Rand der Autobahn) auf echten Fahrten, mit den Kamera
   for (const def of Object.values(sc.inst)) {
     const st = def.mesh.userData.rowStart;
     for (let i = 0; i < def.mesh.userData.rowTotal; i++) {
-      const sAt = -def.mesh.instanceMatrix.array[i * 16 + 14];
+      const sAt = sc.ref - def.mesh.instanceMatrix.array[i * 16 + 14];
       if (sAt > 18 * SEG + 60) miss(t, () => `Instanz bei s=${f1(sAt)}`);
     }
     if (st[st.length - 1] !== def.mesh.userData.rowTotal) miss(t, () => 'rowStart endet nicht bei allen Instanzen');

@@ -62,8 +62,10 @@ export class Speech {
     this.queue = [];
     this.busy = false;
     this.current = null;
-    // angehalten (Pause): Sicherheitsnetz des laufenden Satzes steht, der nächste wartet (pause)
+    // angehalten (Pause): Sicherheitsnetz des laufenden Satzes steht, der nächste wartet (pause); pausedAt: seit wann
+    // (Date.now), in der Pause steht auch die Wartezeit der Sätze still
     this.paused = false;
+    this.pausedAt = null;
     // wann (Date.now) zuletzt ein Satz abgebrochen wurde: Chrome verschluckt ein speak() gleich nach cancel() (pump)
     this.cancelAt = -Infinity;
     this.deferred = false;
@@ -203,6 +205,14 @@ export class Speech {
     return dur;
   }
 
+  /**
+   * Ist der Satz text noch nicht gesagt: spricht er gerade, oder wartet er (auch hinter einer Folge)? Danach wartet der
+   * Abspann eines Streams, der von selbst endet (Game.endNach): end() bricht mit stopAll ab, was dann noch spricht.
+   */
+  pending(text) {
+    return this.current?.text === text || this.queue.some((q) => q.text === text);
+  }
+
   /** Wie lange ein wartender Satz höchstens warten darf (Sekunden, opts.stale oder STALE). */
   staleOf(q) {
     if (q.opts.episode) return Infinity;
@@ -211,7 +221,8 @@ export class Speech {
 
   /** Was zu lange gewartet hat, verfällt (onDrop) – es käme nicht mehr halbwegs zeitnah. */
   prune() {
-    const now = Date.now();
+    // (in der Pause zählt die Wartezeit nur bis zu ihrem Beginn: pause)
+    const now = this.paused ? this.pausedAt : Date.now();
     const gone = [];
     this.queue = this.queue.filter((q) => {
       const fresh = (q.again && this.inEpisode) || now - q.at <= this.staleOf(q) * 1000;
@@ -368,11 +379,24 @@ export class Speech {
 
   /**
    * Pause (p true) oder weiter: Die Sprachausgabe hält mitten im Satz an, sein Sicherheitsnetz auch – sonst gälte er
-   * während einer langen Pause als fertig, und der nächste Satz liefe in die angehaltene Sprachausgabe.
+   * während einer langen Pause als fertig, und der nächste Satz liefe in die angehaltene Sprachausgabe. Die Wartezeit
+   * der Sätze in der Schlange steht ebenso still: Nach „Weiter“ kommt, was vor der Pause zeitnah gewesen wäre (Frist
+   * stale), und was in der Pause dazukam, wartet erst ab dann. (Audit 8, Befund UT-3, 16.12.2026: Die Pause zählte mit
+   * – danach verfielen die Ausfahrt-Ansage (Frist 4 s) und die Blitzer-Warnung (3 s) schon nach wenigen Sekunden
+   * Pause, OMIs Warnungen und das Studio nach jeder längeren, obwohl Meter und Ereignis noch stimmten.)
    */
   pause(p) {
     if (!!p === this.paused) return;
     this.paused = !!p;
+    const now = Date.now();
+    if (p) this.pausedAt = now;
+    else {
+      const from = this.pausedAt ?? now;
+      this.pausedAt = null;
+      for (const q of this.queue) q.at += now - Math.max(q.at, from);
+      // (auch der Beginn des laufenden Satzes: Wie viel von ihm noch bleibt, rechnet episode aus start)
+      if (this.current && this.current.start !== undefined) this.current.start += now - from;
+    }
     const c = this.current;
     if (c?.timer) {
       clearTimeout(c.timer);

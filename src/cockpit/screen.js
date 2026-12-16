@@ -81,7 +81,16 @@ export class CenterScreen {
     if (!this.live && !this.hudOut) return;
     this.step = this.acc;
     this.acc = 0;
-    this.draw(st);
+    try {
+      this.draw(st);
+    } catch (e) {
+      // (Audit 8, Befund C1, 16.12.2026: Warf etwas mitten im Zeichnen – die Verdrängung der Flüsse für die Reserve des
+      // Navis tat es bei kleinem Maßstab –, blieben die save() von draw und NaviScreen.draw offen, mit Verschiebung und
+      // Clip der Navi-Karte: Jedes weitere Bild landete um die linke Hälfte verschoben im Rahmen der Karte, bis zum
+      // Neuladen. Die Breite neu setzen setzt den ganzen Zustand der Leinwand zurück; den Fehler meldet main.js.)
+      this.canvas.width = CW;
+      throw e;
+    }
     if (this.live) this.upload.needsUpdate = true;
     if (this.hudOut && this.onDraw) this.onDraw(this.canvas, this.navi);
   }

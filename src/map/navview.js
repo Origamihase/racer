@@ -289,6 +289,7 @@ export class NaviScreen {
     this.top = LINE.y + LINE.h + 4; // bis hierher (Bildzeile) reicht die Ansage (mit dem Hinweis auf eine neue Route)
     this.progress = { target: -1, km: 0 }; // Kilometer zum Ziel, als es kam (Streifen unten)
     this.arrival = { target: -1, min: 0 }; // die angezeigte Minute der Ankunft (arrivalMinute)
+    this.fahrt = null; // das NavModel, dem progress und arrival gehören (drawBottom)
     this.t = 0;
     this.stats = { ms: 0, n: 0, total: 0, max: 0 };
   }
@@ -1223,6 +1224,15 @@ export class NaviScreen {
     const trip = m.trip;
     const mid = cy + bh / 2;
     ctx.textBaseline = 'middle';
+    // Streifen und Minute der Ankunft gehören der Fahrt: Der NaviScreen lebt so lange wie das Cockpit, jede Fahrt bringt
+    // ein neues NavModel (main/fahrt.js xxlStart). (Audit 8, Befund K4, 16.12.2026: beide hingen nur an der Nummer des
+    // Ziels – eine neue Fahrt zum Ort des letzten Ziels begann mit dem Streifen der vorigen, teilgefüllt, und mit ihrer
+    // Minute der Ankunft.)
+    if (this.fahrt !== m) {
+      this.fahrt = m;
+      this.progress = { target: -1, km: 0 };
+      this.arrival = { target: -1, min: 0 };
+    }
     if (trip.target < 0 || !m.route) {
       // derselbe Kilometerzähler wie HUD und Pause-Karte
       const odo = 'Gefahren: ' + fmtOdo(trip.km);

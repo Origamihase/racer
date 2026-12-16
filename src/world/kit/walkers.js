@@ -163,6 +163,9 @@ export function buildWalkers(core, list) {
   fg.setAttribute('normal', new THREE.BufferAttribute(fleckNormalen(spots.length * 4), 3));
   fg.setAttribute('uv', new THREE.BufferAttribute(fuv, 2));
   fg.setIndex(fi);
+  // gehört diesem Ort allein: release() (citycore.js) gibt es mit ihm frei (Audit 8, Befund BK-3, 16.12.2026: ohne das
+  // Kennzeichen blieb das Netz jedes Orts mit Gehenden bis zum Ende der Fahrt im Speicher und auf der Grafikkarte)
+  fg.userData.merged = true;
   fg.boundingBox = matte.geometry.boundingBox.clone();
   fg.boundingSphere = matte.geometry.boundingSphere.clone();
   const flecken = ohneWurf(() => new THREE.Mesh(fg, core.fleck));

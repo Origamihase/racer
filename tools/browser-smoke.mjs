@@ -174,6 +174,10 @@ try {
   await page.evaluate(() => (__MA.frozen = true));
   const page2 = await page.context().newPage();
   page2.on('pageerror', (e) => fehler.push(`Seitenfehler (2. Tab): ${e.message}`));
+  // (Code-Audit 8, Befund T1: der zweite Tab sammelte keine Konsolenfehler)
+  page2.on('console', (m) => {
+    if (m.type() === 'error') fehler.push(`Konsole (2. Tab): ${m.text()}`);
+  });
   // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
   await page2.bringToFront();
   await page2.goto(seite);
@@ -202,6 +206,14 @@ try {
   pruefe(nachher.pending && nachher.pending.tab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt');
   await page2.close();
   console.log('✓ zwei Tabs: der zweite bucht nichts doppelt, der erste endet gebucht');
+
+  // (Code-Audit 8, Befund T1) was beide Tabs seit dem Fehlerkasten geworfen haben – der zweite beim Laden und Losfahren,
+  // der erste beim storage-Ereignis und danach. Bis dahin wurde die Liste nach dem Fehlerkasten geleert und nie mehr
+  // geprüft. Der erste Tab liegt hinten, dort laufen Zeitgeber höchstens einmal je Sekunde: kurz warten.
+  schritt = 'Zwei Tabs ohne Fehler';
+  await page.waitForTimeout(2500);
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ zwei Tabs ohne Fehler der Seite');
   console.log('\nBrowser-Probe grün');
 } catch (e) {
   console.error(`✗ ${schritt}: ${e.message}`);
