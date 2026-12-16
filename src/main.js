@@ -957,14 +957,19 @@ function pollMenuPad(active) {
   for (const pd of pads) {
     if (!pd) continue;
     const b = (i) => !!pd.buttons[i]?.pressed;
+    const ax = pd.axes[0] || 0;
     const ay = pd.axes[1] || 0;
-    const now = { up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, a: b(0), b: b(1), start: b(9) };
+    // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
+    const now = { up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, left: b(14) || ax < -0.6, right: b(15) || ax > 0.6, a: b(0), b: b(1), start: b(9) };
     const edge = (k) => now[k] && !menuPad.prev[k];
     let dir = 0;
     if (edge('up')) dir = -1;
     if (edge('down')) dir = 1;
-    if (active && (dir || edge('a') || edge('b') || edge('start'))) {
-      menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'));
+    let side = 0;
+    if (edge('left')) side = -1;
+    if (edge('right')) side = 1;
+    if (active && (dir || side || edge('a') || edge('b') || edge('start'))) {
+      menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'), side);
     }
     // der rechte Stick scrollt lange Karten (der Abspann dankt jedem mit Namen)
     const ry = pd.axes[3] || 0;
