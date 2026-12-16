@@ -7,6 +7,9 @@ import { Trip, J } from '../src/game/trip.js';
 import { PARKS, parkAt } from '../src/map/parks.js';
 import { ladenetz, ladeluecken, onRoad, LADENETZ } from '../src/map/ladenetz.js';
 import { REISE_AKKU } from '../src/data.js';
+import { LADEPARKS } from '../src/map/data.js';
+import { planeLadeparks } from './map/ladeparks.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 let fails = 0;
 const ok = (cond, msg) => {
@@ -44,6 +47,24 @@ const net = ladenetz();
   ok(over.length <= 16, `${over.length} Stellen über ${LADENETZ.aim} %`);
   console.log(`Ladenetz: ${count} Zustände auf Straßen, schlimmste Stelle ${worst.toFixed(0)} %, über ${LADENETZ.aim} %: ${over.length}`);
   for (const l of over.slice(0, 6)) console.log(`  ${l.gap.toFixed(0)} % ${l.name} (zurück ${l.back.toFixed(0)}, voraus ${l.ahead.toFixed(0)})`);
+}
+
+// --- 1b. Die zusätzlichen Ladeparks: Ein neuer Lauf von tools/map/ladeparks.mjs findet genau die Liste der Karte ------
+// (Audit 8, Befund K3, 16.12.2026: Das Werkzeug rechnete mit dem heutigen, halben Verbrauch. Damit verlangt das Netz
+// auch ohne die zusätzlichen Parks nirgends mehr als LADENETZ.aim – ein neuer Lauf hätte die elf aus netz.json gelöscht,
+// und rasthoefe.mjs --luecken fand keine Lücken mehr. Beide rechnen jetzt mit BAU_PER_M, dem Verbrauch, mit dem das Netz
+// gebaut wurde.) Geplant wird hier genau wie im Werkzeug, nur ohne zu schreiben; und kein Werkzeug der Karte ruft das
+// Ladenetz mit dem heutigen Verbrauch (ladenetz() und ladeluecken() ohne Angabe nehmen REISE_AKKU.perM).
+{
+  const geplant = planeLadeparks();
+  const liste = LADEPARKS.map((i) => G.nodes[i].id);
+  ok(liste.length > 0 && JSON.stringify(geplant) === JSON.stringify(liste), `ein neuer Lauf von tools/map/ladeparks.mjs plant ${JSON.stringify(geplant)} statt der Liste der Karte ${JSON.stringify(liste)}`);
+  const dir = new URL('./map/', import.meta.url);
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.mjs'))) {
+    const text = readFileSync(new URL(f, dir), 'utf8');
+    ok(!/\bladenetz\(\s*(\)|undefined\b)|\bladeluecken\(\s*\)/.test(text), `tools/map/${f} rechnet das Ladenetz mit dem heutigen Verbrauch (ladenetz() oder ladeluecken() ohne BAU_PER_M)`);
+  }
+  console.log(`Zusätzliche Ladeparks: ein neuer Lauf des Werkzeugs findet dieselben ${geplant.length} wie die Karte`);
 }
 
 // --- 2. Rasthöfe: geteilte Etappe einer Straße, jeder mit Ladepark -------------------------------------------------

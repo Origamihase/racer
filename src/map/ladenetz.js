@@ -28,6 +28,15 @@ export const NETZ_M = { ramp: 250, conn: 1650, auf: 250, back: 1850, feed: 350, 
  * so schnell sinkt (data.js AKKU_TEMPO), verlangt es höchstens 43 %.
  */
 export const LADENETZ = { aim: 75, max: 90 };
+/**
+ * Der Verbrauch, mit dem das Netz gebaut wurde (Prozent je Meter Straße wie REISE_AKKU.perM, aber vor AKKU_TEMPO):
+ * Mit ihm rechnen die Werkzeuge, die Rasthöfe und Ladeparks setzen (tools/map/ladeparks.mjs, rasthoefe.mjs --luecken),
+ * damit ein neuer Lauf dieselben findet. Fest eingetragen, nicht aus REISE_AKKU gerechnet: Misst OMI künftig anders,
+ * bleibt das Netz, wie es gebaut ist. (Audit 8, Befund K3, 16.12.2026: Mit dem heutigen, halben Verbrauch verlangt das
+ * Netz nirgends mehr als aim – ein neuer Lauf von ladeparks.mjs hätte die elf zusätzlichen Parks gelöscht, und
+ * rasthoefe.mjs --luecken fand keine Lücken mehr.)
+ */
+export const BAU_PER_M = { open: 0.0052, real: 0.0065 };
 
 const NE = edges.length * 2;
 const N = NE + nodes.length;
