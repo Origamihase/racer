@@ -1325,7 +1325,7 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Schöner Brunnen! Den nehme ich in meine Sammlung auf!', when: 'folge' },
   { voice: 'weronika', text: 'Mini Adam, dein Akku ist müde. An der Ladesäule wartet schon das Popcorn.', when: 'akku' },
   { voice: 'kevin', text: 'Akku leer, Laune voll! Und an der Säule bitte gleich Wischwasser nachfüllen!', when: 'akku' },
-  { voice: 'kassandra', text: 'Achtung, Achtung. Popcorn an der Ladesäule ist ab sofort Pflicht.', when: 'geladen' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Popcorn mit Strom an der Ladesäule. Ein echter SkylineTV-Klassiker.', when: 'geladen' },
   { voice: 'weronika', text: 'Psst, Mini Adam. Hast du noch Popcorn übrig? Ich frage für einen Freund.', when: 'geladen' },
   { voice: 'william', text: 'Akku voll, Popcorn alle! So muss ein Ladestopp aussehen!', when: 'geladen' },
   { voice: 'kevin', text: 'Der Chat feiert! Das ist mindestens ein Mittelalter an guter Laune!', when: 'party' },
