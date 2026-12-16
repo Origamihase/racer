@@ -189,20 +189,40 @@ const kinds = (o) => [...o.over].map(([k, v]) => `${k} ${v.limit}: +${f0(v.max)}
 
 // --- 2. Nummern der Ausfahrten: Tafel, Navi und OMI sagen dasselbe -------------------------------------------------
 {
-  // je Autobahn jede Nummer genau einmal, jede Anschlussstelle einer Autobahn hat eine
+  // je Autobahn eines Landes jede Nummer genau einmal, jede Anschlussstelle einer Autobahn hat eine
   const used = new Map();
   let numbered = 0;
+  // Längs jedes Stücks steigen die Nummern um 1 (oder fallen um 1: ein Stück, das am schon gezählten Knoten eines
+  // anderen endet, zählt von dort rückwärts, I-80 Ost), ohne Sprung; nur der Ring (A10) schließt bei seiner ersten
+  // Nummer. Das erste Stück einer Autobahn in einem Land beginnt bei 1 – gleich benannte Autobahnen anderer Länder
+  // zählen nicht mit (Audit 8, Befund K2, 16.12.2026: Der Zähler hing nur am Namen, die deutsche A8 sprang hinter München
+  // von 8 auf 17, die österreichische A1 begann bei 50, die I-80 Ost lief 9, 10, 11, 12 und dann 8).
+  const erstes = new Set();
+  const laeufe = { auf: 0, ab: 0, ring: 0 };
   for (const r of G.roads) {
     if (r.kind !== 'ab') continue;
-    for (const n of r.nodes) {
-      const no = G.exitNumber(r.label, n);
-      ok(no >= 1, `${r.label}: ${G.nodes[n].name} ohne Nummer`);
-      const k = r.label + '|' + no;
-      ok(!used.has(k) || used.get(k) === n, `${r.label}: Nummer ${no} doppelt (${G.nodes[n].name}, ${G.nodes[used.get(k)]?.name})`);
+    const land = r.label + ' (' + r.cc + ')';
+    const nos = r.nodes.map((n) => G.exitNumber(r, n));
+    for (const [j, n] of r.nodes.entries()) {
+      const no = nos[j];
+      ok(no >= 1, `${land}: ${G.nodes[n].name} ohne Nummer`);
+      const k = r.label + '|' + r.cc + '|' + no;
+      ok(!used.has(k) || used.get(k) === n, `${land}: Nummer ${no} doppelt (${G.nodes[n].name}, ${G.nodes[used.get(k)]?.name})`);
       used.set(k, n);
       numbered++;
     }
+    const ring = r.nodes.length > 2 && r.nodes[0] === r.nodes[r.nodes.length - 1];
+    const lauf = ring ? nos.slice(0, -1) : nos;
+    const schritt = lauf.length > 1 ? lauf[1] - lauf[0] : 1;
+    ok((schritt === 1 || schritt === -1) && lauf.every((no, j) => !j || no - lauf[j - 1] === schritt), `${land}, Stück ${r.id}: Nummern ${nos.join(', ')} – nicht um 1 nach der Reihe`);
+    if (ring) laeufe.ring++;
+    else laeufe[schritt > 0 ? 'auf' : 'ab']++;
+    if (!erstes.has(land)) {
+      erstes.add(land);
+      ok(nos[0] === 1, `${land}: das erste Stück (${r.id}) beginnt bei ${nos[0]} statt bei 1`);
+    }
   }
+  ok(erstes.size > 150 && laeufe.auf > 150 && laeufe.ab >= 1 && laeufe.ring >= 1, `Nummern der Ausfahrten: zu wenig geprüft ${JSON.stringify({ autobahnen: erstes.size, ...laeufe })}`);
   // Fahrten: an jeder Gabelung voraus (bis zur Gabelung) Tafel = nextExit = Ansage = OMI
   let boards = 0;
   let calls = 0;
@@ -249,7 +269,7 @@ const kinds = (o) => [...o.over].map(([k, v]) => `${k} ${v.limit}: +${f0(v.max)}
     }
   }
   ok(boards >= 20 && calls >= 20, `zu wenig geprüft: ${boards} Tafeln, ${calls} Sätze`);
-  console.log(`2. Nummern der Ausfahrten: ${numbered} Anschlussstellen nummeriert, ${boards} Tafeln und ${calls} OMI-Sätze mit derselben Nummer wie das Navi`);
+  console.log(`2. Nummern der Ausfahrten: ${numbered} Anschlussstellen nummeriert (${erstes.size} Autobahnen je Land ab 1, ${laeufe.auf} Stücke aufwärts, ${laeufe.ab} rückwärts, ${laeufe.ring} Ring), ${boards} Tafeln und ${calls} OMI-Sätze mit derselben Nummer wie das Navi`);
 }
 
 /** Ein Spiel ohne Grafik wie in tools/geld-test.mjs (Reise, Stream ohne Ende); chat sammelt den Chat, ui erweitert die UI. */

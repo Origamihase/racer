@@ -443,25 +443,36 @@ export function nodeTitle(n) {
 }
 
 /**
- * Nummer der Anschlussstelle, wie sie auf den blauen Tafeln steht: je Autobahn (Straßennummer label) werden ihre
- * Knoten in der Reihenfolge der Straße ab 1 durchgezählt, über alle Stücke derselben Nummer hinweg; Kreuze und
- * Dreiecke zählen mit (wie in Deutschland). In beiden Richtungen dieselbe Nummer; 0: kein Knoten dieser Autobahn.
+ * Nummer der Anschlussstelle, wie sie auf den blauen Tafeln steht: je Autobahn eines Landes (Straßennummer label und
+ * Land cc) werden ihre Knoten in der Reihenfolge der Straße ab 1 durchgezählt, über alle Stücke derselben Nummer im
+ * Land hinweg (A4W und A4, A44W, A44 und A44O, A8 und A8S …); Kreuze und Dreiecke zählen mit (wie in Deutschland).
+ * Ein Knoten, den schon ein Stück derselben Autobahn gezählt hat, behält seine Nummer (München zwischen A8 und A8S;
+ * der Ring A10 schließt bei seiner 1), und ein Stück, das an einem solchen Knoten endet statt beginnt, zählt von dort
+ * rückwärts weiter (I-80 Ost: New York → Chicago). In beiden Richtungen dieselbe Nummer; 0: kein Knoten dieser
+ * Autobahn. Ein Grenzknoten zweier Länder mit derselben Nummer (Krakau an A4 und A4PL, Villach an A2AT und A2SI) hat
+ * auf jeder der beiden ihre eigene. exitNumber(road, node) mit der Straße (roads[i], deRoad(de)), nicht nur ihrem Namen.
+ * (Audit 8, Befund K2, 16.12.2026: Der Zähler hing nur an label. Viele Länder haben gleich benannte Autobahnen (A1 in
+ * sieben Ländern …), und die zählten mit: Die deutsche A8 sprang hinter München von 8 auf 17, die österreichische A1
+ * begann bei 50, die polnische bei 66, die I-80 Ost lief 9, 10, 11, 12 und dann 8 in Chicago.)
  */
+const exitKey = (r) => r.label + '|' + r.cc;
 const exitNos = new Map();
 {
   const last = new Map();
   for (const r of roads) {
     if (r.kind !== 'ab') continue;
-    for (const n of r.nodes) {
-      const k = r.label + '|' + n;
+    const g = exitKey(r);
+    const rueck = !exitNos.has(g + '|' + r.nodes[0]) && exitNos.has(g + '|' + r.nodes[r.nodes.length - 1]);
+    for (const n of rueck ? [...r.nodes].reverse() : r.nodes) {
+      const k = g + '|' + n;
       if (exitNos.has(k)) continue;
-      const no = (last.get(r.label) || 0) + 1;
-      last.set(r.label, no);
+      const no = (last.get(g) || 0) + 1;
+      last.set(g, no);
       exitNos.set(k, no);
     }
   }
 }
-export const exitNumber = (label, node) => exitNos.get(label + '|' + node) || 0;
+export const exitNumber = (road, node) => exitNos.get(exitKey(road) + '|' + node) || 0;
 
 // --- Kartenprojektion (für Kartenansicht und Navi-Bildschirm) ------------------------------
 /** Mercator: Breite/Länge → ebene Koordinaten (x nach Osten, y nach Süden), Einheit: Grad Länge am Äquator. */
