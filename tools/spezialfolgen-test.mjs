@@ -14,6 +14,7 @@ import {
   SPEZIALE, SPRACHEN, FANCLUB, WASSERSPIEL, FLUSS, STICKSTOFF, VALLETTA, OMI_MAX, besonderesFor, spracheFor, flussAm, mitArtikel, fuelleSpezial, isJubilaeum, cleanFanclub, beitreten, flagge,
 } from '../src/game/spezialfolgen.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { storeSave, loadSave } from '../src/save.js';
 
 let fails = 0;
 let checks = 0;
@@ -180,6 +181,33 @@ for (const [seed, force, album] of [[3, { spezial: 'wasserspiel' }, 0], [5, { sp
     ok(log.chat.filter((x) => x.badge === FANCLUB.badge).every((x) => fc.namen.includes(x.name)), 'Abzeichen bei einem, der nicht im Fanclub ist');
     console.log(`  Fanclub: ${fc.m} Mitglieder nach zwei Fanclub-Folgen, ${chor.length} Chor-Zeilen mit Abzeichen`);
   }
+}
+
+// --- Ein ausgefallenes Jubiläum kommt in der nächsten Folge – auch nach dem Neuladen der Seite ----------------------
+// (Audit 8, Befund S5, 16.12.2026: Es stand nur am Spiel; nach dem Neuladen gab es dieses Jubiläum nie. Jetzt steht
+// es im Spielstand, save.jubelOffen, und Game.start setzt das übrige Gedächtnis der Folgen zurück)
+{
+  const folgen = (n) => Array.from({ length: n }, (_, i) => ({ n: i + 1, p: 'Fulda', k: 'x', t: 0, u: 0 }));
+  // Folge 10 an einem Brunnen, der heute aus ist: kein Wasserspiel
+  const a = makeStream({ driver: DRIVERS.zuegig, seed: 9, endless: true, album: folgen(9) });
+  a.game.world.zustand = () => 'aus';
+  const [zehn] = episodes(a, 1);
+  ok(zehn && zehn.n === 10 && zehn.spezial !== WASSERSPIEL, `Jubiläum an einem Brunnen ohne Wasser: Folge ${zehn && zehn.n} mit ${zehn && zehn.spezial && zehn.spezial.key}`);
+  ok(a.game.save.jubelOffen === true, `Das ausgefallene Jubiläum steht nicht im Spielstand (jubelOffen ${a.game.save.jubelOffen})`);
+  // die Seite wird neu geladen: Der Spielstand geht durch den Speicher (save.js), das Spiel ist ein neues
+  const box = new Map();
+  const vorher = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, String(v)), removeItem: (k) => box.delete(k) };
+  storeSave(a.game.save);
+  const geladen = loadSave();
+  globalThis.localStorage = vorher;
+  ok(geladen.jubelOffen === true, `Nach dem Neuladen ist das Jubiläum nicht mehr offen (jubelOffen ${geladen.jubelOffen})`);
+  const b = makeStream({ driver: DRIVERS.zuegig, seed: 9, endless: true, album: folgen(10) });
+  b.game.save.jubelOffen = geladen.jubelOffen;
+  const [elf] = episodes(b, 1);
+  ok(elf && elf.n === 11 && elf.spezial === WASSERSPIEL, `Nach dem Neuladen: Folge ${elf && elf.n} feiert das Jubiläum nicht nach (${elf && elf.spezial && elf.spezial.key})`);
+  ok(b.game.save.jubelOffen === false, 'Das nachgefeierte Jubiläum bleibt offen');
+  console.log(`  Jubiläum: Folge 10 am Brunnen ohne Wasser fällt aus, Folge 11 nach dem Neuladen ist ${elf && elf.spezial ? elf.spezial.key : '–'}`);
 }
 
 console.log(`spezialfolgen-test: ${checks - fails}/${checks} ok`);

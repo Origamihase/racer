@@ -140,6 +140,19 @@ for (const [what, raw] of [
     ok(loadSave().settings.quality === quality, `Qualität ${quality} geht verloren`);
   }
 }
+// ein ausgefallenes Jubiläum von BrunnenTV (save.jubelOffen, game/parts/spezial.js; Audit 8, Befund S5, 16.12.2026):
+// Ältere Stände kennen es nicht – keins offen; true übersteht Laden und Speichern, alles andere heißt: keins
+{
+  put(MAIN);
+  ok(loadSave().jubelOffen === false, `Stand ohne jubelOffen: geladen ${loadSave().jubelOffen}`);
+  put({ ...MAIN, jubelOffen: true });
+  const s = loadSave();
+  ok(s.jubelOffen === true && storeSave(s) && loadSave().jubelOffen === true, 'Ein offenes Jubiläum übersteht Laden und Speichern nicht');
+  for (const v of ['ja', 'true', 1, null, {}, [true]]) {
+    put({ ...MAIN, jubelOffen: v });
+    ok(loadSave().jubelOffen === false, `jubelOffen ${JSON.stringify(v)}: geladen ${JSON.stringify(loadSave().jubelOffen)}`);
+  }
+}
 // gesperrter Speicher: Standard laden, Speichern meldet false, nichts wirft
 {
   locked = true;

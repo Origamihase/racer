@@ -187,6 +187,19 @@ export class Game {
     this.raidT = -1e9; // wann König Knolli zuletzt raidete (FACTS.raid)
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
+    // das Gedächtnis der Folgen gehört zum Stream wie tvLastRubrik: das Besondere der Folge davor (spezial.js) und die
+    // zuletzt gesagten Sätze der Folgen und ihres Chats (ziel.js tvFresh). (Audit 8, Befund S5, 16.12.2026: Sie
+    // überlebten Game.start, ein zweiter Stream in derselben Seite wählte darum anders als derselbe nach dem Neuladen.
+    // Ein ausgefallenes Jubiläum steht dagegen im Spielstand, save.jubelOffen: Es kommt in der nächsten Folge, auch
+    // nach dem Neuladen)
+    this.tvLastBesonderes = null;
+    this.tvSeen = [];
+    this.tvChatSeen = [];
+    // das Autoradio: Jede Fahrt beginnt mit ihm aus (main.js startRun), und wann der Chat zuletzt darauf reagiert hat
+    // (onRadio, Spielzeit). (Audit 8, Befund S2, 16.12.2026: radioT überlebte Game.start, der Chat schwieg im nächsten
+    // Stream so lange zu jedem Senderwechsel, wie der vorige gedauert hatte)
+    this.radioId = null;
+    this.radioT = -99;
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
     this.frogSeen = false; // der Rand hat das Frosch-Flackern in diesem Stream schon erklärt (ereignisse.js)
     // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)

@@ -33,10 +33,13 @@ export class SpezialPart {
       finale: !!tv.finale,
       gegruendet: fc.m > 0,
       force: this.forceSpezial,
-      jubel: isJubilaeum(tv.n) || !!this.jubelOffen,
+      jubel: isJubilaeum(tv.n) || this.save.jubelOffen === true,
       erste,
     });
-    this.jubelOffen = b.jubelOffen;
+    // ein ausgefallenes Jubiläum kommt in der nächsten Folge – auch im nächsten Stream und nach dem Neuladen: Es steht
+    // im Spielstand (Audit 8, Befund S5, 16.12.2026: Es stand nur am Spiel, und nach dem Neuladen gab es dieses
+    // Jubiläum nie)
+    this.save.jubelOffen = b.jubelOffen;
     this.tvLastBesonderes = { spezial: b.spezial, fanclub: b.fanclub };
     if (b.rubrik !== tv.rubrik) {
       tv.rubrik = b.rubrik;
