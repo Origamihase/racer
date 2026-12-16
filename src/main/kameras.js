@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { curveAt, curveOffset } from '../curve.js';
 import { Chassis, CHASSIS } from '../game/chassis.js';
 import { ORBIT, createOrbitCam } from '../camera/orbit.js';
+import { crossSection } from '../world/xxl/roadkit.js';
+import { squareOf } from '../world/xxl/plan.js';
 import { clamp, easeInOut } from '../util.js';
 import { m } from '../scenes/context.js';
 
@@ -90,8 +92,55 @@ export function localToWorld(v) {
 let orbitCam = null;
 let orbit = null;
 export function createOrbit(traffic) {
-  orbitCam = createOrbitCam(traffic);
+  orbitCam = createOrbitCam(traffic, (p, out) => (m.xxl && m.xxl.trip && m.xxl.trip.cur ? orbitBounds(m.xxl.trip, p.s, out) : out));
   orbit = orbitCam.state;
+}
+
+const sectionX = {};
+const ISLANDS = [{ x: 0, z: 0, r: 0 }, { x: 0, z: 0, r: 0 }];
+/**
+ * Grenzen der Orbit-Kamera quer zur Fahrbahn beim Wagen an der Stelle s der Reise trip, in out (xMin, xMax, holes: siehe
+ * camera/orbit.js): auf der Autobahn ihre Fahrbahn wie bisher (ORBIT.xMin … xMax), abseits davon der Asphalt des
+ * Abschnitts, im Ort zwischen den Bordsteinen, je ORBIT.edge innen – überall, wohin die Kamera vor und hinter dem Wagen
+ * reicht, der schmalste Querschnitt (Übergänge, Brunnenplatz) –, und eine Brunneninsel in ihrer Reichweite samt
+ * ORBIT.island Rand als Loch (Code-Audit 8, Befund CM-3, 16.12.2026).
+ */
+export function orbitBounds(trip, s, out) {
+  const L = trip.cur.sections;
+  const reach = ORBIT.r + 1;
+  out.xMin = -Infinity;
+  out.xMax = Infinity;
+  for (let k = -2; k <= 2; k++) {
+    const u = s + (k * reach) / 2;
+    let i = L.length - 1;
+    while (i > 0 && u < L[i].s0) i--;
+    const sec = L[i];
+    if (u < sec.s0 || u > sec.s1) continue;
+    if (sec.kind === 'ab') {
+      out.xMin = Math.max(out.xMin, ORBIT.xMin);
+      out.xMax = Math.min(out.xMax, ORBIT.xMax);
+    } else {
+      crossSection(sec, L[i - 1], L[i + 1], u, sectionX);
+      out.xMin = Math.max(out.xMin, sectionX.aL + ORBIT.edge);
+      out.xMax = Math.min(out.xMax, sectionX.aR - ORBIT.edge);
+    }
+  }
+  // (kein Querschnitt bekannt oder keiner, in dem sie Platz hätte: wie auf der Autobahn)
+  if (!(out.xMax - out.xMin >= 2)) {
+    out.xMin = ORBIT.xMin;
+    out.xMax = ORBIT.xMax;
+  }
+  out.holes.length = 0;
+  for (const sec of L) {
+    const sq = squareOf(sec);
+    if (!sq || Math.abs(sq.s - s) > reach + sq.r + ORBIT.island || out.holes.length >= ISLANDS.length) continue;
+    const h = ISLANDS[out.holes.length];
+    h.x = sq.x;
+    h.z = s - sq.s;
+    h.r = sq.r + ORBIT.island;
+    out.holes.push(h);
+  }
+  return out;
 }
 
 export function placeDrone(dt, mode) {
@@ -133,8 +182,10 @@ export function placeDrone(dt, mode) {
     orbit.dist += (dist - orbit.dist) * k;
     let x = p.x + Math.sin(orbit.phi) * orbit.dist;
     let z = Math.cos(orbit.phi) * orbit.dist;
-    if (x < ORBIT.xMin || x > ORBIT.xMax) {
-      const xl = clamp(x, ORBIT.xMin, ORBIT.xMax);
+    // (in den Grenzen des Abschnitts, wie orbitCam.target sie eben gesetzt hat: Code-Audit 8, Befund CM-3)
+    const { xMin, xMax } = orbitCam.lim;
+    if (x < xMin || x > xMax) {
+      const xl = clamp(x, xMin, xMax);
       z *= (xl - p.x) / (x - p.x);
       x = xl;
     }

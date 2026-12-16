@@ -4,18 +4,32 @@
 // - er steht nie in einem Fahrzeug (nach der Notbremse lift, wie placeDrone sie anwendet),
 // - die Kamera dreht nie schneller als beim Ausweichen erlaubt (wEsc) und bleibt nicht ewig stehen,
 // - ein Lkw verdeckt den Tesla (Blick von der Kamera auf die Wagenmitte) nur selten: Sie weicht ihnen aus.
+// Abseits der Autobahn (Code-Audit 8, Befund CM-3: sie kreiste dort mit den festen Grenzen der Autobahn über
+// Parkstreifen und Gehweg, unter Markisen und Marktständen und durch den Brunnen) steht der Wagen auf einer echten Reise
+// (Erlensee → Hanau) je 2 Minuten im Ort (rechts und links), am Brunnenplatz neben der Insel, auf dem Zubringer
+// (Landstraße, rechts und links), auf der Ausfahrt, im Startort und auf der Autobahn; die Grenzen kommen wie im Spiel aus
+// main/kameras.js orbitBounds. Geprüft je Bild: Die Kamera bleibt über dem Asphalt bzw. zwischen den Bordsteinen des
+// Abschnitts an ihrer eigenen Stelle der Straße (roadkit.js crossSection; Autobahn wie bisher), nie über einer
+// Brunneninsel, nie dichter als 4 m neben dem Wagen (gequetscht), und wo Platz für einen Bogen ist, bleibt sie nicht
+// stehen.
 // node tools/orbit-test.mjs
 import { ROAD } from '../src/textures.js';
 import { mulberry32 } from '../src/util.js';
 import { ORBIT, createOrbitCam } from '../src/camera/orbit.js';
+import { orbitBounds } from '../src/main/kameras.js';
+import { findPlace } from '../src/map/graph.js';
+import { Trip } from '../src/game/trip.js';
+import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
+import { crossSection } from '../src/world/xxl/roadkit.js';
 
 let fails = 0;
 let checks = 0;
 function ok(cond, msg) {
   checks++;
-  if (cond) return;
+  if (cond) return true;
   fails++;
   if (fails <= 20) console.error('FEHLER: ' + msg);
+  return false;
 }
 
 /** Geht die Strecke a→b durch den Quader [x0,x1]×[0,y1]×[z0,z1]? */
@@ -114,6 +128,82 @@ for (let seed = 1; seed <= 6; seed++) {
 const hiddenMean = hiddenAll.reduce((a, b) => a + b, 0) / hiddenAll.length;
 ok(hiddenMean < HIDDEN_MAX, `Lkw verdecken den Tesla im Mittel ${(hiddenMean * 100).toFixed(1)} % der Zeit (erlaubt ${HIDDEN_MAX * 100} %)`);
 console.log(`Orbit-Kamera: ${checks} Prüfungen, verdeckt ${hiddenAll.map((h) => (h * 100).toFixed(1)).join(' / ')} %`);
+
+// --- abseits der Autobahn (Code-Audit 8, Befund CM-3) --------------------------------------------------------------
+/** Asphalt (bzw. Bordsteine) an der Stelle u des Wegs, auf der Autobahn wie bisher; null, wo der Weg nicht hinreicht. */
+function asphalt(L, u) {
+  let i = L.length - 1;
+  while (i > 0 && u < L[i].s0) i--;
+  const sec = L[i];
+  if (u < sec.s0 || u > sec.s1) return null;
+  if (sec.kind === 'ab') return { lo: ROAD.left + 0.25, hi: ROAD.right + 0.4, kind: 'ab' };
+  const X = crossSection(sec, L[i - 1], L[i + 1], u, {});
+  return { lo: X.aL, hi: X.aR, kind: sec.kind };
+}
+const NAH = 4;
+const ABSEITS = [
+  // [Name, Stelle der Reise (m), Wagen x, Art des Abschnitts, Platz für einen Bogen?]
+  ['Ort, rechte Spur', 3050, 9, 'stadt', true],
+  ['Ort, linke Spur', 3050, 5.75, 'stadt', true],
+  ['Brunnenplatz Hanau, am Haltepunkt', null, 9, 'stadt', true],
+  ['Zubringer (Landstraße), rechte Spur', 2650, 9, 'zub', true],
+  ['Zubringer (Landstraße), linke Spur', 2650, 5.5, 'zub', true],
+  ['Ausfahrt', 2330, 9, 'ramp', false],
+  ['Startort Erlensee', 0, 9, 'stadt', true],
+  ['Autobahn', 1500, ROAD.laneCenter(3), 'ab', true],
+];
+const abseits = [];
+for (const [name, at, x, kind, bogen] of ABSEITS) {
+  const trip = new Trip({ rng: mulberry32(1) });
+  trip.setTarget(findPlace('Hanau'));
+  // bis an die Stelle, in der Spur des Autopiloten (Ausfahrt nach Hanau); am Brunnenplatz bis an den Haltepunkt
+  let s = 0;
+  const halt = () => trip.cur.sections.map(squareOf).find((q) => q && q.stop > trip.s - 1);
+  for (; at === null ? !(halt() && s >= halt().stop) : s < at; s += 1) trip.update(s, autoTarget(trip, null));
+  s = at === null ? halt().stop : at;
+  trip.update(s, x);
+  const L = trip.cur.sections;
+  const what = `${name} (x ${x})`;
+  if (!ok(trip.section.kind === kind, `${what}: Der Wagen steht auf ${trip.section.kind}, nicht auf ${kind}`)) continue;
+  const p = { x, s, speed: 0, len: 4.7, w: 1.9 };
+  const cam = createOrbitCam({ cars: [] }, (q, out) => orbitBounds(trip, q.s, out));
+  const inseln = L.map(squareOf).filter(Boolean);
+  if (at === null) ok(inseln.length === 1, `${what}: keine Brunneninsel auf dem Weg`);
+  let still = 0;
+  let longestStill = 0;
+  let prevA = null;
+  let xlo = Infinity;
+  let xhi = -Infinity;
+  let near = Infinity;
+  let fehler = 0;
+  for (let i = 0; i < 120 / DT && fehler < 3; i++) {
+    const t = i * DT;
+    const pos = cam.target(p, DT, t, i === 0);
+    const where = `${what}, ${t.toFixed(1)} s`;
+    const a = asphalt(L, s - pos.z);
+    const vorher = fails;
+    if (a) ok(pos.x >= a.lo - 1e-6 && pos.x <= a.hi + 1e-6, `${where}: neben dem Asphalt (${a.kind}: x ${pos.x.toFixed(2)}, erlaubt ${a.lo.toFixed(2)} … ${a.hi.toFixed(2)})`);
+    for (const q of inseln) {
+      const d = Math.hypot(pos.x - q.x, pos.z - (s - q.s));
+      ok(d >= q.r, `${where}: über der Brunneninsel (${d.toFixed(2)} m von ihrer Mitte, Radius ${q.r})`);
+    }
+    const dist = Math.hypot(pos.x - p.x, pos.z);
+    ok(dist >= NAH, `${where}: ${dist.toFixed(2)} m neben dem Wagen (gequetscht)`);
+    if (fails > vorher) fehler++;
+    xlo = Math.min(xlo, pos.x);
+    xhi = Math.max(xhi, pos.x);
+    near = Math.min(near, dist);
+    if (prevA !== null) {
+      still = Math.abs(cam.state.a - prevA) < 1e-6 ? still + DT : 0;
+      longestStill = Math.max(longestStill, still);
+    }
+    prevA = cam.state.a;
+  }
+  if (bogen) ok(longestStill < 60, `${what}: Kamera stand ${longestStill.toFixed(0)} s am Stück still`);
+  if (kind === 'ab') ok(cam.lim && cam.lim.xMin === ORBIT.xMin && cam.lim.xMax === ORBIT.xMax, `${what}: Grenzen ${JSON.stringify(cam.lim)} statt wie bisher ${ORBIT.xMin} … ${ORBIT.xMax}`);
+  abseits.push(`${name}: x ${xlo.toFixed(1)} … ${xhi.toFixed(1)}, ≥ ${near.toFixed(1)} m`);
+}
+console.log(`  abseits der Autobahn (Wagen steht): ${abseits.join('; ')}`);
 if (fails) {
   console.error(`${fails} Fehler`);
   process.exit(1);
