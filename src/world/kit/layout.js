@@ -227,9 +227,14 @@ export function goalName(place, name = place.name) {
   return `${fountainName(place)}, ${name}`;
 }
 
-/** Kurzer Name für Ortsschilder des Stadtbaukastens: Zusätze in Klammern, nach Komma oder Strich fallen weg. */
+/** Name ohne Zusätze: was in Klammern, nach Komma oder Strich steht, fällt weg – sonst ganz (Ladeparks, parks.js). */
+export function plainName(name) {
+  return String(name ?? '').split(/[,(–:]/)[0].trim();
+}
+
+/** Kurzer Name für Ortsschilder des Stadtbaukastens: Zusätze fallen weg (plainName), über 24 Zeichen gekürzt. */
 export function signName(name) {
-  const n = String(name ?? '').split(/[,(–:]/)[0].trim();
+  const n = plainName(name);
   return n.length > 24 ? n.slice(0, 23) + '…' : n;
 }
 
