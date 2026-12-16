@@ -83,6 +83,7 @@ export class Radio {
     this.endedSong = null; // welches Lied (RADIO.stations-Eintrag) zuletzt zu Ende gespielt hat
     this.frei = false; // das Gerät ist in einer Nutzer-Geste freigegeben (unlock, iPhone)
     this.freiOffen = false;
+    this.stumm = false; // Ton aus oder Regler auf 0 (update): das Gerät ist stumm geschaltet (muted)
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -147,7 +148,7 @@ export class Radio {
   /** Die Ansage ist vorbei (oder entfällt): Das wartende Lied beginnt jetzt, von vorn. */
   release() {
     if (this.status !== 'ansage' || !this.el) return;
-    this.el.muted = false;
+    this.el.muted = this.stumm;
     this.status = 'sucht';
     this.since = 0;
     try {
@@ -232,7 +233,7 @@ export class Radio {
     if (!S) return;
     this.geraet();
     this.status = 'sucht';
-    this.el.muted = false;
+    this.el.muted = this.stumm;
     this.el.volume = this.level = 0;
     this.el.src = S.urls[this.url];
     const n = ++this.attempt;
@@ -274,6 +275,11 @@ export class Radio {
    */
   update(dt, { sound = true, duck = false, gain = 1, paused = false } = {}) {
     if (this.index < 0 || !this.el) return;
+    // Ton aus oder Regler auf 0: stumm geschaltet (muted). Die Lautstärke allein reicht nicht – auf dem iPhone/iPad lässt
+    // WebKit el.volume nicht schreiben, das Radio spielte dort nach „Ton aus“ mit voller Lautstärke weiter. (Audit 9,
+    // Befund BR3, 16.12.2026. Zwischenstufen und das Leiserwerden beim Sprechen bleiben dort wirkungslos: Ein Live-Sender
+    // kommt von einer fremden Seite und klänge über Web Audio nur mit deren Freigabe, CORS.)
+    this.stumm = !sound || !(gain > 0);
     if (this.status === 'ansage') {
       if (!paused) this.since += dt;
       if (this.since > RADIO.cueMax) this.release();
@@ -284,6 +290,7 @@ export class Radio {
       this.failed();
       return;
     }
+    if (this.el.muted !== this.stumm) this.el.muted = this.stumm;
     const want = sound && this.status === 'an' ? RADIO.vol * gain * (duck ? RADIO.duck : 1) : 0;
     this.level += (want - this.level) * Math.min(1, dt / RADIO.fade);
     this.el.volume = Math.max(0, Math.min(1, this.level));
