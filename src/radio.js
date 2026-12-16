@@ -73,6 +73,7 @@ export class Radio {
     this.failedAt = -1;
     this.ended = false; // true: das Lied ist zu Ende gespielt und hat das Radio ausgeschaltet (bis zum nächsten Umschalten)
     this.endedSong = null; // welches Lied (RADIO.stations-Eintrag) zuletzt zu Ende gespielt hat
+    this.tuned = 0; // zählt jedes Umschalten (tune): release(tuned) gilt nur für das Lied, dessen Ansage es war
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -102,6 +103,7 @@ export class Radio {
    * ohne Geste spielen (Autoplay, vor allem auf dem iPhone).
    */
   tune(index, { cue = false } = {}) {
+    this.tuned++;
     this.index = index;
     this.ended = false;
     this.url = 0;
@@ -134,9 +136,14 @@ export class Radio {
     if (p && p.then) p.then(hold, () => {});
   }
 
-  /** Die Ansage ist vorbei (oder entfällt): Das wartende Lied beginnt jetzt, von vorn. */
-  release() {
-    if (this.status !== 'ansage' || !this.el) return;
+  /**
+   * Die Ansage ist vorbei (oder entfällt): Das wartende Lied beginnt jetzt, von vorn. tuned: radio.tuned beim Umschalten
+   * auf das Lied – wurde seitdem weitergeschaltet, gehört die Ansage zu einem anderen Lied und gibt nichts frei (sonst
+   * begann nach der Ansage zu Push Don’t Blush Bananensaft Boost, wenn währenddessen bis dorthin weitergeschaltet wurde;
+   * der Eigentümer, 16.12.2026).
+   */
+  release(tuned = this.tuned) {
+    if (this.status !== 'ansage' || !this.el || tuned !== this.tuned) return;
     this.el.muted = false;
     this.status = 'sucht';
     this.since = 0;

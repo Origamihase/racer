@@ -213,6 +213,21 @@ export class Speech {
     return this.current?.text === text || this.queue.some((q) => q.text === text);
   }
 
+  /**
+   * Der Satz text gilt nicht mehr: Wartet er, entfällt er; spricht er gerade, endet er jetzt (beides onDrop). Nur für
+   * Sätze, die durch eine Handlung des Spielers falsch geworden sind – die Ansage eines Liedes, nachdem das Radio schon
+   * weitergeschaltet wurde (Game.onRadio; der Eigentümer, 16.12.2026: „Ansage zur Wiederbelebung, aber dann kommt der
+   * Song Bananensaft Boost“). Ein Satz, der nur warten muss, wird nie so abgebrochen.
+   */
+  withdraw(text) {
+    const gone = this.queue.filter((q) => q.text === text);
+    if (gone.length) {
+      this.queue = this.queue.filter((q) => q.text !== text);
+      for (const q of gone) q.opts.onDrop?.();
+    }
+    if (this.current?.text === text) this.cancelCurrent(true);
+  }
+
   /** Wie lange ein wartender Satz höchstens warten darf (Sekunden, opts.stale oder STALE). */
   staleOf(q) {
     if (q.opts.episode) return Infinity;

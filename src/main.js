@@ -1564,10 +1564,15 @@ loadLandscape()
 /** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
 function radioCycle() {
   audio.init();
-  // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach (radio.release)
-  const S = radio.cycle({ cue: game.running });
+  // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach
+  // (radio.release, nur für genau dieses Umschalten: radio.tuned). In der Pause schweigt das Studio (speech.pause), dort
+  // beginnt das Lied sofort und ohne Ansage (der Eigentümer, 16.12.2026: „Im Pausenmenü funktioniert auch der
+  // Radiosender Bananensaft Boost nicht“ – es wartete bis nach der Pause auf seine Ansage)
+  const live = game.running && !paused;
+  const S = radio.cycle({ cue: live });
   ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio');
-  if (game.running) game.onRadio(S && S.id, () => radio.release());
+  const tuned = radio.tuned;
+  if (game.running) game.onRadio(S && S.id, live ? () => radio.release(tuned) : null, { ansage: live });
 }
 
 /** Beschriftung des Radio-Knopfs in der Pause. */

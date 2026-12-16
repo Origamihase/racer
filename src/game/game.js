@@ -870,16 +870,25 @@ export class Game {
    * Mini Adam hat das Autoradio umgeschaltet (main.js, src/radio.js; id: Sender oder null für aus): Der Chat hört mit,
    * aber nicht bei jedem schnellen Weiterschalten (höchstens alle 8 Sekunden).
    */
-  onRadio(id, done = null) {
+  onRadio(id, done = null, { ansage: ansagen = true } = {}) {
     // Die Lieder (Bananensaft Boost, Push Don’t Blush) sagt das Sprachstudio an, beim Einschalten und wenn das Lied zu Ende ist (nicht beim schnellen
     // Weiterschalten: läuft nach der kurzen Pause schon etwas anderes, entfällt die Ansage). done: Die Ansage beim
     // Einschalten ist vorbei oder entfällt – erst dann beginnt das Lied (main.js radio.release)
     this.radioId = id;
-    const ansage = RADIO_ANSAGE[id];
+    // die Ansage des Liedes, von dem gerade weggeschaltet wurde, gilt nicht mehr: Sie endet (sonst kam nach der Ansage
+    // zu Push Don’t Blush das Lied, auf das inzwischen umgeschaltet war, und dessen eigene Ansage verfiel dahinter)
+    if (this.radioIntro) {
+      this.speech.withdraw(this.radioIntro);
+      this.radioIntro = null;
+    }
+    // (ansagen false: in der Pause umgeschaltet, das Lied läuft schon – keine Ansage hinterher über das Lied)
+    const ansage = ansagen ? RADIO_ANSAGE[id] : null;
     if (ansage) {
       this.later(0.6, () => {
         if (this.radioId !== id) return;
-        if (!this.studio.radio(pick(ansage), done)) done?.();
+        const text = pick(ansage);
+        if (!this.studio.radio(text, done)) done?.();
+        else if (done) this.radioIntro = text;
       });
     } else done?.();
     if (this.t - (this.radioT ?? -99) < 8) return;
