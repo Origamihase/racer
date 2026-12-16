@@ -162,7 +162,9 @@ function runde(nr, opts = {}) {
   H.g.tv = null;
   ok(H.kg.press(), 'K startet die Runde');
   ok(H.kg.on && H.log.hold === 1, 'in der Runde steht der Wagen (world.hold)');
-  ok(!H.kg.offer() && !H.kg.press() === false, 'eine Runde je Ortsdurchfahrt');
+  // (in der Runde bietet der Automat keine zweite an, und K gehört der laufenden: press() nimmt die Taste, pressInRun.
+  // Hier stand `!H.kg.press() === false` – dasselbe, nur verdreht; Audit 9, JM1)
+  ok(!H.kg.offer() && H.kg.press() === true, 'in der Runde: kein zweites Angebot, K gehört der laufenden Runde');
   H.step(60);
   ok(!H.kg.on && H.log.release === 1, 'nach der Runde darf der Wagen weiter');
   const R = H.kg.stats;

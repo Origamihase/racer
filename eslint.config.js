@@ -29,10 +29,10 @@ export default [
   // im Spiel verdeckt kein innerer Name einen äußeren gleichen Namens (Audit 5, Befund 5: dieselbe Falle wie das Feld
   // this.pick, das die Methode pick verdeckte; 43 Stellen umbenannt, das gebaute Spiel blieb Byte für Byte gleich)
   { files: ['src/**'], rules: { 'no-shadow': 'error' } },
-  // eine Falle, die nach Absicht aussieht (Audit 9, Befund JM1, 16.12.2026): sort() mit Zufall als Vergleich mischt
+  // zwei Fallen, die nach Absicht aussehen (Audit 9, Befund JM1, 16.12.2026): sort() mit Zufall als Vergleich mischt
   // nicht – die Vergleichsfunktion ist ungültig, die Reihenfolge Sache der Engine, und V8 holte das älteste Mitglied des
   // Fanclubs bis 3× so oft in den Chor wie die anderen; wie viele Zufallszahlen die Sortierung verbraucht, hängt
-  // ebenfalls an der Engine.
+  // ebenfalls an der Engine. Und `!a === b` heißt (!a) === b, gemeint ist fast immer !(a === b); `!!a === b` bleibt.
   {
     files: ['src/**', 'tools/**'],
     rules: {
@@ -41,6 +41,10 @@ export default [
         {
           selector: "CallExpression[callee.property.name=/^(sort|toSorted)$/] > :matches(ArrowFunctionExpression, FunctionExpression)[params.length<2]",
           message: 'Kein Vergleich in sort() ohne zwei Werte – zum Mischen shuffle(liste, zufall) aus src/util.js (Audit 9, JM1).',
+        },
+        {
+          selector: "BinaryExpression[operator=/^[!=]==?$/] > UnaryExpression.left[operator='!'][argument.operator!='!']",
+          message: '`!a === b` vergleicht (!a) mit b – gemeint ist meist !(a === b) oder a !== b; so schreiben, wie es gemeint ist (Audit 9, JM1).',
         },
       ],
     },
