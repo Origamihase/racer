@@ -48,11 +48,6 @@ export function hookTv() {
     storeSave(m.save);
     tvBegin(e);
   };
-  // Fürs Überspringen der Startszene (start.js) zählt auf dem Handy auch ein Tipp aufs Bild, wo die Touch-Bedienung
-  // noch gar nicht zu sehen ist; BrunnenTV und Ladestopp lassen sich nicht überspringen (Testfahrt 11.12.2026)
-  m.renderer.domElement.addEventListener('pointerdown', () => {
-    if (m.state === 'charge') m.input.anyKey = true;
-  });
 }
 
 /** Game.onBrunnenTV: Der Wagen steht am Brunnen. Ohne Brunnen der Welt (Prüfstand) läuft der Fahrplan ohne Bild. */
