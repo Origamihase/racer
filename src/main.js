@@ -52,6 +52,7 @@ import { Pickups } from './game/pickups.js';
 import { UI } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
+import { loadKeyLayout } from './ui/controls.js';
 import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy } from './data.js';
 import { loadLandscape } from './map/landscape.js';
 import { upcomingStart, useStart, chooseStart } from './game/starts.js';
@@ -607,6 +608,11 @@ const menus = new Menus(app, {
     applyCosmetics();
     applySettings();
   },
+});
+// Tasten mit dem Zeichen beschriften, das auf ihnen steht (AZERTY, Dvorak …; Audit 9, Befund BR7): Kommt die Belegung
+// erst, wenn Titel oder Steuerung schon offen sind, zeichnet sie das Menü neu
+loadKeyLayout(() => {
+  if (menus.current === 'title' || menus.current === 'controls') menus.refresh(menus.current);
 });
 
 function applyCosmetics() {

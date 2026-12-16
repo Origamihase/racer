@@ -178,6 +178,96 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(/controlRows\(\)/.test(block('controls')), 'Steuerung: Zeilen nicht aus controls.js');
 }
 
+// ---------- Belegung der Tastatur (AZERTY, Dvorak) ----------
+// (Audit 9, Befund BR7, 16.12.2026: Die Aktionen hängen an der physischen Taste (e.code), beschriftet waren sie mit dem
+// Namen der US-Taste – auf AZERTY stand „W“ an der Taste, auf der Z steht, „M“ am Komma. Mit der Belegung des Systems
+// (navigator.keyboard.getLayoutMap, Chrome und Edge) trägt jede Buchstabentaste in Übersicht, Tipps, „So steuerst du“,
+// Hilfe und Titelhinweis ihr Zeichen; ohne Belegung bleiben die US-Namen. Die ganze Art: jede belegte Buchstabentaste,
+// jede Zeile, der Titelhinweis am echten render_title, und kein Text der Oberfläche nennt eine Taste fest.)
+{
+  const ctl = await import('../src/ui/controls.js');
+  const { node, all } = await import('./lib/fakedom.mjs');
+  const { Menus } = await import('../src/ui/menus.js');
+  const { DEFAULT_SAVE } = await import('../src/save.js');
+  const US = Object.fromEntries([...Object.keys(ACTIONS), FULLSCREEN_KEY].map((c) => [c, keyName(c)]));
+  const AZERTY = { KeyQ: 'a', KeyW: 'z', KeyE: 'e', KeyR: 'r', KeyA: 'q', KeyS: 's', KeyD: 'd', KeyF: 'f', KeyH: 'h', KeyK: 'k', KeyL: 'l', KeyM: ',', KeyZ: 'w', KeyC: 'c', KeyV: 'v', KeyB: 'b', KeyP: 'p', Semicolon: 'm', Digit1: '&', Space: ' ' };
+  const DVORAK = { KeyQ: "'", KeyW: ',', KeyE: '.', KeyR: 'p', KeyA: 'a', KeyS: 'o', KeyD: 'e', KeyF: 'u', KeyH: 'd', KeyK: 't', KeyL: 'n', KeyM: 'm', KeyZ: ';', KeyC: 'j', KeyV: 'k', KeyB: 'x', KeyP: 'l', Semicolon: 's', Space: ' ' };
+  const BUCHSTABEN = Object.keys(US).filter((c) => /^Key[A-Z]$/.test(c));
+  const setL = typeof ctl.setKeyLayout === 'function' ? ctl.setKeyLayout : null;
+  ok(setL && typeof ctl.loadKeyLayout === 'function', 'controls.js: keine Belegung der Tastatur (setKeyLayout, loadKeyLayout)');
+  // der Hinweis am unteren Rand des Titels, am echten render_title (mit Vollbild)
+  const titelHinweis = () => {
+    const keep = globalThis.document;
+    globalThis.document = { createElement: node, fullscreenEnabled: true, documentElement: { requestFullscreen() {} } };
+    try {
+      const s = node('div');
+      Object.create(Menus.prototype).render_title(s, structuredClone(DEFAULT_SAVE));
+      return all(s).find((n) => n.className === 'title-hint')?.textContent ?? '';
+    } finally {
+      globalThis.document = keep;
+    }
+  };
+  for (const [name, L] of [['AZERTY', AZERTY], ['Dvorak', DVORAK]]) {
+    setL?.(new Map(Object.entries(L)));
+    for (const c of BUCHSTABEN) ok(ctl.keyName(c) === L[c].toUpperCase(), `${name}: ${c} heißt „${ctl.keyName(c)}“ statt „${L[c].toUpperCase()}“`);
+    for (const c of Object.keys(US).filter((x) => !BUCHSTABEN.includes(x))) ok(ctl.keyName(c) === US[c], `${name}: ${c} heißt „${ctl.keyName(c)}“ statt „${US[c]}“`);
+    const rs = ctl.controlRows();
+    for (const [c, a] of Object.entries(ACTIONS)) {
+      const r = rs.filter((x) => x.id.split('/').includes(a));
+      ok(r.length > 0 && r.every((x) => chips(x.keys).includes(ctl.keyName(c))), `${name}: Übersicht „${r.map((x) => x.text).join(', ')}“ nennt ${c} nicht als „${ctl.keyName(c)}“ (${r.map((x) => x.keys.join(' | ')).join(' / ')})`);
+      ok(ctl.deviceKey(a, 'keyboard') === ctl.keysOf(a)[0], `${name}: Tipp zu ${a} nennt „${ctl.deviceKey(a, 'keyboard')}“`);
+    }
+    const hinweis = titelHinweis();
+    // (vier Buchstaben am Stück wie „WASD“, sonst mit Abstand: „, A O E“)
+    const vier = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map((c) => L[c].toUpperCase());
+    const fahren = vier.join(vier.every((k) => /^\p{L}$/u.test(k)) ? '' : ' ');
+    ok(hinweis.includes(`Pfeiltasten oder ${fahren}: fahren`) && hinweis.includes(`${L.KeyF.toUpperCase()}: Vollbild`), `${name}: Titelhinweis „${hinweis}“ (erwartet ${fahren} und ${L.KeyF.toUpperCase()})`);
+  }
+  // unbrauchbare Einträge (leer, Leerzeichen, tote Taste) und ohne Belegung: die US-Namen
+  setL?.(new Map(Object.entries({ KeyW: '', KeyA: ' ', KeyS: 'Dead', KeyD: 'dd' })));
+  ok(['KeyW', 'KeyA', 'KeyS', 'KeyD'].every((c) => ctl.keyName(c) === US[c]), `unbrauchbare Belegung: ${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(ctl.keyName).join(' ')}`);
+  setL?.(null);
+  ok(Object.keys(US).every((c) => ctl.keyName(c) === US[c]) && titelHinweis().includes('Pfeiltasten oder WASD: fahren') && titelHinweis().includes('F: Vollbild'), `ohne Belegung: ${Object.keys(US).map(ctl.keyName).join(' ')} · „${titelHinweis()}“`);
+  // laden: mit der Schnittstelle (dann then), ohne sie, mit Absage und mit Wurf – nie ein Fehler
+  if (setL) {
+    const keepNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    const nav = (keyboard) => Object.defineProperty(globalThis, 'navigator', { value: { keyboard }, configurable: true, writable: true });
+    let geladen = 0;
+    nav({ getLayoutMap: () => Promise.resolve(new Map(Object.entries(AZERTY))) });
+    ctl.loadKeyLayout(() => geladen++);
+    await new Promise((r) => setTimeout(r, 0));
+    ok(geladen === 1 && ctl.keyName('KeyW') === 'Z', `loadKeyLayout: then ${geladen}-mal, KeyW heißt „${ctl.keyName('KeyW')}“`);
+    setL(null);
+    let fehler = null;
+    try {
+      nav(undefined);
+      ctl.loadKeyLayout(() => geladen++);
+      nav({ getLayoutMap: () => Promise.reject(new Error('SecurityError')) });
+      ctl.loadKeyLayout(() => geladen++);
+      nav({ getLayoutMap: () => { throw new Error('SecurityError'); } });
+      ctl.loadKeyLayout(() => geladen++);
+      await new Promise((r) => setTimeout(r, 0));
+    } catch (e) {
+      fehler = e;
+    }
+    ok(!fehler && geladen === 1 && ctl.keyName('KeyW') === 'W', `loadKeyLayout ohne Schnittstelle, mit Absage oder Wurf: ${fehler && fehler.message}, then ${geladen}-mal, KeyW „${ctl.keyName('KeyW')}“`);
+    if (keepNav) Object.defineProperty(globalThis, 'navigator', keepNav);
+    else delete globalThis.navigator;
+  }
+  ok(/^loadKeyLayout\(\(\) => \{\s*if \(menus\.current === 'title' \|\| menus\.current === 'controls'\) menus\.refresh\(menus\.current\);\s*\}\);$/m.test(src('src/main.js')), 'main.js: lädt die Belegung nicht (loadKeyLayout) oder zeichnet Titel und Steuerung danach nicht neu');
+  // kein Text der Oberfläche nennt eine Taste fest („WASD“, „F: …“, „M = …“): Tasten kommen aus controls.js
+  const fest = [];
+  for (const dir of ['src/', 'src/ui/', 'src/game/', 'src/game/parts/', 'src/main/', 'src/scenes/']) {
+    for (const f of readdirSync(new URL('../' + dir, import.meta.url)).filter((x) => x.endsWith('.js'))) {
+      const code = src(dir + f).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((z) => z.replace(/(^|[^:'"`\\])\/\/.*$/, '$1'));
+      code.forEach((z, i) => {
+        for (const m of z.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)) if (/\bWASD\b|(^|[\s·(„])[A-Z](?:: | = )/.test(m[2])) fest.push(`${dir}${f}:${i + 1} „${m[2].slice(0, 70)}“`);
+      });
+    }
+  }
+  ok(fest.length === 0, `Taste fest im Text (statt keyName/keysOf): ${fest.join(' · ')}`);
+}
+
 // ---------- Feedback ----------
 // ein Link zu einem neuen Issue auf GitHub (neuer Tab, noopener, nichts angehängt) im Titel und in der Pause; das Spiel
 // selbst sendet nichts – im ganzen Quelltext gibt es keinen Weg ins Netz

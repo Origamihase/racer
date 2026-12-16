@@ -16,8 +16,8 @@ import { places } from '../map/graph.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
 import { drawQuote } from './quotechart.js';
 import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
-import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken } from './fullscreen.js';
-import { controlRows, keysOf, padOf } from './controls.js';
+import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken, FULLSCREEN_KEY } from './fullscreen.js';
+import { controlRows, keysOf, padOf, keyName } from './controls.js';
 import { thanksGroups } from './abspann.js';
 import { FIRST_START, startName } from '../game/starts.js';
 
@@ -443,7 +443,10 @@ export class Menus {
       const first = stats.firstElementChild;
       if (first && stats.lastElementChild.offsetTop > first.offsetTop + 2) s.classList.add('has-note');
     });
-    el('div', 'title-hint', s, 'Enter: Losfahren · Pfeiltasten oder WASD: fahren · Esc: Pause' + (canFullscreen() ? ' · F: Vollbild' : ''));
+    // (die Tasten aus der Belegung: auf AZERTY „ZQSD“, auf Dvorak „, A O E“ – Audit 9, Befund BR7)
+    const fahrTasten = ['gas', 'left', 'brake', 'right'].map((a) => keysOf(a)[1]);
+    const wasd = fahrTasten.join(fahrTasten.every((k) => /^\p{L}$/u.test(k)) ? '' : ' ');
+    el('div', 'title-hint', s, `Enter: Losfahren · Pfeiltasten oder ${wasd}: fahren · Esc: Pause` + (canFullscreen() ? ` · ${keyName(FULLSCREEN_KEY)}: Vollbild` : ''));
     // Vollbild: oben rechts in der Ecke (die Liste darunter bleibt kurz); ein iPhone kann es nur vom Home-Bildschirm
     if (canFullscreen()) button(s, fullscreenLabel(), 'vollbild', 'fs-btn fs-corner');
     else if (homeScreenHint()) el('p', 'fs-hint', card, '📱 Ohne Leisten spielen: Teilen ⬆️ → „Zum Home-Bildschirm“');
