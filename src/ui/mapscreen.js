@@ -11,13 +11,14 @@ import {
   MapPainter, View, THEMES, PLACE_BY_INDEX, bucketOf, bucketScale, dotRadius, menuLayoutOf, pickPlace, project,
   countryName, badgesAt, badgeTotals, badgesVersion,
 } from '../map/mapview.js';
-import { places, routeFrom, stateOfNode } from '../map/graph.js';
+import { places } from '../map/graph.js';
+import { Trip } from '../game/trip.js';
 import { FONT, drawCar, drawFlag, drawHeart, drawRiverName, drawKaugummi } from '../map/symbols.js';
 import { hatAutomat, ECHT } from '../world/xxl/kaugummi.js';
 import { isModellstadt } from '../world/kit/ortsprofil.js';
 import { fmtNum } from '../util.js';
 import { fmtKm, fmtOdo, waterAlong, waterLabelOk } from '../map/navroute.js';
-import { startNode, startName, startKey, besucht } from '../game/starts.js';
+import { startNode, startName, startKey, startPlace, besucht } from '../game/starts.js';
 
 const MIN_SCALE = 2.6; // ganze Welt
 const MAX_SCALE = 9000; // Straßen in den Orten
@@ -141,7 +142,7 @@ export class MapScreen {
     // das neue Navi des Titels, in dem der Wagen jetzt dort im Ladepark steht, oder null). Eigener Name: this.pick ist
     // die Methode, die den angetippten Ort sucht; ein gleichnamiges Feld verdeckte sie (Fehler 07.12.2026 auf der Titelkarte).
     this.pickStart = d.pick || null;
-    this.dist = null; // Straßenkilometer ab hier: beim nächsten Antippen neu
+    this.homeTrip = null; // ohne laufende Fahrt: eine Fahrt ab dem Startort, an der die Ortskarte misst (roadKm)
     // kein Schwung, kein Flug und kein halber Doppeltipp vom letzten Öffnen
     this.vel = [0, 0];
     this.fly = null;
@@ -465,7 +466,8 @@ export class MapScreen {
     row('📺', p.n === 1 ? '1 Stream laut Wiki' : `${fmtNum(p.n)} Streams laut Wiki`);
     row(n ? '❤️' : '🤍', n ? (n === 1 ? 'Einmal besucht' : `${fmtNum(n)}-mal besucht`) : 'Noch nicht besucht', n ? 'mc-visited' : '');
     const km = this.roadKm(i);
-    if (km !== null) row('🛣️', km < 1 ? 'Du bist hier' : `${fmtKm(km)} Straßenweg ${this.nav ? 'von hier' : 'ab ' + startName(this.start)}`);
+    const ab = this.nav ? 'von hier' : 'ab ' + startName(this.start);
+    if (km !== null) row('🛣️', km < 1 ? 'Du bist hier' : Number.isFinite(km) ? `${fmtKm(km)} Straßenweg ${ab}` : `Kein Straßenweg ${ab}`);
     for (const b of badgesAt(i)) row(b.icon, b.text);
     // Kaugummiautomat an der Ortsdurchfahrt (world/xxl/kaugummi.js)
     if (hatAutomat(p)) row('🍬', 'Kaugummiautomat an der Durchfahrt' + (ECHT[p.key] ? ', echt seit ' + ECHT[p.key].datum : ''));
@@ -482,7 +484,7 @@ export class MapScreen {
           if (!r) return;
           this.nav = r.nav || null;
           this.start = r.home;
-          this.dist = null;
+          this.homeTrip = null;
           this.need = true;
           this.select(i);
         });
@@ -507,17 +509,21 @@ export class MapScreen {
       }
     });
   }
-  /** Straßenkilometer zum Ort: von der laufenden Fahrt aus, sonst ab der Heimat. */
+  /**
+   * Straßenkilometer zum Ort, von der laufenden Fahrt aus (ohne sie ab dem Startort): zum Navi-Ziel die Zahl des Navis
+   * (trip.reach), zu jedem anderen Ort die, die das Navi nach einem Gebot auf ihn zeigte – nur über Straßen wie
+   * navi.js overbid (setTarget(place, true)), gerechnet auf einem Schatten der Fahrt (trip.whatIf). 0: Der Wagen ist
+   * in diesem Ort · Infinity: Keine Straße führt hin (nur Fähre, Autozug oder Luftfracht) · null: nicht zu rechnen.
+   * (Audit 8, Befund N1, 16.12.2026: Die Karte nahm distances() – die günstigste Route samt Überfahrten, geschätzt über
+   * den Kartengraphen. Inseln und Übersee bekamen so einen „Straßenweg“, und per Straße erreichbare Orte eine andere Zahl
+   * als im Navi: Béziers ab Erlensee 2.050 statt 1.139 km.)
+   */
   roadKm(i) {
     try {
-      if (!this.dist) {
-        const trip = this.nav && this.nav.trip;
-        this.dist = trip ? trip.distances() : routeFrom(stateOfNode(startNode(this.start)));
-      }
-      // zum Navi-Ziel dieselbe Zahl wie im Navi (trip.reach), zu anderen Orten die Schätzung der Karte
-      const trip = this.nav && this.nav.trip;
-      const km = trip && i === trip.target ? trip.reach().km : this.dist.toPlace(i).km;
-      return Number.isFinite(km) ? km : null;
+      const trip = (this.nav && this.nav.trip) || (this.homeTrip ??= new Trip({ start: startNode(this.start), place: startPlace(this.start) }));
+      const sec = trip.section;
+      if (sec.kind === 'stadt' && sec.place === i) return 0;
+      return i === trip.target ? trip.reach().km : trip.whatIf(i, true).km;
     } catch (e) {
       return null;
     }
