@@ -15,9 +15,11 @@ import { mulberry32 } from '../util.js';
  * Autobahn ohne Gabelung braucht sie davor, cool: Sekunden zwischen zwei gezählten Berührungen, zone: Tempo
  * des Debug-Autopiloten und der Prüffahrer darin (km/h, ab brake Metern vor dem Schild; der Tempomat des Spielers
  * kennt es nicht, er hält nur dessen Tempo), pad: Luft zwischen Wagen und Gasse, touch: so nah an
- * ihrer Grenze liegt der Wagen an den Baken an, tidy: so weit hinter ihrem Ende ist sie abgebaut (der Verkehr fährt wieder frei).
+ * ihrer Grenze liegt der Wagen an den Baken an, tidy: so weit hinter ihrem Ende ist sie abgebaut (der Verkehr fährt wieder frei),
+ * shift: so viel weiter versucht sie es, wenn die Szenerie eines ihrer Teile nicht aufstellen könnte (erst 400 m weiter,
+ * wie sonst, fiele gut jede fünfte Baustelle aus: tools/baustellenschilder-test.mjs).
  */
-export const BAUSTELLE = { first: [5000, 8000], every: [10000, 16000], ahead: 1300, sign: 1000, limit: 200, room: 250, cool: 1.2, zone: 80, brake: 250, tidy: 300, pad: 0.04, touch: 0.01, look: 0.9 };
+export const BAUSTELLE = { first: [5000, 8000], every: [10000, 16000], ahead: 1300, sign: 1000, limit: 200, room: 250, cool: 1.2, zone: 80, brake: 250, tidy: 300, pad: 0.04, touch: 0.01, look: 0.9, shift: 20 };
 
 /**
  * Liegt zwischen s0 und s1 eine Gabelung dieser Autobahn (Ausfahrt, Kreuz, Ende)? Dort darf keine Baustelle stehen:
@@ -116,32 +118,30 @@ export class Baustelle {
     const trip = g.world.trip();
     const s0 = p.s + BAUSTELLE.ahead;
     const lm = g.landmark;
+    const cc = trip.country || 'DE';
     const ok = trip.section.kind === 'ab' && !g.left?.open && g.traffic.passive !== true && !g.tv && !g.blitzer && !(g.navi && g.navi.stopping) &&
       !forkBetween(trip, s0 - BAUSTELLE.room, s0 + BAU_LEN + 60, p.s) && (!lm || lm.s < s0 - BAUSTELLE.sign - 200 || lm.s > s0 + BAU_LEN + 200);
     if (!ok) {
       this.next = p.s + 400;
       return;
     }
+    // … und nur, wo die Szenerie alles aufstellen kann, was die Baustelle bestellt; sonst ein Stück weiter, die Schilder
+    // bleiben an ihrem Platz vor und hinter der Gasse (Audit 8, Befund TW2, 16.12.2026: Fiel eine Tafel auf fremdes
+    // Gebiet – den Keil an einer Gabelung, eine Tafel am Rand, eine Anschlussstelle, die Aue einer Brücke –, baute die
+    // Szenerie sie still nicht: Etwa jede fünfte Tafel fehlte, der Spieler fuhr ohne Warnschild, ohne 80 oder ohne
+    // Ende-Schild in die Gasse)
+    const plan = this.bestellungen(s0, cc);
+    if (plan.some(([type, s]) => g.scenery.wouldBlock?.(type, s) === true)) {
+      this.next = p.s + BAUSTELLE.shift;
+      return;
+    }
     this.next = s0 + BAU_LEN + BAUSTELLE.every[0] + this.rnd() * (BAUSTELLE.every[1] - BAUSTELLE.every[0]);
     this.zone = { s0, touches: 0, entered: false, done: false, t0: 0, work: { s0 } };
     this.stats.built++;
     g.traffic.work = this.zone.work;
-    const sc = g.scenery;
-    // (Markierung, Leitgeräte und Warnschild wie im Land der Autobahn: world/baustelle-plan.js)
-    const cc = trip.country || 'DE';
-    const phase = gelbPhase(s0);
-    const stil = bauStilName(cc);
-    const geraet = bauGeraet(cc);
-    this.zone.stil = stil;
-    this.zone.geraet = geraet;
-    sc.request('bauSchild', s0 - BAUSTELLE.sign, { schild: bauSchildArt(cc) });
-    const art = tempoArt(cc);
-    sc.request('speed', s0 - BAUSTELLE.limit, { limit: tempoZahl(BAUSTELLE.zone, art), art });
-    for (let k = 0; k * 100 < BAU_LEN; k++) {
-      sc.request('baken', s0 + k * 100, { k, geraet });
-      sc.request('bauLeit', s0 + k * 100, { k, phase, stil });
-    }
-    sc.request('speed', s0 + BAU_LEN + 20, { limit: 'ende', art, bau: true });
+    this.zone.stil = bauStilName(cc);
+    this.zone.geraet = bauGeraet(cc);
+    for (const [type, s, data] of plan) g.scenery.request(type, s, data);
     // Blitzer, Brunnen, Elsa und Elefanten kommen erst dahinter
     const S = g.S;
     S.blitzer = Math.max(S.blitzer, s0 + BAU_LEN + 200);
@@ -149,6 +149,28 @@ export class Baustelle {
     S.elefant = Math.max(S.elefant, s0 + BAU_LEN + 200);
     g.say(BAUSTELLE_LINES.omi, 'worried', { priority: false });
     g.later(2.5, () => g.burst(BAUSTELLE_LINES.chatSign, 2, 2.5));
+  }
+
+  /**
+   * Was eine Baustelle ab s0 bei der Szenerie bestellt, in dieser Reihenfolge: [[Art, Stelle, Daten], …] – Warnschild,
+   * Tempo 80, je 100 m Baken und Markierung, Ende-Schild. Markierung, Leitgeräte und Warnschild wie im Land cc der
+   * Autobahn (world/baustelle-plan.js), die Tempo-Schilder auch (world/tempo-land.js).
+   */
+  bestellungen(s0, cc) {
+    const phase = gelbPhase(s0);
+    const stil = bauStilName(cc);
+    const geraet = bauGeraet(cc);
+    const art = tempoArt(cc);
+    const out = [
+      ['bauSchild', s0 - BAUSTELLE.sign, { schild: bauSchildArt(cc) }],
+      ['speed', s0 - BAUSTELLE.limit, { limit: tempoZahl(BAUSTELLE.zone, art), art }],
+    ];
+    for (let k = 0; k * 100 < BAU_LEN; k++) {
+      out.push(['baken', s0 + k * 100, { k, geraet }]);
+      out.push(['bauLeit', s0 + k * 100, { k, phase, stil }]);
+    }
+    out.push(['speed', s0 + BAU_LEN + 20, { limit: 'ende', art, bau: true }]);
+    return out;
   }
 
   /**

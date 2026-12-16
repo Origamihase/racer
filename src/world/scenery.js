@@ -66,6 +66,12 @@ const FOUNTAIN_X = ROAD.right + 9;
 const LANDMARK_X = [FOUNTAIN_X, ELSA_STATUE.x, ELSA_FAR.x];
 const UEWAGEN_X = ROAD.right + 4.5; // Übertragungswagen (Memes): gleich hinter der Leitplanke
 const REQUEST_X = { uewagen: [UEWAGEN_X], brunnen: [FOUNTAIN_X], elsa: [ELSA_STATUE.x, ELSA_FAR.x], blitzer: [ROAD.right + 1.6], speed: [ROAD.right + 1.3, MEDIAN_X], bauSchild: [ROAD.right + 1.3, MEDIAN_X] };
+// Tempo- und Baustellenschilder: Ihr Stück steht bei x = 0 im Abschnitt (die Pfosten bei REQUEST_X), und buildSlot
+// prüft auch diese Stelle (wouldBlock)
+const MITTE = new Set(['speed', 'bauSchild']);
+// Stücke auf der Fahrbahn (Baken und Markierung einer Baustelle): Sie brauchen nur die Fahrbahn, nicht das Gebiet am
+// Rand (keepOut mit fahrbahn = true; Audit 8, Befund TW2, 16.12.2026)
+const FAHRBAHN = new Set(['baken', 'bauLeit']);
 const WAVE_T = 2.6; // so lange winkt Elsa zurück (s)
 
 // Bildseiten von Schildern, Tafeln und Fenstern vor einer Fläche: Die Tiefenauflösung reicht in 450 m
@@ -277,8 +283,9 @@ export class Scenery {
     this.mats.grass.color = GRASS_TINT;
     this.mats.field = W.lambert({ map: fieldTexture(), vertexColors: true, side: THREE.DoubleSide, ...LAYER.patch });
     // Gebiete anderer Straßen (Keil an Knotenpunkten, vor dem Anfang und hinter dem Ende der Autobahn) bleiben frei
-    // (setzt die Welt). keepOut(x, s) → true: dort steht nichts · noCross(s0, s1) → true: keine Brücken,
-    // Schilderbrücken und Lärmschutzwände in diesem Stück. null = alles erlaubt.
+    // (setzt die Welt). keepOut(x, s, fahrbahn) → true: dort steht nichts (fahrbahn: ein Stück auf der Fahrbahn, es
+    // braucht nur sie) · noCross(s0, s1) → true: keine Brücken, Schilderbrücken und Lärmschutzwände in diesem Stück.
+    // null = alles erlaubt.
     this.keepOut = null;
     this.noCross = null;
     // XXL: wet(x, s) → true: dort liegen Wasser, Böschung oder Aue einer Brücke bzw. eines Flusses daneben (tiefer als
@@ -737,7 +744,7 @@ export class Scenery {
     if (this.keepOut) {
       for (const it of slot.items) {
         if (it.userData.type === 'fields') continue;
-        if (!this.keepOut(it.position.x, -it.position.z)) continue;
+        if (!this.keepOut(it.position.x, -it.position.z, it.userData.fahrbahn === true)) continue;
         it.visible = false;
         // eine Bestellung des Spiels: Es soll sie nicht mehr ansagen (blocked)
         const r = it.userData.requestId && this.requests.find((req) => req.id === it.userData.requestId);
@@ -972,6 +979,18 @@ export class Scenery {
   }
 
   /**
+   * Fände eine Bestellung type bei s keinen Platz? Dieselben Prüfungen wie placeRequest und buildSlot: die Stellen
+   * REQUEST_X, bei Tempo- und Baustellenschildern auch ihre Lage x = 0 (MITTE), bei Baken und Markierung nur die
+   * Fahrbahn (FAHRBAHN). Nur true heißt blockiert: Das Spiel fragt, bevor es bestellt (game/baustelle.js; Audit 8,
+   * Befund TW2, 16.12.2026).
+   */
+  wouldBlock(type, s) {
+    if (FAHRBAHN.has(type)) return !!this.keepOut && this.keepOut(0, s, true);
+    const xs = REQUEST_X[type] || [0];
+    return !this.edgeFree(MITTE.has(type) ? [...xs, 0] : xs, s);
+  }
+
+  /**
    * Konnte die Bestellung id nicht stehen (fremdes Gebiet, siehe keepOut)? Dann weiß das Spiel, dass es sie nicht
    * ansagen und nicht prüfen darf (ein Brunnen, den niemand sieht; ein Blitzer auf einer Rampe).
    */
@@ -1097,8 +1116,10 @@ export class Scenery {
   placeRequest(slot, r) {
     r.built = true;
     const z = -r.s;
-    // auf fremdem Gebiet (Rampe, hinter dem Ende der Autobahn) steht nichts – wie alles andere am Rand (buildSlot)
-    if (!this.edgeFree(REQUEST_X[r.type] || [0], r.s)) {
+    // auf fremdem Gebiet (Rampe, hinter dem Ende der Autobahn) steht nichts – wie alles andere am Rand (buildSlot); was
+    // auf der Fahrbahn steht, braucht nur sie (FAHRBAHN)
+    const fahrbahn = FAHRBAHN.has(r.type);
+    if (fahrbahn ? this.keepOut && this.keepOut(0, r.s, true) : !this.edgeFree(REQUEST_X[r.type] || [0], r.s)) {
       r.blocked = true;
       return;
     }
@@ -1170,6 +1191,7 @@ export class Scenery {
         return;
     }
     obj.userData.requestId = r.id;
+    obj.userData.fahrbahn = fahrbahn;
     slot.items.push(obj);
     // Bäume, die schon im Weg stehen (auch in den Nachbarsegmenten), verschwinden
     const free = this.plantFree(r);
