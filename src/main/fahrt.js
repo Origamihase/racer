@@ -109,6 +109,9 @@ export function xxlStep(p, w, dt) {
   const sh = v ? xxl.shear.get(v.frame) : null;
   traffic.shear = sh || null;
   traffic.passive = !v || v.role !== 'cur';
+  // am Ende der Autobahn fährt ihr Verkehr über dieselbe Rampe hinaus wie der Spieler: dort sieht er ihn weiter
+  // (Audit 9, Befund FP3, world/traffic.js rampe)
+  traffic.rampe = xxl.trip.onEndRamp(v);
   traffic.group.visible = !!sh && !xxl.maskAutobahn;
   traffic.placeAll(p.s);
   if (sh) pickups.applyShear(sh, p.s);

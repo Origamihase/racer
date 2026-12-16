@@ -116,6 +116,10 @@ export class Traffic {
     // Spieler gerade woanders fährt (passive: kein Nachschub, keine Begegnungen mit dem Spieler)
     this.shear = null;
     this.passive = false;
+    // … außer auf der Rampe am Ende dieser Autobahn (rampe, main/fahrt.js): Über sie fährt ihr Verkehr hinter und vor
+    // dem Spieler hinaus, er bleibt also für ihn da – in Koordinaten der Rampe, in denen x des Spielers dort schon liegt
+    // (sonst bleibt die Autobahn passiv: kein Nachschub, kein Gegenverkehr)
+    this.rampe = false;
     this.growing = true; // neue Fahrzeuge wachsen aus der Straße (APPEAR), außer beim ersten Füllen (populate)
     // XXL-Welt: Ende dieser Autobahn ({fs: Gabelung, s1: Ende der Fahrbahn, openLeft(s): linke Kante des offenen
     // Teils, rampX(u): Versatz der Rampe u Meter hinter der Gabelung}) bzw. ihr Anfang (s), sonst null
@@ -326,8 +330,15 @@ export class Traffic {
     const objs = this.cars;
     // Spieler als Hindernis für die KI (rückwärts mit negativem Tempo: wer dahinter fährt, bremst entsprechend früher);
     // fährt er woanders (passive: schon auf der Ausfahrt), ist er für diese Autobahn weg – sonst bremsten die Autos
-    // dahinter noch Hunderte Meter hinter der Gabelung vor einem Phantom auf der rechten Spur und wichen ihm aus
-    const P = this.passive ? AWAY : { s: player.s, x: player.x - this.shiftAt(player.s), speed: player.v ?? player.speed, len: player.len, w: player.w, isPlayer: true };
+    // dahinter noch Hunderte Meter hinter der Gabelung vor einem Phantom auf der rechten Spur und wichen ihm aus. Auf
+    // der Rampe am Ende der Autobahn (rampe) bleibt er da: Ihr Verkehr fährt über dieselbe Rampe hinaus, Spur 4 liegt
+    // dort in Koordinaten der Rampe bei ROAD.laneCenter(4) wie x des Spielers (Audit 9, Befund FP3, 16.12.2026: Hinter
+    // der Gabelung war er für ihn weg – Wagen von hinten fuhren ungebremst durch ihn hindurch, er durch langsamere vor
+    // ihm, ohne Rempler)
+    const seen = !this.passive || this.rampe;
+    const P = !seen ? AWAY : { s: player.s, x: player.x - this.shiftAt(player.s), speed: player.v ?? player.speed, len: player.len, w: player.w, isPlayer: true };
+    // (auf der Rampe des Endes: Versatz der Rampe gegen die Autobahn, den der Vergleich mit dem Spieler abzieht)
+    const rampX = this.rampe && E ? E.rampX : null;
 
     for (const c of objs) {
       if (c.elefantUntil !== undefined && this.t >= c.elefantUntil) {
@@ -415,8 +426,8 @@ export class Traffic {
     }
 
     // Spieler-Interaktion: Unfälle, knappe Überholmanöver, Auffahrschutz von hinten
-    for (const c of this.passive ? NONE : objs) {
-      const cx = c.x + this.shiftAt(c.s);
+    for (const c of seen ? objs : NONE) {
+      const cx = c.x + this.shiftAt(c.s) - (rampX ? rampX(c.s - E.fs) : 0);
       const dx = Math.abs(cx - player.x);
       const ds = c.s - player.s;
       const latOverlap = (c.w + player.w) / 2 - dx;
