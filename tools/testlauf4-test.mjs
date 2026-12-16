@@ -249,7 +249,7 @@ console.log('2. Schöner Brunnen in jeder Folge:');
 {
   // Uhr der Seite in Spielzeit: setTimeout, clearTimeout und Date.now laufen mit den Schritten des Streams
   const clock = { t: 1000, timers: [], id: 0 };
-  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
   globalThis.setTimeout = (fn, ms = 0) => {
     const id = ++clock.id;
     clock.timers.push({ id, at: clock.t + ms / 1000, fn });
@@ -259,6 +259,8 @@ console.log('2. Schöner Brunnen in jeder Folge:');
     clock.timers = clock.timers.filter((x) => x.id !== id);
   };
   Date.now = () => Math.round(clock.t * 1000);
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   const runTimers = () => {
     for (let guard = 0; guard < 1000; guard++) {
       let k = -1;
@@ -398,6 +400,7 @@ console.log('2. Schöner Brunnen in jeder Folge:');
   console.log(`  ${episodes.length} Folgen (${episodes.filter((e) => e.way).length} unterwegs): Ruf ab ${sp.map((e) => { const ep = episodes.find((q) => e.start >= q.t0 + offset && e.start < q.t0 + offset + TV.end); return ep ? (e.start - offset - ep.t0).toFixed(2) : '?'; }).join(', ')} s, je ganz gesprochen (${sp.map((e) => (e.end - e.start).toFixed(1)).join(', ')} s); Untertitel oben; ${engine.log.filter((e) => e.lost).length} Sätze verschluckt, ${engine.log.filter((e) => e.cut).length} abgebrochen`);
   Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
   Date.now = saved.now;
+  performance.now = saved.perf;
 }
 
 // --- 3. Die Werkstatt-Rechnung wird abgezogen ---------------------------------------------------------------------

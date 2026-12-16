@@ -26,11 +26,13 @@ export const LAEUFE = [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['tro
  */
 export function messen({ min = 20, laeufe = LAEUFE } = {}) {
   // --- Spieluhr: Date.now und setTimeout laufen mit der Spielzeit ---------------------------------------------------
-  const saved = { now: Date.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  const saved = { now: Date.now, perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
   let now = 1e12;
   let timers = [];
   let tid = 0;
   Date.now = () => now;
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: now + Math.max(0, ms), fn }), tid);
   globalThis.clearTimeout = (id) => (timers = timers.filter((t) => t.id !== id));
   const advance = (ms) => {
@@ -148,6 +150,7 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
     }
   } finally {
     Date.now = saved.now;
+    performance.now = saved.perf;
     globalThis.setTimeout = saved.setTimeout;
     globalThis.clearTimeout = saved.clearTimeout;
   }

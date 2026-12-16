@@ -651,7 +651,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 // Meldet die Sprachausgabe einen Satz nie fertig (Netzstimmen in Chrome), bricht das Sicherheitsnetz ihn ab: Der nächste
 // Satz spricht, statt sich stumm hinter den hängenden zu stellen und später mit allen anderen auf einmal zu kommen.
 {
-  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
   const clock = { t: 0, timers: [], id: 0 };
   globalThis.setTimeout = (fn, ms = 0) => {
     clock.timers.push({ id: ++clock.id, at: clock.t + ms, fn });
@@ -659,6 +659,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   };
   globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
   Date.now = () => clock.t;
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   // Chrome mit hängender Stimme: speak() stellt an, nichts endet; erst cancel() leert die Schlange
   const engine = {
     queue: [],
@@ -700,6 +702,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   } finally {
     Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
     Date.now = saved.now;
+    performance.now = saved.perf;
   }
 }
 
@@ -709,7 +712,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 // Was vor der Pause zeitnah gekommen wäre, kommt nach „Weiter“; was in der Pause dazukam, wartet erst ab dann. Wer
 // außerhalb der Pause zu lange wartet, verfällt weiter.
 {
-  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now };
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now };
   const clock = { t: 0, timers: [], id: 0 };
   globalThis.setTimeout = (fn, ms = 0) => {
     clock.timers.push({ id: ++clock.id, at: clock.t + ms, fn });
@@ -717,6 +720,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   };
   globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
   Date.now = () => clock.t;
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   const run = (ms) => {
     for (const end = clock.t + ms; clock.t < end; ) {
       clock.t += 50;
@@ -765,6 +770,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   } finally {
     Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
     Date.now = saved.now;
+    performance.now = saved.perf;
   }
   console.log('  Pause: Die Frist der wartenden Sätze steht still (Blitzer, Ausfahrt, OMI, Studio nach 30 s und 5 min Pause); ohne Pause verfällt die Ausfahrt weiter');
 }
@@ -780,7 +786,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 {
   const { ABBRUCH } = await import('../src/data-memes.js');
   const { estimateSpeech } = await import('../src/speech.js');
-  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
   const clock = { t: 1e6, timers: [], id: 0 };
   const tick = (ms) => {
     const end = clock.t + ms;
@@ -799,6 +805,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   };
   globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
   Date.now = () => clock.t;
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   // Chrome mit einer Stimme, die langsamer spricht als geschätzt
   const langsam = () => {
     globalThis.window = {
@@ -899,6 +907,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   } finally {
     Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
     Date.now = saved.now;
+    performance.now = saved.perf;
   }
   // … und hängt die Sprachausgabe, wartet der Abspann höchstens ENDE_NACH.max Sekunden länger als geplant
   {
@@ -934,7 +943,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
   const N = { gesagt: 0, gebote: 0, gedreht: 0, korrigiert: 0 };
   const falsch = [];
-  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now };
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now };
   const clock = { t: 1e6, timers: [], id: 0 };
   const tick = (ms) => {
     const end = clock.t + ms;
@@ -953,6 +962,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   };
   globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
   Date.now = () => clock.t;
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   try {
     for (const seed of [11, 12, 13]) {
       const S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
@@ -1024,6 +1035,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   } finally {
     Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
     Date.now = saved.now;
+    performance.now = saved.perf;
   }
   ok(!falsch.length, `Ausfahrt-Ansage: ${falsch.length} Gabelungen, an denen OMIs letzter Satz der Route widerspricht:\n    ${falsch.slice(0, 8).join('\n    ')}`);
   ok(N.gesagt >= 20 && N.gebote >= 10 && N.gedreht >= 10, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);

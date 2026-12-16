@@ -34,6 +34,13 @@ export const BRUNNENTV = new Set(['adam', 'brunnen', 'schoennbrun']);
 /** So viele Millisekunden nach cancel() wartet der nächste Satz (Chrome verschluckt sonst sein speak()). */
 const CANCEL_GAP = 60;
 /**
+ * Die Uhr aller Zeitspannen der Sprachausgabe (Wartezeit, Frist, Abstand nach cancel, Sicherheitsnetz, Pause) in
+ * Millisekunden: monoton wie die Zeitgeber, nie die Wanduhr. (Audit 9, Befund ZT8, 16.12.2026: Mit Date.now galt nach
+ * dem Zurückstellen der Systemuhr jeder Satz als „gerade nach cancel()“ – pump verschob ihn alle 60 ms, und OMI, Studio
+ * und Navi schwiegen, bis die Wanduhr aufgeholt hatte; ein Satz von vor dem Zurückstellen verfiel nie.)
+ */
+const jetzt = () => performance.now();
+/**
  * Eine Folge BrunnenTV gehört der Sprachausgabe allein (Besitzer, 21.11.2026: Sie beginnt sofort, ihre Sätze kommen der
  * Reihe nach und ohne Unterbrechung, alles andere wartet dahinter). polite: so viele Sekunden darf ein Satz, der beim
  * Beginn einer Folge spricht, noch zu Ende sprechen – dann endet er; stale: wer so lange (Sekunden seit say) hinter
@@ -63,10 +70,10 @@ export class Speech {
     this.busy = false;
     this.current = null;
     // angehalten (Pause): Sicherheitsnetz des laufenden Satzes steht, der nächste wartet (pause); pausedAt: seit wann
-    // (Date.now), in der Pause steht auch die Wartezeit der Sätze still
+    // (jetzt), in der Pause steht auch die Wartezeit der Sätze still
     this.paused = false;
     this.pausedAt = null;
-    // wann (Date.now) zuletzt ein Satz abgebrochen wurde: Chrome verschluckt ein speak() gleich nach cancel() (pump)
+    // wann (jetzt) zuletzt ein Satz abgebrochen wurde: Chrome verschluckt ein speak() gleich nach cancel() (pump)
     this.cancelAt = -Infinity;
     this.deferred = false;
     // eine Folge BrunnenTV läuft (episode): nur ihre Sätze sprechen, alles andere wartet
@@ -186,7 +193,7 @@ export class Speech {
   say(text, voiceKey = 'board', opts = {}) {
     const v = VOICES[voiceKey] || VOICES.board;
     const dur = estimateSpeech(text, v.rate);
-    const item = { text, voiceKey, opts, dur, at: Date.now() };
+    const item = { text, voiceKey, opts, dur, at: jetzt() };
     const rank = (q) => (q.opts.episode ? 0 : q.opts.priority ? 1 : 2);
     const r = rank(item);
     this.prune();
@@ -222,7 +229,7 @@ export class Speech {
   /** Was zu lange gewartet hat, verfällt (onDrop) – es käme nicht mehr halbwegs zeitnah. */
   prune() {
     // (in der Pause zählt die Wartezeit nur bis zu ihrem Beginn: pause)
-    const now = this.paused ? this.pausedAt : Date.now();
+    const now = this.paused ? this.pausedAt : jetzt();
     const gone = [];
     this.queue = this.queue.filter((q) => {
       const fresh = (q.again && this.inEpisode) || now - q.at <= this.staleOf(q) * 1000;
@@ -246,7 +253,7 @@ export class Speech {
     if (on) {
       const c = this.current;
       if (!c || c.opts.episode) return;
-      const left = (c.start ?? Date.now()) + c.dur * 1000 - Date.now();
+      const left = (c.start ?? jetzt()) + c.dur * 1000 - jetzt();
       if (left > EPISODE.polite * 1000) this.cutForEpisode(c);
       else {
         this.politeTimer = setTimeout(() => {
@@ -259,7 +266,7 @@ export class Speech {
     for (const q of this.queue) {
       if (!q.again) continue;
       q.again = false;
-      q.at = Date.now();
+      q.at = jetzt();
     }
     this.prune();
     this.pump();
@@ -277,7 +284,7 @@ export class Speech {
     let i = 0;
     while (i < this.queue.length && this.queue[i].opts.episode) i++;
     // (again: Seine Wartezeit beginnt erst, wenn die Folge vorbei ist)
-    this.queue.splice(i, 0, { text: c.text, voiceKey: c.voiceKey, opts: c.opts, dur: c.dur, at: Date.now(), again: true });
+    this.queue.splice(i, 0, { text: c.text, voiceKey: c.voiceKey, opts: c.opts, dur: c.dur, at: jetzt(), again: true });
   }
 
   /** Der laufende Satz endet jetzt (dropped: nicht zu Ende gesprochen – sein Untertitel geht mit, onDrop). */
@@ -291,7 +298,7 @@ export class Speech {
     if (this.supported) {
       try {
         window.speechSynthesis.cancel();
-        this.cancelAt = Date.now();
+        this.cancelAt = jetzt();
       } catch (e) {
         /* egal */
       }
@@ -306,7 +313,7 @@ export class Speech {
     // während einer Folge spricht nur sie: alles andere wartet hinter ihr (episode)
     if (this.inEpisode && !this.queue[0].opts.episode) return;
     // gleich nach cancel() verschluckt Chrome den nächsten Satz (kein Ton, oft auch kein onend): einen Augenblick warten
-    if (this.supported && this.enabled && Date.now() - this.cancelAt < CANCEL_GAP) {
+    if (this.supported && this.enabled && jetzt() - this.cancelAt < CANCEL_GAP) {
       this.deferred = true;
       setTimeout(() => {
         this.deferred = false;
@@ -320,7 +327,7 @@ export class Speech {
     const item = this.queue.shift();
     this.busy = true;
     this.current = item;
-    item.start = Date.now();
+    item.start = jetzt();
     const v = VOICES[item.voiceKey] || VOICES.board;
     item.opts.onStart?.(item.dur);
     const done = () => {
@@ -363,7 +370,7 @@ export class Speech {
   /** Uhr eines Satzes: done nach sec Sekunden (die Pause hält sie an). */
   arm(item, done, sec) {
     item.done = done;
-    item.due = Date.now() + sec * 1000;
+    item.due = jetzt() + sec * 1000;
     item.timer = setTimeout(done, sec * 1000);
   }
 
@@ -388,7 +395,7 @@ export class Speech {
   pause(p) {
     if (!!p === this.paused) return;
     this.paused = !!p;
-    const now = Date.now();
+    const now = jetzt();
     if (p) this.pausedAt = now;
     else {
       const from = this.pausedAt ?? now;
@@ -400,7 +407,7 @@ export class Speech {
     const c = this.current;
     if (c?.timer) {
       clearTimeout(c.timer);
-      if (p) c.left = Math.max(0, c.due - Date.now()) / 1000;
+      if (p) c.left = Math.max(0, c.due - jetzt()) / 1000;
       else this.arm(c, c.done, c.left ?? 0);
     }
     if (!p) this.pump();

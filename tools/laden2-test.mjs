@@ -374,7 +374,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   const { SCHOENER_BRUNNEN } = await import('../src/data.js');
   const { places } = await import('../src/map/graph.js');
   const clock = { t: 1000, timers: [], id: 0 };
-  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
   globalThis.setTimeout = (fn, ms = 0) => {
     const id = ++clock.id;
     clock.timers.push({ id, at: clock.t + ms / 1000, fn });
@@ -384,6 +384,8 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
     clock.timers = clock.timers.filter((x) => x.id !== id);
   };
   Date.now = () => Math.round(clock.t * 1000);
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   const runTimers = () => {
     for (let guard = 0; guard < 1000; guard++) {
       let k = -1;
@@ -599,9 +601,9 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
       sub.lines = sub.lines.filter((l) => l.t > 0);
       sub.showLine();
       const c = speech.current;
-      // das Studio spricht seit einer halben Sekunde, sein Untertitel steht: OMI hat etwas Wichtiges (Date.now ist
-      // hier die gestellte Uhr clock, also Spielzeit: jeder Lauf gleich, auf jedem Rechner)
-      if (asked === null && c && /^sprachstudio/.test(c.voiceKey) && Date.now() - c.start > 500 && sub.lines.some((l) => l.who === 'studio')) {
+      // das Studio spricht seit einer halben Sekunde, sein Untertitel steht: OMI hat etwas Wichtiges (performance.now
+      // ist hier die gestellte Uhr clock, also Spielzeit: jeder Lauf gleich, auf jedem Rechner)
+      if (asked === null && c && /^sprachstudio/.test(c.voiceKey) && performance.now() - c.start > 500 && sub.lines.some((l) => l.who === 'studio')) {
         asked = g.t;
         studioText = c.text;
         g.say(OMI, 'talk');
@@ -627,6 +629,7 @@ console.log('3. Eine Warteschlange, BrunnenTV zuerst:');
   }
   Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
   Date.now = saved.now;
+  performance.now = saved.perf;
   console.log('  ' + runs.map((R) => `${R.what}: still nach ${R.quiet && R.quiet.toFixed(2)} s (Satz bis ${R.cut === null ? '–' : R.cut.toFixed(2) + ' s'}), Folge ${R.ep.map((e) => `${e.text.slice(0, 14)}… ${e.at}–${(e.at + e.len).toFixed(1)} s${e.cut ? ' ABGEBROCHEN' : ''}`).join(', ')}`).join(' · '));
 }
 
