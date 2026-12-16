@@ -261,6 +261,130 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(/function pause\(\) \{\n  if \(state !== 'drive' \|\| paused\) return;/.test(mainSource()), 'pause() öffnet die Pause zweimal');
 }
 
+// ---------- Strg, Alt, ⌘ und Tastenwiederholungen ----------
+// (Audit 9, Befunde BR1, BR5 und ZS5, 16.12.2026) Kurzbefehle mit Strg, Alt oder ⌘ gehören dem Browser: Mit ihnen löst
+// keine Taste eine Spielaktion aus, lenkt, überspringt eine Szene oder nimmt dem Browser die Taste (preventDefault) – in
+// der Fahrt (input.js), in den Menüs samt großer Karte (menus.js, mapscreen.js) und bei der Taste F (fullscreen.js).
+// Und keine Wiederholung einer gehaltenen Taste wirkt wie ein neuer Druck: weder als Aktion noch als „jede Taste“
+// (Startszene) noch in einem Menü als Klick, Zurück oder Weiterfahren. Jeder keydown-Hörer des Spiels steht unten in
+// der Liste – ein neuer muss hier dazu (und dieselben Regeln einhalten).
+{
+  const { Menus, ONCE_KEYS } = await import('../src/ui/menus.js');
+  const { MapScreen } = await import('../src/ui/mapscreen.js');
+  const { bindFullscreenKey } = await import('../src/ui/fullscreen.js');
+  const CODES = [...new Set([...Object.keys(ACTIONS), FULLSCREEN_KEY, 'KeyX', 'Digit1', 'Backspace', 'Tab', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'PageUp', 'PageDown', 'NumpadEnter', 'ShiftLeft', 'ControlLeft', 'AltLeft'])];
+  const MODS = ['ctrlKey', 'altKey', 'metaKey'];
+  const body = { tagName: 'BODY' };
+  const key = (code, more = {}) => ({ code, key: code, timeStamp: 0, target: body, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...more });
+  const keep = globalThis.document;
+  globalThis.document = { activeElement: null };
+  // (eine Uhr lange nach dem Vollbild oben: Esc gehört hier nicht mehr dem Browser, fullscreen.js ESC_GRACE)
+  Object.defineProperty(globalThis.performance, 'now', { value: () => 1e9, configurable: true });
+  // in der Fahrt (input.js): mit Strg, Alt oder ⌘ nichts – auch nicht für die Taste ohne Aktion (Strg+F, Alt+Tab)
+  for (const code of CODES) {
+    for (const mod of MODS) {
+      const input = new Input();
+      const e = key(code, { [mod]: true, ctrlKey: mod === 'ctrlKey' || code === 'ControlLeft', altKey: mod === 'altKey' || code === 'AltLeft' });
+      input.onKey(e, true);
+      const what = [input.anyKey && 'überspringt', input.keys.size && 'hält ' + [...input.keys], input.pressed.size && 'löst ' + [...input.pressed] + ' aus', input.sk.edges.length && 'lenkt', e.defaultPrevented && 'nimmt dem Browser die Taste'].filter(Boolean);
+      ok(!what.length, `Fahrt: ${mod.replace('Key', '')}+${code} ${what.join(', ')}`);
+    }
+  }
+  {
+    // eine schon gehaltene Taste bleibt, wie sie ist, und lässt sich weiter loslassen; Shift stört nicht
+    const input = new Input();
+    input.onKey(key('KeyW'), true);
+    input.onKey(key('KeyS', { ctrlKey: true }), true);
+    ok(input.keys.has('gas') && !input.keys.has('brake'), `Strg+S, während W gehalten wird: ${[...input.keys]}`);
+    input.onKey(key('KeyS', { ctrlKey: true }), false);
+    input.onKey(key('KeyW', { ctrlKey: true }), false);
+    ok(!input.keys.size, `W mit gedrückter Strg-Taste losgelassen: hält ${[...input.keys]}`);
+    input.onKey(key('KeyD', { shiftKey: true }), true);
+    ok(input.keys.has('right') && input.sk.dir === 1, 'Shift+D lenkt nicht');
+  }
+  // Wiederholungen: ohne vorheriges Drücken (die Taste war beim Fokuswechsel schon unten) und nach einem Druck
+  for (const code of CODES) {
+    const input = new Input();
+    const r = key(code, { repeat: true });
+    input.onKey(r, true);
+    ok(!input.anyKey && !input.pressed.size && !input.keys.size, `Fahrt: Wiederholung von ${code} ohne Drücken wirkt (${input.anyKey ? 'überspringt ' : ''}${[...input.pressed, ...input.keys]})`);
+    input.onKey(key(code), true);
+    ok(input.anyKey, `Fahrt: ${code} zählt nicht als Taste`);
+    input.endFrame();
+    const r2 = key(code, { repeat: true });
+    input.onKey(r2, true);
+    ok(!input.anyKey && !input.pressed.size, `Fahrt: gehaltenes ${code} wirkt mit der Wiederholung noch einmal (${input.anyKey ? 'überspringt ' : ''}${[...input.pressed]})`);
+    // die Fahrtasten bleiben auch beim Halten dem Browser genommen (kein Scrollen)
+    const a = ACTIONS[code];
+    if (['left', 'right', 'gas', 'brake', 'horn'].includes(a)) ok(r2.defaultPrevented, `Fahrt: Wiederholung von ${code} scrollt`);
+  }
+  // in den Menüs (menus.js) samt großer Karte (mapscreen.js): Pause, Einstellungen und Karte mit gewähltem Ort
+  const log = [];
+  const btn = (name) => ({ tagName: 'BUTTON', name, focus() { globalThis.document.activeElement = this; log.push('Fokus ' + name); }, click() { log.push('Klick ' + name); } });
+  const btns = [btn('Weiterfahren'), btn('Neustart'), btn('Einstellungen')];
+  const screen = { querySelectorAll: () => btns, querySelector: () => btns[0] };
+  const map = Object.create(MapScreen.prototype);
+  Object.assign(map, { keys: new Set(), sel: -1, zoomBy: (f) => log.push('Zoom ' + f.toFixed(2)), select: (i) => { map.sel = i; log.push('Ort ' + i); } });
+  const m = Object.create(Menus.prototype);
+  Object.assign(m, { current: null, screens: { pause: screen, settings: screen, karte: screen }, mapScreen: map, h: { action: (x) => log.push('Aktion ' + x) }, back: () => log.push('Zurück') });
+  // Wirkungen, die eine Wiederholung nicht haben darf: Aktion, Zurück, Klick (auch der des Browsers: Enter oder Leertaste
+  // auf einem gewählten Knopf, solange nicht preventDefault), Ort der Karte ab- oder angewählt
+  const once = (e, focused) => [...log.filter((x) => /^(Aktion|Zurück|Klick|Ort)/.test(x)), ...(focused && ['Enter', 'NumpadEnter', 'Space'].includes(e.code) && !e.defaultPrevented ? ['Klick des Browsers'] : [])];
+  const press = (cur, e, { focus = null, sel = -1 } = {}) => {
+    log.length = 0;
+    m.current = cur;
+    map.sel = sel;
+    map.keys.clear();
+    globalThis.document.activeElement = focus;
+    if (focus) e.target = focus;
+    m.onKey(e);
+    return log.slice();
+  };
+  for (const cur of ['pause', 'settings', 'karte']) {
+    for (const code of CODES) {
+      for (const focus of [null, btns[1]]) {
+        for (const mod of MODS) {
+          const e = key(code, { [mod]: true });
+          const did = press(cur, e, { focus, sel: 3 });
+          ok(!did.length && !e.defaultPrevented && !map.keys.size, `Menü ${cur}: ${mod.replace('Key', '')}+${code} wirkt (${did.join(', ')}${e.defaultPrevented ? ', preventDefault' : ''})`);
+        }
+        const r = key(code, { repeat: true });
+        press(cur, r, { focus, sel: 3 });
+        const did = once(r, focus);
+        ok(!did.length, `Menü ${cur}: gehaltenes ${code} wirkt mit der Wiederholung (${did.join(', ')})`);
+      }
+    }
+  }
+  // (die Prüfung ist nicht leer: der erste Druck wirkt, Pfeile und + wiederholen weiter)
+  ok(press('pause', key('Escape')).includes('Aktion resume') && press('pause', key('KeyP')).includes('Aktion resume'), 'Pause: Esc oder P fährt nicht weiter');
+  ok(press('settings', key('Escape')).includes('Zurück') && press('settings', key('Backspace')).includes('Zurück'), 'Einstellungen: Esc geht nicht zurück');
+  ok(press('karte', key('Escape'), { sel: 3 }).includes('Ort -1'), 'Karte: Esc wählt den Ort nicht ab');
+  ok(press('pause', key('Enter')).includes('Klick Weiterfahren'), 'Pause: Enter klickt nicht');
+  ok(press('settings', key('ArrowDown', { repeat: true }), { focus: btns[0] }).includes('Fokus Neustart'), 'Menü: gehaltenes ↓ wandert nicht weiter');
+  ok(press('karte', key('Equal', { repeat: true })).some((x) => x.startsWith('Zoom')) && (press('karte', key('ArrowLeft', { repeat: true })), map.keys.has('ArrowLeft')), 'Karte: gehaltenes + oder ← wirkt nicht weiter');
+  ok(ONCE_KEYS instanceof Set && ['Escape', 'Backspace', 'KeyP', 'Enter', 'Space'].every((c) => ONCE_KEYS.has(c)), 'menus.js: ONCE_KEYS fehlt oder ist unvollständig');
+  // Taste F (fullscreen.js): ohne Strg, Alt, ⌘ und ohne Wiederholung
+  const keepWin = globalThis.window;
+  let onF = null;
+  let toggles = 0;
+  globalThis.window = { addEventListener: (k, f) => k === 'keydown' && (onF = f) };
+  globalThis.document = { fullscreenEnabled: true, fullscreenElement: null, documentElement: { requestFullscreen: () => (toggles++, Promise.resolve()) } };
+  bindFullscreenKey();
+  for (const more of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }, { repeat: true }]) onF(key(FULLSCREEN_KEY, more));
+  ok(onF && toggles === 0, `Taste F: mit Strg, Alt, ⌘ oder als Wiederholung ${toggles}-mal Vollbild`);
+  onF(key(FULLSCREEN_KEY));
+  ok(toggles === 1, 'Taste F: kein Vollbild');
+  globalThis.window = keepWin;
+  globalThis.document = keep;
+  delete globalThis.performance.now;
+  // jeder keydown-Hörer des Spiels ist oben geprüft (main.js schaltet damit nur den Ton frei)
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : f.name.endsWith('.js') ? [join(d, f.name)] : []));
+  const root = fileURLToPath(new URL('../src/', import.meta.url));
+  const hears = walk(root).flatMap((f) => (readFileSync(f, 'utf8').match(/addEventListener\('keydown', [^\n]*/g) || []).map((l) => f.slice(root.length) + ': ' + l));
+  const KNOWN = ["input.js: addEventListener('keydown', (e) => this.onKey(e, true));", "ui/fullscreen.js: addEventListener('keydown', (e) => {", "ui/menus.js: addEventListener('keydown', (e) => this.onKey(e));", "main.js: addEventListener('keydown', () => audio.init());"];
+  ok(hears.length === KNOWN.length && hears.every((h) => KNOWN.includes(h)), `keydown-Hörer, die diese Prüfung nicht kennt: ${hears.filter((h) => !KNOWN.includes(h)).join(' | ') || '(einer fehlt)'}`);
+}
+
 // ---------- Abspann: „Danke an“ ----------
 // Ein simulierter endloser Stream (das echte Spiel, tools/stream-sim.mjs): Mitgeschrieben wird von außen – jede Spende
 // beim Aufruf, jedes Gebot an der Kasse, Abos, VIPs und Raids aus den Zeilen von James und den Hinweisen am Rand. Im

@@ -36,6 +36,9 @@ function button(parent, text, action, cls = '') {
   return b;
 }
 
+/** Tasten der Menüs, die je Druck einmal wirken (onKey): Ihre Wiederholungen beim Halten zählen nicht. */
+export const ONCE_KEYS = new Set(['Escape', 'Backspace', 'KeyP', 'Enter', 'NumpadEnter', 'Space']);
+
 /** Feedback geht über GitHub: ein neues Issue im Repository des Spiels. Das Spiel selbst sendet nichts. */
 export const FEEDBACK = { url: 'https://github.com/Origamihase/racer/issues/new', hint: 'GitHub · neuer Tab · das Spiel sendet nichts' };
 
@@ -314,6 +317,17 @@ export class Menus {
     if (!this.current) return;
     // Esc im Vollbild beendet nur das Vollbild (der Browser), nicht auch noch die Pause oder ein Untermenü
     if (escapeTaken(e)) return;
+    // Kurzbefehle mit Strg, Alt oder ⌘ gehören dem Browser, wie in der Fahrt (input.js). Tasten, die einmal wirken –
+    // Esc, Rücktaste und P (Weiterfahren, Zurück, Auswahl der Karte weg), Enter und Leertaste (ein Klick) –, wirken mit
+    // ihren Wiederholungen nicht noch einmal; die Pfeile, WASD und + − wiederholen weiter. (Audit 9, Befunde BR1 und ZS5,
+    // 16.12.2026: Strg+S/Strg+D blätterten im Menü statt zu speichern bzw. ein Lesezeichen zu setzen; Esc oder P etwas
+    // länger gehalten öffnete die Pause, und die erste Wiederholung schloss sie gleich wieder – ein gehaltenes Esc sprang
+    // durch mehrere Untermenüs, ein gehaltenes Enter klickte einen Knopf immer wieder)
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.repeat && ONCE_KEYS.has(e.code)) {
+      e.preventDefault();
+      return;
+    }
     if (this.current === 'karte' && this.mapScreen.onKey(e)) return;
     // Eingabefelder behalten ihre Tasten – der Lautstärke-Regler nur ← →, mit ↑ ↓ geht es weiter
     if (e.target && /input/i.test(e.target.tagName) && e.target.type !== 'range' && e.code !== 'Escape') return;

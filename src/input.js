@@ -138,7 +138,12 @@ export class Input {
       this.releaseAll(t);
       return;
     }
-    if (down && e.metaKey) return;
+    // Kurzbefehle mit ⌘, Strg oder Alt gehören dem Browser (Strg+C kopiert, Strg+D setzt ein Lesezeichen, Alt+D geht in
+    // die Adressleiste): keine Spielaktion, kein Überspringen, kein preventDefault – wie bei der Taste F (fullscreen.js).
+    // Shift bleibt erlaubt (e.code hängt nicht davon ab); losgelassen wird weiter mit keyup. (Audit 9, Befund BR1,
+    // 16.12.2026: Strg+C schaltete den Chat ab, Strg+M den Ton, Strg+L plante einen Ladestopp, Strg+D lenkte, und
+    // Strg+D, Strg+S, Strg+A und Alt+D taten im Browser nichts mehr)
+    if (down && (e.metaKey || e.ctrlKey || e.altKey)) return;
     if (!down) {
       if (!this.codes.has(e.code)) return;
       this.codes.delete(e.code);
@@ -146,15 +151,19 @@ export class Input {
       this.syncKeys();
       return;
     }
-    this.anyKey = true;
-    this.lastDevice = 'keyboard';
-    if (!a) return;
-    // Fahrtasten nicht scrollen lassen, aber Leertaste und Pfeile auf sichtbaren Menü-Knöpfen dem Browser lassen
-    const onButton = e.target && e.target.tagName === 'BUTTON' && e.target.offsetParent !== null;
-    if (DRIVE_KEYS.has(a) && !onButton) e.preventDefault();
     // Wiederholungen zählen nicht – nur, ob die Taste gehalten wird. Eine Wiederholung ohne vorheriges Drücken
     // (die Taste war beim Fokuswechsel schon unten) bleibt ebenfalls ohne Wirkung, bis sie neu gedrückt wird.
-    if (e.repeat || this.codes.has(e.code)) return;
+    // Das gilt auch fürs Überspringen einer Szene (anyKey). (Audit 9, Befund BR5, 16.12.2026: anyKey stand vor dieser
+    // Prüfung – Enter auf „Losfahren“ oder ↑ etwas länger gehalten übersprang die Startszene mit der Wiederholung)
+    const repeat = e.repeat || this.codes.has(e.code);
+    if (!repeat) this.anyKey = true;
+    this.lastDevice = 'keyboard';
+    if (!a) return;
+    // Fahrtasten nicht scrollen lassen (auch nicht mit ihren Wiederholungen), aber Leertaste und Pfeile auf sichtbaren
+    // Menü-Knöpfen dem Browser lassen
+    const onButton = e.target && e.target.tagName === 'BUTTON' && e.target.offsetParent !== null;
+    if (DRIVE_KEYS.has(a) && !onButton) e.preventDefault();
+    if (repeat) return;
     this.codes.add(e.code);
     if (!this.keys.has(a)) this.pressed.add(a);
     if (a in STEER_DIR) this.sk.press(e.code, STEER_DIR[a], t);
