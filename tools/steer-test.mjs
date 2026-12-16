@@ -639,6 +639,19 @@ section('Lenkempfindlichkeit und ruhiger Blick (16.12.2026)');
     // vorher (harte Kappe, ungefilterte Gier): 4657 / 1880 / 1398 °/s² ganz rechts, 5045 / 1517 / 1124 ganz links
     check(`${kmh} km/h: kein Ruck im Blick (Gier-Beschleunigung ganz links < 700 °/s², ganz rechts < 1800)`, yb.acc < 700 && ya.acc < 1800, `${yb.acc.toFixed(0)} / ${ya.acc.toFixed(0)} °/s²`);
   }
+  // „Auch auf der Landstraße ruckelt die Lenkung mit der Tastatur bei niedriger Geschwindigkeit sehr“: langsam dreht
+  // die Nase ganz links höchstens um SENS.ang (vorher bei 30–70 km/h bis 12,6°, Schwenk bis 181 °/s)
+  for (const kmh of [30, 50, 70]) {
+    const y = yawOf(kmh, 0);
+    const r = hold(kmh, 0);
+    const ang = (Math.max(...r.map((o) => Math.abs(o.psi))) * 180) / Math.PI;
+    check(`${kmh} km/h ganz links: Nase höchstens 6,5°, Schwenk < 40 °/s, Ruck < 500 °/s²`, ang <= 6.5 && y.rate < 40 && y.acc < 500, `${ang.toFixed(1)}°, ${y.rate.toFixed(0)} °/s, ${y.acc.toFixed(0)} °/s²`);
+  }
+  const s1 = { vq: 0 };
+  check('ganz rechts bleibt die Querfahrt unverändert (auch langsam, mit Sportreifen)', [5, 8, 11, 14, 30].every((v) => {
+    steerParams(s1, { v, wet: 0, latMul: 1.36, sens: 1, wetGrip: 0.66 });
+    return Math.abs(s1.vq - STEER.vLat * 1.36 * Math.min(1, v / STEER.vFull) * agileSteer(v)) < 1e-9;
+  }));
   const mid = hold(100, 0.5);
   const lo = hold(100, 0);
   const hi = hold(100, 1);

@@ -53,10 +53,12 @@ export const STEER = {
 
 /**
  * Lenkempfindlichkeit 0 … 1 (Regler in den Fahreinstellungen): bei 0 lenkt die Taste mit lat der vollen
- * Querfahrt, Aufbau und Gegenlenken laufen mit rate, das Loslassen mit down der Geschwindigkeit; bei 1 alles voll.
+ * Querfahrt, Aufbau und Gegenlenken laufen mit rate, das Loslassen mit down der Geschwindigkeit, und die Querfahrt ist
+ * höchstens ang × Tempo (die Nase dreht höchstens um ≈ ang rad; bei 1 angMax, das die gemessene Abstimmung nie
+ * erreicht); bei 1 alles voll.
  * (Bis 16.12.2026 war 0 nur 0,8 und 0,92 – kaum ein Unterschied zu 1.)
  */
-export const SENS = { lat: 0.5, rate: 0.55, down: 0.75 };
+export const SENS = { lat: 0.5, rate: 0.55, down: 0.75, ang: 0.1, angMax: 0.7 };
 
 /** Kurvenhilfe: welcher Anteil der Kurve von selbst gefahren wird. */
 export const CURVE_ASSIST = { aus: 0, sanft: 0.5, stark: 0.85 };
@@ -128,6 +130,9 @@ export function steerParams(out, q) {
   const sv = SENS.lat + (1 - SENS.lat) * sens;
   const sr = SENS.rate + (1 - SENS.rate) * sens;
   out.vq = STEER.vLat * (q.latMul || 1) * sv * (1 - STEER.wetLat * wetK) * low * agileSteer(q.v);
+  // … und langsam (Landstraße, Ort, Baustelle) dreht die Nase nicht weiter als SENS.ang (Querfahrt zu Tempo): Bei
+  // 50 km/h ließ die volle Querfahrt den Blick um 20° herumschwenken („ruckelt bei niedriger Geschwindigkeit sehr“)
+  out.vq = Math.min(out.vq, Math.max(0.5, q.v) * (SENS.ang + (SENS.angMax - SENS.ang) * sens));
   out.calm = calmSteer(q.v);
   out.up = STEER.up * slow * sr;
   out.down = STEER.down * slow * (SENS.down + (1 - SENS.down) * sens);
