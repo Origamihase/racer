@@ -19,10 +19,19 @@ import { FarShadow, FAR_LAYER } from './farshadow.js';
 // hinten und endete 50–130 m voraus mit einer harten Kante. Am Rand laufen die Schatten jetzt aus: kurz an den
 // Seiten und hinten, lang an der fernen Kante (bei „hoch“ von knapp 120 bis 180 m).
 const SHADOW = { u: 96, v: 176, back: 40, side: 30, edge: 0.04, far: 0.29 };
-// so weit (Bogenmaß, 4°) darf der Kurs von der Ausrichtung des Schattenkastens abweichen, bevor er sich neu ausrichtet
+// so weit (Bogenmaß, 6°) darf der Kurs von der Ausrichtung des Schattenkastens abweichen, bevor er sich neu ausrichtet
 // (placeShadow): Bis dahin liegt sein Raster fest auf der Welt. Am fernen Ende (gut 130 m voraus) liegt er dann
-// höchstens 9 m quer daneben, bei einer halben Breite von 48 m („mittel“ 34 m)
-export const SH_DREH = (4 * Math.PI) / 180;
+// höchstens 14 m quer daneben, bei einer halben Breite von 48 m („mittel“ 34 m). Beim Neuausrichten eilt er dem Kurs um
+// SH_VOR · SH_DREH in die Richtung voraus, in die die Kurve dreht: Bis zum nächsten Mal dreht sich die Straße dann
+// (1 + SH_VOR) · SH_DREH weit. Mit 4° und ohne Vorlauf fielen die Treppchen aller Schattenkanten in einer engen
+// Landstraßenkurve (R 110 m, 100 km/h) 3,6-mal je Sekunde neu (Testfahrt 16.12.2026: „Die flimmernden Schatten waren
+// an einer Landstraße besonders stark“), jetzt 1,4-mal.
+export const SH_DREH = (6 * Math.PI) / 180;
+export const SH_VOR = 0.75;
+// ebenso für die weite Karte (farshadow.js, 520 m breit, bis gut 700 m voraus): Bis zur Testfahrt vom 16.12.2026
+// drehte sie sich in jeder Kurve Bild für Bild mit dem Kurs und rastete nur auf das Rücken mit s ein, an Steigungen
+// und in Kurven krochen die Schatten der Bäume und Häuser neben der Straße darum ständig
+export const FAR_DREH = (8 * Math.PI) / 180;
 // three.js füllt Schatten bis genau an den Kastenrand und schaltet dahinter hart auf „kein Schatten“. Hier laufen
 // sie stattdessen weich aus (shadowCoord 0…1 über den Kasten; v wächst in Fahrtrichtung). Die Blickrichtung längs
 // der Straße (+1 voraus … −1 zurück) steht in uFar.z (curve.js, placeShadow setzt sie), damit gerade die ferne
@@ -134,6 +143,9 @@ const _sS = new THREE.Vector3();
 const _upS = new THREE.Vector3();
 const _uS = new THREE.Vector3();
 const _vS = new THREE.Vector3();
+const _upF = new THREE.Vector3();
+const _uF = new THREE.Vector3();
+const _vF = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
 const FORWARD = new THREE.Vector3(0, 0, -1);
 const _m4 = new THREE.Matrix4();
@@ -142,6 +154,15 @@ const _q2 = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 const _s = new THREE.Vector3();
 const AXIS_Z = new THREE.Vector3(0, 0, 1);
+
+/**
+ * Ausrichtung eines Schattenkastens (Kurs a, rad): bleibt, bis der Kurs psi mehr als grenze davon abweicht; dann eilt
+ * sie ihm um SH_VOR · grenze in die Richtung voraus, in die er sich dreht.
+ */
+export function ausrichten(a, psi, grenze) {
+  const ab = Math.atan2(Math.sin(psi - a), Math.cos(psi - a));
+  return Math.abs(ab) > grenze ? psi + Math.sign(ab) * SH_VOR * grenze : a;
+}
 
 // Farben des Himmels als lineare HDR-Werte (dahinter in Klammern, was nach Sättigung und den Tonwerten der Welt,
 // fx/tonwerte.js, auf dem Bildschirm steht). Der Nebel hat die Farbe des Horizonts: so verschwindet das Ende der Welt im
@@ -599,9 +620,14 @@ export class Sky {
     this.eU = new THREE.Vector3();
     this.eV = new THREE.Vector3();
     this.shadowAxes();
-    // Achsen des Kastens der Sonne (placeShadow, im Rahmen der Sonne eingerastet) und die Lage des Spielers dort
+    // Achsen des Kastens der Sonne (placeShadow, im Rahmen der Sonne eingerastet) und die Lage des Spielers dort;
+    // dazu die der weiten Karte (far*, ebenso eingerastet) und deren Verschiebung um die Lage des Spielers
     this.shU = this.eU.clone();
     this.shV = this.eV.clone();
+    this.farU = this.eU.clone();
+    this.farV = this.eV.clone();
+    this.farUp = new THREE.Vector3(0, 0, -1);
+    this.farOff = { u: 0, v: 0 };
     this.shOdo = null;
     this.shadowK = 0;
     this.shadowBox();
@@ -1174,7 +1200,10 @@ export class Sky {
     if (this.onEnv) this.onEnv(this.envTarget.texture);
   }
 
-  /** Achsen der weiten Karte (farshadow.js, „oben“ = Fahrtrichtung im Bild); die der Sonne setzt placeShadow. */
+  /**
+   * Achsen eines Schattenbilds, dessen Kasten genau in Fahrtrichtung läge („oben“ = Fahrtrichtung im Bild): nur der
+   * Anfang. Beide Karten rastet placeShadow im Rahmen der Sonne ein (shU/shV, farU/farV).
+   */
   shadowAxes() {
     this.eU.crossVectors(FORWARD, this.sunDir).normalize();
     this.eV.crossVectors(this.sunDir, this.eU);
@@ -1196,7 +1225,6 @@ export class Sky {
     this.sunDir.applyAxisAngle(UP, -psi);
     this.envRotation.set(0, -psi, 0);
     this.scene.environmentRotation.copy(this.envRotation);
-    this.shadowAxes();
   }
 
   setOvercast(v) {
@@ -1240,7 +1268,7 @@ export class Sky {
    * mehr als SH_DREH davon abweicht; dann richtet er sich einmal neu aus (ein Bild, in dem die Treppchen neu
    * fallen, statt in jedem). Kein zusätzlicher Aufruf: nur andere Zahlen für dieselbe Schattenkamera.
    */
-  placeShadow(camera, s, y = this.shOdo ? this.shOdo.y : 0) {
+  placeShadow(camera, s, y = this.shOdo ? this.shOdo.y : 0, kappa = 0, xref = 0) {
     const sh = this.sun.shadow;
     const size = sh.mapSize.x;
     const k = this.shadowBox();
@@ -1249,10 +1277,14 @@ export class Sky {
     const psi = this.psi;
     // Lage des Spielers (Ursprung des Bilds) in S mitführen; nach einem Sprung neu beginnen
     let o = this.shOdo;
+    // Die Mitte der Straße rückt dabei nicht um s weiter, sondern um (1 − xref · kappa) · s: Längentreu ist die Welt
+    // an der Bezugslinie xref (curve.js cwSample), auf der Landstraße 7,25 m rechts der Mitte. In einer engen Kurve
+    // (R 110 m) sind das 6,6 % weniger: Bis zur Testfahrt vom 16.12.2026 lief das Raster dort darum jedes Bild bis zu
+    // 6 cm (ein Texel) gegen die Welt, und die Schatten flimmerten an der Landstraße
     if (!o || !(Math.abs(s - o.s) < 60) || !(Math.abs(y - o.y) < 30)) {
-      o = this.shOdo = { s, y, psi, x: 0, h: 0, z: 0, a: psi };
+      o = this.shOdo = { s, y, psi, kappa, xref, x: 0, h: 0, z: 0, a: psi, af: psi };
     } else {
-      const ds = s - o.s;
+      const ds = (s - o.s) * (1 - ((xref + o.xref) / 2) * ((kappa + o.kappa) / 2));
       const pm = o.psi + Math.atan2(Math.sin(psi - o.psi), Math.cos(psi - o.psi)) / 2;
       o.x -= Math.sin(pm) * ds;
       o.z -= Math.cos(pm) * ds;
@@ -1260,12 +1292,24 @@ export class Sky {
       o.s = s;
       o.y = y;
       o.psi = psi;
+      o.kappa = kappa;
+      o.xref = xref;
     }
-    // Ausrichtung des Kastens in S: bleibt, bis der Kurs mehr als SH_DREH davon abweicht
-    if (Math.abs(Math.atan2(Math.sin(psi - o.a), Math.cos(psi - o.a))) > SH_DREH) o.a = psi;
+    // Ausrichtung des Kastens in S: bleibt, bis der Kurs mehr als SH_DREH davon abweicht, dann eilt sie ihm voraus
+    o.a = ausrichten(o.a, psi, SH_DREH);
     // Achsen in S (Sonne dort fest; im Linksverkehr gespiegelt wie in turn), dann ins Bild gedreht (um −psi)
     _sS.copy(this.sunDirMap);
     if (this.mirror) _sS.x = -_sS.x;
+    // die weite Karte ebenso (farshadow.js place legt sie damit)
+    o.af = ausrichten(o.af, psi, FAR_DREH);
+    _upF.set(-Math.sin(o.af), 0, -Math.cos(o.af));
+    _uF.crossVectors(_upF, _sS).normalize();
+    _vF.crossVectors(_sS, _uF);
+    this.farU.copy(_uF).applyAxisAngle(UP, -psi);
+    this.farV.copy(_vF).applyAxisAngle(UP, -psi);
+    this.farUp.copy(_upF).applyAxisAngle(UP, -psi);
+    this.farOff.u = _uF.x * o.x + _uF.y * o.h + _uF.z * o.z;
+    this.farOff.v = _vF.x * o.x + _vF.y * o.h + _vF.z * o.z;
     _upS.set(-Math.sin(o.a), 0, -Math.cos(o.a));
     _uS.crossVectors(_upS, _sS).normalize();
     _vS.crossVectors(_sS, _uS);
@@ -1335,8 +1379,8 @@ export class Sky {
       this.spinRotors(t);
     }
 
-    this.placeShadow(camera, s, view && view.y != null ? view.y : undefined);
-    this.far.place(camera, s, this.sunDir, this.eU, this.eV);
+    this.placeShadow(camera, s, view && view.y != null ? view.y : undefined, view ? view.kappa || 0 : 0, view ? view.xref || 0 : 0);
+    this.far.place(camera, this.sunDir, this.farU, this.farV, this.farUp, this.farOff);
     // Formen der Ferne (rowcull.js): Für die Schattenkarten zählte der Abstand zu der Kamera, der ihr Kasten folgt.
     // Zurzeit braucht ihn keine von beiden – die Karte der Sonne zeigt überall die Nahform, die weite überall die
     // Fernform (FORMEN) –, das Auge steht aber bereit, sobald eine wieder nach Abstand wechselt

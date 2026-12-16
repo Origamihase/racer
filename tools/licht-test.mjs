@@ -220,6 +220,8 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     return { sun, eU, eV };
   };
   const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.25, 3200);
+  // Oben in der Karte liegt voraus (Sky.placeShadow: farUp)
+  const VOR = new THREE.Vector3(0, 0, -1);
   const at = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(sunUniforms.uFarM.value);
   let worst = 0;
   let depthBad = 0;
@@ -231,8 +233,10 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
     cam.position.set((k % 7) - 3, 1.3 + (k % 5), 0);
     cam.lookAt(cam.position.x + Math.sin(k * 0.05) * 0.2, 1, -50);
     cam.updateMatrixWorld(true);
+    // geradeaus: Der Spieler steht nach s Metern bei z = −s im Rahmen der Sonne (Sky.placeShadow, farOff)
     const s = 1000 + k * 333.3;
-    far.place(cam, s, sun, eU, eV);
+    const off = { u: -eU.z * s, v: -eV.z * s };
+    far.place(cam, sun, eU, eV, VOR, off);
     // Mitte des Kastens am Boden
     const c = far.camera.position.clone().addScaledVector(sun, -FAR.depth / 2);
     const m = at(c.x, 0, c.z);
@@ -246,8 +250,8 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
       if (!(q.x > 0.02 && q.x < 0.98 && q.y > 0.02 && q.y < 0.98)) coverBad++;
     }
     // eingerastet: die Lage der Karte gegen die Welt (die mit s nach +z rückt) ist ein ganzes Vielfaches eines Punkts
-    const u = eU.x * c.x + eU.z * c.z;
-    const v = eV.x * c.x + eV.z * (c.z - s);
+    const u = eU.x * c.x + eU.z * c.z + off.u;
+    const v = eV.x * c.x + eV.z * c.z + off.v;
     const fu = Math.abs(u / (FAR.u / far.size) - Math.round(u / (FAR.u / far.size)));
     const fv = Math.abs(v / (FAR.v / far.size) - Math.round(v / (FAR.v / far.size)));
     if (fu > 1e-6 || fv > 1e-6) snapBad++;
@@ -261,7 +265,7 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   far.setSize(0);
   ok(!far.on && U.x === 0, 'wieder aus: Stärke 0');
   const before = sunUniforms.uFarM.value.clone();
-  far.place(cam, 5, ...Object.values(axes(0)));
+  far.place(cam, ...Object.values(axes(0)), VOR, { u: 0, v: 5 });
   ok(before.equals(sunUniforms.uFarM.value) && U.x === 0, 'aus: place stellt nichts');
   // dieselben Ränder wie die feine Karte, und wer Schatten wirft, liegt auf der Ebene der weiten Karte
   const curveSrc = readFileSync(new URL('../src/curve.js', import.meta.url), 'utf8');
