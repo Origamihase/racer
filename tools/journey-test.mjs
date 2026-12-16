@@ -860,6 +860,12 @@ function drift(N, a, b) {
 // lange (gemessen 19,8 / 22,2 / 24,2 min im Stream, 15,8 / 19,6 / 23,2 min auf der Autobahn). Grenzen in Minuten je
 // 100 %, die ursprünglichen geteilt durch AKKU_TEMPO:
 const AKKU_BOUNDS = { stream: [8 / AKKU_TEMPO, 13 / AKKU_TEMPO], ab: [6.5 / AKKU_TEMPO, 13 / AKKU_TEMPO] };
+// Einnahmen je Minute (das Geld am Ende des Streams, nach allen Kosten, durch seine Minuten), gemessen am 16.12.2026
+// mit den Startwerten unten: 592 / 404 / 228 €/min. Die Grenzen lassen dem Tuning Raum (die Hälfte bis das Doppelte);
+// ein Einheiten- oder Faktorfehler im Geld (Cent statt Euro, eine Uhr der Kasse um eine Zehnerpotenz daneben) fällt
+// auf. Bis dahin maß der Prüfstand die Zahl nur (Code-Audit 9, Befund WT5, 16.12.2026). Den Maßstab der Aktivität
+// (economy.js activity) prüft geld-test: Hier stünde er nach wenigen Minuten ohnehin am Deckel.
+const GELD_JE_MIN = { zügig: 592, mittel: 404, gemütlich: 228 };
 // Minuten, die 100 % Akku reichen (aus dem Verbrauch je Sekunde)
 const akkuMin = (used, t) => (used > 0 ? (100 / (used / t)) / 60 : Infinity);
 function akkuLine(a) {
@@ -881,6 +887,8 @@ for (const { driver, m } of rows) {
     ok(st >= AKKU_BOUNDS.stream[0] && st <= AKKU_BOUNDS.stream[1], `Akku, ${driver.name}: 100 % reichen im Stream ${fmt(st, 1)} min (erlaubt ${AKKU_BOUNDS.stream.join(' bis ')})`);
     ok(ab >= AKKU_BOUNDS.ab[0] && ab <= AKKU_BOUNDS.ab[1], `Akku, ${driver.name}: 100 % reichen auf der Autobahn ${fmt(ab, 1)} min (erlaubt ${AKKU_BOUNDS.ab.join(' bis ')})`);
   }
+  const geld = GELD_JE_MIN[driver.name];
+  if (HOURS >= 3) ok(m.money / h / 60 >= geld / 2 && m.money / h / 60 <= geld * 2, `Einnahmen, ${driver.name}: ${fmt(m.money / h / 60, 2)} €/min (erlaubt ${geld / 2} bis ${geld * 2}, gemessen ${geld})`);
   const legs = (a, b) => {
     const L = m.legs.filter((l) => l.km >= a && l.km < b);
     if (!L.length) return '–';
