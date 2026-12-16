@@ -29,6 +29,12 @@ export const HORN = { freq: [410, 512], mix: [1, 0.85], detune: [-4, 3], attack:
  */
 export const WOLOLO = { url: 'audio/wololo.mp3', vol: 0.8, dur: 1.6, duck: 0.5 };
 
+/**
+ * Die Straße draußen (Audio.strasse): Rauschen der Stadt (Tiefpass Hz, Lautstärke), ein vorbeifahrendes Auto alle
+ * auto[0] … auto[1] s (autoVol), ein Vogel alle vogel[0] … vogel[1] s (vogelVol).
+ */
+export const AUSSEN = { rauschen: [420, 0.09], auto: [3.5, 8], autoVol: 0.1, vogel: [2.5, 6], vogelVol: 0.04 };
+
 export class Audio {
   /** makeClip: baut das Abspielgerät für Wololo (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
   constructor(makeClip = () => new window.Audio()) {
@@ -153,6 +159,15 @@ export class Audio {
     sf.frequency.value = 2200;
     this.siren.connect(sf).connect(this.sirenGain).connect(this.sfx);
     this.siren.start();
+    // Straße draußen (Kaugummiautomat: Mini Adam steht auf dem Gehweg): fernes Stadtrauschen, tief und weich
+    const street = noise();
+    this.streetFilter = ctx.createBiquadFilter();
+    this.streetFilter.type = 'lowpass';
+    this.streetFilter.frequency.value = AUSSEN.rauschen[0];
+    this.streetGain = ctx.createGain();
+    this.streetGain.gain.value = 0;
+    street.connect(this.streetFilter).connect(this.streetGain).connect(this.amb);
+    this.aussenT = { auto: AUSSEN.auto[0], vogel: AUSSEN.vogel[0] / 2 };
     this.ready = true;
     this.rainTick = 0;
   }
@@ -168,7 +183,7 @@ export class Audio {
   }
 
   /** Laufende Geräusche an den Fahrzustand anpassen. */
-  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0, rough = 0 }) {
+  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0, rough = 0, aussen = 0 }) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const v = paused ? 0 : speed;
@@ -207,6 +222,155 @@ export class Audio {
       this.absT = 1 / 14;
       this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + OPTIK.random() * 40, q: 1.2 });
     }
+    this.strasse(dt, paused ? 0 : aussen);
+  }
+
+  /**
+   * Die Straße draußen (aussen 0 … 1; am Kaugummiautomaten, solange Mini Adam auf dem Gehweg steht): leises Rauschen der
+   * Stadt, das langsam atmet, alle paar Sekunden ein Auto, das vorbeifährt, und ein Vogel, der zwei-, dreimal zwitschert.
+   */
+  strasse(dt, aussen) {
+    const t = this.ctx.currentTime;
+    const A = AUSSEN;
+    const atmen = 1 + 0.25 * Math.sin(t * 0.7) + 0.15 * Math.sin(t * 1.9);
+    this.streetGain.gain.setTargetAtTime(aussen * A.rauschen[1] * atmen, t, 0.25);
+    this.streetFilter.frequency.setTargetAtTime(A.rauschen[0] * (0.9 + 0.2 * Math.sin(t * 0.33)), t, 0.4);
+    if (aussen <= 0.05) return;
+    const T = this.aussenT;
+    T.auto -= dt;
+    T.vogel -= dt;
+    if (T.auto <= 0) {
+      T.auto = A.auto[0] + OPTIK.random() * (A.auto[1] - A.auto[0]);
+      this.vorbei(aussen);
+    }
+    if (T.vogel <= 0) {
+      T.vogel = A.vogel[0] + OPTIK.random() * (A.vogel[1] - A.vogel[0]);
+      this.vogel(aussen);
+    }
+  }
+
+  /** Ein Auto fährt draußen vorbei: Rauschen, das an- und abschwillt und dabei tiefer wird. */
+  vorbei(v = 1) {
+    if (!this.ready) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    const dur = 1.6 + OPTIK.random() * 0.8;
+    const n = ctx.createBufferSource();
+    n.buffer = this.noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 0.9;
+    f.frequency.setValueAtTime(900, t0);
+    f.frequency.exponentialRampToValueAtTime(380, t0 + dur);
+    const g = ctx.createGain();
+    g.gain.value = 0.0001;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(AUSSEN.autoVol * v, t0 + dur * 0.45);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    n.connect(f).connect(g).connect(this.amb);
+    n.start(t0, OPTIK.random());
+    n.stop(t0 + dur + 0.05);
+  }
+
+  /** Ein Vogel: zwei bis vier schnelle, hohe Triller nach oben. */
+  vogel(v = 1) {
+    const f = 2800 + OPTIK.random() * 1400;
+    const n = 2 + Math.floor(OPTIK.random() * 3);
+    for (let i = 0; i < n; i++) this.tone(f * (1 + 0.04 * i), 0.07, 'sine', AUSSEN.vogelVol * v, i * 0.11, f * 1.35);
+  }
+
+  // --- Kaugummiautomat (scenes/kaugummi-ton.js sagt, wann) ----------------------------------------------------------
+
+  /** Mini Adam steigt aus: Tür auf und zu, der Karton aus Alsfeld plumpst auf den Gehweg. */
+  kgAussteigen() {
+    this.tuer(0);
+    this.noiseBurst(0.12, 0.09, { type: 'lowpass', freq: 260, q: 1.4, when: 0.55 });
+    this.tone(150, 0.1, 'triangle', 0.05, 0.55, 90);
+  }
+
+  /** Mini Adam steigt wieder ein: Tür zu. */
+  kgEinsteigen() {
+    this.tuer(0, true);
+  }
+
+  /** Autotür: das Schloss klickt auf, (zu: nur) der dumpfe Schlag. */
+  tuer(when = 0, nurZu = false) {
+    if (!nurZu) this.tone(1900, 0.025, 'square', 0.0375, when, 1300);
+    const w = when + (nurZu ? 0 : 0.32);
+    this.noiseBurst(0.14, 0.325, { type: 'lowpass', freq: 220, q: 1.1, when: w });
+    this.tone(95, 0.12, 'sine', 0.225, w, 70);
+    this.tone(2400, 0.02, 'square', 0.025, w + 0.01, 1800);
+  }
+
+  /** Münze in den Schlitz: ein heller Blechklang, dann klimpert sie innen hinunter. */
+  kgMuenze() {
+    this.tone(3520, 0.16, 'sine', 0.14);
+    this.tone(5280, 0.09, 'sine', 0.072);
+    for (let i = 0; i < 4; i++) this.tone(2400 - i * 260, 0.035, 'triangle', 0.088 * (1 - i * 0.18), 0.1 + i * 0.055 - i * i * 0.006);
+  }
+
+  /** Der Drehgriff: eine Ratsche, die über secs Sekunden einrastet, am Ende ein satter Klack. */
+  kgGriff(secs = 0.45) {
+    const n = Math.max(3, Math.min(9, Math.round(secs / 0.06)));
+    for (let i = 0; i < n; i++) this.noiseBurst(0.018, 0.12, { type: 'bandpass', freq: 2300 + (i % 2) * 400, q: 4, when: (i * secs) / n });
+    this.noiseBurst(0.05, 0.21, { type: 'lowpass', freq: 700, q: 2, when: secs });
+    this.tone(330, 0.05, 'square', 0.06, secs, 220);
+  }
+
+  /**
+   * Das Ding rollt in die Ausgabe und schlägt an die Klappe: ein Kaugummi dumpf (tock), eine Kapsel mit
+   * Glibber-Spielzeug hohl und plastikhell; zwei auf einmal (doppelt) klackern zweimal.
+   */
+  kgFall(kapsel = false, doppelt = false) {
+    this.noiseBurst(0.22, 0.045, { type: 'bandpass', freq: 520, q: 2, slideTo: 300 });
+    const hit = (w) => {
+      if (kapsel) {
+        this.tone(1250, 0.06, 'triangle', 0.075, w, 1050);
+        this.tone(640, 0.08, 'sine', 0.0525, w + 0.005);
+      } else {
+        this.tone(520, 0.07, 'sine', 0.09, w, 380);
+        this.noiseBurst(0.03, 0.06, { type: 'lowpass', freq: 900, when: w });
+      }
+    };
+    hit(0.2);
+    hit(0.31);
+    if (doppelt) {
+      hit(0.27);
+      hit(0.38);
+    }
+  }
+
+  /** Scambetrug: Der Griff ist herum, aber es fällt nichts – nur ein hohles Klonk im leeren Schacht. */
+  kgLeer() {
+    this.tone(180, 0.22, 'sine', 0.05, 0.12, 150);
+    this.noiseBurst(0.08, 0.025, { type: 'bandpass', freq: 380, q: 6, when: 0.12 });
+  }
+
+  /** Die Blechklappe der Ausgabe geht auf (ein kurzes Quietschen). */
+  kgKlappe() {
+    this.tone(1650, 0.11, 'sawtooth', 0.048, 0, 2150);
+    this.noiseBurst(0.04, 0.12, { type: 'highpass', freq: 2500 });
+  }
+
+  /** … und schlägt wieder zu. */
+  kgKlappeZu() {
+    this.noiseBurst(0.04, 0.3, { type: 'bandpass', freq: 1400, q: 1.5 });
+    this.tone(880, 0.05, 'square', 0.075, 0, 700);
+  }
+
+  /** Mini Adam schaut in die leere Klappe: ein trauriges „Wah-wah-wah-waaah“ wie eine gestopfte Posaune. */
+  kgScam() {
+    const t = [[0, 392, 0.2], [0.22, 370, 0.2], [0.44, 349.23, 0.2], [0.66, 329.63, 0.6]];
+    for (const [w, f, d] of t) {
+      this.tone(f, d, 'sawtooth', 0.022, w, d > 0.3 ? f * 0.94 : null);
+      this.tone(f / 2, d, 'sine', 0.02, w);
+    }
+  }
+
+  /** Die Wette ging auf „Ja“: ein kleiner Tusch. */
+  kgJa() {
+    [659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.06, i * 0.09));
+    this.tone(1318.5, 0.45, 'sine', 0.04, 0.27);
   }
 
   /** Ein Rad über eine Fuge (game/fahrbahn.js): ein dumpfes Klack, power 0 … 1. */
@@ -217,6 +381,11 @@ export class Audio {
 
   // --- Einmal-Geräusche ------------------------------------------------
   env(node, t0, a, peak, decay) {
+    // schon vor t0 leise: Bis zu ihrem ersten Ereignis trägt eine Verstärkung ihren Grundwert 1. Fällt der Start der
+    // Quelle auf den Abtastwert davor, geht ein Knacks in voller Stärke durch – hörbar bei Rauschen mit Hochpass, der den
+    // Sprung vom Stillstand auf den ersten Rauschwert ganz durchlässt (16.12.2026, OfflineAudioContext: Spitze 0,71
+    // statt 0,18 in der Hörprobe am Kaugummiautomaten; betraf auch Plätschern in BrunnenTV-Hymne und Wasserspiel)
+    node.gain.value = 0.0001;
     node.gain.setValueAtTime(0.0001, t0);
     node.gain.exponentialRampToValueAtTime(peak, t0 + a);
     node.gain.exponentialRampToValueAtTime(0.0001, t0 + a + decay);
@@ -525,6 +694,8 @@ export class Audio {
     o.type = type;
     o.frequency.setValueAtTime(freq, t0);
     const g = ctx.createGain();
+    // (wie env: schon vor t0 still)
+    g.gain.value = 0;
     g.gain.setValueAtTime(0, t0);
     g.gain.linearRampToValueAtTime(vol, t0 + 0.006);
     g.gain.setValueAtTime(vol, t0 + dur - 0.012);
