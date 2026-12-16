@@ -33,7 +33,7 @@ import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
 import { UI } from '../src/ui/ui.js';
 import { cockpitParts, HOMES } from '../src/ui/sicht.js';
-import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { makeStream, DRIVERS, mulberry32 } from './stream-sim.mjs';
 import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
 
@@ -914,6 +914,120 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     ok(g.over && g.over.reason === 'stream' && Math.abs(g.t - t0 - plan) < 0.3, `Hängende Sprachausgabe: Abspann ${g.over ? (g.t - t0).toFixed(1) + ' s' : 'nie'} nach dem Fenster, Obergrenze ${plan.toFixed(1)} s`);
   }
   console.log(`  Streamende: Der Abschiedssatz spricht aus, dann der Abspann (${zeilen.join(', ')})`);
+}
+
+// --- OMIs Ausfahrt-Ansage nach einem Gebot ----------------------------------------------------------------------------
+// (Audit 8, Befund N2, 16.12.2026) OMI nennt die nächste Ausfahrt am ersten Vorwegweiser samt Plan („Dort fahren wir
+// ab.“ / „Wir bleiben auf der A66.“). Ein Gebot bis J.lock davor plant den Zweig neu; drehte es den Plan dort, blieb ihr
+// Satz falsch stehen – wer nach Gehör fuhr, fuhr falsch. Die ganze Art an echten Streams mit echter Sprachausgabe
+// (src/speech.js mit einer Uhr im Spieltakt: Was zu lange wartet, entfällt): Nach jeder Ansage kommt ein Gebot wie im
+// Spiel (changeNavi: James, Ansage des neuen Ziels) zu einem zufälligen Moment zwischen ihr und J.lock, wo es geht auf
+// ein Ziel, das den Plan dort dreht; dazu die Gebote des Spiels selbst. An jeder Gabelung, über die der Wagen fährt,
+// passt das Letzte, was OMI über sie gesagt hat (begonnen, nicht nur eingereiht), zum Plan der Route dort.
+{
+  const vorher = fails;
+  const { J } = await import('../src/game/trip.js');
+  const { routeTo } = await import('../src/map/graph.js');
+  const { EXIT_CALL } = await import('../src/game/parts/ziel.js');
+  ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
+  const T = DATA.BOARD.exit;
+  const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
+  const N = { gesagt: 0, gebote: 0, gedreht: 0, korrigiert: 0 };
+  const falsch = [];
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now };
+  const clock = { t: 1e6, timers: [], id: 0 };
+  const tick = (ms) => {
+    const end = clock.t + ms;
+    for (;;) {
+      const due = clock.timers.filter((q) => q.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      clock.t = Math.max(clock.t, due.at);
+      clock.timers = clock.timers.filter((q) => q !== due);
+      due.fn();
+    }
+    clock.t = end;
+  };
+  globalThis.setTimeout = (fn, ms = 0) => {
+    clock.timers.push({ id: ++clock.id, at: clock.t + ms, fn });
+    return clock.id;
+  };
+  globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
+  Date.now = () => clock.t;
+  try {
+    for (const seed of [11, 12, 13]) {
+      const S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
+      const g = S.game;
+      const trip = S.trip;
+      const sp = new Speech();
+      g.speech = sp;
+      // (Untertitel als Zeilen wie in ui.js speak: Bricht ein begonnener Satz ab – eine Folge beginnt –, setzt onDrop t = 0)
+      for (const k of ['nomi', 'naviDurchsage', 'studio', 'studioDurchsage', 'megafon', 'durchsage', 'adam']) g.ui[k] = (text, d) => ({ text, t: d });
+      const rnd = mulberry32(seed * 7919);
+      // was OMI zu welcher Gabelung gesagt hat (der letzte Satz zählt), ob die Route ihr dort einmal widersprach, und
+      // wo das Gebot des Prüfstands je Gabelung kommt (null: gekommen)
+      const said = new Map();
+      const drehte = new Set();
+      const gebot = new Map();
+      const say0 = sp.say.bind(sp);
+      sp.say = (text, voice, o = {}) => {
+        const nx = /^(Nächste Ausfahrt|Als Nächstes): /.test(text) && trip.nextExit();
+        if (!nx) return say0(text, voice, o);
+        const start = (d) => {
+          said.set(nx.fork, { plan: planIn(text), text, dist: nx.fork.s - trip.s, title: nx.title });
+          o.onStart?.(d);
+        };
+        return say0(text, voice, { ...o, onStart: start });
+      };
+      const onTrip0 = g.onTrip.bind(g);
+      g.onTrip = (e) => {
+        const s = e.type === 'fork' && e.planned && said.get(e.fork);
+        if (s && s.plan) {
+          N.gesagt++;
+          const d = drehte.has(e.fork);
+          if (d) N.gedreht++;
+          if (s.plan !== e.planned) falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.dist.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'}`);
+          else if (d) N.korrigiert++;
+        }
+        return onTrip0(e);
+      };
+      for (let i = 0; i < 1500 * 30 && !g.over; i++) {
+        const nx = trip.nextExit();
+        const s = nx && said.get(nx.fork);
+        if (s && s.plan) {
+          if (!gebot.has(nx.fork)) gebot.set(nx.fork, J.lock + 5 + rnd() * Math.max(0, s.dist - J.lock - 5));
+          const at = gebot.get(nx.fork);
+          if (at !== null && nx.dist <= at) {
+            gebot.set(nx.fork, null);
+            if (g.auction.phase === 'offen' && !g.navi.stopping && !g.tv && !g.charging && !g.automat && (nx.plan === 'exit' || nx.plan === 'stay')) {
+              const dreht = (c) => {
+                const sh = Object.create(trip);
+                sh.policy = routeTo(c.place, true);
+                return Number.isFinite(sh.policy.cost[trip.state()]) && sh.planFor(nx.fork) !== nx.plan;
+              };
+              const t = g.bidTargets().find((c) => c !== g.navi.target && c.place !== trip.home && dreht(c));
+              if (t) {
+                g.pickBidTarget = () => t;
+                g.bidPlan = { kind: 'step', increment: 10 };
+                g.changeNavi(false);
+                delete g.pickBidTarget;
+                N.gebote++;
+              }
+            }
+          }
+          const nun = trip.nextExit();
+          if (nun && nun.fork === nx.fork && (nun.plan === 'exit' || nun.plan === 'stay') && nun.plan !== s.plan && nun.kind !== 'ende') drehte.add(nx.fork);
+        }
+        S.step(S.DT);
+        tick(S.DT * 1000);
+      }
+    }
+  } finally {
+    Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
+    Date.now = saved.now;
+  }
+  ok(!falsch.length, `Ausfahrt-Ansage: ${falsch.length} Gabelungen, an denen OMIs letzter Satz der Route widerspricht:\n    ${falsch.slice(0, 8).join('\n    ')}`);
+  ok(N.gesagt >= 20 && N.gebote >= 10 && N.gedreht >= 10, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);
+  if (fails === vorher) console.log(`  Ausfahrt-Ansage: ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan`);
 }
 
 console.log(`ansagen-test: ${checks} Prüfungen, ${fails} Fehler`);

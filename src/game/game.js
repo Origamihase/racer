@@ -277,9 +277,10 @@ export class Game {
     this.popT = -9;
     this.scrapeT = -9;
     this.naviSaidT = -99;
-    // die nächste Ausfahrt (exitCall): die Gabelung, die OMI zuletzt genannt hat, und wann
+    // die nächste Ausfahrt (exitCall): die Gabelung, die OMI zuletzt genannt hat, wann und mit welchem Plan (exitFix)
     this.exitSaid = null;
     this.exitSaidT = -99;
+    this.exitSaidPlan = null;
     // Verkehr aus Sicht des Chats: hängt Mini Adam hinter jemandem fest? (siehe watchTraffic)
     this.trafficT = 0;
     this.stuck = false;
