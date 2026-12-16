@@ -2,9 +2,11 @@
 // und fährt es kurz an. Fällt durch, wenn die Seite einen Fehler wirft oder etwas davon nicht klappt:
 //   Titelbild erscheint – Fahrt startet – die Spielschleife fährt den Wagen in Echtzeit vorwärts –
 //   der Zwischenstand landet im Spielstand – Pause und Weiter – das Bild ist nicht leer – im Linksverkehr sitzen die
-//   Kameras der Welt gespiegelt im Wagen, und der Wasserfilm liegt auf der Scheibe des Cockpits –
-//   ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht es weiter – neu geladen mitten im Stream,
-//   ist er gebucht – zwei Tabs buchen keinen Stream doppelt.
+//   Kameras der Welt gespiegelt im Wagen, und der Wasserfilm liegt auf der Scheibe des Cockpits – eine Grafikstufe
+//   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
+//   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
+//   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
+//   keinen Stream doppelt.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
 //   SMOKE_BILD=probe.png npm run smoke   legt zusätzlich ein Bildschirmfoto ab (der Fahrt, oder dort, wo es hakte)
@@ -176,6 +178,43 @@ try {
   pruefe(lv.zurueck, 'nach dem Schritt bleibt die Welt gespiegelt');
   console.log(`✓ Linksverkehr: ${lv.kameras.join(', ')} gespiegelt im Wagen, Wasserfilm auf der Scheibe des Cockpits`);
   if (!lv.seite) console.log('– Seitenfenster der Facecam aus (Qualität), dort nicht geprüft');
+
+  // Grafikstufe ohne Schatten (Audit 9, Befund RS1, 16.12.2026): Danach hält kein Licht mehr eine Schattenkarte, und die
+  // weite Schattenkarte des Himmels ist klein – von jeder Stufe mit Schatten aus, auch von „mittel“ mit derselben
+  // Auflösung wie „niedrig“ (vorher blieb dort die Karte der Sonne bis zum Neuladen belegt). Umgeschaltet wird ohne
+  // Bild dazwischen, so übersetzt die Software-Grafik keine Shader neu.
+  schritt = 'Grafikstufe ohne Schatten';
+  const stufe = await page.evaluate(() => {
+    const vorher = __MA.save.settings.quality;
+    const karten = () => {
+      const r = [];
+      for (const sz of [__MA.scene, __MA.cockpit.scene, __MA.facecam.scene]) {
+        sz.traverse((o) => {
+          if (o.isLight && o.shadow && o.shadow.map) r.push(`${o.type} (${o.shadow.map.width}²)`);
+        });
+      }
+      return r;
+    };
+    const aus = [];
+    try {
+      for (const von of ['hoch', 'mittel']) {
+        __MA.menus.h.setting('quality', von);
+        __MA.redraw(true);
+        if (!karten().length) aus.push(`„${von}“ zeichnet keine Schattenkarte`);
+        __MA.menus.h.setting('quality', 'niedrig');
+        const rest = karten();
+        if (__MA.renderer.shadowMap.enabled) aus.push('„niedrig“ zeichnet Schatten');
+        if (rest.length) aus.push(`„${von}“ → „niedrig“: ${rest.join(', ')} behält die Schattenkarte`);
+        if (__MA.sky.far.size > 4) aus.push(`„${von}“ → „niedrig“: weite Schattenkarte ${__MA.sky.far.size}²`);
+      }
+    } finally {
+      __MA.menus.h.setting('quality', vorher);
+      __MA.redraw(true);
+    }
+    return aus;
+  });
+  pruefe(!stufe.length, stufe.join(' · '));
+  console.log('✓ Grafikstufe ohne Schatten gibt die Schattenkarten frei');
 
   schritt = 'Pause und Weiter';
   await page.evaluate(() => __MA.pause());

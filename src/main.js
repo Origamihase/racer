@@ -659,9 +659,11 @@ function applySettings(key) {
       });
     }
     sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
-    // neue Schattenauflösung: alte Schattenkarte verwerfen, three.js legt sie passend neu an
+    // neue Schattenauflösung: alte Schattenkarte verwerfen, three.js legt sie passend neu an; ohne Schatten braucht es
+    // sie gar nicht. (Audit 9, Befund RS1, 16.12.2026: „mittel“ und „niedrig“ haben dieselbe Auflösung – von „mittel“
+    // aus blieb die Karte der Sonne samt Tiefentextur bis zum Neuladen belegt, ausgerechnet in der Sparstufe.)
     const sh = sky.sun.shadow;
-    if (sh.mapSize.x !== quality.shadowSize) {
+    if (sh.mapSize.x !== quality.shadowSize || !quality.shadows) {
       sh.mapSize.set(quality.shadowSize, quality.shadowSize);
       if (sh.map) {
         sh.map.dispose();
