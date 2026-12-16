@@ -2,7 +2,8 @@
 // links. Die Simulation rechnet dort eine seitenverkehrte Welt, gezeichnet wird gespiegelt (world/spiegel.js). Geprüft:
 // die Länder der Abschnitte (gewechselt wird nur zwischen den beiden Terminals einer Überfahrt), die Kurven (die
 // Simulation krümmt sich andersherum, die Straße im Navi bleibt die echte), Landschaft, Ufer und Brücken auf der
-// richtigen Seite, das Tauschen der Seiten in Texten, Mini Adams erste Fahrt links und die Box des Bundesamts.
+// richtigen Seite, das Tauschen der Seiten in Texten, Mini Adams erste Fahrt links und die Box des Bundesamts, und die
+// Schrift auf den Fahrzeugen der Welt (Abschnitt 6, Audit 9, Befund RD4).
 // node tools/linksverkehr-test.mjs
 import { readFileSync } from 'node:fs';
 import * as G from '../src/map/graph.js';
@@ -18,6 +19,7 @@ import { DURCHSAGEN } from '../src/data.js';
 import { LINKSFAHRT } from '../src/game/linksfahrt.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { FACTS } from '../src/game/parts/ereignisse.js';
+import { installDom } from './lib/fakedom.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -224,6 +226,98 @@ await loadLandscape();
   g.world.trip = echtTrip;
   void sayRaw;
   void adam;
+}
+
+// --- 6. Schrift auf den Fahrzeugen der Welt ---------------------------------------------------------------------
+// (Audit 9, Befund RD4, 16.12.2026) Jede Leinwand mit Schrift, die ein Fahrzeug der Welt zeigt, ist in schrift.js
+// angemeldet, und im Linksverkehr zeigt sie eine Kopie vom jetzigen Stand ihrer Leinwand – auch die Laufschrift der
+// Polizei, die je Einsatz neu beschrieben wird (sie war nie angemeldet: Spiegelschrift). Ihr Text kommt durch seiten()
+// wie Toast und Chat: im Linksverkehr „BITTE LINKS FAHREN“. (Der eigene Tesla spiegelt sich als Ganzes zurück.)
+{
+  installDom();
+  // jede Leinwand schreibt mit, was auf ihr steht (texte), wie oft auf ihr gemalt wurde (stand) und von welcher Leinwand
+  // in welchem Stand sie zuletzt abgemalt hat (quelle: so entsteht die gespiegelte Kopie in schrift.js)
+  const leinwand = document.createElement;
+  const MALEN = new Set(['fillText', 'strokeText', 'fillRect', 'strokeRect', 'clearRect', 'fill', 'stroke', 'putImageData']);
+  document.createElement = (tag) => {
+    const n = leinwand(tag);
+    if (tag !== 'canvas') return n;
+    Object.assign(n, { stand: 0, texte: [], quelle: null });
+    const ctx = n.getContext('2d');
+    const mit = new Proxy(ctx, {
+      get: (t, k) => {
+        if (k === 'drawImage') return (src) => ((n.quelle = { src, stand: src.stand }), n.stand++);
+        if (!MALEN.has(k)) return t[k];
+        return (...a) => {
+          if (k === 'fillText' || k === 'strokeText') n.texte.push(String(a[0]));
+          n.stand++;
+          return t[k](...a);
+        };
+      },
+    });
+    n.getContext = () => mit;
+    return n;
+  };
+  const { Vehicle, CAR_TYPES } = await import('../src/models/vehicles.js');
+  const { schriftSpiegeln } = await import('../src/schrift.js');
+  const { Game } = await import('../src/game/game.js');
+  const texturen = (v) => {
+    const r = new Set();
+    v.group.traverse((o) => {
+      for (const m of o.material ? [].concat(o.material) : []) for (const t of Object.values(m)) if (t && t.isTexture) r.add(t);
+    });
+    return r;
+  };
+  const mitText = (t) => t.image && t.image.texte && t.image.texte.length > 0;
+  // gespiegelt: Kopie der eigenen Leinwand, abgemalt nach dem letzten Strich darauf
+  const frisch = (t, lw) => t.image !== lw && !!t.image.quelle && t.image.quelle.src === lw && t.image.quelle.stand === lw.stand;
+  const autos = [...Object.keys(CAR_TYPES), 'polizei', 'begleit', 'schwer'].map((kind) => [kind, new Vehicle(kind, { plate: 'FD-BR 1' })]);
+  // jede Spedition (vehicles.js COMPANIES): Planen mit Namen und Spruch, Heck mit Aufschrift
+  for (let firma = 0; ; firma++) {
+    let v;
+    try {
+      v = new Vehicle('lkw', { plate: 'FD-BR 1', company: firma });
+    } catch {
+      break;
+    }
+    autos.push(['lkw ' + v.company, v]);
+  }
+  ok(autos.filter(([k]) => k.startsWith('lkw ')).length >= 10, 'Lkw der Speditionen nicht gebaut');
+  const polizei = autos.find(([k]) => k === 'polizei')[1];
+  polizei.setPoliceText('POLIZEI GIFHORN');
+  const schrift = [];
+  for (const [kind, v] of autos) for (const t of texturen(v)) if (mitText(t)) schrift.push([kind, t, t.image]);
+  ok(schrift.some(([, t]) => t === polizei.displayTex), 'Laufschrift der Polizei nicht im Baum gefunden');
+  schriftSpiegeln(true);
+  for (const [kind, t, lw] of schrift) {
+    ok(t.image !== lw, `${kind}: Leinwand mit „${lw.texte.join(' / ')}“ nicht in schrift.js angemeldet (im Linksverkehr Spiegelschrift)`);
+    ok(t.image === lw || frisch(t, lw), `${kind}: gespiegelte Kopie von „${lw.texte.join(' / ')}“ passt nicht zur Leinwand`);
+  }
+  // neu beschrieben, während gespiegelt wird – und eine Polizei, die erst im Linksverkehr kommt
+  const lw = polizei.displayCanvas;
+  const version = polizei.displayTex.version;
+  polizei.setPoliceText('GUTE FAHRT, ADAM!');
+  ok(frisch(polizei.displayTex, lw) && polizei.displayTex.version > version, 'Laufschrift im Linksverkehr neu beschrieben: zeigt die alte Kopie');
+  const zweite = new Vehicle('polizei', { plate: 'FD-BR 2' });
+  zweite.setPoliceText('BITTE LÄCHELN');
+  ok(frisch(zweite.displayTex, zweite.displayCanvas), 'Polizei im Linksverkehr gekommen: Laufschrift nicht gespiegelt');
+  // … und ohne Spiegelung neu beschrieben: die alte Kopie gilt danach nicht mehr
+  schriftSpiegeln(false);
+  ok(polizei.displayTex.image === lw && lw.texte.at(-1) === 'GUTE FAHRT, ADAM!', 'Laufschrift ohne Linksverkehr: nicht die eigene Leinwand');
+  polizei.setPoliceText('FREQUENZEN LÖSCHEN!');
+  schriftSpiegeln(true);
+  ok(frisch(polizei.displayTex, lw), 'Laufschrift vor dem Linksverkehr neu beschrieben: gespiegelt die alte Kopie');
+  schriftSpiegeln(false);
+  // der Text kommt durch seiten(): Rechtsfahrgebot (game/parts/spur-wetter.js) im Linksverkehr
+  const gerufen = [];
+  const ruf = (text) => Game.prototype.callPolice.call({ policeCar: null, player: { s: 900, speed: 30 }, traffic: { police: (s, t) => (gerufen.push(t), null) } }, text);
+  SPIEGEL.on = true;
+  ruf('BITTE RECHTS FAHREN');
+  ruf('POLIZEI GIFHORN');
+  SPIEGEL.on = false;
+  ruf('BITTE RECHTS FAHREN');
+  ok(gerufen.join(' | ') === 'BITTE LINKS FAHREN | POLIZEI GIFHORN | BITTE RECHTS FAHREN', `Laufschrift der Polizei: ${gerufen.join(' | ')}`);
+  console.log(`  Schrift auf Fahrzeugen: ${schrift.length} Leinwände mit Schrift an ${autos.length} Fahrzeugen geprüft, Laufschrift in beiden Richtungen neu beschrieben`);
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

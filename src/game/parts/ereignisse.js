@@ -12,7 +12,7 @@ import { camerasAlong, triggerKmh } from '../../world/xxl/blitzer.js';
 import { tempoArt, tempoZahl } from '../../world/tempo-land.js';
 import { DS, ALL as DS_ALL } from '../durchsagen.js';
 import { places } from '../../map/graph.js';
-import { secLinks } from '../../map/linksverkehr.js';
+import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
 import { untag } from './stream.js';
 
@@ -838,7 +838,9 @@ export class EreignissePart {
 
   callPolice(text) {
     if (this.policeCar) return;
-    this.policeCar = this.traffic.police(this.player.s, text, this.player.speed);
+    // die Seiten so, wie man sie sieht (map/linksverkehr.js seiten), wie Toast und Chat: im Linksverkehr „BITTE LINKS
+    // FAHREN“ (Audit 9, Befund RD4, 16.12.2026: Die Laufschrift nannte beim Rechtsfahrgebot die falsche Seite)
+    this.policeCar = this.traffic.police(this.player.s, seiten(text), this.player.speed);
     if (!this.policeCar) return; // (gleich hinter dem Beginn einer Autobahn hat sie keinen Platz)
     this.burst(CHAT.police, 3, 2.5);
     this.later(1, () => this.cockpit.nomi.setMood('worried', 2.5));
