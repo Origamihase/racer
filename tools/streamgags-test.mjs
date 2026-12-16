@@ -831,47 +831,53 @@ function fakeGame(secs, { gate = true } = {}) {
   console.log(`  Navi: Ausfahrt ab ${NR.NEAR_M} m in Metern (Vorschau und Spurpfeile ab der Tafel bei ${NR.BOARD_M} m)`);
 }
 
-// --- 10c. Der Tempomat hält die 120 am Blitzer ------------------------------------------------------------------------
+// --- 10c. Der Tempomat hält nur das Tempo des Spielers, auch am Blitzer ----------------------------------------------
+// (Besitzer, 14.12.2026: Der Tempomat „darf das Tempo automatisch halten“, wenn der Spieler Strom gegeben hat; Code-Audit
+// 7, seine Wahl „Tempomat hält nur dein Tempo, kein Bremsen vor Blitzern“. Vorher bremste er 250 m vor dem 120-Schild
+// eines Blitzers – auch ohne Radarwarner – und vor jedem Tempolimit der Welt.)
 {
   const { Player } = await import('../src/game/player.js');
-  const { ZONE_LEAD } = await import('../src/game/game.js');
+  const { BRAKE_PLAN } = await import('../src/world/xxl/plan.js');
   // who: 'tempomat' (Tempomat gesetzt, kein Pedal), 'gas' (Strompedal ganz durch), 'brav' (brav wie Autopilot und
-  // Prüffahrer, Pedal ganz durch); zone: ob das Spiel die Zone setzt
-  const zoneRun = (kmh, who, zone = true) => {
+  // Prüffahrer, Pedal ganz durch); welt: ob die Welt ein Tempolimit 120 nennt (wie limitsFor: ab dem Schild bei limitS,
+  // davor mit BRAKE_PLAN fallend) – so stand die Zone am Blitzer, so steht jedes Limit der Welt
+  const run = (kmh, who, welt = true) => {
     const p = new Player();
     p.lawful = who === 'brav';
     if (who === 'tempomat') p.configure({ cruise: true });
     p.speed = kmh / 3.6;
     if (who === 'tempomat') p.cruiseSet = kmh / 3.6;
-    // die Zone wie im Spiel: erstes Schild bei limitS, Kamera 600 m dahinter, Ende 780 m dahinter
     const b = { limitS: 1500, camS: 2100, endS: 2280 };
     let atCam = null;
     let after = 0;
+    let lowest = Infinity;
     const ctl = { steer: 0, throttle: who === 'tempomat' ? 0 : 1, brake: 0 };
     for (let i = 0; i < 30 * 120 && p.s < b.endS + 900; i++) {
-      p.setLimits({ zone: zone && p.s > b.limitS - ZONE_LEAD && p.s < b.endS ? 120 / 3.6 : Infinity });
+      const v = 120 / 3.6;
+      const d = b.limitS - p.s;
+      const inZone = p.s >= b.limitS && p.s < b.endS;
+      const ahead = d > 0 ? Math.sqrt(v * v + 2 * BRAKE_PLAN * d) : Infinity;
+      const vmax = !welt ? Infinity : inZone ? v : p.s < b.limitS ? ahead : Infinity;
+      p.setLimits({ vmax, decel: welt && d > 0 && ahead < p.vmax ? BRAKE_PLAN : 0 });
       p.update(1 / 30, ctl, { wet: 0, kappa: 0, grade: 0 });
       if (atCam === null && p.s >= b.camS) atCam = p.kmh;
+      if (p.s > b.limitS - 300 && p.s < b.endS) lowest = Math.min(lowest, p.kmh);
       if (p.s > b.endS + 700) after = p.kmh;
     }
-    return { atCam, after, top: p.vmax * 3.6 };
+    return { atCam, after, lowest, top: p.vmax * 3.6, cruise: p.cruiseSet, braking: p.braking };
   };
-  for (const kmh of [150, 200, 250]) {
-    const t = zoneRun(kmh, 'tempomat');
-    ok(t.atCam !== null && t.atCam <= 121, `Tempomat auf ${kmh} km/h: an der Kamera ${t.atCam && t.atCam.toFixed(1)} km/h`);
-    // danach wieder das alte Tempo (höchstens so schnell, wie der Wagen kann)
-    ok(Math.abs(t.after - Math.min(kmh, t.top)) < 3, `Tempomat auf ${kmh} km/h: nach der Zone ${t.after.toFixed(1)} km/h (Wagen ${t.top.toFixed(0)} km/h)`);
+  for (const kmh of [150, 200]) {
+    const t = run(kmh, 'tempomat');
+    ok(t.atCam !== null && Math.abs(t.atCam - kmh) < 1 && t.lowest > kmh - 1, `Tempomat auf ${kmh} km/h bremst für das Limit der Welt: an der Kamera ${t.atCam && t.atCam.toFixed(1)} km/h, am langsamsten ${t.lowest.toFixed(1)} km/h`);
+    ok(Math.abs(t.after - kmh) < 1 && t.cruise !== null, `Tempomat auf ${kmh} km/h: danach ${t.after.toFixed(1)} km/h, Tempomat ${t.cruise}`);
   }
-  const slow = zoneRun(100, 'tempomat');
-  ok(Math.abs(slow.atCam - 100) < 1, `Tempomat auf 100 km/h in der Zone: ${slow.atCam.toFixed(1)} km/h`);
-  const gas = zoneRun(200, 'gas');
-  ok(gas.atCam > 150, `Das Strompedal bremst in der Zone (${gas.atCam.toFixed(1)} km/h an der Kamera)`);
-  // Autopilot und Prüffahrer (brav) fahren wie bisher: mit und ohne Zone aufs Hundertstel gleich
-  const brav = zoneRun(200, 'brav');
-  const bravFrei = zoneRun(200, 'brav', false);
-  ok(brav.atCam > 150 && brav.atCam === bravFrei.atCam && brav.after === bravFrei.after, `Brave Fahrer merken die Zone (${brav.atCam.toFixed(2)} statt ${bravFrei.atCam.toFixed(2)} km/h)`);
-  ok(/p\.setLimits\(\{ zone: zb && p\.s > zb\.limitS - ZONE_LEAD && p\.s < zb\.endS \? 120 \/ 3\.6 : Infinity \}\);/.test(gameSource()), 'game.js gibt dem Tempomaten die Zone am Blitzer nicht');
-  // im Spiel: die Zone steht, solange der Wagen in ihr (oder ZONE_LEAD davor) ist
+  const gas = run(200, 'gas');
+  ok(gas.atCam > 190, `Das Strompedal bremst vor dem Limit (${gas.atCam.toFixed(1)} km/h an der Kamera)`);
+  // Autopilot und Prüffahrer (brav) halten das Limit der Welt weiter
+  const brav = run(200, 'brav');
+  const bravFrei = run(200, 'brav', false);
+  ok(brav.atCam <= 121 && bravFrei.atCam > 190, `Brave Fahrer halten das Limit nicht (${brav.atCam.toFixed(1)} km/h, ohne Limit ${bravFrei.atCam.toFixed(1)} km/h)`);
+  // im Spiel: Ein Blitzer ändert nichts an den Grenzen des Wagens – die setzt nur die Welt
   const sim = makeStream({ seed: 3 });
   // auf der Autobahn (abseits von ihr gibt es keine Blitzer: dropRoadside)
   for (let i = 0; i < 600 && (sim.step(1) && sim.game.offAutobahn); i++);
@@ -879,12 +885,18 @@ function fakeGame(secs, { gate = true } = {}) {
   ok(!g.offAutobahn, 'Spiel: Der Wagen erreicht die Autobahn nicht');
   const s0 = g.player.s;
   g.blitzer = { limitS: s0 + 100, camS: s0 + 700, endS: s0 + 880, announced: false, checked: false };
-  sim.step(1 / 30);
-  ok(Math.abs(g.player.limits.zone - 120 / 3.6) < 1e-9, `Spiel: Zone ${g.player.limits.zone} vor dem Blitzer`);
+  // (die Grenzen setzt der Stream vor jedem Bild aus der Welt, ein Aufruf; jeder weitere käme vom Spiel)
+  const calls = [];
+  const set = g.player.setLimits;
+  g.player.setLimits = function (l) {
+    calls.push(Object.keys(l).join(','));
+    return set.call(this, l);
+  };
+  sim.step(10 / 30);
+  g.player.setLimits = set;
+  ok(calls.length === 10 && !('zone' in g.player.limits), `Spiel: Am Blitzer setzt das Spiel selbst Grenzen (${calls.length} Aufrufe in 10 Bildern: ${[...new Set(calls)].join(' | ')})`);
   g.blitzer = null;
-  sim.step(1 / 30);
-  ok(g.player.limits.zone === Infinity, 'Spiel: Zone ohne Blitzer');
-  console.log(`  Tempomat am Blitzer: ab ${ZONE_LEAD} m vor dem Schild auf 120, an der Kamera höchstens ${Math.max(...[150, 200, 250].map((k) => zoneRun(k, 'tempomat').atCam)).toFixed(1)} km/h; Pedal und brave Prüfstandsfahrer wie bisher`);
+  console.log(`  Tempomat vor einem Limit der Welt: auf 150/200 km/h an der Kamera ${run(150, 'tempomat').atCam.toFixed(1)}/${run(200, 'tempomat').atCam.toFixed(1)} km/h; brave Prüfstandsfahrer ${brav.atCam.toFixed(1)} km/h`);
 }
 
 // --- Grundregel: mit und ohne Gags derselbe Stream -----------------------------------------------------------------

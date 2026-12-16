@@ -21,7 +21,8 @@
     "ruettel": "node tools/ruettel.mjs",
     "dauerfahrt": "node tools/dauerfahrt.mjs",
     "szenen": "node tools/szenen-probe.mjs",
-    "flimmer": "node tools/flimmer-probe.mjs"
+    "flimmer": "node tools/flimmer-probe.mjs",
+    "pedal": "node tools/pedal-probe.mjs"
   },
   "repository": {
     "type": "git",

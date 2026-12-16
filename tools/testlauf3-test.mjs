@@ -2,7 +2,10 @@
 // 1. Schneller als erlaubt: „Es sollte auf jeder Straße möglich sein, mehr als gesetzlich erlaubt zu fahren.“ Mit der
 //    echten Fahrphysik (Player), dem Kurs der Karte und den Grenzen der Welt (plan.js limitsFor) fährt der Spieler mit
 //    Vollgas auf jeder Straßenart (Ort, Rampe, Landstraße, Verbindung, Ladepark) deutlich schneller als das Limit; der
-//    brave Fahrer (Autopilot, Player.lawful) und der Tempomat halten es, und am Navi-Ziel hält der Wagen trotzdem.
+//    brave Fahrer (Autopilot, Player.lawful) hält es und hält am Navi-Ziel und im Ladepark. Seit Code-Audit 7
+//    (14.12.2026, plan/COMMON.md §10 „Wer fährt“): Den Spieler bremst die Welt nirgends – unter Vollgas fährt er am
+//    Brunnen und am Ladepark vorbei, der Tempomat hält sein Tempo auch im Ort; wer selbst bremst, hält neben dem Brunnen
+//    bzw. an der Säule, und dort beginnt die Folge bzw. der Ladestopp.
 // 2. Ausfahrten besser ausgeschildert: Jede Anschlussstelle hat eine Nummer (je Autobahn eindeutig), die Vorwegweiser
 //    1000 und 500 m tragen sie im Kästchen, und das Navi (nextExit, Ansage, OMI) nennt dieselbe Nummer und denselben
 //    Namen wie die Tafel.
@@ -70,7 +73,8 @@ const DT = 1 / 30;
 /**
  * Eine Fahrt über metres Meter. who: 'frei' (der Spieler: Vollgas, lenkt wie der Autopilot, ohne Rücksicht auf das
  * Limit), 'brav' (dasselbe mit Player.lawful, auf der Autobahn bis 130 km/h), 'tempomat' (Tempomat auf 130 km/h, keine
- * Pedale), 'auto' (der Autopilot aus plan.js, lawful wie in main.js). park: an jeder Ausfahrt mit Ladepark einen
+ * Pedale), 'auto' (der Autopilot aus plan.js, lawful wie in main.js), 'selbst' (der Spieler mit Vollgas, der vor dem
+ * Halt der Welt – Brunnen, Ladepark – selbst bremst, wie ein Mensch). park: an jeder Ausfahrt mit Ladepark einen
  * Ladestopp planen. (Wer mit über 200 km/h erst spät auf den Verzögerungsstreifen zieht, kommt auch brav zu schnell
  * auf die Rampe: Die geplante Bremsung braucht von dort mehr als den Streifen – das war schon immer so.)
  * Ergebnis: je Abschnittsart mit Limit das höchste Tempo über dem Limit (km/h), dazu Halte am Ziel und im Park.
@@ -101,6 +105,13 @@ function drive(trip, metres, who, { park = false } = {}) {
       if (pk >= 0 && sec.fork.s - trip.s < 2500 && sec.fork.s - trip.s > J.decel) trip.setStop(pk);
     }
     const ctl = { steer: 0, throttle: who === 'tempomat' || (who === 'brav' && p.speed > AUTO.cruise) ? 0 : 1, brake: 0 };
+    if (who === 'selbst' && stop) {
+      // bremst so, dass er am Haltepunkt steht (mit 3 m/s²), und gibt bis dahin Strom
+      const d = stop.s - p.s;
+      const v = Math.sqrt(2 * 3 * Math.max(0, d - 0.3));
+      if (d <= 0.3 || p.speed > v + 0.4) Object.assign(ctl, { throttle: 0, brake: 1 });
+      else ctl.throttle = p.speed < v - 1 ? 1 : 0;
+    }
     const want = autoTarget(trip);
     let k = 0;
     for (let d = 0; d <= AUTO.ahead; d += 20) k = Math.max(k, Math.abs(curveAt(d).k));
@@ -138,8 +149,8 @@ const kinds = (o) => [...o.over].map(([k, v]) => `${k} ${v.limit}: +${f0(v.max)}
     ['Bacharach', 3, 16000, {}],
     ['Köln', 2, 24000, { park: true }],
   ];
-  const seen = { frei: new Map(), brav: new Map(), tempomat: new Map(), auto: new Map() };
-  for (const who of ['frei', 'brav', 'tempomat', 'auto']) {
+  const seen = { frei: new Map(), brav: new Map(), tempomat: new Map(), auto: new Map(), selbst: new Map() };
+  for (const who of ['frei', 'brav', 'tempomat', 'auto', 'selbst']) {
     for (const [name, seed, m, opts] of runs) {
       const trip = new Trip({ rng: rng(seed) });
       trip.setTarget(G.findPlace(name));
@@ -150,10 +161,12 @@ const kinds = (o) => [...o.over].map(([k, v]) => `${k} ${v.limit}: +${f0(v.max)}
         o.m += v.m;
         seen[who].set(k, o);
       }
-      // am Ziel (und im Ladepark) hält jeder Wagen, auch der Raser: der Halt ist die einzige Grenze seines Pedals
+      // am Ziel und im Ladepark halten, wer selbst bremst (selbst) und die braven Fahrer; Vollgas und Tempomat fahren
+      // vorbei – die Welt bremst den Spieler nicht (Wer fährt)
       ok(r.restKmh.every((v) => v < 0.6), `${who} nach ${name}: Halt nicht im Stand (${r.restKmh.map(f0).join(', ')} km/h)`);
-      if (name === 'Hanau') ok(r.rests === 1, `${who}: ${r.rests} Halte am Brunnen in Hanau`);
-      if (opts.park) ok(r.charges >= 1, `${who}: kein Halt im Ladepark`);
+      const haelt = who !== 'frei' && who !== 'tempomat';
+      if (name === 'Hanau') ok(r.rests === (haelt ? 1 : 0), `${who}: ${r.rests} Halte am Brunnen in Hanau (${haelt ? 'er hält selbst' : 'die Welt bremst ihn'})`);
+      if (opts.park) ok(haelt ? r.charges >= 1 : r.charges === 0, `${who}: ${r.charges} Halte im Ladepark (${haelt ? 'er hält selbst' : 'die Welt bremst ihn'})`);
     }
     console.log(`  ${who}: ${kinds({ over: seen[who] })}`);
   }
@@ -164,10 +177,12 @@ const kinds = (o) => [...o.over].map(([k, v]) => `${k} ${v.limit}: +${f0(v.max)}
     ok(o.max >= 20, `Spieler im Abschnitt ${k} (Limit ${o.limit}) höchstens ${f0(o.max)} km/h über dem Limit`);
   }
   for (const k of ['stadt', 'ramp', 'auf', 'zub', 'conn', 'park']) ok(seen.frei.has(k), `keine Fahrt durch einen Abschnitt ${k}`);
-  // brav, Tempomat und Autopilot halten das Limit (Einfahren mit geplanter Bremsung: wenige km/h darüber)
-  for (const who of ['brav', 'tempomat', 'auto']) {
+  // brav und Autopilot halten das Limit (Einfahren mit geplanter Bremsung: wenige km/h darüber)
+  for (const who of ['brav', 'auto']) {
     for (const [k, o] of seen[who]) ok(o.max < 8, `${who} im Abschnitt ${k}: ${f0(o.max)} km/h über dem Limit ${o.limit}`);
   }
+  // der Tempomat hält sein Tempo (130 km/h) auch dort: Er bremst für kein Schild (Code-Audit 7)
+  for (const [k, o] of seen.tempomat) ok(o.max > AUTO.cruise * 3.6 - o.limit - 3, `Tempomat im Abschnitt ${k} (Limit ${o.limit}) nur ${f0(o.max)} km/h darüber – er bremst für das Schild`);
   // die Abschnittsarten der Welt haben ihre Limits wie auf den Schildern (Ort 50, Rampe 80, Landstraße 100)
   ok(PROFILES.stadt.limit === 50 && PROFILES.rampe.limit === 80 && PROFILES.land.limit === 100 && PROFILES.ab.limit === 0, 'Limits der Abschnitte');
 }

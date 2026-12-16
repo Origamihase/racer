@@ -57,7 +57,7 @@ export function controlRows() {
     },
     { id: 'gas', text: 'Strom geben', keys: keysOf('gas'), pad: PAD_DRIVE.gas.map(padName), touch: [TOUCH_LABELS.gas] },
     { id: 'brake', text: 'Bremsen', ...brake },
-    { id: 'reverse', text: 'Rückwärtsgang', ...brake, note: 'Im Stand die Bremse halten, dann mit Strom zurück.' },
+    { id: 'reverse', text: 'Rückwärtsgang', ...brake, note: 'Im Stand die Bremse halten: R ist drin, die Bremse fährt rückwärts. Strom bremst und legt wieder D ein.' },
     one('horn', 'Hupen', 'Brunnen und Elsa grüßen.'),
     one('megafon', 'Megafon', 'Eine Durchsage – wer vor dir fährt, macht Platz.'),
     one('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen auf dem Weg anhalten, dann geht es los.'),

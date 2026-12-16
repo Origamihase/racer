@@ -13,7 +13,8 @@ import { mulberry32 } from '../util.js';
  * every: so viele Meter liegen zwischen zwei Baustellen (die erste nach first), ahead: so weit vor dem Wagen beginnt
  * die Verengung, wenn sie eingerichtet wird (das Schild steht sign Meter davor, Tempo 80 limit davor), room: so viel
  * Autobahn ohne Gabelung braucht sie davor, cool: Sekunden zwischen zwei gezählten Berührungen, zone: Tempo
- * des Tempomaten darin (km/h, ab brake Metern vor dem Schild), pad: Luft zwischen Wagen und Gasse, touch: so nah an
+ * des Debug-Autopiloten und der Prüffahrer darin (km/h, ab brake Metern vor dem Schild; der Tempomat des Spielers
+ * kennt es nicht, er hält nur dessen Tempo), pad: Luft zwischen Wagen und Gasse, touch: so nah an
  * ihrer Grenze liegt der Wagen an den Baken an, tidy: so weit hinter ihrem Ende ist sie abgebaut (der Verkehr fährt wieder frei).
  */
 export const BAUSTELLE = { first: [5000, 8000], every: [10000, 16000], ahead: 1300, sign: 1000, limit: 200, room: 250, cool: 1.2, zone: 80, brake: 250, tidy: 300, pad: 0.04, touch: 0.01, look: 0.9 };
@@ -161,12 +162,12 @@ export class Baustelle {
     return 1.875 + bauShift(s + this.g.player.speed * BAUSTELLE.look - Z.s0);
   }
 
-  /** Tempo der Baustelle für den Tempomaten an der Stelle s des Wagens (Infinity außerhalb). */
+  /** Tempo der Baustelle für Autopilot und Prüffahrer an der Stelle s des Wagens (Infinity außerhalb). */
   zoneLimit(s) {
     const Z = this.zone;
     if (!Z) return Infinity;
     const u = s - Z.s0;
-    // (ab brake Metern vor dem Schild, damit der Tempomat bis dahin sanft herunterkommt)
+    // (ab brake Metern vor dem Schild, damit der Fahrer bis dahin sanft herunterkommt)
     return u > -BAUSTELLE.limit - BAUSTELLE.brake && u < BAU_LEN ? BAUSTELLE.zone / 3.6 : Infinity;
   }
 

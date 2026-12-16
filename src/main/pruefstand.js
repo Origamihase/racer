@@ -100,9 +100,11 @@ export function installPruefstand() {
     skipIntro: () => {
       if (m.state === 'charge') m.stateT = SCENE.end;
     },
-    step: (seconds, dt = 1 / 30) => {
+    // bild = false: auch das letzte Bild nicht zeichnen (Prüfstände ohne Bilder, etwa tools/pedal-probe.mjs: Das
+    // Zeichnen rechnet in Chromium ohne Grafikkarte die CPU und kostet dort zwei Drittel der Zeit)
+    step: (seconds, dt = 1 / 30, bild = true) => {
       const n = Math.round(seconds / dt);
-      for (let i = 0; i < n; i++) m.step(dt, { render: i === n - 1 });
+      for (let i = 0; i < n; i++) m.step(dt, { render: bild && i === n - 1 });
     },
     // denselben Stand noch einmal zeichnen, ohne dass die Welt weiterläuft (Vergleichsbilder, bild.js redraw);
     // redraw(true): im Cockpit mit Facecam und Seitenfenster, auch wo sie im Fenster keinen Platz hätte (Welt-Probe)

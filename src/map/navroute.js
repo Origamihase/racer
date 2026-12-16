@@ -1591,7 +1591,8 @@ export class NavModel {
       // das Ziel ist der Brunnen des Orts („Marktbrunnen, Würzburg“); passt das nicht, steht der Ort allein da (short)
       out.head = goalName(places[trip.target]);
       out.short = places[trip.target].name;
-      out.sub = 'Halt am Brunnen in der Ortsmitte';
+      // (anhalten muss der Spieler selbst: das Spiel bremst nie für ihn, plan.js ZIEL_FENSTER)
+      out.sub = 'Neben dem Brunnen anhalten';
       return out;
     }
     if (g.type === 'stop') {
@@ -1602,7 +1603,7 @@ export class NavModel {
       out.km = this.kmAhead(g.dist);
       out.say = fmtDistance(trip.reach(trip.s + g.dist));
       out.head = g.post >= 0 ? postName(g.post) : PARKS[g.park].name;
-      out.sub = 'Ladestopp an der freien Säule';
+      out.sub = 'An der freien Säule anhalten';
       return out;
     }
     if (g.type === 'exit') {

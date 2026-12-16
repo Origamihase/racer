@@ -273,7 +273,8 @@ export class Akku {
 
   /**
    * Taste L neben einer Ladesäule oder Bucht (chargeOffer): Der Ladestopp beginnt hier, auch ohne Plan – steht der
-   * Wagen, gleich; kriecht er noch, bremst die Welt ihn sanft zum Stand und meldet dann 'charge' (onTrip). false: hier
+   * Wagen, gleich; rollt er noch, merkt sich die Welt den Platz, und der Stopp beginnt, sobald der Spieler in der Zone
+   * steht ('charge', onTrip). Bremsen muss er selbst (Wer fährt, plan/COMMON.md §10): Das sagt der Rand. false: hier
    * gibt es nichts zu laden (dann plant L den nächsten Stopp).
    */
   chargeHere() {
@@ -281,6 +282,7 @@ export class Akku {
     this.g.ui.dropKey('ladenHier');
     const e = this.g.world.charge(this.g.player.speed);
     if (e) this.start(e);
+    else this.g.ui.toast('🔌 Hier laden: neben der Säule anhalten', 'info', 'ladenHier');
     return true;
   }
 

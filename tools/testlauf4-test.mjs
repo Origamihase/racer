@@ -155,8 +155,13 @@ function postRun({ plan, brakeAt, key }) {
     // bremst einmal bis zum Stand und wartet dort (ohne Gas), bis der Ladestopp vorbei ist; dann fährt er weiter
     const braking = !braked && u >= 0 && u >= out.pa.u + brakeAt && u < out.pa.halt + 220;
     if (braking && p.speed < 0.05 && out.stood && game.t - out.stood.t > 3) braked = true;
-    ctl.throttle = game.charging || braking ? 0 : p.speed < v - 0.5 ? 1 : 0;
-    ctl.brake = braking && p.speed > 0.02 ? 1 : p.speed > v + 3 ? 0.4 : 0;
+    // am Brunnen des Ziels hält er selbst an (die Welt bremst den Spieler nie, plan/COMMON.md §10): Tempo, mit dem er
+    // mit 3 m/s² am Haltepunkt steht; in der Folge steht er (main.js gibt dem Wagen dann keine Pedale)
+    const halt = arrival.stop(trip);
+    const brunnen = !!halt && halt.place >= 0 && !out.rest;
+    const vh = brunnen ? Math.min(v, Math.sqrt(2 * 3 * Math.max(0, halt.s - p.s - 0.3))) : v;
+    ctl.throttle = game.charging || game.tv || braking ? 0 : p.speed < vh - 0.5 ? 1 : 0;
+    ctl.brake = game.tv ? 0 : braking && p.speed > 0.02 ? 1 : p.speed > vh + (brunnen ? 0.3 : 3) || (brunnen && halt.s - p.s < 0.3 && p.speed > 0.02) ? (brunnen ? 1 : 0.4) : 0;
     if (braking && p.speed < 0.15 && !out.stood) out.stood = { u: +u.toFixed(2), t: game.t };
     const was = !!game.charging;
     game.offAutobahn = trip.section.kind !== 'ab';

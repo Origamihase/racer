@@ -418,10 +418,12 @@ const uiFacade = {
 };
 
 // Das Spiel bietet auf echte Orte und braucht dafür die Fahrt der Welt (jedes Gebot setzt ihr Ziel), den Halt am
-// Brunnen (stopping: der Wagen bremst gerade dorthin · release: weiterfahren, auch wenn er knapp hinter dem
-// Haltepunkt zum Stehen kam) sowie Brunnenplatz und Ort für die BrunnenTV-Szene
+// Brunnen (stopping: der Wagen ist am Zielpunkt vorbei und soll neben dem Brunnen halten – anhalten muss der Spieler
+// selbst · haltAbstand: wie weit er vom Fenster dieses Halts entfernt ist, plan.js Arrival.abstand · release:
+// weiterfahren) sowie Brunnenplatz und Ort für die BrunnenTV-Szene
 const gameWorld = {
   trip: () => xxl.trip, stopping: () => !!xxl.arrival.pending, release: () => xxl.arrival.reset(), square: (sec) => xxl.square(sec), town: (sec) => xxl.town(sec),
+  haltAbstand: () => xxl.arrival.abstand(xxl.trip),
   // Herrn Schönnbruns Suche (game/zustand.js): Zustand des Hauptbrunnens einer Durchfahrt, Keim und Jahreszeit des Streams
   zustand: (sec) => xxl.zustandOf(sec),
   setZustand: (cfg) => (xxl.zustandCfg = cfg),

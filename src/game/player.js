@@ -102,7 +102,7 @@ export class Player {
     this.pq = { v: 0, wet: 0, latMul: 1, sens: 1, wetGrip: 0.66, grip: 1, firm: 0 };
     this.copt = { tip: false, lanes: LANES, assist: null, vk: 0, h: H };
     // brav: Auch das Strompedal hält das Tempolimit der Welt (Autopilot, Prüffahrer). Der Spieler ist es nicht – er
-    // darf auf jeder Straße schneller fahren als erlaubt (Besitzer, 21.11.2026); der Tempomat hält es immer
+    // darf auf jeder Straße schneller fahren als erlaubt (Besitzer, 21.11.2026), und sein Tempomat hält nur sein Tempo
     this.lawful = false;
     this.reset({});
   }
@@ -189,7 +189,7 @@ export class Player {
     this.kS = null;
     this.ctrl.reset();
     // Grenzen der Welt: bis die Welt sie setzt (jedes Bild, setLimits), die vier Spuren der Autobahn
-    this.limits = { left: LEFT_LIMIT, right: RIGHT_LIMIT, shoulder: SHOULDER_X, lanes: null, extraLane: null, vmax: Infinity, decel: 0, hold: Infinity, holdDecel: 0, zone: Infinity, posted: 0, slack: 0, back: 0 };
+    this.limits = { left: LEFT_LIMIT, right: RIGHT_LIMIT, shoulder: SHOULDER_X, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, back: 0 };
     this.lanes = [];
     this.laneKey = null;
     this.setLimits(this.limits);
@@ -206,12 +206,11 @@ export class Player {
    * (Leitplanken, m), shoulder: ab hier zählt der Standstreifen (Infinity = keiner), lanes: Spuren wie in
    * trip.profile() ([{ x, dir, closed }], auch bloße Zahlen; null = die vier der Autobahn), extraLane: zusätzliche
    * Spur bei x (Ein- und Ausfädelstreifen, null = keine), vmax: Tempolimit samt Halt in m/s (Infinity = keins, 0 = Halt;
-   * es gilt für den Tempomaten und den braven Fahrer, lawful), decel: Verzögerung in m/s², mit der vmax gerade
-   * planmäßig fällt (die XXL-Welt bremst so vor einem Tempolimit und vor dem Halt am Ziel; 0 = fester Wert): Drossel
-   * und Tempomat bremsen dann mit, statt der Grenze nachzulaufen. hold, holdDecel: dasselbe nur für einen Halt (am
-   * Ziel, an der Ladesäule) – die einzige Obergrenze, die auch das Strompedal des Spielers kennt. zone: Tempolimit einer
-   * Zone in m/s, das nur der Tempomat hält (die 120 am Blitzer, Game: vom ersten Schild an, mit Vorlauf). posted: das
-   * Tempolimit an dieser Stelle in km/h, wie es das Schild zeigt (0 = keins; Anzeige und Stream-Kasse).
+   * es gilt nur für den braven Fahrer, lawful: Autopilot und Prüfstände), decel: Verzögerung in m/s², mit der vmax gerade
+   * planmäßig fällt (die XXL-Welt bremst so vor einem Tempolimit und vor dem Halt am Ziel; 0 = fester Wert): Die Drossel
+   * bremst dann mit, statt der Grenze nachzulaufen. Das Strompedal des Spielers und sein Tempomat kennen keine Grenze
+   * der Welt, nur das Höchsttempo des Wagens (Wer fährt, plan/COMMON.md). posted: das Tempolimit an dieser Stelle in
+   * km/h, wie es das Schild zeigt (0 = keins; Anzeige und Stream-Kasse).
    * slack: Querbewegung nach außen in m/s, bis zu der eine Grenze den Wagen nur mitschiebt (siehe rails; 0 = feste
    * Leitplanke, die XXL-Welt gibt ihren wandernden Grenzen dieses Spiel). back: bis hierher (Meter der Straße) darf
    * der Rückwärtsgang zurück (die XXL-Welt setzt den Anfang ihres Abschnitts).
@@ -225,9 +224,6 @@ export class Player {
     if (l.extraLane !== undefined) L.extraLane = l.extraLane;
     if (l.vmax !== undefined) L.vmax = l.vmax >= 0 ? l.vmax : Infinity;
     if (l.decel !== undefined) L.decel = l.decel > 0 ? l.decel : 0;
-    if (l.hold !== undefined) L.hold = l.hold >= 0 ? l.hold : Infinity;
-    if (l.holdDecel !== undefined) L.holdDecel = l.holdDecel > 0 ? l.holdDecel : 0;
-    if (l.zone !== undefined) L.zone = l.zone >= 0 ? l.zone : Infinity;
     if (l.posted !== undefined) L.posted = l.posted > 0 ? l.posted : 0;
     if (l.slack !== undefined) L.slack = l.slack > 0 ? l.slack : 0;
     if (l.back !== undefined) L.back = l.back;
@@ -327,7 +323,7 @@ export class Player {
     const mayR = env.reverse === true;
     this.mayR = mayR;
     if (this.gear === 'D') {
-      const hold = mayR && brake >= REVERSE.press && this.speed < REVERSE.still && this.limits.vmax > 0;
+      const hold = mayR && brake >= REVERSE.press && this.speed < REVERSE.still;
       this.revHold = hold ? this.revHold + dt : 0;
       if (this.revHold >= REVERSE.hold) this.shift('R');
     } else if (this.speed < REVERSE.still && (clamp(ctl.throttle || 0, 0, 1) > 0.02 || !mayR)) this.shift('D');
@@ -487,21 +483,23 @@ export class Player {
     let acc = 0;
     // mit leerem Akku hält der Tempomat nichts mehr: Der Wagen rollt aus wie ohne Pedal (das Tempo folgt ihm)
     const cruise = this.cruiseSet !== null && !this.empty && brake <= 0.02 && throttle <= 0.02;
-    // Obergrenze: Tempomat und brave Fahrer halten das Tempolimit (vmax), der Tempomat dazu die Zone am Blitzer (zone);
-    // das Pedal des Spielers kennt nur den Halt (hold) und das Höchsttempo des Wagens – Blitzer und Radarwarner
-    // bleiben für ihn, wie sie sind
+    // Obergrenze: Wer fährt, bestimmt der Spieler (plan/COMMON.md). Sein Pedal und sein Tempomat kennen nur das
+    // Höchsttempo des Wagens – kein Tempolimit, keinen Halt, keinen Blitzer (Code-Audit 7, Besitzer 14.12.2026: der
+    // Tempomat „darf das Tempo automatisch halten“, mehr nicht). Nur der brave Fahrer (lawful: Autopilot, Prüfstände)
+    // hält vmax der Welt und bremst mit ihr vor Limits und Halten
     const L = this.limits;
-    const law = cruise || this.lawful;
-    const cap = law ? Math.min(L.vmax, cruise ? L.zone : Infinity) : L.hold;
-    const top = Math.min(vmax, cap);
-    // fällt die Obergrenze der Welt gerade planmäßig, bremst der Wagen mit ihr mit (sonst liefe er ihr hinterher)
-    const fall = cap < vmax ? (law ? L.decel : L.holdDecel) : 0;
+    const law = this.lawful;
+    const top = law ? Math.min(vmax, L.vmax) : vmax;
+    // fällt die Obergrenze der Welt gerade planmäßig, bremst der brave Fahrer mit ihr mit (sonst liefe er ihr hinterher)
+    const fall = law && L.vmax < vmax ? L.decel : 0;
     if (cruise) {
-      // Tempomat: hält das gesetzte Tempo, auch am Berg; Obergrenzen der Welt übernimmt er ruckfrei
+      // Tempomat: hält das gesetzte Tempo, auch am Berg (bergab bremst er dafür mit dem Motor: Bremslicht wie beim
+      // Rekuperieren)
       const want = clamp((Math.min(this.cruiseSet, top) - v) * 0.9, -2.2, 1.6) - (top < this.cruiseSet ? fall : 0);
       this.aAuto += clamp(want - this.aAuto, -5 * hSchritt, 5 * hSchritt);
       acc = this.aAuto;
       throttle = clamp((acc + drag + slope) / DRIVE.a, 0, 1);
+      if (acc < -drag) this.regenSum += (-acc - drag) * hSchritt;
     } else {
       if (throttle > 0.02 && v < top) {
         acc += throttle * driveAccel(v, vmax, this.accelMul);
@@ -515,7 +513,7 @@ export class Player {
         this.regenE = (this.regenE || 0) + rg * v * hSchritt;
       }
       acc -= slope;
-      // über der Obergrenze sanft herunter (Software-Drossel: Höchsttempo, Halt, beim braven Fahrer das Tempolimit)
+      // über der Obergrenze sanft herunter (Software-Drossel: Höchsttempo, beim braven Fahrer das Tempolimit und der Halt)
       if (v > top) acc = Math.min(acc, -fall - clamp((v - top) * 0.8, 0.3, v > vmax ? 1.5 : 2.5));
       this.aAuto = acc;
       // Strom setzt das Tempo des Tempomaten (Einstellung an) und hebt es; jedes Bremsen, auch kurz, schaltet ihn ab,
@@ -540,7 +538,8 @@ export class Player {
     const R = REVERSE;
     const v = this.speed;
     const room = Math.max(0, this.s - this.revFloor - 0.05);
-    const top = Math.min(R.vmax, this.limits.vmax, Math.sqrt(2 * R.soft * room));
+    // (die Tempolimits der Welt gelten rückwärts nicht: Wer am Brunnen zu weit gerollt ist, setzt zurück, R.vmax genügt)
+    const top = Math.min(R.vmax, Math.sqrt(2 * R.soft * room));
     const stop = this.mayR ? gas : 1;
     const drive = this.mayR && !this.empty && stop <= 0.02 ? pedal : 0;
     let acc;
@@ -565,14 +564,14 @@ export class Player {
     } else this.s = s1;
   }
 
-  /** Gang wechseln (REVERSE) und den Spielregeln melden. R schaltet den Tempomaten aus; mit D hält er wieder, was man fährt. */
+  /** Gang wechseln (REVERSE) und den Spielregeln melden. Jeder Wechsel schaltet den Tempomaten aus, bis wieder Strom kommt. */
   shift(gear) {
     this.gear = gear;
     this.revHold = 0;
     this.revEnd = false;
     this.speed = 0;
     this.aAuto = 0;
-    this.cruiseSet = gear === 'D' && this.opts.cruise ? 0 : null;
+    this.cruiseSet = null;
     this.events.push({ type: 'gear', gear });
   }
 
@@ -610,13 +609,13 @@ export class Player {
     const sideHit = ev.lonOverlap > ev.latOverlap * 1.6;
     if (c.oncoming && ev.headOn) {
       // frontal in den Gegenverkehr: kein Durchfahren – zurück an die Stoßstelle, Stillstand, Zurückfedern; der
-      // Tempomat hält danach 0 (er führe sonst gleich wieder hinein)
+      // Tempomat ist danach aus (er führe sonst gleich wieder hinein), bis der Spieler wieder Strom gibt
       ev.zone = 'front';
       ev.power = ev.closing;
       this.s = Math.min(this.s, c.s - (c.len + this.len) / 2 - 0.35);
       this.speed = 0;
       this.aAuto = 0;
-      if (this.cruiseSet !== null) this.cruiseSet = 0;
+      this.cruiseSet = null;
       if (counts) this.recoil = clamp(RECOIL.k * ev.closing, RECOIL.min, RECOIL.max);
     } else if (!sideHit && ev.ds > 0) {
       // Auffahren: hinter dem Fahrzeug bleiben

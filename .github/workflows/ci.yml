@@ -131,10 +131,14 @@ jobs:
 
   # (Audit 4, Befund 2) acht Spielminuten am Stück mit dem Autopilot, die Hälfte im Regen: Das Bild darf nie stehen.
   # Eigener Job neben der Welt-Probe: Der Rechner der CI braucht dafür rund eine Viertelstunde.
+  # (Code-Audit 7, Befund 4) dazu die Pedal-Probe: Strom und Bremse kommen nur vom Spieler (plan/COMMON.md §10).
   dauerfahrt:
     name: Dauerfahrt
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # (Dauerfahrt auf CI rund 14 Minuten; die Pedal-Probe zeichnet nicht und fährt ihre sieben Teile zu viert
+    # gleichzeitig, lokal knapp 2 Minuten. Am 15.12.2026 zeichnete sie noch und fuhr alles nacheinander: grün, aber
+    # nach 44 Minuten, und der Job lief in seine Zeitgrenze.)
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
 
@@ -154,6 +158,11 @@ jobs:
 
       - name: Dauerfahrt (8 Spielminuten, Hälfte im Regen)
         run: npm run dauerfahrt
+
+      - name: Pedal-Probe (das Spiel bremst nie und gibt nie Strom für den Spieler)
+        if: always()
+        timeout-minutes: 20
+        run: npm run pedal
 
   # (Code-Audit 6, Befund 1) die Szenen des Spiels und die Brunnen aus der Nähe, in jedem Zustand und im Winter: Die
   # Fahrt-Probes sahen keinen Brunnen näher als 28 m, nie Winter, nie BrunnenTV, Ladestopp oder Kaugummiautomat.
