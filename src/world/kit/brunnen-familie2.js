@@ -62,9 +62,10 @@ defs.fountainWell = {
     F.rod([1.3, 1.86, 0], [1.3, 1.6, 0.05], 0.03, IRON, { seg: 6, caps: true });
     F.rod([1.3, 1.6, 0.05], [1.48, 1.6, 0.05], 0.035, CITY.woodDark, { seg: 6, caps: true });
     F.rod([0, 1.78, 0.05], [0, 1.36, 0.05], 0.014, 0xd9c49a, { seg: 5 });
-    // Holzeimer mit zwei Eisenbändern und Henkel; daraus tropft es in den Schacht
+    // Holzeimer mit zwei Eisenbändern und Henkel; daraus tropft es in den Schacht. (ks je Profilpunkt: der letzte, der
+    // Boden innen, fehlte bis zum Audit 8, Befund BK-1 – Innenwand unten und Boden hatten die Farbe NaN)
     const bc = mix(CITY.wood, 0xffffff, 0.1);
-    F.lathe(0, 1.02, 0.05, [[0.13, 0], [0.135, 0.06], [0.15, 0.08], [0.155, 0.16], [0.17, 0.19], [0.175, 0.27], [0.16, 0.27], [0.15, 0.06]], [bc, IRON, bc, IRON, bc, bc, mix(bc, CITY.ink, 0.3)], { seg: near ? 14 : 8, ks: [0.8, 0.9, 0.95, 1, 1, 1.05, 0.8] });
+    F.lathe(0, 1.02, 0.05, [[0.13, 0], [0.135, 0.06], [0.15, 0.08], [0.155, 0.16], [0.17, 0.19], [0.175, 0.27], [0.16, 0.27], [0.15, 0.06]], [bc, IRON, bc, IRON, bc, bc, mix(bc, CITY.ink, 0.3)], { seg: near ? 14 : 8, ks: [0.8, 0.9, 0.95, 1, 1, 1.05, 0.8, 0.7] });
     b.xf([0, 1.29, 0.05], [Math.PI / 2, 0, 0], 1, () => F.torus(0, 0, 0, 0.17, 0.011, IRON, { seg: 10, tube: 4, a0: -Math.PI / 2, a1: Math.PI / 2 }));
     W.drops([0.06, 1.02, 0.08], [0, 0.15, 0], wy, 4, JET, rnd, { spread: 0.05, size: 0.016 });
     W.splash(0.06, wy + 0.012, 0.08, 0.04, 0.4, mix(SURF, FLOOR, 0.45), { T: 1.4 });

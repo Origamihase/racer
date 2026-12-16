@@ -1108,6 +1108,10 @@ class Part {
    * o.facet: ebene Flächen statt runder Schattierung (Achtecke).
    */
   lathe(x, y, z, prof, col, o = {}) {
+    // je Profilpunkt eine Helligkeit, je Band eine Farbe: Fehlt eine, wird die Ecke NaN (Audit 8, Befund BK-1,
+    // 16.12.2026: der Eimer des Ziehbrunnens, ks mit 7 statt 8 Werten, 84 Ecken mit Farbe NaN in 22 Ortsbrunnen)
+    if (o.ks && o.ks.length < prof.length) throw new Error(`lathe: ${o.ks.length} Werte in ks für ${prof.length} Profilpunkte`);
+    if (Array.isArray(col) && col.length < prof.length - 1) throw new Error(`lathe: ${col.length} Farben für ${prof.length - 1} Bänder`);
     const seg = o.seg ?? 10;
     const a0 = o.a0 ?? 0;
     // ohne a1 ein voller Umlauf ab a0 (gedrehte Achtecke, Pyramiden): früher endete er bei 2π, dann fehlte ein Keil
