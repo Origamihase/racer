@@ -5,7 +5,7 @@ import {
   project, unproject, REGIONS, landData, onLand, PLACES, PLACE_BY_INDEX, View, placeLabels, menuLayout, bucketOf,
   bucketMin, bucketScale, visiblePlaces, dotRadius, useEdgeShapes, countryName, kmPerUnit,
 } from '../src/map/mapview.js';
-import { places, nodes, edges, deRev, deRoad, deTowards } from '../src/map/graph.js';
+import { places, nodes, edges, deRev, deRoad, deTowards, nodeTitle } from '../src/map/graph.js';
 import { Line, fmtRoad, fmtKm, fmtOdo, fmtDistance, NavModel, TRAIL } from '../src/map/navroute.js';
 import { MapDemo } from './mapdemo.mjs';
 import { goalName } from '../src/world/kit/layout.js';
@@ -674,7 +674,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
 {
   const { Trip, J } = await import('../src/game/trip.js');
   const { NavModel } = await import('../src/map/navroute.js');
-  const { NaviScreen, FOG_Y } = await import('../src/map/navview.js');
+  const { NaviScreen, FOG_Y, exitButton } = await import('../src/map/navview.js');
   const { Warp } = await import('../src/map/warp.js');
   const { findPlace } = await import('../src/map/graph.js');
   const keep = { O: globalThis.OffscreenCanvas, P: globalThis.Path2D, create: Warp.create };
@@ -793,6 +793,42 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     }, ZIELE);
     ok(n >= 70 && lost.tilt === false && lost.back === true && lost.after > 0, 'schräge Karte nach verlorenem WebGL: ' + JSON.stringify({ n, ...lost }));
   }
+  // Überblick nach einem neuen Ziel, dessen Route nicht ganz ins Bild passt (ein Ziel weit weg): Die Karte dreht so,
+  // dass die Route vom Auto aus möglichst weit im Bild bleibt – liegt das Ziel hinter dem Wagen, also mit dem Ziel nach
+  // oben (Prüfung des Navis, 16.12.2026: bei Berlin als neuem Ziel auf der A66 Richtung Westen blieb die Fahrtrichtung
+  // oben, der Überblick zeigte Paris und die Route lief unten aus dem Bild). Geprüft ab 2 s nach dem neuen Ziel (dann
+  // ist die Drehung durch), bis der Überblick zurückgeht; „hinter dem Wagen“ heißt: beim neuen Ziel.
+  {
+    let nav = null;
+    const ov = { starts: 0, whole: 0, far: 0, behind: 0, frames: 0, worst: 1 };
+    let last = null;
+    let behind = false;
+    const dirT = () => {
+      const P = nav.route.line.pts;
+      return Math.atan2(P[P.length - 1] - nav.pose.y, P[P.length - 2] - nav.pose.x);
+    };
+    drive('Frankfurt am Main', 3, 450 * 11, (q) => ((nav = q), false), (navi) => {
+      if (navi.ov !== 'out' || !nav.route) return;
+      const phiH = Math.atan2(nav.pose.dy, nav.pose.dx);
+      if (navi.ovStart !== last) {
+        last = navi.ovStart;
+        ov.starts++;
+        if (navi.ovFits) ov.whole++;
+        else ov.far++;
+        behind = !navi.ovFits && Math.cos(dirT() - phiH) < 0;
+        if (behind) ov.behind++;
+        if (process.env.MAPTEST_DEBUG) console.log('Überblick', places[nav.trip.target].name, 'passt', navi.ovFits, 'cos', Math.cos(dirT() - phiH).toFixed(2), 'phi', navi.ovPhi, 'y', navi.ovY);
+      }
+      if (!behind || navi.t - navi.ovStart < 2) return;
+      ov.frames++;
+      // die Richtung oben im Bild: Fahrtrichtung plus Drehung der Karte
+      ov.worst = Math.min(ov.worst, Math.cos(dirT() - (phiH + navi.phiOff)));
+    }, ['Paris', 'Wien', 'Amsterdam', 'Prag', 'Mailand', 'Kopenhagen', 'Brüssel', 'Warschau', 'Marseille', 'Hamburg']);
+    ok(ov.starts >= 10 && ov.whole > 0 && ov.behind >= 3 && ov.frames > 60, 'Überblick bei fernem Ziel: zu wenig geprüft ' + JSON.stringify(ov));
+    ok(ov.worst > 0.9, 'Überblick bei fernem Ziel hinter dem Wagen: das Ziel liegt nicht oben ' + JSON.stringify(ov));
+    console.log('  Überblick bei fernem Ziel: ' + JSON.stringify({ ...ov, worst: +ov.worst.toFixed(3) }));
+  }
+
 
   // Adapter auf course.preview (Paket K2), so umgeleitet wie in src/main.js: Format und Länge der Linie, das Navi
   // zeichnet ohne Fehler, und die Übergabe zwischen Karte und Nahansicht stimmt am Auto (die gedrehte Karte führt ihre
@@ -920,7 +956,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     const nav = new NavModel(trip);
     const navi = new NaviScreen();
     const st = { bidder: '', bid: '', clockMin: 23 * 60 };
-    const e = { places: 0, card: 0, cardGoal: 0, bannerGoal: 0, split: 0, subCut: 0, stripCut: 0, noRoute: 0 };
+    const e = { places: 0, card: 0, cardGoal: 0, bannerGoal: 0, split: 0, subCut: 0, stripCut: 0, noRoute: 0, wende: 0, kreuze: 0, knopf: 0 };
     const wrong = [];
     for (const p of places) {
       const i = p.i;
@@ -947,6 +983,23 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       const sub = texts.find((q) => q.includes(name.slice(0, keepLen[i])));
       if (!texts.includes('In 950 m') || !texts.includes('37') || !sub || !shown(sub, i)) wrong.push(`${name}: Zeile der Ausfahrt zeigt „${texts.join(' ')}“`);
       else if (!sub.includes(name)) e.subCut++;
+      // … und führt der Weg hinter der Ausfahrt zurück, sagt die Zeile in jeder Fassung „wenden“ (Prüfung des Navis,
+      // 16.12.2026: vor Hanau stand bis 350 m davor nur „In 900 m bei 7 Hanau rechts“ – das Wenden fiel als Erstes weg)
+      for (const say of ['950 m', '6,7 km']) {
+        texts.length = 0;
+        navi.drawBanner(ctx, { turn: 'exit', dist: 950, say, head: 'Ausfahrt ' + name, no: 37, sub: '', wende: true, lanes: { n: 5, use: [4], exit: true } }, W, 'light', null);
+        const nm = texts.find((q) => q.includes(name.slice(0, keepLen[i])));
+        if (!texts.includes('In ' + say) || !texts.includes('37') || !nm || !shown(nm, i) || !texts.some((q) => /\bwenden$/.test(q))) wrong.push(`${name}: Zeile der Ausfahrt mit Wenden zeigt „${texts.join(' ')}“`);
+        else e.wende++;
+      }
+      // der Knopf der Ausfahrt mit ihrem Schild: am rechten Rand steht das Schild links vom Knopf, sonst rechts – nie
+      // über den Rand hinaus (Prüfung des Navis, 16.12.2026: dort stand nur „Hamburg-Ved“)
+      for (const [x, k] of [[W - 30, 1], [W - 90, 0.8], [180, 1]]) {
+        texts.length = 0;
+        const b = exitButton(ctx, x, 200, { routeCase: '#1d4fb8' }, k, name, false, W);
+        if (b[0] < 0 || b[2] > W || !texts.some((q) => shown(q, i)) || (x < W / 2 && b[0] < x - 20 * k)) wrong.push(`${name}: Schild der Ausfahrt bei x ${x} reicht von ${Math.round(b[0])} bis ${Math.round(b[2])} (Breite ${W})`);
+        else e.knopf++;
+      }
       // Routenstreifen (Orte unterwegs, höchstens 150 Bildpunkte)
       ctx.font = '600 16px x';
       const stop = fit(ctx, name, 150);
@@ -969,8 +1022,19 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
         if (card !== '⛲ ' + name) e.cardGoal++;
       }
     }
+    // dasselbe an jedem Kreuz und Dreieck der Karte: „am 7 Frankfurter Kreuz … wenden“
+    for (const nd of nodes) {
+      if (!nd.edges || nd.edges.length < 3) continue;
+      const head = nodeTitle(nd);
+      if (head.startsWith('Ausfahrt ')) continue;
+      e.kreuze++;
+      texts.length = 0;
+      navi.drawBanner(ctx, { turn: 'exit', dist: 950, say: '6,7 km', head, no: 37, sub: '', wende: true, road: 'A3', towards: 'Frankfurt am Main', lanes: null }, W, 'light', null);
+      if (!texts.includes('In 6,7 km') || !texts.some((q) => /\bwenden$/.test(q))) wrong.push(`${head}: Zeile mit Wenden zeigt „${texts.join(' ')}“`);
+      else e.wende++;
+    }
     ok(!wrong.length, 'Ein Name je Ort: ' + wrong.slice(0, 12).join(' | '));
-    ok(e.places === 427 && e.card >= 420 && e.noRoute <= 3 && e.split > 20 && e.cardGoal >= 330 && e.bannerGoal >= 400, 'Ein Name je Ort: zu wenig geprüft ' + JSON.stringify(e));
+    ok(e.places === 427 && e.card >= 420 && e.noRoute <= 3 && e.split > 20 && e.cardGoal >= 330 && e.bannerGoal >= 400 && e.kreuze > 20 && e.wende === 2 * e.places + e.kreuze && e.knopf === 3 * e.places, 'Ein Name je Ort: zu wenig geprüft ' + JSON.stringify(e));
     // die Kurznamen des Stadtbaukastens streichen Zusätze („Frankfurt (Oder)“ → „Frankfurt“): Navi, Karte, Schilder
     // und Orte der Welt rufen sie nicht
     const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
