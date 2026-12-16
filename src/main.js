@@ -74,6 +74,7 @@ import { xxlLimits, xxlNav, xxlScreenNav, xxlScreenRoad, xxlStart, xxlSignShear,
 import { warmPrograms } from './main/aufwaermen.js';
 import { installPruefstand } from './main/pruefstand.js';
 import { Tabs } from './main/tabs.js';
+import { farbpufferPruefen, bildTyp } from './farbpuffer.js';
 
 // Ladezeit: Marken für die Messung (performance.mark ma:…, zu lesen mit performance.getEntriesByType('mark')): alle
 // Module ausgewertet
@@ -152,6 +153,9 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.domElement.id = 'view';
 app.prepend(renderer.domElement);
+// Farbpuffer in halben Gleitkommazahlen für die Render-Ziele der Bilder: Fehlen sie, zeichnen diese in 8 Bit, Fangboden
+// und Umgebungsbild bleiben aus, statt dass die Welt schwarz bleibt (farbpuffer.js; Audit 9, Befund BR6, 16.12.2026)
+if (!farbpufferPruefen(renderer)) console.warn('Mini Adam: Grafik ohne EXT_color_buffer_float/_half_float – Bilder in 8 Bit, ohne Fangboden und Umgebungsbild');
 // Grafikkarte zurückgesetzt (Treiber, Energiesparen, zu viele Tabs): three.js wartet auf den neuen Kontext und lädt
 // danach alles von selbst wieder hoch. Bis dahin bleibt das Bild stehen – also hält das Spiel an, statt blind
 // weiterzufahren; weiter geht es wie nach jeder Pause, aber erst mit dem neuen Kontext. (Audit 8, Befund UT-1,
@@ -212,7 +216,8 @@ const cabinDamage = new CabinDamage(cockpit, tesla.damageHooks);
 // Facecam (unten links in der Cockpit-Ansicht): eigenes kleines Studio mit eigenem Mini Adam am gleichen Lenkrad
 const facecam = new Facecam();
 facecam.setWheel(tesla.adam.wheel.m, tesla.adam.wheel.r);
-cockpit.scene.environment = sky.envTarget.texture;
+// (ohne Farbpuffer in Gleitkomma gibt es kein Umgebungsbild: world/sky.js updateEnv)
+cockpit.scene.environment = sky.envTarget ? sky.envTarget.texture : null;
 sky.onEnv = (tex) => {
   cockpit.scene.environment = tex;
   facecam.scene.environment = tex;
@@ -258,10 +263,10 @@ function drawSize() {
 }
 drawSize();
 // mit Schablone: der Fangboden unter den Falten enger Kurven zeichnet nur, wo sie leer ist (xxl/ground.js STENCIL_BACK)
-const worldRT = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: quality.msaa, depthBuffer: true, stencilBuffer: true });
+const worldRT = new THREE.WebGLRenderTarget(size.x, size.y, { type: bildTyp(), samples: quality.msaa, depthBuffer: true, stencilBuffer: true });
 // das Rückdisplay der Action-Cam im Cockpit zeigt das Weltbild (kein eigenes Rendern)
 cockpit.setLiveTexture(worldRT.texture);
-const mirrorRT = new THREE.WebGLRenderTarget(768, 226, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, stencilBuffer: true });
+const mirrorRT = new THREE.WebGLRenderTarget(768, 226, { type: bildTyp(), samples: 4, depthBuffer: true, stencilBuffer: true });
 cockpit.setMirrorTexture(mirrorRT.texture);
 // durch die Heckscheibe der Facecam sieht man, was hinter dem Auto ist
 facecam.setRearView(mirrorRT.texture);
@@ -288,7 +293,7 @@ let gripPulse = 0;
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
 sideCam.userData.rowLod = 'seite'; // (Formen der Ferne, world/rowcull.js)
-const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
+const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: bildTyp(), depthBuffer: true, stencilBuffer: true });
 facecam.setSideView(sideRT.texture);
 // Qualität „Auto“: Sparstufe und Schärfe, je ein Stand für Bilder mit und ohne Cockpit (autoquality.js, dort steht die
 // Regel; adaptResolution setzt sie um)

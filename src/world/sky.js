@@ -12,6 +12,7 @@ import { worldLight } from './light.js';
 import { CLOUD, SHADOW_FADE, setCloudShadows, sunUniforms } from '../curve.js';
 import { setWind } from './wind.js';
 import { FarShadow, FAR_LAYER } from './farshadow.js';
+import { FARBPUFFER } from '../farbpuffer.js';
 
 // Schattenkasten der Sonne (Licht-Einheiten bei 2048er Schattenkarte, „mittel“ mit 1024 nimmt 0,7 davon): u quer
 // zur Straße (±63 m), v längs (rund 220 m, davon 40 m hinter der Kamera, der Rest in Blickrichtung). Am Boden
@@ -1167,6 +1168,13 @@ export class Sky {
   }
 
   updateEnv() {
+    // Ohne Farbpuffer in Gleitkomma kann PMREMGenerator nicht backen (seine Ziele sind halbe Gleitkommazahlen): Dann
+    // bleibt die Welt ohne Umgebungsbild – Lack und Glas spiegeln nichts, wie mit dem leeren Bild, das sonst entstünde,
+    // nur ohne die vergeblichen Durchgänge (farbpuffer.js; Audit 9, Befund BR6, 16.12.2026)
+    if (!FARBPUFFER.halb) {
+      this.lastEnvOvercast = this.overcast;
+      return;
+    }
     if (this.envTarget) this.envTarget.dispose();
     this.envTarget = this.pmrem.fromScene(this.envScene, 0.02, 0.1, 100);
     this.scene.environment = this.envTarget.texture;

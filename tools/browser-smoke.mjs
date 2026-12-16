@@ -391,6 +391,73 @@ try {
   await page.waitForTimeout(2500);
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log('✓ zwei Tabs ohne Fehler der Seite');
+
+  // Grafik ohne Farbpuffer in Gleitkomma (Audit 9, Befund BR6, 16.12.2026): Fehlen EXT_color_buffer_float und
+  // EXT_color_buffer_half_float, zeichnen die Render-Ziele der Bilder in 8 Bit, Fangboden und Umgebungsbild bleiben aus
+  // (src/farbpuffer.js). Vorher blieb jedes Ziel in halben Gleitkommazahlen unvollständig: Cockpit und HUD standen, die
+  // Welt dahinter und die Spiegel waren schwarz, ohne Fehler. Ein eigener Tab, dem die Seite beide Erweiterungen
+  // verweigert: Cockpit mit Facecam, nasser Scheibe (Vorpass) und Rückfahrkamera, dann die Drohnensicht – kein
+  // Render-Ziel unvollständig, und die Welt hat Farben.
+  schritt = 'Grafik ohne Farbpuffer in Gleitkomma';
+  const ohneKontext = await browser.newContext({ viewport: { width: 640, height: 360 } });
+  await ohneKontext.addInitScript(() => {
+    const weg = /^EXT_color_buffer_(half_)?float$/;
+    for (const C of [self.WebGL2RenderingContext, self.WebGLRenderingContext]) {
+      if (!C) continue;
+      const hol = C.prototype.getExtension;
+      C.prototype.getExtension = function (n) {
+        return weg.test(n) ? null : hol.call(this, n);
+      };
+      const alle = C.prototype.getSupportedExtensions;
+      C.prototype.getSupportedExtensions = function () {
+        return (alle.call(this) || []).filter((n) => !weg.test(n));
+      };
+    }
+  });
+  const page3 = await ohneKontext.newPage();
+  const unfertig = [];
+  page3.on('pageerror', (e) => fehler.push(`Seitenfehler (ohne Gleitkomma): ${e.message}`));
+  page3.on('console', (m) => {
+    if (/Framebuffer is incomplete|not renderable|INVALID_FRAMEBUFFER_OPERATION/i.test(m.text())) unfertig.push(m.text());
+    else if (m.type() === 'error') fehler.push(`Konsole (ohne Gleitkomma): ${m.text()}`);
+  });
+  await page3.bringToFront();
+  await page3.goto(seite);
+  await page3.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+  const ohne = await page3.evaluate(() => {
+    __MA.frozen = true;
+    __MA.tips?.stop?.();
+    __MA.start();
+    __MA.skipIntro();
+    for (let i = 0; i < 300 && __MA.state !== 'drive'; i++) __MA.step(1 / 30);
+    __MA.view = 'cockpit';
+    __MA.rain(1);
+    for (let i = 0; i < 10; i++) __MA.step(1 / 30);
+    __MA.cockpit.rear.update(0, true, 0);
+    __MA.redraw(true);
+    __MA.rain(0);
+    __MA.view = 'drone';
+    __MA.step(1 / 30);
+    const k = document.createElement('canvas');
+    k.width = 64;
+    k.height = 36;
+    const x = k.getContext('2d');
+    __MA.step(1 / 30);
+    x.drawImage(__MA.renderer.domElement, 0, 0, 64, 36);
+    const d = x.getImageData(0, 0, 64, 36).data;
+    const s = new Set();
+    for (let i = 0; i < d.length; i += 4) s.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4));
+    const ext = __MA.renderer.extensions;
+    return { state: __MA.state, farben: s.size, halb: ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float'), fang: __MA.xxl.fangboden(), vorpass: !!__MA.windshield.soft, rueck: !!__MA.cockpit.rear.rt };
+  });
+  await ohneKontext.close();
+  pruefe(!ohne.halb, 'die Seite bekommt die Erweiterungen doch');
+  pruefe(ohne.state === 'drive' && ohne.vorpass && ohne.rueck, `nicht alles gezeichnet: ${JSON.stringify(ohne)}`);
+  pruefe(!unfertig.length, `${unfertig.length} Mal Render-Ziel unvollständig: ${unfertig[0]}`);
+  pruefe(ohne.farben > 20, `Welt ohne Farbpuffer in Gleitkomma leer (${ohne.farben} Farbtöne)`);
+  pruefe(!ohne.fang, 'Fangboden an, obwohl seine Tafeln nicht gezeichnet werden können');
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log(`✓ ohne Farbpuffer in Gleitkomma: Bilder in 8 Bit (${ohne.farben} Farbtöne), kein Render-Ziel unvollständig`);
   console.log('\nBrowser-Probe grün');
 } catch (e) {
   console.error(`✗ ${schritt}: ${e.message}`);
