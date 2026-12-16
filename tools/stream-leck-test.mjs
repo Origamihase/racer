@@ -394,6 +394,26 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
   ok(mit > 0 && !unterschiede(sFrisch, sicht(neu.ui)).length, `Gegenprobe HUD: stehende Bauchbinde ${mit} Unterschiede, ausgeblendet ${unterschiede(sFrisch, sicht(neu.ui)).length}`);
   if (fails === vorher) console.log(`  HUD: nach dem Ende in der Folge (${MOMENTE.map(([n]) => n).join(', ')}; auch Neustart) zu sehen wie frisch nach dem Start (${sFrisch.size} sichtbare Elemente)`);
 
+  // Der Kilometerzähler des HUD zeigt die gefahrene Strecke in km, der Rekord aus dem Spielstand (Meter) ebenso
+  // (Code-Audit 9, Befund WT4, 16.12.2026: Meter/100 statt /1000 – zehnfache Strecke und zehnfacher Rekord – blieb in
+  // jedem Prüfstand grün, keiner las die Zahl). Gemessen wird gegen die Reisekilometer der Fahrt (trip.km: die Strecke
+  // auf der Karte, wie Navi und Abspann sie zählen; die Straße der Welt ist kürzer), abgerundet auf 100 m.
+  {
+    const vorher2 = fails;
+    const { ui, h } = amHud();
+    const g = h.game;
+    g.startTitle();
+    beginne(h);
+    fahre(h, 90);
+    g.save.best.reise = 123456;
+    ui.update(0.2, g);
+    const zahl = (t) => parseFloat(t.replace(/\./g, '').replace(',', '.'));
+    const gefahren = h.trip.km;
+    const km = zahl(ui.distEl.textContent);
+    ok(/ km$/.test(ui.distEl.textContent) && gefahren > 1 && gefahren < 10 && km <= gefahren + 1e-9 && km > gefahren - 0.1, `HUD: Kilometerzähler „${ui.distEl.textContent}“ nach ${gefahren.toFixed(3)} Reisekilometern`);
+    ok(ui.recordEl.textContent === 'Rekord 123 km', `HUD: Rekord 123.456 m als „${ui.recordEl.textContent}“`);
+    if (fails === vorher2) console.log(`  HUD: Kilometerzähler „${ui.distEl.textContent}“ nach ${gefahren.toFixed(3)} Reisekilometern, „${ui.recordEl.textContent}“ bei 123.456 m Rekord`);
+  }
 }
 
 // --- 6. Statisch: ein Feld, das der Reset nie setzt ------------------------------------------------------------------
