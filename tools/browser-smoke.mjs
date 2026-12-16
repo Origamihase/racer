@@ -2,7 +2,8 @@
 // und fährt es kurz an. Fällt durch, wenn die Seite einen Fehler wirft oder etwas davon nicht klappt:
 //   Titelbild erscheint – Fahrt startet – die Spielschleife fährt den Wagen in Echtzeit vorwärts –
 //   der Zwischenstand landet im Spielstand – Pause und Weiter – das Bild ist nicht leer –
-//   ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht es weiter.
+//   ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht es weiter – neu geladen mitten im Stream,
+//   ist er gebucht – zwei Tabs buchen keinen Stream doppelt.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
 //   SMOKE_BILD=probe.png npm run smoke   legt zusätzlich ein Bildschirmfoto ab (der Fahrt, oder dort, wo es hakte)
@@ -161,6 +162,42 @@ try {
   await faehrt(k2.km + 3, 'nach dem Fehler fährt der Wagen nicht weiter');
   fehler.length = 0;
   console.log('✓ Fehlerkasten erscheint, danach geht es weiter');
+
+  // Neu laden mitten im Stream (Audit 9, Befund ZS1, 16.12.2026): Die neue Seite hielt den Zwischenstand, den die alte
+  // beim Verlassen schrieb, für den eines anderen, laufenden Tabs und buchte ihn nie. Jetzt bucht sie ihn, sobald der
+  // Browser die Sperre der alten Seite freigibt (src/main/tabs.js) – genau einmal, und der Titel sagt es. (Angehalten:
+  // So schreibt die alte Seite beim Verlassen dieselben Zahlen wie hier.)
+  schritt = 'Neu laden mitten im Stream';
+  await page.evaluate(() => {
+    __MA.pause();
+    window.dispatchEvent(new Event('pagehide'));
+  });
+  const alt = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  pruefe(alt.pending && Number.isFinite(alt.pending.money), `kein Zwischenstand vor dem Neuladen: ${JSON.stringify(alt.pending)}`);
+  t0 = Date.now();
+  await page.reload();
+  await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
+  const gebucht = () => page.evaluate(() => ({ wallet: __MA.save.wallet, runs: __MA.save.stats.runs, note: __MA.save.streamNote, pending: __MA.save.pending }));
+  await page.waitForFunction((n) => __MA.save.stats.runs > n, alt.stats.runs, { timeout: 15_000 }).catch(async () => {
+    throw new Error(`der Stream der alten Seite ist nicht gebucht: vorher ${alt.wallet} € + ${alt.pending.money} €, ${alt.stats.runs} Streams · jetzt ${JSON.stringify(await gebucht())}`);
+  });
+  const frisch = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  const soll = Math.round((alt.wallet + alt.pending.money) * 100) / 100;
+  pruefe(Math.abs(frisch.wallet - soll) < 0.011 && frisch.stats.runs === alt.stats.runs + 1 && !frisch.pending, `nach dem Neuladen nicht genau einmal gebucht: Guthaben ${frisch.wallet} statt ${soll}, Streams ${alt.stats.runs} → ${frisch.stats.runs}, offen ${JSON.stringify(frisch.pending)}`);
+  const titel = await page.textContent('.screen-title');
+  pruefe(/Letzter Stream ohne Abspann gebucht/.test(titel), 'der Titel sagt nicht, dass der Stream gebucht ist');
+  console.log(`✓ neu geladen mitten im Stream: gebucht (${alt.pending.money} €), der Titel sagt es (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+  // ein neuer Stream für die zwei Tabs
+  await page.evaluate(() => {
+    __MA.tips?.stop?.();
+    __MA.start();
+    __MA.skipIntro();
+  });
+  await page.waitForFunction(() => __MA.state === 'drive' && __MA.game.running, null, { timeout: 30_000 });
+  const c = await lies();
+  await page.keyboard.down('ArrowUp');
+  await faehrt(c.km + 3, 'nach dem Neuladen fährt der Wagen nicht');
+  await page.keyboard.up('ArrowUp');
 
   // zwei Tabs (Audit 3, Befund 7): Ein zweiter Tab bucht den laufenden Stream des ersten nicht; startet er selbst einen,
   // endet der im ersten Tab und ist genau einmal gebucht

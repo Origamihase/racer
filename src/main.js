@@ -41,7 +41,7 @@ import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
-import { loadSave, storeSave, resetSave, refundMegafon, megafonNoteSeen, loadPictures, settleStream, settlePending, livePending, SAVE_KEY } from './save.js';
+import { loadSave, storeSave, resetSave, refundMegafon, megafonNoteSeen, loadPictures, SAVE_KEY } from './save.js';
 import { Game } from './game/game.js';
 import { Radio } from './radio.js';
 import { WAVE } from './game/wave.js';
@@ -72,6 +72,7 @@ import { initBild, ALBUM_PIC, requestPhoto, setFacecamBox, renderFrame, takeAlbu
 import { xxlLimits, xxlNav, xxlScreenNav, xxlScreenRoad, xxlStart, xxlSignShear, xxlStep, xxlAuto } from './main/fahrt.js';
 import { warmPrograms } from './main/aufwaermen.js';
 import { installPruefstand } from './main/pruefstand.js';
+import { Tabs } from './main/tabs.js';
 
 // Ladezeit: Marken für die Messung (performance.mark ma:…, zu lesen mit performance.getEntriesByType('mark')): alle
 // Module ausgewertet
@@ -84,18 +85,28 @@ const QUALITY = {
 };
 const DEBUG = /[?&]debug/.test(location.search);
 const save = loadSave();
-// dieser Tab (zwei Tabs teilen sich den Spielstand: save.js livePending, der storage-Hörer unten)
-const TAB = Math.random().toString(36).slice(2, 12);
-// läuft der Stream gerade in einem anderen Tab, ist er hier pausiert und schreibt keinen Zwischenstand
-let elsewhere = false; // (bis zum nächsten Stream: der hier ist beendet)
-let runSince = 0; // Beginn des laufenden Streams (ms): Bei zwei Tabs endet der ältere, nie der neuere
+// dieser Tab: Zwei Tabs teilen sich den Spielstand, und eine Seite kann mitten im Stream enden (main/tabs.js; die
+// Rückrufe laufen erst nach dem Start, dann gibt es Spiel und Menüs)
+const tabs = new Tabs(save, {
+  hooks: {
+    open: () => streamOpen(),
+    interim: () => game.interim(),
+    settings: () => settings,
+    endHere: () => {
+      game.end('tab');
+      bookRun(game.over);
+      if (paused) resume();
+    },
+    booked: () => menus.refresh('title'),
+  },
+});
 // Das Megafon gehört jetzt zur Ausstattung: Wer es gekauft hatte, bekommt den Preis einmal zurück (save.js); der Titel
 // sagt es bis zum ersten Besuch im Shop (save.megafonNote), der Shop dann in dieser Sitzung (shopRefund)
 const megafonBack = refundMegafon(save);
-// Endete die Seite zuletzt mitten im Stream (Tab zu, Absturz, Handy-Akku), bucht der Start ihn jetzt: Der Titel sagt bis
-// zur nächsten Fahrt, was er gebracht hat (save.streamNote)
-// (… aber nicht, wenn er in einem anderen Tab noch läuft: Den bucht jener Tab selbst)
-const recovered = livePending(save, TAB) ? null : settlePending(save);
+// Endete die Seite zuletzt mitten im Stream (Tab zu, neu geladen, Absturz, Handy-Akku), bucht der Start ihn: Der Titel
+// sagt bis zur nächsten Fahrt, was er gebracht hat (save.streamNote)
+// (… aber nicht, solange er in einem anderen Tab noch läuft: Den bucht jener Tab selbst – main/tabs.js)
+const recovered = tabs.recover();
 if (megafonBack || recovered) storeSave(save);
 // Startort des nächsten Streams (game/starts.js): zufällig gezogen, nie der vom letzten Mal, oder auf der Karte gewählt;
 // im Titel wartet der Wagen schon dort
@@ -691,22 +702,21 @@ const streamOpen = () => (state === 'drive' || state === 'charge') && game.runni
 
 /**
  * Zwischenstand des laufenden Streams in den Spielstand (Game.interim): alle INTERIM_EVERY Sekunden und beim Verlassen
- * der Seite. Endet die Seite, bevor der Stream abgerechnet ist, bucht ihn der nächste Start (settlePending).
+ * der Seite. Endet die Seite, bevor der Stream abgerechnet ist, bucht ihn ein anderer Tab oder der nächste Start
+ * (main/tabs.js).
  */
 const INTERIM_EVERY = 15;
 let interimT = INTERIM_EVERY;
-function storeInterim() {
-  if (!streamOpen() || elsewhere) return;
-  interimT = INTERIM_EVERY;
-  save.pending = { ...game.interim(), tab: TAB, at: Date.now(), since: runSince };
-  storeSave(save);
+// (gone: Die Seite endet jetzt – ohne Web Locks bucht dann der nächste Start sofort, main/tabs.js)
+function storeInterim(gone = false) {
+  if (tabs.interim(gone)) interimT = INTERIM_EVERY;
 }
 
 function startRun() {
   performance.mark('ma:start');
   audio.init();
   // „Neustart“ aus der Pause: Der laufende Stream wird abgerechnet wie beim Beenden (Einnahmen und Schäden zählen)
-  if (streamOpen()) settleStream(save, { ...game.interim(), tab: TAB });
+  if (streamOpen()) tabs.settle(game.interim());
   // … und endet er mitten in einer Folge BrunnenTV, bekommt das Album ihr Standbild jetzt, wie beim Beenden (tv.js
   // tvTick): Noch steht der Wagen am Brunnen. (Audit 8, Befund UT-6, 16.12.2026: xxlStart räumte die Szene ohne
   // Standbild ab – in den ersten 8,6 s einer Folge stand sie danach nur als gezeichnete Karte im Album)
@@ -717,8 +727,7 @@ function startRun() {
   // das Autoradio ist bei jeder Fahrt zuerst aus (radio.js; der Eigentümer, 27.11.2026: „Standardmäßig sollte das Radio
   // aus sein“). (Audit 8, Befund UT-2, 16.12.2026: Es lief aus dem Titel oder dem Stream davor weiter)
   radio.off();
-  elsewhere = false;
-  runSince = Date.now();
+  tabs.begin();
   save.streamNote = null;
   // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause in einem neu gezogenen)
   startId = useStart(save, upcomingStart(save));
@@ -771,7 +780,7 @@ function pause() {
 function bookRun(o) {
   if (o.booked) return o.booked;
   // Guthaben, Rekord (Reisemeter) und Statistik; der Zwischenstand des Streams ist damit erledigt (save.js)
-  o.booked = settleStream(save, { money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes, tab: TAB });
+  o.booked = tabs.settle({ money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes });
   storeSave(save);
   return o.booked;
 }
@@ -1489,30 +1498,20 @@ document.addEventListener('visibilitychange', () => {
     radio.hold(false);
   }
 });
-// (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen)
-window.addEventListener('pagehide', storeInterim);
+// (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen; persisted: Sie geht vielleicht
+// nur in den bfcache und kommt zurück – dann meldet sie sich nicht ab. Ein nachgestelltes Ereignis der Prüfstände hat
+// kein persisted und schreibt nur den Zwischenstand)
+window.addEventListener('pagehide', (e) => storeInterim(e.persisted === false));
 // Zwei Tabs (Audit 3, Befund 7): Schreibt ein anderer Tab den Spielstand, liest dieser ihn neu – sonst schriebe er beim
-// nächsten Speichern ein altes Guthaben zurück. Läuft dort ein Stream, während hier einer offen ist, pausiert dieser
-// und schreibt keinen Zwischenstand mehr, bis er weiterfährt (dann pausiert der andere).
+// nächsten Speichern ein altes Guthaben zurück. Startet dort ein Stream, während hier einer offen ist, endet dieser
+// (main/tabs.js sync)
 window.addEventListener('storage', (e) => {
   if (e.key !== SAVE_KEY || !e.newValue) return;
-  const fresh = loadSave();
-  const own = save.pending && save.pending.tab === TAB ? save.pending : null;
-  const theirs = fresh.pending && fresh.pending.tab && fresh.pending.tab !== TAB ? fresh.pending : null;
-  // (die Einstellungen bleiben die dieses Tabs: Sie gelten hier, und settings zeigt auf sie)
-  fresh.settings = settings;
-  for (const k of Object.keys(save)) delete save[k];
-  Object.assign(save, fresh);
-  save.pending = theirs || own;
-  // ein anderer Tab hat einen Stream gestartet: Hier endet der offene, und er ist gleich gebucht (dieser Tab kommt
-  // vielleicht nie wieder nach vorn); der Abspann sagt, warum (menus.js REASONS.tab)
-  // (nur, wenn dessen Stream nach diesem begann: Sonst erführe jeder vom anderen, und es endete womöglich der neue)
-  if (theirs && streamOpen() && (theirs.since || 0) > runSince) {
-    elsewhere = true;
-    game.end('tab');
-    bookRun(game.over);
-    if (paused) resume();
-  }
+  tabs.sync();
+});
+// aus dem bfcache zurück (Zurück-Taste): Ereignisse anderer Tabs kamen dort nicht an
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) tabs.restore();
 });
 
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */

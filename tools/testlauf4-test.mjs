@@ -481,7 +481,9 @@ console.log('3. Schäden werden abgezogen:');
     const c = acc(10);
     settleStream(c, { money: o.money, distance: o.distance });
     ok(a.wallet === -255 && b.wallet === 195 && c.wallet === Math.round((10 + o.money) * 100) / 100, `Guthaben nach dem Stream: ${a.wallet}, ${b.wallet}, ${c.wallet}`);
-    ok(/settleStream\(save, \{ money: o\.money/.test(mainSource()), 'main.js bucht den Stream nicht über settleStream');
+    // (main.js bucht über main/tabs.js settle, und das über settleStream: Audit 9, Befund ZS1, 16.12.2026)
+    const main = mainSource();
+    ok(/tabs\.settle\(\{ money: o\.money/.test(main) && /settle\(r\) \{[\s\S]{0,300}settleStream\(this\.save, \{ \.\.\.r,/.test(main), 'main.js bucht den Stream nicht über settleStream');
   }
   console.log(`  Runde 1: ${b1 ? `${b1.hits} Rempler + ${b1.marks} Kratzer = ${b1.amount} €, Kasse ${b1.before} → ${b1.after} €, „${b1.toast.text}“` : '–'} · Ende: ${open} Rempler offen gebucht · Abspann „${row && row.children[0].textContent} ${row && row.children[1].textContent}“, Ergebnis ${mon && mon.children[0].textContent}`);
 }
