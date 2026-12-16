@@ -397,7 +397,8 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
   // Der Kilometerzähler des HUD zeigt die gefahrene Strecke in km, der Rekord aus dem Spielstand (Meter) ebenso
   // (Code-Audit 9, Befund WT4, 16.12.2026: Meter/100 statt /1000 – zehnfache Strecke und zehnfacher Rekord – blieb in
   // jedem Prüfstand grün, keiner las die Zahl). Gemessen wird gegen die Reisekilometer der Fahrt (trip.km: die Strecke
-  // auf der Karte, wie Navi und Abspann sie zählen; die Straße der Welt ist kürzer), abgerundet auf 100 m.
+  // auf der Karte, wie Navi und Abspann sie zählen; die Straße der Welt ist kürzer), abgerundet auf 100 m, ab 10 km auf
+  // ganze km (navroute.js fmtOdo; wie weit die 90 s reichen, hängt an der Route – in der Rüttel-Probe über 12 km).
   {
     const vorher2 = fails;
     const { ui, h } = amHud();
@@ -410,7 +411,8 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
     const zahl = (t) => parseFloat(t.replace(/\./g, '').replace(',', '.'));
     const gefahren = h.trip.km;
     const km = zahl(ui.distEl.textContent);
-    ok(/ km$/.test(ui.distEl.textContent) && gefahren > 1 && gefahren < 10 && km <= gefahren + 1e-9 && km > gefahren - 0.1, `HUD: Kilometerzähler „${ui.distEl.textContent}“ nach ${gefahren.toFixed(3)} Reisekilometern`);
+    const stufe = gefahren < 10 ? 0.1 : 1;
+    ok(/ km$/.test(ui.distEl.textContent) && gefahren > 1 && km <= gefahren + 1e-9 && km > gefahren - stufe - 1e-9, `HUD: Kilometerzähler „${ui.distEl.textContent}“ nach ${gefahren.toFixed(3)} Reisekilometern`);
     ok(ui.recordEl.textContent === 'Rekord 123 km', `HUD: Rekord 123.456 m als „${ui.recordEl.textContent}“`);
     if (fails === vorher2) console.log(`  HUD: Kilometerzähler „${ui.distEl.textContent}“ nach ${gefahren.toFixed(3)} Reisekilometern, „${ui.recordEl.textContent}“ bei 123.456 m Rekord`);
   }
