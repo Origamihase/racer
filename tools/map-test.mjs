@@ -984,6 +984,46 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     ok(/overflow-wrap: anywhere/.test(rule('.navi-turn-text')) && !/nowrap|text-overflow|line-clamp/.test(rule('.navi-turn') + rule('.navi-turn-text')), 'Ein Name je Ort: die Ansage im HUD kürzt den Namen (.navi-turn in docs/style.css)');
     console.log('  Ein Name je Ort: ' + JSON.stringify(e));
   }
+  // Die Zeile unten gehört der Fahrt (Audit 8, Befund K4, 16.12.2026): Der NaviScreen lebt so lange wie das Cockpit,
+  // jede Fahrt bringt ein neues NavModel (main/fahrt.js xxlStart). Was er sich für die Zeile merkt (die Kilometer zum
+  // Ziel, als es kam, für den Fortschrittsstreifen; die gezeigte Minute der Ankunft), beginnt mit jeder Fahrt neu: Ein
+  // NaviScreen, der schon eine Fahrt gezeigt hat, zeichnet die Zeile der nächsten Fahrt Strich für Strich und Wort für
+  // Wort wie ein neuer. Vorher hing der Streifen nur an der Nummer des Ziels: Eine neue Fahrt zum Ort des letzten Ziels,
+  // näher als damals, begann teilgefüllt (60 % statt 0), und die Minute der Ankunft stand eine Minute zu früh.
+  {
+    const zeile = (navi, nav, mapKm, clock) => {
+      const out = [];
+      const c = new Proxy({ font: '10px x' }, {
+        get: (t, k) => (k in t ? t[k] : k === 'measureText' ? (q) => ({ width: String(q).length * 9 }) : k === 'fillText' || k === 'lineTo' ? (...a) => void out.push(k + ' ' + a.map((v) => (typeof v === 'number' ? v.toFixed(2) : v)).join(' ')) : k === 'createLinearGradient' ? () => ({ addColorStop: nop }) : nop),
+        set: (t, k, v) => ((t[k] = v), true),
+      });
+      navi.drawBottom(c, nav, { ...nav.instruction(), mapKm, toTarget: mapKm + ' km', clock }, { bidder: '', bid: '', clockMin: 600 }, W, H, 'light');
+      return out;
+    };
+    const ziel = findPlace('Hamburg');
+    const fahrt = () => {
+      const trip = new Trip({});
+      const nav = new NavModel(trip);
+      trip.setTarget(ziel);
+      nav.update(0.1);
+      return nav;
+    };
+    const a = fahrt();
+    const b = fahrt();
+    const alt = new NaviScreen();
+    // die erste Fahrt: das Ziel kommt bei 300 km, Ankunft 10:01; nach 50 km ist der Streifen ein Sechstel voll
+    const z0 = zeile(alt, a, 300, 60);
+    const z1 = zeile(alt, a, 250, 60);
+    ok(a.route && b.route && z1.filter((q) => q.startsWith('lineTo')).length === z0.filter((q) => q.startsWith('lineTo')).length + 1, `Zeile des Navis: der Streifen füllt sich nicht (${z0.join(' | ')} → ${z1.join(' | ')})`);
+    // die nächste Fahrt (neues NavModel, derselbe NaviScreen) zum selben Ort, 120 km entfernt, Ankunft 10:02,1
+    const neu = zeile(new NaviScreen(), b, 120, 126).join(' | ');
+    const benutzt = zeile(alt, b, 120, 126).join(' | ');
+    ok(benutzt === neu, `Zeile des Navis: die nächste Fahrt beginnt mit dem Stand der vorigen (${benutzt}) statt wie neu (${neu})`);
+    // und danach weiter wie auf einem neuen (bei 60 km halb voll)
+    const frisch = new NaviScreen();
+    zeile(frisch, b, 120, 126);
+    ok(zeile(alt, b, 60, 126).join(' | ') === zeile(frisch, b, 60, 126).join(' | '), 'Zeile des Navis: die nächste Fahrt füllt den Streifen anders als auf einem neuen NaviScreen');
+  }
   globalThis.OffscreenCanvas = keep.O;
   globalThis.Path2D = keep.P;
   Warp.create = keep.create;
