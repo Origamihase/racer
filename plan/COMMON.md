@@ -50,7 +50,9 @@ selbst an, die Folge startet im Fenster daneben; der Tempomat hält nur sein Tem
    Blitzer. Ohne Pedal rollt der Wagen aus und rekuperiert.
 2. **Der Tempomat hält nur das Tempo, das der Spieler mit Strom erreicht hat** (Einstellung an, `cruiseSet`). Er
    kennt kein Tempolimit, keinen Halt und keine Zone der Welt; jedes Bremsen, auch kurz, schaltet ihn aus, ebenso ein
-   Gangwechsel und ein Frontal-Rempler, bis wieder Strom kommt.
+   Gangwechsel und ein Frontal-Rempler, bis wieder Strom kommt. Er hält erst ab 30 km/h (`CRUISE.min`, wie beim
+   echten Model 3; Besitzer nach der Testfahrt vom 16.12.2026: „Erst ab 30 km/h“), darunter rollt der Wagen aus, und
+   nach dem Loslassen nie schneller als beim Loslassen: Ein kurzer Gastipp setzt den Wagen fein an Brunnen und Säule.
 3. **Halte sind Fenster.** Am Navi-Ziel beginnt BrunnenTV, wenn der Wagen in seiner Spur neben dem Brunnen steht
    (`ZIEL_FENSTER` in `src/world/xxl/plan.js`); wer zu weit rollt, darf zurücksetzen. Ein Ladestopp beginnt, wenn er in
    der Zone der Säule bzw. Bucht steht (`POST_ZONE`). Der Rand sagt, wo es ist (Navi-Zeile, Hinweise am Rand).

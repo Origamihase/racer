@@ -99,7 +99,7 @@ export function renderDriveSettings(list, ds, setting, button) {
   choice('regen', 'Rekuperation', [['standard', 'Standard'], ['niedrig', 'Niedrig']],
     'Wie im echten Tesla: Gehst du vom Strom, bremst der Motor und lädt den Akku ein klein wenig nach. Niedrig: Er rollt freier aus.');
   toggle('tipLane', 'Spurwechsel per Tipp', 'Kurz tippen wechselt genau eine Spur, Halten lenkt frei. Aus: Tippen ist eine kleine Korrektur.');
-  toggle('cruise', 'Tempomat', 'Hält das Tempo, das du mit Strom erreicht hast. Strom macht schneller; Bremsen schaltet ihn aus, bis du wieder Strom gibst.');
+  toggle('cruise', 'Tempomat', 'Hält ab 30 km/h das Tempo, das du mit Strom erreicht hast; langsamer rollt der Wagen aus wie ohne ihn. Strom macht schneller; Bremsen schaltet ihn aus, bis du wieder Strom gibst.');
   if (IS_TOUCH) {
     choice('touchMode', 'Touch-Bedienung', [['wischen', 'Wischen'], ['tasten', 'Tasten']],
       'Wischen: Daumen links aufsetzen und zur Seite ziehen, kurz wischen wechselt die Spur. Tasten: zwei Lenkknöpfe.');
