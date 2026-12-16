@@ -13,6 +13,9 @@ import { Damage, ZONES, damageLine } from '../src/game/damage.js';
 import { Chassis, CHASSIS } from '../src/game/chassis.js';
 import { ROAD } from '../src/textures.js';
 import { SHOP } from '../src/data.js';
+import { Trip, J } from '../src/game/trip.js';
+import { limitsFor } from '../src/world/xxl/plan.js';
+import { mulberry32 } from '../src/util.js';
 
 const VERBOSE = process.argv.includes('--verbose');
 let checks = 0;
@@ -412,6 +415,59 @@ for (const lvl of ['aus', 'sanft', 'stark']) {
   for (let i = 1; i < r.length; i++) if (r[i - 1].lc && !r[i].lc) doneAt = r[i];
   check(`Kurve R 800, Kurvenhilfe ${lvl}: Tipp-Spurwechsel endet mittig in der neuen Spur (± 5 cm)`, doneAt && Math.abs(doneAt.x - LANE(2)) < 0.05, doneAt ? `${f3(doneAt.x - LANE(2))} m bei ${f3(doneAt.t)} s` : 'nicht fertig');
   void p;
+}
+
+// --- 4a. Ein- und Ausfädelstreifen ----------------------------------------------------------------------------------
+// Auf dem Verzögerungs- und dem Beschleunigungsstreifen ist die Zusatzspur bei J.L0 eine Spur wie jede andere (plan.js
+// limitsFor: extraLane; Player.setLimits nimmt sie in die befahrbaren Spuren): Wischen (Voreinstellung auf Handy und
+// Tablet) und Tipp führen von der rechten Spur darauf, der Spurhalteassistent hält einen Wagen dort, statt ihn zurück
+// auf die Autobahn zu ziehen, und der Standstreifen beginnt dort nicht. Ohne Streifen bleibt die rechte Spur die
+// letzte, und bei x = J.L0 ist Standstreifen. Die Grenzen kommen aus der echten Fahrt (Trip.profile, limitsFor) an der
+// ersten Ausfahrt und der ersten Auffahrt (Code-Audit 9, Befund WT10, 16.12.2026: Wischen, Tipp und Assistent prüfte
+// kein Prüfstand auf dem Streifen; ohne die Zusatzspur kam man per Wischen nicht mehr auf den Ausfädelstreifen, und der
+// Assistent zog jeden Wagen dort zurück auf die Autobahn).
+section('Ein- und Ausfädelstreifen (Zusatzspur bei J.L0)');
+{
+  const trip = new Trip({ rng: mulberry32(5) });
+  const secs = trip.cur.sections;
+  const exit = secs.find((c) => c.kind === 'ab' && c.fork && !c.fork.forced);
+  const entry = secs.find((c) => c.kind === 'ab' && c.merge);
+  // die Grenzen an der Stelle s der echten Fahrt, wie die XXL-Welt sie dem Spieler gibt (der Wagen steht bei x)
+  const at = (s, x) => {
+    const P = trip.profile(s);
+    return { P, lim: limitsFor({ s, x, cur: trip.cur, profile: () => P }, {}) };
+  };
+  check('Fahrt mit Ausfahrt und Auffahrt', !!exit && !!entry);
+  const lagen = exit && entry ? [['Ausfädelstreifen', at(exit.fork.s - J.decel + 40, J.L0)], ['Einfädelstreifen', at(entry.s0 + 20, J.L0)]] : [];
+  for (const [name, { P, lim }] of lagen) {
+    check(`${name}: die Fahrt meldet ihn, die Grenzen haben die Zusatzspur bei J.L0`, (P.decel || P.accel) && lim.extraLane === J.L0, JSON.stringify({ decel: P.decel, accel: P.accel, extraLane: lim.extraLane }));
+    const X = LANE(3);
+    const sw = drive({ x0: X, lane: (t, dt) => (t <= T0 && t + dt > T0 ? 1 : 0), dur: 3, limits: lim, opts: { laneAssist: 'sanft' } });
+    check(`${name}: Wischen nach rechts von der rechten Spur endet auf dem Streifen (± 5 cm)`, Math.abs(sw.r[sw.r.length - 1].x - J.L0) < 0.05, `${f3(sw.r[sw.r.length - 1].x)} m, Spuren ${sw.p.lanes.map(f3).join(' ')}`);
+    const tp = drive({ x0: X, edges: [[T0, 1], [T0 + 0.075, 0]], dur: 3, limits: lim, opts: { tip: true, laneAssist: 'sanft' } });
+    check(`${name}: Tipp nach rechts von der rechten Spur endet auf dem Streifen (± 5 cm)`, Math.abs(tp.r[tp.r.length - 1].x - J.L0) < 0.05, `${f3(tp.r[tp.r.length - 1].x)} m`);
+    for (const lvl of ['sanft', 'an']) {
+      // 1 m links der Mitte des Streifens (näher an ihm als an der rechten Spur), nichts gelenkt: der Assistent führt
+      // auf den Streifen, nicht zurück auf die Autobahn
+      const hold = drive({ x0: J.L0 - 1, dur: 8, limits: lim, opts: { laneAssist: lvl } });
+      const end = hold.r[hold.r.length - 1].x;
+      check(`${name}: Spurhalteassistent ${lvl} hält den Wagen auf dem Streifen`, Math.abs(end - J.L0) < 0.3 && Math.min(...hold.r.map((q) => q.x)) > J.L0 - 1.05, `nach 8 s bei ${f3(end)} m`);
+    }
+    // auf der Mitte des Streifens ist kein Standstreifen (sonst zahlte jeder, der abfährt oder auffährt, Verwarngeld)
+    const on = drive({ x0: J.L0, dur: 3, limits: lim, opts: { laneAssist: 'sanft' } });
+    check(`${name}: kein Standstreifen auf dem Streifen`, !on.p.onShoulder && on.p.shoulderTime === 0, `Standstreifen ab ${lim.shoulder} m, ${f3(on.p.shoulderTime)} s darauf`);
+  }
+  // Gegenprobe: dieselbe Autobahn ohne Streifen (zwischen Auffahrt und Ausfahrt) – rechts außen ist die letzte Spur, und
+  // wer bei J.L0 fährt, fährt auf dem Standstreifen
+  const plain = entry ? at(entry.s0 + J.accel + 100, LANE(3)) : null;
+  if (plain) {
+    const { P, lim } = plain;
+    check('ohne Streifen: keine Zusatzspur, Standstreifen innerhalb der Grenzen', !P.decel && !P.accel && lim.extraLane === null && lim.shoulder < J.L0, JSON.stringify({ decel: P.decel, accel: P.accel, extraLane: lim.extraLane, shoulder: lim.shoulder }));
+    const sw = drive({ x0: LANE(3), lane: (t, dt) => (t <= T0 && t + dt > T0 ? 1 : 0), dur: 3, limits: lim, opts: { laneAssist: 'sanft' } });
+    check('ohne Streifen: Wischen nach rechts bleibt auf der rechten Spur', Math.abs(sw.r[sw.r.length - 1].x - LANE(3)) < 0.05, `${f3(sw.r[sw.r.length - 1].x)} m`);
+    const on = drive({ x0: J.L0, dur: 2, limits: lim, opts: { laneAssist: 'aus' } });
+    check('ohne Streifen: bei J.L0 ist Standstreifen', on.p.onShoulder && on.p.shoulderTime > 1.5, `${f3(on.p.shoulderTime)} s darauf`);
+  }
 }
 
 // --- 5. Kurven ----------------------------------------------------------------------------------------------------
