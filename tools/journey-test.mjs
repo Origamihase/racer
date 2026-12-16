@@ -35,7 +35,7 @@
 // stehen am Ende der Ausgabe; wer an den Bieterregeln dreht, liest sie dort ab.
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
-import { places, nodeTitle, deEdge, OFF_KM } from '../src/map/graph.js';
+import { places, nodeTitle, deEdge, OFF_KM, townLen, spotIn } from '../src/map/graph.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { MapDemo } from './mapdemo.mjs';
 import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.js';
@@ -641,6 +641,11 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
     // der Parker hält in der ersten Runde gleich am Ortseingang des Ziels und wartet
     const parked = driver.park && nv.opening && nv.inTown;
     if (parked) Object.assign(ctl, { throttle: 0, brake: 1 });
+    // der Durchroller hält am Ziel nicht an: Zwischen Zielpunkt und Halt gibt er weiter Strom, ohne den Begrenzer des
+    // braven Fahrers (der bremst vor dem Halt), und rollt am Brunnen vorbei
+    const rolling = driver.roll && !!nv.stopping;
+    p.lawful = !rolling;
+    if (rolling) Object.assign(ctl, { throttle: p.speed < 30 / 3.6 ? 1 : 0, brake: 0 });
     if (nv.opening && nv.inTown && m.open.townIn < 0) Object.assign(m.open, { townIn: game.t, townLeft: game.T.bid, townKm: nv.km });
     if (driver.duel) {
       if (nv.inTown && sec !== duelSec && trip.guidance().dist < 150) {
@@ -1085,6 +1090,22 @@ if (OPENINGS > 0) {
   }
   ok(fixed + waits.length >= 5, `Erste Runde, Parker: nur ${fixed + waits.length} von 10 Streams standen rechtzeitig im Zielort`);
   console.log(`Erste Runde, Parker (hält am Ortseingang des Ziels): ${fixed + waits.length} von 10 Streams · ${fixed}× lag der Brunnen keine ${AUKTION.lock} km mehr entfernt, das Ziel blieb stehen` + (waits.length ? ` · sonst kam das nächste Gebot dort nach ${waits.map((w) => fmt(w ?? NaN, 0)).join(', ')} s (höchstens ${TOWN_HOLD} s gehalten)` : ''));
+  // Den zweiten Fall (Brunnen weiter als AUKTION.lock km hinter dem Ortseingang: höchstens TOWN_HOLD s gehalten) gibt es
+  // in keinem Ort: Der längste Ort hat townLen Meter, sein Brunnen liegt spotIn davon hinter der Tafel, und im Ort zählt
+  // jeder Meter einen Meter Reise. Im Zielort ist der Zuschlag also immer gefallen, und die Prüfung oben im Zweig
+  // „waits“ kann nicht laufen (Code-Audit 9, Befund WT12, 16.12.2026: sie lief in keinem Stream). Wird ein Ort so lang
+  // (oder der Zuschlag so spät), dass sie laufen könnte, fällt es hier auf: dann einen Parker mit einem solchen Zielort
+  // fahren lassen, mit Untergrenze für waits.
+  const weitester = Math.max(...places.map((q) => spotIn(townLen(q.pop))));
+  ok(weitester / 1000 < AUKTION.lock && waits.length === 0, `Erste Runde, Parker: Ein Ort hat seinen Brunnen ${fmt(weitester / 1000, 2)} km hinter der Tafel (Zuschlag ${AUKTION.lock} km): TOWN_HOLD wird erreichbar – Parker mit diesem Zielort prüfen`);
+  // Wer am Brunnen nicht anhält: Rollt der Wagen vorbei, war es keine Ankunft – das nächste Gebot der Runde kommt nach
+  // 1,5 bis 3 s, HUD und Navi sagen „vorbeigerollt“ (geprüft in stream() beim Vorbeirollen). Die anderen Fahrer halten
+  // alle am Brunnen; ohne den Durchroller lief dieser Zweig nie (Code-Audit 9, Befund WT12, 16.12.2026).
+  const roller = { name: 'Durchroller', cruise: 145, miss: 0, roll: true };
+  let rolled = 0;
+  for (let r = 0; r < 3; r++) rolled += stream(roller, OPEN_MIN, 31000 + r, true).rolled;
+  ok(rolled >= 2, `Erste Runde, Durchroller: nur ${rolled}× am Brunnen vorbeigerollt in 3 Streams (die Prüfungen dazu liefen kaum)`);
+  console.log(`Erste Runde, Durchroller (hält am Brunnen nicht an): ${rolled}× in 3 Streams vorbeigerollt (geprüft je Mal: das nächste Gebot nach höchstens 3 s, „vorbeigerollt“ in HUD und Navi)`);
 }
 
 // genug geprüft?
