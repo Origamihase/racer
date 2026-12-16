@@ -1363,7 +1363,9 @@ function step(dt, { render = true } = {}) {
     // (am Supercharger, im Titel und in der Startszene, steht der Wagen beim Laden in P: ohne Bremslicht; beim Ladestopp
     // leuchtet es, solange er in R wartet und wenn er vor der Bucht anhält)
     tesla.setBrake(stopRun.on ? stopRun.brake : state !== 'charge' && !(state === 'title' && chargeRun.parked) && (p.braking > 0.1 || p.speed < 1));
-    tesla.setReverse(p.gear === 'R' || stopRun.rev);
+    // (Rückfahrlicht und Rückfahrkamera vom Wagen der Szene nur, solange sie läuft, wie Tempo, Bremslicht und Gang –
+    // Audit 9, Befund ZS2)
+    tesla.setReverse(p.gear === 'R' || (stopRun.on && stopRun.rev));
     const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon });
     tesla.adam.animate(simT, adamOpts);
     facecam.adam.animate(simT, adamOpts);
@@ -1412,7 +1414,7 @@ function step(dt, { render = true } = {}) {
     cockpit.update({
       dt, t: simT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
       sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
-      screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || stopRun.rev), visible: cockpitOn,
+      screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || (stopRun.on && stopRun.rev)), visible: cockpitOn,
     });
     if (fxState.trunk > 0) fxState.trunk = Math.max(0, fxState.trunk - dt);
   }

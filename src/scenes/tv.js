@@ -131,7 +131,9 @@ export function tvHorn() {
 }
 
 export function tvStop() {
-  tvRun.on = false;
+  // (die Folge, ihre Kameras und die Kamera im Cockpit auch – wie nach dem Laden; der Plan bleibt: die nächste Folge
+  // wählt andere Fahrten als diese, tvPlan. Audit 9, Befund ZS2, 16.12.2026)
+  Object.assign(tvRun, { on: false, tv: null, shots: null, inside: false });
   spezialFxStop();
   bogenWeg();
   if (tvRun.walte) tvRun.walte.visible = false;

@@ -1,0 +1,146 @@
+// Prüfstand „Neustart mitten in einer Szene“ (Code-Audit 9, Befund ZS2, 16.12.2026). „↻ Neustart“ aus der Pause und
+// der Weg zurück in den Titel beenden eine laufende Szene – Ladestopp, BrunnenTV, Kaugummiautomat – ohne ihre Übergabe;
+// abgeräumt wird sie in main/fahrt.js xxlStart. Danach muss jedes Feld ihrer Lauf-Objekte (stopRun, tvRun, kgRun) so
+// sein wie nach dem Laden, sonst sieht der nächste Stream etwas von der alten Szene. Gefunden hatte das Audit stopRun.rev:
+// „Neustart“, während der Wagen rückwärts in die Bucht setzte, und Rückfahrlicht und Rückfahrkamera blieben im nächsten
+// Stream in D an.
+// Geprüft wird die ganze Art, nicht nur rev: Jedes Feld bekommt vor dem Neustart einen anderen Wert (wie mitten in der
+// Szene), dann läuft das echte xxlStart (mit Attrappen für Welt, Verkehr und Wagen), für einen Stream und für den Titel.
+// Ausnahmen nur in BLEIBT, mit Grund: gebaute Teile, die jede Szene wieder benutzt – sie müssen aber vom alten Ort
+// abgenommen sein (der Ort ist abgebaut; daran hängend hielten sie ihn im Speicher), und nichts der Szene bleibt zu sehen
+// (Fenster, Ladeklappe, Megafon, Figur im Auto).
+//   node tools/szenen-neustart-test.mjs
+import { installDom } from './lib/fakedom.mjs';
+
+installDom();
+globalThis.window = globalThis.window || globalThis;
+const THREE = await import('three');
+const { setSceneContext } = await import('../src/scenes/context.js');
+const { Trip } = await import('../src/game/trip.js');
+const { xxlStart } = await import('../src/main/fahrt.js');
+const { stopRun } = await import('../src/scenes/stop.js');
+const { tvRun } = await import('../src/scenes/tv.js');
+const { kgRun } = await import('../src/scenes/kaugummi.js');
+
+let fails = 0;
+let checks = 0;
+const ok = (cond, msg) => {
+  checks++;
+  if (cond) return;
+  fails++;
+  console.error('FEHLER: ' + msg);
+};
+
+const RUNS = { stopRun, tvRun, kgRun };
+/** Was nach dem Neustart mit Absicht nicht wie nach dem Laden ist, mit Grund. */
+const BLEIBT = {
+  stopRun: {
+    pop: 'die Popcorn-Maschine, beim ersten Stopp gebaut, jeder weitere hängt sie an seine Säule (abgenommen: geprüft)',
+    aim: 'Vektor, stopBegin schreibt ihn', along: 'Vektor, stopBegin schreibt ihn', q: 'Lage des Wagens, stopBegin schreibt sie',
+    from: 'Vektor, stopBegin schreibt ihn', fromLook: 'Vektor, stopBegin schreibt ihn', cam: 'Vektor, stopPlace schreibt ihn', look: 'Vektor, stopBegin schreibt ihn',
+  },
+  tvRun: {
+    plan: 'mit Absicht: die nächste Folge wählt andere Kamerafahrten als diese (tvPlan bekommt den alten Plan)',
+    prop: 'das Megafon in der Hand, bei der ersten Folge gebaut (versteckt: geprüft)',
+    f: 'Vektor, tvBegin schreibt ihn', from: 'Vektor, tvBegin schreibt ihn', fromLook: 'Vektor, tvBegin schreibt ihn', pose: 'Kamera-Lage, tvPlace schreibt sie',
+  },
+  kgRun: {
+    adam: 'die Figur am Automaten, bei der ersten Runde gebaut (abgenommen: geprüft)',
+    karton: 'der Karton, bei der ersten Runde gebaut (abgenommen: geprüft)',
+  },
+};
+
+/** Stand eines Felds zum Vergleich: Zahl, Text, Wahrheitswert, null – Objekte als JSON (gebaute Dinge nur als Art). */
+const plain = (v) => v === null || typeof v !== 'object' || Object.getPrototypeOf(v) === Object.prototype || Array.isArray(v);
+const stand = (v) => (v === undefined ? 'undefined' : plain(v) ? JSON.stringify(v) : `<${v.constructor.name}>`);
+
+const noop = () => {};
+// eine Attrappe, die jeden Aufruf annimmt (der Rest der Welt und alte Verweise der Szene)
+const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : typeof k === 'string' && k !== 'then' && k !== 'toJSON' ? noop : undefined) });
+const seen = { window: [], port: [], megafonSitz: 0 };
+const tesla = loose({
+  adam: { root: new THREE.Group() },
+  setWindow: (k) => seen.window.push(k),
+  seatMegaphone: () => seen.megafonSitz++,
+});
+const xxl = loose({
+  trip: null, arrival: {}, signs: null, towns: null,
+  reset(start, place) {
+    this.trip = new Trip({ start, place });
+  },
+  town: () => null,
+  limitsFor: (o) => o,
+});
+setSceneContext({
+  xxl, traffic: loose(), gegen: loose(), pickups: loose(), popStand: loose(), scenery: loose(), tesla,
+  game: { player: loose({ s: 0, x: 0, speed: 0, setLimits: noop }) }, startId: 'Erlensee', DEBUG: false,
+});
+// nach dem Laden: main.js zeigt den Titel (xxlStart(true)) – das ist der Stand, mit dem jeder Stream beginnen soll
+xxlStart(true);
+const LADEN = Object.fromEntries(Object.entries(RUNS).map(([n, r]) => [n, Object.fromEntries(Object.keys(r).map((k) => [k, stand(r[k])]))]));
+const LADEN_WERT = Object.fromEntries(Object.entries(RUNS).map(([n, r]) => [n, { ...r }]));
+
+/** Jedes Feld (außer BLEIBT) auf einen anderen Wert als nach dem Laden, wie mitten in der Szene; gebaute Teile an einen alten Ort. */
+function mitten(name, alterOrt) {
+  const r = RUNS[name];
+  for (const k of Object.keys(r)) {
+    if (BLEIBT[name][k]) continue;
+    const v = LADEN_WERT[name][k];
+    if (typeof v === 'boolean') r[k] = !v;
+    else if (typeof v === 'number') r[k] = v + 7.25;
+    else if (typeof v === 'string') r[k] = v === 'D' ? 'R' : v + '·alt';
+    else if (k === 'port') r[k] = { set: (a, b) => seen.port.push([a, b]) };
+    else r[k] = loose({ alt: name + '.' + k });
+    ok(stand(r[k]) !== LADEN[name][k], `${name}.${k}: lässt sich für die Prüfung nicht verstellen`);
+  }
+  // gebaute Teile, die die Szene am Ort aufgehängt hat
+  if (name === 'stopRun') r.pop = { update: noop, group: alterOrt.add(new THREE.Group()).children.at(-1) };
+  if (name === 'tvRun') r.prop = { visible: true };
+  if (name === 'kgRun') {
+    r.adam = { root: alterOrt.add(new THREE.Group()).children.at(-1) };
+    r.karton = alterOrt.add(new THREE.Group()).children.at(-1);
+  }
+}
+
+for (const title of [false, true]) {
+  const wo = title ? 'Titel' : 'Neustart';
+  for (const name of Object.keys(RUNS)) {
+    const alterOrt = new THREE.Group();
+    seen.window.length = seen.port.length = 0;
+    seen.megafonSitz = 0;
+    tesla.adam.root.visible = name !== 'kgRun';
+    mitten(name, alterOrt);
+    xxlStart(title);
+    const r = RUNS[name];
+    for (const k of Object.keys(r)) {
+      if (BLEIBT[name][k]) continue;
+      ok(stand(r[k]) === LADEN[name][k], `${wo} mitten in ${name}: ${name}.${k} ist ${stand(r[k])} statt ${LADEN[name][k]} wie nach dem Laden`);
+    }
+    // nichts von der alten Szene bleibt zu sehen oder hängt am abgebauten Ort
+    ok(alterOrt.children.length === 0, `${wo} mitten in ${name}: ${alterOrt.children.length} gebaute Teile hängen noch am alten Ort`);
+    ok(seen.window.at(-1) === 0, `${wo} mitten in ${name}: das Fahrerfenster bleibt offen`);
+    if (name === 'stopRun') ok(JSON.stringify(seen.port.at(-1)) === '[0,0]', `${wo} mitten im Ladestopp: die Ladeklappe bleibt offen (${JSON.stringify(seen.port)})`);
+    if (name === 'tvRun') ok(!tvRun.prop.visible && seen.megafonSitz > 0, `${wo} mitten in BrunnenTV: das Megafon bleibt in der Hand`);
+    if (name === 'kgRun') ok(tesla.adam.root.visible, `${wo} am Kaugummiautomaten: Mini Adam fehlt im Auto`);
+  }
+}
+// die Gegenprobe: ein Feld, das xxlStart nicht zurücksetzt, wird gefunden (die Prüfung oben ist nicht leer)
+{
+  const keep = Object.getOwnPropertyDescriptor(stopRun, 'rev');
+  Object.defineProperty(stopRun, 'rev', { get: () => true, set: noop, configurable: true, enumerable: true });
+  const vorher = fails;
+  const log = console.error;
+  console.error = noop;
+  mitten('stopRun', new THREE.Group());
+  xxlStart(false);
+  const gefunden = stand(stopRun.rev) !== LADEN.stopRun.rev;
+  console.error = log;
+  Object.defineProperty(stopRun, 'rev', keep);
+  stopRun.rev = false;
+  ok(gefunden, 'Gegenprobe: ein steckengebliebenes stopRun.rev fällt nicht auf');
+  fails = vorher + (gefunden ? 0 : 1);
+}
+
+const felder = Object.entries(RUNS).map(([n, r]) => `${n} ${Object.keys(r).length - Object.keys(BLEIBT[n]).length} von ${Object.keys(r).length}`).join(', ');
+console.log(fails ? `szenen-neustart-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `szenen-neustart-test: alles gut (${checks} Prüfungen; nach Neustart und Titel wie nach dem Laden: ${felder} Feldern)`);
+process.exit(fails ? 1 : 0);

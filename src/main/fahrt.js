@@ -8,7 +8,7 @@ import { NavModel } from '../map/navroute.js';
 import { skyline } from '../map/skyline.js';
 import { startNode, startPlace } from '../game/starts.js';
 import { chargeRun, chargePlug } from '../scenes/start.js';
-import { stopRun } from '../scenes/stop.js';
+import { stopReset } from '../scenes/stop.js';
 import { tvStop } from '../scenes/tv.js';
 import { kgRun, kgStop } from '../scenes/kaugummi.js';
 import { m } from '../scenes/context.js';
@@ -39,8 +39,8 @@ export function xxlStart(title) {
   // die Fahrt beginnt im Ladepark des Startorts (die erste am Supercharger in Erlensee): Dort wartet der Wagen schon im Titel
   const atCharger = title && !!chargeOf(xxl.trip.section);
   chargeRun.parked = false;
-  stopRun.on = false;
-  stopRun.fadeT = 0;
+  // der Ladestopp ganz, nicht nur on und fadeT (Audit 9, Befund ZS2: rev blieb stehen – Rückfahrlicht und -kamera)
+  stopReset();
   m.popStand.reset();
   tvStop();
   if (kgRun.on) kgStop();
