@@ -30,7 +30,11 @@ const WANDUHR = {
     [/save\.pending = \{ \.\.\.game\.interim\(\), tab: TAB, at: Date\.now\(\)/, 'Zeitstempel des Zwischenstands: Ein anderer Tab liest ihn (save.js livePending)'],
     [/^\s*runSince = Date\.now\(\);/, 'Beginn des Streams: mit dem eines anderen Tabs verglichen (storage)'],
   ],
-  'save.js': [[/export function livePending\(save, tab, now = Date\.now\(\)\)/, 'Zwischenstand eines anderen Tabs: nur die Wanduhr teilen beide']],
+  'save.js': [
+    [/export function livePending\(save, tab, now = Date\.now\(\)\)/, 'Zwischenstand eines anderen Tabs: nur die Wanduhr teilen beide'],
+    [/: Date\.now\(\)\.toString\(36\);/, 'Kennung des Schreibers, wo es kein crypto gibt: kein Zeitmaß'],
+  ],
+  'main/tabs.js': [[/now = \(\) => Date\.now\(\)/, 'Zeitstempel, die ein anderer Tab liest (Beginn des Streams, Lebenszeichen)']],
   'game/game.js': [[/this\.streamT = this\.uhr \? this\.uhr\(\) : Date\.now\(\);/, 'Datum des Streams: Kalender (Winter, Album, Donnerstag)']],
   'game/parts/ereignisse.js': [[/new Date\(g\.streamT \?\? Date\.now\(\)\)\.getDay\(\)/, 'Wochentag (Donnerstag)']],
 };

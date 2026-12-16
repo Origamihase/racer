@@ -467,11 +467,13 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   globalThis.window = keepWin;
   globalThis.document = keep;
   delete globalThis.performance.now;
-  // jeder keydown-Hörer des Spiels ist oben geprüft (main.js schaltet damit nur den Ton frei)
+  // jeder keydown-Hörer des Spiels ist oben geprüft
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : f.name.endsWith('.js') ? [join(d, f.name)] : []));
   const root = fileURLToPath(new URL('../src/', import.meta.url));
   const hears = walk(root).flatMap((f) => (readFileSync(f, 'utf8').match(/addEventListener\('keydown', [^\n]*/g) || []).map((l) => f.slice(root.length) + ': ' + l));
-  const KNOWN = ["input.js: addEventListener('keydown', (e) => this.onKey(e, true));", "ui/fullscreen.js: addEventListener('keydown', (e) => {", "ui/menus.js: addEventListener('keydown', (e) => this.onKey(e));", "main.js: addEventListener('keydown', () => audio.init());"];
+  const KNOWN = ["input.js: addEventListener('keydown', (e) => this.onKey(e, true));", "ui/fullscreen.js: addEventListener('keydown', (e) => {", "ui/menus.js: addEventListener('keydown', (e) => this.onKey(e));"];
+  // (main.js gibt Ton und Stimme in jeder Nutzer-Geste frei – `geste` für pointerdown, keydown, touchend und click, siehe
+  // geste-test; die Schleife dort nennt 'keydown' nicht wörtlich und löst keine Spielaktion aus, Audit 9, BR2)
   ok(hears.length === KNOWN.length && hears.every((h) => KNOWN.includes(h)), `keydown-Hörer, die diese Prüfung nicht kennt: ${hears.filter((h) => !KNOWN.includes(h)).join(' | ') || '(einer fehlt)'}`);
 }
 
