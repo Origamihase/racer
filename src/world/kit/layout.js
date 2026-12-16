@@ -368,6 +368,22 @@ export function fanSpot(plan, ext) {
 // so hoch darf etwas sein, in dem die Fangruppe stehen darf (Pflaster, Beet, Tauben)
 const FAN_CLEAR = 0.3;
 const touches = (a, b) => a[0] < b[1] - 0.05 && b[0] < a[1] - 0.05 && a[2] < b[3] - 0.05 && b[2] < a[3] - 0.05;
+/** Liegt der Punkt (x, z) im gedrehten Grundriss f, um pad erweitert (pad < 0: so weit innen)? */
+function imGrundriss(f, x, z, pad = 0) {
+  return abstandGrundriss(f, x, z, true) <= pad;
+}
+/**
+ * Abstand des Punkts (x, z) vom gedrehten Grundriss f (0 innen); mit innen = true innen negativ (so weit bis zum Rand,
+ * am nächsten Rand gemessen), außen die größere der beiden Achsen.
+ */
+function abstandGrundriss(f, x, z, innen = false) {
+  const c = Math.cos(f.ang);
+  const s = Math.sin(f.ang);
+  const dx = Math.abs((x - f.cx) * c - (z - f.cz) * s) - f.hw;
+  const dz = Math.abs((x - f.cx) * s + (z - f.cz) * c) - f.hd;
+  if (innen) return Math.max(dx, dz);
+  return Math.hypot(Math.max(0, dx), Math.max(0, dz));
+}
 
 /** Schneidet die Strecke (ax, az)–(bx, bz) den gedrehten Grundriss f? (Liang–Barsky im Rahmen des Grundrisses) */
 export function segHitsBox(ax, az, bx, bz, f, pad = 0) {
@@ -887,6 +903,8 @@ export function planTown(place, opts = {}) {
     side2u = u2 + w2 / 2 + 60 + rnd() * 60;
   }
 
+  // was planTiefe zuletzt aufräumt, sobald feststeht, welche Häuser bleiben (Abschnitt 9b unten)
+  let tiefeAufraeumen = null;
   /**
    * Stadttiefe (Stylized 3D, Paket B9b): hinter der Zeile an der Straße eine zweite Reihe, in Stadt und Großstadt
    * stellenweise eine dritte, gestaffelt nach der Größe des Orts (TIEFE), aus schlanken Hinterhäusern (town.js
@@ -906,10 +924,13 @@ export function planTown(place, opts = {}) {
       return it;
     };
     // was schon hoch steht (Häuser, Wahrzeichen, Türme): daran stößt nichts; Bäume und Laternen zählen nicht
-    const hoch = plan.items.filter((it) => {
+    const hochIt = plan.items.filter((it) => {
       const k = infoOf(it.name).kind;
       return HOUSE_KINDS.has(k) || k === 'landmark';
-    }).map((it) => aabb(it.fp));
+    });
+    const hoch = hochIt.map((it) => aabb(it.fp));
+    // sie und die Hinterhäuser: Was in ihnen stünde oder ganz unter ihnen läge, entfällt am Ende (Befund BK-2 unten)
+    const haeuser = [...hochIt];
     // Stücke am Fluss (Containerbrücken, Kai, Brücken): ihr Kasten in Flusskoordinaten [X0, X1, D0, D1] wie in
     // tools/fluesse-test.mjs, gegen den das ganze Hinterhaus samt Umkreis geprüft wird (an Land; der achsparallele
     // Kasten ihres Grundrisses allein ließe es in ihre schrägen Ecken rücken)
@@ -970,10 +991,18 @@ export function planTown(place, opts = {}) {
         return null;
       }
       neu.push(b);
+      haeuser.push(it);
       return tiefe(it);
     };
     const haus = () => pick(trnd, T.haeuser);
     const baum = () => tree(pick(trnd, ['streetTree', 'streetTree2', 'streetTreeTall']));
+    // die Bäume der Stadttiefe und Boden und Hecken ihrer Höfe: am Ende noch einmal gegen alles, was dann steht
+    const baeume = [];
+    const pflanze = (it) => {
+      baeume.push(it);
+      return tiefe(it);
+    };
+    const hof = [];
     // Querstraßen-Stummel (Stadt, Großstadt): Gasse so breit wie die Einmündung, QUER.lang tief, am Ende quer davor ein
     // Giebelhaus, breiter als die Gasse (so schließt es sie aus der Fahrt gesehen ab), daneben ein Baum
     for (const g of gaps) {
@@ -986,7 +1015,7 @@ export function planTown(place, opts = {}) {
       const gw = infoOf('hinterGiebel').w;
       setze('hinterGiebel', g.side, lineD + QUER.lang + 1.2, g.u + g.breit / 2 - gw / 2);
       const tb = aabbOf(g.side, lineD + QUER.lang - 5, lineD + QUER.lang - 1, g.u + g.breit + 0.5, g.u + g.breit + 4.5);
-      if (frei(tb, 0.3)) tiefe(add(baum(), sx(g.side, lineD + QUER.lang - 3), top0, -(g.u + g.breit + 2.5), trnd() * 6.28));
+      if (frei(tb, 0.3)) pflanze(add(baum(), sx(g.side, lineD + QUER.lang - 3), top0, -(g.u + g.breit + 2.5), trnd() * 6.28));
     }
     // Dorf: in den Lücken der Zeile ein Nebengebäude nah dahinter, daneben ein Hausbaum oder vorn eine Hecke
     if (T.neben) {
@@ -1007,7 +1036,7 @@ export function planTown(place, opts = {}) {
           if (r < N.baum) {
             const du = trnd() < 0.5 ? u0 + 2.5 : u1 - 2.5;
             const tb = aabbOf(side, lineD + 1, lineD + 5, du - 2, du + 2);
-            if (frei(tb, 0.3)) tiefe(add(baum(), sx(side, lineD + 3), top0, -du, trnd() * 6.28));
+            if (frei(tb, 0.3)) pflanze(add(baum(), sx(side, lineD + 3), top0, -du, trnd() * 6.28));
           } else if (r < N.baum + N.hecke && it) {
             const hb = aabbOf(side, lineD + 1.2, lineD + 2.4, (u0 + u1) / 2 - 4, (u0 + u1) / 2 + 4);
             if (u1 - u0 >= 9 && frei(hb, 0.2)) tiefe(add('gartenHecke', sx(side, lineD + 1.8), top0, -(u0 + u1) / 2, toRoad(side)));
@@ -1054,18 +1083,40 @@ export function planTown(place, opts = {}) {
           if (bodenAlt.some((q) => touches(q, b))) continue;
           if (neu.some((q) => touches(q, b)) || stummel.some((q) => touches(q, b)) || skyBoxes.some((q) => touches(q, b))) break;
           if (river && riverHits(river, b[0], b[1], -b[3], -b[2], river.bank)) break;
-          tiefe(add(sp > 0 ? 'lawn' : T.garten && trnd() < 0.35 ? plazaKind : boden, sx(side, d), 0, -(u + 4), 0));
+          hof.push(tiefe(add(sp > 0 ? 'lawn' : T.garten && trnd() < 0.35 ? plazaKind : boden, sx(side, d), 0, -(u + 4), 0)));
           if (sp > 0) {
-            if (d - 3 >= sp && trnd() < 0.5) tiefe(add(baum(), sx(side, d - 1 + trnd() * 2), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
+            if (d - 3 >= sp && trnd() < 0.5) pflanze(add(baum(), sx(side, d - 1 + trnd() * 2), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
           } else if (trnd() < T.baum) {
             const tb = aabbOf(side, d - 3, d + 3, u + 1, u + 7);
-            if (frei(tb, 0.5)) tiefe(add(baum(), sx(side, d - 2 + trnd() * 4), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
+            if (frei(tb, 0.5)) pflanze(add(baum(), sx(side, d - 2 + trnd() * 4), top0, -(u + 2 + trnd() * 4), trnd() * 6.28));
           } else if (T.garten && trnd() < 0.5) {
-            tiefe(add('gartenHecke', sx(side, d + 3.4), top0, -(u + 4), toRoad(side)));
+            hof.push(tiefe(add('gartenHecke', sx(side, d + 3.4), top0, -(u + 4), toRoad(side))));
           }
         }
       }
     }
+    // Regel, nicht Zufall, nach allen Würfen (Häuser und Zufallsfolge bleiben, wie sie waren): Ein Baum, dessen Krone in
+    // den Grundriss eines Hauses oder Wahrzeichens reicht, entfällt, und Rasen, Pflaster und Hecken der Höfe, die ganz in
+    // einem lägen (unsichtbar, nur Dreiecke), ebenso – gegen die Häuser, die nach Abschnitt 9 noch stehen (Sichtlinien,
+    // Stele, Masten und Fluss räumen danach noch ab; unter einem abgeräumten Haus bliebe sonst ein Loch im Hof).
+    // (Audit 8, Befund BK-2, 16.12.2026: Die Bäume am Stummel und im Dorf standen vor den hinteren Reihen, deren Häuser
+    // frei() nur gegen Häuser prüft, und die Bäume einer Sichtlücke kamen ohne frei(); die Hof-Schleife bricht nur an den
+    // Hinterhäusern ab. So wuchsen 124 Bäume mit Stamm oder Krone aus Hinterhäusern und Glastürmen, und gut 1500
+    // Hofstücke lagen ganz unter einem Haus.)
+    const krone = new Map(baeume.map((it) => {
+      const info = infoOf(it.name);
+      return [it, Math.max(info.w, info.d) / 2 - 0.05];
+    }));
+    tiefeAufraeumen = (items) => {
+      const da = new Set(items);
+      const fps = haeuser.filter((it) => da.has(it)).map((it) => it.fp);
+      const unter = (it) => {
+        const b = aabb(it.fp);
+        return fps.some((f) => [[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]].every(([x, z]) => imGrundriss(f, x, z, 0.05)));
+      };
+      const weg = new Set([...baeume.filter((it) => fps.some((f) => abstandGrundriss(f, it.x, it.z) < krone.get(it))), ...hof.filter(unter)]);
+      return weg.size ? items.filter((it) => !weg.has(it)) : items;
+    };
     plan.tiefe = { haeuser: neu.length, stummel: stummel.length, quer, maxD: lineD + T.maxD, sicht: views.map((v) => ({ side: v.side, u0: v.u0, u1: v.u1, tief: v.tief ?? null })) };
   }
   // Rechteck [x0, x1, z0, z1] einer Seite zwischen den Abständen d0 … d1 von der Bordsteinkante und u0 … u1
@@ -1429,6 +1480,8 @@ export function planTown(place, opts = {}) {
   // ragte, entfällt – bis auf das, was zum Fluss gehört (river: Laternen der Brücke) und die Wahrzeichen (die setzt der
   // Plan mit Abstand, tools/fluesse-test.mjs prüft es)
   if (river) plan.items = plan.items.filter((it) => it.river || infoRest(it.name).kind === 'landmark' || !inRiver(it, RIVER_CLEAR));
+  // --- 9b. Bäume und Höfe der Stadttiefe in den Häusern, die nun bleiben (planTiefe, Audit 8, Befund BK-2)
+  if (tiefeAufraeumen) plan.items = tiefeAufraeumen(plan.items);
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);

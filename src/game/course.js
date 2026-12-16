@@ -48,9 +48,21 @@ const CALM_MERGE = CALM - J.auf;
 /**
  * So weit vor einer Gabelung entscheidet die Spur des Spielers über den gezeichneten Zweig. Beide Zweige laufen bis
  * CALM hinter der Gabelung gerade und eben (siehe plan), ein Wechsel ab hier ändert die Welt also erst weiter als
- * 600 m voraus: dort, wo auch die Überblendung (BLEND_RATE) nichts mehr bewegen muss. Liegt im Verzögerungsstreifen.
+ * 600 m voraus. Die Überblendung dorthin läuft langsam (BLEND) und ist fertig, bevor der Fahrer der ersten geänderten
+ * Stelle bis auf BLEND.safe nahekommt. Liegt im Verzögerungsstreifen.
  */
 const LANE_AT = 600 - CALM;
+/**
+ * Steht im Plan die Ausfahrt, gilt ab LANE_AT auch die rechte Spur noch als Ausfahrt (Spieler weiter rechts als
+ * J.laneEdge − LANE_KEEP, also nicht in der linken Spur): Wer dem Navi folgt, wechselt oft erst spät in den
+ * Verzögerungsstreifen, und der gezeichnete Zweig schlüge sonst zweimal um (Testfahrt 16.12.2026: „ein Windrad wurde
+ * wild von links nach rechts im Hintergrund verschoben“). Wer in der rechten Spur bleibt, fährt an der Gabelung vorbei:
+ * dann blendet die Welt dort um, langsam (BLEND.turn), denn die Zweige unterscheiden sich erst CALM dahinter. Ohne
+ * Ausfahrt im Plan zählt erst, wer ganz im Verzögerungsstreifen ist (J.laneEdge + LANE_IN, dessen Mitte ist J.L0 = 9):
+ * Wer in einer Kurve über die Linie gerät und zurück, schaltet den Zweig nicht hin und her.
+ */
+const LANE_KEEP = 3.75;
+const LANE_IN = 1;
 /** Knoten zweier Landstraßen ohne Ort (kein Rahmenwechsel). */
 const CALM_NODE = 150;
 /** Am Anfang und Ende jedes Abschnitts läuft die Steigung auf dieser Länge weich gegen 0. */
@@ -734,10 +746,71 @@ const BLEND_NEAR = 1500;
 const BLEND_TIME = 1.2;
 /** Schneller als so (m/s) bewegt die Überblendung nichts bis 600 m voraus und 60 m neben der Straße: Große Änderungen (echte Höhen) blenden länger, bis 3 s. */
 const BLEND_RATE = 0.3;
-const BLEND_J = Math.round((600 - T_D0) / T_DS);
+const BLEND_J = Math.round((600 - T_D0) / T_DS); // Tabellenstelle 600 m voraus: bis dorthin gilt BLEND_RATE
+/**
+ * Weite Änderungen (Testfahrt 16.12.2026: „ein Windrad wurde wild von links nach rechts im Hintergrund verschoben“):
+ * Was weiter als ang Meter voraus und näher als far beim Fahrer steht (dahinter verschluckt es der Dunst, FOG in
+ * src/world/sky.js: 450 bis 1550 m), bis side Meter neben der Straße (Windräder stehen bis 700 m daneben), zieht die
+ * Überblendung vom Fahrer aus gesehen höchstens mit turn rad/s um ihn, so wie die Landschaft in einer weiten
+ * Autobahnkurve. Ein anderer Weg hinter einer Gabelung oder ein neues Ziel schob sie sonst in gut einer Sekunde quer
+ * durchs Bild. Länger als max Sekunden dauert das nie, und fertig ist es, bevor der Fahrer die erste Stelle, an der sich
+ * die Straße ändert (Unterschied über eps Meter), bis auf safe Meter erreicht: Dort muss sie stimmen. Weil die Dauer
+ * für die ganze Tabelle gilt, wird auch die Straße dahinter so langsam (eine Überblendung, deren Gewicht entlang der
+ * Straße wechselt, knickte sie und schleuderte, was weit neben ihr steht, umher). u0: Stauchung innen in der Kurve wie U0
+ * in src/curve.js, fold: was näher als fold · d beim Fahrer liegt, versinkt dort (FOLD.hi); beides prüft
+ * tools/hintergrund-test.mjs.
+ */
+export const BLEND = { turn: 0.05, ang: 150, far: 1300, side: [-700, -350, -120, -10, 0, 10, 120, 350, 700], max: 12, safe: 50, eps: 0.05, u0: 0.7, fold: 0.32 };
 const SEGS = 24;
 
 const seg = () => ({ prof: null, sec: null, path: null, s0: 0, s1: 0 });
+
+// Hermite-Form am Spieler (d = 0 liegt zwischen zwei Stützstellen der Tabelle)
+const H_J0 = Math.floor(-T_D0 / T_DS);
+const H_T = -T_D0 / T_DS - H_J0;
+const H00 = 2 * H_T ** 3 - 3 * H_T ** 2 + 1;
+const H10 = (H_T ** 3 - 2 * H_T ** 2 + H_T) * T_DS;
+const H01 = 3 * H_T ** 2 - 2 * H_T ** 3;
+const H11 = (H_T ** 3 - H_T ** 2) * T_DS;
+/** Wert einer Größe V mit Ableitung D (Kurs und Krümmung, Höhe und Steigung) am Spieler. */
+function hermite0(V, D) {
+  const j = H_J0;
+  return H00 * V[j] + H10 * D[j] + H01 * V[j + 1] + H11 * D[j + 1];
+}
+/**
+ * Lage Q der Linie x = 0 aus Kurs TH, Krümmung K und Bezugslinie XR: Q' = (1 − xref · kappa) · T(theta), Simpson mit
+ * dem Kurs der Hermite-Form; danach so verschoben, dass Q am Spieler (d = 0, Hermite-Form wie im Shader) genau 0 ist.
+ */
+function lineQ(TH, K, XR, QX, QZ) {
+  QX[0] = 0;
+  QZ[0] = 0;
+  for (let j = 0; j + 1 < T_N; j++) {
+    const ta = TH[j];
+    const tb = TH[j + 1];
+    const tm = 0.5 * (ta + tb) + (T_DS * (K[j] - K[j + 1])) / 8;
+    const fa = 1 - XR[j] * K[j];
+    const fb = 1 - XR[j + 1] * K[j + 1];
+    const fm = 1 - 0.25 * (XR[j] + XR[j + 1]) * (K[j] + K[j + 1]);
+    QX[j + 1] = QX[j] - (T_DS / 6) * (fa * Math.sin(ta) + 4 * fm * Math.sin(tm) + fb * Math.sin(tb));
+    QZ[j + 1] = QZ[j] - (T_DS / 6) * (fa * Math.cos(ta) + 4 * fm * Math.cos(tm) + fb * Math.cos(tb));
+  }
+  const j = H_J0;
+  const ma = 1 - XR[j] * K[j];
+  const mb = 1 - XR[j + 1] * K[j + 1];
+  const qx = H00 * QX[j] - H10 * ma * Math.sin(TH[j]) + H01 * QX[j + 1] - H11 * mb * Math.sin(TH[j + 1]);
+  const qz = H00 * QZ[j] - H10 * ma * Math.cos(TH[j]) + H01 * QZ[j + 1] - H11 * mb * Math.cos(TH[j + 1]);
+  for (let i = 0; i < T_N; i++) {
+    QX[i] -= qx;
+    QZ[i] -= qz;
+  }
+}
+/** Querlage nach der Stauchung innen in einer Kurve (curveOffset in src/curve.js, mit BLEND.u0 = U0). */
+export function innenLage(x, k, xr) {
+  const U0 = BLEND.u0;
+  const u = (xr - x) * k;
+  if (u <= U0) return x;
+  return xr - (1 - (1 - U0) * Math.exp((U0 - u) / (1 - U0))) / k;
+}
 
 export class Course {
   /**
@@ -767,12 +840,25 @@ export class Course {
     this.nSegs = 0;
     this.prev = Array.from({ length: SEGS }, seg); // Auswahl des letzten Bilds
     this.nPrev = 0;
-    this.old = Array.from({ length: SEGS }, seg); // eingefrorene Auswahl während einer Überblendung
-    this.nOld = 0;
+    // das zuletzt Gezeichnete (samt laufender Überblendung), beim Start einer Überblendung eingefroren: Von ihm aus
+    // wird übergeblendet, so setzt eine neue Überblendung genau dort an, wo das letzte Bild stand, auch mitten in einer
+    // anderen (Kurs und Krümmung ohne Linksverkehr-Vorzeichen; sS: Stelle des Spielers in diesem Bild)
+    this.sK = new Float64Array(T_N);
+    this.sTh = new Float64Array(T_N);
+    this.sY = new Float64Array(T_N);
+    this.sG = new Float64Array(T_N);
+    this.sX = new Float64Array(T_N);
+    this.sS = 0;
+    // Messung im ersten Bild einer Überblendung: alter (das eingefrorene Bild) und neuer Verlauf je Stützstelle
+    const lauf = () => ({ k: new Float64Array(T_N), th: new Float64Array(T_N), y: new Float64Array(T_N), xr: new Float64Array(T_N), qx: new Float64Array(T_N), qz: new Float64Array(T_N) });
+    this.mOld = lauf();
+    this.mNew = lauf();
+    this.blendWhy = { near: Infinity, ang: 0, gap: 0 };
     this.pvSegs = Array.from({ length: SEGS }, seg); // preview() ohne passendes fill()
     this.back = Array.from({ length: 6 }, seg); // Abschnitte hinter dem Spieler (rückwärts gesammelt)
     this.blend = 1;
     this.blendT = BLEND_TIME;
+    this.blendEnd = Infinity;
     this.lastS = NaN;
     this.lastTrip = undefined;
     this.tripVer = -1;
@@ -922,15 +1008,18 @@ export class Course {
 
   // --- Weg für die Tabelle ------------------------------------------------------------------------------------
   /**
-   * Nimmt der Weg an dieser Gabelung den Zweig? Geplant laut Navi; ab LANE_AT davor nach der Spur des Spielers, genau
-   * wie trip.js an der Gabelung entscheidet. So springt der Weg nicht erst an der Gabelung um, wenn jemand in der
-   * rechten Spur am geplanten Abzweig vorbeifährt (dann bewegte sich die Welt 400 bis 600 m voraus).
+   * Nimmt der Weg an dieser Gabelung den Zweig? Geplant laut Navi; ab LANE_AT davor nach der Spur des Spielers, wie
+   * trip.js an der Gabelung entscheidet (rechts von J.laneEdge fährt ab). Steht die Ausfahrt im Plan, gilt dabei auch
+   * die rechte Spur noch als Ausfahrt (LANE_KEEP): Wer ihr folgt, wechselt oft erst kurz vor der Gabelung in den
+   * Verzögerungsstreifen. Nur wer in die linke Spur geht, bekommt schon ab LANE_AT die Autobahn gezeichnet. Sonst zählt
+   * erst, wer ganz im Verzögerungsstreifen fährt (LANE_IN).
    */
   takesBranch(trip, f, s) {
     if (!f.branch || !f.branch.sections.length) return false;
     if (f.forced) return true;
-    if (f.s - s < LANE_AT) return trip.x > J.laneEdge;
-    return trip.planFor(f) === 'exit';
+    const exit = trip.planFor(f) === 'exit';
+    if (f.s - s < LANE_AT) return trip.x > J.laneEdge + (exit ? -LANE_KEEP : LANE_IN);
+    return exit;
   }
 
   /** Ohne Fahrt (Prüfstände) gilt der virtuelle Weg (mode). */
@@ -1079,6 +1168,37 @@ export class Course {
     o.y = p.y0 + p.y[j] + tau * (p.grade[j] + (dg * tau) / (2 * DS));
   }
 
+  /**
+   * Verlauf des eingefrorenen Bilds (sK, sTh, sY, sG, sX) d Meter vor der Stelle, an der es gezeichnet wurde: dieselbe
+   * Hermite-Form wie src/curve.js (curveAt), jenseits der Tabelle gerade und eben. Setzt o.k, o.th, o.y, o.g, o.xr.
+   */
+  snapAt(d, o) {
+    const u = (d - T_D0) / T_DS;
+    let j = Math.floor(u);
+    if (j < 0) j = 0;
+    else if (j > T_N - 2) j = T_N - 2;
+    const t = u - j;
+    const tc = t < 0 ? 0 : t > 1 ? 1 : t;
+    const t2 = tc * tc;
+    const t3 = t2 * tc;
+    const h00 = 2 * t3 - 3 * t2 + 1;
+    const h10 = (t3 - 2 * t2 + tc) * T_DS;
+    const h01 = 3 * t2 - 2 * t3;
+    const h11 = (t3 - t2) * T_DS;
+    const K = this.sK;
+    const G = this.sG;
+    o.th = h00 * this.sTh[j] + h10 * K[j] + h01 * this.sTh[j + 1] + h11 * K[j + 1];
+    o.y = h00 * this.sY[j] + h10 * G[j] + h01 * this.sY[j + 1] + h11 * G[j + 1];
+    o.xr = this.sX[j] + (this.sX[j + 1] - this.sX[j]) * tc;
+    if (t !== tc) {
+      o.k = 0;
+      o.g = 0;
+    } else {
+      o.k = K[j] + (K[j + 1] - K[j]) * tc;
+      o.g = G[j] + (G[j + 1] - G[j]) * tc;
+    }
+  }
+
   /** Weg-Stelle, ab der sich die Auswahl gegenüber dem letzten Bild unterscheidet (Infinity: gleich). */
   changeAt(s) {
     const A = this.segs;
@@ -1104,20 +1224,33 @@ export class Course {
     if (table && (table.n !== T_N || table.d0 !== T_D0 || table.ds !== T_DS)) throw new Error('course.fill: Tabelle passt nicht zu curve.js');
     const s = sPlayer;
     const jump = !(Math.abs(s - this.lastS) < 200) || trip !== this.lastTrip;
+    // Tempo des Spielers (für die Dauer einer Überblendung)
+    const vS = jump ? 0 : (s - this.lastS) / Math.max(dt, 1e-3);
     this.nSegs = this.collect(trip, s, this.segs);
     const at = jump ? 0 : this.changeAt(s);
     if (jump) this.blend = 1;
     else if (at < s + BLEND_NEAR) {
-      // die Auswahl des letzten Bilds einfrieren und von ihr aus überblenden
-      const t = this.old;
-      this.old = this.prev;
-      this.nOld = this.nPrev;
-      this.prev = t;
+      // das zuletzt gezeichnete Bild einfrieren (auch mitten in einer Überblendung) und von ihm aus überblenden: Im
+      // ersten Bild steht die Welt noch genau so da (blend 0), erst danach läuft die Überblendung (blendT misst fill)
+      const Mp = this.mirror === -1 ? -1 : 1;
+      for (let j = 0; j < T_N; j++) {
+        this.sK[j] = Mp * this.tK[j];
+        this.sTh[j] = Mp * this.tTh[j];
+        this.sY[j] = this.tY[j];
+        this.sG[j] = this.tG[j];
+        this.sX[j] = this.tX[j];
+      }
+      this.sS = this.lastS;
       this.blend = 0;
       this.blendT = 0;
     }
     if (jump || at < Infinity) this.version++;
-    if (this.blend < 1) this.blend = Math.min(1, this.blend + dt / (this.blendT || BLEND_TIME));
+    if (this.blend < 1 && this.blendT) {
+      // fertig, bevor der Spieler die erste geänderte Stelle erreicht, auch wenn er schneller wird (blendEnd)
+      const rest = this.blendEnd - s;
+      const step = rest > 0 ? Math.max(dt / this.blendT, ((1 - this.blend) * Math.max(vS, 0) * dt) / rest) : 1;
+      this.blend = Math.min(1, this.blend + step);
+    }
     for (let k = 0; k < this.nSegs; k++) {
       const a = this.prev[k];
       const b = this.segs[k];
@@ -1156,11 +1289,12 @@ export class Course {
     st.psi = M * th0;
     st.y = y0;
     const w = sstep(this.blend);
+    // das eingefrorene Bild, gesehen von der Stelle des Spielers jetzt (e Meter weiter)
+    const e = s - this.sS;
     let oth0 = 0;
     let oy0 = 0;
     if (w < 1) {
-      q.s0 = s;
-      this.walk(this.old, this.nOld, 0, q);
+      this.snapAt(e, q);
       oth0 = q.th;
       oy0 = q.y;
     }
@@ -1171,10 +1305,11 @@ export class Course {
     const XR = this.tX;
     o.s0 = s + T_D0;
     o.ds = T_DS;
-    q.s0 = o.s0;
-    q.ds = T_DS;
-    // im ersten Bild einer Überblendung: wie weit liegen alte und neue Welt bis 600 m voraus auseinander?
+    // im ersten Bild einer Überblendung: wie weit liegen alte und neue Welt bis 600 m voraus auseinander (gap)? Für
+    // den Rest (measureFar) beide Verläufe merken
     const measure = w < 1 && !this.blendT;
+    const mO = this.mOld;
+    const mN = this.mNew;
     let lat = 0;
     let gap = 0;
     for (let j = 0; j < T_N; j++) {
@@ -1183,66 +1318,101 @@ export class Course {
       let th = o.th - th0;
       let y = o.y - y0;
       let g = o.g;
+      let xr = o.xr;
       if (w < 1) {
-        this.walk(this.old, this.nOld, j, q);
-        if (measure && j * T_DS + T_D0 > 0 && j <= BLEND_J) {
-          const dth = th - (q.th - oth0);
-          lat += Math.abs(dth) * T_DS;
-          gap = Math.max(gap, lat + 60 * Math.abs(dth) + Math.abs(y - (q.y - oy0)));
+        const d = T_D0 + j * T_DS;
+        this.snapAt(e + d, q);
+        const qth = q.th - oth0;
+        const qy = q.y - oy0;
+        if (measure) {
+          mO.k[j] = q.k;
+          mO.th[j] = qth;
+          mO.y[j] = qy;
+          mO.xr[j] = q.xr;
+          mN.k[j] = k;
+          mN.th[j] = th;
+          mN.y[j] = y;
+          mN.xr[j] = xr;
+          if (d > 0 && j <= BLEND_J) {
+            const dth = Math.abs(th - qth);
+            lat += dth * T_DS;
+            gap = Math.max(gap, lat + 60 * dth + Math.abs(y - qy));
+          }
         }
         k = q.k + (k - q.k) * w;
-        th = q.th - oth0 + (th - (q.th - oth0)) * w;
-        y = q.y - oy0 + (y - (q.y - oy0)) * w;
+        th = qth + (th - qth) * w;
+        y = qy + (y - qy) * w;
         g = q.g + (g - q.g) * w;
+        xr = q.xr + (xr - q.xr) * w;
       }
       K[j] = M * k;
       TH[j] = M * th;
       Y[j] = y;
       GR[j] = g;
-      XR[j] = o.xr;
+      XR[j] = xr;
     }
-    // sstep steigt höchstens mit 1,5/T
-    if (measure) this.blendT = clamp((1.5 * gap) / BLEND_RATE, BLEND_TIME, 3);
-    // Lage Q der Linie x = 0: Q' = (1 − xref · kappa) · T(theta), Simpson mit dem Kurs der Hermite-Form
+    // sstep steigt höchstens mit 1,5/T: nah höchstens BLEND_RATE, weit höchstens BLEND.turn, solange vor der ersten
+    // geänderten Stelle Zeit dafür ist
+    if (measure) {
+      const W = this.blendWhy;
+      this.measureFar(W);
+      W.gap = gap;
+      const cap = clamp((W.near - BLEND.safe) / Math.max(vS, 10), BLEND_TIME, BLEND.max);
+      this.blendT = Math.max(clamp((1.5 * gap) / BLEND_RATE, BLEND_TIME, 3), Math.min((1.5 * W.ang) / BLEND.turn, cap));
+      // (eine Änderung gleich vor dem Wagen blendet wie bisher nach gap, ohne Frist)
+      this.blendEnd = W.near > 2 * BLEND.safe ? s + W.near - BLEND.safe : Infinity;
+    }
     const QX = this.tQx;
     const QZ = this.tQz;
-    QX[0] = 0;
-    QZ[0] = 0;
-    for (let j = 0; j + 1 < T_N; j++) {
-      const ta = TH[j];
-      const tb = TH[j + 1];
-      const tm = 0.5 * (ta + tb) + (T_DS * (K[j] - K[j + 1])) / 8;
-      const fa = 1 - XR[j] * K[j];
-      const fb = 1 - XR[j + 1] * K[j + 1];
-      const fm = 1 - 0.25 * (XR[j] + XR[j + 1]) * (K[j] + K[j + 1]);
-      QX[j + 1] = QX[j] - (T_DS / 6) * (fa * Math.sin(ta) + 4 * fm * Math.sin(tm) + fb * Math.sin(tb));
-      QZ[j + 1] = QZ[j] - (T_DS / 6) * (fa * Math.cos(ta) + 4 * fm * Math.cos(tm) + fb * Math.cos(tb));
-    }
-    // so verschieben, dass Lage, Kurs und Höhe am Spieler (d = 0, Hermite-Form wie im Shader) genau 0 sind
-    const u = -T_D0 / T_DS;
-    const j0 = Math.floor(u);
-    const t = u - j0;
-    const t2 = t * t;
-    const t3 = t2 * t;
-    const h00 = 2 * t3 - 3 * t2 + 1;
-    const h10 = (t3 - 2 * t2 + t) * T_DS;
-    const h01 = 3 * t2 - 2 * t3;
-    const h11 = (t3 - t2) * T_DS;
-    const ma = 1 - XR[j0] * K[j0];
-    const mb = 1 - XR[j0 + 1] * K[j0 + 1];
-    const qx = h00 * QX[j0] - h10 * ma * Math.sin(TH[j0]) + h01 * QX[j0 + 1] - h11 * mb * Math.sin(TH[j0 + 1]);
-    const qz = h00 * QZ[j0] - h10 * ma * Math.cos(TH[j0]) + h01 * QZ[j0 + 1] - h11 * mb * Math.cos(TH[j0 + 1]);
-    const thz = h00 * TH[j0] + h10 * K[j0] + h01 * TH[j0 + 1] + h11 * K[j0 + 1];
-    const yz = h00 * Y[j0] + h10 * GR[j0] + h01 * Y[j0 + 1] + h11 * GR[j0 + 1];
+    lineQ(TH, K, XR, QX, QZ);
+    // so verschieben, dass auch Kurs und Höhe am Spieler (d = 0, Hermite-Form wie im Shader) genau 0 sind
+    const thz = hermite0(TH, K);
+    const yz = hermite0(Y, GR);
     // die Tabelle bleibt so verschoben stehen: preview() liest dieselben Werte wie der Shader
     for (let j = 0; j < T_N; j++) {
-      QX[j] -= qx;
-      QZ[j] -= qz;
       TH[j] -= thz;
       Y[j] -= yz;
       if (table) table.set(j, QX[j], QZ[j], TH[j], Y[j], K[j], XR[j], GR[j]);
     }
     return st;
+  }
+
+  /**
+   * Im ersten Bild einer Überblendung: Ab wo unterscheidet sich die Straße (W.near, Meter voraus), und wie weit springt
+   * etwas im Blickfeld vom Fahrer aus gesehen, wenn man vom alten Verlauf (mOld, das eingefrorene Bild) gleich in den
+   * neuen (mNew) wechselte (W.ang, rad)? Gemessen an den Stützstellen bis BLEND.side neben der Straße, mit der Stauchung
+   * innen in Kurven wie im Shader: Gerade die schiebt Windräder weit innen in einer Kurve am weitesten.
+   */
+  measureFar(W) {
+    const A = this.mOld;
+    const B = this.mNew;
+    lineQ(A.th, A.k, A.xr, A.qx, A.qz);
+    lineQ(B.th, B.k, B.xr, B.qx, B.qz);
+    let near = Infinity;
+    let ang = 0;
+    const j1 = Math.ceil(-T_D0 / T_DS);
+    for (let j = j1; j < T_N; j++) {
+      const d = T_D0 + j * T_DS;
+      const dy = Math.abs(B.y[j] - A.y[j]);
+      const ca = Math.cos(A.th[j]);
+      const sa = Math.sin(A.th[j]);
+      const cb = Math.cos(B.th[j]);
+      const sb = Math.sin(B.th[j]);
+      for (const x of BLEND.side) {
+        const fa = innenLage(x, A.k[j], A.xr[j]);
+        const fb = innenLage(x, B.k[j], B.xr[j]);
+        const ax = A.qx[j] + fa * ca;
+        const az = A.qz[j] - fa * sa;
+        const diff = Math.hypot(B.qx[j] + fb * cb - ax, B.qz[j] - fb * sb - az) + dy;
+        if (near === Infinity && Math.abs(x) <= 10 && diff > BLEND.eps) near = d;
+        if (d <= BLEND.ang) continue;
+        // (was hinter einer Wende unter den Boden sinkt, FOLD in src/curve.js, sieht niemand)
+        const r = Math.hypot(ax, az);
+        if (r < BLEND.far && r > BLEND.fold * d) ang = Math.max(ang, diff / r);
+      }
+    }
+    W.near = near;
+    W.ang = ang;
   }
 
   /**

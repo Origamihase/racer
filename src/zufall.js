@@ -8,12 +8,14 @@
 // Was ein Bereich würfelt, ändert nichts an den anderen:
 //   optik       – nur fürs Auge und Ohr: Regen, Spritzwasser, Klänge, Konfetti, Pappkartons, NOMIs Blinzeln
 //   verkehr     – Verkehr auf der Autobahn: Spuren, Tempo, Spurwechsel, Fahrzeugarten, Drängler (world/traffic.js)
-//   fahrzeugbau – Farbe, Kennzeichen und Kennungen eines neu gebauten Fahrzeugs des Verkehrs
-// Eigen waren schon vorher der Gegenverkehr (mulberry32(1121)), der Chat (chatRnd) und die Saaten von Gags, Memes,
-// Stammgästen und Co. Was noch aus Math.random zieht: die Wirtschaft (Gebote), die Ereignisse des Streams und der Bau
-// der Welt (mit ohneWurf und den Zählern abgeschirmt); sie folgen als eigene Bereiche, Schritt für Schritt. Zwei Würfe
-// beim Laden der Seite bleiben mit Absicht beim echten Zufall: die Kennung des Tabs (zwei Tabs sollen sich
-// unterscheiden) und der Schmutz der Scheibe (jede Sitzung ein anderer).
+//   fahrzeugbau – Farbe, Kennzeichen und Kennungen eines neu gebauten Fahrzeugs des Verkehrs (auch des Gegenverkehrs)
+//   gegenverkehr – Gegenverkehr abseits der Autobahn: Art, Tempo und Abstand (world/xxl/gegenverkehr.js; bis zum
+//                  16.12.2026 eine eigene Folge mulberry32(1121), nie neu gesät: Audit 8, Befund W3)
+// Eigen waren schon vorher der Chat (chatRnd) und die Saaten von Gags, Memes, Stammgästen und Co. Was noch aus
+// Math.random zieht: die Wirtschaft (Gebote), die Ereignisse des Streams und der Bau der Welt (mit ohneWurf und den
+// Zählern abgeschirmt); sie folgen als eigene Bereiche, Schritt für Schritt. Zwei Würfe beim Laden der Seite bleiben
+// mit Absicht beim echten Zufall: die Kennung des Tabs (zwei Tabs sollen sich unterscheiden) und der Schmutz der
+// Scheibe (jede Sitzung ein anderer).
 import { hashString, mulberry32 } from './util.js';
 
 // der Keim aller Bereiche: fest, bis ein Stream beginnt (Game.start setzt ihn aus seinem Keim)

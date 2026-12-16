@@ -42,11 +42,13 @@ class SegGrid {
     this.map = new Map();
     this.segs = []; // [ax, ay, bx, by, line]
     this.W = null; // Breite je Linie beim Maßstab der laufenden Rechnung (0: nicht gezeichnet)
+    this.span = []; // je Strecke ihre Zellen: erste und letzte Spalte, erste und letzte Zeile (siehe scan)
   }
   add(ax, ay, bx, by, line) {
     const id = this.segs.length;
     this.segs.push([ax, ay, bx, by, line]);
     const c = this.cell;
+    this.span.push(Math.floor(Math.min(ax, bx) / c), Math.floor(Math.max(ax, bx) / c), Math.floor(Math.min(ay, by) / c), Math.floor(Math.max(ay, by) / c));
     for (let i = Math.floor(Math.min(ax, bx) / c); i <= Math.floor(Math.max(ax, bx) / c); i++)
       for (let j = Math.floor(Math.min(ay, by) / c); j <= Math.floor(Math.max(ay, by) / c); j++) {
         const k = i * 1000003 + j;
@@ -59,10 +61,13 @@ class SegGrid {
   query(x0, y0, x1, y1, seen, out) {
     out.length = 0;
     const c = this.cell;
+    const i0 = Math.floor(Math.min(x0, x1) / c);
     const i1 = Math.floor(Math.max(x0, x1) / c);
+    const j0 = Math.floor(Math.min(y0, y1) / c);
     const j1 = Math.floor(Math.max(y0, y1) / c);
-    for (let i = Math.floor(Math.min(x0, x1) / c); i <= i1; i++)
-      for (let j = Math.floor(Math.min(y0, y1) / c); j <= j1; j++) {
+    if ((i1 - i0 + 1) * (j1 - j0 + 1) * 4 > this.segs.length) return this.scan(i0, i1, j0, j1, out);
+    for (let i = i0; i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
         const L = this.map.get(i * 1000003 + j);
         if (!L) continue;
         for (const id of L) {
@@ -74,15 +79,39 @@ class SegGrid {
     seen.stamp++;
     return out;
   }
+  /**
+   * Wie query für ein großes Rechteck (mehr Zellen als ein Viertel der Strecken): alle Strecken durchgehen statt aller
+   * Zellen, in derselben Reihenfolge wie der Weg durch die Zellen – nach der ersten Zelle der Strecke im Rechteck
+   * (Spalte, dann Zeile), in einer Zelle nach Nummer (so liegen sie in den Listen). Die Summen der Verschiebung hängen an
+   * dieser Reihenfolge; so bleibt jedes Ergebnis bitgleich.
+   * (Audit 8, Befund C1, 16.12.2026: Bei kleinem Maßstab – Reserve des Navis vor einer langen Überfahrt, die ganz
+   * hinausgezoomte Karte – reicht eine Straße hunderte Kilometer weit, und jede Anfrage ging bis zu 57.600 Zellen
+   * einzeln ab: Die Ströme brauchten bei 1,2 Bildpunkten je Einheit zusammen 3,5 s, bei 0,5 gut 20 s.)
+   */
+  scan(i0, i1, j0, j1, out) {
+    const B = this.span;
+    const n = this.segs.length;
+    const nj = j1 - j0 + 1;
+    const keys = [];
+    for (let id = 0; id < n; id++) {
+      const o = id * 4;
+      if (B[o + 1] < i0 || B[o] > i1 || B[o + 3] < j0 || B[o + 2] > j1 || !this.W[this.segs[id][4]]) continue;
+      keys.push(((Math.max(i0, B[o]) - i0) * nj + Math.max(j0, B[o + 2]) - j0) * n + id);
+    }
+    keys.sort((a, b) => a - b);
+    for (const k of keys) out.push(k % n);
+    return out;
+  }
 }
 
 /**
  * Verdränger für einen Maßstab: roads = [{ pts: Float64Array [x, y, …], w }] die gezeichneten Straßen mit der ganzen
  * Breite ihres Strichs w (Bildpunkte, mit Rand), css = Bildpunkte je Karteneinheit, riverPx(key, y) = Breite eines
  * Flusses der Zeichengruppe key (water.js drawKey) in Bildpunkten in der Kartenhöhe y. Liefert run(pts, key) →
- * { pts, over, orig }: der verdrängte Linienzug
- * (nahe an Straßen dichter geteilt), je Punkt 1, wo er über den Straßen zu zeichnen ist (oder null), und je Punkt
- * des alten Linienzugs seine Nummer im neuen. Die Rechnung ist örtlich: Ein Ausschnitt des Flusses gibt in seiner
+ * { pts, over, orig, runden }: der verdrängte Linienzug
+ * (nahe an Straßen dichter geteilt), je Punkt 1, wo er über den Straßen zu zeichnen ist (oder null), je Punkt
+ * des alten Linienzugs seine Nummer im neuen und für die Prüfstände, in wie vielen Runden die Prüfung der Kreuzungen
+ * noch etwas zurücknehmen musste. Die Rechnung ist örtlich: Ein Ausschnitt des Flusses gibt in seiner
  * Mitte dieselben Punkte wie der ganze Fluss (mapview.js rechnet nur, was ein Bild braucht).
  */
 export function makeDisplacer(roads, css, riverPx, opt = {}) {
@@ -132,7 +161,7 @@ export function displaceRivers(rivers, roads, css, riverPx, opt = {}) {
 function displaceOne(P0, rpAt, wMax, grid, u, O, seen, ids) {
   const n0 = P0.length / 2;
   const ident = () => Int32Array.from({ length: n0 }, (_, i) => i);
-  if (n0 < 2) return { pts: P0, over: null, orig: ident() };
+  if (n0 < 2) return { pts: P0, over: null, orig: ident(), runden: 0 };
   const segs = grid.segs;
   // Abstand (Karteneinheiten), den eine Straße der Breite w zum Fluss braucht
   // (die Breite des Flusses hängt an der Kartenhöhe: je Punkt, damit ein Ausschnitt rechnet wie der ganze Fluss)
@@ -159,7 +188,7 @@ function displaceOne(P0, rpAt, wMax, grid, u, O, seen, ids) {
     orig[i] = D.length / 2;
     D.push(bx, by);
   }
-  if (!any) return { pts: P0, over: null, orig: ident() };
+  if (!any) return { pts: P0, over: null, orig: ident(), runden: 0 };
   const n = D.length / 2;
   // Länge längs des Flusses bis zu jedem Punkt
   const S = new Float64Array(n);
@@ -285,22 +314,41 @@ function displaceOne(P0, rpAt, wMax, grid, u, O, seen, ids) {
     }
     return got === (want ? want.length : 0);
   };
-  // erst halbieren, nach O.rounds Runden ganz zurück (unverschoben stimmt es immer)
+  const scale = (j, f) => {
+    // (ganz zurück heißt genau 0, auch wo die Verschiebung nicht endlich wäre: Dann gilt „unverschoben stimmt es immer“)
+    V[j * 2] = f ? V[j * 2] * f : 0;
+    V[j * 2 + 1] = f ? V[j * 2 + 1] * f : 0;
+    Q[j * 2] = D[j * 2] + V[j * 2];
+    Q[j * 2 + 1] = D[j * 2 + 1] + V[j * 2 + 1];
+  };
+  // erst halbieren, nach O.rounds Runden ganz zurück (unverschoben stimmt es immer). Wird ein Punkt ganz zurückgenommen,
+  // kann erst dadurch das Stück davor eine Straße kreuzen (sein anderer Punkt bleibt verschoben): Es wird gleich mit
+  // zurückgenommen, rückwärts, bis ein Stück stimmt – nach vorn prüft die Runde ohnehin weiter. Nach der ersten Runde,
+  // die ganz zurücknimmt, stimmt so jedes Stück, die nächste findet keins mehr (runden ≤ O.rounds + 1).
+  // (Audit 8, Befund C1, 16.12.2026: Die Rücknahme wanderte je Runde nur einen Punkt rückwärts. Bei kleinem Maßstab –
+  // Reserve des Navis vor einer langen Überfahrt – liegt fast jeder Punkt eines langen Flusses nahe an Straßen; nach
+  // 45 Runden warf die Schleife „Kreuzungen lassen sich nicht halten“, mitten aus renderStatic heraus. Wo die alte
+  // Schleife zu Ende kam, ist das Ergebnis bitgleich.)
+  let runden = 0;
   for (let round = 0; ; round++) {
     let bad = 0;
     for (let i = 0; i + 1 < n; i++) {
       if (same(i)) continue;
       bad++;
       const f = round < O.rounds ? 0.5 : 0;
-      if (round > O.rounds + 40) throw new Error('waterdraw: Kreuzungen lassen sich nicht halten');
-      for (const j of [i, i + 1]) {
-        V[j * 2] *= f;
-        V[j * 2 + 1] *= f;
-        Q[j * 2] = D[j * 2] + V[j * 2];
-        Q[j * 2 + 1] = D[j * 2 + 1] + V[j * 2 + 1];
-      }
+      scale(i, f);
+      scale(i + 1, f);
+      if (!f) for (let k = i; k > 0 && !same(k - 1); k--) scale(k - 1, 0);
     }
     if (!bad) break;
+    runden = round + 1;
+    // (kommt nach dem Rückwärtsprüfen nicht mehr vor; wenn doch, dieser Fluss unverschoben statt einer Ausnahme mitten
+    // im Zeichnen – die Prüfstände verlangen runden ≤ O.rounds + 1)
+    if (round > O.rounds) {
+      V.fill(0);
+      place();
+      break;
+    }
   }
   // 6. Was trotzdem unter einer Straße bliebe (zwischen zwei Straßen an beiden Ufern, wie im Rheintal bei kleinem
   // Maßstab), zeichnet die Karte über ihr – außer an Kreuzungen: Dort liegt die Brücke über dem Fluss
@@ -323,7 +371,7 @@ function displaceOne(P0, rpAt, wMax, grid, u, O, seen, ids) {
       }
     }
   }
-  return { pts: Q, over, orig };
+  return { pts: Q, over, orig, runden };
 }
 
 /**

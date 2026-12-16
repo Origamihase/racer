@@ -989,7 +989,7 @@ export class Trip {
     }
     return {
       title: fork.forced ? 'Autobahnende' : nodeTitle(nd),
-      no: fork.forced ? 0 : exitNumber(deRoad(fork.de).label, fork.node),
+      no: fork.forced ? 0 : exitNumber(deRoad(fork.de), fork.node),
       name: nd.name,
       kind: nd.kind,
       places: nd.places.map((p) => places[p.place].name),
@@ -1248,7 +1248,7 @@ export class Trip {
       if (!t) {
         const title = f.forced ? 'Autobahnende' : nodeTitle(f.node);
         const kind = f.forced ? 'ende' : title.startsWith('Ausfahrt ') ? 'ausfahrt' : 'kreuz';
-        t = { title, kind, no: f.forced ? 0 : exitNumber(deRoad(f.de).label, f.node), name: kind === 'ausfahrt' ? title.slice(9) : title, road: f.stay >= 0 ? deRoad(f.stay).label : '' };
+        t = { title, kind, no: f.forced ? 0 : exitNumber(deRoad(f.de), f.node), name: kind === 'ausfahrt' ? title.slice(9) : title, road: f.stay >= 0 ? deRoad(f.stay).label : '' };
         EXIT_TITLE.set(f, t);
       }
       const plan = this.planFor(f);

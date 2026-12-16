@@ -204,12 +204,14 @@ function write(netz, changedRoads) {
 async function main() {
   const townsPath = process.argv[2];
   // --luecken: dazu die Etappen, auf denen das Netz zwischen zwei Ladeplätzen noch mehr verlangt als LADENETZ.max
-  // (src/map/ladenetz.js mit der Karte, wie sie gerade exportiert ist), in zwei Stücke ab gapPiece Metern
+  // (src/map/ladenetz.js mit der Karte, wie sie gerade exportiert ist), in zwei Stücke ab gapPiece Metern; gerechnet
+  // mit dem Verbrauch, mit dem das Netz gebaut wurde (BAU_PER_M, Audit 8, Befund K3: mit dem heutigen, halben fand es
+  // keine Lücken mehr)
   const luecken = new Set();
   if (process.argv.includes('--luecken')) {
-    const { ladeluecken } = await import('../../src/map/ladenetz.js');
+    const { ladeluecken, ladenetz, BAU_PER_M } = await import('../../src/map/ladenetz.js');
     const G = await import('../../src/map/graph.js');
-    for (const l of ladeluecken()) {
+    for (const l of ladeluecken(ladenetz(BAU_PER_M))) {
       if (l.s >= G.edges.length * 2) continue;
       const e = G.edges[l.s >> 1];
       luecken.add(G.nodes[e.a].id + '|' + G.nodes[e.b].id);

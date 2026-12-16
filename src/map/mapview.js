@@ -1310,166 +1310,177 @@ export class MapPainter {
     const r = [wx - MARGIN * u, wy - MARGIN * u, wx + cw / s + MARGIN * u, wy + ch / s + MARGIN * u];
     const G = tileGeo(css >= LOD1_FROM ? 1 : 0);
     const land = landPath(G.rings, r[0], r[1], r[2], r[3]);
+    // (Audit 8, Befund C1, 16.12.2026: Jedes save() hat sein restore() in einem finally. Die Leinwände der Ausschnitte
+    // (drawTilted, jobCanvas) zeichnen ein Stück nach dem anderen; warf die Verdrängung der Flüsse mitten im Zeichnen,
+    // blieben Rechteck und Land als Clip stehen, und jedes spätere Stück dieser Leinwand blieb leer – die Reserve des
+    // Navis löchrig bis zum Neuladen.)
     ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (dx || dy || cw < ctx.canvas.width || ch < ctx.canvas.height) {
-      ctx.beginPath();
-      ctx.rect(dx, dy, cw, ch);
-      ctx.clip();
-    }
-    ctx.fillStyle = T.sea;
-    ctx.fillRect(dx, dy, cw, ch);
-    ctx.setTransform(s, 0, 0, s, dx - wx * s, dy - wy * s);
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    // flaches Wasser an der Küste: zwei weiche Bänder, wie in einem Atlas
-    const band = clamp(5 + 2.2 * Math.log2(k * 4), 3, 18);
-    ctx.strokeStyle = T.shallow2;
-    ctx.lineWidth = band * 2 * u;
-    ctx.stroke(land);
-    ctx.strokeStyle = T.shallow;
-    ctx.lineWidth = band * u;
-    ctx.stroke(land);
-    ctx.fillStyle = T.land;
-    ctx.fill(land, 'nonzero');
-    // ab hier nur noch an Land: Länderfarben, Ortsflächen und Grenzen reichen nie ins Wasser
-    ctx.save();
-    ctx.clip(land, 'nonzero');
-    ctx.globalAlpha = this.navi ? 0.65 : 1;
-    for (const c of G.countries) {
-      if (isOut(c.box, r[0], r[1], r[2], r[3])) continue;
-      ctx.fillStyle = T.tints[c.col % T.tints.length];
-      ctx.fill(landPath(c.rings, r[0], r[1], r[2], r[3]), 'nonzero');
-    }
-    ctx.globalAlpha = 1;
-    // Landschaft (landpaint.js): Relief, Wald, Siedlungsflächen, Fels und Eis – unter Orten, Wasser und Straßen
-    paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, this.theme, kmPerUnit(wy + ch / s / 2), this.navi);
-    ctx.setTransform(s, 0, 0, s, dx - wx * s, dy - wy * s);
-    if (k >= 1.5) this.renderTowns(ctx, wx, wy, cw / s, ch / s, k, u);
-    // Flüsse und Seen der ganzen Karte (water.js): je Rang ab seinem Maßstab, nah so breit wie in echt
-    // Grenzen unter dem Wasser: Wo ein Fluss die Grenze ist (Oberrhein, Hochrhein, Inn, Oder, Neiße), bleibt er zu
-    // sehen, und das Band der Grenze liegt zu beiden Seiten
-    ctx.strokeStyle = T.borderUnder;
-    ctx.lineWidth = clamp(2 + Math.log2(k * 4), 2, 6) * u;
-    ctx.stroke(solidPath(G.borders, r));
-    ctx.strokeStyle = T.border;
-    ctx.lineWidth = 1.3 * u;
-    ctx.setLineDash([5 * u, 3.5 * u]);
-    strokeDashed(ctx, G.borders, r);
-    ctx.setLineDash([]);
-    const WG = waterGeo();
-    const lakes = landPath(WG.lakes, r[0], r[1], r[2], r[3]);
-    ctx.fillStyle = T.sea;
-    ctx.fill(lakes, 'nonzero');
-    // Ufer der Seen fein im Blau der Flüsse: Flüsse, die in einen See münden, laufen an seinem Rand weiter
-    ctx.strokeStyle = T.lakeEdge;
-    ctx.lineWidth = clamp(0.5 + 0.2 * Math.log2(k * 2), 0.5, 1) * u;
-    ctx.stroke(lakes);
-    // die Flüsse so weit neben den gezeichneten Straßen, dass sie bei diesem Maßstab zu sehen sind (waterdraw.js);
-    // die kleinen zuerst, Ströme obenauf; breite erst alle mit Ufer, dann das Wasser (Mündungen ohne Ufer quer)
-    const DR = [];
-    for (let g = 0; g < DRAW_KEYS; g++) DR.push(riverAlpha(g, k) > 0 ? displacedRiverPaths(css, b, this.navi, g, r) : null);
-    const strokeRivers = (part) => {
-      for (let g = DRAW_KEYS - 1; g >= 0; g--) {
-        if (!DR[g]) continue;
-        const w = riverPx(g, k, this.navi);
-        const { edge } = riverColor(T, w);
-        if (!(edge > 0)) continue;
-        ctx.globalAlpha = riverAlpha(g, k) * edge;
+    try {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (dx || dy || cw < ctx.canvas.width || ch < ctx.canvas.height) {
+        ctx.beginPath();
+        ctx.rect(dx, dy, cw, ch);
+        ctx.clip();
+      }
+      ctx.fillStyle = T.sea;
+      ctx.fillRect(dx, dy, cw, ch);
+      ctx.setTransform(s, 0, 0, s, dx - wx * s, dy - wy * s);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      // flaches Wasser an der Küste: zwei weiche Bänder, wie in einem Atlas
+      const band = clamp(5 + 2.2 * Math.log2(k * 4), 3, 18);
+      ctx.strokeStyle = T.shallow2;
+      ctx.lineWidth = band * 2 * u;
+      ctx.stroke(land);
+      ctx.strokeStyle = T.shallow;
+      ctx.lineWidth = band * u;
+      ctx.stroke(land);
+      ctx.fillStyle = T.land;
+      ctx.fill(land, 'nonzero');
+      // die Flüsse so weit neben den gezeichneten Straßen, dass sie bei diesem Maßstab zu sehen sind (waterdraw.js);
+      // die kleinen zuerst, Ströme obenauf; breite erst alle mit Ufer, dann das Wasser (Mündungen ohne Ufer quer)
+      const DR = [];
+      for (let g = 0; g < DRAW_KEYS; g++) DR.push(riverAlpha(g, k) > 0 ? displacedRiverPaths(css, b, this.navi, g, r) : null);
+      const strokeRivers = (part) => {
+        for (let g = DRAW_KEYS - 1; g >= 0; g--) {
+          if (!DR[g]) continue;
+          const w = riverPx(g, k, this.navi);
+          const { edge } = riverColor(T, w);
+          if (!(edge > 0)) continue;
+          ctx.globalAlpha = riverAlpha(g, k) * edge;
+          ctx.strokeStyle = T.lakeEdge;
+          ctx.lineWidth = (w + 1.2) * u;
+          ctx.stroke(DR[g][part]);
+        }
+        for (let g = DRAW_KEYS - 1; g >= 0; g--) {
+          if (!DR[g]) continue;
+          const w = riverPx(g, k, this.navi);
+          ctx.globalAlpha = riverAlpha(g, k);
+          ctx.strokeStyle = riverColor(T, w).col;
+          ctx.lineWidth = w * u;
+          ctx.stroke(DR[g][part]);
+        }
+      };
+      // ab hier nur noch an Land: Länderfarben, Ortsflächen und Grenzen reichen nie ins Wasser
+      ctx.save();
+      try {
+        ctx.clip(land, 'nonzero');
+        ctx.globalAlpha = this.navi ? 0.65 : 1;
+        for (const c of G.countries) {
+          if (isOut(c.box, r[0], r[1], r[2], r[3])) continue;
+          ctx.fillStyle = T.tints[c.col % T.tints.length];
+          ctx.fill(landPath(c.rings, r[0], r[1], r[2], r[3]), 'nonzero');
+        }
+        ctx.globalAlpha = 1;
+        // Landschaft (landpaint.js): Relief, Wald, Siedlungsflächen, Fels und Eis – unter Orten, Wasser und Straßen
+        paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, this.theme, kmPerUnit(wy + ch / s / 2), this.navi);
+        ctx.setTransform(s, 0, 0, s, dx - wx * s, dy - wy * s);
+        if (k >= 1.5) this.renderTowns(ctx, wx, wy, cw / s, ch / s, k, u);
+        // Flüsse und Seen der ganzen Karte (water.js): je Rang ab seinem Maßstab, nah so breit wie in echt
+        // Grenzen unter dem Wasser: Wo ein Fluss die Grenze ist (Oberrhein, Hochrhein, Inn, Oder, Neiße), bleibt er zu
+        // sehen, und das Band der Grenze liegt zu beiden Seiten
+        ctx.strokeStyle = T.borderUnder;
+        ctx.lineWidth = clamp(2 + Math.log2(k * 4), 2, 6) * u;
+        ctx.stroke(solidPath(G.borders, r));
+        ctx.strokeStyle = T.border;
+        ctx.lineWidth = 1.3 * u;
+        ctx.setLineDash([5 * u, 3.5 * u]);
+        strokeDashed(ctx, G.borders, r);
+        ctx.setLineDash([]);
+        const WG = waterGeo();
+        const lakes = landPath(WG.lakes, r[0], r[1], r[2], r[3]);
+        ctx.fillStyle = T.sea;
+        ctx.fill(lakes, 'nonzero');
+        // Ufer der Seen fein im Blau der Flüsse: Flüsse, die in einen See münden, laufen an seinem Rand weiter
         ctx.strokeStyle = T.lakeEdge;
-        ctx.lineWidth = (w + 1.2) * u;
-        ctx.stroke(DR[g][part]);
+        ctx.lineWidth = clamp(0.5 + 0.2 * Math.log2(k * 2), 0.5, 1) * u;
+        ctx.stroke(lakes);
+        // die Flüsse (oben gerechnet, vor dem Clip), hier die Läufe unter den Straßen
+        strokeRivers('under');
+        ctx.globalAlpha = 1;
+      } finally {
+        ctx.restore();
       }
-      for (let g = DRAW_KEYS - 1; g >= 0; g--) {
-        if (!DR[g]) continue;
-        const w = riverPx(g, k, this.navi);
-        ctx.globalAlpha = riverAlpha(g, k);
-        ctx.strokeStyle = riverColor(T, w).col;
-        ctx.lineWidth = w * u;
-        ctx.stroke(DR[g][part]);
+      ctx.strokeStyle = T.coast;
+      ctx.lineWidth = clamp(0.6 + 0.25 * Math.log2(k * 8), 0.6, 1.6) * u;
+      ctx.stroke(land);
+      // Verkehrswege: Fähren, Züge (und in der Weltansicht Flüge) gestrichelt, dann Straßen (erst alle Ränder)
+      const NG = netGeo();
+      const vis = this.navi ? visiblePlaces(b) : menuLayout(b, measureText).shown;
+      const keep = this.keep;
+      const R = roadsShown(k, vis, keep, this.navi);
+      const { wa, wl, wz } = R;
+      ctx.lineWidth = clamp(1 + 0.3 * Math.log2(k * 8), 1, 2.4) * u;
+      ctx.setLineDash([5 * u, 4 * u]);
+      ctx.strokeStyle = T.ferry;
+      strokeDashed(ctx, NG.faehre, r);
+      ctx.strokeStyle = T.rail;
+      strokeDashed(ctx, NG.zug, r);
+      if (k < 0.2 && !this.navi) {
+        ctx.globalAlpha = clamp((0.2 - k) / 0.1, 0, 1) * 0.75;
+        ctx.lineWidth = 1.2 * u;
+        ctx.strokeStyle = T.flight;
+        ctx.setLineDash([3 * u, 4 * u]);
+        strokeDashed(ctx, NG.flug, r);
+        ctx.globalAlpha = 1;
       }
-    };
-    strokeRivers('under');
-    ctx.globalAlpha = 1;
-    ctx.restore();
-    ctx.strokeStyle = T.coast;
-    ctx.lineWidth = clamp(0.6 + 0.25 * Math.log2(k * 8), 0.6, 1.6) * u;
-    ctx.stroke(land);
-    // Verkehrswege: Fähren, Züge (und in der Weltansicht Flüge) gestrichelt, dann Straßen (erst alle Ränder)
-    const NG = netGeo();
-    const vis = this.navi ? visiblePlaces(b) : menuLayout(b, measureText).shown;
-    const keep = this.keep;
-    const R = roadsShown(k, vis, keep, this.navi);
-    const { wa, wl, wz } = R;
-    ctx.lineWidth = clamp(1 + 0.3 * Math.log2(k * 8), 1, 2.4) * u;
-    ctx.setLineDash([5 * u, 4 * u]);
-    ctx.strokeStyle = T.ferry;
-    strokeDashed(ctx, NG.faehre, r);
-    ctx.strokeStyle = T.rail;
-    strokeDashed(ctx, NG.zug, r);
-    if (k < 0.2 && !this.navi) {
-      ctx.globalAlpha = clamp((0.2 - k) / 0.1, 0, 1) * 0.75;
-      ctx.lineWidth = 1.2 * u;
-      ctx.strokeStyle = T.flight;
-      ctx.setLineDash([3 * u, 4 * u]);
-      strokeDashed(ctx, NG.flug, r);
-      ctx.globalAlpha = 1;
-    }
-    ctx.setLineDash([]);
-    const zub = R.zub ? solidPath(NG.zub, r, R.zub) : null;
-    const lan = R.land ? solidPath(NG.land, r, R.land) : null;
-    const ab = solidPath(NG.ab, r);
-    if (zub) {
-      ctx.strokeStyle = T.roadCase;
-      ctx.lineWidth = (wz + 1.4) * u;
-      ctx.stroke(zub);
-    }
-    if (lan) {
-      ctx.strokeStyle = T.roadCase;
-      ctx.lineWidth = (wl + 1.6) * u;
-      ctx.stroke(lan);
-    }
-    ctx.strokeStyle = T.hwyCase;
-    ctx.lineWidth = (wa + (wa > 1.6 ? 1.8 : 0)) * u;
-    ctx.stroke(ab);
-    if (zub) {
-      ctx.strokeStyle = T.road;
-      ctx.lineWidth = wz * u;
-      ctx.stroke(zub);
-    }
-    if (lan) {
-      ctx.strokeStyle = T.road;
-      ctx.lineWidth = wl * u;
-      ctx.stroke(lan);
-    }
-    if (wa > 1.6) {
-      ctx.strokeStyle = T.hwy;
-      ctx.lineWidth = wa * u;
+      ctx.setLineDash([]);
+      const zub = R.zub ? solidPath(NG.zub, r, R.zub) : null;
+      const lan = R.land ? solidPath(NG.land, r, R.land) : null;
+      const ab = solidPath(NG.ab, r);
+      if (zub) {
+        ctx.strokeStyle = T.roadCase;
+        ctx.lineWidth = (wz + 1.4) * u;
+        ctx.stroke(zub);
+      }
+      if (lan) {
+        ctx.strokeStyle = T.roadCase;
+        ctx.lineWidth = (wl + 1.6) * u;
+        ctx.stroke(lan);
+      }
+      ctx.strokeStyle = T.hwyCase;
+      ctx.lineWidth = (wa + (wa > 1.6 ? 1.8 : 0)) * u;
       ctx.stroke(ab);
+      if (zub) {
+        ctx.strokeStyle = T.road;
+        ctx.lineWidth = wz * u;
+        ctx.stroke(zub);
+      }
+      if (lan) {
+        ctx.strokeStyle = T.road;
+        ctx.lineWidth = wl * u;
+        ctx.stroke(lan);
+      }
+      if (wa > 1.6) {
+        ctx.strokeStyle = T.hwy;
+        ctx.lineWidth = wa * u;
+        ctx.stroke(ab);
+      }
+      // Flussläufe, die bei diesem Maßstab nicht neben die Straßen passen (zwischen zwei Uferstraßen): über ihnen
+      strokeRivers('over');
+      ctx.globalAlpha = 1;
+      // Ortspunkte
+      const bs = bucketScale(b);
+      const big = this.navi ? 1.3 : 1;
+      const dots = keep ? [...vis, ...[...keep.places].filter((i) => !vis.has(i))] : vis;
+      for (const i of dots) {
+        const p = PLACE_BY_INDEX[i];
+        const rr = dotRadius(p, bs) * big * u;
+        if (p.x + rr < wx || p.y + rr < wy || p.x - rr > wx + cw / s || p.y - rr > wy + ch / s) continue;
+        const city = isCity(p);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
+        ctx.fillStyle = city ? T.city : T.dot;
+        ctx.fill();
+        ctx.lineWidth = (city ? 1.8 : 1.5) * big * u;
+        ctx.strokeStyle = city ? T.cityRing : T.dotRing;
+        ctx.stroke();
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (!this.navi && this.labels) this.renderLabels(ctx, wx, wy, s, cw, ch, ps, b, dx, dy);
+    } finally {
+      ctx.restore();
     }
-    // Flussläufe, die bei diesem Maßstab nicht neben die Straßen passen (zwischen zwei Uferstraßen): über ihnen
-    strokeRivers('over');
-    ctx.globalAlpha = 1;
-    // Ortspunkte
-    const bs = bucketScale(b);
-    const big = this.navi ? 1.3 : 1;
-    const dots = keep ? [...vis, ...[...keep.places].filter((i) => !vis.has(i))] : vis;
-    for (const i of dots) {
-      const p = PLACE_BY_INDEX[i];
-      const rr = dotRadius(p, bs) * big * u;
-      if (p.x + rr < wx || p.y + rr < wy || p.x - rr > wx + cw / s || p.y - rr > wy + ch / s) continue;
-      const city = isCity(p);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
-      ctx.fillStyle = city ? T.city : T.dot;
-      ctx.fill();
-      ctx.lineWidth = (city ? 1.8 : 1.5) * big * u;
-      ctx.strokeStyle = city ? T.cityRing : T.dotRing;
-      ctx.stroke();
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (!this.navi && this.labels) this.renderLabels(ctx, wx, wy, s, cw, ch, ps, b, dx, dy);
-    ctx.restore();
     this.stats.ms = performance.now() - t0;
   }
 
@@ -1736,35 +1747,40 @@ export class MapPainter {
     const sx = (wx) => Math.round((view.ox + (wx - view.x) * view.scale) * ps);
     const sy = (wy) => Math.round((view.oy + (wy - view.y) * view.scale) * ps);
     this.frame++;
+    // (Audit 8, Befund C1, 16.12.2026: restore auch, wenn eine Kachel beim Zeichnen wirft – die Leinwand der Karte
+    // zeichnet jedes Bild wieder)
     ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    const need = [];
-    for (let i = i0; i <= i1; i++) {
-      for (let j = j0; j <= j1; j++) {
-        const key = size + ':' + b + ':' + i + ':' + j;
-        let t = this.tiles.get(key);
-        if (!t) {
-          if (performance.now() - t0 < budgetMs) {
-            t = { canvas: newCanvas(size, size), used: 0 };
-            this.renderStatic(t.canvas.getContext('2d'), i * tw, j * tw, bs, size, size, ps, b);
-            this.tiles.set(key, t);
-            this.stats.tiles++;
-          } else {
-            done = false;
-            need.push([i, j]);
-            continue;
+    try {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      const need = [];
+      for (let i = i0; i <= i1; i++) {
+        for (let j = j0; j <= j1; j++) {
+          const key = size + ':' + b + ':' + i + ':' + j;
+          let t = this.tiles.get(key);
+          if (!t) {
+            if (performance.now() - t0 < budgetMs) {
+              t = { canvas: newCanvas(size, size), used: 0 };
+              this.renderStatic(t.canvas.getContext('2d'), i * tw, j * tw, bs, size, size, ps, b);
+              this.tiles.set(key, t);
+              this.stats.tiles++;
+            } else {
+              done = false;
+              need.push([i, j]);
+              continue;
+            }
           }
+          t.used = this.frame;
+          const X0 = sx(i * tw);
+          const Y0 = sy(j * tw);
+          ctx.drawImage(t.canvas, X0, Y0, sx((i + 1) * tw) - X0, sy((j + 1) * tw) - Y0);
         }
-        t.used = this.frame;
-        const X0 = sx(i * tw);
-        const Y0 = sy(j * tw);
-        ctx.drawImage(t.canvas, X0, Y0, sx((i + 1) * tw) - X0, sy((j + 1) * tw) - Y0);
       }
+      // Lücken mit der nächsten vorhandenen Stufe füllen (kurz unscharf, aber ohne Löcher)
+      for (const [i, j] of need) this.fillGap(ctx, ps, size, b, i * tw, j * tw, tw, sx, sy);
+    } finally {
+      ctx.restore();
     }
-    // Lücken mit der nächsten vorhandenen Stufe füllen (kurz unscharf, aber ohne Löcher)
-    for (const [i, j] of need) this.fillGap(ctx, ps, size, b, i * tw, j * tw, tw, sx, sy);
-    ctx.restore();
     // Zeit übrig: eine Kachel des Rings rund um das Bild vorbereiten (Verschieben bleibt dann flüssig)
     if (done && performance.now() - t0 < budgetMs * 0.5) {
       ring: for (let i = i0 - 1; i <= i1 + 1; i++) {

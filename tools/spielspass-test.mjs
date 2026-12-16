@@ -139,12 +139,21 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     // quiet –, und verschiebt dann den Stream; hier geht es nur um die Wetten)
     g.lava.update = () => {};
     const rows = [];
-    g.ui.wette = (r) => rows.push(r);
+    g.ui.wette = (r) => rows.push(r && { ...r, t: g.t });
+    // was die Jobliste gerade zeigt, gegen die echte Restzeit der laufenden Wette (Audit 8, Befund S6, 16.12.2026:
+    // watch() verglich die neue Zeile mit sich selbst, die Liste zeigte Stand und Restzeit vom Annehmen bis zum Ende)
+    let lag = 0;
+    let watched = 0;
     for (let t = 0; t < 1200 && !g.over; t += 0.5) {
       S.step(0.5);
       if (honk && g.wetten.offer && g.t > g.wetten.offer.until - 9) g.honk();
+      const b = g.wetten.bet;
+      if (b && Number.isFinite(b.end) && !g.tv && !g.charging && !g.automat && rows.length && rows.at(-1)) {
+        lag = Math.max(lag, rows.at(-1).left - Math.ceil(b.end - g.t));
+        watched++;
+      }
     }
-    return { S, g, rows };
+    return { S, g, rows, lag, watched };
   };
   const yes = run(true);
   const w = yes.g.wetten.stats;
@@ -153,6 +162,22 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const offers = yes.S.log.toast.filter((x) => x.key === 'wette' && /wettet/.test(x.text));
   ok(offers.length && offers.every((x) => !x.at.tv && !x.at.charging && /Hupen/.test(x.text)), 'Angebot während einer Folge oder ohne Hupen-Hinweis');
   ok(yes.rows.some((r) => r && r.progress >= 0 && /🎲/.test(r.text)) && yes.rows.at(-1) === null || yes.g.wetten.bet, 'Zeile der laufenden Wette unter den Jobs');
+  // die Zeile läuft mit: Je Wette mit Frist zeigt die Jobliste jede Sekunde die neue Restzeit, nie mehr als eine Sekunde
+  // hinter der echten
+  const wetten = [];
+  for (const r of yes.rows) {
+    if (!r) wetten.push(null);
+    else if (wetten.length && wetten.at(-1)) wetten.at(-1).push(r);
+    else wetten.push([r]);
+  }
+  const mitFrist = wetten.filter((x) => x && x[0].left > 5);
+  // (eine Wette, die am Ende der Probe noch läuft, hatte noch nicht alle ihre Sekunden: Für sie gilt nur, dass jede
+  // neue Zeile weiterzählt – Audit 8, SZ1, 16.12.2026: Seit die Wette aufs Navi-Ziel erst mit dem Halt am Brunnen
+  // gewonnen ist, beginnen die Wetten danach gut eine Sekunde später, und die letzte reichte über das Ende der Probe)
+  const offen = yes.g.wetten.bet ? wetten.at(-1) : null;
+  const stehen = mitFrist.filter((x) => (x !== offen && x.length < x[0].left / 2) || x.some((r, i) => i && r.left >= x[i - 1].left && r.progress === x[i - 1].progress));
+  ok(mitFrist.length >= 2 && !stehen.length, `Zeile der laufenden Wette steht still: ${stehen.map((x) => `${x[0].text}: ${x.map((r) => r.left).join(' ')}`).join('; ') || mitFrist.length + ' Wetten mit Frist'}`);
+  ok(yes.watched > 100 && yes.lag <= 1, `Die Jobliste zeigt die Restzeit der Wette bis zu ${yes.lag} s zu hoch (${yes.watched} Stichproben)`);
   // ohne Annahme: Der Stream verläuft genau wie ohne Wetten (eigener Zufall, keine Kasse)
   const no = run(false, 5);
   const off = (() => {
@@ -166,6 +191,62 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   ok(no.g.wetten.stats.offered >= 2 && no.g.wetten.stats.taken === 0 && !no.g.breakdown.Wetten, `Wetten ohne Annahme: ${JSON.stringify(no.g.wetten.stats)}`);
   ok(Math.abs(no.g.money - off.money) < 1e-6 && no.g.stats.donations === off.stats.donations, `Wetten verändern den Stream (${no.g.money.toFixed(2)} statt ${off.money.toFixed(2)})`);
   ok(WETTE.offer >= 10 && Object.keys(WETTEN_LINES.text).length === 4, 'Wetten: Angebotszeit oder Arten');
+}
+
+// --- 4b. Die Wette aufs Navi-Ziel: gewonnen erst mit dem Halt am Brunnen --------------------------------------------
+// „Hanau in unter 2 Minuten“: Gewonnen ist sie, wenn er neben dem Brunnen steht (das Navi zählt die Ankunft); rollt er
+// vorbei, ist sie verloren – und nichts geschieht, was zur Ankunft gehört. Zwischen Zielpunkt und Halt ruht ihre Frist.
+// (Audit 8, Befund SZ1, 16.12.2026: Gewonnen war sie schon am Zielpunkt, sobald das Navi zum Halt übergab – auch wenn
+// er dann vorbeirollte; seit Code-Audit 7 hält der Spieler selbst. Die Probe rollt einmal vorbei, einmal hält er.)
+{
+  const amZiel = (seed, vorbei) => {
+    const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
+    const g = S.game;
+    g.lava.update = () => {};
+    const ends = [];
+    const finish = g.wetten.finish.bind(g.wetten);
+    g.wetten.finish = (how) => {
+      ends.push({ how, kind: g.wetten.bet.kind, reached: g.stats.naviReached, missed: g.navi.missed, t: +g.t.toFixed(1) });
+      return finish(how);
+    };
+    let forced = false;
+    let bet = null;
+    let decided = -1;
+    const frist = []; // Restzeit der Wette in jedem Schritt zwischen Zielpunkt und Halt (bzw. Vorbeirollen)
+    for (let i = 0; i < 9000 && !g.over && (decided < 0 || g.t < decided + 3); i++) {
+      S.step(0.1);
+      // sobald das Ziel feststeht: die Wette darauf anbieten lassen …
+      if (!forced && g.auction.phase === 'fest' && !g.wetten.offer && !g.wetten.bet) {
+        g.wetten.next = g.t;
+        forced = true;
+      }
+      // … und mit der Hupe annehmen; wer vorbeirollt, bremst nicht für den Brunnen
+      if (!bet && g.wetten.offer && g.wetten.offer.kind === 'ziel') {
+        g.honk();
+        bet = g.wetten.bet;
+        if (bet && vorbei) S.arrival.stop = () => null;
+      }
+      if (bet && g.wetten.bet && g.navi.stopping) frist.push(g.wetten.bet.end - g.t);
+      if (bet && !g.wetten.bet && decided < 0) decided = g.t;
+    }
+    return { S, g, bet, ends, frist };
+  };
+  for (const seed of [2, 4]) {
+    const halt = amZiel(seed, false);
+    const vorbei = amZiel(seed, true);
+    ok(halt.bet && halt.bet.kind === 'ziel' && vorbei.bet && vorbei.bet.kind === 'ziel', `Saat ${seed}: keine Wette aufs Navi-Ziel angenommen`);
+    if (!halt.bet || !vorbei.bet) continue;
+    const h = halt.ends;
+    ok(h.length === 1 && h[0].how === 'won' && h[0].reached === 1 && halt.g.breakdown.Wetten === halt.bet.stake, `Saat ${seed}, Halt am Brunnen: ${JSON.stringify(h)}, Wetten ${halt.g.breakdown.Wetten} €`);
+    const v = vorbei.ends;
+    const g = vorbei.g;
+    ok(v.length === 1 && v[0].how === 'lost' && v[0].missed, `Saat ${seed}, am Brunnen vorbeigerollt: ${JSON.stringify(v)}`);
+    // vorbeigerollt ist keine Ankunft: kein Wettgewinn, keine Ankunft im Navi, keine Folge, keine Ortsspenden, keine Rechnung der Runde
+    const angekommen = { Wetten: g.breakdown.Wetten || 0, Ortsspenden: g.breakdown.Ortsspenden || 0, naviReached: g.stats.naviReached, brunnenTV: g.stats.brunnenTV, erreicht: !!g.navi.reached, amRand: vorbei.S.log.toast.filter((x) => x.key === 'rechnung' || /Wette gewonnen/.test(x.text)).length };
+    ok(Object.values(angekommen).every((x) => !x), `Saat ${seed}, vorbeigerollt und doch angekommen: ${JSON.stringify(angekommen)}`);
+    // die Frist ruht zwischen Zielpunkt und Halt (die Jobliste zeigt dort dieselbe Restzeit)
+    for (const [wie, r] of [['Halt', halt], ['vorbei', vorbei]]) ok(r.frist.length >= 5 && r.frist.every((x) => Math.abs(x - r.frist[0]) < 1e-6), `Saat ${seed} (${wie}): Restzeit zwischen Zielpunkt und Halt ${r.frist.map((x) => x.toFixed(1)).join(' ') || 'keine'}`);
+  }
 }
 
 // --- 5. Baustelle ----------------------------------------------------------------------------------------------------------

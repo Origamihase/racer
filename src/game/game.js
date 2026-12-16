@@ -24,7 +24,8 @@ import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
 import { Linksfahrt } from './linksfahrt.js';
 import { Kaugummi } from './kaugummi.js';
-import { Baustelle } from './baustelle.js';
+import { Baustelle, BAUSTELLE } from './baustelle.js';
+import { BAU_LEN } from '../world/baustelle-plan.js';
 import { Verkehrsmuster } from './muster.js';
 import { startMemory, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
 import { Akku } from './akku.js';
@@ -52,6 +53,11 @@ export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 /** So viele Sekunden darf Mini Adams Megafon (Taste H) warten, bis ein laufender Satz fertig ist; danach entfällt es. */
 export const MEGAFON_STALE = 5;
 export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
+/**
+ * Ein Stream, der von selbst endet (Game.endNach), wartet auf seinen Abschiedssatz: alle poll Sekunden nachsehen, ob er
+ * gesagt ist, dann noch pause Sekunden bis zum Abspann; höchstens max Sekunden länger als geplant.
+ */
+export const ENDE_NACH = { poll: 0.2, pause: 1.2, max: 30 };
 /** So viele Sekunden nach dem Start erinnert das Sprachstudio an frühere Streams (nach Gruß und ersten Geboten). */
 const MEMORY_AT = 40;
 /**
@@ -144,6 +150,15 @@ export class Game {
     return this.kaugummi.run;
   }
 
+  /**
+   * Leiser mit dem Autoradio (main.js radio.update, RADIO.duck): solange OMI oder das Sprachstudio sprechen oder
+   * BrunnenTV läuft – nur im laufenden Stream. (Audit 8, Befund S3, 16.12.2026: Nach dem Ende steht die Spielzeit; der
+   * Abschiedssatz OMIs hielt game.t < voiceUntil für immer wahr, und das Radio blieb im Abspann und im Titel leise)
+   */
+  get radioDuck() {
+    return this.running && (this.t < this.voiceUntil || !!this.tv);
+  }
+
   // ------------------------------------------------------------------------
   start(save) {
     this.save = save;
@@ -187,6 +202,19 @@ export class Game {
     this.raidT = -1e9; // wann König Knolli zuletzt raidete (FACTS.raid)
     this.wunschOffen = null; // ein Wunsch aus dem Wunschbrunnen, der sich noch erfüllen kann (Game.wunschTick)
     this.tvLastRubrik = null;
+    // das Gedächtnis der Folgen gehört zum Stream wie tvLastRubrik: das Besondere der Folge davor (spezial.js) und die
+    // zuletzt gesagten Sätze der Folgen und ihres Chats (ziel.js tvFresh). (Audit 8, Befund S5, 16.12.2026: Sie
+    // überlebten Game.start, ein zweiter Stream in derselben Seite wählte darum anders als derselbe nach dem Neuladen.
+    // Ein ausgefallenes Jubiläum steht dagegen im Spielstand, save.jubelOffen: Es kommt in der nächsten Folge, auch
+    // nach dem Neuladen)
+    this.tvLastBesonderes = null;
+    this.tvSeen = [];
+    this.tvChatSeen = [];
+    // das Autoradio: Jede Fahrt beginnt mit ihm aus (main.js startRun), und wann der Chat zuletzt darauf reagiert hat
+    // (onRadio, Spielzeit). (Audit 8, Befund S2, 16.12.2026: radioT überlebte Game.start, der Chat schwieg im nächsten
+    // Stream so lange zu jedem Senderwechsel, wie der vorige gedauert hatte)
+    this.radioId = null;
+    this.radioT = -99;
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
     this.frogSeen = false; // der Rand hat das Frosch-Flackern in diesem Stream schon erklärt (ereignisse.js)
     // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)
@@ -250,9 +278,10 @@ export class Game {
     this.popT = -9;
     this.scrapeT = -9;
     this.naviSaidT = -99;
-    // die nächste Ausfahrt (exitCall): die Gabelung, die OMI zuletzt genannt hat, und wann
+    // die nächste Ausfahrt (exitCall): die Gabelung, die OMI zuletzt genannt hat, wann und mit welchem Plan (exitFix)
     this.exitSaid = null;
     this.exitSaidT = -99;
+    this.exitSaidPlan = null;
     // Verkehr aus Sicht des Chats: hängt Mini Adam hinter jemandem fest? (siehe watchTraffic)
     this.trafficT = 0;
     this.stuck = false;
@@ -392,6 +421,13 @@ export class Game {
   startTitle() {
     this.running = false;
     this.over = null;
+    // die Szene, in der der Stream vielleicht endete (Folge, Halt, Ladestopp), und OMIs Stimme sind vorbei (Audit 8,
+    // Befund S3, 16.12.2026: Nach dem Ende läuft die Spielzeit nicht mehr; voiceUntil aus dem Abschiedssatz und eine
+    // Folge, in der der Stream endete, hielten das Autoradio im Abspann und im Titel für immer leise, radioDuck)
+    this.tv = null;
+    this.halt = null;
+    this.voiceUntil = 0;
+    this.akku.charging = null;
     this.player.reset({});
     this.weather = { level: 0, target: 0, active: false, dur: 0, cool: 0, announced: false, sky: 0, front: 0, next: 0, calm: 0, crashes: 0 };
     this.left = { open: false, timer: 0, glow: 0 };
@@ -791,9 +827,11 @@ export class Game {
     // der Ladestopp und danach der Zuckerschub des Bananensafts
     this.akku.tick();
     if (this.tv) this.tickBrunnenTV();
-    // ein offener Wunsch aus dem Wunschbrunnen (rubriken.js)
+    // ein offener Wunsch aus dem Wunschbrunnen (rubriken.js) – und, ganz unabhängig davon, der Halt am Ziel (Audit 8,
+    // Befund S4, 16.12.2026: Mit „else“ lief tickHalt nicht, solange ein Wunsch offen war, bis zu zwei Minuten; rollte der
+    // Wagen am Brunnen des Ziels vorbei, blieben Halt und Auktion so lange stehen: keine Gebote, kein Laden mit L)
     if (this.wunschOffen) this.wunschTick();
-    else if (this.navi.stopping) this.tickHalt();
+    if (this.navi.stopping) this.tickHalt();
     // anhalten am Navi-Ziel muss der Spieler selbst: der Rand sagt, wo (ziel.js zielHinweis)
     this.zielHinweis(dt);
     this.updateNavi(dt);
@@ -954,6 +992,28 @@ export class Game {
   }
 
   // --- Ende ------------------------------------------------------------------------------------
+  /**
+   * Der Stream endet von selbst ('stream': niemand bietet mehr, 'abbruch': der Streamabbruch) mit einem Abschiedssatz
+   * text (die Durchsage, OMI): nach sek Sekunden – spricht der Satz da noch oder wartet er in der Sprachausgabe, erst
+   * ENDE_NACH.pause Sekunden nach seinem Ende (speech.pending), höchstens ENDE_NACH.max Sekunden länger. end() bricht
+   * mit speech.stopAll() ab, was dann noch spricht (Audit 8, Befund SZ2, 16.12.2026: Der Abspann kam nach der
+   * geschätzten Dauer. Sprach gerade jemand, stellte sich der Satz hinten an und wurde mitten im Satz abgeschnitten;
+   * echte Stimmen sind zudem langsamer als geschätzt). Spricht der Satz gar nicht (ohne Sprachausgabe, in einer Szene
+   * zurückgehalten, verworfen), bleibt es bei sek.
+   */
+  endNach(reason, text, sek) {
+    const A = this.auction;
+    const bis = this.t + sek + ENDE_NACH.max;
+    const sieh = (sprach) => {
+      // (nur in diesem Stream: Game.start legt eine neue Auktion an)
+      if (!this.running || this.auction !== A) return;
+      if (this.t < bis && this.speech.pending?.(text)) this.later(ENDE_NACH.poll, () => sieh(true));
+      else if (sprach && this.t < bis) this.later(ENDE_NACH.pause, () => sieh(false));
+      else this.end(reason);
+    };
+    this.later(sek, () => sieh(false));
+  }
+
   end(reason) {
     if (this.over) return;
     this.running = false;
@@ -1080,8 +1140,14 @@ export class Game {
   screenState() {
     const p = this.player;
     const W = this.weather;
-    // das Tempolimit, das hier gilt: in der Blitzer-Zone 120, sonst das der Straße (Ort 50, Rampe 80, Landstraße 100)
-    const limit = this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : p.limits.posted || null;
+    // das Tempolimit, das hier gilt: in der Blitzer-Zone 120, in der Baustelle 80, sonst das der Straße (Ort 50, Rampe 80,
+    // Landstraße 100) – in km/h wie der Tacho, auch wo die Schilder mph zeigen
+    // (Audit 8, Befund N3, 16.12.2026: Die Baustelle stellt ihr eigenes Schild auf, BAUSTELLE.limit Meter vor der
+    // Verengung, und 20 m hinter ihrem Ende das Ende-Schild (baustelle.js maybeStart) – der Bildschirm zeigte dazwischen
+    // nur das Limit der Straße, auf der Autobahn also keins. Jetzt gilt die 80 genau zwischen ihren beiden Schildern.)
+    const Z = this.bau.zone;
+    const bau = !!Z && p.s > Z.s0 - BAUSTELLE.limit && p.s < Z.s0 + BAU_LEN + 20;
+    const limit = this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
     return {
       dark: W.level > 0.45,
       battery: p.battery,

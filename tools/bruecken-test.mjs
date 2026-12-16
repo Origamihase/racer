@@ -8,7 +8,9 @@
 const G = await import('../src/map/graph.js');
 const { Trip, J } = await import('../src/game/trip.js');
 const { NavModel } = await import('../src/map/navroute.js');
-const { sectionWater, zubLine, townEdge, BRIDGE } = await import('../src/map/crossings.js');
+const { sectionWater, zubLine, townEdge, BRIDGE, lineWater } = await import('../src/map/crossings.js');
+const { dePts } = await import('../src/map/navroute.js');
+const { secLinks } = await import('../src/map/linksverkehr.js');
 const { startNode } = await import('../src/game/starts.js');
 // die zwölf Startorte bis zum 07.12.2026 (seitdem kann jeder Ort einer sein; den Weg aus jedem prüft startorte-test)
 const STARTS = ['Erlensee', 'Gelnhausen', 'Bad Vilbel', 'Idstein', 'Bad Orb', 'Langen', 'Friedrichsdorf', 'Bensheim', 'Schlüchtern', 'Bingen am Rhein', 'Wetzlar', 'Pfungstadt'];
@@ -149,6 +151,11 @@ ok(stat.bridges > 150 && stat.lakes >= 2, `Brücken unterwegs geprüft (${stat.b
 ok(stat.navi > 300, `Wasser der Brücken in der Nahansicht des Navis geprüft (${stat.navi})`);
 
 // --- 2. Lage der Brücken auf allen Kanten --------------------------------------------------------------------------
+// Dazu die Schräge (Audit 8, Befund K1, 16.12.2026): Sie zeigt in der Welt (und in der Nahansicht des Navis) wie der
+// Fluss der Karte auf dem Weg in Fahrtrichtung (lineWater auf dePts, „+ = sein rechtes Ende liegt voraus“) – in beiden
+// Richtungen jeder Kante; im Linksverkehr mit Absicht andersherum (die Simulation ist dort seitenverkehrt). Vorher
+// drehte sectionWater das Vorzeichen für die Richtung b→a um: jede zweite Brücke stand verkehrt herum schräg.
+const schraeg = { 0: { ok: 0, bad: 0 }, 1: { ok: 0, bad: 0 }, links: 0 };
 {
   let n = 0;
   let worst = 0;
@@ -162,9 +169,19 @@ ok(stat.navi > 300, `Wasser der Brücken in der Nahansicht des Navis geprüft ($
       const sec = { kind: e.kind, de, s0: 0, len, s1: len };
       const B = sectionWater(sec);
       const win = BRIDGE.win[e.kind];
+      const karte = lineWater(dePts(de));
+      const spiegel = secLinks(sec) ? -1 : 1;
       for (let k = 0; k < B.length; k++) {
         n++;
         const b = B[k];
+        // (eine Brücke über ein Wasser; fast senkrecht hat die Schräge kein Vorzeichen)
+        const q = b.map.length === 1 ? karte.find((w) => Math.abs(w.a - b.map[0].a) < 1e-9 && w.name === b.name) : null;
+        if (q && Math.abs(q.sin) >= 0.02) {
+          const gut = Math.sign(b.ang) === Math.sign(q.sin) * spiegel;
+          schraeg[dir][gut ? 'ok' : 'bad']++;
+          if (spiegel < 0) schraeg.links++;
+          ok(gut, `Kante ${i} ${dir ? 'b→a' : 'a→b'}${spiegel < 0 ? ' (Linksverkehr)' : ''}: Brücke über ${b.name} schräg mit ${((b.ang * 180) / Math.PI).toFixed(2)}°, der Fluss der Karte ${q.sin > 0 ? 'mit dem rechten Ende voraus' : 'mit dem rechten Ende hinten'} (sin ${q.sin.toFixed(3)})`);
+        }
         if (len >= win[0] + win[1] + 2 * b.zone) ok(b.s - b.zone >= Math.min(win[0], len / 2) - 1e-6 && b.s + b.zone <= len - Math.min(win[1], len / 2) + 1e-6, `Kante ${i}: Brücke ${b.name} im Fenster`);
         if (k) ok(b.s - b.zone >= B[k - 1].s + B[k - 1].zone + BRIDGE.gap - 1e-6, `Kante ${i}: Brücken ${B[k - 1].name} und ${b.name} getrennt`);
         ok(Math.abs(b.ang) <= (BRIDGE.deg * Math.PI) / 180 + 1e-9 && b.half > 0 && b.drop > 0, `Kante ${i}: Brücke ${b.name} mit Maßen`);
@@ -175,6 +192,7 @@ ok(stat.navi > 300, `Wasser der Brücken in der Nahansicht des Navis geprüft ($
     }
   }
   ok(n > 500, `Brücken auf den Kanten (${n}, breiteste ${worst.toFixed(0)} m halb)`);
+  ok(schraeg[0].ok + schraeg[0].bad > 500 && schraeg[1].ok + schraeg[1].bad > 500 && schraeg.links > 10, `Schräge der Brücken nur an wenigen geprüft: ${JSON.stringify(schraeg)}`);
 }
 
 // --- 3. Ortsrand vor dem Wasser --------------------------------------------------------------------------------------
@@ -185,5 +203,5 @@ for (const i of wetTowns) {
   ok(!!z && z.P[0] === E.x && z.P[1] === E.y && z.list.length > 0, `${p.name}: der Zubringer zurück beginnt am Ortsrand vor dem Wasser`);
 }
 
-console.log(fails ? `${fails} Fehler in ${checks} Prüfungen` : `Brücken: alles in Ordnung (${JSON.stringify({ ...stat, arrived: arrivedN, kinds, wetTowns: wetTowns.length })}; ${checks} Prüfungen)`);
+console.log(fails ? `${fails} Fehler in ${checks} Prüfungen` : `Brücken: alles in Ordnung (${JSON.stringify({ ...stat, arrived: arrivedN, kinds, wetTowns: wetTowns.length })}; Schräge wie der Fluss der Karte: a→b ${schraeg[0].ok}, b→a ${schraeg[1].ok}, davon ${schraeg.links} im Linksverkehr gespiegelt; ${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

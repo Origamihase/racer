@@ -2,6 +2,7 @@
 // Wird sie eingehängt, während sie noch eingehängt ist (Gemini-Prüfauftrag 29.11.2026, O9), beendet mount() zuerst das
 // alte Einhängen: Bildschleife, Horcher an Leinwand und Fenster und der Größen-Beobachter laufen danach je einmal, nicht
 // doppelt; stop() lässt nichts zurück. Gezählt an einem kleinen DOM (tools/lib/fakedom.mjs), das jede Anmeldung mitschreibt.
+// Die Ortskarte nennt den Straßenweg wie das Navi nach einem Gebot (Audit 8, Befund N1).
 import { node, all, ctx2d, installDom } from './lib/fakedom.mjs';
 
 let checks = 0;
@@ -113,8 +114,88 @@ for (const titel of [true, false]) {
   k.stop();
 }
 
+// Straßenweg auf der Ortskarte (Audit 8, Befund N1, 16.12.2026): Die Karte nannte die günstigste Route samt Fähre,
+// Autozug und Luftfracht, geschätzt über den Kartengraphen – „Straßenweg“ auch zu Inseln und nach Übersee, und per Straße
+// erreichbare Orte bekamen eine andere Zahl als im Navi (Béziers ab Erlensee 2.050 statt 1.139 km). Für jeden Ort gilt:
+// dieselbe Zahl wie im Navi nach einem Gebot auf ihn (navi.js overbid: setTarget(place, true), dann reach), „Kein
+// Straßenweg“, wo keine Straße hinführt, „Du bist hier“ im eigenen Ort. Geprüft aus dem Titel mehrerer Startorte (die
+// Fahrt steht im Startort; mit dem Navi wie in main.js und ohne), mitten in einer Fahrt (Pause) und für eine Auswahl von
+// Orten über die ganze Liste.
+const weg = { orte: 0, ohne: 0, zahlen: 0 };
+{
+  const { Trip, J } = await import('../src/game/trip.js');
+  const { startNode, startPlace, startName } = await import('../src/game/starts.js');
+  const { fmtKm } = await import('../src/map/navroute.js');
+  const name = (n) => places.findIndex((p) => p.name === n);
+  const AUSWAHL = [...new Set([...['Béziers', 'Adeje', 'Anaheim', 'Barcelona', 'London', 'Hamburg', 'Detroit', 'Fulda'].map(name), ...places.map((p, i) => i).filter((i) => i % 23 === 5)])];
+  ok(AUSWAHL.every((i) => i >= 0), 'Straßenweg: ein Ort der Auswahl fehlt');
+  /** Was die Ortskarte von Ort i über den Weg sagt (Zeile 🛣️), oder null. */
+  const zeile = (k, i) => {
+    k.select(i);
+    const r = all(k.card).find((n) => /^mc-row\b/.test(n.className) && n.kids[0] && n.kids[0].textContent === '🛣️');
+    return r ? r.kids[1].textContent : null;
+  };
+  /** Was dort stehen muss: die Zahl des Navis nach einem Gebot auf i (gebot: rechnet sie, darf die Fahrt ändern). */
+  const soll = (i, hier, gebot, ab) => {
+    if (i === hier) return 'Du bist hier';
+    const km = gebot(i);
+    return Number.isFinite(km) ? `${fmtKm(km)} Straßenweg ${ab}` : `Kein Straßenweg ${ab}`;
+  };
+  const vergleiche = (wo, k, hier, gebot, ab) => {
+    const falsch = [];
+    for (const i of AUSWAHL) {
+      const ist = zeile(k, i);
+      const s = soll(i, hier, gebot, ab);
+      weg.orte++;
+      if (s.startsWith('Kein')) weg.ohne++;
+      else if (s !== 'Du bist hier') weg.zahlen++;
+      if (ist !== s) falsch.push(`${places[i].name}: Karte „${ist}“, Navi „${s}“`);
+    }
+    ok(!falsch.length, `Straßenweg (${wo}): ${falsch.length} von ${AUSWAHL.length} Orten anders als im Navi:\n    ${falsch.slice(0, 8).join('\n    ')}`);
+  };
+  for (const id of ['Erlensee', 'Kopenhagen', 'Chicago', 'London']) {
+    const neu = () => new Trip({ start: startNode(id), place: startPlace(id) });
+    const nachGebot = (i) => {
+      const t = neu();
+      t.setTarget(i, true);
+      return t.reach().km;
+    };
+    // aus dem Titel, mit dem Navi der Titel-Fahrt (main.js: nav: xxlNav) …
+    const k = new MapScreen();
+    k.mount(lauscht(node('section')), { save: structuredClone(DEFAULT_SAVE), nav: { trip: neu() }, home: id });
+    vergleiche(`Titel ${id}`, k, startPlace(id), nachGebot, 'von hier');
+    k.stop();
+    // … und ohne Navi (die Karte misst dann selbst ab dem Startort)
+    const o = new MapScreen();
+    o.mount(lauscht(node('section')), { save: structuredClone(DEFAULT_SAVE), home: id });
+    vergleiche(`ohne Navi ${id}`, o, startPlace(id), nachGebot, 'ab ' + startName(id));
+    o.stop();
+  }
+  // mitten in einer Fahrt (Pause): Ziel Würzburg, 60 km gefahren; das Gebot geht hier auf die Fahrt selbst
+  const trip = new Trip({ start: startNode('Erlensee'), place: startPlace('Erlensee') });
+  trip.setTarget(name('Würzburg'), true);
+  let x = J.L0;
+  for (const ende = trip.s + 60000; trip.s < ende; ) {
+    const s = trip.s + 5;
+    const sec = trip.section;
+    if (sec.kind === 'ab') {
+      const f = sec.fork;
+      if (f && !f.taken && f.s - s < J.decel - 20) x = f.forced || trip.planFor(f) === 'exit' ? J.L0 : 5.625;
+      else if (s - sec.s0 > J.accel) x = 5.625;
+    } else x = J.L0;
+    const p0 = trip.profile(s);
+    trip.update(s, Math.min(Math.max(x, p0.xmin), p0.xmax));
+  }
+  ok(trip.section.kind !== 'stadt', `Straßenweg: Prüfstand steht nach 60 km in einem Ort (${trip.section.kind})`);
+  const k = new MapScreen();
+  k.mount(lauscht(node('section')), { save: structuredClone(DEFAULT_SAVE), nav: { trip } });
+  vergleiche('Pause, unterwegs nach Würzburg', k, -1, (i) => (trip.setTarget(i, true), trip.reach().km), 'von hier');
+  k.stop();
+  ok(weg.ohne >= 20 && weg.zahlen >= 60, `Straßenweg: Prüfstand ohne unerreichbare oder ohne erreichbare Orte (${JSON.stringify(weg)})`);
+}
+
 if (fails) {
   console.error(`karte-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);
 }
-console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause)`);
+console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause; Straßenweg wie im Navi an ${weg.orte} Ortskarten, ${weg.ohne} ohne Straße)`);

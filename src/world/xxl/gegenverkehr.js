@@ -24,6 +24,16 @@ import { Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
 import { squareOf } from './plan.js';
 import { appearScale, augenAbstand } from '../traffic.js';
+import { zufall, mitZufall } from '../../zufall.js';
+
+// Eigener Zufall (zufall.js): Art, Tempo und Abstand der Entgegenkommenden ziehen aus dem Bereich „gegenverkehr“, den
+// der Stream neu sät (zufallKeim, Game.start): gleicher Keim, gleicher Gegenverkehr. Der Bau eines Fahrzeugs (Farbe,
+// Kennzeichen, Blinktakt) würfelt wie beim Verkehr der Autobahn in „fahrzeugbau“: Ob ein Wagen neu gebaut oder aus dem
+// Vorrat geholt wird, verschiebt die Folge nicht. (Audit 8, Befund W3, 16.12.2026: Bis dahin zog er aus einer eigenen
+// Folge mulberry32(1121), die beim Laden der Seite entstand und nie neu gesät wurde, und der Bau zog aus derselben –
+// der zweite Stream einer Sitzung mit demselben Keim hatte anderen Gegenverkehr als der erste.)
+const GEGEN_ZUFALL = zufall('gegenverkehr');
+const BAU = zufall('fahrzeugbau');
 
 const KMH = 1 / 3.6;
 export const GEGEN = {
@@ -64,17 +74,6 @@ export function oncomingX(sec) {
   return l ? l.x : null;
 }
 
-/** f() mit rnd als Math.random (ein Fahrzeug zieht Farbe, Kennzeichen und Blinktakt daraus, nicht aus dem des Streams). */
-function withRandom(rnd, f) {
-  const r = Math.random;
-  Math.random = rnd;
-  try {
-    return f();
-  } finally {
-    Math.random = r;
-  }
-}
-
 const pickW = (list, rnd) => {
   let r = rnd() * list.reduce((a, [, w]) => a + w, 0);
   for (const [k, w] of list) {
@@ -87,15 +86,15 @@ const pickW = (list, rnd) => {
 export class Gegenverkehr {
   /**
    * @param {THREE.Object3D|null} parent Szene (null: ohne Bild, Node-Tests)
-   * @param {object} o rnd: Zufall (Standard Math.random), make(kind): Fahrzeug bauen ({ group, length, width,
-   *   updateLights?, setBrake? }; Standard: Vehicle aus models/vehicles.js)
+   * @param {object} o rnd: Zufall (Standard: der Bereich „gegenverkehr“, siehe oben), make(kind): Fahrzeug bauen ({ group,
+   *   length, width, updateLights?, setBrake? }; Standard: Vehicle aus models/vehicles.js, gewürfelt in „fahrzeugbau“)
    */
-  constructor(parent, { rnd = Math.random, make = null } = {}) {
+  constructor(parent, { rnd = GEGEN_ZUFALL.random, make = null } = {}) {
     this.group = new THREE.Group();
     this.group.name = 'Gegenverkehr';
     if (parent) parent.add(this.group);
     this.rnd = rnd;
-    this.make = make || ((kind) => withRandom(rnd, () => new Vehicle(kind)));
+    this.make = make || ((kind) => mitZufall(BAU, () => new Vehicle(kind)));
     this.pool = new Map();
     this.cars = [];
     this.events = [];

@@ -33,7 +33,7 @@ import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
 import { UI } from '../src/ui/ui.js';
 import { cockpitParts, HOMES } from '../src/ui/sicht.js';
-import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { makeStream, DRIVERS, mulberry32 } from './stream-sim.mjs';
 import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
 
@@ -701,6 +701,333 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
     Date.now = saved.now;
   }
+}
+
+// --- Pause: Die Wartezeit der Sätze steht still ----------------------------------------------------------------------
+// (Audit 8, Befund UT-3, 16.12.2026: Die Frist eines wartenden Satzes lief auf der Wanduhr weiter, auch in der Pause –
+// danach verfielen die Ausfahrt (Frist 4 s), der Blitzer (3 s), nach längerer Pause auch OMI mit Vorrang und das Studio.)
+// Was vor der Pause zeitnah gekommen wäre, kommt nach „Weiter“; was in der Pause dazukam, wartet erst ab dann. Wer
+// außerhalb der Pause zu lange wartet, verfällt weiter.
+{
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now };
+  const clock = { t: 0, timers: [], id: 0 };
+  globalThis.setTimeout = (fn, ms = 0) => {
+    clock.timers.push({ id: ++clock.id, at: clock.t + ms, fn });
+    return clock.id;
+  };
+  globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
+  Date.now = () => clock.t;
+  const run = (ms) => {
+    for (const end = clock.t + ms; clock.t < end; ) {
+      clock.t += 50;
+      for (const x of clock.timers.filter((q) => q.at <= clock.t).sort((a, b) => a.at - b.at)) {
+        clock.timers = clock.timers.filter((q) => q !== x);
+        x.fn();
+      }
+    }
+  };
+  try {
+    const sp = new Speech();
+    const log = [];
+    const say = (text, opts = {}) => sp.say(text, 'board', { ...opts, onStart: () => log.push('spricht: ' + text), onDrop: () => log.push('verfällt: ' + text) });
+    const wartend = [
+      ['Blitzer voraus.', { priority: true, stale: 3 }],
+      ['Ausfahrt rechts.', { priority: true, stale: 4 }],
+      ['Akku bei zwanzig Prozent.', { priority: true }],
+      ['Das Sprachstudio grüßt.', {}],
+    ];
+    for (const lang of [30_000, 300_000]) {
+      log.length = 0;
+      say('Los.');
+      for (const [text, o] of wartend) say(text, o);
+      run(400);
+      sp.pause(true);
+      run(100);
+      say('Während der Pause dazu.');
+      run(lang);
+      sp.pause(false);
+      run(30_000);
+      const fehlt = [...wartend.map(([t]) => t), 'Während der Pause dazu.'].filter((t) => !log.includes('spricht: ' + t));
+      ok(!fehlt.length && !log.some((l) => l.startsWith('verfällt')), `Nach ${lang / 1000} s Pause verfällt, was zeitnah gekommen wäre: ${log.join(' / ')}`);
+    }
+    // ohne Pause verfällt die Ausfahrt weiter, wenn sie zu lange wartet (hinter einem langen Satz), auch wenn
+    // zwischendurch eine Pause war
+    log.length = 0;
+    say('Ein langer Satz, der weit über die Frist der Ausfahrt hinaus spricht und spricht und spricht und spricht.');
+    say('Ausfahrt rechts.', { priority: true, stale: 4 });
+    run(1000);
+    sp.pause(true);
+    run(60_000);
+    sp.pause(false);
+    run(30_000);
+    ok(log.includes('verfällt: Ausfahrt rechts.') && !log.includes('spricht: Ausfahrt rechts.'), `Eine Ausfahrt, die außerhalb der Pause zu lange wartet, kommt doch: ${log.join(' / ')}`);
+    sp.stopAll();
+  } finally {
+    Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
+    Date.now = saved.now;
+  }
+  console.log('  Pause: Die Frist der wartenden Sätze steht still (Blitzer, Ausfahrt, OMI, Studio nach 30 s und 5 min Pause); ohne Pause verfällt die Ausfahrt weiter');
+}
+
+// --- Ein Stream, der von selbst endet, lässt seinen Abschiedssatz ausreden ----------------------------------------------
+// (Audit 8, Befund SZ2, 16.12.2026: Der Abspann kam nach der geschätzten Dauer – „Keine Gebote mehr“ dur + 1,2 s nach
+// dem Einreihen, beim Streamabbruch 7 s nach der vollen Sammelaktion. Sprach gerade jemand, stellte sich der Satz
+// hinten an, und end() brach ihn mit speech.stopAll() mitten im Satz ab; OMIs „Für heute ist Schluss“ auch ohne andere
+// Stimmen.) Echte Sprachausgabe (src/speech.js) mit einer Uhr im Spieltakt, für beide Enden ('stream', 'abbruch') und
+// was in dem Moment spricht: niemand, ein langer Satz, ein langer und einer mit Vorrang dahinter, eine Stimme, die
+// 1,3-mal so lange braucht wie geschätzt (Chrome, nachgebaut); und die Sprache wird ausgeschaltet (stopAll), während er
+// noch wartet – dann endet der Stream trotzdem, wie geplant.
+{
+  const { ABBRUCH } = await import('../src/data-memes.js');
+  const { estimateSpeech } = await import('../src/speech.js');
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
+  const clock = { t: 1e6, timers: [], id: 0 };
+  const tick = (ms) => {
+    const end = clock.t + ms;
+    for (;;) {
+      const due = clock.timers.filter((q) => q.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      clock.t = Math.max(clock.t, due.at);
+      clock.timers = clock.timers.filter((q) => q !== due);
+      due.fn();
+    }
+    clock.t = end;
+  };
+  globalThis.setTimeout = (fn, ms = 0) => {
+    clock.timers.push({ id: ++clock.id, at: clock.t + ms, fn });
+    return clock.id;
+  };
+  globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
+  Date.now = () => clock.t;
+  // Chrome mit einer Stimme, die langsamer spricht als geschätzt
+  const langsam = () => {
+    globalThis.window = {
+      speechSynthesis: {
+        getVoices: () => [{ name: 'Anna', lang: 'de-DE' }],
+        speak(u) {
+          this.u = u;
+          u.timer = setTimeout(() => u.onend?.(), estimateSpeech(u.text, u.rate) * 1300);
+        },
+        cancel() {
+          if (this.u) clearTimeout(this.u.timer);
+        },
+        pause() {},
+        resume() {},
+      },
+    };
+    globalThis.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+  };
+  const LANG = 'Herzlich willkommen im Chat! Schön, dass du da bist, mach es dir gemütlich, wir fahren gleich weiter zum nächsten Brunnen.';
+  const VORRANG = 'Achtung, Blitzer voraus. Bitte das Tempo beachten.';
+  const lagen = ['niemand', 'langer Satz', 'langer Satz, Vorrang wartet', 'langsame Stimme', 'Sprache aus'];
+  const zeilen = [];
+  try {
+    for (const reason of ['stream', 'abbruch']) {
+      const text = reason === 'stream' ? DATA.STUDIO.keineGebote : ABBRUCH.omi;
+      for (const lage of lagen) {
+        if (lage === 'langsame Stimme') langsam();
+        const sp = new Speech();
+        const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1 });
+        const g = sim.game;
+        g.speech = sp;
+        g.eco.windowBid = () => false;
+        const D = { start: [], end: [], drop: [], dur: 0 };
+        const say = sp.say.bind(sp);
+        sp.say = (t, v, o = {}) => {
+          if (t !== text) return say(t, v, o);
+          return (D.dur = say(t, v, { ...o, onStart: (d) => (D.start.push(g.t), o.onStart?.(d)), onEnd: () => (D.end.push(g.t), o.onEnd?.()), onDrop: () => (D.drop.push(g.t), o.onDrop?.()) }));
+        };
+        let endT = -1;
+        const end = g.end.bind(g);
+        g.end = (r) => (endT < 0 && (endT = g.t), end(r));
+        let t0 = -1;
+        const frame = () => {
+          sim.step(sim.DT);
+          tick(sim.DT * 1000);
+        };
+        // der Moment: das Bieterfenster läuft ab bzw. die Sammelaktion ist voll – was dann spricht (sonst nichts)
+        const lageSetzen = () => {
+          sp.stopAll();
+          if (lage !== 'niemand') sp.say(LANG, 'sprachstudio');
+          if (lage === 'langer Satz, Vorrang wartet') sp.say(VORRANG, 'board', { priority: true });
+        };
+        if (reason === 'stream') {
+          for (let i = 0; i < 900 * 30 && t0 < 0 && !g.over; i++) {
+            if (g.auction.phase === 'fenster' && g.auction.until - g.t < 2 * sim.DT) {
+              lageSetzen();
+              t0 = g.t;
+            }
+            frame();
+          }
+        } else {
+          for (let i = 0; i < 40 * 30; i++) frame();
+          lageSetzen();
+          t0 = g.t;
+          g.finishSammel({ id: 'abbruch', name: ABBRUCH.name }, 500);
+        }
+        // (die Sprache wird ausgeschaltet, während der Abschiedssatz noch hinter dem langen wartet: main.js applySettings)
+        let aus = false;
+        for (let i = 0; i < 120 * 30 && !g.over; i++) {
+          frame();
+          if (lage === 'Sprache aus' && !aus && D.dur && !D.start.length) {
+            aus = true;
+            sp.enabled = false;
+            sp.stopAll();
+          }
+        }
+        tick(100);
+        const name = `${reason} (${lage})`;
+        const nach = endT - (D.end.at(-1) ?? NaN);
+        if (lage === 'Sprache aus') {
+          // (geplant: „Keine Gebote mehr“ nach ihrer geschätzten Dauer, der Streamabbruch nach 7 s)
+          const plan = reason === 'stream' ? Math.max(3.2, D.dur + 1.2) : 7;
+          ok(aus && g.over && g.over.reason === reason && !D.start.length && endT - t0 <= plan + 0.5, `${name}: Der Stream endet nicht wie geplant, als der Satz verworfen ist (Ende ${endT < 0 ? 'nie' : (endT - t0).toFixed(1) + ' s danach'}, geplant ${plan.toFixed(1)} s)`);
+        } else {
+          const gesprochen = D.end.length && D.start.length ? D.end.at(-1) - D.start.at(-1) : 0;
+          const soll = D.dur * (lage === 'langsame Stimme' ? 1.3 : 1);
+          ok(g.over && g.over.reason === reason && D.start.length && !D.drop.length && gesprochen >= soll - 0.1 && nach >= 1.1 && nach <= 2, `${name}: Der Abschiedssatz wird abgeschnitten – gesprochen ${gesprochen.toFixed(1)} von ${soll.toFixed(1)} s, Abspann ${nach.toFixed(1)} s nach seinem Ende${D.drop.length ? ', abgebrochen' : ''}`);
+        }
+        zeilen.push(`${name} ${endT < 0 ? '–' : (endT - t0).toFixed(1) + ' s'}`);
+        globalThis.window = saved.window;
+        globalThis.SpeechSynthesisUtterance = saved.utt;
+      }
+    }
+  } finally {
+    Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
+    Date.now = saved.now;
+  }
+  // … und hängt die Sprachausgabe, wartet der Abspann höchstens ENDE_NACH.max Sekunden länger als geplant
+  {
+    const { ENDE_NACH } = await import('../src/game/game.js');
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed: 1 });
+    const g = sim.game;
+    sim.step(5);
+    g.speech.pending = () => true;
+    const t0 = g.t;
+    g.streamOver();
+    while (!g.over && g.t - t0 < 120) sim.step(sim.DT);
+    const plan = Math.max(3.2, Math.max(1.2, DATA.STUDIO.keineGebote.length / 14) + 1.2) + ENDE_NACH.max;
+    ok(g.over && g.over.reason === 'stream' && Math.abs(g.t - t0 - plan) < 0.3, `Hängende Sprachausgabe: Abspann ${g.over ? (g.t - t0).toFixed(1) + ' s' : 'nie'} nach dem Fenster, Obergrenze ${plan.toFixed(1)} s`);
+  }
+  console.log(`  Streamende: Der Abschiedssatz spricht aus, dann der Abspann (${zeilen.join(', ')})`);
+}
+
+// --- OMIs Ausfahrt-Ansage nach einem Gebot ----------------------------------------------------------------------------
+// (Audit 8, Befund N2, 16.12.2026) OMI nennt die nächste Ausfahrt am ersten Vorwegweiser samt Plan („Dort fahren wir
+// ab.“ / „Wir bleiben auf der A66.“). Ein Gebot bis J.lock davor plant den Zweig neu; drehte es den Plan dort, blieb ihr
+// Satz falsch stehen – wer nach Gehör fuhr, fuhr falsch. Die ganze Art an echten Streams mit echter Sprachausgabe
+// (src/speech.js mit einer Uhr im Spieltakt: Was zu lange wartet, entfällt): Nach jeder Ansage kommt ein Gebot wie im
+// Spiel (changeNavi: James, Ansage des neuen Ziels) zu einem zufälligen Moment zwischen ihr und J.lock, wo es geht auf
+// ein Ziel, das den Plan dort dreht; dazu die Gebote des Spiels selbst. An jeder Gabelung, über die der Wagen fährt,
+// passt das Letzte, was OMI über sie gesagt hat (begonnen, nicht nur eingereiht), zum Plan der Route dort.
+{
+  const vorher = fails;
+  const { J } = await import('../src/game/trip.js');
+  const { routeTo } = await import('../src/map/graph.js');
+  const { EXIT_CALL } = await import('../src/game/parts/ziel.js');
+  ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
+  const T = DATA.BOARD.exit;
+  const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
+  const N = { gesagt: 0, gebote: 0, gedreht: 0, korrigiert: 0 };
+  const falsch = [];
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now };
+  const clock = { t: 1e6, timers: [], id: 0 };
+  const tick = (ms) => {
+    const end = clock.t + ms;
+    for (;;) {
+      const due = clock.timers.filter((q) => q.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      clock.t = Math.max(clock.t, due.at);
+      clock.timers = clock.timers.filter((q) => q !== due);
+      due.fn();
+    }
+    clock.t = end;
+  };
+  globalThis.setTimeout = (fn, ms = 0) => {
+    clock.timers.push({ id: ++clock.id, at: clock.t + ms, fn });
+    return clock.id;
+  };
+  globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
+  Date.now = () => clock.t;
+  try {
+    for (const seed of [11, 12, 13]) {
+      const S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
+      const g = S.game;
+      const trip = S.trip;
+      const sp = new Speech();
+      g.speech = sp;
+      // (Untertitel als Zeilen wie in ui.js speak: Bricht ein begonnener Satz ab – eine Folge beginnt –, setzt onDrop t = 0)
+      for (const k of ['nomi', 'naviDurchsage', 'studio', 'studioDurchsage', 'megafon', 'durchsage', 'adam']) g.ui[k] = (text, d) => ({ text, t: d });
+      const rnd = mulberry32(seed * 7919);
+      // was OMI zu welcher Gabelung gesagt hat (der letzte Satz zählt), ob die Route ihr dort einmal widersprach, und
+      // wo das Gebot des Prüfstands je Gabelung kommt (null: gekommen)
+      const said = new Map();
+      const drehte = new Set();
+      const gebot = new Map();
+      const say0 = sp.say.bind(sp);
+      sp.say = (text, voice, o = {}) => {
+        const nx = /^(Nächste Ausfahrt|Als Nächstes): /.test(text) && trip.nextExit();
+        if (!nx) return say0(text, voice, o);
+        const start = (d) => {
+          said.set(nx.fork, { plan: planIn(text), text, dist: nx.fork.s - trip.s, title: nx.title });
+          o.onStart?.(d);
+        };
+        return say0(text, voice, { ...o, onStart: start });
+      };
+      const onTrip0 = g.onTrip.bind(g);
+      g.onTrip = (e) => {
+        const s = e.type === 'fork' && e.planned && said.get(e.fork);
+        if (s && s.plan) {
+          N.gesagt++;
+          const d = drehte.has(e.fork);
+          if (d) N.gedreht++;
+          if (s.plan !== e.planned) falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.dist.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'}`);
+          else if (d) N.korrigiert++;
+        }
+        return onTrip0(e);
+      };
+      for (let i = 0; i < 1500 * 30 && !g.over; i++) {
+        const nx = trip.nextExit();
+        const s = nx && said.get(nx.fork);
+        if (s && s.plan) {
+          if (!gebot.has(nx.fork)) gebot.set(nx.fork, J.lock + 5 + rnd() * Math.max(0, s.dist - J.lock - 5));
+          const at = gebot.get(nx.fork);
+          if (at !== null && nx.dist <= at) {
+            gebot.set(nx.fork, null);
+            if (g.auction.phase === 'offen' && !g.navi.stopping && !g.tv && !g.charging && !g.automat && (nx.plan === 'exit' || nx.plan === 'stay')) {
+              const dreht = (c) => {
+                const sh = Object.create(trip);
+                sh.policy = routeTo(c.place, true);
+                return Number.isFinite(sh.policy.cost[trip.state()]) && sh.planFor(nx.fork) !== nx.plan;
+              };
+              const t = g.bidTargets().find((c) => c !== g.navi.target && c.place !== trip.home && dreht(c));
+              if (t) {
+                g.pickBidTarget = () => t;
+                g.bidPlan = { kind: 'step', increment: 10 };
+                g.changeNavi(false);
+                delete g.pickBidTarget;
+                N.gebote++;
+              }
+            }
+          }
+          const nun = trip.nextExit();
+          if (nun && nun.fork === nx.fork && (nun.plan === 'exit' || nun.plan === 'stay') && nun.plan !== s.plan && nun.kind !== 'ende') drehte.add(nx.fork);
+        }
+        S.step(S.DT);
+        tick(S.DT * 1000);
+      }
+    }
+  } finally {
+    Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
+    Date.now = saved.now;
+  }
+  ok(!falsch.length, `Ausfahrt-Ansage: ${falsch.length} Gabelungen, an denen OMIs letzter Satz der Route widerspricht:\n    ${falsch.slice(0, 8).join('\n    ')}`);
+  ok(N.gesagt >= 20 && N.gebote >= 10 && N.gedreht >= 10, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);
+  if (fails === vorher) console.log(`  Ausfahrt-Ansage: ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan`);
 }
 
 console.log(`ansagen-test: ${checks} Prüfungen, ${fails} Fehler`);

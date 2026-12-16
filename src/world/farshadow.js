@@ -25,7 +25,7 @@ export class FarShadow {
     this.size = 0;
     this.on = false;
     this.camera = new THREE.OrthographicCamera(-FAR.u / 2, FAR.u / 2, FAR.v / 2, -FAR.v / 2, FAR.near, FAR.depth);
-    this.camera.up.set(0, 0, -1); // wie die Schattenkamera der Sonne: v wächst in Fahrtrichtung
+    this.camera.up.set(0, 0, -1); // wie die Schattenkamera der Sonne: v wächst in Fahrtrichtung (place setzt es)
     this.camera.layers.set(FAR_LAYER);
     // Bewuchs überall in der Fernform (rowcull.js FORMEN): Ein Punkt der Karte ist 25 × 40 cm und gröber
     this.camera.userData.rowLod = 'weit';
@@ -55,24 +55,29 @@ export class FarShadow {
 
   /**
    * Kasten dorthin legen, wohin die Kamera schaut (wie Sky.placeShadow, nur weiter), auf ganze Punkte der Welt
-   * eingerastet (die Welt rückt mit s nach +z), damit Schattenkanten beim Fahren nicht flimmern.
+   * eingerastet, damit Schattenkanten beim Fahren nicht flimmern. Die Achsen eU, eV, up und die Verschiebung off
+   * (u, v: Lage des Spielers im Rahmen der Sonne) rechnet Sky.placeShadow, wie für die Karte der Sonne: Sie liegen
+   * fest in der Welt und drehen sich nur alle FAR_DREH (sky.js) neu aus. Bis zur Testfahrt vom 16.12.2026 drehte sich
+   * die Karte Bild für Bild mit dem Kurs und rastete nur auf das Rücken mit s ein.
    */
-  place(camera, s, sunDir, eU, eV) {
+  place(camera, sunDir, eU, eV, up, off) {
     if (!this.on) return;
     camera.getWorldDirection(_dir);
     const len = Math.hypot(_dir.x, _dir.z);
     const fz = len > 1e-3 ? _dir.z / len : -1;
-    const halfZ = FAR.v / 2 / -eV.z;
+    const halfZ = FAR.v / 2 / Math.max(Math.abs(eV.z), 0.2);
     const x = camera.position.x * 0.5;
     const z = camera.position.z + fz * (halfZ - FAR.back);
+    // auf das Raster in der Welt einrasten (wie Sky.placeShadow), dann längs der Sonne auf den Boden
     const tu = FAR.u / this.size;
     const tv = FAR.v / this.size;
-    const u = Math.round((eU.x * x) / tu) * tu;
-    const sv = eV.z * s;
-    const v = Math.round((eV.x * x + eV.z * z - sv) / tv) * tv + sv;
-    const cx = u / eU.x;
-    const cz = (v - eV.x * cx) / eV.z;
+    const u = Math.round((eU.x * x + eU.z * z + off.u) / tu) * tu - off.u;
+    const v = Math.round((eV.x * x + eV.z * z + off.v) / tv) * tv - off.v;
+    const t = -(u * eU.y + v * eV.y) / sunDir.y;
+    const cx = u * eU.x + v * eV.x + t * sunDir.x;
+    const cz = u * eU.z + v * eV.z + t * sunDir.z;
     const cam = this.camera;
+    cam.up.copy(up);
     cam.position.set(cx, 0, cz).addScaledVector(sunDir, FAR.depth / 2);
     cam.updateMatrix(); // lookAt liest die Lage aus der Matrix
     cam.lookAt(cx, 0, cz);

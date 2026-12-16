@@ -1,0 +1,148 @@
+// Kein catch-Block im Spiel schluckt einen Fehler still (Code-Audit 8, Befund UT-7, 16.12.2026): node tools/fehlerkasten-test.mjs
+//
+// Anlass: safeScreen (src/main.js) fing jeden Fehler des Mittelbildschirms ab und zeigte die Werte des Titels (voller
+// Akku, 18:00, 17 °C) – ohne Zeile im Fehlerkasten (src/ui/errorbox.js, Audit 3, Befund 5) und ohne Meldung in der
+// Konsole. Der Spieler sah nur falsche Werte, und keine Testfahrt bemerkte den Fehler.
+// Die Klasse: ein catch-Block, der einen Fehler still verschluckt. Diese Prüfung liest jeden catch-Block in src/
+// (espree): Er meldet den Fehler (reportError, console.…), wirft ihn weiter (throw) – oder steht in STILL mit dem Grund,
+// warum Schweigen dort richtig ist. Fast immer ist es eine Schnittstelle des Browsers, die fehlen oder verweigern darf
+// (Speicher, Sprache, Vollbild, Rütteln …). Ein neuer stiller catch-Block fällt hier durch, bis jemand entscheidet:
+// melden oder mit Grund in STILL. (Versprechen mit .catch(…) prüft sie nicht: Im Spiel gehören alle zu Schnittstellen
+// des Browsers – play, suspend, resume, Vollbild, Rütteln –, und ein unbehandeltes meldet errorbox.js selbst.)
+import { readFileSync } from 'node:fs';
+import * as espree from 'espree';
+import { dateien } from './lib/quelltexte.mjs';
+
+let checks = 0;
+let fails = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    console.error('FEHLER: ' + msg);
+  }
+};
+
+/**
+ * Stille catch-Blöcke mit Grund: [Datei, Kennung, Grund]. Die Kennung ist ein Stück des try-Blocks (Leerraum zu einem
+ * Zeichen zusammengezogen) und trifft in ihrer Datei genau einen. Mit * markiert: Der try-Block umschließt auch Code des
+ * Spiels, dessen Fehler dort ebenso verschwänden – offen, siehe Bericht des Code-Audits 8 (fix-spiel-ui.md).
+ */
+const STILL = [
+  ['src/audio.js', 'this.wololoEl = this.makeClip()', 'Browser: ohne <audio> bleibt das Wololo stumm'],
+  ['src/audio.js', '{ el.currentTime = 0; }', 'Browser: Klang noch nicht geladen, er beginnt ohnehin vorn'],
+  ['src/input.js', 'vibrationActuator', 'Browser: Rütteln ist Beiwerk'],
+  ['src/main/aufwaermen.js', 'renderer.compile(cockpit.scene, camera)', 'Aufwärmen ist Beiwerk: Was hier nicht übersetzt, übersetzt das erste Bild, und ein Fehler dort geht an reportError (frame)'],
+  ['src/main/bild.js', 'canvas.toBlob(', 'Browser: kein Bild aus der Zeichenfläche, das Album zeichnet seine Karte'],
+  ['src/map/warp.js', "getContext('webgl2', opt)", '* Browser: ohne WebGL zeichnet die Karte ohne Warp (der try-Block umschließt auch new Warp)'],
+  ['src/radio.js', '{ el.currentTime = 0; }', 'Browser: Lied noch nicht geladen'],
+  ['src/radio.js', '{ this.el.currentTime = 0; }', 'Browser: Lied noch nicht geladen'],
+  ['src/save.js', 'localStorage.setItem(BROKEN_KEY, raw)', 'Speicher voll: Der kaputte Spielstand bleibt dann ungesichert wie früher'],
+  ['src/save.js', 'raw = localStorage.getItem(KEY);', 'Spielstand unlesbar: gesichert unter BROKEN_KEY, der Titel sagt es (saveRescued)'],
+  ['src/save.js', 'localStorage.getItem(PIC_KEY)', 'Speicher gesperrt: keine Bilder, das Album zeichnet seine Karten'],
+  ['src/save.js', 'return pics.has(n);', 'Speicher voll: Die ältesten Bilder weichen'],
+  ['src/save.js', 'else localStorage.removeItem(PIC_KEY)', 'Speicher gesperrt oder voll: Bilder bleiben, wie sie sind'],
+  ['src/save.js', 'localStorage.setItem(KEY, json)', 'Speicher voll: erst weichen Bilder (trimPictures), dann gibt storeSave false zurück'],
+  ['src/save.js', 'localStorage.removeItem(KEY); localStorage.removeItem(PIC_KEY);', 'Speicher gesperrt: nichts zu löschen'],
+  ['src/speech.js', 'window.speechSynthesis.cancel()', 'Browser: Sprachausgabe verweigert'],
+  ['src/speech.js', 'new SpeechSynthesisUtterance(item.text)', '* Browser: ohne Stimme weiter als Untertitel (der try-Block umschließt auch pickVoice, pitchFor, arm)'],
+  ['src/speech.js', 'window.speechSynthesis.pause()', 'Browser: Sprachausgabe verweigert'],
+  ['src/ui/drive-hint.js', 'localStorage.getItem(SEEN)', 'Speicher gesperrt (privates Fenster): einmal je Sitzung'],
+  ['src/ui/first-tips.js', 'return localStorage.getItem(KEY)', 'Speicher gesperrt: Tipps von vorn'],
+  ['src/ui/first-tips.js', 'localStorage.setItem(KEY, tips.stored)', 'Speicher gesperrt: Tipps nur für diese Sitzung'],
+  ['src/ui/fullscreen.js', 'requestFullscreen', 'Browser: Vollbild verweigert'],
+  ['src/ui/mapscreen.js', 'trip.reach().km', '* Karte: ist der Weg nicht zu rechnen, fehlt nur die Zeile 🛣️ (der try-Block umschließt die Wegberechnung des Spiels; ohne Straße steht dort „Kein Straßenweg“)'],
+  ['src/ui/touch.js', 'z.setPointerCapture(e.pointerId)', 'Browser: ältere ohne setPointerCapture'],
+  ['src/ui/touch.js', 'b.setPointerCapture(e.pointerId)', 'Browser: ältere ohne setPointerCapture'],
+];
+// (zwei Stellen in touch.js mit demselben try-Block: Die Kennung zählt dort zweimal)
+const ANZAHL = { 'src/ui/touch.js|b.setPointerCapture(e.pointerId)': 2 };
+
+function walk(n, f) {
+  if (!n || typeof n.type !== 'string') return;
+  f(n);
+  for (const k in n) {
+    const v = n[k];
+    if (Array.isArray(v)) v.forEach((c) => walk(c, f));
+    else if (v && typeof v.type === 'string') walk(v, f);
+  }
+}
+
+/** Meldet der catch-Block den Fehler (reportError, console.…) oder wirft er ihn weiter? */
+function meldet(handler) {
+  let ja = false;
+  walk(handler.body, (n) => {
+    if (n.type === 'ThrowStatement') ja = true;
+    if (n.type === 'CallExpression') {
+      const c = n.callee;
+      if (c.type === 'Identifier' && c.name === 'reportError') ja = true;
+      if (c.type === 'MemberExpression' && c.object.type === 'Identifier' && c.object.name === 'console') ja = true;
+    }
+  });
+  return ja;
+}
+
+/** Alle catch-Blöcke einer Quelle: [{ zeile, still, versuch (der try-Block, Leerraum zusammengezogen) }] */
+function catchBloecke(code) {
+  const ast = espree.parse(code, { ecmaVersion: 'latest', sourceType: 'module', loc: true, range: true });
+  const out = [];
+  walk(ast, (n) => {
+    if (n.type !== 'TryStatement' || !n.handler) return;
+    out.push({ zeile: n.handler.loc.start.line, still: !meldet(n.handler), versuch: code.slice(n.block.range[0], n.block.range[1]).replace(/\s+/g, ' ') });
+  });
+  return out;
+}
+
+/** Stille catch-Blöcke ohne Eintrag in STILL (und Einträge, die nicht genau so oft treffen wie erwartet). */
+function pruefeDateien(quellen) {
+  const fremd = [];
+  const treffer = new Map();
+  let alle = 0;
+  let stille = 0;
+  for (const [datei, code] of quellen) {
+    for (const b of catchBloecke(code)) {
+      alle++;
+      if (!b.still) continue;
+      stille++;
+      const passt = STILL.filter(([d, k]) => d === datei && b.versuch.includes(k));
+      if (passt.length !== 1) fremd.push(`${datei}:${b.zeile} ${passt.length ? `trifft ${passt.length} Einträge in STILL` : 'schluckt den Fehler still'}: try ${b.versuch.slice(0, 90)}…`);
+      for (const [d, k] of passt) treffer.set(d + '|' + k, (treffer.get(d + '|' + k) || 0) + 1);
+    }
+  }
+  return { fremd, treffer, alle, stille };
+}
+
+// ---------- 1. die Regel selbst ----------
+{
+  const b = (code) => catchBloecke(code)[0];
+  // der Fehler vom 16.12.2026: safeScreen vor der Korrektur
+  ok(b('try { st = game.running || game.over ? game.screenState() : idleScreen(); } catch (e) { st = idleScreen(); }').still, 'Regel: der stille Ersatz von safeScreen (Audit 8, UT-7) gilt als gemeldet');
+  ok(!b("try { x(); } catch (e) { reportError(e, 'Bildschirm'); y = 1; }").still, 'Regel: reportError gilt nicht als Meldung');
+  ok(!b("try { x(); } catch (e) { console.warn('kaputt', e); }").still, 'Regel: console.warn gilt nicht als Meldung');
+  ok(!b('try { x(); } catch (e) { if (e !== PAUSE) throw e; y = null; }').still, 'Regel: Weiterwerfen gilt nicht als Meldung');
+  ok(b('try { x(); } catch {}').still && b('try { x(); } catch (e) { /* egal */ }').still, 'Regel: ein leerer catch-Block gilt als gemeldet');
+  ok(!b("try { x(); } catch (e) { setTimeout(() => reportError(e, 'Später')); }").still, 'Regel: reportError in einem Rückruf gilt nicht als Meldung');
+  // ein neuer stiller Block in einer Datei mit Einträgen: fällt durch, auch neben bekannten
+  const neu = pruefeDateien([['src/radio.js', 'try { el.currentTime = 0; } catch {}\ntry { this.el.currentTime = 0; } catch {}\ntry { tune(); } catch {}']]);
+  ok(neu.fremd.length === 1 && /src\/radio\.js:3 schluckt/.test(neu.fremd[0]), `Regel: ein neuer stiller catch-Block neben bekannten fällt nicht auf (${neu.fremd.join(' | ')})`);
+  // die Kennung gilt nur in ihrer Datei
+  ok(pruefeDateien([['src/game/game.js', 'try { el.currentTime = 0; } catch {}']]).fremd.length === 1, 'Regel: eine Kennung aus STILL gilt auch in einer anderen Datei');
+}
+
+// ---------- 2. das Spiel ----------
+const quellen = dateien('src').map((f) => [f, readFileSync(new URL('../' + f, import.meta.url), 'utf8')]);
+const { fremd, treffer, alle, stille } = pruefeDateien(quellen);
+ok(quellen.length > 100 && alle >= 25, `nur ${quellen.length} Dateien mit ${alle} catch-Blöcken gelesen`);
+for (const f of fremd) ok(false, `${f} – melden (reportError, console.…), weiterwerfen oder mit Grund in STILL (tools/fehlerkasten-test.mjs)`);
+for (const [d, k, grund] of STILL) {
+  const n = treffer.get(d + '|' + k) || 0;
+  const soll = ANZAHL[d + '|' + k] || 1;
+  ok(n === soll, `STILL: „${k}“ in ${d} trifft ${n} stille catch-Blöcke statt ${soll} (${grund}) – veraltet oder zu ungenau`);
+}
+// der Befund selbst: safeScreen meldet den Fehler
+const main = quellen.find(([f]) => f === 'src/main.js')[1];
+const safe = catchBloecke(main).find((b) => b.versuch.includes('game.screenState()'));
+ok(safe && !safe.still, 'src/main.js safeScreen: Ein Fehler des Mittelbildschirms geht nicht an den Fehlerkasten (Audit 8, UT-7)');
+
+console.log(`fehlerkasten-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen; ${alle} catch-Blöcke in ${quellen.length} Dateien, ${stille} davon still)`);
+process.exit(fails ? 1 : 0);

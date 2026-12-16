@@ -59,7 +59,7 @@ import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach } from './map
 import { recordVisit } from './ui/mapscreen.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
-import { clamp, mulberry32 } from './util.js';
+import { clamp } from './util.js';
 import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
@@ -142,8 +142,16 @@ renderer.domElement.id = 'view';
 app.prepend(renderer.domElement);
 // Grafikkarte zurückgesetzt (Treiber, Energiesparen, zu viele Tabs): three.js wartet auf den neuen Kontext und lädt
 // danach alles von selbst wieder hoch. Bis dahin bleibt das Bild stehen – also hält das Spiel an, statt blind
-// weiterzufahren; weiter geht es wie nach jeder Pause.
-renderer.domElement.addEventListener('webglcontextlost', () => pause());
+// weiterzufahren; weiter geht es wie nach jeder Pause, aber erst mit dem neuen Kontext. (Audit 8, Befund UT-1,
+// 16.12.2026: pause() wirkt nur in der Fahrt – ging der Kontext in der Startszene verloren, übergab sie an den Spieler,
+// und der Wagen fuhr ohne Bild los; „Weiter“ gab die Fahrt auch frei, solange der Kontext fehlte. Jetzt merkt sich
+// ctxLost den Verlust: toDrive hält dann sofort an, resume wartet auf webglcontextrestored)
+let ctxLost = false;
+renderer.domElement.addEventListener('webglcontextlost', () => {
+  ctxLost = true;
+  pause();
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => (ctxLost = false));
 setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
 
 // --- Welt ----------------------------------------------------------------------
@@ -173,8 +181,9 @@ const xxl = new XxlWorld({ scene, road, scenery });
 albumBadges(save);
 const rain = new Rain(scene);
 const traffic = new Traffic(scene, rain);
-// Gegenverkehr auf Orts- und Landstraßen (eigener kleiner Vorrat und eigener Zufall, gesetzt wie der Verkehr: xxlStep)
-const gegen = new Gegenverkehr(scene, { rnd: mulberry32(1121) });
+// Gegenverkehr auf Orts- und Landstraßen (eigener kleiner Vorrat und eigener Zufall – der Bereich „gegenverkehr“, mit dem
+// Stream gesät –, gesetzt wie der Verkehr: xxlStep)
+const gegen = new Gegenverkehr(scene);
 const pickups = new Pickups(scene);
 const tesla = buildTesla();
 // Schaden außen: Dellen, Schrammen, Pflaster, Leuchten, Dampf (baut nur neu, wenn sich der Schaden ändert)
@@ -226,7 +235,7 @@ const curveSigns = new CurveSigns(scene, {
   // jede neue Bestellung kommt hinten an die Liste
   edge: () => (scenery.requests.length ? scenery.requests[scenery.requests.length - 1].id : ''),
 });
-const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0 };
+const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0 };
 const windshield = new Windshield();
 
 // Render-Ziele
@@ -698,6 +707,16 @@ function startRun() {
   audio.init();
   // „Neustart“ aus der Pause: Der laufende Stream wird abgerechnet wie beim Beenden (Einnahmen und Schäden zählen)
   if (streamOpen()) settleStream(save, { ...game.interim(), tab: TAB });
+  // … und endet er mitten in einer Folge BrunnenTV, bekommt das Album ihr Standbild jetzt, wie beim Beenden (tv.js
+  // tvTick): Noch steht der Wagen am Brunnen. (Audit 8, Befund UT-6, 16.12.2026: xxlStart räumte die Szene ohne
+  // Standbild ab – in den ersten 8,6 s einer Folge stand sie danach nur als gezeichnete Karte im Album)
+  if (tvRun.on && !tvRun.picDone) {
+    tvRun.picDone = true;
+    takeAlbumShot(tvRun);
+  }
+  // das Autoradio ist bei jeder Fahrt zuerst aus (radio.js; der Eigentümer, 27.11.2026: „Standardmäßig sollte das Radio
+  // aus sein“). (Audit 8, Befund UT-2, 16.12.2026: Es lief aus dem Titel oder dem Stream davor weiter)
+  radio.off();
   elsewhere = false;
   runSince = Date.now();
   save.streamNote = null;
@@ -729,6 +748,8 @@ function startRun() {
 }
 
 function resume() {
+  // (ohne Grafik-Kontext bleibt die Pause, bis er wieder da ist: ctxLost)
+  if (ctxLost) return;
   paused = false;
   menus.hide();
   speech.pause(false);
@@ -785,6 +806,8 @@ function toDrive() {
   if (!showDriveHint(ui, input.lastDevice, driveSettings(settings))) {
     ui.toast(matchMedia('(pointer: coarse)').matches ? 'Tipp: ◀ ▶ lenken · Strom und Bremse rechts · 🎥 Kamera' : 'Tipp: ← → lenken · ↑ Strom · ↓ Bremse · V Kamera', 'info');
   }
+  // ging der Grafik-Kontext in der Startszene verloren, fährt der Spieler nicht ohne Bild los (ctxLost)
+  if (ctxLost) pause();
 }
 
 // --- Kontext der ausgelagerten Teile (src/scenes/, src/main/) ------------------------------------------------------
@@ -871,7 +894,19 @@ hookStop();
 hookTv();
 
 // --- Fenstergröße & Auflösung -----------------------------------------------------
+// die Punktdichte, mit der die Schärfe (quality.pr) zuletzt bestimmt wurde
+let dprNow = window.devicePixelRatio || 1;
 function onResize() {
+  // die Punktdichte hat sich geändert (Browser-Zoom, Fenster auf einem anderen Bildschirm): Schärfe neu wie beim Laden
+  // der Seite, fest wie „Auto“ (applySettings). (Audit 8, Befund UT-4, 16.12.2026: Sie blieb auf dem Wert des Starts –
+  // von 1 auf 2 zeichnete „Hoch“ mit halber Auflösung, von 2 auf 1 mit 2,25-fachen Bildpunkten)
+  const dpr = window.devicePixelRatio || 1;
+  if (dpr !== dprNow) {
+    dprNow = dpr;
+    quality = qualityPreset();
+    auto.reset(quality.pr);
+    pixelRatio = quality.pr;
+  }
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   drawSize();
@@ -923,14 +958,19 @@ function pollMenuPad(active) {
   for (const pd of pads) {
     if (!pd) continue;
     const b = (i) => !!pd.buttons[i]?.pressed;
+    const ax = pd.axes[0] || 0;
     const ay = pd.axes[1] || 0;
-    const now = { up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, a: b(0), b: b(1), start: b(9) };
+    // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
+    const now = { up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, left: b(14) || ax < -0.6, right: b(15) || ax > 0.6, a: b(0), b: b(1), start: b(9) };
     const edge = (k) => now[k] && !menuPad.prev[k];
     let dir = 0;
     if (edge('up')) dir = -1;
     if (edge('down')) dir = 1;
-    if (active && (dir || edge('a') || edge('b') || edge('start'))) {
-      menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'));
+    let side = 0;
+    if (edge('left')) side = -1;
+    if (edge('right')) side = 1;
+    if (active && (dir || side || edge('a') || edge('b') || edge('start'))) {
+      menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'), side);
     }
     // der rechte Stick scrollt lange Karten (der Abspann dankt jedem mit Namen)
     const ry = pd.axes[3] || 0;
@@ -972,6 +1012,9 @@ function frame(now) {
 function step(dt, { render = true } = {}) {
   simT += dt;
   stateT += dt;
+  // (ein Wechsel der Punktdichte meldet nicht immer ein resize – Chromium mit emulierter Punktdichte etwa weder resize
+  // noch matchMedia: Jeder Schritt sieht nach, onResize stellt die Schärfe neu)
+  if ((window.devicePixelRatio || 1) !== dprNow) onResize();
   input.poll();
   pollMenuPad(menus.open);
   const p = game.player;
@@ -1150,9 +1193,13 @@ function step(dt, { render = true } = {}) {
         kappa: DEBUG && window.__MA && window.__MA.kappaProbe ? window.__MA.kappaProbe(p.s) : courseEnv.kappa,
         grade: DEBUG && window.__MA && window.__MA.gradeProbe ? window.__MA.gradeProbe(p.s) : courseEnv.grade,
       };
-      // der Autopilot hält das Tempolimit, der Spieler darf schneller (Player.lawful)
-      p.lawful = !!(DEBUG && window.__MA.xxl && window.__MA.xxl.auto);
-      if (p.lawful) xxlAuto(p, ctl);
+      // der Autopilot hält das Tempolimit, der Spieler darf schneller (Player.lawful). auto = 'lenken': Er lenkt nur, Strom
+      // und Bremse bleiben die der Eingabe, und der Wagen ist nicht brav (Code-Audit 8, Befund T3, 16.12.2026: so tritt
+      // der Fuß der Pedal-Probe wie der eines Menschen über die Eingabe aufs Pedal – vorher schrieb sie ihn erst kurz vor
+      // Player.update in ctl und übertünchte, was dazwischen an Pedal dazukam)
+      const pilot = DEBUG && window.__MA.xxl ? window.__MA.xxl.auto : false;
+      p.lawful = !!pilot && pilot !== 'lenken';
+      if (pilot) xxlAuto(p, ctl, p.lawful);
       game.update(dt, ctl, camera);
       if ((interimT -= dt) <= 0) storeInterim();
       waveAtWalkers(dt, p);
@@ -1280,8 +1327,11 @@ function step(dt, { render = true } = {}) {
       sky.turn(DEBUG && window.__MA && window.__MA.skyPsi != null ? window.__MA.skyPsi : st.psi);
       skyView.mapX = st.mapX;
       skyView.mapZ = st.mapZ;
-      // Höhe der Straße am Spieler: Daran rastet die Schattenkarte der Sonne auf die Welt ein (sky.js placeShadow)
+      // Höhe, Krümmung und Bezugslinie der Straße am Spieler: Daran rasten die Schattenkarten auf die Welt ein (sky.js
+      // placeShadow)
       skyView.y = st.y;
+      skyView.kappa = st.kappa;
+      skyView.xref = st.xref;
     }
     curveTable.commit(renderer);
     // Fangboden unter den Falten enger Kurven (xxl/fangboden.js): braucht die Tabelle dieses Bilds
@@ -1361,8 +1411,9 @@ function step(dt, { render = true } = {}) {
     if (fxState.trunk > 0) fxState.trunk = Math.max(0, fxState.trunk - dt);
   }
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
-  // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft; ohne Ton stumm)
-  radio.update(dt, { sound: settings.sound, duck: game.t < game.voiceUntil || !!game.tv, gain: settings.radioVolume * settings.volume });
+  // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
+  // ohne Ton stumm)
+  radio.update(dt, { sound: settings.sound, duck: game.radioDuck, gain: settings.radioVolume * settings.volume });
   audio.update(dt, {
     speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
@@ -1406,6 +1457,10 @@ function safeScreen() {
   try {
     st = game.running || game.over ? game.screenState() : idleScreen();
   } catch (e) {
+    // der Bildschirm zeigt dann die Werte des Titels – und der Fehlerkasten den Fehler (gleiche zählt er nur hoch).
+    // (Audit 8, Befund UT-7, 16.12.2026: Der Fehler ging still verloren; der Spieler sah nur falsche Werte, voller Akku,
+    // 18:00, 17 °C, und keine Testfahrt bemerkte ihn)
+    reportError(e, 'Bildschirm');
     st = idleScreen();
   }
   // (das Radio gehört zum Wagen, nicht zur Fahrt: oben in der Leiste, solange es an ist)

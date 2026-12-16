@@ -12,10 +12,12 @@
 //   Fahrt        „Losfahren“ geklickt, jede belegte Taste gedrückt, Pause mit Esc, dort jedes Menü, „Weiter“
 //   Abspann      „Stream beenden“ in der Pause, im Abspann jedes Menü, „Neu starten“, dann über die Pause zum Titel
 //   Handy        Querformat mit Touch: „Losfahren“ angetippt, jeder Touch-Knopf angetippt
+//   Zustände     kurze Schritte zu Befunden, die nur das gebaute Spiel zeigt (Code-Audit 8, siehe zustaende unten)
 //
 //   npm run klick        (braucht das gebaute Spiel: npm run build; Playwright mit Chromium)
 //   npm run klick -- --docs ../alt/docs   ein anderes gebautes Spiel
 //   KLICK_BILD=k.png     legt bei einem Fehler ein Bildschirmfoto ab
+//   KLICK_AB=zustand     nur die Zustände (zum Entwickeln und für den Stand vor einer Korrektur)
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -230,6 +232,184 @@ async function bisFahrt(was) {
   pruefe((await wo()).state === 'drive', `${was} (Zustand ${JSON.stringify(await wo())})`);
 }
 
+/**
+ * Zustände (Code-Audit 8, 16.12.2026): je Befund ein kurzer Schritt in einer frischen Seite. Jeder läuft, auch wenn ein
+ * früherer nicht hält; am Ende nennt die Probe jeden, der nicht hält.
+ *   UT-2  Das Autoradio ist bei jeder Fahrt zuerst aus: im Titel mit R eingeschaltet, nach „Losfahren“ wieder aus.
+ *   UT-6  Neustart aus der Pause in den ersten Sekunden einer Folge BrunnenTV: Das Album bekommt ihr Standbild.
+ *   UT-5  Das Gamepad wählt in den Einstellungen einen Regler (↓) und verstellt ihn (← → am Steuerkreuz und am Stick).
+ *   UT-4  Ändert sich die Punktdichte (Zoom, anderer Bildschirm), zeichnet das Spiel so scharf wie frisch geladen.
+ *   UT-1  Grafik-Kontext verloren in der Startszene: Die Fahrt beginnt angehalten, „Weiter“ wartet auf den Kontext.
+ *   UT-7  Wirft der Mittelbildschirm, steht der Fehler im Fehlerkasten (einmal, danach gezählt).
+ */
+async function zustaende() {
+  const offen = [];
+  const befund = (ok, was) => {
+    if (!ok) offen.push(was);
+  };
+  // ein Schritt ohne Bild (Gamepad, Kontextverlust: nur die Logik der Bilder)
+  const tick = (n = 1) => page.evaluate((n) => __MA.step(n / 30, 1 / 30, false), n);
+  schritt = 'Zustände: Laden';
+  await oeffne();
+
+  // UT-2: Radio im Titel an, nach „Losfahren“ aus
+  schritt = 'Zustände (UT-2): Taste R im Titel';
+  await taste('KeyR');
+  const titelRadio = await page.evaluate(() => document.querySelector('.notice')?.textContent || '');
+  pruefe(/📻/.test(titelRadio) && !/Radio aus/.test(titelRadio), `Taste R schaltet das Radio im Titel nicht ein („${titelRadio}“)`);
+  await klick('.screen-title [data-action="start"]', 'Zustände (UT-2): Losfahren');
+  await bisFahrt('Zustände: die Fahrt beginnt nicht');
+  await pause('Zustände (UT-2): Esc');
+  const fahrtRadio = await page.$eval('.screen-pause .radio-btn', (b) => b.textContent);
+  befund(fahrtRadio === '📻 Radio aus', `UT-2: Das Autoradio läuft nach „Losfahren“ weiter („${fahrtRadio}“, im Titel eingeschaltet)`);
+  await klick('.screen-pause [data-action="resume"]', 'Zustände (UT-2): Weiter');
+
+  // UT-6: eine Folge BrunnenTV in Hanau (wie tools/szenen-probe.mjs), in ihren ersten Sekunden Pause und Neustart
+  schritt = 'Zustände (UT-6): zur Folge in Hanau';
+  const zuHanau = await page.evaluate(() => {
+    __MA.game.endless = true;
+    __MA.game.player.maxHits = 1e6;
+    __MA.xxl.target('Hanau');
+    window.__KP_ZIEL = __MA.trip.target;
+    const r = __MA.xxl.warpTo('spot', 60, 40000);
+    __MA.xxl.auto = true;
+    return !!r;
+  });
+  pruefe(zuHanau, 'Der Brunnenplatz von Hanau liegt nicht auf dem Weg');
+  for (let i = 0; i < 90 && !(await page.evaluate(() => __MA.tv.on)); i++) {
+    await page.evaluate(() => {
+      // (das Spiel versteigert unterwegs selbst Ziele: zurück auf Hanau, solange es nicht erreicht ist)
+      __MA.xxl.auto = true;
+      const T = __MA.trip;
+      if (T.target >= 0 && T.target !== window.__KP_ZIEL && !T.visited.includes(window.__KP_ZIEL)) T.setTarget(window.__KP_ZIEL);
+      __MA.step(1);
+    });
+  }
+  const folge = await page.evaluate(() => ({ on: __MA.tv.on, n: __MA.tv.game?.n ?? null, shot: __MA.album.shot?.n ?? null }));
+  pruefe(folge.on && folge.n, 'In Hanau beginnt keine Folge BrunnenTV (90 s)');
+  await taste('Escape');
+  const inFolge = await page.evaluate(() => ({ menu: __MA.menus.current, t: __MA.tv.t, pic: __MA.tvLauf.picDone }));
+  pruefe(inFolge.menu === 'pause' && inFolge.t < 8 && !inFolge.pic, `Pause in den ersten Sekunden der Folge: ${JSON.stringify(inFolge)}`);
+  await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-6): Neustart in der Folge');
+  const nachNeustart = await page.evaluate(() => __MA.album.shot?.n ?? null);
+  befund(nachNeustart === folge.n, `UT-6: Neustart in Folge ${folge.n} (bei ${inFolge.t} s): Das Album bekommt kein Standbild (zuletzt Folge ${nachNeustart})`);
+  await bisFahrt('Zustände: Nach dem Neustart in der Folge beginnt keine Fahrt');
+
+  // UT-5: Gamepad in den Einstellungen der Pause
+  schritt = 'Zustände (UT-5): Gamepad';
+  await page.evaluate(() => {
+    window.__KP_PAD = { id: 'Klick-Probe', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [window.__KP_PAD] });
+  });
+  // drücken und loslassen: Knopf i, oder der linke Stick (Achse 0) bis x
+  const pad = async (i, x = 0) => {
+    await page.evaluate(([i, x]) => (i >= 0 ? (window.__KP_PAD.buttons[i].pressed = true) : (window.__KP_PAD.axes[0] = x)), [i, x]);
+    await tick();
+    await page.evaluate(() => {
+      for (const b of window.__KP_PAD.buttons) b.pressed = false;
+      window.__KP_PAD.axes[0] = 0;
+    });
+    await tick();
+  };
+  await pause('Zustände (UT-5): Esc');
+  await klick('.screen-pause [data-action="settings"]', 'Zustände (UT-5): Einstellungen');
+  const regler = () => page.evaluate(() => {
+    const e = document.activeElement;
+    return e && e.type === 'range' ? { v: parseFloat(e.value), step: parseFloat(e.step), max: parseFloat(e.max), set: JSON.stringify(__MA.save.settings) } : null;
+  });
+  for (let i = 0; i < 60 && !(await regler()); i++) await pad(13);
+  const r0 = await regler();
+  befund(!!r0, 'UT-5: Mit dem Gamepad (↓) ist in den Einstellungen kein Regler zu wählen');
+  if (r0) {
+    const d = r0.v < r0.max ? 1 : -1;
+    const hin = d > 0 ? 15 : 14;
+    const her = d > 0 ? 14 : 15;
+    const nah = (a, b) => Math.abs(a - b) < 1e-6;
+    await pad(hin);
+    const r1 = await regler();
+    await pad(her);
+    const r2 = await regler();
+    await pad(-1, 0.9 * d);
+    const r3 = await regler();
+    await pad(-1, -0.9 * d);
+    const r4 = await regler();
+    const werte = [r0, r1, r2, r3, r4].map((r) => r && r.v).join(' → ');
+    befund(r1 && nah(r1.v, r0.v + d * r0.step) && r1.set !== r0.set && r2 && nah(r2.v, r0.v) && r2.set === r0.set, `UT-5: Steuerkreuz ← → verstellt den Regler nicht (oder nicht die Einstellung): ${werte}`);
+    befund(r3 && nah(r3.v, r0.v + d * r0.step) && r4 && nah(r4.v, r0.v), `UT-5: Der linke Stick verstellt den Regler nicht: ${werte}`);
+  }
+  await page.evaluate(() => __MA.menus.back());
+  await ruhe();
+  await klick('.screen-pause [data-action="resume"]', 'Zustände (UT-5): Weiter');
+  await page.evaluate(() => Reflect.deleteProperty(navigator, 'getGamepads'));
+
+  // UT-4: Punktdichte 1 → 2 → 1 (wie Strg + oder das Fenster auf einem anderen Bildschirm)
+  schritt = 'Zustände (UT-4): Punktdichte';
+  const scharf = () => page.evaluate(() => ({ dpr: devicePixelRatio, pr: __MA.renderer.getPixelRatio(), w: __MA.renderer.domElement.width }));
+  const cdp = await page.context().newCDPSession(page);
+  const vp = page.viewportSize();
+  const d1 = await scharf();
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 2 * d1.dpr, mobile: false });
+  await ruhe();
+  await fahre(1);
+  const d2 = await scharf();
+  await cdp.send('Emulation.clearDeviceMetricsOverride');
+  await ruhe();
+  await fahre(1);
+  const d3 = await scharf();
+  befund(d2.dpr === 2 * d1.dpr && d2.pr > d1.pr && d2.w === Math.round(vp.width * d2.pr) && d3.pr === d1.pr, `UT-4: Die Schärfe folgt der Punktdichte nicht: ${[d1, d2, d3].map((d) => `Punktdichte ${d.dpr} → Schärfe ${d.pr}`).join(', ')}`);
+
+  // UT-1: Neustart, in der Startszene geht der Grafik-Kontext verloren
+  schritt = 'Zustände (UT-1): Kontextverlust in der Startszene';
+  await pause('Zustände (UT-1): Esc');
+  await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-1): Neustart');
+  pruefe((await wo()).state === 'charge', `Nach dem Neustart keine Startszene (${JSON.stringify(await wo())})`);
+  await page.evaluate(() => {
+    window.__KP_GL = __MA.renderer.getContext().getExtension('WEBGL_lose_context');
+    window.__KP_GL.loseContext();
+  });
+  await ruhe();
+  await page.evaluate(() => __MA.skipIntro());
+  for (let i = 0; i < 60 && (await wo()).state !== 'drive'; i++) await tick(6);
+  const verloren = await wo();
+  befund(verloren.state === 'drive' && verloren.menu === 'pause', `UT-1: Ohne Grafik-Kontext beginnt die Fahrt nach der Startszene ohne Pause (${JSON.stringify(verloren)})`);
+  if (verloren.menu === 'pause') {
+    await klick('.screen-pause [data-action="resume"]', 'Zustände (UT-1): Weiter ohne Kontext');
+    befund((await wo()).menu === 'pause', 'UT-1: „Weiter“ gibt die Fahrt frei, solange der Grafik-Kontext fehlt');
+  }
+  await page.evaluate(() => window.__KP_GL.restoreContext());
+  await ruhe(500);
+  await fahre(1);
+  if ((await wo()).menu === 'pause') await klick('.screen-pause [data-action="resume"]', 'Zustände (UT-1): Weiter mit Kontext');
+  befund((await wo()).menu === null, `UT-1: Mit dem neuen Kontext geht es nicht weiter (${JSON.stringify(await wo())})`);
+  await fahre(6);
+
+  // UT-7: Der Mittelbildschirm wirft (zuletzt: Der Fehlerkasten bleibt danach stehen)
+  schritt = 'Zustände (UT-7): Mittelbildschirm wirft';
+  const vorher = fehler.length;
+  await page.evaluate(() => {
+    __MA.game.screenState = () => {
+      throw new Error('Klick-Probe: Mittelbildschirm wirft');
+    };
+  });
+  await fahre(6);
+  await page.evaluate(() => Reflect.deleteProperty(__MA.game, 'screenState'));
+  const kasten = await page.evaluate(() => [...document.querySelectorAll('.errbox-row')].map((r) => r.textContent).join(' | '));
+  // (der gewollte Fehler ist keiner der Seite: Er steht genau einmal in der Konsole, danach zählt der Kasten)
+  const gewollt = fehler.splice(vorher).filter((f) => {
+    if (/Klick-Probe: Mittelbildschirm wirft/.test(f)) return true;
+    fehler.push(f);
+    return false;
+  });
+  befund(/Bildschirm: Klick-Probe: Mittelbildschirm wirft ×\d+/.test(kasten) && gewollt.length === 1, `UT-7: Ein Fehler des Mittelbildschirms steht nicht im Fehlerkasten (Kasten „${kasten}“, ${gewollt.length}× in der Konsole)`);
+  await fahre(6);
+
+  schritt = 'Zustände';
+  for (const o of offen) console.error(`  ✗ ${o}`);
+  pruefe(!offen.length, `${offen.length} von 6 Zuständen halten nicht (oben)`);
+}
+// (KLICK_AB=zustand: nur die Zustände, dann ist die Probe fertig)
+const NUR_ZUSTAENDE = new Error('nur die Zustände');
+
 try {
   let t0 = Date.now();
   const zeit = (was) => {
@@ -237,10 +417,18 @@ try {
     t0 = Date.now();
   };
 
+  // nur zum Entwickeln der Probe: 'fahrt' überspringt Titel und Geld, 'zustand' prüft nur die Zustände
+  const ab = process.env.KLICK_AB || '';
+  if (ab === 'zustand') {
+    // (die Zustände laden ihre Seite selbst)
+    await zustaende();
+    zeit('Zustände (Audit 8)');
+    throw NUR_ZUSTAENDE;
+  }
+
   // ---------- Titel ----------
   schritt = 'Laden';
   await oeffne();
-  const ab = process.env.KLICK_AB || ''; // nur zum Entwickeln der Probe: 'fahrt' überspringt Titel und Geld
   if (!ab) await durchsuche();
   if (!ab) for (const m of ['shop', 'karte', 'album', 'controls', 'settings', 'about']) pruefe(menues.has(m), `Untermenü ${m} aus dem Titel nicht erreicht`);
   zeit('Titel: jedes Menü und Untermenü, Karte angetippt');
@@ -417,13 +605,21 @@ try {
   await klick('.screen-pause [data-action="resume"]', 'Handy hochkant: Weiter');
   zeit('Handy hochkant: ⏸ gehalten, Pause und Weiter');
 
+  // ---------- Zustände (Audit 8) ----------
+  await zustaende();
+  zeit('Zustände (Audit 8): Radio, Standbild, Gamepad-Regler, Punktdichte, Kontextverlust, Fehlerkasten');
+
   if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
   pruefe(!fehler.length, `${fehler.length} Fehler der Seite`);
   console.log(`\nKlick-Probe grün: ${klicks} Klicks, Tipps und Tasten in ${menues.size} Menüs, ${gedrueckt.size} verschiedene Knöpfe`);
 } catch (e) {
-  console.error(`✗ ${schritt}: ${e.message.split('\n')[0]}`);
-  if (process.env.KLICK_BILD && page) await page.screenshot({ path: process.env.KLICK_BILD }).catch(() => {});
-  process.exitCode = 1;
+  if (e === NUR_ZUSTAENDE) {
+    if (!fehler.length) console.log('\nKlick-Probe (nur die Zustände) grün');
+  } else {
+    console.error(`✗ ${schritt}: ${e.message.split('\n')[0]}`);
+    if (process.env.KLICK_BILD && page) await page.screenshot({ path: process.env.KLICK_BILD }).catch(() => {});
+    process.exitCode = 1;
+  }
 } finally {
   if (fehler.length) {
     console.error(`Fehler in der Seite (${fehler.length}):\n  ${[...new Set(fehler)].slice(0, 20).join('\n  ')}`);

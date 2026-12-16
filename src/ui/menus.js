@@ -325,14 +325,30 @@ export class Menus {
     }
   }
 
-  /** Gamepad-Navigation (vom Hauptprogramm aufgerufen). */
-  pad(dir, confirm, cancel) {
+  /**
+   * Gamepad-Navigation (vom Hauptprogramm aufgerufen): dir wählt wie ↑ ↓ den Knopf oder Regler davor oder danach, side
+   * (-1, 1) verstellt einen gewählten Regler um einen Schritt wie ← → (mit dem Ereignis input, wie die Tastatur).
+   * (Audit 8, Befund UT-5, 16.12.2026: Die Regler – Lautstärken, Lenkempfindlichkeit – ließen sich mit dem Gamepad
+   * weder wählen noch verstellen)
+   */
+  pad(dir, confirm, cancel, side = 0) {
     if (!this.current) return;
     const s = this.screens[this.current];
-    const btns = [...s.querySelectorAll('.btn:not([disabled])')];
+    const btns = [...s.querySelectorAll('.btn:not([disabled]), input[type=range]')];
     const idx = btns.indexOf(document.activeElement);
     if (dir) btns[(idx + dir + btns.length) % btns.length]?.focus();
-    if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : btns[0])?.click();
+    const r = document.activeElement;
+    if (side && r && r.type === 'range' && btns.includes(r)) {
+      const was = r.value;
+      if (side > 0) r.stepUp();
+      else r.stepDown();
+      if (r.value !== was) {
+        r.dispatchEvent(new Event('input', { bubbles: true }));
+        r.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    // (ohne Wahl der erste Knopf, nie ein Regler)
+    if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn:not([disabled])'))?.click();
     if (cancel) {
       if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();

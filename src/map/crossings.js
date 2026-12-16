@@ -357,7 +357,10 @@ export function sectionWater(sec) {
     const e = deEdge(sec.de);
     const w = edgeWater(e.i);
     mapLen = w.len;
-    raw = sec.de & 1 ? w.list.map((q) => ({ ...q, a: w.len - q.a, sin: -q.sin })).reverse() : w.list;
+    // (Gegenrichtung: nur die Lage dreht sich um. sin bleibt: Mit der Fahrtrichtung tauschen auch rechts und links, ein
+    // Fluss „/“ sieht von beiden Seiten gleich aus – Audit 8, Befund K1, 16.12.2026: das Vorzeichen war hier umgedreht,
+    // jede Brücke auf einer Kante in Richtung b→a stand verkehrt herum schräg zum Fluss der Karte)
+    raw = sec.de & 1 ? w.list.map((q) => ({ ...q, a: w.len - q.a })).reverse() : w.list;
     win = BRIDGE.win[sec.kind];
     ref = 'K' + e.i;
   } else if (sec.kind === 'zub') {

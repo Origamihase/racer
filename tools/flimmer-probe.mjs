@@ -35,7 +35,7 @@ const TEMPO = 3; // m/s
 const GRENZE = Number(process.env.FLIMMER_GRENZE || 0.0005); // Anteil flimmernder Bildpunkte je Tripel, im Mittel
 // die Stellen: die Rundfahrt der Welt-Probe (tools/lib/rundfahrt.mjs) über die ersten drei Ziele, je Art ein, zwei Halte
 const ZIELE_HIER = ZIELE.slice(0, 3);
-const QUOTE_HIER = { stadt: 1, platz: 1, land: 2, ab: 1, ausfahrt: 1, ramp: 1, bruecke: 1 };
+const QUOTE_HIER = { stadt: 1, platz: 1, land: 2, ab: 1, ausfahrt: 1, ramp: 1, 'bruecke-ab': 1 };
 const MUSS_HIER = { stadt: 1, platz: 1, land: 1, ab: 1 };
 
 let fails = 0;

@@ -1,6 +1,7 @@
 // Orbit-Kamera der Drohne (Abspann): bleibt über der eigenen Fahrbahn – vor Lärmschutzwand, Schildern,
 // Schilderbrücken- und Brückenpfeilern und der Mittelleitplanke (auf der Gegenfahrbahn kommen die
-// Autos zu schnell). Fahrzeuge, die ihr in den nächsten Sekunden die Sicht auf den Tesla nähmen oder unter ihr
+// Autos zu schnell); abseits der Autobahn über dem Asphalt des Abschnitts, im Ort zwischen den Bordsteinen, und nie über
+// einer Brunneninsel (die Grenzen je Bild: bounds, aus main/kameras.js orbitBounds). Fahrzeuge, die ihr in den nächsten Sekunden die Sicht auf den Tesla nähmen oder unter ihr
 // durchführen (Lkw, Wohnmobil, Transporter, aber auch Autos), umfährt sie: Sie schwenkt rechtzeitig dorthin, wo der
 // Blick frei bleibt – hinter oder vor das Auto oder auf die andere Seite – und wartet dort, bis sie vorbei sind.
 // Über Fahrzeuge steigt sie nur noch zur Not, statt durch sie hindurchzufliegen.
@@ -22,6 +23,10 @@ export const ORBIT = {
   // so hoch steigt sie, um über Autos zwischen ihr und dem Tesla hinwegzuschauen; Drehrate und Steig-/Sinkrate
   // der Kamera selbst höchstens (rad/s, m/s): der Blick dreht sich nie schneller als etwa 40°/s
   yLow: 3.9, wMax: 0.68, vyMax: 2.2,
+  // abseits der Autobahn (Code-Audit 8, Befund CM-3): so weit bleibt sie innerhalb der Asphaltränder bzw. Bordsteine
+  // (edge) und von einer Brunneninsel (island); eine Seite mit weniger Platz als tight · r ist eng, auch wenn sie die
+  // weitere ist (Rampe, Gasse) – dort schwingt sie nur hinter und vor dem Wagen
+  edge: 0.3, island: 0.5, tight: 0.5,
 };
 
 /**
@@ -30,28 +35,44 @@ export const ORBIT = {
  *   target(p, dt, time, fresh)  Zielpunkt relativ zum Wagen p (game.player); time läuft für das sanfte Auf und Ab,
  *                  fresh = true wählt den Startwinkel neu
  *   lift(pos, p)   Notbremse nach dem Glätten: hebt pos über ein Fahrzeug, in dem sie sonst stünde
+ *   lim            Grenzen quer zur Fahrbahn im letzten target: xMin, xMax und holes, Kreise { x, z, r } (z relativ zum
+ *                  Wagen wie pos.z), über die sie nicht darf. bounds(p, lim) setzt sie je Bild (Abschnitt unter dem
+ *                  Wagen, main/kameras.js orbitBounds); ohne bounds gelten die der Autobahn, ORBIT.xMin … xMax.
  */
-export function createOrbitCam(traffic) {
+export function createOrbitCam(traffic, bounds = null) {
   const orbitPos = new THREE.Vector3();
+  // (Code-Audit 8, Befund CM-3, 16.12.2026: fest die der Autobahn, kreiste sie im Ort über Parkstreifen und Gehweg,
+  // unter Markisen und Marktständen, und an der Brunneninsel durch den Brunnen)
+  const lim = { xMin: ORBIT.xMin, xMax: ORBIT.xMax, holes: [] };
   // Ist auf einer Seite des Autos zu wenig Platz für den vollen Bogen (rechte Spur, Standstreifen, an der
   // Mittelleitplanke), kehrt die Kamera hinter bzw. vor dem Auto um und schwingt auf der freien Seite hin und
   // her, statt sich dicht neben das Auto zu quetschen (dort wäre es plötzlich anderthalbmal so groß und hochkant
-  // angeschnitten). Wechselt das Auto mitten im Bogen auf eine enge Spur, verlässt sie die enge Seite zügig auf dem
+  // angeschnitten); ist auch die freie Seite dafür zu schmal (ORBIT.tight: Rampe, Gasse), schwingt sie nur hinter und
+  // vor ihm, und an einer Brunneninsel kehrt sie vor der Insel um. Wechselt das Auto mitten im Bogen auf eine enge Spur, verlässt sie die enge Seite zügig auf dem
   // kürzesten Weg. Sie springt dabei nie quer durchs Bild und dreht den Blick nie schneller als etwa 40°/s.
   const ORBIT_SPEED = 0.16; // rad/s
   // a: Winkel um das Auto (0 = dahinter, π/2 = rechts), w: Drehrate, esc: Ziel beim Ausweichen
   const orbit = { a: 0.9, dir: 1, w: 0, esc: null, plan: 0, phi: 0, dist: ORBIT.r };
   function orbitRoom(p, side) {
-    return side > 0 ? ORBIT.xMax - p.x : p.x - ORBIT.xMin;
+    return side > 0 ? lim.xMax - p.x : p.x - lim.xMin;
   }
   function orbitBlocked(p, side, r = ORBIT.r) {
     const room = orbitRoom(p, side);
-    return room < r * 0.75 && orbitRoom(p, -side) > room;
+    return room < r * 0.75 && (orbitRoom(p, -side) > room || room < r * ORBIT.tight);
   }
-  /** Darf die Kamera bei Winkel a stehen? Auf einer engen Seite nur so weit, wie dort Platz ist (schräg hinter/vor dem Auto). */
+  /**
+   * Darf die Kamera bei Winkel a stehen? Auf einer engen Seite nur so weit, wie dort Platz ist (schräg hinter/vor dem
+   * Auto), und nie über einer Brunneninsel.
+   */
   function orbitAllowed(p, a, r) {
     const side = Math.sin(a) >= 0 ? 1 : -1;
-    return !orbitBlocked(p, side, r) || Math.abs(Math.sin(a)) * r <= orbitRoom(p, side) - 0.3;
+    if (orbitBlocked(p, side, r) && Math.abs(Math.sin(a)) * r > orbitRoom(p, side) - 0.3) return false;
+    if (lim.holes.length) {
+      const x = clamp(p.x + Math.sin(a) * r, lim.xMin, lim.xMax);
+      const z = Math.cos(a) * r;
+      for (const h of lim.holes) if (Math.hypot(x - h.x, z - h.z) < h.r) return false;
+    }
+    return true;
   }
 
   // Prüfpunkte am Tesla (relativ zur Wagenmitte): sieht die Kamera sie, sieht sie den Wagen
@@ -101,7 +122,7 @@ export function createOrbitCam(traffic) {
    * etwas steigt (bis ORBIT.yLow); Späteres zählt etwas weniger.
    */
   function orbitSight(p, a, y, r, tau0 = 0, tau1 = ORBIT.see) {
-    const cx = clamp(p.x + Math.sin(a) * r, ORBIT.xMin, ORBIT.xMax) - p.x;
+    const cx = clamp(p.x + Math.sin(a) * r, lim.xMin, lim.xMax) - p.x;
     const cz = Math.cos(a) * r;
     // nur Fahrzeuge zwischen Kamera und Tesla (seitlich) oder bei der Kamera zählen
     const sx0 = Math.min(cx, -1) - 1.5;
@@ -237,6 +258,12 @@ export function createOrbitCam(traffic) {
     orbit.dir = side * (Math.cos(best) >= 0 ? 1 : -1);
   }
   function orbitTarget(p, dt, time, fresh) {
+    if (bounds) {
+      bounds(p, lim);
+      // (der Wagen selbst steht immer darin: placeDrone rückt die Kamera auf ihrer Blicklinie zu ihm hin ein)
+      lim.xMin = Math.min(lim.xMin, p.x);
+      lim.xMax = Math.max(lim.xMax, p.x);
+    }
     const r = ORBIT.r;
     const y0 = 2.4 + Math.sin(time * 0.3) * 0.6;
     if (fresh) orbitStart(p, y0, r);
@@ -283,8 +310,8 @@ export function createOrbitCam(traffic) {
     // relativ zur Fahrbahn, nicht zur Fahrzeuglängsachse: beim Spurwechsel dreht sich der Wagen, nicht das ganze Bild
     const t = orbitPos.set(p.x + Math.sin(a) * r, y0, Math.cos(a) * r);
     // seitlich begrenzt (falls das Auto mitten im Bogen die Spur wechselt): dort wird der Bogen flacher und etwas höher
-    const over = Math.max(t.x - ORBIT.xMax, ORBIT.xMin - t.x, 0);
-    t.x = clamp(t.x, ORBIT.xMin, ORBIT.xMax);
+    const over = Math.max(t.x - lim.xMax, lim.xMin - t.x, 0);
+    t.x = clamp(t.x, lim.xMin, lim.xMax);
     t.y += over * 0.3;
     const base = t.y;
     for (const c of traffic.cars) {
@@ -328,5 +355,5 @@ export function createOrbitCam(traffic) {
     }
   }
 
-  return { state: orbit, target: orbitTarget, lift: liftOverVehicles };
+  return { state: orbit, target: orbitTarget, lift: liftOverVehicles, lim };
 }

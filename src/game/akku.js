@@ -75,6 +75,12 @@ export class Akku {
     this.hintT = 0;
     // der Park, den OMI zuletzt als zu weit gestrichen hat (journeyBattery); nach dem Laden wieder keiner
     this.dropped = -1;
+    // wann OMI den geplanten Park wieder auf „zu weit“ prüft (Spielzeit) und welchen Plan sie behalten hat
+    // (journeyBattery). (Audit 8, Befund S1, 16.12.2026: Beide überlebten Game.start; die Spielzeit beginnt aber in
+    // jedem Stream bei 0, und im nächsten Stream derselben Seite war die Prüfung so lange gesperrt, wie der vorige
+    // gedauert hatte – der Wagen fuhr auf dem Umweg zu einem nicht mehr erreichbaren Park leer)
+    this.recheck = 0;
+    this.keep = null;
   }
 
   /**

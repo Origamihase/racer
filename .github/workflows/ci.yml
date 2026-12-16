@@ -7,14 +7,19 @@
 # - als eigener Job daneben: das gebaute Spiel startet in Chromium und fährt (`npm run smoke`), danach prüft die
 #   Fangboden-Probe (`npm run fangboden`) die Fangböden unter den engen Kurven im Browser, und die Welt-Probe meldet
 #   ohne Grenze, was das Cockpit-Bild mit Facecam und Seitenfenster kostet (`npm run welt -- --facecam`),
-# - eine Dauerfahrt von 8 Spielminuten mit Autopilot, die Hälfte im Regen (`npm run dauerfahrt`, eigener Job),
+# - eine Dauerfahrt von 8 Spielminuten mit Autopilot, die Hälfte im Regen (`npm run dauerfahrt`, eigener Job), danach
+#   im selben Job die Pedal-Probe (`npm run pedal`): Strom und Bremse kommen nur vom Spieler,
 # - und als dritter Job: die Welt-Probe (`npm run welt`) fährt die feste Rundfahrt über alle Straßenarten, Brücken und
 #   Orte und prüft das Bild der Welt; in Pull Requests fährt daneben der Stand von main dieselbe Runde, und der
 #   Bilderbogen nennt jeden Halt, der anders aussieht (Zusammenfassung des Laufs, Streifen im Artefakt „bilderbogen“).
 # - und die Klick-Probe (`npm run klick`, eigener Job) bedient das Spiel wie ein Mensch: jeder Knopf, jedes Menü, die Karte.
+# - die Szenen-Probe (`npm run szenen`, eigener Job) zeigt BrunnenTV, jede Brunnenart in jedem Zustand, Ladestopp,
+#   Kaugummiautomat und Winter im Bild, danach im selben Job die Flimmer-Probe (`npm run flimmer`) in Schritttempo.
 # - die Safari-Probe (`npm run safari`, eigener Job, kein Pflicht-Check) lädt das Spiel in WebKit, am Rechner und als
 #   iPhone, und bedient es dort (bis 08.12.2026 lief jede Prüfung nur in Chromium).
-# Nur wenn alle außer der Safari-Probe auf main grün sind, geht genau dieses gebaute docs/ live (Job Pages).
+# Nur wenn auf main alle Jobs außer der Safari-Probe grün sind – Build und Prüfstände, Browser-Probe, Dauerfahrt (mit der
+# Pedal-Probe), Klick-Probe, Welt-Probe und Szenen-Probe (mit der Flimmer-Probe) –, geht genau dieses gebaute docs/ live
+# (Job Pages, `needs`).
 # Dafür muss unter Settings → Pages → Build and deployment die Source auf „GitHub Actions“ stehen.
 name: CI
 
@@ -159,8 +164,10 @@ jobs:
       - name: Dauerfahrt (8 Spielminuten, Hälfte im Regen)
         run: npm run dauerfahrt
 
+      # (auch nach einer roten Dauerfahrt, aber nicht nach einem Abbruch: always() liefe nach einem neuen Push auf den Pull
+      # Request oder über die Zeitgrenze des Jobs hinaus weiter, und der nächste Lauf wartete; Code-Audit 8, Befund T2)
       - name: Pedal-Probe (das Spiel bremst nie und gibt nie Strom für den Spieler)
-        if: always()
+        if: ${{ !cancelled() }}
         timeout-minutes: 20
         run: npm run pedal
 
@@ -192,8 +199,10 @@ jobs:
       - name: Szenen, Brunnenzustände und Winter
         run: npm run szenen -- --bilder szenen-probe
 
+      # (auch nach roten Szenen, nicht nach einem Abbruch, wie die Pedal-Probe; lokal rund 2, in der CI rund 6 Minuten)
       - name: Flimmern in Schritttempo
-        if: always()
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
         run: npm run flimmer -- --bilder szenen-probe/flimmern
 
       - name: Bilder der Szenen
@@ -322,7 +331,7 @@ jobs:
           fi
 
       - name: Bilderbogen (was sieht anders aus als auf main)
-        if: always() && github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: |
           if [ -d bilder/main ] && [ -d bilder/neu ]; then
             node tools/bilderbogen.mjs bilder/main bilder/neu bilder/bogen --bericht bilderbogen.md

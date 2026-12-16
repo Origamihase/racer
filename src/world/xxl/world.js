@@ -63,7 +63,7 @@ export class XxlWorld {
     this.scene = scene;
     this.road = road;
     this.scenery = scenery;
-    scenery.keepOut = (x, s) => this.sceneryKeepOut(x, s);
+    scenery.keepOut = (x, s, fahrbahn) => this.sceneryKeepOut(x, s, fahrbahn);
     scenery.wet = (x, s) => (this.viewBridges.length > 0 && inWater(this.viewBridges, x, s, 3)) || (this.viewBands.length > 0 && inBand(this.viewBands, x, s, 2));
     scenery.noCross = (s0, s1) => this.sceneryNoCross(s0, s1);
     scenery.coverKind = (s, side) => this.sceneryCover(s, side);
@@ -630,10 +630,18 @@ export class XxlWorld {
   }
 
   // --- Gebiete der Autobahn-Szenerie ---------------------------------------------------------------------------
-  /** true, wo die Szenerie der gezeichneten Autobahn nichts hinstellen darf (Rahmenkoordinaten der Autobahn). */
-  sceneryKeepOut(x, s) {
+  /**
+   * true, wo die Szenerie der gezeichneten Autobahn nichts hinstellen darf (Rahmenkoordinaten der Autobahn). fahrbahn:
+   * für ein Stück auf ihrer Fahrbahn (Baken und Markierung einer Baustelle) – es braucht nur die Fahrbahn selbst.
+   */
+  sceneryKeepOut(x, s, fahrbahn = false) {
     const v = this.view;
     if (!v || s > v.s1 - 2 || s < v.s0 + 2) return true;
+    // Die Fahrbahn läuft über die Brücken und unter den Brücken der Anschlussstellen hindurch, wie Road sie baut
+    // (bridges.js); Wasser, Aue, Anlagen und Keile liegen daneben. (Audit 8, Befund TW2, 16.12.2026: Baken und Markierung
+    // einer Baustelle galten über der Aue einer Brücke und unter einer Querstraße als „im Wasser“ oder „auf der Anlage“
+    // und fehlten dort – je Stück 100 m Gasse ohne Baken und gelbe Linien.)
+    if (fahrbahn) return false;
     // Wasser und Ufer an den Brücken
     if (this.viewBridges.length && inWater(this.viewBridges, x, s, 12)) return true;
     if (this.viewBands.length && inBand(this.viewBands, x, s, 6)) return true;

@@ -200,7 +200,7 @@ try {
           sky.root.position.set(c.position.x, 0, c.position.z);
           sky.dome.position.y = c.position.y;
           sky.placeShadow(c, M.game.player.s);
-          sky.far.place(c, M.game.player.s, sky.sunDir, sky.eU, sky.eV);
+          sky.far.place(c, sky.sunDir, sky.farU, sky.farV, sky.farUp, sky.farOff);
           const r = M.renderer;
           const cc = new M.THREE.Color();
           r.getClearColor(cc);

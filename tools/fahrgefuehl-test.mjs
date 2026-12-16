@@ -309,5 +309,58 @@ const ctl = (o = {}) => ({ steer: 0, steerKey: 0, steerLog: [], analog: 0, throt
   ok(Math.abs(b.kmh - v2) < 1, `wieder Strom: Tempomat hält ${f1(v2)} km/h (${f1(b.kmh)})`);
 }
 
+// --- Gastipp mit Tempomat (Testfahrt 16.12.2026: „ein kurzer Tipp auf das Gas, der Wagen sofort auf 50 km/h
+// beschleunigt“; Besitzer danach: „Erst ab 30 km/h“). Mit Tempomat an trug dessen Beschleunigung den Wagen nach dem
+// Loslassen weiter: ein Tipp von 0,3 s aus dem Stand endete bei 30 statt 6 km/h, bei 90 km/h ging es bis 98 km/h. Jetzt
+// wird der Wagen nach dem Loslassen nie schneller, und unter 30 km/h hält der Tempomat nichts (wie beim echten Model 3)
+{
+  const tipp = (secs, cruise, v0 = 0) => {
+    const p = car({}, { cruise });
+    p.speed = v0 * KMH;
+    for (let i = 0; i < Math.round(secs * 60); i++) p.update(1 / 60, ctl({ throttle: 1, gasKey: true }), {});
+    const los = p.kmh;
+    let max = los;
+    for (let i = 0; i < 4 * 60; i++) {
+      p.update(1 / 60, ctl(), {});
+      max = Math.max(max, p.kmh);
+    }
+    return { los, max, end: p.kmh, set: p.cruiseSet };
+  };
+  const zeilen = [];
+  for (const secs of [0.15, 0.3, 0.5, 1]) {
+    const a = tipp(secs, false);
+    const b = tipp(secs, true);
+    zeilen.push(`${f2(secs)} s: ${f1(b.los)} → höchstens ${f1(b.max)} km/h`);
+    ok(Math.abs(a.los - b.los) < 0.01, `Gastipp ${f2(secs)} s: mit Tempomat losgelassen bei ${f1(b.los)}, ohne bei ${f1(a.los)} km/h`);
+    ok(b.max <= b.los + 0.3, `Gastipp ${f2(secs)} s mit Tempomat: losgelassen bei ${f1(b.los)} km/h, danach bis ${f1(b.max)} km/h`);
+    ok(b.set === null && b.end < b.los - 0.5, `Gastipp ${f2(secs)} s: unter 30 km/h hält der Tempomat nicht (gesetzt ${b.set}, nach 4 s ${f1(b.end)} km/h)`);
+  }
+  console.log(`  Gastipp aus dem Stand mit Tempomat: ${zeilen.join(' · ')}`);
+  // ab 30 km/h hält er, was der Spieler erreicht hat, ohne darüber hinaus zu tragen
+  for (const ziel of [35, 90, 160]) {
+    const p = car({}, { cruise: true });
+    p.speed = (ziel - 10) * KMH;
+    let t = 0;
+    while (p.kmh < ziel && t < 20) {
+      p.update(1 / 60, ctl({ throttle: 1, gasKey: true }), {});
+      t += 1 / 60;
+    }
+    const los = p.kmh;
+    let max = los;
+    for (let i = 0; i < 5 * 60; i++) {
+      p.update(1 / 60, ctl(), {});
+      max = Math.max(max, p.kmh);
+    }
+    ok(p.cruiseSet !== null && max <= los + 0.3 && Math.abs(p.kmh - los) < 0.5, `Tempomat bei ${ziel} km/h: losgelassen bei ${f1(los)}, danach bis ${f1(max)}, nach 5 s ${f1(p.kmh)} km/h`);
+  }
+  // unter 30 km/h, auch nach längerem Strom: Der Wagen rollt aus, und das Schild „Tempomat“ bleibt weg
+  const c = car({}, { cruise: true });
+  c.speed = 10 * KMH;
+  while (c.kmh < 25) c.update(1 / 60, ctl({ throttle: 1 }), {});
+  const v25 = c.kmh;
+  for (let i = 0; i < 3 * 60; i++) c.update(1 / 60, ctl(), {});
+  ok(c.cruiseSet === null && c.kmh < v25 - 1, `Tempomat bei 25 km/h: hält nicht (gesetzt ${c.cruiseSet}), rollt aus (${f1(v25)} → ${f1(c.kmh)} km/h)`);
+}
+
 console.log(`${checks - fails} von ${checks} Prüfungen bestanden.`);
 if (fails) process.exit(1);
