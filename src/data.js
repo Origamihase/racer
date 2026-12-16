@@ -902,7 +902,7 @@ export const CHAT = {
     '5 Cent, wenn du im nächsten Ladepark einmal ums Auto tanzt 🔌',
     '5 Cent, wenn du eine Zahl ganz ohne Drei in den Chat schreibst 🤓',
     '5 Cent, wenn du den nächsten Rahmen selbst bastelst ✂️',
-    '5 Cent, wenn du die Warnweste über die Kappe ziehst 🦺',
+    '5 Cent, wenn du dir eine Warnweste über die Kappe ziehst 🦺',
     '5 Cent, wenn du dem Satelliten da oben zuwinkst 🛰️',
     '5 Cent, wenn du die Sitzheizung auf Pizza-Stufe stellst 🍕',
     '5 Cent, wenn du dem Akku gut zuredest, damit er durchhält 🔋',
@@ -1455,7 +1455,7 @@ export const DURCHSAGEN_REGEN = [
   { voice: 'kassandra', text: 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.' },
   { voice: 'kassandra', text: 'Treffen sich zwei Scheibenwischer. Fragt der eine: Wischwasser? Der andere: Was ist das?' },
   // (Testfahrt 25.11.2026: noch zwei fürs Wetter; game/durchsagen.js nimmt die Regenliste mit dem Stichwort regen)
-  { voice: 'kassandra', text: 'Der Wetterbericht: Es regnet. Hoffentlich hält die Satellitenschüssel dicht.' },
+  { voice: 'kassandra', text: 'Der Wetterbericht: Es regnet. Hoffentlich hält die Satellitenschüssel dicht.', when: 'starlink' },
   { voice: 'weronika', text: 'Mini Adam, bei diesem Regen ist jeder Brunnen ein schöner Brunnen.' },
 ];
 
