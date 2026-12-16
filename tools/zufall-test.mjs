@@ -209,6 +209,63 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   console.log(`Gegenverkehr: zwei Streams mit demselben Keim, je ${g1.n} Entgegenkommende (im ersten Stream ${g1.gebaut} Wagen gebaut, im zweiten ${g2.gebaut})`);
 }
 
+// --- der Keim je Stream (Code-Audit 9, Befund WT8, 16.12.2026) -------------------------------------------------
+// Game.start sät jeden eigenen Zufall aus dem Keim des Streams, im Spiel aus der Uhr seines Beginns (stammSeed setzen
+// nur Prüfstände): die Bereiche (zufallKeim), den Chat, die Saaten von Gags, Memes, Stammgästen, Wetten, Lava,
+// Kaugummi, Baustelle und Mustern und den Zustand der Brunnen. Zwei Streams mit verschiedener Uhr würfeln in jedem
+// davon anders, zwei mit derselben gleich. Bis dahin gab jeder Prüfstand dieselbe feste Uhr mit (tools/lib/pruefuhr.mjs),
+// und ob Game.start den Keim aus dem Stream nahm oder eine Konstante, sah keiner – alle Streams hätten denselben
+// Verkehr, Gegenverkehr, dieselben Farben und Kennzeichen gehabt (die Art von Audit 8, Befund W3, nur breiter).
+{
+  const { Game } = await import('../src/game/game.js');
+  const { Trip } = await import('../src/game/trip.js');
+  const { Arrival } = await import('../src/world/xxl/plan.js');
+  const { PRUEF_ZEIT } = await import('./lib/pruefuhr.mjs');
+  const NONE = [];
+  const noop = () => {};
+  const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
+  const SAATEN = ['gags', 'memes', 'stamm', 'wetten', 'lava', 'kaugummi', 'bau', 'muster'];
+  const stream = (t) => {
+    const merk = Math.random;
+    Math.random = mulberry32(5);
+    try {
+      const h = {};
+      let ids = 0;
+      const g = new Game({
+        uhr: () => t,
+        traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
+        scenery: loose({ reset: () => (ids = 0), request: () => ++ids, landmarkSpot: (x) => x, placed: () => null }),
+        road: loose(), sky: loose(), rain: loose(), windshield: loose({ firmware: 0, manual: () => 'wipe' }),
+        cockpit: loose({ nomi: loose() }), audio: loose(), speech: loose({ say: () => 2.5, busy: false, queue: NONE, current: null }),
+        ui: loose(), fx: loose(), pickups: loose({ update: () => NONE }),
+        world: { trip: () => h.trip, stopping: () => false, release: noop, square: () => null, town: () => null, setZustand: (z) => (h.zustand = z) },
+      });
+      h.trip = new Trip({ rng: Math.random });
+      h.arrival = new Arrival();
+      g.start({ upgrades: {}, best: {}, stats: {}, album: { n: 0, list: [] } });
+      const drei = (f) => [0, 1, 2].map(() => f().toFixed(9)).join(',');
+      const out = {};
+      for (const b of ['verkehr', 'gegenverkehr', 'fahrzeugbau', 'optik']) out[b] = drei(() => zufall(b).random());
+      out.chat = drei(g.chatRnd);
+      for (const k of SAATEN) out[k] = drei(g[k].rnd);
+      out.brunnen = String(h.zustand && h.zustand.salt);
+      return out;
+    } finally {
+      Math.random = merk;
+    }
+  };
+  const a = stream(PRUEF_ZEIT);
+  const b = stream(PRUEF_ZEIT);
+  const c = stream(PRUEF_ZEIT + 24 * 3600e3 + 1234);
+  const teile = Object.keys(a);
+  ok(teile.length === 14 && teile.every((k) => a[k] && !/NaN|undefined/.test(a[k])), `Keim je Stream: nicht alles gelesen ${JSON.stringify(a)}`);
+  const gleich = teile.filter((k) => a[k] !== b[k]);
+  ok(!gleich.length, `Keim je Stream: dieselbe Uhr, anderer Zufall in ${gleich.join(', ')}`);
+  const fest = teile.filter((k) => a[k] === c[k]);
+  ok(!fest.length, `Keim je Stream: ein Tag später gestartet, dieselbe Folge in ${fest.join(', ')} – sät Game.start sie nicht aus dem Stream?`);
+  console.log(`Keim je Stream: ${teile.length} Folgen (${teile.join(', ')}), mit derselben Uhr gleich, einen Tag später alle anders`);
+}
+
 // --- Bild und Klang ---------------------------------------------------------------------------------------------
 const ohne = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 for (const f of ['src/fx/rain.js', 'src/audio.js', 'src/cockpit/cockpit.js', 'src/ui/ui.js', 'src/cockpit/nomi.js', 'src/world/traffic.js']) {
