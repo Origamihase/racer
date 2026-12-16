@@ -9,6 +9,7 @@
 // der Stream genauso wie ohne Wetten.
 import { WETTEN_LINES, viewerNameAt, fillTemplate } from '../data.js';
 import { mulberry32, fmtEuro } from '../util.js';
+import { folge } from '../zufall.js';
 import { scratchMarks } from './parts/ziel.js';
 
 /**
@@ -96,7 +97,7 @@ export class Wetten {
 
   /** Neuer Stream: keine Wette, das erste Angebot nach WETTE.first Sekunden. */
   reset(seed) {
-    this.rnd = mulberry32(seed >>> 0);
+    this.rnd = folge(seed >>> 0);
     this.offer = null; // { kind, name, text, stake, until, note }
     this.bet = null; // die laufende Wette
     this.n = Math.floor(this.rnd() * 1000);

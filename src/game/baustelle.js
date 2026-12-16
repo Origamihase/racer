@@ -7,7 +7,7 @@
 import { BAUSTELLE_LINES } from '../data.js';
 import { tempoArt, tempoZahl } from '../world/tempo-land.js';
 import { BAU_LEN, bauGasse, bauShift, gelbPhase, bauStilName, bauGeraet, bauSchildArt } from '../world/baustelle-plan.js';
-import { mulberry32 } from '../util.js';
+import { folge } from '../zufall.js';
 
 /**
  * every: so viele Meter liegen zwischen zwei Baustellen (die erste nach first), ahead: so weit vor dem Wagen beginnt
@@ -58,7 +58,7 @@ export class Baustelle {
    * kommt, ändert nichts an dem, was der Zufall sonst bringt.
    */
   reset(seed) {
-    this.rnd = mulberry32(seed >>> 0);
+    this.rnd = folge(seed >>> 0);
     this.zone = null; // { s0, touches, t0, entered, done, work }
     this.next = BAUSTELLE.first[0] + this.rnd() * (BAUSTELLE.first[1] - BAUSTELLE.first[0]);
     this.stats = { built: 0, clean: 0, touched: 0 };

@@ -249,21 +249,48 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
       out.chat = drei(g.chatRnd);
       for (const k of SAATEN) out[k] = drei(g[k].rnd);
       out.brunnen = String(h.zustand && h.zustand.salt);
-      return out;
+      // jeder Teil des Spiels mit eigener Folge (rnd), auch einer, der in SAATEN fehlt: sein nächster Wurf
+      const teil = {};
+      for (const [k, v] of Object.entries(g)) {
+        if (!v || typeof v !== 'object' || typeof v.rnd !== 'function') continue;
+        const x = v.rnd();
+        if (typeof x === 'number') teil[k] = x.toFixed(9);
+      }
+      return { out, teil };
     } finally {
       Math.random = merk;
     }
   };
-  const a = stream(PRUEF_ZEIT);
-  const b = stream(PRUEF_ZEIT);
-  const c = stream(PRUEF_ZEIT + 24 * 3600e3 + 1234);
+  const A = stream(PRUEF_ZEIT);
+  const b = stream(PRUEF_ZEIT).out;
+  const C = stream(PRUEF_ZEIT + 24 * 3600e3 + 1234);
+  const [a, c] = [A.out, C.out];
   const teile = Object.keys(a);
+  // ein Teil, dessen Folge mit der Uhr wechselt, sät aus dem Keim des Streams: Er gehört in SAATEN (Wirtschaft und
+  // Sprachdurchsagen säen aus Math.random, das verschiebt die Rüttel-Probe ohnehin)
+  const neu = Object.keys(A.teil).filter((k) => A.teil[k] !== C.teil[k] && !SAATEN.includes(k));
+  ok(!neu.length, `Keim je Stream: ${neu.join(', ')} ${neu.length === 1 ? 'würfelt' : 'würfeln'} aus dem Keim des Streams, ${neu.length === 1 ? 'fehlt' : 'fehlen'} aber in SAATEN (hier und in der Rüttel-Probe ungeprüft)`);
+  // Rüttel-Probe (Code-Audit 9, Befund WT9): Mit globalThis.__RUETTEL (tools/lib/ruettel.mjs) wirft jede dieser Folgen
+  // vorher Würfe weg (zufall.js folge) – keine darf gleich bleiben, sonst prüft die Probe sie nachts nicht
+  // (zwei Würfe mehr als sonst: Läuft dieser Prüfstand selbst in der Rüttel-Probe, steht dort schon ihr K)
+  const vor = globalThis.__RUETTEL;
+  globalThis.__RUETTEL = (vor | 0) + 2;
+  let r;
+  try {
+    r = stream(PRUEF_ZEIT).out;
+  } finally {
+    if (vor === undefined) delete globalThis.__RUETTEL;
+    else globalThis.__RUETTEL = vor;
+  }
+  const still = teile.filter((k) => k !== 'brunnen' && r[k] === a[k]);
+  ok(!still.length, `Rüttel-Probe: ${still.join(', ')} ${still.length === 1 ? 'bleibt' : 'bleiben'} gleich, wenn die Probe den Zufall verschiebt (src/zufall.js folge)`);
+  ok(JSON.stringify(stream(PRUEF_ZEIT).out) === JSON.stringify(a), 'Rüttel-Probe: Ohne die zwei Würfe mehr würfelt der Stream danach nicht wieder wie vorher');
   ok(teile.length === 14 && teile.every((k) => a[k] && !/NaN|undefined/.test(a[k])), `Keim je Stream: nicht alles gelesen ${JSON.stringify(a)}`);
   const gleich = teile.filter((k) => a[k] !== b[k]);
   ok(!gleich.length, `Keim je Stream: dieselbe Uhr, anderer Zufall in ${gleich.join(', ')}`);
   const fest = teile.filter((k) => a[k] === c[k]);
   ok(!fest.length, `Keim je Stream: ein Tag später gestartet, dieselbe Folge in ${fest.join(', ')} – sät Game.start sie nicht aus dem Stream?`);
-  console.log(`Keim je Stream: ${teile.length} Folgen (${teile.join(', ')}), mit derselben Uhr gleich, einen Tag später alle anders`);
+  console.log(`Keim je Stream: ${teile.length} Folgen (${teile.join(', ')}), mit derselben Uhr gleich, einen Tag später alle anders; die Rüttel-Probe verschiebt alle außer dem Keim der Brunnen`);
 }
 
 // --- Bild und Klang ---------------------------------------------------------------------------------------------

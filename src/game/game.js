@@ -7,8 +7,8 @@ import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES,
 } from '../data.js';
-import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock, mulberry32 } from '../util.js';
-import { zufallKeim } from '../zufall.js';
+import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
+import { zufallKeim, folge } from '../zufall.js';
 import { Player } from './player.js';
 import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
@@ -271,7 +271,7 @@ export class Game {
     this.chatSeen = [];
     // Welche Zeile der Chat aus einem Vorrat nimmt, würfelt sein eigener Zufall: So verschiebt eine neue Zeile in
     // data-chat.js nicht alles, was danach im Stream geschieht (Prüfstände; Michaels Wunsch nach 5000 Zeilen, 08.12.)
-    this.chatRnd = mulberry32(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
+    this.chatRnd = folge(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
     this.ortReset();
     this.waves.reset();
     this.waveChatN = 0;

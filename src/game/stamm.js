@@ -10,6 +10,7 @@
 // sonst genauso wie ohne sie. Die Namen sind frei erfunden.
 import { STAMM, STAMM_LINES, fillTemplate } from '../data.js';
 import { mulberry32 } from '../util.js';
+import { folge } from '../zufall.js';
 
 /**
  * So viele schauen je Stream vorbei (come), wann sie grüßen (Sekunden nach dem Start: first, dann je gap), wie oft eine
@@ -46,7 +47,7 @@ export class Stammgaeste {
   /** Neuer Stream: wer heute vorbeischaut (die Treuesten eher), und wann sie grüßen. */
   reset(seed) {
     const g = this.g;
-    this.rnd = mulberry32(seed >>> 0);
+    this.rnd = folge(seed >>> 0);
     const save = g.save;
     save.stamm = cleanStamm(save.stamm);
     const pool = STAMM.map((s) => ({ s, w: 1 + Math.min(6, (save.stamm[s.name]?.n || 0) / 3) }));
