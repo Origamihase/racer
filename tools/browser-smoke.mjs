@@ -1,7 +1,8 @@
 // Browser-Probe: lädt das gebaute Spiel (docs/index.html, so wie GitHub Pages es ausliefert) in einem echten Chromium
 // und fährt es kurz an. Fällt durch, wenn die Seite einen Fehler wirft oder etwas davon nicht klappt:
 //   Titelbild erscheint – Fahrt startet – die Spielschleife fährt den Wagen in Echtzeit vorwärts –
-//   der Zwischenstand landet im Spielstand – Pause und Weiter – das Bild ist nicht leer –
+//   der Zwischenstand landet im Spielstand – Pause und Weiter – das Bild ist nicht leer – im Linksverkehr sitzen die
+//   Kameras der Welt gespiegelt im Wagen, und der Wasserfilm liegt auf der Scheibe des Cockpits –
 //   ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht es weiter – neu geladen mitten im Stream,
 //   ist er gebucht – zwei Tabs buchen keinen Stream doppelt.
 //
@@ -108,6 +109,73 @@ try {
   pruefe(farben > 20, `Bild wirkt leer (${farben} Farbtöne)`);
   console.log(`✓ Bild hat ${farben} Farbtöne`);
   if (process.env.SMOKE_BILD) await page.screenshot({ path: process.env.SMOKE_BILD });
+
+  // Linksverkehr (Audit 9, Befunde RD2 und RD5, 16.12.2026): Gespiegelt wird nur, was die Szene der Welt zeichnet
+  // (world/spiegel.js). Jede Kamera, die sie vom Wagen aus zeichnet (Hauptbild, Rückspiegel, Seitenfenster der Facecam),
+  // sitzt und schaut deshalb im Linksverkehr spiegelbildlich zu ihrer Lage im Rechtsverkehr; und was zum Cockpit gehört,
+  // nimmt dessen Kamera: Die Achsen der Wischer liegen im Wasserfilm (uGlass) dort, wo das Cockpit sie zeichnet. Vorher
+  // filmte das Seitenfenster im Linksverkehr die Gegenfahrbahn, und der Film lag ein Drittel der Bildbreite zu weit links.
+  // (__MA.spiegel = true zeichnet auf der deutschen Autobahn wie im Linksverkehr.)
+  schritt = 'Linksverkehr';
+  const lv = await page.evaluate(() => {
+    const T = __MA.THREE;
+    const ws = __MA.windshield;
+    const root = __MA.cockpit.root;
+    const r = __MA.renderer;
+    const render = r.render;
+    const imWagen = new T.Matrix4();
+    let lagen = null;
+    r.render = function (szene, kamera) {
+      if (lagen && szene === __MA.scene && kamera.isPerspectiveCamera) {
+        kamera.updateMatrixWorld();
+        root.updateWorldMatrix(true, false);
+        imWagen.copy(root.matrixWorld).invert().multiply(kamera.matrixWorld);
+        lagen.set(kamera, { p: new T.Vector3().setFromMatrixPosition(imWagen), d: new T.Vector3(0, 0, -1).transformDirection(imWagen) });
+      }
+      return render.apply(this, arguments);
+    };
+    const name = (k) => (k === __MA.camera ? 'Hauptbild' : k === __MA.sideCam ? 'Seitenfenster der Facecam' : k.userData.rowLod === 'spiegel' ? `Rückspiegel (Kamera ${k.id})` : `Kamera ${k.id}`);
+    const je = [];
+    try {
+      for (const an of [false, true]) {
+        __MA.spiegel = an;
+        __MA.step(1 / 30);
+        lagen = new Map();
+        __MA.redraw(true);
+        const kameras = lagen;
+        lagen = null;
+        const inv = ws.glassMatrix.clone().invert();
+        root.updateWorldMatrix(true, false);
+        const film = ws.kin.map((k) => {
+          const f = new T.Vector3(k.px, k.pu, 1).applyMatrix3(inv);
+          const c = new T.Vector3(k.px, k.pu, 0).applyMatrix4(ws.glassBasis).applyMatrix4(root.matrixWorld).project(__MA.cockpitCam);
+          return Math.hypot(f.x / f.z - (c.x + 1) / 2, f.y / f.z - (c.y + 1) / 2);
+        });
+        je.push({ kameras, film });
+      }
+    } finally {
+      r.render = render;
+      __MA.spiegel = undefined;
+      __MA.step(1 / 30);
+    }
+    const [rechts, links] = je;
+    const aus = [];
+    const r3 = (v) => JSON.stringify(v.toArray().map((x) => +x.toFixed(3)));
+    for (const [k, a] of rechts.kameras) {
+      const b = links.kameras.get(k);
+      if (!b) aus.push(`${name(k)} zeichnet nur im Rechtsverkehr`);
+      else if (Math.max(Math.abs(a.p.x + b.p.x), Math.abs(a.p.y - b.p.y), Math.abs(a.p.z - b.p.z)) > 0.05 || Math.max(Math.abs(a.d.x + b.d.x), Math.abs(a.d.y - b.d.y), Math.abs(a.d.z - b.d.z)) > 0.1) {
+        aus.push(`${name(k)} im Wagen: rechts ${r3(a.p)} → ${r3(a.d)}, links ${r3(b.p)} → ${r3(b.d)} (nicht gespiegelt)`);
+      }
+    }
+    for (const k of links.kameras.keys()) if (!rechts.kameras.has(k)) aus.push(`${name(k)} zeichnet nur im Linksverkehr`);
+    if (Math.max(...rechts.film, ...links.film) > 0.005) aus.push(`Wasserfilm: Achsen der Wischer ${rechts.film.map((x) => x.toFixed(3)).join('/')} (rechts) und ${links.film.map((x) => x.toFixed(3)).join('/')} (links) Bildbreiten neben dem Cockpit`);
+    return { aus, kameras: [...rechts.kameras.keys()].map(name), seite: rechts.kameras.has(__MA.sideCam), zurueck: __MA.tesla.root.scale.x === 1 };
+  });
+  pruefe(!lv.aus.length, lv.aus.join(' · '));
+  pruefe(lv.zurueck, 'nach dem Schritt bleibt die Welt gespiegelt');
+  console.log(`✓ Linksverkehr: ${lv.kameras.join(', ')} gespiegelt im Wagen, Wasserfilm auf der Scheibe des Cockpits`);
+  if (!lv.seite) console.log('– Seitenfenster der Facecam aus (Qualität), dort nicht geprüft');
 
   schritt = 'Pause und Weiter';
   await page.evaluate(() => __MA.pause());

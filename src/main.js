@@ -504,8 +504,10 @@ function setSpiegel(on) {
 function spiegelTick() {
   const tr = xxl.trip;
   if (!tr || !tr.section) return;
-  // Prüfstand: __MA.spiegel = false zeigt auch im Linksverkehr die Welt der Simulation (ungespiegelt)
-  const on = secLinks(tr.section) && !(DEBUG && window.__MA && window.__MA.spiegel === false);
+  // Prüfstand: __MA.spiegel = false zeigt auch im Linksverkehr die Welt der Simulation (ungespiegelt), true zeichnet
+  // überall wie im Linksverkehr (tools/browser-smoke.mjs: Nebenkameras und Scheibe ohne Fahrt nach Großbritannien)
+  const zwang = DEBUG && window.__MA ? window.__MA.spiegel : undefined;
+  const on = typeof zwang === 'boolean' ? zwang : secLinks(tr.section);
   if (on !== SPIEGEL.on) setSpiegel(on);
   spiegelFade = 0;
   const L = tr.cur.sections;
@@ -1397,7 +1399,8 @@ function step(dt, { render = true, t } = {}) {
     tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
     sky.cloudShade = showcase ? 0 : 1;
     tesla.setGroundShade(w);
-    windshield.update(dt, { speed: p.speed, camera, carMatrix });
+    // (die Kamera des Cockpits: der Film liegt auf dessen Scheibe, auch im Linksverkehr – Audit 9, Befund RD5; main/bild.js)
+    windshield.update(dt, { speed: p.speed, camera: cockpitCam, carMatrix });
     // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): der Mittelbildschirm zeichnet dafür weiter, und jedes
     // neue Bild landet dort (onDraw) – im Cockpit, in Szenen und außerhalb der Fahrt ist das Kärtchen aus
     const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun.on && !tvRun.on && !kgRun.on;

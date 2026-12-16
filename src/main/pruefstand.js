@@ -37,6 +37,8 @@ export function installPruefstand() {
     regenDecel,
     // für Prüfstände: Szene, three.js und die Weltmaterial-Fabrik (siehe curve.js)
     scene, THREE, W, sky, road,
+    // die Kameras des Cockpits und des Seitenfensters der Facecam (tools/browser-smoke.mjs, Schritt Linksverkehr)
+    cockpitCam: m.cockpitCam, sideCam: m.sideCam,
     // der eine Stadtbaukasten des Spiels (die XXL-Welt baut ihre Orte daraus), auch für Prüfstände
     get city() {
       return cityKit();

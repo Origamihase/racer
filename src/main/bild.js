@@ -211,6 +211,18 @@ export function renderFrame(cockpitOn) {
   // Simulation rechts (gespiegelte Lage im Wagen) und die des Cockpits schaut gespiegelt (Drehung im Wagen)
   const mirrored = cockpitOn && SPIEGEL.on;
   if (mirrored) spiegelKopf(camera);
+  const cockpitCam = m.cockpitCam;
+  if (cockpitOn) {
+    // schon vor dem Weltbild: Der Wasserfilm der Frontscheibe gehört zum Cockpit und wird im Kompositionsdurchgang
+    // (renderWorld) mit dieser Kamera auf das Bild gelegt (fx/windshield.js project, main.js windshield.update).
+    // (Audit 9, Befund RD5, 16.12.2026: Er nahm die Kamera der Welt, die im Linksverkehr dabei auf dem gespiegelten
+    // Sitz sitzt – Film und Wischspuren lagen ein Drittel der Bildbreite zu weit links.)
+    cockpitCam.position.copy(mirrored ? kopf.pos : camera.position);
+    cockpitCam.quaternion.copy(mirrored ? kopf.qc : camera.quaternion);
+    cockpitCam.fov = camera.fov;
+    cockpitCam.aspect = camera.aspect;
+    cockpitCam.updateProjectionMatrix();
+  }
   renderWorld(camera, { cockpitOn, drops: cockpitOn });
   if (mirrored) {
     camera.position.copy(kopf.pos);
@@ -218,12 +230,6 @@ export function renderFrame(cockpitOn) {
     camera.updateMatrixWorld();
   }
   if (cockpitOn) {
-    const cockpitCam = m.cockpitCam;
-    cockpitCam.position.copy(camera.position);
-    cockpitCam.quaternion.copy(mirrored ? kopf.qc : camera.quaternion);
-    cockpitCam.fov = camera.fov;
-    cockpitCam.aspect = camera.aspect;
-    cockpitCam.updateProjectionMatrix();
     // Die rote REC-Lampe der Stream-Kamera blinkte sonst als verwischter roter Fleck durch den halbdurchsichtigen Chat
     const led = cockpit.recLed;
     const r = m.ui.chatRect;
@@ -257,8 +263,13 @@ export function renderFrame(cockpitOn) {
 /** Seitenfenster der Facecam: die Welt links neben dem Wagen, vom Kopf des Fahrers aus (ohne den eigenen Wagen). */
 function renderSide() {
   const { renderer, sideCam } = m;
-  sideCam.position.copy(localToWorld(tmpV2.set(EYE.x, EYE.y, EYE.z)));
-  sideCam.lookAt(localToWorld(tmpV2.set(EYE.x - 30, EYE.y - 1.6, EYE.z)));
+  // Linksverkehr: Die Welt wird gespiegelt gezeichnet (world/spiegel.js), der Fahrersitz liegt dann in der Simulation
+  // rechts, und links im Bild ist rechts in der Simulation – wie beim Hauptbild (spiegelKopf) sitzt die Kamera dort.
+  // (Audit 9, Befund RD2, 16.12.2026: Sie saß links und schaute nach links, das gespiegelte Bild zeigte Fahrspuren und
+  // Gegenfahrbahn statt Seitenstreifen, und die Landschaft lief rückwärts durchs Fenster.)
+  const sx = SPIEGEL.on ? -1 : 1;
+  sideCam.position.copy(localToWorld(tmpV2.set(sx * EYE.x, EYE.y, EYE.z)));
+  sideCam.lookAt(localToWorld(tmpV2.set(sx * (EYE.x - 30), EYE.y - 1.6, EYE.z)));
   m.tesla.root.visible = false;
   // die Innenraumleuchte bleibt in der Szene (gleiche Zahl Lichter, models/tesla.js), leuchtet hier aber nicht
   const licht = m.tesla.cabinLight.intensity;
