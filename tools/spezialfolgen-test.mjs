@@ -13,6 +13,7 @@ import { mulberry32 } from '../src/util.js';
 import {
   SPEZIALE, SPRACHEN, FANCLUB, WASSERSPIEL, FLUSS, STICKSTOFF, VALLETTA, OMI_MAX, besonderesFor, spracheFor, flussAm, mitArtikel, fuelleSpezial, isJubilaeum, cleanFanclub, beitreten, flagge,
 } from '../src/game/spezialfolgen.js';
+import { SpezialPart } from '../src/game/parts/spezial.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { storeSave, loadSave } from '../src/save.js';
 
@@ -132,6 +133,23 @@ ok(flagge('US') === '🇺🇸' && flagge('') === '', 'Flagge');
   ok(beitreten(fc, ['A'], 8).length === 0 && fc.m === 2 && fc.seit === 7, 'doppelter Beitritt');
   ok(cleanFanclub({ m: -3, seit: 4, namen: [1, 'x'] }).m === 0, 'kaputter Fanclub');
   ok(cleanFanclub({ m: 5, seit: 4, namen: ['x', 7] }).namen.length === 1, 'Namen aufgeräumt');
+}
+
+// --- Der Chor nach dem Ruf: Jedes gemerkte Mitglied ruft gleich oft mit --------------------------------------------
+// (Audit 9, Befund JM1, 16.12.2026: Die Wahl sortierte mit Zufall als Vergleich, sort(() => R() - 0.5) – in V8 stand
+// das älteste Mitglied in 13,6 % der Fanclub-Folgen im Chor statt in 5 %. Die Art fängt die Regel in eslint.config.js)
+{
+  const namen = Array.from({ length: FANCLUB.namen }, (_, i) => `Fan ${i + 1}`);
+  for (const fanclub of [true, false]) {
+    const n = new Map(namen.map((x) => [x, 0]));
+    let rufe = 0;
+    const g = { save: { fanclub: { m: 999, seit: 1, namen } }, later: (t, f) => f(), chat: (text, name) => (n.set(name, n.get(name) + 1), rufe++) };
+    for (let i = 1; i <= 10000; i++) SpezialPart.prototype.spezialNachRuf.call(g, { spR: mulberry32(Math.imul(i, 2654435761) >>> 0), fanclub });
+    const ideal = rufe / namen.length;
+    const lo = Math.min(...n.values());
+    const hi = Math.max(...n.values());
+    ok(lo >= ideal * 0.7 && hi <= ideal * 1.3, `Fanclub-Chor ${fanclub ? 'in der Fanclub-Folge' : 'sonst'}: ein Mitglied ${(hi / ideal).toFixed(2)}×, eines ${(lo / ideal).toFixed(2)}× so oft wie gerecht, das älteste ${(n.get(namen[0]) / ideal).toFixed(2)}×`);
+  }
 }
 
 // --- Im simulierten Stream -----------------------------------------------------------------------------------------
