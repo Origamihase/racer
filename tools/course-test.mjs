@@ -46,8 +46,9 @@ const PLOTS = argPlots > 0 ? process.argv[argPlots + 1] : null;
 
 // --- 1. Maße ----------------------------------------------------------------------------------------------------
 for (const k of Object.keys(JX)) ok(JX[k] === J[k], `JX.${k} = ${JX[k]}, in trip.js aber ${J[k]}`);
-ok(curveTable.n === CURVE_N && curveTable.d0 === CURVE_D0 && curveTable.ds === CURVE_DS, 'Maße der Shader-Tabelle');
-ok(CURVE_D0 <= -400 && CURVE_D0 + CURVE_DS * (CURVE_N - 1) >= 3200, 'die Tabelle reicht von −400 bis +3200 m');
+ok(curveTable.n === CURVE_N && curveTable.base === CURVE_D0 && curveTable.ds === CURVE_DS, 'Maße der Shader-Tabelle');
+// (die erste Stützstelle liegt je nach Stelle des Spielers bis CURVE_DS vor CURVE_D0: Stützstellen fest in der Welt)
+ok(CURVE_D0 <= -400 && CURVE_D0 - CURVE_DS + CURVE_DS * (CURVE_N - 1) >= 3200, 'die Tabelle reicht von −400 bis +3200 m');
 ok(shapes.shapeCount === G.edges.length, 'shapes.js: eine Form je Kante');
 for (let i = 0; i < G.edges.length; i++) {
   const sh = shapes.edgeShape(i);
@@ -63,10 +64,10 @@ for (let i = 0; i < G.edges.length; i++) {
 // --- 2. Die Formel des Shaders in 32-Bit-Gleitkomma (wie auf der Grafikkarte) -----------------------------------
 const f32 = Math.fround;
 const U0 = 0.7;
-/** cwSample + cwOffset + curveWorld aus CURVE_GLSL, Schritt für Schritt gerundet; liest die Tabelle D. */
+/** cwSample + cwOffset + curveWorld aus CURVE_GLSL, Schritt für Schritt gerundet; liest die Tabelle D (samt d0). */
 function gpuPoint(D, wx, wy, wz, out) {
   const d = f32(-wz);
-  const u = f32(f32(d - CURVE_D0) / CURVE_DS);
+  const u = f32(f32(d - D[CURVE_N * 4 + 3]) / CURVE_DS);
   const j = Math.min(Math.max(Math.floor(u), 0), CURVE_N - 2);
   const t = f32(u - j);
   const tc = Math.min(Math.max(t, 0), 1);
@@ -555,6 +556,12 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
     const t0 = performance.now();
     const st = course.fill(trip, s, curveTable, dt);
     const ms = performance.now() - t0;
+    // Die Stützstellen stehen fest in der Welt: auf dem Raster CURVE_DS des Wegs, die erste bis CURVE_DS vor
+    // CURVE_D0, und so steht es auch in der Tabelle, die der Shader liest (sonst ruckelt, was innen in einer engen
+    // Kurve gestaucht ist: tools/hintergrund-test.mjs)
+    const d0 = curveTable.d0;
+    const raster = Math.abs(s + d0 - CURVE_DS * Math.round((s + d0) / CURVE_DS));
+    if (!(d0 > CURVE_D0 - CURVE_DS && d0 <= CURVE_D0 && raster < 1e-3 && curveTable.data[CURVE_N * 4 + 3] === d0)) ok(false, `${label}: die erste Stützstelle liegt bei s=${fix(s, 0)} ${fix(d0, 3)} m vor dem Spieler, ${fix(raster * 1000, 1)} mm neben dem Raster des Wegs`);
     if (fills > 20) {
       maxFill = Math.max(maxFill, ms);
       sumFill += ms;
@@ -714,9 +721,9 @@ function quant(a, q) {
   return b[Math.min(b.length - 1, Math.floor(q * b.length))];
 }
 
-/** Kurs des alten Bilds bei d (Hermite wie im Shader). */
+/** Kurs des alten Bilds bei d (Hermite wie im Shader, mit dessen erster Stützstelle). */
 function oldTheta(D, d) {
-  const u = (d - CURVE_D0) / CURVE_DS;
+  const u = (d - D[CURVE_N * 4 + 3]) / CURVE_DS;
   const j = Math.min(Math.max(Math.floor(u), 0), CURVE_N - 2);
   const t = u - j;
   const t2 = t * t;
