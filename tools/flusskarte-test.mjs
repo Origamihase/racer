@@ -9,9 +9,13 @@
 // 3. Kein Punkt rückt weiter als nötig: höchstens so weit, wie der breiteste Strich samt Fluss und Luft verlangt.
 // 4. Die Karte rechnet nur die Stücke, die ein Bild braucht (displacedChunk): Sie stimmen mit dem ganzen Fluss überein.
 // 5. Kein Fluss läuft mehr als eine Mündung weit (2 km) auf der Linie eines Flusses anderen Namens (Lückenschlüsse).
+// 6. Auch bei kleinem Maßstab (Reserve des Navis vor einer langen Überfahrt, die ganz hinausgezoomte Karte) kommt die
+//    Verdrängung jedes Flusses ohne Ausnahme zu Ende und hält 1.
+// 7. Wirft etwas mitten im Zeichnen der Karte, bleibt keine Leinwand mit offenem save() und Clip zurück.
 globalThis.document = undefined;
 const { RIVER_DRAW, RIVER_NAVI, bucketOf, kmPerUnit } = await import('../src/map/mapview.js');
 const { waterData, WATER_CLASS, WATER_RANK, drawKey } = await import('../src/map/water.js');
+const { DISPLACE } = await import('../src/map/waterdraw.js');
 
 let fails = 0;
 let checks = 0;
@@ -240,6 +244,186 @@ for (const css of [12, 30, 60, 120, 250, 500, 1000, 2500, 6000, 15000]) {
   }
   worst.sort((a, b) => b[0] - a[0]);
   report.push(`Auf anderen Flüssen (km am Stück): ${worst.slice(0, 8).map(([km, n]) => `${n} ${km.toFixed(1)}`).join(', ') || 'keiner über 0,5 km'}`);
+}
+
+// 6. Kleine Maßstäbe (Audit 8, Befund C1, 16.12.2026): Vor einer langen Überfahrt hält das Navi eine Reserve bis hinab zu
+//    0,03 Bildpunkten je km bereit (reserveK: hopK · 0,6), je nach Breite gut 0,5 bis 2 Bildpunkte je Einheit, oft mit
+//    einer anderen Stufe der Ortspunkte als bucketOf (tiltJob macht zu große Ausschnitte gröber); die ganz hinausgezoomte
+//    große Karte liegt bei gut 2,6. Dort warf die Verdrängung „Kreuzungen lassen sich nicht halten“ (die Rücknahme wanderte
+//    je Runde nur einen Punkt rückwärts). Jetzt kommt sie bei jedem Maßstab zu Ende, spätestens eine Runde nach der ersten,
+//    die ganz zurücknimmt, und hält die Kreuzungen (wie 1.): die Flüsse, die die Karte dort zeichnet, Stück für Stück wie
+//    im Bild (displacedChunk: je ein Stück davor und danach), dazu alle Flüsse am Stück.
+{
+  const chunks = RIVER_DRAW.riverChunks();
+  const maxRunden = DISPLACE.rounds + 1;
+  // [Viertelstufe q des Maßstabs (2^(q/4) Bildpunkte je Einheit), Stufe der Ortspunkte gegen bucketOf, wie]
+  const FAELLE = [
+    [-4, 0, 'am Stück'], [-2, 3, 'am Stück'], [0, 0, 'Stücke'], [1, 1, 'Stücke'], [2, 3, 'Stücke'], [4, 0, 'Stücke'],
+    [6, 2, 'Stücke'], [8, 0, 'alle'], [8, 3, 'Stücke'], [10, 0, 'alle'], [12, 2, 'alle'], [14, 0, 'alle'],
+  ];
+  for (const [q, db, wie] of FAELLE) {
+    const css = 2 ** (q / 4) * 1.0001; // (knapp darüber: displacerFor rundet auf die Viertelstufe ab)
+    const b = bucketOf(css) + db;
+    const X = RIVER_DRAW.displacerFor(css, b, true);
+    const G = roadGrid(X.roads, 0.05);
+    // gezeichnet wird ein Fluss ab dem Maßstab seines Rangs (wie oben)
+    const drawn = (r) => X.kAt(r.pts[1]) >= WATER_RANK[r.rank].from;
+    const name = `Maßstab ${css.toFixed(2)} (Stufe ${b})`;
+    const st = { n: 0, worst: 0, wirft: [], lang: [], kreuzt: [] };
+    const check = (what, P, key) => {
+      let res;
+      try {
+        res = X.D.run(P, key);
+      } catch (e) {
+        st.wirft.push(`${what}: ${e.message}`);
+        return;
+      }
+      st.n++;
+      if (res.runden <= maxRunden) st.worst = Math.max(st.worst, res.runden);
+      else st.lang.push(`${what} (${res.runden})`);
+      const a = crossSeq(P, G).join(',');
+      const z = crossSeq(res.pts, G).join(',');
+      if (a !== z) st.kreuzt.push(`${what}: vorher [${a}] jetzt [${z}]`);
+    };
+    if (wie === 'alle') {
+      for (const r of W.rivers) check(`${r.name} (${r.i})`, r.pts, drawKey(r));
+    } else {
+      for (const R of chunks) {
+        const r = W.rivers[R.river];
+        if (!drawn(r)) continue;
+        if (wie === 'am Stück') {
+          check(`${r.name} (${r.i})`, R.pts, R.key);
+          continue;
+        }
+        const C = R.chunks;
+        for (let ci = 0; ci < C.length; ci++) {
+          const a = C[Math.max(0, ci - 1)].i0;
+          const z = C[Math.min(C.length - 1, ci + 1)].i1;
+          check(`${r.name} (${r.i}) Stück ${ci}`, R.pts.subarray(a * 2, z * 2 + 2), R.key);
+        }
+      }
+    }
+    ok(!st.wirft.length, `${name}: ${st.wirft.length} Rechnungen werfen, etwa ${st.wirft.slice(0, 3).join('; ')}`);
+    ok(!st.lang.length, `${name}: ${st.lang.length} Rechnungen brauchen mehr als ${maxRunden} Runden, etwa ${st.lang.slice(0, 3).join(', ')}`);
+    ok(!st.kreuzt.length, `${name}: ${st.kreuzt.length} Flüsse kreuzen andere Straßen, etwa ${st.kreuzt.slice(0, 2).join('; ')}`);
+    report.push(`${name}, ${wie}: ${st.n} Rechnungen ohne Ausnahme, höchstens ${st.worst} Runden`);
+  }
+}
+
+// 7. Ein Wurf mitten im Zeichnen der Karte (Audit 8, Befund C1, 16.12.2026: die Verdrängung warf aus renderStatic heraus,
+//    nach zwei save() mit Clip) lässt keine Leinwand mit offenem save(), Verschiebung oder Clip zurück. Die Leinwände der
+//    Ausschnitte (drawTilted) zeichnen ein Stück nach dem anderen, die große Karte (drawTiles) und der Mittelbildschirm
+//    mit dem Navi jedes Bild wieder: Ein Rest bliebe bis zum Neuladen. Geprüft mit Leinwänden und Pfaden, die save() und
+//    restore() zählen und beim n-ten Aufruf werfen – an vielen Stellen verteilt über das ganze Zeichnen (Land, Flüsse,
+//    Straßen, Orte, Namen; im Mittelbildschirm auch das Navi selbst). Eine neue Breite setzt eine Leinwand ganz zurück,
+//    wie im Browser.
+{
+  const { MapPainter, View } = await import('../src/map/mapview.js');
+  const { Trip, J } = await import('../src/game/trip.js');
+  const { NavModel } = await import('../src/map/navroute.js');
+  const { Warp } = await import('../src/map/warp.js');
+  const { findPlace } = await import('../src/map/graph.js');
+  const { CenterScreen } = await import('../src/cockpit/screen.js');
+  const keep = { O: globalThis.OffscreenCanvas, P: globalThis.Path2D, doc: globalThis.document, warp: Warp.create };
+  let calls = 0;
+  let trap = 0; // der so vielte Aufruf (Leinwände und Pfade zusammen) wirft; 0: keiner
+  const tick = () => {
+    if (++calls === trap) throw new Error('Probe: Wurf beim Zeichnen');
+  };
+  const canvases = [];
+  class Leinwand {
+    constructor(w, h) {
+      this.w = w;
+      this.height = h;
+      const t = { canvas: this, depth: 0 };
+      this.ctx = new Proxy(t, {
+        get: (o, k) => {
+          if (k in o) return o[k];
+          if (k === 'save') return () => (tick(), o.depth++);
+          if (k === 'restore') return () => (tick(), o.depth > 0 && o.depth--);
+          if (k === 'measureText') return (x) => ({ width: String(x).length * 7 });
+          if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') return () => (tick(), { addColorStop() {} });
+          return tick;
+        },
+        set: (o, k, v) => ((o[k] = v), true),
+      });
+      canvases.push(this);
+    }
+    get width() {
+      return this.w;
+    }
+    set width(v) {
+      this.w = v;
+      this.ctx.depth = 0; // (eine neue Breite setzt Bild und Zustand der Leinwand zurück)
+    }
+    getContext() {
+      return this.ctx;
+    }
+  }
+  globalThis.OffscreenCanvas = Leinwand;
+  globalThis.Path2D = class {};
+  for (const k of ['moveTo', 'lineTo', 'closePath', 'quadraticCurveTo', 'bezierCurveTo', 'arc', 'arcTo', 'ellipse', 'rect', 'addPath']) globalThis.Path2D.prototype[k] = tick;
+  Warp.create = () => ({ ready: true, resize() {}, upload: () => true, draw: () => ({ width: 1, height: 1 }) });
+  globalThis.document = { createElement: () => new Leinwand(300, 150) };
+  const offen = () => canvases.filter((c) => c.ctx.depth !== 0).length;
+  // zeichnet einmal ohne Wurf (zählt die Aufrufe), dann mit einem Wurf an n Stellen; jedes Mal muss die Ausnahme
+  // herauskommen und danach jede Leinwand ohne offenes save() sein
+  const probe = (name, make, n = 24) => {
+    trap = 0;
+    calls = 0;
+    canvases.length = 0;
+    make()();
+    const all = calls;
+    ok(all > 50 && !offen(), `${name}: ohne Wurf ${all} Aufrufe, ${offen()} Leinwände mit offenem save()`);
+    const bad = [];
+    for (let i = 1; i <= n; i++) {
+      canvases.length = 0;
+      const draw = make();
+      calls = 0;
+      trap = Math.max(1, Math.round((all * i) / (n + 1)));
+      let thrown = false;
+      try {
+        draw();
+      } catch (e) {
+        thrown = /Probe/.test(e.message);
+      }
+      if (!thrown || offen()) bad.push(`Wurf beim ${trap}. Aufruf: ${thrown ? `${offen()} Leinwände mit offenem save()` : 'Ausnahme verschluckt'}`);
+    }
+    trap = 0;
+    ok(!bad.length, `${name}: ${bad.length} von ${n} Würfen lassen eine Leinwand offen, etwa ${bad.slice(0, 3).join('; ')}`);
+    report.push(`Wurf beim Zeichnen, ${name}: ${n} Stellen von ${all} Aufrufen, ${bad.length ? `${bad.length}-mal eine Leinwand offen` : 'keine Leinwand bleibt offen'}`);
+  };
+  // ein Stück eines Ausschnitts (mitten in einer größeren Leinwand, also mit Clip), um Donau und Inn bei Passau
+  probe('renderStatic', () => {
+    const P = new MapPainter({ theme: 'light', look: 'navi' });
+    const c = new Leinwand(512, 512);
+    return () => P.renderStatic(c.getContext('2d'), 13, -55.8, 120, 256, 256, 1, bucketOf(120), 128, 64);
+  });
+  // große Karte: Kacheln in ihre eigenen Leinwände, darüber gelegt auf die Leinwand der Karte
+  probe('drawTiles', () => {
+    const P = new MapPainter({ theme: 'light', look: 'navi' });
+    const c = new Leinwand(800, 600);
+    const v = new View().set(13.5, -55.6, 260, 0, 800, 600);
+    return () => P.drawTiles(c.getContext('2d'), v, 1, Infinity);
+  });
+  // Mittelbildschirm mit Navi (schräg, die Ausschnitte über WebGL als Attrappe): Fahrt nach Hamburg, erstes Bild. Das Feld
+  // des Wagens, Statusleiste und Dock zeichnet der Bildschirm aus dem ganzen Zustand des Spiels; die bleiben hier weg.
+  probe('Mittelbildschirm', () => {
+    let seed = 3;
+    const trip = new Trip({ rng: () => ((seed = (seed * 16807) % 2147483647) / 2147483647) });
+    const nav = new NavModel(trip);
+    trip.setTarget(findPlace('Hamburg'));
+    trip.update(trip.s + 2, J.L0);
+    nav.update(1 / 15);
+    const scr = new CenterScreen();
+    scr.drawCarPanel = scr.drawTopBar = scr.drawDock = () => {};
+    const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
+    return () => scr.update(1 / 15, st);
+  }, 16);
+  globalThis.OffscreenCanvas = keep.O;
+  globalThis.Path2D = keep.P;
+  globalThis.document = keep.doc;
+  Warp.create = keep.warp;
 }
 
 console.log(report.join('\n'));
