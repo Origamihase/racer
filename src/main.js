@@ -1441,8 +1441,8 @@ function step(dt, { render = true, t } = {}) {
   }
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
   // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
-  // ohne Ton stumm)
-  radio.update(dt, { sound: settings.sound, duck: game.radioDuck, gain: settings.radioVolume * settings.volume });
+  // ohne Ton stumm; in der Pause spielt es weiter, ein Lied wartet aber mit seiner Ansage: radio.js update)
+  radio.update(dt, { sound: settings.sound, duck: game.radioDuck, gain: settings.radioVolume * settings.volume, paused: frozen });
   audio.update(dt, {
     speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)

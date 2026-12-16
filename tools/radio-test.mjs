@@ -172,6 +172,28 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   ok(r.status === 'sucht', `JAM FM wartet: ${r.status}`);
 }
 
+// Lied in der Pause gewählt (Knopf im Pausenmenü) oder kurz vor Esc: Seine Ansage kommt in Spielzeit (Game.onRadio,
+// later) und steht in der Pause still – die Frist des Radios (RADIO.cueMax) auch. (Audit 9, Befund ZT4, 16.12.2026: Sie
+// zählte Bildzeit weiter; nach 20 s lief das Lied mitten in der Pause los, nach „Weiter“ sagte das Studio ein Lied an, das
+// schon lief.) Der Sender selbst spielt in der Pause weiter: Wer zu lange sucht, versucht auch dort die nächste Adresse.
+{
+  let el = null;
+  const r = new Radio(() => (el = fakeAudio()));
+  const song = RADIO.stations.findIndex((s) => s.song);
+  r.tune(song, { cue: true });
+  await tick();
+  for (let i = 0; i < 30 * 60; i++) r.update(1 / 30, { sound: true, paused: true });
+  ok(r.status === 'ansage' && el.paused && el.played.length === 1, `Lied in der Pause gewählt: Nach 60 s Pause läuft es ohne seine Ansage (${r.status})`);
+  for (let i = 0; i < 30 * (RADIO.cueMax - 1); i++) r.update(1 / 30, { sound: true });
+  ok(r.status === 'ansage', `nach der Pause: Das Lied wartet nicht mehr die ganze Frist auf seine Ansage (${r.status})`);
+  for (let i = 0; i < 30 * 2; i++) r.update(1 / 30, { sound: true });
+  ok(r.status !== 'ansage' && !el.paused, `nach der Pause ohne Freigabe nie: ${r.status}`);
+  const live = new Radio(() => (el = fakeAudio()));
+  live.tune(0);
+  live.update(RADIO.wait + 0.1, { paused: true });
+  ok(el.src === RADIO.stations[0].urls[1], 'in der Pause: Ein Sender, der zu lange sucht, versucht nicht die nächste Adresse');
+}
+
 // eine Adresse geht nicht: die nächste; keine geht: „kein Empfang“
 {
   let el = null;
@@ -377,6 +399,34 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   ok(/if \(r\.ended\)[\s\S]{0,400}game\.onRadio\(song\.id \+ 'Ende'\)/.test(m), 'Ende des Lieds nicht verdrahtet');
   ok(/input\.take\('radio'\)\) radioCycle\(\)/.test(m) && /a === 'radio'/.test(m) && /radio\.update\(dt/.test(m) && /st\.radio = radio\.label/.test(m), 'Radio nicht verdrahtet');
   ok(/st\.radio/.test(readFileSync(new URL('../src/cockpit/screen.js', import.meta.url), 'utf8')), 'Mittelbildschirm zeigt das Radio nicht');
+}
+
+// main.js: Was in jedem Bild auch in der Pause läuft (nach dem Block if (!frozen) in step), weiß von der Pause – es bekommt
+// paused/frozen oder dt = 0. Sonst zählt eine Frist, die auf ein Ereignis der Spielzeit wartet, die Pause mit (Audit 9,
+// Befund ZT4: radio.update bekam nur dt, die Frist der Ansage lief weiter).
+{
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  /** Index der schließenden Klammer zur öffnenden bei i (Klammern in Zeichenketten und Kommentaren zählen mit – reicht hier). */
+  const zu = (text, i, auf = '{', ab = '}') => {
+    let tief = 0;
+    for (let k = i; k < text.length; k++) {
+      if (text[k] === auf) tief++;
+      else if (text[k] === ab && --tief === 0) return k;
+    }
+    return -1;
+  };
+  const f0 = main.indexOf('function step(');
+  const stepEnde = zu(main, main.indexOf('{', main.indexOf(')', f0)));
+  const fz = main.indexOf('if (!frozen) {', f0);
+  const nachPause = fz > 0 && fz < stepEnde ? main.slice(zu(main, main.indexOf('{', fz)) + 1, stepEnde) : '';
+  const aufrufe = [];
+  for (const m of nachPause.matchAll(/\b([\w.]+\.update|placeFacecam)\(/g)) {
+    const a = m.index + m[0].length - 1;
+    aufrufe.push({ name: m[1], args: nachPause.slice(a, zu(nachPause, a, '(', ')') + 1) });
+  }
+  const blind = aufrufe.filter((x) => !/\b(paused|frozen)\b/.test(x.args));
+  ok(aufrufe.length >= 4 && aufrufe.some((x) => x.name === 'radio.update'), `main.js step: nach if (!frozen) nur ${aufrufe.length} Aufrufe gefunden (${aufrufe.map((x) => x.name)}) – sucht die Prüfung noch richtig?`);
+  ok(!blind.length, `main.js step: läuft auch in der Pause und weiß nichts von ihr: ${blind.map((x) => x.name + x.args.slice(0, 60)).join(' | ')}`);
 }
 
 // Einstellungen: der Regler steht unter „Lautstärke“, sein Wert wird geprüft gespeichert

@@ -236,15 +236,19 @@ export class Radio {
 
   /**
    * Jedes Bild: Lautstärke (sound: Ton an, duck: gerade spricht jemand), und wer zu lange sucht, versucht die nächste
-   * Adresse.
+   * Adresse. paused: Das Spiel steht (Pause). Das Radio spielt dann weiter, aber ein Lied, das auf seine Ansage wartet,
+   * wartet mit ihr: Die Ansage kommt in Spielzeit (Game.onRadio), also steht auch ihre Frist RADIO.cueMax still.
+   * (Audit 9, Befund ZT4, 16.12.2026: Die Frist zählte in der Pause weiter – ein Lied, gewählt im Pausenmenü oder kurz
+   * vor Esc, lief nach 20 s mitten in der Pause los, und nach „Weiter“ sagte das Studio ein Lied an, das schon lief.)
    */
-  update(dt, { sound = true, duck = false, gain = 1 } = {}) {
+  update(dt, { sound = true, duck = false, gain = 1, paused = false } = {}) {
     if (this.index < 0 || !this.el) return;
-    this.since += dt;
     if (this.status === 'ansage') {
+      if (!paused) this.since += dt;
       if (this.since > RADIO.cueMax) this.release();
       return;
     }
+    this.since += dt;
     if (this.status === 'sucht' && this.since > RADIO.wait) {
       this.failed();
       return;
