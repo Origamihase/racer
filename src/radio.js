@@ -1,6 +1,6 @@
 // Das Autoradio (der Eigentümer, 27.11.2026: „Ja, bau bitte die Möglichkeit ein, diesen Sender zu hören“ – JAM FM,
 // ein Sender, bei dem Adam war; „Wenn man den Radio umschaltet, sollte Bayern 1 kommen“; „Standardmäßig sollte das
-// Radio aus sein“). Taste R (oder der Knopf in der Pause) schaltet weiter: aus → JAM FM → Bayern 1 → Bananensaft Boost → aus.
+// Radio aus sein“). Taste R (oder der Knopf in der Pause) schaltet weiter: aus → JAM FM → Bayern 1 → Bananensaft Boost → Push Don’t Blush → aus.
 // Bananensaft Boost (der Eigentümer, 07.12.2026: sein eigenes Lied über Adam und SkylineTV LIVE, „Nachdem das MP3 fertig
 // abgespielt wurde, soll sich der Radio auch ausschalten“) ist kein Webradio, sondern ein Lied aus docs/audio/: Es läuft
 // jedes Mal von vorn, im Hintergrund hält es an und spielt danach weiter, und am Ende schaltet sich das Radio aus.
@@ -9,7 +9,8 @@
 // Spiel es mit release() freigibt – spätestens nach RADIO.cueMax Sekunden.
 // Push Don’t Blush (der Eigentümer, 12.12.2026: sein unveröffentlichtes Lied zur Wiederbelebungs-Aktion im Stream bei der
 // Frauen-EM 2025 in Basel, YouTube lbItN-BYlKE) kommt gleich nach Bananensaft Boost und ist auch ein Lied: Ansage, Lied,
-// am Ende ist das Radio aus (ended; endedSong sagt, welches Lied es war).
+// am Ende ist das Radio aus (ended; endedSong sagt, welches Lied es war). Nach Bananensaft Boost kommt es von selbst:
+// Abschlussansage, Ansage, Lied (der Eigentümer, 16.12.2026).
 //
 // Die Sender kommen als Webradio aus dem Netz (ein <audio>-Element, nicht über Web Audio: so braucht der Strom keine
 // Freigabe für fremde Seiten). Klappt eine Adresse nicht, versucht es die nächste; klappt keine, zeigt das Radio
@@ -53,8 +54,9 @@ export const RADIO = {
   duck: 0.3,
   fade: 0.25,
   wait: 12,
-  // so lange wartet ein Lied höchstens auf seine Ansage (falls die Freigabe ausbleibt)
-  cueMax: 20,
+  // so lange wartet ein Lied höchstens auf seine Ansage (falls die Freigabe ausbleibt; die Ansage zu Push Don’t Blush
+  // dauert gut 20 Sekunden, nach Bananensaft Boost kommt noch dessen Abschlussansage davor)
+  cueMax: 45,
 };
 
 export class Radio {
@@ -71,8 +73,9 @@ export class Radio {
     this.onChange = null; // (radio) => void: Sender oder Empfang hat sich geändert
     this.attempt = 0; // Nummer des Versuchs (play): Fehler eines älteren Versuchs zählen nicht
     this.failedAt = -1;
-    this.ended = false; // true: das Lied ist zu Ende gespielt und hat das Radio ausgeschaltet (bis zum nächsten Umschalten)
+    this.ended = false; // true: das Lied ist zu Ende gespielt (das Radio ist aus, oder das nächste Lied ist dran; bis zum nächsten Umschalten)
     this.endedSong = null; // welches Lied (RADIO.stations-Eintrag) zuletzt zu Ende gespielt hat
+    this.cueNext = false; // true: das nächste Lied nach einem Lied wartet auf seine Ansage (im laufenden Stream, main.js)
     this.tuned = 0; // zählt jedes Umschalten (tune): release(tuned) gilt nur für das Lied, dessen Ansage es war
   }
 
@@ -183,11 +186,14 @@ export class Radio {
       // (für einen Live-Strom: nichts zwischenspeichern, was nicht gebraucht wird)
       // (ein Fehler kommt oft doppelt: als Ereignis und als abgelehntes play(); er zählt einmal je Versuch)
       this.el.addEventListener?.('error', () => this.failed(this.attempt));
-      // ein Lied ist zu Ende: Das Radio schaltet sich aus (ein Live-Strom endet nie, bricht er ab, meldet er error)
+      // ein Lied ist zu Ende: Kommt danach noch ein Lied, ist es dran (nach seiner Ansage, cueNext), sonst schaltet sich
+      // das Radio aus (ein Live-Strom endet nie, bricht er ab, meldet er error). Der Eigentümer, 16.12.2026: „Nach dem
+      // Song Bananensaft Boost und der nachträglichen Ansage, startet leider der nächste Song nicht.“
       this.el.addEventListener?.('ended', () => {
         const song = this.station;
         if (!song?.song) return;
-        this.tune(-1);
+        const next = RADIO.stations[this.index + 1]?.song ? this.index + 1 : -1;
+        this.tune(next, { cue: next >= 0 && this.cueNext });
         this.endedSong = song;
         this.ended = true;
         this.onChange?.(this);

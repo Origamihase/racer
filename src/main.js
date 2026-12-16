@@ -1413,6 +1413,7 @@ function step(dt, { render = true } = {}) {
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
   // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
   // ohne Ton stumm)
+  radio.cueNext = game.running && !paused;
   radio.update(dt, { sound: settings.sound, duck: game.radioDuck, gain: settings.radioVolume * settings.volume });
   audio.update(dt, {
     speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
@@ -1582,10 +1583,19 @@ function radioButtonLabel() {
 radio.onChange = (r) => {
   if (r.status === 'kein Empfang') ui.toast(`📻 ${r.station.name}: kein Empfang`, 'warn', 'radio');
   // ein Lied ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es, und der Chat hört mit
+  // – oder das nächste Lied ist dran (nach Bananensaft Boost Push Don’t Blush): erst die Abschlussansage, dann seine
+  // Ansage, dann das Lied (der Eigentümer, 16.12.2026); in der Pause beginnt es gleich (radio.cueNext)
   if (r.ended) {
     const song = r.endedSong;
-    ui.toast(`📻 ${song.name} ist zu Ende · Radio aus`, 'info', 'radio');
+    const next = r.station;
+    ui.toast(`📻 ${song.name} ist zu Ende · ${next ? next.name : 'Radio aus'}`, 'info', 'radio');
     for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
-    if (game.running) game.onRadio(song.id + 'Ende');
+    const tuned = r.tuned;
+    if (!game.running) r.release(tuned);
+    else if (next && r.status === 'ansage') game.onRadio(song.id + 'Ende', () => game.onRadio(next.id, () => radio.release(tuned)));
+    else {
+      game.onRadio(song.id + 'Ende');
+      if (next) game.onRadio(next.id, null, { ansage: false });
+    }
   }
 };

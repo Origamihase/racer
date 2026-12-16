@@ -120,10 +120,21 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   // nach 2,5 Minuten Lied (länger als RADIO.wait) sucht es nicht neu
   for (let i = 0; i < 30 * 160; i++) r.update(1 / 30, { sound: true });
   ok(el.played.length === 2 && r.status === 'an', `während des Lieds neu gestartet: ${el.played.length} ${r.status}`);
+  // am Ende von Bananensaft Boost ist Push Don’t Blush dran (Eigentümer, 16.12.2026: „Nach dem Song Bananensaft Boost
+  // und der nachträglichen Ansage, startet leider der nächste Song nicht.“) – im Stream wartet es auf seine Ansagen
+  r.cueNext = true;
+  const t0 = r.tuned;
   el.emit('ended');
-  ok(r.index === -1 && r.status === 'aus' && r.label === null && r.ended && el.paused, `am Ende nicht aus: ${r.index} ${r.status}`);
-  ok(changes.some(([st, e]) => st === 'aus' && e), 'am Ende kein onChange mit ended');
+  ok(r.station?.id === 'pushdontblush' && r.status === 'ansage' && r.ended && r.tuned !== t0 && el.src === 'audio/push-dont-blush.mp3', `nach Bananensaft Boost nicht Push Don’t Blush: ${r.station?.id} ${r.status}`);
+  ok(changes.some(([st, e]) => st === 'ansage' && e), 'am Ende kein onChange mit ended');
   ok(r.endedSong?.id === 'bananensaft', `welches Lied zu Ende ist: ${r.endedSong?.id}`);
+  r.release(r.tuned);
+  ok(r.status === 'sucht' && !el.paused, `Push Don’t Blush beginnt nach der Ansage nicht: ${r.status}`);
+  // ohne Stream (cueNext false: Pause) beginnt es gleich
+  r.tune(song);
+  r.cueNext = false;
+  el.emit('ended');
+  ok(r.station?.id === 'pushdontblush' && r.status === 'sucht' && !el.paused, `in der Pause wartet Push Don’t Blush: ${r.status}`);
   // ein Live-Strom, der „endet“, schaltet das Radio nicht aus
   r.tune(0);
   ok(!r.ended, 'ended bleibt nach dem Umschalten');
@@ -328,7 +339,8 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
 {
   const m = mainSource();
   ok(/const radio = new Radio\(\)/.test(m) && !/settings\.radio(?!Volume)|save\.radio/.test(m), 'Radio wird gespeichert oder fehlt');
-  ok(/if \(r\.ended\)[\s\S]{0,400}game\.onRadio\(song\.id \+ 'Ende'\)/.test(m), 'Ende des Lieds nicht verdrahtet');
+  ok(/if \(r\.ended\)[\s\S]{0,600}game\.onRadio\(song\.id \+ 'Ende', \(\) => game\.onRadio\(next\.id, \(\) => radio\.release\(tuned\)\)\)/.test(m), 'Ende des Lieds nicht verdrahtet (Abschlussansage, dann Ansage und Lied)');
+  ok(/radio\.cueNext = game\.running && !paused/.test(m), 'nächstes Lied weiß nicht, ob es auf seine Ansage wartet');
   // das Lied beginnt nur nach seiner eigenen Ansage; in der Pause sofort und ohne Ansage (Eigentümer, 16.12.2026)
   ok(/const tuned = radio\.tuned/.test(m) && /radio\.release\(tuned\)/.test(m) && !/radio\.release\(\)/.test(m), 'Ansage gibt jedes wartende Lied frei');
   ok(/const live = game\.running && !paused/.test(m) && /radio\.cycle\(\{ cue: live \}\)/.test(m) && /\{ ansage: live \}/.test(m), 'in der Pause wartet das Lied auf die Ansage');
