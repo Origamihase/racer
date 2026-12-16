@@ -24,7 +24,8 @@ import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
 import { Linksfahrt } from './linksfahrt.js';
 import { Kaugummi } from './kaugummi.js';
-import { Baustelle } from './baustelle.js';
+import { Baustelle, BAUSTELLE } from './baustelle.js';
+import { BAU_LEN } from '../world/baustelle-plan.js';
 import { Verkehrsmuster } from './muster.js';
 import { startMemory, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
 import { Akku } from './akku.js';
@@ -1139,8 +1140,14 @@ export class Game {
   screenState() {
     const p = this.player;
     const W = this.weather;
-    // das Tempolimit, das hier gilt: in der Blitzer-Zone 120, sonst das der Straße (Ort 50, Rampe 80, Landstraße 100)
-    const limit = this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : p.limits.posted || null;
+    // das Tempolimit, das hier gilt: in der Blitzer-Zone 120, in der Baustelle 80, sonst das der Straße (Ort 50, Rampe 80,
+    // Landstraße 100) – in km/h wie der Tacho, auch wo die Schilder mph zeigen
+    // (Audit 8, Befund N3, 16.12.2026: Die Baustelle stellt ihr eigenes Schild auf, BAUSTELLE.limit Meter vor der
+    // Verengung, und 20 m hinter ihrem Ende das Ende-Schild (baustelle.js maybeStart) – der Bildschirm zeigte dazwischen
+    // nur das Limit der Straße, auf der Autobahn also keins. Jetzt gilt die 80 genau zwischen ihren beiden Schildern.)
+    const Z = this.bau.zone;
+    const bau = !!Z && p.s > Z.s0 - BAUSTELLE.limit && p.s < Z.s0 + BAU_LEN + 20;
+    const limit = this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
     return {
       dark: W.level > 0.45,
       battery: p.battery,
