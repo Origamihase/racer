@@ -409,6 +409,19 @@ export class Scenery {
     if (obj.userData.onRelease) obj.userData.onRelease();
   }
 
+  /** Ein Stück, das kein zweites Mal gebraucht wird, nach dem Abbau ganz entfernen: aus dem Vorrat, aus dem Baum, Geometrie frei (Material geteilt). */
+  forget(obj) {
+    const type = obj.userData.type;
+    const pool = this.pools.get(type);
+    if (pool) {
+      const i = pool.indexOf(obj);
+      if (i >= 0) pool.splice(i, 1);
+      if (!pool.length) this.pools.delete(type);
+    }
+    this.track.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+  }
+
   /**
    * Zum Übersetzen der Shader beim Start (main.js boot, Audit 3, Befund 3): je ein Stück jeder Sorte, die sonst erst
    * mitten in der Fahrt entsteht (Kirche, Brunnen, Elsa-Statue, Übertragungswagen, Blitzer …). Sie stehen sichtbar im
@@ -419,7 +432,8 @@ export class Scenery {
       turbine: () => this.makeTurbine(), church: () => this.makeChurch(), notruf: () => this.makeNotruf(),
       gantry: () => this.makeGantry(), bridge: () => this.makeBridge(), noisewall: () => this.makeNoiseWall(),
       brunnen: () => this.makeFountain(), elsaStatue: () => this.makeElsaStatue(), uewagen: () => this.makeUeWagen(),
-      blitzer: () => this.makeBlitzer(), bauSchild: () => this.makeBauSchild(),
+      // (unter dem Schlüssel, unter dem placeRequest es holt – Audit 8, Befund W4: unter 'bauSchild' wartete es vergeblich)
+      blitzer: () => this.makeBlitzer(), 'bauSchild:dreieck': () => this.makeBauSchild('dreieck'),
     };
     return Object.entries(kinds).map(([k, make]) => this.acquire(k, make));
   }
@@ -1096,7 +1110,12 @@ export class Scenery {
           const u0 = k * 100;
           // (zuerst das Abdecken, darüber die neuen Linien: gezeichnet wird in dieser Reihenfolge)
           const all = [...gelbDecke(u0, u0 + 100, phase, st), ...gelbRand(u0, u0 + 100, st), ...gelbLeit(u0, u0 + 100, phase, st)];
-          return this.makeBauGelb(all, k) || new THREE.Group();
+          const m = this.makeBauGelb(all, k) || new THREE.Group();
+          // gehört dieser einen Baustelle: Ihre Phase im Strichmuster kehrt kaum wieder, beim Abbau geht das Stück ganz
+          // (Audit 8, Befund W4, 16.12.2026: blieb je Baustelle mit 6–8 eigenen Netzen unsichtbar im Vorrat, im Baum
+          // und auf der Grafikkarte, über einen langen Stream ohne Ende)
+          m.userData.onRelease = () => this.forget(m);
+          return m;
         });
         obj.position.set(0, 0, z);
         break;

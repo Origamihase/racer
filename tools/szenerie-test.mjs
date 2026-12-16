@@ -7,6 +7,9 @@
 //   Spiegelschrift). Lebende Texturen ohne Stück gibt es nur im Zwischenspeicher, und der hält nur feste Schlüssel.
 //   Vorher verdrängten die Kilometerschilder (alle 500 m ein neuer Schlüssel) nach rund 43 km die BrunnenTV-Tafel,
 //   das Elsa-Schild, den Ü-Wagen und das Baustellenschild aus dem Zwischenspeicher und gaben sie frei.
+// - Vorräte (W4): Die Zahl der Schlüssel wächst nicht mit jeder Baustelle (vorher 6–8 neue Stücke je Baustelle, nie
+//   wieder benutzt, nie freigegeben), jede Geometrie, die den Baum verlässt, ist freigegeben oder geteilt, und jedes
+//   Vorwärmstück (warmSamples) liegt unter dem Schlüssel, unter dem es später geholt wird.
 //   node tools/szenerie-test.mjs
 import { installDom } from './lib/fakedom.mjs';
 
@@ -71,6 +74,7 @@ function angemeldet(tex) {
 
 // wie main.js beim Laden (main/aufwaermen.js): je ein Stück jeder Sorte, dann zurück in die Vorräte
 const warm = sc.warmSamples();
+const warmKeys = warm.map((o) => o.userData.type);
 sc.warmDone(warm);
 geholt.clear();
 const start = imBaum();
@@ -152,6 +156,19 @@ const ohneStueck = [...sc.texCache.values()].filter((t) => !ende.tex.has(t)).len
 const zahl = schriftZahl() - z0;
 ok(zahl <= an.size + ohneStueck, `${zahl} Texturen in schrift.js angemeldet, im Baum ${an.size}, ohne Stück im Zwischenspeicher ${ohneStueck}: angemeldete Texturen ohne Nutzer`);
 
+// --- W4: Vorräte ---------------------------------------------------------------------------------------------------
+ok(stand.length === 10, `nur ${stand.length} Baustellen eingerichtet`);
+const [b2, b10] = [stand[1], stand[stand.length - 1]];
+ok(b10.schluessel <= b2.schluessel, `Vorräte der Szenerie: ${b2.schluessel} Schlüssel nach der zweiten Baustelle, ${b10.schluessel} nach der zehnten (${JSON.stringify(stand)}) – Stücke, die nur eine Baustelle braucht, bleiben für immer`);
+const bauLeit = [...sc.pools.keys()].filter((k) => k.startsWith('bauLeit')).length;
+ok(bauLeit === 0, `${bauLeit} Markierungen abgebauter Baustellen im Vorrat`);
+// jede Geometrie, die einmal im Baum war und ihn verlassen hat, ist freigegeben oder gehört der Szenerie zum Wiederverwenden
+const draussen = [...gesehen].filter((x) => !ende.geo.has(x) && !wegG.has(x) && !geteilt.has(x));
+ok(draussen.length === 0, `${draussen.length} Geometrien haben den Baum der Szenerie verlassen, ohne freigegeben zu werden`);
+// Vorwärmstücke: unter dem Schlüssel, unter dem die Fahrt sie holt (sonst wartet das Stück vergeblich, und beim ersten
+// Mal entsteht doch ein neues)
+for (const k of warmKeys) ok(geholt.has(k), `Vorwärmstück „${k}“: Kein Stück der Fahrt wird unter diesem Schlüssel geholt`);
+
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);
-console.log(`Szenerie: ${km.toFixed(0)} km, ${schilder} Kilometerschilder, ${stand.length} Baustellen; ${sc.texCache.size} Texturen im Zwischenspeicher, keine freigegeben, die ein Stück zeigt`);
+console.log(`Szenerie: ${km.toFixed(0)} km, ${schilder} Kilometerschilder, ${stand.length} Baustellen; ${sc.texCache.size} Texturen im Zwischenspeicher, keine freigegeben, die ein Stück zeigt; ${b10.schluessel} Schlüssel in den Vorräten (nach der zweiten Baustelle ${b2.schluessel})`);
