@@ -723,6 +723,10 @@ export class Traffic {
     // Anlauf von hinten, kommt sie diesmal nicht
     const s = this.begin !== null ? Math.max(sPlayer - 170, this.begin + 40) : sPlayer - 170;
     if (s > sPlayer - 60) return null;
+    // und nicht auf einer Spur, die eine Baustelle sperrt (wie der Nachschub von hinten; die Aufrufer geben bei null auf).
+    // (Audit 8, Befund W2, 16.12.2026: Sammelaktion, Rechtsfahrgebot und Standstreifen riefen sie auch in der Baustelle,
+    // dann fuhr sie mit 185 km/h zwischen den Baken der gesperrten Spuren.)
+    if (this.workClosed(lane, s, 600)) return null;
     // (schneller als der Wagen, auch wenn Mini Adam rast: Sonst fuhr sie mit Martinshorn ewig unsichtbar hinter ihm her –
     // Testfahrt 11.12.2026: „Ich höre oft eine Polizeisirene, aber sehe keine Polizei“)
     const v = Math.max(185 * KMH, vPlayer + POLICE_GAIN);

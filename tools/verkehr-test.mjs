@@ -7,6 +7,7 @@
 //   im Spiel nur auf der Autobahn ohne Ausfahrt in der Nähe (eine Stunde Fahrt mit wechselnden Lkw vor dem Wagen).
 // - Die Durchsage „Die linke Fahrspur ist wieder gesperrt“ gibt es nicht mehr.
 //   node tools/verkehr-test.mjs
+import { readFileSync } from 'node:fs';
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { LIGHTS } from '../src/models/vehicles.js';
 import { BRAKE, brakeLight, ELEPHANTS, elephantPair } from '../src/world/traffic.js';
@@ -223,6 +224,85 @@ const real = {};
   }
 }
 
+// --- Baustelle: kein Fahrzeug entsteht auf einer gesperrten Spur (Audit 8, Befund W2, 16.12.2026) --------------------
+// Jeder Weg, auf dem der Verkehr Fahrzeuge einsetzt (Füllen, Nachschub voraus und von hinten, Elefantenrennen, Kolonne,
+// Drängler, Schwertransport, Polizei), läuft über spawn: Dort eingehängt, zählt jeder Einsatz an einer Stelle, die die
+// Baustelle sperrt (workClosed), mit dem Wagen vor, in und hinter ihr, auf jeder Spur, mit und ohne freigeschaltete
+// linke Spur. Jede Methode von Traffic, die spawn aufruft, muss hier vorkommen (ein neuer Weg wird mitgeprüft), und
+// jeder Weg setzt ohne Baustelle wirklich Fahrzeuge ein (sonst prüfte er nichts). Vorher setzte police() – gerufen von
+// Sammelaktion, Rechtsfahrgebot und Standstreifen – den Streifenwagen mitten in der Baustelle auf die linke Spur.
+const bauWege = {};
+{
+  const { Traffic, KMH } = await import('../src/world/traffic.js');
+  const { ROAD } = await import('../src/textures.js');
+  const { BAU_LEN } = await import('../src/world/baustelle-plan.js');
+  const gesperrt = [];
+  const gesetzt = {};
+  let wer = '';
+  const spawn = Traffic.prototype.spawn;
+  Traffic.prototype.spawn = function (s, lane, o) {
+    gesetzt[wer] = (gesetzt[wer] || 0) + 1;
+    if (this.workClosed(lane, s)) gesperrt.push(`${wer}: ${o?.kind || 'Auto'} auf Spur ${lane} bei u = ${Math.round(s - this.work.s0)} m`);
+    return spawn.call(this, s, lane, o);
+  };
+  let t = 50;
+  const wege = {
+    // (das Füllen beginnt den Verkehr einer Autobahn neu, ohne Baustelle: reset; dabei, damit der Weg nicht fehlt)
+    populate: (tr, P) => tr.populate(P.s, P.speed),
+    update: (tr, P, env) => {
+      for (let i = 0; i < 30 * 30; i++) {
+        P.s += P.speed / 30;
+        tr.update(1 / 30, (t += 1 / 30), P, env);
+      }
+    },
+    elefantenrennen: (tr, P) => tr.elefantenrennen(P.s),
+    kolonne: (tr, P) => tr.kolonne(P.s),
+    draengler: (tr, P) => tr.draengler(P),
+    schwertransport: (tr, P) => tr.schwertransport(P.s),
+    police: (tr, P) => tr.police(P.s, 'X', P.speed),
+  };
+  const W0 = 20000;
+  const lauf = (name, u, lane, leftOpen, work) => {
+    const tr = new Traffic({ add() {} });
+    tr.reset();
+    tr.work = work ? { s0: W0 } : null;
+    tr.leftOpen = leftOpen;
+    const P = { s: W0 + u, x: ROAD.laneCenter(lane), speed: 80 * KMH, v: 80 * KMH, len: 4.7, w: 1.9 };
+    const env = { difficulty: 0.6, leftOpen, rain: 0 };
+    tr.update(1 / 30, (t += 1 / 30), P, env);
+    wer = name;
+    wege[name](tr, P, env);
+    wer = '';
+  };
+  for (const [name] of Object.entries(wege)) {
+    for (const u of [-1500, -700, -300, 0, 230, 500, BAU_LEN - 40]) {
+      // (im Füllen und im Nachschub würfelt der Verkehr: mehr Lagen, dafür kürzer)
+      for (const lane of name === 'update' ? [3] : [0, 1, 2, 3]) for (const leftOpen of [false, true]) lauf(name, u, lane, leftOpen, true);
+    }
+  }
+  ok(!gesperrt.length, `${gesperrt.length} Fahrzeuge auf einer Spur eingesetzt, die die Baustelle sperrt: ${[...new Set(gesperrt)].slice(0, 6).join(' · ')}`);
+  // ohne Baustelle setzt jeder Weg Fahrzeuge ein (der Drängler nur hinter dem Wagen auf der linken Spur)
+  const ohne = {};
+  for (const name of Object.keys(wege)) {
+    const vor = gesetzt[name] || 0;
+    lauf(name, 0, name === 'draengler' ? 0 : 3, false, false);
+    ohne[name] = (gesetzt[name] || 0) - vor;
+    ok(ohne[name] > 0, `Gegenprobe: ${name} setzt auch ohne Baustelle kein Fahrzeug ein – die Prüfung oben sagt über diesen Weg nichts`);
+  }
+  // jeder Weg zu spawn in traffic.js ist oben dabei
+  let methode = '';
+  const rufen = new Set();
+  for (const z of readFileSync(new URL('../src/world/traffic.js', import.meta.url), 'utf8').split('\n')) {
+    const m = /^ {2}([a-zA-Z_]\w*)\(.*\) \{$/.exec(z);
+    if (m) methode = m[1];
+    if (/this\.spawn\(/.test(z) && methode !== 'spawn') rufen.add(methode);
+  }
+  for (const m of rufen) ok(m in wege, `Traffic.${m} setzt Fahrzeuge ein (spawn), kommt aber in der Prüfung „gesperrte Spur“ nicht vor`);
+  ok(rufen.size >= 6, `nur ${rufen.size} Wege zu spawn in traffic.js gefunden: ${[...rufen].join(', ')}`);
+  Traffic.prototype.spawn = spawn;
+  Object.assign(bauWege, { wege: Object.keys(wege).length, ohne });
+}
+
 // --- Auftauchen und Ausfahrt (zweites Audit M4, M5) -----------------------------------------------------------------
 // Neue Autos wachsen in APPEAR Sekunden aus der Straße, statt aus dem Nichts aufzutauchen; der erste Verkehr einer
 // Autobahn (populate) steht gleich ganz da. Ist der Spieler schon auf der Ausfahrt (passive), bremst niemand mehr vor
@@ -270,6 +350,6 @@ const real = {};
   ok(ghost.speed > 24 && !ghost.change && ghost.lane === 3, `Ausfahrt: Autos bremsen oder weichen vor dem Spieler, der schon abgefahren ist (${ghost.speed.toFixed(1)} m/s, Spur ${ghost.lane}${ghost.change ? ', wechselt' : ''})`);
 }
 
-console.log(`Verkehr: Rücklicht ${LIGHTS.tail.join(' … ')}, Bremslicht ${LIGHTS.brake}; Bremslicht in der Kolonne ${J.flips} Wechsel in 20 s (${(J.lit * 100).toFixed(0)} % an); Elefantenrennen nur echt (${ELEPHANTS.near}–${ELEPHANTS.far} m voraus, höchstens ${ELEPHANTS.side} m versetzt), alle ${ELEFANT.every.map((m) => m / 1000).join('–')} km bestellt, Ansage höchstens alle ${ELEFANT.cool} s, Ende nach Spielzeit (${real.mid} → ${real.end}), Polizei nie vor dem Beginn der Autobahn`);
+console.log(`Verkehr: Rücklicht ${LIGHTS.tail.join(' … ')}, Bremslicht ${LIGHTS.brake}; Bremslicht in der Kolonne ${J.flips} Wechsel in 20 s (${(J.lit * 100).toFixed(0)} % an); Elefantenrennen nur echt (${ELEPHANTS.near}–${ELEPHANTS.far} m voraus, höchstens ${ELEPHANTS.side} m versetzt), alle ${ELEFANT.every.map((m) => m / 1000).join('–')} km bestellt, Ansage höchstens alle ${ELEFANT.cool} s, Ende nach Spielzeit (${real.mid} → ${real.end}), Polizei nie vor dem Beginn der Autobahn; ${bauWege.wege} Wege, Fahrzeuge einzusetzen, keiner auf einer Spur, die eine Baustelle sperrt`);
 console.log(fails ? `${fails} FEHLER (${checks} Prüfungen)` : `verkehr-test: alles grün (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);
