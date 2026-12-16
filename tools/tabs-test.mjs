@@ -448,6 +448,30 @@ for (const mode of MODES) {
     await w.idle();
     await finish(w, `${L}, A schließt, B und C im Titel`);
   }
+  // Der letzte Zwischenstand von A (pagehide, in ihrem Prozess geschrieben) kommt erst an, nachdem B ihre Sperre bekam
+  // und den vorigen gebucht hat – er trägt As Stand des Spielstands, ohne diese Buchung: B bucht ihn gleich, und der
+  // Stream steht genau einmal da (TAB_WAIT reichte nicht)
+  if (wirken(mode)) {
+    const w = new Welt(mode);
+    const a = await w.open('a');
+    const b = await w.open('b');
+    await w.idle();
+    await w.act(a, () => a.start());
+    await w.act(a, () => a.drive(100, 300));
+    await w.act(a, () => a.interim());
+    await w.idle();
+    await w.act(a, () => a.drive(30, 60));
+    const spaet = JSON.stringify({ ...a.save, pending: { ...a.values(), tab: 'a', at: w.clock, since: a.tabs.since, gone: true }, wid: 'a-zuletzt' });
+    a.game.rec.written = a.values();
+    w.kill(a);
+    await w.idle();
+    ok(stored().wallet === 100 && !stored().pending, `${L}: verspätet: B bucht den Zwischenstand von A nicht (${stored().wallet})`);
+    localStorage.setItem(SAVE_KEY, spaet);
+    await w.idle();
+    const s = stored();
+    ok(s.wallet === 130 && s.stats.runs === 1 && !s.pending && b.save.wallet === 130, `${L}: verspätet: ${s.wallet} € statt 130, ${s.stats.runs} Streams, offen ${JSON.stringify(s.pending)}`);
+    await finish(w, `${L}, letzter Zwischenstand verspätet`);
+  }
   // A eingefroren im Hintergrund (Handy), B startet einen Stream, dann verwirft der Browser A: Der Zwischenstand von A
   // ist nicht verloren (B hat ihn vor dem Überschreiben gebucht)
   {

@@ -213,6 +213,10 @@ export class Tabs {
           this.book(tab);
         } catch (e) {
           reportError(e, 'Spielstand');
+        } finally {
+          // (kommt danach noch ein Zwischenstand jener Seite an – ihr letzter war unterwegs, als die Sperre frei wurde,
+          // oder sie kam aus dem bfcache zurück –, stellt sich dieser Tab wieder an)
+          this.watched.delete(tab);
         }
       })
       .catch(() => {});
