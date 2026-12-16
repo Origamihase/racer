@@ -4,7 +4,7 @@
 // Die Welt ist in 100-m-Segmente geteilt, die vor dem Spieler neu gebaut werden.
 import * as THREE from 'three';
 import { FAR_LAYER } from './farshadow.js';
-import { windGeo, windMaterials } from './wind.js';
+import { windGeo, windMaterials, WIND_TAKT_Z } from './wind.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
 import {
@@ -43,6 +43,14 @@ const NSLOTS = AHEAD + BEHIND + 1;
 const SUB = Math.round(SEG / ROW);
 // leerer Platz im Vorrat der Bäume und Häuser (Größe 0)
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+// Bezugspunkt der Instanzen (Audit 8, Befund TW1, 16.12.2026): Bäume, Büsche, Häuser und Dächer liegen in ihren Netzen
+// bei z = −(s − ref), die Netze bei −ref in der Spur (die bei +s steht). Vorher lagen sie bei z = −s, das hob sich erst
+// im Shader in float32 auf: Ab 262 km (524, 1049 km) sprangen sie in Stufen von 3 cm (6, 12 cm) statt gleichmäßig, im
+// Schritttempo ein Bild still, im nächsten ein Sprung. ref rückt nach, sobald der Wagen REANCHOR Meter davon weg ist
+// (wie der Bewuchs der Stücke, world.js PROP_REANCHOR: Instanzen bis rund 4 km davon, float32 genau auf 0,5 mm), auf
+// ein Vielfaches von WIND_TAKT_Z: Beim Nachrücken schwingt keine Pflanze anders als vorher (wind.js). Auf den ersten
+// gut 2 km bleibt ref 0, dort liegt alles wie früher.
+const REANCHOR = 2048;
 
 // Elsa-Statue: aus Mini Adams Sicht deckt der Innenspiegel rechts oben etwa 17–41° ab. Nah hinter der
 // Leitplanke (der Sockel bleibt gut einen halben Meter hinter den Leitpfosten) und etwas größer als früher
@@ -286,6 +294,8 @@ export class Scenery {
     // die Welt beschriftet die Schilderbrücken (COMMON.md 9: kein Zufallstext auf Schildern): gantryTexts(sSign) →
     // {a, b} (Zeilen {left, right} der beiden Tafeln) oder null (dann steht dort keine Schilderbrücke)
     this.gantryTexts = () => null;
+    // Bezugspunkt der Instanzen (REANCHOR)
+    this.ref = 0;
 
     this.makeInstanced();
   }
@@ -473,6 +483,7 @@ export class Scenery {
     this.updating = true;
     this.time += dt;
     this.track.position.z = s;
+    if (Math.abs(s - this.ref) > REANCHOR) this.reanchor(Math.round(s / WIND_TAKT_Z) * WIND_TAKT_Z);
     const kNow = Math.floor(s / SEG);
     for (let k = kNow - BEHIND; k <= kNow + AHEAD; k++) {
       if (k < 0) continue;
@@ -489,6 +500,23 @@ export class Scenery {
     if (this.requests.length > 40) this.requests = this.requests.filter((r) => r.s > s - 500);
     this.updating = false;
     if (this.instDirty) this.pack();
+  }
+
+  /**
+   * Neuer Bezugspunkt der Instanzen (REANCHOR): Die Netze rücken nach, die besetzten Plätze aller Abschnitte und die
+   * Hüllen ihrer Reihen um ebenso viel zurück. In der Welt bleibt alles, wo es war (bis auf Rundung in float32,
+   * höchstens 0,25 mm), und gelegt wird vor dem nächsten Bild (pack).
+   */
+  reanchor(ref) {
+    const d = ref - this.ref;
+    this.ref = ref;
+    for (const def of Object.values(this.inst)) {
+      def.mesh.position.z = -ref;
+      const { mat } = def;
+      for (let o = 0; o < mat.length; o += 16) if (mat[o] !== 0 || mat[o + 1] !== 0 || mat[o + 2] !== 0) mat[o + 14] += d;
+    }
+    this.slotRows.shiftZ(d);
+    this.instDirty = true;
   }
 
   buildSlot(slotIdx, k) {
@@ -523,7 +551,8 @@ export class Scenery {
       counts[name]++;
       q.setFromAxisAngle(up, rotY);
       sc.set(sx ?? scale, sy ?? scale, sz ?? scale);
-      m4.compose(v.set(x, y, z), q, sc);
+      // im Netz relativ zum Bezugspunkt (REANCHOR); keepOut, Äcker und Reihe oben und unten rechnen mit der Lage z
+      m4.compose(v.set(x, y, z + this.ref), q, sc);
       const i = slotIdx * def.cap + n;
       m4.toArray(def.mat, i * 16);
       col.setHex(color).toArray(def.col, i * 3);
@@ -701,9 +730,13 @@ export class Scenery {
       if (free) this.clearPlants(free, slotIdx);
     }
 
-    // XXL: was auf fremdem Gebiet stünde (Schilder, Windräder, Wahrzeichen …), bleibt unsichtbar
+    // XXL: was auf fremdem Gebiet stünde (Schilder, Windräder, Wahrzeichen …), bleibt unsichtbar. Nicht die Äcker: Ihre
+    // Fläche hat keinen Fußpunkt, sie liegen nur, wo die Karte der gezeichneten Autobahn Ackerland zeigt, und nicht im
+    // Nassen (planFields). (Audit 8, Befund TW1, 16.12.2026: Ihr Netz stand am Ursprung, geprüft wurde keepOut(0, 0) –
+    // an einer Autobahn, die unterwegs beginnt, ist das „vor ihrem Anfang“, und alle Äcker dort blieben unsichtbar.)
     if (this.keepOut) {
       for (const it of slot.items) {
+        if (it.userData.type === 'fields') continue;
         if (!this.keepOut(it.position.x, -it.position.z)) continue;
         it.visible = false;
         // eine Bestellung des Spiels: Es soll sie nicht mehr ansagen (blocked)
@@ -804,9 +837,17 @@ export class Scenery {
     const U = geo.attributes.uv;
     const C = geo.attributes.color;
     const col = new THREE.Color();
+    // (Audit 8, Befund TW1, 16.12.2026) Die Fläche steht am Anfang ihres Abschnitts, ihre Ecken liegen relativ dazu,
+    // die Texturkoordinaten längs um ganze Kacheln zurückgezogen (die Textur wiederholt sich: dasselbe Bild). Vorher
+    // standen sie bei z = −s im Netz am Ursprung und ruckelten nach Stunden wie die Bäume (REANCHOR); längs hatten die
+    // Reihen bei 1000 km nur noch 1/8 Reihe Auflösung.
+    const s0 = slot.k * SEG;
+    m.position.z = -s0;
     let q = 0;
     for (const [x0, x1, a, b, c, along, id] of fields) {
       const cr = CROPS[c];
+      const u0 = Math.floor(s0 / cr.row);
+      const v0 = Math.floor(s0 / FIELD_V);
       const j = fhash(id, 41);
       col.setRGB(cr.rgb[0] * (0.92 + j * 0.14), cr.rgb[1] * (0.92 + j * 0.12), cr.rgb[2] * (0.94 + j * 0.1), THREE.SRGBColorSpace);
       const ns = Math.max(1, Math.ceil((b - a) / 10));
@@ -822,9 +863,9 @@ export class Scenery {
           for (let v = 0; v < 4; v++) {
             const [x, ss] = corners[v];
             const vi = q * 4 + v;
-            P.setXYZ(vi, x, -0.02, -ss);
+            P.setXYZ(vi, x, -0.02, -(ss - s0));
             const d = Math.abs(x);
-            U.setXY(vi, along ? d / cr.row : ss / cr.row, along ? ss / FIELD_V : d / FIELD_V);
+            U.setXY(vi, along ? d / cr.row : ss / cr.row - u0, along ? ss / FIELD_V - v0 : d / FIELD_V);
             C.setXYZ(vi, col.r, col.g, col.b);
           }
           q++;
@@ -1026,7 +1067,8 @@ export class Scenery {
       for (let i = i0; i < i1; i++) {
         const o = i * 16;
         if (mat[o] === 0 && mat[o + 1] === 0 && mat[o + 2] === 0) continue; // leerer Platz
-        if (test(mat[o + 12], mat[o + 14])) {
+        // (z im Netz liegt relativ zum Bezugspunkt, test bekommt die Lage z = −s)
+        if (test(mat[o + 12], mat[o + 14] - this.ref)) {
           ZERO.toArray(mat, o);
           hit = true;
         }
