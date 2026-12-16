@@ -90,6 +90,21 @@ function jobRow(parent, j) {
   return r;
 }
 
+/**
+ * Die Rückfrage vor dem Löschen des Spielstands bestätigt nur ein eigener Klick (Audit 9, Befund ZS8, 16.12.2026: Ein
+ * Doppelklick – zwei click auf denselben Knopf – oder Enter, etwas länger gehalten – der Browser klickt bei jeder
+ * Wiederholung –, löschte alles ohne Rückfrage). Nicht der zweite Klick eines Doppelklicks (detail), nicht ein Klick der
+ * Tastatur, solange seit der Rückfrage keine Taste losgelassen wurde (keyUp: Zeit des letzten keyup – ein neuer
+ * Tastendruck, keine Wiederholung), und keiner in den ersten CONFIRM_PAUSE ms (auch nicht mit dem Gamepad). armed: Zeit
+ * der Rückfrage, e: das click-Ereignis, now: jetzt (ms, performance.now).
+ */
+export const CONFIRM_PAUSE = 800;
+export function confirmClick(armed, e, keyUp, now) {
+  if (!(now - armed >= CONFIRM_PAUSE) || (e && e.detail > 1)) return false;
+  // (ein Klick der Tastatur ist echt und hat detail 0 – Enter klickt beim Drücken und bei jeder Wiederholung)
+  return !(e && e.isTrusted && e.detail === 0 && !(keyUp > armed));
+}
+
 export class Menus {
   constructor(root, handlers) {
     this.root = el('div', 'screens', root);
@@ -105,9 +120,12 @@ export class Menus {
       const b = e.target.closest('[data-action]');
       if (!b || b.disabled) return;
       this.h.click?.();
-      this.action(b.dataset.action, b);
+      this.action(b.dataset.action, b, e);
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
+    // wann zuletzt eine Taste losgelassen wurde (confirmClick: erst danach ist Enter ein neuer Tastendruck)
+    this.keyUpAt = -Infinity;
+    window.addEventListener('keyup', () => (this.keyUpAt = performance.now()));
     // Vollbild an oder aus (Knopf, Taste F oder Esc): die Knöpfe sagen, was ein Klick jetzt tut. Nur die Vollbild-Knöpfe:
     // das Radio in der Pause trägt fs-btn nur für sein Aussehen und behält seine Aufschrift
     onFullscreenChange(() => {
@@ -201,7 +219,8 @@ export class Menus {
     this.root.classList.remove('active', 'dim');
   }
 
-  action(a, b) {
+  /** Eine Aktion der Menüs (a: data-action, b: der Knopf, e: das click-Ereignis, falls es eins gab). */
+  action(a, b, e = null) {
     switch (a) {
       case 'back':
         this.back();
@@ -261,11 +280,14 @@ export class Menus {
         break;
       case 'reset':
         if (b.dataset.confirm === '1') {
+          // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder gehaltenem Enter)
+          if (!confirmClick(Number(b.dataset.armed), e, this.keyUpAt, performance.now())) break;
           this.h.resetSave();
           this.render_settings(this.screens.settings, this.h.dataFor('settings'));
           this.watchScroll(this.screens.settings);
         } else {
           b.dataset.confirm = '1';
+          b.dataset.armed = String(performance.now());
           b.textContent = 'Wirklich alles löschen? Nochmal klicken';
           b.classList.add('danger');
         }

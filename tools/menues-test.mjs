@@ -386,5 +386,44 @@ let credits;
   ok(/over-money[\s\S]{0,120}signedCent\(o\.money\)/.test(m), 'Rundenbilanz: die Einnahmen stehen groß oben');
 }
 
+// ---------- Rückfrage vor dem Löschen ----------
+// (Audit 9, Befund ZS8, 16.12.2026: „Spielstand zurücksetzen“ fragte nach, aber ein Doppelklick – zwei click – oder
+// Enter, etwas länger gehalten – der Browser klickt bei jeder Wiederholung –, bestätigte gleich mit, und alles war weg.)
+// Die Ereignisse, wie Chromium sie schickt (tools/browser-smoke.mjs prüft es am echten Knopf): Maus detail 1, der zweite
+// Klick eines Doppelklicks detail 2, Enter (beim Drücken und jeder Wiederholung) und Leertaste (beim Loslassen, nach
+// keyup) detail 0 und echt, ein Klick aus dem Spiel (Gamepad) unecht.
+{
+  const { confirmClick, CONFIRM_PAUSE } = await import('../src/ui/menus.js');
+  const maus = (n = 1) => ({ detail: n, isTrusted: true });
+  const taste = { detail: 0, isTrusted: true };
+  const pad = { detail: 0, isTrusted: false };
+  const t0 = 10_000;
+  // (losgelassen wurde zuletzt vor der Taste, mit der die Rückfrage kam)
+  const vorher = t0 - 500;
+  ok(!confirmClick(t0, maus(2), vorher, t0 + 40), 'Rückfrage: der zweite Klick eines Doppelklicks bestätigt');
+  ok(!confirmClick(t0, maus(2), vorher, t0 + 2000), 'Rückfrage: ein langsamer Doppelklick (detail 2) bestätigt');
+  ok(!confirmClick(t0, maus(), vorher, t0 + 50), 'Rückfrage: zwei Klicks 50 ms nacheinander bestätigen');
+  ok(confirmClick(t0, maus(), vorher, t0 + 1000), 'Rückfrage: ein eigener Klick nach 1 s bestätigt nicht');
+  for (const dt of [30, 500, CONFIRM_PAUSE + 1, 3000, 60_000]) ok(!confirmClick(t0, taste, vorher, t0 + dt), `Rückfrage: gehaltenes Enter bestätigt nach ${dt} ms`);
+  ok(confirmClick(t0, taste, t0 + 200, t0 + 1200), 'Rückfrage: Enter losgelassen und nach 1,2 s neu gedrückt bestätigt nicht');
+  ok(!confirmClick(t0, taste, t0 + 100, t0 + 300), 'Rückfrage: Enter losgelassen und gleich (300 ms) neu gedrückt bestätigt');
+  ok(confirmClick(t0, taste, t0 + 1500, t0 + 1500), 'Rückfrage: die Leertaste (Klick beim Loslassen) bestätigt nicht');
+  ok(!confirmClick(t0, pad, vorher, t0 + 200) && confirmClick(t0, pad, vorher, t0 + 1000), 'Rückfrage: Gamepad (A zweimal schnell / einmal nach 1 s) falsch');
+  // im Menü: der Klick bringt sein Ereignis mit, das Loslassen einer Taste zählt, und jede Rückfrage in src/ui fragt
+  // confirmClick
+  const m = src('src/ui/menus.js');
+  ok(/this\.action\(b\.dataset\.action, b, e\);/.test(m), 'Menüs: der Klick gibt sein Ereignis nicht an action weiter');
+  ok(/addEventListener\('keyup', \(\) => \(this\.keyUpAt = performance\.now\(\)\)\);/.test(m), 'Menüs: wann zuletzt eine Taste losgelassen wurde, fehlt (keyUpAt)');
+  const ui = readdirSync(fileURLToPath(new URL('../src/ui/', import.meta.url))).filter((f) => f.endsWith('.js'));
+  let fragen = 0;
+  for (const f of ui) {
+    const c = src('src/ui/' + f);
+    const n = (c.match(/dataset\.confirm === '1'/g) || []).length;
+    fragen += n;
+    ok(!n || (c.match(/confirmClick\(Number\(b\.dataset\.armed\), e, this\.keyUpAt, performance\.now\(\)\)/g) || []).length >= n, `src/ui/${f}: eine Rückfrage ohne confirmClick (${n})`);
+  }
+  ok(fragen >= 1, 'Rückfrage: keine gefunden – die Prüfung sieht sie nicht mehr');
+}
+
 console.log(fails ? `menues-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `menues-test: alles grün (${checks} Prüfungen: Steuerung aus ${rows.length} Zeilen, jede Belegung genannt; Feedback als Link zu GitHub; ${credits})`);
 process.exit(fails ? 1 : 0);

@@ -178,7 +178,8 @@ try {
   await page.reload();
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
   const gebucht = () => page.evaluate(() => ({ wallet: __MA.save.wallet, runs: __MA.save.stats.runs, note: __MA.save.streamNote, pending: __MA.save.pending }));
-  await page.waitForFunction((n) => __MA.save.stats.runs > n, alt.stats.runs, { timeout: 15_000 }).catch(async () => {
+  // (nach dem Titelbild baut die Seite noch weiter – auf der Software-Grafik der CI dauert es, bis ihr Zeitgeber dran ist)
+  await page.waitForFunction((n) => __MA.save.stats.runs > n, alt.stats.runs, { timeout: 90_000, polling: 250 }).catch(async () => {
     throw new Error(`der Stream der alten Seite ist nicht gebucht: vorher ${alt.wallet} € + ${alt.pending.money} €, ${alt.stats.runs} Streams · jetzt ${JSON.stringify(await gebucht())}`);
   });
   const frisch = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
@@ -187,6 +188,38 @@ try {
   const titel = await page.textContent('.screen-title');
   pruefe(/Letzter Stream ohne Abspann gebucht/.test(titel), 'der Titel sagt nicht, dass der Stream gebucht ist');
   console.log(`✓ neu geladen mitten im Stream: gebucht (${alt.pending.money} €), der Titel sagt es (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+
+  // „Spielstand zurücksetzen“ fragt nach (Audit 9, Befund ZS8, 16.12.2026): Ein Doppelklick und ein gehaltenes Enter
+  // (der Browser klickt bei jeder Wiederholung) bestätigten die Rückfrage gleich mit, und alles war gelöscht. Hier lassen
+  // beide den Spielstand stehen (src/ui/menus.js confirmClick; ein eigener Klick bestätigt, prüft tools/menues-test.mjs).
+  schritt = 'Rückfrage beim Zurücksetzen';
+  const gesichert = () => page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  const einstellungen = async () => {
+    await page.click('.screen-title [data-action="settings"]');
+    await page.waitForSelector('.screen-settings [data-action="reset"]', { state: 'visible' });
+  };
+  const unberuehrt = async (was) => {
+    await page.waitForTimeout(300);
+    const s = await gesichert();
+    pruefe(s && s.wallet === frisch.wallet && s.stats.runs === frisch.stats.runs, `${was} löscht den Spielstand: ${JSON.stringify(s && { wallet: s.wallet, runs: s.stats.runs })}`);
+  };
+  await einstellungen();
+  await page.dblclick('.screen-settings [data-action="reset"]');
+  await unberuehrt('ein Doppelklick');
+  await page.keyboard.press('Escape');
+  await einstellungen();
+  await page.focus('.screen-settings [data-action="reset"]');
+  // (länger, als die Rückfrage mindestens wartet: Wiederholungen über 1,2 s)
+  await page.keyboard.down('Enter');
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(200);
+    await page.keyboard.down('Enter');
+  }
+  await page.keyboard.up('Enter');
+  await unberuehrt('gehaltenes Enter');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 5000 });
+  console.log('✓ Rückfrage beim Zurücksetzen: Doppelklick und gehaltenes Enter löschen nichts');
   // ein neuer Stream für die zwei Tabs
   await page.evaluate(() => {
     __MA.tips?.stop?.();
