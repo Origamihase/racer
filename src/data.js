@@ -1092,7 +1092,9 @@ export const STUDIO = {
   // kurzer Einstieg je Stufe, wenn gleich der Anlass folgt
   short: [
     ['Kurz zur Lage: Der Chat ist geknickt.', 'Im Chat hängen gerade die Mundwinkel.', 'Der Chat ist ziemlich bedient.'],
-    ['Der Chat wird unruhig.', 'Im Chat wird es ungeduldig.', 'Im Chat wird gerade viel gegähnt.'],
+    // (nur Sätze, die zu jedem Anlass passen: Hinter dem Einstieg steht der Grund, und vor „Die Rempler haben sie
+    // erschreckt.“ gähnte der Chat bis 16.12.2026 auch mal – Gähnen gehört zum Grund „langsam“, nicht hierher)
+    ['Der Chat wird unruhig.', 'Der Chat ist etwas unruhig.', 'Im Chat wird gerade viel gemurrt.'],
     ['Der Chat ist zufrieden.', 'Alles ruhig im Chat.', 'Kurz zur Lage: Der Chat ist gemütlich dabei.'],
     ['Im Chat ist gute Stimmung.', 'Der Chat ist prima gelaunt.', 'Kurz zur Lage: Der Chat hat richtig Spaß.'],
     ['Der Chat ist bester Laune.', 'Live-Eskalation im Chat!', 'Im Chat ist Party.'],
@@ -1184,7 +1186,7 @@ export const STUDIO = {
     },
     down: {
       blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],
-      langsam: ['Die wollen mehr Tempo sehen.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.'],
+      langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.'],
       stau: ['Die wollen, dass du überholst.', 'Das Kennzeichen vor uns kennen sie inzwischen auswendig.', 'Der Vordermann hat im Chat schon einen Spitznamen.'],
       spur: ['Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
       funkloch: ['Das Funkloch hat Nerven gekostet.', 'Sie hatten kurz kein Bild und sehr viele Fragen.',
