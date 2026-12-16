@@ -21,8 +21,8 @@ export const WETTE = { first: [80, 140], gap: [150, 260], offer: 12, stamm: 0.35
 
 /**
  * Die Wetten. ok(g): passt sie gerade; make(g, rnd): Ziel, Frist (Sekunden, Infinity: keine), Einsatz und die Zahlen
- * für den Text; done/lost(g, w): gewonnen, verloren (sonst läuft sie weiter, bis die Frist um ist); show(g, w): Stand
- * für die Zeile in der Jobliste (0..1).
+ * für den Text; done/lost(g, w): gewonnen, verloren (sonst läuft sie weiter, bis die Frist um ist); halt(g): ruht
+ * gerade (wie in einer Folge: Die Frist steht); show(g, w): Stand für die Zeile in der Jobliste (0..1).
  */
 export const WETTEN = {
   haarscharf: {
@@ -66,9 +66,14 @@ export const WETTEN = {
       const dauer = (halbe % 2 ? (min ? `${min}½` : '½') : `${min}`) + (halbe === 2 ? ' Minute' : ' Minuten');
       return { ort: g.navi.target.name, dauer, secs: halbe * 30, stake: Math.min(20, 5 + 5 * Math.floor(halbe / 4)), reached: g.stats.naviReached };
     },
-    // (angekommen ist er, sobald das Navi zum Halt am Brunnen übergibt: Dann ist das Ziel weg, und die Ankunft zählt
-    // kurz danach)
-    done: (g, w) => g.stats.naviReached > w.reached || (!g.navi.target && !!g.navi.stopping),
+    // gewonnen, wenn er neben dem Brunnen steht: Dann zählt das Navi die Ankunft (naviReached). Rollt er vorbei
+    // (navi.miss), ist das Ziel verpasst und die Wette verloren. Zwischen Zielpunkt und Halt ruht ihre Frist (halt): Den
+    // Ort hat er rechtzeitig erreicht, entschieden wird am Brunnen (Audit 8, Befund SZ1, 16.12.2026: Gewonnen war sie
+    // schon am Zielpunkt, sobald das Navi zum Halt übergab – so geschrieben, als die Welt den Wagen am Brunnen noch
+    // selbst anhielt; seit Code-Audit 7 hält der Spieler selbst, und wer vorbeirollte, gewann die Wette trotzdem)
+    done: (g, w) => g.stats.naviReached > w.reached,
+    lost: (g) => g.navi.missed,
+    halt: (g) => !!g.navi.stopping,
     // (das Ziel ändert sich nach dem Zuschlag nicht mehr – sollte es doch, platzt die Wette, und niemand zahlt)
     void: (g, w) => !!g.navi.target && g.navi.target.name !== w.ort,
     show: (g, w) => (g.t - w.t0) / w.secs,
@@ -103,11 +108,16 @@ export class Wetten {
   update(dt) {
     const g = this.g;
     if (this.offer && g.t > this.offer.until) this.expire();
-    // (während einer Folge BrunnenTV oder beim Laden ruht die laufende Wette: Die Uhr steht, nichts zählt)
-    if (this.bet && (g.tv || g.charging || g.automat)) {
-      this.bet.t0 += dt;
-      this.bet.end += dt;
-    } else if (this.bet) this.watch();
+    // (während einer Folge BrunnenTV oder beim Laden ruht die laufende Wette: Die Uhr steht, nichts zählt – die Wette
+    // aufs Navi-Ziel auch zwischen Zielpunkt und Halt am Brunnen, WETTEN.ziel halt)
+    const b = this.bet;
+    if (b && (g.tv || g.charging || g.automat || WETTEN[b.kind].halt?.(g))) {
+      b.t0 += dt;
+      b.end += dt;
+      // (die Ankunft am Brunnen entscheidet die Wette aufs Navi-Ziel und beginnt im selben Augenblick die Folge:
+      // gewonnen ist sie dann gleich, nicht erst nach der Folge)
+      if (b.kind === 'ziel' && WETTEN.ziel.done(g, b)) this.finish('won');
+    } else if (b) this.watch();
     if (this.offer || this.bet) return;
     // steht das Navi-Ziel fest, darf die Wette darauf etwas früher kommen (das Fenster dafür ist kurz)
     const ziel = g.t >= this.next - WETTE.early && this.quiet() && WETTEN.ziel.ok(g);
