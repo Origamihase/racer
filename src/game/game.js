@@ -144,6 +144,15 @@ export class Game {
     return this.kaugummi.run;
   }
 
+  /**
+   * Leiser mit dem Autoradio (main.js radio.update, RADIO.duck): solange OMI oder das Sprachstudio sprechen oder
+   * BrunnenTV läuft – nur im laufenden Stream. (Audit 8, Befund S3, 16.12.2026: Nach dem Ende steht die Spielzeit; der
+   * Abschiedssatz OMIs hielt game.t < voiceUntil für immer wahr, und das Radio blieb im Abspann und im Titel leise)
+   */
+  get radioDuck() {
+    return this.running && (this.t < this.voiceUntil || !!this.tv);
+  }
+
   // ------------------------------------------------------------------------
   start(save) {
     this.save = save;
@@ -405,6 +414,13 @@ export class Game {
   startTitle() {
     this.running = false;
     this.over = null;
+    // die Szene, in der der Stream vielleicht endete (Folge, Halt, Ladestopp), und OMIs Stimme sind vorbei (Audit 8,
+    // Befund S3, 16.12.2026: Nach dem Ende läuft die Spielzeit nicht mehr; voiceUntil aus dem Abschiedssatz und eine
+    // Folge, in der der Stream endete, hielten das Autoradio im Abspann und im Titel für immer leise, radioDuck)
+    this.tv = null;
+    this.halt = null;
+    this.voiceUntil = 0;
+    this.akku.charging = null;
     this.player.reset({});
     this.weather = { level: 0, target: 0, active: false, dur: 0, cool: 0, announced: false, sky: 0, front: 0, next: 0, calm: 0, crashes: 0 };
     this.left = { open: false, timer: 0, glow: 0 };

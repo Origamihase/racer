@@ -1,8 +1,8 @@
-// Prüfstand „Zustand leckt zwischen Streams“ (Code-Audit 8, Befunde S1, S2, S5, 16.12.2026): Ein zweiter Stream in
+// Prüfstand „Zustand leckt zwischen Streams“ (Code-Audit 8, Befunde S1, S2, S3, S5, 16.12.2026): Ein zweiter Stream in
 // derselben Seite muss genau so beginnen wie der erste nach dem Neuladen. Gefunden hatte das Audit drei Felder, die
 // Game.start nicht zurücksetzte – Akku.recheck/keep (die Prüfung des geplanten Ladeparks war im nächsten Stream so lange
 // gesperrt, wie der vorige gedauert hatte), radioT (der Chat schwieg so lange zu jedem Senderwechsel) und das Gedächtnis
-// der Folgen (tvSeen, tvChatSeen, tvLastBesonderes).
+// der Folgen (tvSeen, tvChatSeen, tvLastBesonderes) – und dazu ein Autoradio, das nach dem Ende für immer leise blieb.
 // Geprüft wird die ganze Art, nicht nur diese Stellen:
 //   1. Nach einem langen ersten Stream, seinem Ende, dem Titel und dem nächsten Start ist jedes Feld des Spiels und
 //      seiner Teile (Akku, Studio, Wetten, Navi, Spieler … bis tief hinein) gleich dem eines frischen Spiels nach dem
@@ -13,6 +13,8 @@
 //      Rückwärtsgang, Akku-Prüfung, Wette …). Keine Zahl aus diesem Bereich darf den nächsten Start überleben – auch
 //      nicht in Feldern, die BLEIBT ausnimmt.
 //   3. Der zweite Stream verläuft danach Bild für Bild wie der frische: gleiche Chatzeilen, Sätze und Hinweise.
+//   4. Das Autoradio ist nach dem Ende (jeder Grund, auch mitten in einer Folge) und im Titel nicht mehr leiser
+//      (Game.radioDuck, main.js), im laufenden Stream beim Sprechen schon.
 // Gegenprobe am Ende: Ein eingebautes Leck und eine eingebaute alte Zeitmarke werden gefunden.
 //   node tools/stream-leck-test.mjs
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
@@ -21,6 +23,7 @@ import { Trip, J } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
 import { mulberry32 } from './stream-sim.mjs';
+import { mainSource } from './lib/main-source.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -273,6 +276,38 @@ for (const weg of ['Ende, Titel, Start', 'Neustart aus der Pause']) {
   if (fails === vorher) console.log(`  ${weg}: ${z.size} Felder wie im frischen Spiel, keine alte Zeitmarke (${alt.length} vor dem Start), ${logFrisch.length} Meldungen in ${FAHRT} s gleich`);
 }
 console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
+
+// --- 4. Das Autoradio nach dem Ende ----------------------------------------------------------------------------------
+{
+  const vorher = fails;
+  ok(/duck: game\.radioDuck\b/.test(mainSource()), 'main.js: Das Autoradio duckt sich nicht nach game.radioDuck');
+  const lauf = (bisFolge) => {
+    const h = makeGame();
+    h.game.startTitle();
+    beginne(h);
+    const g = h.game;
+    if (bisFolge) {
+      for (let i = 0; i < 3000 && !g.tv; i++) fahre(h, 1);
+      ok(!!g.tv, 'Prüfstand: keine Folge BrunnenTV in 3.000 s');
+    } else fahre(h, 40);
+    return h;
+  };
+  const h0 = lauf(false);
+  h0.game.say('Ich spreche.', 'talk', { priority: true });
+  fahre(h0, 0.5);
+  ok(h0.game.radioDuck, 'Im Stream: Das Radio wird nicht leiser, wenn OMI spricht');
+  for (const grund of ['stream', 'akku', 'werkstatt', 'quit', 'tab', 'folge']) {
+    const h = lauf(grund === 'folge');
+    const g = h.game;
+    const imStream = g.radioDuck;
+    g.end(grund === 'folge' ? 'quit' : grund);
+    const abspann = g.radioDuck;
+    g.startTitle();
+    ok(!abspann && !g.radioDuck, `Ende „${grund}“: Das Radio bleibt leiser – im Abspann ${abspann}, im Titel ${g.radioDuck} (t ${g.t.toFixed(1)}, voiceUntil ${g.voiceUntil.toFixed(1)}, Folge ${!!g.tv})`);
+    if (grund === 'folge') ok(imStream && !g.tv && !g.halt && !g.charging, `Titel nach dem Ende in der Folge: Szene steht noch (Folge ${!!g.tv}, Halt ${!!g.halt}, Laden ${!!g.charging})`);
+  }
+  if (fails === vorher) console.log('  Autoradio: leiser, wenn OMI im Stream spricht; nach jedem Ende (auch in der Folge) und im Titel wieder laut');
+}
 
 // --- Gegenprobe: Ein eingebautes Leck und eine alte Zeitmarke fallen auf, BLEIBT nimmt genau seine Felder aus ------
 {
