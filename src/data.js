@@ -1371,10 +1371,10 @@ export const DURCHSAGEN = [
   // „Der alte Mini Adam würde …“ (Eigentümer, 28.11.2026: auch so eine Durchsage aus dem Stream). Nach der Folge: Schöner Brunnen
   // sagt Mini Adam ja (Pflicht in jeder Folge); die Zeile spielt auf die Kritik „kein valider Brunnen“ an (Wiki BrunnenTV).
   { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab' },
-  { voice: 'karla', text: 'Der alte Mini Adam würde an der Ladesäule erst mal Popcorn machen.', when: 'geladen' },
+  { voice: 'karla', text: 'Popcorn reicht nicht. Der alte Mini Adam würde noch zweimal den Pizzaautomaten versuchen.', when: 'geladen' },
   { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt nachprüfen, ob das ein valider Brunnen war.', when: 'folge' },
   { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },
-  { voice: 'kassandra', text: 'Der alte Mini Adam würde sich erst mal einen Bananensaft holen.', when: 'akku' },
+  { voice: 'kassandra', text: 'Akku fast leer. An der Ladesäule gibt es gleich wieder Bananensaft.', when: 'akku' },
   // die Bürstenfrau (Grüne Woche, Januar 2026, und das Wiedersehen auf der Haus-Garten-Freizeit in Leipzig am
   // 07.02.2026): ihr Bürsten-Wunderland, die ausverkaufte Zahnbürste, die Bürstenbürste als Königin der Bürsten, der
   // Abschied „Bleiben Sie uns gebürstet“, die Hutbürste für den Opa eines Zuschauers. Sie bleibt ohne Namen, und
