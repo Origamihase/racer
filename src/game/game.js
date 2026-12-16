@@ -303,6 +303,8 @@ export class Game {
     // laufende BrunnenTV-Folge am Navi-Ziel (oder unterwegs, tv.way) oder null; wayDone: Ortsdurchfahrten (Abschnitte),
     // in denen es schon eine Folge unterwegs gab
     this.tv = null;
+    // (mit der Folge auch ihre Musik, audio.js MUSIK: Neustart mitten im Wasserspiel – Audit 9, Befund ZS4, 16.12.2026)
+    this.audio.stopMusik?.();
     this.wayDone = new WeakSet();
     this.wayHint = false;
     this.wayNoteT = 0;
@@ -425,6 +427,8 @@ export class Game {
     // Befund S3, 16.12.2026: Nach dem Ende läuft die Spielzeit nicht mehr; voiceUntil aus dem Abschiedssatz und eine
     // Folge, in der der Stream endete, hielten das Autoradio im Abspann und im Titel für immer leise, radioDuck)
     this.tv = null;
+    // (mit der Folge auch ihre Musik, audio.js MUSIK – Audit 9, Befund ZS4, 16.12.2026)
+    this.audio.stopMusik?.();
     this.halt = null;
     this.voiceUntil = 0;
     this.akku.charging = null;
@@ -1059,6 +1063,8 @@ export class Game {
       clock: fmtClock(this.clock),
     };
     this.speech.stopAll();
+    // (die Musik einer Folge, in der der Stream endet, spielt nicht in den Abspann – Audit 9, Befund ZS4, 16.12.2026)
+    this.audio.stopMusik?.();
     if (reason === 'akku') this.say('Akku leer. Die Stream-Technik verabschiedet sich.', 'sleep');
     else if (reason === 'werkstatt') this.say('Bitte einen Werkstatttermin vereinbaren.', 'dizzy');
     else if (reason === 'stream') this.say('Gute Nacht, Chat!', 'sleep');

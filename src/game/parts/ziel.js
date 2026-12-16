@@ -1373,6 +1373,8 @@ export class ZielPart {
       this.wunschOffen = { ...wunsch, ort: this.tv.name, rng: R, at: this.t + WUNSCH.delay[0] + R() * (WUNSCH.delay[1] - WUNSCH.delay[0]) };
     }
     this.tv = null;
+    // (mit der Folge auch ihre Musik, audio.js MUSIK – Audit 9, Befund ZS4, 16.12.2026)
+    this.audio.stopMusik?.();
     // (die Karte der Wertung geht mit der Folge: Danach fährt der Wagen, und der Rand gehört wieder dem Fahren)
     this.ui.wertung?.(null);
     this.memes.folgeEnde();

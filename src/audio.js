@@ -29,6 +29,17 @@ export const HORN = { freq: [410, 512], mix: [1, 0.85], detune: [-4, 3], attack:
  */
 export const WOLOLO = { url: 'audio/wololo.mp3', vol: 0.8, dur: 1.6, duck: 0.5 };
 
+/**
+ * Musik (Audio.musik: Herrn Schönnbruns Hymne, der Walzer zum Wasserspiel): update legt ihre Noten Stück für Stück auf
+ * die Uhr des Audio-Kontexts, vor Sekunden im Voraus (so übersteht sie ein Bild, das hängt), über einen eigenen Knoten.
+ * In der Pause blendet sie aus (blende: Zeitkonstante in s) und geht danach dort weiter, wo sie stand – im Takt mit der
+ * Folge, deren Zeit auch steht; stopMusik bricht sie ab. spaet: Hing ein Bild länger als vor, entfällt eine Note, die
+ * schon so viele Sekunden vorbei sein sollte, statt nachzuklappern. aus: so lange klingt die letzte Note eines Stücks
+ * höchstens nach (s). (Audit 9, Befund ZS4, 16.12.2026: Der Walzer lag beim Beginn der Folge ganz im Voraus auf der Uhr
+ * – er spielte über dem Pausenmenü zu Ende, in den Abspann und in die Startszene des nächsten Streams.)
+ */
+export const MUSIK = { vor: 1, spaet: 0.1, blende: 0.02, aus: 2 };
+
 export class Audio {
   /** makeClip: baut das Abspielgerät für Wololo (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
   constructor(makeClip = () => new window.Audio()) {
@@ -43,6 +54,10 @@ export class Audio {
     // kurz leiser (duckFor): bis duckUntil (Zeit des Audio-Kontexts) tragen Motor, Abrollen und Wind nur duckTo
     this.duckUntil = 0;
     this.duckTo = 1;
+    // Musik (MUSIK): die laufenden Stücke, ihr Knoten (in der Pause keiner) und ob sie gerade steht
+    this.stuecke = [];
+    this.musikBus = null;
+    this.musikSteht = false;
   }
 
   /** Ton anhalten (z. B. wenn der Tab in den Hintergrund geht). */
@@ -207,6 +222,7 @@ export class Audio {
       this.absT = 1 / 14;
       this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + OPTIK.random() * 40, q: 1.2 });
     }
+    this.musikTakt(t, paused);
   }
 
   /** Ein Rad über eine Fuge (game/fahrbahn.js): ein dumpfes Klack, power 0 … 1. */
@@ -222,7 +238,8 @@ export class Audio {
     node.gain.exponentialRampToValueAtTime(0.0001, t0 + a + decay);
   }
 
-  tone(freq, dur = 0.2, type = 'sine', vol = 0.15, when = 0, slideTo = null) {
+  /** Ein Ton (out: wohin er klingt, sonst zu den Geräuschen). */
+  tone(freq, dur = 0.2, type = 'sine', vol = 0.15, when = 0, slideTo = null, out = this.sfx) {
     if (!this.ready) return;
     const ctx = this.ctx;
     const t0 = ctx.currentTime + when;
@@ -232,12 +249,13 @@ export class Audio {
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
     const g = ctx.createGain();
     this.env(g, t0, 0.008, vol, dur);
-    o.connect(g).connect(this.sfx);
+    o.connect(g).connect(out);
     o.start(t0);
     o.stop(t0 + dur + 0.05);
   }
 
-  noiseBurst(dur, vol, { type = 'lowpass', freq = 1000, q = 0.7, when = 0, slideTo = null } = {}) {
+  /** Ein Rauschen (out: wohin es klingt, sonst zu den Geräuschen; versatz: wo im Rauschen es beginnt, sonst zufällig). */
+  noiseBurst(dur, vol, { type = 'lowpass', freq = 1000, q = 0.7, when = 0, slideTo = null, out = this.sfx, versatz = null } = {}) {
     if (!this.ready) return;
     const ctx = this.ctx;
     const t0 = ctx.currentTime + when;
@@ -250,8 +268,8 @@ export class Audio {
     f.Q.value = q;
     const g = ctx.createGain();
     this.env(g, t0, 0.01, vol, dur);
-    n.connect(f).connect(g).connect(this.sfx);
-    n.start(t0, OPTIK.random());
+    n.connect(f).connect(g).connect(out);
+    n.start(t0, versatz ?? OPTIK.random());
     n.stop(t0 + dur + 0.05);
   }
 
@@ -631,15 +649,17 @@ export class Audio {
    * Melodie in C-Dur, gut zwei Sekunden, ohne Text – aufsteigend wie ein Strahl, zum Schluss ein Tusch und ein Plätschern.
    */
   schoennbrunHymne() {
+    if (!this.ready) return;
     const melody = [
       [0, 392, 0.14], [0.15, 523.25, 0.14], [0.3, 659.25, 0.14], [0.45, 783.99, 0.3], [0.8, 659.25, 0.14], [0.95, 783.99, 0.14],
       [1.1, 880, 0.28], [1.42, 783.99, 0.14], [1.57, 659.25, 0.14], [1.72, 587.33, 0.14], [1.87, 523.25, 0.55],
     ];
-    for (const [t, f, d] of melody) this.tone(f, d, 'triangle', 0.06, t);
-    for (const [t, f, d] of [[0, 130.81, 0.4], [0.8, 98, 0.4], [1.87, 130.81, 0.6]]) this.tone(f, d, 'sine', 0.05, t);
-    this.tone(659.25, 0.5, 'sine', 0.022, 1.87);
-    this.tone(783.99, 0.5, 'sine', 0.018, 1.87);
-    this.noiseBurst(0.8, 0.025, { type: 'highpass', freq: 3500, when: 1.95 });
+    const noten = [];
+    for (const [t, f, d] of melody) noten.push(this.musikTon(t, f, d, 'triangle', 0.06));
+    for (const [t, f, d] of [[0, 130.81, 0.4], [0.8, 98, 0.4], [1.87, 130.81, 0.6]]) noten.push(this.musikTon(t, f, d, 'sine', 0.05));
+    noten.push(this.musikTon(1.87, 659.25, 0.5, 'sine', 0.022), this.musikTon(1.87, 783.99, 0.5, 'sine', 0.018));
+    noten.push(this.musikRauschen(1.95, 0.8, 0.025, 3500));
+    this.musik(noten);
   }
 
   /**
@@ -653,17 +673,89 @@ export class Audio {
     const chords = [[174.61, 349.23, 440], [130.81, 329.63, 392], [146.83, 349.23, 440], [130.81, 329.63, 466.16]];
     const melody = [523.25, 587.33, 659.25, 698.46, 783.99, 698.46, 659.25, 587.33, 523.25, 659.25, 783.99, 880, 783.99, 659.25, 587.33, 523.25];
     const bars = Math.max(1, Math.floor(dur / (beat * 3)));
+    const noten = [];
     for (let b = 0; b < bars; b++) {
       const t0 = when + b * beat * 3;
       const [bass, x, y] = chords[b % chords.length];
-      this.tone(bass, beat * 0.9, 'sine', 0.045, t0);
+      noten.push(this.musikTon(t0, bass, beat * 0.9, 'sine', 0.045));
       for (const k of [1, 2]) {
-        this.tone(x, beat * 0.5, 'triangle', 0.018, t0 + k * beat);
-        this.tone(y, beat * 0.5, 'triangle', 0.016, t0 + k * beat);
+        noten.push(this.musikTon(t0 + k * beat, x, beat * 0.5, 'triangle', 0.018));
+        noten.push(this.musikTon(t0 + k * beat, y, beat * 0.5, 'triangle', 0.016));
       }
-      for (let k = 0; k < 3; k++) this.tone(melody[(b * 3 + k) % melody.length], beat * 0.85, 'triangle', 0.03, t0 + k * beat);
+      for (let k = 0; k < 3; k++) noten.push(this.musikTon(t0 + k * beat, melody[(b * 3 + k) % melody.length], beat * 0.85, 'triangle', 0.03));
     }
-    this.noiseBurst(1.4, 0.02, { type: 'highpass', freq: 3800, when: when + bars * beat * 3 });
+    noten.push(this.musikRauschen(when + bars * beat * 3, 1.4, 0.02, 3800));
+    this.musik(noten);
+  }
+
+  // --- Musik (MUSIK) ---------------------------------------------------------------------------
+  /** Eine Note eines Stücks: zur Sekunde t ein Ton (wie tone). */
+  musikTon(t, freq, dur, type, vol) {
+    return [t, (when, out) => this.tone(freq, dur, type, vol, when, null, out)];
+  }
+
+  /** Eine Note eines Stücks: zur Sekunde t ein Plätschern (hohes Rauschen; der Zufall jetzt gezogen wie bisher). */
+  musikRauschen(t, dur, vol, freq) {
+    const versatz = OPTIK.random();
+    return [t, (when, out) => this.noiseBurst(dur, vol, { type: 'highpass', freq, when, out, versatz })];
+  }
+
+  /**
+   * Ein Musikstück spielen: noten = [[Sekunde ab jetzt, spiel(when, out)], …] – spiel legt seinen Ton when Sekunden nach
+   * jetzt auf den Knoten out. Gelegt wird erst kurz vorher (musikTakt), so steht es mit der Pause still.
+   */
+  musik(noten) {
+    if (!this.ready || !noten.length) return;
+    const s = { noten: noten.slice().sort((a, b) => a[0] - b[0]), i: 0, anker: this.ctx.currentTime, pos: 0 };
+    s.ende = s.noten[s.noten.length - 1][0] + MUSIK.aus;
+    this.stuecke.push(s);
+    if (!this.musikSteht) this.musikLegen(s, this.ctx.currentTime);
+  }
+
+  /** Die Noten eines Stücks bis MUSIK.vor Sekunden nach t auf die Uhr legen. */
+  musikLegen(s, t) {
+    if (!this.musikBus) {
+      this.musikBus = this.ctx.createGain();
+      this.musikBus.connect(this.sfx);
+    }
+    while (s.i < s.noten.length && s.anker + s.noten[s.i][0] < t + MUSIK.vor) {
+      const [nt, spiel] = s.noten[s.i++];
+      const when = s.anker + nt - t;
+      if (when > -MUSIK.spaet) spiel(Math.max(0, when), this.musikBus);
+    }
+  }
+
+  /**
+   * Jedes Bild (update): Pause – die Musik blendet aus und merkt sich, wo sie steht (was schon gelegt war, aber noch nicht
+   * erklungen ist, kommt danach noch einmal); weiter – ab dort, über einen neuen Knoten; sonst die nächsten Noten legen.
+   */
+  musikTakt(t, paused) {
+    if (paused !== this.musikSteht) {
+      this.musikSteht = paused;
+      if (paused) {
+        this.musikAus(t);
+        for (const s of this.stuecke) {
+          s.pos = t - s.anker;
+          while (s.i > 0 && s.noten[s.i - 1][0] >= s.pos) s.i--;
+        }
+      } else for (const s of this.stuecke) s.anker = t - s.pos;
+    }
+    if (paused || !this.stuecke.length) return;
+    this.stuecke = this.stuecke.filter((s) => t < s.anker + s.ende);
+    for (const s of this.stuecke) this.musikLegen(s, t);
+  }
+
+  /** Den Knoten der Musik ausblenden und loslassen (was dort noch gelegt ist, bleibt stumm). */
+  musikAus(t) {
+    if (!this.musikBus) return;
+    this.musikBus.gain.setTargetAtTime(0, t, MUSIK.blende);
+    this.musikBus = null;
+  }
+
+  /** Die Musik bricht ab: Ende des Streams, Neustart, Titel, Ende der Folge (game.js, parts/ziel.js). */
+  stopMusik() {
+    if (this.ctx) this.musikAus(this.ctx.currentTime);
+    this.stuecke = [];
   }
 
   record() {
