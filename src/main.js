@@ -713,6 +713,9 @@ function startRun() {
     tvRun.picDone = true;
     takeAlbumShot(tvRun);
   }
+  // das Autoradio ist bei jeder Fahrt zuerst aus (radio.js; der Eigentümer, 27.11.2026: „Standardmäßig sollte das Radio
+  // aus sein“). (Audit 8, Befund UT-2, 16.12.2026: Es lief aus dem Titel oder dem Stream davor weiter)
+  radio.off();
   elsewhere = false;
   runSince = Date.now();
   save.streamNote = null;
