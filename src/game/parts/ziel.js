@@ -107,41 +107,126 @@ export class ZielPart {
       return;
     }
     if (!nx || nx.dist > EXIT_CALL.at) return;
-    // (exitSaidPlan: der Plan, den sie zu dieser Gabelung gesagt hat – null, wenn sie sie still übergeht)
+    // (exitSaidPlan: der Plan, den sie zu dieser Gabelung gesagt hat – null, wenn sie sie still übergeht oder ihre
+    // Ansage verfiel; gesetzt, wenn sie zu sprechen beginnt, exitSaying)
+    this.exitSaidPlan = null;
+    this.exitLaut = null;
     if (nx.dist < EXIT_CALL.late) {
       this.exitSaid = nx.fork;
-      this.exitSaidPlan = null;
       return;
     }
     if (this.charging || this.tv || this.automat || this.t < this.voiceUntil) return;
     if (!nx.exit && this.t - this.exitSaidT < EXIT_CALL.gap) {
       this.exitSaid = nx.fork;
-      this.exitSaidPlan = null;
       return;
     }
     this.exitSaid = nx.fork;
     this.exitSaidT = this.t;
-    this.exitSaidPlan = nx.plan;
-    this.say(exitLine(nx), 'talk', { priority: false, vorn: true, stale: EXIT_CALL.stale });
+    this.exitAsk(nx, EXIT_CALL.stale, false);
   }
 
   /**
    * Die genannte Gabelung voraus: Hat ein Gebot den Plan dort umgedreht, den OMI gesagt hat („Dort fahren wir ab.“ –
    * jetzt bleibt die Route auf der Autobahn, oder umgekehrt), sagt sie gleich dieselbe Ansage mit dem neuen Plan und den
-   * Metern von jetzt. Sie wartet nicht, bis sie frei ist: Die Ansage des neuen Ziels kommt erst nach ihrem Gong und
+   * Metern von dann. Sie wartet nicht, bis sie frei ist: Die Ansage des neuen Ziels kommt erst nach ihrem Gong und
    * dauert, bis die Gabelung fast da ist – unter den Sätzen mit Vorrang kommt zuerst, wer weniger Zeit hat (speech.js),
-   * die Navi-Durchsage danach. Spricht gerade jemand, redet er aus (wartet die Ansage länger als EXIT_CALL.stale,
-   * entfällt sie wie die erste). (Audit 8, Befund N2, 16.12.2026: OMI merkte sich nur die Gabelung, nicht ihren Plan –
-   * ein Gebot zwischen ihrer Ansage und J.lock drehte die Route, und ihr Satz blieb falsch stehen. Wer nach Gehör fuhr,
-   * fuhr falsch.)
+   * die Navi-Durchsage danach. Spricht gerade jemand anderes, redet er aus. (Audit 8, Befund N2, 16.12.2026: OMI merkte
+   * sich nur die Gabelung, nicht ihren Plan – ein Gebot zwischen ihrer Ansage und J.lock drehte die Route, und ihr Satz
+   * blieb falsch stehen. Wer nach Gehör fuhr, fuhr falsch.)
+   * Die Richtigstellung darf warten, bis der Wagen bei EXIT_CALL.fix ist (ihre Frist), und lautet, wie es ist, wenn sie
+   * beginnt (exitWording): Meter und Plan von dann; dreht ein Gebot den Plan bis dahin zurück, entfällt sie. Spricht
+   * OMI noch den Satz, den sie berichtigt, redet sie ihn aus – es sei denn, die Richtigstellung begänne danach erst hinter
+   * EXIT_CALL.fix: Dann endet er, und sie kommt an seine Stelle (speech.js ersetzt, exitZuSpaet). Geht sie trotzdem
+   * verloren, kommt sie wieder, solange sie stimmt und die Gabelung weit genug vorn liegt. Dreht
+   * sich der Plan erst nach EXIT_CALL.fix, kann keine Richtigstellung mehr vor der Gabelung enden: Dann nimmt OMI nur
+   * zurück, was sie gerade noch Falsches sagt oder was noch im Untertitel steht (exitUnsay).
+   * (Audit 9, N2, 16.12.2026: Die Richtigstellung trug die Frist der ersten Ansage, EXIT_CALL.stale, und den Wortlaut vom
+   * Einreihen – hinter einer laufenden Durchsage, dem Sprachstudio, der Navi-Durchsage oder OMIs eigenem, nun falschem
+   * Satz verfiel sie nach 4 s, exitSaidPlan nannte sie trotzdem gesagt, und sie kam nie wieder. Mit der Prüfung von
+   * ansagen-test über 30 Saaten war OMIs letzter Satz an 40 von 278 Gabelungen falsch, deren Plan ein Gebot drehte.)
    */
   exitFix(nx) {
     const said = this.exitSaidPlan;
-    if (!said || nx.plan === said || (nx.plan !== 'exit' && nx.plan !== 'stay') || nx.kind === 'ende' || nx.dist < EXIT_CALL.fix) return;
+    if (!said || nx.plan === said || (nx.plan !== 'exit' && nx.plan !== 'stay') || nx.kind === 'ende') return;
+    if (nx.dist < EXIT_CALL.fix) {
+      this.exitUnsay();
+      return;
+    }
+    // (eine Ansage zu dieser Gabelung ist eingereiht: Sie nimmt den Plan von dann)
+    if (this.exitAsking && this.t < this.exitAsking.until) return;
     if (this.charging || this.tv || this.automat) return;
-    this.exitSaidPlan = nx.plan;
     this.exitSaidT = this.t;
-    this.say(exitLine(nx), 'talk', { priority: false, vorn: true, stale: EXIT_CALL.stale });
+    // Frist: bis der Wagen bei EXIT_CALL.fix ist (fährt er langsamer, kommt sie danach wieder, exitAsking.until)
+    this.exitAsk(nx, Math.max(EXIT_CALL.stale, (nx.dist - EXIT_CALL.fix) / Math.max(this.player.speed, 1)), true);
+  }
+
+  /**
+   * OMIs Ansage zur Gabelung nx.fork einreihen: die erste (fix false) oder eine Richtigstellung. Bis sie beginnt oder
+   * entfällt – höchstens bis zu ihrer Frist stale, dann ist sie verfallen oder mit der Warteschlange verloren –, steht sie
+   * in exitAsking, und exitFix reiht keine zweite ein. Sie lautet, wie es ist, wenn sie beginnt (exitWording); als
+   * Richtigstellung beendet sie OMIs Satz zu dieser Gabelung (exitLaut), wenn sie sonst zu spät käme (exitZuSpaet).
+   */
+  exitAsk(nx, stale, fix) {
+    const ask = { fork: nx.fork, until: this.t + stale + 1, plan: nx.plan, line: null, t0: 0, dur: 0 };
+    ask.wortlaut = () => this.exitWording(ask, fix);
+    const alt = fix ? this.exitLaut : null;
+    this.exitAsking = ask;
+    this.say(exitLine(nx), 'talk', {
+      priority: false,
+      vorn: true,
+      stale,
+      wortlaut: ask.wortlaut,
+      ersetzt: alt ? (cur) => cur.opts.wortlaut === alt.wortlaut && this.exitZuSpaet(alt) : undefined,
+      gesagt: (text, line, d) => this.exitSaying(ask, line, d),
+    });
+  }
+
+  /**
+   * Redete OMI ihren Satz a zu Ende (geschätzte Dauer, echte Stimmen bis SPEECH_SLACK langsamer, dann die Pause der
+   * Sprachausgabe), wäre der Wagen schon bei EXIT_CALL.fix – keine Richtigstellung begänne mehr rechtzeitig.
+   */
+  exitZuSpaet(a) {
+    const nx = this.world.trip().nextExit();
+    if (!nx || nx.fork !== a.fork) return false;
+    return a.t0 + a.dur * SPEECH_SLACK + 0.25 - this.t >= (nx.dist - EXIT_CALL.fix) / Math.max(this.player.speed, 1);
+  }
+
+  /**
+   * Der Wortlaut der Ansage ask, wenn sie dran ist (speech.js wortlaut): mit den Metern und dem Plan von jetzt – oder
+   * null, dann entfällt sie: Die Gabelung liegt nicht mehr vorn, oder die Richtigstellung (fix) hat nichts mehr zu
+   * berichtigen oder käme zu spät (EXIT_CALL.fix).
+   */
+  exitWording(ask, fix) {
+    const nx = this.world.trip().nextExit();
+    let ok = nx && nx.fork === ask.fork && this.exitSaid === ask.fork;
+    if (ok && fix) ok = nx.dist >= EXIT_CALL.fix && (nx.plan === 'exit' || nx.plan === 'stay') && nx.plan !== this.exitSaidPlan;
+    if (!ok) {
+      if (this.exitAsking === ask) this.exitAsking = null;
+      return null;
+    }
+    ask.plan = nx.plan;
+    return exitLine(nx);
+  }
+
+  /** Die Ansage ask beginnt (line: ihr Untertitel, d: ihre Dauer): Von nun an hat OMI ihren Plan dort gesagt. */
+  exitSaying(ask, line, d) {
+    if (this.exitAsking === ask) this.exitAsking = null;
+    if (this.exitSaid !== ask.fork) return;
+    this.exitSaidPlan = ask.plan;
+    this.exitLaut = ask;
+    Object.assign(ask, { line, t0: this.t, dur: d });
+  }
+
+  /**
+   * OMIs letzter Satz zur Gabelung voraus stimmt nicht mehr, und keine Richtigstellung kann mehr vor ihr enden: Spricht
+   * sie ihn noch, endet er; steht er noch im Untertitel, geht er (Audit 9, N2: nichts Falsches stehen lassen).
+   */
+  exitUnsay() {
+    const a = this.exitLaut;
+    if (!a) return;
+    this.exitLaut = null;
+    if (this.speech.current?.opts.wortlaut === a.wortlaut) this.speech.cancelCurrent(true);
+    if (a.line && typeof a.line === 'object') a.line.t = 0;
   }
 
   updateNavi(dt) {

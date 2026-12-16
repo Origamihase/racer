@@ -285,6 +285,9 @@ export class Game {
     this.exitSaid = null;
     this.exitSaidT = -99;
     this.exitSaidPlan = null;
+    // (eine Ansage dazu ist eingereiht und noch nicht begonnen, exitAsk; die zuletzt begonnene, exitSaying)
+    this.exitAsking = null;
+    this.exitLaut = null;
     // Verkehr aus Sicht des Chats: hängt Mini Adam hinter jemandem fest? (siehe watchTraffic)
     this.trafficT = 0;
     this.stuck = false;
@@ -562,9 +565,11 @@ export class Game {
    * announceTarget) – eigener Gong, großer Untertitel, veraltet nie in der Warteschlange. priority: wichtig – vor den
    * anderen in der Warteschlange, und in einer Szene wartet es bis nach ihr (sayHeld); false: Geplauder, entfällt in
    * einer Szene. vorn: nur jetzt wichtig (eine Ausfahrt in 750 Metern, ein Blitzer) – vor den anderen, aber nie nach
-   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE).
+   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE). wortlaut: der
+   * Satz, wie er lautet, wenn er dran ist, oder null: er entfällt; ersetzt: er berichtigt den Satz, für den das wahr ist,
+   * und beendet ihn, falls der noch spricht (beides speech.js); gesagt(text, Untertitel, Dauer): er beginnt.
    */
-  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale } = {}) {
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, wortlaut, ersetzt, gesagt } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     if (!scene && (this.charging || this.tv || this.automat)) {
@@ -590,9 +595,12 @@ export class Game {
         priority: priority || vorn,
         episode: scene && !!this.tv,
         ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
-        onStart: (d) => {
+        ...(wortlaut ? { wortlaut } : {}),
+        ...(ersetzt ? { ersetzt } : {}),
+        onStart: (d, said = text) => {
           nomi.speak(d);
-          line = navi ? this.ui.naviDurchsage(text, d + 1.5) : this.ui.nomi(text, d + 0.8);
+          line = navi ? this.ui.naviDurchsage(said, d + 1.5) : this.ui.nomi(said, d + 0.8);
+          gesagt?.(said, line, d);
         },
         onDrop: () => line && (line.t = 0),
       });

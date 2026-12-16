@@ -183,10 +183,14 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, priority, stale, onStart, onEnd, onDrop }
+   * Text sprechen. opts: { episode, priority, stale, wortlaut, ersetzt, onStart, onEnd, onDrop }
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
-   * zeigt der Aufrufer mit onStart (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der Satz wird nie
-   * oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
+   * zeigt der Aufrufer mit onStart(dur, text) (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der
+   * Satz wird nie oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
+   * wortlaut: Der Satz bekommt seinen Wortlaut erst, wenn er dran ist (() => Text, oder null: er gilt nicht mehr und
+   * entfällt, onDrop) – OMIs Richtigstellung einer Ausfahrt nennt so die Meter und den Plan von dann, nicht die vom
+   * Einreihen. ersetzt: (laufender Satz) => wahr, wenn dieser Satz ihn berichtigt – dann endet er gleich (onDrop): Eine
+   * Richtigstellung fällt nur dem Satz ins Wort, der nicht mehr stimmt (Audit 9, N2, 16.12.2026).
    * Niemand fällt einem anderen ins Wort: Ein neuer Satz wartet, bis der laufende fertig ist – nur eine Folge BrunnenTV
    * beginnt sofort (episode(true), höflich), ihre Sätze (episode) kommen vor allen anderen und der Reihe nach.
    * priority: gehört zu einem Ereignis (OMI, die Navi-Durchsage, Mini Adams Megafon) – vor alle ohne Vorrang, unter sich
@@ -214,6 +218,8 @@ export class Speech {
     // ein Satz der Folge: Was dann noch spricht und nicht zur Folge gehört, endet (wie beim Beginn der Folge, episode)
     const cur = this.current;
     if (opts.episode && cur && !cur.opts.episode) this.cancelCurrent(true);
+    // eine Richtigstellung (opts.ersetzt): Spricht noch der Satz, den sie berichtigt, endet er – er stimmt nicht mehr
+    else if (opts.ersetzt && cur && opts.ersetzt(cur)) this.cancelCurrent(true);
     this.pump();
     return dur;
   }
@@ -331,15 +337,26 @@ export class Speech {
     this.prune();
     if (!this.queue.length || (this.inEpisode && !this.queue[0].opts.episode)) return;
     const item = this.queue.shift();
+    const v = VOICES[item.voiceKey] || VOICES.board;
+    // (ein Satz mit opts.wortlaut steht erst jetzt fest; gilt er nicht mehr, entfällt er, und der nächste ist dran)
+    if (item.opts.wortlaut) {
+      const text = item.opts.wortlaut();
+      if (!text) {
+        rufe(item.opts.onDrop, 'Sprache');
+        this.pump();
+        return;
+      }
+      item.text = text;
+      item.dur = estimateSpeech(text, v.rate);
+    }
     this.busy = true;
     this.current = item;
     item.start = jetzt();
-    const v = VOICES[item.voiceKey] || VOICES.board;
     // Die Rückrufe der Sätze (Untertitel, Spiel) gehen über rufe: Wirft einer, steht der Fehler im Kasten, und die
     // Warteschlange läuft weiter (Audit 9, Befund LF1, 16.12.2026: Ein Fehler in onStart flog aus pump, bevor der Satz
     // seine Uhr hatte – busy blieb stehen, und niemand sprach mehr bis zum nächsten Stream; einer in onDrop oder onEnd
     // ließ die übrigen Rückrufe und den nächsten Satz aus)
-    rufe(item.opts.onStart, 'Sprache', item.dur);
+    rufe(item.opts.onStart, 'Sprache', item.dur, item.text);
     const done = () => {
       if (this.current !== item) return;
       if (item.timer) clearTimeout(item.timer);

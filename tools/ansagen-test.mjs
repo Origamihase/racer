@@ -976,8 +976,18 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 // Satz falsch stehen – wer nach Gehör fuhr, fuhr falsch. Die ganze Art an echten Streams mit echter Sprachausgabe
 // (src/speech.js mit einer Uhr im Spieltakt: Was zu lange wartet, entfällt): Nach jeder Ansage kommt ein Gebot wie im
 // Spiel (changeNavi: James, Ansage des neuen Ziels) zu einem zufälligen Moment zwischen ihr und J.lock, wo es geht auf
-// ein Ziel, das den Plan dort dreht; dazu die Gebote des Spiels selbst. An jeder Gabelung, über die der Wagen fährt,
-// passt das Letzte, was OMI über sie gesagt hat (begonnen, nicht nur eingereiht), zum Plan der Route dort.
+// ein Ziel, das den Plan dort dreht; dazu die Gebote des Spiels selbst (oft ein Bieterduell, das den Plan immer wieder
+// dreht). (Audit 9, N2, 16.12.2026: Die Prüfung lief über die Saaten 11–13 und verlangte nur, dass OMIs letzter
+// begonnener Satz stimmt. Auf dem Stand 4158259 fiel sie schon für die Saaten 11 und 12 durch, über die Saaten 1–17 für
+// 12 – die Richtigstellung verfiel hinter einem laufenden Satz und kam nie wieder –, und dreht ein Gebot den Plan erst
+// hinter EXIT_CALL.fix, kann OMI nichts mehr richtigstellen. Seitdem über 18 Saaten und genauer:)
+// - Jede Ansage OMIs beginnt mit dem Plan, den die Route in diesem Moment dort hat (Wortlaut beim Beginn).
+// - An jeder Gabelung, über die der Wagen fährt, passt das Letzte, was OMI über sie gesagt hat (begonnen und nicht
+//   zurückgenommen), zum Plan der Route dort – außer die Route drehte sich zuletzt erst hinter EXIT_CALL.fix (keine
+//   Richtigstellung endet mehr vor der Gabelung), oder beim Drehen sprach eine andere Stimme, bis der Wagen dort war
+//   (niemand fällt einem anderen ins Wort).
+// - Hinter EXIT_CALL.fix spricht OMI keinen Satz zu der Gabelung weiter, der nicht mehr stimmt, und keiner steht mehr
+//   im Untertitel.
 {
   const vorher = fails;
   const { J } = await import('../src/game/trip.js');
@@ -986,7 +996,11 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
   const T = DATA.BOARD.exit;
   const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
-  const N = { gesagt: 0, gebote: 0, gedreht: 0, korrigiert: 0 };
+  const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
+  // gesagt: Gabelungen mit einem Satz OMIs, gedreht: davon drehte die Route dort einmal gegen ihn, korrigiert: und sie
+  // sagte es; spaet: die Route drehte sich zuletzt hinter EXIT_CALL.fix, besetzt: beim Drehen sprach eine andere
+  // Stimme bis dorthin; ersetzt: ihr laufender Satz endete für die Richtigstellung, zurueck: hinter EXIT_CALL.fix endete er
+  const N = { gesagt: 0, gebote: 0, gedreht: 0, korrigiert: 0, spaet: 0, besetzt: 0, ersetzt: 0, zurueck: 0 };
   const falsch = [];
   const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now };
   const clock = { t: 1e6, timers: [], id: 0 };
@@ -1010,47 +1024,99 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
   performance.now = Date.now;
   try {
-    for (const seed of [11, 12, 13]) {
+    for (let seed = 1; seed <= 18; seed++) {
       const S = makeStream({ seed, endless: true, driver: DRIVERS.mittel });
       const g = S.game;
       const trip = S.trip;
       const sp = new Speech();
       g.speech = sp;
-      // (Untertitel als Zeilen wie in ui.js speak: Bricht ein begonnener Satz ab – eine Folge beginnt –, setzt onDrop t = 0)
-      for (const k of ['nomi', 'naviDurchsage', 'studio', 'studioDurchsage', 'megafon', 'durchsage', 'adam']) g.ui[k] = (text, d) => ({ text, t: d });
+      // (Untertitel als Zeilen wie in ui.js speak, mit ihrem Beginn: Bricht ein begonnener Satz ab, setzt onDrop t = 0;
+      // zu sehen ist die jüngste, deren Zeit noch läuft, ui.js showLine)
+      let zeile = null;
+      let zeilen = [];
+      for (const k of ['nomi', 'naviDurchsage', 'studio', 'studioDurchsage', 'megafon', 'durchsage', 'adam']) g.ui[k] = (text, d) => (zeilen.push((zeile = { text, t: d, ab: g.t })), zeile);
       const rnd = mulberry32(seed * 7919);
-      // was OMI zu welcher Gabelung gesagt hat (der letzte Satz zählt), ob die Route ihr dort einmal widersprach, und
-      // wo das Gebot des Prüfstands je Gabelung kommt (null: gekommen)
-      const said = new Map();
+      // je Gabelung: OMIs Sätze dazu (Plan, Wortlaut, Meter davor, zu Ende oder zurückgenommen, Untertitel), wie sich der
+      // Plan der Route dort drehte (und wer da gerade sprach), wo das Gebot des Prüfstands kommt (null: gekommen)
+      const saetze = new Map();
+      const drehungen = new Map();
       const drehte = new Set();
       const gebot = new Map();
       const say0 = sp.say.bind(sp);
       sp.say = (text, voice, o = {}) => {
-        const nx = /^(Nächste Ausfahrt|Als Nächstes): /.test(text) && trip.nextExit();
+        const nx = ANSAGE.test(text) && trip.nextExit();
         if (!nx) return say0(text, voice, o);
-        const start = (d) => {
-          said.set(nx.fork, { plan: planIn(text), text, dist: nx.fork.s - trip.s, title: nx.title });
-          o.onStart?.(d);
+        const s = { fork: nx.fork, title: nx.title, plan: null, text, d: 0, ende: false, weg: false, sub: null };
+        const start = (d, wort = text) => {
+          Object.assign(s, { plan: planIn(wort), text: wort, d: nx.fork.s - trip.s });
+          saetze.set(s.fork, [...(saetze.get(s.fork) || []), s]);
+          const nun = trip.nextExit();
+          if (nun && nun.fork === s.fork && (nun.plan === 'exit' || nun.plan === 'stay') && nun.plan !== s.plan) falsch.push(`Saat ${seed}, ${s.title}: OMI beginnt „${wort}“, die Route ${nun.plan === 'exit' ? 'fährt dort schon ab' : 'bleibt dort schon'} (${nun.dist.toFixed(0)} m davor)`);
+          zeile = null;
+          o.onStart?.(d, wort);
+          s.sub = zeile;
         };
-        return say0(text, voice, { ...o, onStart: start });
+        const drop = () => {
+          if (s.plan !== null && !s.ende && !s.weg) {
+            s.weg = true;
+            const nun = trip.nextExit();
+            N[nun && nun.fork === s.fork && nun.dist >= EXIT_CALL.fix ? 'ersetzt' : 'zurueck']++;
+          }
+          o.onDrop?.();
+        };
+        const end = () => {
+          s.ende = true;
+          o.onEnd?.();
+        };
+        return say0(text, voice, { ...o, onStart: start, onDrop: drop, onEnd: end });
       };
       const onTrip0 = g.onTrip.bind(g);
       g.onTrip = (e) => {
-        const s = e.type === 'fork' && e.planned && said.get(e.fork);
+        const L = e.type === 'fork' && e.planned ? (saetze.get(e.fork) || []).filter((x) => !x.weg) : [];
+        const s = L[L.length - 1];
         if (s && s.plan) {
           N.gesagt++;
           const d = drehte.has(e.fork);
           if (d) N.gedreht++;
-          if (s.plan !== e.planned) falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.dist.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'}`);
-          else if (d) N.korrigiert++;
+          const w = (drehungen.get(e.fork) || []).at(-1);
+          if (s.plan === e.planned) {
+            if (d) N.korrigiert++;
+          } else if (w && w.dist < EXIT_CALL.fix) N.spaet++;
+          else if (w && w.andere && w.bisFix) N.besetzt++;
+          else falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.d.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'} (gedreht ${w ? w.dist.toFixed(0) + ' m davor' + (w.andere ? ', da sprach ' + w.andere : '') : 'nie'})`);
         }
         return onTrip0(e);
       };
       for (let i = 0; i < 1500 * 30 && !g.over; i++) {
+        // wie sich der Plan an der nächsten Gabelung dreht: wann, wo, und ob gerade eine andere Stimme spricht (keine
+        // Ansage OMIs dazu) – bis der Wagen bei EXIT_CALL.fix ist (bisFix)?
+        const nx0 = trip.nextExit();
+        if (nx0) {
+          const W = drehungen.get(nx0.fork) || [];
+          let w = W.at(-1);
+          if (!w || w.plan !== nx0.plan) {
+            const cur = sp.current;
+            w = { plan: nx0.plan, dist: nx0.dist, cur, andere: cur && !ANSAGE.test(cur.text) ? cur.voiceKey : null, bisFix: false };
+            drehungen.set(nx0.fork, [...W, w]);
+          }
+          if (w.andere && w.cur === sp.current && nx0.dist < EXIT_CALL.fix) w.bisFix = true;
+          // hinter EXIT_CALL.fix: kein Satz OMIs zu dieser Gabelung, der nicht mehr stimmt, spricht weiter oder steht noch
+          // im Untertitel (ein Schritt Spielraum: exitFix nimmt ihn im nächsten zurück)
+          if (nx0.dist < EXIT_CALL.fix && (nx0.plan === 'exit' || nx0.plan === 'stay')) {
+            zeilen = zeilen.filter((z) => z.t > 0 && g.t < z.ab + z.t);
+            for (const s of saetze.get(nx0.fork) || []) {
+              if (s.plan === nx0.plan || s.weg) continue;
+              const spricht = !s.ende && sp.current?.text === s.text;
+              const steht = !!s.sub && zeilen.at(-1) === s.sub;
+              s.falschT = spricht || steht ? (s.falschT ?? 0) + 1 : 0;
+              if (s.falschT === 3) falsch.push(`Saat ${seed}, ${s.title}: ${nx0.dist.toFixed(0)} m vor der Gabelung ${spricht ? 'spricht' : 'zeigt'} OMI noch „${s.text}“, die Route ${nx0.plan === 'exit' ? 'fährt ab' : 'bleibt'}`);
+            }
+          }
+        }
         const nx = trip.nextExit();
-        const s = nx && said.get(nx.fork);
+        const s = nx && (saetze.get(nx.fork) || []).at(-1);
         if (s && s.plan) {
-          if (!gebot.has(nx.fork)) gebot.set(nx.fork, J.lock + 5 + rnd() * Math.max(0, s.dist - J.lock - 5));
+          if (!gebot.has(nx.fork)) gebot.set(nx.fork, J.lock + 5 + rnd() * Math.max(0, s.d - J.lock - 5));
           const at = gebot.get(nx.fork);
           if (at !== null && nx.dist <= at) {
             gebot.set(nx.fork, null);
@@ -1082,9 +1148,11 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     Date.now = saved.now;
     performance.now = saved.perf;
   }
-  ok(!falsch.length, `Ausfahrt-Ansage: ${falsch.length} Gabelungen, an denen OMIs letzter Satz der Route widerspricht:\n    ${falsch.slice(0, 8).join('\n    ')}`);
-  ok(N.gesagt >= 20 && N.gebote >= 10 && N.gedreht >= 10, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);
-  if (fails === vorher) console.log(`  Ausfahrt-Ansage: ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan`);
+  ok(!falsch.length, `Ausfahrt-Ansage: ${falsch.length}× sagt OMI an einer Gabelung, was die Route nicht tut:\n    ${falsch.slice(0, 8).join('\n    ')}`);
+  // (zu wenig Stoff, oder die Ausnahmen nehmen überhand: Dann prüft der Stand nicht mehr, wofür er da ist)
+  ok(N.gesagt >= 120 && N.gebote >= 100 && N.gedreht >= 100 && N.korrigiert >= 90 && N.spaet >= 1 && N.ersetzt >= 1 && N.zurueck >= 1, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);
+  ok(N.spaet + N.besetzt <= 0.15 * N.gedreht, `Ausfahrt-Ansage: An ${N.spaet + N.besetzt} von ${N.gedreht} gedrehten Gabelungen ging keine Richtigstellung mehr (${JSON.stringify(N)})`);
+  if (fails === vorher) console.log(`  Ausfahrt-Ansage: 18 Saaten, ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan (${N.ersetzt}× endete ihr Satz dafür früher); ${N.spaet}× drehte sie sich erst hinter ${EXIT_CALL.fix} m (${N.zurueck}× nahm OMI ihren Satz dort zurück), ${N.besetzt}× sprach beim Drehen eine andere Stimme bis dorthin`);
 }
 
 console.log(`ansagen-test: ${checks} Prüfungen, ${fails} Fehler`);

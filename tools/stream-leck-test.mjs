@@ -78,9 +78,10 @@ const AUSSEN = new Set(['world', 'traffic', 'scenery', 'road', 'sky', 'rain', 'w
  * Verweise des Spiels auf die Fahrt der Welt (trip.js) und ihre Teile: Die Welt legt sie je Stream neu an, ihre Nummern
  * zählen über alle Fahrten der Seite – verglichen wird nur, ob ein Verweis da ist. Game.start setzt jeden davon zurück.
  * travel.trip: travelStep merkt sich die Fahrt des letzten Schritts und rechnet mit einer anderen nicht weiter;
- * route.sec: RouteLog.add vergleicht nur den Abschnitt; exitSaid: die Gabelung der letzten Ausfahrt-Ansage.
+ * route.sec: RouteLog.add vergleicht nur den Abschnitt; exitSaid: die Gabelung der letzten Ausfahrt-Ansage, und so
+ * exitAsking.fork und exitLaut.fork: die Gabelung ihrer eingereihten und ihrer zuletzt begonnenen Ansage (Audit 9, N2).
  */
-const WELT = new Set(['game.travel.trip', 'game.route.sec', 'game.exitSaid']);
+const WELT = new Set(['game.travel.trip', 'game.route.sec', 'game.exitSaid', 'game.exitAsking.fork', 'game.exitLaut.fork']);
 
 const NONE = [];
 const noop = () => {};
