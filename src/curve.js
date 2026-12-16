@@ -151,15 +151,19 @@ export const curveStamp = () => stamp;
 /** Schreibzugriff für den Kurs (course.fill): Lage der Stützstellen (phase), Stützstelle j setzen, danach commit(). */
 export const curveTable = {
   n: CURVE_N,
-  // Lage der ersten Stützstelle in diesem Bild (Meter vor dem Spieler, CURVE_D0 − CURVE_DS < d0 ≤ CURVE_D0)
-  d0: CURVE_D0,
+  // Lage der ersten Stützstelle in diesem Bild (Meter vor dem Spieler, CURVE_D0 − CURVE_DS < d0 ≤ CURVE_D0). Sie steht
+  // nur in der Tabelle selbst (D0_AT): Wer deren Zahlen übernimmt (die Fangboden-Probe liest sie aus der Seite), hat so
+  // auch die Lage. Als eigenes Feld blieb sie dort bei CURVE_D0 stehen, und der CPU-Zwilling der Probe rechnete den
+  // Fangboden bis zu 7,5 m versetzt (Hang bei Cochem: 91 statt 0 Felder anders als auf der Grafikkarte).
+  get d0() {
+    return DATA[D0_AT];
+  },
   ds: CURVE_DS,
   // die Lage, auf die sich die Maße beziehen (CURVE_D0)
   base: CURVE_D0,
   data: DATA,
   /** Die erste Stützstelle liegt d0 Meter vor dem Spieler, Stützstelle j bei d0 + j · ds (siehe CURVE_N). */
   phase(d0) {
-    this.d0 = d0;
     DATA[D0_AT] = d0;
   },
   set(j, qx, qz, th, y, k, xr, g) {

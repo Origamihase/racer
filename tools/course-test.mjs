@@ -559,9 +559,9 @@ function drive(src, label, metres, seed, obey = 1, lite = false) {
     // Die Stützstellen stehen fest in der Welt: auf dem Raster CURVE_DS des Wegs, die erste bis CURVE_DS vor
     // CURVE_D0, und so steht es auch in der Tabelle, die der Shader liest (sonst ruckelt, was innen in einer engen
     // Kurve gestaucht ist: tools/hintergrund-test.mjs)
-    const d0 = curveTable.d0;
+    const d0 = course.d0;
     const raster = Math.abs(s + d0 - CURVE_DS * Math.round((s + d0) / CURVE_DS));
-    if (!(d0 > CURVE_D0 - CURVE_DS && d0 <= CURVE_D0 && raster < 1e-3 && curveTable.data[CURVE_N * 4 + 3] === d0)) ok(false, `${label}: die erste Stützstelle liegt bei s=${fix(s, 0)} ${fix(d0, 3)} m vor dem Spieler, ${fix(raster * 1000, 1)} mm neben dem Raster des Wegs`);
+    if (!(d0 > CURVE_D0 - CURVE_DS && d0 <= CURVE_D0 && raster < 1e-3 && curveTable.d0 === d0)) ok(false, `${label}: die erste Stützstelle liegt bei s=${fix(s, 0)} ${fix(d0, 3)} m vor dem Spieler (in der Tabelle ${fix(curveTable.d0, 3)}), ${fix(raster * 1000, 1)} mm neben dem Raster des Wegs`);
     if (fills > 20) {
       maxFill = Math.max(maxFill, ms);
       sumFill += ms;
