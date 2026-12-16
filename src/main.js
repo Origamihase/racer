@@ -59,7 +59,7 @@ import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach } from './map
 import { recordVisit } from './ui/mapscreen.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
-import { clamp, mulberry32 } from './util.js';
+import { clamp } from './util.js';
 import { setSceneContext } from './scenes/context.js';
 import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, chargeGreet } from './scenes/start.js';
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
@@ -181,8 +181,9 @@ const xxl = new XxlWorld({ scene, road, scenery });
 albumBadges(save);
 const rain = new Rain(scene);
 const traffic = new Traffic(scene, rain);
-// Gegenverkehr auf Orts- und Landstraßen (eigener kleiner Vorrat und eigener Zufall, gesetzt wie der Verkehr: xxlStep)
-const gegen = new Gegenverkehr(scene, { rnd: mulberry32(1121) });
+// Gegenverkehr auf Orts- und Landstraßen (eigener kleiner Vorrat und eigener Zufall – der Bereich „gegenverkehr“, mit dem
+// Stream gesät –, gesetzt wie der Verkehr: xxlStep)
+const gegen = new Gegenverkehr(scene);
 const pickups = new Pickups(scene);
 const tesla = buildTesla();
 // Schaden außen: Dellen, Schrammen, Pflaster, Leuchten, Dampf (baut nur neu, wenn sich der Schaden ändert)

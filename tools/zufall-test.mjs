@@ -12,6 +12,7 @@
 //   bewusst beim echten Zufall: zwei Tabs sollen verschiedene Kennungen haben.
 //   node tools/zufall-test.mjs
 import { readFileSync } from 'node:fs';
+import { mainSource } from './lib/main-source.mjs';
 import { zufall, zufallKeim, mitZufall } from '../src/zufall.js';
 import { mulberry32 } from '../src/util.js';
 
@@ -154,6 +155,58 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   }
   V.random = eigen;
   ok(global > 0, 'Gegenprobe: auch der alte Weg über Math.random wird nicht gezählt – die Prüfung oben sagt nichts');
+}
+
+// --- der Gegenverkehr (Audit 8, Befund W3, 16.12.2026) ----------------------------------------------------------
+// Wie im Spiel ein Gegenverkehr für die ganze Sitzung (main.js, mit seinen Voreinstellungen), je Stream zufallKeim
+// (Game.start) und reset (main/fahrt.js xxlStart), dann dieselbe Fahrt über Orts- und Landstraßen. Zwei Streams mit
+// demselben Keim haben denselben Gegenverkehr – im ersten werden die Wagen neu gebaut, im zweiten kommen sie aus dem
+// Vorrat –, ein anderer Keim gibt anderen. Vorher zog er aus mulberry32(1121), einmal beim Laden der Seite gesät, und
+// der Bau eines Wagens aus derselben Folge.
+{
+  const { Gegenverkehr } = await import('../src/world/xxl/gegenverkehr.js');
+  const { Trip } = await import('../src/game/trip.js');
+  const { findPlace } = await import('../src/map/graph.js');
+  const { autoTarget } = await import('../src/world/xxl/plan.js');
+  const G = new Gegenverkehr(null);
+  const gegenStream = (keim) => {
+    zufallKeim(keim);
+    G.reset();
+    // (von Erlensee über Orts- und Landstraßen nach Hanau, Offenbach und zurück; angekommen: das nächste Ziel)
+    const ziele = ['Hanau', 'Offenbach am Main', 'Hanau', 'Gelnhausen'].map(findPlace);
+    let zi = 0;
+    const trip = new Trip({ rng: mulberry32(21) });
+    trip.setTarget(ziele[zi]);
+    const P = { s: trip.s, x: trip.x, speed: 0, len: 4.7, w: 1.92 };
+    const neu = [];
+    const da = new Set();
+    let gebaut = 0;
+    for (const l of G.pool.values()) gebaut -= l.length;
+    const DT = 1 / 10;
+    for (let i = 0, t = 0; i < (15 * 60) / DT && neu.length < 24; i++) {
+      if (trip.target < 0) trip.setTarget(ziele[(zi = (zi + 1) % ziele.length)]);
+      const prof = trip.profile();
+      P.speed = prof.limit > 0 ? prof.limit / 3.6 : 130 / 3.6;
+      P.s += P.speed * DT;
+      P.x = autoTarget(trip);
+      trip.update(P.s, P.x);
+      G.update(DT, trip, P, trip.shears(), (t += DT));
+      for (const c of G.cars) if (!da.has(c)) da.add(c) && neu.push(`${c.kind}:${c.speed.toFixed(3)}:${c.s.toFixed(1)}`);
+    }
+    for (const l of G.pool.values()) gebaut += l.length;
+    return { bild: neu.join(' '), n: neu.length, gebaut };
+  };
+  const g1 = gegenStream(31);
+  const g2 = gegenStream(31);
+  const g3 = gegenStream(32);
+  ok(g1.n >= 5 && g1.gebaut > 0, `Gegenverkehr: nur ${g1.n} Entgegenkommende, ${g1.gebaut} neu gebaut – die Fahrt prüft nichts`);
+  ok(g2.gebaut < g1.gebaut, `Gegenverkehr: Im zweiten Stream wurden ${g2.gebaut} Wagen neu gebaut (sollten aus dem Vorrat kommen)`);
+  ok(g2.bild === g1.bild, `Gegenverkehr: zweiter Stream mit demselben Keim, anderer Gegenverkehr (${g1.bild.slice(0, 80)} … gegen ${g2.bild.slice(0, 80)} …)`);
+  ok(g3.bild !== g1.bild, 'Gegenverkehr: anderer Keim, derselbe Gegenverkehr (sät der Stream ihn?)');
+  // … und das Spiel baut ihn so: ohne eigenen Zufall (main.js)
+  const bau = [...mainSource().matchAll(/new Gegenverkehr\(([^)]*)\)/g)];
+  ok(bau.length === 1 && !/rnd/.test(bau[0][1]), `main.js baut den Gegenverkehr nicht mit seinen Voreinstellungen: ${bau.map((m) => m[0]).join(' · ')}`);
+  console.log(`Gegenverkehr: zwei Streams mit demselben Keim, je ${g1.n} Entgegenkommende (im ersten Stream ${g1.gebaut} Wagen gebaut, im zweiten ${g2.gebaut})`);
 }
 
 // --- Bild und Klang ---------------------------------------------------------------------------------------------
