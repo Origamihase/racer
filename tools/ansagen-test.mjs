@@ -703,5 +703,71 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   }
 }
 
+// --- Pause: Die Wartezeit der Sätze steht still ----------------------------------------------------------------------
+// (Audit 8, Befund UT-3, 16.12.2026: Die Frist eines wartenden Satzes lief auf der Wanduhr weiter, auch in der Pause –
+// danach verfielen die Ausfahrt (Frist 4 s), der Blitzer (3 s), nach längerer Pause auch OMI mit Vorrang und das Studio.)
+// Was vor der Pause zeitnah gekommen wäre, kommt nach „Weiter“; was in der Pause dazukam, wartet erst ab dann. Wer
+// außerhalb der Pause zu lange wartet, verfällt weiter.
+{
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now };
+  const clock = { t: 0, timers: [], id: 0 };
+  globalThis.setTimeout = (fn, ms = 0) => {
+    clock.timers.push({ id: ++clock.id, at: clock.t + ms, fn });
+    return clock.id;
+  };
+  globalThis.clearTimeout = (id) => (clock.timers = clock.timers.filter((x) => x.id !== id));
+  Date.now = () => clock.t;
+  const run = (ms) => {
+    for (const end = clock.t + ms; clock.t < end; ) {
+      clock.t += 50;
+      for (const x of clock.timers.filter((q) => q.at <= clock.t).sort((a, b) => a.at - b.at)) {
+        clock.timers = clock.timers.filter((q) => q !== x);
+        x.fn();
+      }
+    }
+  };
+  try {
+    const sp = new Speech();
+    const log = [];
+    const say = (text, opts = {}) => sp.say(text, 'board', { ...opts, onStart: () => log.push('spricht: ' + text), onDrop: () => log.push('verfällt: ' + text) });
+    const wartend = [
+      ['Blitzer voraus.', { priority: true, stale: 3 }],
+      ['Ausfahrt rechts.', { priority: true, stale: 4 }],
+      ['Akku bei zwanzig Prozent.', { priority: true }],
+      ['Das Sprachstudio grüßt.', {}],
+    ];
+    for (const lang of [30_000, 300_000]) {
+      log.length = 0;
+      say('Los.');
+      for (const [text, o] of wartend) say(text, o);
+      run(400);
+      sp.pause(true);
+      run(100);
+      say('Während der Pause dazu.');
+      run(lang);
+      sp.pause(false);
+      run(30_000);
+      const fehlt = [...wartend.map(([t]) => t), 'Während der Pause dazu.'].filter((t) => !log.includes('spricht: ' + t));
+      ok(!fehlt.length && !log.some((l) => l.startsWith('verfällt')), `Nach ${lang / 1000} s Pause verfällt, was zeitnah gekommen wäre: ${log.join(' / ')}`);
+    }
+    // ohne Pause verfällt die Ausfahrt weiter, wenn sie zu lange wartet (hinter einem langen Satz), auch wenn
+    // zwischendurch eine Pause war
+    log.length = 0;
+    say('Ein langer Satz, der weit über die Frist der Ausfahrt hinaus spricht und spricht und spricht und spricht.');
+    say('Ausfahrt rechts.', { priority: true, stale: 4 });
+    run(1000);
+    sp.pause(true);
+    run(60_000);
+    sp.pause(false);
+    run(30_000);
+    ok(log.includes('verfällt: Ausfahrt rechts.') && !log.includes('spricht: Ausfahrt rechts.'), `Eine Ausfahrt, die außerhalb der Pause zu lange wartet, kommt doch: ${log.join(' / ')}`);
+    sp.stopAll();
+  } finally {
+    Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
+    Date.now = saved.now;
+  }
+  console.log('  Pause: Die Frist der wartenden Sätze steht still (Blitzer, Ausfahrt, OMI, Studio nach 30 s und 5 min Pause); ohne Pause verfällt die Ausfahrt weiter');
+}
+
 console.log(`ansagen-test: ${checks} Prüfungen, ${fails} Fehler`);
 if (fails) process.exit(1);
