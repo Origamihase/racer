@@ -2,7 +2,7 @@
 // der XXL-Welt stehen bei z = +s, s wächst in einem Stream ohne Ende –, legt seine Inhalte relativ zu einem Bezugspunkt
 // ab. Vorher lagen Bäume, Büsche, Häuser, Dächer und Äcker der Autobahn (scenery.js) bei z = −s, das hob sich erst im
 // Shader in float32 auf: Ab 262 km sprangen sie in Stufen von 3 cm (524 km: 6 cm, 1049 km: 12 cm) statt gleichmäßig.
-// Geprüft ohne Grafik (tools/lib/fakedom.mjs) mit der ganzen Welt (XxlWorld, Straße, Szenerie, Verkehr, Gegenverkehr,
+// Geprüft ohne Grafik mit der ganzen Welt (tools/lib/xxlwelt.mjs: XxlWorld, Straße, Szenerie, Verkehr, Gegenverkehr,
 // Aufbau wie die Proben von Audit 8 „tief-welt“), nach 1000 km auf der Autobahn und von ihr herunter:
 // - Klasse „absolute Lage in float32“: Jedes sichtbare Netz der Szene liegt in der Welt (matrixWorld) und mit jeder
 //   gezeichneten Instanz und Ecke seiner Geometrie bei |z| < 5 km (der Wagen steht bei z = 0).
@@ -14,41 +14,8 @@
 // - Äcker an einer Autobahn, die unterwegs beginnt, liegen sichtbar. Vorher stand ihr Netz am Ursprung, buildSlot
 //   prüfte keepOut(0, 0) – „vor dem Anfang der Autobahn“ – und versteckte alle.
 //   node tools/fernfahrt-test.mjs
-import { installDom } from './lib/fakedom.mjs';
+import { makeWorld, ziele } from './lib/xxlwelt.mjs';
 
-installDom();
-// Zeichenflächen mit Bilddaten (die Straße baut ihre Texturen daraus)
-const createElement = globalThis.document.createElement;
-globalThis.document.createElement = (tag) => {
-  const n = createElement(tag);
-  if (tag !== 'canvas') return n;
-  n.width = n.width || 300;
-  n.height = n.height || 150;
-  const c = n.getContext('2d');
-  const img = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(Math.max(1, w * h * 4)) });
-  const ctx = new Proxy(c, {
-    get: (t, k) => {
-      if (k === 'getImageData') return (x, y, w, h) => img(w, h);
-      if (k === 'createImageData') return (w, h) => (typeof w === 'object' ? img(w.width, w.height) : img(w, h));
-      if (k === 'putImageData') return () => {};
-      if (k === 'canvas') return n;
-      return t[k];
-    },
-    set: (t, k, v) => ((t[k] = v), true),
-  });
-  n.getContext = () => ctx;
-  return n;
-};
-globalThis.window = globalThis.window || globalThis;
-
-const THREE = await import('three');
-const { loadLandscape } = await import('../src/map/landscape.js');
-const { Road } = await import('../src/world/road.js');
-const { Scenery } = await import('../src/world/scenery.js');
-const { XxlWorld, ROAD_OPTS, autoTarget } = await import('../src/world/xxl/world.js');
-const { Traffic } = await import('../src/world/traffic.js');
-const { Gegenverkehr } = await import('../src/world/xxl/gegenverkehr.js');
-const G = await import('../src/map/graph.js');
 const { windSway, setWind, WIND_TAKT_Z, WIND_GLSL } = await import('../src/world/wind.js');
 
 let fails = 0;
@@ -64,68 +31,6 @@ const f = Math.fround;
 const mm = (v) => (v * 1000).toFixed(2) + ' mm';
 // Bezugspunkt der Instanzen der Szenerie (scenery.js REANCHOR; ohne ihn, wie vor Audit 8 TW1: 0)
 const refOf = (sc) => sc.ref ?? 0;
-
-// Landschaft der Karte (Wald, Dorf, Acker neben der Autobahn): ohne sie keine Äcker
-await loadLandscape();
-
-/** Die ganze Welt in Node, ein Schritt wie main.js xxlStep (ohne Kurs und Spiegel). */
-function makeWorld() {
-  const scene = new THREE.Scene();
-  const road = new Road(scene, ROAD_OPTS);
-  const scenery = new Scenery(scene);
-  scenery.warmDone(scenery.warmSamples());
-  const xxl = new XxlWorld({ scene, road, scenery });
-  const traffic = new Traffic(scene, null);
-  const gegen = new Gegenverkehr(scene, {});
-  const W = { scene, road, scenery, xxl, traffic, gegen, p: null, t: 0, frame: null };
-  W.start = () => {
-    xxl.reset();
-    W.p = { s: xxl.trip.s, x: xxl.trip.x, speed: 30, v: 30, len: 4.8, w: 1.9, kmh: 108 };
-    traffic.reset();
-    gegen.reset();
-    W.frame = null;
-    xxl.update(W.p.s, W.p.x, 0, 30, W.t);
-    scenery.reset();
-  };
-  /** m Meter mit Tempo v (m/s) */
-  W.step = (m, v) => {
-    const p = W.p;
-    const dt = m / v;
-    W.t += dt;
-    p.s += m;
-    p.speed = p.v = v;
-    p.x = autoTarget(xxl.trip, null);
-    xxl.update(p.s, p.x, 0, v, W.t);
-    const view = xxl.view;
-    const frame = view ? view.frame : null;
-    traffic.end = xxl.abEnd;
-    traffic.begin = xxl.abBegin;
-    if (frame !== W.frame) {
-      W.frame = frame;
-      traffic.reset();
-      scenery.reset();
-      if (view && view.role === 'ahead') traffic.populate(p.s, v);
-    } else if (xxl.zonesChanged) scenery.invalidate(p.s + 1300);
-    xxl.zonesChanged = false;
-    const sh = view ? xxl.shear.get(view.frame) : null;
-    traffic.shear = sh || null;
-    traffic.passive = !view || view.role !== 'cur';
-    traffic.update(dt, W.t, p, { difficulty: 0.2, leftOpen: false, rain: 0 });
-    traffic.placeAll(p.s);
-    gegen.update(dt, xxl.trip, p, xxl.shear, W.t);
-    road.update(p.s, dt, W.t, 0, 0);
-    scenery.update(p.s, dt);
-    W.scene.updateMatrixWorld(true);
-  };
-  return W;
-}
-
-const DE = G.places.filter((p) => p.cc === 'DE').map((p) => p.i);
-/** Ziele wie in den Proben: fester Zufall je Keim. */
-const ziele = (seed) => {
-  let a = seed * 9973;
-  return () => DE[Math.floor(((a = (a * 16807) % 2147483647) / 2147483647) * DE.length)];
-};
 
 const pfad = (o) => {
   const n = [];
