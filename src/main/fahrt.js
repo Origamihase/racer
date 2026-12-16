@@ -13,7 +13,7 @@ import { tvStop } from '../scenes/tv.js';
 import { kgRun, kgStop } from '../scenes/kaugummi.js';
 import { m } from '../scenes/context.js';
 
-export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, closing: 0 };
+export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, laneDrift: 0, closing: 0 };
 let xxlTrafficFrame = null;
 // Navi der XXL-Fahrt (src/map/navroute.js): Lage auf der Karte, Route und Ansage, alles aus xxl.trip; je Fahrt ein Modell
 export let xxlNav = null;
