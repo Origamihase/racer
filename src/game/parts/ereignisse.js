@@ -113,7 +113,10 @@ export const FACTS = {
   // ohne ihn verläuft der Stream gleich, radar-test) · zum Moment, DS.moment Sekunden lang: geblitzt, rempler
   // (gerempelt), folge (eine Folge BrunnenTV ist eben vorbei), geladen (eben geladen, mit Popcorn), spende (eine große
   // Spende)
-  land: (g) => g.roadKind() === 'conn',
+  // (Audit 9, Befund DA1, 16.12.2026: Das Stichwort fragte nach 'conn', der Verbindungsfahrbahn am Autobahnkreuz –
+  // die [land]-Zeilen und Landstraßen-Durchsagen kamen dort und auf keiner Landstraße. Die Landstraße heißt in trip.js
+  // 'land'.)
+  land: (g) => g.roadKind() === 'land',
   spaet: (g) => Math.floor(g.clock / 60) % 24 >= 20 || Math.floor(g.clock / 60) % 24 < 5,
   mau: (g) => g.eco.level <= 1,
   links: (g) => !!g.left && g.left.open,

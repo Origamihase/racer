@@ -497,6 +497,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   const holds = {
     ab: (at) => at.kind === 'ab',
     ort: (at) => at.kind === 'stadt',
+    // (Audit 9, Befund DA1: ohne diesen Eintrag prüfte holdsAt das Stichwort land mit FACTS selbst)
+    land: (at) => at.kind === 'land',
     regen: (at) => at.rain > 0.3,
     langsam: (at) => at.kmh >= 3 && at.kmh < 90,
     offen: (at) => at.phase === 'offen' && !!at.target,
@@ -564,6 +566,44 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(memes.concat(events).filter((l) => /Betrüger/.test(l)).every((l) => /Navi|Funkloch/.test(l)), 'Running Gags: „Tschüss du Betrüger“ nur gegen Dinge');
   console.log(`  Running Gags: ${memes.length} Zeilen mit Anlass (${[...new Set(memes.flatMap(tags))].length} Stichworte) und ${events.length} bei Ereignissen · im Spiel ${sum.meme} gezeigt, jede zur rechten Zeit`);
   console.log(`  Ansagen: ${audited} Sätze der allgemeinen Vorräte und Durchsagen durchgesehen · im Spiel ${sum.lines} Sätze, ${sum.tagged} mit Stichwort (${Object.entries(sum.keys).map(([k, n]) => k + ' ' + n).join(', ')}; ${sum.durch} Durchsagen), alle zur rechten Zeit · ${sum.funk} Funklöcher, keins in einer Szene · ${sum.studio} Studio-Anlässe „nah“/„Stau“ geprüft`);
+}
+
+// --- Stichworte der Straße: jedes gilt genau auf seiner Abschnittsart -------------------------------------------------
+// (Audit 9, Befund DA1, 16.12.2026: [land] – „auf der Landstraße“ – fragte nach 'conn', der Verbindungsfahrbahn am
+// Autobahnkreuz. Die [land]-Zeilen und die Landstraßen-Durchsagen kamen nur dort und auf keiner Landstraße; geprüft
+// wurde das Stichwort nur gegen sich selbst, holdsAt oben fiel für land auf FACTS zurück.) Jedes Stichwort, das nach der
+// Straße unter dem Wagen fragt (Game.roadKind), steht hier mit den Abschnittsarten der Fahrt (trip.js), die es meint –
+// ein neues ohne Eintrag fällt auf. Es gilt auf genau diesen und auf keiner anderen: im Modell für jede Art, die trip.js
+// baut, und in jeder Sekunde eines Streams ab Bacharach (Landstraße am Rhein, Orte, Autobahn, Kreuze).
+{
+  const STRASSE = { ab: ['ab'], ort: ['stadt'], land: ['land'] };
+  const arten = [...new Set([...read('src/game/trip.js').matchAll(/this\.add\(path, '(\w+)'/g)].map((m) => m[1]))];
+  ok(arten.length >= 8 && arten.includes('land') && arten.includes('conn'), `Stichworte der Straße: Abschnittsarten aus trip.js: ${arten.join(' ')}`);
+  const fragt = Object.keys(FACTS).filter((k) => /roadKind\(|section\??\.kind/.test(String(FACTS[k])));
+  ok(fragt.length && fragt.every((k) => k in STRASSE), `Stichworte der Straße: ${fragt.filter((k) => !(k in STRASSE)).join(', ')} fragt nach der Straße, steht aber nicht in der Tabelle`);
+  for (const [k, soll] of Object.entries(STRASSE)) ok(fragt.includes(k) && soll.every((a) => arten.includes(a)), `Stichworte der Straße: ${k} meint ${soll.join('/')} – fragt nicht nach der Straße, oder trip.js baut die Art nicht`);
+  // im Modell: das echte Game.roadKind über einer Fahrt, die gerade auf einem Abschnitt dieser Art ist
+  const { Game } = await import('../src/game/game.js');
+  for (const art of arten) {
+    const g = { roadKind: Game.prototype.roadKind, offAutobahn: art !== 'ab', world: { trip: () => ({ section: { kind: art } }) } };
+    for (const [k, soll] of Object.entries(STRASSE)) ok(FACTS[k](g) === soll.includes(art), `Stichwort der Straße im Modell: ${k} auf ${art} ist ${FACTS[k](g)}, gemeint ist ${soll.join('/')}`);
+  }
+  // im Stream: in jeder Sekunde, und jede gemeinte Art kommt vor
+  const { places } = await import('../src/map/graph.js');
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 1, endless: true, start: places.find((p) => p.key === 'Bacharach').node });
+  const wahr = Object.fromEntries(Object.keys(STRASSE).map((k) => [k, 0]));
+  const befahren = new Set();
+  for (let i = 0; i < 20 * 60 && sim.step(1); i++) {
+    const art = sim.trip.section.kind;
+    befahren.add(art);
+    for (const [k, soll] of Object.entries(STRASSE)) {
+      const ist = FACTS[k](sim.game);
+      if (ist) wahr[k]++;
+      ok(ist === soll.includes(art), `Stichwort der Straße im Stream: ${k} auf ${art} ist ${ist} (${sim.game.t.toFixed(0)} s ab Bacharach), gemeint ist ${soll.join('/')}`);
+    }
+  }
+  ok(Object.values(wahr).every((n) => n > 0) && ['ab', 'stadt', 'land', 'conn', 'zub'].every((a) => befahren.has(a)), `Stichworte der Straße: der Stream ab Bacharach prüft zu wenig (befahren ${[...befahren].join(' ')}, wahr ${JSON.stringify(wahr)})`);
+  console.log(`  Stichworte der Straße: ${Object.entries(STRASSE).map(([k, a]) => k + ' = ' + a.join('/')).join(', ')} – im Modell auf allen ${arten.length} Abschnittsarten, im Stream ab Bacharach 20 min (${[...befahren].join(' ')}; Sekunden wahr ${Object.entries(wahr).map(([k, n]) => k + ' ' + n).join(', ')})`);
 }
 
 // --- Handy hochkant: die Akku-Karte als kleine Kopie am Rand ---------------------------------------------------------

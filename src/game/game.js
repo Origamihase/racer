@@ -507,7 +507,10 @@ export class Game {
     return true;
   }
 
-  /** Die Straße unter dem Wagen (trip.js: ab, stadt, zub, conn, auf, ramp, park); ohne Fahrt über die Karte: ab. */
+  /**
+   * Die Straße unter dem Wagen (trip.js: ab Autobahn, land Landstraße, stadt Ortsdurchfahrt, zub Zubringer, conn
+   * Verbindungsfahrbahn am Kreuz, ramp, auf, park, term); ohne Fahrt über die Karte: ab.
+   */
   roadKind() {
     const tr = this.world.trip ? this.world.trip() : null;
     return tr && tr.section ? tr.section.kind : 'ab';
