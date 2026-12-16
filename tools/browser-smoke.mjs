@@ -6,15 +6,18 @@
 //   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
 //   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
 //   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
-//   keinen Stream doppelt.
+//   keinen Stream doppelt – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
 //   SMOKE_BILD=probe.png npm run smoke   legt zusätzlich ein Bildschirmfoto ab (der Fahrt, oder dort, wo es hakte)
 import { chromium } from 'playwright';
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const seite = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'index.html')).href + '?debug';
+const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
+const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
 const fehler = [];
 let schritt = '';
 const pruefe = (ok, was) => {
@@ -41,9 +44,19 @@ try {
 
   schritt = 'Laden bis zum Titelbild';
   let t0 = Date.now();
+  // (der Lader in index.html meldet nur, wenn game.js geladen, aber nie gelaufen ist – nie bei einem gewöhnlichen
+  // Laden; das Ladebild ist nach dem Titel fort, darum merkt sich die Seite, was es bis dahin sagte)
+  await page.context().addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const st = document.querySelector('.load-status');
+      if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
+    });
+  });
   await page.goto(seite);
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
   pruefe(await page.isVisible('.screen-title'), 'Titelbild ist nicht sichtbar');
+  const ladeFehler = await page.evaluate(() => window.__ladeFehler);
+  pruefe(!ladeFehler, `Das Ladebild meldete beim Laden einen Fehler: ${ladeFehler}`);
   console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Shader-Programme nach dem Laden (boot übersetzt sie vorab; später darf keins mehr mitten in der Fahrt entstehen)
   const programme = () => page.evaluate(() => __MA.renderer.info.programs.map((p) => p.cacheKey));
@@ -477,6 +490,35 @@ try {
   pruefe(!ohne.fang, 'Fangboden an, obwohl seine Tafeln nicht gezeichnet werden können');
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log(`✓ ohne Farbpuffer in Gleitkomma: Bilder in 8 Bit (${ohne.farben} Farbtöne), kein Render-Ziel unvollständig`);
+
+  // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
+  // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im
+  // regulären Ausdruck nicht). Das Ladebild stand dann für immer bei „OMI wird geweckt …“; jetzt sagt der Lader in
+  // index.html, dass das Spiel in diesem Browser nicht startet. Ein Ordner mit index.html und style.css und einem
+  // game.js, das sich nicht lesen lässt – und einem, das gleich wirft, bevor es den Fehlerkasten gibt.
+  schritt = 'Ladebild, wenn game.js nicht läuft';
+  const kaputt = mkdtempSync(join(tmpdir(), 'smoke-ladebild-'));
+  try {
+    for (const f of ['index.html', 'style.css']) copyFileSync(join(docs, f), join(kaputt, f));
+    for (const [code, was] of [
+      ["self.performance && performance.mark('ma:run');\nclass { }", 'nicht lesbar'],
+      ["throw new Error('Probe vor dem Fehlerkasten');", 'wirft sofort'],
+    ]) {
+      writeFileSync(join(kaputt, 'game.js'), code);
+      const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
+      const p = await ctx.newPage();
+      await p.goto(pathToFileURL(join(kaputt, 'index.html')).href);
+      const text = await p
+        .waitForFunction(() => document.querySelector('.load-status')?.dataset.fehler && document.querySelector('.load-status').textContent, null, { timeout: 15_000 })
+        .then((h) => h.jsonValue())
+        .catch(() => p.textContent('.load-status'));
+      await ctx.close();
+      pruefe(/startet in diesem Browser nicht/.test(text), `game.js ${was}: Das Ladebild sagt „${text}“`);
+    }
+  } finally {
+    rmSync(kaputt, { recursive: true, force: true });
+  }
+  console.log('✓ läuft game.js nicht, sagt es das Ladebild');
   console.log('\nBrowser-Probe grün');
 } catch (e) {
   console.error(`✗ ${schritt}: ${e.message}`);

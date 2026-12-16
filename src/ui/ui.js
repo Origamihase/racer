@@ -52,9 +52,13 @@ const SHORT_LINE = 32;
  * in einer Reihe zwischen ihnen steht: Wo sie nicht in eine Reihe passt, steht die zweite Hälfte darunter, statt
  * abgeschnitten zu werden.
  */
-function splitWait(line) {
-  const m = /^(.+?)( – |(?<=\?) )(.+)$/.exec(line);
-  return m ? [m[1], m[3], m[2] === ' ' ? '\u00a0' : '\u00a0– '] : [line, '', ''];
+export function splitWait(line) {
+  // geteilt an der ersten Stelle mit „ – “ oder einem Leerzeichen hinter „?“ (Audit 9, Befund LF5, 16.12.2026: ohne
+  // Rückblick im Ausdruck – den kennt Safari erst ab 16.4, und ein Ausdruck, den ein Browser nicht versteht, verwirft
+  // dort das ganze Spiel. Teilt genau wie der alte Ausdruck mit Rückblick: tools/mindestbrowser-test.mjs vergleicht
+  // beide)
+  const m = /^(.*?)(?:(.)( – )|(\?)( ))(.+)$/.exec(line);
+  return m ? [m[1] + (m[2] ?? m[4]), m[6], m[3] ? '\u00a0– ' : '\u00a0'] : [line, '', ''];
 }
 
 // Ein Rahmen-Streifen zeigt nur so viele Teile, wie ganz hineinpassen – sonst sind sie an den Enden angeschnitten
