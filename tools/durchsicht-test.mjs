@@ -101,7 +101,10 @@ ok(loch(keil), `Gegenprobe: lathe von π/8 bis 2π lässt einen Keil offen (${pc
 }
 
 // --- 3. Alle Bauteile --------------------------------------------------------------------------------------------
-const KITS = ['town', 'street', 'rest', 'fountains', 'people', 'landmarks'];
+const KITS = ['town', 'street', 'rest', 'fountains', 'people', 'landmarks', 'terminal'];
+// Hälften der Terminals (Schiff, Frachthalle, Verladedach, Tunnelportal) sind am Übergang offen, dort steht die andere
+// Hälfte: Abschnitt 4 prüft sie zusammengesetzt
+const HAELFTE = new Set(['faehre_heck', 'faehre_bug', 'frachthalle', 'verladehalle_ab', 'verladehalle_an', 'tunnelportal_ab', 'tunnelportal_an']);
 let gemessen = 0;
 let niedrig = 0;
 const schlimm = [];
@@ -110,6 +113,7 @@ for (const kk of KITS) {
   const K = city[kk];
   for (const name of K.list()) {
     const info = K.info(name);
+    if (kk === 'terminal' && HAELFTE.has(name)) continue;
     if (!(info.h >= AUGE)) {
       niedrig++;
       continue;
@@ -126,6 +130,30 @@ for (const kk of KITS) {
     schlimm.push([d.anteil, `${kk}/${name}`]);
     ok(!loch(d), `${kk}/${name}: man sieht durch ihn hindurch – ${pct(d.anteil)} der Fläche, ${d.loch} Bildpunkte, am meisten aus Blick ${d.schlimmster} (0 = vorn, 2 = rechts, 4 = hinten; Bild: node tools/durchsicht-bild.mjs ${name} ${d.schlimmster})`);
   }
+}
+// --- 4. Die Überfahrten (Code-Audit 9, DA4): beide Hälften, wie sie am Übergang aneinanderstoßen ----------------------
+// (kit/terminalplan.js: die Abfahrt endet am Übergang, die Ankunft beginnt dort; die Frachthalle der Ankunft ist die
+// der Abfahrt, um 180° gedreht; Verladedach und Portal stehen mit ihrer Mitte neben der Straßenmitte). Darunter wie im
+// Spiel die Fahrbahn mit den Gehwegen (xxl/roadkit.js baut sie durch Schiff, Halle, Dach und Portal hindurch): Ohne
+// sie sähe man durch das offene Autodeck von innen auf die Bordwand.
+const { TERM } = await import('../src/world/kit/terminalplan.js');
+const mitte = (x) => (x[0] + x[1]) / 2;
+for (const [ab, an, len, dreh, dx] of [['faehre_heck', 'faehre_bug', 74, false, 0], ['frachthalle', 'frachthalle', 46, true, 0], ['verladehalle_ab', 'verladehalle_an', 46, false, mitte(TERM.shed.x)], ['tunnelportal_ab', 'tunnelportal_an', 36, false, mitte(TERM.portal.x)]]) {
+  const T = city.terminal;
+  const g = new THREE.Group();
+  const a = T.build(ab);
+  a.position.x = dx;
+  g.add(a);
+  const b = T.build(an);
+  b.position.set(dx, 0, dreh ? -2 * len : -len);
+  if (dreh) b.rotation.y = Math.PI;
+  g.add(b);
+  const bahn = new THREE.Mesh(new THREE.PlaneGeometry(2 * (TERM.inner - 0.85), 2 * len + 20).rotateX(-Math.PI / 2).translate(0, 0.12, -len), new THREE.MeshBasicMaterial());
+  g.add(bahn);
+  const d = durchsicht(dreieckeVon(g, (o) => o.material === water));
+  gemessen++;
+  schlimm.push([d.anteil, `terminal/${ab}+${an}`]);
+  ok(!loch(d), `terminal/${ab} + ${an} (zusammengesetzt): man sieht durch sie hindurch – ${pct(d.anteil)} der Fläche, ${d.loch} Bildpunkte, am meisten aus Blick ${d.schlimmster}`);
 }
 schlimm.sort((a, b) => b[0] - a[0]);
 console.log(`durchsicht: ${gemessen} Bauteile über Augenhöhe gemessen (${niedrig} niedrigere übersprungen) in ${((Date.now() - t0) / 1000).toFixed(1)} s; am durchlässigsten: ${schlimm.slice(0, 4).map(([a, n]) => `${n} ${pct(a)}`).join(', ')}`);

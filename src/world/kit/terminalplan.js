@@ -25,8 +25,9 @@ const cx = (STREET.curbL + STREET.curbR) / 2;
  * Hauptdecks (top), Kiel (keel), Klappe auf dem Kai (ramp) · sea: Wasserspiegel (y), Fuß der Kaimauer (wall), so weit
  * reicht das Becken zu jeder Seite (reach), so weit greift es unter die Kante des Kais (over) · apron: Höhe des
  * Vorfelds (y), Reichweite zu jeder Seite je Art, Abstand vom Anfang bzw. Ende des Abschnitts · hall, shed, portal: Länge der
- * Frachthalle, des Verladedachs und des Tunnels bis zum Übergang · track: Gleis links der Straßenmitte · wagon: Wagen
- * samt Lücke.
+ * Frachthalle, des Verladedachs und des Tunnels bis zum Übergang, x: wie weit Dach bzw. Hügel zu beiden Seiten der
+ * Straßenmitte reichen (sie liegen schief zu ihr: das Gleis liegt links; der Baustein hat seine Mitte in der Mitte
+ * dazwischen) · track: Gleis links der Straßenmitte · wagon: Wagen samt Lücke.
  */
 export const TERM = {
   cx,
@@ -35,8 +36,8 @@ export const TERM = {
   sea: { y: -1.6, wall: -3.2, reach: 1500, over: 0.3 },
   apron: { y: 0.03, reach: { faehre: 160, zug: 100, tunnel: 120, flug: 200 }, start: 12, end: 10 },
   hall: { len: 46 },
-  shed: { len: 46 },
-  portal: { len: 36 },
+  shed: { len: 46, x: [-29, 11.5] },
+  portal: { len: 36, x: [-56, 30] },
   track: -24,
   wagon: 26.5,
 };
@@ -143,11 +144,12 @@ export function planTerminal(opts = {}) {
     add('checkin_kabine', STREET.curbL - 2.5, top, -uC, Math.PI);
     lamps(1, [28, 84, 112].filter((u) => u < front - 10));
     lamps(-1, [32, 100].filter((u) => u < front - 10));
-    for (const u of [80, 136].filter((v) => v < front - 6)) for (const sg of [-1, 1]) add('flutlichtmast', cx + sg * 44, ay, -u, 0);
+    // (am Flughafen vor und hinter den Flugzeugen, deren Flügel bis 31 m zu jeder Seite reichen)
+    for (const u of (art === 'flug' ? [60, 160] : [80, 136]).filter((v) => v < front - 6)) for (const sg of [-1, 1]) add('flutlichtmast', cx + sg * 44, ay, -u, 0);
   } else {
     lamps(1, [front + 14, front + 48, front + 82].filter((u) => u < len - 8));
     lamps(-1, [front + 30, front + 66].filter((u) => u < len - 8));
-    for (const sg of [-1, 1]) add('flutlichtmast', cx + sg * 44, ay, -(front + 40), 0);
+    for (const sg of [-1, 1]) add('flutlichtmast', cx + sg * 44, ay, -(front + (art === 'flug' ? 12 : 40)), 0);
   }
 
   let quay = null;
@@ -200,13 +202,15 @@ export function planTerminal(opts = {}) {
     const W = TERM.wagon;
     const wagon = tunnel ? 'shuttle_wagen' : 'autozug_wagen';
     const lok = tunnel ? 'shuttle_lok' : 'lok';
+    const ext = tunnel ? TERM.portal.x : TERM.shed.x;
+    const mitte = (ext[0] + ext[1]) / 2;
     // Gleis in Stücken von W (je ein Wagen), an der Abfahrt bis genau ans Ende, drüben ab dem Anfang: die Stöße liegen
     // am Übergang aufeinander. Wo das Gleis endet, steht ein Prellbock (am Autozug der Abfahrt die Rampe).
     const gleis = (u0, n) => {
       for (let i = 0; i < n; i++) add('gleis', xT, ay, -(u0 + W * i + W / 2), 0);
     };
     if (!arrival) {
-      add(tunnel ? 'tunnelportal_ab' : 'verladehalle_ab', cx, 0, -front, 0);
+      add(tunnel ? 'tunnelportal_ab' : 'verladehalle_ab', cx + mitte, 0, -front, 0);
       const n = Math.floor((len - 92) / W);
       const u0 = len - n * W;
       for (let i = 0; i < n; i++) add(wagon, xT, ay, -(u0 + W * i + W / 2), 0);
@@ -224,7 +228,7 @@ export function planTerminal(opts = {}) {
       // das Gebäude links hinter dem Gleis (rechts warten die Autos)
       haus(xT - 6, 104);
     } else {
-      add(tunnel ? 'tunnelportal_an' : 'verladehalle_an', cx, 0, 0, 0);
+      add(tunnel ? 'tunnelportal_an' : 'verladehalle_an', cx + mitte, 0, 0, 0);
       const n = Math.floor((front + 30) / W);
       for (let i = 0; i < n; i++) add(wagon, xT, ay, -(W * i + W / 2), 0);
       add(lok, xT, ay, -(n * W + 10), 0);

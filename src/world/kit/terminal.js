@@ -247,6 +247,9 @@ function ferry(b, bow) {
       }
     }
   }
+  // unter dem Autodeck die Stirn des Rumpfs am Kai (darüber liegt die Fahrbahn; ohne sie sähe man vom Kai aus unter
+  // der Fahrbahn hindurch von innen auf die Bordwand)
+  wallZ(F, zQ, -IN, IN, S.keel, 0, dQ, C.hull);
   // Decke des Autodecks mit Querträgern; dazwischen Leuchten
   flat(F, -IN, IN, zA, zB, D, C.ceiling, true);
   if (near) {
@@ -379,7 +382,7 @@ defs.checkin_dach = {
     const m = textPanel(kit.core, 'term-dach:' + title + col, 9.0, 0.5, 512, (c, cw, ch) => {
       c.fillStyle = col;
       c.fillRect(0, 0, cw, ch);
-      c.fillStyle = '#fbf8f0';
+      c.fillStyle = '#f7f5ee';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       fitFont(c, title, Math.round(ch * 0.74), cw - 24);
@@ -462,7 +465,7 @@ defs.terminalhaus = {
     const m = textPanel(kit.core, 'term-haus:' + title + col, 16, 1.0, 512, (c, cw, ch) => {
       c.fillStyle = col;
       c.fillRect(0, 0, cw, ch);
-      c.fillStyle = '#fbf8f0';
+      c.fillStyle = '#f7f5ee';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       fitFont(c, title, Math.round(ch * 0.74), cw - 30);
@@ -599,7 +602,7 @@ defs.frachthalle = {
     const m = textPanel(kit.core, 'term-halle:' + title + col, 16, 1.5, 512, (c, cw, ch) => {
       c.fillStyle = col;
       c.fillRect(0, 0, cw, ch);
-      c.fillStyle = '#fbf8f0';
+      c.fillStyle = '#f7f5ee';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       fitFont(c, title, Math.round(ch * 0.74), cw - 30);
@@ -634,15 +637,20 @@ defs.frachtflugzeug = {
     const top = Y + R;
     const zH = PLANE.hinge;
     // Rumpf vom Scharnier der Nase bis zum Heck (Lathe um die Längsachse), vorn offen mit dem Laderaum
+    // (der Laderaum: dunkler Boden eines Rings knapp in der Haut, Ecke für Ecke wie der Rumpf; eine Scheibe mit
+    // anderen Ecken ließe zwischen sich und der Haut einen Spalt, durch den man von innen auf die Haut sieht)
+    const hold = (r, h) => F.lathe(0, h, 0, [[r * 0.999, 0], [r * 0.999, 0.01]], AIR.hold, { seg, top: false, bottom: true });
     b.xf([0, Y, zH], [-Math.PI / 2, 0, 0], 1, () => {
       F.lathe(0, 0, 0, [[R, 0], [R, 40], [R * 0.93, 45], [R * 0.66, 50.5], [0.55, PLANE.len]], AIR.plane, { seg, top: true });
+      hold(R, 0.5);
     });
-    b.at(0, Y, zH - 0.5, 0, () => F.disc(0, 0, 0, R * 0.98, AIR.hold, { seg }));
     F.box(0, PLANE.deck - 0.12, zH - 0.25, R * 1.6, 0.12, 0.5, AIR.uldDark);
     // Nase hochgeklappt um das Scharnier oben am Rumpf; innen grau
     b.xf([0, top, zH], [PLANE.nase, 0, 0], 1, () => {
-      b.xf([0, -R, 0], [Math.PI / 2, 0, 0], 1, () => F.lathe(0, 0, 0, [[R, 0], [R * 0.97, 2], [R * 0.83, 4.4], [R * 0.56, 6.4], [0.25, 7.8], [0, PLANE.nose]], AIR.plane, { seg, top: false }));
-      b.at(0, -R, 0.02, Math.PI, () => F.disc(0, 0, 0, R * 0.98, AIR.hold, { seg }));
+      b.xf([0, -R, 0], [Math.PI / 2, 0, 0], 1, () => {
+        F.lathe(0, 0, 0, [[R, 0], [R * 0.97, 2], [R * 0.83, 4.4], [R * 0.56, 6.4], [0.25, 7.8], [0, PLANE.nose]], AIR.plane, { seg, top: false });
+        hold(R * 0.99, 0.3);
+      });
     });
     // Cockpit auf dem Rumpf hinter dem Scharnier, Fenster nach vorn
     F.rbox(0, top - 0.9, zH - 7, 4.4, 2.5, 12, 1.9, AIR.plane, { seg: near ? 4 : 2 });
@@ -667,8 +675,11 @@ defs.frachtflugzeug = {
         const zl = -24 - sp * sw;
         const yw = wy + sp * 0.08 - 0.5;
         const yc = yw - 1.75;
-        b.xf([x, yc, zl + 3.6], [-Math.PI / 2, 0, 0], 1, () => F.lathe(0, 0, 0, [[1.2, 0], [1.36, 0.9], [1.3, 4.2], [0.75, 6.6]], AIR.nacelle, { seg: near ? 12 : 6, top: true }));
-        b.at(x, yc, zl + 3.62, 0, () => F.disc(0, 0, 0, 1.12, C.soot, { seg: near ? 12 : 6 }));
+        b.xf([x, yc, zl + 3.6], [-Math.PI / 2, 0, 0], 1, () => {
+          F.lathe(0, 0, 0, [[1.2, 0], [1.36, 0.9], [1.3, 4.2], [0.75, 6.6]], AIR.nacelle, { seg: near ? 12 : 6, top: true });
+          // Einlauf: dunkler Boden knapp hinter der Öffnung, Ecke für Ecke wie die Gondel
+          F.lathe(0, 0.12, 0, [[1.2, 0], [1.2, 0.01]], C.soot, { seg: near ? 12 : 6, top: false, bottom: true });
+        });
         F.box(x, yc + 0.9, zl + 0.6, 0.3, yw - yc - 0.6, 4.6, AIR.nacelle, { skip: 'b' });
       }
     }
@@ -683,6 +694,8 @@ defs.frachtflugzeug = {
       face(F, rL, rT, tT, tL, UP, AIR.plane);
       face(F, lo(rL, 0.35), lo(rT, 0.2), lo(tT, 0.1), lo(tL, 0.12), DOWN, AIR.belly);
       face(F, rL, tL, lo(tL, 0.12), lo(rL, 0.35), [0, 0, 1], AIR.plane);
+      face(F, rT, tT, lo(tT, 0.1), lo(rT, 0.2), [0, 0, -1], AIR.belly);
+      face(F, tL, tT, lo(tT, 0.1), lo(tL, 0.12), [s, 0, 0], AIR.plane);
     }
     // Fahrwerk: Bugfahrwerk hinter dem Scharnier, vier Hauptfahrwerke
     gear(b, 0, zH - 2.5, 0.55, Y - R + 0.2, 1, near);
@@ -907,9 +920,14 @@ defs.verladerampe = {
 };
 
 /** Lage des Gleises und der Pfeiler (x um die Straßenmitte). */
-const SHED = { x0: TERM.track - 5, x1: IN + 2.1, mid: TERM.track + 7.5, y: 7.8 };
+const SHED = { x0: TERM.shed.x[0], x1: TERM.shed.x[1], mid: TERM.track + 7.5, y: 7.8 };
 /** Verladedach über Straße und Gleis (rote Binder, helles Dach); end: 'k' (Übergang hinten) oder 'f' (vorn). */
 function shed(b, end) {
+  // gebaut um die Straßenmitte, verschoben in die Mitte des Dachs (dort steht der Baustein, terminalplan.js)
+  b.at(-(SHED.x0 + SHED.x1) / 2, 0, 0, 0, () => shedBody(b, end));
+  return { w: SHED.x1 - SHED.x0 + 1.0, d: TERM.shed.len, h: SHED.y + 0.6 };
+}
+function shedBody(b, end) {
   const { F, L } = b;
   const near = !b.lod;
   const len = TERM.shed.len;
@@ -924,7 +942,6 @@ function shed(b, end) {
   F.box(xm, y, -len / 2, w + 1.0, 0.6, len, C.canopy, { skip: end });
   L.box(xm, y - 0.004, -len / 2, w + 0.9, 0.004, len - 0.1, C.soffit, { skip: 'tlrfk' });
   if (near) for (const z of [-7, -18, -29, -40]) for (const x of [TERM.track, -4, 4]) flat(L, x - 1.6, x + 1.6, z - 0.2, z + 0.2, y - 0.92, C.warm, true);
-  return { w: w + 1.0, d: len, h: y + 0.6 };
 }
 defs.verladehalle_ab = { kind: 'terminal', far: true, make: (b) => shed(b, 'k') };
 defs.verladehalle_an = { kind: 'terminal', far: true, make: (b) => shed(b, 'f') };
@@ -935,8 +952,14 @@ defs.verladehalle_an = { kind: 'terminal', far: true, make: (b) => shed(b, 'f') 
  * zum Boden ab, über dem Betonkörper steht eine Stirnmauer bis zum Kamm. end: 'f' (Einfahrt vorn bei z = 0, der
  * Übergang hinten) oder 'b' (Übergang vorn, Ausfahrt bei z = −len).
  */
-const PORTAL = { road: 6.8, rail: 7.2, railW: 3.2, block: [TERM.track - 6, IN + 4], top: 9.5, hill: [-56, 30, 12.5], setback: 15 };
+const PORTAL = { road: 6.8, rail: 7.2, railW: 3.2, block: [TERM.track - 6, IN + 4], top: 9.5, hill: [...TERM.portal.x, 12.5], setback: 15 };
 function portal(b, end) {
+  // gebaut um die Straßenmitte, verschoben in die Mitte des Hügels (dort steht der Baustein, terminalplan.js)
+  const [hx0, hx1, hh] = PORTAL.hill;
+  b.at(-(hx0 + hx1) / 2, 0, 0, 0, () => portalBody(b, end));
+  return { w: hx1 - hx0, d: TERM.portal.len, h: hh };
+}
+function portalBody(b, end) {
   const { F, L } = b;
   const near = !b.lod;
   const len = TERM.portal.len;
@@ -975,7 +998,6 @@ function portal(b, end) {
       flat(L, t - 1, t + 1, z - 0.2, z + 0.2, PORTAL.rail - 0.012, C.lamp, true);
     }
   }
-  return { w: hx1 - hx0, d: len, h: hh };
 }
 defs.tunnelportal_ab = { kind: 'terminal', far: true, make: (b) => portal(b, 'f') };
 defs.tunnelportal_an = { kind: 'terminal', far: true, make: (b) => portal(b, 'b') };
