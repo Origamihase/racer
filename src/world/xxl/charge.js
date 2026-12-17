@@ -77,7 +77,7 @@ export const ROLL_T = TA + TB + TC;
  * „Partypeople!“ und winkt dabei wave Sekunden lang aus dem Fenster – sein Gruß folgt in der Warteschlange der
  * Sprachausgabe auf die Meldung, das Winken beginnt mit ihm (main.js streamStart); dann grüßt OMI.
  */
-export const SCENE = { plug: [0.9, 2], flap: [1.25, 1.6], roll: 1.6, chime: 2, live: 0.5, wave: 1.3, skip: 0.3 };
+export const SCENE = { plug: [0.9, 2], flap: [1.25, 1.6], roll: 1.6, chime: 2, live: 0.5, wave: 1.3 };
 SCENE.end = SCENE.roll + ROLL_T;
 SCENE.inside = SCENE.end - 1.45;
 

@@ -748,7 +748,7 @@ function startRun() {
   chargeRun.id++;
   state = 'charge';
   if (!chargeBegin()) toDrive();
-  // die Taste, die „Losfahren“ ausgelöst hat, soll die Startszene nicht gleich überspringen
+  // die Taste, die „Losfahren“ ausgelöst hat, zählt im ersten Bild am Steuer nicht mehr
   input.endFrame();
   performance.mark('ma:started');
 }
