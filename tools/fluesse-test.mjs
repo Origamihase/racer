@@ -360,7 +360,7 @@ for (const { p, len, rv } of towns) {
     const own = {};
     const g = { matrix: new THREE.Matrix4(), river: {}, visible: false, pending: false, update() {} };
     const it = { sec: { s0: 1000, s1: 1000 + len, frame: 7 }, path: {}, plan: { river: rv }, group: g, hidden: false };
-    const self = { kit: { setWater() {} }, items: new Map([['k', it]]), band: { on: true, x: 0, z: 0, nx: 0, nz: 1, half: 0, reach: 0, d: 0 }, riverBand: Towns.prototype.riverBand };
+    const self = { kit: { setWater() {} }, items: new Map([['k', it]]), holes: [], band: { on: true, x: 0, z: 0, nx: 0, nz: 1, half: 0, reach: 0, d: 0 }, riverBand: Towns.prototype.riverBand };
     const shear = new Map([[7, { a: 40, b: 0.2 }]]);
     Towns.prototype.update.call(self, 0, shear, 0, 0, own);
     ok(g.visible && g.river.visible === false && !self.band.on, `${name}: am Abzweig neben dem Weg des Wagens kein Fluss, der Boden bleibt ganz`);

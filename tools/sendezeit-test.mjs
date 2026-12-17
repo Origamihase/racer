@@ -123,6 +123,16 @@ let probe = -1;
 // bis die Uhr am zweiten Abend 20 Uhr vorbei ist (Sendezeit 26 h, der Rekord lange geknackt)
 while (g.clock < 24 * 60 + 20 * 60 + 5 && g.t < 6 * 3600 && !g.over) {
   S.step(0.5);
+  // die Lage bauen: Bis drei Wetten aufs Navi-Ziel angeboten sind, fällt der Zuschlag, sobald das Ziel 2 bis 8 Minuten
+  // voraus liegt (wie spielspass-test 4b). Der Zuschlag des Spiels fällt fünf Kilometer vor dem Brunnen; ob die Wette
+  // dort passt (WETTEN.ziel.ok: mehr als 75 s Fahrzeit), hängt an der Straße davor – über sechs Saaten bei 26 von 88
+  // Zuschlägen. (Gebote über Überfahrten, 17.12.2026: Mit Saat 1 passte sie bei keinem der zwölf Zuschläge des Streams,
+  // 73 s, 73 s, 72 s …, und die Probe fiel durch, ohne dass an der Wette etwas falsch war.) Wann der Zuschlag fällt,
+  // prüft diese Probe nicht; sie prüft die Wette in der Uhr (Abschnitt 4).
+  if (offers.length < 3 && g.auction.phase === 'offen' && g.navi.target && !g.navi.stopping && !g.wetten.offer && !g.wetten.bet) {
+    const s = g.navi.driveSecs();
+    if (s > 120 && s < 480) g.zuschlag();
+  }
   // die Wette aufs Navi-Ziel kommt, sobald sie passt, und wird angenommen; andere Angebote verfallen
   if (!g.wetten.offer && !g.wetten.bet && WETTEN.ziel.ok(g)) g.wetten.next = Math.min(g.wetten.next, g.t);
   if (g.wetten.offer && g.wetten.offer.kind === 'ziel' && !g.wetten.bet) g.honk();

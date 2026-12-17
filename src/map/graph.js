@@ -180,7 +180,11 @@ export const COST = {
   exit: 1, // Ausfahrt nehmen
   enterAb: 4, // Verbindungsrampe, Auffahrt, Einfädeln
   enterLand: 0.5,
-  transit: { faehre: (km) => 60 + km * 0.5, zug: (km) => 40 + km, flug: (km) => 400 + km * 0.05 },
+  // (ein Flug nur dorthin, wohin keine Straße und keine Fähre führt: Kostete er wie bis zum 17.12.2026 400 + km × 0,05,
+  // flog das Navi nach Barcelona, Béziers, Valencia oder Lissabon über Palma und nahm von dort die Fähre zurück aufs
+  // Festland. Teurer als jede Route ohne Flug – die teuerste kostet 6.584 (Vancouver – Key West, 6.443 km), zwei Flüge
+  // über 8.000 – bleibt er für Übersee, Madeira und Teneriffa; tools/ueberfahrten-test.mjs prüft das für alle Knoten.)
+  transit: { faehre: (km) => 60 + km * 0.5, zug: (km) => 40 + km, flug: (km) => 4000 + km * 0.05 },
 };
 /** Richtgeschwindigkeiten in m/s für die Schätzung der Fahrzeit auf der Spielstrecke. */
 export const PACE = { ab: 38, land: 24, stadt: 13, rampe: 21, transit: 25 };
@@ -330,6 +334,20 @@ export function excursion(placeIdx) {
 
 /** Überfahrt (Fähre, Autozug, Luftfracht)? Alle anderen Übergänge sind Straße. */
 const isTransit = (t) => COST.transit[t.type] !== undefined;
+/**
+ * Knoten, an denen keine Straße weiterführt, nur Überfahrten (Helgoland, Föhr, Sylt, Dublin, Palma, Madeira, Kapstadt …):
+ * Wer dort mit einer Überfahrt ankommt, fährt nicht mit der nächsten weiter – eine solche Insel ist Ziel, nie Umsteige-
+ * platz. (Sonst setzte das Navi von Cuxhaven nach Büsum über Helgoland über – zwei Fähren statt der Straße um die
+ * Elbe –, und es sagte „Fähre nach Helgoland“ zu einem Ziel in Dithmarschen.)
+ */
+const INSEL = new Uint8Array(nodes.length);
+for (const nd of nodes) INSEL[nd.i] = nd.edges.length > 0 && nd.edges.every((de) => COST.transit[edges[de >> 1].kind] !== undefined) ? 1 : 0;
+/**
+ * Stiege der Weg im Zustand st um: kam er mit dem Übergang t an und ginge mit t2 weiter, beides Überfahrten, und st ist
+ * eine solche Insel? Gilt in der Routensuche (routeGoal, routeFrom) und ebenso in der Fahrt, wenn sie an einem Knoten
+ * die Weiterfahrt wählt (trip.js pickLeave; Durchsicht DA4, L2: Sonst setzte sie doch über Helgoland nach Büsum über).
+ */
+export const umsteigen = (st, t, t2) => st >= NE && INSEL[st - NE] === 1 && isTransit(t) && !!t2 && isTransit(t2);
 
 /**
  * Der beste Weg von überall zu einem Ort. Ergebnis je Zustand: Kosten (cost), Kartenkilometer (km),
@@ -365,6 +383,7 @@ export function routeGoal(goal, ex, road = false) {
     if (c > cost[st]) continue;
     for (const t of BACK[st]) {
       if (road && isTransit(t)) continue;
+      if (umsteigen(st, t, next[st])) continue;
       const nc = c + t.cost;
       if (nc < cost[t.from]) {
         cost[t.from] = nc;
@@ -380,8 +399,10 @@ export function routeGoal(goal, ex, road = false) {
 }
 
 /**
- * Kosten, Kartenkilometer und Fahrzeit von einem Zustand zu allen Knoten (für die Auswahl neuer Navi-Ziele).
- * road: nur über Straßen, ohne Überfahrten.
+ * Kosten, Kartenkilometer und Fahrzeit von einem Zustand zu allen Knoten (für die Auswahl neuer Navi-Ziele), dazu je
+ * Zustand die Kilometer auf Straßen (drive: ohne die Überfahrten selbst – was der Wagen wirklich fährt), die
+ * Kilometer am Boden (boden: Straßen, Fähren und Autozüge, ohne Flüge), die Zahl der Überfahrten (hops) und darunter
+ * der Flüge (flights) auf dem Weg. road: nur über Straßen, ohne Überfahrten.
  */
 export function routeFrom(state, road = false) {
   if (!TRANS) buildTransitions();
@@ -389,21 +410,35 @@ export function routeFrom(state, road = false) {
   const cost = new Float64Array(n).fill(Infinity);
   const km = new Float64Array(n).fill(Infinity);
   const secs = new Float64Array(n).fill(Infinity);
+  const drive = new Float64Array(n).fill(Infinity);
+  const boden = new Float64Array(n).fill(Infinity);
+  const hops = new Uint8Array(n);
+  const flights = new Uint8Array(n);
+  const via = new Array(n).fill(null); // der Übergang, über den der beste Weg in den Zustand kam
   cost[state] = 0;
   km[state] = 0;
   secs[state] = 0;
+  drive[state] = 0;
+  boden[state] = 0;
   const heap = new Heap();
   heap.push(0, state);
   while (heap.size) {
     const [c, st] = heap.pop();
     if (c > cost[st]) continue;
     for (const t of TRANS[st]) {
-      if (road && isTransit(t)) continue;
+      const hop = isTransit(t);
+      if (road && hop) continue;
+      if (umsteigen(st, t, via[st])) continue;
       const nc = c + t.cost;
       if (nc < cost[t.to]) {
         cost[t.to] = nc;
+        via[t.to] = t;
         km[t.to] = km[st] + t.km;
         secs[t.to] = secs[st] + t.secs;
+        drive[t.to] = drive[st] + (hop ? 0 : t.km);
+        boden[t.to] = boden[st] + (t.type === 'flug' ? 0 : t.km);
+        hops[t.to] = hops[st] + (hop ? 1 : 0);
+        flights[t.to] = flights[st] + (t.type === 'flug' ? 1 : 0);
         heap.push(nc, t.to);
       }
     }
@@ -411,9 +446,9 @@ export function routeFrom(state, road = false) {
   const toPlace = (pi) => {
     const st = NE + places[pi].node;
     const ex = excursion(pi);
-    return { cost: cost[st] + ex.cost, km: km[st] + ex.km, secs: secs[st] + ex.secs };
+    return { cost: cost[st] + ex.cost, km: km[st] + ex.km, secs: secs[st] + ex.secs, drive: drive[st] + ex.km, boden: boden[st] + ex.km, hops: hops[st], flights: flights[st] };
   };
-  return { cost, km, secs, toPlace };
+  return { cost, km, secs, drive, boden, hops, flights, toPlace };
 }
 
 /** Übergänge eines Zustands (für die Streckenlogik). */

@@ -3,8 +3,11 @@
 // world/xxl/landcover.js, Flüsse riverside.js).
 import { nodes, deFrom } from './graph.js';
 
-/** Länder mit Linksverkehr (Länderkennung der Karte). */
-export const LINKS = new Set(['GB', 'IE', 'MT', 'JP']);
+/**
+ * Länder mit Linksverkehr (Länderkennung der Karte). Südafrika (Kapstadt) fährt ebenfalls links; dorthin kommt der
+ * Wagen erst, seit Gebote per Luftfracht fliegen dürfen (17.12.2026).
+ */
+export const LINKS = new Set(['GB', 'IE', 'MT', 'JP', 'ZA']);
 
 /** Linksverkehr im Land cc? */
 export const linksIn = (cc) => LINKS.has(cc);

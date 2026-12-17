@@ -596,7 +596,12 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 1, endless: true, start: places.find((p) => p.key === 'Bacharach').node });
   const wahr = Object.fromEntries(Object.keys(STRASSE).map((k) => [k, 0]));
   const befahren = new Set();
-  for (let i = 0; i < 20 * 60 && sim.step(1); i++) {
+  // (mindestens 20 Minuten, dann weiter, bis jede gemeinte Art und jedes Stichwort vorkam – höchstens eine Stunde: Wann
+  // die Fahrt das erste Kreuz nimmt, hängt an den Geboten. Seit den Geboten über Fähren, 17.12.2026, kam es mit Saat 1
+  // erst nach 25 Minuten, und die feste Grenze von 20 Minuten meldete „prüft zu wenig“)
+  const genug = () => Object.values(wahr).every((n) => n > 0) && ['ab', 'stadt', 'land', 'conn', 'zub'].every((a) => befahren.has(a));
+  let i = 0;
+  for (; i < 60 * 60 && !(i >= 20 * 60 && genug()) && sim.step(1); i++) {
     const art = sim.trip.section.kind;
     befahren.add(art);
     for (const [k, soll] of Object.entries(STRASSE)) {
@@ -605,8 +610,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
       ok(ist === soll.includes(art), `Stichwort der Straße im Stream: ${k} auf ${art} ist ${ist} (${sim.game.t.toFixed(0)} s ab Bacharach), gemeint ist ${soll.join('/')}`);
     }
   }
-  ok(Object.values(wahr).every((n) => n > 0) && ['ab', 'stadt', 'land', 'conn', 'zub'].every((a) => befahren.has(a)), `Stichworte der Straße: der Stream ab Bacharach prüft zu wenig (befahren ${[...befahren].join(' ')}, wahr ${JSON.stringify(wahr)})`);
-  console.log(`  Stichworte der Straße: ${Object.entries(STRASSE).map(([k, a]) => k + ' = ' + a.join('/')).join(', ')} – im Modell auf allen ${arten.length} Abschnittsarten, im Stream ab Bacharach 20 min (${[...befahren].join(' ')}; Sekunden wahr ${Object.entries(wahr).map(([k, n]) => k + ' ' + n).join(', ')})`);
+  ok(genug(), `Stichworte der Straße: der Stream ab Bacharach prüft auch nach ${Math.round(i / 60)} min zu wenig (befahren ${[...befahren].join(' ')}, wahr ${JSON.stringify(wahr)})`);
+  console.log(`  Stichworte der Straße: ${Object.entries(STRASSE).map(([k, a]) => k + ' = ' + a.join('/')).join(', ')} – im Modell auf allen ${arten.length} Abschnittsarten, im Stream ab Bacharach ${Math.round(i / 60)} min (${[...befahren].join(' ')}; Sekunden wahr ${Object.entries(wahr).map(([k, n]) => k + ' ' + n).join(', ')})`);
 }
 
 // --- Handy hochkant: die Akku-Karte als kleine Kopie am Rand ---------------------------------------------------------

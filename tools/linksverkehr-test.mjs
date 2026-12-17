@@ -1,5 +1,5 @@
 // Prüfstand Linksverkehr (Besitzer, 08.12.2026, Idee 9 aus dem Wissensarchiv): In GB, IE, MT und JP fährt der Verkehr
-// links. Die Simulation rechnet dort eine seitenverkehrte Welt, gezeichnet wird gespiegelt (world/spiegel.js). Geprüft:
+// links, dazu in Südafrika (Kapstadt, erreichbar seit die Gebote fliegen, 17.12.2026). Die Simulation rechnet dort eine seitenverkehrte Welt, gezeichnet wird gespiegelt (world/spiegel.js). Geprüft:
 // die Länder der Abschnitte (gewechselt wird nur zwischen den beiden Terminals einer Überfahrt), die Kurven (die
 // Simulation krümmt sich andersherum, die Straße im Navi bleibt die echte), Landschaft, Ufer und Brücken auf der
 // richtigen Seite, das Tauschen der Seiten in Texten, Mini Adams erste Fahrt links und die Box des Bundesamts, und die
@@ -44,8 +44,8 @@ function rng(seed) {
 }
 
 // --- 1. Länder ------------------------------------------------------------------------------------------------------
-ok([...LINKS].sort().join() === 'GB,IE,JP,MT', 'Länder mit Linksverkehr: ' + [...LINKS].join());
-for (const cc of ['GB', 'IE', 'MT', 'JP']) ok(G.nodes.some((n) => n.cc === cc), `kein Knoten in ${cc}`);
+ok([...LINKS].sort().join() === 'GB,IE,JP,MT,ZA', 'Länder mit Linksverkehr: ' + [...LINKS].join());
+for (const cc of LINKS) ok(G.nodes.some((n) => n.cc === cc), `kein Knoten in ${cc}`);
 
 /** Fährt dem Navi nach (wie trip-test), bis die Fahrt links fährt und weiter metres Meter; ruft each(trip) je Schritt. */
 function fahrt(ziel, seed, metres, each) {

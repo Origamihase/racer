@@ -237,14 +237,22 @@ function alteMarken(z) {
   return [...z].filter(([, v]) => typeof v === 'number' && v >= SPRUNG - 1 && v < SPRUNG + 1e5).map(([k, v]) => `${k} = ${v.toFixed(1)}`);
 }
 
+/** Der nächste Ladepark voraus (keine Ladesäule eines Orts): am geplanten Weg oder als Abstecher über Straßen. */
+const ladeparkVoraus = (h) => h.trip.restsAhead(30, () => true, 0, true).find((q) => !(q.post >= 0) && q.park >= 0);
+
 /**
- * Der erste Stream: lang (1.500 s mit Folgen, Zielen, Geboten), dann ein Sprung der Spielzeit um SPRUNG Sekunden (die
- * geplanten Kleinigkeiten springen mit), danach Zeitmarken über die echten Wege und noch zwei Minuten Fahrt.
+ * Der erste Stream: lang (1.500 s mit Folgen, Zielen, Geboten, dann weiter, bis ein Ladepark voraus liegt), dann ein
+ * Sprung der Spielzeit um SPRUNG Sekunden (die geplanten Kleinigkeiten springen mit), danach Zeitmarken über die echten
+ * Wege und noch zwei Minuten Fahrt.
  */
 function ersterStream(h) {
   const g = h.game;
   beginne(h);
   fahre(h, 1500);
+  // die Akku-Prüfung unten braucht einen Ladepark voraus. Auf einer Insel und in Übersee gibt es keinen, nur die
+  // Ladesäulen der Orte (Gebote über Überfahrten, 17.12.2026: Zusammen mit main nach dem Sammel-PR #255 flog der erste
+  // Stream nach Madeira und stand nach 1.500 s vor Funchal). Dann fährt er weiter, bis ein Gebot zurückführt.
+  for (let mehr = 0; !ladeparkVoraus(h) && !g.over && mehr < 3600; mehr += 30) fahre(h, 30);
   g.t += SPRUNG;
   for (const q of g.queue) q.at += SPRUNG;
   // das Autoradio (onRadio: radioT), die Hupe (lastHorn; nimmt eine angebotene Wette an), der Rückwärtsgang
@@ -254,8 +262,8 @@ function ersterStream(h) {
   g.onGear('R');
   g.useMegafon();
   // OMI prüft den eingeplanten Ladepark auf „zu weit“ (Akku.journeyBattery: recheck, keep) – wie bei 60 % Akku
-  const park = h.trip.restsAhead(30, () => true, 0, true).find((q) => !(q.post >= 0) && q.park >= 0);
-  ok(!!park, 'Prüfstand: kein Ladepark voraus, die Akku-Prüfung läuft nicht');
+  const park = ladeparkVoraus(h);
+  ok(!!park, 'Prüfstand: kein Ladepark voraus (auch nicht nach einer Stunde mehr Fahrt), die Akku-Prüfung läuft nicht');
   if (park) {
     h.trip.setStop(park.park);
     g.player.battery = 60;

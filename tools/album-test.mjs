@@ -280,6 +280,9 @@ const pic = (n, len) => 'data:image/webp;base64,' + String(n % 10).repeat(len - 
     ausland: { line: line('Erlensee', 'Hamburg', null, 'Danzig'), marks: [mark('brunnen', 'Hamburg', 102), mark('brunnen', 'Danzig', 1003)] },
     ffm: { line: line('Erlensee', 'Frankfurt am Main', 'Mainz', 'Wiesbaden'), marks: [mark('brunnen', 'Frankfurt am Main', 1), mark('brunnen', 'Mainz', 2), mark('laden', 'Wiesbaden')] },
     sued: { line: line('Erlensee', 'Frankfurt am Main', 'Karlsruhe', 'Stuttgart', 'München'), marks: [mark('brunnen', 'Frankfurt am Main', 1), mark('brunnen', 'Stuttgart', 2), mark('laden', 'Karlsruhe'), mark('brunnen', 'München', 3)] },
+    // mit Luftfracht (seit 17.12.2026): von Erlensee über New York City nach Los Angeles, dann nach Tokio und Kapstadt –
+    // Start, Marken und Auto ganz im Bild (Durchsicht DA4, L7: Bis dahin blieb die Karte bei ganz Europa)
+    uebersee: { line: line('Erlensee', 'Frankfurt am Main', null, 'New York City', 'Chicago', null, 'Los Angeles', null, 'Tokio', null, 'Kapstadt'), marks: [mark('brunnen', 'New York City', 4), mark('brunnen', 'Chicago', 5), mark('laden', 'Los Angeles'), mark('brunnen', 'Tokio', 6), mark('brunnen', 'Kapstadt', 7)] },
   };
   // Kartengrößen wie im Abspann gemessen: 1280×720, 1600×900, Handy hochkant 390×844 und quer 844×390
   const SIZES = [[730, 290], [1018, 290], [332, 230], [530, 290]];

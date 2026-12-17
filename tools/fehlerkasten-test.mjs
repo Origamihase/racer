@@ -54,7 +54,7 @@ const STILL = [
   ['src/ui/first-tips.js', 'return localStorage.getItem(KEY)', 'Speicher gesperrt: Tipps von vorn'],
   ['src/ui/first-tips.js', 'localStorage.setItem(KEY, tips.stored)', 'Speicher gesperrt: Tipps nur für diese Sitzung'],
   ['src/ui/fullscreen.js', 'requestFullscreen', 'Browser: Vollbild verweigert'],
-  ['src/ui/mapscreen.js', 'trip.reach().km', '* Karte: ist der Weg nicht zu rechnen, fehlt nur die Zeile 🛣️ (der try-Block umschließt die Wegberechnung des Spiels; ohne Straße steht dort „Kein Straßenweg“)'],
+  ['src/ui/mapscreen.js', 'trip.reach().km', '* Karte: ist der Weg nicht zu rechnen, fehlt nur die Zeile „Weg“ (der try-Block umschließt die Wegberechnung des Spiels; ohne Weg steht dort „Kein Weg“)'],
   ['src/ui/touch.js', 'z.setPointerCapture(e.pointerId)', 'Browser: ältere ohne setPointerCapture'],
   ['src/ui/touch.js', 'b.setPointerCapture(e.pointerId)', 'Browser: ältere ohne setPointerCapture'],
 ];

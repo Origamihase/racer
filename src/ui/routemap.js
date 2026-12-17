@@ -10,7 +10,10 @@ const PAD = 30; // Rand um die Route (CSS-Bildpunkte): Platz für Marken und Aut
 const EDGE = 3; // Namen bleiben so weit vom Rand der Karte …
 const CORNER = 14; // … und aus ihren runden Ecken (style.css .route-map-wrap border-radius)
 const CAR_R = 12; // halbe Breite des Autos (drawCar mit 20 Bildpunkten) für die Namen, die ihm ausweichen
-const MIN_B = 4; // gröbste Stufe (ganz Europa auf einer Handbreit)
+// gröbste Stufe: Alle Orte der Karte, von Vancouver bis Tokio und Kapstadt, passen auch auf die kleinste Karte (332 × 230,
+// Handy hochkant). Bis zum 17.12.2026 war es Stufe 4, ganz Europa auf einer Handbreit: Seit die Gebote fliegen, lag eine
+// Route mit Flug dann zum Teil außerhalb der Karte (Durchsicht DA4, L7: Start oder Ziel in 48 von 185 Fällen)
+const MIN_B = 0;
 const MAX_B = 19; // feinste Stufe: auch eine kurze Route zeigt noch die Gegend
 const START = project(50.2276, 8.9576); // Erlensee, falls der Weg leer ist und kein Startort dabei steht
 // Farben der Marken: Brunnenblau wie „BrunnenTV XXL“ im Titel, Grün wie der Ladestopp im Navi

@@ -201,4 +201,48 @@ export function durchsicht(tris, { n = 8, w = 96, h = 72, vorn = false, strasse 
   return { anteil: flaeche ? loch / flaeche : 0, loch, flaeche, schlimmster, hoehe: b[4] };
 }
 
+/** Ein Blick vom Auge o auf das Ziel tgt mit dem Öffnungswinkel fov (Grad, senkrecht). */
+function blickAuf(o, tgt, fov, vw) {
+  const f = sub(tgt, o);
+  const fl = Math.hypot(...f);
+  const fw = f.map((x) => x / fl);
+  let r = cross(fw, [0, 1, 0]);
+  const rl = Math.hypot(...r) || 1;
+  r = r.map((x) => x / rl);
+  return { o, fw, r, up: cross(r, fw), th: Math.tan((fov * Math.PI) / 360), vw };
+}
+
+/**
+ * Nahe Blicke auf ein langes Bauteil (Code-Audit 9, Überfahrten, Durchsicht W4, 17.12.2026: Die acht Blicke rundum
+ * stehen bei einem 148 m langen Schiff 77 bis 150 m weit weg, eine fehlende Stirnwand am Aufbau war dort kein ganzer
+ * Bildpunkt). Rundum im Abstand d vom Rand alle step Meter, Auge auf 1,6 m, Blick auf den Rand in 60 % der Höhe; aus dem
+ * Wagen auf der Fahrbahn (bahn: [z0, z1], 1,3 m über der Mitte der rechten Spur, vorwärts und zurück, flach und
+ * hinauf); und die Straße entlang von beiden Enden her (15 bis 120 m), aus dem Wagen (1,3 m) und aus der Drohne (4,8 m).
+ */
+export function nahBlicke(b, { d = 10, step = 8, bahn = null } = {}) {
+  const out = [];
+  const [x0, , z0, x1, y1, z1] = b;
+  const hy = Math.max(2, y1 * 0.6);
+  for (let z = z0; z <= z1 + 1e-6; z += step) for (const s of [-1, 1]) out.push(blickAuf([s < 0 ? x0 - d : x1 + d, 1.6, z], [s < 0 ? x0 : x1, hy, z], 75, out.length));
+  for (let x = x0; x <= x1 + 1e-6; x += step) for (const s of [-1, 1]) out.push(blickAuf([x, 1.6, s < 0 ? z0 - d : z1 + d], [x, hy, s < 0 ? z0 : z1], 75, out.length));
+  if (bahn) for (let z = bahn[0]; z <= bahn[1] + 1e-6; z += step) for (const dir of [-1, 1]) for (const ty of [3, 12]) out.push(blickAuf([1.2, 1.3, z], [1.2, ty, z + dir * 15], 80, out.length));
+  for (const end of [-1, 1]) for (const D of [15, 30, 60, 120]) for (const x of [-4, 0, 4]) for (const y of [1.3, 4.8]) for (const ty of [4, 9, 14]) {
+    const zE = end > 0 ? z1 : z0;
+    out.push(blickAuf([x, y, zE + end * D], [0, ty, zE - end * 25], 60, out.length));
+  }
+  return out;
+}
+
+/**
+ * Durchsicht aus den nahen Blicken (nahBlicke), jeder Blick für sich, in w × h: [{ loch, flaeche, anteil, o, fw, vw }].
+ * Ein Blick ist ein Loch wie ein ganzes Bauteil (Grenzen setzt der Aufrufer): Nah zählt ein Loch viele Bildpunkte.
+ */
+export function nahDurchsicht(tris, opts = {}, w = 192, h = 144) {
+  if (!tris.length) return [];
+  return nahBlicke(box(tris), opts).map((v) => {
+    const x = rastere(tris, v, w, h);
+    return { loch: x.loch, flaeche: x.flaeche, anteil: x.flaeche ? x.loch / x.flaeche : 0, o: v.o, fw: v.fw, vw: v.vw };
+  });
+}
+
 export { box as grenzen };
