@@ -12,11 +12,12 @@
 //   auslassen     bleibt in der rechten Spur, auch wo das Navi abfahren will (der Weg ändert sich an der Gabelung)
 // Gemessen wird Bild für Bild, wie weit feste Punkte an der Strecke (150 bis 2000 m voraus, bis 600 m daneben, im
 // Bild, näher als 1300 m und nicht in der Rückfaltung) gegenüber der Fahrt des Autos springen: in Pixeln bei 1920
-// Bildpunkten Breite (Blickwinkel 58° hoch, src/main.js). Bis 16.12.2026: spät 21,5, Zielwechsel 454, auslassen 84.
-// Ohne Überblendung bleibt die Welt starr. Nur was tief innen in einer Kurve zum Mittelpunkt hin gestaucht ist (U0 in
-// src/curve.js), ruckelt ein wenig: Die Stützstellen der Tabelle gleiten mit dem Spieler, und die Stauchung hängt
-// empfindlich an der Krümmung zwischen ihnen. Auf der Autobahn bleibt das unter GRENZE_INNEN; in den engen Schleifen
-// der Autobahnkreuze ist es größer, das meldet der Lauf nur.
+// Bildpunkten Breite (Blickwinkel 58° hoch, src/main.js). Bis 16.12.2026: spät 21,5, Zielwechsel 454, auslassen 88.
+// Ohne Überblendung bleibt die Welt starr, auch was tief innen in einer Kurve zum Mittelpunkt hin gestaucht ist (U0 in
+// src/curve.js; höchstens GRENZE_INNEN): Die Stützstellen der Tabelle stehen fest in der Welt (tafelLage in
+// course.js). Bis zur Testfahrt vom 16.12.2026 glitten sie mit dem Spieler, und weil die Stauchung empfindlich an der
+// Krümmung zwischen ihnen hängt, ruckelte das Gestauchte auf der Autobahn bis 1,4 Pixel je Bild, in den engen
+// Schleifen der Autobahnkreuze bis 11,5.
 //
 // Dazu: Die Überblendung rechnet mit Abschriften aus src/curve.js (course.js lädt keine Grafik), die gleich bleiben
 // müssen.
@@ -194,16 +195,17 @@ function fahrt(art, n = 12) {
 // Pixel je Bild: wer dem Navi folgt, sieht nur ein sanftes Ziehen; wer eine Ausfahrt auslässt, deren Weg sich an der
 // Gabelung ändert, ein schnelleres (die Überblendung muss fertig sein, bevor er der Änderung nahekommt)
 const GRENZE = { spät: 6, Zielwechsel: 6, auslassen: 25 };
-const GRENZE_INNEN = 2;
+const GRENZE_INNEN = 0.3;
 for (const art of Object.keys(GRENZE)) {
   const t0 = performance.now();
   const r = fahrt(art);
   ok(r.gabeln >= 12, `${art}: nur ${r.gabeln} Gabelungen gefahren`);
   ok(r.px <= GRENZE[art], `${art}: der Hintergrund springt um ${fix(r.px)} Pixel in einem Bild (höchstens ${GRENZE[art]}), ${r.wo}`);
-  ok(r.innen <= GRENZE_INNEN, `${art}: was innen in einer Autobahnkurve gestaucht ist, ruckelt um ${fix(r.innen)} Pixel (höchstens ${fix(GRENZE_INNEN)}), ${r.innenWo}`);
+  ok(r.innen <= GRENZE_INNEN, `${art}: was innen in einer Autobahnkurve gestaucht ist, ruckelt um ${fix(r.innen, 2)} Pixel (höchstens ${fix(GRENZE_INNEN)}), ${r.innenWo}`);
+  ok(r.kreuz <= GRENZE_INNEN, `${art}: was innen in einer Schleife oder Rampe gestaucht ist, ruckelt um ${fix(r.kreuz, 2)} Pixel (höchstens ${fix(GRENZE_INNEN)}), ${r.kreuzWo}`);
   console.log(
     `${art}: ${r.gabeln} Gabelungen, ${r.bilder} Bilder, größter Sprung ${fix(r.px)} Pixel je Bild (${r.wo}), ${r.ueber3} Bilder über 3 Pixel; ` +
-      `innen gestaucht auf der Autobahn höchstens ${fix(r.innen)}, in Kreuz und Rampe ${fix(r.kreuz)} Pixel (${r.kreuzWo}), ${fix((performance.now() - t0) / 1000)} s`,
+      `innen gestaucht auf der Autobahn höchstens ${fix(r.innen, 2)}, in Kreuz und Rampe ${fix(r.kreuz, 2)} Pixel (${r.kreuzWo}), ${fix((performance.now() - t0) / 1000)} s`,
   );
 }
 
