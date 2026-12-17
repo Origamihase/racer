@@ -1153,8 +1153,9 @@ defs.ladepark = {
     F.box(-9.1, 0.05, -7.0, 1.8, 0.42, 0.5, C.timber);
     F.box(-9.1, 0.47, -7.22, 1.8, 0.4, 0.08, C.timber);
     F.cyl(-11.2, 0.05, -6.2, 0.3, 0.3, 0.95, C.cap, { seg: near ? 10 : 6 });
-    // Pfosten der blauen Tafel vorn links
-    F.cyl(-11.6, 0.05, -0.3, 0.06, 0.06, 3.65, C.steel, { seg: 8 });
+    // Pfosten der blauen Tafel vorn links: hinter dem Blech (Rückseite bei z −0,385), nicht durch die Tafel hindurch,
+    // und er endet unter ihrer Oberkante, sonst stünde er vor dem Stecker
+    F.cyl(-11.6, 0.05, -0.45, 0.06, 0.06, 3.45, C.steel, { seg: 8 });
     F.rbox(-11.6, 2.38, -0.36, 1.24, 1.24, 0.05, 0.08, C.steelLight, { seg: 1 });
     // posts: [x, z, Oberkante (ab Boden des Ladeparks), Art]. Heldenbucht 3: das Auto steht rückwärts eingeparkt (Bug zur
     // Zufahrt, wie an echten Schnellladern), die Säule 1 rechts neben der Bucht steht dann an seiner linken hinteren

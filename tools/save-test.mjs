@@ -35,7 +35,7 @@ globalThis.localStorage = {
     box.delete(k);
   },
 };
-const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, livePending, PENDING_LIVE_MS, SETTLED_MAX } = await import('../src/save.js');
+const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon, GONE_MAX } = await import('../src/save.js');
 const put = (v) => box.set(KEY, typeof v === 'string' ? v : JSON.stringify(v));
 /** Felder der klassischen Autobahn, die kein geladener Stand mehr trägt (save.js RETIRED). */
 const RETIRED = { top: ['mode', 'seenIntro'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
@@ -168,7 +168,24 @@ for (const [what, raw] of [
   ok(s && same(s, DEFAULT_SAVE) && stored === false, 'Gesperrter Speicher: kein Standard-Stand oder Speichern meldet Erfolg');
   locked = false;
   put(AUSBAU);
-  ok(same(resetSave(), DEFAULT_SAVE) && !box.has(KEY), 'Zurücksetzen lässt etwas übrig');
+  box.set(PIC_KEY, '{}');
+  // (der alte Stand bleibt stehen, bis der Aufrufer den neuen schreibt: Ein anderer Tab, der dazwischen liest, fände
+  // sonst keinen; die Bilder sind fort; der neue Stand beginnt eine neue Zeit, era)
+  const neu = resetSave();
+  ok(same({ ...neu, era: '' }, DEFAULT_SAVE) && typeof neu.era === 'string' && neu.era !== '' && resetSave().era !== neu.era && box.get(KEY) === JSON.stringify(AUSBAU) && !box.has(PIC_KEY), `Zurücksetzen: ${JSON.stringify({ era: neu.era, alt: box.has(KEY), bilder: box.has(PIC_KEY) })}`);
+  // (die Zeit davor kommt in gone, die jüngste zuerst, höchstens GONE_MAX: Ein Stand aus ihr ist überholt – zweite
+  // Durchsicht der Folge zu Audit 9, 17.12.2026)
+  const vorher = { ...DEFAULT_SAVE, era: 'e3', gone: ['e2', 'e1'] };
+  const danach = resetSave(vorher);
+  ok(same(danach.gone, ['e3', 'e2', 'e1']) && danach.era !== 'e3' && same(vorher.gone, ['e2', 'e1']) && vorher.era === 'e3', `Zurücksetzen merkt die abgelöste Zeit: ${JSON.stringify({ gone: danach.gone, vorher: vorher.gone })}`);
+  let kette = { ...DEFAULT_SAVE, era: 'x0' };
+  let zuletzt = '';
+  for (let i = 0; i < GONE_MAX + 3; i++) {
+    zuletzt = kette.era;
+    kette = resetSave(kette);
+  }
+  ok(kette.gone.length === GONE_MAX && kette.gone[0] === zuletzt && new Set(kette.gone).size === GONE_MAX && !kette.gone.includes('x0') && !kette.gone.includes(kette.era), `gone nach ${GONE_MAX + 3} Zurücksetzen: ${JSON.stringify(kette.gone)}`);
+  ok(same(resetSave({ ...DEFAULT_SAVE, era: null }).gone, []) && same(resetSave().gone, []) && same(resetSave({ era: 'e9', gone: 'kaputt' }).gone, ['e9']), 'Zurücksetzen ohne lesbare Zeit davor merkt eine');
 }
 
 // --- Zwischenstand eines Streams: Endet die Seite mitten im Stream, bucht ihn der nächste Start ----------------------
@@ -232,17 +249,27 @@ for (const [what, raw] of [
   const zs = (money, distance, navi, crashes, extra = {}) => ({ money, distance, peakViewers: 50, naviReached: navi, crashes, tab: 'a', at: 1, since: 1000, ...extra });
   s.pending = zs(30, 400, 1, 0);
   settlePending(s, { note: false });
-  ok(s.wallet === 40 && s.stats.runs === 1 && s.streamNote === null && s.pending === null && same(s.settled, [{ tab: 'a', since: 1000, money: 30, distance: 400, naviReached: 1, crashes: 0 }]), `Fremder Zwischenstand gebucht: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, note: s.streamNote, settled: s.settled })}`);
+  ok(s.wallet === 40 && s.stats.runs === 1 && s.streamNote === null && s.pending === null && same(s.settled, [{ tab: 'a', since: 1000, money: 30, distance: 400, naviReached: 1, crashes: 0, at: 1 }]), `Fremder Zwischenstand gebucht: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, note: s.streamNote, settled: s.settled })}`);
   // derselbe Stream, ein späterer Zwischenstand: nur der Rest
   s.pending = zs(50, 900, 2, 1, { at: 2 });
   settlePending(s);
   ok(s.wallet === 60 && s.stats.runs === 1 && Math.abs(s.stats.reiseKm - 0.9) < 1e-9 && s.stats.naviReached === 2 && s.stats.crashes === 1 && same(s.streamNote, { money: 20, distance: 900 }) && s.settled.length === 1 && s.settled[0].money === 50, `Späterer Zwischenstand desselben Streams: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, km: s.stats.reiseKm, note: s.streamNote, settled: s.settled })}`);
-  // sein Tab rechnet am Ende ab: wieder nur der Rest, die Marke ist erledigt, der Rekord zählt den ganzen Stream
+  // sein Tab rechnet am Ende ab: wieder nur der Rest, die Marke sagt jetzt „fertig gebucht“ (fin), der Rekord zählt den
+  // ganzen Stream
   settleStream(s, zs(70, 1000, 2, 1));
-  ok(s.wallet === 80 && s.stats.runs === 1 && Math.abs(s.stats.reiseKm - 1) < 1e-9 && s.stats.naviReached === 2 && !s.settled.length && s.best.reise === 1000 && s.best.earned === 70, `Abrechnung nach einer Teilbuchung: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, km: s.stats.reiseKm, settled: s.settled, best: s.best })}`);
-  // ein neuer Stream desselben Tabs (anderes since) zählt neu, ganz
+  const fin = s.settled.length === 1 && s.settled[0].fin === true && s.settled[0].money === 70 && s.settled[0].distance === 1000;
+  ok(s.wallet === 80 && s.stats.runs === 1 && Math.abs(s.stats.reiseKm - 1) < 1e-9 && s.stats.naviReached === 2 && fin && s.best.reise === 1000 && s.best.earned === 70, `Abrechnung nach einer Teilbuchung: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, km: s.stats.reiseKm, settled: s.settled, best: s.best })}`);
+  // (Folge zu Audit 9, 17.12.2026) ein Zwischenstand des fertig gebuchten Streams, der danach noch auftaucht (ein anderer
+  // Tab schrieb ihn im selben Augenblick), bringt nichts mehr, auch keinen Hinweis im Titel
+  s.pending = zs(90, 1100, 3, 2, { at: 3 });
+  ok(settlePending(s) === null && s.wallet === 80 && s.stats.runs === 1 && Math.abs(s.stats.reiseKm - 1) < 1e-9 && s.stats.naviReached === 2 && s.pending === null && same(s.streamNote, { money: 20, distance: 900 }), `Später Zwischenstand eines fertig gebuchten Streams: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, note: s.streamNote })}`);
+  // ein neuer Stream desselben Tabs (anderes since) zählt neu, ganz – auch er ist danach als fertig gebucht gemerkt
   settleStream(s, zs(5, 100, 0, 0, { since: 2000 }));
-  ok(s.wallet === 85 && s.stats.runs === 2, `Neuer Stream desselben Tabs: ${s.wallet} €, ${s.stats.runs} Streams`);
+  ok(s.wallet === 85 && s.stats.runs === 2 && s.settled.length === 2 && s.settled[1].since === 2000 && s.settled[1].fin === true, `Neuer Stream desselben Tabs: ${s.wallet} €, ${s.stats.runs} Streams, ${JSON.stringify(s.settled)}`);
+  // ohne Kennung des Tabs (Prüfstände, alte Aufrufe) merkt sich die Abrechnung nichts
+  const ohne = loadSave();
+  settleStream(ohne, { money: 3, distance: 10 });
+  ok(ohne.wallet === 3 && !ohne.settled.length, `Abrechnung ohne Kennung: ${JSON.stringify(ohne.settled)}`);
   // Speichern und Laden: Marken bleiben, kaputte fallen weg, höchstens SETTLED_MAX (die jüngsten)
   const viele = Array.from({ length: SETTLED_MAX + 4 }, (_, i) => ({ tab: 't' + i, since: i, money: i, distance: i, naviReached: 0, crashes: 0 }));
   put({ ...DEFAULT_SAVE, settled: [{ tab: 7, since: 1, money: 1, distance: 1 }, 'x', null, { tab: 'y', money: 1, distance: 1 }, ...viele] });
@@ -250,6 +277,31 @@ for (const [what, raw] of [
   ok(l.settled.length === SETTLED_MAX && l.settled.every((e) => typeof e.tab === 'string' && Number.isFinite(e.since)) && l.settled.at(-1).tab === 't' + (SETTLED_MAX + 3), `Marken nach dem Laden: ${JSON.stringify(l.settled.map((e) => e.tab))}`);
   put({ ...DEFAULT_SAVE, settled: 'kaputt' });
   ok(same(loadSave().settled, []), 'Kaputte Marken werden nicht verworfen');
+  // je Art die jüngsten SETTLED_MAX (trimSettled): Viele Neustarts verdrängen nicht die Teilbuchung eines Tabs, der
+  // eingefroren noch läuft – endet er Stunden später, bringt er nur den Rest
+  const eis = loadSave();
+  eis.pending = zs(30, 400, 1, 0, { tab: 'eis', since: 7 });
+  settlePending(eis, { note: false });
+  for (let i = 0; i < SETTLED_MAX + 3; i++) settleStream(eis, zs(1, 10, 0, 0, { tab: 'neu', since: 100 + i }));
+  const teilEis = eis.settled.find((e) => e.tab === 'eis');
+  ok(eis.settled.filter((e) => e.fin).length === SETTLED_MAX && teilEis && !teilEis.fin && eis.settled.at(-1).since === 100 + SETTLED_MAX + 2, `Viele fertige Streams verdrängen eine Teilbuchung: ${JSON.stringify(eis.settled.map((e) => e.tab + '/' + e.since + (e.fin ? 'F' : '')))}`);
+  const w0 = eis.wallet;
+  settleStream(eis, zs(45, 600, 1, 0, { tab: 'eis', since: 7 }));
+  ok(eis.wallet === w0 + 15 && eis.stats.runs === SETTLED_MAX + 4, `Der eingefrorene Tab endet danach: ${eis.wallet - w0} € statt 15, ${eis.stats.runs} Streams`);
+  put({ ...DEFAULT_SAVE, settled: [{ tab: 'p', since: 1, money: 1, distance: 1, naviReached: 0, crashes: 0 }, ...viele.map((e) => ({ ...e, fin: true }))] });
+  const lf = loadSave();
+  ok(lf.settled.length === SETTLED_MAX + 1 && lf.settled[0].tab === 'p' && lf.settled.at(-1).tab === 't' + (SETTLED_MAX + 3), `Laden: je Art die jüngsten: ${JSON.stringify(lf.settled.map((e) => e.tab))}`);
+  // … und andersherum: Nach SETTLED_MAX abgebrochenen Streams (F5, Absturz: ihre Teilbuchung wird nie fertig) bleibt
+  // der nächste fertig gebuchte stehen (Durchsicht der Folge zu Audit 9: Er fiel gleich wieder heraus, und bucht ein
+  // anderer Tab im selben Augenblick dessen Zwischenstand, zählte der Stream doppelt)
+  const voll = loadSave();
+  for (let i = 0; i < SETTLED_MAX; i++) {
+    voll.pending = zs(1, 10, 1, 0, { tab: 'f5-' + i, since: 200 + i });
+    settlePending(voll, { note: false });
+  }
+  settleStream(voll, zs(50, 100, 0, 0, { tab: 'jetzt', since: 300 }));
+  const jetzt = voll.settled.find((e) => e.tab === 'jetzt');
+  ok(jetzt && jetzt.fin && voll.settled.filter((e) => !e.fin).length === SETTLED_MAX, `Volle Liste der Teilbuchungen: ${JSON.stringify(voll.settled.map((e) => e.tab + (e.fin ? 'F' : '')))}`);
   // die Zeitregel
   const mit = (at, extra = {}) => ({ ...DEFAULT_SAVE, pending: zs(1, 1, 0, 0, { tab: 'b', at, since: at, ...extra }) });
   ok(livePending(mit(1000), 'a', 1000 + PENDING_LIVE_MS - 1) && !livePending(mit(1000), 'a', 1000 + PENDING_LIVE_MS), 'Zeitregel: Ein Zwischenstand gilt nicht 45 s lang als laufend');
@@ -317,6 +369,221 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   ok(box.get(BROKEN_KEY) === '42', 'Spielstand, der kein Objekt ist: nicht gesichert');
   box.delete(BROKEN_KEY);
   box.delete(KEY);
+}
+
+// --- Zwei Tabs schreiben zugleich: Änderungen je Tab, Buchführung, Zusammenführen (Folge zu Audit 9, 17.12.2026) -----
+// tabs.js liest einen Stand, den ein anderer Tab geschrieben hat, und führt ihn mit dem eigenen zusammen (mergeSave):
+// Was diese Seite seit dem gemeinsamen Stand geändert hat, kommt dazu – je Feld nach seiner Art. Die Abläufe mit Tabs,
+// verspäteten Kopien des Speichers und Ereignissen prüft tools/tabs-test.mjs.
+{
+  box.clear();
+  const ur = loadSave();
+  Object.assign(ur, { wallet: 100, upgrades: { megafon: 1, radar: 1 }, visits: { Hanau: 2 }, stats: { ...ur.stats, runs: 3, reiseKm: 10 }, best: { earned: 50, viewers: 20, reise: 5000 } });
+  ur.album = { n: 2, list: [{ n: 1, p: 'Hanau', k: 'a', t: 1, u: 1 }, { n: 2, p: 'Fulda', k: 'b', t: 2, u: 2 }] };
+  ur.stamm = { Ann: { n: 2, m: 1, b: 0, towns: ['Hanau'] } };
+  ur.kaugummi = { z: 1, s: 0, r: 1, w: 0, d: 0, f: { rot: 1 }, o: {} };
+  const kopie = () => JSON.parse(JSON.stringify(ur));
+  // hier: ein Kauf, ein Besuch, eine neue Folge, ein Stammgast mehr gezählt, eine Kaugummi-Runde, das Megafon erstattet
+  // (drüben steht es noch)
+  const hier = kopie();
+  hier.wallet -= 40;
+  hier.upgrades.radar = 2;
+  hier.visits.Hanau = 3;
+  hier.visits.Kassel = 1;
+  hier.album.n = 3;
+  hier.album.list.push({ n: 3, p: 'Kassel', k: 'c', t: 3, u: 3 });
+  // (und die 1. Folge bekommt hier ihre Erklärung, wie spezial.js bei der Folge in Valletta)
+  hier.album.list[0].v = 1;
+  hier.stamm.Ann.n = 3;
+  hier.kaugummi.z = 2;
+  hier.kaugummi.f.blau = 1;
+  refundMegafon(hier);
+  // drüben: ein Stream gebucht (Guthaben, Statistik, Rekord), derselbe Ort besucht, die 2. Folge bekommt ihre Erklärung
+  const drueben = kopie();
+  settleStream(drueben, { money: 25.5, distance: 7000, peakViewers: 30, naviReached: 2, crashes: 1, tab: 'b', since: 9 });
+  drueben.visits.Hanau = 4;
+  drueben.album.list[1].v = 1;
+  drueben.startNext = 'Fulda';
+  const m = mergeSave(ur, hier, drueben);
+  ok(m.wallet === 100 - 40 + MEGAFON_PRICE + 25.5, `Zusammengeführt: Guthaben ${m.wallet}`);
+  ok(same(m.upgrades, { radar: 2 }) && same(m.visits, { Hanau: 5, Kassel: 1 }), `Zusammengeführt: Käufe ${JSON.stringify(m.upgrades)}, Besuche ${JSON.stringify(m.visits)}`);
+  ok(m.stats.runs === 4 && Math.abs(m.stats.reiseKm - 17) < 1e-9 && m.stats.naviReached === 2 && m.best.reise === 7000 && m.best.earned === 50, `Zusammengeführt: Statistik ${JSON.stringify(m.stats)}, Rekorde ${JSON.stringify(m.best)}`);
+  ok(m.album.n === 3 && m.album.list.map((e) => e.n + (e.v ? 'v' : '')).join() === '1v,2v,3', `Zusammengeführt: Album ${JSON.stringify(m.album)}`);
+  ok(m.stamm.Ann.n === 3 && m.kaugummi.z === 2 && same(m.kaugummi.f, { rot: 1, blau: 1 }) && m.megafonRefund === MEGAFON_PRICE && m.startNext === 'Fulda', `Zusammengeführt: Stammgast ${JSON.stringify(m.stamm)}, Heft ${JSON.stringify(m.kaugummi)}, Erstattung ${m.megafonRefund}, Startort ${m.startNext}`);
+  ok(m.settled.length === 1 && m.settled[0].fin === true && m.settled[0].tab === 'b', `Zusammengeführt: gebucht ${JSON.stringify(m.settled)}`);
+  ok(same(ur, JSON.parse(JSON.stringify(ur))) && hier.wallet === 100 - 40 + MEGAFON_PRICE && drueben.wallet === 125.5, 'mergeSave ändert einen der drei Stände');
+  // nichts geändert: drüben bleibt, wie es ist; Zwischenstand, Einstellungen und Kennungen gehören nicht zum Inhalt
+  ok(same(mergeSave(ur, kopie(), drueben), drueben), 'Ohne eigene Änderung ist das Ergebnis nicht der Stand von drüben');
+  ok(sameSave({ ...drueben, pending: { money: 1, distance: 1 }, settings: { sound: false }, wid: 'x', vv: { x: [1, 1] }, n: 5 }, drueben) && !sameSave(m, drueben), 'sameSave vergleicht den Zwischenstand, die Einstellungen, die Kennung oder die Buchführung mit');
+  ok(!sameSave({ ...drueben, era: 'neu' }, drueben), 'sameSave übersieht ein Zurücksetzen (era)');
+  // beide erstatten das Megafon (zwei Tabs laden denselben alten Stand im selben Augenblick): einmal
+  const zwei = kopie();
+  refundMegafon(zwei);
+  const r = mergeSave(ur, hier, zwei);
+  ok(r.wallet === 100 - 40 + MEGAFON_PRICE && !('megafon' in r.upgrades), `Megafon zweimal erstattet: ${r.wallet} €, ${JSON.stringify(r.upgrades)}`);
+
+  // derselbe Stream auf beiden Seiten gebucht: einmal, mit dem vollständigeren Stand
+  const zs = (money, distance, at, extra = {}) => ({ money, distance, peakViewers: 9, naviReached: 1, crashes: 0, tab: 'a', since: 50, at, ...extra });
+  const basis = kopie();
+  // a) hier rechnet sein Tab den Stream ab (fertig), drüben bucht ein anderer Tab im selben Augenblick dessen Zwischenstand
+  const fertig = JSON.parse(JSON.stringify(basis));
+  settleStream(fertig, zs(70, 1000, 5));
+  const teil = JSON.parse(JSON.stringify(basis));
+  teil.pending = zs(30, 400, 3);
+  settlePending(teil, { note: false });
+  for (const [o, t, was] of [[fertig, teil, 'abgerechnet gegen Zwischenstand'], [teil, fertig, 'Zwischenstand gegen abgerechnet']]) {
+    const e = mergeSave(basis, o, t);
+    ok(e.wallet === 170 && e.stats.runs === 4 && Math.abs(e.stats.reiseKm - 11) < 1e-9 && e.stats.naviReached === 1 && e.settled.length === 1 && e.settled[0].fin, `Ein Stream auf beiden Seiten gebucht (${was}): ${e.wallet} €, ${e.stats.runs} Streams, ${e.stats.reiseKm} km, ${JSON.stringify(e.settled)}`);
+  }
+  // b) zwei Tabs buchen verschiedene Zwischenstände desselben Streams: der spätere zählt
+  const frueh = JSON.parse(JSON.stringify(basis));
+  frueh.pending = zs(30, 400, 3);
+  settlePending(frueh, { note: false });
+  const spaet = JSON.parse(JSON.stringify(basis));
+  spaet.pending = zs(20, 600, 4);
+  settlePending(spaet, { note: false });
+  for (const [o, t] of [[frueh, spaet], [spaet, frueh]]) {
+    const e = mergeSave(basis, o, t);
+    ok(e.wallet === 120 && e.stats.runs === 4 && Math.abs(e.stats.reiseKm - 10.6) < 1e-9 && e.settled[0].money === 20, `Zwei Zwischenstände desselben Streams: ${e.wallet} €, ${e.stats.runs} Streams, ${JSON.stringify(e.settled)}`);
+  }
+  // c) schon vorher zum Teil gebucht: Beide bauen darauf auf, der Stream zählt weiter einmal
+  const vorher = JSON.parse(JSON.stringify(basis));
+  vorher.pending = zs(10, 200, 1);
+  settlePending(vorher, { note: false });
+  const v1 = JSON.parse(JSON.stringify(vorher));
+  settleStream(v1, zs(70, 1000, 5));
+  const v2 = JSON.parse(JSON.stringify(vorher));
+  v2.pending = zs(30, 400, 3);
+  settlePending(v2, { note: false });
+  const e = mergeSave(vorher, v2, v1);
+  ok(e.wallet === 170 && e.stats.runs === 4 && Math.abs(e.stats.reiseKm - 11) < 1e-9 && e.settled[0].fin, `Nach einer Teilbuchung auf beiden Seiten gebucht: ${e.wallet} €, ${e.stats.runs} Streams, ${JSON.stringify(e.settled)}`);
+
+  // ein Stream, den ein dritter Tab zum Teil gebucht hatte – und dessen Buchung verloren ging (ein vierter schrieb im
+  // selben Augenblick): Sein Tab trägt seine Abrechnung, die nur den Rest buchte, auf einen Stand ohne die Teilbuchung
+  // nach – dort zählt der ganze Stream; trägt der dritte danach seine Teilbuchung nach, zählt sie nicht noch einmal
+  // (tabs-test fand es: der Rest fehlte)
+  {
+    const ohneTeil = JSON.parse(JSON.stringify(basis));
+    const mitTeil = JSON.parse(JSON.stringify(basis));
+    mitTeil.pending = zs(30, 400, 3);
+    settlePending(mitTeil, { note: false });
+    const abgerechnet = JSON.parse(JSON.stringify(mitTeil));
+    settleStream(abgerechnet, zs(70, 1000, 5));
+    const rest = saveDelta(mitTeil, abgerechnet);
+    const teilbuchung = saveDelta(basis, mitTeil);
+    const a1 = applyDelta(rest, ohneTeil);
+    ok(a1.wallet === 170 && a1.stats.runs === 4 && Math.abs(a1.stats.reiseKm - 11) < 1e-9, `Abrechnung (Rest) auf einen Stand ohne die Teilbuchung: ${a1.wallet} €, ${a1.stats.runs} Streams, ${a1.stats.reiseKm} km`);
+    const a2 = applyDelta(teilbuchung, a1);
+    ok(a2.wallet === 170 && a2.stats.runs === 4 && Math.abs(a2.stats.reiseKm - 11) < 1e-9 && a2.settled.length === 1 && a2.settled[0].fin, `… und die Teilbuchung danach: ${a2.wallet} €, ${a2.stats.runs} Streams, ${JSON.stringify(a2.settled)}`);
+    const b1 = applyDelta(rest, applyDelta(teilbuchung, ohneTeil));
+    ok(b1.wallet === 170 && b1.stats.runs === 4 && b1.settled[0].fin, `Teilbuchung zuerst, dann der Rest: ${b1.wallet} €, ${b1.stats.runs} Streams`);
+  }
+  // ein Eintrag, der drüben aus der vollen Liste gefallen ist (SETTLED_MAX neuere Teilbuchungen): Der Tab, der den Stream
+  // abrechnete, trägt den Rest nach (er lag lange eingefroren) – drüben zählt der Stream schon, seine Teilbuchung stand
+  // dort, bevor sie fiel: Nur der Rest kommt dazu, und der Stream zählt nicht noch einmal
+  {
+    const mitTeil = JSON.parse(JSON.stringify(basis));
+    mitTeil.pending = zs(30, 400, 3);
+    settlePending(mitTeil, { note: false });
+    const abgerechnet = JSON.parse(JSON.stringify(mitTeil));
+    settleStream(abgerechnet, zs(70, 1000, 5));
+    const rest = saveDelta(mitTeil, abgerechnet);
+    const danach = JSON.parse(JSON.stringify(mitTeil));
+    for (let i = 0; i < SETTLED_MAX; i++) {
+      danach.pending = zs(5, 10, 1, { tab: 'neu' + i, since: 60 + i });
+      settlePending(danach, { note: false });
+    }
+    ok(!danach.settled.some((x) => x.tab === 'a'), 'Gefallen: Die Teilbuchung steht noch in der Liste – der Fall prüft nichts');
+    const g = applyDelta(rest, danach);
+    ok(g.wallet === danach.wallet + 40 && g.stats.runs === danach.stats.runs && Math.abs(g.stats.reiseKm - danach.stats.reiseKm - 0.6) < 1e-9, `Rest eines Streams, dessen Teilbuchung drüben aus der vollen Liste fiel: ${g.wallet - danach.wallet} € statt 40, ${g.stats.runs - danach.stats.runs} Streams mehr statt 0`);
+  }
+  // ein älterer Zwischenstand, den ein Tab aus einer alten Kopie des Speichers zurückschrieb, bucht nicht rückwärts: Ist
+  // schon ein späterer gebucht, bringt er nichts (sonst fehlte sein Geld, und die Strecke zählte am Ende doppelt)
+  {
+    const sp = JSON.parse(JSON.stringify(basis));
+    sp.pending = zs(38, 281, 20);
+    settlePending(sp, { note: false });
+    const w1 = sp.wallet;
+    sp.pending = zs(0, 0, 10);
+    ok(settlePending(sp, { note: false }) === null && sp.wallet === w1 && sp.settled[0].money === 38 && sp.stats.runs === 4 && Math.abs(sp.stats.reiseKm - 10.281) < 1e-9, `Älterer Zwischenstand nach dem späteren gebucht: ${sp.wallet - w1} €, ${JSON.stringify(sp.settled)}`);
+    settleStream(sp, zs(45, 400, 30));
+    ok(sp.wallet === w1 + 7 && Math.abs(sp.stats.reiseKm - 10.4) < 1e-9 && sp.stats.naviReached === 1 && sp.settled[0].fin, `… und danach abgerechnet: ${sp.wallet - w1} € statt 7, ${sp.stats.reiseKm} km`);
+  }
+  // der spätere Zwischenstand ist der mit der längeren Strecke, auch wenn die Uhr inzwischen zurückgestellt wurde (ZT8:
+  // sonst galt der frühere, und der Stream zählte nur bis dorthin)
+  {
+    const frueher = JSON.parse(JSON.stringify(basis));
+    frueher.pending = zs(33, 300, 9000);
+    settlePending(frueher, { note: false });
+    const spaeter = JSON.parse(JSON.stringify(basis));
+    spaeter.pending = zs(64, 600, 100);
+    settlePending(spaeter, { note: false });
+    for (const [o, t] of [[frueher, spaeter], [spaeter, frueher]]) {
+      const e2 = mergeSave(basis, o, t);
+      ok(e2.wallet === 164 && e2.settled[0].money === 64, `Uhr zurückgestellt zwischen zwei Zwischenständen: ${e2.wallet} €, ${JSON.stringify(e2.settled)}`);
+    }
+  }
+
+  // Änderungen eines Tabs (saveDelta): nur die geänderten Teile – von Zählern die geänderten Schlüssel, vom Album die
+  // geänderten Folgen –, und auf einen anderen Stand gelegt (applyDelta) wie mergeSave
+  {
+    const vor = kopie();
+    const nach = kopie();
+    nach.wallet -= 40;
+    nach.upgrades.radar = 2;
+    nach.visits.Kassel = 1;
+    nach.album.n = 3;
+    nach.album.list.push({ n: 3, p: 'Kassel', k: 'c', t: 3, u: 3 });
+    nach.pending = { money: 1, distance: 1 };
+    nach.settings = { ...nach.settings, sound: false };
+    const d = saveDelta(vor, nach);
+    ok(d && !d.reset && same(Object.keys(d.C).sort(), ['album', 'upgrades', 'visits', 'wallet']) && same(d.C.visits, { Kassel: 1 }) && same(d.P.visits, {}) && same(d.C.upgrades, { radar: 2 }) && d.C.album.list.length === 1 && d.P.album.list.length === 0 && d.C.album.n === 3, `Änderung eines Tabs: ${JSON.stringify(d)}`);
+    ok(saveDelta(vor, kopie()) === null && saveDelta(vor, { ...kopie(), pending: { money: 1, distance: 1 }, wid: 'w', vv: { a: [1, 1] }, n: 3 }) === null, 'Ohne Änderung des Inhalts gibt es trotzdem eine');
+    const anders = kopie();
+    anders.wallet = 500;
+    anders.visits.Hanau = 9;
+    anders.album.list[1].v = 1;
+    anders.pending = { money: 7, distance: 7, tab: 'x' };
+    const g = applyDelta(d, anders);
+    ok(g.wallet === 460 && same(g.visits, { Hanau: 9, Kassel: 1 }) && same(g.upgrades, { megafon: 1, radar: 2 }) && g.album.n === 3 && g.album.list.map((e) => e.n + (e.v ? 'v' : '')).join() === '1,2v,3' && same(g.pending, anders.pending), `Änderung auf einen anderen Stand gelegt: ${JSON.stringify({ w: g.wallet, v: g.visits, u: g.upgrades, a: g.album, p: g.pending })}`);
+    ok(anders.wallet === 500 && vor.wallet === 100, 'applyDelta ändert einen der Stände');
+    // ein gelöschter Schlüssel (das erstattete Megafon) bleibt gelöscht
+    const erstattet = kopie();
+    refundMegafon(erstattet);
+    const h = applyDelta(saveDelta(vor, erstattet), anders);
+    ok(!('megafon' in h.upgrades) && h.upgrades.radar === 1 && h.wallet === 500 + MEGAFON_PRICE && h.megafonRefund === MEGAFON_PRICE, `Erstattung auf einen anderen Stand gelegt: ${JSON.stringify(h.upgrades)}, ${h.wallet} €`);
+    // Zurücksetzen: eine neue era, der ganze neue Inhalt; Zwischenstand, Einstellungen und Buchführung bleiben die des
+    // Stands, auf den es kommt
+    const leer = resetSave();
+    const z = saveDelta(vor, leer);
+    ok(z && z.reset && z.era === '' && z.C.era === leer.era && !('pending' in z.C) && !('vv' in z.C), `Zurücksetzen als Änderung: ${JSON.stringify(z && { reset: z.reset, era: z.era, keys: Object.keys(z.C) })}`);
+    const r2 = applyDelta(z, { ...anders, vv: { a: [2, 7] }, n: 7, wid: 'w7' });
+    ok(r2.wallet === 0 && same(r2.visits, {}) && r2.album.n === 0 && r2.era === leer.era && same(r2.pending, anders.pending) && same(r2.vv, { a: [2, 7] }) && r2.n === 7, `Zurücksetzen auf einen anderen Stand gelegt: ${JSON.stringify({ w: r2.wallet, era: r2.era, vv: r2.vv, n: r2.n })}`);
+  }
+
+  // Buchführung (vv, n): storeSave schreibt sie mit einer neuen Schreibkennung; ein gescheitertes Speichern lässt beides,
+  // wie es war; ein Stand ohne Buchführung (vor dem 17.12.2026 geschrieben) liest sich als vv und era null
+  box.clear();
+  const l = loadSave();
+  ok(same(l.vv, {}) && l.n === 0 && l.era === '' && same(l.gone, []), `Buchführung eines neuen Spielstands: ${JSON.stringify({ vv: l.vv, n: l.n, era: l.era, gone: l.gone })}`);
+  const json = storeSave(l, { vv: { a: [2, 5] }, n: 5 });
+  const gelesen = loadSave();
+  ok(typeof json === 'string' && JSON.parse(json).wid === l.wid && same(gelesen.vv, { a: [2, 5] }) && gelesen.n === 5 && gelesen.wid === l.wid, `Buchführung nach dem Speichern: ${json}`);
+  locked = true;
+  const wid = l.wid;
+  ok(storeSave(l, { vv: { b: [1, 6] }, n: 6 }) === false && l.wid === wid && same(l.vv, { a: [2, 5] }) && l.n === 5, 'Gescheitertes Speichern ändert Kennung oder Buchführung');
+  locked = false;
+  put({ ...DEFAULT_SAVE, vv: undefined, era: undefined, gone: undefined, n: undefined, wallet: 3 });
+  const alt = loadSave();
+  ok(alt.vv === null && alt.era === null && same(alt.gone, []) && alt.n === 0 && alt.wallet === 3, `Stand ohne Buchführung: ${JSON.stringify({ vv: alt.vv, era: alt.era, gone: alt.gone, n: alt.n })}`);
+  put({ ...DEFAULT_SAVE, gone: ['a', 7, null, 'b', ...Array.from({ length: GONE_MAX + 4 }, (_, i) => 'g' + i)] });
+  const g = loadSave();
+  ok(same(g.gone.slice(0, 3), ['a', 'b', 'g0']) && g.gone.length === GONE_MAX, `parseSave liest gone: ${JSON.stringify(g.gone)}`);
+  put({ ...DEFAULT_SAVE, gone: 'kaputt' });
+  ok(same(loadSave().gone, []), 'parseSave liest ein unbrauchbares gone');
+  ok(same(cleanVv({ a: [1, 2], b: [0, 1], c: 'x', d: [2.5, 1], e: [3, -1], '': [1, 1] }), { a: [1, 2] }) && cleanVv([1]) === null && cleanVv(null) === null, 'cleanVv lässt Unbrauchbares stehen');
+  ok(parseSave('{"wallet":') === null && parseSave('7') === null, 'parseSave liest Unlesbares');
+  box.clear();
 }
 
 console.log(`Spielstand: ${checks} Prüfungen`);

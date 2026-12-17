@@ -6,7 +6,6 @@ import { goalKind } from '../world/kit/layout.js';
 import { places } from '../map/graph.js';
 import { buildHandMegaphone } from '../models/megaphone.js';
 import { clamp, smoothstep } from '../util.js';
-import { storeSave } from '../save.js';
 import { standSeen } from '../world/xxl/popstand.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { m } from './context.js';
@@ -43,9 +42,10 @@ export function hookTv() {
     mark.x = m.xxlNav.pose.x;
     mark.y = m.xxlNav.pose.y;
   };
-  // (die Folge steht schon im Album, game.startBrunnenTV: sofort speichern, auch wenn der Stream gleich abbricht)
+  // (die Folge steht schon im Album, game.startBrunnenTV: sofort speichern, auch wenn der Stream gleich abbricht – wie
+  // jeder Schreibvorgang über tabs, das vorher neu liest und zusammenführt, main/tabs.js write)
   m.game.onBrunnenTV = (e) => {
-    storeSave(m.save);
+    m.tabs.write();
     tvBegin(e);
   };
 }

@@ -119,10 +119,21 @@ function makeGame(ui = null) {
   return h;
 }
 
+/**
+ * Die Nummer, ab der eine Fahrt ihre Wege und Abschnitte zählt (trip.js uid zählt über alle Fahrten der Seite), je
+ * Spiel: Der Schlüssel eines Blitzers trägt die Nummer seines Abschnitts (blitzer.js camerasOf), verglichen wird sie ab
+ * dieser (Rüttel-Probe 17.12.2026: Kam die Fahrt mit dem Zufall um 1 verschoben in 600 s an einem Blitzer vorbei,
+ * unterschieden sich frisches Spiel und zweiter Stream nur in dieser Nummer).
+ */
+const BASIS = new WeakMap();
+const ABSCHNITT_KEY = /^(blitzer)\|(\d+)\|(-?\d+)$/;
+const ohneNummer = (v, basis) => (typeof v === 'string' && ABSCHNITT_KEY.test(v) ? v.replace(ABSCHNITT_KEY, (_, k, id, u) => `${k}|#${Number(id) - basis}|${u}`) : v);
+
 /** Ein Stream beginnt (wie main.js startRun): neue Fahrt mit demselben Keim, Game.start mit einem frischen Spielstand. */
 function beginne(h) {
   Math.random = mulberry32(KEIM);
   h.trip = new Trip({ rng: Math.random });
+  BASIS.set(h.game, h.trip.cur.id);
   h.arrival = new Arrival();
   h.arrival.hold = true;
   h.game.start({ upgrades: {}, best: {}, stats: {}, album: { n: 0, list: [] } });
@@ -170,16 +181,18 @@ function fahre(h, secs) {
 /**
  * Der Zustand des Spiels als Liste Pfad → Wert: jedes eigene Feld des Spiels und seiner Teile, bis tief hinein (Listen
  * mit Länge und den ersten 60 Einträgen, Maps und Sets mit Größe und Inhalt; ein Objekt, das schon vorkam, als Verweis
- * auf seinen ersten Pfad). Ohne Funktionen, ohne WeakSet/WeakMap (nicht lesbar), ohne den Kontext und den Spielstand
- * (AUSSEN), die Fahrt der Welt nur als Verweis (WELT). Ohne alles: auch ohne BLEIBT (sonst änderte ein dort
- * ausgenommenes Feld, wo ein geteiltes Objekt zuerst vorkommt).
+ * auf seinen ersten Pfad; die Nummer des Abschnitts im Schlüssel eines Blitzers ab der Fahrt, BASIS). Ohne Funktionen,
+ * ohne WeakSet/WeakMap (nicht lesbar), ohne den Kontext und den Spielstand (AUSSEN), die Fahrt der Welt nur als Verweis
+ * (WELT). Ohne alles: auch ohne BLEIBT (sonst änderte ein dort ausgenommenes Feld, wo ein geteiltes Objekt zuerst
+ * vorkommt).
  */
 function zustand(game, alles = false) {
   const out = new Map();
   const seen = new Map();
+  const basis = BASIS.get(game) || 0;
   const walk = (v, path, depth) => {
     if (typeof v === 'function' || (!alles && bleibt(path))) return;
-    if (v === null || typeof v !== 'object') return void out.set(path, v);
+    if (v === null || typeof v !== 'object') return void out.set(path, ohneNummer(v, basis));
     if (WELT.has(path)) return void out.set(path, '(Fahrt der Welt)');
     if (seen.has(v)) return void out.set(path, '→ ' + seen.get(v));
     seen.set(v, path);
@@ -190,7 +203,7 @@ function zustand(game, alles = false) {
       let i = 0;
       for (const [k, x] of v instanceof Map ? v : [...v].map((x) => [x, x])) {
         if (i++ >= 60) break;
-        walk(x, `${path}[${typeof k === 'object' ? i : String(k)}]`, depth + 1);
+        walk(x, `${path}[${typeof k === 'object' ? i : ohneNummer(String(k), basis)}]`, depth + 1);
       }
       return;
     }
@@ -555,6 +568,9 @@ function resetLuecken(quellen) {
   const falsch = [...ja.filter((p) => !bleibt(p)), ...nein.filter((p) => bleibt(p))];
   ok(!falsch.length, `Gegenprobe: BLEIBT nimmt nicht genau seine Felder aus: ${falsch.join(', ')}`);
   ok(zFrisch.has('game.navi.targets.12.name') && !zFrisch.has('game.navi.targets.12.weight') && zustand(frisch.game, true).has('game.navi.targets.12.weight'), 'Gegenprobe: zustand() lässt BLEIBT nicht (nur ohne alles) aus');
+  // die Nummer des Abschnitts im Schlüssel eines Blitzers zählt ab der Fahrt: Derselbe Blitzer zweier Fahrten ist gleich,
+  // einer aus der Fahrt davor (ein Leck) nicht
+  ok(ohneNummer('blitzer|1305|17', 1300) === ohneNummer('blitzer|105|17', 100) && ohneNummer('blitzer|1295|17', 1300) !== ohneNummer('blitzer|105|17', 100) && ohneNummer('radar|1305|17', 1300) === 'radar|1305|17', 'Gegenprobe: Die Nummern in den Schlüsseln der Blitzer werden nicht richtig verglichen');
 }
 
 console.log(fails ? `stream-leck-test: ${fails} Fehler (${checks} Prüfungen)` : `stream-leck-test: alles gut (${checks} Prüfungen)`);
