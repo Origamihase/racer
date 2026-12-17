@@ -539,8 +539,8 @@ export class Trip {
   // --- Navi-Ziel ------------------------------------------------------------------------
   /**
    * Neues Navi-Ziel (Index in places) oder −1. Zweige vor uns werden neu geplant, wenn sie noch weit genug weg sind.
-   * road: der Weg dorthin führt nur über Straßen, nie über Fähre, Autozug oder Luftfracht (für Ziele, auf die im
-   * Spiel geboten wird, solange die Welt keine Terminals baut; siehe distances).
+   * road: der Weg dorthin führt nur über Straßen, nie über Fähre, Autozug oder Luftfracht (für die Gebote der ersten
+   * Runde eines Streams, navi.js OPENING; sonst darf das Navi übersetzen und fliegen, wie es am günstigsten ist).
    */
   setTarget(placeIdx, road = false) {
     this.target = placeIdx;
@@ -640,7 +640,10 @@ export class Trip {
     if (sec.kind === 'auf') return sec.de;
     return stateOfNode(sec.node);
   }
-  /** Entfernungen von hier zu allen Orten (für die Auswahl neuer Ziele). road: nur über Straßen (sonst Infinity). */
+  /**
+   * Entfernungen von hier zu allen Orten (für die Auswahl neuer Ziele: graph.js routeFrom, je Ort auch die Kilometer
+   * auf Straßen und am Boden und die Zahl der Überfahrten und Flüge). road: nur über Straßen (sonst Infinity).
+   */
   distances(road = false) {
     return routeFrom(this.state(), road);
   }
@@ -1156,7 +1159,9 @@ export class Trip {
   /**
    * Was wäre, wenn das Navi-Ziel jetzt place hieße? Die Entfernung dorthin wie reach() nach setTarget(place, road),
    * dazu wende: Der Weg führt erst zurück (an einer Ausfahrt ab und auf derselben Straße in die Gegenrichtung –
-   * „Bitte wenden“). Gerechnet auf einem Schatten: An der Fahrt, ihrem Ziel und ihren Wegen ändert sich nichts.
+   * „Bitte wenden“), und ueber: die Ankunftsterminals der Überfahrten auf dem Weg (Abschnitte 'term' mit arrival, der
+   * Reihe nach; transit nennt die Art, de die Kante). Gerechnet auf einem Schatten: An der Fahrt, ihrem Ziel und
+   * ihren Wegen ändert sich nichts.
    * Für die Wahl naher Ziele (WorldNavi.candidates): Nur so zählt mit, was schon festliegt – etwa der Weg aus dem
    * Startort, den die Routensuche über die Karte (distances) nicht kennt.
    */
@@ -1177,6 +1182,7 @@ export class Trip {
     const r = t.reach();
     r.wende = false;
     const legs = t.plan().legs;
+    r.ueber = t.ueberfahrten();
     for (let i = 0; i < legs.length && !r.wende; i++) {
       const f = legs[i].fork;
       if (!f) continue;
@@ -1189,6 +1195,14 @@ export class Trip {
       }
     }
     return r;
+  }
+  /**
+   * Die Überfahrten auf dem geplanten Weg vor dem Wagen (wie reach sie zählt): ihre Ankunftsterminals, der Reihe nach –
+   * Abschnitte 'term' mit arrival; transit nennt die Art, de die Kante (graph.js deRoad: „Fähre“, „Autozug“,
+   * „Eurotunnel“, „Luftfracht“).
+   */
+  ueberfahrten() {
+    return this.plan().legs.filter((L) => L.hop && L.s0 >= this.s).map((L) => L.sec);
   }
   /** Reisemeter je Meter Straße unter dem Wagen: der Maßstab, in dem Kilometerzähler und Uhr gerade laufen. */
   get scale() {
@@ -1443,7 +1457,7 @@ export class Trip {
         if (sec.kind === 'park') return { type: 'park', park: sec.park };
         if (sec.kind === 'stadt' && sec.place === this.target) return { type: 'ziel', place: sec.place };
         if (sec.kind === 'stadt' && this.post >= 0 && sec.place === this.post) return { type: 'post', place: sec.place };
-        if (sec.kind === 'term' && !sec.arrival) return { type: sec.transit, to: sec.transitTo };
+        if (sec.kind === 'term' && !sec.arrival) return { type: sec.transit, to: sec.transitTo, de: sec.de };
         if (sec.kind === 'ab' || sec.kind === 'land') return { type: sec.kind, road: deRoad(sec.de).label, towards: deTowards(sec.de).name, wende: sec.de === deRev(fork.de) };
       }
     }

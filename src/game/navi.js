@@ -3,7 +3,7 @@
 // Weg, Entfernung und Ankunft gehören der Fahrt (trip.js). Geboten wird in game.js (updateNavi/changeNavi).
 import { INSIDER_ORTE } from '../data.js';
 import { fmtEuro } from '../util.js';
-import { places } from '../map/graph.js';
+import { places, stateOfNode } from '../map/graph.js';
 import { fmtRoad, fmtDistance } from '../map/navroute.js';
 import { goalName } from '../world/kit/layout.js';
 
@@ -31,9 +31,20 @@ import { goalName } from '../world/kit/layout.js';
  *   neuland.factor (Umkreis: part mal die Etappe, zwischen km[0] und km[1]) – der Stream soll weiterziehen, nicht
  *   in derselben Gegend hin und her pendeln. Und jede BrunnenTV-Folge an einem Ort in früheren Streams (das Album im Spielstand) senkt sein Gewicht um frueher.factor, höchstens
  *   bis frueher.floor: Über viele Streams kommen so neue Brunnen ins Album, die Klassiker bleiben möglich.
- * Nie zur Wahl stehen das aktuelle Ziel (economy.pickTarget) und Orte, die die Fahrt nur mit Fähre, Autozug oder
- * Luftfracht erreicht: Terminals baut die Welt noch nicht, also führt jedes Gebot über Straßen (trip.setTarget road).
- * Gemessen mit tools/zielwahl-test.mjs (simulierte Streams, Grenzen dort).
+ * - Überfahrten (der Eigentümer am 17.12.2026: „Auch Luftfracht nach Übersee“): Ein Gebot darf über jede Fähre, den
+ *   Autozug nach Sylt, den Eurotunnel und die Luftfracht ab Frankfurt führen, wie das Navi am günstigsten fährt
+ *   (graph.js COST: geflogen wird nur, wohin keine Straße und keine Fähre führt). Als Entfernung zählt die Straße
+ *   (drive) und von jeder Fähre und jedem Autozug ueber mal ihre Kartenkilometer: Die Überfahrt kostet weder Akku noch
+ *   Fahrzeit, aber der Chat sieht auf der Karte, wie weit es übers Meer geht. (Gemessen am 17.12.2026 mit Streams
+ *   aus Norddeutschland: Zählte nur die Straße, böte er fast jedes Mal über die Ostsee – Oslo läge ab Kiel so nah wie
+ *   Eckernförde, 17 von 18 Streams setzten über; zählte die ganze Fähre, kaum einer, 2 von 18. Mit einem Viertel
+ *   setzt etwa jeder dritte über, meist nach Helgoland oder Sylt, manchmal nach Kopenhagen, Göteborg oder Oslo.) Orte,
+ *   die einen Flug mehr brauchen als die nächsten (von Europa aus Übersee, Madeira und Teneriffa; aus den USA zurück
+ *   nach Europa), bietet eine vierte Art Bieter: flug.share der Gebote ab der Etappe flug.ab, in Übersee (der Startort
+ *   liegt hinter einem Flug) flug.heim ab jeder Etappe – jeder solche Ort gleich nach Bekanntheit und Neuheit, sofern
+ *   der Weg dorthin (zum Flughafen und vom Flughafen zum Ort, gezählt wie oben) höchstens fernX mal die Etappe lang ist.
+ * Nie zur Wahl steht das aktuelle Ziel (economy.pickTarget). Gemessen mit tools/zielwahl-test.mjs (simulierte Streams,
+ * Grenzen dort) und tools/ueberfahrten-test.mjs (wie oft ein Stream übersetzt und fliegt).
  */
 export const ETAPPEN = {
   start: 35, grow: 1.4, max: 250, sigma: 0.38, pull: 2,
@@ -42,7 +53,14 @@ export const ETAPPEN = {
   passed: 0.5,
   neuland: { km: [20, 40], part: 0.6, factor: 0.1 },
   frueher: { factor: 0.45, floor: 0.25 },
+  ueber: 0.25,
+  flug: { ab: 2, share: 0.05, heim: 0.35 },
 };
+
+/** Entfernung eines Orts für die Bieter (siehe ETAPPEN ueber): to = graph.js routeFrom(…).toPlace(Ort). */
+export function bidKm(to) {
+  return to.drive + ETAPPEN.ueber * (to.boden - to.drive);
+}
 
 /** Wunschentfernung der Etappe k (k ≥ 1: nach der k-ten Ankunft) in Kartenkilometern. */
 export function etappeKm(k) {
@@ -51,22 +69,26 @@ export function etappeKm(k) {
 }
 
 /**
- * Anteile der drei Arten Bieter in der Etappe k: kurz = [Anteil in Etappe 1, Faktor je weitere Etappe, mindestens],
- * fern fest, der Rest bietet um die Wunschentfernung der Etappe.
+ * Anteile der vier Arten Bieter in der Etappe k: kurz = [Anteil in Etappe 1, Faktor je weitere Etappe, mindestens],
+ * fern fest, flug (Übersee, siehe ETAPPEN) ab der Etappe flug.ab – heim: der Wagen steht in Übersee, dann ab jeder
+ * Etappe flug.heim –, der Rest bietet um die Wunschentfernung der Etappe.
  */
-export function etappeMix(k) {
+export function etappeMix(k, heim = false) {
   const M = ETAPPEN.mix;
+  const F = ETAPPEN.flug;
   const kurz = Math.max(M.kurz[2], M.kurz[0] * Math.pow(M.kurz[1], Math.max(0, k - 1)));
-  return { etappe: 1 - kurz - M.fern, kurz, fern: M.fern };
+  const flug = heim ? F.heim : k >= F.ab ? F.share : 0;
+  return { etappe: 1 - kurz - M.fern - flug, kurz, fern: M.fern, flug };
 }
 
 /**
- * Gewicht der Entfernung km (Kartenkilometer über Straßen) um die Wunschentfernung L, getrennt nach den drei Arten
- * Bieter (siehe ETAPPEN): { etappe, kurz, fern }, je 0 … 1. Unter minKm (und ohne Weg) überall 0.
+ * Gewicht der Entfernung km (Kartenkilometer auf Straßen) um die Wunschentfernung L, getrennt nach den drei Arten
+ * Bieter, die nach der Entfernung bieten (siehe ETAPPEN): { etappe, kurz, fern, flug: 0 }, je 0 … 1. Unter minKm (und
+ * ohne Weg) überall 0.
  */
-export function distanceWeights(km, L, out = { etappe: 0, kurz: 0, fern: 0 }) {
+export function distanceWeights(km, L, out = { etappe: 0, kurz: 0, fern: 0, flug: 0 }) {
   const E = ETAPPEN;
-  out.etappe = out.kurz = out.fern = 0;
+  out.etappe = out.kurz = out.fern = out.flug = 0;
   if (!(km >= E.minKm) || !isFinite(km)) return out;
   const bell = (c) => {
     const x = Math.log(km / c) / E.sigma;
@@ -174,34 +196,54 @@ export class WorldNavi {
     const key = trip.state() + ':' + trip.version + ':' + this.etappe + (this.opening ? ':' + trip.s.toFixed(0) : '');
     if (key === this.listKey) return this.list;
     this.listKey = key;
-    const D = trip.distances(true);
     const list = (this.list = []);
     const ahead = trip.cur.sections.filter((c) => c.kind === 'stadt' && !c.spotDone && c.s1 > trip.s).map((c) => c.place);
     // (liegt ein eingeplanter Ladepark hinter dem Wagen, führt schon der Weg dorthin über ein Wenden, und die erste
     // Runde fände keinen Ort: dann wählt sie nach der Entfernung wie jede andere – es gibt immer etwas zu bieten)
-    let near = this.opening ? this.nearby(trip, D, ahead) : null;
+    // (die erste Runde bleibt auf der Straße, auch wenn sie mangels naher Orte nach der Entfernung wählt: keine
+    // Überfahrt in den ersten Minuten eines Streams – overbid plant dann ebenso nur über Straßen)
+    let near = this.opening ? this.nearby(trip, trip.distances(true), ahead) : null;
     if (near && near.size < OPENING.min) near = null;
     const L = etappeKm(this.etappe);
-    // Gewichte je Art Bieter (siehe ETAPPEN), dann je Art auf ihren Anteil normiert
-    const rows = [];
-    const sum = { etappe: 0, kurz: 0, fern: 0 };
+    const D = near ? null : trip.distances(this.opening);
+    // Wie viele Flüge braucht der nächste Ort mindestens (von Europa aus keinen, von Teneriffa aus einen)? Wer mehr
+    // braucht, gehört den Bietern für Übersee (siehe ETAPPEN flug). In Übersee ist der Wagen, wenn zum Startort nur ein
+    // Flug führt.
+    let f0 = Infinity;
+    const r = [];
     for (const t of this.targets) {
-      const p = places[t.place];
       if (ahead.includes(t.place) || this.been.has(t.place)) continue;
       // Siegen wird oft geboten und setzt sich fast nie durch (ein Viertel des Gewichts, dafür der Siegen-Gag)
       // (… und Trier, 2021 zweimal angesteuert und nie erreicht, etwas weniger)
-      const own = (1 + Math.log2(p.n)) * this.novelty(t.place) * (t.special === 'siegen' ? 0.25 : t.special === 'trier' ? 0.4 : 1);
+      const own = (1 + Math.log2(places[t.place].n)) * this.novelty(t.place) * (t.special === 'siegen' ? 0.25 : t.special === 'trier' ? 0.4 : 1);
       if (!(own > 0)) continue;
+      const to = D ? D.toPlace(t.place) : null;
+      if (to && !isFinite(to.cost)) continue;
+      if (to) f0 = Math.min(f0, to.flights);
+      r.push({ t, own, to });
+    }
+    const heim = !!D && trip.home >= 0 && D.flights[stateOfNode(places[trip.home].node)] > 0;
+    // Gewichte je Art Bieter (siehe ETAPPEN), dann je Art auf ihren Anteil normiert
+    const rows = [];
+    const sum = { etappe: 0, kurz: 0, fern: 0, flug: 0 };
+    const mix = etappeMix(this.etappe, heim);
+    for (const { t, own, to } of r) {
       if (near) {
         if (near.has(t.place)) rows.push({ t, own, d: null });
         continue;
       }
-      const d = distanceWeights(D.toPlace(t.place).km, L, {});
-      if (!(d.etappe > 0 || d.kurz > 0 || d.fern > 0)) continue;
+      let d;
+      const km = bidKm(to);
+      if (to.flights === f0) d = distanceWeights(km, L, {});
+      else {
+        // Übersee: ein Flug mehr, und am Boden höchstens so weit, wie die fernen Bieter wollen
+        d = distanceWeights(Infinity, L, {});
+        d.flug = mix.flug > 0 && to.flights === f0 + 1 && km <= ETAPPEN.fernX * L ? 1 : 0;
+      }
+      if (!(d.etappe > 0 || d.kurz > 0 || d.fern > 0 || d.flug > 0)) continue;
       for (const k in sum) sum[k] += d[k] * own;
       rows.push({ t, own, d });
     }
-    const mix = etappeMix(this.etappe);
     let share = 0;
     for (const k in sum) if (sum[k] > 0) share += mix[k];
     for (const { t, own, d } of rows) {
@@ -266,8 +308,10 @@ export class WorldNavi {
   }
 
   /**
-   * Ein Zuschauer überbietet: Gebot + increment, die Fahrt plant zum Ort des Ziels (nur über Straßen). Geboten wird in
-   * Zehnern (economy.js: jeder Schritt ein Vielfaches von 10 €, das erste Gebot einer Runde 10 €).
+   * Ein Zuschauer überbietet: Gebot + increment, die Fahrt plant zum Ort des Ziels – in der ersten Runde nur über
+   * Straßen (wie nearby rechnet), danach so, wie das Navi am günstigsten fährt, auch über Fähre, Autozug, Eurotunnel
+   * und Luftfracht (siehe ETAPPEN). Geboten wird in Zehnern (economy.js: jeder Schritt ein Vielfaches von 10 €, das
+   * erste Gebot einer Runde 10 €).
    */
   overbid(s, bidder, increment = 10, target) {
     this.bid = Math.round((this.bid + increment) * 100) / 100;
@@ -279,7 +323,7 @@ export class WorldNavi {
     this.reached = null;
     this.missed = false;
     const trip = this.trip;
-    trip.setTarget(target.place, true);
+    trip.setTarget(target.place, this.opening);
     // „Bitte wenden“ gibt es nur, wenn die Fahrt wirklich zurückführt: über die nächste Ausfahrt und ihre Rampen
     const g = trip.guidance();
     this.wende = !!(g.then && g.then.wende);

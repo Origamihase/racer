@@ -44,6 +44,7 @@ const DARF_WACHSEN = [
   [/^album\b/, 'BrunnenTV-Album: je Folge ein Eintrag (ALBUM_MAX)'],
   [/^travel\.trip\.policy\b/, 'Routentabelle zum Navi-Ziel (graph.js routeGoal): je Zustand der Karte ein Eintrag, feste Größe; ohne Ziel null'],
   [/^travel\.trip\.(postRoute|stopRoute)\b/, 'Routentabelle zum geplanten Ladestopp (Park, Abstecher zur Ladesäule eines Orts): feste Größe wie policy; ohne Stopp null'],
+  [/^navi\.list$/, 'Orte, auf die gerade geboten werden kann (WorldNavi.candidates): jedes Mal neu, höchstens alle Orte der Karte; in Übersee nur die Orte dort und die Flüge heim, zurück in Europa wieder fast alle'],
 ];
 
 /** Alle Zahlen und Größen im Zustand: geht durch eigene Felder bis depth Ebenen, ohne Funktionen und ohne die Welt. */
