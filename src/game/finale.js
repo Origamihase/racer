@@ -26,20 +26,21 @@ export const FINALE_AT = () => TV.cams.brunnen;
 
 /**
  * Die Erzählung: say (Mini Adam durchs Megafon, als Herr Schönnbrun), cam (die Einstellung dazu, brunnentv.js
- * tvShots), pause (Sekunden danach), chat (was der Chat danach schreibt: ja: ein Schwall Ja wie die Leute im Video;
+ * tvShots: seit dem 17.12.2026 nur Fahrten auf den Brunnen, auf Augenhöhe – Wagen und Mini Adam sind nicht im Bild,
+ * der Besitzer: „Mini Adam sollte während BrunnenTV nicht zu sehen sein.“; die beiden Fragen bekommen dieselbe Fahrt), pause (Sekunden danach), chat (was der Chat danach schreibt: ja: ein Schwall Ja wie die Leute im Video;
  * suche: was er auf der Suche gesehen hat, aus dem Album), dabei (ein Zuschauer antwortet wie die Leute im Video).
  */
 export const ERZAEHLUNG = [
-  { say: 'Hab viele Brunnen gesehen. Viele waren aus, viele waren an.', cam: 'taube', pause: 0.6 },
+  { say: 'Hab viele Brunnen gesehen. Viele waren aus, viele waren an.', cam: 'schwenk', pause: 0.6 },
   { say: 'Ein paar waren kaputt, andere hatten einen Zaun.', cam: 'kreis', pause: 1.2, chat: 'suche' },
   { say: 'Wir haben so viel gemeinsam durchgemacht.', cam: 'brunnen', pause: 0.8 },
-  { say: 'Doch lange habe ich gesucht nach dem schönen Brunnen, der mich verzaubert.', cam: 'frosch', pause: 0.5 },
-  { say: 'Nach der großen Liebe. Nach der schönen Liebe.', cam: 'figur', pause: 0.8 },
-  { say: 'Und so kam ich nach Nürnberg und fand diesen Brunnen.', cam: 'kran', pause: 0.6 },
-  { say: 'Ist das ein schöner Brunnen?', cam: 'profil', pause: 3.2, chat: 'ja' },
-  { say: 'Normalerweise liefen alle Leute weg. Doch diesmal sagten die Leute ja.', cam: 'totale', pause: 0.6 },
-  { say: 'Ist der schöne Brunnen ein schöner Brunnen?', cam: 'profil', pause: 3.4, chat: 'dabei' },
-  { say: 'Okay. Okay. Dann ist es ja wirklich. Wirklich. Wirklich.', cam: 'fenster', pause: 0.3 },
+  { say: 'Doch lange habe ich gesucht nach dem schönen Brunnen, der mich verzaubert.', cam: 'gegenschwenk', pause: 0.5 },
+  { say: 'Nach der großen Liebe. Nach der schönen Liebe.', cam: 'nah', pause: 0.8 },
+  { say: 'Und so kam ich nach Nürnberg und fand diesen Brunnen.', cam: 'gegenkreis', pause: 0.6 },
+  { say: 'Ist das ein schöner Brunnen?', cam: 'heran', pause: 3.2, chat: 'ja' },
+  { say: 'Normalerweise liefen alle Leute weg. Doch diesmal sagten die Leute ja.', cam: 'schwenk', pause: 0.6 },
+  { say: 'Ist der schöne Brunnen ein schöner Brunnen?', cam: 'heran', pause: 3.4, chat: 'dabei' },
+  { say: 'Okay. Okay. Dann ist es ja wirklich. Wirklich. Wirklich.', cam: 'aufblick', pause: 0.3 },
 ];
 
 /** Der Gruß des Finales (statt des Grußes jeder Folge): der erste Satz des Videos. */

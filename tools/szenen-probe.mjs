@@ -176,8 +176,8 @@ async function folgeUndBuehne(s) {
     shots.add(tv.shot);
     ok(tv.on, `BrunnenTV: Die Folge ist bei ${t} s schon vorbei`);
     ok(farben(b) > 20, `BrunnenTV bei ${t} s (${tv.shot}): Das Bild wirkt leer (${farben(b)} Farbtöne)`);
-    if (tv.shot === 'fenster' && tv.megafon) megafon = true;
-    if (tv.shot !== 'fenster' && tv.shot !== 'totale') {
+    if ((tv.shot === 'fenster' || tv.shot === 'profil') && tv.megafon) megafon = true;
+    if (tv.shot !== 'fenster' && tv.shot !== 'profil') {
       // der Brunnen und der Regenbogen: dasselbe Bild ohne sie
       const ohne = await s.ev(() => {
         const R = __MA.tvLauf;
