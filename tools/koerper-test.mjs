@@ -15,7 +15,7 @@
 //     vorab verschmolzene Stücke (Stadttiefe) behalten die Füße ihrer Häuser.
 import * as THREE from 'three';
 import { Course, PROBE_MARKS } from '../src/game/course.js';
-import { curveTable, curveAt, curveOffset, curveShrink, CURVE_N, CURVE_D0, CURVE_DS, CURVE_GLSL, CURVE_FOLD, CURVE_U0, CURVE_KOERPER, CURVE_FUSS } from '../src/curve.js';
+import { curveTable, curveAt, curveOffset, curveShrink, CURVE_N, CURVE_DS, CURVE_GLSL, CURVE_FOLD, CURVE_U0, CURVE_KOERPER, CURVE_FUSS } from '../src/curve.js';
 import { composeGeo } from '../src/world/kit/citycore.js';
 
 let fails = 0;
@@ -49,7 +49,7 @@ function fragt(x, d, p, xa, da) {
   const fold = d > F.d - R && Math.hypot(p.X, p.Z) < F.hi * (d + R) + r;
   // kappa und Bezugslinie am Fuß gerade zwischen zwei Stützstellen (Zeile 1 der Tabelle), jenseits der Tabelle gerade
   const D = curveTable.data;
-  const u = (da - CURVE_D0) / CURVE_DS;
+  const u = (da - curveTable.d0) / CURVE_DS;
   const j = Math.min(Math.max(Math.floor(u), 0), CURVE_N - 2);
   const t = Math.min(Math.max(u - j, 0), 1);
   const a1 = (CURVE_N + j) * 4;

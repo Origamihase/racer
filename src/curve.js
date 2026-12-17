@@ -9,7 +9,15 @@
 import * as THREE from 'three';
 import { stil, hell } from './world/kit/stil.js';
 
-/** Tabelle: N Stützstellen im Abstand DS ab D0 Meter (hinter dem Spieler negativ). */
+/**
+ * Tabelle: N Stützstellen im Abstand DS, die erste d0 Meter vor dem Spieler (hinter ihm negativ). Die Stützstellen
+ * stehen fest in der Welt (course.fill): d0 rückt beim Fahren mit dem Spieler mit und springt, sobald eine Stützstelle
+ * hinter ihm herausfällt, um DS zurück; es liegt immer in (D0 − DS, D0] und steht in der Tabelle selbst (D0_AT),
+ * damit jeder Shader es liest, auch die Kopien in den Schattenkarten. Wanderten die Stützstellen mit dem Spieler,
+ * läge jeder Punkt der Welt in jedem Bild an einer anderen Stelle zwischen zweien: Die Krümmung dort, geradlinig
+ * dazwischen, schwankte von Bild zu Bild, und was innen in einer engen Kurve gestaucht steht (cwOffset: f = xr − g/k),
+ * zitterte mit bis zu 11 Pixeln je Bild.
+ */
 export const CURVE_N = 512;
 export const CURVE_D0 = -400;
 export const CURVE_DS = 7.5;
@@ -39,8 +47,9 @@ const FUSS = 20000;
 export const CURVE_FUSS = FUSS;
 
 // Zeile 0: Qx, Qz, Kurs theta (links positiv), Höhe Y · Zeile 1: Krümmung kappa (1/m, links positiv), Bezugslinie
-// xref (dort ist die Abbildung längentreu), Steigung, frei
+// xref (dort ist die Abbildung längentreu), Steigung, frei; nur die erste Stützstelle trägt dort d0 (D0_AT)
 const DATA = new Float32Array(CURVE_N * 2 * 4);
+const D0_AT = CURVE_N * 4 + 3;
 const TEX = new THREE.DataTexture(DATA, CURVE_N, 2, THREE.RGBAFormat, THREE.FloatType);
 TEX.minFilter = TEX.magFilter = THREE.NearestFilter;
 TEX.generateMipmaps = false;
@@ -154,12 +163,24 @@ export function cloudSunAt(x, z) {
 let stamp = 0;
 export const curveStamp = () => stamp;
 
-/** Schreibzugriff für den Kurs (course.fill): Stützstelle j setzen, danach commit(). */
+/** Schreibzugriff für den Kurs (course.fill): Lage der Stützstellen (phase), Stützstelle j setzen, danach commit(). */
 export const curveTable = {
   n: CURVE_N,
-  d0: CURVE_D0,
+  // Lage der ersten Stützstelle in diesem Bild (Meter vor dem Spieler, CURVE_D0 − CURVE_DS < d0 ≤ CURVE_D0). Sie steht
+  // nur in der Tabelle selbst (D0_AT): Wer deren Zahlen übernimmt (die Fangboden-Probe liest sie aus der Seite), hat so
+  // auch die Lage. Als eigenes Feld blieb sie dort bei CURVE_D0 stehen, und der CPU-Zwilling der Probe rechnete den
+  // Fangboden bis zu 7,5 m versetzt (Hang bei Cochem: 91 statt 0 Felder anders als auf der Grafikkarte).
+  get d0() {
+    return DATA[D0_AT];
+  },
   ds: CURVE_DS,
+  // die Lage, auf die sich die Maße beziehen (CURVE_D0)
+  base: CURVE_D0,
   data: DATA,
+  /** Die erste Stützstelle liegt d0 Meter vor dem Spieler, Stützstelle j bei d0 + j · ds (siehe CURVE_N). */
+  phase(d0) {
+    DATA[D0_AT] = d0;
+  },
   set(j, qx, qz, th, y, k, xr, g) {
     const a = j * 4;
     const b = (CURVE_N + j) * 4;
@@ -171,8 +192,9 @@ export const curveTable = {
     DATA[b + 1] = xr;
     DATA[b + 2] = g;
   },
-  /** Gerade, ebene Welt (Prüfstand ?debug und Ausgangszustand). */
+  /** Gerade, ebene Welt (Prüfstand ?debug und Ausgangszustand), erste Stützstelle bei CURVE_D0. */
   flat() {
+    this.phase(CURVE_D0);
     for (let j = 0; j < CURVE_N; j++) this.set(j, 0, -(CURVE_D0 + j * CURVE_DS), 0, 0, 0, 0, 0);
   },
   /** Neue Werte zur Grafikkarte; mit renderer sofort (die Schattenkarte entsteht vor allem anderen im Bild). */
@@ -186,7 +208,6 @@ curveTable.flat();
 
 // --- GLSL -----------------------------------------------------------------------------------------------
 const DEFS = `#define CW_N ${CURVE_N}
-#define CW_D0 ${CURVE_D0.toFixed(1)}
 #define CW_DS ${CURVE_DS.toFixed(4)}
 #define CW_U0 ${U0.toFixed(4)}
 #define CW_FOLD_D ${FOLD.d.toFixed(1)}
@@ -203,7 +224,8 @@ const DEFS = `#define CW_N ${CURVE_N}
  *
  * cwSample(d): Bahn an der Stelle d: Q, Kurs th, Höhe Y, Krümmung k (und ihre Ableitung dk), Bezugslinie xr,
  * Steigung g. Zwischen zwei Stützstellen kubisch (Hermite mit den Ableitungen aus der Tabelle): keine Knicke, keine
- * Facetten. Jenseits der Tabelle geht es geradeaus und eben weiter.
+ * Facetten. Jenseits der Tabelle geht es geradeaus und eben weiter. Die Lage der ersten Stützstelle (d0) steht in der
+ * Tabelle (Zeile 1, Stützstelle 0, w).
  *
  * cwOffset(x, k, xr): Querlage. Innen ab CW_U0 · Radius weich zum Kurvenmittelpunkt hin gestaucht, nie über ihn
  * hinaus. Was dort steht, schrumpft im selben Maß fx auch in der Höhe: tief in einer engen Kurve wird es klein wie in
@@ -221,7 +243,7 @@ const DEFS = `#define CW_N ${CURVE_N}
 export const CURVE_GLSL = DEFS + /* glsl */ `
 uniform sampler2D uCurve;
 void cwSample(float d, out vec2 Q, out float th, out float Y, out float k, out float dk, out float xr, out float g) {
-  float u = (d - CW_D0) / CW_DS;
+  float u = (d - texelFetch(uCurve, ivec2(0, 1), 0).w) / CW_DS;
   float j = clamp(floor(u), 0.0, float(CW_N - 2));
   float t = u - j;
   float tc = clamp(t, 0.0, 1.0);
@@ -283,7 +305,7 @@ void cwKoerper(vec4 w, vec2 p, float k, float xr, inout float fx, inout float sk
   float d = -w.z;
   float r = CW_KOERPER * (2.0 + abs((w.x - xr) * k));
   bool fold = d > CW_FOLD_D - CW_KOERPER && length(p) < CW_FOLD_HI * (d + CW_KOERPER) + r;
-  float u = (-cwFuss.z - CW_D0) / CW_DS;
+  float u = (-cwFuss.z - texelFetch(uCurve, ivec2(0, 1), 0).w) / CW_DS;
   float j = clamp(floor(u), 0.0, float(CW_N - 2));
   float t = clamp(u - j, 0.0, 1.0);
   vec4 a1 = texelFetch(uCurve, ivec2(int(j), 1), 0);
@@ -609,7 +631,7 @@ export function weich(material, { aussen = false } = {}) {
 /** Bahn an der Stelle d (Meter voraus): x, z der Linie x = 0, Kurs th, Höhe y, Krümmung k, dk, Bezugslinie xr, Steigung g. */
 const curveFrame = { x: 0, z: 0, th: 0, y: 0, k: 0, dk: 0, xr: 0, g: 0 };
 export function curveAt(d, out = curveFrame) {
-  const u = (d - CURVE_D0) / CURVE_DS;
+  const u = (d - DATA[D0_AT]) / CURVE_DS;
   const j = Math.min(Math.max(Math.floor(u), 0), CURVE_N - 2);
   const t = u - j;
   const tc = Math.min(Math.max(t, 0), 1);
@@ -758,8 +780,8 @@ function squeezed(t, k) {
 export function curveBound(sphere, ex = sphere.radius, ey = ex, ez = ex) {
   const p = sphere.center;
   const d = -p.z;
-  const u0 = (d - ez - CURVE_D0) / CURVE_DS;
-  const u1 = (d + ez - CURVE_D0) / CURVE_DS;
+  const u0 = (d - ez - DATA[D0_AT]) / CURVE_DS;
+  const u1 = (d + ez - DATA[D0_AT]) / CURVE_DS;
   const j0 = Math.min(Math.max(Math.floor(u0), 0), CURVE_N - 1);
   const j1 = Math.min(Math.max(Math.ceil(u1), 0), CURVE_N - 1);
   // (ragt der Quader über die Tabelle hinaus, gehört die Gerade dort dazu)

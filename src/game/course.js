@@ -736,17 +736,25 @@ function sampleInt(F, f, u) {
   return F[i] + tau * (f[i] + ((f[i + 1] - f[i]) * tau) / (2 * DS));
 }
 
-// Maße der Shader-Tabelle (müssen zu src/curve.js passen; fill prüft sie)
+// Maße der Shader-Tabelle (müssen zu src/curve.js passen; fill prüft sie). Die Stützstellen stehen fest in der Welt:
+// Stützstelle j liegt d0 + j · T_DS vor dem Spieler, mit T_D0 − T_DS < d0 ≤ T_D0 (tafelLage, siehe CURVE_N in
+// src/curve.js)
 const T_N = 512;
 const T_D0 = -400;
 const T_DS = 7.5;
 const T_END = T_D0 + T_DS * (T_N - 1);
+/**
+ * Lage d0 der ersten Stützstelle beim Spieler an der Stelle s: alle Stützstellen auf dem Raster T_DS des Wegs (wie
+ * die Grafikkarte sie liest, auf float32 gerundet).
+ */
+export function tafelLage(s) {
+  return Math.fround(T_DS * Math.floor((s + T_D0) / T_DS) - s);
+}
 /** Änderungen des Wegs weiter voraus als das liegen im Dunst: sie gelten sofort, näher wird übergeblendet. */
 const BLEND_NEAR = 1500;
 const BLEND_TIME = 1.2;
 /** Schneller als so (m/s) bewegt die Überblendung nichts bis 600 m voraus und 60 m neben der Straße: Große Änderungen (echte Höhen) blenden länger, bis 3 s. */
 const BLEND_RATE = 0.3;
-const BLEND_J = Math.round((600 - T_D0) / T_DS); // Tabellenstelle 600 m voraus: bis dorthin gilt BLEND_RATE
 /**
  * Weite Änderungen (Testfahrt 16.12.2026: „ein Windrad wurde wild von links nach rechts im Hintergrund verschoben“):
  * Was weiter als ang Meter voraus und näher als far beim Fahrer steht (dahinter verschluckt es der Dunst, FOG in
@@ -765,23 +773,31 @@ const SEGS = 24;
 
 const seg = () => ({ prof: null, sec: null, path: null, s0: 0, s1: 0 });
 
-// Hermite-Form am Spieler (d = 0 liegt zwischen zwei Stützstellen der Tabelle)
-const H_J0 = Math.floor(-T_D0 / T_DS);
-const H_T = -T_D0 / T_DS - H_J0;
-const H00 = 2 * H_T ** 3 - 3 * H_T ** 2 + 1;
-const H10 = (H_T ** 3 - 2 * H_T ** 2 + H_T) * T_DS;
-const H01 = 3 * H_T ** 2 - 2 * H_T ** 3;
-const H11 = (H_T ** 3 - H_T ** 2) * T_DS;
-/** Wert einer Größe V mit Ableitung D (Kurs und Krümmung, Höhe und Steigung) am Spieler. */
-function hermite0(V, D) {
-  const j = H_J0;
-  return H00 * V[j] + H10 * D[j] + H01 * V[j + 1] + H11 * D[j + 1];
+/**
+ * Hermite-Form am Spieler bei erster Stützstelle d0: d = 0 liegt zwischen den Stützstellen h.j und h.j + 1 (wo genau,
+ * wandert mit dem Spieler).
+ */
+function hermiteNull(d0, h) {
+  const u = -d0 / T_DS;
+  const j = Math.floor(u);
+  const t = u - j;
+  h.j = j;
+  h.h00 = 2 * t ** 3 - 3 * t ** 2 + 1;
+  h.h10 = (t ** 3 - 2 * t ** 2 + t) * T_DS;
+  h.h01 = 3 * t ** 2 - 2 * t ** 3;
+  h.h11 = (t ** 3 - t ** 2) * T_DS;
+  return h;
+}
+/** Wert einer Größe V mit Ableitung D (Kurs und Krümmung, Höhe und Steigung) am Spieler (Hermite-Form h). */
+function hermite0(V, D, h) {
+  const j = h.j;
+  return h.h00 * V[j] + h.h10 * D[j] + h.h01 * V[j + 1] + h.h11 * D[j + 1];
 }
 /**
  * Lage Q der Linie x = 0 aus Kurs TH, Krümmung K und Bezugslinie XR: Q' = (1 − xref · kappa) · T(theta), Simpson mit
- * dem Kurs der Hermite-Form; danach so verschoben, dass Q am Spieler (d = 0, Hermite-Form wie im Shader) genau 0 ist.
+ * dem Kurs der Hermite-Form; danach so verschoben, dass Q am Spieler (d = 0, Hermite-Form h wie im Shader) genau 0 ist.
  */
-function lineQ(TH, K, XR, QX, QZ) {
+function lineQ(TH, K, XR, QX, QZ, h) {
   QX[0] = 0;
   QZ[0] = 0;
   for (let j = 0; j + 1 < T_N; j++) {
@@ -794,11 +810,11 @@ function lineQ(TH, K, XR, QX, QZ) {
     QX[j + 1] = QX[j] - (T_DS / 6) * (fa * Math.sin(ta) + 4 * fm * Math.sin(tm) + fb * Math.sin(tb));
     QZ[j + 1] = QZ[j] - (T_DS / 6) * (fa * Math.cos(ta) + 4 * fm * Math.cos(tm) + fb * Math.cos(tb));
   }
-  const j = H_J0;
+  const j = h.j;
   const ma = 1 - XR[j] * K[j];
   const mb = 1 - XR[j + 1] * K[j + 1];
-  const qx = H00 * QX[j] - H10 * ma * Math.sin(TH[j]) + H01 * QX[j + 1] - H11 * mb * Math.sin(TH[j + 1]);
-  const qz = H00 * QZ[j] - H10 * ma * Math.cos(TH[j]) + H01 * QZ[j + 1] - H11 * mb * Math.cos(TH[j + 1]);
+  const qx = h.h00 * QX[j] - h.h10 * ma * Math.sin(TH[j]) + h.h01 * QX[j + 1] - h.h11 * mb * Math.sin(TH[j + 1]);
+  const qz = h.h00 * QZ[j] - h.h10 * ma * Math.cos(TH[j]) + h.h01 * QZ[j + 1] - h.h11 * mb * Math.cos(TH[j + 1]);
   for (let i = 0; i < T_N; i++) {
     QX[i] -= qx;
     QZ[i] -= qz;
@@ -849,6 +865,10 @@ export class Course {
     this.sG = new Float64Array(T_N);
     this.sX = new Float64Array(T_N);
     this.sS = 0;
+    this.sD0 = T_D0; // erste Stützstelle des eingefrorenen Bilds
+    // erste Stützstelle der Tabelle in diesem Bild (tafelLage) und die Hermite-Form am Spieler
+    this.d0 = T_D0;
+    this.h0 = hermiteNull(T_D0, { j: 0, h00: 0, h10: 0, h01: 0, h11: 0 });
     // Messung im ersten Bild einer Überblendung: alter (das eingefrorene Bild) und neuer Verlauf je Stützstelle
     const lauf = () => ({ k: new Float64Array(T_N), th: new Float64Array(T_N), y: new Float64Array(T_N), xr: new Float64Array(T_N), qx: new Float64Array(T_N), qz: new Float64Array(T_N) });
     this.mOld = lauf();
@@ -1072,7 +1092,7 @@ export class Course {
     }
   }
 
-  /** Abschnitte des Wegs von s − 400 bis s + 3432 in die Liste out (ohne Allokation). Gibt ihre Zahl zurück. */
+  /** Abschnitte des Wegs von s − 407,5 bis s + 3432 in die Liste out (ohne Allokation). Gibt ihre Zahl zurück. */
   collect(trip, s, out) {
     let path;
     if (this.isEndless(trip)) {
@@ -1086,13 +1106,14 @@ export class Course {
     const L = path.sections;
     let i = L.length - 1;
     while (i > 0 && s < L[i].s0) i--;
-    // zurück bis s − 400 (am Anfang eines Zweigs weiter auf der Autobahn seiner Gabelung)
+    // zurück bis zur ersten Stützstelle der Tabelle, höchstens s − 407,5 (am Anfang eines Zweigs weiter auf der
+    // Autobahn seiner Gabelung)
     const back = this.back;
     let bp = path;
     let bi = i;
     let first = L[i];
     let nb = 0;
-    while (first && first.s0 > s + T_D0 && nb < back.length) {
+    while (first && first.s0 > s + T_D0 - T_DS && nb < back.length) {
       let bs = null;
       if (bi > 0) bs = bp.sections[--bi];
       else if (bp.fork && bp.fork.sec) {
@@ -1169,11 +1190,13 @@ export class Course {
   }
 
   /**
-   * Verlauf des eingefrorenen Bilds (sK, sTh, sY, sG, sX) d Meter vor der Stelle, an der es gezeichnet wurde: dieselbe
-   * Hermite-Form wie src/curve.js (curveAt), jenseits der Tabelle gerade und eben. Setzt o.k, o.th, o.y, o.g, o.xr.
+   * Verlauf des eingefrorenen Bilds (sK, sTh, sY, sG, sX, erste Stützstelle sD0) d Meter vor der Stelle, an der es
+   * gezeichnet wurde: dieselbe Hermite-Form wie src/curve.js (curveAt), jenseits der Tabelle gerade und eben. Setzt
+   * o.k, o.th, o.y, o.g, o.xr. (Seine Stützstellen stehen auf demselben Raster des Wegs wie die jedes Bilds: fill liest
+   * es genau an ihnen.)
    */
   snapAt(d, o) {
-    const u = (d - T_D0) / T_DS;
+    const u = (d - this.sD0) / T_DS;
     let j = Math.floor(u);
     if (j < 0) j = 0;
     else if (j > T_N - 2) j = T_N - 2;
@@ -1216,12 +1239,13 @@ export class Course {
   }
 
   /**
-   * Die Tabelle des Shaders füllen (src/curve.js: curveTable): relativ zum Spieler, d von −400 bis +3432 m entlang
-   * des Wegs, den er fährt (vor einer Gabelung der Zweig, den das Navi nimmt). trip = null: Endlos-Kurs oder
-   * Kurvenprobe (mode). Ändert sich der Weg im Blickfeld, blendet die Tabelle in gut einer Sekunde über.
+   * Die Tabelle des Shaders füllen (src/curve.js: curveTable): relativ zum Spieler, d von etwa −400 bis +3432 m
+   * entlang des Wegs, den er fährt (vor einer Gabelung der Zweig, den das Navi nimmt), die Stützstellen fest auf dem
+   * Raster T_DS des Wegs (tafelLage). trip = null: Endlos-Kurs oder Kurvenprobe (mode). Ändert sich der Weg im
+   * Blickfeld, blendet die Tabelle über (BLEND).
    */
   fill(trip, sPlayer, table, dt = 1 / 60, mirror = false) {
-    if (table && (table.n !== T_N || table.d0 !== T_D0 || table.ds !== T_DS)) throw new Error('course.fill: Tabelle passt nicht zu curve.js');
+    if (table && (table.n !== T_N || table.base !== T_D0 || table.ds !== T_DS)) throw new Error('course.fill: Tabelle passt nicht zu curve.js');
     const s = sPlayer;
     const jump = !(Math.abs(s - this.lastS) < 200) || trip !== this.lastTrip;
     // Tempo des Spielers (für die Dauer einer Überblendung)
@@ -1241,6 +1265,7 @@ export class Course {
         this.sX[j] = this.tX[j];
       }
       this.sS = this.lastS;
+      this.sD0 = this.d0;
       this.blend = 0;
       this.blendT = 0;
     }
@@ -1303,7 +1328,11 @@ export class Course {
     const Y = this.tY;
     const GR = this.tG;
     const XR = this.tX;
-    o.s0 = s + T_D0;
+    // die Stützstellen auf dem Raster des Wegs (fest in der Welt)
+    const d0 = tafelLage(s);
+    this.d0 = d0;
+    hermiteNull(d0, this.h0);
+    o.s0 = s + d0;
     o.ds = T_DS;
     // im ersten Bild einer Überblendung: wie weit liegen alte und neue Welt bis 600 m voraus auseinander (gap)? Für
     // den Rest (measureFar) beide Verläufe merken
@@ -1320,7 +1349,7 @@ export class Course {
       let g = o.g;
       let xr = o.xr;
       if (w < 1) {
-        const d = T_D0 + j * T_DS;
+        const d = d0 + j * T_DS;
         this.snapAt(e + d, q);
         const qth = q.th - oth0;
         const qy = q.y - oy0;
@@ -1333,7 +1362,7 @@ export class Course {
           mN.th[j] = th;
           mN.y[j] = y;
           mN.xr[j] = xr;
-          if (d > 0 && j <= BLEND_J) {
+          if (d > 0 && d <= 600) {
             const dth = Math.abs(th - qth);
             lat += dth * T_DS;
             gap = Math.max(gap, lat + 60 * dth + Math.abs(y - qy));
@@ -1364,11 +1393,12 @@ export class Course {
     }
     const QX = this.tQx;
     const QZ = this.tQz;
-    lineQ(TH, K, XR, QX, QZ);
+    lineQ(TH, K, XR, QX, QZ, this.h0);
     // so verschieben, dass auch Kurs und Höhe am Spieler (d = 0, Hermite-Form wie im Shader) genau 0 sind
-    const thz = hermite0(TH, K);
-    const yz = hermite0(Y, GR);
+    const thz = hermite0(TH, K, this.h0);
+    const yz = hermite0(Y, GR, this.h0);
     // die Tabelle bleibt so verschoben stehen: preview() liest dieselben Werte wie der Shader
+    if (table) table.phase(d0);
     for (let j = 0; j < T_N; j++) {
       TH[j] -= thz;
       Y[j] -= yz;
@@ -1386,13 +1416,13 @@ export class Course {
   measureFar(W) {
     const A = this.mOld;
     const B = this.mNew;
-    lineQ(A.th, A.k, A.xr, A.qx, A.qz);
-    lineQ(B.th, B.k, B.xr, B.qx, B.qz);
+    lineQ(A.th, A.k, A.xr, A.qx, A.qz, this.h0);
+    lineQ(B.th, B.k, B.xr, B.qx, B.qz, this.h0);
     let near = Infinity;
     let ang = 0;
-    const j1 = Math.ceil(-T_D0 / T_DS);
+    const j1 = Math.ceil(-this.d0 / T_DS);
     for (let j = j1; j < T_N; j++) {
-      const d = T_D0 + j * T_DS;
+      const d = this.d0 + j * T_DS;
       const dy = Math.abs(B.y[j] - A.y[j]);
       const ca = Math.cos(A.th[j]);
       const sa = Math.sin(A.th[j]);
@@ -1474,7 +1504,7 @@ export class Course {
     const TH = this.tTh;
     const K = this.tK;
     const XR = this.tX;
-    const u = (d - T_D0) / T_DS;
+    const u = (d - this.d0) / T_DS;
     const j = clamp(Math.floor(u), 0, T_N - 2);
     const t = u - j;
     const tc = clamp(t, 0, 1);
