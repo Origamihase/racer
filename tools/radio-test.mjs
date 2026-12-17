@@ -127,9 +127,14 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   el.emit('ended');
   ok(r.station?.id === 'pushdontblush' && r.status === 'ansage' && r.ended && r.tuned !== t0 && el.src === 'audio/push-dont-blush.mp3', `nach Bananensaft Boost nicht Push Don’t Blush: ${r.station?.id} ${r.status}`);
   ok(changes.some(([st, e]) => st === 'ansage' && e), 'am Ende kein onChange mit ended');
+  // das Ende meldet sich genau einmal (justEnded), auch wenn das nächste Lied danach anspielt
+  let enden = 0;
+  r.onChange = (x) => x.justEnded && enden++;
   ok(r.endedSong?.id === 'bananensaft', `welches Lied zu Ende ist: ${r.endedSong?.id}`);
   r.release(r.tuned);
   ok(r.status === 'sucht' && !el.paused, `Push Don’t Blush beginnt nach der Ansage nicht: ${r.status}`);
+  el.emit('playing');
+  ok(enden === 0 && r.status === 'an', `Ende von Bananensaft Boost noch einmal gemeldet: ${enden}`);
   // ohne Stream (cueNext false: Pause) beginnt es gleich
   r.tune(song);
   r.cueNext = false;
@@ -339,11 +344,13 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
 {
   const m = mainSource();
   ok(/const radio = new Radio\(\)/.test(m) && !/settings\.radio(?!Volume)|save\.radio/.test(m), 'Radio wird gespeichert oder fehlt');
-  ok(/if \(r\.ended\)[\s\S]{0,600}game\.onRadio\(song\.id \+ 'Ende', \(\) => game\.onRadio\(next\.id, \(\) => radio\.release\(tuned\)\)\)/.test(m), 'Ende des Lieds nicht verdrahtet (Abschlussansage, dann Ansage und Lied)');
-  ok(/radio\.cueNext = game\.running && !paused/.test(m), 'nächstes Lied weiß nicht, ob es auf seine Ansage wartet');
+  ok(/if \(r\.justEnded\)[\s\S]{0,600}game\.onRadio\(song\.id \+ 'Ende', \(\) => game\.onRadio\(next\.id, \(\) => radio\.release\(tuned\)\)\)/.test(m), 'Ende des Lieds nicht verdrahtet (Abschlussansage, dann Ansage und Lied)');
+  ok(/radio\.cueNext = \(game\.running && !paused\) \|\| imAbspann\(\)/.test(m), 'nächstes Lied weiß nicht, ob es auf seine Ansage wartet');
+  // im Abspann sagt das Studio die Lieder auch an, und nach Bananensaft Boost kommt Push Don’t Blush (Eigentümer, 17.12.2026)
+  ok(/if \(imAbspann\(\)\) abspannAnsage\(song\.id \+ 'Ende', next \? \(\) => abspannAnsage\(next\.id, \(\) => radio\.release\(tuned\)\)/.test(m) && /else if \(abspann\) abspannAnsage\(S && S\.id, \(\) => radio\.release\(tuned\)\)/.test(m), 'im Abspann keine Ansagen fürs Radio');
   // das Lied beginnt nur nach seiner eigenen Ansage; in der Pause sofort und ohne Ansage (Eigentümer, 16.12.2026)
   ok(/const tuned = radio\.tuned/.test(m) && /radio\.release\(tuned\)/.test(m) && !/radio\.release\(\)/.test(m), 'Ansage gibt jedes wartende Lied frei');
-  ok(/const live = game\.running && !paused/.test(m) && /radio\.cycle\(\{ cue: live \}\)/.test(m) && /\{ ansage: live \}/.test(m), 'in der Pause wartet das Lied auf die Ansage');
+  ok(/const live = game\.running && !paused/.test(m) && /radio\.cycle\(\{ cue: live \|\| abspann \}\)/.test(m) && /\{ ansage: live \}/.test(m), 'in der Pause wartet das Lied auf die Ansage');
   ok(/input\.take\('radio'\)\) radioCycle\(\)/.test(m) && /a === 'radio'/.test(m) && /radio\.update\(dt/.test(m) && /st\.radio = radio\.label/.test(m), 'Radio nicht verdrahtet');
   ok(/st\.radio/.test(readFileSync(new URL('../src/cockpit/screen.js', import.meta.url), 'utf8')), 'Mittelbildschirm zeigt das Radio nicht');
 }

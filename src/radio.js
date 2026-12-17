@@ -75,6 +75,7 @@ export class Radio {
     this.failedAt = -1;
     this.ended = false; // true: das Lied ist zu Ende gespielt (das Radio ist aus, oder das nächste Lied ist dran; bis zum nächsten Umschalten)
     this.endedSong = null; // welches Lied (RADIO.stations-Eintrag) zuletzt zu Ende gespielt hat
+    this.justEnded = false; // true nur im onChange, das das Ende eines Lieds meldet
     this.cueNext = false; // true: das nächste Lied nach einem Lied wartet auf seine Ansage (im laufenden Stream, main.js)
     this.tuned = 0; // zählt jedes Umschalten (tune): release(tuned) gilt nur für das Lied, dessen Ansage es war
   }
@@ -196,7 +197,11 @@ export class Radio {
         this.tune(next, { cue: next >= 0 && this.cueNext });
         this.endedSong = song;
         this.ended = true;
+        // (justEnded nur in diesem einen onChange: Spielt danach das nächste Lied an, meldet es sich wieder, und das
+        // Ende von Bananensaft Boost samt Ansagen käme ein zweites Mal)
+        this.justEnded = true;
         this.onChange?.(this);
+        this.justEnded = false;
       });
       this.el.addEventListener?.('playing', () => {
         if (this.status !== 'an' && this.status !== 'ansage' && this.index >= 0) {
