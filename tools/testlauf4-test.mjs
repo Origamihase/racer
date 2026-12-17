@@ -19,7 +19,7 @@
 // 5. Intro: „Wenn Mini Adam im Intro winkt, soll er ‚Partypeople‘ sagen (nicht ‚Hallo Partypeople‘)“ und (laden2, 21.11.
 //    18:45 UTC) „Es sollte zuerst ‚Wir sind live‘ und danach ‚Partypeople‘ kommen“: Das Sprachstudio meldet den Stream,
 //    dann sagt er „Partypeople!“ und winkt dabei (draußen in der Startszene, sonst in die Facecam), dann grüßt der Chat
-//    zurück – je Stream genau einmal, in jedem Weg (ganze Szene, übersprungen, ohne Ladepark). Geprüft am Code aus
+//    zurück – je Stream genau einmal, in jedem Weg (ganze Szene, vom Prüfstand beendet, ohne Ladepark). Geprüft am Code aus
 //    main.js (streamStart, Szene, Losfahren), ausgeführt mit einer Warteschlange wie speech.js und langsamen Stimmen.
 // 4. „BrunnenTV macht die Zuschauer sehr glücklich“: Beim Ruf jeder Folge springt die Stimmung des Chats deutlich
 //    (CHEER.brunnenTV), die Zuschauerzahl steigt sichtbar (oben links leuchtet sie, am Ende der Folge steht am Rand
@@ -561,7 +561,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
   if (fn && scene && drive && late && lines) {
     const CHARGE_LINES = new Function(`${lines[0]}; return CHARGE_LINES;`)();
     /**
-     * Ausführen: Szene in Schritten von 1/30 s bis zum Ende (oder übersprungen bei skipAt, dann Losfahren), dazu eine
+     * Ausführen: Szene in Schritten von 1/30 s bis zum Ende (oder vom Prüfstand beendet bei skipAt, dann Losfahren), dazu eine
      * Warteschlange wie speech.js für Sätze mit Vorrang (der Reihe nach, 0,25 s Pause), Stimmen slow-mal so langsam wie
      * geschätzt. Ergebnis: was wann geschah (queue, studio, adam, greet, wave-scene, wave-drive).
      */
@@ -606,7 +606,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
       }
       return { log, run: env.chargeRun, at: (what) => log.filter((x) => x.what === what) };
     };
-    const cases = { 'ganze Szene': flow(Infinity, 1.35), 'ganze Szene, Stimmen wie geschätzt': flow(Infinity, 1), 'übersprungen vor „Wir sind live.“': flow(SCENE.skip + 0.05, 1.35), 'übersprungen mitten in „Wir sind live.“': flow(SCENE.live + 0.4, 1.35) };
+    const cases = { 'ganze Szene': flow(Infinity, 1.35), 'ganze Szene, Stimmen wie geschätzt': flow(Infinity, 1), 'Prüfstand beendet vor „Wir sind live.“': flow(0.35, 1.35), 'Prüfstand beendet mitten in „Wir sind live.“': flow(SCENE.live + 0.4, 1.35) };
     for (const [name, r] of Object.entries(cases)) {
       const [st] = r.at('studio');
       const [ad] = r.at('adam');
@@ -624,7 +624,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
     }
     const a = cases['ganze Szene'];
     ok(a.at('wave-scene').length === 1, 'ganze Szene: er winkt nicht draußen');
-    ok(cases['übersprungen vor „Wir sind live.“'].at('wave-drive').length === 1, 'übersprungen: er winkt nicht in die Facecam');
+    ok(cases['Prüfstand beendet vor „Wir sind live.“'].at('wave-drive').length === 1, 'Prüfstand beendet: er winkt nicht in die Facecam');
     console.log(`  ${Object.entries(cases).map(([n, r]) => `${n}: live ${r.at('studio')[0]?.t.toFixed(2)} s → „Partypeople!“ ${r.at('adam')[0]?.t.toFixed(2)} s (${r.at('wave-scene').length ? 'winkt draußen' : 'winkt in die Facecam'})`).join(' · ')}`);
   }
   // der Chat grüßt erst nach seinem Gruß zurück (Game.greet); wer vorher dran wäre, wartet
