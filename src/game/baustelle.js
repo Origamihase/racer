@@ -69,7 +69,7 @@ export class Baustelle {
     // Referenz), ohne Speicheranforderung je Bild
     this._lanes = [[0, 0, 0, 0], [0, 0, 0, 0]];
     this._li = 0;
-    this._sh = NaN;
+    this._sh = null; // (noch keine Verschwenkung gerechnet; kein NaN – dauerlauf-test sucht NaN in allen Feldern)
   }
 
   /** Ist eine Baustelle eingerichtet und noch nicht abgebaut? (Polizei, Elefanten, Blitzer warten dann.) */
