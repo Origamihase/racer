@@ -53,6 +53,110 @@ export function createCityKit(F, { bend = null } = {}) {
     return k;
   };
   const info = (name) => kitOf(name).info(name);
+  /**
+   * Form eines Bausteins für den Ortsplan (layout.js kronenFrei), aus seiner nahen Fassung, die info schon gebaut hat:
+   * bei Bäumen die äußersten Punkte der Krone (je 0,5-m-Band und 24 Richtungen der weiteste, auf der tiefsten und
+   * der höchsten Höhe des Bands, ab 2,3 m), bei Häusern die belegten Zellen (0,25 × 0,5 × 0,25 m) von 1,5 m bis 12 m
+   * Höhe, von vorn (+z) bis 14 m tief: Fassade, Vordächer, Markisen, Erker, Balkone; has(x, y, z) in seinen
+   * Koordinaten. Einmal je Baustein.
+   */
+  const FORMEN = new Map();
+  const formOf = (name) => {
+    let f = FORMEN.get(name);
+    if (f) return f;
+    const g = kitOf(name).geo?.(name);
+    const parts = g ? [g.tint, g.fixed, g.gloss, g.water, g.light, g.roof].filter(Boolean) : [];
+    const ecke = (geo, k, v) => {
+      const i = geo.index ? geo.index.getX(k) : k;
+      v[0] = geo.attributes.position.getX(i);
+      v[1] = geo.attributes.position.getY(i);
+      v[2] = geo.attributes.position.getZ(i);
+      return v;
+    };
+    if (info(name).kind === 'tree') {
+      const best = new Map();
+      const v = [0, 0, 0];
+      for (const geo of parts) {
+        const n = geo.index ? geo.index.count : geo.attributes.position.count;
+        for (let k = 0; k < n; k++) {
+          ecke(geo, k, v);
+          if (v[1] < 2.3) continue;
+          const key = Math.floor(v[1] / 0.5) * 32 + (Math.floor(((Math.atan2(v[2], v[0]) + Math.PI) / (2 * Math.PI)) * 24) % 24);
+          const r = Math.hypot(v[0], v[2]);
+          const e = best.get(key);
+          if (!e) best.set(key, [v[0], v[2], r, v[1], v[1]]);
+          else {
+            if (e[2] < r) [e[0], e[1], e[2]] = [v[0], v[2], r];
+            e[3] = Math.min(e[3], v[1]);
+            e[4] = Math.max(e[4], v[1]);
+          }
+        }
+      }
+      // der weiteste Punkt auf der tiefsten und der höchsten Höhe seines Bands (ein Vordach kann knapp unter dem
+      // weitesten Punkt liegen, die Unterseite des Polsters aber darin)
+      f = { krone: [...best.values()].flatMap(([x, z, , y0, y1]) => [[x, y0, z], [x, y1, z]]) };
+    } else {
+      // Raster: x über die ganze Breite, y 1,5 … 12 m, z von vorn bis höchstens 14 m tief (Bäume stehen auch neben
+      // einem Haus, an Dachüberstand und Balkon der Seite), ein Bit je Zelle
+      const S = 0.25;
+      const H = 0.5;
+      const Y0 = 1.5;
+      const ny = Math.ceil((12 - Y0) / H);
+      const a = [0, 0, 0];
+      const b = [0, 0, 0];
+      const c = [0, 0, 0];
+      let xa = Infinity;
+      let xb = -Infinity;
+      let zb = -Infinity;
+      const tris = (fn) => {
+        for (const geo of parts) {
+          const n = geo.index ? geo.index.count : geo.attributes.position.count;
+          for (let k = 0; k + 2 < n; k += 3) fn(ecke(geo, k, a), ecke(geo, k + 1, b), ecke(geo, k + 2, c));
+        }
+      };
+      tris((p, q, r) => {
+        xa = Math.min(xa, p[0], q[0], r[0]);
+        xb = Math.max(xb, p[0], q[0], r[0]);
+        zb = Math.max(zb, p[2], q[2], r[2]);
+      });
+      let za = Infinity;
+      tris((p, q, r) => {
+        za = Math.min(za, p[2], q[2], r[2]);
+      });
+      za = Math.max(za, zb - 14);
+      const nx = Math.max(1, Math.ceil((xb - xa) / S));
+      const nz = Math.max(1, Math.ceil((zb - za) / S));
+      const bits = new Uint8Array(Math.ceil((nx * ny * nz) / 8));
+      const setze = (i) => {
+        bits[i >> 3] |= 1 << (i & 7);
+      };
+      tris((p, q, r) => {
+        const y0 = Math.max(Y0, Math.min(p[1], q[1], r[1]));
+        const y1 = Math.min(12 - 1e-6, Math.max(p[1], q[1], r[1]));
+        const z0 = Math.max(za, Math.min(p[2], q[2], r[2]));
+        const z1 = Math.min(zb - 1e-6, Math.max(p[2], q[2], r[2]));
+        if (y0 > y1 || z0 > z1) return;
+        const ix1 = Math.min(nx - 1, Math.floor((Math.max(p[0], q[0], r[0]) - xa) / S));
+        for (let iy = Math.floor((y0 - Y0) / H); iy <= Math.floor((y1 - Y0) / H); iy++) {
+          for (let iz = Math.floor((z0 - za) / S); iz <= Math.floor((z1 - za) / S); iz++) {
+            for (let ix = Math.max(0, Math.floor((Math.min(p[0], q[0], r[0]) - xa) / S)); ix <= ix1; ix++) setze((iy * nz + iz) * nx + ix);
+          }
+        }
+      });
+      f = {
+        has(x, y, z) {
+          const ix = Math.floor((x - xa) / S);
+          const iy = Math.floor((y - Y0) / H);
+          const iz = Math.floor((z - za) / S);
+          if (ix < 0 || ix >= nx || iy < 0 || iy >= ny || iz < 0 || iz >= nz) return false;
+          const i = (iy * nz + iz) * nx + ix;
+          return (bits[i >> 3] & (1 << (i & 7))) !== 0;
+        },
+      };
+    }
+    FORMEN.set(name, f);
+    return f;
+  };
   // Bausteine, nach deren Maßen ein Plan schon gefragt hat, und das Zeichen, mit dem ein Plan in Raten abbricht
   const sized = new Set();
   const PAUSE = Symbol('Ortsplan unterbrochen');
@@ -180,7 +284,7 @@ export function createCityKit(F, { bend = null } = {}) {
         return out;
       };
       try {
-        return planTown(place, { ...opts, infoOf, stumm, has: (n) => owner.has(n), landmarks: opts.landmarks ?? landmarkFor(place) });
+        return planTown(place, { formOf, ...opts, infoOf, stumm, has: (n) => owner.has(n), landmarks: opts.landmarks ?? landmarkFor(place) });
       } catch (e) {
         if (e !== PAUSE) throw e;
         return null;

@@ -1506,12 +1506,64 @@ export function planTown(place, opts = {}) {
   if (river) plan.items = plan.items.filter((it) => it.river || infoRest(it.name).kind === 'landmark' || !inRiver(it, RIVER_CLEAR));
   // --- 9b. Bäume und Höfe der Stadttiefe in den Häusern, die nun bleiben (planTiefe, Audit 8, Befund BK-2)
   if (tiefeAufraeumen) plan.items = tiefeAufraeumen(plan.items);
+  // --- 9c. Keine Krone in einem Haus (Regel, nicht Zufall; Michael am 17.12.2026: „Die neuen Bäume clippen sich in
+  // die Gebäude rein“): gemessen an der echten Form, auch an Vordach, Markise, Erker und Balkon (kronenFrei unten)
+  // (stumm: die Form liest gebaute Fassungen und holt keine Würfe nach, die Zufallsfolge des Spiels bleibt dieselbe)
+  if (opts.formOf) plan.items = kronenFrei(plan.items, infoRest, opts.stumm ? (n) => opts.stumm(() => opts.formOf(n), true) : opts.formOf);
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);
   planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
   plan.layout = townLayout(plan, infoRest);
   return plan;
+}
+
+/**
+ * Bäume, deren Krone in ein Haus ragt (Fassade, Vordach des Kinos, Markise, Erker, Balkon): erst um die eigene Achse
+ * gedreht (die Polster sitzen versetzt, eine andere Seite passt oft), sonst fällt der Baum weg. Gemessen werden die
+ * äußersten Punkte der Krone, 0,1 m eingezogen (ein Streifen der Spitze zählt nicht), gegen die belegten Zellen der
+ * Häuser (city.js formOf). Ein Baum der Stadttiefe zählt gegen alle Häuser, die übrigen nur gegen die Häuser an der
+ * Straße: So bleibt der Plan ohne die Stadttiefe Stück für Stück derselbe (tools/stadttiefe-test.mjs).
+ */
+export function kronenFrei(items, infoOf, formOf) {
+  const haeuser = items.filter((it) => HOUSE_KINDS.has(infoOf(it.name).kind)).map((it) => ({ it, b: aabb(it.fp) }));
+  const weg = new Set();
+  for (const it of items) {
+    if (infoOf(it.name).kind !== 'tree') continue;
+    const nah = haeuser.filter(({ it: h, b }) => (it.tiefe || !h.tiefe) && it.x > b[0] - 4 && it.x < b[1] + 4 && it.z > b[2] - 4 && it.z < b[3] + 4);
+    if (!nah.length) continue;
+    const krone = formOf(it.name).krone;
+    const stoesst = (ry) => {
+      const c = Math.cos(ry);
+      const s = Math.sin(ry);
+      for (const [x0, y, z0] of krone) {
+        const r = Math.hypot(x0, z0);
+        const k = r > 0.1 ? (r - 0.1) / r : 0;
+        const x = x0 * k;
+        const z = z0 * k;
+        const wx = it.x + x * c + z * s;
+        const wz = it.z - x * s + z * c;
+        for (const { it: h } of nah) {
+          const dx = wx - h.x;
+          const dz = wz - h.z;
+          const hc = Math.cos(h.ry);
+          const hs = Math.sin(h.ry);
+          if (formOf(h.name).has(dx * hc - dz * hs, it.y + y - h.y, dx * hs + dz * hc)) return true;
+        }
+      }
+      return false;
+    };
+    if (!stoesst(it.ry)) continue;
+    let ok = false;
+    for (let i = 1; i < 8 && !ok; i++) {
+      if (!stoesst(it.ry + (i * Math.PI) / 4)) {
+        it.ry += (i * Math.PI) / 4;
+        ok = true;
+      }
+    }
+    if (!ok) weg.add(it);
+  }
+  return weg.size ? items.filter((it) => !weg.has(it)) : items;
 }
 
 // SkylineTV-LIVE-Stadt: Querstraßen schon nach 40–90 m (sonst 110–160 m), denn jede trägt den Namen eines Zuschauers
