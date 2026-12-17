@@ -1929,7 +1929,7 @@ export const CHAT_MEHR = {
     '„Die Polizei hat mich immer schon vorher rausgelassen.“ Gifhorn winkt 🚓',
     '„Welcome to Chase Network“, heute live mit der Polizei Gifhorn 🚁',
     'Schnell, „Licht an! Minus und Plus!“ 🚨',
-    'Polizei ist informiert. Ach, die fährt ja schon vorbei 🚓',
+    'Polizei Gifhorn ist informiert. Ach, die fährt ja schon vorbei 🚓',
     'Polizei! „Habt ihr auch grad gedacht, es gibt Ärger?“ 😅',
     'Polizei! Adam mit Polizeimütze 2026: „kein Techniker mehr, … kein Streamer mehr“ 👮',
   ],
