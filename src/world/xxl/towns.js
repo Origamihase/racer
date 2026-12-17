@@ -115,11 +115,8 @@ export function parkPlan(K, sec) {
  * (tools/citykit-test.mjs prüft das für jeden Ort): sie steht, ehe der Ort geplant ist, das Navi wartet also nie auf
  * einen Plan und stößt keinen an. Der Platz ist dort die Fahrbahn, die sich links um die Insel weitet, bis an ihren
  * Bordstein. Wo die Fahrt beginnt, gibt es keine Insel: der Platz liegt rechts der Straße, wie ihn der Plan des Orts
- * zeigt (town = Towns.of(sec): null, solange der Plan noch nicht steht).
- * fountains: jeder Brunnen des Orts für sein Zeichen im Navi (Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen,
- * jede Ladesäule und jeden Kaugummiautomaten im Navi“), [{ s, x, goal }] – goal: der Hauptbrunnen (am Navi-Ziel steckt
- * dort die Fahne). Der Hauptbrunnen der Insel steht von Anfang an darin, die Nebenbrunnen der kleinen Plätze
- * (Trinkbrunnen, Teich, Wasserspiel; kit/nebenbrunnen.js), sobald der Plan des Orts steht.
+ * zeigt (town = Towns.of(sec): null, solange der Plan noch nicht steht). Das Zeichen des Brunnens am Straßenrand
+ * steht nur am Brunnen der Insel, wo BrunnenTV möglich ist (roadahead.js closeScene, plan.js squareOf).
  */
 export function naviLayout(sec, town = null) {
   // (jedes Bild fragt danach: dasselbe Ergebnis, bis der Plan des Orts steht)
@@ -133,11 +130,9 @@ const NAVI_LAYOUT = new WeakMap();
 function naviLayoutOf(sec, town) {
   const isl = islandOf(sec);
   const L = town ? town.plan.layout : null;
-  // die Brunnen aus dem Lageplan (x seitlich, z = −u); den der Insel kennt der Straßenbau schon vorher
-  const plan = L && Array.isArray(L.fountains) ? L.fountains.filter((f) => !(isl && f.goal)).map((f) => ({ s: sec.s0 - f.z, x: f.x, goal: !!f.goal })) : [];
   if (isl) {
     const s = sec.s0 + isl.u;
-    return { streets: [], square: { s, x: isl.x, r: isl.x - isl.kerb(isl.u) }, fountain: { s, x: isl.x }, fountains: [{ s, x: isl.x, goal: true }, ...plan] };
+    return { streets: [], square: { s, x: isl.x, r: isl.x - isl.kerb(isl.u) }, fountain: { s, x: isl.x } };
   }
   const q = L && L.goal ? L.squares[L.goal.square] : null;
   if (!q) return null;
@@ -145,7 +140,6 @@ function naviLayoutOf(sec, town) {
     streets: [],
     square: { s: sec.s0 - (q.z0 + q.z1) / 2, x: (q.x0 + q.x1) / 2, r: Math.min(q.x1 - q.x0, q.z1 - q.z0) / 2 },
     fountain: { s: sec.s0 - L.goal.z, x: L.goal.x },
-    fountains: plan,
   };
 }
 

@@ -79,6 +79,7 @@ let layoutSource = null;
 let reachSource = null;
 let bandSource = null;
 let worksSource = null;
+let doneSource = null;
 /** Stützstellen der Baustelle in der Nahansicht (Meter längs, wie die rot-weißen Felder ihrer Streifen). */
 export const WORKS_STEP = 6;
 const RP = [0, 0];
@@ -135,6 +136,15 @@ export function setBridgeReach(fn) {
  */
 export function setWorks(fn) {
   worksSource = fn || null;
+}
+
+/**
+ * Schließt die Folgen des Spiels an (Game.wayDone): fn(sec) → true, wenn es in der Ortsdurchfahrt sec schon eine Folge
+ * BrunnenTV gab (unterwegs oder am Ziel); dort ist keine zweite möglich, und ihr Brunnen verschwindet aus der
+ * Nahansicht. Ohne Anschluss zeigt sie jeden Brunnen, an dem eine Folge möglich ist.
+ */
+export function setEpisodeDone(fn) {
+  doneSource = fn || null;
 }
 
 /**
@@ -565,15 +575,14 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       // Kaugummiautomaten im Navi“): jedes dort, wo die Welt es baut; Xr: die Mitte der Straße daneben (auf ihrer
       // anderen Seite steht das Zeichen nie), key: bleibt von Bild zu Bild derselbe
       const side = (type, so, x, key, more) => scene.marks.push({ type, d: so - s, X: lat(sec, so, x), Xr: lat(sec, so, MID[sec.profile]), key, ...more });
-      // jeder Brunnen eines Orts (Insel und kleine Plätze, towns.js naviLayout); am Hauptbrunnen des Ziels steckt
-      // stattdessen die Fahne. Ohne Baukasten der Brunnen der Insel, wie ihn der Straßenbau plant (plan.js squareOf).
-      if (town) {
-        const sq = L && L.fountains ? null : squareOf(sec);
-        const list = L && L.fountains ? L.fountains : sq ? [{ s: sq.s, x: sq.x, goal: true }] : [];
-        for (const f of list) {
-          if ((pin && f.goal) || !drawn(f.s)) continue;
-          side('brunnen', f.s, f.x, 'b' + sec.id + ':' + Math.round(f.s) + ':' + Math.round(f.x), { main: !!f.goal });
-        }
+      // nur der Brunnen, an dem BrunnenTV möglich ist (Besitzer, 17.12.2026: „Es sollten nur Brunnen ins Navi kommen,
+      // wo Brunnen TV möglich ist“): der Hauptbrunnen auf der Insel des Straßenbaus (plan.js squareOf), neben dem der
+      // Wagen für die Folge hält – am Ziel wie unterwegs (Game.wayOffer). Die Nebenbrunnen der kleinen Plätze und der
+      // Brunnen des Startorts (dort gibt es keine Insel und keine Folge) bleiben weg, und nach der Folge einer
+      // Durchfahrt auch ihr Brunnen (setEpisodeDone). Am Hauptbrunnen des Ziels steckt stattdessen die Fahne.
+      if (town && !pin) {
+        const sq = squareOf(sec);
+        if (sq && drawn(sq.s) && !(doneSource && doneSource(sec))) side('brunnen', sq.s, sq.x, 'b' + sec.id);
       }
       // jede Ladesäule: der Ladepark eines Orts, am Start und hinter den Ausfahrten und an den Rasthöfen der
       // Landstraße (charge.js chargeOf), mit der Mitte des Parks hinter dem Gehweg; am geplanten Halt der grüne Kreis

@@ -515,8 +515,8 @@ export const POI_COLOR = { brunnen: '#1597d5', lade: '#2f8f4e', kaugummi: '#d826
 
 /**
  * Zeichen eines Brunnens, einer Ladesäule oder eines Kaugummiautomaten (type wie POI_COLOR), Mitte bei x, y, Halbmesser
- * r: ein Kreis in seiner Farbe mit weißem Rand und weißem Bildzeichen (der Brunnen: Becken mit drei Fontänen; die
- * Ladesäule: derselbe Stecker wie der Ladestopp), der Automat als er selbst, so hoch wie die Kreise.
+ * r: ein Kreis in seiner Farbe mit weißem Rand und weißem Bildzeichen (der Brunnen: ein Schalenbrunnen,
+ * drawFountainIcon; die Ladesäule: derselbe Stecker wie der Ladestopp), der Automat als er selbst, so hoch wie die Kreise.
  * Darunter ein weicher Schatten wie bei den Abzeichen der Überfahrten.
  */
 export function drawPoi(ctx, type, x, y, r) {
@@ -539,34 +539,61 @@ export function drawPoi(ctx, type, x, y, r) {
   ctx.fill();
   ctx.stroke();
   if (type === 'lade') drawTurnIcon(ctx, 'stop', 0, 0, r * 1.3, '#ffffff');
-  else if (type === 'brunnen') {
-    // Bildzeichen in einem Kreis vom Halbmesser 50: das Becken, aus seiner Mitte drei Fontänen mit ihren Tropfen
-    const k = r / 50;
-    ctx.scale(k, k);
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineCap = 'round';
+  else if (type === 'brunnen') drawFountainIcon(ctx, r / 50);
+  ctx.restore();
+}
+
+/**
+ * Bildzeichen des Brunnens in einem Kreis vom Halbmesser 50 (k: Maßstab, um die Mitte): ein Schalenbrunnen wie ⛲ –
+ * das Becken auf seinem Fuß, die Säule, die Schale, aus der das Wasser zu beiden Seiten ins Becken fällt, oben der
+ * Strahl mit seiner kleinen Krone. Kein Kopf und keine Arme (Besitzer, 17.12.2026, über das alte Zeichen – drei
+ * Fontänen mit runden Tropfen über dem Becken: „Die eingezeichneten Personen verwirren mich“).
+ */
+export function drawFountainIcon(ctx, k) {
+  ctx.save();
+  ctx.scale(k, k);
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // Becken und Fuß
+  ctx.beginPath();
+  ctx.moveTo(-37, 11);
+  ctx.lineTo(37, 11);
+  ctx.lineTo(30, 25);
+  ctx.quadraticCurveTo(0, 29, -30, 25);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillRect(-11, 24, 22, 8);
+  // Säule und Schale
+  ctx.fillRect(-4.5, -8, 9, 21);
+  ctx.beginPath();
+  ctx.moveTo(-22, -11);
+  ctx.lineTo(22, -11);
+  ctx.quadraticCurveTo(18, -1, 0, -1);
+  ctx.quadraticCurveTo(-18, -1, -22, -11);
+  ctx.closePath();
+  ctx.fill();
+  // das Wasser fällt über den Rand der Schale ins Becken
+  ctx.lineWidth = 4.5;
+  for (const s of [-1, 1]) {
     ctx.beginPath();
-    ctx.moveTo(-34, 13);
-    ctx.lineTo(34, 13);
-    ctx.lineTo(28, 28);
-    ctx.quadraticCurveTo(0, 33, -28, 28);
-    ctx.closePath();
-    ctx.fill();
-    ctx.lineWidth = 6.5;
-    ctx.beginPath();
-    ctx.moveTo(0, 6);
-    ctx.lineTo(0, -27);
-    ctx.moveTo(-3, 6);
-    ctx.quadraticCurveTo(-7, -12, -20, -23);
-    ctx.moveTo(3, 6);
-    ctx.quadraticCurveTo(7, -12, 20, -23);
+    ctx.moveTo(s * 21, -11);
+    ctx.bezierCurveTo(s * 28, -10, s * 30, -3, s * 30, 6);
     ctx.stroke();
-    for (const [dx, dy] of [[0, -36], [-26, -29], [26, -29]]) {
-      ctx.beginPath();
-      ctx.arc(dx, dy, 4.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  }
+  // der Strahl über der Schale und seine Krone
+  ctx.lineWidth = 5.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -11);
+  ctx.lineTo(0, -29);
+  ctx.stroke();
+  ctx.lineWidth = 4;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(0, -29);
+    ctx.quadraticCurveTo(s * 8, -33, s * 11, -20);
+    ctx.stroke();
   }
   ctx.restore();
 }
