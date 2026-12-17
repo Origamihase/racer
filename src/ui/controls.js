@@ -93,7 +93,7 @@ export function controlRows() {
     { id: 'reverse', text: 'Rückwärtsgang', ...brake, note: 'Im Stand die Bremse halten: R ist drin, die Bremse fährt rückwärts. Strom bremst und legt wieder D ein.' },
     one('horn', 'Hupen', 'Brunnen und Elsa grüßen.'),
     one('megafon', 'Megafon', 'Eine Durchsage – wer vor dir fährt, macht Platz.'),
-    one('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen auf dem Weg anhalten, dann geht es los.'),
+    one('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen anhalten, den das Navi zeigt – dann geht es los.'),
     // am Gamepad zieht der Knopf für BrunnenTV, wo kein Brunnen ist (game.js update)
     { ...one('kaugummi', 'Kaugummiautomat', 'Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann K. In der Runde schneller ziehen; Hupen nimmt die Wette an.'), pad: padOf('brunnen') },
     { ...one('ladestopp', 'Laden', 'Neben einer Ladesäule oder Bucht: gleich hier laden. Sonst den nächsten Ladestopp einplanen – das Navi führt hin, danach weiter zum Ziel.'), touch: [touchOf('ladestopp'), touchNowOf('ladestopp')] },
