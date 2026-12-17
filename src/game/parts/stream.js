@@ -20,7 +20,8 @@ const STRAIGHT_KAPPA = 1 / 20000;
 const STRAIGHT_RUN = 400;
 // Wie flott der Chat schreibt, je nach Stufe der heimlichen Chat-Stimmung (0 im Keller … 4 bester Laune)
 const CHAT_PACE = [1.3, 1.12, 1, 0.92, 0.85];
-// Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die Zuschauerzahl
+// Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die Zuschauerzahl, mit der
+// Sendezeit dazu (Reiseuhr, Game.airtime – die Achse der Kurve)
 export const QUOTE_DT = 5;
 /**
  * „Trödeladam“ (der Eigentümer, 20.11.2026): Wer lange steht (stand Sekunden, ohne Szene und ohne Halt am Ziel),
@@ -67,6 +68,7 @@ export class StreamPart {
     this.stats.maxViewers = this.peakViewers;
     if (this.t >= this.quote.next) {
       this.quote.v.push(Math.round(this.viewers));
+      this.quote.a.push(Math.round(this.airtime));
       this.quote.next += QUOTE_DT;
     }
     const best = Math.max(500, this.save.best.viewers || 0);

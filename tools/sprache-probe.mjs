@@ -22,15 +22,18 @@ export const LAEUFE = [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['tro
 
 /**
  * Misst die Streams laeufe ([Fahrer, Saat]) zu je min Minuten. Ergebnis: { sum: Map(Art → { n, ok, cut, drop, rej,
- * wait[] }), cuts: Map('Art ← von wem' → Anzahl), saetze: [{ k, text, t0, started, wait, stale, cutBy, dropped }] }.
+ * wait[] }), cuts: Map('Art ← von wem' → Anzahl), saetze: [{ k, text, t0, started, wait, stale, cutBy, cutByText (der Satz,
+ * der dabei eingereiht wurde), dropped }] }.
  */
 export function messen({ min = 20, laeufe = LAEUFE } = {}) {
   // --- Spieluhr: Date.now und setTimeout laufen mit der Spielzeit ---------------------------------------------------
-  const saved = { now: Date.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  const saved = { now: Date.now, perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
   let now = 1e12;
   let timers = [];
   let tid = 0;
   Date.now = () => now;
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: now + Math.max(0, ms), fn }), tid);
   globalThis.clearTimeout = (id) => (timers = timers.filter((t) => t.id !== id));
   const advance = (ms) => {
@@ -61,8 +64,9 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
       }
       const sp = new Speech();
       game.speech = sp;
-      // wer gerade spricht oder abbricht (für „von wem“)
+      // wer gerade spricht oder abbricht (für „von wem“; werSatz: der Satz, der dabei eingereiht wird)
       let wer = null;
+      let werSatz = null;
       const mit = (obj, m, name) => {
         const f = obj[m].bind(obj);
         obj[m] = (...a) => {
@@ -78,6 +82,8 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
       mit(game.studio, 'hush', 'OMI (Studio verstummt)');
       mit(game, 'updateDurchsagen', 'Ladestopp beginnt');
       mit(sp, 'episode', 'Beginn BrunnenTV');
+      // (OMI nimmt ihre Ansage einer Ausfahrt zurück, die nicht mehr stimmt, wenn keine Richtigstellung mehr geht: Audit 9, N2)
+      mit(game, 'exitUnsay', 'OMI nimmt die Ausfahrt zurück');
       const say = sp.say.bind(sp);
       let nachlauf = false;
       sp.say = (text, voice = 'board', opts = {}) => {
@@ -101,6 +107,7 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
             r.cut++;
             const by = wer || '?';
             rec.cutBy = by;
+            rec.cutByText = werSatz;
             rec.cutAfter = game.t - rec.started;
             const key = `${k} ← ${by}`;
             cuts.set(key, (cuts.get(key) || 0) + 1);
@@ -118,10 +125,11 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
           }
           opts.onEnd?.();
         };
-        const vor = wer;
+        const vor = [wer, werSatz];
         wer = k;
+        werSatz = text;
         const d = say(text, voice, o);
-        wer = vor;
+        [wer, werSatz] = vor;
         if (!d) {
           r.rej++;
           rec.rejected = true;
@@ -148,6 +156,7 @@ export function messen({ min = 20, laeufe = LAEUFE } = {}) {
     }
   } finally {
     Date.now = saved.now;
+    performance.now = saved.perf;
     globalThis.setTimeout = saved.setTimeout;
     globalThis.clearTimeout = saved.clearTimeout;
   }

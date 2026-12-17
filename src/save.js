@@ -6,13 +6,23 @@ const KEY = 'mini-adam-tesla-navi-v1';
 /** Schlüssel des Spielstands (main.js hört auf Änderungen aus anderen Tabs). */
 export const SAVE_KEY = KEY;
 /**
- * Zwei Tabs (Audit 3, Befund 7): Jeder Zwischenstand trägt die Kennung seines Tabs (tab) und seine Zeit (at, ms). Ist er
- * jünger als PENDING_LIVE_MS, läuft der Stream in jenem Tab noch – dann bucht ihn kein anderer Tab beim Start
- * (livePending), und eine Abrechnung in einem anderen Tab lässt ihn stehen (settleStream). Der Zwischenstand kommt alle
- * 15 Sekunden neu (der erste gleich nach dem Losfahren), mit dem Beginn seines Streams (since, ms): Startet ein Tab
- * einen Stream, endet der ältere in einem anderen Tab, nie der neuere.
+ * Zwei Tabs (Audit 3, Befund 7): Jeder Zwischenstand trägt die Kennung seines Tabs (tab) und seine Zeit (at, ms), dazu
+ * den Beginn seines Streams (since, ms): Startet ein Tab einen Stream, endet der ältere in einem anderen Tab, nie der
+ * neuere. Ob die Seite eines Zwischenstands noch läuft, sagt eine Web-Locks-Sperre je Tab (src/main/tabs.js); nur ohne
+ * Web Locks (Safari vor 15.4) gilt die alte Zeitregel: Ist er jünger als PENDING_LIVE_MS, läuft der Stream in jenem Tab
+ * noch (livePending). gone: Die Seite hat ihn beim Verlassen geschrieben (pagehide), sie läuft nicht mehr.
  */
 export const PENDING_LIVE_MS = 45000;
+
+/**
+ * Was ein anderer Tab von einem Stream schon gebucht hat (Audit 9, Befunde ZS1/ZT1, ZS6/ZT3, 16.12.2026): Wer einen
+ * fremden Zwischenstand bucht (settlePending), merkt sich hier je Stream (tab, since) die gebuchten Summen. Jede spätere
+ * Buchung desselben Streams – der Tab selbst am Ende, oder ein weiterer Tab mit dessen späterem Zwischenstand – bucht
+ * nur noch den Rest, und der Stream zählt einmal. So zählt kein Euro und kein Meter doppelt, wer auch immer zuerst
+ * bucht und in welcher Reihenfolge die Tabs davon erfahren. Höchstens SETTLED_MAX (die ältesten gehen: Deren Tabs
+ * laufen längst nicht mehr).
+ */
+export const SETTLED_MAX = 8;
 
 export const DEFAULT_SAVE = {
   wallet: 0,
@@ -33,6 +43,9 @@ export const DEFAULT_SAVE = {
   // Verlassen der Seite): Endet die Seite mitten im Stream (Tab zu, Absturz, Handy-Akku), bucht ihn der nächste Start
   // (settlePending); null: kein Stream offen
   pending: null,
+  // Streams anderer Tabs, von denen ein Teil schon gebucht ist (SETTLED_MAX): [{ tab, since, money, distance,
+  // naviReached, crashes }]
+  settled: [],
   // so viel änderte der zuletzt abgebrochene Stream am Guthaben (settlePending), bis zur nächsten Fahrt sagt es der Titel;
   // null: nichts
   streamNote: null,
@@ -129,6 +142,7 @@ export function loadSave() {
       visits: { ...part(data.visits) },
       album: cleanAlbum(data.album),
       pending: cleanStream(data.pending),
+      settled: cleanSettled(data.settled),
       streamNote: cleanNote(data.streamNote),
       start: typeof data.start === 'string' ? data.start : null,
       startNext: typeof data.startNext === 'string' ? data.startNext : null,
@@ -167,22 +181,67 @@ export function cleanStream(raw) {
     ...(typeof raw.tab === 'string' && raw.tab.length <= 24 ? { tab: raw.tab } : {}),
     ...(Number.isFinite(raw.at) ? { at: raw.at } : {}),
     ...(Number.isFinite(raw.since) ? { since: raw.since } : {}),
+    ...(raw.gone === true ? { gone: true } : {}),
   };
 }
 
-/** Steht ein Zwischenstand eines anderen Tabs da, der noch läuft (jünger als PENDING_LIVE_MS)? */
+/**
+ * Nur ohne Web Locks (src/main/tabs.js): Steht ein Zwischenstand eines anderen Tabs da, der noch läuft (jünger als
+ * PENDING_LIVE_MS, und seine Seite hat ihn nicht beim Verlassen geschrieben)? (Audit 9, Befund ZT8, 16.12.2026: Ein
+ * Zwischenstand „aus der Zukunft“ – die Uhr wurde seither zurückgestellt – galt als laufend, bis die Uhr ihn eingeholt
+ * hatte; sein Alter sagt dann nichts mehr, er wird gebucht.)
+ */
 export function livePending(save, tab, now = Date.now()) {
   const p = save.pending;
-  return !!(p && p.tab && p.tab !== tab && Number.isFinite(p.at) && now - p.at < PENDING_LIVE_MS);
+  if (!p || !p.tab || p.tab === tab || p.gone || !Number.isFinite(p.at)) return false;
+  const age = now - p.at;
+  return age >= 0 && age < PENDING_LIVE_MS;
 }
 const cleanNote = (raw) => (raw && typeof raw === 'object' && Number.isFinite(raw.money) && Number.isFinite(raw.distance) ? { money: raw.money, distance: raw.distance } : null);
+
+/** Die gemerkten Teilbuchungen (settled): nur brauchbare Einträge, die letzten SETTLED_MAX. */
+export function cleanSettled(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const e of raw) {
+    const s = cleanStream(e);
+    if (s && s.tab && Number.isFinite(s.since)) out.push({ tab: s.tab, since: s.since, money: s.money, distance: s.distance, naviReached: s.naviReached, crashes: s.crashes });
+  }
+  return out.slice(-SETTLED_MAX);
+}
+
+/** Was von Stream s (tab, since) schon gebucht ist (settled), sonst null. */
+function settledPart(save, s) {
+  if (!s.tab || !Number.isFinite(s.since) || !Array.isArray(save.settled)) return null;
+  return save.settled.find((e) => e && e.tab === s.tab && e.since === s.since) || null;
+}
+
+/**
+ * Stream s buchen – nur, was davon noch nicht gebucht ist (settledPart): Geld, Strecke, Ziele und Rempler als Rest,
+ * die Rekorde mit dem ganzen Stream, und der Stream zählt nur beim ersten Mal. Ergebnis: { newRecord, best, done }.
+ */
+function book(save, s) {
+  const done = settledPart(save, s);
+  const best = save.best.reise || 0;
+  const newRecord = s.distance > best && s.distance > 50;
+  save.wallet = Math.round((save.wallet + s.money - (done ? done.money : 0)) * 100) / 100;
+  save.best.reise = Math.max(best, s.distance);
+  save.best.earned = Math.max(save.best.earned || 0, s.money);
+  save.best.viewers = Math.max(save.best.viewers || 0, s.peakViewers);
+  if (!done) save.stats.runs = (save.stats.runs || 0) + 1;
+  save.stats.reiseKm = (save.stats.reiseKm || 0) + Math.max(0, s.distance - (done ? done.distance : 0)) / 1000;
+  save.stats.naviReached = (save.stats.naviReached || 0) + Math.max(0, s.naviReached - (done ? done.naviReached : 0));
+  save.stats.crashes = (save.stats.crashes || 0) + Math.max(0, s.crashes - (done ? done.crashes : 0));
+  return { newRecord, best: save.best.reise, done };
+}
 
 /**
  * Einen Stream ins Guthaben, die Rekorde und die Statistik buchen (am Ende jedes Streams, und für einen abgebrochenen
  * beim nächsten Start). Ein Stream im Minus (Schäden, Bußgelder, Ladestrom) geht ganz vom Guthaben ab, auch unter null
  * (Besitzer, 25.11.2026: „Ich möchte, dass Schäden, Bußgelder etc das Guthaben ins Minus ziehen kann.“): Die Schulden
- * bleiben stehen, bis spätere Streams sie abtragen. Der offene Zwischenstand ist danach erledigt. Ergebnis: { newRecord,
- * best } (Rekord der Strecke in Reisemetern).
+ * bleiben stehen, bis spätere Streams sie abtragen. Der offene Zwischenstand ist danach erledigt. Hat ein anderer Tab
+ * schon einen Teil des Streams gebucht (settled), kommt nur der Rest dazu, und der Stream ist damit fertig gebucht.
+ * Ergebnis: { newRecord, best } (Rekord der Strecke in Reisemetern).
  */
 export function settleStream(save, r) {
   const s = cleanStream(r);
@@ -190,30 +249,33 @@ export function settleStream(save, r) {
   const p = save.pending;
   if (!(p && p.tab && r && p.tab !== r.tab)) save.pending = null;
   if (!s) return { newRecord: false, best: save.best.reise || 0 };
-  const best = save.best.reise || 0;
-  const newRecord = s.distance > best && s.distance > 50;
-  save.wallet = Math.round((save.wallet + s.money) * 100) / 100;
-  save.best.reise = Math.max(best, s.distance);
-  save.best.earned = Math.max(save.best.earned || 0, s.money);
-  save.best.viewers = Math.max(save.best.viewers || 0, s.peakViewers);
-  save.stats.runs = (save.stats.runs || 0) + 1;
-  save.stats.reiseKm = (save.stats.reiseKm || 0) + s.distance / 1000;
-  save.stats.naviReached = (save.stats.naviReached || 0) + s.naviReached;
-  save.stats.crashes = (save.stats.crashes || 0) + s.crashes;
-  return { newRecord, best: save.best.reise };
+  const { newRecord, best, done } = book(save, s);
+  if (done) save.settled = save.settled.filter((e) => e !== done);
+  return { newRecord, best };
 }
 
 /**
- * Beim Laden: Steht noch ein Zwischenstand da, endete die Seite mitten im Stream. Er wird jetzt gebucht, und der Titel
- * sagt bis zur nächsten Fahrt, was er gebracht hat (streamNote). Ergebnis: der gebuchte Stream oder null.
+ * Den offenen Zwischenstand buchen: beim Laden (die Seite endete mitten im Stream), sobald die Seite eines anderen Tabs
+ * nicht mehr läuft, und bevor ein Tab ihn mit seinem eigenen überschreibt (src/main/tabs.js). Bucht sein Stream später
+ * noch einmal – sein Tab lief doch noch, oder er schreibt danach einen neueren Zwischenstand –, kommt nur der Rest dazu
+ * (settled). Der Titel sagt bis zur nächsten Fahrt, was er gebracht hat (streamNote; note = false: nicht, etwa während
+ * hier ein eigener Stream läuft). Ergebnis: der gebuchte Stream oder null.
  */
-export function settlePending(save) {
+export function settlePending(save, { note = true } = {}) {
   const s = save.pending;
   if (!s) return null;
+  save.pending = null;
   const before = save.wallet;
-  settleStream(save, s);
+  const c = cleanStream(s);
+  if (!c) return null;
+  book(save, c);
+  if (c.tab && Number.isFinite(c.since)) {
+    const list = cleanSettled(save.settled).filter((e) => !(e.tab === c.tab && e.since === c.since));
+    list.push({ tab: c.tab, since: c.since, money: c.money, distance: c.distance, naviReached: c.naviReached, crashes: c.crashes });
+    save.settled = list.slice(-SETTLED_MAX);
+  }
   // (der Hinweis nennt, was sich am Guthaben getan hat – ein Minus ganz, auch unter null)
-  save.streamNote = { money: Math.round((save.wallet - before) * 100) / 100, distance: s.distance };
+  if (note) save.streamNote = { money: Math.round((save.wallet - before) * 100) / 100, distance: c.distance };
   return s;
 }
 
@@ -333,7 +395,25 @@ function trimPictures() {
   return true;
 }
 
+/**
+ * Jeder Schreibvorgang trägt eine eigene Kennung (wid; Audit 9, Befunde ZS1/ZS6, 16.12.2026): Steht im Speicher eine
+ * andere als im Spielstand einer Seite, hat seither ein anderer Tab geschrieben – src/main/tabs.js liest dann neu, bevor
+ * es bucht oder den Zwischenstand schreibt, auch wenn das storage-Ereignis jenes Tabs noch nicht angekommen ist. (Ohne
+ * Math.random: Prüfstände zählen dessen Würfe.)
+ */
+let writer = '';
+let writes = 0;
+function writeId() {
+  if (!writer) {
+    const c = globalThis.crypto;
+    writer = c && c.getRandomValues ? [...c.getRandomValues(new Uint32Array(2))].map((n) => n.toString(36)).join('') : Date.now().toString(36);
+  }
+  return writer + '.' + ++writes;
+}
+
 export function storeSave(save) {
+  const before = save.wid;
+  save.wid = writeId();
   const json = JSON.stringify(save);
   // Ist der Speicher voll, weichen erst Bilder des Albums: Guthaben und Rekorde gehen vor
   for (let tries = 0; ; tries++) {
@@ -341,7 +421,11 @@ export function storeSave(save) {
       localStorage.setItem(KEY, json);
       return true;
     } catch (e) {
-      if (tries > 3 || !trimPictures()) return false;
+      if (tries > 3 || !trimPictures()) {
+        // (nicht geschrieben: Die Kennung bleibt die des Stands im Speicher)
+        save.wid = before;
+        return false;
+      }
     }
   }
 }

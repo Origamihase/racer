@@ -22,6 +22,19 @@ import { hashString, mulberry32 } from './util.js';
 let stamm = 0x5eed1234;
 const quellen = new Map();
 
+/**
+ * Eine eigene Folge des Streams aus dem Keim k, wie mulberry32(k): die Bereiche hier, der Chat (Game.chatRnd), Gags,
+ * Memes, Stammgäste, Wetten, Lava, Kaugummi, Baustelle und Muster. Nur für die Rüttel-Probe (tools/lib/ruettel.mjs):
+ * Steht globalThis.__RUETTEL = K, wirft die Folge vor ihrem ersten Wurf K Würfe weg wie jeder Würfel, den ein
+ * Prüfstand Math.random zuweist. Im Spiel steht dort nichts, die Folge bleibt dieselbe. (Code-Audit 9, Befund WT9,
+ * 16.12.2026: Die Probe verschob nur Math.random. Mit jedem Bereich, der aus ihm auszog, schrumpfte, was sie prüft.)
+ */
+export function folge(k) {
+  const r = mulberry32(k);
+  for (let i = globalThis.__RUETTEL | 0; i > 0; i--) r();
+  return r;
+}
+
 /** Ein Keim für alle Bereiche (Game.start): Jeder Bereich beginnt seine Folge von vorn, aus diesem Keim und seinem Namen. */
 export function zufallKeim(k) {
   stamm = k >>> 0;
@@ -37,7 +50,7 @@ export function zufall(bereich) {
   if (q) return q;
   let r = null;
   const random = () => {
-    if (!r) r = mulberry32((hashString(bereich) ^ stamm) >>> 0);
+    if (!r) r = folge((hashString(bereich) ^ stamm) >>> 0);
     return r();
   };
   q = {

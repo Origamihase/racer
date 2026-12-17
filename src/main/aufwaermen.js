@@ -6,6 +6,7 @@ import { W } from '../curve.js';
 import { ohneWurf } from '../util.js';
 import { fernMuster } from '../models/fernform.js';
 import { buildSchranke } from '../world/xxl/schranke.js';
+import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { postScene } from './bild.js';
 import { m } from '../scenes/context.js';
 
@@ -58,6 +59,14 @@ export function warmPrograms() {
   fern.frustumCulled = false;
   fern.position.set(0, -50, 0);
   warmGroup.add(fern);
+  // der Regenbogen einer Folge BrunnenTV (Audit 9, Befund LF3, 16.12.2026): Jede Folge baut ihn mit eigenem Material
+  // und gibt es an ihrem Ende frei, three.js mit ihm sein Programm – es entstand in jeder Folge mit Regenbogen neu,
+  // mitten in der Kamerafahrt. Das Material dieses Musters bleibt (wie das ausgestanzte der Schattenwerfer): So behält
+  // three.js das Programm, und jede Folge zeichnet mit ihm.
+  const bogen = makeRegenbogen(2);
+  bogen.userData.set(1);
+  bogen.position.set(0, -50, 0);
+  warmGroup.add(bogen);
   scene.add(warmGroup);
   const unculled = [];
   for (const root of [...warmScenery, warmGate, warmPickup]) {
@@ -103,6 +112,7 @@ export function warmPrograms() {
   for (const o of unculled) o.frustumCulled = true;
   scene.remove(warmGroup);
   fern.geometry.dispose();
+  bogen.geometry.dispose();
   schatten.dispose();
   scenery.warmDone(warmScenery);
   pickups.warmDone(warmPickup);
@@ -159,7 +169,11 @@ function schattenMuster() {
   const front = new THREE.Mesh(tri(), mat({ shadowSide: THREE.FrontSide }));
   // mit Textur ohne Alphatest: three.js reicht die Textur auch dann an die Tiefe weiter, ein eigenes Programm (Schilder)
   const bild = new THREE.Mesh(tri(), mat({ map: tex }));
-  for (const o of [skinned, morphed, inst, cut, front, bild]) {
+  // bild gleich hinter einem Werfer anderer Art (Audit 9, Befund LF3, 16.12.2026): Alle Werfer ohne Alphatest teilen
+  // sich in three.js ein Tiefen-Material, dessen Textur es nur umsetzt; ein neues Programm wählt es erst, wenn sich
+  // zugleich etwas anderes ändert (Skinning, Morph, Instanzen). Hinter front (gleiche Art) zeichnete bild mit dessen
+  // Programm ohne Textur, und das mit Textur entstand erst unterwegs. Die Schattenkarte zeichnet in dieser Reihenfolge.
+  for (const o of [skinned, bild, morphed, inst, front, cut]) {
     o.castShadow = true;
     o.receiveShadow = false;
     o.frustumCulled = false;

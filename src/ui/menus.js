@@ -16,8 +16,8 @@ import { places } from '../map/graph.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
 import { drawQuote } from './quotechart.js';
 import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
-import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken } from './fullscreen.js';
-import { controlRows, keysOf, padOf } from './controls.js';
+import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken, FULLSCREEN_KEY } from './fullscreen.js';
+import { controlRows, keysOf, padOf, keyName } from './controls.js';
 import { thanksGroups } from './abspann.js';
 import { FIRST_START, startName } from '../game/starts.js';
 
@@ -35,6 +35,9 @@ function button(parent, text, action, cls = '') {
   b.dataset.action = action;
   return b;
 }
+
+/** Tasten der Menüs, die je Druck einmal wirken (onKey): Ihre Wiederholungen beim Halten zählen nicht. */
+export const ONCE_KEYS = new Set(['Escape', 'Backspace', 'KeyP', 'Enter', 'NumpadEnter', 'Space']);
 
 /** Feedback geht über GitHub: ein neues Issue im Repository des Spiels. Das Spiel selbst sendet nichts. */
 export const FEEDBACK = { url: 'https://github.com/Origamihase/racer/issues/new', hint: 'GitHub · neuer Tab · das Spiel sendet nichts' };
@@ -92,6 +95,21 @@ function jobRow(parent, j) {
   return r;
 }
 
+/**
+ * Die Rückfrage vor dem Löschen des Spielstands bestätigt nur ein eigener Klick (Audit 9, Befund ZS8, 16.12.2026: Ein
+ * Doppelklick – zwei click auf denselben Knopf – oder Enter, etwas länger gehalten – der Browser klickt bei jeder
+ * Wiederholung –, löschte alles ohne Rückfrage). Nicht der zweite Klick eines Doppelklicks (detail), nicht ein Klick der
+ * Tastatur, solange seit der Rückfrage keine Taste losgelassen wurde (keyUp: Zeit des letzten keyup – ein neuer
+ * Tastendruck, keine Wiederholung), und keiner in den ersten CONFIRM_PAUSE ms (auch nicht mit dem Gamepad). armed: Zeit
+ * der Rückfrage, e: das click-Ereignis, now: jetzt (ms, performance.now).
+ */
+export const CONFIRM_PAUSE = 800;
+export function confirmClick(armed, e, keyUp, now) {
+  if (!(now - armed >= CONFIRM_PAUSE) || (e && e.detail > 1)) return false;
+  // (ein Klick der Tastatur ist echt und hat detail 0 – Enter klickt beim Drücken und bei jeder Wiederholung)
+  return !(e && e.isTrusted && e.detail === 0 && !(keyUp > armed));
+}
+
 export class Menus {
   constructor(root, handlers) {
     this.root = el('div', 'screens', root);
@@ -107,9 +125,12 @@ export class Menus {
       const b = e.target.closest('[data-action]');
       if (!b || b.disabled) return;
       this.h.click?.();
-      this.action(b.dataset.action, b);
+      this.action(b.dataset.action, b, e);
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
+    // wann zuletzt eine Taste losgelassen wurde (confirmClick: erst danach ist Enter ein neuer Tastendruck)
+    this.keyUpAt = -Infinity;
+    window.addEventListener('keyup', () => (this.keyUpAt = performance.now()));
     // Vollbild an oder aus (Knopf, Taste F oder Esc): die Knöpfe sagen, was ein Klick jetzt tut. Nur die Vollbild-Knöpfe:
     // das Radio in der Pause trägt fs-btn nur für sein Aussehen und behält seine Aufschrift
     onFullscreenChange(() => {
@@ -203,7 +224,8 @@ export class Menus {
     this.root.classList.remove('active', 'dim');
   }
 
-  action(a, b) {
+  /** Eine Aktion der Menüs (a: data-action, b: der Knopf, e: das click-Ereignis, falls es eins gab). */
+  action(a, b, e = null) {
     switch (a) {
       case 'back':
         this.back();
@@ -263,11 +285,14 @@ export class Menus {
         break;
       case 'reset':
         if (b.dataset.confirm === '1') {
+          // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder gehaltenem Enter)
+          if (!confirmClick(Number(b.dataset.armed), e, this.keyUpAt, performance.now())) break;
           this.h.resetSave();
           this.render_settings(this.screens.settings, this.h.dataFor('settings'));
           this.watchScroll(this.screens.settings);
         } else {
           b.dataset.confirm = '1';
+          b.dataset.armed = String(performance.now());
           b.textContent = 'Wirklich alles löschen? Nochmal klicken';
           b.classList.add('danger');
         }
@@ -308,6 +333,17 @@ export class Menus {
     if (!this.current) return;
     // Esc im Vollbild beendet nur das Vollbild (der Browser), nicht auch noch die Pause oder ein Untermenü
     if (escapeTaken(e)) return;
+    // Kurzbefehle mit Strg, Alt oder ⌘ gehören dem Browser, wie in der Fahrt (input.js). Tasten, die einmal wirken –
+    // Esc, Rücktaste und P (Weiterfahren, Zurück, Auswahl der Karte weg), Enter und Leertaste (ein Klick) –, wirken mit
+    // ihren Wiederholungen nicht noch einmal; die Pfeile, WASD und + − wiederholen weiter. (Audit 9, Befunde BR1 und ZS5,
+    // 16.12.2026: Strg+S/Strg+D blätterten im Menü statt zu speichern bzw. ein Lesezeichen zu setzen; Esc oder P etwas
+    // länger gehalten öffnete die Pause, und die erste Wiederholung schloss sie gleich wieder – ein gehaltenes Esc sprang
+    // durch mehrere Untermenüs, ein gehaltenes Enter klickte einen Knopf immer wieder)
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.repeat && ONCE_KEYS.has(e.code)) {
+      e.preventDefault();
+      return;
+    }
     if (this.current === 'karte' && this.mapScreen.onKey(e)) return;
     // Eingabefelder behalten ihre Tasten – der Lautstärke-Regler nur ← →, mit ↑ ↓ geht es weiter
     if (e.target && /input/i.test(e.target.tagName) && e.target.type !== 'range' && e.code !== 'Escape') return;
@@ -423,7 +459,10 @@ export class Menus {
       const first = stats.firstElementChild;
       if (first && stats.lastElementChild.offsetTop > first.offsetTop + 2) s.classList.add('has-note');
     });
-    el('div', 'title-hint', s, 'Enter: Losfahren · Pfeiltasten oder WASD: fahren · Esc: Pause' + (canFullscreen() ? ' · F: Vollbild' : ''));
+    // (die Tasten aus der Belegung: auf AZERTY „ZQSD“, auf Dvorak „, A O E“ – Audit 9, Befund BR7)
+    const fahrTasten = ['gas', 'left', 'brake', 'right'].map((a) => keysOf(a)[1]);
+    const wasd = fahrTasten.join(fahrTasten.every((k) => /^\p{L}$/u.test(k)) ? '' : ' ');
+    el('div', 'title-hint', s, `Enter: Losfahren · Pfeiltasten oder ${wasd}: fahren · Esc: Pause` + (canFullscreen() ? ` · ${keyName(FULLSCREEN_KEY)}: Vollbild` : ''));
     // Vollbild: oben rechts in der Ecke (die Liste darunter bleibt kurz); ein iPhone kann es nur vom Home-Bildschirm
     if (canFullscreen()) button(s, fullscreenLabel(), 'vollbild', 'fs-btn fs-corner');
     else if (homeScreenHint()) el('p', 'fs-hint', card, '📱 Ohne Leisten spielen: Teilen ⬆️ → „Zum Home-Bildschirm“');

@@ -295,7 +295,8 @@ let parkLine;
 {
   ok(/Das Laden des Autos soll auch auf die Rechnung/.test(src('src/data.js')), 'Ladestrom: der Wunsch des Besitzers fehlt');
   const k95 = ladeKosten(95, 75, 0.59);
-  ok(near(k95.kwh, 71.25) && k95.euro === 42.04 && ladeKosten(0, 75, 0.59).euro === 0 && ladeKosten(-3, 75, 0.59).euro === 0 && ladeKosten(50, 79, 0.59).euro === 23.31 && ladeKosten(95, 75, 0.46).euro === 32.78, `ladeKosten: ${JSON.stringify(k95)}`);
+  // (die kWh auf 0,1 wie die Rechnung sie zeigt, der Betrag daraus: 71,3 kWh × 0,59 € = 42,07 €; Audit 9, Befund ZA3)
+  ok(near(k95.kwh, 71.3) && k95.euro === 42.07 && ladeKosten(0, 75, 0.59).euro === 0 && ladeKosten(-3, 75, 0.59).euro === 0 && ladeKosten(50, 79, 0.59).euro === 23.31 && ladeKosten(95, 75, 0.46).euro === 32.8, `ladeKosten: ${JSON.stringify(k95)}`);
   ok(FINES.includes('Ladestrom') && FINES.indexOf('Ladestrom') === FINES.indexOf('Schäden') + 1 && !('Ladestrom' in INCOME), `FINES: ${FINES.join(', ')}`);
   ok(ladeCount(1, 71.25) === `1 Ladestopp · 71,3${NB}kWh` && ladeCount(2, 142.5) === `2 Ladestopps · 142,5${NB}kWh`, `ladeCount: ${ladeCount(2, 142.5)}`);
   /**
@@ -361,7 +362,8 @@ let parkLine;
   const aPreis = a.c && a.c.price;
   ok(a.c && a.c.from <= 5.01 && a.c.from > 4.9 && g.save.wallet === -500, `a: Ladestopp beginnt nicht bei 5 % und −500 € (${JSON.stringify(a.c && { from: a.c.from, name: a.c.name })})`);
   ok(a.t1 > a.t0 && a.battery === 100 && g.stats.parkCharges >= 1, `a: Ladestopp endet nicht voll (Akku ${a.battery}, ${a.t0.toFixed(1)} → ${a.t1.toFixed(1)} s)`);
-  ok(Math.abs(want.kwh - 0.95 * 75) < 0.01 && aPreis && aPreis.euro >= 0.46 && want.euro === Math.round(71.25 * aPreis.euro * 100) / 100, `a: Rechnung ${JSON.stringify(want)} statt 71,25 kWh zum Preis der Säule (${aPreis && aPreis.label})`);
+  // (95 % von 75 kWh, auf 0,1 kWh wie am Rand: 71,3 kWh – der Betrag aus diesen; Audit 9, Befund ZA3)
+  ok(near(want.kwh, 71.3) && aPreis && aPreis.euro >= 0.46 && want.euro === Math.round(71.3 * aPreis.euro * 100) / 100, `a: Rechnung ${JSON.stringify(want)} statt 71,3 kWh zum Preis der Säule (${aPreis && aPreis.label})`);
   const first = g.ladeBill.n >= 1 ? g.ladeBill : null;
   const strom = Math.round((g.breakdown.Ladestrom || 0) * 100) / 100;
   ok(first && g.ladeBill.n === g.stats.parkCharges && strom <= -want.euro && Math.abs(strom + g.ladeBill.amount) < 0.005, `a: Abrechnung Ladestrom ${strom} €, ${JSON.stringify(g.ladeBill)}, Stopps ${g.stats.parkCharges}`);

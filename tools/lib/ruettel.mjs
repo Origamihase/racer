@@ -14,6 +14,11 @@
 // den Zähler: Er zählte K Würfe mehr, als der Bau zog, und stadttiefe-test fiel in jeder Verschiebung durch.
 const K = Math.max(0, Math.floor(Number(process.env.RUETTEL) || 0));
 const KEIN_WUERFEL = Symbol.for('racer.keinWuerfel');
+// Die eigenen Folgen des Streams (src/zufall.js folge: Verkehr, Gegenverkehr, Fahrzeugbau, Optik, Chat, Gags, Memes,
+// Stammgäste, Wetten, Lava, Kaugummi, Baustelle, Muster) weist niemand Math.random zu. Sie werfen vor ihrem ersten
+// Wurf ebenso K Würfe weg (Code-Audit 9, Befund WT9, 16.12.2026: Bis dahin verschob die Probe sie nicht. Ein
+// Prüfstand, der nur mit Glück seines Chat- oder Verkehrskeims grün ist, fiel nachts nicht auf).
+if (K) globalThis.__RUETTEL = K;
 const verschoben = new WeakSet();
 
 let cur = Math.random;

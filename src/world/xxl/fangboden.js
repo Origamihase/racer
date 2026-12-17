@@ -25,6 +25,7 @@ import * as THREE from 'three';
 import { curveTable, curveUniforms, curveAt, curve, CURVE_U0, CURVE_DS } from '../../curve.js';
 import { HOLES, STENCIL_BACK } from './ground.js';
 import { waterOf } from '../kit/river.js';
+import { FARBPUFFER } from '../../farbpuffer.js';
 
 /** Ebene des Fangbodens: Nur die Kameras des Hauptbilds (Spiel, Fotos, Album) schalten sie zu (main.js). */
 export const FANG_LAYER = 6;
@@ -712,8 +713,10 @@ export class Fangboden {
     } finally {
       Math.random = random;
     }
-    // zum Messen auf echter Grafik (__MA.xxl.fangboden(false)): ausgeschaltet zeichnet und rechnet er nichts
-    this.an = true;
+    // zum Messen auf echter Grafik (__MA.xxl.fangboden(false)): ausgeschaltet zeichnet und rechnet er nichts. Seine
+    // Tafeln halten echte Zahlen (Meter, Längen) in halben Gleitkommazahlen: Kann die Grafik dort nicht hineinzeichnen,
+    // bleibt er aus (farbpuffer.js; Audit 9, Befund BR6, 16.12.2026 – sonst läge er nach leeren Tafeln quer im Bild)
+    this.an = FARBPUFFER.halb;
   }
 
   build(parent, ground, core) {
@@ -814,6 +817,7 @@ export class Fangboden {
    * Grafikkarte sind alle Tafeln leer: dann jede neu rechnen.
    */
   warm(renderer) {
+    if (!this.an) return;
     const S = this.slots[0];
     this.bake(renderer, S, { x: 0, z: 0, th: 0, Y: 0, j0: 0, j1: 0, drop: 0, s: 0 }, 0);
     S.sign = null;

@@ -20,7 +20,11 @@ const options = {
   entryPoints: ['src/main.js'],
   bundle: true,
   format: 'iife',
-  target: ['chrome110'],
+  // Chrome 110 und Safari 16.0, also auch iPhone und iPad mit iOS 16.0–16.3 (Audit 9, Befund LF5, 16.12.2026): esbuild
+  // senkt die static-Blöcke in den Klassen von three.js ab, die Safari erst ab 16.4 versteht – nur die Schreibweise,
+  // gleiches Verhalten. Eine einzige Stelle, die ein Browser nicht versteht, verwirft dort das ganze Spiel
+  // (tools/mindestbrowser-test.mjs). Safari 15 fehlen Funktionen, die das Spiel braucht (roundRect, structuredClone).
+  target: ['chrome110', 'safari16'],
   minify: !watch,
   sourcemap: watch ? 'inline' : false,
   legalComments: 'none',

@@ -412,6 +412,26 @@ console.log('Werkstatt-Rechnung (Reise):');
   console.log(`  Streams oben: ${all.length} Rechnungen, davon ${all.filter((b) => b.amount).length} mit Schäden (ohne Verkehr), Kratzspuren ${all.reduce((a, b) => a + b.marks, 0)}`);
 }
 
+// --- Maßstab der Kasse ---------------------------------------------------------------------------------------------
+// economy.js activity: 1 bei 1.000 Zuschauern und neutraler Stimmung (0,5), mehr mit mehr Zuschauern und besserer
+// Laune; tempo, die Uhren für Spenden, Abos und VIP: 1 bei Aktivität 1. Zuschauer durch 100 statt durch 1.000 machte
+// Spenden, Abos und Gebote zu Beginn jedes Streams viermal so häufig, und keine Prüfung merkte es – auch keine Grenze
+// der Einnahmen: Im Spiel steht die Aktivität nach wenigen Minuten guter Laune ohnehin am Deckel (Code-Audit 9,
+// Befund WT5, 16.12.2026).
+console.log('Maßstab der Kasse:');
+{
+  const eco = new Economy({ seed: 1 });
+  const act = (viewers, mood = 0.5) => {
+    eco.poke(mood);
+    eco.viewers = viewers;
+    return eco.activity();
+  };
+  const [a240, a1000, a4000] = [240, 1000, 4000].map((v) => act(v));
+  ok(Math.abs(a1000 - 1) < 1e-9 && a240 < a1000 && a1000 < a4000 && act(1000, 0.7) > 1 && act(1000, 0.3) < 1, `Aktivität bei neutraler Stimmung: ${fmt(a240, 2)} / ${fmt(a1000, 2)} / ${fmt(a4000, 2)} bei 240 / 1.000 / 4.000 Zuschauern (1 bei 1.000, mit Laune 0,7 / 0,3: ${fmt(act(1000, 0.7), 2)} / ${fmt(act(1000, 0.3), 2)})`);
+  ok(Math.abs(eco.tempo(1) - 1) < 1e-9 && eco.tempo(0.5) < 1 && eco.tempo(2) > 1, `Uhren der Kasse: ×${fmt(eco.tempo(0.5), 2)} / ×${fmt(eco.tempo(1), 2)} / ×${fmt(eco.tempo(2), 2)} bei Aktivität 0,5 / 1 / 2 (1 bei 1)`);
+  console.log(`  Aktivität bei neutraler Stimmung: 240 Zuschauer ${fmt(a240, 2)}, 1.000 ${fmt(a1000, 2)}, 4.000 ${fmt(a4000, 2)} · Uhren der Kasse bei Aktivität 1: ×${fmt(eco.tempo(1), 2)}`);
+}
+
 // --- Zufriedenheit des Chats ---------------------------------------------------------------------------------------
 console.log('Zufriedenheit des Chats (Reise):');
 {

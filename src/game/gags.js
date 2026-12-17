@@ -6,7 +6,8 @@
 // Chats) und rührt Geld und Stimmung nur an, wo die Welt mitspielt (Schranke, Laden). So verläuft ein Stream mit den
 // Gags genauso wie ohne sie – die Prüfstände mit festem Zufall (journey-, geld-, ansagen-test) bleiben, wie sie sind.
 import { BOTS, SCHOENNBRUN, GAGS, viewerNameAt, fillTemplate, canBuy } from '../data.js';
-import { fmtCent, fmtNum, mulberry32 } from '../util.js';
+import { fmtCent, fmtNum } from '../util.js';
+import { folge } from '../zufall.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
 import { places } from '../map/graph.js';
 import { STREET, isModellstadt } from '../world/kit/layout.js';
@@ -78,7 +79,7 @@ export class StreamGags {
   }
 
   reset(seed) {
-    this.rnd = mulberry32(seed >>> 0);
+    this.rnd = folge(seed >>> 0);
     // Bezahlschranke: die gerade gespielte, die nächste frühestens um gateT, entschieden ist über jede nur einmal
     this.gate = null;
     this.gateT = GATE.first;

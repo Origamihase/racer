@@ -92,7 +92,8 @@ console.log('Die längsten Sätze der Browser-Prüfung');
 const browser = readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8');
 const LONG = Function('return ' + browser.match(/const LONG = (\{[\s\S]*?\});/)[1])();
 const flat = (x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(flat) : []);
-const maxLen = (x) => Math.max(...flat(x).map((t) => t.length));
+// (ein Stichwort vorn – „[rekord] …“ – wird vor dem Sprechen abgeschnitten, gags.js; es zählt nicht mit, Audit 9)
+const maxLen = (x) => Math.max(...flat(x).map((t) => t.replace(/^\[[^\]]*\] /, '').length));
 // ({city} in einer Durchsage und {ort} in BrunnenTV werden ein Ortsname: dafür 20 Zeichen Luft; {n} ist die Folge)
 const town = (list, key) => list.map((t) => t.replace('{' + key + '}', 'x'.repeat(20)));
 // die Sätze, die eine Folge über ihren Brunnen sagt (brunnentexte.js), an jedem Ort mit seinen Namen eingesetzt

@@ -348,6 +348,14 @@ export class WorldNavi {
     return this.target ? this.trip.reach().secs : 0;
   }
 
+  /**
+   * Dieselbe Fahrt in Sekunden der Uhr des Spiels (Reisezeit): so rechnet das Navi die Ankunft (navview.js „Ankunft“),
+   * so zählt die Wette aufs Navi-Ziel (wetten.js).
+   */
+  clockSecs() {
+    return this.target ? this.trip.reach().clock : 0;
+  }
+
   /** Sekunden bis zum Zielpunkt bei diesem Tempo – nur im Zielort, auf den letzten Metern (sonst Infinity). */
   eta(speed) {
     const g = this.target ? this.trip.guidance() : null;

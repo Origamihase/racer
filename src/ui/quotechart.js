@@ -1,7 +1,8 @@
 // Die Einschaltquote im Abspann der Reise: die Zuschauerzahl über die ganze Sendezeit (Game.quote, alle dt Sekunden
-// ein Wert) – gezeichnet wie die Route des Tages daneben (routemap.js): heller Kartengrund, die Kurve im Blau und mit
-// dem Rand der Route, darunter wie Wasser ihre Fläche, jede BrunnenTV-Folge als blaue Marke mit ihrer Nummer, die
-// Spitze beschriftet. Während der Fahrt zeigt das HUD nur die Zahl (👁), nie eine Kurve.
+// ein Wert mit seiner Sendezeit, der Reiseuhr wie in der Abrechnung daneben) – gezeichnet wie die Route des Tages
+// daneben (routemap.js): heller Kartengrund, die Kurve im Blau und mit dem Rand der Route, darunter wie Wasser ihre
+// Fläche, jede BrunnenTV-Folge als blaue Marke mit ihrer Nummer, die Spitze beschriftet. Während der Fahrt zeigt das
+// HUD nur die Zahl (👁), nie eine Kurve.
 import { THEMES } from '../map/mapview.js';
 import { FONT } from '../map/symbols.js';
 import { fmtNum } from '../util.js';
@@ -33,8 +34,11 @@ function niceStep(max, n = 4) {
 }
 
 /**
- * Zeichnet die Kurve in canvas (CSS-Größe w × h, Pixeldichte dpr). q: { dt, v: Zuschauer je dt Sekunden, tv: [{ t, n }]
- * Folgen mit Spielzeit und Nummer, t: Sendezeit am Ende }. Gibt die Spitze zurück ({ i, v }).
+ * Zeichnet die Kurve in canvas (CSS-Größe w × h, Pixeldichte dpr). q: { dt, v: Zuschauer je dt Sekunden, a: Sendezeit
+ * je Wert, tv: [{ t, n }] Folgen mit Sendezeit und Nummer, t: Sendezeit am Ende }; ohne a liegen die Werte dt Sekunden
+ * auseinander. Gibt die Spitze zurück ({ i, v }).
+ * (Audit 9, Befund ZA2/ZT5, 16.12.2026: Die Achse lief in Spielsekunden, die Abrechnung daneben nennt die Sendezeit der
+ * Reiseuhr – „Sendezeit 8 h 50 min“ über einer Achse bis „1:15 h“. Jetzt zeichnet die Kurve über a.)
  */
 export function drawQuote(canvas, q, w, h, dpr = 1) {
   canvas.width = Math.round(w * dpr);
@@ -44,7 +48,8 @@ export function drawQuote(canvas, q, w, h, dpr = 1) {
   ctx.fillStyle = T.land;
   ctx.fillRect(0, 0, w, h);
   const v = q.v.length > 1 ? q.v : [q.v[0] || 0, q.v[0] || 0];
-  const span = Math.max(q.t || 0, (v.length - 1) * q.dt, 1);
+  const a = q.a && q.a.length === v.length ? q.a : v.map((_, i) => i * q.dt);
+  const span = Math.max(q.t || 0, a[a.length - 1], 1);
   let peak = 0;
   for (let i = 1; i < v.length; i++) if (v[i] > v[peak]) peak = i;
   const step = niceStep(Math.max(v[peak], 10));
@@ -86,9 +91,9 @@ export function drawQuote(canvas, q, w, h, dpr = 1) {
 
   // die Kurve: Fläche wie Wasser, Linie wie die Route (Schein, Rand, Blau)
   const path = new Path2D();
-  v.forEach((n, i) => (i ? path.lineTo(X(Math.min(i * q.dt, span)), Y(n)) : path.moveTo(X(0), Y(n))));
+  v.forEach((n, i) => (i ? path.lineTo(X(Math.min(a[i], span)), Y(n)) : path.moveTo(X(0), Y(n))));
   const area = new Path2D(path);
-  area.lineTo(X(Math.min((v.length - 1) * q.dt, span)), y0);
+  area.lineTo(X(Math.min(a[a.length - 1], span)), y0);
   area.lineTo(X(0), y0);
   area.closePath();
   const grad = ctx.createLinearGradient(0, y1, 0, y0);
@@ -105,7 +110,12 @@ export function drawQuote(canvas, q, w, h, dpr = 1) {
   }
 
   // die Folgen: blaue Marken mit Nummer auf der Kurve (wie auf der Route des Tages)
-  const at = (t) => v[Math.max(0, Math.min(v.length - 1, Math.round(t / q.dt)))];
+  // (der Wert, dessen Sendezeit der Folge am nächsten liegt)
+  const at = (t) => {
+    let k = 0;
+    for (let i = 1; i < a.length; i++) if (Math.abs(a[i] - t) < Math.abs(a[k] - t)) k = i;
+    return v[k];
+  };
   for (const e of q.tv || []) {
     const x = X(Math.min(e.t, span));
     const y = Y(at(e.t));
@@ -126,7 +136,7 @@ export function drawQuote(canvas, q, w, h, dpr = 1) {
   }
 
   // die Spitze: Punkt und Zahl, mit Schein wie die Ortsnamen der Karte
-  const px = X(Math.min(peak * q.dt, span));
+  const px = X(Math.min(a[peak], span));
   const py = Y(v[peak]);
   ctx.beginPath();
   ctx.arc(px, py, 4.5, 0, Math.PI * 2);

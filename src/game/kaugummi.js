@@ -21,6 +21,7 @@
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
 import { viewerNameAt, fillTemplate, canBuy, WETTEN_LINES, SCHOENNBRUN } from '../data.js';
 import { mulberry32, fmtEuro, fmtCent } from '../util.js';
+import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
 import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '../world/xxl/kaugummi.js';
@@ -196,7 +197,7 @@ export class Kaugummi {
 
   /** Neuer Stream: keine Runde, nichts gezogen. */
   reset(seed) {
-    this.rnd = mulberry32((seed ^ 0x6b61) >>> 0);
+    this.rnd = folge((seed ^ 0x6b61) >>> 0);
     this.run = null;
     this.done = new WeakSet(); // Ortsdurchfahrten, deren Automat in diesem Stream schon dran war
     this.hint = false;

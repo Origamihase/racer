@@ -946,6 +946,16 @@ export class Trip {
   }
 
   /**
+   * Fährt der Wagen über die Rampe am Ende einer Autobahn (erzwungene Ausfahrt), die noch zu sehen ist (view:
+   * autobahnView())? Ihr Verkehr fährt dort über dieselbe Rampe hinaus (world/traffic.js rampe); an jeder anderen
+   * Ausfahrt bleibt er auf der Autobahn.
+   */
+  onEndRamp(view = this.autobahnView()) {
+    const f = this.cur.fork;
+    return !!view && view.role === 'ghost' && !!f && f.forced && f.sec.frame === view.frame;
+  }
+
+  /**
    * Waldstücke, die einen Szenenwechsel verdecken: [{path, s0, s1, why: 'exit' | 'merge'}]. Auf dieser Strecke
    * muss beiderseits der Straße dichter, hoher Wald stehen (kein Durchblick, auch nicht von der Drohnenkamera).
    * 'exit': hinter jeder Ausfahrt (dort verschwindet die verlassene Autobahn) · 'merge': dort erscheint die nächste.

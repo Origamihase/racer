@@ -7,8 +7,8 @@ import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
   frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET,
 } from '../data.js';
-import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock, mulberry32 } from '../util.js';
-import { zufallKeim } from '../zufall.js';
+import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
+import { zufallKeim, folge } from '../zufall.js';
 import { Player } from './player.js';
 import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
@@ -37,10 +37,11 @@ import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
+import { reportError } from '../ui/errorbox.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
-export { ELEFANT, FACTS, RADAR } from './parts/ereignisse.js';
+export { ELEFANT, FACTS, RADAR, REKORD_AIR } from './parts/ereignisse.js';
 export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 
 /**
@@ -215,6 +216,9 @@ export class Game {
     // Stream so lange zu jedem Senderwechsel, wie der vorige gedauert hatte)
     this.radioId = null;
     this.radioT = -99;
+    // (und die Ansage des Liedes, die beim Umschalten endet: onRadio – sonst zöge der nächste Stream eine Ansage zurück,
+    // die längst gesprochen ist)
+    this.radioIntro = null;
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
     this.frogSeen = false; // der Rand hat das Frosch-Flackern in diesem Stream schon erklärt (ereignisse.js)
     // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)
@@ -223,8 +227,10 @@ export class Game {
     this.hymneOrte = new Set();
     this.herzMuenchen = false; // das Münchner Herz (ziel.js announceTarget) hat in diesem Stream geschrieben
     this.heizung = { temp: false, sitz: false, beifahrer: false };
-    // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfeln die Stammgäste je Stream neu)
-    this.stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17);
+    // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfeln die Stammgäste je Stream neu. Die
+    // Klammern: Audit 9, Befund N3, 16.12.2026 – ohne sie galt ^ 0x5a17 nur der Uhr, und mit stammSeed würfelten die
+    // Stammgäste dieselbe Folge wie die Gags; im Spiel bleibt der Keim derselbe)
+    this.stamm.reset((this.stammSeed ?? this.streamT) ^ 0x5a17);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
     this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);
@@ -255,8 +261,10 @@ export class Game {
     this.crewT = { raid: M(CREW.raid.first), knolli: Infinity, mod: M(CREW.modEvery), discord: M(CREW.discordEvery), heart: M(CREW.heartEvery) };
     this.viewers = this.eco.viewers;
     this.peakViewers = 240;
-    // Einschaltquote (QUOTE_DT): Zuschauer je Schritt und die Folgen mit ihrer Zeit, für die Kurve im Abspann
-    this.quote = { dt: QUOTE_DT, v: [], tv: [], next: 0 };
+    // Einschaltquote (QUOTE_DT): Zuschauer je Schritt mit ihrer Sendezeit (a) und die Folgen mit ihrer Sendezeit, für
+    // die Kurve im Abspann. (Audit 9, Befund ZA2/ZT5, 16.12.2026: Die Kurve lief in Spielsekunden – im selben Abspann
+    // „Sendezeit 8 h 50 min“, die Achse darüber endete bei „1:15 h“. Die Sendezeit ist die Reiseuhr, airtime.)
+    this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0 };
     this.recordShown = false;
     this.lastHorn = -99;
     // die haarscharfen Manöver der letzten MANOEUVRE.window Sekunden (Spielzeit), für die Serie
@@ -269,7 +277,7 @@ export class Game {
     this.chatSeen = [];
     // Welche Zeile der Chat aus einem Vorrat nimmt, würfelt sein eigener Zufall: So verschiebt eine neue Zeile in
     // data-chat.js nicht alles, was danach im Stream geschieht (Prüfstände; Michaels Wunsch nach 5000 Zeilen, 08.12.)
-    this.chatRnd = mulberry32(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
+    this.chatRnd = folge(((this.stammSeed ?? this.streamT) ^ 0xc4a7) >>> 0);
     this.ortReset();
     this.waves.reset();
     this.waveChatN = 0;
@@ -282,6 +290,9 @@ export class Game {
     this.exitSaid = null;
     this.exitSaidT = -99;
     this.exitSaidPlan = null;
+    // (eine Ansage dazu ist eingereiht und noch nicht begonnen, exitAsk; die zuletzt begonnene, exitSaying)
+    this.exitAsking = null;
+    this.exitLaut = null;
     // Verkehr aus Sicht des Chats: hängt Mini Adam hinter jemandem fest? (siehe watchTraffic)
     this.trafficT = 0;
     this.stuck = false;
@@ -303,6 +314,8 @@ export class Game {
     // laufende BrunnenTV-Folge am Navi-Ziel (oder unterwegs, tv.way) oder null; wayDone: Ortsdurchfahrten (Abschnitte),
     // in denen es schon eine Folge unterwegs gab
     this.tv = null;
+    // (mit der Folge auch ihre Musik, audio.js MUSIK: Neustart mitten im Wasserspiel – Audit 9, Befund ZS4, 16.12.2026)
+    this.audio.stopMusik?.();
     this.wayDone = new WeakSet();
     this.wayHint = false;
     this.wayNoteT = 0;
@@ -428,6 +441,8 @@ export class Game {
     // Befund S3, 16.12.2026: Nach dem Ende läuft die Spielzeit nicht mehr; voiceUntil aus dem Abschiedssatz und eine
     // Folge, in der der Stream endete, hielten das Autoradio im Abspann und im Titel für immer leise, radioDuck)
     this.tv = null;
+    // (mit der Folge auch ihre Musik, audio.js MUSIK – Audit 9, Befund ZS4, 16.12.2026)
+    this.audio.stopMusik?.();
     this.halt = null;
     this.voiceUntil = 0;
     this.akku.charging = null;
@@ -504,7 +519,10 @@ export class Game {
     return true;
   }
 
-  /** Die Straße unter dem Wagen (trip.js: ab, stadt, zub, conn, auf, ramp, park); ohne Fahrt über die Karte: ab. */
+  /**
+   * Die Straße unter dem Wagen (trip.js: ab Autobahn, land Landstraße, stadt Ortsdurchfahrt, zub Zubringer, conn
+   * Verbindungsfahrbahn am Kreuz, ramp, auf, park, term); ohne Fahrt über die Karte: ab.
+   */
   roadKind() {
     const tr = this.world.trip ? this.world.trip() : null;
     return tr && tr.section ? tr.section.kind : 'ab';
@@ -555,16 +573,18 @@ export class Game {
    * announceTarget) – eigener Gong, großer Untertitel, veraltet nie in der Warteschlange. priority: wichtig – vor den
    * anderen in der Warteschlange, und in einer Szene wartet es bis nach ihr (sayHeld); false: Geplauder, entfällt in
    * einer Szene. vorn: nur jetzt wichtig (eine Ausfahrt in 750 Metern, ein Blitzer) – vor den anderen, aber nie nach
-   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE). onStart: wenn sie
-   * den Satz wirklich spricht (auch erst nach einer Szene, sayHeld, oder noch einmal nach einer Folge, die ihn
+   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE). wortlaut: der
+   * Satz, wie er lautet, wenn er dran ist, oder null: er entfällt; ersetzt: er berichtigt den Satz, für den das wahr ist,
+   * und beendet ihn, falls der noch spricht (beides speech.js); gesagt(text, Untertitel, Dauer): er beginnt. onStart:
+   * wenn sie den Satz wirklich spricht (auch erst nach einer Szene, sayHeld, oder noch einmal nach einer Folge, die ihn
    * abbrach); onDrop: wenn er nicht zu Ende gesprochen wird (verfallen, von einer Folge abgebrochen) – so erscheint,
    * was zum Satz gehört (das Angebot „Ladestopp einplanen“ am Rand), mit ihm und geht mit ihm.
    */
-  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, onStart, onDrop } = {}) {
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, wortlaut, ersetzt, gesagt, onStart, onDrop } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     if (!scene && (this.charging || this.tv || this.automat)) {
-      if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop }]);
+      if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
       return;
     }
     if (navi) this.audio.naviGong();
@@ -576,7 +596,7 @@ export class Game {
       // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
       // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
       if (!scene && (this.charging || this.tv || this.automat)) {
-        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop }]);
+        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
         return;
       }
       // ihr Satz in einer Folge BrunnenTV gehört zur Folge (episode: der Reihe nach, nie unterbrochen); ihr Untertitel
@@ -586,9 +606,12 @@ export class Game {
         priority: priority || vorn,
         episode: scene && !!this.tv,
         ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
-        onStart: (d) => {
+        ...(wortlaut ? { wortlaut } : {}),
+        ...(ersetzt ? { ersetzt } : {}),
+        onStart: (d, said = text) => {
           nomi.speak(d);
-          line = navi ? this.ui.naviDurchsage(text, d + 1.5) : this.ui.nomi(text, d + 0.8);
+          line = navi ? this.ui.naviDurchsage(said, d + 1.5) : this.ui.nomi(said, d + 0.8);
+          gesagt?.(said, line, d);
           onStart?.(d);
         },
         onDrop: () => {
@@ -724,7 +747,19 @@ export class Game {
       if (any) {
         const due = this.queue.filter((q) => q.at <= now);
         this.queue = this.queue.filter((q) => q.at > now);
-        for (const q of due) q.fn();
+        // jede kommt dran, auch wenn eine davor wirft – sie sind schon aus der Liste (Audit 9, Befund LF1, 16.12.2026:
+        // Die übrigen dieses Bilds gingen verloren). Den ersten Fehler wirft es danach weiter wie bisher (Fehlerkasten
+        // „Bild“, in den Prüfständen laut), jeden weiteren meldet es selbst.
+        let first = null;
+        for (const q of due) {
+          try {
+            q.fn();
+          } catch (e) {
+            if (first) reportError(e, 'Bild');
+            else first = { e };
+          }
+        }
+        if (first) throw first.e;
       }
     }
 
@@ -870,9 +905,13 @@ export class Game {
     if (p.shoulderTime <= 0) this.shoulderWarned = false;
 
     // Akku: OMI nennt den nächsten Ladepark, der Mittelbildschirm zeigt die Akku-Karte (akku.js watch);
-    // leer hält der Tempomat nichts mehr (Player.longStep): Der Wagen rollt aus, im Stand ist die Fahrt zu Ende
+    // leer hält der Tempomat nichts mehr (Player.longStep): Der Wagen rollt aus, im Stand ist die Fahrt zu Ende – außer
+    // neben einem Ladeplatz (Akku.chargeOffer): Dort lädt er noch, an der geplanten Säule und im Park von selbst, sonst
+    // mit L. (Audit 9, Befund SG1, 16.12.2026: Laden beginnt erst im Stand, das Ende kam schon unter 1,5 m/s – wer mit
+    // dem letzten Prozent an die Säule rollte, war mitten in ihrer Zone raus. Besitzer: Ein Stream endet am Navi-Ziel
+    // ohne neues Gebot oder mit leerem Akku; wer leer noch an eine Ladung kommt, wird nicht beendet, wer nicht, schon.)
     this.akku.watch();
-    if (p.empty && p.speed < 1.5) this.end('akku');
+    if (p.empty && p.speed < 1.5 && !this.akku.chargeOffer()) this.end('akku');
   }
 
   // --- Tasten ---------------------------------------------------------------------------
@@ -959,8 +998,10 @@ export class Game {
     }
     this.stats.cleanDistance = 0;
     this.eco.cheer('crash', front ? 1.5 : 1);
-    this.audio.crash(e.zone, e.power);
-    this.fx.shake(1, e.zone);
+    // Ton und Kopfruck nehmen die Seite am Wagen, OMIs Satz unten die der Simulation (seiten() tauscht sie fürs Bild):
+    // Player.wagenSeite (Audit 9, Befund FP2)
+    this.audio.crash(e.wagen, e.power);
+    this.fx.shake(1, e.wagen);
     // frontal erschrickt Mini Adam (der verlegene Gruß danach folgt der Regel in wave.js wie nach jedem Rempler)
     this.onMood(front ? 'startled' : 'ouch', 1);
     this.cockpit.nomi.setMood('dizzy', 3);
@@ -1077,7 +1118,7 @@ export class Game {
       route: this.route.finish(this.odometer),
       air: this.airtime,
       // die Einschaltquote des Streams (Kurve im Abspann)
-      quote: { dt: this.quote.dt, v: [...this.quote.v, Math.round(this.viewers)], tv: this.quote.tv.slice(), t: this.t },
+      quote: { dt: this.quote.dt, v: [...this.quote.v, Math.round(this.viewers)], a: [...this.quote.a, Math.round(this.airtime)], tv: this.quote.tv.slice(), t: this.airtime },
       // (mit Vorzeichen: Die Schäden können mehr kosten, als der Stream eingebracht hat)
       money: Math.round(this.money * 100) / 100,
       breakdown: { ...this.breakdown },
@@ -1097,6 +1138,8 @@ export class Game {
       clock: fmtClock(this.clock),
     };
     this.speech.stopAll();
+    // (die Musik einer Folge, in der der Stream endet, spielt nicht in den Abspann – Audit 9, Befund ZS4, 16.12.2026)
+    this.audio.stopMusik?.();
     if (reason === 'akku') this.say('Akku leer. Die Stream-Technik verabschiedet sich.', 'sleep');
     else if (reason === 'werkstatt') this.say('Bitte einen Werkstatttermin vereinbaren.', 'dizzy');
     else if (reason === 'stream') this.say('Gute Nacht, Chat!', 'sleep');

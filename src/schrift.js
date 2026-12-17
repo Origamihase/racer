@@ -47,7 +47,8 @@ function zeige(e, on) {
 
 /**
  * Leinwand-Textur tex mit Schrift anmelden (zellen: die Felder mit Schrift, [x, y, w, h] in Pixeln; ohne: die ganze
- * Leinwand). Gibt tex zurück. Die Leinwand darf danach nicht mehr neu gezeichnet werden (nur feste Texturen).
+ * Leinwand). Gibt tex zurück. Wird die Leinwand danach neu beschrieben, muss schriftNeu folgen (sonst zeigt die
+ * gespiegelte Welt weiter die alte Kopie).
  */
 export function schriftTextur(tex, zellen = null) {
   if (!tex || !tex.image || typeof document === 'undefined') return tex;
@@ -56,6 +57,21 @@ export function schriftTextur(tex, zellen = null) {
   tex.addEventListener('dispose', () => SCHRIFT.delete(e));
   if (schriftAn) zeige(e, true);
   return tex;
+}
+
+/**
+ * Die Leinwand der angemeldeten Textur tex wurde neu beschrieben (die Laufschrift der Polizei, models/vehicles.js): die
+ * gespiegelte Kopie verwerfen, solange gespiegelt wird gleich neu bilden, und die Textur neu hochladen lassen.
+ * (Audit 9, Befund RD4, 16.12.2026: Die Laufschrift meldete sich nie an, weil sie je Einsatz neu beschrieben wird –
+ * im Linksverkehr stand sie in Spiegelschrift.)
+ */
+export function schriftNeu(tex) {
+  for (const e of SCHRIFT) {
+    if (e.tex !== tex) continue;
+    e.mir = null;
+    zeige(e, schriftAn);
+  }
+  tex.needsUpdate = true;
 }
 
 /** Alle angemeldeten Schriften umschalten (main.js beim Wechsel der Spiegelung, in der Abblende der Überfahrt). */

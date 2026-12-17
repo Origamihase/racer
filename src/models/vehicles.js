@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { W } from '../curve.js';
 import { plateTexture, trailerTexture, truckRearTexture, contactShadowTexture } from '../textures.js';
-import { schriftTextur } from '../schrift.js';
+import { schriftTextur, schriftNeu } from '../schrift.js';
 import { colorize, boxAt } from './loft.js';
 import { planeFern, seiten, fernMaterialien, fernRuecklichter } from './fernform.js';
 import { pkwNetz, lkwNetz } from './autobau.js';
@@ -568,18 +568,25 @@ export class Vehicle {
       c.width = 512;
       c.height = 96;
       this.displayCanvas = c;
-      this.displayTex = new THREE.CanvasTexture(c);
+      // angemeldet wie jede Leinwand mit Schrift in der Welt (schrift.js: im Linksverkehr richtig herum); nach jedem
+      // Beschreiben unten schriftNeu (Audit 9, Befund RD4, 16.12.2026)
+      this.displayTex = schriftTextur(new THREE.CanvasTexture(c));
       this.displayTex.colorSpace = THREE.SRGBColorSpace;
       const mat = W.basic({ map: this.displayTex, toneMapped: false });
       this.display = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.17), mat);
       // liegt auf der schrägen Heckscheibe (nicht frei in der Luft dahinter): in ihrer Mitte, 1 cm davor, so geneigt
-      // wie sie (models/autobau.js bauplan: Dachlinie)
+      // wie sie (models/autobau.js bauplan: Dachlinie, in der Wagenmitte um die Wölbung der Kabine höher). kipp ist
+      // der Winkel der Scheiben-Normalen über der Waagerechten; um ihn kippt die Anzeige aus der Senkrechten.
+      // (Audit 9, Befund RD3, 16.12.2026: Seit B7 (12.12.2026) drehte sie um π/2 − kipp, lag 28° flacher als die
+      // Scheibe und steckte mit der oberen Hälfte der Schrift darin; geprüft in tools/autobau-test.mjs, Abschnitt 5.)
       const b = netzVon('polizei').bauplan;
       const u = lerp(b.re, b.ce, 0.5);
       const steig = (b.dach(u + 0.02) - b.dach(u - 0.02)) / 0.04;
       const kipp = Math.atan2(1, -steig);
-      this.display.position.set(0, b.dach(u) - 0.02 + 0.01 * Math.sin(kipp), u - b.L / 2 + 0.01 * Math.cos(kipp));
-      this.display.rotation.x = -(Math.PI / 2 - kipp);
+      const heck = b.kab[b.kab.length - 1];
+      const woelbung = heck.pts[heck.pts.length - 1][1] - heck.yt;
+      this.display.position.set(0, b.dach(u) + woelbung + 0.01 * Math.sin(kipp), u - b.L / 2 + 0.01 * Math.cos(kipp));
+      this.display.rotation.x = -kipp;
       this.group.add(this.display);
     }
     const ctx = this.displayCanvas.getContext('2d');
@@ -596,7 +603,7 @@ export class Vehicle {
       ctx.font = `bold ${size}px "Courier New", monospace`;
     }
     ctx.fillText(t, 256, 50);
-    this.displayTex.needsUpdate = true;
+    schriftNeu(this.displayTex);
   }
 
   setBrake(b) {

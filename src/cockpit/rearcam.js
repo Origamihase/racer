@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { REAR_RECT, SCREEN_PX } from './screen.js';
 import { mitWeltTonwert } from '../fx/tonwerte.js';
+import { bildTyp } from '../farbpuffer.js';
 
 /**
  * Kamera in Wagenkoordinaten (x rechts, y oben, vorn = −z): Auge über dem Kennzeichen, Blick schräg nach hinten unten,
@@ -40,7 +41,7 @@ export class RearCam {
    */
   build() {
     const [w, h] = REAR_CAM.res;
-    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, stencilBuffer: true });
+    this.rt = new THREE.WebGLRenderTarget(w, h, { type: bildTyp(), samples: 4, depthBuffer: true, stencilBuffer: true });
     this.cam = new THREE.PerspectiveCamera(REAR_CAM.fov, w / h, REAR_CAM.near, REAR_CAM.far);
     this.cam.userData.rowLod = 'spiegel'; // Formen der Ferne wie im Rückspiegel (world/rowcull.js FORMEN)
     // derselbe Blick in Wagenkoordinaten: projiziert die Hilfslinien vom Boden in das Bild

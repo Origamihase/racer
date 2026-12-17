@@ -10,7 +10,8 @@
 // Chat jubelt, und der Käufer legt etwas drauf. Sonst: „Lava!“ im Chat. Eigener Zufall je Stream (mulberry32): Der
 // Stream verläuft sonst wie ohne Lava.
 import { viewerNameAt } from '../data.js';
-import { mulberry32, fmtEuro } from '../util.js';
+import { fmtEuro } from '../util.js';
+import { folge } from '../zufall.js';
 import { DS } from './durchsagen.js';
 import { bridgesOf } from '../world/xxl/bridgeplan.js';
 
@@ -41,7 +42,7 @@ export class Lava {
 
   /** Neuer Stream: keine Lava, die erste frühestens nach LAVA.first Sekunden. */
   reset(seed) {
-    this.rnd = mulberry32(seed >>> 0);
+    this.rnd = folge(seed >>> 0);
     this.on = null; // { end, name } während des Countdowns
     this.waiting = false; // gekauft, die Durchsage wartet auf ihre Lücke
     this.next = this.between(LAVA.first[0], LAVA.first[1]);

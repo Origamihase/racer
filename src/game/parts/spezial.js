@@ -6,7 +6,7 @@
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { viewerNameAt } from '../../data.js';
 import { albumOf } from '../album.js';
-import { mulberry32, fmtNum } from '../../util.js';
+import { mulberry32, fmtNum, shuffle } from '../../util.js';
 import { places } from '../../map/graph.js';
 import { TV } from '../../world/xxl/brunnentv.js';
 import { besonderesFor, isJubilaeum, fuelleSpezial, fanclubOf, beitreten, flagge, FANCLUB, STICKSTOFF, WASSERSPIEL, FLUSS, VALLETTA, OMI_MAX } from '../spezialfolgen.js';
@@ -147,7 +147,9 @@ export class SpezialPart {
     const fc = fanclubOf(this.save);
     if (fc.m > 0 && fc.namen.length) {
       const k = Math.min(FANCLUB.chorMax, fc.namen.length, tv.fanclub ? FANCLUB.chorMax : 1 + Math.floor(R() * 2));
-      const wer = [...fc.namen].sort(() => R() - 0.5).slice(0, k);
+      // (jedes gemerkte Mitglied gleich oft, mit dem Zufall der Folge – Audit 9, Befund JM1, 16.12.2026: Die Sortierung
+      // mit Zufall als Vergleich holte in V8 das älteste Mitglied bis 3× so oft in den Chor wie die anderen)
+      const wer = shuffle(fc.namen, R).slice(0, k);
       wer.forEach((name, i) => this.later(1.5 + i * 0.55, () => this.chat(pickR(FANCLUB.chor, R), name, { badge: FANCLUB.badge })));
     }
     if (tv.spezial === STICKSTOFF) {

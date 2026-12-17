@@ -9,6 +9,7 @@
 // drückt, zählt er im Spiel nicht (escapeTaken: input.js, menus.js). Stattdessen meldet jeder Wechsel, ob
 // das Spiel ihn ausgelöst hat (Knopf, F) oder der Browser (Esc, Zurück-Geste, seine Leiste) – endet das Vollbild so
 // mitten in der Fahrt, hält main.js an: einmal, in jedem Browser gleich.
+import { rufe } from './errorbox.js';
 
 // das Dokument erst beim Aufruf (tools/menues-test.mjs setzt ein nachgebautes ein)
 const doc = () => (typeof document !== 'undefined' ? document : null);
@@ -66,7 +67,8 @@ function changed() {
   const ev = { on, own: now() < ownUntil };
   ownUntil = -Infinity;
   if (!on && !ev.own) escUntil = now() + ESC_GRACE;
-  for (const cb of subs) cb(ev);
+  // (jeder hört den Wechsel, auch wenn einer davor wirft – Audit 9, Befund LF1, 16.12.2026)
+  for (const cb of subs) rufe(cb, 'Vollbild', ev);
 }
 
 /**

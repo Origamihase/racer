@@ -79,8 +79,8 @@ export function kgTick() {
 
 export function kgStop() {
   const r = kgRun;
-  r.on = false;
-  r.run = null;
+  // (alle Felder der Runde wie nach dem Laden – Audit 9, Befund ZS2, 16.12.2026)
+  Object.assign(r, { on: false, run: null, inside: false, shown: false, lastI: 0, scamSeen: 0, rest: 0, ton: { i: 0, done: {} }, tuer: {} });
   if (r.adam) r.adam.root.removeFromParent();
   if (r.karton) r.karton.removeFromParent();
   if (r.ball) {
@@ -237,7 +237,8 @@ export function kgPlace(dt) {
     }
     else r.adam.setMood(R.z.scam ? 'ouch' : 'proud', 2);
   }
-  r.adam.animate(m.simT, { reach: reach.k > 0 ? reach : null, talk: 0 });
+  // (Weltuhr wie Mini Adam im Wagen: Nach einer Pause rechnet seine Mimik keinen Schritt über die ganze Pause)
+  r.adam.animate(m.worldT, { reach: reach.k > 0 ? reach : null, talk: 0 });
   // --- Kamera ---------------------------------------------------------------------------------------------------
   if (R.phase === 'fertig' || R.phase === 'ein') shot(KG_SHOTS.ende, k.x);
   else if (R.phase === 'ziehen' && z && !R.w.mash) {

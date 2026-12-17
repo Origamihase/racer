@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { Trip, J, R as rampR, dR as rampSlope } from '../../game/trip.js';
 import { hashString, mulberry32 } from '../../util.js';
+import { rufe } from '../../ui/errorbox.js';
 import { FramePool } from './frames.js';
 import { Ground, LAYER, HOLES, blendGround } from './ground.js';
 import { RoadMaterials, buildPiece, VIS, VERGE, KERB, AB_EDGE, RAIL_U, ISLAND_H, crossSection, curveShift, linShift, stubOf } from './roadkit.js';
@@ -182,6 +183,15 @@ export class XxlWorld {
   }
 
   /**
+   * Ereignis e an jeden Zuhörer – auch wenn einer davor wirft (rufe: Der Fehler steht im Kasten). Die Fahrt hat die
+   * Ereignisse schon verbraucht (Audit 9, Befund LF1, 16.12.2026: Ein Fehler in einem Zuhörer nahm den übrigen die
+   * restlichen Ereignisse des Bilds, und die Ankunft am Brunnen sah sie nie).
+   */
+  emit(e) {
+    for (let k = 0; k < this.listeners.length; k++) rufe(this.listeners[k], 'Welt', e);
+  }
+
+  /**
    * Einmal pro Bild nach der Bewegung des Spielers: Strecke fortschreiben, Stücke abgleichen, Rahmen setzen.
    * Danach gilt trip.profile() für die nächste Bewegung (siehe limitsFor). speed: Tempo des Wagens (m/s), time:
    * Spielzeit in Sekunden (bewegt das Wasser der Brunnen und was sich in den Orten regt).
@@ -193,11 +203,11 @@ export class XxlWorld {
     this.events = ev;
     if (T.version !== this.version || s >= this.nextSync || ev.length) this.sync();
     T.shearsInto(this.shear);
-    for (let i = 0; i < ev.length; i++) for (let k = 0; k < this.listeners.length; k++) this.listeners[k](ev[i]);
+    for (let i = 0; i < ev.length; i++) this.emit(ev[i]);
     const rest = this.arrival.update(T, ev, speed, time);
     if (rest) {
       rest.fountain = this.square(rest.sec);
-      for (let k = 0; k < this.listeners.length; k++) this.listeners[k](rest);
+      this.emit(rest);
     }
     this.frames.byId.forEach(this.placeView);
     this.ground.update(s, wet);
