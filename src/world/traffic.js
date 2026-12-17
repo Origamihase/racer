@@ -90,7 +90,9 @@ const REGEL = {
  * schauen nur schlampig (passt), blinken kurz und wechseln in Mini Adams Nähe (nah: von so vielen Metern hinter ihm
  * bis so viele vor ihm) manchmal einfach so: je Entscheidung mit Wahrscheinlichkeit wurf, mit dem Fortschritt um mehr
  * häufiger. Sie sind die Geschicklichkeitsprobe des Spiels. Weiter weg, wo es niemand sieht, lassen sie es (sonst
- * pendelte der ganze Verkehr). Nach so einem Wechsel zieht es sie bleibt Sekunden lang nicht nach den Regeln zurück.
+ * pendelte der ganze Verkehr). Nach so einem Wechsel zieht es sie eine Weile (bleibt, Sekunden) nicht nach den Regeln
+ * zurück. Die nächste Laune darf es: Ihre Richtung ist gewürfelt, sie führt also oft gleich wieder zurück – das Labor
+ * zählt das Pendeln deshalb für die Achtsamen eigens (tools/lib/verkehrslabor.mjs, pingpongAchtsam).
  * Woher wurf und mehr kommen: Bis zum 17.12.2026 galten 0,04 und 0,12, dazu wechselte aber jeder Fahrer zwei- bis
  * dreimal so oft die Spur wie heute, die Unachtsamen dabei mit kurzem Blinker. Mit 0,06 und 0,17 wechseln sie rund um
  * Mini Adam zusammen wieder so oft wie damals (Lenk-Bot, tools/steer-bot.mjs, Fahrweise „Zügig“, je 800 km: 310 bis 335

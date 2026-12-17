@@ -238,7 +238,7 @@ const neu = () => ({
   zeit: 0, autoZeit: 0, autoKm: 0, autos: 0, anzahl: 0,
   bremsHart: 0, bremsNot: 0, ruecksetzer: 0, ruecksetzerSpieler: 0,
   gegenKm: 0, bremsHartGegen: 0, bremsNotGegen: 0, ruecksetzerGegen: 0,
-  wechsel: 0, wechselLkw: 0, abbruch: 0, pingpong: 0, ueberholt: 0, blinkKurz: 0, blinkSumme: 0, blinkN: 0,
+  wechsel: 0, wechselLkw: 0, wechselAchtsam: 0, abbruch: 0, pingpong: 0, pingpongAchtsam: 0, ueberholt: 0, blinkKurz: 0, blinkSumme: 0, blinkN: 0,
   rechtsUeberholt: 0, rechtsAmSpieler: 0,
   hogZeit: 0, linksZeit: 0, haengtZeit: 0, dichtZeit: 0, stehZeit: 0, stehMax: 0,
   einscherer: 0, einschererKnapp: 0, einschererKnappSchlampig: 0, seitenzug: 0, seitenzugSchlampig: 0,
@@ -356,11 +356,17 @@ export class Beobachter {
         q.ch = { from: ch.from, to: ch.to, t, quer: false, x0: c.x, vor };
         m.wechsel++;
         if (c.truck) m.wechselLkw++;
+        if (!c.careless) m.wechselAchtsam++;
         // hin und gleich zurück (binnen 8 s) – außer er hat dazwischen den überholt, hinter dem er fuhr: Das ist ein
-        // Überholvorgang, wie ihn das Rechtsfahrgebot verlangt
+        // Überholvorgang, wie ihn das Rechtsfahrgebot verlangt. Die Achtsamen zählen auch für sich: Ein Unachtsamer
+        // wechselt in Mini Adams Nähe nach Laune (UNACHTSAM in traffic.js), die Richtung würfelt er, und so führt
+        // seine nächste Laune oft gleich zurück – das ist seine Rolle, kein Pendeln aus der Spurwahl
         if (q.last && q.last.from === ch.to && q.last.to === ch.from && t - q.last.t < 8) {
           if (q.last.vor && q.last.vor.s < c.s) m.ueberholt++;
-          else m.pingpong++;
+          else {
+            m.pingpong++;
+            if (!c.careless) m.pingpongAchtsam++;
+          }
         }
       }
       if (ch && q.ch && !q.ch.quer && Math.abs(c.x - q.ch.x0) > 0.05) {
@@ -594,6 +600,7 @@ export class Beobachter {
       rechtsUeberholt: m.rechtsUeberholt / hkm,
       // Anteile
       pingpongPct: pct(m.pingpong, m.wechsel),
+      pingpongAchtsamPct: pct(m.pingpongAchtsam, m.wechselAchtsam),
       ueberholtPct: pct(m.ueberholt, m.wechsel),
       blinkKurzPct: pct(m.blinkKurz, m.blinkN),
       blinkMittel: m.blinkN ? m.blinkSumme / m.blinkN : 0,

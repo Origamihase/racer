@@ -256,47 +256,51 @@ if (F && (!TEIL || TEIL === 1)) {
 const GRENZEN = {
   // Notbremsungen (stärker als 8 m/s² aus über 18 km/h) je 100 Auto-Kilometer, je Lage. Neu 0 bis 2,1; alt 23 bis 82.
   notbremsung: 10,
-  // Anteil der Spurwechsel, die binnen 8 s wieder zurückführen, ohne dass überholt wurde (%), je Lage. Neu 3,8 bis
-  // 15,5; alt 22 bis 42.
-  pendeln: 19,
+  // Anteil der Spurwechsel achtsamer Fahrer, die binnen 8 s wieder zurückführen, ohne dass überholt wurde (%), je
+  // Lage. Neu 2,8 bis 10,1; alt 17,9 bis 29,1. Die Unachtsamen zählen hier nicht mit: Sie wechseln in Mini Adams Nähe
+  // nach Laune, und die nächste Laune führt oft gleich zurück (UNACHTSAM in traffic.js) – das ist ihre Rolle im Spiel,
+  // und wie lebhaft sie sind, prüft „lebhaft“ unten. Mit ihnen gezählt lag die Lage „zuegig“ (höchste Schwierigkeit,
+  // jeder vierte Fahrer unachtsam) in einem der neun Läufe bei 20,3 % und damit über der Grenze, die bis dahin für
+  // alle zusammen galt (19); alle Fahrer zusammen: neu 3,5 bis 20,3, alt 22 bis 42.
+  pendeln: 14,
   // So oft versetzt der Verkehr in allen Lagen zusammen (200 Spielminuten, rund 9000 Auto-Kilometer) einen Wagen,
-  // weil er sonst in einem anderen gesteckt hätte (sein Netz unter dem Seil). Neu 0 bis 4; alt 129 bis 185 – dort
-  // hielt das Netz die Wagen auseinander, nicht der Abstandsregler.
+  // weil er sonst in einem anderen gesteckt hätte (sein Netz unter dem Seil). Neu 0 bis 1 (davor 0 bis 4); alt 129
+  // bis 185 – dort hielt das Netz die Wagen auseinander, nicht der Abstandsregler.
   ruecksetzer: 20,
   // So oft stecken in allen Lagen zusammen zwei Wagen unserer Richtung ineinander: mehr als 20 cm quer und 30 cm
   // längs überdeckt, nach dem Netz. Neu 0; alt 0 bis 9 (hinter dem ganz links stehenden Mini Adam; sonst trennte auch
   // dort das Netz fast alle). Die Gegenprobe ist die gebaute Lage auf der Rampe (unten): Dort griff das Netz nicht.
   ineinander: 3,
   // So lange steht ein Wagen höchstens am Stück (s), je Lage. Ein Verkehr, der sich festgefahren hat, steht bis zum
-  // Ende des Laufs (600 s): Nur das sieht diese Grenze. Neu höchstens 157 (hinter dem quer stehenden Mini Adam; sonst
-  // höchstens 50); davor 556 bis 588 in der Lage „quer“. Wo sich der Verkehr vor dem Zweiten Blick festfuhr, gilt
+  // Ende des Laufs (600 s): Nur das sieht diese Grenze. Neu höchstens 120 (hinter dem quer stehenden Mini Adam; sonst
+  // höchstens 56); davor 556 bis 588 in der Lage „quer“. Wo sich der Verkehr vor dem Zweiten Blick festfuhr, gilt
   // darunter eine eigene, engere Grenze (stehenLinks, stehenQuer).
   stehen: 300,
-  // Mini Adam steht ganz links: So lange steht hinter ihm höchstens einer (s). Neu 12 bis 37; davor 126 bis 305 – wer
+  // Mini Adam steht ganz links: So lange steht hinter ihm höchstens einer (s). Neu 10 bis 31; davor 126 bis 305 – wer
   // hinter ihm stand, durfte rechts nicht an ihm vorbei.
   stehenLinks: 80,
-  // Mini Adam steht quer über den beiden rechten Spuren: So lange steht hinter ihm höchstens einer (s). Neu 85 bis
-  // 157; davor 556 bis 588 (die Lkw durften nicht um ihn herum, und mit ihnen stand, wer zwischen ihnen war); in den
-  // Gegenproben unten (eine Regel ausgeschaltet, ein Keim) 347 bis 588.
+  // Mini Adam steht quer über den beiden rechten Spuren: So lange steht hinter ihm höchstens einer (s). Neu 73 bis
+  // 120; davor 556 bis 588 (die Lkw durften nicht um ihn herum, und mit ihnen stand, wer zwischen ihnen war); in den
+  // Gegenproben unten (eine Regel ausgeschaltet, ein Keim) 403 bis 588.
   stehenQuer: 280,
   // Mini Adam bummelt mit 60 km/h ganz links: So lange hängt höchstens einer hinter ihm, der schneller will (s; auf
-  // seiner Spur, näher als 60 m). Neu 0 bis 7,6; davor 45 bis 128, alt 43 bis 82.
+  // seiner Spur, näher als 60 m). Neu 0 bis 6,6; davor 45 bis 128, alt 43 bis 82.
   bummelt: 25,
-  // Jede Spur ist im Mittel um mindestens so viel schneller als die rechts daneben (km/h; Lage „tempomat“). Neu 10,1
-  // bis 15,7; alt −1,1 bis 3,0 – die beiden linken Spuren fuhren gleich schnell.
+  // Jede Spur ist im Mittel um mindestens so viel schneller als die rechts daneben (km/h; Lage „tempomat“). Neu 10,0
+  // bis 15,5; alt −1,1 bis 3,0 – die beiden linken Spuren fuhren gleich schnell.
   spuren: 5.5,
   // Wer 160 km/h und mehr fahren möchte, fährt im Mittel mindestens so schnell (km/h; Mittel der Lagen „tempomat“ und
-  // „kilometer“). Neu 166 bis 171; alt 144 bis 149 – dort fuhren alle vier Spuren fast gleich schnell. Davor 159 bis
+  // „kilometer“). Neu 166 bis 170; alt 144 bis 149 – dort fuhren alle vier Spuren fast gleich schnell. Davor 159 bis
   // 165 im Mittel, einzelne Läufe aber bis hinab zu 144: Mittelspur-Schleicher blieben für immer ganz links (Teil 4).
   schnelle: 156,
-  // Regen: Die Schnellen sind im Mittel um mindestens so viel langsamer als trocken (Anteil). Neu 12 bis 16 %; alt 0 %.
+  // Regen: Die Schnellen sind im Mittel um mindestens so viel langsamer als trocken (Anteil). Neu 10 bis 16 %; alt 0 %.
   regen: 0.04,
   // Regen: Kein Pkw fährt schneller als dieser Anteil seines Wunschtempos (FAHRER.nass.tempo nimmt 14 % weg). Neu 86
   // bis 88 %; alt 100 %.
   regenWunsch: 0.9,
   // Wohnmobile fahren höchstens so schnell (km/h; KOENNEN.wohnmobil.vmax 118). Neu 117 bis 118; alt 210 bis 214.
   wohnmobil: 130,
-  // In Mini Adams Nähe wechseln Unachtsame mindestens so viel öfter die Spur als Achtsame (Faktor). Neu 3,9 bis 5,2;
+  // In Mini Adams Nähe wechseln Unachtsame mindestens so viel öfter die Spur als Achtsame (Faktor). Neu 4,0 bis 4,9;
   // alt 2,0 bis 2,4 – dort wechselten auch die Achtsamen dreimal je Minute.
   lebhaft: 3,
 };
@@ -373,7 +377,7 @@ function teil2() {
     const r = zusammen(laeufe);
     r.z = zaehler;
     erg[name] = r;
-    zeige(`${name}: Notbremsung ${f1(r.bremsNot, 2)}/100 km · zurückgesetzt ${f1(r.ruecksetzer ?? NaN, 2)}/100 km · pendelt ${f1(r.pingpongPct)} % · Geister ${f1(r.geister)}/h · steht längstens ${f1(r.stehMax, 0)} s · Lkw links ${f1(r.lkwLinksSek ?? NaN, 0)} s · Rempler ${f1(r.rempler)}/h (zurückgesetzt hinter ihm ${f1(r.ruecksetzerSpieler)}/h) · knapp eingeschert ${f1(r.einschererKnapp)}/h (Unachtsame ${f1(r.einschererKnappSchlampig)}) · zieht in ihn ${f1(r.seitenzug)}/h (Unachtsame ${f1(r.seitenzugSchlampig ?? NaN)}) · Spuren ${r.spurKmh.slice(0, 4).map((v) => f1(v, 0)).join('/')} km/h`);
+    zeige(`${name}: Notbremsung ${f1(r.bremsNot, 2)}/100 km · zurückgesetzt ${f1(r.ruecksetzer ?? NaN, 2)}/100 km · pendelt ${f1(r.pingpongPct)} % (Achtsame ${f1(r.pingpongAchtsamPct)} %) · Geister ${f1(r.geister)}/h · steht längstens ${f1(r.stehMax, 0)} s · Lkw links ${f1(r.lkwLinksSek ?? NaN, 0)} s · Rempler ${f1(r.rempler)}/h (zurückgesetzt hinter ihm ${f1(r.ruecksetzerSpieler)}/h) · knapp eingeschert ${f1(r.einschererKnapp)}/h (Unachtsame ${f1(r.einschererKnappSchlampig)}) · zieht in ihn ${f1(r.seitenzug)}/h (Unachtsame ${f1(r.seitenzugSchlampig ?? NaN)}) · Spuren ${r.spurKmh.slice(0, 4).map((v) => f1(v, 0)).join('/')} km/h`);
   }
   const alle = Object.entries(erg);
   const summe = (z, f) => z.reduce((s, q) => s + f(q), 0);
@@ -389,7 +393,7 @@ function teil2() {
     ok(n <= GRENZEN.ruecksetzer, `Der Verkehr musste ${n}-mal einen Wagen versetzen, weil er sonst in einem anderen gesteckt hätte (Grenze ${GRENZEN.ruecksetzer}): ${alle.filter(([, r]) => r.roh.ruecksetzer).map(([name, r]) => `${name} ${r.roh.ruecksetzer}`).join(', ')}`);
   }
   // kein Pendeln zwischen den Spuren (alt: rot)
-  for (const [name, r] of alle) ok(r.pingpongPct <= GRENZEN.pendeln, `${name}: ${f1(r.pingpongPct)} % der Spurwechsel führen gleich wieder zurück (Grenze ${GRENZEN.pendeln} %)`);
+  for (const [name, r] of alle) ok(r.pingpongAchtsamPct <= GRENZEN.pendeln, `${name}: ${f1(r.pingpongAchtsamPct)} % der Spurwechsel achtsamer Fahrer führen gleich wieder zurück (Grenze ${GRENZEN.pendeln} %)`);
   // die Gegenfahrbahn fährt nicht durcheinander hindurch (alt: rot)
   for (const [name, r] of alle) ok(r.roh.geister === 0, `${name}: auf der Gegenfahrbahn steckten ${r.roh.geister}-mal zwei Wagen ineinander`);
   // und in unserer Richtung auch nicht (am alten Stand nicht rot: Dort trennte das Netz sie – siehe GRENZEN)

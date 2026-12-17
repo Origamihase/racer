@@ -47,6 +47,7 @@ const SPALTEN = [
   ['hart gebremst/100 km', (r) => f(r.bremsHart, 2)],
   ['Wechsel/100 km', (r) => f(r.wechsel)],
   ['hin und zurück %', (r) => f(r.pingpongPct)],
+  ['… der Achtsamen %', (r) => f(r.pingpongAchtsamPct)],
   ['überholt und zurück %', (r) => f(r.ueberholtPct)],
   ['rechts überholt/100 km', (r) => f(r.rechtsUeberholt, 2)],
   ['schleicht links %', (r) => f(r.hogPct)],
