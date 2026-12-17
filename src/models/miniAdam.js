@@ -95,6 +95,11 @@ export function solveArm(arm, target, pole, palm) {
  */
 const WAVE_POS = new THREE.Vector3(0.28, 0.75, 0.06);
 const CHEER_POS = new THREE.Vector3(0.235, 0.84, 0.15);
+// Prost mit Bananensaft (raiseBottle): die Faust bleibt tiefer und weiter vorn als beim Jubeln, die Flasche ragt ja
+// noch rund 20 cm über die Fingerspitzen hinaus – bei CHEER_POS stachen Hals und Deckel oben durchs Glasdach
+// (Clippingfehler, Screenshot vom 17.12.2026); BOTTLE_TILT neigt sie in der Faust nach vorn zum Prost
+export const BOTTLE_POS = new THREE.Vector3(0.26, 0.66, 0.22);
+export const BOTTLE_TILT = -0.3;
 const WAVE_C1 = new THREE.Vector3(0.2, 0.55, 0.22);
 const WAVE_C2 = new THREE.Vector3(0.22, 0.69, 0.1);
 const WAVE_PALM = new THREE.Vector3(0.55, -0.1, 0.83).normalize();
@@ -174,7 +179,7 @@ export function megaphoneHold(k, from, out, mp, mq) {
  * aus adamMimic.js) – die Handfläche der winkenden Hand zeigt oben dorthin; ohne to schräg nach vorn hinaus (WAVE_PALM,
  * etwa zur Kamera der Startszene vor dem Fenster).
  */
-export function handTarget(side, wheel, { wave = 0, cheer = 0, steer = 0, t = 0, to = null } = {}, out = { pos: V(), pole: V(), palm: V() }) {
+export function handTarget(side, wheel, { wave = 0, cheer = 0, steer = 0, t = 0, to = null, bottle = false } = {}, out = { pos: V(), pole: V(), palm: V() }) {
   if (wheel) {
     // Griff am Kranz: Hand auf der Fensterseite bei etwa halb zehn, die andere bei halb drei; Lenken nach rechts
     // (steer > 0) dreht das Lenkrad aus Fahrersicht im Uhrzeigersinn (+x des Lenkrads zeigt zur Wagenmitte)
@@ -197,7 +202,7 @@ export function handTarget(side, wheel, { wave = 0, cheer = 0, steer = 0, t = 0,
   if (w > 0) {
     // Ziel oben: neben dem Kopf (Winken) oder höher und weiter vorn (Jubeln), je nach Anteil
     const kc = cheer / (wave + cheer);
-    sideV(gripTmp.m.copy(WAVE_POS).lerp(CHEER_POS, kc), side, gripTmp.end);
+    sideV(gripTmp.m.copy(WAVE_POS).lerp(bottle ? BOTTLE_POS : CHEER_POS, kc), side, gripTmp.end);
     // kubische Bézierkurve Lenkrad → vor der Brust → seitlich am Kinn hoch → oben
     const k0 = (1 - w) * (1 - w) * (1 - w);
     const k1 = 3 * (1 - w) * (1 - w) * w;
@@ -207,7 +212,7 @@ export function handTarget(side, wheel, { wave = 0, cheer = 0, steer = 0, t = 0,
     // Winken: Hand pendelt seitlich; Jubeln: Faust wippt – beides nur, wenn die Hand oben ist
     const wig = smooth(0.7, 1, w);
     gripTmp.a.x += Math.sin(t * 9) * 0.026 * wig * (1 - kc);
-    gripTmp.a.y += (Math.abs(Math.cos(t * 9)) * 0.008 * (1 - kc) + Math.abs(Math.sin(t * 7.5)) * 0.03 * kc) * wig;
+    gripTmp.a.y += (Math.abs(Math.cos(t * 9)) * 0.008 * (1 - kc) + Math.abs(Math.sin(t * 7.5)) * (bottle ? 0.015 : 0.03) * kc) * wig;
     out.pos.copy(gripTmp.a);
     out.pole.lerp(sideV(WAVE_POLE_UP, side, gripTmp.m), smooth(0, 0.35, w)).lerp(sideV(WAVE_POLE, side, gripTmp.m), smooth(0.6, 1, w)).normalize();
     // Handfläche oben: zu dem, dem er winkt (vom Ziel der Hand aus, etwas mehr nach vorn: so sieht man von hinten den
@@ -486,7 +491,7 @@ export function buildMiniAdam({ curved = true, seed = 7 } = {}) {
       if (!bottle) {
         bottle = buildBottle(curved);
         // Boden vorn in der Faust, Bauch mit Etikett und Hals ragen über die Fingerspitzen hinaus
-        bottle.rotation.z = Math.PI;
+        bottle.rotation.set(0, 0, Math.PI + BOTTLE_TILT);
         bottle.position.set(0, -0.03, 0.006);
         bottle.scale.setScalar(1);
         bottle.visible = false;
