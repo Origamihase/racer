@@ -72,9 +72,11 @@ export const STICKSTOFF = {
   chat: ['STICKSTOFF 🧪', 'Wo hat er den Stickstoff her?! 😂', 'Labor-Vibes 🧪'],
   // nach dem Nebel
   chatNach: ['Oh, vorbei 😢', 'So wie mit Anneliese 😂', 'Vorbei! 😭'],
-  // nur an Brunnen, die heute aus oder leer sind (tv.zustand, Herrn Schönnbruns Suche), so oft
-  zustaende: ['aus', 'leer'],
-  chance: 0.4,
+  // nur an Brunnen, die heute leer sind (tv.zustand, Herrn Schönnbruns Suche), so oft. Nicht an einem, der nur aus
+  // ist: Dessen Becken steht voll Wasser, und „Ein Brunnen ohne Wasser“ wäre falsch (Michael, 17.12.2026, Bild aus
+  // Haidt: „aber er hat doch Wasser“). Die Chance ist dafür höher als früher (0,4 an aus oder leer).
+  zustaende: ['leer'],
+  chance: 0.7,
   // der Nebel: ab so vielen Sekunden nach dem Ruf, so lange (scenes/tv.js nebelAt)
   nebel: { ab: 0.4, dauer: 3.6 },
 };
