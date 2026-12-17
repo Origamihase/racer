@@ -484,10 +484,15 @@ console.log('Zufriedenheit des Chats (Reise):');
   const [mz, mm, mg] = DRIVERS.map((d) => mean(d.name));
   ok(mz > mm + 3 && mm > mg + 3, `im Spiel nicht geordnet: zügig ${fmt(mz, 1)}, mittel ${fmt(mm, 1)}, gemütlich ${fmt(mg, 1)}`);
   // Wirkung: derselbe Stream mit festgehaltener Zufriedenheit 90 und 10
-  // (drei Streams je Wert: Eine einzelne große Spende soll den Vergleich nicht kippen)
-  const held = (v) => [77, 78, 79].map((seed) => journey(DRIVERS[1], 30, seed, { frame: (game) => (game.zufrieden.value = v) }));
+  // (drei Streams je Wert: Eine einzelne große Spende soll den Vergleich nicht kippen. Ohne König Knollis Raid: Er
+  // bringt 20.000 bis 50.000 Leute, mehr als der Stream sonst hat, und wie viele, würfelt der Stream. Ob der größere Raid
+  // in die Läufe mit 90 oder mit 10 fiel, entschied den Vergleich der Zuschauer, Rüttel-Probe 17.12.2026: ×1,07 bis
+  // ×1,82 mit Verschiebung 0 bis 3. Ohne ihn gemessen: Zuschauer ×1,30 bis ×1,37, Spenden, Abos, VIP ×1,84 bis ×2,15,
+  // mit Verschiebung 0 bis 3 und vier weiteren Dreiern von Saaten. Wie oft er raidet, prüft „Die Leute des Streams“.)
+  const held = (v) => [77, 78, 79].map((seed) => journey(DRIVERS[1], 30, seed, { frame: (game) => ((game.zufrieden.value = v), (game.crewT.raid = Infinity)) }));
   const hi = held(90);
   const lo = held(10);
+  ok(![...hi, ...lo].some((r) => r.raids.length), `Wirkung: In den Läufen ohne Raid kam doch einer (${[...hi, ...lo].map((r) => r.raids.length).join(', ')})`);
   const gifts = (rs) => rs.reduce((a, r) => a + ['Spenden', 'Abos', 'VIP-Abos'].reduce((b, k) => b + (r.game.breakdown[k] || 0), 0), 0);
   const plain = (pool) => pool.map((l) => l.replace(/^\[[a-z0-9 ]+\] /, ''));
   const tone = (rs, pool) => rs.reduce((a, r) => a + r.chat.filter((m) => plain(pool).includes(m.text)).length, 0);

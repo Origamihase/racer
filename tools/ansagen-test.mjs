@@ -303,31 +303,42 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 }
 
 // --- Reihenfolge und Stimme rund um BrunnenTV ---------------------------------------------------------------------
+/**
+ * Schreibt die Folgen eines Streams mit, wie die Sprachausgabe sie sieht: von speech.episode(true) bis
+ * speech.episode(false) (parts/ziel.js), mit den Stellen in log.speak und log.say. Was davor im Log steht, sprach vor
+ * der Folge, auch im selben Bild: Im Spiel endet so ein Satz beim Beginn der Folge höflich und kommt, wenn er wichtig
+ * ist, nach ihr ganz wieder (speech.js episode, geprüft in laden2-test). (Rüttel-Probe 17.12.2026: Mit Verschiebung 1
+ * begann OMIs „Regen erkannt“ mit Saat 5 im Bild, in dem die Folge begann, kurz vor ihr. Das Fenster nach der Uhr, ab
+ * 0,05 s vor dem Ende des halben Sekundenschritts, in dem die Folge begann, zählte ihn mit.)
+ */
+function folgenMitschreiben(game, log, seed, episodes) {
+  let tv = null;
+  game.speech.episode = (on) => {
+    if (on) tv = { seed, t0: game.t, an: !!game.tv, speak: log.speak.length, say: log.say.length };
+    else if (tv) {
+      episodes.push({ ...tv, t1: game.t, aus: !game.tv, speakEnd: log.speak.length, sayEnd: log.say.length });
+      tv = null;
+    }
+  };
+}
 {
   const episodes = [];
   for (const seed of [1, 3, 5]) {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
     const { game, log } = sim;
-    let tv = null;
-    for (let t = 0; t < 1500 && episodes.filter((e) => e.seed === seed).length < 2; t += 0.5) {
-      sim.step(0.5);
-      if (game.tv && !tv) tv = { seed, t0: game.t, t1: Infinity };
-      if (!game.tv && tv) {
-        tv.t1 = game.t;
-        episodes.push(tv);
-        tv = null;
-      }
-    }
+    folgenMitschreiben(game, log, seed, episodes);
+    for (let t = 0; t < 1500 && episodes.filter((e) => e.seed === seed).length < 2; t += 0.5) sim.step(0.5);
     for (const e of episodes.filter((x) => x.seed === seed)) {
-      const inside = (x) => x.t >= e.t0 - 0.05 && x.t <= e.t1;
-      const spoken = log.speak.filter(inside);
+      ok(e.an && e.aus, `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: Die Sprachausgabe hört Beginn oder Ende nicht mit der Folge`);
+      const spoken = log.speak.slice(e.speak, e.speakEnd);
+      const said = log.say.slice(e.say, e.sayEnd);
       const omi = spoken.filter((x) => x.who === 'nomi');
       ok(omi.length === 1, `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: OMI ${omi.length}× (${omi.map((x) => x.text).join(' | ')})`);
       ok(!spoken.some((x) => x.who === 'studio' || x.who === 'durchsage'), `Seed ${seed}, Folge um ${e.t0.toFixed(0)} s: ${spoken.filter((x) => x.who === 'studio' || x.who === 'durchsage').map((x) => x.who + ': ' + x.text).join(' | ')}`);
       // (einzige andere Stimme: der Sportreporter der Rubrik BrunnenTV Sport, rubriken.js SPORT)
       const reporter = (x) => SPORT.fragen.includes(x.text.replace(/^»|«$/g, ''));
       ok(spoken.filter((x) => x.who === 'megafon').every((x) => x.label === DATA.SCHOENNBRUN.label || (x.label === SPORT.reporter && reporter(x))), `Seed ${seed}: ein fremder Megafon-Satz in der Folge`);
-      ok(log.say.filter(inside).every((x) => ['adam', 'brunnen', 'board'].includes(x.voice) || (x.voice === SPORT.stimme && reporter(x))), `Seed ${seed}: in der Folge spricht ${log.say.filter(inside).map((x) => x.voice).join(', ')}`);
+      ok(said.every((x) => ['adam', 'brunnen', 'board'].includes(x.voice) || (x.voice === SPORT.stimme && reporter(x))), `Seed ${seed}: in der Folge spricht ${said.map((x) => x.voice).join(', ')}`);
     }
     // was Mini Adam durchs Megafon sagt (Folge, Wunsch, Taste H), spricht er selbst
     const mega = new Set(log.speak.filter((x) => x.who === 'megafon').map((x) => x.text.replace(/^»|«$/g, '')));
@@ -336,6 +347,23 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     ok(!log.speak.some((x) => x.text === 'Sie haben Ihr Ziel erreicht.'), `Seed ${seed}: OMI sagt beim Halt noch „Sie haben Ihr Ziel erreicht.“`);
   }
   ok(episodes.length >= 4, `Reihenfolge: nur ${episodes.length} Folgen geprüft`);
+  // Gegenprobe zur Grenze: Ein Satz OMIs im Bild, in dem die Folge beginnt, zählt zur Folge, sobald sie begonnen hat,
+  // davor nicht
+  {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed: 1, endless: true });
+    const { game, log } = sim;
+    const eps = [];
+    folgenMitschreiben(game, log, 1, eps);
+    const mit = game.speech.episode;
+    game.speech.episode = (on) => {
+      if (on) game.ui.nomi('Gegenprobe davor');
+      mit(on);
+      if (on) game.ui.nomi('Gegenprobe danach');
+    };
+    for (let t = 0; t < 1500 && !eps.length; t += 0.5) sim.step(0.5);
+    const omi = eps.length ? log.speak.slice(eps[0].speak, eps[0].speakEnd).filter((x) => x.who === 'nomi').map((x) => x.text) : [];
+    ok(omi.includes('Gegenprobe danach') && !omi.includes('Gegenprobe davor'), `Gegenprobe: In der Folge stehen ${omi.join(' | ') || 'keine Sätze OMIs'}`);
+  }
   // Stimmen: OMI hat ihre, alle anderen eine andere (auch ohne tiefe Männerstimme auf dem Gerät)
   const sp = new Speech();
   sp.voices = [{ name: 'Google Deutsch', lang: 'de-DE' }, { name: 'Anna', lang: 'de-DE' }];
