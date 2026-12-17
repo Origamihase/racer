@@ -138,9 +138,15 @@ function ramp(b, zQ, dQ, near) {
   if (!near) return;
   for (const s of [-1, 1]) F.box(s * (w - 0.06), 0.035, (lo + hi) / 2, 0.12, 0.16, hi - lo, C.steelDark, { skip: 'b' });
   for (let k = 0.55; k < R - 0.7; k += 0.55) F.box(0, 0.035, zQ + dQ * k, 2 * w - 0.4, 0.018, 0.07, mix(C.steel, C.steelDark, 0.5), { skip: 'b' });
-  // Scharnier am Schiff, Seile von den Ecken der Klappe hinauf an die Stirn des Decks
+  // Scharnier am Schiff, Seile von Augen an den Ecken der Klappe hinauf an die Stirn des Decks. Die Augen ragen über
+  // den Bordstein hinaus, die Seile laufen ganz außerhalb der Fahrbahn (terminal-test: Lichtraum; an den Ecken der
+  // Klappe selbst stand das Seil 0,35 m innerhalb der Fahrbahn bis 0,56 m hoch)
   b.xf([0, 0.07, zQ], [0, 0, Math.PI / 2], 1, () => F.cyl(0, -w, 0, 0.09, 0.09, 2 * w, C.steelDark, { seg: 8, bottom: true }));
-  for (const s of [-1, 1]) F.rod([s * (w - 0.25), 0.2, zQ + dQ * (R - 1.0)], [s * (IN - 0.5), S.top - 0.2, zQ - dQ * 0.15], 0.035, C.steelDark, { seg: 4 });
+  const zA = zQ + dQ * (R - 1.0);
+  for (const s of [-1, 1]) {
+    F.box(s * (w + 0.12), 0.13, zA, 0.3, 0.16, 0.22, C.steelDark);
+    F.rod([s * (w + 0.2), 0.27, zA], [s * (IN - 0.5), S.top - 0.2, zQ - dQ * 0.15], 0.035, C.steelDark, { seg: 4 });
+  }
 }
 
 /** Bugvisier, hochgeklappt um das Scharnier an der Oberkante des Bugs (Stirn bei zQ, nach −z). */
@@ -282,7 +288,9 @@ function ferry(b, bow) {
     // Kante des Dachs
     // (am Bug endet sie 2 cm vor der Stirn des Decks: Auf dem obersten steht dort die Brücke mit ihrer Stirn in derselben Ebene)
     // (am Heck reicht sie nur am offenen Ende 7 cm über die Stirn, nicht über den Übergang in die Kante der Bug-Hälfte)
-    if (near) F.box(0, d.y1, (d.z0 + d.z1) / 2 + (bow ? 0.01 : 0.035), 2 * d.w + 0.14, 0.18, d.z0 - d.z1 + (bow ? -0.02 : 0.07), C.deckLight, { skip: 'b' + (bow ? 'f' : 'k') });
+    // (unten zu: Sie steht 7 cm über die Wände, und von unten sah man durch diesen Rand in den Himmel; ihr Boden liegt in
+    // der Ebene des Dachs, aber nach unten gerichtet – die beiden flimmern nicht, eine ist immer abgewandt)
+    if (near) F.box(0, d.y1, (d.z0 + d.z1) / 2 + (bow ? 0.01 : 0.035), 2 * d.w + 0.14, 0.18, d.z0 - d.z1 + (bow ? -0.02 : 0.07), C.deckLight, { skip: bow ? 'f' : 'k' });
   }
   // Rettungsboote auf dem Dach des untersten Aufbaus, an beiden Seiten: frei vor der Wand von Deck 2 (±8,6 m), die
   // Davits außen davor, das Boot über der Kante von Deck 1
@@ -290,7 +298,13 @@ function ferry(b, bow) {
   if (bow) {
     // Brücke mit Nocken über die Bordwand hinaus, Fenster nach vorn und an den Enden der Nocken; Radarmast
     F.box(0, 14.2, -21, 17.2, 2.7, 10, C.white, { skip: 'b' });
-    for (const s of [-1, 1]) F.box(s * 10.5, 14.2, -24, 3.8, 2.7, 4, C.white, { skip: 'b' + (s > 0 ? 'l' : 'r') });
+    // (die Nocken ragen über den Aufbau hinaus bis an die Bordwand: unten zu, wo sie überstehen – sonst sah man von der
+    // Seite unten durch sie hindurch in den Himmel; über dem Aufbau liegt unter ihnen schon die Kante seines Dachs, dort
+    // bliebe ein zweiter Boden in derselben Ebene, Z-Fighting)
+    for (const s of [-1, 1]) {
+      F.box(s * 10.5, 14.2, -24, 3.8, 2.7, 4, C.white, { skip: 'b' + (s > 0 ? 'l' : 'r') });
+      flat(F, s > 0 ? 8.67 : -12.4, s > 0 ? 12.4 : -8.67, -22, -26, 14.2, C.white, true);
+    }
     windowsZ(b, -1, -26, -12.4, 12.4, 15.1, 1.35, near, 1.2);
     for (const s of [-1, 1]) {
       b.at(s * 12.41, 0, -24, s * Math.PI / 2, () => b.G.rect(0, 15.1, 0, 3.2, 1.35, C.glass, { g: [1.12, 0.8] }));

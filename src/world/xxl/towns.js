@@ -120,6 +120,15 @@ export function termPlan(K, sec) {
 }
 
 /**
+ * Ist der Ort (oder das Terminal, der Ladepark) it sichtbar? framed: sein Rahmen ist gestellt; cur: der Weg des Wagens.
+ * Ein Terminal nur auf dem Weg des Wagens: sein Hafenbecken reicht weit zur Seite und läge sonst unter einer Straße,
+ * die vorbeiführt (wie das Wasser der Flüsse); ohne Becken stünde die Fähre im Gras (tools/terminal-test.mjs).
+ */
+export function townVisible(it, framed, cur) {
+  return framed && !it.hidden && (it.sec.kind !== 'term' || it.path === cur);
+}
+
+/**
  * Was die Nahansicht des Navis von einer Ortsdurchfahrt zeigt (src/map/roadahead.js setTownLayout): den Brunnenplatz
  * und den Zielbrunnen dort, wo Straßenbau und Baukasten sie bauen, in Metern der Fahrt (s) und seitlicher Lage x im
  * Rahmen des Abschnitts: { streets, square: { s, x, r }, fountain: { s, x } } oder null. Nebenstraßen hat der Ort
@@ -343,9 +352,7 @@ export class Towns {
       }
       const g = it.group;
       const sh = shear.get(it.sec.frame);
-      // ein Terminal nur auf dem Weg des Wagens: sein Hafenbecken reicht weit zur Seite und läge sonst unter einer
-      // Straße, die vorbeiführt (wie das Wasser der Flüsse, siehe oben); ohne Becken stünde die Fähre im Gras
-      g.visible = !!sh && !it.hidden && (it.sec.kind !== 'term' || it.path === cur);
+      g.visible = townVisible(it, !!sh, cur);
       it.wet = false;
       if (!sh) continue;
       const q = 1 / (1 + sh.b * sh.b);

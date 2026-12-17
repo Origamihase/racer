@@ -8,7 +8,9 @@
 // rundum auf 1,6 m, einmal wie im Spiel und einmal mit beiden Seiten; ein Bildpunkt, der nur mit beiden Seiten
 // Geometrie zeigt, ist ein Loch. Wahrzeichen hinter der Häuserzeile oder als Rückwand des Platzes zählen nur von vorn
 // und von der Seite, Häuser der zweiten und dritten Reihe nur von der Straße aus (dort stehen andere Häuser daneben).
-// Grenze: 0,4 % der Fläche und mindestens 8 Bildpunkte (darunter sind es Kanten einzelner Bildpunkte).
+// Grenze: 0,4 % der Fläche und mindestens 8 Bildpunkte (darunter sind es Kanten einzelner Bildpunkte). Die Terminals der
+// Überfahrten (bis 148 m lang) zusammengesetzt, dazu aus der Nähe: rundum alle 8 m, aus dem Wagen auf der Fahrbahn und
+// die Straße entlang, jeder Blick mit derselben Grenze (Code-Audit 9, Überfahrten, 17.12.2026).
 //
 // Dazu die Gegenproben, ohne die der Prüfstand nichts beweist (eine Platte ohne Boden, ein einseitiges Blech, ein
 // Achteck mit a0), und der Formatwächter der Brunnen-Zustände (Befund 2): Ihre Leser nehmen je drei Ecken als
@@ -34,7 +36,7 @@ const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
 const { Bau, compose } = await import('../src/world/kit/citycore.js');
 const { trisOf } = await import('../src/world/kit/brunnen-zustand.js');
-const { dreieckeVon, durchsicht } = await import('./lib/durchsicht.mjs');
+const { dreieckeVon, durchsicht, nahDurchsicht } = await import('./lib/durchsicht.mjs');
 
 let fails = 0;
 let checks = 0;
@@ -138,6 +140,8 @@ for (const kk of KITS) {
 // sie sähe man durch das offene Autodeck von innen auf die Bordwand.
 const { TERM } = await import('../src/world/kit/terminalplan.js');
 const mitte = (x) => (x[0] + x[1]) / 2;
+let nahBlickeGesamt = 0;
+let schiff = null;
 for (const [ab, an, len, dreh, dx] of [['faehre_heck', 'faehre_bug', 74, false, 0], ['frachthalle', 'frachthalle', 46, true, 0], ['verladehalle_ab', 'verladehalle_an', 46, false, mitte(TERM.shed.x)], ['tunnelportal_ab', 'tunnelportal_an', 36, false, mitte(TERM.portal.x)]]) {
   const T = city.terminal;
   const g = new THREE.Group();
@@ -150,13 +154,32 @@ for (const [ab, an, len, dreh, dx] of [['faehre_heck', 'faehre_bug', 74, false, 
   g.add(b);
   const bahn = new THREE.Mesh(new THREE.PlaneGeometry(2 * (TERM.inner - 0.85), 2 * len + 20).rotateX(-Math.PI / 2).translate(0, 0.12, -len), new THREE.MeshBasicMaterial());
   g.add(bahn);
-  const d = durchsicht(dreieckeVon(g, (o) => o.material === water));
+  const tris = dreieckeVon(g, (o) => o.material === water);
+  const d = durchsicht(tris);
   gemessen++;
   schlimm.push([d.anteil, `terminal/${ab}+${an}`]);
   ok(!loch(d), `terminal/${ab} + ${an} (zusammengesetzt): man sieht durch sie hindurch – ${pct(d.anteil)} der Fläche, ${d.loch} Bildpunkte, am meisten aus Blick ${d.schlimmster}`);
+  // … und aus der Nähe: rundum, aus dem Wagen auf der Fahrbahn und die Straße entlang (Durchsicht W4, 17.12.2026: Aus
+  // den acht Blicken rundum blieben eine fehlende Stirnwand am Heckaufbau, die unten offenen Brückennocken und die
+  // Dachkanten des Schiffs unter einem Bildpunkt)
+  const nah = nahDurchsicht(tris, { bahn: [-2 * len + 4, -4] });
+  const auf = nah.filter(loch).sort((x, y) => y.loch - x.loch);
+  nahBlickeGesamt += nah.length;
+  ok(nah.length > 150 && !auf.length, `terminal/${ab} + ${an} aus der Nähe: ${auf.length} von ${nah.length} Blicken sehen hindurch, am meisten ${auf[0] ? `${auf[0].loch} Bildpunkte (${pct(auf[0].anteil)}) von [${auf[0].o.map((q) => q.toFixed(1))}] nach [${auf[0].fw.map((q) => q.toFixed(2))}]` : '–'}`);
+  if (ab === 'faehre_heck') schiff = tris;
+}
+// Gegenprobe der nahen Blicke: das Schiff ohne die Stirnwände seines Heckaufbaus (zum offenen Achterdeck, z = −22, −24,
+// −32; die Fenster davor bleiben) – aus den acht Blicken rundum kein Loch, aus der Nähe eins
+{
+  const stirn = (t) => [-22, -24, -32].some((z) => t.slice(0, 3).every((p) => Math.abs(p[2] - z) < 0.01 && Math.abs(p[0]) <= 10.01 && p[1] > 6 && p[1] < 14.3));
+  const ohne = schiff.filter((t) => !stirn(t));
+  const weg = schiff.length - ohne.length;
+  const nahOhne = nahDurchsicht(ohne, { bahn: [-144, -4] }).filter(loch);
+  ok(weg >= 6 && nahOhne.length > 0, `Gegenprobe: Schiff ohne die Stirnwände des Heckaufbaus (${weg} Dreiecke entfernt) – aus der Nähe ${nahOhne.length} Blicke mit Loch, es müssen welche sein`);
+  ok(!loch(durchsicht(ohne)), 'Gegenprobe: … aus den acht Blicken rundum fällt das nicht auf (darum die nahen Blicke)');
 }
 schlimm.sort((a, b) => b[0] - a[0]);
-console.log(`durchsicht: ${gemessen} Bauteile über Augenhöhe gemessen (${niedrig} niedrigere übersprungen) in ${((Date.now() - t0) / 1000).toFixed(1)} s; am durchlässigsten: ${schlimm.slice(0, 4).map(([a, n]) => `${n} ${pct(a)}`).join(', ')}`);
+console.log(`durchsicht: ${gemessen} Bauteile über Augenhöhe gemessen (${niedrig} niedrigere übersprungen), die vier Terminals dazu aus ${nahBlickeGesamt} nahen Blicken, in ${((Date.now() - t0) / 1000).toFixed(1)} s; am durchlässigsten: ${schlimm.slice(0, 4).map(([a, n]) => `${n} ${pct(a)}`).join(', ')}`);
 ok(gemessen > 800, `es wurden zu wenige Bauteile gemessen (${gemessen}) – hat sich eine Liste geändert?`);
 
 if (fails) {

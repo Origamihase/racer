@@ -214,12 +214,151 @@ for (let de = 0; de < edges.length * 2; de++) {
 ok(zahl.ueberfahrten >= 60, `nur ${zahl.ueberfahrten} Überfahrten (Richtungen) geprüft`);
 for (const art of ['faehre', 'zug', 'tunnel', 'flug']) ok(zahl.arten[art] > 0, `keine Überfahrt der Art ${art} geprüft`);
 
-// --- 6. jede Art gebaut, mit Boden ----------------------------------------------------------------------------------
+// --- 6. jede Art gebaut, beide Hälften mit Boden, so wie die Welt sie aneinandersetzt --------------------------------
+// (Durchsicht DA4, 17.12.2026, Befund W3: Bis dahin prüfte hier nur, ob der Bau wirft; 14 eingebaute Fehler der Welt
+// – Loch des Beckens versetzt, Wasser ohne Loch, Kaimauer fehlt, Wasser oder Vorfeld auf falscher Höhe, gleich hohe
+// Flächen – fand kein Prüfstand.)
+//  a) keine gleich hohen, überlappenden Flächen verschiedener Netze oder Farben (Z-Fighting), samt Fahrbahn-Ersatz;
+//     am Übergang zeigen beide Hälften denselben Querschnitt (keine Lücke, keine Stufe);
+//  b) über der Fahrbahn bis 5 m Höhe nichts (Lichtraum: der Wagen fährt durch, die Orbit-Kamera steigt bis 4,8 m);
+//  c) an der Fähre: Wasser unter Kai und Wiese, die Kaimauer über die ganze Breite außer unter dem Schiff, Vorfeld
+//     zwischen Wiese und Gehweg; das Loch im Boden (towns.js seaHole) deckt das Wasser jeder Hälfte, die Löcher beider
+//     Hälften stoßen am Übergang aneinander; die Wellen laufen über den Übergang ohne Sprung;
+//  d) das Wasser zeigt sich nur mit Loch (showHoled), ein Terminal nur auf dem Weg des Wagens (townVisible).
+const { Towns, townVisible } = await import('../src/world/xxl/towns.js');
+const THREE = await import('three');
+
+/** Dreiecke (Weltlage) der nahen Fassung von root: {p: [Vector3 ×3], src, col}. */
+function dreiecke(root, src, out) {
+  root.updateMatrixWorld(true);
+  const fern = new Set();
+  root.traverse((o) => {
+    if (o.isLOD) for (const lv of o.levels) if (lv.distance !== 0) lv.object.traverse((q) => fern.add(q));
+  });
+  root.traverse((o) => {
+    if (!o.isMesh || fern.has(o)) return;
+    const g = o.geometry;
+    const P = g.attributes.position;
+    const C = g.attributes.color;
+    const idx = g.index ? g.index.array : null;
+    const n = idx ? idx.length : P.count;
+    for (let i = 0; i < n; i += 3) {
+      const ii = [0, 1, 2].map((k) => (idx ? idx[i + k] : i + k));
+      const p = ii.map((j) => new THREE.Vector3().fromBufferAttribute(P, j).applyMatrix4(o.matrixWorld));
+      const col = C ? [0, 1, 2].map((c) => ii.reduce((a, j) => a + C.getComponent(j, c), 0) / 3) : [1, 1, 1];
+      out.push({ p, src: src + '/' + o.uuid, col, ground: o.parent && o.parent.name === 'Boden des Terminals', sea: o.name === 'Hafenbecken' });
+    }
+  });
+}
+/** Fahrbahn und Gehwege wie der Straßenbau (roadkit.js): Fahrbahn y 0, Gehwege y STREET.top, über length Meter. */
+function strasse(out, length) {
+  const q = (x0, x1, y, src) => {
+    const a = new THREE.Vector3(x0, y, 0);
+    const b = new THREE.Vector3(x1, y, 0);
+    const c = new THREE.Vector3(x1, y, -length);
+    const d = new THREE.Vector3(x0, y, -length);
+    out.push({ p: [a, c, b], src, col: [0.5, 0.5, 0.5], road: true }, { p: [a, d, c], src, col: [0.5, 0.5, 0.5], road: true });
+  };
+  q(STREET.curbL, STREET.curbR, 0, 'strasse/fahrbahn');
+  q(STREET.curbL - STREET.pave, STREET.curbL, STREET.top, 'strasse/gehweg');
+  q(STREET.curbR, STREET.curbR + STREET.pave, STREET.top, 'strasse/gehweg');
+}
+/** Paare gleich hoher (±1 mm), gleich gerichteter, sich überlappender Dreiecke aus verschiedenen Netzen oder Farben. */
+function koplanar(tris) {
+  const eben = (t) => {
+    const n = new THREE.Vector3().subVectors(t.p[1], t.p[0]).cross(new THREE.Vector3().subVectors(t.p[2], t.p[0]));
+    const a = n.length() / 2;
+    if (a < 1e-6) return null;
+    n.normalize();
+    return { n, d: n.dot(t.p[0]) };
+  };
+  const clip = (poly, a, b) => {
+    const out = [];
+    const side = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i];
+      const q = poly[(i + 1) % poly.length];
+      const sp = side(p);
+      const sq = side(q);
+      if (sp >= 0) out.push(p);
+      if (sp >= 0 !== sq >= 0) {
+        const t = sp / (sp - sq);
+        out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      }
+    }
+    return out;
+  };
+  const flaeche = (p) => {
+    let s = 0;
+    for (let i = 0; i < p.length; i++) {
+      const q = p[(i + 1) % p.length];
+      s += p[i][0] * q[1] - q[0] * p[i][1];
+    }
+    return s / 2;
+  };
+  const deckung = (t1, t2, n) => {
+    const ax = Math.abs(n.x);
+    const ay = Math.abs(n.y);
+    const az = Math.abs(n.z);
+    const pr = ax >= ay && ax >= az ? (v) => [v.y, v.z] : ay >= az ? (v) => [v.x, v.z] : (v) => [v.x, v.y];
+    let A = t1.p.map(pr);
+    let B = t2.p.map(pr);
+    if (flaeche(A) < 0) A = A.reverse();
+    if (flaeche(B) < 0) B = B.reverse();
+    let poly = A;
+    for (let i = 0; i < 3 && poly.length; i++) poly = clip(poly, B[i], B[(i + 1) % 3]);
+    return poly.length >= 3 ? Math.abs(flaeche(poly)) : 0;
+  };
+  const huelle = (t) => {
+    const mn = [Infinity, Infinity, Infinity];
+    const mx = [-Infinity, -Infinity, -Infinity];
+    for (const v of t.p) {
+      mn[0] = Math.min(mn[0], v.x);
+      mn[1] = Math.min(mn[1], v.y);
+      mn[2] = Math.min(mn[2], v.z);
+      mx[0] = Math.max(mx[0], v.x);
+      mx[1] = Math.max(mx[1], v.y);
+      mx[2] = Math.max(mx[2], v.z);
+    }
+    return [mn, mx];
+  };
+  const eimer = new Map();
+  for (const t of tris) {
+    const e = eben(t);
+    if (!e) continue;
+    t.e = e;
+    const key = [Math.round(e.n.x * 200), Math.round(e.n.y * 200), Math.round(e.n.z * 200), Math.round(e.d * 500)].join(',');
+    if (!eimer.has(key)) eimer.set(key, []);
+    eimer.get(key).push(t);
+  }
+  const paare = new Map();
+  for (const list of eimer.values()) {
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i];
+        const b = list[j];
+        const farbe = Math.abs(a.col[0] - b.col[0]) + Math.abs(a.col[1] - b.col[1]) + Math.abs(a.col[2] - b.col[2]) > 0.02;
+        if ((a.src === b.src && !farbe) || Math.abs(a.e.d - b.e.d) > 0.001) continue;
+        const [an, ax] = a.h ?? (a.h = huelle(a));
+        const [bn, bx] = b.h ?? (b.h = huelle(b));
+        if (an[0] > bx[0] + 1e-4 || bn[0] > ax[0] + 1e-4 || an[1] > bx[1] + 1e-4 || bn[1] > ax[1] + 1e-4 || an[2] > bx[2] + 1e-4 || bn[2] > ax[2] + 1e-4) continue;
+        const f = deckung(a, b, a.e.n);
+        if (f < 1e-4) continue;
+        const k = `n (${a.e.n.x.toFixed(2)}, ${a.e.n.y.toFixed(2)}, ${a.e.n.z.toFixed(2)}) bei ${a.p[0].x.toFixed(2)}, ${a.p[0].y.toFixed(2)}, ${a.p[0].z.toFixed(2)}`;
+        paare.set(k, (paare.get(k) ?? 0) + f);
+      }
+    }
+  }
+  return [...paare.entries()].sort((p, q) => q[1] - p[1]);
+}
+
 const gebaut = {};
 for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug', 'Autozug'], ['tunnel', 'Eurotunnel']]) {
+  const halves = [];
   for (const arrival of [false, true]) {
     const where = `${label} (${arrival ? 'Ankunft' : 'Abfahrt'})`;
-    const plan = city.planTerminal({ art, label, to: 'Prüfstadt', arrival, len: arrival ? J.termOut : J.term, seed: 7 });
+    const len = arrival ? J.termOut : J.term;
+    const plan = city.planTerminal({ art, label, to: 'Prüfstadt', arrival, len, seed: 7 });
     let group;
     try {
       group = city.buildTown(plan);
@@ -239,8 +378,141 @@ for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug'
     ok(!!group.terminal, `${where}: kein Boden (group.terminal)`);
     ok(art === 'faehre' ? !!(group.sea && group.sea.children.length) : group.sea === null, `${where}: Hafenbecken ${group.sea ? 'da' : 'fehlt'}`);
     gebaut[`${art}${arrival ? '-an' : '-ab'}`] = Math.round(tris);
-    city.release(group);
+    halves.push({ plan, group, len, arrival, where });
   }
+  if (halves.length < 2) {
+    for (const h of halves) city.release(h.group);
+    continue;
+  }
+  const [ab, an] = halves;
+  // die Ankunft beginnt, wo die Abfahrt endet (derselbe Rahmen, wie trip.js die Abschnitte legt)
+  an.group.position.z = -ab.len;
+  const tris = [];
+  dreiecke(ab.group, 'ab', tris);
+  dreiecke(an.group, 'an', tris);
+  strasse(tris, ab.len + an.len);
+
+  // a) gleich hohe Flächen
+  const paare = koplanar(tris);
+  ok(!paare.length, `${label}: ${paare.length} Stellen mit gleich hohen, überlappenden Flächen (Z-Fighting), etwa ${paare.slice(0, 3).map(([k, f]) => `${k}: ${f.toFixed(3)} m²`).join('; ')}`);
+
+  // a2) die Naht: was die Abfahrt am Übergang zeigt (Schiff, Halle, Dach, Portal, Gleis, Zug), setzt die Ankunft mit
+  // demselben Querschnitt fort; ein Teil, das zu kurz ist oder zu spät beginnt, ließe eine Lücke oder eine Stufe
+  const zNaht = -ab.len;
+  const naht = (half) => {
+    const pts = [];
+    for (const t of tris) {
+      if (t.road || t.ground || t.sea || !t.src.startsWith(half)) continue;
+      for (const v of t.p) if (Math.abs(v.z - zNaht) < 0.02) pts.push([v.x, v.y]);
+    }
+    return pts;
+  };
+  const nahtAb = naht('ab');
+  const nahtAn = naht('an');
+  const fehlt = (A, B) => A.filter(([x, y]) => !B.some(([u, v]) => Math.abs(u - x) < 0.01 && Math.abs(v - y) < 0.01));
+  const nurAb = fehlt(nahtAb, nahtAn);
+  const nurAn = fehlt(nahtAn, nahtAb);
+  ok(nahtAb.length > 0 && nahtAn.length > 0 && !nurAb.length && !nurAn.length, `${label}: am Übergang passen die Hälften nicht aufeinander (${nahtAb.length} Ecken der Abfahrt, ${nahtAn.length} der Ankunft; nur drüben fehlen ${nurAb.length}, nur hüben ${nurAn.length}, etwa ${[...nurAb, ...nurAn].slice(0, 3).map(([x, y]) => `(${x.toFixed(2)}, ${y.toFixed(2)})`).join(' ')})`);
+
+  // b) Lichtraum über der Fahrbahn: von 0,3 bis 5 m Höhe nichts, das über die Fahrbahn ragt
+  const im = [];
+  for (const t of tris) {
+    if (t.road || t.ground) continue;
+    const ys = t.p.map((v) => v.y);
+    const xs = t.p.map((v) => v.x);
+    if (Math.min(...xs) >= STREET.curbR - 0.05 || Math.max(...xs) <= STREET.curbL + 0.05) continue;
+    if (Math.max(...ys) <= 0.3 || Math.min(...ys) >= 5.0) continue;
+    // (das Dreieck reicht in den Kasten: über der Fahrbahn und zwischen 0,3 und 5 m – genauer, als die Hülle sagt,
+    // prüft ein Schnitt mit der Mitte der Fahrbahn nicht; die Teile hier sind Kästen und Platten)
+    im.push(`${t.src.split('/')[0]} bei z ${t.p[0].z.toFixed(1)}, y ${Math.min(...ys).toFixed(2)} … ${Math.max(...ys).toFixed(2)}`);
+  }
+  ok(!im.length, `${label}: ${im.length} Dreiecke im Lichtraum über der Fahrbahn (0,3 … 5 m), etwa ${im.slice(0, 3).join('; ')}`);
+
+  // c) Hafenbecken
+  if (art === 'faehre') {
+    const W = TERM.sea;
+    ok(W.y < -1 && W.wall < W.y - 1 && TERM.apron.y > 0 && TERM.apron.y < STREET.top, `${label}: Höhen falsch (Wasser ${W.y}, Grund der Mauer ${W.wall}, Vorfeld ${TERM.apron.y})`);
+    for (const h of halves) {
+      const t = h.plan.terminal;
+      const zq = -t.quay + h.group.position.z;
+      // Wasser: alles auf W.y, zwischen Kai und Übergang, über die ganze Breite
+      const wasser = tris.filter((q) => q.sea && q.src.startsWith(h.arrival ? 'an' : 'ab'));
+      const wy = wasser.flatMap((q) => q.p.map((v) => v.y));
+      const wz = wasser.flatMap((q) => q.p.map((v) => v.z));
+      const wx = wasser.flatMap((q) => q.p.map((v) => v.x));
+      const zU = h.group.position.z - (h.arrival ? 0 : h.len); // Übergang
+      ok(wasser.length && wy.every((y) => Math.abs(y - W.y) < 1e-4), `${h.where}: Wasser nicht auf ${W.y} m`);
+      ok(Math.abs(Math.max(...wz) - Math.min(...wz) - Math.abs(zq - zU) - W.over) < 0.01 && Math.min(...wx) <= TERM.cx - W.reach + 0.01 && Math.max(...wx) >= TERM.cx + W.reach - 0.01, `${h.where}: Wasser reicht nicht vom Kai zum Übergang über die ganze Breite (z ${Math.min(...wz).toFixed(2)} … ${Math.max(...wz).toFixed(2)}, Kai ${zq}, Übergang ${zU})`);
+      // Kaimauer: senkrecht am Kai, vom Grund bis über die Kante, über die ganze Breite außer unter dem Schiff
+      let mauer = 0;
+      for (const q of tris) {
+        if (!q.ground || q.sea || !q.src.startsWith(h.arrival ? 'an' : 'ab')) continue;
+        if (!q.p.every((v) => Math.abs(v.z - zq) < 1e-3)) continue;
+        const ys = q.p.map((v) => v.y);
+        if (Math.min(...ys) > W.wall + 1e-3) continue;
+        const e = new THREE.Vector3().subVectors(q.p[1], q.p[0]).cross(new THREE.Vector3().subVectors(q.p[2], q.p[0]));
+        mauer += e.length() / 2;
+      }
+      const soll = (2 * W.reach - 2 * TERM.ship.beam) * (0.07 - W.wall);
+      ok(Math.abs(mauer - soll) < 0.01 * soll, `${h.where}: Kaimauer ${mauer.toFixed(0)} m² statt ${soll.toFixed(0)} m²`);
+      // Vorfeld: zwischen Wiese und Gehweg
+      const vorfeld = tris.filter((q) => q.ground && !q.sea && q.p.every((v) => Math.abs(v.y - TERM.apron.y) < 1e-4));
+      ok(vorfeld.length > 10, `${h.where}: kein Vorfeld auf ${TERM.apron.y} m`);
+    }
+    // das Loch im Boden je Hälfte (towns.js seaHole), Wagen 100 m vor der Abfahrt: deckt das Wasser, und beide Löcher
+    // stoßen am Übergang aneinander
+    const fake = { holes: [] };
+    const holes = [];
+    for (const h of halves) {
+      const d0 = 100 + (h.arrival ? ab.len : 0);
+      const g = { matrix: new THREE.Matrix4().makeTranslation(0, 0, -d0) };
+      const it = { plan: h.plan, sec: { kind: 'term' } };
+      Towns.prototype.seaHole.call(fake, it, g, d0);
+      const hole = fake.holes.at(-1);
+      // Rechteck des Lochs längs der Straße (tz = −1: Fahrtrichtung)
+      const z0 = hole.z + hole.tz * hole.r0;
+      const z1 = hole.z + hole.tz * hole.r1;
+      holes.push({ h, hole, zMax: Math.max(z0, z1) + 100, zMin: Math.min(z0, z1) + 100, it });
+      const wz = tris.filter((q) => q.sea && q.src.startsWith(h.arrival ? 'an' : 'ab')).flatMap((q) => q.p.map((v) => v.z));
+      ok(Math.abs(hole.tx) < 1e-9 && hole.half >= TERM.sea.reach - 0.01 && Math.max(...wz) <= Math.max(z0, z1) + 100 + 1e-6 && Math.min(...wz) >= Math.min(z0, z1) + 100 - 1e-6 && hole.drop === -TERM.sea.y, `${h.where}: das Loch im Boden (z ${(Math.min(z0, z1) + 100).toFixed(2)} … ${(Math.max(z0, z1) + 100).toFixed(2)}, halb ${hole.half}) deckt das Wasser (z ${Math.min(...wz).toFixed(2)} … ${Math.max(...wz).toFixed(2)}) nicht`);
+    }
+    ok(holes.length === 2 && holes[0].zMin < holes[1].zMax - 0.5, `${label}: die Löcher der beiden Hälften stoßen am Übergang nicht aneinander`);
+    // Wellen: v = 0 am Übergang in beiden Hälften
+    const vAm = (h) => {
+      const sea = h.group.sea.children[0];
+      const pos = sea.geometry.attributes.position;
+      const uv = sea.geometry.attributes.uv;
+      const zU = h.arrival ? 0 : -h.len;
+      const vs = [];
+      for (let i = 0; i < pos.count; i++) if (Math.abs(pos.getZ(i) - zU) < 0.6) vs.push(uv.getY(i) + (pos.getZ(i) - zU));
+      return vs;
+    };
+    const va = vAm(ab);
+    const vn = vAm(an);
+    ok(va.length && vn.length && [...va, ...vn].every((v) => Math.abs(v) < 1e-3), `${label}: die Wellen springen am Übergang (v ${va.slice(0, 2).map((v) => v.toFixed(2))} gegen ${vn.slice(0, 2).map((v) => v.toFixed(2))})`);
+    // d) Wasser nur mit Loch
+    const T = { items: new Map() };
+    const mk = (wet, holed) => {
+      const grp = { sea: { visible: true } };
+      T.items.set(T.items.size, { group: grp, wet, holed });
+      return grp;
+    };
+    const g11 = mk(true, true);
+    const g10 = mk(true, false);
+    const g01 = mk(false, true);
+    Towns.prototype.showHoled.call(T);
+    ok(g11.sea.visible && !g10.sea.visible && !g01.sea.visible, `${label}: Wasser ohne Loch sichtbar oder mit Loch unsichtbar`);
+  }
+  for (const h of halves) city.release(h.group);
+}
+// d) Sichtbarkeit: Terminals nur auf dem Weg des Wagens, Orte auch auf anderen Wegen
+{
+  const cur = { id: 'eigen' };
+  const fremd = { id: 'fremd' };
+  const term = (path, hidden = false) => ({ sec: { kind: 'term' }, path, hidden });
+  const ort = (path) => ({ sec: { kind: 'stadt' }, path, hidden: false });
+  ok(townVisible(term(cur), true, cur) && !townVisible(term(fremd), true, cur) && !townVisible(term(cur), false, cur) && !townVisible(term(cur, true), true, cur), 'Sichtbarkeit eines Terminals: nur auf dem Weg des Wagens, im gestellten Rahmen, nicht verborgen');
+  ok(townVisible(ort(fremd), true, cur) && townVisible(ort(cur), true, cur), 'Sichtbarkeit eines Orts auf einem anderen Weg');
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);
