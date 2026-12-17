@@ -1418,6 +1418,8 @@ export function planTown(place, opts = {}) {
       u += 28 + rnd() * 4;
     }
   }
+  // Kleinkram, der in einer Türstufe, Treppe, einem Erker oder einer Auslage stünde, rückt zur Seite (vorbauRaeumen)
+  if (opts.vorbau !== false) vorbauRaeumen(plan, infoOf);
   // SkylineTV-LIVE-Stadt: an jeder Querstraße ein Straßenschild mit dem Namen eines Zuschauers (modellstadt.js
   // strassenNamen), am Eck der Häuserzeile vor der Lücke, die Tafel quer zur Straße: Man liest sie beim Heranfahren
   if (modell) {
@@ -1504,12 +1506,64 @@ export function planTown(place, opts = {}) {
   if (river) plan.items = plan.items.filter((it) => it.river || infoRest(it.name).kind === 'landmark' || !inRiver(it, RIVER_CLEAR));
   // --- 9b. Bäume und Höfe der Stadttiefe in den Häusern, die nun bleiben (planTiefe, Audit 8, Befund BK-2)
   if (tiefeAufraeumen) plan.items = tiefeAufraeumen(plan.items);
+  // --- 9c. Keine Krone in einem Haus (Regel, nicht Zufall; Michael am 17.12.2026: „Die neuen Bäume clippen sich in
+  // die Gebäude rein“): gemessen an der echten Form, auch an Vordach, Markise, Erker und Balkon (kronenFrei unten)
+  // (stumm: die Form liest gebaute Fassungen und holt keine Würfe nach, die Zufallsfolge des Spiels bleibt dieselbe)
+  if (opts.formOf) plan.items = kronenFrei(plan.items, infoRest, opts.stumm ? (n) => opts.stumm(() => opts.formOf(n), true) : opts.formOf);
   // (die Ampel kann den Sichtlinien zum Brunnen weichen: dann gibt es auch keine Ampel im Plan)
   if (plan.ampel && !plan.items.some((it) => it.name === 'countdownAmpel')) delete plan.ampel;
   add('walte', ...walteAt);
   planWalkers(plan, infoRest, wet, hashKey('Gehende ' + (place.key ?? place.name ?? 'Ort')));
   plan.layout = townLayout(plan, infoRest);
   return plan;
+}
+
+/**
+ * Bäume, deren Krone in ein Haus ragt (Fassade, Vordach des Kinos, Markise, Erker, Balkon): erst um die eigene Achse
+ * gedreht (die Polster sitzen versetzt, eine andere Seite passt oft), sonst fällt der Baum weg. Gemessen werden die
+ * äußersten Punkte der Krone, 0,1 m eingezogen (ein Streifen der Spitze zählt nicht), gegen die belegten Zellen der
+ * Häuser (city.js formOf). Ein Baum der Stadttiefe zählt gegen alle Häuser, die übrigen nur gegen die Häuser an der
+ * Straße: So bleibt der Plan ohne die Stadttiefe Stück für Stück derselbe (tools/stadttiefe-test.mjs).
+ */
+export function kronenFrei(items, infoOf, formOf) {
+  const haeuser = items.filter((it) => HOUSE_KINDS.has(infoOf(it.name).kind)).map((it) => ({ it, b: aabb(it.fp) }));
+  const weg = new Set();
+  for (const it of items) {
+    if (infoOf(it.name).kind !== 'tree') continue;
+    const nah = haeuser.filter(({ it: h, b }) => (it.tiefe || !h.tiefe) && it.x > b[0] - 4 && it.x < b[1] + 4 && it.z > b[2] - 4 && it.z < b[3] + 4);
+    if (!nah.length) continue;
+    const krone = formOf(it.name).krone;
+    const stoesst = (ry) => {
+      const c = Math.cos(ry);
+      const s = Math.sin(ry);
+      for (const [x0, y, z0] of krone) {
+        const r = Math.hypot(x0, z0);
+        const k = r > 0.1 ? (r - 0.1) / r : 0;
+        const x = x0 * k;
+        const z = z0 * k;
+        const wx = it.x + x * c + z * s;
+        const wz = it.z - x * s + z * c;
+        for (const { it: h } of nah) {
+          const dx = wx - h.x;
+          const dz = wz - h.z;
+          const hc = Math.cos(h.ry);
+          const hs = Math.sin(h.ry);
+          if (formOf(h.name).has(dx * hc - dz * hs, it.y + y - h.y, dx * hs + dz * hc)) return true;
+        }
+      }
+      return false;
+    };
+    if (!stoesst(it.ry)) continue;
+    let ok = false;
+    for (let i = 1; i < 8 && !ok; i++) {
+      if (!stoesst(it.ry + (i * Math.PI) / 4)) {
+        it.ry += (i * Math.PI) / 4;
+        ok = true;
+      }
+    }
+    if (!ok) weg.add(it);
+  }
+  return weg.size ? items.filter((it) => !weg.has(it)) : items;
 }
 
 // SkylineTV-LIVE-Stadt: Querstraßen schon nach 40–90 m (sonst 110–160 m), denn jede trägt den Namen eines Zuschauers
@@ -1538,6 +1592,82 @@ const OPEN_MARK = { end: 20, rail: 5, view: 40 };
 
 const r1 = (v) => Math.round(v * 100) / 100;
 const HOUSE_KINDS = new Set(['village', 'shop', 'town', 'city', 'region']);
+// Kleinkram an der Hauswand, der in einem Vorbau stünde, rückt so weit die Wand entlang (Meter, in dieser Folge)
+const VOR_RUECK = Array.from({ length: 16 }, (_, i) => (i % 2 ? -1 : 1) * 0.5 * (1 + (i >> 1)));
+// … oder so weit vom Haus weg (Meter), doch nie weiter als VOR_GEHWEG vor die Wand (der Gehweg ist 2,8 m breit)
+const VOR_VOR = Array.from({ length: 10 }, (_, i) => 0.2 * (i + 1));
+const VOR_GEHWEG = STREET.pave - STREET.strip - 0.2;
+/**
+ * Wie weit ragt der Vorbau eines Hauses (info.vor, citycore.js Bau.vorbau) zwischen x = a und b (Hausmaß) vor die Wand,
+ * für etwas, das bis zur Höhe top (über dem Hausfuß) reicht?
+ */
+export function vorTiefe(vor, a, b, top) {
+  if (!vor) return 0;
+  const z = top <= vor.h ? vor.z : vor.hoch;
+  let t = 0;
+  const k1 = Math.min(z.length - 1, Math.floor((b - vor.x0) / vor.step));
+  for (let k = Math.max(0, Math.floor((a - vor.x0) / vor.step)); k <= k1; k++) t = Math.max(t, z[k]);
+  return t;
+}
+
+/**
+ * Kleinkram vor Häusern (Hydrant-Clipping 17.12.2026: ein Hydrant stand halb in einer Türstufe): Was in dem steht, was
+ * ein Haus vor seiner Wand am Boden hat (info.vor: Stufe, Treppe, Erker, Auslage, Lampe; Markise und Vordach für
+ * Litfaßsäule und Telefonzelle), rückt die Hauswand entlang (VOR_RUECK), bis es frei steht und an nichts anderes stößt,
+ * sonst entfällt es. Kein Wurf: Der übrige Plan bleibt, wie er war.
+ */
+function vorbauRaeumen(plan, infoOf) {
+  const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
+  const fest = plan.items.filter((it) => !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > STREET.top + 0.05);
+  /** Das Haus, in dessen Vorbau it steht, oder null. */
+  const imVorbau = (it) => {
+    const [X0, X1, Z0, Z1] = aabb(it.fp);
+    for (const h of haeuser) {
+      if (Math.abs(h.z - it.z) > 25 || Math.abs(h.x - it.x) > 25) continue;
+      const c = Math.cos(h.ry);
+      const s = Math.sin(h.ry);
+      const xs = [];
+      const zs = [];
+      for (const X of [X0, X1]) for (const Z of [Z0, Z1]) {
+        xs.push((X - h.x) * c - (Z - h.z) * s);
+        zs.push((X - h.x) * s + (Z - h.z) * c);
+      }
+      const z0 = Math.min(...zs);
+      if (Math.max(...zs) < 0 || z0 > 6) continue;
+      if (vorTiefe(infoOf(h.name).vor, Math.min(...xs) + 0.02, Math.max(...xs) - 0.02, it.y - h.y + it.fp.h) > z0 + 0.02) return h;
+    }
+    return null;
+  };
+  const weg = new Set();
+  for (const it of plan.items) {
+    if (!VOR_KLEIN.has(it.name) || it.walker) continue;
+    const h = imVorbau(it);
+    if (!h) continue;
+    // entlang der Front des Hauses (sein x im Hausmaß), nicht in etwas anderes
+    const info = infoOf(it.name);
+    const [x0, z0] = [it.x, it.z];
+    const c = Math.cos(h.ry);
+    const s = Math.sin(h.ry);
+    const passt = () => {
+      it.fp = footprint(it, info);
+      if (imVorbau(it)) return false;
+      const b = aabb(it.fp);
+      return fest.every((o) => o === it || weg.has(o) || !touches(aabb(o.fp.thin ?? o.fp), b));
+    };
+    // zuerst die Front entlang; geht das nicht, vom Haus weg vor den Vorbau, solange es auf dem Gehweg bleibt
+    // (vorn höchstens VOR_GEHWEG vor der Wand)
+    const zMax = (it2) => {
+      const [X0, X1, Z0, Z1] = aabb(it2.fp);
+      return Math.max(...[X0, X1].flatMap((X) => [Z0, Z1].map((Z) => (X - h.x) * s + (Z - h.z) * c)));
+    };
+    const laengs = VOR_RUECK.some((du) => ((it.x = x0 + c * du), (it.z = z0 - s * du), passt()));
+    const vor = laengs || VOR_VOR.some((dz) => ((it.x = x0 + s * dz), (it.z = z0 + c * dz), passt() && zMax(it) <= VOR_GEHWEG));
+    if (!vor) weg.add(it);
+  }
+  if (weg.size) plan.items = plan.items.filter((it) => !weg.has(it));
+}
+// was so verrückt wird: der Kleinkram der Gehwege und Plätze
+const VOR_KLEIN = new Set(['bin', 'bench', 'postBox', 'hydrant', 'bikeStand', 'flowerTub', 'adColumn', 'phoneBox', 'parkingMeter', 'papphaufen']);
 
 /**
  * Lageplan eines geplanten Orts für das Navi: reine Daten, gerundet auf 1 cm, für denselben Ort immer gleich. Alles im

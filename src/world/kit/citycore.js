@@ -1994,9 +1994,55 @@ export class Bau {
     const tris = (this.T.p.length + this.F.p.length + this.G.p.length + this.W.p.length + this.L.p.length + this.R.p.length) / 9;
     // Strahlen (Part.jet): wie viele, und wie hoch das Wasser am höchsten steht (Meter über dem Boden des Bausteins)
     const jets = this.jets.length ? { n: this.jets.length, top: Math.max(...this.jets) } : null;
-    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris, ...(jets ? { jets } : {}) } };
+    const vor = VOR_KINDS.has(info.kind) ? this.vorbau() : null;
+    return { tint, fixed, gloss, water, light, roof, info: { ...info, tris, ...(jets ? { jets } : {}), ...(vor ? { vor } : {}) } };
+  }
+
+  /**
+   * Was vor der Hauswand am Boden steht (Hydrant-Clipping 17.12.: der Kleinkram am Gehweg stand in Türstufen, Erkern,
+   * Treppen, Auslagen): je VOR.step Meter der Front (x von x0 an) die größte Tiefe vor der Wand (z > VOR.z) all dessen,
+   * was tiefer als VOR.h[0] beginnt (z), und all dessen, was tiefer als VOR.h[1] beginnt (hoch: Markisen, Vordächer,
+   * Schilder, für Litfaßsäule und Telefonzelle). Gemessen an den Dreiecken selbst, so gilt es für jede Hausart, auch
+   * für künftige. null: nichts davor.
+   */
+  vorbau() {
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    const tris = [];
+    for (const part of [this.T, this.F, this.G, this.W, this.L, this.R]) {
+      const p = part.p;
+      for (let i = 0; i < p.length; i += 9) {
+        const zMax = Math.max(p[i + 2], p[i + 5], p[i + 8]);
+        const yMin = Math.min(p[i + 1], p[i + 4], p[i + 7]);
+        if (zMax <= VOR.z || yMin >= VOR.h[1]) continue;
+        const a = Math.min(p[i], p[i + 3], p[i + 6]);
+        const b = Math.max(p[i], p[i + 3], p[i + 6]);
+        tris.push(a, b, zMax, yMin);
+        if (a < x0) x0 = a;
+        if (b > x1) x1 = b;
+      }
+    }
+    if (!tris.length) return null;
+    x0 = Math.floor(x0 / VOR.step) * VOR.step;
+    const n = Math.max(1, Math.ceil((x1 - x0) / VOR.step));
+    const z = new Array(n).fill(0);
+    const hoch = new Array(n).fill(0);
+    for (let i = 0; i < tris.length; i += 4) {
+      const k1 = Math.min(n - 1, Math.floor((tris[i + 1] - x0) / VOR.step - 1e-9));
+      for (let k = Math.max(0, Math.floor((tris[i] - x0) / VOR.step)); k <= k1; k++) {
+        hoch[k] = Math.max(hoch[k], tris[i + 2]);
+        if (tris[i + 3] < VOR.h[0]) z[k] = Math.max(z[k], tris[i + 2]);
+      }
+    }
+    const r = (v) => Math.ceil(v * 100) / 100;
+    return { x0: Math.round(x0 * 100) / 100, step: VOR.step, h: VOR.h[0], z: z.map(r), hoch: hoch.map(r) };
   }
 }
+
+/** Häuser (layout.js HOUSE_KINDS): ihr Vorbau am Boden (Bau.vorbau) bis VOR.h Höhe, ab VOR.z vor der Wand, in VOR.step. */
+const VOR_KINDS = new Set(['village', 'shop', 'town', 'city', 'region']);
+const VOR = { h: [1.75, 4.2], z: 0.05, step: 0.1 };
+
 
 // ---------------------------------------------------------------------------
 const ONE = [1, 1, 1];

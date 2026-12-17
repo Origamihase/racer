@@ -17,11 +17,12 @@ uniform vec4 A0;  // Ausschnitt 0 je Bezugs-Bildpunkt gx (xy) und gz (zw)
 uniform vec4 A1;  // dasselbe für Ausschnitt 1
 uniform vec4 TS;  // Größe der Ausschnitte 0 (xy) und 1 (zw)
 uniform vec2 ON;  // Ausschnitt 0 / 1 vorhanden (1) oder nicht (0)
+uniform vec2 E;   // Breite des weichen Rands von Ausschnitt 0 / 1 in dessen Bildpunkten
 uniform vec3 FOG;
-// 1 innen, 0 am Rand: weich über 12 Bildpunkte des Ausschnitts
-float inside(vec2 q, vec2 ts) {
+// 1 innen, 0 am Rand: weich über e Bildpunkte des Ausschnitts
+float inside(vec2 q, vec2 ts, float e) {
   vec2 d = min(q, 1.0 - q) * ts;
-  return clamp((min(d.x, d.y) - 2.0) / 12.0, 0.0, 1.0);
+  return smoothstep(0.0, 1.0, (min(d.x, d.y) - 2.0) / e);
 }
 void main() {
   vec2 sp = vec2(gl_FragCoord.x, V.x - gl_FragCoord.y) / V.y;
@@ -36,8 +37,8 @@ void main() {
   vec2 q1 = (P.zw + A1.xy * gx + A1.zw * gz) / TS.zw;
   vec3 c0 = texture2D(T0, q0).rgb;
   vec3 c1 = texture2D(T1, q1).rgb;
-  vec3 c = mix(FOG, c1, inside(q1, TS.zw) * ON.y);
-  c = mix(c, c0, inside(q0, TS.xy) * ON.x);
+  vec3 c = mix(FOG, c1, inside(q1, TS.zw, E.y) * ON.y);
+  c = mix(c, c0, inside(q0, TS.xy, E.x) * ON.x);
   gl_FragColor = vec4(mix(FOG, c, vis), 1.0);
 }`;
 
@@ -107,7 +108,7 @@ export class Warp {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
-    for (const n of ['T0', 'T1', 'C', 'V', 'P', 'A0', 'A1', 'TS', 'ON', 'FOG']) this.u[n] = gl.getUniformLocation(pr, n);
+    for (const n of ['T0', 'T1', 'C', 'V', 'P', 'A0', 'A1', 'TS', 'ON', 'E', 'FOG']) this.u[n] = gl.getUniformLocation(pr, n);
     for (let i = 0; i < 2; i++) {
       gl.uniform1i(this.u['T' + i], i);
       gl.activeTexture(gl.TEXTURE0 + i);
@@ -147,8 +148,8 @@ export class Warp {
   }
   /**
    * Zeichnet: cam (Persp, in Einheiten der Rechnung), ps = Bildpunkte je Einheit, L = [vorn, Reserve], je null oder
-   * {p0: Auto im Ausschnitt, a, b: Ausschnitt-Bildpunkte je gx bzw. gz}; fog = [r, g, b] (0…1), fogY = [ganz, frei]
-   * (Bild-y). Liefert die Leinwand oder null.
+   * {p0: Auto im Ausschnitt, a, b: Ausschnitt-Bildpunkte je gx bzw. gz, e: Breite des weichen Rands in Bildpunkten des
+   * Ausschnitts (ohne: 12)}; fog = [r, g, b] (0…1), fogY = [ganz, frei] (Bild-y). Liefert die Leinwand oder null.
    */
   draw(cam, ps, L, fog, fogY) {
     if (!this.ready) return null;
@@ -166,6 +167,7 @@ export class Warp {
     gl.uniform4f(this.u.A1, l1.a[0], l1.a[1], l1.b[0], l1.b[1]);
     gl.uniform4f(this.u.TS, this.size[0] || 1, this.size[0] || 1, this.size[1] || 1, this.size[1] || 1);
     gl.uniform2f(this.u.ON, on[0], on[1]);
+    gl.uniform2f(this.u.E, l0.e || 12, l1.e || 12);
     gl.uniform3f(this.u.FOG, fog[0], fog[1], fog[2]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return cv;

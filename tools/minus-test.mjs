@@ -251,8 +251,10 @@ const NB = ' ';
   const sounds = [];
   const save = { wallet: -500, upgrades: {} };
   let stored = 0;
-  const buy = new Function('SHOP', 'UPGRADE_LIMITS', 'shopPrice', 'canBuy', 'save', 'audio', 'storeSave', 'applyCosmetics', 'return ' + body)(
-    SHOP, UPGRADE_LIMITS, shopPrice, canBuy, save, { bad: () => sounds.push('bad'), coin: () => sounds.push('coin') }, () => stored++, () => {});
+  // (geschrieben wird über tabs: neu lesen, ändern, schreiben – main/tabs.js write)
+  const tabs = { fresh: () => {}, write: (change) => (stored++, change ? change(save) : undefined) };
+  const buy = new Function('SHOP', 'UPGRADE_LIMITS', 'shopPrice', 'canBuy', 'save', 'audio', 'tabs', 'applyCosmetics', 'return ' + body)(
+    SHOP, UPGRADE_LIMITS, shopPrice, canBuy, save, { bad: () => sounds.push('bad'), coin: () => sounds.push('coin') }, tabs, () => {});
   const cheap = SHOP.reduce((a, b) => (shopPrice(b, 0) < shopPrice(a, 0) ? b : a));
   ok(buy(cheap.id) === false && save.wallet === -500 && !save.upgrades[cheap.id] && stored === 0 && sounds.pop() === 'bad', `Kauf bei −500 €: ${JSON.stringify(save)}`);
   save.wallet = -0.01;

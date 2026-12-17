@@ -463,6 +463,8 @@ export class Menus {
     const fahrTasten = ['gas', 'left', 'brake', 'right'].map((a) => keysOf(a)[1]);
     const wasd = fahrTasten.join(fahrTasten.every((k) => /^\p{L}$/u.test(k)) ? '' : ' ');
     el('div', 'title-hint', s, `Enter: Losfahren · Pfeiltasten oder ${wasd}: fahren · Esc: Pause` + (canFullscreen() ? ` · ${keyName(FULLSCREEN_KEY)}: Vollbild` : ''));
+    // das Spiel ist noch in Arbeit: unten rechts in der Ecke steht klein „Beta“ (Eigentümer, 17.12.2026)
+    el('div', 'title-beta', s, 'Beta');
     // Vollbild: oben rechts in der Ecke (die Liste darunter bleibt kurz); ein iPhone kann es nur vom Home-Bildschirm
     if (canFullscreen()) button(s, fullscreenLabel(), 'vollbild', 'fs-btn fs-corner');
     else if (homeScreenHint()) el('p', 'fs-hint', card, '📱 Ohne Leisten spielen: Teilen ⬆️ → „Zum Home-Bildschirm“');
