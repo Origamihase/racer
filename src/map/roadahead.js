@@ -302,18 +302,25 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       const reach = bandSource ? bandSource(bd.key) : [Infinity, Infinity];
       if (!reach) continue;
       const far = RIVER_SCENE.X[RIVER_SCENE.X.length - 1];
-      const C = centreline(bd, Math.min(reach[0], far), Math.min(reach[1], far), 25, 6);
-      const bank = (D) => {
-        const q = [];
-        for (const p of C.pts) {
-          const so = p.s + p.ns * D;
-          const Xl = lat(sec, so, p.x + p.nx * D);
-          if (Number.isFinite(Xl)) q.push(so - s, Xl);
-        }
-        return q;
-      };
-      const w = { name: bd.name, key: bd.key, near: bank(-bd.half), far: bank(bd.half) };
-      if (w.near.length < 4 || w.far.length < 4) continue;
+      const ext = [Math.min(reach[0], far), Math.min(reach[1], far)];
+      const C = centreline(bd, ext[0], ext[1], 25, 6);
+      // beide Ufer je Punkt der Mittellinie (nur wo beide liegen), dazu für die Blende des Navis (navview.js
+      // waterGround) je Punkt sein Teil (0 Arm vorn, 1 Bögen und Strecke an der Straße, 2 Arm hinten) und wie weit er
+      // auf seinem Arm von der Straße weg liegt (Meter ab xC), und wie weit die Arme reichen
+      const w = { name: bd.name, key: bd.key, near: [], far: [], part: [], st: [], half: bd.half, ext };
+      for (const [i, p] of C.pts.entries()) {
+        const sn = p.s - p.ns * bd.half;
+        const xn = lat(sec, sn, p.x - p.nx * bd.half);
+        const sf = p.s + p.ns * bd.half;
+        const xf = lat(sec, sf, p.x + p.nx * bd.half);
+        if (!Number.isFinite(xn) || !Number.isFinite(xf)) continue;
+        const part = i < C.parts[1] ? 0 : i >= C.parts[2] ? 2 : 1;
+        w.near.push(sn - s, xn);
+        w.far.push(sf - s, xf);
+        w.part.push(part);
+        w.st.push(part === 1 ? 0 : bd.sg * (p.x - bd.xC));
+      }
+      if (w.near.length < 4) continue;
       scene.waters.push(w);
       if (own && bd.name) {
         const so = Math.min(Math.max(s + 140, bd.s0 + 40), bd.s1 - 40);

@@ -214,6 +214,77 @@ export const RIVER_LABEL = { road: 12, step: 3, wide: 1.3, pad: 2 };
  */
 export const RIVER_CLIP = { gap: 30, zone: 60 };
 /**
+ * Wasser quer zur Straße in der Nahansicht, unter einer Brücke oder in einem Ort (Besitzer, 17.12.2026, zur Regnitz an
+ * der Brücke des Zubringers vor Veitsbronn: „Ok, es gibt doch noch seltsame blaue Linien“ – das Wasser lief als dünner
+ * Strich bis 1,5 km weit über das Land oder hörte vor einer fremden Straße mitten im Feld auf; seine Wahl: „An der
+ * Brücke, weich auslaufend“): an der Brücke deckend, zu den Seiten weich ausgeblendet – keine langen Linien, keine
+ * harten Enden, nie mehr, als die Welt zeigt. Meter längs des Flusses von der Straße: deckend bis full, ganz
+ * ausgeblendet ab end (breites Wasser: wide bzw. wideEnd mal seine halbe Breite, wenn das mehr ist). Der deckende Teil
+ * ist so lang, dass der Name darin Platz hat, sobald die Brücke nicht mehr weit voraus liegt (weiter weg, wo er nicht
+ * passt, steht keiner). Endet das Wasser schon vorher (vor einer fremden Straße, rund wie in der Welt), ist es an seiner
+ * Spitze ganz ausgeblendet und im selben Verhältnis deckend. steps = Stützstellen der Blende je Seite (der Verlauf im
+ * Bild ist zwischen ihnen gerade).
+ */
+export const RIVER_FADE = { full: 250, end: 450, wide: 3, wideEnd: 9, steps: 8 };
+/** So weit (Meter) überlappt die Blende eines Arms das deckende Wasser eines Flusses neben der Straße (bandGround). */
+const BAND_LAP = 4;
+
+/** Blende einer Seite des Wassers (RIVER_FADE): ext = so weit reicht es dort, half = seine halbe Breite (Meter) → [deckend bis, aus ab]. */
+export function riverFade(ext, half) {
+  const F = RIVER_FADE;
+  const full = Math.max(F.full, F.wide * half);
+  const end = Math.max(F.end, F.wideEnd * half);
+  const b = clamp(ext, 0, end);
+  return [(b * full) / end, b];
+}
+
+/** Deckkraft des Wassers x Meter neben der Straße bei der Blende [a, b] (weich, ohne Knick an ihren Grenzen). */
+export function fadeAlpha(x, [a, b]) {
+  if (x <= a) return 1;
+  if (x >= b) return 0;
+  const t = (x - a) / (b - a);
+  return 1 - t * t * (3 - 2 * t);
+}
+
+/**
+ * Das Wasser mit seiner Blende: Stützstellen X (Meter längs des Flusses, von links nach rechts) und hs (halbe Breite
+ * dort) → nur noch bis zum Ende der Blende je Seite, mit Stützstellen an ihren Grenzen und in ihr. Liefert { X, hs, al:
+ * Deckkraft je Stützstelle, at: je Stützstelle [i, f] (zwischen den alten Stützstellen i und i + 1, Anteil f – für die
+ * Ufer), fade: [[a, b] links, [a, b] rechts], ext: [links, rechts] so weit reichte es }.
+ */
+export function fadeCut(X, hs, half) {
+  const n = X.length;
+  const ext = [Math.max(-X[0], 0), Math.max(X[n - 1], 0)];
+  const fade = [riverFade(ext[0], half), riverFade(ext[1], half)];
+  const want = [];
+  for (const x of X) if (x >= -fade[0][1] && x <= fade[1][1]) want.push(x);
+  for (const [sg, [a, b]] of [[-1, fade[0]], [1, fade[1]]]) {
+    if (!(b > 0)) continue;
+    for (let k = 0; k <= RIVER_FADE.steps; k++) want.push(sg * (a + ((b - a) * k) / RIVER_FADE.steps));
+  }
+  want.sort((p, q) => p - q);
+  const out = { X: [], hs: [], al: [], at: [], fade, ext };
+  let i = 0;
+  for (const x of want) {
+    if (out.X.length && x - out.X[out.X.length - 1] < 1e-6) continue;
+    if (x < X[0] - 1e-9 || x > X[n - 1] + 1e-9) continue;
+    while (i < n - 2 && X[i + 1] < x) i++;
+    const f = X[i + 1] > X[i] ? clamp((x - X[i]) / (X[i + 1] - X[i]), 0, 1) : 0;
+    out.X.push(x);
+    out.hs.push(hs[i] + (hs[i + 1] - hs[i]) * f);
+    out.al.push(fadeAlpha(Math.abs(x), fade[x < 0 ? 0 : 1]));
+    out.at.push([i, f]);
+  }
+  return out;
+}
+
+/** '#rrggbb' oder '#rgb' mit Deckkraft a als rgba(). */
+function rgbaOf(hex, a) {
+  const h = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, (c) => c + c) : hex;
+  const v = parseInt(h.slice(1, 7), 16);
+  return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${+a.toFixed(4)})`;
+}
+/**
  * Die Baustelle in der Nahansicht (drawWorks): Die Route liegt auf der Autobahn fast über der ganzen Fahrbahn (die
  * gesperrten Spuren wären darunter kaum vier Bildpunkte breit), darum laufen die rot-weißen Streifen außen neben ihr:
  * w = so breit (Bezugs-Bildpunkte) ist ein Streifen, wo mindestens eine Spur gesperrt ist (BAU.by; schmaler gesperrt:
@@ -752,6 +823,75 @@ export class NaviScreen {
     ctx.fillStyle = color;
     ctx.fill();
   }
+  /**
+   * Wasser füllen (waterGround: Ufer D.near, D.far am Boden): mit seiner Blende (D.al, Deckkraft je Stützstelle;
+   * RIVER_FADE) als Verlauf längs seiner Achse. Die Achse liegt am Boden gerade (Brücke, Arm) oder fast (Ort), im Bild
+   * also auch; zwischen den Stützstellen der Blende ändert sich die Deckkraft im Bild gleichmäßig. Ein Vieleck, ein
+   * Verlauf: keine Nähte. D.pieces: so in Stücken (bandGround).
+   */
+  waterFill(ctx, D, color) {
+    if (D.pieces) {
+      for (const pc of D.pieces) this.waterFill(ctx, pc, color);
+      return;
+    }
+    const poly = D.near.slice();
+    for (let i = D.far.length - 2; i >= 0; i -= 2) poly.push(D.far[i], D.far[i + 1]);
+    const al = D.al;
+    if (!al || !al.some((a) => a < 1)) {
+      this.area(ctx, poly, color);
+      return;
+    }
+    // längs einer Linie des Wassers am Boden (Achse oder ein Ufer: die, die am längsten im Bild liegt – liegt die Achse
+    // schon unter dem Bildrand, ist ein breiter Fluss dort noch halb zu sehen), auf die sichtbare Scheibe zugeschnitten,
+    // je Punkt mit seiner Deckkraft
+    const n = al.length;
+    const o = [0, 0, 0];
+    let S = null;
+    for (const side of [0, -1, 1]) {
+      const pts = [];
+      let pg = null;
+      for (let i = 0; i < n; i++) {
+        const mx = (D.near[i * 2] + D.far[i * 2]) / 2;
+        const mz = (D.near[i * 2 + 1] + D.far[i * 2 + 1]) / 2;
+        const g = [mx + ((D.far[i * 2] - D.near[i * 2]) / 2) * side, mz + ((D.far[i * 2 + 1] - D.near[i * 2 + 1]) / 2) * side, al[i]];
+        if (pg) {
+          const cut = [];
+          for (const lim of [this.gz0, this.gz1]) if ((pg[1] - lim) * (g[1] - lim) < 0) cut.push((lim - pg[1]) / (g[1] - pg[1]));
+          cut.sort((p, q) => p - q);
+          for (const t of cut) pts.push([pg[0] + (g[0] - pg[0]) * t, pg[1] + (g[1] - pg[1]) * t, pg[2] + (g[2] - pg[2]) * t]);
+        }
+        if (g[1] >= this.gz0 && g[1] <= this.gz1) pts.push(g);
+        pg = g;
+      }
+      const P = [];
+      for (const [gx, gz, a] of pts) {
+        this.cam.project(gx, gz, o);
+        if (o[2] > 0 && Number.isFinite(o[0]) && Number.isFinite(o[1])) P.push(o[0], o[1], a);
+      }
+      const m = P.length / 3;
+      const len = m >= 2 ? Math.hypot(P[(m - 1) * 3] - P[0], P[(m - 1) * 3 + 1] - P[1]) : -1;
+      if (!S || len > S.len) S = { P, m, len };
+    }
+    const { P, m } = S;
+    if (!(S.len >= 1)) {
+      // (so gut wie nichts davon im Bild: so deckend wie sein deckendster Punkt dort)
+      let aMax = 0;
+      for (let k = 0; k < m; k++) aMax = Math.max(aMax, P[k * 3 + 2]);
+      if (m && aMax > 0) this.area(ctx, poly, rgbaOf(color, aMax));
+      return;
+    }
+    const dx = P[(m - 1) * 3] - P[0];
+    const dy = P[(m - 1) * 3 + 1] - P[1];
+    const l2 = dx * dx + dy * dy;
+    const gr = ctx.createLinearGradient(P[0], P[1], P[(m - 1) * 3], P[(m - 1) * 3 + 1]);
+    let tPrev = 0;
+    for (let k = 0; k < m; k++) {
+      const t = Math.max(clamp(((P[k * 3] - P[0]) * dx + (P[k * 3 + 1] - P[1]) * dy) / l2, 0, 1), tPrev);
+      gr.addColorStop(t, rgbaOf(color, P[k * 3 + 2]));
+      tPrev = t;
+    }
+    this.area(ctx, poly, gr);
+  }
 
   /** Die Karte auf dem Boden: statische Ebenen, gefahrener Weg, Route. */
   drawMapGround(ctx, m, T, theme, hop, reserve) {
@@ -895,12 +1035,10 @@ export class NaviScreen {
     // Fahrbahnen – die Ortsdurchfahrt läuft als Brücke darüber
     // ebenso das Wasser unter den Brücken der Landstraßen und Autobahnen (so weit, wie die Welt es zeigt, starr wie auf
     // einer Karte: waterGround)
+    // – an der Brücke deckend, zu den Seiten weich ausgeblendet (RIVER_FADE)
     for (const wasser of [...sc.towns.map((t) => t.river), ...(sc.waters || [])]) {
       if (!wasser) continue;
-      const D = this.waterGround(wasser, line, q, cx, roads, G);
-      const poly = D.near.slice();
-      for (let i = D.far.length - 2; i >= 0; i -= 2) poly.push(D.far[i], D.far[i + 1]);
-      this.area(ctx, poly, T.sea);
+      this.waterFill(ctx, this.waterGround(wasser, line, q, cx, roads, G), T.sea);
     }
     for (const it of roads) {
       ctx.globalAlpha = base * it.a;
@@ -1057,11 +1195,31 @@ export class NaviScreen {
    * Karte: gerade und überall gleich breit, an der Kreuzung genau dort, wo die Biegung ihn hinlegt (ihre Ableitung an
    * der Brücke), so weit, wie die Welt ihn zeigt (riverOutline), und vor jeder anderen Fahrbahn im Bild endet er rund wie
    * die Welt vor einer fremden Straße (RIVER_CLIP) – auch vor der eigenen, wenn sie sich in einer engen Kurve zu ihm
-   * zurückbiegt. Ohne Brücke (Fluss eines Orts: dessen Ortsdurchfahrt ist gerade) gilt die Biegung. Liefert und merkt
-   * sich am Wasser (drawn, für drawRiverNames) { near, far: Ufer am Boden, X, hs: je Stützstelle }.
+   * zurückbiegt. Ohne Brücke (Fluss eines Orts: dessen Ortsdurchfahrt ist gerade) gilt die Biegung. Gezeichnet wird
+   * davon nur, was die Blende zeigt (RIVER_FADE, fadeCut: an der Brücke deckend, zu den Seiten weich aus). Liefert und
+   * merkt sich am Wasser (drawn, für waterFill und drawRiverNames) { near, far: Ufer am Boden, X, hs, al: Deckkraft je
+   * Stützstelle, fade, ext: Blende und Reichweite je Seite }.
    */
   waterGround(wt, line, q, cx, roads, G) {
+    if (wt.part) {
+      wt.drawn = this.bandGround(wt, G);
+      return wt.drawn;
+    }
     if (!wt.lin || !wt.br) {
+      if (wt.X && wt.hs && wt.X.length >= 2) {
+        // quer zur Straße (Fluss eines Orts): mit Blende (RIVER_FADE), die Ufer zwischen den Stützstellen geteilt
+        const C = fadeCut(wt.X, wt.hs, Math.max(...wt.hs));
+        const part = (P) => {
+          const out = [];
+          for (const [i, f] of C.at) {
+            const j = Math.min(i + 1, wt.X.length - 1);
+            out.push(P[i * 2] + (P[j * 2] - P[i * 2]) * f, P[i * 2 + 1] + (P[j * 2 + 1] - P[i * 2 + 1]) * f);
+          }
+          return out;
+        };
+        wt.drawn = { near: G(part(wt.near)), far: G(part(wt.far)), X: C.X, hs: C.hs, al: C.al, fade: C.fade, ext: C.ext };
+        return wt.drawn;
+      }
       wt.drawn = { near: G(wt.near), far: G(wt.far), X: wt.X || null, hs: wt.hs || null };
       return wt.drawn;
     }
@@ -1126,21 +1284,90 @@ export class NaviScreen {
         }
       }
     }
+    // so weit, wie die Welt es zeigt, davon an der Brücke deckend und zu den Seiten weich ausgeblendet (RIVER_FADE)
     const XH = riverOutline(br, reach);
+    const X0 = [];
+    const hs0 = [];
+    for (let i = 0; i < XH.length; i += 2) {
+      X0.push(XH[i]);
+      hs0.push(XH[i + 1]);
+    }
+    const C = fadeCut(X0, hs0, br.half);
     const near = [];
     const far = [];
-    const X = [];
-    const hs = [];
-    for (let i = 0; i < XH.length; i += 2) {
-      const x = XH[i];
-      const h = XH[i + 1];
+    for (let i = 0; i < C.X.length; i++) {
+      const x = C.X[i];
+      const h = C.hs[i];
       near.push((P0[0] + mX[0] * x - mD[0] * h) * q, (P0[1] + mX[1] * x - mD[1] * h) * q);
       far.push((P0[0] + mX[0] * x + mD[0] * h) * q, (P0[1] + mX[1] * x + mD[1] * h) * q);
-      X.push(x);
-      hs.push(h);
     }
-    wt.drawn = { near, far, X, hs };
+    wt.drawn = { near, far, X: C.X, hs: C.hs, al: C.al, fade: C.fade, ext: C.ext };
     return wt.drawn;
+  }
+
+  /**
+   * Ein Fluss neben der Straße (bandplan.js, roadahead.js closeScene) auf dem Boden der Nahansicht: die Strecke an ihr
+   * und die Bögen deckend, die Arme weg von ihr mit derselben Blende wie das Wasser einer Brücke (RIVER_FADE: vorher
+   * liefen sie als dünne Striche bis in den Dunst oder hörten vor einer fremden Straße im Feld auf). Gezeichnet in Stücken
+   * (das Deckende, je Arm seine Blende ab ein paar Metern vor ihrem Anfang: Die Stücke überlappen dort, wo beide decken –
+   * keine Naht). Liefert { near, far: Ufer am Boden (so weit gezeichnet), pieces: [{ near, far, al }], arms: je Arm
+   * { st: Meter von der Straße, al: Deckkraft } (für Prüfstände) }.
+   */
+  bandGround(wt, G) {
+    const n = wt.part.length;
+    const pt = (P, i) => [P[i * 2], P[i * 2 + 1]];
+    const lerp2 = (u, v, f) => [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f];
+    // je Arm seine Punkte von der Straße nach außen [Meter, Ufer nah, Ufer fern], geschnitten an seiner Blende
+    const arms = [0, 2].map((part, k) => {
+      const L = [];
+      for (let i = 0; i < n; i++) if (wt.part[i] === part) L.push([wt.st[i], pt(wt.near, i), pt(wt.far, i)]);
+      if (part === 0) L.reverse();
+      if (L.length < 2) return { L, fade: null };
+      const fade = riverFade(Math.min(wt.ext[k], L[L.length - 1][0]), wt.half);
+      const [a, b] = fade;
+      const at = (x) => {
+        let j = 1;
+        while (j < L.length - 1 && L[j][0] < x) j++;
+        const f = L[j][0] > L[j - 1][0] ? clamp((x - L[j - 1][0]) / (L[j][0] - L[j - 1][0]), 0, 1) : 0;
+        return [x, lerp2(L[j - 1][1], L[j][1], f), lerp2(L[j - 1][2], L[j][2], f)];
+      };
+      const want = L.map((p) => p[0]).filter((x) => x <= b);
+      const lap = Math.max(a - BAND_LAP, 0);
+      want.push(lap);
+      for (let i = 0; i <= RIVER_FADE.steps; i++) want.push(a + ((b - a) * i) / RIVER_FADE.steps);
+      want.sort((p, q) => p - q);
+      const C = [];
+      for (const x of want) if (!C.length || x - C[C.length - 1][0] > 1e-6) C.push(at(x));
+      return { L: C, fade, lap };
+    });
+    const flat = (list, k) => {
+      const out = [];
+      for (const p of list) out.push(p[k][0], p[k][1]);
+      return out;
+    };
+    // das Deckende: Arm vorn von seinem Blendenanfang zur Straße, die Strecke an ihr, Arm hinten bis zum Blendenanfang
+    const opaque = (A, rev) => {
+      const list = A.fade ? A.L.filter((p) => p[0] <= A.fade[0] + 1e-6) : A.L;
+      return rev ? list.slice().reverse() : list;
+    };
+    const core = [];
+    for (let i = 0; i < n; i++) if (wt.part[i] === 1) core.push([0, pt(wt.near, i), pt(wt.far, i)]);
+    const body = [...opaque(arms[0], true), ...core, ...opaque(arms[1], false)];
+    const pieces = [{ near: G(flat(body, 1)), far: G(flat(body, 2)) }];
+    const out = [];
+    for (const A of arms) {
+      if (!A.fade) {
+        out.push(null);
+        continue;
+      }
+      const list = A.L.filter((p) => p[0] >= A.lap - 1e-6);
+      const al = list.map((p) => fadeAlpha(p[0], A.fade));
+      pieces.push({ near: G(flat(list, 1)), far: G(flat(list, 2)), al });
+      out.push({ st: A.L.map((p) => p[0]), al: A.L.map((p) => fadeAlpha(p[0], A.fade)), fade: A.fade });
+    }
+    // die Ufer im Ganzen, so weit gezeichnet
+    const whole = [...arms[0].L.slice().reverse(), ...core, ...arms[1].L];
+    return { near: G(flat(whole, 1)), far: G(flat(whole, 2)), X: null, hs: null, pieces, arms: out };
   }
 
   /**
@@ -1264,7 +1491,8 @@ export class NaviScreen {
    * „Diese blauen Striche sehen seltsam aus“ – die Namen standen an einer festen Stelle 62 m rechts der Straße, oft am
    * abgeschnittenen Ende des Wassers oder schon daneben): längs des Wassers wie auf der Karte, auf der Seite der Straße,
    * auf der es weiter in voller Breite reicht (sonst auf der anderen), so nah an der Straße, wie es geht, mit Luft zu
-   * jeder Fahrbahn und zu allen Marken, ganz im Bild und nie über das runde Ende hinaus. Ist das Wasser breiter als die
+   * jeder Fahrbahn und zu allen Marken, ganz im Bild, nie über das runde Ende hinaus und nur, wo das Wasser deckend ist
+   * (RIVER_FADE; Besitzer, 17.12.2026: der Name im deckenden Teil). Ist das Wasser breiter als die
    * Schrift, steht der Name darin (Rand in Wasserfarbe), sonst unterbricht er das schmale Band (Rand in der Farbe des
    * Lands). Ohne Platz kein Name. this.riverLabels: was gezeichnet wurde (für Prüfstände).
    */
@@ -1339,7 +1567,8 @@ export class NaviScreen {
         for (let j = 1; j < idx.length; j++) len.push(len[j - 1] + Math.hypot(ax[idx[j]] - ax[idx[j - 1]], ay[idx[j]] - ay[idx[j - 1]]));
         let full = 0;
         const hsMax = Math.max(...wt.hs);
-        for (let j = 0; j < idx.length; j++) if (wt.hs[idx[j]] >= hsMax * 0.999) full = len[j];
+        // (und nur, wo es deckend ist: nie in der Blende, RIVER_FADE)
+        for (let j = 0; j < idx.length; j++) if (wt.hs[idx[j]] >= hsMax * 0.999 && (!wt.al || wt.al[idx[j]] >= 0.999)) full = len[j];
         return { idx, len, full };
       });
       sides.sort((a, b) => b.full - a.full);
