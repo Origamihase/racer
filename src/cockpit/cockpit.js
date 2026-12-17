@@ -782,7 +782,7 @@ export class Cockpit {
     this.confetti.frustumCulled = false;
     this.root.add(this.confetti);
 
-    // Knöllchen (Memes): ein Zettel außen unter dem geparkten Beifahrerwischer, nach einem Ladestopp
+    // Knöllchen (Memes): ein Zettel außen unter dem geparkten Fahrerwischer, nach einem Ladestopp (TICKET)
     this.ticket = buildTicket();
     this.ticket.visible = false;
     this.root.add(this.ticket);
@@ -790,7 +790,47 @@ export class Cockpit {
 
   /** Knöllchen unter dem Wischer zeigen oder wegnehmen (Memes: nach dem Ladestopp, weht nach einer Weile weg). */
   setTicket(v) {
-    this.ticket.visible = !!v;
+    // liegt erst, wenn der Wischer in Parkstellung ist (ticketTick); steht er gerade, klemmt da nichts: kein Zettel
+    this.ticketState = v ? 'neu' : null;
+    this.ticket.visible = false;
+  }
+
+  /**
+   * Das Knöllchen je Bild: Es liegt nur unter dem geparkten Fahrerwischer. Läuft der Wischer los, schiebt er es vom
+   * Glas, und der Fahrtwind trägt es über das Dach davon – so streicht nie ein Wischer durch den Zettel.
+   */
+  ticketTick(dt, angles) {
+    const tk = this.ticket;
+    const st = this.ticketState;
+    if (!st) return;
+    const parked = !angles || angles[0] <= WIPERS[0].park + 0.02;
+    const r = tk.userData.rest;
+    if (st === 'neu') {
+      this.ticketState = parked ? 'liegt' : null;
+      tk.visible = parked;
+      tk.position.copy(r.p);
+      tk.quaternion.copy(r.q);
+      return;
+    }
+    if (st === 'liegt') {
+      if (parked) return;
+      this.ticketState = 'fliegt';
+      this.ticketT = 0;
+    }
+    // fliegt: erst angehoben und vom Glas gerissen, dann immer schneller die Scheibe hinauf über das Dach
+    this.ticketT += dt;
+    const k = this.ticketT / TICKET.flug;
+    if (k >= 1) {
+      this.ticketState = null;
+      tk.visible = false;
+      return;
+    }
+    const W = WINDSHIELD;
+    tk.position.copy(r.p).addScaledVector(W.N, 0.04 + 0.5 * k * k).addScaledVector(W.U, 1.6 * k * k).addScaledVector(W.X, 0.12 * k);
+    const q = this.ticketQ || (this.ticketQ = [new THREE.Quaternion(), new THREE.Quaternion()]);
+    q[0].setFromAxisAngle(W.X, -2.4 * k);
+    q[1].setFromAxisAngle(W.U, 1.3 * k);
+    tk.quaternion.copy(q[0]).multiply(q[1]).multiply(r.q);
   }
 
   addConfetti(n = 40) {
@@ -901,6 +941,7 @@ export class Cockpit {
     this.placeArms();
     // Wischer
     if (st.wiperAngles) this.wipers.set(st.wiperAngles, st.wiperFlex, 1 - 0.35 * (st.overcast || 0));
+    this.ticketTick(dt, st.wiperAngles);
     // Wackel-Elsa: Feder-Dämpfer auf Querbeschleunigung
     if (this.elsaSpring.visible) {
       const k = 60;
@@ -942,11 +983,29 @@ export class Cockpit {
 }
 
 /**
- * Das Knöllchen: ein leicht gewellter Zettel (A5, 14 × 20 cm) außen auf der Scheibe, links vor dem Fahrer, unten vom
- * Wischblatt gehalten (seine Unterkante liegt auf der Linie des Armaturenbretts, darüber ist er ganz zu sehen). Zum
- * Fahrer hin lesbar: Kopf „VERWARNUNG“, ein paar Zeilen, der Betrag.
+ * Wo das Knöllchen liegt: unter dem geparkten Fahrerwischer, Mitte quer bei x = TICKET.x. Das Wischblatt läuft auf
+ * TICKET.klemm über seiner Unterkante quer darüber (es hält den Zettel), der Zettel liegt flach auf dem Glas unter der
+ * Gummilippe – vom Fahrer aus also VOR dem ganzen Wischer, kein Teil des Wischers sticht durch ihn hindurch. Nur die
+ * obere Hälfte wellt sich etwas vom Glas weg (dort ist nie ein Wischer, solange der Zettel liegt: siehe
+ * Cockpit.ticketTick, er fliegt weg, sobald der Wischer losläuft).
  */
-function buildTicket() {
+export const TICKET = { w: 0.14, h: 0.196, x: -0.42, klemm: 0.015, neigung: 0.14, auf: 0.0003, flug: 0.9 };
+
+/** Punkt des geparkten Wischblatts (Mitte der Lippe) an der Stelle x quer zur Scheibe, in Scheiben-Koordinaten (x, u). */
+export function parkBlade(x, wp = WIPERS[0]) {
+  const c = Math.cos(wp.park);
+  const s = Math.sin(wp.park);
+  const pu = wp.pivot.clone().sub(WINDSHIELD.base).dot(WINDSHIELD.U);
+  // der Arm ab der Achse: längs d (cos, sin), der Versatz der Kröpfung hebt das Blatt quer dazu (−sin, cos)
+  const d = (x - wp.pivot.x + wp.offset * s) / c;
+  return { d, u: pu + d * s + wp.offset * c };
+}
+
+/**
+ * Das Knöllchen: ein Zettel (A5, 14 × 20 cm) außen auf der Scheibe, links vor dem Fahrer, unten vom geparkten
+ * Wischblatt gehalten (siehe TICKET). Zum Fahrer hin lesbar: Kopf „VERWARNUNG“, ein paar Zeilen, der Betrag.
+ */
+export function buildTicket() {
   const W = WINDSHIELD;
   const c = document.createElement('canvas');
   c.width = 128;
@@ -964,34 +1023,39 @@ function buildTicket() {
   x.font = '12px sans-serif';
   x.fillText('Ordnungsamt', 64, 48);
   x.fillStyle = '#9a9a9a';
-  for (let i = 0; i < 6; i++) x.fillRect(14, 62 + i * 13, i % 2 ? 72 : 100, 3);
+  for (let i = 0; i < 4; i++) x.fillRect(14, 60 + i * 12, i % 2 ? 72 : 100, 3);
+  // der Betrag über dem Streifen, den das Wischblatt und die Leiste darunter verdecken
   x.fillStyle = '#2a2a2a';
   x.font = 'bold 22px sans-serif';
-  x.fillText('50 €', 64, 160);
+  x.fillText('50 €', 64, 134);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  const TW = 0.14;
-  const TH = 0.196;
-  const geo = new THREE.PlaneGeometry(TW, TH, 6, 6);
-  // leicht gewellt und an der Unterkante vom Wischblatt angedrückt
+  const { w: TW, h: TH } = TICKET;
+  const geo = new THREE.PlaneGeometry(TW, TH, 6, 8);
+  // unten flach unter dem Wischblatt, darüber wellt er sich leicht vom Glas weg (lokal −z: nach außen)
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const px = pos.getX(i);
-    const pv = pos.getY(i);
-    const k = (pv + TH / 2) / TH;
-    pos.setZ(i, -(0.005 * Math.sin(px * 30) * k + 0.008 * k * k)); // lokal −z: von der Scheibe weg nach außen
+    const k = Math.max(0, (pos.getY(i) + TH / 2 - TICKET.klemm - 0.03) / (TH - TICKET.klemm - 0.03));
+    pos.setZ(i, -(0.002 * (1 + Math.sin(px * 30 + 1)) * k + 0.006 * k * k));
   }
   geo.computeVertexNormals();
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, side: THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, mat);
   // Scheibenkoordinaten: x quer, U die Scheibe hinauf, N nach außen; die Vorderseite (lokal +z) zeigt zum Fahrer
-  // hinein (−N), so bleibt die Basis rechtshändig und die Schrift lesbar
+  // hinein (−N), so bleibt die Basis rechtshändig und die Schrift lesbar. Gedreht etwa wie das Blatt, das ihn hält.
   const m = new THREE.Matrix4().makeBasis(W.X, W.U, W.N.clone().negate());
-  const zq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -0.12);
+  const zq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), TICKET.neigung);
   mesh.quaternion.setFromRotationMatrix(m).multiply(zq);
-  mesh.position.copy(W.base).addScaledVector(W.U, 0.36).addScaledVector(W.N, 0.006);
-  mesh.position.x = -0.58;
+  // die Mitte: vom Blatt aus senkrecht zu seiner Unterkante hinauf
+  const b = parkBlade(TICKET.x);
+  const up = TH / 2 - TICKET.klemm;
+  const cx = TICKET.x - Math.sin(TICKET.neigung) * up;
+  const cu = b.u + Math.cos(TICKET.neigung) * up;
+  mesh.position.copy(W.base).addScaledVector(W.U, cu).addScaledVector(W.N, TICKET.auf);
+  mesh.position.x = cx;
   mesh.renderOrder = 2;
+  mesh.userData.rest = { p: mesh.position.clone(), q: mesh.quaternion.clone() };
   return mesh;
 }

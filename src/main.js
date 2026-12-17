@@ -327,7 +327,7 @@ initBild(U);
 
 // --- Ton, Sprache, Eingabe, Oberfläche ---------------------------------------------
 const audio = new Audio();
-// das Autoradio (src/radio.js): zuerst aus, Taste R oder der Knopf in der Pause schaltet weiter
+// das Autoradio (src/radio.js): beim Laden aus, Taste R oder der Knopf in der Pause schaltet weiter
 const radio = new Radio();
 audio.enabled = settings.sound;
 audio.volume = settings.volume;
@@ -741,9 +741,10 @@ function startRun() {
     tvRun.picDone = true;
     takeAlbumShot(tvRun);
   }
-  // das Autoradio ist bei jeder Fahrt zuerst aus (radio.js; der Eigentümer, 27.11.2026: „Standardmäßig sollte das Radio
-  // aus sein“). (Audit 8, Befund UT-2, 16.12.2026: Es lief aus dem Titel oder dem Stream davor weiter)
-  radio.off();
+  // das Autoradio gehört zum Wagen: Was im Abspann oder im Titel läuft, spielt im neuen Stream weiter (der Eigentümer,
+  // 17.12.2026: „Wenn aber ein neuer Stream gestartet wird, wird das Radio gestoppt und spielt nicht weiter - das ist
+  // schade“; Audit 8 UT-2 hatte es hier ausgeschaltet). Beim Laden der Seite ist es zuerst aus („Standardmäßig sollte
+  // das Radio aus sein“, 27.11.2026).
   tabs.begin();
   save.streamNote = null;
   // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause in einem neu gezogenen)

@@ -83,6 +83,10 @@ ok(flagge('US') === '🇺🇸' && flagge('') === '', 'Flagge');
   ok(aus.spezial !== WASSERSPIEL && aus.jubelOffen, 'Wasserspiel an einem Brunnen ohne Wasser');
   ok(besonderesFor(11, hof, R, { jubel: true }).spezial === WASSERSPIEL, 'verschobenes Jubiläum kommt nicht');
   ok(besonderesFor(7, hof, za, { zustand: 'leer' }).spezial === STICKSTOFF, 'Stickstoff an leerem Brunnen fehlt');
+  // (an einem Brunnen, der nur aus ist, steht Wasser im Becken: „Ein Brunnen ohne Wasser“ wäre falsch)
+  let sa = 0;
+  for (let i = 0; i < 2000; i++) if (besonderesFor(7, hof, mulberry32(i), { zustand: 'aus' }).spezial === STICKSTOFF) sa++;
+  ok(sa === 0, 'Stickstoff „ohne Wasser“ an einem Brunnen, der nur aus ist und Wasser im Becken hat');
   let st = 0;
   for (let i = 0; i < 2000; i++) if (besonderesFor(7, hof, mulberry32(i)).spezial === STICKSTOFF) st++;
   ok(st === 0, 'Stickstoff an einem laufenden Brunnen');

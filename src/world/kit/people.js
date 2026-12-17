@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { PAL, CITY, mix, rng, makeKit, compose, Bau } from './citycore.js';
 import { bike } from './parts.js';
 import { masse, tube, ik, dreh, sub, add as vadd, norm as vnorm } from './mensch.js';
+import { DOG_AT } from './layout.js';
 
 const TAU = Math.PI * 2;
 const INK = 0x3b3537;
@@ -407,13 +408,31 @@ const strawHat = (b, c, r, s) => {
   b.F.lathe(c[0], c[1] + r * 0.5 + 0.05 * s, c[2] - 0.02 * s, [[r * 0.935, 0], [r * 0.93, 0.05 * s]], PAL.red, { seg: 10, top: false });
 };
 
+/**
+ * Maße des Hundes (dog) in seinen eigenen Koordinaten, für die Leine und ihre Prüfung (tools/leine-test.mjs): Rumpf
+ * und Kopf als Ellipsoid (Mitte, Halbachsen), Halsband (Ring um die Mitte, Radius, Höhe), wohin die Leine am Halsband
+ * greift (seitlich, zum Menschen hin, wo der Ring außerhalb des Fells liegt) und wie weit er sich im Sitzen dreht.
+ */
+export const HUND = {
+  rumpf: { c: [0, 0.26, 0], r: [0.17, 0.17 * 0.85, 0.17 * 1.35] },
+  kopf: { c: [0, 0.42, 0.2], r: [0.13, 0.13, 0.13] },
+  schnauze: { c: [0, 0.38, 0.32], r: [0.06, 0.06, 0.072] },
+  // das Schlappohr zum Menschen hin (b.xf im Hund: Kugel 0,055 m, hoch 1,6, flach 0,5, um 0,5 gekippt), großzügig
+  ohr: { c: [-0.124, 0.436, 0.17], r: [0.075, 0.09, 0.035] },
+  halsband: { c: [0, 0.3, 0.17], r: 0.1, h: 0.04 },
+  griff: [-0.1, 0.33, 0.17],
+  anflug: [-0.06, 0.02, 0],
+  sitzDreh: 0.4,
+};
+
 /** Hund an der Leine (Plüsch, sitzt bei p, schaut nach +z). */
 function dog(b, col = 0xc9a477, trot = null) {
   const { F, G } = b;
+  const { rumpf, kopf, halsband } = HUND;
   // sitzend schaut er ein wenig zur Seite, trabend geradeaus; Plüsch wie die Figuren (organisch, curve.js WEICH)
-  b.organisch(() => b.at(0, 0, 0, trot === null ? 0.4 : 0, () => {
-    F.ball(0, 0.26, 0, 0.17, col, { ws: 9, hs: 5, sz: 1.35, sy: 0.85 });
-    F.ball(0, 0.42, 0.2, 0.13, col, { ws: 9, hs: 5 });
+  b.organisch(() => b.at(0, 0, 0, trot === null ? HUND.sitzDreh : 0, () => {
+    F.ball(...rumpf.c, 0.17, col, { ws: 9, hs: 5, sz: 1.35, sy: 0.85 });
+    F.ball(...kopf.c, kopf.r[0], col, { ws: 9, hs: 5 });
     F.ball(0, 0.38, 0.32, 0.06, mix(col, 0xffffff, 0.35), { ws: 6, hs: 3, sz: 1.2 });
     F.ball(0, 0.4, 0.38, 0.025, INK, { ws: 5, hs: 3 });
     for (const sx of [-1, 1]) {
@@ -426,13 +445,62 @@ function dog(b, col = 0xc9a477, trot = null) {
       }
     }
     b.xf([0, 0.32, -0.2], [-0.8, 0, 0], 1, () => F.cyl(0, 0, 0, 0.035, 0.02, 0.2, col, { seg: 5 }));
-    F.lathe(0, 0.3, 0.17, [[0.1, 0], [0.1, 0.04]], PAL.red, { seg: 8, top: false });
+    F.lathe(halsband.c[0], halsband.c[1], halsband.c[2], [[halsband.r, 0], [halsband.r, halsband.h]], PAL.red, { seg: 8, top: false });
   }));
 }
 
 // Wo der Hund neben seinem Menschen sitzt und wo das Fahrrad lehnt (Ursprung der Figur)
-const DOG_AT = [0.62, 0, 0.42];
 const BIKE_AT = [0.62, 0, 0.1];
+
+/**
+ * Die Leine von der Hand (Figur-Koordinaten) bis zum Halsband des Hundes bei DOG_AT (sitzend gedreht wie in dog, sonst
+ * geradeaus): Punkte eines leicht durchhängenden Bogens. Michael 17.12.2026 („Clippingfehler“, Bild einer Passantin mit
+ * Hund): Sie endete in der Mitte des Halsbands, also im Hals, und hing davor unter das Halsband durch den Rücken. Jetzt
+ * greift sie seitlich außen am Ring (HUND.griff), und kein Punkt des Bogens liegt in Rumpf, Kopf, Schnauze oder Ohr: Wo er
+ * hineinhinge, wird er nach außen geschoben (Abstand: Dicke der Leine und zwei Zentimeter Luft).
+ */
+export function leinePunkte(hand, sitzt) {
+  const winkel = sitzt ? HUND.sitzDreh : 0;
+  const c = Math.cos(winkel);
+  const sn = Math.sin(winkel);
+  // Hund-Koordinaten -> Figur-Koordinaten (b.at: Drehung um y, dann DOG_AT) und zurück
+  const welt = ([x, y, z]) => [DOG_AT[0] + x * c + z * sn, y, DOG_AT[2] - x * sn + z * c];
+  const lokal = ([x, y, z]) => {
+    const dx = x - DOG_AT[0];
+    const dz = z - DOG_AT[2];
+    return [dx * c - dz * sn, y, dx * sn + dz * c];
+  };
+  // die letzten Zentimeter kommen von der Seite ans Halsband (HUND.anflug), unter dem Schlappohr durch; sonst striche
+  // die Leine über die Flanke: Die Hand ist hinter dem Hund, der Ring sitzt dicht am Fell
+  const end = welt(HUND.griff);
+  const vor = welt(HUND.griff.map((v, i) => v + HUND.anflug[i]));
+  const n = LEINE_TEILE - 1;
+  const len = Math.hypot(vor[0] - hand[0], vor[1] - hand[1], vor[2] - hand[2]);
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    // durchhängen: ein Zwanzigstel der Länge in der Mitte (drei Stücke: so viele Dreiecke wie die Plüschfigur, B10)
+    const p = [hand[0] + (vor[0] - hand[0]) * t, hand[1] + (vor[1] - hand[1]) * t - 0.05 * len * 4 * t * (1 - t), hand[2] + (vor[2] - hand[2]) * t];
+    pts.push(i === 0 ? p : welt(ausDemHund(lokal(p), LEINE_R + 0.02)));
+  }
+  pts.push(end);
+  return pts;
+}
+const LEINE_TEILE = 3;
+const LEINE_R = 0.012;
+/** Punkt (Hund-Koordinaten) aus Rumpf, Kopf, Schnauze und Ohr heraus: je Ellipsoid, um rand vergrößert, auf seine Hülle. */
+function ausDemHund(p, rand) {
+  let q = p;
+  for (let k = 0; k < 3; k++) {
+    for (const e of [HUND.rumpf, HUND.kopf, HUND.schnauze, HUND.ohr]) {
+      const r = e.r.map((v) => v + rand);
+      const d = [0, 1, 2].map((i) => (q[i] - e.c[i]) / r[i]);
+      const m = Math.hypot(...d);
+      if (m < 1 && m > 1e-6) q = [0, 1, 2].map((i) => e.c[i] + (d[i] / m) * r[i] * 1.001);
+    }
+  }
+  return q;
+}
 
 /** Luftballon an der Schnur ab der Hand: Herzform aus zwei Kugeln und einer Spitze. */
 function balloon(b, hand, col = PAL.red) {
@@ -584,12 +652,11 @@ function makePerson(b, kind, poseName, o = {}) {
   const extra = (bb, P) => extras.forEach((fn) => fn(bb, P));
   const info = figurNeu(b, { ...p, extra });
   // Leine bis zum Halsband des Hundes, der als eigener Baustein daneben sitzt (dogFor)
+  // (o.trabt: der Hund trabt mit, walkFrames; sonst sitzt er als eigener Baustein, gedreht wie in dog)
   if (K.p.dog && b.lod === 0) {
-    const h = info.P.hands[0];
-    const end = [DOG_AT[0] - 0.04, 0.31, DOG_AT[2] + 0.17];
-    const mid = [(h[0] + end[0]) / 2, Math.min(h[1], end[1]) - 0.08, (h[2] + end[2]) / 2];
-    b.F.rod(h, mid, 0.012, PAL.red, { seg: 3 });
-    b.F.rod(mid, end, 0.012, PAL.red, { seg: 3 });
+    const pts = leinePunkte(info.P.hands[0], !o.trabt);
+    if (o.leine) o.leine.push(pts);
+    for (let i = 1; i < pts.length; i++) b.F.rod(pts[i - 1], pts[i], LEINE_R, PAL.red, { seg: 3 });
   }
   const balloonPose = K.p.balloon && (pose === 'stand' || pose === 'walk');
   // Schilder ragen über den Kopf: die Höhe zählt bis zur Oberkante des Schilds (Sichtprüfung, Schattenhülle)
@@ -820,9 +887,10 @@ const STAND_POSE = { ...POSES.stand, dip: 0 };
 export function walkFrames(kind, dogCol = 0xc9a477) {
   const K = KINDS[kind];
   const hold = !!(K.p.stick || K.p.dog);
+  const leine = [];
   const make = (pose, trot) => {
     const b = new Bau({ lod: 0, fade: 0.9, low: 0.84 });
-    makePerson(b, kind, pose);
+    makePerson(b, kind, pose, { trabt: true, leine });
     if (K.p.dog) b.at(DOG_AT[0], 0, DOG_AT[2], 0, () => dog(b, dogCol, trot));
     return b.done({ name: kind + '_gehend', kind: 'person', tints: K.tints });
   };
@@ -831,7 +899,17 @@ export function walkFrames(kind, dogCol = 0xc9a477) {
   // längere Beine als die Plüschfigur, längere Schritte (mensch.js masse().schritt); der Fuß am Boden gleitet mit
   const s = K.p.s ?? 1;
   const schritt = masse(s, K.p.statur ?? 1).schritt;
-  return { walk, stand: make(STAND_POSE, 0), s, stride: STRIDE * s * schritt, hold, dog: K.p.dog ? DOG_AT : null };
+  const stand = make(STAND_POSE, 0);
+  // leine: Punkte der Leine je Bild (die Schritte, dann der Stand), für tools/leine-test.mjs
+  return { walk, stand, s, stride: STRIDE * s * schritt, hold, dog: K.p.dog ? DOG_AT : null, leine };
+}
+
+/** Punkte der Leine einer stehenden Art mit Hund (Baustein art_haltung), der Hund sitzt daneben: für die Prüfung. */
+export function leineVon(name) {
+  const [kind, pose] = name.split('_');
+  const leine = [];
+  makePerson(new Bau({ lod: 0 }), kind, pose, { leine });
+  return leine[0] ?? null;
 }
 
 /** Menschen. kit.pick(rnd, { kinds, poses }) wählt einen passenden Namen. */
