@@ -325,17 +325,11 @@ function schwerGeometry() {
   if (geoCache.has('schwer')) return geoCache.get('schwer');
   const z = (u) => u - TRUCK_L / 2;
   const parts = [];
-  // Tieflader: flache Ladefläche, Rahmen, Achsen
+  // Tieflader: flache Ladefläche mit gelbem Rand. Räder, Achsen und Fahrgestell bringt das Netz des Sattelzugs mit
+  // (models/autobau.js lkwNetz). Bis zum 17.12.2026 standen hier noch sechs eigene Reifen ohne Felge aus der Zeit vor
+  // dem Bauplan: Seit Paket B7 steckten sie halb in den Rädern des Netzes (beim Fahrgestell des Sattelzugs gefunden).
   parts.push(colorize(boxAt(SCHWER_W, 0.22, 13.4, 0, 1.08, z(9.8)), 0x3b3d42));
   for (const s of [-1, 1]) parts.push(colorize(boxAt(0.08, 0.3, 13.4, s * (SCHWER_W / 2 - 0.04), 1.2, z(9.8)), 0xf2c230));
-  for (const u of [12.6, 13.9, 15.2]) {
-    for (const s of [-1, 1]) {
-      const tire = new THREE.CylinderGeometry(0.45, 0.45, 0.55, 16);
-      tire.rotateZ(Math.PI / 2);
-      tire.translate(s * 1.1, 0.45, z(u));
-      parts.push(colorize(tire, 0x121212));
-    }
-  }
   // der Brunnen: achteckiges Becken, Säule, Schale, Kugel obenauf
   const stone = 0xc9b48e;
   const basin = new THREE.CylinderGeometry(1.42, 1.5, 0.85, 8);
