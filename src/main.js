@@ -533,7 +533,7 @@ const menus = new Menus(app, {
     audio.init();
     audio.click();
   },
-  action: (a, b) => {
+  action: (a, b, q) => {
     if (a === 'start' || a === 'restart') startRun();
     else if (a === 'resume') resume();
     else if (a === 'quit') {
@@ -544,6 +544,10 @@ const menus = new Menus(app, {
     else if (a === 'radio') {
       radioCycle();
       if (b) b.textContent = radioButtonLabel();
+    } else if (a === 'stadtpolizei' && q) {
+      // Abspann nach der Verhaftung: Die Stadtpolizei antwortet (eine Antwort zur Zeit, die neue ersetzt die alte)
+      speech.stopAll();
+      speech.say(q.antwort, 'stadtpolizei', { priority: true });
     }
   },
   back: () => {},

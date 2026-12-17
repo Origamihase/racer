@@ -764,6 +764,17 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .beruf-k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); font-weight: 700; }
 .beruf-v { font-size: 19px; font-weight: 800; margin: 4px 0 2px; }
 .beruf-src { font-size: 12px; color: var(--sub); }
+/* Abspann nach der Verhaftung: das Gespräch mit der Stadtpolizei (menus.js stadtpolizeiBlock) */
+.stadtpolizei { margin: 12px 0 6px; background: linear-gradient(135deg, rgba(40,90,200,0.22), rgba(40,90,200,0.06)); border: 1px solid rgba(110,160,255,0.45); border-radius: 12px; padding: 12px 14px; text-align: left; }
+.stadtpolizei h3 { margin: 0 0 4px; }
+.sp-durchsage { font-size: 13px; color: var(--sub); margin: 0 0 8px; font-style: italic; }
+.sp-zeile { margin: 0 0 10px; }
+.sp-zeile p { margin: 2px 0; }
+.sp-a b { color: #9cc2ff; }
+.sp-q { font-size: 12px; color: var(--sub); }
+.sp-fragen { max-width: 520px; gap: 6px; margin-top: 6px; }
+.sp-fragen .btn { font-size: 14px; padding: 8px 12px; text-align: left; }
+.sp-ende { font-size: 13px; color: var(--sub); margin: 6px 0 0; }
 .over-photos { display: flex; gap: 10px; flex-wrap: wrap; }
 .over-photos figure { margin: 0; background: #fbfaf5; padding: 5px 5px 8px; border-radius: 3px; width: 140px; color: #222; transform: rotate(-2deg); }
 .over-photos figure:nth-child(2) { transform: rotate(2deg); }

@@ -5,7 +5,7 @@
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
-  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES,
+  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET,
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock, mulberry32 } from '../util.js';
 import { zufallKeim } from '../zufall.js';
@@ -353,6 +353,9 @@ export class Game {
     this.funklochT = -99; // wann das letzte Funkloch begann (FACTS.netz)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
     this.policeCar = null;
+    // wer die Polizei Gifhorn rammt, wird verhaftet (arrest); Prüfstände, die endlos durchfahren (tools/dauerfahrt.mjs,
+    // wie dort maxHits), schalten es ab
+    this.verhaftbar = true;
     this.shoulderWarned = false;
     // Trödeladam (TROEDEL): Sekunden im Stand und unter dem Tempo des Navis, wann der Chat ihn zuletzt so nannte
     this.troedel = { standT: 0, slowT: 0, lastT: -99, n: 0 };
@@ -956,9 +959,13 @@ export class Game {
     this.ui.damage();
     // OMI tröstet (nie über Verletzungen): erster Rempler, weitere, der letzte Punkt; frontal mit eigenen Sätzen (den
     // letzten Punkt sagt dann der Rand)
+    // die Polizei Gifhorn gerammt: Festnahme, der Stream endet sofort (arrest) – auch mit Karosserie-Punkten übrig
+    if (e.car.behavior === 'polizei' && this.verhaftbar) {
+      this.arrest(e.car);
+      return;
+    }
     const kind = front ? 'frontal' : left === 1 ? 'last' : p.hits === 1 ? 'first' : 'more';
     if (left > 0) this.later(0.6, () => this.say(damageLine(kind, e.zone), left === 1 || front ? 'worried' : 'talk', { priority: false }));
-    if (e.car.behavior === 'polizei') this.chat('Ausgerechnet die Polizei Gifhorn 😱');
     this.burst(front ? CHAT.frontal : CHAT.crash, 3, 2);
     this.dsMoment('rempler');
     if (left <= 0) {
@@ -970,6 +977,19 @@ export class Game {
     this.later(WAVE.afterCrash, () => this.waveAt('unfall'));
     const what = front ? '🧸 Frontal-Rempler!' : '🧸 Rempler!';
     this.ui.toast(left === 1 ? `${what} Nur noch ein Karosserie-Punkt!` : `${what} Noch ${left} Karosserie-Punkte`, 'bad');
+  }
+
+  /**
+   * Mini Adam hat die Polizei Gifhorn gerammt (der Eigentümer, 17.12.2026: „Wenn man ein Polizeiauto rammt, sollte man
+   * von der Polizei Gifhorn verhaftet werden. Der Stream endet dann sofort.“). Der Streifenwagen hält mit Blaulicht an
+   * (traffic.js halt), der Chat schreibt noch, dann endet der Stream ('verhaftet'); den Rempler bezahlt die Abrechnung
+   * wie jeden. Im Abspann folgt das Gespräch mit der Stadtpolizei (data.js STADTPOLIZEI).
+   */
+  arrest(car) {
+    car.halt = true;
+    // (nach end() läuft keine Uhr der Fahrt mehr: der Chat schreibt gleich, nicht über later)
+    for (const line of shuffle(CHAT.verhaftet).slice(0, 3)) this.chat(line);
+    this.end('verhaftet');
   }
 
   /** Haarscharf überholt (MANOEUVRE): Impuls, Ton, Chat und Lob – und nach mehreren kurz hintereinander die Serie. */
@@ -1069,7 +1089,12 @@ export class Game {
     if (reason === 'akku') this.say('Akku leer. Die Stream-Technik verabschiedet sich.', 'sleep');
     else if (reason === 'werkstatt') this.say('Bitte einen Werkstatttermin vereinbaren.', 'dizzy');
     else if (reason === 'stream') this.say('Gute Nacht, Chat!', 'sleep');
-    if (reason !== 'quit') this.onMood(reason === 'werkstatt' ? 'ouch' : 'sleepy', 1);
+    else if (reason === 'verhaftet') {
+      // OMI sagt, was los ist; danach die echte Sprachdurchsage aus dem Live-Bereich (Fräulein Kassandra)
+      this.say(VERHAFTET.omi, 'worried');
+      this.speech.say(VERHAFTET.durchsage, 'kassandra', { priority: true });
+    }
+    if (reason !== 'quit') this.onMood(reason === 'werkstatt' || reason === 'verhaftet' ? 'ouch' : 'sleepy', 1);
   }
 
   /**
