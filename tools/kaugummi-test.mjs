@@ -9,7 +9,7 @@
 //   6. Kaugummi-Heft im Spielstand (cleanHeft), Zufall je Stream (gleiche Saat, gleiche Runde)
 //   7. Im Spiel: Taste, Knopf, Rechnung, Abspann, Szenen ruhen
 import { readFileSync } from 'node:fs';
-import { Trip } from '../src/game/trip.js';
+import { Trip, PROFILES } from '../src/game/trip.js';
 import { findPlace, places } from '../src/map/graph.js';
 import { autoTarget, squareOf } from '../src/world/xxl/plan.js';
 import { chargeOf } from '../src/world/xxl/charge.js';
@@ -429,8 +429,35 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0 } = 
   ok(!('kgBrake' in Arrival.prototype) && !/kgBrake/.test(src('main.js')) && !/kgBrake/.test(src('game/kaugummi.js')), 'kein automatischer Halt am Automaten mehr (Arrival, main.js, Spiel)');
 }
 {
-  // Zeichen in Navi (Nahansicht) und Karte
-  ok(/type: 'kaugummi'/.test(src('map/roadahead.js')) && /mk\.type === 'kaugummi'/.test(src('map/navview.js')), 'Navi: Automat an seinem Platz in der Nahansicht');
+  // Zeichen in Navi (Nahansicht) und Karte: Auf der Fahrt nach Borken (Hessen) steht der Automat als Zeichen genau
+  // dort, wo die Welt ihn baut (rechts neben der Straße); wie das Navi die Zeichen malt, prüft map-test (Zeichen am
+  // Straßenrand), hier nur, dass es Zeichen dieser Art malt
+  const { closeScene } = await import('../src/map/roadahead.js');
+  const { POI_COLOR } = await import('../src/map/symbols.js');
+  // (eigener Zufall, danach wieder der alte: die Abschnitte dahinter sehen dieselbe Folge wie vorher)
+  const zufall = Math.random;
+  Math.random = mulberry32(5);
+  const trip = new Trip({ rng: Math.random });
+  const want = findPlace('Borken (Hessen)');
+  trip.setTarget(want);
+  let sAt = trip.s;
+  let hit = null;
+  for (let i = 0; i < 200000 && !hit; i++) {
+    sAt += 5;
+    trip.update(sAt, autoTarget(trip));
+    const sec = trip.cur.sections.find((c) => c.kind === 'stadt' && c.place === want && !c.start);
+    const a = sec && automatOf(sec);
+    if (!a || a.s - trip.s > 900) continue;
+    const mk = closeScene(trip).marks.find((m) => m.type === 'kaugummi' && m.key === 'k' + sec.id);
+    // quer: so weit rechts der Straßenmitte wie der Pfosten in der Welt (Mitte der Fahrstreifen wie roadahead.js MID)
+    const lanes = PROFILES[sec.profile].lanes;
+    hit = { mk, ahead: a.s - trip.s, rechts: a.x - lanes.reduce((m, l) => m + l.x, 0) / lanes.length };
+  }
+  Math.random = zufall;
+  const mk = hit && hit.mk;
+  const quer = mk ? mk.X - mk.Xr : NaN;
+  ok(mk && Math.abs(mk.d - hit.ahead) < 0.01 && hit.rechts > 0 && Math.abs(quer - hit.rechts) < 0.01, `Navi: Automat an seinem Platz in der Nahansicht (${hit ? Math.round(hit.ahead) + ' m voraus' : 'nie in Reichweite'}${mk ? `, ${quer.toFixed(2)} m rechts der Straßenmitte, Welt ${hit.rechts.toFixed(2)} m` : ', ohne Zeichen'})`);
+  ok(!!POI_COLOR.kaugummi && /POI_COLOR\[mk\.type\]/.test(src('map/navview.js')), 'Navi malt Zeichen der Art kaugummi');
   ok(/hatAutomat\(places\[i\]\)/.test(src('map/navview.js')) && /hatAutomat\(places\[i\]\)/.test(src('ui/mapscreen.js')), 'Navi und große Karte: 🍬 neben Orten mit Automat');
 }
 // --- 8. Kaugummi-Heft im Album -----------------------------------------------------------------------------------------------
