@@ -68,9 +68,12 @@ export const DEFAULT_SAVE = {
   jubelOffen: false,
   // Buchführung der Tabs (src/main/tabs.js; Folge zu Audit 9, 17.12.2026): era – die Zeit des Spielstands seit dem
   // letzten Zurücksetzen (resetSave gibt ihm eine neue Kennung; was ein Tab davor geändert hat, trägt er danach nicht
-  // mehr nach); vv – je Tab, wie viele seiner Änderungen in diesem Stand stecken und bei welchem n er zuletzt eine
-  // schrieb ({ [tab]: [k, n] }); n – wie viele Schreibvorgänge mit neuem Inhalt zu diesem Stand führten
+  // mehr nach); gone – die Zeiten, die Zurücksetzen abgelöst hat (die jüngste zuerst, höchstens GONE_MAX): Ein Stand
+  // aus einer davon kommt von einem Tab, der das Zurücksetzen noch nicht kannte; vv – je Tab, wie viele seiner
+  // Änderungen in diesem Stand stecken und bei welchem n er zuletzt eine schrieb ({ [tab]: [k, n] }); n – wie viele
+  // Schreibvorgänge mit neuem Inhalt zu diesem Stand führten
   era: '',
+  gone: [],
   vv: {},
   n: 0,
 };
@@ -170,6 +173,7 @@ export function parseSave(raw) {
       // (steht keine Buchführung da, schrieb ein Stand des Spiels vor dem 17.12.2026 – oder dessen Zurücksetzen: era und
       // vv null, src/main/tabs.js beginnt dann eine eigene Zeit)
       era: typeof data.era === 'string' ? data.era : null,
+      gone: Array.isArray(data.gone) ? data.gone.filter((e) => typeof e === 'string').slice(0, GONE_MAX) : [],
       vv: cleanVv(data.vv),
       n: Number.isInteger(data.n) && data.n >= 0 ? data.n : 0,
     };
@@ -487,6 +491,8 @@ function trimPictures() {
  * verlor, kommt nach Millisekunden an – nach so vielen Schreibvorgängen keiner mehr.)
  */
 export const VV_SPAN = 64;
+/** So viele abgelöste Zeiten merkt sich ein Spielstand (gone): mehr Zurücksetzen, während ein Tab schläft, gibt es nicht. */
+export const GONE_MAX = 8;
 
 /** Die Buchführung vv eines gelesenen Stands ({ [tab]: [k, n] }), oder null, wenn dort keine steht. */
 export function cleanVv(raw) {
@@ -559,7 +565,11 @@ function zaehler(b, o, t) {
  * denselben Stream im selben Augenblick gebucht, stand er sonst zweimal im Guthaben; trug ein Tab seine Abrechnung, die
  * nur den Rest nach der Teilbuchung eines dritten Tabs buchte, auf einen Stand ohne diese Teilbuchung nach, fehlte sie).
  * Fehlt der Eintrag in theirs, kannte theirs den Stream nicht – außer er ist dort aus der Liste gefallen (trimSettled:
- * die Liste seiner Art ist voll, und jeder darin ist jünger): Dann gilt er als unverändert.
+ * die Liste einer Art ist voll, und jeder darin ist jünger): Dann gilt er als unverändert. Einer der beiden Arten, nicht
+ * nur seiner: Eine Teilbuchung in base kann in theirs inzwischen fertig gebucht und aus der Liste der fertigen gefallen
+ * sein. (Kannte theirs ihn wirklich nicht, fehlte die Teilbuchung im Guthaben – dazu müsste der Tab, der theirs schrieb,
+ * acht jüngere Streams fertig gebucht haben, ohne die Teilbuchung je gelesen zu haben; zweite Durchsicht, 17.12.2026,
+ * nicht nachgestellt.)
  */
 function settledMerge(B, ours, theirs, out) {
   const id = (e) => e.tab + '|' + e.since;
@@ -758,8 +768,11 @@ export function storeSave(save, buch = null) {
  * Speicher noch fehlt, trägt er nicht mehr nach – Gelöschtes kommt nicht zurück. Der alte Stand bleibt bis dahin im
  * Speicher stehen: Ein anderer Tab, der im Augenblick dazwischen liest, fände sonst keinen (Durchsicht der Folge zu
  * Audit 9, 17.12.2026: Er hielt den leeren für den Nachfolger seines Stands und schrieb sein Guthaben als Minus zurück).
+ * prev: der Stand davor – seine Zeit kommt in gone. Schreibt danach ein Tab, der das Zurücksetzen noch nicht kannte,
+ * einen Stand dieser Zeit, wissen alle anderen, dass er überholt ist (zweite Durchsicht, 17.12.2026: Ein dritter Tab
+ * übernahm ihn und verlor, was er nach dem Zurücksetzen getan hatte, bis zu einem ganzen Stream).
  */
-export function resetSave() {
+export function resetSave(prev = null) {
   try {
     localStorage.removeItem(PIC_KEY);
   } catch (e) {
@@ -767,5 +780,6 @@ export function resetSave() {
   }
   const fresh = structuredClone(DEFAULT_SAVE);
   fresh.era = writeId();
+  if (prev && typeof prev.era === 'string') fresh.gone = [prev.era, ...(Array.isArray(prev.gone) ? prev.gone : [])].filter((e) => typeof e === 'string').slice(0, GONE_MAX);
   return fresh;
 }

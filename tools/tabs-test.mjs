@@ -23,6 +23,8 @@
 //    neue öffnet sich – dann steht jeder Stream genau einmal im Guthaben, in Strecke und Statistik: mit seinen Zahlen vom
 //    Ende, oder, endete seine Seite vorher, mit denen seines letzten Zwischenstands; jeder Kauf, jeder Besuch und jeder
 //    gezählte Stammgast genau einmal.
+// 2b. Zufallsabläufe mit Zurücksetzen: Am Ende zählt genau, was eine Seite in der Zeit des Spielstands tat, die am Ende
+//    gilt (zweite Durchsicht der Folge zu Audit 9, 17.12.2026).
 // 3. Die Sperre je Tab.
 // 4. Statisch: Außer save.js und main/tabs.js schreibt niemand im Spiel den Spielstand (storeSave, localStorage).
 // node tools/tabs-test.mjs
@@ -390,8 +392,9 @@ class Seite {
     // die Kopie des Speichers dieser Seite (beim Laden der Stand im Browser), und was sie selbst zuletzt geschrieben hat
     this.cache = new Map(w.box);
     this.mine = new Map();
-    // ein Stammgast ist gezählt (game.start), aber noch nicht geschrieben
-    this.stammOffen = false;
+    // so viele Stammgäste sind gezählt (game.start), aber noch nicht geschrieben (mehr als einer, wenn ein Schreibvorgang
+    // scheiterte: Speicher voll)
+    this.stammOffen = 0;
     // die Einstellungen dieser Seite (main.js settings)
     this.settings = null;
   }
@@ -426,8 +429,8 @@ class Seite {
     this.tabs.store = () => {
       const ok = store();
       if (ok && this.stammOffen) {
-        this.stammOffen = false;
-        w.stamm++;
+        w.stamm += this.stammOffen;
+        this.stammOffen = 0;
       }
       return ok;
     };
@@ -451,7 +454,7 @@ class Seite {
     const st = this.save.stamm || (this.save.stamm = {});
     const e = st[GAST] || (st[GAST] = { n: 0, m: 0, b: 0, towns: [] });
     e.n++;
-    this.stammOffen = true;
+    this.stammOffen++;
   }
   // main.js buy: mit dem neuesten Guthaben entscheiden (fresh), dann kaufen und schreiben
   kaufen(id, preis) {
@@ -479,7 +482,7 @@ class Seite {
   // dieser Seite sind danach die des neuen Stands
   zuruecksetzen() {
     this.tabs.write(() => {
-      const fresh = resetSave();
+      const fresh = resetSave(this.save);
       for (const k of Object.keys(this.save)) delete this.save[k];
       Object.assign(this.save, fresh);
     });
@@ -533,6 +536,12 @@ class Seite {
 
 const stored = () => loadSave();
 const near = (a, b) => Math.abs(a - b) < 1e-6;
+/** Ein Spielstand, wie ihn ein Stand des Spiels von vor dem 17.12.2026 schreibt: ohne Buchführung der Tabs. */
+const altStand = (s) => {
+  const o = { ...s };
+  for (const k of ['era', 'gone', 'vv', 'n']) delete o[k];
+  return o;
+};
 
 /** Alles gebucht, genau einmal? (lies: der Spielstand im Speicher gegen die Streams der Welt) */
 function balanced(w, was) {
@@ -990,11 +999,7 @@ for (const mode of MODES) {
   // Stand ohne Minus (vorher: −500 € und −12 Streams, für immer), und der Stream, der dabei lief, zählt darin einmal.
   for (const dazwischen of ['nachsehen', 'zwischenstand']) {
     const w = new Welt(mode);
-    const alt = (s) => {
-      const o = { ...s };
-      for (const k of ['era', 'vv', 'n']) delete o[k];
-      return o;
-    };
+    const alt = altStand;
     w.box.set(SAVE_KEY, JSON.stringify(alt({ ...DEFAULT_SAVE, wallet: 500, stats: { ...DEFAULT_SAVE.stats, runs: 12 }, visits: { Hanau: 3 }, ...(dazwischen === 'nachsehen' ? { wid: 'alt-1' } : {}) })));
     const a = await w.open('a');
     const b = await w.open('b');
@@ -1200,6 +1205,141 @@ for (const mode of MODES) {
     const s = stored();
     ok(Object.keys(s.vv).length <= VV_SPAN + 1 && s.visits.Hanau === n, `${L}: nach ${n} Tabs nacheinander: ${Object.keys(s.vv).length} Einträge in der Buchführung (höchstens ${VV_SPAN + 1}), ${s.visits.Hanau} Besuche`);
   }
+
+  // --- Zweite Durchsicht der Folge (17.12.2026, audit9/folge-review2.md): je Befund ein fester Ablauf ---
+  // Befund 1: A setzt zurück. C streamt, weiß es schon und besucht Hanau; B weiß es noch nicht und schreibt aus seiner
+  // alten Kopie (den Zwischenstand seines neueren Streams, oder einen Besuch in Kassel). C liest das und schreibt noch
+  // einmal, bevor A zurückschreibt – oder geht zu, oder B stirbt gleich nach seinem Schreibvorgang. Was C seit dem
+  // Zurücksetzen getan hat, bleibt: sein Stream ganz, sein Besuch; der Stream von B zählt mit seinem letzten
+  // Zwischenstand, auch wenn B ihn nie wieder schreibt (Regel 1 und 3); sein Besuch aus der alten Kopie ist mit dem
+  // Zurücksetzen fort (Gegenstück: B kannte das Zurücksetzen schon, dann zählt er). Vorher übernahm C den überholten Stand,
+  // legte, was er seither getan hatte, als Änderung einer anderen Zeit beiseite, und es war fort – der Besuch, ein ganzer
+  // Stream (in allen zwölf Abläufen der Durchsicht).
+  for (const art of ['endet', 'besuch', 'zu', 'stirbt']) {
+    for (const kennt of [false, true]) {
+      const was = `${L}: Zurücksetzen, dann schreibt ein Tab aus seiner alten Kopie (${art === 'stirbt' ? 'B stirbt gleich danach' : 'C ' + art}${kennt ? ', B kennt es schon' : ''})`;
+      const neuer = art === 'endet' || art === 'stirbt';
+      const w = new Welt(mode);
+      const a = await w.open('a');
+      const b = await w.open('b');
+      const c = await w.open('c');
+      await w.idle();
+      await w.act(c, () => c.start());
+      await w.act(c, () => c.drive(100, 500));
+      await w.act(c, () => c.interim());
+      await w.idle();
+      if (neuer) {
+        // B startet einen neueren Stream (noch ohne Zwischenstand), alle wissen es
+        w.clock += 1000;
+        await w.act(b, () => b.start());
+        await w.act(b, () => b.einstellen(mulberry32(7)));
+        await w.idle();
+      }
+      const alt = stored().era;
+      // A setzt zurück; C und A wissen es, B noch nicht (sein Hauptfaden ist beschäftigt) – außer im Gegenstück
+      await w.act(a, () => a.zuruecksetzen());
+      w.vergessen();
+      await w.fresh(c);
+      await w.act(c, () => c.besuchen('Hanau'));
+      await w.fresh(a);
+      if (kennt) await w.fresh(b);
+      // B schreibt: den Zwischenstand seines Streams (Regel 1 bucht vorher den von C) oder einen Besuch
+      if (neuer) {
+        await w.act(b, () => b.drive(20, 100), true);
+        await w.act(b, () => b.interim(), true);
+      } else {
+        await w.act(b, () => b.besuchen('Kassel'), true);
+        // (aus der alten Kopie: mit dem Zurücksetzen fort)
+        if (!kennt) delete w.besuche.Kassel;
+      }
+      if (!kennt) ok(stored().era === alt && c.save.era !== alt, `${was}: Im Speicher steht kein Stand der alten Zeit – der Fall prüft nichts`);
+      // C liest ihn (der Stream von B ist neuer: C endet hier und rechnet ab), und B stirbt jetzt oder lebt weiter
+      await w.fresh(c);
+      if (art === 'stirbt') w.kill(b);
+      if (art === 'zu') {
+        await w.act(c, () => c.end());
+        await w.run(c, () => c.pagehide(false));
+        w.kill(c);
+      } else {
+        if (art === 'besuch') await w.act(c, () => c.drive(5, 5));
+        await w.act(c, () => c.interim());
+      }
+      await w.fresh(a);
+      await w.idle();
+      if (!b.dead && b.game && b.game.open) {
+        await w.act(b, () => b.drive(10, 10));
+        await w.act(b, () => b.end());
+      }
+      if (c.game && c.game.open) await w.act(c, () => c.end());
+      await w.idle();
+      // (finish: alle Seiten zu, eine neue bucht, was liegen blieb – jeder Stream, Besuch und Stammgast genau einmal)
+      await finish(w, was);
+      const s = stored();
+      const streams = [c.game.rec.final, ...(neuer ? [b.game.rec.final || b.game.rec.written] : [])];
+      const soll = {
+        wallet: streams.reduce((x, r) => x + r.money, 0),
+        runs: streams.length,
+        km: streams.reduce((x, r) => x + r.distance, 0) / 1000,
+        visits: { Hanau: 1, ...(!neuer && kennt ? { Kassel: 1 } : {}) },
+      };
+      const ist = { wallet: s.wallet, runs: s.stats.runs, km: s.stats.reiseKm, visits: s.visits };
+      ok(near(ist.wallet, soll.wallet) && ist.runs === soll.runs && near(ist.km, soll.km) && JSON.stringify(ist.visits) === JSON.stringify(soll.visits), `${was}: Im Speicher ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`);
+      ok(s.era !== alt, `${was}: Am Ende steht ein Stand der alten Zeit da`);
+    }
+  }
+  // Befund 2: Ein Stand des Spiels von vor dem 17.12.2026 setzt einen langen Spielstand zurück – sein neuer Stand hat
+  // keine Buchführung, n beginnt wieder bei 0. Danach besucht A Hanau und B im selben Augenblick Fulda: Beide zählen.
+  // (Vorher vergaß A jede neue Änderung, sobald er sie schrieb – er hatte ein n über VV_SPAN gesehen –, und konnte sie
+  // nicht mehr nachtragen. Gegenstück: derselbe Ablauf ohne das Zurücksetzen.)
+  for (const zurueck of [true, false]) {
+    const was = `${L}: ${VV_SPAN + 6} Schreibvorgänge, ${zurueck ? 'dann setzt ein alter Stand des Spiels zurück' : 'ohne Zurücksetzen'}, dann zwei Besuche im selben Augenblick`;
+    const w = new Welt(mode);
+    const a = await w.open('a');
+    const b = await w.open('b');
+    await w.idle();
+    for (let i = 0; i < VV_SPAN + 6; i++) await w.act(a, () => a.besuchen('Ort' + (i % 5)));
+    await w.idle();
+    ok(a.tabs.maxN > VV_SPAN, `${was}: A hat kein n über ${VV_SPAN} gesehen (${a.tabs.maxN}) – der Fall prüft nichts`);
+    if (zurueck) {
+      w.write(SAVE_KEY, null);
+      w.write(SAVE_KEY, JSON.stringify(altStand({ ...DEFAULT_SAVE, wid: 'alt-zurueck' })));
+      w.vergessen();
+      await w.idle();
+      ok(stored().n === 0 && !Object.keys(stored().visits).length, `${was}: Der alte Stand setzt nicht zurück – der Fall prüft nichts`);
+    }
+    await w.act(a, () => a.besuchen('Hanau'));
+    await w.act(b, () => b.besuchen('Fulda'), true);
+    await w.idle();
+    const s = stored();
+    ok(s.visits.Hanau === 1 && s.visits.Fulda === 1, `${was}: Hanau ${s.visits.Hanau}, Fulda ${s.visits.Fulda} statt je 1`);
+    await finish(w, was);
+  }
+  // Befund 3: Ein Besuch kommt nicht in den Speicher (voll oder gesperrt); danach nimmt er wieder an, und die Seite geht
+  // ohne offenen Stream zu oder wird eingefroren: Beim Verlassen schreibt sie ihn. (Vorher schrieb sie ohne Stream nur,
+  // was dem Stand im Speicher fehlte, seit ein anderer darüber geschrieben hatte – nicht, was nie hineinkam. Gegenstück:
+  // mit offenem Stream.)
+  for (const [weg, stream] of [['zu', false], ['eingefroren', false], ['zu, Stream offen', true]]) {
+    const was = `${L}: Speicher voll, dann wieder frei, dann ${weg}`;
+    const w = new Welt(mode);
+    const setItem = globalThis.localStorage.setItem;
+    globalThis.localStorage.setItem = (k, v) => {
+      if (w.current && w.current.voll) throw Object.assign(new Error('Speicher voll'), { name: 'QuotaExceededError' });
+      return setItem(k, v);
+    };
+    const a = await w.open('a');
+    await w.idle();
+    if (stream) await w.act(a, () => a.start());
+    a.voll = true;
+    await w.act(a, () => a.besuchen('Hanau'));
+    ok(!stored().visits.Hanau && a.tabs.log.some((d) => d.n === undefined), `${was}: Der Besuch kam doch in den Speicher – der Fall prüft nichts`);
+    a.voll = false;
+    if (weg === 'eingefroren') {
+      await w.freeze(a);
+      w.kill(a);
+    } else await w.close(a);
+    ok(stored().visits.Hanau === 1, `${was}: Hanau ${stored().visits.Hanau || 0} statt 1, nachdem die Seite endete`);
+    await finish(w, was);
+  }
 }
 
 // --- 2. Zufallsabläufe ------------------------------------------------------------------------------------------------
@@ -1348,6 +1488,177 @@ for (const mode of MODES) {
 }
 console.log(`Zufallsabläufe: ${RUNS} je Art der Sperren, ${actions} Handlungen`);
 
+// --- 2b. Zufallsabläufe mit Zurücksetzen (zweite Durchsicht der Folge, 17.12.2026) -------------------------------------
+// Bis zu vier Tabs: Geschenke ins Guthaben (für eine Buchung), Käufe, Besuche, Folgen im Album, Einstellungen und
+// Zurücksetzen, auch im selben Augenblick und aus alten Kopien; dazu öffnen, schließen, neu laden, abstürzen, einfrieren
+// und auftauen, bfcache. Am Ende zählt jede Handlung genau dann, wenn die Seite gleich nach ihrem Schreibvorgang in der
+// Zeit des Spielstands war, die am Ende gilt – was sie in einer älteren tat, ist mit dem Zurücksetzen fort. Jeder vierte
+// Ablauf auch mit Streams (dann ohne Prüfung des Guthabens: Ein Stream, der über ein Zurücksetzen läuft, bucht ganz in
+// den neuen Stand). Grenze: Zwei Folgen mit derselben Nummer – ein Tab nahm sie, während ein anderer seine nachtrug –
+// zählen einmal (PRUEFEN.md).
+const RESETS = Number(process.env.TABS_RESETS) || 150;
+let resetLaeufe = 0;
+for (const mode of MODES) {
+  for (let seed = 1; seed <= RESETS; seed++) {
+    if (process.env.TABS_NUR && process.env.TABS_NUR !== `z:${mode || 'ohne'}:${seed}`) continue;
+    const rnd = mulberry32(seed * 7907 + (mode === 'halten' ? 1 : mode === 'frei' ? 2 : mode === 'verweigert' ? 4 : 3));
+    const w = new Welt(mode);
+    w.lag = seed % 2 === 0;
+    const tabs = 2 + (seed % 3);
+    const streams = seed % 4 === 0;
+    const items = [];
+    const log = [];
+    let n = 0;
+    const live = () => [...w.pages].filter((p) => !p.frozen && !p.cached);
+    const pick = (list) => list[Math.floor(rnd() * list.length)];
+    // (die Zeit des Spielstands, in der die Seite gleich nach ihrem Schreibvorgang ist)
+    const merke = (q, kind, v) => items.push({ era: q.save.era, kind, v });
+    const handlung = (q, allein) => {
+      const x = rnd();
+      if (x < 0.06) return [`${q.name} setzt zurück`, () => q.zuruecksetzen()];
+      if (x < 0.3) {
+        const g = 10 + Math.floor(rnd() * 90);
+        return [`${q.name} bekommt ${g} €`, () => (q.tabs.write(() => (q.save.wallet = Math.round((q.save.wallet + g) * 100) / 100)), merke(q, 'geld', g))];
+      }
+      if (x < 0.45) {
+        const preis = 5 + Math.floor(rnd() * 40);
+        const id = pick(['radar', 'weste', 'boost']);
+        return [`${q.name} kauft ${id} für ${preis} €`, () => q.kaufen(id, preis) && merke(q, 'kauf', { id, preis })];
+      }
+      if (x < 0.65) {
+        const ort = pick(['Hanau', 'Fulda', 'Kassel']);
+        return [`${q.name} besucht ${ort}`, () => (q.besuchen(ort), merke(q, 'besuch', ort))];
+      }
+      if (streams && x < 0.75) {
+        const y = rnd();
+        if (y < 0.3) return [`${q.name} startet`, () => q.start()];
+        if (y < 0.85) return [`${q.name} fährt, Zwischenstand`, () => (q.drive(Math.floor(rnd() * 90) - 30, Math.floor(rnd() * 400), rnd), q.interim())];
+        return [`${q.name} beendet`, () => q.end()];
+      }
+      // (die Folge ändert den Spielstand vor dem Schreiben, wie im Spiel: Sie gehört in die Zeit, die die Seite dann hat)
+      if (allein && x < 0.8) {
+        return [
+          `${q.name} Folge`,
+          () => {
+            const era = q.save.era;
+            const nr = q.save.album.n + 1;
+            q.folge(q.name);
+            items.push({ era, kind: 'folge', v: nr });
+          },
+        ];
+      }
+      return [`${q.name} stellt ein`, () => q.einstellen(rnd)];
+    };
+    const steps = 25 + Math.floor(rnd() * 45);
+    for (let i = 0; i < steps; i++) {
+      w.clock += 1 + Math.floor(rnd() * 3000);
+      const r = rnd();
+      const p = pick(live());
+      const all = [...w.pages];
+      let what;
+      if (p && rnd() < 0.45) {
+        const andere = live().filter((q) => q !== p);
+        const verpasst = p.tasks.filter((t) => t.kind === 'ipc').length;
+        if (verpasst && rnd() < 0.5) {
+          const [was, fn] = handlung(p, false);
+          what = `${was} (kennt ${verpasst} nicht)`;
+          await w.act(p, fn, true);
+        } else if (!andere.length || rnd() < 0.35) {
+          const [was, fn] = handlung(p, true);
+          what = was;
+          // (eine Folge kommt von einer Seite, die ihre storage-Ereignisse gelesen hat: der streamende Tab)
+          if (was.endsWith('Folge')) await w.fresh(p, true);
+          await w.act(p, fn);
+        } else {
+          // bis zu drei Seiten im selben Augenblick
+          const k = 1 + Math.floor(rnd() * Math.min(andere.length, tabs - 1));
+          const gruppe = [p];
+          const rest = [...andere];
+          while (gruppe.length < k + 1 && rest.length) gruppe.push(rest.splice(Math.floor(rnd() * rest.length), 1)[0]);
+          for (const q of gruppe) await w.fresh(q, !w.lag);
+          const acts = gruppe.map((q) => handlung(q, false));
+          what = `zugleich: ${acts.map((x) => x[0]).join(' | ')}`;
+          for (const [j, q] of gruppe.entries()) await w.act(q, acts[j][1], true);
+        }
+      } else if (!w.pages.size || (r < 0.1 && w.pages.size < tabs)) {
+        what = 'öffnen';
+        await w.open('t' + ++n);
+      } else if (r < 0.4) {
+        what = 'Aufgaben';
+        for (let k = 1 + Math.floor(rnd() * 4); k > 0; k--) await w.step(rnd);
+      } else if (!p) {
+        what = 'warten';
+      } else if (r < 0.5) {
+        what = `${p.name} friert ein`;
+        await w.freeze(p);
+      } else if (r < 0.58 && all.some((q) => q.frozen)) {
+        const q = pick(all.filter((x) => x.frozen));
+        what = `${q.name} taut auf`;
+        await w.thaw(q);
+      } else if (r < 0.62) {
+        const q = pick(all);
+        what = `${q.name} stürzt ab`;
+        await w.crash(q);
+      } else if (r < 0.66) {
+        what = `${p.name} geht zu`;
+        await w.close(p);
+      } else if (r < 0.72) {
+        what = `${p.name} lädt neu`;
+        await w.reload(p, 't' + ++n);
+      } else if (r < 0.77) {
+        what = `${p.name} in den bfcache`;
+        await w.cacheIn(p);
+      } else if (r < 0.84 && all.some((q) => q.cached)) {
+        const q = pick(all.filter((x) => x.cached));
+        what = `${q.name} aus dem bfcache ${rnd() < 0.7 ? 'zurück' : 'verworfen'}`;
+        if (what.endsWith('zurück')) await w.cacheOut(q);
+        else w.kill(q);
+      } else {
+        what = 'Aufgaben*';
+        await w.step(rnd);
+      }
+      await w.nachfuehren(RUECK);
+      log.push(what);
+      if (process.env.TABS_SPUR) {
+        const st = stored();
+        console.error(`   ${what} → Zeit ${String(st.era).slice(-4)}, ${st.wallet} €, Besuche ${JSON.stringify(st.visits)}, Käufe ${JSON.stringify(st.upgrades)}, Album ${st.album.list.length} | ${[...w.pages].map((q) => q.name + ':' + String(q.save.era).slice(-4) + (q.frozen ? ' eingefroren' : q.cached ? ' bfcache' : '')).join(' ')}`);
+      }
+    }
+    for (const p of [...w.pages]) {
+      if (p.frozen || p.cached || rnd() < 0.3) await w.crash(p);
+      else await w.close(p);
+    }
+    await w.open('zuletzt');
+    await w.idle(rnd);
+    const s = stored();
+    const soll = { wallet: 0, visits: {}, upgrades: {}, album: 0 };
+    const nummern = new Set();
+    for (const it of items.filter((x) => x.era === s.era)) {
+      if (it.kind === 'geld') soll.wallet += it.v;
+      if (it.kind === 'kauf') {
+        soll.wallet -= it.v.preis;
+        soll.upgrades[it.v.id] = (soll.upgrades[it.v.id] || 0) + 1;
+      }
+      if (it.kind === 'besuch') soll.visits[it.v] = (soll.visits[it.v] || 0) + 1;
+      if (it.kind === 'folge') nummern.add(it.v);
+    }
+    soll.wallet = Math.round(soll.wallet * 100) / 100;
+    soll.album = nummern.size;
+    const sortiert = (o) => JSON.stringify(Object.entries(o).filter(([, v]) => v).sort());
+    const ist = { wallet: s.wallet, visits: s.visits, upgrades: s.upgrades, album: s.album.list.length };
+    const recht = (streams || near(ist.wallet, soll.wallet)) && sortiert(ist.visits) === sortiert(soll.visits) && sortiert(ist.upgrades) === sortiert(soll.upgrades) && ist.album === soll.album;
+    const was = `${label(mode)}, Zufallsablauf mit Zurücksetzen ${seed} (bis ${tabs} Tabs${streams ? ', mit Streams' : ''}${w.lag ? ', Ereignisse verspätet' : ''})`;
+    ok(recht, `${was}: Im Speicher ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`);
+    ok(!w.errors.length, `${was}: Fehler ${w.errors.map((x) => x.message).join(' | ')}`);
+    if (!recht) {
+      console.error(`  Ablauf: ${log.join(' · ')}`);
+      if (fails > 40) break;
+    }
+    resetLaeufe++;
+  }
+}
+console.log(`Zufallsabläufe mit Zurücksetzen: ${resetLaeufe}`);
+
 // --- 3. Sperren: Name je Tab, das Lebenszeichen wird gehalten -----------------------------------------------------------
 {
   const w = new Welt('halten');
@@ -1431,6 +1742,12 @@ for (const locks of ['halten', null]) {
   ok(schreiber('main.js', "import { loadSave, storeSave } from './save.js';\nif (megafonBack || recovered) storeSave(save);").length === 1, 'Die Prüfung findet storeSave in main.js nicht');
   ok(schreiber('scenes/tv.js', "// storeSave(save) schrieb hier\nm.tabs.write();").length === 0, 'Die Prüfung hält einen Kommentar für einen Schreibvorgang');
   ok(schreiber('ui/x.js', "localStorage.setItem(SAVE_KEY, json);").length === 1, 'Die Prüfung findet localStorage.setItem(SAVE_KEY) nicht');
+  // (zweite Durchsicht, 17.12.2026) Wer zurücksetzt, gibt den Stand davor mit: Seine Zeit kommt in gone, und ein Stand
+  // aus ihr, den ein anderer Tab danach noch schreibt, gilt als überholt (Abschnitt 1, Befund 1; menus.js ruft nur den
+  // Haken in main.js)
+  const aufrufe = [];
+  for (const rel of files) for (const m of ohneKommentare(readFileSync(join(SRC, rel), 'utf8')).matchAll(/(?<![.\w])resetSave\(([^)]*)\)/g)) if (rel !== 'save.js') aufrufe.push(`${rel}: resetSave(${m[1]})`);
+  ok(aufrufe.length >= 1 && aufrufe.every((a) => /resetSave\(save\)$/.test(a)), `Zurücksetzen ohne den Stand davor: ${aufrufe.join(', ') || 'kein Aufruf gefunden'}`);
 }
 
 console.log(`Tabs: ${checks} Prüfungen`);

@@ -38,10 +38,18 @@
 // später (payBack), oder gleich, wenn die Seite verborgen, eingefroren oder verlassen wird (interim). Nur der Tab, der
 // eine Änderung gemacht hat, trägt sie nach – so zählt keine doppelt, wie viele Tabs auch offen sind (vorher legte jeder
 // den Unterschied zu dem Stand, auf dem der gelesene seiner Meinung nach beruhte, darauf, und zählte bei drei Tabs
-// doppelt, was er nur über einen dritten kannte). Das gilt, solange er danach noch so lange läuft, bis der
-// Schreibvorgang des anderen bei ihm ankommt (Millisekunden): Stürzt er genau in diesem Augenblick ab, oder gehen beide
-// Tabs im selben Augenblick zu, ist seine letzte Änderung fort (ohne „nur, wenn unverändert“ geht es nicht besser).
-// Nach einem Zurücksetzen (save.js resetSave: eine neue era) trägt keiner mehr nach, was er davor geändert hat.
+// doppelt, was er nur über einen dritten kannte). Das gilt, solange er danach noch so lange läuft, bis er sie
+// zurückgeschrieben hat: Der Schreibvorgang des anderen kommt nach Millisekunden bei ihm an, zurück schreibt er
+// TAB_BACK + bis zu TAB_SPREAD später (100 bis 164 ms; liegt er schon verborgen im Hintergrund, drosselt der Browser
+// den Zeitgeber, dann etwa 1 s). Wird er in diesem Fenster verborgen, eingefroren oder verlassen, schreibt er sofort
+// (interim). Stürzt er darin ab, verwirft ihn der Browser ohne Einfrieren, oder gehen beide Tabs im selben Augenblick
+// zu, ist seine letzte Änderung fort (ohne „nur, wenn unverändert“ geht es nicht besser; zweite Durchsicht, 17.12.2026:
+// vorher stand hier „Millisekunden“).
+// Nach einem Zurücksetzen (save.js resetSave: eine neue era) trägt keiner mehr nach, was er davor geändert hat; die
+// abgelösten Zeiten stehen im Spielstand (gone, höchstens GONE_MAX). Schreibt danach ein Tab, der das Zurücksetzen noch
+// nicht kannte, einen Stand aus einer davon, gilt er jedem anderen als überholt: Sein Spielstand bleibt, und er schreibt
+// ihn zurück (reload; zweite Durchsicht: Ein dritter Tab übernahm den überholten Stand und verlor, was er seit dem
+// Zurücksetzen getan hatte).
 // Neu lesen und zusammenführen ändert nur den Spielstand (write, fresh); einen Stream beenden, weil ein anderer Tab einen
 // neueren gestartet hat, und fremde Zwischenstände buchen nur sync – auf das storage-Ereignis, beim Zwischenstand und aus
 // dem bfcache, nie mitten in einem Rückruf des Spiels (Durchsicht der Folge zu Audit 9, 17.12.2026: Ein Besuch oder eine
@@ -280,8 +288,9 @@ export class Tabs {
       // (kein Stream offen: Fehlt dem Stand im Speicher, was dieser Tab schon geschrieben oder gelesen hatte, schreibt er
       // es jetzt zurück – beim Verbergen, Einfrieren und Verlassen der Seite wartet er nicht auf payBack, dessen
       // Zeitgeber im Hintergrund gedrosselt läuft und in einer eingefrorenen oder verlassenen Seite nie)
+      // (auch, was ein Schreibvorgang dieser Seite nicht loswurde – der Speicher war voll oder gesperrt: zweite Durchsicht)
       this.ownOwe = false;
-      if (this.owe) this.store();
+      if (this.owe || this.log.some((d) => d.n === undefined)) this.store();
       return false;
     }
     const save = this.save;
@@ -331,11 +340,25 @@ export class Tabs {
     const text = TEXT.get(st);
     if (text !== undefined) this.text = text;
     annehmen(st, this.text || '');
-    this.stand = st;
     const save = this.save;
     const own = save.pending && save.pending.tab === this.tab ? save.pending : null;
     const theirs = st.pending && st.pending.tab && st.pending.tab !== this.tab ? st.pending : null;
     this.note();
+    // ein Stand aus einer Zeit, die ein Zurücksetzen abgelöst hat (gone): Ein Tab schrieb ihn aus seiner Kopie von davor.
+    // Der Spielstand hier ist neuer und bleibt; er kommt bald zurück in den Speicher (owe) – übernommen wird nur der
+    // Zwischenstand eines anderen Tabs (dessen Stream läuft, und Regel 1 bucht ihn, bevor der eigene ihn überschreibt).
+    // (Zweite Durchsicht der Folge zu Audit 9, 17.12.2026: Ein dritter Tab übernahm ihn, legte, was er seit dem
+    // Zurücksetzen getan hatte, als Änderung einer anderen Zeit beiseite – und es war fort, bis zu einem ganzen Stream.)
+    if (st.era !== save.era && Array.isArray(save.gone) && save.gone.includes(st.era)) {
+      this.owe = true;
+      if (own && !samePending(st.pending, own)) this.ownOwe = true;
+      save.pending = theirs || own;
+      return theirs;
+    }
+    this.stand = st;
+    // (eine andere Zeit des Spielstands zählt n von vorn – nach dem Zurücksetzen eines Stands des Spiels von vor dem
+    // 17.12.2026 bei 0: Was dieser Tab sich nach dem größten n merkte, das er je sah, vergäße er sonst sofort wieder)
+    if (st.era !== save.era) this.maxN = st.n;
     let acc = kopie(st);
     for (const d of this.log) {
       // (eine Änderung aus einer anderen Zeit des Spielstands – vor einem Zurücksetzen – trägt keiner mehr nach)

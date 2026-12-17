@@ -35,7 +35,7 @@ globalThis.localStorage = {
     box.delete(k);
   },
 };
-const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon } = await import('../src/save.js');
+const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon, GONE_MAX } = await import('../src/save.js');
 const put = (v) => box.set(KEY, typeof v === 'string' ? v : JSON.stringify(v));
 /** Felder der klassischen Autobahn, die kein geladener Stand mehr trägt (save.js RETIRED). */
 const RETIRED = { top: ['mode', 'seenIntro'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
@@ -173,6 +173,19 @@ for (const [what, raw] of [
   // sonst keinen; die Bilder sind fort; der neue Stand beginnt eine neue Zeit, era)
   const neu = resetSave();
   ok(same({ ...neu, era: '' }, DEFAULT_SAVE) && typeof neu.era === 'string' && neu.era !== '' && resetSave().era !== neu.era && box.get(KEY) === JSON.stringify(AUSBAU) && !box.has(PIC_KEY), `Zurücksetzen: ${JSON.stringify({ era: neu.era, alt: box.has(KEY), bilder: box.has(PIC_KEY) })}`);
+  // (die Zeit davor kommt in gone, die jüngste zuerst, höchstens GONE_MAX: Ein Stand aus ihr ist überholt – zweite
+  // Durchsicht der Folge zu Audit 9, 17.12.2026)
+  const vorher = { ...DEFAULT_SAVE, era: 'e3', gone: ['e2', 'e1'] };
+  const danach = resetSave(vorher);
+  ok(same(danach.gone, ['e3', 'e2', 'e1']) && danach.era !== 'e3' && same(vorher.gone, ['e2', 'e1']) && vorher.era === 'e3', `Zurücksetzen merkt die abgelöste Zeit: ${JSON.stringify({ gone: danach.gone, vorher: vorher.gone })}`);
+  let kette = { ...DEFAULT_SAVE, era: 'x0' };
+  let zuletzt = '';
+  for (let i = 0; i < GONE_MAX + 3; i++) {
+    zuletzt = kette.era;
+    kette = resetSave(kette);
+  }
+  ok(kette.gone.length === GONE_MAX && kette.gone[0] === zuletzt && new Set(kette.gone).size === GONE_MAX && !kette.gone.includes('x0') && !kette.gone.includes(kette.era), `gone nach ${GONE_MAX + 3} Zurücksetzen: ${JSON.stringify(kette.gone)}`);
+  ok(same(resetSave({ ...DEFAULT_SAVE, era: null }).gone, []) && same(resetSave().gone, []) && same(resetSave({ era: 'e9', gone: 'kaputt' }).gone, ['e9']), 'Zurücksetzen ohne lesbare Zeit davor merkt eine');
 }
 
 // --- Zwischenstand eines Streams: Endet die Seite mitten im Stream, bucht ihn der nächste Start ----------------------
@@ -552,7 +565,7 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   // wie es war; ein Stand ohne Buchführung (vor dem 17.12.2026 geschrieben) liest sich als vv und era null
   box.clear();
   const l = loadSave();
-  ok(same(l.vv, {}) && l.n === 0 && l.era === '', `Buchführung eines neuen Spielstands: ${JSON.stringify({ vv: l.vv, n: l.n, era: l.era })}`);
+  ok(same(l.vv, {}) && l.n === 0 && l.era === '' && same(l.gone, []), `Buchführung eines neuen Spielstands: ${JSON.stringify({ vv: l.vv, n: l.n, era: l.era, gone: l.gone })}`);
   const json = storeSave(l, { vv: { a: [2, 5] }, n: 5 });
   const gelesen = loadSave();
   ok(typeof json === 'string' && JSON.parse(json).wid === l.wid && same(gelesen.vv, { a: [2, 5] }) && gelesen.n === 5 && gelesen.wid === l.wid, `Buchführung nach dem Speichern: ${json}`);
@@ -560,9 +573,14 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   const wid = l.wid;
   ok(storeSave(l, { vv: { b: [1, 6] }, n: 6 }) === false && l.wid === wid && same(l.vv, { a: [2, 5] }) && l.n === 5, 'Gescheitertes Speichern ändert Kennung oder Buchführung');
   locked = false;
-  put({ ...DEFAULT_SAVE, vv: undefined, era: undefined, n: undefined, wallet: 3 });
+  put({ ...DEFAULT_SAVE, vv: undefined, era: undefined, gone: undefined, n: undefined, wallet: 3 });
   const alt = loadSave();
-  ok(alt.vv === null && alt.era === null && alt.n === 0 && alt.wallet === 3, `Stand ohne Buchführung: ${JSON.stringify({ vv: alt.vv, era: alt.era, n: alt.n })}`);
+  ok(alt.vv === null && alt.era === null && same(alt.gone, []) && alt.n === 0 && alt.wallet === 3, `Stand ohne Buchführung: ${JSON.stringify({ vv: alt.vv, era: alt.era, gone: alt.gone, n: alt.n })}`);
+  put({ ...DEFAULT_SAVE, gone: ['a', 7, null, 'b', ...Array.from({ length: GONE_MAX + 4 }, (_, i) => 'g' + i)] });
+  const g = loadSave();
+  ok(same(g.gone.slice(0, 3), ['a', 'b', 'g0']) && g.gone.length === GONE_MAX, `parseSave liest gone: ${JSON.stringify(g.gone)}`);
+  put({ ...DEFAULT_SAVE, gone: 'kaputt' });
+  ok(same(loadSave().gone, []), 'parseSave liest ein unbrauchbares gone');
   ok(same(cleanVv({ a: [1, 2], b: [0, 1], c: 'x', d: [2.5, 1], e: [3, -1], '': [1, 1] }), { a: [1, 2] }) && cleanVv([1]) === null && cleanVv(null) === null, 'cleanVv lässt Unbrauchbares stehen');
   ok(parseSave('{"wallet":') === null && parseSave('7') === null, 'parseSave liest Unlesbares');
   box.clear();

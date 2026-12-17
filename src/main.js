@@ -596,6 +596,9 @@ const menus = new Menus(app, {
       audio.bad();
       return false;
     }
+    // (kaufen zwei Tabs dasselbe Upgrade auf seiner letzten Stufe, bevor einer vom Kauf des anderen weiß, zählen beide
+    // Käufe: eine Stufe über der Grenze, beide bezahlt – tools/PRUEFEN.md, Grenze der Zeile „Ein Tab schreibt über einen
+    // Stand, den er noch nicht kennt“)
     tabs.write(() => {
       save.wallet = Math.round((save.wallet - price) * 100) / 100;
       save.upgrades[id] = lvl + 1;
@@ -615,7 +618,7 @@ const menus = new Menus(app, {
     // (eine neue Zeit des Spielstands, era: Was ein anderer Tab vorher geändert hat und dem Stand im Speicher noch fehlt,
     // trägt er danach nicht mehr nach – Gelöschtes kommt nicht zurück; save.js resetSave, main/tabs.js reload)
     tabs.write(() => {
-      const fresh = resetSave();
+      const fresh = resetSave(save);
       for (const k of Object.keys(save)) delete save[k];
       Object.assign(save, fresh);
     });
