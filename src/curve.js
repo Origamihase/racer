@@ -30,6 +30,21 @@ export const CURVE_U0 = U0;
 // gewöhnlichen Straßen (auch Kehren und Landstraßen-Schlangen) bleibt das Verhältnis über 0,6: dort ändert sich nichts.
 const FOLD = { d: 200, lo: 0.22, hi: 0.32, sink: 60 };
 export const CURVE_FOLD = FOLD;
+// Ganze Körper: Rückfaltung (FOLD) und Stauchung innen in engen Kurven (U0) greifen je Punkt. Ein Haus, das halb im
+// Streifen liegt, in dem die Welt hinter einer Schleife versinkt, sank so auf der einen Seite zehn Meter tiefer als auf
+// der anderen und kippte, Schornstein und Dachgaube schwebten daneben (Testfahrt 17.12.2026: „Hier fallen Häuser im
+// Hintergrund in eine Schlucht, wenn man weiterfährt“); tief innen in einer engen Kurve wurde ein Haus auf der
+// kurveninneren Seite niedriger als auf der äußeren. Jede Instanz (Bäume, Büsche, Häuser, Dächer, Pfosten …, ihr Fuß
+// ist der Ursprung der Instanz) sinkt und schrumpft deshalb als Ganzes um ihren Fuß: so tief und so stark wie er. Die
+// Lage quer und längs bleibt die eigene (sonst verließe sie die Straße), nur die Höhe gilt für den ganzen Körper.
+// Gerechnet wird das nur nahe der beiden Stellen; KOERPER ist der größte Abstand eines Punkts von seinem Fuß (m),
+// für den die Abfrage sicher greift (die größten Instanzen: Bäume bis gut 8 m Krone, Häuser bis 8 m vom Fuß).
+const KOERPER = 25;
+export const CURVE_KOERPER = KOERPER;
+// Verschmolzene Körper (Ortsstücke) tragen ihren Fuß als Attribut cwFussA (Lage im Stück, x um FUSS versetzt, damit
+// ein fehlendes Attribut nie wie ein Fuß aussieht); 32 Bit lassen dort gut 2 mm Rundung
+const FUSS = 20000;
+export const CURVE_FUSS = FUSS;
 
 // Zeile 0: Qx, Qz, Kurs theta (links positiv), Höhe Y · Zeile 1: Krümmung kappa (1/m, links positiv), Bezugslinie
 // xref (dort ist die Abbildung längentreu), Steigung, frei; nur die erste Stützstelle trägt dort d0 (D0_AT)
@@ -199,6 +214,8 @@ const DEFS = `#define CW_N ${CURVE_N}
 #define CW_FOLD_LO ${FOLD.lo.toFixed(4)}
 #define CW_FOLD_HI ${FOLD.hi.toFixed(4)}
 #define CW_SINK ${FOLD.sink.toFixed(1)}
+#define CW_KOERPER ${KOERPER.toFixed(1)}
+#define CW_FUSS ${FUSS.toFixed(1)}
 `;
 
 /**
@@ -277,12 +294,38 @@ float cwSink(float d, vec2 p) {
   if (d < CW_FOLD_D) return 0.0;
   return CW_SINK * (1.0 - smoothstep(CW_FOLD_LO * d, CW_FOLD_HI * d, length(p)));
 }
+// Ganze Körper (Instanzen, siehe KOERPER): Fuß der Instanz in der geraden Welt, gesetzt in PROJECT
+vec4 cwFuss = vec4(0.0);
+bool cwStarr = false;
+void cwKoerper(vec4 w, vec2 p, float k, float xr, inout float fx, inout float sk) {
+  // Nur nahe der beiden Stellen (sonst sinkt und schrumpft weder der Punkt noch sein Fuß, und alles bleibt, wie es ist):
+  // Rückfaltung, solange der Punkt bis KOERPER (gebogen entsprechend weiter) an ihr liegt; Stauchung, wenn der Punkt
+  // selbst gestaucht ist oder sein Fuß es wäre (kappa und Bezugslinie dort aus Zeile 1 der Tabelle, gerade zwischen
+  // zwei Stützstellen, jenseits von ihr gerade)
+  float d = -w.z;
+  float r = CW_KOERPER * (2.0 + abs((w.x - xr) * k));
+  bool fold = d > CW_FOLD_D - CW_KOERPER && length(p) < CW_FOLD_HI * (d + CW_KOERPER) + r;
+  float u = (-cwFuss.z - texelFetch(uCurve, ivec2(0, 1), 0).w) / CW_DS;
+  float j = clamp(floor(u), 0.0, float(CW_N - 2));
+  float t = clamp(u - j, 0.0, 1.0);
+  vec4 a1 = texelFetch(uCurve, ivec2(int(j), 1), 0);
+  vec4 b1 = texelFetch(uCurve, ivec2(int(j) + 1, 1), 0);
+  float ka = u - j == t ? mix(a1.x, b1.x, t) : 0.0;
+  bool innen = fx < 1.0 || (mix(a1.y, b1.y, t) - cwFuss.x) * ka > CW_U0;
+  if (!fold && !innen) return;
+  vec2 Q; float th; float Y; float dka; float xra; float g; float fk; float hx; float hk;
+  cwSample(-cwFuss.z, Q, th, Y, ka, dka, xra, g);
+  float f = cwOffset(cwFuss.x, ka, xra, fx, fk, hx, hk);
+  sk = cwSink(-cwFuss.z, vec2(Q.x + f * cos(th), Q.y - f * sin(th)));
+}
 vec4 curveWorld(vec4 w) {
   vec2 Q; float th; float Y; float k; float dk; float xr; float g; float fx; float fk; float hx; float hk;
   cwSample(-w.z, Q, th, Y, k, dk, xr, g);
   float f = cwOffset(w.x, k, xr, fx, fk, hx, hk);
   vec2 p = vec2(Q.x + f * cos(th), Q.y - f * sin(th));
-  return vec4(p.x, w.y * fx + Y - cwSink(-w.z, p), p.y, w.w);
+  float sk = cwSink(-w.z, p);
+  if (cwStarr) cwKoerper(w, p, k, xr, fx, sk);
+  return vec4(p.x, w.y * fx + Y - sk, p.y, w.w);
 }
 vec4 curveWorldN(vec4 w, inout vec3 n) {
   vec2 Q; float th; float Y; float k; float dk; float xr; float g; float fx; float fk; float hx; float hk;
@@ -290,14 +333,24 @@ vec4 curveWorldN(vec4 w, inout vec3 n) {
   float f = cwOffset(w.x, k, xr, fx, fk, hx, hk);
   float c = cos(th);
   float s = sin(th);
+  vec2 p = vec2(Q.x + f * c, Q.y - f * s);
+  float sk = cwSink(-w.z, p);
+  if (cwStarr) {
+    // ein ganzer Körper schrumpft gleichmäßig um seinen Fuß: Seine Höhe hängt nicht mehr von der Querlage ab
+    float fx0 = fx;
+    cwKoerper(w, p, k, xr, fx, sk);
+    if (fx != fx0) {
+      hx = 0.0;
+      hk = 0.0;
+    }
+  }
   mat3 vr = mat3(viewMatrix);
   vec3 nw = transpose(vr) * n;
   float nU = nw.y / max(fx, 0.02);
   float nN = (nw.x - w.y * hx * nU) / max(fx, 0.02);
   float nT = (-nw.z - fk * dk * nN - (w.y * hk * dk + g) * nU) / max(1.0 + (f - xr) * k, 0.02);
   n = vr * (nN * vec3(c, 0.0, -s) + vec3(0.0, nU, 0.0) + nT * vec3(-s, 0.0, -c));
-  vec2 p = vec2(Q.x + f * c, Q.y - f * s);
-  return vec4(p.x, w.y * fx + Y - cwSink(-w.z, p), p.y, w.w);
+  return vec4(p.x, w.y * fx + Y - sk, p.y, w.w);
 }
 `;
 
@@ -310,6 +363,16 @@ vec4 mvPosition = vec4( transformed, 1.0 );
 #ifdef USE_INSTANCING
   mvPosition = instanceMatrix * mvPosition;
   // CW_WIND
+  // eine Instanz ist ein ganzer Körper (Baum, Haus, Pfosten …): Sie sinkt und schrumpft um ihren Fuß (KOERPER)
+  cwFuss = modelMatrix * instanceMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
+  cwStarr = true;
+#else
+  // verschmolzene Körper (Ortsstücke, kit/citycore.js composeGeo) tragen ihren Fuß je Punkt, x um CW_FUSS versetzt:
+  // Ohne das Attribut liest der Shader 0 oder einen Rest anderer Programme (0 oder 1), nie einen Fuß
+  if ( cwFussA.x > 0.5 * CW_FUSS ) {
+    cwFuss = modelMatrix * vec4( cwFussA.x - CW_FUSS, 0.0, cwFussA.y, 1.0 );
+    cwStarr = true;
+  }
 #endif
 vec4 cwPos = modelMatrix * mvPosition;
 #ifdef CW_FANG
@@ -354,7 +417,7 @@ const WORLDPOS = /* glsl */ `
 function patchVertex(src) {
   // Normalen gibt es nur, wo three.js sie auch für das Licht braucht
   const normals = src.includes('#include <normal_vertex>') ? '#define CW_NORMALS\n' : '';
-  return normals + CURVE_GLSL + src.replace('#include <project_vertex>', PROJECT).replace('#include <worldpos_vertex>', WORLDPOS);
+  return normals + CURVE_GLSL + '#ifndef USE_INSTANCING\nattribute vec2 cwFussA;\n#endif\n' + src.replace('#include <project_vertex>', PROJECT).replace('#include <worldpos_vertex>', WORLDPOS);
 }
 
 // Schattenwerfer werden genauso gebogen wie das, was man sieht: three.js zeichnet die Schattenkarte mit eigenen
