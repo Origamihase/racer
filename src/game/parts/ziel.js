@@ -1097,7 +1097,9 @@ export class ZielPart {
     // Eröffnung, oder mitten in der Regel, wenn sie zu lange geblieben ist
     const sag = (line, onStart, voice = 'adam', label = SCHOENNBRUN.label) => this.speech.say(line, voice, { episode: true, onStart: (d) => (this.ui.megafon(line, d + 1, '', label), onStart?.(d)) });
     let dur = sag(eroeffnung, (d) => {
-      if (!tv.kamera && this.tv === tv) tv.schnitt = this.brunnenT() + d + 0.15;
+      // (nur kurz – der Besitzer am 17.12.2026: „Zeige Mini Adam mit dem Megafon nur kurz.“: am Ende der Eröffnung,
+      // spätestens nach KAMERA.kurz Sekunden davon)
+      if (!tv.kamera && this.tv === tv) tv.schnitt = this.brunnenT() + Math.min(d + 0.15, KAMERA.kurz);
     });
     if (text) {
       dur += sag(

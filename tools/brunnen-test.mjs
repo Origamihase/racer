@@ -28,6 +28,7 @@ import { albumOf } from '../src/game/album.js';
 import { FOUNTAIN_R, goalKind, goalName, sightBlockers } from '../src/world/kit/layout.js';
 import { MEGA } from '../src/models/miniAdam.js';
 import { EROEFFNUNG, RUF_FRUEH } from '../src/game/eroeffnung.js';
+import { ERZAEHLUNG } from '../src/game/finale.js';
 import { passOf } from '../src/world/kit/brunnenpass.js';
 import { SHOP, UPGRADE_LIMITS, AKTIONEN, GAME_NAME, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, BOARD, BRUNNEN_NOMI, BRUNNEN_MEGAFON, SCHOENER_BRUNNEN, SCHOENNBRUN, VOICES, ABSPANN_REISE, fillTemplate } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
@@ -75,7 +76,10 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
   ok(megaphoneAt(TV.line) > 0.999 && megaphoneAt(TV.nomi) > 0.999 && lookAt(TV.line) > 0.999, 'Beim Megafon-Satz ist das Megafon nicht am Mund oder der Kopf nicht am Fenster');
   ok(windowAt(0) === 0 && windowAt(TV.end) === 0 && megaphoneAt(TV.end) === 0 && lookAt(TV.end) === 0, 'Am Ende der Folge ist das Fenster offen oder das Megafon oben');
   ok(TV.card < TV.line && TV.line < TV.chat && TV.chat < TV.nomi && TV.nomi < TV.back[0] && TV.back[1] <= TV.end, 'Reihenfolge der Momente');
-  ok(shotAt(0) === 'totale' && shotAt(TV.line) === 'fenster' && shotAt(TV.nomi) === 'brunnen' && shotAt(TV.back[0] + 0.01) === 'zurueck', 'Kameras: Totale, Fenster, Brunnen, zurück');
+  ok(shotAt(0) === 'fenster' && shotAt(TV.line) === 'fenster' && shotAt(TV.cams.fenster + 0.1) === 'heran' && shotAt(TV.nomi) === 'schwenk' && shotAt(TV.back[0] + 0.01) === 'zurueck', 'Kameras: Fenster, Heran, Schwenk, zurück');
+  // Mini Adam nur kurz (der Besitzer am 17.12.2026: „Zeige Mini Adam mit dem Megafon nur kurz. Danach soll der Brunnen
+  // zu sehen sein.“): nur Abschnitt a zeigt ihn, b bis d nur den Brunnen
+  ok(TV.cams.fenster <= 3.5 && POOL.a.every((n) => !NUR_BRUNNEN.has(n)) && ['b', 'c', 'd'].every((x) => POOL[x].every((n) => NUR_BRUNNEN.has(n))), 'Mini Adam zu lange im Bild oder Brunnen-Fahrten mit Wagen');
 }
 // Kamerafahrten je Folge (tvPlan): die erste klassisch, jede weitere anders, zwei hintereinander teilen höchstens zwei
 // Abschnitte, über viele Folgen kommt jede Einstellung des Vorrats vor; das Bild wechselt nur an den Abschnittsgrenzen
@@ -105,10 +109,11 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
 // Kameras für jeden Ort: Brunnen (Mitte, Radius des Hauptbrunnens) im Rahmen des haltenden Wagens
 const cams = { places: 0, minFountain: Infinity, maxAngle: 0, maxPortrait: 0, lines: 0, shots: new Set(), minCarOff: 180, minPost: Infinity, frei: {} };
 // Pläne, die zusammen jede Einstellung des Vorrats einmal zeigen (die erste ist die klassische Folge)
-const CAM_PLANS = [CLASSIC, { a: 'kran', b: 'profil', c: 'gegenschwenk', d: 'gegenschwenk' }, { a: 'gegen', b: 'fenster', c: 'schwenk', d: 'schwenk' }, { a: 'totale', b: 'profil', c: 'gegenschwenk', d: 'gegenschwenk' }];
-// dazu die Einstellungen, die nur noch die Erzählung des Staffelfinales braucht, und das Standbild „dreiviertel“
-// (Brunnen, Kreis und Nah: die Folge mit Walte und die Erzählung des Staffelfinales)
-const CAM_EXTRA = ['frosch', 'figur', 'taube', 'dreiviertel', 'brunnen', 'kreis', 'nah'];
+const CAM_PLANS = [CLASSIC, { a: 'profil', b: 'brunnen', c: 'gegenschwenk', d: 'gegenschwenk' }, { a: 'fenster', b: 'kreis', c: 'schwenk', d: 'schwenk' }, { a: 'profil', b: 'gegenkreis', c: 'gegenschwenk', d: 'gegenschwenk' }, { a: 'fenster', b: 'nah', c: 'schwenk', d: 'schwenk' }, { a: 'profil', b: 'aufblick', c: 'schwenk', d: 'schwenk' }];
+// dazu die Einstellungen der Erzählung des Staffelfinales (finale.js) und das Standbild „dreiviertel“
+const CAM_EXTRA = [...new Set([...ERZAEHLUNG.map((s) => s.cam), 'dreiviertel'])];
+// (die Erzählung zeigt nur den Brunnen: kein Wagen, kein Mini Adam – der Besitzer am 17.12.2026)
+ok(ERZAEHLUNG.every((s) => NUR_BRUNNEN.has(s.cam)), `Staffelfinale: Einstellungen mit Wagen in der Erzählung (${ERZAEHLUNG.map((s) => s.cam).filter((c) => !NUR_BRUNNEN.has(c)).join(', ')})`);
 // Der Ort wie in der Welt (towns.js townPlan mit dem Baukasten der Stadt; ihre Schilder malen auf Canvas, hier ohne Bild)
 const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : noop), set: (t, k, v) => ((t[k] = v), true) });
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
@@ -432,13 +437,13 @@ for (const [name, skipAt] of [['none', null]]) {
   if (call.length && callSub.length) ok(call[0].text === S.say && callSub[0].label === SCHOENNBRUN.label, `${name}: Ruf „${call[0].text}“ / ${callSub[0].label}`);
   if (end > TV.chat) ok(r.log.filter((e) => e.k === 'chat' && e.t >= TV.chat && e.t < TV.chat + 3.5).length >= 3, `${name}: der Chat jubelt kaum`);
 }
-// Der Ruf: in der Einstellung „Brunnen“, gesprochen, solange das Megafon am Mund ist, nach dem Gruß; tiefer und
+// Der Ruf: in einer Einstellung nur auf den Brunnen, gesprochen, solange das Megafon am Mund ist, nach dem Gruß; tiefer und
 // langsamer als der Gruß; jeder Gruß ohne Ortsnamen passt vor den Ruf (so gibt es immer einen), mit dem längsten
 // Ortsnamen der Karte noch mindestens drei
 {
   const S = SCHOENER_BRUNNEN;
   const dur = estimateSpeech(S.say, VOICES.brunnen.rate);
-  ok(shotAt(TV.call) === 'brunnen' && megaphoneAt(TV.call) === 1 && megaphoneAt(TV.call + dur) === 1 && TV.call > TV.fazit + 3 && TV.call > TV.end * 0.7 && TV.call + dur <= TV.nomi, `Ruf bei ${TV.call} s, ${dur.toFixed(2)} s lang: Einstellung ${shotAt(TV.call)}, Megafon ${megaphoneAt(TV.call + dur).toFixed(2)}`);
+  ok(NUR_BRUNNEN.has(shotAt(TV.call)) && megaphoneAt(TV.call) === 1 && megaphoneAt(TV.call + dur) === 1 && TV.call > TV.fazit + 3 && TV.call > TV.end * 0.7 && TV.call + dur <= TV.nomi, `Ruf bei ${TV.call} s, ${dur.toFixed(2)} s lang: Einstellung ${shotAt(TV.call)}, Megafon ${megaphoneAt(TV.call + dur).toFixed(2)}`);
   ok(VOICES.brunnen.pitch < VOICES.adam.pitch && VOICES.adam.pitch <= 0.5 && VOICES.brunnen.rate < 0.75, `Stimmen: Gruß ${JSON.stringify(VOICES.adam)}, Ruf ${JSON.stringify(VOICES.brunnen)}`);
   ok(/^SCH(Ö){5,}NER BRUNNEN!{3,}$/.test(S.text) && S.say === 'Schöner Brunnen!' && /^SCH(Ö){3}NER BRUNNEN!$/.test(S.chat[0]), `Ruf: „${S.text}“ / „${S.say}“ / „${S.chat[0]}“`);
   const room = TV.gruss - TV.line - 0.3;

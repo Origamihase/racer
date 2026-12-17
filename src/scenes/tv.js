@@ -15,16 +15,16 @@ import { ERZAEHLUNG } from '../game/finale.js';
 import { zierPlan } from '../world/kit/brunnen-zier.js';
 
 // Staffelfinale (finale.js): die Abschnitte der Folge – und dazu die Einstellungen der Erzählung
-const FINALE_PLAN = { a: 'kran', b: 'fenster', c: 'brunnen', d: 'frosch' };
+const FINALE_PLAN = { a: 'fenster', b: 'aufblick', c: 'gegenschwenk', d: 'gegenschwenk' };
 const FINALE_CAMS = [...new Set(ERZAEHLUNG.map((s) => s.cam))];
 
 // --- BrunnenTV am Navi-Ziel (world/xxl/brunnentv.js TV, Game.startBrunnenTV) ----------------------------------------
 // Der Wagen steht neben dem Brunnen, das Spiel läuft weiter und führt die Zeit der Folge (Sätze, Chat, OMI). Hier
 // gehen das Fahrerfenster herunter und wieder hoch, Mini Adam hebt das Megafon (das vom Beifahrersitz, gebaut bei der
-// ersten Folge) an den Mund und schaut zum Brunnen, und Kameras im Rahmen des Wagens zeigen die Folge (tvShots): die
-// erste Folge klassisch „Totale“, „Fenster“, „Brunnen“, jede weitere mit eigenen Fahrten aus dem Vorrat (tvPlan: Kran,
-// Gegenüber, Profil; nach der Eröffnung nur der Brunnen auf Augenhöhe: der Schwenk um ihn oder der Gegenschwenk – Wagen
-// und Mini Adam sind dann nicht mehr im Bild, wie im echten BrunnenTV). Von der Drohne gleitet die Kamera in die erste, aus dem Cockpit wird kurz
+// ersten Folge) an den Mund und schaut zum Brunnen, und Kameras im Rahmen des Wagens zeigen die Folge (tvShots): nur
+// kurz Mini Adam mit dem Megafon am Fenster („Fenster“ oder „Profil“), nach seiner Eröffnung nur noch der Brunnen auf
+// Augenhöhe (Heran, Kreis, Aufblick …, dann der Schwenk um ihn oder der Gegenschwenk) – Wagen und Mini Adam sind dann
+// nicht mehr im Bild, wie im echten BrunnenTV (seit 17.12.2026). Von der Drohne gleitet die Kamera in die erste, aus dem Cockpit wird kurz
 // abgeblendet; zurück zur Kamera des Spielers geht es am Ende mit kurzem Abblenden. Überspringen lässt sich die Folge
 // nicht (brunnentv.js): Tasten, Tipps aufs Bild und Gamepad-Knöpfe ändern an ihr nichts, sie endet bei TV.end, und der
 // Spieler fährt los, wo er steht (Fenster zu, Megafon zurück).
@@ -151,9 +151,9 @@ export function tvPlace(dt) {
   let inside = false;
   const S = r.shots;
   // die Kamera gehört nur auf den Brunnen: Nach der Eröffnung (oder mitten in der Regel) schneidet sie vom Fenster weg
-  // (game/eroeffnung.js KAMERA; das Staffelfinale hat seine eigenen Schnitte)
+  // (game/eroeffnung.js KAMERA; auch im Staffelfinale)
   const gtv = m.game.tv;
-  if (gtv && gtv.schnitt && S.von !== gtv.schnitt && !gtv.fin) {
+  if (gtv && gtv.schnitt && S.von !== gtv.schnitt) {
     S.von = gtv.schnitt;
     schneide(S, gtv.schnitt);
   }
