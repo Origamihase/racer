@@ -311,13 +311,21 @@ async function zustaende() {
     return !!r;
   });
   pruefe(zuHanau, 'Der Brunnenplatz von Hanau liegt nicht auf dem Weg');
+  // Bis zum Brunnen ruhen die Gebote, und gezeichnet wird nichts (Code-Audit 9, 17.12.2026: der Schritt war in der CI
+  // mal rot, mal grün, auch in fremden Pull Requests):
+  // - Die Probe setzt das Ziel nur für die Fahrt, das Navi des Spiels hat keins – ohne Ziel fällt kein Zuschlag, und
+  //   die Gebote laufen weiter. Kam das erste 1 m vor dem Brunnen, setzte die Probe die Fahrt zwar zurück auf Hanau,
+  //   der Wagen war aber schon vorbei und fuhr weiter: keine Folge in 90 s.
+  // - Ein Bild je Sekunde Spielzeit staute sich in der Software-Grafik der CI (die Folge zeichnet viele Ansichten):
+  //   Danach kam bis zu 23 s kein Bild, und der Klick auf „Neustart“ wartete darauf, bis 60 s um waren.
+  // Ankunft und Beginn der Folge sind Logik; das Standbild des Albums zeichnet takeAlbumShot selbst.
   for (let i = 0; i < 90 && !(await page.evaluate(() => __MA.tv.on)); i++) {
     await page.evaluate(() => {
-      // (das Spiel versteigert unterwegs selbst Ziele: zurück auf Hanau, solange es nicht erreicht ist)
       __MA.xxl.auto = true;
+      __MA.game.T.bid = Math.max(__MA.game.T.bid, 99);
       const T = __MA.trip;
       if (T.target >= 0 && T.target !== window.__KP_ZIEL && !T.visited.includes(window.__KP_ZIEL)) T.setTarget(window.__KP_ZIEL);
-      __MA.step(1);
+      __MA.step(1, 1 / 30, false);
     });
   }
   const folge = await page.evaluate(() => ({ on: __MA.tv.on, n: __MA.tv.game?.n ?? null, shot: __MA.album.shot?.n ?? null }));
