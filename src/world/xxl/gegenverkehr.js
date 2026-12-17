@@ -8,6 +8,11 @@
 //   liegt auf Straßen mit Gegenspur – nie auf der Autobahn, einer Rampe, im Ladepark – und nie an einer Brunneninsel
 //   (dort ist die Gegenspur gesperrt, plan.js squareXmin): Vor dem Brunnenplatz kommen sie nur zwischen Wagen und
 //   Platz, dahinter erst, wenn er passiert ist.
+// - Sie fahren mit dem Fahrermodell des Verkehrs (world/fahrer.js; der Eigentümer, 16.12.2026: „Überarbeite die KI der
+//   NPCs“): Jeder hat einen Fahrer mit eigenem Abstand und eigener Beschleunigung, fährt auf sein Tempo zu, wie ein
+//   Auto anfährt (bis dahin: stets 2 m/s² bis zum Anschlag), hält hinter dem Vordermann Abstand nach Sekunden statt
+//   nach festen Metern und nimmt Kurven so langsam, dass sie sich gemütlich fahren (GEGEN.kurve – bis dahin fuhr er
+//   durch jede Landstraßenkurve mit seinen 70 bis 95 km/h, bei 120 m Radius mit 5,8 m/s² zur Seite).
 // - Steht oder fährt der Spieler in ihrer Spur, bremsen sie (GEGEN.brake) und warten; wer dann doch hineinfährt,
 //   rempelt (Ereignis 'crash' wie im Verkehr der Autobahn, Game.onCrash). Sonst berühren sie ihn nie, und sie lenken nie
 //   in seine Spur: Ihre Spurmitte ist die der Gegenspur (laneX), ihr rechter Rand bleibt links der eigenen Spur.
@@ -23,7 +28,9 @@ import * as THREE from 'three';
 import { Vehicle } from '../../models/vehicles.js';
 import { PROFILES } from '../../game/trip.js';
 import { squareOf } from './plan.js';
-import { appearScale, augenAbstand } from '../traffic.js';
+import { appearScale, augenAbstand, brakeLight } from '../traffic.js';
+import { fahrerFuer, beschleunigung, freieFahrt } from '../fahrer.js';
+import { curveAt } from '../../curve.js';
 import { zufall, mitZufall } from '../../zufall.js';
 
 // Eigener Zufall (zufall.js): Art, Tempo und Abstand der Entgegenkommenden ziehen aus dem Bereich „gegenverkehr“, den
@@ -49,8 +56,10 @@ export const GEGEN = {
   behind: 45, // so weit hinter dem Wagen verschwinden sie
   island: 28, // so weit vor und hinter der Brunneninsel (Mitte ± Radius) fährt keiner
   brake: 6, // m/s², wenn der Spieler in ihrer Spur ist
-  accel: 2,
   ease: 3, // m/s²: so sanft gehen sie vor dem Ortseingang auf das Tempo im Ort herunter
+  // Kurven: höchstens lat m/s² zur Seite, dafür schon look Meter davor mit dec m/s² herunter (geschaut wird alle step
+  // Meter); reicht das einmal nicht, weil die Kurve sehr eng ist, bremst er mit höchstens hart m/s²
+  kurve: { lat: 2.8, dec: 1.5, look: 200, step: 10, hart: 3 },
   look: 90, // so weit voraus achten sie auf ihn
   clear: 0.1, // seitlicher Abstand, unter dem der Spieler als in ihrer Spur gilt (m, zusätzlich zu den halben Breiten)
   taper: 40, // Übergang der Spurmitte zwischen zwei Abschnitten (wie J.taper)
@@ -72,6 +81,23 @@ export function oncomingX(sec) {
   const P = PROFILES[sec.profile];
   const l = P && P.lanes.find((q) => q.dir < 0);
   return l ? l.x : null;
+}
+
+const _kf = { x: 0, z: 0, th: 0, y: 0, k: 0, dk: 0, xr: 0, g: 0 };
+/**
+ * Höchsttempo d Meter vor dem Spieler für einen, der ihm entgegenkommt (voraus liegt für ihn, was näher am Spieler
+ * ist): so, dass er jede Kurve der nächsten GEGEN.kurve.look Meter mit sanftem Bremsen gemütlich nimmt (Infinity: keine
+ * Grenze). Die Bahn ist die des Spielers (curve.js) – der Gegenverkehr fährt nur auf seinem Weg.
+ */
+export function kurvenTempo(d) {
+  const K = GEGEN.kurve;
+  let v = Infinity;
+  for (let u = 0; u <= K.look; u += K.step) {
+    const k = Math.abs(curveAt(d - u, _kf).k);
+    if (k < 1e-5) continue;
+    v = Math.min(v, Math.sqrt(K.lat / k + 2 * K.dec * u));
+  }
+  return v;
 }
 
 const pickW = (list, rnd) => {
@@ -175,9 +201,10 @@ export class Gegenverkehr {
     const v = this.acquire(k);
     const [a, b] = GEGEN.speed[kind];
     const pace = rnd();
+    // f: sein Fahrer (fahrer.js: Abstand, Beschleunigung), acc: Beschleunigung im letzten Bild (der Hintermann liest sie)
     const car = {
-      v, kind: k, s, sec, x: oncomingX(sec), len: v.length, w: v.width, pace,
-      speed: (a + (b - a) * pace) * KMH, stop: 0, back: 0, hit: false, frame: sec.frame, age: 0, sPrev: s,
+      v, kind: k, s, sec, x: oncomingX(sec), len: v.length, w: v.width, pace, f: fahrerFuer(k, rnd),
+      speed: (a + (b - a) * pace) * KMH, acc: 0, brakeT: 0, stop: 0, back: 0, hit: false, frame: sec.frame, age: 0, sPrev: s,
     };
     this.cars.push(car);
     this.stats.spawned++;
@@ -218,6 +245,7 @@ export class Gegenverkehr {
       c.sec = sec;
       const kind = twoWay(sec) || 'stadt';
       const [a, b] = GEGEN.speed[kind];
+      // so schnell möchte er hier fahren – und so schnell geht es gerade:
       let vmax = (a + (b - a) * c.pace) * KMH;
       // vor dem Ortseingang (der nächste Abschnitt zum Spieler hin) rechtzeitig auf das Tempo im Ort
       const nb = path.sections[path.sections.indexOf(sec) - 1];
@@ -226,12 +254,18 @@ export class Gegenverkehr {
         const vS = (p + (q - p) * c.pace) * KMH;
         vmax = Math.min(vmax, Math.sqrt(vS * vS + 2 * GEGEN.ease * Math.max(0, c.s - sec.s0 - 2)));
       }
-      // der Vordermann ist der nächste näher am Spieler
+      // vor Kurven gemütlich: so schnell, wie die Kurve es hergibt
+      const vk = kurvenTempo(c.s - sP);
+      const ziel = Math.min(vmax, vk);
+      // Abstandsregler (fahrer.js): frei auf dieses Tempo zu, hinter dem Vordermann – dem nächsten näher am Spieler –
+      // mit seinem Abstand
       const lead = this.cars[i - 1];
-      if (lead && lead.s > sP - GEGEN.behind) {
-        const gap = c.s - lead.s - (c.len + lead.len) / 2 - 8;
-        vmax = Math.min(vmax, Math.max(0, lead.speed + gap * 0.5));
-      }
+      const folgt = lead && lead.s > sP - GEGEN.behind;
+      let acc = folgt ? beschleunigung(c.f, c.speed, ziel, c.s - lead.s - (c.len + lead.len) / 2, lead.speed, lead.acc) : freieFahrt(c.f, c.speed, ziel);
+      // (das Tempo der Kurve hält er ein, statt sich ihm nur zu nähern: So früh, wie kurvenTempo vorausschaut, genügt
+      // dafür sanftes Bremsen)
+      if (c.speed > vk && dt > 0) acc = Math.min(acc, Math.max(-GEGEN.kurve.hart, (vk - c.speed) / dt));
+      let v = c.speed + Math.max(-GEGEN.brake, Math.min(c.f.a, acc)) * dt;
       // der Spieler in der Gegenspur voraus: anhalten, bis er weg ist
       const ds = c.s - sP;
       const inLane = player.x - player.w / 2 < c.x + c.w / 2 + GEGEN.clear;
@@ -243,8 +277,10 @@ export class Gegenverkehr {
         c.stop -= dt;
         vmax = 0;
       }
-      const dv = vmax - c.speed;
-      c.speed = Math.max(0, c.speed + Math.max(-GEGEN.brake * dt, Math.min(GEGEN.accel * dt, dv)));
+      // was gerade geht, hält er genau ein (das Tempo im Ort, den Halt vor dem Spieler): mit GEGEN.brake
+      v = Math.max(0, Math.min(v, Math.max(vmax, c.speed - GEGEN.brake * dt)));
+      c.acc = dt > 0 ? (v - c.speed) / dt : 0;
+      c.speed = v;
       c.sPrev = c.s;
       c.s -= c.speed * dt;
       // nach einem Frontal-Rempler federt er ein Stück zurück
@@ -253,7 +289,7 @@ export class Gegenverkehr {
         c.back = Math.max(0, c.back - GEGEN.crash.decel * dt);
       }
       c.x = this.laneX(path, sec, c.s);
-      c.v.setBrake?.(dv < -0.3 || c.speed < 0.5);
+      c.v.setBrake?.(brakeLight(c, c.acc, dt));
       c.v.updateLights?.(t);
     }
     // vorbei oder aus dem erlaubten Stück gefahren (hinter dem Wagen etwa auf die Brunneninsel zu): weg
