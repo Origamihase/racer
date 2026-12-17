@@ -36,7 +36,6 @@ const rows = controlRows();
 const rowOf = (action) => rows.filter((r) => r.id.split('/').includes(action));
 // eine Zelle kann ein Paar nennen („← →“, „A D“): einzeln vergleichen
 const chips = (list) => list.flatMap((k) => k.split(' '));
-const SKIP = { keys: 'jede Taste', pad: 'jeder Knopf', touch: 'aufs Bild tippen' };
 
 // jede Taste der Tastatur bei ihrer Aktion
 for (const [code, action] of Object.entries(ACTIONS)) {
@@ -79,14 +78,16 @@ ok(/⛶/.test(src('src/ui/fullscreen.js')) && /fs-btn/.test(src('src/ui/menus.js
 // auch im Abspann (Akku leer, Stream vorbei): neben „Nochmal fahren“, „Shop“ und „Hauptmenü“
 ok(/render_over[\s\S]*?over-menu[\s\S]{0,600}?'vollbild', 'fs-btn'[\s\S]*?this\.routeBlock/.test(src('src/ui/menus.js')), 'Vollbild-Knopf im Abspann fehlt');
 ok(/hint-close', card, '✕'/.test(src('src/ui/drive-hint.js')), 'das ✕ am Tipp fehlt');
-ok(/renderer\.domElement\.addEventListener\('pointerdown'[\s\S]{0,120}anyKey = true/.test(mainSource()), 'Tipp aufs Bild überspringt keine Szene mehr');
+// keine Szene lässt sich überspringen, auch die Startszene nicht (16.12.2026): kein Tipp aufs Bild, keine Zeile in der Steuerung
+ok(!/renderer\.domElement\.addEventListener\('pointerdown'[\s\S]{0,120}anyKey = true/.test(mainSource()), 'ein Tipp aufs Bild überspringt wieder eine Szene');
+ok(!rows.some((r) => r.id === 'skip' || /überspring/i.test(r.text + (r.note || ''))), 'Steuerung nennt wieder „Szene überspringen“');
 for (const r of rows) {
   ok(r.text && r.text.length <= 40, `„${r.text}“: Text fehlt oder ist zu lang`);
   ok(!r.note || r.note.length <= 160, `„${r.text}“: Erklärung zu lang für das Handy`);
   ok(r.keys.length + r.pad.length + r.touch.length > 0, `„${r.text}“: auf keinem Gerät belegt`);
-  for (const k of r.keys) ok(k === SKIP.keys ? r.id === 'skip' : chips([k]).every((c) => realKeys.has(c)), `„${r.text}“: Taste ${k} ist nicht belegt`);
-  for (const k of r.pad) ok(k === SKIP.pad ? r.id === 'skip' : chips([k]).every((c) => realPad.has(c)) || realPad.has(k), `„${r.text}“: Knopf ${k} ist nicht belegt`);
-  for (const k of r.touch) ok(k === SKIP.touch ? r.id === 'skip' : realTouch.has(k) || chips([k]).every((c) => realTouch.has(c)), `„${r.text}“: Touch ${k} gibt es nicht`);
+  for (const k of r.keys) ok(chips([k]).every((c) => realKeys.has(c)), `„${r.text}“: Taste ${k} ist nicht belegt`);
+  for (const k of r.pad) ok(chips([k]).every((c) => realPad.has(c)) || realPad.has(k), `„${r.text}“: Knopf ${k} ist nicht belegt`);
+  for (const k of r.touch) ok(realTouch.has(k) || chips([k]).every((c) => realTouch.has(c)), `„${r.text}“: Touch ${k} gibt es nicht`);
 }
 ok(new Set(rows.map((r) => r.id)).size === rows.length, 'zwei Zeilen mit derselben id');
 // alle Aktionen der Tabellen kommen vor (auch die nur am Gamepad oder nur auf Touch)

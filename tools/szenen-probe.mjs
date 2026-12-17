@@ -138,6 +138,11 @@ async function fahreBis(s, wann, max, dt = 1) {
     if (await s.ev(wann)) return t;
     await s.ev(() => {
       __MA.xxl.auto = true;
+      // die Gebote ruhen: Die Probe setzt ihr Ziel nur für die Fahrt, das Navi des Spiels hat keins und schlägt nie zu.
+      // Kam ein Gebot kurz vor dem Brunnen, setzte das Zurücksetzen hier den Wagen zwar wieder auf das Ziel, aber er war
+      // schon vorbei (so in der Klick-Probe gemessen, Code-Audit 9, 17.12.2026). Das Bieterfenster nach einer Folge
+      // bietet trotzdem (ziel.js updateNavi setzt dort T.bid selbst auf 0).
+      __MA.game.T.bid = Math.max(__MA.game.T.bid, 99);
       const T = __MA.trip;
       if (T.target >= 0 && window.__SZ_ZIEL >= 0 && T.target !== window.__SZ_ZIEL && !T.visited.includes(window.__SZ_ZIEL)) T.setTarget(window.__SZ_ZIEL);
     });

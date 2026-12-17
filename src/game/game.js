@@ -5,7 +5,7 @@
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
-  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES,
+  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET,
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock, mulberry32 } from '../util.js';
 import { zufallKeim } from '../zufall.js';
@@ -353,6 +353,9 @@ export class Game {
     this.funklochT = -99; // wann das letzte Funkloch begann (FACTS.netz)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
     this.policeCar = null;
+    // wer die Polizei Gifhorn rammt, wird verhaftet (arrest); Prüfstände, die endlos durchfahren (tools/dauerfahrt.mjs,
+    // wie dort maxHits), schalten es ab
+    this.verhaftbar = true;
     this.shoulderWarned = false;
     // Trödeladam (TROEDEL): Sekunden im Stand und unter dem Tempo des Navis, wann der Chat ihn zuletzt so nannte
     this.troedel = { standT: 0, slowT: 0, lastT: -99, n: 0 };
@@ -552,13 +555,16 @@ export class Game {
    * announceTarget) – eigener Gong, großer Untertitel, veraltet nie in der Warteschlange. priority: wichtig – vor den
    * anderen in der Warteschlange, und in einer Szene wartet es bis nach ihr (sayHeld); false: Geplauder, entfällt in
    * einer Szene. vorn: nur jetzt wichtig (eine Ausfahrt in 750 Metern, ein Blitzer) – vor den anderen, aber nie nach
-   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE).
+   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE). onStart: wenn sie
+   * den Satz wirklich spricht (auch erst nach einer Szene, sayHeld, oder noch einmal nach einer Folge, die ihn
+   * abbrach); onDrop: wenn er nicht zu Ende gesprochen wird (verfallen, von einer Folge abgebrochen) – so erscheint,
+   * was zum Satz gehört (das Angebot „Ladestopp einplanen“ am Rand), mit ihm und geht mit ihm.
    */
-  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale } = {}) {
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, onStart, onDrop } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     if (!scene && (this.charging || this.tv || this.automat)) {
-      if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi]);
+      if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop }]);
       return;
     }
     if (navi) this.audio.naviGong();
@@ -570,7 +576,7 @@ export class Game {
       // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
       // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
       if (!scene && (this.charging || this.tv || this.automat)) {
-        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi]);
+        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop }]);
         return;
       }
       // ihr Satz in einer Folge BrunnenTV gehört zur Folge (episode: der Reihe nach, nie unterbrochen); ihr Untertitel
@@ -583,8 +589,12 @@ export class Game {
         onStart: (d) => {
           nomi.speak(d);
           line = navi ? this.ui.naviDurchsage(text, d + 1.5) : this.ui.nomi(text, d + 0.8);
+          onStart?.(d);
         },
-        onDrop: () => line && (line.t = 0),
+        onDrop: () => {
+          if (line) line.t = 0;
+          onDrop?.();
+        },
       });
       this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.8);
     };
@@ -599,7 +609,7 @@ export class Game {
 
   /** Nach einer Szene: was OMI darin Wichtiges sagen wollte (say hielt es zurück), der Reihe nach. */
   sayHeld() {
-    this.heldSay.forEach(([text, mood, navi], i) => this.later(0.5 + 3.5 * i, () => this.say(text, mood, { navi })));
+    this.heldSay.forEach(([text, mood, navi, cb], i) => this.later(0.5 + 3.5 * i, () => this.say(text, mood, { navi, ...cb })));
     this.heldSay.length = 0;
   }
 
@@ -870,16 +880,25 @@ export class Game {
    * Mini Adam hat das Autoradio umgeschaltet (main.js, src/radio.js; id: Sender oder null für aus): Der Chat hört mit,
    * aber nicht bei jedem schnellen Weiterschalten (höchstens alle 8 Sekunden).
    */
-  onRadio(id, done = null) {
+  onRadio(id, done = null, { ansage: ansagen = true } = {}) {
     // Die Lieder (Bananensaft Boost, Push Don’t Blush) sagt das Sprachstudio an, beim Einschalten und wenn das Lied zu Ende ist (nicht beim schnellen
     // Weiterschalten: läuft nach der kurzen Pause schon etwas anderes, entfällt die Ansage). done: Die Ansage beim
     // Einschalten ist vorbei oder entfällt – erst dann beginnt das Lied (main.js radio.release)
     this.radioId = id;
-    const ansage = RADIO_ANSAGE[id];
+    // die Ansage des Liedes, von dem gerade weggeschaltet wurde, gilt nicht mehr: Sie endet (sonst kam nach der Ansage
+    // zu Push Don’t Blush das Lied, auf das inzwischen umgeschaltet war, und dessen eigene Ansage verfiel dahinter)
+    if (this.radioIntro) {
+      this.speech.withdraw(this.radioIntro);
+      this.radioIntro = null;
+    }
+    // (ansagen false: in der Pause umgeschaltet, das Lied läuft schon – keine Ansage hinterher über das Lied)
+    const ansage = ansagen ? RADIO_ANSAGE[id] : null;
     if (ansage) {
       this.later(0.6, () => {
         if (this.radioId !== id) return;
-        if (!this.studio.radio(pick(ansage), done)) done?.();
+        const text = pick(ansage);
+        if (!this.studio.radio(text, done)) done?.();
+        else if (done) this.radioIntro = text;
       });
     } else done?.();
     if (this.t - (this.radioT ?? -99) < 8) return;
@@ -949,9 +968,13 @@ export class Game {
     this.ui.damage();
     // OMI tröstet (nie über Verletzungen): erster Rempler, weitere, der letzte Punkt; frontal mit eigenen Sätzen (den
     // letzten Punkt sagt dann der Rand)
+    // die Polizei Gifhorn gerammt: Festnahme, der Stream endet sofort (arrest) – auch mit Karosserie-Punkten übrig
+    if (e.car.behavior === 'polizei' && this.verhaftbar) {
+      this.arrest(e.car);
+      return;
+    }
     const kind = front ? 'frontal' : left === 1 ? 'last' : p.hits === 1 ? 'first' : 'more';
     if (left > 0) this.later(0.6, () => this.say(damageLine(kind, e.zone), left === 1 || front ? 'worried' : 'talk', { priority: false }));
-    if (e.car.behavior === 'polizei') this.chat('Ausgerechnet die Polizei Gifhorn 😱');
     this.burst(front ? CHAT.frontal : CHAT.crash, 3, 2);
     this.dsMoment('rempler');
     if (left <= 0) {
@@ -963,6 +986,19 @@ export class Game {
     this.later(WAVE.afterCrash, () => this.waveAt('unfall'));
     const what = front ? '🧸 Frontal-Rempler!' : '🧸 Rempler!';
     this.ui.toast(left === 1 ? `${what} Nur noch ein Karosserie-Punkt!` : `${what} Noch ${left} Karosserie-Punkte`, 'bad');
+  }
+
+  /**
+   * Mini Adam hat die Polizei Gifhorn gerammt (der Eigentümer, 17.12.2026: „Wenn man ein Polizeiauto rammt, sollte man
+   * von der Polizei Gifhorn verhaftet werden. Der Stream endet dann sofort.“). Der Streifenwagen hält mit Blaulicht an
+   * (traffic.js halt), der Chat schreibt noch, dann endet der Stream ('verhaftet'); den Rempler bezahlt die Abrechnung
+   * wie jeden. Im Abspann folgt das Gespräch mit der Stadtpolizei (data.js STADTPOLIZEI).
+   */
+  arrest(car) {
+    car.halt = true;
+    // (nach end() läuft keine Uhr der Fahrt mehr: der Chat schreibt gleich, nicht über later)
+    for (const line of shuffle(CHAT.verhaftet).slice(0, 3)) this.chat(line);
+    this.end('verhaftet');
   }
 
   /** Haarscharf überholt (MANOEUVRE): Impuls, Ton, Chat und Lob – und nach mehreren kurz hintereinander die Serie. */
@@ -1062,7 +1098,12 @@ export class Game {
     if (reason === 'akku') this.say('Akku leer. Die Stream-Technik verabschiedet sich.', 'sleep');
     else if (reason === 'werkstatt') this.say('Bitte einen Werkstatttermin vereinbaren.', 'dizzy');
     else if (reason === 'stream') this.say('Gute Nacht, Chat!', 'sleep');
-    if (reason !== 'quit') this.onMood(reason === 'werkstatt' ? 'ouch' : 'sleepy', 1);
+    else if (reason === 'verhaftet') {
+      // OMI sagt, was los ist; danach die echte Sprachdurchsage aus dem Live-Bereich (Fräulein Kassandra)
+      this.say(VERHAFTET.omi, 'worried');
+      this.speech.say(VERHAFTET.durchsage, 'kassandra', { priority: true });
+    }
+    if (reason !== 'quit') this.onMood(reason === 'werkstatt' || reason === 'verhaftet' ? 'ouch' : 'sleepy', 1);
   }
 
   /**
