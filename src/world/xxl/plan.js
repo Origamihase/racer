@@ -514,7 +514,7 @@ function capOver(sections, s, out) {
 /**
  * Grenzen, Spuren und Tempo für die nächste Bewegung des Spielers (trip.profile an seiner jetzigen Stelle, also vor der
  * Bewegung, mit Vorausschau). out: {left, right, shoulder, lanes, extraLane, vmax, decel, posted,
- * slack, closing}.
+ * slack, laneDrift, closing}.
  * - Verzögerungs-/Beschleunigungsstreifen zählen als Spur bei J.L0 (kein Standstreifen).
  * - Tempo: Limit hier und jedes Limit voraus mit BRAKE_PLAN erreichbar; wer auf dem Verzögerungsstreifen ist (oder an
  *   einem Autobahnende), plant schon mit der Rampe. decel: BRAKE_PLAN, solange vmax deshalb gerade fällt, sonst 0.
@@ -536,6 +536,8 @@ export function limitsFor(trip, out, stop = null) {
   out.decel = 0;
   out.posted = P.limit > 0 ? P.limit : 0;
   out.slack = LIMIT_SLACK;
+  // (die Spuren der Welt liegen fest; nur die Baustelle lässt sie wandern, game/baustelle.js)
+  out.laneDrift = 0;
   // rückwärts höchstens bis an den Anfang des eigenen Abschnitts: Gabelung, Einfädeln, Ortsmitte und Überfahrt dahinter
   // sind entschieden und gezählt (trip.update meldet sie nur vorwärts, und nur einmal)
   out.back = P.sec.s0 + 1;

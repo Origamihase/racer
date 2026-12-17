@@ -5,7 +5,7 @@
 //
 // Wann eines kommt, würfelt ein eigener Zufall (mulberry32, je Stream neu gesät) nach gefahrenen Metern.
 import { MUSTER_LINES } from '../data.js';
-import { mulberry32 } from '../util.js';
+import { folge } from '../zufall.js';
 import { forkBetween } from './baustelle.js';
 
 /**
@@ -31,7 +31,7 @@ export class Verkehrsmuster {
   }
 
   reset(seed) {
-    this.rnd = mulberry32(seed >>> 0);
+    this.rnd = folge(seed >>> 0);
     this.next = {};
     for (const k of ['kolonne', 'draengler', 'schwer']) this.next[k] = this.between(MUSTER[k].first);
     this.quietUntil = 0; // (Meter) bis hierhin kommt kein neues Muster

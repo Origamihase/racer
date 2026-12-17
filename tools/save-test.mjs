@@ -35,7 +35,7 @@ globalThis.localStorage = {
     box.delete(k);
   },
 };
-const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY } = await import('../src/save.js');
+const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, livePending, PENDING_LIVE_MS, SETTLED_MAX } = await import('../src/save.js');
 const put = (v) => box.set(KEY, typeof v === 'string' ? v : JSON.stringify(v));
 /** Felder der klassischen Autobahn, die kein geladener Stand mehr trägt (save.js RETIRED). */
 const RETIRED = { top: ['mode', 'seenIntro'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
@@ -218,6 +218,60 @@ for (const [what, raw] of [
   put({ ...DEFAULT_SAVE, streamNote: { money: 'x' } });
   ok(loadSave().streamNote === null, 'Kaputter Titel-Hinweis wird nicht verworfen');
   console.log('Zwischenstand: Buchen nach Abbruch, Minus, Rekordgrenze und kaputte Stände geprüft');
+}
+
+// --- Zwei Tabs: Teilbuchungen, Zeitregel, Schreibkennung (Audit 9, Befunde ZS1/ZS6/ZT8, 16.12.2026) ---------------------
+// Bucht ein Tab den Zwischenstand eines anderen, merkt er es sich (settled): Jede spätere Buchung desselben Streams bringt
+// nur den Rest, und er zählt einmal. Die Zeitregel (nur ohne Web Locks) hält einen Zwischenstand aus der Zukunft (die
+// Uhr wurde zurückgestellt) oder einen beim Verlassen geschriebenen (gone) nicht für laufend. Jedes Speichern trägt eine
+// neue Kennung (wid). Die Abläufe mit Tabs, Sperren und Ereignissen prüft tools/tabs-test.mjs.
+{
+  box.clear();
+  const s = loadSave();
+  s.wallet = 10;
+  const zs = (money, distance, navi, crashes, extra = {}) => ({ money, distance, peakViewers: 50, naviReached: navi, crashes, tab: 'a', at: 1, since: 1000, ...extra });
+  s.pending = zs(30, 400, 1, 0);
+  settlePending(s, { note: false });
+  ok(s.wallet === 40 && s.stats.runs === 1 && s.streamNote === null && s.pending === null && same(s.settled, [{ tab: 'a', since: 1000, money: 30, distance: 400, naviReached: 1, crashes: 0 }]), `Fremder Zwischenstand gebucht: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, note: s.streamNote, settled: s.settled })}`);
+  // derselbe Stream, ein späterer Zwischenstand: nur der Rest
+  s.pending = zs(50, 900, 2, 1, { at: 2 });
+  settlePending(s);
+  ok(s.wallet === 60 && s.stats.runs === 1 && Math.abs(s.stats.reiseKm - 0.9) < 1e-9 && s.stats.naviReached === 2 && s.stats.crashes === 1 && same(s.streamNote, { money: 20, distance: 900 }) && s.settled.length === 1 && s.settled[0].money === 50, `Späterer Zwischenstand desselben Streams: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, km: s.stats.reiseKm, note: s.streamNote, settled: s.settled })}`);
+  // sein Tab rechnet am Ende ab: wieder nur der Rest, die Marke ist erledigt, der Rekord zählt den ganzen Stream
+  settleStream(s, zs(70, 1000, 2, 1));
+  ok(s.wallet === 80 && s.stats.runs === 1 && Math.abs(s.stats.reiseKm - 1) < 1e-9 && s.stats.naviReached === 2 && !s.settled.length && s.best.reise === 1000 && s.best.earned === 70, `Abrechnung nach einer Teilbuchung: ${JSON.stringify({ w: s.wallet, runs: s.stats.runs, km: s.stats.reiseKm, settled: s.settled, best: s.best })}`);
+  // ein neuer Stream desselben Tabs (anderes since) zählt neu, ganz
+  settleStream(s, zs(5, 100, 0, 0, { since: 2000 }));
+  ok(s.wallet === 85 && s.stats.runs === 2, `Neuer Stream desselben Tabs: ${s.wallet} €, ${s.stats.runs} Streams`);
+  // Speichern und Laden: Marken bleiben, kaputte fallen weg, höchstens SETTLED_MAX (die jüngsten)
+  const viele = Array.from({ length: SETTLED_MAX + 4 }, (_, i) => ({ tab: 't' + i, since: i, money: i, distance: i, naviReached: 0, crashes: 0 }));
+  put({ ...DEFAULT_SAVE, settled: [{ tab: 7, since: 1, money: 1, distance: 1 }, 'x', null, { tab: 'y', money: 1, distance: 1 }, ...viele] });
+  const l = loadSave();
+  ok(l.settled.length === SETTLED_MAX && l.settled.every((e) => typeof e.tab === 'string' && Number.isFinite(e.since)) && l.settled.at(-1).tab === 't' + (SETTLED_MAX + 3), `Marken nach dem Laden: ${JSON.stringify(l.settled.map((e) => e.tab))}`);
+  put({ ...DEFAULT_SAVE, settled: 'kaputt' });
+  ok(same(loadSave().settled, []), 'Kaputte Marken werden nicht verworfen');
+  // die Zeitregel
+  const mit = (at, extra = {}) => ({ ...DEFAULT_SAVE, pending: zs(1, 1, 0, 0, { tab: 'b', at, since: at, ...extra }) });
+  ok(livePending(mit(1000), 'a', 1000 + PENDING_LIVE_MS - 1) && !livePending(mit(1000), 'a', 1000 + PENDING_LIVE_MS), 'Zeitregel: Ein Zwischenstand gilt nicht 45 s lang als laufend');
+  ok(!livePending(mit(1000), 'a', 1000 - 60_000), 'Zeitregel: Ein Zwischenstand aus der Zukunft (Uhr zurückgestellt) gilt als laufend');
+  ok(!livePending(mit(1000, { gone: true }), 'a', 1001), 'Zeitregel: Ein beim Verlassen geschriebener Zwischenstand gilt als laufend');
+  ok(!livePending(mit(1000), 'b', 1001), 'Zeitregel: Der eigene Zwischenstand gilt als der eines anderen Tabs');
+  put(mit(5, { gone: true }));
+  ok(loadSave().pending.gone === true, 'gone übersteht das Laden nicht');
+  put(mit(5, { gone: 'ja' }));
+  ok(!('gone' in loadSave().pending), 'gone, das nicht true ist, bleibt stehen');
+  // die Schreibkennung: neu bei jedem Speichern, im Speicher dieselbe wie im Spielstand
+  box.clear();
+  const k = loadSave();
+  storeSave(k);
+  const k1 = k.wid;
+  storeSave(k);
+  ok(typeof k1 === 'string' && k1 && k.wid !== k1 && loadSave().wid === k.wid, `Schreibkennung: ${k1} → ${k.wid}, im Speicher ${loadSave().wid}`);
+  locked = true;
+  const k2 = k.wid;
+  ok(!storeSave(k) && k.wid === k2, 'Schreibkennung: Ein gescheitertes Speichern ändert sie');
+  locked = false;
+  console.log('Zwei Tabs: Teilbuchungen, Zeitregel und Schreibkennung geprüft');
 }
 
 // --- Kartendaten: die Hinweise der Höhenquellen gegen die Karte ---------------------------------------------------------

@@ -90,7 +90,7 @@ let summary;
 
 // --- 2. Die Rechnung nimmt den Preis des Ladeplatzes ------------------------------------------------------------------
 const { ladeKosten, ladeCount, ladePreisText } = await import('../src/data.js');
-const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
+const { makeStream, DRIVERS, mulberry32 } = await import('./stream-sim.mjs');
 let bill;
 {
   ok(!/export const LADEN\b|euroPerKwh:\s*\d/.test(src('src/data.js')) && !/LADEN\./.test(src('src/game/parts/ziel.js') + src('src/game/akku.js')), 'ein fester Preis neben map/ladepreis.js');
@@ -105,7 +105,8 @@ let bill;
   const a = g.payCharge(95, { name: PARKS[ch].name, price: P });
   S.step(1.5);
   const want = ladeKosten(95, cap, P.euro);
-  ok(a.euro === want.euro && want.euro === Math.round(0.95 * cap * (P.local / WAEHRUNG.CHF.kurs) * 100) / 100 && g.breakdown.Ladestrom === -want.euro, `Schweiz: ${JSON.stringify(a)} statt ${JSON.stringify(want)}`);
+  // (die kWh auf 0,1 wie die Rechnung sie zeigt: Audit 9, Befund ZA3)
+  ok(a.euro === want.euro && want.euro === Math.round((Math.round(0.95 * cap * 10) / 10) * (P.local / WAEHRUNG.CHF.kurs) * 100) / 100 && g.breakdown.Ladestrom === -want.euro, `Schweiz: ${JSON.stringify(a)} statt ${JSON.stringify(want)}`);
   const james = S.log.chat.filter((m) => m.bot === 'james' && m.text.startsWith('Ladestrom')).pop();
   const local = fmtWaehrung(want.kwh * P.local, 'CHF');
   ok(james && james.text.startsWith(`Ladestrom (${PARKS[ch].name}): ${fmtKwh(want.kwh)} × ${P.label} = ${local} ≈ ${fmtCent(want.euro)} – `), `James in der Schweiz: ${james && james.text}`);
@@ -125,6 +126,63 @@ let bill;
   ok(b.euro === ladeKosten(60, cap, D.euro).euro && jd && jd.text.startsWith(`Ladestrom (Ladesäule in ${places[de].name}): ${fmtKwh(b.kwh)} × ${D.label} = ${fmtCent(b.euro)} – `), `James in Deutschland: ${jd && jd.text}`);
   ok(Math.abs(g.breakdown.Ladestrom + L.amount) < 0.005 && cent(L.amount) === cent(a.euro) + cent(ladeKosten(40, cap, P.euro).euro) + cent(b.euro), `Summe ${L.amount} €`);
   bill = `${PARKS[ch].name} ${P.label}: ${fmtKwh(want.kwh)} → ${local} ≈ ${fmtCent(want.euro)}; mit ${D.label} dazu: ${ladeCount(L.n, L.kwh, ladePreisText(L))}`;
+}
+
+// --- 2b. Jede Rechnung geht auf ---------------------------------------------------------------------------------------
+// (Audit 9, Befund ZA3, 16.12.2026: James schrieb „74,7 kWh × 0,52 €/kWh = 38,86 €“ – nachgerechnet 38,84 €: der Betrag
+// kam aus den ungerundeten kWh, bei gut der Hälfte aller Ladestopps ging die Rechnung nicht auf.) Nachgerechnet wird mit
+// dem, was der Spieler liest: für jeden Preis der Karte und viele Akkustände die kWh, wie fmtKwh sie zeigt, mal den Preis
+// des Schilds – in Euro der gebuchte Betrag, im Ausland der Betrag in Landeswährung; und die Zeile im Abspann über
+// mehrere Stopps zum selben Preis („2 Ladestopps · 74,7 kWh à 0,52 €/kWh“ neben dem Betrag), wo sie „à“ sagt.
+let rechnungen;
+{
+  const zahl = (s) => Number(String(s).replace(/[^\d,-]/g, '').replace(',', '.'));
+  const preise = new Map();
+  for (let i = 0; i < PARKS.length; i++) preise.set(ladePreis({ park: i }).label, ladePreis({ park: i }));
+  for (let i = 0; i < places.length; i++) preise.set(ladePreis({ post: i }).label, ladePreis({ post: i }));
+  let n = 0;
+  const falsch = [];
+  for (const cap of [75, 79, 83, 87]) {
+    for (let von = 0; von <= 99; von += 0.37) {
+      for (const P of preise.values()) {
+        const { kwh, euro } = ladeKosten(100 - von, cap, P.euro);
+        const k = zahl(fmtKwh(kwh));
+        n++;
+        const ist = P.cur === 'EUR' ? fmtCent(euro) : fmtWaehrung(kwh * P.local, P.cur);
+        const soll = P.cur === 'EUR' ? fmtCent(Math.round(k * zahl(P.num) * 100) / 100) : fmtWaehrung(k * zahl(P.num), P.cur);
+        if (ist !== soll) falsch.push(`${fmtKwh(kwh)} × ${P.label} = ${ist} (nachgerechnet ${soll})`);
+      }
+    }
+  }
+  ok(!falsch.length, `Ladestrom: ${falsch.length} von ${n} Rechnungen gehen nicht auf, z. B. ${falsch.slice(0, 3).join(' · ')}`);
+  // der Abspann: mehrere Stopps zum selben Preis in Euro
+  const S = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
+  const g = S.game;
+  S.step(1);
+  const rnd = mulberry32(77);
+  const deutsch = [...preise.values()].filter((P) => P.cur === 'EUR');
+  let mitPreis = 0;
+  let schnitt = 0;
+  const abspann = [];
+  for (let r = 0; r < 300; r++) {
+    g.ladeBill = { n: 0, kwh: 0, amount: 0, preis: '' };
+    const P = deutsch[Math.floor(rnd() * deutsch.length)];
+    const stopps = 1 + Math.floor(rnd() * 4);
+    for (let i = 0; i < stopps; i++) g.payCharge(5 + rnd() * 90, { name: 'Ladepark', price: P, quiet: true });
+    const L = g.ladeBill;
+    const text = ladePreisText(L);
+    if (!text.startsWith('à ')) {
+      // (ein Stopp geht immer auf: Dort steht der Preis)
+      if (stopps === 1) abspann.push(`ein Stopp ohne Preis: ${ladeCount(L.n, L.kwh, text)}`);
+      schnitt++;
+      continue;
+    }
+    mitPreis++;
+    const k = zahl(fmtKwh(L.kwh));
+    if (fmtCent(L.amount) !== fmtCent(Math.round(k * zahl(P.num) * 100) / 100)) abspann.push(`${ladeCount(L.n, L.kwh, text)} −${fmtCent(L.amount)}`);
+  }
+  ok(!abspann.length && mitPreis > 100, `Abspann: ${abspann.length} Ladestrom-Zeilen gehen nicht auf (von ${mitPreis} mit „à“), z. B. ${abspann.slice(0, 2).join(' · ')}`);
+  rechnungen = `${n} Rechnungen zu ${preise.size} Preisen gehen auf; im Abspann ${mitPreis} Zeilen mit „à“ (1–4 Stopps zum selben Preis), ${schnitt}× der Schnitt`;
 }
 
 // --- 3. Der Preis auf den Bildschirmen der Säulen (rest.js priceScreens) -------------------------------------------
@@ -320,5 +378,6 @@ if (fails) {
 console.log(`ladepreis-test: alles grün (${checks} Prüfungen: feste Preise je Ladeplatz, Deutschland 0,46–0,59 €, Ausland 0,65–0,79 € in Landeswährung, Rechnung zum Preis der Säule, Preis auf jedem Bildschirm, ein Gebot hat immer ein Ziel, Preise im README)`);
 console.log('  ' + summary);
 console.log('  ' + bill);
+console.log('  ' + rechnungen);
 console.log('  ' + screens);
 console.log('  ' + crash);

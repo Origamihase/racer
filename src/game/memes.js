@@ -8,7 +8,8 @@ import {
   PIZZA, KNOELLCHEN, WISCHWASSER, ABBRUCH, INSELRADIO, FRAU_EBER, DURCHSAGE_ANTWORT, CENT_MEHR,
 } from '../data-memes.js';
 import { BOTS, BUSSGELD, viewerNameAt, fillTemplate } from '../data.js';
-import { fmtCent, fmtEuro, mulberry32 } from '../util.js';
+import { fmtCent, fmtEuro } from '../util.js';
+import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
 
 /**
@@ -91,7 +92,7 @@ export class Memes {
   }
 
   reset(seed) {
-    this.rnd = mulberry32((seed ^ 0x6d3e) >>> 0);
+    this.rnd = folge((seed ^ 0x6d3e) >>> 0);
     const b = (a) => this.between(a[0], a[1]);
     this.T = { chat: b(MEMES.chat), paar: b(MEMES.paar), alter: b(MEMES.alter), lol: b(MEMES.lol), eber: b(MEMES.eber) };
     this.used = new Set();

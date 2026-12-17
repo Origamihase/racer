@@ -263,7 +263,7 @@ export const INCOME = {
   Wetten: 'Wette',
 };
 // Abzüge stehen in der Abrechnung ganz unten
-export const FINES = ['Bußgeld', 'Verwarngeld', 'Schäden', 'Ladestrom', 'Mitleidskäufe', 'Kaugummiautomat'];
+export const FINES = ['Bußgeld', 'Verwarngeld', 'Strafe Polizei Gifhorn', 'Schäden', 'Ladestrom', 'Mitleidskäufe', 'Kaugummiautomat'];
 
 /**
  * Reise: An jedem erreichten Ziel kommt die Werkstatt-Rechnung der Runde (game.js settleRound). bump: Euro je
@@ -281,7 +281,9 @@ export const REPARATUR = { bump: 450, mark: 75 };
  * Verwarngeld 10 €.
  */
 // der Besitzer am 25.11.: „Ein Blitzerfoto soll 100€ kosten.“ (vorher 20 €), zum Verwarngeld „Mach 50€ draus“ (vorher 15 €)
-export const BUSSGELD = { blitzer: 100, verwarn: 50 };
+export const BUSSGELD = { blitzer: 100, verwarn: 50, polizei: 1000 };
+// polizei: die Strafe für einen gerammten Streifenwagen (Game.arrest; der Eigentümer, 17.12.2026: „Der Schaden und eine
+// saftige Strafe muss berechnet werden“) – zum Rempler (Schäden, REPARATUR/FRONTAL) dazu, zehnmal ein Blitzerfoto
 /**
  * Frontal in den Gegenverkehr (der Besitzer am 24.11.: „eine bessere Lösung mit mehr Schaden“): Ein Frontal-Rempler
  * kostet base Rempler und je km/h Annäherung perKmh Rempler mehr (gerundet auf 5 €) – bei 30 km/h gut das Doppelte
@@ -296,10 +298,12 @@ export const frontalCost = (kmh) => Math.round((REPARATUR.bump * (FRONTAL.base +
  * nutzbaren Kapazität (Player.capacity: 75 kWh, je Stufe Akku-Puffer 4 mehr – dasselbe Maß, nach dem er sich leert),
  * zum Preis des Ladeplatzes (map/ladepreis.js: in Deutschland 0,46 bis 0,59 €/kWh, im Ausland mehr). Gebucht wird am
  * Ende des Ladens aus der Stream-Kasse, auch ins Minus (Game.payCharge); vorher fragt niemand nach dem Kontostand.
- * Ladestrom für pct Prozent eines Akkus mit capacity kWh zu euroPerKwh: { kwh, euro } (Euro auf den Cent).
+ * Ladestrom für pct Prozent eines Akkus mit capacity kWh zu euroPerKwh: { kwh (auf 0,1 kWh), euro } (Euro auf den Cent).
+ * (Audit 9, Befund ZA3, 16.12.2026: Die Rechnung zeigt die kWh mit einer Stelle, der Betrag kam aber aus den ungerundeten
+ * – „74,7 kWh × 0,52 €/kWh = 38,86 €“, nachgerechnet 38,84 €. Jetzt ist der Betrag gezeigte kWh × Preis.)
  */
 export function ladeKosten(pct, capacity, euroPerKwh) {
-  const kwh = (Math.max(0, pct) / 100) * capacity;
+  const kwh = Math.round((Math.max(0, pct) / 100) * capacity * 10) / 10;
   return { kwh, euro: Math.round(kwh * euroPerKwh * 100) / 100 };
 }
 /**
@@ -596,7 +600,7 @@ export const CHAT = {
   // Die heimliche Chat-Stimmung färbt das Geplauder: ausgelassen bei guter Laune …
   cheerful: ['Qualität heute 99 von 100. Das fehlende Prozent ist Adam 😂',
     'Du liebst SkylineTV? Dann liebe ich dich auch! ❤', '[ab netz] Full HD, Autobahn, Bananensaft. Perfekt 🍌',
-    'Mini Adam fährt wie ein Meister 🧸', '[lange] Heute knacken wir den Rekord von 14 Stunden 36 ⏱️',
+    'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 14 Stunden 36 ⏱️',
     'Eskalation, Eskalation, das muss auch sein 🔥', 'Hab Popcorn geholt 🍿',
     'Besser als Fernsehen. Eine Reisecomedy, wie Adam sagt 📺', 'Wer jetzt abschaltet: Tschüss, du Betrüger! 😂',
     'Hypetrain Level 11, jetzt muss getanzt werden! 🚂🕺', 'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥',
@@ -1026,8 +1030,9 @@ export const VOICES = {
 // aus dem Live-Bereich anbietet (Wiki „Sprachdurchsagen“, vom Eigentümer am 28.11.2026 genannt): „Sie können sich gerne
 // mit der Stadtpolizei unterhalten.“ Im Abspann fragt Mini Adam, die Stadtpolizei antwortet (ui/menus.js). Jede Antwort
 // stammt aus einem belegten Moment im Wissensarchiv (youtube/roh/<id>.md, wiki), steht in src als Quelle dabei und sagt
-// nichts, was dort nicht steht. Die Polizei Gifhorn ist eine Polizeiinspektion, keine Stadtpolizei: Was die Kollegen in
-// Gifhorn gesagt haben, gibt die Stadtpolizei als deren Satz weiter.
+// nichts, was dort nicht steht. Im Meme heißt jede Polizei „Polizei Gifhorn“ (der Eigentümer, 17.12.2026): Die
+// Stadtpolizei spricht deshalb als „wir“ und rechnet die Gifhorner Geschichten zu ihren eigenen. Jede Frage passt zur
+// Lage: Mini Adam hat gerade einen Streifenwagen gerammt, steht auf der Autobahn und hat live gestreamt.
 export const VERHAFTET = {
   // OMI, sofort beim Ende
   omi: 'Die Polizei Gifhorn hat uns angehalten. Der Stream ist hier zu Ende.',
@@ -1035,18 +1040,17 @@ export const VERHAFTET = {
   durchsage: 'Sie können sich gerne mit der Stadtpolizei unterhalten.',
   // Abspann, Kopf
   titel: 'Verhaftet',
-  sub: 'Mini Adam hat ein Auto der Polizei Gifhorn gerammt. Festnahme, der Stream endet sofort. Die Gewahrsamszelle kennt er schon: von der Führung durch die Polizeiinspektion 2018.',
+  sub: 'Mini Adam hat ein Auto der Polizei Gifhorn gerammt. Festnahme, der Stream endet sofort: Schaden und Strafe stehen in der Abrechnung. Die Gewahrsamszelle kennt er schon: von der Führung bei der Polizei Gifhorn 2018.',
 };
 
 /** Das Gespräch mit der Stadtpolizei im Abspann nach der Verhaftung: Mini Adam fragt (frage), die Stadtpolizei antwortet. */
 export const STADTPOLIZEI = [
   {
-    frage: 'Warum darf ich hier nicht filmen?',
-    antwort: 'Sie filmen mit professionellem Equipment. Camcorder, Gimbal. Das ist laut Marktordnung nicht gestattet.',
-    // YouTube QmZOviWJh8k „Ich wurde vom Weihnachtsmarkt geworfen“ (14.12.2021), 2:42: „am Ende kam dann die
-    // Stadtpolizei und begründete einen Rauswurf … dass ich mit professionellem Equipment filme … Camcorder, Gimbal …
-    // das wäre laut Marktordnung nicht gestattet“
-    quelle: 'Weihnachtsmarkt 2021: Die Stadtpolizei wirft Adam wegen „professionellem Equipment“ raus.',
+    frage: 'Was wird mir denn vorgeworfen?',
+    antwort: 'Sie haben einen Streifenwagen gerammt. Und in Ihrer Akte steht noch die Anzeige aus Gifhorn, wegen des Kunsturhebergesetzes.',
+    // Wiki „Polizei Gifhorn“, Polizeieinsatz nach Famila-Besuch (01.08.2019): Die Polizei nahm Adams Personalien und eine
+    // Strafanzeige wegen „Verletzung des Kunsturheberrechtsgesetz“ auf (YouTube aVsY4G8am8Q „Strafanzeige gegen mich“)
+    quelle: 'Gifhorn 2019: Strafanzeige gegen Adam nach dem Besuch im Supermarkt.',
   },
   {
     frage: 'Sind Sie hier überhaupt zuständig?',
@@ -1057,24 +1061,24 @@ export const STADTPOLIZEI = [
   },
   {
     frage: 'Muss ich jetzt meine Aufnahmen löschen?',
-    antwort: 'Die sind schon auf dem Server, sagen die Kollegen aus Gifhorn. Dann filmen Sie zu Ihrer eigenen Sicherheit heute nicht mehr.',
+    antwort: 'Die sind schon auf dem Server? Dann filmen Sie zu Ihrer eigenen Sicherheit heute nicht mehr.',
     // Wiki „Polizei Gifhorn“, Erstkontakt 28.09.2017: Löschen ging nicht, die Daten waren schon auf einen Server
     // gestreamt; „zu seiner eigenen Sicherheit“ untersagte ein Polizist das Weiterfilmen (YouTube hsQVikM5sw8, 10:11–11:21)
     quelle: 'Gifhorn 2017: Die Aufnahmen waren schon auf dem Server, „zu Ihrer eigenen Sicherheit“ war Schluss mit Filmen.',
   },
   {
     frage: 'Wann komme ich wieder raus?',
-    antwort: 'Das entscheiden die Kollegen in Gifhorn. In der Regel dürfen Sie am nächsten Tag nach Hause gehen.',
+    antwort: 'In der Regel dürfen Sie am nächsten Tag nach Hause gehen. Die Zelle kennen Sie ja schon von der Führung.',
     // YouTube NBVLj5IbtZ0 „Wie ist es in einer Arrestzelle? Polizei Gifhorn besucht“ (Führung 10.05.2018), 16:19: „in
     // der Regel dürfen [sie] aber am nächsten Tag nach Hause gehen“
-    quelle: 'Polizeiinspektion Gifhorn 2018: Führung durch die Gewahrsamszellen.',
+    quelle: 'Polizei Gifhorn 2018: Adam besichtigt die Gewahrsamszellen.',
   },
   {
-    frage: 'Wie schnell sind Sie denn sonst immer da?',
-    antwort: 'Das haben Sie doch selbst gesagt: Nach zweieinhalb bis drei Stunden zeigt die Stadtpolizei spätestens Gesicht.',
+    frage: 'Sonst kommen Sie doch erst nach zweieinhalb bis drei Stunden?',
+    antwort: 'Heute nicht. Sie sind uns ja direkt reingefahren.',
     // YouTube 80jJ5wVKZ_c „Fernseher im Schaufenster gehackt“ (Bad Homburg, 25.03.2022), 15:03: „nach zweieinhalb bis
-    // drei Stunden spätestens [muss] die Stadtpolizei Gesicht zeigen“
-    quelle: 'Bad Homburg 2022: Adam über die Stadtpolizei, die spätestens nach drei Stunden kommt.',
+    // drei Stunden spätestens [muss] die Stadtpolizei Gesicht zeigen“ (Adam); die Antwort ist die Lage im Spiel
+    quelle: 'Bad Homburg 2022: Adam, die Stadtpolizei zeige spätestens nach drei Stunden Gesicht.',
   },
 ];
 
@@ -1150,7 +1154,7 @@ export const STUDIO = {
       'Der Chat ist völlig aus dem Häuschen. So laut war es hier lange nicht.',
       'Im Chat herrscht Ausnahmezustand. Der schönste, den es gibt.',
       'Der Chat schreibt nur noch in Großbuchstaben. Das ist ein sehr gutes Zeichen.',
-      'Beste Stimmung! Der Chat will heute die vierzehn Stunden und sechsunddreißig Minuten knacken.',
+      '[rekord] Beste Stimmung! Der Chat will heute die vierzehn Stunden und sechsunddreißig Minuten knacken.',
       'Der Chat feiert dich gerade. Sogar James kommt mit dem Zählen kaum hinterher.',
       'So glücklich habe ich den Chat selten erlebt. Volle Fahrt voraus!',
       'Kurzer Stimmungsbericht: lauter Herzen, lauter Ausrufezeichen, keine einzige Beschwerde.',
@@ -1385,7 +1389,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
-  { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet' },
+  { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet rekord' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet' },
   // … zum Moment: geblitzt, Rempler, nach einer Folge, Akku, nach dem Laden (Popcorn!), Laune, große Spende …
   { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Abends!', when: 'geblitzt' },
@@ -1395,7 +1399,7 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Schöner Brunnen! Den nehme ich in meine Sammlung auf!', when: 'folge' },
   { voice: 'weronika', text: 'Mini Adam, dein Akku ist müde. An der Ladesäule wartet schon das Popcorn.', when: 'akku' },
   { voice: 'kevin', text: 'Akku leer, Laune voll! Und an der Säule bitte gleich Wischwasser nachfüllen!', when: 'akku' },
-  { voice: 'kassandra', text: 'Achtung, Achtung. Popcorn an der Ladesäule ist ab sofort Pflicht.', when: 'geladen' },
+  { voice: 'kassandra', text: 'Achtung, Achtung. Popcorn mit Strom an der Ladesäule. Ein echter SkylineTV-Klassiker.', when: 'geladen' },
   { voice: 'weronika', text: 'Psst, Mini Adam. Hast du noch Popcorn übrig? Ich frage für einen Freund.', when: 'geladen' },
   { voice: 'william', text: 'Akku voll, Popcorn alle! So muss ein Ladestopp aussehen!', when: 'geladen' },
   { voice: 'kevin', text: 'Der Chat feiert! Das ist mindestens ein Mittelalter an guter Laune!', when: 'party' },
@@ -1441,10 +1445,10 @@ export const DURCHSAGEN = [
   // „Der alte Mini Adam würde …“ (Eigentümer, 28.11.2026: auch so eine Durchsage aus dem Stream). Nach der Folge: Schöner Brunnen
   // sagt Mini Adam ja (Pflicht in jeder Folge); die Zeile spielt auf die Kritik „kein valider Brunnen“ an (Wiki BrunnenTV).
   { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab' },
-  { voice: 'karla', text: 'Der alte Mini Adam würde an der Ladesäule erst mal Popcorn machen.', when: 'geladen' },
+  { voice: 'karla', text: 'Popcorn reicht nicht. Der alte Mini Adam würde noch zweimal den Pizzaautomaten versuchen.', when: 'geladen' },
   { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt nachprüfen, ob das ein valider Brunnen war.', when: 'folge' },
   { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },
-  { voice: 'kassandra', text: 'Der alte Mini Adam würde sich erst mal einen Bananensaft holen.', when: 'akku' },
+  { voice: 'kassandra', text: 'Akku fast leer. An der Ladesäule gibt es gleich wieder Bananensaft.', when: 'akku' },
   // die Bürstenfrau (Grüne Woche, Januar 2026, und das Wiedersehen auf der Haus-Garten-Freizeit in Leipzig am
   // 07.02.2026): ihr Bürsten-Wunderland, die ausverkaufte Zahnbürste, die Bürstenbürste als Königin der Bürsten, der
   // Abschied „Bleiben Sie uns gebürstet“, die Hutbürste für den Opa eines Zuschauers. Sie bleibt ohne Namen, und

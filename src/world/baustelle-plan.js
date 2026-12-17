@@ -36,6 +36,18 @@ export function bauShift(u) {
   return -BAU.by * (1 - ss((u - U4) / BAU.back));
 }
 
+/**
+ * Wie schnell die Gasse bei u quer wandert: Ableitung von bauShift nach u (Meter quer je Meter Fahrt, < 0 nach links).
+ * Damit fahren Spurhalteassistent und Spurwechsel per Tipp mit der Verschwenkung mit (Baustelle.update, Player).
+ */
+export function bauShiftRate(u) {
+  if (u <= U2 || u >= U5 || (u >= U3 && u <= U4)) return 0;
+  if (u < U3) return (-BAU.by * dss((u - U2) / BAU.shift)) / BAU.shift;
+  return (BAU.by * dss((u - U4) / BAU.back)) / BAU.back;
+}
+// (Ableitung von ss)
+const dss = (t) => (t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t));
+
 /** Linker Rand der Gasse ohne Verschwenkung (−Infinity: alles offen). */
 export function bauLeftLogical(u) {
   if (u < 0 || u > BAU_LEN) return -Infinity;

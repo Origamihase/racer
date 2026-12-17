@@ -55,8 +55,8 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
 // --- im Stream: am rechten Ort, jede einmal, mit Pausen ----------------------------------------------------------------
 const wer = new Map([...ortZeilen, ...landZeilen].map((z) => [untag(z.l), z]));
 const keyOf = (i) => (i >= 0 && places[i] ? places[i].key : '');
-function lauf(seed, mins) {
-  const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
+function lauf(seed, mins, ort = -1) {
+  const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, ...(ort >= 0 ? { start: places[ort].node, place: ort } : {}) });
   const g = sim.game;
   const echt = g.ortChat;
   const rec = [];
@@ -75,31 +75,43 @@ function lauf(seed, mins) {
 let gezeigt = 0;
 let drinN = 0;
 const orteGesehen = new Set();
-for (const seed of [3, 8]) {
-  const { sim, rec } = lauf(seed, 45);
+// Die Streams ab Erlensee bleiben in Deutschland, mit deutschen Zielen: Die Zeilen der Länder liefen nie, und keine
+// Prüfung merkte, wenn sie ganz fehlten (Code-Audit 9, Befund WT12, 16.12.2026). Der dritte Stream beginnt deshalb in
+// Bocholt an der Grenze: Das Navi-Ziel liegt bald in den Niederlanden (eine Zeile auf dem Weg dorthin), dann fährt
+// der Wagen dort (Zeilen im Land). Fährt er mit einem anderen Keim nicht mehr hinüber, braucht er einen neuen.
+const bocholt = places.findIndex((p) => p.key === 'Bocholt');
+const land = { hier: 0, weg: 0, zeilen: 0 };
+for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], [3, 15, bocholt]]) {
+  const { sim, rec } = lauf(seed, mins, ort);
   const chat = sim.log.chat;
-  gezeigt += rec.length;
+  if (ort < 0) gezeigt += rec.length;
+  else land.zeilen += rec.length;
   for (const r of rec) {
     const z = wer.get(r.line);
     ok(!!z, `nicht aus dem Ortsgedächtnis: ${r.line}`);
     if (!z) continue;
     const tg = tags(z.l);
-    orteGesehen.add(z.key);
+    if (ort < 0) orteGesehen.add(z.key);
     if (z.art === 'ort') {
       if (tg.includes('drin')) ok(r.here === z.key, `[drin] ${z.key} außerhalb (in ${r.here || '–'}): ${r.line}`);
       else if (tg.includes('unterwegs')) ok(r.ziel === z.key && r.here !== z.key, `[unterwegs] ${z.key} nicht auf dem Weg: ${r.line}`);
       else ok(r.here === z.key || r.ziel === z.key, `${z.key} weder hier noch Ziel (hier ${r.here || '–'}, Ziel ${r.ziel}): ${r.line}`);
-      if (r.here === z.key) drinN++;
-    } else ok(r.land === z.key || r.zielLand === z.key, `Land ${z.key} weder hier noch Ziel: ${r.line}`);
+      if (r.here === z.key && ort < 0) drinN++;
+    } else {
+      ok(r.land === z.key || r.zielLand === z.key, `Land ${z.key} weder hier noch Ziel: ${r.line}`);
+      if (r.land === z.key) land.hier++;
+      else land.weg++;
+    }
     ok(chat.filter((m) => m.text === r.line).length === 1, `nicht genau einmal im Chat: ${r.line}`);
   }
   for (let i = 1; i < rec.length; i++) ok(rec[i].t - rec[i - 1].t >= ORTSGEDAECHTNIS.drin[0] - 0.1, `zwei Ortszeilen ${(rec[i].t - rec[i - 1].t).toFixed(1)} s nacheinander`);
   // Mini Adam schreibt nicht in den Chat (Besitzer, 08.12.2026)
   ok(!chat.some((m) => m.name === 'Mini Adam' || m.badge === 'STREAMER'), 'Mini Adam schreibt in den Chat');
-  if (seed === 3) for (const r of rec.slice(0, 4)) console.log(`  ${Math.round(r.t)} s ${r.here ? 'in ' + r.here + ', ' : ''}Ziel ${r.ziel || '–'} → ${wer.get(r.line)?.key}: „${r.line}“`);
+  if (seed === 3 && ort < 0) for (const r of rec.slice(0, 4)) console.log(`  ${Math.round(r.t)} s ${r.here ? 'in ' + r.here + ', ' : ''}Ziel ${r.ziel || '–'} → ${wer.get(r.line)?.key}: „${r.line}“`);
 }
 ok(gezeigt >= 8, `in zwei Streams nur ${gezeigt} Zeilen aus dem Ortsgedächtnis`);
 ok(drinN >= 2, `nur ${drinN} Zeilen in einem Ort selbst`);
+ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier} im Land, ${land.weg} auf dem Weg dorthin`);
 
 // --- der Zufall des Chats: ohne Ortsgedächtnis verläuft der Stream sonst genauso -------------------------------------
 {
@@ -113,6 +125,6 @@ ok(drinN >= 2, `nur ${drinN} Zeilen in einem Ort selbst`);
   ok(a.sim.log.chat.length === sb.log.chat.length, 'mit Ortsgedächtnis schreibt der Chat mehr oder weniger Zeilen');
 }
 
-console.log(`  Ortsgedächtnis: ${gezeigt} Zeilen in zwei Streams à 45 min (${drinN} im Ort selbst; ${orteGesehen.size} Orte und Länder), jede zur rechten Zeit und einmal`);
+console.log(`  Ortsgedächtnis: ${gezeigt} Zeilen in zwei Streams à 45 min (${drinN} im Ort selbst; ${orteGesehen.size} Orte und Länder), jede zur rechten Zeit und einmal · ab Bocholt in 15 min ${land.zeilen} Zeilen, aus dem Land ${land.hier}× dort und ${land.weg}× auf dem Weg dorthin`);
 console.log(`ortschat-test: ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

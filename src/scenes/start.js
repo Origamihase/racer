@@ -24,12 +24,13 @@ export const CHARGE_KEYS = [
 export const CHARGE_TITLE = { pos: [-2.8, 2.6, -4.6], look: [-0.25, 0.85, 0.9] };
 export const CHARGE_LINES = { live: 'Wir sind live.', greet: 'Hallo Mini Adam! Akku voll, gute Fahrt!' };
 // town: der Startort (Towns.of: plan, group, charge), port: Ladeklappe des Wagens, keep: Spieler vor der Szene,
-// skipT: wann übersprungen wurde (dann erst abblenden), greetT: wann OMI grüßt (Spielzeit simT)
+// greetT: wann OMI grüßt (auf der Weltuhr worldT, die in der Pause steht); die Szene läuft immer ganz (nichts
+// überspringt sie, 16.12.2026)
 // parked: der Titel der Reise zeigt den Wagen am Supercharger (xxlStart)
 // hello: der Stream hat begonnen („Wir sind live.“ und Mini Adams Gruß stehen in der Sprachausgabe, streamStart),
 // said: sein Gruß hat begonnen, waveT: wann (stateT) er dazu in der Startszene zu winken begann (−1: nicht dort),
 // id: Nummer des Streams für die Rückmeldungen der Sprachausgabe (liveOff zählt weiter: Späteres gilt nicht mehr)
-export const chargeRun = { town: null, port: null, pose: {}, keep: null, parked: false, chimed: false, hello: false, said: false, waveT: -1, id: 0, skipT: -1, greetT: Infinity };
+export const chargeRun = { town: null, port: null, pose: {}, keep: null, parked: false, chimed: false, hello: false, said: false, waveT: -1, id: 0, greetT: Infinity };
 export const chargeM = new THREE.Matrix4();
 
 /** Wagen in die Bucht des Startorts, Stecker in die Buchse, Ring grün. false, wenn der Startort keinen Ladepark hat. */
@@ -54,7 +55,7 @@ export function chargePlug() {
 export function chargeBegin() {
   if (!chargePlug()) return false;
   const p = m.game.player;
-  Object.assign(chargeRun, { chimed: false, unplugged: false, shifted: false, skipT: -1, lastV: 0 });
+  Object.assign(chargeRun, { chimed: false, unplugged: false, shifted: false, lastV: 0 });
   chargeRun.keep = { speed: p.speed, wheel: p.wheel, throttle: p.throttle, braking: p.braking };
   m.ui.show(false, true);
   return true;
@@ -89,12 +90,6 @@ export function chargePose(t) {
 export function chargeStep(dt) {
   const S = SCENE;
   const run = chargeRun;
-  if (run.skipT < 0 && m.stateT > S.skip && m.stateT < S.inside - 0.25 && (m.input.anyKey || m.input.take('confirm'))) run.skipT = m.stateT;
-  // übersprungen: erst abblenden, dann gleich ins Cockpit (dort steht alles schon so, wie die Szene es hinterlässt)
-  if (run.skipT >= 0 && m.stateT - run.skipT >= 0.25) {
-    m.stateT = S.inside;
-    run.skipT = -2;
-  }
   const t = m.stateT;
   const q = chargePose(t);
   const p = m.game.player;
@@ -125,7 +120,7 @@ export function chargeStep(dt) {
   const where = m.placeScene(dt, CHARGE_KEYS, t, S.inside, S.end);
   const sw = S.inside;
   const fade = t < 0.6 ? 1 - t / 0.6 : t > sw - 0.25 && t < sw ? (t - (sw - 0.25)) / 0.25 : t >= sw && t < sw + 0.35 ? 1 - (t - sw) / 0.35 : 0;
-  m.fxState.fade = Math.max(fade, run.skipT >= 0 ? (m.stateT - run.skipT) / 0.25 : 0);
+  m.fxState.fade = fade;
   if (m.stateT >= S.end) {
     // Übergabe: Der Wagen steht genau da, wo der Spieler wartet; der hat wieder sein eigenes Tempo
     Object.assign(p, run.keep);
@@ -171,7 +166,8 @@ export function streamStart() {
       } else if (m.state === 'drive') m.game.waveAt('intro');
     },
     onEnd: () => {
-      if (now()) run.greetT = m.simT + 0.6;
+      // (Weltuhr: Wer in diesen 0,6 s pausiert, hört OMI erst nach „Weiter“ – Audit 9, Befund ZT7, 16.12.2026)
+      if (now()) run.greetT = m.worldT + 0.6;
     },
   });
 }

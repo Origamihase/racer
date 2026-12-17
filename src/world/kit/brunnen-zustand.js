@@ -77,7 +77,7 @@ export function trisOf(geo, kind) {
 }
 
 /** Anfänge der Strahlen (Düsen): Eckpunkte der Strahlen mit Länge 0 (uv.y), zusammengefasst je Düse, höchstens max. */
-function nozzles(geo, max = 24) {
+function nozzles(geo, max = 24, mitRichtung = false) {
   ohneIndex(geo, 'nozzles');
   const kd = geo.attributes.aKind.array;
   const P = geo.attributes.position.array;
@@ -92,9 +92,30 @@ function nozzles(geo, max = 24) {
       c.s[1] += p[1];
       c.s[2] += p[2];
       c.n++;
-    } else out.push({ s: [...p], n: 1 });
+    } else out.push({ s: [...p], n: 1, d: [0, 0, 0] });
   }
-  const list = out.map((q) => q.s.map((x) => x / q.n));
+  if (mitRichtung) {
+    // Richtung des Strahls an der Düse: aus den Dreiecken zwischen erstem und zweitem Ring (uv.y = 0 und > 0)
+    for (let v = 0; v + 2 < kd.length; v += 3) {
+      if (kd[v] !== JET) continue;
+      const tri = [v, v + 1, v + 2];
+      const a = tri.filter((w) => UV[w * 2 + 1] === 0);
+      const b = tri.filter((w) => UV[w * 2 + 1] > 0);
+      if (!a.length || !b.length) continue;
+      const c = out.find((q) => Math.hypot(q.s[0] / q.n - P[a[0] * 3], q.s[1] / q.n - P[a[0] * 3 + 1], q.s[2] / q.n - P[a[0] * 3 + 2]) < 0.18);
+      if (!c) continue;
+      for (const w of b) for (let k = 0; k < 3; k++) c.d[k] += P[w * 3 + k] / b.length;
+      for (const w of a) for (let k = 0; k < 3; k++) c.d[k] -= P[w * 3 + k] / a.length;
+    }
+  }
+  const list = out.map((q) => {
+    const p = q.s.map((x) => x / q.n);
+    if (mitRichtung) {
+      const L = Math.hypot(...q.d) || 1;
+      p.dir = [q.d[0] / L, q.d[2] / L, q.d[1] / L];
+    }
+    return p;
+  });
   if (list.length <= max) return list;
   // gleichmäßig ausdünnen
   return Array.from({ length: max }, (_, i) => list[Math.floor((i * list.length) / max)]);
@@ -314,6 +335,154 @@ function bauzaun(b, R) {
 }
 
 /**
+ * Das Rinnsal eines kaputten Brunnens: aus einer Düse, die hoch genug sitzt, langsam in die Richtung ihres Strahls,
+ * bis es auf die erste Wasserfläche fällt, die unter ihm liegt. Genommen wird die erste Düse, deren Rinnsal dabei
+ * durch keinen Stein fällt (stone: Dreiecke des Brunnens, ohne Wasser). Vorher fiel es immer bis zum großen Becken
+ * und an Brunnen mit mehreren Schalen mitten durch die untere hindurch (Testfahrt 17.12.2026, Schalenbrunnen: „Hier
+ * clippt sich das Wasser durch“); Düsen auf der Achse ließen es in ihre Säule rinnen. Gibt { p, v, yEnd } für
+ * Part.jet zurück oder null. Geprüft in tools/brunnensicht-test.mjs.
+ */
+export function rinnsal(geo0, wy, stone = null) {
+  if (!geo0) return null;
+  const geo = geo0.index ? geo0.toNonIndexed() : geo0;
+  const pool = trisOf(geo, POOL);
+  const wahl = [];
+  for (const q of nozzles(geo, 24, true)) {
+    if (q[1] <= wy + 0.15) continue;
+    // Richtung: die des Strahls, waagrecht; steigt er senkrecht, nach außen
+    let [dx, dz, dy] = q.dir;
+    let d = Math.hypot(dx, dz);
+    if (d < 0.25) {
+      dx = q[0];
+      dz = q[2];
+      d = Math.hypot(dx, dz);
+    }
+    if (d < 1e-3) {
+      // auf der Achse: nur ein Strahl, der nach unten fällt (Wallace-Brunnen), tropft gerade hinunter
+      if (dy > -0.5) continue;
+      const r = { p: [q[0], q[1], q[2]], v: [0, 0, 0], yEnd: landung(pool, q, [0, 0, 0], wy) };
+      if (!stone || frei(stone, r)) return r;
+      continue;
+    }
+    dx /= d;
+    dz /= d;
+    // (2 cm vor der Mündung: aus dem Rohr heraus, nicht durch seine Lippe; wo der Rand im Weg ist, etwas kräftiger)
+    const p = [q[0] + dx * 0.02, q[1], q[2] + dz * 0.02];
+    for (const sp of TEMPO) {
+      const v = [dx * sp, 0.08, dz * sp];
+      const r = { p, v, yEnd: landung(pool, p, v, wy) };
+      if (!stone) return r;
+      if (frei(stone, r)) return r;
+      wahl.push(r);
+    }
+  }
+  // (fällt jedes durch Stein, lieber keines als eines, das durchclippt)
+  return stone ? null : wahl[0] ?? null;
+}
+const TEMPO = [0.45, 0.75, 1.1];
+
+/** Punkte der Wurfbahn eines Rinnsals bis knapp über seine Landung (n Stücke). */
+export function rinnsalBahn({ p, v, yEnd }, n = 24) {
+  const g = 9.81;
+  const y1 = yEnd + 0.02;
+  const T = (v[1] + Math.sqrt(Math.max(0, v[1] * v[1] + 2 * g * (p[1] - y1)))) / g;
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = (T * i) / n;
+    return [p[0] + v[0] * t, p[1] + v[1] * t - 0.5 * g * t * t, p[2] + v[2] * t];
+  });
+}
+
+/** Fällt das Rinnsal durch keines der Dreiecke (ab dem dritten Stück: am Anfang sitzt die Düse im Stein)? */
+function frei(tris, r) {
+  const bahn = rinnsalBahn(r);
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const q of bahn.slice(2)) for (let k = 0; k < 3; k++) {
+    lo[k] = Math.min(lo[k], q[k] - 0.01);
+    hi[k] = Math.max(hi[k], q[k] + 0.01);
+  }
+  const nah = [];
+  for (let i = 0; i + 8 < tris.length; i += 9) {
+    let raus = false;
+    for (let k = 0; k < 3 && !raus; k++) {
+      const a = tris[i + k];
+      const b = tris[i + 3 + k];
+      const c = tris[i + 6 + k];
+      if (Math.max(a, b, c) < lo[k] || Math.min(a, b, c) > hi[k]) raus = true;
+    }
+    if (!raus) nah.push(i);
+  }
+  for (let j = 2; j < bahn.length - 1; j++) {
+    const o = bahn[j];
+    const d = [bahn[j + 1][0] - o[0], bahn[j + 1][1] - o[1], bahn[j + 1][2] - o[2]];
+    for (const i of nah) if (schneidet(o, d, tris, i)) return false;
+  }
+  return true;
+}
+
+/** Trifft das Stück o → o + d das Dreieck ab tris[i] (neun Zahlen)? (Möller–Trumbore) */
+function schneidet(o, d, T, i) {
+  const e1 = [T[i + 3] - T[i], T[i + 4] - T[i + 1], T[i + 5] - T[i + 2]];
+  const e2 = [T[i + 6] - T[i], T[i + 7] - T[i + 1], T[i + 8] - T[i + 2]];
+  const p = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
+  const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+  if (Math.abs(det) < 1e-12) return false;
+  const s = [o[0] - T[i], o[1] - T[i + 1], o[2] - T[i + 2]];
+  const u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / det;
+  if (u < 0 || u > 1) return false;
+  const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+  const v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det;
+  if (v < 0 || u + v > 1) return false;
+  const t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
+  return t > 1e-4 && t < 1;
+}
+
+/** Dreiecke (je neun Zahlen) aller Meshes des Brunnens außer dem Wasser und dem Zustand, im Raum des Brunnens. */
+function steinDreiecke(group) {
+  const out = [];
+  group.updateMatrixWorld(true);
+  const inv = group.matrixWorld.clone().invert();
+  const v = new THREE.Vector3();
+  group.traverse((o) => {
+    if (!o.isMesh || !o.geometry || o.material === group.userData.waterMat || o.userData.zustand) return;
+    const m = inv.clone().multiply(o.matrixWorld);
+    const P = o.geometry.attributes.position;
+    const I = o.geometry.index;
+    const n = I ? I.count : P.count;
+    for (let t = 0; t < n; t++) {
+      v.fromBufferAttribute(P, I ? I.getX(t) : t).applyMatrix4(m);
+      out.push(v.x, v.y, v.z);
+    }
+  });
+  return out;
+}
+
+/** Höhe der ersten Wasserfläche (Dreiecke der Becken, waagrecht), auf die ein Strahl ab p mit v fällt; sonst wy. */
+function landung(pool, p, v, wy) {
+  const g = 9.81;
+  const ebenen = [...new Set(pool.map((q) => Math.round(q[1] * 1000) / 1000))].filter((y) => y < p[1] - 0.02 && y > wy - 0.05).sort((a, b) => b - a);
+  for (const y of ebenen) {
+    const T = (v[1] + Math.sqrt(v[1] * v[1] + 2 * g * (p[1] - y))) / g;
+    const x = p[0] + v[0] * T;
+    const z = p[2] + v[2] * T;
+    for (let i = 0; i + 2 < pool.length; i += 3) {
+      const [a, b, c] = [pool[i], pool[i + 1], pool[i + 2]];
+      if (Math.abs(a[1] - y) > 0.002 || Math.abs(b[1] - y) > 0.002 || Math.abs(c[1] - y) > 0.002) continue;
+      if (imDreieck(x, z, a, b, c)) return y;
+    }
+  }
+  return wy;
+}
+
+function imDreieck(x, z, a, b, c) {
+  const s = (p, q) => (x - q[0]) * (p[2] - q[2]) - (p[0] - q[0]) * (z - q[2]);
+  const d1 = s(a, b);
+  const d2 = s(b, c);
+  const d3 = s(c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+/**
  * Was man an einem Brunnen dieser Wasser-Geometrie (Part.pool/jet/drops, aKind) von einem Zustand sähe: becken = es
  * gibt eine Wasserfläche (still, leer, Eis), rinnsal = eine Düse sitzt hoch genug für das Rinnsal (kaputt). wy: Höhe
  * des Wassers. Für Prüfstände (tools/brunnensicht-test.mjs): Ein Zustand, den man nicht sähe, darf nicht gewürfelt
@@ -369,13 +538,10 @@ export function applyZustand(obj, z, core, isl) {
     if (z === 'gefroren') eis(b, obj, geo, pool, rnd);
     if (z === 'kaputt') {
       // ein Rinnsal aus der ersten Düse, die hoch genug sitzt
-      const nz = nozzles(geo).filter((p) => p[1] > wy + 0.15);
-      const p = nz[0];
-      if (p) {
-        // (dünn und matt aus dem Rohr nach außen, wie es heraustropft)
-        const d = Math.hypot(p[0], p[2]) || 1;
-        b.W.jet([p[0], p[1], p[2]], [(p[0] / d) * 0.45, 0.08, (p[2] / d) * 0.45], wy, 0.02, 0x9fc6d8, { n: 8, seg: 5, r1: 0.012, speed: 0.35 });
-      }
+      const r = rinnsal(geo, wy, steinDreiecke(obj));
+      // (dünn und matt aus dem Rohr nach außen, wie es heraustropft)
+      obj.userData.rinnsal = r;
+      if (r) b.W.jet(r.p, r.v, r.yEnd, 0.02, 0x9fc6d8, { n: 8, seg: 5, r1: 0.012, speed: 0.35 });
     }
   }
   if (z === 'kaputt') {

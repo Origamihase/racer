@@ -8,12 +8,12 @@ import { NavModel } from '../map/navroute.js';
 import { skyline } from '../map/skyline.js';
 import { startNode, startPlace } from '../game/starts.js';
 import { chargeRun, chargePlug } from '../scenes/start.js';
-import { stopRun } from '../scenes/stop.js';
+import { stopReset } from '../scenes/stop.js';
 import { tvStop } from '../scenes/tv.js';
 import { kgRun, kgStop } from '../scenes/kaugummi.js';
 import { m } from '../scenes/context.js';
 
-export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, closing: 0 };
+export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, laneDrift: 0, closing: 0 };
 let xxlTrafficFrame = null;
 // Navi der XXL-Fahrt (src/map/navroute.js): Lage auf der Karte, Route und Ansage, alles aus xxl.trip; je Fahrt ein Modell
 export let xxlNav = null;
@@ -39,8 +39,8 @@ export function xxlStart(title) {
   // die Fahrt beginnt im Ladepark des Startorts (die erste am Supercharger in Erlensee): Dort wartet der Wagen schon im Titel
   const atCharger = title && !!chargeOf(xxl.trip.section);
   chargeRun.parked = false;
-  stopRun.on = false;
-  stopRun.fadeT = 0;
+  // der Ladestopp ganz, nicht nur on und fadeT (Audit 9, Befund ZS2: rev blieb stehen – Rückfahrlicht und -kamera)
+  stopReset();
   m.popStand.reset();
   tvStop();
   if (kgRun.on) kgStop();
@@ -84,8 +84,11 @@ export function xxlHorizon(snap = false) {
 }
 /** Einmal pro Bild nach der Bewegung: Strecke und Navi fortschreiben, Grenzen setzen, Verkehr und Sammelsachen einordnen. */
 export function xxlStep(p, w, dt) {
-  const { xxl, traffic, pickups, game, simT } = m;
-  xxl.update(p.s, p.x, w, p.speed, simT);
+  // (Orte – Gehende, Wasser –, Ankunft an der Säule und Gegenverkehr laufen auf der Weltuhr: Sie steht in der Pause wie
+  // die Welt. Audit 9, Befund ZT7, 16.12.2026: mit simT sprangen die Gehenden nach „Weiter“ an eine andere Stelle ihres
+  // Wegs, und eine Pause an der Säule zählte als Stillstand zum Laden)
+  const { xxl, traffic, pickups, game, worldT } = m;
+  xxl.update(p.s, p.x, w, p.speed, worldT);
   xxlNav.update(dt);
   xxlHorizon();
   p.setLimits(xxl.limitsFor(xxlLimits));
@@ -106,13 +109,16 @@ export function xxlStep(p, w, dt) {
   const sh = v ? xxl.shear.get(v.frame) : null;
   traffic.shear = sh || null;
   traffic.passive = !v || v.role !== 'cur';
+  // am Ende der Autobahn fährt ihr Verkehr über dieselbe Rampe hinaus wie der Spieler: dort sieht er ihn weiter
+  // (Audit 9, Befund FP3, world/traffic.js rampe)
+  traffic.rampe = xxl.trip.onEndRamp(v);
   traffic.group.visible = !!sh && !xxl.maskAutobahn;
   traffic.placeAll(p.s);
   if (sh) pickups.applyShear(sh, p.s);
   pickups.group.visible = traffic.group.visible;
   game.offAutobahn = !v || v.role !== 'cur';
   // Gegenverkehr abseits der Autobahn: Ein Rempler zählt nur im Spiel (wer in die Gegenspur gerät, Game.onCrash)
-  const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, simT);
+  const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, worldT);
   if (m.state === 'drive' && game.running) for (const e of gev) if (e.type === 'crash') game.onCrash(e);
 }
 /**

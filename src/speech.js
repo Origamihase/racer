@@ -7,6 +7,7 @@
 // Mini Adams Megafon) stellt sich vor den Rest, und jeder Satz, der zu lange warten musste, verfällt (STALE).
 // Ohne Sprachausgabe läuft alles mit geschätzter Dauer weiter.
 import { VOICES } from './data.js';
+import { rufe } from './ui/errorbox.js';
 
 /** Geschätzte Sprechdauer in Sekunden (rate: Tempo der Stimme, VOICES) – auch ohne Sprachausgabe und in Node. */
 export function estimateSpeech(text, rate = 1) {
@@ -33,6 +34,15 @@ const isMale = (v) => MALE.some((re) => re.test(v.name));
 export const BRUNNENTV = new Set(['adam', 'brunnen', 'schoennbrun']);
 /** So viele Millisekunden nach cancel() wartet der nächste Satz (Chrome verschluckt sonst sein speak()). */
 const CANCEL_GAP = 60;
+/**
+ * Die Uhr aller Zeitspannen der Sprachausgabe (Wartezeit, Frist, Abstand nach cancel, Sicherheitsnetz, Pause) in
+ * Millisekunden: monoton wie die Zeitgeber, nie die Wanduhr. (Audit 9, Befund ZT8, 16.12.2026: Mit Date.now galt nach
+ * dem Zurückstellen der Systemuhr jeder Satz als „gerade nach cancel()“ – pump verschob ihn alle 60 ms, und OMI, Studio
+ * und Navi schwiegen, bis die Wanduhr aufgeholt hatte; ein Satz von vor dem Zurückstellen verfiel nie.)
+ */
+const jetzt = () => performance.now();
+/** So viele Millisekunden wartet unlock, bis eine neue Geste es wieder versuchen darf (der leere Satz meldete sich nicht). */
+const FREIGABE_WARTEN = 1000;
 /**
  * Eine Folge BrunnenTV gehört der Sprachausgabe allein (Besitzer, 21.11.2026: Sie beginnt sofort, ihre Sätze kommen der
  * Reihe nach und ohne Unterbrechung, alles andere wartet dahinter). polite: so viele Sekunden darf ein Satz, der beim
@@ -63,15 +73,18 @@ export class Speech {
     this.busy = false;
     this.current = null;
     // angehalten (Pause): Sicherheitsnetz des laufenden Satzes steht, der nächste wartet (pause); pausedAt: seit wann
-    // (Date.now), in der Pause steht auch die Wartezeit der Sätze still
+    // (jetzt), in der Pause steht auch die Wartezeit der Sätze still
     this.paused = false;
     this.pausedAt = null;
-    // wann (Date.now) zuletzt ein Satz abgebrochen wurde: Chrome verschluckt ein speak() gleich nach cancel() (pump)
+    // wann (jetzt) zuletzt ein Satz abgebrochen wurde: Chrome verschluckt ein speak() gleich nach cancel() (pump)
     this.cancelAt = -Infinity;
     this.deferred = false;
     // eine Folge BrunnenTV läuft (episode): nur ihre Sätze sprechen, alles andere wartet
     this.inEpisode = false;
     this.politeTimer = null;
+    // freigegeben (unlock, iPhone): true, oder seit wann (jetzt) der leere Satz unterwegs ist, oder null
+    this.frei = null;
+    this.freiU = null;
     if (this.supported) {
       const load = () => {
         const all = window.speechSynthesis.getVoices();
@@ -172,10 +185,14 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, priority, stale, onStart, onEnd, onDrop }
+   * Text sprechen. opts: { episode, priority, stale, wortlaut, ersetzt, onStart, onEnd, onDrop }
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
-   * zeigt der Aufrufer mit onStart (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der Satz wird nie
-   * oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
+   * zeigt der Aufrufer mit onStart(dur, text) (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der
+   * Satz wird nie oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
+   * wortlaut: Der Satz bekommt seinen Wortlaut erst, wenn er dran ist (() => Text, oder null: er gilt nicht mehr und
+   * entfällt, onDrop) – OMIs Richtigstellung einer Ausfahrt nennt so die Meter und den Plan von dann, nicht die vom
+   * Einreihen. ersetzt: (laufender Satz) => wahr, wenn dieser Satz ihn berichtigt – dann endet er gleich (onDrop): Eine
+   * Richtigstellung fällt nur dem Satz ins Wort, der nicht mehr stimmt (Audit 9, N2, 16.12.2026).
    * Niemand fällt einem anderen ins Wort: Ein neuer Satz wartet, bis der laufende fertig ist – nur eine Folge BrunnenTV
    * beginnt sofort (episode(true), höflich), ihre Sätze (episode) kommen vor allen anderen und der Reihe nach.
    * priority: gehört zu einem Ereignis (OMI, die Navi-Durchsage, Mini Adams Megafon) – vor alle ohne Vorrang, unter sich
@@ -188,7 +205,7 @@ export class Speech {
   say(text, voiceKey = 'board', opts = {}) {
     const v = VOICES[voiceKey] || VOICES.board;
     const dur = estimateSpeech(text, v.rate);
-    const item = { text, voiceKey, opts, dur, at: Date.now() };
+    const item = { text, voiceKey, opts, dur, at: jetzt() };
     const rank = (q) => (q.opts.episode ? 0 : q.opts.priority ? 1 : 2);
     const r = rank(item);
     this.prune();
@@ -203,6 +220,8 @@ export class Speech {
     // ein Satz der Folge: Was dann noch spricht und nicht zur Folge gehört, endet (wie beim Beginn der Folge, episode)
     const cur = this.current;
     if (opts.episode && cur && !cur.opts.episode) this.cancelCurrent(true);
+    // eine Richtigstellung (opts.ersetzt): Spricht noch der Satz, den sie berichtigt, endet er – er stimmt nicht mehr
+    else if (opts.ersetzt && cur && opts.ersetzt(cur)) this.cancelCurrent(true);
     this.pump();
     return dur;
   }
@@ -215,6 +234,21 @@ export class Speech {
     return this.current?.text === text || this.queue.some((q) => q.text === text);
   }
 
+  /**
+   * Der Satz text gilt nicht mehr: Wartet er, entfällt er; spricht er gerade, endet er jetzt (beides onDrop). Nur für
+   * Sätze, die durch eine Handlung des Spielers falsch geworden sind – die Ansage eines Liedes, nachdem das Radio schon
+   * weitergeschaltet wurde (Game.onRadio; der Eigentümer, 16.12.2026: „Ansage zur Wiederbelebung, aber dann kommt der
+   * Song Bananensaft Boost“). Ein Satz, der nur warten muss, wird nie so abgebrochen.
+   */
+  withdraw(text) {
+    const gone = this.queue.filter((q) => q.text === text);
+    if (gone.length) {
+      this.queue = this.queue.filter((q) => q.text !== text);
+      for (const q of gone) rufe(q.opts.onDrop, 'Sprache');
+    }
+    if (this.current?.text === text) this.cancelCurrent(true);
+  }
+
   /** Wie lange ein wartender Satz höchstens warten darf (Sekunden, opts.stale oder STALE). */
   staleOf(q) {
     if (q.opts.episode) return Infinity;
@@ -224,14 +258,14 @@ export class Speech {
   /** Was zu lange gewartet hat, verfällt (onDrop) – es käme nicht mehr halbwegs zeitnah. */
   prune() {
     // (in der Pause zählt die Wartezeit nur bis zu ihrem Beginn: pause)
-    const now = this.paused ? this.pausedAt : Date.now();
+    const now = this.paused ? this.pausedAt : jetzt();
     const gone = [];
     this.queue = this.queue.filter((q) => {
       const fresh = (q.again && this.inEpisode) || now - q.at <= this.staleOf(q) * 1000;
       if (!fresh) gone.push(q);
       return fresh;
     });
-    for (const q of gone) q.opts.onDrop?.();
+    for (const q of gone) rufe(q.opts.onDrop, 'Sprache');
   }
 
   /**
@@ -248,7 +282,7 @@ export class Speech {
     if (on) {
       const c = this.current;
       if (!c || c.opts.episode) return;
-      const left = (c.start ?? Date.now()) + c.dur * 1000 - Date.now();
+      const left = (c.start ?? jetzt()) + c.dur * 1000 - jetzt();
       if (left > EPISODE.polite * 1000) this.cutForEpisode(c);
       else {
         this.politeTimer = setTimeout(() => {
@@ -261,7 +295,7 @@ export class Speech {
     for (const q of this.queue) {
       if (!q.again) continue;
       q.again = false;
-      q.at = Date.now();
+      q.at = jetzt();
     }
     this.prune();
     this.pump();
@@ -279,7 +313,7 @@ export class Speech {
     let i = 0;
     while (i < this.queue.length && this.queue[i].opts.episode) i++;
     // (again: Seine Wartezeit beginnt erst, wenn die Folge vorbei ist)
-    this.queue.splice(i, 0, { text: c.text, voiceKey: c.voiceKey, opts: c.opts, dur: c.dur, at: Date.now(), again: true });
+    this.queue.splice(i, 0, { text: c.text, voiceKey: c.voiceKey, opts: c.opts, dur: c.dur, at: jetzt(), again: true });
   }
 
   /** Der laufende Satz endet jetzt (dropped: nicht zu Ende gesprochen – sein Untertitel geht mit, onDrop). */
@@ -293,13 +327,13 @@ export class Speech {
     if (this.supported) {
       try {
         window.speechSynthesis.cancel();
-        this.cancelAt = Date.now();
+        this.cancelAt = jetzt();
       } catch (e) {
         /* egal */
       }
     }
-    if (dropped) c?.opts.onDrop?.();
-    c?.opts.onEnd?.();
+    if (dropped) rufe(c?.opts.onDrop, 'Sprache');
+    rufe(c?.opts.onEnd, 'Sprache');
     this.pump();
   }
 
@@ -308,7 +342,7 @@ export class Speech {
     // während einer Folge spricht nur sie: alles andere wartet hinter ihr (episode)
     if (this.inEpisode && !this.queue[0].opts.episode) return;
     // gleich nach cancel() verschluckt Chrome den nächsten Satz (kein Ton, oft auch kein onend): einen Augenblick warten
-    if (this.supported && this.enabled && Date.now() - this.cancelAt < CANCEL_GAP) {
+    if (this.supported && this.enabled && jetzt() - this.cancelAt < CANCEL_GAP) {
       this.deferred = true;
       setTimeout(() => {
         this.deferred = false;
@@ -320,17 +354,32 @@ export class Speech {
     this.prune();
     if (!this.queue.length || (this.inEpisode && !this.queue[0].opts.episode)) return;
     const item = this.queue.shift();
+    const v = VOICES[item.voiceKey] || VOICES.board;
+    // (ein Satz mit opts.wortlaut steht erst jetzt fest; gilt er nicht mehr, entfällt er, und der nächste ist dran)
+    if (item.opts.wortlaut) {
+      const text = rufe(item.opts.wortlaut, 'Sprache');
+      if (!text) {
+        rufe(item.opts.onDrop, 'Sprache');
+        this.pump();
+        return;
+      }
+      item.text = text;
+      item.dur = estimateSpeech(text, v.rate);
+    }
     this.busy = true;
     this.current = item;
-    item.start = Date.now();
-    const v = VOICES[item.voiceKey] || VOICES.board;
-    item.opts.onStart?.(item.dur);
+    item.start = jetzt();
+    // Die Rückrufe der Sätze (Untertitel, Spiel) gehen über rufe: Wirft einer, steht der Fehler im Kasten, und die
+    // Warteschlange läuft weiter (Audit 9, Befund LF1, 16.12.2026: Ein Fehler in onStart flog aus pump, bevor der Satz
+    // seine Uhr hatte – busy blieb stehen, und niemand sprach mehr bis zum nächsten Stream; einer in onDrop oder onEnd
+    // ließ die übrigen Rückrufe und den nächsten Satz aus)
+    rufe(item.opts.onStart, 'Sprache', item.dur, item.text);
     const done = () => {
       if (this.current !== item) return;
       if (item.timer) clearTimeout(item.timer);
       this.current = null;
       this.busy = false;
-      item.opts.onEnd?.();
+      rufe(item.opts.onEnd, 'Sprache');
       // eine kleine Pause zwischen zwei Sätzen – in einer Folge kommt ihr nächster Satz gleich (der Ruf, wenn der Gruß
       // etwas länger brauchte als geschätzt)
       setTimeout(() => this.pump(), this.queue[0]?.opts.episode ? 0 : 250);
@@ -365,8 +414,37 @@ export class Speech {
   /** Uhr eines Satzes: done nach sec Sekunden (die Pause hält sie an). */
   arm(item, done, sec) {
     item.done = done;
-    item.due = Date.now() + sec * 1000;
+    item.due = jetzt() + sec * 1000;
     item.timer = setTimeout(done, sec * 1000);
+  }
+
+  /**
+   * iPhone/iPad (WebKit): Die Sprachausgabe spricht erst, wenn einmal speak() in einer Nutzer-Geste kam – vorher
+   * verwirft sie jeden Satz still, ohne Ton und ohne Ereignis. main.js ruft das in jeder Geste (Tippen, Klick, Taste),
+   * bis die Sprachausgabe sich gemeldet hat: ein leerer, stummer Satz an der Warteschlange vorbei – kein Untertitel, kein
+   * onStart, der laufende Satz bleibt, und wartet einer, wartet der leere hinter ihm. (Audit 9, Befund BR2, 16.12.2026:
+   * Das Spiel rief speak() nur aus der Spielschleife und aus Zeitgebern – auf dem iPhone blieben OMI, das Sprachstudio
+   * und BrunnenTV stumm, und jeder Satz hielt die Warteschlange bis zum Sicherheitsnetz auf.)
+   */
+  unlock() {
+    if (!this.supported || this.frei === true) return;
+    // (einer zur Zeit; meldet er sich nicht – auf dem iPhone, wenn diese Geste nicht als Geste zählte –, darf es eine
+    // spätere Geste nach FREIGABE_WARTEN wieder versuchen)
+    if (this.frei !== null && jetzt() - this.frei < FREIGABE_WARTEN) return;
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      u.onstart = u.onend = u.onerror = () => {
+        this.frei = true;
+        this.freiU = null;
+      };
+      // (festhalten, bis er sich meldet: Chrome sammelt einen Satz sonst ein, bevor onend kommt)
+      this.freiU = u;
+      this.frei = jetzt();
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      /* egal */
+    }
   }
 
   stopAll() {
@@ -390,7 +468,7 @@ export class Speech {
   pause(p) {
     if (!!p === this.paused) return;
     this.paused = !!p;
-    const now = Date.now();
+    const now = jetzt();
     if (p) this.pausedAt = now;
     else {
       const from = this.pausedAt ?? now;
@@ -402,7 +480,7 @@ export class Speech {
     const c = this.current;
     if (c?.timer) {
       clearTimeout(c.timer);
-      if (p) c.left = Math.max(0, c.due - Date.now()) / 1000;
+      if (p) c.left = Math.max(0, c.due - jetzt()) / 1000;
       else this.arm(c, c.done, c.left ?? 0);
     }
     if (!p) this.pump();

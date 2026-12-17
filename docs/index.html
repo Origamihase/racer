@@ -28,17 +28,42 @@
   </div>
   <script>
     // Erst den Ladebildschirm zeigen, dann das (große) Spiel laden.
-    requestAnimationFrame(function () {
-      setTimeout(function () {
+    // (in einer Funktion: keine globalen Namen neben dem Spiel)
+    (function () {
+      var geladen = false;
+      function laden() {
+        if (geladen) return;
+        geladen = true;
         var s = document.createElement('script');
         if (self.performance && performance.mark) performance.mark('ma:inject');
         s.src = 'game.js';
         s.onerror = function () {
           document.querySelector('.load-status').textContent = 'Das Spiel konnte nicht geladen werden (game.js fehlt).';
         };
+        // Geladen, aber nie gelaufen: Versteht der Browser eine einzige Stelle in game.js nicht, verwirft er das ganze
+        // Skript, auch den Fehlerkasten darin – das Ladebild stand dann für immer (Audit 9, Befund LF5, 16.12.2026).
+        // ma:main setzt main.js, sobald alle Module gelaufen sind; was danach schiefgeht, meldet der Fehlerkasten
+        // (data-fehler), und dessen Meldung bleibt stehen.
+        s.onload = function () {
+          var st = document.querySelector('.load-status');
+          if (!st || st.getAttribute('data-fehler') || (self.performance && performance.getEntriesByName && performance.getEntriesByName('ma:main').length)) return;
+          st.setAttribute('data-fehler', '1');
+          st.textContent = 'Das Spiel startet in diesem Browser nicht. Bitte die Seite neu laden; hilft das nicht, den Browser auf den neuesten Stand bringen (am iPhone und iPad mit einem Update von iOS).';
+        };
         document.body.appendChild(s);
-      }, 40);
-    });
+      }
+      requestAnimationFrame(function () {
+        setTimeout(laden, 40);
+      });
+      // Ein verdeckter Tab (im Hintergrund geöffnet: Strg+Klick, Mittelklick) zeichnet nicht, und
+      // requestAnimationFrame kommt dort erst, wenn man ihn ansieht – bis dahin lud er nichts (Audit 9, Befund LF4,
+      // 16.12.2026). Zu zeigen gibt es dort nichts: gleich laden. (Der Start selbst wartet auf kein Bild, nur das
+      // erste Bild des Titels.)
+      if (document.visibilityState === 'hidden') laden();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') laden();
+      });
+    })();
   </script>
 </body>
 </html>

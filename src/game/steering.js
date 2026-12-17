@@ -51,6 +51,15 @@ export const STEER = {
   wheelAcc: 9, // so viel Querbeschleunigung (m/s²) zeigt das Lenkrad als vollen Einschlag (Kurvenanteil)
 };
 
+/**
+ * Lenkempfindlichkeit 0 … 1 (Regler in den Fahreinstellungen): bei 0 lenkt die Taste mit lat der vollen
+ * Querfahrt, Aufbau und Gegenlenken laufen mit rate, das Loslassen mit down der Geschwindigkeit, und die Querfahrt ist
+ * höchstens ang × Tempo (die Nase dreht höchstens um ≈ ang rad; bei 1 angMax, das die gemessene Abstimmung nie
+ * erreicht); bei 1 alles voll.
+ * (Bis 16.12.2026 war 0 nur 0,8 und 0,92 – kaum ein Unterschied zu 1.)
+ */
+export const SENS = { lat: 0.5, rate: 0.55, down: 0.75, ang: 0.1, angMax: 0.7 };
+
 /** Kurvenhilfe: welcher Anteil der Kurve von selbst gefahren wird. */
 export const CURVE_ASSIST = { aus: 0, sanft: 0.5, stark: 0.85 };
 
@@ -115,12 +124,20 @@ export function steerParams(out, q) {
   const sens = q.sens ?? 1;
   const slow = 1 - STEER.wetSlow * wetK;
   const low = Math.min(1, Math.max(0, q.v / STEER.vFull));
-  out.vq = STEER.vLat * (q.latMul || 1) * (0.8 + 0.2 * sens) * (1 - STEER.wetLat * wetK) * low * agileSteer(q.v);
+  // Lenkempfindlichkeit (Besitzer, 16.12.2026: „kann auf der Tastatur gerne noch etwas runter“): ganz links lenkt
+  // ein Tastendruck nur halb so weit zur Seite und baut sich gut halb so schnell auf – der Blick schwenkt ruhig statt
+  // ruckartig. Ganz rechts (1) bleibt alles wie gemessen und abgestimmt.
+  const sv = SENS.lat + (1 - SENS.lat) * sens;
+  const sr = SENS.rate + (1 - SENS.rate) * sens;
+  out.vq = STEER.vLat * (q.latMul || 1) * sv * (1 - STEER.wetLat * wetK) * low * agileSteer(q.v);
+  // … und langsam (Landstraße, Ort, Baustelle) dreht die Nase nicht weiter als SENS.ang (Querfahrt zu Tempo): Bei
+  // 50 km/h ließ die volle Querfahrt den Blick um 20° herumschwenken („ruckelt bei niedriger Geschwindigkeit sehr“)
+  out.vq = Math.min(out.vq, Math.max(0.5, q.v) * (SENS.ang + (SENS.angMax - SENS.ang) * sens));
   out.calm = calmSteer(q.v);
-  out.up = STEER.up * slow * (0.92 + 0.08 * sens);
-  out.down = STEER.down * slow;
+  out.up = STEER.up * slow * sr;
+  out.down = STEER.down * slow * (SENS.down + (1 - SENS.down) * sens);
   out.slow = slow;
-  out.rev = STEER.rev * slow;
+  out.rev = STEER.rev * slow * sr;
   out.mu = STEER.mu * (1 + 0.2 * (q.firm || 0));
   out.grip = (STEER.grip + (STEER.gripWet - STEER.grip) * wetK) * (q.grip || 1);
   return out;
@@ -264,10 +281,18 @@ export class SteerControl {
    * @param {number} t Simulationszeit
    * @param {object} st Zustand der Querdynamik (x, u1, u, vs, vc, vi)
    * @param {object} P steerParams
-   * @param {{tip:boolean, lanes:number[], assist:object|null, vk:number, h:number}} opts
+   * @param {{tip:boolean, lanes:number[], assist:object|null, vk:number, h:number, laneV?:number}} opts laneV: so schnell
+   *   wandern die Spuren gerade quer (m/s; Verschwenkung der Baustelle, sonst 0)
    */
   command(t, st, P, opts) {
     if (this.held !== 0 && this.key === 0 && t >= this.holdUntil) this.held = 0;
+    // wandern die Spuren quer, wandert ein laufender Spurwechsel mit ihnen: Ziel und alte Spur bleiben Spurmitten
+    // (Audit 9, Befund FP1, 16.12.2026)
+    const lv = opts.laneV || 0;
+    if (this.lc && lv) {
+      this.lc.to += lv * opts.h;
+      this.lc.from += lv * opts.h;
+    }
     this.slow = P.slow;
     this.calm = P.calm ?? 1;
     let d = this.held * keyGain(t - this.gainT, P.slow, this.calm);
@@ -291,20 +316,25 @@ export class SteerControl {
       this.centring = 0;
       return 0;
     }
-    // Ziel: die Spur, in der der Wagen ohne Lenken zum Stehen käme
-    const sp = stopPoint(st, P);
+    // Ziel: die Spur, in der der Wagen ohne Lenken zum Stehen käme. Wandern die Spuren quer (Verschwenkung der
+    // Baustelle), gilt das relativ zu ihnen, und der Assistent fährt mit ihnen mit (ff; in Kurven zurückgenommen wie er
+    // selbst): Ohne das lief er der wandernden Spur mit seiner Totzone hinterher, und die Baken schoben den Wagen
+    // (Audit 9, Befund FP1, 16.12.2026)
+    const vl = lv * curve;
+    const ff = vl !== 0 && P.vq > 0.05 ? vl / P.vq : 0;
+    const sp = stopPoint(st, P) - (3 * vl) / P.down;
     const e = nearestLane(opts.lanes, sp) - sp;
     if (!this.centring) {
-      if (Math.abs(e) <= A.dead) return 0;
+      if (Math.abs(e) <= A.dead) return ff;
       this.centring = Math.abs(e) > A.far ? 2 : 1;
       this.pull = 0;
     }
-    if (Math.abs(e) < 0.01 && Math.abs(st.vs + st.vc + st.vi) < 0.05) {
+    if (Math.abs(e) < 0.01 && Math.abs(st.vs + st.vc + st.vi - vl) < 0.05) {
       this.centring = 0;
-      return 0;
+      return ff;
     }
     const far = this.centring === 2;
-    if (this.free < (far ? A.farPause : A.pause)) return 0;
+    if (this.free < (far ? A.farPause : A.pause)) return ff;
     // Zuggeschwindigkeit: höchstens max, zum Ziel hin verzögert, ganz am Ende proportional; sie ändert sich höchstens
     // mit acc (weiches Anfahren ohne Ruck)
     const acc = far ? A.farAcc : A.acc;
@@ -312,23 +342,28 @@ export class SteerControl {
     const want = Math.sign(e) * Math.min(far ? A.farMax : A.max, m * A.gain, Math.sqrt(2 * acc * m)) * curve;
     const dv = acc * opts.h;
     this.pull += Math.max(-dv, Math.min(dv, want - this.pull));
-    return P.vq > 0.05 ? Math.max(-1, Math.min(1, this.pull / P.vq)) : 0;
+    return P.vq > 0.05 ? Math.max(-1, Math.min(1, (this.pull + vl) / P.vq)) : 0;
   }
 
-  /** Spurwechsel per Tipp: volle Querfahrt, bis der Haltepunkt die Zielspur erreicht, dann sanft hinein. */
+  /**
+   * Spurwechsel per Tipp: volle Querfahrt, bis der Haltepunkt die Zielspur erreicht, dann sanft hinein. Wandert die
+   * Zielspur quer (opts.laneV, Verschwenkung der Baustelle), relativ zu ihr und mit ihrer Querfahrt.
+   */
   laneChange(st, P, opts) {
     const lc = this.lc;
-    const e = lc.to - stopPoint(st, P);
-    const vx = st.vs + st.vc + st.vi;
+    const vl = opts.laneV || 0;
+    const q = Math.max(P.vq, 0.5);
+    const e = lc.to - (stopPoint(st, P) - (3 * vl) / P.down);
+    const vx = st.vs + st.vc + st.vi - vl;
     if (Math.abs(lc.to - st.x) < 0.04 && Math.abs(vx) < 0.12) {
       this.lc = null;
       this.lcDone++;
       return 0;
     }
     const B = TIP.boost;
-    const v = Math.max(-B, Math.min(B, (e * TIP.gain) / Math.max(P.vq, 0.5)));
+    const v = Math.max(-B, Math.min(B, (e * TIP.gain) / q));
     // gegen die Kurvendrift: im Ziel steht der Wagen, die Drift setzt erst nach dem Spurwechsel wieder ein
-    return Math.max(-B, Math.min(B, v - st.vc / Math.max(P.vq, 0.5)));
+    return Math.max(-B, Math.min(B, v - st.vc / q + vl / q));
   }
 }
 

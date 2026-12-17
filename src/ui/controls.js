@@ -8,8 +8,41 @@ import { TOUCH_BUTTONS, TOUCH_LABELS } from './touch.js';
 import { FULLSCREEN_KEY } from './fullscreen.js';
 
 const KEY_NAMES = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Leertaste', Escape: 'Esc', Enter: 'Enter' };
-/** Name einer Taste (e.code): Pfeile als Pfeil, Buchstaben als Buchstabe. */
-export const keyName = (code) => KEY_NAMES[code] || code.replace(/^(Key|Digit)/, '');
+// Belegung der Tastatur des Systems (e.code → Zeichen), sobald loadKeyLayout sie hat; sonst null
+let layout = null;
+/**
+ * Name einer Taste (e.code): Pfeile als Pfeil, Buchstaben als Buchstabe – mit der Belegung des Systems das Zeichen, das
+ * auf dieser Taste steht (Audit 9, Befund BR7, 16.12.2026: e.code heißt nach der US-Taste; auf AZERTY stand „W“, „A“,
+ * „M“ an Tasten, die dort Z, Q und das Komma sind). Ohne Belegung (Firefox, Safari, Node) die US-Namen wie bisher.
+ */
+export const keyName = (code) => KEY_NAMES[code] || layoutName(code) || code.replace(/^(Key|Digit)/, '');
+/** Zeichen einer Buchstabentaste in der Belegung des Systems (groß) oder null: keine Belegung, kein sichtbares Zeichen. */
+function layoutName(code) {
+  const ch = layout && /^Key[A-Z]$/.test(code) ? layout.get(code) : null;
+  return typeof ch === 'string' && /^\S$/u.test(ch) ? ch.toUpperCase() : null;
+}
+/** Die Belegung setzen (Map e.code → Zeichen wie navigator.keyboard.getLayoutMap, null: US-Namen). */
+export function setKeyLayout(map) {
+  layout = map && typeof map.get === 'function' ? map : null;
+}
+/**
+ * Die Belegung des Systems laden (navigator.keyboard.getLayoutMap, nur Chrome und Edge); then danach, etwa um ein offenes
+ * Menü neu zu zeichnen. Ohne die Schnittstelle oder bei einer Absage bleibt alles, wie es ist.
+ */
+export function loadKeyLayout(then) {
+  const kb = typeof navigator !== 'undefined' ? navigator.keyboard : null;
+  if (!kb || typeof kb.getLayoutMap !== 'function') return;
+  // (ein Rahmen ohne Erlaubnis „keyboard-map“ sagt ab oder wirft: dann bleiben die US-Namen)
+  Promise.resolve()
+    .then(() => kb.getLayoutMap())
+    .then(
+      (map) => {
+        setKeyLayout(map);
+        if (then) then();
+      },
+      () => {},
+    );
+}
 
 // Knöpfe der Standard-Belegung, wie sie auf den meisten Pads heißen (Xbox-Schrift), das Steuerkreuz als ✚
 const PAD_NAMES = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'Back', 9: 'Start', 10: 'L3', 11: 'R3' };
@@ -67,7 +100,6 @@ export function controlRows() {
     one('camera', 'Kamera: Cockpit oder Drohne'),
     one('wiper', 'Scheibenwischer von Hand'),
     one('pause', 'Pause'),
-    { id: 'skip', text: 'Szene überspringen', keys: ['jede Taste'], pad: ['jeder Knopf'], touch: ['aufs Bild tippen'], note: 'Nur die Startszene – BrunnenTV und Ladestopp laufen immer ganz.' },
     { ...one('confirm', 'Tipps der ersten Minuten abschalten'), touch: ['✕ am Tipp'] },
     one('chat', 'Chat ein oder aus', 'Auch unter Einstellungen.'),
     one('mute', 'Ton an oder aus', 'Auch unter Einstellungen.'),

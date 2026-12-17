@@ -1,6 +1,6 @@
 // Das Autoradio (der Eigentümer, 27.11.2026: „Ja, bau bitte die Möglichkeit ein, diesen Sender zu hören“ – JAM FM,
 // ein Sender, bei dem Adam war; „Wenn man den Radio umschaltet, sollte Bayern 1 kommen“; „Standardmäßig sollte das
-// Radio aus sein“). Taste R (oder der Knopf in der Pause) schaltet weiter: aus → JAM FM → Bayern 1 → Bananensaft Boost → aus.
+// Radio aus sein“). Taste R (oder der Knopf in der Pause) schaltet weiter: aus → JAM FM → Bayern 1 → Bananensaft Boost → Push Don’t Blush → aus.
 // Bananensaft Boost (der Eigentümer, 07.12.2026: sein eigenes Lied über Adam und SkylineTV LIVE, „Nachdem das MP3 fertig
 // abgespielt wurde, soll sich der Radio auch ausschalten“) ist kein Webradio, sondern ein Lied aus docs/audio/: Es läuft
 // jedes Mal von vorn, im Hintergrund hält es an und spielt danach weiter, und am Ende schaltet sich das Radio aus.
@@ -9,7 +9,8 @@
 // Spiel es mit release() freigibt – spätestens nach RADIO.cueMax Sekunden.
 // Push Don’t Blush (der Eigentümer, 12.12.2026: sein unveröffentlichtes Lied zur Wiederbelebungs-Aktion im Stream bei der
 // Frauen-EM 2025 in Basel, YouTube lbItN-BYlKE) kommt gleich nach Bananensaft Boost und ist auch ein Lied: Ansage, Lied,
-// am Ende ist das Radio aus (ended; endedSong sagt, welches Lied es war).
+// am Ende ist das Radio aus (ended; endedSong sagt, welches Lied es war). Nach Bananensaft Boost kommt es von selbst:
+// Abschlussansage, Ansage, Lied (der Eigentümer, 16.12.2026).
 //
 // Die Sender kommen als Webradio aus dem Netz (ein <audio>-Element, nicht über Web Audio: so braucht der Strom keine
 // Freigabe für fremde Seiten). Klappt eine Adresse nicht, versucht es die nächste; klappt keine, zeigt das Radio
@@ -53,9 +54,18 @@ export const RADIO = {
   duck: 0.3,
   fade: 0.25,
   wait: 12,
-  // so lange wartet ein Lied höchstens auf seine Ansage (falls die Freigabe ausbleibt)
-  cueMax: 20,
+  // so lange wartet ein Lied höchstens auf seine Ansage (falls die Freigabe ausbleibt; die Ansage zu Push Don’t Blush
+  // dauert gut 20 Sekunden, nach Bananensaft Boost kommt noch dessen Abschlussansage davor)
+  cueMax: 45,
 };
+
+/**
+ * Ein abgelehntes play() ist nur ein Empfangsfehler, wenn es nicht unterbrochen wurde: AbortError heißt, pause() oder
+ * eine neue Adresse kam dazwischen – das tut das Radio selbst (Hintergrund, Ansage, Umschalten). (Audit 9, Befund BR4,
+ * 16.12.2026: Ging der Tab in den Hintergrund, während ein Sender noch suchte, galt der Abbruch durch pause() als Fehler:
+ * Ein Live-Sender sprang auf die nächste Adresse und startete sie im Hintergrund, ein Lied meldete „kein Empfang“.)
+ */
+const unterbrochen = (e) => !!e && e.name === 'AbortError';
 
 export class Radio {
   /** make: baut das Abspielgerät (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
@@ -71,8 +81,14 @@ export class Radio {
     this.onChange = null; // (radio) => void: Sender oder Empfang hat sich geändert
     this.attempt = 0; // Nummer des Versuchs (play): Fehler eines älteren Versuchs zählen nicht
     this.failedAt = -1;
-    this.ended = false; // true: das Lied ist zu Ende gespielt und hat das Radio ausgeschaltet (bis zum nächsten Umschalten)
+    this.ended = false; // true: das Lied ist zu Ende gespielt (das Radio ist aus, oder das nächste Lied ist dran; bis zum nächsten Umschalten)
     this.endedSong = null; // welches Lied (RADIO.stations-Eintrag) zuletzt zu Ende gespielt hat
+    this.frei = false; // das Gerät ist in einer Nutzer-Geste freigegeben (unlock, iPhone)
+    this.freiOffen = false;
+    this.stumm = false; // Ton aus oder Regler auf 0 (update): das Gerät ist stumm geschaltet (muted)
+    this.justEnded = false; // true nur im onChange, das das Ende eines Lieds meldet
+    this.cueNext = false; // true: das nächste Lied nach einem Lied wartet auf seine Ansage (im laufenden Stream, main.js)
+    this.tuned = 0; // zählt jedes Umschalten (tune): release(tuned) gilt nur für das Lied, dessen Ansage es war
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -102,6 +118,7 @@ export class Radio {
    * ohne Geste spielen (Autoplay, vor allem auf dem iPhone).
    */
   tune(index, { cue = false } = {}) {
+    this.tuned++;
     this.index = index;
     this.ended = false;
     this.url = 0;
@@ -134,10 +151,15 @@ export class Radio {
     if (p && p.then) p.then(hold, () => {});
   }
 
-  /** Die Ansage ist vorbei (oder entfällt): Das wartende Lied beginnt jetzt, von vorn. */
-  release() {
-    if (this.status !== 'ansage' || !this.el) return;
-    this.el.muted = false;
+  /**
+   * Die Ansage ist vorbei (oder entfällt): Das wartende Lied beginnt jetzt, von vorn. tuned: radio.tuned beim Umschalten
+   * auf das Lied – wurde seitdem weitergeschaltet, gehört die Ansage zu einem anderen Lied und gibt nichts frei (sonst
+   * begann nach der Ansage zu Push Don’t Blush Bananensaft Boost, wenn währenddessen bis dorthin weitergeschaltet wurde;
+   * der Eigentümer, 16.12.2026).
+   */
+  release(tuned = this.tuned) {
+    if (this.status !== 'ansage' || !this.el || tuned !== this.tuned) return;
+    this.el.muted = this.stumm;
     this.status = 'sucht';
     this.since = 0;
     try {
@@ -145,7 +167,7 @@ export class Radio {
     } catch {}
     const n = this.attempt;
     const p = this.el.play?.();
-    if (p && p.catch) p.catch(() => this.failed(n));
+    if (p && p.catch) p.catch((e) => unterbrochen(e) || this.failed(n));
     this.onChange?.(this);
   }
 
@@ -166,39 +188,75 @@ export class Radio {
     if (this.index >= 0) this.tune(-1);
   }
 
+  /** Das Abspielgerät (einmal gebaut, mit seinen Hörern). */
+  geraet() {
+    if (this.el) return this.el;
+    this.el = this.make();
+    this.el.preload = 'none';
+    this.el.loop = false;
+    // (für einen Live-Strom: nichts zwischenspeichern, was nicht gebraucht wird)
+    // (ein Fehler kommt oft doppelt: als Ereignis und als abgelehntes play(); er zählt einmal je Versuch)
+    this.el.addEventListener?.('error', () => this.failed(this.attempt));
+    // ein Lied ist zu Ende: Kommt danach noch ein Lied, ist es dran (nach seiner Ansage, cueNext), sonst schaltet sich
+    // das Radio aus (ein Live-Strom endet nie, bricht er ab, meldet er error). Der Eigentümer, 16.12.2026: „Nach dem
+    // Song Bananensaft Boost und der nachträglichen Ansage, startet leider der nächste Song nicht.“
+    this.el.addEventListener?.('ended', () => {
+      const song = this.station;
+      if (!song?.song) return;
+      const next = RADIO.stations[this.index + 1]?.song ? this.index + 1 : -1;
+      this.tune(next, { cue: next >= 0 && this.cueNext });
+      this.endedSong = song;
+      this.ended = true;
+      // (justEnded nur in diesem einen onChange: Spielt danach das nächste Lied an, meldet es sich wieder, und das
+      // Ende von Bananensaft Boost samt Ansagen käme ein zweites Mal)
+      this.justEnded = true;
+      this.onChange?.(this);
+      this.justEnded = false;
+    });
+    this.el.addEventListener?.('playing', () => {
+      if (this.status !== 'an' && this.status !== 'ansage' && this.index >= 0) {
+        this.status = 'an';
+        this.onChange?.(this);
+      }
+    });
+    return this.el;
+  }
+
+  /**
+   * iPhone/iPad (WebKit): Ein <audio>-Element spielt ohne Nutzer-Geste erst, wenn es einmal in einer gestartet wurde –
+   * sonst lehnt es play() ab (NotAllowedError). main.js ruft das in jeder Geste (Tippen, Klick, Taste), bis es geklappt
+   * hat: das Gerät anlegen, ohne Adresse starten und gleich wieder anhalten (still) – nur, solange das Radio aus ist.
+   * (Audit 9, Befund BR2, 16.12.2026: Taste R startete das Radio aus der Spielschleife, ohne Geste – auf dem iPad mit
+   * Tastatur hieß es „kein Empfang“; nur der Knopf in der Pause ging, er schaltet im Klick.)
+   */
+  unlock() {
+    if (this.frei || this.freiOffen || this.index >= 0) return;
+    const el = this.geraet();
+    const p = el.play?.();
+    el.pause?.();
+    if (!p || !p.then) {
+      this.frei = true;
+      return;
+    }
+    // (abgelehnt mit NotAllowedError: Diese Geste zählte nicht als Geste – die nächste versucht es wieder)
+    this.freiOffen = true;
+    p.then(
+      () => (this.frei = true),
+      (e) => (this.frei = !e || e.name !== 'NotAllowedError'),
+    ).finally(() => (this.freiOffen = false));
+  }
+
   play() {
     const S = this.station;
     if (!S) return;
-    if (!this.el) {
-      this.el = this.make();
-      this.el.preload = 'none';
-      this.el.loop = false;
-      // (für einen Live-Strom: nichts zwischenspeichern, was nicht gebraucht wird)
-      // (ein Fehler kommt oft doppelt: als Ereignis und als abgelehntes play(); er zählt einmal je Versuch)
-      this.el.addEventListener?.('error', () => this.failed(this.attempt));
-      // ein Lied ist zu Ende: Das Radio schaltet sich aus (ein Live-Strom endet nie, bricht er ab, meldet er error)
-      this.el.addEventListener?.('ended', () => {
-        const song = this.station;
-        if (!song?.song) return;
-        this.tune(-1);
-        this.endedSong = song;
-        this.ended = true;
-        this.onChange?.(this);
-      });
-      this.el.addEventListener?.('playing', () => {
-        if (this.status !== 'an' && this.status !== 'ansage' && this.index >= 0) {
-          this.status = 'an';
-          this.onChange?.(this);
-        }
-      });
-    }
+    this.geraet();
     this.status = 'sucht';
-    this.el.muted = false;
+    this.el.muted = this.stumm;
     this.el.volume = this.level = 0;
     this.el.src = S.urls[this.url];
     const n = ++this.attempt;
     const p = (this.playing = this.el.play?.());
-    if (p && p.catch) p.catch(() => this.failed(n));
+    if (p && p.catch) p.catch((e) => unterbrochen(e) || this.failed(n));
   }
 
   /** Diese Adresse geht nicht: die nächste, sonst „kein Empfang“. */
@@ -228,19 +286,30 @@ export class Radio {
 
   /**
    * Jedes Bild: Lautstärke (sound: Ton an, duck: gerade spricht jemand), und wer zu lange sucht, versucht die nächste
-   * Adresse.
+   * Adresse. paused: Das Spiel steht (Pause). Das Radio spielt dann weiter, aber ein Lied, das auf seine Ansage wartet,
+   * wartet mit ihr: Die Ansage kommt in Spielzeit (Game.onRadio), also steht auch ihre Frist RADIO.cueMax still.
+   * (Audit 9, Befund ZT4, 16.12.2026: Die Frist zählte in der Pause weiter – ein Lied, gewählt kurz vor Esc, lief nach
+   * RADIO.cueMax mitten in der Pause los, und nach „Weiter“ sagte das Studio ein Lied an, das schon lief. Ein Lied, das
+   * erst in der Pause gewählt wird, wartet auf keine Ansage, es beginnt gleich: main.js radioCycle.)
    */
-  update(dt, { sound = true, duck = false, gain = 1 } = {}) {
+  update(dt, { sound = true, duck = false, gain = 1, paused = false } = {}) {
     if (this.index < 0 || !this.el) return;
-    this.since += dt;
+    // Ton aus oder Regler auf 0: stumm geschaltet (muted). Die Lautstärke allein reicht nicht – auf dem iPhone/iPad lässt
+    // WebKit el.volume nicht schreiben, das Radio spielte dort nach „Ton aus“ mit voller Lautstärke weiter. (Audit 9,
+    // Befund BR3, 16.12.2026. Zwischenstufen und das Leiserwerden beim Sprechen bleiben dort wirkungslos: Ein Live-Sender
+    // kommt von einer fremden Seite und klänge über Web Audio nur mit deren Freigabe, CORS.)
+    this.stumm = !sound || !(gain > 0);
     if (this.status === 'ansage') {
+      if (!paused) this.since += dt;
       if (this.since > RADIO.cueMax) this.release();
       return;
     }
+    this.since += dt;
     if (this.status === 'sucht' && this.since > RADIO.wait) {
       this.failed();
       return;
     }
+    if (this.el.muted !== this.stumm) this.el.muted = this.stumm;
     const want = sound && this.status === 'an' ? RADIO.vol * gain * (duck ? RADIO.duck : 1) : 0;
     this.level += (want - this.level) * Math.min(1, dt / RADIO.fade);
     this.el.volume = Math.max(0, Math.min(1, this.level));

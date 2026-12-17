@@ -20,12 +20,12 @@ export function adamDo(fn) {
 /** In die Kamera schauen; so lange zieht ihn auch OMI nicht weg. */
 function adamToCamera(sec) {
   adamDo((a) => a.lookAt('camera', sec));
-  adamCtl.camUntil = Math.max(adamCtl.camUntil, m.simT + sec);
+  adamCtl.camUntil = Math.max(adamCtl.camUntil, m.worldT + sec);
 }
 /** Adam spricht in inSec Sekunden für dur Sekunden (verlängert, was schon läuft). */
 function adamSay(dur, inSec = 0) {
   const c = adamCtl;
-  const from = m.simT + inSec;
+  const from = m.worldT + inSec;
   if (from > c.talkUntil) c.talkFrom = from;
   c.talkUntil = Math.max(c.talkUntil, from + dur);
 }
@@ -67,13 +67,13 @@ export function adamMood(name, k = 1, o = null) {
     case 'wiper':
       // der Wischer zuckt nur: hinschauen – im Schauer zucken die stehenden Wischer alle paar Sekunden, dann schaut er
       // nur ab und zu hin (sonst blickte er den ganzen Schauer lang nach oben und nie mehr in die Kamera)
-      if (m.simT < adamCtl.wiperT) break;
-      adamCtl.wiperT = m.simT + 6 + 4 * hash01(m.simT);
+      if (m.worldT < adamCtl.wiperT) break;
+      adamCtl.wiperT = m.worldT + 6 + 4 * hash01(m.worldT);
       adamDo((a) => a.setMood('rain', 2.2, k));
       break;
     case 'megafon':
       // durchs Megafon spricht er selbst (k = Dauer)
-      adamCtl.megafon = m.simT + k;
+      adamCtl.megafon = m.worldT + k;
       adamSay(k, 0.1);
       break;
     default:
@@ -101,13 +101,14 @@ export function waveAtWalkers(dt, p) {
 /** Pro Bild: Sprechen, Zuhören und Müdigkeit (leerer Akku) zu den Animationswerten o dazurechnen. */
 export function adamFrame(dt, o) {
   const c = adamCtl;
-  const simT = m.simT;
+  // (Weltuhr wie die Figuren: In der Pause stehen Sprechen, Blick und Megafon mit ihr)
+  const t = m.worldT;
   const state = m.state;
   const cur = m.speech.current;
   // wer gerade spricht (während des Megafons ist er es selbst)
-  const voice = cur && simT > c.megafon ? cur.voiceKey : null;
+  const voice = cur && t > c.megafon ? cur.voiceKey : null;
   if (voice !== c.voice) {
-    if (simT > c.camUntil) {
+    if (t > c.camUntil) {
       if (voice === 'board') adamDo((a) => a.lookAt('nomi', 1.4));
       else if (voice) adamDo((a) => a.lookAt('chat', 1.6));
     }
@@ -124,7 +125,7 @@ export function adamFrame(dt, o) {
       adamToCamera(dur + 0.3);
     }
   }
-  const talking = simT >= c.talkFrom && simT < c.talkUntil && !voice;
+  const talking = t >= c.talkFrom && t < c.talkUntil && !voice;
   c.talk = clamp(c.talk + (talking ? dt / 0.15 : -dt / 0.25), 0, 1);
   o.talk = c.talk;
   // müde: fast leerer Akku, oder lange passiert nichts (dann langsam schwere Lider, bis das nächste Ereignis kommt)

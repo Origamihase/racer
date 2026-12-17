@@ -309,11 +309,17 @@ jobs:
         uses: ./.github/actions/browser
 
       # Pull Request: den Stand von main daneben bauen (mit den Werkzeugen dieses Stands gefahren, damit beide Runden
-      # dieselben Halte und Kameras haben)
+      # dieselben Halte und Kameras haben). „main“ ist die Basis des geprüften Merge-Commits (sein erster Elternteil),
+      # nicht main von jetzt: Bei „Re-run“ Stunden später ist main weiter, und der Bilderbogen zeigte die Änderungen
+      # fremder Pull Requests (umgekehrt) als Änderungen dieses (Code-Audit 9, Befund WT6, 16.12.2026). Der flache
+      # Checkout kennt die Elternteile des Merge-Commits nur aus dessen Kopf (git cat-file).
       - name: Stand von main bauen
         if: github.event_name == 'pull_request'
         run: |
-          git fetch --depth=1 origin "${{ github.base_ref }}"
+          basis=$(git cat-file -p HEAD | sed -n 's/^parent //p' | head -n 1)
+          [ -n "$basis" ] || basis="${{ github.event.pull_request.base.sha }}"
+          echo "Basis des Merge-Commits: $basis"
+          git fetch --depth=1 origin "$basis"
           git worktree add ../basis FETCH_HEAD
           ln -s "$PWD/node_modules" ../basis/node_modules
           (cd ../basis && node build.mjs)

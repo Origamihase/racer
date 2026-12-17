@@ -48,11 +48,6 @@ export function hookTv() {
     storeSave(m.save);
     tvBegin(e);
   };
-  // Fürs Überspringen der Startszene (start.js) zählt auf dem Handy auch ein Tipp aufs Bild, wo die Touch-Bedienung
-  // noch gar nicht zu sehen ist; BrunnenTV und Ladestopp lassen sich nicht überspringen (Testfahrt 11.12.2026)
-  m.renderer.domElement.addEventListener('pointerdown', () => {
-    if (m.state === 'charge') m.input.anyKey = true;
-  });
 }
 
 /** Game.onBrunnenTV: Der Wagen steht am Brunnen. Ohne Brunnen der Welt (Prüfstand) läuft der Fahrplan ohne Bild. */
@@ -131,7 +126,9 @@ export function tvHorn() {
 }
 
 export function tvStop() {
-  tvRun.on = false;
+  // (die Folge, ihre Kameras und die Kamera im Cockpit auch – wie nach dem Laden; der Plan bleibt: die nächste Folge
+  // wählt andere Fahrten als diese, tvPlan. Audit 9, Befund ZS2, 16.12.2026)
+  Object.assign(tvRun, { on: false, tv: null, shots: null, inside: false });
   spezialFxStop();
   bogenWeg();
   if (tvRun.walte) tvRun.walte.visible = false;

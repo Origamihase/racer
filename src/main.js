@@ -34,14 +34,14 @@ import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
-import { Input } from './input.js';
+import { Input, stepTimes } from './input.js';
 import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
-import { loadSave, storeSave, resetSave, refundMegafon, megafonNoteSeen, loadPictures, settleStream, settlePending, livePending, SAVE_KEY } from './save.js';
+import { loadSave, storeSave, resetSave, refundMegafon, megafonNoteSeen, loadPictures, SAVE_KEY } from './save.js';
 import { Game } from './game/game.js';
 import { Radio } from './radio.js';
 import { WAVE } from './game/wave.js';
@@ -52,7 +52,8 @@ import { Pickups } from './game/pickups.js';
 import { UI } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
-import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy } from './data.js';
+import { loadKeyLayout } from './ui/controls.js';
+import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy, RADIO_ANSAGE } from './data.js';
 import { loadLandscape } from './map/landscape.js';
 import { upcomingStart, useStart, chooseStart } from './game/starts.js';
 import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach, setWorks } from './map/roadahead.js';
@@ -72,6 +73,8 @@ import { initBild, ALBUM_PIC, requestPhoto, setFacecamBox, renderFrame, takeAlbu
 import { xxlLimits, xxlNav, xxlScreenNav, xxlScreenRoad, xxlStart, xxlSignShear, xxlStep, xxlAuto } from './main/fahrt.js';
 import { warmPrograms } from './main/aufwaermen.js';
 import { installPruefstand } from './main/pruefstand.js';
+import { Tabs } from './main/tabs.js';
+import { farbpufferPruefen, bildTyp } from './farbpuffer.js';
 
 // Ladezeit: Marken für die Messung (performance.mark ma:…, zu lesen mit performance.getEntriesByType('mark')): alle
 // Module ausgewertet
@@ -84,18 +87,28 @@ const QUALITY = {
 };
 const DEBUG = /[?&]debug/.test(location.search);
 const save = loadSave();
-// dieser Tab (zwei Tabs teilen sich den Spielstand: save.js livePending, der storage-Hörer unten)
-const TAB = Math.random().toString(36).slice(2, 12);
-// läuft der Stream gerade in einem anderen Tab, ist er hier pausiert und schreibt keinen Zwischenstand
-let elsewhere = false; // (bis zum nächsten Stream: der hier ist beendet)
-let runSince = 0; // Beginn des laufenden Streams (ms): Bei zwei Tabs endet der ältere, nie der neuere
+// dieser Tab: Zwei Tabs teilen sich den Spielstand, und eine Seite kann mitten im Stream enden (main/tabs.js; die
+// Rückrufe laufen erst nach dem Start, dann gibt es Spiel und Menüs)
+const tabs = new Tabs(save, {
+  hooks: {
+    open: () => streamOpen(),
+    interim: () => game.interim(),
+    settings: () => settings,
+    endHere: () => {
+      game.end('tab');
+      bookRun(game.over);
+      if (paused) resume();
+    },
+    booked: () => menus.refresh('title'),
+  },
+});
 // Das Megafon gehört jetzt zur Ausstattung: Wer es gekauft hatte, bekommt den Preis einmal zurück (save.js); der Titel
 // sagt es bis zum ersten Besuch im Shop (save.megafonNote), der Shop dann in dieser Sitzung (shopRefund)
 const megafonBack = refundMegafon(save);
-// Endete die Seite zuletzt mitten im Stream (Tab zu, Absturz, Handy-Akku), bucht der Start ihn jetzt: Der Titel sagt bis
-// zur nächsten Fahrt, was er gebracht hat (save.streamNote)
-// (… aber nicht, wenn er in einem anderen Tab noch läuft: Den bucht jener Tab selbst)
-const recovered = livePending(save, TAB) ? null : settlePending(save);
+// Endete die Seite zuletzt mitten im Stream (Tab zu, neu geladen, Absturz, Handy-Akku), bucht der Start ihn: Der Titel
+// sagt bis zur nächsten Fahrt, was er gebracht hat (save.streamNote)
+// (… aber nicht, solange er in einem anderen Tab noch läuft: Den bucht jener Tab selbst – main/tabs.js)
+const recovered = tabs.recover();
 if (megafonBack || recovered) storeSave(save);
 // Startort des nächsten Streams (game/starts.js): zufällig gezogen, nie der vom letzten Mal, oder auf der Karte gewählt;
 // im Titel wartet der Wagen schon dort
@@ -140,6 +153,9 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.domElement.id = 'view';
 app.prepend(renderer.domElement);
+// Farbpuffer in halben Gleitkommazahlen für die Render-Ziele der Bilder: Fehlen sie, zeichnen diese in 8 Bit, Fangboden
+// und Umgebungsbild bleiben aus, statt dass die Welt schwarz bleibt (farbpuffer.js; Audit 9, Befund BR6, 16.12.2026)
+if (!farbpufferPruefen(renderer)) console.warn('Mini Adam: Grafik ohne EXT_color_buffer_float/_half_float – Bilder in 8 Bit, ohne Fangboden und Umgebungsbild');
 // Grafikkarte zurückgesetzt (Treiber, Energiesparen, zu viele Tabs): three.js wartet auf den neuen Kontext und lädt
 // danach alles von selbst wieder hoch. Bis dahin bleibt das Bild stehen – also hält das Spiel an, statt blind
 // weiterzufahren; weiter geht es wie nach jeder Pause, aber erst mit dem neuen Kontext. (Audit 8, Befund UT-1,
@@ -200,7 +216,8 @@ const cabinDamage = new CabinDamage(cockpit, tesla.damageHooks);
 // Facecam (unten links in der Cockpit-Ansicht): eigenes kleines Studio mit eigenem Mini Adam am gleichen Lenkrad
 const facecam = new Facecam();
 facecam.setWheel(tesla.adam.wheel.m, tesla.adam.wheel.r);
-cockpit.scene.environment = sky.envTarget.texture;
+// (ohne Farbpuffer in Gleitkomma gibt es kein Umgebungsbild: world/sky.js updateEnv)
+cockpit.scene.environment = sky.envTarget ? sky.envTarget.texture : null;
 sky.onEnv = (tex) => {
   cockpit.scene.environment = tex;
   facecam.scene.environment = tex;
@@ -248,10 +265,10 @@ function drawSize() {
 }
 drawSize();
 // mit Schablone: der Fangboden unter den Falten enger Kurven zeichnet nur, wo sie leer ist (xxl/ground.js STENCIL_BACK)
-const worldRT = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: quality.msaa, depthBuffer: true, stencilBuffer: true });
+const worldRT = new THREE.WebGLRenderTarget(size.x, size.y, { type: bildTyp(), samples: quality.msaa, depthBuffer: true, stencilBuffer: true });
 // das Rückdisplay der Action-Cam im Cockpit zeigt das Weltbild (kein eigenes Rendern)
 cockpit.setLiveTexture(worldRT.texture);
-const mirrorRT = new THREE.WebGLRenderTarget(768, 226, { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, stencilBuffer: true });
+const mirrorRT = new THREE.WebGLRenderTarget(768, 226, { type: bildTyp(), samples: 4, depthBuffer: true, stencilBuffer: true });
 cockpit.setMirrorTexture(mirrorRT.texture);
 // durch die Heckscheibe der Facecam sieht man, was hinter dem Auto ist
 facecam.setRearView(mirrorRT.texture);
@@ -278,7 +295,7 @@ let gripPulse = 0;
 const SIDE = { w: 384, h: 72, hfov: 100 };
 const sideCam = new THREE.PerspectiveCamera((2 * Math.atan(Math.tan((SIDE.hfov * Math.PI) / 360) / (SIDE.w / SIDE.h)) * 180) / Math.PI, SIDE.w / SIDE.h, 0.4, 700);
 sideCam.userData.rowLod = 'seite'; // (Formen der Ferne, world/rowcull.js)
-const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true });
+const sideRT = new THREE.WebGLRenderTarget(SIDE.w, SIDE.h, { type: bildTyp(), depthBuffer: true, stencilBuffer: true });
 facecam.setSideView(sideRT.texture);
 // Qualität „Auto“: Sparstufe und Schärfe, je ein Stand für Bilder mit und ohne Cockpit (autoquality.js, dort steht die
 // Regel; adaptResolution setzt sie um)
@@ -488,14 +505,18 @@ function spiegelLog(log) {
 function setSpiegel(on) {
   SPIEGEL.on = on;
   tesla.root.scale.x = on ? -1 : 1;
+  // der zurückgespiegelte Wagen: Schaden und Kopfruck auf seiner Seite, nicht auf der der Simulation (Player.wagenSeite)
+  game.player.spiegel = on;
   sky.mirror = on;
   schriftSpiegeln(on);
 }
 function spiegelTick() {
   const tr = xxl.trip;
   if (!tr || !tr.section) return;
-  // Prüfstand: __MA.spiegel = false zeigt auch im Linksverkehr die Welt der Simulation (ungespiegelt)
-  const on = secLinks(tr.section) && !(DEBUG && window.__MA && window.__MA.spiegel === false);
+  // Prüfstand: __MA.spiegel = false zeigt auch im Linksverkehr die Welt der Simulation (ungespiegelt), true zeichnet
+  // überall wie im Linksverkehr (tools/browser-smoke.mjs: Nebenkameras und Scheibe ohne Fahrt nach Großbritannien)
+  const zwang = DEBUG && window.__MA ? window.__MA.spiegel : undefined;
+  const on = typeof zwang === 'boolean' ? zwang : secLinks(tr.section);
   if (on !== SPIEGEL.on) setSpiegel(on);
   spiegelFade = 0;
   const L = tr.cur.sections;
@@ -603,6 +624,11 @@ const menus = new Menus(app, {
     applySettings();
   },
 });
+// Tasten mit dem Zeichen beschriften, das auf ihnen steht (AZERTY, Dvorak …; Audit 9, Befund BR7): Kommt die Belegung
+// erst, wenn Titel oder Steuerung schon offen sind, zeichnet sie das Menü neu
+loadKeyLayout(() => {
+  if (menus.current === 'title' || menus.current === 'controls') menus.refresh(menus.current);
+});
 
 function applyCosmetics() {
   const up = save.upgrades;
@@ -646,9 +672,11 @@ function applySettings(key) {
       });
     }
     sky.far.setSize(quality.shadows ? quality.shadowSize : 0);
-    // neue Schattenauflösung: alte Schattenkarte verwerfen, three.js legt sie passend neu an
+    // neue Schattenauflösung: alte Schattenkarte verwerfen, three.js legt sie passend neu an; ohne Schatten braucht es
+    // sie gar nicht. (Audit 9, Befund RS1, 16.12.2026: „mittel“ und „niedrig“ haben dieselbe Auflösung – von „mittel“
+    // aus blieb die Karte der Sonne samt Tiefentextur bis zum Neuladen belegt, ausgerechnet in der Sparstufe.)
     const sh = sky.sun.shadow;
-    if (sh.mapSize.x !== quality.shadowSize) {
+    if (sh.mapSize.x !== quality.shadowSize || !quality.shadows) {
       sh.mapSize.set(quality.shadowSize, quality.shadowSize);
       if (sh.map) {
         sh.map.dispose();
@@ -697,22 +725,21 @@ const streamOpen = () => (state === 'drive' || state === 'charge') && game.runni
 
 /**
  * Zwischenstand des laufenden Streams in den Spielstand (Game.interim): alle INTERIM_EVERY Sekunden und beim Verlassen
- * der Seite. Endet die Seite, bevor der Stream abgerechnet ist, bucht ihn der nächste Start (settlePending).
+ * der Seite. Endet die Seite, bevor der Stream abgerechnet ist, bucht ihn ein anderer Tab oder der nächste Start
+ * (main/tabs.js).
  */
 const INTERIM_EVERY = 15;
 let interimT = INTERIM_EVERY;
-function storeInterim() {
-  if (!streamOpen() || elsewhere) return;
-  interimT = INTERIM_EVERY;
-  save.pending = { ...game.interim(), tab: TAB, at: Date.now(), since: runSince };
-  storeSave(save);
+// (gone: Die Seite endet jetzt – ohne Web Locks bucht dann der nächste Start sofort, main/tabs.js)
+function storeInterim(gone = false) {
+  if (tabs.interim(gone)) interimT = INTERIM_EVERY;
 }
 
 function startRun() {
   performance.mark('ma:start');
   audio.init();
   // „Neustart“ aus der Pause: Der laufende Stream wird abgerechnet wie beim Beenden (Einnahmen und Schäden zählen)
-  if (streamOpen()) settleStream(save, { ...game.interim(), tab: TAB });
+  if (streamOpen()) tabs.settle(game.interim());
   // … und endet er mitten in einer Folge BrunnenTV, bekommt das Album ihr Standbild jetzt, wie beim Beenden (tv.js
   // tvTick): Noch steht der Wagen am Brunnen. (Audit 8, Befund UT-6, 16.12.2026: xxlStart räumte die Szene ohne
   // Standbild ab – in den ersten 8,6 s einer Folge stand sie danach nur als gezeichnete Karte im Album)
@@ -723,8 +750,7 @@ function startRun() {
   // das Autoradio ist bei jeder Fahrt zuerst aus (radio.js; der Eigentümer, 27.11.2026: „Standardmäßig sollte das Radio
   // aus sein“). (Audit 8, Befund UT-2, 16.12.2026: Es lief aus dem Titel oder dem Stream davor weiter)
   radio.off();
-  elsewhere = false;
-  runSince = Date.now();
+  tabs.begin();
   save.streamNote = null;
   // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause in einem neu gezogenen)
   startId = useStart(save, upcomingStart(save));
@@ -748,7 +774,7 @@ function startRun() {
   chargeRun.id++;
   state = 'charge';
   if (!chargeBegin()) toDrive();
-  // die Taste, die „Losfahren“ ausgelöst hat, soll die Startszene nicht gleich überspringen
+  // die Taste, die „Losfahren“ ausgelöst hat, zählt im ersten Bild am Steuer nicht mehr
   input.endFrame();
   performance.mark('ma:started');
 }
@@ -777,7 +803,7 @@ function pause() {
 function bookRun(o) {
   if (o.booked) return o.booked;
   // Guthaben, Rekord (Reisemeter) und Statistik; der Zwischenstand des Streams ist damit erledigt (save.js)
-  o.booked = settleStream(save, { money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes, tab: TAB });
+  o.booked = tabs.settle({ money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes });
   storeSave(save);
   return o.booked;
 }
@@ -858,6 +884,9 @@ setSceneContext({
   },
   get simT() {
     return simT;
+  },
+  get worldT() {
+    return worldT;
   },
   get shownInside() {
     return shownInside;
@@ -954,7 +983,12 @@ let shownInside = false; // das letzte Bild war eines mit Cockpit (für die Qual
 
 // --- Hauptschleife ----------------------------------------------------------------------
 let last = performance.now();
+// simT läuft in jedem Schritt (Kamera, Titel, Szenenbilder, Bildtakt). Die Weltuhr worldT zählt nur die Schritte, in
+// denen die Welt fortgeschrieben wird: In der Pause steht sie wie die Welt (Audit 9, Befund ZT7, 16.12.2026: Orte,
+// Gegenverkehr, Wagen, Figuren, OMIs Gruß und die Bildeffekte liefen auf simT – nach „Weiter“ sprangen die Gehenden an
+// eine andere Stelle ihres Wegs, OMIs Gong kam mitten in der Pause, Glitch und Frosch liefen hinter dem Menü ab)
 let simT = 0;
+let worldT = 0;
 const menuPad = { prev: {} };
 
 /** Gamepad im Menü. Die Kanten werden in jedem Bild verfolgt, ausgelöst wird nur bei offenem Menü
@@ -987,6 +1021,7 @@ function pollMenuPad(active) {
 }
 
 let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
+const pollAt = []; // Zeitpunkte der Teilschritte eines Bilds für die Eingabe (stepTimes)
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000;
@@ -1008,20 +1043,24 @@ function frame(now) {
   try {
     // („Auto“ sieht die Dauer des Bilds wie bisher höchstens als 1/20 s)
     if (drawn && !mapOpen) adaptResolution(Math.min(real, 1 / 20));
-    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1 });
+    // jeder Schritt fragt die Eingabe zu seiner eigenen Zeit ab: Eine Lenkkante wirkt in dem Schritt, in dem sie geschah
+    // (Audit 9, Befund ZT2, 16.12.2026: Alle fragten mit derselben Zeit ab, der erste nahm alle Kanten des Bilds)
+    stepTimes(input.lastPoll, performance.now(), steps, pollAt);
+    for (let i = 0; i < steps; i++) step(dt, { render: !mapOpen && i === steps - 1, t: pollAt[i] });
     drawn = !mapOpen;
   } catch (e) {
     reportError(e, 'Bild');
   }
 }
 
-function step(dt, { render = true } = {}) {
+function step(dt, { render = true, t } = {}) {
   simT += dt;
   stateT += dt;
   // (ein Wechsel der Punktdichte meldet nicht immer ein resize – Chromium mit emulierter Punktdichte etwa weder resize
   // noch matchMedia: Jeder Schritt sieht nach, onResize stellt die Schärfe neu)
   if ((window.devicePixelRatio || 1) !== dprNow) onResize();
-  input.poll();
+  // (t: Zeit des Teilschritts aus frame; ohne sie – Prüfstand __MA.step – jetzt)
+  input.poll(t);
   pollMenuPad(menus.open);
   const p = game.player;
   let ctl;
@@ -1029,8 +1068,8 @@ function step(dt, { render = true } = {}) {
   let adamWave = 0;
   let adamLook = 0;
   let adamMegafon = 0;
-  // OMIs Gruß, wenn Mini Adam ausgeredet hat (auch erst nach der Übergabe)
-  if (simT >= chargeRun.greetT) chargeGreet();
+  // OMIs Gruß, wenn Mini Adam ausgeredet hat (auch erst nach der Übergabe; auf der Weltuhr: nicht mitten in der Pause)
+  if (worldT >= chargeRun.greetT) chargeGreet();
 
   if (input.take('mute')) {
     settings.sound = !settings.sound;
@@ -1218,10 +1257,11 @@ function step(dt, { render = true } = {}) {
       kgBtn.classList.toggle('show', game.kaugummi.hint || game.kaugummi.on);
       driveHintTick(dt, ctl);
       tipsTick(dt, ctl, camKey);
-      // Leitplanke: der Kopf ruckt zur Planke hin, Gamepad und Handy rütteln kurz
+      // Leitplanke: der Kopf ruckt zur Planke hin, Gamepad und Handy rütteln kurz (zur Seite am Wagen: im Linksverkehr
+      // steht die Planke, die die Simulation links hat, im Bild rechts – Player.wagenSeite, Audit 9, Befund FP2)
       for (const e of p.events) {
         if (e.type !== 'rail') continue;
-        jolt.hit(e.side < 0 ? 'left' : 'right', e.hard ? 0.5 : 0.3);
+        jolt.hit(e.wagen, e.hard ? 0.5 : 0.3);
         input.rumble(e.hard ? 0.6 : 0.3, e.hard ? 140 : 80);
       }
       // ABS bei Vollbremsung: feines Pulsieren im Pedal – am Gamepad und Handy, im Bild ein leichtes Zittern
@@ -1300,6 +1340,8 @@ function step(dt, { render = true } = {}) {
   const cloud = Math.max(w, game.weather ? game.weather.sky || 0 : 0);
   const frozen = paused;
   if (!frozen) {
+    // die Weltuhr geht mit der Welt (alles in diesem Block liest sie und keine andere Uhr – weltuhr-test)
+    worldT += dt;
     // zuerst die Fahrt fortschreiben (trip.update) – der Kurs liest gleich danach, welchen Weg sie nimmt
     xxlStep(p, w, dt);
     // Ladestopp: Wagen und Kamera der Szene im Rahmen des Parks, wie ihn xxlStep eben gestellt hat
@@ -1348,33 +1390,36 @@ function step(dt, { render = true } = {}) {
     skyView.hillY = clamp(curveAt(1500).y * 0.7, -90, 90);
     cockpit.scene.environmentRotation.copy(sky.envRotation);
     const L = game.left || { glow: 0 };
-    road.update(s, dt, simT, L.glow || 0, L.open && L.timer < 10 ? 1 : 0);
+    road.update(s, dt, worldT, L.glow || 0, L.open && L.timer < 10 ? 1 : 0);
     curveSigns.update(course, s, xxlSignShear);
     road.setWet(w);
     scenery.setWet(w);
     scenery.update(s, dt);
     sky.setOvercast(cloud * 0.95);
-    rain.update(dt, simT, { speed: p.speed, s, camX: camera.position.x, intensity: w });
+    rain.update(dt, worldT, { speed: p.speed, s, camX: camera.position.x, intensity: w });
     // Lenkrad, Hände und Vorderräder zeigen die Lenkung des Bilds (Linksverkehr: die Simulation lenkt seitenverkehrt)
     const wheelV = SPIEGEL.on ? -p.wheel : p.wheel;
-    tesla.update(dt, stopRun.on ? stopRun.v : p.v, wheelV, simT); // rückwärts drehen die Räder rückwärts
-    teslaDamage.update(dt, simT, p.damage, p.speed);
-    cabinDamage.update(dt, simT, p.damage, p.speed, cockpitOn);
+    tesla.update(dt, stopRun.on ? stopRun.v : p.v, wheelV, worldT); // rückwärts drehen die Räder rückwärts
+    teslaDamage.update(dt, worldT, p.damage, p.speed);
+    cabinDamage.update(dt, worldT, p.damage, p.speed, cockpitOn);
     // (am Supercharger, im Titel und in der Startszene, steht der Wagen beim Laden in P: ohne Bremslicht; beim Ladestopp
     // leuchtet es, solange er in R wartet und wenn er vor der Bucht anhält)
     tesla.setBrake(stopRun.on ? stopRun.brake : state !== 'charge' && !(state === 'title' && chargeRun.parked) && (p.braking > 0.1 || p.speed < 1));
-    tesla.setReverse(p.gear === 'R' || stopRun.rev);
+    // (Rückfahrlicht und Rückfahrkamera vom Wagen der Szene nur, solange sie läuft, wie Tempo, Bremslicht und Gang –
+    // Audit 9, Befund ZS2)
+    tesla.setReverse(p.gear === 'R' || (stopRun.on && stopRun.rev));
     const adamOpts = adamFrame(dt, { steer: wheelV, wave: adamWave, look: adamLook, megafon: adamMegafon });
-    tesla.adam.animate(simT, adamOpts);
-    facecam.adam.animate(simT, adamOpts);
+    tesla.adam.animate(worldT, adamOpts);
+    facecam.adam.animate(worldT, adamOpts);
     // so viel Sonne kommt gerade am Wagen an (Wolkenschatten): Innenraum und Facecam gehen mit
     const sunHere = cloudSunAt(p.x, 0);
-    facecam.update({ t: simT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
+    facecam.update({ t: worldT, dt, steer: wheelV, overcast: cloud, sun: sunHere, speed: p.speed, shake: cockpit.shake, rain: w, world: sideOn() });
     const showcase = stopRun.on || tvRun.on || (kgRun.on && !kgRun.inside) || state === 'title' || state === 'charge' || state === 'ending' || state === 'over';
     tesla.cabinLight.intensity = cockpitOn ? 0 : showcase ? 3.2 : 0.9;
     sky.cloudShade = showcase ? 0 : 1;
     tesla.setGroundShade(w);
-    windshield.update(dt, { speed: p.speed, camera, carMatrix });
+    // (die Kamera des Cockpits: der Film liegt auf dessen Scheibe, auch im Linksverkehr – Audit 9, Befund RD5; main/bild.js)
+    windshield.update(dt, { speed: p.speed, camera: cockpitCam, carMatrix });
     // Tacho und Navi-Karte der Drohnenansicht (ui/drone-hud.js): der Mittelbildschirm zeichnet dafür weiter, und jedes
     // neue Bild landet dort (onDraw) – im Cockpit, in Szenen und außerhalb der Fahrt ist das Kärtchen aus
     const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun.on && !tvRun.on && !kgRun.on;
@@ -1410,16 +1455,18 @@ function step(dt, { render = true } = {}) {
       ui.setTurn(turnIns);
     }
     cockpit.update({
-      dt, t: simT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
+      dt, t: worldT, steer: wheelV, latAcc: SPIEGEL.on ? -p.latAccSm : p.latAccSm, grip: state === 'drive' ? chassis.grip : 0, wiperAngles: windshield.angles, wiperFlex: windshield.flex,
       sunDir: sky.sunDir, overcast: cloud, sun: sunHere, adam: adamOpts, gesture: tesla.adam.pose === 'drive' ? tesla.adam.gestures : null,
-      screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || stopRun.rev), visible: cockpitOn,
+      screen: scr, radar: game.radarAlarm, rear: cockpitOn && (p.gear === 'R' || (stopRun.on && stopRun.rev)), visible: cockpitOn,
     });
     if (fxState.trunk > 0) fxState.trunk = Math.max(0, fxState.trunk - dt);
   }
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
   // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
-  // ohne Ton stumm)
-  radio.update(dt, { sound: settings.sound, duck: game.radioDuck, gain: settings.radioVolume * settings.volume });
+  // ohne Ton stumm; in der Pause spielt es weiter, ein Lied, das noch vor der Pause auf seine Ansage wartete, wartet
+  // mit ihr: radio.js update – eins, das in der Pause gewählt wird, beginnt gleich: radioCycle)
+  radio.cueNext = (game.running && !paused) || imAbspann();
+  radio.update(dt, { sound: settings.sound, duck: game.radioDuck || (imAbspann() && performance.now() < abspannBis), gain: settings.radioVolume * settings.volume, paused: frozen });
   audio.update(dt, {
     speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
@@ -1428,14 +1475,17 @@ function step(dt, { render = true } = {}) {
     rough: state === 'drive' ? fahrbahn.rough : 0,
   });
 
-  // Effekte
+  // Effekte: Rütteln und Blitz gehören zur Kamera und klingen auch in der Pause ab; Glitch-Bild und Frosch-Flackern
+  // stehen wie die Welt (Audit 9, Befund ZT7, 16.12.2026: sie liefen hinter dem Pausenmenü ab und waren nach „Weiter“
+  // vorbei)
+  const worldDt = frozen ? 0 : dt;
   cockpit.shake = Math.max(0, cockpit.shake - dt * 1.6);
   fxState.flash = Math.max(0, fxState.flash - dt * 3.5);
-  fxState.glitch = Math.max(0, fxState.glitch - dt);
-  fxState.green = Math.max(0, fxState.green - dt);
-  U.uTime.value = simT;
+  fxState.glitch = Math.max(0, fxState.glitch - worldDt);
+  fxState.green = Math.max(0, fxState.green - worldDt);
+  U.uTime.value = worldT;
   U.uFlash.value = fxState.flash;
-  U.uGlitch.value = fxState.glitch > 0 ? 0.6 + 0.4 * Math.sin(simT * 40) : 0;
+  U.uGlitch.value = fxState.glitch > 0 ? 0.6 + 0.4 * Math.sin(worldT * 40) : 0;
   // Frosch (grünes Flackern, Codewort aus dem Stream): zwei weiche Wellen statt eines Stroboskops – das harte Blinken mit
   // gut vier Blitzen je Sekunde über das ganze Bild war zu grell (Testfahrt 11.12.2026) und lag über der Grenze von drei
   // Blitzen je Sekunde, die für Lichtempfindliche gilt
@@ -1484,8 +1534,19 @@ function idleScreen() {
 }
 
 // --- Start ---------------------------------------------------------------------------------
-window.addEventListener('pointerdown', () => audio.init());
-window.addEventListener('keydown', () => audio.init());
+// Jede Nutzer-Geste weckt den Ton (audio.init) und gibt auf dem iPhone/iPad die Sprachausgabe und die <audio>-Elemente
+// frei: WebKit verlangt für den ersten speak() und das erste play() jedes Elements eine Geste, danach dürfen sie auch aus
+// der Spielschleife und aus Zeitgebern kommen. (Audit 9, Befund BR2, 16.12.2026: Das Spiel sprach nie in einer Geste –
+// auf dem iPhone blieben OMI, Sprachstudio und BrunnenTV stumm, Wololo und das Radio per Taste R ebenso.) Mehrere Arten,
+// weil WebKit nicht jede als Geste zählt (ein Finger oft erst beim Loslassen: touchend, click); was frei ist, tut nichts
+// mehr. (capture: vor jedem Hörer, der das Ereignis anhält)
+const geste = () => {
+  audio.init();
+  speech.unlock();
+  radio.unlock();
+  audio.unlockClip();
+};
+for (const art of ['pointerdown', 'keydown', 'touchend', 'click']) window.addEventListener(art, geste, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => {
   // im Hintergrund läuft requestAnimationFrame nicht, also den Ton direkt anhalten
   if (document.hidden) {
@@ -1498,30 +1559,20 @@ document.addEventListener('visibilitychange', () => {
     radio.hold(false);
   }
 });
-// (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen)
-window.addEventListener('pagehide', storeInterim);
+// (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen; persisted: Sie geht vielleicht
+// nur in den bfcache und kommt zurück – dann meldet sie sich nicht ab. Ein nachgestelltes Ereignis der Prüfstände hat
+// kein persisted und schreibt nur den Zwischenstand)
+window.addEventListener('pagehide', (e) => storeInterim(e.persisted === false));
 // Zwei Tabs (Audit 3, Befund 7): Schreibt ein anderer Tab den Spielstand, liest dieser ihn neu – sonst schriebe er beim
-// nächsten Speichern ein altes Guthaben zurück. Läuft dort ein Stream, während hier einer offen ist, pausiert dieser
-// und schreibt keinen Zwischenstand mehr, bis er weiterfährt (dann pausiert der andere).
+// nächsten Speichern ein altes Guthaben zurück. Startet dort ein Stream, während hier einer offen ist, endet dieser
+// (main/tabs.js sync)
 window.addEventListener('storage', (e) => {
   if (e.key !== SAVE_KEY || !e.newValue) return;
-  const fresh = loadSave();
-  const own = save.pending && save.pending.tab === TAB ? save.pending : null;
-  const theirs = fresh.pending && fresh.pending.tab && fresh.pending.tab !== TAB ? fresh.pending : null;
-  // (die Einstellungen bleiben die dieses Tabs: Sie gelten hier, und settings zeigt auf sie)
-  fresh.settings = settings;
-  for (const k of Object.keys(save)) delete save[k];
-  Object.assign(save, fresh);
-  save.pending = theirs || own;
-  // ein anderer Tab hat einen Stream gestartet: Hier endet der offene, und er ist gleich gebucht (dieser Tab kommt
-  // vielleicht nie wieder nach vorn); der Abspann sagt, warum (menus.js REASONS.tab)
-  // (nur, wenn dessen Stream nach diesem begann: Sonst erführe jeder vom anderen, und es endete womöglich der neue)
-  if (theirs && streamOpen() && (theirs.since || 0) > runSince) {
-    elsewhere = true;
-    game.end('tab');
-    bookRun(game.over);
-    if (paused) resume();
-  }
+  tabs.sync();
+});
+// aus dem bfcache zurück (Zurück-Taste): Ereignisse anderer Tabs kamen dort nicht an
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) tabs.restore();
 });
 
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */
@@ -1570,10 +1621,53 @@ loadLandscape()
 /** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
 function radioCycle() {
   audio.init();
-  // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach (radio.release)
-  const S = radio.cycle({ cue: game.running });
+  // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach
+  // (radio.release, nur für genau dieses Umschalten: radio.tuned). In der Pause schweigt das Studio (speech.pause), dort
+  // beginnt das Lied sofort und ohne Ansage (der Eigentümer, 16.12.2026: „Im Pausenmenü funktioniert auch der
+  // Radiosender Bananensaft Boost nicht“ – es wartete bis nach der Pause auf seine Ansage)
+  const live = game.running && !paused;
+  const abspann = imAbspann();
+  const S = radio.cycle({ cue: live || abspann });
   ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio');
-  if (game.running) game.onRadio(S && S.id, () => radio.release());
+  const tuned = radio.tuned;
+  if (game.running) game.onRadio(S && S.id, live ? () => radio.release(tuned) : null, { ansage: live });
+  else if (abspann) abspannAnsage(S && S.id, () => radio.release(tuned));
+}
+
+// Im Abspann ist der Stream vorbei (game.later läuft nicht mehr, game.onRadio schweigt), das Sprachstudio sagt die
+// Lieder trotzdem an (der Eigentümer, 17.12.2026: „Im Abspann gibt es keine Ansagen für das Radio mehr. Bananensaft
+// Boost endet, keine Ansage, kein zweiter Song.“) – wie im Stream (studio.radio): Gong, Studiostimme, das Radio wird
+// leiser; wer weiterschaltet, beendet die Ansage des vorigen Liedes.
+/** Abspann: der Stream ist zu Ende (auch die kurze Fahrt davor, 'ending'). */
+function imAbspann() {
+  return !game.running && (state === 'ending' || state === 'over');
+}
+let abspannText = null;
+let abspannBis = 0;
+function abspannAnsage(id, done = null) {
+  if (abspannText) {
+    speech.withdraw(abspannText);
+    abspannText = null;
+  }
+  const list = id && RADIO_ANSAGE[id];
+  if (!list) return void done?.();
+  const tuned = radio.tuned;
+  setTimeout(() => {
+    if (!imAbspann() || radio.tuned !== tuned) return void done?.();
+    audio.tone?.(659.25, 0.16, 'sine', 0.05);
+    audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
+    const text = list[Math.floor(Math.random() * list.length)];
+    let fertig = false;
+    const end = () => {
+      if (fertig) return;
+      fertig = true;
+      done?.();
+    };
+    const dur = speech.say(text, 'sprachstudio', { priority: true, stale: 8, onDrop: end, onEnd: end });
+    if (!dur) return void end();
+    abspannText = text;
+    abspannBis = performance.now() + (dur + 0.8) * 1000;
+  }, 600);
 }
 
 /** Beschriftung des Radio-Knopfs in der Pause. */
@@ -1583,10 +1677,20 @@ function radioButtonLabel() {
 radio.onChange = (r) => {
   if (r.status === 'kein Empfang') ui.toast(`📻 ${r.station.name}: kein Empfang`, 'warn', 'radio');
   // ein Lied ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es, und der Chat hört mit
-  if (r.ended) {
+  // – oder das nächste Lied ist dran (nach Bananensaft Boost Push Don’t Blush): erst die Abschlussansage, dann seine
+  // Ansage, dann das Lied (der Eigentümer, 16.12.2026); in der Pause beginnt es gleich (radio.cueNext)
+  if (r.justEnded) {
     const song = r.endedSong;
-    ui.toast(`📻 ${song.name} ist zu Ende · Radio aus`, 'info', 'radio');
+    const next = r.station;
+    ui.toast(`📻 ${song.name} ist zu Ende · ${next ? next.name : 'Radio aus'}`, 'info', 'radio');
     for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
-    if (game.running) game.onRadio(song.id + 'Ende');
+    const tuned = r.tuned;
+    if (imAbspann()) abspannAnsage(song.id + 'Ende', next ? () => abspannAnsage(next.id, () => radio.release(tuned)) : null);
+    else if (!game.running) r.release(tuned);
+    else if (next && r.status === 'ansage') game.onRadio(song.id + 'Ende', () => game.onRadio(next.id, () => radio.release(tuned)));
+    else {
+      game.onRadio(song.id + 'Ende');
+      if (next) game.onRadio(next.id, null, { ansage: false });
+    }
   }
 };

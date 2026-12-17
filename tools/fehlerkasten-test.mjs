@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs';
 import * as espree from 'espree';
 import { dateien } from './lib/quelltexte.mjs';
+import { Knoten } from './lib/fakedom.mjs';
 
 let checks = 0;
 let fails = 0;
@@ -47,6 +48,7 @@ const STILL = [
   ['src/speech.js', 'window.speechSynthesis.cancel()', 'Browser: Sprachausgabe verweigert'],
   ['src/speech.js', 'new SpeechSynthesisUtterance(item.text)', '* Browser: ohne Stimme weiter als Untertitel (der try-Block umschließt auch pickVoice, pitchFor, arm)'],
   ['src/speech.js', 'window.speechSynthesis.pause()', 'Browser: Sprachausgabe verweigert'],
+  ['src/speech.js', "new SpeechSynthesisUtterance('')", 'Browser: Sprachausgabe verweigert die Freigabe (unlock) – die nächste Geste versucht es wieder'],
   ['src/ui/drive-hint.js', 'localStorage.getItem(SEEN)', 'Speicher gesperrt (privates Fenster): einmal je Sitzung'],
   ['src/ui/first-tips.js', 'return localStorage.getItem(KEY)', 'Speicher gesperrt: Tipps von vorn'],
   ['src/ui/first-tips.js', 'localStorage.setItem(KEY, tips.stored)', 'Speicher gesperrt: Tipps nur für diese Sitzung'],
@@ -143,6 +145,59 @@ for (const [d, k, grund] of STILL) {
 const main = quellen.find(([f]) => f === 'src/main.js')[1];
 const safe = catchBloecke(main).find((b) => b.versuch.includes('game.screenState()'));
 ok(safe && !safe.still, 'src/main.js safeScreen: Ein Fehler des Mittelbildschirms geht nicht an den Fehlerkasten (Audit 8, UT-7)');
+
+// ---------- 3. der Kasten selbst: wegklicken und Konsole ----------
+// (Code-Audit 9, Befund LF2, 16.12.2026) Das × löschte mit dem Kasten auch sein Gedächtnis: Ein Fehler, der in jedem Bild
+// wiederkommt (der Normalfall in der Spielschleife), stellte ihn im nächsten Bild wieder auf – er ließ sich nicht
+// wegklicken. Und ab der fünften verschiedenen Meldung (MAX = 4) merkte er sich keine mehr: Jede Wiederholung stand neu
+// in der Konsole, in jedem Bild. Die Klasse: Eine Meldung, die der Kasten kennt, zeigt ihn nicht wieder und steht genau
+// einmal in der Konsole; erst eine neue zeigt ihn wieder. Geprüft am echten Modul mit einem kleinen DOM, das klicken kann.
+{
+  class Klick extends Knoten {
+    addEventListener(art, f) {
+      (this.hoerer ||= []).push([art, f]);
+    }
+
+    click() {
+      for (const [art, f] of this.hoerer || []) if (art === 'click') f();
+    }
+  }
+  const body = new Klick('body');
+  const status = new Klick('p');
+  status.textContent = 'OMI wird geweckt …';
+  globalThis.document = { body, createElement: (t) => new Klick(t), querySelector: (sel) => (sel === '#loading .load-status' ? status : body.querySelector(sel)) };
+  const { reportError } = await import('../src/ui/errorbox.js');
+  // (gezählt wird, was der Kasten in die Konsole schreibt – „[Bild]“ und der Fehler –, alles andere geht durch)
+  const konsole = console.error;
+  let n = 0;
+  console.error = (...a) => (a[0] === '[Bild]' ? n++ : konsole(...a));
+  const kasten = () => body.querySelector('.errbox');
+  const zeilen = () => (kasten() ? kasten().querySelectorAll('.errbox-row').map((r) => r.textContent.slice(0, 20)) : []);
+  const melde = (m, mal = 100) => {
+    for (let i = 0; i < mal; i++) reportError(new Error(m), 'Bild');
+  };
+  try {
+    melde('A');
+    ok(zeilen().length === 1 && /^Bild: A ×100/.test(zeilen()[0]) && n === 1, `ein Fehler 100-mal: Zeilen ${JSON.stringify(zeilen())}, ${n} Einträge in der Konsole`);
+    ok(/Meldung steht unten links/.test(status.textContent), `das Ladebild sagt nicht, dass es nicht weitergeht: ${status.textContent}`);
+    kasten().querySelector('.errbox-close').click();
+    ok(!kasten(), 'der Kasten ist nach dem × noch da');
+    melde('A');
+    ok(!kasten() && n === 1, `nach dem × derselbe Fehler 100-mal: Kasten ${kasten() ? 'wieder da' : 'weg'}, ${n} Einträge in der Konsole statt 1`);
+    melde('B', 1);
+    ok(zeilen().length === 1 && /^Bild: B/.test(zeilen()[0]) && n === 2, `eine neue Meldung zeigt den Kasten wieder, mit ihr allein: ${JSON.stringify(zeilen())}, ${n} Einträge in der Konsole`);
+    melde('A');
+    ok(JSON.stringify(zeilen().map((z) => z.slice(0, 7))) === '["Bild: B"]', `die weggeklickte Meldung steht wieder im Kasten: ${JSON.stringify(zeilen())}`);
+    n = 0;
+    for (let i = 0; i < 100; i++) for (const m of 'CDEFGH') reportError(new Error(m), 'Bild');
+    ok(n === 6, `6 verschiedene Meldungen je 100-mal: ${n} Einträge in der Konsole statt 6`);
+    ok(zeilen().length === 4 && /^Bild: E/.test(zeilen()[3]), `der Kasten zeigt ${JSON.stringify(zeilen())} statt höchstens 4 Zeilen (B, C, D, E)`);
+  } finally {
+    console.error = konsole;
+    delete globalThis.document;
+  }
+  console.log('3. Fehlerkasten: lässt sich wegklicken, auch wenn der Fehler in jedem Bild wiederkommt; je Meldung ein Eintrag in der Konsole');
+}
 
 console.log(`fehlerkasten-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen; ${alle} catch-Blöcke in ${quellen.length} Dateien, ${stille} davon still)`);
 process.exit(fails ? 1 : 0);

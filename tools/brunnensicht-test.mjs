@@ -28,7 +28,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 
 const { W } = await import('../src/curve.js');
 const { createCityKit } = await import('../src/world/kit/city.js');
-const { applyZustand, zustandSicht } = await import('../src/world/kit/brunnen-zustand.js');
+const { applyZustand, zustandSicht, rinnsalBahn, trisOf } = await import('../src/world/kit/brunnen-zustand.js');
 const { allPasses } = await import('../src/world/kit/brunnenpass.js');
 const { places } = await import('../src/map/graph.js');
 const { zustandFor, UNSICHTBAR } = await import('../src/game/zustand.js');
@@ -179,6 +179,57 @@ for (const k of KINDS) {
     ok(sichtbar >= Math.max(1, proben.length * 0.2), `${k} ${z}: aus Augenhöhe sieht man nur ${sichtbar} von ${proben.length} Stellen`);
   }
 }
+
+// Das Rinnsal (kaputt) fällt frei: durch keinen Stein und durch keine Wasserfläche, bevor es landet (Testfahrt
+// 17.12.2026: am Schalenbrunnen mit Figur fiel es von der oberen Schale mitten durch die untere ins große Becken).
+// Je Art der schlichte Brunnen und jede Ausführung, die ein Ort hat (Figur, Form, Extra).
+{
+  const proben = KINDS.map((k) => [k, null, null]);
+  const gesehen = new Set();
+  for (const [key, pass] of allPasses()) {
+    const id = [pass.kind, !!pass.fig, JSON.stringify(pass.form), pass.extra].join('|');
+    if (gesehen.has(id)) continue;
+    gesehen.add(id);
+    proben.push([pass.kind, pass, key]);
+  }
+  let geprueft = 0;
+  for (const [k, pass, key] of proben) {
+    if ((UNSICHTBAR[k] ?? []).includes('kaputt')) continue;
+    const obj = pass ? kit.forPlace(pass, key, 30) : kit.build(k);
+    const info = obj.userData.info || {};
+    const wo = `${k}${pass ? ' (' + key + ')' : ''}`;
+    applyZustand(obj, 'kaputt', kit.core, (info.r ?? 2) + 3);
+    const r = obj.userData.rinnsal;
+    ok(!!r, `${wo}: kaputt ohne Rinnsal`);
+    if (r) {
+      geprueft++;
+      const bahn = rinnsalBahn(r);
+      const steine = dreiecke(obj, false).map(([a, b, c]) => [a, b, c]);
+      // die Wasserflächen: stehendes Wasser bleibt beim kaputten Brunnen als eigene Kopie
+      const wasser = [];
+      obj.traverse((o) => {
+        if (!o.isMesh || o.material !== kit.core.water || o.userData.zustand) return;
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
+        const pool = trisOf(g, 0);
+        for (let i = 0; i + 2 < pool.length; i += 3) wasser.push([pool[i], pool[i + 1], pool[i + 2]]);
+      });
+      let stein = 0;
+      let durch = 0;
+      // (die ersten beiden Stücke nicht: dort sitzt die Düse im Stein)
+      for (let i = 2; i < bahn.length - 1; i++) {
+        const d = sub(bahn[i + 1], bahn[i]);
+        if (steine.some((tr) => trifft(bahn[i], d, tr))) stein++;
+        if (wasser.some((tr) => trifft(bahn[i], d, tr))) durch++;
+      }
+      ok(stein === 0, `${wo}: das Rinnsal fällt durch Stein (${stein} Stücke)`);
+      ok(durch === 0, `${wo}: das Rinnsal fällt durch eine Wasserfläche (${durch} Stücke)`);
+    }
+    if (pass) obj.userData.unref?.();
+  }
+  ok(geprueft >= KINDS.length, `Rinnsal nur an ${geprueft} Brunnen geprüft`);
+  console.log(`Rinnsal: ${geprueft} Brunnen (${proben.length - KINDS.length} Ausführungen der Orte)`);
+}
+
 // Wüstenrot (Ziehbrunnen „Bärenbrunnen“): an oder mit Zaun, nie aus Eis
 {
   const w = places.find((p) => p.name === 'Wüstenrot');

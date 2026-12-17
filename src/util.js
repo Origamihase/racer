@@ -24,10 +24,15 @@ export function weightedPick(items, weightFn) {
   return items[items.length - 1];
 }
 
-export function shuffle(arr) {
+/**
+ * Eine gemischte Kopie von arr (Fisher–Yates: jede Reihenfolge gleich wahrscheinlich, genau arr.length − 1 Zahlen aus
+ * rnd). rnd: ein eigener Zufall, etwa der einer Folge – sonst Math.random. (Audit 9, Befund JM1, 16.12.2026: Der
+ * Fanclub-Chor mischte mit sort(() => R() - 0.5); das ist kein Mischen, siehe eslint.config.js.)
+ */
+export function shuffle(arr, rnd = Math.random) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rnd() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;

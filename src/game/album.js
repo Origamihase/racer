@@ -10,7 +10,7 @@
 // Folge an einem Brunnen unterwegs, nicht am Navi-Ziel (optional), z: Zustand des Brunnens, wenn er nicht an war
 // (zustand.js: aus, leer, gefroren, kaputt, zaun; optional), f: 1 für das Staffelfinale am Schönen Brunnen (optional),
 // v: 1 für das Comeback am definitiven Brunnen in Valletta (spezialfolgen.js VALLETTA; optional) }.
-// Dazu im Album fin = { n, t }: Folge und Stream, in dem Herr Schönnbrun den Schönen Brunnen gefunden hat.
+// Dazu im Album fin = { n, t, u }: Folge, Stream und Uhr der Reise, als Herr Schönnbrun den Schönen Brunnen fand.
 import { places } from '../map/graph.js';
 import { goalKind, fountainName, FOUNTAIN_TITLE } from '../world/kit/layout.js';
 import { ALBUM_MAX, cleanAlbum } from '../save.js';
@@ -56,7 +56,7 @@ export function addEpisode(save, { place, t, clock, kinds = [], roll = Math.rand
   if (zustand && zustand !== 'an') e.z = zustand;
   if (finale) {
     e.f = 1;
-    a.fin = { n: e.n, t: e.t };
+    a.fin = { n: e.n, t: e.t, u: e.u };
   }
   a.n = e.n;
   a.list.push(e);
@@ -76,10 +76,17 @@ export function episodeTitle(e) {
   return p && goalKind(p) === e.k ? fountainName(p) : kindTitle(e.k);
 }
 
-/** Datum des Streams wie „20.11.2026“. */
-export function fmtStreamDate(t) {
-  const d = new Date(t);
-  if (!Number.isFinite(d.getTime())) return '';
+/**
+ * Datum des Streams wie „20.11.2026“ (t: Beginn des Streams); mit u, der Uhr der Reise einer Folge (Minuten ab 0 Uhr des
+ * Starttags, addEpisode), der Tag, auf dem die Reiseuhr da stand – nach ihrer Mitternacht der nächste.
+ * (Audit 9, Befund ZT6, 16.12.2026: Das Album nannte immer den Starttag, „14.11.2026 · 23:15 Uhr“ und danach
+ * „14.11.2026 · 01:55 Uhr“. Die Tage zählt der Kalender, new Date(j, m, t + k) – nicht 86 400 000 ms, wegen der
+ * Sommerzeit.)
+ */
+export function fmtStreamDate(t, u = 0) {
+  const d0 = new Date(t);
+  if (!Number.isFinite(d0.getTime())) return '';
+  const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + (Number.isFinite(u) ? Math.floor(u / 1440) : 0));
   const two = (v) => String(v).padStart(2, '0');
   return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
@@ -87,7 +94,7 @@ export function fmtStreamDate(t) {
 /**
  * Herrn Schönnbruns Suche, wie das Album sie kennt: wie viele Brunnen er gesehen hat (n), wie viele davon aus, leer,
  * gefroren, kaputt, mit Zaun (je Zustand, an: der Rest), und ob und wann er den Schönen Brunnen gefunden hat (fin:
- * { n, t } oder null). Staffel 1 geht bis zum Finale, danach läuft Staffel 2.
+ * { n, t, u } oder null). Staffel 1 geht bis zum Finale, danach läuft Staffel 2.
  */
 export function suche(album) {
   const z = { an: 0, aus: 0, leer: 0, gefroren: 0, kaputt: 0, zaun: 0 };

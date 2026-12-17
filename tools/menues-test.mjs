@@ -36,7 +36,6 @@ const rows = controlRows();
 const rowOf = (action) => rows.filter((r) => r.id.split('/').includes(action));
 // eine Zelle kann ein Paar nennen („← →“, „A D“): einzeln vergleichen
 const chips = (list) => list.flatMap((k) => k.split(' '));
-const SKIP = { keys: 'jede Taste', pad: 'jeder Knopf', touch: 'aufs Bild tippen' };
 
 // jede Taste der Tastatur bei ihrer Aktion
 for (const [code, action] of Object.entries(ACTIONS)) {
@@ -79,14 +78,16 @@ ok(/⛶/.test(src('src/ui/fullscreen.js')) && /fs-btn/.test(src('src/ui/menus.js
 // auch im Abspann (Akku leer, Stream vorbei): neben „Nochmal fahren“, „Shop“ und „Hauptmenü“
 ok(/render_over[\s\S]*?over-menu[\s\S]{0,600}?'vollbild', 'fs-btn'[\s\S]*?this\.routeBlock/.test(src('src/ui/menus.js')), 'Vollbild-Knopf im Abspann fehlt');
 ok(/hint-close', card, '✕'/.test(src('src/ui/drive-hint.js')), 'das ✕ am Tipp fehlt');
-ok(/renderer\.domElement\.addEventListener\('pointerdown'[\s\S]{0,120}anyKey = true/.test(mainSource()), 'Tipp aufs Bild überspringt keine Szene mehr');
+// keine Szene lässt sich überspringen, auch die Startszene nicht (16.12.2026): kein Tipp aufs Bild, keine Zeile in der Steuerung
+ok(!/renderer\.domElement\.addEventListener\('pointerdown'[\s\S]{0,120}anyKey = true/.test(mainSource()), 'ein Tipp aufs Bild überspringt wieder eine Szene');
+ok(!rows.some((r) => r.id === 'skip' || /überspring/i.test(r.text + (r.note || ''))), 'Steuerung nennt wieder „Szene überspringen“');
 for (const r of rows) {
   ok(r.text && r.text.length <= 40, `„${r.text}“: Text fehlt oder ist zu lang`);
   ok(!r.note || r.note.length <= 160, `„${r.text}“: Erklärung zu lang für das Handy`);
   ok(r.keys.length + r.pad.length + r.touch.length > 0, `„${r.text}“: auf keinem Gerät belegt`);
-  for (const k of r.keys) ok(k === SKIP.keys ? r.id === 'skip' : chips([k]).every((c) => realKeys.has(c)), `„${r.text}“: Taste ${k} ist nicht belegt`);
-  for (const k of r.pad) ok(k === SKIP.pad ? r.id === 'skip' : chips([k]).every((c) => realPad.has(c)) || realPad.has(k), `„${r.text}“: Knopf ${k} ist nicht belegt`);
-  for (const k of r.touch) ok(k === SKIP.touch ? r.id === 'skip' : realTouch.has(k) || chips([k]).every((c) => realTouch.has(c)), `„${r.text}“: Touch ${k} gibt es nicht`);
+  for (const k of r.keys) ok(chips([k]).every((c) => realKeys.has(c)), `„${r.text}“: Taste ${k} ist nicht belegt`);
+  for (const k of r.pad) ok(chips([k]).every((c) => realPad.has(c)) || realPad.has(k), `„${r.text}“: Knopf ${k} ist nicht belegt`);
+  for (const k of r.touch) ok(realTouch.has(k) || chips([k]).every((c) => realTouch.has(c)), `„${r.text}“: Touch ${k} gibt es nicht`);
 }
 ok(new Set(rows.map((r) => r.id)).size === rows.length, 'zwei Zeilen mit derselben id');
 // alle Aktionen der Tabellen kommen vor (auch die nur am Gamepad oder nur auf Touch)
@@ -178,6 +179,96 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(/controlRows\(\)/.test(block('controls')), 'Steuerung: Zeilen nicht aus controls.js');
 }
 
+// ---------- Belegung der Tastatur (AZERTY, Dvorak) ----------
+// (Audit 9, Befund BR7, 16.12.2026: Die Aktionen hängen an der physischen Taste (e.code), beschriftet waren sie mit dem
+// Namen der US-Taste – auf AZERTY stand „W“ an der Taste, auf der Z steht, „M“ am Komma. Mit der Belegung des Systems
+// (navigator.keyboard.getLayoutMap, Chrome und Edge) trägt jede Buchstabentaste in Übersicht, Tipps, „So steuerst du“,
+// Hilfe und Titelhinweis ihr Zeichen; ohne Belegung bleiben die US-Namen. Die ganze Art: jede belegte Buchstabentaste,
+// jede Zeile, der Titelhinweis am echten render_title, und kein Text der Oberfläche nennt eine Taste fest.)
+{
+  const ctl = await import('../src/ui/controls.js');
+  const { node, all } = await import('./lib/fakedom.mjs');
+  const { Menus } = await import('../src/ui/menus.js');
+  const { DEFAULT_SAVE } = await import('../src/save.js');
+  const US = Object.fromEntries([...Object.keys(ACTIONS), FULLSCREEN_KEY].map((c) => [c, keyName(c)]));
+  const AZERTY = { KeyQ: 'a', KeyW: 'z', KeyE: 'e', KeyR: 'r', KeyA: 'q', KeyS: 's', KeyD: 'd', KeyF: 'f', KeyH: 'h', KeyK: 'k', KeyL: 'l', KeyM: ',', KeyZ: 'w', KeyC: 'c', KeyV: 'v', KeyB: 'b', KeyP: 'p', Semicolon: 'm', Digit1: '&', Space: ' ' };
+  const DVORAK = { KeyQ: "'", KeyW: ',', KeyE: '.', KeyR: 'p', KeyA: 'a', KeyS: 'o', KeyD: 'e', KeyF: 'u', KeyH: 'd', KeyK: 't', KeyL: 'n', KeyM: 'm', KeyZ: ';', KeyC: 'j', KeyV: 'k', KeyB: 'x', KeyP: 'l', Semicolon: 's', Space: ' ' };
+  const BUCHSTABEN = Object.keys(US).filter((c) => /^Key[A-Z]$/.test(c));
+  const setL = typeof ctl.setKeyLayout === 'function' ? ctl.setKeyLayout : null;
+  ok(setL && typeof ctl.loadKeyLayout === 'function', 'controls.js: keine Belegung der Tastatur (setKeyLayout, loadKeyLayout)');
+  // der Hinweis am unteren Rand des Titels, am echten render_title (mit Vollbild)
+  const titelHinweis = () => {
+    const keep = globalThis.document;
+    globalThis.document = { createElement: node, fullscreenEnabled: true, documentElement: { requestFullscreen() {} } };
+    try {
+      const s = node('div');
+      Object.create(Menus.prototype).render_title(s, structuredClone(DEFAULT_SAVE));
+      return all(s).find((n) => n.className === 'title-hint')?.textContent ?? '';
+    } finally {
+      globalThis.document = keep;
+    }
+  };
+  for (const [name, L] of [['AZERTY', AZERTY], ['Dvorak', DVORAK]]) {
+    setL?.(new Map(Object.entries(L)));
+    for (const c of BUCHSTABEN) ok(ctl.keyName(c) === L[c].toUpperCase(), `${name}: ${c} heißt „${ctl.keyName(c)}“ statt „${L[c].toUpperCase()}“`);
+    for (const c of Object.keys(US).filter((x) => !BUCHSTABEN.includes(x))) ok(ctl.keyName(c) === US[c], `${name}: ${c} heißt „${ctl.keyName(c)}“ statt „${US[c]}“`);
+    const rs = ctl.controlRows();
+    for (const [c, a] of Object.entries(ACTIONS)) {
+      const r = rs.filter((x) => x.id.split('/').includes(a));
+      ok(r.length > 0 && r.every((x) => chips(x.keys).includes(ctl.keyName(c))), `${name}: Übersicht „${r.map((x) => x.text).join(', ')}“ nennt ${c} nicht als „${ctl.keyName(c)}“ (${r.map((x) => x.keys.join(' | ')).join(' / ')})`);
+      ok(ctl.deviceKey(a, 'keyboard') === ctl.keysOf(a)[0], `${name}: Tipp zu ${a} nennt „${ctl.deviceKey(a, 'keyboard')}“`);
+    }
+    const hinweis = titelHinweis();
+    // (vier Buchstaben am Stück wie „WASD“, sonst mit Abstand: „, A O E“)
+    const vier = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map((c) => L[c].toUpperCase());
+    const fahren = vier.join(vier.every((k) => /^\p{L}$/u.test(k)) ? '' : ' ');
+    ok(hinweis.includes(`Pfeiltasten oder ${fahren}: fahren`) && hinweis.includes(`${L.KeyF.toUpperCase()}: Vollbild`), `${name}: Titelhinweis „${hinweis}“ (erwartet ${fahren} und ${L.KeyF.toUpperCase()})`);
+  }
+  // unbrauchbare Einträge (leer, Leerzeichen, tote Taste) und ohne Belegung: die US-Namen
+  setL?.(new Map(Object.entries({ KeyW: '', KeyA: ' ', KeyS: 'Dead', KeyD: 'dd' })));
+  ok(['KeyW', 'KeyA', 'KeyS', 'KeyD'].every((c) => ctl.keyName(c) === US[c]), `unbrauchbare Belegung: ${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(ctl.keyName).join(' ')}`);
+  setL?.(null);
+  ok(Object.keys(US).every((c) => ctl.keyName(c) === US[c]) && titelHinweis().includes('Pfeiltasten oder WASD: fahren') && titelHinweis().includes('F: Vollbild'), `ohne Belegung: ${Object.keys(US).map(ctl.keyName).join(' ')} · „${titelHinweis()}“`);
+  // laden: mit der Schnittstelle (dann then), ohne sie, mit Absage und mit Wurf – nie ein Fehler
+  if (setL) {
+    const keepNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    const nav = (keyboard) => Object.defineProperty(globalThis, 'navigator', { value: { keyboard }, configurable: true, writable: true });
+    let geladen = 0;
+    nav({ getLayoutMap: () => Promise.resolve(new Map(Object.entries(AZERTY))) });
+    ctl.loadKeyLayout(() => geladen++);
+    await new Promise((r) => setTimeout(r, 0));
+    ok(geladen === 1 && ctl.keyName('KeyW') === 'Z', `loadKeyLayout: then ${geladen}-mal, KeyW heißt „${ctl.keyName('KeyW')}“`);
+    setL(null);
+    let fehler = null;
+    try {
+      nav(undefined);
+      ctl.loadKeyLayout(() => geladen++);
+      nav({ getLayoutMap: () => Promise.reject(new Error('SecurityError')) });
+      ctl.loadKeyLayout(() => geladen++);
+      nav({ getLayoutMap: () => { throw new Error('SecurityError'); } });
+      ctl.loadKeyLayout(() => geladen++);
+      await new Promise((r) => setTimeout(r, 0));
+    } catch (e) {
+      fehler = e;
+    }
+    ok(!fehler && geladen === 1 && ctl.keyName('KeyW') === 'W', `loadKeyLayout ohne Schnittstelle, mit Absage oder Wurf: ${fehler && fehler.message}, then ${geladen}-mal, KeyW „${ctl.keyName('KeyW')}“`);
+    if (keepNav) Object.defineProperty(globalThis, 'navigator', keepNav);
+    else delete globalThis.navigator;
+  }
+  ok(/^loadKeyLayout\(\(\) => \{\s*if \(menus\.current === 'title' \|\| menus\.current === 'controls'\) menus\.refresh\(menus\.current\);\s*\}\);$/m.test(src('src/main.js')), 'main.js: lädt die Belegung nicht (loadKeyLayout) oder zeichnet Titel und Steuerung danach nicht neu');
+  // kein Text der Oberfläche nennt eine Taste fest („WASD“, „F: …“, „M = …“): Tasten kommen aus controls.js
+  const fest = [];
+  for (const dir of ['src/', 'src/ui/', 'src/game/', 'src/game/parts/', 'src/main/', 'src/scenes/']) {
+    for (const f of readdirSync(new URL('../' + dir, import.meta.url)).filter((x) => x.endsWith('.js'))) {
+      const code = src(dir + f).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((z) => z.replace(/(^|[^:'"`\\])\/\/.*$/, '$1'));
+      code.forEach((z, i) => {
+        for (const m of z.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)) if (/\bWASD\b|(^|[\s·(„])[A-Z](?:: | = )/.test(m[2])) fest.push(`${dir}${f}:${i + 1} „${m[2].slice(0, 70)}“`);
+      });
+    }
+  }
+  ok(fest.length === 0, `Taste fest im Text (statt keyName/keysOf): ${fest.join(' · ')}`);
+}
+
 // ---------- Feedback ----------
 // ein Link zu einem neuen Issue auf GitHub (neuer Tab, noopener, nichts angehängt) im Titel und in der Pause; das Spiel
 // selbst sendet nichts – im ganzen Quelltext gibt es keinen Weg ins Netz
@@ -259,6 +350,132 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(/onFullscreenChange\(\(\{ on, own \}\) => \{\n  if \(!on && !own\) pause\(\);\n\}\);/.test(mainSource()), 'main.js hält die Fahrt nicht an, wenn der Browser das Vollbild beendet');
   ok(/onKey\(e\) \{\n    if \(!this\.current\) return;\n[^\n]*\n    if \(escapeTaken\(e\)\) return;/.test(src('src/ui/menus.js')), 'Menüs: Esc im Vollbild drückt „Zurück“');
   ok(/function pause\(\) \{\n  if \(state !== 'drive' \|\| paused\) return;/.test(mainSource()), 'pause() öffnet die Pause zweimal');
+}
+
+// ---------- Strg, Alt, ⌘ und Tastenwiederholungen ----------
+// (Audit 9, Befunde BR1, BR5 und ZS5, 16.12.2026) Kurzbefehle mit Strg, Alt oder ⌘ gehören dem Browser: Mit ihnen löst
+// keine Taste eine Spielaktion aus, lenkt, überspringt eine Szene oder nimmt dem Browser die Taste (preventDefault) – in
+// der Fahrt (input.js), in den Menüs samt großer Karte (menus.js, mapscreen.js) und bei der Taste F (fullscreen.js).
+// Und keine Wiederholung einer gehaltenen Taste wirkt wie ein neuer Druck: weder als Aktion noch als „jede Taste“
+// (Startszene) noch in einem Menü als Klick, Zurück oder Weiterfahren. Jeder keydown-Hörer des Spiels steht unten in
+// der Liste – ein neuer muss hier dazu (und dieselben Regeln einhalten).
+{
+  const { Menus, ONCE_KEYS } = await import('../src/ui/menus.js');
+  const { MapScreen } = await import('../src/ui/mapscreen.js');
+  const { bindFullscreenKey } = await import('../src/ui/fullscreen.js');
+  const CODES = [...new Set([...Object.keys(ACTIONS), FULLSCREEN_KEY, 'KeyX', 'Digit1', 'Backspace', 'Tab', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'PageUp', 'PageDown', 'NumpadEnter', 'ShiftLeft', 'ControlLeft', 'AltLeft'])];
+  const MODS = ['ctrlKey', 'altKey', 'metaKey'];
+  const body = { tagName: 'BODY' };
+  const key = (code, more = {}) => ({ code, key: code, timeStamp: 0, target: body, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...more });
+  const keep = globalThis.document;
+  globalThis.document = { activeElement: null };
+  // (eine Uhr lange nach dem Vollbild oben: Esc gehört hier nicht mehr dem Browser, fullscreen.js ESC_GRACE)
+  Object.defineProperty(globalThis.performance, 'now', { value: () => 1e9, configurable: true });
+  // in der Fahrt (input.js): mit Strg, Alt oder ⌘ nichts – auch nicht für die Taste ohne Aktion (Strg+F, Alt+Tab)
+  for (const code of CODES) {
+    for (const mod of MODS) {
+      const input = new Input();
+      const e = key(code, { [mod]: true, ctrlKey: mod === 'ctrlKey' || code === 'ControlLeft', altKey: mod === 'altKey' || code === 'AltLeft' });
+      input.onKey(e, true);
+      const what = [input.anyKey && 'überspringt', input.keys.size && 'hält ' + [...input.keys], input.pressed.size && 'löst ' + [...input.pressed] + ' aus', input.sk.edges.length && 'lenkt', e.defaultPrevented && 'nimmt dem Browser die Taste'].filter(Boolean);
+      ok(!what.length, `Fahrt: ${mod.replace('Key', '')}+${code} ${what.join(', ')}`);
+    }
+  }
+  {
+    // eine schon gehaltene Taste bleibt, wie sie ist, und lässt sich weiter loslassen; Shift stört nicht
+    const input = new Input();
+    input.onKey(key('KeyW'), true);
+    input.onKey(key('KeyS', { ctrlKey: true }), true);
+    ok(input.keys.has('gas') && !input.keys.has('brake'), `Strg+S, während W gehalten wird: ${[...input.keys]}`);
+    input.onKey(key('KeyS', { ctrlKey: true }), false);
+    input.onKey(key('KeyW', { ctrlKey: true }), false);
+    ok(!input.keys.size, `W mit gedrückter Strg-Taste losgelassen: hält ${[...input.keys]}`);
+    input.onKey(key('KeyD', { shiftKey: true }), true);
+    ok(input.keys.has('right') && input.sk.dir === 1, 'Shift+D lenkt nicht');
+  }
+  // Wiederholungen: ohne vorheriges Drücken (die Taste war beim Fokuswechsel schon unten) und nach einem Druck
+  for (const code of CODES) {
+    const input = new Input();
+    const r = key(code, { repeat: true });
+    input.onKey(r, true);
+    ok(!input.anyKey && !input.pressed.size && !input.keys.size, `Fahrt: Wiederholung von ${code} ohne Drücken wirkt (${input.anyKey ? 'überspringt ' : ''}${[...input.pressed, ...input.keys]})`);
+    input.onKey(key(code), true);
+    ok(input.anyKey, `Fahrt: ${code} zählt nicht als Taste`);
+    input.endFrame();
+    const r2 = key(code, { repeat: true });
+    input.onKey(r2, true);
+    ok(!input.anyKey && !input.pressed.size, `Fahrt: gehaltenes ${code} wirkt mit der Wiederholung noch einmal (${input.anyKey ? 'überspringt ' : ''}${[...input.pressed]})`);
+    // die Fahrtasten bleiben auch beim Halten dem Browser genommen (kein Scrollen)
+    const a = ACTIONS[code];
+    if (['left', 'right', 'gas', 'brake', 'horn'].includes(a)) ok(r2.defaultPrevented, `Fahrt: Wiederholung von ${code} scrollt`);
+  }
+  // in den Menüs (menus.js) samt großer Karte (mapscreen.js): Pause, Einstellungen und Karte mit gewähltem Ort
+  const log = [];
+  const btn = (name) => ({ tagName: 'BUTTON', name, focus() { globalThis.document.activeElement = this; log.push('Fokus ' + name); }, click() { log.push('Klick ' + name); } });
+  const btns = [btn('Weiterfahren'), btn('Neustart'), btn('Einstellungen')];
+  const screen = { querySelectorAll: () => btns, querySelector: () => btns[0] };
+  const map = Object.create(MapScreen.prototype);
+  Object.assign(map, { keys: new Set(), sel: -1, zoomBy: (f) => log.push('Zoom ' + f.toFixed(2)), select: (i) => { map.sel = i; log.push('Ort ' + i); } });
+  const m = Object.create(Menus.prototype);
+  Object.assign(m, { current: null, screens: { pause: screen, settings: screen, karte: screen }, mapScreen: map, h: { action: (x) => log.push('Aktion ' + x) }, back: () => log.push('Zurück') });
+  // Wirkungen, die eine Wiederholung nicht haben darf: Aktion, Zurück, Klick (auch der des Browsers: Enter oder Leertaste
+  // auf einem gewählten Knopf, solange nicht preventDefault), Ort der Karte ab- oder angewählt
+  const once = (e, focused) => [...log.filter((x) => /^(Aktion|Zurück|Klick|Ort)/.test(x)), ...(focused && ['Enter', 'NumpadEnter', 'Space'].includes(e.code) && !e.defaultPrevented ? ['Klick des Browsers'] : [])];
+  const press = (cur, e, { focus = null, sel = -1 } = {}) => {
+    log.length = 0;
+    m.current = cur;
+    map.sel = sel;
+    map.keys.clear();
+    globalThis.document.activeElement = focus;
+    if (focus) e.target = focus;
+    m.onKey(e);
+    return log.slice();
+  };
+  for (const cur of ['pause', 'settings', 'karte']) {
+    for (const code of CODES) {
+      for (const focus of [null, btns[1]]) {
+        for (const mod of MODS) {
+          const e = key(code, { [mod]: true });
+          const did = press(cur, e, { focus, sel: 3 });
+          ok(!did.length && !e.defaultPrevented && !map.keys.size, `Menü ${cur}: ${mod.replace('Key', '')}+${code} wirkt (${did.join(', ')}${e.defaultPrevented ? ', preventDefault' : ''})`);
+        }
+        const r = key(code, { repeat: true });
+        press(cur, r, { focus, sel: 3 });
+        const did = once(r, focus);
+        ok(!did.length, `Menü ${cur}: gehaltenes ${code} wirkt mit der Wiederholung (${did.join(', ')})`);
+      }
+    }
+  }
+  // (die Prüfung ist nicht leer: der erste Druck wirkt, Pfeile und + wiederholen weiter)
+  ok(press('pause', key('Escape')).includes('Aktion resume') && press('pause', key('KeyP')).includes('Aktion resume'), 'Pause: Esc oder P fährt nicht weiter');
+  ok(press('settings', key('Escape')).includes('Zurück') && press('settings', key('Backspace')).includes('Zurück'), 'Einstellungen: Esc geht nicht zurück');
+  ok(press('karte', key('Escape'), { sel: 3 }).includes('Ort -1'), 'Karte: Esc wählt den Ort nicht ab');
+  ok(press('pause', key('Enter')).includes('Klick Weiterfahren'), 'Pause: Enter klickt nicht');
+  ok(press('settings', key('ArrowDown', { repeat: true }), { focus: btns[0] }).includes('Fokus Neustart'), 'Menü: gehaltenes ↓ wandert nicht weiter');
+  ok(press('karte', key('Equal', { repeat: true })).some((x) => x.startsWith('Zoom')) && (press('karte', key('ArrowLeft', { repeat: true })), map.keys.has('ArrowLeft')), 'Karte: gehaltenes + oder ← wirkt nicht weiter');
+  ok(ONCE_KEYS instanceof Set && ['Escape', 'Backspace', 'KeyP', 'Enter', 'Space'].every((c) => ONCE_KEYS.has(c)), 'menus.js: ONCE_KEYS fehlt oder ist unvollständig');
+  // Taste F (fullscreen.js): ohne Strg, Alt, ⌘ und ohne Wiederholung
+  const keepWin = globalThis.window;
+  let onF = null;
+  let toggles = 0;
+  globalThis.window = { addEventListener: (k, f) => k === 'keydown' && (onF = f) };
+  globalThis.document = { fullscreenEnabled: true, fullscreenElement: null, documentElement: { requestFullscreen: () => (toggles++, Promise.resolve()) } };
+  bindFullscreenKey();
+  for (const more of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }, { repeat: true }]) onF(key(FULLSCREEN_KEY, more));
+  ok(onF && toggles === 0, `Taste F: mit Strg, Alt, ⌘ oder als Wiederholung ${toggles}-mal Vollbild`);
+  onF(key(FULLSCREEN_KEY));
+  ok(toggles === 1, 'Taste F: kein Vollbild');
+  globalThis.window = keepWin;
+  globalThis.document = keep;
+  delete globalThis.performance.now;
+  // jeder keydown-Hörer des Spiels ist oben geprüft
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : f.name.endsWith('.js') ? [join(d, f.name)] : []));
+  const root = fileURLToPath(new URL('../src/', import.meta.url));
+  const hears = walk(root).flatMap((f) => (readFileSync(f, 'utf8').match(/addEventListener\('keydown', [^\n]*/g) || []).map((l) => f.slice(root.length) + ': ' + l));
+  const KNOWN = ["input.js: addEventListener('keydown', (e) => this.onKey(e, true));", "ui/fullscreen.js: addEventListener('keydown', (e) => {", "ui/menus.js: addEventListener('keydown', (e) => this.onKey(e));"];
+  // (main.js gibt Ton und Stimme in jeder Nutzer-Geste frei – `geste` für pointerdown, keydown, touchend und click, siehe
+  // geste-test; die Schleife dort nennt 'keydown' nicht wörtlich und löst keine Spielaktion aus, Audit 9, BR2)
+  ok(hears.length === KNOWN.length && hears.every((h) => KNOWN.includes(h)), `keydown-Hörer, die diese Prüfung nicht kennt: ${hears.filter((h) => !KNOWN.includes(h)).join(' | ') || '(einer fehlt)'}`);
 }
 
 // ---------- Abspann: „Danke an“ ----------
@@ -384,6 +601,45 @@ let credits;
   ok(!/Brunnen besucht/.test(route), 'Rundenbilanz: keine Kachel „Brunnen besucht“ neben den BrunnenTV-Folgen');
   ok((route.match(/item\(/g) || []).length === 3, 'Rundenbilanz: drei Kacheln (gefahren, Folgen, Ladestopps)');
   ok(/over-money[\s\S]{0,120}signedCent\(o\.money\)/.test(m), 'Rundenbilanz: die Einnahmen stehen groß oben');
+}
+
+// ---------- Rückfrage vor dem Löschen ----------
+// (Audit 9, Befund ZS8, 16.12.2026: „Spielstand zurücksetzen“ fragte nach, aber ein Doppelklick – zwei click – oder
+// Enter, etwas länger gehalten – der Browser klickt bei jeder Wiederholung –, bestätigte gleich mit, und alles war weg.)
+// Die Ereignisse, wie Chromium sie schickt (tools/browser-smoke.mjs prüft es am echten Knopf): Maus detail 1, der zweite
+// Klick eines Doppelklicks detail 2, Enter (beim Drücken und jeder Wiederholung) und Leertaste (beim Loslassen, nach
+// keyup) detail 0 und echt, ein Klick aus dem Spiel (Gamepad) unecht.
+{
+  const { confirmClick, CONFIRM_PAUSE } = await import('../src/ui/menus.js');
+  const maus = (n = 1) => ({ detail: n, isTrusted: true });
+  const taste = { detail: 0, isTrusted: true };
+  const pad = { detail: 0, isTrusted: false };
+  const t0 = 10_000;
+  // (losgelassen wurde zuletzt vor der Taste, mit der die Rückfrage kam)
+  const vorher = t0 - 500;
+  ok(!confirmClick(t0, maus(2), vorher, t0 + 40), 'Rückfrage: der zweite Klick eines Doppelklicks bestätigt');
+  ok(!confirmClick(t0, maus(2), vorher, t0 + 2000), 'Rückfrage: ein langsamer Doppelklick (detail 2) bestätigt');
+  ok(!confirmClick(t0, maus(), vorher, t0 + 50), 'Rückfrage: zwei Klicks 50 ms nacheinander bestätigen');
+  ok(confirmClick(t0, maus(), vorher, t0 + 1000), 'Rückfrage: ein eigener Klick nach 1 s bestätigt nicht');
+  for (const dt of [30, 500, CONFIRM_PAUSE + 1, 3000, 60_000]) ok(!confirmClick(t0, taste, vorher, t0 + dt), `Rückfrage: gehaltenes Enter bestätigt nach ${dt} ms`);
+  ok(confirmClick(t0, taste, t0 + 200, t0 + 1200), 'Rückfrage: Enter losgelassen und nach 1,2 s neu gedrückt bestätigt nicht');
+  ok(!confirmClick(t0, taste, t0 + 100, t0 + 300), 'Rückfrage: Enter losgelassen und gleich (300 ms) neu gedrückt bestätigt');
+  ok(confirmClick(t0, taste, t0 + 1500, t0 + 1500), 'Rückfrage: die Leertaste (Klick beim Loslassen) bestätigt nicht');
+  ok(!confirmClick(t0, pad, vorher, t0 + 200) && confirmClick(t0, pad, vorher, t0 + 1000), 'Rückfrage: Gamepad (A zweimal schnell / einmal nach 1 s) falsch');
+  // im Menü: der Klick bringt sein Ereignis mit, das Loslassen einer Taste zählt, und jede Rückfrage in src/ui fragt
+  // confirmClick
+  const m = src('src/ui/menus.js');
+  ok(/this\.action\(b\.dataset\.action, b, e\);/.test(m), 'Menüs: der Klick gibt sein Ereignis nicht an action weiter');
+  ok(/addEventListener\('keyup', \(\) => \(this\.keyUpAt = performance\.now\(\)\)\);/.test(m), 'Menüs: wann zuletzt eine Taste losgelassen wurde, fehlt (keyUpAt)');
+  const ui = readdirSync(fileURLToPath(new URL('../src/ui/', import.meta.url))).filter((f) => f.endsWith('.js'));
+  let fragen = 0;
+  for (const f of ui) {
+    const c = src('src/ui/' + f);
+    const n = (c.match(/dataset\.confirm === '1'/g) || []).length;
+    fragen += n;
+    ok(!n || (c.match(/confirmClick\(Number\(b\.dataset\.armed\), e, this\.keyUpAt, performance\.now\(\)\)/g) || []).length >= n, `src/ui/${f}: eine Rückfrage ohne confirmClick (${n})`);
+  }
+  ok(fragen >= 1, 'Rückfrage: keine gefunden – die Prüfung sieht sie nicht mehr');
 }
 
 console.log(fails ? `menues-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `menues-test: alles grün (${checks} Prüfungen: Steuerung aus ${rows.length} Zeilen, jede Belegung genannt; Feedback als Link zu GitHub; ${credits})`);
