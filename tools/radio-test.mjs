@@ -428,22 +428,49 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   const sp = new Speech();
   g.speech = sp;
   g.ui.studio = (t, d) => ({ text: t, t: d });
-  const n4 = said.length;
-  let pdbFrei = 0;
-  let bananeFrei = 0;
-  g.onRadio('pushdontblush', () => pdbFrei++);
-  S.step(1);
-  ok(sp.current?.text === said[n4] && RADIO_ANSAGE.pushdontblush.includes(said[n4]), `Ansage Push Don’t Blush spricht nicht: ${sp.current?.text}`);
-  g.onRadio(null);
-  g.onRadio('jamfm');
-  g.onRadio('bayern1');
-  g.onRadio('bananensaft', () => bananeFrei++);
-  ok(!sp.pending(said[n4]), 'alte Ansage spricht nach dem Umschalten weiter');
-  S.step(1);
-  ok(RADIO_ANSAGE.bananensaft.includes(said[n4 + 1]) && sp.current?.text === said[n4 + 1] && bananeFrei === 0, `keine eigene Ansage für Bananensaft Boost: ${said.slice(n4)} ${bananeFrei}`);
-  sp.cancelCurrent();
-  ok(bananeFrei === 1, `Bananensaft Boost beginnt nach seiner Ansage nicht: ${bananeFrei}`);
-  sp.stopAll();
+  // (in einem Augenblick, in dem das Studio sprechen darf – nicht während BrunnenTV, im Funkloch, beim Laden, am
+  // Kaugummiautomaten: studio.js radio – und niemand spricht; beginnt eins davon mittendrin, noch einmal etwas später.
+  // Die Rüttel-Probe fand es am 17.12.2026: Mit RUETTEL=1 lief hier gerade eine Folge BrunnenTV, und die Ansage entfiel)
+  const stumm = () => !!(g.tv || g.funkloch > 0 || g.charging || g.automat);
+  let lauf = null;
+  for (let versuch = 0; versuch < 20 && !lauf; versuch++) {
+    for (let i = 0; i < 600 && (stumm() || sp.busy || sp.queue.length); i++) S.step(0.5);
+    const n4 = said.length;
+    const r = { gestoert: false, bananeFrei: 0 };
+    const schritt = (dt) => {
+      S.step(dt);
+      if (stumm()) r.gestoert = true;
+    };
+    g.onRadio('pushdontblush', () => {});
+    schritt(1);
+    // (ein Satz, der in der Zwischenzeit kam, spricht zuerst – hier vorgespult; mit RUETTEL=5 eine Begrüßung im Chat)
+    for (let i = 0; i < 5 && sp.current && sp.current.text !== said[n4] && sp.pending(said[n4]); i++) sp.cancelCurrent();
+    r.spricht = sp.current?.text === said[n4] && RADIO_ANSAGE.pushdontblush.includes(said[n4]);
+    r.jetzt = sp.current?.text;
+    g.onRadio(null);
+    g.onRadio('jamfm');
+    g.onRadio('bayern1');
+    g.onRadio('bananensaft', () => r.bananeFrei++);
+    r.weiter = sp.pending(said[n4]);
+    schritt(1);
+    // (vor ihr spricht, was schon wartete – etwa eine Navi-Durchsage, die während der alten Ansage kam: Niemand fällt
+    // einem ins Wort, speech.js; hier vorgespult. Mit RUETTEL=3 kam eine.)
+    for (let i = 0; i < 5 && sp.current && sp.current.text !== said[n4 + 1] && r.bananeFrei === 0; i++) sp.cancelCurrent();
+    r.eigene = RADIO_ANSAGE.bananensaft.includes(said[n4 + 1]) && sp.current?.text === said[n4 + 1] && r.bananeFrei === 0;
+    r.texte = said.slice(n4);
+    r.vorher = r.bananeFrei;
+    sp.cancelCurrent();
+    r.danach = r.bananeFrei;
+    sp.stopAll();
+    if (!r.gestoert) lauf = r;
+  }
+  ok(lauf, 'Radio: In 20 Versuchen kein Augenblick, in dem das Studio sprechen darf – der Fall prüft nichts');
+  if (lauf) {
+    ok(lauf.spricht, `Ansage Push Don’t Blush spricht nicht: ${lauf.jetzt}`);
+    ok(!lauf.weiter, 'alte Ansage spricht nach dem Umschalten weiter');
+    ok(lauf.eigene, `keine eigene Ansage für Bananensaft Boost: ${lauf.texte} ${lauf.vorher}`);
+    ok(lauf.danach === 1, `Bananensaft Boost beginnt nach seiner Ansage nicht: ${lauf.danach}`);
+  }
 }
 // die Ansagen: nur Adams echte Worte aus dem Stream (Transkript vom Eigentümer, 07.12.2026)
 ok(RADIO_ANSAGE.bananensaft.every((t) => t.includes('Origamihase') && t.includes('Krass, ist das selbst geschrieben? Weil das hat so viele Insider.')), 'Ansage beim Einschalten');
