@@ -204,6 +204,28 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   ok(r.status === 'sucht' && !el.paused && el.src.endsWith('bananensaft-boost.mp3'), `eigene Ansage startet das Lied nicht: ${r.status}`);
 }
 
+// Lied in der Pause gewählt (Knopf im Pausenmenü) oder kurz vor Esc: Seine Ansage kommt in Spielzeit (Game.onRadio,
+// later) und steht in der Pause still – die Frist des Radios (RADIO.cueMax) auch. (Audit 9, Befund ZT4, 16.12.2026: Sie
+// zählte Bildzeit weiter; nach 20 s lief das Lied mitten in der Pause los, nach „Weiter“ sagte das Studio ein Lied an, das
+// schon lief.) Der Sender selbst spielt in der Pause weiter: Wer zu lange sucht, versucht auch dort die nächste Adresse.
+{
+  let el = null;
+  const r = new Radio(() => (el = fakeAudio()));
+  const song = RADIO.stations.findIndex((s) => s.song);
+  r.tune(song, { cue: true });
+  await tick();
+  for (let i = 0; i < 30 * 60; i++) r.update(1 / 30, { sound: true, paused: true });
+  ok(r.status === 'ansage' && el.paused && el.played.length === 1, `Lied in der Pause gewählt: Nach 60 s Pause läuft es ohne seine Ansage (${r.status})`);
+  for (let i = 0; i < 30 * (RADIO.cueMax - 1); i++) r.update(1 / 30, { sound: true });
+  ok(r.status === 'ansage', `nach der Pause: Das Lied wartet nicht mehr die ganze Frist auf seine Ansage (${r.status})`);
+  for (let i = 0; i < 30 * 2; i++) r.update(1 / 30, { sound: true });
+  ok(r.status !== 'ansage' && !el.paused, `nach der Pause ohne Freigabe nie: ${r.status}`);
+  const live = new Radio(() => (el = fakeAudio()));
+  live.tune(0);
+  live.update(RADIO.wait + 0.1, { paused: true });
+  ok(el.src === RADIO.stations[0].urls[1], 'in der Pause: Ein Sender, der zu lange sucht, versucht nicht die nächste Adresse');
+}
+
 // eine Adresse geht nicht: die nächste; keine geht: „kein Empfang“
 {
   let el = null;
@@ -228,6 +250,98 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   slow.cycle();
   slow.update(RADIO.wait + 0.1);
   ok(el.src === RADIO.stations[0].urls[1], 'zu lange gesucht: keine nächste Adresse');
+}
+
+// Unterbricht das Radio selbst ein offenes play() (Hintergrund, Ansage, Umschalten, aus), ist das kein Empfangsfehler.
+// (Audit 9, Befund BR4, 16.12.2026: Der Tab ging in den Hintergrund, während ein Sender noch suchte – der Browser lehnte
+// das offene play() mit AbortError ab, und das Radio sprang auf die nächste Adresse und startete sie im Hintergrund; ein
+// Lied meldete „kein Empfang“.) Die Attrappe verhält sich dabei wie der Browser: play() bleibt offen, bis der Strom
+// läuft; pause(), eine neue Adresse und load() lehnen es mit AbortError ab.
+{
+  const browserAudio = () => {
+    const el = fakeAudio();
+    let offen = null;
+    let src = '';
+    const abbruch = (warum) => {
+      if (!offen) return;
+      const o = offen;
+      offen = null;
+      o.reject(Object.assign(new Error(`The play() request was interrupted by ${warum}.`), { name: 'AbortError' }));
+    };
+    Object.defineProperty(el, 'src', {
+      get: () => src,
+      set: (v) => {
+        abbruch('a new load request');
+        src = v;
+      },
+    });
+    el.play = function () {
+      this.paused = false;
+      this.played.push(src);
+      return new Promise((resolve, reject) => (offen = { resolve, reject }));
+    };
+    el.pause = function () {
+      this.paused = true;
+      abbruch('a call to pause()');
+    };
+    el.load = () => abbruch('a new load request');
+    // der Strom läuft
+    el.start = () => {
+      offen?.resolve();
+      offen = null;
+      el.emit('playing');
+    };
+    return el;
+  };
+  const ticks = async () => {
+    for (let i = 0; i < 4; i++) await tick();
+  };
+  const song = RADIO.stations.findIndex((s) => s.song);
+  const hinten = (r) => r.hold(true);
+  const faelle = [
+    ['Live-Sender sucht, Tab geht in den Hintergrund', (r) => r.tune(0), hinten],
+    ['Lied sucht, Tab geht in den Hintergrund', (r) => r.tune(song), hinten],
+    ['Lied wartet auf die Ansage, Tab geht in den Hintergrund', (r) => r.tune(song, { cue: true }), hinten],
+    ['Lied nach der Ansage sucht, Tab geht in den Hintergrund', (r) => (r.tune(song, { cue: true }), r.release()), hinten],
+    ['Live-Sender sucht, weitergeschaltet', (r) => r.tune(0), (r) => r.cycle()],
+    ['Live-Sender sucht, ausgeschaltet', (r) => r.tune(0), (r) => r.off()],
+  ];
+  for (const [name, an, dazwischen] of faelle) {
+    let el = null;
+    const r = new Radio(() => (el = browserAudio()));
+    const meldungen = [];
+    r.onChange = (x) => meldungen.push(x.status);
+    an(r);
+    await ticks();
+    const vorher = { index: r.index, status: r.status, played: el.played.length };
+    dazwischen(r);
+    await ticks();
+    const nachher = r.index === vorher.index ? vorher.status : r.status;
+    ok(
+      r.url === 0 && r.status === nachher && !meldungen.includes('kein Empfang') && el.played.length === vorher.played + (r.index !== vorher.index && r.index >= 0 ? 1 : 0),
+      `${name}: Der Abbruch zählt als Empfangsfehler (Status ${vorher.status} → ${r.status}, Adresse ${r.url}, ${el.played.length - vorher.played} neue play(): ${el.played.slice(vorher.played).join(', ')})`,
+    );
+    // wieder sichtbar: Der Sender steigt wieder ein (ein Lied spielt weiter), und läuft er, ist er an
+    if (dazwischen === hinten) {
+      r.hold(false);
+      await ticks();
+      if (r.status !== 'ansage') {
+        el.start();
+        ok(r.status === 'an' && !el.paused && r.url === 0, `${name}: danach nicht wieder an (${r.status}, Adresse ${r.url}, ${el.paused ? 'angehalten' : 'spielt'})`);
+      }
+    }
+  }
+  // Gegenprobe: Ein echter Fehler (keine Quelle) zählt weiter
+  let el = null;
+  const r = new Radio(() => (el = browserAudio()));
+  r.tune(0);
+  el.play = function () {
+    this.played.push(this.src);
+    return Promise.reject(Object.assign(new Error('no supported source'), { name: 'NotSupportedError' }));
+  };
+  r.failed();
+  await ticks();
+  ok(r.status === 'kein Empfang' && el.played.length === RADIO.stations[0].urls.length, `Gegenprobe: Ein echter Fehler zählt nicht (${r.status}, ${el.played.length} Adressen)`);
 }
 
 // im Stream: der Chat hört mit (nicht bei jedem schnellen Weiterschalten)
@@ -353,6 +467,34 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   ok(/const live = game\.running && !paused/.test(m) && /radio\.cycle\(\{ cue: live \|\| abspann \}\)/.test(m) && /\{ ansage: live \}/.test(m), 'in der Pause wartet das Lied auf die Ansage');
   ok(/input\.take\('radio'\)\) radioCycle\(\)/.test(m) && /a === 'radio'/.test(m) && /radio\.update\(dt/.test(m) && /st\.radio = radio\.label/.test(m), 'Radio nicht verdrahtet');
   ok(/st\.radio/.test(readFileSync(new URL('../src/cockpit/screen.js', import.meta.url), 'utf8')), 'Mittelbildschirm zeigt das Radio nicht');
+}
+
+// main.js: Was in jedem Bild auch in der Pause läuft (nach dem Block if (!frozen) in step), weiß von der Pause – es bekommt
+// paused/frozen oder dt = 0. Sonst zählt eine Frist, die auf ein Ereignis der Spielzeit wartet, die Pause mit (Audit 9,
+// Befund ZT4: radio.update bekam nur dt, die Frist der Ansage lief weiter).
+{
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  /** Index der schließenden Klammer zur öffnenden bei i (Klammern in Zeichenketten und Kommentaren zählen mit – reicht hier). */
+  const zu = (text, i, auf = '{', ab = '}') => {
+    let tief = 0;
+    for (let k = i; k < text.length; k++) {
+      if (text[k] === auf) tief++;
+      else if (text[k] === ab && --tief === 0) return k;
+    }
+    return -1;
+  };
+  const f0 = main.indexOf('function step(');
+  const stepEnde = zu(main, main.indexOf('{', main.indexOf(')', f0)));
+  const fz = main.indexOf('if (!frozen) {', f0);
+  const nachPause = fz > 0 && fz < stepEnde ? main.slice(zu(main, main.indexOf('{', fz)) + 1, stepEnde) : '';
+  const aufrufe = [];
+  for (const m of nachPause.matchAll(/\b([\w.]+\.update|placeFacecam)\(/g)) {
+    const a = m.index + m[0].length - 1;
+    aufrufe.push({ name: m[1], args: nachPause.slice(a, zu(nachPause, a, '(', ')') + 1) });
+  }
+  const blind = aufrufe.filter((x) => !/\b(paused|frozen)\b/.test(x.args));
+  ok(aufrufe.length >= 4 && aufrufe.some((x) => x.name === 'radio.update'), `main.js step: nach if (!frozen) nur ${aufrufe.length} Aufrufe gefunden (${aufrufe.map((x) => x.name)}) – sucht die Prüfung noch richtig?`);
+  ok(!blind.length, `main.js step: läuft auch in der Pause und weiß nichts von ihr: ${blind.map((x) => x.name + x.args.slice(0, 60)).join(' | ')}`);
 }
 
 // Einstellungen: der Regler steht unter „Lautstärke“, sein Wert wird geprüft gespeichert

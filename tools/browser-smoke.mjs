@@ -1,16 +1,24 @@
 // Browser-Probe: lädt das gebaute Spiel (docs/index.html, so wie GitHub Pages es ausliefert) in einem echten Chromium
 // und fährt es kurz an. Fällt durch, wenn die Seite einen Fehler wirft oder etwas davon nicht klappt:
 //   Titelbild erscheint – Fahrt startet – die Spielschleife fährt den Wagen in Echtzeit vorwärts –
-//   der Zwischenstand landet im Spielstand – Pause und Weiter – das Bild ist nicht leer –
-//   ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht es weiter.
+//   der Zwischenstand landet im Spielstand – Pause und Weiter – das Bild ist nicht leer – im Linksverkehr sitzen die
+//   Kameras der Welt gespiegelt im Wagen, und der Wasserfilm liegt auf der Scheibe des Cockpits – eine Grafikstufe
+//   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
+//   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
+//   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
+//   keinen Stream doppelt – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild – ein
+//   verdeckter Tab lädt bis zum Titel.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
 //   SMOKE_BILD=probe.png npm run smoke   legt zusätzlich ein Bildschirmfoto ab (der Fahrt, oder dort, wo es hakte)
 import { chromium } from 'playwright';
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const seite = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'index.html')).href + '?debug';
+const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
+const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
 const fehler = [];
 let schritt = '';
 const pruefe = (ok, was) => {
@@ -37,9 +45,19 @@ try {
 
   schritt = 'Laden bis zum Titelbild';
   let t0 = Date.now();
+  // (der Lader in index.html meldet nur, wenn game.js geladen, aber nie gelaufen ist – nie bei einem gewöhnlichen
+  // Laden; das Ladebild ist nach dem Titel fort, darum merkt sich die Seite, was es bis dahin sagte)
+  await page.context().addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const st = document.querySelector('.load-status');
+      if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
+    });
+  });
   await page.goto(seite);
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
   pruefe(await page.isVisible('.screen-title'), 'Titelbild ist nicht sichtbar');
+  const ladeFehler = await page.evaluate(() => window.__ladeFehler);
+  pruefe(!ladeFehler, `Das Ladebild meldete beim Laden einen Fehler: ${ladeFehler}`);
   console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Shader-Programme nach dem Laden (boot übersetzt sie vorab; später darf keins mehr mitten in der Fahrt entstehen)
   const programme = () => page.evaluate(() => __MA.renderer.info.programs.map((p) => p.cacheKey));
@@ -82,7 +100,53 @@ try {
   });
   const neu = (await programme()).filter((k) => !geladen.has(k));
   pruefe(!neu.length, `${neu.length} Shader erst in der Fahrt übersetzt: ${neu.map((k) => k.slice(-40)).join(' · ')}`);
-  console.log('✓ alle Shader beim Laden übersetzt');
+  // … auch was es nur in manchen Folgen und Schattenkarten gibt (Audit 9, Befund LF3, 16.12.2026): zwei Regenbogen
+  // nacheinander, jeder mit eigenem Material, das danach frei wird (wie in zwei Folgen), und ein Schattenwerfer mit
+  // Textur gleich hinter Instanzen. Hier zählt jedes Programm, das es vorher nicht gab – auch eines mit bekanntem
+  // Schlüssel, das freigegeben und neu übersetzt wurde. (Vom Werfer zählt nur sein Tiefen-Programm: Seine Farbe ist
+  // ein Muster dieser Prüfung, nicht des Spiels.)
+  const selten = await page.evaluate(() => {
+    const R = __MA.renderer;
+    const T = __MA.THREE;
+    const vorher = new Set(R.info.programs);
+    const neuSeit = () => R.info.programs.filter((p) => !vorher.has(p));
+    const out = [];
+    for (let n = 1; n <= 2; n++) {
+      const bogen = __MA.regenbogen(3);
+      bogen.userData.set(0.8);
+      __MA.scene.add(bogen);
+      for (let i = 0; i < 2; i++) __MA.step(1 / 30);
+      for (const p of neuSeit()) out.push(`Regenbogen ${n}: ${p.type} ${p.cacheKey.slice(-30)}`);
+      __MA.scene.remove(bogen);
+      bogen.userData.dispose();
+    }
+    const tex = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    tex.needsUpdate = true;
+    const box = new T.BoxGeometry(0.01, 0.01, 0.01);
+    const inst = new T.InstancedMesh(box, new T.MeshLambertMaterial(), 1);
+    inst.setMatrixAt(0, new T.Matrix4());
+    const bild = new T.Mesh(box, new T.MeshLambertMaterial({ map: tex }));
+    const g = new T.Group();
+    for (const o of [inst, bild]) {
+      o.castShadow = true;
+      o.frustumCulled = false;
+      o.position.set(0, -50, 0);
+      g.add(o);
+    }
+    __MA.scene.add(g);
+    R.shadowMap.needsUpdate = true;
+    for (let i = 0; i < 2; i++) __MA.step(1 / 30);
+    for (const p of neuSeit()) if (p.type === 'MeshDepthMaterial') out.push(`Schatten mit Textur: ${p.cacheKey.slice(-30)}`);
+    __MA.scene.remove(g);
+    inst.dispose();
+    inst.material.dispose();
+    bild.material.dispose();
+    box.dispose();
+    tex.dispose();
+    return out;
+  });
+  pruefe(!selten.length, `${selten.length} Shader erst in der Fahrt übersetzt: ${selten.join(' · ')}`);
+  console.log('✓ alle Shader beim Laden übersetzt (auch Regenbogen und Schatten mit Textur)');
 
   schritt = 'Zwischenstand';
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -108,6 +172,110 @@ try {
   console.log(`✓ Bild hat ${farben} Farbtöne`);
   if (process.env.SMOKE_BILD) await page.screenshot({ path: process.env.SMOKE_BILD });
 
+  // Linksverkehr (Audit 9, Befunde RD2 und RD5, 16.12.2026): Gespiegelt wird nur, was die Szene der Welt zeichnet
+  // (world/spiegel.js). Jede Kamera, die sie vom Wagen aus zeichnet (Hauptbild, Rückspiegel, Seitenfenster der Facecam),
+  // sitzt und schaut deshalb im Linksverkehr spiegelbildlich zu ihrer Lage im Rechtsverkehr; und was zum Cockpit gehört,
+  // nimmt dessen Kamera: Die Achsen der Wischer liegen im Wasserfilm (uGlass) dort, wo das Cockpit sie zeichnet. Vorher
+  // filmte das Seitenfenster im Linksverkehr die Gegenfahrbahn, und der Film lag ein Drittel der Bildbreite zu weit links.
+  // (__MA.spiegel = true zeichnet auf der deutschen Autobahn wie im Linksverkehr.)
+  schritt = 'Linksverkehr';
+  const lv = await page.evaluate(() => {
+    const T = __MA.THREE;
+    const ws = __MA.windshield;
+    const root = __MA.cockpit.root;
+    const r = __MA.renderer;
+    const render = r.render;
+    const imWagen = new T.Matrix4();
+    let lagen = null;
+    r.render = function (szene, kamera) {
+      if (lagen && szene === __MA.scene && kamera.isPerspectiveCamera) {
+        kamera.updateMatrixWorld();
+        root.updateWorldMatrix(true, false);
+        imWagen.copy(root.matrixWorld).invert().multiply(kamera.matrixWorld);
+        lagen.set(kamera, { p: new T.Vector3().setFromMatrixPosition(imWagen), d: new T.Vector3(0, 0, -1).transformDirection(imWagen) });
+      }
+      return render.apply(this, arguments);
+    };
+    const name = (k) => (k === __MA.camera ? 'Hauptbild' : k === __MA.sideCam ? 'Seitenfenster der Facecam' : k.userData.rowLod === 'spiegel' ? `Rückspiegel (Kamera ${k.id})` : `Kamera ${k.id}`);
+    const je = [];
+    try {
+      for (const an of [false, true]) {
+        __MA.spiegel = an;
+        __MA.step(1 / 30);
+        lagen = new Map();
+        __MA.redraw(true);
+        const kameras = lagen;
+        lagen = null;
+        const inv = ws.glassMatrix.clone().invert();
+        root.updateWorldMatrix(true, false);
+        const film = ws.kin.map((k) => {
+          const f = new T.Vector3(k.px, k.pu, 1).applyMatrix3(inv);
+          const c = new T.Vector3(k.px, k.pu, 0).applyMatrix4(ws.glassBasis).applyMatrix4(root.matrixWorld).project(__MA.cockpitCam);
+          return Math.hypot(f.x / f.z - (c.x + 1) / 2, f.y / f.z - (c.y + 1) / 2);
+        });
+        je.push({ kameras, film });
+      }
+    } finally {
+      r.render = render;
+      __MA.spiegel = undefined;
+      __MA.step(1 / 30);
+    }
+    const [rechts, links] = je;
+    const aus = [];
+    const r3 = (v) => JSON.stringify(v.toArray().map((x) => +x.toFixed(3)));
+    for (const [k, a] of rechts.kameras) {
+      const b = links.kameras.get(k);
+      if (!b) aus.push(`${name(k)} zeichnet nur im Rechtsverkehr`);
+      else if (Math.max(Math.abs(a.p.x + b.p.x), Math.abs(a.p.y - b.p.y), Math.abs(a.p.z - b.p.z)) > 0.05 || Math.max(Math.abs(a.d.x + b.d.x), Math.abs(a.d.y - b.d.y), Math.abs(a.d.z - b.d.z)) > 0.1) {
+        aus.push(`${name(k)} im Wagen: rechts ${r3(a.p)} → ${r3(a.d)}, links ${r3(b.p)} → ${r3(b.d)} (nicht gespiegelt)`);
+      }
+    }
+    for (const k of links.kameras.keys()) if (!rechts.kameras.has(k)) aus.push(`${name(k)} zeichnet nur im Linksverkehr`);
+    if (Math.max(...rechts.film, ...links.film) > 0.005) aus.push(`Wasserfilm: Achsen der Wischer ${rechts.film.map((x) => x.toFixed(3)).join('/')} (rechts) und ${links.film.map((x) => x.toFixed(3)).join('/')} (links) Bildbreiten neben dem Cockpit`);
+    return { aus, kameras: [...rechts.kameras.keys()].map(name), seite: rechts.kameras.has(__MA.sideCam), zurueck: __MA.tesla.root.scale.x === 1 };
+  });
+  pruefe(!lv.aus.length, lv.aus.join(' · '));
+  pruefe(lv.zurueck, 'nach dem Schritt bleibt die Welt gespiegelt');
+  console.log(`✓ Linksverkehr: ${lv.kameras.join(', ')} gespiegelt im Wagen, Wasserfilm auf der Scheibe des Cockpits`);
+  if (!lv.seite) console.log('– Seitenfenster der Facecam aus (Qualität), dort nicht geprüft');
+
+  // Grafikstufe ohne Schatten (Audit 9, Befund RS1, 16.12.2026): Danach hält kein Licht mehr eine Schattenkarte, und die
+  // weite Schattenkarte des Himmels ist klein – von jeder Stufe mit Schatten aus, auch von „mittel“ mit derselben
+  // Auflösung wie „niedrig“ (vorher blieb dort die Karte der Sonne bis zum Neuladen belegt). Umgeschaltet wird ohne
+  // Bild dazwischen, so übersetzt die Software-Grafik keine Shader neu.
+  schritt = 'Grafikstufe ohne Schatten';
+  const stufe = await page.evaluate(() => {
+    const vorher = __MA.save.settings.quality;
+    const karten = () => {
+      const r = [];
+      for (const sz of [__MA.scene, __MA.cockpit.scene, __MA.facecam.scene]) {
+        sz.traverse((o) => {
+          if (o.isLight && o.shadow && o.shadow.map) r.push(`${o.type} (${o.shadow.map.width}²)`);
+        });
+      }
+      return r;
+    };
+    const aus = [];
+    try {
+      for (const von of ['hoch', 'mittel']) {
+        __MA.menus.h.setting('quality', von);
+        __MA.redraw(true);
+        if (!karten().length) aus.push(`„${von}“ zeichnet keine Schattenkarte`);
+        __MA.menus.h.setting('quality', 'niedrig');
+        const rest = karten();
+        if (__MA.renderer.shadowMap.enabled) aus.push('„niedrig“ zeichnet Schatten');
+        if (rest.length) aus.push(`„${von}“ → „niedrig“: ${rest.join(', ')} behält die Schattenkarte`);
+        if (__MA.sky.far.size > 4) aus.push(`„${von}“ → „niedrig“: weite Schattenkarte ${__MA.sky.far.size}²`);
+      }
+    } finally {
+      __MA.menus.h.setting('quality', vorher);
+      __MA.redraw(true);
+    }
+    return aus;
+  });
+  pruefe(!stufe.length, stufe.join(' · '));
+  console.log('✓ Grafikstufe ohne Schatten gibt die Schattenkarten frei');
+
   schritt = 'Pause und Weiter';
   await page.evaluate(() => __MA.pause());
   const p1 = await lies();
@@ -125,18 +293,37 @@ try {
     ext.loseContext();
     await new Promise((r) => setTimeout(r, 300));
     const pausiert = __MA.menus.current === 'pause';
+    // (Audit 9, Befund ZS7, 16.12.2026) Aus der verlorenen, leeren Leinwand wird kein Bild genommen: weder ein
+    // Blitzerfoto (im nächsten Bild) noch das Standbild einer Folge (beim Beenden oder Neustart aus der Pause) – vorher
+    // landete dann ein durchsichtiges Bild als Standbild der Folge im Album
+    const leinwand = __MA.renderer.domElement;
+    const male = CanvasRenderingContext2D.prototype.drawImage;
+    let kopiert = 0;
+    CanvasRenderingContext2D.prototype.drawImage = function (src, ...a) {
+      if (src === leinwand) kopiert++;
+      return male.call(this, src, ...a);
+    };
+    const standbild = __MA.album.shot;
+    try {
+      __MA.game.ui.photo(150, '12:00', 120);
+      __MA.redraw();
+      __MA.albumShot({ f: { x: 0, z: 9 }, isl: 3, fi: null, tv: { n: 999 } });
+    } finally {
+      CanvasRenderingContext2D.prototype.drawImage = male;
+    }
     ext.restoreContext();
     await new Promise((r) => setTimeout(r, 500));
-    return { pausiert, verloren: __MA.renderer.getContext().isContextLost() };
+    return { pausiert, verloren: __MA.renderer.getContext().isContextLost(), kopiert, standbild: __MA.album.shot !== standbild };
   });
   if (verloren === null) console.log('– WEBGL_lose_context fehlt, Kontextverlust nicht geprüft');
   else {
     pruefe(verloren.pausiert, 'Kontextverlust öffnet die Pause nicht');
+    pruefe(!verloren.kopiert && !verloren.standbild, `ohne Grafik-Kontext ${verloren.kopiert} Bild(er) aus der leeren Leinwand kopiert (Blitzerfoto, Standbild der Folge)`);
     pruefe(!verloren.verloren, 'Grafik-Kontext kommt nicht zurück');
     const k1 = await lies();
     await page.evaluate(() => __MA.resume());
     await faehrt(k1.km, 'nach dem Kontextverlust fährt der Wagen nicht weiter');
-    console.log('✓ Kontextverlust pausiert, danach geht es weiter');
+    console.log('✓ Kontextverlust pausiert, nimmt kein Bild aus der leeren Leinwand, danach geht es weiter');
   }
 
   schritt = 'Seite ohne Fehler';
@@ -161,6 +348,75 @@ try {
   await faehrt(k2.km + 3, 'nach dem Fehler fährt der Wagen nicht weiter');
   fehler.length = 0;
   console.log('✓ Fehlerkasten erscheint, danach geht es weiter');
+
+  // Neu laden mitten im Stream (Audit 9, Befund ZS1, 16.12.2026): Die neue Seite hielt den Zwischenstand, den die alte
+  // beim Verlassen schrieb, für den eines anderen, laufenden Tabs und buchte ihn nie. Jetzt bucht sie ihn, sobald der
+  // Browser die Sperre der alten Seite freigibt (src/main/tabs.js) – genau einmal, und der Titel sagt es. (Angehalten:
+  // So schreibt die alte Seite beim Verlassen dieselben Zahlen wie hier.)
+  schritt = 'Neu laden mitten im Stream';
+  await page.evaluate(() => {
+    __MA.pause();
+    window.dispatchEvent(new Event('pagehide'));
+  });
+  const alt = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  pruefe(alt.pending && Number.isFinite(alt.pending.money), `kein Zwischenstand vor dem Neuladen: ${JSON.stringify(alt.pending)}`);
+  t0 = Date.now();
+  await page.reload();
+  await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
+  const gebucht = () => page.evaluate(() => ({ wallet: __MA.save.wallet, runs: __MA.save.stats.runs, note: __MA.save.streamNote, pending: __MA.save.pending }));
+  // (nach dem Titelbild baut die Seite noch weiter – auf der Software-Grafik der CI dauert es, bis ihr Zeitgeber dran ist)
+  await page.waitForFunction((n) => __MA.save.stats.runs > n, alt.stats.runs, { timeout: 90_000, polling: 250 }).catch(async () => {
+    throw new Error(`der Stream der alten Seite ist nicht gebucht: vorher ${alt.wallet} € + ${alt.pending.money} €, ${alt.stats.runs} Streams · jetzt ${JSON.stringify(await gebucht())}`);
+  });
+  const frisch = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  const soll = Math.round((alt.wallet + alt.pending.money) * 100) / 100;
+  pruefe(Math.abs(frisch.wallet - soll) < 0.011 && frisch.stats.runs === alt.stats.runs + 1 && !frisch.pending, `nach dem Neuladen nicht genau einmal gebucht: Guthaben ${frisch.wallet} statt ${soll}, Streams ${alt.stats.runs} → ${frisch.stats.runs}, offen ${JSON.stringify(frisch.pending)}`);
+  const titel = await page.textContent('.screen-title');
+  pruefe(/Letzter Stream ohne Abspann gebucht/.test(titel), 'der Titel sagt nicht, dass der Stream gebucht ist');
+  console.log(`✓ neu geladen mitten im Stream: gebucht (${alt.pending.money} €), der Titel sagt es (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+
+  // „Spielstand zurücksetzen“ fragt nach (Audit 9, Befund ZS8, 16.12.2026): Ein Doppelklick und ein gehaltenes Enter
+  // (der Browser klickt bei jeder Wiederholung) bestätigten die Rückfrage gleich mit, und alles war gelöscht. Hier lassen
+  // beide den Spielstand stehen (src/ui/menus.js confirmClick; ein eigener Klick bestätigt, prüft tools/menues-test.mjs).
+  schritt = 'Rückfrage beim Zurücksetzen';
+  const gesichert = () => page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
+  const einstellungen = async () => {
+    await page.click('.screen-title [data-action="settings"]');
+    await page.waitForSelector('.screen-settings [data-action="reset"]', { state: 'visible' });
+  };
+  const unberuehrt = async (was) => {
+    await page.waitForTimeout(300);
+    const s = await gesichert();
+    pruefe(s && s.wallet === frisch.wallet && s.stats.runs === frisch.stats.runs, `${was} löscht den Spielstand: ${JSON.stringify(s && { wallet: s.wallet, runs: s.stats.runs })}`);
+  };
+  await einstellungen();
+  await page.dblclick('.screen-settings [data-action="reset"]');
+  await unberuehrt('ein Doppelklick');
+  await page.keyboard.press('Escape');
+  await einstellungen();
+  await page.focus('.screen-settings [data-action="reset"]');
+  // (länger, als die Rückfrage mindestens wartet: Wiederholungen über 1,2 s)
+  await page.keyboard.down('Enter');
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(200);
+    await page.keyboard.down('Enter');
+  }
+  await page.keyboard.up('Enter');
+  await unberuehrt('gehaltenes Enter');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 5000 });
+  console.log('✓ Rückfrage beim Zurücksetzen: Doppelklick und gehaltenes Enter löschen nichts');
+  // ein neuer Stream für die zwei Tabs
+  await page.evaluate(() => {
+    __MA.tips?.stop?.();
+    __MA.start();
+    __MA.skipIntro();
+  });
+  await page.waitForFunction(() => __MA.state === 'drive' && __MA.game.running, null, { timeout: 30_000 });
+  const c = await lies();
+  await page.keyboard.down('ArrowUp');
+  await faehrt(c.km + 3, 'nach dem Neuladen fährt der Wagen nicht');
+  await page.keyboard.up('ArrowUp');
 
   // zwei Tabs (Audit 3, Befund 7): Ein zweiter Tab bucht den laufenden Stream des ersten nicht; startet er selbst einen,
   // endet der im ersten Tab und ist genau einmal gebucht
@@ -214,6 +470,139 @@ try {
   await page.waitForTimeout(2500);
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log('✓ zwei Tabs ohne Fehler der Seite');
+
+  // Grafik ohne Farbpuffer in Gleitkomma (Audit 9, Befund BR6, 16.12.2026): Fehlen EXT_color_buffer_float und
+  // EXT_color_buffer_half_float, zeichnen die Render-Ziele der Bilder in 8 Bit, Fangboden und Umgebungsbild bleiben aus
+  // (src/farbpuffer.js). Vorher blieb jedes Ziel in halben Gleitkommazahlen unvollständig: Cockpit und HUD standen, die
+  // Welt dahinter und die Spiegel waren schwarz, ohne Fehler. Ein eigener Tab, dem die Seite beide Erweiterungen
+  // verweigert: Cockpit mit Facecam, nasser Scheibe (Vorpass) und Rückfahrkamera, dann die Drohnensicht – kein
+  // Render-Ziel unvollständig, und die Welt hat Farben.
+  schritt = 'Grafik ohne Farbpuffer in Gleitkomma';
+  const ohneKontext = await browser.newContext({ viewport: { width: 640, height: 360 } });
+  await ohneKontext.addInitScript(() => {
+    const weg = /^EXT_color_buffer_(half_)?float$/;
+    for (const C of [self.WebGL2RenderingContext, self.WebGLRenderingContext]) {
+      if (!C) continue;
+      const hol = C.prototype.getExtension;
+      C.prototype.getExtension = function (n) {
+        return weg.test(n) ? null : hol.call(this, n);
+      };
+      const alle = C.prototype.getSupportedExtensions;
+      C.prototype.getSupportedExtensions = function () {
+        return (alle.call(this) || []).filter((n) => !weg.test(n));
+      };
+    }
+  });
+  const page3 = await ohneKontext.newPage();
+  const unfertig = [];
+  page3.on('pageerror', (e) => fehler.push(`Seitenfehler (ohne Gleitkomma): ${e.message}`));
+  page3.on('console', (m) => {
+    if (/Framebuffer is incomplete|not renderable|INVALID_FRAMEBUFFER_OPERATION/i.test(m.text())) unfertig.push(m.text());
+    else if (m.type() === 'error') fehler.push(`Konsole (ohne Gleitkomma): ${m.text()}`);
+  });
+  await page3.bringToFront();
+  await page3.goto(seite);
+  await page3.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+  const ohne = await page3.evaluate(() => {
+    __MA.frozen = true;
+    __MA.tips?.stop?.();
+    __MA.start();
+    __MA.skipIntro();
+    for (let i = 0; i < 300 && __MA.state !== 'drive'; i++) __MA.step(1 / 30);
+    __MA.view = 'cockpit';
+    __MA.rain(1);
+    for (let i = 0; i < 10; i++) __MA.step(1 / 30);
+    __MA.cockpit.rear.update(0, true, 0);
+    __MA.redraw(true);
+    __MA.rain(0);
+    __MA.view = 'drone';
+    __MA.step(1 / 30);
+    const k = document.createElement('canvas');
+    k.width = 64;
+    k.height = 36;
+    const x = k.getContext('2d');
+    __MA.step(1 / 30);
+    x.drawImage(__MA.renderer.domElement, 0, 0, 64, 36);
+    const d = x.getImageData(0, 0, 64, 36).data;
+    const s = new Set();
+    for (let i = 0; i < d.length; i += 4) s.add((d[i] >> 4) * 256 + (d[i + 1] >> 4) * 16 + (d[i + 2] >> 4));
+    const ext = __MA.renderer.extensions;
+    return { state: __MA.state, farben: s.size, halb: ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float'), fang: __MA.xxl.fangboden(), vorpass: !!__MA.windshield.soft, rueck: !!__MA.cockpit.rear.rt };
+  });
+  await ohneKontext.close();
+  pruefe(!ohne.halb, 'die Seite bekommt die Erweiterungen doch');
+  pruefe(ohne.state === 'drive' && ohne.vorpass && ohne.rueck, `nicht alles gezeichnet: ${JSON.stringify(ohne)}`);
+  pruefe(!unfertig.length, `${unfertig.length} Mal Render-Ziel unvollständig: ${unfertig[0]}`);
+  pruefe(ohne.farben > 20, `Welt ohne Farbpuffer in Gleitkomma leer (${ohne.farben} Farbtöne)`);
+  pruefe(!ohne.fang, 'Fangboden an, obwohl seine Tafeln nicht gezeichnet werden können');
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log(`✓ ohne Farbpuffer in Gleitkomma: Bilder in 8 Bit (${ohne.farben} Farbtöne), kein Render-Ziel unvollständig`);
+
+  // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
+  // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im
+  // regulären Ausdruck nicht). Das Ladebild stand dann für immer bei „OMI wird geweckt …“; jetzt sagt der Lader in
+  // index.html, dass das Spiel in diesem Browser nicht startet. Ein Ordner mit index.html und style.css und einem
+  // game.js, das sich nicht lesen lässt – und einem, das gleich wirft, bevor es den Fehlerkasten gibt.
+  schritt = 'Ladebild, wenn game.js nicht läuft';
+  const kaputt = mkdtempSync(join(tmpdir(), 'smoke-ladebild-'));
+  try {
+    for (const f of ['index.html', 'style.css']) copyFileSync(join(docs, f), join(kaputt, f));
+    for (const [code, was] of [
+      ["self.performance && performance.mark('ma:run');\nclass { }", 'nicht lesbar'],
+      ["throw new Error('Probe vor dem Fehlerkasten');", 'wirft sofort'],
+    ]) {
+      writeFileSync(join(kaputt, 'game.js'), code);
+      const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
+      const p = await ctx.newPage();
+      await p.goto(pathToFileURL(join(kaputt, 'index.html')).href);
+      const text = await p
+        .waitForFunction(() => document.querySelector('.load-status')?.dataset.fehler && document.querySelector('.load-status').textContent, null, { timeout: 15_000 })
+        .then((h) => h.jsonValue())
+        .catch(() => p.textContent('.load-status'));
+      await ctx.close();
+      pruefe(/startet in diesem Browser nicht/.test(text), `game.js ${was}: Das Ladebild sagt „${text}“`);
+    }
+  } finally {
+    rmSync(kaputt, { recursive: true, force: true });
+  }
+  console.log('✓ läuft game.js nicht, sagt es das Ladebild');
+
+  // Im Hintergrund geöffnet (Strg+Klick, Mittelklick), lud ein Tab nichts, bis man ihn ansah: Der Lader in index.html
+  // wartete auf requestAnimationFrame, und das ruft ein verdeckter Tab nicht (Audit 9, Befund LF4, 16.12.2026). Hier
+  // ein Tab, der verdeckt ist und nie ein Bild zeichnet (Playwright hält jeden Tab sichtbar): Das Spiel lädt trotzdem
+  // bis zum Titel – nichts, was laden muss, wartet auf ein Bild.
+  schritt = 'Verdeckter Tab';
+  const verdeckt = await browser.newContext({ viewport: { width: 640, height: 360 } });
+  await verdeckt.addInitScript(() => {
+    Object.defineProperty(Document.prototype, 'visibilityState', { get: () => 'hidden', configurable: true });
+    Object.defineProperty(Document.prototype, 'hidden', { get: () => true, configurable: true });
+    window.requestAnimationFrame = () => 0;
+  });
+  const page4 = await verdeckt.newPage();
+  page4.on('pageerror', (e) => fehler.push(`Seitenfehler (verdeckt): ${e.message}`));
+  await page4.goto(seite);
+  // Erst am Titel nachsehen, ob und wann game.js geholt wurde: Jede Frage an die Seite wartet, bis ihr Hauptfaden frei
+  // ist, und den belegt der Start (boot in main.js: Welt und Shader) am Stück – in der CI mit Software-Grafik 8 bis 16 s.
+  // Die erste Fassung wartete 10 s auf die Marke ma:inject und war dort rot, obwohl die Marke nach 15 ms stand
+  // (PR 232, 17.12.2026). Gefragt wird im Takt, nicht je Bild: Der verdeckte Tab zeichnet keins.
+  const titelVerdeckt = await page4
+    .waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 })
+    .then(() => true)
+    .catch(() => false);
+  const verdecktStand = await page4.evaluate(() => ({
+    sicht: document.visibilityState,
+    verdeckt: document.hidden,
+    geholt: performance.getEntriesByName('ma:inject')[0]?.startTime ?? null,
+    bilder: performance.getEntriesByName('ma:frame').length,
+  }));
+  await verdeckt.close();
+  // die Probe selbst: Sieht die Seite sich nicht verdeckt, sagt der Schritt nichts über den Lader
+  pruefe(verdecktStand.sicht === 'hidden' && verdecktStand.verdeckt === true, `Prüfung: Die Seite sieht sich nicht verdeckt (${verdecktStand.sicht})`);
+  pruefe(verdecktStand.geholt !== null, 'Der verdeckte Tab lädt game.js nicht');
+  pruefe(titelVerdeckt, 'Der verdeckte Tab kommt nicht bis zum Titel');
+  pruefe(verdecktStand.bilder === 0, 'Prüfung: Der verdeckte Tab hat doch ein Bild gezeichnet');
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log(`✓ im verdeckten Tab lädt das Spiel bis zum Titel, ohne ein Bild (game.js geholt nach ${Math.round(verdecktStand.geholt)} ms)`);
   console.log('\nBrowser-Probe grün');
 } catch (e) {
   console.error(`✗ ${schritt}: ${e.message}`);

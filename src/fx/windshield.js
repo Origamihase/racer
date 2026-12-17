@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { WINDSHIELD, WIPERS } from '../cockpit/cockpit.js';
 import { clamp, lerp, mulberry32 } from '../util.js';
 import { WELT_TONWERT, WELT_TONWERT_SCHRITT } from './tonwerte.js';
+import { bildTyp } from '../farbpuffer.js';
 
 // Wasserfilm: x −0,78 … 0,78 m, u −0,03 … 0,945 m, quadratische Bildpunkte von gut 6 mm (Zeile 0 unten)
 const FILM = { x0: -0.78, u0: -0.03, w: 1.56, h: 0.975, cols: 256, rows: 160 };
@@ -1202,7 +1203,7 @@ export class Windshield {
     const h = Math.max(1, Math.ceil(size.y / 4));
     if (!this.soft) {
       this.soft = new THREE.WebGLRenderTarget(w, h, {
-        count: 2, type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true,
+        count: 2, type: bildTyp(), depthBuffer: false, generateMipmaps: true,
         minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
       });
       U.tSoft.value = this.soft.textures[0];

@@ -4,7 +4,8 @@
 //     node tools/laden-test.mjs [Anzahl Fahrten]
 import * as G from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
-import { PARKS, parkAt } from '../src/map/parks.js';
+import { PARKS, parkAt, postName } from '../src/map/parks.js';
+import { plainName, goalName } from '../src/world/kit/layout.js';
 import { ladenetz, ladeluecken, onRoad, LADENETZ } from '../src/map/ladenetz.js';
 import { REISE_AKKU } from '../src/data.js';
 import { LADEPARKS } from '../src/map/data.js';
@@ -83,6 +84,23 @@ const rast = G.nodes.filter((n) => n.kind === 'rast');
   }
   const names = new Set(PARKS.map((p) => p.name));
   ok(names.size === PARKS.length, 'Ladeparks: Namen doppelt');
+  // (Audit 9, Befund DA2, 16.12.2026: Drei Ladeparks hießen „Ladepark Villefranche-de-Lauraga…“ – parks.js nahm die
+  // Kürzung der Ortsschilder, signName, in den Namen selbst; OMI sprach ihn so, Navi und Akku-Karte zeigten ihn so.)
+  // Jeder Name, den OMI, Navi, Chat oder eine Tafel nennt, ist ganz – gekürzt wird erst beim Zeichnen, wo der Platz
+  // nicht reicht (fitText der Tafeln und der Akku-Karte) –, und ein Ladepark trägt den ganzen Namen seines Rasthofs oder
+  // Orts (ohne die Zusätze in Klammern, plainName).
+  const gekuerzt = (s) => /…|\.\.\./.test(s);
+  const genannt = [
+    ...PARKS.map((p) => ['Ladepark', p.name]),
+    ...G.places.flatMap((p, i) => [['Ort', p.name], ['Ladesäule', postName(i)], ['Navi-Ziel', goalName(p)]]),
+    ...G.nodes.flatMap((n) => [['Knoten', n.name], ['Ausfahrt', G.nodeTitle(n)]]),
+  ];
+  for (const [art, n] of genannt) ok(n && !gekuerzt(n), `${art} „${n}“: gekürzt genannt`);
+  for (const p of PARKS) {
+    const nd = G.nodes[p.node];
+    const ganz = p.rast ? ['Ladepark ' + plainName(nd.name.replace(/^Rasthof /, ''))] : [G.places[p.place].name, nd.name].map((s) => 'Ladepark ' + plainName(s));
+    ok(ganz.some((g) => p.name === g || p.name.startsWith(g + '-')), `${p.name}: nicht der ganze Name (${ganz.join(' / ')})`);
+  }
   const land = rast.filter((n) => G.edges[n.edges[0] >> 1].kind === 'land').length;
   console.log(`Rasthöfe: ${rast.length} (${land} an Landstraßen), Ladeparks ${PARKS.length}, davon zusätzlich ${PARKS.filter((p) => p.extra).length}`);
 }

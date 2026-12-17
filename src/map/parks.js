@@ -12,14 +12,17 @@
 // (beim ersten: zum Anfang der Autobahn) zwischen PARK.min und PARK.max liegt – lieber an einer Ausfahrt ohne Ort
 // (dort führt das Abfahren ohne Navi sonst in den Ort), dann so nah wie möglich an PARK.aim; liegt keiner im Fenster,
 // am ersten dahinter (dort sind die Kanten länger als das Fenster). Benannt ist er nach dem nächsten Ort der Karte
-// (Luftlinie), mit der Kürzung der Ortsschilder.
+// (Luftlinie), ohne die Zusätze in Klammern oder nach Komma (plainName), sonst ganz. (Audit 9, Befund DA2, 16.12.2026:
+// Bis dahin mit der Kürzung der Ortsschilder, signName – über 24 Zeichen abgeschnitten, „Ladepark Villefranche-de-
+// Lauraga…“ –, und so sprach OMI ihn, so stand er im Navi und auf der Akku-Karte. Die Tafeln der Welt und die
+// Akku-Karte passen jeden Namen beim Zeichnen in ihren Platz ein, Navi und Tafeln nennen denselben Namen, §9.4.)
 //
 // Dazu hat jeder Rasthof einen Ladepark (Knoten der Art 'rast': tools/map/rasthoefe.mjs teilt lange Etappen, auf denen
 // sonst kein Akku bis zum nächsten Park reichte). An der Autobahn ist er ein Park wie jeder andere hinter seiner
 // Ausfahrt und zählt bei der Regel oben mit; an einer Landstraße liegt er gleich an der Straße (trip.js addLand), und
 // der Wagen hält dort nur, wenn der Ladestopp geplant ist (sonst lädt L, wie an der Säule eines Orts).
 import { nodes, edges, roads, places, deKind, deRev, straight, distKm, bearing, nodeTitle, stateOfNode, zubLen, routeGoal, COST, PACE } from './graph.js';
-import { signName, hashKey } from '../world/kit/layout.js';
+import { plainName, hashKey } from '../world/kit/layout.js';
 import { LADEPARKS } from './data.js';
 
 /** Maße in Kartenkilometern (Abstände) und Metern Straße (Abschnitte, wie gefahren). */
@@ -118,7 +121,7 @@ export function placeParks(extra = LADEPARKS) {
   // Ladepark, benannt nach dem Ort, nach dem er heißt; an einer Landstraße liegt er gleich an der Straße (trip.js addLand)
   for (const nd of nodes) {
     if (nd.kind !== 'rast') continue;
-    const name = 'Ladepark ' + signName(nd.name.replace(/^Rasthof /, ''));
+    const name = 'Ladepark ' + plainName(nd.name.replace(/^Rasthof /, ''));
     names.add(name);
     const r = nd.edges.length ? edges[nd.edges[0] >> 1].road : -1;
     out.push({ i: out.length, node: nd.i, road: r, at: NaN, gap: NaN, place: nearestPlace(nd).place, name, rast: true });
@@ -134,9 +137,9 @@ export function placeParks(extra = LADEPARKS) {
     // ist auch der vergeben, mit der Himmelsrichtung vom Ort aus (wie echte Autohöfe: „Alsfeld-Ost“)
     const np = nearestPlace(nd);
     const pl = places[np.place];
-    let name = 'Ladepark ' + signName(pl.name);
-    if (names.has(name)) name = 'Ladepark ' + signName(nd.name);
-    if (names.has(name)) name = 'Ladepark ' + signName(pl.name) + '-' + ['Nord', 'Ost', 'Süd', 'West'][Math.round(bearing(pl.lat, pl.lon, nd.lat, nd.lon) / 90) % 4];
+    let name = 'Ladepark ' + plainName(pl.name);
+    if (names.has(name)) name = 'Ladepark ' + plainName(nd.name);
+    if (names.has(name)) name = 'Ladepark ' + plainName(pl.name) + '-' + ['Nord', 'Ost', 'Süd', 'West'][Math.round(bearing(pl.lat, pl.lon, nd.lat, nd.lon) / 90) % 4];
     names.add(name);
     return { name, place: np.place };
   };

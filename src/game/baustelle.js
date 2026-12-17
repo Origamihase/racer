@@ -6,8 +6,9 @@
 // eine einzige Berührung durchkommt, wird gefeiert – das Sprachstudio lobt, und manchmal spendet jemand.
 import { BAUSTELLE_LINES } from '../data.js';
 import { tempoArt, tempoZahl } from '../world/tempo-land.js';
-import { BAU_LEN, bauGasse, bauShift, gelbPhase, bauStilName, bauGeraet, bauSchildArt } from '../world/baustelle-plan.js';
-import { mulberry32 } from '../util.js';
+import { BAU_LEN, bauGasse, bauShift, bauShiftRate, gelbPhase, bauStilName, bauGeraet, bauSchildArt } from '../world/baustelle-plan.js';
+import { folge } from '../zufall.js';
+import { ROAD } from '../textures.js';
 
 /**
  * every: so viele Meter liegen zwischen zwei Baustellen (die erste nach first), ahead: so weit vor dem Wagen beginnt
@@ -58,12 +59,17 @@ export class Baustelle {
    * kommt, ändert nichts an dem, was der Zufall sonst bringt.
    */
   reset(seed) {
-    this.rnd = mulberry32(seed >>> 0);
+    this.rnd = folge(seed >>> 0);
     this.zone = null; // { s0, touches, t0, entered, done, work }
     this.next = BAUSTELLE.first[0] + this.rnd() * (BAUSTELLE.first[1] - BAUSTELLE.first[0]);
     this.stats = { built: 0, clean: 0, touched: 0 };
     this.touchT = -99;
     this._g = { left: 0, right: 0 };
+    // die Spuren der Gasse (update): zwei Felder im Wechsel, ein neues je neuer Verschwenkung (setLimits vergleicht die
+    // Referenz), ohne Speicheranforderung je Bild
+    this._lanes = [[0, 0, 0, 0], [0, 0, 0, 0]];
+    this._li = 0;
+    this._sh = null; // (noch keine Verschwenkung gerechnet; kein NaN – dauerlauf-test sucht NaN in allen Feldern)
   }
 
   /** Ist eine Baustelle eingerichtet und noch nicht abgebaut? (Polizei, Elefanten, Blitzer warten dann.) */
@@ -106,7 +112,19 @@ export class Baustelle {
       // wie Streifen (wer aktiv hineinlenkt, schrammt dazu wie an der Leitplanke: rail)
       if (p.x < left + BAUSTELLE.touch) this.touch(-1, true);
       else if (p.x > right - BAUSTELLE.touch) this.touch(1, true);
-      p.setLimits({ left, right });
+      // die Spuren der Autobahn mit der Verschwenkung der Gasse, und wie schnell sie gerade quer wandern: Spurhalte-
+      // assistent, Tipp und Wischen führen in die beiden Gassenspuren beiderseits der gelben Leitlinie und fahren den
+      // Schwenk mit (Audit 9, Befund FP1, 16.12.2026: Die Grenzen schwenkten mit, die Spuren blieben die der Autobahn –
+      // mitten im Schwenk blieb davon nur x = 1,875, der Assistent hielt den Wagen dort, während die Gasse unter ihm
+      // wegschwenkte: über die gelbe Linie, gut 10 s auf der anderen Gassenspur)
+      const sh = bauShift(u);
+      if (sh !== this._sh) {
+        this._sh = sh;
+        this._li = 1 - this._li;
+        const ln = this._lanes[this._li];
+        for (let i = 0; i < ln.length; i++) ln[i] = ROAD.laneCenter(i) + sh;
+      }
+      p.setLimits({ left, right, lanes: this._lanes[this._li], laneDrift: bauShiftRate(u) });
     } else if (Z.entered && !Z.done && u > BAU_LEN) this.finish();
   }
 
@@ -209,8 +227,9 @@ export class Baustelle {
     this.touchT = g.t;
     Z.touches++;
     if (pushed) {
-      // (gestreift hat er sie ja: eine Schramme an der Seite, wie an der Leitplanke)
-      g.player.damage.scrape(side < 0 ? 'left' : 'right');
+      // (gestreift hat er sie ja: eine Schramme an der Seite, wie an der Leitplanke – an der Seite des Wagens, im
+      // Linksverkehr der anderen als in der Simulation: Player.wagenSeite, Audit 9, Befund FP2)
+      g.player.damage.scrape(g.player.wagenSeite(side < 0 ? 'left' : 'right'));
       g.audio.scrape();
       g.fx.shake(0.2);
       g.eco.cheer('scrape');

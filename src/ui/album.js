@@ -91,7 +91,7 @@ export function sucheLines(album, save) {
   const teile = [[z.an, 'an'], [z.aus, 'aus'], [z.leer, 'leer'], [z.kaputt, 'kaputt'], [z.zaun, 'mit Zaun'], [z.gefroren, 'zugefroren']].filter(([v]) => v > 0).map(([v, t]) => `${fmtNum(v)} ${t}`);
   const weg = `${fmtNum(km)} km gereist, ${S.n === 1 ? 'einen Brunnen' : fmtNum(S.n) + ' Brunnen'} gesehen` + (teile.length ? `: ${teile.join(', ')}.` : '.');
   const fund = S.fin
-    ? `Den schönen Brunnen hat er gefunden: am ${fmtStreamDate(S.fin.t)} in Nürnberg, Folge ${fmtNum(S.fin.n)}. Staffel 1 ist vorbei, jetzt läuft Staffel 2.`
+    ? `Den schönen Brunnen hat er gefunden: am ${fmtStreamDate(S.fin.t, S.fin.u)} in Nürnberg, Folge ${fmtNum(S.fin.n)}. Staffel 1 ist vorbei, jetzt läuft Staffel 2.`
     : 'Den schönen Brunnen, der ihn verzaubert, sucht er noch.';
   return { weg, fund, gefunden: !!S.fin };
 }
@@ -157,7 +157,8 @@ function episodeCard(grid, e, pic) {
   const tx = el('div', 'ep-text', art);
   const top = el('div', 'ep-top', tx);
   el('span', 'ep-n', top, `Folge ${fmtNum(e.n)}` + (e.w ? ' · unterwegs' : '') + (e.f ? ' · 🏆 Staffelfinale' : '') + (e.v ? ' · 🏆 Der definitive Brunnen' : ''));
-  const when = [fmtStreamDate(e.t), Number.isFinite(e.u) ? fmtClock(e.u) + ' Uhr' : ''].filter(Boolean).join(' · ');
+  // (das Datum des Tags, auf dem die Reiseuhr stand – nach ihrer Mitternacht der nächste; Audit 9, Befund ZT6)
+  const when = [fmtStreamDate(e.t, e.u), Number.isFinite(e.u) ? fmtClock(e.u) + ' Uhr' : ''].filter(Boolean).join(' · ');
   if (when) el('span', 'ep-when', top, when);
   el('div', name.length > 18 ? 'ep-place long' : 'ep-place', tx, name);
   const kind = el('div', 'ep-kind', tx, episodeTitle(e));

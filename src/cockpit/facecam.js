@@ -13,6 +13,7 @@ import { buildMiniAdam } from '../models/miniAdam.js';
 import { plush } from '../models/plushMaterial.js';
 import { GAZE } from '../models/adamMimic.js';
 import { rayBall, spacing, toGeometry, sell, ell, smin, smax } from '../models/softMesh.js';
+import { bildTyp } from '../farbpuffer.js';
 
 // Kamera: dort, wohin Mini Adam beim „In die Kamera schauen“ blickt (GAZE.camera), etwas über Augenhöhe; im Bild
 // Gesicht und Schultern, unten der Lenkradkranz
@@ -402,7 +403,7 @@ export class Facecam {
     this.shakeQ = new THREE.Quaternion();
 
     // --- Zielbild und Anzeige ---
-    this.rt = new THREE.WebGLRenderTarget(384, 216, { type: THREE.HalfFloatType, samples: 2 });
+    this.rt = new THREE.WebGLRenderTarget(384, 216, { type: bildTyp(), samples: 2 });
     this.ready = false;
     // Spielzeit der letzten Aufnahme (vom Aufrufer gesetzt)
     this.shotT = -1;

@@ -298,10 +298,12 @@ export const frontalCost = (kmh) => Math.round((REPARATUR.bump * (FRONTAL.base +
  * nutzbaren Kapazität (Player.capacity: 75 kWh, je Stufe Akku-Puffer 4 mehr – dasselbe Maß, nach dem er sich leert),
  * zum Preis des Ladeplatzes (map/ladepreis.js: in Deutschland 0,46 bis 0,59 €/kWh, im Ausland mehr). Gebucht wird am
  * Ende des Ladens aus der Stream-Kasse, auch ins Minus (Game.payCharge); vorher fragt niemand nach dem Kontostand.
- * Ladestrom für pct Prozent eines Akkus mit capacity kWh zu euroPerKwh: { kwh, euro } (Euro auf den Cent).
+ * Ladestrom für pct Prozent eines Akkus mit capacity kWh zu euroPerKwh: { kwh (auf 0,1 kWh), euro } (Euro auf den Cent).
+ * (Audit 9, Befund ZA3, 16.12.2026: Die Rechnung zeigt die kWh mit einer Stelle, der Betrag kam aber aus den ungerundeten
+ * – „74,7 kWh × 0,52 €/kWh = 38,86 €“, nachgerechnet 38,84 €. Jetzt ist der Betrag gezeigte kWh × Preis.)
  */
 export function ladeKosten(pct, capacity, euroPerKwh) {
-  const kwh = (Math.max(0, pct) / 100) * capacity;
+  const kwh = Math.round((Math.max(0, pct) / 100) * capacity * 10) / 10;
   return { kwh, euro: Math.round(kwh * euroPerKwh * 100) / 100 };
 }
 /**
@@ -598,7 +600,7 @@ export const CHAT = {
   // Die heimliche Chat-Stimmung färbt das Geplauder: ausgelassen bei guter Laune …
   cheerful: ['Qualität heute 99 von 100. Das fehlende Prozent ist Adam 😂',
     'Du liebst SkylineTV? Dann liebe ich dich auch! ❤', '[ab netz] Full HD, Autobahn, Bananensaft. Perfekt 🍌',
-    'Mini Adam fährt wie ein Meister 🧸', '[lange] Heute knacken wir den Rekord von 14 Stunden 36 ⏱️',
+    'Mini Adam fährt wie ein Meister 🧸', '[lange rekord] Heute knacken wir den Rekord von 14 Stunden 36 ⏱️',
     'Eskalation, Eskalation, das muss auch sein 🔥', 'Hab Popcorn geholt 🍿',
     'Besser als Fernsehen. Eine Reisecomedy, wie Adam sagt 📺', 'Wer jetzt abschaltet: Tschüss, du Betrüger! 😂',
     'Hypetrain Level 11, jetzt muss getanzt werden! 🚂🕺', 'Ehrenmann, weil ehrenamtlich 🙏', 'LIVE-ESKALATION 🔥',
@@ -1152,7 +1154,7 @@ export const STUDIO = {
       'Der Chat ist völlig aus dem Häuschen. So laut war es hier lange nicht.',
       'Im Chat herrscht Ausnahmezustand. Der schönste, den es gibt.',
       'Der Chat schreibt nur noch in Großbuchstaben. Das ist ein sehr gutes Zeichen.',
-      'Beste Stimmung! Der Chat will heute die vierzehn Stunden und sechsunddreißig Minuten knacken.',
+      '[rekord] Beste Stimmung! Der Chat will heute die vierzehn Stunden und sechsunddreißig Minuten knacken.',
       'Der Chat feiert dich gerade. Sogar James kommt mit dem Zählen kaum hinterher.',
       'So glücklich habe ich den Chat selten erlebt. Volle Fahrt voraus!',
       'Kurzer Stimmungsbericht: lauter Herzen, lauter Ausrufezeichen, keine einzige Beschwerde.',
@@ -1387,7 +1389,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
-  { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet' },
+  { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet rekord' },
   { voice: 'kassandra', text: 'Achtung, Achtung. Es ist spät. Der Sendeschluss wurde wieder verschoben.', when: 'spaet' },
   // … zum Moment: geblitzt, Rempler, nach einer Folge, Akku, nach dem Laden (Popcorn!), Laune, große Spende …
   { voice: 'william', text: 'Das Blitzerfoto bitte in den Rosenrahmen! Bestes Foto des Abends!', when: 'geblitzt' },

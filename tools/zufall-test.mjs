@@ -209,6 +209,120 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   console.log(`Gegenverkehr: zwei Streams mit demselben Keim, je ${g1.n} Entgegenkommende (im ersten Stream ${g1.gebaut} Wagen gebaut, im zweiten ${g2.gebaut})`);
 }
 
+// --- der Keim je Stream (Code-Audit 9, Befund WT8, 16.12.2026) -------------------------------------------------
+// Game.start sät jeden eigenen Zufall aus dem Keim des Streams, im Spiel aus der Uhr seines Beginns (stammSeed setzen
+// nur Prüfstände): die Bereiche (zufallKeim), den Chat, die Saaten von Gags, Memes, Stammgästen, Wetten, Lava,
+// Kaugummi, Baustelle und Mustern und den Zustand der Brunnen. Zwei Streams mit verschiedener Uhr würfeln in jedem
+// davon anders, zwei mit derselben gleich. Bis dahin gab jeder Prüfstand dieselbe feste Uhr mit (tools/lib/pruefuhr.mjs),
+// und ob Game.start den Keim aus dem Stream nahm oder eine Konstante, sah keiner – alle Streams hätten denselben
+// Verkehr, Gegenverkehr, dieselben Farben und Kennzeichen gehabt (die Art von Audit 8, Befund W3, nur breiter).
+{
+  const { Game } = await import('../src/game/game.js');
+  const { Trip } = await import('../src/game/trip.js');
+  const { Arrival } = await import('../src/world/xxl/plan.js');
+  const { PRUEF_ZEIT } = await import('./lib/pruefuhr.mjs');
+  const NONE = [];
+  const noop = () => {};
+  const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
+  const SAATEN = ['gags', 'memes', 'stamm', 'wetten', 'lava', 'kaugummi', 'bau', 'muster'];
+  const stream = (t, saat, erste) => {
+    const merk = Math.random;
+    Math.random = mulberry32(5);
+    try {
+      const h = {};
+      let ids = 0;
+      const g = new Game({
+        uhr: () => t,
+        traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
+        scenery: loose({ reset: () => (ids = 0), request: () => ++ids, landmarkSpot: (x) => x, placed: () => null }),
+        road: loose(), sky: loose(), rain: loose(), windshield: loose({ firmware: 0, manual: () => 'wipe' }),
+        cockpit: loose({ nomi: loose() }), audio: loose(), speech: loose({ say: () => 2.5, busy: false, queue: NONE, current: null }),
+        ui: loose(), fx: loose(), pickups: loose({ update: () => NONE }),
+        world: { trip: () => h.trip, stopping: () => false, release: noop, square: () => null, town: () => null, setZustand: (z) => (h.zustand = z) },
+      });
+      h.trip = new Trip({ rng: Math.random });
+      h.arrival = new Arrival();
+      // (saat: so säen die Prüfstände, stream-sim.mjs und andere – ein fester Keim statt der Uhr)
+      if (saat !== undefined) g.stammSeed = saat;
+      // erste: die ersten drei Würfe jeder Folge, die Game.start neu sät, wie sie gesät ist – bevor der Teil selbst
+      // davon würfelt (danach bekommt er dieselben Zahlen und würfelt weiter wie sonst)
+      if (erste) {
+        for (const [obj, feld, name] of [...SAATEN.map((k) => [g[k], 'rnd', k]), [g, 'chatRnd', 'chat']]) {
+          let f = obj[feld];
+          Object.defineProperty(obj, feld, {
+            configurable: true,
+            get: () => f,
+            set: (v) => {
+              const vorab = typeof v === 'function' ? [v(), v(), v()] : null;
+              if (vorab) erste[name] = vorab.map((x) => x.toFixed(9)).join(',');
+              f = vorab ? () => (vorab.length ? vorab.shift() : v()) : v;
+            },
+          });
+        }
+      }
+      g.start({ upgrades: {}, best: {}, stats: {}, album: { n: 0, list: [] } });
+      const drei = (f) => [0, 1, 2].map(() => f().toFixed(9)).join(',');
+      const out = {};
+      for (const b of ['verkehr', 'gegenverkehr', 'fahrzeugbau', 'optik']) out[b] = drei(() => zufall(b).random());
+      out.chat = drei(g.chatRnd);
+      for (const k of SAATEN) out[k] = drei(g[k].rnd);
+      out.brunnen = String(h.zustand && h.zustand.salt);
+      // jeder Teil des Spiels mit eigener Folge (rnd), auch einer, der in SAATEN fehlt: sein nächster Wurf
+      const teil = {};
+      for (const [k, v] of Object.entries(g)) {
+        if (!v || typeof v !== 'object' || typeof v.rnd !== 'function') continue;
+        const x = v.rnd();
+        if (typeof x === 'number') teil[k] = x.toFixed(9);
+      }
+      return { out, teil };
+    } finally {
+      Math.random = merk;
+    }
+  };
+  const A = stream(PRUEF_ZEIT);
+  const b = stream(PRUEF_ZEIT).out;
+  const C = stream(PRUEF_ZEIT + 24 * 3600e3 + 1234);
+  const [a, c] = [A.out, C.out];
+  const teile = Object.keys(a);
+  // ein Teil, dessen Folge mit der Uhr wechselt, sät aus dem Keim des Streams: Er gehört in SAATEN (Wirtschaft und
+  // Sprachdurchsagen säen aus Math.random, das verschiebt die Rüttel-Probe ohnehin)
+  const neu = Object.keys(A.teil).filter((k) => A.teil[k] !== C.teil[k] && !SAATEN.includes(k));
+  ok(!neu.length, `Keim je Stream: ${neu.join(', ')} ${neu.length === 1 ? 'würfelt' : 'würfeln'} aus dem Keim des Streams, ${neu.length === 1 ? 'fehlt' : 'fehlen'} aber in SAATEN (hier und in der Rüttel-Probe ungeprüft)`);
+  // Rüttel-Probe (Code-Audit 9, Befund WT9): Mit globalThis.__RUETTEL (tools/lib/ruettel.mjs) wirft jede dieser Folgen
+  // vorher Würfe weg (zufall.js folge) – keine darf gleich bleiben, sonst prüft die Probe sie nachts nicht
+  // (zwei Würfe mehr als sonst: Läuft dieser Prüfstand selbst in der Rüttel-Probe, steht dort schon ihr K)
+  const vor = globalThis.__RUETTEL;
+  globalThis.__RUETTEL = (vor | 0) + 2;
+  let r;
+  try {
+    r = stream(PRUEF_ZEIT).out;
+  } finally {
+    if (vor === undefined) delete globalThis.__RUETTEL;
+    else globalThis.__RUETTEL = vor;
+  }
+  const still = teile.filter((k) => k !== 'brunnen' && r[k] === a[k]);
+  ok(!still.length, `Rüttel-Probe: ${still.join(', ')} ${still.length === 1 ? 'bleibt' : 'bleiben'} gleich, wenn die Probe den Zufall verschiebt (src/zufall.js folge)`);
+  ok(JSON.stringify(stream(PRUEF_ZEIT).out) === JSON.stringify(a), 'Rüttel-Probe: Ohne die zwei Würfe mehr würfelt der Stream danach nicht wieder wie vorher');
+  ok(teile.length === 14 && teile.every((k) => a[k] && !/NaN|undefined/.test(a[k])), `Keim je Stream: nicht alles gelesen ${JSON.stringify(a)}`);
+  const gleich = teile.filter((k) => a[k] !== b[k]);
+  ok(!gleich.length, `Keim je Stream: dieselbe Uhr, anderer Zufall in ${gleich.join(', ')}`);
+  const fest = teile.filter((k) => a[k] === c[k]);
+  ok(!fest.length, `Keim je Stream: ein Tag später gestartet, dieselbe Folge in ${fest.join(', ')} – sät Game.start sie nicht aus dem Stream?`);
+  console.log(`Keim je Stream: ${teile.length} Folgen (${teile.join(', ')}), mit derselben Uhr gleich, einen Tag später alle anders; die Rüttel-Probe verschiebt alle außer dem Keim der Brunnen`);
+  // Kein Bereich würfelt wie ein anderer – im Spiel (Keim aus der Uhr) und mit dem festen Keim der Prüfstände
+  // (stammSeed). (Audit 9, Befund N3, 16.12.2026: stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17) – der Vorrang
+  // gab den Stammgästen mit stammSeed dieselbe Folge wie den Gags; in jedem Prüfstand mit festem Keim würfelten beide
+  // gleich, was im Spiel nie zusammenfällt.)
+  for (const [wie, saat] of [['im Spiel', undefined], ['mit stammSeed', 4242]]) {
+    const x = {};
+    stream(PRUEF_ZEIT, saat, x);
+    const k = Object.keys(x);
+    const paare = k.flatMap((y, i) => k.slice(i + 1).filter((z) => x[z] === x[y]).map((z) => `${y} = ${z}`));
+    ok(k.length === SAATEN.length + 1, `Keim je Stream ${wie}: nicht jede Folge gelesen (${k.join(', ')})`);
+    ok(!paare.length, `Keim je Stream ${wie}: ${paare.join(', ')} ${paare.length === 1 ? 'würfelt' : 'würfeln'} von Anfang an gleich`);
+  }
+}
+
 // --- Bild und Klang ---------------------------------------------------------------------------------------------
 const ohne = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 for (const f of ['src/fx/rain.js', 'src/audio.js', 'src/cockpit/cockpit.js', 'src/ui/ui.js', 'src/cockpit/nomi.js', 'src/world/traffic.js']) {

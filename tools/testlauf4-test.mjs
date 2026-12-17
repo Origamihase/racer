@@ -249,7 +249,7 @@ console.log('2. Schöner Brunnen in jeder Folge:');
 {
   // Uhr der Seite in Spielzeit: setTimeout, clearTimeout und Date.now laufen mit den Schritten des Streams
   const clock = { t: 1000, timers: [], id: 0 };
-  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
+  const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now, window: globalThis.window, utt: globalThis.SpeechSynthesisUtterance };
   globalThis.setTimeout = (fn, ms = 0) => {
     const id = ++clock.id;
     clock.timers.push({ id, at: clock.t + ms / 1000, fn });
@@ -259,6 +259,8 @@ console.log('2. Schöner Brunnen in jeder Folge:');
     clock.timers = clock.timers.filter((x) => x.id !== id);
   };
   Date.now = () => Math.round(clock.t * 1000);
+  // (und die monotone Uhr: Mit ihr misst die Sprachausgabe ihre Zeitspannen, speech.js)
+  performance.now = Date.now;
   const runTimers = () => {
     for (let guard = 0; guard < 1000; guard++) {
       let k = -1;
@@ -398,6 +400,7 @@ console.log('2. Schöner Brunnen in jeder Folge:');
   console.log(`  ${episodes.length} Folgen (${episodes.filter((e) => e.way).length} unterwegs): Ruf ab ${sp.map((e) => { const ep = episodes.find((q) => e.start >= q.t0 + offset && e.start < q.t0 + offset + TV.end); return ep ? (e.start - offset - ep.t0).toFixed(2) : '?'; }).join(', ')} s, je ganz gesprochen (${sp.map((e) => (e.end - e.start).toFixed(1)).join(', ')} s); Untertitel oben; ${engine.log.filter((e) => e.lost).length} Sätze verschluckt, ${engine.log.filter((e) => e.cut).length} abgebrochen`);
   Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout, window: saved.window, SpeechSynthesisUtterance: saved.utt });
   Date.now = saved.now;
+  performance.now = saved.perf;
 }
 
 // --- 3. Die Werkstatt-Rechnung wird abgezogen ---------------------------------------------------------------------
@@ -481,7 +484,9 @@ console.log('3. Schäden werden abgezogen:');
     const c = acc(10);
     settleStream(c, { money: o.money, distance: o.distance });
     ok(a.wallet === -255 && b.wallet === 195 && c.wallet === Math.round((10 + o.money) * 100) / 100, `Guthaben nach dem Stream: ${a.wallet}, ${b.wallet}, ${c.wallet}`);
-    ok(/settleStream\(save, \{ money: o\.money/.test(mainSource()), 'main.js bucht den Stream nicht über settleStream');
+    // (main.js bucht über main/tabs.js settle, und das über settleStream: Audit 9, Befund ZS1, 16.12.2026)
+    const main = mainSource();
+    ok(/tabs\.settle\(\{ money: o\.money/.test(main) && /settle\(r\) \{[\s\S]{0,300}settleStream\(this\.save, \{ \.\.\.r,/.test(main), 'main.js bucht den Stream nicht über settleStream');
   }
   console.log(`  Runde 1: ${b1 ? `${b1.hits} Rempler + ${b1.marks} Kratzer = ${b1.amount} €, Kasse ${b1.before} → ${b1.after} €, „${b1.toast.text}“` : '–'} · Ende: ${open} Rempler offen gebucht · Abspann „${row && row.children[0].textContent} ${row && row.children[1].textContent}“, Ergebnis ${mon && mon.children[0].textContent}`);
 }
@@ -571,7 +576,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
       let cur = null;
       let gap = 0;
       const env = {
-        state: 'charge', stateT: 0, simT: 0, SCENE, PARTYPEOPLE, CHARGE_LINES,
+        state: 'charge', stateT: 0, simT: 0, worldT: 0, SCENE, PARTYPEOPLE, CHARGE_LINES,
         chargeRun: { hello: false, said: false, waveT: -1, id: 1, greetT: Infinity },
         speech: { say: (text, voice, opts) => (q.push({ text, voice, opts, dur: estimateSpeech(text, VOICES[voice].rate) * slow }), log.push({ t: env.stateT, what: 'queue', text, prio: !!opts.priority }), 1) },
         ui: { studio: (text) => log.push({ t: env.stateT, what: 'studio', text }), adam: (text) => log.push({ t: env.stateT, what: 'adam', text }) },
@@ -594,14 +599,14 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
       };
       let t = 0;
       for (; t < Math.min(skipAt, SCENE.end); t += 1 / 30) {
-        env.stateT = env.simT = t;
+        env.stateT = env.simT = env.worldT = t;
         tick(t, SCENE, env.chargeRun, streamStart);
         pump(t);
       }
       env.state = 'drive';
       toDrive(env.chargeRun, streamStart, env.game);
       for (const t1 = t + 6; t < t1; t += 1 / 30) {
-        env.stateT = env.simT = t;
+        env.stateT = env.simT = env.worldT = t;
         pump(t);
       }
       return { log, run: env.chargeRun, at: (what) => log.filter((x) => x.what === what) };

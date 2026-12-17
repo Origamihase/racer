@@ -87,8 +87,10 @@ const WUERFE_GESAMT = 4934;
 
 // Dreiecke der Fernform je Typ (Sattelzug: Zugmaschine samt Fahrgestell, dazu die Plane mit 10). Wer hier etwas
 // ändert, ändert die Last (tools/welt-probe.mjs) und das Bild ab der Schwelle. Bis Paket B7 (eigener Bau in
-// fernform.js): 642 bis 906, Sattelzug 952
-const DREIECKE = { klein: 829, kompakt: 805, limo: 805, kombi: 829, suv: 805, sport: 829, transporter: 913, wohnmobil: 973, lkw: 902 };
+// fernform.js): 642 bis 906, Sattelzug 952. Sattelzug bis zum 17.12.2026: 902 – seitdem mit Achsen, Längsträgern,
+// Haltern des Unterfahrschutzes, Stützfüßen und Palettenkasten (models/autobau.js lkwFahrgestell; die Nahform bekam
+// sie nach der Testfahrt des Eigentümers, und ohne sie in der Fernform wich das Bild an der Schwelle bis 79 von 255 ab)
+const DREIECKE = { klein: 829, kompakt: 805, limo: 805, kombi: 829, suv: 805, sport: 829, transporter: 913, wohnmobil: 973, lkw: 1008 };
 // … davon mit eigener Lage in der Tiefe des Bilds (Attribut lage, fernform.js LAGE_STUFEN): [aufgesetzt, zurückgesetzt].
 // Was aufgesetzt ist, scheint in der Ferne durch alles, was dicht vor ihm liegt: Jede Fläche mehr will geprüft sein
 const LAGEN = { klein: [20, 0], kompakt: [20, 0], limo: [20, 0], kombi: [20, 0], suv: [20, 0], sport: [20, 0], transporter: [24, 0], wohnmobil: [38, 0], lkw: [72, 0] };

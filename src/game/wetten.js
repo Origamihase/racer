@@ -9,6 +9,7 @@
 // der Stream genauso wie ohne Wetten.
 import { WETTEN_LINES, viewerNameAt, fillTemplate } from '../data.js';
 import { mulberry32, fmtEuro } from '../util.js';
+import { folge } from '../zufall.js';
 import { scratchMarks } from './parts/ziel.js';
 
 /**
@@ -20,9 +21,10 @@ import { scratchMarks } from './parts/ziel.js';
 export const WETTE = { first: [80, 140], gap: [150, 260], offer: 12, stamm: 0.35, retry: 15, early: 120 };
 
 /**
- * Die Wetten. ok(g): passt sie gerade; make(g, rnd): Ziel, Frist (Sekunden, Infinity: keine), Einsatz und die Zahlen
- * für den Text; done/lost(g, w): gewonnen, verloren (sonst läuft sie weiter, bis die Frist um ist); halt(g): ruht
- * gerade (wie in einer Folge: Die Frist steht); show(g, w): Stand für die Zeile in der Jobliste (0..1).
+ * Die Wetten. ok(g): passt sie gerade; make(g, rnd): Ziel, Frist (Sekunden, Infinity: keine; mit uhr in Sekunden der
+ * Uhr des Spiels, Wetten.now), Einsatz und die Zahlen für den Text; done/lost(g, w): gewonnen, verloren (sonst läuft sie
+ * weiter, bis die Frist um ist); halt(g): ruht gerade (wie in einer Folge: Die Frist steht); show(g, w): Stand für die
+ * Zeile in der Jobliste (0..1).
  */
 export const WETTEN = {
   haarscharf: {
@@ -60,11 +62,16 @@ export const WETTEN = {
       return s > 75 && s < 600;
     },
     make: (g, rnd) => {
-      // in halben Minuten, etwas Luft über der Fahrzeit des Navis
-      const halbe = Math.ceil((g.navi.driveSecs() * (1.08 + 0.08 * rnd())) / 30);
+      // in halben Minuten, etwas Luft über der Fahrzeit des Navis – in der Uhr des Spiels, in der das Navi die Ankunft
+      // nennt (uhr; Audit 9, Befund ZA4, 16.12.2026: Die Frist kam aus der Fahrzeit in echten Sekunden, die Uhr läuft
+      // bis zum Ziel 1,4- bis 2,1-mal so schnell – „Hanau in unter 2 Minuten“, während das Navi um 18:01 „Ankunft
+      // 18:04“ zeigte, und gewonnen um 18:04). Der Einsatz bleibt, wie er war: nach der Fahrzeit in echten Sekunden.
+      const luft = 1.08 + 0.08 * rnd();
+      const halbe = Math.ceil((g.navi.clockSecs() * luft) / 30);
+      const echt = Math.ceil((g.navi.driveSecs() * luft) / 30);
       const min = Math.floor(halbe / 2);
       const dauer = (halbe % 2 ? (min ? `${min}½` : '½') : `${min}`) + (halbe === 2 ? ' Minute' : ' Minuten');
-      return { ort: g.navi.target.name, dauer, secs: halbe * 30, stake: Math.min(20, 5 + 5 * Math.floor(halbe / 4)), reached: g.stats.naviReached };
+      return { ort: g.navi.target.name, dauer, secs: halbe * 30, uhr: true, stake: Math.min(20, 5 + 5 * Math.floor(echt / 4)), reached: g.stats.naviReached };
     },
     // gewonnen, wenn er neben dem Brunnen steht: Dann zählt das Navi die Ankunft (naviReached). Rollt er vorbei
     // (navi.miss), ist das Ziel verpasst und die Wette verloren. Zwischen Zielpunkt und Halt ruht ihre Frist (halt): Den
@@ -76,7 +83,7 @@ export const WETTEN = {
     halt: (g) => !!g.navi.stopping,
     // (das Ziel ändert sich nach dem Zuschlag nicht mehr – sollte es doch, platzt die Wette, und niemand zahlt)
     void: (g, w) => !!g.navi.target && g.navi.target.name !== w.ort,
-    show: (g, w) => (g.t - w.t0) / w.secs,
+    show: (g, w) => (g.clock * 60 - w.t0) / w.secs,
   },
 };
 
@@ -90,7 +97,7 @@ export class Wetten {
 
   /** Neuer Stream: keine Wette, das erste Angebot nach WETTE.first Sekunden. */
   reset(seed) {
-    this.rnd = mulberry32(seed >>> 0);
+    this.rnd = folge(seed >>> 0);
     this.offer = null; // { kind, name, text, stake, until, note }
     this.bet = null; // die laufende Wette
     this.n = Math.floor(this.rnd() * 1000);
@@ -105,15 +112,26 @@ export class Wetten {
     return !g.tv && !g.charging && !g.automat && !(g.funkloch > 0) && !g.stuck && !g.navi.stopping && !(g.landmark && !g.landmark.greeted) && g.player.kmh > 40 && !(g.lava && (g.lava.on || g.lava.waiting));
   }
 
+  /**
+   * Die Zeit, in der die Wette w zählt (Sekunden): mit uhr die Uhr des Spiels, in der das Navi die Ankunft nennt
+   * (Game.clock), sonst die Spielsekunden.
+   */
+  now(w) {
+    return w && w.uhr ? this.g.clock * 60 : this.g.t;
+  }
+
   update(dt) {
     const g = this.g;
     if (this.offer && g.t > this.offer.until) this.expire();
     // (während einer Folge BrunnenTV oder beim Laden ruht die laufende Wette: Die Uhr steht, nichts zählt – die Wette
-    // aufs Navi-Ziel auch zwischen Zielpunkt und Halt am Brunnen, WETTEN.ziel halt)
+    // aufs Navi-Ziel auch zwischen Zielpunkt und Halt am Brunnen, WETTEN.ziel halt. Eine Wette in der Uhr des Spiels
+    // ruht um so viel, wie die Uhr seit dem letzten Bild weiterlief.)
     const b = this.bet;
+    const step = b && b.uhr ? this.now(b) - b.seen : dt;
+    if (b && b.uhr) b.seen = this.now(b);
     if (b && (g.tv || g.charging || g.automat || WETTEN[b.kind].halt?.(g))) {
-      b.t0 += dt;
-      b.end += dt;
+      b.t0 += step;
+      b.end += step;
       // (die Ankunft am Brunnen entscheidet die Wette aufs Navi-Ziel und beginnt im selben Augenblick die Folge:
       // gewonnen ist sie dann gleich, nicht erst nach der Folge)
       if (b.kind === 'ziel' && WETTEN.ziel.done(g, b)) this.finish('won');
@@ -152,7 +170,8 @@ export class Wetten {
     // (ein Brunnen oder Elsa, die gerade gegrüßt werden wollen, gehen vor: Die Hupe gilt ihnen)
     if (!o || this.bet || (g.landmark && g.landmark.seen && !g.landmark.greeted)) return false;
     this.offer = null;
-    this.bet = { ...o, ...o.w, t0: g.t, end: g.t + o.w.secs };
+    const t0 = this.now(o.w);
+    this.bet = { ...o, ...o.w, t0, end: t0 + o.w.secs, seen: t0 };
     this.stats.taken++;
     g.ui.dropKey('wette');
     g.ui.toast(`🤝 Wette gilt: ${o.text}`, 'good', 'wette');
@@ -178,7 +197,7 @@ export class Wetten {
     const W = WETTEN[b.kind];
     if (W.void && W.void(g, b)) return this.finish('void');
     if (W.done(g, b)) return this.finish('won');
-    if ((W.lost && W.lost(g, b)) || g.t > b.end) return this.finish('lost');
+    if ((W.lost && W.lost(g, b)) || this.now(b) > b.end) return this.finish('lost');
     // verglichen wird mit der zuletzt gezeigten Zeile; row() merkt sich die neue in shown, also nur, wenn sie gezeigt
     // wird (Audit 8, Befund S6, 16.12.2026: Verglichen wurde die neue Zeile mit sich selbst – die Jobliste zeigte Stand
     // und Restzeit vom Annehmen der Wette bis zu ihrem Ende unverändert)
@@ -194,7 +213,7 @@ export class Wetten {
     const b = this.bet;
     if (!b) return (this.shown = null);
     const progress = Math.max(0, Math.min(1, WETTEN[b.kind].show(g, b)));
-    const left = Number.isFinite(b.end) ? Math.max(0, Math.ceil(b.end - g.t)) : null;
+    const left = Number.isFinite(b.end) ? Math.max(0, Math.ceil(b.end - this.now(b))) : null;
     return (this.shown = { text: `🎲 ${b.text} (${fmtEuro(b.stake)} von ${b.name})`, progress, left });
   }
 

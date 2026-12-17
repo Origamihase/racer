@@ -4,7 +4,9 @@
 // Durchsage nicht halbwegs zeitnah abgespielt werden kann.“). Die echte Warteschlange (speech.js) in simulierten Streams
 // (sprache-probe.mjs messen: Live-Memes, Akku, Mini Adams Megafon):
 // - Niemand fällt einem anderen ins Wort: Mitten im Satz endet nur, was eine Folge BrunnenTV oder ein Ladestopp
-//   beendet (Szenen gehören sich allein) – keine gekaufte Durchsage, kein Satz des Sprachstudios wegen OMI.
+//   beendet (Szenen gehören sich allein) – keine gekaufte Durchsage, kein Satz des Sprachstudios wegen OMI. OMI beendet
+//   nur ihre eigene Ansage einer Ausfahrt, die nicht mehr stimmt: für ihre Richtigstellung oder, wenn keine mehr geht,
+//   ohne (Audit 9, N2; wann, prüft ansagen-test).
 // - Jeder Satz beginnt binnen seiner Frist (speech.js STALE, opts.stale) oder verfällt: die Ausfahrt („in 750 Metern“)
 //   und der Blitzer binnen weniger Sekunden, Mini Adams Megafon ebenso.
 // - Die Navi-Durchsage kommt immer (Besitzer, 26.11.2026), gekaufte Durchsagen verfallen nie und werden nie abgebrochen.
@@ -39,6 +41,33 @@ function ok(cond, msg) {
   ok(EXIT_CALL.stale <= 5 && RADAR.stale <= 5 && MEGAFON_STALE <= 6 && STALE.wichtig <= 30 && STALE.sonst <= 30, 'Fristen: Was nur im Moment gilt, wartet zu lange');
   sp.stopAll();
 }
+// wortlaut und ersetzt (Audit 9, N2): Ein Satz mit wortlaut lautet, wie es ist, wenn er beginnt, und entfällt, wenn er
+// dann nicht mehr gilt (null); eine Richtigstellung (ersetzt) beendet nur den Satz, den sie berichtigt, keinen anderen
+{
+  const sp = new Speech();
+  const log = [];
+  const o = (k, extra = {}) => ({ priority: true, stale: 30, ...extra, onStart: (d, text) => log.push(`${k}: ${text}`), onDrop: () => log.push(`${k} weg`) });
+  let plan = 'ab';
+  const A = o('A', { wortlaut: () => (plan ? `Ausfahrt ${plan}.` : null) });
+  sp.say('Eine gekaufte Durchsage spricht.', 'karla', o('D', { priority: false, stale: undefined }));
+  sp.say('Ausfahrt ab.', 'board', A);
+  sp.say('Ausfahrt neu.', 'board', o('X', { ersetzt: (cur) => cur.opts === A }));
+  ok(sp.current?.text === 'Eine gekaufte Durchsage spricht.' && !log.includes('D weg'), `ersetzt beendet einen anderen Satz: ${log.join(' | ')}`);
+  plan = 'bleibt';
+  sp.cancelCurrent();
+  ok(sp.current?.opts === A && log.includes('A: Ausfahrt bleibt.'), `wortlaut: nicht der Wortlaut beim Beginn: ${log.join(' | ')}`);
+  sp.say('Ausfahrt ab.', 'board', o('K', { ersetzt: (cur) => cur.opts === A }));
+  ok(log.includes('A weg') && sp.current?.text === 'Ausfahrt neu.', `ersetzt: der berichtigte Satz spricht weiter: ${log.join(' | ')}`);
+  sp.stopAll();
+  log.length = 0;
+  plan = null;
+  sp.say('Eine gekaufte Durchsage spricht.', 'karla', o('D', { priority: false, stale: undefined }));
+  sp.say('Ausfahrt ab.', 'board', o('B', { wortlaut: () => (plan ? `Ausfahrt ${plan}.` : null) }));
+  sp.say('Akku 20 Prozent.', 'board', o('C'));
+  sp.cancelCurrent();
+  ok(log.join(' | ') === 'D: Eine gekaufte Durchsage spricht. | B weg | C: Akku 20 Prozent.', `wortlaut null: ${log.join(' | ')}`);
+  sp.stopAll();
+}
 
 // --- im Stream -----------------------------------------------------------------------------------------------------
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });
@@ -48,14 +77,17 @@ ok(n > 300, `nur ${n} Sätze gemessen`);
 // Nach dem Nachlauf der Messung (sprache-probe.mjs) ist jeder Satz entschieden: ganz gesprochen, abgebrochen, verfallen
 // oder abgewiesen – keiner hängt noch in der Warteschlange (sonst entginge er den Prüfungen unten).
 for (const s of saetze.filter((x) => !x.ended && !x.cutBy && x.dropped === undefined && !x.rejected)) ok(false, `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) hängt nach dem Nachlauf noch in der Warteschlange`);
-for (const s of saetze.filter((x) => x.cutBy)) ok(s.cutBy === 'Beginn BrunnenTV' || s.cutBy === 'Ladestopp beginnt', `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) nach ${s.cutAfter.toFixed(1)} s abgebrochen von ${s.cutBy}`);
+const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
+const selbst = (s) => ANSAGE.test(s.text) && (s.cutBy === 'OMI nimmt die Ausfahrt zurück' || (/^OMI/.test(s.cutBy) && ANSAGE.test(s.cutByText || '')));
+for (const s of saetze.filter((x) => x.cutBy)) ok(s.cutBy === 'Beginn BrunnenTV' || s.cutBy === 'Ladestopp beginnt' || selbst(s), `${s.lauf} ${s.t0.toFixed(0)} s: „${s.text.slice(0, 50)}“ (${s.k}) nach ${s.cutAfter.toFixed(1)} s abgebrochen von ${s.cutBy}`);
 for (const s of saetze.filter((x) => x.started !== null)) ok(s.wait <= s.stale + DT + 0.3, `${s.lauf}: „${s.text.slice(0, 50)}“ (${s.k}) begann erst nach ${s.wait.toFixed(1)} s (Frist ${s.stale} s)`);
 for (const s of saetze.filter((x) => x.k === 'Navi-Durchsage')) ok(s.ended, `${s.lauf} ${s.t0.toFixed(0)} s: Navi-Durchsage „${s.text.slice(0, 50)}“ nicht ganz gesprochen`);
 for (const s of saetze.filter((x) => x.k === 'Sprachdurchsage (gekauft)')) ok(s.ended || (s.cutBy && s.cutBy !== '?' && !/OMI|Navi|Megafon/.test(s.cutBy)), `${s.lauf} ${s.t0.toFixed(0)} s: gekaufte Durchsage „${s.text.slice(0, 50)}“ ${s.dropped !== undefined ? 'verfallen' : s.rejected ? 'abgewiesen' : 'abgebrochen von ' + s.cutBy}`);
 const zahl = (k) => sum.get(k)?.n || 0;
 ok(zahl('OMI (Ausfahrt, Blitzer)') >= 10 && zahl('Navi-Durchsage') >= 8 && zahl('Megafon (Taste H)') >= 40 && zahl('Sprachdurchsage (gekauft)') >= 60, `zu wenig Anlässe: ${JSON.stringify([...sum].map(([k, r]) => [k, r.n]))}`);
 const cut = saetze.filter((x) => x.cutBy).length;
+const eigen = saetze.filter((x) => x.cutBy && selbst(x)).length;
 const drop = saetze.filter((x) => x.dropped !== undefined).length;
-console.log(`  ${n} Sätze in 4 Streams zu 15 min: ${cut} abgebrochen (nur durch den Beginn einer Szene), ${drop} verfallen, Navi-Durchsagen ${zahl('Navi-Durchsage')} ganz, gekaufte Durchsagen ${zahl('Sprachdurchsage (gekauft)')} ganz`);
+console.log(`  ${n} Sätze in 4 Streams zu 15 min: ${cut} abgebrochen (${cut - eigen} durch den Beginn einer Szene, ${eigen} Ansagen einer Ausfahrt, die OMI berichtigte), ${drop} verfallen, Navi-Durchsagen ${zahl('Navi-Durchsage')} ganz, gekaufte Durchsagen ${zahl('Sprachdurchsage (gekauft)')} ganz`);
 console.log(fails ? `sprache-test: ${fails} Fehler (${checks} Prüfungen)` : `sprache-test: alles gut (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

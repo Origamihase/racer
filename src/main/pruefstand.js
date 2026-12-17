@@ -18,12 +18,13 @@ import { tvRun } from '../scenes/tv.js';
 import { kgRun } from '../scenes/kaugummi.js';
 import { adamMood } from './mimik.js';
 import { firstTips } from './tipps.js';
-import { albumLast, redraw } from './bild.js';
+import { albumLast, redraw, takeAlbumShot } from './bild.js';
 import { xxlNav, xxlHorizon, HORIZON } from './fahrt.js';
 import { m } from '../scenes/context.js';
 import { Vehicle } from '../models/vehicles.js';
 import { places } from '../map/graph.js';
 import { regenDecel } from '../game/player.js';
+import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 
 export function installPruefstand() {
   const { game, traffic, scenery, cockpit, windshield, tesla, ui, menus, input, renderer, camera, save, facecam, scene, sky, road, xxl, gegen, pickups, auto } = m;
@@ -37,6 +38,10 @@ export function installPruefstand() {
     regenDecel,
     // für Prüfstände: Szene, three.js und die Weltmaterial-Fabrik (siehe curve.js)
     scene, THREE, W, sky, road,
+    // der Regenbogen einer Folge, mit eigenem Material wie dort (tools/browser-smoke.mjs, Schritt Shader vorgewärmt)
+    regenbogen: makeRegenbogen,
+    // die Kameras des Cockpits und des Seitenfensters der Facecam (tools/browser-smoke.mjs, Schritt Linksverkehr)
+    cockpitCam: m.cockpitCam, sideCam: m.sideCam,
     // der eine Stadtbaukasten des Spiels (die XXL-Welt baut ihre Orte daraus), auch für Prüfstände
     get city() {
       return cityKit();
@@ -88,6 +93,9 @@ export function installPruefstand() {
     get kaugummi() {
       return kgRun;
     },
+    // Standbild fürs Album aufnehmen wie am Ende einer Folge (r wie tvRun: f, isl, fi, tv.n; tools/browser-smoke.mjs:
+    // nicht aus einem verlorenen Grafik-Kontext)
+    albumShot: (r) => takeAlbumShot(r),
     /** Die Geräusche (src/audio.js): Prüfbilder schreiben mit, was eine Szene abspielt. */
     get ton() {
       return m.audio;

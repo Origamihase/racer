@@ -47,7 +47,10 @@ const { MapScreen } = await import('../src/ui/mapscreen.js');
 const { DEFAULT_SAVE } = await import('../src/save.js');
 
 // Horcher an Fenster und Leinwand (die Knöpfe verschwinden mit ihrem Abschnitt), Bildschleifen, Beobachter
-const stand = () => ({ horcher: [...live.values()].filter((t) => t === window || t.tag === 'canvas').length, schleifen: rafs.size, beobachter: obs.size });
+// (gezählt über dem Stand nach dem Laden der Module: Wer ein Modul lädt, das beim Laden einen dauerhaften Horcher am Fenster
+// anlegt – der Fehlerkasten für 'error' und 'unhandledrejection' –, hat damit nichts der Karte; Audit 9, 17.12.2026)
+const basis = [...live.values()].filter((t) => t === window).length;
+const stand = () => ({ horcher: [...live.values()].filter((t) => t === window || t.tag === 'canvas').length - basis, schleifen: rafs.size, beobachter: obs.size });
 const m = new MapScreen();
 const d = { save: structuredClone(DEFAULT_SAVE) };
 m.mount(lauscht(node('section')), d);

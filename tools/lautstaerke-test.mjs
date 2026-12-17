@@ -2,7 +2,7 @@
 // Sprachstudio, Durchsagen, Ansagen) und Effekte (alle Geräusche aus src/audio.js). Beide neuen Regler werden geprüft
 // gespeichert, wirken nur auf ihren Teil und mal dem Gesamtregler. (Michael, 07.12.2026)
 // node tools/lautstaerke-test.mjs
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { DEFAULT_SAVE, cleanSettings } from '../src/save.js';
 import { Audio } from '../src/audio.js';
 import { mainSource } from './lib/main-source.mjs';
@@ -87,6 +87,83 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
   s.say('Hallo Partypeople');
   ok(spoken.length === 1, 'Sprachausgabe hat nicht gesprochen');
   ok(spoken[0] && spoken[0].volume > 0 && spoken[0].volume <= 0.4 + 1e-9, `Äußerung mit Lautstärke ${spoken[0]?.volume} statt ≤ 0,4`);
+}
+
+// iPhone/iPad: WebKit lässt el.volume nicht schreiben – „Ton aus“ und ein Regler auf 0 machen trotzdem jedes
+// <audio>-Element still (Radio: Live-Sender und Lied über muted; Wololo spielt dann gar nicht). (Audit 9, Befund BR3,
+// 16.12.2026: Das Radio regelte alles nur über el.volume und spielte dort nach „Ton aus“ mit voller Lautstärke weiter.)
+{
+  const { Radio, RADIO } = await import('../src/radio.js');
+  const { WOLOLO } = await import('../src/audio.js');
+  /** <audio> wie auf dem iPhone: volume bleibt 1, was man auch schreibt; hörbar, solange es spielt und nicht muted ist. */
+  const iphone = () => {
+    const el = { src: '', paused: true, muted: false, on: {}, currentTime: 0, preload: '', loop: false };
+    Object.defineProperty(el, 'volume', { get: () => 1, set: () => {} });
+    el.addEventListener = (k, f) => (el.on[k] ||= []).push(f);
+    el.emit = (k) => (el.on[k] || []).forEach((f) => f());
+    el.play = () => ((el.paused = false), Promise.resolve());
+    el.pause = () => (el.paused = true);
+    el.removeAttribute = (k) => k === 'src' && (el.src = '');
+    el.load = () => {};
+    return el;
+  };
+  const hoerbar = (el) => !!el && !el.paused && !el.muted && el.volume > 0;
+  const song = RADIO.stations.findIndex((x) => x.song);
+  for (const [name, index] of [['Live-Sender', 0], ['Lied', song]]) {
+    let el = null;
+    const r = new Radio(() => (el = iphone()));
+    r.tune(index);
+    el.emit('playing');
+    const lauf = (o, n = 30) => {
+      for (let i = 0; i < n; i++) r.update(1 / 30, o);
+    };
+    lauf({ sound: true, gain: 0.4 });
+    ok(hoerbar(el), `iPhone, ${name}: Das Radio ist mit Ton nicht zu hören`);
+    lauf({ sound: false, gain: 0.4 });
+    ok(!hoerbar(el), `iPhone, ${name}: „Ton aus“ – das Radio spielt weiter (el.volume wirkt dort nicht)`);
+    lauf({ sound: true, gain: 0 });
+    ok(!hoerbar(el), `iPhone, ${name}: Regler auf 0 – das Radio spielt weiter`);
+    lauf({ sound: true, gain: 0.4, duck: true });
+    ok(hoerbar(el), `iPhone, ${name}: Beim Sprechen verstummt das Radio ganz`);
+  }
+  // ein Lied, das im Stream auf seine Ansage wartet, während der Ton aus ist: Auch danach bleibt es stumm
+  {
+    let el = null;
+    const r = new Radio(() => (el = iphone()));
+    r.tune(0);
+    r.update(1 / 30, { sound: false });
+    r.tune(song, { cue: true });
+    r.update(1 / 30, { sound: false });
+    r.release();
+    ok(!hoerbar(el), 'iPhone: Ein Lied nach seiner Ansage spielt bei „Ton aus“ hörbar los');
+  }
+  // Wololo: ohne Ton oder mit einem Regler auf 0 spielt der Clip gar nicht
+  for (const [name, stell] of [['Ton aus', (a) => (a.enabled = false)], ['Effekte 0', (a) => (a.effects = 0)], ['Gesamt 0', (a) => (a.volume = 0)]]) {
+    let el = null;
+    const a = new Audio(() => (el = iphone()));
+    stell(a);
+    a.wololo();
+    ok(!hoerbar(el), `iPhone, Wololo bei ${name}: Der Clip ist zu hören`);
+  }
+  ok(WOLOLO.vol > 0, 'Wololo ohne Lautstärke');
+  // Wächter über ganz src/: Wer ein <audio>-Element baut, ist hier oben auf dem iPhone geprüft
+  const GEPRUEFT = ['radio.js', 'audio.js'];
+  const MEDIEN = /new window\.Audio\(|createElement\(\s*['"](audio|video)['"]/;
+  const dateien = (dir) =>
+    readdirSync(dir).flatMap((f) => {
+      const p = new URL(f, dir);
+      return statSync(p).isDirectory() ? dateien(new URL(f + '/', dir)) : f.endsWith('.js') ? [p] : [];
+    });
+  const src = new URL('../src/', import.meta.url);
+  const wer = [];
+  for (const p of dateien(src)) {
+    const name = p.href.slice(src.href.length);
+    const zeile = readFileSync(p, 'utf8').split('\n').find((z) => MEDIEN.test(z) && !/^\s*(\/\/|\*)/.test(z));
+    if (!zeile) continue;
+    wer.push(name);
+    ok(GEPRUEFT.includes(name), `src/${name} baut ein <audio>-Element (${zeile.trim().slice(0, 60)}): Auf dem iPhone wirkt el.volume nicht – bei „Ton aus“ und Regler 0 stumm schalten (muted oder gar nicht spielen) und hier oben prüfen`);
+  }
+  ok(wer.length >= 2 && MEDIEN.test("document.createElement('audio')") && !MEDIEN.test('new Audio()'), `Wächter findet nur ${wer} – sucht er noch richtig?`);
 }
 
 // Einstellungen und Verdrahtung

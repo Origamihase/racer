@@ -8,6 +8,18 @@
 //   nach einem roten Schritt laufen soll, nimmt `!cancelled()`;
 // - ein Prüfschritt (`npm run …`), der auch nach einem roten Schritt läuft, hat eine eigene Zeitgrenze (timeout-minutes),
 //   damit er nicht die ganze Zeit des Jobs aufbraucht.
+// Dazu, was eine rote Prüfung grün meldet oder Pages trotz roter Prüfung veröffentlicht (Code-Audit 9, Befund WT3,
+// 16.12.2026: der Wächter las nur die Bedingungen der Schritte, sechs solche Änderungen an ci.yml ließ er durch):
+// - `continue-on-error` an keinem Schritt und keinem Job, außer den Ausnahmen mit Grund (WEITER);
+// - eine Zeile, die prüft (npm test, npm run, npm ci, node tools/…, node build.mjs, npx), endet nicht mit `|| true` oder
+//   etwas anderem, das den Fehler schluckt, und kein `set +e` im selben Block;
+// - geht eine Zeile, die prüft, in eine Pipe (`| tee …`), steht im selben Block vorher `set -o pipefail` (ohne `shell:`
+//   läuft ein Schritt mit `bash -e`, ohne pipefail: Der Exit-Code ist der von tee);
+// - Pages hängt an jedem Job von ci.yml außer den freiwilligen (FREIWILLIG), und kein Job hat `always()`, `failure()`
+//   oder `cancelled()` in seiner Bedingung, außer den Ausnahmen mit Grund (NACH_ROT);
+// - ein Vergleichsstand (git fetch) ist ein fester Commit, kein Zweig: Der Bilderbogen holte main mit github.base_ref,
+//   bei „Re-run“ Stunden später also ein anderes main als die Basis des geprüften Merge-Commits (Befund WT6).
+// Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
 // node tools/ci-test.mjs
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -24,15 +36,32 @@ function ok(cond, msg) {
 
 const ORDNER = join(dirname(fileURLToPath(import.meta.url)), '..', '.github', 'workflows');
 
+// continue-on-error mit Grund: [Datei, Job, id oder Name des Schritts (null: der Job selbst), Grund]
+const WEITER = [
+  ['ci.yml', 'pages', 'deploy', 'erster Versuch der Veröffentlichung; schlägt er fehl, folgt nach einer Minute ein zweiter ohne continue-on-error, der den Job rot macht (Code-Audit 6, Befund 8)'],
+];
+// Jobs mit always()/failure()/cancelled() in der Bedingung: [Datei, Job, Grund]
+const NACH_ROT = [
+  ['ruettel.yml', 'melden', 'meldet das Ergebnis der Nacht im Issue, gerade wenn die Prüfstände rot waren; prüft selbst nichts'],
+];
+// Jobs von ci.yml, an denen Pages nicht hängt: [Job, Grund]
+const FREIWILLIG = [
+  ['safari', 'Safari-Probe, kein Pflicht-Check, bis sie eine Weile verlässlich grün war (Kopf von ci.yml)'],
+];
+// eine Zeile, die prüft oder baut, was geprüft wird
+const PRUEFT = /\b(npm\s+(test|run|ci)\b|npx\s|node\s+(tools\/|build\.mjs))/;
+
 /**
- * Die Schritte eines Workflows (nach der Einrückung, wie die Workflows hier geschrieben sind: Jobs mit 2, ihre
- * Schlüssel mit 4, Schritte mit 6 Leerzeichen und „- “): [{ job, name, if, uses, run, timeout }].
+ * Jobs und Schritte eines Workflows (nach der Einrückung, wie die Workflows hier geschrieben sind: Jobs mit 2, ihre
+ * Schlüssel mit 4, Schritte mit 6 Leerzeichen und „- “, deren Schlüssel mit 8): [{ name, if, needs, weiter, steps:
+ * [{ job, name, id, if, uses, run, shell, timeout, weiter }] }].
  */
-function schritte(text) {
-  const out = [];
+function lesen(text) {
+  const jobs = [];
   let job = null;
   let inJobs = false;
   let inSteps = false;
+  let inNeeds = false;
   let cur = null;
   let runBlock = false;
   for (const zeile of text.split('\n')) {
@@ -40,26 +69,42 @@ function schritte(text) {
     const ein = zeile.search(/\S/);
     if (ein === 0) {
       inJobs = /^jobs:\s*$/.test(zeile);
-      inSteps = false;
+      inSteps = inNeeds = false;
       cur = null;
       continue;
     }
     if (inJobs && ein === 2) {
-      job = zeile.trim().replace(/:$/, '');
-      inSteps = false;
+      job = { name: zeile.trim().replace(/:$/, ''), if: '', needs: [], weiter: '', steps: [] };
+      jobs.push(job);
+      inSteps = inNeeds = false;
       cur = null;
       continue;
     }
     if (inJobs && ein === 4) {
       inSteps = /^steps:\s*$/.test(zeile.trim());
+      inNeeds = false;
       cur = null;
+      const m = /^([\w-]+):\s*(.*)$/.exec(zeile.trim());
+      if (m && job) {
+        const [, key, wert] = m;
+        if (key === 'if') job.if = wert;
+        else if (key === 'continue-on-error') job.weiter = wert;
+        else if (key === 'needs') {
+          job.needs = wert.replace(/[[\]]/g, '').split(',').map((s) => s.trim()).filter(Boolean);
+          inNeeds = wert === '';
+        }
+      }
+      continue;
+    }
+    if (inNeeds && ein === 6 && zeile.trimStart().startsWith('- ')) {
+      job.needs.push(zeile.trimStart().slice(2).trim());
       continue;
     }
     if (!inSteps) continue;
     let rest;
     if (ein === 6 && zeile.trimStart().startsWith('- ')) {
-      cur = { job, name: '', if: '', uses: '', run: '', timeout: null };
-      out.push(cur);
+      cur = { job: job.name, name: '', id: '', if: '', uses: '', run: '', shell: '', timeout: null, weiter: '' };
+      job.steps.push(cur);
       rest = zeile.trimStart().slice(2);
       runBlock = false;
     } else if (ein === 8 && cur) {
@@ -73,33 +118,98 @@ function schritte(text) {
     if (!m) continue;
     const [, key, wert] = m;
     if (key === 'name') cur.name = wert;
+    else if (key === 'id') cur.id = wert;
     else if (key === 'if') cur.if = wert;
     else if (key === 'uses') cur.uses = wert;
+    else if (key === 'shell') cur.shell = wert;
+    else if (key === 'continue-on-error') cur.weiter = wert;
     else if (key === 'timeout-minutes') cur.timeout = Number(wert);
     else if (key === 'run') {
       cur.run = wert === '|' ? '' : wert;
       runBlock = wert === '|';
     }
   }
-  return out;
+  return jobs;
 }
 
-const alle = [];
-for (const datei of readdirSync(ORDNER).filter((f) => /\.ya?ml$/.test(f))) {
-  for (const s of schritte(readFileSync(join(ORDNER, datei), 'utf8'))) alle.push({ ...s, datei });
-}
-const wer = (s) => `${s.datei}, Job ${s.job}, Schritt „${s.name || s.uses || s.run.split('\n')[0]}“`;
-for (const s of alle) {
-  const immer = /\balways\(\)/.test(s.if);
-  const auchNachRot = immer || /!\s*cancelled\(\)/.test(s.if) || /\bfailure\(\)/.test(s.if);
-  if (immer) {
-    ok(/^actions\/upload-artifact@/.test(s.uses), `${wer(s)}: \`if: ${s.if}\` läuft auch nach einem Abbruch (neuer Push, Zeitgrenze des Jobs) weiter – always() nur zum Hochladen von Artefakten, sonst \`if: \${{ !cancelled() }}\``);
+/** Alle Regeln über die Workflows { datei: text }; gibt die Verstöße zurück (und die gelesenen Jobs). */
+function pruefe(dateien) {
+  const fehler = [];
+  const jobsJe = {};
+  const alle = [];
+  for (const [datei, text] of Object.entries(dateien)) {
+    jobsJe[datei] = lesen(text);
+    for (const j of jobsJe[datei]) for (const s of j.steps) alle.push({ ...s, datei });
   }
-  if (auchNachRot && /\bnpm run\b/.test(s.run)) {
-    ok(s.timeout > 0, `${wer(s)}: läuft auch nach einem roten Schritt (\`if: ${s.if}\`), hat aber keine eigene Zeitgrenze (timeout-minutes)`);
+  const wer = (s) => `${s.datei}, Job ${s.job}, Schritt „${s.name || s.id || s.uses || s.run.split('\n')[0]}“`;
+  for (const s of alle) {
+    const immer = /\balways\(\)/.test(s.if);
+    const auchNachRot = immer || /!\s*cancelled\(\)/.test(s.if) || /\bfailure\(\)/.test(s.if);
+    if (immer && !/^actions\/upload-artifact@/.test(s.uses)) {
+      fehler.push(`${wer(s)}: \`if: ${s.if}\` läuft auch nach einem Abbruch (neuer Push, Zeitgrenze des Jobs) weiter – always() nur zum Hochladen von Artefakten, sonst \`if: \${{ !cancelled() }}\``);
+    }
+    if (auchNachRot && /\bnpm run\b/.test(s.run) && !(s.timeout > 0)) {
+      fehler.push(`${wer(s)}: läuft auch nach einem roten Schritt (\`if: ${s.if}\`), hat aber keine eigene Zeitgrenze (timeout-minutes)`);
+    }
+    // continue-on-error: der Schritt ist grün, was immer er meldet
+    if (s.weiter && s.weiter !== 'false' && !WEITER.some(([d, j, w]) => d === s.datei && j === s.job && (w === s.id || w === s.name))) {
+      fehler.push(`${wer(s)}: \`continue-on-error: ${s.weiter}\` – ein roter Schritt meldet so grün (Ausnahmen mit Grund in WEITER, tools/ci-test.mjs)`);
+    }
+    // was den Fehler einer Prüfung schluckt: `|| true` und Verwandte, set +e; Pipes ohne pipefail
+    const zeilen = s.run.split('\n');
+    let pipefail = /\bpipefail\b/.test(s.shell) || s.shell === 'bash';
+    for (const z of zeilen) {
+      if (/^set\s+(-\w*o\s+pipefail|-o\s+pipefail)/.test(z) || /\bset\s+-\w*e\w*o\s+pipefail\b/.test(z)) pipefail = true;
+      if (/^set\s+\+\w*e/.test(z) && zeilen.some((y) => PRUEFT.test(y))) fehler.push(`${wer(s)}: \`${z}\` – danach bricht eine rote Prüfung den Schritt nicht mehr ab`);
+      if (/\bgit\s+fetch\b/.test(z) && /github\.(base_ref|head_ref|ref_name)\b|\borigin\s+["']?(main|master)\b|refs\/heads\//.test(z)) {
+        fehler.push(`${wer(s)}: \`${z}\` – holt einen Zweig, der weiterwandert; ein Vergleichsstand ist ein fester Commit (die Basis des geprüften Merge-Commits)`);
+      }
+      if (!PRUEFT.test(z)) continue;
+      // (Zeichen in Anführungszeichen zählen nicht: sed "s|a|b|" ist keine Pipe)
+      const nackt = z.replace(/'[^']*'|"(?:[^"\\]|\\.)*"/g, '""');
+      if (/\|\|(?!\s*(exit\s+[1-9]|false\b|\{[^}]*\bexit\s+[1-9][^}]*\}))/.test(nackt)) {
+        fehler.push(`${wer(s)}: \`${z}\` – das \`||\` schluckt den Fehler der Prüfung, der Schritt bleibt grün`);
+      }
+      if (/(^|[^|])\|(?!\|)/.test(nackt) && !pipefail) {
+        fehler.push(`${wer(s)}: \`${z}\` – eine Prüfung in einer Pipe ohne \`set -o pipefail\` davor: Der Schritt meldet den Exit-Code des letzten Befehls (tee), nicht den der Prüfung`);
+      }
+    }
   }
+  for (const [datei, jobs] of Object.entries(jobsJe)) {
+    for (const j of jobs) {
+      if (j.weiter && j.weiter !== 'false' && !WEITER.some(([d, n, w]) => d === datei && n === j.name && w === null)) {
+        fehler.push(`${datei}, Job ${j.name}: \`continue-on-error: ${j.weiter}\` am Job – ein roter Job zählt so als grün (für Pages und die Pflicht-Checks)`);
+      }
+      if (/\b(always|failure|cancelled)\(\)/.test(j.if) && !NACH_ROT.some(([d, n]) => d === datei && n === j.name)) {
+        fehler.push(`${datei}, Job ${j.name}: \`if: ${j.if}\` – der Job läuft auch nach roten Jobs, von denen er abhängt (Ausnahmen mit Grund in NACH_ROT)`);
+      }
+    }
+  }
+  // Pages: veröffentlicht nur, wenn jeder Pflicht-Job von ci.yml grün ist
+  const ci = jobsJe['ci.yml'] || [];
+  const pages = ci.filter((j) => j.steps.some((s) => /^actions\/deploy-pages@/.test(s.uses)));
+  if (pages.length !== 1) fehler.push(`ci.yml: ${pages.length} Jobs veröffentlichen auf Pages (erwartet genau einer)`);
+  for (const p of pages) {
+    const fehlt = ci.filter((j) => j !== p && !FREIWILLIG.some(([n]) => n === j.name) && !p.needs.includes(j.name)).map((j) => j.name);
+    if (fehlt.length) fehler.push(`ci.yml, Job ${p.name}: veröffentlicht, ohne auf ${fehlt.join(', ')} zu warten (needs: [${p.needs.join(', ')}]) – Pages ginge auch mit roter Prüfung live`);
+  }
+  for (const [n] of FREIWILLIG) if (!ci.some((j) => j.name === n)) fehler.push(`ci.yml: der freiwillige Job ${n} (FREIWILLIG) existiert nicht mehr – Liste nachführen`);
+  // die Ausnahme selbst: auf den ersten Versuch folgt ein zweiter, der rot werden darf
+  for (const [d, j, w] of WEITER) {
+    const job = (jobsJe[d] || []).find((x) => x.name === j);
+    const i = job ? job.steps.findIndex((s) => s.id === w || s.name === w) : -1;
+    const zweiter = i >= 0 ? job.steps.slice(i + 1).find((s) => s.uses && s.uses === job.steps[i].uses) : null;
+    if (!zweiter || zweiter.weiter) fehler.push(`${d}, Job ${j}: die Ausnahme „${w}“ in WEITER braucht danach einen zweiten Versuch ohne continue-on-error`);
+  }
+  return { fehler, alle, jobsJe };
 }
-// (gegen einen Leser, der nichts findet: die bekannten Schritte müssen darunter sein)
+
+const echt = {};
+for (const datei of readdirSync(ORDNER).filter((f) => /\.ya?ml$/.test(f))) echt[datei] = readFileSync(join(ORDNER, datei), 'utf8');
+const { fehler, alle, jobsJe } = pruefe(echt);
+for (const f of fehler) ok(false, f);
+
+// (gegen einen Leser, der nichts findet: die bekannten Schritte und Jobs müssen darunter sein)
 const name = (t) => alle.find((s) => s.name.startsWith(t));
 ok(alle.length > 40, `nur ${alle.length} Schritte in den Workflows gelesen`);
 for (const t of ['Pedal-Probe', 'Flimmern in Schritttempo']) {
@@ -107,6 +217,31 @@ for (const t of ['Pedal-Probe', 'Flimmern in Schritttempo']) {
   ok(!!s && s.if !== '' && /npm run/.test(s.run), `Schritt „${t}“ nicht gefunden oder ohne Bedingung (${JSON.stringify(s)})`);
 }
 ok(alle.filter((s) => /\balways\(\)/.test(s.if)).length >= 3, 'die Schritte zum Hochladen mit always() fehlen im Gelesenen');
+const ciJobs = (jobsJe['ci.yml'] || []).map((j) => j.name);
+ok(['pruefen', 'browser', 'dauerfahrt', 'szenen', 'klick', 'safari', 'welt', 'pages'].every((j) => ciJobs.includes(j)), `Jobs in ci.yml: ${ciJobs.join(', ')}`);
+ok(alle.some((s) => s.run === 'npm test') && alle.some((s) => /set -o pipefail/.test(s.run) && /\| tee/.test(s.run)), 'Schritt „Prüfstände“ (npm test) oder die Pipe mit pipefail nicht gelesen');
 
-console.log(`ci-test: ${checks - fails}/${checks} Prüfungen bestanden (${alle.length} Schritte)`);
+// --- Gegenproben: dieselbe Änderung am echten ci.yml (im Speicher) muss anschlagen --------------------------------------
+const GEGEN = [
+  ['`npm test || true`', (t) => t.replace(/^(\s*run: npm test)\s*$/m, '$1 || true'), /schluckt den Fehler/],
+  ['`continue-on-error: true` am Schritt mit npm test', (t) => t.replace(/^(\s*)(run: npm test)\s*$/m, '$1continue-on-error: true\n$1$2'), /continue-on-error: true` – ein roter Schritt/],
+  ['Pages ohne den letzten Job in needs', (t) => t.replace(/^(\s*needs: \[[^\]]*?),\s*[\w-]+\]/m, '$1]'), /ohne auf [\w, -]+ zu warten/],
+  ['Pipe ohne `set -o pipefail`', (t) => t.replace(/^\s*set -o pipefail\s*\n/gm, ''), /ohne `set -o pipefail`/],
+  ['`always()` in der Bedingung von Pages', (t) => t.replace(/^(\s*needs: \[[^\]]*\]\s*\n\s*if: )/m, '$1always() && '), /Job pages: `if: always\(\)/],
+  ['`continue-on-error: true` am Job der Klick-Probe', (t) => t.replace(/^(  klick:\n(?:    .*\n)*?    timeout-minutes: \d+\n)/m, '$1    continue-on-error: true\n'), /Job klick: `continue-on-error: true` am Job/],
+  ['`|| true` hinter einer Prüfung mit Pipe', (t) => t.replace(/(npm run welt -- --facecam \| tee facecam\.log)/, '$1 || true'), /schluckt den Fehler/],
+  ['`set +e` vor den Prüfständen', (t) => t.replace(/^(\s*)run: npm test\s*$/m, '$1run: |\n$1  set +e\n$1  npm test'), /set \+e/],
+  ['Bilderbogen gegen main von jetzt', (t) => t.replace(/^(\s*)git fetch --depth=1 origin "\$basis"\s*$/m, '$1git fetch --depth=1 origin "${{ github.base_ref }}"'), /holt einen Zweig/],
+];
+for (const [was, aendern, erwartet] of GEGEN) {
+  const t = aendern(echt['ci.yml']);
+  if (t === echt['ci.yml']) {
+    ok(false, `Gegenprobe „${was}“: Stelle in ci.yml nicht gefunden – Gegenprobe an ci.yml anpassen`);
+    continue;
+  }
+  const r = pruefe({ ...echt, 'ci.yml': t });
+  ok(r.fehler.some((f) => erwartet.test(f)), `Gegenprobe „${was}“ schlägt nicht an (${r.fehler.length} Meldungen: ${r.fehler.join(' | ').slice(0, 300)})`);
+}
+
+console.log(`ci-test: ${checks - fails}/${checks} Prüfungen bestanden (${alle.length} Schritte, ${GEGEN.length} Gegenproben)`);
 if (fails) process.exit(1);

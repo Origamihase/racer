@@ -9,6 +9,7 @@
 // Die Daten sind gepackt (deflate) und werden einmal beim Start ausgepackt: loadLandscape() (asynchron, Browser und
 // Node haben DecompressionStream). Bis dahin liefern die Abfragen „nichts“ (kein Wald, Höhe 0), nie einen Fehler.
 import { GRIDS, PACKED, RAW_BYTES, HMAX } from './landscape-data.js';
+import { rufe } from '../ui/errorbox.js';
 
 let ready = false;
 let loading = null;
@@ -49,7 +50,8 @@ export function loadLandscape() {
     }
     ready = true;
     version++;
-    for (const f of listeners) f();
+    // (jeder erfährt es, auch wenn einer davor wirft, und die Landschaft gilt als geladen – Audit 9, Befund LF1)
+    for (const f of listeners) rufe(f, 'Landschaft');
   })();
   return loading;
 }

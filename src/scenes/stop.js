@@ -188,6 +188,27 @@ export function stopTick() {
   if (r.skipT >= 0 && t - r.skipT >= 0.25) m.game.akku.skip();
 }
 
+/**
+ * Szene ohne Übergabe abräumen (neuer Stream oder Titel, main/fahrt.js xxlStart): jedes Feld wie nach dem Laden –
+ * Gang, Licht, Tempo, Kamera, Zeitmarken –, die Verweise auf den alten Park los (xxl.reset hat ihn schon abgebaut), das
+ * Popcorn aus seiner Maschine und die Klappe zu. Gebaut bleibt, was jeder Stopp wieder benutzt (pop, Vektoren, q).
+ * (Audit 9, Befund ZS2, 16.12.2026: xxlStart setzte nur on und fadeT zurück. „Neustart“, während der Wagen rückwärts in
+ * die Bucht setzte, ließ rev stehen: Rückfahrlicht und Rückfahrkamera blieben im nächsten Stream in D an, bis zum Ende
+ * des nächsten Ladestopps; das Popcorn hing am abgebauten Park und hielt ihn im Speicher)
+ */
+export function stopReset() {
+  const r = stopRun;
+  if (r.on) {
+    if (r.port) r.port.set(0, 0);
+    m.tesla.setWindow(0);
+  }
+  if (r.pop) {
+    r.pop.update(0, false);
+    r.pop.group.removeFromParent();
+  }
+  Object.assign(r, { on: false, c: null, town: null, rig: null, port: null, v: 0, rev: false, brake: false, gear: 'D', inside: false, skipT: -1, fadeT: 0, done: {} });
+}
+
 /** Nach der Welt: Wagen und Kamera dieses Bilds. Ergebnis: { inside (Kamera im Cockpit), look (Mini Adam) }. */
 export function stopPlace(dt) {
   const r = stopRun;

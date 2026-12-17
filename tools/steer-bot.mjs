@@ -4,9 +4,15 @@
 // ziehen bzw. wie die Bedienung „Wischen“ gedacht ist: Spurwechsel wischen, Korrekturen ziehen).
 // Dazu Kurvenstrecken (Autobahnbögen, S-Kurven, Warnkurven, Landstraße) je Stufe der Kurvenhilfe.
 //
-//   node tools/steer-bot.mjs [km je Variante (300)] [--only=Name] [--seeds=Fahrer (3)] [--gerade | --kurven]
-import { Traffic } from '../src/world/traffic.js';
-import { CAR_TYPES } from '../src/models/vehicles.js';
+// Für die KI des Verkehrs (17.12.2026) ist er der Maßstab der Schwierigkeit: Die Fahrweise „Zügig“ überholt, wenn sie
+// hinter einem Langsameren festhängt (die anderen bleiben hinter Lkw auf der rechten Spur und messen den Verkehr
+// kaum). Verglichen wird derselbe Bot mit denselben Keimen gegen den alten und den neuen Verkehr, z. B.
+//   node tools/steer-bot.mjs 3200 "--only=Zügig: will vorankommen, 230" --gerade --seeds=32
+//
+//   node tools/steer-bot.mjs [km je Variante (300)] [--only=Name[|Name]] [--seeds=Fahrer (3)] [--gerade | --kurven]
+import { LaborVerkehr } from './lib/verkehrslabor.mjs';
+import * as VERKEHR from '../src/world/traffic.js';
+import { zufallKeim } from '../src/zufall.js';
 import { Player, KMH } from '../src/game/player.js';
 import { PROFILES } from '../src/game/trip.js';
 import { ROAD } from '../src/textures.js';
@@ -16,13 +22,18 @@ import { fileURLToPath } from 'url';
 
 const args = process.argv.slice(2);
 const KM = +(args.find((a) => /^\d+(\.\d+)?$/.test(a)) || 300);
+// --only=Name: nur Varianten, deren Name das enthält; mehrere mit | getrennt
 const ONLY = (args.find((a) => a.startsWith('--only=')) || '').slice(7);
+const nur = (name) => !ONLY || ONLY.split('|').some((o) => name.includes(o));
 // Fahrer (Startwerte) je Variante; zusammen fahren sie KM Kilometer
 const SEEDS = +((args.find((a) => a.startsWith('--seeds=')) || '').slice(8) || 3);
 // nur einer der beiden Teile: --gerade (Autobahn mit Verkehr) oder --kurven
 const PART = args.includes('--gerade') ? 'gerade' : args.includes('--kurven') ? 'kurven' : '';
 // zum Abstimmen: Kennwerte der Lenkung überschreiben, z. B. STEER='{"down":31.5}'
 if (process.env.STEER) Object.assign(STEER, JSON.parse(process.env.STEER));
+// ebenso die unachtsamen Fahrer des Verkehrs (traffic.js UNACHTSAM), z. B. UNACHTSAM='{"wurf":0.08,"mehr":0.2}'
+// (über den Namensraum gelesen: Am Stand vor dem 17.12.2026 gibt es UNACHTSAM nicht – der Bot fährt auch gegen ihn)
+if (process.env.UNACHTSAM && VERKEHR.UNACHTSAM) Object.assign(VERKEHR.UNACHTSAM, JSON.parse(process.env.UNACHTSAM));
 const FPS = 60;
 const DT = 1 / FPS;
 const LANE = (i) => ROAD.laneCenter(i);
@@ -40,33 +51,9 @@ function mulberry(seed) {
 }
 const nativeRandom = Math.random;
 
-// --- Verkehr mit Attrappen statt three.js-Fahrzeugen ---------------------------------------------------
-const STUB = {
-  group: { position: { set() {} }, rotation: { y: 0 }, visible: true },
-  setBrake() {},
-  setBlink() {},
-  updateLights() {},
-  setPoliceText() {},
-};
-class BotTraffic extends Traffic {
-  acquire(kind) {
-    const T = CAR_TYPES[kind === 'polizei' ? 'kombi' : kind];
-    const dims = kind === 'lkw' ? { length: 16.5, width: 2.55, height: 4 } : { length: T.L, width: T.half * 2 + 0.12, height: T.H };
-    return { ...STUB, group: { position: { set() {} }, rotation: { y: 0 }, visible: true }, kind, ...dims };
-  }
-  releaseVehicle() {}
-}
+// --- Verkehr mit Attrappen statt three.js-Fahrzeugen: aus dem Verkehrslabor (tools/lib/verkehrslabor.mjs) ---------
 const scene = { add() {} };
 const rain = { emit() {} };
-// Die Verkehrslogik stellt beim Wetterwechsel Fahrzeugmaterialien um (Leinwand-Texturen): ein stummes Leinwand-Double
-if (typeof document === 'undefined') {
-  const ctx = new Proxy(function () {}, {
-    get: (o, k) => (k === 'measureText' ? () => ({ width: 10 }) : ctx),
-    apply: () => ctx,
-    set: () => true,
-  });
-  globalThis.document = { createElement: () => ({ width: 0, height: 0, style: {}, getContext: () => ctx }) };
-}
 
 // --- die alte Lenkung (Stand vor Paket H, aus src/game/player.js übernommen) ------------------------------
 class LegacyPlayer extends Player {
@@ -237,6 +224,10 @@ const STYLES = {
   flink: { late: 1.5, tol: 0.3 },
   // Kilometer-Fresser: wie „ruhig“, schaut zum Bremsen aber nur 70 m voraus (bei 230 gegen 90 km/h zu wenig)
   fresser: { late: 2.4, tol: 0.3, short: true },
+  // will vorankommen: wie „ruhig“, überholt aber auch, wenn es nicht eng wird – hängt er hinter einem Langsameren und
+  // nebenan ist deutlich mehr Platz, zieht er hinaus (die anderen bleiben hinter einem Lkw, solange der Abstand stimmt:
+  // gut für den Vergleich der Lenkungen, aber kein Maß dafür, wie gut man durch den Verkehr kommt)
+  zuegig: { late: 2.4, tol: 0.3, ueberholt: true },
 };
 /**
  * Was ein Mensch über die neue Lenkung gelernt hat: wie lange er drücken muss, damit der Wagen um e (m) versetzt stehen
@@ -317,6 +308,7 @@ class Human {
     this.late = +(process.env.LATE || st.late);
     this.tol = st.tol;
     this.short = !!st.short;
+    this.ueberholt = !!st.ueberholt;
     // gelernt: wie stark der Wagen in Kurven nach außen treibt (wie lange er nach dem Loslassen noch quer läuft und
     // wie weit ein Druck trägt, liest er in act() aus den wirksamen Kennwerten, also auch bei Nässe richtig)
     this.driftGain = model === 'old' ? 0 : (1 - curveAssist) / STEER.mu;
@@ -424,7 +416,9 @@ class Human {
     // wie ein Spieler, der Kilometer machen will: weicht spät aus und bremst erst, wenn es keine Lücke gibt – aber
     // nicht später, als der Bremsweg es erlaubt (sonst ist bei 230 gegen 90 km/h nichts mehr zu machen)
     const threat = here.ttc < this.late || here.ahead < Math.max(10, b.v * 0.4) || (!this.short && here.ahead < stopDist(here.closing));
-    if (threat) {
+    // (Fahrstil „zügig“) er kommt nicht voran: deutlich unter seinem Wunschtempo hinter einem, der nicht davonfährt
+    const stuck = this.ueberholt && b.v < 0.85 * this.vWish && here.ahead < Math.max(40, b.v * 2) && here.closing > -1;
+    if (threat || stuck) {
       // besser ist eine Spur, auf der er später auffährt; klebt er schon hinter einem Langsameren (keine Annäherung
       // mehr, also Zeit unendlich), zählt, ob nebenan deutlich mehr Platz ist – sonst bliebe er ewig hinter dem Lkw
       const better = (e) => (here.ttc === Infinity ? e.ahead > here.ahead + 15 && e.ttc > this.late + 1 : e.ttc > here.ttc + 1);
@@ -689,6 +683,11 @@ function run(cfg) {
   const { model = 'new', mode = 'keys', km = KM, wet = 0, seed = 1, traffic: withTraffic = true, style = 'ruhig' } = cfg;
   const rnd = mulberry(seed * 7919 + 13);
   Math.random = mulberry(seed);
+  // der Verkehr würfelt aus seiner eigenen Folge (src/zufall.js): je Fahrer ein Keim, sonst führe jeder Lauf anders
+  zufallKeim(seed);
+  // (und was der Mensch über die Lenkung gelernt hat, lernt er in jeder Fahrt neu: Die Tabellen entstehen aus den
+  // Kennwerten, die zuerst vorkommen – sonst hinge eine Fahrt davon ab, welche Variante vor ihr lief)
+  learned.clear();
   const P = model === 'old' ? new LegacyPlayer() : new Player();
   const curveAssist = cfg.curveAssist ?? 'sanft';
   if (model === 'new') {
@@ -704,7 +703,7 @@ function run(cfg) {
   H.vWish = (cfg.kmh || 130) * KMH;
   if (cfg.vWishAt) H.vWishAt = cfg.vWishAt;
   H.target = lanes.length - 1;
-  const T = new BotTraffic(scene, rain);
+  const T = new LaborVerkehr(scene, rain);
   if (withTraffic) T.populate(0, P.speed);
   const course = cfg.course || null;
   const kap = course ? course.kappa : () => 0;
@@ -828,6 +827,12 @@ const straight = [
   ['Neu: freies Lenken, Grundauto 190 km/h', { model: 'new', mode: 'keys', ...BASE }],
   ['Alt, Kilometer-Fresser', { model: 'old', style: 'fresser', ...FAST }],
   ['Neu: freies Lenken, Kilometer-Fresser', { model: 'new', mode: 'keys', style: 'fresser', ...FAST }],
+  // will vorankommen (überholt, sobald nebenan Platz ist): das Maß für den Verkehr selbst – wie schnell kommt man durch,
+  // und wie oft rumst es dabei? Die linke Spur ist gesperrt wie im Spiel ohne Freischaltung.
+  ['Zügig: will vorankommen, 230 km/h', { model: 'new', mode: 'keys', style: 'zuegig', lanes: AB_LANES.slice(1), ...FAST }],
+  ['Zügig: will vorankommen, nass', { model: 'new', mode: 'keys', style: 'zuegig', lanes: AB_LANES.slice(1), wet: 1, ...FAST }],
+  ['Zügig: will vorankommen, Grundauto 190 km/h', { model: 'new', mode: 'keys', style: 'zuegig', lanes: AB_LANES.slice(1), ...BASE }],
+  ['Zügig: will vorankommen, alle vier Spuren', { model: 'new', mode: 'keys', style: 'zuegig', ...FAST }],
 ];
 
 const rndC = mulberry(99);
@@ -893,7 +898,7 @@ function main() {
   }, {});
   const rows = [];
   for (const [name, cfg] of straight) {
-    if ((ONLY && !name.includes(ONLY)) || PART === 'kurven') continue;
+    if (!nur(name) || PART === 'kurven') continue;
     const parts = Array.from({ length: SEEDS }, (_, i) => run({ ...cfg, km: KM / SEEDS, seed: i + 1 }));
     const sum = (k) => parts.reduce((a, r) => a + r[k] * r.km, 0) / parts.reduce((a, r) => a + r.km, 0);
     rows.push([name, {
@@ -919,7 +924,7 @@ function main() {
     const crow = [];
     for (const lvl of ['aus', 'sanft', 'stark']) {
       const name = 'Kurvenhilfe ' + lvl;
-      if (ONLY && !(cname + name).includes(ONLY)) continue;
+      if (!nur(cname + name)) continue;
       for (const [mname, mcfg] of [['Tasten', { mode: 'keys' }], ['Tipp', { mode: 'tip' }]]) {
         if (mname === 'Tipp' && lvl !== 'sanft') continue;
         crow.push([name + ' · ' + mname, run({ model: 'new', ...mcfg, ...ccfg, curveAssist: lvl, km: CK, seed: 5 })]);

@@ -111,11 +111,27 @@ export class Player {
     this.P = {};
     this.env = { v: 0, kappa: 0, assist: 0 };
     this.pq = { v: 0, wet: 0, latMul: 1, sens: 1, wetGrip: 0.66, grip: 1, firm: 0 };
-    this.copt = { tip: false, lanes: LANES, assist: null, vk: 0, h: H };
+    this.copt = { tip: false, lanes: LANES, assist: null, vk: 0, h: H, laneV: 0 };
     // brav: Auch das Strompedal hält das Tempolimit der Welt (Autopilot, Prüffahrer). Der Spieler ist es nicht – er
     // darf auf jeder Straße schneller fahren als erlaubt (Besitzer, 21.11.2026), und sein Tempomat hält nur sein Tempo
     this.lawful = false;
+    // Linksverkehr (main.js setSpiegel mit SPIEGEL.on): Die Simulation rechnet seitenverkehrt, der eigene Wagen wird
+    // aber zurückgespiegelt gezeichnet – eine Seite der Simulation ist am Wagen dann die andere (wagenSeite)
+    this.spiegel = false;
     this.reset({});
+  }
+
+  /**
+   * Die Seite am Wagen zu einer Seite der Simulation ('left'/'right'; vorn und hinten bleiben). Im Linksverkehr
+   * (spiegel) wird die seitenverkehrte Simulation gespiegelt gezeichnet, der eigene Wagen aber zurückgespiegelt: Was die
+   * Simulation links trifft (die Mittelleitplanke), trifft im Bild und am Wagen rechts. Schramme, Delle, Staubwölkchen,
+   * Schadensbild und Kopfruck nehmen diese Seite; Sätze nennen weiter die der Simulation, die seiten() fürs Bild tauscht.
+   * (Audit 9, Befund FP2, 16.12.2026: Schaden und Kopfruck kamen auf die Seite der Simulation – im Linksverkehr auf
+   * die falsche, OMI sagte dazu die richtige.)
+   */
+  wagenSeite(zone) {
+    if (!this.spiegel) return zone;
+    return zone === 'left' ? 'right' : zone === 'right' ? 'left' : zone;
   }
 
   /** Neue Fahrt mit den gekauften Upgrades. */
@@ -202,7 +218,7 @@ export class Player {
     this.kS = null;
     this.ctrl.reset();
     // Grenzen der Welt: bis die Welt sie setzt (jedes Bild, setLimits), die vier Spuren der Autobahn
-    this.limits = { left: LEFT_LIMIT, right: RIGHT_LIMIT, shoulder: SHOULDER_X, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, back: 0 };
+    this.limits = { left: LEFT_LIMIT, right: RIGHT_LIMIT, shoulder: SHOULDER_X, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, back: 0, laneDrift: 0 };
     this.lanes = [];
     this.laneKey = null;
     this.setLimits(this.limits);
@@ -226,7 +242,9 @@ export class Player {
    * km/h, wie es das Schild zeigt (0 = keins; Anzeige und Stream-Kasse).
    * slack: Querbewegung nach außen in m/s, bis zu der eine Grenze den Wagen nur mitschiebt (siehe rails; 0 = feste
    * Leitplanke, die XXL-Welt gibt ihren wandernden Grenzen dieses Spiel). back: bis hierher (Meter der Straße) darf
-   * der Rückwärtsgang zurück (die XXL-Welt setzt den Anfang ihres Abschnitts).
+   * der Rückwärtsgang zurück (die XXL-Welt setzt den Anfang ihres Abschnitts). laneDrift: so viele Meter wandern die
+   * Spuren je Meter Fahrt quer (Verschwenkung der Baustelle; 0 = sie liegen fest): Spurhalteassistent und Spurwechsel
+   * per Tipp fahren mit ihnen mit.
    */
   setLimits(l = {}) {
     const L = this.limits;
@@ -240,6 +258,7 @@ export class Player {
     if (l.posted !== undefined) L.posted = l.posted > 0 ? l.posted : 0;
     if (l.slack !== undefined) L.slack = l.slack > 0 ? l.slack : 0;
     if (l.back !== undefined) L.back = l.back;
+    if (l.laneDrift !== undefined) L.laneDrift = l.laneDrift || 0;
     // befahrbare Spuren (unsere Richtung, nicht gesperrt, innerhalb der Grenzen) für den Spurhalteassistenten und den
     // Spurwechsel per Tipp: nur neu bestimmen, wenn sich etwas daran geändert hat, und ohne neue Felder
     const lanes = L.lanes || LANES;
@@ -409,6 +428,8 @@ export class Player {
         steerParams(this.P, pq);
         E.kappa = kappa + kSlope * (this.s - s0);
         copt.vk = this.speed * this.speed * E.kappa;
+        // (wandern die Spuren quer – Verschwenkung der Baustelle –, so schnell bei diesem Tempo; rückwärts andersherum)
+        copt.laneV = this.limits.laneDrift * this.v;
         let d = C.command(t, this, this.P, copt);
         // Koriander: der Wagen schlingert ein wenig (sanft, vorhersehbar)
         if (this.wobble > 0) d = clamp(d + Math.sin(this.wobble * 9 + t * 2) * 0.22, -1, 1);
@@ -618,13 +639,17 @@ export class Player {
     if (this.scrapeCooldown <= 0) {
       this.scrapeCooldown = 0.6;
       this.speed *= hard ? 0.9 : 0.97;
-      // kostet keinen Punkt, zeichnet aber die Seite
-      this.damage.scrape(side < 0 ? 'left' : 'right');
-      this.events.push({ type: 'rail', side, hard });
+      // kostet keinen Punkt, zeichnet aber die Seite – am Wagen (wagenSeite), dorthin ruckt auch der Kopf (main.js)
+      const wagen = this.wagenSeite(side < 0 ? 'left' : 'right');
+      this.damage.scrape(wagen);
+      this.events.push({ type: 'rail', side, hard, wagen });
     }
   }
 
-  /** Zusammenstoß verarbeiten. Gibt true zurück, wenn er zählt; ev.zone (front/rear/left/right) und ev.power (m/s). */
+  /**
+   * Zusammenstoß verarbeiten. Gibt true zurück, wenn er zählt; ev.zone (front/rear/left/right, Seite der Simulation),
+   * ev.wagen (dieselbe Zone am Wagen, wagenSeite: Schaden, Kopfruck) und ev.power (m/s).
+   */
   collide(ev) {
     // Auseinanderschieben gibt es immer, nur der Karosserie-Punkt hat eine Schonfrist
     const counts = this.cooldown <= 0;
@@ -682,10 +707,11 @@ export class Player {
         this.vi += dir * Math.max(1.5, vx * dir) - vx;
       }
     }
+    ev.wagen = this.wagenSeite(ev.zone);
     if (!counts) return false;
-    this.damage.hit(ev.zone);
+    this.damage.hit(ev.wagen);
     // ein harter Frontal-Rempler kostet zwei Punkte
-    if (c.oncoming && ev.headOn && ev.closing * 3.6 >= RECOIL.hard) this.damage.hit(ev.zone);
+    if (c.oncoming && ev.headOn && ev.closing * 3.6 >= RECOIL.hard) this.damage.hit(ev.wagen);
     this.hits = this.damage.hits;
     this.cooldown = 1.6;
     return true;

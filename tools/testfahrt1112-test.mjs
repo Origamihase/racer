@@ -50,7 +50,7 @@ const src = (f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')
   ok(sirenAt(-170) === 0 && sirenAt(-SIRENE.behind - 1) === 0, `Martinshorn schon ${170} m hinter dem Wagen zu hören (${sirenAt(-170)})`);
   ok(sirenAt(-30) > 0.5 && sirenAt(0) === 1 && sirenAt(100) > 0.5 && sirenAt(SIRENE.ahead + 1) === 0, 'Martinshorn: nah zu leise oder vorn zu lang');
   const tr = src('world/traffic.js');
-  ok(/Math\.max\(185 \* KMH, vPlayer \+ POLICE_GAIN\)/.test(tr) && /police\(this\.player\.s, text, this\.player\.speed\)/.test(src('game/parts/ereignisse.js')), 'Polizei holt einen rasenden Wagen nicht ein');
+  ok(/Math\.max\(185 \* KMH, vPlayer \+ POLICE_GAIN\)/.test(tr) && /police\(this\.player\.s, (?:seiten\(text\)|text), this\.player\.speed\)/.test(src('game/parts/ereignisse.js')), 'Polizei holt einen rasenden Wagen nicht ein');
 }
 
 // --- 3. Schattenkanten ohne Rauschen ---------------------------------------------------------------------------------

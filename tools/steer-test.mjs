@@ -6,12 +6,19 @@
 //   node tools/steer-test.mjs [--verbose]
 import { Player, KMH, BRAKES } from '../src/game/player.js';
 import { STEER, CURVE_ASSIST, LANE_ASSIST, softclip, steerParams, calmSteer, agileSteer, speedSteer } from '../src/game/steering.js';
-import { SteerKeys, stickCurve } from '../src/input.js';
+import { SteerKeys, Input, stickCurve, stepTimes } from '../src/input.js';
+import { readFileSync } from 'node:fs';
 import { dragToAnalog, swipeDir, TOUCH_DEAD } from '../src/ui/touch-model.js';
 import { Damage, ZONES, damageLine } from '../src/game/damage.js';
 import { Chassis, CHASSIS } from '../src/game/chassis.js';
 import { ROAD } from '../src/textures.js';
 import { SHOP } from '../src/data.js';
+import { Trip, J, PROFILES } from '../src/game/trip.js';
+import { limitsFor } from '../src/world/xxl/plan.js';
+import { mulberry32 } from '../src/util.js';
+import { Baustelle } from '../src/game/baustelle.js';
+import { BAU, BAU_LEN, bauShift, bauShiftRate } from '../src/world/baustelle-plan.js';
+import { readdirSync } from 'node:fs';
 
 const VERBOSE = process.argv.includes('--verbose');
 let checks = 0;
@@ -248,6 +255,74 @@ for (const wet of [0, 1]) {
   check('mit Spurwechsel per Tipp: Bahnabweichung ≤ 2 cm', md2 <= 0.02, `${(md2 * 1000).toFixed(2)} mm`);
 }
 {
+  // Unter 20 Bildern je Sekunde rechnet main.js frame() ein Bild in mehreren Schritten zu höchstens 1/20 s, jeder fragt
+  // die Eingabe zu seiner Zeit ab (input.js stepTimes, SteerKeys.take). Die echte Eingabe in dieser Schleife: Der Browser
+  // stellt alle Tasten eines Bilds vor dem Bild zu, dann kommen die Schritte. Dasselbe Tastenskript fährt bei 10, 6 und
+  // 4 Bildern je Sekunde dieselbe Bahn wie bei 60, und jeder Tipp versetzt den Wagen gleich weit. (Audit 9, Befund ZT2,
+  // 16.12.2026: Alle Schritte fragten mit derselben Zeit ab, der erste nahm alle Kanten des Bilds – ein Tipp von 90 ms
+  // versetzte bei 10 fps 0,150 m, bei 6 fps 0,414 m statt 0,224 m)
+  const viaInput = (fps, edges, dur) => {
+    let clock = 5000;
+    Object.defineProperty(performance, 'now', { value: () => clock, configurable: true });
+    const input = new Input();
+    const p = new Player();
+    p.configure({ cruise: true, laneAssist: 'aus', curveAssist: 'aus', tip: false, sens: 1 });
+    p.reset({});
+    p.setLimits(WIDE);
+    p.x = 0;
+    p.speed = 130 * KMH;
+    p.cruiseSet = p.speed;
+    // die Kanten als Tasten: Richtung 1 = → gedrückt, −1 = ← gedrückt, 0 = beide los (in ms ab dem Start)
+    const keys = [];
+    let held = null;
+    for (const [t, d] of edges) {
+      if (held) keys.push({ t: 5000 + t * 1000, code: held, down: false });
+      held = d > 0 ? 'ArrowRight' : d < 0 ? 'ArrowLeft' : null;
+      if (held) keys.push({ t: 5000 + t * 1000, code: held, down: true });
+    }
+    const frameMs = 1000 / fps;
+    const out = [];
+    const times = [];
+    let ki = 0;
+    for (let f = 1; f <= Math.round(dur * fps); f++) {
+      const end = 5000 + f * frameMs;
+      for (; ki < keys.length && keys[ki].t <= end; ki++) {
+        clock = keys[ki].t;
+        input.onKey({ code: keys[ki].code, timeStamp: keys[ki].t, target: null, preventDefault() {} }, keys[ki].down);
+      }
+      clock = end;
+      const real = Math.min(frameMs / 1000, 1 / 4);
+      const steps = Math.max(1, Math.ceil(real * 20 - 1e-6));
+      stepTimes(input.lastPoll, clock, steps, times);
+      for (let i = 0; i < steps; i++) {
+        input.poll(times[i]);
+        p.update(real / steps, { steer: input.steer, steerKey: input.steerKey, steerLog: input.steerLog, analog: input.analog, throttle: 0, brake: 0, lane: 0 }, { wet: 0, kappa: 0 });
+      }
+      out.push({ t: f / fps, x: p.x });
+    }
+    delete performance.now;
+    return out;
+  };
+  // die Bahn bei 60 fps zu den Bildzeiten des langsamen Laufs (1/10, 1/6, 1/4 s liegen alle auf 60-fps-Bildern)
+  const slowDiff = (fps, edges, dur) => {
+    const ref = viaInput(60, edges, dur);
+    const slow = viaInput(fps, edges, dur);
+    return Math.max(...slow.map((q) => Math.abs(q.x - ref[Math.round(q.t * 60) - 1].x)));
+  };
+  for (const fps of [10, 6, 4]) {
+    const md = slowDiff(fps, SCRIPT, 5.5);
+    check(`${fps} fps (${Math.ceil(Math.min(1 / fps, 1 / 4) * 20 - 1e-6)} Schritte je Bild, echte Eingabe): Bahn wie bei 60 fps (≤ 2 cm)`, md <= 0.02, `${(md * 1000).toFixed(2)} mm`);
+    const taps = [40, 90, 150].map((ms) => {
+      const e = [[T0, 1], [T0 + ms / 1000, 0]];
+      return [ms, viaInput(fps, e, 1.6).at(-1).x, viaInput(60, e, 1.6).at(-1).x];
+    });
+    check(`${fps} fps: ein Tipp versetzt den Wagen so weit wie bei 60 fps (± 5 mm)`, taps.every(([, a, b]) => Math.abs(a - b) <= 0.005), taps.map(([ms, a, b]) => `${ms} ms ${f3(a)} statt ${f3(b)} m`).join(', '));
+  }
+  // die Schleife von main.js: jeder Schritt fragt mit seiner eigenen Zeit ab
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  check('main.js frame(): jeder Teilschritt fragt die Eingabe zu seiner Zeit ab (stepTimes → step → input.poll(t))', /stepTimes\(input\.lastPoll, performance\.now\(\), steps, pollAt\);\s*for \(let i = 0; i < steps; i\+\+\) step\(dt, \{[^}]*t: pollAt\[i\] \}\);/.test(main) && /function step\(dt, \{ render = true, t \} = \{\}\) \{[\s\S]{0,400}?input\.poll\(t\);/.test(main));
+}
+{
   // Wiederholbarkeit: kein Zufall in der Antwort
   const a = drive({ edges: SCRIPT, dur: 5, wet: 1 }).r;
   const b = drive({ edges: SCRIPT, dur: 5, wet: 1 }).r;
@@ -343,6 +418,166 @@ for (const lvl of ['aus', 'sanft', 'stark']) {
   for (let i = 1; i < r.length; i++) if (r[i - 1].lc && !r[i].lc) doneAt = r[i];
   check(`Kurve R 800, Kurvenhilfe ${lvl}: Tipp-Spurwechsel endet mittig in der neuen Spur (± 5 cm)`, doneAt && Math.abs(doneAt.x - LANE(2)) < 0.05, doneAt ? `${f3(doneAt.x - LANE(2))} m bei ${f3(doneAt.t)} s` : 'nicht fertig');
   void p;
+}
+
+// --- 4a. Ein- und Ausfädelstreifen ----------------------------------------------------------------------------------
+// Auf dem Verzögerungs- und dem Beschleunigungsstreifen ist die Zusatzspur bei J.L0 eine Spur wie jede andere (plan.js
+// limitsFor: extraLane; Player.setLimits nimmt sie in die befahrbaren Spuren): Wischen (Voreinstellung auf Handy und
+// Tablet) und Tipp führen von der rechten Spur darauf, der Spurhalteassistent hält einen Wagen dort, statt ihn zurück
+// auf die Autobahn zu ziehen, und der Standstreifen beginnt dort nicht. Ohne Streifen bleibt die rechte Spur die
+// letzte, und bei x = J.L0 ist Standstreifen. Die Grenzen kommen aus der echten Fahrt (Trip.profile, limitsFor) an der
+// ersten Ausfahrt und der ersten Auffahrt (Code-Audit 9, Befund WT10, 16.12.2026: Wischen, Tipp und Assistent prüfte
+// kein Prüfstand auf dem Streifen; ohne die Zusatzspur kam man per Wischen nicht mehr auf den Ausfädelstreifen, und der
+// Assistent zog jeden Wagen dort zurück auf die Autobahn).
+section('Ein- und Ausfädelstreifen (Zusatzspur bei J.L0)');
+{
+  const trip = new Trip({ rng: mulberry32(5) });
+  const secs = trip.cur.sections;
+  const exit = secs.find((c) => c.kind === 'ab' && c.fork && !c.fork.forced);
+  const entry = secs.find((c) => c.kind === 'ab' && c.merge);
+  // die Grenzen an der Stelle s der echten Fahrt, wie die XXL-Welt sie dem Spieler gibt (der Wagen steht bei x)
+  const at = (s, x) => {
+    const P = trip.profile(s);
+    return { P, lim: limitsFor({ s, x, cur: trip.cur, profile: () => P }, {}) };
+  };
+  check('Fahrt mit Ausfahrt und Auffahrt', !!exit && !!entry);
+  const lagen = exit && entry ? [['Ausfädelstreifen', at(exit.fork.s - J.decel + 40, J.L0)], ['Einfädelstreifen', at(entry.s0 + 20, J.L0)]] : [];
+  for (const [name, { P, lim }] of lagen) {
+    check(`${name}: die Fahrt meldet ihn, die Grenzen haben die Zusatzspur bei J.L0`, (P.decel || P.accel) && lim.extraLane === J.L0, JSON.stringify({ decel: P.decel, accel: P.accel, extraLane: lim.extraLane }));
+    const X = LANE(3);
+    const sw = drive({ x0: X, lane: (t, dt) => (t <= T0 && t + dt > T0 ? 1 : 0), dur: 3, limits: lim, opts: { laneAssist: 'sanft' } });
+    check(`${name}: Wischen nach rechts von der rechten Spur endet auf dem Streifen (± 5 cm)`, Math.abs(sw.r[sw.r.length - 1].x - J.L0) < 0.05, `${f3(sw.r[sw.r.length - 1].x)} m, Spuren ${sw.p.lanes.map(f3).join(' ')}`);
+    const tp = drive({ x0: X, edges: [[T0, 1], [T0 + 0.075, 0]], dur: 3, limits: lim, opts: { tip: true, laneAssist: 'sanft' } });
+    check(`${name}: Tipp nach rechts von der rechten Spur endet auf dem Streifen (± 5 cm)`, Math.abs(tp.r[tp.r.length - 1].x - J.L0) < 0.05, `${f3(tp.r[tp.r.length - 1].x)} m`);
+    for (const lvl of ['sanft', 'an']) {
+      // 1 m links der Mitte des Streifens (näher an ihm als an der rechten Spur), nichts gelenkt: der Assistent führt
+      // auf den Streifen, nicht zurück auf die Autobahn
+      const hold = drive({ x0: J.L0 - 1, dur: 8, limits: lim, opts: { laneAssist: lvl } });
+      const end = hold.r[hold.r.length - 1].x;
+      check(`${name}: Spurhalteassistent ${lvl} hält den Wagen auf dem Streifen`, Math.abs(end - J.L0) < 0.3 && Math.min(...hold.r.map((q) => q.x)) > J.L0 - 1.05, `nach 8 s bei ${f3(end)} m`);
+    }
+    // auf der Mitte des Streifens ist kein Standstreifen (sonst zahlte jeder, der abfährt oder auffährt, Verwarngeld)
+    const on = drive({ x0: J.L0, dur: 3, limits: lim, opts: { laneAssist: 'sanft' } });
+    check(`${name}: kein Standstreifen auf dem Streifen`, !on.p.onShoulder && on.p.shoulderTime === 0, `Standstreifen ab ${lim.shoulder} m, ${f3(on.p.shoulderTime)} s darauf`);
+  }
+  // Gegenprobe: dieselbe Autobahn ohne Streifen (zwischen Auffahrt und Ausfahrt) – rechts außen ist die letzte Spur, und
+  // wer bei J.L0 fährt, fährt auf dem Standstreifen
+  const plain = entry ? at(entry.s0 + J.accel + 100, LANE(3)) : null;
+  if (plain) {
+    const { P, lim } = plain;
+    check('ohne Streifen: keine Zusatzspur, Standstreifen innerhalb der Grenzen', !P.decel && !P.accel && lim.extraLane === null && lim.shoulder < J.L0, JSON.stringify({ decel: P.decel, accel: P.accel, extraLane: lim.extraLane, shoulder: lim.shoulder }));
+    const sw = drive({ x0: LANE(3), lane: (t, dt) => (t <= T0 && t + dt > T0 ? 1 : 0), dur: 3, limits: lim, opts: { laneAssist: 'sanft' } });
+    check('ohne Streifen: Wischen nach rechts bleibt auf der rechten Spur', Math.abs(sw.r[sw.r.length - 1].x - LANE(3)) < 0.05, `${f3(sw.r[sw.r.length - 1].x)} m`);
+    const on = drive({ x0: J.L0, dur: 2, limits: lim, opts: { laneAssist: 'aus' } });
+    check('ohne Streifen: bei J.L0 ist Standstreifen', on.p.onShoulder && on.p.shoulderTime > 1.5, `${f3(on.p.shoulderTime)} s darauf`);
+  }
+}
+
+// --- 4b. Baustelle: die Spuren der Gasse ------------------------------------------------------------------------------
+// In der Baustelle sind die Baken die Grenzen des Wagens (game/baustelle.js), und die Gasse schwenkt in der Mitte um
+// eine Spur nach links und zurück. Spurhalteassistent, Tipp und Wischen müssen dann die Spuren der Gasse kennen, mit
+// ihrer Verschwenkung: Wer freihändig fährt, bleibt in seiner Gassenspur und streift keine Bake, und ein Spurwechsel
+// endet mitten in der verschobenen Nachbarspur. Gefahren wird mit dem echten Baustelle.update je Bild, davor die
+// Grenzen und Spuren der Autobahn wie xxlStep (Audit 9, Befund FP1, 16.12.2026: Die Gasse gab dem Wagen nur ihre
+// Grenzen, die Spuren blieben die der Autobahn ohne Verschwenkung – der Assistent hielt den Wagen auf x = 1,875, während
+// die Gasse unter ihm wegschwenkte: über die gelbe Leitlinie, gut 10 s auf der anderen Gassenspur. Die Prüfstände sahen
+// es nicht, weil ihre Fahrer der Gasse selbst folgen).
+section('Baustelle: Spuren der Gasse');
+{
+  const nop = () => {};
+  // das Spiel nur, soweit die Baustelle es braucht (Sprüche, Chat, Kratzer gehen ins Leere)
+  const leer = new Proxy(nop, { get: () => leer, apply: () => '' });
+  const S0 = 300;
+  const U2 = BAU.taper + BAU.a;
+  const U4 = U2 + BAU.shift + BAU.mid;
+  const MITTE = { links: LANE(2), rechts: LANE(3) };
+  const NAME = { links: 'linken', rechts: 'rechten' };
+  /**
+   * Freihändig (oder mit einem Tipp/Wischer bei uTip) durch eine ganze Baustelle mit kmh. Gemessen in der Gasse: Zeit
+   * auf der anderen Seite der gelben Leitlinie, größte Abweichung von der Mitte der eigenen (verschobenen) Gassenspur,
+   * gezählte Bakenberührungen; beim Spurwechsel, wo er fertig war.
+   */
+  const gasse = ({ lane, kmh = 80, opts = {}, uTip = null, how = 'tipp' }) => {
+    const p = new Player();
+    p.reset({});
+    p.configure({ laneAssist: 'sanft', curveAssist: 'sanft', tip: how === 'tipp', ...opts });
+    const g = new Proxy({ player: p, offAutobahn: false, traffic: { work: null }, t: 0 }, { get: (t, k) => (k in t ? t[k] : leer) });
+    const bau = new Baustelle(g);
+    bau.zone = { s0: S0, touches: 0, entered: false, done: false, t0: 0, work: { s0: S0 } };
+    g.traffic.work = bau.zone.work;
+    p.x = MITTE[lane];
+    p.speed = kmh * KMH;
+    p.cruiseSet = p.speed;
+    const dt = 1 / 60;
+    const dir = lane === 'links' ? 1 : -1;
+    let own = lane;
+    let wrong = 0;
+    let maxOff = 0;
+    let tTip = null;
+    let key = 0;
+    let done = null;
+    while (p.s < S0 + BAU_LEN + 40) {
+      g.t += dt;
+      p.setLimits({ left: PROFILES.ab.xmin, right: PROFILES.ab.xmax, lanes: PROFILES.ab.lanes, shoulder: 7.9, extraLane: null, laneDrift: 0 });
+      bau.update();
+      const log = [];
+      let swipe = 0;
+      if (uTip !== null && tTip === null && p.s - S0 >= uTip) {
+        tTip = g.t;
+        own = lane === 'links' ? 'rechts' : 'links';
+        if (how === 'tipp') log.push([0, (key = dir)]);
+        else swipe = dir;
+      }
+      if (key && g.t - tTip >= 0.075) log.push([0, (key = 0)]);
+      p.update(dt, { steer: key, steerKey: key, steerLog: log, analog: 0, throttle: 0, brake: 0, lane: swipe }, {});
+      const u = p.s - S0;
+      const sh = u > 0 && u < BAU_LEN ? bauShift(u) : 0;
+      if (tTip !== null && !done && p.ctrl.lcDone) done = { u, off: p.x - MITTE[own] - sh };
+      // (der Spurwechsel selbst zählt nicht: gemessen ab seinem Ende bzw. ohne ihn)
+      if (u > 0 && u < BAU_LEN && (tTip === null || done)) {
+        if (own === 'links' ? p.x > LANE(2) + 1.875 + sh : p.x < LANE(2) + 1.875 + sh) wrong += dt;
+        maxOff = Math.max(maxOff, Math.abs(p.x - MITTE[own] - sh));
+      }
+    }
+    return { wrong, maxOff, touches: bau.zone ? bau.zone.touches : -1, done, lanes: p.lanes.slice() };
+  };
+  const fmt = (r) => `${f3(r.wrong)} s drüben, ${f3(r.maxOff)} m neben der Mitte, ${r.touches} Baken`;
+  for (const kmh of [60, 80, 130]) {
+    for (const lvl of ['sanft', 'an']) {
+      for (const lane of ['links', 'rechts']) {
+        const r = gasse({ lane, kmh, opts: { laneAssist: lvl } });
+        check(`freihändig ${kmh} km/h, Assistent ${lvl}, in der ${NAME[lane]} Gassenspur: bleibt darin, mittig, ohne Bake`, r.wrong === 0 && r.maxOff < 0.3 && r.touches === 0, fmt(r));
+      }
+    }
+  }
+  // Tipp und Wischen mitten im Schwenk (hin von links, zurück von rechts): Der Spurwechsel endet in der Mitte der
+  // verschobenen Nachbarspur, danach hält der Assistent sie ohne Bake; ohne Assistent endet er dort genauso
+  for (const how of ['tipp', 'wischen']) {
+    for (const [lane, uTip] of [['links', U2 + 30], ['rechts', U4 + 40]]) {
+      const r = gasse({ lane, uTip, how });
+      check(`${how} mitten im Schwenk (u ${uTip} m) von der ${NAME[lane]} Gassenspur: endet in der Mitte der verschobenen Nachbarspur (± 5 cm), bleibt dort ohne Bake`, r.done && Math.abs(r.done.off) < 0.05 && r.wrong === 0 && r.maxOff < 0.3 && r.touches === 0, r.done ? `fertig bei u ${f3(r.done.u)} m, ${f3(r.done.off)} m daneben; ${fmt(r)}` : 'kein Spurwechsel');
+      const a = gasse({ lane, uTip, how, opts: { laneAssist: 'aus' } });
+      check(`${how} ohne Assistent mitten im Schwenk von der ${NAME[lane]} Gassenspur: endet in der Mitte der verschobenen Nachbarspur (± 5 cm)`, a.done && Math.abs(a.done.off) < 0.05, a.done ? `${f3(a.done.off)} m daneben` : 'kein Spurwechsel');
+    }
+  }
+  // die Spuren wandern so schnell wie die Gasse (Ableitung der Verschwenkung)
+  let dmax = 0;
+  for (let u = -5; u <= BAU_LEN + 5; u += 0.25) dmax = Math.max(dmax, Math.abs(bauShiftRate(u) - (bauShift(u + 0.001) - bauShift(u - 0.001)) / 0.002));
+  check('bauShiftRate ist die Ableitung von bauShift', dmax < 1e-4, `größte Abweichung ${dmax.toExponential(2)}`);
+  // Klasse „Grenzen und Spuren aus verschiedenen Quellen“: Wer im Spiel die Grenzen des Wagens verschiebt, gibt ihm die
+  // Spuren dazu mit (sonst sucht der Assistent Spuren, die es dort nicht gibt)
+  const ohne = [];
+  const scan = (dir) => {
+    for (const f of readdirSync(new URL(`../src/${dir}`, import.meta.url), { withFileTypes: true })) {
+      if (f.isDirectory()) scan(`${dir}${f.name}/`);
+      else if (f.name.endsWith('.js')) {
+        const text = readFileSync(new URL(`../src/${dir}${f.name}`, import.meta.url), 'utf8');
+        for (const m of text.matchAll(/\.setLimits\(\{([^}]*)\}\)/g)) if (/\b(left|right)\b/.test(m[1]) && !/\blanes\b/.test(m[1])) ohne.push(`${dir}${f.name}: ${m[0]}`);
+      }
+    }
+  };
+  scan('');
+  check('jedes setLimits mit verschobenen Grenzen gibt die Spuren mit', ohne.length === 0, ohne.join(' · '));
 }
 
 // --- 5. Kurven ----------------------------------------------------------------------------------------------------
