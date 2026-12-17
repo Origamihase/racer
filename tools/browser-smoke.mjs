@@ -100,7 +100,53 @@ try {
   });
   const neu = (await programme()).filter((k) => !geladen.has(k));
   pruefe(!neu.length, `${neu.length} Shader erst in der Fahrt übersetzt: ${neu.map((k) => k.slice(-40)).join(' · ')}`);
-  console.log('✓ alle Shader beim Laden übersetzt');
+  // … auch was es nur in manchen Folgen und Schattenkarten gibt (Audit 9, Befund LF3, 16.12.2026): zwei Regenbogen
+  // nacheinander, jeder mit eigenem Material, das danach frei wird (wie in zwei Folgen), und ein Schattenwerfer mit
+  // Textur gleich hinter Instanzen. Hier zählt jedes Programm, das es vorher nicht gab – auch eines mit bekanntem
+  // Schlüssel, das freigegeben und neu übersetzt wurde. (Vom Werfer zählt nur sein Tiefen-Programm: Seine Farbe ist
+  // ein Muster dieser Prüfung, nicht des Spiels.)
+  const selten = await page.evaluate(() => {
+    const R = __MA.renderer;
+    const T = __MA.THREE;
+    const vorher = new Set(R.info.programs);
+    const neuSeit = () => R.info.programs.filter((p) => !vorher.has(p));
+    const out = [];
+    for (let n = 1; n <= 2; n++) {
+      const bogen = __MA.regenbogen(3);
+      bogen.userData.set(0.8);
+      __MA.scene.add(bogen);
+      for (let i = 0; i < 2; i++) __MA.step(1 / 30);
+      for (const p of neuSeit()) out.push(`Regenbogen ${n}: ${p.type} ${p.cacheKey.slice(-30)}`);
+      __MA.scene.remove(bogen);
+      bogen.userData.dispose();
+    }
+    const tex = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    tex.needsUpdate = true;
+    const box = new T.BoxGeometry(0.01, 0.01, 0.01);
+    const inst = new T.InstancedMesh(box, new T.MeshLambertMaterial(), 1);
+    inst.setMatrixAt(0, new T.Matrix4());
+    const bild = new T.Mesh(box, new T.MeshLambertMaterial({ map: tex }));
+    const g = new T.Group();
+    for (const o of [inst, bild]) {
+      o.castShadow = true;
+      o.frustumCulled = false;
+      o.position.set(0, -50, 0);
+      g.add(o);
+    }
+    __MA.scene.add(g);
+    R.shadowMap.needsUpdate = true;
+    for (let i = 0; i < 2; i++) __MA.step(1 / 30);
+    for (const p of neuSeit()) if (p.type === 'MeshDepthMaterial') out.push(`Schatten mit Textur: ${p.cacheKey.slice(-30)}`);
+    __MA.scene.remove(g);
+    inst.dispose();
+    inst.material.dispose();
+    bild.material.dispose();
+    box.dispose();
+    tex.dispose();
+    return out;
+  });
+  pruefe(!selten.length, `${selten.length} Shader erst in der Fahrt übersetzt: ${selten.join(' · ')}`);
+  console.log('✓ alle Shader beim Laden übersetzt (auch Regenbogen und Schatten mit Textur)');
 
   schritt = 'Zwischenstand';
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
