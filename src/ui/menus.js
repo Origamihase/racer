@@ -3,7 +3,7 @@
 import { POKAL } from '../data-memes.js';
 import { SAMMLUNG_TEXT } from '../data-sammlung.js';
 import { drawSammel } from './sammlung-bild.js';
-import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, SPIELSTAND_GESICHERT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK } from '../data.js';
+import { SHOP, UPGRADE_LIMITS, ABSPANN_CREW, ABSPANN_REISE, SEIT_2013, GEDENKEN, GAME_TITLE, GAME_SUBTITLE, GAME_XXL, GAME_NAME, TAGLINE, INCOME, FINES, damageCount, ladeCount, ladePreisText, MEGAFON_ERSTATTET, STREAM_GEBUCHT, SPIELSTAND_GESICHERT, GAGS, fmtBetrag, nameBreak, fillTemplate, shopPrice, shopLocked, canBuy, SHOP_LOCK, VERHAFTET, STADTPOLIZEI } from '../data.js';
 import { fmtNum, fmtCent, fmtEuro, fmtSpan, fmtKonto, kontoMinus } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
 import { renderDriveSettings, driveSettings } from './drive-settings.js';
@@ -67,6 +67,8 @@ const REASONS = {
   // in einem anderen Tab hat ein Stream begonnen (main.js, storage): dieser ist beendet und gebucht
   tab: { title: 'Weiter im anderen Tab', sub: 'In einem anderen Tab läuft jetzt ein Stream. Was dieser hier eingebracht hat, ist gebucht.' },
   abbruch: { title: 'Reicht für heute', sub: 'Technik kaputt, dunkel, kalt: Der Chat hat für den Streamabbruch gesammelt. Gute Nacht!' },
+  // die Polizei Gifhorn gerammt (game.js arrest); danach das Gespräch mit der Stadtpolizei (stadtpolizeiBlock)
+  verhaftet: { title: VERHAFTET.titel, sub: VERHAFTET.sub },
 };
 
 // Zeilen der Abrechnung: erst alles, was das Publikum gegeben hat (Reihenfolge wie in INCOME), ganz unten die Abzüge
@@ -298,6 +300,20 @@ export class Menus {
       case 'vollbild':
         toggleFullscreen();
         break;
+      case 'stadtpolizei': {
+        // Abspann nach der Verhaftung: die Frage wandert ins Gespräch, die Antwort darunter; main.js spricht sie
+        const i = Number(b.dataset.value);
+        if (!STADTPOLIZEI[i] || !this.verhoer || this.verhoer.asked.includes(i)) break;
+        this.verhoer.asked.push(i);
+        const box = b.closest('.stadtpolizei');
+        this.verhoerZeile(box.querySelector('.sp-log'), i);
+        const next = b.nextElementSibling || b.previousElementSibling;
+        b.remove();
+        if (!box.querySelector('.sp-frage')) el('p', 'sp-ende', box, 'Alles gefragt.');
+        (next || this.screens.over.querySelector('.btn.primary'))?.focus({ preventScroll: true });
+        this.h.action?.(a, b, STADTPOLIZEI[i]);
+        break;
+      }
       case 'credits': {
         // „Über das Spiel“: die Hinweise der Höhendaten auf- und zuklappen (der Knopf bleibt, wo er ist)
         const box = this.screens.about.querySelector('.credit-notices');
@@ -502,6 +518,42 @@ export class Menus {
     button(menu, '⏹ Stream beenden', 'quit');
   }
 
+  /**
+   * Nach der Verhaftung (REASONS.verhaftet): das Gespräch mit der Stadtpolizei, wie es die echte Sprachdurchsage anbietet
+   * („Sie können sich gerne mit der Stadtpolizei unterhalten.“). Mini Adam fragt per Knopf, die Stadtpolizei antwortet
+   * darunter (und spricht, main.js); jede Frage einmal. Was gefragt ist, bleibt stehen, auch nach dem Shop und zurück
+   * (this.verhoer, je Stream).
+   */
+  stadtpolizeiBlock(card, o) {
+    const key = o.clock + '|' + o.distance;
+    if (this.verhoer?.key !== key) this.verhoer = { key, asked: [] };
+    const box = el('div', 'stadtpolizei', card);
+    el('h3', '', box, '🚓 Gespräch mit der Stadtpolizei');
+    el('p', 'sp-durchsage', box, `Sprachdurchsage: „${VERHAFTET.durchsage}“`);
+    const log = el('div', 'sp-log', box);
+    for (const i of this.verhoer.asked) this.verhoerZeile(log, i);
+    const fragen = el('div', 'menu sp-fragen', box);
+    STADTPOLIZEI.forEach((q, i) => {
+      if (this.verhoer.asked.includes(i)) return;
+      const b = button(fragen, q.frage, 'stadtpolizei', 'sp-frage');
+      b.dataset.value = String(i);
+    });
+    if (!fragen.children.length) el('p', 'sp-ende', box, 'Alles gefragt.');
+  }
+
+  /** Eine Frage und ihre Antwort im Gespräch mit der Stadtpolizei (STADTPOLIZEI[i]), mit der Quelle klein darunter. */
+  verhoerZeile(log, i) {
+    const q = STADTPOLIZEI[i];
+    const z = el('div', 'sp-zeile', log);
+    const f = el('p', 'sp-f', z);
+    el('b', '', f, 'Mini Adam: ');
+    f.append(q.frage);
+    const a = el('p', 'sp-a', z);
+    el('b', '', a, 'Stadtpolizei: ');
+    a.append(q.antwort);
+    el('p', 'sp-q', z, q.quelle);
+  }
+
   render_over(s, o) {
     s.textContent = '';
     const card = el('div', 'card over-card', s);
@@ -525,6 +577,7 @@ export class Menus {
     // Vollbild wie im Titel und in der Pause: Der Knopf sagt, was ein Klick jetzt tut („Vollbild“ / „Vollbild beenden“),
     // und wechselt mit jedem fullscreenchange (onFullscreenChange oben, auch nach Esc oder Taste F)
     if (canFullscreen()) button(menu, fullscreenLabel(), 'vollbild', 'fs-btn');
+    if (o.reason === 'verhaftet') this.stadtpolizeiBlock(card, o);
     // die Route des Tages auf der Karte, daneben die Summen
     this.routeObs?.disconnect();
     this.quoteObs?.disconnect();

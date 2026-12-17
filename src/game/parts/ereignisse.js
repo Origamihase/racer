@@ -154,6 +154,10 @@ export const FACTS = {
   // an den der Chat sich erinnert · unterwegs der Ort ist erst das Navi-Ziel
   drin: (g) => !!g.ortCtx && g.ortCtx.drin,
   unterwegs: (g) => !!g.ortCtx && !g.ortCtx.drin,
+  // … und für Sätze, die ein gekauftes Teil aus dem Shop voraussetzen (Michael, 16.12.2026: „Die Ansage, dass die
+  // Sattelitenschüssel hoffentlich dicht hält macht nur Sinn, wenn die Sattelitenschüssel schon gekauft wurde.“)
+  starlink: (g) => !!g.up?.starlink,
+  konfetti: (g) => !!g.up?.konfetti,
 };
 /**
  * Das Ortsgedächtnis des Chats (EreignissePart.ortChat): Ist der Chat gerade dran, erinnert er sich mit dem Anteil

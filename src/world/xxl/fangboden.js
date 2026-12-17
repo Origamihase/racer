@@ -22,7 +22,7 @@
 // dritte die Falten, etwas verbreitert. Je Bildpunkt prüft der Fragment-Shader, ob der Blick eine Falte kreuzt, und
 // sucht dann nur noch wenige Reihen um den Hinweis.
 import * as THREE from 'three';
-import { curveTable, curveUniforms, curveAt, curve, CURVE_U0, CURVE_D0, CURVE_DS } from '../../curve.js';
+import { curveTable, curveUniforms, curveAt, curve, CURVE_U0, CURVE_DS } from '../../curve.js';
 import { HOLES, STENCIL_BACK } from './ground.js';
 import { waterOf } from '../kit/river.js';
 import { FARBPUFFER } from '../../farbpuffer.js';
@@ -163,7 +163,7 @@ void cwFangPre(vec2 P, int j, float f, vec4 m, vec2 m1, float drop, inout float 
     fx = (1.0 - u) / ${U1};
     x = m1.y - (${U0} - ${U1} * log(fx)) / m1.x;
   }
-  vec2 q = vec2(x, -(${CURVE_D0.toFixed(1)} + (float(j - 1) + f) * ${CURVE_DS.toFixed(4)}));
+  vec2 q = vec2(x, -(texelFetch(uCurve, ivec2(0, 1), 0).w + (float(j - 1) + f) * ${CURVE_DS.toFixed(4)}));
   vec2 river;
   float wet = cwFangWet(q, river);
   float h = m.w - wet * drop * fx;
@@ -330,7 +330,7 @@ ivec2 cwFangCell(vec2 L) {
 float cwFangNear(vec2 L, vec2 P, out vec2 q, out vec2 river, out float wet, out float fold) {
   vec4 a = texelFetch(uFangTab, cwFangCell(L), 0);
   if (a.x > ${(NONE / 2).toFixed(1)}) return 1e9;
-  int j = int(floor((a.x + uFangS.x - ${CURVE_D0.toFixed(1)}) / ${CURVE_DS.toFixed(4)}));
+  int j = int(floor((a.x + uFangS.x - texelFetch(uCurve, ivec2(0, 1), 0).w) / ${CURVE_DS.toFixed(4)}));
   return cwFangFind(P, j - ${FANG.near}, j + ${FANG.near + 1}, uFangS.y, q, river, wet, fold);
 }
 `;
@@ -524,7 +524,7 @@ export function fangFind(px, pz, j0, j1, drop, wet, list = null) {
       fx = (1 - u) / (1 - CURVE_U0);
       x = xr - (CURVE_U0 - (1 - CURVE_U0) * Math.log(fx)) / k;
     }
-    const d = CURVE_D0 + (j - 1 + f) * CURVE_DS;
+    const d = curveTable.d0 + (j - 1 + f) * CURVE_DS;
     const w = wet(x, -d) ? 1 : 0;
     const Y = m[3];
     const h = Y - w * drop * fx;
@@ -962,7 +962,8 @@ export class Fangboden {
   frame(b, s) {
     const c = curveAt(b.s - s);
     // Mittelpunkt (curveOffset: innen strebt alles zu xr − 1/kappa), einmal je Kurve und Platz: 1/kappa aus der Tabelle
-    // schwankt mit der Lage ihrer Stützstellen um einen Meter hin und her, der Rahmen säße sonst nie still
+    // schwankte, solange ihre Stützstellen mit dem Spieler wanderten (bis Dezember 2026), um einen Meter hin und her, der
+    // Rahmen säße sonst nie still
     const S = b.slot;
     const f = S && S.f !== null ? S.f : Math.abs(c.k) > 1e-6 ? c.xr - 1 / c.k : 0;
     if (S) S.f = f;

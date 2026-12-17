@@ -96,6 +96,10 @@ export function installPruefstand() {
     // Standbild fürs Album aufnehmen wie am Ende einer Folge (r wie tvRun: f, isl, fi, tv.n; tools/browser-smoke.mjs:
     // nicht aus einem verlorenen Grafik-Kontext)
     albumShot: (r) => takeAlbumShot(r),
+    /** Die Geräusche (src/audio.js): Prüfbilder schreiben mit, was eine Szene abspielt. */
+    get ton() {
+      return m.audio;
+    },
     /** BrunnenTV-Album: Folgen im Spielstand, gespeicherte Bilder, zuletzt aufgenommenes Standbild. */
     get album() {
       const a = save.album || { n: 0, list: [] };

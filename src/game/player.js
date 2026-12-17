@@ -8,7 +8,10 @@
 import { clamp } from '../util.js';
 import { ROAD } from '../textures.js';
 import { TESLA } from '../models/tesla.js';
-import { STEER, CURVE_ASSIST, LANE_ASSIST, lateralStep, steerParams, SteerControl } from './steering.js';
+import { STEER, CURVE_ASSIST, LANE_ASSIST, lateralStep, steerParams, softclip, SteerControl } from './steering.js';
+
+/** Nachführen der Bild-Gier (1/s, zwei Glieder: auch die Schwenk-Beschleunigung ohne Sprung): nach 0,1 s zu 70 %. */
+export const YAW_SMOOTH = 24;
 import { Damage } from './damage.js';
 import { AKKU_TEMPO } from '../data.js';
 
@@ -169,6 +172,7 @@ export class Player {
     this.vx = 0;
     this.speed = 95 * KMH;
     this.yaw = 0;
+    this.yaw1 = 0; // Vorstufe der Bild-Gier (YAW_SMOOTH)
     this.psi = 0;
     this.latAcc = 0;
     this.lonAcc = 0; // Längsbeschleunigung (m/s², vorwärts positiv) für das Nicken (chassis.js)
@@ -475,7 +479,13 @@ export class Player {
     // links und die Nase nach rechts – wie bei jedem echten Auto)
     const nose = this.gear === 'R' ? -1 : 1;
     this.psi = nose * Math.atan2(this.vx, Math.max(this.speed, 1));
-    this.yaw = nose * clamp(Math.atan2(this.vx, Math.max(this.speed, 4)), -0.22, 0.22);
+    // Gier fürs Bild (Wagen, Cockpit, Drohne): weich begrenzt statt hart abgeschnitten – der harte Anschlag bei 0,22
+    // ließ den Blick im Ort mitten im Schwenk stehen bleiben – und leicht nachgeführt (YAW_SMOOTH), damit ein
+    // Tastendruck den Blick nicht ruckartig herumreißt (Besitzer, 16.12.2026: „Es ruckelt“)
+    const yawWant = nose * softclip(Math.atan2(this.vx, Math.max(this.speed, 4)), 0.22);
+    const ky = 1 - Math.exp(-YAW_SMOOTH * dt);
+    this.yaw1 += (yawWant - this.yaw1) * ky;
+    this.yaw += (this.yaw1 - this.yaw) * ky;
     const was = this.understeer;
     this.understeer = clamp(over, 0, 1.5);
     if (this.understeer >= 1 && was < 1) this.events.push({ type: 'understeer' });

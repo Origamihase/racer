@@ -314,7 +314,7 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
   h0.game.say('Ich spreche.', 'talk', { priority: true });
   fahre(h0, 0.5);
   ok(h0.game.radioDuck, 'Im Stream: Das Radio wird nicht leiser, wenn OMI spricht');
-  for (const grund of ['stream', 'akku', 'werkstatt', 'quit', 'tab', 'folge']) {
+  for (const grund of ['stream', 'akku', 'werkstatt', 'verhaftet', 'quit', 'tab', 'folge']) {
     const h = lauf(grund === 'folge');
     const g = h.game;
     const imStream = g.radioDuck;

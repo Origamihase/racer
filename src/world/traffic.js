@@ -351,7 +351,7 @@ export class Traffic {
       if (c.behavior === 'draengler') this.draengle(c, P);
       // Spurwechsel-Entscheidungen
       c.decideIn -= dt;
-      if (!c.change && c.decideIn <= 0) {
+      if (!c.change && c.decideIn <= 0 && !c.halt) {
         c.decideIn = rand(0.6, 1.6);
         this.decide(c, objs, P);
       }
@@ -401,6 +401,8 @@ export class Traffic {
         }
       }
       if (c.closed) acc = Math.min(acc, -4);
+      // der Streifenwagen nach der Festnahme (game.js arrest): hält mit Blaulicht an
+      if (c.halt) acc = Math.min(acc, -6);
       acc = clamp(acc, -10, aMax);
       c.speed = Math.max(0, c.speed + acc * dt);
       c.brake = brakeLight(c, acc, dt, curveBrake);
