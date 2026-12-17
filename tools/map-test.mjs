@@ -1168,19 +1168,34 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
           const cap = STATIONS[stationOf(-1, wt.reach[2] ?? 0)] + 1;
           const zone = wt.br.half / Math.max(Math.abs(wt.br.cos), 0.2) + RIVER_CLIP.zone;
           const d0 = wt.lin[0];
-          for (const it of roads) {
+          // die Vierecke des Wassers jenseits davon, je mit seinem Kasten: Ein Stück Fahrbahn, dessen Kasten (um die halbe
+          // Breite größer) keinen davon berührt, liegt weiter als die halbe Breite weg (spart fast alle Abstände)
+          const quads = [];
+          const box = [Infinity, Infinity, -Infinity, -Infinity];
+          for (let k = 0; k + 1 < n; k++) {
+            if (Math.min(Math.abs(D.X[k]), Math.abs(D.X[k + 1])) <= cap) continue;
+            const Q = [D.near[k * 2], D.near[k * 2 + 1], D.near[k * 2 + 2], D.near[k * 2 + 3], D.far[k * 2 + 2], D.far[k * 2 + 3], D.far[k * 2], D.far[k * 2 + 1]];
+            const qb = [Math.min(Q[0], Q[2], Q[4], Q[6]), Math.min(Q[1], Q[3], Q[5], Q[7]), Math.max(Q[0], Q[2], Q[4], Q[6]), Math.max(Q[1], Q[3], Q[5], Q[7])];
+            quads.push({ k, Q, qb });
+            box[0] = Math.min(box[0], qb[0]);
+            box[1] = Math.min(box[1], qb[1]);
+            box[2] = Math.max(box[2], qb[2]);
+            box[3] = Math.max(box[3], qb[3]);
+          }
+          const apart = (b, x0, y0, x1, y1, r) => Math.min(x0, x1) - r > b[2] || Math.max(x0, x1) + r < b[0] || Math.min(y0, y1) - r > b[3] || Math.max(y0, y1) + r < b[1];
+          for (const it of quads.length ? roads : []) {
             const g = it.g;
             const pts = it.r.pts;
             const own = it.r === wt.road;
             for (let j = 0; j + 3 < g.length; j += 2) {
               if (own && Math.min(pts[j], pts[j + 2]) < d0 + zone && Math.max(pts[j], pts[j + 2]) > d0 - zone) continue;
-              for (let k = 0; k + 1 < n; k++) {
-                if (Math.min(Math.abs(D.X[k]), Math.abs(D.X[k + 1])) <= cap) continue;
-                const Q = [D.near[k * 2], D.near[k * 2 + 1], D.near[k * 2 + 2], D.near[k * 2 + 3], D.far[k * 2 + 2], D.far[k * 2 + 3], D.far[k * 2], D.far[k * 2 + 1]];
+              if (apart(box, g[j], g[j + 1], g[j + 2], g[j + 3], it.hw)) continue;
+              for (const { k, Q, qb } of quads) {
+                if (apart(qb, g[j], g[j + 1], g[j + 2], g[j + 3], it.hw)) continue;
                 if (quadDist(g[j], g[j + 1], g[j + 2], g[j + 3], Q) < it.hw) {
                   fail3('Fahrbahn im Wasser', `${wt.name}: eine Fahrbahn (${it.r.kind}) läuft ${Math.round(Math.abs(D.X[k]))} m neben der Brücke durch das Wasser`);
-                  k = n;
                   j = g.length;
+                  break;
                 }
               }
             }
