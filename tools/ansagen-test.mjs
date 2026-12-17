@@ -364,6 +364,55 @@ function folgenMitschreiben(game, log, seed, episodes) {
     const omi = eps.length ? log.speak.slice(eps[0].speak, eps[0].speakEnd).filter((x) => x.who === 'nomi').map((x) => x.text) : [];
     ok(omi.includes('Gegenprobe danach') && !omi.includes('Gegenprobe davor'), `Gegenprobe: In der Folge stehen ${omi.join(' | ') || 'keine Sätze OMIs'}`);
   }
+  // die Lage gebaut: Die drei Streams oben treffen sie nur mit Glück (ohne beide Sperren in Game.say, wo OMI in jede
+  // Folge hinein spräche, blieben sie mit Verschiebung 0, 2 und 3 grün, 17.12.2026). OMI will kurz vor dem Beginn einer
+  // Folge etwas sagen (ihr Gong klingt davor, der Satz selbst käme erst in der Folge: Game.say go) und mitten in der
+  // Folge Wichtiges und Geplauder. In der Folge klingt ihr Gong nur zu ihrem eigenen Satz, und sie spricht nur ihn;
+  // Wichtiges kommt nach der Folge (sayHeld), Geplauder entfällt.
+  {
+    const VOR = 'Prüfsatz kurz vor der Folge.';
+    const IN = 'Prüfsatz in der Folge.';
+    const PLAUDER = 'Prüfgeplauder in der Folge.';
+    const lauf = (sagVor) => {
+      const sim = makeStream({ driver: DRIVERS.mittel, seed: 1, endless: true });
+      const { game, log } = sim;
+      const eps = [];
+      folgenMitschreiben(game, log, 1, eps);
+      const mit = game.speech.episode;
+      const gongs = [];
+      let bild = 0;
+      let beginn = -1;
+      let drin = false;
+      game.audio.nomiChime = () => gongs.push(drin);
+      game.speech.episode = (on) => {
+        mit(on);
+        drin = on;
+        if (!on || beginn >= 0) return;
+        beginn = bild;
+        if (sagVor < 0) return;
+        game.say(IN, 'talk');
+        game.say(PLAUDER, 'talk', { priority: false });
+      };
+      for (; bild < 1500 * 30 && !(eps.length && game.t > eps[0].t1 + 20); bild++) {
+        if (bild === sagVor) game.say(VOR, 'talk');
+        sim.step(1 / 30);
+      }
+      return { log, eps, beginn, gongs };
+    };
+    const a = lauf(-1);
+    // (drei Bilder vor dem Beginn: Der Satz käme 0,35 s nach seinem Gong, also in der Folge)
+    const b = lauf(a.beginn - 3);
+    const e = b.eps[0];
+    ok(e && a.beginn > 3 && b.beginn === a.beginn, `Prüfstand: Mit den Prüfsätzen beginnt die Folge nicht im selben Bild (${a.beginn} → ${b.beginn})`);
+    if (e) {
+      const omi = (from, to) => b.log.speak.slice(from, to).filter((x) => x.who === 'nomi').map((x) => x.text);
+      const drin = omi(e.speak, e.speakEnd);
+      const danach = omi(e.speakEnd);
+      ok(drin.length === 1 && ![VOR, IN, PLAUDER].includes(drin[0]), `Gebaut: In der Folge spricht OMI ${drin.join(' | ')}`);
+      ok(b.gongs.filter(Boolean).length === 1, `Gebaut: In der Folge klingt OMIs Gong ${b.gongs.filter(Boolean).length}×`);
+      ok(danach.filter((x) => x === VOR).length === 1 && danach.filter((x) => x === IN).length === 1 && !danach.includes(PLAUDER), `Gebaut: Nach der Folge spricht OMI ${danach.join(' | ')}`);
+    }
+  }
   // Stimmen: OMI hat ihre, alle anderen eine andere (auch ohne tiefe Männerstimme auf dem Gerät)
   const sp = new Speech();
   sp.voices = [{ name: 'Google Deutsch', lang: 'de-DE' }, { name: 'Anna', lang: 'de-DE' }];
