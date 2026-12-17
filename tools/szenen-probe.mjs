@@ -18,7 +18,7 @@
 // 3. Ladestopp: Einparken, Laden mit Popcorn und Bananensaft, Ausparken – die Szene läuft bis zum Ende, ihre Bilder
 //    zeigen etwas, danach fährt der Wagen.
 // 4. Kaugummiautomat: Die Runde läuft vom Aussteigen bis zum Einsteigen, ihre Bilder zeigen etwas, und sie klingt: Tür,
-//    je Ziehung Münze, Ratsche, Ding oder Scambetrug, Klappe; die Straße nur, solange Mini Adam draußen steht.
+//    je Ziehung Münze, Drehgriff, Ding oder Scambetrug, Klappe.
 // 5. Winter (Dezember, ein Tag mit Frost): Die Außentemperatur liegt bei 0 °C oder darunter, die Welt würfelt mit
 //    Frost, und eine Folge an einem gefrorenen Brunnen zeigt mit der Kamera von BrunnenTV Eis.
 // Und überall: Die Seite wirft keinen Fehler.
@@ -394,7 +394,7 @@ async function kaugummi(s) {
     __MA.xxl.standAt(at - 1.2);
   }, at);
   await s.setzen();
-  // was die Runde abspielt (scenes/kaugummi-ton.js): mitschreiben, ob draußen die Straße klingt
+  // was die Runde abspielt (scenes/kaugummi-ton.js): mitschreiben
   await s.ev(() => {
     const a = __MA.ton;
     window.__kgTon = [];
@@ -405,11 +405,6 @@ async function kaugummi(s) {
         return f.apply(this, x);
       };
     }
-    const u = a.update;
-    a.update = function (dt, o) {
-      if (o.aussen > 0 && window.__kgTon.at(-1) !== 'aussen') window.__kgTon.push('aussen');
-      return u.call(this, dt, o);
-    };
   });
   const k = await s.ev(() => ({ p: __MA.game.kaugummi.press(), on: !!__MA.game.automat }));
   if (!ok(k.p && k.on, `Kaugummiautomat: K daneben beginnt keine Runde (${JSON.stringify(k)})`)) return;
@@ -437,14 +432,12 @@ async function kaugummi(s) {
   ok(!(await s.ev(() => __MA.kaugummi.on)), 'Kaugummiautomat: Die Runde endet nicht (40 s)');
   ok(phasen.size >= 3, `Kaugummiautomat: nur die Abschnitte ${[...phasen].join(', ')}`);
   // zu hören (der Besitzer, 16.12.2026: „Es ist sehr still.“): Tür und Karton, je Ziehung Münze, Ratsche, Ding oder
-  // Scambetrug, Klappe; die Straße nur, solange Mini Adam draußen ist; Tür zu beim Einsteigen
+  // Scambetrug, Klappe; Tür zu beim Einsteigen
   const ton = await s.ev(() => window.__kgTon);
   const n = (fn) => ton.filter((x) => x === fn).length;
   ok(n('kgAussteigen') === 1 && n('kgEinsteigen') === 1, `Kaugummiautomat: Tür beim Aus-/Einsteigen ${n('kgAussteigen')}/${n('kgEinsteigen')}× statt je 1×`);
   ok(n('kgMuenze') >= 1 && n('kgMuenze') === n('kgFall') + n('kgLeer'), `Kaugummiautomat: ${n('kgMuenze')} Münzen, aber ${n('kgFall')} Dinge und ${n('kgLeer')} Scambetrug`);
   ok(n('kgGriff') >= 1 && n('kgKlappe') >= 1, 'Kaugummiautomat: Drehgriff oder Klappe stumm');
-  ok(n('aussen') >= 1 && ton.indexOf('aussen') < ton.indexOf('kgMuenze'), 'Kaugummiautomat: keine Straße draußen');
-  ok(!(await s.ev(() => __MA.kaugummi.draussen)), 'Kaugummiautomat: Straße klingt nach dem Einsteigen weiter');
   ablegen('kaugummi', bilder);
   console.log(`✓ Kaugummiautomat: ${[...phasen].join(' → ')}, Ton: ${n('kgMuenze')} Ziehungen, ${n('kgLeer')} Scambetrug (${sek(t0)})`);
 }

@@ -7,8 +7,10 @@
 // - Verkürzt K die Ziehung, holt die Szene nichts übereinander nach, was längst vorbei ist – das Ding kommt aber immer.
 // - Die Geräusche hängen unter dem Gesamt- und dem Effekte-Regler (master); keins wirft ohne Audio-Kontext, und keins
 //   knackt beim Einsatz (die Verstärkung ist schon vorher leise, nicht auf ihrem Grundwert 1).
-// - Die Straße draußen: nur, solange Mini Adam am Automaten steht (aussen), mit Autos und Vögeln; sonst still.
-// - Die Szene benutzt das alles (Tür beim Aus- und Einsteigen, Tusch bei „Ja“) und main.js reicht aussen durch.
+// - Mini Adam am Drehgriff ist zu hören (17.12.2026: „mir wäre lieber, wenn man Mini Adam hört, wie er beim Automaten
+//   dreht“): Die Ratsche rastet über die ganze Drehung ein, am Ende ein Klack; sie ist das kräftigste Geräusch der
+//   Ziehung. Straßengeräusche gibt es keine („benötige ich nicht unbedingt“).
+// - Die Szene benutzt das alles (Tür beim Aus- und Einsteigen, Tusch bei „Ja“).
 import { readFileSync } from 'node:fs';
 import { kgTon, KG_TON, KG_TON_AUDIO } from '../src/scenes/kaugummi-ton.js';
 import { KG } from '../src/game/kaugummi.js';
@@ -107,7 +109,7 @@ const namen = (l) => l.map((e) => e[0]).join(' ');
     createOscillator() { return node('osc', { type: 'sine', frequency: new Param(440) }); }
     createBiquadFilter() { return node('filter', { type: 'lowpass', frequency: new Param(350), Q: new Param(1) }); }
   }
-  const { Audio, AUSSEN } = await import('../src/audio.js');
+  const { Audio } = await import('../src/audio.js');
   // ohne Kontext (Prüfstände, Ton aus): still, ohne Fehler
   {
     const stumm = new Audio(() => ({}));
@@ -142,25 +144,22 @@ const namen = (l) => l.map((e) => e[0]).join(' ');
     const laut = made.slice(n0).filter((n) => n.kind === 'gain' && n.gain.value > 0.0001);
     ok(laut.length === 0, `Audio.${fn}: ${laut.length} Verstärkung(en) vor dem Einsatz auf ${laut[0] && laut[0].gain.value} (Knacks)`);
   }
-  // die Straße: draußen Rauschen, Autos und Vögel; drinnen nichts davon
-  const lauf = (aussen, secs) => {
+  // der Drehgriff: Ratsche über die ganze Drehung, Klack am Ende; kräftiger als Münze, Ding und Klappe
+  const spitze = (fn, ...args) => {
     const n0 = made.length;
-    for (let t = 0; t < secs; t += 1 / 60) {
-      au.ctx.currentTime += 1 / 60;
-      au.update(1 / 60, { speed: 0, throttle: 0, rain: 0, sirenLevel: 0, inCabin: false, aussen });
-    }
-    const neu = made.slice(n0);
-    return { autos: neu.filter((n) => n.kind === 'noise').length, voegel: neu.filter((n) => n.kind === 'osc').length, rauschen: au.streetGain.gain.last() };
+    au[fn](...args);
+    const g = made.slice(n0).filter((n) => n.kind === 'gain');
+    return { sum: g.reduce((x, n) => x + Math.max(...n.gain.ev.map((e) => e[1])), 0), bis: Math.max(...g.flatMap((n) => n.gain.ev.map((e) => e[2]))) };
   };
-  const drin = lauf(0, 30);
-  ok(drin.autos === 0 && drin.voegel === 0 && drin.rauschen === 0, `Straße klingt, obwohl Mini Adam im Wagen ist: ${JSON.stringify(drin)}`);
-  const draussen = lauf(1, 30);
-  ok(draussen.rauschen > 0.02, 'draußen kein Stadtrauschen');
-  ok(draussen.autos >= 30 / AUSSEN.auto[1] - 1, `draußen in 30 s nur ${draussen.autos} Autos`);
-  ok(draussen.voegel >= 2 * (30 / AUSSEN.vogel[1] - 1), `draußen in 30 s nur ${draussen.voegel} Vogeltöne`);
-  ok(au.streetGain.out.some((o) => o === au.amb) && reaches(au.streetGain, au.master), 'Straße nicht unter den Reglern');
-  const pause = lauf(0, 2);
-  ok(pause.rauschen === 0, 'Straße hört nicht auf, wenn Mini Adam wieder einsteigt');
+  const g45 = spitze('kgGriff', 0.45);
+  ok(made.slice(-80).filter((n) => n.kind === 'noise').length >= 8, 'Drehgriff: keine Ratsche, die Zahn um Zahn einrastet');
+  ok(g45.bis >= 0.45, `Drehgriff: klingt nur ${g45.bis.toFixed(2)} s statt über die ganze Drehung (0,45 s) bis zum Klack`);
+  for (const [fn, ...args] of [['kgMuenze'], ['kgFall', false, false], ['kgFall', true, false], ['kgKlappe'], ['kgKlappeZu'], ['kgLeer']]) {
+    const x = spitze(fn, ...args);
+    ok(g45.sum > x.sum, `Drehgriff (${g45.sum.toFixed(2)}) nicht kräftiger als ${fn} (${x.sum.toFixed(2)})`);
+  }
+  // keine Straße mehr (der Besitzer, 17.12.2026)
+  ok(!('streetGain' in au) && typeof au.strasse !== 'function', 'Straßengeräusche sind noch da');
 }
 
 // --- 4. Die Szene benutzt es ----------------------------------------------------------------------------------------
@@ -169,7 +168,6 @@ const namen = (l) => l.map((e) => e[0]).join(' ');
   const szene = q('scenes/kaugummi.js');
   ok(szene.includes('kgTon(z, r.ton, m.audio)'), 'scenes/kaugummi.js: Ziehung ohne Geräusche');
   for (const p of ['aus', 'ein', 'ja']) ok(szene.includes(`play(m.audio, '${p}')`), `scenes/kaugummi.js: ${p} klingt nicht`);
-  ok(/aussen:\s*kgRun\.on && kgRun\.draussen/.test(q('main.js')), 'main.js: reicht die Straße (aussen) nicht an Audio.update');
   ok(KG_TON.fall < KG_TON.klappe && KG_TON.klappe < KG_TON.scam && KG_TON.scam < KG_TON.zu, 'KG_TON: Marken nicht in der Reihenfolge der Hand');
 }
 

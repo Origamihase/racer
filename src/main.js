@@ -1420,8 +1420,6 @@ function step(dt, { render = true } = {}) {
     squeal: state === 'drive' ? p.squeal : 0, rattle: state === 'drive' ? (3 * p.hits) / p.maxHits : 0,
     abs: state === 'drive' ? p.abs : 0,
     rough: state === 'drive' ? fahrbahn.rough : 0,
-    // die Straße, solange Mini Adam am Kaugummiautomaten draußen steht (scenes/kaugummi.js)
-    aussen: kgRun.on && kgRun.draussen ? 1 : 0,
   });
 
   // Effekte

@@ -1,9 +1,10 @@
 // Die Geräusche der Runde am Kaugummiautomaten (der Besitzer, 16.12.2026: „KaugummiautomatenTV braucht noch Sounds. Es
 // ist sehr still.“). Bis dahin hörte man am Automaten nur das Standgas des Wagens, am Ende ein „Pling“ der Abrechnung.
 // Jetzt hört man, was man sieht: die Autotür, wenn Mini Adam aus- und wieder einsteigt, den Karton aus Alsfeld auf dem
-// Gehweg, die Münze im Schlitz, die Ratsche des Drehgriffs, wie der Kaugummi (die Kapsel mit dem Glibber-Spielzeug) in
-// die Ausgabe rollt, die Blechklappe – und beim Scambetrug das hohle Nichts in der Klappe mit einem traurigen „Wah-wah“.
-// Dazu die Straße, solange er draußen steht (Audio.update aussen): Stadtrauschen, ab und zu ein Auto, Vögel.
+// Gehweg, die Münze im Schlitz, vor allem Mini Adam am Drehgriff (17.12.: „mir wäre lieber, wenn man Mini Adam hört, wie
+// er beim Automaten dreht. Straßengeräusche benötige ich nicht unbedingt.“ – die Straße draußen ist darum wieder raus),
+// wie der Kaugummi (die Kapsel mit dem Glibber-Spielzeug) in die Ausgabe rollt, die Blechklappe – und beim Scambetrug
+// das hohle Nichts in der Klappe mit einem traurigen „Wah-wah“.
 //
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-ton-test.mjs): kgTon sagt, welches Geräusch in diesem Bild
 // dran ist; die Geräusche selbst baut src/audio.js (kgMuenze … kgEinsteigen).

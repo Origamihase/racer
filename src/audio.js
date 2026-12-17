@@ -29,12 +29,6 @@ export const HORN = { freq: [410, 512], mix: [1, 0.85], detune: [-4, 3], attack:
  */
 export const WOLOLO = { url: 'audio/wololo.mp3', vol: 0.8, dur: 1.6, duck: 0.5 };
 
-/**
- * Die Straße draußen (Audio.strasse): Rauschen der Stadt (Tiefpass Hz, Lautstärke), ein vorbeifahrendes Auto alle
- * auto[0] … auto[1] s (autoVol), ein Vogel alle vogel[0] … vogel[1] s (vogelVol).
- */
-export const AUSSEN = { rauschen: [420, 0.09], auto: [3.5, 8], autoVol: 0.1, vogel: [2.5, 6], vogelVol: 0.04 };
-
 export class Audio {
   /** makeClip: baut das Abspielgerät für Wololo (im Browser ein <audio>-Element; die Prüfstände geben eine Attrappe). */
   constructor(makeClip = () => new window.Audio()) {
@@ -159,15 +153,6 @@ export class Audio {
     sf.frequency.value = 2200;
     this.siren.connect(sf).connect(this.sirenGain).connect(this.sfx);
     this.siren.start();
-    // Straße draußen (Kaugummiautomat: Mini Adam steht auf dem Gehweg): fernes Stadtrauschen, tief und weich
-    const street = noise();
-    this.streetFilter = ctx.createBiquadFilter();
-    this.streetFilter.type = 'lowpass';
-    this.streetFilter.frequency.value = AUSSEN.rauschen[0];
-    this.streetGain = ctx.createGain();
-    this.streetGain.gain.value = 0;
-    street.connect(this.streetFilter).connect(this.streetGain).connect(this.amb);
-    this.aussenT = { auto: AUSSEN.auto[0], vogel: AUSSEN.vogel[0] / 2 };
     this.ready = true;
     this.rainTick = 0;
   }
@@ -183,7 +168,7 @@ export class Audio {
   }
 
   /** Laufende Geräusche an den Fahrzustand anpassen. */
-  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0, rough = 0, aussen = 0 }) {
+  update(dt, { speed, throttle, rain, sirenLevel, inCabin = true, paused = false, squeal = 0, rattle = 0, abs = 0, rough = 0 }) {
     if (!this.ready) return;
     const t = this.ctx.currentTime;
     const v = paused ? 0 : speed;
@@ -222,61 +207,6 @@ export class Audio {
       this.absT = 1 / 14;
       this.noiseBurst(0.03, 0.035 * abs * cab * duck, { type: 'bandpass', freq: 170 + OPTIK.random() * 40, q: 1.2 });
     }
-    this.strasse(dt, paused ? 0 : aussen);
-  }
-
-  /**
-   * Die Straße draußen (aussen 0 … 1; am Kaugummiautomaten, solange Mini Adam auf dem Gehweg steht): leises Rauschen der
-   * Stadt, das langsam atmet, alle paar Sekunden ein Auto, das vorbeifährt, und ein Vogel, der zwei-, dreimal zwitschert.
-   */
-  strasse(dt, aussen) {
-    const t = this.ctx.currentTime;
-    const A = AUSSEN;
-    const atmen = 1 + 0.25 * Math.sin(t * 0.7) + 0.15 * Math.sin(t * 1.9);
-    this.streetGain.gain.setTargetAtTime(aussen * A.rauschen[1] * atmen, t, 0.25);
-    this.streetFilter.frequency.setTargetAtTime(A.rauschen[0] * (0.9 + 0.2 * Math.sin(t * 0.33)), t, 0.4);
-    if (aussen <= 0.05) return;
-    const T = this.aussenT;
-    T.auto -= dt;
-    T.vogel -= dt;
-    if (T.auto <= 0) {
-      T.auto = A.auto[0] + OPTIK.random() * (A.auto[1] - A.auto[0]);
-      this.vorbei(aussen);
-    }
-    if (T.vogel <= 0) {
-      T.vogel = A.vogel[0] + OPTIK.random() * (A.vogel[1] - A.vogel[0]);
-      this.vogel(aussen);
-    }
-  }
-
-  /** Ein Auto fährt draußen vorbei: Rauschen, das an- und abschwillt und dabei tiefer wird. */
-  vorbei(v = 1) {
-    if (!this.ready) return;
-    const ctx = this.ctx;
-    const t0 = ctx.currentTime;
-    const dur = 1.6 + OPTIK.random() * 0.8;
-    const n = ctx.createBufferSource();
-    n.buffer = this.noiseBuf;
-    const f = ctx.createBiquadFilter();
-    f.type = 'bandpass';
-    f.Q.value = 0.9;
-    f.frequency.setValueAtTime(900, t0);
-    f.frequency.exponentialRampToValueAtTime(380, t0 + dur);
-    const g = ctx.createGain();
-    g.gain.value = 0.0001;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(AUSSEN.autoVol * v, t0 + dur * 0.45);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    n.connect(f).connect(g).connect(this.amb);
-    n.start(t0, OPTIK.random());
-    n.stop(t0 + dur + 0.05);
-  }
-
-  /** Ein Vogel: zwei bis vier schnelle, hohe Triller nach oben. */
-  vogel(v = 1) {
-    const f = 2800 + OPTIK.random() * 1400;
-    const n = 2 + Math.floor(OPTIK.random() * 3);
-    for (let i = 0; i < n; i++) this.tone(f * (1 + 0.04 * i), 0.07, 'sine', AUSSEN.vogelVol * v, i * 0.11, f * 1.35);
   }
 
   // --- Kaugummiautomat (scenes/kaugummi-ton.js sagt, wann) ----------------------------------------------------------
@@ -309,12 +239,23 @@ export class Audio {
     for (let i = 0; i < 4; i++) this.tone(2400 - i * 260, 0.035, 'triangle', 0.088 * (1 - i * 0.18), 0.1 + i * 0.055 - i * i * 0.006);
   }
 
-  /** Der Drehgriff: eine Ratsche, die über secs Sekunden einrastet, am Ende ein satter Klack. */
+  /**
+   * Mini Adam dreht den Griff (der Besitzer, 17.12.2026: „mir wäre lieber, wenn man Mini Adam hört, wie er beim Automaten
+   * dreht“): über die ganze Drehung (secs) das Schaben des Drehwerks und eine kräftige Ratsche, die Zahn um Zahn einrastet,
+   * gegen Ende schwerer; zum Schluss fällt das Rad mit einem satten Klack-Klonk in die Raste.
+   */
   kgGriff(secs = 0.45) {
-    const n = Math.max(3, Math.min(9, Math.round(secs / 0.06)));
-    for (let i = 0; i < n; i++) this.noiseBurst(0.018, 0.12, { type: 'bandpass', freq: 2300 + (i % 2) * 400, q: 4, when: (i * secs) / n });
-    this.noiseBurst(0.05, 0.21, { type: 'lowpass', freq: 700, q: 2, when: secs });
-    this.tone(330, 0.05, 'square', 0.06, secs, 220);
+    this.noiseBurst(secs, 0.07, { type: 'bandpass', freq: 520, q: 1.6, slideTo: 760 });
+    const n = Math.max(4, Math.min(12, Math.round(secs / 0.045)));
+    for (let i = 0; i < n; i++) {
+      const w = (i * secs) / n;
+      const schwer = 1 + (0.5 * i) / n;
+      this.noiseBurst(0.022, 0.2 * schwer, { type: 'bandpass', freq: 1900 - i * 40 + (i % 2) * 300, q: 3, when: w });
+      this.tone(760 - i * 15, 0.03, 'square', 0.022 * schwer, w, 560);
+    }
+    this.noiseBurst(0.09, 0.4, { type: 'lowpass', freq: 520, q: 2, when: secs });
+    this.tone(150, 0.14, 'sine', 0.14, secs, 95);
+    this.tone(1250, 0.04, 'square', 0.03, secs + 0.005, 900);
   }
 
   /**
