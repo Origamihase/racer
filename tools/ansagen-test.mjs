@@ -511,6 +511,9 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   };
   // (was der Simulator nicht selbst sieht – Sprachstudio, Durchsage, Akku, Wochentag –, prüft FACTS im Moment der Zeile)
   const holdsAt = (k, at, t, funk) => (holds[k] ? holds[k](at, t, funk) : at.facts.includes(k));
+  // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
+  // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
+  for (const l of STUDIO.short.flat()) ok(!/gähn|schläf|schlaf|langweil|ungeduld/i.test(l), `Einstieg vor dem Grund passt nicht zu jedem Anlass: ${l}`);
   const nah = new Set(STUDIO.why.up.nah);
   const stau = new Set(STUDIO.why.down.stau);
   const lane = new Set([...CHAT.leftLaneTease, ...CHAT.leftLaneDonor]);

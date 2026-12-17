@@ -654,7 +654,11 @@ async function alleTeile() {
   if (rot || gut < summe) process.exit(1);
 }
 
-const TEILE = ['ziel', 'halt', 'zurueck', 'tipp', 'ort', 'blitzer', 'laden', 'fahrt'];
+// die längsten zuerst, damit die Probe mit ihrem längsten Teil endet statt danach. Auf CI am 16.12.2026 gemessen: laden
+// 403 s, fahrt 274, tipp 194, zurueck 182, ziel 138, blitzer 138, halt 107, ort 104. In der alten Reihenfolge (ziel,
+// halt, zurueck, tipp, ort, blitzer, laden, fahrt) begannen laden und fahrt erst in der zweiten Runde, und der Schritt
+// brauchte auf CI 819 s, auf einem langsamen Läufer 17,3 Minuten von 20.
+const TEILE = ['laden', 'fahrt', 'tipp', 'zurueck', 'ziel', 'blitzer', 'halt', 'ort'];
 if (!NUR) {
   await alleTeile();
 } else {

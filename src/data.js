@@ -828,6 +828,13 @@ export const CHAT = {
     'Fehlalarm, weiterfahren'],
   police: ['POLIZEI GIFHORN 🚓', 'Polizei Gifhorn kommt!', 'Ich hab nichts gemacht! 😇',
     'Wahrscheinlich ein Gruß aus der Küche, von der Polizei 👮', '👮👮👮', 'Wer hat die Polizei Gifhorn gerufen? 😂'],
+  // Mini Adam hat die Polizei Gifhorn gerammt und ist verhaftet (game.js arrest; der Eigentümer, 17.12.2026). Belege im
+  // Wissensarchiv: Wiki „Polizei Gifhorn“ (Insider seit 28.09.2017, Führung durch die Polizeiinspektion 10.05.2018),
+  // YouTube NBVLj5IbtZ0 „Wie ist es in einer Arrestzelle?“ (Adam in der Gewahrsamszelle: „ich habe kooperiert“),
+  // hsQVikM5sw8 (Gifhorn 28.09.2017: „zu Ihrer eigenen Sicherheit“ nicht mehr filmen), Wiki: F beim Streamabbruch
+  verhaftet: ['F', 'Polizei Gifhorn, seit 2017 dabei. Heute mit Festnahme 🚓',
+    'Die Gewahrsamszelle kennt er ja schon von der Führung 2018 😂', 'Jetzt bitte kooperieren! „Ich habe kooperiert“, Gifhorn 2018',
+    'Zu seiner eigenen Sicherheit ist der Stream jetzt vorbei 🚓', 'Ausgerechnet die Polizei Gifhorn 😱'],
   funkloch: ['F', 'F', 'F', 'Ton f', '/cam2', 'F', 'Bild weg?', 'F', 'Nur Notrufe, zwei Striche 📵',
     'Lösch alle Frequenzen! 📡', 'Mehr SIM-Karten! 📶'],
   funklochBack: ['✔️', '✔️', '✔️ Bild ist wieder da', 'Da ist es wieder ✔️', 'IST DAS LIVE?? 🤨',
@@ -902,7 +909,7 @@ export const CHAT = {
     '5 Cent, wenn du im nächsten Ladepark einmal ums Auto tanzt 🔌',
     '5 Cent, wenn du eine Zahl ganz ohne Drei in den Chat schreibst 🤓',
     '5 Cent, wenn du den nächsten Rahmen selbst bastelst ✂️',
-    '5 Cent, wenn du die Warnweste über die Kappe ziehst 🦺',
+    '5 Cent, wenn du dir eine Warnweste über die Kappe ziehst 🦺',
     '5 Cent, wenn du dem Satelliten da oben zuwinkst 🛰️',
     '5 Cent, wenn du die Sitzheizung auf Pizza-Stufe stellst 🍕',
     '5 Cent, wenn du dem Akku gut zuredest, damit er durchhält 🔋',
@@ -1008,7 +1015,68 @@ export const VOICES = {
   // Untertitel heißt bei beiden „Sprachstudio“
   sprachstudio: { label: 'Sprachstudio', pitch: 1.0, rate: 0.95 },
   sprachstudioM: { label: 'Sprachstudio', pitch: 0.95, rate: 0.95 },
+  // die Stadtpolizei im Gespräch nach der Verhaftung (STADTPOLIZEI): ruhig und amtlich
+  stadtpolizei: { label: 'Stadtpolizei', pitch: 0.78, rate: 0.92 },
 };
+
+// ---------------------------------------------------------------------------
+// Verhaftet (der Eigentümer, 17.12.2026: „Wenn man ein Polizeiauto rammt, sollte man von der Polizei Gifhorn verhaftet
+// werden. Der Stream endet dann sofort. Man darf sich dann mit der Stadtpolizei unterhalten“). Wer die Polizei Gifhorn
+// rammt, wird festgenommen (game.js arrest): Der Stream endet sofort, und eine Sprachdurchsage bietet an, was eine echte
+// aus dem Live-Bereich anbietet (Wiki „Sprachdurchsagen“, vom Eigentümer am 28.11.2026 genannt): „Sie können sich gerne
+// mit der Stadtpolizei unterhalten.“ Im Abspann fragt Mini Adam, die Stadtpolizei antwortet (ui/menus.js). Jede Antwort
+// stammt aus einem belegten Moment im Wissensarchiv (youtube/roh/<id>.md, wiki), steht in src als Quelle dabei und sagt
+// nichts, was dort nicht steht. Die Polizei Gifhorn ist eine Polizeiinspektion, keine Stadtpolizei: Was die Kollegen in
+// Gifhorn gesagt haben, gibt die Stadtpolizei als deren Satz weiter.
+export const VERHAFTET = {
+  // OMI, sofort beim Ende
+  omi: 'Die Polizei Gifhorn hat uns angehalten. Der Stream ist hier zu Ende.',
+  // die echte Sprachdurchsage, Fräulein Kassandra (wie in DURCHSAGEN)
+  durchsage: 'Sie können sich gerne mit der Stadtpolizei unterhalten.',
+  // Abspann, Kopf
+  titel: 'Verhaftet',
+  sub: 'Mini Adam hat ein Auto der Polizei Gifhorn gerammt. Festnahme, der Stream endet sofort. Die Gewahrsamszelle kennt er schon: von der Führung durch die Polizeiinspektion 2018.',
+};
+
+/** Das Gespräch mit der Stadtpolizei im Abspann nach der Verhaftung: Mini Adam fragt (frage), die Stadtpolizei antwortet. */
+export const STADTPOLIZEI = [
+  {
+    frage: 'Warum darf ich hier nicht filmen?',
+    antwort: 'Sie filmen mit professionellem Equipment. Camcorder, Gimbal. Das ist laut Marktordnung nicht gestattet.',
+    // YouTube QmZOviWJh8k „Ich wurde vom Weihnachtsmarkt geworfen“ (14.12.2021), 2:42: „am Ende kam dann die
+    // Stadtpolizei und begründete einen Rauswurf … dass ich mit professionellem Equipment filme … Camcorder, Gimbal …
+    // das wäre laut Marktordnung nicht gestattet“
+    quelle: 'Weihnachtsmarkt 2021: Die Stadtpolizei wirft Adam wegen „professionellem Equipment“ raus.',
+  },
+  {
+    frage: 'Sind Sie hier überhaupt zuständig?',
+    antwort: 'Nee, das ist offiziell noch Autobahngebiet. Da sind wir nicht zuständig. Da müssen Sie morgen noch mal anrufen.',
+    // YouTube 5WrMvEulhHk „Karneval in Hanau“ (07.03.2025), 0:15: Adams Gedankenspiel zur Stadtpolizei: „das ist
+    // offiziell noch Autobahngebiet … da sind wir nicht zuständig, da müssen Sie morgen noch mal anrufen“
+    quelle: 'Fasching in Hanau 2025: Adam über das Zuständigkeits-Pingpong der Stadtpolizei.',
+  },
+  {
+    frage: 'Muss ich jetzt meine Aufnahmen löschen?',
+    antwort: 'Die sind schon auf dem Server, sagen die Kollegen aus Gifhorn. Dann filmen Sie zu Ihrer eigenen Sicherheit heute nicht mehr.',
+    // Wiki „Polizei Gifhorn“, Erstkontakt 28.09.2017: Löschen ging nicht, die Daten waren schon auf einen Server
+    // gestreamt; „zu seiner eigenen Sicherheit“ untersagte ein Polizist das Weiterfilmen (YouTube hsQVikM5sw8, 10:11–11:21)
+    quelle: 'Gifhorn 2017: Die Aufnahmen waren schon auf dem Server, „zu Ihrer eigenen Sicherheit“ war Schluss mit Filmen.',
+  },
+  {
+    frage: 'Wann komme ich wieder raus?',
+    antwort: 'Das entscheiden die Kollegen in Gifhorn. In der Regel dürfen Sie am nächsten Tag nach Hause gehen.',
+    // YouTube NBVLj5IbtZ0 „Wie ist es in einer Arrestzelle? Polizei Gifhorn besucht“ (Führung 10.05.2018), 16:19: „in
+    // der Regel dürfen [sie] aber am nächsten Tag nach Hause gehen“
+    quelle: 'Polizeiinspektion Gifhorn 2018: Führung durch die Gewahrsamszellen.',
+  },
+  {
+    frage: 'Wie schnell sind Sie denn sonst immer da?',
+    antwort: 'Das haben Sie doch selbst gesagt: Nach zweieinhalb bis drei Stunden zeigt die Stadtpolizei spätestens Gesicht.',
+    // YouTube 80jJ5wVKZ_c „Fernseher im Schaufenster gehackt“ (Bad Homburg, 25.03.2022), 15:03: „nach zweieinhalb bis
+    // drei Stunden spätestens [muss] die Stadtpolizei Gesicht zeigen“
+    quelle: 'Bad Homburg 2022: Adam über die Stadtpolizei, die spätestens nach drei Stunden kommt.',
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Das Sprachstudio: die ruhige Stimme in Mini Adams Ohr. Sie liest den Chat mit und sagt, wie er gerade drauf ist –
@@ -1092,7 +1160,9 @@ export const STUDIO = {
   // kurzer Einstieg je Stufe, wenn gleich der Anlass folgt
   short: [
     ['Kurz zur Lage: Der Chat ist geknickt.', 'Im Chat hängen gerade die Mundwinkel.', 'Der Chat ist ziemlich bedient.'],
-    ['Der Chat wird unruhig.', 'Im Chat wird es ungeduldig.', 'Im Chat wird gerade viel gegähnt.'],
+    // (nur Sätze, die zu jedem Anlass passen: Hinter dem Einstieg steht der Grund, und vor „Die Rempler haben sie
+    // erschreckt.“ gähnte der Chat bis 16.12.2026 auch mal – Gähnen gehört zum Grund „langsam“, nicht hierher)
+    ['Der Chat wird unruhig.', 'Der Chat ist etwas unruhig.', 'Im Chat wird gerade viel gemurrt.'],
     ['Der Chat ist zufrieden.', 'Alles ruhig im Chat.', 'Kurz zur Lage: Der Chat ist gemütlich dabei.'],
     ['Im Chat ist gute Stimmung.', 'Der Chat ist prima gelaunt.', 'Kurz zur Lage: Der Chat hat richtig Spaß.'],
     ['Der Chat ist bester Laune.', 'Live-Eskalation im Chat!', 'Im Chat ist Party.'],
@@ -1184,7 +1254,7 @@ export const STUDIO = {
     },
     down: {
       blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],
-      langsam: ['Die wollen mehr Tempo sehen.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.'],
+      langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.'],
       stau: ['Die wollen, dass du überholst.', 'Das Kennzeichen vor uns kennen sie inzwischen auswendig.', 'Der Vordermann hat im Chat schon einen Spitznamen.'],
       spur: ['Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
       funkloch: ['Das Funkloch hat Nerven gekostet.', 'Sie hatten kurz kein Bild und sehr viele Fragen.',
@@ -1453,7 +1523,7 @@ export const DURCHSAGEN_REGEN = [
   { voice: 'kassandra', text: 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.' },
   { voice: 'kassandra', text: 'Treffen sich zwei Scheibenwischer. Fragt der eine: Wischwasser? Der andere: Was ist das?' },
   // (Testfahrt 25.11.2026: noch zwei fürs Wetter; game/durchsagen.js nimmt die Regenliste mit dem Stichwort regen)
-  { voice: 'kassandra', text: 'Der Wetterbericht: Es regnet. Hoffentlich hält die Satellitenschüssel dicht.' },
+  { voice: 'kassandra', text: 'Der Wetterbericht: Es regnet. Hoffentlich hält die Satellitenschüssel dicht.', when: 'starlink' },
   { voice: 'weronika', text: 'Mini Adam, bei diesem Regen ist jeder Brunnen ein schöner Brunnen.' },
 ];
 

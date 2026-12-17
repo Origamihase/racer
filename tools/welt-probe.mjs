@@ -370,7 +370,9 @@ try {
     if (BILDER) writeFileSync(join(BILDER, `${datei}.png`), alsPng(nebeneinander(reihe)));
     zufall.halte[datei] = await s.ev(() => window.__ZUFALL);
     if (!NUR_BILDER) {
-      const st = (await s.ev(stuetzFehler, [STUETZ.hinten, STUETZ.vorn, null])).filter((x) => x.fehler > STUETZ.fehler && x.winkel > STUETZ.winkel && x.weit <= STUETZ.vorn * 1.5 && !STUETZ_AUSSER.some(([re]) => re.test(x.name)));
+      // (die Grenze der Entfernung gilt schon beim Suchen der schlimmsten Kante eines Netzes: Bis Dezember 2026 galt sie
+      // erst danach, und eine schlimmere Kante weiter weg verdeckte eine zu große in der Nähe)
+      const st = (await s.ev(stuetzFehler, [STUETZ.hinten, STUETZ.vorn, null, STUETZ.vorn * 1.5])).filter((x) => x.fehler > STUETZ.fehler && x.winkel > STUETZ.winkel && !STUETZ_AUSSER.some(([re]) => re.test(x.name)));
       ok(!st.length, `${wo}: gerade in der Kurve –\n${st.slice(0, 6).map((x) => `    ${x.name}: Kante von ${x.lang} m weicht ${x.fehler} m ab, ${x.weit} m vor der Kamera (${x.stoff}, ${x.dreiecke} Dreiecke)`).join('\n')}`);
       const m = await s.ev(() => ({ ...__MA.renderer.info.memory }));
       bestand.geometrien = Math.max(bestand.geometrien, m.geometries);

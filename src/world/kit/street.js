@@ -5,7 +5,7 @@
 // einer Texttafel je Text (Leinwand einmal gemalt, im Cache); alles andere ist Instanz-Geometrie.
 import * as THREE from 'three';
 import { PAL, CITY, mix, makeKit, textMaterial, textPanel, fitFont, FONT, compose, Bau, atlasUV } from './citycore.js';
-import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike } from './parts.js';
+import { bench, tub, ballTree, polster, aufKrone, spruce, lantern, blossom, flowerBed, bike, baumStamm, astZiele } from './parts.js';
 import { PAVES } from './steckbrief.js';
 import { frei } from './stil.js';
 import { CAR_TYPES } from '../../models/vehicles.js';
@@ -890,9 +890,9 @@ function streetTree(b, crown, tall) {
   F.disc(0, 0.062, 0, 0.3, PAL.earth, { up: true, seg: 8 });
   if (near) for (const s of [-1, 1]) b.xf([0, 0, s * 0.62], [Math.PI / 2, 0, Math.PI / 2], 1, () => F.torus(0, 0, 0, 0.45, 0.035, POLE, { seg: 6, tube: 4, a0: 0, a1: Math.PI }));
   if (tall) {
-    // Säulenbaum: schlanke, hohe Krone aus drei übereinander liegenden Ballen
-    F.lathe(0, 0, 0, [[0.16, 0], [0.12, 0.3], [0.1, 2.4]], PAL.trunk, { seg: 6, top: false });
-    polster(b, near ? [[0, 3.6, 0, 1.0, 1.25], [0.05, 4.95, 0.04, 0.92, 1.2], [-0.03, 6.1, -0.02, 0.7, 1.15]] : [[0, 4.6, 0, 1.0, 2.35]], crown);
+    // Säulenbaum: schlanke, hohe Krone aus vier gegeneinander versetzten Polstern, der Stamm läuft bis hinein
+    baumStamm(b, 0, 0, 0, 4.4, { r: 0.13, schwung: [0.06, 0.04] });
+    polster(b, near ? [[0.1, 3.55, 0.05, 0.95, 1.2], [-0.15, 4.6, -0.1, 0.9, 1.15], [0.12, 5.55, 0.1, 0.8, 1.15], [-0.05, 6.4, -0.02, 0.55, 1.25]] : [[0, 4.6, 0, 1.0, 2.35]], crown);
     return { w: 2.2, d: 2.2, h: 7.0, r: 1.1 };
   }
   ballTree(b, 0, 0, 0, 1.9, 6.2, crown);
@@ -911,21 +911,25 @@ function grate(b) {
   if (near) for (const x of [-0.6, 0.6]) G.box(x, 0.06, 0, 0.05, 0.004, 1.4, mix(IRON, 0x000000, 0.3), { skip: 'b' });
   F.disc(0, 0.062, 0, 0.3, PAL.earth, { up: true, seg: 8 });
 }
-const trunk = (b, th, col = PAL.trunk, r = 0.15) => b.F.lathe(0, 0, 0, [[r + 0.05, 0], [r, 0.3], [r * 0.8, th], [r * 1.1, th + 0.3]], col, { seg: 6, top: false, ks: [0.8, 0.9, 1, 0.9] });
+// Alle Ortsbäume wie der Laubbaum der Landschaft gebaut (parts.js baumStamm): leicht geschwungener Stamm mit
+// Wurzelanlauf, der in der Krone endet, und Äste, die sichtbar in die unteren Polster laufen; die Polster gegeneinander
+// versetzt (keine Torte aus gleich großen Scheiben übereinander, kein Besenstiel darunter).
 // Linde: hohe, herzförmige Krone, oben spitzer
+const LINDE = [[-0.75, 4.1, 0.3, 1.05, 0.8], [0.8, 4.0, -0.3, 1.05, 0.8], [0.05, 4.25, 0.85, 0.95, 0.8], [0.35, 5.25, -0.45, 1.1, 0.8], [-0.45, 5.35, 0.35, 1.0, 0.8], [0.1, 6.3, 0, 0.85, 0.95], [-0.05, 6.95, 0.05, 0.5, 1.1]];
 prop('treeLinde', 'tree', (b) => {
   grate(b);
-  trunk(b, 3.0);
   const near = b.lod === 0;
-  polster(b, near ? [[0, 4.3, 0, 1.85, 0.85], [0.5, 4.0, 0.45, 1.2], [-0.55, 4.1, -0.4, 1.2], [0.05, 5.5, -0.05, 1.4, 0.9], [0, 6.5, 0.05, 0.85]] : [[0, 5.0, 0, 1.9, 1.3]], TREE_COL.linde);
+  baumStamm(b, 0, 0, 0, 4.7, { r: 0.16, schwung: [0.12, 0.08], aeste: near ? astZiele(LINDE, 3) : [], ab: 0.66 });
+  polster(b, near ? LINDE : [[0, 5.0, 0, 1.9, 1.3]], TREE_COL.linde);
   return { w: 4.0, d: 4.0, h: 7.4, r: 2.0 };
 });
 // Rosskastanie: breite, dichte, dunkle Kuppel mit weißen Blütenkerzen
+const KASTANIE = [[-0.85, 3.65, 0.35, 1.1, 0.75], [0.85, 3.6, -0.3, 1.1, 0.75], [0.15, 3.75, 0.9, 1.0, 0.75], [-0.1, 3.8, -0.9, 1.0, 0.75], [0.3, 4.75, 0.15, 1.3, 0.72], [-0.3, 5.45, -0.1, 0.8, 0.85]];
 prop('treeKastanie', 'tree', (b) => {
   grate(b);
-  trunk(b, 2.4, PAL.trunk, 0.18);
   const near = b.lod === 0;
-  const krone = polster(b, near ? [[0, 4.0, 0, 1.95, 0.78], [0.9, 3.7, 0.5, 1.15], [-0.95, 3.75, -0.4, 1.15], [0.1, 4.9, 0.1, 1.3, 0.8]] : [[0, 4.2, 0, 2.0, 0.95]], TREE_COL.kastanie);
+  baumStamm(b, 0, 0, 0, 4.2, { r: 0.18, schwung: [-0.1, 0.08], aeste: near ? astZiele(KASTANIE, 4) : [], ab: 0.6 });
+  const krone = polster(b, near ? KASTANIE : [[0, 4.2, 0, 2.0, 0.95]], TREE_COL.kastanie);
   if (near) {
     // Blütenkerzen auf der Oberfläche der Polster (ihr Fuß 0,08 m darin), nicht auf einem gedachten Kugelradius
     for (let i = 0; i < 9; i++) {
@@ -937,50 +941,56 @@ prop('treeKastanie', 'tree', (b) => {
   }
   return { w: 4.0, d: 4.0, h: 6.2, r: 2.0 };
 });
+/** Rindenflecken und -striche: kleine Rechtecke auf dem geschwungenen Stamm (mitte aus baumStamm, Radius r verjüngt). */
+function rinde(b, mitte, th, r, n, y0, dy, w, hh, cols, da) {
+  for (let i = 0; i < n; i++) {
+    const a = i * da;
+    const y = y0 + i * dy;
+    const [cx, , cz] = mitte(y);
+    const rr = r * (1 - (0.3 * y) / th) + 0.004;
+    b.at(cx + Math.sin(a) * rr, y, cz + Math.cos(a) * rr, a, () => b.F.rect(0, 0, 0.004, w, hh, cols[i % cols.length], { flat: true }));
+  }
+}
 // Platane: gefleckter, heller Stamm, lichte, unregelmäßige Krone in hellem Grün
+const PLATANE = [[0.35, 4.6, 0.25, 1.35, 0.8], [-0.85, 4.45, -0.45, 1.1, 0.85], [0.95, 5.0, -0.75, 1.0], [-0.25, 5.45, 0.8, 1.05, 0.8], [0.05, 6.0, -0.1, 0.9]];
 prop('treePlatane', 'tree', (b) => {
   grate(b);
   const near = b.lod === 0;
   const bark = 0xc9bfa8;
-  trunk(b, 3.4, bark, 0.17);
-  if (near) {
-    for (let i = 0; i < 7; i++) {
-      const a = i * 1.7;
-      const y = 0.5 + i * 0.4;
-      b.at(Math.sin(a) * 0.165, y, Math.cos(a) * 0.165, a, () => b.F.rect(0, 0, 0.004, 0.14, 0.22, i % 2 ? 0x9c9478 : 0xe4dcc6, { flat: true }));
-    }
-  }
-  polster(b, near ? [[0.3, 4.6, 0.2, 1.4, 0.8], [-0.8, 4.4, -0.5, 1.15, 0.85], [0.95, 4.9, -0.7, 1.05], [-0.2, 5.4, 0.7, 1.1, 0.8], [0, 5.9, -0.1, 0.95]] : [[0, 5.0, 0, 2.0, 0.9]], TREE_COL.platane);
+  const mitte = baumStamm(b, 0, 0, 0, 5.0, { r: 0.17, col: bark, schwung: [0.16, -0.1], aeste: near ? astZiele(PLATANE, 4) : [], ab: 0.66 });
+  if (near) rinde(b, mitte, 5.0, 0.17, 7, 0.5, 0.4, 0.14, 0.22, [0xe4dcc6, 0x9c9478], 1.7);
+  polster(b, near ? PLATANE : [[0, 5.0, 0, 2.0, 0.9]], TREE_COL.platane);
   return { w: 4.0, d: 4.0, h: 7.0, r: 2.0 };
 });
 // Kugelahorn: gerader Stamm, kleine, kugelrunde Krone (Fußgängerzone, Wohnstraße)
+const KUGEL = [[0, 3.35, 0, 1.15, 0.85], [0.45, 3.7, 0.3, 0.75, 0.9], [-0.5, 3.75, -0.25, 0.75, 0.9], [0.05, 4.15, -0.05, 0.8, 0.9]];
 prop('treeKugel', 'tree', (b) => {
   grate(b);
-  trunk(b, 2.3, PAL.trunk, 0.12);
-  polster(b, [[0, 3.55, 0, 1.3]], TREE_COL.kugel);
+  const near = b.lod === 0;
+  baumStamm(b, 0, 0, 0, 3.4, { r: 0.12, schwung: [0.05, 0.03], aeste: near ? astZiele(KUGEL, 2) : [], ab: 0.7 });
+  polster(b, near ? KUGEL : [[0, 3.55, 0, 1.3]], TREE_COL.kugel);
   return { w: 2.8, d: 2.8, h: 4.9, r: 1.4 };
 });
 // Birke: schlanker weißer Stamm mit dunklen Strichen, lichte, hängende Krone in Gelbgrün
+const BIRKE = [[0.35, 4.2, 0.2, 0.75, 1.15], [-0.4, 4.7, -0.25, 0.75, 1.15], [0.15, 5.25, 0.35, 0.7, 1.15], [-0.05, 5.85, -0.1, 0.55, 1.3]];
 prop('treeBirke', 'tree', (b) => {
   grate(b);
   const near = b.lod === 0;
-  trunk(b, 4.2, PAL.birch, 0.11);
-  if (near) {
-    for (let i = 0; i < 8; i++) {
-      const a = i * 2.2;
-      b.at(Math.sin(a) * 0.105, 0.6 + i * 0.45, Math.cos(a) * 0.105, a, () => b.F.rect(0, 0, 0.004, 0.12, 0.04, 0x3a3a3e, { flat: true }));
-    }
-  }
-  polster(b, near ? [[0, 4.4, 0, 1.0, 1.3], [0.55, 3.9, 0.3, 0.75, 1.2], [-0.5, 4.0, -0.3, 0.75, 1.2], [0.05, 5.6, 0, 0.7, 1.2]] : [[0, 4.7, 0, 1.1, 1.6]], TREE_COL.birke);
+  const mitte = baumStamm(b, 0, 0, 0, 5.3, { r: 0.11, col: PAL.birch, schwung: [0.2, 0.1], aeste: near ? astZiele(BIRKE, 2) : [], ab: 0.68 });
+  if (near) rinde(b, mitte, 5.3, 0.11, 8, 0.6, 0.45, 0.12, 0.04, [0x3a3a3e], 2.2);
+  polster(b, near ? BIRKE : [[0, 4.7, 0, 1.1, 1.6]], TREE_COL.birke);
   return { w: 2.4, d: 2.4, h: 6.5, r: 1.2 };
 });
-// Kiefer: hoher, rötlicher Stamm, flache Schirmkrone in dunklem Grün (Brandenburg, Ostseebad)
+// Kiefer: hoher, leicht schiefer Stamm, unten graubraun, oben orange (Spiegelrinde); die Krone erst im oberen Drittel,
+// aus flachen, unregelmäßig versetzten Astpolstern auf verschiedenen Höhen (Schirmkrone, kein Stapel), jedes auf
+// seinem eigenen Ast (Brandenburg, Ostseebad)
+const KIEFER = [[0.9, 4.95, 0.3, 0.95, 0.55], [-0.85, 5.3, -0.35, 1.0, 0.55], [0.0, 5.55, 0.8, 0.85, 0.55], [0.55, 5.9, -0.55, 0.85, 0.6], [0.3, 6.15, 0.1, 1.0, 0.6], [-0.35, 6.45, 0.2, 0.7, 0.7]];
 prop('treeKiefer', 'tree', (b) => {
   grate(b);
   const near = b.lod === 0;
-  trunk(b, 4.6, 0xa0583c, 0.14);
-  polster(b, near ? [[0, 5.5, 0, 1.6, 0.48], [0.9, 5.2, 0.4, 0.9, 0.55], [-0.9, 5.3, -0.4, 0.95, 0.55], [0.2, 6.1, -0.2, 0.9, 0.5]] : [[0, 5.6, 0, 1.7, 0.55]], TREE_COL.kiefer);
-  return { w: 3.6, d: 3.6, h: 6.6, r: 1.8 };
+  baumStamm(b, 0, 0, 0, 6.1, { r: 0.15, col: 0x7c5240, col2: 0xc4703e, schwung: [0.28, 0.12], aeste: near ? astZiele(KIEFER, 4, 0.2, 0.05) : [], ab: 0.76 });
+  polster(b, near ? KIEFER : [[0.1, 5.6, 0, 1.7, 0.6]], TREE_COL.kiefer);
+  return { w: 3.6, d: 3.6, h: 6.9, r: 1.8 };
 });
 // Obstbaum (Apfel): kurzer, krummer Stamm, runde Krone mit roten Äpfeln
 prop('treeObst', 'tree', (b) => {

@@ -14,7 +14,7 @@ import { FAR_LAYER } from '../farshadow.js';
 import { PAL } from './palette.js';
 import { stil, frei, abgeleitet } from './stil.js';
 import { schriftTextur, sammleFelder } from '../../schrift.js';
-import { weich, formWert } from '../../curve.js';
+import { weich, formWert, CURVE_KOERPER, CURVE_FUSS } from '../../curve.js';
 import { contactShadowTexture } from '../../textures.js';
 import { ohneWurf, keinWuerfel } from '../../util.js';
 
@@ -2000,6 +2000,16 @@ export class Bau {
 
 // ---------------------------------------------------------------------------
 const ONE = [1, 1, 1];
+
+/** Ist ein Baustein (mit Maßstab s) ein Körper, der als Ganzes sinkt und schrumpft (curve.js KOERPER)? */
+function koerper(geo, s) {
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  const b = geo.boundingBox;
+  const r = Math.max(Math.hypot(b.min.x, b.min.z), Math.hypot(b.min.x, b.max.z), Math.hypot(b.max.x, b.min.z), Math.hypot(b.max.x, b.max.z));
+  return r * s <= CURVE_KOERPER;
+}
+// cwFussA: x um CURVE_FUSS versetzt (curve.js), 0 heißt „kein Körper“
+const FUSS_AB = CURVE_FUSS / 2;
 const TEIL_ATTR = ['position', 'normal', 'color', 'cwForm', 'uv', 'aFlow', 'aKind'];
 
 /**
@@ -2081,7 +2091,7 @@ export function composeGeo(items, { teilen = true } = {}) {
   const buf = ([n, ni], uv, flow, form = false) => ({
     p: new Float32Array(n * 3), n: new Float32Array(n * 3), c: new Float32Array(n * 3),
     uv: uv ? new Float32Array(n * 2) : null, fl: flow ? new Float32Array(n * 4) : null, kd: flow ? new Float32Array(n) : null,
-    f: form ? new Float32Array(n) : null, i: 0,
+    f: form ? new Float32Array(n) : null, a: new Float32Array(n * 2), i: 0,
     ix: teilen ? new Uint32Array(ni) : null, ii: 0,
   });
   // das matte Material liest cwForm (curve.js weich): jede seiner Geometrien trägt es
@@ -2108,6 +2118,10 @@ export function composeGeo(items, { teilen = true } = {}) {
     const leer = dst.f && !CF ? formWert(null, false) : 0;
     const FL = dst.fl ? geo.attributes.aFlow.array : null;
     const KD = dst.fl ? geo.attributes.aKind.array : null;
+    // Fuß des Körpers (curve.js KOERPER): schon verschmolzen (die Stadttiefe) mitgedreht aus dessen Füßen, sonst der
+    // Ursprung des Bausteins, wenn er klein genug ist (große wie Plätze biegen sich weiter je Punkt mit dem Boden)
+    const FA = geo.attributes.cwFussA ? geo.attributes.cwFussA.array : null;
+    const starr = !FA && koerper(geo, s);
     for (let k = 0; k < n; k++) {
       const q = src ? src[k] : k;
       const a = q * 3;
@@ -2126,6 +2140,12 @@ export function composeGeo(items, { teilen = true } = {}) {
         dst.uv[(dst.i + k) * 2 + 1] = UV[q * 2 + 1];
       }
       if (dst.f) dst.f[dst.i + k] = CF ? CF[q] : leer;
+      if (FA ? FA[q * 2] > FUSS_AB : starr) {
+        const fx = FA ? FA[q * 2] - CURVE_FUSS : 0;
+        const fz = FA ? FA[q * 2 + 1] : 0;
+        dst.a[(dst.i + k) * 2] = CURVE_FUSS + x + (fx * cs + fz * sn) * s;
+        dst.a[(dst.i + k) * 2 + 1] = z + (-fx * sn + fz * cs) * s;
+      }
       if (FL) {
         const b = q * 4;
         const o4 = (dst.i + k) * 4;
@@ -2165,6 +2185,7 @@ export function composeGeo(items, { teilen = true } = {}) {
     g.setAttribute('normal', new THREE.BufferAttribute(d.n, 3));
     g.setAttribute('color', new THREE.BufferAttribute(d.c, 3));
     if (d.f) g.setAttribute('cwForm', new THREE.BufferAttribute(d.f, 1));
+    g.setAttribute('cwFussA', new THREE.BufferAttribute(d.a, 2));
     if (d.uv) g.setAttribute('uv', new THREE.BufferAttribute(d.uv, 2));
     if (d.fl) {
       g.setAttribute('aFlow', new THREE.BufferAttribute(d.fl, 4));

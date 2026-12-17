@@ -52,6 +52,8 @@ for (let i = 0; i < (MINUTEN * 60) / STUECK; i++) {
   try {
     await s.ev(() => {
       __MA.game.player.maxHits = 1e6;
+      // (ein Rempler mit der Polizei Gifhorn wäre sonst die Verhaftung, Game.arrest: Die Probe fährt durch)
+      __MA.game.verhaftbar = false;
       // der Stream läuft durch, auch wenn nach einer Ankunft niemand bietet (das würfelt die Stream-Kasse nach der
       // Stimmung – wie bei allen Prüfständen, Game.endless): Die Probe soll fahren, nicht vom Zufall der Gebote abhängen
       __MA.game.endless = true;
