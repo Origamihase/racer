@@ -553,7 +553,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     // nach der Folge einer Durchfahrt (Game.wayDone) ist dort keine zweite möglich: hier in jedem zweiten Ort
     const done = (sec) => sec.place % 2 === 0;
     setEpisodeDone(done);
-    const e = { trips: 0, scenes: 0, squares: 0, startSquares: 0, pins: 0, brunnen: 0, nebenbrunnen: 0, startbrunnen: 0, erledigt: 0, lade: 0, ladepark: 0, kaugummi: 0, fahne: 0, halt: 0 };
+    const e = { trips: 0, scenes: 0, squares: 0, startSquares: 0, pins: 0, brunnen: 0, nebenbrunnen: 0, startbrunnen: 0, erledigt: 0, lade: 0, ladepark: 0, kaugummi: 0, fahne: 0, halt: 0, geist: 0 };
     const ROADSIDE = new Set(['brunnen', 'lade', 'kaugummi']);
     const rt = rng(78); // eigener Zufall: die Fahrten der anderen Blöcke bleiben, wie sie sind
     for (let t = 0; t < 16; t++) {
@@ -615,17 +615,19 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
           const want = [];
           const has = (type) => sc.marks.some((mk) => mk.type === type);
           for (const { path: p, role } of trip.paths()) {
-            if (role === 'ghost') continue;
+            // auf einem verlassenen Weg (Geist) dürfen sie noch stehen, solange sie mit ihm ausblenden (die Welt zeigt
+            // ihn noch), müssen aber nicht; Fahne und Halt gibt es dort nicht
+            const opt = role === 'ghost';
             const end = role === 'cur' ? p.s1 : trip.drawnEnd(p);
             for (const sec of p.sections) {
               if (sec.s0 > hi || sec.s1 < lo || sec.s0 > end || !trip.visible(sec, p)) continue;
               const inside = (so) => so >= Math.max(sec.s0, lo) && so <= Math.min(sec.s1, hi, end);
               const add = (type, so, x, what) => {
-                if (inside(so)) want.push({ type, d: so - trip.s, X: world(sec, so, x), what, sec });
+                if (inside(so)) want.push({ type, d: so - trip.s, X: world(sec, so, x), what, sec, opt });
               };
               const town = sec.kind === 'stadt' && sec.place >= 0;
               if (town) {
-                const flag = sec.place === trip.target && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
+                const flag = !opt && sec.place === trip.target && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
                 // der Brunnen auf der Insel des Straßenbaus (wo es eine gibt); die übrigen des Plans zählen nur mit
                 const isl = squareOf(sec);
                 if (isl && flag) e.fahne += has('pin') ? 1 : 0;
@@ -636,21 +638,25 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
                 if (a) add('kaugummi', a.s, a.x, 'kaugummi');
               }
               const c = town || sec.kind === 'park' ? chargeOf(sec) : null;
-              const planned = sec.kind === 'park' ? sec.park === trip.stop && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi : town && trip.post === sec.place && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi;
+              const planned = !opt && (sec.kind === 'park' ? sec.park === trip.stop && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi : town && trip.post === sec.place && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi);
               if (c && planned) e.halt += has('park') ? 1 : 0;
               else if (c) add('lade', sec.s0 + c.u, LADE_X, sec.kind === 'park' ? 'ladepark' : 'lade');
             }
           }
           const got = sc.marks.filter((mk) => ROADSIDE.has(mk.type));
           const used = new Set();
-          for (const wm of want) {
+          for (const wm of [...want.filter((q) => !q.opt), ...want.filter((q) => q.opt)]) {
             const i = got.findIndex((mk, j) => !used.has(j) && mk.type === wm.type && near(mk.d, wm.d) && near(mk.X, wm.X));
             if (i < 0) {
-              fail(`${wm.what} in ${wm.sec.kind === 'park' ? 'Ladepark' : places[wm.sec.place].name} fehlt im Navi oder steht woanders (${wm.d.toFixed(1)} m voraus, ${wm.X.toFixed(1)} m quer)`);
+              if (!wm.opt) fail(`${wm.what} in ${wm.sec.kind === 'park' ? 'Ladepark' : places[wm.sec.place].name} fehlt im Navi oder steht woanders (${wm.d.toFixed(1)} m voraus, ${wm.X.toFixed(1)} m quer)`);
               continue;
             }
             used.add(i);
-            e[wm.what]++;
+            if (wm.opt) {
+              e.geist++;
+              // ein Brunnen auf einem verlassenen Zweig blendet gleich ab der Gabelung aus (dort ist keine Folge mehr möglich)
+              if (wm.type === 'brunnen' && !(got[i].fade < 1)) fail(`Brunnen auf einem verlassenen Zweig in ${places[wm.sec.place].name} blendet nicht aus`);
+            } else e[wm.what]++;
           }
           for (const [j, mk] of got.entries()) {
             if (used.has(j)) continue;

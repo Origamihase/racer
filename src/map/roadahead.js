@@ -110,6 +110,176 @@ export function roadAhead(trip, s, dMax = 2000) {
 }
 
 /**
+ * Die Linie im Navi weich (Besitzer, 17.12.2026, am Frankfurter Kreuz: „Auch eingezeichnete Straßen ändern ihre Form.
+ * Kurven werden plötzlich zu Geraden – das sieht seltsam aus“): Was die Welt weiter als 1500 m voraus ändert (die
+ * Fahrt verlängert ihren Weg, ein Abschnitt wird neu entworfen, course.js BLEND_NEAR), springt in ihrer Tabelle von
+ * einem Bild zum nächsten – im Dunst der Welt sieht das keiner, im Navi bis gut 2 km voraus jeder. Hier gleitet die
+ * Linie weit vorn in die neue Lage: Jede Stelle des Wegs bleibt, wo sie im letzten Bild lag (in den Rahmen des Autos
+ * mitgenommen), und läuft mit der Zeitkonstante tau zur neuen; bis near bleibt die Linie genau die der Welt, ab far
+ * gilt tau ganz. Was hinter dem Ende des bekannten Wegs lag (end: dort lief die Linie nur gerade weiter, und der
+ * Dunst des Navis verdeckte es), übernimmt sie gleich. Liegt alles näher als snap an der Linie der Welt, ist es genau
+ * sie. jump: weiter springt der Wagen in einem Bild nur, wenn die Fahrt neu beginnt (dann gleich die neue Linie).
+ */
+export const LINE_BLEND = { near: 400, far: 900, tau: 0.6, snap: 1.5, jump: 150 };
+
+/**
+ * Auf- und Abtritt im Navi: SHOW_IN Meter blendet ein, was die Welt J.show vor einem Einfädelpunkt auf einmal zeigt
+ * (closeScene showFade), GHOST_OUT Meter vor ihrem Verschwinden blendet die verlassene Autobahn aus.
+ */
+export const SHOW_IN = 200;
+export const GHOST_OUT = 150;
+/** So weit (m) vor dem Aufräumen hinter dem Wagen blendet aus, was mit seinem Abschnitt geht (closeScene dropFade). */
+export const DROP_OUT = 150;
+/**
+ * Was die Szene an ihrem fernen Rand (ahead) neu aufnimmt, blendet auf den ersten FAR_IN Metern seiner Annäherung ein
+ * (closeScene farIn). Der Rand liegt geradeaus im vollen Dunst des Horizonts; wo die Straße aber in einem Bogen läuft
+ * oder eine andere Straße neben ihr (die nächste Autobahn vor dem Einfädeln), liegt, was dort in die Szene kommt, oft
+ * mitten im Bild – eine Anlage, eine Brücke, ein Ort tauchten dann auf einen Schlag auf.
+ */
+export const FAR_IN = 300;
+/**
+ * Enden der Querstraßen an den Anschlussstellen (closeScene ends): so lang blenden sie aus (len, Meter), höchstens
+ * part ihres Arms (rechts der Autobahn ist er manchmal kurz).
+ */
+export const STRAND_FADE = { len: 200, part: 0.6 };
+
+/** Die weiche Linie (LINE_BLEND), eine je Navi: apply(L, trip, s, dt) → Linie im Format von roadAhead. */
+export class LineBlend {
+  constructor() {
+    this.out = { n: 0, x: new Float64Array(0), z: new Float64Array(0), psi: 0, mirror: false, end: Infinity };
+    this.px = new Float64Array(0);
+    this.pz = new Float64Array(0);
+    this.pn = 0;
+    this.ps = NaN;
+    this.pend = Infinity;
+    this.trip = null;
+    this.mirror = false;
+    /** (für Prüfstände: wie weit die Linie zuletzt höchstens von der der Welt abwich, m) */
+    this.dev = 0;
+    this.frame = { c: 1, sn: 0, tx: 0, tz: 0 };
+  }
+
+  apply(L, trip, s, dt) {
+    const n = L.n;
+    const o = this.out;
+    if (o.x.length < n) {
+      o.x = new Float64Array(n);
+      o.z = new Float64Array(n);
+    }
+    o.n = n;
+    o.psi = L.psi;
+    o.mirror = !!L.mirror;
+    o.end = L.end ?? Infinity;
+    const ds = s - this.ps;
+    const keep = trip === this.trip && Math.abs(ds) <= LINE_BLEND.jump && o.mirror === this.mirror && this.pn >= 2 && dt > 0;
+    let dev = 0;
+    if (keep) {
+      const B = LINE_BLEND;
+      const a = 1 - Math.exp(-dt / B.tau);
+      // die alte Linie in den Rahmen des Autos jetzt mitnehmen (fit: drehen um c/sn, dann verschieben um tx/tz)
+      const F = this.fit(L, ds);
+      const pEnd = (this.pn - 1) * STEP;
+      for (let i = 0; i < n; i++) {
+        const d = i * STEP;
+        const rx = L.x[i];
+        const rz = L.z[i];
+        const dOld = d + ds;
+        let w = 1;
+        if (d > B.near && dOld >= 0 && dOld <= pEnd && dOld <= this.pend) w = 1 + (a - 1) * smooth((d - B.near) / (B.far - B.near));
+        if (w < 1) {
+          const Q = this.oldAt(dOld, QA);
+          const ox = Q[0] * F.c - Q[1] * F.sn + F.tx;
+          const oz = Q[0] * F.sn + Q[1] * F.c + F.tz;
+          o.x[i] = ox + (rx - ox) * w;
+          o.z[i] = oz + (rz - oz) * w;
+          dev = Math.max(dev, Math.hypot(o.x[i] - rx, o.z[i] - rz));
+        } else {
+          o.x[i] = rx;
+          o.z[i] = rz;
+        }
+      }
+    }
+    if (!keep || dev < LINE_BLEND.snap) {
+      for (let i = 0; i < n; i++) {
+        o.x[i] = L.x[i];
+        o.z[i] = L.z[i];
+      }
+      dev = 0;
+    }
+    this.dev = dev;
+    // merken (die Linie, wie sie gezeichnet wird, und wo der bekannte Weg endete)
+    if (this.px.length < n) {
+      this.px = new Float64Array(n);
+      this.pz = new Float64Array(n);
+    }
+    this.px.set(o.x.subarray(0, n));
+    this.pz.set(o.z.subarray(0, n));
+    this.pn = n;
+    this.ps = s;
+    this.pend = o.end;
+    this.trip = trip;
+    this.mirror = o.mirror;
+    return o;
+  }
+
+  /**
+   * Der Rahmenwechsel vom letzten Bild zu diesem: Drehung (c, sn) und Verschiebung (tx, tz), die den nahen Teil der
+   * alten Linie (bis near genau die der Welt, ab ds weitergefahren) am besten auf den der neuen legt (kleinste
+   * Quadrate über alle Stützpunkte). Eine Richtung an einem einzelnen Punkt geschätzt läge dort, wo der Bogen
+   * beginnt oder endet, um ein Tausendstel daneben – Bild für Bild weitergetragen, drehte das die Linie 2 km voraus
+   * um viele Meter.
+   */
+  fit(L, ds) {
+    const F = this.frame;
+    const m = Math.max(2, Math.min(L.n, Math.floor((Math.min(LINE_BLEND.near, (this.pn - 1) * STEP - ds)) / STEP) + 1));
+    let qx = 0;
+    let qz = 0;
+    let rx = 0;
+    let rz = 0;
+    for (let k = 0; k < m; k++) {
+      const Q = this.oldAt(k * STEP + ds, QA);
+      qx += Q[0];
+      qz += Q[1];
+      rx += L.x[k];
+      rz += L.z[k];
+    }
+    qx /= m;
+    qz /= m;
+    rx /= m;
+    rz /= m;
+    let sc = 0;
+    let ss = 0;
+    for (let k = 0; k < m; k++) {
+      const Q = this.oldAt(k * STEP + ds, QA);
+      const ax = Q[0] - qx;
+      const az = Q[1] - qz;
+      const bx = L.x[k] - rx;
+      const bz = L.z[k] - rz;
+      sc += ax * bx + az * bz;
+      ss += ax * bz - az * bx;
+    }
+    const l = Math.hypot(sc, ss);
+    F.c = l > 0 ? sc / l : 1;
+    F.sn = l > 0 ? ss / l : 0;
+    F.tx = rx - (qx * F.c - qz * F.sn);
+    F.tz = rz - (qx * F.sn + qz * F.c);
+    return F;
+  }
+
+  /** Punkt der gemerkten Linie bei d (zwischen den Stützpunkten linear), in P. */
+  oldAt(d, P) {
+    const n = this.pn;
+    const u = Math.min(Math.max(d / STEP, 0), n - 1);
+    const i = Math.min(Math.floor(u), n - 2);
+    const f = u - i;
+    P[0] = this.px[i] + (this.px[i + 1] - this.px[i]) * f;
+    P[1] = this.pz[i] + (this.pz[i + 1] - this.pz[i]) * f;
+    return P;
+  }
+}
+const QA = [0, 0];
+
+/**
  * Schließt das Layout des Stadtbaukastens an: fn(trip, sec) → {streets: [{pts: [s, x, s, x, …], w}], square: {s, x, r},
  * fountain: {s, x}} in Weg-Metern s und seitlicher Lage x im Rahmen des Ortsabschnitts, oder null.
  */
@@ -223,11 +393,14 @@ function chord(L, i) {
  * ist, was zwischen Kante und Gasse liegt; dazu die Marke 'bau' am Beginn der Verengung, und die Route führt durch die
  * Gasse.
  * kind: Querschnitt ('ab', 'rampe', 'verbindung', 'land', 'stadt'); role: 'cur' | 'branch' | 'ghost' | 'ahead';
- * fade 0…1 (verlassene Wege verschwinden, wo die Welt sie verschwinden lässt); marks: 'exit' (angesagte Ausfahrt;
+ * fade 0…1 (verlassene Wege verschwinden, wo die Welt sie verschwinden lässt, und was sie J.show vor einem
+ * Einfädelpunkt zeigt, blendet ein: GHOST_OUT, SHOW_IN; ebenso fade an Wasser, Baustelle, Orten und Marken);
+ * ends: [m, m] an den Querstraßen der Anschlussstellen, so lang blenden ihre Enden aus (STRAND_FADE); src: der Strang
+ * der Anlage, den eine Fahrbahn zeigt (von Bild zu Bild derselbe, für Prüfstände); marks: 'exit' (angesagte Ausfahrt;
  * name: ihr Schildtext), 'pin' (Zielpunkt), 'term' (Terminal), 'town' (Ortsanfang). ins: die Ansage des Navis (für
  * die Ausfahrt, die sie meint). Ohne gebogene Linie genügen Stützpunkte an den Knicken (gerade Rahmen, nur geschert).
  */
-export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = STEP) {
+export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = STEP, farAt = ahead) {
   const s = trip.s;
   const lo = s - behind;
   const hi = s + ahead;
@@ -262,7 +435,7 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
   };
   // das Wasser unter den Brücken eines Abschnitts, soweit die Straße darüber in [a, b] gezeichnet ist
   const seen = new Set();
-  const waters = (sec, a, b, own, road) => {
+  const waters = (sec, a, b, label, road, fa = road ? road.fade : 1) => {
     for (const br of bridgesOf(sec)) {
       if (br.sc < a || br.sc > b) continue;
       const key = br.key + '@' + Math.round(br.sc);
@@ -272,7 +445,7 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       if (!reach) continue;
       // Fluss → Straße: x = X·cos − D·sin, s = sc + D·cos + X·sin; beide Ufer je Stützstelle (nur wo beide liegen)
       const XH = riverOutline(br, reach);
-      const w = { name: br.name, key, near: [], far: [], X: [], hs: [] };
+      const w = { name: br.name, key, near: [], far: [], X: [], hs: [], fade: fa * farIn(br.sc) };
       for (let i = 0; i < XH.length; i += 2) {
         const X = XH[i];
         const hs = XH[i + 1];
@@ -300,9 +473,9 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
         w.lin = [br.sc - s, l0, br.sin, lX - l0, br.cos, lD - l0];
       }
       scene.waters.push(w);
-      if (own && br.name) {
+      if (label > 0 && br.name) {
         const X0 = lat(sec, br.sc, 0);
-        if (Number.isFinite(X0)) scene.marks.push({ type: 'river', name: br.name, d: br.sc - s, X: X0, water: w });
+        if (Number.isFinite(X0)) scene.marks.push({ type: 'river', name: br.name, d: br.sc - s, X: X0, water: w, fade: w.fade * label });
       }
     }
     // Flüsse neben der Straße (bandplan.js): dasselbe Band wie in der Welt, mit den Armen so weit, wie sie reichen
@@ -317,7 +490,7 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       // beide Ufer je Punkt der Mittellinie (nur wo beide liegen), dazu für die Blende des Navis (navview.js
       // waterGround) je Punkt sein Teil (0 Arm vorn, 1 Bögen und Strecke an der Straße, 2 Arm hinten) und wie weit er
       // auf seinem Arm von der Straße weg liegt (Meter ab xC), und wie weit die Arme reichen
-      const w = { name: bd.name, key: bd.key, near: [], far: [], part: [], st: [], half: bd.half, ext };
+      const w = { name: bd.name, key: bd.key, near: [], far: [], part: [], st: [], half: bd.half, ext, fade: fa * farIn(bd.c0) };
       for (const [i, p] of C.pts.entries()) {
         const sn = p.s - p.ns * bd.half;
         const xn = lat(sec, sn, p.x - p.nx * bd.half);
@@ -332,9 +505,9 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       }
       if (w.near.length < 4) continue;
       scene.waters.push(w);
-      if (own && bd.name) {
+      if (label > 0 && bd.name) {
         const so = Math.min(Math.max(s + 140, bd.s0 + 40), bd.s1 - 40);
-        if (so > a && so < b) scene.marks.push({ type: 'river', name: bd.name, d: so - s, X: lat(sec, so, bd.xc) });
+        if (so > a && so < b) scene.marks.push({ type: 'river', name: bd.name, d: so - s, X: lat(sec, so, bd.xc), fade: w.fade * label });
       }
     }
   };
@@ -344,6 +517,41 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
   const work = worksSource ? worksSource() : null;
   const GB = { left: 0, right: 0 };
   const gasse = work ? (so) => (bauGasse(so - work.s0, GB) ? (GB.left + GB.right) / 2 : MID.ab) : null;
+
+  // Was die Welt erst J.show vor dem nächsten Einfädelpunkt zeigt (die nächste Autobahn und alles hinter ihm,
+  // trip.visible), erscheint dort auf einmal – in der Welt hinter einem Waldstück (trip.curtains). Das Navi blickt
+  // darüber hinweg (Besitzer, 17.12.2026: „Straßen erscheinen und verschwinden im Navi“): Hier blendet es auf den
+  // ersten SHOW_IN Metern ein, so wie die verlassene Autobahn auf ihren letzten GHOST_OUT Metern aus.
+  const showFade = (sec, path) => {
+    if (path !== trip.cur) return 1;
+    const L = path.sections;
+    for (let i = L.indexOf(sec); i >= 0; i--) {
+      const c = L[i];
+      if (c.kind === 'ab' && c.merge) return smooth((s - (c.merge.s - J.show)) / SHOW_IN);
+      if (c.s1 <= s) break;
+    }
+    return 1;
+  };
+  // Was die Fahrt hinter dem Wagen aufräumt (trip.update: jeden Abschnitt des eigenen Wegs J.behind Meter hinter seinem
+  // Ende, samt seinen Anlagen und Brücken), nimmt die Welt hinter dem Auto auf einmal weg – das Navi zeigt dort noch
+  // gut 400 m. Hier blendet es auf den letzten DROP_OUT Metern davor aus.
+  const dropFade = (sec, path) => (path === trip.cur ? smooth((sec.s1 + J.behind - s) / DROP_OUT) : 1);
+  // Geht die verlassene Autobahn (ein Geist mit genommener Ausfahrt), nimmt die Fahrt ihre alten Abzweige mit, auch
+  // wenn die noch länger bleiben dürften (trip.update) – also blenden die mit ihr aus.
+  const untilOf = (g) => {
+    let u = g.until;
+    for (const h of trip.ghosts) if (h !== g && h.fork.taken === 'exit' && h.link.a === g.link.a) u = Math.min(u, h.until);
+    return u;
+  };
+  // Namen der Flüsse: auf dem eigenen Weg, und auf dem eben verlassenen, bis er geht (mit ihm ausblendend). Nach einer
+  // Ausfahrt blenden die Namen des neuen eigenen Wegs (vorher ein Abzweig ohne Namen) auf SHOW_IN Metern ein, statt
+  // mit dem Wechsel auf einmal zu erscheinen, so wie die des verlassenen nicht auf einmal gehen.
+  let curSince = -Infinity;
+  for (const g of trip.ghosts) if (g.fork.taken === 'exit') curSince = Math.max(curSince, g.fork.s);
+  const curLabel = smooth((s - curSince) / SHOW_IN);
+  const labelOf = (role, g) => (role === 'cur' ? curLabel : role === 'ghost' && g && g.fork.taken === 'exit' ? 1 : 0);
+  // was an der Stelle so (Meter der Fahrt) in die Szene kommt: am fernen Rand (farAt voraus) noch unsichtbar (FAR_IN)
+  const farIn = (so) => smooth((s + farAt - so) / FAR_IN);
 
   // Die Autobahn (die Welt zeigt immer höchstens eine, trip.autobahnView)
   const av = trip.autobahnView();
@@ -362,11 +570,18 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       let fade = 1;
       if (av.role === 'ghost') {
         const g = trip.ghosts.find((q) => q.fork && q.fork.taken === 'exit');
-        if (g) fade = Math.min(Math.max((g.until - s) / 150, 0), 1);
+        if (g) fade = smooth((untilOf(g) - s) / GHOST_OUT);
+      } else if (av.role === 'ahead') {
+        const mg = av.secs.find((c) => c.merge);
+        if (mg) fade = showFade(mg, trip.cur);
       }
+      fade *= farIn(a);
       const road = { kind: 'ab', role: av.role, fade, pts };
       scene.roads.push(road);
-      for (const c of av.secs) if (c.kind === 'ab') waters(c, a, b, av.role !== 'ghost', road);
+      const avPath = av.role === 'ghost' ? null : trip.cur;
+      // (die Autobahn als Geist ist immer die eben verlassene: trip.autobahnView)
+      const avLabel = av.role === 'ghost' ? 1 : curLabel;
+      for (const c of av.secs) if (c.kind === 'ab') waters(c, a, b, avLabel, road, fade * dropFade(c, avPath));
       // Die Baustelle (Besitzer, 16.12.2026: „Bitte zeichne auch die Baustellen im Navi ein“): die gesperrten Spuren
       // vom Rand der Fahrbahn bis an die Gasse, links und – wo sie nach links schwenkt – rechts, so wie die Baken in
       // der Welt stehen (world/baustelle-plan.js), und ihr Zeichen dort, wo die Verengung beginnt
@@ -392,21 +607,38 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
             if (u >= u1) break;
           }
         }
+        w.fade = fade * farIn(work.s0);
         if (w.u.length >= 2) scene.works.push(w);
         const c0 = av.secs.find((c) => c.kind === 'ab' && work.s0 >= c.s0 && work.s0 < c.s1);
         if (c0 && work.s0 >= lo && work.s0 <= hi) {
           const X = lat(c0, work.s0, MID.ab);
-          if (Number.isFinite(X)) scene.marks.push({ type: 'bau', d: work.s0 - s, X });
+          if (Number.isFinite(X)) scene.marks.push({ type: 'bau', d: work.s0 - s, X, fade: fade * farIn(work.s0) });
         }
       }
       // Anlagen der Anschlussstellen (anschlussplan.js): Querstraße bzw. kreuzende Autobahn und die Rampen der
       // Gegenrichtung, genau die Stränge, die die Welt baut, im Rahmen der Autobahn (quer zur Fahrt: ohne Linien)
-      for (const an of anschluesseOf(av.secs, a, b)) {
-        if (an.sc < av.s0 || an.sc > av.s1) continue;
-        for (const st of an.navi) {
-          const q = [];
-          for (const p of st.pts) if (p[0] >= lo - 200 && p[0] <= hi + 200) q.push(p[0] - s, p[1] + f.a + f.b * (p[0] - s));
-          if (q.length >= 4) scene.roads.push({ kind: st.kind, role: av.role, fade, pts: q, noLines: true, over: st.over });
+      for (const c of av.secs) {
+        const fc0 = fade * dropFade(c, avPath);
+        for (const an of anschluesseOf([c], a, b)) {
+          if (an.sc < av.s0 || an.sc > av.s1) continue;
+          const fc = fc0 * farIn(an.s0);
+          for (const st of an.navi) {
+            const q = [];
+            for (const p of st.pts) if (p[0] >= lo - 200 && p[0] <= hi + 200) q.push(p[0] - s, p[1] + f.a + f.b * (p[0] - s));
+            if (q.length < 4) continue;
+            const rs = { kind: st.kind, role: av.role, fade: fc, pts: q, noLines: true, over: st.over, src: st };
+            // Die Querstraße (bzw. kreuzende Autobahn) endet links und rechts der Anlage im Feld, so weit, wie die
+            // Welt sie baut (anschlussplan.js xLeft, xRight). Im Navi lief sie dort mit runder Kappe aus wie
+            // abgeschnitten (Besitzer, 17.12.2026, am Frankfurter Kreuz: „Die Brücke endet im Nichts“); jetzt blendet
+            // sie auf ihren letzten Metern weich aus wie das Wasser an den Brücken (Besitzer, 17.12.2026: „An der
+            // Brücke, weich auslaufend“). ends: so lang (m längs des Strangs) ist die Blende am Anfang und am Ende.
+            if (st.over) {
+              const x0 = st.pts[0][1];
+              const x1 = st.pts[st.pts.length - 1][1];
+              rs.ends = [Math.min(STRAND_FADE.len, STRAND_FADE.part * Math.abs(x0)), Math.min(STRAND_FADE.len, STRAND_FADE.part * Math.abs(x1))];
+            }
+            scene.roads.push(rs);
+          }
         }
       }
     }
@@ -418,22 +650,24 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
     const own = role === 'cur';
     const end = own ? path.s1 : trip.drawnEnd(path);
     const g = ghostOf.get(path);
-    const fade = g ? Math.min(Math.max((g.until - s) / 150, 0), 1) : 1;
+    const fadeP = g ? smooth((untilOf(g) - s) / GHOST_OUT) : 1;
+    const label = labelOf(role, g);
     for (const sec of path.sections) {
       if (sec.kind === 'ab') continue;
       const a = Math.max(sec.s0, lo);
       const b = Math.min(sec.s1, hi, end);
       if (!(b > a) || !trip.visible(sec, path)) continue;
+      const fade = fadeP * showFade(sec, path) * dropFade(sec, path) * farIn(sec.s0);
       const pts = sample(sec, a, b, MID[sec.profile], []);
       const road = pts.length >= 4 ? { kind: sec.profile, role, fade, pts, sec } : null;
       if (road) scene.roads.push(road);
-      waters(sec, a, b, own, road);
+      waters(sec, a, b, label, road, fade);
       if (sec.kind === 'stadt' && sec.place >= 0) {
-        const town = { place: sec.place, sec, role, pts: pts.slice(), streets: [], square: null, river: null };
+        const town = { place: sec.place, sec, role, fade, pts: pts.slice(), streets: [], square: null, river: null };
         // der Fluss nur, wo auch die Straße des Orts über ihn gezeichnet ist
         const rv = riverOfSec(sec, places);
         if (rv && sec.s0 + rv.u > a && sec.s0 + rv.u < b) {
-          const R = { name: rv.name, near: [], far: [], X: [], hs: [] };
+          const R = { name: rv.name, near: [], far: [], X: [], hs: [], fade };
           for (const X of RIVER_SCENE.X) {
             riverAt(rv, X, -rv.half, RP);
             const un = RP[1];
@@ -448,7 +682,7 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
           }
           town.river = R;
           riverAt(rv, RIVER_SCENE.label, 0, RP);
-          if (own) scene.marks.push({ type: 'river', name: rv.name, d: sec.s0 + RP[1] - s, X: lat(sec, sec.s0 + RP[1], RP[0]), water: R });
+          if (label > 0) scene.marks.push({ type: 'river', name: rv.name, d: sec.s0 + RP[1] - s, X: lat(sec, sec.s0 + RP[1], RP[0]), water: R, fade: fade * label });
         }
         // Straßen und Platz aus dem Stadtbaukasten (über setTownLayout), in die Lage der Nahansicht umgerechnet
         const L = townLayout(trip, sec);
@@ -549,10 +783,14 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
   if (fork && fork.branch && !fork.taken) {
     const ramp = fork.branch.sections[0];
     const so = fork.s + J.gore;
-    if (so < hi && so > lo) scene.marks.push({ type: 'exit', d: so - s, X: lat(ramp, so, MID.rampe), name: ins.head });
+    if (so < hi && so > lo) scene.marks.push({ type: 'exit', d: so - s, X: lat(ramp, so, MID.rampe), name: ins.head, fade: farIn(so) });
   }
   for (const { path: p, role } of trip.paths()) {
-    if (role === 'ghost') continue;
+    // auf einem verlassenen Weg (Geist) nur noch die Zeichen am Straßenrand und der Ortsname, mit ihm ausblendend: Er
+    // war eben noch der eigene Weg oder ein Abzweig mit ihnen
+    const g = role === 'ghost' ? ghostOf.get(p) : null;
+    const fadeP = g ? smooth((untilOf(g) - s) / GHOST_OUT) : 1;
+    if (!(fadeP > 0)) continue;
     const end = role === 'cur' ? p.s1 : trip.drawnEnd(p);
     for (const sec of p.sections) {
       if (sec.s0 > hi || sec.s1 < lo || sec.s0 > end) continue;
@@ -561,28 +799,30 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       const drawn = (so) => so >= Math.max(sec.s0, lo) && so <= Math.min(sec.s1, hi, end) && (vis ??= trip.visible(sec, p));
       const town = sec.kind === 'stadt' && sec.place >= 0;
       const L = town ? townLayout(trip, sec) : null;
-      const pin = town && sec.place === trip.target && trip.target >= 0 && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
+      const pin = !g && town && sec.place === trip.target && trip.target >= 0 && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
       if (pin) {
         const sp = L && L.fountain ? L.fountain : { s: sec.spotS, x: MID.stadt };
-        scene.marks.push({ type: 'pin', d: sp.s - s, X: lat(sec, sp.s, sp.x), place: sec.place, layout: L });
+        scene.marks.push({ type: 'pin', d: sp.s - s, X: lat(sec, sp.s, sp.x), place: sec.place, layout: L, fade: farIn(sp.s) });
       }
-      const stop = sec.kind === 'park' && sec.park === trip.stop && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
-      if (stop) scene.marks.push({ type: 'park', park: sec.park, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt) });
+      const stop = !g && sec.kind === 'park' && sec.park === trip.stop && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
+      if (stop) scene.marks.push({ type: 'park', park: sec.park, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt), fade: farIn(sec.spotS) });
       // der Halt an der geplanten Ladesäule eines Orts (trip.post)
-      const post = town && trip.post >= 0 && sec.place === trip.post && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi;
-      if (post) scene.marks.push({ type: 'park', park: -1, d: sec.postS - s, X: lat(sec, sec.postS, MID.stadt) });
+      const post = !g && town && trip.post >= 0 && sec.place === trip.post && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi;
+      if (post) scene.marks.push({ type: 'park', park: -1, d: sec.postS - s, X: lat(sec, sec.postS, MID.stadt), fade: farIn(sec.postS) });
       // Zeichen am Straßenrand (Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen, jede Ladesäule und jeden
       // Kaugummiautomaten im Navi“): jedes dort, wo die Welt es baut; Xr: die Mitte der Straße daneben (auf ihrer
       // anderen Seite steht das Zeichen nie), key: bleibt von Bild zu Bild derselbe
-      const side = (type, so, x, key, more) => scene.marks.push({ type, d: so - s, X: lat(sec, so, x), Xr: lat(sec, so, MID[sec.profile]), key, ...more });
+      const side = (type, so, x, key, more) => scene.marks.push({ type, d: so - s, X: lat(sec, so, x), Xr: lat(sec, so, MID[sec.profile]), key, fade: fadeP * showFade(sec, p) * dropFade(sec, p) * farIn(so), ...more });
       // nur der Brunnen, an dem BrunnenTV möglich ist (Besitzer, 17.12.2026: „Es sollten nur Brunnen ins Navi kommen,
       // wo Brunnen TV möglich ist“): der Hauptbrunnen auf der Insel des Straßenbaus (plan.js squareOf), neben dem der
       // Wagen für die Folge hält – am Ziel wie unterwegs (Game.wayOffer). Die Nebenbrunnen der kleinen Plätze und der
       // Brunnen des Startorts (dort gibt es keine Insel und keine Folge) bleiben weg, und nach der Folge einer
       // Durchfahrt auch ihr Brunnen (setEpisodeDone). Am Hauptbrunnen des Ziels steckt stattdessen die Fahne.
+      // Auf einem verlassenen Zweig ist dort keine Folge mehr möglich: sein Brunnen blendet gleich ab der Gabelung aus.
       if (town && !pin) {
         const sq = squareOf(sec);
-        if (sq && drawn(sq.s) && !(doneSource && doneSource(sec))) side('brunnen', sq.s, sq.x, 'b' + sec.id);
+        const gone = g ? smooth((g.from + GHOST_OUT - s) / GHOST_OUT) : 1;
+        if (sq && gone > 0 && drawn(sq.s) && !(doneSource && doneSource(sec))) side('brunnen', sq.s, sq.x, 'b' + sec.id, { fade: gone * fadeP * showFade(sec, p) * dropFade(sec, p) * farIn(sq.s) });
       }
       // jede Ladesäule: der Ladepark eines Orts, am Start und hinter den Ausfahrten und an den Rasthöfen der
       // Landstraße (charge.js chargeOf), mit der Mitte des Parks hinter dem Gehweg; am geplanten Halt der grüne Kreis
@@ -593,11 +833,11 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
         const a = automatOf(sec);
         if (a && drawn(a.s)) side('kaugummi', a.s, a.x, 'k' + sec.id);
       }
-      if (sec.kind === 'term' && !sec.arrival && sec.spotS !== undefined && sec.spotS >= lo && sec.spotS <= hi) {
-        scene.marks.push({ type: 'term', transit: sec.transit, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt) });
+      if (!g && sec.kind === 'term' && !sec.arrival && sec.spotS !== undefined && sec.spotS >= lo && sec.spotS <= hi) {
+        scene.marks.push({ type: 'term', transit: sec.transit, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt), fade: farIn(sec.spotS) });
       }
       if (sec.kind === 'stadt' && sec.place >= 0 && sec.s0 >= lo && sec.s0 <= hi) {
-        scene.marks.push({ type: 'town', place: sec.place, d: sec.s0 - s, X: lat(sec, sec.s0, MID.stadt), d1: sec.s1 - s });
+        scene.marks.push({ type: 'town', place: sec.place, d: sec.s0 - s, X: lat(sec, sec.s0, MID.stadt), d1: sec.s1 - s, fade: fadeP * showFade(sec, p) * dropFade(sec, p) * farIn(sec.s0) });
       }
     }
   }
