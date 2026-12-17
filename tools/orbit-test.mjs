@@ -56,7 +56,14 @@ function run(seed, standing) {
   const rnd = mulberry32(seed);
   const p = { x: LANES[1 + Math.floor(rnd() * 2)], s: 0, speed: standing ? 0 : 18, len: 4.7, w: 1.9 };
   const cars = [];
-  const traffic = { cars };
+  // (wie ein Spurwechsel weiterläuft, sagt der Verkehr der Kamera: Traffic.querIn – hier nach der Uhr dieser Attrappe)
+  const querIn = (c, tau) => {
+    const ch = c.change;
+    if (!ch) return c.x;
+    const k = Math.min(1, Math.max(0, (ch.t + tau - ch.delay) / ch.dur));
+    return LANES[ch.from] + (LANES[ch.to] - LANES[ch.from]) * k * k * (3 - 2 * k);
+  };
+  const traffic = { cars, querIn };
   const spawn = (s) => {
     const tall = rnd() < 0.3;
     const lane = Math.floor(rnd() * LANES.length);

@@ -277,10 +277,15 @@ function radGrob(netz, s, x, r, zz, bw = 0.11) {
   }
 }
 
-/** Quader (Spiegel, Blinker) um die Mitte c mit halben Maßen h, alle sechs Seiten in einer Spalte (lageHeck: eigene Lage der Seite nach +z). */
-function quader(netz, c, h, teil, lage = 0, lageHeck = lage) {
+/**
+ * Quader (Spiegel, Blinker) um die Mitte c mit halben Maßen h, alle sechs Seiten in einer Spalte (lageHeck: eigene Lage
+ * der Seite nach +z). ohne: Seiten, die fehlen, weil sie an einem anderen Teil anliegen und nie zu sehen sind
+ * ('y+': die obere, 'x+x-': beide Enden quer).
+ */
+function quader(netz, c, h, teil, lage = 0, lageHeck = lage, ohne = '') {
   const e = (sx, sy, sz) => [c[0] + sx * h[0], c[1] + sy * h[1], c[2] + sz * h[2]];
   for (const [ax, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
+    if (ohne.includes('xyz'[ax] + (s > 0 ? '+' : '-'))) continue;
     const pts = [];
     for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const v = [0, 0, 0];
@@ -537,14 +542,77 @@ export function pkwNetz(key, p, { polizei = false } = {}) {
 /**
  * Zugmaschine des Sattelzugs im neuen Bauplan (Maße wie models/vehicles.js truckGeometry, TRUCK_L = 16,5, Bug bei −z):
  * Fahrerhaus als Loft mit gerundeten Frontkanten, Frontscheibe, Seitenfenster, Grill, Scheinwerfer, Sonnenblende,
- * dazu Rahmen, Tanks, Seitenschutz, Auflieger-Rahmen, Unterfahrschutz, Rückleuchten und Räder in einem Netz. Die
- * Plane (Firmenschrift) und das Kennzeichen bleiben eigene Netze wie bisher.
+ * dazu Rahmen, Tanks, Seitenschutz, Auflieger-Rahmen, Unterfahrschutz, Rückleuchten, Räder und das Fahrgestell
+ * darunter (lkwFahrgestell) in einem Netz. Die Plane (Firmenschrift) und das Kennzeichen bleiben eigene Netze wie
+ * bisher.
  */
 export function lkwNetz(L, raeder) {
   if (cache.has('lkw')) return cache.get('lkw');
   const out = { geo: lkwBau(L, raeder, false), fern: lkwBau(L, raeder, true) };
   cache.set('lkw', out);
   return out;
+}
+
+/** Mitte eines Rads des Sattelzugs quer (Breite wdt): seine Außenseite liegt 2 cm innerhalb der Flanke bei 1,25 m. */
+const lkwRadMitte = (wdt) => 1.25 - wdt / 2 - 0.02;
+
+/**
+ * Fahrgestell des Sattelzugs (der Eigentümer nach der Testfahrt, 17.12.2026: „Beim LKW gibt es nur Reifen, aber kein
+ * Fahrgestell“ – die Räder standen frei unter dem Rahmen, der Unterfahrschutz hing in der Luft, und zwischen den Rädern
+ * sah man unter dem Wagen durch). Maße in Metern; u längs ab dem Bug.
+ * - achse: halbe Kante des Achsrohrs von Rad zu Rad, an der Zugmaschine wie am Auflieger (Auflieger-Achsen sind
+ *   Vierkantrohre); jede endet einen Zentimeter im Reifen.
+ * - traeger: die beiden Längsträger des Aufliegers unter dem Rahmen bis ans Heck – Mitte x und halbe Breite b quer,
+ *   Unterkante y0, Oberkante y1 (dort liegt der Rahmen auf), von u0 bis u1.
+ * - bock: an jeder Achse des Aufliegers ein Achsbock unter dem Träger (Lenker und Luftfeder als ein Block, die Achse
+ *   läuft hindurch) – halbe Breite, Unterkante, so weit vor und hinter der Achse.
+ * - halter: die beiden Halter, an denen der Unterfahrschutz am Rahmen hängt – halbe Breite, Unterkante (die Oberkante
+ *   des Unterfahrschutzes), von u0 bis u1.
+ * - stuetze: die Stützfüße hinter der Zugmaschine, außen am Träger – Mitte quer, halbe Kante, Unterkante, Lage längs;
+ *   darunter die Fußplatte (halbe Kante platte, Dicke dick).
+ * - kasten: der Palettenkasten zwischen Stützen und Achsen – halbe Breite (er bleibt hinter dem Seitenschutz),
+ *   Unterkante, von u0 bis u1.
+ */
+const FAHRGESTELL = {
+  achse: 0.07,
+  traeger: { x: 0.55, b: 0.07, y0: 0.6, y1: 0.97, u0: 6.35, u1: 16.4 },
+  bock: { b: 0.06, y0: 0.4, vor: 0.45, hinter: 0.3 },
+  halter: { b: 0.05, y0: 0.675, u0: 16.4, u1: 16.5 },
+  stuetze: { x: 0.68, b: 0.06, y0: 0.34, u: 6.6, platte: 0.11, dick: 0.06 },
+  kasten: { b: 1.1, y0: 0.45, u0: 8.3, u1: 10.9 },
+};
+
+/**
+ * Das Fahrgestell (FAHRGESTELL) ins Netz n: raeder [[u, Radius, Breite], …] wie in lkwBau, z(u) die Lage längs. Was
+ * quer durchgeht, entsteht für beide Seiten in einem, der Rest rechts (lkwBau spiegelt). Seiten, die an einem anderen
+ * Teil anliegen, fehlen (quader, ohne).
+ * grob: Fernform – ohne Achsböcke und Fußplatten. Gemessen (tools/fernverkehr-test.mjs, Fernform gegen Nahform auf
+ * 200 m): Ohne sie bleibt das Bild, wie es ist (größtes Feld 19,0 von 255 wie vor dem Fahrgestell); ohne die Halter
+ * des Unterfahrschutzes wären es 55, ohne die Stützen 42, ohne Träger, Kasten oder Achsen 61 bis 79.
+ */
+function lkwFahrgestell(n, raeder, z, grob) {
+  const F = FAHRGESTELL;
+  const T = F.traeger;
+  const mitte = (a, b) => (a + b) / 2;
+  const halb = (a, b) => (b - a) / 2;
+  n.beide(() => {
+    // (bis einen Zentimeter hinter die Innenseite des Reifens: Dort ist sein Ende verdeckt, die Stirnseiten fehlen)
+    for (const [u, r, wdt] of raeder) quader(n, [0, r, z(u)], [lkwRadMitte(wdt) - wdt / 2 + 0.01, F.achse, F.achse], 'rahmen', 0, 0, 'x+x-');
+    const K = F.kasten;
+    quader(n, [0, mitte(K.y0, T.y1), z(mitte(K.u0, K.u1))], [K.b, halb(K.y0, T.y1), halb(K.u0, K.u1)], 'lippe', 0, 0, 'y+');
+  });
+  quader(n, [T.x, mitte(T.y0, T.y1), z(mitte(T.u0, T.u1))], [T.b, halb(T.y0, T.y1), halb(T.u0, T.u1)], 'rahmen', 0, 0, 'y+');
+  const H = F.halter;
+  quader(n, [T.x, mitte(H.y0, T.y1), z(mitte(H.u0, H.u1))], [H.b, halb(H.y0, T.y1), halb(H.u0, H.u1)], 'felge', 0, 0, 'y+y-');
+  const S = F.stuetze;
+  quader(n, [S.x, mitte(S.y0, T.y1), z(S.u)], [S.b, halb(S.y0, T.y1), S.b], 'felge', 0, 0, 'y+');
+  if (grob) return;
+  quader(n, [S.x, S.y0 - S.dick / 2, z(S.u)], [S.platte, S.dick / 2, S.platte], 'felge');
+  const B = F.bock;
+  // (die Achsen des Aufliegers: alle hinter dem Anfang seiner Träger)
+  for (const [u] of raeder) {
+    if (u > T.u0) quader(n, [T.x, mitte(B.y0, T.y0), z(u + (B.hinter - B.vor) / 2)], [B.b, halb(B.y0, T.y0), (B.vor + B.hinter) / 2], 'rahmen', 0, 0, 'y+');
+  }
 }
 
 /** Die Zugmaschine als Netz; grob: Fernform (weniger Querschnitte, Achteck-Räder, ohne Kleinteile). */
@@ -596,7 +664,8 @@ function lkwBau(L, raeder, grob) {
   // (Seitenschutz fern aufgesetzt: Er steht nur 4,5 cm vor dem Rahmen)
   quader(n, [1.22, 0.95, z(9.12)], [0.025, 0.2, 3.55], 'felge', grob ? 1 : 0);
   quader(n, [0.95, 1.05, z(L) + 0.02], [0.2, 0.07, 0.025], 'licht', 1);
-  for (const [u, r, wdt] of raeder) (grob ? radGrob : rad)(n, 1, 1.25 - wdt / 2 - 0.02, r, z(u), wdt / 2);
+  for (const [u, r, wdt] of raeder) (grob ? radGrob : rad)(n, 1, lkwRadMitte(wdt), r, z(u), wdt / 2);
+  lkwFahrgestell(n, raeder, z, grob);
   n.spiegeln();
   return n.fertig();
 }
