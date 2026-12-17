@@ -225,7 +225,7 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   const noop = () => {};
   const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : noop) });
   const SAATEN = ['gags', 'memes', 'stamm', 'wetten', 'lava', 'kaugummi', 'bau', 'muster'];
-  const stream = (t) => {
+  const stream = (t, saat, erste) => {
     const merk = Math.random;
     Math.random = mulberry32(5);
     try {
@@ -242,6 +242,24 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
       });
       h.trip = new Trip({ rng: Math.random });
       h.arrival = new Arrival();
+      // (saat: so säen die Prüfstände, stream-sim.mjs und andere – ein fester Keim statt der Uhr)
+      if (saat !== undefined) g.stammSeed = saat;
+      // erste: die ersten drei Würfe jeder Folge, die Game.start neu sät, wie sie gesät ist – bevor der Teil selbst
+      // davon würfelt (danach bekommt er dieselben Zahlen und würfelt weiter wie sonst)
+      if (erste) {
+        for (const [obj, feld, name] of [...SAATEN.map((k) => [g[k], 'rnd', k]), [g, 'chatRnd', 'chat']]) {
+          let f = obj[feld];
+          Object.defineProperty(obj, feld, {
+            configurable: true,
+            get: () => f,
+            set: (v) => {
+              const vorab = typeof v === 'function' ? [v(), v(), v()] : null;
+              if (vorab) erste[name] = vorab.map((x) => x.toFixed(9)).join(',');
+              f = vorab ? () => (vorab.length ? vorab.shift() : v()) : v;
+            },
+          });
+        }
+      }
       g.start({ upgrades: {}, best: {}, stats: {}, album: { n: 0, list: [] } });
       const drei = (f) => [0, 1, 2].map(() => f().toFixed(9)).join(',');
       const out = {};
@@ -291,6 +309,18 @@ ok(f3.bild !== f1.bild, 'anderer Keim, derselbe Verkehr');
   const fest = teile.filter((k) => a[k] === c[k]);
   ok(!fest.length, `Keim je Stream: ein Tag später gestartet, dieselbe Folge in ${fest.join(', ')} – sät Game.start sie nicht aus dem Stream?`);
   console.log(`Keim je Stream: ${teile.length} Folgen (${teile.join(', ')}), mit derselben Uhr gleich, einen Tag später alle anders; die Rüttel-Probe verschiebt alle außer dem Keim der Brunnen`);
+  // Kein Bereich würfelt wie ein anderer – im Spiel (Keim aus der Uhr) und mit dem festen Keim der Prüfstände
+  // (stammSeed). (Audit 9, Befund N3, 16.12.2026: stamm.reset(this.stammSeed ?? this.streamT ^ 0x5a17) – der Vorrang
+  // gab den Stammgästen mit stammSeed dieselbe Folge wie den Gags; in jedem Prüfstand mit festem Keim würfelten beide
+  // gleich, was im Spiel nie zusammenfällt.)
+  for (const [wie, saat] of [['im Spiel', undefined], ['mit stammSeed', 4242]]) {
+    const x = {};
+    stream(PRUEF_ZEIT, saat, x);
+    const k = Object.keys(x);
+    const paare = k.flatMap((y, i) => k.slice(i + 1).filter((z) => x[z] === x[y]).map((z) => `${y} = ${z}`));
+    ok(k.length === SAATEN.length + 1, `Keim je Stream ${wie}: nicht jede Folge gelesen (${k.join(', ')})`);
+    ok(!paare.length, `Keim je Stream ${wie}: ${paare.join(', ')} ${paare.length === 1 ? 'würfelt' : 'würfeln'} von Anfang an gleich`);
+  }
 }
 
 // --- Bild und Klang ---------------------------------------------------------------------------------------------
