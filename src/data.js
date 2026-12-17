@@ -909,7 +909,7 @@ export const CHAT = {
     '5 Cent, wenn du im nächsten Ladepark einmal ums Auto tanzt 🔌',
     '5 Cent, wenn du eine Zahl ganz ohne Drei in den Chat schreibst 🤓',
     '5 Cent, wenn du den nächsten Rahmen selbst bastelst ✂️',
-    '5 Cent, wenn du die Warnweste über die Kappe ziehst 🦺',
+    '5 Cent, wenn du dir eine Warnweste über die Kappe ziehst 🦺',
     '5 Cent, wenn du dem Satelliten da oben zuwinkst 🛰️',
     '5 Cent, wenn du die Sitzheizung auf Pizza-Stufe stellst 🍕',
     '5 Cent, wenn du dem Akku gut zuredest, damit er durchhält 🔋',
@@ -1160,7 +1160,9 @@ export const STUDIO = {
   // kurzer Einstieg je Stufe, wenn gleich der Anlass folgt
   short: [
     ['Kurz zur Lage: Der Chat ist geknickt.', 'Im Chat hängen gerade die Mundwinkel.', 'Der Chat ist ziemlich bedient.'],
-    ['Der Chat wird unruhig.', 'Im Chat wird es ungeduldig.', 'Im Chat wird gerade viel gegähnt.'],
+    // (nur Sätze, die zu jedem Anlass passen: Hinter dem Einstieg steht der Grund, und vor „Die Rempler haben sie
+    // erschreckt.“ gähnte der Chat bis 16.12.2026 auch mal – Gähnen gehört zum Grund „langsam“, nicht hierher)
+    ['Der Chat wird unruhig.', 'Der Chat ist etwas unruhig.', 'Im Chat wird gerade viel gemurrt.'],
     ['Der Chat ist zufrieden.', 'Alles ruhig im Chat.', 'Kurz zur Lage: Der Chat ist gemütlich dabei.'],
     ['Im Chat ist gute Stimmung.', 'Der Chat ist prima gelaunt.', 'Kurz zur Lage: Der Chat hat richtig Spaß.'],
     ['Der Chat ist bester Laune.', 'Live-Eskalation im Chat!', 'Im Chat ist Party.'],
@@ -1252,7 +1254,7 @@ export const STUDIO = {
     },
     down: {
       blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],
-      langsam: ['Die wollen mehr Tempo sehen.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.'],
+      langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.'],
       stau: ['Die wollen, dass du überholst.', 'Das Kennzeichen vor uns kennen sie inzwischen auswendig.', 'Der Vordermann hat im Chat schon einen Spitznamen.'],
       spur: ['Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
       funkloch: ['Das Funkloch hat Nerven gekostet.', 'Sie hatten kurz kein Bild und sehr viele Fragen.',
@@ -1521,7 +1523,7 @@ export const DURCHSAGEN_REGEN = [
   { voice: 'kassandra', text: 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.' },
   { voice: 'kassandra', text: 'Treffen sich zwei Scheibenwischer. Fragt der eine: Wischwasser? Der andere: Was ist das?' },
   // (Testfahrt 25.11.2026: noch zwei fürs Wetter; game/durchsagen.js nimmt die Regenliste mit dem Stichwort regen)
-  { voice: 'kassandra', text: 'Der Wetterbericht: Es regnet. Hoffentlich hält die Satellitenschüssel dicht.' },
+  { voice: 'kassandra', text: 'Der Wetterbericht: Es regnet. Hoffentlich hält die Satellitenschüssel dicht.', when: 'starlink' },
   { voice: 'weronika', text: 'Mini Adam, bei diesem Regen ist jeder Brunnen ein schöner Brunnen.' },
 ];
 

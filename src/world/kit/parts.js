@@ -192,14 +192,59 @@ export function crownBalls(x, cy, z, r, lo) {
   return out;
 }
 
+/**
+ * Stamm eines Ortsbaums in der Formensprache des Laubbaums der Landschaft (kit/baeume.js): Wurzelanlauf am Fuß, leicht
+ * geschwungen statt kerzengerade (schwung [x, z]: Versatz der Spitze; z als Bogen, so wird es ein sanftes S), verjüngt,
+ * und nah mit Ästen, die schräg hinauf in die Polster der Krone laufen und dort enden (aeste: [[x, y, z], …] Ziele
+ * in der Krone, ab: Höhe des Abzweigs als Anteil von th). col2: Farbe oben (Kiefer: oben orange Spiegelrinde).
+ * Fern ein schlichter Kegelstumpf wie bisher. Gibt die Mitte des Stamms auf Höhe y zurück (für Rindenflecken).
+ */
+export function baumStamm(b, x, y, z, th, { r = 0.15, col = PAL.trunk, col2 = col, schwung = [0.1, 0.06], aeste = [], ab = 0.72 } = {}) {
+  const { F } = b;
+  const near = b.lod === 0;
+  const mitte = (t) => [x + schwung[0] * t * t, y + th * t, z + schwung[1] * Math.sin(Math.PI * t) + schwung[1] * 0.4 * t];
+  const amStamm = (yy) => mitte(Math.max(0, Math.min(1, (yy - y) / th)));
+  if (!near) {
+    F.lathe(x, y, z, [[r + 0.05, 0], [r, 0.3], [r * 0.8, th]], col, { seg: 5, top: false });
+    return amStamm;
+  }
+  F.lathe(x, y, z, [[r * 1.75, -0.02], [r * 1.2, 0.16], [r, 0.42]], col, { seg: 6, top: false, ks: [0.8, 0.88, 0.95] });
+  const T = [0, 0.33, 0.66, 1];
+  for (let i = 0; i + 1 < T.length; i++) {
+    const p0 = mitte(T[i]);
+    const p1 = mitte(T[i + 1]);
+    // ein Stück über die Fuge hinaus, damit am Knick kein Spalt aufgeht
+    const q1 = i + 2 < T.length ? [p1[0] + (p1[0] - p0[0]) * 0.06, p1[1] + (p1[1] - p0[1]) * 0.06, p1[2] + (p1[2] - p0[2]) * 0.06] : p1;
+    const ra = r * (1 - 0.3 * T[i]);
+    const rb = r * (1 - 0.3 * T[i + 1]);
+    F.rod(p0, q1, ra, col === col2 ? col : mix(col, col2, i / (T.length - 2)), { seg: 6, r1: rb, ks: [0.92, 1] });
+  }
+  aeste.forEach((to, i) => {
+    const from = amStamm(y + th * (ab + ((i * 0.37) % 0.2) - 0.1));
+    F.rod(from, to, r * 0.55, col2, { seg: 5, r1: r * 0.3, ks: [0.95, 0.8] });
+  });
+  return amStamm;
+}
+
+/** Ziele der Äste: unter die Mitte der Polster (bis knapp über ihre Unterseite), höchstens n, die untersten zuerst. */
+export function astZiele(list, n = 3, x = 0, z = 0) {
+  return list
+    .filter(([px, , pz]) => Math.hypot(px - x, pz - z) > 0.3)
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, n)
+    .map(([px, py, pz, r, sy = 1]) => [x + (px - x) * 0.78, py - r * sy * 0.25, z + (pz - z) * 0.78]);
+}
+
 /** Kugelbäumchen: kurzer Stamm, weiche runde Krone aus vier Ballen. r = Kronenradius, h = Gesamthöhe. */
 export function ballTree(b, x, y, z, r = 1.5, h = 4.6, col = PAL.crown[1], o = {}) {
-  const { F } = b;
   const th = h - r * 1.5;
-  F.lathe(x, y, z, [[0.2, 0], [0.14, 0.3], [0.12, th], [0.2, th + r * 0.3]], PAL.trunk, { seg: 6, top: false, ks: [0.8, 0.9, 1, 0.9] });
   const cy = y + th + r * 0.75;
   const lo = b.lod > 0 || o.puff === false;
-  polster(b, crownBalls(x, cy, z, r, lo), col, { grob: lo });
+  const list = crownBalls(x, cy, z, r, lo);
+  // Stamm bis in die Krone, nah mit drei Ästen in die seitlichen Ballen (Schwung je nach Ort, aber fest)
+  const s = Math.sin(x * 1.7 + z * 0.9);
+  baumStamm(b, x, y, z, th + r * 0.55, { r: 0.15, schwung: [0.12 * s, 0.08], aeste: lo ? [] : astZiele(list, 3, x, z), ab: 0.62 });
+  polster(b, list, col, { grob: lo });
 }
 
 /**
