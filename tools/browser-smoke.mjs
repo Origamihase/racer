@@ -581,16 +581,28 @@ try {
   const page4 = await verdeckt.newPage();
   page4.on('pageerror', (e) => fehler.push(`Seitenfehler (verdeckt): ${e.message}`));
   await page4.goto(seite);
-  const geladenVerdeckt = await page4
-    .waitForFunction(() => performance.getEntriesByName('ma:inject').length, null, { timeout: 10_000 })
+  // Erst am Titel nachsehen, ob und wann game.js geholt wurde: Jede Frage an die Seite wartet, bis ihr Hauptfaden frei
+  // ist, und den belegt der Start (boot in main.js: Welt und Shader) am Stück – in der CI mit Software-Grafik 8 bis 16 s.
+  // Die erste Fassung wartete 10 s auf die Marke ma:inject und war dort rot, obwohl die Marke nach 15 ms stand
+  // (PR 232, 17.12.2026). Gefragt wird im Takt, nicht je Bild: Der verdeckte Tab zeichnet keins.
+  const titelVerdeckt = await page4
+    .waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 })
     .then(() => true)
     .catch(() => false);
-  const titelVerdeckt = geladenVerdeckt && (await page4.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 }).then(() => page4.evaluate(() => performance.getEntriesByName('ma:frame').length)).catch(() => null));
+  const verdecktStand = await page4.evaluate(() => ({
+    sicht: document.visibilityState,
+    verdeckt: document.hidden,
+    geholt: performance.getEntriesByName('ma:inject')[0]?.startTime ?? null,
+    bilder: performance.getEntriesByName('ma:frame').length,
+  }));
   await verdeckt.close();
-  pruefe(geladenVerdeckt, 'Der verdeckte Tab lädt game.js nicht');
-  pruefe(titelVerdeckt === 0, titelVerdeckt === null ? 'Der verdeckte Tab kommt nicht bis zum Titel' : 'Prüfung: Der verdeckte Tab hat doch ein Bild gezeichnet');
+  // die Probe selbst: Sieht die Seite sich nicht verdeckt, sagt der Schritt nichts über den Lader
+  pruefe(verdecktStand.sicht === 'hidden' && verdecktStand.verdeckt === true, `Prüfung: Die Seite sieht sich nicht verdeckt (${verdecktStand.sicht})`);
+  pruefe(verdecktStand.geholt !== null, 'Der verdeckte Tab lädt game.js nicht');
+  pruefe(titelVerdeckt, 'Der verdeckte Tab kommt nicht bis zum Titel');
+  pruefe(verdecktStand.bilder === 0, 'Prüfung: Der verdeckte Tab hat doch ein Bild gezeichnet');
   pruefe(!fehler.length, `${fehler.length} Fehler`);
-  console.log('✓ im verdeckten Tab lädt das Spiel bis zum Titel, ohne ein Bild');
+  console.log(`✓ im verdeckten Tab lädt das Spiel bis zum Titel, ohne ein Bild (game.js geholt nach ${Math.round(verdecktStand.geholt)} ms)`);
   console.log('\nBrowser-Probe grün');
 } catch (e) {
   console.error(`✗ ${schritt}: ${e.message}`);
