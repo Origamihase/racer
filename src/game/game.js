@@ -998,6 +998,8 @@ export class Game {
     car.halt = true;
     // (nach end() läuft keine Uhr der Fahrt mehr: der Chat schreibt gleich, nicht über later)
     for (const line of shuffle(CHAT.verhaftet).slice(0, 3)) this.chat(line);
+    // der Schaden am Streifenwagen ist ein Rempler wie jeder (end bucht ihn unter „Schäden“), dazu die saftige Strafe
+    this.fine(BUSSGELD.polizei, 'Strafe Polizei Gifhorn');
     this.end('verhaftet');
   }
 
