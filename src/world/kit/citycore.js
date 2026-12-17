@@ -2209,10 +2209,13 @@ export function composeGeo(items, { teilen = true } = {}) {
 
 // Weiche Bodenflecken (Stylized 3D, Paket B3, Kontakt-AO): unter Figuren, Bänken, Kübeln und Stämmen ein Fleck mit
 // der Textur des Bodenschattens der Autos (textures.js), info.fleck = [Breite, Tiefe] in m des Bausteins, mit ihm
-// gedreht und skaliert, 2 cm über seinem Fuß. Alle Flecken eines verschmolzenen Stücks liegen in einem Netz: je nahem
+// gedreht und skaliert, 2,5 cm über seinem Fuß. Alle Flecken eines verschmolzenen Stücks liegen in einem Netz: je nahem
 // Ortsstück ein Zeichenaufruf. Bei Regen kräftiger (setWater). Material, Netze und Geometrien der Flecken entstehen in
 // ohneWurf (util.js): Sie kommen zum Bisherigen dazu, eine Fahrt mit festem Keim verläuft wie ohne sie.
-export const FLECK = { y: 0.02, klar: 0.38, regen: 0.6 };
+// Die Höhe y teilt sich keine Fläche des Baukastens: Türstufen, Bahnhofsvorplatz und Ladesäulensockel stehen 2 cm über
+// dem Gehweg; ein Fleck genau darauf (Gehende gehen darüber) zeichnete mit ihnen um die Wette und flimmerte
+// (koplanar-test).
+export const FLECK = { y: 0.025, klar: 0.38, regen: 0.6 };
 const fleckDeckung = (rain) => FLECK.klar + (FLECK.regen - FLECK.klar) * Math.min(1, Math.max(0, rain));
 function fleckMaterial(F, rain) {
   // die Textur gab es schon (Bodenschatten der Autos): außerhalb von ohneWurf holen (im Spiel steht sie längst, der

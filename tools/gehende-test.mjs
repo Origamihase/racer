@@ -31,6 +31,7 @@ const { createCityKit } = await import('../src/world/kit/city.js');
 const { STREET, aabb } = await import('../src/world/kit/layout.js');
 const P = await import('../src/world/kit/people.js');
 const { buildWalkers } = await import('../src/world/kit/walkers.js');
+const { FLECK } = await import('../src/world/kit/citycore.js');
 const dataPath = process.argv[2] ? pathToFileURL(resolve(process.argv[2])).href : new URL('../src/map/data.js', import.meta.url).href;
 const { PLACES } = await import(dataPath).catch((e) => {
   if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e;
@@ -149,7 +150,7 @@ if (g) {
     ws.forEach((w, k) => {
       const s = g.userData.stateAt(k, 7.3);
       const [cx, cz] = mitte(w.fo);
-      if (Math.abs(cx - w.x) > 1e-4 || Math.abs(cz + s.u) > 1e-4 || Math.abs(fp[w.fo * 12 + 1] - (w.y + 0.02)) > 1e-5) off++;
+      if (Math.abs(cx - w.x) > 1e-4 || Math.abs(cz + s.u) > 1e-4 || Math.abs(fp[w.fo * 12 + 1] - (w.y + FLECK.y)) > 1e-5) off++;
       if (!w.F.dog) return;
       // der Fleck des Hundes liegt unter dem Hund: dessen Platz neben der Figur (Figur-Koordinaten), mit ihr gedreht
       hunde++;

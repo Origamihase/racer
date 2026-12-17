@@ -549,9 +549,9 @@ for (const p of places) {
   ok(fl && fl.geometry.attributes.normal && fl.geometry.attributes.normal.count === fl.geometry.attributes.position.count && fl.material.map === contactShadowTexture(),
     'Bodenflecken: ohne Normalen oder mit anderer Textur als der Bodenschatten der Autos (eigenes Shader-Programm)');
   if (fl) {
-    // jeder Fleck 2 cm über dem Fuß seines Bausteins, so groß wie info.fleck und mit dem Baustein gedreht und skaliert:
+    // jeder Fleck FLECK.y (2,5 cm) über dem Fuß seines Bausteins, so groß wie info.fleck und mit dem Baustein gedreht und skaliert:
     // Seine vier Ecken (± Breite / 2, ± Tiefe / 2) als Baustein durch composeGeo gelegt landen genau dort
-    const { composeGeo } = await import('../src/world/kit/citycore.js');
+    const { composeGeo, FLECK } = await import('../src/world/kit/citycore.js');
     const { BufferGeometry, Float32BufferAttribute } = await import('three');
     const P = fl.geometry.attributes.position.array;
     let bad = 0;
@@ -564,7 +564,7 @@ for (const p of places) {
       const soll = composeGeo([{ g: { tint: ecken, info: {} }, x: it.x, y: it.y, z: it.z, ry: it.ry, s: it.s }]).matte.attributes.position.array;
       for (let j = 0; j < 4; j++) {
         const o = (k * 4 + j) * 3;
-        if (!near(P[o], soll[j * 3], 1e-5) || !near(P[o + 2], soll[j * 3 + 2], 1e-5) || !near(P[o + 1], it.y + 0.02, 1e-6)) bad++;
+        if (!near(P[o], soll[j * 3], 1e-5) || !near(P[o + 2], soll[j * 3 + 2], 1e-5) || !near(P[o + 1], it.y + FLECK.y, 1e-6)) bad++;
       }
     });
     ok(bad === 0, `Bodenflecken: ${bad} Ecken nicht 2 cm über dem Fuß ihres Bausteins oder nicht mit ihm gedreht und skaliert wie in composeGeo`);

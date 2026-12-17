@@ -592,7 +592,9 @@ defs.cinema = {
       G.box(x, 0.95, 0.04, 1.3, 1.9, 0.08, CITY.ink, { skip: 'k' });
       G.sign(x, 1.02, 0.085, 1.18, k);
     }
-    if (near) F.box(0, 0, 1.2, 5, 0.12, 2.4, PAL.red, { skip: 'b', k: 0.9 });
+    // roter Teppich: Oberkante 1 cm über dem Gehweg (STREET.top 0,12). Genau auf Gehweghöhe zeichneten Teppich und
+    // Gehweg um die Wette, er flimmerte (Michaels Testfahrt 16.12.2026)
+    if (near) F.box(0, 0, 1.2, 5, 0.13, 2.4, PAL.red, { skip: 'b', k: 0.9 });
     return { w, d, h: h + 2.8, over: 2.4 };
   },
 };
