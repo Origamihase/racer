@@ -19,13 +19,13 @@ export const ZONE_INFO = {
 /**
  * OMI und Chat: freundlich, nie über Verletzungen. {wo} („vorn“) und {teil} („der Stoßfänger vorn“) werden ersetzt.
  * Die Sprüche nehmen echte Stream-Rufe auf (Prüfung 30.11.2026): „Ich wusste, dass das eskaliert“ (Adam, als der
- * Einkaufswagen kippte), „Gefahr, Gefahr – … hat die Gefahr heruntergespielt“ (Chat-Ritual), „Polizei ist informiert“
+ * Einkaufswagen kippte), „Gefahr, Gefahr – … hat die Gefahr heruntergespielt“ (Chat-Ritual), „Polizei Gifhorn ist informiert“
  * (Chat), die Streamkosten-Tabelle und die linke Spur, die eine Spende kostet.
  */
 export const DAMAGE_LINES = {
   first: ['Ich wusste, dass das eskaliert! Nur eine Schramme {wo}.', 'Gefahr, Gefahr! Mini Adam hat die Gefahr heruntergespielt.', 'Kurz gerempelt, {teil} ist verschrammt. Weiter geht’s!'],
   more: ['Der Tesla sammelt Andenken, jetzt auch {wo}.', 'Ich notiere: {teil} kommt auf die Werkstatt-Rechnung.', 'Kurz durchatmen. Wir fahren ganz entspannt weiter.'],
-  last: ['Letzter Karosserie-Punkt! Ab jetzt fahren wir wie auf rohen Eiern.', 'Polizei ist informiert, sagt der Chat. Ganz vorsichtig jetzt!', 'Ganz vorsichtig jetzt, sonst ruft die Werkstatt an.'],
+  last: ['Letzter Karosserie-Punkt! Ab jetzt fahren wir wie auf rohen Eiern.', 'Polizei Gifhorn ist informiert, sagt der Chat. Ganz vorsichtig jetzt!', 'Ganz vorsichtig jetzt, sonst ruft die Werkstatt an.'],
   // frontal in den Gegenverkehr (Game.onCrash, ev.headOn)
   frontal: ['Uff! Frontal in den Gegenverkehr. Ab jetzt bleiben wir schön rechts.', 'Stoßstange an Stoßstange! Das wird eine teure Werkstatt.', 'Die Gegenspur gehört dem Gegenverkehr. Ich notiere: {teil} kommt auf die Rechnung.'],
   repair: ['Pflaster drauf, schon viel besser!', 'Repariert! Die Stelle bekommt ein hübsches Pflaster.', 'Geht wieder! Der Betrag kommt in die Streamkosten-Tabelle.'],

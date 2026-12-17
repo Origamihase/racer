@@ -10,8 +10,11 @@
 //    (wie die Spontan-Wetten in wetten.js: Mini Adam setzt auf „Ja“, der Wettende auf „Nein“; gewinnt Mini Adam, zahlt
 //    der Wettende seinen Einsatz als Spende, sonst lacht der Chat – eigenes Geld steht nie auf dem Spiel). Ohne Hupen
 //    wetten die Zuschauer mit Kanalpunkten unter sich, wie im echten Stream.
-// 3. Dann wird gezogen: von selbst in ruhigem Takt, mit K schneller. Die Wette „30 Kaugummis“ ist ein
-//    Geschicklichkeitsspiel: Jede Ziehung braucht einen Druck auf K, die Zeit ist kürzer als die drei Minuten von damals.
+// 3. Dann wird gezogen: von selbst in flottem Takt (nach den ersten Ziehungen noch flotter: Mini Adam hat den Dreh raus),
+//    mit K schneller. Die Wette „30 Kaugummis“ ist ein Geschicklichkeitsspiel: Ohne K zieht Mini Adam gemächlich und
+//    schafft es nie, jedes K bringt eine schnelle Ziehung; die Frist ist kürzer als die drei Minuten von damals.
+//    (Der Besitzer, 17.12.2026: „Automaten TV läuft ziemlich lange, ohne, dass etwas passiert“ – bis dahin stand das
+//    Angebot 7 s still, jede Ziehung dauerte 1,35 s, und das Geschicklichkeitsspiel wartete ohne K für immer.)
 //    Ab und zu verschwindet die Münze, ohne dass etwas kommt – ein Scambetrug (Wiki: „liegt vor, wenn trotz eingeworfener
 //    Münze kein Automateninhalt gezogen werden kann“). In Alsfeld kommt aus der rechten Säule nie etwas.
 // 4. Steht der Ausgang der Wette fest, endet die Runde: Abrechnung am Rand, alles Gezogene ins Kaugummi-Heft des Albums
@@ -28,11 +31,12 @@ import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '
 
 /**
  * Takt der Runde (Sekunden): aus – Mini Adam steigt aus (Abblenden, Schnitt, Aufblenden), angebot – so lange steht die
- * Wette am Rand, ruhig/schnell – Dauer einer Ziehung ohne bzw. mit K, mash – im Geschicklichkeitsspiel, nach – die
- * Abrechnung, ein – Mini Adam steigt ein (Abblenden, Schnitt zurück). hurry: so lange nach dem letzten K bleibt es schnell.
+ * Wette am Rand, ruhig/schnell – Dauer einer Ziehung ohne bzw. mit K, routine – ohne K ab der Ziehung eingespielt,
+ * mash – im Geschicklichkeitsspiel mit K, nach – die Abrechnung, ein – Mini Adam steigt ein (Abblenden, Schnitt zurück).
+ * hurry: so lange nach dem letzten K bleibt es schnell (im Geschicklichkeitsspiel mashHurry).
  * remind: Steht der Wagen länger daneben, kommt der Hinweis am Rand so oft wieder.
  */
-export const KG = { aus: 1.3, angebot: 7, ruhig: 1.35, schnell: 0.6, mash: 0.42, hurry: 1.6, nach: 2.6, ein: 1.1, remind: 8, doppelt: 0.03 };
+export const KG = { aus: 1.3, angebot: 4, ruhig: 1.05, routine: [3, 0.85], schnell: 0.6, mash: 0.42, hurry: 1.6, mashHurry: 0.3, nach: 2.6, ein: 1.1, remind: 8, doppelt: 0.03 };
 
 /**
  * Automaten-TV (der Besitzer, 08.12.2026, Idee 14 aus dem Wissensarchiv): In Graz am 14.09.2017 steht Adam vor einem
@@ -332,7 +336,7 @@ export class Kaugummi {
     const stake = EINSATZ.find(([q]) => p0 < q)[1];
     this.run = {
       a, sec, w, col, p, t0: g.t, phase: 'aus', phaseT: g.t, stake, jaPct, name: viewerNameAt(this.n++),
-      accepted: false, z: { n: 0, scam: 0, farben: {}, t: 0 }, items: [], cur: null, first: null, queued: 0, fastUntil: -1,
+      accepted: false, z: { n: 0, scam: 0, farben: {}, t: 0 }, items: [], cur: null, first: null, fastUntil: -1,
       ergebnis: null, kosten: 0, pulls: 0,
     };
     this.stats.runden++;
@@ -374,15 +378,11 @@ export class Kaugummi {
       return true;
     }
     if (R.phase !== 'ziehen') return true;
-    if (R.w.mash) {
-      // jede Ziehung braucht einen Druck; einer darf vorgemerkt sein, solange die Ziehung noch läuft
-      if (!R.cur) this.pull();
-      else R.queued = 1;
-      return true;
-    }
-    R.fastUntil = g.t + KG.hurry;
-    // die laufende Ziehung wird schneller fertig
-    if (R.cur) R.cur.dur = Math.min(R.cur.dur, Math.max(g.t - R.cur.t0 + 0.08, KG.schnell));
+    // die laufende Ziehung wird schneller fertig, die nächsten auch (im Geschicklichkeitsspiel: nur die nächste)
+    const kurz = R.w.mash ? KG.mash : KG.schnell;
+    R.fastUntil = g.t + (R.w.mash ? KG.mashHurry : KG.hurry);
+    if (R.cur) R.cur.dur = Math.min(R.cur.dur, Math.max(g.t - R.cur.t0 + 0.08, kurz));
+    else this.pull();
     return true;
   }
 
@@ -417,6 +417,8 @@ export class Kaugummi {
       this.say(fillTemplate(this.pick(KG_TEXT.angebot), { frage: w.frage, betrag: fmtEuro(R.stake) }), R.name);
     } else if (p === 'ziehen') {
       g.ui.dropKey('kaugummiWette');
+      // im Geschicklichkeitsspiel: sagen, was zu tun ist (ohne K zieht Mini Adam zu gemächlich)
+      if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : 'K'} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette');
       g.ui.wette(this.row());
     }
   }
@@ -437,8 +439,9 @@ export class Kaugummi {
     g.breakdown.Kaugummiautomat = Math.round(((g.breakdown.Kaugummiautomat || 0) - K.preis) * 100) / 100;
     R.kosten = Math.round((R.kosten + K.preis) * 100) / 100;
     R.pulls++;
-    const fast = R.w.mash || g.t < R.fastUntil;
-    R.cur = { i: R.pulls, t0: g.t, dur: R.w.mash ? KG.mash : fast ? KG.schnell : KG.ruhig, scam, f, doppelt, kammer: R.w.kammer, kaputt };
+    const fast = g.t < R.fastUntil;
+    const takt = R.w.mash || R.pulls <= KG.routine[0] ? KG.ruhig : KG.routine[1];
+    R.cur = { i: R.pulls, t0: g.t, dur: fast ? (R.w.mash ? KG.mash : KG.schnell) : takt, scam, f, doppelt, kammer: R.w.kammer, kaputt };
     this.stats.ziehungen++;
     this.stats.ausgaben = Math.round((this.stats.ausgaben + K.preis) * 100) / 100;
   }
@@ -544,13 +547,7 @@ export class Kaugummi {
         if (R.z.t > R.w.secs) return this.result('nein');
       }
       if (R.cur && g.t >= R.cur.t0 + R.cur.dur) this.pulled();
-      if (this.run && R.phase === 'ziehen' && !R.cur) {
-        if (!R.w.mash) this.pull();
-        else if (R.queued) {
-          R.queued = 0;
-          this.pull();
-        }
-      }
+      if (this.run && R.phase === 'ziehen' && !R.cur) this.pull();
       if (R.w.mash && R.first !== null && R.phase === 'ziehen') {
         const left = Math.max(0, Math.ceil(R.w.secs - (g.t - R.first)));
         if (left !== R.left) {

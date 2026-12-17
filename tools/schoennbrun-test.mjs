@@ -176,9 +176,9 @@ function folge(S, name) {
   const call = r.log.filter((e) => e.k === 'say' && e.voice === 'brunnen');
   ok(call.length === 1 && call[0].text === SCHOENER_BRUNNEN.say, 'Ruf „Schöner Brunnen!“ nicht genau einmal (Brunnen aus)');
   const omi = r.log.filter((e) => e.k === 'nomi' && e.tv);
-  // (an einem Brunnen, der aus ist, kann die Folge ein Stickstoff-Spezial sein: dann spricht OMI über den Nebel,
-  // spezialfolgen.js)
-  const omiOk = r.tv.spezial === STICKSTOFF ? STICKSTOFF.omi : ZUSTAND_TEXTE.aus.omi;
+  // (an einem Brunnen, der nur aus ist, gibt es kein Stickstoff-Spezial: Im Becken steht Wasser, spezialfolgen.js)
+  ok(r.tv.spezial !== STICKSTOFF, 'Stickstoff-Spezial „ohne Wasser“ an einem Brunnen, der nur aus ist');
+  const omiOk = ZUSTAND_TEXTE.aus.omi;
   ok(omi.length === 1 && omiOk.includes(omi[0].text), `OMI zum Zustand: ${omi.map((e) => e.text).join(' | ')}`);
   const nass = r.log.filter((e) => e.k === 'chat' && /plätscher|💦|spritz/i.test(e.text) && e.text !== 'BRUNNENTV! 💦');
   ok(nass.length === 0, `Chat redet vom Wasser, obwohl der Brunnen aus ist: ${nass.map((e) => e.text).join(' | ')}`);

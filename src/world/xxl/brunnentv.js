@@ -31,7 +31,7 @@ export const TV = {
   window: { down: [0.4, 1.4], up: [16.0, 17.0] },
   lift: { up: [1.2, 2.0], down: [15.6, 16.2], show: 0.4 },
   look: { on: [1.0, 1.6], off: [15.6, 16.4] },
-  cams: { fenster: 1.8, brunnen: 7.6, mitte: 12.6 },
+  cams: { fenster: 3.4, brunnen: 7.6, mitte: 12.6 },
   back: [16.6, 17.4],
   fade: 0.25,
 };
@@ -62,7 +62,7 @@ export function lookAt(t) {
 
 /**
  * Welche Kamera zur Zeit t das Bild hat: der Name einer Einstellung oder 'zurueck' (zur Kamera des Spielers). Ohne S
- * die klassische Folge ('totale', 'fenster', 'brunnen'); mit S (tvShots) die Einstellungen dieser Folge (S.seq).
+ * die klassische Folge (CLASSIC); mit S (tvShots) die Einstellungen dieser Folge (S.seq).
  */
 export function shotAt(t, S = null) {
   if (S && S.seq) {
@@ -70,17 +70,23 @@ export function shotAt(t, S = null) {
     for (const [, t1, name] of S.seq) if (t < t1) return name;
     return S.seq[S.seq.length - 1][2];
   }
-  if (t < TV.cams.fenster) return 'totale';
-  if (t < TV.cams.brunnen) return 'fenster';
-  return t < TV.back[0] ? 'brunnen' : 'zurueck';
+  if (t < TV.cams.fenster) return CLASSIC.a;
+  if (t < TV.cams.brunnen) return CLASSIC.b;
+  return t < TV.back[0] ? CLASSIC.c : 'zurueck';
 }
 
 /**
  * Kamerafahrten (der Besitzer am 27.11.2026 zum Vorschlag „Neue Kamerafahrten“: „1 und 3 klingen toll“): Statt immer
  * Totale, Fenster, Brunnen wählt jede Folge für jeden ihrer vier Abschnitte eine Einstellung aus einem Vorrat.
- * a: Eröffnung bis zum Gruß (Wagen und Brunnen) · b: der Gruß durchs Fenster · c: Wertung und Fazit (nur der Brunnen,
- * auf Augenhöhe, NUR_BRUNNEN) · d: der Ruf „Schöner Brunnen!“ und OMIs Satz (nur der Brunnen). Steht in c und d
- * dieselbe Einstellung, ist es eine lange Fahrt.
+ * a: Mini Adam hebt das Megafon und eröffnet durchs Fenster – nur kurz, bis „Willkommen bei BrunnenTV“ gesprochen ist
+ * (schneide) · b: der Gruß, c: Wertung und Fazit, d: der Ruf „Schöner Brunnen!“ und OMIs Satz – b bis d nur der Brunnen,
+ * auf Augenhöhe (NUR_BRUNNEN). Steht in c und d dieselbe Einstellung, ist es eine lange Fahrt.
+ * Seit dem 17.12.2026 zeigt nur noch a Mini Adam (der Besitzer zu zwei Bildern aus dem Staffelfinale, die Wagen und
+ * Mini Adam zeigten: „Mini Adam sollte während BrunnenTV nicht zu sehen sein.“ – „Das Auto soll nicht verschwinden. Die
+ * Kamera soll es nur nicht zeigen. Der Brunnen soll ins Bild.“ – „Zeige Mini Adam mit dem Megafon nur kurz. Danach soll
+ * der Brunnen zu sehen sein.“; so filmt Adam BrunnenTV auch selbst, mit dem Handy auf den Brunnen,
+ * wissensarchiv/brunnentv/befunde.md). Die früheren Totalen über Wagen und Brunnen (Totale, Kran, Gegenüber) und die
+ * Fahrten Frosch, Figur und Taube des Staffelfinales gibt es nicht mehr.
  * Seit dem 08.12.2026 ist das immer der Schwenk um den Brunnen (der Besitzer zu Vorher/Nachher-Bildern, die einen
  * Brunnen auf Augenhöhe von vorn, schräg und nah zeigen: „So ein kleiner Kameraschwenk, wie auf den Bildern, würde mir
  * bei BrunnenTV gefallen. Es soll nur nicht Mini Adam und sein Tesla zu sehen sein. Mit dem Kameraschwenk sieht man den
@@ -90,7 +96,7 @@ export function shotAt(t, S = null) {
  * tools/brunnen-test.mjs an jedem Ort.
  */
 export const SLOTS = { a: [0, TV.cams.fenster], b: [TV.cams.fenster, TV.cams.brunnen], c: [TV.cams.brunnen, TV.cams.mitte], d: [TV.cams.mitte, TV.back[0]] };
-export const POOL = { a: ['totale', 'kran', 'gegen'], b: ['fenster', 'profil'], c: ['schwenk', 'gegenschwenk'], d: ['schwenk', 'gegenschwenk'] };
+export const POOL = { a: ['fenster', 'profil'], b: ['heran', 'brunnen', 'kreis', 'gegenkreis', 'nah', 'aufblick'], c: ['schwenk', 'gegenschwenk'], d: ['schwenk', 'gegenschwenk'] };
 /**
  * Nach der Eröffnung gehört das Bild nur dem Brunnen (der Besitzer am 08.12.2026 mit einem Bild aus dem echten
  * BrunnenTV: „Im Original ist nur der Brunnen zu sehen. Adam ist nicht im Bild. Nur der Brunnen.“ – Mini Adam mit dem
@@ -98,11 +104,11 @@ export const POOL = { a: ['totale', 'kran', 'gegen'], b: ['fenster', 'profil'], 
  * das Bild, Wagen und Mini Adam sind nicht darin (sees 'nurBrunnen'; tools/brunnen-test.mjs prüft das an jedem Ort,
  * quer und hochkant).
  */
-export const NUR_BRUNNEN = new Set([...POOL.c, ...POOL.d, 'brunnen', 'kreis', 'nah']);
+export const NUR_BRUNNEN = new Set([...POOL.b, ...POOL.c, ...POOL.d]);
 /** Augenhöhe der Kamera am Brunnen (wie jemand, der mit dem Handy vor ihm steht) */
 export const EYE = 1.55;
 /** Die klassische Folge (so sah jede bis zum 27.11. aus; auch die erste Folge jedes Spielstands). */
-export const CLASSIC = { a: 'totale', b: 'fenster', c: 'schwenk', d: 'schwenk' };
+export const CLASSIC = { a: 'fenster', b: 'heran', c: 'schwenk', d: 'schwenk' };
 /** Brunnenarten mit nur einer Schauseite (hinten eine schlichte Wand). */
 export const ONE_SIDED = new Set(['fountainLion', 'fountainCascade']);
 
@@ -138,7 +144,7 @@ export function tvPlan(n, key = '', prev = null) {
     const classic = ['a', 'b', 'c', 'd'].every((x) => plan[x] === CLASSIC[x]);
     if (!classic && same <= 2) return plan;
   }
-  return { a: 'kran', b: 'profil', c: 'gegenschwenk', d: 'gegenschwenk' };
+  return { a: 'profil', b: 'aufblick', c: 'gegenschwenk', d: 'gegenschwenk' };
 }
 
 // Fahrerfenster und Mund von Mini Adam im Rahmen des Wagens (x rechts, y oben, vorn −z; models/tesla.js, Adam sitzt
@@ -232,9 +238,6 @@ function besideCar(pos) {
  */
 export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   const P = { ...CLASSIC, ...(plan || {}) };
-  // Totale: auf einen Punkt zwischen Fenster und Brunnen, näher am Fenster (der Wagen steht groß rechts im Bild)
-  const totale = [-2.6 - 0.12 * r, 2.3 + 0.05 * r, 5.6 + 0.25 * r];
-  const tLook = [WINDOW[0] + (f.x - WINDOW[0]) * 0.4, 0.95 + 0.03 * r, WINDOW[2] + (f.z - WINDOW[2]) * 0.4];
   // Fenster: 0,1 m höher als zuerst gebaut, damit die Leiste unter dem Fenster den Trichter weiter unten quert. Ganz
   // darunter läuft sie aus keiner Kamerahöhe: Sie liegt nur gut 10 cm vor dem Trichter, dessen Rand unter ihre Höhe
   // reicht; frei wäre er erst bei knapp 2 m, und schon ab 1,4 m schiebt sich die A-Säule vor Mini Adams Auge.
@@ -242,24 +245,25 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   const dreiv = [f.x * 0.4 - 0.6, 3.6 + 0.25 * r, f.z - 7.5 - 0.6 * r];
   // Maße des Brunnens und sein eigener Rahmen (+z: seine Vorderseite, zum Wagen) wie beim Standbild (stillShot)
   const fr = fi && fi.r > 0 ? fi.r : Math.max(1.5, r - 0.8);
-  const h = Math.min(4.6, fi && fi.h > 0 ? fi.h : 2.5);
   const d = Math.hypot(f.x, f.z) || 1;
   const sn = -f.x / d;
   const cs = -f.z / d;
   const at = (x, y, z) => [f.x + x * cs + z * sn, y, f.z - x * sn + z * cs];
   const T = (slot) => SLOTS[slot];
-  // über die großen Prachtbrunnen (und den Endgegner) hinweg sieht „Gegenüber“ das Fenster nicht: dort der Kran
-  if (P.a === 'gegen' && fr > 6) P.a = 'kran';
   // (extra: Einstellungen, die die Folge außerhalb ihrer Abschnitte braucht – die Erzählung des Staffelfinales)
   const need = new Set([...Object.values(P), ...extra]);
+  // (Heran, Gegenkreis und Aufblick bauen auf Brunnen, Kreis und Nah auf)
+  for (const [x, y] of [['heran', 'brunnen'], ['gegenkreis', 'kreis'], ['aufblick', 'nah']]) if (need.has(x)) need.add(y);
   const all = {
-    totale: { a: totale, b: [totale[0] + 0.35, totale[1] - 0.12, totale[2] - 0.8], look: tLook, fov: 50, dolly: 1.8, sees: 'beide' },
     fenster: { a: fenster, b: [fenster[0] + 0.22, fenster[1] + 0.02, fenster[2] + 0.18], look: [MOUTH[0] - 0.28, MOUTH[1] + 0.02, MOUTH[2] - 0.08], fov: 44, dolly: 1, sees: 'fenster' },
     dreiviertel: { a: dreiv, b: [dreiv[0] - 0.9, dreiv[1] + 0.3, dreiv[2] + 0.4], look: [f.x * 0.55 + 0.1, 1.0 + 0.06 * r, f.z * 0.5 + 0.3], fov: 46, dolly: 1.8, sees: 'beide' },
   };
   // --- nur der Brunnen, auf Augenhöhe (NUR_BRUNNEN): Winkel th um ihn (0: zum Wagen, +: auf der Straße voraus), so
   // weit weg, dass er das Bild füllt; der Blick hebt sich so, dass Becken und Spitze (bis 6,5 m) hineinpassen
   const top = Math.min(6.5, fi && fi.h > 0 ? fi.h : 2.5);
+  // (die Fahrten, die den ganzen Brunnen zeigen – Schwenk, Heran, Aufblick –, nehmen ihn bis zur Spitze, auch den gut
+  // 15 m hohen Turm des Schönen Brunnens im Staffelfinale; der Besitzer am 17.12.2026: „Der Brunnen soll ins Bild.“)
+  const topS = Math.min(16, fi && fi.h > 0 ? fi.h : 2.5);
   const oneSided = !!(fi && fi.oneSided);
   const D0 = Math.min(fr + 3.5, Math.max(fr + 0.9, 1.25 * fr, (top + 0.3 - EYE) / Math.tan((22 * Math.PI) / 180)));
   const aim = (D, hi = 0.5) => {
@@ -305,8 +309,11 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   const clear = (p, D) => strict < 0 || posts.every(([q, off]) => (strict === 0 && off === POST_OFF.sign) || postClear(p, [f.x, f.z], q, D, offAt(off, D), nearAt(off, D)));
   // Blick des Schwenks: wie aim, nur reicht das Bild unten bis an den Fuß des Beckens vorn (es steht D − 0,75 fr vor
   // der Kamera), damit der ganze Brunnen mit etwas Platz drumherum im Bild ist – wie auf den Vorschaubildern
-  const aimS = (D) => {
-    const aT = Math.atan((top + 0.35 - EYE) / D);
+  // (voll: bis zur echten Spitze, topS; sonst wie die übrigen Einstellungen bis top. Schwenk und Heran beginnen weit
+  // mit der Spitze im Bild und senken den Blick beim Heranfahren aufs Becken – am hohen Turm im Staffelfinale ein
+  // Blick von der Spitze herab, an allen anderen Brunnen ist top = topS)
+  const aimS = (D, voll = false) => {
+    const aT = Math.atan(((voll ? topS : top) + 0.35 - EYE) / D);
     const aB = Math.atan((EYE - 0.15) / Math.max(1.2, D - 0.75 * fr));
     const fov = Math.min(FOV_NUR, Math.max(50, ((aT + aB) * 180) / Math.PI * 1.12));
     // (passt nicht alles hinein, bleibt die Spitze im Bild und unten wird angeschnitten)
@@ -325,7 +332,7 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
       for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
         const d0 = Math.max(fr + 1.1, Dw * k);
         const d1 = Math.max(fr + 0.9, Math.min(d0 - 0.3, Dn * Math.max(k, 0.85)));
-        const w = aimS(d0);
+        const w = aimS(d0, true);
         const n = aimS(d1);
         for (const dc of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]) {
           const c = mid + dc;
@@ -382,39 +389,57 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
     const [[t0, t1], [d0, d1]] = place([th - 0.05, th + 0.05], [D + 0.25, D - 0.2], y);
     all.nah = { a: eye(t0, d0), b: eye(t1, d1), look: [f.x, y, f.z], fov: 50, dolly: 1, sees: 'nurBrunnen' };
   }
-  if (need.has('kran')) {
-    const a = [-2.3 - 0.1 * r, 6.2 + 0.2 * r, 8.6 + 0.3 * r];
-    all.kran = { a, b: [a[0] + 0.3, a[1] - 1.9, a[2] - 1.6], look: tLook, fov: 50, dolly: 1.6, sees: 'beide' };
+  // --- weitere Fahrten nur auf den Brunnen (seit 17.12.2026: nach Mini Adams kurzer Eröffnung und in der Erzählung
+  // des Staffelfinales): „Heran“ fährt von weit draußen langsam auf ihn zu, „Gegenkreis“ ist der Kreis andersherum,
+  // „Aufblick“ steht nah am Becken und hebt den Blick vom Wasser zur Spitze. Wie beim Schwenk: an jeder Stelle der
+  // Fahrt neben dem Wagen, vor dem Becken, kein Stück vom Wagen im Bild, Laternen und Pfosten möglichst neben dem Blick
+  // (gesucht nahe der Mitte der freien Seite, erst im gewünschten Abstand, dann näher heran)
+  const bahn = (L, d0, d1, y0, y1, fov) => {
+    const mid = oneSided ? 0.75 : 1.0;
+    for (const st of [2, 0, -1]) {
+      strict = st;
+      for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
+        const e0 = Math.max(fr + 0.9, d0 * k);
+        const e1 = Math.max(fr + 0.8, Math.min(e0, d1 * Math.max(k, 0.85)));
+        for (const dc of [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6]) {
+          const [a0, a1] = [mid + dc - L / 2, mid + dc + L / 2];
+          let ok = true;
+          for (let j = 0; j <= 8 && ok; j++) {
+            const u = j / 8;
+            const D = e0 + (e1 - e0) * u;
+            const p = eye(a0 + (a1 - a0) * u, D);
+            ok = besideCar(p) && D > fr + 0.6 && clear(p, D) && carOff(p, [f.x, y0 + (y1 - y0) * u, f.z]) > NUR_HALB + 4;
+          }
+          if (ok) return { orbit: { a0, a1, D: e0, D1: e1, y: EYE, c: [f.x, f.z] }, look: [f.x, y0, f.z], look1: [f.x, y1, f.z], fov, dolly: 1, sees: 'nurBrunnen', frei: st };
+        }
+      }
+    }
+    return null;
+  };
+  if (need.has('heran')) {
+    const Dw = Math.min(fr + 6, Math.max(D0 + 1.5, 2.4 * fr));
+    const Dn = Math.max(fr + 1.0, 0.95 * D0);
+    const w = aimS(Dw, true);
+    const n = aimS(Dn);
+    all.heran = bahn(0.12, Dw, Dn, w.y, n.y, Math.min(FOV_NUR, Math.max(w.fov, n.fov))) ?? { ...all.brunnen };
   }
-  if (need.has('gegen')) {
-    // jenseits des Brunnens, seitlich versetzt (die Säule steht nicht zwischen Kamera und Fenster), über seiner Spitze
-    const D = fr + 3.2;
-    const y = Math.max(3.6, h + 2.4);
-    const look = [WINDOW[0] + (f.x - WINDOW[0]) * 0.58, 1.0, WINDOW[2] + (f.z - WINDOW[2]) * 0.58];
-    all.gegen = { a: at(Math.sin(1.4) * D, y, -Math.cos(1.4) * D), b: at(Math.sin(1.2) * (D - 0.5), y - 0.3, -Math.cos(1.2) * (D - 0.5)), look, fov: 50, dolly: 2, sees: 'beide' };
+  if (need.has('gegenkreis')) {
+    const k = all.kreis;
+    all.gegenkreis = { ...k, orbit: { ...k.orbit, a0: k.orbit.a1, a1: k.orbit.a0 } };
+  }
+  if (need.has('aufblick')) {
+    // nah vor dem Becken: erst aufs Wasser knapp über dem Rand, dann langsam hinauf bis zur Spitze
+    const D = Math.max(fr + 1.0, 0.8 * D0);
+    const y0 = 0.9;
+    // (am Ende steht die Spitze knapp unter dem oberen Bildrand: 52° hoch, die Spitze 22° über der Bildmitte)
+    const y1 = Math.max(y0 + 0.4, EYE + D * Math.tan(Math.atan((topS + 0.2 - EYE) / D) - (22 * Math.PI) / 180));
+    all.aufblick = bahn(0.22, D + 0.15, D, y0, y1, 52) ?? { ...all.nah };
   }
   if (need.has('profil')) {
     // quer vor dem offenen Fenster auf Augenhöhe: Mini Adam dreht sich mit dem Megafon zum Brunnen und damit fast zur
     // Kamera; sie gleitet langsam etwas nach vorn, der Blick bleibt auf seinem Mund
     const a = [-2.45, 1.4, 0.55];
     all.profil = { a, b: [a[0] + 0.25, a[1] + 0.02, a[2] - 0.45], look: [MOUTH[0] - 0.12, MOUTH[1] + 0.03, MOUTH[2] - 0.02], fov: 40, dolly: 1, sees: 'fenster' };
-  }
-  if (need.has('frosch')) {
-    // tief neben dem Becken (wo der Garten der Insel frei ist, STILL_LOW), zur Figur hinauf
-    const D = fr + STILL_LOW.d;
-    all.frosch = { a: at(Math.sin(STILL_LOW.a) * D, STILL_LOW.y + 0.1, Math.cos(STILL_LOW.a) * D), b: at(Math.sin(STILL_LOW.a - 0.12) * D, STILL_LOW.y + 0.35, Math.cos(STILL_LOW.a - 0.12) * D), look: at(0, 0.72 * h, 0), fov: 62, dolly: 1, sees: 'brunnen' };
-  }
-  if (need.has('figur')) {
-    // nah an die Spitze: von vorn rechts, etwas über ihr, langsam heran
-    const D = fr + 1.4;
-    const y = 0.8 * h + 0.9;
-    all.figur = { a: at(Math.sin(-0.45) * D, y, Math.cos(-0.45) * D), b: at(Math.sin(-0.3) * (D - 0.6), y - 0.15, Math.cos(-0.3) * (D - 0.6)), look: at(0, 0.82 * h, 0), fov: 44, dolly: 1, sees: 'brunnen' };
-  }
-  if (need.has('taube')) {
-    // von hoch oben neben dem Becken, steil hinab auf Becken und Figur (der Wagen am Rand des Bilds)
-    const y = h + 7.5;
-    const D = fr + 2.2;
-    all.taube = { a: at(D, y, -0.6), b: at(D - 0.4, y - 1.2, 0), look: at(0, 0.3, 0.78), fov: 55, dolly: 1.8, sees: 'brunnen' };
   }
   // die Abschnitte: gleiche Einstellung in c und d wird eine lange Fahrt
   const seq = [];
@@ -426,29 +451,34 @@ export function tvShots(f, r, fi = null, plan = CLASSIC, extra = []) {
   }
   const out = { seq, plan: P };
   for (const [name, s] of Object.entries(all)) out[name] = { ...s, t: [...(seq.find((q) => q[2] === name) ?? [0, 1]).slice(0, 2)] };
-  // die klassischen drei behalten ihre Zeiten der klassischen Folge, wenn sie in dieser Folge nicht laufen (Standbild)
-  if (!seq.some((q) => q[2] === 'totale')) out.totale.t = [0, TV.cams.fenster];
-  if (!seq.some((q) => q[2] === 'fenster')) out.fenster.t = [TV.cams.fenster, TV.cams.brunnen];
+  // (das Fenster behält seine Zeit der klassischen Folge, wenn es in dieser Folge nicht läuft)
+  if (!seq.some((q) => q[2] === 'fenster')) out.fenster.t = [...SLOTS.a];
   if (out.brunnen && !seq.some((q) => q[2] === 'brunnen')) out.brunnen.t = [TV.cams.brunnen, TV.back[0]];
   out.dreiviertel.t = [TV.cams.brunnen, TV.back[0]];
   return out;
 }
 
 /**
- * Die Kamera gehört nur auf den Brunnen (game/eroeffnung.js KAMERA): Die Einstellung am Fenster (Abschnitt b) endet
- * zur Sekunde t, und die Einstellung des Rufs (c) übernimmt schon dort – sie fährt dann langsamer, dieselbe Bahn.
- * Ohne Schnitt läuft die Folge wie geplant (b bis TV.cams.brunnen). t liegt mindestens 0,6 s in b und vor dem Ruf.
- * Ändert S (seq und die Zeiten der beiden Einstellungen); Ergebnis: die Sekunde des Schnitts oder null.
+ * Frühester und spätester Schnitt von Mini Adam auf den Brunnen (Sekunden der Folge): frühestens, wenn das Megafon am
+ * Mund ist, spätestens so, dass die erste Brunnen-Fahrt (b) noch gut eine Sekunde läuft.
+ */
+export const SCHNITT = [TV.lift.up[1] + 0.4, TV.cams.brunnen - 1.2];
+
+/**
+ * Die Kamera gehört nur auf den Brunnen (game/eroeffnung.js KAMERA): Die Einstellung am Fenster (Abschnitt a, Mini
+ * Adam mit dem Megafon) endet zur Sekunde t – nach seiner Eröffnung –, und die erste Fahrt auf den Brunnen (b)
+ * übernimmt schon dort, dieselbe Bahn, nur langsamer. Ohne Schnitt läuft die Folge wie geplant (a bis TV.cams.fenster).
+ * t liegt in SCHNITT. Ändert S (seq und die Zeiten der beiden Einstellungen); Ergebnis: die Sekunde des Schnitts oder null.
  */
 export function schneide(S, t) {
   if (!S || !S.seq || S.seq.length < 3 || !(t > 0)) return null;
-  const [b, c] = [S.seq[1], S.seq[2]];
-  if (b[2] !== S.plan.b || c[2] !== S.plan.c || b[1] !== c[0]) return null;
-  const at = Math.min(Math.max(t, b[0] + 0.6), TV.cams.brunnen);
-  b[1] = at;
-  c[0] = at;
-  S[b[2]] = { ...S[b[2]], t: [b[0], at] };
-  S[c[2]] = { ...S[c[2]], t: [at, c[1]] };
+  const [a, b] = [S.seq[0], S.seq[1]];
+  if (a[2] !== S.plan.a || b[2] !== S.plan.b || a[1] !== b[0]) return null;
+  const at = Math.min(Math.max(t, SCHNITT[0]), SCHNITT[1]);
+  a[1] = at;
+  b[0] = at;
+  S[a[2]] = { ...S[a[2]], t: [a[0], at] };
+  S[b[2]] = { ...S[b[2]], t: [at, b[1]] };
   S.weg = at;
   return at;
 }

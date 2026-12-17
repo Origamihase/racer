@@ -280,6 +280,11 @@ export function footprint(it, info) {
  * des Orts bleibt, wie er war.
  */
 const WALK_MIN = 4;
+/**
+ * Wo der Hund neben seinem Menschen ('gassi') sitzt oder trabt, in Figur-Koordinaten (rechts vorn); people.js zeichnet
+ * die Leine bis dorthin. Bleibt ein Gehender mit Hund stehen, setzt planWalkers den Hund genau dorthin.
+ */
+export const DOG_AT = [0.62, 0, 0.42];
 const WALK_CADENCE = { kind: [1.25, 1.45], opa: [0.8, 0.92], oma: [0.82, 0.95] };
 function planWalkers(plan, infoOf, wet, seed) {
   const rnd = rng(seed);
@@ -320,6 +325,18 @@ function planWalkers(plan, infoOf, wet, seed) {
     const p = { cadence: cad[0] + ri() * (cad[1] - cad[0]), pause: 1.2 + ri() * 2, spin: ri() < 0.5 ? -1 : 1, off: ri() * 600 };
     if (blocked || b - a < WALK_MIN) {
       it.name = kind + '_stand';
+      // der Hund sitzt an der Leine neben ihm (DOG_AT, gedreht wie die Figur), nicht da, wo ihn der Plan erst hingestellt
+      // hat: dort hing die Leine ins Leere und der Hund saß hinter ihr (17.12.2026). Die Figur rückt dafür wie beim
+      // Gehen so weit vom Rand, dass beide auf dem Gehweg Platz haben.
+      if (it.dog) {
+        it.x = x;
+        const c = Math.cos(it.ry ?? 0);
+        const s = Math.sin(it.ry ?? 0);
+        it.dog.x = x + DOG_AT[0] * c + DOG_AT[2] * s;
+        it.dog.z = it.z - DOG_AT[0] * s + DOG_AT[2] * c;
+        it.dog.ry = it.ry ?? 0;
+        it.dog.fp = footprint(it.dog, infoOf(it.dog.name));
+      }
       it.fp = footprint(it, infoOf(it.name));
       delete it.walker;
       continue;

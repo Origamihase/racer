@@ -346,7 +346,7 @@ export class StreamPart {
    */
   raid() {
     const R = CREW.raid;
-    const n = Math.round(Math.max(R.min, this.viewers * rand(R.share[0], R.share[1])));
+    const n = Math.round(rand(R.n[0], R.n[1]) / 100) * 100;
     this.eco.raidIn(n, R.fade);
     this.viewers = this.eco.viewers;
     this.thank('raids', CREW.knolli, n);

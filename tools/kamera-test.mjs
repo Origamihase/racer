@@ -6,7 +6,7 @@ import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
-import { TV, tvShots, tvPlan, shotAt, schneide, SLOTS } from '../src/world/xxl/brunnentv.js';
+import { TV, tvShots, tvPlan, shotAt, schneide, SLOTS, SCHNITT } from '../src/world/xxl/brunnentv.js';
 import { EROEFFNUNG, KAMERA } from '../src/game/eroeffnung.js';
 import { SPRACHEN } from '../src/game/spezialfolgen.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
@@ -37,11 +37,11 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
 for (let n = 1; n < 40; n++) {
   const pl = tvPlan(n, 'Fulda');
   const S = tvShots({ x: -6, z: -4 }, 4.6, { r: 3.4, h: 3 }, pl);
-  ok(shotAt(5, S) === pl.b, `Folge ${n}: ohne Schnitt bleibt das Fenster bis ${SLOTS.b[1]} s`);
+  ok(shotAt(3, S) === pl.a && shotAt(4, S) === pl.b, `Folge ${n}: ohne Schnitt bleibt das Fenster bis ${SLOTS.a[1]} s`);
   const at = schneide(S, 4.1);
-  ok(at === 4.1 && shotAt(4.0, S) === pl.b && shotAt(4.2, S) === pl.c && shotAt(TV.call, S) === pl.c && shotAt(TV.nomi, S) === pl.d, `Folge ${n}: Schnitt ${JSON.stringify(S.seq)}`);
-  ok(S[pl.c].t[0] === 4.1 && S[pl.b].t[1] === 4.1, `Folge ${n}: Fahrten nicht neu getaktet`);
-  ok(schneide(tvShots({ x: -6, z: -4 }, 4.6, null, pl), 99) === TV.cams.brunnen, 'Schnitt nach dem Ruf');
+  ok(at === 4.1 && shotAt(4.0, S) === pl.a && shotAt(4.2, S) === pl.b && shotAt(TV.call, S) === pl.c && shotAt(TV.nomi, S) === pl.d, `Folge ${n}: Schnitt ${JSON.stringify(S.seq)}`);
+  ok(S[pl.b].t[0] === 4.1 && S[pl.a].t[1] === 4.1, `Folge ${n}: Fahrten nicht neu getaktet`);
+  ok(schneide(tvShots({ x: -6, z: -4 }, 4.6, null, pl), 99) === SCHNITT[1] && schneide(tvShots({ x: -6, z: -4 }, 4.6, null, pl), 0.5) === SCHNITT[0], 'Schnitt nicht in SCHNITT');
 }
 // die Regel passt nach jeder Eröffnung vor den Ruf
 const room = (TV.gruss - TV.line - 0.3) / 1.35;
@@ -106,7 +106,7 @@ function folge(S, name) {
   return { tv, log: log.slice(from), len, vis, game };
 }
 
-const zaehl = { folgen: 0, regel: 0 };
+const zaehl = { folgen: 0, regel: 0, schnitt: [] };
 // (Folge und Ort bestimmen den Zufall der Folge: viele Folgen hintereinander an wechselnden Orten, in zwei Streams
 // mit anderer Reihenfolge)
 for (const rueck of [false, true]) {
@@ -122,6 +122,7 @@ for (const rueck of [false, true]) {
     ok(r.log.filter((e) => e.k === 'say' && e.voice === 'brunnen' && e.text === SCHOENER_BRUNNEN.say).length === 1, `${name}: Ruf nicht genau einmal`);
     if (tv.finale) continue;
     ok(tv.schnitt > TV.line && tv.schnitt <= TV.cams.brunnen + 0.01, `${name} (Folge ${tv.n}): Schnitt bei ${tv.schnitt}`);
+    if (!tv.kamera) zaehl.schnitt.push(Math.min(Math.max(tv.schnitt, SCHNITT[0]), SCHNITT[1]));
     if (tv.kamera) {
       zaehl.regel++;
       ok(KAMERA.mega.includes(tv.gruss[1]) || (tv.sprache && tv.sprache.gruss.includes(tv.gruss[1])), `${name}: Regel nicht gesagt (${tv.gruss.join(' | ')})`);
@@ -137,6 +138,11 @@ for (const rueck of [false, true]) {
   }
 }
 const anteil = zaehl.regel / zaehl.folgen;
+// Mini Adam nur kurz im Bild (der Besitzer am 17.12.2026: „Zeige Mini Adam mit dem Megafon nur kurz.“): ohne den
+// Kamera-Gag schneidet die Kamera spätestens KAMERA.kurz Sekunden nach dem Beginn der Eröffnung auf den Brunnen
+zaehl.schnitt.sort((x, y) => x - y);
+const mitte = zaehl.schnitt[Math.floor(zaehl.schnitt.length / 2)] ?? 0;
+ok(mitte >= SCHNITT[0] && mitte <= TV.line + KAMERA.kurz + 0.3, `Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild`);
 ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen`);
 
 // BrunnenTV Polska: in Danzig sagt er die Regel auf Polnisch, und die Kamera schneidet mitten darin
@@ -150,5 +156,5 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
   } else console.log('  (Danzig nicht unter den Zielen dieses Streams)');
 }
 
-console.log(`kamera: ${checks - fails}/${checks} Prüfungen ok · Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen`);
+console.log(`kamera: ${checks - fails}/${checks} Prüfungen ok · Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen · Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild (längstens ${(zaehl.schnitt.at(-1) ?? 0).toFixed(2)} s)`);
 if (fails) process.exit(1);
