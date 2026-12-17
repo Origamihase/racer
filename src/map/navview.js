@@ -407,6 +407,8 @@ export class NaviScreen {
     this.view = new View();
     this.cam = new Persp();
     this.tv = new TiltView(this.view, this.cam);
+    // die Ansicht, in der der Überblick nach einem neuen Ziel stehen bleibt (für den Kartenzeichner, drawTilted aim)
+    this.aimTv = new TiltView(new View(), new Persp());
     this.tilt = undefined; // schräge Sicht möglich (WebGL)? Beim ersten Bild geprüft
     this.logQ = Math.log(0.6); // Maßstab der Nahansicht: Bildpunkte je Meter der Fahrt (am Auto)
     this.logK = this.logQ - Math.log(0.019); // … und der Karte: Bildpunkte je Kartenkilometer
@@ -525,20 +527,24 @@ export class NaviScreen {
   /**
    * Maßstab (Bildpunkte je Kartenkilometer), auf den die Karte als Nächstes hinauszoomen kann: der gröbste Überblick
    * nach einem neuen Ziel (das kann jederzeit kommen), vor und während einer Überfahrt ihr Maßstab. Der Kartenzeichner
-   * hält dafür eine Reserve bereit, damit das Hinauszoomen nie auf die Karte warten muss.
+   * hält dafür eine Reserve bereit, damit das Hinauszoomen nie auf die Karte warten muss. Liefert { k, bare }: bare,
+   * wenn die Reserve dem Überblick dient – dann nur aus Flächen (MapPainter.renderStatic): Der Überblick bleibt oft
+   * zehnmal näher als sie, und bis der vordere Ausschnitt in seinem Maßstab steht, wären ihre Ortspunkte große weiße
+   * Scheiben und ihre Straßen und Flüsse breite unscharfe Bänder (Besitzer, 17.12.2026: „Das Navi sieht oft nicht so
+   * schön aus“). Vor einer Überfahrt liegt sie dagegen nur gut eine halbe Stufe unter deren Maßstab und behält alles.
    */
   reserveK(m, ins, kT, hop) {
     // gut eine halbe Stufe gröber als das Ziel des Zooms: Der Zeichner hält die Reserve nur, solange sie deutlich gröber
     // ist als die Ansicht (drawTilted), und so deckt sie den Boden, bis der vordere Ausschnitt im Zielmaßstab fertig ist
-    if (hop) return kT * 0.6;
-    let k = OVERVIEW.minK * 0.6;
+    if (hop) return { k: kT * 0.6, bare: false };
+    const k = OVERVIEW.minK * 0.6;
     const R = m.route;
     if (R && TRANSIT_TURN[ins.turn]) {
       const a0 = m.routeA();
       const mp = R.line.map.find((q) => q.kind === 'transit' && q.a1 > a0);
-      if (mp) k = Math.min(k, this.hopK((mp.a1 - mp.a0) * kmPerUnit(m.pose.y)) * 0.6);
+      if (mp) return { k: Math.min(k, this.hopK((mp.a1 - mp.a0) * kmPerUnit(m.pose.y)) * 0.6), bare: false };
     }
-    return k;
+    return { k, bare: true };
   }
 
   /**
@@ -690,12 +696,23 @@ export class NaviScreen {
     // und legt ihre Bögen zwischen gerade Ruhezonen, ihr Kurs weicht im Mittel gut 15° von dem der Karte ab.
     const rot = -Math.PI / 2 - phiH - this.phiOff;
     v.set(pose.x, pose.y, kNow * kmPerUnit(pose.y), rot, w, h, ox, oy);
-    const reserve = this.reserveK(m, ins, kT, hop) * kmPerUnit(pose.y);
-    if (cw < 1) this.drawMapGround(ctx, m, T, theme, hop, reserve);
+    const res = this.reserveK(m, ins, kT, hop);
+    const mapOpt = { yTop: FOG_Y[0] - 4, reserve: res.k * kmPerUnit(pose.y), bare: res.bare, budget: this.budget, aim: null };
+    // Der Überblick bleibt in einer Ansicht stehen, die schon jetzt feststeht: Maßstab kT, das Ziel (ovPhi) oder die
+    // Fahrtrichtung oben, das Auto bei ovY. Der vordere Ausschnitt der Karte entsteht gleich für sie – so steht die
+    // scharfe Karte nach einem Durchgang (bei einem Stück je Bild gut anderthalb Sekunden), statt beim Hinauszoomen auf
+    // jeder halben Stufe neu zu beginnen
+    if (this.ov === 'out' && this.tilt) {
+      const ya = h * this.ovY;
+      this.aimTv.cam.set(ox, ya, TILT, FOCAL);
+      this.aimTv.view.set(pose.x, pose.y, kT * kmPerUnit(pose.y), -Math.PI / 2 - (this.ovPhi ?? phiH), w, h, ox, ya);
+      mapOpt.aim = this.aimTv;
+    }
+    if (cw < 1) this.drawMapGround(ctx, m, T, theme, hop, mapOpt);
     else if (this.tilt) {
       // die Karte für ihre Rückkehr vorbereiten (ein neues Ziel kann jederzeit kommen): die Reserve für den Überblick und
       // den vorderen Ausschnitt im Maßstab hier, mit dem das Hinauszoomen beginnt
-      this.painter.drawTilted(null, this.tv, { yTop: FOG_Y[0] - 4, reserve, budget: this.budget });
+      this.painter.drawTilted(null, this.tv, mapOpt);
     }
     if (cw > 0) {
       ctx.globalAlpha = cw;
@@ -893,12 +910,12 @@ export class NaviScreen {
     this.area(ctx, poly, gr);
   }
 
-  /** Die Karte auf dem Boden: statische Ebenen, gefahrener Weg, Route. */
-  drawMapGround(ctx, m, T, theme, hop, reserve) {
+  /** Die Karte auf dem Boden: statische Ebenen, gefahrener Weg, Route. mapOpt: Vorgaben für drawTilted (ohne fog). */
+  drawMapGround(ctx, m, T, theme, hop, mapOpt) {
     let ok = false;
     if (this.tilt) {
       const [r, g, b] = FOG[theme];
-      ok = this.painter.drawTilted(ctx, this.tv, { fog: [r / 255, g / 255, b / 255], yTop: FOG_Y[0] - 4, reserve, budget: this.budget });
+      ok = this.painter.drawTilted(ctx, this.tv, { ...mapOpt, fog: [r / 255, g / 255, b / 255] });
       // WebGL verloren: ab dem nächsten Bild flach (dieses noch mit der flachen Karte unter schrägen Linien), bis es
       // wiederhergestellt ist
       if (!ok) {

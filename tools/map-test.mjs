@@ -808,6 +808,13 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   };
   Warp.create = () => ({ ready: true, resize: nop, upload: (i) => ((up[i] += 1), true), draw: (cam, ps, L) => (probe(cam, L), { width: 1, height: 1 }) });
   const res = { frames: 0, map: 0, reserveOnly: 0, uncovered: 0, blocked: 0, hop: 0 };
+  // Überblick nach einem neuen Ziel (Besitzer, 17.12.2026: „Das Navi sieht oft nicht so schön aus“ – weiße Flecken und
+  // breite unscharfe Bänder, bis die scharfe Karte nach gut drei Sekunden stand): je Überblick die Bilder, bis der
+  // vordere Ausschnitt in der Stufe der Ansicht den Boden deckt, und wie viele vordere Ausschnitte dafür begannen; die
+  // Stücke der Reserve ohne Linien und Punkte (bare: kein stroke, kein arc), außer vor und auf einer Überfahrt
+  const ovs = [];
+  const flat = { bare: 0, full: 0, lines: 0, fullLines: 0, ferryBare: 0 };
+  const TRANSIT = { faehre: true, zug: true, flug: true }; // (Handlungen vor einer Überfahrt, wie TRANSIT_TURN in navview.js)
   const W = 1024 - 372;
   const H = 640 - 64;
   // targets: alle 450 Bilder ein neues Navi-Ziel aus dieser Liste (die Karte ist nur noch im Überblick nach einem neuen
@@ -822,8 +829,34 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     cur = navi;
     const P = navi.painter;
     let tiles = 0;
+    let jobs0 = 0;
     const rs = P.renderStatic.bind(P);
-    P.renderStatic = (...a) => (tiles++, rs(...a));
+    P.renderStatic = (...a) => {
+      tiles++;
+      if (a[0] !== P.jobs[1]?.ctx) return rs(...a);
+      // ein Stück der Reserve: zählen, was es strichelt und an Kreisen setzt
+      let n = 0;
+      const c = a[0];
+      a[0] = new Proxy(c, {
+        get: (t, k) => (k === 'stroke' || k === 'arc' ? (...q) => (n++, c[k](...q)) : c[k]),
+        set: (t, k, v) => ((c[k] = v), true),
+      });
+      const r = rs(...a);
+      const ferry = !!nav.hop || TRANSIT[nav.instruction().turn];
+      if (a[10]) {
+        flat.bare++;
+        flat.lines += n;
+        if (ferry) flat.ferryBare++;
+      } else {
+        flat.full++;
+        flat.fullLines += n;
+      }
+      return r;
+    };
+    const tj = P.tiltJob.bind(P);
+    P.tiltJob = (i, ...a) => ((jobs0 += i === 0 ? 1 : 0), tj(i, ...a));
+    let ov = null;
+    let before0 = null;
     const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
     let x = J.L0;
     let drawn = 0;
@@ -844,6 +877,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       before = null;
       if (targets.length && drawn > 0 && drawn % 450 === 0) trip.setTarget(findPlace(targets[(drawn / 450 - 1) % targets.length]));
       const t0 = tiles;
+      const j0 = jobs0;
       if (each) each(navi);
       navi.draw(ctxOf({ width: 1024, height: 640 }), 0, 0, W, H, st, 1 / 15);
       if (drawn++ > 0 && tiles - t0 > 1) {
@@ -852,6 +886,21 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       }
       res.frames++;
       if (nav.hop) res.hop++;
+      if (navi.ov === 'out' && drawn > 1) {
+        if (!ov || ov.start !== navi.ovStart) {
+          ov = { start: navi.ovStart, frames: 0, sharp: -1, jobs: j0, done: -1 };
+          ovs.push(ov);
+          before0 = P.lv[0];
+        }
+        ov.frames++;
+        const l = P.lv[0];
+        if (ov.done < 0 && l !== before0) ov.done = ov.frames;
+        const fbox = navi.tv.bounds(16, FOG_Y[0] + 12);
+        if (ov.sharp < 0 && l && Math.abs(Math.log2(navi.tv.view.scale) * 2 - l.b) <= 0.75 && fbox[0] >= l.x0 && fbox[1] >= l.y0 && fbox[2] <= l.x1 && fbox[3] <= l.y1) {
+          ov.sharp = ov.frames;
+          ov.jobs = jobs0 - ov.jobs;
+        }
+      } else ov = null;
       if (navi.closeW >= 1 || drawn === 1) continue;
       res.map++;
       const box = navi.tv.bounds(16, FOG_Y[0] + 12);
@@ -871,6 +920,19 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   ok(res.reserveOnly > 0 && up[1] > 0, 'schräge Karte: Reserve nie gebraucht ' + JSON.stringify(res));
   ok(worstWarp > 0 && worstWarp < 1e-6, 'schräge Karte: Shader legt den Ausschnitt falsch (' + worstWarp + ' px)');
   console.log('  schräge Karte: ' + JSON.stringify({ ...res, uploads: up, shader: +worstWarp.toExponential(1) }));
+  // jeder Überblick, der lange genug stand: scharf (vorn die Stufe der Ansicht, die den Boden deckt) nach höchstens 34
+  // Bildern, mit höchstens einem Neubeginn – ein Ausschnitt hat höchstens 25 Stücke, je Bild eins; neu beginnt er nur,
+  // wenn der Überblick der Fahrtrichtung folgt und sie sich in einer Rampe dreht. Vorher begann er beim Hinauszoomen auf
+  // jeder halben Stufe neu: 10 von 11 Überblicken dieser Fahrt erst nach 40 bis 47 Bildern scharf oder gar nicht, mit
+  // bis zu 58 Anläufen.
+  const lang = ovs.filter((o) => o.frames >= 40);
+  const slow = lang.filter((o) => o.sharp < 0 || o.sharp > 34 || o.jobs > 2);
+  ok(lang.length >= 8, 'Überblick: zu wenige geprüft ' + JSON.stringify(ovs));
+  ok(!slow.length, `Überblick: ${slow.length} von ${lang.length} erst spät scharf oder mit mehreren Anläufen, etwa ${JSON.stringify(slow.slice(0, 4))}`);
+  ok(flat.bare > 20 && flat.lines === 0, 'Reserve des Überblicks mit Linien oder Punkten: ' + JSON.stringify(flat));
+  ok(flat.full > 5 && flat.fullLines > 0 && flat.ferryBare === 0, 'Reserve vor und auf einer Überfahrt ohne Linien: ' + JSON.stringify(flat));
+  const sharpN = lang.map((o) => o.sharp).sort((a, b) => a - b);
+  console.log('  Überblick: ' + JSON.stringify({ n: lang.length, scharf: sharpN, anlaeufe: Math.max(...lang.map((o) => o.jobs)), reserve: flat }));
   // WebGL verloren (Hintergrund, Neustart der GPU) und wiederhergestellt: erst flach, dann wieder schräg, mit neu
   // hochgeladenen Ausschnitten (die Texturen sind nach der Wiederherstellung leer)
   {

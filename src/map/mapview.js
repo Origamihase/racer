@@ -849,6 +849,8 @@ const CHUNK = 48; // Punkte je Stück beim Zuschneiden auf einen Ausschnitt
 const MARGIN = 40; // Rand um einen Ausschnitt in CSS-Bildpunkten: Striche an den Schnittkanten bleiben draußen
 /** Stückgröße (Bildpunkte) der Ausschnitte der schrägen Sicht: so viel entsteht höchstens am Stück. */
 const TILT_TILE = 512;
+/** Weicher Rand eines Ausschnitts der schrägen Sicht: mindestens so viele Bildpunkte im Bild (am Auto). */
+const TILT_EDGE = 40;
 
 /** Bildpunkte je Kilometer bei Maßstab s (Bildpunkte je Einheit) in der Kartenhöhe y. */
 export const pxPerKm = (s, y) => s / kmPerUnit(y);
@@ -1299,9 +1301,11 @@ export class MapPainter {
   /**
    * Statische Ebenen eines Rechtecks: Bildpunkt (dx, dy) der Leinwand liegt bei Kartenpunkt (wx, wy), s = Bildpunkte
    * je Einheit auf der Leinwand, ps = Bildpunkte der Leinwand je CSS-Bildpunkt, b = Maßstabsstufe (Ortspunkte); es wird
-   * nur das Rechteck cw × ch ab (dx, dy) bemalt (Stücke eines großen Ausschnitts).
+   * nur das Rechteck cw × ch ab (dx, dy) bemalt (Stücke eines großen Ausschnitts). bare: nur die Flächen (Meer, Land,
+   * Länder, Landschaft, Seen), ohne Linien und Punkte – für eine Reserve, die stark vergrößert zu sehen sein kann
+   * (drawTilted).
    */
-  renderStatic(ctx, wx, wy, s, cw, ch, ps, b, dx = 0, dy = 0) {
+  renderStatic(ctx, wx, wy, s, cw, ch, ps, b, dx = 0, dy = 0, bare = false) {
     const t0 = performance.now();
     const T = this.T;
     const css = s / ps; // Maßstab in CSS-Bildpunkten
@@ -1328,19 +1332,21 @@ export class MapPainter {
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       // flaches Wasser an der Küste: zwei weiche Bänder, wie in einem Atlas
-      const band = clamp(5 + 2.2 * Math.log2(k * 4), 3, 18);
-      ctx.strokeStyle = T.shallow2;
-      ctx.lineWidth = band * 2 * u;
-      ctx.stroke(land);
-      ctx.strokeStyle = T.shallow;
-      ctx.lineWidth = band * u;
-      ctx.stroke(land);
+      if (!bare) {
+        const band = clamp(5 + 2.2 * Math.log2(k * 4), 3, 18);
+        ctx.strokeStyle = T.shallow2;
+        ctx.lineWidth = band * 2 * u;
+        ctx.stroke(land);
+        ctx.strokeStyle = T.shallow;
+        ctx.lineWidth = band * u;
+        ctx.stroke(land);
+      }
       ctx.fillStyle = T.land;
       ctx.fill(land, 'nonzero');
       // die Flüsse so weit neben den gezeichneten Straßen, dass sie bei diesem Maßstab zu sehen sind (waterdraw.js);
       // die kleinen zuerst, Ströme obenauf; breite erst alle mit Ufer, dann das Wasser (Mündungen ohne Ufer quer)
       const DR = [];
-      for (let g = 0; g < DRAW_KEYS; g++) DR.push(riverAlpha(g, k) > 0 ? displacedRiverPaths(css, b, this.navi, g, r) : null);
+      for (let g = 0; g < DRAW_KEYS && !bare; g++) DR.push(riverAlpha(g, k) > 0 ? displacedRiverPaths(css, b, this.navi, g, r) : null);
       const strokeRivers = (part) => {
         for (let g = DRAW_KEYS - 1; g >= 0; g--) {
           if (!DR[g]) continue;
@@ -1375,32 +1381,40 @@ export class MapPainter {
         // Landschaft (landpaint.js): Relief, Wald, Siedlungsflächen, Fels und Eis – unter Orten, Wasser und Straßen
         paintLandscape(ctx, wx, wy, s, cw, ch, dx, dy, k, this.theme, kmPerUnit(wy + ch / s / 2), this.navi);
         ctx.setTransform(s, 0, 0, s, dx - wx * s, dy - wy * s);
-        if (k >= 1.5) this.renderTowns(ctx, wx, wy, cw / s, ch / s, k, u);
+        if (k >= 1.5 && !bare) this.renderTowns(ctx, wx, wy, cw / s, ch / s, k, u);
         // Flüsse und Seen der ganzen Karte (water.js): je Rang ab seinem Maßstab, nah so breit wie in echt
         // Grenzen unter dem Wasser: Wo ein Fluss die Grenze ist (Oberrhein, Hochrhein, Inn, Oder, Neiße), bleibt er zu
         // sehen, und das Band der Grenze liegt zu beiden Seiten
-        ctx.strokeStyle = T.borderUnder;
-        ctx.lineWidth = clamp(2 + Math.log2(k * 4), 2, 6) * u;
-        ctx.stroke(solidPath(G.borders, r));
-        ctx.strokeStyle = T.border;
-        ctx.lineWidth = 1.3 * u;
-        ctx.setLineDash([5 * u, 3.5 * u]);
-        strokeDashed(ctx, G.borders, r);
-        ctx.setLineDash([]);
+        if (!bare) {
+          ctx.strokeStyle = T.borderUnder;
+          ctx.lineWidth = clamp(2 + Math.log2(k * 4), 2, 6) * u;
+          ctx.stroke(solidPath(G.borders, r));
+          ctx.strokeStyle = T.border;
+          ctx.lineWidth = 1.3 * u;
+          ctx.setLineDash([5 * u, 3.5 * u]);
+          strokeDashed(ctx, G.borders, r);
+          ctx.setLineDash([]);
+        }
         const WG = waterGeo();
         const lakes = landPath(WG.lakes, r[0], r[1], r[2], r[3]);
         ctx.fillStyle = T.sea;
         ctx.fill(lakes, 'nonzero');
-        // Ufer der Seen fein im Blau der Flüsse: Flüsse, die in einen See münden, laufen an seinem Rand weiter
-        ctx.strokeStyle = T.lakeEdge;
-        ctx.lineWidth = clamp(0.5 + 0.2 * Math.log2(k * 2), 0.5, 1) * u;
-        ctx.stroke(lakes);
-        // die Flüsse (oben gerechnet, vor dem Clip), hier die Läufe unter den Straßen
-        strokeRivers('under');
+        if (!bare) {
+          // Ufer der Seen fein im Blau der Flüsse: Flüsse, die in einen See münden, laufen an seinem Rand weiter
+          ctx.strokeStyle = T.lakeEdge;
+          ctx.lineWidth = clamp(0.5 + 0.2 * Math.log2(k * 2), 0.5, 1) * u;
+          ctx.stroke(lakes);
+          // die Flüsse (oben gerechnet, vor dem Clip), hier die Läufe unter den Straßen
+          strokeRivers('under');
+        }
         ctx.globalAlpha = 1;
       } finally {
         ctx.restore();
       }
+      // ohne Linien und Punkte: Küste, Wege, Straßen, Flüsse obenauf, Orte und Namen würden in einer stark vergrößerten
+      // Reserve zu breiten, unscharfen Bändern und großen weißen Scheiben (Besitzer, 17.12.2026, Überblick des Navis:
+      // „Das Navi sieht oft nicht so schön aus“)
+      if (bare) return;
       ctx.strokeStyle = T.coast;
       ctx.lineWidth = clamp(0.6 + 0.25 * Math.log2(k * 8), 0.6, 1.6) * u;
       ctx.stroke(land);
@@ -1480,8 +1494,8 @@ export class MapPainter {
       if (!this.navi && this.labels) this.renderLabels(ctx, wx, wy, s, cw, ch, ps, b, dx, dy);
     } finally {
       ctx.restore();
+      this.stats.ms = performance.now() - t0;
     }
-    this.stats.ms = performance.now() - t0;
   }
 
   /**
@@ -1599,9 +1613,11 @@ export class MapPainter {
    * je Bild höchstens budget ms und mindestens ein Stück; in einem Bild ganz nur, wenn sonst nichts den Boden deckt
    * (das erste Bild). Liefert false ohne WebGL (dann zeichnet der Aufrufer flach mit drawRotated). ctx = null: nur
    * vorbereiten (während die Nahansicht die Karte verdeckt), damit alles da ist, wenn sie zurückkommt; front = false:
-   * dabei nur die Reserve.
+   * dabei nur die Reserve. aim (TiltView): die Ansicht, in der ein laufender Zoom stehen bleibt – der vordere Ausschnitt
+   * entsteht dann gleich für sie, statt auf jeder Stufe unterwegs neu zu beginnen. bare: die Reserve nur aus Flächen
+   * (renderStatic), wenn sie stark vergrößert zu sehen sein kann.
    */
-  drawTilted(ctx, tv, { fog = [0, 0, 0], yTop = 0, ps = 1, budget = 3, reserve = 0, front = true } = {}) {
+  drawTilted(ctx, tv, { fog = [0, 0, 0], yTop = 0, ps = 1, budget = 3, reserve = 0, front = true, aim = null, bare = false } = {}) {
     const view = tv.view;
     const W = Math.round(view.w * ps);
     const H = Math.round(view.h * ps);
@@ -1618,23 +1634,38 @@ export class MapPainter {
     const box = tv.bounds(16, yTop + 16);
     const side = Math.max(box[2] - box[0], box[3] - box[1]);
     const inside = (c, B, m) => !!c && B[0] >= c.x0 + m && B[1] >= c.y0 + m && B[2] <= c.x1 - m && B[3] <= c.y1 - m;
-    // Bewegung des Bodens je Bild (für den Vorlauf des nächsten vorderen Ausschnitts)
-    const mx = (box[0] + box[2]) / 2;
-    const my = (box[1] + box[3]) / 2;
-    const vel = this.tiltVel || (this.tiltVel = { x: mx, y: my, vx: 0, vy: 0 });
-    const jump = Math.hypot(mx - vel.x, my - vel.y) > side;
+    // vorn: der Boden der Ansicht oder, mit aim, der Boden am Ende des Zooms. (Besitzer, 17.12.2026, Überblick nach
+    // einem neuen Navi-Ziel: „Das Navi sieht oft nicht so schön aus“ – beim Hinauszoomen begann der vordere Ausschnitt
+    // auf jeder halben Stufe neu, und bis er stand, war gut drei Sekunden lang nur die grobe Reserve zu sehen.)
+    const fv = aim ? aim.view : view;
+    const fbox = aim ? aim.bounds(16, yTop + 16) : box;
+    const fside = Math.max(fbox[2] - fbox[0], fbox[3] - fbox[1]);
+    // Bewegung dieses Bodens je Bild (für den Vorlauf des nächsten vorderen Ausschnitts); neu, wenn er springt oder
+    // zwischen Ansicht und Ziel wechselt
+    const mx = (fbox[0] + fbox[2]) / 2;
+    const my = (fbox[1] + fbox[3]) / 2;
+    const vel = this.tiltVel || (this.tiltVel = { x: mx, y: my, vx: 0, vy: 0, aim: false });
+    const jump = vel.aim !== !!aim || Math.hypot(mx - vel.x, my - vel.y) > fside;
     vel.vx = jump ? 0 : vel.vx * 0.8 + (mx - vel.x) * 0.2;
     vel.vy = jump ? 0 : vel.vy * 0.8 + (my - vel.y) * 0.2;
     vel.x = mx;
     vel.y = my;
+    vel.aim = !!aim;
     const L = this.lv;
     const J = this.jobs;
-    // vorn: Maßstabsstufe der Ansicht mit Rückhalt (die gezeigte bleibt, solange sie höchstens 3/4 Stufe abweicht)
-    const bz = Math.log2(view.scale) * 2;
+    // Maßstabsstufe mit Rückhalt: Die gezeigte bleibt, solange sie höchstens 3/4 Stufe abweicht, sonst die des
+    // Ausschnitts im Bau (an der Grenze zweier Stufen begänne er sonst bei jedem Wackeln neu). Ein Ausschnitt für das
+    // Ziel des Zooms bleibt im Bau, solange er dessen Boden bis auf einen schmalen Rand fasst: Der Überblick folgt der
+    // Fahrtrichtung, und mit ihr wackeln sein Maßstab und sein Boden; was fehlt, deckt die Reserve, bis der nächste fertig ist.
+    const bz = Math.log2(fv.scale) * 2;
     let b = Math.round(bz);
     if (L[0] && Math.abs(bz - L[0].b) < 0.75) b = L[0].b;
-    if (J[0] && (!front || J[0].b !== b || !inside(J[0], box, 0))) J[0] = null;
-    if (front && !J[0] && !(L[0] && !L[0].stale && L[0].b === b && inside(L[0], box, side * 0.07))) J[0] = this.tiltJob(0, box, b, ps, vel);
+    else if (J[0] && Math.abs(bz - J[0].b) < 0.75) b = J[0].b;
+    if (J[0] && (!front || J[0].b !== b || !inside(J[0], fbox, aim ? -fside * 0.1 : 0))) J[0] = null;
+    // (ohne Vorlauf auf das Ziel hin: Es steht, bis auf das Auto, das darin kaum vorankommt, und solange die Route nach
+    // einem neuen Ziel noch nachgerechnet wird, springt sein Maßstab – ein Vorlauf aus diesen Sprüngen schöbe den
+    // Ausschnitt nur zur Seite)
+    if (front && !J[0] && !(L[0] && !L[0].stale && L[0].b === b && inside(L[0], fbox, fside * 0.07))) J[0] = this.tiltJob(0, fbox, b, ps, aim ? null : vel);
     // Reserve, nur wenn sie deutlich gröber ist als die Ansicht (sonst bleibt die alte, wie sie ist)
     let rbox = null;
     if (reserve > 0 && reserve < view.scale * 0.7) {
@@ -1646,8 +1677,8 @@ export class MapPainter {
       for (const x of [box[0], box[2]]) for (const y of [box[1], box[3]]) r = Math.max(r, Math.hypot(x - view.x, y - view.y) * f);
       rbox = [view.x - r, view.y - r, view.x + r, view.y + r];
       const br = Math.round(Math.log2(reserve) * 2);
-      if (J[1] && (J[1].b !== br || !inside(J[1], rbox, 0))) J[1] = null;
-      if (!J[1] && !(L[1] && !L[1].stale && L[1].b === br && inside(L[1], rbox, side * f * 0.07))) J[1] = this.tiltJob(1, rbox, br, ps, null);
+      if (J[1] && (J[1].b !== br || J[1].bare !== bare || !inside(J[1], rbox, 0))) J[1] = null;
+      if (!J[1] && !(L[1] && !L[1].stale && L[1].b === br && L[1].bare === bare && inside(L[1], rbox, side * f * 0.07))) J[1] = this.tiltJob(1, rbox, br, ps, null, bare);
     } else J[1] = null;
     // Arbeit im Zeitbudget: zuerst die Reserve, wenn sie den Boden nach dem Hinauszoomen noch nicht deckt, sonst vorn;
     // alles in einem Bild nur, wenn gar nichts den Boden deckt
@@ -1661,12 +1692,12 @@ export class MapPainter {
       if (!job) continue;
       while (job.next < job.tiles.length && ((must && i === 0) || n === 0 || performance.now() - t0 < budget)) {
         const [tx, ty] = job.tiles[job.next++];
-        this.renderStatic(job.ctx, job.x0 + tx / job.kc, job.y0 + ty / job.kc, job.kc, TILT_TILE, TILT_TILE, ps, job.b, tx, ty);
+        this.renderStatic(job.ctx, job.x0 + tx / job.kc, job.y0 + ty / job.kc, job.kc, TILT_TILE, TILT_TILE, ps, job.b, tx, ty, job.bare);
         n++;
       }
       if (job.next < job.tiles.length) continue;
       wp.upload(i, job.canvas);
-      L[i] = { b: job.b, kc: job.kc, x0: job.x0, y0: job.y0, x1: job.x1, y1: job.y1 };
+      L[i] = { b: job.b, kc: job.kc, x0: job.x0, y0: job.y0, x1: job.x1, y1: job.y1, bare: job.bare };
       J[i] = null;
       if (i === 1) {
         // die Reserve kommt selten neu: ihre Leinwand nicht aufheben
@@ -1678,10 +1709,13 @@ export class MapPainter {
     if (!ctx) return !!(L[0] || L[1]);
     const cs = Math.cos(view.rot);
     const sn = Math.sin(view.rot);
+    // e: Breite des weichen Rands (Bildpunkte des Ausschnitts), am Auto mindestens TILT_EDGE Bildpunkte im Bild – ein
+    // feiner Ausschnitt, aus dem die Ansicht hinauszoomt, läuft so weich in die Reserve aus, statt als scharfes Viereck
+    // auf ihr zu liegen
     const lv = L.map((l) => {
       if (!l) return null;
       const m = l.kc / view.scale;
-      return { p0: [(view.x - l.x0) * l.kc, (view.y - l.y0) * l.kc], a: [m * cs, -m * sn], b: [-m * sn, -m * cs] };
+      return { p0: [(view.x - l.x0) * l.kc, (view.y - l.y0) * l.kc], a: [m * cs, -m * sn], b: [-m * sn, -m * cs], e: Math.max(12, TILT_EDGE * m) };
     });
     const cv = wp.draw(tv.cam, ps, lv, fog, [yTop - 1, yTop]);
     if (!cv) return false;
@@ -1697,9 +1731,9 @@ export class MapPainter {
 
   /**
    * Auftrag für Ausschnitt i (0 vorn, 1 Reserve): Quadrat um den Boden box, Stücke nach Nähe zur Mitte; vel = Bewegung
-   * des Bodens je Bild (Vorlauf) oder null.
+   * des Bodens je Bild (Vorlauf) oder null; bare: nur Flächen (renderStatic).
    */
-  tiltJob(i, box, b, ps, vel) {
+  tiltJob(i, box, b, ps, vel, bare = false) {
     const TS = TILT_TILE;
     let kc = bucketScale(b) * ps;
     // ganze Stücke (so passt die Leinwand meist zur vorigen und das Hochladen nimmt nur, was gebraucht wird), höchstens
@@ -1725,7 +1759,7 @@ export class MapPainter {
     tiles.sort((p, q) => Math.hypot(p[0] - mid, p[1] - mid) - Math.hypot(q[0] - mid, q[1] - mid));
     const x0 = cx - side / 2;
     const y0 = cy - side / 2;
-    return { b, kc, size, x0, y0, x1: x0 + side, y1: y0 + side, canvas, ctx: canvas.getContext('2d'), tiles, next: 0 };
+    return { b, kc, size, x0, y0, x1: x0 + side, y1: y0 + side, canvas, ctx: canvas.getContext('2d'), tiles, next: 0, bare };
   }
 
   /**
