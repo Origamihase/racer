@@ -52,10 +52,10 @@ import { Pickups } from './game/pickups.js';
 import { UI } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
-import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy } from './data.js';
+import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy, RADIO_ANSAGE } from './data.js';
 import { loadLandscape } from './map/landscape.js';
 import { upcomingStart, useStart, chooseStart } from './game/starts.js';
-import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach } from './map/roadahead.js';
+import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach, setWorks } from './map/roadahead.js';
 import { recordVisit } from './ui/mapscreen.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
@@ -220,6 +220,8 @@ setTownLayout((trip, sec) => naviLayout(sec, xxl.town(sec)));
 // und das Wasser unter den Brücken so weit, wie die Welt es gerade zeigt
 setBridgeReach((key) => xxl.bridges.reachOf(key));
 setBandReach((key) => xxl.bands.reachOf(key));
+// und die Baustelle, wenn eine eingerichtet ist (game/baustelle.js: zone.s0, Beginn der Verengung)
+setWorks(() => game.bau.zone);
 // Kurvenschilder rücken von Möbeln am Rand weg: vom Raster der Landschaft und von Blitzern, Tempo-Schildern und
 // Elsa, die das Spiel dort bestellt hat
 const EDGE_REQUESTS = new Set(['blitzer', 'speed', 'elsa']);
@@ -531,7 +533,7 @@ const menus = new Menus(app, {
     audio.init();
     audio.click();
   },
-  action: (a, b) => {
+  action: (a, b, q) => {
     if (a === 'start' || a === 'restart') startRun();
     else if (a === 'resume') resume();
     else if (a === 'quit') {
@@ -542,6 +544,10 @@ const menus = new Menus(app, {
     else if (a === 'radio') {
       radioCycle();
       if (b) b.textContent = radioButtonLabel();
+    } else if (a === 'stadtpolizei' && q) {
+      // Abspann nach der Verhaftung: Die Stadtpolizei antwortet (eine Antwort zur Zeit, die neue ersetzt die alte)
+      speech.stopAll();
+      speech.say(q.antwort, 'stadtpolizei', { priority: true });
     }
   },
   back: () => {},
@@ -1413,7 +1419,8 @@ function step(dt, { render = true } = {}) {
   sky.update(frozen ? 0 : dt, camera, s, simT, skyView);
   // (leiser, solange OMI oder das Sprachstudio sprechen oder BrunnenTV läuft, nur im laufenden Stream: game.radioDuck;
   // ohne Ton stumm)
-  radio.update(dt, { sound: settings.sound, duck: game.radioDuck, gain: settings.radioVolume * settings.volume });
+  radio.cueNext = (game.running && !paused) || imAbspann();
+  radio.update(dt, { sound: settings.sound, duck: game.radioDuck || (imAbspann() && performance.now() < abspannBis), gain: settings.radioVolume * settings.volume });
   audio.update(dt, {
     speed: p.speed, throttle: p.throttle, rain: w, sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
     // Quietschen an der Haftgrenze; Klappern wächst mit den verbrauchten Karosserie-Punkten (0 … 3)
@@ -1564,10 +1571,53 @@ loadLandscape()
 /** Weiterschalten (Taste R, Knopf in der Pause): Hinweis am Rand, und im Stream hört der Chat mit. */
 function radioCycle() {
   audio.init();
-  // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach (radio.release)
-  const S = radio.cycle({ cue: game.running });
+  // im Stream sagt das Sprachstudio ein Lied (Bananensaft Boost, Push Don’t Blush) erst an, es beginnt danach
+  // (radio.release, nur für genau dieses Umschalten: radio.tuned). In der Pause schweigt das Studio (speech.pause), dort
+  // beginnt das Lied sofort und ohne Ansage (der Eigentümer, 16.12.2026: „Im Pausenmenü funktioniert auch der
+  // Radiosender Bananensaft Boost nicht“ – es wartete bis nach der Pause auf seine Ansage)
+  const live = game.running && !paused;
+  const abspann = imAbspann();
+  const S = radio.cycle({ cue: live || abspann });
   ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio');
-  if (game.running) game.onRadio(S && S.id, () => radio.release());
+  const tuned = radio.tuned;
+  if (game.running) game.onRadio(S && S.id, live ? () => radio.release(tuned) : null, { ansage: live });
+  else if (abspann) abspannAnsage(S && S.id, () => radio.release(tuned));
+}
+
+// Im Abspann ist der Stream vorbei (game.later läuft nicht mehr, game.onRadio schweigt), das Sprachstudio sagt die
+// Lieder trotzdem an (der Eigentümer, 17.12.2026: „Im Abspann gibt es keine Ansagen für das Radio mehr. Bananensaft
+// Boost endet, keine Ansage, kein zweiter Song.“) – wie im Stream (studio.radio): Gong, Studiostimme, das Radio wird
+// leiser; wer weiterschaltet, beendet die Ansage des vorigen Liedes.
+/** Abspann: der Stream ist zu Ende (auch die kurze Fahrt davor, 'ending'). */
+function imAbspann() {
+  return !game.running && (state === 'ending' || state === 'over');
+}
+let abspannText = null;
+let abspannBis = 0;
+function abspannAnsage(id, done = null) {
+  if (abspannText) {
+    speech.withdraw(abspannText);
+    abspannText = null;
+  }
+  const list = id && RADIO_ANSAGE[id];
+  if (!list) return void done?.();
+  const tuned = radio.tuned;
+  setTimeout(() => {
+    if (!imAbspann() || radio.tuned !== tuned) return void done?.();
+    audio.tone?.(659.25, 0.16, 'sine', 0.05);
+    audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
+    const text = list[Math.floor(Math.random() * list.length)];
+    let fertig = false;
+    const end = () => {
+      if (fertig) return;
+      fertig = true;
+      done?.();
+    };
+    const dur = speech.say(text, 'sprachstudio', { priority: true, stale: 8, onDrop: end, onEnd: end });
+    if (!dur) return void end();
+    abspannText = text;
+    abspannBis = performance.now() + (dur + 0.8) * 1000;
+  }, 600);
 }
 
 /** Beschriftung des Radio-Knopfs in der Pause. */
@@ -1577,10 +1627,20 @@ function radioButtonLabel() {
 radio.onChange = (r) => {
   if (r.status === 'kein Empfang') ui.toast(`📻 ${r.station.name}: kein Empfang`, 'warn', 'radio');
   // ein Lied ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es, und der Chat hört mit
-  if (r.ended) {
+  // – oder das nächste Lied ist dran (nach Bananensaft Boost Push Don’t Blush): erst die Abschlussansage, dann seine
+  // Ansage, dann das Lied (der Eigentümer, 16.12.2026); in der Pause beginnt es gleich (radio.cueNext)
+  if (r.justEnded) {
     const song = r.endedSong;
-    ui.toast(`📻 ${song.name} ist zu Ende · Radio aus`, 'info', 'radio');
+    const next = r.station;
+    ui.toast(`📻 ${song.name} ist zu Ende · ${next ? next.name : 'Radio aus'}`, 'info', 'radio');
     for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
-    if (game.running) game.onRadio(song.id + 'Ende');
+    const tuned = r.tuned;
+    if (imAbspann()) abspannAnsage(song.id + 'Ende', next ? () => abspannAnsage(next.id, () => radio.release(tuned)) : null);
+    else if (!game.running) r.release(tuned);
+    else if (next && r.status === 'ansage') game.onRadio(song.id + 'Ende', () => game.onRadio(next.id, () => radio.release(tuned)));
+    else {
+      game.onRadio(song.id + 'Ende');
+      if (next) game.onRadio(next.id, null, { ansage: false });
+    }
   }
 };

@@ -19,7 +19,7 @@ import { riverWater } from '../kit/river.js';
 import { ONCOMING } from '../road.js';
 import { meadowTexture, GROUND_Y, HOLES } from './ground.js';
 import { VIS, VERGE } from './roadkit.js';
-import { bridgesOf, DECK, terrainAt, profileOf } from './bridgeplan.js';
+import { bridgesOf, DECK, terrainAt, profileOf, waterEnd, STATIONS, stationOf } from './bridgeplan.js';
 
 export { bridgesOf, bridgeCuts, inWater, DECK } from './bridgeplan.js';
 
@@ -41,8 +41,6 @@ const mudAt = (b, D) => {
   const k = t * t;
   return [0, 1, 2].map((i) => MUD[i] + (top[i] - MUD[i]) * k);
 };
-// Stützstellen des Wassers längs des Flusses je Seite (Meter von der Straße): an ihnen endet es, wenn es muss
-const STATIONS = [0, 34, 70, 110, 160, 230, 320, 440, 600, 800, 1050, 1300, BRIDGE.reach];
 // so weit innerhalb des Rands der Aue endet das Loch im Boden (dort liegt die Aue weniger als 1 cm tiefer)
 const HOLE_IN = 1.5;
 // so viel Abstand hält das Wasser von einer fremden Straße (ihr halber Querschnitt und Luft)
@@ -417,9 +415,7 @@ function sideGeos(b, sx, capX) {
   ranges.cut = [0];
   for (let i = 1; i < STATIONS.length; i++) {
     const Xe = STATIONS[i];
-    const Xs = Math.min(Math.max(capX, Xe - 1.2 * hb), Xe - 20);
-    const len = Xe - Xs;
-    const Bx = Math.min(hb - b.half, len / 2);
+    const { Xs, len, Bx } = waterEnd(b, Xe, capX);
     let j = 0;
     for (let k = 0; k < i; k++) if (STATIONS[k] <= Xs) j = k;
     ranges.cut.push(j);
@@ -621,7 +617,7 @@ export class Bridges {
       });
     }
     for (const m of group.children) m.frustumCulled = false;
-    const it = { key, b, sec, frame: sec.frame, group, sides, dam, X, reach: [BRIDGE.reach, BRIDGE.reach] };
+    const it = { key, b, sec, frame: sec.frame, group, sides, dam, X, capX, reach: [BRIDGE.reach, BRIDGE.reach, capX] };
     this.setReach(it, STATIONS.length - 1, STATIONS.length - 1);
     return it;
   }
@@ -641,7 +637,10 @@ export class Bridges {
     }
   }
 
-  /** Wasser je Seite bis zur Stützstelle nL bzw. nR zeigen (Index in STATIONS), davor das runde Ende. */
+  /**
+   * Wasser je Seite bis zur Stützstelle nL bzw. nR zeigen (Index in STATIONS), davor das runde Ende. reach: [links,
+   * rechts, capX] in Metern längs des Flusses (das Navi zeichnet das Ende daraus genauso, bridgeplan.js waterEnd).
+   */
   setReach(it, nL, nR) {
     for (const sd of it.sides) {
       const n = sd.sx < 0 ? nL : nR;
@@ -654,7 +653,7 @@ export class Bridges {
       sd.plug.visible = end;
       sd.plug.geometry.setDrawRange(r[n - 1] ?? 0, n > 0 ? r[n] - r[n - 1] : 0);
     }
-    it.reach = [STATIONS[nL], STATIONS[nR]];
+    it.reach = [STATIONS[nL], STATIONS[nR], it.capX];
   }
 
   /**
@@ -701,15 +700,8 @@ export class Bridges {
         else if (xa < 0 && xb < 0) lim[0] = Math.min(lim[0], -Math.max(xa, xb) / b.cos - CLEAR);
         else lim = [0, 0];
       }
-      // an die letzte Stützstelle davor, mindestens bis unter die Kappen
-      const minX = (Math.max(-it.X.xL, it.X.xR) + 2) / b.cos;
-      const nMin = Math.max(1, STATIONS.findIndex((v) => v >= minX));
-      const nOf = (m) => {
-        let n = 1;
-        for (let i = 1; i < STATIONS.length; i++) if (STATIONS[i] <= m) n = i;
-        return Math.max(n, nMin);
-      };
-      this.setReach(it, nOf(lim[0]), nOf(lim[1]));
+      // an die letzte Stützstelle davor, mindestens bis unter die Kappen (bridgeplan.js stationOf, wie im Navi)
+      this.setReach(it, stationOf(lim[0], it.capX), stationOf(lim[1], it.capX));
       // Loch im Boden: drei Punkte durch die Scherung (Achse, 100 m flussab, Rand der Aue). Der Rand liegt HOLE_IN
       // innerhalb der Aue, wo sie schon fast auf Bodenhöhe ist: Boden und Aue überlappen dort, sonst bliebe an der
       // flachen Kante (Boden und Netz unterschiedlich gekrümmt) eine gepunktete Fuge zum Himmel
@@ -738,7 +730,10 @@ export class Bridges {
     for (let i = 0; i < holes.length; i++) holes[i].it.holed = i < MAX_HOLES;
   }
 
-  /** Wie weit das Wasser der Brücke key (b.key + '@' + Math.round(b.sc)) je Seite gerade reicht, null = nicht zu sehen. */
+  /**
+   * Wie weit das Wasser der Brücke key (b.key + '@' + Math.round(b.sc)) je Seite gerade reicht: [links, rechts, capX]
+   * (setReach), null = nicht zu sehen.
+   */
   reachOf(key) {
     const it = this.items.get(key);
     return it && it.group.visible && it.holed ? it.reach : null;

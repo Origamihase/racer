@@ -94,8 +94,9 @@ function navi(trip, label, report) {
       stat.navi++;
       const w = sc.waters.find((q) => q.key === b.key + '@' + Math.round(b.sc));
       const d = b.sc - trip.s;
-      // das Wasser an der Straße (X = 0 liegt in der Mitte der Stützstellen): diesseits davor, jenseits dahinter
-      const mid = (pts) => pts[2 * Math.floor(pts.length / 4)];
+      // das Wasser an der Straße (die Stützstelle X = 0): diesseits davor, jenseits dahinter
+      const i0 = w ? w.X.indexOf(0) : -1;
+      const mid = (pts) => (i0 >= 0 ? pts[2 * i0] : NaN);
       const good = w && mid(w.near) < d && mid(w.far) > d && Math.abs(mid(w.far) - mid(w.near) - 2 * b.half * b.cos) < 0.5;
       if (!good && report()) ok(false, `${label}: Navi zeigt das Wasser der Brücke ${b.name} bei ${d.toFixed(0)} m nicht richtig`);
     }
