@@ -262,42 +262,60 @@ const bauWege = {};
     police: (tr, P) => tr.police(P.s, 'X', P.speed),
   };
   const W0 = 20000;
-  const lauf = (name, u, lane, leftOpen, work) => {
+  // kmh: Tempo des Wagens. leer: Im ersten Bild kommt kein Nachschub (der Weg beginnt auf leerer Autobahn).
+  const lauf = (name, u, lane, leftOpen, work, kmh = 80, leer = false) => {
     const tr = new Traffic({ add() {} });
     tr.reset();
     tr.work = work ? { s0: W0 } : null;
     tr.leftOpen = leftOpen;
-    const P = { s: W0 + u, x: ROAD.laneCenter(lane), speed: 80 * KMH, v: 80 * KMH, len: 4.7, w: 1.9 };
+    const P = { s: W0 + u, x: ROAD.laneCenter(lane), speed: kmh * KMH, v: kmh * KMH, len: 4.7, w: 1.9 };
     const env = { difficulty: 0.6, leftOpen, rain: 0 };
+    tr.passive = leer;
     tr.update(1 / 30, (t += 1 / 30), P, env);
+    tr.passive = false;
     wer = name;
     wege[name](tr, P, env);
     wer = '';
   };
+  // Der Nachschub hat seit dem 17.12.2026 zwei Wege: Wer schneller fahren will als der Wagen, kommt von hinten, alle
+  // anderen warten voraus. Bei 80 km/h warten voraus nur Lkw (rechts, wo die Baustelle nichts sperrt); erst bei
+  // 160 km/h auch Pkw für die linken Spuren – dann wacht die Prüfung auch über diesen Weg (Zweiter Blick, 17.12.2026;
+  // ohne den Blick auf die Sperrung dort fallen bei 160 km/h Fahrzeuge auf gesperrte Spuren, bei 80 km/h keines).
+  const TEMPO = { update: [80, 160] };
   for (const [name] of Object.entries(wege)) {
     for (const u of [-1500, -700, -300, 0, 230, 500, BAU_LEN - 40]) {
       // (im Füllen und im Nachschub würfelt der Verkehr: mehr Lagen, dafür kürzer)
-      for (const lane of name === 'update' ? [3] : [0, 1, 2, 3]) for (const leftOpen of [false, true]) lauf(name, u, lane, leftOpen, true);
+      for (const lane of name === 'update' ? [3] : [0, 1, 2, 3]) for (const leftOpen of [false, true]) for (const kmh of TEMPO[name] || [80]) lauf(name, u, lane, leftOpen, true, kmh);
     }
   }
   ok(!gesperrt.length, `${gesperrt.length} Fahrzeuge auf einer Spur eingesetzt, die die Baustelle sperrt: ${[...new Set(gesperrt)].slice(0, 6).join(' · ')}`);
-  // ohne Baustelle setzt jeder Weg Fahrzeuge ein (der Drängler nur hinter dem Wagen auf der linken Spur)
+  // ohne Baustelle setzt jeder Weg Fahrzeuge ein (der Drängler nur hinter dem Wagen auf der linken Spur – und nur, wo
+  // hinter ihm Platz ist: Seine Gegenprobe beginnt deshalb auf leerer Autobahn. Seit dem 17.12.2026 kommt der
+  // Nachschub für Schnellere von hinten und setzte im ersten Bild in 60 von 400 Anläufen einen Wagen gerade dorthin,
+  // wo der Drängler beginnen müsste; das Spiel versucht es dann 300 m später wieder, MUSTER.draengler.retry)
   const ohne = {};
   for (const name of Object.keys(wege)) {
     const vor = gesetzt[name] || 0;
-    lauf(name, 0, name === 'draengler' ? 0 : 3, false, false);
+    for (const kmh of TEMPO[name] || [80]) {
+      const davor = gesetzt[name] || 0;
+      lauf(name, 0, name === 'draengler' ? 0 : 3, false, false, kmh, name === 'draengler');
+      ok((gesetzt[name] || 0) > davor, `Gegenprobe: ${name} setzt bei ${kmh} km/h auch ohne Baustelle kein Fahrzeug ein – die Prüfung oben sagt über diesen Weg nichts`);
+    }
     ohne[name] = (gesetzt[name] || 0) - vor;
-    ok(ohne[name] > 0, `Gegenprobe: ${name} setzt auch ohne Baustelle kein Fahrzeug ein – die Prüfung oben sagt über diesen Weg nichts`);
   }
-  // jeder Weg zu spawn in traffic.js ist oben dabei
+  // jeder Weg zu spawn in traffic.js ist oben dabei. Ein Helfer, den nur andere Methoden rufen (der Nachschub aus
+  // update), zählt bei seinen Rufern: Jeder Weg, auf dem man von außen zu ihm kommt, muss oben stehen.
   let methode = '';
   const rufen = new Set();
+  const rufer = {};
   for (const z of readFileSync(new URL('../src/world/traffic.js', import.meta.url), 'utf8').split('\n')) {
     const m = /^ {2}([a-zA-Z_]\w*)\(.*\) \{$/.exec(z);
     if (m) methode = m[1];
     if (/this\.spawn\(/.test(z) && methode !== 'spawn') rufen.add(methode);
+    for (const r of z.matchAll(/this\.([a-zA-Z_]\w*)\(/g)) if (r[1] !== methode) (rufer[r[1]] ||= new Set()).add(methode);
   }
-  for (const m of rufen) ok(m in wege, `Traffic.${m} setzt Fahrzeuge ein (spawn), kommt aber in der Prüfung „gesperrte Spur“ nicht vor`);
+  const geprueft = (m, weg = []) => m in wege || (!weg.includes(m) && !!rufer[m]?.size && [...rufer[m]].every((r) => geprueft(r, [...weg, m])));
+  for (const m of rufen) ok(geprueft(m), `Traffic.${m} setzt Fahrzeuge ein (spawn), kommt aber in der Prüfung „gesperrte Spur“ nicht vor${rufer[m] ? ` (gerufen von ${[...rufer[m]].join(', ')})` : ''}`);
   ok(rufen.size >= 6, `nur ${rufen.size} Wege zu spawn in traffic.js gefunden: ${[...rufen].join(', ')}`);
   Traffic.prototype.spawn = spawn;
   Object.assign(bauWege, { wege: Object.keys(wege).length, ohne });

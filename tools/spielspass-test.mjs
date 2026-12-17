@@ -407,7 +407,12 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   {
     const tr = new Traffic({ add() {} }, { emit() {} });
     const P = { s: 8000, x: ROAD.laneCenter(0), speed: 36, v: 36, len: 4.7, w: 1.9 };
+    // (das erste Bild ohne Nachschub: Der Drängler kommt nur, wenn 160 m hinter Mini Adam Platz ist – und seit dem
+    // 17.12.2026 kommt, wer schneller fahren will als er, von hinten, 150 bis 190 m zurück. Ob dort im ersten Bild
+    // schon einer steht, hinge am Zufall des Verkehrs; diese Lage prüft den Drängler, nicht den Nachschub.)
+    tr.passive = true;
     tr.update(1 / 30, 1, P, env);
+    tr.passive = false;
     ok(tr.draengler({ ...P, x: ROAD.laneCenter(3) }) === null, 'Drängler hinter der rechten Spur');
     const d = tr.draengler(P);
     ok(d && d.lane === 0 && d.s < P.s && d.behavior === 'draengler', 'Drängler kommt nicht');
@@ -442,6 +447,10 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const g = S.game;
     for (let i = 0; i < 400 && g.world.trip().section.kind !== 'ab'; i++) S.step(1);
     S.step(5);
+    // (der Fahrer des Stream-Simulators sieht keinen Verkehr: Er führe auf jeden Langsameren in seiner Spur auf, und
+    // drei Rempler beenden den Stream, bevor der Chat schreibt. Darum freie Bahn – der Schwertransport kommt allein,
+    // neuer Verkehr entsteht erst 620 m voraus oder überholt von hinten.)
+    tr.reset();
     const started = g.muster.start('schwer');
     S.step(8);
     ok(started && S.log.speak.some((x) => x.text === MUSTER_LINES.omiSchwer), 'Schwertransport: keine Ansage');

@@ -177,11 +177,13 @@ export function createOrbitCam(traffic, bounds = null) {
     }
     return worst;
   }
-  /** Wo Fahrzeug c in tau Sekunden quer zum Tesla steht (Spurwechsel der anderen wie geplant) */
+  /**
+   * Wo Fahrzeug c in tau Sekunden quer zum Tesla steht. Wie ein Spurwechsel weiterläuft, weiß der Verkehr
+   * (Traffic.querIn) – bis zum 17.12.2026 rechnete die Kamera es selbst nach der Uhr des Wechsels; seit ein Wagen im
+   * Stau wartet, kriecht oder zurückzieht, lag sie dort um bis zu eine Spur daneben.
+   */
   function orbitRelX(c, p, tau) {
-    const ch = c.change;
-    const x = ch ? lerp(ROAD.laneCenter(ch.from), ROAD.laneCenter(ch.to), smoothstep(0, 1, (ch.t + tau - ch.delay) / ch.dur)) : c.x;
-    return x - p.x;
+    return traffic.querIn(c, tau) - p.x;
   }
   function orbitCost(p, a, y, r) {
     return orbitAllowed(p, a, r) ? orbitSight(p, a, y, r) : 2;
