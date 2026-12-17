@@ -353,6 +353,9 @@ export class Game {
     this.funklochT = -99; // wann das letzte Funkloch begann (FACTS.netz)
     this.said = { t: -99, voice: null, end: -99 }; // die letzte Sprachdurchsage (FACTS.durchsage), end: wann sie endet
     this.policeCar = null;
+    // wer die Polizei Gifhorn rammt, wird verhaftet (arrest); Prüfstände, die endlos durchfahren (tools/dauerfahrt.mjs,
+    // wie dort maxHits), schalten es ab
+    this.verhaftbar = true;
     this.shoulderWarned = false;
     // Trödeladam (TROEDEL): Sekunden im Stand und unter dem Tempo des Navis, wann der Chat ihn zuletzt so nannte
     this.troedel = { standT: 0, slowT: 0, lastT: -99, n: 0 };
@@ -950,7 +953,7 @@ export class Game {
     // OMI tröstet (nie über Verletzungen): erster Rempler, weitere, der letzte Punkt; frontal mit eigenen Sätzen (den
     // letzten Punkt sagt dann der Rand)
     // die Polizei Gifhorn gerammt: Festnahme, der Stream endet sofort (arrest) – auch mit Karosserie-Punkten übrig
-    if (e.car.behavior === 'polizei') {
+    if (e.car.behavior === 'polizei' && this.verhaftbar) {
       this.arrest(e.car);
       return;
     }
