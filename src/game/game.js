@@ -552,13 +552,16 @@ export class Game {
    * announceTarget) – eigener Gong, großer Untertitel, veraltet nie in der Warteschlange. priority: wichtig – vor den
    * anderen in der Warteschlange, und in einer Szene wartet es bis nach ihr (sayHeld); false: Geplauder, entfällt in
    * einer Szene. vorn: nur jetzt wichtig (eine Ausfahrt in 750 Metern, ein Blitzer) – vor den anderen, aber nie nach
-   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE).
+   * einer Szene. stale: so viele Sekunden darf der Satz warten, sonst verfällt er (speech.js STALE). onStart: wenn sie
+   * den Satz wirklich spricht (auch erst nach einer Szene, sayHeld, oder noch einmal nach einer Folge, die ihn
+   * abbrach); onDrop: wenn er nicht zu Ende gesprochen wird (verfallen, von einer Folge abgebrochen) – so erscheint,
+   * was zum Satz gehört (das Angebot „Ladestopp einplanen“ am Rand), mit ihm und geht mit ihm.
    */
-  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale } = {}) {
+  say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, onStart, onDrop } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
     if (!scene && (this.charging || this.tv || this.automat)) {
-      if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi]);
+      if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop }]);
       return;
     }
     if (navi) this.audio.naviGong();
@@ -570,7 +573,7 @@ export class Game {
       // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
       // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
       if (!scene && (this.charging || this.tv || this.automat)) {
-        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi]);
+        if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop }]);
         return;
       }
       // ihr Satz in einer Folge BrunnenTV gehört zur Folge (episode: der Reihe nach, nie unterbrochen); ihr Untertitel
@@ -583,8 +586,12 @@ export class Game {
         onStart: (d) => {
           nomi.speak(d);
           line = navi ? this.ui.naviDurchsage(text, d + 1.5) : this.ui.nomi(text, d + 0.8);
+          onStart?.(d);
         },
-        onDrop: () => line && (line.t = 0),
+        onDrop: () => {
+          if (line) line.t = 0;
+          onDrop?.();
+        },
       });
       this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.8);
     };
@@ -599,7 +606,7 @@ export class Game {
 
   /** Nach einer Szene: was OMI darin Wichtiges sagen wollte (say hielt es zurück), der Reihe nach. */
   sayHeld() {
-    this.heldSay.forEach(([text, mood, navi], i) => this.later(0.5 + 3.5 * i, () => this.say(text, mood, { navi })));
+    this.heldSay.forEach(([text, mood, navi, cb], i) => this.later(0.5 + 3.5 * i, () => this.say(text, mood, { navi, ...cb })));
     this.heldSay.length = 0;
   }
 
