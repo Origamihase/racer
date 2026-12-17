@@ -19,8 +19,9 @@ export const PENDING_LIVE_MS = 45000;
  * fremden Zwischenstand bucht (settlePending), merkt sich hier je Stream (tab, since) die gebuchten Summen. Jede spätere
  * Buchung desselben Streams – der Tab selbst am Ende, oder ein weiterer Tab mit dessen späterem Zwischenstand – bucht
  * nur noch den Rest, und der Stream zählt einmal. So zählt kein Euro und kein Meter doppelt, wer auch immer zuerst
- * bucht und in welcher Reihenfolge die Tabs davon erfahren. Höchstens SETTLED_MAX (die ältesten gehen: Deren Tabs
- * laufen längst nicht mehr).
+ * bucht und in welcher Reihenfolge die Tabs davon erfahren. Seit der Folge zu Audit 9 (17.12.2026) steht auch jeder
+ * fertig gebuchte Stream hier (fin). Höchstens SETTLED_MAX Teilbuchungen und SETTLED_MAX fertig gebuchte, je die
+ * jüngsten (trimSettled): Die Tabs der älteren laufen längst nicht mehr.
  */
 export const SETTLED_MAX = 8;
 
@@ -43,8 +44,8 @@ export const DEFAULT_SAVE = {
   // Verlassen der Seite): Endet die Seite mitten im Stream (Tab zu, Absturz, Handy-Akku), bucht ihn der nächste Start
   // (settlePending); null: kein Stream offen
   pending: null,
-  // Streams anderer Tabs, von denen ein Teil schon gebucht ist (SETTLED_MAX): [{ tab, since, money, distance,
-  // naviReached, crashes }]
+  // gebuchte Streams (SETTLED_MAX): von anderen Tabs teilweise gebuchte (ihr Zwischenstand, at: seine Zeit) und fertig
+  // abgerechnete (fin) – [{ tab, since, money, distance, naviReached, crashes, at?, fin? }]
   settled: [],
   // so viel änderte der zuletzt abgebrochene Stream am Guthaben (settlePending), bis zur nächsten Fahrt sagt es der Titel;
   // null: nichts
@@ -65,6 +66,13 @@ export const DEFAULT_SAVE = {
   // ein Jubiläum von BrunnenTV fiel aus (Brunnen ohne Wasser, Staffelfinale) und kommt in der nächsten Folge
   // (game/parts/spezial.js; Audit 8, Befund S5, 16.12.2026: vorher nur am Spiel, nach dem Neuladen verloren)
   jubelOffen: false,
+  // Buchführung der Tabs (src/main/tabs.js; Folge zu Audit 9, 17.12.2026): era – die Zeit des Spielstands seit dem
+  // letzten Zurücksetzen (resetSave gibt ihm eine neue Kennung; was ein Tab davor geändert hat, trägt er danach nicht
+  // mehr nach); vv – je Tab, wie viele seiner Änderungen in diesem Stand stecken und bei welchem n er zuletzt eine
+  // schrieb ({ [tab]: [k, n] }); n – wie viele Schreibvorgänge mit neuem Inhalt zu diesem Stand führten
+  era: '',
+  vv: {},
+  n: 0,
 };
 
 /** Ein gespeicherter Teil-Spielstand (best, stats, …) – oder nichts, wenn dort etwas anderes steht als ein Objekt. */
@@ -118,11 +126,18 @@ function rescue(raw) {
   }
 }
 
-export function loadSave() {
-  let raw = null;
+/** Der Spielstand im Speicher als Text, oder null: keiner da, oder der Speicher ist gesperrt. */
+export function savedText() {
   try {
-    raw = localStorage.getItem(KEY);
-    if (!raw) return structuredClone(DEFAULT_SAVE);
+    return localStorage.getItem(KEY);
+  } catch (e) {
+    return null;
+  }
+}
+
+/** Den Spielstand aus seinem Text lesen (wie loadSave), oder null, wenn er nicht lesbar ist. */
+export function parseSave(raw) {
+  try {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Spielstand ist kein Objekt');
     // Ältere Spielstände kennen manche Felder noch nicht (visits, best.reise, album): Sie bekommen den Standard. Felder,
@@ -152,15 +167,28 @@ export function loadSave() {
       fanclub: cleanFanclub(data.fanclub),
       // (ältere Stände kennen es nicht: kein Jubiläum offen; alles außer true ebenso)
       jubelOffen: data.jubelOffen === true,
+      // (steht keine Buchführung da, schrieb ein Stand des Spiels vor dem 17.12.2026 – oder dessen Zurücksetzen: era und
+      // vv null, src/main/tabs.js beginnt dann eine eigene Zeit)
+      era: typeof data.era === 'string' ? data.era : null,
+      vv: cleanVv(data.vv),
+      n: Number.isInteger(data.n) && data.n >= 0 ? data.n : 0,
     };
     for (const k of RETIRED.top) delete save[k];
     for (const k of RETIRED.best) delete save.best[k];
     for (const k of RETIRED.stats) delete save.stats[k];
     return save;
   } catch (e) {
-    if (raw) rescue(raw);
-    return structuredClone(DEFAULT_SAVE);
+    return null;
   }
+}
+
+export function loadSave() {
+  const raw = savedText();
+  if (!raw) return structuredClone(DEFAULT_SAVE);
+  const save = parseSave(raw);
+  if (save) return save;
+  rescue(raw);
+  return structuredClone(DEFAULT_SAVE);
 }
 
 // --- Abrechnung eines Streams -----------------------------------------------------------------------------------------
@@ -199,15 +227,40 @@ export function livePending(save, tab, now = Date.now()) {
 }
 const cleanNote = (raw) => (raw && typeof raw === 'object' && Number.isFinite(raw.money) && Number.isFinite(raw.distance) ? { money: raw.money, distance: raw.distance } : null);
 
-/** Die gemerkten Teilbuchungen (settled): nur brauchbare Einträge, die letzten SETTLED_MAX. */
+/** Ein Eintrag in settled: was von Stream s gebucht ist (at: Zeit seines Zwischenstands; fin: fertig gebucht). */
+const settledEntry = (s, fin = false) => ({
+  tab: s.tab,
+  since: s.since,
+  money: s.money,
+  distance: s.distance,
+  naviReached: s.naviReached,
+  crashes: s.crashes,
+  ...(Number.isFinite(s.at) ? { at: s.at } : {}),
+  ...(fin ? { fin: true } : {}),
+});
+
+/**
+ * settled kürzen: die jüngsten SETTLED_MAX Teilbuchungen und die jüngsten SETTLED_MAX fertig gebuchten (fin), jede Art
+ * für sich. Jeder fertige Stream steht jetzt hier – zählten sie mit, verdrängten sie nach wenigen Neustarts die
+ * Teilbuchung eines Tabs, der eingefroren noch Stunden später endet; gingen sie zuerst, fiele nach acht abgebrochenen
+ * Streams (F5, Absturz: ihre Teilbuchung wird nie fertig) jeder neue gleich wieder heraus, und bucht ein anderer Tab im
+ * selben Augenblick seinen Zwischenstand, zählte der Stream doppelt (Durchsicht der Folge zu Audit 9, 17.12.2026).
+ */
+function trimSettled(list) {
+  const fin = list.filter((e) => e.fin).slice(-SETTLED_MAX);
+  const teil = list.filter((e) => !e.fin).slice(-SETTLED_MAX);
+  return list.filter((e) => fin.includes(e) || teil.includes(e));
+}
+
+/** Die gemerkten Buchungen (settled): nur brauchbare Einträge, höchstens SETTLED_MAX je Art (trimSettled). */
 export function cleanSettled(raw) {
   if (!Array.isArray(raw)) return [];
   const out = [];
   for (const e of raw) {
     const s = cleanStream(e);
-    if (s && s.tab && Number.isFinite(s.since)) out.push({ tab: s.tab, since: s.since, money: s.money, distance: s.distance, naviReached: s.naviReached, crashes: s.crashes });
+    if (s && s.tab && Number.isFinite(s.since)) out.push(settledEntry(s, e.fin === true));
   }
-  return out.slice(-SETTLED_MAX);
+  return trimSettled(out);
 }
 
 /** Was von Stream s (tab, since) schon gebucht ist (settled), sonst null. */
@@ -216,13 +269,33 @@ function settledPart(save, s) {
   return save.settled.find((e) => e && e.tab === s.tab && e.since === s.since) || null;
 }
 
+/** Merken, was von Stream s gebucht ist (ersetzt seinen Eintrag; fin: fertig gebucht). */
+function markSettled(save, s, fin = false) {
+  const list = cleanSettled(save.settled).filter((e) => !(e.tab === s.tab && e.since === s.since));
+  list.push(settledEntry(s, fin));
+  save.settled = trimSettled(list);
+}
+
+/**
+ * Ist der Zwischenstand x desselben Streams später als y? Der mit der längeren Strecke – sie wächst im Stream nur –,
+ * gleich weit der mit der späteren Zeit. (Nicht zuerst nach der Zeit: Nach einer zurückgestellten Uhr hieß sonst der
+ * frühere der spätere, ZT8; Folge zu Audit 9, 17.12.2026.)
+ */
+const spaeter = (x, y) => (x.distance !== y.distance ? x.distance > y.distance : Number.isFinite(x.at) && Number.isFinite(y.at) && x.at > y.at);
+
 /**
  * Stream s buchen – nur, was davon noch nicht gebucht ist (settledPart): Geld, Strecke, Ziele und Rempler als Rest,
- * die Rekorde mit dem ganzen Stream, und der Stream zählt nur beim ersten Mal. Ergebnis: { newRecord, best, done }.
+ * die Rekorde mit dem ganzen Stream, und der Stream zählt nur beim ersten Mal. Ein Zwischenstand, der früher ist als
+ * das schon Gebuchte (ein Tab schrieb ihn aus einer alten Kopie des Speichers zurück), bringt nichts (alt) – er buchte
+ * sonst rückwärts, und was der Stream danach noch brachte, zählte doppelt (tabs-test, 17.12.2026). Die Abrechnung am
+ * Ende (final) gilt immer. Ergebnis: { newRecord, best, done, alt }.
  */
-function book(save, s) {
+function book(save, s, final = false) {
   const done = settledPart(save, s);
   const best = save.best.reise || 0;
+  // (fertig gebucht – sein Tab hat ihn abgerechnet: Ein Zwischenstand, der danach noch auftaucht, bringt nichts mehr)
+  if (done && done.fin) return { newRecord: false, best, done };
+  if (done && !final && spaeter(done, s)) return { newRecord: false, best, done, alt: true };
   const newRecord = s.distance > best && s.distance > 50;
   save.wallet = Math.round((save.wallet + s.money - (done ? done.money : 0)) * 100) / 100;
   save.best.reise = Math.max(best, s.distance);
@@ -249,8 +322,11 @@ export function settleStream(save, r) {
   const p = save.pending;
   if (!(p && p.tab && r && p.tab !== r.tab)) save.pending = null;
   if (!s) return { newRecord: false, best: save.best.reise || 0 };
-  const { newRecord, best, done } = book(save, s);
-  if (done) save.settled = save.settled.filter((e) => e !== done);
+  const { newRecord, best, done } = book(save, s, true);
+  // fertig gebucht: Das merkt sich settled (fin), auch wenn kein anderer Tab einen Teil gebucht hatte – ein Zwischenstand
+  // dieses Streams, der danach noch auftaucht, bringt nichts mehr, und haben zwei Tabs ihn im selben Augenblick gebucht,
+  // zählt er beim Zusammenführen einmal (mergeSave; Folge zu Audit 9, 17.12.2026)
+  if (s.tab && Number.isFinite(s.since) && !(done && done.fin)) markSettled(save, s, true);
   return { newRecord, best };
 }
 
@@ -268,12 +344,10 @@ export function settlePending(save, { note = true } = {}) {
   const before = save.wallet;
   const c = cleanStream(s);
   if (!c) return null;
-  book(save, c);
-  if (c.tab && Number.isFinite(c.since)) {
-    const list = cleanSettled(save.settled).filter((e) => !(e.tab === c.tab && e.since === c.since));
-    list.push({ tab: c.tab, since: c.since, money: c.money, distance: c.distance, naviReached: c.naviReached, crashes: c.crashes });
-    save.settled = list.slice(-SETTLED_MAX);
-  }
+  const { done, alt } = book(save, c);
+  // (sein Stream ist schon fertig gebucht, oder ein späterer Zwischenstand: nichts zu sagen)
+  if ((done && done.fin) || alt) return null;
+  if (c.tab && Number.isFinite(c.since)) markSettled(save, c);
   // (der Hinweis nennt, was sich am Guthaben getan hat – ein Minus ganz, auch unter null)
   if (note) save.streamNote = { money: Math.round((save.wallet - before) * 100) / 100, distance: c.distance };
   return s;
@@ -395,6 +469,243 @@ function trimPictures() {
   return true;
 }
 
+// --- Zwei Tabs schreiben zugleich ---------------------------------------------------------------------------------------
+// (Folge zu Code-Audit 9, 17.12.2026) localStorage kennt kein „schreiben, nur wenn unverändert“: Jeder Tab hält eine
+// eigene Kopie des Speichers, die der Browser erst einen Augenblick nach dem Schreiben eines anderen Tabs nachführt. In
+// diesem Augenblick schreibt ein Tab womöglich über einen Stand, den er noch nicht kennt – etwa über die Buchung, mit
+// der ein anderer Tab gerade seinen Stream abgerechnet hat (browser-smoke „Zwei Tabs“ unter Last: „vorher 0 + 40, jetzt
+// 0“). Darum merkt sich jeder Tab, was er selbst geändert hat (saveDelta), und jeder Stand trägt, wie viele Änderungen
+// jedes Tabs in ihm stecken (vv): Fehlt dem gelesenen Stand eine, trägt sie der Tab, der sie gemacht hat, nach
+// (applyDelta) und schreibt sie zurück – nur er, so zählt keine doppelt, wie viele Tabs auch offen sind
+// (src/main/tabs.js). Erst so wurden es auch drei und mehr Tabs: Ein Tab, der den gelesenen Stand mit dem verglich, auf
+// dem er seiner Meinung nach beruhte, und den Unterschied auf ihn legte, zählte doppelt, was er nur über einen dritten
+// kannte (Durchsicht der Folge, 17.12.2026: ein Besuch in Fulda zweimal, eine Weste zweimal bezahlt).
+
+/**
+ * So viele Schreibvorgänge mit neuem Inhalt (n) bleibt der Eintrag eines Tabs in vv stehen, nachdem er zuletzt etwas
+ * geändert hat; so lange trägt er eine Änderung nach, die einem gelesenen Stand fehlt. (Ein Stand, der eine Änderung
+ * verlor, kommt nach Millisekunden an – nach so vielen Schreibvorgängen keiner mehr.)
+ */
+export const VV_SPAN = 64;
+
+/** Die Buchführung vv eines gelesenen Stands ({ [tab]: [k, n] }), oder null, wenn dort keine steht. */
+export function cleanVv(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const [t, e] of Object.entries(raw)) {
+    if (t && Array.isArray(e) && Number.isInteger(e[0]) && e[0] > 0 && Number.isInteger(e[1]) && e[1] >= 0) out[t] = [e[0], e[1]];
+  }
+  return out;
+}
+
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const kopie = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+
+/** Zwei Werte des Spielstands gleich (Objekte nach Inhalt, gleich in welcher Reihenfolge ihre Schlüssel stehen)? */
+function gleich(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === b.length && a.every((x, i) => gleich(x, b[i]));
+  const ka = Object.keys(a).filter((k) => a[k] !== undefined);
+  const kb = Object.keys(b).filter((k) => b[k] !== undefined);
+  return ka.length === kb.length && ka.every((k) => gleich(a[k], b[k]));
+}
+
+/**
+ * Felder, die nicht zum Inhalt gehören: den Zwischenstand und die Einstellungen regelt jeder Tab selbst, die
+ * Schreibkennung und die Buchführung schreibt storeSave (tabs.js). era gehört zum Inhalt, ändert sich aber nur beim
+ * Zurücksetzen (saveDelta).
+ */
+const EIGEN = new Set(['pending', 'settings', 'wid', 'vv', 'n']);
+
+/** Derselbe Zwischenstand (Stream, Zahlen, Zeit)? */
+export const samePending = (a, b) => gleich(cleanStream(a), cleanStream(b));
+
+/** Haben zwei Stände denselben Inhalt (ohne Zwischenstand, Einstellungen, Schreibkennung und Buchführung)? */
+export function sameSave(a, b) {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) if (!EIGEN.has(k) && !gleich(a[k], b[k])) return false;
+  return true;
+}
+
+/**
+ * Zähler zusammenführen: Zahlen als Unterschied (drüben + hier − vorher: Was beide gezählt haben, zählt beides), Objekte
+ * je Schlüssel, alles andere ganz – hat diese Seite es geändert, gilt ihres. Hat sie einen Schlüssel gelöscht (das
+ * erstattete Megafon in upgrades, ein gelöschter Spielstand), ist er weg.
+ */
+function zaehler(b, o, t) {
+  if (gleich(o, b)) return t;
+  if (o === undefined) return undefined;
+  if (Number.isFinite(o) && (Number.isFinite(b) || b === undefined)) return num(t) + o - num(b);
+  if (isObj(o) && (isObj(b) || b === undefined)) {
+    const out = isObj(t) ? { ...t } : {};
+    const B = isObj(b) ? b : {};
+    for (const k of new Set([...Object.keys(B), ...Object.keys(o)])) {
+      if (gleich(o[k], B[k])) continue;
+      const v = zaehler(B[k], o[k], out[k]);
+      if (v === undefined) delete out[k];
+      else out[k] = v;
+    }
+    return out;
+  }
+  return kopie(o);
+}
+
+/**
+ * settled zusammenführen (mergeSave): Je Stream, dessen Eintrag ours seit base geändert hat, gilt der vollständigere von
+ * ours und theirs (fertig gebucht, sonst der spätere Zwischenstand: spaeter) – und Guthaben und Statistik zählen ihn einmal, so
+ * viel, wie dieser Eintrag sagt: Was ours seither gebucht hat (o − b), steckt schon im Unterschied der Zähler; dazu kommt,
+ * was der Eintrag mehr sagt als der von theirs (e − t), abzüglich dessen (Folge zu Audit 9, 17.12.2026: Haben zwei Tabs
+ * denselben Stream im selben Augenblick gebucht, stand er sonst zweimal im Guthaben; trug ein Tab seine Abrechnung, die
+ * nur den Rest nach der Teilbuchung eines dritten Tabs buchte, auf einen Stand ohne diese Teilbuchung nach, fehlte sie).
+ * Fehlt der Eintrag in theirs, kannte theirs den Stream nicht – außer er ist dort aus der Liste gefallen (trimSettled:
+ * die Liste seiner Art ist voll, und jeder darin ist jünger): Dann gilt er als unverändert.
+ */
+function settledMerge(B, ours, theirs, out) {
+  const id = (e) => e.tab + '|' + e.since;
+  const vorher = new Map(cleanSettled(B.settled).map((e) => [id(e), e]));
+  const hier = new Map(cleanSettled(ours.settled).map((e) => [id(e), e]));
+  const list = cleanSettled(out.settled);
+  const drueben = new Map(list.map((e) => [id(e), e]));
+  const null0 = { money: 0, distance: 0, naviReached: 0, crashes: 0 };
+  const gefallen = (b) => [true, false].some((fin) => {
+    const art = list.filter((x) => !!x.fin === fin);
+    return art.length >= SETTLED_MAX && art.every((x) => x.since > b.since);
+  });
+  for (const [k, o] of hier) {
+    const b = vorher.get(k);
+    if (gleich(o, b)) continue;
+    const t = drueben.get(k) || (b && gefallen(b) ? b : null);
+    const e = !t || o.fin ? o : t.fin ? t : spaeter(t, o) ? t : o;
+    const T = t || null0;
+    const V = b || null0;
+    const mehr = (f) => e[f] - T[f] - (o[f] - V[f]);
+    out.wallet = Math.round((num(out.wallet) + mehr('money')) * 100) / 100;
+    const st = (out.stats = { ...part(out.stats) });
+    st.reiseKm = num(st.reiseKm) + mehr('distance') / 1000;
+    st.naviReached = num(st.naviReached) + mehr('naviReached');
+    st.crashes = num(st.crashes) + mehr('crashes');
+    // (gezählt ist er, wo es einen Eintrag gibt: ours zählte ihn, wenn base ihn nicht kannte, theirs, wenn es ihn kennt)
+    st.runs = num(st.runs) + (b ? 1 : 0) - (t ? 1 : 0);
+    const i = list.findIndex((x) => id(x) === k);
+    if (i >= 0) list[i] = e;
+    else list.push(e);
+  }
+  out.settled = trimSettled(list);
+}
+
+/**
+ * Drei Stände zusammenführen: Was ours seit base geändert hat, kommt auf theirs (applyDelta: eine Änderung, die ein Tab
+ * gemacht hat und die dem gelesenen Stand fehlt; base und ours dürfen dann nur die geänderten Teile tragen). Guthaben
+ * und Zähler als Unterschied (wallet, stats, visits, upgrades, stamm, kaugummi – darin Zahlen als Unterschied, Listen
+ * wie die Orte eines Stammgasts ganz), Rekorde als Höchstwert (best), die Folgen des Albums und die gebuchten Streams
+ * (settled) als Vereinigung, jedes andere Feld ganz: Hat ours es geändert, gilt seins. pending, settings, wid, vv und n
+ * regelt tabs.js (hier: die von theirs), era das Zurücksetzen (applyDelta). Ergebnis: ein neuer Stand; base, ours und
+ * theirs bleiben, wie sie sind.
+ */
+export function mergeSave(base, ours, theirs) {
+  const out = kopie(theirs);
+  const B = base || {};
+  for (const k of new Set([...Object.keys(B), ...Object.keys(ours)])) {
+    if (EIGEN.has(k) || k === 'era' || gleich(ours[k], B[k])) continue;
+    if (k === 'wallet') {
+      // (das Megafon erstattet nur einer, refundMegafon: Haben es beide Seiten seit base erstattet, zählt es einmal)
+      const beide = num(ours.megafonRefund) > num(B.megafonRefund) && num(theirs.megafonRefund) > num(B.megafonRefund);
+      out.wallet = Math.round((num(out.wallet) + num(ours.wallet) - num(B.wallet) - (beide ? num(ours.megafonRefund) - num(B.megafonRefund) : 0)) * 100) / 100;
+    }
+    else if (k === 'stats' || k === 'visits' || k === 'upgrades' || k === 'stamm' || k === 'kaugummi') {
+      const v = zaehler(B[k], ours[k], out[k]);
+      if (v === undefined) delete out[k];
+      else out[k] = v;
+    }
+    else if (k === 'best') {
+      // je Rekord der höhere
+      const b = part(B.best);
+      const o = part(ours.best);
+      const t = (out.best = { ...part(out.best) });
+      for (const r of new Set([...Object.keys(b), ...Object.keys(o)])) {
+        if (gleich(o[r], b[r])) continue;
+        if (Number.isFinite(o[r]) && (Number.isFinite(t[r]) || t[r] === undefined)) t[r] = Math.max(num(t[r]), o[r]);
+        else if (r in o) t[r] = kopie(o[r]);
+        else delete t[r];
+      }
+    } else if (k === 'album') {
+      // je Folge (nach ihrer Nummer): die dieser Seite, wenn sie sie seit base angelegt oder geändert hat (etwa die
+      // Erklärung bei der Folge in Valletta, spezial.js), sonst die von drüben
+      const a = cleanAlbum(out.album);
+      const o = cleanAlbum(ours.album);
+      const b = cleanAlbum(B.album);
+      const vorher = new Map(b.list.map((e) => [e.n, e]));
+      const mein = new Map(o.list.filter((e) => !gleich(e, vorher.get(e.n))).map((e) => [e.n, kopie(e)]));
+      const list = a.list.map((e) => mein.get(e.n) || e);
+      for (const [n, e] of mein) if (!a.list.some((x) => x.n === n)) list.push(e);
+      const fin = gleich(o.fin, b.fin) ? {} : { fin: kopie(o.fin) };
+      out.album = cleanAlbum({ ...a, ...fin, n: Math.max(a.n, o.n), list });
+    } else if (k === 'settled') settledMerge(B, ours, theirs, out);
+    else if (ours[k] === undefined) delete out[k];
+    else out[k] = kopie(ours[k]);
+  }
+  return out;
+}
+
+/** Teile, die mergeSave je Schlüssel zusammenführt: Eine Änderung (saveDelta) trägt davon nur die geänderten Schlüssel. */
+const JE_SCHLUESSEL = new Set(['stats', 'visits', 'upgrades', 'stamm', 'kaugummi', 'best']);
+
+/**
+ * Was ein Tab am Spielstand geändert hat, von prev zu cur (src/main/tabs.js merkt es sich, bis kein Stand mehr kommen
+ * kann, dem es fehlt): { reset, era, P, C } – era: die Zeit des Spielstands, in der die Änderung geschah; P und C: die
+ * geänderten Felder vorher und nachher, von Guthaben, Zählern und Rekorden nur die geänderten Schlüssel, vom Album nur
+ * die geänderten Folgen (so bleibt die Änderung klein). reset: Der Spielstand wurde zurückgesetzt (eine neue era), C ist
+ * der ganze neue Inhalt. Ohne Zwischenstand, Einstellungen und Buchführung. Ergebnis null: nichts geändert.
+ */
+export function saveDelta(prev, cur) {
+  const era = typeof prev.era === 'string' ? prev.era : '';
+  if ((typeof cur.era === 'string' ? cur.era : '') !== era) {
+    const C = {};
+    for (const k of Object.keys(cur)) if (!EIGEN.has(k)) C[k] = kopie(cur[k]);
+    return { reset: true, era, P: {}, C };
+  }
+  const P = {};
+  const C = {};
+  for (const k of new Set([...Object.keys(prev), ...Object.keys(cur)])) {
+    if (EIGEN.has(k) || k === 'era' || gleich(prev[k], cur[k])) continue;
+    const p = prev[k];
+    const c = cur[k];
+    if (JE_SCHLUESSEL.has(k) && isObj(p) && isObj(c)) {
+      const pp = (P[k] = {});
+      const cc = (C[k] = {});
+      for (const t of new Set([...Object.keys(p), ...Object.keys(c)])) {
+        if (gleich(p[t], c[t])) continue;
+        if (p[t] !== undefined) pp[t] = kopie(p[t]);
+        if (c[t] !== undefined) cc[t] = kopie(c[t]);
+      }
+    } else if (k === 'album' && isObj(p) && isObj(c)) {
+      const pa = cleanAlbum(p);
+      const ca = cleanAlbum(c);
+      const vorher = new Map(pa.list.map((e) => [e.n, e]));
+      const neu = ca.list.filter((e) => !gleich(e, vorher.get(e.n)));
+      const fin = !gleich(pa.fin, ca.fin);
+      P[k] = { n: pa.n, list: neu.filter((e) => vorher.has(e.n)).map((e) => kopie(vorher.get(e.n))), ...(fin && pa.fin !== undefined ? { fin: kopie(pa.fin) } : {}) };
+      C[k] = { n: ca.n, list: neu.map(kopie), ...(fin && ca.fin !== undefined ? { fin: kopie(ca.fin) } : {}) };
+    } else {
+      if (p !== undefined) P[k] = kopie(p);
+      if (c !== undefined) C[k] = kopie(c);
+    }
+  }
+  return Object.keys(P).length || Object.keys(C).length ? { reset: false, era, P, C } : null;
+}
+
+/**
+ * Eine Änderung d (saveDelta) auf den Stand acc legen: Was sie geändert hat, kommt dazu (mergeSave); ein Zurücksetzen
+ * ersetzt den ganzen Inhalt. Ergebnis: ein neuer Stand (Zwischenstand, Einstellungen und Buchführung die von acc).
+ */
+export function applyDelta(d, acc) {
+  if (!d.reset) return mergeSave(d.P, d.C, acc);
+  const out = {};
+  for (const k of Object.keys(acc)) if (EIGEN.has(k)) out[k] = kopie(acc[k]);
+  return Object.assign(out, kopie(d.C));
+}
+
 /**
  * Jeder Schreibvorgang trägt eine eigene Kennung (wid; Audit 9, Befunde ZS1/ZS6, 16.12.2026): Steht im Speicher eine
  * andere als im Spielstand einer Seite, hat seither ein anderer Tab geschrieben – src/main/tabs.js liest dann neu, bevor
@@ -411,31 +722,50 @@ function writeId() {
   return writer + '.' + ++writes;
 }
 
-export function storeSave(save) {
-  const before = save.wid;
+/**
+ * Den Spielstand schreiben, mit neuer Schreibkennung (wid) und der Buchführung buch ({ vv, n }: src/main/tabs.js).
+ * Ergebnis: der geschriebene Text, oder false, wenn der Speicher ihn nicht nahm (der Spielstand behält dann Kennung und
+ * Buchführung, die er hatte).
+ */
+export function storeSave(save, buch = null) {
+  const alt = { wid: save.wid, vv: save.vv, n: save.n };
   save.wid = writeId();
+  if (buch) {
+    save.vv = buch.vv;
+    save.n = buch.n;
+  }
   const json = JSON.stringify(save);
   // Ist der Speicher voll, weichen erst Bilder des Albums: Guthaben und Rekorde gehen vor
   for (let tries = 0; ; tries++) {
     try {
       localStorage.setItem(KEY, json);
-      return true;
+      return json;
     } catch (e) {
       if (tries > 3 || !trimPictures()) {
-        // (nicht geschrieben: Die Kennung bleibt die des Stands im Speicher)
-        save.wid = before;
+        for (const k of Object.keys(alt)) {
+          if (alt[k] === undefined) delete save[k];
+          else save[k] = alt[k];
+        }
         return false;
       }
     }
   }
 }
 
+/**
+ * Den Spielstand zurücksetzen: die Bilder des Albums löschen; Ergebnis der neue, leere Stand mit einer neuen Zeit (era),
+ * den der Aufrufer schreibt (main.js über src/main/tabs.js): Was ein anderer Tab vorher geändert hat und dem Stand im
+ * Speicher noch fehlt, trägt er nicht mehr nach – Gelöschtes kommt nicht zurück. Der alte Stand bleibt bis dahin im
+ * Speicher stehen: Ein anderer Tab, der im Augenblick dazwischen liest, fände sonst keinen (Durchsicht der Folge zu
+ * Audit 9, 17.12.2026: Er hielt den leeren für den Nachfolger seines Stands und schrieb sein Guthaben als Minus zurück).
+ */
 export function resetSave() {
   try {
-    localStorage.removeItem(KEY);
     localStorage.removeItem(PIC_KEY);
   } catch (e) {
     /* egal */
   }
-  return structuredClone(DEFAULT_SAVE);
+  const fresh = structuredClone(DEFAULT_SAVE);
+  fresh.era = writeId();
+  return fresh;
 }

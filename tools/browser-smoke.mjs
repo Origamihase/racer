@@ -456,9 +456,23 @@ try {
     throw new Error(`${e.message.split('\n')[0]} · 1. Tab ${JSON.stringify(await stand(page))} · 2. Tab ${JSON.stringify(await stand(page2))}`);
   });
   const erst = await page.evaluate(() => ({ money: __MA.game.over.money, wallet: __MA.save.wallet, runs: __MA.save.stats.runs }));
-  // (gelesen im ersten Tab, der gebucht hat: Andere Tabs sehen localStorage erst etwas später)
+  // (gelesen im ersten Tab, der gebucht hat: Andere Tabs sehen localStorage erst etwas später. Schrieb der zweite im
+  // selben Augenblick – unter Last kennt er die Buchung dann noch nicht und schreibt über sie hinweg –, liest der erste
+  // das, führt zusammen und schreibt die Buchung zurück: src/main/tabs.js payBack, hinten mit gedrosselten Zeitgebern
+  // etwa eine Sekunde später. Darauf warten, statt nur einmal zu lesen; Folge zu Audit 9, 17.12.2026)
+  const sollGeld = Math.round((vorher.wallet + erst.money) * 100) / 100;
+  await page
+    .waitForFunction(
+      ([geld, runs]) => {
+        const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
+        return Math.abs(s.wallet - geld) < 0.011 && s.stats.runs === runs;
+      },
+      [sollGeld, vorher.stats.runs + 1],
+      { timeout: 20_000, polling: 250 },
+    )
+    .catch(() => {});
   const nachher = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
-  pruefe(Math.abs(nachher.wallet - Math.round((vorher.wallet + erst.money) * 100) / 100) < 0.011 && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht: vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
+  pruefe(Math.abs(nachher.wallet - sollGeld) < 0.011 && nachher.stats.runs === vorher.stats.runs + 1, `1. Tab nicht genau einmal gebucht (nach bis zu 20 s): vorher ${vorher.wallet} + ${erst.money}, jetzt ${nachher.wallet}, Streams ${vorher.stats.runs} → ${nachher.stats.runs}`);
   pruefe(nachher.pending && nachher.pending.tab !== vorher.pending.tab, 'der Zwischenstand des 2. Tabs fehlt');
   await page2.close();
   console.log('✓ zwei Tabs: der zweite bucht nichts doppelt, der erste endet gebucht');

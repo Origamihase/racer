@@ -41,7 +41,7 @@ import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
-import { loadSave, storeSave, resetSave, refundMegafon, megafonNoteSeen, loadPictures, SAVE_KEY } from './save.js';
+import { loadSave, resetSave, refundMegafon, megafonNoteSeen, loadPictures, SAVE_KEY } from './save.js';
 import { Game } from './game/game.js';
 import { Radio } from './radio.js';
 import { WAVE } from './game/wave.js';
@@ -108,12 +108,13 @@ const megafonBack = refundMegafon(save);
 // Endete die Seite zuletzt mitten im Stream (Tab zu, neu geladen, Absturz, Handy-Akku), bucht der Start ihn: Der Titel
 // sagt bis zur nächsten Fahrt, was er gebracht hat (save.streamNote)
 // (… aber nicht, solange er in einem anderen Tab noch läuft: Den bucht jener Tab selbst – main/tabs.js)
+// (jeder Schreibvorgang geht durch tabs: Er liest vorher neu, wenn ein anderer Tab seither geschrieben hat, und führt
+// zusammen – main/tabs.js write)
 const recovered = tabs.recover();
-if (megafonBack || recovered) storeSave(save);
+if (megafonBack || recovered) tabs.write();
 // Startort des nächsten Streams (game/starts.js): zufällig gezogen, nie der vom letzten Mal, oder auf der Karte gewählt;
 // im Titel wartet der Wagen schon dort
-let startId = upcomingStart(save);
-storeSave(save);
+let startId = tabs.write(() => upcomingStart(save));
 let shopRefund = 0;
 let mapHudT = 0; // die Navi-Zeile des HUD folgt der Fahrt viermal je Sekunde
 let turnIns = null; // ihre letzte Ansage (NavModel.instruction), auch für die Tipps der ersten Minuten
@@ -477,13 +478,10 @@ xxl.on((e) => {
   game.onTrip(e);
   // an der angesagten Ausfahrt vorbei: Die Fahrt plant neu, das Navi im Auto zeigt es
   if (e.type === 'fork' && e.wrong && game.running) xxlNav.replanned();
-  if (game.running && (e.type === 'arrive' || e.type === 'pass')) {
-    recordVisit(save, e.place);
-    storeSave(save);
-  }
+  if (game.running && (e.type === 'arrive' || e.type === 'pass')) tabs.write(() => recordVisit(save, e.place));
 });
 // eine Runde am Kaugummiautomaten ist fertig: Das Kaugummi-Heft (save.kaugummi) bleibt
-game.onKaugummi = () => storeSave(save);
+game.onKaugummi = () => tabs.write();
 // Krümmung (1/m, links positiv) und Steigung unter dem Wagen für die Lenkung: course.fill() misst sie am Ende jedes
 // Bildes, also genau dort, wo das nächste beginnt; beim Fahren gehen sie mit den Eingaben (ctl) an game.update
 const courseEnv = { kappa: 0, grade: 0 };
@@ -574,10 +572,7 @@ const menus = new Menus(app, {
   back: () => {},
   radioLabel: () => radioButtonLabel(),
   dataFor: (name, data) => {
-    if (name === 'shop' && save.megafonNote) {
-      shopRefund = megafonNoteSeen(save);
-      storeSave(save);
-    }
+    if (name === 'shop' && save.megafonNote) tabs.write(() => (shopRefund = megafonNoteSeen(save)));
     if (name === 'shop') return { wallet: save.wallet, upgrades: save.upgrades, refund: shopRefund };
     if (name === 'settings') return { ...settings, speechSupported: speech.supported };
     if (name === 'title') return save;
@@ -591,6 +586,8 @@ const menus = new Menus(app, {
   },
   buy: (id) => {
     const it = SHOP.find((x) => x.id === id);
+    // (mit dem neuesten Guthaben entscheiden: Ein anderer Tab hat vielleicht seither gebucht oder gekauft)
+    tabs.fresh();
     const lvl = save.upgrades[id] || 0;
     if (!it || lvl >= UPGRADE_LIMITS[id]) return false;
     const price = shopPrice(it, lvl);
@@ -599,27 +596,30 @@ const menus = new Menus(app, {
       audio.bad();
       return false;
     }
-    save.wallet = Math.round((save.wallet - price) * 100) / 100;
-    save.upgrades[id] = lvl + 1;
-    storeSave(save);
+    tabs.write(() => {
+      save.wallet = Math.round((save.wallet - price) * 100) / 100;
+      save.upgrades[id] = lvl + 1;
+    });
     audio.coin();
     applyCosmetics();
     return true;
   },
   setting: (key, value) => {
     settings[key] = value;
-    save.settings = settings;
-    storeSave(save);
+    tabs.write(() => (save.settings = settings));
     applySettings(key);
   },
   resetSave: () => {
     // (die Zeile zum erstatteten Megafon gilt dem gelöschten Guthaben und verschwindet mit ihm)
     shopRefund = 0;
-    const fresh = resetSave();
-    for (const k of Object.keys(save)) delete save[k];
-    Object.assign(save, fresh);
+    // (eine neue Zeit des Spielstands, era: Was ein anderer Tab vorher geändert hat und dem Stand im Speicher noch fehlt,
+    // trägt er danach nicht mehr nach – Gelöschtes kommt nicht zurück; save.js resetSave, main/tabs.js reload)
+    tabs.write(() => {
+      const fresh = resetSave();
+      for (const k of Object.keys(save)) delete save[k];
+      Object.assign(save, fresh);
+    });
     settings = save.settings;
-    storeSave(save);
     applyCosmetics();
     applySettings();
   },
@@ -694,8 +694,10 @@ function applySettings(key) {
  * Wagen steht sofort in dessen Ladepark (wie beim Titel), die Karte bekommt das neue Navi. null: dort kann keiner beginnen.
  */
 function pickStart(key) {
-  if (state !== 'title' || !chooseStart(save, key)) return null;
-  storeSave(save);
+  if (state !== 'title') return null;
+  tabs.fresh();
+  if (!chooseStart(save, key)) return null;
+  tabs.write();
   startId = save.startNext;
   xxlStart(true);
   applyCosmetics();
@@ -712,8 +714,7 @@ function toTitle() {
   ui.show(false);
   speech.stopAll();
   game.startTitle();
-  startId = upcomingStart(save);
-  storeSave(save);
+  startId = tabs.write(() => upcomingStart(save));
   xxlStart(true);
   applyCosmetics();
   menus.hide();
@@ -751,10 +752,11 @@ function startRun() {
   // aus sein“). (Audit 8, Befund UT-2, 16.12.2026: Es lief aus dem Titel oder dem Stream davor weiter)
   radio.off();
   tabs.begin();
-  save.streamNote = null;
   // der Stream beginnt im Startort, den der Titel zeigt (nach einem Neustart aus der Pause in einem neu gezogenen)
-  startId = useStart(save, upcomingStart(save));
-  storeSave(save);
+  startId = tabs.write(() => {
+    save.streamNote = null;
+    return useStart(save, upcomingStart(save));
+  });
   // der erste Zwischenstand gleich nach dem Losfahren: Ein anderer Tab mit offenem Stream erfährt so bald davon
   interimT = 1;
   menus.hide();
@@ -803,8 +805,8 @@ function pause() {
 function bookRun(o) {
   if (o.booked) return o.booked;
   // Guthaben, Rekord (Reisemeter) und Statistik; der Zwischenstand des Streams ist damit erledigt (save.js)
+  // (tabs.settle schreibt den Spielstand)
   o.booked = tabs.settle({ money: o.money, distance: o.distance, peakViewers: o.peakViewers, naviReached: o.stats.naviReached, crashes: o.stats.crashes });
-  storeSave(save);
   return o.booked;
 }
 
@@ -847,8 +849,8 @@ function toDrive() {
 // Fahrt, Prüfstand) lesen und bewegen Wagen, Kameras und Spielzustand von hier; was sie davon brauchen, steht in diesem
 // Kontext. Was sich nie ändert, steht als Wert darin, was main.js neu setzt, als Getter (und Setter, wo sie es stellen).
 setSceneContext({
-  // Spiel, Welt, Wagen und Oberfläche
-  game, save, xxl, traffic, gegen, pickups, scenery, popStand, tesla, cockpit, facecam, adams, audio, speech, input, ui, menus, stopBtn, fxState,
+  // Spiel, Spielstand (jeder Schreibvorgang über tabs.write), Welt, Wagen und Oberfläche
+  game, save, tabs, xxl, traffic, gegen, pickups, scenery, popStand, tesla, cockpit, facecam, adams, audio, speech, input, ui, menus, stopBtn, fxState,
   // Renderer, Szenen, Kameras und Render-Ziele (main/bild.js, main/aufwaermen.js)
   renderer, scene, sky, camera, cockpitCam, rearCam, sideCam, photoCam, worldRT, mirrorRT, sideRT, compScene, compCam, U, windshield, auto, sideOn, DEBUG,
   // aus main/kameras.js, main/bild.js und main/fahrt.js (für die Szenen)
@@ -1074,7 +1076,7 @@ function step(dt, { render = true, t } = {}) {
   if (input.take('mute')) {
     settings.sound = !settings.sound;
     applySettings('sound');
-    storeSave(save);
+    tabs.write();
     ui.toast(settings.sound ? '🔊 Ton an' : '🔇 Ton aus', 'info');
     menus.refresh('settings');
   }
@@ -1082,7 +1084,7 @@ function step(dt, { render = true, t } = {}) {
   if (input.take('chat')) {
     settings.chat = !settings.chat;
     applySettings('chat');
-    storeSave(save);
+    tabs.write();
     menus.refresh('settings');
   }
 
@@ -1563,6 +1565,10 @@ document.addEventListener('visibilitychange', () => {
 // nur in den bfcache und kommt zurück – dann meldet sie sich nicht ab. Ein nachgestelltes Ereignis der Prüfstände hat
 // kein persisted und schreibt nur den Zwischenstand)
 window.addEventListener('pagehide', (e) => storeInterim(e.persisted === false));
+// der Browser friert die verborgene Seite ein (Chromium, Page Lifecycle): Danach läuft hier nichts mehr, vielleicht wird
+// sie verworfen – was dem Spielstand im Speicher noch fehlt, jetzt schreiben (main/tabs.js interim; Durchsicht der Folge
+// zu Audit 9, 17.12.2026)
+document.addEventListener('freeze', () => storeInterim());
 // Zwei Tabs (Audit 3, Befund 7): Schreibt ein anderer Tab den Spielstand, liest dieser ihn neu – sonst schriebe er beim
 // nächsten Speichern ein altes Guthaben zurück. Startet dort ein Stream, während hier einer offen ist, endet dieser
 // (main/tabs.js sync)
