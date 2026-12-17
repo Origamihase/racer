@@ -340,7 +340,7 @@ export class Speech {
     const v = VOICES[item.voiceKey] || VOICES.board;
     // (ein Satz mit opts.wortlaut steht erst jetzt fest; gilt er nicht mehr, entfällt er, und der nächste ist dran)
     if (item.opts.wortlaut) {
-      const text = item.opts.wortlaut();
+      const text = rufe(item.opts.wortlaut, 'Sprache');
       if (!text) {
         rufe(item.opts.onDrop, 'Sprache');
         this.pump();
