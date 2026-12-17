@@ -8,7 +8,7 @@
 //   node tools/verhaftung-test.mjs
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { CHAT, VERHAFTET, STADTPOLIZEI, VOICES, DURCHSAGEN } from '../src/data.js';
+import { CHAT, VERHAFTET, STADTPOLIZEI, VOICES, DURCHSAGEN, BUSSGELD, REPARATUR } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -45,6 +45,10 @@ const crash = (g, behavior) => {
   ok(car.halt === true, 'der Streifenwagen hält nicht an');
   ok(g.over && g.over.stats.crashes === 2, 'der Rempler mit der Polizei zählt nicht als Rempler');
   ok(g.over && g.over.damage && g.over.damage.hits === 2, `Abrechnung: ${g.over && g.over.damage && g.over.damage.hits} Rempler statt 2`);
+  // Schaden und Strafe (der Eigentümer, 17.12.2026): der Rempler unter „Schäden“, die Strafe als eigene Zeile
+  ok(BUSSGELD.polizei >= 5 * BUSSGELD.blitzer, 'die Strafe ist nicht saftig');
+  ok(g.over && g.over.breakdown['Strafe Polizei Gifhorn'] === -BUSSGELD.polizei, `Strafe in der Abrechnung: ${g.over && g.over.breakdown['Strafe Polizei Gifhorn']}`);
+  ok(g.over && g.over.breakdown['Schäden'] <= -2 * REPARATUR.bump, `Schäden in der Abrechnung: ${g.over && g.over.breakdown['Schäden']}`);
   const said = sim.log.say.slice(say0);
   ok(said.some((s) => s.text === VERHAFTET.durchsage && s.voice === 'kassandra'), 'die Sprachdurchsage zur Stadtpolizei fehlt');
   ok(said.some((s) => s.text === VERHAFTET.omi), 'OMI sagt nicht, dass die Polizei angehalten hat');
@@ -74,7 +78,7 @@ const crash = (g, behavior) => {
   ok(STADTPOLIZEI.length >= 4, 'zu wenig Fragen an die Stadtpolizei');
   const all = STADTPOLIZEI.flatMap((q) => [q.frage, q.antwort, q.quelle]);
   ok(new Set(all).size === all.length, 'Gespräch: doppelte Zeilen');
-  ok(STADTPOLIZEI.every((q) => q.frage.endsWith('?') && q.antwort.length > 20 && /\d{4}/.test(q.quelle)), 'jede Frage mit „?“, jede Antwort mit einer Quelle samt Jahr');
+  ok(STADTPOLIZEI.every((q) => q.frage.endsWith("?") && q.antwort.length > 20 && /\d{4}/.test(q.quelle)), 'jede Frage mit „?“, jede Antwort mit einer Quelle samt Jahr');
   // keine Gags über Verletzungen, Tod, Krankheit; keine Gewalt; keine echten Namen aus dem Gifhorn-Supermarkt
   const BANNED = /Zukunftsadam|tot\b|Tod|gestorben|krank|Krankenhaus|verletz|Unfall|Winkler|Drachenlord|Handschell|gefesselt|Schlag|Waffe/i;
   for (const t of [...all, VERHAFTET.omi, VERHAFTET.sub, ...CHAT.verhaftet]) ok(!BANNED.test(t), `verbotenes Wort: ${t}`);
