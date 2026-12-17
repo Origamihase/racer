@@ -111,6 +111,8 @@ export class Speech {
       // (Kevin, das Sprachdurchsagenkind: eine andere Stimme als seine Nachbarn, wo das Gerät eine hat; den Rest
       // machen Höhe und Tempo, VOICES)
       kevin: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
+      // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt
+      stadtpolizei: [/Conrad/i, /Killian/i, /Markus/i, /Stefan/i, /Florian/i, /Yannick/i, /Google Deutsch/i],
     }[key] || [];
     for (const free of tiers) {
       for (const re of pref) {
