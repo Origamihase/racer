@@ -144,7 +144,8 @@ function ramp(b, zQ, dQ, near) {
 }
 
 /** Bugvisier, hochgeklappt um das Scharnier an der Oberkante des Bugs (Stirn bei zQ, nach −z). */
-const VISOR = { len: 12, ang: 1.22 };
+// (ang 1,40 rad: Die Unterkante hängt 5,2 m über dem Kai, über der Orbit-Kamera, die bis 4,8 m steigt; mit 1,22 waren es 4,2)
+const VISOR = { len: 12, ang: 1.4 };
 function visor(b, zQ, near) {
   const { F } = b;
   const top = S.top;
@@ -181,7 +182,7 @@ function visor(b, zQ, near) {
     // die offene Seite zum Schiff: innen grau
     face(F, P(-half(0), bot(0), 0), P(half(0), bot(0), 0), P(half(0), top, 0), P(-half(0), top, 0), [0, 0, 1], C.visorIn);
     if (near) {
-      F.box(0, -0.35, -VISOR.len * 0.97, 0.5, 0.35, 0.5, C.steelDark);
+      F.box(0, -0.37, -VISOR.len * 0.97, 0.5, 0.35, 0.5, C.steelDark);
       // Spanten auf der Unterseite
       for (const t of [0.3, 0.55, 0.78]) {
         const w = half(t) - 0.4;
@@ -237,7 +238,8 @@ function ferry(b, bow) {
     wallX(F, s * IN, 0.12, 0.95, zA, zB, -s, C.safety);
     wallX(F, s * IN, 0.95, D, zA, zB, -s, C.lining);
     if (near) {
-      for (let z = zA + 2; z < zB - 1; z += 4) F.box(s * (IN - 0.12), 0.95, z, 0.24, D - 0.95, 0.3, C.rib, { skip: s > 0 ? 'tbr' : 'tbl' });
+      // (Spanten bis unter die Querträger der Decke, die bei denselben z liegen)
+      for (let z = zA + 2; z < zB - 1; z += 4) F.box(s * (IN - 0.12), 0.95, z, 0.24, D - 1.4, 0.3, C.rib, { skip: s > 0 ? 'tbr' : 'tbl' });
       // Türen zu den Treppenhäusern, darüber das grüne Notausgangszeichen
       for (const z of [zA + 15, zA + 51]) {
         b.at(s * (IN - 0.01), 0, z, -s * Math.PI / 2, () => {
@@ -249,7 +251,9 @@ function ferry(b, bow) {
   }
   // unter dem Autodeck die Stirn des Rumpfs am Kai (darüber liegt die Fahrbahn; ohne sie sähe man vom Kai aus unter
   // der Fahrbahn hindurch von innen auf die Bordwand)
-  wallZ(F, zQ, -IN, IN, S.keel, 0, dQ, C.hull);
+  // (unter den Gehstegen erst ab deren Stirn, die bis −0,5 m reicht: sonst lägen beide in einer Ebene)
+  wallZ(F, zQ, -WALK, WALK, S.keel, 0, dQ, C.hull);
+  for (const s of [-1, 1]) wallZ(F, zQ, Math.min(s * WALK, s * IN), Math.max(s * WALK, s * IN), S.keel, -0.5, dQ, C.hull);
   // Decke des Autodecks mit Querträgern; dazwischen Leuchten
   flat(F, -IN, IN, zA, zB, D, C.ceiling, true);
   if (near) {
@@ -276,10 +280,13 @@ function ferry(b, bow) {
     if (bow) windowsZ(b, -1, d.z1, -d.w, d.w, yw, hw, near, 2.4);
     else windowsZ(b, 1, d.z0, -d.w, d.w, yw, hw, near, 2.4);
     // Kante des Dachs
-    if (near) F.box(0, d.y1, (d.z0 + d.z1) / 2, 2 * d.w + 0.14, 0.18, d.z0 - d.z1 + (bow ? 0 : 0.14), C.deckLight, { skip: 'b' + (bow ? 'f' : 'k') });
+    // (am Bug endet sie 2 cm vor der Stirn des Decks: Auf dem obersten steht dort die Brücke mit ihrer Stirn in derselben Ebene)
+    // (am Heck reicht sie nur am offenen Ende 7 cm über die Stirn, nicht über den Übergang in die Kante der Bug-Hälfte)
+    if (near) F.box(0, d.y1, (d.z0 + d.z1) / 2 + (bow ? 0.01 : 0.035), 2 * d.w + 0.14, 0.18, d.z0 - d.z1 + (bow ? -0.02 : 0.07), C.deckLight, { skip: 'b' + (bow ? 'f' : 'k') });
   }
-  // Rettungsboote auf dem Dach des untersten Aufbaus, an beiden Seiten
-  for (const s of [-1, 1]) for (const z of bow ? [-15] : [-36, -46, -56]) lifeboat(b, s * 9.55, 9.2, z, near);
+  // Rettungsboote auf dem Dach des untersten Aufbaus, an beiden Seiten: frei vor der Wand von Deck 2 (±8,6 m), die
+  // Davits außen davor, das Boot über der Kante von Deck 1
+  for (const s of [-1, 1]) for (const z of bow ? [-15] : [-36, -46, -56]) lifeboat(b, s * 9.95, 9.2, z, near);
   if (bow) {
     // Brücke mit Nocken über die Bordwand hinaus, Fenster nach vorn und an den Enden der Nocken; Radarmast
     F.box(0, 14.2, -21, 17.2, 2.7, 10, C.white, { skip: 'b' });
@@ -326,7 +333,8 @@ function ferry(b, bow) {
       railing(b, [-8.45, -24.1], [8.45, -24.1], 11.98);
     }
   }
-  return { w: 2 * B, d: Ln, h: bow ? 24.5 : 22, centre: false };
+  // (keel: der Rumpf reicht unter den Boden bis in das Becken, citykit-test)
+  return { w: 2 * B, d: Ln, h: bow ? 24.5 : 22, centre: false, keel: S.keel };
 }
 
 defs.faehre_heck = { kind: 'terminal', far: true, low: 1, make: (b) => ferry(b, false) };
@@ -360,16 +368,18 @@ defs.checkin_dach = {
       F.cyl(sx * DACH.post, 0.25, sz * 4.2, 0.2, 0.2, y - 0.25, C.post, { seg: near ? 10 : 6, top: false });
     }
     F.rbox(0, y, 0, w, 0.95, d, 0.25, C.canopy, { seg: near ? 2 : 1, ks: [0.86, 1] });
-    L.rbox(0, y, 0, w, 0.002, d, 0.25, C.soffit, { seg: near ? 2 : 1, top: false, bottom: true, flat: true });
+    // Untersicht: nur die Fläche unten (ohne Mantel, der sonst 2 mm hoch in den Seiten des Dachs läge)
+    L.rbox(0, y, 0, w, 0.002, d, 0.25, C.soffit, { seg: near ? 2 : 1, top: false, bottom: true, flat: true, sides: false });
     // Band in der Farbe der Überfahrt (die Kante des Dachs)
     T.rbox(0, y + 0.25, 0, w + 0.08, 0.55, d + 0.08, 0.27, 0xffffff, { seg: near ? 2 : 1, top: false });
     if (near) {
       for (const x of [-6, -2, 2, 6]) for (const z of [-3.5, 0, 3.5]) flat(L, x - 1.1, x + 1.1, z - 0.3, z + 0.3, y - 0.012, C.warm, true);
       // Spursignale: wer zur Überfahrt fährt, sieht auf seiner Spur den grünen Pfeil, auf der Gegenspur das rote Kreuz
       for (const sz of [-1, 1]) {
+        // (verkleinert dicht unter dem Dach: Unterkante 5,05 m, über der Orbit-Kamera, die bis 4,8 m steigt)
         b.at(0, 0, sz * (d / 2 - 0.4), sz > 0 ? 0 : Math.PI, () => {
-          laneSignal(b, 1.8, y - 1.05, 0, true);
-          laneSignal(b, -1.8, y - 1.05, 0, false);
+          b.xf([1.8, y - 0.55, 0], [0, 0, 0], 0.55, () => laneSignal(b, 0, 0, 0, true));
+          b.xf([-1.8, y - 0.55, 0], [0, 0, 0], 0.55, () => laneSignal(b, 0, 0, 0, false));
         });
       }
     }
@@ -443,10 +453,11 @@ defs.terminalhaus = {
         const door = i === (cols - 1) / 2 && y0 < 1;
         G.rect(x, y0, 0.02, cw - 0.16, hh, door ? C.glass : C.glassLight, { g: [1.12, 0.8] });
       }
-      if (near) F.box(x - cw / 2, 0, 0.05, 0.12, h - 1.3, 0.1, C.frame, { skip: 'b' });
+      if (near) F.box(x - cw / 2, 0, 0.05, 0.12, h - 1.3, 0.1, C.frame, { skip: 'bk' });
     }
-    if (near) F.box(cols * cw / 2, 0, 0.05, 0.12, h - 1.3, 0.1, C.frame, { skip: 'b' });
-    F.box(0, 3.7, 0.05, w - 2.6, 0.3, 0.1, C.frame);
+    if (near) F.box(cols * cw / 2, 0, 0.05, 0.12, h - 1.3, 0.1, C.frame, { skip: 'bk' });
+    // (der Riegel 1 cm vor den Pfosten: sonst lägen ihre Vorderseiten in einer Ebene)
+    F.box(0, 3.7, 0.06, w - 2.6, 0.3, 0.1, C.frame, { skip: 'k' });
     // Seiten und Rückseite: Fensterbänder in beiden Geschossen
     for (const y of [1.0, 4.3]) {
       for (const s of [-1, 1]) windowsX(b, s, w / 2, -1, -d + 1, y, 1.6, near, 1.4);
@@ -776,7 +787,8 @@ defs.tower = {
     F.cyl(1.2, 33.8, 0, 0.06, 0.04, 4, C.rail, { seg: 4 });
     F.cyl(-1.4, 33.8, 0.8, 0.08, 0.05, 2.6, C.rail, { seg: 4 });
     if (near) L.disc(1.2, 37.85, 0, 0.12, 0xff5a4a, { up: true });
-    return { w: 12, d: 10.5, h: 38, centre: true };
+    // (Sockel z −1 … 7 mit den Fenstern davor, Kanzel bis z −5,2: d deckt beides um die Mitte)
+    return { w: 12, d: 14.4, h: 38, centre: true };
   },
 };
 
@@ -819,9 +831,10 @@ defs.prellbock = {
       F.rod([s * RAIL.gauge, RAIL.top + 1.1, 0], [s * RAIL.gauge, RAIL.top, 1.9], 0.1, C.steelDark, { seg: 5 });
     }
     F.box(0, y, -0.25, 3.0, 0.55, 0.3, C.safety);
-    if (near) for (let i = 0; i < 5; i++) F.box(-1.2 + i * 0.6, y, -0.41, 0.3, 0.55, 0.02, C.soot, { skip: 'bk' });
+    // Streifen vorn auf dem Balken (zum Zug hin, −z; die Seite am Balken bleibt weg – bis 17.12. fehlte die vordere)
+    if (near) for (let i = 0; i < 5; i++) F.box(-1.2 + i * 0.6, y, -0.41, 0.3, 0.55, 0.02, C.soot, { skip: 'bf' });
     for (const s of [-1, 1]) {
-      b.xf([s * 0.88, y + 0.27, -0.4], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, -0.35, 0, 0.17, 0.17, 0.35, C.steel, { seg: near ? 8 : 5, bottom: true }));
+      b.xf([s * 0.88, y + 0.27, -0.4], [Math.PI / 2, 0, 0], 1, () => F.cyl(0, -0.35, 0, 0.17, 0.17, 0.35, C.steel, { seg: near ? 8 : 5, top: false, bottom: true }));
     }
     return { w: 3.0, d: 2.8, h: y + 0.6, centre: true };
   },
@@ -853,7 +866,8 @@ defs.autozug_wagen = {
     F.box(0, y0, 0, 3.0, 0.35, l, ZUG.wagonDark);
     F.box(0, y0 + 2.7, 0, 3.0, 0.3, l, ZUG.deck);
     F.box(0, y0 + 5.2, 0, 3.1, 0.35, l, ZUG.wagon);
-    for (let i = 0; i <= 8; i++) for (const s of [-1, 1]) F.box(s * 1.42, y0 + 0.35, -12.8 + i * 3.2, 0.16, 4.85, 0.22, ZUG.wagon, { skip: 'b' });
+    // (Pfosten außen 2 cm vor der Seite des Zwischendecks, nicht in ihrer Ebene)
+    for (let i = 0; i <= 8; i++) for (const s of [-1, 1]) F.box(s * 1.44, y0 + 0.35, -12.8 + i * 3.2, 0.16, 4.85, 0.22, ZUG.wagon, { skip: 'b' });
     if (near) for (const s of [-1, 1]) F.box(s * 1.45, y0 + 1.6, 0, 0.08, 0.12, l, C.white);
     // Autos auf beiden Ebenen (je Wagen dieselben)
     for (let i = 0; i < 5; i++) {
@@ -1048,7 +1062,11 @@ export function buildTerminalGround(core, t) {
     const low = -0.06;
     const outer = a.x0 < cx ? a.x0 : a.x1;
     wallX(F, outer, low, A.y, -a.u1, -a.u0, outer < cx ? -1 : 1, mix(C.apron[0], 0x000000, 0.12), { flat: true });
-    for (const [u, sz] of [[a.u0, 1], [a.u1, -1]]) wallZ(F, -u, a.x0, a.x1, low, A.y, sz, mix(C.apron[0], 0x000000, 0.12), { flat: true });
+    // (an der Kaikante keine Stirn: dort schließen Kante und Kaimauer, und die Stirn läge genau in der Ebene der Mauer)
+    for (const [u, sz] of [[a.u0, 1], [a.u1, -1]]) {
+      if (t.quay !== null && t.sea && Math.abs(u - t.quay) < 0.01) continue;
+      wallZ(F, -u, a.x0, a.x1, low, A.y, sz, mix(C.apron[0], 0x000000, 0.12), { flat: true });
+    }
   }
   for (const m of t.marks) flat(G, m.x0, m.x1, -m.u1, -m.u0, A.y + 0.004, m.col === 'yellow' ? C.markYellow : C.markWhite, false, { flat: true });
   let sea = null;
@@ -1088,7 +1106,9 @@ export function buildTerminalGround(core, t) {
     for (let i = 0; i < xs.length; i++) {
       for (const z of [z0, zEnd]) {
         pos.push(xs[i], W.y, z);
-        uv.push(xs[i] - cx, -z);
+        // (v vom Übergang aus gezählt, in Fahrtrichtung wachsend: Die Abfahrt endet dort mit 0, die Ankunft beginnt mit 0;
+        // sonst sprang das Wellenmuster auf einer Linie quer über das ganze Becken)
+        uv.push(xs[i] - cx, t.arrival ? -z : -z - t.len);
       }
       if (i > 0) {
         // Vorderseite nach oben, gleich in welcher Richtung das Becken liegt

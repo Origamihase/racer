@@ -1205,7 +1205,8 @@ class Part {
 
   /**
    * Körper mit runden senkrechten Kanten: Grundriss w × d um (x, z), Eckradius r, Höhe h ab y.
-   * o.prof = [[Einzug, Höhe], …] für Fasen und Absätze, o.ks Helligkeit je Profilpunkt, o.seg Teilung der Ecken.
+   * o.prof = [[Einzug, Höhe], …] für Fasen und Absätze, o.ks Helligkeit je Profilpunkt, o.seg Teilung der Ecken,
+   * o.sides: false lässt die Mantelfläche weg (nur die Deckel, etwa eine Untersicht unter einem Körper ohne Boden).
    */
   rbox(x, y, z, w, h, d, r0, col, o = {}) {
     const seg = o.seg ?? 3;
@@ -1215,7 +1216,7 @@ class Part {
     const rings = prof.map(([ins]) => roundRing(w - 2 * ins, d - 2 * ins, Math.max(r - ins, 0), seg));
     const n = rings[0].length;
     const oo = { ...o, gy: o.g ? [y + prof[0][1], y + prof[prof.length - 1][1]] : undefined };
-    for (const b of profBands(prof.map(([ins, yy]) => [-ins, yy]), o.crease ?? 0.72)) {
+    for (const b of o.sides === false ? [] : profBands(prof.map(([ins, yy]) => [-ins, yy]), o.crease ?? 0.72)) {
       const A = rings[b.j];
       const B = rings[b.j + 1];
       const y0 = y + prof[b.j][1];

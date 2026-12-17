@@ -388,7 +388,8 @@ export class Towns {
     const tz = PT[1] - az;
     const tl = Math.hypot(tx, tz);
     at(TERM.cx + sea.reach, um);
-    const h = it.hole ?? (it.hole = { x: 0, z: 0, tx: 0, tz: 1, half: 0, r0: 0, r1: 0, skew: 0, d: 0, it });
+    // (drop: der Wasserspiegel unter der Straße, für den Fangboden unter engen Kurven wie bei Brücken und Flüssen)
+    const h = it.hole ?? (it.hole = { x: 0, z: 0, tx: 0, tz: 1, half: 0, r0: 0, r1: 0, skew: 0, d: 0, drop: -sea.y, it });
     h.x = ax;
     h.z = az;
     h.tx = tx / tl;

@@ -373,13 +373,27 @@ ok(builds >= 10 && built.some((q) => q.sec.kind === 'ab'), `Bänder gebaut (${bu
   const bridges = [...mk(1, 10, false), ...mk(1, 20, false), ...mk(1, 60, false)];
   const bands = [...mk(3, 5, true), ...mk(3, 30, true), ...mk(3, 40, true), ...mk(3, 50, true), ...mk(3, 70, true)];
   let shown = 0;
-  const ctx = { holeList: [], bridges: { holes: bridges }, bands: { holes: bands, showHoled: () => shown++ } };
+  let townsShown = 0;
+  const ctx = { holeList: [], bridges: { holes: bridges }, bands: { holes: bands, showHoled: () => shown++ }, towns: { holes: [], showHoled: () => townsShown++ } };
   const got = XxlWorld.prototype.mergeHoles.call(ctx);
   const per = new Map();
   for (const h of got) per.set(h.it, (per.get(h.it) || 0) + 1);
   const whole = items.every((it) => (it.holed ? per.get(it) === it.n : !per.has(it)));
   const holed = items.map((it) => (it.holed ? 1 : 0)).join('');
-  ok(got.length <= HOLES - 1 && whole && holed === '11011100' && shown === 1, `Löcher vergeben: ${got.length} (${holed}), je Stück ganz: ${whole}`);
+  ok(got.length <= HOLES - 1 && whole && holed === '11011100' && shown === 1 && townsShown === 1, `Löcher vergeben: ${got.length} (${holed}), je Stück ganz: ${whole}`);
+  // dazu die Hafenbecken zweier Terminals (Abfahrt und Ankunft einer Fähre, je ein Loch, towns.js seaHole): Sie zählen
+  // nach Nähe mit wie Brücken und Flüsse, und danach zeigen die Orte ihr Wasser nur mit Loch (showHoled)
+  for (const it of items) it.holed = null;
+  const ab = { holed: null, n: 1 };
+  const an = { holed: null, n: 1 };
+  const terms = [{ d: 15, it: ab }, { d: 25, it: an }];
+  shown = 0;
+  townsShown = 0;
+  const ctx2 = { holeList: [], bridges: { holes: bridges }, bands: { holes: bands, showHoled: () => shown++ }, towns: { holes: terms, showHoled: () => townsShown++ } };
+  const got2 = XxlWorld.prototype.mergeHoles.call(ctx2);
+  const holed2 = [...items, ab, an].map((it) => (it.holed ? 1 : 0)).join('');
+  // nach Nähe: Band 5 (3), Brücke 10, Becken 15, Brücke 20, Becken 25, Band 30 (3) = 10, dann passt nur noch Brücke 60
+  ok(got2.length === HOLES - 1 && holed2 === '1111100011' && got2.includes(terms[0]) && got2.includes(terms[1]) && shown === 1 && townsShown === 1, `Hafenbecken bei der Vergabe der Löcher: ${got2.length} (${holed2}), Wasser gezeigt ${townsShown}`);
 }
 
 ok(stat.bands >= 15 && (stat.kinds.ab || 0) >= 2 && (stat.kinds.land || 0) >= 10, `Bänder unterwegs geprüft (${stat.bands}: ${JSON.stringify(stat.kinds)})`);

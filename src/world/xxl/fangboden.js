@@ -856,7 +856,7 @@ export class Fangboden {
 
   /**
    * Einmal je Bild, nachdem course.fill die Tabelle gefüllt hat (curveTable.commit). s: Stand des Spielers, holes: die
-   * Löcher im Boden (world.js mergeHoles, je mit it.b.drop), band: der Fluss eines Orts (towns.js). Rechnet die
+   * Löcher im Boden (world.js mergeHoles, je mit it.b.drop oder drop), band: der Fluss eines Orts (towns.js). Rechnet die
    * Tafeln einer Kurve, wenn sie neu ist oder sich ihr Verlauf oder ihre Löcher geändert haben.
    */
   update(renderer, s, holes = [], band = null) {
@@ -1122,7 +1122,11 @@ export class Fangboden {
       }
       return hi > d0 && lo < d1;
     };
-    for (const h of this.holes) if (h.it && h.it.b && h.it.b.drop > deep && hits(h)) deep = h.it.b.drop;
+    // (Brücken und Flüsse tragen den Wasserspiegel an ihrem Plan it.b, die Hafenbecken der Terminals am Loch selbst)
+    for (const h of this.holes) {
+      const drop = h.it && h.it.b ? h.it.b.drop : h.drop;
+      if (drop > deep && hits(h)) deep = drop;
+    }
     const b = this.band;
     if (b && b.on && hits({ x: b.x, z: b.z, tx: b.nz, tz: -b.nx, half: b.half, r0: -b.reach, r1: b.reach, skew: 0 })) deep = Math.max(deep, FANG.town);
     return deep;
