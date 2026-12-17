@@ -302,10 +302,9 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 /* Kamera-Wechsel („🎥 Drohne“): nur im leeren Streifen – sonst zeigt der Bildwechsel selbst, was passiert ist */
 .camera-hint { background: var(--panel-strong); padding: 6px 14px; border-radius: 12px; font-weight: 700; font-size: 17px; line-height: 22px; animation: subin 0.2s; }
 .bottom-strip:has(> .sub-bar:not(.hidden), > .brunnentv:not(.hidden)) > .camera-hint { display: none; }
-/* liegt der Streifen auf dem unteren Rahmen-Streifen, blendet der so lange aus (sonst schauten links und rechts
-   Stiele und halbe Steine hervor) */
-.strip-bottom { transition: opacity 0.3s; }
-.hud:has(.bottom-strip > :not(.hidden)) .rahmen:not(.corner-only) .strip-bottom { opacity: 0; }
+/* der untere Rahmen-Streifen bleibt auch unter Untertitel, Sprachstudio und BrunnenTV stehen: Er ist Hintergrund,
+   der Streifen liegt darüber (z-index 4 über der Rahmen-Ebene 2). Michael 17.12.2026: „Die Rahmen sollten nicht
+   unten abgeschnitten werden. Der untere Rand sollte als Hintergrund bleiben.“ */
 
 /* „So steuerst du“ (src/ui/drive-hint.js): einmal pro Gerät, die Tasten als weiche Tastenkappen. Die Karte steht
    unten links, wo sonst die Facecam ist (die wartet so lange); auf Touch-Geräten liegt sie auf dem Chat-Feld. */
