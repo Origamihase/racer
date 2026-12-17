@@ -222,14 +222,16 @@ export class XxlWorld {
   }
 
   /**
-   * Die Löcher der Brücken und der Flüsse neben der Straße zusammen, nach Nähe; die fernsten bleiben zu (eines hält
-   * der Fluss eines Orts frei). Was nicht alle seine Löcher bekommt, zeigt das Navi nicht (reachOf).
+   * Die Löcher der Brücken, der Flüsse neben der Straße und der Hafenbecken der Terminals zusammen, nach Nähe; die
+   * fernsten bleiben zu (eines hält der Fluss eines Orts frei). Was nicht alle seine Löcher bekommt, zeigt das Navi
+   * nicht (reachOf).
    */
   mergeHoles() {
     const all = this.holeList;
     all.length = 0;
     for (const h of this.bridges.holes) all.push(h);
     for (const h of this.bands.holes) all.push(h);
+    for (const h of this.towns.holes) all.push(h);
     all.sort((p, q) => p.d - q.d);
     // je Brücke bzw. Fluss alle seine Löcher oder keines: ein halb gelochter Fluss zeigte Wasser ohne Arme
     const need = new Map();
@@ -242,8 +244,10 @@ export class XxlWorld {
     let j = 0;
     for (const h of all) if (h.it.holed) all[j++] = h;
     all.length = j;
-    // ein Fluss ohne Loch bleibt ganz unsichtbar (seine Wiesen an den Ecken lägen sonst auf dem Boden)
+    // ein Fluss ohne Loch bleibt ganz unsichtbar (seine Wiesen an den Ecken lägen sonst auf dem Boden), ebenso das
+    // Wasser eines Hafenbeckens
     this.bands.showHoled();
+    this.towns.showHoled();
     return all;
   }
 

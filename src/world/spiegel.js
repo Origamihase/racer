@@ -12,13 +12,14 @@
 // rechts).
 //
 // Gewechselt wird nur auf einer Überfahrt (Fähre, Autozug, Flug: die Länder liegen auf Inseln): Am Übergang zwischen den
-// beiden Terminals blendet das Bild kurz ab (ueberfahrtFade), und in der Dunkelheit kippt die Welt.
+// beiden Terminals blendet das Bild kurz ab (ueberfahrtFade; an jeder Überfahrt, main.js spiegelTick), und in der
+// Dunkelheit kippt die Welt.
 import { SPIEGEL } from '../map/linksverkehr.js';
 export { LINKS, linksIn, secCountry, secLinks, SPIEGEL } from '../map/linksverkehr.js';
 
 /**
- * Abblende an einer Überfahrt, die die Seite wechselt: 0 … 1 (1 = schwarz) für den Wagen dist Meter vor (dist > 0)
- * oder hinter (dist < 0) dem Übergang zwischen den Terminals. Schwarz genau am Übergang, weich über FADE Meter.
+ * Abblende an einer Überfahrt: 0 … 1 (1 = schwarz) für den Wagen dist Meter vor (dist > 0) oder hinter (dist < 0) dem
+ * Übergang zwischen den Terminals. Schwarz genau am Übergang, weich über FADE Meter.
  */
 export const FADE = 28;
 export function ueberfahrtFade(dist) {

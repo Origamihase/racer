@@ -4,7 +4,7 @@
 // und Gehweg bleiben beim Straßenbau (roadkit.js, in den Maßen von kit/layout.js STREET), ebenso die Insel des
 // Zielbrunnens (plan.js squareOf): der Plan des Orts kennt sie und stellt keinen zweiten Hauptbrunnen daneben.
 import { W, curvePoint } from '../../curve.js';
-import { places } from '../../map/graph.js';
+import { places, nodes, deRoad } from '../../map/graph.js';
 import { createCityKit } from '../kit/city.js';
 import { goalKind, FOUNTAIN_R, STREET } from '../kit/layout.js';
 import { passOf } from '../kit/brunnenpass.js';
@@ -22,6 +22,7 @@ import { PARKS, PARK } from '../../map/parks.js';
 import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
 import { RIVER_KIT } from '../kit/river.js';
+import { TERM, terminalArt } from '../kit/terminalplan.js';
 
 let kit = null;
 /**
@@ -107,6 +108,18 @@ export function parkPlan(K, sec) {
 }
 
 /**
+ * Plan des Terminals eines Abschnitts 'term' (kit/terminalplan.js): Fährhafen, Autozug-Verladung, Eurotunnel oder
+ * Frachtflughafen, je nach der Überfahrt (graph.js deRoad: „Fähre“, „Autozug“, „Eurotunnel“, „Luftfracht“), an der
+ * Abfahrt mit dem Ziel auf der Tafel; für dieselbe Überfahrt immer derselbe.
+ */
+export function termPlan(K, sec) {
+  const label = deRoad(sec.de).label;
+  const arrival = !!sec.arrival;
+  const to = arrival ? null : nodes[sec.transitTo]?.name ?? null;
+  return K.planTerminal({ art: terminalArt(sec.transit, label), label, to, arrival, len: sec.s1 - sec.s0, seed: (sec.de + 1) * 2 + (arrival ? 1 : 0) });
+}
+
+/**
  * Was die Nahansicht des Navis von einer Ortsdurchfahrt zeigt (src/map/roadahead.js setTownLayout): den Brunnenplatz
  * und den Zielbrunnen dort, wo Straßenbau und Baukasten sie bauen, in Metern der Fahrt (s) und seitlicher Lage x im
  * Rahmen des Abschnitts: { streets, square: { s, x, r }, fountain: { s, x } } oder null. Nebenstraßen hat der Ort
@@ -164,6 +177,11 @@ export class Towns {
      * neu aus dem nächsten Ort mit gebautem Fluss auf dem Weg des Wagens (update); ein Objekt für alle Bilder.
      */
     this.band = { on: false, x: 0, z: 0, nx: 0, nz: 1, half: 0, reach: 0, d: 0 };
+    /**
+     * Löcher der Hafenbecken (Terminals der Fähren) für den Boden der Welt, wie Bridges.holes ([{ x, z, tx, tz, half,
+     * r0, r1, skew, d, it }], it = der Abschnitt im Abgleich); world.js mergeHoles verteilt sie mit den anderen.
+     */
+    this.holes = [];
   }
 
   /**
@@ -230,7 +248,8 @@ export class Towns {
    * Stück, sonst in Raten von PLAN_MS je Aufruf. false, solange der Plan noch nicht steht.
    */
   lay(it, now) {
-    const plan = it.sec.kind === 'park' ? parkPlan(this.kit, it.sec) : townPlan(this.kit, it.sec, now ? Infinity : PLAN_MS);
+    const K = this.kit;
+    const plan = it.sec.kind === 'park' ? parkPlan(K, it.sec) : it.sec.kind === 'term' ? termPlan(K, it.sec) : townPlan(K, it.sec, now ? Infinity : PLAN_MS);
     if (!plan) return false;
     const group = this.kit.buildTown(plan, { lazy: true });
     // der Ort fährt starr im Rahmen seines Abschnitts mit (siehe update)
@@ -307,6 +326,7 @@ export class Towns {
     let planning = false;
     const band = this.band;
     band.on = false;
+    this.holes.length = 0;
     for (const it of this.items.values()) {
       const d0 = it.sec.s0 - s;
       // hinter dem Wagen zählt ein Ort, solange sein Ende im Sichtbereich liegt
@@ -323,7 +343,10 @@ export class Towns {
       }
       const g = it.group;
       const sh = shear.get(it.sec.frame);
-      g.visible = !!sh && !it.hidden;
+      // ein Terminal nur auf dem Weg des Wagens: sein Hafenbecken reicht weit zur Seite und läge sonst unter einer
+      // Straße, die vorbeiführt (wie das Wasser der Flüsse, siehe oben); ohne Becken stünde die Fähre im Gras
+      g.visible = !!sh && !it.hidden && (it.sec.kind !== 'term' || it.path === cur);
+      it.wet = false;
       if (!sh) continue;
       const q = 1 / (1 + sh.b * sh.b);
       g.matrix.set(q, 0, -sh.b, xr + sh.a + sh.b * d0 - q * xr, 0, 1, 0, 0, sh.b * q, 0, 1, -d0 - sh.b * q * xr, 0, 0, 0, 1);
@@ -337,7 +360,50 @@ export class Towns {
         g.river.visible = it.path === cur;
         if (g.river.visible && g.visible) this.riverBand(g, it.plan.river, d0);
       }
+      if (g.sea && g.visible) this.seaHole(it, g, d0);
     }
+  }
+
+  /**
+   * Das Loch des Hafenbeckens eines Terminals (plan.terminal) in den Boden der Welt: vom Fuß der Kante des Kais bis über
+   * den Übergang zum anderen Terminal (dessen Loch schließt dort an), zu jeder Seite so weit wie das Wasser. Aus drei
+   * mitgeführten Punkten wie das Band eines Flusses (riverBand); ein Objekt je Terminal für alle Bilder.
+   */
+  seaHole(it, g, d0) {
+    const tm = it.plan.terminal;
+    const sea = TERM.sea;
+    const u0 = tm.arrival ? -0.5 : tm.quay - sea.over - 0.05;
+    const u1 = tm.arrival ? tm.quay + sea.over + 0.05 : tm.len + 0.5;
+    const um = (u0 + u1) / 2;
+    const e = g.matrix.elements;
+    const at = (x, u) => {
+      PT[0] = e[0] * x + e[8] * -u + e[12];
+      PT[1] = e[2] * x + e[10] * -u + e[14];
+    };
+    at(TERM.cx, um);
+    const ax = PT[0];
+    const az = PT[1];
+    at(TERM.cx, um + 100);
+    const tx = PT[0] - ax;
+    const tz = PT[1] - az;
+    const tl = Math.hypot(tx, tz);
+    at(TERM.cx + sea.reach, um);
+    const h = it.hole ?? (it.hole = { x: 0, z: 0, tx: 0, tz: 1, half: 0, r0: 0, r1: 0, skew: 0, d: 0, it });
+    h.x = ax;
+    h.z = az;
+    h.tx = tx / tl;
+    h.tz = tz / tl;
+    h.half = Math.abs((PT[0] - ax) * -h.tz + (PT[1] - az) * h.tx);
+    h.r1 = ((u1 - u0) / 2) * (tl / 100);
+    h.r0 = -h.r1;
+    h.d = Math.abs(d0 + um);
+    it.wet = true;
+    this.holes.push(h);
+  }
+
+  /** Nach world.js mergeHoles: das Wasser eines Terminals nur, wo sein Loch im Boden ist (it.holed). */
+  showHoled() {
+    for (const it of this.items.values()) if (it.group && it.group.sea) it.group.sea.visible = !!it.wet && !!it.holed;
   }
 
   /**
@@ -387,8 +453,8 @@ export class Towns {
     return null;
   }
 
-  /** Alle geplanten Orte im Sichtbereich in Fahrtrichtung geordnet (wie of; ohne die Ladeparks). */
+  /** Alle geplanten Orte im Sichtbereich in Fahrtrichtung geordnet (wie of; ohne die Ladeparks und Terminals). */
   list() {
-    return [...this.items.values()].filter((t) => t.group && t.sec.kind !== 'park').sort((a, b) => a.sec.s0 - b.sec.s0);
+    return [...this.items.values()].filter((t) => t.group && t.sec.kind !== 'park' && t.sec.kind !== 'term').sort((a, b) => a.sec.s0 - b.sec.s0);
   }
 }

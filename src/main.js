@@ -489,7 +489,8 @@ game.onKaugummi = () => storeSave(save);
 const courseEnv = { kappa: 0, grade: 0 };
 // Linksverkehr (world/spiegel.js): Gilt er im Abschnitt des Wagens, wird die Welt gespiegelt gezeichnet; der eigene
 // Wagen und der Himmel spiegeln sich dabei zurück. spiegelFade: Abblende am Übergang zwischen den Terminals einer
-// Überfahrt, die die Seite wechselt (0 … 1)
+// Überfahrt (0 … 1): an jeder, denn dort stoßen die beiden Terminals aneinander (die Fähre, die Halle, der Tunnel;
+// kit/terminalplan.js), und wechselt die Seite, kippt die Welt in der Dunkelheit
 let spiegelFade = 0;
 const spiegelSteer = [];
 /** Lenktasten mit Zeitstempel ([t, Richtung]) seitenverkehrt (ohne neue Felder je Bild). */
@@ -524,7 +525,7 @@ function spiegelTick() {
     const a = L[i];
     if (a.kind !== 'term' || a.arrival || a.s1 < tr.s - 200 || a.s1 > tr.s + 200) continue;
     const b = L[i + 1];
-    if (b.kind === 'term' && b.arrival && secLinks(a) !== secLinks(b)) spiegelFade = Math.max(spiegelFade, ueberfahrtFade(a.s1 - tr.s));
+    if (b.kind === 'term' && b.arrival) spiegelFade = Math.max(spiegelFade, ueberfahrtFade(a.s1 - tr.s));
   }
 }
 

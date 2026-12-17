@@ -170,7 +170,7 @@ const TRAM_AT = new Set([2, 7, 12]);
 const OLD_TOWN = ['oldTown1', 'oldTown2', 'oldTown3', 'oldTown4', 'oldTown5', 'shopCafe', 'shopBakery', 'shopIce', 'townHouse1', 'shopBooks'];
 // Rückwand des Hauptplatzes (quer zur Straße, schaut zur Straße)
 const BACK = { dorf: ['villageChurch1', 'villageChurch2', 'inn'], klein: ['townHall', 'townChurch', 'marketHall'], stadt: ['townHall', 'townChurch', 'marketHall'], gross: ['townHall', 'townChurch', 'station'] };
-const FRONT_KINDS = new Set(['village', 'shop', 'town', 'city', 'region', 'ground', 'landmark', 'rest']);
+const FRONT_KINDS = new Set(['village', 'shop', 'town', 'city', 'region', 'ground', 'landmark', 'rest', 'terminal']);
 const THIN = new Set(['lamp', 'tree', 'signal']);
 // Was niedriger ist, verdeckt den Brunnen nicht (Bänke, Beete, Tauben, Pflaster)
 const LOW = 0.95;
