@@ -184,6 +184,11 @@ export class Akku {
     }
     if (this.hadPlan && !planned) this.warned = 0;
     this.hadPlan = planned;
+    // BrunnenTV hat Vorrang (Besitzer, 16.12.2026: „Das Angebot einen Ladestopp einzuplanen ist gerade mit BrunnenTV
+    // kollidiert. Es wurde beides gleichzeitig angesagt. BrunnenTV sollte Vorrang haben und das Angebot zum Ladestopp
+    // sollte sich hinten einreihen“): Hält der Wagen auf den Brunnen des Ziels zu, läuft eine Folge oder steht er am
+    // Kaugummiautomaten, wartet die Warnung samt Angebot – sie kommt ganz, sobald die Szene vorbei ist
+    if (this.g.halt || this.g.tv || this.g.automat) return;
     const lvl = p.battery < A.warn[1] ? 3 : p.battery < A.warn[0] ? 2 : 0;
     if (lvl && lvl <= this.warned) return;
     if (!lvl && (this.warned || p.battery > A.early)) return;
@@ -200,9 +205,19 @@ export class Akku {
     this.warns++;
     const vars = { pct: Math.round(p.battery), park: r ? r.name : '', km: r ? kmWords(r.km) : '' };
     const text = !r ? A.none : r.planned ? A.planned : lvl === 3 ? A.veryLow : lvl || !fits(r) ? A.low : A.last;
-    this.g.say(fillTemplate(text, vars), 'worried');
-    if (r && !r.planned) this.g.ui.toast(this.g.touchUI ? '🔌 Ladestopp einplanen: Knopf unten' : '🔌 Ladestopp einplanen: Taste L', 'info', 'ladestopp');
-    this.g.chat(pick(['Akku! 🔋', r && r.post >= 0 ? 'Ab an die Ladesäule!' : 'Ab in den Ladepark!', 'Popcorn-Pause? 🍿', 'Lade-Pause!']));
+    // das Angebot am Rand und der Chat kommen mit OMIs Satz, nicht schon, wenn er sich anstellt: Beginnt eine Folge
+    // mitten in ihm, geht das Angebot mit ihm (onDrop) und kommt mit ihm nach der Folge wieder (speech.js cutForEpisode)
+    const offer = r && !r.planned;
+    const chat = pick(['Akku! 🔋', r && r.post >= 0 ? 'Ab an die Ladesäule!' : 'Ab in den Ladepark!', 'Popcorn-Pause? 🍿', 'Lade-Pause!']);
+    let chatted = false;
+    this.g.say(fillTemplate(text, vars), 'worried', {
+      onStart: () => {
+        if (offer) this.g.ui.toast(this.g.touchUI ? '🔌 Ladestopp einplanen: Knopf unten' : '🔌 Ladestopp einplanen: Taste L', 'info', 'ladestopp');
+        if (!chatted) this.g.chat(chat);
+        chatted = true;
+      },
+      onDrop: () => offer && this.g.ui.dropKey('ladestopp'),
+    });
   }
 
   /**
