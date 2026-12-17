@@ -9,7 +9,10 @@
 //   hindurch, hinter einem stehenden Mini Adam geht es weiter) und was bleiben soll (die Unachtsamen sind in Mini Adams
 //   Nähe die Lebhaften, das Megafon macht die Spur frei).
 // Teil 3 – der Gegenverkehr abseits der Autobahn (src/world/xxl/gegenverkehr.js): Er nimmt Kurven gemütlich und
-//   fährt an wie ein Auto.
+//   fährt an wie ein Auto. Und wer wegen des Spielers steht, bleibt stehen, bis seine Spur frei ist (der Eigentümer,
+//   17.12.2026: „Wenn man frontal in den Gegenverkehr kommt, einen Unfall baut und dann rückwärts fährt, kommt der
+//   Gegenverkehr sehr schnell hinterher. So kann man nicht wirklich gut ausweichen.“) – fünf gebaute Lagen, jede mit
+//   ihrer Gegenprobe (derselbe Gegenverkehr ohne das Warten).
 // Teil 4 – gebaute Lagen: jede Regel des Verkehrs einzeln, auf leerer Autobahn mit genau den Wagen, um die es geht
 //   (buehne im Labor) – rechts wird nicht überholt, Rechtsfahrgebot, Lkw bleiben rechts, Rücksicht auf den Blinkenden,
 //   Schulterblick, Platz machen, früh einordnen, Vortritt in der Schlange, der Weg um ein Hindernis, das zwei Spuren
@@ -34,9 +37,10 @@
 import { Group } from 'three';
 import { lauf, zusammen, buehne, pkwFahrer, lkwFahrer, LaborVerkehr, Fahrer, Beobachter, autobahnEnde, KMH, LANE } from './lib/verkehrslabor.mjs';
 import { laneOverlap } from '../src/world/traffic.js';
-import { Gegenverkehr, GEGEN, twoWay } from '../src/world/xxl/gegenverkehr.js';
+import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
 import { curveTable, curveAt } from '../src/curve.js';
-import { Trip } from '../src/game/trip.js';
+import { Trip, PROFILES } from '../src/game/trip.js';
+import { Player, REVERSE } from '../src/game/player.js';
 import { findPlace } from '../src/map/graph.js';
 import { autoTarget } from '../src/world/xxl/plan.js';
 import { CAR_TYPES } from '../src/models/vehicles.js';
@@ -718,6 +722,200 @@ if (!TEIL || TEIL === 3) {
     }
     zeige(`Anfahren: unten ${f1(unten, 2)} m/s², bei 90 bis 97 % seines Tempos noch ${f1(oben, 2)} m/s²`);
     ok(unten > 1 && oben > 0 && oben < 0.5 * unten, `Gegenverkehr fährt an mit ${f1(unten, 2)} m/s² und beschleunigt kurz vor seinem Tempo noch mit ${f1(oben, 2)} m/s²`);
+
+    // --- Wer wegen des Spielers steht, bleibt stehen, bis seine Spur frei ist (GEGEN.warten) ---------------------------
+    // Der Eigentümer, 17.12.2026: „Wenn man frontal in den Gegenverkehr kommt, einen Unfall baut und dann rückwärts
+    // fährt, kommt der Gegenverkehr sehr schnell hinterher. So kann man nicht wirklich gut ausweichen.“ Bis dahin stand
+    // der Entgegenkommende nur, solange 3 m vor dem Spieler kein Platz war. Gebaute Lagen auf gerader Landstraße, jede
+    // auch mit dem Gegenverkehr ohne das Warten (OhneWarten: der Stand bis dahin) – dort muss die Prüfung anschlagen.
+    // (alt: rot – jede der Lagen A bis E)
+    const WARTEN = GEGEN.warten || { nah: 15, langsam: 7, dec: 3, frei: 0.8, quer: 0.4 };
+    class OhneWarten extends Gegenverkehr {
+      update(...a) {
+        const W = GEGEN.warten;
+        const nah = W ? W.nah : 0;
+        if (W) W.nah = -Infinity;
+        try {
+          return super.update(...a);
+        } finally {
+          if (W) W.nah = nah;
+          for (const c of this.cars) c.warte = -1;
+        }
+      }
+    }
+    // (Fahrzeuge ohne Bild, die sich ihren Blinker merken: 2 ist der Warnblinker, models/vehicles.js setBlink)
+    const mitBlinker = (kind) => ({ ...make(kind), blink: 0, setBlink(d) { this.blink = d; } });
+    const xo = oncomingX(sec);
+    const eigen = PROFILES[sec.profile].lanes.find((q) => q.dir > 0);
+    // der Ort der Lagen: 110 m hinter dem Anfang der freien Strecke – wer dem zurücksetzenden Spieler folgt, bleibt so
+    // auf einer Straße mit Gegenspur (wo sie endet, verschwindet der Gegenverkehr), und voraus bleiben 310 m
+    const s0 = P.s + 110;
+    // quer zwischen dem rechten Rand des Entgegenkommenden und dem linken des Spielers (negativ: der Spieler ragt hinein)
+    const luftOf = (c, p) => p.x - p.w / 2 - (c.x + c.w / 2);
+    // ein Bild: nur die Wagen, die die Lage hinstellt (kein Nachschub – dafür ist die Liste gerade voll)
+    const bild = (D, p, t) => {
+      const max = GEGEN.max;
+      GEGEN.max = 0;
+      const ev = D.update(DT, trip, p, trip.shears(), t);
+      GEGEN.max = max;
+      return ev;
+    };
+
+    // Lage A, die des Eigentümers, mit dem echten Wagen (game/player.js): frontal hinein (Annäherung 70 km/h), 3 s
+    // stehen, 4 s die Bremse halten (der Wagen legt R ein und setzt zurück), anhalten, mit Strom nach rechts in die
+    // eigene Spur. Der Entgegenkommende bleibt mit Warnblinker stehen, wo er stand; ist seine Spur frei, fährt er an
+    // und kommt vorbei.
+    const lageA = (Klasse) => {
+      const D = new Klasse(null, { rnd: mulberry32(9), make: mitBlinker });
+      const p = new Player();
+      p.reset({});
+      p.configure({ laneAssist: 'aus', curveAssist: 'aus' });
+      p.lawful = false;
+      const Q = PROFILES[sec.profile];
+      p.setLimits({ left: Q.xmin, right: Q.xmax, shoulder: 99, lanes: Q.lanes.map((q) => q.x), vmax: Infinity, back: -1e9 });
+      p.s = s0;
+      p.sFar = s0;
+      p.x = xo;
+      const c = D.spawn(trip.cur, s0 + 60, sec);
+      const half = (c.len + p.len) / 2;
+      c.s = s0 + half + 70 * KMH * DT * 1.5;
+      c.sPrev = c.s;
+      c.speed = 35 * KMH;
+      p.speed = 35 * KMH;
+      const r = { rempler: 0, nach: 0, zurueck: 0, luecke: 0, ohneBlinker: 0, blinktNoch: false, los: Infinity, vorbei: false, luftBeimAnfahren: Infinity };
+      let t = 0;
+      let sStoss = null; // wo der Entgegenkommende nach dem Stoß zur Ruhe kam
+      let tFrei = null;
+      const phase = (dauer, ctl, nachher) => {
+        for (let i = 0; i < dauer / DT; i++) {
+          t += DT;
+          p.update(DT, typeof ctl === 'function' ? ctl() : ctl, { reverse: true });
+          for (const e of bild(D, p, t)) if (e.type === 'crash' && p.collide(e)) r.rempler++;
+          const drin = c.s > p.s && luftOf(c, p) < WARTEN.quer;
+          if (sStoss !== null && drin) {
+            r.nach = Math.max(r.nach, sStoss - c.s);
+            if (c.v.blink !== 2) r.ohneBlinker++;
+          }
+          if (sStoss !== null && !drin && tFrei === null) tFrei = t;
+          if (tFrei !== null && c.speed > 0.5 && r.los === Infinity) {
+            r.los = t - tFrei;
+            r.luftBeimAnfahren = luftOf(c, p);
+          }
+        }
+        nachher?.();
+      };
+      phase(0.5, { throttle: 1, brake: 0, steer: 0 });
+      phase(3, { throttle: 0, brake: 0, steer: 0 }, () => (sStoss = c.s));
+      const sVor = p.s;
+      phase(4, { throttle: 0, brake: 1, steer: 0 });
+      phase(1.5, { throttle: 0.5, brake: 0, steer: 0 }, () => {
+        r.zurueck = sVor - p.s;
+        r.luecke = c.s - p.s - half;
+      });
+      phase(6, () => ({ throttle: 0.25, brake: 0, steer: p.x < eigen.x - 0.15 ? 1 : 0 }));
+      phase(4, { throttle: 0.2, brake: 0, steer: 0 }, () => {
+        r.vorbei = c.s < p.s - half || !D.cars.includes(c);
+        r.blinktNoch = c.v.blink !== 0;
+      });
+      return r;
+    };
+    const A = lageA(Gegenverkehr);
+    zeige(`Lage A (frontal, dann zurück): ${A.rempler} Rempler, nachgerollt ${f1(A.nach, 2)} m, zurückgesetzt ${f1(A.zurueck)} m, danach ${f1(A.luecke)} m Platz; fährt ${f1(A.los, 2)} s nach freier Spur an (mit ${f1(A.luftBeimAnfahren, 2)} m Luft daneben)`);
+    ok(A.rempler === 1 && A.nach < 0.05 && A.zurueck > 8 && A.luecke >= A.zurueck, `Nach dem Frontal-Rempler zurücksetzen: Der Entgegenkommende rollt ${f1(A.nach, 2)} m nach, nach ${f1(A.zurueck)} m zurück sind ${f1(A.luecke)} m Platz, ${A.rempler} Rempler (soll: steht, mindestens so viel Platz wie zurückgesetzt, 1 Rempler)`);
+    ok(A.ohneBlinker === 0 && !A.blinktNoch, `Nach dem Rempler wartet er mit Warnblinker: ${A.ohneBlinker} Bilder ohne, beim Weiterfahren ${A.blinktNoch ? 'noch an' : 'aus'}`);
+    ok(A.los >= WARTEN.frei - 0.05 && A.los < WARTEN.frei + 1.5 && A.luftBeimAnfahren >= WARTEN.quer && A.vorbei, `Ist seine Spur frei, fährt er an und kommt vorbei: nach ${f1(A.los, 2)} s (frühestens ${WARTEN.frei}), mit ${f1(A.luftBeimAnfahren, 2)} m Luft daneben, vorbei: ${A.vorbei}`);
+    const A0 = lageA(OhneWarten);
+    ok(A0.nach > 5 && A0.luecke < 5 && A0.rempler >= 2, `Gegenprobe Lage A: Ohne das Warten rollt er nicht nach (${f1(A0.nach, 2)} m, danach ${f1(A0.luecke)} m Platz, ${A0.rempler} Rempler) – die Lage oben prüft nichts`);
+
+    // Die übrigen Lagen mit einem Spieler nach Drehbuch (Ort, Spur und Tempo stehen fest). gang(t) → { v, x }: sein
+    // Tempo längs (m/s, rückwärts negativ) und seine Lage quer. wagen: die Entgegenkommenden [Abstand voraus, km/h].
+    const lage = (Klasse, wagen, gang, dauer) => {
+      const D = new Klasse(null, { rnd: mulberry32(9), make: mitBlinker });
+      const p = { s: s0, x: xo, speed: 0, len: 4.69, w: 1.85 };
+      const cs = wagen.map(([d, kmh]) => {
+        const c = D.spawn(trip.cur, s0 + d, sec);
+        c.pace = 1;
+        c.speed = kmh * KMH;
+        return c;
+      });
+      const r = { rempler: 0, nach: 0, stand: null, weiter: 0, enge: Infinity, blinker: 0, los: Infinity, vorbei: 0, ineinander: 0, tempo: [] };
+      let sStand = null;
+      let tFrei = null;
+      for (let t = 0; t < dauer; t += DT) {
+        const g = gang(t, p, cs);
+        p.speed = g.v;
+        p.s += g.v * DT;
+        p.x = g.x;
+        r.rempler += bild(D, p, t).filter((e) => e.type === 'crash').length;
+        const c = cs[0];
+        const drin = c.s > p.s && luftOf(c, p) < WARTEN.quer;
+        if (drin) r.enge = Math.min(r.enge, c.s - p.s - (c.len + p.len) / 2);
+        // zum ersten Mal zum Stehen gekommen: Von da an zählt jeder Meter, den er sich bewegt, solange der Spieler
+        // vor ihm in seiner Spur ist
+        if (drin && sStand === null && c.speed < 0.01) {
+          sStand = c.s;
+          r.stand = t;
+        }
+        if (drin && sStand !== null) {
+          r.nach = Math.max(r.nach, sStand - c.s);
+          r.weiter = Math.max(r.weiter, c.speed);
+        }
+        if (cs.some((k) => k.v.blink)) r.blinker++;
+        if (sStand !== null && !drin && tFrei === null) tFrei = t;
+        if (tFrei !== null && c.speed > 0.5 && r.los === Infinity) r.los = t - tFrei;
+        for (let i = 1; i < cs.length; i++) if (D.cars.includes(cs[i]) && D.cars.includes(cs[i - 1]) && cs[i].s - cs[i - 1].s < (cs[i].len + cs[i - 1].len) / 2) r.ineinander++;
+        r.tempo.push(c.speed);
+      }
+      r.vorbei = cs.filter((c) => c.s < p.s || !D.cars.includes(c)).length;
+      return r;
+    };
+    const VR = REVERSE.vmax;
+    ok(WARTEN.langsam > 1.3 * VR, `Wer dem zurücksetzenden Wagen folgt, muss als langsam gelten und anhalten: langsam ${WARTEN.langsam} m/s, der Rückwärtsgang fährt ${VR} m/s`);
+
+    // Lage B, ohne Rempler: Der Spieler steht in der Gegenspur, einer kommt mit 90 km/h, hält vor ihm. Nach 8 s setzt
+    // der Spieler 6 s zurück, steht 2 s, zieht dann nach rechts in seine Spur (1,5 m/s quer, 3 m/s voraus).
+    const gangB = (t, p) => ({ v: t < 8 ? 0 : t < 14 ? -VR : t < 16 ? 0 : 3, x: t < 16 ? xo + 0.1 : Math.min(eigen.x, p.x + 1.5 * DT) });
+    const B = lage(Gegenverkehr, [[95, 90]], gangB, 30);
+    zeige(`Lage B (hält vor dem Stehenden, der setzt zurück): steht nach ${f1(B.stand)} s, danach ${f1(B.nach, 2)} m bewegt, fährt ${f1(B.los, 2)} s nach freier Spur an`);
+    ok(B.rempler === 0 && B.stand !== null && B.stand < 8 && B.nach < 0.05 && B.blinker === 0, `Vor dem stehenden Spieler angehalten, der setzt zurück: Der Entgegenkommende rollt ${f1(B.nach, 2)} m nach (soll stehen), ${B.rempler} Rempler, Warnblinker in ${B.blinker} Bildern (ohne Rempler keiner)`);
+    ok(B.los >= WARTEN.frei - 0.05 && B.los < WARTEN.frei + 1.5 && B.vorbei === 1, `Lage B: Ist seine Spur frei, fährt er an (nach ${f1(B.los, 2)} s) und kommt vorbei (${B.vorbei} von 1)`);
+    const B0 = lage(OhneWarten, [[95, 90]], gangB, 30);
+    ok(B0.nach > 10, `Gegenprobe Lage B: Ohne das Warten rollt er dem Zurücksetzenden nicht nach (${f1(B0.nach, 2)} m) – die Lage oben prüft nichts`);
+
+    // Lage C: Der Spieler setzt in der Gegenspur schon zurück (so schnell der Rückwärtsgang geht), ein Neuer kommt
+    // mit 95 km/h von weit voraus. Er hängt sich nicht an die Stoßstange: Er hält an und bleibt stehen.
+    const gangC = () => ({ v: -VR, x: xo });
+    const C = lage(Gegenverkehr, [[300, 95]], gangC, 24);
+    zeige(`Lage C (ein Neuer trifft auf den Zurücksetzenden): steht nach ${f1(C.stand)} s, kommt ihm bis auf ${f1(C.enge)} m nahe, danach ${f1(C.nach, 2)} m bewegt`);
+    ok(C.rempler === 0 && C.stand !== null && C.nach < 0.05 && C.enge > 2.5, `Ein Entgegenkommender trifft auf den zurücksetzenden Spieler: ${C.stand === null ? 'hält nie an' : `hält nach ${f1(C.stand)} s`}, bis auf ${f1(C.enge)} m heran, danach ${f1(C.nach, 2)} m bewegt, ${C.rempler} Rempler`);
+    const C0 = lage(OhneWarten, [[300, 95]], gangC, 24);
+    // (ohne das Warten hängt er ihm mit dessen Tempo an der Stoßstange: Er kommt nie zum Stehen)
+    ok(C0.stand === null && Math.abs(C0.tempo[C0.tempo.length - 1] - VR) < 0.3, `Gegenprobe Lage C: Ohne das Warten hängt er dem Zurücksetzenden nicht an der Stoßstange (${C0.stand === null ? 'hält nie' : `hält nach ${f1(C0.stand)} s`}, am Ende ${f1(C0.tempo[C0.tempo.length - 1], 2)} m/s) – die Lage oben prüft nichts`);
+
+    // Lage D, die Schlange: Zwei kommen hintereinander, der Spieler steht in ihrer Spur, setzt zurück und macht sie
+    // dann frei. Beide stehen so lange (keiner im anderen), danach fahren beide vorbei.
+    const gangD = (t, p) => ({ v: t < 10 ? 0 : t < 14 ? -VR : t < 15 ? 0 : 3, x: t < 15 ? xo : Math.min(eigen.x, p.x + 1.5 * DT) });
+    const D4 = lage(Gegenverkehr, [[95, 90], [150, 90]], gangD, 45);
+    zeige(`Lage D (Schlange): der Erste steht nach ${f1(D4.stand)} s, ${f1(D4.nach, 2)} m bewegt, ${D4.vorbei} von 2 vorbei, ${D4.ineinander} Bilder ineinander`);
+    ok(D4.rempler === 0 && D4.nach < 0.05 && D4.ineinander === 0 && D4.vorbei === 2, `Zwei hintereinander vor dem Spieler in ihrer Spur: der Erste rollt ${f1(D4.nach, 2)} m nach, ${D4.ineinander} Bilder steckt einer im anderen, danach ${D4.vorbei} von 2 vorbei, ${D4.rempler} Rempler`);
+
+    // Lage E, die Luft zum Anfahren: Der Wartende fährt erst an, wenn der Spieler mit Luft neben seiner Spur ist
+    // (GEGEN.warten.quer) – mit 0,25 m daneben wartet er weiter, mit 0,6 m fährt er. Wer nicht wartet, den hält ein
+    // Spieler mit 0,25 m Luft daneben auch nicht auf (dafür gilt wie bisher GEGEN.clear).
+    const c0 = G.spawn(trip.cur, s0 + 60, sec);
+    const xKnapp = xo + c0.w / 2 + 1.85 / 2 + 0.25;
+    const xLuft = xo + c0.w / 2 + 1.85 / 2 + 0.6;
+    G.reset();
+    const gangE = (t) => ({ v: 0, x: t < 8 ? xo : t < 14 ? xKnapp : xLuft });
+    const E = lage(Gegenverkehr, [[95, 90]], gangE, 24);
+    const tempoBei = (r, t) => r.tempo[Math.min(r.tempo.length - 1, Math.round(t / DT))];
+    zeige(`Lage E (Luft zum Anfahren): mit 0,25 m daneben nach 6 s ${f1(tempoBei(E, 13.9), 2)} m/s, mit 0,6 m nach 3 s ${f1(tempoBei(E, 17), 2)} m/s`);
+    ok(E.stand !== null && tempoBei(E, 13.9) === 0 && tempoBei(E, 17) > 1 && E.rempler === 0, `Der Wartende fährt erst mit Luft neben sich an: mit 0,25 m daneben ${f1(tempoBei(E, 13.9), 2)} m/s (soll stehen), mit 0,6 m ${f1(tempoBei(E, 17), 2)} m/s (soll fahren)`);
+    const E0 = lage(OhneWarten, [[95, 90]], gangE, 24);
+    ok(tempoBei(E0, 13.9) > 1, `Gegenprobe Lage E: Ohne das Warten fährt er mit 0,25 m Luft daneben nicht an (${f1(tempoBei(E0, 13.9), 2)} m/s) – die Lage oben prüft nichts`);
+    // wer fährt, fährt an einem Spieler mit 0,25 m Luft daneben vorbei, ohne langsamer zu werden
+    const E2 = lage(Gegenverkehr, [[200, 90]], () => ({ v: 0, x: xKnapp }), 9);
+    ok(E2.rempler === 0 && E2.vorbei === 1 && Math.min(...E2.tempo) > 0.9 * E2.tempo[0], `Wer nicht wartet, fährt an einem Spieler mit 0,25 m Luft daneben vorbei: langsamstes Tempo ${f1(Math.min(...E2.tempo) / KMH, 0)} km/h von ${f1(E2.tempo[0] / KMH, 0)}, vorbei ${E2.vorbei} von 1`);
   }
   Math.random = alt;
 }
