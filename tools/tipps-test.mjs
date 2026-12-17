@@ -146,7 +146,7 @@ function drive(tips, sec, world = () => ({}), t0 = 0) {
   const touchStop = TIPS.laden.rows('touch').map(([, t]) => t).join(' ');
   ok(/Jetzt laden/.test(touchStop) && /Ladestopp einplanen/.test(touchStop), 'Laden (Touch): nennt nicht beide Knöpfe');
   ok(TIPS.laden.rows('keyboard').length === 2 && /gleich hier laden/.test(TIPS.laden.rows('keyboard')[0][1]) && /einplanen/.test(TIPS.laden.rows('keyboard')[1][1]), 'Laden: nicht beide Bedeutungen der Taste');
-  ok(/BrunnenTV hier/.test(TIPS.brunnen.rows('touch')[0][1]) && /jedem Brunnen auf dem Weg/.test(TIPS.brunnen.rows('keyboard')[0][1]), 'BrunnenTV: Knopf oder „jeder Brunnen auf dem Weg“ fehlt');
+  ok(/BrunnenTV hier/.test(TIPS.brunnen.rows('touch')[0][1]) && /jedem Brunnen, den das Navi zeigt/.test(TIPS.brunnen.rows('keyboard')[0][1]), 'BrunnenTV: Knopf oder „jeder Brunnen, den das Navi zeigt“ fehlt');
   ok(TIPS.ausfahrt.rows('keyboard').some(([, t]) => /rechts/.test(t)) && TIPS.ausfahrt.rows('keyboard').some(([, t]) => /Navi zeigt die Spur/.test(t)), 'Ausfahrt: rechts halten oder die Spur im Navi fehlt');
 }
 

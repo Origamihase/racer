@@ -16,6 +16,12 @@
 // - Steht oder fährt der Spieler in ihrer Spur, bremsen sie (GEGEN.brake) und warten; wer dann doch hineinfährt,
 //   rempelt (Ereignis 'crash' wie im Verkehr der Autobahn, Game.onCrash). Sonst berühren sie ihn nie, und sie lenken nie
 //   in seine Spur: Ihre Spurmitte ist die der Gegenspur (laneX), ihr rechter Rand bleibt links der eigenen Spur.
+// - Wer wegen des Spielers steht – dicht vor ihm angehalten oder mit ihm zusammengestoßen –, bleibt stehen, bis seine
+//   Spur frei ist (GEGEN.warten; der Eigentümer, 17.12.2026: „Wenn man frontal in den Gegenverkehr kommt, einen Unfall
+//   baut und dann rückwärts fährt, kommt der Gegenverkehr sehr schnell hinterher. So kann man nicht wirklich gut
+//   ausweichen.“). Bis dahin stand er nur, solange 3 m vor dem Spieler kein Platz war: Setzte der zurück, rollte er
+//   ihm mit bis zu 22 km/h nach und stand wieder 3 m vor seiner Stoßstange – zum Herauslenken zu wenig, und wer Strom
+//   gab, rempelte erneut. Nach einem Rempler wartet er mit Warnblinker.
 // - Kommt die Berührung von vorn (ein Bild zuvor lagen beide der Länge nach noch nicht übereinander), ist es ein
 //   Frontal-Rempler (headOn, der Besitzer am 24.11.: „fährt man einfach durch das entgegenkommende Auto“): Beide stehen
 //   sofort, der Entgegenkommende federt ein Stück zurück (GEGEN.crash) und wartet, der Spieler ebenso (Player.collide);
@@ -66,6 +72,12 @@ export const GEGEN = {
   // nach einem Frontal-Rempler: so lange steht der Entgegenkommende mindestens (s), so federt er zurück (m/s je m/s
   // Annäherung, höchstens back, abklingend mit decel m/s²)
   crash: { stop: 2.5, k: 0.05, back: 2.5, decel: 7 },
+  // Wer wegen des Spielers steht, wartet, bis seine Spur frei ist. Wann er anhält, statt dem Spieler nachzurollen:
+  // mit weniger als nah Metern Luft zu ihm und langsamer als langsam m/s (über dem Tempo des Rückwärtsgangs,
+  // player.js REVERSE.vmax 4,2 m/s: Auch wer einem Zurücksetzenden folgt, ist so langsam) – dann mit mindestens dec
+  // m/s² bis zum Stand. Wann es weitergeht: Der Spieler ist frei Sekunden lang nicht mehr vor ihm in seiner Spur, mit
+  // mindestens quer Metern Luft zwischen beiden (mehr als clear: Wer anfährt, fährt nicht haarscharf an ihm vorbei).
+  warten: { nah: 15, langsam: 7, dec: 3, frei: 0.8, quer: 0.4 },
 };
 
 /** Hat dieser Abschnitt eine Gegenspur, auf der Gegenverkehr fährt? 'stadt', 'land' oder null. */
@@ -141,6 +153,7 @@ export class Gegenverkehr {
     v.inUse = true;
     v.group.visible = true;
     v.setBrake?.(false);
+    v.setBlink?.(0);
     v.formNeu = true; // (Fernform: nimmt beim nächsten Bild die Form seiner Seite der Schwelle, Vehicle.formNach)
     return v;
   }
@@ -202,9 +215,12 @@ export class Gegenverkehr {
     const [a, b] = GEGEN.speed[kind];
     const pace = rnd();
     // f: sein Fahrer (fahrer.js: Abstand, Beschleunigung), acc: Beschleunigung im letzten Bild (der Hintermann liest sie)
+    // warte: −1, solange er fährt; sonst wartet er wegen des Spielers (GEGEN.warten) und zählt die Sekunden, seit seine
+    // Spur frei ist. unfall: Er wartet nach einem Rempler (Warnblinker).
     const car = {
       v, kind: k, s, sec, x: oncomingX(sec), len: v.length, w: v.width, pace, f: fahrerFuer(k, rnd),
       speed: (a + (b - a) * pace) * KMH, acc: 0, brakeT: 0, stop: 0, back: 0, hit: false, frame: sec.frame, age: 0, sPrev: s,
+      warte: -1, unfall: false,
     };
     this.cars.push(car);
     this.stats.spawned++;
@@ -237,6 +253,7 @@ export class Gegenverkehr {
       }
     }
     // fahren: dem Vordermann (zum Spieler hin) folgen, vor dem Spieler in der eigenen Spur bremsen
+    const W = GEGEN.warten;
     this.cars.sort((a, b) => a.s - b.s);
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i];
@@ -268,14 +285,30 @@ export class Gegenverkehr {
       let v = c.speed + Math.max(-GEGEN.brake, Math.min(c.f.a, acc)) * dt;
       // der Spieler in der Gegenspur voraus: anhalten, bis er weg ist
       const ds = c.s - sP;
-      const inLane = player.x - player.w / 2 < c.x + c.w / 2 + GEGEN.clear;
+      // (luft: so viel Platz ist quer zwischen seinem rechten Rand und dem linken des Spielers; negativ: Der Spieler
+      // ragt in seine Spur)
+      const luft = player.x - player.w / 2 - (c.x + c.w / 2);
+      const inLane = luft < GEGEN.clear;
       if (inLane && ds > 0 && ds < GEGEN.look) {
         const room = ds - (c.len + player.len) / 2 - 3;
         vmax = Math.min(vmax, Math.sqrt(2 * GEGEN.brake * Math.max(0, room)));
+        // dicht vor ihm und schon langsam: Er hält an und wartet – sonst rollte er dem Spieler nach, sobald der
+        // zurücksetzt, und stünde gleich wieder vor seiner Stoßstange
+        if (c.warte < 0 && room + 3 < W.nah && c.speed < W.langsam) c.warte = 0;
       }
       if (c.stop > 0) {
         c.stop -= dt;
         vmax = 0;
+      }
+      if (c.warte >= 0) {
+        // er wartet, bis seine Spur frei ist: der Spieler nicht mehr vor ihm oder mit Luft daneben – wie weit der auch
+        // zurückgesetzt hat (weiter als GEGEN.look, und er führe sonst wieder los, ihm hinterher)
+        c.warte = ds > 0 && luft < W.quer ? 0 : c.warte + dt;
+        if (c.warte >= W.frei && c.stop <= 0) {
+          c.warte = -1;
+          if (c.unfall) c.v.setBlink?.(0);
+          c.unfall = false;
+        } else vmax = Math.min(vmax, Math.max(0, c.speed - W.dec * dt));
       }
       // was gerade geht, hält er genau ein (das Tempo im Ort, den Halt vor dem Spieler): mit GEGEN.brake
       v = Math.max(0, Math.min(v, Math.max(vmax, c.speed - GEGEN.brake * dt)));
@@ -314,8 +347,12 @@ export class Gegenverkehr {
         const headOn = before > 0 && half - before <= 0.05;
         const closing = Math.max(0, player.speed) + c.speed;
         const proxy = { s: c.s, speed: -c.speed, len: c.len, w: c.w, x: c.x, behavior: 'normal', oncoming: true };
-        // der Entgegenkommende steht danach still, bis der Spieler aus seiner Spur ist (stop)
+        // der Entgegenkommende steht danach still (stop) und wartet mit Warnblinker, bis der Spieler aus seiner Spur
+        // ist (warte, GEGEN.warten)
         c.stop = Math.max(c.stop, headOn ? GEGEN.crash.stop : 1.5);
+        c.warte = 0;
+        if (!c.unfall) c.v.setBlink?.(2);
+        c.unfall = true;
         if (headOn) {
           c.back = Math.min(GEGEN.crash.back, GEGEN.crash.k * closing);
           this.stats.headOn++;

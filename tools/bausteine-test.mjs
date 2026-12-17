@@ -83,7 +83,7 @@ function gebaut(where, obj) {
 
 // --- 1. jeder Baustein, nah und fern -------------------------------------------------------------------------------
 const zahl = { bausteine: 0, geos: 0, gebaut: 0, orte: 0, ortGeos: 0 };
-for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest']) {
+for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal']) {
   const kit = city[kn];
   for (const name of kit.list()) {
     zahl.bausteine++;
@@ -120,6 +120,14 @@ for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest'])
   const rest = city.buildRest(city.planRest({ name: 'Hanau', title: 'Rasthof Prüfung', seed: 4 }));
   zahl.geos += gebaut('Rastanlage', rest);
   city.release(rest);
+}
+// jedes Terminal einer Überfahrt (Fähre, Luftfracht, Autozug, Eurotunnel; Abfahrt und Ankunft) als Ganzes, mit Boden
+for (const [art, label] of [['faehre', 'Fähre'], ['flug', 'Luftfracht'], ['zug', 'Autozug'], ['tunnel', 'Eurotunnel']]) {
+  for (const arrival of [false, true]) {
+    const term = city.buildTown(city.planTerminal({ art, label, to: 'Prüfstadt', arrival, len: arrival ? 150 : 220, seed: 5 }));
+    zahl.geos += gebaut(`Terminal ${label} ${arrival ? 'Ankunft' : 'Abfahrt'}`, term);
+    city.release(term);
+  }
 }
 ok(zahl.bausteine > 1000 && zahl.geos > 3000, `nur ${zahl.bausteine} Bausteine mit ${zahl.geos} Geometrien geprüft`);
 
@@ -242,7 +250,7 @@ function freigabe(where, bau) {
     });
   }
   // was nicht nur zusammengesetzt wird: die Sonderbausteine (Schilder, Banner, Fangruppe …) und Wahrzeichen mit Drehteilen
-  for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest']) {
+  for (const kn of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal']) {
     const kit = city[kn];
     for (const name of kit.list()) {
       const info = kit.info(name);

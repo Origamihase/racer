@@ -827,7 +827,7 @@ const { Towns } = await import('../src/world/xxl/towns.js');
   // ist nur, dass jede Rate mindestens einen neuen Baustein schafft (city.js planTown) – die Grenze ist darum die Zahl
   // der Bausteine im Baukasten, nicht eine Zahl von Bildern. (Bis 14.12.2026 waren es 400 Bilder; in der Nacht zum
   // 12.12. reichten sie dem Läufer der Rüttel-Probe nicht, Code-Audit 6, Befund 4. Davor 40, bis B8/B9.)
-  const RIEGEL = ['town', 'street', 'fountains', 'people', 'landmarks', 'rest'].reduce((a, k) => a + towns.kit[k].list().length, 0) + 1;
+  const RIEGEL = ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal'].reduce((a, k) => a + towns.kit[k].list().length, 0) + 1;
   let raten = 0;
   for (; raten < RIEGEL && !towns.of(sec); raten++) towns.update(s, shear, 0, 0);
   xxl.raten = raten;
@@ -1067,10 +1067,11 @@ for (const [name, seed] of [['Kirchheim', undefined], ['Gründau', 3], ['Hannove
 // Raststätten-Teile haben den Ursprung in der Mitte der Vorderkante (x ∈ ±w/2, z ∈ [−d, 0]), alles andere (und info.centre)
 // in der Mitte der Grundfläche, Laternen am Mast (der Arm reicht nach +z über die Fahrbahn). Erlaubt: Dachüberstand 1,3 m
 // nach hinten (Alpenhäuser), Markisen und Vordächer bis 2,7 m über den Gehweg (vorn), Seitenteile 2 m, Wasser und Gräben
-// bis 1,6 m unter dem Boden, 1 m über h.
-const FRONT = new Set(['village', 'shop', 'town', 'city', 'region', 'landmark', 'rest']);
+// bis 1,6 m unter dem Boden, 1 m über h. Terminals (Überfahrten): die Klappe der Fähre liegt bis 7 m vor bzw. hinter dem
+// Schiff auf dem Kai, ihr Rumpf reicht bis info.keel ins Becken.
+const FRONT = new Set(['village', 'shop', 'town', 'city', 'region', 'landmark', 'rest', 'terminal']);
 let blocks = 0;
-for (const kitName of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest']) {
+for (const kitName of ['town', 'street', 'fountains', 'people', 'landmarks', 'rest', 'terminal']) {
   const kit = city[kitName];
   for (const name of kit.list()) {
     const inf = kit.info(name);
@@ -1093,11 +1094,12 @@ for (const kitName of ['town', 'street', 'fountains', 'people', 'landmarks', 're
         }
       }
       const front = FRONT.has(inf.kind) && !inf.centre;
-      const [z0, z1] = front ? [-inf.d - 1.3, 2.7] : inf.kind === 'lamp' ? [-1.0, inf.d + 0.3] : [-inf.d / 2 - 1.3, inf.d / 2 + 1.3];
+      const klappe = inf.kind === 'terminal' && front ? 7.2 : 0;
+      const [z0, z1] = front ? [-inf.d - Math.max(1.3, klappe), Math.max(2.7, klappe)] : inf.kind === 'lamp' ? [-1.0, inf.d + 0.3] : [-inf.d / 2 - 1.3, inf.d / 2 + 1.3];
       const where = `${name}${far ? ' (fern)' : ''}`;
       ok(b[0] >= -inf.w / 2 - 2.0 && b[1] <= inf.w / 2 + 2.0, `${where}: x ${b[0].toFixed(2)} … ${b[1].toFixed(2)} passt nicht zu w = ${inf.w}`);
       ok(b[4] >= z0 && b[5] <= z1, `${where}: z ${b[4].toFixed(2)} … ${b[5].toFixed(2)} passt nicht zu d = ${inf.d} (${front ? 'Vorderkante' : 'Mitte'})`);
-      ok(b[2] >= -1.6 && b[3] <= inf.h + 1.0, `${where}: y ${b[2].toFixed(2)} … ${b[3].toFixed(2)} passt nicht zu h = ${inf.h}`);
+      ok(b[2] >= Math.min(-1.6, inf.keel ?? 0) - 0.01 && b[3] <= inf.h + 1.0, `${where}: y ${b[2].toFixed(2)} … ${b[3].toFixed(2)} passt nicht zu h = ${inf.h}`);
     }
   }
 }

@@ -22,10 +22,12 @@ export const FIRST_START = 'Erlensee';
 
 /**
  * Wann ein Ort Startort sein kann: Der Stream lebt von Geboten auf Orte in der Nähe, die das Navi über Straßen
- * erreicht (navi.js OPENING, ETAPPEN). Auf einer Insel ohne Straße hinüber (Sylt, Helgoland, Malta, Mallorca,
- * Teneriffa), in Großbritannien und Irland, in Japan oder Jordanien gäbe es nach wenigen Orten kein Ziel mehr. Startort
- * ist deshalb ein Ort, von dem aus mindestens near.n andere Orte in near.min Minuten Fahrt (Tempo des Navis) und
- * insgesamt mindestens net andere über Straßen erreichbar sind.
+ * erreicht – die erste Runde bietet nur auf solche (navi.js OPENING), und die ersten Etappen sollen kurz sein (ETAPPEN).
+ * Auf einer Insel ohne Straße hinüber (Sylt, Helgoland, Malta, Mallorca, Teneriffa), in Großbritannien und Irland, in
+ * Japan oder Jordanien müsste nach wenigen Orten jedes Gebot übersetzen oder fliegen (das dürfen Gebote seit dem
+ * 17.12.2026, aber nicht schon in den ersten Minuten). Startort ist deshalb ein Ort, von dem aus mindestens near.n
+ * andere Orte in near.min Minuten Fahrt (Tempo des Navis) und insgesamt mindestens net andere über Straßen erreichbar
+ * sind.
  */
 export const STARTBAR = { near: { n: 3, min: 20 }, net: 20 };
 

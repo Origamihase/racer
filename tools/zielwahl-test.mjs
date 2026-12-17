@@ -12,9 +12,12 @@
 // 5. Album: Wer in früheren Streams schon an einem Brunnen BrunnenTV gemacht hat, kommt im nächsten Stream seltener
 //    wieder dorthin (der Chat weiß es; das Album im Spielstand).
 // 6. Akku: Kein Stream bleibt mit leerem Akku liegen, auch wenn die Etappen lang werden.
+// 7. Übersee (seit 17.12.2026): Ein kleiner Teil der Gebote fliegt (navi.js ETAPPEN flug), und manche Streams fliegen
+//    wirklich – nicht keiner und nicht jeder. Entfernungen misst der Prüfstand wie die Bieter (navi.js bidKm: Straße und
+//    ein Viertel jeder Fähre, ohne Flüge); die Grenzen 2. bis 4. gelten für die Gebote ohne Flug.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
-import { ETAPPEN, etappeKm } from '../src/game/navi.js';
+import { ETAPPEN, etappeKm, bidKm } from '../src/game/navi.js';
 
 // (40 statt 24 Streams seit 06.12.2026: Mit 24 schwankte der Median der späten Etappen je nach Fahrweise um die Grenze
 // von 100 km – 97 bei Keim 500, 109 und 122 bei 600 und 700; mit 40 liegt er stabil darüber)
@@ -34,6 +37,7 @@ const GRENZEN = {
   weit: 0.06, // höchstens so viele über 400 km (0,3–1,2 %)
   zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
   album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne (das 0,57- bis 0,73-fache)
+  flug: { gebote: [0.02, 0.12], streams: [0.05, 0.5] }, // Gebote mit Flug ab Etappe 1 (6,3 %), Streams mit Flug (8 von 40)
 };
 
 let fails = 0;
@@ -64,11 +68,11 @@ function stream(driver, seed, album = null) {
   const g = sim.game;
   const nv = g.navi;
   const been = new Set([sim.trip.home]);
-  const out = { legs: [], bids: [], empty: 0, home: sim.trip.home };
+  const out = { legs: [], bids: [], empty: 0, home: sim.trip.home, flog: false };
   const overbid = nv.overbid.bind(nv);
   nv.overbid = (s, bidder, inc, target) => {
-    const km = sim.trip.distances(true).toPlace(target.place).km;
-    out.bids.push({ km, etappe: nv.etappe, place: target.place });
+    const to = sim.trip.distances().toPlace(target.place);
+    out.bids.push({ km: bidKm(to), flug: to.flights > 0, etappe: nv.etappe, place: target.place });
     ok(!been.has(target.place), `Keim ${seed}: Gebot auf ${target.name}, dort stand der Wagen schon (oder der Stream begann dort)`);
     return overbid(s, bidder, inc, target);
   };
@@ -85,9 +89,10 @@ function stream(driver, seed, album = null) {
       if (!(e.n > 0) || !nv.reached) continue;
       const place = nv.reached.place;
       if (been.has(place) && place !== sim.trip.home) continue;
-      out.legs.push({ place, etappe: out.legs.length, km: D ? D.toPlace(place).km : NaN, min: (g.t - t0) / 60 });
+      out.legs.push({ place, etappe: out.legs.length, km: D ? bidKm(D.toPlace(place)) : NaN, min: (g.t - t0) / 60 });
+      if (D && D.toPlace(place).flights > 0) out.flog = true;
       been.add(place);
-      D = sim.trip.distances(true);
+      D = sim.trip.distances();
       t0 = g.t;
     }
   }
@@ -115,8 +120,9 @@ ok(kmF <= GRENZEN.frueh.km, `Die ersten Etappen sind zu lang: Median ${fmt(kmF)}
 ok(minF <= GRENZEN.frueh.min, `Die ersten Etappen dauern zu lange: Median ${fmt(minF, 1)} min (erlaubt ${GRENZEN.frueh.min})`);
 ok(kmS >= GRENZEN.spaet.km && kmS >= GRENZEN.spaet.faktor * kmF, `Keine Steigerung: Etappen 4–6 im Median ${fmt(kmS)} km, Etappen 1–2 ${fmt(kmF)} km`);
 
-// 3. Mischung der Gebote (ab Etappe 1; die erste Runde bietet nur auf nahe Orte, OPENING)
-const bids = runs.flatMap((r) => r.bids.filter((b) => b.etappe >= 1));
+// 3. Mischung der Gebote (ab Etappe 1; die erste Runde bietet nur auf nahe Orte, OPENING) – ohne die Flüge (7.)
+const alle = runs.flatMap((r) => r.bids.filter((b) => b.etappe >= 1));
+const bids = alle.filter((b) => !b.flug);
 const kurz = bids.filter((b) => b.km < ETAPPEN.kurzKm[1]).length / bids.length;
 const weit = bids.filter((b) => b.km > 400).length / bids.length;
 ok(kurz >= GRENZEN.kurz[0] && kurz <= GRENZEN.kurz[1], `Anteil naher Gebote ${fmt(100 * kurz)} % (erlaubt ${100 * GRENZEN.kurz[0]}–${100 * GRENZEN.kurz[1]} %)`);
@@ -137,6 +143,12 @@ for (const r of runs) {
   }
 }
 ok(zurueck / zaehl <= GRENZEN.zurueck, `Der Stream pendelt: ${zurueck} von ${zaehl} Zielen lagen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %)`);
+
+// 7. Übersee
+const flugG = alle.filter((b) => b.flug).length / alle.length;
+const flugS = runs.filter((r) => r.flog).length / runs.length;
+ok(flugG >= GRENZEN.flug.gebote[0] && flugG <= GRENZEN.flug.gebote[1], `Gebote mit Flug ${fmt(100 * flugG, 1)} % (erlaubt ${100 * GRENZEN.flug.gebote[0]}–${100 * GRENZEN.flug.gebote[1]} %)`);
+ok(flugS >= GRENZEN.flug.streams[0] && flugS <= GRENZEN.flug.streams[1], `Streams mit Flug ${fmt(100 * flugS)} % (erlaubt ${100 * GRENZEN.flug.streams[0]}–${100 * GRENZEN.flug.streams[1]} %)`);
 
 // 1./6. Wiederholung und Akku
 const doppelt = runs.reduce((s, r) => s + r.legs.length - new Set(r.legs.map((l) => l.place)).size, 0);
@@ -178,5 +190,6 @@ console.log(`  Etappen (Median Kartenkilometer vom vorigen Ziel / Dauer der Rund
 console.log(`  Etappen 1–2: ${fmt(kmF)} km, ${fmt(minF, 1)} min · Etappen 4–6: ${fmt(kmS)} km, ${fmt(q(spaet.map((l) => l.min), 0.5), 1)} min`);
 console.log(`  Gebote ab Etappe 1: ${bids.length}, unter ${ETAPPEN.kurzKm[1]} km ${fmt(100 * kurz)} %, über 400 km ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.km), 0.5))} km (10 % ${fmt(q(bids.map((b) => b.km), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.km), 0.9))})`);
 console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Gebote auf frühere Orte mit Album ${fmt((100 * gMit) / AN, 1)} %, ohne ${fmt((100 * gOhne) / AN, 1)} %, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
+console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 mit Flug, ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen`);
 console.log(fails ? `${fails} Fehler` : 'alles in Ordnung');
 process.exit(fails ? 1 : 0);

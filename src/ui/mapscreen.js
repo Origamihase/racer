@@ -11,7 +11,7 @@ import {
   MapPainter, View, THEMES, PLACE_BY_INDEX, bucketOf, bucketScale, dotRadius, menuLayoutOf, pickPlace, project,
   countryName, badgesAt, badgeTotals, badgesVersion,
 } from '../map/mapview.js';
-import { places } from '../map/graph.js';
+import { places, deRoad } from '../map/graph.js';
 import { Trip } from '../game/trip.js';
 import { FONT, drawCar, drawFlag, drawHeart, drawRiverName, drawKaugummi } from '../map/symbols.js';
 import { hatAutomat, ECHT } from '../world/xxl/kaugummi.js';
@@ -105,6 +105,22 @@ export function visitSummary(visits = {}) {
 /** „3 von 427 Orten“: die besuchten Orte, wie die große Karte und der Titel der Reise sie zählen. */
 export function visitLine(visits) {
   return `${fmtNum(visitSummary(visits).idx.length)} von ${fmtNum(places.length)} Orten`;
+}
+
+/** Zeile „Weg“ der Ortskarte: Symbol nach der ersten Überfahrt auf dem Weg (ohne Überfahrt 🛣️). */
+const WEG_ICON = { faehre: '⛴️', zug: '🚆', flug: '✈️' };
+/** Wie jede Überfahrt in der Zeile heißt (nach graph.js deRoad: der Name der Verbindung). */
+const UEBER_TEXT = { Fähre: 'mit der Fähre', Autozug: 'mit dem Autozug', Eurotunnel: 'durch den Eurotunnel', Luftfracht: 'per Luftfracht' };
+/**
+ * Text der Zeile „Weg“ (MapScreen.weg): „Du bist hier“, „123 km Straßenweg ab Erlensee“ oder mit Überfahrt
+ * „7.162 km ab Erlensee, per Luftfracht“ (jede Art einmal, der Reihe nach).
+ */
+export function wegText(w, ab) {
+  if (w.km < 1) return 'Du bist hier';
+  if (!Number.isFinite(w.km)) return `Kein Weg ${ab}`;
+  if (!w.ueber.length) return `${fmtKm(w.km)} Straßenweg ${ab}`;
+  const arten = [...new Set(w.ueber.map((sec) => deRoad(sec.de).label))];
+  return `${fmtKm(w.km)} ${ab}, ${arten.map((a) => UEBER_TEXT[a] || 'mit ' + a).join(' und ')}`;
 }
 
 export class MapScreen {
@@ -465,9 +481,9 @@ export class MapScreen {
     };
     row('📺', p.n === 1 ? '1 Stream laut Wiki' : `${fmtNum(p.n)} Streams laut Wiki`);
     row(n ? '❤️' : '🤍', n ? (n === 1 ? 'Einmal besucht' : `${fmtNum(n)}-mal besucht`) : 'Noch nicht besucht', n ? 'mc-visited' : '');
-    const km = this.roadKm(i);
+    const w = this.weg(i);
     const ab = this.nav ? 'von hier' : 'ab ' + startName(this.start);
-    if (km !== null) row('🛣️', km < 1 ? 'Du bist hier' : Number.isFinite(km) ? `${fmtKm(km)} Straßenweg ${ab}` : `Kein Straßenweg ${ab}`);
+    if (w) row(WEG_ICON[w.ueber.length ? w.ueber[0].transit : ''] || '🛣️', wegText(w, ab), 'mc-weg');
     for (const b of badgesAt(i)) row(b.icon, b.text);
     // Kaugummiautomat an der Ortsdurchfahrt (world/xxl/kaugummi.js)
     if (hatAutomat(p)) row('🍬', 'Kaugummiautomat an der Durchfahrt' + (ECHT[p.key] ? ', echt seit ' + ECHT[p.key].datum : ''));
@@ -510,20 +526,24 @@ export class MapScreen {
     });
   }
   /**
-   * Straßenkilometer zum Ort, von der laufenden Fahrt aus (ohne sie ab dem Startort): zum Navi-Ziel die Zahl des Navis
-   * (trip.reach), zu jedem anderen Ort die, die das Navi nach einem Gebot auf ihn zeigte – nur über Straßen wie
-   * navi.js overbid (setTarget(place, true)), gerechnet auf einem Schatten der Fahrt (trip.whatIf). 0: Der Wagen ist
-   * in diesem Ort · Infinity: Keine Straße führt hin (nur Fähre, Autozug oder Luftfracht) · null: nicht zu rechnen.
+   * Der Weg zum Ort, von der laufenden Fahrt aus (ohne sie ab dem Startort): { km, ueber }. Zum Navi-Ziel die Zahl des
+   * Navis (trip.reach), zu jedem anderen Ort die, die das Navi nach einem Gebot auf ihn zeigte – so, wie navi.js
+   * overbid nach der ersten Runde plant (setTarget(place, false): auch über Fähre, Autozug, Eurotunnel und Luftfracht),
+   * gerechnet auf einem Schatten der Fahrt (trip.whatIf); ueber: die Überfahrten auf diesem Weg (trip.ueberfahrten).
+   * km 0: Der Wagen ist in diesem Ort · Infinity: kein Weg · null: nicht zu rechnen.
    * (Audit 8, Befund N1, 16.12.2026: Die Karte nahm distances() – die günstigste Route samt Überfahrten, geschätzt über
-   * den Kartengraphen. Inseln und Übersee bekamen so einen „Straßenweg“, und per Straße erreichbare Orte eine andere Zahl
-   * als im Navi: Béziers ab Erlensee 2.050 statt 1.139 km.)
+   * den Kartengraphen –, und per Straße erreichbare Orte bekamen eine andere Zahl als im Navi: Béziers ab Erlensee
+   * 2.050 statt 1.139 km, das Navi flog damals über Palma. Seit die Gebote übersetzen, 17.12.2026, zeigt die Karte den
+   * Weg des Navis samt Überfahrt.)
    */
-  roadKm(i) {
+  weg(i) {
     try {
       const trip = (this.nav && this.nav.trip) || (this.homeTrip ??= new Trip({ start: startNode(this.start), place: startPlace(this.start) }));
       const sec = trip.section;
-      if (sec.kind === 'stadt' && sec.place === i) return 0;
-      return i === trip.target ? trip.reach().km : trip.whatIf(i, true).km;
+      if (sec.kind === 'stadt' && sec.place === i) return { km: 0, ueber: [] };
+      if (i === trip.target) return { km: trip.reach().km, ueber: trip.ueberfahrten() };
+      const r = trip.whatIf(i, false);
+      return { km: r.km, ueber: r.ueber };
     } catch (e) {
       return null;
     }

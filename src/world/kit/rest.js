@@ -142,6 +142,79 @@ const PICTO = {
       c.stroke();
     }
   },
+  // Überfahrten (Terminals, terminalplan.js): Fähre, Flugzeug, Zug mit Auto
+  ship(c, cx, cy, s) {
+    // Rumpf, zwei Decks, Schornstein, darunter zwei Wellen
+    c.beginPath();
+    c.moveTo(cx - s * 0.46, cy + s * 0.02);
+    c.lineTo(cx + s * 0.46, cy + s * 0.02);
+    c.lineTo(cx + s * 0.34, cy + s * 0.24);
+    c.lineTo(cx - s * 0.38, cy + s * 0.24);
+    c.closePath();
+    c.fill();
+    c.fillRect(cx - s * 0.3, cy - s * 0.12, s * 0.56, s * 0.12);
+    c.fillRect(cx - s * 0.18, cy - s * 0.24, s * 0.34, s * 0.1);
+    c.fillRect(cx - s * 0.02, cy - s * 0.4, s * 0.1, s * 0.14);
+    c.lineWidth = s * 0.05;
+    for (const dy of [0.33, 0.43]) {
+      c.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const x = cx - s * 0.44 + (i * s * 0.88) / 8;
+        const y = cy + s * dy + (i % 2 ? -1 : 1) * s * 0.025;
+        if (i) c.lineTo(x, y);
+        else c.moveTo(x, y);
+      }
+      c.stroke();
+    }
+  },
+  plane(c, cx, cy, s) {
+    // von oben, Nase nach oben rechts
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(Math.PI / 4);
+    c.beginPath();
+    c.ellipse(0, 0, s * 0.07, s * 0.46, 0, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.moveTo(-s * 0.05, -s * 0.08);
+    c.lineTo(-s * 0.44, s * 0.1);
+    c.lineTo(-s * 0.44, s * 0.17);
+    c.lineTo(-s * 0.05, s * 0.08);
+    c.lineTo(s * 0.05, s * 0.08);
+    c.lineTo(s * 0.44, s * 0.17);
+    c.lineTo(s * 0.44, s * 0.1);
+    c.lineTo(s * 0.05, -s * 0.08);
+    c.closePath();
+    c.fill();
+    c.beginPath();
+    c.moveTo(-s * 0.04, s * 0.3);
+    c.lineTo(-s * 0.18, s * 0.42);
+    c.lineTo(s * 0.18, s * 0.42);
+    c.lineTo(s * 0.04, s * 0.3);
+    c.closePath();
+    c.fill();
+    c.restore();
+  },
+  train(c, cx, cy, s) {
+    // Wagen mit einem Auto darauf, Räder, Schiene
+    c.fillRect(cx - s * 0.44, cy + s * 0.02, s * 0.88, s * 0.14);
+    c.beginPath();
+    c.moveTo(cx - s * 0.26, cy + s * 0.02);
+    c.lineTo(cx - s * 0.22, cy - s * 0.12);
+    c.lineTo(cx - s * 0.08, cy - s * 0.24);
+    c.lineTo(cx + s * 0.12, cy - s * 0.24);
+    c.lineTo(cx + s * 0.22, cy - s * 0.12);
+    c.lineTo(cx + s * 0.3, cy - s * 0.1);
+    c.lineTo(cx + s * 0.3, cy + s * 0.02);
+    c.closePath();
+    c.fill();
+    for (const dx of [-0.3, -0.14, 0.14, 0.3]) {
+      c.beginPath();
+      c.arc(cx + s * dx, cy + s * 0.24, s * 0.07, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.fillRect(cx - s * 0.48, cy + s * 0.34, s * 0.96, s * 0.05);
+  },
   church(c, cx, cy, s) {
     c.beginPath();
     c.moveTo(cx - s * 0.36, cy + s * 0.4);
@@ -224,7 +297,10 @@ defs.autobahn_schild = {
     for (const y of [2.6, 3.9]) F.box(0, y, -0.1, 2.3, 0.08, 0.05, C.steel);
     return { w: 3.1, d: 0.4, h: 4.45 };
   },
-  /** opts: { title (Name, z. B. 'Rasthof Kirchheim'), icons: ['fuel', 'food', 'cup', 'bed', 'P', 'WC', 'plug', 'church'], dist ('1000 m') } */
+  /**
+   * opts: { title (Name, z. B. 'Rasthof Kirchheim'), icons: ['fuel', 'food', 'cup', 'bed', 'P', 'WC', 'plug', 'church',
+   * 'ship', 'plane', 'train'], dist ('1000 m') }
+   */
   extras(kit, o = {}) {
     const t = { title: o.title ?? 'Rastanlage', icons: o.icons ?? ['fuel', 'food', 'P', 'WC', 'plug'], dist: o.dist ?? '' };
     const m = textPanel(kit.core, 'rast:' + JSON.stringify(t), 3.0, 2.2, 512, (c, w, h) => drawBoard(c, w, h, t));

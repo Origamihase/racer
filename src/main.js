@@ -6,7 +6,7 @@ import { FAR_LAYER } from './world/farshadow.js';
 import { reportError } from './ui/errorbox.js';
 import * as THREE from 'three';
 import { curveTable, curveAt, cloudSunAt } from './curve.js';
-import { SPIEGEL, installSpiegelRender, secLinks, ueberfahrtFade } from './world/spiegel.js';
+import { SPIEGEL, installSpiegelRender, secLinks, abblende } from './world/spiegel.js';
 import { seiten } from './map/linksverkehr.js';
 import { schriftSpiegeln } from './schrift.js';
 import { Course, MapPlanner } from './game/course.js';
@@ -56,7 +56,7 @@ import { loadKeyLayout } from './ui/controls.js';
 import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy, RADIO_ANSAGE } from './data.js';
 import { loadLandscape } from './map/landscape.js';
 import { upcomingStart, useStart, chooseStart } from './game/starts.js';
-import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach, setWorks } from './map/roadahead.js';
+import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach, setWorks, setEpisodeDone } from './map/roadahead.js';
 import { recordVisit } from './ui/mapscreen.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
@@ -240,6 +240,8 @@ setBridgeReach((key) => xxl.bridges.reachOf(key));
 setBandReach((key) => xxl.bands.reachOf(key));
 // und die Baustelle, wenn eine eingerichtet ist (game/baustelle.js: zone.s0, Beginn der Verengung)
 setWorks(() => game.bau.zone);
+// und die Folgen BrunnenTV: Nach der Folge einer Durchfahrt ist dort keine zweite möglich, ihr Brunnen fällt weg
+setEpisodeDone((sec) => !!game.wayDone?.has(sec));
 // Kurvenschilder rücken von Möbeln am Rand weg: vom Raster der Landschaft und von Blitzern, Tempo-Schildern und
 // Elsa, die das Spiel dort bestellt hat
 const EDGE_REQUESTS = new Set(['blitzer', 'speed', 'elsa']);
@@ -487,7 +489,8 @@ game.onKaugummi = () => tabs.write();
 const courseEnv = { kappa: 0, grade: 0 };
 // Linksverkehr (world/spiegel.js): Gilt er im Abschnitt des Wagens, wird die Welt gespiegelt gezeichnet; der eigene
 // Wagen und der Himmel spiegeln sich dabei zurück. spiegelFade: Abblende am Übergang zwischen den Terminals einer
-// Überfahrt, die die Seite wechselt (0 … 1)
+// Überfahrt (0 … 1): an jeder, denn dort stoßen die beiden Terminals aneinander (die Fähre, die Halle, der Tunnel;
+// kit/terminalplan.js), und wechselt die Seite, kippt die Welt in der Dunkelheit
 let spiegelFade = 0;
 const spiegelSteer = [];
 /** Lenktasten mit Zeitstempel ([t, Richtung]) seitenverkehrt (ohne neue Felder je Bild). */
@@ -516,14 +519,7 @@ function spiegelTick() {
   const zwang = DEBUG && window.__MA ? window.__MA.spiegel : undefined;
   const on = typeof zwang === 'boolean' ? zwang : secLinks(tr.section);
   if (on !== SPIEGEL.on) setSpiegel(on);
-  spiegelFade = 0;
-  const L = tr.cur.sections;
-  for (let i = 0; i + 1 < L.length; i++) {
-    const a = L[i];
-    if (a.kind !== 'term' || a.arrival || a.s1 < tr.s - 200 || a.s1 > tr.s + 200) continue;
-    const b = L[i + 1];
-    if (b.kind === 'term' && b.arrival && secLinks(a) !== secLinks(b)) spiegelFade = Math.max(spiegelFade, ueberfahrtFade(a.s1 - tr.s));
-  }
+  spiegelFade = abblende(tr);
 }
 
 // --- Mini Adams Mimik (main/mimik.js) ---------------------------------------------------------------

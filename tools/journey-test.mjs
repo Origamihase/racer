@@ -5,9 +5,9 @@
 //   [erste Runden je Fahrer, Standard 60]
 // - Kein Hänger: Der Wagen kommt voran, nach jeder Ankunft beginnt eine neue Runde, jede BrunnenTV-Folge endet (von
 //   selbst oder mit einer neuen Eingabe), und danach rollt der Wagen aus dem Ort.
-// - Ziele: Jedes Gebot nennt einen echten Ort, den die Fahrt von hier über Straßen erreicht (keine Fähre, kein
-//   Autozug, keine Luftfracht – ihre Terminals baut die Welt noch nicht), und nie das aktuelle Ziel; die Insider-Ziele
-//   aus data.js gibt es in der Karte.
+// - Ziele: Jedes Gebot nennt einen echten Ort, den die Fahrt von hier erreicht – in der ersten Runde nur über Straßen,
+//   danach auch über Fähre, Autozug, Eurotunnel und Luftfracht (seit 17.12.2026; deren Regeln prüft
+//   tools/ueberfahrten-test.mjs) –, und nie das aktuelle Ziel; die Insider-Ziele aus data.js gibt es in der Karte.
 // - Kasse: Jedes Gebot ist genau einmal Einnahme (Summe aller Gebote = Posten „Navi-Gebote“ der Abrechnung), und auf
 //   der Reise wird in Zehnern geboten: Jedes Gebot und jeder Schritt ist ein Vielfaches von 10 €.
 // - Navi und Welt (COMMON.md §9, wie tools/map-test.mjs) über alle Zielwechsel hinweg, auch bei Geboten in den
@@ -35,7 +35,7 @@
 // stehen am Ende der Ausgabe; wer an den Bieterregeln dreht, liest sie dort ab.
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
-import { places, nodeTitle, deEdge, OFF_KM, townLen, spotIn } from '../src/map/graph.js';
+import { places, nodes, nodeTitle, deEdge, deRoad, stateOfNode, OFF_KM, townLen, spotIn } from '../src/map/graph.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { MapDemo } from './mapdemo.mjs';
 import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.js';
@@ -169,9 +169,15 @@ function checkNavi(trip, nav, promised, n, where) {
     ok(c && near(ins.dist, c.spotS - trip.s), `${where}: Ziel-Entfernung ohne Zielpunkt: ${ins.head}`);
     // das Ziel ist der Brunnen des Orts („Marktbrunnen, Würzburg“), kurz der Ort wie auf seiner Tafel
     ok(!c || (ins.head === goalName(places[c.place]) && ins.short === places[c.place].name), `${where}: Zielname ≠ Brunnen und Ortsschild: ${ins.head}`);
+  } else if (ins.turn === 'faehre' || ins.turn === 'zug' || ins.turn === 'flug') {
+    // eine Überfahrt (Gebote dürfen seit dem 17.12.2026 über Fähre, Autozug, Eurotunnel und Luftfracht führen): die
+    // Stelle ist der Halt im Terminal der Abfahrt, der Name der der Karte („Eurotunnel nach Folkestone“)
+    n.transit++;
+    const c = trip.cur.sections.find((q) => q.kind === 'term' && !q.arrival && (q.spotS === undefined || !q.spotDone) && q.s1 > trip.s);
+    const head = c ? (deRoad(c.de).label || '') + ' nach ' + nodes[c.transitTo].name : '';
+    ok(c && c.transit === ins.turn && near(ins.dist, (c.spotS ?? c.s0) - trip.s) && ins.head === head, `${where}: Überfahrt „${ins.head}“ ${ins.dist.toFixed(0)} m voraus, die Fahrt hat ${c ? `„${head}“ bei ${((c.spotS ?? c.s0) - trip.s).toFixed(0)} m` : 'kein Terminal'}`);
   } else {
-    ok(ins.turn !== 'faehre' && ins.turn !== 'zug' && ins.turn !== 'flug', `${where}: Das Navi sagt eine Überfahrt an (${ins.turn}: ${ins.head})`);
-    ok(ins.dist === 0 || ins.turn === 'faehre' || ins.turn === 'zug' || ins.turn === 'flug', `${where}: Ansage ${ins.turn} „${ins.head}“ mit Entfernung ${ins.dist}, aber ohne Stelle`);
+    ok(ins.dist === 0, `${where}: Ansage ${ins.turn} „${ins.head}“ mit Entfernung ${ins.dist}, aber ohne Stelle`);
   }
   n.checks++;
 }
@@ -212,7 +218,9 @@ function numbers(trip, nav, nv, N, game) {
   // Kilometerzähler gegen die Abschnitte: was voll durchfahren ist, plus das Stück im aktuellen
   let full = trip.km - (trip.s - trip.section.s0) * trip.section.kmPerM;
   const legKm = (from, to) => {
-    // Reisekilometer zwischen zwei Stellen des geplanten Wegs, unabhängig von reach() aus den Abschnitten gezählt
+    // Reisekilometer zwischen zwei Stellen des geplanten Wegs, unabhängig von reach() aus den Abschnitten gezählt; eine
+    // Überfahrt (Fähre, Autozug, Eurotunnel, Luftfracht) zählt ihre Länge auf der Karte, solange ihr Ankunftsterminal
+    // (der Abschnitt mit hop) noch vor der Stelle from beginnt – wie das Navi
     let km = 0;
     let real = true;
     for (const L of trip.plan().legs) {
@@ -221,6 +229,10 @@ function numbers(trip, nav, nv, N, game) {
       if (b <= a) continue;
       km += (b - a) * L.sec.kmPerM;
       if (L.sec.kmPerM !== 0.001) real = false;
+      if (L.hop && L.s0 >= from) {
+        km += L.hop;
+        real = false;
+      }
     }
     return { km, real };
   };
@@ -293,10 +305,14 @@ function numbers(trip, nav, nv, N, game) {
         fresh = false;
         return;
       }
-      // die Entfernung zum Ziel fällt um genau das, was der Zähler steigt, und steigt nie ohne neuen Plan
+      // die Entfernung zum Ziel fällt um genau das, was der Zähler steigt, und steigt nie ohne neuen Plan; im
+      // Ankunftsterminal einer Überfahrt fällt zudem ihre Länge heraus (gefahren wird sie nicht, reach)
       if (!fresh && isFinite(D)) {
         N.falls++;
-        const err = Math.abs(D - d.km - gain);
+        let hop = 0;
+        for (const L of trip.plan().legs) if (L.hop && L.s0 >= sBefore && L.s0 < trip.s) hop += L.hop;
+        if (hop) N.hops++;
+        const err = Math.abs(D - d.km - gain - hop);
         N.maxErr = Math.max(N.maxErr, err);
         ok(err < 1e-6, `Entfernung zum Ziel fällt um ${(D - d.km).toFixed(6)} km, der Zähler steigt um ${gain.toFixed(6)} km (bei s=${trip.s.toFixed(0)}, ${sec.kind})`);
       } else N.plans++;
@@ -453,7 +469,7 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
   const m = {
     bids: 0, bidSum: 0, earnN: 0, earnSum: 0, chaos: 0, calm: 0, late: 0, snatched: 0, spots: 0, rolled: 0, arrivals: 0, rests: 0, late2: 0, tvEnds: 0, calls: 0, duels: 0,
     lockFork: 0, lockNode: 0, wrong: 0, wende: 0, first1: 0, firstN: 0, firstWait: [], maxGap: 0, maxTv: 0, minTv: Infinity, passed: 0,
-    bands: [0, 0, 0, 0], legs: [], navi: { checks: 0, exit: 0, far: 0, farKept: 0, arrive: 0, stop: 0, wende: 0 }, reroutes: 0, standing: 0, ratio: 0, stand: [], flipped: 0, minChoice: Infinity,
+    bands: [0, 0, 0, 0], legs: [], navi: { checks: 0, exit: 0, far: 0, farKept: 0, arrive: 0, stop: 0, wende: 0, transit: 0 }, reroutes: 0, standing: 0, ratio: 0, stand: [], flipped: 0, minChoice: Infinity, minFern: Infinity, fernBids: 0, transits: {},
     // Ladeparks: Halte und Ladestopps; beim Lader dazu Warnungen, eingeplante Stopps, kleinster Akku und Ladestand danach
     charges: 0, posts: 0, warns: 0, planned: 0, minBattery: 100, full: 0, parkKm: [],
     // Akku: Sekunden und verbrauchte Prozent im ganzen Stream, auf der offenen Autobahn und im Stand (siehe AKKU_BOUNDS)
@@ -466,7 +482,7 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
     // townBids = nach wie vielen Sekunden im Zielort dort ein Gebot kam (Game.updateNavi hält es höchstens TOWN_HOLD)
     open: { bids: [], standT: -1, standPlace: -1, calm: 0, drive: 0, changed: 0, end: '', endT: -1, kept: false, dev: 0, minChoice: Infinity, late: 0, townIn: -1, townLeft: 0, townBids: [] },
     num: {
-      steps: 0, falls: 0, plans: 0, maxErr: 0, metres: 0, kms: 0, kmReal: 0, units: 0, unitDrop: 0, boards: 0, nextBoards: 0, parkBoards: 0, beacons: 0, tables: 0, tableRows: 0, tableDev: 0, sums: 0, same: 0, calm: 0, near: 0,
+      steps: 0, falls: 0, hops: 0, plans: 0, maxErr: 0, metres: 0, kms: 0, kmReal: 0, units: 0, unitDrop: 0, boards: 0, nextBoards: 0, parkBoards: 0, beacons: 0, tables: 0, tableRows: 0, tableDev: 0, sums: 0, same: 0, calm: 0, near: 0,
       edges: 0, edgeKm: 0, feederKm: 0, realKm: 0, realBy: {},
       clockErr: 0, clockKm: 0, clockMove: 0, clockStand: 0, etaLegs: [],
     },
@@ -511,7 +527,10 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
     ok(nv.bid % 10 === 0 && inc % 10 === 0 && nv.bid > was, `Gebot ${nv.bid} € (Schritt ${inc} €) ist kein Zehner`);
     ok(t && places[t.place] && places[t.place].name === t.name, `Gebot auf etwas, das kein Ort der Karte ist: ${t && t.name}`);
     ok(t !== before, `Gebot auf das aktuelle Ziel ${t.name}`);
-    ok(trip.target === t.place && trip.policy && trip.policy.road, `Die Fahrt führt nach dem Gebot nicht über Straßen nach ${t.name}`);
+    // der Weg zum Ziel (mit geplantem Ladestopp: hinter dem Park): in der ersten Runde nur über Straßen, danach auch
+    // über Fähre, Autozug, Eurotunnel oder Luftfracht, wo sie billiger sind (graph.js COST.transit)
+    const T = trip.policy && 'then' in trip.policy ? trip.policy.then : trip.policy;
+    ok(trip.target === t.place && T && T.place === t.place && T.road === opening, `Nach dem Gebot auf ${t.name} plant die Fahrt ${T && T.road ? 'nur über Straßen' : 'auch über Überfahrten'} (${opening ? 'erste Runde' : 'spätere Runde'})`);
     const km = nv.km;
     const secs = nv.driveSecs();
     ok(km > 0 && isFinite(km) && secs > 0 && isFinite(secs), `Ziel ${t.name} ist von hier nicht erreichbar (${km} km, ${secs} s)`);
@@ -533,8 +552,14 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
       if (inTown) O.townBids.push(game.townT);
       ok(!inTown || game.townT >= TOWN_HOLD, `Erste Runde: Ein Gebot nimmt ${before ? before.name : 'das Ziel'} weg, während der Wagen erst ${inTown ? fmt(game.townT, 0) : 0} s im Zielort fährt`);
     } else {
-      // die nächste Runde findet immer ein Ziel: Von überall stehen genug Orte zur Wahl
-      m.minChoice = Math.min(m.minChoice, game.bidTargets().length);
+      // die nächste Runde findet immer ein Ziel: Von überall stehen genug Orte zur Wahl – in Übersee (heim führt nur ein
+      // Flug) die Orte dort und die Flüge heim, sonst fast alle Orte der Karte
+      const D = trip.distances();
+      const fern = trip.home >= 0 && D.flights[stateOfNode(places[trip.home].node)] > 0;
+      if (fern) {
+        m.fernBids++;
+        m.minFern = Math.min(m.minFern, game.bidTargets().length);
+      } else m.minChoice = Math.min(m.minChoice, game.bidTargets().length);
       m.bands[km < 30 ? 0 : km <= 250 ? 1 : km <= 500 ? 2 : 3]++;
     }
     if (zone === 'fork') m.lockFork++;
@@ -594,7 +619,11 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
       spotT = game.t;
       promised.clear();
     } else if (e.type === 'pass') m.passed++;
-    else if (e.type === 'transit') ok(false, 'Die Fahrt nimmt eine Überfahrt: ' + e.kind);
+    else if (e.type === 'transit') {
+      // Überfahrten nur nach der ersten Runde (deren Gebote planen nur über Straßen, WorldNavi.overbid)
+      ok(!nv.opening, `Die Fahrt nimmt in der ersten Runde eine Überfahrt: ${e.kind} nach ${nodes[e.to].name}`);
+      m.transits[e.kind] = (m.transits[e.kind] || 0) + 1;
+    }
     else if (e.type === 'fork' && e.wrong) {
       m.wrong++;
       promised.clear();
@@ -803,6 +832,7 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
   ok(m.spots - m.arrivals - m.rolled >= 0 && m.spots - m.arrivals - m.rolled <= 1, `${m.spots} Zielpunkte, aber ${m.arrivals} Ankünfte und ${m.rolled}× vorbeigerollt`);
   ok(m.tvEnds >= m.arrivals - 1, `${m.arrivals} Folgen begonnen, ${m.tvEnds} beendet`);
   ok(firstRound || m.minChoice >= 100, `Nur ${m.minChoice} Orte standen bei einem Gebot zur Wahl`);
+  ok(!m.fernBids || m.minFern >= OPENING.min, `In Übersee standen bei einem Gebot nur ${m.minFern} Orte zur Wahl`);
   ok(m.open.minChoice >= OPENING.min, `Erste Runde: nur ${m.open.minChoice} Orte standen zur Wahl`);
   ok(nv.opening === !m.open.end, `Erste Runde ${m.open.end ? 'vorbei (' + m.open.end + ')' : 'offen'}, das Navi sagt ${nv.opening ? 'offen' : 'vorbei'}`);
   // (endet der Stream mitten im letzten Duell, bevor der Wagen den Brunnen erreicht, ist dort nichts zu prüfen)
@@ -836,7 +866,7 @@ function numbersLine(m) {
   const all = N.edgeKm + N.feederKm + N.realKm;
   const by = Object.entries(N.realBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${fmt(v, 0)}`).join(', ');
   return (
-    `Die Zahlen passen zusammen: ${N.steps} Schritte, ${fmt(m.tripKm, 0)} Reisekilometer auf ${fmt(m.roadKm, 0)} km Straße · ${N.falls}× fiel die Entfernung zum Ziel genau wie der Zähler stieg (größter Fehler ${N.maxErr.toExponential(1)} km), ${N.plans} neue Pläne` +
+    `Die Zahlen passen zusammen: ${N.steps} Schritte, ${fmt(m.tripKm, 0)} Reisekilometer auf ${fmt(m.roadKm, 0)} km Straße · ${N.falls}× fiel die Entfernung zum Ziel genau wie der Zähler stieg (${N.hops}× dazu um eine Überfahrt; größter Fehler ${N.maxErr.toExponential(1)} km), ${N.plans} neue Pläne` +
     ` · Anzeige in km ${N.kms}× (davon ${N.kmReal}× auf echter Straße über ${BOARD_M} m: „1,2 km“ statt „1150 m“), in Metern ${N.metres}× (nur auf echter Straße bis ${BOARD_M} m), ${N.units} Wechsel km → m (größter Sprung der Zahl ${fmt(N.unitDrop, 0)} m, erlaubt 100 m)` +
     ` · ${N.sums}× Ziel = Handlung + Rest, ${N.same}× im Zielort dieselbe Zahl auf Ansage, Kärtchen und HUD-Zeile, Ausfahrt ${N.calm}× als Vorschau in km und ${N.near}× in Metern, ${N.boards} Vorwegweiser, ${N.parkBoards} Ladepark-Tafeln und ${N.beacons} Baken mit der Zahl der Ansage, ${N.nextBoards} Vorwegweiser = nächste Ausfahrt im Navi` +
     ` · ${N.tables} Entfernungstafeln, ${N.tableRows} nannten das Ziel (größte Abweichung ${fmt(N.tableDev, 2)} km)` +
@@ -887,6 +917,10 @@ for (const { driver, m } of rows) {
     ok(st >= AKKU_BOUNDS.stream[0] && st <= AKKU_BOUNDS.stream[1], `Akku, ${driver.name}: 100 % reichen im Stream ${fmt(st, 1)} min (erlaubt ${AKKU_BOUNDS.stream.join(' bis ')})`);
     ok(ab >= AKKU_BOUNDS.ab[0] && ab <= AKKU_BOUNDS.ab[1], `Akku, ${driver.name}: 100 % reichen auf der Autobahn ${fmt(ab, 1)} min (erlaubt ${AKKU_BOUNDS.ab.join(' bis ')})`);
   }
+  // fuhr dieser Stream über eine Überfahrt, hat das Navi sie auch angesagt (Durchsicht DA4, L3: Die Prüfung der Ansage
+  // stand in einem Zweig, der ohne Ansage nie lief)
+  const ueber = Object.values(m.transits).reduce((a, b) => a + b, 0);
+  ok(!ueber || m.navi.transit >= ueber, `Navi, ${driver.name}: ${ueber} Überfahrten gefahren, ${m.navi.transit}× „Überfahrt voraus“ angesagt`);
   const geld = GELD_JE_MIN[driver.name];
   if (HOURS >= 3) ok(m.money / h / 60 >= geld / 2 && m.money / h / 60 <= geld * 2, `Einnahmen, ${driver.name}: ${fmt(m.money / h / 60, 2)} €/min (erlaubt ${geld / 2} bis ${geld * 2}, gemessen ${geld})`);
   const legs = (a, b) => {
@@ -911,10 +945,10 @@ for (const { driver, m } of rows) {
       ` · erstes Gebot nach der Folge ${fmt([...m.firstWait].sort((a, b) => a - b)[m.firstWait.length >> 1] ?? NaN)} s (Median), höchstens ${fmt(Math.max(0, ...m.firstWait))} s` +
       `\n    Fahrzeit zum Ziel: ~30 km ${legs(18, 45)} · ~100 km ${legs(75, 130)} · ~250 km ${legs(190, 320)}` +
       `\n    Ziele nach Entfernung: <30 km ${fmt((100 * m.bands[0]) / tot, 0)} % · bis 250 km ${fmt((100 * m.bands[1]) / tot, 0)} % · bis 500 km ${fmt((100 * m.bands[2]) / tot, 0)} % · weiter ${fmt((100 * m.bands[3]) / tot, 0)} %` +
-      ` · zur Wahl standen stets ≥ ${m.minChoice} Orte · in Sperrzonen geboten: ${m.lockFork} vor Gabelungen, ${m.lockNode} vor Knoten · an der Gabelung anders als angesagt ${m.wrong}× (${m.flipped}× kippte ein Gebot den Plan kurz davor) · Einnahmen ${fmt(m.money / h / 60, 2)} €/min` +
+      ` · zur Wahl standen stets ≥ ${m.minChoice} Orte${m.fernBids ? ` (in Übersee ${m.fernBids} Gebote, ≥ ${m.minFern} Orte)` : ''}${Object.keys(m.transits).length ? ' · Überfahrten ' + Object.entries(m.transits).map(([k, v]) => `${v}× ${k}`).join(', ') : ''} · in Sperrzonen geboten: ${m.lockFork} vor Gabelungen, ${m.lockNode} vor Knoten · an der Gabelung anders als angesagt ${m.wrong}× (${m.flipped}× kippte ein Gebot den Plan kurz davor) · Einnahmen ${fmt(m.money / h / 60, 2)} €/min` +
       ` · Auftrag „${DIST_JOB.text}“ nach ${fmt(m.job.travel, 0)} s` +
       `\n    ${akkuLine(m.akku)}` +
-      `\n    Navi und Welt: ${m.navi.checks} Ansagen geprüft (${m.navi.exit} Ausfahrten, ${m.navi.far} hinter dem Horizont, ${m.navi.farKept} davon eingelöst, ${m.navi.arrive} Ziel voraus, ${m.navi.wende}× „dann wenden“), ${m.reroutes} Neuberechnungen` +
+      `\n    Navi und Welt: ${m.navi.checks} Ansagen geprüft (${m.navi.exit} Ausfahrten, ${m.navi.far} hinter dem Horizont, ${m.navi.farKept} davon eingelöst, ${m.navi.arrive} Ziel voraus, ${m.navi.transit} Überfahrt voraus, ${m.navi.wende}× „dann wenden“), ${m.reroutes} Neuberechnungen` +
       `\n    ${numbersLine(m)}`,
   );
 }

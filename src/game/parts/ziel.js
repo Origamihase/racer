@@ -269,6 +269,13 @@ export class ZielPart {
     // ist: Die erste Runde soll an einem Brunnen enden, nicht zweihundert Meter davor – höchstens TOWN_HOLD lang)
     this.townT = nv.inTown ? this.townT + dt : 0;
     if (nv.opening && nv.inTown && this.townT < TOWN_HOLD) this.T.bid = Math.max(this.T.bid, 1);
+    // (… und steht eine Überfahrt schon fest – der Wagen ist auf dem Weg zu ihrem Terminal oder schon darauf –, wartet
+    // das nächste Gebot, bis er drüben ist: Es führte über sie, wohin es auch wollte, zu einem Ort diesseits hin und mit
+    // der nächsten Überfahrt zurück (Durchsicht DA4, L1: Gebot auf Mainz am Frankfurter Flughafen, das Navi plante
+    // 14.291 km über New York City). Nicht im Bieterfenster: Dort steht der Wagen nach der Folge oft noch am Brunnen –
+    // auf einer Insel ohne Straße gleich vor dem Anleger –, und ohne Gebot endete der Stream; ein Ziel von der Insel
+    // aus führt ohnehin über eine Überfahrt)
+    if (A.phase === 'offen' && nv.crossingLocked) this.T.bid = Math.max(this.T.bid, 1);
     if (this.T.bid <= 0) {
       const plan = this.bidPlan;
       const siegen = this.bidTargets().find((x) => x.special === 'siegen');
@@ -289,7 +296,8 @@ export class ZielPart {
         this.T.bid = 99;
         // (Hält der Wagen in der Zwischenzeit am Brunnen von Siegen, gehört das nächste Gebot zur neuen Runde)
         // (… es sei denn, in der Zwischenzeit fiel der Zuschlag: Dann setzt sich Siegen durch)
-        this.later(2.2, () => (this.roundNew || this.navi.stopping || this.auction.phase !== 'offen' ? null : this.changeNavi(true)));
+        // (… oder steht inzwischen eine Überfahrt fest – siehe oben)
+        this.later(2.2, () => (this.roundNew || this.navi.stopping || this.auction.phase !== 'offen' || this.navi.crossingLocked ? null : this.changeNavi(true)));
       } else this.changeNavi(false);
     }
   }
@@ -441,7 +449,7 @@ export class ZielPart {
    */
   wheelTarget(name, t) {
     const nv = this.navi;
-    if (this.auction.phase !== 'offen' || nv.stopping || t === nv.target) return;
+    if (this.auction.phase !== 'offen' || nv.stopping || t === nv.target || nv.crossingLocked) return;
     nv.overbid(this.player.s, name, 0, t);
     this.stats.naviChanges++;
     this.ui.toast(`🎡 Glücksrad: ${t.name}`, 'good', 'auktion');

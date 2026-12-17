@@ -26,7 +26,7 @@
 // Maßstab (game.js), also gilt überall: Tacho × Uhr = Reisekilometer.
 import {
   nodes, edges, places, deEdge, deTo, deFrom, deRev, deKind, deRoad, deTowards, straight, edgeLen, routeTo, routeFrom,
-  stateOfNode, transitions, townLen, zubLen, spotIn, visitList, nodeTitle, exitNumber, dePos, turnAngle, PACE,
+  stateOfNode, transitions, townLen, zubLen, spotIn, visitList, nodeTitle, exitNumber, dePos, turnAngle, umsteigen,
 } from '../map/graph.js';
 import { PARK, PARK_STOP_AFTER, PARKS, POST, postAt, postName, parkAt, parkZub, parkExcursion, routeToPark, nearestParks, nearestTowns } from '../map/parks.js';
 import { zubWaterLen } from '../map/crossings.js';
@@ -387,6 +387,10 @@ export class Trip {
       for (const t of transitions(st)) {
         // ein Ziel nur über Straßen (setTarget mit road): an keinem Knoten lockt eine Überfahrt
         if (pol.road && t.type !== 'enter') continue;
+        // keine Insel ohne Straße als Umsteigeplatz, wie in der Routensuche (graph.js umsteigen): cost[t.to] ist der Weg
+        // ab der Insel – mit einer Überfahrt hin und der nächsten weiter, den die Suche selbst verbietet (Durchsicht DA4,
+        // L2: Cuxhaven → Helgoland → Büsum zu einem Ziel in Dithmarschen, während die Gebote den Weg um die Elbe sahen)
+        if (pol.next && umsteigen(t.to, t, pol.next[t.to])) continue;
         const c = t.cost + pol.cost[t.to];
         if (c < bc) {
           bc = c;
@@ -539,8 +543,8 @@ export class Trip {
   // --- Navi-Ziel ------------------------------------------------------------------------
   /**
    * Neues Navi-Ziel (Index in places) oder −1. Zweige vor uns werden neu geplant, wenn sie noch weit genug weg sind.
-   * road: der Weg dorthin führt nur über Straßen, nie über Fähre, Autozug oder Luftfracht (für Ziele, auf die im
-   * Spiel geboten wird, solange die Welt keine Terminals baut; siehe distances).
+   * road: der Weg dorthin führt nur über Straßen, nie über Fähre, Autozug oder Luftfracht (für die Gebote der ersten
+   * Runde eines Streams, navi.js OPENING; sonst darf das Navi übersetzen und fliegen, wie es am günstigsten ist).
    */
   setTarget(placeIdx, road = false) {
     this.target = placeIdx;
@@ -562,7 +566,10 @@ export class Trip {
     const T = this.stop >= 0 && this.policy ? this.policy.then : this.policy;
     if (pk >= 0) this.post = -1;
     this.stop = pk;
-    this.stopRoute = pk >= 0 ? routeToPark(pk, true) : null;
+    // (über Straßen – außer der Weg zum Ziel führt selbst über Fähre, Autozug, Eurotunnel oder Luftfracht: Dann liegt
+    // ein Park am Weg womöglich drüben, und nur über die Überfahrt gibt es einen Weg dorthin. Durchsicht DA4, V1: 60 km
+    // vor Calais bot restsAhead den Park Snodland an; über Straßen unerreichbar, fuhr die Fahrt ohne Plan nach Italien)
+    this.stopRoute = pk >= 0 ? routeToPark(pk, !T || T.road !== false) : null;
     this.policy = pk >= 0 ? { ...this.stopRoute, then: T } : T;
     this.rePlan();
     // das Navi zeichnet die Route neu, auch wenn kein Zweig neu geplant werden musste
@@ -633,6 +640,31 @@ export class Trip {
     if (i >= 0) this.links.splice(i, 1);
   }
 
+  /**
+   * Steht eine Überfahrt schon fest? Der Wagen fährt auf Zubringer oder Terminal ihrer Abfahrt, sie beginnt näher als
+   * J.lockNode vor ihm (replan hebt eine so nahe Weiterfahrt nicht mehr auf), oder sie liegt auf dem Zweig einer
+   * Gabelung näher als J.lock, an der die Fahrt abfährt (rePlan lässt den Zweig, wie er ist). Liefert den Abschnitt,
+   * mit dem sie beginnt (Zubringer oder Terminal), sonst null. Ein neues Ziel führte jetzt über sie, wohin es auch
+   * wollte – zu einem Ort diesseits hin und mit der nächsten Überfahrt zurück (Durchsicht DA4, L1: Gebot auf Mainz am
+   * Frankfurter Flughafen, das Navi plante 14.291 km über New York City) –, darum ruhen dann die Gebote (ziel.js).
+   */
+  transitLocked() {
+    const s = this.s;
+    const ab = (c) => (c.kind === 'zub' && c.transitTo !== undefined) || (c.kind === 'term' && !c.arrival);
+    const L = this.cur.sections;
+    for (let i = Math.max(0, L.indexOf(this.section)); i < L.length; i++) {
+      const c = L[i];
+      if (c.s0 - s >= J.lockNode) break;
+      if (ab(c)) return c;
+      const f = c.fork;
+      if (f && !f.taken && f.branch && f.s - s < J.lock && this.planFor(f) === 'exit') {
+        const t = f.branch.sections.find(ab);
+        if (t) return t;
+      }
+    }
+    return null;
+  }
+
   /** Zustand für die Routensuche: wo sind wir gerade? */
   state() {
     const sec = this.section;
@@ -640,7 +672,10 @@ export class Trip {
     if (sec.kind === 'auf') return sec.de;
     return stateOfNode(sec.node);
   }
-  /** Entfernungen von hier zu allen Orten (für die Auswahl neuer Ziele). road: nur über Straßen (sonst Infinity). */
+  /**
+   * Entfernungen von hier zu allen Orten (für die Auswahl neuer Ziele: graph.js routeFrom, je Ort auch die Kilometer
+   * auf Straßen und am Boden und die Zahl der Überfahrten und Flüge). road: nur über Straßen (sonst Infinity).
+   */
   distances(road = false) {
     return routeFrom(this.state(), road);
   }
@@ -1066,9 +1101,26 @@ export class Trip {
     let path = this.cur;
     let i = path.sections.indexOf(this.section);
     let own = false; // path gehört dem Schatten und darf wachsen
+    // (whatIf: Eine Weiterfahrt an einem Knoten, die noch J.lockNode oder weiter vor dem Wagen liegt und nicht zum
+    // gedachten Ziel passt, plant setTarget neu (replan) – also zählt dort die, die die Fahrt dann wählt. Nicht auf dem
+    // Zweig einer Gabelung in der Sperrzone: Den lässt rePlan, wie er ist. Bis zum 17.12.2026 nahm whatIf jede
+    // angelegte Weiterfahrt, wie sie war, und sah zwischen 1,5 km vor einem Terminal und dem Horizont eine Überfahrt,
+    // die ein Gebot dort noch aufhob)
+    let neu = !!this.asIf;
     for (let guard = 0; guard < 4000; guard++) {
       if (i < path.sections.length) {
-        const c = path.sections[i++];
+        const c = path.sections[i];
+        const lv = neu && !own && i > 0 ? c.leave : null;
+        if (lv && c.s0 - this.s >= J.lockNode && dry.pickLeave(lv.n, lv.via).key !== lv.key) {
+          const next = new Path(c.s0, lv.frame);
+          next.sections.push(path.sections[i - 1]); // leave() schaut auf den Abschnitt davor
+          next.frontier = { t: 'node', n: lv.n, via: lv.via };
+          path = next;
+          i = 1;
+          own = true;
+          continue;
+        }
+        i++;
         if (take(c)) {
           P.done = true;
           break;
@@ -1083,6 +1135,7 @@ export class Trip {
           own = !br;
           path = br || dry.buildBranch({ ...f });
           i = 0;
+          neu = !!this.asIf && f.s - this.s >= J.lock;
         }
         continue;
       }
@@ -1138,9 +1191,10 @@ export class Trip {
     for (const L of P.legs) {
       if (L.s1 <= s) continue;
       if (L.s0 >= to) break;
+      // (die Überfahrt selbst kostet keine Zeit: weder Uhr noch Fahrzeit des Navis – bis zum 17.12.2026 zählte secs je
+      // Überfahrt PACE.transit dazu, 25 s, die nie vergingen; Durchsicht DA4, L6)
       if (L.hop && L.s0 >= s) {
         km += L.hop;
-        secs += PACE.transit;
         real = false;
       }
       const len = Math.min(L.s1, to) - Math.max(L.s0, s);
@@ -1156,7 +1210,9 @@ export class Trip {
   /**
    * Was wäre, wenn das Navi-Ziel jetzt place hieße? Die Entfernung dorthin wie reach() nach setTarget(place, road),
    * dazu wende: Der Weg führt erst zurück (an einer Ausfahrt ab und auf derselben Straße in die Gegenrichtung –
-   * „Bitte wenden“). Gerechnet auf einem Schatten: An der Fahrt, ihrem Ziel und ihren Wegen ändert sich nichts.
+   * „Bitte wenden“), und ueber: die Ankunftsterminals der Überfahrten auf dem Weg (Abschnitte 'term' mit arrival, der
+   * Reihe nach; transit nennt die Art, de die Kante). Gerechnet auf einem Schatten: An der Fahrt, ihrem Ziel und
+   * ihren Wegen ändert sich nichts.
    * Für die Wahl naher Ziele (WorldNavi.candidates): Nur so zählt mit, was schon festliegt – etwa der Weg aus dem
    * Startort, den die Routensuche über die Karte (distances) nicht kennt.
    */
@@ -1177,6 +1233,7 @@ export class Trip {
     const r = t.reach();
     r.wende = false;
     const legs = t.plan().legs;
+    r.ueber = t.ueberfahrten();
     for (let i = 0; i < legs.length && !r.wende; i++) {
       const f = legs[i].fork;
       if (!f) continue;
@@ -1189,6 +1246,14 @@ export class Trip {
       }
     }
     return r;
+  }
+  /**
+   * Die Überfahrten auf dem geplanten Weg vor dem Wagen (wie reach sie zählt): ihre Ankunftsterminals, der Reihe nach –
+   * Abschnitte 'term' mit arrival; transit nennt die Art, de die Kante (graph.js deRoad: „Fähre“, „Autozug“,
+   * „Eurotunnel“, „Luftfracht“).
+   */
+  ueberfahrten() {
+    return this.plan().legs.filter((L) => L.hop && L.s0 >= this.s).map((L) => L.sec);
   }
   /** Reisemeter je Meter Straße unter dem Wagen: der Maßstab, in dem Kilometerzähler und Uhr gerade laufen. */
   get scale() {
@@ -1443,7 +1508,7 @@ export class Trip {
         if (sec.kind === 'park') return { type: 'park', park: sec.park };
         if (sec.kind === 'stadt' && sec.place === this.target) return { type: 'ziel', place: sec.place };
         if (sec.kind === 'stadt' && this.post >= 0 && sec.place === this.post) return { type: 'post', place: sec.place };
-        if (sec.kind === 'term' && !sec.arrival) return { type: sec.transit, to: sec.transitTo };
+        if (sec.kind === 'term' && !sec.arrival) return { type: sec.transit, to: sec.transitTo, de: sec.de };
         if (sec.kind === 'ab' || sec.kind === 'land') return { type: sec.kind, road: deRoad(sec.de).label, towards: deTowards(sec.de).name, wende: sec.de === deRev(fork.de) };
       }
     }

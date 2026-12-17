@@ -904,6 +904,8 @@ export class Line {
 }
 
 const TRANSIT_NAME = { faehre: 'Fähre', zug: 'Autozug', flug: 'Luftfracht' };
+/** Name einer Überfahrt der Art kind über die Kante de: der Name der Verbindung (der Autozug durch den Ärmelkanal heißt „Eurotunnel“). */
+const transitName = (kind, de) => (de >= 0 && deRoad(de).label) || TRANSIT_NAME[kind];
 /**
  * „dann …“ zur Ausfahrt aus guidance().then: dieselben Texte wie auf den Schildern (trip.signs). th.wende: die Route
  * fährt hinter der Ausfahrt dieselbe Straße zurück (über die Rampen, nie über die Autobahn).
@@ -914,7 +916,7 @@ function thenText(th) {
   if (th.type === 'park') return 'dann zum ' + PARKS[th.park].name;
   if (th.type === 'post') return 'dann zur ' + postName(th.place);
   if (th.type === 'ab' || th.type === 'land') return (th.wende ? 'dann wenden: ' : 'dann ') + th.road + ' Richtung ' + th.towards;
-  if (TRANSIT_NAME[th.type]) return 'dann ' + TRANSIT_NAME[th.type] + ' nach ' + nodes[th.to].name;
+  if (TRANSIT_NAME[th.type]) return 'dann ' + transitName(th.type, th.de ?? -1) + ' nach ' + nodes[th.to].name;
   return '';
 }
 // Entfernungen in Worten. Zwei Einheiten, jede mit einer Bedeutung, auf jedem Bildschirm und jeder Tafel: „km“ sind
@@ -1564,7 +1566,7 @@ export class NavModel {
       if (c.kind === 'term' && !c.arrival && (c.spotS === undefined || !c.spotDone)) {
         out.turn = c.transit;
         out.dist = (c.spotS ?? c.s0) - trip.s;
-        out.head = TRANSIT_NAME[c.transit] + ' nach ' + nodes[c.transitTo].name;
+        out.head = transitName(c.transit, c.de) + ' nach ' + nodes[c.transitTo].name;
         out.sub = c.transit === 'flug' ? 'Bitte zum Frachtterminal' : c.transit === 'zug' ? 'Bitte auf den Autozug fahren' : 'Bitte auf die Fähre fahren';
         out.km = this.kmAhead(out.dist);
         out.say = fmtDistance(trip.reach(trip.s + out.dist));

@@ -11,6 +11,8 @@ import { createPeopleKit } from './people.js';
 import { createLandmarkKit, landmarkFor } from './landmarks.js';
 import { createRestKit, restGround, POPCORN_STAND } from './rest.js';
 import { buildRiver } from './river.js';
+import { createTerminalKit, buildTerminalGround } from './terminal.js';
+import { planTerminal } from './terminalplan.js';
 import { buildWalkers } from './walkers.js';
 import { ohneWurf } from '../../util.js';
 import { planTown, planGoal, planRest, planPark, sizeOf, regionOf, goalKind, islandRadius, fanSpot, STREET, REST } from './layout.js';
@@ -45,8 +47,9 @@ export function createCityKit(F, { bend = null } = {}) {
   };
   const landmarks = createLandmarkKit(F);
   const rest = createRestKit(F);
+  const terminal = createTerminalKit(F);
   const owner = new Map();
-  for (const k of [town, street, fountains, people, landmarks, rest]) for (const n of k.list()) owner.set(n, k);
+  for (const k of [town, street, fountains, people, landmarks, rest, terminal]) for (const n of k.list()) owner.set(n, k);
   const kitOf = (name) => {
     const k = owner.get(name);
     if (!k) throw new Error('Baustein fehlt: ' + name);
@@ -235,6 +238,7 @@ export function createCityKit(F, { bend = null } = {}) {
     fanExt,
     landmarks,
     rest,
+    terminal,
     /** Name → Baukasten, info eines beliebigen Bausteins. */
     kitOf,
     info,
@@ -349,6 +353,15 @@ export function createCityKit(F, { bend = null } = {}) {
         const ci = Math.floor(-it.z / CHUNK);
         if (!chunks.has(ci)) chunks.set(ci, []);
         chunks.get(ci).push(it);
+      }
+      // der Boden eines Terminals (terminal.js): Vorfeld, Linien, am Hafen Kaimauer und Wasser (group.sea; das Loch im
+      // Boden der Welt bekommt es von xxl/towns.js, sobald es dasteht)
+      if (plan.terminal) {
+        farJobs.push(() => {
+          root.terminal = buildTerminalGround(core, plan.terminal);
+          root.sea = root.terminal.sea ?? null;
+          root.add(root.terminal);
+        });
       }
       // der Fluss des Orts (river.js): ein Stück für den ganzen Ort und sein erster Schritt – der Boden der Welt bekommt
       // sein Loch erst, wenn group.river dasteht (xxl/towns.js)
@@ -530,6 +543,11 @@ export function createCityKit(F, { bend = null } = {}) {
      * Ergebnis baut buildTown wie einen Ort.
      */
     planPark: (opts = {}) => planPark({ ...opts, infoOf: info }),
+    /**
+     * Terminal einer Überfahrt planen (terminalplan.js planTerminal): opts = { art, label, to, arrival, len, seed }; das
+     * Ergebnis baut buildTown wie einen Ort (mit plan.terminal: Boden, Kai und Wasser).
+     */
+    planTerminal: (opts = {}) => planTerminal({ ...opts, infoOf: info }),
 
     /**
      * Geplante Rastanlage aufbauen. Ergebnis: Group im Rahmen ihres Abschnitts (wie ein Ort: x seitlich, z = −u; die

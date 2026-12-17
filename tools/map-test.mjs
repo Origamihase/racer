@@ -541,7 +541,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   // Spur, so weit hinter dem Haltepunkt, dass ihn der Fahrer im Seitenfenster hat (SIDE_VIEW: gut 65° gegen die
   // Fahrtrichtung).
   {
-    const { setTownLayout, LADE_X } = await import('../src/map/roadahead.js');
+    const { setTownLayout, setEpisodeDone, LADE_X } = await import('../src/map/roadahead.js');
     const { naviLayout } = await import('../src/world/xxl/towns.js');
     const { squareOf, SIDE_VIEW, STOP_AFTER_SPOT } = await import('../src/world/xxl/plan.js');
     const { PROFILES } = await import('../src/game/trip.js');
@@ -550,7 +550,10 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     // die Brunnen der kleinen Plätze stehen erst im Plan des Orts (towns.js townPlan, wie die Welt ihn baut)
     const plaene = await townPlans();
     setTownLayout((trip, sec) => naviLayout(sec, plaene.of(sec)));
-    const e = { trips: 0, scenes: 0, squares: 0, startSquares: 0, pins: 0, brunnen: 0, nebenbrunnen: 0, lade: 0, ladepark: 0, kaugummi: 0, fahne: 0, halt: 0 };
+    // nach der Folge einer Durchfahrt (Game.wayDone) ist dort keine zweite möglich: hier in jedem zweiten Ort
+    const done = (sec) => sec.place % 2 === 0;
+    setEpisodeDone(done);
+    const e = { trips: 0, scenes: 0, squares: 0, startSquares: 0, pins: 0, brunnen: 0, nebenbrunnen: 0, startbrunnen: 0, erledigt: 0, lade: 0, ladepark: 0, kaugummi: 0, fahne: 0, halt: 0 };
     const ROADSIDE = new Set(['brunnen', 'lade', 'kaugummi']);
     const rt = rng(78); // eigener Zufall: die Fahrten der anderen Blöcke bleiben, wie sie sind
     for (let t = 0; t < 16; t++) {
@@ -599,11 +602,13 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
           e.squares++;
           if (!near(q.d, sq.s - trip.s) || !near(q.X, world(tw.sec, sq.s, sq.x)) || !near(q.r, sq.x - sq.aL)) fail(`${places[tw.place].name}: Platz des Navis nicht um die Insel der Welt`);
         }
-        // Jeder Brunnen, jede Ladesäule, jeder Kaugummiautomat (Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen,
-        // jede Ladesäule und jeden Kaugummiautomaten im Navi“) genau dort, wo die Welt ihn baut: die Brunnen des Orts
-        // (naviLayout; ohne Plan der Brunnen der Insel), die Säulen des Ladeparks jedes Orts und jedes Abschnitts 'park'
-        // (hinter den Ausfahrten, an den Rasthöfen der Landstraße), der Automat – nur wo die Straße gezeichnet ist, und
-        // keins doppelt. Am Ziel steckt im Hauptbrunnen die Fahne, am geplanten Halt steht der grüne Kreis.
+        // Jede Ladesäule, jeder Kaugummiautomat (Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen, jede Ladesäule
+        // und jeden Kaugummiautomaten im Navi“) und jeder Brunnen, an dem BrunnenTV möglich ist (17.12.2026: „Es sollten
+        // nur Brunnen ins Navi kommen, wo Brunnen TV möglich ist“) genau dort, wo die Welt ihn baut: der Brunnen auf der
+        // Insel des Straßenbaus, solange es in dieser Durchfahrt keine Folge gab (Game.wayOffer) – kein Nebenbrunnen der
+        // kleinen Plätze, keiner im Startort –, die Säulen des Ladeparks jedes Orts und jedes Abschnitts 'park' (hinter
+        // den Ausfahrten, an den Rasthöfen der Landstraße), der Automat – nur wo die Straße gezeichnet ist, und keins
+        // doppelt. Am Ziel steckt im Hauptbrunnen die Fahne, am geplanten Halt steht der grüne Kreis.
         {
           const lo = trip.s - 500;
           const hi = trip.s + 2200;
@@ -614,20 +619,19 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
             const end = role === 'cur' ? p.s1 : trip.drawnEnd(p);
             for (const sec of p.sections) {
               if (sec.s0 > hi || sec.s1 < lo || sec.s0 > end || !trip.visible(sec, p)) continue;
+              const inside = (so) => so >= Math.max(sec.s0, lo) && so <= Math.min(sec.s1, hi, end);
               const add = (type, so, x, what) => {
-                if (so >= Math.max(sec.s0, lo) && so <= Math.min(sec.s1, hi, end)) want.push({ type, d: so - trip.s, X: world(sec, so, x), what, sec });
+                if (inside(so)) want.push({ type, d: so - trip.s, X: world(sec, so, x), what, sec });
               };
               const town = sec.kind === 'stadt' && sec.place >= 0;
               if (town) {
                 const flag = sec.place === trip.target && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
-                // der Hauptbrunnen auf der Insel des Straßenbaus (wo es eine gibt), alle anderen nach dem Plan des Orts
+                // der Brunnen auf der Insel des Straßenbaus (wo es eine gibt); die übrigen des Plans zählen nur mit
                 const isl = squareOf(sec);
-                const fountains = isl ? [{ s: isl.s, x: isl.x, goal: true }] : [];
-                for (const f of plaene.of(sec).plan.layout.fountains) if (!(isl && f.goal)) fountains.push({ s: sec.s0 - f.z, x: f.x, goal: f.goal });
-                for (const f of fountains) {
-                  if (flag && f.goal) e.fahne += has('pin') ? 1 : 0;
-                  else add('brunnen', f.s, f.x, f.goal ? 'brunnen' : 'nebenbrunnen');
-                }
+                if (isl && flag) e.fahne += has('pin') ? 1 : 0;
+                else if (isl && done(sec)) e.erledigt += inside(isl.s) ? 1 : 0;
+                else if (isl) add('brunnen', isl.s, isl.x, 'brunnen');
+                for (const f of plaene.of(sec).plan.layout.fountains) if (!(isl && f.goal) && inside(sec.s0 - f.z)) e[isl ? 'nebenbrunnen' : 'startbrunnen']++;
                 const a = automatOf(sec);
                 if (a) add('kaugummi', a.s, a.x, 'kaugummi');
               }
@@ -648,7 +652,11 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
             used.add(i);
             e[wm.what]++;
           }
-          if (used.size !== got.length) fail(`${got.length - used.size} Zeichen am Straßenrand im Navi, die die Welt dort nicht hat`);
+          for (const [j, mk] of got.entries()) {
+            if (used.has(j)) continue;
+            if (mk.type === 'brunnen') fail(`Brunnen im Navi, an dem keine Folge möglich ist (${mk.d.toFixed(1)} m voraus, ${mk.X.toFixed(1)} m quer)`);
+            else fail(`${mk.type} im Navi, das die Welt dort nicht hat (${mk.d.toFixed(1)} m voraus)`);
+          }
         }
         const pin = sc.marks.find((mk) => mk.type === 'pin');
         if (!pin) continue;
@@ -666,10 +674,11 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       }
     }
     setTownLayout(null);
+    setEpisodeDone(null);
     ok(!bad.length, 'Orte im Navi: ' + bad.join(' | '));
     ok(e.trips >= 12 && e.scenes > 1000 && e.squares > 300 && e.pins > 30, 'Orte im Navi: zu wenig geprüft ' + JSON.stringify(e));
     plaene.done();
-    ok(e.brunnen > 300 && e.nebenbrunnen > 300 && e.lade > 300 && e.ladepark > 100 && e.kaugummi > 100 && e.fahne > 30 && e.halt > 20, 'Orte im Navi: zu wenig Brunnen, Ladesäulen, Automaten geprüft ' + JSON.stringify(e));
+    ok(e.brunnen > 150 && e.erledigt > 150 && e.nebenbrunnen > 300 && e.startbrunnen > 10 && e.lade > 300 && e.ladepark > 100 && e.kaugummi > 100 && e.fahne > 30 && e.halt > 20, 'Orte im Navi: zu wenig Brunnen, Ladesäulen, Automaten geprüft ' + JSON.stringify(e));
     console.log('  Orte im Navi (Platz, Zielbrunnen, Zeichen am Straßenrand aus der XXL-Welt):', JSON.stringify(e));
   }
   // Ohne Ziel nennt das Navi nur eine Stelle, die die Straße erzwingt: das Autobahnende auf dem eigenen Weg – an der
@@ -988,12 +997,15 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     console.log('  Überblick bei fernem Ziel: ' + JSON.stringify({ ...ov, worst: +ov.worst.toFixed(3) }));
   }
   // Die Zeichen am Straßenrand gezeichnet (navview.js drawPois; Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen,
-  // jede Ladesäule und jeden Kaugummiautomaten im Navi“): Fahrten mit dem echten NaviScreen von Erlensee nach Hanau,
-  // von Dortmund nach Bochum (vier Brunnen, Automat, Ladeparks an der Autobahn), mit geplantem Ladestopp in Bochum, und
-  // von Hamburg durch die Brunnenallee der Modellstadt (52 Brunnen). In jedem Bild der Nahansicht: Kein Zeichen liegt
-  // auf einem anderen, auf einer anderen Marke (Fahne, Halt, Ausfahrt, Ortsname) oder auf dem Auto, keins ragt unter
+  // jede Ladesäule und jeden Kaugummiautomaten im Navi“, und 17.12.2026: „Es sollten nur Brunnen ins Navi kommen, wo
+  // Brunnen TV möglich ist“): Fahrten mit dem echten NaviScreen von Erlensee nach Hanau, von Dortmund nach Bochum
+  // (Automat, Ladeparks an der Autobahn), mit geplantem Ladestopp in Bochum, von Hamburg durch die Brunnenallee der
+  // Modellstadt (52 Brunnen in der Welt, im Navi nur die Fahne im Zielbrunnen), von Gründau durch Fulda und von
+  // Elend durch Torfhaus (der Brunnen eines Orts auf dem Weg). In jedem Bild der Nahansicht: Kein Zeichen liegt auf
+  // einem anderen, auf einer anderen Marke (Fahne, Halt, Ausfahrt, Ortsname) oder auf dem Auto, keins ragt unter
   // Ansage, Karte unten oder aus dem Bild, jedes steht außen neben seinem Punkt (nie zur Straße hin), und keins geht
-  // verloren: Jedes Zeichen der Szene im Bild ist ein Zeichen, zählt in einem mit oder bleibt als Punkt.
+  // verloren: Jedes Zeichen der Szene im Bild ist ein Zeichen, zählt in einem mit oder bleibt als Punkt. Gleiche
+  // Zeichen tun sich nur noch selten zusammen (je Ort steht höchstens eins jeder Art), gezählt wird es trotzdem.
   {
     const { setTownLayout } = await import('../src/map/roadahead.js');
     const { naviLayout } = await import('../src/world/xxl/towns.js');
@@ -1002,7 +1014,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     const z = { frames: 0, badges: 0, brunnen: 0, lade: 0, kaugummi: 0, groups: 0, moved: 0, dots: 0, halt: 0 };
     const bad2 = [];
     const circleHits = (b, r) => Math.hypot(Math.max(r[0] - b.x, 0, b.x - r[2]), Math.max(r[1] - b.y, 0, b.y - r[3])) < b.r - 0.5;
-    for (const [from, to, post] of [['Erlensee', 'Hanau', false], ['Dortmund', 'Bochum', false], ['Dortmund', 'Bochum', true], ['Hamburg', 'SkylineTV-LIVE-Stadt', false]]) {
+    for (const [from, to, post] of [['Erlensee', 'Hanau', false], ['Dortmund', 'Bochum', false], ['Dortmund', 'Bochum', true], ['Hamburg', 'SkylineTV-LIVE-Stadt', false], ['Gründau', 'Petersberg', false], ['Elend', 'Gifhorn', false]]) {
       const sp = findPlace(from);
       let s0 = 11;
       const trip = new Trip({ start: places[sp].node, place: sp, rng: () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647) });
@@ -1063,7 +1075,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     setTownLayout(null);
     plaene.done();
     ok(!bad2.length, 'Zeichen am Straßenrand: ' + bad2.join(' | '));
-    ok(z.frames > 1000 && z.brunnen > 500 && z.lade > 200 && z.kaugummi > 100 && z.groups > 100 && z.moved > 50 && z.dots > 50 && z.halt > 50, 'Zeichen am Straßenrand: zu wenig geprüft ' + JSON.stringify(z));
+    ok(z.frames > 1000 && z.brunnen > 300 && z.lade > 200 && z.kaugummi > 100 && z.moved > 50 && z.dots > 50 && z.halt > 50, 'Zeichen am Straßenrand: zu wenig geprüft ' + JSON.stringify(z));
     console.log('  Zeichen am Straßenrand im Navi: ' + JSON.stringify(z));
   }
 
