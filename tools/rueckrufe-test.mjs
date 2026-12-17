@@ -48,6 +48,7 @@ const ERLAUBT = [
   ['src/map/navroute.js', 'const P = [x0, y0]; tries[t](P);', 'Versuche einer Wegrechnung (eigene Funktionen, der Reihe nach probiert) – keine Rückrufe anderer'],
   ['src/map/navroute.js', 'const Q = [pen.x, pen.y]; tries[t](Q);', 'Versuche einer Wegrechnung (eigene Funktionen, der Reihe nach probiert) – keine Rückrufe anderer'],
   ['src/save.js', 'Object.entries(SETTING_OK)) if (!ok(s[k]))', 'Prüfer der Einstellungen aus einer festen Tabelle (reine Funktionen) – keine Rückrufe anderer'],
+  ['src/map/navview.js', 'for (const [sg, shut] of [[1, (i) =>', 'die zwei Seiten einer Baustelle im Navi (eigene Funktionen, gleich in der Liste geschrieben) – keine Rückrufe anderer'],
 ];
 /** So heißen Rückrufe an einem Element (q.fn, opts.onStart …). */
 const RUECKRUF = /^(fn|cb|callback|handler|listener|on[A-Z]\w*)$/;
