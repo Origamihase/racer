@@ -454,10 +454,14 @@ ok(RADIO_ANSAGE.pushdontblush.every((t) => t.includes('Origamihase') && /nveröf
 ok(RADIO_ANSAGE.pushdontblush.every((t) => t.includes('61 Prozent aller Frauen bekommen im Notfall in der Öffentlichkeit keine Herz-Lungen-Wiederbelebung')), 'Ansage Push Don’t Blush ohne die 61 % (Eigentümer: die Fakten auf jeden Fall nennen)');
 ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_LINES.pushdontblush, ...RADIO_LINES.pushdontblushEnde].some((t) => /axa|uefa/i.test(t)), 'Marke in Push Don’t Blush');
 
-// main.js: das Radio gehört dem Wagen, ist zuerst aus und wird nicht gespeichert
+// main.js: das Radio gehört dem Wagen, ist beim Laden aus, läuft in den nächsten Stream weiter und wird nicht gespeichert
 {
   const m = mainSource();
   ok(/const radio = new Radio\(\)/.test(m) && !/settings\.radio(?!Volume)|save\.radio/.test(m), 'Radio wird gespeichert oder fehlt');
+  // ein neuer Stream lässt das Radio weiterspielen (Eigentümer, 17.12.2026: „wird das Radio gestoppt und spielt nicht
+  // weiter - das ist schade“): Nur Seite verlassen (pagehide) schaltet es aus
+  const startRun = m.slice(m.indexOf('function startRun'), m.indexOf('\nfunction', m.indexOf('function startRun') + 10));
+  ok(startRun.length > 100 && !/radio\.(off|tune|stop)\(/.test(startRun), 'neuer Stream schaltet das Radio aus');
   ok(/if \(r\.justEnded\)[\s\S]{0,600}game\.onRadio\(song\.id \+ 'Ende', \(\) => game\.onRadio\(next\.id, \(\) => radio\.release\(tuned\)\)\)/.test(m), 'Ende des Lieds nicht verdrahtet (Abschlussansage, dann Ansage und Lied)');
   ok(/radio\.cueNext = \(game\.running && !paused\) \|\| imAbspann\(\)/.test(m), 'nächstes Lied weiß nicht, ob es auf seine Ansage wartet');
   // im Abspann sagt das Studio die Lieder auch an, und nach Bananensaft Boost kommt Push Don’t Blush (Eigentümer, 17.12.2026)
