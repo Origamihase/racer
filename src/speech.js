@@ -244,7 +244,7 @@ export class Speech {
     const gone = this.queue.filter((q) => q.text === text);
     if (gone.length) {
       this.queue = this.queue.filter((q) => q.text !== text);
-      for (const q of gone) q.opts.onDrop?.();
+      for (const q of gone) rufe(q.opts.onDrop, 'Sprache');
     }
     if (this.current?.text === text) this.cancelCurrent(true);
   }

@@ -80,7 +80,7 @@ export function kgTick() {
 export function kgStop() {
   const r = kgRun;
   // (alle Felder der Runde wie nach dem Laden – Audit 9, Befund ZS2, 16.12.2026)
-  Object.assign(r, { on: false, run: null, inside: false, shown: false, lastI: 0, scamSeen: 0, rest: 0 });
+  Object.assign(r, { on: false, run: null, inside: false, shown: false, lastI: 0, scamSeen: 0, rest: 0, ton: { i: 0, done: {} }, tuer: {} });
   if (r.adam) r.adam.root.removeFromParent();
   if (r.karton) r.karton.removeFromParent();
   if (r.ball) {
