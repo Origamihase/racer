@@ -18,13 +18,15 @@ import {
   MapPainter, View, THEMES, PLACE_BY_INDEX, visiblePlaces, bucketOf, bucketScale, dotRadius, isCity, placeLabels,
   netData, kmPerUnit, countryColor,
 } from './mapview.js';
-import { roadAhead, closeScene, curvePoint } from './roadahead.js';
+import { roadAhead, closeScene, curvePoint, riverOutline } from './roadahead.js';
 import { Persp, TiltView, ribbon } from './persp.js';
 import { places } from './graph.js';
 import { SPIEGEL, seiten } from './linksverkehr.js';
 import { goalName } from '../world/kit/layout.js';
 import { fmtOdo, waterAlong, waterLabelOk } from './navroute.js';
-import { FONT, TRANSIT_COLOR, rrect, fit, drawTurnIcon, drawTransitShape, drawShield, drawFlag, drawHeart, drawRiverName, drawKaugummi } from './symbols.js';
+import { FONT, TRANSIT_COLOR, POI_COLOR, BAU_ROT, rrect, fit, drawTurnIcon, drawTransitShape, drawShield, drawFlag, drawHeart, drawRiverName, drawKaugummi, drawPoi, drawBaustelle } from './symbols.js';
+import { BAU } from '../world/baustelle-plan.js';
+import { STATIONS, stationOf } from '../world/xxl/bridgeplan.js';
 import { hatAutomat } from '../world/xxl/kaugummi.js';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
@@ -174,10 +176,70 @@ const HOP_DEPTH = 346;
 /** Größe eines aufrechten Zeichens auf dem Boden: mit der Tiefe kleiner, aber immer gut lesbar. */
 const upright = (m) => clamp(0.55 + 0.45 * m, 0.78, 1);
 /**
+ * Zeichen am Straßenrand in der Nahansicht (drawPois): Halbmesser r (Bildpunkte, aufrecht skaliert), Abstand gap zum
+ * Punkt und zu Nachbarn, clear: so weit bleibt es von der Mitte der Straße weg (Bildpunkte am Auto, so breit wie der
+ * Schein der Route), lift: so weit (in r) steht es über seinem Punkt, dot: Halbmesser des Punkts am Boden, fog:
+ * Bildzeilen, über die es im Dunst und unten ausblendet. slots: Plätze [n nach außen, m voraus] in der Reihenfolge, in
+ * der sie probiert werden, die ersten near höchstens einen Platz weg; merge: so nah (in r) muss ein gleiches Zeichen
+ * stehen, damit eines ohne Platz in der Nähe bei ihm mitzählt (sonst probiert es die ferneren Plätze); behind: weiter
+ * als so viele Meter hinter dem Auto bleibt nur der Punkt.
+ */
+const POI = {
+  r: 19,
+  gap: 4,
+  clear: 12,
+  lift: 0.45,
+  dot: 3,
+  fog: 40,
+  slots: [[0, 0], [1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [2, 0], [2, 1], [0, 2], [2, -1], [1, 2], [2, 2]],
+  near: 6,
+  merge: 5,
+  behind: -25,
+};
+/**
  * Namen der Flüsse im Navi in Bildpunkten: size, close = Schriftgröße auf der Karte und in der Nahansicht; room = so
  * weit vom Weg muss der Name auf der Karte liegen, sonst ist der Fluss für einen Namen zu klein im Bild.
  */
 const RIVER_NAME = { size: 15, close: 17, room: 34 };
+/**
+ * Namen der Flüsse in der Nahansicht (drawRiverNames), Bildpunkte: road = so viel Luft halten sie zu jeder Fahrbahn,
+ * step = so fein wird der Platz längs des Wassers gesucht, wide = ab so viel Schriftgröße mal dieser Zahl Breite des
+ * Wassers steht der Name im Wasser, sonst unterbricht er das schmale Band; pad = Luft um die Schrift.
+ */
+export const RIVER_LABEL = { road: 12, step: 3, wide: 1.3, pad: 2 };
+/**
+ * Wasser einer Brücke vor anderen Fahrbahnen der Nahansicht (waterGround), Meter: gap = so weit vor dem Rand einer
+ * fremden Fahrbahn darf es höchstens reichen (wie die Welt: bridges.js CLEAR ab ihrer Mitte; es endet an der letzten
+ * Stützstelle der Welt davor), zone = so weit um die Brücke zählt die eigene Fahrbahn nicht (dort kreuzt sie ihn).
+ */
+export const RIVER_CLIP = { gap: 30, zone: 60 };
+/**
+ * Die Baustelle in der Nahansicht (drawWorks): Die Route liegt auf der Autobahn fast über der ganzen Fahrbahn (die
+ * gesperrten Spuren wären darunter kaum vier Bildpunkte breit), darum laufen die rot-weißen Streifen außen neben ihr:
+ * w = so breit (Bezugs-Bildpunkte) ist ein Streifen, wo mindestens eine Spur gesperrt ist (BAU.by; schmaler gesperrt:
+ * schmaler, unter thin Metern gar nicht – rechts der Gasse steht sonst nur eine Bakenreihe vor dem Standstreifen),
+ * gap = so weit liegt er vom Rand der Route (ihrem Saum), block = so lang ist ein rotes oder weißes Feld (Meter, fest an
+ * der Straße; kürzere flimmern in der Tiefe), white = die hellen Felder, edge = ihr dunkler Saum (hebt sie vom Gelb der
+ * Autobahn ab); sign = Maßstab des Warnzeichens, fade = so viele Meter vor dem Auto blendet es aus (darüber 60 m weich).
+ */
+export const WORKS = { w: 5, gap: 0.5, thin: 1, block: 18, white: '#ffffff', edge: 'rgba(90,20,20,0.45)', sign: 46, fade: 40 };
+/** Abstand der Strecken a0–a1 und b0–b1 (Bildpunkte). */
+function segDist(ax, ay, bx, by, cx, cy, dx, dy) {
+  const pt = (px, py, x0, y0, x1, y1) => {
+    const vx = x1 - x0;
+    const vy = y1 - y0;
+    const l2 = vx * vx + vy * vy;
+    const t = l2 > 1e-9 ? clamp(((px - x0) * vx + (py - y0) * vy) / l2, 0, 1) : 0;
+    return Math.hypot(px - x0 - vx * t, py - y0 - vy * t);
+  };
+  const side = (x0, y0, x1, y1, px, py) => (x1 - x0) * (py - y0) - (y1 - y0) * (px - x0);
+  const s1 = side(ax, ay, bx, by, cx, cy);
+  const s2 = side(ax, ay, bx, by, dx, dy);
+  const s3 = side(cx, cy, dx, dy, ax, ay);
+  const s4 = side(cx, cy, dx, dy, bx, by);
+  if (s1 * s2 < 0 && s3 * s4 < 0) return 0;
+  return Math.min(pt(ax, ay, cx, cy, dx, dy), pt(bx, by, cx, cy, dx, dy), pt(cx, cy, ax, ay, bx, by), pt(dx, dy, ax, ay, bx, by));
+}
 
 /**
  * Das Auto als kleiner schwarzer Pfeil, flach auf dem Boden (c = cos der Neigung staucht ihn), mit etwas Dicke wie ein
@@ -569,6 +631,8 @@ export class NaviScreen {
       close = this.drawCloseGround(ctx, m, ins, T, theme, w, h, qNow, line);
       ctx.globalAlpha = 1;
     }
+    // (für Prüfstände: was die Nahansicht zuletzt auf den Boden gelegt hat)
+    this.lastClose = close;
     if (!flat) this.drawFog(ctx, w, theme);
     // unter der Ansage kurz der Hinweis auf eine neue Route; darunter beginnen Namen und Knöpfe der Karte
     const rerouting = m.trip.target >= 0 && m.reroute < REROUTE_NOTE;
@@ -581,6 +645,11 @@ export class NaviScreen {
     if (close) {
       ctx.globalAlpha = cw;
       this.drawCloseMarks(ctx, m, T, theme, w, h, close);
+    } else {
+      // (ohne Nahansicht keine Zeichen am Straßenrand: für Prüfstände leer)
+      this.pois = [];
+      this.poiDots = [];
+      this.taken = [];
     }
     ctx.globalAlpha = 1;
     if (hop) {
@@ -809,17 +878,6 @@ export class NaviScreen {
         }
       }
     }
-    // Flüsse der Orte: Wasser in der Farbe der Karte von Ufer zu Ufer, über der bebauten Fläche und unter allen
-    // Fahrbahnen – die Ortsdurchfahrt läuft als Brücke darüber
-    // ebenso das Wasser unter den Brücken der Landstraßen und Autobahnen (so weit, wie die Welt es zeigt)
-    for (const wasser of [...sc.towns.map((t) => t.river), ...(sc.waters || [])]) {
-      if (!wasser) continue;
-      const near = G(wasser.near);
-      const far = G(wasser.far);
-      const poly = near.slice();
-      for (let i = far.length - 2; i >= 0; i -= 2) poly.push(far[i], far[i + 1]);
-      this.area(ctx, poly, T.sea);
-    }
     // Fahrbahnen mit echtem Querschnitt: erst alle Ränder, dann der Asphalt (die Autobahn obenauf), dann die Linien.
     // Ganz klein bleibt jede Straße mindestens so breit wie auf der Karte.
     const lo = -this.gz0 / q;
@@ -833,6 +891,17 @@ export class NaviScreen {
       const mid = (X.a + X.b) / 2;
       return { r, ab, X, k, hw, g: G(r.pts, mid), a: (r.role === 'cur' || r.role === 'ahead' ? 1 : 0.8) * r.fade };
     });
+    // Flüsse der Orte: Wasser in der Farbe der Karte von Ufer zu Ufer, über der bebauten Fläche und unter allen
+    // Fahrbahnen – die Ortsdurchfahrt läuft als Brücke darüber
+    // ebenso das Wasser unter den Brücken der Landstraßen und Autobahnen (so weit, wie die Welt es zeigt, starr wie auf
+    // einer Karte: waterGround)
+    for (const wasser of [...sc.towns.map((t) => t.river), ...(sc.waters || [])]) {
+      if (!wasser) continue;
+      const D = this.waterGround(wasser, line, q, cx, roads, G);
+      const poly = D.near.slice();
+      for (let i = D.far.length - 2; i >= 0; i -= 2) poly.push(D.far[i], D.far[i + 1]);
+      this.area(ctx, poly, T.sea);
+    }
     for (const it of roads) {
       ctx.globalAlpha = base * it.a;
       this.band(ctx, it.g, it.hw + 1.8, it.ab ? T.hwyCase : T.roadCase);
@@ -905,14 +974,191 @@ export class NaviScreen {
       this.band(ctx, g, wRt + 2, T.routeCase);
       this.band(ctx, g, wRt, T.route);
     }
-    return { sc, G, q };
+    for (const wk of sc.works || []) this.drawWorks(ctx, wk, G, wRt + 2);
+    return { sc, G, q, roads };
   }
 
-  /** Aufrecht in der Nahansicht: Ortsnamen am Ortsanfang, Terminal, angesagte Ausfahrt, Zielpunkt. */
+  /**
+   * Die Baustelle neben der Route (Besitzer, 16.12.2026: „Bitte zeichne auch die Baustellen im Navi ein“): Die Route
+   * führt durch die Gasse (roadahead.js), und wo Spuren gesperrt sind, läuft außen an ihr ein rot-weißer Streifen wie die
+   * Baken, Feld für Feld fest an der Straße (WORKS.block Meter, sie ziehen vorbei) – links mit der Verengung wachsend
+   * und am Ende schwindend, rechts, wo die Gasse nach links schwenkt. Die Lage quer zur Straße nimmt er von der Gasse
+   * (ihre Mitte ist die Route, ihr Rand zeigt nach außen), die Breite in Bildpunkten (WORKS): Die Route bleibt frei.
+   * rt: halbe Breite der Route samt Saum.
+   */
+  drawWorks(ctx, wk, G, rt) {
+    const n = wk.u.length;
+    const L = G(wk.gl);
+    const R = G(wk.gr);
+    if (L.length < n * 2 || R.length < n * 2) return;
+    // Mitte der Gasse und Richtung nach links (Bodenpunkte); dort, wo sie schmal ist, die Richtung des Nachbarn
+    const C = new Float64Array(n * 2);
+    const N = new Float64Array(n * 2);
+    for (let i = 0; i < n; i++) {
+      C[i * 2] = (L[i * 2] + R[i * 2]) / 2;
+      C[i * 2 + 1] = (L[i * 2 + 1] + R[i * 2 + 1]) / 2;
+      const nx = L[i * 2] - R[i * 2];
+      const ny = L[i * 2 + 1] - R[i * 2 + 1];
+      const l = Math.hypot(nx, ny);
+      if (l > 1e-6) {
+        N[i * 2] = nx / l;
+        N[i * 2 + 1] = ny / l;
+      } else if (i > 0) {
+        N[i * 2] = N[i * 2 - 2];
+        N[i * 2 + 1] = N[i * 2 - 1];
+      }
+    }
+    const a0 = rt + WORKS.gap;
+    // gesperrt (Meter quer zur Straße) → Anteil der vollen Breite, weich
+    const part = (m) => {
+      const t = clamp((m - WORKS.thin) / (BAU.by - WORKS.thin), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    for (const [sg, shut] of [[1, (i) => wk.gl[i * 2 + 1] - wk.left[i * 2 + 1]], [-1, (i) => wk.right[i * 2 + 1] - wk.gr[i * 2 + 1]]]) {
+      const f = new Float64Array(n);
+      let any = false;
+      for (let i = 0; i < n; i++) any = (f[i] = part(shut(i))) > 0 || any;
+      if (!any) continue;
+      const at = (i, o, out) => {
+        out.push(C[i * 2] + N[i * 2] * o * sg, C[i * 2 + 1] + N[i * 2 + 1] * o * sg);
+      };
+      // Saum: je zusammenhängendem Stück ein Vieleck (halb durchsichtig, ohne Nähte), dann die Felder darüber
+      for (let i = 0; i + 1 < n; ) {
+        if (f[i] <= 0 && f[i + 1] <= 0) {
+          i++;
+          continue;
+        }
+        let j = i + 1;
+        while (j + 1 < n && (f[j] > 0 || f[j + 1] > 0)) j++;
+        const poly = [];
+        for (let k = i; k <= j; k++) at(k, f[k] > 0 ? a0 - 0.7 : a0, poly);
+        for (let k = j; k >= i; k--) at(k, a0 + (f[k] > 0 ? WORKS.w * f[k] + 0.7 : 0), poly);
+        this.area(ctx, poly, WORKS.edge);
+        i = j;
+      }
+      for (let i = 0; i + 1 < n; i++) {
+        if (f[i] <= 0 && f[i + 1] <= 0) continue;
+        const quad = [];
+        at(i, a0, quad);
+        at(i + 1, a0, quad);
+        at(i + 1, a0 + WORKS.w * f[i + 1], quad);
+        at(i, a0 + WORKS.w * f[i], quad);
+        const red = Math.floor((wk.u[i] + 0.5) / WORKS.block) % 2 === 0;
+        this.area(ctx, quad, red ? BAU_ROT : WORKS.white);
+      }
+    }
+  }
+
+  /**
+   * Das Wasser einer Brücke auf dem Boden der Nahansicht (Besitzer, 16.12.2026, zu Aisch und Regnitz in der Kurve vor
+   * Erlangen: „Auch hier sind seltsame blaue Striche“): Die Nahansicht biegt alles längs der Linie der Straße (curvePoint,
+   * wie die Welt, curve.js). Weit neben der Straße dehnt das einen Fluss, der sie schräg kreuzt, auf der Außenseite der
+   * Kurve und staucht ihn innen bis zur Spitze – im Navi lagen Keile über dem Land. Hier liegt er starr wie auf einer
+   * Karte: gerade und überall gleich breit, an der Kreuzung genau dort, wo die Biegung ihn hinlegt (ihre Ableitung an
+   * der Brücke), so weit, wie die Welt ihn zeigt (riverOutline), und vor jeder anderen Fahrbahn im Bild endet er rund wie
+   * die Welt vor einer fremden Straße (RIVER_CLIP) – auch vor der eigenen, wenn sie sich in einer engen Kurve zu ihm
+   * zurückbiegt. Ohne Brücke (Fluss eines Orts: dessen Ortsdurchfahrt ist gerade) gilt die Biegung. Liefert und merkt
+   * sich am Wasser (drawn, für drawRiverNames) { near, far: Ufer am Boden, X, hs: je Stützstelle }.
+   */
+  waterGround(wt, line, q, cx, roads, G) {
+    if (!wt.lin || !wt.br) {
+      wt.drawn = { near: G(wt.near), far: G(wt.far), X: wt.X || null, hs: wt.hs || null };
+      return wt.drawn;
+    }
+    const [d0, l0, ddX, dlX, ddD, dlD] = wt.lin;
+    const P0 = curvePoint(line, d0, l0 - cx, [0, 0]);
+    const a = curvePoint(line, d0 + 1, l0 - cx, [0, 0]);
+    const b = curvePoint(line, d0 - 1, l0 - cx, [0, 0]);
+    const c = curvePoint(line, d0, l0 + 1 - cx, [0, 0]);
+    const e = curvePoint(line, d0, l0 - 1 - cx, [0, 0]);
+    const Jd = [(a[0] - b[0]) / 2, (a[1] - b[1]) / 2];
+    const JX = [(c[0] - e[0]) / 2, (c[1] - e[1]) / 2];
+    // Fluss (X längs, D quer, Meter) → Boden (Meter): P0 + mX·X + mD·D
+    const mX = [Jd[0] * ddX + JX[0] * dlX, Jd[1] * ddX + JX[1] * dlX];
+    const mD = [Jd[0] * ddD + JX[0] * dlD, Jd[1] * ddD + JX[1] * dlD];
+    const det = mX[0] * mD[1] - mD[0] * mX[1];
+    const br = wt.br;
+    const reach = [wt.reach[0], wt.reach[1], wt.reach[2]];
+    if (Math.abs(det) > 1e-6) {
+      // andere Fahrbahnen im Band des Flusses: Wo die erste beginnt, endet er je Seite RIVER_CLIP.gap davor, an der
+      // letzten Stützstelle der Welt davor, mindestens aber unter den Kappen der Brücke hervor (bridgeplan.js stationOf,
+      // wie bridges.js update); ohne Welt (Prüfstände) ohne Kappen
+      const zone = br.half / Math.max(Math.abs(br.cos), 0.2) + RIVER_CLIP.zone;
+      const capX = reach[2] ?? 0;
+      for (const it of roads) {
+        const g = it.g;
+        const pts = it.r.pts;
+        const own = it.r === wt.road;
+        const wM = (it.hw + 1.8) / q + br.half;
+        let pX = NaN;
+        let pD = NaN;
+        for (let i = 0; i + 1 < g.length; i += 2) {
+          const gx = g[i] / q - P0[0];
+          const gz = g[i + 1] / q - P0[1];
+          const X = (gx * mD[1] - gz * mD[0]) / det;
+          const D = (mX[0] * gz - mX[1] * gx) / det;
+          // (die eigene Fahrbahn an der Brücke selbst kreuzt ihn ja: jede ihrer Strecken, die dort liegt – eine gerade
+          // Strecke kreuzt ihn nur einmal, auch wenn sie lang ist)
+          const skip = own && i > 0 && Math.min(pts[i - 2], pts[i]) < d0 + zone && Math.max(pts[i - 2], pts[i]) > d0 - zone;
+          if (!skip && Number.isFinite(pX) && Number.isFinite(X)) {
+            // das Stück der Strecke von (pX, pD) nach (X, D), das im Band |D| < wM liegt: seine Lage längs X
+            let t0 = 0;
+            let t1 = 1;
+            const dD = D - pD;
+            if (Math.abs(dD) < 1e-9) {
+              if (Math.abs(pD) >= wM) t1 = -1;
+            } else {
+              const ta = (-wM - pD) / dD;
+              const tb = (wM - pD) / dD;
+              t0 = Math.max(t0, Math.min(ta, tb));
+              t1 = Math.min(t1, Math.max(ta, tb));
+            }
+            if (t1 >= t0) {
+              for (const t of [t0, t1]) {
+                const Xh = pX + (X - pX) * t;
+                const side = Xh > 0 ? 1 : 0;
+                reach[side] = Math.min(reach[side], STATIONS[stationOf(Math.abs(Xh) - RIVER_CLIP.gap, capX)]);
+              }
+            }
+          }
+          pX = X;
+          pD = D;
+        }
+      }
+    }
+    const XH = riverOutline(br, reach);
+    const near = [];
+    const far = [];
+    const X = [];
+    const hs = [];
+    for (let i = 0; i < XH.length; i += 2) {
+      const x = XH[i];
+      const h = XH[i + 1];
+      near.push((P0[0] + mX[0] * x - mD[0] * h) * q, (P0[1] + mX[1] * x - mD[1] * h) * q);
+      far.push((P0[0] + mX[0] * x + mD[0] * h) * q, (P0[1] + mX[1] * x + mD[1] * h) * q);
+      X.push(x);
+      hs.push(h);
+    }
+    wt.drawn = { near, far, X, hs };
+    return wt.drawn;
+  }
+
+  /**
+   * Aufrecht in der Nahansicht: Ortsnamen am Ortsanfang, Terminal, angesagte Ausfahrt, Zielpunkt, Halt des Ladestopps,
+   * dazu die Zeichen am Straßenrand (drawPois). Was diese Marken belegen, merkt sich taken (Bildrechtecke).
+   */
   drawCloseMarks(ctx, m, T, theme, w, h, close) {
     const { sc, G, q } = close;
     const band = Math.max(75 * q, 18);
     const o = [0, 0, 0];
+    const taken = [];
+    // (je Rechteck die Art der Marke, für Prüfstände)
+    const take = (type, r) => {
+      r.type = type;
+      taken.push(r);
+    };
+    const pois = [];
+    const rivers = [];
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     for (const mk of sc.marks) {
@@ -921,12 +1167,35 @@ export class NaviScreen {
       this.cam.project(g[0], g[1], o);
       if (!(o[2] > 0) || o[1] < FOG_Y[1] - 20 || o[1] > h + 30 || o[0] < -60 || o[0] > w + 60) continue;
       const k = upright(o[2]);
+      if (POI_COLOR[mk.type]) {
+        // die Seite der Straße: Bildrichtung der Querachse dort (+X, in Linksverkehr gespiegelt wie die Straße)
+        const gr = G([mk.d, mk.Xr, mk.d, mk.Xr + 10]);
+        const a = this.cam.project(gr[0], gr[1], [0, 0, 0]);
+        const b = this.cam.project(gr[2], gr[3], [0, 0, 0]);
+        let nx = b[0] - a[0];
+        let ny = b[1] - a[1];
+        const nl = Math.hypot(nx, ny);
+        if (!(nl > 1e-6) || !(a[2] > 0) || !(b[2] > 0)) {
+          nx = 1;
+          ny = 0;
+        } else {
+          nx /= nl;
+          ny /= nl;
+        }
+        const dX = mk.X - mk.Xr;
+        const sgn = Math.abs(dX) > 0.5 ? Math.sign(dX) : mk.type === 'brunnen' ? -1 : 1;
+        // du: so weit liegt der Punkt außen neben der Mitte der Straße; clr: so weit bleibt das Zeichen von ihr weg
+        const du = a[2] > 0 ? ((o[0] - a[0]) * nx + (o[1] - a[1]) * ny) * sgn : 0;
+        pois.push({ mk, ax: o[0], ay: o[1], k, ux: nx * sgn, uy: ny * sgn, du, clr: POI.clear * o[2] + 2 });
+        continue;
+      }
       if (mk.type === 'town') {
         // Name links der Straße, wo das Ortsschild steht (nicht unter Ansage und Karten)
         const name = places[mk.place].name;
         const y = clamp(o[1], FOG_Y[1] + 20, h - GOAL.h - GOAL.gap - 20);
         if (Math.abs(y - o[1]) > 120) continue;
-        ctx.font = `700 ${Math.round(21 * k)}px ${FONT}`;
+        const fs = Math.round(21 * k);
+        ctx.font = `700 ${fs}px ${FONT}`;
         ctx.textAlign = 'right';
         const x = o[0] - band * o[2] - 10;
         ctx.strokeStyle = T.halo;
@@ -934,43 +1203,384 @@ export class NaviScreen {
         ctx.strokeText(name, x, y);
         ctx.fillStyle = T.text;
         ctx.fillText(name, x, y);
-      } else if (mk.type === 'term') {
+        take('town', [x - ctx.measureText(name).width - 3, y - fs * 0.62, x + 3, y + fs * 0.62]);
+      } else if (mk.type === 'term' || mk.type === 'park') {
         ctx.save();
         ctx.translate(o[0], o[1]);
         ctx.scale(k, k);
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = T.routeCase;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(0, 0, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        drawTransitShape(ctx, mk.transit, 0, 0, 0.85, TRANSIT_COLOR[mk.transit] || '#4d86c6');
+        if (mk.type === 'term') {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = T.routeCase;
+          ctx.fill();
+          ctx.stroke();
+          drawTransitShape(ctx, mk.transit, 0, 0, 0.85, TRANSIT_COLOR[mk.transit] || '#4d86c6');
+        } else {
+          // Halt des Ladestopps: grüner Kreis mit Stecker
+          ctx.fillStyle = '#2f8f4e';
+          ctx.strokeStyle = '#ffffff';
+          ctx.fill();
+          ctx.stroke();
+          drawTurnIcon(ctx, 'stop', 0, 0, 26, '#ffffff');
+        }
         ctx.restore();
-      } else if (mk.type === 'park') {
-        // Halt des Ladestopps: grüner Kreis mit Stecker
+        take(mk.type, [o[0] - 22 * k, o[1] - 22 * k, o[0] + 22 * k, o[1] + 22 * k]);
+      } else if (mk.type === 'bau') {
+        // das Warnzeichen am Beginn der Verengung, auf der Route wie die Hinweise in Navis; vor dem Auto blendet es aus
+        const fa = clamp((mk.d - WORKS.fade) / 60, 0, 1);
+        if (!(fa > 0)) continue;
+        const hgt = WORKS.sign * k;
+        const y = o[1] - hgt * 0.3;
         ctx.save();
-        ctx.translate(o[0], o[1]);
-        ctx.scale(k, k);
-        ctx.fillStyle = '#2f8f4e';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        drawTurnIcon(ctx, 'stop', 0, 0, 26, '#ffffff');
+        ctx.globalAlpha *= fa;
+        drawBaustelle(ctx, o[0], y, hgt);
         ctx.restore();
-      } else if (mk.type === 'kaugummi') {
-        // der Kaugummiautomat an seinem Platz rechts der Straße (world/xxl/kaugummi.js)
-        drawKaugummi(ctx, o[0] + 18 * k, o[1] - 16 * k, 20 * k);
-      } else if (mk.type === 'river') {
-        // Name des Flusses auf dem Wasser rechts neben der Brücke
-        drawRiverName(ctx, mk.name, o[0], o[1], 0, Math.round(RIVER_NAME.close * k), T.seaText, T.sea);
-      } else if (mk.type === 'exit') exitButton(ctx, o[0], o[1], T, k, tagOf(mk.name), false, w);
-      else if (mk.type === 'pin') drawFlag(ctx, o[0], o[1], flagPop(m) * k, theme === 'dark' ? '#e6e8eb' : '#1d1f22');
+        take('bau', [o[0] - hgt * 0.55, y - hgt * 0.62, o[0] + hgt * 0.55, y + hgt * 0.4]);
+      } else if (mk.type === 'river' && mk.water) rivers.push({ mk, k });
+      else if (mk.type === 'river') {
+        // Name eines Flusses neben der Straße auf dem Wasser
+        const size = Math.round(RIVER_NAME.close * k);
+        drawRiverName(ctx, mk.name, o[0], o[1], 0, size, T.seaText, T.sea);
+        ctx.font = `italic 600 ${size}px ${FONT}`;
+        const hw = ctx.measureText(mk.name).width / 2 + 3;
+        take('river', [o[0] - hw, o[1] - size * 0.65, o[0] + hw, o[1] + size * 0.65]);
+      } else if (mk.type === 'exit') take('exit', exitButton(ctx, o[0], o[1], T, k, tagOf(mk.name), false, w));
+      else if (mk.type === 'pin') {
+        const fk = flagPop(m) * k;
+        drawFlag(ctx, o[0], o[1], fk, theme === 'dark' ? '#e6e8eb' : '#1d1f22');
+        take('pin', [o[0] - 7 * fk, o[1] - 38 * fk, o[0] + 24 * fk, o[1] + 3 * fk]);
+      }
     }
+    this.drawRiverNames(ctx, rivers, close, T, countryColor(m.trip.country, theme), w, h, taken);
+    this.taken = taken;
+    this.drawPois(ctx, pois, taken, w, h);
     ctx.textAlign = 'left';
+  }
+
+  /**
+   * Namen der Flüsse unter den Brücken und in den Orten (Besitzer, 16.12.2026, zu Wetter, Nidda und Nidder an der A45:
+   * „Diese blauen Striche sehen seltsam aus“ – die Namen standen an einer festen Stelle 62 m rechts der Straße, oft am
+   * abgeschnittenen Ende des Wassers oder schon daneben): längs des Wassers wie auf der Karte, auf der Seite der Straße,
+   * auf der es weiter in voller Breite reicht (sonst auf der anderen), so nah an der Straße, wie es geht, mit Luft zu
+   * jeder Fahrbahn und zu allen Marken, ganz im Bild und nie über das runde Ende hinaus. Ist das Wasser breiter als die
+   * Schrift, steht der Name darin (Rand in Wasserfarbe), sonst unterbricht er das schmale Band (Rand in der Farbe des
+   * Lands). Ohne Platz kein Name. this.riverLabels: was gezeichnet wurde (für Prüfstände).
+   */
+  drawRiverNames(ctx, list, close, T, land, w, h, taken) {
+    const out = (this.riverLabels = []);
+    if (!list.length) return;
+    const L = RIVER_LABEL;
+    const o = [0, 0, 0];
+    const yTop = Math.max(this.top + 2, FOG_Y[1] - 30);
+    const yBot = h - GOAL.h - GOAL.gap - 4;
+    const cy = h * this.carY;
+    const car = [w / 2 - 30, cy - 28, w / 2 + 30, cy + 24];
+    // die Fahrbahnen im Bild: Strecken mit halber Breite (samt Rand)
+    const segs = [];
+    for (const it of close.roads || []) {
+      const g = it.g;
+      let px = NaN;
+      let py = NaN;
+      let pr = 0;
+      for (let i = 0; i + 1 < g.length; i += 2) {
+        this.cam.project(g[i], g[i + 1], o);
+        const x = o[0];
+        const y = o[1];
+        const r = (it.hw + 1.8) * o[2];
+        if (o[2] > 0 && Number.isFinite(px) && Number.isFinite(x)) segs.push(px, py, x, y, Math.max(pr, r));
+        px = o[2] > 0 ? x : NaN;
+        py = y;
+        pr = r;
+      }
+    }
+    const clearOfRoads = (ax, ay, bx, by, rad) => {
+      for (let i = 0; i < segs.length; i += 5) {
+        if (segDist(ax, ay, bx, by, segs[i], segs[i + 1], segs[i + 2], segs[i + 3]) < rad + segs[i + 4] + L.road) return false;
+      }
+      return true;
+    };
+    const hit = (r, rects) => rects.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
+    for (const { mk, k } of list) {
+      const dr = mk.water.drawn;
+      if (!dr || !dr.X || !dr.hs) continue;
+      const wt = dr;
+      const n = wt.X.length;
+      // Achse des Wassers im Bild (Mitte zwischen den Ufern) und seine Breite dort, je Stützstelle
+      const ax = new Float64Array(n);
+      const ay = new Float64Array(n);
+      const th = new Float64Array(n);
+      const gn = dr.near;
+      const gf = dr.far;
+      for (let i = 0; i < n; i++) {
+        this.cam.project(gn[i * 2], gn[i * 2 + 1], o);
+        const nx = o[0];
+        const ny = o[1];
+        const okN = o[2] > 0;
+        this.cam.project(gf[i * 2], gf[i * 2 + 1], o);
+        ax[i] = okN && o[2] > 0 ? (nx + o[0]) / 2 : NaN;
+        ay[i] = (ny + o[1]) / 2;
+        th[i] = Math.hypot(o[0] - nx, o[1] - ny);
+      }
+      let i0 = 0;
+      for (let i = 1; i < n; i++) if (Math.abs(wt.X[i]) < Math.abs(wt.X[i0])) i0 = i;
+      if (!Number.isFinite(ax[i0])) continue;
+      const size = Math.round(RIVER_NAME.close * k);
+      ctx.font = `italic 600 ${size}px ${FONT}`;
+      const half = ctx.measureText(mk.name).width / 2 + L.pad;
+      const hh = size * 0.6 + L.pad;
+      // je Seite der Weg längs der Achse von der Straße nach außen: Stützstellen, Bogenlänge, und wie weit das Wasser
+      // in voller Breite reicht (dahinter läuft es rund zu)
+      const sides = [1, -1].map((sg) => {
+        const idx = [];
+        for (let i = i0; i >= 0 && i < n && Number.isFinite(ax[i]); i += sg) idx.push(i);
+        const len = [0];
+        for (let j = 1; j < idx.length; j++) len.push(len[j - 1] + Math.hypot(ax[idx[j]] - ax[idx[j - 1]], ay[idx[j]] - ay[idx[j - 1]]));
+        let full = 0;
+        const hsMax = Math.max(...wt.hs);
+        for (let j = 0; j < idx.length; j++) if (wt.hs[idx[j]] >= hsMax * 0.999) full = len[j];
+        return { idx, len, full };
+      });
+      sides.sort((a, b) => b.full - a.full);
+      const at = (S, t, P) => {
+        const { idx, len } = S;
+        let j = 1;
+        while (j < len.length - 1 && len[j] < t) j++;
+        const f = len[j] > len[j - 1] ? clamp((t - len[j - 1]) / (len[j] - len[j - 1]), 0, 1) : 0;
+        const a = idx[j - 1];
+        const b = idx[j];
+        P[0] = ax[a] + (ax[b] - ax[a]) * f;
+        P[1] = ay[a] + (ay[b] - ay[a]) * f;
+        P[2] = th[a] + (th[b] - th[a]) * f;
+        return P;
+      };
+      const P = [0, 0, 0];
+      const Q = [0, 0, 0];
+      const C = [0, 0, 0];
+      let best = null;
+      for (const S of sides) {
+        if (S.idx.length < 2) continue;
+        for (let t = 0; t + 2 * half <= S.full && !best; t += L.step) {
+          at(S, t, P);
+          at(S, t + 2 * half, Q);
+          at(S, t + half, C);
+          let ux = Q[0] - P[0];
+          let uy = Q[1] - P[1];
+          const ul = Math.hypot(ux, uy);
+          if (!(ul > 1)) continue;
+          ux /= ul;
+          uy /= ul;
+          const wide = C[2] >= size * L.wide;
+          const cx = (P[0] + Q[0]) / 2;
+          const cy2 = (P[1] + Q[1]) / 2;
+          if (cy2 < yTop || cy2 > yBot) continue;
+          // Umriss der gedrehten Schrift
+          const ex = Math.abs(ux) * half + Math.abs(uy) * hh;
+          const ey = Math.abs(uy) * half + Math.abs(ux) * hh;
+          const box = [cx - ex, cy2 - ey, cx + ex, cy2 + ey];
+          if (box[0] < 2 || box[2] > w - 2 || box[1] < this.top + 2 || box[3] > yBot) continue;
+          if (hit(box, taken) || hit(box, [car])) continue;
+          if (!clearOfRoads(cx - ux * half, cy2 - uy * half, cx + ux * half, cy2 + uy * half, hh)) continue;
+          best = { x: cx, y: cy2, a: Math.atan2(uy, ux), box, wide, th: C[2], side: S === sides[0] ? 'lang' : 'kurz' };
+        }
+        if (best) break;
+      }
+      if (!best) continue;
+      drawRiverName(ctx, mk.name, best.x, best.y, best.a, size, T.seaText, best.wide ? T.sea : land);
+      best.box.type = 'river';
+      taken.push(best.box);
+      out.push({ name: mk.name, x: best.x, y: best.y, a: best.a, half, hh, wide: best.wide, th: best.th, box: best.box, drawn: dr });
+    }
+  }
+
+  /**
+   * Die Zeichen am Straßenrand (Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen, jede Ladesäule und jeden
+   * Kaugummiautomaten im Navi“; roadahead.js closeScene): Jedes hat seinen Punkt am Boden, genau dort, wo es in der Welt
+   * steht. Das Zeichen steht daneben, auf der Seite der Straße, auf der es steht, nie über ihr, ein feiner Strich führt
+   * zum Punkt. Liegen gleiche Zeichen auf derselben Seite so dicht, dass sie sich überdecken würden (die Brunnenallee der
+   * Modellstadt, alles weit voraus im Dunst), trägt eines ihre Zahl und Striche zu allen ihren Punkten. Würde ein Zeichen
+   * etwas überdecken (eine andere Marke, ein anderes Zeichen, das Auto, Ansage oder Karte unten) oder ragte es aus dem
+   * Bild, rückt es um einen Platz nach außen oder längs der Straße; ist auch dort nichts frei, zählt es beim nächsten
+   * gleichen Zeichen mit, und gibt es keins, rückt es weiter – nie liegt ein Zeichen auf einem anderen; wo gar kein Platz
+   * ist (am Bildrand), bleibt vorerst nur sein Punkt. Ladesäulen und Automaten zuerst, dann die Brunnen, je die nächsten
+   * zuerst; jedes behält seinen Platz, solange sein eigener nicht frei wird. Was schon hinter dem Auto liegt,
+   * behält nur seinen Punkt; im Dunst und unter der Karte unten blendet alles aus. this.pois, this.poiDots: was
+   * gezeichnet wurde (für Prüfstände).
+   */
+  drawPois(ctx, list, taken, w, h) {
+    const P = POI;
+    const yTop = this.top + 2;
+    const yBot = h - GOAL.h - GOAL.gap - 4;
+    const cy = h * this.carY;
+    const avoid = [[w / 2 - 34, cy - 30, w / 2 + 34, cy + 26]];
+    const hit = (r, list2) => list2.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
+    // die nächsten zuerst, was hinter dem Auto liegt zuletzt
+    const prio = (p) => (p.mk.d >= 0 ? p.mk.d : 1e5 - p.mk.d);
+    list.sort((a, b) => prio(a) - prio(b));
+    // Gruppen gleicher Zeichen auf derselben Seite, deren Zeichen sich überdecken würden (gemessen am ersten)
+    const groups = [];
+    // was schon ein Stück hinter dem Auto liegt, behält nur seinen Punkt (dort ist zwischen Auto und Karte kein Platz)
+    const dots = [];
+    for (const p of list) {
+      // ausblenden: im Dunst (der Punkt verschwindet dort im Grau) und unter der Karte unten
+      p.alpha = clamp((p.ay - (FOG_Y[1] - 20)) / P.fog, 0, 1) * clamp((yBot + 6 - p.ay) / P.fog, 0, 1);
+      if (!(p.alpha > 0.02)) continue;
+      if (p.mk.d < P.behind) {
+        dots.push(p);
+        continue;
+      }
+      const g = groups.find((c) => c.type === p.mk.type && c.ux * p.ux + c.uy * p.uy > 0.5 && Math.hypot(p.ax - c.lx, p.ay - c.ly) < 2 * c.R + P.gap);
+      if (g) g.members.push(p);
+      else groups.push({ type: p.mk.type, key: p.mk.key, lx: p.ax, ly: p.ay, R: P.r * p.k, ux: p.ux, uy: p.uy, members: [p] });
+    }
+    // Ladesäulen und Automaten vor den Brunnen: jede ist allein in ihrem Ort, Brunnen können sich zusammentun
+    groups.sort((a, b) => (a.type === 'brunnen') - (b.type === 'brunnen'));
+    const prev = this.poiPrev || new Map();
+    const next = new Map();
+    const placed = [];
+    for (const g of groups) {
+      const R = g.R;
+      const n = g.members.length;
+      // Bezugspunkt: die Mitte ihrer Punkte; so weit liegt sie neben der Straße (du), so weit bleibt das Zeichen weg
+      let ax = 0;
+      let ay = 0;
+      let du = 0;
+      let clr = 0;
+      for (const p of g.members) {
+        ax += p.ax / n;
+        ay += p.ay / n;
+        du += p.du / n;
+        clr = Math.max(clr, p.clr);
+      }
+      // Rahmen am Punkt: u nach außen (weg von der Straße), v quer dazu nach oben im Bild (voraus)
+      let vx = -g.uy;
+      let vy = g.ux;
+      if (vy > 0) {
+        vx = -vx;
+        vy = -vy;
+      }
+      const at = (sn, sm) => {
+        const a = Math.max(R + P.gap, clr + R - du) + sn * (2 * R + P.gap);
+        const b = P.lift * R + sm * (2 * R + P.gap);
+        return [ax + g.ux * a + vx * b, ay + g.uy * a + vy * b];
+      };
+      // (samt der Zahl oben außen, falls es mehrere werden)
+      const box = (c) => [c[0] - R - 1 - (g.ux < 0 ? 0.3 * R : 0), c[1] - 1.3 * R - 1, c[0] + R + 1 + (g.ux >= 0 ? 0.3 * R : 0), c[1] + R + 1];
+      const free = (c) => {
+        const r = box(c);
+        return r[0] >= 2 && r[2] <= w - 2 && r[1] >= yTop && r[3] <= yBot && !hit(r, taken) && !hit(r, avoid) && !placed.some((b) => hit(r, [b.rect]));
+      };
+      // erst sein eigener Platz, dann der vom letzten Bild (kein Springen), dann die übrigen
+      const was = prev.get(g.key);
+      const near = [...P.slots.keys()].slice(0, P.near);
+      const order = was > 0 && was < P.near ? [0, was, ...near] : near;
+      let slot = -1;
+      for (const i of order) {
+        if (free(at(...P.slots[i]))) {
+          slot = i;
+          break;
+        }
+      }
+      if (slot < 0) {
+        // kein Platz in der Nähe: beim nächsten gleichen Zeichen derselben Seite mitzählen
+        const c0 = at(0, 0);
+        let best = null;
+        let bd = P.merge * R;
+        for (const b of placed) {
+          if (b.type !== g.type || b.ux * g.ux + b.uy * g.uy < 0.5) continue;
+          const dd = Math.hypot(b.x - c0[0], b.y - c0[1]);
+          if (dd < bd) {
+            bd = dd;
+            best = b;
+          }
+        }
+        if (best) {
+          best.members.push(...g.members);
+          next.set(g.key, -1);
+          continue;
+        }
+        // sonst weiter weg (mit längerem Strich); ist nirgends Platz, bleiben vorerst nur die Punkte
+        slot = P.slots.findIndex((q, i) => i >= P.near && free(at(...q)));
+        if (slot < 0) {
+          dots.push(...g.members);
+          next.set(g.key, -1);
+          continue;
+        }
+      }
+      next.set(g.key, slot);
+      const c = at(...P.slots[slot]);
+      placed.push({ type: g.type, key: g.key, x: c[0], y: c[1], r: R, rect: box(c), slot, ux: g.ux, uy: g.uy, ax, ay, members: g.members });
+    }
+    this.poiPrev = next;
+    for (const b of placed) {
+      b.n = b.members.length;
+      b.alpha = Math.max(...b.members.map((p) => p.alpha));
+      b.ay = Math.max(...b.members.map((p) => p.ay));
+    }
+    // erst Striche und Punkte (die fernen zuerst), dann die Zeichen darüber
+    const base = ctx.globalAlpha;
+    const byDepth = placed.slice().sort((a, b) => a.ay - b.ay);
+    ctx.lineCap = 'round';
+    for (const b of [...byDepth, { type: null, members: dots }]) {
+      for (const p of b.members) {
+        const col = POI_COLOR[p.mk.type];
+        ctx.globalAlpha = base * p.alpha;
+        const dot = P.dot * p.k;
+        // der Strich vom Punkt bis an den Rand des Zeichens (zu einer Gruppe feiner)
+        const dx = b.type ? p.ax - b.x : 0;
+        const dy = b.type ? p.ay - b.y : 0;
+        const dl = Math.hypot(dx, dy);
+        if (b.type && dl > b.r + dot + 1) {
+          const ex = b.x + (dx / dl) * (b.r - 1);
+          const ey = b.y + (dy / dl) * (b.r - 1);
+          if (b.n > 1) ctx.globalAlpha = base * p.alpha * 0.75;
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+          ctx.lineWidth = b.n > 1 ? 3 : 3.5;
+          ctx.beginPath();
+          ctx.moveTo(p.ax, p.ay);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = b.n > 1 ? 1.2 : 1.6;
+          ctx.stroke();
+          ctx.globalAlpha = base * p.alpha;
+        }
+        ctx.fillStyle = col;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.ax, p.ay, dot, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const b of byDepth) {
+      ctx.globalAlpha = base * b.alpha;
+      drawPoi(ctx, b.type, b.x, b.y, b.r);
+      if (b.n > 1) {
+        // so viele gleiche stehen hier: die Zahl oben außen am Zeichen
+        const cr = b.r * 0.5;
+        const bx = b.x + (b.ux >= 0 ? 1 : -1) * b.r * 0.8;
+        const by = b.y - b.r * 0.8;
+        ctx.fillStyle = '#1d1f22';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, cr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${Math.round(cr * 1.35)}px ${FONT}`;
+        ctx.fillText(String(b.n), bx, by + 0.5);
+      }
+    }
+    ctx.globalAlpha = base;
+    this.pois = placed.map((b) => ({ type: b.type, key: b.key, x: b.x, y: b.y, r: b.r, n: b.n, slot: b.slot, alpha: b.alpha, ax: b.ax, ay: b.ay, ux: b.ux, uy: b.uy, anchors: b.members.map((p) => [p.ax, p.ay]) }));
+    this.poiDots = dots.map((p) => ({ type: p.mk.type, key: p.mk.key, x: p.ax, y: p.ay }));
+    this.poiSeen = { all: list.length, faded: list.filter((p) => !(p.alpha > 0.02)).length };
   }
 
   /** Route vom Auto bis zum Ziel: Schein, Rand, Füllung; nach einem neuen Ziel wächst sie vom Auto aus nach vorn. */

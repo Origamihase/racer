@@ -29,6 +29,33 @@ function rng(seed) {
 }
 const measure = (text, font, spacing = 0) => text.length * (parseFloat(/(\d+)px/.exec(font)[1]) * 0.6 + spacing);
 const overlap = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+/**
+ * Pläne der Orte aus dem Stadtbaukasten (towns.js townPlan), wie die Welt sie baut: für die Brunnen der kleinen Plätze
+ * im Navi. Der Baukasten bemalt Leinwände; solange er plant, gibt es eine, die nichts malt. of(sec): der Ort für
+ * towns.js naviLayout (null ohne Ort), je Abschnitt einmal geplant; done(): die Leinwand wieder abbauen.
+ */
+async function townPlans() {
+  const doc = globalThis.document;
+  const nop = () => {};
+  const ctx = new Proxy({}, {
+    get: (o, k) => (k in o ? o[k] : k === 'measureText' ? (s) => ({ width: String(s).length * 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: nop }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : nop),
+    set: (o, k, v) => ((o[k] = v), true),
+  });
+  if (!doc) globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
+  const { townPlan, cityKit } = await import('../src/world/xxl/towns.js');
+  const K = cityKit();
+  const plans = new WeakMap();
+  return {
+    of(sec) {
+      if (sec.kind !== 'stadt' || sec.place < 0) return null;
+      if (!plans.has(sec)) plans.set(sec, { plan: townPlan(K, sec) });
+      return plans.get(sec);
+    },
+    done() {
+      globalThis.document = doc;
+    },
+  };
+}
 
 // --- Projektion: hin und zurück ----------------------------------------------------------------
 {
@@ -514,12 +541,17 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   // Spur, so weit hinter dem Haltepunkt, dass ihn der Fahrer im Seitenfenster hat (SIDE_VIEW: gut 65° gegen die
   // Fahrtrichtung).
   {
-    const { setTownLayout } = await import('../src/map/roadahead.js');
+    const { setTownLayout, LADE_X } = await import('../src/map/roadahead.js');
     const { naviLayout } = await import('../src/world/xxl/towns.js');
     const { squareOf, SIDE_VIEW, STOP_AFTER_SPOT } = await import('../src/world/xxl/plan.js');
     const { PROFILES } = await import('../src/game/trip.js');
-    setTownLayout((trip, sec) => naviLayout(sec));
-    const e = { trips: 0, scenes: 0, squares: 0, pins: 0 };
+    const { chargeOf } = await import('../src/world/xxl/charge.js');
+    const { automatOf } = await import('../src/world/xxl/kaugummi.js');
+    // die Brunnen der kleinen Plätze stehen erst im Plan des Orts (towns.js townPlan, wie die Welt ihn baut)
+    const plaene = await townPlans();
+    setTownLayout((trip, sec) => naviLayout(sec, plaene.of(sec)));
+    const e = { trips: 0, scenes: 0, squares: 0, startSquares: 0, pins: 0, brunnen: 0, nebenbrunnen: 0, lade: 0, ladepark: 0, kaugummi: 0, fahne: 0, halt: 0 };
+    const ROADSIDE = new Set(['brunnen', 'lade', 'kaugummi']);
     const rt = rng(78); // eigener Zufall: die Fahrten der anderen Blöcke bleiben, wie sie sind
     for (let t = 0; t < 16; t++) {
       const demo = new MapDemo({ start: starts[Math.floor(rt() * starts.length)], rng: rng(1700 + t) });
@@ -534,6 +566,11 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       e.trips++;
       for (let k = 0; k < 2600 && trip.target >= 0; k++) {
         demo.advance(16, 0.4);
+        // jede zweite Fahrt plant den Ladestopp an der Säule des nächsten Orts voraus (dort steht der grüne Kreis)
+        if (t % 2 && trip.post < 0) {
+          const c = trip.cur.sections.find((q) => q.kind === 'stadt' && !q.start && q.place >= 0 && q.place !== trip.target && q.postS > trip.s + 600);
+          if (c) trip.setPost(c.place);
+        }
         if (k % 5) continue;
         e.scenes++;
         const sc = closeScene(trip, 2200, 500, demo.model.instruction());
@@ -547,13 +584,71 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
           const sq = squareOf(tw.sec);
           const q = tw.square;
           if (tw.streets.length) fail(`${places[tw.place].name}: Nebenstraßen im Navi, die der Ort nicht hat`);
-          if (!sq || !q) {
-            // ohne Insel (Startort) kein Platz; mit Insel fehlt er nur, wo die Straße dort noch nicht gezeichnet ist
-            if (q || (sq && sq.s - trip.s > tw.pts[0] && sq.s - trip.s < tw.pts[tw.pts.length - 2])) fail(`${places[tw.place].name}: Platz des Navis ohne Insel der Welt oder umgekehrt`);
+          if (!sq) {
+            // ohne Insel (Startort): der Platz, wie ihn der Plan des Orts zeigt (rechts der Straße)
+            const L = naviLayout(tw.sec, plaene.of(tw.sec));
+            if (q && !(L && near(q.d, L.square.s - trip.s) && near(q.X, world(tw.sec, L.square.s, L.square.x)))) fail(`${places[tw.place].name}: Platz des Startorts nicht, wo ihn sein Plan zeigt`);
+            if (q) e.startSquares++;
+            continue;
+          }
+          if (!q) {
+            // mit Insel fehlt er nur, wo die Straße dort noch nicht gezeichnet ist
+            if (sq.s - trip.s > tw.pts[0] && sq.s - trip.s < tw.pts[tw.pts.length - 2]) fail(`${places[tw.place].name}: Insel der Welt ohne Platz im Navi`);
             continue;
           }
           e.squares++;
           if (!near(q.d, sq.s - trip.s) || !near(q.X, world(tw.sec, sq.s, sq.x)) || !near(q.r, sq.x - sq.aL)) fail(`${places[tw.place].name}: Platz des Navis nicht um die Insel der Welt`);
+        }
+        // Jeder Brunnen, jede Ladesäule, jeder Kaugummiautomat (Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen,
+        // jede Ladesäule und jeden Kaugummiautomaten im Navi“) genau dort, wo die Welt ihn baut: die Brunnen des Orts
+        // (naviLayout; ohne Plan der Brunnen der Insel), die Säulen des Ladeparks jedes Orts und jedes Abschnitts 'park'
+        // (hinter den Ausfahrten, an den Rasthöfen der Landstraße), der Automat – nur wo die Straße gezeichnet ist, und
+        // keins doppelt. Am Ziel steckt im Hauptbrunnen die Fahne, am geplanten Halt steht der grüne Kreis.
+        {
+          const lo = trip.s - 500;
+          const hi = trip.s + 2200;
+          const want = [];
+          const has = (type) => sc.marks.some((mk) => mk.type === type);
+          for (const { path: p, role } of trip.paths()) {
+            if (role === 'ghost') continue;
+            const end = role === 'cur' ? p.s1 : trip.drawnEnd(p);
+            for (const sec of p.sections) {
+              if (sec.s0 > hi || sec.s1 < lo || sec.s0 > end || !trip.visible(sec, p)) continue;
+              const add = (type, so, x, what) => {
+                if (so >= Math.max(sec.s0, lo) && so <= Math.min(sec.s1, hi, end)) want.push({ type, d: so - trip.s, X: world(sec, so, x), what, sec });
+              };
+              const town = sec.kind === 'stadt' && sec.place >= 0;
+              if (town) {
+                const flag = sec.place === trip.target && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
+                // der Hauptbrunnen auf der Insel des Straßenbaus (wo es eine gibt), alle anderen nach dem Plan des Orts
+                const isl = squareOf(sec);
+                const fountains = isl ? [{ s: isl.s, x: isl.x, goal: true }] : [];
+                for (const f of plaene.of(sec).plan.layout.fountains) if (!(isl && f.goal)) fountains.push({ s: sec.s0 - f.z, x: f.x, goal: f.goal });
+                for (const f of fountains) {
+                  if (flag && f.goal) e.fahne += has('pin') ? 1 : 0;
+                  else add('brunnen', f.s, f.x, f.goal ? 'brunnen' : 'nebenbrunnen');
+                }
+                const a = automatOf(sec);
+                if (a) add('kaugummi', a.s, a.x, 'kaugummi');
+              }
+              const c = town || sec.kind === 'park' ? chargeOf(sec) : null;
+              const planned = sec.kind === 'park' ? sec.park === trip.stop && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi : town && trip.post === sec.place && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi;
+              if (c && planned) e.halt += has('park') ? 1 : 0;
+              else if (c) add('lade', sec.s0 + c.u, LADE_X, sec.kind === 'park' ? 'ladepark' : 'lade');
+            }
+          }
+          const got = sc.marks.filter((mk) => ROADSIDE.has(mk.type));
+          const used = new Set();
+          for (const wm of want) {
+            const i = got.findIndex((mk, j) => !used.has(j) && mk.type === wm.type && near(mk.d, wm.d) && near(mk.X, wm.X));
+            if (i < 0) {
+              fail(`${wm.what} in ${wm.sec.kind === 'park' ? 'Ladepark' : places[wm.sec.place].name} fehlt im Navi oder steht woanders (${wm.d.toFixed(1)} m voraus, ${wm.X.toFixed(1)} m quer)`);
+              continue;
+            }
+            used.add(i);
+            e[wm.what]++;
+          }
+          if (used.size !== got.length) fail(`${got.length - used.size} Zeichen am Straßenrand im Navi, die die Welt dort nicht hat`);
         }
         const pin = sc.marks.find((mk) => mk.type === 'pin');
         if (!pin) continue;
@@ -573,7 +668,9 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     setTownLayout(null);
     ok(!bad.length, 'Orte im Navi: ' + bad.join(' | '));
     ok(e.trips >= 12 && e.scenes > 1000 && e.squares > 300 && e.pins > 30, 'Orte im Navi: zu wenig geprüft ' + JSON.stringify(e));
-    console.log('  Orte im Navi (Platz und Zielbrunnen aus der XXL-Welt):', JSON.stringify(e));
+    plaene.done();
+    ok(e.brunnen > 300 && e.nebenbrunnen > 300 && e.lade > 300 && e.ladepark > 100 && e.kaugummi > 100 && e.fahne > 30 && e.halt > 20, 'Orte im Navi: zu wenig Brunnen, Ladesäulen, Automaten geprüft ' + JSON.stringify(e));
+    console.log('  Orte im Navi (Platz, Zielbrunnen, Zeichen am Straßenrand aus der XXL-Welt):', JSON.stringify(e));
   }
   // Ohne Ziel nennt das Navi nur eine Stelle, die die Straße erzwingt: das Autobahnende auf dem eigenen Weg – an der
   // Gabelung der Fahrt, mit dem Text des Schilds dort, ab 1000 m mit den Pfeilen aller Spuren, und die Nahansicht
@@ -828,7 +925,458 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     ok(ov.worst > 0.9, 'Überblick bei fernem Ziel hinter dem Wagen: das Ziel liegt nicht oben ' + JSON.stringify(ov));
     console.log('  Überblick bei fernem Ziel: ' + JSON.stringify({ ...ov, worst: +ov.worst.toFixed(3) }));
   }
+  // Die Zeichen am Straßenrand gezeichnet (navview.js drawPois; Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen,
+  // jede Ladesäule und jeden Kaugummiautomaten im Navi“): Fahrten mit dem echten NaviScreen von Erlensee nach Hanau,
+  // von Dortmund nach Bochum (vier Brunnen, Automat, Ladeparks an der Autobahn), mit geplantem Ladestopp in Bochum, und
+  // von Hamburg durch die Brunnenallee der Modellstadt (52 Brunnen). In jedem Bild der Nahansicht: Kein Zeichen liegt
+  // auf einem anderen, auf einer anderen Marke (Fahne, Halt, Ausfahrt, Ortsname) oder auf dem Auto, keins ragt unter
+  // Ansage, Karte unten oder aus dem Bild, jedes steht außen neben seinem Punkt (nie zur Straße hin), und keins geht
+  // verloren: Jedes Zeichen der Szene im Bild ist ein Zeichen, zählt in einem mit oder bleibt als Punkt.
+  {
+    const { setTownLayout } = await import('../src/map/roadahead.js');
+    const { naviLayout } = await import('../src/world/xxl/towns.js');
+    const plaene = await townPlans();
+    setTownLayout((trip, sec) => naviLayout(sec, plaene.of(sec)));
+    const z = { frames: 0, badges: 0, brunnen: 0, lade: 0, kaugummi: 0, groups: 0, moved: 0, dots: 0, halt: 0 };
+    const bad2 = [];
+    const circleHits = (b, r) => Math.hypot(Math.max(r[0] - b.x, 0, b.x - r[2]), Math.max(r[1] - b.y, 0, b.y - r[3])) < b.r - 0.5;
+    for (const [from, to, post] of [['Erlensee', 'Hanau', false], ['Dortmund', 'Bochum', false], ['Dortmund', 'Bochum', true], ['Hamburg', 'SkylineTV-LIVE-Stadt', false]]) {
+      const sp = findPlace(from);
+      let s0 = 11;
+      const trip = new Trip({ start: places[sp].node, place: sp, rng: () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647) });
+      const nav = new NavModel(trip);
+      trip.setTarget(findPlace(to));
+      if (post) trip.setPost(findPlace(to));
+      const navi = new NaviScreen();
+      navi.budget = 0;
+      const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
+      let x = J.L0;
+      const fail2 = (msg) => bad2.length < 8 && bad2.push(`${from} → ${to}${post ? ' mit Ladestopp' : ''}, ${Math.round(trip.s)} m: ${msg}`);
+      for (let i = 0; i < 60000 && trip.target >= 0; i++) {
+        const sec = trip.section;
+        // nur wo ein Ort oder Ladepark im Bild liegen kann, Bild für Bild (sonst große Schritte ohne Bild)
+        const near = trip.paths().some(({ path: p, role }) => role !== 'ghost' && p.sections.some((c) => (c.kind === 'stadt' || c.kind === 'park') && c.s1 > trip.s - 100 && c.s0 < trip.s + 2500));
+        const sp2 = near ? (sec.kind === 'stadt' ? 13 : sec.kind === 'ab' ? 36 : 24) : 300;
+        const s = trip.s + sp2 / 15;
+        if (sec.kind === 'ab') {
+          const f = sec.fork;
+          if (f && !f.taken && f.s - s < J.decel - 20) x = trip.planFor(f) === 'exit' ? J.L0 : 5.625;
+          else if (s - sec.s0 > J.accel) x = 5.625;
+        } else x = J.L0;
+        const p0 = trip.profile(s);
+        x = Math.min(Math.max(x, p0.xmin), p0.xmax);
+        trip.update(s, x);
+        nav.update(1 / 15);
+        if (!near) continue;
+        navi.draw(ctxOf({ width: 1024, height: 640 }), 0, 0, W, H, st, 1 / 15);
+        if (navi.closeW < 1) continue;
+        z.frames++;
+        const B = navi.pois || [];
+        const dots = navi.poiDots || [];
+        const taken = navi.taken || [];
+        const seen = navi.poiSeen || { all: 0, faded: 0 };
+        if (B.reduce((a, b) => a + b.n, 0) + dots.length + seen.faded !== seen.all) fail2(`Zeichen verloren (${seen.all} in der Szene, ${B.length} gezeichnet, ${dots.length} Punkte)`);
+        const carY = H * navi.carY;
+        const car = [W / 2 - 34, carY - 30, W / 2 + 34, carY + 26];
+        // am geplanten Halt der grüne Kreis, kein Zeichen der Ladesäule daneben
+        if (taken.some((r) => r.type === 'park')) {
+          z.halt++;
+          if (B.some((b) => b.type === 'lade' && b.key === 'l' + trip.cur.sections.find((c) => c.kind === 'stadt' && c.place === trip.post)?.id)) fail2('am geplanten Halt auch das Zeichen der Ladesäule');
+        }
+        for (const [i, b] of B.entries()) {
+          z.badges++;
+          z[b.type]++;
+          if (b.n > 1) z.groups++;
+          if (b.slot > 0) z.moved++;
+          for (const c of B.slice(i + 1)) if (Math.hypot(b.x - c.x, b.y - c.y) < b.r + c.r - 0.5) fail2(`${b.type} liegt auf ${c.type}`);
+          if (taken.some((r) => circleHits(b, r))) fail2(`${b.type} liegt auf einer Marke`);
+          if (circleHits(b, car)) fail2(`${b.type} liegt auf dem Auto`);
+          if (b.y - b.r < navi.top || b.y + b.r > H - 56 - 3 || b.x - b.r < 1 || b.x + b.r > W - 1) fail2(`${b.type} ragt unter Ansage oder Karte oder aus dem Bild (${b.x.toFixed(0)}, ${b.y.toFixed(0)})`);
+          if ((b.x - b.ax) * b.ux + (b.y - b.ay) * b.uy <= 0) fail2(`${b.type} steht zur Straße hin statt außen neben seinem Punkt`);
+        }
+        z.dots += dots.length;
+      }
+      if (trip.target >= 0) fail2('Ziel nicht erreicht');
+    }
+    setTownLayout(null);
+    plaene.done();
+    ok(!bad2.length, 'Zeichen am Straßenrand: ' + bad2.join(' | '));
+    ok(z.frames > 1000 && z.brunnen > 500 && z.lade > 200 && z.kaugummi > 100 && z.groups > 100 && z.moved > 50 && z.dots > 50 && z.halt > 50, 'Zeichen am Straßenrand: zu wenig geprüft ' + JSON.stringify(z));
+    console.log('  Zeichen am Straßenrand im Navi: ' + JSON.stringify(z));
+  }
 
+  // Flüsse im Navi (Besitzer, 16.12.2026, auf der A45 vor Wetzlar: „Diese blauen Striche sehen seltsam aus“, und in der
+  // Kurve der A3 vor Erlangen: „Auch hier sind seltsame blaue Striche“): Das Wasser unter einer Brücke reicht so weit wie
+  // in der Welt (bis BRIDGE.reach; vorher brach es 900 m neben der Straße mitten im Bild gerade ab) und läuft vor einer
+  // fremden Straße rund zu wie dort (bridgeplan.js waterEnd). Im Navi liegt es starr wie auf einer Karte – gerade und
+  // überall gleich breit, auch wo die Nahansicht die Straße biegt (vorher Keile über dem Land) –, keine andere Fahrbahn
+  // läuft jenseits der Brücke durch sein Wasser, und sein Name steht auf ihm: auf der Achse des Wassers, mit Luft zu jeder
+  // Fahrbahn, auf keiner Marke und keinem Zeichen, nicht unter Ansage oder Karte unten. Fahrten Hanau → Wetzlar (A45:
+  // Nidder, Nidda, Wetter), Nürnberg → Dettelbach (A3 bei Erlangen: Regnitz, Aisch) und Frankfurt → Würzburg (Main).
+  {
+    const { riverOutline } = await import('../src/map/roadahead.js');
+    const { BRIDGE } = await import('../src/map/crossings.js');
+    const { waterEnd, bridgesOf, STATIONS, stationOf } = await import('../src/world/xxl/bridgeplan.js');
+    const { RIVER_CLIP, RIVER_LABEL } = await import('../src/map/navview.js');
+    // die Linie der Straße wie in der Welt, mit ihren Kurven (course.preview, wie im K2-Block): Erst dort zog die Biegung
+    // der Nahansicht das Wasser zu Keilen
+    const { setRoadAhead } = await import('../src/map/roadahead.js');
+    const { Course, MapPlanner } = await import('../src/game/course.js');
+    const Gr = await import('../src/map/graph.js');
+    const shapes = await import('../src/map/shapes.js');
+    const { sectionWater } = await import('../src/map/crossings.js');
+    // der Umriss allein: ganz bis BRIDGE.reach, oder vor Xe rund zu wie in der Welt
+    const br = { half: 20, edge: 20 + 9 + 34 };
+    const full = riverOutline(br, [BRIDGE.reach, BRIDGE.reach, 33]);
+    ok(full[0] === -BRIDGE.reach && full[full.length - 2] === BRIDGE.reach && full.every((v, i) => i % 2 === 0 || v === br.half), 'Flüsse: das Wasser reicht nicht gleich breit bis ' + BRIDGE.reach + ' m');
+    for (const [Xe, cap] of [[1300, 33], [400, 33], [160, 33], [60, 33], [70, 50]]) {
+      const o = riverOutline(br, [Xe, BRIDGE.reach, cap]);
+      const e = waterEnd(br, Xe, cap);
+      // links: von der Spitze (−(Xs + a), Breite 0) nach innen, ab Xs in voller Breite bis zur Straße
+      let mono = true;
+      for (let i = 2; i < o.length && o[i] <= 0; i += 2) {
+        if (o[i] <= o[i - 2] || o[i + 1] < o[i - 1] - 1e-9) mono = false;
+        if (-o[i] <= e.Xs + 1e-9 && o[i + 1] !== br.half) mono = false;
+      }
+      ok(Math.abs(o[0] + e.Xs + e.a) < 1e-9 && o[1] < 1e-6 && -o[0] <= Xe && e.Xs > 0 && mono, `Flüsse: rundes Ende bei ${Xe} m (Kappen ${cap} m) nicht wie in der Welt: ${o.slice(0, 8).map((v) => v.toFixed(1))}`);
+    }
+    // so kurz wird es höchstens: bis zur ersten Stützstelle unter den Kappen hervor (wie die Welt), nie bis an die Straße
+    for (const cap of [0, 14, 33.2, 34, 61, 120]) {
+      const n = stationOf(-50, cap);
+      const e = waterEnd(br, STATIONS[n], cap);
+      ok(STATIONS[n] >= cap && STATIONS[n] >= STATIONS[1] && e.Xs >= 0 && stationOf(5000, cap) === STATIONS.length - 1, `Flüsse: kürzestes Wasser bei Kappen ${cap} m: bis ${STATIONS[n]} m, rund ab ${e.Xs.toFixed(1)} m`);
+    }
+    // Abstand einer Strecke zu einem Viereck (Bodenpunkte), 0: sie schneidet es oder liegt darin
+    const inQuad = (px, py, Q) => {
+      let sg = 0;
+      for (let k = 0; k < 4; k++) {
+        const ax = Q[k * 2];
+        const ay = Q[k * 2 + 1];
+        const bx = Q[((k + 1) % 4) * 2];
+        const by = Q[((k + 1) % 4) * 2 + 1];
+        const c = Math.sign((bx - ax) * (py - ay) - (by - ay) * (px - ax));
+        if (c && sg && c !== sg) return false;
+        sg = sg || c;
+      }
+      return true;
+    };
+    const segDist = (ax, ay, bx, by, cx, cy, dx, dy) => {
+      const pt = (px, py, x0, y0, x1, y1) => {
+        const vx = x1 - x0;
+        const vy = y1 - y0;
+        const l2 = vx * vx + vy * vy;
+        const t = l2 > 1e-12 ? Math.min(Math.max(((px - x0) * vx + (py - y0) * vy) / l2, 0), 1) : 0;
+        return Math.hypot(px - x0 - vx * t, py - y0 - vy * t);
+      };
+      const side = (x0, y0, x1, y1, px, py) => (x1 - x0) * (py - y0) - (y1 - y0) * (px - x0);
+      if (side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 && side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0) return 0;
+      return Math.min(pt(ax, ay, cx, cy, dx, dy), pt(bx, by, cx, cy, dx, dy), pt(cx, cy, ax, ay, bx, by), pt(dx, dy, ax, ay, bx, by));
+    };
+    const quadDist = (ax, ay, bx, by, Q) => {
+      if (inQuad(ax, ay, Q) || inQuad(bx, by, Q)) return 0;
+      let m = Infinity;
+      for (let k = 0; k < 4; k++) m = Math.min(m, segDist(ax, ay, bx, by, Q[k * 2], Q[k * 2 + 1], Q[((k + 1) % 4) * 2], Q[((k + 1) % 4) * 2 + 1]));
+      return m;
+    };
+    const fl = { frames: 0, waters: 0, rigid: 0, bent: 0, ended: 0, labels: 0, inWater: 0, names: new Set() };
+    // Befunde je Art: wie oft, und die ersten zwei mit Ort
+    const bad3 = new Map();
+    for (const [from, to] of [['Hanau', 'Wetzlar'], ['Nürnberg', 'Dettelbach'], ['Frankfurt am Main', 'Würzburg']]) {
+      const sp = findPlace(from);
+      let s0 = 11;
+      const trip = new Trip({ start: places[sp].node, place: sp, rng: () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647) });
+      const nav = new NavModel(trip);
+      trip.setTarget(findPlace(to));
+      const course = new Course({ planner: new MapPlanner({ graph: Gr, shapes, water: sectionWater }) });
+      setRoadAhead((t, s, dMax) => course.preview(t, s, dMax));
+      const navi = new NaviScreen();
+      navi.budget = 0;
+      const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
+      let x = J.L0;
+      const fail3 = (kind, msg) => {
+        const l = bad3.get(kind) || Object.assign([], { n: 0 });
+        l.n++;
+        if (l.length < 2) l.push(`${from} → ${to}, ${Math.round(trip.s)} m: ${msg}`);
+        bad3.set(kind, l);
+      };
+      const o = [0, 0, 0];
+      for (let i = 0; i < 80000 && trip.target >= 0; i++) {
+        const sec = trip.section;
+        // Bild für Bild nur, wo eine Brücke im Bild liegen kann
+        const near = trip.paths().some(({ path: p, role }) => role !== 'ghost' && p.sections.some((c) => c.s1 > trip.s - 300 && c.s0 < trip.s + 2500 && bridgesOf(c).some((b) => b.sc > trip.s - 300 && b.sc < trip.s + 2500)));
+        const sp2 = near ? (sec.kind === 'stadt' ? 13 : sec.kind === 'ab' ? 36 : 24) : 300;
+        const s = trip.s + sp2 / 15;
+        if (sec.kind === 'ab') {
+          const f = sec.fork;
+          if (f && !f.taken && f.s - s < J.decel - 20) x = trip.planFor(f) === 'exit' ? J.L0 : 5.625;
+          else if (s - sec.s0 > J.accel) x = 5.625;
+        } else x = J.L0;
+        const p0 = trip.profile(s);
+        x = Math.min(Math.max(x, p0.xmin), p0.xmax);
+        trip.update(s, x);
+        nav.update(1 / 15);
+        course.fill(trip, trip.s, null, 1 / 15);
+        if (!near) continue;
+        navi.draw(ctxOf({ width: 1024, height: 640 }), 0, 0, W, H, st, 1 / 15);
+        if (navi.closeW < 1 || !navi.lastClose) continue;
+        fl.frames++;
+        const { sc, roads } = navi.lastClose;
+        for (const wt of sc.waters) {
+          fl.waters++;
+          const D = wt.drawn;
+          if (!D || (wt.br && !D.X)) {
+            fail3('Umriss', `${wt.name}: Wasser ohne Umriss`);
+            continue;
+          }
+          if (!wt.lin) continue;
+          fl.rigid++;
+          // biegt sich die eigene Straße an der Brücke (300 m davor gegen 300 m dahinter mehr als 3°)? Nur dort zog die
+          // Biegung das Wasser früher zu Keilen
+          const own = roads.find((it) => it.r === wt.road);
+          if (own) {
+            const dirAt = (dd) => {
+              const p = own.r.pts;
+              let j = 0;
+              while (j + 3 < p.length && p[j + 2] < dd) j += 2;
+              return Math.atan2(own.g[j + 2] - own.g[j], own.g[j + 3] - own.g[j + 1]);
+            };
+            const turn = dirAt(wt.lin[0] + 300) - dirAt(wt.lin[0] - 300);
+            if (Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > 0.05) fl.bent++;
+          }
+          const n = D.X.length;
+          // gerade und gleich breit (Bodenpunkte): Achse = Mitte der Ufer, Breite = ihr Abstand
+          const ax = (k) => (D.near[k * 2] + D.far[k * 2]) / 2;
+          const ay = (k) => (D.near[k * 2 + 1] + D.far[k * 2 + 1]) / 2;
+          const dx = ax(n - 1) - ax(0);
+          const dy = ay(n - 1) - ay(0);
+          const len = Math.hypot(dx, dy);
+          let crooked = 0;
+          let wMin = Infinity;
+          let wMax = 0;
+          for (let k = 0; k < n; k++) {
+            crooked = Math.max(crooked, Math.abs((ax(k) - ax(0)) * dy - (ay(k) - ay(0)) * dx) / len);
+            if (D.hs[k] !== wt.br.half) continue;
+            const wd = Math.hypot(D.near[k * 2] - D.far[k * 2], D.near[k * 2 + 1] - D.far[k * 2 + 1]);
+            wMin = Math.min(wMin, wd);
+            wMax = Math.max(wMax, wd);
+          }
+          if (crooked > 0.5) fail3('krumm', `${wt.name}: Wasser krumm (${crooked.toFixed(2)} Bildpunkte neben der Geraden)`);
+          if (wMax > wMin * 1.01 + 0.01) fail3('ungleich breit', `${wt.name}: Wasser nicht gleich breit (${wMin.toFixed(1)} … ${wMax.toFixed(1)} Bildpunkte)`);
+          if (Math.max(...D.X) < BRIDGE.reach - 1 || Math.min(...D.X) > -BRIDGE.reach + 1) fl.ended++;
+          // jenseits des kürzesten Wassers, das die Welt zeigt (unter den Kappen der Brücke hervor bis zur nächsten
+          // Stützstelle), läuft keine Fahrbahn durch das Wasser; die eigene kreuzt es an der Brücke
+          const cap = STATIONS[stationOf(-1, wt.reach[2] ?? 0)] + 1;
+          const zone = wt.br.half / Math.max(Math.abs(wt.br.cos), 0.2) + RIVER_CLIP.zone;
+          const d0 = wt.lin[0];
+          for (const it of roads) {
+            const g = it.g;
+            const pts = it.r.pts;
+            const own = it.r === wt.road;
+            for (let j = 0; j + 3 < g.length; j += 2) {
+              if (own && Math.min(pts[j], pts[j + 2]) < d0 + zone && Math.max(pts[j], pts[j + 2]) > d0 - zone) continue;
+              for (let k = 0; k + 1 < n; k++) {
+                if (Math.min(Math.abs(D.X[k]), Math.abs(D.X[k + 1])) <= cap) continue;
+                const Q = [D.near[k * 2], D.near[k * 2 + 1], D.near[k * 2 + 2], D.near[k * 2 + 3], D.far[k * 2 + 2], D.far[k * 2 + 3], D.far[k * 2], D.far[k * 2 + 1]];
+                if (quadDist(g[j], g[j + 1], g[j + 2], g[j + 3], Q) < it.hw) {
+                  fail3('Fahrbahn im Wasser', `${wt.name}: eine Fahrbahn (${it.r.kind}) läuft ${Math.round(Math.abs(D.X[k]))} m neben der Brücke durch das Wasser`);
+                  k = n;
+                  j = g.length;
+                }
+              }
+            }
+          }
+        }
+        // die Namen: auf der Achse ihres Wassers, mit Luft zu jeder Fahrbahn, frei von Marken und Zeichen, ganz im Bild
+        const cam = navi.cam;
+        const segs = [];
+        for (const it of roads) {
+          const g = it.g;
+          let px = NaN;
+          let py = NaN;
+          let pr = 0;
+          for (let j = 0; j + 1 < g.length; j += 2) {
+            cam.project(g[j], g[j + 1], o);
+            const r = (it.hw + 1.8) * o[2];
+            if (o[2] > 0 && Number.isFinite(px)) segs.push(px, py, o[0], o[1], Math.max(pr, r));
+            px = o[2] > 0 ? o[0] : NaN;
+            py = o[1];
+            pr = r;
+          }
+        }
+        const labels = navi.riverLabels || [];
+        for (const [li, lb] of labels.entries()) {
+          fl.labels++;
+          fl.names.add(lb.name);
+          const D = lb.drawn;
+          let onAxis = Infinity;
+          let qx = NaN;
+          let qy = NaN;
+          for (let k = 0; k < D.X.length; k++) {
+            cam.project(D.near[k * 2], D.near[k * 2 + 1], o);
+            const nx = o[0];
+            const ny = o[1];
+            cam.project(D.far[k * 2], D.far[k * 2 + 1], o);
+            const mx = (nx + o[0]) / 2;
+            const my = (ny + o[1]) / 2;
+            if (Number.isFinite(qx)) onAxis = Math.min(onAxis, segDist(lb.x, lb.y, lb.x, lb.y, qx, qy, mx, my));
+            qx = mx;
+            qy = my;
+          }
+          if (onAxis > 1.5) fail3('Name neben dem Wasser', `Name ${lb.name} ${onAxis.toFixed(1)} Bildpunkte neben seinem Wasser`);
+          if (lb.wide) fl.inWater++;
+          const ux = Math.cos(lb.a);
+          const uy = Math.sin(lb.a);
+          for (let j = 0; j < segs.length; j += 5) {
+            const dd = segDist(lb.x - ux * lb.half, lb.y - uy * lb.half, lb.x + ux * lb.half, lb.y + uy * lb.half, segs[j], segs[j + 1], segs[j + 2], segs[j + 3]);
+            if (dd < lb.hh + segs[j + 4] + RIVER_LABEL.road - 0.5) {
+              fail3('Name an einer Fahrbahn', `Name ${lb.name} liegt an einer Fahrbahn (${dd.toFixed(1)} Bildpunkte)`);
+              break;
+            }
+          }
+          const b = lb.box;
+          if (b[0] < 1 || b[2] > W - 1 || b[1] < navi.top || b[3] > H - 56) fail3('Name am Rand', `Name ${lb.name} ragt unter Ansage oder Karte oder aus dem Bild`);
+          for (const r of navi.taken || []) if (r !== b && overlap(r, b)) fail3('Name auf einer Marke', `Name ${lb.name} liegt auf einer Marke (${r.type})`);
+          for (const c of navi.pois || []) if (Math.hypot(Math.max(b[0] - c.x, 0, c.x - b[2]), Math.max(b[1] - c.y, 0, c.y - b[3])) < c.r - 0.5) fail3('Name unter einem Zeichen', `Name ${lb.name} liegt unter einem Zeichen (${c.type})`);
+          for (const c of labels.slice(li + 1)) if (overlap(c.box, b)) fail3('Namen übereinander', `Namen ${lb.name} und ${c.name} übereinander`);
+        }
+      }
+      if (trip.target >= 0) fail3('Ziel', 'Ziel nicht erreicht');
+    }
+    setRoadAhead(null);
+    ok(!bad3.size, 'Flüsse im Navi: ' + [...bad3].map(([k, l]) => `${k} (${l.n}×): ${l.join(' | ')}`).join(' || '));
+    const names = [...fl.names];
+    ok(fl.frames > 500 && fl.rigid > 500 && fl.bent > 200 && fl.ended > 20 && fl.labels > 200 && fl.inWater > 10 && ['Nidda', 'Regnitz', 'Main'].every((nm) => names.includes(nm)), 'Flüsse im Navi: zu wenig geprüft ' + JSON.stringify({ ...fl, names }));
+    console.log('  Flüsse im Navi: ' + JSON.stringify({ ...fl, names: names.length }));
+  }
+
+  // Baustellen im Navi (Besitzer, 16.12.2026: „Bitte zeichne auch die Baustellen im Navi ein“): Fahrten mit Baustellen,
+  // wo das Spiel sie einrichtet (game/baustelle.js: BAUSTELLE.ahead vor dem Wagen, Autobahn ohne Gabelung davor und
+  // darin), angeschlossen wie in src/main.js (setWorks). Die Nahansicht kennt sie: ihre Streifen reichen vom Rand der
+  // Fahrbahn bis an die Gasse der Welt (world/baustelle-plan.js) und rechts bis zum Standstreifen, die Route führt durch
+  // die Gasse, das Warnzeichen steht am Beginn der Verengung und ist im Bild, solange er gut vor dem Auto liegt, und die
+  // gesperrten Spuren sind rot-weiß gezeichnet.
+  {
+    const { setWorks } = await import('../src/map/roadahead.js');
+    const { BAU, BAU_LEN, bauGasse } = await import('../src/world/baustelle-plan.js');
+    const { forkBetween, BAUSTELLE } = await import('../src/game/baustelle.js');
+    const { BAU_ROT } = await import('../src/map/symbols.js');
+    let zone = null;
+    setWorks(() => zone);
+    const bz = { zones: 0, frames: 0, samples: 0, route: 0, sign: 0, red: 0 };
+    const bad4 = new Map();
+    const GB = { left: 0, right: 0 };
+    const rec = { red: 0 };
+    const ctxRed = (canvas) =>
+      new Proxy({ canvas }, {
+        get: (t, k) => (k in t ? t[k] : k === 'fill' ? () => t.fillStyle === BAU_ROT && rec.red++ : k === 'measureText' ? (s) => ({ width: String(s).length * 9 }) : k === 'createLinearGradient' ? () => ({ addColorStop: nop }) : nop),
+        set: (t, k, v) => ((t[k] = v), true),
+      });
+    for (const [from, to] of [['Erlensee', 'Wetzlar'], ['Nürnberg', 'Würzburg']]) {
+      const sp = findPlace(from);
+      let s0 = 11;
+      const trip = new Trip({ start: places[sp].node, place: sp, rng: () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647) });
+      const nav = new NavModel(trip);
+      trip.setTarget(findPlace(to));
+      const navi = new NaviScreen();
+      navi.budget = 0;
+      const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
+      let x = J.L0;
+      let next = 2000;
+      zone = null;
+      const fail4 = (kind, msg) => {
+        const l = bad4.get(kind) || Object.assign([], { n: 0 });
+        l.n++;
+        if (l.length < 2) l.push(`${from} → ${to}, ${Math.round(trip.s)} m: ${msg}`);
+        bad4.set(kind, l);
+      };
+      for (let i = 0; i < 80000 && trip.target >= 0; i++) {
+        const sec = trip.section;
+        // wie das Spiel: einrichten, wo Platz ist, abbauen, wenn sie hinter dem Wagen liegt oder er die Autobahn verlässt
+        if (zone && (sec.kind !== 'ab' || trip.s > zone.s0 + BAU_LEN + BAUSTELLE.tidy)) {
+          zone = null;
+          next = trip.s + 3000;
+        }
+        if (!zone && sec.kind === 'ab' && trip.s > next) {
+          const a = trip.s + BAUSTELLE.ahead;
+          if (!forkBetween(trip, a - BAUSTELLE.room, a + BAU_LEN + 60, trip.s)) {
+            zone = { s0: a };
+            bz.zones++;
+          } else next = trip.s + 400;
+        }
+        const sp2 = zone ? 30 : 300;
+        const s = trip.s + sp2 / 15;
+        if (sec.kind === 'ab') {
+          const f = sec.fork;
+          if (f && !f.taken && f.s - s < J.decel - 20) x = trip.planFor(f) === 'exit' ? J.L0 : 5.625;
+          else if (s - sec.s0 > J.accel) x = zone && s > zone.s0 - 50 && bauGasse(s - zone.s0, GB) ? (GB.left + GB.right) / 2 : 5.625;
+        } else x = J.L0;
+        const p0 = trip.profile(s);
+        x = Math.min(Math.max(x, p0.xmin), p0.xmax);
+        trip.update(s, x);
+        nav.update(1 / 15);
+        if (!zone) continue;
+        rec.red = 0;
+        navi.draw(ctxRed({ width: 1024, height: 640 }), 0, 0, W, H, st, 1 / 15);
+        if (navi.closeW < 1 || !navi.lastClose) continue;
+        bz.frames++;
+        const { sc, q } = navi.lastClose;
+        const ahead = zone.s0 - trip.s;
+        // (so weit reicht der Boden der Nahansicht bis in den Dunst)
+        const far = navi.gz1 / q;
+        const wk = sc.works[0];
+        if (sc.works.length !== 1 || !wk) {
+          if (ahead < far && ahead + BAU_LEN > -50) fail4('nicht in der Szene', `Baustelle ${Math.round(ahead)} m voraus nicht in der Nahansicht`);
+          continue;
+        }
+        // die Streifen: Kante der Fahrbahn, Gasse und rechter Rand wie in der Welt (Breiten quer zur Straße, Meter)
+        for (let k = 0; k < wk.u.length; k++) {
+          bz.samples++;
+          bauGasse(wk.u[k], GB);
+          const X = (A) => A[k * 2 + 1];
+          const dErr = Math.abs(wk.gl[k * 2] - (zone.s0 + wk.u[k] - trip.s));
+          const err = Math.max(Math.abs(X(wk.gl) - X(wk.left) - (GB.left - BAU.edge)), Math.abs(X(wk.gr) - X(wk.gl) - (GB.right - GB.left)), Math.abs(X(wk.right) - X(wk.gr) - (BAU.roadRight - GB.right)));
+          if (err > 0.1 || dErr > 0.01) {
+            fail4('Streifen', `Streifen bei u = ${wk.u[k]} m nicht an der Gasse der Welt (${err.toFixed(2)} m quer, ${dErr.toFixed(2)} m längs)`);
+            break;
+          }
+        }
+        // die Route durch die Gasse
+        const lin = (A, u) => {
+          let k = 1;
+          while (k < wk.u.length - 1 && wk.u[k] < u) k++;
+          const t = Math.min(Math.max((u - wk.u[k - 1]) / (wk.u[k] - wk.u[k - 1]), 0), 1);
+          return A[(k - 1) * 2 + 1] + (A[k * 2 + 1] - A[(k - 1) * 2 + 1]) * t;
+        };
+        for (let k = 0; k + 1 < sc.route.length; k += 2) {
+          const u = sc.route[k] + trip.s - zone.s0;
+          if (u < wk.u[0] || u > wk.u[wk.u.length - 1]) continue;
+          bz.route++;
+          const Xr = sc.route[k + 1];
+          if (Xr < lin(wk.gl, u) + 1 || Xr > lin(wk.gr, u) - 1) {
+            fail4('Route', `Route bei u = ${Math.round(u)} m nicht in der Gasse (${Xr.toFixed(2)} statt ${lin(wk.gl, u).toFixed(2)} … ${lin(wk.gr, u).toFixed(2)})`);
+            break;
+          }
+        }
+        // das Warnzeichen: als Marke am Beginn der Verengung, gezeichnet, solange es gut vor dem Auto liegt
+        const mk = sc.marks.find((m) => m.type === 'bau');
+        if (ahead > 0 && ahead < far && (!mk || Math.abs(mk.d - ahead) > 0.01)) fail4('Warnzeichen in der Szene', `Warnzeichen ${Math.round(ahead)} m voraus fehlt in der Szene`);
+        if (ahead > 120 && ahead < 600) {
+          if ((navi.taken || []).some((r) => r.type === 'bau')) bz.sign++;
+          else fail4('Warnzeichen im Bild', `Warnzeichen ${Math.round(ahead)} m voraus nicht gezeichnet`);
+        }
+        // rot-weiß im Bild, sobald die Verengung nah ist und solange der Wagen in ihr fährt
+        if (ahead < 500 && ahead > -BAU_LEN + 50) {
+          if (rec.red > 0) bz.red++;
+          else fail4('rot-weiß', `keine roten Felder ${Math.round(ahead)} m vor dem Beginn der Baustelle`);
+        }
+      }
+      if (trip.target >= 0) fail4('Ziel', 'Ziel nicht erreicht');
+    }
+    setWorks(null);
+    ok(!bad4.size, 'Baustellen im Navi: ' + [...bad4].map(([k, l]) => `${k} (${l.n}×): ${l.join(' | ')}`).join(' || '));
+    ok(bz.zones >= 3 && bz.frames > 500 && bz.samples > 20000 && bz.route > 5000 && bz.sign > 50 && bz.red > 100, 'Baustellen im Navi: zu wenig geprüft ' + JSON.stringify(bz));
+    console.log('  Baustellen im Navi: ' + JSON.stringify(bz));
+  }
 
   // Adapter auf course.preview (Paket K2), so umgeleitet wie in src/main.js: Format und Länge der Linie, das Navi
   // zeichnet ohne Fehler, und die Übergabe zwischen Karte und Nahansicht stimmt am Auto (die gedrehte Karte führt ihre
