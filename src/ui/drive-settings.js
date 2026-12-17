@@ -91,7 +91,7 @@ export function renderDriveSettings(list, ds, setting, button) {
   range.value = String(ds.steerSens);
   range.dataset.key = 'steerSens';
   range.addEventListener('input', () => setting('steerSens', parseFloat(range.value)));
-  note(list, 'Wie kräftig ein Tastendruck lenkt. Weiter links: ruhiger und etwas langsamer zur Seite.');
+  note(list, 'Wie kräftig ein Tastendruck lenkt. Weiter links: deutlich ruhiger – ganz links nur halb so weit und gemächlicher zur Seite.');
   choice('laneAssist', 'Spurhalteassistent', [['an', 'An'], ['sanft', 'Sanft'], ['aus', 'Aus']],
     'An: Lässt du los, rückt er dich nach einer kurzen Pause in die Spurmitte. Sanft: Du bleibst, wo du hingetippt hast – nur nah an der Linie hilft er. Er zieht nie gegen deine Hand.');
   choice('curveAssist', 'Kurvenhilfe', [['aus', 'Aus'], ['sanft', 'Sanft'], ['stark', 'Stark']],
