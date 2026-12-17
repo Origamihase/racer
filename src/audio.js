@@ -209,6 +209,111 @@ export class Audio {
     }
   }
 
+  // --- Kaugummiautomat (scenes/kaugummi-ton.js sagt, wann) ----------------------------------------------------------
+
+  /** Mini Adam steigt aus: Tür auf und zu, der Karton aus Alsfeld plumpst auf den Gehweg. */
+  kgAussteigen() {
+    this.tuer(0);
+    this.noiseBurst(0.12, 0.09, { type: 'lowpass', freq: 260, q: 1.4, when: 0.55 });
+    this.tone(150, 0.1, 'triangle', 0.05, 0.55, 90);
+  }
+
+  /** Mini Adam steigt wieder ein: Tür zu. */
+  kgEinsteigen() {
+    this.tuer(0, true);
+  }
+
+  /** Autotür: das Schloss klickt auf, (zu: nur) der dumpfe Schlag. */
+  tuer(when = 0, nurZu = false) {
+    if (!nurZu) this.tone(1900, 0.025, 'square', 0.0375, when, 1300);
+    const w = when + (nurZu ? 0 : 0.32);
+    this.noiseBurst(0.14, 0.325, { type: 'lowpass', freq: 220, q: 1.1, when: w });
+    this.tone(95, 0.12, 'sine', 0.225, w, 70);
+    this.tone(2400, 0.02, 'square', 0.025, w + 0.01, 1800);
+  }
+
+  /** Münze in den Schlitz: ein heller Blechklang, dann klimpert sie innen hinunter. */
+  kgMuenze() {
+    this.tone(3520, 0.16, 'sine', 0.14);
+    this.tone(5280, 0.09, 'sine', 0.072);
+    for (let i = 0; i < 4; i++) this.tone(2400 - i * 260, 0.035, 'triangle', 0.088 * (1 - i * 0.18), 0.1 + i * 0.055 - i * i * 0.006);
+  }
+
+  /**
+   * Mini Adam dreht den Griff (der Besitzer, 17.12.2026: „mir wäre lieber, wenn man Mini Adam hört, wie er beim Automaten
+   * dreht“): über die ganze Drehung (secs) das Schaben des Drehwerks und eine kräftige Ratsche, die Zahn um Zahn einrastet,
+   * gegen Ende schwerer; zum Schluss fällt das Rad mit einem satten Klack-Klonk in die Raste.
+   */
+  kgGriff(secs = 0.45) {
+    this.noiseBurst(secs, 0.07, { type: 'bandpass', freq: 520, q: 1.6, slideTo: 760 });
+    const n = Math.max(4, Math.min(12, Math.round(secs / 0.045)));
+    for (let i = 0; i < n; i++) {
+      const w = (i * secs) / n;
+      const schwer = 1 + (0.5 * i) / n;
+      this.noiseBurst(0.022, 0.2 * schwer, { type: 'bandpass', freq: 1900 - i * 40 + (i % 2) * 300, q: 3, when: w });
+      this.tone(760 - i * 15, 0.03, 'square', 0.022 * schwer, w, 560);
+    }
+    this.noiseBurst(0.09, 0.4, { type: 'lowpass', freq: 520, q: 2, when: secs });
+    this.tone(150, 0.14, 'sine', 0.14, secs, 95);
+    this.tone(1250, 0.04, 'square', 0.03, secs + 0.005, 900);
+  }
+
+  /**
+   * Das Ding rollt in die Ausgabe und schlägt an die Klappe: ein Kaugummi dumpf (tock), eine Kapsel mit
+   * Glibber-Spielzeug hohl und plastikhell; zwei auf einmal (doppelt) klackern zweimal.
+   */
+  kgFall(kapsel = false, doppelt = false) {
+    this.noiseBurst(0.22, 0.045, { type: 'bandpass', freq: 520, q: 2, slideTo: 300 });
+    const hit = (w) => {
+      if (kapsel) {
+        this.tone(1250, 0.06, 'triangle', 0.075, w, 1050);
+        this.tone(640, 0.08, 'sine', 0.0525, w + 0.005);
+      } else {
+        this.tone(520, 0.07, 'sine', 0.09, w, 380);
+        this.noiseBurst(0.03, 0.06, { type: 'lowpass', freq: 900, when: w });
+      }
+    };
+    hit(0.2);
+    hit(0.31);
+    if (doppelt) {
+      hit(0.27);
+      hit(0.38);
+    }
+  }
+
+  /** Scambetrug: Der Griff ist herum, aber es fällt nichts – nur ein hohles Klonk im leeren Schacht. */
+  kgLeer() {
+    this.tone(180, 0.22, 'sine', 0.05, 0.12, 150);
+    this.noiseBurst(0.08, 0.025, { type: 'bandpass', freq: 380, q: 6, when: 0.12 });
+  }
+
+  /** Die Blechklappe der Ausgabe geht auf (ein kurzes Quietschen). */
+  kgKlappe() {
+    this.tone(1650, 0.11, 'sawtooth', 0.048, 0, 2150);
+    this.noiseBurst(0.04, 0.12, { type: 'highpass', freq: 2500 });
+  }
+
+  /** … und schlägt wieder zu. */
+  kgKlappeZu() {
+    this.noiseBurst(0.04, 0.3, { type: 'bandpass', freq: 1400, q: 1.5 });
+    this.tone(880, 0.05, 'square', 0.075, 0, 700);
+  }
+
+  /** Mini Adam schaut in die leere Klappe: ein trauriges „Wah-wah-wah-waaah“ wie eine gestopfte Posaune. */
+  kgScam() {
+    const t = [[0, 392, 0.2], [0.22, 370, 0.2], [0.44, 349.23, 0.2], [0.66, 329.63, 0.6]];
+    for (const [w, f, d] of t) {
+      this.tone(f, d, 'sawtooth', 0.022, w, d > 0.3 ? f * 0.94 : null);
+      this.tone(f / 2, d, 'sine', 0.02, w);
+    }
+  }
+
+  /** Die Wette ging auf „Ja“: ein kleiner Tusch. */
+  kgJa() {
+    [659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.06, i * 0.09));
+    this.tone(1318.5, 0.45, 'sine', 0.04, 0.27);
+  }
+
   /** Ein Rad über eine Fuge (game/fahrbahn.js): ein dumpfes Klack, power 0 … 1. */
   thump(power) {
     if (!this.ready || power <= 0) return;
@@ -217,6 +322,11 @@ export class Audio {
 
   // --- Einmal-Geräusche ------------------------------------------------
   env(node, t0, a, peak, decay) {
+    // schon vor t0 leise: Bis zu ihrem ersten Ereignis trägt eine Verstärkung ihren Grundwert 1. Fällt der Start der
+    // Quelle auf den Abtastwert davor, geht ein Knacks in voller Stärke durch – hörbar bei Rauschen mit Hochpass, der den
+    // Sprung vom Stillstand auf den ersten Rauschwert ganz durchlässt (16.12.2026, OfflineAudioContext: Spitze 0,71
+    // statt 0,18 in der Hörprobe am Kaugummiautomaten; betraf auch Plätschern in BrunnenTV-Hymne und Wasserspiel)
+    node.gain.value = 0.0001;
     node.gain.setValueAtTime(0.0001, t0);
     node.gain.exponentialRampToValueAtTime(peak, t0 + a);
     node.gain.exponentialRampToValueAtTime(0.0001, t0 + a + decay);
@@ -525,6 +635,8 @@ export class Audio {
     o.type = type;
     o.frequency.setValueAtTime(freq, t0);
     const g = ctx.createGain();
+    // (wie env: schon vor t0 still)
+    g.gain.value = 0;
     g.gain.setValueAtTime(0, t0);
     g.gain.linearRampToValueAtTime(vol, t0 + 0.006);
     g.gain.setValueAtTime(vol, t0 + dur - 0.012);

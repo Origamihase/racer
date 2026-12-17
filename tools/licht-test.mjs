@@ -346,7 +346,9 @@ const same = (A, B) => Math.abs(A.sun - B.sun) < 1e-12 && Math.abs(A.hemi - B.he
   depth.onBeforeCompile(sh);
   ok(sh.vertexShader.includes('cwWind * cwS') && sh.uniforms.uWind === windUniforms.uWind, 'Tiefen-Shader bekommt den Wind');
   const curveSrc = readFileSync(new URL('../src/curve.js', import.meta.url), 'utf8');
-  ok(/mvPosition = instanceMatrix \* mvPosition;\n  \/\/ CW_WIND\n#endif\nvec4 cwPos/.test(curveSrc), 'Wind nach dem Legen der Instanz, vor dem Biegen');
+  // (dazwischen setzen Instanzen und Ortsstücke nur ihren Fuß für die ganzen Körper, KOERPER: Die Lage bleibt)
+  ok(/mvPosition = instanceMatrix \* mvPosition;\n  \/\/ CW_WIND\n(?:(?:  .*|#else)\n)*#endif\nvec4 cwPos/.test(curveSrc), 'Wind nach dem Legen der Instanz, vor dem Biegen');
+  ok(!/mvPosition = instanceMatrix \* mvPosition;\n  \/\/ CW_WIND\n(?:(?:  .*|#else)\n)*?.*mvPosition\s*[*+-]?=[\s\S]*?\nvec4 cwPos/.test(curveSrc), 'zwischen Wind und Biegen ändert nichts die Lage');
   for (const f of ['world/xxl/forest.js', 'world/scenery.js']) {
     const src = readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
     ok(/customDepthMaterial = /.test(src) && /windGeo\(coniferGeo\(\)\)/.test(src), `${f}: Pflanzen mit Wind, Schatten schwingen mit`);

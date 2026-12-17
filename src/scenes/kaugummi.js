@@ -12,6 +12,7 @@ import { buildMiniAdam } from '../models/miniAdam.js';
 import { buildKarton, KARTON, TEIL } from '../models/kaugummiautomat.js';
 import { clamp, smoothstep } from '../util.js';
 import { m } from './context.js';
+import { kgTon, play, KG_TON } from './kaugummi-ton.js';
 
 /** Dauer des Ab- bzw. Aufblendens (s). */
 export const KG_FADE = 0.42;
@@ -34,8 +35,9 @@ export const KG_SHOTS = {
 export const KG_STAND = { z: 0.27, dx: 0.075 };
 
 // on: Szene läuft, run: game.automat, A: der gebaute Automat (signs.automat), adam/karton: Figur und Karton,
-// balls: was in der Klappe liegt (je Kammer), inside: Kamera im Cockpit, shown: Figur im Auto versteckt
-export const kgRun = { on: false, run: null, A: null, adam: null, karton: null, ball: null, inside: false, shown: false, lastI: 0, scamSeen: 0, rest: 0 };
+// balls: was in der Klappe liegt (je Kammer), inside: Kamera im Cockpit, shown: Figur im Auto versteckt, ton: was in
+// der laufenden Ziehung schon klang, tuer: Tür auf/zu geklungen
+export const kgRun = { on: false, run: null, A: null, adam: null, karton: null, ball: null, inside: false, shown: false, lastI: 0, scamSeen: 0, rest: 0, ton: { i: 0, done: {} }, tuer: {} };
 const M = new THREE.Matrix4();
 const P = new THREE.Vector3();
 const L = new THREE.Vector3();
@@ -46,7 +48,7 @@ export function kgBegin(run) {
   const A = m.xxl.signs && m.xxl.signs.automat(run.a.key);
   if (!A) return false;
   const r = kgRun;
-  Object.assign(r, { on: true, run, A, inside: m.view === 'cockpit', shown: false, lastI: 0, scamSeen: 0, rest: 0 });
+  Object.assign(r, { on: true, run, A, inside: m.view === 'cockpit', shown: false, lastI: 0, scamSeen: 0, rest: 0, ton: { i: 0, done: {} }, tuer: {} });
   if (!r.adam) {
     r.adam = buildMiniAdam({ curved: true, seed: 11 });
     r.adam.setPose('stand');
@@ -145,6 +147,14 @@ export function kgPlace(dt) {
     fade = outside ? tp / KG_FADE : 1 - (tp - KG_FADE) / KG_FADE;
   }
   m.fxState.fade = clamp(fade, 0, 1);
+  // Tür auf, sobald das Bild am Automaten ist (der Karton plumpst dazu); Tür zu, wenn es wieder beim Wagen ist
+  if (R.phase === 'aus' && outside && tp < KG_FADE + KG_TON.tuer && !r.tuer.aus) {
+    r.tuer.aus = true;
+    play(m.audio, 'aus');
+  } else if (R.phase === 'ein' && !outside && tp < KG_FADE + KG_TON.tuer && !r.tuer.ein) {
+    r.tuer.ein = true;
+    play(m.audio, 'ein');
+  }
   const A = r.A;
   const k = A.kammer(R.col);
   r.adam.root.visible = r.karton.visible = outside;
@@ -158,6 +168,8 @@ export function kgPlace(dt) {
   m.drone.init = false;
   // --- die Ziehung: Münze, Griff, Klappe, Ding --------------------------------------------------------------------
   const z = ziehungJetzt(R, g.t);
+  // was man sieht, hört man auch: Münze, Ratsche, Ding (oder Scambetrug), Klappe (scenes/kaugummi-ton.js)
+  kgTon(z, r.ton, m.audio);
   let rk = 0;
   const target = P;
   const T = TEIL;
@@ -219,7 +231,10 @@ export function kgPlace(dt) {
   if (R.phase === 'fertig' && !r.rest) {
     r.rest = 1;
     // (ohne Jubeln mit dem Arm: das gibt es nur mit dem Bananensaft am Ladestopp, tools/winken2-test.mjs)
-    if (R.ergebnis === 'ja') r.adam.setMood('joy', 2.2);
+    if (R.ergebnis === 'ja') {
+      r.adam.setMood('joy', 2.2);
+      play(m.audio, 'ja');
+    }
     else r.adam.setMood(R.z.scam ? 'ouch' : 'proud', 2);
   }
   r.adam.animate(m.simT, { reach: reach.k > 0 ? reach : null, talk: 0 });
