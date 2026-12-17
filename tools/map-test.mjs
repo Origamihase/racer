@@ -808,6 +808,13 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   };
   Warp.create = () => ({ ready: true, resize: nop, upload: (i) => ((up[i] += 1), true), draw: (cam, ps, L) => (probe(cam, L), { width: 1, height: 1 }) });
   const res = { frames: 0, map: 0, reserveOnly: 0, uncovered: 0, blocked: 0, hop: 0 };
+  // Überblick nach einem neuen Ziel (Besitzer, 17.12.2026: „Das Navi sieht oft nicht so schön aus“ – weiße Flecken und
+  // breite unscharfe Bänder, bis die scharfe Karte nach gut drei Sekunden stand): je Überblick die Bilder, bis der
+  // vordere Ausschnitt in der Stufe der Ansicht den Boden deckt, und wie viele vordere Ausschnitte dafür begannen; die
+  // Stücke der Reserve ohne Linien und Punkte (bare: kein stroke, kein arc), außer vor und auf einer Überfahrt
+  const ovs = [];
+  const flat = { bare: 0, full: 0, lines: 0, fullLines: 0, ferryBare: 0 };
+  const TRANSIT = { faehre: true, zug: true, flug: true }; // (Handlungen vor einer Überfahrt, wie TRANSIT_TURN in navview.js)
   const W = 1024 - 372;
   const H = 640 - 64;
   // targets: alle 450 Bilder ein neues Navi-Ziel aus dieser Liste (die Karte ist nur noch im Überblick nach einem neuen
@@ -822,8 +829,34 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     cur = navi;
     const P = navi.painter;
     let tiles = 0;
+    let jobs0 = 0;
     const rs = P.renderStatic.bind(P);
-    P.renderStatic = (...a) => (tiles++, rs(...a));
+    P.renderStatic = (...a) => {
+      tiles++;
+      if (a[0] !== P.jobs[1]?.ctx) return rs(...a);
+      // ein Stück der Reserve: zählen, was es strichelt und an Kreisen setzt
+      let n = 0;
+      const c = a[0];
+      a[0] = new Proxy(c, {
+        get: (t, k) => (k === 'stroke' || k === 'arc' ? (...q) => (n++, c[k](...q)) : c[k]),
+        set: (t, k, v) => ((c[k] = v), true),
+      });
+      const r = rs(...a);
+      const ferry = !!nav.hop || TRANSIT[nav.instruction().turn];
+      if (a[10]) {
+        flat.bare++;
+        flat.lines += n;
+        if (ferry) flat.ferryBare++;
+      } else {
+        flat.full++;
+        flat.fullLines += n;
+      }
+      return r;
+    };
+    const tj = P.tiltJob.bind(P);
+    P.tiltJob = (i, ...a) => ((jobs0 += i === 0 ? 1 : 0), tj(i, ...a));
+    let ov = null;
+    let before0 = null;
     const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
     let x = J.L0;
     let drawn = 0;
@@ -844,6 +877,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       before = null;
       if (targets.length && drawn > 0 && drawn % 450 === 0) trip.setTarget(findPlace(targets[(drawn / 450 - 1) % targets.length]));
       const t0 = tiles;
+      const j0 = jobs0;
       if (each) each(navi);
       navi.draw(ctxOf({ width: 1024, height: 640 }), 0, 0, W, H, st, 1 / 15);
       if (drawn++ > 0 && tiles - t0 > 1) {
@@ -852,6 +886,21 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       }
       res.frames++;
       if (nav.hop) res.hop++;
+      if (navi.ov === 'out' && drawn > 1) {
+        if (!ov || ov.start !== navi.ovStart) {
+          ov = { start: navi.ovStart, frames: 0, sharp: -1, jobs: j0, done: -1 };
+          ovs.push(ov);
+          before0 = P.lv[0];
+        }
+        ov.frames++;
+        const l = P.lv[0];
+        if (ov.done < 0 && l !== before0) ov.done = ov.frames;
+        const fbox = navi.tv.bounds(16, FOG_Y[0] + 12);
+        if (ov.sharp < 0 && l && Math.abs(Math.log2(navi.tv.view.scale) * 2 - l.b) <= 0.75 && fbox[0] >= l.x0 && fbox[1] >= l.y0 && fbox[2] <= l.x1 && fbox[3] <= l.y1) {
+          ov.sharp = ov.frames;
+          ov.jobs = jobs0 - ov.jobs;
+        }
+      } else ov = null;
       if (navi.closeW >= 1 || drawn === 1) continue;
       res.map++;
       const box = navi.tv.bounds(16, FOG_Y[0] + 12);
@@ -871,6 +920,19 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   ok(res.reserveOnly > 0 && up[1] > 0, 'schräge Karte: Reserve nie gebraucht ' + JSON.stringify(res));
   ok(worstWarp > 0 && worstWarp < 1e-6, 'schräge Karte: Shader legt den Ausschnitt falsch (' + worstWarp + ' px)');
   console.log('  schräge Karte: ' + JSON.stringify({ ...res, uploads: up, shader: +worstWarp.toExponential(1) }));
+  // jeder Überblick, der lange genug stand: scharf (vorn die Stufe der Ansicht, die den Boden deckt) nach höchstens 34
+  // Bildern, mit höchstens einem Neubeginn – ein Ausschnitt hat höchstens 25 Stücke, je Bild eins; neu beginnt er nur,
+  // wenn der Überblick der Fahrtrichtung folgt und sie sich in einer Rampe dreht. Vorher begann er beim Hinauszoomen auf
+  // jeder halben Stufe neu: 10 von 11 Überblicken dieser Fahrt erst nach 40 bis 47 Bildern scharf oder gar nicht, mit
+  // bis zu 58 Anläufen.
+  const lang = ovs.filter((o) => o.frames >= 40);
+  const slow = lang.filter((o) => o.sharp < 0 || o.sharp > 34 || o.jobs > 2);
+  ok(lang.length >= 8, 'Überblick: zu wenige geprüft ' + JSON.stringify(ovs));
+  ok(!slow.length, `Überblick: ${slow.length} von ${lang.length} erst spät scharf oder mit mehreren Anläufen, etwa ${JSON.stringify(slow.slice(0, 4))}`);
+  ok(flat.bare > 20 && flat.lines === 0, 'Reserve des Überblicks mit Linien oder Punkten: ' + JSON.stringify(flat));
+  ok(flat.full > 5 && flat.fullLines > 0 && flat.ferryBare === 0, 'Reserve vor und auf einer Überfahrt ohne Linien: ' + JSON.stringify(flat));
+  const sharpN = lang.map((o) => o.sharp).sort((a, b) => a - b);
+  console.log('  Überblick: ' + JSON.stringify({ n: lang.length, scharf: sharpN, anlaeufe: Math.max(...lang.map((o) => o.jobs)), reserve: flat }));
   // WebGL verloren (Hintergrund, Neustart der GPU) und wiederhergestellt: erst flach, dann wieder schräg, mit neu
   // hochgeladenen Ausschnitten (die Texturen sind nach der Wiederherstellung leer)
   {
@@ -1011,13 +1073,17 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
   // fremden Straße rund zu wie dort (bridgeplan.js waterEnd). Im Navi liegt es starr wie auf einer Karte – gerade und
   // überall gleich breit, auch wo die Nahansicht die Straße biegt (vorher Keile über dem Land) –, keine andere Fahrbahn
   // läuft jenseits der Brücke durch sein Wasser, und sein Name steht auf ihm: auf der Achse des Wassers, mit Luft zu jeder
-  // Fahrbahn, auf keiner Marke und keinem Zeichen, nicht unter Ansage oder Karte unten. Fahrten Hanau → Wetzlar (A45:
-  // Nidder, Nidda, Wetter), Nürnberg → Dettelbach (A3 bei Erlangen: Regnitz, Aisch) und Frankfurt → Würzburg (Main).
+  // Fahrbahn, auf keiner Marke und keinem Zeichen, nicht unter Ansage oder Karte unten. Seit dem 17.12.2026 (Besitzer,
+  // zur Regnitz vor Veitsbronn: „Ok, es gibt doch noch seltsame blaue Linien“; seine Wahl: „An der Brücke, weich
+  // auslaufend“) zeigt das Navi davon nur das Stück an der Brücke: dort deckend, zu den Seiten weich bis ganz aus
+  // (RIVER_FADE) – kein Wasser endet deckend, keins ist weiter als die Blende zu sehen, der Name steht im deckenden Teil;
+  // ebenso der Fluss eines Orts und die Arme eines Flusses neben der Straße. Fahrten Hanau → Wetzlar (A45: Nidder, Nidda, Wetter), Nürnberg → Dettelbach (A3 bei
+  // Erlangen: Regnitz, Aisch), Frankfurt → Würzburg (Main) und Hanau → Frankfurt (Main im Ort).
   {
     const { riverOutline } = await import('../src/map/roadahead.js');
     const { BRIDGE } = await import('../src/map/crossings.js');
     const { waterEnd, bridgesOf, STATIONS, stationOf } = await import('../src/world/xxl/bridgeplan.js');
-    const { RIVER_CLIP, RIVER_LABEL } = await import('../src/map/navview.js');
+    const { RIVER_CLIP, RIVER_LABEL, RIVER_FADE, fadeCut } = await import('../src/map/navview.js');
     // die Linie der Straße wie in der Welt, mit ihren Kurven (course.preview, wie im K2-Block): Erst dort zog die Biegung
     // der Nahansicht das Wasser zu Keilen
     const { setRoadAhead } = await import('../src/map/roadahead.js');
@@ -1045,6 +1111,28 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       const n = stationOf(-50, cap);
       const e = waterEnd(br, STATIONS[n], cap);
       ok(STATIONS[n] >= cap && STATIONS[n] >= STATIONS[1] && e.Xs >= 0 && stationOf(5000, cap) === STATIONS.length - 1, `Flüsse: kürzestes Wasser bei Kappen ${cap} m: bis ${STATIONS[n]} m, rund ab ${e.Xs.toFixed(1)} m`);
+    }
+    // die Blende (Besitzer, 17.12.2026, zur Regnitz an der Brücke vor Veitsbronn: „Ok, es gibt doch noch seltsame blaue
+    // Linien“ – das Wasser lief als dünner Strich bis 1,5 km über das Land oder hörte mitten im Feld auf; seine Wahl: „An
+    // der Brücke, weich auslaufend“): an der Brücke deckend, nach außen weich bis ganz aus, nie länger als die Blende
+    // oder die Welt, an ihren Grenzen ohne Sprung
+    const fadeLim = (half) => Math.max(RIVER_FADE.end, RIVER_FADE.wideEnd * half);
+    for (const [half, Xe] of [[20, BRIDGE.reach], [20, 160], [20, 60], [42, 1300], [95, BRIDGE.reach], [240, BRIDGE.reach]]) {
+      const o = riverOutline({ half, edge: half + 9 + 34 }, [Xe, BRIDGE.reach, 33]);
+      const X = o.filter((v, i) => i % 2 === 0);
+      const C = fadeCut(X, o.filter((v, i) => i % 2 === 1), half);
+      const n = C.X.length;
+      const i0 = C.X.indexOf(0);
+      let mono = true;
+      let jump = 0;
+      for (let i = 1; i < n; i++) {
+        if (C.X[i] <= 0 ? C.al[i] < C.al[i - 1] - 1e-12 : C.al[i] > C.al[i - 1] + 1e-12) mono = false;
+        jump = Math.max(jump, Math.abs(C.al[i] - C.al[i - 1]));
+      }
+      const msg = `Flüsse: Blende bei halber Breite ${half} m, links bis ${Xe} m (${JSON.stringify(C.fade.map((f) => f.map(Math.round)))})`;
+      ok(i0 >= 0 && C.al[i0] === 1 && C.al[0] === 0 && C.al[n - 1] === 0 && mono, msg + ': an der Brücke nicht deckend, ein Ende hart oder nach außen nicht fallend');
+      ok(-C.X[0] <= Math.min(fadeLim(half), -X[0]) + 1e-9 && C.X[n - 1] <= Math.min(fadeLim(half), X[X.length - 1]) + 1e-9, msg + ': länger als die Blende oder die Welt');
+      ok(jump < 0.3, msg + `: Deckkraft springt um ${jump.toFixed(2)} zwischen zwei Stützstellen`);
     }
     // Abstand einer Strecke zu einem Viereck (Bodenpunkte), 0: sie schneidet es oder liegt darin
     const inQuad = (px, py, Q) => {
@@ -1078,10 +1166,12 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
       for (let k = 0; k < 4; k++) m = Math.min(m, segDist(ax, ay, bx, by, Q[k * 2], Q[k * 2 + 1], Q[((k + 1) % 4) * 2], Q[((k + 1) % 4) * 2 + 1]));
       return m;
     };
-    const fl = { frames: 0, waters: 0, rigid: 0, bent: 0, ended: 0, labels: 0, inWater: 0, names: new Set() };
+    const fl = { frames: 0, waters: 0, rigid: 0, bent: 0, ended: 0, faded: 0, town: 0, arms: 0, labels: 0, inWater: 0, names: new Set() };
     // Befunde je Art: wie oft, und die ersten zwei mit Ort
     const bad3 = new Map();
-    for (const [from, to] of [['Hanau', 'Wetzlar'], ['Nürnberg', 'Dettelbach'], ['Frankfurt am Main', 'Würzburg']]) {
+    const { riverOfSec } = await import('../src/map/rivers.js');
+    const { bandsOf } = await import('../src/world/xxl/bandplan.js');
+    for (const [from, to] of [['Hanau', 'Wetzlar'], ['Nürnberg', 'Dettelbach'], ['Frankfurt am Main', 'Würzburg'], ['Hanau', 'Frankfurt am Main']]) {
       const sp = findPlace(from);
       let s0 = 11;
       const trip = new Trip({ start: places[sp].node, place: sp, rng: () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647) });
@@ -1100,10 +1190,55 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
         bad3.set(kind, l);
       };
       const o = [0, 0, 0];
+      // die Blende im Bild: kein Wasser endet deckend, keins ist weiter als die Blende neben der Straße zu sehen, an der
+      // Brücke ist es deckend, nach außen wird es nur blasser (ohne Blende – wie vorher – überall deckend)
+      const checkFade = (wt, D) => {
+        fl.faded++;
+        const n = D.X.length;
+        const al = D.al || D.X.map(() => 1);
+        const lim = fadeLim(Math.max(...D.hs));
+        if (al[0] > 1e-3 || al[n - 1] > 1e-3) fail3('hartes Ende', `${wt.name}: Wasser endet deckend (${al[0].toFixed(2)} | ${al[n - 1].toFixed(2)}) bei ${Math.round(D.X[0])} | ${Math.round(D.X[n - 1])} m`);
+        let far = 0;
+        for (let k = 0; k < n; k++) if (al[k] > 1e-3) far = Math.max(far, Math.abs(D.X[k]));
+        if (far > lim + 1e-6) fail3('lange Linie', `${wt.name}: Wasser bis ${Math.round(far)} m neben der Straße zu sehen (Blende ${lim} m)`);
+        let k0 = 0;
+        for (let k = 1; k < n; k++) if (Math.abs(D.X[k]) < Math.abs(D.X[k0])) k0 = k;
+        if (al[k0] < 1) fail3('an der Brücke blass', `${wt.name}: Wasser an der Straße nur ${al[k0].toFixed(2)} deckend`);
+        for (let k = 1; k < n; k++) {
+          if (D.X[k] <= 0 ? al[k] < al[k - 1] - 1e-9 : al[k] > al[k - 1] + 1e-9) {
+            fail3('Blende springt', `${wt.name}: Wasser wird bei ${Math.round(D.X[k])} m nach außen wieder deckender`);
+            break;
+          }
+        }
+      };
+      // die Arme eines Flusses neben der Straße (weg von ihr): dieselbe Blende, die Strecke an der Straße deckend
+      const checkArms = (wt, D) => {
+        if (!D.arms) {
+          fail3('Arm ohne Blende', `${wt.name}: Fluss neben der Straße ohne Blende`);
+          return;
+        }
+        const lim = fadeLim(wt.half);
+        for (const A of D.arms) {
+          if (!A) continue;
+          fl.arms++;
+          const m = A.st.length;
+          if (A.al[m - 1] > 1e-3) fail3('hartes Ende', `${wt.name}: Arm endet deckend ${Math.round(A.st[m - 1])} m neben der Straße`);
+          let far = 0;
+          for (let k = 0; k < m; k++) if (A.al[k] > 1e-3) far = Math.max(far, A.st[k]);
+          if (far > lim + 1e-6) fail3('lange Linie', `${wt.name}: Arm bis ${Math.round(far)} m neben der Straße zu sehen (Blende ${lim} m)`);
+          if (A.al[0] < 1) fail3('an der Brücke blass', `${wt.name}: Arm an der Straße nur ${A.al[0].toFixed(2)} deckend`);
+          for (let k = 1; k < m; k++) {
+            if (A.al[k] > A.al[k - 1] + 1e-9 || A.st[k] < A.st[k - 1]) {
+              fail3('Blende springt', `${wt.name}: Arm wird bei ${Math.round(A.st[k])} m nach außen wieder deckender`);
+              break;
+            }
+          }
+        }
+      };
       for (let i = 0; i < 80000 && trip.target >= 0; i++) {
         const sec = trip.section;
         // Bild für Bild nur, wo eine Brücke im Bild liegen kann
-        const near = trip.paths().some(({ path: p, role }) => role !== 'ghost' && p.sections.some((c) => c.s1 > trip.s - 300 && c.s0 < trip.s + 2500 && bridgesOf(c).some((b) => b.sc > trip.s - 300 && b.sc < trip.s + 2500)));
+        const near = trip.paths().some(({ path: p, role }) => role !== 'ghost' && p.sections.some((c) => c.s1 > trip.s - 300 && c.s0 < trip.s + 2500 && (riverOfSec(c, places) || bridgesOf(c).some((b) => b.sc > trip.s - 300 && b.sc < trip.s + 2500) || bandsOf(c).some((bd) => bd.c1 > trip.s - 300 && bd.c0 < trip.s + 2500))));
         const sp2 = near ? (sec.kind === 'stadt' ? 13 : sec.kind === 'ab' ? 36 : 24) : 300;
         const s = trip.s + sp2 / 15;
         if (sec.kind === 'ab') {
@@ -1128,6 +1263,8 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
             fail3('Umriss', `${wt.name}: Wasser ohne Umriss`);
             continue;
           }
+          if (D.X) checkFade(wt, D);
+          if (wt.part) checkArms(wt, D);
           if (!wt.lin) continue;
           fl.rigid++;
           // biegt sich die eigene Straße an der Brücke (300 m davor gegen 300 m dahinter mehr als 3°)? Nur dort zog die
@@ -1162,7 +1299,8 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
           }
           if (crooked > 0.5) fail3('krumm', `${wt.name}: Wasser krumm (${crooked.toFixed(2)} Bildpunkte neben der Geraden)`);
           if (wMax > wMin * 1.01 + 0.01) fail3('ungleich breit', `${wt.name}: Wasser nicht gleich breit (${wMin.toFixed(1)} … ${wMax.toFixed(1)} Bildpunkte)`);
-          if (Math.max(...D.X) < BRIDGE.reach - 1 || Math.min(...D.X) > -BRIDGE.reach + 1) fl.ended++;
+          // (rund vor einer fremden Straße: so weit reichte es vor der Blende)
+          if (Math.min(...(D.ext || [-Math.min(...D.X), Math.max(...D.X)])) < BRIDGE.reach - 1) fl.ended++;
           // jenseits des kürzesten Wassers, das die Welt zeigt (unter den Kappen der Brücke hervor bis zur nächsten
           // Stützstelle), läuft keine Fahrbahn durch das Wasser; die eigene kreuzt es an der Brücke
           const cap = STATIONS[stationOf(-1, wt.reach[2] ?? 0)] + 1;
@@ -1201,7 +1339,14 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
             }
           }
         }
-        // die Namen: auf der Achse ihres Wassers, mit Luft zu jeder Fahrbahn, frei von Marken und Zeichen, ganz im Bild
+        // das Wasser der Orte (quer unter der Ortsdurchfahrt): dieselbe Blende
+        for (const t of sc.towns) {
+          if (!t.river || !t.river.drawn || !t.river.drawn.X) continue;
+          fl.town++;
+          checkFade(t.river, t.river.drawn);
+        }
+        // die Namen: auf der Achse ihres Wassers, mit Luft zu jeder Fahrbahn, frei von Marken und Zeichen, ganz im Bild,
+        // nur wo das Wasser deckend ist (RIVER_FADE: beide Enden der Schrift)
         const cam = navi.cam;
         const segs = [];
         for (const it of roads) {
@@ -1223,24 +1368,40 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
           fl.labels++;
           fl.names.add(lb.name);
           const D = lb.drawn;
-          let onAxis = Infinity;
-          let qx = NaN;
-          let qy = NaN;
+          const AX = [];
+          const AY = [];
           for (let k = 0; k < D.X.length; k++) {
             cam.project(D.near[k * 2], D.near[k * 2 + 1], o);
             const nx = o[0];
             const ny = o[1];
             cam.project(D.far[k * 2], D.far[k * 2 + 1], o);
-            const mx = (nx + o[0]) / 2;
-            const my = (ny + o[1]) / 2;
-            if (Number.isFinite(qx)) onAxis = Math.min(onAxis, segDist(lb.x, lb.y, lb.x, lb.y, qx, qy, mx, my));
-            qx = mx;
-            qy = my;
+            AX.push((nx + o[0]) / 2);
+            AY.push((ny + o[1]) / 2);
           }
+          // nächster Punkt der Achse im Bild: Abstand und Deckkraft dort
+          const onAx = (px, py) => {
+            let best = Infinity;
+            let al = NaN;
+            for (let k = 1; k < AX.length; k++) {
+              const vx = AX[k] - AX[k - 1];
+              const vy = AY[k] - AY[k - 1];
+              const l2 = vx * vx + vy * vy;
+              const t = l2 > 1e-12 ? Math.min(Math.max(((px - AX[k - 1]) * vx + (py - AY[k - 1]) * vy) / l2, 0), 1) : 0;
+              const dd = Math.hypot(px - AX[k - 1] - vx * t, py - AY[k - 1] - vy * t);
+              if (dd < best) {
+                best = dd;
+                al = D.al ? D.al[k - 1] + (D.al[k] - D.al[k - 1]) * t : 1;
+              }
+            }
+            return [best, al];
+          };
+          const onAxis = onAx(lb.x, lb.y)[0];
           if (onAxis > 1.5) fail3('Name neben dem Wasser', `Name ${lb.name} ${onAxis.toFixed(1)} Bildpunkte neben seinem Wasser`);
           if (lb.wide) fl.inWater++;
           const ux = Math.cos(lb.a);
           const uy = Math.sin(lb.a);
+          const alMin = Math.min(onAx(lb.x - ux * lb.half, lb.y - uy * lb.half)[1], onAx(lb.x + ux * lb.half, lb.y + uy * lb.half)[1]);
+          if (!(alMin >= 0.99)) fail3('Name in der Blende', `Name ${lb.name} reicht dorthin, wo sein Wasser nur noch ${alMin.toFixed(2)} deckend ist`);
           for (let j = 0; j < segs.length; j += 5) {
             const dd = segDist(lb.x - ux * lb.half, lb.y - uy * lb.half, lb.x + ux * lb.half, lb.y + uy * lb.half, segs[j], segs[j + 1], segs[j + 2], segs[j + 3]);
             if (dd < lb.hh + segs[j + 4] + RIVER_LABEL.road - 0.5) {
@@ -1260,7 +1421,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     setRoadAhead(null);
     ok(!bad3.size, 'Flüsse im Navi: ' + [...bad3].map(([k, l]) => `${k} (${l.n}×): ${l.join(' | ')}`).join(' || '));
     const names = [...fl.names];
-    ok(fl.frames > 500 && fl.rigid > 500 && fl.bent > 200 && fl.ended > 20 && fl.labels > 200 && fl.inWater > 10 && ['Nidda', 'Regnitz', 'Main'].every((nm) => names.includes(nm)), 'Flüsse im Navi: zu wenig geprüft ' + JSON.stringify({ ...fl, names }));
+    ok(fl.frames > 500 && fl.rigid > 500 && fl.bent > 200 && fl.ended > 20 && fl.faded > 5000 && fl.town > 200 && fl.arms > 200 && fl.labels > 200 && fl.inWater > 10 && ['Nidda', 'Regnitz', 'Main'].every((nm) => names.includes(nm)), 'Flüsse im Navi: zu wenig geprüft ' + JSON.stringify({ ...fl, names }));
     console.log('  Flüsse im Navi: ' + JSON.stringify({ ...fl, names: names.length }));
   }
 
