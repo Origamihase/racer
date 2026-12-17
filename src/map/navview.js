@@ -98,10 +98,11 @@ const tagOf = (title) => (title ? title.replace(/^Ausfahrt /, '') : '');
 
 /**
  * Knopf mit dem Ausfahrtpfeil (k = Größe, 1 am Auto): weiß mit dem Rand der Route für die nächste Handlung, blau wie
- * die Wegweiser für die nächste Ausfahrt, an der die Route vorbeiführt (pass). name: ein blaues Schild rechts daneben.
- * Liefert das belegte Rechteck [x0, y0, x1, y1] (die Namen der Karte weichen ihm aus).
+ * die Wegweiser für die nächste Ausfahrt, an der die Route vorbeiführt (pass). name: ein blaues Schild rechts daneben
+ * (links, wo es rechts über maxX hinausragte). Liefert das belegte Rechteck [x0, y0, x1, y1] (die Namen der Karte
+ * weichen ihm aus).
  */
-function exitButton(ctx, x, y, T, k = 1, name = '', pass = false) {
+export function exitButton(ctx, x, y, T, k = 1, name = '', pass = false, maxX = Infinity) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(k, k);
@@ -117,26 +118,31 @@ function exitButton(ctx, x, y, T, k = 1, name = '', pass = false) {
   ctx.fill();
   ctx.stroke();
   drawTurnIcon(ctx, 'exit', 0, 0, 27, pass ? '#ffffff' : T.routeCase);
+  let x0 = -19;
   let x1 = 19;
   if (name) {
     ctx.font = `700 19px ${FONT}`;
     const text = fit(ctx, name, 230);
     const tw = ctx.measureText(text).width;
+    // das Schild rechts neben dem Knopf; ragte es über den rechten Rand (maxX), steht es links davon (Prüfung des
+    // Navis, 16.12.2026: am rechten Rand stand nur „Hamburg-Ved“)
+    const bx = x + (46 + tw) * k > maxX - 4 && x - (46 + tw) * k >= 4 ? -44 - tw : 24;
     ctx.fillStyle = SIGN;
-    rrect(ctx, 24, -15, tw + 20, 30, 7);
+    rrect(ctx, bx, -15, tw + 20, 30, 7);
     ctx.fill();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.6;
-    rrect(ctx, 26.5, -12.5, tw + 15, 25, 5);
+    rrect(ctx, bx + 2.5, -12.5, tw + 15, 25, 5);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 34, 1);
-    x1 = 46 + tw;
+    ctx.fillText(text, bx + 10, 1);
+    if (bx < 0) x0 = bx - 2;
+    else x1 = 46 + tw;
   }
   ctx.restore();
-  return [x - 19 * k, y - 19 * k, x + x1 * k, y + 22 * k];
+  return [x + x0 * k, y - 19 * k, x + x1 * k, y + 22 * k];
 }
 /** Die Zielfahne hüpft kurz, wenn ein neues Ziel kommt. */
 function flagPop(m) {
@@ -278,6 +284,7 @@ export class NaviScreen {
     this.carY = CAR_Y; // Lage des Autos im Bild (Anteil der Höhe): im Überblick ggf. weiter oben (OVERVIEW.carY) …
     this.ovY = CAR_Y; // … dorthin rückt es im laufenden Überblick
     this.ovPhi = null; // im Überblick oben: diese Richtung (Winkel in der Karte, zum Ziel) oder null (Fahrtrichtung)
+    this.ovFits = true; // passt die ganze neue Route in den Überblick (sonst zeigt er, so viel von ihr geht)
     this.phiOff = 0; // Drehung der Karte gegen die Fahrtrichtung (Bogenmaß), im Überblick zum Ziel hin
     this.kmPerM0 = 0; // Stauchung der letzten Straße (Kartenkilometer je Meter der Fahrt)
     this.budget = 3; // ms je Bild für die nächsten Kartenausschnitte (mindestens ein Stück)
@@ -315,11 +322,17 @@ export class NaviScreen {
    * bereit) und immer ein gutes Stück weiter als die Nahansicht (sonst wäre es kein Überblick). Geprüft wird mit der
    * Kamera des Navis an jedem Punkt der Route (höchstens gut 300), für die Lage des Autos yCar (Anteil der Höhe) und
    * die Richtung phi (Winkel in der Karte), die im Bild nach oben zeigt. Liefert
-   * den Maßstab in Bildpunkten je Kartenkilometer.
+   * den Maßstab in Bildpunkten je Kartenkilometer. out (wenn gegeben) erfährt, ob die ganze Route so ins Bild passt
+   * (fits), und wenn nicht, wie viele Kilometer von ihr vom Auto an im Bild bleiben, bevor sie es zum ersten Mal
+   * verlässt (seen, im Maßstab minK).
    */
-  overviewK(m, w, h, yCar = this.carY, phi = Math.atan2(m.pose.dy, m.pose.dx)) {
+  overviewK(m, w, h, yCar = this.carY, phi = Math.atan2(m.pose.dy, m.pose.dx), out = null) {
     const close = (this.ovFrom || Math.exp(this.logK)) * OVERVIEW.zoom;
     const R = m.route;
+    if (out) {
+      out.fits = true;
+      out.seen = Infinity;
+    }
     if (!R || !w) return close;
     const L = R.line;
     const a0 = Math.max(m.routeA(), 0);
@@ -328,33 +341,44 @@ export class NaviScreen {
     const ku = kmPerUnit(pose.y);
     const ux = Math.cos(phi);
     const uy = Math.sin(phi);
-    // Punkte der Route im Rahmen des Autos (nach oben zeigt phi) in Kartenkilometern: seitlich, voraus
+    // Punkte der Route im Rahmen des Autos (nach oben zeigt phi) in Kartenkilometern: seitlich, voraus; dazu je Punkt
+    // die Kilometer der Route bis dorthin
     const pts = [];
+    const along = [];
     const n = L.A.length;
     const stride = Math.max(1, Math.ceil(n / 300));
-    const take = (x, y) => {
+    const take = (x, y, a) => {
       const ex = x - pose.x;
       const ey = y - pose.y;
       pts.push((ex * uy - ey * ux) * ku, (ex * ux + ey * uy) * ku);
+      along.push((a - a0) * ku);
     };
-    for (let i = 0; i < n; i += stride) if (L.A[i] >= a0) take(P[i * 2], P[i * 2 + 1]);
-    if (n) take(P[n * 2 - 2], P[n * 2 - 1]);
+    for (let i = 0; i < n; i += stride) if (L.A[i] >= a0) take(P[i * 2], P[i * 2 + 1], L.A[i]);
+    if (n) take(P[n * 2 - 2], P[n * 2 - 1], L.A[n - 1]);
     const cam = (this.fitCam || (this.fitCam = new Persp())).set(w / 2, h * yCar, this.tilt ? TILT : 0, FOCAL);
     const far = cam.k ? cam.depthAtY(FOG_Y[1] + 30) : Infinity;
     const yMin = FOG_Y[1] + 16;
     const yMax = h - GOAL.h - GOAL.gap - 14;
     const o = [0, 0, 0];
+    const inView = (i, k) => {
+      const gz = pts[i + 1] * k;
+      if (gz > far) return false;
+      cam.project(pts[i] * k, gz, o);
+      return !(!(o[2] > 0) || o[1] < yMin || o[1] > yMax || o[0] < 24 || o[0] > w - 24);
+    };
     const fits = (k) => {
-      for (let i = 0; i < pts.length; i += 2) {
-        const gz = pts[i + 1] * k;
-        if (gz > far) return false;
-        cam.project(pts[i] * k, gz, o);
-        if (!(o[2] > 0) || o[1] < yMin || o[1] > yMax || o[0] < 24 || o[0] > w - 24) return false;
-      }
+      for (let i = 0; i < pts.length; i += 2) if (!inView(i, k)) return false;
       return true;
     };
     if (fits(close)) return close;
-    if (!fits(OVERVIEW.minK)) return OVERVIEW.minK;
+    if (!fits(OVERVIEW.minK)) {
+      if (out) {
+        out.fits = false;
+        out.seen = 0;
+        for (let i = 0; i < pts.length && inView(i, OVERVIEW.minK); i += 2) out.seen = along[i / 2];
+      }
+      return OVERVIEW.minK;
+    }
     let lo = Math.log(OVERVIEW.minK);
     let hi = Math.log(close);
     for (let i = 0; i < 14; i++) {
@@ -452,17 +476,29 @@ export class NaviScreen {
         this.ovFrom = Math.exp(this.logK);
         // Liegt das neue Ziel nicht voraus (die Route führt erst zurück oder biegt weit ab), dreht die Karte für den
         // Überblick so, dass das Ziel oben liegt, und rückt das Auto wenn nötig zur Mitte: so passt die ganze neue
-        // Route ins Bild. Gewählt wird, was am wenigsten hinauszoomen muss (Fahrtrichtung oben bevorzugt).
+        // Route ins Bild. Gewählt wird, was am wenigsten hinauszoomen muss (Fahrtrichtung oben bevorzugt). Passt sie
+        // in keiner Lage ganz hinein (ein Ziel weit weg), zählt, wie viel von ihr vom Auto an im Bild bleibt: Liegt
+        // das Ziel hinter dem Wagen, dreht die Karte es so trotzdem nach oben. (Prüfung des Navis, 16.12.2026: Bei
+        // Berlin als neuem Ziel auf der A66 Richtung Westen zeigte der Überblick Paris, Kassel lag unten rechts, und
+        // die Route lief nach einem kurzen Stück unten aus dem Bild.)
         const L = m.route.line;
         const n = L.pts.length;
         const phiT = n >= 2 ? Math.atan2(L.pts[n - 1] - m.pose.y, L.pts[n - 2] - m.pose.x) : phiH;
-        let best = { k: this.overviewK(m, w, h, CAR_Y, phiH) * 1.25, y: CAR_Y, phi: null };
+        const option = (y, phi, bias) => {
+          const o = {};
+          const k = this.overviewK(m, w, h, y, phi ?? phiH, o) * bias;
+          return { k, y, phi, fits: o.fits, seen: o.seen * bias };
+        };
+        // eine Lage, in der die ganze Route passt, schlägt jede, in der sie es nicht tut
+        const better = (a, b) => (a.fits !== b.fits ? a.fits : a.fits ? a.k > b.k : a.seen > b.seen);
+        let best = option(CAR_Y, null, 1.25);
         for (const y of [CAR_Y, OVERVIEW.carY]) {
-          const k = this.overviewK(m, w, h, y, phiT) * (y === CAR_Y ? 1.1 : 1);
-          if (k > best.k) best = { k, y, phi: phiT };
+          const c = option(y, phiT, y === CAR_Y ? 1.1 : 1);
+          if (better(c, best)) best = c;
         }
         this.ovY = best.y;
         this.ovPhi = best.phi;
+        this.ovFits = best.fits;
       }
       if (this.ov === 'out' && (!m.route || m.targetT >= OVERVIEW.hold || this.t - this.ovStart >= OVERVIEW.max)) {
         this.ov = 'back';
@@ -683,11 +719,11 @@ export class NaviScreen {
       tv.toScreen(p.x, p.y, o);
       return o[2] > 0 && o[0] > -20 && o[0] < w + 20 && o[1] > top && o[1] < h + 20;
     };
-    if (ins.turn === 'exit' && ins.node >= 0 && !hop && seen(m.nodeXY(ins.node))) tags.push(exitButton(ctx, o[0], o[1], T, upright(o[2]), tagOf(ins.head)));
+    if (ins.turn === 'exit' && ins.node >= 0 && !hop && seen(m.nodeXY(ins.node))) tags.push(exitButton(ctx, o[0], o[1], T, upright(o[2]), tagOf(ins.head), false, w));
     // die nächste Ausfahrt, an der die Route vorbeiführt: blauer Knopf mit ihrem Namen
     const nx = ins.next;
     if (nx && !hop && nx.fork !== ins.fork && nx.fork.node !== ins.node && seen(m.nodeXY(nx.fork.node))) {
-      tags.push(exitButton(ctx, o[0], o[1], T, upright(o[2]) * 0.9, nx.name, true));
+      tags.push(exitButton(ctx, o[0], o[1], T, upright(o[2]) * 0.9, nx.name, true, w));
     }
     let flagAt = null;
     if (m.route && m.trip.target >= 0) {
@@ -931,7 +967,7 @@ export class NaviScreen {
       } else if (mk.type === 'river') {
         // Name des Flusses auf dem Wasser rechts neben der Brücke
         drawRiverName(ctx, mk.name, o[0], o[1], 0, Math.round(RIVER_NAME.close * k), T.seaText, T.sea);
-      } else if (mk.type === 'exit') exitButton(ctx, o[0], o[1], T, k, tagOf(mk.name));
+      } else if (mk.type === 'exit') exitButton(ctx, o[0], o[1], T, k, tagOf(mk.name), false, w);
       else if (mk.type === 'pin') drawFlag(ctx, o[0], o[1], flagPop(m) * k, theme === 'dark' ? '#e6e8eb' : '#1d1f22');
     }
     ctx.textAlign = 'left';
@@ -1323,6 +1359,10 @@ function naviLineSim(ins, hop) {
       return { lead, forms: [[T(end), T('rechts abfahren')]] };
     }
     const turn = ins.wende ? 'rechts abfahren und wenden' : 'rechts abfahren';
+    // die kürzesten Fassungen: Führt der Weg hinter der Ausfahrt zurück, bleibt „wenden“ stehen und „rechts“ fällt weg
+    // (das zeigt der Pfeil daneben). Vorher hieß es dann nur „In 900 m bei 7 Hanau rechts“ (Prüfung des Navis,
+    // 16.12.2026: so stand es vor Hanau bis 350 m davor, erst „In 100 m“ ließ Platz für das Wenden)
+    const short = (pre, no, name) => (ins.wende ? [[T(pre), ...no, N(name), T('abfahren und wenden')], [T(pre), ...no, N(name), T('wenden')]] : [[T(pre), ...no, N(name), T('rechts')]]);
     if (head.startsWith('Ausfahrt ')) {
       const name = head.slice(9);
       const no = ins.no ? [{ no: ins.no }] : [];
@@ -1331,14 +1371,14 @@ function naviLineSim(ins, hop) {
         forms: [
           [T('bei Ausfahrt'), ...no, N(name), T(turn)],
           [T('bei'), ...no, N(name), T(turn)],
-          [T('bei'), ...no, N(name), T('rechts')],
+          ...short('bei', no, name),
         ],
       };
     }
     // Kreuz oder Dreieck: weiter auf der Straße dahinter, wenn die Fahrt sie schon kennt
     const onto = ins.road && !ins.wende ? 'rechts auf die ' + ins.road : turn;
     const no = ins.no ? [{ no: ins.no }] : [];
-    return { lead, forms: [[T('am'), ...no, N(head), T(onto)], [T('am'), ...no, N(head), T('rechts')]] };
+    return { lead, forms: [[T('am'), ...no, N(head), T(onto)], ...short('am', no, head)] };
   }
   if (ins.turn === 'arrive') {
     const forms = [[T(lead ? 'am Ziel:' : 'Ziel:'), N(head)]];

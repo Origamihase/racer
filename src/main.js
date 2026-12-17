@@ -252,7 +252,7 @@ const curveSigns = new CurveSigns(scene, {
   // jede neue Bestellung kommt hinten an die Liste
   edge: () => (scenery.requests.length ? scenery.requests[scenery.requests.length - 1].id : ''),
 });
-const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0 };
+const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0 };
 const windshield = new Windshield();
 
 // Render-Ziele
@@ -1369,8 +1369,11 @@ function step(dt, { render = true, t } = {}) {
       sky.turn(DEBUG && window.__MA && window.__MA.skyPsi != null ? window.__MA.skyPsi : st.psi);
       skyView.mapX = st.mapX;
       skyView.mapZ = st.mapZ;
-      // Höhe der Straße am Spieler: Daran rastet die Schattenkarte der Sonne auf die Welt ein (sky.js placeShadow)
+      // Höhe, Krümmung und Bezugslinie der Straße am Spieler: Daran rasten die Schattenkarten auf die Welt ein (sky.js
+      // placeShadow)
       skyView.y = st.y;
+      skyView.kappa = st.kappa;
+      skyView.xref = st.xref;
     }
     curveTable.commit(renderer);
     // Fangboden unter den Falten enger Kurven (xxl/fangboden.js): braucht die Tabelle dieses Bilds

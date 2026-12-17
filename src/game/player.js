@@ -90,6 +90,14 @@ export function driveAccel(v, vmax, mul = 1) {
   return (D.a * Math.max(D.floor, 1 - Math.pow(clamp(v / vmax, 0, 1), D.fall)) + low) * mul;
 }
 
+/**
+ * Tempomat: Er hält erst ab min m/s, wie der des echten Model 3 ohne Wagen davor („available as long as you are driving
+ * between 18 mph (30 km/h) and 90 mph (150 km/h)“, Tesla-Handbuch, Traffic-Aware Cruise Control). Darunter rollt der
+ * Wagen nach dem Strom aus wie ohne Tempomat: So lässt er sich an Brunnen, Ladesäule und Kaugummi-Automat mit kurzem
+ * Gastipp fein setzen (Besitzer nach seiner Testfahrt, 16.12.2026: „Erst ab 30 km/h“).
+ */
+export const CRUISE = { min: 30 * KMH };
+
 export const RECOIL = { k: 0.08, min: 1.5, max: 4, decel: 7, hard: 90 };
 
 export class Player {
@@ -195,7 +203,8 @@ export class Player {
     this.events = [];
     // Tempomat: gehaltenes Tempo (m/s); null = aus bzw. (Einstellung an) noch kein Strom gegeben – er hält erst, was
     // der Spieler mit Strom erreicht hat (Besitzer, 14.12.2026: „Wenn Gas gegeben wird und der Tempomat aktiv ist,
-    // darf das Tempo automatisch gehalten werden.“), nie von selbst das Tempo einer Szene oder des Starts
+    // darf das Tempo automatisch gehalten werden.“), nie von selbst das Tempo einer Szene oder des Starts, und erst ab
+    // CRUISE.min
     this.cruiseSet = null;
     this.aAuto = 0; // Beschleunigung von Tempomat und Drossel (ruckfrei nachgeführt)
     // Simulationsuhr (s): Zeitpunkt des Bildendes, für die Tastenkanten
@@ -536,11 +545,15 @@ export class Player {
       acc -= slope;
       // über der Obergrenze sanft herunter (Software-Drossel: Höchsttempo, beim braven Fahrer das Tempolimit und der Halt)
       if (v > top) acc = Math.min(acc, -fall - clamp((v - top) * 0.8, 0.3, v > vmax ? 1.5 : 2.5));
-      this.aAuto = acc;
-      // Strom setzt das Tempo des Tempomaten (Einstellung an) und hebt es; jedes Bremsen, auch kurz, schaltet ihn ab,
-      // bis wieder Strom kommt (Besitzer, 14.12.2026)
+      // Übernimmt gleich der Tempomat, beginnt er beim Halten (0), nie beim Schub des Pedals: Er baut seine
+      // Beschleunigung ruckfrei nur mit 5 m/s³ ab und trug den Wagen so nach dem Loslassen weit über das Tempo, das er
+      // halten soll – ein Gastipp von 0,3 s aus dem Stand endete bei 30 statt 6 km/h (Testfahrt 16.12.2026: „ein kurzer
+      // Tipp auf das Gas, der Wagen sofort auf 50 km/h beschleunigt“), bei 90 km/h ging es noch 1 s lang bis 98 km/h
+      this.aAuto = Math.min(acc, 0);
+      // Strom setzt das Tempo des Tempomaten (Einstellung an) und hebt es, ab CRUISE.min; jedes Bremsen, auch kurz,
+      // schaltet ihn ab, bis wieder Strom kommt (Besitzer, 14.12.2026)
       if (brake > 0.02) this.cruiseSet = null;
-      else if (this.opts.cruise && throttle > 0.02) this.cruiseSet = v;
+      else if (this.opts.cruise && throttle > 0.02) this.cruiseSet = v >= CRUISE.min ? v : null;
     }
     this.throttle += (throttle - this.throttle) * (1 - Math.exp(-8 * hSchritt));
     this.speed = Math.max(0, v + acc * hSchritt);

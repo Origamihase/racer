@@ -927,6 +927,92 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   }
   console.log(`Frühe Akku-Warnung bei 60 %: ${said.length} von ${cases.length} Lagen („${said[0] || '–'}“), Säulen bis ${A.past} km hinter dem Park zählen nicht`);
 }
+// --- BrunnenTV hat Vorrang vor dem Angebot „Ladestopp einplanen“ ----------------------------------------------------
+// Besitzer, 16.12.2026: „Das Angebot einen Ladestopp einzuplanen ist gerade mit BrunnenTV kollidiert. Es wurde beides
+// gleichzeitig angesagt. BrunnenTV sollte Vorrang haben und das Angebot zum Ladestopp sollte sich hinten einreihen“.
+// Hält der Wagen auf den Brunnen zu (halt) oder läuft die Folge (tv), sagt OMI nichts, der Rand zeigt kein Angebot und
+// der Chat ruft nicht; danach kommt alles. Das Angebot am Rand erscheint erst mit OMIs Satz, geht mit ihm, wenn eine
+// Folge ihn abbricht, und kommt mit ihm nach der Folge wieder (echte Warteschlange, speech.js).
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const { Speech } = await import('../src/speech.js');
+  const park = { name: 'Ladepark Testhausen', km: 12, m: 2000, realM: 300, park: 1, post: -1, planned: false };
+  const sim = makeStream({ seed: 3 });
+  const g = sim.game;
+  const trip = { scale: 1, km: 0, stop: -1, post: -1, version: 0, restsAhead: (n) => [park].slice(0, n), pastTarget: () => null };
+  g.world.trip = () => trip;
+  g.player.battery = 22;
+  g.akku.warned = 0;
+  const dropped = [];
+  g.ui.dropKey = (k) => dropped.push(k);
+  const offers = () => sim.log.toast.filter((x) => x.key === 'ladestopp').length;
+  const seen = () => [sim.log.say.length, offers(), sim.log.chat.length];
+  for (const [what, set, unset] of [
+    ['Halt am Brunnen', () => (g.halt = { sec: null }), () => (g.halt = null)],
+    ['Folge BrunnenTV', () => (g.tv = { n: 1 }), () => (g.tv = null)],
+  ]) {
+    g.akku.warned = 0;
+    set();
+    const before = seen();
+    g.akku.meter.next = 0;
+    g.akku.journeyBattery();
+    const during = seen();
+    ok(during.every((v, i) => v === before[i]) && !g.heldSay.length, `${what}: OMIs Akku-Warnung samt Angebot kam mitten hinein (Sätze, Angebote, Chat ${before} → ${during})`);
+    unset();
+    g.akku.meter.next = 0;
+    const said0 = sim.log.say.length;
+    const off0 = offers();
+    g.akku.journeyBattery();
+    // (OMI spricht nach Gong und Augenblick: game.later)
+    g.t += 1;
+    for (const q of g.queue.splice(0)) q.fn();
+    ok(sim.log.say.length > said0 && /Akku 22 Prozent/.test(sim.log.say.at(-1)?.text || '') && offers() === off0 + 1, `${what}: danach kommt die Warnung nicht samt Angebot (${sim.log.say.at(-1)?.text})`);
+  }
+  // die Folge beginnt mitten in OMIs Satz: Das Angebot geht mit ihm und kommt mit ihm wieder
+  const sp = new Speech();
+  const log = [];
+  sp.say('Akku 22 Prozent. Nächster Ladestopp: Ladepark Testhausen, in 12 Kilometern. Einplanen?', 'board', { priority: true, onStart: () => log.push('an'), onDrop: () => log.push('weg') });
+  sp.episode(true);
+  sp.say('Willkommen bei BrunnenTV', 'adam', { episode: true });
+  const mitten = log.join(' ');
+  sp.cancelCurrent();
+  sp.episode(false);
+  ok(mitten === 'an weg' && log.join(' ') === 'an weg an' && sp.current?.text.startsWith('Akku 22'), `Folge mitten in der Akku-Warnung: ${log.join(' ')}`);
+  sp.stopAll();
+  // … und so hängt das Spiel Angebot und Chat an den Satz (game.say reicht onStart, onDrop durch, auch nach einer Szene)
+  g.akku.warned = 0;
+  g.akku.meter.next = 0;
+  let opts = null;
+  const realSay = g.speech.say;
+  g.speech.say = (text, voice, o) => ((opts = o), 2);
+  // (der Untertitel, den ui.nomi im Spiel zurückgibt: onDrop nimmt ihn weg)
+  g.ui.nomi = () => ({ t: 3 });
+  g.akku.journeyBattery();
+  g.t += 1;
+  for (const q of g.queue.splice(0)) q.fn();
+  const off1 = offers();
+  const chat1 = sim.log.chat.length;
+  ok(opts && offers() === off1 && sim.log.chat.length === chat1, 'Angebot oder Chat kamen schon, bevor OMI spricht');
+  opts?.onStart(2);
+  ok(offers() === off1 + 1 && sim.log.chat.length === chat1 + 1, 'Angebot und Chat kommen nicht mit OMIs Satz');
+  dropped.length = 0;
+  opts?.onDrop();
+  ok(dropped.includes('ladestopp'), 'Angebot bleibt am Rand, obwohl OMIs Satz abgebrochen wurde');
+  opts?.onStart(2);
+  ok(offers() === off1 + 2 && sim.log.chat.length === chat1 + 1, 'Satz noch einmal nach der Folge: Angebot fehlt oder der Chat ruft doppelt');
+  g.speech.say = realSay;
+  let held = 0;
+  g.tv = { n: 2 };
+  g.say('Testsatz in der Folge', 'talk', { onStart: () => held++ });
+  g.tv = null;
+  g.sayHeld();
+  g.t += 5;
+  for (const q of g.queue.splice(0)) q.fn();
+  g.t += 1;
+  for (const q of g.queue.splice(0)) q.fn();
+  ok(held === 1, `Satz aus der Folge: onStart nach der Folge ${held}×`);
+  console.log('BrunnenTV vor dem Ladestopp-Angebot: keine Warnung im Halt am Brunnen und in der Folge, danach ganz; das Angebot kommt und geht mit OMIs Satz');
+}
 // --- Schnittstelle des Akkus ------------------------------------------------------------------------------------------
 // Die Klasse Akku (src/game/akku.js) liest vom Spiel nur, was AKKU_HOST nennt – und die Liste nennt nichts, was sie nicht braucht.
 {

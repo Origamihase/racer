@@ -21,6 +21,7 @@ export const CURVE_U0 = U0;
 // näher am Spieler erscheint als FOLD.lo · d, sinkt deshalb tief unter den Boden (weich bis FOLD.hi · d). Auf
 // gewöhnlichen Straßen (auch Kehren und Landstraßen-Schlangen) bleibt das Verhältnis über 0,6: dort ändert sich nichts.
 const FOLD = { d: 200, lo: 0.22, hi: 0.32, sink: 60 };
+export const CURVE_FOLD = FOLD;
 
 // Zeile 0: Qx, Qz, Kurs theta (links positiv), Höhe Y · Zeile 1: Krümmung kappa (1/m, links positiv), Bezugslinie
 // xref (dort ist die Abbildung längentreu), Steigung, frei
