@@ -5,9 +5,9 @@
 //   [erste Runden je Fahrer, Standard 60]
 // - Kein Hänger: Der Wagen kommt voran, nach jeder Ankunft beginnt eine neue Runde, jede BrunnenTV-Folge endet (von
 //   selbst oder mit einer neuen Eingabe), und danach rollt der Wagen aus dem Ort.
-// - Ziele: Jedes Gebot nennt einen echten Ort, den die Fahrt von hier über Straßen erreicht (keine Fähre, kein
-//   Autozug, keine Luftfracht – ihre Terminals baut die Welt noch nicht), und nie das aktuelle Ziel; die Insider-Ziele
-//   aus data.js gibt es in der Karte.
+// - Ziele: Jedes Gebot nennt einen echten Ort, den die Fahrt von hier erreicht – in der ersten Runde nur über Straßen,
+//   danach auch über Fähre, Autozug, Eurotunnel und Luftfracht (seit 17.12.2026; deren Regeln prüft
+//   tools/ueberfahrten-test.mjs) –, und nie das aktuelle Ziel; die Insider-Ziele aus data.js gibt es in der Karte.
 // - Kasse: Jedes Gebot ist genau einmal Einnahme (Summe aller Gebote = Posten „Navi-Gebote“ der Abrechnung), und auf
 //   der Reise wird in Zehnern geboten: Jedes Gebot und jeder Schritt ist ein Vielfaches von 10 €.
 // - Navi und Welt (COMMON.md §9, wie tools/map-test.mjs) über alle Zielwechsel hinweg, auch bei Geboten in den
@@ -917,6 +917,10 @@ for (const { driver, m } of rows) {
     ok(st >= AKKU_BOUNDS.stream[0] && st <= AKKU_BOUNDS.stream[1], `Akku, ${driver.name}: 100 % reichen im Stream ${fmt(st, 1)} min (erlaubt ${AKKU_BOUNDS.stream.join(' bis ')})`);
     ok(ab >= AKKU_BOUNDS.ab[0] && ab <= AKKU_BOUNDS.ab[1], `Akku, ${driver.name}: 100 % reichen auf der Autobahn ${fmt(ab, 1)} min (erlaubt ${AKKU_BOUNDS.ab.join(' bis ')})`);
   }
+  // fuhr dieser Stream über eine Überfahrt, hat das Navi sie auch angesagt (Durchsicht DA4, L3: Die Prüfung der Ansage
+  // stand in einem Zweig, der ohne Ansage nie lief)
+  const ueber = Object.values(m.transits).reduce((a, b) => a + b, 0);
+  ok(!ueber || m.navi.transit >= ueber, `Navi, ${driver.name}: ${ueber} Überfahrten gefahren, ${m.navi.transit}× „Überfahrt voraus“ angesagt`);
   const geld = GELD_JE_MIN[driver.name];
   if (HOURS >= 3) ok(m.money / h / 60 >= geld / 2 && m.money / h / 60 <= geld * 2, `Einnahmen, ${driver.name}: ${fmt(m.money / h / 60, 2)} €/min (erlaubt ${geld / 2} bis ${geld * 2}, gemessen ${geld})`);
   const legs = (a, b) => {

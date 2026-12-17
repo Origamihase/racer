@@ -43,8 +43,11 @@ import { goalName } from '../world/kit/layout.js';
  *   nach Europa), bietet eine vierte Art Bieter: flug.share der Gebote ab der Etappe flug.ab, in Übersee (der Startort
  *   liegt hinter einem Flug) flug.heim ab jeder Etappe – jeder solche Ort gleich nach Bekanntheit und Neuheit, sofern
  *   der Weg dorthin (zum Flughafen und vom Flughafen zum Ort, gezählt wie oben) höchstens fernX mal die Etappe lang ist.
+ *   Wo kein Ort ohne Flug zu erreichen ist (Kapstadt, Funchal, Jerewan, Santo Domingo Este, São Vicente), sind schon die
+ *   nächsten Orte die Flüge heim: Dort gibt es diese Art nicht. Solange eine Überfahrt schon feststeht (der Wagen ist
+ *   auf dem Weg zu ihrem Terminal), ruhen die Gebote (crossingLocked).
  * Nie zur Wahl steht das aktuelle Ziel (economy.pickTarget). Gemessen mit tools/zielwahl-test.mjs (simulierte Streams,
- * Grenzen dort) und tools/ueberfahrten-test.mjs (wie oft ein Stream übersetzt und fliegt).
+ * Grenzen dort); die Regeln der Überfahrten prüft tools/ueberfahrten-test.mjs.
  */
 export const ETAPPEN = {
   start: 35, grow: 1.4, max: 250, sigma: 0.38, pull: 2,
@@ -236,9 +239,12 @@ export class WorldNavi {
       const km = bidKm(to);
       if (to.flights === f0) d = distanceWeights(km, L, {});
       else {
-        // Übersee: ein Flug mehr, und am Boden höchstens so weit, wie die fernen Bieter wollen
+        // Übersee: ein Flug mehr, und am Boden höchstens so weit, wie die fernen Bieter wollen – nur, wo die nächsten
+        // Orte ohne Flug zu erreichen sind (f0 = 0). Wo jeder Ort einen Flug braucht (Kapstadt, Funchal, Jerewan …),
+        // sind die nächsten schon die Flüge heim; „ein Flug mehr“ führte von dort nur weiter nach Übersee, über
+        // Frankfurt nach Los Angeles oder Tokio (Durchsicht DA4, L5) – ihr Anteil geht an die übrigen Bieter
         d = distanceWeights(Infinity, L, {});
-        d.flug = mix.flug > 0 && to.flights === f0 + 1 && km <= ETAPPEN.fernX * L ? 1 : 0;
+        d.flug = mix.flug > 0 && f0 === 0 && to.flights === 1 && km <= ETAPPEN.fernX * L ? 1 : 0;
       }
       if (!(d.etappe > 0 || d.kurz > 0 || d.fern > 0 || d.flug > 0)) continue;
       for (const k in sum) sum[k] += d[k] * own;
@@ -390,6 +396,15 @@ export class WorldNavi {
    */
   driveSecs() {
     return this.target ? this.trip.reach().secs : 0;
+  }
+
+  /**
+   * Steht eine Überfahrt schon fest (trip.js transitLocked: der Wagen ist auf dem Weg zu ihrem Terminal oder schon
+   * darauf)? Dann ruhen Gebote und Glücksrad, bis er drüben ist: Ein neues Ziel führte jetzt über sie, wohin es auch
+   * wollte (Durchsicht DA4, L1).
+   */
+  get crossingLocked() {
+    return !!this.trip.transitLocked();
   }
 
   /**

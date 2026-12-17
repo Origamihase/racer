@@ -342,7 +342,12 @@ const isTransit = (t) => COST.transit[t.type] !== undefined;
  */
 const INSEL = new Uint8Array(nodes.length);
 for (const nd of nodes) INSEL[nd.i] = nd.edges.length > 0 && nd.edges.every((de) => COST.transit[edges[de >> 1].kind] !== undefined) ? 1 : 0;
-const umsteigen = (st, t, t2) => st >= NE && INSEL[st - NE] === 1 && isTransit(t) && !!t2 && isTransit(t2);
+/**
+ * Stiege der Weg im Zustand st um: kam er mit dem Übergang t an und ginge mit t2 weiter, beides Überfahrten, und st ist
+ * eine solche Insel? Gilt in der Routensuche (routeGoal, routeFrom) und ebenso in der Fahrt, wenn sie an einem Knoten
+ * die Weiterfahrt wählt (trip.js pickLeave; Durchsicht DA4, L2: Sonst setzte sie doch über Helgoland nach Büsum über).
+ */
+export const umsteigen = (st, t, t2) => st >= NE && INSEL[st - NE] === 1 && isTransit(t) && !!t2 && isTransit(t2);
 
 /**
  * Der beste Weg von überall zu einem Ort. Ergebnis je Zustand: Kosten (cost), Kartenkilometer (km),

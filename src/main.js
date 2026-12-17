@@ -6,7 +6,7 @@ import { FAR_LAYER } from './world/farshadow.js';
 import { reportError } from './ui/errorbox.js';
 import * as THREE from 'three';
 import { curveTable, curveAt, cloudSunAt } from './curve.js';
-import { SPIEGEL, installSpiegelRender, secLinks, ueberfahrtFade } from './world/spiegel.js';
+import { SPIEGEL, installSpiegelRender, secLinks, abblende } from './world/spiegel.js';
 import { seiten } from './map/linksverkehr.js';
 import { schriftSpiegeln } from './schrift.js';
 import { Course, MapPlanner } from './game/course.js';
@@ -519,14 +519,7 @@ function spiegelTick() {
   const zwang = DEBUG && window.__MA ? window.__MA.spiegel : undefined;
   const on = typeof zwang === 'boolean' ? zwang : secLinks(tr.section);
   if (on !== SPIEGEL.on) setSpiegel(on);
-  spiegelFade = 0;
-  const L = tr.cur.sections;
-  for (let i = 0; i + 1 < L.length; i++) {
-    const a = L[i];
-    if (a.kind !== 'term' || a.arrival || a.s1 < tr.s - 200 || a.s1 > tr.s + 200) continue;
-    const b = L[i + 1];
-    if (b.kind === 'term' && b.arrival) spiegelFade = Math.max(spiegelFade, ueberfahrtFade(a.s1 - tr.s));
-  }
+  spiegelFade = abblende(tr);
 }
 
 // --- Mini Adams Mimik (main/mimik.js) ---------------------------------------------------------------

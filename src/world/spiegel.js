@@ -12,7 +12,7 @@
 // rechts).
 //
 // Gewechselt wird nur auf einer Überfahrt (Fähre, Autozug, Flug: die Länder liegen auf Inseln): Am Übergang zwischen den
-// beiden Terminals blendet das Bild kurz ab (ueberfahrtFade; an jeder Überfahrt, main.js spiegelTick), und in der
+// beiden Terminals blendet das Bild kurz ab (abblende; an jeder Überfahrt, main.js spiegelTick), und in der
 // Dunkelheit kippt die Welt.
 import { SPIEGEL } from '../map/linksverkehr.js';
 export { LINKS, linksIn, secCountry, secLinks, SPIEGEL } from '../map/linksverkehr.js';
@@ -25,6 +25,24 @@ export const FADE = 28;
 export function ueberfahrtFade(dist) {
   const t = Math.min(Math.abs(dist) / FADE, 1);
   return 1 - t * t * (3 - 2 * t);
+}
+
+/**
+ * Die Abblende für den Wagen der Fahrt trip (trip.js): an jedem Übergang zwischen dem Terminal einer Abfahrt und dem
+ * der Ankunft, ob die Fahrseite wechselt oder nicht – dort stoßen die beiden Terminals aneinander (die Fähre, die
+ * Halle, der Tunnel; kit/terminalplan.js). (Eigene Funktion, damit ein Prüfstand sie lesen kann: ueberfahrten-test;
+ * Durchsicht DA4, L3 – bis dahin stand die Bedingung nur in main.js spiegelTick.)
+ */
+export function abblende(trip) {
+  let fade = 0;
+  const L = trip.cur.sections;
+  for (let i = 0; i + 1 < L.length; i++) {
+    const a = L[i];
+    if (a.kind !== 'term' || a.arrival || a.s1 < trip.s - 200 || a.s1 > trip.s + 200) continue;
+    const b = L[i + 1];
+    if (b.kind === 'term' && b.arrival) fade = Math.max(fade, ueberfahrtFade(a.s1 - trip.s));
+  }
+  return fade;
 }
 
 /**

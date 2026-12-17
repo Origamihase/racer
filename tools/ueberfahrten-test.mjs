@@ -1,0 +1,402 @@
+// Prüfstand der Überfahrten (Code-Audit 9, Befund DA4; Besitzer 17.12.2026, Karte „Sollen Gebote auch über Fähre,
+// Eurotunnel oder Luftfracht führen?“, Option „Auch Luftfracht nach Übersee“): Gebote führen über jede Fähre, den
+// Autozug nach Sylt, den Eurotunnel und die Luftfracht ab Frankfurt, wie das Navi am günstigsten fährt. Die Regeln dazu
+// stehen in graph.js (COST.transit, umsteigen), trip.js (pickLeave, transitLocked, whatIf, reach, setStop) und navi.js
+// (candidates). Die unabhängige Durchsicht vom 17.12.2026 (L1–L7, V1) fand, dass kein Prüfstand sie las; hier:
+//  1. Flugregel: Geflogen wird nur, wohin keine Straße und keine Fähre führt – für alle Paare von Knoten.
+//  2. Inselregel: Eine Insel ohne Straße (Helgoland, Föhr, Sylt, Dublin, Palma …) ist Ziel, nie Umsteigeplatz – auch
+//     in der Fahrt, die an jedem Knoten selbst wählt (L2: Cuxhaven → Helgoland → Büsum zu einem Ziel in Dithmarschen).
+//  3. Sperre vor dem Terminal: transitLocked meldet genau dann eine Überfahrt, wenn ein Gebot auf einen Ort diesseits
+//     über sie führte (L1), und whatIf rechnet um die Grenze der Sperre so wie ein echtes setTarget.
+//  4. Im Spiel ruhen die Gebote, solange eine Überfahrt feststeht, und kommen drüben wieder (L1).
+//  5. Heimflüge: Wo jeder Ort einen Flug braucht (Kapstadt, Funchal, Jerewan, Santo Domingo Este), bietet niemand
+//     weiter nach Übersee (L5); in den USA bleibt der Anteil der Flüge heim.
+//  6. Die Fahrzeit des Navis fällt über eine Überfahrt nicht anders als die Uhr (L6: je Überfahrt 25 s, die nie
+//     vergingen).
+//  7. Ein Ladepark drüben ist erreichbar, wenn der Weg zum Ziel selbst übersetzt (V1: Snodland vor Calais, Nyråd vor
+//     dem Fehmarnbelt).
+//  8. Jede Art (Fähre, Autozug, Eurotunnel, Luftfracht) sagt das Navi mit dem Namen der Karte an, die Fahrt setzt über,
+//     das Bild blendet am Übergang ab (auch ohne Wechsel der Fahrseite), und auf dem Ankunftsterminal gilt das Land
+//     drüben.
+//   node tools/ueberfahrten-test.mjs
+import * as G from '../src/map/graph.js';
+import { Trip, J } from '../src/game/trip.js';
+import { WorldNavi } from '../src/game/navi.js';
+import { PARKS } from '../src/map/parks.js';
+import { NavModel } from '../src/map/navroute.js';
+import { abblende, FADE } from '../src/world/spiegel.js';
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails < 40) console.log('  FEHLER: ' + msg);
+  }
+};
+const t0 = Date.now();
+const name = (n) => {
+  const i = G.places.findIndex((p) => p.name === n);
+  if (i < 0) throw new Error('kein Ort ' + n);
+  return i;
+};
+const isTransit = (k) => G.COST.transit[k] !== undefined;
+const INSEL = G.nodes.map((n) => n.edges.length > 0 && n.edges.every((de) => isTransit(G.deKind(de))));
+
+/** Fährt dem Navi nach (wie linksverkehr-test), bis stop(trip, events) wahr ist; false, wenn nie. */
+function fahre(trip, stop, maxM = 400000) {
+  let x = J.L0;
+  const ende = trip.s + maxM;
+  while (trip.s < ende) {
+    const s = trip.s + 5;
+    const sec = trip.section;
+    if (sec.kind === 'ab') {
+      const f = sec.fork;
+      if (f && !f.taken && f.s - s < J.decel - 20) x = f.forced || trip.planFor(f) === 'exit' ? J.L0 : 5.625;
+      else if (s - sec.s0 > J.accel) x = 5.625;
+    } else x = J.L0;
+    const p0 = trip.profile(s);
+    const evs = trip.update(s, Math.min(Math.max(x, p0.xmin), p0.xmax));
+    if (stop(trip, evs)) return true;
+  }
+  return false;
+}
+const tripAb = (ort) => new Trip({ start: G.places[name(ort)].node, place: name(ort) });
+/** Der Zubringer zum nächsten Terminal einer Abfahrt vor dem Wagen (oder unter ihm). */
+const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transitTo !== undefined && c.s1 > t.s);
+
+// --- 1. Flugregel ---------------------------------------------------------------------------------------------------
+{
+  const NE = G.stateOfNode(0);
+  const N = NE + G.nodes.length;
+  const cost = new Float64Array(N);
+  const via = new Array(N);
+  const done = new Uint8Array(N);
+  let paare = 0;
+  let geflogen = 0;
+  const falsch = [];
+  for (const nd of G.nodes) {
+    if (!nd.edges.length) continue;
+    const st = G.stateOfNode(nd.i);
+    const R = G.routeFrom(st);
+    // dieselbe Suche ohne Flüge (mit der Inselregel wie routeFrom)
+    cost.fill(Infinity);
+    via.fill(null);
+    done.fill(0);
+    cost[st] = 0;
+    const heap = [[0, st]];
+    while (heap.length) {
+      let bi = 0;
+      for (let i = 1; i < heap.length; i++) if (heap[i][0] < heap[bi][0]) bi = i;
+      const [c, s] = heap[bi];
+      heap[bi] = heap[heap.length - 1];
+      heap.pop();
+      if (done[s]) continue;
+      done[s] = 1;
+      for (const t of G.transitions(s)) {
+        if (t.type === 'flug' || G.umsteigen(s, t, via[s])) continue;
+        if (c + t.cost < cost[t.to]) {
+          cost[t.to] = c + t.cost;
+          via[t.to] = t;
+          heap.push([cost[t.to], t.to]);
+        }
+      }
+    }
+    for (const m of G.nodes) {
+      const sm = G.stateOfNode(m.i);
+      if (!isFinite(R.cost[sm])) continue;
+      paare++;
+      if (R.flights[sm] > 0) geflogen++;
+      if (isFinite(cost[sm]) && R.flights[sm] > 0) falsch.push(`${nd.name} → ${m.name}`);
+    }
+  }
+  ok(!falsch.length, `Flug, obwohl ein Weg ohne Flug führt: ${falsch.length} Paare, etwa ${falsch.slice(0, 4).join(', ')}`);
+  ok(paare > 500000 && geflogen > 50000, `Flugregel: zu wenige Paare (${paare}, geflogen ${geflogen})`);
+  // Beispiele ab Erlensee (graph.js COST: mit 400 + km × 0,05 flog das Navi nach Barcelona über Palma)
+  const D = tripAb('Erlensee').distances();
+  const wie = (ort) => D.toPlace(name(ort));
+  ok(wie('Palma').hops >= 1 && wie('Palma').flights === 0, `Palma: ${JSON.stringify(wie('Palma'))} (erwartet: Fähre, kein Flug)`);
+  for (const ort of ['Barcelona', 'Béziers']) ok(wie(ort).hops === 0, `${ort}: ${wie(ort).hops} Überfahrten (erwartet: Straße)`);
+  for (const ort of ['Funchal', 'New York City', 'Kapstadt']) ok(wie(ort).flights === 1, `${ort}: ${wie(ort).flights} Flüge (erwartet 1)`);
+  console.log(`1. Flugregel: ${paare} Paare von Knoten, davon ${geflogen} mit Flug`);
+}
+
+// --- 2. Inselregel, auch in der Fahrt ---------------------------------------------------------------------------------
+{
+  // an jedem Hafen mit Fähre oder Autozug zu einer Insel angekommen (wie nach einer Runde), dann jedes neue Ziel bis
+  // 400 km: Die Fahrt plant (whatIf, wie setTarget) so viele Überfahrten wie die Routensuche, ohne Umstieg auf einer Insel
+  const ports = G.nodes.filter((n) => !INSEL[n.i] && n.edges.some((de) => isTransit(G.deKind(de)) && INSEL[G.deTo(de)]));
+  let faelle = 0;
+  let haefen = 0;
+  for (const port of ports) {
+    const D0 = G.routeFrom(G.stateOfNode(port.i), true);
+    const nah = G.places.filter((p) => isFinite(D0.toPlace(p.i).cost)).sort((a, b) => D0.toPlace(a.i).km - D0.toPlace(b.i).km);
+    const ziel = port.places.length ? port.places[0].place : nah[0]?.i;
+    const start = nah.find((p) => p.i !== ziel && G.nodes[p.node].places.length);
+    if (ziel === undefined || !start) continue;
+    const trip = new Trip({ start: start.node, place: start.i });
+    trip.setTarget(ziel, true);
+    if (!fahre(trip, (t, evs) => evs.some((e) => e.type === 'arrive'))) {
+      ok(false, `Inselregel: nie in ${G.places[ziel].name} angekommen`);
+      continue;
+    }
+    haefen++;
+    const D = trip.distances();
+    for (const p of G.places) {
+      const to = D.toPlace(p.i);
+      if (!isFinite(to.cost) || to.km > 400 || p.i === ziel) continue;
+      faelle++;
+      const u = trip.whatIf(p.i).ueber;
+      const weg = `${G.places[ziel].name} → ${p.name}: ${u.map((s) => G.nodes[s.node].name).join(' → ') || 'Straße'}`;
+      for (let k = 0; k + 1 < u.length; k++) ok(!(INSEL[u[k].node] && G.deFrom(u[k + 1].de) === u[k].node), `Umstieg auf einer Insel: ${weg}`);
+      ok(u.length === to.hops, `${weg}: ${u.length} Überfahrten, die Routensuche (Gebote) sieht ${to.hops}`);
+    }
+  }
+  ok(haefen >= 6 && faelle >= 400, `Inselregel: zu wenige Häfen oder Fälle (${haefen}, ${faelle})`);
+  // die Fälle der Durchsicht: von Cuxhaven nach Dithmarschen um die Elbe, nicht über Helgoland
+  const trip = tripAb('Cuxhaven');
+  for (const ort of ['Büsum', 'Heide', 'Wacken']) {
+    trip.setTarget(name(ort), false);
+    ok(!trip.ueberfahrten().some((s) => G.nodes[s.node].name === 'Helgoland'), `Cuxhaven → ${ort} über Helgoland`);
+  }
+  console.log(`2. Inselregel: ${haefen} Häfen, ${faelle} Ziele`);
+}
+
+// --- 3. Sperre vor dem Terminal ---------------------------------------------------------------------------------------
+{
+  // a) vom Horizont vor dem Zubringer (sobald die Fahrt ihn angelegt hat, gut 2 km davor) bis zum Ende des
+  //    Ankunftsterminals, alle 50 m: transitLocked meldet die Überfahrt genau dann, wenn ein Gebot auf einen Ort
+  //    diesseits über sie führte
+  let stellen = 0;
+  for (const [von, nach, hier] of [['Erlensee', 'New York City', 'Mainz'], ['Bremerhaven', 'Helgoland', 'Bremerhaven'], ['Erlensee', 'London', 'Paris']]) {
+    const trip = tripAb(von);
+    trip.setTarget(name(nach), false);
+    let drueben = false;
+    let gesperrt = 0;
+    let frei = 0;
+    let erste = null;
+    fahre(trip, (t) => {
+      const sec = t.section;
+      if (sec.kind === 'term' && sec.arrival) drueben = true;
+      else if (drueben) return true;
+      const z = zubringer(t);
+      if (!(z ? z.s0 - t.s < 4000 : sec.kind === 'term') || Math.round(t.s) % 50 > 5) return false;
+      const u = t.ueberfahrten();
+      const L = t.transitLocked();
+      const hin = t.whatIf(name(hier)).ueber.some((x) => u.length && x.de === u[0].de);
+      stellen++;
+      if (L) gesperrt++;
+      else frei++;
+      if (L && !erste) erste = z ? z.s0 - t.s : 0;
+      ok(!!L === hin, `${von} → ${nach}, ${z ? (z.s0 - t.s).toFixed(0) + ' m vor dem Zubringer' : 'auf ' + sec.kind}: gesperrt ${!!L}, ein Gebot auf ${hier} führte ${hin ? '' : 'nicht '}über die Überfahrt`);
+      return false;
+    });
+    ok(drueben && gesperrt > 40 && frei >= 5 && erste !== null && erste <= J.lockNode, `${von} → ${nach}: Sperre nicht gesehen (drüben ${drueben}, gesperrt ${gesperrt}, frei ${frei}, ab ${erste} m)`);
+  }
+  // b) whatIf gegen ein echtes setTarget um die Grenze der Sperre (dieselbe Fahrt je Stelle neu gefahren): Bis zum
+  //    17.12.2026 sah whatIf zwischen 1,5 und 2,4 km vor dem Terminal noch die Überfahrt, die ein Gebot dort aufhob
+  let neu = 0;
+  for (const [von, nach, hier] of [['Erlensee', 'New York City', 'Mainz'], ['Bremerhaven', 'Helgoland', 'Bremerhaven'], ['Erlensee', 'London', 'Paris']]) {
+    for (let d = 2400; d >= 0; d -= 120) {
+      const bis = () => {
+        const t = tripAb(von);
+        t.setTarget(name(nach), false);
+        return fahre(t, (q) => {
+          const z = zubringer(q);
+          return z && z.s0 - q.s <= d;
+        }) ? t : null;
+      };
+      const a = bis();
+      const b = bis();
+      if (!a || !b) {
+        ok(false, `${von} → ${nach}: ${d} m vor dem Zubringer nie erreicht`);
+        continue;
+      }
+      neu++;
+      const w = a.whatIf(name(hier));
+      b.setTarget(name(hier), false);
+      const echt = b.ueberfahrten().map((x) => x.de).join();
+      ok(w.ueber.map((x) => x.de).join() === echt && Math.abs(w.km - b.reach().km) < 0.01, `${von} → ${nach}, ${d} m vor dem Zubringer, Gebot auf ${hier}: whatIf ${w.km.toFixed(1)} km über ${w.ueber.length} Überfahrten, setTarget ${b.reach().km.toFixed(1)} km über ${echt ? echt.split(',').length : 0}`);
+    }
+  }
+  console.log(`3. Sperre: ${stellen} Stellen vor drei Terminals, ${neu} Gebote gegen whatIf`);
+}
+
+// --- 4. Im Spiel ruhen die Gebote vor dem Terminal ---------------------------------------------------------------------
+{
+  for (const [von, nach, seed] of [['Erlensee', 'New York City', 3], ['Bremerhaven', 'Helgoland', 5]]) {
+    const S = makeStream({ seed, driver: DRIVERS.zuegig, endless: true, start: G.places[name(von)].node, place: name(von) });
+    const g = S.game;
+    const nv = g.navi;
+    // wie nach der ersten Runde: das Gebot darf übersetzen
+    nv.opening = false;
+    nv.overbid(S.trip.s, 'Prüfstand', 10, nv.targets[name(nach)]);
+    const gebote = [];
+    const overbid = nv.overbid.bind(nv);
+    nv.overbid = (...a) => {
+      gebote.push({ t: g.t, gesperrt: !!nv.crossingLocked, wo: S.trip.section.kind, ziel: a[3].name });
+      return overbid(...a);
+    };
+    let gesperrt = 0;
+    let drueben = -1;
+    for (let k = 0; k < 6000 && S.step(0.5); k++) {
+      const sec = S.trip.section;
+      if (nv.crossingLocked) {
+        gesperrt++;
+        // ein Gebot stünde jetzt an
+        if (g.auction.phase === 'offen') g.T.bid = 0;
+      } else if (drueben < 0) g.T.bid = Math.max(g.T.bid, 99); // bis dahin bleibt das Ziel
+      if (drueben < 0 && sec.kind === 'term' && sec.arrival) {
+        drueben = gebote.length;
+        g.T.bid = 0;
+      }
+      if (drueben >= 0 && gebote.length > drueben) break;
+    }
+    const falsch = gebote.filter((x) => x.gesperrt);
+    ok(!falsch.length, `${von} → ${nach}: ${falsch.length} Gebote, während die Überfahrt feststand, etwa ${JSON.stringify(falsch[0])}`);
+    ok(gesperrt >= 60, `${von} → ${nach}: nur ${gesperrt} Schritte vor dem Terminal gesperrt`);
+    ok(drueben >= 0 && gebote.length > drueben, `${von} → ${nach}: ${drueben < 0 ? 'nie drüben angekommen' : 'drüben kommt kein Gebot mehr'}`);
+  }
+  console.log('4. Gebote im Spiel: geprüft');
+}
+
+// --- 5. Heimflüge ------------------------------------------------------------------------------------------------------
+{
+  /** Anteil der Gebote nach Zahl der Flüge am Ort ort, der Stream begann in Erlensee. */
+  const anteile = (ort, etappe) => {
+    const trip = tripAb(ort);
+    trip.home = name('Erlensee');
+    const nv = new WorldNavi({ trip: () => trip });
+    nv.opening = false;
+    nv.etappe = etappe;
+    const D = trip.distances();
+    const w = [0, 0, 0, 0, 0];
+    let sum = 0;
+    for (const t of nv.candidates()) {
+      w[D.toPlace(t.place).flights] += t.weight;
+      sum += t.weight;
+    }
+    return w.map((x) => x / sum);
+  };
+  for (const ort of ['Kapstadt', 'Funchal', 'Jerewan', 'Santo Domingo Este']) {
+    for (const etappe of [1, 3, 6]) {
+      const a = anteile(ort, etappe);
+      ok(a[2] === 0 && a[3] === 0 && a[1] > 0.99, `${ort}, Etappe ${etappe}: ${(100 * (a[2] + a[3])).toFixed(1)} % der Gebote weiter nach Übersee (zwei Flüge), ${(100 * a[1]).toFixed(1)} % heim`);
+    }
+  }
+  // in den USA: die Orte dort und die Flüge heim (gemessen 17.12.2026: 39,9 % heim)
+  for (const ort of ['Chicago', 'New York City']) {
+    const a = anteile(ort, 3);
+    ok(a[1] > 0.25 && a[1] < 0.55 && a[0] > 0.45, `${ort}, Etappe 3: ${(100 * a[1]).toFixed(1)} % heim, ${(100 * a[0]).toFixed(1)} % dort`);
+  }
+  console.log('5. Heimflüge: geprüft');
+}
+
+// --- 6. Fahrzeit über die Überfahrt -------------------------------------------------------------------------------------
+{
+  for (const [von, nach] of [['Erlensee', 'New York City'], ['Bremerhaven', 'Helgoland']]) {
+    const trip = tripAb(von);
+    trip.setTarget(name(nach), false);
+    let vor = null;
+    let nach1 = null;
+    fahre(trip, (t) => {
+      const sec = t.section;
+      const r = { s: t.s, ...t.reach() };
+      if (sec.kind === 'term' && !sec.arrival) vor = r;
+      // (erst ein Stück auf dem Ankunftsterminal: genau an seinem Anfang zählt reach die Überfahrt noch mit)
+      if (sec.kind === 'term' && sec.arrival && t.s > sec.s0 + 1) {
+        nach1 = { ...r, hop: G.edges[sec.de >> 1].km };
+        return true;
+      }
+      return false;
+    });
+    ok(vor && nach1, `${von} → ${nach}: nie über die Überfahrt`);
+    if (!vor || !nach1) continue;
+    const dSecs = vor.secs - nach1.secs;
+    const dUhr = vor.clock - nach1.clock;
+    const dKm = vor.km - nach1.km;
+    ok(dSecs > 0 && Math.abs(dSecs - dUhr) < 0.05, `${von} → ${nach}: Über die Überfahrt (${(nach1.s - vor.s).toFixed(0)} m Straße) fällt die Fahrzeit um ${dSecs.toFixed(1)} s, die Uhr um ${dUhr.toFixed(1)} s`);
+    ok(Math.abs(dKm - nach1.hop) < 0.05, `${von} → ${nach}: Die Entfernung fällt über die Überfahrt um ${dKm.toFixed(2)} km, die Überfahrt ist ${nach1.hop} km lang`);
+  }
+  console.log('6. Fahrzeit: geprüft');
+}
+
+// --- 7. Ladepark drüben ---------------------------------------------------------------------------------------------------
+{
+  for (const [von, nach] of [['Erlensee', 'London'], ['Erlensee', 'Kopenhagen']]) {
+    const trip = tripAb(von);
+    trip.setTarget(name(nach), false);
+    let park = null;
+    fahre(trip, (t) => {
+      if (Math.round(t.s) % 500 > 5) return false;
+      const u = t.ueberfahrten();
+      if (!u.length) return true;
+      if (t.transitLocked()) return false;
+      park = t.restsAhead(8).find((q) => q.park >= 0 && q.m > u[0].s0 - t.s) || null;
+      return !!park;
+    });
+    ok(park, `${von} → ${nach}: kein Ladepark drüben angeboten (der Prüfstand braucht einen)`);
+    if (!park) continue;
+    trip.setStop(park.park);
+    const r = trip.reach();
+    ok(isFinite(r.km) && trip.plan().done && trip.ueberfahrten().length >= 1, `${von} → ${nach}: Ladestopp ${PARKS[park.park].name} drüben geplant, Weg ${r.km} km, ${trip.ueberfahrten().length} Überfahrten`);
+  }
+  console.log('7. Ladepark drüben: geprüft');
+}
+
+// --- 8. Jede Art angesagt, gefahren, und drüben das Land der Ankunft ---------------------------------------------------
+{
+  // (Durchsicht DA4, L3: Strich die Ansage der Überfahrt oder hieß der Eurotunnel „Autozug nach Folkestone“ oder blieb
+  // das Land der Abfahrt hinter dem Ankunftsterminal stehen – Blitzer- und Baustellenschilder, Landfarbe im Navi –,
+  // merkte es kein Prüfstand)
+  for (const [von, nach, kind, head] of [['Bremerhaven', 'Helgoland', 'faehre', 'Fähre nach Helgoland'], ['Büsum', 'Sylt', 'zug', 'Autozug nach Sylt'], ['Erlensee', 'London', 'zug', 'Eurotunnel nach Folkestone'], ['Erlensee', 'New York City', 'flug', 'Luftfracht nach New York City']]) {
+    const trip = tripAb(von);
+    trip.setTarget(name(nach), false);
+    const nav = new NavModel(trip);
+    let angesagt = 0;
+    let falsch = '';
+    let schwarz = 0;
+    let fern = 0;
+    let gefahren = null;
+    let drueben = null;
+    let wechsel = null;
+    fahre(trip, (t, evs) => {
+      const sec = t.section;
+      // die Abblende (spiegel.js, main.js spiegelTick): am Übergang schwarz, ob die Fahrseite wechselt oder nicht;
+      // fern davon nichts
+      const f = abblende(t);
+      schwarz = Math.max(schwarz, f);
+      const z = zubringer(t);
+      if (z && z.s0 - t.s > 300) fern = Math.max(fern, f);
+      for (const e of evs) {
+        if (e.type === 'transit' && !gefahren) gefahren = e;
+        if (e.type === 'country') wechsel = { ...e, s: t.s }; // (der letzte vor dem Ankunftsterminal)
+      }
+      if (sec.kind === 'term' && sec.arrival && t.s > sec.s0 + FADE) {
+        drueben = { cc: t.country, soll: G.nodes[sec.node].cc, from: G.nodes[sec.de & 1 ? G.edges[sec.de >> 1].b : G.edges[sec.de >> 1].a].cc, s0: sec.s0 };
+        return true;
+      }
+      if (Math.round(t.s) % 50 > 5) return false;
+      const ins = nav.instruction();
+      if (ins.turn === kind) {
+        angesagt++;
+        if (ins.head !== head) falsch = ins.head;
+      }
+      return false;
+    });
+    ok(angesagt >= 10 && !falsch, `${von} → ${nach}: ${angesagt}× „${head}“ angesagt${falsch ? `, auch „${falsch}“` : ''}`);
+    ok(schwarz > 0.9 && fern === 0, `${von} → ${nach}: Abblende am Übergang höchstens ${schwarz.toFixed(2)}, fern davon ${fern.toFixed(2)}`);
+    ok(gefahren && gefahren.kind === kind && G.nodes[gefahren.to].name === head.split(' nach ')[1], `${von} → ${nach}: gefahren ${gefahren ? gefahren.kind + ' nach ' + G.nodes[gefahren.to].name : 'nichts'}`);
+    ok(drueben && drueben.cc === drueben.soll, `${von} → ${nach}: auf dem Ankunftsterminal gilt das Land ${drueben && drueben.cc}, es ist ${drueben && drueben.soll}`);
+    if (drueben && drueben.from !== drueben.soll) ok(wechsel && wechsel.to === drueben.soll && wechsel.s >= drueben.s0, `${von} → ${nach}: kein Landeswechsel ${drueben.from} → ${drueben.soll} am Ankunftsterminal (${JSON.stringify(wechsel && { to: wechsel.to, s: wechsel.s })})`);
+  }
+  console.log('8. Ansage, Fahrt und Land drüben: geprüft');
+}
+
+if (fails) {
+  console.error(`ueberfahrten-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
+  process.exit(1);
+}
+console.log(`ueberfahrten-test: ${checks} Prüfungen, alles in Ordnung · ${((Date.now() - t0) / 1000).toFixed(1)} s`);

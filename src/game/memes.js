@@ -550,8 +550,9 @@ export class Memes {
     const r = this.rad;
     if (r) {
       if (g.t < r.at) return;
-      // die Runde ist vorbei, ehe das Rad stand (Zuschlag, Ankunft): Es dreht aus, ohne etwas zu ändern
-      const open = g.auction.phase === 'offen' && !g.navi.stopping && !g.tv;
+      // die Runde ist vorbei, ehe das Rad stand (Zuschlag, Ankunft), oder eine Überfahrt steht inzwischen fest (ziel.js
+      // wheelTarget): Es dreht aus, ohne etwas zu ändern
+      const open = g.auction.phase === 'offen' && !g.navi.stopping && !g.tv && !g.navi.crossingLocked;
       if (r.k >= r.steps || !open) {
         this.rad = null;
         if (open) this.radWin(r);
@@ -568,7 +569,7 @@ export class Memes {
     }
     if (!this.live || g.t < this.radT) return;
     const nv = g.navi;
-    if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || this.scene()) return;
+    if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || this.scene()) return;
     // (nicht mitten in einem Rennen: Chaos, Duell, BontanaBack)
     // (auch nicht, wenn gleich ein festes Gegengebot kommt: Siegen hält das nächste Gebot mit T.bid = 99 an)
     if (g.duel || ['chaos', 'duel', 'bontana'].includes(g.bidPlan?.kind) || g.T.bid > 90) return;
