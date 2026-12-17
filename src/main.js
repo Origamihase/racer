@@ -56,7 +56,7 @@ import { loadKeyLayout } from './ui/controls.js';
 import { SHOP, UPGRADE_LIMITS, shopPrice, canBuy } from './data.js';
 import { loadLandscape } from './map/landscape.js';
 import { upcomingStart, useStart, chooseStart } from './game/starts.js';
-import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach } from './map/roadahead.js';
+import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach, setWorks } from './map/roadahead.js';
 import { recordVisit } from './ui/mapscreen.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
@@ -237,6 +237,8 @@ setTownLayout((trip, sec) => naviLayout(sec, xxl.town(sec)));
 // und das Wasser unter den Brücken so weit, wie die Welt es gerade zeigt
 setBridgeReach((key) => xxl.bridges.reachOf(key));
 setBandReach((key) => xxl.bands.reachOf(key));
+// und die Baustelle, wenn eine eingerichtet ist (game/baustelle.js: zone.s0, Beginn der Verengung)
+setWorks(() => game.bau.zone);
 // Kurvenschilder rücken von Möbeln am Rand weg: vom Raster der Landschaft und von Blitzern, Tempo-Schildern und
 // Elsa, die das Spiel dort bestellt hat
 const EDGE_REQUESTS = new Set(['blitzer', 'speed', 'elsa']);

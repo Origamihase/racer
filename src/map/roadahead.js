@@ -20,23 +20,67 @@
 import { J, PROFILES } from '../game/trip.js';
 import { places } from './graph.js';
 import { riverOfSec, riverAt } from './rivers.js';
-import { bridgesOf } from '../world/xxl/bridgeplan.js';
+import { bridgesOf, waterEnd } from '../world/xxl/bridgeplan.js';
+import { BRIDGE } from './crossings.js';
+import { BAU, BAU_LEN, bauGasse } from '../world/baustelle-plan.js';
 import { bandsOf, centreline } from '../world/xxl/bandplan.js';
 import { anschluesseOf } from '../world/xxl/anschlussplan.js';
 import { automatOf } from '../world/xxl/kaugummi.js';
+import { squareOf } from '../world/xxl/plan.js';
+import { chargeOf, CHARGE } from '../world/xxl/charge.js';
 
 /** Abtastung der Linie in Metern. */
 export const STEP = 10;
+/** Ohne Welt (Prüfstände): das Wasser jeder Brücke so weit, wie die Welt es höchstens zeigt. */
+const FULL_REACH = [BRIDGE.reach, BRIDGE.reach];
 /**
- * Fluss eines Orts in der Nahansicht: Stützstellen längs des Flusses (Meter links und rechts der Straße, weit über
- * den Bildrand hinaus) und die Stelle seines Namens (auf dem Wasser rechts neben der Brücke).
+ * Flüsse in der Nahansicht: Stützstellen längs des Flusses (Meter links und rechts der Straße) bis dorthin, wo die Welt
+ * sie zeigt – bis in den Dunst (BRIDGE.reach, rivers.js RIVER.reach: 1500 m, im Bild des Navis immer jenseits des
+ * Rands oder unter Ansage und Dunst; bis zum 16.12.2026 endeten sie bei 900 m, weit voraus mitten im Bild), label:
+ * Anker des Namens eines Orts-Flusses (auf dem Wasser rechts neben der Brücke; wo der Name steht, sucht das Navi,
+ * navview.js drawRiverNames), tip: so viele Stützstellen hat das runde Ende, wo das Wasser vor einer fremden Straße
+ * endet (bridgeplan.js waterEnd).
  */
-export const RIVER_SCENE = { X: [-900, -450, -200, -60, 0, 60, 200, 450, 900], label: 62 };
+export const RIVER_SCENE = { X: [-1500, -1200, -900, -650, -450, -300, -200, -120, -60, 0, 60, 120, 200, 300, 450, 650, 900, 1200, 1500], label: 62, tip: 10 };
+
+/**
+ * Umriss des Wassers unter der Brücke br, so weit, wie die Welt es zeigt (reach: [links, rechts, capX], bridges.js
+ * setReach): [X, hs, …] von links nach rechts (X längs des Flusses, hs halbe Breite des Wassers dort). Reicht es bis
+ * BRIDGE.reach, läuft es in den Dunst; endet es früher, weil dort eine fremde Straße liegt, läuft es davor rund zu wie
+ * in der Welt (bridgeplan.js waterEnd: dieselbe Ellipse) – vorher brach das Navi es gerade ab, ein Stück weiter als
+ * die Welt.
+ */
+export function riverOutline(br, reach) {
+  const side = (Xe) => {
+    const out = [];
+    const e = Xe < BRIDGE.reach ? waterEnd(br, Xe, reach[2] ?? 0) : null;
+    const stop = e ? e.Xs : BRIDGE.reach;
+    for (const X of RIVER_SCENE.X) if (X > 0 && X < stop) out.push(X, br.half);
+    out.push(stop, br.half);
+    if (e) {
+      // zur Spitze hin dichter, dort biegt die Ellipse am stärksten (wie in der Welt)
+      for (let k = 1; k <= RIVER_SCENE.tip; k++) {
+        const x = e.a * Math.sin((Math.PI / 2) * (k / RIVER_SCENE.tip));
+        out.push(e.Xs + x, br.half * Math.sqrt(Math.max(0, 1 - (x / e.a) * (x / e.a))));
+      }
+    }
+    return out;
+  };
+  const L = side(reach[0]);
+  const R = side(reach[1]);
+  const out = [];
+  for (let i = L.length - 2; i >= 0; i -= 2) out.push(-L[i], L[i + 1]);
+  out.push(0, br.half);
+  return out.concat(R);
+}
 
 let source = null;
 let layoutSource = null;
 let reachSource = null;
 let bandSource = null;
+let worksSource = null;
+/** Stützstellen der Baustelle in der Nahansicht (Meter längs, wie die rot-weißen Felder ihrer Streifen). */
+export const WORKS_STEP = 6;
 const RP = [0, 0];
 const straight = { n: 0, x: new Float64Array(0), z: new Float64Array(0), psi: NaN };
 
@@ -76,12 +120,21 @@ export function townLayout(trip, sec) {
 }
 
 /**
- * Schließt die Brücken der Welt an: fn(key) → [links, rechts], wie weit (Meter längs des Flusses ab der Straße) die Welt
- * das Wasser der Brücke key (bridgeplan.js: b.key + '@' + Math.round(b.sc)) gerade zeigt, oder null (nicht gebaut).
- * Ohne Welt zeigt die Nahansicht das Wasser jeder Brücke auf einer gezeichneten Straße bis RIVER_SCENE.X.
+ * Schließt die Brücken der Welt an: fn(key) → [links, rechts, capX], wie weit (Meter längs des Flusses ab der Straße) die
+ * Welt das Wasser der Brücke key (bridgeplan.js: b.key + '@' + Math.round(b.sc)) gerade zeigt und wie weit die Kappen
+ * der Brücke reichen (für das runde Ende, riverOutline), oder null (nicht gebaut). Ohne Welt zeigt die Nahansicht das
+ * Wasser jeder Brücke auf einer gezeichneten Straße bis BRIDGE.reach.
  */
 export function setBridgeReach(fn) {
   reachSource = fn || null;
+}
+
+/**
+ * Schließt die Baustelle des Spiels an (game/baustelle.js): fn() → { s0 } (Beginn der Verengung, Meter der Fahrt auf der
+ * Autobahn, auf der der Wagen fährt) oder null. Ohne Anschluss zeigt die Nahansicht keine.
+ */
+export function setWorks(fn) {
+  worksSource = fn || null;
 }
 
 /**
@@ -95,6 +148,8 @@ export function setBandReach(fn) {
 /** Mitte der Fahrbahn eines Querschnitts (Mittel der Spuren in unserer Richtung und der Gegenrichtung). */
 const MID = {};
 for (const [k, P] of Object.entries(PROFILES)) MID[k] = k === 'ab' ? 0 : P.lanes.reduce((a, l) => a + l.x, 0) / P.lanes.length;
+/** Die Ladesäulen eines Ladeparks quer zur Straße: ihre Reihe hinter der Vorderkante an der Häuserflucht (charge.js). */
+export const LADE_X = CHARGE.front - CHARGE.post[1];
 
 /**
  * Punkt (d, X) der Nahansicht auf der Linie L des Adapters: out = [x, z] in Spielmetern relativ zum Auto. Vor dem Auto
@@ -146,8 +201,17 @@ function chord(L, i) {
  * towns: [{place, sec, pts, streets: [{pts, w}], square: {d, X, r} | null, river: {name, near: [d, X, …], far: [d, X,
  * …]} | null}], marks: [{type, d, X, …}], carX}. river: der Fluss des Orts (rivers.js – dasselbe Band, das die Welt
  * baut) als seine beiden Wasserkanten diesseits und jenseits, von links nach rechts; dazu die Marke 'river' (sein Name).
- * waters: [{name, near, far, key}]: das Wasser unter den Brücken der gezeichneten Straßen (bridgeplan.js, so weit, wie die
- * Welt es zeigt: setBridgeReach), ebenso als Ufer diesseits und jenseits; auf dem eigenen Weg dazu die Marke 'river'.
+ * waters: [{name, near, far, key, X, hs, br, reach, road, lin}]: das Wasser unter den Brücken der gezeichneten Straßen
+ * (bridgeplan.js, so weit, wie die Welt es zeigt: setBridgeReach, mit ihrem runden Ende: riverOutline), ebenso als Ufer
+ * diesseits und jenseits; X und hs: Lage längs des Flusses und halbe Breite je Stützstelle (dieselbe in near und far);
+ * br, reach, road (die Fahrbahn darüber in roads), lin = [d0, l0, dd/dX, dl/dX, dd/dD, dl/dD]: die Kreuzung und die
+ * Richtungen des Flusses dort, damit das Navi ihn starr wie auf einer Karte legen kann; auf dem eigenen Weg dazu
+ * die Marke 'river' (Anker: wo die Straße den Fluss kreuzt; water: ihr Wasser, darauf sucht das Navi den Platz des
+ * Namens). Ebenso der Fluss eines Orts (town.river mit X und hs, Anker RIVER_SCENE.label).
+ * works: [{s0, u, left, gl, gr, right}]: die Baustelle (setWorks) auf der Autobahn, je Stützstelle u (Meter ab ihrem
+ * Beginn s0, d = s0 + u) die linke Kante der Fahrbahn, die Ränder der Gasse und die rechte Kante ([d, X, …]): gesperrt
+ * ist, was zwischen Kante und Gasse liegt; dazu die Marke 'bau' am Beginn der Verengung, und die Route führt durch die
+ * Gasse.
  * kind: Querschnitt ('ab', 'rampe', 'verbindung', 'land', 'stadt'); role: 'cur' | 'branch' | 'ghost' | 'ahead';
  * fade 0…1 (verlassene Wege verschwinden, wo die Welt sie verschwinden lässt); marks: 'exit' (angesagte Ausfahrt;
  * name: ihr Schildtext), 'pin' (Zielpunkt), 'term' (Terminal), 'town' (Ortsanfang). ins: die Ansage des Navis (für
@@ -158,7 +222,7 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
   const lo = s - behind;
   const hi = s + ahead;
   const sh = trip.shears();
-  const scene = { roads: [], route: [], trail: [], towns: [], waters: [], marks: [], carX: 0 };
+  const scene = { roads: [], route: [], trail: [], towns: [], waters: [], works: [], marks: [], carX: 0 };
   const lat = (sec, so, x) => {
     const l = trip.locate(sec, so, x);
     const f = sh.get(l.frame);
@@ -188,35 +252,47 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
   };
   // das Wasser unter den Brücken eines Abschnitts, soweit die Straße darüber in [a, b] gezeichnet ist
   const seen = new Set();
-  const waters = (sec, a, b, own) => {
+  const waters = (sec, a, b, own, road) => {
     for (const br of bridgesOf(sec)) {
       if (br.sc < a || br.sc > b) continue;
       const key = br.key + '@' + Math.round(br.sc);
       if (seen.has(key)) continue;
       seen.add(key);
-      const reach = reachSource ? reachSource(key) : [Infinity, Infinity];
+      const reach = reachSource ? reachSource(key) : FULL_REACH;
       if (!reach) continue;
-      const Xs = [-reach[0]];
-      for (const X of RIVER_SCENE.X) if (X > -reach[0] && X < reach[1]) Xs.push(X);
-      Xs.push(reach[1]);
-      for (let i = 0; i < Xs.length; i++) Xs[i] = Math.min(Math.max(Xs[i], RIVER_SCENE.X[0]), RIVER_SCENE.X[RIVER_SCENE.X.length - 1]);
-      // Fluss → Straße: x = X·cos − D·sin, s = sc + D·cos + X·sin
-      const bank = (D) => {
-        const q = [];
-        for (const X of Xs) {
-          const so = br.sc + D * br.cos + X * br.sin;
-          const Xl = lat(sec, so, X * br.cos - D * br.sin);
-          if (Number.isFinite(Xl)) q.push(so - s, Xl);
-        }
-        return q;
-      };
-      const w = { name: br.name, key, near: bank(-br.half), far: bank(br.half) };
-      if (w.near.length < 4 || w.far.length < 4) continue;
+      // Fluss → Straße: x = X·cos − D·sin, s = sc + D·cos + X·sin; beide Ufer je Stützstelle (nur wo beide liegen)
+      const XH = riverOutline(br, reach);
+      const w = { name: br.name, key, near: [], far: [], X: [], hs: [] };
+      for (let i = 0; i < XH.length; i += 2) {
+        const X = XH[i];
+        const hs = XH[i + 1];
+        const sn = br.sc - hs * br.cos + X * br.sin;
+        const sf = br.sc + hs * br.cos + X * br.sin;
+        const xn = lat(sec, sn, X * br.cos + hs * br.sin);
+        const xf = lat(sec, sf, X * br.cos - hs * br.sin);
+        if (!Number.isFinite(xn) || !Number.isFinite(xf)) continue;
+        w.near.push(sn - s, xn);
+        w.far.push(sf - s, xf);
+        w.X.push(X);
+        w.hs.push(hs);
+      }
+      if (w.near.length < 4) continue;
+      // für das Navi, das den Fluss starr wie auf einer Karte legt (navview.js waterGround): die Brücke, wie weit die
+      // Welt das Wasser zeigt, die Straße darüber und die Lage des Flusses an ihr (Kreuzung d0, l0 und je Meter längs
+      // X und quer D, in der Lage der Nahansicht)
+      const l0 = lat(sec, br.sc, 0);
+      const lX = lat(sec, br.sc + br.sin, br.cos);
+      const lD = lat(sec, br.sc + br.cos, -br.sin);
+      if (Number.isFinite(l0) && Number.isFinite(lX) && Number.isFinite(lD)) {
+        w.br = br;
+        w.reach = reach;
+        w.road = road;
+        w.lin = [br.sc - s, l0, br.sin, lX - l0, br.cos, lD - l0];
+      }
       scene.waters.push(w);
-      const L = RIVER_SCENE.label;
-      if (own && br.name && L < reach[1]) {
-        const so = br.sc + L * br.sin;
-        scene.marks.push({ type: 'river', name: br.name, d: so - s, X: lat(sec, so, L * br.cos) });
+      if (own && br.name) {
+        const X0 = lat(sec, br.sc, 0);
+        if (Number.isFinite(X0)) scene.marks.push({ type: 'river', name: br.name, d: br.sc - s, X: X0, water: w });
       }
     }
     // Flüsse neben der Straße (bandplan.js): dasselbe Band wie in der Welt, mit den Armen so weit, wie sie reichen
@@ -247,6 +323,10 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
   };
   scene.carX = lat(trip.section, s, trip.x);
   if (!Number.isFinite(scene.carX)) scene.carX = trip.x;
+  // die Baustelle (setWorks): ihre Gasse, durch die auch die Route führt
+  const work = worksSource ? worksSource() : null;
+  const GB = { left: 0, right: 0 };
+  const gasse = work ? (so) => (bauGasse(so - work.s0, GB) ? (GB.left + GB.right) / 2 : MID.ab) : null;
 
   // Die Autobahn (die Welt zeigt immer höchstens eine, trip.autobahnView)
   const av = trip.autobahnView();
@@ -267,8 +347,41 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
         const g = trip.ghosts.find((q) => q.fork && q.fork.taken === 'exit');
         if (g) fade = Math.min(Math.max((g.until - s) / 150, 0), 1);
       }
-      scene.roads.push({ kind: 'ab', role: av.role, fade, pts });
-      for (const c of av.secs) if (c.kind === 'ab') waters(c, a, b, av.role !== 'ghost');
+      const road = { kind: 'ab', role: av.role, fade, pts };
+      scene.roads.push(road);
+      for (const c of av.secs) if (c.kind === 'ab') waters(c, a, b, av.role !== 'ghost', road);
+      // Die Baustelle (Besitzer, 16.12.2026: „Bitte zeichne auch die Baustellen im Navi ein“): die gesperrten Spuren
+      // vom Rand der Fahrbahn bis an die Gasse, links und – wo sie nach links schwenkt – rechts, so wie die Baken in
+      // der Welt stehen (world/baustelle-plan.js), und ihr Zeichen dort, wo die Verengung beginnt
+      if (work && av.role !== 'ghost') {
+        const w = { s0: work.s0 - s, u: [], left: [], gl: [], gr: [], right: [] };
+        for (const c of av.secs) {
+          if (c.kind !== 'ab') continue;
+          const u0 = Math.max(c.s0, a, work.s0) - work.s0;
+          const u1 = Math.min(c.s1, b, work.s0 + BAU_LEN) - work.s0;
+          if (!(u1 > u0)) continue;
+          for (let u = Math.ceil(u0 / WORKS_STEP) * WORKS_STEP; ; u = Math.min(u + WORKS_STEP, u1)) {
+            const so = work.s0 + u;
+            if (bauGasse(u, GB)) {
+              const q = [lat(c, so, BAU.edge), lat(c, so, GB.left), lat(c, so, GB.right), lat(c, so, BAU.roadRight)];
+              if (q.every(Number.isFinite) && !(w.u.length && u <= w.u[w.u.length - 1])) {
+                w.u.push(u);
+                w.left.push(so - s, q[0]);
+                w.gl.push(so - s, q[1]);
+                w.gr.push(so - s, q[2]);
+                w.right.push(so - s, q[3]);
+              }
+            }
+            if (u >= u1) break;
+          }
+        }
+        if (w.u.length >= 2) scene.works.push(w);
+        const c0 = av.secs.find((c) => c.kind === 'ab' && work.s0 >= c.s0 && work.s0 < c.s1);
+        if (c0 && work.s0 >= lo && work.s0 <= hi) {
+          const X = lat(c0, work.s0, MID.ab);
+          if (Number.isFinite(X)) scene.marks.push({ type: 'bau', d: work.s0 - s, X });
+        }
+      }
       // Anlagen der Anschlussstellen (anschlussplan.js): Querstraße bzw. kreuzende Autobahn und die Rampen der
       // Gegenrichtung, genau die Stränge, die die Welt baut, im Rahmen der Autobahn (quer zur Fahrt: ohne Linien)
       for (const an of anschluesseOf(av.secs, a, b)) {
@@ -295,25 +408,30 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       const b = Math.min(sec.s1, hi, end);
       if (!(b > a) || !trip.visible(sec, path)) continue;
       const pts = sample(sec, a, b, MID[sec.profile], []);
-      if (pts.length >= 4) scene.roads.push({ kind: sec.profile, role, fade, pts, sec });
-      waters(sec, a, b, own);
+      const road = pts.length >= 4 ? { kind: sec.profile, role, fade, pts, sec } : null;
+      if (road) scene.roads.push(road);
+      waters(sec, a, b, own, road);
       if (sec.kind === 'stadt' && sec.place >= 0) {
         const town = { place: sec.place, sec, role, pts: pts.slice(), streets: [], square: null, river: null };
         // der Fluss nur, wo auch die Straße des Orts über ihn gezeichnet ist
         const rv = riverOfSec(sec, places);
         if (rv && sec.s0 + rv.u > a && sec.s0 + rv.u < b) {
-          const bank = (D) => {
-            const q = [];
-            for (const X of RIVER_SCENE.X) {
-              riverAt(rv, X, D, RP);
-              const Xl = lat(sec, sec.s0 + RP[1], RP[0]);
-              if (Number.isFinite(Xl)) q.push(sec.s0 + RP[1] - s, Xl);
-            }
-            return q;
-          };
-          town.river = { name: rv.name, near: bank(-rv.half), far: bank(rv.half) };
+          const R = { name: rv.name, near: [], far: [], X: [], hs: [] };
+          for (const X of RIVER_SCENE.X) {
+            riverAt(rv, X, -rv.half, RP);
+            const un = RP[1];
+            const xn = lat(sec, sec.s0 + un, RP[0]);
+            riverAt(rv, X, rv.half, RP);
+            const xf = lat(sec, sec.s0 + RP[1], RP[0]);
+            if (!Number.isFinite(xn) || !Number.isFinite(xf)) continue;
+            R.near.push(sec.s0 + un - s, xn);
+            R.far.push(sec.s0 + RP[1] - s, xf);
+            R.X.push(X);
+            R.hs.push(rv.half);
+          }
+          town.river = R;
           riverAt(rv, RIVER_SCENE.label, 0, RP);
-          if (own) scene.marks.push({ type: 'river', name: rv.name, d: sec.s0 + RP[1] - s, X: lat(sec, sec.s0 + RP[1], RP[0]) });
+          if (own) scene.marks.push({ type: 'river', name: rv.name, d: sec.s0 + RP[1] - s, X: lat(sec, sec.s0 + RP[1], RP[0]), water: R });
         }
         // Straßen und Platz aus dem Stadtbaukasten (über setTownLayout), in die Lage der Nahansicht umgerechnet
         const L = townLayout(trip, sec);
@@ -365,11 +483,16 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       if (target) b = Math.min(b, sec.spotS);
       if (b > a) {
         let x = MID[sec.profile];
+        // (durch die Gasse einer Baustelle)
+        const zoned = gasse && sec.kind === 'ab' && sec.s1 > work.s0 && sec.s0 < work.s0 + BAU_LEN;
         if (sec.kind === 'ab' && exitFork(f)) {
-          // vor der geplanten Ausfahrt nach rechts auf den Verzögerungsstreifen (die Spur, die abgeht)
-          const t0 = f.s - J.decel - 150;
-          x = (so) => J.L0 * smooth((so - t0) / (J.decel + 150));
-        }
+          // vor der geplanten Ausfahrt nach rechts auf den Verzögerungsstreifen (die Spur, die abgeht); liegt davor noch
+          // eine Baustelle, erst hinter ihr (an ihrem Ende ist die Gasse wieder die ganze Fahrbahn: kein Sprung)
+          const zEnd = work ? work.s0 + BAU_LEN : -Infinity;
+          const t0 = Math.max(f.s - J.decel - 150, zoned ? zEnd : -Infinity);
+          const xe = (so) => J.L0 * smooth((so - t0) / Math.max(f.s - t0, 1));
+          x = zoned ? (so) => (so < zEnd ? gasse(so) : xe(so)) : xe;
+        } else if (zoned) x = gasse;
         if (a < s) {
           sample(sec, a, Math.min(b, s), x, scene.trail);
           a = Math.min(b, s);
@@ -416,22 +539,43 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
     const end = role === 'cur' ? p.s1 : trip.drawnEnd(p);
     for (const sec of p.sections) {
       if (sec.s0 > hi || sec.s1 < lo || sec.s0 > end) continue;
-      if (sec.kind === 'stadt' && sec.place === trip.target && trip.target >= 0 && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi) {
-        const L = townLayout(trip, sec);
+      // Zeichen am Straßenrand nur, wo auch die Straße gezeichnet ist (wie der Platz eines Orts)
+      let vis = null;
+      const drawn = (so) => so >= Math.max(sec.s0, lo) && so <= Math.min(sec.s1, hi, end) && (vis ??= trip.visible(sec, p));
+      const town = sec.kind === 'stadt' && sec.place >= 0;
+      const L = town ? townLayout(trip, sec) : null;
+      const pin = town && sec.place === trip.target && trip.target >= 0 && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
+      if (pin) {
         const sp = L && L.fountain ? L.fountain : { s: sec.spotS, x: MID.stadt };
         scene.marks.push({ type: 'pin', d: sp.s - s, X: lat(sec, sp.s, sp.x), place: sec.place, layout: L });
       }
-      if (sec.kind === 'park' && sec.park === trip.stop && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi) {
-        scene.marks.push({ type: 'park', park: sec.park, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt) });
-      }
+      const stop = sec.kind === 'park' && sec.park === trip.stop && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
+      if (stop) scene.marks.push({ type: 'park', park: sec.park, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt) });
       // der Halt an der geplanten Ladesäule eines Orts (trip.post)
-      if (sec.kind === 'stadt' && trip.post >= 0 && sec.place === trip.post && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi) {
-        scene.marks.push({ type: 'park', park: -1, d: sec.postS - s, X: lat(sec, sec.postS, MID.stadt) });
+      const post = town && trip.post >= 0 && sec.place === trip.post && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi;
+      if (post) scene.marks.push({ type: 'park', park: -1, d: sec.postS - s, X: lat(sec, sec.postS, MID.stadt) });
+      // Zeichen am Straßenrand (Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen, jede Ladesäule und jeden
+      // Kaugummiautomaten im Navi“): jedes dort, wo die Welt es baut; Xr: die Mitte der Straße daneben (auf ihrer
+      // anderen Seite steht das Zeichen nie), key: bleibt von Bild zu Bild derselbe
+      const side = (type, so, x, key, more) => scene.marks.push({ type, d: so - s, X: lat(sec, so, x), Xr: lat(sec, so, MID[sec.profile]), key, ...more });
+      // jeder Brunnen eines Orts (Insel und kleine Plätze, towns.js naviLayout); am Hauptbrunnen des Ziels steckt
+      // stattdessen die Fahne. Ohne Baukasten der Brunnen der Insel, wie ihn der Straßenbau plant (plan.js squareOf).
+      if (town) {
+        const sq = L && L.fountains ? null : squareOf(sec);
+        const list = L && L.fountains ? L.fountains : sq ? [{ s: sq.s, x: sq.x, goal: true }] : [];
+        for (const f of list) {
+          if ((pin && f.goal) || !drawn(f.s)) continue;
+          side('brunnen', f.s, f.x, 'b' + sec.id + ':' + Math.round(f.s) + ':' + Math.round(f.x), { main: !!f.goal });
+        }
       }
+      // jede Ladesäule: der Ladepark eines Orts, am Start und hinter den Ausfahrten und an den Rasthöfen der
+      // Landstraße (charge.js chargeOf), mit der Mitte des Parks hinter dem Gehweg; am geplanten Halt der grüne Kreis
+      const c = town || sec.kind === 'park' ? chargeOf(sec) : null;
+      if (c && !stop && !post && drawn(sec.s0 + c.u)) side('lade', sec.s0 + c.u, LADE_X, 'l' + sec.id, { park: sec.kind === 'park' ? sec.park : -1 });
       // der Kaugummiautomat eines Orts (world/xxl/kaugummi.js) an seinem Pfosten rechts der Straße
-      if (sec.kind === 'stadt' && sec.place >= 0) {
+      if (town) {
         const a = automatOf(sec);
-        if (a && a.s >= lo && a.s <= hi) scene.marks.push({ type: 'kaugummi', d: a.s - s, X: lat(sec, a.s, a.x) });
+        if (a && drawn(a.s)) side('kaugummi', a.s, a.x, 'k' + sec.id);
       }
       if (sec.kind === 'term' && !sec.arrival && sec.spotS !== undefined && sec.spotS >= lo && sec.spotS <= hi) {
         scene.marks.push({ type: 'term', transit: sec.transit, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt) });
