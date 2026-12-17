@@ -121,3 +121,34 @@ export function profileOf(b) {
   if (b.aue) for (const u of [0.2, 0.4, 0.6, 0.8, 1]) f.push((b.bank + u * b.aue) / span);
   return f;
 }
+
+/**
+ * Ende des Wassers einer Seite, das an der Stützstelle Xe (Meter längs des Flusses ab der Straße) endet, weil dort eine
+ * fremde Straße liegt (bridges.js setReach): Das Bett läuft davor rund zu wie das Ende eines Altarms. capX: so weit
+ * reichen die Kappen der Brücke (dahinter erst darf es zulaufen). { Xs, len, Bx, a }: ab Xs wird das Wasser schmaler,
+ * bei X = Xs + x hat es noch die halbe Breite half·√(1 − (x / a)²) und ist bei Xs + a zu (a = len − Bx); die
+ * Oberkante der Böschung läuft auf einer Ellipse bis Xe = Xs + len. Dieselbe Rechnung für die Welt (bridges.js) und
+ * das Navi (map/roadahead.js): Was die Nahansicht als Ende des Flusses zeigt, ist das Ende in der Welt.
+ */
+export function waterEnd(b, Xe, capX) {
+  const hb = b.edge;
+  const Xs = Math.min(Math.max(capX, Xe - 1.2 * hb), Xe - 20);
+  const len = Xe - Xs;
+  const Bx = Math.min(hb - b.half, len / 2);
+  return { Xs, len, Bx, a: len - Bx };
+}
+
+/** Stützstellen des Wassers einer Brücke längs des Flusses je Seite (Meter von der Straße): an ihnen endet es, wenn es muss. */
+export const STATIONS = [0, 34, 70, 110, 160, 230, 320, 440, 600, 800, 1050, 1300, BRIDGE.reach];
+
+/**
+ * Bis zu welcher Stützstelle (Index in STATIONS) das Wasser einer Seite reicht, wenn es höchstens m Meter weit darf: die
+ * letzte davor, mindestens aber die erste unter den Kappen der Brücke hervor (capX). So enden Welt (bridges.js update)
+ * und Navi (navview.js waterGround) es vor einer fremden Straße.
+ */
+export function stationOf(m, capX) {
+  const nMin = Math.max(1, STATIONS.findIndex((v) => v >= capX));
+  let n = 1;
+  for (let i = 1; i < STATIONS.length; i++) if (STATIONS[i] <= m) n = i;
+  return Math.max(n, nMin);
+}
