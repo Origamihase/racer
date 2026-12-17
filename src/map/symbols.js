@@ -350,6 +350,77 @@ export function drawRiverName(ctx, name, x, y, a, size, color, water) {
   ctx.restore();
 }
 
+/**
+ * Die Baustelle im Navi (Besitzer, 16.12.2026: „Bitte zeichne auch die Baustellen im Navi ein“): das Warnzeichen
+ * „Arbeitsstelle“ (Zeichen 123) – rotes Dreieck mit weißem Rand, darin der Arbeiter mit Schaufel am Haufen. Mitte des
+ * Umkreises bei x, y; h: Maßstab (das Dreieck ist 0,9 · h hoch). Darunter ein weicher Schatten wie bei den Zeichen am
+ * Straßenrand.
+ */
+export function drawBaustelle(ctx, x, y, h) {
+  const tri = (cy, r) => {
+    const P = [[0, cy - r], [r * 0.866, cy + r * 0.5], [-r * 0.866, cy + r * 0.5]];
+    const rc = r * 0.12;
+    ctx.beginPath();
+    ctx.moveTo((P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2);
+    for (let i = 1; i <= 3; i++) {
+      const p = P[i % 3];
+      const q = P[(i + 1) % 3];
+      ctx.arcTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, rc);
+    }
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(h / 100, h / 100);
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  tri(6, 58);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  tri(0, 60);
+  ctx.fill();
+  ctx.fillStyle = BAU_ROT;
+  tri(0, 53);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  tri(3, 38);
+  ctx.fill();
+  ctx.fillStyle = '#1d1f22';
+  ctx.strokeStyle = '#1d1f22';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const line = (w, ...p) => {
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    for (let i = 0; i < p.length; i += 4) {
+      ctx.moveTo(p[i], p[i + 1]);
+      ctx.lineTo(p[i + 2], p[i + 3]);
+    }
+    ctx.stroke();
+  };
+  ctx.beginPath();
+  ctx.arc(-6, -9, 5.2, 0, Math.PI * 2);
+  ctx.fill();
+  line(8.5, -8, -2, -12, 10);
+  line(6.5, -12, 10, -18, 19, -12, 10, -5, 19);
+  line(4.8, -9, 1, 2, 6);
+  line(4, -4, -4, 9, 13);
+  ctx.beginPath();
+  ctx.moveTo(6.5, 12);
+  ctx.lineTo(13.5, 8.5);
+  ctx.lineTo(16, 16.5);
+  ctx.lineTo(10, 19);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(7, 21);
+  ctx.quadraticCurveTo(17, 6, 28, 21);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+/** Rot der Baustelle im Navi: Warnzeichen und gesperrte Spuren. */
+export const BAU_ROT = '#d4202a';
+
 /** Herz (besuchter Ort), Mitte bei x, y, r ≈ halbe Breite; ring = Randfarbe (oder null). */
 export function drawHeart(ctx, x, y, r, color, ring = null) {
   ctx.save();
@@ -433,5 +504,69 @@ export function drawKaugummi(ctx, x, y, r, ring = '#ffffff') {
   ctx.fillStyle = '#3a1416';
   rrect(ctx, -2.6, 6.6, 5.2, 1.8, 0.8);
   ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * Farben der Zeichen am Straßenrand in der Nahansicht des Navis: Brunnen (Wasserblau, heller als die Route),
+ * Ladesäule (das Grün des Ladestopps und der Tafeln „Ladepark“), Kaugummiautomat (sein Rot).
+ */
+export const POI_COLOR = { brunnen: '#1597d5', lade: '#2f8f4e', kaugummi: '#d8262b' };
+
+/**
+ * Zeichen eines Brunnens, einer Ladesäule oder eines Kaugummiautomaten (type wie POI_COLOR), Mitte bei x, y, Halbmesser
+ * r: ein Kreis in seiner Farbe mit weißem Rand und weißem Bildzeichen (der Brunnen: Becken mit drei Fontänen; die
+ * Ladesäule: derselbe Stecker wie der Ladestopp), der Automat als er selbst, so hoch wie die Kreise.
+ * Darunter ein weicher Schatten wie bei den Abzeichen der Überfahrten.
+ */
+export function drawPoi(ctx, type, x, y, r) {
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.beginPath();
+  if (type === 'kaugummi') rrect(ctx, x - r * 0.77, y - r + r * 0.12, r * 1.54, r * 2, r * 0.36);
+  else ctx.arc(x, y + r * 0.12, r, 0, Math.PI * 2);
+  ctx.fill();
+  if (type === 'kaugummi') {
+    drawKaugummi(ctx, x, y, r / 1.12);
+    return;
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = POI_COLOR[type] || '#5f646c';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = Math.max(1.5, r * 0.15);
+  ctx.beginPath();
+  ctx.arc(0, 0, r - ctx.lineWidth / 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  if (type === 'lade') drawTurnIcon(ctx, 'stop', 0, 0, r * 1.3, '#ffffff');
+  else if (type === 'brunnen') {
+    // Bildzeichen in einem Kreis vom Halbmesser 50: das Becken, aus seiner Mitte drei Fontänen mit ihren Tropfen
+    const k = r / 50;
+    ctx.scale(k, k);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-34, 13);
+    ctx.lineTo(34, 13);
+    ctx.lineTo(28, 28);
+    ctx.quadraticCurveTo(0, 33, -28, 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 6);
+    ctx.lineTo(0, -27);
+    ctx.moveTo(-3, 6);
+    ctx.quadraticCurveTo(-7, -12, -20, -23);
+    ctx.moveTo(3, 6);
+    ctx.quadraticCurveTo(7, -12, 20, -23);
+    ctx.stroke();
+    for (const [dx, dy] of [[0, -36], [-26, -29], [26, -29]]) {
+      ctx.beginPath();
+      ctx.arc(dx, dy, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   ctx.restore();
 }
