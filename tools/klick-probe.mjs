@@ -237,7 +237,7 @@ async function bisFahrt(was) {
 /**
  * Zustände (Code-Audit 8, 16.12.2026): je Befund ein kurzer Schritt in einer frischen Seite. Jeder läuft, auch wenn ein
  * früherer nicht hält; am Ende nennt die Probe jeden, der nicht hält.
- *   UT-2  Das Autoradio ist bei jeder Fahrt zuerst aus: im Titel mit R eingeschaltet, nach „Losfahren“ wieder aus.
+ *   UT-2  Das Autoradio gehört zum Wagen: im Titel mit R eingeschaltet, läuft es nach „Losfahren“ weiter (Besitzer, 17.12.2026).
  *   UT-6  Neustart aus der Pause in den ersten Sekunden einer Folge BrunnenTV: Das Album bekommt ihr Standbild.
  *   UT-5  Das Gamepad wählt in den Einstellungen einen Regler (↓) und verstellt ihn (← → am Steuerkreuz und am Stick).
  *   UT-4  Ändert sich die Punktdichte (Zoom, anderer Bildschirm), zeichnet das Spiel so scharf wie frisch geladen.
@@ -287,7 +287,7 @@ async function zustaende() {
   schritt = 'Zustände: Laden';
   await oeffne(undefined, GESTE_SPION);
 
-  // UT-2: Radio im Titel an, nach „Losfahren“ aus
+  // UT-2: Radio im Titel an, nach „Losfahren“ läuft es weiter (Besitzer, 17.12.2026: im neuen Stream nicht stoppen)
   schritt = 'Zustände (UT-2): Taste R im Titel';
   await taste('KeyR');
   const titelRadio = await page.evaluate(() => document.querySelector('.notice')?.textContent || '');
@@ -296,7 +296,7 @@ async function zustaende() {
   await bisFahrt('Zustände: die Fahrt beginnt nicht');
   await pause('Zustände (UT-2): Esc');
   const fahrtRadio = await page.$eval('.screen-pause .radio-btn', (b) => b.textContent);
-  befund(fahrtRadio === '📻 Radio aus', `UT-2: Das Autoradio läuft nach „Losfahren“ weiter („${fahrtRadio}“, im Titel eingeschaltet)`);
+  befund(fahrtRadio === '📻 JAM FM', `UT-2: Das Autoradio stoppt nach „Losfahren“ („${fahrtRadio}“, im Titel JAM FM eingeschaltet)`);
   await klick('.screen-pause [data-action="resume"]', 'Zustände (UT-2): Weiter');
 
   // UT-6: eine Folge BrunnenTV in Hanau (wie tools/szenen-probe.mjs), in ihren ersten Sekunden Pause und Neustart

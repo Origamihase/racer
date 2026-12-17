@@ -800,7 +800,7 @@ export const CHAT = {
     'Herr Schönnbrun 👏👏👏', 'Ich hab geweint 🥲⛲', 'Hallo Mama, guck mal, BrunnenTV! 👋', 'Brunnen des Tages ⛲'],
   elsaKassel: ['ELSA!!! ❤🐟', 'Elsa ❤', 'Kassel ist Elsa-Stadt 👑🐟', 'Grüß Elsa von uns!'],
   gifhornOrt: ['Gifhorn! Historisch bedeutsam 😂', 'Polizei Gifhorn grüßt bestimmt gleich 👮', 'Wo ist der Supermarkt-Parkplatz?'],
-  crash: ['Rezeption!', 'Uff 🙈', 'Polizei ist informiert 🚓', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!',
+  crash: ['Rezeption!', 'Uff 🙈', 'Polizei Gifhorn ist informiert 🚓', 'Hat das die Polizei Gifhorn gesehen? 🚓', 'Blechschaden!',
     'Zum Glück hat das niemand im Stream gesehen 😂', 'Eskalation! 😂', 'Spielstopp! 🛑'],
   // frontal in den Gegenverkehr (Game.onCrash, ev.headOn): Schreck und Werkstatt, nie Verletzungen
   frontal: ['FRONTAL 😱', 'Gegenverkehr heißt GEGEN-Verkehr 😅', 'Rechts fahren, Adam!!!',
@@ -1801,8 +1801,9 @@ export const SPIELSTAND_GESICHERT = '⚠️ Dein Spielstand ließ sich nicht les
 /**
  * Die Leute des Streams (nur auf der Reise; ausgedachte Namen, immer freundlich, keine Zitate echter Menschen, game.js
  * updateCrew). Minuten, wo nicht anders gesagt.
- * - König Knolli raidet: zuerst nach raid.first, dann alle raid.every Minuten, mit max(raid.min, raid.share der
- *   Zuschauer) Leuten, die mit raid.fade Sekunden Zeitkonstante wieder gehen; Nora sagt es an, er grüßt, seine Leute
+ * - König Knolli raidet: zuerst nach raid.first, dann alle raid.every Minuten, mit raid.n (zufällig dazwischen) Leuten –
+ *   er bringt mindestens das Zehnfache des Streams mit (Besitzer, 17.12.2026) –, die mit raid.fade Sekunden
+ *   Zeitkonstante wieder gehen; Nora sagt es an, er grüßt, seine Leute
  *   schreiben. Danach jubelt er alle knolli Minuten mit cheer Euro oder spendet gift Euro.
  * - Die Mods (Abzeichen MOD) schreiben alle modEvery Minuten eine kurze freundliche Zeile.
  * - Wils oder DomZe erinnern alle discordEvery Minuten an den Discord.
@@ -1815,7 +1816,7 @@ export const SPIELSTAND_GESICHERT = '⚠️ Dein Spielstand ließ sich nicht les
  */
 export const CREW = {
   knolli: 'König Knolli',
-  raid: { first: [6, 14], every: [30, 45], min: 250, share: [0.2, 0.35], fade: 480 },
+  raid: { first: [6, 14], every: [30, 45], n: [20000, 50000], fade: 480 },
   knolliEvery: [6, 11], cheer: [1, 5], gift: [2, 10],
   mods: ['Wils', 'Walte', 'AchPünktchen', 'Delta34st', 'Eismann077', 'Cptbalu1991', 'Kieskauer', 'Muyinnchen'],
   modEvery: [2.5, 5],

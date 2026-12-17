@@ -15,7 +15,7 @@
 // Die Sender kommen als Webradio aus dem Netz (ein <audio>-Element, nicht über Web Audio: so braucht der Strom keine
 // Freigabe für fremde Seiten). Klappt eine Adresse nicht, versucht es die nächste; klappt keine, zeigt das Radio
 // „kein Empfang“. Während OMI oder das Sprachstudio sprechen, wird es leiser, ohne Ton (Einstellungen) ist es stumm.
-// Bei jeder Fahrt und jedem Laden der Seite ist es zuerst aus.
+// Beim Laden der Seite ist es zuerst aus; ein neuer Stream lässt es weiterspielen (der Eigentümer, 17.12.2026).
 
 /**
  * stations: Name, Kürzel fürs Display und Adressen der Streams (https: Die Seite läuft über https, http-Ströme würde

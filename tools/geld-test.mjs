@@ -518,7 +518,7 @@ console.log('Die Leute des Streams (Reise):');
       const people = Number(x.text.match(/mit ([\d.]+) Leuten/)[1].replace('.', ''));
       const hello = by(r, (m) => m.name === CREW.knolli && m.t > x.t && m.t < x.t + 3 && CREW_LINES.knolliHallo.includes(m.text)).length;
       const raiders = by(r, (m) => m.t > x.t && m.t < x.t + 8 && CREW_LINES.raider.includes(m.text)).length;
-      ok(people >= CREW.raid.min && jump >= 0.9 * people && hello === 1 && raiders === 4, `${where}: Raid mit ${people} Leuten, Sprung ${fmt(jump)}, Gruß ${hello}, Raider-Zeilen ${raiders}`);
+      ok(people >= CREW.raid.n[0] && people <= CREW.raid.n[1] && jump >= 0.9 * people && hello === 1 && raiders === 4, `${where}: Raid mit ${people} Leuten, Sprung ${fmt(jump)}, Gruß ${hello}, Raider-Zeilen ${raiders}`);
       const later = by(r, (m) => m.name === 'James' && m.text.startsWith(CREW.knolli) && m.t > x.t);
       n.knolli += later.length;
       if (min(r) - x.t / 60 > CREW.knolliEvery[1] + 0.5) ok(later.length >= 1, `${where}: König Knolli jubelt nach dem Raid nicht`);

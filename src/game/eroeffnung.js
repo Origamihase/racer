@@ -43,8 +43,8 @@ export const ANTWORT_CHAT = ['Schöner Brunnen ist das! ⛲', 'Schöner Brunnen 
  * erklärte Adam das Format am 16.11.2017 in Danzig dem polnischen Kameramann, auf gebrochenem Polnisch, bevor er am
  * Neptunbrunnen „BrunnenTV Polska“ machte – die Kamera bleibt die ganze Zeit auf dem Brunnen, Adam redet dazu
  * (wissensarchiv/youtube/befunde/paket-56.md, 3:13:00 und 3:15:35).
- * Im Spiel: Die Kamera am Fenster zeigt Mini Adam nur, solange er die Eröffnung spricht; danach schneidet sie auf den
- * Brunnen (tv.schnitt, brunnentv.js schneide). Manchmal bleibt sie zu lange bei ihm: Dann ist sein zweiter Satz die
+ * Im Spiel: Die Kamera am Fenster zeigt Mini Adam nur kurz, während er die Eröffnung spricht (höchstens kurz Sekunden
+ * davon); danach schneidet sie auf den Brunnen (tv.schnitt, brunnentv.js schneide). Manchmal bleibt sie zu lange bei ihm: Dann ist sein zweiter Satz die
  * Regel (mega), und erst dann geht sie zum Brunnen; der Chat ruft sie mit (chat). In Polen ist das immer so
  * (spezialfolgen.js „BrunnenTV Polska“).
  */
@@ -55,4 +55,6 @@ export const KAMERA = {
   chat: ['KAMERA AUF DEN BRUNNEN 📷⛲', 'Die Kamera gehört auf den Brunnen! 📷', 'Nur auf den Brunnen! 😂', 'Der Kameramann lernt noch 😂'],
   /** so lange nach dem Beginn des Satzes schneidet die Kamera auf den Brunnen (nach „Die Kamera gehört …“) */
   nach: 1.2,
+  /** so lange zeigt die Kamera ohne den Gag höchstens, wie er die Eröffnung spricht, dann den Brunnen (17.12.2026) */
+  kurz: 1.4,
 };

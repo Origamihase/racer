@@ -250,13 +250,19 @@ function runde(nr, opts = {}) {
 {
   const w5 = KG_WETTEN.find((w) => w.mash);
   ok(w5.nr === 5 && w5.secs < 180 && w5.n === 30, 'Wette 5: 30 Kaugummis, kürzere Frist als die drei Minuten');
-  // ohne K passiert nichts, die Frist läuft erst mit der ersten Ziehung
+  // ohne K zieht Mini Adam selbst, aber gemächlich: Die Frist läuft ab, ohne dass er es schafft (17.12.2026: vorher
+  // wartete die Runde ohne K für immer)
+  const O = runde(5, { name: 'Gifhorn', money: 50 });
+  O.kg.press();
+  O.step(KG.aus + 0.2);
+  O.kg.horn();
+  O.step(w5.secs + 4);
+  ok(O.kg.stats.ziehungen >= 10 && O.kg.stats.ziehungen < 30 && O.kg.run?.ergebnis !== 'ja', `ohne K: ${O.kg.stats.ziehungen} Ziehungen, nicht geschafft`);
+  ok(O.log.toast.some((x) => /Schnell! Jedes K/.test(x.text)), 'Geschicklichkeitsspiel: der Rand sagt nicht, dass K zu drücken ist');
   const H = runde(5, { name: 'Gifhorn' });
   H.kg.press();
   H.step(KG.aus + 0.2);
   H.kg.horn();
-  H.step(5);
-  ok(H.kg.run.z.n === 0 && H.kg.stats.ziehungen === 0, 'ohne K keine Ziehung');
   // K in schnellem Takt: viele Ziehungen; die Frist beendet die Runde
   H.step(w5.secs + 4, (t) => Math.round(t * 30) % 5 === 0);
   ok(H.kg.stats.ziehungen >= 20, `geschickt gedrückt: ${H.kg.stats.ziehungen} Ziehungen`);
@@ -267,6 +273,45 @@ function runde(nr, opts = {}) {
   L.step(KG.aus + KG.angebot + 0.2);
   L.step(w5.secs + 3, (t) => Math.round(t * 30) % 45 === 0);
   ok(L.kg.stats.ziehungen < 30 && L.log.toast.some((x) => /Ziehungen/.test(x.text)), `langsam: ${L.kg.stats.ziehungen} Ziehungen, Abrechnung am Rand`);
+}
+
+// --- 4b. Es passiert immer etwas (der Besitzer, 17.12.2026: „Automaten TV läuft ziemlich lange, ohne, dass etwas
+// passiert“) ------------------------------------------------------------------------------------------------------------
+// Ohne jede Taste (kein K, keine Hupe), über viele Saaten und jede Wette: Die Runde endet, das Warten bis zur ersten
+// Münze bleibt kurz, zwischen zwei Ziehungen steht nichts still, und auch die längste Wette ist bald durch.
+const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
+{
+  for (const w of KG_WETTEN) {
+    let langste = 0;
+    let erste = 0;
+    let gap = 0;
+    let offen = 0;
+    for (let seed = 1; seed <= 25; seed++) {
+      const H = runde(w.nr, { seed, money: 50 });
+      H.kg.press();
+      let t = 0;
+      let last = null;
+      let ende = null;
+      for (let i = 0; i < 120 * 30 && H.kg.on; i++) {
+        H.step(1 / 30);
+        t += 1 / 30;
+        const R = H.kg.run;
+        if (!R) break;
+        if (R.cur && last === null) erste = Math.max(erste, t);
+        if (R.phase === 'ziehen') {
+          if (R.cur) last = t;
+          else if (last !== null) gap = Math.max(gap, t - last);
+        }
+        if (R.phase === 'fertig' && ende === null) ende = t;
+      }
+      if (H.kg.on) offen++;
+      langste = Math.max(langste, ende ?? Infinity);
+    }
+    ok(offen === 0, `Wette ${w.nr} ohne Taste: ${offen} von 25 Runden enden nie`);
+    ok(erste <= STILL.bisMuenze, `Wette ${w.nr}: erst nach ${erste.toFixed(1)} s die erste Münze (höchstens ${STILL.bisMuenze} s)`);
+    ok(gap <= STILL.luecke, `Wette ${w.nr}: ${gap.toFixed(2)} s Stillstand zwischen zwei Ziehungen`);
+    ok(langste <= STILL.runde, `Wette ${w.nr}: Runde dauert bis ${langste.toFixed(1)} s bis zum Ausgang (höchstens ${STILL.runde} s)`);
+  }
 }
 
 // --- 5. Im Minus zu ---------------------------------------------------------------------------------------------------------
