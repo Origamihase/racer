@@ -333,6 +333,8 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     Math.random = () => 0;
     g.T.bid = 0;
     g.bidPlan = { ...g.bidPlan, kind: 'step' };
+    // (die frische Pause drüben sähe in der überdeckten Sperre einen Übergang: hier nicht, der Wagen ist noch diesseits)
+    g.crossWas = false;
     try {
       frei(nv, () => g.updateNavi(0));
     } finally {
@@ -345,6 +347,20 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     while (g.t < t0 + 3 && S.step(0.25)) fest = fest && !!nv.crossingLocked && g.auction.phase === 'offen' && !nv.stopping && !g.roundNew;
     ok(fest, `${W}: Gegenprobe – in den 3 s nach Siegen war die Sperre nicht durchgehend fest oder die Runde neu (der Fall prüft nichts)`);
     ok(nv.target === siegen, `${W}: Das Gegengebot nach Siegen kommt, während die Überfahrt feststeht (Ziel ${nv.target.name})`);
+    // (5) Drüben beginnt die Pause bis zum nächsten Gebot frisch (Code-Audit 10, Entscheidung des Eigentümers 18.12.2026):
+    // Fällt die Sperre, während ein Gebot aufgestaut ist, kommt es nicht im selben Augenblick – sonst kam es noch auf dem
+    // Ankunftsterminal und führte womöglich gleich wieder zurück. Gegenprobe: ohne die Sperre davor käme es sofort.
+    if (fest) {
+      g.updateNavi(0); // die Sperre steht fest
+      g.T.bid = 0; // ein Gebot stünde an
+      const n0 = g.stats.naviChanges;
+      frei(nv, () => g.updateNavi(0)); // … und die Sperre fällt
+      ok(g.stats.naviChanges === n0 && g.T.bid >= Math.min(4, g.bidPlan.delay) - 1e-9, `${W}: Drüben kommt das aufgestaute Gebot sofort (${g.stats.naviChanges - n0} Gebote, Pause ${g.T.bid.toFixed(2)} s, frisch wären ${g.bidPlan.delay.toFixed(2)} s)`);
+      g.crossWas = false;
+      g.T.bid = 0;
+      frei(nv, () => g.updateNavi(0));
+      ok(g.stats.naviChanges > n0, `${W}: Gegenprobe – ohne Sperre davor kommt das anstehende Gebot auch nicht (der Fall prüft nichts)`);
+    }
     wege++;
   }
   console.log(`4b. Glücksrad und Gegengebot in der Sperre: ${wege} Lagen`);

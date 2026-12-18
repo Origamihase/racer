@@ -276,6 +276,12 @@ export class ZielPart {
     // auf einer Insel ohne Straße gleich vor dem Anleger –, und ohne Gebot endete der Stream; ein Ziel von der Insel
     // aus führt ohnehin über eine Überfahrt)
     if (A.phase === 'offen' && nv.crossingLocked) this.T.bid = Math.max(this.T.bid, 1);
+    // (… und drüben angekommen, beginnt die Pause bis zum nächsten Gebot frisch: Das aufgestaute Gebot kam sonst eine
+    // Sekunde nach dem Übergang, noch auf dem Ankunftsterminal, und führte bei einem Inselziel – Helgoland, Sylt,
+    // Kapstadt – gleich wieder zurück, bevor der Wagen den Brunnen erreichte. Code-Audit 10, Entscheidung des
+    // Eigentümers 18.12.2026: „Erst nach frischer Pause“)
+    if (this.crossWas && !nv.crossingLocked && A.phase === 'offen') this.T.bid = Math.max(this.T.bid, this.bidPlan.delay);
+    this.crossWas = !!nv.crossingLocked;
     if (this.T.bid <= 0) {
       const plan = this.bidPlan;
       const siegen = this.bidTargets().find((x) => x.special === 'siegen');
