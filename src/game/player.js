@@ -683,8 +683,10 @@ export class Player {
       this.speed = 0;
       if (counts) c.speed = Math.max(0, c.speed - 2);
     } else if (!sideHit && ev.ds < 0) {
-      // jemand fährt uns hinten drauf (selten, die KI passt eigentlich auf)
+      // jemand fährt uns hinten drauf (selten, die KI passt eigentlich auf). angefahren: Der andere war der Schnellere,
+      // er hat Mini Adam gerammt, nicht umgekehrt (Game.onCrash verhaftet dann nicht; Audit 10, V1)
       ev.zone = 'rear';
+      ev.angefahren = c.speed > this.speed;
       ev.power = Math.max(0, c.speed - this.speed);
       if (counts) {
         this.speed += 2;

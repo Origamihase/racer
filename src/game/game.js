@@ -1009,8 +1009,11 @@ export class Game {
     this.ui.damage();
     // OMI tröstet (nie über Verletzungen): erster Rempler, weitere, der letzte Punkt; frontal mit eigenen Sätzen (den
     // letzten Punkt sagt dann der Rand)
-    // die Polizei Gifhorn gerammt: Festnahme, der Stream endet sofort (arrest) – auch mit Karosserie-Punkten übrig
-    if (e.car.behavior === 'polizei' && this.verhaftbar) {
+    // die Polizei Gifhorn gerammt: Festnahme, der Stream endet sofort (arrest) – auch mit Karosserie-Punkten übrig.
+    // Nur wenn Mini Adam sie gerammt hat: Fährt sie ihm ins Heck (Player.collide, e.angefahren), ist es ein Rempler
+    // wie jeder. (Audit 10, V1: Im Rechtsfahrgebot überholt sie ihn rechts; wer der Aufforderung folgte und nach rechts
+    // zog, wurde verhaftet, obwohl sie ihm hinten drauffuhr.)
+    if (e.car.behavior === 'polizei' && this.verhaftbar && !e.angefahren) {
       this.arrest(e.car);
       return;
     }

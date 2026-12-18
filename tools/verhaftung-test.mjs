@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CHAT, VERHAFTET, STADTPOLIZEI, VOICES, DURCHSAGEN, BUSSGELD, REPARATUR } from '../src/data.js';
+import { buehne, LANE, KMH } from './lib/verkehrslabor.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -68,6 +69,63 @@ const crash = (g, behavior) => {
   ok(!g.over, 'Prüfstand: Stream schon vorbei');
   crash(g, 'polizei');
   ok(g.over && g.over.reason === 'verhaftet', `letzter Punkt mit der Polizei: ${g.over && g.over.reason}`);
+}
+
+// --- wer wen gerammt hat (Audit 10, V1): Fährt die Polizei Mini Adam ins Heck, ist es ein Rempler, keine Verhaftung --
+// Gebaut: Sie steckt von hinten in ihm (ds < 0), seitlich nur 0,5 m überdeckt (darunter greift der Auffahrschutz
+// Traffic.schont nicht), und ist die Schnellere. Gegenprobe: dieselbe Lage von vorn (er fährt ihr hinten drauf) verhaftet.
+{
+  const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+  const g = sim.game;
+  sim.step(30);
+  g.player.cooldown = 0;
+  const car = { s: g.player.s - 4.6, len: 4.6, w: 2, speed: g.player.speed + 15, behavior: 'polizei' };
+  g.onCrash({ type: 'crash', car, ds: -4.6, dx: 1.5, lonOverlap: 0.15, latOverlap: 0.5 });
+  ok(!g.over && g.running, `Polizei fährt Mini Adam hinten drauf: Ende ${g.over && g.over.reason} – verhaftet, obwohl sie ihn gerammt hat`);
+  ok(g.stats.crashes === 1 && !car.halt, 'Polizei von hinten: zählt nicht als Rempler oder hält trotzdem an');
+}
+
+// Klassenprüfung mit dem echten Verkehr (wie die Probe des Prüfers, polrg.mjs): Rechtsfahrgebot, Mini Adam auf der
+// gesperrten linken Spur, die Polizei kommt von hinten und überholt ihn rechts; er folgt der Aufforderung und zieht nach
+// rechts. Jeden Rempler mit ihr bekommt das echte Spiel (Player.collide, Game.onCrash): Steckt sie dabei von hinten in
+// ihm und war sie die Schnellere, darf das nicht verhaften; jeder andere Rempler mit ihr (er zieht ihr in die Seite, er
+// fährt ihr hinten drauf) verhaftet weiter.
+{
+  let hinten = 0;
+  let sonst = 0;
+  const falsch = [];
+  for (const kmh of [80, 100, 120]) {
+    for (let T0 = 0.5; T0 <= 9; T0 += 0.25) {
+      for (const dur of [2, 3.5]) {
+        const P = { s: 5000, x: LANE(0), speed: kmh * KMH, v: kmh * KMH, len: 4.69, w: 2.09 };
+        const st = buehne({ spieler: P, env: { difficulty: 0, leftOpen: false, rain: 0 } });
+        st.spiele(0.05);
+        const pol = st.tr.police(P.s, 'BITTE RECHTS FAHREN', P.speed);
+        let hit = null;
+        st.spiele(14, (t, ev) => {
+          if (t > T0 && P.x < LANE(1)) P.x = Math.min(LANE(1), P.x + (LANE(1) - LANE(0)) / dur / 60);
+          for (const e of ev) if (e.type === 'crash' && e.car === pol && !hit) hit = { ...e, car: { s: pol.s, len: pol.len, w: pol.w, speed: pol.speed, behavior: 'polizei' } };
+        });
+        if (!hit) continue;
+        const sim = makeStream({ driver: DRIVERS.mittel, seed: 6, endless: true });
+        const g = sim.game;
+        sim.step(1);
+        g.player.cooldown = 0;
+        g.player.speed = P.speed;
+        hit.car.s = g.player.s + hit.ds;
+        const vorn = hit.car.speed > P.speed && hit.ds < 0 && hit.lonOverlap <= hit.latOverlap * 1.6;
+        g.onCrash(hit);
+        const verhaftet = !!(g.over && g.over.reason === 'verhaftet');
+        if (vorn) hinten++;
+        else sonst++;
+        if (vorn === verhaftet) falsch.push(`${kmh} km/h, ab ${T0} s in ${dur} s: ds ${hit.ds.toFixed(2)}, ${verhaftet ? 'verhaftet' : 'nicht verhaftet'}`);
+      }
+    }
+  }
+  console.log(`  Rechtsfahrgebot mit echtem Verkehr: ${hinten} Rempler, bei denen die Polizei hinten auffuhr, ${sonst} andere`);
+  ok(hinten >= 3, `Rechtsfahrgebot: nur ${hinten} Lagen, in denen die Polizei von hinten auffährt – die Prüfung prüft nichts`);
+  ok(sonst >= 1, 'Rechtsfahrgebot: keine Lage, in der Mini Adam die Polizei rammt – die Gegenprobe fehlt');
+  ok(falsch.length === 0, `Rechtsfahrgebot, wer wen gerammt hat, falsch entschieden: ${falsch.join(' | ')}`);
 }
 
 // --- die Texte ------------------------------------------------------------------------------------------------------
