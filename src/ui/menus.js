@@ -609,7 +609,10 @@ export class Menus {
       el('span', '', row, v);
     };
     line('Navi-Ziele erreicht', fmtNum(st.naviReached));
-    if (st.brunnenTV) line('BrunnenTV-Folgen', fmtNum(st.brunnenTV));
+    // die Zahl der Folgen steht mit der Route des Tages schon groß in deren Kachel (Audit 11 R2, wie die Einnahmen nach
+    // der Entscheidung des Besitzers vom 25.11.: keine Zahl doppelt); die Zeile „BrunnenTV · X Folgen mit Herrn
+    // Schönnbrun“ im Abspann bleibt (Regel des Besitzers)
+    if (st.brunnenTV && !o.route) line('BrunnenTV-Folgen', fmtNum(st.brunnenTV));
     line('Navi-Gebote · höchstes', fmtNum(st.naviChanges) + ' · ' + fmtEuro(st.topBid));
     line('Spenden · Abos · neue VIPs', fmtNum(st.donations) + ' · ' + fmtNum(st.subs) + ' · ' + fmtNum(st.vips));
     line('Haarscharf überholt', fmtNum(st.nearMisses));
@@ -688,8 +691,8 @@ export class Menus {
 
   /**
    * Abspann der Reise: die Karte mit dem gefahrenen Weg, Start, Folgen und Ladestopps (src/ui/routemap.js), daneben
-   * Kilometer, Brunnen, Folgen, Ladestopps und Einnahmen. Gezeichnet wird, sobald die Karte ihre Größe hat, und neu,
-   * wenn sie sich ändert (Handy gedreht).
+   * die Zahl der Folgen und der Ladestopps (Strecke und Einnahmen stehen groß oben). Gezeichnet wird, sobald die Karte
+   * ihre Größe hat, und neu, wenn sie sich ändert (Handy gedreht).
    */
   routeBlock(card, o) {
     const R = o.route;
@@ -722,8 +725,8 @@ export class Menus {
     };
     // Besitzer, 25.11.: Die Einnahmen stehen schon groß oben auf der Karte, eine zweite Kachel dafür entfällt. „Brunnen
     // besucht“ und „BrunnenTV-Folgen“ zeigten fast immer dieselbe Zahl (jede Folge spielt an einem Brunnen) – eine Kachel;
-    // nur wenn ein Brunnen zwei Folgen bekam, sagt sie, an wie vielen Brunnen es waren
-    item('🛣️', fmtOdo(R.km), 'gefahren');
+    // nur wenn ein Brunnen zwei Folgen bekam, sagt sie, an wie vielen Brunnen es waren. Ebenso die Strecke (Audit 11 R2):
+    // R.km ist der Kilometerzähler, der schon groß oben steht – keine Kachel „gefahren“
     const folgen = tv.length === 1 ? 'BrunnenTV-Folge' : 'BrunnenTV-Folgen';
     item('📺', fmtNum(tv.length), towns < tv.length ? `${folgen} an ${fmtNum(towns)} Brunnen` : folgen);
     item('🔌', fmtNum(stops), stops === 1 ? 'Ladestopp' : 'Ladestopps');

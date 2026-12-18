@@ -19,6 +19,7 @@ import { FEEDBACK } from '../src/ui/menus.js';
 import { thanksGroups } from '../src/ui/abspann.js';
 import { fmtBetrag } from '../src/data.js';
 import { fmtNum } from '../src/util.js';
+import { fmtOdo } from '../src/map/navroute.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
@@ -599,8 +600,40 @@ let credits;
   const route = m.slice(m.indexOf('  routeBlock(card, o) {'), m.indexOf('const draw = () =>', m.indexOf('  routeBlock(card, o) {')));
   ok(!/'eingenommen'/.test(route), 'Rundenbilanz: keine zweite Kachel „eingenommen“');
   ok(!/Brunnen besucht/.test(route), 'Rundenbilanz: keine Kachel „Brunnen besucht“ neben den BrunnenTV-Folgen');
-  ok((route.match(/item\(/g) || []).length === 3, 'Rundenbilanz: drei Kacheln (gefahren, Folgen, Ladestopps)');
+  ok((route.match(/item\(/g) || []).length === 2, 'Rundenbilanz: zwei Kacheln (Folgen, Ladestopps)');
   ok(/over-money[\s\S]{0,120}signedCent\(o\.money\)/.test(m), 'Rundenbilanz: die Einnahmen stehen groß oben');
+}
+// … und am gezeigten Abspann (Audit 11 R2: die Strecke stand groß oben und als Kachel „gefahren“, die Zahl der Folgen in
+// der Kachel und in der Statistik): Keine Zahl steht zweimal – die Strecke genau einmal, keine Statistikzeile heißt wie
+// eine Kachel. Die Zeile „BrunnenTV · X Folgen mit Herrn Schönnbrun“ des Abspanns bleibt (Regel des Besitzers).
+{
+  const keep = globalThis.document;
+  const keepRO = globalThis.ResizeObserver;
+  globalThis.document = undefined;
+  globalThis.ResizeObserver = undefined;
+  const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
+  const over = await overAus({ seed: 5, secs: 90 });
+  // eine Reise mit zwei Folgen an zwei Brunnen und einem Ladestopp
+  over.stats.brunnenTV = 2;
+  const route = structuredClone(over.route);
+  route.marks.push({ type: 'brunnen', km: 1, place: 0 }, { type: 'brunnen', km: 2, place: 1 }, { type: 'laden', km: 3 });
+  route.home = 0;
+  const a = renderAbspann(over, { route });
+  const blatt = a.nodes.filter((n) => !n.kids.some((k) => k.tag !== '#text')).map((n) => n.textContent.trim()).filter(Boolean);
+  const km = fmtOdo(route.km);
+  const kmMal = blatt.filter((t) => t === km).length;
+  ok(kmMal === 1, `Abspann: die Strecke ${km} steht ${kmMal}-mal da (groß oben genügt)`);
+  const kacheln = a.nodes.filter((n) => n.className === 'rt-k').map((n) => n.textContent);
+  const grund = (t) => t.replace(/\s*\(.*$/, '').replace(/ an .*$/, '').replace(/(n|s)$/, '').toLowerCase();
+  const doppelt = a.rows.filter((r) => kacheln.some((k) => grund(k) === grund(r[0])));
+  ok(kacheln.length === 2 && !doppelt.length, `Abspann: Statistik wiederholt Kacheln (${kacheln.join(', ')}): ${doppelt.map((r) => r.join(' ')).join(' | ')}`);
+  const tvZahl = a.nodes.filter((n) => n.className === 'rt-v' || n.className === 'num').map((n) => n.textContent).filter((t) => t === '2').length;
+  ok(tvZahl === 1, `Abspann: die Zahl der Folgen steht ${tvZahl}-mal als Kachel oder Großzahl`);
+  ok(/BrunnenTV2 Folgen mit Herrn Schönnbrun/.test(a.text), 'Abspann: die Zeile „2 Folgen mit Herrn Schönnbrun“ fehlt');
+  // ohne Route (kein Abspann der Reise) steht die Zahl der Folgen in der Statistik
+  ok(renderAbspann(over).rows.some((r) => r[0] === 'BrunnenTV-Folgen' && r[1] === '2'), 'Abspann ohne Route: Statistikzeile „BrunnenTV-Folgen“ fehlt');
+  globalThis.document = keep;
+  globalThis.ResizeObserver = keepRO;
 }
 
 // ---------- Rückfrage vor dem Löschen ----------
