@@ -90,8 +90,12 @@ try {
 
   schritt = 'Shader vorgewärmt';
   // was es sonst erst beim ersten Mal gibt: Rempler (Aufkleber, Wölkchen), offenes Fahrerfenster, Polizei, Regen
-  // auf der Scheibe (Vorpass), die Drohnensicht – je ein paar Bilder; danach kein neues Programm
+  // auf der Scheibe (Vorpass), die Drohnensicht, seit Code-Audit 11 (L2) die Rückfahrkamera (baut sich erst beim
+  // ersten R) – je ein paar Bilder; danach kein neues Programm
   await page.evaluate(() => {
+    __MA.view = 'cockpit';
+    __MA.cockpit.rear.update(0, true, 0);
+    __MA.redraw(true);
     __MA.game.player.damage.hit('front');
     __MA.tesla.setWindow(0.5);
     __MA.traffic.police(__MA.game.player.s, 'PROBE');

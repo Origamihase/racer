@@ -8,6 +8,7 @@ import { fernMuster } from '../models/fernform.js';
 import { buildSchranke } from '../world/xxl/schranke.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { postScene } from './bild.js';
+import { rearMuster } from '../cockpit/rearcam.js';
 import { m } from '../scenes/context.js';
 
 export function warmPrograms() {
@@ -68,6 +69,10 @@ export function warmPrograms() {
   bogen.position.set(0, -50, 0);
   warmGroup.add(bogen);
   scene.add(warmGroup);
+  // Bild und Hilfslinien der Rückfahrkamera (Audit 11, Befund L2): Sie baut sich erst beim ersten R, ihre Programme
+  // entstanden sonst beim ersten Einparken. Ein Muster mit denselben Materialien im Cockpit, ohne Zufall des Spiels
+  const rueck = ohneWurf(rearMuster);
+  cockpit.scene.add(rueck.group);
   const unculled = [];
   for (const root of [...warmScenery, warmGate, warmPickup]) {
     root.traverse((o) => {
@@ -109,6 +114,10 @@ export function warmPrograms() {
     renderer.setRenderTarget(null);
   }
   tesla.setWindow(0);
+  cockpit.scene.remove(rueck.group);
+  rueck.frei();
+  // (die Materialien bleiben: mit ihnen behält three.js die Programme)
+  cockpit.rear.vorgewaermt = rueck.mats;
   for (const o of unculled) o.frustumCulled = true;
   scene.remove(warmGroup);
   fern.geometry.dispose();
