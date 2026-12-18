@@ -19,6 +19,10 @@
 //   oder `cancelled()` in seiner Bedingung, außer den Ausnahmen mit Grund (NACH_ROT);
 // - ein Vergleichsstand (git fetch) ist ein fester Commit, kein Zweig: Der Bilderbogen holte main mit github.base_ref,
 //   bei „Re-run“ Stunden später also ein anderes main als die Basis des geprüften Merge-Commits (Befund WT6).
+// - (Code-Audit 11, Befund D6) Schreibrechte des Tokens nur auf Ebene eines Jobs, nie für den ganzen Workflow, und ein
+//   Job mit Schreibrecht führt keinen fremden Code aus (npm ci, npm run, node tools/…): Die Rüttel-Probe gab allen Jobs
+//   `issues: write`, auch dem, der `npm ci` und alle Prüfstände laufen lässt.
+// - (Befund D4) Pages vergleicht vor der Veröffentlichung GITHUB_SHA mit dem Kopf von main.
 // Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
 // node tools/ci-test.mjs
 import { readdirSync, readFileSync } from 'node:fs';
@@ -62,6 +66,7 @@ function lesen(text) {
   let inJobs = false;
   let inSteps = false;
   let inNeeds = false;
+  let inRechte = false;
   let cur = null;
   let runBlock = false;
   for (const zeile of text.split('\n')) {
@@ -69,31 +74,39 @@ function lesen(text) {
     const ein = zeile.search(/\S/);
     if (ein === 0) {
       inJobs = /^jobs:\s*$/.test(zeile);
-      inSteps = inNeeds = false;
+      inSteps = inNeeds = inRechte = false;
       cur = null;
       continue;
     }
     if (inJobs && ein === 2) {
-      job = { name: zeile.trim().replace(/:$/, ''), if: '', needs: [], weiter: '', steps: [] };
+      job = { name: zeile.trim().replace(/:$/, ''), if: '', needs: [], weiter: '', rechte: '', steps: [] };
       jobs.push(job);
-      inSteps = inNeeds = false;
+      inSteps = inNeeds = inRechte = false;
       cur = null;
       continue;
     }
     if (inJobs && ein === 4) {
       inSteps = /^steps:\s*$/.test(zeile.trim());
-      inNeeds = false;
+      inNeeds = inRechte = false;
       cur = null;
       const m = /^([\w-]+):\s*(.*)$/.exec(zeile.trim());
       if (m && job) {
         const [, key, wert] = m;
         if (key === 'if') job.if = wert;
+        else if (key === 'permissions') {
+          job.rechte = wert;
+          inRechte = wert === '';
+        }
         else if (key === 'continue-on-error') job.weiter = wert;
         else if (key === 'needs') {
           job.needs = wert.replace(/[[\]]/g, '').split(',').map((s) => s.trim()).filter(Boolean);
           inNeeds = wert === '';
         }
       }
+      continue;
+    }
+    if (inRechte && ein === 6) {
+      job.rechte += ' ' + zeile.trim();
       continue;
     }
     if (inNeeds && ein === 6 && zeile.trimStart().startsWith('- ')) {
@@ -176,7 +189,14 @@ function pruefe(dateien) {
     }
   }
   for (const [datei, jobs] of Object.entries(jobsJe)) {
+    // Schreibrechte: nicht für den ganzen Workflow, und kein Job mit Schreibrecht führt fremden Code aus (Befund D6)
+    const oben = /^permissions:[ \t]*(.*)\n((?:[ \t]+.*\n|[ \t]*#.*\n)*)/m.exec(dateien[datei]);
+    if (oben && /write/.test(oben[1] + oben[2].replace(/#.*$/gm, ''))) fehler.push(`${datei}: \`permissions\` des ganzen Workflows mit Schreibrecht (${(oben[1] + oben[2]).replace(/\s+/g, ' ').trim()}) – jedes Recht zum Schreiben nur im Job, der es braucht`);
     for (const j of jobs) {
+      if (/write/.test(j.rechte)) {
+        const fremd = j.steps.filter((x) => PRUEFT.test(x.run));
+        if (fremd.length) fehler.push(`${datei}, Job ${j.name}: Token mit Schreibrecht (${j.rechte.trim()}) und Schritte, die fremden Code ausführen (${fremd.map((x) => x.name || x.run.split('\n')[0]).join(', ')}) – Schreibrecht in einen eigenen Job`);
+      }
       if (j.weiter && j.weiter !== 'false' && !WEITER.some(([d, n, w]) => d === datei && n === j.name && w === null)) {
         fehler.push(`${datei}, Job ${j.name}: \`continue-on-error: ${j.weiter}\` am Job – ein roter Job zählt so als grün (für Pages und die Pflicht-Checks)`);
       }
@@ -258,6 +278,21 @@ for (const [was, aendern, erwartet] of GEGEN) {
   ok(r.fehler.some((f) => erwartet.test(f)), `Gegenprobe „${was}“ schlägt nicht an (${r.fehler.length} Meldungen: ${r.fehler.join(' | ').slice(0, 300)})`);
 }
 
+// (Gegenproben an anderen Workflows: [Datei, was, Änderung, erwartete Meldung])
+const GEGEN_ANDERE = [
+  ['ruettel.yml', '`issues: write` wieder für den ganzen Workflow', (t) => t.replace(/^(permissions:\n  contents: read\n)/m, '$1  issues: write\n'), /permissions` des ganzen Workflows mit Schreibrecht/],
+  ['ruettel.yml', '`issues: write` am Job, der `npm ci` laufen lässt', (t) => t.replace(/^(    timeout-minutes: 30\n)/m, '$1    permissions:\n      issues: write\n'), /Job ruetteln: Token mit Schreibrecht/],
+];
+for (const [datei, was, aendern, erwartet] of GEGEN_ANDERE) {
+  const t = aendern(echt[datei] || '');
+  if (t === echt[datei]) {
+    ok(false, `Gegenprobe „${was}“: Stelle in ${datei} nicht gefunden – Gegenprobe anpassen`);
+    continue;
+  }
+  const r = pruefe({ ...echt, [datei]: t });
+  ok(r.fehler.some((f) => erwartet.test(f)), `Gegenprobe „${was}“ schlägt nicht an (${r.fehler.length} Meldungen: ${r.fehler.join(' | ').slice(0, 300)})`);
+}
+
 // --- Browser-Proben: Laden ohne die 30 s von Playwright ---------------------------------------------------------------
 // (Code-Audit 10, Befund P3, 18.12.2026) page.goto und page.reload warten ohne Angaben auf „load“, höchstens 30 s. Auf der
 // Software-Grafik der CI baut das Spiel oft länger: „Neu laden mitten im Stream“ brach dreimal mit „page.reload: Timeout
@@ -297,5 +332,5 @@ ok(/const NAV = \{ waitUntil: 'commit'/.test(smoke), 'browser-smoke: NAV wartet 
 ok(ladenOhneFrist(smoke.replace('await page.reload(NAV);', 'await page.reload();')).length === 1, 'Gegenprobe: page.reload() ohne Angaben fällt nicht auf');
 ok(ladenOhneFrist("await p.goto(pathToFileURL(join(x, 'i.html')).href);").length === 1, 'Gegenprobe: goto mit Klammern im Argument fällt nicht auf');
 
-console.log(`ci-test: ${checks - fails}/${checks} Prüfungen bestanden (${alle.length} Schritte, ${GEGEN.length} Gegenproben)`);
+console.log(`ci-test: ${checks - fails}/${checks} Prüfungen bestanden (${alle.length} Schritte, ${GEGEN.length + GEGEN_ANDERE.length} Gegenproben)`);
 if (fails) process.exit(1);
