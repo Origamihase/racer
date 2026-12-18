@@ -89,7 +89,7 @@ const main = ohneKommentare(read('main.js'));
     [/^return simT;$/, 'Kontext (Kamera der Szenen)'],
     [/cockpit\.placeCamera\(camera, carMatrix, simT, /, 'Kamera: Wackeln und Atmen des Kopfs, auch in der Pause'],
     [/^adamLook = Math\.sin\(simT \* 0\.4\) \* 0\.6;$/, 'Titel (keine Pause): Blick der Figur'],
-    [/^traffic\.update\(dt, simT, p, \{ difficulty: 0\.2, /, 'Abspann (keine Pause)'],
+    [/^abspannFahrt\(dt, simT, p, traffic, /, 'Abspann (keine Pause): Tesla und Verkehr (game.js abspannFahrt)'],
     [/^pickups\.update\(dt, simT, p, camera, false\);$/, 'Abspann (keine Pause)'],
     [/^sky\.update\(frozen \? 0 : dt, camera, s, simT, skyView\);$/, 'Himmel: Windräder und Sonne gehören anderen Threads (Audit 9: für andere Threads)'],
   ];

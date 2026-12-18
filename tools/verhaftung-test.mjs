@@ -8,6 +8,8 @@
 //   node tools/verhaftung-test.mjs
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { abspannFahrt, ABSPANN_STOP } from '../src/game/game.js';
+import { Player } from '../src/game/player.js';
 import { CHAT, VERHAFTET, STADTPOLIZEI, VOICES, DURCHSAGEN, BUSSGELD, REPARATUR } from '../src/data.js';
 import { buehne, LANE, KMH } from './lib/verkehrslabor.mjs';
 
@@ -126,6 +128,60 @@ const crash = (g, behavior) => {
   ok(hinten >= 3, `Rechtsfahrgebot: nur ${hinten} Lagen, in denen die Polizei von hinten auffährt – die Prüfung prüft nichts`);
   ok(sonst >= 1, 'Rechtsfahrgebot: keine Lage, in der Mini Adam die Polizei rammt – die Gegenprobe fehlt');
   ok(falsch.length === 0, `Rechtsfahrgebot, wer wen gerammt hat, falsch entschieden: ${falsch.join(' | ')}`);
+}
+
+// --- Abspann nach der Verhaftung (Audit 10, V3): Der Tesla rollt nicht in den angehaltenen Streifenwagen ------------
+// Echter Verkehr (buehne) und echter Wagen: Mini Adam fährt der Polizei hinten drauf, sie hält an (halt, wie arrest),
+// dann 20 s Abspann mit abspannFahrt (main.js 'ending'/'over'). Bis dahin fuhr der Tesla mit halber Bremse (bei Nässe
+// 3,9 m/s²) ab rund 140 km/h im Regen in den Streifenwagen, der mit 6 m/s² hält. Gegenprobe: der Abspann wie bisher
+// (Bremse und Verkehr ohne Trennen) – dort muss er drinstecken.
+{
+  const ohneTrennen = (dt, t, p, tr, wet) => {
+    p.update(dt, ABSPANN_STOP, { wet });
+    tr.update(dt, t, p, { difficulty: 0.2, leftOpen: false, rain: wet });
+  };
+  const abspann = (schritt, vPol, wet) => {
+    const p = new Player();
+    p.configure({ cruise: false, laneAssist: 'aus', curveAssist: 'aus' });
+    p.reset({});
+    p.setLimits({ left: -20, right: 20, shoulder: Infinity });
+    p.s = 5000;
+    p.x = LANE(1);
+    p.speed = (vPol + 25) * KMH;
+    const st = buehne({ spieler: p, env: { difficulty: 0, leftOpen: true, rain: wet } });
+    const pol = st.tr.spawn(p.s + 30, 1, { kind: 'polizei', speed: vPol * KMH, behavior: 'polizei' });
+    pol.decideIn = 1e9;
+    const dt = 1 / 60;
+    let hit = null;
+    let t = 0;
+    for (let i = 0; i < 600 && !hit; i++) {
+      t += dt;
+      p.update(dt, { steer: 0, throttle: 1, brake: 0 }, { wet });
+      for (const e of st.tr.update(dt, t, p, st.env)) if (e.type === 'crash' && e.car === pol && p.collide(e)) hit = e;
+    }
+    if (!hit) return null;
+    pol.halt = true;
+    let drin = 0;
+    for (let i = 0; i < 60 * 20; i++) {
+      t += dt;
+      schritt(dt, t, p, st.tr, wet);
+      const lon = (pol.len + p.len) / 2 - Math.abs(pol.s - p.s);
+      const lat = (pol.w + p.w) / 2 - Math.abs(pol.x - p.x);
+      if (lat > 0.08) drin = Math.max(drin, lon);
+    }
+    return { drin, vorn: pol.s > p.s };
+  };
+  const lagen = [[100, 0], [140, 0], [180, 0], [100, 0.5], [140, 0.5], [180, 0.5], [100, 1], [140, 1], [160, 1], [180, 1]];
+  const mit = lagen.map(([v, w]) => abspann(abspannFahrt, v, w));
+  const ohne = lagen.map(([v, w]) => abspann(ohneTrennen, v, w));
+  const schlimmst = (L) => Math.max(...L.filter(Boolean).map((r) => r.drin));
+  console.log(`  Abspann nach der Verhaftung: der Tesla steckt höchstens ${schlimmst(mit).toFixed(2)} m im Streifenwagen (Abspann wie bisher: ${schlimmst(ohne).toFixed(2)} m)`);
+  ok(mit.every(Boolean), 'Abspann: In einer Lage kam der Rempler mit der Polizei gar nicht zustande');
+  ok(mit.every((r) => r && r.drin <= 0.05 && r.vorn), `Abspann nach der Verhaftung: Der Tesla rollt bis zu ${schlimmst(mit).toFixed(2)} m in den Streifenwagen (${mit.map((r, i) => r && r.drin > 0.05 ? lagen[i].join(' km/h, Nässe ') : '').filter(Boolean).join('; ')})`);
+  ok(schlimmst(ohne) > 1, `Gegenprobe Abspann: Ohne das Trennen rollt der Tesla nicht in den Streifenwagen (${schlimmst(ohne).toFixed(2)} m) – die Lage prüft nichts`);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const ende = main.slice(main.indexOf("case 'ending':"), main.indexOf('default:', main.indexOf("case 'ending':")));
+  ok(/abspannFahrt\(dt, simT, p, traffic, /.test(ende) && !/traffic\.update\(/.test(ende) && !/p\.update\(/.test(ende), 'main.js: Der Abspann fährt nicht mit abspannFahrt (sonst prüft die Lage oben nicht das Spiel)');
 }
 
 // --- die Texte ------------------------------------------------------------------------------------------------------

@@ -73,6 +73,19 @@ export function sirenAt(ds) {
 }
 const ZAHLWORT = ['null', 'eins', 'zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn', 'Elf', 'Zwölf'];
 
+/**
+ * Ein Bild im Abspann (main.js 'ending'/'over'): Der Tesla rollt mit halber Bremse aus, der Verkehr fährt weiter.
+ * Rempler zählen nicht mehr, aber durch einen Wagen fährt der Tesla auch nicht: Jede Berührung trennt Player.collide
+ * wie in der Fahrt, nur ohne Karosserie-Punkt. (Audit 10, V3: Nach der Verhaftung hält der Streifenwagen mit 6 m/s²
+ * an – traffic.js halt –, der Tesla bremst hier bei Nässe nur mit 3,9 m/s²; ab rund 140 km/h fuhr er im Regen in den
+ * Streifenwagen hinein und durch ihn hindurch, vor der Orbit-Kamera des Abspanns.)
+ */
+export const ABSPANN_STOP = { steer: 0, throttle: 0, brake: 0.5, horn: false, wiper: false, megafon: false };
+export function abspannFahrt(dt, t, p, traffic, wet) {
+  p.update(dt, ABSPANN_STOP, { wet });
+  for (const e of traffic.update(dt, t, p, { difficulty: 0.2, leftOpen: false, rain: wet })) if (e.type === 'crash') p.collide(e, false);
+}
+
 export class Game {
   /**
    * @param {object} ctx traffic, scenery, windshield, cockpit, audio, speech, ui, fx, pickups;

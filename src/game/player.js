@@ -650,9 +650,10 @@ export class Player {
    * Zusammenstoß verarbeiten. Gibt true zurück, wenn er zählt; ev.zone (front/rear/left/right, Seite der Simulation),
    * ev.wagen (dieselbe Zone am Wagen, wagenSeite: Schaden, Kopfruck) und ev.power (m/s).
    */
-  collide(ev) {
-    // Auseinanderschieben gibt es immer, nur der Karosserie-Punkt hat eine Schonfrist
-    const counts = this.cooldown <= 0;
+  collide(ev, zaehlt = true) {
+    // Auseinanderschieben gibt es immer, nur der Karosserie-Punkt hat eine Schonfrist (und im Abspann zählt keiner
+    // mehr: zaehlt false, game.js abspannFahrt)
+    const counts = zaehlt && this.cooldown <= 0;
     const c = ev.car;
     const sideHit = ev.lonOverlap > ev.latOverlap * 1.6;
     if (c.oncoming && ev.headOn) {

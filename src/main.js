@@ -42,7 +42,7 @@ import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
 import { loadSave, resetSave, refundMegafon, megafonNoteSeen, loadPictures, SAVE_KEY } from './save.js';
-import { Game } from './game/game.js';
+import { Game, abspannFahrt } from './game/game.js';
 import { Radio } from './radio.js';
 import { WAVE } from './game/wave.js';
 import { CHASSIS } from './game/chassis.js';
@@ -1313,9 +1313,8 @@ function step(dt, { render = true, t } = {}) {
     }
     case 'ending':
     case 'over': {
-      const stop = { steer: 0, throttle: 0, brake: 0.5, horn: false, wiper: false, megafon: false };
-      p.update(dt, stop, { wet: game.weather.level });
-      traffic.update(dt, simT, p, { difficulty: 0.2, leftOpen: false, rain: game.weather.level });
+      // der Tesla rollt aus, der Verkehr fährt weiter (ohne Rempler, aber auch nicht durch einen Wagen hindurch)
+      abspannFahrt(dt, simT, p, traffic, game.weather.level);
       // Sammelsachen bleiben an ihrem Platz auf der Straße (eingesammelt wird nichts mehr)
       pickups.update(dt, simT, p, camera, false);
       chassis.update(dt, p.latAcc, p.firm, p.lonAcc);
