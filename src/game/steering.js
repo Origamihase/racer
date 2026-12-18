@@ -209,6 +209,8 @@ export class SteerControl {
     this.free = 0; // seit wann freihändig (s)
     this.centring = 0; // Spurhalteassistent führt gerade in die Spurmitte (1 gemächlich, 2 zügig) …
     this.pull = 0; // … mit dieser Quergeschwindigkeit (m/s)
+    this.lv0 = undefined; // Querfahrt der Spuren im letzten Teilschritt (für lvVor, siehe command)
+    this.lvVor = 0;
     this.lc = null; // Spurwechsel per Tipp: { to, from, dir }
     this.lcDone = 0;
     this.presses = 0; // gezählte Tastendrücke (für den Bot und die Statistik)
@@ -293,6 +295,12 @@ export class SteerControl {
       this.lc.to += lv * opts.h;
       this.lc.from += lv * opts.h;
     }
+    // Querfahrt, mit der Assistent und Spurwechsel der wandernden Spur folgen: um die Verzögerung der drei Glieder
+    // (je 1/up beim Zunehmen, 1/down beim Abnehmen) vorausgeschätzt. Sonst hinkt der Wagen ihr nach – bei kleiner
+    // Lenkempfindlichkeit (langsamere Glieder) bis 0,36 m neben der Mitte der Gassenspur (Code-Audit 10, W4)
+    const la = lv && this.lv0 !== undefined ? (lv - this.lv0) / opts.h : 0;
+    this.lv0 = lv;
+    this.lvVor = lv + (la * 3) / (la * lv >= 0 ? P.up : P.down);
     this.slow = P.slow;
     this.calm = P.calm ?? 1;
     let d = this.held * keyGain(t - this.gainT, P.slow, this.calm);
@@ -321,7 +329,7 @@ export class SteerControl {
     // selbst): Ohne das lief er der wandernden Spur mit seiner Totzone hinterher, und die Baken schoben den Wagen
     // (Audit 9, Befund FP1, 16.12.2026)
     const vl = lv * curve;
-    const ff = vl !== 0 && P.vq > 0.05 ? vl / P.vq : 0;
+    const ff = vl !== 0 && P.vq > 0.05 ? (this.lvVor * curve) / P.vq : 0;
     const sp = stopPoint(st, P) - (3 * vl) / P.down;
     const e = nearestLane(opts.lanes, sp) - sp;
     if (!this.centring) {
@@ -342,7 +350,7 @@ export class SteerControl {
     const want = Math.sign(e) * Math.min(far ? A.farMax : A.max, m * A.gain, Math.sqrt(2 * acc * m)) * curve;
     const dv = acc * opts.h;
     this.pull += Math.max(-dv, Math.min(dv, want - this.pull));
-    return P.vq > 0.05 ? Math.max(-1, Math.min(1, (this.pull + vl) / P.vq)) : 0;
+    return P.vq > 0.05 ? Math.max(-1, Math.min(1, (this.pull + this.lvVor * curve) / P.vq)) : 0;
   }
 
   /**
@@ -363,7 +371,7 @@ export class SteerControl {
     const B = TIP.boost;
     const v = Math.max(-B, Math.min(B, (e * TIP.gain) / q));
     // gegen die Kurvendrift: im Ziel steht der Wagen, die Drift setzt erst nach dem Spurwechsel wieder ein
-    return Math.max(-B, Math.min(B, v - st.vc / q + vl / q));
+    return Math.max(-B, Math.min(B, v - st.vc / q + (this.lvVor ?? vl) / q));
   }
 }
 
