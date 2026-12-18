@@ -488,14 +488,20 @@ export class Memes {
     if (!this.active || !this.live || this.knoellchen > 0 || !this.chance(KNOELLCHEN_RULE.chance)) return;
     const g = this.g;
     this.knoellchen++;
-    g.cockpit?.setTicket?.(true);
-    g.later(2, () => {
-      g.ui.toast(fillTemplate(KNOELLCHEN.toast, { betrag: fmtEuro(BUSSGELD.verwarn) }), 'warn', 'knoellchen');
-      g.fine(BUSSGELD.verwarn, 'Verwarngeld');
-      this.say(this.pick(KNOELLCHEN.chat));
-    });
-    // (nach einer Weile weht es weg)
-    g.later(30, () => g.cockpit?.setTicket?.(false));
+    // Angesagt und gebucht wird erst, wenn der Zettel unter dem Wischer liegt (Audit 10 W3: Läuft der Wischer, wartet
+    // er, bis der parkt – vorher kamen Toast und Verwarngeld, und man sah keinen Zettel). Ohne Cockpit (Attrappen der
+    // Prüfstände: setTicket sagt nicht true, „ich rufe zurück“) gleich.
+    const liegt = () => {
+      if (!this.active) return;
+      g.later(2, () => {
+        g.ui.toast(fillTemplate(KNOELLCHEN.toast, { betrag: fmtEuro(BUSSGELD.verwarn) }), 'warn', 'knoellchen');
+        g.fine(BUSSGELD.verwarn, 'Verwarngeld');
+        this.say(this.pick(KNOELLCHEN.chat));
+      });
+      // (nach einer Weile weht es weg)
+      g.later(30, () => g.cockpit?.setTicket?.(false));
+    };
+    if (g.cockpit?.setTicket?.(true, liegt) !== true) liegt();
   }
 
   /** Der Wischer hat gewischt (Game.onWiper): kostet Wischwasser; leer, schmiert er nur noch. */

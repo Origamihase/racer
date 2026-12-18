@@ -6,7 +6,8 @@
 //   – das geparkte Blatt quert den Zettel (er wird gehalten, er schwebt nicht frei),
 //   – wo Blatt und Zettel übereinanderliegen, ist der Zettel näher am Glas als jeder Teil des Wischers,
 //   – liegt der Zettel, steht der Fahrerwischer in Parkstellung; läuft er los, fliegt der Zettel und ist bald fort,
-//   – steht der Wischer, wenn das Knöllchen kommt, erscheint kein Zettel (nichts klemmt).
+//   – läuft der Wischer, wenn das Knöllchen kommt, wartet der Zettel, bis er parkt, und erst dann kommen Toast,
+//     Verwarngeld und Chat (Audit 10 W3: vorher entfiel der Zettel, angesagt und gebucht wurde trotzdem).
 import * as THREE from 'three';
 
 // buildTicket malt auf eine Leinwand: ohne Browser genügt eine, die alles schluckt
@@ -128,11 +129,17 @@ for (let i = 1; i <= 40; i++) {
   // auch der Wischer zurück in Parkstellung bringt ihn nicht wieder
   tick(ck, DT, park);
   ok(!ck.ticket.visible, 'Weggeflogener Zettel kommt wieder');
-  // Knöllchen, während der Wischer steht: kein Zettel
+  // Knöllchen, während der Wischer läuft oder oben steht: Der Zettel wartet unsichtbar und ohne Ansage, bis er parkt
+  // (Audit 10 W3: vorher entfiel er, Toast und Verwarngeld kamen trotzdem), und klemmt dann im ersten geparkten Bild
   const st = neu();
-  Cockpit.prototype.setTicket.call(st, true);
-  tick(st, DT, [auf, auf]);
-  ok(!st.ticket.visible && !st.ticketState, `Wischer steht bei ${auf.toFixed(2)} rad: Zettel erscheint trotzdem`);
+  let gerufen = 0;
+  ok(Cockpit.prototype.setTicket.call(st, true, () => gerufen++) === true, 'setTicket sagt nicht zu, zurückzurufen');
+  for (let k = 0; k < 120; k++) tick(st, DT, [auf, auf]);
+  ok(!st.ticket.visible && st.ticketState === 'neu' && gerufen === 0, `Wischer steht bei ${auf.toFixed(2)} rad: Zettel erscheint oder wird angesagt (${gerufen}×), bevor er klemmt`);
+  tick(st, DT, park);
+  ok(st.ticket.visible && st.ticketState === 'liegt' && gerufen === 1, `Wischer parkt nach ${auf.toFixed(2)} rad: Zettel liegt nicht oder wird nicht genau einmal angesagt (${gerufen}×)`);
+  for (let k = 0; k < 30; k++) tick(st, DT, park);
+  ok(gerufen === 1, `Die Ansage kommt nicht genau einmal (${gerufen}×)`);
 }
 // abnehmen (nach 30 s, neuer Stream) wirkt sofort, auch mitten im Flug
 const ck = neu();
@@ -142,6 +149,68 @@ tick(ck, DT, [1, 1]);
 Cockpit.prototype.setTicket.call(ck, false);
 tick(ck, DT, [1, 1]);
 ok(!ck.ticket.visible && !ck.ticketState, 'Abnehmen wirkt nicht');
+// … auch wenn der Zettel noch auf den Wischer wartet: dann kommt auch keine Ansage mehr
+{
+  const w = neu();
+  let gerufen = 0;
+  Cockpit.prototype.setTicket.call(w, true, () => gerufen++);
+  tick(w, DT, [1, 1]);
+  Cockpit.prototype.setTicket.call(w, false);
+  tick(w, DT, park);
+  ok(!w.ticket.visible && gerufen === 0, 'Ein abgenommenes, wartendes Knöllchen klemmt oder wird angesagt');
+}
+
+// --- Gesagt wird, was man sieht (Memes.chargeEnd mit dem Zustand des echten Cockpits) -----------------------------
+// Toast, Verwarngeld und Chat kommen erst, wenn der Zettel unter dem geparkten Wischer liegt, und dann genau einmal,
+// mit dem Text aus KNOELLCHEN. Gegenprobe: am Stand vor W3 kamen sie bei stehendem Wischer, ohne Zettel.
+{
+  const { Memes } = await import('../src/game/memes.js');
+  const { KNOELLCHEN } = await import('../src/data-memes.js');
+  const { BUSSGELD, fillTemplate } = await import('../src/data.js');
+  const { fmtEuro } = await import('../src/util.js');
+  for (const wischer of ['geparkt', 'läuft']) {
+    const ck = neu();
+    ck.setTicket = Cockpit.prototype.setTicket;
+    const log = [];
+    let t = 0;
+    const queue = [];
+    const g = {
+      gags: { on: true },
+      cockpit: ck,
+      later: (dt, fn) => queue.push({ at: t + dt, fn }),
+      ui: { toast: (text, kind, key) => log.push({ t, was: 'toast', text, key, zettel: ck.ticket.visible }) },
+      fine: (betrag) => log.push({ t, was: 'fine', betrag, zettel: ck.ticket.visible }),
+    };
+    const m = new Memes(g);
+    m.on = true;
+    m.live = true;
+    m.chance = () => true;
+    m.say = (text) => log.push({ t, was: 'chat', text, zettel: ck.ticket.visible });
+    m.chargeEnd();
+    const lauf = (sek, winkel) => {
+      for (let k = 0; k < sek / DT; k++) {
+        t += DT;
+        tick(ck, DT, winkel);
+        for (const q of queue.filter((e) => e.at <= t)) {
+          queue.splice(queue.indexOf(q), 1);
+          q.fn();
+        }
+      }
+    };
+    const oben = [WIPERS[0].max, WIPERS[1].max];
+    if (wischer === 'läuft') {
+      lauf(10, oben);
+      ok(log.length === 0 && !ck.ticket.visible, `Knöllchen bei laufendem Wischer: ${log.map((e) => e.was).join(', ')} ohne Zettel`);
+    }
+    const t0 = t;
+    lauf(5, park);
+    const toast = log.filter((e) => e.was === 'toast');
+    const fine = log.filter((e) => e.was === 'fine');
+    ok(toast.length === 1 && toast[0].text === fillTemplate(KNOELLCHEN.toast, { betrag: fmtEuro(BUSSGELD.verwarn) }) && toast[0].key === 'knoellchen', `Wischer ${wischer}: Toast fehlt oder ist falsch (${JSON.stringify(toast)})`);
+    ok(fine.length === 1 && fine[0].betrag === BUSSGELD.verwarn, `Wischer ${wischer}: Verwarngeld nicht genau einmal gebucht`);
+    ok(log.length === 3 && log.every((e) => e.zettel && e.t > t0), `Wischer ${wischer}: Ansage oder Buchung ohne sichtbaren Zettel`);
+  }
+}
 
 if (fails) {
   console.error(`knoellchen-test: ${fails} von ${checks} Prüfungen FEHLER`);
