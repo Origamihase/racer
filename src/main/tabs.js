@@ -23,6 +23,9 @@
 // Laden die alte Zeitregel (save.js livePending); einen Zwischenstand, den seine Seite beim Verlassen geschrieben hat
 // (pagehide: gone – auch wenn sie danach noch einmal schreibt), bucht jeder Tab gleich, und Regel 1 und 2 gelten auch
 // dort.
+// Ein Zwischenstand ohne Zeichen lk stammt von einem Tab des Spiels vor PR 232 (noch offen, als das neue ausgerollt
+// wurde): Der hält keine Sperre und kennt settled nicht – für ihn gilt die Zeitregel, auch mit Web Locks, und Regel 1
+// bucht ihn nicht, solange er läuft (Audit 10, Befund Z2, 18.12.2026).
 // Bevor dieser Tab schreibt oder bucht, sieht er nach, ob seither ein anderer Tab geschrieben hat (stale: steht ein
 // anderer Text im Speicher als der, den er zuletzt gelesen oder geschrieben hat), und liest dann neu: Das storage-Ereignis
 // eines anderen Tabs kommt erst einen Augenblick später an, bei einer eingefrorenen Seite viel später – und er schriebe
@@ -296,8 +299,13 @@ export class Tabs {
     const save = this.save;
     // Regel 1: einen fremden Zwischenstand nicht einfach überschreiben, sondern vorher buchen (bucht ihn sein Tab
     // später selbst, dann nur den Rest: Regel 2)
-    if (save.pending && save.pending.tab !== this.tab) settlePending(save, { note: false });
-    save.pending = { ...this.h.interim(), tab: this.tab, at: this.now(), since: this.since, ...(this.leaving ? { gone: true } : {}) };
+    // (nicht den laufenden Stream eines Tabs des Spiels vor PR 232 – ohne Zeichen lk, jünger als die Zeitregel: Er kennt
+    // settled nicht und bucht ihn am Ende ganz, sobald er den neueren Stream hier sieht; Audit 10, Befund Z2)
+    const p = save.pending;
+    if (p && p.tab !== this.tab && (p.lk || !livePending(save, this.tab, this.now()))) settlePending(save, { note: false });
+    // (lk: der Zwischenstand des Spiels seit dem 18.12.2026 – sein Tab hält seine Sperre, wer sie bekommt, darf den
+    // Stream buchen, und er kennt settled; Audit 10, Befund Z2)
+    save.pending = { ...this.h.interim(), tab: this.tab, at: this.now(), since: this.since, lk: 1, ...(this.leaving ? { gone: true } : {}) };
     this.store();
     return true;
   }
@@ -450,6 +458,12 @@ export class Tabs {
           const now = loadSave().pending;
           if (!now || now.tab !== tab) return;
           this.sync();
+          // Ein Zwischenstand ohne Zeichen lk stammt von einem Tab, der keine Sperre hält (das Spiel vor PR 232, solange
+          // nach dem Ausrollen noch einer offen ist): Seine Sperre ist immer frei, auch während er streamt. Für ihn gilt
+          // die Zeitregel wie ohne Web Locks (Audit 10, Befund Z2, 18.12.2026: Ein neuer Tab buchte den laufenden
+          // Stream des alten gleich, und der alte am Ende noch einmal ganz – er kennt settled nicht).
+          const q = this.save.pending;
+          if (q && q.tab === tab && !q.lk && livePending(this.save, this.tab, this.now())) return;
           this.book(tab);
         } catch (e) {
           reportError(e, 'Spielstand');

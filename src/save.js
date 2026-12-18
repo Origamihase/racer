@@ -214,6 +214,8 @@ export function cleanStream(raw) {
     ...(Number.isFinite(raw.at) ? { at: raw.at } : {}),
     ...(Number.isFinite(raw.since) ? { since: raw.since } : {}),
     ...(raw.gone === true ? { gone: true } : {}),
+    // (lk: sein Tab hält die Sperre, src/main/tabs.js – ein Tab des Spiels vor dem 18.12.2026 schreibt es nicht)
+    ...(raw.lk === 1 ? { lk: 1 } : {}),
   };
 }
 
