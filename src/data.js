@@ -1798,6 +1798,8 @@ export const MEGAFON_ERSTATTET = (euro) => `📢 Das Megafon gehört jetzt zur A
  * Der Spielstand ließ sich nicht lesen (save.js saveRescued): Das Spiel beginnt neu, die Kopie liegt im Browser unter
  * key – oder ließ sich nicht sichern (key null, Speicher voll; Audit 11, Befund B6).
  */
+/** Speichern scheitert (src/ui/speicherhinweis.js; Audit 11, Befund B1): Die Zeile steht unten rechts am Rand. */
+export const SPIELSTAND_NICHT_GESPEICHERT = '⚠️ Spielstand wird nicht gespeichert – der Speicher des Browsers ist voll oder gesperrt.';
 export const SPIELSTAND_GESICHERT = (key) =>
   key
     ? `⚠️ Dein Spielstand ließ sich nicht lesen. Das Spiel beginnt neu, eine Kopie des alten liegt im Browser unter „${key}“.`

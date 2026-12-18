@@ -33,6 +33,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mulberry32 } from '../src/util.js';
 import { Tabs, TAB_LOCK } from '../src/main/tabs.js';
+import { speicherFehlt } from '../src/ui/speicherhinweis.js';
 import { loadSave, resetSave, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
 import { STAMM } from '../src/data.js';
 
@@ -1403,7 +1404,10 @@ for (const mode of MODES) {
   // ohne offenen Stream zu oder wird eingefroren: Beim Verlassen schreibt sie ihn. (Vorher schrieb sie ohne Stream nur,
   // was dem Stand im Speicher fehlte, seit ein anderer darüber geschrieben hatte – nicht, was nie hineinkam. Gegenstück:
   // mit offenem Stream.)
-  for (const [weg, stream] of [['zu', false], ['eingefroren', false], ['zu, Stream offen', true]]) {
+  // (Audit 11, Befund B1, 19.12.2026: Solange Speichern scheitert, steht der Hinweis am Rand – speicherhinweis.js –, und
+  // er geht, sobald ein Schreibvorgang wieder durchkommt; der bringt mit, was vorher nicht in den Speicher kam. Vorher
+  // lief alles still weiter. Variante „nächster Schreibvorgang“: die Seite bleibt offen und schreibt etwas Neues.)
+  for (const [weg, stream] of [['zu', false], ['eingefroren', false], ['zu, Stream offen', true], ['nächster Schreibvorgang', false], ['nächster Zwischenstand', true]]) {
     const was = `${L}: Speicher voll, dann wieder frei, dann ${weg}`;
     const w = new Welt(mode);
     const setItem = globalThis.localStorage.setItem;
@@ -1417,8 +1421,14 @@ for (const mode of MODES) {
     a.voll = true;
     await w.act(a, () => a.besuchen('Hanau'));
     ok(!stored().visits.Hanau && a.tabs.log.some((d) => d.n === undefined), `${was}: Der Besuch kam doch in den Speicher – der Fall prüft nichts`);
+    ok(a.tabs.failed === true && speicherFehlt() === true && a.save.visits.Hanau === 1, `${was}: Speichern scheitert still (failed ${a.tabs.failed}, Hinweis ${speicherFehlt()}, Besuch im Spielstand der Seite ${a.save.visits.Hanau})`);
     a.voll = false;
-    if (weg === 'eingefroren') {
+    if (weg === 'nächster Schreibvorgang' || weg === 'nächster Zwischenstand') {
+      if (weg === 'nächster Schreibvorgang') await w.act(a, () => a.besuchen('Fulda'));
+      else await w.act(a, () => a.interim());
+      ok(stored().visits.Hanau === 1 && (weg !== 'nächster Schreibvorgang' || stored().visits.Fulda === 1) && a.tabs.failed === false && speicherFehlt() === false, `${was}: ${JSON.stringify(stored().visits)}, failed ${a.tabs.failed}, Hinweis ${speicherFehlt()} – der Besuch aus der vollen Zeit fehlt oder der Hinweis bleibt`);
+      await w.close(a);
+    } else if (weg === 'eingefroren') {
       await w.freeze(a);
       w.kill(a);
     } else await w.close(a);

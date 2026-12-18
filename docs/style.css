@@ -1211,6 +1211,11 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .errbox-count { color: #ffb3b8; }
 .errbox-at { font-family: ui-monospace, monospace; color: #ffb3b8; font-size: 11px; }
 
+/* Speichern scheitert (src/ui/speicherhinweis.js): unten rechts am Rand, über allem, nicht mitten im Bild */
+.speicher-hinweis { position: fixed; right: 12px; bottom: 12px; z-index: 200; max-width: min(340px, calc(100vw - 24px));
+  background: rgba(60, 40, 6, 0.92); color: #fff3d6; border: 1px solid #f0a020; border-radius: 10px;
+  padding: 6px 10px; font: 12px/1.35 system-ui, sans-serif; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+
 /* --- Sammlung im Shop (Vitrine, data-sammlung.js) ---------------------------- */
 .vitrine-head { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
 .vitrine-count { font-weight: 700; color: var(--gold); }

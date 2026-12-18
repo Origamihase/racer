@@ -6,7 +6,7 @@
 //   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
 //   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
 //   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
-//   keinen Stream doppelt – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild – ein
+//   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild – ein
 //   verdeckter Tab lädt bis zum Titel.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
@@ -413,13 +413,56 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 5000 });
   console.log('✓ Rückfrage beim Zurücksetzen: Doppelklick und gehaltenes Enter löschen nichts');
-  // ein neuer Stream für die zwei Tabs
+  // Speicher voll (Code-Audit 11, Befund B1, 19.12.2026): Nahm localStorage keinen Spielstand mehr (die Herkunft teilt
+  // ihr Kontingent mit anderen Seiten), lief das Spiel still weiter, und nach dem Neuladen war der Stream fort. Jetzt
+  // steht ein Hinweis am Rand (src/ui/speicherhinweis.js, nicht mitten im Bild), bis ein Schreibvorgang wieder
+  // durchkommt, und der bringt mit, was vorher nicht hineinkam. Der Speicher wird hier vor dem nächsten Stream gefüllt.
+  schritt = 'Speicher voll';
+  await page.evaluate(() => {
+    // (die Bilder des Albums weichen beim Speichern zuerst: Hier gibt es keine, so scheitert der Spielstand selbst)
+    localStorage.removeItem('mini-adam-tesla-navi-v1-bilder');
+    let chunk = 'x'.repeat(1 << 20);
+    let n = 0;
+    while (chunk.length > 16) {
+      try {
+        localStorage.setItem('smoke-fremd-' + n, chunk);
+        n++;
+      } catch (e) {
+        chunk = chunk.slice(chunk.length / 2);
+      }
+    }
+  });
+  // ein neuer Stream (auch für die zwei Tabs)
   await page.evaluate(() => {
     __MA.tips?.stop?.();
     __MA.start();
     __MA.skipIntro();
   });
   await page.waitForFunction(() => __MA.state === 'drive' && __MA.game.running, null, { timeout: 30_000 });
+  const hinweis = () =>
+    page.evaluate(() => {
+      const e = document.querySelector('.speicher-hinweis');
+      const r = e && e.getBoundingClientRect();
+      return r && { text: e.textContent, links: r.left, oben: r.top, rechts: innerWidth - r.right, unten: innerHeight - r.bottom, b: innerWidth, h: innerHeight };
+    });
+  // (der erste Zwischenstand gleich nach dem Losfahren macht den Spielstand länger: Er passt nicht mehr hinein)
+  await page.waitForFunction(() => document.querySelector('.speicher-hinweis'), null, { timeout: 20_000 }).catch(async () => {
+    throw new Error(`Speicher voll: kein Hinweis – im Speicher ${JSON.stringify(await page.evaluate(() => ({ pending: !!JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending, schluessel: Object.keys(localStorage).length })))}`);
+  });
+  const voll = await hinweis();
+  const platte = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).startNext);
+  pruefe(voll && /nicht gespeichert/.test(voll.text), `Speicher voll: kein Hinweis (${JSON.stringify(voll)})`);
+  // (am Rand: unten rechts, ganz außerhalb des mittleren Drittels des Bilds)
+  pruefe(voll && voll.rechts < 40 && voll.unten < 40 && voll.links > voll.b / 3 && voll.oben > (voll.h * 2) / 3, `Speicher voll: Der Hinweis steht nicht am Rand (${JSON.stringify(voll)})`);
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('smoke-fremd-')) localStorage.removeItem(k);
+    // (der nächste Zwischenstand: 15 s Spielzeit)
+    for (let i = 0; i < 600 && document.querySelector('.speicher-hinweis'); i++) __MA.step(1, 1 / 30, false);
+  });
+  const frei = await hinweis();
+  const nach = await page.evaluate(() => ({ disk: JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')), mem: __MA.save.startNext }));
+  pruefe(!frei && nach.disk.pending && nach.disk.startNext === nach.mem, `Speicher wieder frei: Hinweis ${JSON.stringify(frei)}, im Speicher Zwischenstand ${!!nach.disk.pending}, Startort ${nach.disk.startNext} statt ${nach.mem} (vorher ${platte})`);
+  console.log('✓ Speicher voll: Hinweis am Rand, nach dem Freiräumen schreibt der nächste Zwischenstand alles nach');
   const c = await lies();
   await page.keyboard.down('ArrowUp');
   await faehrt(c.km + 3, 'nach dem Neuladen fährt der Wagen nicht');
