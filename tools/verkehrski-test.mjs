@@ -970,6 +970,46 @@ if (!TEIL || TEIL === 3) {
     // wer fährt, fährt an einem Spieler mit 0,25 m Luft daneben vorbei, ohne langsamer zu werden
     const E2 = lage(Gegenverkehr, [[200, 90]], () => ({ v: 0, x: xKnapp }), 9);
     ok(E2.rempler === 0 && E2.vorbei === 1 && Math.min(...E2.tempo) > 0.9 * E2.tempo[0], `Wer nicht wartet, fährt an einem Spieler mit 0,25 m Luft daneben vorbei: langsamstes Tempo ${f1(Math.min(...E2.tempo) / KMH, 0)} km/h von ${f1(E2.tempo[0] / KMH, 0)}, vorbei ${E2.vorbei} von 1`);
+
+    // Lage F (Audit 10, V2), mit dem echten Wagen: Zwei kommen hintereinander (1 bis 1,4 s Abstand), der Spieler fährt
+    // frontal in den Ersten und bremst dann. Der steht in einem Bild und federt zurück; der Hintermann kann mit
+    // GEGEN.brake nicht so schnell halten – er darf trotzdem nie in ihm stecken (das Netz, wie Traffic.netz).
+    // Gegenprobe: ohne das Netz (der Stand bis dahin) fährt er bis zu 4,2 m in ihn hinein und durch ihn hindurch.
+    class OhneNetz extends Gegenverkehr {
+      netz() {}
+    }
+    const lageF = (Klasse, vP, vC, folge) => {
+      const D = new Klasse(null, { rnd: mulberry32(9), make: mitBlinker });
+      const p = new Player();
+      p.reset({});
+      p.configure({ laneAssist: 'aus', curveAssist: 'aus', cruise: false });
+      p.lawful = false;
+      const Q = PROFILES[sec.profile];
+      p.setLimits({ left: Q.xmin, right: Q.xmax, shoulder: 99, lanes: Q.lanes.map((q) => q.x), vmax: Infinity, back: -1e9 });
+      p.s = s0;
+      p.sFar = s0;
+      p.x = xo;
+      p.speed = vP * KMH;
+      const a = D.spawn(trip.cur, s0 + 150, sec);
+      a.speed = vC * KMH;
+      a.pace = 1;
+      const b = D.spawn(trip.cur, a.s + a.len / 2 + 4.5 / 2 + 3 + folge * vC * KMH, sec);
+      b.speed = vC * KMH;
+      b.pace = 1;
+      const r = { rempler: 0, ueber: 0 };
+      for (let t = 0; t < 12; t += DT) {
+        p.update(DT, { steer: 0, throttle: r.rempler ? 0 : 0.3, brake: r.rempler ? 1 : 0 }, { reverse: true });
+        for (const e of bild(D, p, t)) if (e.type === 'crash' && p.collide(e)) r.rempler++;
+        if (D.cars.includes(a) && D.cars.includes(b)) r.ueber = Math.max(r.ueber, (a.len + b.len) / 2 - (b.s - a.s));
+      }
+      return r;
+    };
+    const lagenF = [[50, 80, 1], [50, 80, 1.4], [30, 60, 1.2], [80, 90, 1.2]];
+    const F1 = lagenF.map(([vP, vC, folge]) => lageF(Gegenverkehr, vP, vC, folge));
+    const F0 = lagenF.map(([vP, vC, folge]) => lageF(OhneNetz, vP, vC, folge));
+    zeige(`Lage F (frontal in den Ersten von zweien): Rempler ${F1.map((r) => r.rempler).join('/')}, die beiden stecken höchstens ${f1(Math.max(...F1.map((r) => r.ueber)), 2)} m ineinander (ohne Netz ${f1(Math.max(...F0.map((r) => r.ueber)), 2)} m)`);
+    ok(F1.every((r) => r.rempler >= 1 && r.ueber <= 0), `Frontal in den Ersten von zweien: Der Hintermann steckt bis zu ${f1(Math.max(...F1.map((r) => r.ueber)), 2)} m im Verunfallten (Rempler ${F1.map((r) => r.rempler).join('/')})`);
+    ok(F0.some((r) => r.ueber > 1), `Gegenprobe Lage F: Ohne das Netz steckt der Hintermann nicht im Verunfallten (${f1(Math.max(...F0.map((r) => r.ueber)), 2)} m) – die Lage oben prüft nichts`);
   }
   Math.random = alt;
 }
