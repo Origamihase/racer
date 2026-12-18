@@ -21,6 +21,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const KEY = 'mini-adam-tesla-navi-v1';
 const box = new Map();
 let locked = false;
+// voll: setItem wirft für jeden Schlüssel, der damit mehr Platz bräuchte (QuotaExceededError)
+let full = false;
 globalThis.localStorage = {
   getItem: (k) => {
     if (locked) throw new Error('gesperrt');
@@ -28,6 +30,7 @@ globalThis.localStorage = {
   },
   setItem: (k, v) => {
     if (locked) throw new Error('gesperrt');
+    if (full && String(v).length > (box.has(k) ? box.get(k).length : 0)) throw new Error('QuotaExceededError');
     box.set(k, String(v));
   },
   removeItem: (k) => {
@@ -35,7 +38,7 @@ globalThis.localStorage = {
     box.delete(k);
   },
 };
-const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon, GONE_MAX } = await import('../src/save.js');
+const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, BROKEN_KEY_NEU, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon, GONE_MAX } = await import('../src/save.js');
 const put = (v) => box.set(KEY, typeof v === 'string' ? v : JSON.stringify(v));
 /** Felder der klassischen Autobahn, die kein geladener Stand mehr trägt (save.js RETIRED). */
 const RETIRED = { top: ['mode', 'seenIntro'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
@@ -371,6 +374,43 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   ok(box.get(BROKEN_KEY) === '42', 'Spielstand, der kein Objekt ist: nicht gesichert');
   box.delete(BROKEN_KEY);
   box.delete(KEY);
+}
+// Zweiter unlesbarer Spielstand (Audit 11, Befund B6, 19.12.2026): Der Titel nannte immer BROKEN_KEY, dort lag aber nur
+// die erste Kopie, und der neue unlesbare Stand wurde gleich überschrieben. Jetzt liegt jeder unlesbare Stand danach im
+// Speicher – die erste Kopie unter BROKEN_KEY, die jüngste unter BROKEN_KEY_NEU –, der Titel nennt den Schlüssel, unter
+// dem die Kopie dieser Sitzung liegt, und ist der Speicher zu voll für eine Kopie, sagt er das.
+{
+  const { SPIELSTAND_GESICHERT } = await import('../src/data.js');
+  box.clear();
+  const texte = ['{"wallet": 111, "li', '{"wallet": 222, "li', '[3]'];
+  const keys = [];
+  for (const t of texte) {
+    put(t);
+    const s = loadSave();
+    keys.push(saveRescued() && saveRescued().key);
+    ok(s.wallet === 0 && saveRescued() && box.get(saveRescued().key) === t, `Unlesbarer Stand ${t}: Die Kopie liegt nicht unter dem Schlüssel, den der Titel nennt (${JSON.stringify(saveRescued())})`);
+    ok(SPIELSTAND_GESICHERT(saveRescued().key).includes(`„${saveRescued().key}“`), `Unlesbarer Stand ${t}: Der Titel nennt nicht den Schlüssel der Kopie`);
+    // (wie main.js gleich nach dem Laden: der neue Stand überschreibt den unlesbaren)
+    ok(storeSave(s), 'Speichern nach einem unlesbaren Stand schlägt fehl');
+    // derselbe Text noch einmal geladen (die Seite lädt neu, bevor sie speichern konnte): keine neue Kopie
+    put(t);
+    loadSave();
+    ok(saveRescued().key === keys.at(-1), `Unlesbarer Stand ${t} zweimal geladen: Kopie unter ${saveRescued().key} statt ${keys.at(-1)}`);
+    storeSave(s);
+  }
+  ok(same(keys, [BROKEN_KEY, BROKEN_KEY_NEU, BROKEN_KEY_NEU]) && box.get(BROKEN_KEY) === texte[0] && box.get(BROKEN_KEY_NEU) === texte[2], `Drei unlesbare Stände nacheinander: ${JSON.stringify({ keys, erste: box.get(BROKEN_KEY), neu: box.get(BROKEN_KEY_NEU) })} – die erste und die jüngste Kopie bleiben`);
+  // Speicher voll: erst weichen Bilder des Albums, dann die Wahrheit im Titel
+  box.clear();
+  put('{"wallet": 333, "li');
+  box.set(PIC_KEY, JSON.stringify({ 1: 'data:image/webp;base64,' + 'A'.repeat(100), 2: 'data:image/webp;base64,' + 'B'.repeat(100) }));
+  full = true;
+  const pics0 = box.get(PIC_KEY).length;
+  loadSave();
+  // (der Speicher nimmt hier nichts, was Platz braucht: Bilder weichen, die Kopie geht trotzdem nicht hinein)
+  ok(saveRescued() && saveRescued().key === null && !box.has(BROKEN_KEY) && (!box.has(PIC_KEY) || box.get(PIC_KEY).length < pics0), `Speicher voll: ${JSON.stringify({ rescued: saveRescued(), bilder: box.has(PIC_KEY) })}`);
+  ok(/nicht sichern/.test(SPIELSTAND_GESICHERT(null)) && !/liegt im Browser/.test(SPIELSTAND_GESICHERT(null)), `Speicher voll: Der Titel sagt ${SPIELSTAND_GESICHERT(null)}`);
+  full = false;
+  box.clear();
 }
 
 // --- Zwei Tabs schreiben zugleich: Änderungen je Tab, Buchführung, Zusammenführen (Folge zu Audit 9, 17.12.2026) -----

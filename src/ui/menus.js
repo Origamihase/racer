@@ -450,7 +450,7 @@ export class Menus {
     // mit einem Hinweis wird die Karte höher: Der Tastenhinweis am unteren Rand macht ihr Platz (style.css)
     // der gespeicherte Spielstand war unlesbar: Er ist gesichert, das Spiel beginnt neu (save.js, Audit 4, Befund 7)
     const kaputt = saveRescued();
-    if (kaputt) el('p', 'refund-note', card, SPIELSTAND_GESICHERT);
+    if (kaputt) el('p', 'refund-note', card, SPIELSTAND_GESICHERT(kaputt.key));
     s.classList.toggle('has-note', !!(d.megafonNote || sn || kaputt));
     // ein langer Startort (Frankfurt am Main, Bad Homburg vor der Höhe) bricht die Zeile um: Dann stünde die zweite auf
     // dem Tastenhinweis am unteren Rand, der macht ihr Platz wie einem Hinweis

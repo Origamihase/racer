@@ -138,17 +138,35 @@ export function cleanSettings(raw) {
  * Ein Spielstand, der sich nicht lesen ließ (Audit 4, Befund 7): Früher begann das Spiel dann leer, und das nächste
  * Speichern überschrieb den alten für immer. Jetzt liegt sein Text vorher unter BROKEN_KEY, und der Titel sagt es
  * in dieser Sitzung (saveRescued). Eine ältere Kopie dort wird nicht überschrieben: Die erste ist die wertvollste.
+ * Jeder weitere unlesbare Stand kommt unter BROKEN_KEY_NEU (der jüngste ersetzt dort den vorigen), und der Titel nennt
+ * den Schlüssel, unter dem die Kopie wirklich liegt (Audit 11, Befund B6, 19.12.2026: Er nannte immer BROKEN_KEY, wo
+ * nur die erste Kopie lag, und der zweite unlesbare Stand wurde gleich überschrieben). Nimmt der Speicher die Kopie
+ * nicht (voll), weichen erst Bilder des Albums wie in storeSave; nimmt er sie dann noch nicht, sagt der Titel genau das.
  */
 export const BROKEN_KEY = KEY + '-kaputt';
-let rescued = false;
-/** Wurde beim Laden in dieser Sitzung ein unlesbarer Spielstand gesichert? */
+export const BROKEN_KEY_NEU = KEY + '-kaputt-2';
+/** null: In dieser Sitzung war kein Spielstand unlesbar; sonst { key }: dort liegt seine Kopie (null: keine, Speicher voll). */
+let rescued = null;
+/** Wurde beim Laden in dieser Sitzung ein unlesbarer Spielstand gefunden, und wo liegt seine Kopie? (siehe rescued) */
 export const saveRescued = () => rescued;
-function rescue(raw) {
+const lies = (key) => {
   try {
-    if (!localStorage.getItem(BROKEN_KEY)) localStorage.setItem(BROKEN_KEY, raw);
-    rescued = true;
+    return localStorage.getItem(key);
   } catch (e) {
-    /* kein Platz: dann bleibt es wie früher */
+    return null;
+  }
+};
+function rescue(raw) {
+  // (schon gesichert – dieselbe Seite lädt ihn noch einmal, oder sie konnte seither nicht speichern)
+  for (const key of [BROKEN_KEY, BROKEN_KEY_NEU]) if (lies(key) === raw) return (rescued = { key });
+  const key = lies(BROKEN_KEY) === null ? BROKEN_KEY : BROKEN_KEY_NEU;
+  for (let tries = 0; ; tries++) {
+    try {
+      localStorage.setItem(key, raw);
+      return (rescued = { key });
+    } catch (e) {
+      if (tries > 3 || !trimPictures()) return (rescued = { key: null });
+    }
   }
 }
 
