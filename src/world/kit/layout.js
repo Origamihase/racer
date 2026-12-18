@@ -332,7 +332,8 @@ function planWalkers(plan, infoOf, wet, seed) {
       // Sitzt der Hund so in dem, was ein Haus vor seiner Wand hat (Auslage von Kiosk und Café, Stufe, Treppe; Audit 10
       // W2), rücken beide in 5-cm-Schritten zur Straße, höchstens bis an den Rand der Spur mit Hund (d0); reicht das
       // nicht (Hotel, Kino), dreht sich die Figur um, und der Hund sitzt auf ihrer Straßenseite. Lieber eine Stelle, an
-      // der auch die Figur frei steht. (Der Hund mit 3 cm Luft: Das Profil info.vor ist auf 10 cm gerastert.)
+      // der auch die Figur frei steht. (Der Hund mit 3 cm Luft: Das Profil info.vor ist auf 10 cm gerastert.) Passt
+      // keine Stelle, bleibt es bei der ersten (wie vorher).
       if (it.dog) {
         const ry0 = it.ry ?? 0;
         const setze = (xx, ry) => {
@@ -348,7 +349,9 @@ function planWalkers(plan, infoOf, wet, seed) {
         const rand = side > 0 ? STREET.curbR + STREET.strip + 0.95 : STREET.curbL - STREET.strip - 0.95;
         const stellen = [];
         for (const ry of [ry0, ry0 + Math.PI]) for (let xx = x; side * (xx - rand) >= -1e-9; xx -= side * 0.05) stellen.push([xx, ry]);
-        const gut = (q) => (setze(...q), frei(it.dog, 0.03));
+        // (und nie in eine Sichtlinie zum Brunnen, die Abschnitt 6 von planTown freigeräumt hat)
+        const sicht = () => (plan.fountains ?? []).every((f) => !sightBlockers({ items: [it, it.dog] }, f).length);
+        const gut = (q) => (setze(...q), frei(it.dog, 0.03) && sicht());
         const st = stellen.find((q) => gut(q) && frei(it, 0)) ?? stellen.find(gut) ?? [x, ry0];
         setze(...st);
       }
