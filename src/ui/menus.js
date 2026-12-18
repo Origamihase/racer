@@ -39,6 +39,11 @@ function button(parent, text, action, cls = '') {
 /** Tasten der Menüs, die je Druck einmal wirken (onKey): Ihre Wiederholungen beim Halten zählen nicht. */
 export const ONCE_KEYS = new Set(['Escape', 'Backspace', 'KeyP', 'Enter', 'NumpadEnter', 'Space']);
 
+/** Was das Pausenmenü ohne Grafik-Kontext sagt (main.js grafikWeg: eben verloren / kommt nicht wieder). */
+export const GRAFIK_WEG = {
+  warten: 'Die Grafik wurde zurückgesetzt – einen Moment, gleich geht es weiter.',
+  neu: 'Die Grafik kommt nicht wieder. Bitte die Seite neu laden – der Stream ist gesichert und wird gebucht.',
+};
 /** Feedback geht über GitHub: ein neues Issue im Repository des Spiels. Das Spiel selbst sendet nichts. */
 export const FEEDBACK = { url: 'https://github.com/Origamihase/racer/issues/new', hint: 'GitHub · neuer Tab · das Spiel sendet nichts' };
 
@@ -510,6 +515,12 @@ export class Menus {
     const jobs = el('div', 'job-list', card);
     el('h3', '', jobs, 'You had 5 Jobs');
     for (const j of g.jobs) jobRow(jobs, j);
+    // ohne Grafik-Kontext geht „Weiterfahren“ nicht (main.js resume): sagen, warum, und was hilft (Audit 11, Befund B5)
+    const grafik = this.h?.grafikWeg?.();
+    if (grafik) {
+      const note = el('p', 'refund-note grafik-note', card, GRAFIK_WEG[grafik]);
+      note.setAttribute('role', 'status');
+    }
     const menu = el('div', 'menu row', card);
     button(menu, '▶ Weiterfahren', 'resume', 'primary');
     button(menu, '↻ Neustart', 'restart');

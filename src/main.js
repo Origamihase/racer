@@ -163,12 +163,35 @@ if (!farbpufferPruefen(renderer)) console.warn('Mini Adam: Grafik ohne EXT_color
 // 16.12.2026: pause() wirkt nur in der Fahrt – ging der Kontext in der Startszene verloren, übergab sie an den Spieler,
 // und der Wagen fuhr ohne Bild los; „Weiter“ gab die Fahrt auch frei, solange der Kontext fehlte. Jetzt merkt sich
 // ctxLost den Verlust: toDrive hält dann sofort an, resume wartet auf webglcontextrestored)
+// (Audit 11, Befund B5, 18.12.2026: Gab der Browser den Kontext nie zurück – Chrome sperrt WebGL für die Seite nach
+// wiederholten Abstürzen der Grafik –, stand das Pausenmenü da, „Weiterfahren“ tat nichts, und nichts sagte, warum.
+// Jetzt sagt das Pausenmenü, dass die Grafik zurückgesetzt wurde, und nach GRAFIK_WARTEN ms ohne Rückkehr, dass
+// Neuladen hilft – der Zwischenstand ist dann frisch gespeichert, Neuladen bucht den Stream.)
+const GRAFIK_WARTEN = 5000;
 let ctxLost = false;
+let ctxAlt = false;
+let ctxTimer = 0;
+const grafikHinweis = () => {
+  if (menus.current === 'pause') menus.refresh('pause');
+};
 renderer.domElement.addEventListener('webglcontextlost', () => {
   ctxLost = true;
+  ctxAlt = false;
+  clearTimeout(ctxTimer);
+  ctxTimer = setTimeout(() => {
+    ctxAlt = true;
+    storeInterim();
+    grafikHinweis();
+  }, GRAFIK_WARTEN);
   pause();
+  grafikHinweis();
 });
-renderer.domElement.addEventListener('webglcontextrestored', () => (ctxLost = false));
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  ctxLost = false;
+  ctxAlt = false;
+  clearTimeout(ctxTimer);
+  grafikHinweis();
+});
 setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
 
 // --- Welt ----------------------------------------------------------------------
@@ -567,6 +590,8 @@ const menus = new Menus(app, {
   },
   back: () => {},
   radioLabel: () => radioButtonLabel(),
+  // ohne Grafik-Kontext: 'warten' (eben verloren), 'neu' (kommt seit GRAFIK_WARTEN nicht wieder), sonst null
+  grafikWeg: () => (ctxLost ? (ctxAlt ? 'neu' : 'warten') : null),
   dataFor: (name, data) => {
     if (name === 'shop' && save.megafonNote) tabs.write(() => (shopRefund = megafonNoteSeen(save)));
     if (name === 'shop') return { wallet: save.wallet, upgrades: save.upgrades, refund: shopRefund };
@@ -782,8 +807,11 @@ function startRun() {
 }
 
 function resume() {
-  // (ohne Grafik-Kontext bleibt die Pause, bis er wieder da ist: ctxLost)
-  if (ctxLost) return;
+  // (ohne Grafik-Kontext bleibt die Pause, bis er wieder da ist: ctxLost; das Pausenmenü sagt, warum – grafikWeg)
+  if (ctxLost) {
+    grafikHinweis();
+    return;
+  }
   paused = false;
   menus.hide();
   speech.pause(false);

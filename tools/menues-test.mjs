@@ -630,6 +630,21 @@ let credits;
   const tvZahl = a.nodes.filter((n) => n.className === 'rt-v' || n.className === 'num').map((n) => n.textContent).filter((t) => t === '2').length;
   ok(tvZahl === 1, `Abspann: die Zahl der Folgen steht ${tvZahl}-mal als Kachel oder Großzahl`);
   ok(/BrunnenTV2 Folgen mit Herrn Schönnbrun/.test(a.text), 'Abspann: die Zeile „2 Folgen mit Herrn Schönnbrun“ fehlt');
+  // Pause ohne Grafik-Kontext (Audit 11, B5): Sie sagt, warum „Weiterfahren“ nicht geht, nach GRAFIK_WARTEN, dass
+  // Neuladen hilft; mit Kontext steht nichts davon da (die Browser-Probe prüft es am echten Kontextverlust)
+  {
+    const { Menus, GRAFIK_WEG } = await import('../src/ui/menus.js');
+    const { node, all } = await import('./lib/fakedom.mjs');
+    const g = makeStream({ seed: 4 }).game;
+    for (const zustand of [null, 'warten', 'neu']) {
+      const menus = Object.assign(Object.create(Menus.prototype), { h: { grafikWeg: () => zustand } });
+      const s = node('div');
+      menus.render_pause(s, g);
+      const n = all(s).find((x) => x.classList.contains('grafik-note'));
+      ok(zustand ? n && n.textContent === GRAFIK_WEG[zustand] : !n, `Pause, Grafik ${zustand}: Hinweis ${n ? `„${n.textContent}“` : 'fehlt'}`);
+    }
+    ok(/neu laden/.test(GRAFIK_WEG.neu) && /grafikWeg: \(\) => \(ctxLost \?/.test(src('src/main.js')), 'main.js gibt dem Pausenmenü den Zustand der Grafik nicht (grafikWeg)');
+  }
   // ohne Route (kein Abspann der Reise) steht die Zahl der Folgen in der Statistik
   ok(renderAbspann(over).rows.some((r) => r[0] === 'BrunnenTV-Folgen' && r[1] === '2'), 'Abspann ohne Route: Statistikzeile „BrunnenTV-Folgen“ fehlt');
   globalThis.document = keep;

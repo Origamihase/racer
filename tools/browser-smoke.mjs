@@ -316,19 +316,31 @@ try {
     } finally {
       CanvasRenderingContext2D.prototype.drawImage = male;
     }
+    // (Audit 11, Befund B5, 18.12.2026) Solange der Kontext fehlt, sagt die Pause, warum „Weiterfahren“ nicht geht, und
+    // kommt er nicht wieder, dass Neuladen hilft – vorher tat der Knopf einfach nichts
+    const note = () => document.querySelector('.grafik-note')?.textContent || '';
+    const hinweis = { gleich: note() };
+    __MA.resume();
+    hinweis.weiter = __MA.menus.current === 'pause' && note();
+    await new Promise((r) => setTimeout(r, 5300));
+    hinweis.lange = note();
     ext.restoreContext();
     await new Promise((r) => setTimeout(r, 500));
-    return { pausiert, verloren: __MA.renderer.getContext().isContextLost(), kopiert, standbild: __MA.album.shot !== standbild };
+    hinweis.danach = note();
+    return { pausiert, verloren: __MA.renderer.getContext().isContextLost(), kopiert, standbild: __MA.album.shot !== standbild, hinweis };
   });
   if (verloren === null) console.log('– WEBGL_lose_context fehlt, Kontextverlust nicht geprüft');
   else {
     pruefe(verloren.pausiert, 'Kontextverlust öffnet die Pause nicht');
     pruefe(!verloren.kopiert && !verloren.standbild, `ohne Grafik-Kontext ${verloren.kopiert} Bild(er) aus der leeren Leinwand kopiert (Blitzerfoto, Standbild der Folge)`);
     pruefe(!verloren.verloren, 'Grafik-Kontext kommt nicht zurück');
+    const h = verloren.hinweis;
+    pruefe(/Grafik wurde zurückgesetzt/.test(h.gleich) && /Grafik wurde zurückgesetzt/.test(h.weiter || ''), `ohne Grafik-Kontext sagt die Pause nicht, warum „Weiterfahren“ nicht geht: ${JSON.stringify(h)}`);
+    pruefe(/neu laden/.test(h.lange) && !h.danach, `Grafik-Kontext bleibt weg: kein Hinweis aufs Neuladen, oder er bleibt danach stehen: ${JSON.stringify(h)}`);
     const k1 = await lies();
     await page.evaluate(() => __MA.resume());
     await faehrt(k1.km, 'nach dem Kontextverlust fährt der Wagen nicht weiter');
-    console.log('✓ Kontextverlust pausiert, nimmt kein Bild aus der leeren Leinwand, danach geht es weiter');
+    console.log('✓ Kontextverlust pausiert, sagt warum (nach 5 s: neu laden), nimmt kein Bild aus der leeren Leinwand, danach geht es weiter');
   }
 
   schritt = 'Seite ohne Fehler';
