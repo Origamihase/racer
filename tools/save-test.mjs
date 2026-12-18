@@ -586,6 +586,59 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   box.clear();
 }
 
+// Falsche Typen in Zählern und Rekorden (Audit 11, Befund B2, 19.12.2026): „5“ Streams + 1 wurde „51“, und der Text
+// blieb im Spielstand. Für die ganze Art: jede Zahl im Standard-Spielstand (außer den Einstellungen, die SETTING_OK
+// prüft) und je ein Besuch und ein Kauf, mit Text, null, negativ, true, Objekt, Liste – nach parseSave, einem Stream
+// (settleStream), Speichern und Laden steht dort eine endliche Zahl, ≥ 0 außer dem Guthaben. Ein Text, der eine Zahl
+// ist („5“), gilt als diese Zahl (von Hand geändert: nichts geht verloren).
+{
+  const pfade = [];
+  const walk = (o, pre) => {
+    for (const [k, v] of Object.entries(o)) {
+      if (pre.length === 0 && k === 'settings') continue;
+      if (typeof v === 'number') pfade.push([...pre, k]);
+      else if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, [...pre, k]);
+    }
+  };
+  walk(DEFAULT_SAVE, []);
+  pfade.push(['visits', 'Hanau'], ['upgrades', 'radar']);
+  ok(pfade.length >= 12 && pfade.some((p) => p.join('.') === 'stats.runs'), `Zahlen des Standard-Spielstands: ${pfade.map((p) => p.join('.'))}`);
+  const lies = (s, p) => p.reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), s);
+  const setze = (s, p, v) => {
+    let o = s;
+    for (const k of p.slice(0, -1)) o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {};
+    o[p[p.length - 1]] = v;
+  };
+  const schlecht = [];
+  for (const p of pfade) {
+    for (const v of ['viel', '5', '', null, -3, true, {}, [2], 'Infinity']) {
+      const roh = structuredClone(DEFAULT_SAVE);
+      roh.stats.runs = 4;
+      roh.visits.Kassel = 1;
+      setze(roh, p, v);
+      const s = parseSave(JSON.stringify(roh));
+      if (!s) {
+        schlecht.push(`${p.join('.')}=${JSON.stringify(v)}: nicht lesbar`);
+        continue;
+      }
+      settleStream(s, { money: 10, distance: 12000, peakViewers: 500, naviReached: 1, crashes: 1, tab: 't', since: 1 });
+      const nach = parseSave(JSON.stringify(s));
+      const x = lies(nach, p);
+      const def = lies(DEFAULT_SAVE, p);
+      const gut = (p[0] === 'visits' || p[0] === 'upgrades') && def === undefined ? x === undefined || (Number.isFinite(x) && x >= 0) : Number.isFinite(x) && (p[0] === 'wallet' || x >= 0);
+      if (!gut) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} → ${JSON.stringify(x)}`);
+      // (ein Text mit einer Zahl gilt als die Zahl: „5“ bleibt 5, und ein Stream zählt dazu)
+      if (v === '5' && p.join('.') === 'stats.runs' && nach.stats.runs !== 6) schlecht.push(`stats.runs „5“ + 1 Stream = ${JSON.stringify(nach.stats.runs)}`);
+      if (v === '5' && p.join('.') === 'visits.Hanau' && nach.visits.Hanau !== 5) schlecht.push(`visits.Hanau „5“ → ${JSON.stringify(nach.visits.Hanau)}`);
+      if (nach.stats.runs !== (p.join('.') === 'stats.runs' ? (v === '5' ? 6 : 1) : 5) || nach.visits.Kassel !== 1) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} reißt Nachbarn mit: runs ${JSON.stringify(nach.stats.runs)}, Kassel ${JSON.stringify(nach.visits.Kassel)}`);
+    }
+  }
+  ok(!schlecht.length, `Falsche Typen in Zählern und Rekorden bleiben stehen (${schlecht.length}): ${schlecht.slice(0, 200).join('; ')}`);
+  // (gültige Zahlen und unbekannte Felder bleiben, wie sie sind)
+  const gut = parseSave(JSON.stringify({ ...DEFAULT_SAVE, stats: { runs: 7, reiseKm: 12.5, naviReached: 3, crashes: 0, tanken: 4 }, best: { earned: 96.3, viewers: 1804, reise: 48211.5, etappe: 303.2 }, visits: { Hanau: 2 }, upgrades: { radar: 1 } }));
+  ok(gut.stats.runs === 7 && gut.stats.reiseKm === 12.5 && gut.stats.tanken === 4 && gut.best.etappe === 303.2 && gut.best.reise === 48211.5 && gut.visits.Hanau === 2 && gut.upgrades.radar === 1, `Gültige Zähler und Rekorde gehen verloren: ${JSON.stringify({ stats: gut.stats, best: gut.best })}`);
+}
+
 console.log(`Spielstand: ${checks} Prüfungen`);
 if (fails) {
   console.error(`${fails} Fehler`);

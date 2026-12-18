@@ -82,6 +82,28 @@ export const DEFAULT_SAVE = {
 const part = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 
 /**
+ * Zähler und Rekorde aus dem Speicher (Audit 11, Befund B2, 19.12.2026): Vorher wurden stats, best, visits und upgrades
+ * nur als Objekt übernommen – stand dort ein Text (von Hand geändert, ein fremdes Werkzeug), verkettete der nächste
+ * Stream statt zu addieren („5“ Streams + 1 = „51“), und der Text blieb im Spielstand. Jetzt gilt nur eine endliche
+ * Zahl ≥ 0; ein Text, der eine ist („5“), als diese Zahl (nichts geht verloren), bei Zählern true als 1. Sonst gilt
+ * bei den bekannten Feldern (def) der Standard; ein anderer Schlüssel fällt weg, wenn alle Werte Zähler sind (counters:
+ * Besuche, Käufe), sonst bleibt er, wie er ist (ein neuerer Stand des Spiels hat ihn geschrieben).
+ */
+const zahl = (v, stufe = false) => {
+  const x = typeof v === 'string' && v.trim() !== '' ? Number(v) : stufe && v === true ? 1 : v;
+  return Number.isFinite(x) && x >= 0 ? x : null;
+};
+function cleanZahlen(raw, def, counters = false) {
+  const out = { ...def };
+  for (const [k, v] of Object.entries(part(raw))) {
+    const x = zahl(v, counters);
+    if (x !== null) out[k] = x;
+    else if (!(k in def) && !counters) out[k] = v;
+  }
+  return out;
+}
+
+/**
  * Felder aus der Zeit der klassischen Autobahn, die niemand mehr liest: der gewählte Modus, ob der Kameraschwenk
  * zum Start schon lief, Rekord und Kilometer der endlosen Strecke (best.distance, stats.totalKm) und die alten
  * Spur-Euro. Sie fallen beim Laden still weg (beim nächsten Speichern sind sie fort); Guthaben, Käufe, Album,
@@ -153,11 +175,13 @@ export function parseSave(raw) {
       // (das Guthaben wird addiert, auch eins im Minus: Steht dort keine Zahl, begänne die Kasse lieber bei null als bei
       // „12,5“ + 3)
       wallet: Number.isFinite(data.wallet) ? data.wallet : DEFAULT_SAVE.wallet,
-      best: { ...DEFAULT_SAVE.best, ...part(data.best) },
-      stats: { ...DEFAULT_SAVE.stats, ...part(data.stats) },
+      best: cleanZahlen(data.best, DEFAULT_SAVE.best),
+      stats: cleanZahlen(data.stats, DEFAULT_SAVE.stats),
       settings: cleanSettings(data.settings),
-      upgrades: { ...part(data.upgrades) },
-      visits: { ...part(data.visits) },
+      upgrades: cleanZahlen(data.upgrades, {}, true),
+      visits: cleanZahlen(data.visits, {}, true),
+      megafonRefund: zahl(data.megafonRefund) ?? DEFAULT_SAVE.megafonRefund,
+      megafonNote: zahl(data.megafonNote) ?? DEFAULT_SAVE.megafonNote,
       album: cleanAlbum(data.album),
       pending: cleanStream(data.pending),
       settled: cleanSettled(data.settled),
