@@ -292,6 +292,7 @@ function planWalkers(plan, infoOf, wet, seed) {
   const out = new Set();
   const solid = plan.items.filter((it) => !it.walker && !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > 0.1);
   const boxes = solid.map((it) => ({ it, b: aabb(it.fp.thin ?? it.fp) }));
+  const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
   for (const it of plan.items) {
     if (!it.walker) continue;
     const kind = it.name.slice(0, it.name.indexOf('_'));
@@ -328,14 +329,28 @@ function planWalkers(plan, infoOf, wet, seed) {
       // der Hund sitzt an der Leine neben ihm (DOG_AT, gedreht wie die Figur), nicht da, wo ihn der Plan erst hingestellt
       // hat: dort hing die Leine ins Leere und der Hund saß hinter ihr (17.12.2026). Die Figur rückt dafür wie beim
       // Gehen so weit vom Rand, dass beide auf dem Gehweg Platz haben.
+      // Sitzt der Hund so in dem, was ein Haus vor seiner Wand hat (Auslage von Kiosk und Café, Stufe, Treppe; Audit 10
+      // W2), rücken beide in 5-cm-Schritten zur Straße, höchstens bis an den Rand der Spur mit Hund (d0); reicht das
+      // nicht (Hotel, Kino), dreht sich die Figur um, und der Hund sitzt auf ihrer Straßenseite. Lieber eine Stelle, an
+      // der auch die Figur frei steht. (Der Hund mit 3 cm Luft: Das Profil info.vor ist auf 10 cm gerastert.)
       if (it.dog) {
-        it.x = x;
-        const c = Math.cos(it.ry ?? 0);
-        const s = Math.sin(it.ry ?? 0);
-        it.dog.x = x + DOG_AT[0] * c + DOG_AT[2] * s;
-        it.dog.z = it.z - DOG_AT[0] * s + DOG_AT[2] * c;
-        it.dog.ry = it.ry ?? 0;
-        it.dog.fp = footprint(it.dog, infoOf(it.dog.name));
+        const ry0 = it.ry ?? 0;
+        const setze = (xx, ry) => {
+          it.x = xx;
+          it.ry = ry;
+          it.dog.x = xx + DOG_AT[0] * Math.cos(ry) + DOG_AT[2] * Math.sin(ry);
+          it.dog.z = it.z - DOG_AT[0] * Math.sin(ry) + DOG_AT[2] * Math.cos(ry);
+          it.dog.ry = ry;
+          it.dog.fp = footprint(it.dog, infoOf(it.dog.name));
+          it.fp = footprint(it, infoOf(it.name));
+        };
+        const frei = (t, pad) => !vorbauHaus(haeuser, infoOf, { ...t, fp: { ...t.fp, hw: t.fp.hw + pad, hd: t.fp.hd + pad } });
+        const rand = side > 0 ? STREET.curbR + STREET.strip + 0.95 : STREET.curbL - STREET.strip - 0.95;
+        const stellen = [];
+        for (const ry of [ry0, ry0 + Math.PI]) for (let xx = x; side * (xx - rand) >= -1e-9; xx -= side * 0.05) stellen.push([xx, ry]);
+        const gut = (q) => (setze(...q), frei(it.dog, 0.03));
+        const st = stellen.find((q) => gut(q) && frei(it, 0)) ?? stellen.find(gut) ?? [x, ry0];
+        setze(...st);
       }
       it.fp = footprint(it, infoOf(it.name));
       delete it.walker;
