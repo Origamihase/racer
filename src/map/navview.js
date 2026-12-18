@@ -18,7 +18,7 @@ import {
   MapPainter, View, THEMES, PLACE_BY_INDEX, visiblePlaces, bucketOf, bucketScale, dotRadius, isCity, placeLabels,
   netData, kmPerUnit, countryColor,
 } from './mapview.js';
-import { roadAhead, closeScene, curvePoint, riverOutline } from './roadahead.js';
+import { roadAhead, closeScene, curvePoint, riverOutline, LineBlend } from './roadahead.js';
 import { Persp, TiltView, ribbon } from './persp.js';
 import { places } from './graph.js';
 import { SPIEGEL, seiten } from './linksverkehr.js';
@@ -30,6 +30,11 @@ import { STATIONS, stationOf } from '../world/xxl/bridgeplan.js';
 import { hatAutomat } from '../world/xxl/kaugummi.js';
 
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+/** weich von 0 bis 1 (smoothstep; außerhalb 0 bzw. 1) */
+const smooth01 = (t) => {
+  const u = clamp(t, 0, 1);
+  return u * u * (3 - 2 * u);
+};
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 /** Farben der Karten über der Karte (fast deckend: keine Ortspunkte scheinen durch). */
 const CARD = { light: 'rgba(32,34,38,0.96)', dark: 'rgba(10,11,13,0.96)' };
@@ -47,10 +52,32 @@ export const TILT = (50 * Math.PI) / 180;
 export const FOCAL = 760;
 /** Dunst zum Horizont: ganz bis Bildzeile FOG_Y[0] (hinter der Ansage), frei ab FOG_Y[1]. */
 export const FOG_Y = [118, 170];
+/**
+ * Schleier über dem Ende des bekannten Wegs (Besitzer, 17.12.2026, am Frankfurter Kreuz: „Kurven werden plötzlich zu
+ * Geraden“): Die Fahrt legt ihren Weg nur gut 1,6 km voraus fest (trip.js J.horizon), das Navi blickt bis über 2 km
+ * weit. Dahinter lief die Linie nur gerade weiter und bog sich erst, wenn die Fahrt den Weg verlängerte – mitten im
+ * Bild. Jetzt laufen dort alle Straßen weich ins Land aus: ein Schleier in der Farbe des Lands (des Grunds der
+ * Nahansicht, darum selbst unsichtbar) deckt jenseits des Endes des bekannten Wegs (course.preview end), quer zur
+ * Straße an dieser Stelle (eine Gerade am Boden – biegt der Weg zur Seite ab, bleibt der Blick geradeaus frei), auf
+ * len Metern davor weich frei. (In der Farbe des Dunsts am Horizont lag er schräg im Bild wie eine blaue Fläche.)
+ * Verlängert die Fahrt den Weg, weicht er mit reveal Metern je Sekunde zurück und gibt die neue Straße frei; kommt das
+ * Ende näher, folgt er sofort.
+ */
+export const HAZE = { len: 250, reveal: 240 };
+/**
+ * Was die Szene an ihrem fernen Rand aufnimmt, blendet dort ein (roadahead.js FAR_IN); den Rand dafür zieht das Navi
+ * beim Zoomen (an Ausfahrten, in Orten) höchstens FAR_RATE Meter je Sekunde nach. Sonst blendete mit dem Zoom in einem
+ * Bild ein Viertel eines Orts oder einer Brücke ein.
+ */
+export const FAR_RATE = 120;
+/** Marken der Nahansicht blenden unten auf so vielen Bildpunkten aus, bevor ihr Punkt das Bild verlässt (drawCloseMarks). */
+const MARK_OUT = 60;
 /** Die Zeile der Ansage oben (Bildzeilen y … y + h) und die Zeile des Ziels unten (h Bildpunkte hoch, gap vom Rand). */
 const LINE = { y: 56, h: 72 };
 const GOAL = { h: 46, gap: 10 };
 const FOG = { light: [220, 230, 238], dark: [18, 24, 33] };
+/** [r, g, b] einer Farbe aus countryColor (#rrggbb oder rgb(r,g,b)). */
+const rgbOf = (css) => (css.startsWith('#') ? [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16)) : css.match(/\d+/g).slice(0, 3).map(Number));
 /**
  * Querschnitte der Welt (Paket Engine, VIS/Autobahntextur) relativ zur Linie, die closeScene liefert (MID): Asphalt
  * [a, b], Linien [x, Breite, Strich, Periode] (Strich 0 = durchgezogen). Autobahn: unsere Fahrbahn −8,25…10,5 (vier
@@ -434,6 +461,12 @@ export class NaviScreen {
     this.fahrt = null; // das NavModel, dem progress und arrival gehören (drawBottom)
     this.t = 0;
     this.stats = { ms: 0, n: 0, total: 0, max: 0 };
+    this.lineBlend = new LineBlend(); // die Linie der Straße voraus, weit vorn weich (roadahead.js LINE_BLEND)
+    this.hazeS = NaN; // Weg-Stelle, ab der der Schleier über dem Ende des bekannten Wegs deckt (HAZE)
+    this.hazeAt = null; // [Fahrt, Weg-Stelle] im letzten Bild
+    this.haze = null; // der Schleier am Wegende in diesem Bild (drawHaze, für die Marken: hazeAlpha)
+    this.farAhead = NaN; // bis hierhin (m voraus) blendet ein, was die Szene am fernen Rand aufnimmt (FAR_RATE)
+    this.sceneAhead = NaN; // so weit reicht die Szene (closeScene ahead)
   }
 
   /**
@@ -680,7 +713,20 @@ export class NaviScreen {
     this.gz1 = flat ? oy + 60 : cam.depthAtY(FOG_Y[0] - 6);
     // die Linie der Straße voraus (Adapter: ohne Kurven gerade, mit K2 course.preview) samt Kurs im Kartenrahmen
     const qNow = Math.exp(this.logQ);
-    const line = roadAhead(trip, trip.s, Math.min(this.gz1 / qNow + 120, AHEAD_MAX));
+    // (eine neue Fahrt oder ein Sprung: Schleier und Rand der Szene beginnen neu)
+    const ha = this.hazeAt;
+    const anew = !ha || ha[0] !== trip || !(Math.abs(trip.s - ha[1]) <= 150);
+    this.hazeAt = [trip, trip.s];
+    // die Szene reicht bis 80 m hinter den vollen Dunst, beim Hineinzoomen eine Weile weiter (FAR_RATE)
+    const aView = Math.min(this.gz1 / qNow + 80, AHEAD_MAX);
+    const lim = FAR_RATE * dt;
+    this.farAhead = anew || !Number.isFinite(this.farAhead) ? aView : clamp(aView, this.farAhead - lim, this.farAhead + lim);
+    this.sceneAhead = Math.max(aView, this.farAhead);
+    const line = this.lineBlend.apply(roadAhead(trip, trip.s, Math.min(this.sceneAhead + 40, AHEAD_MAX)), trip, trip.s, dt);
+    // der Schleier über dem Ende des bekannten Wegs: folgt ihm sofort heran, weicht mit HAZE.reveal zurück
+    const known = trip.s + (line.end ?? Infinity);
+    if (anew || !Number.isFinite(this.hazeS)) this.hazeS = known;
+    else this.hazeS = Math.min(known, this.hazeS + HAZE.reveal * dt);
 
     ctx.save();
     ctx.translate(x0, y0);
@@ -721,6 +767,12 @@ export class NaviScreen {
     }
     // (für Prüfstände: was die Nahansicht zuletzt auf den Boden gelegt hat)
     this.lastClose = close;
+    this.haze = null;
+    if (close && !flat) {
+      ctx.globalAlpha = cw;
+      this.drawHaze(ctx, theme, line, qNow, this.hazeS - trip.s, countryColor(trip.country, theme));
+      ctx.globalAlpha = 1;
+    }
     if (!flat) this.drawFog(ctx, w, theme);
     // unter der Ansage kurz der Hinweis auf eine neue Route; darunter beginnen Namen und Knöpfe der Karte
     const rerouting = m.trip.target >= 0 && m.reroute < REROUTE_NOTE;
@@ -764,6 +816,59 @@ export class NaviScreen {
     S.n++;
     S.total += ms;
     S.max = Math.max(S.max, ms);
+  }
+
+  /**
+   * Schleier über dem Ende des bekannten Wegs (HAZE) in der Farbe land des Grunds, H Meter voraus: am Boden jenseits
+   * der Geraden quer zur Straße an ihrem Punkt bei H deckend, davor auf HAZE.len Metern weich frei – eine Fläche mit
+   * einem Verlauf im Bild vom Punkt bei H − HAZE.len zu dem bei H (die Fläche beginnt weiter vorn, wo der Verlauf noch
+   * nichts deckt: keine harte Kante, auch wenn die Gerade im Bild schräg liegt). Merkt sich Lage und Richtung
+   * (this.haze, Bezugs-Bildpunkte) für die Marken (hazeAlpha).
+   */
+  drawHaze(ctx, theme, line, q, H, land) {
+    if (!(H < AHEAD_MAX)) return;
+    const A = curvePoint(line, H, 0, [0, 0]);
+    const B = curvePoint(line, H - 5, 0, [0, 0]);
+    let tx = A[0] - B[0];
+    let tz = A[1] - B[1];
+    const l = Math.hypot(tx, tz);
+    if (!(l > 1e-6)) return;
+    tx /= l;
+    tz /= l;
+    const hz = { px: A[0] * q, pz: A[1] * q, tx, tz, len: HAZE.len * q };
+    const at = (u) => {
+      const o = this.cam.project(hz.px + tx * u, hz.pz + tz * u, [0, 0, 0]);
+      return o[2] > 0 && Number.isFinite(o[0]) && Number.isFinite(o[1]) ? o : null;
+    };
+    const o0 = at(-hz.len);
+    const o1 = at(0);
+    if (!o0 || !o1 || Math.hypot(o1[0] - o0[0], o1[1] - o0[1]) < 1) return;
+    this.haze = hz;
+    const [r, g, b] = rgbOf(land);
+    const gr = ctx.createLinearGradient(o0[0], o0[1], o1[0], o1[1]);
+    for (let i = 0; i <= 6; i++) {
+      const t = i / 6;
+      gr.addColorStop(t, `rgba(${r},${g},${b},${+(t * t * (3 - 2 * t)).toFixed(3)})`);
+    }
+    // die Fläche am Boden: von 3 · HAZE.len vor dem Punkt bei H weit hinaus, quer weit nach beiden Seiten
+    const W = 1e6;
+    const P = [];
+    for (const [u, v] of [[-3 * hz.len, -W], [W, -W], [W, W], [-3 * hz.len, W]]) P.push(hz.px + tx * u + tz * v, hz.pz + tz * u - tx * v);
+    this.area(ctx, P, gr);
+  }
+
+  /** Wie dicht der Schleier am Wegende (drawHaze) am Punkt (gx, gz) des Bodens ist: 0 … 1. */
+  hazeAlpha(gx, gz) {
+    const h = this.haze;
+    if (!h) return 0;
+    const u = ((gx - h.px) * h.tx + (gz - h.pz) * h.tz + h.len) / h.len;
+    const t = clamp(u, 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+
+  /** Bis zu dieser Bildzeile hinauf stehen Marken der Nahansicht (darüber Dunst am Horizont). */
+  markTop() {
+    return FOG_Y[1] - 20;
   }
 
   /** Dunst zum Horizont über allem, was auf dem Boden liegt (gleich in Karte und Nahansicht). */
@@ -982,8 +1087,8 @@ export class NaviScreen {
    */
   drawCloseGround(ctx, m, ins, T, theme, w, h, q, line) {
     const trip = m.trip;
-    const ahead = Math.min(this.gz1 / q + 80, AHEAD_MAX);
-    const sc = closeScene(trip, ahead, Math.min(-this.gz0 / q + 80, 3000), ins);
+    const ahead = this.sceneAhead ?? Math.min(this.gz1 / q + 80, AHEAD_MAX);
+    const sc = closeScene(trip, ahead, Math.min(-this.gz0 / q + 80, 3000), ins, undefined, this.farAhead ?? ahead);
     const P = [0, 0];
     const cx = sc.carX;
     /** Linienzug [d, X, …] der Szene, seitlich um dx Meter versetzt → Boden. */
@@ -1014,12 +1119,13 @@ export class NaviScreen {
     for (const t of sc.towns) {
       if (t.pts.length < 4) continue;
       const g = G(t.pts);
+      const tf = base * (t.fade ?? 1);
       // weicher Rand: zwei blasse Säume, dann die Fläche mit feiner Kante
-      ctx.globalAlpha = base * 0.3;
+      ctx.globalAlpha = tf * 0.3;
       this.band(ctx, g, band * 1.45, T.town);
-      ctx.globalAlpha = base * 0.55;
+      ctx.globalAlpha = tf * 0.55;
       this.band(ctx, g, band * 1.2, T.town);
-      ctx.globalAlpha = base;
+      ctx.globalAlpha = tf;
       this.band(ctx, g, band + 1.2, T.townEdge);
       this.band(ctx, g, band, T.town);
       for (const st of t.streets) this.band(ctx, G(st.pts), Math.max((st.w * q) / 2, 1.5), T.road);
@@ -1035,6 +1141,7 @@ export class NaviScreen {
         }
       }
     }
+    ctx.globalAlpha = base;
     // Fahrbahnen mit echtem Querschnitt: erst alle Ränder, dann der Asphalt (die Autobahn obenauf), dann die Linien.
     // Ganz klein bleibt jede Straße mindestens so breit wie auf der Karte.
     const lo = -this.gz0 / q;
@@ -1046,8 +1153,11 @@ export class NaviScreen {
       const hw = Math.max(real, minHw);
       const k = hw / real;
       const mid = (X.a + X.b) / 2;
-      return { r, ab, X, k, hw, g: G(r.pts, mid), a: (r.role === 'cur' || r.role === 'ahead' ? 1 : 0.8) * r.fade };
+      const g = G(r.pts, mid);
+      return { r, ab, X, k, hw, g, a: (r.role === 'cur' || r.role === 'ahead' ? 1 : 0.8) * r.fade, ends: r.ends ? this.endFade(r, g) : null };
     });
+    // Farbe einer Fahrbahn (an den Enden der Querstraßen weich ausgeblendet: endFade)
+    const paint = (it, color) => (it.ends ? this.endPaint(ctx, it.ends, color) : color);
     // Flüsse der Orte: Wasser in der Farbe der Karte von Ufer zu Ufer, über der bebauten Fläche und unter allen
     // Fahrbahnen – die Ortsdurchfahrt läuft als Brücke darüber
     // ebenso das Wasser unter den Brücken der Landstraßen und Autobahnen (so weit, wie die Welt es zeigt, starr wie auf
@@ -1055,11 +1165,12 @@ export class NaviScreen {
     // – an der Brücke deckend, zu den Seiten weich ausgeblendet (RIVER_FADE)
     for (const wasser of [...sc.towns.map((t) => t.river), ...(sc.waters || [])]) {
       if (!wasser) continue;
+      ctx.globalAlpha = base * (wasser.fade ?? 1);
       this.waterFill(ctx, this.waterGround(wasser, line, q, cx, roads, G), T.sea);
     }
     for (const it of roads) {
       ctx.globalAlpha = base * it.a;
-      this.band(ctx, it.g, it.hw + 1.8, it.ab ? T.hwyCase : T.roadCase);
+      this.band(ctx, it.g, it.hw + 1.8, paint(it, it.ab ? T.hwyCase : T.roadCase));
     }
     // Reihenfolge: Straßen, Autobahn, dann was auf Brücken über ihr liegt (Querstraßen der Anschlussstellen, over)
     const layer = (it) => (it.r.over ? 2 : it.ab ? 1 : 0);
@@ -1069,10 +1180,10 @@ export class NaviScreen {
         if (layer(it) !== ly) continue;
         if (ly === 2) {
           ctx.globalAlpha = base * it.a;
-          this.band(ctx, it.g, it.hw + 1.8, ab ? T.hwyCase : T.roadCase);
+          this.band(ctx, it.g, it.hw + 1.8, paint(it, ab ? T.hwyCase : T.roadCase));
         }
         ctx.globalAlpha = base * it.a;
-        this.band(ctx, it.g, it.hw, ab ? T.hwy : T.road);
+        this.band(ctx, it.g, it.hw, paint(it, ab ? T.hwy : T.road));
         // Mittelstreifen der Autobahn (nur wenn breit genug, um als Spalt zu lesen)
         if (it.k <= 1.01 && !it.r.noLines) {
           for (const [a, b] of it.X.gaps) if ((b - a) * q >= 1.2) this.band(ctx, G(it.r.pts, (a + b) / 2), ((b - a) / 2) * q, T.hwyCase);
@@ -1129,8 +1240,65 @@ export class NaviScreen {
       this.band(ctx, g, wRt + 2, T.routeCase);
       this.band(ctx, g, wRt, T.route);
     }
-    for (const wk of sc.works || []) this.drawWorks(ctx, wk, G, wRt + 2);
+    for (const wk of sc.works || []) {
+      ctx.globalAlpha = base * (wk.fade ?? 1);
+      this.drawWorks(ctx, wk, G, wRt + 2);
+    }
+    ctx.globalAlpha = base;
     return { sc, G, q, roads };
+  }
+
+  /**
+   * Die Blende an den Enden einer Querstraße (closeScene ends, Meter längs des Strangs am Anfang und am Ende): als
+   * Verlauf im Bild längs des Strangs (er ist gerade: quer zur Fahrt an einer Stelle d), mit Stützstellen in Metern,
+   * damit die Tiefe ihn nicht verzieht. g: der Strang am Boden (Bezugs-Bildpunkte). Liefert {x0, y0, x1, y1, stops:
+   * [[t, Deckkraft], …]} oder null (nicht im Bild, oder zu kurz).
+   */
+  endFade(r, g) {
+    const pts = r.pts;
+    const n = pts.length / 2;
+    if (n < 2 || g.length !== pts.length) return null;
+    const arc = [0];
+    for (let i = 1; i < n; i++) arc.push(arc[i - 1] + Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]));
+    const L = arc[n - 1];
+    const [e0, e1] = r.ends;
+    if (!(L > e0 + e1 + 1)) return null;
+    const o = [0, 0, 0];
+    const at = (a) => {
+      let i = 1;
+      while (i < n - 1 && arc[i] < a) i++;
+      const f = clamp((a - arc[i - 1]) / Math.max(arc[i] - arc[i - 1], 1e-9), 0, 1);
+      this.cam.project(g[i * 2 - 2] + (g[i * 2] - g[i * 2 - 2]) * f, g[i * 2 - 1] + (g[i * 2 + 1] - g[i * 2 - 1]) * f, o);
+      return o[2] > 0 && Number.isFinite(o[0]) && Number.isFinite(o[1]) ? [o[0], o[1]] : null;
+    };
+    const A = at(0);
+    const B = at(L);
+    if (!A || !B) return null;
+    const dx = B[0] - A[0];
+    const dy = B[1] - A[1];
+    const l2 = dx * dx + dy * dy;
+    if (!(l2 > 4)) return null;
+    const stops = [];
+    const add = (a, al) => {
+      const p = at(a);
+      if (p) stops.push([clamp(((p[0] - A[0]) * dx + (p[1] - A[1]) * dy) / l2, 0, 1), al]);
+    };
+    const sm = (t) => t * t * (3 - 2 * t);
+    for (let k = 0; k <= 4; k++) add((e0 * k) / 4, sm(k / 4));
+    for (let k = 4; k >= 0; k--) add(L - (e1 * k) / 4, sm(k / 4));
+    stops.sort((p, q) => p[0] - q[0]);
+    return { x0: A[0], y0: A[1], x1: B[0], y1: B[1], stops };
+  }
+
+  /** Füllung mit der Blende eines Strangs (endFade) in der Farbe color ('#rrggbb'). */
+  endPaint(ctx, E, color) {
+    const gr = ctx.createLinearGradient(E.x0, E.y0, E.x1, E.y1);
+    let t0 = 0;
+    for (const [t, a] of E.stops) {
+      t0 = Math.max(t, t0);
+      gr.addColorStop(t0, rgbaOf(color, a));
+    }
+    return gr;
   }
 
   /**
@@ -1405,11 +1573,29 @@ export class NaviScreen {
     const rivers = [];
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
+    const top = this.markTop();
+    const a0 = ctx.globalAlpha;
     for (const mk of sc.marks) {
+      // (für Prüfstände: wie deutlich sie gezeichnet wurde, 0 … 1)
+      mk.shown = 0;
+      // (was gerade erst erscheint, blendet ein: closeScene fade)
+      const fa0 = mk.fade ?? 1;
+      if (!(fa0 > 0.02)) continue;
       const g = G([mk.d, mk.X]);
       if (g.length < 2) continue;
+      // unter dem Schleier am Wegende blendet sie aus wie im Dunst am Horizont (bei halbem Schleier ist sie weg)
+      let fa = fa0 * clamp((0.5 - this.hazeAlpha(g[0], g[1])) / 0.5, 0, 1);
+      if (!(fa > 0.02)) continue;
       this.cam.project(g[0], g[1], o);
-      if (!(o[2] > 0) || o[1] < FOG_Y[1] - 20 || o[1] > h + 30 || o[0] < -60 || o[0] > w + 60) continue;
+      if (!(o[2] > 0) || o[1] < top - MARK_OUT / 3 || o[1] > h + 30 || o[0] < -60 || o[0] > w + 60) continue;
+      // aus dem Dunst am Horizont kommend: weich bis zu seinem klaren Rand (FOG_Y), statt an ihrer obersten Zeile auf
+      // einen Schlag; ebenso unten und an den Seiten auf den letzten MARK_OUT Bildpunkten, bevor ihr Punkt das Bild
+      // verlässt (ein Name oder Zeichen steht neben seinem Punkt und war sonst noch zu sehen, als es ging)
+      fa *= smooth01((o[1] - top + MARK_OUT / 3) / (FOG_Y[1] - top + MARK_OUT / 3)) * smooth01((h + 30 - o[1]) / MARK_OUT);
+      fa *= smooth01((o[0] + 60) / MARK_OUT) * smooth01((w + 60 - o[0]) / MARK_OUT);
+      if (!(fa > 0.02)) continue;
+      mk.shown = fa;
+      ctx.globalAlpha = a0 * fa;
       const k = upright(o[2]);
       if (POI_COLOR[mk.type]) {
         // die Seite der Straße: Bildrichtung der Querachse dort (+X, in Linksverkehr gespiegelt wie die Straße)
@@ -1430,14 +1616,21 @@ export class NaviScreen {
         const sgn = Math.abs(dX) > 0.5 ? Math.sign(dX) : mk.type === 'brunnen' ? -1 : 1;
         // du: so weit liegt der Punkt außen neben der Mitte der Straße; clr: so weit bleibt das Zeichen von ihr weg
         const du = a[2] > 0 ? ((o[0] - a[0]) * nx + (o[1] - a[1]) * ny) * sgn : 0;
-        pois.push({ mk, ax: o[0], ay: o[1], k, ux: nx * sgn, uy: ny * sgn, du, clr: POI.clear * o[2] + 2 });
+        pois.push({ mk, ax: o[0], ay: o[1], k, ux: nx * sgn, uy: ny * sgn, du, clr: POI.clear * o[2] + 2, fade: fa });
         continue;
       }
       if (mk.type === 'town') {
         // Name links der Straße, wo das Ortsschild steht (nicht unter Ansage und Karten)
         const name = places[mk.place].name;
         const y = clamp(o[1], FOG_Y[1] + 20, h - GOAL.h - GOAL.gap - 20);
-        if (Math.abs(y - o[1]) > 120) continue;
+        // je weiter er von seinem Punkt weg geschoben ist, desto blasser (bei 120 Bildpunkten weg)
+        const fy = smooth01((120 - Math.abs(y - o[1])) / 40);
+        if (!(fy > 0.02)) {
+          mk.shown = 0;
+          continue;
+        }
+        mk.shown = fa * fy;
+        ctx.globalAlpha = a0 * fa * fy;
         const fs = Math.round(21 * k);
         ctx.font = `700 ${fs}px ${FONT}`;
         ctx.textAlign = 'right';
@@ -1473,16 +1666,16 @@ export class NaviScreen {
         take(mk.type, [o[0] - 22 * k, o[1] - 22 * k, o[0] + 22 * k, o[1] + 22 * k]);
       } else if (mk.type === 'bau') {
         // das Warnzeichen am Beginn der Verengung, auf der Route wie die Hinweise in Navis; vor dem Auto blendet es aus
-        const fa = clamp((mk.d - WORKS.fade) / 60, 0, 1);
-        if (!(fa > 0)) continue;
+        const fb = clamp((mk.d - WORKS.fade) / 60, 0, 1);
+        if (!(fb > 0)) continue;
         const hgt = WORKS.sign * k;
         const y = o[1] - hgt * 0.3;
         ctx.save();
-        ctx.globalAlpha *= fa;
+        ctx.globalAlpha *= fb;
         drawBaustelle(ctx, o[0], y, hgt);
         ctx.restore();
         take('bau', [o[0] - hgt * 0.55, y - hgt * 0.62, o[0] + hgt * 0.55, y + hgt * 0.4]);
-      } else if (mk.type === 'river' && mk.water) rivers.push({ mk, k });
+      } else if (mk.type === 'river' && mk.water) rivers.push({ mk, k, fade: fa });
       else if (mk.type === 'river') {
         // Name eines Flusses neben der Straße auf dem Wasser
         const size = Math.round(RIVER_NAME.close * k);
@@ -1497,6 +1690,7 @@ export class NaviScreen {
         take('pin', [o[0] - 7 * fk, o[1] - 38 * fk, o[0] + 24 * fk, o[1] + 3 * fk]);
       }
     }
+    ctx.globalAlpha = a0;
     this.drawRiverNames(ctx, rivers, close, T, countryColor(m.trip.country, theme), w, h, taken);
     this.taken = taken;
     this.drawPois(ctx, pois, taken, w, h);
@@ -1518,7 +1712,7 @@ export class NaviScreen {
     if (!list.length) return;
     const L = RIVER_LABEL;
     const o = [0, 0, 0];
-    const yTop = Math.max(this.top + 2, FOG_Y[1] - 30);
+    const yTop = Math.max(this.top + 2, this.markTop() - 10);
     const yBot = h - GOAL.h - GOAL.gap - 4;
     const cy = h * this.carY;
     const car = [w / 2 - 30, cy - 28, w / 2 + 30, cy + 24];
@@ -1547,7 +1741,7 @@ export class NaviScreen {
       return true;
     };
     const hit = (r, rects) => rects.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
-    for (const { mk, k } of list) {
+    for (const { mk, k, fade } of list) {
       const dr = mk.water.drawn;
       if (!dr || !dr.X || !dr.hs) continue;
       const wt = dr;
@@ -1633,7 +1827,10 @@ export class NaviScreen {
         if (best) break;
       }
       if (!best) continue;
+      const a0 = ctx.globalAlpha;
+      ctx.globalAlpha = a0 * fade;
       drawRiverName(ctx, mk.name, best.x, best.y, best.a, size, T.seaText, best.wide ? T.sea : land);
+      ctx.globalAlpha = a0;
       best.box.type = 'river';
       taken.push(best.box);
       out.push({ name: mk.name, x: best.x, y: best.y, a: best.a, half, hh, wide: best.wide, th: best.th, box: best.box, drawn: dr });
@@ -1669,8 +1866,9 @@ export class NaviScreen {
     // was schon ein Stück hinter dem Auto liegt, behält nur seinen Punkt (dort ist zwischen Auto und Karte kein Platz)
     const dots = [];
     for (const p of list) {
-      // ausblenden: im Dunst (der Punkt verschwindet dort im Grau) und unter der Karte unten
-      p.alpha = clamp((p.ay - (FOG_Y[1] - 20)) / P.fog, 0, 1) * clamp((yBot + 6 - p.ay) / P.fog, 0, 1);
+      // ausblenden: im Dunst (der Punkt verschwindet dort im Grau) und unter der Karte unten, und solange es erscheint
+      p.alpha = clamp((p.ay - this.markTop()) / P.fog, 0, 1) * clamp((yBot + 6 - p.ay) / P.fog, 0, 1) * p.fade;
+      p.mk.shown = p.alpha;
       if (!(p.alpha > 0.02)) continue;
       if (p.mk.d < P.behind) {
         dots.push(p);

@@ -886,7 +886,7 @@ export class Course {
     this.o1 = { k: 0, g: 0, th: 0, y: 0, xr: 0, s0: 0, ds: 0 };
     this.o2 = { k: 0, g: 0, th: 0, y: 0, xr: 0, s0: 0, ds: 0 };
     this.atOut = { kappa: 0, theta: 0, y: 0, grade: 0 };
-    this.pv = { n: 0, x: new Float32Array(401), z: new Float32Array(401), psi: 0 };
+    this.pv = { n: 0, x: new Float32Array(401), z: new Float32Array(401), psi: 0, end: Infinity };
     this.hq = { x: 0, z: 0, th: 0 };
     this.stats = { builds: 0, buildMs: 0, maxBuildMs: 0 };
   }
@@ -1450,6 +1450,8 @@ export class Course {
    * Meter bis dMax, in Metern ab dem Spieler (x rechts, z voraus), dazu psi = Kurs des Spielers im Kartenrahmen. Nach
    * fill() an derselben Stelle genau die Linie, die die Welt zeigt: dieselbe Tabelle samt Überblendung, dieselbe
    * Hermite-Form wie src/curve.js. Ohne passendes fill() (etwa vor dem ersten Bild) aus den Profilen der Auswahl.
+   * end: bis dorthin (Meter voraus) kennt die Fahrt ihren Weg (trip.js J.horizon); dahinter läuft die Linie nur gerade
+   * weiter, bis die Fahrt den Weg verlängert (Infinity: bekannt bis ans Ende der Tabelle).
    */
   preview(trip, sPlayer, dMax = 1500, step = 10, lat = 0) {
     const pv = this.pv;
@@ -1458,6 +1460,7 @@ export class Course {
     // Linksverkehr: die Linie ist echt, die Lagen der Simulation daneben (closeScene, X rechts) liegen in echt links
     pv.mirror = this.mirror === -1;
     if (this.nSegs && sPlayer === this.lastS) {
+      pv.end = this.knownEnd(this.segs, this.nSegs, sPlayer);
       const h = this.hq;
       // (Linksverkehr: Die Tabelle ist seitenverkehrt wie die Simulation; das Navi zeigt die echte Straße)
       const M = this.mirror || 1;
@@ -1473,6 +1476,7 @@ export class Course {
     if (this.mirror === -1) lat = -lat;
     const segs = this.pvSegs;
     const n = this.collect(trip, sPlayer, segs);
+    pv.end = this.knownEnd(segs, n, sPlayer);
     const o = this.o2;
     o.s0 = sPlayer;
     o.ds = step;
@@ -1495,6 +1499,16 @@ export class Course {
       pv.z[i] = z + lat * Math.sin(th);
     }
     return pv;
+  }
+
+  /**
+   * Wie weit voraus (Meter ab sPlayer) reicht der bekannte Weg in der Auswahl segs (n Abschnitte, collect)? Infinity,
+   * wenn er die ganze Tabelle füllt.
+   */
+  knownEnd(segs, n, sPlayer) {
+    if (!n) return 0;
+    const e = segs[n - 1].s1 - sPlayer;
+    return e >= T_END ? Infinity : e;
   }
 
   /** Lage und Kurs der Linie x = 0 bei d nach fill(): Hermite wie curveAt in src/curve.js, jenseits geradeaus. */

@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 // und der Job dauerte gut zwei Minuten länger (CI-Prüfung, Befund 3). Braucht ein Prüfstand, der hier fehlt oder weit
 // hinten steht, länger als LANGSAM, sagt der Lauf am Ende, dass er nach vorn gehört.
 const ZUERST = [
-  'zielwahl', 'citykit', 'verkehrski', 'kronen', 'map', 'startorte', 'testlauf5', 'journey', 'memeslive', 'dauerlauf', 'baustellenschilder', 'reihen', 'wertung', 'ansagen',
+  'zielwahl', 'citykit', 'verkehrski', 'kronen', 'map', 'nahansicht', 'startorte', 'testlauf5', 'journey', 'memeslive', 'dauerlauf', 'baustellenschilder', 'reihen', 'wertung', 'ansagen',
   'stopp', 'geld', 'streamgags', 'xxl', 'spielspass', 'course', 'wiper', 'testlauf3', 'brunnen', 'rubriken', 'fangboden', 'hymne',
   'laden2', 'lava', 'flusskarte', 'heyomi', 'trip', 'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
 ];
