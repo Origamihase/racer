@@ -586,7 +586,7 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       // vom Rand der Fahrbahn bis an die Gasse, links und – wo sie nach links schwenkt – rechts, so wie die Baken in
       // der Welt stehen (world/baustelle-plan.js), und ihr Zeichen dort, wo die Verengung beginnt
       if (work && av.role !== 'ghost') {
-        const w = { s0: work.s0 - s, u: [], left: [], gl: [], gr: [], right: [] };
+        const w = { key: 'w' + Math.round(work.s0), s0: work.s0 - s, u: [], left: [], gl: [], gr: [], right: [] };
         for (const c of av.secs) {
           if (c.kind !== 'ab') continue;
           const u0 = Math.max(c.s0, a, work.s0) - work.s0;
@@ -612,7 +612,7 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
         const c0 = av.secs.find((c) => c.kind === 'ab' && work.s0 >= c.s0 && work.s0 < c.s1);
         if (c0 && work.s0 >= lo && work.s0 <= hi) {
           const X = lat(c0, work.s0, MID.ab);
-          if (Number.isFinite(X)) scene.marks.push({ type: 'bau', d: work.s0 - s, X, fade: fade * farIn(work.s0) });
+          if (Number.isFinite(X)) scene.marks.push({ type: 'bau', key: w.key, d: work.s0 - s, X, fade: fade * farIn(work.s0) });
         }
       }
       // Anlagen der Anschlussstellen (anschlussplan.js): Querstraße bzw. kreuzende Autobahn und die Rampen der
@@ -802,13 +802,13 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       const pin = !g && town && sec.place === trip.target && trip.target >= 0 && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
       if (pin) {
         const sp = L && L.fountain ? L.fountain : { s: sec.spotS, x: MID.stadt };
-        scene.marks.push({ type: 'pin', d: sp.s - s, X: lat(sec, sp.s, sp.x), place: sec.place, layout: L, fade: farIn(sp.s) });
+        scene.marks.push({ type: 'pin', key: 'p' + sec.id, d: sp.s - s, X: lat(sec, sp.s, sp.x), place: sec.place, layout: L, fade: farIn(sp.s) });
       }
       const stop = !g && sec.kind === 'park' && sec.park === trip.stop && sec.spotS !== undefined && !sec.spotDone && sec.spotS >= lo && sec.spotS <= hi;
-      if (stop) scene.marks.push({ type: 'park', park: sec.park, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt), fade: farIn(sec.spotS) });
+      if (stop) scene.marks.push({ type: 'park', key: 'h' + sec.id, park: sec.park, d: sec.spotS - s, X: lat(sec, sec.spotS, MID.stadt), fade: farIn(sec.spotS) });
       // der Halt an der geplanten Ladesäule eines Orts (trip.post)
       const post = !g && town && trip.post >= 0 && sec.place === trip.post && sec.postS !== undefined && !sec.postDone && sec.postS >= lo && sec.postS <= hi;
-      if (post) scene.marks.push({ type: 'park', park: -1, d: sec.postS - s, X: lat(sec, sec.postS, MID.stadt), fade: farIn(sec.postS) });
+      if (post) scene.marks.push({ type: 'park', key: 'h' + sec.id, park: -1, d: sec.postS - s, X: lat(sec, sec.postS, MID.stadt), fade: farIn(sec.postS) });
       // Zeichen am Straßenrand (Besitzer, 16.12.2026: „Ich hätte gerne jeden Brunnen, jede Ladesäule und jeden
       // Kaugummiautomaten im Navi“): jedes dort, wo die Welt es baut; Xr: die Mitte der Straße daneben (auf ihrer
       // anderen Seite steht das Zeichen nie), key: bleibt von Bild zu Bild derselbe
@@ -819,7 +819,11 @@ export function closeScene(trip, ahead = 2200, behind = 500, ins = null, step = 
       // Brunnen des Startorts (dort gibt es keine Insel und keine Folge) bleiben weg, und nach der Folge einer
       // Durchfahrt auch ihr Brunnen (setEpisodeDone). Am Hauptbrunnen des Ziels steckt stattdessen die Fahne.
       // Auf einem verlassenen Zweig ist dort keine Folge mehr möglich: sein Brunnen blendet gleich ab der Gabelung aus.
-      if (town && !pin) {
+      // Am eben erreichten Ziel (trip.arrivedSec) bleibt er weg, solange die Ankunft läuft: Dort rollt der Wagen nach
+      // der Fahne noch an den Brunnen und hält, die Folge beginnt (Audit 10, Befund N1: Auf diesen letzten 2 m stand
+      // sonst das Brunnenzeichen, bis die Folge es nahm). Fahne und Zeichen kommen und gehen über die Zeit
+      // (navview.js settle), auch wenn ein Gebot das Ziel wechselt.
+      if (town && !pin && sec !== trip.arrivedSec) {
         const sq = squareOf(sec);
         const gone = g ? smooth((g.from + GHOST_OUT - s) / GHOST_OUT) : 1;
         if (sq && gone > 0 && drawn(sq.s) && !(doneSource && doneSource(sec))) side('brunnen', sq.s, sq.x, 'b' + sec.id, { fade: gone * fadeP * showFade(sec, p) * dropFade(sec, p) * farIn(sq.s) });

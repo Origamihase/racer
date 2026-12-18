@@ -72,6 +72,13 @@ export const HAZE = { len: 250, reveal: 240 };
 export const FAR_RATE = 120;
 /** Marken der Nahansicht blenden unten auf so vielen Bildpunkten aus, bevor ihr Punkt das Bild verlässt (drawCloseMarks). */
 const MARK_OUT = 60;
+/**
+ * Was ein Zustand des Spiels in die Nahansicht bringt oder aus ihr nimmt – Fahne des Ziels, Halt des Ladestopps, Zeichen
+ * am Straßenrand, Baustelle –, kommt und geht über so viele Sekunden (NaviScreen.settle). Audit 10, Befund N1: Am Ziel
+ * und beim Gebotswechsel wurde aus der Fahne im selben Bild das Brunnenzeichen, nach der Folge war es im nächsten Bild
+ * weg; ebenso erschien die Baustelle 1,3 km voraus auf einen Schlag.
+ */
+const SETTLE = 0.5;
 /** Die Zeile der Ansage oben (Bildzeilen y … y + h) und die Zeile des Ziels unten (h Bildpunkte hoch, gap vom Rand). */
 const LINE = { y: 56, h: 72 };
 const GOAL = { h: 46, gap: 10 };
@@ -607,6 +614,7 @@ export class NaviScreen {
     const m = nav.model;
     const dt = clamp(step, 0, 0.5);
     this.t += dt;
+    this.dt = dt;
     const theme = st.dark ? 'dark' : 'light';
     const T = THEMES[theme];
     this.painter.setTheme(theme);
@@ -1089,6 +1097,7 @@ export class NaviScreen {
     const trip = m.trip;
     const ahead = this.sceneAhead ?? Math.min(this.gz1 / q + 80, AHEAD_MAX);
     const sc = closeScene(trip, ahead, Math.min(-this.gz0 / q + 80, 3000), ins, undefined, this.farAhead ?? ahead);
+    this.settle(sc, trip);
     const P = [0, 0];
     const cx = sc.carX;
     /** Linienzug [d, X, …] der Szene, seitlich um dx Meter versetzt → Boden. */
@@ -1246,6 +1255,40 @@ export class NaviScreen {
     }
     ctx.globalAlpha = base;
     return { sc, G, q, roads };
+  }
+
+  /**
+   * Marken mit Schlüssel (mk.key) und Baustellen der Szene kommen und gehen über SETTLE Sekunden, statt mit dem Zustand
+   * des Spiels auf einen Schlag: Was neu ist, blendet ein; was fehlt, bleibt als Geist an seinem Ort auf der Straße
+   * und blendet aus (closeScene ist ohne Gedächtnis und weiß nur, was jetzt gilt). Ändert die Szene selbst die Blende
+   * (Dunst, Wegende, verlassener Zweig), gilt das weiter wie bisher.
+   */
+  settle(sc, trip) {
+    // (nur vom letzten Bild: nach der Übersicht oder einer neuen Fahrt beginnt alles neu)
+    const was = this.settled && this.settled.trip === trip && this.t - this.settled.t < 0.6 ? this.settled : null;
+    const ds = was ? trip.s - was.s : 0;
+    const step = (this.dt ?? 1 / 15) / SETTLE;
+    const next = new Map();
+    const keep = (k, o) => {
+      const a = Math.min(1, (was?.items.get(k)?.a ?? 0) + step);
+      next.set(k, { a, o, fade: o.fade ?? 1 });
+      o.fade = (o.fade ?? 1) * a;
+    };
+    for (const mk of sc.marks) if (mk.key !== undefined) keep('m' + mk.type + ':' + mk.key, mk);
+    for (const w of sc.works) keep('w' + w.key, w);
+    if (was) {
+      const shift = (pts) => pts.map((v, i) => (i % 2 ? v : v - ds));
+      for (const [k, e] of was.items) {
+        if (next.has(k)) continue;
+        const a = e.a - step;
+        if (!(a > 0)) continue;
+        const o = k[0] === 'm' ? { ...e.o, d: e.o.d - ds } : { ...e.o, s0: e.o.s0 - ds, left: shift(e.o.left), gl: shift(e.o.gl), gr: shift(e.o.gr), right: shift(e.o.right) };
+        next.set(k, { a, o, fade: e.fade });
+        o.fade = e.fade * a;
+        (k[0] === 'm' ? sc.marks : sc.works).push(o);
+      }
+    }
+    this.settled = { trip, s: trip.s, t: this.t, items: next };
   }
 
   /**
