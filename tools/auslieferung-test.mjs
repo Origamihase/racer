@@ -8,12 +8,15 @@
 //   Vermerk weg (legalComments 'none'), und „Über das Spiel“ nannte three.js nicht. Die ganze Art: Jedes Paket aus
 //   node_modules, dessen Code im Bundle landet, steht in LIBRARIES (src/ui/nachweise.js) mit dem Wortlaut seiner
 //   LICENSE; das Bundle trägt Vermerk und Erlaubnistext, und „Über das Spiel“ zeigt beides (am echten render_about).
-import { readFileSync } from 'node:fs';
+// - D2: „Über das Spiel“ behauptete „ohne Bilder- oder Tondateien“, in docs/audio liegen drei MP3. Die ganze Art: Jede
+//   Datei in docs/ außer dem Code (index.html, style.css, game.js) steht in MEDIA (src/ui/nachweise.js) mit Herkunft,
+//   jede Mediendatei, die src/ lädt, auch; „Über das Spiel“ zeigt jeden Eintrag und sagt nicht „ohne Tondateien“.
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { options, bauen } from '../build.mjs';
 import { node, all, installDom } from './lib/fakedom.mjs';
-import { LIBRARIES } from '../src/ui/nachweise.js';
+import { LIBRARIES, MEDIA } from '../src/ui/nachweise.js';
 
 let fails = 0;
 let checks = 0;
@@ -76,13 +79,41 @@ for (const l of LIBRARIES) {
   if (l.pkg !== 'three') continue;
   ok(/@license[\s\S]{0,80}Copyright 2010-\d{4} Three\.js Authors[\s\S]{0,40}SPDX-License-Identifier: MIT/.test(bundle), 'game.js: der Vermerk „@license Copyright … Three.js Authors / SPDX-License-Identifier: MIT“ von three.js fehlt (build.mjs, legalComments)');
 }
-// „Über das Spiel“ am echten render_about: Name, Copyright, Lizenz und der Lizenztext zum Aufklappen
+// ---------- D2: jede Ton- und Bilddatei mit Herkunft ----------
+// (der Code der Seite: index.html und style.css aus dem Repo, game.js aus build.mjs – alles andere in docs/ ist eine Datei,
+// die jemandem gehört)
+const CODE = ['index.html', 'style.css', 'game.js'];
+const dateien = readdirSync(join(ROOT, 'docs'), { recursive: true, withFileTypes: true })
+  .filter((d) => d.isFile())
+  .map((d) => join(d.parentPath ?? d.path, d.name).slice(join(ROOT, 'docs').length + 1).split('\\').join('/'))
+  .filter((f) => !CODE.includes(f));
+ok(dateien.some((f) => f.startsWith('audio/')), `docs/: keine Datei unter audio/ gefunden (${dateien.join(', ')}) – liest der Prüfstand den richtigen Ordner?`);
+for (const f of dateien) ok(MEDIA.some((m) => m.file === f), `docs/${f} wird ausgeliefert, steht aber nicht in MEDIA (src/ui/nachweise.js): wo es läuft und von wem es ist`);
+for (const m of MEDIA) ok(existsSync(join(ROOT, 'docs', m.file)), `MEDIA nennt docs/${m.file}, die Datei gibt es nicht`);
+// was src/ als Datei lädt (eine Zeichenkette, die auf eine Endung von Ton, Bild, Schrift oder Modell endet)
+const MEDIEN = /['"`]([\w./-]+\.(?:mp3|ogg|oga|wav|m4a|aac|opus|flac|webm|mp4|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|glb|gltf))['"`]/gi;
+const geladen = new Set();
+for (const d of readdirSync(join(ROOT, 'src'), { recursive: true, withFileTypes: true })) {
+  if (!d.isFile() || !d.name.endsWith('.js')) continue;
+  for (const m of readFileSync(join(d.parentPath ?? d.path, d.name), 'utf8').matchAll(MEDIEN)) geladen.add(m[1].replace(/^\.\//, ''));
+}
+ok(geladen.size >= 3, `src/ lädt nur ${geladen.size} Mediendateien (${[...geladen].join(', ')}) – findet der Prüfstand sie?`);
+for (const f of geladen) ok(MEDIA.some((m) => m.file === f), `src/ lädt ${f}, das steht aber nicht in MEDIA (src/ui/nachweise.js)`);
+
+// „Über das Spiel“ am echten render_about: Name, Copyright, Lizenz und der Lizenztext zum Aufklappen (D1); jede Datei aus
+// MEDIA, und kein „ohne Tondateien“ / „ohne Bilddateien“, wenn es solche gibt (D2)
 {
   installDom();
   const { Menus } = await import('../src/ui/menus.js');
   const s = node('div');
   Object.create(Menus.prototype).render_about(s);
   const text = s.textContent;
+  for (const m of MEDIA) ok(text.includes(`${m.what}: ${m.by}`), `Über das Spiel: „${m.what}: ${m.by}“ (docs/${m.file}) fehlt`);
+  const ton = MEDIA.some((m) => /\.(mp3|ogg|oga|wav|m4a|aac|opus|flac)$/i.test(m.file));
+  const bild = MEDIA.some((m) => /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i.test(m.file));
+  const ohne = (art) => text.match(new RegExp(`ohne[^.;]*${art}`))?.[0];
+  ok(!(ton && ohne('Tondatei')), `Über das Spiel sagt „${ohne('Tondatei')}“, ausgeliefert werden aber Tondateien`);
+  ok(!(bild && ohne('Bild(?:er-|datei)')), `Über das Spiel sagt „${ohne('Bild(?:er-|datei)')}“, ausgeliefert werden aber Bilddateien`);
   for (const l of LIBRARIES) {
     for (const t of [l.name, l.by, l.license, ...l.licenseText]) ok(text.includes(t), `Über das Spiel: „${t.slice(0, 60)}“ (${l.name}) fehlt`);
     const knopf = all(s).find((n) => n.tag === 'button' && n.dataset.action === 'credits' && n.textContent.includes(l.name));
@@ -90,5 +121,5 @@ for (const l of LIBRARIES) {
   }
 }
 
-console.log(fails ? `auslieferung-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `auslieferung-test: alles grün (${checks} Prüfungen; game.js ${r ? (r.outputFiles[0].text.length / 1e6).toFixed(2) : '?'} MB ohne Warnung; Bibliotheken ${pakete.join(', ')} mit Lizenztext)`);
+console.log(fails ? `auslieferung-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `auslieferung-test: alles grün (${checks} Prüfungen; game.js ${r ? (r.outputFiles[0].text.length / 1e6).toFixed(2) : '?'} MB ohne Warnung; Bibliotheken ${pakete.join(', ')} mit Lizenztext; ${dateien.length} Dateien in docs/ mit Herkunft)`);
 if (fails) process.exit(1);

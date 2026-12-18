@@ -24,3 +24,16 @@ export const LIBRARIES = [
     ],
   },
 ];
+
+/**
+ * Ton- und Bilddateien, die neben index.html in docs/ liegen (Code-Audit 11, Befund D2, 19.12.2026): „Über das Spiel“
+ * behauptete „ohne Bilder- oder Tondateien“, ausgeliefert werden aber drei MP3. file: Pfad relativ zu docs/; what: wo
+ * das Spiel sie spielt; by: von wem. Die Lieder sind die des Eigentümers (ID3 „origamihase“; die Radio-Ansagen in
+ * data.js nennen sie „von Origamihase“). Den Wololo-Ruf hat er am 07.12.2026 für die Chat-Aktion geliefert
+ * (data.js AKTIONEN); der Text sagt nur „Wololo“ und nennt kein Spiel (Entscheidung vom 07.12.2026).
+ */
+export const MEDIA = [
+  { file: 'audio/bananensaft-boost.mp3', what: 'Radio, „Bananensaft Boost“', by: 'Lied von Origamihase' },
+  { file: 'audio/push-dont-blush.mp3', what: 'Radio, „Push Don’t Blush“', by: 'Lied von Origamihase' },
+  { file: 'audio/wololo.mp3', what: 'Chat-Aktion „Wololo“', by: 'Ruf bereitgestellt von Origamihase' },
+];
