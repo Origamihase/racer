@@ -950,14 +950,21 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   for (const [what, set, unset] of [
     ['Halt am Brunnen', () => (g.halt = { sec: null }), () => (g.halt = null)],
     ['Folge BrunnenTV', () => (g.tv = { n: 1 }), () => (g.tv = null)],
+    ['Kaugummiautomat', () => (g.kaugummi.run = { n: 1 }), () => (g.kaugummi.run = null)],
   ]) {
     g.akku.warned = 0;
     set();
+    // (nur, was die Warnung anstößt, steht danach in game.later)
+    g.queue.length = 0;
     const before = seen();
     g.akku.meter.next = 0;
     g.akku.journeyBattery();
+    // (was in der Lage verzögert kommt, läuft bis zum Ende, bevor „nichts“ gilt: OMI spricht nach Gong und Augenblick über
+    // game.later – ohne das prüfte der Halt am Brunnen nichts, Audit 10, Befund P1)
+    g.t += 1;
+    for (const q of g.queue.splice(0)) q.fn();
     const during = seen();
-    ok(during.every((v, i) => v === before[i]) && !g.heldSay.length, `${what}: OMIs Akku-Warnung samt Angebot kam mitten hinein (Sätze, Angebote, Chat ${before} → ${during})`);
+    ok(during.every((v, i) => v === before[i]) && !g.heldSay.length && !g.queue.length, `${what}: OMIs Akku-Warnung samt Angebot kam mitten hinein (Sätze, Angebote, Chat ${before} → ${during})`);
     unset();
     g.akku.meter.next = 0;
     const said0 = sim.log.say.length;
@@ -979,6 +986,43 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   sp.episode(false);
   ok(mitten === 'an weg' && log.join(' ') === 'an weg an' && sp.current?.text.startsWith('Akku 22'), `Folge mitten in der Akku-Warnung: ${log.join(' ')}`);
   sp.stopAll();
+  // die Warnung wartet noch (hinter einem langen Satz des Studios), da beginnt unterwegs eine Folge BrunnenTV und dauert
+  // länger, als sie warten darf: Sie verfällt – nach der Folge warnt OMI neu, samt Angebot (Audit 10, Befund S2: warned
+  // stand schon, bis zur nächsten Stufe kam nichts mehr). Echte Warteschlange, die Uhr der Sprachausgabe vorgestellt.
+  {
+    const sp2 = new Speech();
+    const sp0 = g.speech;
+    g.speech = sp2;
+    const now0 = performance.now.bind(performance);
+    let vor = 0;
+    performance.now = () => now0() + vor;
+    g.akku.warned = 0;
+    g.akku.meter.next = 0;
+    g.queue.length = 0;
+    sp2.say('Das Sprachstudio erzählt gerade einen längeren Satz über den Rekord von gestern Abend.', 'sprachstudio', {});
+    const off0 = offers();
+    g.akku.journeyBattery();
+    g.t += 1;
+    for (const q of g.queue.splice(0)) q.fn();
+    const akkuSatz = sp2.queue.find((q) => /^Akku 22 Prozent/.test(q.text))?.text;
+    ok(akkuSatz && offers() === off0, `Warnung wartet nicht hinter dem Studio: ${sp2.current?.text} | ${sp2.queue.map((q) => q.text)}`);
+    g.tv = { n: 3 };
+    sp2.episode(true);
+    sp2.say('Willkommen bei BrunnenTV', 'adam', { episode: true });
+    vor += 35000;
+    sp2.cancelCurrent();
+    g.tv = null;
+    sp2.episode(false);
+    ok(!sp2.pending(akkuSatz), 'Die Warnung wartete 35 s und verfiel nicht – der Fall prüft nichts');
+    g.akku.meter.next = 0;
+    g.akku.journeyBattery();
+    g.t += 1;
+    for (const q of g.queue.splice(0)) q.fn();
+    ok(/^Akku 22 Prozent/.test(sp2.current?.text || '') && offers() === off0 + 1, `nach der Folge keine Akku-Warnung samt Angebot mehr (spricht: ${sp2.current?.text}, Angebote ${offers() - off0})`);
+    performance.now = now0;
+    sp2.stopAll();
+    g.speech = sp0;
+  }
   // … und so hängt das Spiel Angebot und Chat an den Satz (game.say reicht onStart, onDrop durch, auch nach einer Szene)
   g.akku.warned = 0;
   g.akku.meter.next = 0;

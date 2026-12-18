@@ -201,7 +201,8 @@ export class Akku {
     const open = rests.length >= A.look && Math.max(...rests.map((q) => q.km)) < r.km + A.past;
     const beyond = () => open || rests.some((q) => q.km >= r.km + A.past && fits(q)) || fits(trip.pastTarget() ?? NOWHERE);
     if (!lvl && (!r || r.planned || (fits(r) && beyond()))) return;
-    this.warned = lvl || 1;
+    const vorher = this.warned;
+    const stufe = (this.warned = lvl || 1);
     this.warns++;
     const vars = { pct: Math.round(p.battery), park: r ? r.name : '', km: r ? kmWords(r.km) : '' };
     const text = !r ? A.none : r.planned ? A.planned : lvl === 3 ? A.veryLow : lvl || !fits(r) ? A.low : A.last;
@@ -216,7 +217,14 @@ export class Akku {
         if (!chatted) this.g.chat(chat);
         chatted = true;
       },
-      onDrop: () => offer && this.g.ui.dropKey('ladestopp'),
+      onDrop: () => {
+        if (offer) this.g.ui.dropKey('ladestopp');
+        // nie gesprochen (verfallen, weil sie zu lange hinter einem langen Satz oder einer Folge BrunnenTV unterwegs
+        // wartete): Die Warnung gilt als nicht gegeben, der nächste Durchlauf warnt neu, mit den Zahlen von dann – sonst
+        // kam bis zur nächsten Stufe weder Satz noch Angebot noch Chat (Audit 10, Befund S2, 18.12.2026). Ein Satz, den
+        // eine Folge mittendrin abbricht, kommt nach ihr von selbst wieder (speech.js cutForEpisode).
+        if (!chatted && this.warned === stufe) this.warned = vorher;
+      },
     });
   }
 

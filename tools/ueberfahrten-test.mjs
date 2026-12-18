@@ -26,6 +26,7 @@ import { PARKS } from '../src/map/parks.js';
 import { NavModel } from '../src/map/navroute.js';
 import { abblende, FADE } from '../src/world/spiegel.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { RAD } from '../src/game/memes.js';
 
 let fails = 0;
 let checks = 0;
@@ -260,6 +261,93 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     ok(drueben >= 0 && gebote.length > drueben, `${von} → ${nach}: ${drueben < 0 ? 'nie drüben angekommen' : 'drüben kommt kein Gebot mehr'}`);
   }
   console.log('4. Gebote im Spiel: geprüft');
+}
+
+// --- 4b. … auch Glücksrad und Gegengebot (Code-Audit 10, Befund P4, 18.12.2026) --------------------------------------
+// Jeder Weg, der das Ziel ändert, gehört in dieselbe Prüfung (PRUEFEN.md „Ein Wächter wirkt nur auf einem von zwei
+// Wegen“): Gebot (4.), Glücksrad (Start, Gewinn, wheelTarget) und das Gegengebot nach „Siegen“ (2,2 s später). Vorher
+// prüfte 4. nur das gewöhnliche Gebot, und alle vier Wächter ließen sich entfernen, ohne dass etwas rot wurde. In der
+// Sperre wird jeder Weg erzwungen; dass sonst nichts ihn aufhält, zeigt jeweils eine Gegenprobe mit
+// crossingLocked = false (am Objekt überdeckt).
+{
+  const frei = (nv, f) => {
+    Object.defineProperty(nv, 'crossingLocked', { value: false, configurable: true });
+    try {
+      return f();
+    } finally {
+      delete nv.crossingLocked;
+    }
+  };
+  let wege = 0;
+  for (const [von, nach, seed] of [['Erlensee', 'New York City', 3], ['Bremerhaven', 'Helgoland', 5]]) {
+    const S = makeStream({ seed, driver: DRIVERS.zuegig, endless: true, start: G.places[name(von)].node, place: name(von) });
+    const g = S.game;
+    const nv = g.navi;
+    nv.opening = false;
+    nv.overbid(S.trip.s, 'Prüfstand', 10, nv.targets[name(nach)]);
+    const W = `${von} → ${nach}`;
+    // bis auf den Zubringer zum Terminal (die Sperre steht fest, wohin das Ziel auch wechselte), das Ziel bleibt
+    let k = 0;
+    for (; k < 6000 && S.step(0.5); k++) {
+      g.T.bid = Math.max(g.T.bid, 99);
+      if (nv.crossingLocked && S.trip.section.kind === 'zub' && g.auction.phase === 'offen' && !nv.stopping) break;
+    }
+    if (!(nv.crossingLocked && S.trip.section.kind === 'zub')) {
+      ok(false, `${W}: nie auf dem Zubringer zum Terminal`);
+      continue;
+    }
+    const ziel = nv.target;
+    const andere = g.bidTargets().find((t) => t !== ziel && !t.special);
+    // (1) wheelTarget (ziel.js): Phase offen, kein Halt, ein anderes Ziel – nur die Sperre hält es auf
+    g.wheelTarget('Prüfstand', andere);
+    ok(nv.target === ziel, `${W}: Das Glücksrad setzt in der Sperre ein neues Ziel (wheelTarget: ${nv.target.name})`);
+    // (2) Glücksrad-Start (memes.js updateRad): alle Voraussetzungen erfüllt
+    const m = g.memes;
+    m.live = true;
+    m.radT = 0;
+    nv.bid = Math.max(nv.bid, RAD.minBid);
+    g.T.bid = 0;
+    g.bidPlan = { ...g.bidPlan, kind: 'step' };
+    m.updateRad();
+    ok(!m.rad, `${W}: Das Glücksrad beginnt zu drehen, während die Überfahrt feststeht`);
+    m.rad = null;
+    m.radT = 0;
+    g.T.bid = 0;
+    frei(nv, () => m.updateRad());
+    ok(!!m.rad, `${W}: Gegenprobe – das Glücksrad dreht auch ohne Sperre nicht (der Fall prüft nichts)`);
+    // (3) Glücksrad-Gewinn: Das Rad steht, während die Überfahrt feststeht – es dreht aus, ohne etwas zu ändern
+    if (m.rad) {
+      const raeder = m.raeder;
+      m.rad.k = m.rad.steps;
+      m.rad.at = 0;
+      m.updateRad();
+      ok(!m.rad && m.raeder === raeder && nv.target === ziel, `${W}: Das Glücksrad gewinnt in der Sperre (${m.raeder - raeder} gewonnen, Ziel ${nv.target.name})`);
+    }
+    m.live = false;
+    // (4) Gegengebot nach „Siegen“ (ziel.js updateNavi): Siegen wird geboten, solange die Sperre (überdeckt) frei ist;
+    // 2,2 s später, in der Sperre, darf das Gegengebot nicht kommen
+    const siegen = nv.targets.find((t) => t.special === 'siegen');
+    const bt = g.bidTargets;
+    const rnd = Math.random;
+    g.bidTargets = () => [...bt.call(g), siegen];
+    Math.random = () => 0;
+    g.T.bid = 0;
+    g.bidPlan = { ...g.bidPlan, kind: 'step' };
+    try {
+      frei(nv, () => g.updateNavi(0));
+    } finally {
+      g.bidTargets = bt;
+      Math.random = rnd;
+    }
+    ok(nv.target === siegen, `${W}: Gegenprobe – Siegen wird nicht geboten (Ziel ${nv.target.name}; der Fall prüft nichts)`);
+    const t0 = g.t;
+    let fest = true;
+    while (g.t < t0 + 3 && S.step(0.25)) fest = fest && !!nv.crossingLocked && g.auction.phase === 'offen' && !nv.stopping && !g.roundNew;
+    ok(fest, `${W}: Gegenprobe – in den 3 s nach Siegen war die Sperre nicht durchgehend fest oder die Runde neu (der Fall prüft nichts)`);
+    ok(nv.target === siegen, `${W}: Das Gegengebot nach Siegen kommt, während die Überfahrt feststeht (Ziel ${nv.target.name})`);
+    wege++;
+  }
+  console.log(`4b. Glücksrad und Gegengebot in der Sperre: ${wege} Lagen`);
 }
 
 // --- 5. Heimflüge ------------------------------------------------------------------------------------------------------

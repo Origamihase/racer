@@ -484,6 +484,23 @@ export function schneide(S, t) {
 }
 
 /**
+ * Den Schnitt der Folge übernehmen (game.tv.schnitt, game/parts/ziel.js; scenes/tv.js in jedem Bild), sobald er neu ist
+ * – in jeder Folge, auch im Staffelfinale (PR 241, der Besitzer am 17.12.2026: „Mini Adam nur kurz, danach nur der
+ * Brunnen – auch im Staffelfinale“). Hier statt in scenes/tv.js, damit tools/kamera-test.mjs dasselbe Bild nachrechnet.
+ */
+export function schnittFolgen(S, gtv) {
+  if (!gtv || !gtv.schnitt || S.von === gtv.schnitt) return;
+  S.von = gtv.schnitt;
+  schneide(S, gtv.schnitt);
+}
+
+/**
+ * Staffelfinale (game/finale.js, scenes/tv.js): die Abschnitte der Folge – kurz Mini Adam am Fenster (a), danach nur
+ * der Brunnen (b bis d aus NUR_BRUNNEN; bis PR 241 Kran, Fenster, Brunnen, Frosch mit Wagen und Mini Adam im Bild).
+ */
+export const FINALE_PLAN = { a: 'fenster', b: 'aufblick', c: 'gegenschwenk', d: 'gegenschwenk' };
+
+/**
  * Hochkant (und in schmalen Fenstern) zeigt das Bild weniger Breite als die gut 86° quer, für die die Kameras gebaut
  * sind: Dann fährt jede so weit von ihrem Blickpunkt zurück, dass Wagen und Brunnen trotzdem hineinpassen – höchstens
  * um ihr dolly. aspect: Breite durch Höhe. Ergebnis: Faktor für den Abstand zum Blickpunkt (1 = wie gebaut).

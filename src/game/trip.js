@@ -175,6 +175,7 @@ export class Trip {
     this.planned = null; // der geplante Weg zum Ziel (siehe plan)
     this.ghosts = []; // {path, from, until, link}
     this.visited = []; // erreichte Ziele
+    this.arrivedSec = null; // Abschnitt des zuletzt erreichten Ziels, bis zum nächsten Ziel (die Ankunft läuft dort)
     this.events = [];
     this.version = 0; // zählt hoch, wenn sich an den Wegen etwas ändert
     // Start mitten im Ort: 0 liegt am Startpunkt (bei Erlensee der Supercharger)
@@ -548,6 +549,7 @@ export class Trip {
    */
   setTarget(placeIdx, road = false) {
     this.target = placeIdx;
+    if (placeIdx >= 0) this.arrivedSec = null;
     const T = placeIdx >= 0 ? routeTo(placeIdx, road) : null;
     this.policy = this.stop >= 0 ? { ...this.stopRoute, then: T } : this.postRoute ? { ...this.postRoute, then: T } : T;
     this.rePlan();
@@ -728,6 +730,7 @@ export class Trip {
             this.visited.push(sec.place);
             ev.push({ type: 'arrive', place: sec.place, sec });
             this.setTarget(-1);
+            this.arrivedSec = sec;
           } else if (sec.place >= 0) ev.push({ type: 'pass', place: sec.place, sec });
         } else if (sec.kind === 'term') {
           ev.push({ type: 'transit', kind: sec.transit, from: sec.node, to: sec.transitTo, sec });

@@ -946,6 +946,89 @@ for (const mode of MODES) {
     await w.idle();
     ok(stored().wallet === 100 + alt.money && stored().stats.runs === 1 && !stored().pending && b.save.streamNote, `${L}: alter Zwischenstand ${JSON.stringify(alt)} nicht gebucht (${stored().wallet})`);
   }
+  // Audit 10, Z1: Derselbe alte Zwischenstand, zwei Seiten lesen ihn im selben Augenblick (der Browser stellt beide Tabs
+  // wieder her) – jede Form alter Zwischenstände: ohne Kennung, ohne Beginn, ohne Zeit. Beide buchen ihn; er zählt einmal.
+  // (Vorher kam er ohne (tab, since) nicht in settled, und das Zusammenführen legte die zweite Buchung als Änderung auf
+  // die erste: doppelt im Guthaben, zwei Streams.)
+  for (const alt of [
+    { money: 40, distance: 4000, at: 1_797_000_000_000 - 3_600_000 },
+    { money: 41, distance: 4100 },
+    { money: 42, distance: 4200, tab: 'altertab', at: 1_797_000_000_000 - 3_600_000 },
+    { money: 43, distance: 4300, tab: 'altertab' },
+  ]) {
+    const w = new Welt(mode);
+    w.box.set(SAVE_KEY, JSON.stringify(altStand({ ...DEFAULT_SAVE, wallet: 100, pending: { peakViewers: 5, naviReached: 1, crashes: 0, ...alt } })));
+    // (beide Seiten haben den Speicher von vorher, bevor eine schreibt)
+    const a = new Seite(w, 'a');
+    const b = new Seite(w, 'b');
+    w.pages.add(a);
+    w.pages.add(b);
+    await w.run(a, () => a.boot());
+    await w.run(b, () => b.boot());
+    await w.idle();
+    const s = stored();
+    ok(s.wallet === 100 + alt.money && s.stats.runs === 1 && near(s.stats.reiseKm * 1000, alt.distance) && !s.pending && a.save.wallet === s.wallet && b.save.wallet === s.wallet, `${L}: alter Zwischenstand ${JSON.stringify(alt)}, zwei Seiten lesen ihn zugleich: ${s.wallet} € (A ${a.save.wallet}, B ${b.save.wallet}), ${s.stats.runs} Streams – erwartet ${100 + alt.money} €, einer`);
+  }
+  // Audit 10, Z2: Ein Tab des alten Spiels (vor PR 232: keine Web Locks, kein settled; Zwischenstand im Format von
+  // b94909b alle 15 s, am Ende settleStream ganz, sein storage-Hörer übernimmt den gelesenen Stand) streamt, ein Tab des
+  // neuen Spiels öffnet. Der neue darf den laufenden Stream nicht buchen – das alte Spiel hält keine Sperre, er bekäme
+  // sie sofort; für seinen Zwischenstand gilt die Zeitregel. Am Ende zählt der Stream einmal. (Vorher: 180 statt 150 €,
+  // zwei Streams.)
+  // Zweite Art: Der neue Tab startet selbst einen Stream – das alte Spiel sieht den neueren und beendet seinen, ganz
+  // gebucht; der neue darf ihn vorher nicht nach Regel 1 buchen (er kennt settled nicht).
+  for (const weg of ['offen', 'startet']) {
+    const w = new Welt(mode);
+    const alt = (f) => {
+      const s = JSON.parse(w.box.get(SAVE_KEY));
+      f(s);
+      w.write(SAVE_KEY, JSON.stringify(s));
+    };
+    w.box.set(SAVE_KEY, JSON.stringify(altStand({ ...DEFAULT_SAVE, wallet: 100 })));
+    const since = w.clock - 60_000;
+    const zwischen = (money, distance) => alt((s) => (s.pending = { money, distance, peakViewers: 10, naviReached: 1, crashes: 0, tab: 'altertab01', at: w.clock, since }));
+    zwischen(30, 3000);
+    const b = await w.open('b');
+    await w.idle();
+    ok(stored().wallet === 100 && stored().stats.runs === 0 && b.save.pending && b.save.pending.tab === 'altertab01', `${L}: Ein Tab des alten Spiels streamt – der neue Tab bucht dessen laufenden Stream (${stored().wallet} €, ${stored().stats.runs} Streams)`);
+    w.clock += 15_000;
+    zwischen(40, 4000);
+    await w.idle();
+    ok(stored().wallet === 100 && stored().stats.runs === 0, `${L}: Ein Tab des alten Spiels streamt – der neue Tab bucht dessen nächsten Zwischenstand (${stored().wallet} €)`);
+    w.clock += 15_000;
+    if (weg === 'startet') {
+      await w.act(b, () => b.start());
+      await w.act(b, () => b.drive(7, 70));
+      await w.act(b, () => b.interim());
+      await w.idle();
+      ok(stored().wallet === 100 && stored().stats.runs === 0, `${L}: Der neue Tab startet einen Stream und bucht dabei den laufenden des alten Spiels (${stored().wallet} €, ${stored().stats.runs} Streams)`);
+    }
+    // (das Ende im alten Spiel – am Ende seines Streams, oder es sah den neueren im anderen Tab: sein Zwischenstand weg
+    // oder der des anderen übernommen, den ganzen Stream ins Guthaben)
+    alt((s) => {
+      if (!s.pending || s.pending.tab === 'altertab01') s.pending = null;
+      s.wallet += 50;
+      s.stats.runs += 1;
+      s.stats.reiseKm += 5;
+    });
+    await w.idle();
+    if (weg === 'startet') await w.act(b, () => b.end());
+    await w.idle();
+    const soll = weg === 'startet' ? 157 : 150;
+    const runs = weg === 'startet' ? 2 : 1;
+    ok(stored().wallet === soll && stored().stats.runs === runs && b.save.wallet === soll, `${L}: Stream im Tab des alten Spiels (neuer Tab ${weg}) nicht genau einmal gebucht: ${stored().wallet} € (B ${b.save.wallet}), ${stored().stats.runs} Streams – erwartet ${soll} €, ${runs}`);
+  }
+  // … und der Zwischenstand des neuen Spiels trägt sein Zeichen (lk), auch nachdem er gespeichert und gelesen ist –
+  // sonst gälte für jeden die Zeitregel, und ein Tab, der über 45 s pausiert, würde wieder gebucht (ZS6)
+  {
+    const w = new Welt(mode);
+    const a = await w.open('a');
+    await w.act(a, () => a.start());
+    await w.act(a, () => a.drive(5, 50));
+    await w.act(a, () => a.interim());
+    ok(stored().pending && stored().pending.lk === 1, `${L}: Der Zwischenstand des neuen Spiels trägt kein Zeichen (lk): ${JSON.stringify(stored().pending)}`);
+    await w.act(a, () => a.end());
+    await finish(w, `${L}, Zeichen des Zwischenstands`);
+  }
   // --- Durchsicht der Folge zu Audit 9 (17.12.2026, audit9/folge-review.md): je Befund ein fester Ablauf ---
   // #1/#5: Zurücksetzen gegen einen Schreibvorgang im selben Augenblick (der andere Tab kennt das Zurücksetzen noch nicht,
   // oder der zurücksetzende seinen Besuch nicht; oder beide setzen zurück): Das Zurücksetzen gilt – kein Minus, keine

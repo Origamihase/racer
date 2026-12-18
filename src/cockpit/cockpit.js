@@ -788,11 +788,18 @@ export class Cockpit {
     this.root.add(this.ticket);
   }
 
-  /** Knöllchen unter dem Wischer zeigen oder wegnehmen (Memes: nach dem Ladestopp, weht nach einer Weile weg). */
-  setTicket(v) {
-    // liegt erst, wenn der Wischer in Parkstellung ist (ticketTick); steht er gerade, klemmt da nichts: kein Zettel
+  /**
+   * Knöllchen unter dem Wischer zeigen oder wegnehmen (Memes: nach dem Ladestopp, weht nach einer Weile weg). liegt:
+   * wird einmal gerufen, sobald der Zettel wirklich unter dem Wischer klemmt (erst dann sagt Memes es an und bucht).
+   * Liefert true: Der Rückruf kommt (Memes ruft ohne echtes Cockpit gleich selbst).
+   */
+  setTicket(v, liegt) {
+    // liegt erst, wenn der Wischer in Parkstellung ist (ticketTick); läuft er gerade, wartet der Zettel, bis er parkt
+    // (Audit 10 W3: vorher entfiel er dann ganz, angesagt und gebucht wurde er trotzdem)
     this.ticketState = v ? 'neu' : null;
+    this.ticketLiegt = (v && liegt) || null;
     this.ticket.visible = false;
+    return true;
   }
 
   /**
@@ -806,10 +813,14 @@ export class Cockpit {
     const parked = !angles || angles[0] <= WIPERS[0].park + 0.02;
     const r = tk.userData.rest;
     if (st === 'neu') {
-      this.ticketState = parked ? 'liegt' : null;
-      tk.visible = parked;
+      if (!parked) return;
+      this.ticketState = 'liegt';
+      tk.visible = true;
       tk.position.copy(r.p);
       tk.quaternion.copy(r.q);
+      const liegt = this.ticketLiegt;
+      this.ticketLiegt = null;
+      liegt?.();
       return;
     }
     if (st === 'liegt') {

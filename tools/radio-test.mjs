@@ -427,7 +427,6 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   // (hier mit der echten Warteschlange der Sprachausgabe, speech.js)
   const sp = new Speech();
   g.speech = sp;
-  g.ui.studio = (t, d) => ({ text: t, t: d });
   // (in einem Augenblick, in dem das Studio sprechen darf – nicht während BrunnenTV, im Funkloch, beim Laden, am
   // Kaugummiautomaten: studio.js radio – und niemand spricht; beginnt eins davon mittendrin, noch einmal etwas später.
   // Die Rüttel-Probe fand es am 17.12.2026: Mit RUETTEL=1 lief hier gerade eine Folge BrunnenTV, und die Ansage entfiel)
@@ -472,6 +471,137 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
     ok(lauf.danach === 1, `Bananensaft Boost beginnt nach seiner Ansage nicht: ${lauf.danach}`);
   }
 }
+// Ansagen und Umschalten im Stream, wie im Spiel: echtes Radio (Attrappe des Geräts), echte Sprachausgabe, Verdrahtung
+// wie main.js radioCycle und radio.onChange (die Zeilen prüft der Abschnitt „main.js“ unten). Jede Ansage gehört zu
+// genau einem Umschalten (radio.tuned, Game.onRadio). (Audit 10, 18.12.2026: S1 – während der Abschlussansage von
+// Bananensaft Boost weitergeschaltet, sagte das Studio danach Push Don’t Blush an, das Radio war aus; S4 – endete das
+// Lied in der Pause, fiel die Abschlussansage weg; P5 – ein Lied, das noch auf seine Ansage wartete, blieb im neuen
+// Stream bis RADIO.cueMax stumm.)
+{
+  const stand = () => {
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 4, endless: true });
+    const g = S.game;
+    S.step(5);
+    const sp = new Speech();
+    g.speech = sp;
+    let el = null;
+    const r = new Radio(() => (el = fakeAudio()));
+    const said = [];
+    const orig = g.studio.radio.bind(g.studio);
+    g.studio.radio = (t, done) => (said.push(t), orig(t, done));
+    // main.js radioCycle (im Stream, nicht in der Pause) und radio.onChange
+    const umschalten = () => {
+      const St = r.cycle({ cue: true });
+      const tuned = r.tuned;
+      g.onRadio(St && St.id, () => r.release(tuned), { ansage: true, tuned });
+    };
+    r.onChange = (x) => {
+      if (!x.justEnded) return;
+      const tuned = x.tuned;
+      const next = x.station;
+      g.onRadioEnde(x.endedSong.id, next && next.id, { tuned, release: next && x.status === 'ansage' ? () => r.release(tuned) : null });
+    };
+    const stumm = () => !!(g.tv || g.funkloch > 0 || g.charging || g.automat);
+    const ruhig = () => {
+      for (let i = 0; i < 2000 && (stumm() || sp.busy || sp.queue.length); i++) S.step(0.5);
+      return !stumm();
+    };
+    // spricht, bis die Ansage text dran ist (was schon wartete, vorgespult)
+    const bisAnsage = (liste) => {
+      for (let i = 0; i < 6 && sp.current && !liste.includes(sp.current.text); i++) sp.cancelCurrent();
+      return liste.includes(sp.current?.text);
+    };
+    const ansagen = () => said.map((t) => Object.keys(RADIO_ANSAGE).find((k) => RADIO_ANSAGE[k].includes(t)));
+    return { S, g, sp, r, el: () => el, umschalten, ruhig, bisAnsage, ansagen, said };
+  };
+  const banane = RADIO.stations.findIndex((s) => s.id === 'bananensaft');
+
+  // S1: Bananensaft Boost endet im Stream, die Abschlussansage spricht – Mini Adam schaltet weiter (Push Don’t Blush → aus)
+  {
+    const A = stand();
+    ok(A.ruhig(), 'S1: kein ruhiger Augenblick');
+    A.r.cueNext = true;
+    A.r.tune(banane);
+    A.el().emit('ended');
+    A.S.step(1);
+    ok(A.r.station?.id === 'pushdontblush' && A.r.status === 'ansage', `S1: nach dem Lied wartet nicht Push Don’t Blush: ${A.r.station?.id} ${A.r.status}`);
+    ok(A.bisAnsage(RADIO_ANSAGE.bananensaftEnde), `S1: Abschlussansage spricht nicht: ${A.sp.current?.text}`);
+    A.umschalten();
+    ok(A.r.index === -1 && A.g.radioId === null, `S1: nach dem Weiterschalten radioId ${A.g.radioId} (Radio ${A.r.station?.id ?? 'aus'})`);
+    A.S.step(3);
+    for (let i = 0; i < 6 && A.sp.current; i++) A.sp.cancelCurrent(), A.S.step(1);
+    ok(!A.ansagen().includes('pushdontblush'), `S1: nach dem Weiterschalten sagt das Studio an: ${A.ansagen()}`);
+    ok(A.g.radioId === null && A.r.status === 'aus', `S1: danach radioId ${A.g.radioId}, Radio ${A.r.status}`);
+    // … und weiter auf JAM FM: die Chat-Zeilen gehören dazu, radioId ist jamfm
+    A.umschalten();
+    A.S.step(2);
+    ok(A.g.radioId === 'jamfm', `S1: JAM FM, radioId ${A.g.radioId}`);
+    A.sp.stopAll();
+  }
+  // Gegenprobe: ohne Weiterschalten kommen Abschlussansage, Ansage Push Don’t Blush und danach das Lied
+  {
+    const A = stand();
+    ok(A.ruhig(), 'Gegenprobe: kein ruhiger Augenblick');
+    A.r.cueNext = true;
+    A.r.tune(banane);
+    A.el().emit('ended');
+    A.S.step(1);
+    ok(A.bisAnsage(RADIO_ANSAGE.bananensaftEnde), `Gegenprobe: Abschlussansage spricht nicht: ${A.sp.current?.text}`);
+    A.sp.cancelCurrent();
+    A.S.step(1);
+    ok(A.bisAnsage(RADIO_ANSAGE.pushdontblush) && A.r.status === 'ansage', `Gegenprobe: keine Ansage Push Don’t Blush: ${A.ansagen()} ${A.r.status}`);
+    A.sp.cancelCurrent();
+    ok(A.r.status === 'sucht' && A.g.radioId === 'pushdontblush', `Gegenprobe: Push Don’t Blush beginnt nach seiner Ansage nicht: ${A.r.status} ${A.g.radioId}`);
+    A.sp.stopAll();
+  }
+  // S4: Bananensaft Boost endet in der Pause (cueNext false: Push Don’t Blush läuft gleich) – nach „Weiter“ kommt die
+  // Abschlussansage (in Spielzeit), radioId ist Push Don’t Blush
+  {
+    const A = stand();
+    ok(A.ruhig(), 'S4: kein ruhiger Augenblick');
+    A.r.cueNext = false;
+    A.r.tune(banane);
+    A.el().emit('ended');
+    ok(A.r.station?.id === 'pushdontblush' && A.r.status === 'sucht', `S4: Push Don’t Blush läuft nicht gleich: ${A.r.status}`);
+    A.S.step(1.5);
+    ok(A.ansagen().join() === 'bananensaftEnde', `S4: Ansagen nach dem Ende in der Pause: ${A.ansagen()}`);
+    ok(A.g.radioId === 'pushdontblush', `S4: radioId ${A.g.radioId}`);
+    A.sp.stopAll();
+  }
+  // P5: auf Bananensaft Boost geschaltet, die Ansage wartet noch – der Stream beginnt neu (Game.start) oder endet
+  // (Game.end): Das Lied wartet nicht mehr auf eine Ansage, die nie kommt
+  // (die Klasse dahinter: speech.stopAll wirft die Warteschlange weg – jeder wartende Satz bekommt onDrop, wie say es
+  // verspricht; sonst wartet, wer an onDrop hängt – ein Lied, ein Angebot am Rand, ein Untertitel –, vergeblich)
+  {
+    const sp = new Speech();
+    const weg = [];
+    sp.say('Der erste Satz spricht.', 'board', { onDrop: () => weg.push(1) });
+    sp.say('Der zweite wartet.', 'board', { onDrop: () => weg.push(2) });
+    sp.say('Der dritte wartet mit Vorrang.', 'board', { priority: true, onDrop: () => weg.push(3) });
+    sp.stopAll();
+    ok(weg.includes(2) && weg.includes(3) && !sp.queue.length, `speech.stopAll: wartende Sätze ohne onDrop (${weg})`);
+  }
+  for (const [name, wann, aus] of [
+    ['Neustart, Ansage noch in game.later', 0.3, (g) => g.start({ upgrades: {}, best: {}, wallet: 0 })],
+    ['Neustart, Ansage wartet in der Sprachausgabe', 1, (g) => g.start({ upgrades: {}, best: {}, wallet: 0 })],
+    ['Streamende, Ansage noch in game.later', 0.3, (g) => g.end('quit')],
+    ['Streamende, Ansage wartet in der Sprachausgabe', 1, (g) => g.end('quit')],
+  ]) {
+    const A = stand();
+    ok(A.ruhig(), `P5 ${name}: kein ruhiger Augenblick`);
+    A.r.tune(banane - 1);
+    // (vor ihr spricht noch jemand: Sie wartet in der Warteschlange)
+    A.sp.say('Ein langer Satz, der noch eine ganze Weile dauert, bevor jemand anderes sprechen darf.', 'board', { priority: true });
+    A.umschalten();
+    ok(A.r.station?.id === 'bananensaft' && A.r.status === 'ansage', `P5 ${name}: Lied wartet nicht auf seine Ansage: ${A.r.status}`);
+    A.S.step(wann);
+    ok(wann < 0.6 ? !A.said.length : A.sp.pending(A.said[0]) && A.sp.current?.text !== A.said[0], `P5 ${name}: Ansage steht nicht, wo sie soll (${A.said.length})`);
+    aus(A.g);
+    ok(A.r.status !== 'ansage', `P5 ${name}: Das Lied wartet weiter stumm auf seine Ansage (${A.r.status})`);
+    A.sp.stopAll();
+  }
+}
+
 // die Ansagen: nur Adams echte Worte aus dem Stream (Transkript vom Eigentümer, 07.12.2026)
 ok(RADIO_ANSAGE.bananensaft.every((t) => t.includes('Origamihase') && t.includes('Krass, ist das selbst geschrieben? Weil das hat so viele Insider.')), 'Ansage beim Einschalten');
 ok(RADIO_ANSAGE.bananensaftEnde.every((t) => /Adam damals: (Das ist stabil\.|Ey, Wahnsinn!)$/.test(t)), 'Ansage am Ende');
@@ -489,13 +619,18 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   // weiter - das ist schade“): Nur Seite verlassen (pagehide) schaltet es aus
   const startRun = m.slice(m.indexOf('function startRun'), m.indexOf('\nfunction', m.indexOf('function startRun') + 10));
   ok(startRun.length > 100 && !/radio\.(off|tune|stop)\(/.test(startRun), 'neuer Stream schaltet das Radio aus');
-  ok(/if \(r\.justEnded\)[\s\S]{0,600}game\.onRadio\(song\.id \+ 'Ende', \(\) => game\.onRadio\(next\.id, \(\) => radio\.release\(tuned\)\)\)/.test(m), 'Ende des Lieds nicht verdrahtet (Abschlussansage, dann Ansage und Lied)');
+  // (die Verdrahtung, die der Abschnitt „Ansagen und Umschalten“ oben nachbaut – ändert sie sich hier, dort auch)
+  ok(m.includes("else game.onRadioEnde(song.id, next && next.id, { tuned, release: next && r.status === 'ansage' ? () => radio.release(tuned) : null });"), 'Ende des Lieds nicht verdrahtet wie im Prüfstand (Game.onRadioEnde)');
+  ok(m.includes('if (game.running) game.onRadio(S && S.id, live ? () => radio.release(tuned) : null, { ansage: live, tuned });'), 'Umschalten nicht verdrahtet wie im Prüfstand (Game.onRadio mit tuned)');
   ok(/radio\.cueNext = \(game\.running && !paused\) \|\| imAbspann\(\)/.test(m), 'nächstes Lied weiß nicht, ob es auf seine Ansage wartet');
   // im Abspann sagt das Studio die Lieder auch an, und nach Bananensaft Boost kommt Push Don’t Blush (Eigentümer, 17.12.2026)
-  ok(/if \(imAbspann\(\)\) abspannAnsage\(song\.id \+ 'Ende', next \? \(\) => abspannAnsage\(next\.id, \(\) => radio\.release\(tuned\)\)/.test(m) && /else if \(abspann\) abspannAnsage\(S && S\.id, \(\) => radio\.release\(tuned\)\)/.test(m), 'im Abspann keine Ansagen fürs Radio');
+  ok(/if \(imAbspann\(\)\) abspannAnsage\(song\.id \+ 'Ende', next \? \(\) => abspannAnsage\(next\.id, \(\) => radio\.release\(tuned\), tuned\) : null, tuned\)/.test(m) && /else if \(abspann\) abspannAnsage\(S && S\.id, \(\) => radio\.release\(tuned\), tuned\)/.test(m), 'im Abspann keine Ansagen fürs Radio');
+  // (auch dort gehört jede Ansage zu einem Umschalten: done der Abschlussansage, die das Weiterschalten zurückzieht, sagt
+  // nichts mehr an – wie Game.onRadio, Audit 10 S1)
+  ok(/function abspannAnsage\(id, done = null, tuned = radio\.tuned\) \{[\s\S]{0,300}if \(tuned !== radio\.tuned\) return void done\?\.\(\);\s*if \(abspannText\)/.test(m), 'Abspann: Ansage nach dem Weiterschalten');
   // das Lied beginnt nur nach seiner eigenen Ansage; in der Pause sofort und ohne Ansage (Eigentümer, 16.12.2026)
   ok(/const tuned = radio\.tuned/.test(m) && /radio\.release\(tuned\)/.test(m) && !/radio\.release\(\)/.test(m), 'Ansage gibt jedes wartende Lied frei');
-  ok(/const live = game\.running && !paused/.test(m) && /radio\.cycle\(\{ cue: live \|\| abspann \}\)/.test(m) && /\{ ansage: live \}/.test(m), 'in der Pause wartet das Lied auf die Ansage');
+  ok(/const live = game\.running && !paused/.test(m) && /radio\.cycle\(\{ cue: live \|\| abspann \}\)/.test(m) && /\{ ansage: live, tuned \}/.test(m), 'in der Pause wartet das Lied auf die Ansage');
   ok(/input\.take\('radio'\)\) radioCycle\(\)/.test(m) && /a === 'radio'/.test(m) && /radio\.update\(dt/.test(m) && /st\.radio = radio\.label/.test(m), 'Radio nicht verdrahtet');
   ok(/st\.radio/.test(readFileSync(new URL('../src/cockpit/screen.js', import.meta.url), 'utf8')), 'Mittelbildschirm zeigt das Radio nicht');
 }

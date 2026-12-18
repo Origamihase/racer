@@ -6,7 +6,7 @@ import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKo
 import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
-import { TV } from '../../world/xxl/brunnentv.js';
+import { TV, SCHNITT } from '../../world/xxl/brunnentv.js';
 import { addEpisode, albumOf, suche } from '../album.js';
 import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
@@ -1188,6 +1188,11 @@ export class ZielPart {
       text = regel[Math.floor(KR() * regel.length)];
       tv.fragte = false;
     }
+    // Kamera-Gag: Die Kamera bleibt bei Mini Adam, bis er die Regel sagt – von Anfang an bis zum spätesten Schnitt, die
+    // Regel zieht ihn nur vor. (Audit 10, Befund S3, 18.12.2026: Ohne Schnitt endet die Einstellung am Fenster seit
+    // PR 241 schon bei TV.cams.fenster, 3,4 s; die Regel beginnt erst nach der Eröffnung, ab 3,6 s – das Bild war schon
+    // beim Brunnen und sprang für den Schnitt mitten in der Regel zurück auf Mini Adam.)
+    if (tv.kamera) tv.schnitt = SCHNITT[1];
     this.audio.megafon();
     // Sätze der Folge (episode): Was sonst noch reden wollte, wartet dahinter; der zweite kommt nach dem ersten, jeder
     // mit seinem Untertitel. Die Kamera am Fenster schneidet auf den Brunnen (tv.schnitt, scenes/tv.js): nach der
@@ -1203,7 +1208,7 @@ export class ZielPart {
         text,
         () => {
           if (!tv.kamera || this.tv !== tv) return;
-          tv.schnitt = this.brunnenT() + KAMERA.nach;
+          tv.schnitt = Math.min(tv.schnitt ?? SCHNITT[1], this.brunnenT() + KAMERA.nach);
           // (in Polen ruft der Chat BrunnenTV Polska, spezialChat; sonst die Regel)
           if (!tv.sprache?.kamera) this.later(KAMERA.nach + 0.4, () => this.chat(KAMERA.chat[Math.floor(KR() * KAMERA.chat.length)], viewerNameAt(Math.floor(KR() * 9973))));
         },

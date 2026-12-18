@@ -448,7 +448,12 @@ export class Speech {
   }
 
   stopAll() {
+    // was noch wartet, wird nie gesprochen: onDrop, wie say verspricht (Audit 10, Befund P5, 18.12.2026: stopAll warf die
+    // Warteschlange ohne onDrop weg – die Ansage eines Liedes, das im Radio auf sie wartete, gab es nie frei, und es blieb
+    // im neuen Stream bis RADIO.cueMax stumm; ebenso blieben Untertitel und Angebote stehen, die mit dem Satz gehen)
+    const gone = this.queue;
     this.queue = [];
+    for (const q of gone) rufe(q.opts.onDrop, 'Sprache');
     this.inEpisode = false;
     clearTimeout(this.politeTimer);
     this.politeTimer = null;

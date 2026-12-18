@@ -18,7 +18,15 @@
 //    c. Jenseits des Endes des bekannten Wegs liegt die Linie unter dem Schleier in der Farbe des Lands (dort lief sie
 //       früher nur gerade weiter).
 //    d. Jede Querstraße und kreuzende Autobahn einer Anlage blendet an beiden Enden aus, statt rund im Feld zu enden.
+//    e. Die Bildzeichen am Straßenrand (Brunnen, Ladesäule, Automat) kommen und gehen ebenso weich wie ihr Punkt: je
+//       Marke die Deckkraft ihres Zeichens (navi.pois) von Bild zu Bild, hinter dem Auto und ohne Platz (Audit 10, N2).
+//    f. Am eben erreichten Ziel steht kein Brunnenzeichen, solange die Ankunft läuft (Audit 10, N1).
 //    Dazu muss jede Art des Einblendens wirklich vorkommen (die nächste Autobahn, Anlagen hinter dem Auto, Ränder).
+//    Das Spiel ist angeschlossen wie in main.js (Audit 10, N3): die Baustelle (setWorks, eingerichtet und abgebaut nach
+//    den Regeln von game/baustelle.js) und die Folgen BrunnenTV (setEpisodeDone). Jede Fahrt zum Ziel rollt bis zum
+//    Halt 2 m hinter dem Zielpunkt, steht, die Folge beginnt; dazu eine Folge unterwegs (Darmstadt → Dreieich, in
+//    Langen) und zwei Gebotswechsel, solange das Ziel in der Nahansicht liegt (Fahne → Brunnen in Wiesbaden, Brunnen →
+//    Fahne hinter einer Ausfahrt). Jedes davon muss vorkommen.
 const G = await import('../src/map/graph.js');
 const { places, findPlace } = G;
 const { Trip, J } = await import('../src/game/trip.js');
@@ -28,7 +36,10 @@ const { Warp } = await import('../src/map/warp.js');
 const { Course, MapPlanner } = await import('../src/game/course.js');
 const shapes = await import('../src/map/shapes.js');
 const { sectionWater } = await import('../src/map/crossings.js');
-const { setRoadAhead, curvePoint, LineBlend, STEP } = await import('../src/map/roadahead.js');
+const { setRoadAhead, setWorks, setEpisodeDone, curvePoint, LineBlend, STEP } = await import('../src/map/roadahead.js');
+const { squareOf, STOP_AFTER_SPOT } = await import('../src/world/xxl/plan.js');
+const { BAU_LEN } = await import('../src/world/baustelle-plan.js');
+const { BAUSTELLE, forkBetween } = await import('../src/game/baustelle.js');
 
 let fails = 0;
 let checks = 0;
@@ -136,7 +147,7 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   const ids = new WeakMap();
   let nid = 0;
   const idOf = (o) => (ids.has(o) ? ids.get(o) : (ids.set(o, ++nid), nid));
-  const newRes = () => ({ frames: 0, items: 0, pops: [], jumps: [], worstPx: 0, hazeFrames: 0, unhazed: [], strands: 0, ends: 0, badEnds: [], ahead: 0, behind: 0, edge: 0, zoom: 0 });
+  const newRes = () => ({ arrive: 0, swaps: 0, picks: 0, ways: 0, halts: 0, works: 0, bau: 0, frames: 0, items: 0, pops: [], jumps: [], worstPx: 0, hazeFrames: 0, unhazed: [], strands: 0, ends: 0, badEnds: [], ahead: 0, behind: 0, edge: 0, zoom: 0 });
   const P = [0, 0];
   const o = [0, 0, 0];
 
@@ -262,6 +273,21 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
     }
     for (const [k, p] of A) if (!B.has(k) && p.fade * p.vis > POP) report(`${p.what} verschwindet auf einen Schlag (Blende ${p.fade.toFixed(2)}, zu sehen ${p.vis.toFixed(2)})`);
   };
+  // … ebenso die Bildzeichen am Straßenrand (navview.js drawPois; das Zeichen steht neben seinem Punkt, dessen Deckkraft
+  // mk.shown ist): je Marke (Schlüssel) die Deckkraft des Zeichens, in dem sie mitzählt
+  const iconsOf = (navi) => {
+    const out = new Map();
+    for (const b of navi.pois || []) for (const k of b.keys || [b.key]) out.set(k, Math.max(out.get(k) ?? 0, b.alpha));
+    return out;
+  };
+  const compareIcons = (A, B, zooming, report) => {
+    if (zooming) return;
+    for (const k of new Set([...A.keys(), ...B.keys()])) {
+      const a = A.get(k) ?? 0;
+      const b = B.get(k) ?? 0;
+      if (Math.abs(a - b) > POP) report(`Bildzeichen ${k} ${!b ? 'verschwindet auf einen Schlag' : !a ? 'taucht auf einen Schlag auf' : 'springt'} (Deckkraft ${a.toFixed(2)} → ${b.toFixed(2)})`);
+    }
+  };
   // b. die Linie springt nicht (feste Stellen der Welt, nach dem Rahmenwechsel); liefert den größten Sprung (px)
   const compareLine = (A, B, s, report) => {
     const F = frameChange(A, B, s);
@@ -278,7 +304,18 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   };
 
   // eine Fahrt von from nach to, geprüft zwischen sFrom und sTo (Meter der Fahrt); patch(navi): für die Gegenprobe
-  const drive = (from, to, sFrom, sTo, res, patch = null) => {
+  // die Folgen BrunnenTV und die Baustelle wie im Spiel angeschlossen (main.js: setEpisodeDone mit Game.wayDone,
+  // setWorks mit game.bau.zone)
+  let wayDone = new WeakSet();
+  let zone = null;
+  setEpisodeDone((sec) => wayDone.has(sec));
+  setWorks(() => zone);
+  // eine Fahrt von from nach to, geprüft zwischen sFrom und sTo (Meter der Fahrt); opt.patch(navi): für die Gegenprobe;
+  // opt.swap: { dist, to } – so weit vor dem Ziel wechselt ein Gebot das Ziel nach to, geprüft wird dann noch 1,5 km;
+  // opt.pick: das Ziel wechselt auf den nächsten Ort, dessen Brunnen 400 … 700 m voraus liegt; opt.way: am Brunnen des
+  // ersten Orts unterwegs eine Folge. Am Ziel hält der Wagen 2 m hinter dem Zielpunkt (plan.js STOP_AFTER_SPOT), steht,
+  // die Folge beginnt (wayDone), dann endet die Fahrt.
+  const drive = (from, to, sFrom, sTo, res, opt = {}) => {
     const sp = findPlace(from);
     let s0 = 11;
     const trip = new Trip({ start: places[sp].node, place: sp, rng: () => ((s0 = (s0 * 16807) % 2147483647) / 2147483647) });
@@ -286,7 +323,15 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
     trip.setTarget(findPlace(to));
     const navi = new NaviScreen();
     navi.budget = 0;
-    if (patch) patch(navi);
+    if (opt.patch) opt.patch(navi);
+    wayDone = new WeakSet();
+    zone = null;
+    let nextWork = Math.max(sFrom, 0) + 2000;
+    // die Folge: { sec, at (hier steht der Wagen), t (Bilder im Stand), end (am Ziel: danach endet die Fahrt) }
+    let halt = null;
+    let wayLeft = opt.way ? 1 : 0;
+    let swapLeft = opt.swap ? 1 : 0;
+    let pickLeft = opt.pick ? 1 : 0;
     const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
     let x = J.L0;
     let prev = null;
@@ -294,16 +339,72 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
     for (let i = 0; i < 100000 && trip.s < sTo; i++) {
       const sec = trip.section;
       const skip = trip.s < sFrom - 400;
-      const s = trip.s + (skip ? 300 : sec.kind === 'stadt' ? 13 : sec.kind === 'ab' ? 36 : 24) / 15;
+      let s = trip.s + (skip ? 300 : sec.kind === 'stadt' ? 13 : sec.kind === 'ab' ? 36 : 24) / 15;
+      // zur Folge rollt der Wagen langsam an seinen Halt und steht dort
+      if (halt) s = Math.min(s, Math.max(trip.s, halt.at), trip.s + 0.4);
       if (sec.kind === 'ab') {
         const f = sec.fork;
         if (f && !f.taken && f.s - s < J.decel - 20) x = trip.planFor(f) === 'exit' ? J.L0 : 5.625;
         else if (s - sec.s0 > J.accel) x = 5.625;
       } else x = J.L0;
       const p0 = trip.profile(s);
+      const target = trip.target;
       trip.update(s, Math.min(Math.max(x, p0.xmin), p0.xmax));
-      // am Ziel endet die Fahrt (dort beginnt die Folge, das Navi zeigt die Ankunft)
-      if (trip.target < 0) break;
+      // am Zielpunkt: Halt 2 m dahinter, dort beginnt die Folge (das Navi zeigt die Ankunft)
+      if (target >= 0 && trip.target < 0 && !halt) halt = { sec: trip.section, at: trip.section.spotS + STOP_AFTER_SPOT, t: 0, end: true };
+      if (trip.target < 0 && !halt) break;
+      if (!skip && !halt && trip.target >= 0) {
+        // ein Gebot wechselt das Ziel, solange der Zielort in der Nahansicht liegt (Fahne → Brunnen)
+        const gd = swapLeft ? trip.guidance() : null;
+        if (gd && gd.type === 'arrive' && gd.dist < opt.swap.dist) {
+          swapLeft = 0;
+          res.swaps++;
+          trip.setTarget(findPlace(opt.swap.to));
+          sTo = trip.s + 1500;
+        }
+        // … oder auf einen Ort voraus (hinter einer Ausfahrt), dessen Brunnen schon zu sehen ist (Brunnen → Fahne)
+        for (const { path, role } of pickLeft ? trip.paths() : []) {
+          if (role === 'ghost') continue;
+          const c = path.sections.find((c) => c.kind === 'stadt' && c.place >= 0 && !c.start && c.place !== trip.target && !c.spotDone && squareOf(c) && squareOf(c).s - trip.s > 400 && squareOf(c).s - trip.s < 1500);
+          if (!c) continue;
+          pickLeft = 0;
+          res.picks++;
+          trip.setTarget(c.place);
+          sTo = trip.s + 2500;
+          break;
+        }
+        // … bzw. eine Folge unterwegs am Brunnen des Orts, durch den der Wagen gerade fährt
+        for (const c of wayLeft ? [trip.section] : []) {
+          const sq = c.kind === 'stadt' && c.place >= 0 && !c.start && c.place !== trip.target ? squareOf(c) : null;
+          if (sq && sq.s - trip.s > 30 && sq.s - trip.s < 200) {
+            wayLeft = 0;
+            res.ways++;
+            halt = { sec: c, at: sq.s, t: 0, end: false };
+            break;
+          }
+        }
+      }
+      if (halt && trip.s >= halt.at - 0.01) {
+        halt.t++;
+        res.halts++;
+        // eine Sekunde nach dem Halt beginnt die Folge, nach vier Sekunden fährt er weiter bzw. ist die Fahrt zu Ende
+        if (halt.t === 15) wayDone.add(halt.sec);
+        if (halt.t > 60) {
+          if (halt.end) break;
+          halt = null;
+        }
+      }
+      // die Baustelle wie game/baustelle.js: BAUSTELLE.ahead voraus auf der Autobahn ohne Gabelung davor und darin,
+      // abgebaut BAUSTELLE.tidy hinter ihrem Ende oder sobald der Wagen von der Autobahn fährt
+      if (zone && (trip.section.kind !== 'ab' || trip.s - zone.s0 > BAU_LEN + BAUSTELLE.tidy)) zone = null;
+      if (!zone && !skip && trip.s > nextWork && trip.section.kind === 'ab') {
+        const s0 = trip.s + BAUSTELLE.ahead;
+        if (!forkBetween(trip, s0 - BAUSTELLE.room, s0 + BAU_LEN + 60, trip.s)) {
+          zone = { s0 };
+          nextWork = s0 + BAU_LEN + BAUSTELLE.every[0];
+          res.works++;
+        } else nextWork = trip.s + 400;
+      }
       nav.update(1 / 15);
       course.fill(trip, trip.s, null, 1 / 15);
       if (skip) continue;
@@ -319,10 +420,18 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
       const items = itemsOf(navi, C.sc, line, q, trip.s);
       const ls = lineSamples(navi, line, q, trip.s, C.sc.carX);
       res.items += items.size;
+      const icons = iconsOf(navi);
+      // am eben erreichten Ziel kein Brunnenzeichen, solange die Ankunft läuft (dort steckte eben die Fahne; nach der
+      // Folge ist dort keine zweite möglich)
+      if (halt && halt.end) {
+        res.arrive++;
+        for (const mk of C.sc.marks) if (mk.type === 'brunnen' && mk.key === 'b' + halt.sec.id && mk.shown > 0.02) fail(res.pops, `am erreichten Ziel steht das Brunnenzeichen (Deckkraft ${mk.shown.toFixed(2)})`);
+      }
       if (prev && Math.abs(trip.s - prev.s) < 60) {
         const zooming = Math.abs(Math.log(q / prev.q)) > 0.02;
         if (zooming) res.zoom++;
         comparePops(prev.items, items, zooming, (msg) => fail(res.pops, msg));
+        compareIcons(prev.icons, icons, zooming, (msg) => fail(res.pops, msg));
         res.worstPx = Math.max(res.worstPx, compareLine(prev.ls, ls, trip.s, (msg) => fail(res.jumps, msg)));
       }
       // c. jenseits des bekannten Wegs der Schleier
@@ -343,12 +452,13 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
         }
       }
       for (const [k, e] of items) {
+        if (k === 'bau' && e.vis * e.fade > 0.3) res.bau++;
         if (!(e.fade > 0.05 && e.fade < 0.95 && e.vis > 0.3)) continue;
         if (k === 'ab' && /ahead/.test(e.what)) res.ahead++;
         else if (k[0] === 'a' && / -?\d+ … -\d+ m voraus/.test(e.what)) res.behind++;
         else res.edge++;
       }
-      prev = { s: trip.s, items, ls, q };
+      prev = { s: trip.s, items, ls, q, icons };
     }
   };
   const res = newRes();
@@ -359,11 +469,18 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
     ['Nürnberg', 'Dettelbach', 0, Infinity],
     ['Erlangen', 'Veitsbronn', 0, Infinity],
   ]) drive(from, to, sFrom, sTo, res);
+  // eine Folge unterwegs (in Langen), danach geht ihr Brunnen; Gebote wechseln das Ziel, solange es in der Nahansicht
+  // liegt: Fahne → Brunnen und Brunnen → Fahne
+  drive('Darmstadt', 'Dreieich', 6500, Infinity, res, { way: true });
+  drive('Mainz', 'Wiesbaden', 15000, Infinity, res, { swap: { dist: 500, to: 'Frankfurt am Main' } });
+  drive('Hanau', 'Wetzlar', 0, 4500, res, { pick: true });
   // Gegenprobe: Ohne den Schleier am Wegende (wie vor dem 17.12.2026) liegt die Linie jenseits des bekannten Wegs frei und
   // springt, wenn die Fahrt ihn verlängert – das muss der Prüfstand merken. Und die Vergleiche selbst schlagen an.
   const g = newRes();
-  drive('Mainz', 'Frankfurt am Main', 8500, 10300, g, (navi) => {
-    navi.drawHaze = () => {};
+  drive('Mainz', 'Frankfurt am Main', 8500, 10300, g, {
+    patch: (navi) => {
+      navi.drawHaze = () => {};
+    },
   });
   ok(g.unhazed.length > 0 && g.jumps.length > 0, `Gegenprobe: ohne Schleier am Wegende merkt der Prüfstand nichts (${JSON.stringify({ frei: g.unhazed.length, sprünge: g.jumps.length })})`);
   const seen = [];
@@ -375,8 +492,9 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   ok(!res.jumps.length, 'Nahansicht: ' + res.jumps.join(' | '));
   ok(!res.unhazed.length, 'Nahansicht: ' + res.unhazed.join(' | '));
   ok(!res.badEnds.length, 'Nahansicht: ' + res.badEnds.join(' | '));
+  ok(res.swaps > 0 && res.picks > 0 && res.ways > 0 && res.arrive > 200 && res.halts > 300 && res.works > 1 && res.bau > 300, 'Nahansicht: Gebotswechsel, Halte für Folgen oder Baustelle nicht gefahren ' + JSON.stringify({ ankunft: res.arrive, wechsel: res.swaps, aufOrt: res.picks, unterwegs: res.ways, halt: res.halts, baustellen: res.works, bauZuSehen: res.bau }));
   ok(res.frames > 12000 && res.hazeFrames > 300 && res.strands > 500 && res.ahead > 30 && res.behind > 30 && res.edge > 300, 'Nahansicht: zu wenig geprüft ' + JSON.stringify({ ...res, pops: res.pops.length, jumps: res.jumps.length, unhazed: res.unhazed.length, badEnds: res.badEnds.length }));
-  console.log(`  Nahansicht: ${res.frames} Bilder, je Bild ${(res.items / Math.max(res.frames, 1)).toFixed(1)} Gegenstände; Linie höchstens ${res.worstPx.toFixed(2)} Bildpunkte je Bild; ${res.hazeFrames} Bilder mit Schleier am Wegende; ${res.ends} Querstränge mit weichen Enden; sichtbar beim Einblenden: nächste Autobahn ${res.ahead}, hinter dem Auto ${res.behind}, sonst ${res.edge} Bilder; ${res.zoom} Bilder mit schnellem Zoom`);
+  console.log(`  Nahansicht: ${res.frames} Bilder, je Bild ${(res.items / Math.max(res.frames, 1)).toFixed(1)} Gegenstände; Linie höchstens ${res.worstPx.toFixed(2)} Bildpunkte je Bild; ${res.hazeFrames} Bilder mit Schleier am Wegende; ${res.ends} Querstränge mit weichen Enden; sichtbar beim Einblenden: nächste Autobahn ${res.ahead}, hinter dem Auto ${res.behind}, sonst ${res.edge} Bilder; ${res.zoom} Bilder mit schnellem Zoom; ${res.arrive} Bilder Ankunft bis zur Folge, ${res.halts} im Stand, ${res.swaps + res.picks} Gebotswechsel, ${res.ways} Folge unterwegs, ${res.works} Baustellen (${res.bau} Bilder zu sehen)`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

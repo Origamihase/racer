@@ -72,6 +72,13 @@ export const HAZE = { len: 250, reveal: 240 };
 export const FAR_RATE = 120;
 /** Marken der Nahansicht blenden unten auf so vielen Bildpunkten aus, bevor ihr Punkt das Bild verlässt (drawCloseMarks). */
 const MARK_OUT = 60;
+/**
+ * Was ein Zustand des Spiels in die Nahansicht bringt oder aus ihr nimmt – Fahne des Ziels, Halt des Ladestopps, Zeichen
+ * am Straßenrand, Baustelle –, kommt und geht über so viele Sekunden (NaviScreen.settle). Audit 10, Befund N1: Am Ziel
+ * und beim Gebotswechsel wurde aus der Fahne im selben Bild das Brunnenzeichen, nach der Folge war es im nächsten Bild
+ * weg; ebenso erschien die Baustelle 1,3 km voraus auf einen Schlag.
+ */
+const SETTLE = 0.5;
 /** Die Zeile der Ansage oben (Bildzeilen y … y + h) und die Zeile des Ziels unten (h Bildpunkte hoch, gap vom Rand). */
 const LINE = { y: 56, h: 72 };
 const GOAL = { h: 46, gap: 10 };
@@ -209,7 +216,8 @@ const upright = (m) => clamp(0.55 + 0.45 * m, 0.78, 1);
  * Bildzeilen, über die es im Dunst und unten ausblendet. slots: Plätze [n nach außen, m voraus] in der Reihenfolge, in
  * der sie probiert werden, die ersten near höchstens einen Platz weg; merge: so nah (in r) muss ein gleiches Zeichen
  * stehen, damit eines ohne Platz in der Nähe bei ihm mitzählt (sonst probiert es die ferneren Plätze); behind: weiter
- * als so viele Meter hinter dem Auto bleibt nur der Punkt.
+ * als so viele Meter hinter dem Auto bleibt nur der Punkt, out: über so viele Meter davor blendet das Zeichen aus (Audit
+ * 10, Befund N2: es stand mit voller Deckkraft, bis sein Punkt 25 m hinter dem Auto lag, und war im nächsten Bild weg).
  */
 const POI = {
   r: 19,
@@ -222,6 +230,7 @@ const POI = {
   near: 6,
   merge: 5,
   behind: -25,
+  out: 15,
 };
 /**
  * Namen der Flüsse im Navi in Bildpunkten: size, close = Schriftgröße auf der Karte und in der Nahansicht; room = so
@@ -607,6 +616,7 @@ export class NaviScreen {
     const m = nav.model;
     const dt = clamp(step, 0, 0.5);
     this.t += dt;
+    this.dt = dt;
     const theme = st.dark ? 'dark' : 'light';
     const T = THEMES[theme];
     this.painter.setTheme(theme);
@@ -1089,6 +1099,7 @@ export class NaviScreen {
     const trip = m.trip;
     const ahead = this.sceneAhead ?? Math.min(this.gz1 / q + 80, AHEAD_MAX);
     const sc = closeScene(trip, ahead, Math.min(-this.gz0 / q + 80, 3000), ins, undefined, this.farAhead ?? ahead);
+    this.settle(sc, trip);
     const P = [0, 0];
     const cx = sc.carX;
     /** Linienzug [d, X, …] der Szene, seitlich um dx Meter versetzt → Boden. */
@@ -1246,6 +1257,41 @@ export class NaviScreen {
     }
     ctx.globalAlpha = base;
     return { sc, G, q, roads };
+  }
+
+  /**
+   * Marken mit Schlüssel (mk.key) und Baustellen der Szene kommen und gehen über SETTLE Sekunden, statt mit dem Zustand
+   * des Spiels auf einen Schlag: Was neu ist, blendet ein; was fehlt, bleibt als Geist an seinem Ort auf der Straße
+   * und blendet aus (closeScene ist ohne Gedächtnis und weiß nur, was jetzt gilt). Ändert die Szene selbst die Blende
+   * (Dunst, Wegende, verlassener Zweig), gilt das weiter wie bisher.
+   */
+  settle(sc, trip) {
+    // (nur vom letzten Bild: nach der Übersicht, einer neuen Fahrt oder einem Sprung beginnt alles neu)
+    const old = this.settled;
+    const was = old && old.trip === trip && this.t - old.t < 0.6 && Math.abs(trip.s - old.s) <= 150 ? old : null;
+    const ds = was ? trip.s - was.s : 0;
+    const step = (this.dt ?? 1 / 15) / SETTLE;
+    const next = new Map();
+    const keep = (k, o) => {
+      const a = Math.min(1, (was?.items.get(k)?.a ?? 0) + step);
+      next.set(k, { a, o, fade: o.fade ?? 1 });
+      o.fade = (o.fade ?? 1) * a;
+    };
+    for (const mk of sc.marks) if (mk.key !== undefined) keep('m' + mk.type + ':' + mk.key, mk);
+    for (const w of sc.works) keep('w' + w.key, w);
+    if (was) {
+      const shift = (pts) => pts.map((v, i) => (i % 2 ? v : v - ds));
+      for (const [k, e] of was.items) {
+        if (next.has(k)) continue;
+        const a = e.a - step;
+        if (!(a > 0)) continue;
+        const o = k[0] === 'm' ? { ...e.o, d: e.o.d - ds } : { ...e.o, s0: e.o.s0 - ds, left: shift(e.o.left), gl: shift(e.o.gl), gr: shift(e.o.gr), right: shift(e.o.right) };
+        next.set(k, { a, o, fade: e.fade });
+        o.fade = e.fade * a;
+        (k[0] === 'm' ? sc.marks : sc.works).push(o);
+      }
+    }
+    this.settled = { trip, s: trip.s, t: this.t, items: next };
   }
 
   /**
@@ -1846,9 +1892,10 @@ export class NaviScreen {
    * etwas überdecken (eine andere Marke, ein anderes Zeichen, das Auto, Ansage oder Karte unten) oder ragte es aus dem
    * Bild, rückt es um einen Platz nach außen oder längs der Straße; ist auch dort nichts frei, zählt es beim nächsten
    * gleichen Zeichen mit, und gibt es keins, rückt es weiter – nie liegt ein Zeichen auf einem anderen; wo gar kein Platz
-   * ist (am Bildrand), bleibt vorerst nur sein Punkt. Ladesäulen und Automaten zuerst, dann die Brunnen, je die nächsten
+   * ist (am Bildrand), bleibt vorerst nur sein Punkt. Was so seinen Platz verliert oder in einem anderen aufgeht, blendet an
+   * seinem letzten Platz über SETTLE Sekunden aus, unter den anderen Zeichen. Ladesäulen und Automaten zuerst, dann die Brunnen, je die nächsten
    * zuerst; jedes behält seinen Platz, solange sein eigener nicht frei wird. Was schon hinter dem Auto liegt,
-   * behält nur seinen Punkt; im Dunst und unter der Karte unten blendet alles aus. this.pois, this.poiDots: was
+   * behält nur seinen Punkt (das Zeichen blendet davor auf POI.out Metern aus); im Dunst und unter der Karte unten blendet alles aus. this.pois, this.poiDots: was
    * gezeichnet wurde (für Prüfstände).
    */
   drawPois(ctx, list, taken, w, h) {
@@ -1870,7 +1917,9 @@ export class NaviScreen {
       p.alpha = clamp((p.ay - this.markTop()) / P.fog, 0, 1) * clamp((yBot + 6 - p.ay) / P.fog, 0, 1) * p.fade;
       p.mk.shown = p.alpha;
       if (!(p.alpha > 0.02)) continue;
-      if (p.mk.d < P.behind) {
+      // das Zeichen selbst (der Punkt bleibt): blendet auf den letzten P.out Metern vor P.behind aus
+      p.icon = p.alpha * smooth01((p.mk.d - P.behind) / P.out);
+      if (!(p.icon > 0.02)) {
         dots.push(p);
         continue;
       }
@@ -1956,20 +2005,39 @@ export class NaviScreen {
       const c = at(...P.slots[slot]);
       placed.push({ type: g.type, key: g.key, x: c[0], y: c[1], r: R, rect: box(c), slot, ux: g.ux, uy: g.uy, ax, ay, members: g.members });
     }
-    this.poiPrev = next;
+    // Ein Zeichen kommt und geht über SETTLE Sekunden (Audit 10, Befund N2: fand es keinen Platz mehr oder ging es in
+    // einem anderen auf, war es im nächsten Bild weg): Was keinen Platz mehr hat, blendet an seinem letzten Platz neben
+    // seinem Punkt aus, ohne anderen den Platz zu nehmen.
+    const step = (this.dt ?? 1 / 15) / SETTLE;
+    const iconWas = this.poiIcons || new Map();
+    const icons = new Map();
     for (const b of placed) {
       b.n = b.members.length;
-      b.alpha = Math.max(...b.members.map((p) => p.alpha));
+      b.alpha = Math.min(Math.max(...b.members.map((p) => p.icon)), (iconWas.get(b.key)?.a ?? 0) + step);
       b.ay = Math.max(...b.members.map((p) => p.ay));
+      const p0 = b.members[0];
+      icons.set(b.key, { a: b.alpha, dx: b.x - p0.ax, dy: b.y - p0.ay });
     }
+    for (const [key, e] of iconWas) {
+      if (icons.has(key)) continue;
+      const p = list.find((q) => q.mk.key === key);
+      const a = p ? Math.min(e.a - step, p.alpha) : 0;
+      if (!(a > 0.02)) continue;
+      icons.set(key, { a, dx: e.dx, dy: e.dy });
+      const b = { type: p.mk.type, key, x: p.ax + e.dx, y: p.ay + e.dy, r: P.r * p.k, slot: -1, ux: p.ux, uy: p.uy, ax: p.ax, ay: p.ay, members: [p], n: 1, alpha: a, ghost: true };
+      placed.push(b);
+    }
+    this.poiPrev = next;
+    this.poiIcons = icons;
     // erst Striche und Punkte (die fernen zuerst), dann die Zeichen darüber
     const base = ctx.globalAlpha;
-    const byDepth = placed.slice().sort((a, b) => a.ay - b.ay);
+    // (die ausblendenden Geister zuunterst)
+    const byDepth = placed.slice().sort((a, b) => !!b.ghost - !!a.ghost || a.ay - b.ay);
     ctx.lineCap = 'round';
+    const done = new Set();
     for (const b of [...byDepth, { type: null, members: dots }]) {
       for (const p of b.members) {
         const col = POI_COLOR[p.mk.type];
-        ctx.globalAlpha = base * p.alpha;
         const dot = P.dot * p.k;
         // der Strich vom Punkt bis an den Rand des Zeichens (zu einer Gruppe feiner)
         const dx = b.type ? p.ax - b.x : 0;
@@ -1978,7 +2046,7 @@ export class NaviScreen {
         if (b.type && dl > b.r + dot + 1) {
           const ex = b.x + (dx / dl) * (b.r - 1);
           const ey = b.y + (dy / dl) * (b.r - 1);
-          if (b.n > 1) ctx.globalAlpha = base * p.alpha * 0.75;
+          ctx.globalAlpha = base * (b.ghost ? b.alpha : Math.min(p.icon, b.alpha)) * (b.n > 1 ? 0.75 : 1);
           ctx.strokeStyle = 'rgba(255,255,255,0.85)';
           ctx.lineWidth = b.n > 1 ? 3 : 3.5;
           ctx.beginPath();
@@ -1988,8 +2056,11 @@ export class NaviScreen {
           ctx.strokeStyle = col;
           ctx.lineWidth = b.n > 1 ? 1.2 : 1.6;
           ctx.stroke();
-          ctx.globalAlpha = base * p.alpha;
         }
+        // (ein Punkt, an dem auch der Geist eines Zeichens hängt, nur einmal)
+        if (done.has(p)) continue;
+        done.add(p);
+        ctx.globalAlpha = base * p.alpha;
         ctx.fillStyle = col;
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.5;
@@ -2022,7 +2093,7 @@ export class NaviScreen {
       }
     }
     ctx.globalAlpha = base;
-    this.pois = placed.map((b) => ({ type: b.type, key: b.key, x: b.x, y: b.y, r: b.r, n: b.n, slot: b.slot, alpha: b.alpha, ax: b.ax, ay: b.ay, ux: b.ux, uy: b.uy, anchors: b.members.map((p) => [p.ax, p.ay]) }));
+    this.pois = placed.map((b) => ({ type: b.type, key: b.key, keys: b.members.map((p) => p.mk.key), x: b.x, y: b.y, r: b.r, n: b.n, slot: b.slot, alpha: b.alpha, ghost: !!b.ghost, ax: b.ax, ay: b.ay, ux: b.ux, uy: b.uy, anchors: b.members.map((p) => [p.ax, p.ay]) }));
     this.poiDots = dots.map((p) => ({ type: p.mk.type, key: p.mk.key, x: p.ax, y: p.ay }));
     this.poiSeen = { all: list.length, faded: list.filter((p) => !(p.alpha > 0.02)).length };
   }

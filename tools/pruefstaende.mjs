@@ -16,12 +16,16 @@ import { fileURLToPath } from 'node:url';
 
 // Die langsamen zuerst, damit sie nicht am Ende allein laufen. Nur eine Reihenfolge: Wer hier fehlt, läuft danach.
 // Geordnet nach der Dauer in der CI am 08.12.2026 (PR #166, 4 Kerne); stand ein langsamer hinten, lief er zuletzt allein
-// und der Job dauerte gut zwei Minuten länger (CI-Prüfung, Befund 3). Braucht ein Prüfstand, der hier fehlt oder weit
+// und der Job dauerte gut zwei Minuten länger (CI-Prüfung, Befund 3). Neu geordnet nach Lauf 50193358303 (18.12.2026,
+// 133 Prüfstände in 1120 s; Code-Audit 10, Befund P3): prost, brunnen, flusskarte, bausteine, stadttiefe und laden2
+// standen mit 47 bis 79 s weit hinten; citykit (796 s, allein so lang wie der halbe Lauf) ist in fünf Teile geteilt
+// (Befund P6: die Ortspläne in citykit-orte1 bis -orte4). Braucht ein Prüfstand, der hier fehlt oder weit
 // hinten steht, länger als LANGSAM, sagt der Lauf am Ende, dass er nach vorn gehört.
 const ZUERST = [
-  'zielwahl', 'citykit', 'verkehrski', 'kronen', 'map', 'nahansicht', 'startorte', 'testlauf5', 'journey', 'memeslive', 'dauerlauf', 'baustellenschilder', 'reihen', 'wertung', 'ansagen',
-  'stopp', 'geld', 'streamgags', 'xxl', 'spielspass', 'course', 'wiper', 'testlauf3', 'brunnen', 'rubriken', 'fangboden', 'hymne',
-  'laden2', 'lava', 'flusskarte', 'heyomi', 'trip', 'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
+  'zielwahl', 'verkehrski', 'startorte', 'citykit-orte1', 'citykit-orte2', 'citykit-orte3', 'citykit-orte4', 'journey', 'memeslive', 'map',
+  'kronen', 'dauerlauf', 'baustellenschilder', 'wertung', 'reihen', 'geld', 'citykit', 'prost', 'ansagen', 'stopp', 'brunnen', 'nahansicht', 'flusskarte', 'bausteine', 'stadttiefe', 'laden2', 'streamgags', 'xxl',
+  'spielspass', 'wiper', 'gehende', 'leine', 'course', 'testlauf3', 'lava', 'testlauf5', 'fangboden', 'rubriken', 'hymne', 'heyomi', 'trip',
+  'winken2', 'testlauf4', 'testlauf6', 'album', 'wololo',
 ];
 const LANGSAM = 45_000;
 // (Messwerkzeuge heißen nicht -test.mjs, etwa tools/fine-mess.mjs: So läuft hier nur, was bestehen muss.)

@@ -214,6 +214,8 @@ export function cleanStream(raw) {
     ...(Number.isFinite(raw.at) ? { at: raw.at } : {}),
     ...(Number.isFinite(raw.since) ? { since: raw.since } : {}),
     ...(raw.gone === true ? { gone: true } : {}),
+    // (lk: sein Tab hält die Sperre, src/main/tabs.js – ein Tab des Spiels vor dem 18.12.2026 schreibt es nicht)
+    ...(raw.lk === 1 ? { lk: 1 } : {}),
   };
 }
 
@@ -334,6 +336,15 @@ export function settleStream(save, r) {
   return { newRecord, best };
 }
 
+/** Kennung eines alten Zwischenstands ohne eigene (settlePending; echte Kennungen haben zehn Zeichen). */
+export const ALT_TAB = 'alt';
+const altBeginn = (c) => {
+  const text = JSON.stringify([c.money, c.distance, c.peakViewers, c.naviReached, c.crashes]);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+};
+
 /**
  * Den offenen Zwischenstand buchen: beim Laden (die Seite endete mitten im Stream), sobald die Seite eines anderen Tabs
  * nicht mehr läuft, und bevor ein Tab ihn mit seinem eigenen überschreibt (src/main/tabs.js). Bucht sein Stream später
@@ -346,12 +357,19 @@ export function settlePending(save, { note = true } = {}) {
   if (!s) return null;
   save.pending = null;
   const before = save.wallet;
-  const c = cleanStream(s);
-  if (!c) return null;
+  const c0 = cleanStream(s);
+  if (!c0) return null;
+  // Ein alter Zwischenstand ohne Kennung (vor Audit 3) oder ohne Beginn bekommt vor dem Buchen eine feste – aus seinem
+  // Inhalt, so kommt jeder Tab, der ihn liest, auf dieselbe: Er kommt in settled wie jeder andere und zählt einmal, auch
+  // wenn zwei Tabs ihn im selben Augenblick buchen (Audit 10, Befund Z1, 18.12.2026: Ohne (tab, since) merkte sich
+  // keiner die Buchung, und das Zusammenführen legte die zweite als Änderung auf die erste – doppelt im Guthaben).
+  // (Beginn: seine Zeit, ohne sie eine Zahl aus Geld, Strecke und Zählern – zwei verschiedene alte Zwischenstände
+  // bekommen so nicht dieselbe, und der zweite buchte nur den Rest nach dem ersten)
+  const c = c0.tab && Number.isFinite(c0.since) ? c0 : { ...c0, tab: c0.tab || ALT_TAB, since: Number.isFinite(c0.at) ? c0.at : altBeginn(c0) };
   const { done, alt } = book(save, c);
   // (sein Stream ist schon fertig gebucht, oder ein späterer Zwischenstand: nichts zu sagen)
   if ((done && done.fin) || alt) return null;
-  if (c.tab && Number.isFinite(c.since)) markSettled(save, c);
+  markSettled(save, c);
   // (der Hinweis nennt, was sich am Guthaben getan hat – ein Minus ganz, auch unter null)
   if (note) save.streamNote = { money: Math.round((save.wallet - before) * 100) / 100, distance: c.distance };
   return s;

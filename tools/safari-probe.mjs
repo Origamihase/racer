@@ -86,7 +86,8 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
   console.log(`WebKit, ${handy ? 'iPhone 15' : 'Rechner 1280 × 720'}:`);
   try {
     schritt = 'Laden bis zum Titelbild';
-    await page.goto(seite);
+    // (nur bis die Seite steht: Auf „load“ wartete Playwright höchstens 30 s, in der CI zu kurz – Code-Audit 10, P3)
+    await page.goto(seite, { waitUntil: 'commit', timeout: 90_000 });
     await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 180_000, polling: 500 });
     const gl = await page.evaluate(() => {
       const c = __MA.renderer.getContext();

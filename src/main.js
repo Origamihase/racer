@@ -42,7 +42,7 @@ import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
 import { loadSave, resetSave, refundMegafon, megafonNoteSeen, loadPictures, SAVE_KEY } from './save.js';
-import { Game } from './game/game.js';
+import { Game, abspannFahrt } from './game/game.js';
 import { Radio } from './radio.js';
 import { WAVE } from './game/wave.js';
 import { CHASSIS } from './game/chassis.js';
@@ -1313,9 +1313,8 @@ function step(dt, { render = true, t } = {}) {
     }
     case 'ending':
     case 'over': {
-      const stop = { steer: 0, throttle: 0, brake: 0.5, horn: false, wiper: false, megafon: false };
-      p.update(dt, stop, { wet: game.weather.level });
-      traffic.update(dt, simT, p, { difficulty: 0.2, leftOpen: false, rain: game.weather.level });
+      // der Tesla rollt aus, der Verkehr fährt weiter (ohne Rempler, aber auch nicht durch einen Wagen hindurch)
+      abspannFahrt(dt, simT, p, traffic, game.weather.level);
       // Sammelsachen bleiben an ihrem Platz auf der Straße (eingesammelt wird nichts mehr)
       pickups.update(dt, simT, p, camera, false);
       chassis.update(dt, p.latAcc, p.firm, p.lonAcc);
@@ -1636,8 +1635,8 @@ function radioCycle() {
   const S = radio.cycle({ cue: live || abspann });
   ui.toast(S ? `📻 ${S.name}` : '📻 Radio aus', 'info', 'radio');
   const tuned = radio.tuned;
-  if (game.running) game.onRadio(S && S.id, live ? () => radio.release(tuned) : null, { ansage: live });
-  else if (abspann) abspannAnsage(S && S.id, () => radio.release(tuned));
+  if (game.running) game.onRadio(S && S.id, live ? () => radio.release(tuned) : null, { ansage: live, tuned });
+  else if (abspann) abspannAnsage(S && S.id, () => radio.release(tuned), tuned);
 }
 
 // Im Abspann ist der Stream vorbei (game.later läuft nicht mehr, game.onRadio schweigt), das Sprachstudio sagt die
@@ -1650,14 +1649,16 @@ function imAbspann() {
 }
 let abspannText = null;
 let abspannBis = 0;
-function abspannAnsage(id, done = null) {
+function abspannAnsage(id, done = null, tuned = radio.tuned) {
+  // (aus einem älteren Umschalten – done der Abschlussansage, die das Weiterschalten gerade zurückzieht: nichts mehr
+  // ansagen, Game.onRadio)
+  if (tuned !== radio.tuned) return void done?.();
   if (abspannText) {
     speech.withdraw(abspannText);
     abspannText = null;
   }
   const list = id && RADIO_ANSAGE[id];
   if (!list) return void done?.();
-  const tuned = radio.tuned;
   setTimeout(() => {
     if (!imAbspann() || radio.tuned !== tuned) return void done?.();
     audio.tone?.(659.25, 0.16, 'sine', 0.05);
@@ -1691,12 +1692,10 @@ radio.onChange = (r) => {
     ui.toast(`📻 ${song.name} ist zu Ende · ${next ? next.name : 'Radio aus'}`, 'info', 'radio');
     for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
     const tuned = r.tuned;
-    if (imAbspann()) abspannAnsage(song.id + 'Ende', next ? () => abspannAnsage(next.id, () => radio.release(tuned)) : null);
+    // (jede Ansage gehört zu diesem einen Umschalten, tuned: Schaltet Mini Adam während der Abschlussansage weiter,
+    // kommt danach keine Ansage des nächsten Liedes mehr – Game.onRadio, abspannAnsage; Audit 10, Befund S1)
+    if (imAbspann()) abspannAnsage(song.id + 'Ende', next ? () => abspannAnsage(next.id, () => radio.release(tuned), tuned) : null, tuned);
     else if (!game.running) r.release(tuned);
-    else if (next && r.status === 'ansage') game.onRadio(song.id + 'Ende', () => game.onRadio(next.id, () => radio.release(tuned)));
-    else {
-      game.onRadio(song.id + 'Ende');
-      if (next) game.onRadio(next.id, null, { ansage: false });
-    }
+    else game.onRadioEnde(song.id, next && next.id, { tuned, release: next && r.status === 'ansage' ? () => radio.release(tuned) : null });
   }
 };

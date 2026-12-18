@@ -6,7 +6,7 @@
 // - in jedem Bild des Gehens, im Stand und bei der stehenden Figur mit sitzendem Hund beginnt die Leine an der Hand,
 //   endet außen am Halsband (auf dem Ring, nicht darin) und kein Stück von ihr liegt in Rumpf, Kopf, Schnauze oder Ohr;
 // - in jedem Ort der Karte sitzt der Hund einer stehenden Figur genau dort, wo ihre Leine endet (DOG_AT, gedreht wie
-//   die Figur), auf dem Gehweg.
+//   die Figur), auf dem Gehweg und nicht in Auslage, Stufe oder Treppe eines Hauses (Audit 10 W2).
 // Gegenprobe: Die alte Leine (Ende 4 cm innen im Halsband, Mitte 8 cm unter ihm) fällt durch.
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -116,12 +116,57 @@ for (const name of mitHund) {
 }
 
 // --- 4. Orte: der Hund sitzt, wo die Leine endet ---------------------------------------------------------------------
+// … und nicht in dem, was ein Haus vor seiner Wand hat (Audit 10 W2: in der Auslage von Kiosk und Café). Gemessen an
+// den Dreiecken der Nahform des Hauses (wie vorbau-test), nicht an dem Profil, mit dem der Plan ausweicht; flacher
+// Boden (roter Teppich des Kinos, höchstens 2 cm über dem Gehweg) zählt nicht.
+const HAUS = new Set(['village', 'shop', 'town', 'city', 'region']);
+const vorn = new Map();
+function kaesten(name) {
+  if (vorn.has(name)) return vorn.get(name);
+  const g = city.kitOf(name).geo(name);
+  const out = [];
+  for (const k of ['tint', 'fixed', 'gloss', 'water', 'light', 'roof']) {
+    const geo = g && g[k];
+    if (!geo) continue;
+    const p = geo.attributes.position.array;
+    const idx = geo.index ? geo.index.array : null;
+    const n = idx ? idx.length : p.length / 3;
+    for (let i = 0; i < n; i += 3) {
+      const v = [0, 1, 2].map((j) => (idx ? idx[i + j] : i + j) * 3);
+      const z1 = Math.max(...v.map((o) => p[o + 2]));
+      if (z1 <= 0.05 || Math.max(...v.map((o) => p[o + 1])) <= STREET.top + 0.02) continue;
+      out.push([Math.min(...v.map((o) => p[o])), Math.max(...v.map((o) => p[o])), Math.min(...v.map((o) => p[o + 1])), z1]);
+    }
+  }
+  vorn.set(name, out);
+  return out;
+}
+/** Das Haus, in dessen Vorbau der Grundriss von it steckt, oder null. */
+function imVorbau(it, haeuser) {
+  const f = it.fp;
+  const hx = f.hw * Math.abs(Math.cos(f.ang)) + f.hd * Math.abs(Math.sin(f.ang));
+  const hz = f.hw * Math.abs(Math.sin(f.ang)) + f.hd * Math.abs(Math.cos(f.ang));
+  for (const h of haeuser) {
+    if (Math.abs(h.z - it.z) > 25) continue;
+    const c = Math.cos(h.ry);
+    const s = Math.sin(h.ry);
+    const e = [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]].map(([dx, dz]) => [(f.cx + dx - h.x) * c - (f.cz + dz - h.z) * s, (f.cx + dx - h.x) * s + (f.cz + dz - h.z) * c]);
+    const a = Math.min(...e.map((q) => q[0]));
+    const b = Math.max(...e.map((q) => q[0]));
+    const z0 = Math.min(...e.map((q) => q[1]));
+    if (Math.max(...e.map((q) => q[1])) < 0 || z0 > 6) continue;
+    for (const k of kaesten(h.name)) if (k[0] < b - 0.02 && k[1] > a + 0.02 && k[2] < it.y + f.h && k[3] > z0 + 0.02) return h.name;
+  }
+  return null;
+}
 let stehend = 0;
+let hundVorbau = 0;
 const places = PLACES.map((r) => ({ key: r[0], name: r[1], lat: r[2], lon: r[3], cc: r[4], n: r[5], pop: r[6] }));
 for (const place of places) {
   for (const size of [undefined, 'dorf', 'gross']) {
     const plan = city.planTown(place, size ? { size } : {});
     const hunde = plan.items.filter((it) => it.name === 'dog');
+    const haeuser = plan.items.filter((it) => HAUS.has(city.info(it.name).kind));
     for (const it of plan.items) {
       if (!/^gassi_/.test(it.name)) continue;
       stehend++;
@@ -130,6 +175,9 @@ for (const place of places) {
       const d = hunde.find((h) => Math.hypot(h.x - want[0], h.z - want[1]) < 0.01 && Math.abs((h.ry ?? 0) - ry) < 1e-6);
       ok(d, `${place.name} (${plan.size}): ${it.name} bei u ${(-it.z).toFixed(1)} hält die Leine, aber kein Hund sitzt an ihrem Ende`);
       if (!d) continue;
+      const h = imVorbau(d, haeuser);
+      if (h) hundVorbau++;
+      ok(!h, `${place.name} (${plan.size}): Hund von ${it.name} bei u ${(-d.z).toFixed(1)} sitzt im Vorbau von ${h}`);
       for (const x of [it.x, d.x]) {
         const side = x > (STREET.curbL + STREET.curbR) / 2 ? 1 : -1;
         const r = side > 0 ? x - STREET.curbR : STREET.curbL - x;
@@ -140,7 +188,7 @@ for (const place of places) {
 }
 ok(stehend > 0, 'keine stehende Figur mit Hund in den Orten');
 
-console.log(`Leine: ${leinen} Bilder beim Gehen, ${mitHund.length} stehende Bausteine, ${stehend} stehende Figuren mit Hund in den Orten`);
+console.log(`Leine: ${leinen} Bilder beim Gehen, ${mitHund.length} stehende Bausteine, ${stehend} stehende Figuren mit Hund in den Orten (${hundVorbau} Hunde im Vorbau eines Hauses)`);
 if (fails) {
   console.log(`${fails} Fehler`);
   process.exit(1);

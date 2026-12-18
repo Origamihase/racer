@@ -21,7 +21,7 @@ import { PerspectiveCamera } from 'three';
 import { places, townLen } from '../src/map/graph.js';
 import { Trip, J } from '../src/game/trip.js';
 import { Game, AUKTION, WAY } from '../src/game/game.js';
-import { TV, windowAt, megaphoneAt, lookAt, shotAt, tvShots, shotPose, dollyFor, stillShot, stillKind, STILL, tvPlan, POOL, CLASSIC, ONE_SIDED, NUR_BRUNNEN, NUR_HALB, EYE, carOff, postClear, POST_OFF } from '../src/world/xxl/brunnentv.js';
+import { TV, windowAt, megaphoneAt, lookAt, shotAt, tvShots, shotPose, dollyFor, stillShot, stillKind, STILL, tvPlan, POOL, CLASSIC, FINALE_PLAN, ONE_SIDED, NUR_BRUNNEN, NUR_HALB, EYE, carOff, postClear, POST_OFF } from '../src/world/xxl/brunnentv.js';
 import { squareOf, Arrival, autoTarget } from '../src/world/xxl/plan.js';
 import { Economy } from '../src/game/economy.js';
 import { albumOf } from '../src/game/album.js';
@@ -113,6 +113,9 @@ const CAM_PLANS = [CLASSIC, { a: 'profil', b: 'brunnen', c: 'gegenschwenk', d: '
 // dazu die Einstellungen der Erzählung des Staffelfinales (finale.js) und das Standbild „dreiviertel“
 const CAM_EXTRA = [...new Set([...ERZAEHLUNG.map((s) => s.cam), 'dreiviertel'])];
 // (die Erzählung zeigt nur den Brunnen: kein Wagen, kein Mini Adam – der Besitzer am 17.12.2026)
+// … und die Abschnitte der Folge im Staffelfinale (scenes/tv.js FINALE_PLAN): kurz Mini Adam am Fenster, danach nur der
+// Brunnen (PR 241: „auch im Staffelfinale“ – bis dahin Kran, Fenster, Brunnen, Frosch mit Wagen und Mini Adam; Audit 10 P2)
+ok(POOL.a.includes(FINALE_PLAN.a) && ['b', 'c', 'd'].every((x) => NUR_BRUNNEN.has(FINALE_PLAN[x])), `Staffelfinale: Abschnitte mit Wagen oder Mini Adam nach der Eröffnung (${JSON.stringify(FINALE_PLAN)})`);
 ok(ERZAEHLUNG.every((s) => NUR_BRUNNEN.has(s.cam)), `Staffelfinale: Einstellungen mit Wagen in der Erzählung (${ERZAEHLUNG.map((s) => s.cam).filter((c) => !NUR_BRUNNEN.has(c)).join(', ')})`);
 // Der Ort wie in der Welt (towns.js townPlan mit dem Baukasten der Stadt; ihre Schilder malen auf Canvas, hier ohne Bild)
 const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : noop), set: (t, k, v) => ((t[k] = v), true) });

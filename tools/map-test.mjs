@@ -553,7 +553,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     // nach der Folge einer Durchfahrt (Game.wayDone) ist dort keine zweite möglich: hier in jedem zweiten Ort
     const done = (sec) => sec.place % 2 === 0;
     setEpisodeDone(done);
-    const e = { trips: 0, scenes: 0, squares: 0, startSquares: 0, pins: 0, brunnen: 0, nebenbrunnen: 0, startbrunnen: 0, erledigt: 0, lade: 0, ladepark: 0, kaugummi: 0, fahne: 0, halt: 0, geist: 0 };
+    const e = { trips: 0, scenes: 0, squares: 0, startSquares: 0, pins: 0, brunnen: 0, nebenbrunnen: 0, startbrunnen: 0, erledigt: 0, ankunft: 0, lade: 0, ladepark: 0, kaugummi: 0, fahne: 0, halt: 0, geist: 0 };
     const ROADSIDE = new Set(['brunnen', 'lade', 'kaugummi']);
     const rt = rng(78); // eigener Zufall: die Fahrten der anderen Blöcke bleiben, wie sie sind
     for (let t = 0; t < 16; t++) {
@@ -631,6 +631,8 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
                 // der Brunnen auf der Insel des Straßenbaus (wo es eine gibt); die übrigen des Plans zählen nur mit
                 const isl = squareOf(sec);
                 if (isl && flag) e.fahne += has('pin') ? 1 : 0;
+                // am eben erreichten Ziel keiner, solange die Ankunft läuft (dort beginnt gleich die Folge; Audit 10, N1)
+                else if (isl && sec === trip.arrivedSec) e.ankunft += inside(isl.s) ? 1 : 0;
                 else if (isl && done(sec)) e.erledigt += inside(isl.s) ? 1 : 0;
                 else if (isl) add('brunnen', isl.s, isl.x, 'brunnen');
                 for (const f of plaene.of(sec).plan.layout.fountains) if (!(isl && f.goal) && inside(sec.s0 - f.z)) e[isl ? 'nebenbrunnen' : 'startbrunnen']++;
@@ -684,7 +686,7 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     ok(!bad.length, 'Orte im Navi: ' + bad.join(' | '));
     ok(e.trips >= 12 && e.scenes > 1000 && e.squares > 300 && e.pins > 30, 'Orte im Navi: zu wenig geprüft ' + JSON.stringify(e));
     plaene.done();
-    ok(e.brunnen > 150 && e.erledigt > 150 && e.nebenbrunnen > 300 && e.startbrunnen > 10 && e.lade > 300 && e.ladepark > 100 && e.kaugummi > 100 && e.fahne > 30 && e.halt > 20, 'Orte im Navi: zu wenig Brunnen, Ladesäulen, Automaten geprüft ' + JSON.stringify(e));
+    ok(e.brunnen > 150 && e.erledigt > 150 && e.nebenbrunnen > 300 && e.startbrunnen > 10 && e.lade > 300 && e.ladepark > 100 && e.kaugummi > 100 && e.fahne > 30 && e.ankunft > 0 && e.halt > 20, 'Orte im Navi: zu wenig Brunnen, Ladesäulen, Automaten geprüft ' + JSON.stringify(e));
     console.log('  Orte im Navi (Platz, Zielbrunnen, Zeichen am Straßenrand aus der XXL-Welt):', JSON.stringify(e));
   }
   // Ohne Ziel nennt das Navi nur eine Stelle, die die Straße erzwingt: das Autobahnende auf dem eigenen Weg – an der

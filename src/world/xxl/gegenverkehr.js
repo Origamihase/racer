@@ -321,6 +321,8 @@ export class Gegenverkehr {
         c.s += c.back * dt;
         c.back = Math.max(0, c.back - GEGEN.crash.decel * dt);
       }
+      // das Netz unter dem Seil (wie Traffic.netz): nie in den Vordermann hinein
+      if (lead) this.netz(c, lead);
       c.x = this.laneX(path, sec, c.s);
       c.v.setBrake?.(brakeLight(c, c.acc, dt));
       c.v.updateLights?.(t);
@@ -365,6 +367,20 @@ export class Gegenverkehr {
     }
     this.place(trip, sP, shears);
     return this.events;
+  }
+
+  /**
+   * Das Netz unter dem Seil (wie Traffic.netz): Steckt c in seinem Vordermann lead (dem nächsten zum Spieler hin), steht
+   * er danach einen halben Meter hinter ihm und fährt höchstens dessen Tempo. Der Abstandsregler bremst mit höchstens
+   * GEGEN.brake; nach einem Frontal-Rempler steht der Vordermann aber in einem Bild und federt sogar zurück – der
+   * Hintermann (1 bis 1,4 s Abstand) fuhr dann bis zu 4,2 m in ihn hinein und ganz durch ihn hindurch (Audit 10, V2).
+   */
+  netz(c, lead) {
+    const minD = (c.len + lead.len) / 2 + 0.5;
+    if (c.s - lead.s < minD) {
+      c.s = lead.s + minD;
+      c.speed = Math.min(c.speed, lead.speed);
+    }
   }
 
   /** Nah- oder Fernform nach dem Abstand zum Auge, wie der Verkehr der Autobahn (traffic.js formen). */

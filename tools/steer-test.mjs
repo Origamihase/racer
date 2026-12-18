@@ -497,10 +497,10 @@ section('Baustelle: Spuren der Gasse');
    * auf der anderen Seite der gelben Leitlinie, größte Abweichung von der Mitte der eigenen (verschobenen) Gassenspur,
    * gezählte Bakenberührungen; beim Spurwechsel, wo er fertig war.
    */
-  const gasse = ({ lane, kmh = 80, opts = {}, uTip = null, how = 'tipp' }) => {
+  const gasse = ({ lane, kmh = 80, opts = {}, uTip = null, how = 'tipp', sens = 1 }) => {
     const p = new Player();
     p.reset({});
-    p.configure({ laneAssist: 'sanft', curveAssist: 'sanft', tip: how === 'tipp', ...opts });
+    p.configure({ laneAssist: 'sanft', curveAssist: 'sanft', tip: how === 'tipp', sens, ...opts });
     const g = new Proxy({ player: p, offAutobahn: false, traffic: { work: null }, t: 0 }, { get: (t, k) => (k in t ? t[k] : leer) });
     const bau = new Baustelle(g);
     bau.zone = { s0: S0, touches: 0, entered: false, done: false, t0: 0, work: { s0: S0 } };
@@ -542,22 +542,27 @@ section('Baustelle: Spuren der Gasse');
     return { wrong, maxOff, touches: bau.zone ? bau.zone.touches : -1, done, lanes: p.lanes.slice() };
   };
   const fmt = (r) => `${f3(r.wrong)} s drüben, ${f3(r.maxOff)} m neben der Mitte, ${r.touches} Baken`;
-  for (const kmh of [60, 80, 130]) {
-    for (const lvl of ['sanft', 'an']) {
-      for (const lane of ['links', 'rechts']) {
-        const r = gasse({ lane, kmh, opts: { laneAssist: lvl } });
-        check(`freihändig ${kmh} km/h, Assistent ${lvl}, in der ${NAME[lane]} Gassenspur: bleibt darin, mittig, ohne Bake`, r.wrong === 0 && r.maxOff < 0.3 && r.touches === 0, fmt(r));
+  // bei jeder Lenkempfindlichkeit (Code-Audit 10, W4: geprüft wurde nur die Voreinstellung 1; ganz links lag der Wagen
+  // freihändig bis 0,36 m neben der Mitte der Gassenspur)
+  for (const sens of [0, 0.25, 0.5, 1]) {
+    const S = sens === 1 ? '' : `, Empfindlichkeit ${sens}`;
+    for (const kmh of [60, 80, 130]) {
+      for (const lvl of ['sanft', 'an']) {
+        for (const lane of ['links', 'rechts']) {
+          const r = gasse({ lane, kmh, sens, opts: { laneAssist: lvl } });
+          check(`freihändig ${kmh} km/h, Assistent ${lvl}${S}, in der ${NAME[lane]} Gassenspur: bleibt darin, mittig, ohne Bake`, r.wrong === 0 && r.maxOff < 0.3 && r.touches === 0, fmt(r));
+        }
       }
     }
-  }
-  // Tipp und Wischen mitten im Schwenk (hin von links, zurück von rechts): Der Spurwechsel endet in der Mitte der
-  // verschobenen Nachbarspur, danach hält der Assistent sie ohne Bake; ohne Assistent endet er dort genauso
-  for (const how of ['tipp', 'wischen']) {
-    for (const [lane, uTip] of [['links', U2 + 30], ['rechts', U4 + 40]]) {
-      const r = gasse({ lane, uTip, how });
-      check(`${how} mitten im Schwenk (u ${uTip} m) von der ${NAME[lane]} Gassenspur: endet in der Mitte der verschobenen Nachbarspur (± 5 cm), bleibt dort ohne Bake`, r.done && Math.abs(r.done.off) < 0.05 && r.wrong === 0 && r.maxOff < 0.3 && r.touches === 0, r.done ? `fertig bei u ${f3(r.done.u)} m, ${f3(r.done.off)} m daneben; ${fmt(r)}` : 'kein Spurwechsel');
-      const a = gasse({ lane, uTip, how, opts: { laneAssist: 'aus' } });
-      check(`${how} ohne Assistent mitten im Schwenk von der ${NAME[lane]} Gassenspur: endet in der Mitte der verschobenen Nachbarspur (± 5 cm)`, a.done && Math.abs(a.done.off) < 0.05, a.done ? `${f3(a.done.off)} m daneben` : 'kein Spurwechsel');
+    // Tipp und Wischen mitten im Schwenk (hin von links, zurück von rechts): Der Spurwechsel endet in der Mitte der
+    // verschobenen Nachbarspur, danach hält der Assistent sie ohne Bake; ohne Assistent endet er dort genauso
+    for (const how of ['tipp', 'wischen']) {
+      for (const [lane, uTip] of [['links', U2 + 30], ['rechts', U4 + 40]]) {
+        const r = gasse({ lane, uTip, how, sens });
+        check(`${how} mitten im Schwenk (u ${uTip} m) von der ${NAME[lane]} Gassenspur${S}: endet in der Mitte der verschobenen Nachbarspur (± 5 cm), bleibt dort ohne Bake`, r.done && Math.abs(r.done.off) < 0.05 && r.wrong === 0 && r.maxOff < 0.3 && r.touches === 0, r.done ? `fertig bei u ${f3(r.done.u)} m, ${f3(r.done.off)} m daneben; ${fmt(r)}` : 'kein Spurwechsel');
+        const a = gasse({ lane, uTip, how, sens, opts: { laneAssist: 'aus' } });
+        check(`${how} ohne Assistent mitten im Schwenk von der ${NAME[lane]} Gassenspur${S}: endet in der Mitte der verschobenen Nachbarspur (± 5 cm)`, a.done && Math.abs(a.done.off) < 0.05, a.done ? `${f3(a.done.off)} m daneben` : 'kein Spurwechsel');
+      }
     }
   }
   // die Spuren wandern so schnell wie die Gasse (Ableitung der Verschwenkung)

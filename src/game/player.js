@@ -650,9 +650,10 @@ export class Player {
    * Zusammenstoß verarbeiten. Gibt true zurück, wenn er zählt; ev.zone (front/rear/left/right, Seite der Simulation),
    * ev.wagen (dieselbe Zone am Wagen, wagenSeite: Schaden, Kopfruck) und ev.power (m/s).
    */
-  collide(ev) {
-    // Auseinanderschieben gibt es immer, nur der Karosserie-Punkt hat eine Schonfrist
-    const counts = this.cooldown <= 0;
+  collide(ev, zaehlt = true) {
+    // Auseinanderschieben gibt es immer, nur der Karosserie-Punkt hat eine Schonfrist (und im Abspann zählt keiner
+    // mehr: zaehlt false, game.js abspannFahrt)
+    const counts = zaehlt && this.cooldown <= 0;
     const c = ev.car;
     const sideHit = ev.lonOverlap > ev.latOverlap * 1.6;
     if (c.oncoming && ev.headOn) {
@@ -683,8 +684,10 @@ export class Player {
       this.speed = 0;
       if (counts) c.speed = Math.max(0, c.speed - 2);
     } else if (!sideHit && ev.ds < 0) {
-      // jemand fährt uns hinten drauf (selten, die KI passt eigentlich auf)
+      // jemand fährt uns hinten drauf (selten, die KI passt eigentlich auf). angefahren: Der andere war der Schnellere,
+      // er hat Mini Adam gerammt, nicht umgekehrt (Game.onCrash verhaftet dann nicht; Audit 10, V1)
       ev.zone = 'rear';
+      ev.angefahren = c.speed > this.speed;
       ev.power = Math.max(0, c.speed - this.speed);
       if (counts) {
         this.speed += 2;
