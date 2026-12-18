@@ -175,6 +175,9 @@ export class Game {
 
   // ------------------------------------------------------------------------
   start(save) {
+    // ein Lied, das noch auf seine Ansage wartet, beginnt jetzt (onRadio, radioFrei): Das Radio spielt in den neuen Stream
+    // weiter (main.js startRun), die Ansage aber endet mit dem alten
+    this.radioFrei();
     this.save = save;
     const up = save.upgrades || {};
     this.up = up;
@@ -232,6 +235,8 @@ export class Game {
     // (und die Ansage des Liedes, die beim Umschalten endet: onRadio – sonst zöge der nächste Stream eine Ansage zurück,
     // die längst gesprochen ist)
     this.radioIntro = null;
+    // (das Umschalten, zu dem die Ansagen gehören – onRadio; radio.tuned zählt über alle Streams weiter)
+    this.radioTuned = 0;
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
     this.frogSeen = false; // der Rand hat das Frosch-Flackern in diesem Stream schon erklärt (ereignisse.js)
     // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)
@@ -933,31 +938,68 @@ export class Game {
    * Mini Adam hat das Autoradio umgeschaltet (main.js, src/radio.js; id: Sender oder null für aus): Der Chat hört mit,
    * aber nicht bei jedem schnellen Weiterschalten (höchstens alle 8 Sekunden).
    */
-  onRadio(id, done = null, { ansage: ansagen = true } = {}) {
+  onRadio(id, done = null, { ansage: ansagen = true, tuned } = {}) {
     // Die Lieder (Bananensaft Boost, Push Don’t Blush) sagt das Sprachstudio an, beim Einschalten und wenn das Lied zu Ende ist (nicht beim schnellen
     // Weiterschalten: läuft nach der kurzen Pause schon etwas anderes, entfällt die Ansage). done: Die Ansage beim
     // Einschalten ist vorbei oder entfällt – erst dann beginnt das Lied (main.js radio.release)
+    // tuned: radio.tuned dieses Umschaltens (main.js). Jede Ansage gehört zu genau einem Umschalten des Radios, nicht zum
+    // zuletzt genannten Namen (radioId): Die Abschlussansage und die Ansage des nächsten Liedes gehören zum selben Ende
+    // (sonst fiel die Abschlussansage weg, wenn das Lied in der Pause endete – das nächste nahm ihr radioId), und ein
+    // Aufruf aus einem älteren Umschalten – done einer Ansage, die das Umschalten gerade zurückzieht – schaltet nichts
+    // mehr (sonst sagte das Studio nach „Radio aus“ während der Abschlussansage Push Don’t Blush an, und radioId stand
+    // wieder darauf). (Audit 10, Befunde S1 und S4, 18.12.2026)
+    if (tuned != null && tuned < this.radioTuned) return void done?.();
+    const n = (this.radioTuned = tuned ?? this.radioTuned + 1);
     this.radioId = id;
     // die Ansage des Liedes, von dem gerade weggeschaltet wurde, gilt nicht mehr: Sie endet (sonst kam nach der Ansage
     // zu Push Don’t Blush das Lied, auf das inzwischen umgeschaltet war, und dessen eigene Ansage verfiel dahinter)
     if (this.radioIntro) {
-      this.speech.withdraw(this.radioIntro);
+      const alt = this.radioIntro;
       this.radioIntro = null;
+      this.speech.withdraw(alt);
     }
     // (ansagen false: in der Pause umgeschaltet, das Lied läuft schon – keine Ansage hinterher über das Lied)
     const ansage = ansagen ? RADIO_ANSAGE[id] : null;
     if (ansage) {
+      // done kommt genau einmal: nach der Ansage, wenn sie entfällt – oder wenn der Stream endet oder neu beginnt, solange
+      // sie noch wartet (radioFrei: Game.start leert game.later, speech.stopAll die Warteschlange, beide ohne onDrop;
+      // sonst blieb das Lied bis RADIO.cueMax stumm. Audit 10, Befund P5, 18.12.2026)
+      const fertig = () => {
+        if (this.radioDone === fertig) this.radioDone = null;
+        const d = done;
+        done = null;
+        d?.();
+      };
+      if (done) this.radioDone = fertig;
       this.later(0.6, () => {
-        if (this.radioId !== id) return;
+        if (this.radioTuned !== n) return void fertig();
         const text = pick(ansage);
-        if (!this.studio.radio(text, done)) done?.();
-        else if (done) this.radioIntro = text;
+        if (!this.studio.radio(text, fertig)) fertig();
+        else this.radioIntro = text;
       });
     } else done?.();
     if (this.t - (this.radioT ?? -99) < 8) return;
     this.radioT = this.t;
     const lines = RADIO_LINES[id || 'aus'];
     if (lines) this.later(1.2, () => this.burst(lines, id ? 2 : 1, 2));
+  }
+
+  /**
+   * Ein Lied im Autoradio ist zu Ende (main.js radio.onChange, im Stream): erst die Abschlussansage, dann die Ansage des
+   * nächsten Liedes (next, Sender-id oder null), dann beginnt es (release, wenn es auf seine Ansage wartet – sonst läuft es
+   * schon: in der Pause geendet). tuned: radio.tuned nach dem Ende – beides gehört zu diesem einen Umschalten (onRadio).
+   */
+  onRadioEnde(song, next, { tuned, release = null } = {}) {
+    if (next && release) this.onRadio(song + 'Ende', () => this.onRadio(next, release, { tuned }), { tuned });
+    else {
+      this.onRadio(song + 'Ende', null, { tuned });
+      if (next) this.onRadio(next, null, { ansage: false, tuned });
+    }
+  }
+
+  /** Die Ansage beim Einschalten entfällt (Streamende, Neustart): Das wartende Lied beginnt (onRadio done). */
+  radioFrei() {
+    this.radioDone?.();
   }
 
   /**
@@ -1155,6 +1197,7 @@ export class Game {
       clock: fmtClock(this.clock),
     };
     this.speech.stopAll();
+    this.radioFrei();
     // (die Musik einer Folge, in der der Stream endet, spielt nicht in den Abspann – Audit 9, Befund ZS4, 16.12.2026)
     this.audio.stopMusik?.();
     if (reason === 'akku') this.say('Akku leer. Die Stream-Technik verabschiedet sich.', 'sleep');
