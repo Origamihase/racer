@@ -950,14 +950,21 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   for (const [what, set, unset] of [
     ['Halt am Brunnen', () => (g.halt = { sec: null }), () => (g.halt = null)],
     ['Folge BrunnenTV', () => (g.tv = { n: 1 }), () => (g.tv = null)],
+    ['Kaugummiautomat', () => (g.kaugummi.run = { n: 1 }), () => (g.kaugummi.run = null)],
   ]) {
     g.akku.warned = 0;
     set();
+    // (nur, was die Warnung anstößt, steht danach in game.later)
+    g.queue.length = 0;
     const before = seen();
     g.akku.meter.next = 0;
     g.akku.journeyBattery();
+    // (was in der Lage verzögert kommt, läuft bis zum Ende, bevor „nichts“ gilt: OMI spricht nach Gong und Augenblick über
+    // game.later – ohne das prüfte der Halt am Brunnen nichts, Audit 10, Befund P1)
+    g.t += 1;
+    for (const q of g.queue.splice(0)) q.fn();
     const during = seen();
-    ok(during.every((v, i) => v === before[i]) && !g.heldSay.length, `${what}: OMIs Akku-Warnung samt Angebot kam mitten hinein (Sätze, Angebote, Chat ${before} → ${during})`);
+    ok(during.every((v, i) => v === before[i]) && !g.heldSay.length && !g.queue.length, `${what}: OMIs Akku-Warnung samt Angebot kam mitten hinein (Sätze, Angebote, Chat ${before} → ${during})`);
     unset();
     g.akku.meter.next = 0;
     const said0 = sim.log.say.length;
