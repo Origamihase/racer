@@ -202,7 +202,9 @@ export const WETTEN_LINES = {
     'Das kostet mich was, aber das war es wert 🤑'],
   zahlt: ['{name} verliert die Wette und zahlt {betrag}: »{text}« geschafft!', 'Wettschulden sind Ehrenschulden: {name} zahlt {betrag} für »{text}«'],
   gewonnen: ['Hab ich doch gesagt 😎', 'Knapp daneben ist auch vorbei 😏', 'Mein Geld bleibt bei mir 🤑', 'Nächstes Mal vielleicht 😄'],
-  trost: ['Trotzdem stark gefahren 💪', 'Egal, Hauptsache Brunnen ⛲', 'Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben 😅', 'Die nächste Wette gewinnst du'],
+  // (Audit 11 R4: ohne „Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben“ – das ist Adams Satz, im
+  // Chat nur als Zitat (data-chat.js); bei dieser Wette setzt ein Zuschauer Euro, keine Kanalpunkte)
+  trost: ['Trotzdem stark gefahren 💪', 'Egal, Hauptsache Brunnen ⛲', 'Die nächste Wette gewinnst du'],
   geplatzt: ['Neues Ziel? Dann ist die Wette geplatzt 🤷', 'Das Navi hat meine Wette gerettet 😅', 'Wette ungültig, das Navi war schuld'],
 };
 
