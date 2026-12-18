@@ -73,8 +73,11 @@ jobs:
         run: npm test
 
       # (Audit 3, Befund 12: game.js und style.css tragen den Commit, damit kein Browser nach einem Update alt und neu mischt)
+      # In jedem Lauf, auch im Pull Request (Code-Audit 11, Befund D7, 19.12.2026): Lief der Schritt nur auf main, war ein
+      # Pull Request grün, der die Ladezeile in index.html anders schreibt (der sed findet sie nicht, die Probe danach
+      # bricht ab) – rot wurde erst main, und Pages blieb auf dem alten Stand. Er ändert nur die Arbeitskopie;
+      # hochgeladen wird sie nur auf main. tools/ci-test.mjs führt ihn auch auf einer Kopie von docs/index.html aus.
       - name: Versionsmarke für game.js und style.css
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           v="${GITHUB_SHA::7}"
           sed -i "s|s.src = 'game.js';|s.src = 'game.js?v=$v';|; s|href=\"style.css\"|href=\"style.css?v=$v\"|" docs/index.html

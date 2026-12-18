@@ -23,9 +23,14 @@
 //   Job mit Schreibrecht führt keinen fremden Code aus (npm ci, npm run, node tools/…): Die Rüttel-Probe gab allen Jobs
 //   `issues: write`, auch dem, der `npm ci` und alle Prüfstände laufen lässt.
 // - (Befund D4) Pages vergleicht vor der Veröffentlichung GITHUB_SHA mit dem Kopf von main.
+// - (Befund D7) Die Versionsmarke läuft in jedem Lauf, auch im Pull Request, und ihr Schritt setzt auf einer Kopie von
+//   docs/index.html beide Marken (game.js?v=, style.css?v=): Ein Pull Request, der die Ladezeile anders schrieb, war grün,
+//   und erst main wurde rot.
 // Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
 // node tools/ci-test.mjs
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -276,6 +281,35 @@ for (const [was, aendern, erwartet] of GEGEN) {
   }
   const r = pruefe({ ...echt, 'ci.yml': t });
   ok(r.fehler.some((f) => erwartet.test(f)), `Gegenprobe „${was}“ schlägt nicht an (${r.fehler.length} Meldungen: ${r.fehler.join(' | ').slice(0, 300)})`);
+}
+
+// --- Versionsmarke: in jedem Lauf, und sie findet ihre Zeilen in docs/index.html (Code-Audit 11, Befund D7) ------------
+const marke = alle.find((s) => s.datei === 'ci.yml' && /game\.js\?v=/.test(s.run));
+ok(!!marke, 'ci.yml: kein Schritt, der die Versionsmarke (game.js?v=) setzt');
+/** Führt den Schritt der Versionsmarke auf einer Kopie von index.html aus: { code, html, aus }. */
+function markeSetzen(run, html) {
+  const dir = mkdtempSync(join(tmpdir(), 'versionsmarke-'));
+  try {
+    mkdirSync(join(dir, 'docs'));
+    writeFileSync(join(dir, 'docs', 'index.html'), html);
+    // (ohne `shell:` läuft ein Schritt mit `bash -e`)
+    const r = spawnSync('bash', ['-e', '-c', run], { cwd: dir, env: { ...process.env, GITHUB_SHA: '2323412abcdef0123456789' }, encoding: 'utf8' });
+    return { code: r.status, html: readFileSync(join(dir, 'docs', 'index.html'), 'utf8'), aus: (r.stdout + r.stderr).trim() };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+if (marke) {
+  ok(!/pull_request|refs\/heads\/main/.test(marke.if), `ci.yml, Schritt „${marke.name}“: läuft nur auf main (\`if: ${marke.if}\`) – ein Pull Request, dessen Ladezeile der sed nicht findet, bliebe grün, und erst main würde rot`);
+  const index = readFileSync(join(ORDNER, '..', '..', 'docs', 'index.html'), 'utf8');
+  const r = markeSetzen(marke.run, index);
+  ok(r.code === 0 && r.html.includes('game.js?v=2323412') && r.html.includes('style.css?v=2323412'), `Versionsmarke auf docs/index.html: Exit ${r.code}, game.js?v= ${r.html.includes('game.js?v=2323412') ? 'gesetzt' : 'FEHLT'}, style.css?v= ${r.html.includes('style.css?v=2323412') ? 'gesetzt' : 'FEHLT'} – findet der sed die Ladezeilen in index.html noch? ${r.aus}`);
+  // Gegenproben: eine anders geschriebene Ladezeile, und der Schritt wieder nur auf main
+  const anders = index.replace("s.src = 'game.js';", 's.src = "game.js";');
+  ok(anders !== index && markeSetzen(marke.run, anders).code !== 0, 'Gegenprobe: Ladezeile s.src = "game.js"; in index.html – der Schritt der Versionsmarke bricht nicht ab');
+  const nurMain = pruefe({ ...echt, 'ci.yml': echt['ci.yml'].replace(/(- name: Versionsmarke[^\n]*\n)/, "$1        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'\n") });
+  const m2 = nurMain.alle.find((s) => s.datei === 'ci.yml' && /game\.js\?v=/.test(s.run));
+  ok(!!m2 && /pull_request/.test(m2.if), 'Gegenprobe: die Bedingung „nur auf main“ am Schritt der Versionsmarke wird nicht gelesen');
 }
 
 // (Gegenproben an anderen Workflows: [Datei, was, Änderung, erwartete Meldung])
