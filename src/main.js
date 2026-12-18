@@ -1541,11 +1541,18 @@ function idleScreen() {
 // auf dem iPhone blieben OMI, Sprachstudio und BrunnenTV stumm, Wololo und das Radio per Taste R ebenso.) Mehrere Arten,
 // weil WebKit nicht jede als Geste zählt (ein Finger oft erst beim Loslassen: touchend, click); was frei ist, tut nichts
 // mehr. (capture: vor jedem Hörer, der das Ereignis anhält)
+// Jede Freigabe für sich: Wirft eine (ein Browser, dessen Web Audio wirft), bekommen die anderen ihre Geste trotzdem, und
+// der Fehler landet danach im Fehlerkasten (Audit 11, Befund B3).
 const geste = () => {
-  audio.init();
-  speech.unlock();
-  radio.unlock();
-  audio.unlockClip();
+  for (const frei of [() => audio.init(), () => speech.unlock(), () => radio.unlock(), () => audio.unlockClip()]) {
+    try {
+      frei();
+    } catch (e) {
+      setTimeout(() => {
+        throw e;
+      });
+    }
+  }
 };
 for (const art of ['pointerdown', 'keydown', 'touchend', 'click']) window.addEventListener(art, geste, { capture: true, passive: true });
 /**

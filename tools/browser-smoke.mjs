@@ -6,7 +6,8 @@
 //   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
 //   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
 //   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
-//   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild – ein
+//   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand – ohne Web Audio (fehlt oder wirft)
+//   startet der Stream still – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild – ein
 //   verdeckter Tab lädt bis zum Titel.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
@@ -601,6 +602,37 @@ try {
   pruefe(!ohne.fang, 'Fangboden an, obwohl seine Tafeln nicht gezeichnet werden können');
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log(`✓ ohne Farbpuffer in Gleitkomma: Bilder in 8 Bit (${ohne.farben} Farbtöne), kein Render-Ziel unvollständig`);
+
+  // Ohne Web Audio (Audit 11, Befund B3, 18.12.2026): Fehlt AudioContext, war das abgefangen; warf der Konstruktor
+  // (älteres Safari bei zu vielen Audio-Kontexten, Erweiterungen, die Web Audio sperren), flog der Fehler aus startRun:
+  // „Losfahren“ tat nichts. Beide Arten in einem eigenen Tab, Klick auf den echten Knopf: Der Stream beginnt, still.
+  schritt = 'Ohne Web Audio';
+  for (const art of ['fehlt', 'wirft']) {
+    const ctxA = await browser.newContext({ viewport: { width: 640, height: 360 } });
+    await ctxA.addInitScript((wirft) => {
+      const weg = wirft
+        ? function () {
+          throw new DOMException('AudioContext nicht verfügbar', 'NotSupportedError');
+        }
+        : undefined;
+      window.AudioContext = weg;
+      window.webkitAudioContext = weg;
+    }, art === 'wirft');
+    const pA = await ctxA.newPage();
+    pA.on('pageerror', (e) => fehler.push(`Seitenfehler (Web Audio ${art}): ${e.message}`));
+    await pA.goto(seite, NAV);
+    await pA.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+    await pA.evaluate(() => __MA.tips?.stop?.());
+    await pA.click('.screen-title button:has-text("Losfahren")');
+    const st = await pA
+      .waitForFunction(() => (__MA.state === 'charge' || __MA.state === 'drive') && __MA.state, null, { timeout: 30_000, polling: 250 })
+      .then((h) => h.jsonValue())
+      .catch(() => pA.evaluate(() => __MA.state));
+    await ctxA.close();
+    pruefe(st === 'charge' || st === 'drive', `Web Audio ${art}: „Losfahren“ startet keinen Stream (Zustand ${st})`);
+  }
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ ohne Web Audio (fehlt oder wirft): „Losfahren“ startet den Stream, still');
 
   // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
   // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im

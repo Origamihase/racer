@@ -76,15 +76,38 @@ export class Audio {
     if (s && s !== 'running' && s !== 'closed') this.ctx.resume().catch(() => {});
   }
 
-  /** Muss nach einer Nutzer-Geste aufgerufen werden. */
+  /**
+   * Muss nach einer Nutzer-Geste aufgerufen werden. Ohne Web Audio bleibt das Spiel still. (Audit 11, Befund B3,
+   * 18.12.2026: Fehlte der Konstruktor, war das abgefangen; warf er – älteres Safari bei zu vielen Audio-Kontexten,
+   * Erweiterungen, die Web Audio sperren –, flog der Fehler aus startRun, und „Losfahren“ tat nichts. Jetzt bleibt der
+   * Ton aus, ready falsch, und es wird nicht bei jeder Geste ein neuer Kontext versucht.)
+   */
   init() {
     if (this.ctx) {
       this.resume();
       return;
     }
+    if (this.ohneTon) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    const ctx = new AC();
+    try {
+      this.aufbauen(new AC());
+    } catch (e) {
+      try {
+        this.ctx?.close?.()?.catch?.(() => {});
+      } catch (e2) {
+        // (schon zu)
+      }
+      this.ctx = null;
+      this.master = null;
+      this.ready = false;
+      this.ohneTon = true;
+      console.warn('Mini Adam: kein Ton (Web Audio nicht verfügbar)', e);
+    }
+  }
+
+  /** Den Graphen der Geräusche auf dem Kontext ctx aufbauen (init). */
+  aufbauen(ctx) {
     this.ctx = ctx;
     this.master = ctx.createGain();
     this.master.gain.value = this.level();
