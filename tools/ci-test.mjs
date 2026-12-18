@@ -26,11 +26,14 @@
 // - (Befund D7) Die Versionsmarke läuft in jedem Lauf, auch im Pull Request, und ihr Schritt setzt auf einer Kopie von
 //   docs/index.html beide Marken (game.js?v=, style.css?v=): Ein Pull Request, der die Ladezeile anders schrieb, war grün,
 //   und erst main wurde rot.
+// - (Befund D3) Ein Schritt in einem Job, an dem Pages hängt, vergleicht in jedem Pull Request den Branch-Schutz von main
+//   mit `needs` von Pages (tools/pflicht-checks.mjs); seine Rechnung wird hier offline geprüft.
 // Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
 // node tools/ci-test.mjs
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { fehlendePflicht } from './pflicht-checks.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,7 +46,8 @@ function ok(cond, msg) {
   console.error('✗ ' + msg);
 }
 
-const ORDNER = join(dirname(fileURLToPath(import.meta.url)), '..', '.github', 'workflows');
+const TOOLS_DIR = dirname(fileURLToPath(import.meta.url));
+const ORDNER = join(TOOLS_DIR, '..', '.github', 'workflows');
 
 // continue-on-error mit Grund: [Datei, Job, id oder Name des Schritts (null: der Job selbst), Grund]
 const WEITER = [
@@ -310,6 +314,31 @@ if (marke) {
   const nurMain = pruefe({ ...echt, 'ci.yml': echt['ci.yml'].replace(/(- name: Versionsmarke[^\n]*\n)/, "$1        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'\n") });
   const m2 = nurMain.alle.find((s) => s.datei === 'ci.yml' && /game\.js\?v=/.test(s.run));
   ok(!!m2 && /pull_request/.test(m2.if), 'Gegenprobe: die Bedingung „nur auf main“ am Schritt der Versionsmarke wird nicht gelesen');
+}
+
+// --- Pflicht-Checks: Pages hängt nur an Jobs, die auch der Branch-Schutz verlangt (Code-Audit 11, Befund D3) ----------
+{
+  const ci = jobsJe['ci.yml'] || [];
+  const pagesJob = ci.find((j) => j.steps.some((s) => /^actions\/deploy-pages@/.test(s.uses)));
+  const schritt = alle.find((s) => s.datei === 'ci.yml' && /node tools\/pflicht-checks\.mjs/.test(s.run));
+  ok(!!schritt, 'ci.yml: kein Schritt vergleicht den Branch-Schutz mit needs von Pages (node tools/pflicht-checks.mjs)');
+  if (schritt) {
+    ok(!!pagesJob && pagesJob.needs.includes(schritt.job), `ci.yml: der Schritt „${schritt.name}“ steht im Job ${schritt.job}, an dem Pages nicht hängt`);
+    ok(!/pull_request/.test(schritt.if), `ci.yml, Schritt „${schritt.name}“: läuft nicht im Pull Request (\`if: ${schritt.if}\`) – dort soll er rot werden`);
+    ok(/protection\.required_status_checks\.contexts/.test(schritt.run), `ci.yml, Schritt „${schritt.name}“: liest die Pflicht-Checks nicht aus dem Branch-Schutz`);
+  }
+  // die Rechnung: der Branch-Schutz vom 18.12.2026 (ohne Szenen-Probe) und derselbe mit ihr
+  const SCHUTZ_1812 = ['Build und Prüfstände', 'Browser-Probe', 'Dauerfahrt', 'Klick-Probe', 'Welt-Probe'];
+  const fehlt = fehlendePflicht(echt['ci.yml'], SCHUTZ_1812);
+  ok(JSON.stringify(fehlt) === JSON.stringify(['Szenen-Probe']), `pflicht-checks: mit dem Branch-Schutz vom 18.12.2026 fehlt [${fehlt.join(', ')}], erwartet [Szenen-Probe]`);
+  ok(fehlendePflicht(echt['ci.yml'], [...SCHUTZ_1812, 'Szenen-Probe']).length === 0, 'pflicht-checks: mit der Szenen-Probe fehlt trotzdem etwas');
+  // und als Programm: im Pull Request Exit 1, auf main Exit 0 mit Hinweis
+  const lauf = (ereignis, kontexte) => spawnSync(process.execPath, [join(TOOLS_DIR, 'pflicht-checks.mjs')], { env: { ...process.env, GITHUB_EVENT_NAME: ereignis, PFLICHT_KONTEXTE: kontexte.join('\n') }, encoding: 'utf8' });
+  const pr = lauf('pull_request', SCHUTZ_1812);
+  ok(pr.status === 1 && /::error::.*Szenen-Probe/.test(pr.stdout), `pflicht-checks im Pull Request ohne Szenen-Probe: Exit ${pr.status}, ${pr.stdout.trim().slice(0, 120)}`);
+  const push = lauf('push', SCHUTZ_1812);
+  ok(push.status === 0 && /::warning::/.test(push.stdout), `pflicht-checks auf main ohne Szenen-Probe: Exit ${push.status} (erwartet 0 mit Hinweis), ${push.stdout.trim().slice(0, 120)}`);
+  ok(lauf('pull_request', [...SCHUTZ_1812, 'Szenen-Probe']).status === 0, 'pflicht-checks im Pull Request mit allen Pflicht-Checks: nicht Exit 0');
 }
 
 // (Gegenproben an anderen Workflows: [Datei, was, Änderung, erwartete Meldung])

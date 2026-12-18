@@ -83,6 +83,20 @@ jobs:
           sed -i "s|s.src = 'game.js';|s.src = 'game.js?v=$v';|; s|href=\"style.css\"|href=\"style.css?v=$v\"|" docs/index.html
           grep -q "game.js?v=$v" docs/index.html && grep -q "style.css?v=$v" docs/index.html
 
+      # (Code-Audit 11, Befund D3, 19.12.2026) Jeder Job, an dem Pages hängt, muss auch Pflicht-Check im Branch-Schutz von
+      # main sein: Die Szenen-Probe war es nicht – ein Pull Request mit roter Szenen-Probe ließ sich mergen, und danach
+      # blieb Pages bei jedem Merge stehen, bis jemand die Szenen reparierte. Im Pull Request rot, auf main nur ein
+      # Hinweis (dort hielte ein roter Schritt selbst Pages auf); ist der Branch-Schutz nicht lesbar, nur ein Hinweis.
+      - name: Pflicht-Checks im Branch-Schutz
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if kontexte=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.protection.required_status_checks.contexts // [] | .[]'); then
+            PFLICHT_KONTEXTE="$kontexte" node tools/pflicht-checks.mjs
+          else
+            echo "::warning::Branch-Schutz von main nicht lesbar – Pflicht-Checks nicht mit ci.yml verglichen"
+          fi
+
       - name: docs/ für GitHub Pages bereitlegen
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
