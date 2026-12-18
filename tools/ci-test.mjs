@@ -193,6 +193,19 @@ function pruefe(dateien) {
     const fehlt = ci.filter((j) => j !== p && !FREIWILLIG.some(([n]) => n === j.name) && !p.needs.includes(j.name)).map((j) => j.name);
     if (fehlt.length) fehler.push(`ci.yml, Job ${p.name}: veröffentlicht, ohne auf ${fehlt.join(', ')} zu warten (needs: [${p.needs.join(', ')}]) – Pages ginge auch mit roter Prüfung live`);
   }
+  // (Code-Audit 11, Befund D4) nur der Kopf von main geht live: Vor der ersten Veröffentlichung vergleicht ein Schritt
+  // GITHUB_SHA mit dem Kopf von main, und jede Veröffentlichung hängt an seinem Ergebnis – sonst ersetzte ein neu
+  // gestarteter alter Lauf den neueren Stand auf Pages
+  for (const p of pages) {
+    const erste = p.steps.findIndex((s) => /^actions\/deploy-pages@/.test(s.uses));
+    const kopf = p.steps.slice(0, erste).find((s) => s.id && /\bGITHUB_SHA\b/.test(s.run) && /commits\/main\b|ls-remote[^\n]*refs\/heads\/main/.test(s.run));
+    if (!kopf) fehler.push(`ci.yml, Job ${p.name}: kein Schritt (mit id) vor der Veröffentlichung, der GITHUB_SHA mit dem Kopf von main vergleicht – ein neu gestarteter alter Lauf ersetzte den neueren Stand auf Pages`);
+    else {
+      for (const s of p.steps.filter((x) => /^actions\/deploy-pages@/.test(x.uses))) {
+        if (!s.if.includes(`steps.${kopf.id}.outputs.`)) fehler.push(`ci.yml, Job ${p.name}, Schritt „${s.name || s.id}“: veröffentlicht, ohne auf das Ergebnis von „${kopf.name || kopf.id}“ (Kopf von main) zu schauen (\`if: ${s.if}\`)`);
+      }
+    }
+  }
   for (const [n] of FREIWILLIG) if (!ci.some((j) => j.name === n)) fehler.push(`ci.yml: der freiwillige Job ${n} (FREIWILLIG) existiert nicht mehr – Liste nachführen`);
   // die Ausnahme selbst: auf den ersten Versuch folgt ein zweiter, der rot werden darf
   for (const [d, j, w] of WEITER) {
@@ -231,6 +244,8 @@ const GEGEN = [
   ['`continue-on-error: true` am Job der Klick-Probe', (t) => t.replace(/^(  klick:\n(?:    .*\n)*?    timeout-minutes: \d+\n)/m, '$1    continue-on-error: true\n'), /Job klick: `continue-on-error: true` am Job/],
   ['`|| true` hinter einer Prüfung mit Pipe', (t) => t.replace(/(npm run welt -- --facecam \| tee facecam\.log)/, '$1 || true'), /schluckt den Fehler/],
   ['`set +e` vor den Prüfständen', (t) => t.replace(/^(\s*)run: npm test\s*$/m, '$1run: |\n$1  set +e\n$1  npm test'), /set \+e/],
+  ['Pages ohne den Blick auf den Kopf von main', (t) => t.replace(/^\s*kopf=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/commits\/main" --jq \.sha\)\s*\n/m, ''), /GITHUB_SHA mit dem Kopf von main/],
+  ['zweiter Versuch der Veröffentlichung ohne Bedingung auf den Kopf von main', (t) => t.replace("if: steps.kopf.outputs.neu == 'true' && steps.deploy.outcome == 'failure'", "if: steps.deploy.outcome == 'failure'"), /ohne auf das Ergebnis von/],
   ['Bilderbogen gegen main von jetzt', (t) => t.replace(/^(\s*)git fetch --depth=1 origin "\$basis"\s*$/m, '$1git fetch --depth=1 origin "${{ github.base_ref }}"'), /holt einen Zweig/],
 ];
 for (const [was, aendern, erwartet] of GEGEN) {
