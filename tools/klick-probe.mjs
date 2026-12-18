@@ -240,6 +240,8 @@ async function bisFahrt(was) {
  * früherer nicht hält; am Ende nennt die Probe jeden, der nicht hält.
  *   UT-2  Das Autoradio gehört zum Wagen: im Titel mit R eingeschaltet, läuft es nach „Losfahren“ weiter (Besitzer, 17.12.2026).
  *   UT-6  Neustart aus der Pause in den ersten Sekunden einer Folge BrunnenTV: Das Album bekommt ihr Standbild.
+ *   B4    (Code-Audit 11) Die Seite wird in den ersten Sekunden einer Folge verborgen, eingefroren oder verlassen (F5,
+ *         Tab zu): Das Standbild ist gleich gespeichert (vorher stand die Folge danach für immer ohne Bild im Album).
  *   UT-5  Das Gamepad wählt in den Einstellungen einen Regler (↓) und verstellt ihn (← → am Steuerkreuz und am Stick).
  *   UT-4  Ändert sich die Punktdichte (Zoom, anderer Bildschirm), zeichnet das Spiel so scharf wie frisch geladen.
  *   UT-1  Grafik-Kontext verloren in der Startszene: Die Fahrt beginnt angehalten, „Weiter“ wartet auf den Kontext.
@@ -334,8 +336,21 @@ async function zustaende() {
   await taste('Escape');
   const inFolge = await page.evaluate(() => ({ menu: __MA.menus.current, t: __MA.tv.t, pic: __MA.tvLauf.picDone }));
   pruefe(inFolge.menu === 'pause' && inFolge.t < 8 && !inFolge.pic, `Pause in den ersten Sekunden der Folge: ${JSON.stringify(inFolge)}`);
+  // B4 (Code-Audit 11, 19.12.2026): Die Seite endet jetzt – je Ereignis, mit dem sie das tun kann, ist das Standbild
+  // danach gespeichert, ohne dass die Seite weiterläuft (nachgestellte Ereignisse: pagehide ohne persisted schreibt nur
+  // den Zwischenstand, die Seite bleibt)
+  for (const [art, ziel] of [['pagehide', 'window'], ['freeze', 'document']]) {
+    const weg = await page.evaluate(([art, ziel]) => {
+      localStorage.removeItem('mini-adam-tesla-navi-v1-bilder');
+      (ziel === 'window' ? window : document).dispatchEvent(new Event(art));
+      window.__KP_WEG = __MA.album.shot;
+      return { shot: __MA.album.shot?.n ?? null, stored: __MA.album.shot?.stored ?? null, pics: __MA.album.pics };
+    }, [art, ziel]);
+    befund(weg.shot === folge.n && weg.stored === true && weg.pics === 1, `B4: ${art} in Folge ${folge.n} (bei ${inFolge.t} s): kein Standbild gespeichert (${JSON.stringify(weg)})`);
+  }
   await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-6): Neustart in der Folge');
-  const nachNeustart = await page.evaluate(() => __MA.album.shot?.n ?? null);
+  // (ein eigenes Standbild des Neustarts, nicht das von eben)
+  const nachNeustart = await page.evaluate(() => (__MA.album.shot && __MA.album.shot !== window.__KP_WEG ? __MA.album.shot.n : null));
   befund(nachNeustart === folge.n, `UT-6: Neustart in Folge ${folge.n} (bei ${inFolge.t} s): Das Album bekommt kein Standbild (zuletzt Folge ${nachNeustart})`);
   await bisFahrt('Zustände: Nach dem Neustart in der Folge beginnt keine Fahrt');
 
@@ -459,7 +474,7 @@ async function zustaende() {
 
   schritt = 'Zustände';
   for (const o of offen) console.error(`  ✗ ${o}`);
-  pruefe(!offen.length, `${offen.length} von 7 Zuständen halten nicht (oben)`);
+  pruefe(!offen.length, `${offen.length} von 8 Zuständen halten nicht (oben)`);
 }
 // (KLICK_AB=zustand: nur die Zustände, dann ist die Probe fertig)
 const NUR_ZUSTAENDE = new Error('nur die Zustände');

@@ -1548,12 +1548,23 @@ const geste = () => {
   audio.unlockClip();
 };
 for (const art of ['pointerdown', 'keydown', 'touchend', 'click']) window.addEventListener(art, geste, { capture: true, passive: true });
+/**
+ * Die Seite wird verborgen, eingefroren oder verlassen, während eine Folge BrunnenTV läuft, die ihr Standbild noch nicht
+ * hat (es kommt erst zur Sekunde ALBUM_PIC.t): jetzt eins, gleich gespeichert (Code-Audit 11, Befund B4, 19.12.2026).
+ * Die Folge steht schon im Album (tv.js) – nach Neuladen, Schließen oder Verwerfen der Seite in diesen gut acht
+ * Sekunden stand sie für immer ohne Bild darin. (Wie „Neustart“ und „Stream beenden“, Audit 8 UT-6; picDone bleibt:
+ * Läuft die Folge weiter, ersetzt das Standbild zur Sekunde ALBUM_PIC.t dieses.)
+ */
+function leaveShot() {
+  if (tvRun.on && !tvRun.picDone) takeAlbumShot(tvRun, { sofort: true });
+}
 document.addEventListener('visibilitychange', () => {
   // im Hintergrund läuft requestAnimationFrame nicht, also den Ton direkt anhalten
   if (document.hidden) {
     pause();
     audio.suspend();
     radio.hold(true);
+    leaveShot();
     storeInterim();
   } else {
     audio.resume();
@@ -1563,11 +1574,17 @@ document.addEventListener('visibilitychange', () => {
 // (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen; persisted: Sie geht vielleicht
 // nur in den bfcache und kommt zurück – dann meldet sie sich nicht ab. Ein nachgestelltes Ereignis der Prüfstände hat
 // kein persisted und schreibt nur den Zwischenstand)
-window.addEventListener('pagehide', (e) => storeInterim(e.persisted === false));
+window.addEventListener('pagehide', (e) => {
+  leaveShot();
+  storeInterim(e.persisted === false);
+});
 // der Browser friert die verborgene Seite ein (Chromium, Page Lifecycle): Danach läuft hier nichts mehr, vielleicht wird
 // sie verworfen – was dem Spielstand im Speicher noch fehlt, jetzt schreiben (main/tabs.js interim; Durchsicht der Folge
 // zu Audit 9, 17.12.2026)
-document.addEventListener('freeze', () => storeInterim());
+document.addEventListener('freeze', () => {
+  leaveShot();
+  storeInterim();
+});
 // Zwei Tabs (Audit 3, Befund 7): Schreibt ein anderer Tab den Spielstand, liest dieser ihn neu – sonst schriebe er beim
 // nächsten Speichern ein altes Guthaben zurück. Startet dort ein Stream, während hier einer offen ist, endet dieser
 // (main/tabs.js sync)

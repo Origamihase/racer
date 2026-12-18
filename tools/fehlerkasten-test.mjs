@@ -35,6 +35,7 @@ const STILL = [
   ['src/input.js', 'vibrationActuator', 'Browser: Rütteln ist Beiwerk'],
   ['src/main/aufwaermen.js', 'renderer.compile(cockpit.scene, camera)', 'Aufwärmen ist Beiwerk: Was hier nicht übersetzt, übersetzt das erste Bild, und ein Fehler dort geht an reportError (frame)'],
   ['src/main/bild.js', 'canvas.toBlob(', 'Browser: kein Bild aus der Zeichenfläche, das Album zeichnet seine Karte'],
+  ['src/main/bild.js', 'const url = canvas.toDataURL(type, q);', 'Browser: kein Bild aus der Zeichenfläche (sofort, beim Verlassen der Seite), das Album zeichnet seine Karte'],
   ['src/map/warp.js', "getContext('webgl2', opt)", '* Browser: ohne WebGL zeichnet die Karte ohne Warp (der try-Block umschließt auch new Warp)'],
   ['src/radio.js', '{ el.currentTime = 0; }', 'Browser: Lied noch nicht geladen'],
   ['src/radio.js', '{ this.el.currentTime = 0; }', 'Browser: Lied noch nicht geladen'],
