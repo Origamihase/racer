@@ -1266,8 +1266,9 @@ export class NaviScreen {
    * (Dunst, Wegende, verlassener Zweig), gilt das weiter wie bisher.
    */
   settle(sc, trip) {
-    // (nur vom letzten Bild: nach der Übersicht oder einer neuen Fahrt beginnt alles neu)
-    const was = this.settled && this.settled.trip === trip && this.t - this.settled.t < 0.6 ? this.settled : null;
+    // (nur vom letzten Bild: nach der Übersicht, einer neuen Fahrt oder einem Sprung beginnt alles neu)
+    const old = this.settled;
+    const was = old && old.trip === trip && this.t - old.t < 0.6 && Math.abs(trip.s - old.s) <= 150 ? old : null;
     const ds = was ? trip.s - was.s : 0;
     const step = (this.dt ?? 1 / 15) / SETTLE;
     const next = new Map();
