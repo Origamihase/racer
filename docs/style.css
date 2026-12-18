@@ -333,6 +333,10 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
   /* die Karte liegt auf dem Chat: Ein kurzer Tipp deckt ihn nicht ganz, darum tritt er so lange zurück */
   .hud:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
 }
+/* hochkant auch mit Tastatur auf dem Chat-Feld (ui.js layout: hint-oben; Audit 11, Befund B7 – unten links wuchs die
+   schmale Karte über den Untertitel); der Streifen oben rückt so lange unter die Karte (ui.js placeStrip) */
+.hud.hint-oben > .hint-card { left: auto; bottom: auto; top: 14px; right: 14px; width: min(310px, 30vw); max-width: none; z-index: 6; background: rgb(18, 19, 23); }
+.hud.hint-oben:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
 @media (max-width: 480px), (max-height: 500px) {
   .hint-card { padding: 6px 11px 8px; }
   .hint-title { font-size: 14px; }
@@ -981,7 +985,7 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (max-width: 760px) and (orientation: portrait) {
   .jobs-mini, .wette-mini.on { display: none; }
   .chat { width: 42vw; }
-  .hint-card, .hint-card.tip { width: 42vw; }
+  .hint-card, .hint-card.tip, .hud.hint-oben > .hint-card { width: 42vw; }
   /* das Info-Feld endet vor dem Chat: Wird eine seiner Zeilen dafür zu lang (vierstellige Zuschauerzahl, Tempomat
      bei dreistelligem Tempo), bricht sie um, statt unter den Chat zu wachsen */
   .hud-info { max-width: calc((58vw - 42px) / 0.85); }

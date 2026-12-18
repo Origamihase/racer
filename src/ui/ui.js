@@ -270,13 +270,37 @@ export class UI {
     const st = this.hud.style;
     st.setProperty('--left', Math.round(left) + 'px');
     st.setProperty('--mid', Math.round(mid) + 'px');
-    st.setProperty('--top', Math.round(top) + 'px');
+    this.stripTop0 = Math.round(top);
     this.hud.classList.toggle('hud-narrow', narrow);
+    // hochkant liegt „So steuerst du“ auch mit Tastatur auf dem Chat-Feld (wie auf Touch-Geräten): unten links ist dort
+    // kein Platz, die Karte wuchs über den Untertitel (Audit 11, Befund B7)
+    this.hud.classList.toggle('hint-oben', portraitNarrow(W, window.innerHeight));
+    this.placeStrip();
     this.droneHud.place(droneHud(W, window.innerHeight, { touch: COARSE.matches, narrow }), window.devicePixelRatio || 1);
     // ragt der Mittelbildschirm rechts aus dem Bild? (sicht.js cockpitParts; Handy hochkant) – dann die Akku-Kopie
     this.hud.classList.toggle('screen-cut', cockpitParts(W, window.innerHeight).screen.right > W);
     this.naviMax = Math.min(760, mid);
     this.fitStrips(true);
+  }
+
+  /** Liegt „So steuerst du“ (oder ein Tipp) gerade oben auf dem Chat-Feld? */
+  hintOben() {
+    return !this.hintEl.classList.contains('hidden') && (COARSE.matches || this.hud.classList.contains('hint-oben'));
+  }
+
+  /**
+   * Der obere Streifen (--top): steht er unter den Feldern (hud-narrow) und liegt dort die Karte „So steuerst du“ auf
+   * dem Chat-Feld, rückt er unter die Karte, solange sie steht – sie deckte sonst die Navi-Zeile zu (Audit 11, Befund
+   * B7: iPhone hochkant las man nur „Wohin geht“). Ergebnis: ob sich --top geändert hat.
+   */
+  placeStrip() {
+    let top = this.stripTop0 ?? 14;
+    const hint = this.hintEl;
+    if (this.hud.classList.contains('hud-narrow') && this.hintOben() && hint.offsetHeight) top = Math.max(top, Math.round(hint.offsetTop + hint.offsetHeight + 10));
+    const v = top + 'px';
+    if (this.hud.style.getPropertyValue('--top') === v) return false;
+    this.hud.style.setProperty('--top', v);
+    return true;
   }
 
   /**
@@ -309,7 +333,35 @@ export class UI {
         box.classList.add(c);
       }
     };
-    if (force || keyTop !== this.fitTopKey) {
+    // „So steuerst du“ unten links (der Facecam-Platz): Ist das Info-Feld darüber zu hoch, fällt erst die Unterzeile
+    // weg, dann die Überschrift. Liegt sie auf dem Chat-Feld (Touch, hochkant) und der Streifen oben steht unter den
+    // Feldern, rückt er unter die Karte (placeStrip); ebenso, bis die Navi-Zeile darunter über der freien Sicht bleibt
+    // (Audit 11, Befund B7). Danach den Streifen neu messen.
+    let hintMoved = false;
+    let subMoved = false;
+    if (force || keyHint !== this.fitHintKey) {
+      this.fitHintKey = keyHint;
+      const oben = this.hintOben();
+      const unter = oben && this.hud.classList.contains('hud-narrow');
+      stufen(hint, () => {
+        if (!hint.offsetHeight) return false;
+        if (unter) return hint.offsetTop + hint.offsetHeight + 10 + this.naviEl.offsetHeight + 4 > frei().top;
+        if (oben) return false;
+        const info = this.infoEl.getBoundingClientRect();
+        return hint.offsetLeft < info.right && hint.offsetTop < info.bottom + 6;
+      });
+      hintMoved = this.placeStrip();
+      // unten links: Der Untertitel bleibt neben der Karte (in niedrigen Fenstern ist sie breiter als der Platz der
+      // Facecam, den der Streifen unten frei lässt – 667 × 375 lag OMIs Gruß halb unter ihr; Audit 11, Befund B7)
+      const alt = bottom.style.maxWidth;
+      bottom.style.maxWidth = '';
+      if (!oben && hint.offsetHeight && typeof getComputedStyle === 'function') {
+        const max = W - 2 * (hint.offsetLeft + hint.offsetWidth + 10);
+        if (max < (parseFloat(getComputedStyle(bottom).maxWidth) || W)) bottom.style.maxWidth = Math.max(0, Math.round(max)) + 'px';
+      }
+      subMoved = bottom.style.maxWidth !== alt;
+    }
+    if (force || hintMoved || keyTop !== this.fitTopKey) {
       this.fitTopKey = keyTop;
       stufen(top, () => {
         const y = top.getBoundingClientRect().top;
@@ -318,20 +370,10 @@ export class UI {
         return unten > frei().top;
       });
     }
-    if (force || keySub !== this.fitSubKey) {
+    if (force || subMoved || keySub !== this.fitSubKey) {
       this.fitSubKey = keySub;
       const szene = bottom.classList.contains('tv') || this.hud.classList.contains('subs');
       stufen(this.subEl, () => !szene && this.subEl.offsetHeight > 0 && bottom.getBoundingClientRect().top + this.subEl.offsetTop < frei().bottom);
-    }
-    // „So steuerst du“ unten links (der Facecam-Platz): Ist das Info-Feld darüber zu hoch, fällt erst die Unterzeile
-    // weg, dann die Überschrift (auf Touch-Geräten liegt die Karte auf dem Chat, dort passt sie immer)
-    if (force || keyHint !== this.fitHintKey) {
-      this.fitHintKey = keyHint;
-      stufen(hint, () => {
-        if (!hint.offsetHeight) return false;
-        const info = this.infoEl.getBoundingClientRect();
-        return hint.offsetLeft < info.right && hint.offsetTop < info.bottom + 6;
-      });
     }
   }
 

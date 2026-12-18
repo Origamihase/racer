@@ -42,6 +42,8 @@
     megafon: 'Achtung! Hier fährt ein Plüschmann. Bitte nicht streicheln!',
   };
   const BREIT = 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.';
+  // OMIs Gruß beim Losfahren (scenes/start.js CHARGE_LINES.greet), der in den ersten Sekunden neben „So steuerst du“ steht
+  const GRUSS = 'Hallo Mini Adam! Akku voll, gute Fahrt!';
   const TIPP = '🤑 Bieterduell: Bananensaftkönig gegen Satelliten_FFM';
   const RAHMEN = { rosen: 9, pappkarton: 8, haelfte: 3.5, elsa: 6, kuerbis: 8, lego: 8 };
 
@@ -102,7 +104,12 @@
       ui.update(0.11, g);
     };
     const hint = shown(ui.hintEl);
-    if (hint) measure('erster Start', [['So steuerst du', S.HOMES.steuerung, ui.hintEl, { on: ['Facecam', 'Chat'] }]]);
+    // (mit dem, was in seinen ersten Sekunden sonst noch steht: Navi-Zeile und OMIs Gruß – Audit 11, Befund B7: hochkant
+    // lag die Karte über der Navi-Zeile, mit Tastatur über dem Untertitel)
+    if (hint) {
+      ui.nomi(GRUSS, 6);
+      measure('erster Start', [['So steuerst du', S.HOMES.steuerung, ui.hintEl, { on: ['Facecam', 'Chat'] }], ['Navi-Zeile', S.HOMES.navi, ui.naviEl], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl]]);
+    }
     ui.hintEl.classList.add('hidden');
 
     // 0) die festen Felder: Info-Feld (mit fünfstelliger Zuschauerzahl, so breit wie es werden kann) und Chat, Tacho und

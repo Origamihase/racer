@@ -7,13 +7,13 @@
 //   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
 //   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
 //   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand – ohne Web Audio (fehlt oder wirft)
-//   startet der Stream still – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild – ein
-//   verdeckter Tab lädt bis zum Titel.
+//   startet der Stream still – „So steuerst du“ liegt in keinem Format auf Navi-Zeile oder Gruß – läuft game.js gar
+//   nicht (der Browser versteht es nicht), sagt es das Ladebild – ein verdeckter Tab lädt bis zum Titel.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
 //   SMOKE_BILD=probe.png npm run smoke   legt zusätzlich ein Bildschirmfoto ab (der Fahrt, oder dort, wo es hakte)
 import { chromium } from 'playwright';
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -645,6 +645,44 @@ try {
   }
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log('✓ ohne Web Audio (fehlt oder wirft): „Losfahren“ startet den Stream, still');
+
+  // „So steuerst du“ beim ersten Start (Audit 11, Befund B7, 18.12.2026): Hochkant lag die Karte über der Navi-Zeile
+  // (iPhone 390 × 844) oder wuchs unten links über OMIs Gruß (360 × 740 mit Tastatur), in 667 × 375 lag der Gruß halb
+  // unter ihr. Ein frischer Tab je Eingabeart (die Karte kommt einmal je Gerät), angehalten, dann die Messung der freien
+  // Sicht (tools/sicht-check.js, Szene „erster Start“: Karte, Navi-Zeile, Gruß) in Hoch- und Querformaten.
+  schritt = 'So steuerst du: Karte, Navi-Zeile und Gruß';
+  const sichtCheck = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'sicht-check.js'), 'utf8');
+  const karte = [];
+  for (const [touch, formate] of [[true, [[390, 844], [844, 390]]], [false, [[360, 740], [1280, 720], [1024, 600], [667, 375]]]]) {
+    const ctxH = await browser.newContext({ viewport: { width: formate[0][0], height: formate[0][1] }, ...(touch ? { isMobile: true, hasTouch: true } : {}) });
+    const pH = await ctxH.newPage();
+    pH.on('pageerror', (e) => fehler.push(`Seitenfehler (So steuerst du): ${e.message}`));
+    await pH.goto(seite, NAV);
+    await pH.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+    const da = await pH.evaluate(() => {
+      __MA.frozen = true;
+      __MA.tips?.stop?.();
+      __MA.start();
+      __MA.skipIntro();
+      for (let i = 0; i < 300 && __MA.state !== 'drive'; i++) __MA.step(1 / 30);
+      return !__MA.ui.hintEl.classList.contains('hidden');
+    });
+    pruefe(da, `${touch ? 'Touch' : 'Tastatur'}: Die Karte „So steuerst du“ steht beim ersten Start nicht da`);
+    await pH.addScriptTag({ content: sichtCheck });
+    for (const [w, h] of formate) {
+      await pH.setViewportSize({ width: w, height: h });
+      const r = await pH.evaluate(() => {
+        __MA.step(1 / 30);
+        return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start');
+      });
+      pruefe(r.length >= 2, `${w} × ${h}: „erster Start“ nicht gemessen`);
+      for (const x of r.filter((y) => !y.ok)) karte.push(`${w} × ${h}${touch ? ' Touch' : ''}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
+    }
+    await ctxH.close();
+  }
+  pruefe(!karte.length, karte.join(' · '));
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß');
 
   // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
   // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im

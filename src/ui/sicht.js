@@ -25,7 +25,7 @@ export const HOMES = {
   brunnentv: 'Streifen unten: Bauchbinde der Sendung, links neben dem Untertitel',
   kamera: 'Streifen unten: Schildchen der Kamera, solange dort niemand spricht',
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
-  steuerung: 'Ecke unten links, wo sonst die Facecam steht (Touch: auf dem Chat-Feld)',
+  steuerung: 'Ecke unten links, wo sonst die Facecam steht (Touch und hochkant: auf dem Chat-Feld, der Streifen oben rückt darunter)',
   foto: 'Ecke unten rechts unter dem Mittelbildschirm (Touch: auf dem Chat-Feld)',
   rahmen: 'Rand unten rechts: wer den Rahmen gekauft hat',
   tacho: 'nur Drohnenansicht, rechte Spalte unter dem Chat (hochkant: über dem Chat): Tacho des Mittelbildschirms',
