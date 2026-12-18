@@ -1444,7 +1444,8 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Tra-ley-la! Tra-ley-la! Ich sage es extra falsch.' },
   // „Der alte Mini Adam würde …“ (Eigentümer, 28.11.2026: auch so eine Durchsage aus dem Stream). Nach der Folge: Schöner Brunnen
   // sagt Mini Adam ja (Pflicht in jeder Folge); die Zeile spielt auf die Kritik „kein valider Brunnen“ an (Wiki BrunnenTV).
-  { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab' },
+  // (nur, wenn er gerade nicht rechts fährt: Audit 11 R3, Eigentümer 01.12.2026)
+  { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab nichtrechts' },
   { voice: 'karla', text: 'Popcorn reicht nicht. Der alte Mini Adam würde noch zweimal den Pizzaautomaten versuchen.', when: 'geladen' },
   { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt nachprüfen, ob das ein valider Brunnen war.', when: 'folge' },
   { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },

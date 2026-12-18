@@ -559,6 +559,36 @@ function folgenMitschreiben(game, log, seed, episodes) {
     for (const [re, key] of RULES) if (re.test(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
     ok(!/Ich biete|Neues Ziel/.test(d.text), `Durchsage gibt ein Gebot vor, das es nicht gibt: ${d.text}`);
   }
+  // „Der alte Mini Adam würde …“ behauptet, dass er es jetzt nicht tut (Eigentümer, 01.12.2026: nie etwas, das er im
+  // Spiel tut). Audit 11 R3: „… würde jetzt schön rechts fahren.“ kam auch auf der rechten Spur. Jede solche Zeile
+  // braucht ein Stichwort, das den Gegensatz wahr macht, oder hier den Grund, warum er immer stimmt.
+  const IMMER = {
+    'Der alte Mini Adam würde Siegen sofort überbieten lassen.': 'Mini Adam lässt im Spiel nie selbst überbieten',
+    'Der alte Mini Adam würde sich die ganze Bürstenliste bis zum Ende anhören.': 'die Bürstenfrau sagt ihre Liste im Spiel nie auf',
+    'Der alte Mini Adam würde jetzt ein Fischbrötchen kaufen. Vorher fragt er nach dem Preis.': 'Mini Adam kauft im Spiel nie ein Fischbrötchen',
+  };
+  const GEGENSATZ = [[/rechts fahren/, 'nichtrechts']];
+  for (const d of DURCHSAGEN.filter((x) => /alte Mini Adam würde/.test(x.text))) {
+    audited++;
+    const when = d.when ? d.when.split(' ') : [];
+    ok(when.length || IMMER[d.text], `„${d.text}“ ohne Stichwort für den Gegensatz`);
+    for (const [re, key] of GEGENSATZ) if (re.test(d.text)) ok(when.includes(key), `„${d.text}“ kommt auch, wenn er es gerade tut (ohne ${key})`);
+  }
+  // … und das Stichwort am echten Wagen: auf jeder der vier Spuren der Autobahn, in einer Baustelle mit gesperrten
+  // rechten Spuren und neben einem Einfädelstreifen (der zählt nicht als rechte Spur)
+  {
+    const g = makeStream({ driver: DRIVERS.mittel, seed: 1 }).game;
+    const p = g.player;
+    const at = (x) => ((p.x = x), FACTS.nichtrechts(g));
+    p.setLimits({ lanes: null, extraLane: null, left: -7.8, right: 10 });
+    const vier = [-5.625, -1.875, 1.875, 5.625].map(at);
+    ok(vier.join() === 'true,true,true,false', `nichtrechts auf den Spuren links … rechts: ${vier.join(', ')}`);
+    p.setLimits({ lanes: [{ x: -5.625, dir: 1 }, { x: -1.875, dir: 1 }, { x: 1.875, dir: 1, closed: true }, { x: 5.625, dir: 1, closed: true }] });
+    ok(!at(-1.875) && at(-5.625), `nichtrechts in der Baustelle (rechts gesperrt): ${at(-1.875)}, ${at(-5.625)}`);
+    p.setLimits({ lanes: null, extraLane: 9.0 });
+    ok(!at(5.625) && at(1.875), `nichtrechts neben dem Einfädelstreifen: ${at(5.625)}, ${at(1.875)}`);
+    p.setLimits({ extraLane: null });
+  }
   ok(!CHAT.crash.some((l) => /ist unterwegs/.test(l)), 'Nach dem Rempler kündigt der Chat die Polizei an, die nie kommt');
   // Stichworte nur in Vorräten, die über chatLine/fresh laufen (sonst stünde „[ab]“ im Chat)
   const src = gameSource() + mainSource();

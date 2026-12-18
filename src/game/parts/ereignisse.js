@@ -45,6 +45,8 @@ const POLICE_TEXTS = ['POLIZEI GIFHORN', 'GUTE FAHRT, ADAM!', 'GIFHORN GRÜSST',
 // Rechts oben deckt der Innenspiegel aus Mini Adams Sicht ab etwa 17,8° rechts der Blickrichtung ab
 // (auf dem Handy hochkant endet dort fast schon das Bild): bis 16° steht Elsa frei in der Scheibe.
 const ELSA_VIEW = (16 * Math.PI) / 180;
+/** Halbe Spurbreite der Autobahn (trip.js AB_LANES, 3,75 m): so weit links der rechten Spur gilt nichtrechts. */
+const SPUR_HALB = 1.875;
 const elsaTmp = new Vector3();
 /**
  * Elefantenrennen (zwei Lkw nebeneinander): bestellt wird es frühestens first, dann alle every Meter Straße (bei Tempo
@@ -109,7 +111,7 @@ export const FACTS = {
   glotz: (g) => g.viewers > 0 && g.funkloch <= 0,
   faehrt: (g) => g.player.kmh >= 3,
   // … und für die Sprachdurchsagen (game/durchsagen.js): land auf der Landstraße · spaet ab acht Uhr abends (die Uhr des
-  // Streams) · mau schlechte Laune im Chat · links die linke Spur ist frei (kein Stichwort für den Radarwarner: mit und
+  // Streams) · mau schlechte Laune im Chat · nichtrechts nicht auf der rechten Spur · links die linke Spur ist frei (kein Stichwort für den Radarwarner: mit und
   // ohne ihn verläuft der Stream gleich, radar-test) · zum Moment, DS.moment Sekunden lang: geblitzt, rempler
   // (gerempelt), folge (eine Folge BrunnenTV ist eben vorbei), geladen (eben geladen, mit Popcorn), spende (eine große
   // Spende)
@@ -120,6 +122,16 @@ export const FACTS = {
   spaet: (g) => Math.floor(g.clock / 60) % 24 >= 20 || Math.floor(g.clock / 60) % 24 < 5,
   mau: (g) => g.eco.level <= 1,
   links: (g) => !!g.left && g.left.open,
+  // nichtrechts: der Wagen fährt nicht auf der rechten Spur (mehr als eine halbe Spur links von der rechtesten
+  // befahrbaren Spur unserer Richtung, ohne Ein- und Ausfädelstreifen). Audit 11 R3: „Der alte Mini Adam würde jetzt
+  // schön rechts fahren.“ kam auch, wenn er brav rechts fuhr – „Der alte Mini Adam würde …“ darf nie behaupten, dass er
+  // etwas nicht tut, was er gerade tut (Eigentümer, 01.12.2026).
+  nichtrechts: (g) => {
+    const p = g.player;
+    let r = -Infinity;
+    for (const x of p.lanes) if (x !== p.limits.extraLane && x > r) r = x;
+    return p.x < r - SPUR_HALB;
+  },
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),
   folge: (g) => g.ds.just('folge'),
