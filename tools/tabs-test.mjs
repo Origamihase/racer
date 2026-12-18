@@ -946,6 +946,29 @@ for (const mode of MODES) {
     await w.idle();
     ok(stored().wallet === 100 + alt.money && stored().stats.runs === 1 && !stored().pending && b.save.streamNote, `${L}: alter Zwischenstand ${JSON.stringify(alt)} nicht gebucht (${stored().wallet})`);
   }
+  // Audit 10, Z1: Derselbe alte Zwischenstand, zwei Seiten lesen ihn im selben Augenblick (der Browser stellt beide Tabs
+  // wieder her) – jede Form alter Zwischenstände: ohne Kennung, ohne Beginn, ohne Zeit. Beide buchen ihn; er zählt einmal.
+  // (Vorher kam er ohne (tab, since) nicht in settled, und das Zusammenführen legte die zweite Buchung als Änderung auf
+  // die erste: doppelt im Guthaben, zwei Streams.)
+  for (const alt of [
+    { money: 40, distance: 4000, at: 1_797_000_000_000 - 3_600_000 },
+    { money: 41, distance: 4100 },
+    { money: 42, distance: 4200, tab: 'altertab', at: 1_797_000_000_000 - 3_600_000 },
+    { money: 43, distance: 4300, tab: 'altertab' },
+  ]) {
+    const w = new Welt(mode);
+    w.box.set(SAVE_KEY, JSON.stringify(altStand({ ...DEFAULT_SAVE, wallet: 100, pending: { peakViewers: 5, naviReached: 1, crashes: 0, ...alt } })));
+    // (beide Seiten haben den Speicher von vorher, bevor eine schreibt)
+    const a = new Seite(w, 'a');
+    const b = new Seite(w, 'b');
+    w.pages.add(a);
+    w.pages.add(b);
+    await w.run(a, () => a.boot());
+    await w.run(b, () => b.boot());
+    await w.idle();
+    const s = stored();
+    ok(s.wallet === 100 + alt.money && s.stats.runs === 1 && near(s.stats.reiseKm * 1000, alt.distance) && !s.pending && a.save.wallet === s.wallet && b.save.wallet === s.wallet, `${L}: alter Zwischenstand ${JSON.stringify(alt)}, zwei Seiten lesen ihn zugleich: ${s.wallet} € (A ${a.save.wallet}, B ${b.save.wallet}), ${s.stats.runs} Streams – erwartet ${100 + alt.money} €, einer`);
+  }
   // --- Durchsicht der Folge zu Audit 9 (17.12.2026, audit9/folge-review.md): je Befund ein fester Ablauf ---
   // #1/#5: Zurücksetzen gegen einen Schreibvorgang im selben Augenblick (der andere Tab kennt das Zurücksetzen noch nicht,
   // oder der zurücksetzende seinen Besuch nicht; oder beide setzen zurück): Das Zurücksetzen gilt – kein Minus, keine
