@@ -243,5 +243,44 @@ for (const [was, aendern, erwartet] of GEGEN) {
   ok(r.fehler.some((f) => erwartet.test(f)), `Gegenprobe „${was}“ schlägt nicht an (${r.fehler.length} Meldungen: ${r.fehler.join(' | ').slice(0, 300)})`);
 }
 
+// --- Browser-Proben: Laden ohne die 30 s von Playwright ---------------------------------------------------------------
+// (Code-Audit 10, Befund P3, 18.12.2026) page.goto und page.reload warten ohne Angaben auf „load“, höchstens 30 s. Auf der
+// Software-Grafik der CI baut das Spiel oft länger: „Neu laden mitten im Stream“ brach dreimal mit „page.reload: Timeout
+// 30000ms exceeded“ ab, einmal wurde main dadurch rot. Jedes goto/reload in den Proben sagt darum selbst, worauf es wartet
+// (waitUntil, bei browser-smoke über NAV), und wartet danach im Takt auf den Titel.
+const TOOLS = join(dirname(fileURLToPath(import.meta.url)));
+/** Die Aufrufe von goto/reload in einem Quelltext ohne eigene Angaben (waitUntil oder NAV): [Zeile, Text]. */
+function ladenOhneFrist(text) {
+  const out = [];
+  const re = /\.(goto|reload)\(/g;
+  for (let m; (m = re.exec(text)); ) {
+    let tiefe = 1;
+    let i = m.index + m[0].length;
+    for (; i < text.length && tiefe > 0; i++) {
+      if (text[i] === '(') tiefe++;
+      else if (text[i] === ')') tiefe--;
+    }
+    const args = text.slice(m.index + m[0].length, i - 1);
+    if (!/waitUntil|\bNAV\b/.test(args)) out.push([text.slice(0, m.index).split('\n').length, text.slice(m.index, i)]);
+  }
+  return out;
+}
+const proben = [
+  ...readdirSync(TOOLS).filter((f) => /(-probe|-smoke)\.mjs$/.test(f)).map((f) => join(TOOLS, f)),
+  ...readdirSync(join(TOOLS, 'lib')).filter((f) => f.endsWith('.mjs')).map((f) => join(TOOLS, 'lib', f)),
+];
+let laden = 0;
+for (const f of proben) {
+  const text = readFileSync(f, 'utf8');
+  laden += (text.match(/\.(goto|reload)\(/g) || []).length;
+  for (const [z, a] of ladenOhneFrist(text)) ok(false, `${f.slice(TOOLS.length + 1)}:${z}: ${a} wartet auf „load“, höchstens 30 s – { waitUntil: 'commit', timeout: 90_000 } und danach im Takt auf den Titel`);
+}
+ok(laden >= 6, `Browser-Proben: nur ${laden} Aufrufe von goto/reload gefunden – sucht der Wächter an der richtigen Stelle?`);
+const smoke = readFileSync(join(TOOLS, 'browser-smoke.mjs'), 'utf8');
+ok(/const NAV = \{ waitUntil: 'commit'/.test(smoke), 'browser-smoke: NAV wartet nicht nur bis „commit“');
+// Gegenprobe: das reload von vorher
+ok(ladenOhneFrist(smoke.replace('await page.reload(NAV);', 'await page.reload();')).length === 1, 'Gegenprobe: page.reload() ohne Angaben fällt nicht auf');
+ok(ladenOhneFrist("await p.goto(pathToFileURL(join(x, 'i.html')).href);").length === 1, 'Gegenprobe: goto mit Klammern im Argument fällt nicht auf');
+
 console.log(`ci-test: ${checks - fails}/${checks} Prüfungen bestanden (${alle.length} Schritte, ${GEGEN.length} Gegenproben)`);
 if (fails) process.exit(1);

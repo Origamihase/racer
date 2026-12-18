@@ -58,7 +58,8 @@ async function oeffne(opts = { viewport: { width: 800, height: 500 } }, init = n
     if (m.type() === 'error' && !NETZ.test(m.text())) fehler.push(`${schritt}: Konsole ${m.text()}`);
   });
   page.on('dialog', (d) => d.dismiss());
-  await page.goto(seite);
+  // (nur bis die Seite steht: Auf „load“ wartete Playwright höchstens 30 s, in der CI zu kurz – Code-Audit 10, P3)
+  await page.goto(seite, { waitUntil: 'commit', timeout: 90_000 });
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 180_000, polling: 250 });
   // die Tipps der ersten Minuten decken sonst Knöpfe zu; die Spielschleife steht (fahre)
   await page.evaluate(() => {

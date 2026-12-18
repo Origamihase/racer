@@ -108,7 +108,8 @@ export async function oeffne(opt = {}) {
   });
   await page.addInitScript(vorab, [keim, datum]);
   // SPIEL_QUERY: weitere Schalter der Seite, etwa für einen Prototyp hinter ?debug
-  await page.goto(pathToFileURL(index).href + '?debug' + (process.env.SPIEL_QUERY || ''));
+  // (nur bis die Seite steht: Auf „load“ wartete Playwright höchstens 30 s, in der CI zu kurz – Code-Audit 10, P3)
+  await page.goto(pathToFileURL(index).href + '?debug' + (process.env.SPIEL_QUERY || ''), { waitUntil: 'commit', timeout: 90_000 });
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 250 });
   const ev = (fn, arg) => page.evaluate(fn, arg);
   await ev(() => {

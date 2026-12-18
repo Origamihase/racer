@@ -20,6 +20,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
 const fehler = [];
+// Laden und Neuladen des Spiels: nur, bis die neue Seite steht (commit), dann wartet jeder Schritt selbst im Takt auf den
+// Titel. Auf „load“ zu warten, mit Playwrights Frist von 30 s, brach auf der Software-Grafik der CI ab (Code-Audit 10,
+// Befund P3: „Neu laden mitten im Stream“, page.reload: Timeout 30000ms exceeded, dreimal).
+const NAV = { waitUntil: 'commit', timeout: 90_000 };
 let schritt = '';
 const pruefe = (ok, was) => {
   if (!ok) throw new Error(was);
@@ -53,8 +57,8 @@ try {
       if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
     });
   });
-  await page.goto(seite);
-  await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
+  await page.goto(seite, NAV);
+  await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 });
   pruefe(await page.isVisible('.screen-title'), 'Titelbild ist nicht sichtbar');
   const ladeFehler = await page.evaluate(() => window.__ladeFehler);
   pruefe(!ladeFehler, `Das Ladebild meldete beim Laden einen Fehler: ${ladeFehler}`);
@@ -361,8 +365,11 @@ try {
   const alt = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')));
   pruefe(alt.pending && Number.isFinite(alt.pending.money), `kein Zwischenstand vor dem Neuladen: ${JSON.stringify(alt.pending)}`);
   t0 = Date.now();
-  await page.reload();
-  await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 60_000 });
+  // (nicht auf „load“ warten, mit Playwrights Frist von 30 s: Auf der Software-Grafik der CI baut die Seite oft länger,
+  // und der Schritt brach dreimal dort ab – Code-Audit 10, Befund P3, 18.12.2026. Wie beim verdeckten Tab: nur bis die
+  // neue Seite steht, dann im Takt auf den Titel; jede Frage an die Seite wartet, bis ihr Hauptfaden frei ist)
+  await page.reload(NAV);
+  await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 });
   const gebucht = () => page.evaluate(() => ({ wallet: __MA.save.wallet, runs: __MA.save.stats.runs, note: __MA.save.streamNote, pending: __MA.save.pending }));
   // (nach dem Titelbild baut die Seite noch weiter – auf der Software-Grafik der CI dauert es, bis ihr Zeitgeber dran ist)
   await page.waitForFunction((n) => __MA.save.stats.runs > n, alt.stats.runs, { timeout: 90_000, polling: 250 }).catch(async () => {
@@ -436,7 +443,7 @@ try {
   });
   // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
   await page2.bringToFront();
-  await page2.goto(seite);
+  await page2.goto(seite, NAV);
   // (beide Tabs auf Software-Grafik: der zweite lädt in der CI deutlich langsamer als der erste)
   await page2.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
   const zweit = await page2.evaluate(() => ({ wallet: __MA.save.wallet, note: __MA.save.streamNote, pending: __MA.save.pending }));
@@ -515,7 +522,7 @@ try {
     else if (m.type() === 'error') fehler.push(`Konsole (ohne Gleitkomma): ${m.text()}`);
   });
   await page3.bringToFront();
-  await page3.goto(seite);
+  await page3.goto(seite, NAV);
   await page3.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
   const ohne = await page3.evaluate(() => {
     __MA.frozen = true;
@@ -568,7 +575,7 @@ try {
       writeFileSync(join(kaputt, 'game.js'), code);
       const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
       const p = await ctx.newPage();
-      await p.goto(pathToFileURL(join(kaputt, 'index.html')).href);
+      await p.goto(pathToFileURL(join(kaputt, 'index.html')).href, NAV);
       const text = await p
         .waitForFunction(() => document.querySelector('.load-status')?.dataset.fehler && document.querySelector('.load-status').textContent, null, { timeout: 15_000 })
         .then((h) => h.jsonValue())
@@ -594,7 +601,7 @@ try {
   });
   const page4 = await verdeckt.newPage();
   page4.on('pageerror', (e) => fehler.push(`Seitenfehler (verdeckt): ${e.message}`));
-  await page4.goto(seite);
+  await page4.goto(seite, NAV);
   // Erst am Titel nachsehen, ob und wann game.js geholt wurde: Jede Frage an die Seite wartet, bis ihr Hauptfaden frei
   // ist, und den belegt der Start (boot in main.js: Welt und Shader) am Stück – in der CI mit Software-Grafik 8 bis 16 s.
   // Die erste Fassung wartete 10 s auf die Marke ma:inject und war dort rot, obwohl die Marke nach 15 ms stand
