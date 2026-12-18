@@ -37,9 +37,10 @@ export const DEFAULT_SAVE = {
   megafonRefund: 0,
   // so viele erstattete Euro sagt der Titel noch an, bis zum ersten Besuch im Shop (megafonNoteSeen); 0: nichts
   megafonNote: 0,
-  // BrunnenTV-Album der Reise (src/game/album.js): n = Nummer der letzten Folge, list = die Folgen; die Bilder dazu
-  // stehen unter eigenem Schlüssel (storePicture)
-  album: { n: 0, list: [] },
+  // BrunnenTV-Album der Reise (src/game/album.js): n = Nummer der letzten Folge, list = die Folgen (die jüngsten
+  // ALBUM_MAX), orte, ziele und z = was die ganze Reise zählt (ALBUM_SUMME); die Bilder dazu stehen unter eigenem
+  // Schlüssel (storePicture)
+  album: { n: 0, list: [], orte: {}, ziele: {}, z: {} },
   // der laufende Stream, wie die Abrechnung ihn zuletzt gebucht hätte (interimStream, alle paar Sekunden und beim
   // Verlassen der Seite): Endet die Seite mitten im Stream (Tab zu, Absturz, Handy-Akku), bucht ihn der nächste Start
   // (settlePending); null: kein Stream offen
@@ -427,8 +428,30 @@ export const ALBUM_MAX = 1000;
 const validEntry = (e) => !!e && typeof e === 'object' && Number.isInteger(e.n) && e.n > 0 && typeof e.p === 'string' && e.p.length > 0;
 
 /**
+ * Was das Album über die ganze Reise zählt, auch über ALBUM_MAX hinaus (Audit 11, Befund L1, 19.12.2026): orte – Folgen
+ * je Ortsschlüssel; ziele – davon die am Navi-Ziel (ohne w, für die Bieter: navi.js earlier); z – Folgen je Zustand des
+ * Brunnens (an, aus, leer, gefroren, kaputt, zaun; Herrn Schönnbruns Suche). Vorher las alles, was für die ganze Reise
+ * gilt, nur die Liste, und ab Folge 1001 fielen früh besuchte Brunnen wieder aus der Zählung: „noch 180 Brunnen fehlen“
+ * nach „alle Brunnen besucht 🎉“, die Bieter hielten sie für neu, Herrn Schönnbruns Bilanz verlor die alten Zustände.
+ * addEpisode zählt mit (countEpisode); ein Album ohne (vor dem 19.12.2026) bekommt sie beim Laden aus seiner Liste
+ * (cleanAlbum) – was dort schon gekürzt war, kennt keiner mehr. Zwei Tabs führen sie zusammen wie die Besuche (mergeSave).
+ */
+export const ALBUM_SUMME = ['orte', 'ziele', 'z'];
+const zustandOf = (e) => (typeof e.z === 'string' && e.z ? e.z : 'an');
+
+/** Eine neue Folge e in der Zusammenfassung des Albums a zählen (album.js addEpisode). */
+export function countEpisode(a, e) {
+  const plus = (f, k) => (a[f][k] = (a[f][k] || 0) + 1);
+  plus('orte', e.p);
+  if (!e.w) plus('ziele', e.p);
+  plus('z', zustandOf(e));
+}
+
+/**
  * Gespeichertes Album aufräumen: nur gültige Einträge, nach Folge geordnet, jede Folge einmal, höchstens ALBUM_MAX;
- * n ist mindestens die höchste Folge der Liste. Felder, die dieser Stand nicht kennt, bleiben erhalten.
+ * n ist mindestens die höchste Folge der Liste; die Zusammenfassung (ALBUM_SUMME) nur ganze Zahlen > 0 und je Schlüssel
+ * mindestens, was die Liste zählt (fehlt sie, kommt sie so aus der Liste). Felder, die dieser Stand nicht kennt, bleiben
+ * erhalten.
  */
 export function cleanAlbum(raw) {
   const a = part(raw);
@@ -439,7 +462,16 @@ export function cleanAlbum(raw) {
     .filter((e) => !seen.has(e.n) && seen.add(e.n))
     .slice(-ALBUM_MAX);
   const top = list.length ? list[list.length - 1].n : 0;
-  return { ...a, n: Number.isInteger(a.n) && a.n >= top ? a.n : top, list };
+  const aus = { orte: {}, ziele: {}, z: {} };
+  for (const e of list) countEpisode(aus, e);
+  const summe = {};
+  for (const f of ALBUM_SUMME) {
+    const s = {};
+    for (const [k, v] of Object.entries(part(a[f]))) if (Number.isInteger(v) && v > 0) s[k] = v;
+    for (const [k, v] of Object.entries(aus[f])) if (!(s[k] >= v)) s[k] = v;
+    summe[f] = s;
+  }
+  return { ...a, n: Number.isInteger(a.n) && a.n >= top ? a.n : top, list, ...summe };
 }
 
 // Bilder der Folgen (Standbilder der Brunnen-Kamera als data:-Adresse) unter eigenem Schlüssel: Der Spielstand wird
@@ -692,7 +724,14 @@ export function mergeSave(base, ours, theirs) {
       const list = a.list.map((e) => mein.get(e.n) || e);
       for (const [n, e] of mein) if (!a.list.some((x) => x.n === n)) list.push(e);
       const fin = gleich(o.fin, b.fin) ? {} : { fin: kopie(o.fin) };
-      out.album = cleanAlbum({ ...a, ...fin, n: Math.max(a.n, o.n), list });
+      // (die Zusammenfassung der ganzen Reise als Zähler, wie die Besuche – aus den Teilen, wie sie dastehen: Eine
+      // Änderung, saveDelta, trägt nur die geänderten Schlüssel, und aus deren Liste neu gezählt käme anderes heraus)
+      const summe = {};
+      for (const f of ALBUM_SUMME) {
+        const v = zaehler(part(B.album)[f], part(ours.album)[f], a[f]);
+        summe[f] = isObj(v) ? v : a[f];
+      }
+      out.album = cleanAlbum({ ...a, ...fin, ...summe, n: Math.max(a.n, o.n), list });
     } else if (k === 'settled') settledMerge(B, ours, theirs, out);
     else if (ours[k] === undefined) delete out[k];
     else out[k] = kopie(ours[k]);
@@ -739,6 +778,16 @@ export function saveDelta(prev, cur) {
       const fin = !gleich(pa.fin, ca.fin);
       P[k] = { n: pa.n, list: neu.filter((e) => vorher.has(e.n)).map((e) => kopie(vorher.get(e.n))), ...(fin && pa.fin !== undefined ? { fin: kopie(pa.fin) } : {}) };
       C[k] = { n: ca.n, list: neu.map(kopie), ...(fin && ca.fin !== undefined ? { fin: kopie(ca.fin) } : {}) };
+      // (von der Zusammenfassung nur die geänderten Schlüssel, wie bei den Zählern)
+      for (const f of ALBUM_SUMME) {
+        const pp = (P[k][f] = {});
+        const cc = (C[k][f] = {});
+        for (const t of new Set([...Object.keys(pa[f]), ...Object.keys(ca[f])])) {
+          if (pa[f][t] === ca[f][t]) continue;
+          if (pa[f][t] !== undefined) pp[t] = pa[f][t];
+          if (ca[f][t] !== undefined) cc[t] = ca[f][t];
+        }
+      }
     } else {
       if (p !== undefined) P[k] = kopie(p);
       if (c !== undefined) C[k] = kopie(c);

@@ -33,7 +33,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mulberry32 } from '../src/util.js';
 import { Tabs, TAB_LOCK } from '../src/main/tabs.js';
-import { loadSave, resetSave, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN } from '../src/save.js';
+import { loadSave, resetSave, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
 import { STAMM } from '../src/data.js';
 
 // der Stammgast, den jeder Stream zählt (stamm.js: nur Namen aus STAMM bleiben im Spielstand)
@@ -493,6 +493,8 @@ class Seite {
     const a = this.save.album;
     a.n++;
     a.list.push({ n: a.n, p: ort });
+    // (wie album.js addEpisode: die Zusammenfassung der ganzen Reise zählt mit – Audit 11, Befund L1)
+    countEpisode(a, a.list.at(-1));
     this.tabs.write();
   }
   drive(money, distance, rnd = Math.random) {
@@ -1626,7 +1628,7 @@ for (const mode of MODES) {
             const era = q.save.era;
             const nr = q.save.album.n + 1;
             q.folge(q.name);
-            items.push({ era, kind: 'folge', v: nr });
+            items.push({ era, kind: 'folge', v: nr, ort: q.name });
           },
         ];
       }
@@ -1714,7 +1716,7 @@ for (const mode of MODES) {
     await w.open('zuletzt');
     await w.idle(rnd);
     const s = stored();
-    const soll = { wallet: 0, visits: {}, upgrades: {}, album: 0 };
+    const soll = { wallet: 0, visits: {}, upgrades: {}, album: 0, orte: {} };
     const nummern = new Set();
     for (const it of items.filter((x) => x.era === s.era)) {
       if (it.kind === 'geld') soll.wallet += it.v;
@@ -1723,13 +1725,18 @@ for (const mode of MODES) {
         soll.upgrades[it.v.id] = (soll.upgrades[it.v.id] || 0) + 1;
       }
       if (it.kind === 'besuch') soll.visits[it.v] = (soll.visits[it.v] || 0) + 1;
-      if (it.kind === 'folge') nummern.add(it.v);
+      if (it.kind === 'folge') {
+        nummern.add(it.v);
+        // (die Zusammenfassung des Albums zählt jede Folge, die eine Seite aufnahm, genau einmal – auch die beiden, die
+        // dieselbe Nummer bekamen und von denen die Liste eine behält: Audit 11, Befund L1)
+        soll.orte[it.ort] = (soll.orte[it.ort] || 0) + 1;
+      }
     }
     soll.wallet = Math.round(soll.wallet * 100) / 100;
     soll.album = nummern.size;
     const sortiert = (o) => JSON.stringify(Object.entries(o).filter(([, v]) => v).sort());
-    const ist = { wallet: s.wallet, visits: s.visits, upgrades: s.upgrades, album: s.album.list.length };
-    const recht = (streams || near(ist.wallet, soll.wallet)) && sortiert(ist.visits) === sortiert(soll.visits) && sortiert(ist.upgrades) === sortiert(soll.upgrades) && ist.album === soll.album;
+    const ist = { wallet: s.wallet, visits: s.visits, upgrades: s.upgrades, album: s.album.list.length, orte: s.album.orte };
+    const recht = (streams || near(ist.wallet, soll.wallet)) && sortiert(ist.visits) === sortiert(soll.visits) && sortiert(ist.upgrades) === sortiert(soll.upgrades) && ist.album === soll.album && sortiert(ist.orte) === sortiert(soll.orte) && sortiert(s.album.ziele) === sortiert(soll.orte) && sortiert(s.album.z) === sortiert(nummern.size || Object.keys(soll.orte).length ? { an: Object.values(soll.orte).reduce((x, y) => x + y, 0) } : {});
     const was = `${label(mode)}, Zufallsablauf mit Zurücksetzen ${seed} (bis ${tabs} Tabs${streams ? ', mit Streams' : ''}${w.lag ? ', Ereignisse verspätet' : ''})`;
     ok(recht, `${was}: Im Speicher ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`);
     ok(!w.errors.length, `${was}: Fehler ${w.errors.map((x) => x.message).join(' | ')}`);

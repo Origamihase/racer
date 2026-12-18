@@ -87,7 +87,9 @@ const AUSBAU = {
   put(AUSBAU);
   const s = loadSave();
   whole(s, 'Stand des Zweigs');
-  ok(s.wallet === 137.42 && same(s.upgrades, MAIN.upgrades) && same(s.album, ALBUM) && s.megafonRefund === 450, 'Stand des Zweigs: Guthaben, Käufe, Album oder die Erstattung gingen verloren');
+  ok(s.wallet === 137.42 && same(s.upgrades, MAIN.upgrades) && same({ n: s.album.n, list: s.album.list }, ALBUM) && s.megafonRefund === 450, 'Stand des Zweigs: Guthaben, Käufe, Album oder die Erstattung gingen verloren');
+  // (ein Album von vor dem 19.12.2026 bekommt seine Zusammenfassung aus der Liste: Audit 11, Befund L1)
+  ok(same(s.album.orte, { Hanau: 1, Würzburg: 1 }) && same(s.album.ziele, s.album.orte) && same(s.album.z, { an: 2 }), `Stand des Zweigs: Zusammenfassung des Albums ${JSON.stringify({ orte: s.album.orte, ziele: s.album.ziele, z: s.album.z })}`);
   ok(s.best.reise === 187400 && s.best.earned === 96.3 && s.best.viewers === 1804 && s.stats.reiseKm === 412.6 && s.stats.runs === 14 && same(s.visits, AUSBAU.visits) && s.settings.facecam === false && s.settings.volume === 0.35, 'Stand des Zweigs: Rekorde, Kilometer, Orte oder Einstellungen gingen verloren');
   ok(storeSave(s) && same(loadSave(), s), 'Gespeichert und geladen ist nicht mehr derselbe Stand');
   ok(retired(JSON.parse(box.get(KEY))).length === 0, 'Stand des Zweigs: Nach dem Speichern stehen die klassischen Felder noch im Speicher');
@@ -422,8 +424,32 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   const r = mergeSave(ur, hier, zwei);
   ok(r.wallet === 100 - 40 + MEGAFON_PRICE && !('megafon' in r.upgrades), `Megafon zweimal erstattet: ${r.wallet} €, ${JSON.stringify(r.upgrades)}`);
 
+  // die Zusammenfassung des Albums (Audit 11, Befund L1): Zähler wie die Besuche, auch wenn die Liste gekürzt ist – je
+  // Seite eine neue Folge in Hanau, wo die Liste nur noch eine von fünf kennt; über saveDelta und applyDelta wie in tabs.js
+  {
+    const { addEpisode } = await import('../src/game/album.js');
+    const { places } = await import('../src/map/graph.js');
+    const hanau = places.findIndex((p) => p.key === 'Hanau');
+    const b0 = parseSave(JSON.stringify({ ...DEFAULT_SAVE, album: { n: 50, list: [{ n: 50, p: 'Hanau', k: 'a', t: 1, u: 1 }], orte: { Hanau: 5, Fulda: 2 }, ziele: { Hanau: 4, Fulda: 2 }, z: { an: 6, aus: 1 } } }));
+    const o = parseSave(JSON.stringify(b0));
+    const t = parseSave(JSON.stringify(b0));
+    addEpisode(o, { place: hanau, t: 2, clock: 1, zustand: 'aus' });
+    addEpisode(t, { place: hanau, t: 3, clock: 1, way: true });
+    const want = { orte: { Hanau: 7, Fulda: 2 }, ziele: { Hanau: 5, Fulda: 2 }, z: { an: 7, aus: 2 } };
+    const sum = (a) => ({ orte: a.orte, ziele: a.ziele, z: a.z });
+    const sortiert = (x) => JSON.stringify(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).sort())])));
+    const m1 = mergeSave(b0, o, t);
+    const m2 = applyDelta(saveDelta(b0, o), t);
+    ok(sortiert(sum(m1.album)) === sortiert(want) && sortiert(sum(m2.album)) === sortiert(want), `Zusammenfassung des Albums zusammengeführt: ${JSON.stringify(sum(m1.album))} / über saveDelta ${JSON.stringify(sum(m2.album))} statt ${JSON.stringify(want)}`);
+    // (eine Änderung ohne neue Folge – die Erklärung bei der Folge in Valletta – zählt nichts dazu)
+    const v = parseSave(JSON.stringify(b0));
+    v.album.list[0].v = 1;
+    const m3 = applyDelta(saveDelta(b0, v), t);
+    ok(sortiert(sum(m3.album)) === sortiert(sum(t.album)) && m3.album.list.find((e) => e.n === 50).v === 1, `Erklärung bei einer Folge ändert die Zusammenfassung: ${JSON.stringify(sum(m3.album))}`);
+  }
+
   // derselbe Stream auf beiden Seiten gebucht: einmal, mit dem vollständigeren Stand
-  const zs = (money, distance, at, extra = {}) => ({ money, distance, peakViewers: 9, naviReached: 1, crashes: 0, tab: 'a', since: 50, at, ...extra });
+  const zs =(money, distance, at, extra = {}) => ({ money, distance, peakViewers: 9, naviReached: 1, crashes: 0, tab: 'a', since: 50, at, ...extra });
   const basis = kopie();
   // a) hier rechnet sein Tab den Stream ab (fertig), drüben bucht ein anderer Tab im selben Augenblick dessen Zwischenstand
   const fertig = JSON.parse(JSON.stringify(basis));

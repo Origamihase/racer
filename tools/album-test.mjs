@@ -53,7 +53,8 @@ const put = (v) => box.set(KEY, typeof v === 'string' ? v : JSON.stringify(v));
 const idx = (key) => places.findIndex((p) => p.key === key);
 
 // --- alte Stände ohne Album -------------------------------------------------------------------------------------------
-ok(same(DEFAULT_SAVE.album, { n: 0, list: [] }), 'Der Standard-Spielstand hat kein leeres Album');
+const LEER = { n: 0, list: [], orte: {}, ziele: {}, z: {} };
+ok(same(DEFAULT_SAVE.album, LEER), 'Der Standard-Spielstand hat kein leeres Album');
 const MAIN = {
   wallet: 137.42, upgrades: { starlink: 1 }, best: { distance: 48211.5, earned: 96.3, viewers: 1804 },
   stats: { runs: 12, totalKm: 301.7, naviReached: 31, crashes: 9 }, settings: { sound: false }, seenIntro: true,
@@ -63,7 +64,7 @@ for (const [what, raw] of [['Stand von main', MAIN], ['Reise vor dem Album', OLD
   box.clear();
   put(raw);
   const s = loadSave();
-  ok(same(s.album, { n: 0, list: [] }), `${what}: Album ist nicht leer (${JSON.stringify(s.album)})`);
+  ok(same(s.album, LEER), `${what}: Album ist nicht leer (${JSON.stringify(s.album)})`);
   ok(s.wallet === 137.42 && s.best.earned === 96.3 && s.stats.runs === 12 && !('distance' in s.best), `${what}: Guthaben oder Rekorde gingen verloren (oder der klassische Rekord blieb)`);
   const c = albumCounts(albumOf(s));
   ok(c.episodes === 0 && c.fountains === 0 && c.missing === places.length && missingPlaces(s.album).length === places.length, `${what}: Zählung ${JSON.stringify(c)}`);
@@ -142,6 +143,74 @@ ok(cleanAlbum({ n: 2, list: [{ n: 2, p: 'Hanau', neu: true }], seite: 3 }).seite
   const len = JSON.stringify(s.album).length;
   ok(len < ALBUM_MAX * 100, `Album mit ${ALBUM_MAX} Folgen braucht ${len} Zeichen`);
   console.log(`Album: ${ALBUM_MAX} Folgen = ${len} Zeichen (${(len / ALBUM_MAX).toFixed(0)} je Folge)`);
+}
+// Über ALBUM_MAX zählt, was für die ganze Reise gilt, weiter (Audit 11, Befund L1, 19.12.2026): Vorher lasen Zahlen
+// des Albums, fehlende Brunnen, Herrn Schönnbruns Suche, die Bieter (navi.js earlier) und „erste Folge an diesem Ort“
+// (Comeback in Valletta) nur die gekürzte Liste – ab Folge 1001 fehlten 180 Brunnen wieder. Jeder Leser, der für die
+// ganze Reise zählt, ist hier dabei; nach dem Kürzen und nach Speichern und Laden muss jeder dasselbe sagen wie ein
+// Album, das nie gekürzt wurde (die Liste ohne Grenze nachgezählt).
+{
+  const { WorldNavi } = await import('../src/game/navi.js');
+  const { suche } = await import('../src/game/album.js');
+  const s = { upgrades: {} };
+  const alle = [];
+  const add = (o) => alle.push(addEpisode(s, { t: T1, clock: 600, kinds: [], ...o }));
+  // jeder Ort einmal (die ersten 50 Brunnen aus, jeder siebte unterwegs), dann ALBUM_MAX + 200 Folgen an 20 Lieblingsorten
+  for (let i = 0; i < places.length; i++) add({ place: i, zustand: i < 50 ? 'aus' : 'an', way: i % 7 === 3 });
+  const gesamt = () => {
+    const orte = new Map();
+    const ziele = new Map();
+    const z = { an: 0, aus: 0, leer: 0, gefroren: 0, kaputt: 0, zaun: 0 };
+    for (const e of alle) {
+      orte.set(e.p, (orte.get(e.p) || 0) + 1);
+      if (!e.w) ziele.set(e.p, (ziele.get(e.p) || 0) + 1);
+      z[e.z || 'an']++;
+    }
+    return { orte, ziele, z };
+  };
+  const sortiert = (m) => JSON.stringify([...m].sort());
+  const pruefe = (a, wann) => {
+    const soll = gesamt();
+    const c = albumCounts(a);
+    ok(c.episodes === alle.length && c.fountains === places.length && c.missing === 0 && missingPlaces(a).length === 0 && missingLine(c.missing) === 'alle Brunnen besucht 🎉', `${wann}: Zählung ${JSON.stringify(c)}, fehlend ${missingPlaces(a).slice(0, 3).map((p) => p.name)}`);
+    ok(sortiert(episodesByPlace(a)) === sortiert(soll.orte), `${wann}: Folgen je Ort weichen ab (Hanau ${episodesByPlace(a).get('Hanau')} statt ${soll.orte.get('Hanau')})`);
+    ok(same(suche(a).z, soll.z), `${wann}: Suche ${JSON.stringify(suche(a).z)} statt ${JSON.stringify(soll.z)}`);
+    const navi = new WorldNavi({ trip: () => null });
+    navi.reset(a);
+    ok(sortiert(navi.earlier) === sortiert(soll.ziele), `${wann}: Die Bieter kennen ${navi.earlier.size} Ziele statt ${soll.ziele.size}`);
+  };
+  pruefe(s.album, `${alle.length} Folgen`);
+  for (let k = 0; s.album.n < ALBUM_MAX + 200 + places.length; k++) add({ place: k % 20, way: k % 9 === 0 });
+  ok(s.album.list.length === ALBUM_MAX && s.album.list[0].n > places.length, `Über ALBUM_MAX: Liste ${s.album.list.length}, erste ${s.album.list[0].n} – der Fall prüft nichts`);
+  pruefe(s.album, `${alle.length} Folgen (Liste gekürzt)`);
+  box.clear();
+  ok(storeSave(s), 'Album über ALBUM_MAX: Speichern schlägt fehl');
+  const geladen = loadSave();
+  pruefe(geladen.album, `${alle.length} Folgen, gespeichert und geladen`);
+  // „erste Folge an diesem Ort“ (spezial.js spezialStart, Comeback in Valletta): War die einzige Folge in Valletta so
+  // früh, dass sie aus der Liste ging, ist die nächste dort nicht das Comeback – das gab es schon
+  const { SpezialPart } = await import('../src/game/parts/spezial.js');
+  const { VALLETTA, isJubilaeum } = await import('../src/game/spezialfolgen.js');
+  const valletta = places.findIndex((p) => VALLETTA.orte.includes(p.key));
+  const folge = (save) => {
+    let e = addEpisode(save, { place: valletta, t: T1, clock: 600 });
+    while (isJubilaeum(e.n)) e = addEpisode(save, { place: valletta, t: T1, clock: 600 });
+    const g = Object.assign(Object.create(SpezialPart.prototype), { save, tvLastBesonderes: null, forceSpezial: null, audio: {}, tvLastRubrik: null });
+    const tv = { n: e.n, place: valletta, rubrik: null, zustand: 'an' };
+    g.spezialStart(tv);
+    return tv.spezial === VALLETTA;
+  };
+  const frisch = { upgrades: {} };
+  addEpisode(frisch, { place: 0, t: T1, clock: 600 });
+  ok(valletta >= 0 && folge(frisch) === true && folge(frisch) === false, 'Comeback in Valletta: Gegenprobe ohne Kürzen – die erste Folge dort ist es nicht, oder die zweite auch (der Fall prüft nichts)');
+  ok(!s.album.list.some((e) => e.p === places[valletta].key) && episodesByPlace(s.album).get(places[valletta].key) === 1, 'Valletta: seine Folge ist nicht aus der Liste gegangen – der Fall prüft nichts');
+  ok(folge(s) === false, `Valletta: Folge ${s.album.n} ist noch einmal das Comeback, obwohl dort schon Folge ${valletta + 1} war`);
+  // Ein Album von vor dem 19.12.2026 (ohne Zusammenfassung) bekommt sie beim Laden aus seiner Liste
+  const alt = cleanAlbum({ n: 9, list: [{ n: 8, p: 'Hanau', z: 'aus' }, { n: 9, p: 'Hanau', w: 1 }, { n: 5, p: 'Kassel' }] });
+  ok(same(alt.orte, { Kassel: 1, Hanau: 2 }) && same(alt.ziele, { Kassel: 1, Hanau: 1 }) && same(alt.z, { an: 2, aus: 1 }), `Altes Album: Zusammenfassung ${JSON.stringify({ orte: alt.orte, ziele: alt.ziele, z: alt.z })}`);
+  // eine kaputte Zusammenfassung zählt mindestens, was die Liste zählt; Unbrauchbares fällt heraus
+  const kaputt = cleanAlbum({ n: 2, list: [{ n: 1, p: 'Hanau' }, { n: 2, p: 'Hanau' }], orte: { Hanau: 1, Kassel: 'x', Fulda: 3, Gießen: -1 }, ziele: 'x', z: { an: 7 } });
+  ok(same(kaputt.orte, { Hanau: 2, Fulda: 3 }) && same(kaputt.ziele, { Hanau: 2 }) && same(kaputt.z, { an: 7 }), `Kaputte Zusammenfassung: ${JSON.stringify({ orte: kaputt.orte, ziele: kaputt.ziele, z: kaputt.z })}`);
 }
 // Streitfragen: Hamburg und Ravensburg immer, der Trinkbrunnen nur, wo einer steht, und dann nicht jedes Mal
 {
