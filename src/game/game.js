@@ -237,6 +237,8 @@ export class Game {
     this.radioIntro = null;
     // (das Umschalten, zu dem die Ansagen gehören – onRadio; radio.tuned zählt über alle Streams weiter)
     this.radioTuned = 0;
+    // (radioFrei hat ein wartendes Lied oben schon freigegeben)
+    this.radioDone = null;
     this.funklochN = 0; // wie viele Funklöcher bisher (OMIs Satz dazu wechselt: BOARD.funkloch)
     this.frogSeen = false; // der Rand hat das Frosch-Flackern in diesem Stream schon erklärt (ereignisse.js)
     // „Hey OMI“ (ereignisse.js heyOmi): die wievielte Bitte, und was OMI seitdem heizt (bis zum Ende des Streams)
