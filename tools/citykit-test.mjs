@@ -8,6 +8,11 @@
 // Angaben (Ursprung, Breite, Tiefe, Höhe) und das Gelände der Wahrzeichen auf offene Ränder. Das Auto mit Surfbrett
 // (carVanSurf) parkt nur in Küstenorten (Steckbrief x 'kueste'; Michael 12.12.: nicht in Hanau oder Petersberg, aber
 // an jeder Küste, auch in Miami).
+//
+// In Teilen (Code-Audit 10, Befund P6, 18.12.2026: in der CI bis 796 s bei einer Grenze von 900 s, in der Rüttel-Probe
+// auf langsameren Rechnern nach 900 s abgebrochen; die Ortspläne aller 427 Orte waren 93 % davon): Die Ortspläne laufen
+// in tools/citykit-orte1-test.mjs bis citykit-orte4-test.mjs, je ein Viertel der Orte (CITYKIT_TEIL=orteK/4), dieser
+// Prüfstand prüft alles andere. CITYKIT_TEIL=alle node tools/citykit-test.mjs prüft alles in einem Lauf.
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
@@ -47,6 +52,15 @@ const { PLACES } = await import(dataPath).catch((e) => {
   process.exit(1);
 });
 const SEEDS = Number(process.argv[3] ?? 12);
+// welcher Teil (siehe oben): '' alles außer den Ortsplänen, 'orteK/N' nur die Ortspläne der Orte i mit i % N = K − 1
+// (und sonst nichts), 'alle' alles
+const TEIL = process.env.CITYKIT_TEIL || '';
+const orteTeil = /^orte(\d+)\/(\d+)$/.exec(TEIL);
+if (TEIL && TEIL !== 'alle' && !(orteTeil && +orteTeil[1] >= 1 && +orteTeil[1] <= +orteTeil[2])) {
+  console.log(`CITYKIT_TEIL „${TEIL}“ gibt es nicht: alle, orteK/N oder nichts`);
+  process.exit(1);
+}
+const ORTE = TEIL === 'alle' ? PLACES : orteTeil ? PLACES.filter((_, i) => i % +orteTeil[2] === +orteTeil[1] - 1) : [];
 const city = createCityKit(W);
 
 let fails = 0;
@@ -107,7 +121,7 @@ function checkLayout(plan, where) {
 }
 const stats = { surf: { seebad: 0, falsch: 0, orte: new Set() }, plans: 0, fountains: 0, kinds: {}, perSize: {}, sight: { min: Infinity, sum: 0, n: 0 }, specials: {} };
 const t0 = Date.now();
-for (const [key, name, lat, lon, cc, n, pop] of PLACES) {
+for (const [key, name, lat, lon, cc, n, pop] of ORTE) {
   const place = { key, name, lat, lon, cc, n, pop };
   for (const size of SIZES) {
     for (let k = 0; k < SEEDS; k++) {
@@ -177,6 +191,37 @@ for (const [key, name, lat, lon, cc, n, pop] of PLACES) {
       if (k === 1) ok(JSON.stringify(city.planTown(place, { size, seed, goal })) === JSON.stringify(plan), `${where}: Plan nicht reproduzierbar`);
     }
   }
+}
+
+// was die Ortspläne gefunden haben (Surfbrett: an jeder Küste dieses Teils eins, in Miami, wenn es dazu gehört)
+if (ORTE.length) {
+  const avg = stats.sight.sum / Math.max(1, stats.sight.n);
+  const kueste = ORTE.filter(([key, name, lat, lon, cc, n, pop]) => L.profileOf({ key, name, lat, lon, cc, n, pop }).kueste).length;
+  ok(stats.surf.falsch === 0, `Surfbrett außerhalb der Küstenorte: ${stats.surf.falsch} Autos`);
+  ok(!kueste || stats.surf.seebad > 0, `kein Surfbrett in den ${kueste} Küstenorten`);
+  ok(!ORTE.some((row) => row[1] === 'Miami') || stats.surf.orte.has('Miami'), 'kein Surfbrett in Miami');
+  console.log(`Surfbrett: ${stats.surf.seebad} Autos in ${stats.surf.orte.size} von ${kueste} Küstenorten (${[...stats.surf.orte].join(', ')}), sonst keins`);
+  console.log(`Orte: ${ORTE.length} von ${PLACES.length}${orteTeil ? ` (Teil ${orteTeil[1]} von ${orteTeil[2]})` : ''} · Pläne: ${stats.plans} (je Ort 4 Größen × ${SEEDS} Keime, mit und ohne Ziel) · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`Brunnen gesamt: ${stats.fountains} · je Größe: ${SIZES.map((s) => `${s} ${(stats.perSize[s] / (ORTE.length * SEEDS)).toFixed(2)}`).join(', ')} je Ort`);
+  console.log('Arten:', Object.entries(stats.kinds).map(([k, v]) => `${k} ${v}`).join(', '));
+  console.log('Sonderbrunnen:', JSON.stringify(stats.specials));
+  console.log(`Hauptbrunnen frei zu sehen ab: mindestens ${stats.sight.min} m, im Mittel ${avg.toFixed(1)} m vor dem Brunnen`);
+}
+if (orteTeil) {
+  console.log(fails ? `${fails} FEHLER` : `Alles in Ordnung: Ortspläne Teil ${orteTeil[1]} von ${orteTeil[2]}.`);
+  process.exit(fails ? 1 : 0);
+}
+// die Teile der Ortspläne zusammen sind jeder Ort genau einmal: Teil 1 bis N von N, je eine Datei (fehlte eine, prüfte
+// niemand ein Viertel der Orte)
+if (!TEIL) {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const hier = new URL('.', import.meta.url);
+  const teile = readdirSync(hier)
+    .filter((f) => /^citykit-orte\d+-test\.mjs$/.test(f))
+    .map((f) => /CITYKIT_TEIL = 'orte(\d+)\/(\d+)'/.exec(readFileSync(new URL(f, hier), 'utf8')))
+    .map((m) => (m ? [+m[1], +m[2]] : null));
+  const N = teile.length;
+  ok(N >= 2 && teile.every((t) => t && t[1] === N) && new Set(teile.map((t) => t && t[0])).size === N && teile.every((t) => t && t[0] >= 1 && t[0] <= N), `Ortspläne: die Teile citykit-orte*-test.mjs decken nicht jeden Ort genau einmal (${JSON.stringify(teile)})`);
 }
 
 // Zielbrunnen: alle Größen, viele Keime, dazu die beiden Sonderorte
@@ -1113,16 +1158,6 @@ for (const e of terrainEdges) {
   ok(!open.length, `${where}: Gelände endet offen (vorn ${e.front.toFixed(2)}, links ${e.left.toFixed(2)}, rechts ${e.right.toFixed(2)} m)`);
 }
 
-const avg = stats.sight.sum / Math.max(1, stats.sight.n);
-ok(stats.surf.falsch === 0, `Surfbrett außerhalb der Küstenorte: ${stats.surf.falsch} Autos`);
-ok(stats.surf.seebad > 0, 'kein Surfbrett in den Küstenorten');
-ok(stats.surf.orte.has('Miami'), 'kein Surfbrett in Miami');
-console.log(`Surfbrett: ${stats.surf.seebad} Autos in ${stats.surf.orte.size} Küstenorten (${[...stats.surf.orte].join(', ')}), sonst keins`);
-console.log(`Orte: ${PLACES.length} · Pläne: ${stats.plans} (je Ort 4 Größen × ${SEEDS} Keime, mit und ohne Ziel) · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-console.log(`Brunnen gesamt: ${stats.fountains} · je Größe: ${SIZES.map((s) => `${s} ${(stats.perSize[s] / (PLACES.length * SEEDS)).toFixed(2)}`).join(', ')} je Ort`);
-console.log('Arten:', Object.entries(stats.kinds).map(([k, v]) => `${k} ${v}`).join(', '));
-console.log('Sonderbrunnen:', JSON.stringify(stats.specials));
-console.log(`Hauptbrunnen frei zu sehen ab: mindestens ${stats.sight.min} m, im Mittel ${avg.toFixed(1)} m vor dem Brunnen`);
 console.log('Lageplan gegen Meshes:', meshChecks.join(' · '));
 console.log('Rastanlagen:', restChecks.join(' · '));
 console.log(`Bausteine: ${blocks} Fassungen, Geometrie im Rahmen von info (Ursprung, w, d, h); ${terrainEdges.length} Gelände ohne offene Ränder`);
@@ -1171,5 +1206,5 @@ console.log(`Bausteine: ${blocks} Fassungen, Geometrie im Rahmen von info (Urspr
 console.log('Zielbrunnen-Arten:', Object.entries(goalKinds).map(([k, v]) => `${k} ${v}`).join(', '));
 console.log(`Orte in der XXL-Welt: ${xxl.towns} mit Insel und als Startort, ${xxl.houses} Häuser, ${xxl.fountains} Brunnen, je einer davon das Ziel auf der Insel, ${xxl.posts} Ladesäulen mit Popcorn-Maschine, am Halt im Seitenfenster bei ${xxl.side.map((d) => d.toFixed(1)).join('–')}°; Lebenslauf: ${xxl.parts} Teile in Schritten gebaut, starr im gescherten Rahmen; Plan in Raten: ${xxl.calls} Aufrufe für Hanau, derselbe Plan; Frankfurt in der Welt nach ${xxl.raten} Bildern geplant (Riegel ${xxl.riegel})`);
 console.log('Hauptbrunnen der Orte (auf der Insel am Ziel):', Object.entries(islands).map(([k, v]) => `${k} ${v}`).join(', '));
-console.log(fails ? `${fails} FEHLER` : 'Alles in Ordnung: jeder Ort hat mindestens einen Brunnen, frei sichtbar und beleuchtet.');
+console.log(fails ? `${fails} FEHLER` : `Alles in Ordnung${ORTE.length ? ': jeder Ort hat mindestens einen Brunnen, frei sichtbar und beleuchtet' : ' (die Ortspläne prüfen citykit-orte1 bis -orte4)'}.`);
 process.exit(fails ? 1 : 0);
