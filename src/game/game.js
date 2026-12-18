@@ -402,6 +402,7 @@ export class Game {
     this.T.bid = this.bidPlan.delay;
     this.roundNew = false;
     this.townT = 0; // Sekunden im Zielort der ersten Runde (updateNavi)
+    this.crossWas = false; // stand im letzten Bild eine Überfahrt fest (updateNavi: frische Pause drüben)
     // Auktion (AUKTION): offen – Gebote ändern das Ziel · fest – Zuschlag erteilt, bis zur Ankunft ändert sich nichts
     // · folge – am Brunnen · fenster – nach der Folge, bis zum ersten Gebot oder bis until · aus – niemand hat
     // geboten, der Stream endet; said: das Ziel, das OMI zuletzt angesagt hat
