@@ -19,9 +19,13 @@
 //   versperrt, das Netz unter dem Seil, der Auffahrschutz, die Vorschau für die Kamera, die Rollen. Dazu, was die
 //   zweite unabhängige Durchsicht und der Dauerlauf danach fanden: dicht hinter und neben dem quer stehenden Mini
 //   Adam, kein Hin und Her zwischen zwei versperrten Spuren, die Polizei bleibt auf ihrer Spur, der Wunsch bleibt
-//   auch im Rollen, frei ist eine Spur nicht für den, der dorthin blinkt, wer wartet, schaut weiter, niemand verhakt
-//   sich, der Unachtsame lässt Platz zum Bremsen, wer herüberzieht, wird gesehen. Zu jeder Lage gehört ihre
-//   Gegenprobe: dieselbe Lage mit ausgeschalteter Regel – dort muss die Prüfung anschlagen.
+//   auch im Rollen, frei ist eine Spur nicht für den, der dorthin blinkt, wer auf einen neben sich wartet, hält an,
+//   niemand verhakt sich, der Unachtsame lässt Platz zum Bremsen, wer herüberzieht, wird gesehen. Und was auf die
+//   Meldung des Eigentümers vom 17.12.2026 folgte („Hier ist gerade ein LKW vom Stand aus nach rechts geslided“ –
+//   „Das war beim Einfädeln vor einer Baustelle“): Wer steht, kommt nicht zur Seite; ausgeschert und zurückgezogen
+//   wird im Rollen und nur, so weit Platz ist; wer dafür zurücksetzen muss, dem machen die hinter ihm Platz; und in
+//   der Baustelle kommt der Nachschub nicht schneller, als dort gefahren wird. Zu jeder Lage gehört ihre Gegenprobe:
+//   dieselbe Lage mit ausgeschalteter Regel – dort muss die Prüfung anschlagen.
 //
 // Die Grenzen in Teil 2 sind gemessene Zahlen mit Abstand nach beiden Seiten; woher jede kommt, steht an ihr
 // (GRENZEN). Gegenprobe: Derselbe Prüfstand läuft auch am Stand vor der Überarbeitung (main 9806ac2, mit diesem
@@ -35,8 +39,9 @@
 //   node tools/verkehrski-test.mjs --zahlen   – dazu jede gemessene Zahl zeigen
 //   … --teil=2 --keime=6 --ab=3 --min=20      – nur ein Teil; Teil 2 mit sechs Keimen ab Keim 3, je 20 Spielminuten
 import { Group } from 'three';
-import { lauf, zusammen, buehne, pkwFahrer, lkwFahrer, LaborVerkehr, Fahrer, Beobachter, autobahnEnde, KMH, LANE } from './lib/verkehrslabor.mjs';
+import { lauf, zusammen, buehne, pkwFahrer, lkwFahrer, masse, LaborVerkehr, Fahrer, Beobachter, autobahnEnde, KMH, LANE } from './lib/verkehrslabor.mjs';
 import { laneOverlap } from '../src/world/traffic.js';
+import { BAU_LEN } from '../src/world/baustelle-plan.js';
 import { Gegenverkehr, GEGEN, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
 import { curveTable, curveAt } from '../src/curve.js';
 import { Trip, PROFILES } from '../src/game/trip.js';
@@ -252,20 +257,21 @@ if (F && (!TEIL || TEIL === 1)) {
 // --- Teil 2: der Verkehr im Labor ------------------------------------------------------------------------------------
 /**
  * Die Grenzen. Gemessen am 17.12.2026 mit diesem Prüfstand (`--teil=2 --zahlen`), jeweils die Spanne über neun Läufe,
- * wie er von selbst läuft (je zwei Keime, `--ab=1` bis `--ab=17`): „neu“ am Stand dieses Prüfstands, „alt“ am Stand
- * vor der Überarbeitung (main 9806ac2), „davor“ am Stand vor dem Zweiten Blick. Jede Grenze liegt zwischen den
- * Spannen, mit Abstand nach beiden Seiten – die Rüttel-Probe verschiebt die Zufallsströme, dann fährt ein anderer
- * Verkehr.
+ * wie er von selbst läuft (je zwei Keime, `--ab=1` bis `--ab=17`): „neu“ am Stand dieses Prüfstands (zuletzt am
+ * 18.12.2026, seit zur Seite nur kommt, wer rollt, und die Baustelle des Labors so weit voraus beginnt wie im Spiel),
+ * „alt“ am Stand vor der Überarbeitung (main 9806ac2), „davor“ am Stand vor dem Zweiten Blick. Jede Grenze liegt
+ * zwischen den Spannen, mit Abstand nach beiden Seiten – die Rüttel-Probe verschiebt die Zufallsströme, dann fährt
+ * ein anderer Verkehr.
  */
 const GRENZEN = {
   // Notbremsungen (stärker als 8 m/s² aus über 18 km/h) je 100 Auto-Kilometer, je Lage. Neu 0 bis 2,1; alt 23 bis 82.
   notbremsung: 10,
   // Anteil der Spurwechsel achtsamer Fahrer, die binnen 8 s wieder zurückführen, ohne dass überholt wurde (%), je
-  // Lage. Neu 2,8 bis 10,1; alt 17,9 bis 29,1. Die Unachtsamen zählen hier nicht mit: Sie wechseln in Mini Adams Nähe
+  // Lage. Neu 2,5 bis 10,1; alt 17,9 bis 29,1. Die Unachtsamen zählen hier nicht mit: Sie wechseln in Mini Adams Nähe
   // nach Laune, und die nächste Laune führt oft gleich zurück (UNACHTSAM in traffic.js) – das ist ihre Rolle im Spiel,
   // und wie lebhaft sie sind, prüft „lebhaft“ unten. Mit ihnen gezählt lag die Lage „zuegig“ (höchste Schwierigkeit,
   // jeder vierte Fahrer unachtsam) in einem der neun Läufe bei 20,3 % und damit über der Grenze, die bis dahin für
-  // alle zusammen galt (19); alle Fahrer zusammen: neu 3,5 bis 20,3, alt 22 bis 42.
+  // alle zusammen galt (19); alle Fahrer zusammen: neu 3,2 bis 20,3, alt 22 bis 42.
   pendeln: 14,
   // So oft versetzt der Verkehr in allen Lagen zusammen (200 Spielminuten, rund 9000 Auto-Kilometer) einen Wagen,
   // weil er sonst in einem anderen gesteckt hätte (sein Netz unter dem Seil). Neu 0 bis 1 (davor 0 bis 4); alt 129
@@ -276,16 +282,19 @@ const GRENZEN = {
   // dort das Netz fast alle). Die Gegenprobe ist die gebaute Lage auf der Rampe (unten): Dort griff das Netz nicht.
   ineinander: 3,
   // So lange steht ein Wagen höchstens am Stück (s), je Lage. Ein Verkehr, der sich festgefahren hat, steht bis zum
-  // Ende des Laufs (600 s): Nur das sieht diese Grenze. Neu höchstens 120 (hinter dem quer stehenden Mini Adam; sonst
-  // höchstens 56); davor 556 bis 588 in der Lage „quer“. Wo sich der Verkehr vor dem Zweiten Blick festfuhr, gilt
+  // Ende des Laufs (600 s): Nur das sieht diese Grenze. Neu höchstens 147 (hinter dem quer stehenden Mini Adam; sonst
+  // höchstens 44); davor 556 bis 588 in der Lage „quer“. Wo sich der Verkehr vor dem Zweiten Blick festfuhr, gilt
   // darunter eine eigene, engere Grenze (stehenLinks, stehenQuer).
   stehen: 300,
-  // Mini Adam steht ganz links: So lange steht hinter ihm höchstens einer (s). Neu 10 bis 31; davor 126 bis 305 – wer
+  // Mini Adam steht ganz links: So lange steht hinter ihm höchstens einer (s). Neu 10 bis 44; davor 126 bis 305 – wer
   // hinter ihm stand, durfte rechts nicht an ihm vorbei.
   stehenLinks: 80,
-  // Mini Adam steht quer über den beiden rechten Spuren: So lange steht hinter ihm höchstens einer (s). Neu 73 bis
-  // 120; davor 556 bis 588 (die Lkw durften nicht um ihn herum, und mit ihnen stand, wer zwischen ihnen war); in den
-  // Gegenproben unten (eine Regel ausgeschaltet, ein Keim) 403 bis 588.
+  // Mini Adam steht quer über den beiden rechten Spuren: So lange steht hinter ihm höchstens einer (s). Neu 83 bis
+  // 147; davor 556 bis 588 (die Lkw durften nicht um ihn herum, und mit ihnen stand, wer zwischen ihnen war); in der
+  // Gegenprobe unten (Lkw dürfen nie nach links, ein Keim) 558 bis 588. Und in der ersten Fassung dieser
+  // Nachbesserung in einem der neun Läufe 573: Ein Sattelzug stand zu dicht hinter Mini Adam und konnte nicht
+  // zurücksetzen, weil hinter ihm immer einer stand (gebaut in Teil 4: „Wer zurücksetzen muss, dem machen die hinter
+  // ihm Platz“).
   stehenQuer: 280,
   // Mini Adam bummelt mit 60 km/h ganz links: So lange hängt höchstens einer hinter ihm, der schneller will (s; auf
   // seiner Spur, näher als 60 m). Neu 0 bis 6,6; davor 45 bis 128, alt 43 bis 82.
@@ -307,6 +316,33 @@ const GRENZEN = {
   // In Mini Adams Nähe wechseln Unachtsame mindestens so viel öfter die Spur als Achtsame (Faktor). Neu 4,0 bis 4,9;
   // alt 2,0 bis 2,4 – dort wechselten auch die Achtsamen dreimal je Minute.
   lebhaft: 3,
+  // Zur Seite nur, so weit einer rollt (der Eigentümer, 17.12.2026: „Hier ist gerade ein LKW vom Stand aus nach rechts
+  // geslided“ – „Das war beim Einfädeln vor einer Baustelle“). Die Grenzen dazu, je Lage; „neu“ über die Keime 1 bis
+  // 18, „bisher“ heißt hier: derselbe Verkehr mit der Regel bis zu diesem Tag (ein Keim je Lage, die Zeichnung über
+  // 18; als Gegenprobe gebaut in Teil 4, „Wer steht, kommt nicht zur Seite“).
+  // So viele Meter kommt ein Wagen weiter zur Seite, als er rollt – auch im Stand. Neu 0, und zwar genau: Die
+  // Querfahrt hängt am gerollten Weg. Bisher 10,6 in der Lage „quer“ und 0,07 in „steht“.
+  gleitet: 0.01,
+  // So viele Grad dreht sich ein Wagen, ohne zu rollen. Neu 0 (er dreht sich je Meter, den er rollt: AUS.dreh in
+  // traffic.js); bisher, mit der Zeichnung bis zu diesem Tag, 71 in der Lage „quer“.
+  drehtImStand: 0.1,
+  // So viele Meter rutscht ein Wagen am Stück quer zu seiner Nase (solange sie mehr als 3° neben dem Weg liegt, den
+  // er rollt: SCHIEF im Labor). Ganz ohne geht es nicht: Wer im Kriechen hinauszieht und auf einen neben sich warten
+  // muss, kommt von da an nicht weiter zur Seite, rollt aber noch aus (warteBremse in traffic.js: aus 3 m/s einen
+  // Meter), und seine Nase dreht erst mit jedem Meter zurück (AUS.dreh) – gerechnet höchstens 0,42 m (ein Pkw auf dem
+  // steilsten Stück seines Wegs, 38°; der Sattelzug 0,20 m). Neu 0 bis 0,25 („quer“; „steht“ bis 0,02, sonst überall
+  // 0); mit der Zeichnung bis zu diesem Tag 2,5 bis 4,3 in den Lagen „steht“, „links“ und „quer“ – überall, wo ein
+  // Pkw im Kriechen die Spur wechselt (sein Weg bis zu 38°, gezeichnet höchstens 8°).
+  rutscht: 0.5,
+  // Der größte Winkel (Grad) zwischen der Richtung, in der ein Wagen gezeichnet ist, und dem Weg, den er rollt – nur
+  // für die gebauten Lagen in Teil 4, in denen keiner auf einen neben sich wartet: Dort zeigt jeder, wohin er rollt
+  // (gemessen höchstens 0,1°; 3° wie SCHIEF im Labor, ab da zählt es als Rutschen). Im Labor ist es der Winkel, mit
+  // dem das Rutschen oben beginnt: bis zu 36°.
+  gierFehler: 3,
+  // Auf so vielen eigenen Längen wechselt einer mindestens die Spur (der Weg, den er rollt, während er zur Seite
+  // kommt). Neu 1,45 bis 11,2 – 1,45 ist der Sattelzug im Kriechen (AUS.laengen in traffic.js: 23,9 m), und zwar
+  // genau; bisher 0,55 („quer“), 0,83 („steht“) und 1,31 („ende“).
+  wechselWeg: 1.44,
 };
 
 const LAGEN = {
@@ -461,18 +497,15 @@ function teil2() {
     const r = erg.quer;
     ok(r.stehMax <= GRENZEN.stehenQuer, `Mini Adam steht quer über zwei Spuren: Hinter ihm stand einer ${f1(r.stehMax, 0)} s am Stück (Grenze ${GRENZEN.stehenQuer} s)`);
     ok(r.roh.rempler === 0 && r.roh.ruecksetzerSpieler === 0, `Mini Adam steht quer über zwei Spuren: ${r.roh.rempler} Rempler, ${r.roh.ruecksetzerSpieler}-mal wurde ein Wagen hinter ihm zurückgesetzt`);
-    // Gegenproben: eine der beiden Regeln ausgeschaltet – dann steht einer bis zum Ende des Laufs. (Die übrigen Regeln
-    // dieser Lage – der Wunsch bleibt, Vortritt, die Spur daneben richtig bewerten – haben ihre gebaute Lage in Teil 4.)
+    // Gegenprobe: Dürfen die Lkw nicht um ihn herum, steht einer bis zum Ende des Laufs. (Die übrigen Regeln dieser
+    // Lage – der Wunsch bleibt, Vortritt, die Spur daneben richtig bewerten, und seit dem 17.12.2026 auch „die Spur
+    // daneben ist auch zu“, auchZu – haben ihre gebaute Lage in Teil 4: Im Labor löst sich die Schlange inzwischen
+    // auch ohne auchZu, siehe dort „Dicht hinter dem quer stehenden Mini Adam“.)
     if (F) {
       const OHNE = {
         'Lkw dürfen nie nach links': class extends LaborVerkehr {
           linkeste(R, c) {
             return c.truck ? 2 : 0;
-          }
-        },
-        'niemand sieht, dass die Spur daneben auch zu ist': class extends LaborVerkehr {
-          auchZu() {
-            return false;
           }
         },
       };
@@ -482,6 +515,27 @@ function teil2() {
         ok(g.stehMax > GRENZEN.stehenQuer, `Mini Adam steht quer, Gegenprobe (${was}): längstens ${f1(g.stehMax, 0)} s gestanden – die Grenze ${GRENZEN.stehenQuer} s sieht es nicht`);
       }
     }
+  }
+  // Zur Seite nur, so weit einer rollt (der Eigentümer, 17.12.2026: „Hier ist gerade ein LKW vom Stand aus nach rechts
+  // geslided“): In keiner Lage kommt ein Wagen weiter zur Seite, als er rollt, keiner dreht sich im Stand, keiner
+  // rutscht mehr als eine Handbreit quer zu seiner Nase (GRENZEN.rutscht sagt, woher der Rest kommt), und für einen
+  // Spurwechsel rollt jeder mindestens anderthalb eigene Längen. (Am Stand vor dieser Nachbesserung alle vier rot,
+  // main 96d450c mit diesem Prüfstand und dem Labor hineinkopiert: hinter dem quer stehenden Mini Adam zusammen
+  // 129,9 m zur Seite, ohne zu rollen, und 647° im Stand gedreht; in fünf Lagen 2,1 bis 2,8 m quer gerutscht; in
+  // dreien ein Spurwechsel auf weniger als einer eigenen Länge. Die Gegenproben im Prüfstand sind die gebauten Lagen
+  // in Teil 4, „Wer steht, kommt nicht zur Seite“ – gemessen mit demselben Beobachter.)
+  {
+    const je = (wert, n) => alle.map(([name, r]) => `${name} ${f1(wert(r), n)}`).join(' · ');
+    const faellt = (schlecht, wert, n) => alle.filter(([, r]) => schlecht(r)).map(([name, r]) => `${name} ${f1(wert(r), n)}`).join(', ');
+    zeige(`zur Seite, ohne zu rollen (m): ${je((r) => r.gleitet, 3)}`);
+    zeige(`im Stand gedreht (Grad): ${je((r) => r.drehtImStand, 2)}`);
+    zeige(`gezeichnet neben dem Weg (Grad, höchstens): ${je((r) => r.gierFehler)}`);
+    zeige(`quer zur eigenen Nase gerutscht (m am Stück, höchstens): ${je((r) => r.rutscht, 2)}`);
+    zeige(`kürzester Spurwechsel (eigene Längen): ${je((r) => r.wechselWegMin, 2)}`);
+    ok(alle.every(([, r]) => r.gleitet <= GRENZEN.gleitet), `Wagen kamen weiter zur Seite, als sie rollten (m; Grenze ${GRENZEN.gleitet}): ${faellt((r) => r.gleitet > GRENZEN.gleitet, (r) => r.gleitet, 3)}`);
+    ok(alle.every(([, r]) => r.drehtImStand <= GRENZEN.drehtImStand), `Wagen drehten sich im Stand (Grad; Grenze ${GRENZEN.drehtImStand}): ${faellt((r) => r.drehtImStand > GRENZEN.drehtImStand, (r) => r.drehtImStand, 2)}`);
+    ok(alle.every(([, r]) => r.rutscht <= GRENZEN.rutscht), `Ein Wagen rutschte quer zu seiner Nase (m am Stück; Grenze ${GRENZEN.rutscht}): ${faellt((r) => r.rutscht > GRENZEN.rutscht, (r) => r.rutscht, 2)}`);
+    ok(alle.every(([, r]) => r.roh.wechselGanz > 0 && r.wechselWegMin >= GRENZEN.wechselWeg), `Ein Wagen wechselte die Spur auf weniger als ${GRENZEN.wechselWeg} eigenen Längen: ${faellt((r) => !(r.roh.wechselGanz > 0 && r.wechselWegMin >= GRENZEN.wechselWeg), (r) => r.wechselWegMin, 2)}`);
   }
   // hinter einem Bummler ganz links hängt niemand lange: Wer schneller will, fährt rechts an Mini Adam vorbei (vor dem
   // Zweiten Blick: rot)
@@ -1321,12 +1375,75 @@ function teil4() {
     ok(frueh >= spaet + 100 && spaet > 0, `Früh einordnen: Der Wechsel beginnt ${f1(frueh, 0)} m vor der Baustelle, im letzten Augenblick wären es ${f1(spaet, 0)} m`);
   }
 
+  // Nachschub in der Baustelle: Wer neu hinzukommt, beginnt in der Gasse höchstens so schnell, wie dort gefahren wird
+  // – und fährt Mini Adam dort seine 80, kommt von hinten niemand: Schneller als er darf dort keiner. Gebaut ist der
+  // echte Nachschub des Verkehrs (nachschub, mit seinem Würfel: je Lage 20 leere Straßen, bis jede voll ist), einmal
+  // mit Mini Adam in der Gasse (er fährt 80), einmal davor (er fährt noch 130 oder 100: Dann warten die Langsameren
+  // voraus – auch in der Gasse).
+  // Gegenprobe: Es zählt nur, was der Neue fahren möchte (so war es bis zum 17.12.2026) – hinter Mini Adam kommen sie
+  // mit über 100 km/h mitten in der Gasse auf die Straße, und voraus stehen sie mit ihrem Wunschtempo darin. Gefunden
+  // hat das die Rüttel-Probe in tools/spielspass-test.mjs („Verkehr in der Baustelle“: 223 Bilder zu schnell).
+  {
+    // (85 km/h: In der Gasse gelten 80, WORK.v in traffic.js – mit derselben Nachsicht wie in spielspass-test)
+    const ZU_SCHNELL = 85 * KMH;
+    const neue = (Verkehr, uAdam, kmh) => {
+      const l = [];
+      for (let keim = 1; keim <= 20; keim++) {
+        const P = adam(0, 2, kmh);
+        const B = buehne({ Verkehr, spieler: P, keim });
+        B.tr.work = { s0: P.s - uAdam };
+        B.spiele(DT);
+        // (40 Würfe: Voll ist die Straße mit 15 Wagen, und nicht jeder Wurf findet Platz)
+        for (let i = 0; i < 40; i++) {
+          const c = B.nachschub();
+          if (c) l.push({ u: c.s - B.tr.work.s0, hinten: c.s < P.s, v: c.speed });
+        }
+      }
+      return l;
+    };
+    const inGasse = (l) => l.filter((o) => o.u >= 0 && o.u <= BAU_LEN);
+    const schnell = (l) => inGasse(l).filter((o) => o.v > ZU_SCHNELL);
+    const kmh = (l) => (l.length ? `${f1(Math.min(...l.map((o) => o.v)) / KMH, 0)} bis ${f1(Math.max(...l.map((o) => o.v)) / KMH, 0)} km/h` : '–');
+    // (wo Mini Adam fährt, in m ab dem Anfang der Verengung, und wie schnell: in der Gasse, und davor so weit, dass
+    // die Neuen voraus – 620 bis 950 m, NACHSCHUB.vorn – in ihr auftauchen)
+    const drin = [200, 400, 600].map((u) => [u, 80]);
+    const davor = [
+      [-700, 130],
+      [-650, 100],
+    ];
+    for (const [Verkehr, was] of [
+      [LaborVerkehr, ''],
+      [
+        class extends LaborVerkehr {
+          wunschBei(wunsch) {
+            return wunsch;
+          }
+        },
+        ', Gegenprobe (es zählt nur der Wunsch)',
+      ],
+    ]) {
+      const a = drin.flatMap((l) => neue(Verkehr, ...l));
+      const b = davor.flatMap((l) => neue(Verkehr, ...l));
+      const hinten = inGasse(a).filter((o) => o.hinten);
+      zeige(`Nachschub in der Baustelle${was}: Mini Adam mit 80 in der Gasse – ${a.length} Neue, davon ${hinten.length} hinter ihm in der Gasse (${kmh(hinten)}); Mini Adam davor – ${b.length} Neue, davon ${inGasse(b).length} in der Gasse (${kmh(inGasse(b))}), zu schnell ${schnell(b).length}`);
+      if (!was) {
+        // (gemessen: 738 Neue, keiner hinter ihm; und 309, davon 189 in der Gasse, alle mit 80 km/h. In der Gegenprobe
+        // kommen 120 hinter ihm in der Gasse auf die Straße, mit 97 bis 135 km/h, und voraus beginnen 173 von 189 zu schnell)
+        ok(a.length >= 100 && hinten.length === 0, `Nachschub in der Baustelle: Mini Adam fährt 80 in der Gasse – von ${a.length} Neuen kamen ${hinten.length} hinter ihm in der Gasse auf die Straße (${kmh(hinten)})`);
+        ok(inGasse(b).length >= 20 && schnell(b).length === 0, `Nachschub in der Baustelle: Mini Adam kommt erst – von ${inGasse(b).length} Neuen in der Gasse beginnen ${schnell(b).length} schneller als 85 km/h (${kmh(inGasse(b))})`);
+      } else {
+        ok(schnell(hinten).length >= 20, `Nachschub in der Baustelle${was}: Hinter Mini Adam kamen in der Gasse nur ${schnell(hinten).length} zu schnell auf die Straße (${kmh(hinten)}) – die Lage sieht den alten Fehler nicht`);
+        ok(schnell(b).length >= 20, `Nachschub in der Baustelle${was}: Voraus begannen in der Gasse nur ${schnell(b).length} zu schnell (${kmh(inGasse(b))}) – die Lage sieht den alten Fehler nicht`);
+      }
+    }
+  }
+
   // Die Vorschau für die Kamera (querIn: Wo steht der Wagen in einer und in zwei Sekunden quer?) stimmt auch, wenn ein
   // Wagen im Kriechen hinüberzieht (mit 5 km/h kommt er nur halb so schnell zur Seite, wie die Uhr seines Wechsels
   // sagt) oder mitten im Wechsel wartet. Gegenprobe: die Rechnung nach der Uhr des Wechsels (so rechnete die Kamera
   // bis zum Zweiten Blick) liegt daneben – im Warten um fast eine ganze Spur. Beide Lagen sind gebaut, mit festen
   // Zeiten: Was ein Wagen unterwegs neu entscheidet (anhalten vor dem, an dem er noch nicht vorbei ist; losrollen,
-  // sobald er frei ist), weiß keine Vorschau – rangiert einer von selbst aus dem Stand hinaus, lag sie in der Messung
+  // sobald er frei ist), weiß keine Vorschau – rollt einer von selbst aus dem Stand wieder los, lag sie in der Messung
   // bis zu 1 m daneben.
   {
     const nachUhr = (ch, tau) => {
@@ -1382,29 +1499,41 @@ function teil4() {
     }
   }
 
-  // Vortritt in der Schlange: Mini Adam steht auf der rechten Spur, dahinter ein Lkw, dahinter ein Pkw. Der Lkw
-  // rangiert zuerst hinaus, der Pkw wartet, bis er drüben ist. Gegenprobe: ohne Vortritt drängt sich der Pkw vorbei
-  // (er ist der Flinkere), und der Lkw kommt erst nach ihm weg.
+  // Vortritt in der Schlange: Mini Adam steht auf der rechten Spur, dahinter ein Lkw, dahinter ein Pkw – jeder mit
+  // dem Abstand, mit dem er im Verkehr dort hält (der Lkw 16,4 m hinter Mini Adam, der Pkw 5,8 m hinter dem Lkw:
+  // ausscherRaum in traffic.js). Links zieht eine Kette vorbei (vier Wagen mit 30 km/h, alle 20 m); der Lkw blinkt
+  // schon dorthin und wartet auf ihr Ende. Der Pkw wartet, bis der Lkw drüben ist, und blinkt bis dahin nicht.
+  // Gegenprobe: ohne Vortritt blinkt er auch, zieht hinter der Kette als Erster hinaus (er ist der Flinkere), und der
+  // Lkw muss ihn erst vorbeilassen.
+  // (Bis zum 17.12.2026 stand der Lkw 5,4 m hinter Mini Adam und rangierte im Stand seitwärts hinaus. So dicht kommt
+  // er nicht mehr heraus, bevor der Pkw hinter ihm weg ist – dann fährt zu Recht der Pkw zuerst.)
   {
     const schlange = (Verkehr) => {
       const P = adam(0, 3, 0);
       const B = buehne({ Verkehr, spieler: P });
-      const lkw = B.auto(-16, 3, 0, { kind: 'lkw', wunsch: 85 });
-      const pkw = B.auto(-30, 3, 0, { wunsch: 130 });
-      // (der Lkw hat sich schon umgesehen und blinkt, wenn der Pkw hinter ihm zum ersten Mal schaut: Der erste Blick
-      // eines Wagens kommt nach 0,5 bis 2,5 s. Schaut der Pkw zufällig vor ihm, gibt es noch keinen Blinker, dem er den
-      // Vortritt lassen könnte, und er zieht zuerst hinaus – so in einer von zwölf Verschiebungen der Rüttel-Probe.)
+      const lkw = B.auto(-50, 3, 0, { kind: 'lkw', wunsch: 85 });
+      lkw.s = P.s - (P.len + lkw.len) / 2 - 16.4;
+      const pkw = B.auto(-80, 3, 0, { wunsch: 130 });
+      pkw.s = lkw.s - (lkw.len + pkw.len) / 2 - 5.8;
+      for (let i = 0; i < 4; i++) B.auto(-20 - i * 20, 2, 30, { bleibt: true });
+      // (beide stehen schon eine Weile, und der Lkw blinkt, wenn der Pkw hinter ihm zum ersten Mal schaut: Der erste
+      // Blick eines Wagens kommt nach 0,5 bis 2,5 s. Schaut der Pkw zufällig vor ihm, gibt es noch keinen Blinker, dem
+      // er den Vortritt lassen könnte – so in einer von zwölf Verschiebungen der Rüttel-Probe.)
+      lkw.steht = pkw.steht = 3;
+      lkw.will = 2;
       pkw.decideIn = 3;
       let tLkw = Infinity;
       let tPkw = Infinity;
       let draengt = false;
+      let blinkt = 0;
       B.spiele(90, (t) => {
         if (tLkw === Infinity && lkw.lane === 2 && !lkw.change) tLkw = t;
         if (tPkw === Infinity && pkw.lane === 2 && !pkw.change) tPkw = t;
         if (tLkw === Infinity && pkw.change && pkw.change.to === 2 && pkw.change.t >= pkw.change.delay) draengt = true;
+        if (tLkw === Infinity && pkw.blink === -1) blinkt += DT;
         return tLkw === Infinity || tPkw === Infinity;
       });
-      return { tLkw, tPkw, draengt };
+      return { tLkw, tPkw, draengt, blinkt };
     };
     class OhneVortritt extends LaborVerkehr {
       vortritt() {
@@ -1413,21 +1542,23 @@ function teil4() {
     }
     const r = schlange(LaborVerkehr);
     const g = schlange(OhneVortritt);
-    zeige(`Schlange hinter Mini Adam: Lkw nach ${f1(r.tLkw)} s drüben, Pkw nach ${f1(r.tPkw)} s (ohne Vortritt: Lkw ${f1(g.tLkw)} s, Pkw ${f1(g.tPkw)} s)`);
-    ok(!r.draengt && r.tLkw < r.tPkw && r.tPkw < 90, `Vortritt in der Schlange: Der Lkw vorn war nach ${f1(r.tLkw)} s drüben, der Pkw hinter ihm nach ${f1(r.tPkw)} s${r.draengt ? ' – und zog schon hinaus, als der Lkw noch nicht drüben war' : ''}`);
-    ok(g.draengt && g.tPkw < g.tLkw, `Vortritt, Gegenprobe (ohne die Regel): Der Pkw drängte sich nicht vor (Lkw ${f1(g.tLkw)} s, Pkw ${f1(g.tPkw)} s)`);
+    zeige(`Schlange hinter Mini Adam: Lkw nach ${f1(r.tLkw)} s drüben, Pkw nach ${f1(r.tPkw)} s, blinkte davor ${f1(r.blinkt)} s (ohne Vortritt: Lkw ${f1(g.tLkw)} s, Pkw ${f1(g.tPkw)} s, blinkte ${f1(g.blinkt)} s)`);
+    ok(!r.draengt && r.blinkt === 0 && r.tLkw < r.tPkw && r.tPkw < 90, `Vortritt in der Schlange: Der Lkw vorn war nach ${f1(r.tLkw)} s drüben, der Pkw hinter ihm nach ${f1(r.tPkw)} s und blinkte davor ${f1(r.blinkt)} s${r.draengt ? ' – und zog schon hinaus, als der Lkw noch nicht drüben war' : ''}`);
+    ok(g.draengt && g.blinkt > 1 && g.tPkw < g.tLkw, `Vortritt, Gegenprobe (ohne die Regel): Der Pkw drängte sich nicht vor (Lkw ${f1(g.tLkw)} s, Pkw ${f1(g.tPkw)} s, blinkte ${f1(g.blinkt)} s)`);
   }
 
   // Der Weg um ein Hindernis, das zwei Spuren versperrt: Mini Adam steht quer über den beiden rechten Spuren, vorn auf
-  // der linken von beiden steht ein Lkw. Er blinkt nach links (nie nach rechts: Dort steht dasselbe Hindernis),
-  // rangiert über die Spur daneben um ihn herum und ist binnen einer halben Minute vorbei. Zwei Gegenproben: Bleiben
-  // Lkw ohne Ausnahme auf den rechten Spuren, steht er für immer (vor dem Zweiten Blick: rot); bewertet er die Spur
-  // daneben ohne den Platz zum Ausscheren, blinkt er nach rechts und zieht dorthin, wo es auch nicht weitergeht.
+  // der linken von beiden steht ein Lkw. Er blinkt nach links (nie nach rechts: Dort steht dasselbe Hindernis), rollt
+  // über die Spur daneben um ihn herum und ist binnen einer halben Minute vorbei. Zwei Gegenproben: Bleiben Lkw ohne
+  // Ausnahme auf den rechten Spuren, steht er für immer (vor dem Zweiten Blick: rot); bewertet er die Spur daneben
+  // ohne den Platz zum Ausscheren, blinkt er nach rechts und zieht dorthin, wo es auch nicht weitergeht – das zeigt
+  // sich, solange er noch heranrollt (70 m dahinter mit 30 km/h: Steht er erst dicht hinter Mini Adam, fehlt ihm für
+  // den Schritt nach rechts ohnehin der Platz, ausscherBedarf).
   {
-    const herum = (Verkehr) => {
+    const herum = (Verkehr, s = -18, kmh = 0) => {
       const P = adam(0, 2.5, 0);
       const B = buehne({ Verkehr, spieler: P });
-      const lkw = B.auto(-18, 2, 0, { kind: 'lkw', wunsch: 85 });
+      const lkw = B.auto(s, 2, kmh, { kind: 'lkw', wunsch: 85 });
       let rechts = 0;
       let vorbei = Infinity;
       B.spiele(60, (t) => {
@@ -1450,11 +1581,13 @@ function teil4() {
       }
     }
     const r = herum(LaborVerkehr);
+    const rollt = herum(LaborVerkehr, -70, 30);
     const g1 = herum(LkwNieLinks);
-    const g2 = herum(WertOhneAusscheren);
-    zeige(`Lkw vor quer stehendem Mini Adam: nach ${f1(r.vorbei)} s vorbei, ${f1(r.rechts)} s nach rechts geblinkt (Lkw nie links: ${f1(g1.vorbei)} s; Wert ohne Ausscheren: ${f1(g2.rechts)} s rechts geblinkt, vorbei nach ${f1(g2.vorbei)} s)`);
-    // (gemessen 13,7 s: gut 2 s stehen, 1,5 s blinken, dann rangieren – eine halbe Minute ist das Doppelte)
-    ok(r.vorbei < 30 && r.rechts === 0, `Hindernis über zwei Spuren: Der Lkw davor war nach ${f1(r.vorbei)} s vorbei und blinkte ${f1(r.rechts)} s nach rechts`);
+    const g2 = herum(WertOhneAusscheren, -70, 30);
+    zeige(`Lkw vor quer stehendem Mini Adam: nach ${f1(r.vorbei)} s vorbei, ${f1(r.rechts)} s nach rechts geblinkt; rollt er heran: ${f1(rollt.vorbei)} s, ${f1(rollt.rechts)} s (Lkw nie links: ${f1(g1.vorbei)} s; Wert ohne Ausscheren: ${f1(g2.rechts)} s rechts geblinkt, vorbei nach ${f1(g2.vorbei)} s)`);
+    // (gemessen 14,4 s: gut 2 s stehen, 1,5 s blinken, dann hinausrollen – eine halbe Minute ist das Doppelte; wer
+    // erst heranrollt, braucht dafür gut 10 s länger: eine Dreiviertelminute)
+    ok(r.vorbei < 30 && r.rechts === 0 && rollt.vorbei < 45 && rollt.rechts === 0, `Hindernis über zwei Spuren: Der Lkw davor war nach ${f1(r.vorbei)} s vorbei und blinkte ${f1(r.rechts)} s nach rechts; rollt er heran, nach ${f1(rollt.vorbei)} s und ${f1(rollt.rechts)} s`);
     ok(g1.vorbei === Infinity, `Hindernis über zwei Spuren, Gegenprobe (Lkw nie links): Der Lkw kam trotzdem vorbei (${f1(g1.vorbei)} s)`);
     ok(g2.rechts > 1, `Hindernis über zwei Spuren, Gegenprobe (Spur daneben ohne den Platz zum Ausscheren bewertet): nur ${f1(g2.rechts)} s nach rechts geblinkt`);
   }
@@ -1551,13 +1684,15 @@ function teil4() {
 
   // Zurückziehen nur, so weit Platz ist: Ein Lkw ist hinter dem quer stehenden Mini Adam schon ein Stück hinausgezogen
   // und steht mit dem Bug neben dessen Heck; links zieht eine Kette Unachtsamer vorbei (13 Wagen mit 30 km/h, alle
-  // 20 m – Achtsame ließen ihn hinein). Nach fünf Sekunden Warten zieht er zurück (AUS.warten), aber nur so weit,
-  // dass zwischen beiden noch Luft bleibt, und ist vorbei, sobald die Kette durch ist. Gegenprobe: Zieht er blind
-  // zurück (wie bis zum 17.12.2026), streift er Mini Adams Heck – so geschehen im Labor (Lage „quer“).
-  // Und die Vorschau für die Kamera (querIn) weiß, dass er dabei stehen bleibt: Solange er zurückzieht, sagt sie
-  // seinen Stand zwei Sekunden später voraus. Gegenprobe: Ohne das Maß, wie weit er zurückkann (change.bis), sähe sie
-  // ihn weiter zurückrollen – eine halbe Wagenbreite daneben. (Vorhersagen über den Augenblick hinweg, in dem er
-  // sich neu entscheidet, zählen nicht: Den kennt keine Vorschau.)
+  // 20 m – Achtsame ließen ihn hinein). Nach fünf Sekunden Warten zieht er zurück (AUS.warten): Er rollt wieder an
+  // und lenkt dabei auf seine Spur zurück – aber nur so weit, dass zwischen beiden noch Luft bleibt; so rollt er an
+  // Mini Adam vorbei. (Bis zum 17.12.2026 rangierte er dafür im Stand zur Seite: Michael, 17.12.2026: „Hier ist
+  // gerade ein LKW vom Stand aus nach rechts geslided“.) Gegenprobe: Zieht er blind zurück, streift er Mini Adams
+  // Heck – so geschehen im Labor (Lage „quer“).
+  // Und die Vorschau für die Kamera (querIn) weiß, dass er dabei seinen Stand zur Seite hält: Solange er zurückzieht,
+  // sagt sie seinen Stand zwei Sekunden später voraus. Gegenprobe: Ohne das Maß, wie weit er zurückkann (change.bis),
+  // sähe sie ihn weiter zurücklenken – eine halbe Wagenbreite daneben. (Vorhersagen über den Augenblick hinweg, in
+  // dem er sich neu entscheidet, zählen nicht: Den kennt keine Vorschau.)
   {
     const zieht = (Verkehr) => {
       const P = adam(0, 2.5, 0);
@@ -1618,12 +1753,79 @@ function teil4() {
     ok(r.ohne > 0.3, `Vorschau beim Zurückziehen, Gegenprobe (ohne das Maß, wie weit er zurückkann): nur ${f1(r.ohne, 2)} m daneben – die Lage unterscheidet die beiden Rechnungen nicht`);
   }
 
-  // Ausscheren in einem Zug: Ein Wagen rollt hinter dem stehenden Mini Adam aus, bleibt mit seinem Abstand stehen und
-  // zieht dann auf die freie Spur daneben – mit dem längsten Wechsel, den sich einer vornimmt (Lkw 5,5 s, Pkw 3,6 s).
-  // Im Kriechen kommt er nur so weit zur Seite, wie er vorankommt; für diesen Wechsel reicht der Platz vor ihm nicht.
-  // Also lenkt er schärfer ein (einlenken) und ist vorbei, ohne noch einmal anzuhalten. Gegenprobe: Bleibt er bei
-  // seinem Vorhaben (wie bis zum 17.12.2026), rollt er bis vor Mini Adams Heck, bleibt schräg stehen und rangiert den
-  // Rest – so standen im Labor hinter dem stehenden Mini Adam fast alle Lkw.
+  // Dasselbe im Rollen, und wer zurückzieht, bremst nicht für den, der drüben neben ihm vorbeifährt: Ein Lkw rollt
+  // mit 30 km/h hinter einem ebenso Langsamen her und ist schon ein Stück nach links hinausgezogen; Mini Adam rollt
+  // mit demselben Tempo rechts neben seinem Heck (auf der Linie zwischen den Spuren, sein Bug 0,3 m vor dem Heck des
+  // Lkw), und links zieht eine Kette Unachtsamer mit 50 km/h vorbei (elf Wagen, alle 25 m: Es ist immer einer neben
+  // ihm). Er zieht zurück, so weit es neben Mini Adam geht, rollt hinter dem Langsamen weiter, bis die Kette durch
+  // ist, und zieht dann hinüber – ohne Mini Adam zu streifen und ohne härter zu bremsen als bequem.
+  // Gegenprobe 1: Zieht er blind zurück, streift er Mini Adam. Gegenprobe 2: Zählen beim Zurückziehen beide Spuren
+  // wie eine (so bis zum 17.12.2026: Wer drüben neben ihm fuhr, war sein Vordermann, sobald dessen Mitte vor seiner
+  // lag – mit einem Abstand unter null), bremst er für jeden der Kette mit aller Kraft, bis er steht.
+  {
+    const zieht = (Verkehr) => {
+      const P = adam(0, 2.5, 30);
+      const B = buehne({ Verkehr, spieler: P });
+      const lkw = B.auto(10, 2, 30, { kind: 'lkw', wunsch: 85 });
+      lkw.s = P.s + (P.len + lkw.len) / 2 - 0.3;
+      // (der Langsame vor ihm, mit dem Abstand, den ein Lkw bei 30 km/h hält: 4 m und 1,7 s, lkwFahrer – einen
+      // halben Meter weniger, so fällt der Lkw eher zurück, als dass er Mini Adam davonrollt)
+      const vorn = B.auto(60, 2, 30, { kind: 'lkw', wunsch: 30, bleibt: true });
+      vorn.s = lkw.s + (lkw.len + vorn.len) / 2 + 4 + 30 * KMH * 1.7 - 0.5;
+      B.wechsle(lkw, 1, { blinken: 0, k: 0.3 });
+      for (let i = 0; i < 11; i++) B.auto(20 - i * 25, 1, 50, { bleibt: true, fahrer: { careless: true } });
+      let luft = Infinity;
+      let rempler = 0;
+      let zurueck = 0;
+      let drueben = Infinity;
+      let bremst = 0;
+      let vMin = Infinity;
+      B.spiele(150, (t, ev) => {
+        const ch = lkw.change;
+        if (ch && ch.rueck) {
+          zurueck += DT;
+          bremst = Math.max(bremst, -lkw.acc);
+        }
+        vMin = Math.min(vMin, lkw.speed);
+        if (Math.abs(lkw.s - P.s) < (lkw.len + P.len) / 2) luft = Math.min(luft, Math.abs(lkw.x - P.x) - (lkw.w + P.w) / 2);
+        for (const e of ev) if (e.type === 'crash') rempler++;
+        if (!ch) {
+          if (lkw.lane === 1) drueben = t;
+          return false;
+        }
+      });
+      return { luft, rempler, zurueck, drueben, bremst, vMin };
+    };
+    class ZiehtBlindZurueck extends LaborVerkehr {
+      zurueckBis() {
+        return 0;
+      }
+    }
+    class BeideSpurenWieEine extends LaborVerkehr {
+      nochImWeg() {
+        return true;
+      }
+    }
+    const r = zieht(LaborVerkehr);
+    const g1 = zieht(ZiehtBlindZurueck);
+    const g2 = zieht(BeideSpurenWieEine);
+    zeige(`Lkw neben dem rollenden Mini Adam zieht zurück: ${f1(r.zurueck)} s lang, engste Luft zur Seite ${f1(r.luft, 2)} m, ${r.rempler} Rempler, bremst dabei höchstens ${f1(r.bremst, 2)} m/s², langsamstes Tempo ${f1(r.vMin / KMH, 0)} km/h, drüben nach ${f1(r.drueben)} s (blind zurück: ${f1(g1.luft, 2)} m, ${g1.rempler} Bilder mit Rempler; beide Spuren wie eine: bremst ${f1(g2.bremst, 2)} m/s², langsamstes Tempo ${f1(g2.vMin / KMH, 0)} km/h)`);
+    // (0,2 m: AUS.luft in traffic.js sind 0,25 m; bequem bremst ein Lkw mit 2 m/s², lkwFahrer – und im Rollen bleibt,
+    // wer schneller ist als im Kriechen: 3 m/s, AUS.kriech. Die Kette braucht eine Dreiviertelminute.)
+    ok(r.zurueck > 1 && r.luft >= 0.2 && r.rempler === 0 && r.drueben < 120, `Zurückziehen neben dem rollenden Mini Adam: ${f1(r.zurueck)} s zurückgezogen, engste Luft ${f1(r.luft, 2)} m, ${r.rempler} Rempler, drüben nach ${f1(r.drueben)} s`);
+    ok(g1.luft < 0 && g1.rempler > 0, `Zurückziehen neben dem rollenden Mini Adam, Gegenprobe (zieht blind zurück): engste Luft ${f1(g1.luft, 2)} m, ${g1.rempler} Rempler – die Lage führt ihn nicht an Mini Adam`);
+    ok(r.bremst < 2 && r.vMin > 3, `Wer zurückzieht, bremst nicht für den, der drüben vorbeifährt: höchstens ${f1(r.bremst, 2)} m/s², langsamstes Tempo ${f1(r.vMin / KMH, 0)} km/h`);
+    ok(g2.bremst > 8 && g2.vMin < 0.5, `Wer zurückzieht, bremst nicht für den, der drüben vorbeifährt, Gegenprobe (beide Spuren wie eine): bremst nur ${f1(g2.bremst, 2)} m/s², langsamstes Tempo ${f1(g2.vMin / KMH, 0)} km/h – die Kette bremst ihn nicht aus`);
+  }
+
+  // Ausscheren in einem Zug: Ein Wagen rollt hinter dem stehenden Mini Adam aus, bleibt hinter ihm stehen und zieht
+  // dann auf die freie Spur daneben – mit dem längsten Wechsel, den sich einer vornimmt (Lkw 5,5 s, Pkw 3,6 s). Zur
+  // Seite kommt er nur, so weit er rollt; also hat er hinter Mini Adam so viel Platz gelassen, wie er dafür braucht
+  // (ausscherRaum), lenkt scharf ein (einlenken) und ist vorbei, ohne noch einmal anzuhalten oder zurückzusetzen.
+  // Gegenprobe 1: Hält er mit dem bloßen Abstand im Stand (Lkw 4 m, Pkw 3 m), reicht der Platz nicht – er muss erst
+  // zurücksetzen. Gegenprobe 2 (Pkw): Bleibt er bei seinem Vorhaben, statt schärfer einzulenken (wie bis zum
+  // 17.12.2026), rollt er bis vor Mini Adams Heck und bleibt schräg stehen. (Ein Lkw lenkt immer so scharf ein, wie
+  // er kann – kriechWeg: anderthalb Längen –, für ihn gibt es diese Gegenprobe nicht.)
   {
     const schert = (Verkehr, kind, dauer) => {
       const P = adam(0, 2, 0);
@@ -1631,17 +1833,20 @@ function teil4() {
       const c = B.auto(-80, 2, 40, { kind, wunsch: 100, bleibt: true });
       B.spiele(40);
       const stand = c.speed < 0.05;
+      const platz = P.s - c.s - (P.len + c.len) / 2;
       B.wechsle(c, 1, { blinken: 0.5, dauer });
       const t0 = B.t;
       let rollte = false;
       let haelt = 0;
+      let zurueck = 0;
       let rempler = 0;
       let luft = Infinity;
       let vorbei = Infinity;
-      B.spiele(60, (t, ev) => {
+      B.spiele(90, (t, ev) => {
         // (steht: langsamer als 0,3 m/s, wie im Verkehr)
         if (c.speed >= 0.3) rollte = true;
         else if (rollte) haelt += DT;
+        zurueck += c.vz * DT;
         for (const e of ev) if (e.type === 'crash') rempler++;
         if (Math.abs(c.s - P.s) < (c.len + P.len) / 2) luft = Math.min(luft, Math.abs(c.x - P.x) - (c.w + P.w) / 2);
         if (c.s - c.len / 2 > P.s + P.len / 2) {
@@ -1649,8 +1854,13 @@ function teil4() {
           return false;
         }
       });
-      return { stand, haelt, rempler, luft, vorbei };
+      return { stand, platz, haelt, zurueck, rempler, luft, vorbei };
     };
+    class OhneAusscherRaum extends LaborVerkehr {
+      ausscherRaum() {
+        return 0;
+      }
+    }
     class LenktNichtEin extends LaborVerkehr {
       einlenken() {}
     }
@@ -1659,13 +1869,384 @@ function teil4() {
       ['Pkw', 'kompakt', 3.6],
     ]) {
       const r = schert(LaborVerkehr, kind, dauer);
-      const g = schert(LenktNichtEin, kind, dauer);
-      zeige(`${wer} schert hinter dem stehenden Mini Adam aus: vorbei nach ${f1(r.vorbei)} s, dabei ${f1(r.haelt)} s gestanden, ${f1(r.luft, 2)} m Luft zur Seite (ohne Einlenken: ${f1(g.vorbei)} s, ${f1(g.haelt)} s gestanden)`);
+      const g1 = schert(OhneAusscherRaum, kind, dauer);
+      const g2 = kind === 'lkw' ? null : schert(LenktNichtEin, kind, dauer);
+      zeige(`${wer} schert hinter dem stehenden Mini Adam aus: hielt ${f1(r.platz)} m hinter ihm, vorbei nach ${f1(r.vorbei)} s, dabei ${f1(r.haelt)} s gestanden, ${f1(r.zurueck)} m zurückgesetzt, ${f1(r.luft, 2)} m Luft zur Seite (mit dem bloßen Abstand: hielt ${f1(g1.platz)} m hinter ihm, ${f1(g1.zurueck)} m zurückgesetzt, vorbei nach ${f1(g1.vorbei)} s${g2 ? `; ohne Einlenken: ${f1(g2.vorbei)} s, ${f1(g2.haelt)} s gestanden, ${f1(g2.zurueck)} m zurückgesetzt` : ''})`);
       // (0,2 m: AUS.luft in traffic.js sind 0,25 m)
-      ok(r.stand && r.haelt === 0 && r.rempler === 0 && r.luft >= 0.2 && r.vorbei < g.vorbei, `Ausscheren in einem Zug (${wer}): ${r.stand ? '' : 'stand vorher nicht, '}${f1(r.haelt)} s noch einmal gestanden, ${r.rempler} Rempler, ${f1(r.luft, 2)} m Luft, vorbei nach ${f1(r.vorbei)} s (ohne Einlenken ${f1(g.vorbei)} s)`);
-      // (wer stehen bleibt, rangiert erst nach AUS.stand = 2 s)
-      ok(g.haelt > 2, `Ausscheren in einem Zug (${wer}), Gegenprobe (lenkt nicht schärfer ein): nur ${f1(g.haelt)} s gestanden – dem Wechsel fehlt in dieser Lage kein Platz`);
+      ok(r.stand && r.haelt === 0 && r.zurueck === 0 && r.rempler === 0 && r.luft >= 0.2 && r.vorbei < g1.vorbei, `Ausscheren in einem Zug (${wer}): ${r.stand ? '' : 'stand vorher nicht, '}${f1(r.haelt)} s noch einmal gestanden, ${f1(r.zurueck)} m zurückgesetzt, ${r.rempler} Rempler, ${f1(r.luft, 2)} m Luft, vorbei nach ${f1(r.vorbei)} s (mit dem bloßen Abstand ${f1(g1.vorbei)} s)`);
+      // (einen Meter: ZURUECK.mehr in traffic.js sind 0,3 m – wem Platz fehlt, der setzt mindestens so weit zurück)
+      ok(g1.platz < r.platz - 1 && g1.zurueck > 1 && g1.rempler === 0, `Ausscheren in einem Zug (${wer}), Gegenprobe (hält mit dem bloßen Abstand im Stand): hielt ${f1(g1.platz)} m hinter ihm (sonst ${f1(r.platz)} m), setzte ${f1(g1.zurueck)} m zurück, ${g1.rempler} Rempler – der Platz reicht auch so`);
+      if (!g2) continue;
+      ok(r.vorbei < g2.vorbei, `Ausscheren in einem Zug (${wer}): vorbei nach ${f1(r.vorbei)} s (ohne Einlenken ${f1(g2.vorbei)} s)`);
+      // (wer mitten im Wechsel stehen bleibt, setzt erst nach AUS.stand = 2 s zurück)
+      ok(g2.haelt > 2, `Ausscheren in einem Zug (${wer}), Gegenprobe (lenkt nicht schärfer ein): nur ${f1(g2.haelt)} s gestanden – dem Wechsel fehlt in dieser Lage kein Platz`);
     }
+  }
+
+  // Wer steht, kommt nicht zur Seite (der Eigentümer, 17.12.2026: „Hier ist gerade ein LKW vom Stand aus nach rechts
+  // geslided“ – „Das war beim Einfädeln vor einer Baustelle“). Die Schlange vor einer Baustelle; Mini Adam steht ein
+  // Stück dahinter und sieht zu. Gemessen wird von außen, mit dem Beobachter des Labors und so, wie Teil 2 es in jeder
+  // Lage tut: die Meter, die einer weiter zur Seite kommt, als er rollt (gleitet), die Grad, um die er sich im Stand
+  // dreht, der größte Winkel zwischen seiner gezeichneten Richtung und seinem Weg, die Meter, die er dabei quer zu
+  // seiner Nase rutscht, und auf wie vielen eigenen Längen er die Spur wechselt (GRENZEN).
+  // Zuerst, aus dem Stand: Der Letzte der Schlange hält, hinter ihm steht ein Sattelzug (dann ein Pkw) mit seinem
+  // Abstand im Stand und blinkt nach rechts; rechts ist frei. Er bleibt zehn Sekunden lang, wo er ist – zum
+  // Hinausrollen fehlt ihm der Platz (ausscherbar).
+  // Dann, im Rollen: Die Schlange rollt, und er zieht hinter ihr nach rechts hinaus – der Sattelzug auf anderthalb
+  // eigenen Längen (AUS.laengen), und beide zeigen dabei, wohin sie rollen. (Vor dem Sattelzug rollt sie mit 12 km/h,
+  // vor dem Pkw mit 8: So langsam zieht auch der Pkw im Kriechen hinaus, scharf eingelenkt – und so langsam, unter
+  // AUS.kriech, hätte der Sattelzug hinter ihr den Platz dafür nicht.)
+  // Zuletzt, mitten im Hinausziehen: Kaum hat der Sattelzug damit begonnen, hält der vor ihm scharf an. Er rollt
+  // heran, so weit es geht, und bleibt schräg stehen – acht Sekunden lang keinen Millimeter zur Seite, keinen Grad
+  // gedreht, und gezeichnet so schräg, wie er zuletzt rollte. Dann geht es weiter, und er rollt hinüber.
+  // Gegenproben, je eine Regel wie bis zum 17.12.2026: (1) Wer länger als zwei Sekunden steht, zieht auch ohne Platz
+  // hinaus und kommt im Stand zur Seite, und im Kriechen gilt für alle der Weg des Pkw (rangiertImStand) – aus dem
+  // Stand gleitet er, und der Sattelzug wechselt im Rollen die Spur auf weniger als einer eigenen Länge. (2) Gezeichnet
+  // wird die Querfahrt, höchstens 8° (zeichnetWieBisher) – der Pkw, der mit fast 30° hinauszieht, steht dabei beinahe
+  // gerade und rutscht quer zu seiner Nase, und der schräg stehende Sattelzug ist gerade gezeichnet. (3) Beides
+  // zusammen – der Gleitende dreht sich im Stand.
+  {
+    const rangiertImStand = (Verkehr) =>
+      class extends Verkehr {
+        // (3 m/s: AUS.kriech · 2 s: AUS.stand · ein Viertel: AUS.rangieren, das es nicht mehr gibt)
+        querSchritt(c, dt) {
+          const ch = c.change;
+          const rollt = ch.wartet ? 0 : Math.max(Math.min(1, c.speed / 3), c.steht > 2 ? 0.25 : 0);
+          return (((ch.rueck ? -1.4 : 1) * rollt) / ch.dur) * dt;
+        }
+
+        ausscherbar() {
+          return true;
+        }
+      };
+    const zeichnetWieBisher = (Verkehr) =>
+      class extends Verkehr {
+        // (aus der Querfahrt und mindestens 4 m/s, bei 0,14 rad gedeckelt: querYaw in traffic.js bis zum 17.12.2026)
+        place(c, sPlayer) {
+          super.place(c, sPlayer);
+          c.v.group.rotation.y = c.vx ? Math.min(0.14, Math.max(-0.14, -Math.atan(c.vx / Math.max(c.speed, 4)))) : 0;
+        }
+      };
+    const Rangiert = rangiertImStand(LaborVerkehr);
+    const Gezeichnet = zeichnetWieBisher(LaborVerkehr);
+    const Beides = zeichnetWieBisher(Rangiert);
+    // (jeder Stehende gilt gleich als einer, der nicht weiterfährt: stehtFest ohne ZURUECK.geduld; 0,3 m/s: STAND_V)
+    class OhneGeduld extends LaborVerkehr {
+      stehtFest(o) {
+        return !!o && o.speed < 0.3;
+      }
+    }
+    /** Gezeichnete Richtung von c (Grad; nach rechts positiv). */
+    const grad = (c) => (-c.v.group.rotation.y * 180) / Math.PI;
+    /**
+     * Die Schlange: ihr Letzter (vorn) bei 300 m auf der dritten Spur, mit kmh; dahinter c (kind) mit dem Abstand, den
+     * sein Fahrer bei diesem Tempo hält; Mini Adam steht 100 m hinter dem Letzten. Die Baustelle beginnt 300 m weiter
+     * (die beiden linken Spuren enden 50 m vor dem Letzten: WORK.lead).
+     */
+    const schlange = (Verkehr, kind, kmh) => {
+      const P = adam(200, 2, 0);
+      const B = buehne({ Verkehr, spieler: P });
+      B.tr.work = { s0: 600 };
+      const vorn = B.auto(300, 2, kmh, { wunsch: kmh, bleibt: true });
+      const f = kind === 'lkw' ? lkwFahrer() : pkwFahrer();
+      const c = B.auto(vorn.s - (vorn.len + masse(kind).length) / 2 - f.s0 - kmh * KMH * f.T, 2, kmh, { kind, wunsch: 80, bleibt: true });
+      const beob = new Beobachter();
+      return { B, P, vorn, c, beob, bild: (t, ev) => beob.bild(B.tr, P, DT, t, ev) };
+    };
+    /** Was der Beobachter über die Lage sagt. */
+    const gemessen = (beob) => ({ gleitet: beob.m.gleitet, dreht: beob.m.drehtImStand, gier: beob.m.gierFehler, rutscht: beob.m.rutscht, wechsel: beob.m.wechselGanz, weg: beob.m.wechselWegMin });
+    const sauber = (r) => r.gleitet <= GRENZEN.gleitet && r.dreht <= GRENZEN.drehtImStand && r.gier <= GRENZEN.gierFehler && r.rutscht <= GRENZEN.rutscht && r.weg >= GRENZEN.wechselWeg;
+    const zahlen = (r) => `${f1(r.gleitet, 3)} m zur Seite, ohne zu rollen, ${f1(r.dreht, 2)}° im Stand gedreht, ${f1(r.gier)}° neben seinem Weg gezeichnet, ${f1(r.rutscht, 2)} m quer gerutscht${r.wechsel ? `, Spurwechsel auf ${f1(r.weg, 2)} Längen` : ''}`;
+
+    const ausDemStand = (Verkehr, kind) => {
+      const { B, vorn, c, beob, bild } = schlange(Verkehr, kind, 0);
+      // (halt: Er steht, bis es weitergeht – ein Wagen mit Wunschtempo 0 kriecht noch mit 0,1 m/s)
+      vorn.halt = true;
+      const platz = luecke(c, vorn);
+      B.wechsle(c, 3, { blinken: 1.2 });
+      const x0 = c.x;
+      const s0 = c.s;
+      let quer = 0;
+      let zurueck = 0;
+      B.spiele(10, (t, ev) => {
+        bild(t, ev);
+        quer = Math.max(quer, Math.abs(c.x - x0));
+        zurueck = Math.max(zurueck, s0 - c.s);
+      });
+      return { platz, quer, zurueck, ...gemessen(beob) };
+    };
+    const imRollen = (Verkehr, kind, haeltBei = null) => {
+      const { B, vorn, c, beob, bild } = schlange(Verkehr, kind, kind === 'lkw' ? 12 : 8);
+      B.spiele(2, bild);
+      B.wechsle(c, 3, { blinken: 0.5 });
+      const spur = [[c.s, c.x]];
+      const rollt = (t, ev) => {
+        bild(t, ev);
+        spur.push([c.s, c.x]);
+      };
+      /** Die Richtung seines Wegs auf dem letzten halben Meter (Grad; nach rechts positiv). */
+      const zuletzt = () => {
+        const [s1, x1] = spur[spur.length - 1];
+        let i = spur.length - 1;
+        while (i > 0 && s1 - spur[i][0] < 0.5) i--;
+        return (Math.atan((x1 - spur[i][1]) / (s1 - spur[i][0])) * 180) / Math.PI;
+      };
+      let stand = null;
+      if (haeltBei !== null) {
+        // der Letzte hält, sobald c so weit hinausgezogen ist (Anteil seines Wechsels), und beide stehen
+        B.spiele(30, (t, ev) => {
+          rollt(t, ev);
+          if (c.change && c.change.k >= haeltBei) vorn.halt = true;
+          return !(vorn.halt && c.speed === 0 && vorn.speed === 0);
+        });
+        stand = { steht: vorn.halt && c.speed === 0 && !!c.change, k: c.change ? c.change.k : 0, platz: luecke(c, vorn), weg: zuletzt(), grad: grad(c), quer: 0, dreht: 0, rollte: 0 };
+        const dort = { x: c.x, s: c.s, grad: grad(c) };
+        B.spiele(8, (t, ev) => {
+          bild(t, ev);
+          stand.quer = Math.max(stand.quer, Math.abs(c.x - dort.x));
+          stand.rollte = Math.max(stand.rollte, Math.abs(c.s - dort.s));
+          stand.dreht = Math.max(stand.dreht, Math.abs(grad(c) - dort.grad));
+        });
+        vorn.halt = false;
+        vorn.v0 = 30 * KMH;
+      }
+      let drueben = Infinity;
+      const t0 = B.t;
+      B.spiele(60, (t, ev) => {
+        rollt(t, ev);
+        if (!c.change && c.lane === 3) {
+          drueben = t - t0;
+          return false;
+        }
+      });
+      return { stand, drueben, ...gemessen(beob) };
+    };
+
+    for (const [wer, kind] of [
+      ['Sattelzug', 'lkw'],
+      ['Pkw', 'kompakt'],
+    ]) {
+      const lkw = kind === 'lkw';
+      // aus dem Stand
+      const r = ausDemStand(LaborVerkehr, kind);
+      const g1 = ausDemStand(Rangiert, kind);
+      const g3 = ausDemStand(Beides, kind);
+      zeige(`${wer} steht in der Schlange vor der Baustelle (${f1(r.platz)} m hinter dem Letzten) und blinkt nach rechts: in 10 s ${f1(r.quer, 3)} m zur Seite; ${zahlen(r)} (rangiert er im Stand: ${f1(g1.quer, 2)} m zur Seite; ${zahlen(g1)}; dazu gezeichnet wie bisher: ${f1(g3.dreht, 1)}° im Stand gedreht)`);
+      // (ein Millimeter: Er steht, und zur Seite kommt nur, wer rollt)
+      ok(r.quer < 0.001 && sauber(r), `In der Schlange vor der Baustelle (${wer}, aus dem Stand): in 10 s ${f1(r.quer, 3)} m zur Seite gekommen; ${zahlen(r)}`);
+      ok(g1.quer >= 0.001 && g1.gleitet > GRENZEN.gleitet, `In der Schlange vor der Baustelle (${wer}, aus dem Stand), Gegenprobe (rangiert im Stand): ${f1(g1.quer, 3)} m zur Seite gekommen; ${zahlen(g1)} – die Prüfung sieht das Gleiten nicht`);
+      ok(g3.dreht > GRENZEN.drehtImStand, `In der Schlange vor der Baustelle (${wer}, aus dem Stand), Gegenprobe (rangiert im Stand und ist gezeichnet wie bisher): ${f1(g3.dreht, 2)}° im Stand gedreht – die Prüfung sieht das Drehen nicht`);
+      // … und er setzt dafür auch nicht zurück: Der vor ihm steht erst seit eben, es kann gleich weitergehen (im Stau
+      // setzt niemand zurück – erst hinter einem, der ZURUECK.geduld Sekunden steht; das prüfen die Lagen hinter dem
+      // quer stehenden Mini Adam). Gegenprobe: Ohne diese Geduld setzt er binnen der zehn Sekunden zurück.
+      const g4 = ausDemStand(OhneGeduld, kind);
+      zeige(`${wer} in der Schlange, aus dem Stand: in 10 s ${f1(r.zurueck, 3)} m zurückgesetzt (ohne Geduld: ${f1(g4.zurueck, 2)} m)`);
+      // (ein Millimeter: Er steht. Ein Meter: mehr als die 0,3 m, um die jeder mindestens zurücksetzt – ZURUECK.mehr)
+      ok(r.zurueck < 0.001, `In der Schlange vor der Baustelle (${wer}, aus dem Stand): in 10 s ${f1(r.zurueck, 3)} m zurückgesetzt – im Stau setzt niemand zurück`);
+      ok(g4.zurueck > 1, `In der Schlange vor der Baustelle (${wer}, aus dem Stand), Gegenprobe (ohne Geduld): ${f1(g4.zurueck, 2)} m zurückgesetzt – die Prüfung sieht das Zurücksetzen nicht`);
+
+      // im Rollen
+      const q = imRollen(LaborVerkehr, kind);
+      const h1 = imRollen(Rangiert, kind);
+      const h2 = imRollen(Gezeichnet, kind);
+      zeige(`${wer} zieht hinter der rollenden Schlange hinaus: drüben nach ${f1(q.drueben)} s; ${zahlen(q)} (rangiert wie bisher: Spurwechsel auf ${f1(h1.weg, 2)} Längen; gezeichnet wie bisher: ${f1(h2.gier)}° neben seinem Weg, ${f1(h2.rutscht, 2)} m quer gerutscht)`);
+      ok(q.drueben < Infinity && q.wechsel === 1 && sauber(q), `In der Schlange vor der Baustelle (${wer}, im Rollen): ${q.drueben < Infinity ? `drüben nach ${f1(q.drueben)} s` : 'kam nicht hinüber'}, ${q.wechsel} ganze Spurwechsel; ${zahlen(q)}`);
+      // (für den Pkw galt im Kriechen schon immer sein Weg, AUS.kriech mal Dauer. Und der Sattelzug fährt nie steiler
+      // als 13°: Zwischen den 8°, mit denen er bisher höchstens gezeichnet war, und seinem Weg liegt weniger, als die
+      // Grenze zulässt)
+      if (lkw) ok(h1.wechsel === 1 && h1.weg < GRENZEN.wechselWeg, `In der Schlange vor der Baustelle (${wer}, im Rollen), Gegenprobe (im Kriechen gilt für alle der Weg des Pkw): Spurwechsel auf ${f1(h1.weg, 2)} Längen – die Prüfung sieht den zu kurzen Weg nicht`);
+      else ok(h2.gier > GRENZEN.gierFehler && h2.rutscht > GRENZEN.rutscht, `In der Schlange vor der Baustelle (${wer}, im Rollen), Gegenprobe (gezeichnet wie bisher): höchstens ${f1(h2.gier)}° neben seinem Weg gezeichnet, ${f1(h2.rutscht, 2)} m quer gerutscht – die Prüfung sieht es nicht`);
+      if (!lkw) continue;
+
+      // mitten im Hinausziehen (nur der Sattelzug: Ein Pkw ist hinter einem, der beim Hinausziehen noch rollte, seitlich
+      // vorbei, bevor er ihn erreicht)
+      const m = imRollen(LaborVerkehr, kind, 0.05);
+      const m2 = imRollen(Gezeichnet, kind, 0.05);
+      const st = m.stand;
+      zeige(`${wer} mitten im Hinausziehen, die Schlange hält: steht bei ${f1(100 * st.k, 0)} % seines Wechsels ${f1(st.platz, 2)} m hinter dem Letzten, zuletzt mit ${f1(st.weg)}° gerollt, gezeichnet mit ${f1(st.grad)}°; in 8 s ${f1(st.quer, 3)} m zur Seite, ${f1(st.dreht, 2)}° gedreht; danach drüben nach ${f1(m.drueben)} s; ${zahlen(m)} (gezeichnet wie bisher: im Stand mit ${f1(m2.stand.grad)}°)`);
+      // (10°: Der Sattelzug fährt mitten im Wechsel mit 13° – so schräg soll er dort auch stehen. 2°: Mehr liegt
+      // zwischen Weg und Zeichnung auch im Labor kaum, GRENZEN.gierFehler)
+      ok(st.steht && st.k > 0.2 && st.k < 0.8 && st.weg > 10 && Math.abs(st.grad - st.weg) < 2, `In der Schlange vor der Baustelle (${wer}, mitten im Hinausziehen): ${st.steht ? '' : 'blieb nicht stehen, '}bei ${f1(100 * st.k, 0)} % seines Wechsels, zuletzt mit ${f1(st.weg)}° gerollt, gezeichnet mit ${f1(st.grad)}°`);
+      ok(st.quer < 0.001 && st.rollte < 0.001 && st.dreht < 0.01, `In der Schlange vor der Baustelle (${wer}, mitten im Hinausziehen): im Stand ${f1(st.quer, 3)} m zur Seite, ${f1(st.rollte, 3)} m gerollt, ${f1(st.dreht, 2)}° gedreht`);
+      ok(m.drueben < Infinity && m.wechsel === 1 && sauber(m), `In der Schlange vor der Baustelle (${wer}, mitten im Hinausziehen): ${m.drueben < Infinity ? `drüben nach ${f1(m.drueben)} s` : 'kam nicht hinüber'}, ${m.wechsel} ganze Spurwechsel; ${zahlen(m)}`);
+      ok(m2.stand.steht && Math.abs(m2.stand.grad - m2.stand.weg) >= 2, `In der Schlange vor der Baustelle (${wer}, mitten im Hinausziehen), Gegenprobe (gezeichnet wie bisher): zuletzt mit ${f1(m2.stand.weg)}° gerollt, gezeichnet mit ${f1(m2.stand.grad)}° – die Prüfung sieht nicht, dass er gerade gezeichnet ist`);
+    }
+  }
+
+  // Wer zurücksetzen muss, dem machen die hinter ihm Platz. Seit zur Seite nur kommt, wer rollt, muss zurücksetzen,
+  // wer zu dicht hinter Mini Adam steht (ZURUECK) – und kann es nicht, solange hinter ihm einer steht. Die Vermessung
+  // über 18 Keime fand den Knoten (Lage „quer“, Keim 18): Ein Sattelzug hatte seinen Spurwechsel 13,8 m hinter dem
+  // quer stehenden Mini Adam beendet und brauchte 30,4 m; der Sattelzug hinter ihm setzte nach seinen 20 s Geduld für
+  // sich selbst zurück, auf 16,95 m – dem vorderen fehlten zum Zurücksetzen 96 cm –, und zog dann nicht einmal hinaus:
+  // Er rechnete mit dem Platz, den er sich eben geschaffen hatte (hier ginge es ja noch voran). Beide standen bis zum
+  // Ende des Laufs, 573 s, und drei weitere hinter ihnen. Vier Lagen, die ersten beiden hinter dem quer über den
+  // beiden rechten Spuren stehenden Mini Adam, der vorderste Sattelzug 13,8 m hinter ihm:
+  // (1) Hinter ihm stehen zwei Sattelzüge, jeder mit seinem Abstand im Stand (8,9 m). Der vorderste zeigt mit dem
+  // Warnblinker, dass er zurücksetzen will (rueckWunsch); der hinter ihm will es darum auch, der letzte setzt gleich
+  // zurück und dann der mittlere (platzMachen) – nicht erst, wenn seine eigene Geduld um ist. Wer dabei selbst Platz
+  // zum Ausscheren gewinnt, zieht hinaus; am Ende sind alle drei an Mini Adam vorbei. Gegenprobe (niemand macht
+  // Platz): Der mittlere setzt erst nach seinen 20 s Geduld zurück, und dann für sich.
+  // (2) Hinter ihm rollt einer im Schritttempo heran, der auf seiner Spur bleibt (wie eine Kolonne): Er hält so früh,
+  // dass der vorderste zurücksetzen kann (rueckRaum), und der kommt vorbei. Gegenprobe (er hält wie hinter jedem
+  // Stehenden): Der vorderste steht bis zum Ende der Lage.
+  // (3) Ein Sattelzug steht 8,9 m hinter einem, der nicht weiterfährt (schon eine halbe Minute; Mini Adam ist weit
+  // weg). Er setzt zurück, bis ihm der Platz zum Ausscheren reicht, und zieht dann auch hinaus (haeltPlatz).
+  // Gegenprobe (er hält den Platz vor sich nicht frei und rechnet mit ihm): Er setzt zurück und bleibt dann mit dem
+  // Blinker stehen.
+  // (4) Dieselbe Lage, aber der Vordermann will nach sechs Sekunden selbst hinaus und blinkt – gut eine halbe Minute
+  // lang, dann lässt er es. Der Sattelzug setzt gerade zurück; danach lässt er ihm den Vortritt und blinkt selbst
+  // nicht mehr (vortritt). Er bleibt, wo er ist, solange der Vordermann steht, und zieht hinaus, sobald der nicht mehr
+  // blinkt. Gegenprobe (dieselbe): Er rückt wieder auf und muss ein zweites Mal zurücksetzen. So gemessen im Labor,
+  // als die Regel dafür fehlte (Lage „quer“, Keim 1): Ein Sattelzug hatte auf 16,2 m zurückgesetzt, sein Vordermann
+  // begann zu blinken, und er rückte wieder auf 8,4 m auf – der Nächste hinter ihm gleich mit, auf 7,6 m.
+  {
+    class NiemandMachtPlatz extends LaborVerkehr {
+      platzMachen() {}
+
+      rueckRaum() {
+        return 0;
+      }
+    }
+    class HaeltWieImmer extends LaborVerkehr {
+      rueckRaum() {
+        return 0;
+      }
+    }
+    class RechnetMitDemPlatz extends LaborVerkehr {
+      haeltPlatz() {
+        return false;
+      }
+    }
+    const luecke = (a, b) => a.s - b.s - (a.len + b.len) / 2;
+    /** Mini Adam quer über den beiden rechten Spuren, X 13,8 m hinter ihm auf der rechten; dahinter, was folgt(B, X) hinstellt. */
+    const hinterX = (Verkehr, folgt, sek) => {
+      const P = adam(0, 2.5, 0);
+      const B = buehne({ Verkehr, spieler: P });
+      const X = B.auto(-50, 3, 0, { kind: 'lkw', wunsch: 85 });
+      X.s = P.s - (P.len + X.len) / 2 - 13.8;
+      const hinten = folgt(B, X);
+      const wagen = [X, ...hinten];
+      const beob = new Beobachter();
+      const vorbei = wagen.map(() => Infinity);
+      // (was X will: sein Wunsch in Metern und seine Blinker, sobald er ihn hat; wann der hinter ihm zurückzusetzen
+      // beginnt; wie weit X selbst zurücksetzt)
+      const r = { wunsch: 0, blink: 0, ab: Infinity, zurueck: 0, rempler: 0, enge: Infinity };
+      const F = hinten[0];
+      B.spiele(sek, (t, ev) => {
+        for (const e of ev) if (e.type === 'crash') r.rempler++;
+        beob.bild(B.tr, P, DT, t, ev);
+        if (X.rueckWunsch > 0 && !r.wunsch) {
+          r.wunsch = X.rueckWunsch;
+          r.blink = X.blink;
+        }
+        if (F.vz > 0 && r.ab === Infinity) r.ab = t;
+        r.zurueck += X.vz * DT;
+        wagen.forEach((c, i) => {
+          if (vorbei[i] === Infinity && c.s > P.s + (c.len + P.len) / 2 + 2) vorbei[i] = t;
+          if (Math.abs(c.s - P.s) < (c.len + P.len) / 2) r.enge = Math.min(r.enge, Math.abs(c.x - P.x) - (c.w + P.w) / 2);
+        });
+        if (vorbei.every((v) => v < Infinity)) return false;
+      });
+      return { ...r, vorbei, gleitet: beob.m.gleitet, netz: beob.m.ruecksetzer, ineinander: beob.m.ineinander };
+    };
+    const sauber = (r) => r.rempler === 0 && r.netz === 0 && r.ineinander === 0 && r.gleitet <= GRENZEN.gleitet && r.enge >= 0.2;
+    const spaet = (r) => Math.max(...r.vorbei);
+
+    // (1) die Schlange steht
+    const schlange = (B, X) => {
+      const f = [];
+      let vor = X;
+      for (let i = 0; i < 2; i++) {
+        const c = B.auto(-50, 3, 0, { kind: 'lkw', wunsch: 85 });
+        c.s = vor.s - (vor.len + c.len) / 2 - 8.9;
+        f.push(c);
+        vor = c;
+      }
+      return f;
+    };
+    const s1 = hinterX(LaborVerkehr, schlange, 240);
+    const g1 = hinterX(NiemandMachtPlatz, schlange, 240);
+    // (20 s: ZURUECK.geduld in traffic.js – erst danach setzt einer für sich selbst zurück. Für den vor ihm tut er es
+    // gleich: Jeder der drei entscheidet spätestens alle 1,6 s, der letzte setzt gut 9 m zurück, bis der mittlere
+    // Platz hat – zusammen höchstens 17 s; gemessen 14,8 s, in der Gegenprobe 21,3 s)
+    const gleich = (r) => r.ab < 20;
+    zeige(`hinter dem, der zurücksetzen muss, steht die Schlange: Er will ${f1(s1.wunsch)} m zurück (Blinker ${s1.blink}), der hinter ihm setzt nach ${f1(s1.ab)} s zurück; er selbst setzt ${f1(s1.zurueck)} m zurück; vorbei nach ${s1.vorbei.map((v) => f1(v)).join(', ')} s; engste Luft neben Mini Adam ${f1(s1.enge, 2)} m (niemand macht Platz: der hinter ihm setzt nach ${f1(g1.ab)} s zurück; vorbei nach ${g1.vorbei.map((v) => f1(v)).join(', ')} s)`);
+    ok(s1.wunsch > 0 && s1.blink === 2, `Hinter dem, der zurücksetzen muss, steht die Schlange: Er will ${f1(s1.wunsch)} m zurück und zeigt es nicht mit dem Warnblinker (Blinker ${s1.blink})`);
+    ok(gleich(s1), `Hinter dem, der zurücksetzen muss, steht die Schlange: Der hinter ihm setzt erst nach ${f1(s1.ab)} s zurück – so lange wartet er auch für sich selbst`);
+    // (die Lage läuft vier Minuten; gemessen sind alle drei nach anderthalb vorbei)
+    ok(spaet(s1) < 240 && s1.zurueck > s1.wunsch - 0.5 && sauber(s1), `Hinter dem, der zurücksetzen muss, steht die Schlange: vorbei nach ${s1.vorbei.map((v) => f1(v)).join(', ')} s, er setzte ${f1(s1.zurueck)} m zurück; ${s1.rempler} Rempler, ${s1.netz}-mal versetzt, ${s1.ineinander}-mal ineinander, ${f1(s1.gleitet, 3)} m geglitten, engste Luft ${f1(s1.enge, 2)} m`);
+    ok(!gleich(g1), `Hinter dem, der zurücksetzen muss, steht die Schlange, Gegenprobe (niemand macht Platz): Der hinter ihm setzt nach ${f1(g1.ab)} s zurück – die Lage braucht die Regel nicht`);
+
+    // (2) einer rollt heran und bleibt auf seiner Spur
+    // (mit 10 km/h aus 40 m: Bis X festsitzt und es zeigt, nach 2 bis 3,6 s, ist er 34 bis 30 m hinter ihm – zu nah,
+    // als dass X vor ihm noch zurücksetzen dürfte, ZURUECK.frei, und weit genug, um bequem früher zu halten)
+    const kommt = (B, X) => {
+      const c = B.auto(-150, 3, 10, { kind: 'lkw', wunsch: 10, bleibt: true });
+      c.s = X.s - (X.len + c.len) / 2 - 40;
+      return [c];
+    };
+    const erster = (r) => r.vorbei[0];
+    const s2 = hinterX(LaborVerkehr, kommt, 150);
+    const g2 = hinterX(HaeltWieImmer, kommt, 150);
+    zeige(`hinter dem, der zurücksetzen muss, rollt einer heran: Er setzt ${f1(s2.zurueck)} m zurück und ist nach ${f1(erster(s2))} s vorbei (der hinter ihm hält wie immer: ${f1(g2.zurueck)} m zurückgesetzt, vorbei nach ${f1(erster(g2))} s)`);
+    // (die Lage läuft zweieinhalb Minuten; gemessen ist er nach einer vorbei)
+    ok(erster(s2) < 150 && s2.zurueck > s2.wunsch - 0.5 && s2.rempler === 0 && s2.netz === 0 && s2.gleitet <= GRENZEN.gleitet, `Hinter dem, der zurücksetzen muss, rollt einer heran: ${erster(s2) < 150 ? `vorbei nach ${f1(erster(s2))} s` : 'kam nicht vorbei'}, ${f1(s2.zurueck)} m zurückgesetzt (er wollte ${f1(s2.wunsch)}); ${s2.rempler} Rempler, ${s2.netz}-mal versetzt`);
+    ok(erster(g2) === Infinity && g2.zurueck < 0.5, `Hinter dem, der zurücksetzen muss, rollt einer heran, Gegenprobe (der hält wie hinter jedem Stehenden): ${erster(g2) < Infinity ? `vorbei nach ${f1(erster(g2))} s` : 'kam nicht vorbei'}, ${f1(g2.zurueck)} m zurückgesetzt – die Lage braucht die Regel nicht`);
+
+    // (3) wer zurückgesetzt hat, zieht auch hinaus – (4) und rückt nicht wieder auf, solange sein Vordermann blinkt
+    // (blinkt: von wann bis wann der Vordermann nach links blinkt, s. Er hält und entscheidet nicht selbst, halt:
+    // Sein Wunsch ist der der Lage)
+    const hinaus = (Verkehr, blinkt = null) => {
+      const P = adam(-200, 0, 0);
+      const B = buehne({ Verkehr, spieler: P });
+      const vorn = B.auto(0, 3, 0, { kind: 'lkw', wunsch: 85, bleibt: true });
+      vorn.halt = true;
+      // (er steht schon eine halbe Minute: länger als ZURUECK.geduld)
+      vorn.steht = 30;
+      const c = B.auto(-50, 3, 0, { kind: 'lkw', wunsch: 85 });
+      c.s = vorn.s - (vorn.len + c.len) / 2 - 8.9;
+      // (mal: so oft setzt er zurück · auf: so weit rückt er nach dem ersten Mal wieder auf, solange der Vordermann
+      // blinkt · stumm: so lange blinkt er dabei selbst nicht)
+      const r = { zurueck: 0, vorbei: Infinity, platz: 0, mal: 0, auf: 0, stumm: 0 };
+      let setzt = false;
+      let hinten = null;
+      B.spiele(120, (t) => {
+        if (blinkt) vorn.will = t >= blinkt[0] && t < blinkt[1] ? 2 : null;
+        if (c.vz > 0 && !setzt) r.mal++;
+        if (setzt && c.vz <= 0 && hinten === null) hinten = c.s;
+        setzt = c.vz > 0;
+        r.zurueck += c.vz * DT;
+        if (c.vz > 0) r.platz = luecke(vorn, c);
+        if (hinten !== null && blinkt && t < blinkt[1]) {
+          r.auf = Math.max(r.auf, c.s - hinten);
+          if (c.blink === 0) r.stumm += DT;
+        }
+        if (c.s > vorn.s + (c.len + vorn.len) / 2 + 2) {
+          r.vorbei = t;
+          return false;
+        }
+      });
+      return r;
+    };
+    const s3 = hinaus(LaborVerkehr);
+    const g3 = hinaus(RechnetMitDemPlatz);
+    zeige(`hinter einem, der nicht weiterfährt: Der Sattelzug setzt ${f1(s3.zurueck)} m zurück (dann ${f1(s3.platz)} m Platz) und ist nach ${f1(s3.vorbei)} s vorbei (rechnet er mit dem Platz vor sich: ${f1(g3.zurueck)} m zurückgesetzt, vorbei nach ${f1(g3.vorbei)} s)`);
+    // (die Lage läuft zwei Minuten; gemessen ist er nach 25 s vorbei)
+    ok(s3.zurueck > 1 && s3.vorbei < 120, `Hinter einem, der nicht weiterfährt: ${f1(s3.zurueck)} m zurückgesetzt, ${s3.vorbei < 120 ? `vorbei nach ${f1(s3.vorbei)} s` : 'kam nicht vorbei'}`);
+    ok(g3.zurueck > 1 && g3.vorbei === Infinity, `Hinter einem, der nicht weiterfährt, Gegenprobe (er rechnet mit dem Platz vor sich): ${f1(g3.zurueck)} m zurückgesetzt, ${g3.vorbei < Infinity ? `vorbei nach ${f1(g3.vorbei)} s` : 'kam nicht vorbei'} – die Lage braucht die Regel nicht`);
+
+    // (4) … und der Vordermann will selbst hinaus
+    // (ab 6 s: Da setzt der Sattelzug gerade zurück, von der dritten bis zur elften Sekunde. Bis 45 s: Aufgerückt
+    // wäre er nach zehn Sekunden)
+    const BLINKT = [6, 45];
+    const s4 = hinaus(LaborVerkehr, BLINKT);
+    const g4 = hinaus(RechnetMitDemPlatz, BLINKT);
+    zeige(`hinter einem, der selbst hinauswill: Der Sattelzug setzt ${s4.mal}-mal zurück (${f1(s4.zurueck)} m), rückt danach ${f1(s4.auf, 2)} m auf, blinkt ${f1(s4.stumm)} s lang nicht und ist nach ${f1(s4.vorbei)} s vorbei (hält er den Platz nicht: ${g4.mal}-mal zurückgesetzt, ${f1(g4.zurueck)} m, ${f1(g4.auf, 2)} m aufgerückt, vorbei nach ${f1(g4.vorbei)} s)`);
+    // (5 cm: Er steht. 20 s: Solange der Vordermann blinkt, lässt er ihm den Vortritt – sonst hielte ihn schon sein
+    // eigener Blinker an seinem Platz, und die Lage prüfte die Regel nicht)
+    ok(s4.mal === 1 && s4.auf < 0.05 && s4.stumm > 20 && s4.vorbei < 120, `Hinter einem, der selbst hinauswill: ${s4.mal}-mal zurückgesetzt, danach ${f1(s4.auf, 2)} m wieder aufgerückt, ${f1(s4.stumm)} s lang ohne Blinker, ${s4.vorbei < 120 ? `vorbei nach ${f1(s4.vorbei)} s` : 'kam nicht vorbei'}`);
+    // (1 m: Aufgerückt wäre er um die 8 m, die er zurückgesetzt hat)
+    ok(g4.auf > 1 && g4.mal > 1, `Hinter einem, der selbst hinauswill, Gegenprobe (er hält den Platz vor sich nicht frei): ${f1(g4.auf, 2)} m wieder aufgerückt, ${g4.mal}-mal zurückgesetzt – die Lage braucht die Regel nicht`);
   }
 
   // --- Was die Zweite Durchsicht fand ------------------------------------------------------------------------------
@@ -1675,35 +2256,54 @@ function teil4() {
 
   // Dicht hinter dem quer stehenden Mini Adam: Er steht über zwei Spuren, ein Wagen hält 0,4 bis 2,9 m hinter ihm (nach
   // Mini Adams Bremsung sind es oft zweieinhalb). Sein Weg führt über die Spur daneben, die Mini Adam auch versperrt,
-  // auf die übernächste: zwei Wechsel, dann ist er vorbei, ohne ihn zu berühren. Zwei Gegenproben: Verlangt der Schritt
-  // zur Seite auch zu Mini Adam die Lücke fürs Einscheren (3 m, FAHRER.luecke.stand), bleibt er für immer stehen; zählt
-  // Mini Adam vor ihm schon als „neben ihm“, wenn er näher als 2 m ist, beginnt, wer so nah steht, den Wechsel immer
-  // wieder und bricht ihn ab.
+  // auf die übernächste – und zur Seite kommt er nur, so weit er rollt: Dafür fehlt ihm der Platz. Also setzt er auf
+  // seiner Spur zurück, so weit ihm fehlt (ZURUECK; der Pkw 8 bis 11 m, der Sattelzug 29 bis 32 m), und zieht dann in
+  // zwei Wechseln an ihm vorbei, ohne ihn zu berühren. (Bis zum 17.12.2026 rangierte er aus dem Stand zur Seite.)
+  // Ebenso, wer dort schon mitten im Wechsel steht – Mini Adam ist ihm beim Hinüberziehen vor den Bug gefahren: Er
+  // setzt auf dem Weg zurück, den er gekommen ist, und zieht dann durch.
+  // Drei Gegenproben: Setzt niemand zurück, bleiben alle für immer stehen; zählt Mini Adam vor ihm schon als „neben
+  // ihm“, wenn er näher als 2 m ist (nebenan, so bis zur Zweiten Durchsicht), wartet, wer so nah mitten im Wechsel
+  // steht, für immer auf ihn; und sieht keiner, dass Mini Adam auch die Spur daneben versperrt (auchZu), führt für
+  // ihn kein Weg über sie – er blinkt nicht, setzt nicht zurück und bleibt für immer stehen.
+  // (Die letzte Gegenprobe stand bis zum 17.12.2026 im Labor, Teil 2, Lage „quer“: Ohne die Regel stand dort einer
+  // bis zum Ende des Laufs. Seit jeder hinter Mini Adam genau den Platz lässt, den er zum Ausscheren braucht, zeigt
+  // dem, der an seinem Haltepunkt steht, schon dieser Platz den Weg – von der Spur daneben braucht er weniger –, und
+  // die Schlange im Labor löst sich auch ohne die Regel: längstens 155 s statt 122 s. Die Regel entscheidet nur
+  // noch für den, der dichter steht: gemessen der Pkw näher als 6 m, der Sattelzug näher als 16 m. Das ist diese Lage.)
   {
-    const weg = (Verkehr, kind, quer, spur, abstand) => {
+    const weg = (Verkehr, kind, quer, spur, abstand, k = 0) => {
       const P = adam(0, quer, 0);
       const B = buehne({ Verkehr, spieler: P });
       const c = B.auto(-50, spur, 0, { kind, wunsch: kind === 'lkw' ? 85 : 130 });
       c.s = P.s - (P.len + c.len) / 2 - abstand;
+      // (mitten im Wechsel auf die Spur daneben, die Mini Adam auch versperrt: k vom Weg zur Seite ist getan)
+      if (k) B.wechsle(c, quer > spur ? spur + 1 : spur - 1, { blinken: 0, k });
       let vorbei = Infinity;
       let luft = Infinity;
       let rempler = 0;
       let begonnen = 0;
-      let hatte = false;
+      let zurueck = 0;
+      let hatte = !!c.change;
       B.spiele(90, (t, ev) => {
         for (const e of ev) if (e.type === 'crash') rempler++;
         if (c.change && !hatte) begonnen++;
         hatte = !!c.change;
+        zurueck += c.vz * DT;
         if (Math.abs(c.s - P.s) < (c.len + P.len) / 2) luft = Math.min(luft, Math.abs(c.x - P.x) - (c.w + P.w) / 2);
         if (c.s > P.s + (c.len + P.len) / 2 + 2) {
           vorbei = t;
           return false;
         }
       });
-      return { vorbei, luft, rempler, begonnen };
+      return { vorbei, luft, rempler, begonnen, zurueck };
     };
-    class LueckeAuchZuIhm extends LaborVerkehr {
-      selberVor() {
+    class SetztNichtZurueck extends LaborVerkehr {
+      zuruecksetzbar() {
+        return false;
+      }
+    }
+    class SiehtDanebenNichtZu extends LaborVerkehr {
+      auchZu() {
         return false;
       }
     }
@@ -1718,57 +2318,73 @@ function teil4() {
     // (ein Pkw auf der linken Spur hinter Mini Adam über den beiden linken, ein Lkw auf der rechten hinter ihm über
     // den beiden rechten)
     const lagen = [];
+    const mitten = [];
     for (const [kind, quer, spur] of [
       ['kompakt', 0.5, 0],
       ['lkw', 2.5, 3],
     ]) {
       for (const abstand of [0.4, 1.5, 2.4, 2.9]) lagen.push([kind, quer, spur, abstand]);
+      // (als „neben ihm“ zählte er, wenn er näher als 2 m war; ein Fünftel des Wechsels ist getan)
+      for (const abstand of [0.4, 1.5]) mitten.push([kind, quer, spur, abstand, 0.2]);
     }
     const r = lagen.map((l) => weg(LaborVerkehr, ...l));
-    const g1 = lagen.map((l) => weg(LueckeAuchZuIhm, ...l));
-    // (als „neben ihm“ zählte er, wenn er näher als 2 m war: die Lagen mit 0,4 und 1,5 m)
-    const g2 = lagen.filter((l) => l[3] < 2).map((l) => weg(VorIhmIstNebenIhm, ...l));
-    const spaet = Math.max(...r.map((o) => o.vorbei));
-    const eng = Math.min(...r.map((o) => o.luft));
-    const rempler = r.reduce((n, o) => n + o.rempler, 0);
-    const oft = Math.max(...r.map((o) => o.begonnen));
+    const m = mitten.map((l) => weg(LaborVerkehr, ...l));
+    const g1 = lagen.map((l) => weg(SetztNichtZurueck, ...l));
+    const g2 = mitten.map((l) => weg(VorIhmIstNebenIhm, ...l));
+    const g3 = lagen.map((l) => weg(SiehtDanebenNichtZu, ...l));
+    const alle = [...r, ...m];
+    const spaet = Math.max(...alle.map((o) => o.vorbei));
+    const eng = Math.min(...alle.map((o) => o.luft));
+    const rempler = alle.reduce((n, o) => n + o.rempler, 0);
+    const oft = Math.max(...alle.map((o) => o.begonnen));
     const durch = (g) => g.filter((o) => o.vorbei < Infinity).length;
-    zeige(`dicht hinter dem quer stehenden Mini Adam (${lagen.length} Lagen): vorbei nach höchstens ${f1(spaet)} s, engste Luft zur Seite ${f1(eng, 2)} m, ${rempler} Rempler, höchstens ${oft} Wechsel begonnen (Lücke auch zu ihm verlangt: ${durch(g1)} kamen vorbei; vor ihm zählt als neben ihm, ${g2.length} Lagen: ${durch(g2)} kamen vorbei, ${Math.min(...g2.map((o) => o.begonnen))} bis ${Math.max(...g2.map((o) => o.begonnen))} Wechsel begonnen)`);
-    // (gemessen: der Pkw nach 22 bis 24 s, der Lkw nach 40 bis 41 s – eine Minute ist das Anderthalbfache; 0,2 m:
-    // AUS.luft in traffic.js sind 0,25 m; zwei Wechsel: auf die Spur daneben und auf die übernächste)
-    ok(spaet < 60 && eng >= 0.2 && rempler === 0 && oft <= 2, `Dicht hinter dem quer stehenden Mini Adam: vorbei nach höchstens ${f1(spaet)} s, engste Luft ${f1(eng, 2)} m, ${rempler} Rempler, bis zu ${oft} Wechsel begonnen`);
-    ok(durch(g1) === 0, `Dicht hinter dem quer stehenden Mini Adam, Gegenprobe (die Lücke fürs Einscheren auch zu ihm verlangt): ${durch(g1)} von ${lagen.length} kamen trotzdem vorbei`);
-    // (zehn Anläufe in anderthalb Minuten: gemessen 63)
-    ok(durch(g2) === 0 && g2.every((o) => o.begonnen >= 10), `Dicht hinter dem quer stehenden Mini Adam, Gegenprobe (Mini Adam vor ihm zählt als neben ihm): ${durch(g2)} von ${g2.length} kamen vorbei, ${Math.min(...g2.map((o) => o.begonnen))} Wechsel begonnen – die Lage lässt ihn nicht immer wieder ansetzen`);
+    const von = (g, was, n = 1) => `${f1(Math.min(...g.map((o) => o[was])), n)} bis ${f1(Math.max(...g.map((o) => o[was])), n)}`;
+    zeige(`dicht hinter dem quer stehenden Mini Adam (${lagen.length} Lagen, dazu ${mitten.length} mitten im Wechsel): vorbei nach ${von(r, 'vorbei')} s und ${von(m, 'vorbei')} s, zurückgesetzt ${von(r, 'zurueck')} m und ${von(m, 'zurueck')} m, engste Luft zur Seite ${f1(eng, 2)} m, ${rempler} Rempler, höchstens ${oft} Wechsel begonnen (setzt nicht zurück: ${durch(g1)} kamen vorbei; vor ihm zählt als neben ihm, ${g2.length} Lagen mitten im Wechsel: ${durch(g2)} kamen vorbei; sieht nicht, dass die Spur daneben auch zu ist: ${durch(g3)} kamen vorbei)`);
+    // (die Lage läuft anderthalb Minuten; gemessen: der Pkw nach 25 bis 27 s, der Lkw nach 56 bis 59 s – er setzt bis
+    // zu 32 m zurück, mit 1,2 m/s. 0,2 m: AUS.luft in traffic.js sind 0,25 m; zwei Wechsel: auf die Spur daneben und
+    // auf die übernächste)
+    ok(spaet < 90 && eng >= 0.2 && rempler === 0 && oft <= 2 && alle.every((o) => o.zurueck > 1), `Dicht hinter dem quer stehenden Mini Adam: vorbei nach höchstens ${f1(spaet)} s, zurückgesetzt ${von(alle, 'zurueck')} m, engste Luft ${f1(eng, 2)} m, ${rempler} Rempler, bis zu ${oft} Wechsel begonnen`);
+    ok(durch(g1) === 0, `Dicht hinter dem quer stehenden Mini Adam, Gegenprobe (setzt nicht zurück): ${durch(g1)} von ${lagen.length} kamen trotzdem vorbei`);
+    ok(durch(g2) === 0, `Dicht hinter dem quer stehenden Mini Adam, Gegenprobe (Mini Adam vor ihm zählt als neben ihm): ${durch(g2)} von ${g2.length} kamen trotzdem vorbei – die Lage lässt ihn nicht auf Mini Adam warten`);
+    ok(durch(g3) === 0, `Dicht hinter dem quer stehenden Mini Adam, Gegenprobe (niemand sieht, dass die Spur daneben auch zu ist): ${durch(g3)} von ${lagen.length} kamen trotzdem vorbei – die Lage braucht die Regel nicht`);
   }
 
   // Neben dem quer stehenden Mini Adam: Er ist vor einem Wagen halb auf dessen Spur gezogen und hält; der Länge nach
-  // stehen beide nebeneinander, ein bis zwei Handbreit Luft dazwischen. Der Wagen blinkt und wartet, bis Mini Adam
-  // weiterfährt – einen Wechsel beginnt er nicht: Er zöge in ihn hinein. Gegenprobe: Gilt „hinter dem steht er
-  // ohnehin“ (selberVor) auch für den, der der Länge nach neben ihm steht, beginnt er den Wechsel alle anderthalb
-  // Sekunden neu und bricht ihn wieder ab – so fand es der Dauerlauf.
+  // stehen beide nebeneinander, ein bis zwei Handbreit Luft dazwischen. Einen Wechsel beginnt der Wagen dort nicht –
+  // er zöge in ihn hinein –, und zur Seite kommt er nur, so weit er rollt: Er setzt auf seiner Spur zurück, bis er
+  // hinter Mini Adam Platz zum Ausscheren hat, und zieht dann in zwei Wechseln um ihn herum, ohne ihn zu berühren.
+  // Gegenprobe: Setzt er nicht zurück, steht er neben ihm, bis Mini Adam weiterfährt – so war es bis zum 17.12.2026
+  // (da blinkte er dabei und begann nach dem Fund des Dauerlaufs wenigstens keinen Wechsel mehr).
   {
     const neben = (Verkehr, quer, hinten) => {
       const P = adam(0, quer, 0);
       const B = buehne({ Verkehr, spieler: P });
       const c = B.auto(-50, 0, 0, { wunsch: 130 });
       c.s = P.s - hinten;
-      let begonnen = 0;
+      const luft0 = Math.abs(c.x - P.x) - (c.w + P.w) / 2;
+      let luft = Infinity;
+      let nebenBegonnen = 0;
       let hatte = false;
       let rempler = 0;
-      let blinkt = 0;
-      B.spiele(30, (t, ev) => {
+      let zurueck = 0;
+      let vorbei = Infinity;
+      B.spiele(90, (t, ev) => {
         for (const e of ev) if (e.type === 'crash') rempler++;
-        if (c.change && !hatte) begonnen++;
+        const daneben = Math.abs(c.s - P.s) < (c.len + P.len) / 2;
+        if (c.change && !hatte && daneben) nebenBegonnen++;
         hatte = !!c.change;
-        if (c.blink) blinkt += DT;
+        if (daneben) luft = Math.min(luft, Math.abs(c.x - P.x) - (c.w + P.w) / 2);
+        zurueck += c.vz * DT;
+        if (c.s > P.s + (c.len + P.len) / 2 + 2) {
+          vorbei = t;
+          return false;
+        }
       });
-      return { begonnen, rempler, blinkt };
+      return { nebenBegonnen, rempler, zurueck, vorbei, enger: luft0 - luft };
     };
-    class AuchNebenIhm extends LaborVerkehr {
-      // (2: AUS.stand in traffic.js – so lange steht einer, bevor er rangiert)
-      selberVor(c, U) {
-        return c.steht > 2 && !!U.vor && U.vor === c.vor;
+    class SetztNichtZurueck extends LaborVerkehr {
+      zuruecksetzbar() {
+        return false;
       }
     }
     // (Mini Adam 0,55 und 0,6 Spuren von links: 0,16 und 0,34 m Luft zum Wagen auf der linken Spur; dessen Mitte 0,5
@@ -1776,22 +2392,25 @@ function teil4() {
     const lagen = [];
     for (const quer of [0.55, 0.6]) for (const hinten of [0.5, 3.5]) lagen.push([quer, hinten]);
     const r = lagen.map((l) => neben(LaborVerkehr, ...l));
-    const g = lagen.map((l) => neben(AuchNebenIhm, ...l));
-    const begonnen = r.reduce((n, o) => n + o.begonnen, 0);
+    const g = lagen.map((l) => neben(SetztNichtZurueck, ...l));
+    const begonnen = r.reduce((n, o) => n + o.nebenBegonnen, 0);
     const rempler = r.reduce((n, o) => n + o.rempler, 0);
-    const kurz = Math.min(...r.map((o) => o.blinkt));
-    const selten = Math.min(...g.map((o) => o.begonnen));
-    zeige(`neben dem quer stehenden Mini Adam (${lagen.length} Lagen, je 30 s): ${begonnen} Wechsel begonnen, ${rempler} Rempler, mindestens ${f1(kurz)} s geblinkt (gilt „hinter ihm“ auch neben ihm: mindestens ${selten} Wechsel begonnen)`);
-    // (er blinkt, sobald er zwei Sekunden steht und sich umgesehen hat: 20 der 30 s sind es sicher, gemessen 27)
-    ok(begonnen === 0 && rempler === 0 && kurz > 20, `Neben dem quer stehenden Mini Adam: ${begonnen} Wechsel begonnen, ${rempler} Rempler, mindestens ${f1(kurz)} s geblinkt`);
-    // (alle anderthalb Sekunden einer: gemessen 19 bis 21 in 30 s)
-    ok(selten >= 10, `Neben dem quer stehenden Mini Adam, Gegenprobe („hinter ihm“ gilt auch neben ihm): nur ${selten} Wechsel begonnen – die Lage verleitet ihn nicht`);
+    const spaet = Math.max(...r.map((o) => o.vorbei));
+    const enger = Math.max(...r.map((o) => o.enger));
+    zeige(`neben dem quer stehenden Mini Adam (${lagen.length} Lagen): setzt ${r.map((o) => f1(o.zurueck)).join(', ')} m zurück, vorbei nach ${r.map((o) => f1(o.vorbei)).join(', ')} s, ${begonnen} Wechsel neben ihm begonnen, ${rempler} Rempler, zur Seite höchstens ${f1(enger, 2)} m näher als am Anfang (setzt nicht zurück: vorbei nach ${g.map((o) => f1(o.vorbei)).join(', ')} s)`);
+    // (die Lage läuft anderthalb Minuten, gemessen ist er nach einer halben vorbei; 1 cm: Zur Seite rührt er sich
+    // neben Mini Adam nicht – er rollt gerade zurück)
+    ok(spaet < 90 && begonnen === 0 && rempler === 0 && enger < 0.01 && r.every((o) => o.zurueck > 1), `Neben dem quer stehenden Mini Adam: vorbei nach höchstens ${f1(spaet)} s, ${r.map((o) => f1(o.zurueck)).join(', ')} m zurückgesetzt, ${begonnen} Wechsel neben ihm begonnen, ${rempler} Rempler, zur Seite höchstens ${f1(enger, 2)} m näher als am Anfang`);
+    ok(g.every((o) => o.vorbei === Infinity), `Neben dem quer stehenden Mini Adam, Gegenprobe (setzt nicht zurück): vorbei nach ${g.map((o) => f1(o.vorbei)).join(', ')} s – auch so kommt er um ihn herum`);
   }
 
   // Kein Hin und Her: Mini Adam steht quer über den beiden mittleren Spuren, außen ziehen links und rechts Ketten
   // vorbei (100 km/h, alle 45 m, gut eine Minute lang). Der Wagen hinter ihm nimmt den direkten Weg auf die Außenspur
   // neben sich – ein Wechsel, sobald ihn dort einer hineinlässt. Gegenprobe: Zählt auch der Umweg über die andere Spur,
-  // die Mini Adam versperrt (umweg), zieht er hin und her: Der Schritt dorthin passt immer, dort steht ja niemand.
+  // die Mini Adam versperrt (umweg), nimmt er von der linken der beiden den Umweg nach rechts: Der Schritt dorthin
+  // passt, sobald er dafür zurückgesetzt hat – dort steht ja niemand –, und es zieht ihn nach rechts. (Bis zum
+  // 17.12.2026 rangierte er so aus dem Stand hin und her, fünf- bis siebenmal; seit er zur Seite nur noch kommt, so
+  // weit er rollt, bleibt es bei dem einen Umweg.)
   {
     const herum = (Verkehr, start) => {
       const P = adam(0, 1.5, 0);
@@ -1808,6 +2427,7 @@ function teil4() {
         for (let s = -230 + abstand * (1 + 0.5 * j); s < 60 + abstand; s += abstand) B.auto(s, l, kmh, { bleibt: true });
       });
       let wechsel = 0;
+      let erst = null;
       let hatte = false;
       let vorbei = Infinity;
       let rempler = 0;
@@ -1821,14 +2441,17 @@ function teil4() {
         for (const e of ev) if (e.type === 'crash') rempler++;
         const ch = c.change;
         const zieht = !!ch && ch.t >= ch.delay;
-        if (zieht && !hatte) wechsel++;
+        if (zieht && !hatte) {
+          wechsel++;
+          erst ??= ch.to;
+        }
         hatte = zieht;
         if (c.s > P.s + 10) {
           vorbei = t;
           return false;
         }
       });
-      return { wechsel, vorbei, rempler };
+      return { wechsel, erst, vorbei, rempler };
     };
     class JederUmweg extends LaborVerkehr {
       umweg() {
@@ -1838,10 +2461,11 @@ function teil4() {
     // (einmal von der linken der beiden versperrten Spuren, einmal von der rechten)
     const r = [1, 2].map((start) => herum(LaborVerkehr, start));
     const g = [1, 2].map((start) => herum(JederUmweg, start));
-    zeige(`hinter Mini Adam quer über den mittleren Spuren: ${r.map((o) => o.wechsel).join(' und ')} Wechsel, vorbei nach ${r.map((o) => f1(o.vorbei)).join(' und ')} s (jeder Umweg zählt: ${g.map((o) => o.wechsel).join(' und ')} Wechsel, ${g.map((o) => f1(o.vorbei)).join(' und ')} s)`);
-    ok(r.every((o) => o.wechsel === 1 && o.vorbei < Infinity && o.rempler === 0), `Kein Hin und Her: ${r.map((o) => o.wechsel).join(' und ')} Wechsel hinter dem quer stehenden Mini Adam, vorbei nach ${r.map((o) => f1(o.vorbei)).join(' und ')} s, ${r.reduce((n, o) => n + o.rempler, 0)} Rempler`);
-    // (hin, her und wieder hin sind drei; gemessen fünf bis sieben)
-    ok(g.every((o) => o.wechsel >= 3), `Kein Hin und Her, Gegenprobe (jeder Umweg zählt): nur ${g.map((o) => o.wechsel).join(' und ')} Wechsel – die Lage verleitet nicht zum Pendeln`);
+    zeige(`hinter Mini Adam quer über den mittleren Spuren: ${r.map((o) => o.wechsel).join(' und ')} Wechsel, zuerst auf Spur ${r.map((o) => o.erst).join(' und ')}, vorbei nach ${r.map((o) => f1(o.vorbei)).join(' und ')} s (jeder Umweg zählt: ${g.map((o) => o.wechsel).join(' und ')} Wechsel, zuerst auf Spur ${g.map((o) => o.erst).join(' und ')}, ${g.map((o) => f1(o.vorbei)).join(' und ')} s)`);
+    // (der direkte Weg: von Spur 1 auf die linke Außenspur 0, von Spur 2 auf die rechte 3)
+    ok(r.every((o) => o.wechsel === 1 && o.vorbei < Infinity && o.rempler === 0) && r[0].erst === 0 && r[1].erst === 3, `Kein Hin und Her: ${r.map((o) => o.wechsel).join(' und ')} Wechsel hinter dem quer stehenden Mini Adam, zuerst auf Spur ${r.map((o) => o.erst).join(' und ')}, vorbei nach ${r.map((o) => f1(o.vorbei)).join(' und ')} s, ${r.reduce((n, o) => n + o.rempler, 0)} Rempler`);
+    // (von Spur 1 zuerst auf die andere versperrte Spur 2 und von dort weiter: zwei Wechsel)
+    ok(g[0].erst === 2 && g[0].wechsel >= 2, `Kein Hin und Her, Gegenprobe (jeder Umweg zählt): von Spur 1 zuerst auf Spur ${g[0].erst}, ${g[0].wechsel} Wechsel – die Lage verleitet nicht zum Umweg`);
   }
 
   // Die Polizei im Einsatz bleibt auf ihrer Spur: Sie kommt links von hinten (police), Mini Adam fährt weiter rechts.
@@ -1930,11 +2554,13 @@ function teil4() {
     ok(g.every((o) => o.bilder >= 30), `Frei ist eine Spur nicht für den, der dorthin blinkt, Gegenprobe (zählt nur, wer schon drin ist): nur ${g.map((o) => o.bilder).join(', ')} Bilder lang frei`);
   }
 
-  // Wer auf einen neben sich wartet, schaut weiter nach ihm: Ein Unachtsamer rollt mit 2 m/s, hat drei Zehntel des
-  // Wegs nach links hinter sich, und links zieht eine dichte Kette vorbei (15 bis 25 km/h). Er wartet – und wird dabei
-  // schneller als Schritttempo (AUS.kriech, 3 m/s). Er bleibt trotzdem, wo er ist, bis neben ihm frei ist oder er nach
-  // fünf Sekunden zurückzieht. Gegenprobe: Vergisst er den Nachbarn, sobald er 3 m/s erreicht (so war es: Wer nicht
-  // kriecht und unachtsam ist, schaut nicht), schiebt er sich in die Kette.
+  // Wer auf einen neben sich wartet, hält dafür an: Ein Unachtsamer rollt mit 2 m/s, hat drei Zehntel des Wegs nach
+  // links hinter sich, vor ihm ist frei, und links zieht eine dichte Kette vorbei (15 bis 25 km/h). Er wartet und
+  // bleibt stehen, bis neben ihm frei ist oder er nach fünf Sekunden zurückzieht – in die Kette schiebt er sich nicht.
+  // Gegenprobe: Rollt er beim Warten weiter (so bis zum 17.12.2026, wenn vor ihm frei war), wird er schneller als im
+  // Kriechen (AUS.kriech, 3 m/s); dann schaut ein Unachtsamer nicht mehr zur Seite und schiebt sich in die Kette.
+  // (Die Zweite Durchsicht fand das am 17.12.2026 und behob es mit „wer wartet, schaut weiter“; seit jeder Wartende
+  // anhält, braucht es das nicht mehr.)
   {
     const schiebt = (Verkehr, kettenKmh, abstand) => {
       const B = buehne({ Verkehr });
@@ -1946,11 +2572,13 @@ function teil4() {
       let ineinander = 0;
       let gewartet = 0;
       let schnell = 0;
+      let stand = 0;
       B.spiele(40, () => {
         const ch = a.change;
         if (ch && ch.wartet) {
           gewartet += DT;
           schnell = Math.max(schnell, a.speed);
+          if (a.speed < 0.3) stand += DT;
         }
         for (const o of kette) {
           if (Math.abs(a.s - o.s) >= (a.len + o.len) / 2) continue;
@@ -1959,13 +2587,11 @@ function teil4() {
           if (quer < 0) ineinander++;
         }
       });
-      return { luft, ineinander, gewartet, schnell };
+      return { luft, ineinander, gewartet, schnell, stand };
     };
-    class VergisstDenNachbarn extends LaborVerkehr {
-      // (3: AUS.kriech in traffic.js)
-      wechseln(R, c, dt) {
-        if (c.speed >= 3) c.change.wartet = false;
-        super.wechseln(R, c, dt);
+    class RolltBeimWarten extends LaborVerkehr {
+      warteBremse() {
+        return Infinity;
       }
     }
     const lagen = [
@@ -1974,11 +2600,12 @@ function teil4() {
       [25, 14],
     ];
     const r = lagen.map((l) => schiebt(LaborVerkehr, ...l));
-    const g = lagen.map((l) => schiebt(VergisstDenNachbarn, ...l));
-    zeige(`Unachtsamer wartet mitten im Wechsel neben einer Kette: ${r.map((o) => f1(o.gewartet)).join(', ')} s gewartet, dabei bis ${r.map((o) => f1(o.schnell)).join(', ')} m/s schnell, engste Luft zur Seite ${r.map((o) => f1(o.luft, 2)).join(', ')} m (vergisst er den Nachbarn: ${g.map((o) => f1(o.luft, 2)).join(', ')} m, ${g.map((o) => o.ineinander).join(', ')} Bilder ineinander)`);
-    // (0,2 m: AUS.luft in traffic.js sind 0,25 m; schneller als 3 m/s, AUS.kriech: Erst dann unterscheidet die Lage)
-    ok(r.every((o) => o.schnell > 3 && o.luft >= 0.2 && o.ineinander === 0), `Wer wartet, schaut weiter: engste Luft zur Seite ${r.map((o) => f1(o.luft, 2)).join(', ')} m, ${r.map((o) => o.ineinander).join(', ')} Bilder ineinander (beim Warten bis ${r.map((o) => f1(o.schnell)).join(', ')} m/s schnell)`);
-    ok(g.every((o) => o.luft < 0.2), `Wer wartet, schaut weiter, Gegenprobe (vergisst den Nachbarn ab 3 m/s): engste Luft zur Seite ${g.map((o) => f1(o.luft, 2)).join(', ')} m – die Lage schiebt ihn nicht hinein`);
+    const g = lagen.map((l) => schiebt(RolltBeimWarten, ...l));
+    zeige(`Unachtsamer wartet mitten im Wechsel neben einer Kette: ${r.map((o) => f1(o.gewartet)).join(', ')} s gewartet, davon ${r.map((o) => f1(o.stand)).join(', ')} s im Stand, dabei höchstens ${r.map((o) => f1(o.schnell)).join(', ')} m/s schnell, engste Luft zur Seite ${r.map((o) => f1(o.luft, 2)).join(', ')} m (rollt er beim Warten weiter: bis ${g.map((o) => f1(o.schnell)).join(', ')} m/s, ${g.map((o) => f1(o.luft, 2)).join(', ')} m, ${g.map((o) => o.ineinander).join(', ')} Bilder ineinander)`);
+    // (0,2 m: AUS.luft in traffic.js sind 0,25 m; 2 m/s: so schnell rollt er zu Beginn – schneller wird er beim
+    // Warten nicht; im Stand: langsamer als 0,3 m/s, wie im Verkehr, mindestens eine Sekunde lang)
+    ok(r.every((o) => o.stand > 1 && o.schnell <= 2 && o.luft >= 0.2 && o.ineinander === 0), `Wer wartet, hält an: ${r.map((o) => f1(o.stand)).join(', ')} s im Stand gewartet, dabei höchstens ${r.map((o) => f1(o.schnell)).join(', ')} m/s schnell, engste Luft zur Seite ${r.map((o) => f1(o.luft, 2)).join(', ')} m, ${r.map((o) => o.ineinander).join(', ')} Bilder ineinander`);
+    ok(g.every((o) => o.luft < 0.2), `Wer wartet, hält an, Gegenprobe (rollt beim Warten weiter): engste Luft zur Seite ${g.map((o) => f1(o.luft, 2)).join(', ')} m – die Lage schiebt ihn nicht hinein`);
   }
 
   // Hinter dem stehenden Mini Adam zieht ein Unachtsamer im Kriechen (1,1 m/s) auf die Spur daneben; auf der kommt
@@ -1988,16 +2615,20 @@ function teil4() {
   // er auf jeden, der dicht hinter ihm auf der neuen Spur ist (nebenan ohne imWeg), bleibt er mitten in der Spur vor
   // ihm stehen, und der Hintere steht mit.
   // Dann: Er steht mit dem Bug dicht hinter Mini Adams Heck (0,4 m) und ragt erst knapp in die Spur daneben. Dem
-  // Hinteren reicht die Bremse nicht; er bleibt hinter ihm (das Netz, auffahren), und der Vordere rangiert hinaus.
-  // Gegenprobe: Griff das Netz erst bei 0,2 m Überdeckung zur Seite, rutschte der Hintere neben sein Heck – der eine
-  // wartet auf den neben sich, der andere auf den vor sich, und beide stehen ineinander verhakt, bis Mini Adam fährt.
+  // Hinteren reicht die Bremse nicht; er bleibt hinter ihm (das Netz, auffahren). Weiter kommt der Vordere so nicht –
+  // zur Seite nur, so weit er rollt, und dafür fehlt ihm vor dem Bug der Platz. Der Hintere wartet, bis klar ist, dass
+  // es nicht weitergeht (ZURUECK.geduld, 20 s), und setzt zurück; der Vordere setzt nach, auf seinem Weg bis gerade
+  // in seine Spur, und beide fahren an Mini Adam vorbei. (Bis zum 17.12.2026 rangierte der Vordere aus dem Stand
+  // hinaus.) Gegenprobe: Griff das Netz erst bei 0,2 m Überdeckung zur Seite, rutschte der Hintere neben sein Heck –
+  // beide stehen ineinander verhakt, bis der Hintere zurücksetzt.
   {
-    const hinaus = (Verkehr, bug, k, v, d0) => {
+    const hinaus = (Verkehr, bug, k, v, d0, frei = false) => {
       const P = adam(0, 1, 0);
       const B = buehne({ Verkehr, spieler: P });
       const c = B.auto(-30, 1, 1.1 / KMH, { wunsch: 120, fahrer: { careless: true } });
       c.s = P.s - (c.len + P.len) / 2 - bug;
-      const o = B.auto(-100, 0, v / KMH, { bleibt: true });
+      // (frei: Der Hintere darf selbst die Spur wechseln und zurücksetzen)
+      const o = B.auto(-100, 0, v / KMH, frei ? {} : { bleibt: true });
       o.s = c.s - (c.len + o.len) / 2 - d0;
       B.wechsle(c, 0, { blinken: 0, k });
       let wartetAufIhn = 0;
@@ -2005,7 +2636,7 @@ function teil4() {
       let steht = 0;
       let vorbei = Infinity;
       let rempler = 0;
-      B.spiele(40, (t, ev) => {
+      B.spiele(frei ? 90 : 40, (t, ev) => {
         for (const e of ev) if (e.type === 'crash') rempler++;
         const ch = c.change;
         const laengs = Math.abs(c.s - o.s) - (c.len + o.len) / 2;
@@ -2051,13 +2682,13 @@ function teil4() {
         [18, 14.5],
         [22, 23],
       ];
-      const r2 = knapp.map(([v, d0]) => hinaus(LaborVerkehr, 0.4, 0.47, v, d0));
-      const g2 = knapp.map(([v, d0]) => hinaus(NetzErstBeiUeberdeckung, 0.4, 0.47, v, d0));
+      const r2 = knapp.map(([v, d0]) => hinaus(LaborVerkehr, 0.4, 0.47, v, d0, true));
+      const g2 = knapp.map(([v, d0]) => hinaus(NetzErstBeiUeberdeckung, 0.4, 0.47, v, d0, true));
       zeige(`knapp hinausgeragt vor einem, dem die Bremse nicht reicht: ${r2.map((o) => f1(o.verhakt)).join(', ')} s verhakt, an Mini Adam vorbei nach ${r2.map((o) => f1(o.vorbei)).join(', ')} s (Netz erst bei Überdeckung: ${g2.map((o) => f1(o.verhakt)).join(', ')} s verhakt, vorbei nach ${g2.map((o) => f1(o.vorbei)).join(', ')} s)`);
-      // (gemessen 6,3 s; eine Viertelminute ist gut das Doppelte)
-      ok(r2.every((o) => o.verhakt === 0 && o.rempler === 0 && o.vorbei < 15), `Niemand verhakt sich hinter dem stehenden Mini Adam: ${r2.map((o) => f1(o.verhakt)).join(', ')} s verhakt, vorbei nach ${r2.map((o) => f1(o.vorbei)).join(', ')} s, ${r2.reduce((n, o) => n + o.rempler, 0)} Rempler`);
-      // (die Lage läuft 40 s; verhakt bleiben sie bis zu ihrem Ende, gemessen 37,7 bis 38,6 s)
-      ok(g2.every((o) => o.verhakt > 30 && o.vorbei === Infinity), `Niemand verhakt sich, Gegenprobe (Netz erst bei Überdeckung zur Seite): ${g2.map((o) => f1(o.verhakt)).join(', ')} s verhakt, vorbei nach ${g2.map((o) => f1(o.vorbei)).join(', ')} s – die Lage verhakt die beiden nicht`);
+      // (gemessen 41,5 s: 20 s Geduld des Hinteren, dann setzen beide zurück; eine Minute ist das Anderthalbfache)
+      ok(r2.every((o) => o.verhakt === 0 && o.rempler === 0 && o.vorbei < 60), `Niemand verhakt sich hinter dem stehenden Mini Adam: ${r2.map((o) => f1(o.verhakt)).join(', ')} s verhakt, vorbei nach ${r2.map((o) => f1(o.vorbei)).join(', ')} s, ${r2.reduce((n, o) => n + o.rempler, 0)} Rempler`);
+      // (verhakt, bis der Hintere nach seinen 20 s Geduld zurücksetzt: gemessen 21 bis 22 s; zehn sind die Hälfte)
+      ok(g2.every((o) => o.verhakt > 10), `Niemand verhakt sich, Gegenprobe (Netz erst bei Überdeckung zur Seite): ${g2.map((o) => f1(o.verhakt)).join(', ')} s verhakt, vorbei nach ${g2.map((o) => f1(o.vorbei)).join(', ')} s – die Lage verhakt die beiden nicht`);
     }
   }
 
@@ -2074,9 +2705,9 @@ function teil4() {
   {
     const BLINKT = [0.15, 0.5];
     const DAUERT = { pkw: 3.6, lkw: 5.5 };
-    const paar = (Verkehr, { kind = 'kompakt', kmh, hKmh, hUnachtsam = false }) => {
+    const paar = (Verkehr, { kind = 'kompakt', kmh, wunsch = kmh, hKmh, hUnachtsam = false }) => {
       const B = buehne({ Verkehr });
-      const c = B.auto(0, 3, kmh, { kind, bleibt: true, fahrer: { careless: true } });
+      const c = B.auto(0, 3, kmh, { kind, wunsch, bleibt: true, fahrer: { careless: true } });
       const h = B.auto(-100, 2, hKmh, { bleibt: true, fahrer: { careless: hUnachtsam } });
       // (ein Bild, damit der Verkehr beide kennt; die Lücke stellt danach jeder selbst ein)
       B.spiele(DT);
@@ -2163,12 +2794,15 @@ function teil4() {
     const hat = typeof LaborVerkehr.prototype.schlampigHinter === 'function' && typeof buehne().beginne === 'function';
     ok(hat, 'schlampigHinter fehlt (Stand vor der Zweiten Durchsicht): Der Platz zum Bremsen beim unachtsamen Einscheren entfällt');
     if (hat) {
+      // (die Kriechenden und der Stehende wollen 100 km/h fahren, wie jeder im Verkehr mehr will als Schritttempo:
+      // Sie geben Gas, sobald sie hinausziehen. Zur Seite kommen sie nur, so weit sie rollen – mit ihrem Wunsch von
+      // 5 oder 0 km/h, wie die Lagen bis zum 17.12.2026 gebaut waren, kämen sie nie in die Spur des Hinteren)
       const lagen = [
         ['Lkw mit 23 km/h vor Pkw mit 115', { kind: 'lkw', kmh: 23, hKmh: 115 }],
         ['Pkw mit 90 vor Unachtsamem mit 160', { kmh: 90, hKmh: 160, hUnachtsam: true }],
-        ['Pkw im Kriechen (5 km/h) vor Unachtsamem mit 90', { kmh: 5, hKmh: 90, hUnachtsam: true }],
-        ['stehender Pkw vor Unachtsamem mit 100', { kmh: 0, hKmh: 100, hUnachtsam: true }],
-        ['Pkw im Kriechen vor Pkw mit 200', { kmh: 5, hKmh: 200 }],
+        ['Pkw im Kriechen (5 km/h) vor Unachtsamem mit 90', { kmh: 5, wunsch: 100, hKmh: 90, hUnachtsam: true }],
+        ['stehender Pkw vor Unachtsamem mit 100', { kmh: 0, wunsch: 100, hKmh: 100, hUnachtsam: true }],
+        ['Pkw im Kriechen vor Pkw mit 200', { kmh: 5, wunsch: 100, hKmh: 200 }],
       ];
       let nimmt = 0;
       let netz = 0;
@@ -2211,19 +2845,27 @@ function teil4() {
 
   // Wer schon herüberzieht, wird gesehen – so weit einer schaut, auch hinter einem, der nur hinüber möchte, und auch
   // von dem, der selbst gerade wechselt (voraus: kommt).
-  // Zuerst: Mini Adam steht quer über den beiden linken Spuren. Hinter ihm steht einer, dahinter A, der nach rechts
-  // hinausrangiert (er kann erst vor, wenn er seitlich an seinem Vordermann vorbei ist), und 20 m hinter A einer, der
-  // nur hinüber möchte. Auf der Spur daneben kommt F mit 100 bis 130 km/h – so weit weg, dass A beim Schulterblick mit
-  // ihm rechnen durfte (F braucht weniger als FAHRER.sicher mit der Nachsicht REGEL.blick, 5,33 m/s²). F bremst nie
-  // stärker als das; und an der Grenze dessen, was der Schulterblick erlaubt, muss das Netz die beiden nicht trennen.
+  // Zuerst: Mini Adam steht quer über den beiden linken Spuren. Hinter ihm steht einer, dahinter A, der aus dem Stand
+  // nach rechts hinausrollt (zur Seite kommt er nur, so weit er rollt: Den Platz dafür hat er hinter dem Stehenden
+  // gelassen, und erst nach etwa 4 s ist er drüben), und 20 m hinter A einer, der nur hinüber möchte. Auf der Spur
+  // daneben kommt F mit 100 bis 130 km/h – gerade so weit weg, dass A nach seinem Schulterblick noch hinauszieht (A
+  // schaut in der Lage selbst; die knappste Lücke, die er nimmt, sucht die Lage auf einen halben Meter). Womit der
+  // Schulterblick bei F rechnet, das hält F ein: Er bremst nie stärker als FAHRER.sicher mit der Nachsicht
+  // REGEL.blick (5,33 m/s²), und das Netz muss die beiden nicht trennen. Dasselbe, wenn F noch beschleunigt, während A
+  // schaut (er fährt 80 bis 90 und möchte 110 bis 130 km/h): Der Schulterblick rechnet mit seinem Tempo von jetzt.
   // Gegenprobe: Es zählt nur der Nächste, der herüber will, und nur bis 80 m (so war es: Der Wartende verdeckte den,
-  // der dahinter schon hinauszog) – F merkt es erst, wenn A ihm im Weg ist, bremst mit allem, und an der Grenze hält
-  // ihn das Netz.
-  // Dann: Mini Adam steht quer über den beiden mittleren Spuren. A steht hinter ihm und zieht nach links hinaus,
+  // der dahinter schon hinauszog) – F merkt es erst, wenn A ihm im Weg ist, und bremst mit fast allem, was er hat;
+  // und wer noch beschleunigte, gibt bis dahin weiter Gas, und ihn hält das Netz.
+  // Dann: Mini Adam steht quer über den beiden mittleren Spuren. A steht hinter ihm und rollt nach links hinaus,
   // während F von hinten auf derselben Spur schon dorthin wechselt. F bremst hinter A wie hinter jedem, der zu ihm
   // herüberzieht. Gegenprobe: Wer selbst wechselt, sieht auf seiner alten Spur nur einen, an dem er vorbeizieht – F
   // gibt Gas, bis A vor ihm ist, und das Netz muss sie trennen.
   // (Der Unachtsame merkt von alldem weiter nichts, bis der andere vor ihm ist: Das bleibt die Gefahr im Spiel.)
+  // (Bis zum 17.12.2026 rangierte A im Stand hinaus, 0,9 m hinter seinem Vordermann und schon ein Fünftel drüben, und
+  // die Abstände von F waren feste Zahlen. Im Stand kommt seitdem keiner mehr zur Seite – Michael: „Hier ist gerade
+  // ein LKW vom Stand aus nach rechts geslided“ –, A ist darum später im Weg als früher, und die alten Abstände
+  // trafen nichts mehr: Nach der alten Regel war F an A vorbei, bevor der in seine Spur ragte. Seitdem sucht die Lage
+  // die Lücke bei A selbst.)
   {
     // (80: REGEL.weich in traffic.js)
     class SiehtNurDenNaechsten extends LaborVerkehr {
@@ -2238,9 +2880,9 @@ function teil4() {
         return V;
       }
     }
-    // Was F erlebt, bis A drüben und weg ist: wie oft das Netz ihn hielt (er verliert in einem Bild mehr, als die
-    // Bremse hergibt) und um wie viel, seine härteste Bremsung, und ob er hinter A blieb.
-    const folge = (B, F, A, sek, jeBild) => {
+    // Was F erlebt, bis A auf der Spur nach drüben und weg ist: wie oft das Netz ihn hielt (er verliert in einem Bild
+    // mehr, als die Bremse hergibt) und um wie viel, seine härteste Bremsung, und ob er hinter A blieb.
+    const folge = (B, F, A, nach, sek, jeBild) => {
       let netz = 0;
       let ruck = 0;
       let hart = 0;
@@ -2258,20 +2900,39 @@ function teil4() {
         if (F.s > A.s) hinter = false;
         if (!A.change && A.s > 40) return false;
       });
-      return { netz, ruck, hart, hinter, drueben: !A.change };
+      return { netz, ruck, hart, hinter, drueben: !A.change && A.lane === nach };
     };
-    const verdeckt = (Verkehr, kmh, d0) => {
+    // Die Lage: F mit kmh (er möchte wunsch fahren) auf der Spur daneben, d0 hinter A.
+    const lage = (Verkehr, kmh, wunsch, d0) => {
       const B = buehne({ Verkehr, spieler: adam(0, 0.5, 0) });
       const steht = B.auto(-10.3, 1, 0, { wunsch: 120, bleibt: true });
-      const A = B.auto(steht.s - steht.len - 0.9, 1, 0, { wunsch: 120, bleibt: true });
+      // (6 m: knapp mehr, als ein Pkw hinter einem Stehenden zum Ausscheren lässt – 5,7 m, „Ausscheren in einem Zug“)
+      const A = B.auto(steht.s - steht.len - 6, 1, 0, { wunsch: 120, bleibt: true });
       A.steht = 5;
       const moechte = B.auto(A.s - 20, 1, 0, { wunsch: 120, bleibt: true });
-      const F = B.auto(A.s - d0, 2, kmh, { bleibt: true });
-      B.wechsle(A, 2, { blinken: 0, k: 0.22 });
+      const F = B.auto(A.s - d0, 2, kmh, { wunsch, bleibt: true });
+      // (er blinkt nur einen Augenblick: So schaut er gleich im ersten Bild selbst, wechseln – und zieht oder lässt es)
+      B.wechsle(A, 2, { blinken: 0.01 });
+      return { B, A, F, moechte };
+    };
+    /** Die knappste Lücke (auf einen halben Meter), in der A nach seinem Schulterblick vor F hinauszieht. */
+    const nimmtAb = (kmh, wunsch) => {
+      // (215 m: Weiter hinter Mini Adam räumt der Verkehr den Wagen ab, Bühne)
+      for (let d0 = 40; d0 <= 215; d0 += 0.5) {
+        const { B, A } = lage(LaborVerkehr, kmh, wunsch, d0);
+        B.spiele(2 * DT);
+        if (A.change) return d0;
+      }
+      return Infinity;
+    };
+    const verdeckt = (Verkehr, [kmh, wunsch = kmh]) => {
+      const d0 = nimmtAb(kmh, wunsch);
+      const { B, A, F, moechte } = lage(Verkehr, kmh, wunsch, d0);
       // (er möchte nur hinüber: will – auf der Bühne entscheidet er nicht selbst)
-      return folge(B, F, A, 40, () => {
+      const r = folge(B, F, A, 2, 40, () => {
         moechte.will = 2;
       });
+      return { d0, ...r };
     };
     const selbst = (Verkehr, kmh, d0) => {
       const B = buehne({ Verkehr, spieler: adam(0, 1.5, 0) });
@@ -2280,7 +2941,7 @@ function teil4() {
       const F = B.auto(A.s - d0, 1, kmh, { wunsch: 140, bleibt: true });
       B.wechsle(F, 0, { blinken: 0, dauer: 2.75 });
       let los = false;
-      return folge(B, F, A, 25, (t) => {
+      return folge(B, F, A, 0, 25, (t) => {
         if (los || t < 0.3) return;
         los = true;
         B.wechsle(A, 0, { blinken: 0.3, dauer: 3.07, fest: true });
@@ -2289,41 +2950,40 @@ function teil4() {
     // (0,75: REGEL.blick in traffic.js – damit rechnet der Schulterblick dessen, der hinauszieht)
     const BEQUEM = FAHRER.sicher / 0.75 + 0.01;
     const zeile = (l) => l.map((o) => `${f1(o.hart)} m/s²${o.netz ? `, Netz ${f1(o.ruck)} m/s` : ''}`).join(' | ');
-    // (Tempo von F in km/h und sein Abstand zu A am Anfang in m. Mit Platz: F bräuchte 3,7 bis 4,0 m/s²; an der
-    // Grenze: 4,7 bis 5,1 – mehr als 5,33 erlaubt der Schulterblick nicht)
-    const platz = [
-      [100, 110],
-      [115, 140],
-      [130, 170],
+    // (Tempo von F in km/h – und, beschleunigt er noch, was er fahren möchte. Gemessen nimmt A die Lücke ab 108,5,
+    // 139 und 173,5 m, vor dem Beschleunigenden ab 74, 82 und 90,5 m. Nach der alten Regel hält das Netz nur den,
+    // der mit 80 bis 90 km/h kommt und wenigstens 20 km/h schneller will: Wer langsamer ist, ist vorbei, bevor A in
+    // seine Spur ragt, und dem Schnelleren reicht von so weit die volle Bremse)
+    const gleich = [[100], [115], [130]];
+    const schneller = [
+      [80, 110],
+      [85, 120],
+      [90, 130],
     ];
-    const grenze = [
-      [100, 90],
-      [115, 110],
-      [130, 134],
-    ];
-    const r = platz.map((l) => verdeckt(LaborVerkehr, ...l));
-    const g = platz.map((l) => verdeckt(SiehtNurDenNaechsten, ...l));
-    const r2 = grenze.map((l) => verdeckt(LaborVerkehr, ...l));
-    const g2 = grenze.map((l) => verdeckt(SiehtNurDenNaechsten, ...l));
-    zeige(`F hinter einem, der hinausrangiert (davor einer, der nur hinüber möchte): mit Platz ${zeile(r)}; an der Grenze ${zeile(r2)} (sieht nur den Nächsten bis 80 m: ${zeile(g)}; an der Grenze ${zeile(g2)})`);
-    ok(r.every((o) => o.netz === 0 && o.hart >= -BEQUEM && o.hinter && o.drueben), `Wer herüberzieht, wird gesehen: F bremst ${zeile(r)} (höchstens ${f1(BEQUEM, 2)} m/s², ohne Netz, hinter A: ${r.map((o) => o.hinter && o.drueben).join(', ')})`);
-    // (9,5: FAHRER.bNot, „mit allem“; gemessen -9,50 in allen drei Lagen)
-    ok(g.every((o) => o.hart < -9), `Wer herüberzieht, wird gesehen, Gegenprobe (nur der Nächste bis 80 m): F bremst ${zeile(g)} – die Lage verlangt nicht alles von der Bremse`);
-    ok(r2.every((o) => o.netz === 0 && o.hinter && o.drueben), `Wer herüberzieht, wird gesehen, an der Grenze des Schulterblicks: ${zeile(r2)} – das Netz musste die beiden trennen`);
-    // (gemessen hält das Netz ihn mit 16,9 bis 17,9 m/s Unterschied)
-    ok(g2.every((o) => o.netz > 0), `Wer herüberzieht, wird gesehen, an der Grenze, Gegenprobe (nur der Nächste bis 80 m): ${zeile(g2)} – das Netz griff nicht in jeder Lage ein`);
-    // (Tempo von F und sein Abstand zu A; A zieht 0,3 s nach F los)
+    const r = gleich.map((l) => verdeckt(LaborVerkehr, l));
+    const g = gleich.map((l) => verdeckt(SiehtNurDenNaechsten, l));
+    const r2 = schneller.map((l) => verdeckt(LaborVerkehr, l));
+    const g2 = schneller.map((l) => verdeckt(SiehtNurDenNaechsten, l));
+    const ab = (l) => l.map((o) => f1(o.d0)).join(', ');
+    zeige(`F hinter einem, der aus dem Stand hinausrollt (dahinter einer, der nur hinüber möchte): A nimmt die Lücke ab ${ab(r)} m, F bremst ${zeile(r)}; vor einem, der noch beschleunigt, ab ${ab(r2)} m: ${zeile(r2)} (sieht nur den Nächsten bis 80 m: ${zeile(g)}; der noch beschleunigt: ${zeile(g2)})`);
+    ok(r.every((o) => o.netz === 0 && o.hart >= -BEQUEM && o.hinter && o.drueben), `Wer herüberzieht, wird gesehen: A nimmt die Lücke ab ${ab(r)} m, F bremst ${zeile(r)} (höchstens ${f1(BEQUEM, 2)} m/s², ohne Netz, hinter A: ${r.map((o) => o.hinter && o.drueben).join(', ')})`);
+    // (gemessen -9,50, -9,42 und -8,96: FAHRER.bNot ist 9,5)
+    ok(g.every((o) => o.hart < -BEQUEM), `Wer herüberzieht, wird gesehen, Gegenprobe (nur der Nächste bis 80 m): F bremst ${zeile(g)} – nicht stärker, als der Schulterblick von A ihm zumutet (${f1(BEQUEM, 2)} m/s²)`);
+    ok(r2.every((o) => o.netz === 0 && o.hart >= -BEQUEM && o.hinter && o.drueben), `Wer herüberzieht, wird gesehen, auch von dem, der noch beschleunigt: A nimmt die Lücke ab ${ab(r2)} m, F bremst ${zeile(r2)} (höchstens ${f1(BEQUEM, 2)} m/s², ohne Netz, hinter A: ${r2.map((o) => o.hinter && o.drueben).join(', ')})`);
+    ok(g2.every((o) => o.netz > 0), `Wer herüberzieht, wird gesehen, von dem, der noch beschleunigt, Gegenprobe (nur der Nächste bis 80 m): ${zeile(g2)} – das Netz griff nicht in jeder Lage ein`);
+    // (Tempo von F und sein Abstand zu A; A zieht 0,3 s nach F los. Nach der alten Regel hält das Netz F bei 82 bis
+    // 88, 88 bis 97, 98 bis 110 und 107 bis 124 m – die Lagen liegen mitten darin; darunter ist F vorbei, bevor A in
+    // seine Spur ragt, darüber reicht ihm die volle Bremse)
     const beide = [
-      [67, 70],
-      [73, 76],
-      [80, 82],
-      [90, 88],
+      [73, 85],
+      [80, 92],
+      [90, 104],
+      [100, 115],
     ];
     const r3 = beide.map((l) => selbst(LaborVerkehr, ...l));
     const g3 = beide.map((l) => selbst(SiehtNurDenNaechsten, ...l));
     zeige(`F wechselt selbst, sein Vordermann zieht auf dieselbe Spur hinaus: ${zeile(r3)} (sieht ihn auf der alten Spur nicht kommen: ${zeile(g3)})`);
     ok(r3.every((o) => o.netz === 0 && o.hart >= -BEQUEM && o.hinter && o.drueben), `Wer selbst wechselt, sieht den Vordermann kommen: F bremst ${zeile(r3)} (höchstens ${f1(BEQUEM, 2)} m/s², ohne Netz, hinter A: ${r3.map((o) => o.hinter && o.drueben).join(', ')})`);
-    // (gemessen hält das Netz ihn mit 9,4 bis 17,7 m/s Unterschied)
     ok(g3.every((o) => o.netz > 0), `Wer selbst wechselt, sieht den Vordermann kommen, Gegenprobe (sieht ihn nicht): ${zeile(g3)} – das Netz griff nicht in jeder Lage ein`);
   }
 

@@ -3,9 +3,10 @@
 // selbst versetzte einen Wagen, weil er sonst in einem anderen oder in Mini Adam gesteckt hätte – sein Netz unter dem
 // Seil), Spurwechsel hin und gleich zurück, Überholen rechts, Schleichen auf der Überholspur, Hängen hinter einem
 // Langsameren neben freier Spur, knappes Einscheren vor Mini Adam, Hineinziehen in ihn, Rempler nach Ursache, Wagen,
-// die ineinander stecken (unsere Richtung und die Gegenfahrbahn). Der Beobachter liest nur, was jeder Stand des
-// Verkehrs je Fahrzeug führt (s, x, speed, lane, change, truck, v0, behavior, careless, len, w und die Lichter am
-// Fahrzeug): Derselbe Lauf misst die KI von gestern und die von heute.
+// die ineinander stecken (unsere Richtung und die Gegenfahrbahn), Wagen, die zur Seite kommen, ohne zu rollen, oder sich
+// im Stand drehen, und der kürzeste Weg, auf dem einer die Spur wechselt. Der Beobachter liest nur, was jeder Stand des
+// Verkehrs je Fahrzeug führt (s, x, speed, lane, change, truck, v0, behavior, careless, len, w, die Lichter am
+// Fahrzeug und wie es gezeichnet würde: v.group.rotation): Derselbe Lauf misst die KI von gestern und die von heute.
 //
 // Was die Zähler sagen und was nicht (Zweiter Blick, 17.12.2026):
 // - Bremsungen zählen nur, wenn der Wagen selbst gebremst hat. Wird er versetzt (Zurücksetzer), springt auch sein
@@ -26,6 +27,7 @@ import { J, R as rampR, dR as rampSlope } from '../../src/game/trip.js';
 import { closeLine } from '../../src/world/xxl/junction.js';
 import { zufallKeim, zufall, mitZufall } from '../../src/zufall.js';
 import { TESLA } from '../../src/models/tesla.js';
+import { BAUSTELLE } from '../../src/game/baustelle.js';
 
 export { KMH, ROAD };
 export const LANE = (i) => ROAD.laneCenter(i);
@@ -246,6 +248,7 @@ const neu = () => ({
   wandZeit: 0, spurZeit: [0, 0, 0, 0, 0], spurTempo: [0, 0, 0, 0, 0],
   geister: 0, geisterZeit: 0, gegenZeit: 0, ineinander: 0, ineinanderZeit: 0,
   elefantZeit: 0, lkwLinks: 0,
+  gleitet: 0, drehtImStand: 0, gierFehler: 0, rutscht: 0, wechselGanz: 0, wechselWegMin: Infinity,
   spielerKm: 0, spielerGebremst: 0,
 });
 
@@ -254,6 +257,11 @@ const BREMS_AB = 5;
 // ab so vielen Metern neben der Bahn, die sein Tempo ergibt, wurde ein Wagen in diesem Bild versetzt (in einem Bild
 // fährt er bei 250 km/h 1,2 m; der Verkehr versetzt um mindestens 0,4 m)
 const SPRUNG = 0.25;
+// ab so vielen Metern je Bild rollt ein Wagen (1 km/h): Darunter sagt sein Weg in einem Bild nichts über die Richtung
+const ROLLT = 0.005;
+// ab so vielen Grad zwischen Nase und Weg rutscht ein Wagen (darunter liegt, was die Rechnung in Bildern ausmacht: in
+// den gebauten Lagen des Prüfstands höchstens 0,1°)
+const SCHIEF = 3;
 
 /** Liegt das Fahrzeug (bei x, Breite w) auf Spur L? Wie laneOverlap im Verkehr. */
 const aufSpur = (x, w, L) => Math.min(x + w / 2, LANE(L) + 1.875) - Math.max(x - w / 2, LANE(L) - 1.875) > 0.35;
@@ -303,7 +311,7 @@ export class Beobachter {
       seen.add(c);
       let q = this.st.get(c);
       if (!q) {
-        q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, blinkSeit: null, lane: c.lane, x: c.x };
+        q = { s: c.s, v: c.speed, hart: false, not: false, ch: null, last: null, hogT: 0, haengtT: 0, stehT: 0, blinkSeit: null, lane: c.lane, x: c.x, weg: 0, gier: c.v.group.rotation.y, rutscht: 0 };
         this.st.set(c, q);
         m.autos++;
         continue;
@@ -337,6 +345,32 @@ export class Beobachter {
       // wie lange einer am Stück steht (ein Verkehr, der sich festfährt, fällt daran auf)
       q.stehT = c.speed < 0.3 ? q.stehT + dt : 0;
       if (q.stehT > m.stehMax) m.stehMax = q.stehT;
+      // Zur Seite nur, so weit er rollt (der Eigentümer, 17.12.2026: „Hier ist gerade ein LKW vom Stand aus nach rechts
+      // geslided“): die Meter, die ein Wagen in diesem Bild weiter zur Seite kam, als er vor- oder zurückrollte –
+      // steiler als 45° fährt keiner, und wer steht, kommt gar nicht zur Seite. Und die Grad, um die er sich drehte,
+      // ohne zu rollen (gezeichnet: v.group.rotation). Gerollt zählt, was er in diesem Bild oder dem davor rollte: Der
+      // Verkehr rechnet die Querfahrt eines Bilds aus dem Tempo an dessen Anfang – beim Anhalten kommt der letzte
+      // Zehntelmillimeter zur Seite ein Bild nach dem letzten voran.
+      const quer = c.x - q.x;
+      const weg = c.s - q.s;
+      const rollt = Math.max(Math.abs(weg), Math.abs(q.weg));
+      if (Math.abs(quer) > rollt) m.gleitet += Math.abs(quer) - rollt;
+      if (rollt === 0) m.drehtImStand += (Math.abs(c.v.group.rotation.y - q.gier) * 180) / Math.PI;
+      // Und er zeigt, wohin er rollt: der größte Winkel (Grad) zwischen seiner gezeichneten Richtung und dem Weg, den
+      // er in diesem Bild nahm – solange er rollt und nicht versetzt wurde; verglichen mit dem Weg dieses Bilds und
+      // dem des Bilds davor (siehe oben), was näher liegt. Und wie weit er dabei rutscht: die Meter quer zu seiner
+      // Nase, am Stück, solange sie mehr als SCHIEF Grad neben seinem Weg liegt (der längste solche Rutsch zählt).
+      if (Math.abs(weg) > ROLLT && Math.abs(q.weg) > ROLLT && !versetzt) {
+        const nase = -c.v.group.rotation.y;
+        const fehler = (Math.min(Math.abs(Math.atan(quer / weg) - nase), Math.abs(Math.atan(quer / q.weg) - nase)) * 180) / Math.PI;
+        if (fehler > m.gierFehler) m.gierFehler = fehler;
+        if (fehler > SCHIEF) {
+          const cs = Math.cos(nase);
+          const sn = Math.sin(nase);
+          q.rutscht += Math.min(Math.abs(quer * cs - weg * sn), Math.abs(quer * cs - q.weg * sn));
+          if (q.rutscht > m.rutscht) m.rutscht = q.rutscht;
+        } else q.rutscht = 0;
+      } else if (rollt === 0) q.rutscht = 0;
       // Blinker: seit wann
       const blink = c.v.blinkDir === -1 || c.v.blinkDir === 1;
       if (blink && q.blinkSeit === null) q.blinkSeit = t;
@@ -353,7 +387,7 @@ export class Beobachter {
         }
         const dsP = P.s - c.s;
         if (dsP > 0 && dsP < 150 && aufSpur(P.x, P.w, ch.from) && (!vor || P.s < vor.s)) vor = P;
-        q.ch = { from: ch.from, to: ch.to, t, quer: false, x0: c.x, vor };
+        q.ch = { from: ch.from, to: ch.to, t, quer: false, x0: c.x, vor, weg: 0 };
         m.wechsel++;
         if (c.truck) m.wechselLkw++;
         if (!c.careless) m.wechselAchtsam++;
@@ -395,8 +429,15 @@ export class Beobachter {
           }
         }
       }
+      // (der Weg, den er rollt, während er zur Seite kommt)
+      if (q.ch && quer !== 0) q.ch.weg += Math.abs(weg);
       if (!ch && q.ch) {
         if (c.lane === q.ch.from && Math.abs(c.x - LANE(q.ch.from)) < 0.4) m.abbruch++;
+        // ein ganzer Wechsel, von der Mitte einer Spur eine Spurbreite weit: auf wie vielen eigenen Längen?
+        else if (Math.abs(q.ch.x0 - LANE(q.ch.from)) < 0.05 && Math.abs(Math.abs(c.x - q.ch.x0) - ROAD.laneWidth) < 0.05) {
+          m.wechselGanz++;
+          m.wechselWegMin = Math.min(m.wechselWegMin, q.ch.weg / c.len);
+        }
         q.last = { from: q.ch.from, to: c.lane, t, vor: q.ch.vor };
         q.ch = null;
       }
@@ -442,6 +483,8 @@ export class Beobachter {
       q.v = c.speed;
       q.lane = c.lane;
       q.x = c.x;
+      q.weg = weg;
+      q.gier = c.v.group.rotation.y;
     }
     for (const c of this.st.keys()) if (!seen.has(c)) this.st.delete(c);
 
@@ -612,6 +655,14 @@ export class Beobachter {
       wandPct: pct(m.wandZeit, m.zeit),
       elefantPct: pct(m.elefantZeit, m.zeit),
       lkwLinksSek: m.lkwLinks,
+      // zur Seite, ohne zu rollen (m) · im Stand gedreht (Grad) · gezeichnete Richtung neben dem Weg (Grad, der
+      // größte Winkel) · quer zur eigenen Nase gerutscht (m, das längste Stück) · kürzester ganzer Spurwechsel
+      // (eigene Längen)
+      gleitet: m.gleitet,
+      drehtImStand: m.drehtImStand,
+      gierFehler: m.gierFehler,
+      rutscht: m.rutscht,
+      wechselWegMin: m.wechselWegMin,
       // je Stunde Fahrt von Mini Adam
       ruecksetzerSpieler: m.ruecksetzerSpieler / h,
       einscherer: m.einscherer / h,
@@ -644,7 +695,8 @@ export class Beobachter {
  *   schwierig  fest 0 … 1, sonst wie im Spiel nach gefahrenen Metern (16 km bis 1)
  *   regen      0 … 1
  *   leftOpen   linke Spur freigeschaltet
- *   baustelle  { ab } Baustellen alle ab Meter (die erste nach ab / 2)
+ *   baustelle  { ab } Baustellen alle ab Meter (die erste nach ab / 2); jede beginnt so weit vor Mini Adam wie im
+ *              Spiel (BAUSTELLE.ahead)
  *   ende       Meter bis zum Ende der Autobahn (danach beginnt eine neue, wie beim Wechsel der Autobahn)
  *   muster(tr, P, t) optional: je Bild, um Verkehrsmuster zu bestellen
  *   fps        Bilder je Sekunde (60)
@@ -681,10 +733,12 @@ export function lauf({ keim = 1, minuten = 20, fahrer = {}, schwierig = null, re
     const n = Math.round(minuten * 60 * fps);
     for (let i = 0; i < n; i++) {
       t += dt;
-      // Baustelle: beginnt 900 m voraus (wie im Spiel weit voraus eingerichtet), endet hinter dem Wagen
+      // Baustelle: beginnt so weit voraus, wie das Spiel sie einrichtet (BAUSTELLE.ahead; bis zum 17.12.2026 stand hier
+      // 900 m – näher, als der Verkehr vor Mini Adam reicht: Wer weiter voraus war, fuhr schon mitten in ihr, als sie
+      // auftauchte), endet hinter dem Wagen
       if (baustelle) {
         if (!tr.work && P.s > bauNext) {
-          tr.work = { s0: P.s + 900 };
+          tr.work = { s0: P.s + BAUSTELLE.ahead };
           bauNext = P.s + baustelle.ab;
         } else if (tr.work && P.s > tr.work.s0 + 1100) tr.work = null;
       }
@@ -722,7 +776,8 @@ export function zusammen(laeufe) {
   for (const l of laeufe) {
     const r = l.roh;
     for (const k of Object.keys(m)) {
-      if (k === 'stehMax') m[k] = Math.max(m[k], r[k]);
+      if (k === 'stehMax' || k === 'gierFehler' || k === 'rutscht') m[k] = Math.max(m[k], r[k]);
+      else if (k === 'wechselWegMin') m[k] = Math.min(m[k], r[k]);
       else if (typeof m[k] === 'number') m[k] += r[k];
       else if (Array.isArray(m[k])) r[k].forEach((v, i) => (m[k][i] += v));
       else for (const [a, v] of Object.entries(r[k])) m[k][a] = (m[k][a] || 0) + v;
@@ -747,7 +802,7 @@ export const lkwFahrer = (o = {}) => ({ art: 'lkw', a: 0.6, b: 2.0, T: 1.7, s0: 
  *   spieler    Mini Adam, wie update() ihn bekommt ({ s, x, speed, v, len, w }, auch ein Fahrer nach Drehbuch) – ohne
  *              ihn sieht er nur von weitem zu, und der Verkehr fährt, als wäre er nicht da (passive)
  *   env        Umgebung für update() (sonst trocken, linke Spur offen, Schwierigkeit 0)
- * Liefert { tr, P, t, ev, auto(), gegen(), wechsle(), spiele() }.
+ * Liefert { tr, P, t, ev, auto(), gegen(), nachschub(), beginne(), wechsle(), spiele() }.
  */
 export function buehne({ Verkehr = LaborVerkehr, spieler = null, env = null, keim = 1 } = {}) {
   zufallKeim(keim);
@@ -788,6 +843,16 @@ export function buehne({ Verkehr = LaborVerkehr, spieler = null, env = null, kei
   st.beginne = (c, to) => {
     mitZufall(wuerfel, () => tr.startChange(c, to));
     return c.change;
+  };
+  /**
+   * Den Nachschub des Verkehrs einmal rufen – den echten, den die Bühne sonst stilllegt, mit seinem Würfel. Liefert
+   * den Wagen, der dabei hinzukam, sonst null (kein Platz, oder die Straße ist voll). Vorher ein Bild spielen: Der
+   * Verkehr muss Mini Adam kennen.
+   */
+  st.nachschub = () => {
+    const n = tr.cars.length;
+    mitZufall(wuerfel, () => Verkehr.prototype.nachschub.call(tr, tr.hin, P));
+    return tr.cars.length > n ? tr.cars[tr.cars.length - 1] : null;
   };
   /**
    * Einen Spurwechsel von c nach Spur to beginnen, mit festen Zeiten: blinken (s), hinüber (s), fest: zieht durch.

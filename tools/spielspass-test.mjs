@@ -350,6 +350,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   const canvas = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' || k === 'createImageData' ? (...a) => ({ data: new Uint8ClampedArray(a[a.length - 2] * a[a.length - 1] * 4) }) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
   globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => canvas, style: {} }) };
   const { Traffic } = await import('../src/world/traffic.js');
+  const { BAUSTELLE } = await import('../src/game/baustelle.js');
   const { Vehicle, SCHWER_W } = await import('../src/models/vehicles.js');
   const env = { difficulty: 0.6, leftOpen: false, rain: 0 };
   const drive = (tr, P, secs, t0, each) => {
@@ -363,12 +364,20 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   };
 
   // Baustelle: Der Verkehr verlässt die linken Spuren, bleibt in der Gasse und fährt dort 80
+  // (Sie beginnt so weit voraus, wie das Spiel sie einrichtet: BAUSTELLE.ahead, 1300 m. Bis zum 17.12.2026 standen
+  // hier 900 m – mitten im Verkehr des Anfangs, der 835 m weit reicht. Mit Pech fuhr dann einer mit 161 km/h ganz
+  // links 81 m vor der Verengung, als sie auftauchte, und konnte vor ihr nicht mehr halten: „13 links, 13 außerhalb
+  // der Gasse, 61 spät eingeschert“ mit der Rüttel-Verschiebung 1. Im Spiel ist der Nächste dann 465 m davor.
+  // „Zu schnell“ durften bis dahin 2 % der Proben sein: Das waren die, die der Nachschub mit ihrem Wunschtempo mitten
+  // in der Gasse hinter Mini Adam auf die Straße setzte – 223 Bilder bei derselben Verschiebung. Seit der Nachschub
+  // das Tempo der Baustelle kennt (wunschBei in traffic.js; gebaute Lage mit Gegenprobe in tools/verkehrski-test.mjs,
+  // „Nachschub in der Baustelle“), ist es keiner mehr.)
   {
     const tr = new Traffic({ add() {} }, { emit() {} });
     const P = { s: 2000, x: ROAD.laneCenter(2), speed: 22, v: 22, len: 4.7, w: 1.9 };
     tr.update(1 / 30, 1, P, env);
     tr.populate(P.s, P.speed);
-    tr.work = { s0: P.s + 900 };
+    tr.work = { s0: P.s + BAUSTELLE.ahead };
     let wrong = 0;
     let out = 0;
     let fast = 0;
@@ -394,7 +403,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
       const u = P.s - tr.work.s0;
       P.x = ROAD.laneCenter(2) + (u > 0 && u < BAU_LEN ? bauShift(u) : 0);
     });
-    ok(n > 500 && wrong === 0 && out === 0 && spaet < n * 0.005 && fast < n * 0.02, `Verkehr in der Baustelle: ${n} Proben, ${wrong} links, ${out} außerhalb der Gasse, ${spaet} spät eingeschert, ${fast} zu schnell`);
+    ok(n > 500 && wrong === 0 && out === 0 && spaet < n * 0.005 && fast === 0, `Verkehr in der Baustelle: ${n} Proben, ${wrong} links, ${out} außerhalb der Gasse, ${spaet} spät eingeschert, ${fast} zu schnell`);
     ok(tr.draengler(P) === null, 'Drängler mitten in der Baustelle');
   }
 

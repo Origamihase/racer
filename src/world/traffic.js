@@ -110,12 +110,10 @@ const GEGEN = { max: 11, frei: 50 };
 // Warnblinker am Stauende: Wer bei über v so stark bremst (acc), weil der Vordermann höchstens anteil seines Tempos
 // fährt, warnt dauer Sekunden lang die hinter ihm
 const WARN = { acc: -3.2, v: 70 * KMH, anteil: 0.5, dauer: 3 };
-// größter Gierwinkel beim Spurwechsel (rad): Der Wagen zeigt, wohin er rollt
-const YAW_MAX = 0.14;
 /**
  * So lange dauert ein Spurwechsel zur Seite (s; Pkw und Lkw, jeder Wechsel irgendwo dazwischen: startChange). Der
  * kürzeste ist zugleich das Schärfste, was einer im Kriechen einlenkt (einlenken): 3,75 m zur Seite auf 7,2 m Weg
- * beim Pkw, auf 12 m beim Lkw – etwa der volle Lenkeinschlag.
+ * beim Pkw – etwa der volle Lenkeinschlag. Lange Fahrzeuge brauchen mehr Weg (AUS.laengen, kriechWeg).
  */
 const DAUER = [
   [2.4, 3.6],
@@ -129,45 +127,94 @@ const DAUER = [
 const BLINKEN = { achtsam: [0.9, 1.6], unachtsam: [0.15, 0.5] };
 /**
  * Ausscheren hinter einem Langsamen oder Stehenden: Ein Wagen kommt nur seitwärts, wenn er rollt – unter kriech (m/s)
- * so viel wie er vorankommt (wie mit eingeschlagenem Lenkrad), darüber in der Zeit seines Wechsels. Seitlich am
- * Vordermann vorbei ist er nach etwa dem Anteil frei des Wechsels (genau: freiAb); luft (m) bleibt dann zwischen
- * beiden, rest (m) mindestens vor seinem Bug, solange er noch hinter ihm ist. Darum hält jeder hinter einem Stehenden
- * so viel Abstand, dass er noch herauskäme (dauer: Dauer eines Wechsels für diese Rechnung, Pkw und Lkw – die Mitte
- * von DAUER), und lenkt beim Ausscheren so scharf ein, wie der Platz es verlangt (einlenken). Wer länger als stand
- * Sekunden steht und doch hinüber muss, rangiert: seitwärts mit dem Anteil rangieren seines Wechsels. Wer mitten im
- * Hinüberziehen warten Sekunden auf einen neben sich wartet, zieht zurück.
+ * so viel, wie er vorankommt (wie mit eingeschlagenem Lenkrad), darüber in der Zeit seines Wechsels. Für einen
+ * ganzen Wechsel braucht er im Kriechen den Weg kriech · Dauer und mindestens laengen eigene Längen (kriechWeg): der
+ * Pkw 7,2 bis 10,8 m, der Transporter mindestens 8,6 m, das Wohnmobil 10,2 m, der Sattelzug 23,9 m – steiler kann
+ * keiner lenken (das Steilste auf seinem Weg: 38° der Pkw, 33° und 29° die beiden, 13° der Sattelzug).
+ * Wer steht, kommt nicht zur Seite. Der Eigentümer, 17.12.2026: „Hier ist gerade ein LKW vom Stand aus nach rechts
+ * geslided“ – „Das war beim Einfädeln vor einer Baustelle“. Bis dahin rangierte, wer länger als zwei Sekunden stand
+ * und hinüber musste: Er schob sich mit einem Viertel des Tempos seines Wechsels seitwärts, ohne zu rollen (der
+ * Sattelzug die ganze Spur in 16 bis 22 s), und auch im Kriechen galt für alle der Weg des Pkw – der Sattelzug kam
+ * auf 12 m eine Spur weit, gezeichnet aber mit höchstens 8° und im Kriechen fast gerade: Er glitt. Seither bleibt,
+ * wer keinen Platz zum Rollen hat, hinter seinem Vordermann, setzt ein Stück zurück, wenn hinter ihm frei ist
+ * (ZURUECK), oder wartet; und jeder Wagen zeigt, wohin er rollt (gier).
+ * Seitlich am Vordermann vorbei ist er nach etwa dem Anteil frei des Wechsels (genau: freiBei); luft (m) bleibt dann
+ * zwischen beiden, rest (m) mindestens vor seinem Bug, solange er noch hinter ihm ist. Darum hält jeder hinter einem
+ * Stehenden so viel Abstand, dass er noch herauskäme (dauer: Dauer eines Wechsels für diese Rechnung, Pkw und Lkw –
+ * die Mitte von DAUER; hinter Mini Adam genau gerechnet und spiel Meter dazu, ausscherRaum), und lenkt beim Ausscheren
+ * so scharf ein, wie der Platz es verlangt (einlenken).
+ * stand: Nach so vielen Sekunden im Stand hinter einem Hindernis sitzt einer fest (decide). warten: Wer mitten im
+ * Hinüberziehen so viele Sekunden auf einen neben sich wartet, zieht zurück; wer so lange nicht einmal begonnen hat,
+ * lässt es. dreh: Je Meter, den er rollt, dreht sich ein Wagen höchstens um dreh durch seine Länge (rad) – im Stand
+ * gar nicht.
  */
-const AUS = { kriech: 3, frei: 0.58, luft: 0.25, rest: 0.6, dauer: [3, 4.75], stand: 2, rangieren: 0.25, warten: 5 };
-// langsamer als das (m/s) steht ein Wagen (seine Uhr steht läuft)
+const AUS = { kriech: 3, laengen: 1.45, frei: 0.58, luft: 0.25, rest: 0.6, spiel: 1.3, dauer: [3, 4.75], stand: 2, warten: 5, dreh: 2.2 };
+// langsamer als das (m/s) steht ein Wagen (dann läuft seine Uhr c.steht)
 const STAND_V = 0.3;
 /**
- * Wie schnell der Spurwechsel von c gerade vorankommt (Anteil des Wegs zur Seite je Sekunde; negativ: Er zieht zurück):
- * seitwärts nur, so weit er rollt – wer länger steht und hinüber muss, rangiert, wer auf einen neben sich wartet, gar
- * nicht (AUS, wechseln).
+ * Zurücksetzen: Wer hinter einem Hindernis festsitzt und zum Ausscheren nicht genug Platz vor sich hat – Mini Adam
+ * hat dicht vor ihm gehalten –, setzt so weit zurück, wie ihm fehlt: mit höchstens v (m/s; Schritttempo), sanft an
+ * und aus (a, m/s²), höchstens weit Meter (mehr braucht auch der Sattelzug nicht, der Stoßstange an Stoßstange hinter
+ * dem über zwei Spuren quer stehenden Mini Adam hält: 31,6 m für beide Schritte, ausscherBedarf, und mehr), und nur,
+ * wenn hinter ihm frei ist: Zu einem, der dort steht, bleibt rest (m), einer, der dort noch rollt, muss frei Meter
+ * weg sein, Mini Adam spieler Meter (in ihn setzt niemand zurück). Sonst wartet er, bis das Hindernis weiterfährt
+ * oder hinter ihm Platz wird. mehr: so viel weiter, als ihm fehlt (m). geduld: Hinter Mini Adam setzt er gleich
+ * zurück (der steht, solange er will), hinter einem anderen erst, wenn der schon so viele Sekunden steht – im Stau
+ * setzt niemand zurück. Danach bleibt er, wo er ist, solange das Hindernis steht (platzFuer), statt wieder
+ * aufzurücken. Wer mitten im Hinüberziehen stehen bleibt und nicht weiterkommt, setzt ebenso zurück – auf dem Weg,
+ * den er gekommen ist (laengs, wechselFehlt).
+ * Steht hinter ihm einer zu dicht, zeigt er es mit dem Warnblinker (rueckWunsch), und die hinter ihm lassen ihm den
+ * Weg: Wer heranrollt, hält um so viel früher, wer schon dort steht, setzt selbst so weit zurück oder will es
+ * seinerseits (platzMachen) – die Schlange gibt von hinten her nach. In der ersten Fassung wartete er stumm: Im Labor
+ * (Lage „quer“, Keim 18) hatte ein Sattelzug seinen Spurwechsel 13,8 m hinter dem quer stehenden Mini Adam beendet
+ * und brauchte 30,4 m; der Sattelzug hinter ihm setzte für sich selbst zurück, auf 16,95 m – dem vorderen fehlten zum
+ * Zurücksetzen 96 cm. Beide standen bis zum Ende des Laufs, 573 s, und drei weitere Sattelzüge hinter ihnen.
  */
-function wechselTempo(c) {
+const ZURUECK = { v: 1.2, a: 0.8, mehr: 0.3, weit: 32, rest: 1, frei: 25, spieler: 30, geduld: 20 };
+/**
+ * So viele Meter rollt c im Kriechen für einen ganzen Spurwechsel der Dauer dur: nie weniger als beim kürzesten
+ * Wechsel (DAUER – das Megafon schickt die Wagen in 1,8 s zur Seite; im Kriechen lenkt auch dann keiner steiler) und
+ * nie weniger als AUS.laengen eigene Längen (AUS).
+ */
+const kriechWeg = (c, dur) => Math.max(AUS.kriech * Math.max(dur, DAUER[c.truck ? 1 : 0][0]), AUS.laengen * c.len);
+/**
+ * Wie schnell der Spurwechsel von c beim Tempo v vorankommt (Anteil des Wegs zur Seite je Sekunde; negativ: Er zieht
+ * zurück): seitwärts nur, so weit er rollt – in der Zeit seines Wechsels, im Kriechen auf dem Weg kriechWeg. Wer
+ * zurückzieht, lenkt rascher (1,4-mal), aber nicht steiler; wer auf einen neben sich wartet, zieht gar nicht (wechseln).
+ * v unter 0: Er setzt zurück (ZURUECK) – auf dem Weg, den er gekommen ist, also auch zur Seite wieder zurück.
+ */
+function querTempo(c, v) {
   const ch = c.change;
-  const rollt = ch.wartet ? 0 : Math.max(Math.min(1, c.speed / AUS.kriech), c.steht > AUS.stand ? AUS.rangieren : 0);
-  return ((ch.rueck ? -1.4 : 1) * rollt) / ch.dur;
+  if (ch.wartet && v >= 0) return 0;
+  const jeMeter = v / kriechWeg(c, ch.dur);
+  return ch.rueck ? -Math.min(1.4 / ch.dur, jeMeter) : Math.min(1 / ch.dur, jeMeter);
 }
+/** Wie schnell der Spurwechsel von c gerade vorankommt (querTempo bei seinem Tempo; beim Zurücksetzen rückwärts). */
+const wechselTempo = (c) => querTempo(c, c.speed - c.vz);
+/** Kriecht c bei seinem Spurwechsel (so langsam, dass der Weg zählt und nicht die Zeit: querTempo)? */
+const kriecht = (c) => c.speed * c.change.dur < kriechWeg(c, c.change.dur);
 /**
  * Wie weit der Spurwechsel von c in den nächsten tau Sekunden vorankommt (Anteil wie change.k), wenn er so weiterfährt
- * wie gerade – samt seiner Beschleunigung: Wer aus dem Stand hinausrangiert, wird dabei schneller und kommt mit jedem
- * Meter rascher zur Seite (wechselTempo), und wer eben erst steht, rangiert erst nach AUS.stand Sekunden (seine Uhr
- * steht läuft in der Vorschau weiter wie im Fahren). In sechs Schritten gerechnet; genauer weiß es ohnehin niemand.
+ * wie gerade – samt seiner Beschleunigung: Wer aus dem Stand hinausrollt, wird dabei schneller und kommt mit jedem
+ * Meter rascher zur Seite (querTempo). In sechs Schritten gerechnet; genauer weiß es ohnehin niemand.
  */
 function wechselWeg(c, tau) {
   const ch = c.change;
   if (ch.wartet || tau <= 0) return 0;
   const h = tau / 6;
   let weg = 0;
-  let steht = c.steht;
-  for (let i = 0; i < 6; i++) {
-    const v = Math.max(0, c.speed + c.acc * (i + 0.5) * h);
-    steht = v < STAND_V ? steht + h : 0;
-    weg += Math.max(Math.min(1, v / AUS.kriech), steht > AUS.stand ? AUS.rangieren : 0);
-  }
-  return ((ch.rueck ? -1.4 : 1) * weg * h) / ch.dur;
+  for (let i = 0; i < 6; i++) weg += querTempo(c, Math.max(0, c.speed + c.acc * (i + 0.5) * h));
+  return weg * h;
+}
+/**
+ * Sekunden, bis ein Wagen mit Tempo v und Beschleunigung a (m/s², größer 0) weg Meter gerollt ist – schneller als
+ * vMax wird er dabei nicht (wer im Kriechen hinauszieht, bleibt bis drüben im Kriechen: laengs).
+ */
+function zeitFuer(weg, v, a, vMax) {
+  const w = Math.max(0, weg);
+  if (v >= vMax) return w / v;
+  const bisMax = (vMax * vMax - v * v) / (2 * a);
+  return w <= bisMax ? (Math.sqrt(v * v + 2 * a * w) - v) / a : (vMax - v) / a + (w - bisMax) / vMax;
 }
 /** Umkehrung der weichen Stufe: bei welchem k hat ein Wechsel den Anteil y des Wegs zur Seite hinter sich? */
 const stufeInv = (y) => 0.5 - Math.sin(Math.asin(1 - 2 * y) / 3);
@@ -230,8 +277,11 @@ export const appearScale = (age) => {
   return k * k * (3 - 2 * k);
 };
 
-/** Gierwinkel aus der Querfahrt c.vx (m/s, Spurwechsel): Der Wagen zeigt, wohin er rollt (höchstens YAW_MAX). */
-const querYaw = (c) => (c.vx ? clamp(-Math.atan(c.vx / Math.max(c.speed, 4)), -YAW_MAX, YAW_MAX) : 0);
+/**
+ * Gierwinkel beim Spurwechsel: Der Wagen zeigt, wohin er rollt (c.gier, fahre). Bis zum 17.12.2026 aus der Querfahrt
+ * und mindestens 4 m/s gerechnet und bei 8° gedeckelt: Wer im Kriechen mit 38° hinauszog, stand dabei fast gerade.
+ */
+const querYaw = (c) => -c.gier;
 
 /**
  * Gierwinkel eines Fahrzeugs in unserer Richtung: Spurwechsel, dazu die Scherung seines Rahmens (XXL) und hinter dem
@@ -250,6 +300,8 @@ const _u2 = neuesUmfeld();
 const _u3 = neuesUmfeld();
 const _uA = neuesUmfeld();
 const _uH = neuesUmfeld();
+const _uD = neuesUmfeld();
+const _uW = neuesUmfeld();
 const _vor = { lead: null, dLead: 0, alt: null, dAlt: 0, weich: null, dWeich: 0, kommt: null, dKommt: 0, links: null, dLinks: 0 };
 
 /**
@@ -262,16 +314,20 @@ const _vor = { lead: null, dLead: 0, alt: null, dAlt: 0, weich: null, dWeich: 0,
  * Unachtsamer wieder einfach so, megafonBis bis dahin bleibt, wen das Megafon zur Seite schickte, warte/frei Geduld
  * hinter einem, den er rechts nicht überholen darf, laesst/sturBis Geduld im Stand mit einem, den er hineinlassen
  * will, pflicht die Spur, auf die er sich einordnen muss, will die Spur, auf die er möchte, aber noch nicht kann
- * (beide sonst null), closed er hält vor einer Sperrung, steht seit so vielen Sekunden, vx Querfahrt, rx der Versatz
- * der Rampe am Ende der Autobahn, der in x steckt (towardsEnd), blink Stand seiner Blinker (−1 links, 1 rechts,
+ * (beide sonst null), closed er hält vor einer Sperrung, steht seit so vielen Sekunden, zurueck so viele Meter setzt
+ * er noch zurück (vz: gerade so schnell, m/s – sein Tempo speed bleibt dabei 0), platzFuer das Hindernis, hinter dem
+ * er zurückgesetzt hat (solange es steht, rückt er nicht wieder auf), rueckWunsch so viele Meter möchte er
+ * zurücksetzen und kann nicht, weil hinter ihm einer zu dicht steht (ZURUECK, platzMachen), vx Querfahrt, steig Meter
+ * zur Seite je Meter voran auf seinem Weg, gier der Winkel, in dem er dazu steht (rad, nach rechts positiv), rx der
+ * Versatz der Rampe am Ende der Autobahn, der in x steckt (towardsEnd), blink Stand seiner Blinker (−1 links, 1 rechts,
  * 2 beide), warn Warnblinker bis. Rollen (Kolonne, Drängler) merken sich in TSonst den Abstand ihres Fahrers für
  * danach.
  */
 function neuerWagen(v, kind, truck, lane, s, speed, v0, f, behavior, careless, born) {
   return {
-    id: nextId++, v, kind, truck, lane, x: ROAD.laneCenter(lane), rx: 0, vx: 0, s,
+    id: nextId++, v, kind, truck, lane, x: ROAD.laneCenter(lane), rx: 0, vx: 0, steig: 0, gier: 0, s,
     speed, v0, vZiel: v0, acc: 0, accNeu: 0, len: v.length, w: v.width,
-    change: null, decideIn: rand(0.5, 2.5), ruhe: 0, launeAb: 0, megafonBis: 0, pflicht: null, will: null, closed: false, steht: 0,
+    change: null, decideIn: rand(0.5, 2.5), ruhe: 0, launeAb: 0, megafonBis: 0, pflicht: null, will: null, closed: false, steht: 0, zurueck: 0, vz: 0, platzFuer: null, rueckWunsch: 0,
     f, T: f.T, vor: null, warte: 0, frei: 0, laesst: 0, sturBis: 0,
     brake: false, brakeT: 0, kurve: false, blink: 0, blinkAb: 0, warn: 0, draengt: false,
     passed: false, behavior, sirens: behavior === 'polizei', careless, born,
@@ -709,20 +765,31 @@ export class Traffic {
     // (gemessen am Tempo, das er bei diesem Wetter fahren will – und mit dem kommt er auch an: Bis zum 17.12.2026
     // begann ein Neuer im Regen mit seinem Tempo für trockene Straße und nahm erst danach das Gas weg)
     const wunsch = this.beiNaesse(w.v0, w.kind === 'lkw');
-    if (wunsch > player.speed + NACHSCHUB.schneller) {
+    if (this.wunschBei(wunsch, player.s) > player.speed + NACHSCHUB.schneller) {
       const s = player.s - rand(NACHSCHUB.hinten[0], NACHSCHUB.hinten[1]);
       // nicht vor dem Anfang der Autobahn, nicht mehr kurz vor ihrem Ende (so schnell käme er dort nicht mehr sanft
       // herunter, endSpeed) und nicht auf eine Spur, die gleich eine Baustelle sperrt
       if (!this.laneFree(w.lane, s, 40) || (this.begin !== null && s < this.begin + 40) || (E && s > E.fs - 2 * END_ROOM) || this.workClosed(w.lane, s, 600)) return;
-      w.speed = this.einsetzTempo(R, w.f, 5, w.lane, s, wunsch);
+      w.speed = this.einsetzTempo(R, w.f, 5, w.lane, s, this.wunschBei(wunsch, s));
       // startet hinter dem Spieler: zählt nicht als „überholt“
       this.spawn(s, w.lane, w).passed = true;
     } else {
       const s = player.s + rand(NACHSCHUB.vorn[0], NACHSCHUB.vorn[1]);
       if (!this.laneFree(w.lane, s, 60) || (E && s > E.fs - END_ROOM) || this.workClosed(w.lane, s)) return;
-      w.speed = this.einsetzTempo(R, w.f, 5, w.lane, s, wunsch);
+      w.speed = this.einsetzTempo(R, w.f, 5, w.lane, s, this.wunschBei(wunsch, s));
       this.spawn(s, w.lane, w);
     }
+  }
+
+  /**
+   * Was einer, der wunsch fahren möchte, bei s fahren darf: vor und in einer Baustelle höchstens, was dort jeder
+   * fährt (workSpeed). Danach richtet sich, woher ein Neuer kommt und wie schnell er beginnt (nachschub). Bis zum
+   * 17.12.2026 zählte nur sein Wunsch: Fuhr Mini Adam mit 80 durch die Baustelle, kam von hinten, wer 105 bis 135
+   * fahren wollte, mit diesem Tempo – mitten in der Gasse, 150 bis 190 m hinter ihm – und bremste dort erst herunter
+   * (gefunden von der Rüttel-Probe in tools/spielspass-test.mjs, „Verkehr in der Baustelle“: 223 Bilder zu schnell).
+   */
+  wunschBei(wunsch, s) {
+    return this.work ? Math.min(wunsch, workSpeed({ s }, this.work)) : wunsch;
   }
 
   /**
@@ -753,10 +820,11 @@ export class Traffic {
         if (c.behavior === 'draengler') this.draengle(c, R.P);
       }
       c.decideIn -= dt;
-      if (!c.change && c.decideIn <= 0 && !c.halt) {
+      if (!c.change && c.decideIn <= 0 && !c.halt && c.zurueck <= 0) {
         c.decideIn = rand(0.6, 1.6);
         this.decide(R, c);
       }
+      if (c.zurueck > 0 || c.vz > 0) this.zuruecksetzen(R, c, dt);
       if (c.change) this.wechseln(R, c, dt);
       c.closed = false;
       c.pflicht = null;
@@ -770,8 +838,11 @@ export class Traffic {
       c.acc = c.speed > 0 || acc > 0 ? acc : 0;
       c.brake = brakeLight(c, acc, dt, c.kurve);
       c.v.setBrake(c.brake);
-      c.s += dir * c.speed * dt;
+      c.s += dir * (c.speed - c.vz) * dt;
       c.steht = c.speed < STAND_V ? c.steht + dt : 0;
+      // er zeigt, wohin er rollt – und dreht sich nur, so weit er rollt (AUS.dreh): Wer schräg steht, bleibt schräg
+      const dreh = (Math.abs(c.speed - c.vz) * dt * AUS.dreh) / c.len;
+      c.gier += clamp(Math.atan(c.steig) - c.gier, -dreh, dreh);
       // Stauende: Wer aus hohem Tempo scharf bremsen muss, weil vorn fast alles steht, warnt die hinter ihm
       if (acc < WARN.acc && c.speed > WARN.v && c.vor && c.vor.speed < c.speed * WARN.anteil) c.warn = this.t + WARN.dauer;
     }
@@ -830,13 +901,15 @@ export class Traffic {
    * Wen c vor sich hat (Ergebnis in der Zwischenablage, gilt bis zum nächsten Aufruf):
    * - lead, dLead: der Nächste voraus auf seiner Spur, auch Mini Adam (d: Mitte zu Mitte, höchstens so weit, wie ein
    *   Fahrer bei seinem Tempo vorausschaut). Zieht er gerade hinüber, ist es der Nächste auf der neuen Spur;
-   * - alt, dAlt: dann außerdem der Nächste auf der alten, solange er seitlich noch nicht an ihm vorbei ist (vorbei) –
-   *   zieht er zurück, zählen beide Spuren wie eine;
+   * - alt, dAlt: dann außerdem der Nächste auf der alten, solange er seitlich noch nicht an ihm vorbei ist (vorbei).
+   *   Zieht er zurück, ist es umgekehrt: lead ist wieder der Nächste auf der alten Spur, alt der auf der neuen, an dem
+   *   er seitlich noch nicht vorbei ist (nochImWeg);
    * - weich, dWeich: der Nächste voraus, der auf seine Spur herüberblinkt, dorthin muss (pflicht) oder möchte (will),
    *   aber noch nicht zieht (höchstens REGEL.weich voraus);
    * - kommt, dKommt: der Nächste voraus, der schon herüberzieht (kommtHerueber) und noch nicht sein Vordermann ist –
    *   so weit er schaut, und auch von der Spur, die er selbst gerade verlässt: Zieht der dorthin, wohin er zieht, ist
-   *   er drüben sein Vordermann. (Kommt einer auf die Spur, die er gerade verlässt: bis REGEL.weich.) Zweite Durchsicht, 17.12.2026: Bis dahin gab es nur den einen Nächsten (weich, 80 m).
+   *   er drüben sein Vordermann. (Kommt einer auf die Spur, die er gerade verlässt: bis REGEL.weich.) Zweite
+   *   Durchsicht, 17.12.2026: Bis dahin gab es nur den einen Nächsten (weich, 80 m).
    *   Stand näher einer, der nur hinüber möchte – für den bremst kein Schneller –, verdeckte er den, der dahinter
    *   schon hinauszog; und wer selbst gerade wechselte, sah den Vordermann seiner alten Spur nicht kommen. Beide Male
    *   bremste der Hintere erst, als der andere ihm im Weg war, und das Netz musste sie trennen (im Dauerlauf hinter
@@ -850,6 +923,10 @@ export class Traffic {
     const l0 = quer ? ch.from : c.lane;
     const l1 = quer ? ch.to : c.lane;
     const hinaus = quer && !ch.rueck;
+    // (hin: die Spur, auf die er gerade fährt – beim Hinüberziehen die neue, beim Zurückziehen wieder die alte; weg: die
+    // andere, die er dabei verlässt)
+    const hin = hinaus ? l1 : l0;
+    const weg = hinaus ? l0 : l1;
     const lL = !ch && c.lane >= 1 && c.lane <= 3 ? c.lane - 1 : -1;
     const sicht = sichtweite(c.speed);
     const dir = R.dir;
@@ -857,10 +934,11 @@ export class Traffic {
     V.dLead = V.dAlt = V.dKommt = V.dLinks = sicht;
     V.dWeich = REGEL.weich;
     const sehen = (o, d) => {
-      if (laneOverlap(o, l1) || (!hinaus && laneOverlap(o, l0))) {
-        // (wer drüben noch neben ihm fährt, ist nicht sein Vordermann: Für den wartet er mit dem Hinüberziehen oder
-        // zieht zurück, wechseln – erst wenn sich beide seitlich überdecken, bremst er)
-        if (hinaus && d < (o.len + c.len) / 2 + REGEL.neben && Math.abs(o.x - c.x) >= (o.w + c.w) / 2 && !laneOverlap(o, l0)) return true;
+      if (laneOverlap(o, hin)) {
+        // (wer dort noch neben ihm fährt, ist nicht sein Vordermann: Für den wartet er mit dem Hinüberziehen oder
+        // zieht zurück, und beim Zurückziehen hält er seitlich Abstand von ihm, wechseln – erst wenn sich beide
+        // seitlich überdecken, bremst er)
+        if (quer && d < (o.len + c.len) / 2 + REGEL.neben && Math.abs(o.x - c.x) >= (o.w + c.w) / 2 && !laneOverlap(o, weg)) return true;
         // (und wer beim Wechseln erst in seine Spur hineinragt oder sie fast verlassen hat, ohne ihm im Weg zu sein,
         // auch nicht: An dem kommt er vorbei – sonst wartete er neben einem, der seinerseits auf ihn wartet)
         if (!quer && o.change && Math.abs(o.x - c.x) >= (o.w + c.w) / 2 + AUS.luft) return false;
@@ -870,8 +948,8 @@ export class Traffic {
         }
         return true;
       }
-      if (!hinaus || !laneOverlap(o, l0)) return false;
-      if (d < V.dAlt && Math.abs(o.x - c.x) < (o.w + c.w) / 2 + AUS.luft) {
+      if (!quer || !laneOverlap(o, weg)) return false;
+      if (d < V.dAlt && (hinaus ? Math.abs(o.x - c.x) < (o.w + c.w) / 2 + AUS.luft : this.nochImWeg(c, o, d))) {
         V.alt = o;
         V.dAlt = d;
       }
@@ -908,6 +986,35 @@ export class Traffic {
   }
 
   /**
+   * Was sich einer höchstens an Beschleunigung erlaubt, solange er beim Hinüberziehen auf einen neben sich wartet
+   * (change.wartet; v: sein Tempo): Er hält an und bleibt stehen, bis neben ihm frei ist. Bis zum 17.12.2026 hielt
+   * er nur, solange er noch neben dem Vordermann seiner alten Spur war, und rollte sonst weiter. Hinter einem
+   * Hindernis quer über beiden Spuren rollte er so bis an Mini Adam heran, und der Platz für den Rest seines Wechsels
+   * war weg – zur Seite kommt er ja nur, so weit er rollt. Und war vor ihm frei, wurde er beim Warten schneller als
+   * im Kriechen: Der Unachtsame und wer nicht anders kann schaut dann nicht mehr zur Seite und zog in den hinein, auf
+   * den er eben noch gewartet hatte (Zweite Durchsicht, 17.12.2026; damals behoben mit „wer wartet, schaut weiter“,
+   * das es so nicht mehr braucht).
+   */
+  warteBremse(v) {
+    return -0.5 - v / 0.4;
+  }
+
+  /**
+   * Zieht c zurück: Ist ihm o, der vor ihm auf der Spur fährt, die er gerade wieder verlässt, noch im Weg (d: Mitte
+   * zu Mitte)? Nur, solange er seitlich nicht an ihm vorbei ist – mit AUS.luft dazwischen wie beim Vorbeiziehen
+   * (vorbei) –, und wer der Länge nach schon neben ihm fährt (bis REGEL.neben vor seinem Bug), erst, wenn sich beide
+   * seitlich überdecken: Von dem zieht er ja gerade weg. Bis zum 17.12.2026 zählten beim Zurückziehen beide Spuren
+   * wie eine, und sein Vordermann war der Nächste von beiden: Wer drüben an einem Zurückziehenden vorbeifuhr, war
+   * das, sobald seine Mitte vor dessen Mitte lag – mit einem Abstand unter null. Der Zurückziehende bremste mit
+   * aller Kraft (in der gebauten Lage ein Lkw aus 30 km/h bis zum Stand, für jeden einer Kette von neuem), und
+   * solange drüben einer näher war, sah er den Langsamen auf seiner eigenen Spur nicht.
+   */
+  nochImWeg(c, o, d) {
+    const quer = Math.abs(o.x - c.x) - (o.w + c.w) / 2;
+    return quer < (d < (o.len + c.len) / 2 + REGEL.neben ? 0 : AUS.luft);
+  }
+
+  /**
    * Längs: die Beschleunigung von c in diesem Bild – Abstandsregler hinter dem Vordermann (fahrer.js), Rücksicht auf
    * den, der herüberblinkt, „rechts wird nicht überholt“, sanftes Bremsen vor Kurven und Halt vor einer Sperrung.
    */
@@ -919,15 +1026,21 @@ export class Traffic {
     let vc = curveSpeed(c, c.s - this.sPlayer, R.dir);
     if (ours && this.end) vc = Math.min(vc, endSpeed(c, this.end));
     if (ours && this.work) vc = Math.min(vc, workSpeed(c, this.work));
-    const v0 = Math.min(this.beiNaesse(c.v0, c.truck), vc);
+    // (und wer im Kriechen scharf eingelenkt hinauszieht, wird dabei nicht schneller, als er so lenken kann – erst
+    // drüben gibt er Gas. So zählt bis dahin der Weg: Nach kriechWeg Metern ist er drüben, auch wenn vor ihm einer steht)
+    const eng = c.change && c.change.eng ? kriechWeg(c, c.change.dur) / c.change.dur : Infinity;
+    const v0 = Math.min(this.beiNaesse(c.v0, c.truck), vc, eng);
     c.vZiel = v0;
     const Tn = this.Tn;
     const V = this.voraus(R, c);
     const lead = V.lead;
     let acc;
     if (lead) {
-      // (hinter einem, der steht oder kaum rollt, so viel mehr Abstand, dass er noch ausscheren könnte: AUS)
-      const gap = V.dLead - (lead.len + c.len) / 2 - this.ausscherRaum(c, lead.speed);
+      // (hinter einem, der steht oder kaum rollt, so viel mehr Abstand, dass er noch ausscheren könnte: AUS – außer
+      // beim Hinüberziehen selbst: Da rollt er bis auf seinen Abstand im Stand heran, sonst käme er hinter einem
+      // Stehenden nicht zur Seite)
+      const raum = c.change && c.change.t >= c.change.delay ? 0 : this.ausscherRaum(c, lead);
+      const gap = V.dLead - (lead.len + c.len) / 2 - raum;
       // ein neuer Vordermann, näher als gewünscht (jemand scherte ein, oder er selbst wechselte): den Abstand erst
       // einmal hinnehmen und sich dann zurückfallen lassen, statt in die Bremse zu steigen (FAHRER.entspannen)
       if (lead !== c.vor) {
@@ -935,21 +1048,50 @@ export class Traffic {
         if (tJetzt < c.T) c.T = Math.max(FAHRER.knapp * f.T, tJetzt);
       }
       acc = beschleunigung(f, v, v0, gap, lead.speed, lead.acc || 0, c.T * Tn);
+      // (und steht vor dem Stehenden Mini Adam, hält er auch zu ihm den Platz, den er selbst hinter ihm braucht:
+      // hinterDemHindernis)
+      if (raum > 0 && ours) acc = Math.min(acc, this.hinterDemHindernis(R, c, V, v0));
+      // (und will der Stehende vor ihm zurücksetzen, oder tut er es gerade, lässt er ihm den Weg dafür: Er hält um so
+      // viel früher – rueckWunsch, ZURUECK. Dafür bremst er nie mehr als bequem; reicht das nicht, macht er im Stand
+      // Platz, platzMachen)
+      const zur = this.rueckRaum(lead);
+      if (zur > 0) acc = Math.min(acc, Math.max(beschleunigung(f, v, v0, gap - zur, 0, 0, c.T * Tn), -f.b));
       // der Drängler rauscht heran und hängt sich dicht dran (statt wie alle vorausschauend zu bremsen)
       if (c.behavior === 'draengler' && lead.isPlayer && !c.free) acc = clamp(0.35 * (gap - 10) - 1.25 * (v - lead.speed), -7, 3);
     } else acc = freieFahrt(f, v, v0);
     c.vor = lead;
     if (c.T < f.T) c.T = Math.min(f.T, c.T + (dt * f.T * (1 - FAHRER.knapp)) / FAHRER.entspannen);
+    // Wer hinter einem Stehenden steht und hinauswill – er blinkt dorthin und wartet auf seine Lücke –, rückt nicht
+    // weiter auf: Den Platz vor sich braucht er zum Ausscheren. Und wer dafür zurücksetzt, gibt kein Gas.
+    if (lead && v < STAND_V && lead.speed < STAND_V && (c.will !== null || (c.change && c.change.t < c.change.delay))) acc = Math.min(acc, 0);
+    if (c.zurueck > 0 || c.vz > 0) acc = Math.min(acc, -2);
+    // (und wer hinter einem Hindernis zurückgesetzt hat, bleibt dort, solange es steht – auch wenn er gerade nicht
+    // blinkt, weil sein Vordermann jetzt selbst hinauswill und er ihm den Vortritt lässt: Sonst rückte er wieder auf
+    // und begänne von vorn, haeltPlatz)
+    if (c.platzFuer) {
+      if (lead !== c.platzFuer || lead.speed >= STAND_V || c.change) c.platzFuer = null;
+      else if (v < STAND_V && this.haeltPlatz(c, lead)) acc = Math.min(acc, 0);
+    }
     // beim Hinüberziehen: am Vordermann der alten Spur seitlich vorbei sein, bevor er ihn erreicht (im Kriechen
     // dafür so scharf einlenken, wie der Platz es verlangt) – und stehen bleiben, solange er drüben jemanden
     // vorbeilassen muss (wechseln)
-    if (V.alt) {
-      const gap = V.dAlt - (V.alt.len + c.len) / 2;
-      if (c.change.wartet) acc = Math.min(acc, -0.5 - v / 0.4);
-      else {
-        this.einlenken(c, V.alt, gap);
-        acc = Math.min(acc, this.vorbei(c, V.alt, gap));
-      }
+    const zieht = c.change && c.change.t >= c.change.delay;
+    if (zieht) this.einlenken(c, V);
+    if (zieht && c.change.wartet) acc = Math.min(acc, this.warteBremse(v));
+    // (zieht er zurück, folgt er dem, an dem er drüben seitlich noch nicht vorbei ist, solange wie einem Vordermann)
+    else if (V.alt && c.change.rueck) acc = Math.min(acc, beschleunigung(f, v, v0, V.dAlt - (V.alt.len + c.len) / 2, V.alt.speed, V.alt.acc || 0, c.T * Tn));
+    else if (V.alt) acc = Math.min(acc, this.vorbei(c, V.alt, V.dAlt - (V.alt.len + c.len) / 2));
+    // Wer mitten im Hinüberziehen stehen geblieben ist und nicht weiterkommt – vor ihm hat einer gehalten, und auch
+    // mit vollem Einschlag reicht der Platz nicht mehr –, setzt auf seinem Weg zurück, wenn hinter ihm frei ist
+    // (ZURUECK). Sonst bleibt er schräg stehen, bis der vor ihm weiterfährt. Wie weit: Auf dem schrägen Stück gibt
+    // er zur Seite wieder her, was er vor dem Bug gewinnt – Platz gewinnt er erst, wenn er wieder gerade in seiner
+    // Spur steht. Also den ganzen Weg zurück und von dort noch so weit, wie ihm fehlt. (In der ersten Fassung setzte
+    // er nur um das Fehlende zurück, stand danach vor demselben Mangel und begann von vorn: einen Meter, Halt, noch
+    // einen – gebaute Lage „Niemand verhakt sich“.)
+    if (zieht && c.steht > AUS.stand && c.zurueck <= 0 && c.vz <= 0 && !c.change.wartet && !c.change.rueck && !c.halt) {
+      const fehlt = this.wechselFehlt(c, V);
+      const um = c.change.k * kriechWeg(c, c.change.dur) + fehlt + ZURUECK.mehr;
+      if (fehlt > 0 && this.zuruecksetzbar(R, c, um)) c.zurueck = um;
     }
 
     // jemand blinkt herüber, muss einfädeln oder sitzt fest: Gas weg, bevor er da ist (nie mehr als bequem – noch ist
@@ -1039,54 +1181,249 @@ export class Traffic {
   }
 
   /**
-   * So viel mehr Abstand als sonst (m) hält c hinter einem, der mit vl fährt: hinter einem Stehenden genug, um noch
-   * ausscheren zu können (AUS), ab AUS.kriech nichts mehr.
+   * Was sich c an Beschleunigung erlaubt, wenn vor seinem stehenden Vordermann Mini Adam steht (V: voraus, v0: sein
+   * Wunschtempo): Er hält auch zu Mini Adam den Platz, den er selbst hinter ihm zum Ausscheren braucht (ausscherRaum)
+   * – der Vordermann fährt gleich um ihn herum, und dann ist Mini Adam sein Hindernis. Das trifft den Sattelzug hinter
+   * einem Pkw: Hinter dem hält er mit 8,9 m, hinter dem quer stehenden Mini Adam braucht er 31,6 m, und der Pkw
+   * dazwischen nimmt davon keine 20 weg. Bis zum 17.12.2026 hielt jeder nur hinter seinem Vordermann. Solange ein
+   * Stehender im Stand zur Seite rangieren durfte, fiel das nicht auf; seit zur Seite nur kommt, wer rollt, stand so
+   * ein Sattelzug nach dem Pkw zu dicht, musste zurücksetzen und konnte es nicht, weil hinter ihm der Nächste
+   * aufgerückt war – im Labor (Lage „quer“) bis zu 213 s, bis sich die Schlange von hinten her gelöst hatte.
    */
-  ausscherRaum(c, vl) {
+  hinterDemHindernis(R, c, V, v0) {
+    const P = R.P;
+    const d = R.dir * (P.s - c.s);
+    if (P === V.lead || d <= V.dLead || d >= sichtweite(c.speed) || !laneOverlap(P, c.lane)) return Infinity;
+    return beschleunigung(c.f, c.speed, v0, d - (P.len + c.len) / 2 - this.ausscherRaum(c, P), P.speed, 0, c.T * this.Tn);
+  }
+
+  /**
+   * So viel mehr Abstand als sonst (m) hält c hinter dem Vordermann o (auf Spur lane): hinter einem Stehenden genug, um
+   * noch ausscheren zu können (AUS: der Anteil frei seines Wechsels im Kriechen und rest vor dem Bug) – der Pkw 5,8 m
+   * von Stoßstange zu Stoßstange. Rollt der Vordermann mit AUS.kriech, nichts mehr.
+   * Hinter Mini Adam so viel, wie c mit seiner Länge wirklich braucht (ausscherBedarf, zur günstigeren Seite, auf die
+   * er darf), und AUS.spiel dazu – beim Anhalten kommt ein Sattelzug dem Vordermann bis zu einem Dreiviertelmeter
+   * näher als geplant (gemessen im Labor, Lage „steht“): hinter Mini Adam mitten auf einer Spur der Sattelzug 16,4 m,
+   * für den Pkw bleibt es bei 5,8 m; steht Mini Adam quer über zwei Spuren, auf der äußeren der Pkw 11,5 m und der
+   * Sattelzug 31,6 m (zwei Schritte um ihn herum). Mini Adam ist der Einzige, der beliebig lange steht – hinter einem
+   * Wagen des Verkehrs, der gleich weiterfährt, bleibt es für alle beim knappen Maß (der Sattelzug 8,9 m; herauskäme
+   * er damit nicht, er wartet dort aber auch nicht lange).
+   */
+  ausscherRaum(c, o, lane = c.lane) {
+    const vl = o.speed;
     if (vl >= AUS.kriech) return 0;
-    const raum = AUS.frei * AUS.dauer[c.truck ? 1 : 0] * AUS.kriech + AUS.rest - c.f.s0;
-    return Math.max(0, raum) * (1 - Math.max(0, vl) / AUS.kriech);
+    const t = c.truck ? 1 : 0;
+    let weg = AUS.frei * AUS.dauer[t] * AUS.kriech;
+    if (o.isPlayer) {
+      const min = this.linkesteUm(c, o);
+      let bedarf = Infinity;
+      for (let to = lane - 1; to <= lane + 1; to += 2) {
+        if (to >= min && to <= 3 && !(this.work && this.workClosed(to, c.s, WORK.look))) bedarf = Math.min(bedarf, this.ausscherBedarf(c, o, lane, to));
+      }
+      if (bedarf < Infinity) weg = Math.max(weg, bedarf - AUS.rest + AUS.spiel);
+    }
+    return Math.max(0, weg + AUS.rest - c.f.s0) * (1 - Math.max(0, vl) / AUS.kriech);
   }
 
   /**
-   * Hat c hinter seinem Vordermann (Umfeld hier) genug Platz, um auszuscheren? Wer steht und keinen hat, rangiert
-   * nach einer Weile trotzdem hinaus (AUS.stand, wechseln).
+   * So viele Meter (Stoßstange zu Stoßstange) braucht c hinter dem stehenden o, um von Spur from auf die Spur to
+   * hinauszurollen – zur Seite kommt nur, wer rollt (AUS): So scharf eingelenkt, wie er kann (kriechWeg beim kürzesten
+   * Wechsel), muss er seitlich an o vorbei sein (freiBei), bevor er mit AUS.rest vor dem Bug bei ihm ist. Versperrt o
+   * auch die Spur to (Mini Adam quer über beiden), bleibt c drüben hinter ihm: Dann braucht er den Weg eines ganzen
+   * Wechsels und danach noch den Platz für den nächsten Schritt um ihn herum (mindestens seinen Abstand im Stand).
    */
-  ausscherbar(R, c, hier = this.umfeld(R, c, c.lane, _uH)) {
+  ausscherBedarf(c, o, from, to) {
+    const scharf = kriechWeg(c, DAUER[c.truck ? 1 : 0][0]);
+    if (!laneOverlap(o, to)) return this.freiBei(c, o, from, to) * scharf + AUS.rest;
+    const weiter = 2 * to - from;
+    // (AUS.rest mehr als sein Abstand im Stand: Bis auf den letzten Zentimeter rollt keiner heran)
+    const steht = c.f.s0 + AUS.rest;
+    return scharf + (weiter >= 0 && weiter <= 3 && !laneOverlap(o, weiter) ? Math.max(steht, this.freiBei(c, o, to, weiter) * scharf + AUS.rest) : steht);
+  }
+
+  /**
+   * Wie viele Meter Platz fehlen c hinter seinem Vordermann (Umfeld hier), um auf die Spur to auszuscheren? 0: keiner.
+   * Solange einer von beiden rollt, zählt die Zeit: Bis c seitlich an ihm vorbei ist (der Anteil AUS.frei seines
+   * Wechsels), darf er ihn nicht erreicht haben – sonst Infinity (dann hilft nur Abwarten). Steht der Vordermann oder
+   * kriecht er nur (unter AUS.kriech: Er kann jeden Augenblick halten), zählt außerdem der Weg, und zwar genau
+   * (ausscherBedarf) – bis zum 17.12.2026 nur die Zeit: Ein Sattelzug zog hinter einem Kriechenden mit 8 m Platz hinaus,
+   * der hielt, und er blieb schräg über zwei Spuren hängen.
+   */
+  ausscherFehlt(R, c, to, hier = this.umfeld(R, c, c.lane, _uH)) {
+    hier = this.dortVorn(R, c, hier);
     const o = hier.vor;
-    if (!o || c.steht > AUS.stand) return true;
-    return hier.gVor - AUS.rest >= AUS.frei * AUS.dauer[c.truck ? 1 : 0] * Math.max(0, Math.max(AUS.kriech, c.speed) - Math.max(0, o.speed));
+    if (!o) return 0;
+    if (c.speed >= STAND_V || o.speed >= STAND_V) {
+      const dauer = AUS.dauer[c.truck ? 1 : 0];
+      const vKriech = kriechWeg(c, dauer) / dauer;
+      if (hier.gVor - AUS.rest < AUS.frei * dauer * Math.max(0, Math.max(vKriech, c.speed) - Math.max(0, o.speed))) return Infinity;
+      if (o.speed >= AUS.kriech) return 0;
+    }
+    return Math.max(0, this.ausscherBedarf(c, o, c.lane, to) - hier.gVor);
   }
 
   /**
-   * Bei welchem Stand seines Spurwechsels (wie change.k) ist c seitlich an o vorbei – oder, zieht er zurück, wieder
-   * neben ihm –, mit AUS.luft zwischen beiden? 0: schon am Anfang, 1: erst drüben.
+   * Das Umfeld von c auf seiner Spur (hier) mit dem, der wirklich vor ihm auf ihr ist: Wer erst herüber will und noch
+   * daneben steht, zählt für alle, die ihm Platz lassen (umfeld) – aber hinter ihm schert niemand aus, und um ihn
+   * herum muss keiner. Im Labor hing ein Pkw mit einem Achtel seines Wechsels neben einem Lkw, auf den er wartete;
+   * der Lkw stand hinter dem quer stehenden Mini Adam, hielt aber den Pkw für sein Hindernis und durfte darum nicht
+   * um Mini Adam herum (linkeste) – beide standen, bis Mini Adam weiterfuhr.
    */
-  freiAb(c, o) {
+  dortVorn(R, c, hier) {
+    const o = hier.vor;
+    return o && !o.isPlayer && !laneOverlap(o, c.lane) ? this.umfeld(R, c, c.lane, _uW, true) : hier;
+  }
+
+  /**
+   * Käme c drüben auf der Spur to ganz hinüber (dort: das Umfeld dort, hier: das auf der eigenen Spur)? Steht dort
+   * ein anderer als sein Vordermann vor ihm, muss er hinter dem den Weg eines ganzen Wechsels rollen können, so scharf
+   * eingelenkt, wie er kann – sonst bliebe er schräg zwischen beiden hängen. (Rollt der andere, kommt er mit.)
+   */
+  druebenFrei(R, c, to, hier, dort = this.umfeld(R, c, to, _uD)) {
+    const o = dort.vor;
+    return !o || o === hier.vor || o.speed >= STAND_V || dort.gVor >= kriechWeg(c, DAUER[c.truck ? 1 : 0][0]) + c.f.s0 + AUS.rest;
+  }
+
+  /**
+   * Hat c genug Platz, um auf die Spur to auszuscheren – hinter seinem Vordermann (ausscherFehlt) und drüben
+   * (druebenFrei)? Wenn nicht, zieht er nicht hinaus. Bis zum 17.12.2026 rangierte, wer länger als zwei Sekunden
+   * stand, auch ohne Platz hinaus: seitwärts, ohne zu rollen.
+   */
+  ausscherbar(R, c, to, hier = this.umfeld(R, c, c.lane, _uH), dort = undefined) {
+    return this.ausscherFehlt(R, c, to, hier) <= 0 && this.druebenFrei(R, c, to, hier, dort);
+  }
+
+  /** Steht o so, dass sich Zurücksetzen lohnt (ZURUECK.geduld): Mini Adam, oder einer, der schon lange steht? */
+  stehtFest(o) {
+    return !!o && o.speed < STAND_V && (o.isPlayer || o.steht > ZURUECK.geduld);
+  }
+
+  /**
+   * Kann c um Meter zurücksetzen (ZURUECK)? Höchstens ZURUECK.weit, nicht vor den Anfang der Autobahn, und
+   * nur, wenn hinter ihm frei ist – auf seiner Spur und, steht er mitten im Wechsel schräg über zweien, auf beiden.
+   */
+  zuruecksetzbar(R, c, um) {
+    if (!this.rueckweg(R, c, um)) return false;
     const ch = c.change;
-    const x0 = ROAD.laneCenter(ch.from);
-    const x1 = ROAD.laneCenter(ch.to);
+    const andere = ch && ch.t >= ch.delay ? (c.lane === ch.to ? ch.from : ch.to) : -1;
+    if (andere >= 0 && laneOverlap(c, andere) && !this.hintenFrei(this.umfeld(R, c, andere, _uD), um)) return false;
+    return this.hintenFrei(this.umfeld(R, c, c.lane, _uH), um);
+  }
+
+  /** So viele Meter will der stehende Vordermann o zurücksetzen (rueckWunsch), oder er hat sie gerade noch vor sich (ZURUECK). */
+  rueckRaum(o) {
+    return o.isPlayer || o.speed >= STAND_V ? 0 : Math.max(o.zurueck, o.rueckWunsch);
+  }
+
+  /**
+   * Hält c den Platz vor sich frei, den er sich hinter seinem stehenden Vordermann vor zurückgesetzt hat (platzFuer)?
+   * Dann rückt er nicht wieder auf (laengs) und rechnet auch nicht damit, hier noch voranzukommen (decide).
+   */
+  haeltPlatz(c, vor) {
+    return !!c.platzFuer && c.platzFuer === vor;
+  }
+
+  /** Darf c um Meter zurücksetzen, wäre hinter ihm frei (ZURUECK: höchstens weit, nicht vor den Anfang der Autobahn)? */
+  rueckweg(R, c, um) {
+    return um <= ZURUECK.weit && !(R.ours && this.begin !== null && c.s - um - c.len / 2 < this.begin + 2);
+  }
+
+  /** Ist hinter einem Wagen mit dem Umfeld U Platz, um Meter zurückzusetzen (ZURUECK)? */
+  hintenFrei(U, um) {
+    const h = U.hinter;
+    if (!h) return true;
+    const luft = U.gHinter - um;
+    if (h.isPlayer) return luft >= ZURUECK.spieler;
+    return luft >= (h.speed < STAND_V ? ZURUECK.rest : ZURUECK.frei);
+  }
+
+  /**
+   * Ein Bild des Zurücksetzens (ZURUECK): weiter nur, solange c steht, hinter ihm frei bleibt und – setzt er vor dem
+   * Ausscheren gerade zurück – das Hindernis vor ihm steht; sonst hält er an. Danach entscheidet er gleich neu (jetzt
+   * reicht der Platz zum Ausscheren). Wer mitten im Wechsel zurücksetzt, rollt auf seinem Weg zurück (querTempo).
+   */
+  zuruecksetzen(R, c, dt) {
+    let weiter = c.zurueck > 0 && !c.halt && c.speed < STAND_V && this.zuruecksetzbar(R, c, c.zurueck);
+    if (weiter && !c.change) {
+      const o = this.umfeld(R, c, c.lane, _uH).vor;
+      weiter = !!o && o.speed < STAND_V;
+    }
+    if (!weiter) c.zurueck = 0;
+    const ziel = Math.min(ZURUECK.v, Math.sqrt(2 * ZURUECK.a * c.zurueck));
+    c.vz = ziel > c.vz ? Math.min(ziel, c.vz + ZURUECK.a * dt) : Math.max(ziel, c.vz - 3 * ZURUECK.a * dt);
+    c.zurueck = Math.max(0, c.zurueck - c.vz * dt);
+    if (c.zurueck < 0.005) {
+      c.zurueck = 0;
+      if (c.vz < 0.05) {
+        c.vz = 0;
+        c.decideIn = 0;
+      }
+    }
+    if (weiter && !c.change) c.platzFuer = this.umfeld(R, c, c.lane, _uH).vor;
+  }
+
+  /**
+   * Bei welchem Stand eines Spurwechsels von Spur from nach to (wie change.k) ist c seitlich an o vorbei – oder, zieht
+   * er zurück, wieder neben ihm –, mit AUS.luft zwischen beiden? 0: schon am Anfang, 1: erst drüben.
+   */
+  freiBei(c, o, from, to) {
+    const x0 = ROAD.laneCenter(from);
+    const x1 = ROAD.laneCenter(to);
     const xFrei = o.x + Math.sign(x1 - x0) * ((c.w + o.w) / 2 + AUS.luft);
     return stufeInv(clamp((xFrei - x0) / (x1 - x0), 0, 1));
   }
 
+  /** Dasselbe für den laufenden Spurwechsel von c (freiBei). */
+  freiAb(c, o) {
+    return this.freiBei(c, o, c.change.from, c.change.to);
+  }
+
   /**
-   * Ausscheren im Kriechen: Unter AUS.kriech kommt c nur so weit zur Seite, wie er vorankommt (wechselTempo) – reicht
-   * der Platz bis zum Vordermann o seiner alten Spur (gap Meter) dafür nicht, lenkt er schärfer ein: Sein Wechsel wird
-   * so kurz, dass er mit AUS.rest vor dem Bug seitlich an ihm vorbei ist, höchstens so kurz wie der kürzeste (DAUER).
-   * Reicht auch das nicht, bleibt er vor ihm stehen und rangiert den Rest (vorbei, AUS.stand). Bis zum 17.12.2026 blieb
-   * es bei der Dauer, die er sich vorgenommen hatte: Hinter dem stehenden Mini Adam blieben im Labor zwei von drei Lkw
-   * und jeder fünfte Pkw beim Ausscheren noch einmal schräg stehen und rangierten (30 von 46 und 7 von 37 in einer
-   * Stunde; seither 3 von 26 und 1 von 21), weil ihnen ein halber Meter fehlte.
+   * Ausscheren im Kriechen: Dann kommt c nur so weit zur Seite, wie er vorankommt (querTempo) – reicht der Platz
+   * dafür nicht, lenkt er schärfer ein: Sein Wechsel wird so kurz, dass er mit AUS.rest vor dem Bug seitlich am
+   * Vordermann seiner alten Spur vorbei ist (V.alt) und hinter einem, der drüben steht, noch ganz hinüberkommt
+   * (V.lead: mit AUS.rest mehr als seinem Abstand im Stand) – höchstens so kurz wie der kürzeste (DAUER; lange
+   * Fahrzeuge lenken ohnehin schon so scharf, wie sie können: kriechWeg). Reicht auch das nicht – der Vordermann hat
+   * inzwischen gehalten –, bleibt er schräg hinter ihm stehen, bis der weiterfährt (vorbei), oder setzt zurück
+   * (laengs, wechselFehlt). Bis zum 17.12.2026 blieb es bei der Dauer, die er sich vorgenommen hatte: Hinter dem
+   * stehenden Mini Adam blieben im Labor zwei von drei Lkw und jeder fünfte Pkw beim Ausscheren noch einmal schräg
+   * stehen (30 von 46 und 7 von 37 in einer Stunde), weil ihnen ein halber Meter fehlte.
    */
-  einlenken(c, o, gap) {
+  einlenken(c, V) {
     const ch = c.change;
-    if (c.speed >= AUS.kriech || ch.rueck) return;
-    const quer = this.freiAb(c, o) - ch.k;
-    const raum = gap - AUS.rest;
-    if (quer <= 0 || raum <= 0) return;
-    // (der Weg zur Seite braucht quer · dur · kriech Meter; rollt der Vordermann selbst, bleibt mehr – das zählt nicht)
-    ch.dur = clamp(raum / (quer * AUS.kriech), Math.min(ch.dur, DAUER[c.truck ? 1 : 0][0]), ch.dur);
+    if (!kriecht(c) || ch.rueck) return;
+    const min = Math.min(ch.dur, DAUER[c.truck ? 1 : 0][0]);
+    let dur = ch.dur;
+    // (der Weg zur Seite braucht Anteil · dur · kriech Meter; rollt der Vordermann selbst, bleibt mehr – das zählt nicht)
+    const a = V.alt;
+    if (a) {
+      const quer = this.freiAb(c, a) - ch.k;
+      const raum = V.dAlt - (a.len + c.len) / 2 - AUS.rest;
+      if (quer > 0 && raum > 0) dur = Math.min(dur, raum / (quer * AUS.kriech));
+    }
+    const l = V.lead;
+    if (l && l.speed < STAND_V && ch.k < 1) {
+      const raum = V.dLead - (l.len + c.len) / 2 - c.f.s0 - AUS.rest;
+      if (raum > 0) dur = Math.min(dur, raum / ((1 - ch.k) * AUS.kriech));
+    }
+    ch.dur = Math.max(min, dur);
+  }
+
+  /**
+   * Wie viele Meter fehlen c vor dem Bug, um seinen Spurwechsel zu Ende zu rollen (V: wen er vor sich hat, voraus)?
+   * So scharf eingelenkt, wie er kann: am stehenden Vordermann der alten Spur seitlich vorbei, bevor er mit AUS.rest
+   * bei ihm ist, und hinter einem, der drüben steht, ganz hinüber (wie einlenken) – gerechnet nur gegen den, der
+   * nicht gleich weiterfährt (stehtFest). 0: Es reicht, oder Abwarten hilft.
+   */
+  wechselFehlt(c, V) {
+    const ch = c.change;
+    const scharf = kriechWeg(c, Math.min(ch.dur, DAUER[c.truck ? 1 : 0][0]));
+    let fehlt = 0;
+    const a = V.alt;
+    if (this.stehtFest(a)) fehlt = Math.max(fehlt, (this.freiAb(c, a) - ch.k) * scharf + AUS.rest - (V.dAlt - (a.len + c.len) / 2));
+    const l = V.lead;
+    if (this.stehtFest(l)) fehlt = Math.max(fehlt, (1 - ch.k) * scharf + c.f.s0 + AUS.rest - (V.dLead - (l.len + c.len) / 2));
+    return fehlt;
   }
 
   /**
@@ -1099,8 +1436,8 @@ export class Traffic {
     const tQuer = (this.freiAb(c, o) - ch.k) * ch.dur;
     if (tQuer <= 0) return Infinity;
     // so schnell darf er sein, damit die Zeit zur Seite reicht. Reicht der Platz nicht einmal im Kriechen (dann zählt
-    // der Weg, nicht die Zeit: wechseln), rollt er so weit hinaus, wie es geht, bleibt mit AUS.rest vor dem Bug stehen
-    // und rangiert den Rest.
+    // der Weg, nicht die Zeit: wechseln), rollt er so weit hinaus, wie es geht, und bleibt mit AUS.rest vor dem Bug
+    // stehen, bis der andere weiterfährt.
     const raum = gap - AUS.rest;
     if (raum <= 0) return -0.5 - c.speed / 0.4;
     return (Math.max(0, o.speed) + raum / tQuer - c.speed) / 0.8;
@@ -1132,16 +1469,17 @@ export class Traffic {
   /**
    * Was auf Spur lane um c herum fährt – auch, wer gerade dorthin wechselt oder noch halb dort ist, und Mini Adam:
    * U.vor / U.hinter der Nächste vor bzw. hinter seiner Mitte, U.gVor / U.gHinter die Lücke dorthin von Stoßstange zu
-   * Stoßstange (Infinity: niemand; negativ: Der andere fährt der Länge nach neben ihm).
+   * Stoßstange (Infinity: niemand; negativ: Der andere fährt der Länge nach neben ihm). nurDort: nur, wer wirklich
+   * auf der Spur ist – nicht, wer erst dorthin will (dortVorn).
    */
-  umfeld(R, c, lane, U) {
+  umfeld(R, c, lane, U, nurDort = false) {
     const dir = R.dir;
     let vor = null;
     let hinter = null;
     let dV = Infinity;
     let dH = Infinity;
     for (const o of R.cars) {
-      if (o === c || (!laneOverlap(o, lane) && !(o.change && o.change.to === lane))) continue;
+      if (o === c || (!laneOverlap(o, lane) && (nurDort || !(o.change && o.change.to === lane)))) continue;
       const d = dir * (o.s - c.s);
       if (d > 0) {
         if (d < dV) {
@@ -1182,15 +1520,17 @@ export class Traffic {
    *   Wechsel wegen eines Meters abgebrochen wird;
    * - 'schlampig': wie die Unachtsamen schauen und wie bis zum 17.12.2026 alle vor einer Engstelle – vorn 8 m oder
    *   0,3 s (und nichts, wovor er scharf bremsen müsste), hinten vor Mini Adam 6 m und 0,6 s je m/s Annäherung.
-   * Nach vorn zählt nicht, hinter wem er ohnehin schon steht (selberVor): Versperrt Mini Adam quer zwei Spuren, ist
-   * er auch drüben der Vordermann, und der Abstand zu ihm wird durch den Schritt zur Seite nicht kleiner.
+   * (Hinter einem Hindernis quer über beiden Spuren – Mini Adam ist dann auch drüben der Vordermann – verlangt das
+   * nach vorn nichts Zusätzliches: Zum Ausscheren braucht er dort ohnehin mehr Platz als diese Lücke, ausscherBedarf.
+   * Die Ausnahme der Zweiten Durchsicht dafür, selberVor, ist seit dem 17.12.2026 gestrichen: Sie änderte in 160
+   * Spielminuten des Labors keine einzige Entscheidung mehr.)
    */
   passt(R, c, to, weise, U = this.umfeld(R, c, to, _uA)) {
     const f = c.f;
     const v = c.speed;
     const h = U.hinter;
     const L = FAHRER.luecke;
-    const vor = this.selberVor(c, U) ? null : U.vor;
+    const vor = U.vor;
     if (weise === 'schlampig') {
       // (nach vorn schaut jeder: nicht dorthin, wo er gleich scharf bremsen müsste – bis zum 17.12.2026 zogen die
       // Unachtsamen auch mit 130 hinter einen Stehenden. Nach hinten bleibt es vor Mini Adam bei 6 m und 0,6 s je m/s,
@@ -1242,34 +1582,21 @@ export class Traffic {
       if (sieht + 8 + (c.len + h.len) / 2 <= REGEL.weich) return Math.max(zeit, sieht);
     }
     const imWegAb = stufeInv(clamp(1 - ((c.w + h.w) / 2 + AUS.luft) / ROAD.laneWidth, 0, 1));
-    // (zur Seite kommt er, wie er rollt – und aus dem Stand erst, wenn er rangiert: wechselTempo)
-    const steht = c.speed < STAND_V;
-    const quer = steht ? AUS.rangieren : Math.min(1, c.speed / AUS.kriech);
-    const bis = blinkt + (steht ? Math.max(0, AUS.stand - c.steht) : 0) + (imWegAb * DAUER[c.truck ? 1 : 0][1]) / quer;
+    // (zur Seite kommt er nur, wie er rollt – querTempo: Schnell genug, zählt die Zeit seines Wechsels, im Kriechen
+    // und aus dem Stand die Zeit, bis er mit seiner Beschleunigung so weit gerollt ist)
+    const dauer = DAUER[c.truck ? 1 : 0][1];
+    const weg = kriechWeg(c, dauer);
+    const bis = blinkt + Math.max(imWegAb * dauer, zeitFuer(imWegAb * weg, c.speed, c.f.a, weg / dauer));
     return Math.max(zeit, dv * bis + (dv * dv) / (2 * FAHRER.bNot));
   }
 
   /**
-   * Steht c schon hinter dem, der auch auf der Spur mit dem Umfeld U sein Vordermann wäre (ein Hindernis quer über
-   * beiden Spuren)? Dann ändert der Schritt dorthin nichts an ihrem Abstand. Zweite Durchsicht, 17.12.2026: Bis dahin
-   * verlangte passt auch zu ihm die Lücke fürs Einscheren (FAHRER.luecke.stand, 3 m) – wer näher hinter dem quer
-   * stehenden Mini Adam hielt (nach dessen Bremsung sind es oft 2,5 m), kam nie mehr weg, blinkte für immer, und die
-   * Schlange hinter und neben ihm wartete mit.
-   * Hinter ihm, nicht neben ihm (U.gVor >= 0): Wer der Länge nach neben dem Hindernis steht – Mini Adam ist vor ihm
-   * herübergezogen und hält –, zöge mit dem Schritt zur Seite in es hinein. (Im Dauerlauf begann so einer den Wechsel
-   * alle anderthalb Sekunden neu und brach ihn wieder ab, bis Mini Adam weiterfuhr.)
-   */
-  selberVor(c, U) {
-    return c.steht > AUS.stand && !!U.vor && U.vor === c.vor && U.gVor >= 0;
-  }
-
-  /**
-   * Was c auf einer Spur mit dem Umfeld U an Beschleunigung hätte, mit seinem Wunschabstand gerechnet – und hinter
+   * Was c auf der Spur lane mit dem Umfeld U an Beschleunigung hätte, mit seinem Wunschabstand gerechnet – und hinter
    * einem Stehenden mit dem Platz zum Ausscheren, den er dort ließe (wie laengs: Ohne ihn sah die Spur neben einem
    * Hindernis, das beide versperrt, besser aus als die eigene, und der Wagen blinkte dorthin, wo es nicht weitergeht).
    */
-  wert(c, U) {
-    return U.vor ? beschleunigung(c.f, c.speed, c.vZiel, Math.max(0.1, U.gVor - this.ausscherRaum(c, U.vor.speed)), U.vor.speed, U.vor.acc || 0, c.f.T * this.Tn) : freieFahrt(c.f, c.speed, c.vZiel);
+  wert(c, U, lane) {
+    return U.vor ? beschleunigung(c.f, c.speed, c.vZiel, Math.max(0.1, U.gVor - this.ausscherRaum(c, U.vor, lane)), U.vor.speed, U.vor.acc || 0, c.f.T * this.Tn) : freieFahrt(c.f, c.speed, c.vZiel);
   }
 
   /**
@@ -1323,9 +1650,13 @@ export class Traffic {
    * hier: sein Umfeld auf der eigenen Spur.
    */
   linkeste(R, c, hier) {
+    return c.truck && c.steht > AUS.stand && this.dortVorn(R, c, hier).vor === R.P ? this.linkesteUm(c, R.P) : c.truck ? 2 : 0;
+  }
+
+  /** Die linkeste Spur, über die c um das stehende Hindernis o herum darf (linkeste): der Lkw über Spur 1, wenn o beide Lkw-Spuren versperrt. */
+  linkesteUm(c, o) {
     if (!c.truck) return 0;
-    const P = R.P;
-    return c.steht > AUS.stand && hier.vor === P && laneOverlap(P, 2) && laneOverlap(P, 3) ? 1 : 2;
+    return laneOverlap(o, 2) && laneOverlap(o, 3) ? 1 : 2;
   }
 
   /**
@@ -1359,7 +1690,9 @@ export class Traffic {
     const B = c.behavior;
     const f = c.f;
     const wollte = c.will;
+    const wollteZurueck = c.rueckWunsch > 0;
     c.will = null;
+    c.rueckWunsch = 0;
     if (c.lane === 4 || B === 'elefant' || B === 'kolonne' || B === 'schwer' || B === 'begleit') return;
     // der Drängler wechselt nur, um am Spieler vorbeizukommen, sobald der Platz gemacht hat (draengle)
     if (B === 'draengler' && !c.free) return;
@@ -1383,16 +1716,22 @@ export class Traffic {
     const fest = c.steht > AUS.stand && !!hier.vor;
     // (auf der eigenen Spur mit dem Abstand, den er gerade hinnimmt, und hinter einem Stehenden mit dem Platz zum
     // Ausscheren, den er dort lässt – wie in laengs: Sonst glaubte er, hinter dem Hindernis noch voranzukommen)
-    let aHier = hier.vor ? beschleunigung(f, c.speed, c.vZiel, Math.max(0.1, hier.gVor - this.ausscherRaum(c, hier.vor.speed)), hier.vor.speed, hier.vor.acc || 0, c.T * this.Tn) : freieFahrt(f, c.speed, c.vZiel);
+    let aHier = hier.vor ? beschleunigung(f, c.speed, c.vZiel, Math.max(0.1, hier.gVor - this.ausscherRaum(c, hier.vor)), hier.vor.speed, hier.vor.acc || 0, c.T * this.Tn) : freieFahrt(f, c.speed, c.vZiel);
     if (regel && links) aHier = this.nichtRechtsVorbei(c, aHier, links.vor, links.gVor);
+    // (und wer zurückgesetzt hat und den Platz vor sich zum Ausscheren hält, kommt hier nicht voran – platzFuer. In
+    // der ersten Fassung rechnete er mit dem Platz, den er sich eben geschaffen hatte: Hier ginge es ja noch ein
+    // Stück voran, also lohne der Wechsel nicht – und er blieb mit dem Blinker stehen, bis sein Hindernis wegfuhr)
+    if (this.haeltPlatz(c, hier.vor)) aHier = Math.min(aHier, 0);
     const blau = !!hier.hinter && !!hier.hinter.sirens && hier.gHinter < REGEL.blau;
     // nach einem Wechsel bleibt er erst einmal, wo er ist – außer er müsste hier deutlich bremsen oder hinter ihm
     // kommt Blaulicht. Wen das Megafon von Mini Adams Spur geschickt hat, der bleibt auch dann (megafonBis): Er
     // bremst hinter seinem neuen Vordermann, statt gleich wieder vor Mini Adam zu ziehen
     const ruht = this.t < c.ruhe && !blau && (aHier > -REGEL.dringend || this.t < c.megafonBis);
     const weise = c.careless ? 'schlampig' : f.eng ? 'eng' : 'normal';
-    // (hinter einem, an dem er nicht mehr vorbeikäme, zieht niemand hinaus)
-    const raus = this.ausscherbar(R, c, hier);
+    // (hinter einem, an dem er nicht mehr vorbeikäme, zieht niemand hinaus – und wer steht und nicht hinauskäme,
+    // blinkt auch nicht auf eine Lücke: Sonst hielte die Schlange nebenan sie für einen auf, der nicht kommen kann.
+    // Steht ihm nur drüben einer im Weg, blinkt er: Rückt der weiter, ist die Lücke seine)
+    const rollt = c.speed >= AUS.kriech;
     // lohnt ein Wechsel, passt aber nicht, und er kommt kaum voran – oder fährt auf einen zu, der kaum vorankommt
     // (ein Hindernis: Dann blinkt er, solange er noch rollt und die nebenan ihn leicht hineinlassen): blinken und auf
     // die Lücke warten (will)
@@ -1402,15 +1741,19 @@ export class Traffic {
     let bestG = 0;
     let will = null;
     let willG = REGEL.wunsch * k;
+    // (und wem zum Ausscheren nur der Platz fehlt, der setzt dafür zurück: wohin, wie weit, für welchen Gewinn)
+    let zurZu = null;
+    let zurUm = 0;
+    let zurG = 0;
     if (!ruht && L < 3 && vortritt !== L + 1) {
       const U = this.umfeld(R, c, L + 1, _u2);
-      let aDort = this.wert(c, U);
+      let aDort = this.wert(c, U, L + 1);
       // (auch weiter rechts bleibt er hinter dem, den er jetzt links neben sich nicht überholen darf: Sonst lohnte
       // sich die Flucht nach rechts, um zwei Spuren neben ihm vorbeizuziehen)
       if (regel) aDort = this.nichtRechtsVorbei(c, this.nichtRechtsVorbei(c, aDort, hier.vor, hier.gVor), links && links.vor, links ? links.gVor : 0);
       // (der Umweg über eine Spur, die dasselbe Hindernis versperrt, zählt nur, wenn auf der anderen Seite keine Spur
       // direkt daran vorbeiführt – umweg)
-      if (fest && L + 2 <= 3 && this.auchZu(c, hier, U) && this.umweg(hier, U, L > minLane && !(W && this.workClosed(L - 1, c.s, WORK.look)) ? links : null)) aDort = Math.max(aDort, this.wert(c, this.umfeld(R, c, L + 2, _u3)));
+      if (fest && L + 2 <= 3 && this.auchZu(c, hier, U) && this.umweg(hier, U, L > minLane && !(W && this.workClosed(L - 1, c.s, WORK.look)) ? links : null)) aDort = Math.max(aDort, this.wert(c, this.umfeld(R, c, L + 2, _u3), L + 2));
       // vorbei: Im zähen Verkehr (unter FAHRER.vKrit) darf rechts vorbeigefahren werden, und an Mini Adam, wenn links
       // von ihm kein Weg ist – er bummelt auf der linkesten Spur, die der Fahrer benutzen darf. Kommt der drüben
       // besser voran als hier, ist das ein Überholen: Dann zählt, was die Spur ihm bringt, und nicht, wie lange er
@@ -1442,12 +1785,18 @@ export class Traffic {
       if (blau) g += REGEL.blauGewinn;
       const weile = drang > REGEL.gedraengt || blau ? FAHRER.rueck / 2 : FAHRER.rueck;
       if (g > FAHRER.schwelle * k && (vorbei || this.zeitBis(c, U) > weile)) {
-        if (raus && this.passt(R, c, L + 1, weise, U)) {
+        const fehlt = this.ausscherFehlt(R, c, L + 1, hier);
+        if (fehlt <= 0 && this.druebenFrei(R, c, L + 1, hier, U) && this.passt(R, c, L + 1, weise, U)) {
           best = L + 1;
           bestG = g;
-        } else if (stockt && g > willG) {
+        } else if (stockt && (fehlt <= 0 || rollt) && g > willG) {
           will = L + 1;
           willG = g;
+        }
+        if (fest && fehlt > 0 && fehlt < Infinity && this.stehtFest(hier.vor)) {
+          zurZu = L + 1;
+          zurUm = fehlt;
+          zurG = g;
         }
       }
     }
@@ -1456,12 +1805,12 @@ export class Traffic {
     const lohnt = !!v && v.speed < c.vZiel - (c.truck ? REGEL.lkwVorbei : REGEL.vorbei) && !(v.change && v.change.to !== L && !v.change.rueck && v.change.t >= v.change.delay);
     if (!ruht && !blau && lohnt && links && L > minLane && vortritt !== L - 1 && !(W && this.workClosed(L - 1, c.s, WORK.look))) {
       const U = links;
-      let aDort = this.wert(c, U);
+      let aDort = this.wert(c, U, L - 1);
       const durch = fest && L - 2 >= minLane && !(W && this.workClosed(L - 2, c.s, WORK.look)) && this.auchZu(c, hier, U) && this.umweg(hier, U, L < 3 ? this.umfeld(R, c, L + 1, _u3) : null);
       if (L >= 2 && (regel || durch)) {
         const ganzLinks = this.umfeld(R, c, L - 2, _u2);
         if (regel) aDort = this.nichtRechtsVorbei(c, aDort, ganzLinks.vor, ganzLinks.gVor);
-        if (durch) aDort = Math.max(aDort, this.wert(c, ganzLinks));
+        if (durch) aDort = Math.max(aDort, this.wert(c, ganzLinks, L - 2));
       }
       let g = aDort - aHier - f.rechts * k;
       // Rücksicht: Wer links von hinten kommt, soll seinetwegen nicht bremsen müssen (wer dort neben ihm fährt oder
@@ -1476,26 +1825,80 @@ export class Traffic {
         g += f.hoef * Math.min(0, this.folge(h, U.gHinter, c.speed, c.acc) - davor);
       }
       if (g > FAHRER.schwelle * k) {
-        if (raus && this.passt(R, c, L - 1, weise, U)) {
+        const fehlt = this.ausscherFehlt(R, c, L - 1, hier);
+        if (fehlt <= 0 && this.druebenFrei(R, c, L - 1, hier, U) && this.passt(R, c, L - 1, weise, U)) {
           if (g > bestG) best = L - 1;
-        } else if (stockt && g > willG) will = L - 1;
+        } else if (stockt && (fehlt <= 0 || rollt) && g > willG) will = L - 1;
+        if (fest && fehlt > 0 && fehlt < Infinity && g > zurG && this.stehtFest(hier.vor)) {
+          zurZu = L - 1;
+          zurUm = fehlt;
+        }
       }
     }
     // Unachtsame Fahrer wechseln in Mini Adams Nähe manchmal einfach so (schwieriger mit Fortschritt)
     const dP = c.s - R.P.s;
-    if (best < 0 && raus && c.careless && this.t >= c.launeAb && dP > -UNACHTSAM.nah[0] && dP < UNACHTSAM.nah[1] && chance(UNACHTSAM.wurf + this.difficulty * UNACHTSAM.mehr)) {
+    if (best < 0 && c.careless && this.t >= c.launeAb && dP > -UNACHTSAM.nah[0] && dP < UNACHTSAM.nah[1] && chance(UNACHTSAM.wurf + this.difficulty * UNACHTSAM.mehr)) {
       const to = L + (chance(0.5) ? -1 : 1);
-      if (to >= minLane && to <= 3 && !(W && this.workClosed(to, c.s, WORK.look)) && this.passt(R, c, to, 'schlampig')) {
+      if (to >= minLane && to <= 3 && !(W && this.workClosed(to, c.s, WORK.look)) && this.ausscherbar(R, c, to, hier) && this.passt(R, c, to, 'schlampig')) {
         best = to;
         // (danach bleibt er eine Weile, statt nach dem Rechtsfahrgebot gleich zurückzupendeln)
         c.ruhe = this.t + rand(UNACHTSAM.bleibt[0], UNACHTSAM.bleibt[1]);
       }
     }
-    if (best >= 0) this.startChange(c, best);
+    if (best >= 0) {
+      this.startChange(c, best);
+      return;
+    }
+    // festgefahren, und zum Ausscheren fehlt nur der Platz vor dem Bug: ein Stück zurücksetzen, wenn hinter ihm frei
+    // ist (ZURUECK) – er blinkt schon dorthin, und danach rollt er hinaus
+    if (will === null && zurZu !== null && this.zuruecksetzbar(R, c, zurUm + ZURUECK.mehr)) {
+      c.zurueck = zurUm + ZURUECK.mehr;
+      c.will = zurZu;
+      return;
+    }
     // Wer hinüber wollte, will es weiter, solange der Grund bleibt (wunschBleibt): Sein Blinker bleibt an, auch wenn
     // drüben gerade einer neben ihm vorbeizieht
     // (nach links nur, solange es dort noch etwas zu überholen gibt und kein Blaulicht kommt – wie beim ersten Wunsch)
-    else c.will = will ?? (wollte !== null && wollte !== vortritt && wollte >= minLane && wollte <= 3 && !(W && this.workClosed(wollte, c.s, WORK.look)) && this.wunschBleibt(R, c, hier, wollte, fest, stockt && (wollte > L || (lohnt && !blau))) ? wollte : null);
+    c.will = will ?? (wollte !== null && wollte !== vortritt && wollte >= minLane && wollte <= 3 && !(W && this.workClosed(wollte, c.s, WORK.look)) && (rollt || this.ausscherFehlt(R, c, wollte, hier) <= 0) && this.wunschBleibt(R, c, hier, wollte, fest, stockt && (wollte > L || (lohnt && !blau))) ? wollte : null);
+    // Er müsste zurücksetzen, und hinter ihm steht einer zu dicht: Er zeigt es (rueckWunsch, Warnblinker), und der
+    // hinter ihm macht Platz (platzMachen). Der Wunsch bleibt, solange ihm der Platz fehlt – auch wenn sich der
+    // Wechsel in diesem Augenblick nicht lohnt, weil drüben gerade einer neben ihm vorbeizieht: Sonst rückte der
+    // Hintermann in der Zwischenzeit wieder auf.
+    if (will === null && fest && this.stehtFest(hier.vor)) {
+      const um = zurZu !== null ? zurUm + ZURUECK.mehr : wollteZurueck ? this.rueckBedarf(R, c, hier, minLane) : 0;
+      if (um > 0 && this.rueckweg(R, c, um)) c.rueckWunsch = um;
+    }
+    // Und will sein Vordermann zurücksetzen, macht er ihm Platz
+    if (c.rueckWunsch <= 0) this.platzMachen(R, c, hier);
+  }
+
+  /**
+   * So weit (m) müsste der Festgefahrene c zurücksetzen, um hinter seinem stehenden Vordermann (hier: sein Umfeld auf
+   * der eigenen Spur) wieder hinauszukommen, auf die Spur, für die ihm am wenigsten fehlt (minLane: die linkeste, die
+   * er benutzen darf). 0: Auf eine kommt er so hinaus, oder auf keine führt ein Weg.
+   */
+  rueckBedarf(R, c, hier, minLane) {
+    const W = R.ours ? this.work : null;
+    let fehlt = Infinity;
+    for (let to = c.lane - 1; to <= c.lane + 1; to += 2) {
+      if (to >= minLane && to <= 3 && !(W && this.workClosed(to, c.s, WORK.look))) fehlt = Math.min(fehlt, this.ausscherFehlt(R, c, to, hier));
+    }
+    return fehlt > 0 && fehlt < Infinity ? fehlt + ZURUECK.mehr : 0;
+  }
+
+  /**
+   * Der Vordermann von c (hier: das Umfeld von c auf seiner Spur) will zurücksetzen und kann nicht (rueckWunsch): Steht
+   * c ihm dafür zu dicht, setzt er selbst zurück – so weit, dass er danach wieder seinen Abstand zu ihm hat –, oder
+   * will es seinerseits, wenn auch hinter ihm einer zu dicht steht. So gibt die Schlange von hinten her nach (ZURUECK).
+   */
+  platzMachen(R, c, hier) {
+    const o = hier.vor;
+    if (!o || o.isPlayer || !(o.rueckWunsch > 0) || o.speed >= STAND_V || c.speed >= STAND_V) return;
+    // (der Vordermann kommt so schon zurück: hintenFrei)
+    if (hier.gVor - o.rueckWunsch >= ZURUECK.rest) return;
+    const um = Math.min(ZURUECK.weit, c.f.s0 + this.ausscherRaum(c, o) + o.rueckWunsch - hier.gVor);
+    if (this.zuruecksetzbar(R, c, um)) c.zurueck = um;
+    else if (this.rueckweg(R, c, um)) c.rueckWunsch = um;
   }
 
   /**
@@ -1533,30 +1936,37 @@ export class Traffic {
     ch.t += dt;
     if (ch.t < ch.delay) return;
     const achtsam = !c.careless && !ch.fest;
-    if (blinkte && ((achtsam && !this.passt(R, c, ch.to, 'blick')) || !this.ausscherbar(R, c))) {
+    if (blinkte && ((achtsam && !this.passt(R, c, ch.to, 'blick')) || !this.ausscherbar(R, c, ch.to))) {
       c.change = null;
       c.decideIn = rand(0.4, 0.9);
       return;
     }
-    const kriecht = c.speed < AUS.kriech;
-    // (wer schon auf einen neben sich wartet, schaut weiter nach ihm, auch wenn er dabei schneller wird als AUS.kriech
-    // – der Unachtsame und wer nicht anders kann ebenso. Zweite Durchsicht, 17.12.2026: Bis dahin zog so einer blind
-    // hinüber, sobald er 3 m/s erreichte, in den hinein, auf den er eben noch gewartet hatte; das Netz musste beide
-    // trennen.)
-    const neben = (kriecht || ch.wartet || (achtsam && !ch.rueck && ch.k < 0.45)) && this.nebenan(R, c, ch.to);
-    if (neben && !kriecht && achtsam) ch.rueck = true;
-    // seitwärts nur, so weit er rollt (wer länger steht und hinüber muss, rangiert: AUS) – und im Kriechen nicht,
-    // solange drüben jemand neben ihm ist: Er wartet, bis der vorbei ist, statt sich hineinzuschieben
-    // (und rollt solange auch nicht weiter vor: Den Platz vor sich braucht er noch zum Ausscheren – laengs). Geht es
-    // nach AUS.warten Sekunden nicht weiter, zieht er zurück und gibt den anderen frei – der kommt womöglich nicht
-    // an ihm vorbei, solange er halb auf dessen Spur steht.
-    ch.wartet = neben && (kriecht || ch.wartet) && !ch.rueck;
+    const langsam = kriecht(c);
+    // (wer im Kriechen hinauszieht, lenkt scharf ein und bleibt dabei im Kriechen, bis er drüben ist: laengs)
+    if (blinkte) ch.eng = langsam;
+    const neben = (langsam || (achtsam && !ch.rueck && ch.k < 0.45)) && this.nebenan(R, c, ch.to);
+    if (neben && !langsam && achtsam) ch.rueck = true;
+    // seitwärts nur, so weit er rollt (AUS) – und im Kriechen nicht, solange drüben jemand neben ihm ist: Er wartet,
+    // bis der vorbei ist, statt sich hineinzuschieben, und hält dafür an (warteBremse: So bleibt er im Kriechen und
+    // schaut weiter nach ihm, auch der Unachtsame). Geht es nach AUS.warten Sekunden nicht weiter, zieht er zurück
+    // und gibt den anderen frei – der kommt womöglich nicht an ihm vorbei, solange er halb auf dessen Spur steht.
+    ch.wartet = neben && langsam && !ch.rueck;
     ch.warteT = ch.wartet ? ch.warteT + dt : 0;
     if (ch.warteT > AUS.warten) {
       ch.rueck = true;
       ch.wartet = false;
     }
-    let k = ch.k + wechselTempo(c) * dt;
+    // Wer noch gar nicht hinübergekommen ist, weil er nicht rollen kann (drüben steht einer dicht vor ihm), lässt es
+    // nach derselben Weile und entscheidet neu: Sonst blinkte er, bis der andere fährt, und wer hinter dem steht,
+    // wartete so lange auf ihn (laengs, kommt).
+    ch.stockT = ch.k <= 0 && c.speed < STAND_V ? ch.stockT + dt : 0;
+    if (ch.stockT > AUS.warten && !ch.fest) {
+      c.change = null;
+      c.vx = c.steig = 0;
+      c.decideIn = rand(0.4, 0.9);
+      return;
+    }
+    let k = Math.max(0, ch.k + this.querSchritt(c, dt));
     if (ch.rueck) {
       // zurück nur, so weit auf der alten Spur Platz ist (zurueckBis): Wer mit dem Bug schon neben dem steht, an dem
       // er vorbeiwollte, bliebe beim Zurückziehen an ihm hängen. Er hält seinen Stand – und zieht doch hinüber, sobald
@@ -1565,24 +1975,36 @@ export class Traffic {
       const bis = this.zurueckBis(R, c);
       // (für alle, die vorausschauen: querIn)
       ch.bis = bis;
-      if (k < bis) {
-        k = Math.min(ch.k, bis);
-        if (!this.nebenan(R, c, ch.to)) {
-          ch.rueck = false;
-          ch.warteT = 0;
-        }
+      const haelt = k < bis;
+      if (haelt) k = Math.min(ch.k, bis);
+      // (ebenso, wer steht: Im Stand kommt er auch nicht zurück – bis zum 17.12.2026 rangierte er zurück)
+      if ((haelt || c.speed < STAND_V) && !this.nebenan(R, c, ch.to)) {
+        ch.rueck = false;
+        ch.warteT = 0;
       }
     }
     ch.k = k;
     const x = lerp(ROAD.laneCenter(ch.from), ROAD.laneCenter(ch.to), smoothstep(0, 1, ch.k));
     c.vx = dt > 0 ? (x - c.x) / dt : 0;
+    // (sein Weg: so viel zur Seite je Meter voran – im Stand bleibt es beim letzten Wert, er dreht sich dann nicht)
+    const roll = c.speed - c.vz;
+    if (Math.abs(roll) > 1e-6) c.steig = c.vx / roll;
     c.x = x;
     c.lane = ch.k >= 0.5 ? ch.to : ch.from;
-    if (ch.k >= 1 || ch.k <= 0) {
+    if (ch.k >= 1 || (ch.k <= 0 && (ch.rueck || c.vz > 0))) {
       c.change = null;
-      c.vx = 0;
+      c.vx = c.steig = 0;
       c.ruhe = Math.max(c.ruhe, this.t + rand(FAHRER.ruhe[0], FAHRER.ruhe[1]));
     }
+  }
+
+  /**
+   * So weit kommt der Spurwechsel von c in diesem Bild voran (Anteil wie change.k; negativ: zurück): seitwärts nur, so
+   * weit er rollt (wechselTempo, AUS). Eine eigene Regel, damit der Prüfstand die bis zum 17.12.2026 dagegenhalten
+   * kann (tools/verkehrski-test.mjs, „Wer steht, kommt nicht zur Seite“).
+   */
+  querSchritt(c, dt) {
+    return wechselTempo(c) * dt;
   }
 
   /**
@@ -1614,7 +2036,7 @@ export class Traffic {
    * zurückzieht, läuft rückwärts, aber nur so weit, wie auf seiner alten Spur Platz ist (change.bis aus zurueckBis).
    * (Zweiter Blick, 17.12.2026: Die Kamera rechnete noch nach der Uhr und lag im Stau um bis zu eine Spur daneben.)
    * Was der Wagen bis dahin neu entscheidet, weiß die Vorschau nicht: Hält einer vor dem an, an dem er noch nicht
-   * vorbei ist, oder rangiert er von selbst aus dem Stand hinaus, lag sie in der Messung bis zu 1 m daneben.
+   * vorbei ist, oder rollt er aus dem Stand wieder los, lag sie in der Messung bis zu 1 m daneben.
    */
   querIn(c, tau) {
     const ch = c.change;
@@ -1677,15 +2099,21 @@ export class Traffic {
    * spaet: nur der späte Teil (auf den Verzögerungsstreifen – der beginnt erst kurz vor dem Ende der Autobahn).
    */
   einordnen(R, c, left, spaet = false) {
-    if (c.change) return;
     const v = c.speed;
     // Bremsweg bei den 4 m/s², mit denen ein Fahrzeug vor der Sperrfläche hält (c.closed): er zählt bei jedem Blick
     // voraus mit, sonst wäre der Wagen schon zu nah, wenn er die Verengung bemerkt
     const stop = (v * v) / 8;
+    const zu = left(c.s + stop + c.len / 2 + 10 + v * 1.2);
+    if (c.change) {
+      // (wer beim Hinüberziehen auf einen neben sich wartet, kommt solange nicht zur Seite, wechseln – und rollt dann
+      // auch nicht weiter auf die Sperrung zu)
+      c.closed = c.closed || (c.change.wartet && zu);
+      return;
+    }
     const knapp = left(c.s + stop + 30 + v * REGEL.spaet);
     if (knapp || (!spaet && left(c.s + stop + 30 + v * REGEL.frueh))) {
       c.pflicht = c.lane + 1;
-      if (this.ausscherbar(R, c) && this.passt(R, c, c.lane + 1, knapp || c.careless ? 'schlampig' : c.f.eng ? 'eng' : 'normal')) {
+      if (this.ausscherbar(R, c, c.lane + 1) && this.passt(R, c, c.lane + 1, knapp || c.careless ? 'schlampig' : c.f.eng ? 'eng' : 'normal')) {
         this.startChange(c, c.lane + 1);
         // (er blinkt schon, seit er hinüber will. Der Unachtsame zieht wie sonst nach einem Augenblick – mit dem ist
         // seine Lücke gerechnet, schlampigHinter. Zweite Durchsicht, 17.12.2026: Bis dahin blinkte auch er hier bis
@@ -1699,7 +2127,7 @@ export class Traffic {
       }
     }
     // die Spur endet gleich und es ging nicht hinüber: anhalten und warten
-    c.closed = c.closed || (!c.change && left(c.s + stop + c.len / 2 + 10 + v * 1.2));
+    c.closed = c.closed || (!c.change && zu);
   }
 
   /** XXL: vor dem Ende der Autobahn rechtzeitig nach rechts und über die Rampe hinaus (this.end). */
@@ -1732,12 +2160,13 @@ export class Traffic {
 
   startChange(c, to) {
     c.will = null;
-    c.change = { from: c.lane, to, t: 0, k: 0, delay: rand(...(c.careless ? BLINKEN.unachtsam : BLINKEN.achtsam)), dur: rand(...DAUER[c.truck ? 1 : 0]), rueck: false, bis: 0, fest: false, wartet: false, warteT: 0 };
+    c.change = { from: c.lane, to, t: 0, k: 0, delay: rand(...(c.careless ? BLINKEN.unachtsam : BLINKEN.achtsam)), dur: rand(...DAUER[c.truck ? 1 : 0]), rueck: false, bis: 0, fest: false, wartet: false, warteT: 0, stockT: 0, eng: false };
   }
 
   /**
    * Blinker eines Wagens in diesem Bild: beim Spurwechsel in dessen Richtung (wer zurückzieht, nimmt ihn heraus), beim
-   * Einordnen rechts, beim Warten auf eine Lücke dorthin, der Drängler links, am Stauende und am Begleitfahrzeug beide.
+   * Einordnen rechts, beim Warten auf eine Lücke dorthin, der Drängler links, am Stauende, am Begleitfahrzeug und bei
+   * dem, der zurücksetzen will und nicht kann (rueckWunsch), beide.
    */
   blinker(c) {
     const ch = c.change;
@@ -1747,7 +2176,7 @@ export class Traffic {
     else if (c.pflicht !== null) b = 1;
     else if (c.will !== null) b = c.will < c.lane ? -1 : 1;
     else if (c.draengt) b = -1;
-    else if (this.t < c.warn) b = 2;
+    else if (this.t < c.warn || c.rueckWunsch > 0) b = 2;
     if (b === c.blink) return;
     c.blink = b;
     c.blinkAb = this.t;
@@ -1764,11 +2193,11 @@ export class Traffic {
       const ds = c.s - player.s;
       if (ds > 0 && ds < 160 && Math.abs(c.x - P.x) < 2.6 && !c.change && c.lane <= 3 && !c.halt && c.behavior !== 'elefant') {
         // nur auf freie Nachbarspuren ausweichen; bei Gleichstand lieber nach rechts
-        const opts = this.ausscherbar(R, c) ? [c.lane + 1, c.lane - 1].filter((l) => l >= (c.truck ? 2 : 0) && l <= 3 && !this.workClosed(l, c.s, WORK.look) && this.passt(R, c, l, 'schlampig')) : [];
+        const opts = [c.lane + 1, c.lane - 1].filter((l) => l >= (c.truck ? 2 : 0) && l <= 3 && !this.workClosed(l, c.s, WORK.look) && this.ausscherbar(R, c, l) && this.passt(R, c, l, 'schlampig'));
         const to = opts.sort((a, b) => Math.abs(ROAD.laneCenter(b) - player.x) - Math.abs(ROAD.laneCenter(a) - player.x))[0];
         if (to !== undefined) {
           c.will = null;
-          c.change = { from: c.lane, to, t: 0, k: 0, delay: 0.3, dur: 1.8, rueck: false, bis: 0, fest: true, wartet: false, warteT: 0 };
+          c.change = { from: c.lane, to, t: 0, k: 0, delay: 0.3, dur: 1.8, rueck: false, bis: 0, fest: true, wartet: false, warteT: 0, stockT: 0, eng: false };
           // eine Weile auf der neuen Spur bleiben, statt per Rechtsfahrgebot gleich zurückzuziehen (auch die
           // Unachtsamen wechseln so lange nicht „einfach so“ zurück, und niemand, weil er dort bremsen muss: decide)
           c.ruhe = c.launeAb = c.megafonBis = this.t + 10 + rand(0, 5);
