@@ -628,8 +628,9 @@ export class Game {
           onStart?.(d);
         },
         onDrop: () => {
-          if (line) line.t = 0;
+          // (erst der Aufrufer – sein Angebot am Rand geht mit dem Satz, akku.js –, dann der Untertitel)
           onDrop?.();
+          if (line) line.t = 0;
         },
       });
       this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.8);

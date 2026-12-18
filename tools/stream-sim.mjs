@@ -57,17 +57,29 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
   };
   let ids = 0;
   const requests = [];
+  /** Eine Untertitel-Zeile (ui.js speak) samt Eintrag im Protokoll log.speak. */
+  const zeile = (e, dur = 3) => {
+    const line = { who: e.who, text: e.text, label: e.label || '', t: dur };
+    e.line = line;
+    log.speak.push(e);
+    return line;
+  };
   const ui = loose({
     chat: (m) => log.chat.push({ t: game.t, name: m.name, text: m.text, bot: m.bot || null, gag: !!m.gag, badge: m.badge || null, at: state() }),
     toast: (text, kind, key) => log.toast.push({ t: game.t, text, kind, key, at: state() }),
-    nomi: (text) => log.speak.push({ t: game.t, who: 'nomi', text, at: state() }),
-    naviDurchsage: (text) => log.speak.push({ t: game.t, who: 'navi', text, label: 'Navi-Durchsage', at: state() }),
-    studio: (text) => log.speak.push({ t: game.t, who: 'studio', text, at: state() }),
-    studioDurchsage: (text) => log.speak.push({ t: game.t, who: 'studio', text, label: 'Sprachstudio-Durchsage', at: state() }),
-    megafon: (text, dur, buyer, label) => log.speak.push({ t: game.t, who: 'megafon', text, label: label || 'Megafon-Wunsch von ' + buyer, at: state() }),
-    durchsage: (voice, text) => log.speak.push({ t: game.t, who: 'durchsage', text, voice, at: state() }),
+    // (Untertitel wie ui.js speak: jede Zeile ist ein Objekt, t ihre Dauer – onDrop nimmt sie mit line.t = 0 weg; im
+    // Protokoll steht sie unter line. Audit 10, Befund S5, 18.12.2026: Hier kam die Länge des Protokolls zurück, eine
+    // Zahl – jedes onDrop warf beim line.t = 0, und was danach kam (Game.say: onDrop des Aufrufers) lief nie)
+    nomi: (text, dur) => zeile({ t: game.t, who: 'nomi', text, at: state() }, dur),
+    naviDurchsage: (text, dur) => zeile({ t: game.t, who: 'navi', text, label: 'Navi-Durchsage', at: state() }, dur),
+    // (Mini Adams eigene Sätze stehen nicht im Protokoll – wie bisher –, aber auch sie sind eine Zeile)
+    adam: (text, dur = 3, name) => ({ who: 'adam', text, label: name || 'Mini Adam', t: dur }),
+    studio: (text, dur) => zeile({ t: game.t, who: 'studio', text, at: state() }, dur),
+    studioDurchsage: (text, dur) => zeile({ t: game.t, who: 'studio', text, label: 'Sprachstudio-Durchsage', at: state() }, dur),
+    megafon: (text, dur, buyer, label) => zeile({ t: game.t, who: 'megafon', text, label: label || 'Megafon-Wunsch von ' + buyer, at: state() }, dur),
+    durchsage: (voice, text, dur) => zeile({ t: game.t, who: 'durchsage', text, voice, at: state() }, dur),
     brunnenTV: (n, name, rubrik, logo) => log.tv.push({ t: game.t, n, name, rubrik: rubrik || '', logo: logo || '' }),
-    brunnenAntwort: (text, dur, label) => (log.speak.push({ t: game.t, who: 'quelle', text, label, at: state() }), { text }),
+    brunnenAntwort: (text, dur, label) => zeile({ t: game.t, who: 'quelle', text, label, at: state() }, dur),
     funkloch: (on) => log.funk.push({ t: game.t, on, at: state() }),
   });
   game = new Game({
