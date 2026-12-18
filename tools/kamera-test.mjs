@@ -2,11 +2,12 @@
 // im Spiel berücksichtigen“, src/game/eroeffnung.js KAMERA): Die Kamera am Fenster zeigt Mini Adam nur während der
 // Eröffnung und schneidet dann auf den Brunnen (tv.schnitt, brunnentv.js schneide); manchmal bleibt sie zu lange, dann
 // sagt er die Regel, und sie schneidet mitten darin; in Polen ist das BrunnenTV Polska. Der Ruf bleibt in jeder Folge.
+import { readFileSync } from 'node:fs';
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
-import { TV, tvShots, tvPlan, shotAt, schneide, schnittFolgen, SLOTS, SCHNITT } from '../src/world/xxl/brunnentv.js';
+import { TV, tvShots, tvPlan, shotAt, schneide, schnittFolgen, SLOTS, SCHNITT, FINALE_PLAN } from '../src/world/xxl/brunnentv.js';
 import { EROEFFNUNG, KAMERA } from '../src/game/eroeffnung.js';
 import { SPRACHEN } from '../src/game/spezialfolgen.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
@@ -130,14 +131,14 @@ function folge(S, name) {
   return { tv, log: log.slice(from), len, vis, game };
 }
 
-const zaehl = { folgen: 0, regel: 0, schnitt: [], bilder: 0 };
+const zaehl = { folgen: 0, regel: 0, schnitt: [], bilder: 0, finale: 0 };
 /**
  * Die Bildfolge einer Folge r (folge), wie scenes/tv.js sie zeigt: die Abschnitte des Plans, der Schnitt tv.schnitt, wie
  * er in jedem Bild stand (schnittFolgen), die sichtbare Zeit. wechsel: wie oft das Bild Abschnitt a verlässt, zurueck:
  * kommt a danach wieder, aBis: bis wann a zu sehen ist, schnittOk: kurz nach dem Schnitt zeigt das Bild nicht mehr a.
  */
 function bild(r, name) {
-  const plan = tvPlan(r.tv.n, name);
+  const plan = r.tv.fin ? { ...FINALE_PLAN } : tvPlan(r.tv.n, name);
   const S = tvShots({ x: -6, z: -4 }, 4.6, { r: 3.4, h: 3 }, plan);
   const a = S.seq[0][2];
   const folge = [];
@@ -180,15 +181,18 @@ for (const rueck of [false, true]) {
     zaehl.folgen++;
     const adam = r.log.filter((e) => e.k === 'say' && e.voice === 'adam');
     ok(r.log.filter((e) => e.k === 'say' && e.voice === 'brunnen' && e.text === SCHOENER_BRUNNEN.say).length === 1, `${name}: Ruf nicht genau einmal`);
-    if (tv.finale) continue;
-    ok(tv.schnitt > TV.line && tv.schnitt <= TV.cams.brunnen + 0.01, `${name} (Folge ${tv.n}): Schnitt bei ${tv.schnitt}`);
+    ok(tv.schnitt > TV.line && tv.schnitt <= TV.cams.brunnen + 0.01, `${name} (Folge ${tv.n}${tv.fin ? ', Staffelfinale' : ''}): Schnitt bei ${tv.schnitt}`);
     // das Bild der Folge wie in scenes/tv.js (brunnentv.js schnittFolgen in jedem Bild): Mini Adam am Fenster (a) nur
-    // am Anfang, ein Schnitt auf den Brunnen – nie zurück (PR 241, Audit 10 S3)
+    // am Anfang, ein Schnitt auf den Brunnen – nie zurück (PR 241, Audit 10 S3); auch im Staffelfinale (P2)
     {
       const B = bild(r, name);
       zaehl.bilder++;
-      ok(B.wechsel === 1 && !B.zurueck, `${name} (Folge ${tv.n}${tv.kamera ? ', Kamera-Gag' : ''}): Bildfolge ${B.folge}`);
-      ok(B.schnittOk, `${name} (Folge ${tv.n}): Der Schnitt bei ${tv.schnitt} kommt nicht ins Bild (${B.folge})`);
+      ok(B.wechsel === 1 && !B.zurueck, `${name} (Folge ${tv.n}${tv.fin ? ', Staffelfinale' : ''}${tv.kamera ? ', Kamera-Gag' : ''}): Bildfolge ${B.folge}`);
+      ok(B.schnittOk, `${name} (Folge ${tv.n}${tv.fin ? ', Staffelfinale' : ''}): Der Schnitt bei ${tv.schnitt} kommt nicht ins Bild (${B.folge})`);
+    }
+    if (tv.fin) {
+      zaehl.finale++;
+      continue;
     }
     if (!tv.kamera) zaehl.schnitt.push(Math.min(Math.max(tv.schnitt, SCHNITT[0]), SCHNITT[1]));
     if (tv.kamera) {
@@ -227,6 +231,19 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
     const B = bild(r, 'Danzig');
     ok(B.wechsel === 1 && !B.zurueck && B.schnittOk, `Danzig (BrunnenTV Polska): Bildfolge ${B.folge}`);
   } else console.log('  (Danzig nicht unter den Zielen dieses Streams)');
+}
+
+// Staffelfinale (PR 241: „Mini Adam nur kurz, danach nur der Brunnen – auch im Staffelfinale“, Audit 10 P2): Der Schnitt
+// gilt auch dort (schnittFolgen, scenes/tv.js ruft es für jede Folge), und nach Abschnitt a zeigt der Plan nur den
+// Brunnen (brunnen-test prüft FINALE_PLAN gegen NUR_BRUNNEN)
+{
+  const S = tvShots({ x: -6, z: -4 }, 4.6, { r: 3.4, h: 3 }, { ...FINALE_PLAN });
+  const fin = { fin: { at: 9, x: null }, finale: true, schnitt: 2.9 };
+  schnittFolgen(S, fin);
+  ok(shotAt(2.8, S) === FINALE_PLAN.a && shotAt(3.0, S) === FINALE_PLAN.b, `Staffelfinale: Der Schnitt auf den Brunnen gilt nicht (${S.seq.map((q) => q.join(' ')).join(' | ')})`);
+  const tvSrc = readFileSync(new URL('../src/scenes/tv.js', import.meta.url), 'utf8');
+  ok(/\n {2}schnittFolgen\(S, m\.game\.tv\);/.test(tvSrc) && !/function schnittFolgen|schneide\(/.test(tvSrc), 'scenes/tv.js: Der Schnitt der Folge geht nicht (oder nicht nur) über schnittFolgen');
+  ok(/if \(fin\) r\.plan = \{ \.\.\.FINALE_PLAN \}/.test(tvSrc), 'scenes/tv.js: Staffelfinale nicht mit FINALE_PLAN');
 }
 
 console.log(`kamera: ${checks - fails}/${checks} Prüfungen ok · Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen · Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild (längstens ${(zaehl.schnitt.at(-1) ?? 0).toFixed(2)} s)`);
