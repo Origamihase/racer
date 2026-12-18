@@ -6,7 +6,7 @@ import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
-import { TV, tvShots, tvPlan, shotAt, schneide, SLOTS, SCHNITT } from '../src/world/xxl/brunnentv.js';
+import { TV, tvShots, tvPlan, shotAt, schneide, schnittFolgen, SLOTS, SCHNITT } from '../src/world/xxl/brunnentv.js';
 import { EROEFFNUNG, KAMERA } from '../src/game/eroeffnung.js';
 import { SPRACHEN } from '../src/game/spezialfolgen.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
@@ -56,6 +56,7 @@ function stream(seed, zustand, save = { upgrades: {}, best: {} }) {
   const log = [];
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
   let game = null;
+  let frei = 0;
   const at = () => +game.brunnenT().toFixed(3);
   game = new Game({
     uhr: PRUEF_UHR,
@@ -67,7 +68,28 @@ function stream(seed, zustand, save = { upgrades: {}, best: {} }) {
     windshield: loose({ firmware: 0, manual: () => 'wipe' }),
     cockpit: loose({ nomi: loose() }),
     audio: loose(),
-    speech: loose({ say: (text, voice, o) => (log.push({ k: 'say', voice, text, t: at(), raw: game.t }), o && o.onStart && o.onStart(2.5), estimateSpeech(text, (VOICES[voice] || VOICES.board).rate)), queue: NONE, current: null }),
+    // die Sätze der Folge (episode) sprechen der Reihe nach wie in speech.js – niemand fällt dem anderen ins Wort: onStart
+    // erst, wenn der vorige zu Ende ist (start: Sekunde der Folge, zu der er beginnt). (Audit 10, Befund S3: Hier rief
+    // onStart jeden Satz schon beim Einreihen, die Regel des Kamera-Gags „begann“ bei 2,0 s statt nach der Eröffnung –
+    // dass die Kamera dann vom Brunnen zurück auf Mini Adam sprang, fiel nicht auf.)
+    speech: loose({
+      say: (text, voice, o) => {
+        const d = estimateSpeech(text, (VOICES[voice] || VOICES.board).rate);
+        const e = { k: 'say', voice, text, t: at(), raw: game.t };
+        log.push(e);
+        const go = () => ((e.start = at()), o?.onStart?.(d));
+        if (!o?.episode) go();
+        else {
+          const start = Math.max(game.t, frei);
+          frei = start + d;
+          if (start <= game.t) go();
+          else game.later(start - game.t, go);
+        }
+        return d;
+      },
+      queue: NONE,
+      current: null,
+    }),
     ui: loose({
       brunnenTV: (n, name, rubrik) => log.push({ k: 'card', n, name, rubrik, t: at() }),
       megafon: (text) => log.push({ k: 'sub', text, t: at() }),
@@ -82,7 +104,8 @@ function stream(seed, zustand, save = { upgrades: {}, best: {} }) {
   game.start(save);
   game.player.s = trip.s;
   game.player.speed = 0;
-  return { game, log, trip, camera };
+  // (zwischen zwei Folgen fährt der Wagen: Was die vorige noch sprach, ist dann zu Ende)
+  return { game, log, trip, camera, ruhe: () => (frei = 0) };
 }
 const ctl = { steer: 0, throttle: 0, brake: 1, reverse: false, horn: false, wiper: false, megafon: false, ladestopp: false, device: null, kappa: 0, grade: 0 };
 /** Eine Folge in place (Name) bis zu ihrem Ende; Ergebnis: Einträge des Protokolls ab ihrem Beginn, Länge, sichtbare Zeiten. */
@@ -94,19 +117,56 @@ function folge(S, name) {
   const sec = { kind: 'stadt', place: target.place, s0: 0, s1: 800, spotS: 480 };
   game.halt = { sec, still: 0 };
   const from = log.length;
+  S.ruhe();
   game.arriveAtFountain();
   const tv = game.tv;
   const vis = [];
   let len = 0;
   for (let i = 0; i < 120 * 30 && game.tv; i++) {
-    vis.push([game.brunnenT(), game.tvVisT(), game.finaleCam()]);
+    vis.push([game.brunnenT(), game.tvVisT(), game.finaleCam(), tv.schnitt]);
     game.update(DT, ctl, camera);
     len += DT;
   }
   return { tv, log: log.slice(from), len, vis, game };
 }
 
-const zaehl = { folgen: 0, regel: 0, schnitt: [] };
+const zaehl = { folgen: 0, regel: 0, schnitt: [], bilder: 0 };
+/**
+ * Die Bildfolge einer Folge r (folge), wie scenes/tv.js sie zeigt: die Abschnitte des Plans, der Schnitt tv.schnitt, wie
+ * er in jedem Bild stand (schnittFolgen), die sichtbare Zeit. wechsel: wie oft das Bild Abschnitt a verlässt, zurueck:
+ * kommt a danach wieder, aBis: bis wann a zu sehen ist, schnittOk: kurz nach dem Schnitt zeigt das Bild nicht mehr a.
+ */
+function bild(r, name) {
+  const plan = tvPlan(r.tv.n, name);
+  const S = tvShots({ x: -6, z: -4 }, 4.6, { r: 3.4, h: 3 }, plan);
+  const a = S.seq[0][2];
+  const folge = [];
+  let wechsel = 0;
+  let zurueck = false;
+  let aBis = 0;
+  let war = null;
+  let schnittOk = true;
+  for (const [, vt, , schnitt] of r.vis) {
+    schnittFolgen(S, { schnitt });
+    const shot = shotAt(vt, S);
+    if (shot === a) aBis = vt;
+    if (war === a && shot !== a) wechsel++;
+    if (war !== null && war !== a && shot === a) zurueck = true;
+    if (shot !== war) folge.push(`${vt.toFixed(1)}s ${shot}`);
+    war = shot;
+  }
+  const s = r.tv.schnitt;
+  if (s) {
+    const cut = Math.min(Math.max(s, SCHNITT[0]), SCHNITT[1]);
+    const nach = r.vis.find(([, vt]) => vt >= cut + 0.1);
+    if (nach) {
+      const S2 = tvShots({ x: -6, z: -4 }, 4.6, { r: 3.4, h: 3 }, plan);
+      schnittFolgen(S2, r.tv);
+      schnittOk = shotAt(nach[1], S2) !== a;
+    }
+  }
+  return { wechsel, zurueck, aBis, schnittOk, folge: folge.join(' → ') };
+}
 // (Folge und Ort bestimmen den Zufall der Folge: viele Folgen hintereinander an wechselnden Orten, in zwei Streams
 // mit anderer Reihenfolge)
 for (const rueck of [false, true]) {
@@ -122,18 +182,29 @@ for (const rueck of [false, true]) {
     ok(r.log.filter((e) => e.k === 'say' && e.voice === 'brunnen' && e.text === SCHOENER_BRUNNEN.say).length === 1, `${name}: Ruf nicht genau einmal`);
     if (tv.finale) continue;
     ok(tv.schnitt > TV.line && tv.schnitt <= TV.cams.brunnen + 0.01, `${name} (Folge ${tv.n}): Schnitt bei ${tv.schnitt}`);
+    // das Bild der Folge wie in scenes/tv.js (brunnentv.js schnittFolgen in jedem Bild): Mini Adam am Fenster (a) nur
+    // am Anfang, ein Schnitt auf den Brunnen – nie zurück (PR 241, Audit 10 S3)
+    {
+      const B = bild(r, name);
+      zaehl.bilder++;
+      ok(B.wechsel === 1 && !B.zurueck, `${name} (Folge ${tv.n}${tv.kamera ? ', Kamera-Gag' : ''}): Bildfolge ${B.folge}`);
+      ok(B.schnittOk, `${name} (Folge ${tv.n}): Der Schnitt bei ${tv.schnitt} kommt nicht ins Bild (${B.folge})`);
+    }
     if (!tv.kamera) zaehl.schnitt.push(Math.min(Math.max(tv.schnitt, SCHNITT[0]), SCHNITT[1]));
     if (tv.kamera) {
       zaehl.regel++;
       ok(KAMERA.mega.includes(tv.gruss[1]) || (tv.sprache && tv.sprache.gruss.includes(tv.gruss[1])), `${name}: Regel nicht gesagt (${tv.gruss.join(' | ')})`);
       const regel = adam.find((e) => e.text === tv.gruss[1]);
-      ok(regel && Math.abs(tv.schnitt - (regel.t + KAMERA.nach)) < 0.05, `${name}: Schnitt nicht mitten in der Regel`);
+      ok(regel && Math.abs(tv.schnitt - Math.min(SCHNITT[1], regel.start + KAMERA.nach)) < 0.05, `${name}: Schnitt nicht mitten in der Regel (Regel ab ${regel?.start}, Schnitt ${tv.schnitt})`);
+      // … und bis die Regel beginnt, bleibt die Kamera bei ihm (sonst zeigte sie schon den Brunnen, und der Gag „zu lange
+      // bei ihm“ wäre keiner)
+      ok(regel && bild(r, name).aBis >= Math.min(regel.start, SCHNITT[1]) - 0.05, `${name}: Kamera-Gag, aber die Kamera ist vor der Regel (${regel?.start} s) schon beim Brunnen (${bild(r, name).folge})`);
       ok(!tv.rubrik && tv.zustand === 'an', `${name}: Regel in einer Rubrik oder an einem Brunnen, der nicht an ist`);
       ok(r.log.some((e) => e.k === 'chat' && KAMERA.chat.includes(e.text)), `${name}: Chat ruft die Regel nicht`);
     } else {
       ok(!tv.gruss.slice(1).some((l) => KAMERA.mega.includes(l)), `${name}: Regel ohne Kamera-Gag`);
       const op = adam.find((e) => e.text === tv.gruss[0]);
-      ok(op && tv.schnitt > op.t, `${name}: Schnitt vor der Eröffnung`);
+      ok(op && tv.schnitt > op.start, `${name}: Schnitt vor der Eröffnung`);
     }
   }
 }
@@ -153,6 +224,8 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
     const r = folge(S, 'Danzig');
     ok(r.tv.sprache && r.tv.sprache.key === 'polska' && r.tv.kamera && polska.gruss.includes(r.tv.gruss[1]), `Danzig: ${r.tv.gruss.join(' | ')}`);
     ok(r.tv.schnitt > TV.line && r.tv.schnitt < TV.cams.brunnen, 'Danzig: kein Schnitt');
+    const B = bild(r, 'Danzig');
+    ok(B.wechsel === 1 && !B.zurueck && B.schnittOk, `Danzig (BrunnenTV Polska): Bildfolge ${B.folge}`);
   } else console.log('  (Danzig nicht unter den Zielen dieses Streams)');
 }
 
