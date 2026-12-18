@@ -16,6 +16,7 @@ import { places } from '../map/graph.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
 import { drawQuote } from './quotechart.js';
 import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
+import { LIBRARIES } from './nachweise.js';
 import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken, FULLSCREEN_KEY } from './fullscreen.js';
 import { controlRows, keysOf, padOf, keyName } from './controls.js';
 import { thanksGroups } from './abspann.js';
@@ -320,11 +321,12 @@ export class Menus {
         break;
       }
       case 'credits': {
-        // „Über das Spiel“: die Hinweise der Höhendaten auf- und zuklappen (der Knopf bleibt, wo er ist)
-        const box = this.screens.about.querySelector('.credit-notices');
+        // „Über das Spiel“: die Hinweise der Höhendaten oder einen Lizenztext auf- und zuklappen (der Knopf bleibt, wo er
+        // ist; was er aufklappt, steht direkt hinter ihm)
+        const box = b.nextElementSibling;
         const open = !box.classList.toggle('hidden');
         b.setAttribute('aria-expanded', String(open));
-        b.textContent = (open ? '▾' : '▸') + ' Hinweise der Höhendaten';
+        b.textContent = (open ? '▾' : '▸') + b.textContent.slice(1);
         this.watchScroll(this.screens.about);
         if (open) box.scrollIntoView({ block: 'nearest' });
         break;
@@ -1028,6 +1030,19 @@ export class Menus {
     const notices = el('ul', 'credit-notices hidden', credits);
     notices.lang = 'en';
     for (const n of TERRAIN_NOTICES) el('li', '', notices, n.text);
+    // Programmbibliotheken im Spiel, mit Copyright und Lizenztext im Wortlaut (src/ui/nachweise.js; Code-Audit 11, D1)
+    const libs = el('div', 'credits', card);
+    el('h3', '', libs, 'Programmbibliotheken');
+    for (const l of LIBRARIES) {
+      const row = el('p', '', libs);
+      ext(row, l.name, l.url);
+      row.append(` (${l.by}), ${l.license}`);
+      const lic = button(libs, `▸ Lizenztext von ${l.name}`, 'credits', 'credit-more');
+      lic.setAttribute('aria-expanded', 'false');
+      const text = el('div', 'credit-notices hidden', libs);
+      text.lang = 'en';
+      for (const t of l.licenseText) el('p', '', text, t);
+    }
     const mem = el('div', 'tribute', card);
     el('span', 'heart', mem, '🖤');
     el('span', '', mem, 'In Erinnerung an Adam Wolke – danke für die Live-Eskalationen.');

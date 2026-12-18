@@ -29,7 +29,10 @@ export const options = {
   target: ['chrome110', 'safari16'],
   minify: !watch,
   sourcemap: watch ? 'inline' : false,
-  legalComments: 'none',
+  // die Lizenzvermerke der Bibliotheken bleiben, gesammelt am Ende (three.js: „@license Copyright 2010-2026 Three.js
+  // Authors, SPDX-License-Identifier: MIT“); mit 'none' fehlten sie (Code-Audit 11, Befund D1, 19.12.2026). Den
+  // Erlaubnistext der MIT-Lizenz zeigt „Über das Spiel“ (src/ui/nachweise.js).
+  legalComments: 'eof',
   outfile: 'docs/game.js',
   banner: {
     // (die erste Anweisung: ab hier läuft das Script; die Ladezeit-Marken ma:… davor messen Laden und Übersetzen)
