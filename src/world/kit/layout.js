@@ -1616,33 +1616,38 @@ export function vorTiefe(vor, a, b, top) {
  * Litfaßsäule und Telefonzelle), rückt die Hauswand entlang (VOR_RUECK), bis es frei steht und an nichts anderes stößt,
  * sonst entfällt es. Kein Wurf: Der übrige Plan bleibt, wie er war.
  */
+/** Das Haus (aus haeuser), in dessen Vorbau it mit seinem Grundriss it.fp steht, oder null. */
+export function vorbauHaus(haeuser, infoOf, it) {
+  const [X0, X1, Z0, Z1] = aabb(it.fp);
+  for (const h of haeuser) {
+    if (Math.abs(h.z - it.z) > 25 || Math.abs(h.x - it.x) > 25) continue;
+    const c = Math.cos(h.ry);
+    const s = Math.sin(h.ry);
+    const xs = [];
+    const zs = [];
+    for (const X of [X0, X1]) for (const Z of [Z0, Z1]) {
+      xs.push((X - h.x) * c - (Z - h.z) * s);
+      zs.push((X - h.x) * s + (Z - h.z) * c);
+    }
+    const z0 = Math.min(...zs);
+    if (Math.max(...zs) < 0 || z0 > 6) continue;
+    if (vorTiefe(infoOf(h.name).vor, Math.min(...xs) + 0.02, Math.max(...xs) - 0.02, it.y - h.y + it.fp.h) > z0 + 0.02) return h;
+  }
+  return null;
+}
 function vorbauRaeumen(plan, infoOf) {
   const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
   const fest = plan.items.filter((it) => !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > STREET.top + 0.05);
-  /** Das Haus, in dessen Vorbau it steht, oder null. */
-  const imVorbau = (it) => {
-    const [X0, X1, Z0, Z1] = aabb(it.fp);
-    for (const h of haeuser) {
-      if (Math.abs(h.z - it.z) > 25 || Math.abs(h.x - it.x) > 25) continue;
-      const c = Math.cos(h.ry);
-      const s = Math.sin(h.ry);
-      const xs = [];
-      const zs = [];
-      for (const X of [X0, X1]) for (const Z of [Z0, Z1]) {
-        xs.push((X - h.x) * c - (Z - h.z) * s);
-        zs.push((X - h.x) * s + (Z - h.z) * c);
-      }
-      const z0 = Math.min(...zs);
-      if (Math.max(...zs) < 0 || z0 > 6) continue;
-      if (vorTiefe(infoOf(h.name).vor, Math.min(...xs) + 0.02, Math.max(...xs) - 0.02, it.y - h.y + it.fp.h) > z0 + 0.02) return h;
-    }
-    return null;
-  };
+  const imVorbau = (it) => vorbauHaus(haeuser, infoOf, it);
   const weg = new Set();
   for (const it of plan.items) {
     if (!VOR_KLEIN.has(it.name) || it.walker) continue;
     const h = imVorbau(it);
     if (!h) continue;
+    // wer darauf sitzt (Oma auf der Bank an der Brunneninsel, Audit 10 W1: sie blieb in der Luft sitzen, wo die Bank
+    // war), rückt mit und entfällt mit ihr: jede Figur, die sitzt (info.sit), genau an der Stelle des Stücks
+    const auf = plan.items.filter((o) => o !== it && infoOf(o.name).sit && Math.hypot(o.x - it.x, o.z - it.z) < 0.05);
+    const auf0 = auf.map((o) => [o.x, o.z]);
     // entlang der Front des Hauses (sein x im Hausmaß), nicht in etwas anderes
     const info = infoOf(it.name);
     const [x0, z0] = [it.x, it.z];
@@ -1650,9 +1655,16 @@ function vorbauRaeumen(plan, infoOf) {
     const s = Math.sin(h.ry);
     const passt = () => {
       it.fp = footprint(it, info);
-      if (imVorbau(it)) return false;
-      const b = aabb(it.fp);
-      return fest.every((o) => o === it || weg.has(o) || !touches(aabb(o.fp.thin ?? o.fp), b));
+      auf.forEach((o, i) => {
+        o.x = auf0[i][0] + it.x - x0;
+        o.z = auf0[i][1] + it.z - z0;
+        o.fp = footprint(o, infoOf(o.name));
+      });
+      return [it, ...auf].every((t) => {
+        if (imVorbau(t)) return false;
+        const b = aabb(t.fp);
+        return fest.every((o) => o === it || auf.includes(o) || weg.has(o) || !touches(aabb(o.fp.thin ?? o.fp), b));
+      });
     };
     // zuerst die Front entlang; geht das nicht, vom Haus weg vor den Vorbau, solange es auf dem Gehweg bleibt
     // (vorn höchstens VOR_GEHWEG vor der Wand)
@@ -1662,7 +1674,7 @@ function vorbauRaeumen(plan, infoOf) {
     };
     const laengs = VOR_RUECK.some((du) => ((it.x = x0 + c * du), (it.z = z0 - s * du), passt()));
     const vor = laengs || VOR_VOR.some((dz) => ((it.x = x0 + s * dz), (it.z = z0 + c * dz), passt() && zMax(it) <= VOR_GEHWEG));
-    if (!vor) weg.add(it);
+    if (!vor) [it, ...auf].forEach((t) => weg.add(t));
   }
   if (weg.size) plan.items = plan.items.filter((it) => !weg.has(it));
 }
