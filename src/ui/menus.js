@@ -861,8 +861,11 @@ export class Menus {
       vitrine = el('div', 'shop-grid vitrine', card);
     }
     for (const it of [...items, ...sammel]) {
-      const lvl = d.upgrades[it.id] || 0;
       const max = UPGRADE_LIMITS[it.id];
+      // (höchstens die letzte Stufe: Kaufen zwei Tabs sie zugleich, steht eine mehr im Spielstand – tools/PRUEFEN.md,
+      // Grenze der Zeile „Ein Tab schreibt über einen Stand, den er noch nicht kennt“; die Texte der Stufen enden bei
+      // max, darüber stand „Höchstgeschwindigkeit undefined km/h“ – Audit 11 R7-M2)
+      const lvl = Math.min(d.upgrades[it.id] || 0, max);
       const c = el('div', 'shop-item' + (it.sammel ? ' sammel' : '') + (lvl >= max ? ' maxed' : ''), it.sammel ? vitrine : grid);
       if (it.sammel) {
         const pic = el('canvas', 'sammel-bild', c);

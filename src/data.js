@@ -1777,6 +1777,15 @@ export const SHOP = [
 ];
 
 export const UPGRADE_LIMITS = Object.fromEntries(SHOP.map((s) => [s.id, s.prices.length]));
+/**
+ * Die gekauften Stufen, wie das Spiel sie anwendet: je Artikel höchstens seine letzte (Audit 11 R7-M2, 19.12.2026).
+ * Kaufen zwei Tabs dieselbe letzte Stufe, bevor einer vom anderen weiß, steht eine mehr im Spielstand (tools/PRUEFEN.md,
+ * Grenze der Zeile „Ein Tab schreibt über einen Stand, den er noch nicht kennt“) – die Tabellen der Wirkungen enden bei
+ * der letzten: Die Wischer-Firmware fiel auf „wischt nie“ zurück, die linke Spur ging fast ohne Pause wieder auf.
+ * Andere Schlüssel (das erstattete Megafon, ein neuerer Stand des Spiels) bleiben, wie sie sind.
+ */
+export const upgradeStufen = (up) =>
+  Object.fromEntries(Object.entries(up || {}).map(([id, l]) => [id, id in UPGRADE_LIMITS ? Math.min(l, UPGRADE_LIMITS[id]) : l]));
 /** Preis eines Shop-Artikels auf Stufe lvl – mit Rabattcode (it.code: „Code ADAM −10 %“) auf den Cent gerundet. */
 export function shopPrice(it, lvl) {
   const p = it.prices[lvl];

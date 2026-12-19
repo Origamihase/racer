@@ -5,7 +5,7 @@
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
-  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET,
+  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
 import { zufallKeim, folge } from '../zufall.js';
@@ -184,7 +184,8 @@ export class Game {
     // weiter (main.js startRun), die Ansage aber endet mit dem alten
     this.radioFrei();
     this.save = save;
-    const up = save.upgrades || {};
+    // (je Artikel höchstens die letzte Stufe, data.js upgradeStufen)
+    const up = upgradeStufen(save.upgrades);
     this.up = up;
     const p = this.player;
     p.reset(up);

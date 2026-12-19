@@ -97,6 +97,62 @@ const shop = (upgradesHave, wallet) => {
   ok(grid && grid.kids.length === SHOP.length - SAMMLUNG.length && !grid.kids.some((c) => c.classList.contains('sammel')), 'Upgrades und Sammlung vermischt');
 }
 
+// --- Stufen über der Grenze ---------------------------------------------------------------------------------------
+// (Audit 11 R7-M2, 19.12.2026: Kaufen zwei Tabs dieselbe letzte Stufe, steht eine mehr im Spielstand – PRUEFEN.md,
+// Grenze der Zeile „Ein Tab schreibt über einen Stand, den er noch nicht kennt“. Der Shop zeigte dann „Höchst-
+// geschwindigkeit undefined km/h“, „Wanken und Nicken −undefined %“, „Aktuell: undefined“.) Jeder Artikel auf jeder
+// Stufe von 0 bis zwei über der Grenze: kein undefined, NaN oder Infinity im Shop, so viele Punkte wie Stufen, ab der
+// letzten Stufe „Ausgebaut“ bzw. „In der Sammlung“ ohne Kauf-Knopf, und der Text darüber wie auf der letzten Stufe.
+{
+  const top = Math.max(...SHOP.map((x) => x.prices.length));
+  for (let k = 0; k <= top + 2; k++) {
+    const have = Object.fromEntries(SHOP.map((x) => [x.id, k]));
+    const n = shop(have, 100000);
+    const items = n.filter((x) => x.classList.contains('shop-item'));
+    ok(items.length === SHOP.length, `Stufe ${k}: ${items.length} Artikel`);
+    for (const [i, c] of items.entries()) {
+      const it = [...SHOP.filter((x) => !x.sammel), ...SHOP.filter((x) => x.sammel)][i];
+      const max = it.prices.length;
+      const t = c.textContent;
+      ok(!/undefined|NaN|Infinity/.test(t), `${it.id} auf Stufe ${k}: „${t}“`);
+      const pips = all(c).filter((x) => x.classList.contains('pip'));
+      ok(it.sammel || (pips.length === max && pips.filter((x) => x.classList.contains('on')).length === Math.min(k, max)), `${it.id} auf Stufe ${k}: Punkte`);
+      const btn = all(c).some((x) => x.tag === 'button');
+      ok(k >= max ? !btn && c.classList.contains('maxed') : btn, `${it.id} auf Stufe ${k}: Knopf ${btn}`);
+      if (k > max) {
+        const last = shop({ [it.id]: max }, 100000).filter((x) => x.classList.contains('shop-item'))[i];
+        ok(last && last.textContent === t, `${it.id} auf Stufe ${k}: anders als auf der letzten`);
+      }
+    }
+  }
+}
+
+// … und im Spiel (Game.start, data.js upgradeStufen): Mit jeder Stufe eine über der Grenze fährt der Stream wie mit
+// der letzten – Wagen, Akku, linke Spur und was der Wischer-Firmware gesagt wird (vorher: „wischt nie“ statt
+// Version 12, linke Spur nach 10 % der Pause wieder offen, Boost +80 %); andere Schlüssel bleiben.
+{
+  const at = (k) => {
+    const up = Object.fromEntries(SHOP.map((x) => [x.id, x.prices.length + k]));
+    const sim = makeStream({ seed: 3, upgrades: { ...up, megafon: 1 } });
+    const g = sim.game;
+    const p = g.player;
+    let fw = null;
+    const ws = g.windshield.setFirmware;
+    g.windshield.setFirmware = (l) => (fw = l);
+    g.start({ upgrades: { ...up, megafon: 1 }, best: {}, wallet: 0 });
+    g.windshield.setFirmware = ws;
+    return { up: g.up, fw, left: [g.left.dur, g.left.freq], p: ['vmaxBase', 'accelMul', 'capacity', 'streamDrain', 'latMul', 'wetGrip', 'gripMul', 'firm', 'brakeLevel', 'maxHits'].map((f) => p[f]) };
+  };
+  const last = at(0);
+  for (const k of [1, 3]) {
+    const over = at(k);
+    for (const x of SHOP) ok(over.up[x.id] === x.prices.length, `Spiel mit ${x.id} ${k} über der Grenze: Stufe ${over.up[x.id]}`);
+    ok(over.up.megafon === 1, 'Spiel: ein anderer Schlüssel der Käufe geht verloren');
+    ok(JSON.stringify(over.p) === JSON.stringify(last.p) && over.fw === last.fw && JSON.stringify(over.left) === JSON.stringify(last.left),
+      `Spiel ${k} über der Grenze: Wagen ${over.p} statt ${last.p}, Wischer ${over.fw} statt ${last.fw}, linke Spur ${over.left} statt ${last.left}`);
+  }
+}
+
 // --- Chat im Stream ----------------------------------------------------------------------------------------------
 const chatLines = (have) => {
   const sim = makeStream({ driver: DRIVERS.mittel, seed: 6, upgrades: have });
