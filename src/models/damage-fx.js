@@ -7,16 +7,17 @@
 //                3: der Spiegel hängt herunter, eine Leuchte ist aus
 // Reparierte Stellen bleiben bis zum Ende der Runde als Pflaster oder Klebeband-Kreuz sichtbar; am letzten Punkt
 // steigen ein paar freundliche Dampfwölkchen aus der Haube. Kein Glasbruch, keine scharfen Trümmer, kein Feuer.
-// Jeder Rempler pufft ein paar Staubwölkchen mit gelbem Funkeln aus der getroffenen Zone; klemmt die Kofferraumklappe,
-// rieseln ab und zu Konfetti aus dem Spalt (die Konfetti-Kanone aus dem Stream lässt grüßen).
+// Jeder Rempler pufft ein paar Staubwölkchen mit gelbem Funkeln aus der getroffenen Zone. (Kein Konfetti aus dem Spalt
+// der klemmenden Kofferraumklappe mehr: Konfetti gibt es nur aus der gekauften Konfetti-Kanone – Regel des Eigentümers,
+// 19.12.2026; Code-Audit 11 R27-G-Antwort-e. Es rieselte bei Heck Stufe 3 auch ohne Kanone, und nichts band es an sie.)
 //
 // Dellen, der hängende Stoßfänger, die offene Klappe und der Spiegel verformen die vorhandenen Teile (keine neuen
 // Zeichenaufrufe; Normalen werden mitgedreht, damit der schwarze Lack die Delle spiegelt). Die Comic-Zeichnung der
 // Dellen, Schrammen, Spalten und Pflaster liegt als Aufkleber auf der Karosserie: Auf schwarzem Lack sieht man eine
 // Delle sonst kaum. Was hinten passiert, sitzt auf der flachen Heckwand und an den hinteren Ecken: Die sieht die
-// Drohne hinter dem Wagen. Neu sind höchstens sechs Zeichenaufrufe (Aufkleber, Leuchten aus, Leuchten flackernd,
-// Dampf, Wölkchen, Konfetti; die letzten drei nur, solange sie zu sehen sind), neu gebaut wird nur, wenn sich der
-// Schaden ändert.
+// Drohne hinter dem Wagen. Neu sind höchstens fünf Zeichenaufrufe (Aufkleber, Leuchten aus, Leuchten flackernd,
+// Dampf, Wölkchen; die letzten beiden nur, solange sie zu sehen sind), neu gebaut wird nur, wenn sich der Schaden
+// ändert.
 import * as THREE from 'three';
 import { W, curve } from '../curve.js';
 import { mulberry32 } from '../util.js';
@@ -454,9 +455,7 @@ export class TeslaDamage {
     // Staubwölkchen mit gelben Funkeln an der Stelle jedes Remplers (auch aus der Drohne zu sehen, wo es geknufft hat)
     this.puff = new ImpactPuff();
     this.hitsSeen = 0;
-    // klemmt die Klappe (Heck Stufe 3), rieseln ab und zu Konfetti aus dem Spalt – die Konfetti-Kanone lässt grüßen
-    this.confetti = new ConfettiTrail(new THREE.Vector3(0, 0.98, this.zR - 0.04));
-    h.root.add(this.decals, this.outMesh, this.flickMesh, this.steam.points, this.puff.points, this.confetti.points);
+    h.root.add(this.decals, this.outMesh, this.flickMesh, this.steam.points, this.puff.points);
     this.d = null;
     this.version = -1;
     this.last = false;
@@ -860,7 +859,6 @@ export class TeslaDamage {
       this.flickMesh.material.opacity = burst && hsh > 0.45 ? 0.92 : 0;
     }
     this.steam.update(dt, t, this.last ? 1 : 0, speed);
-    this.confetti.update(dt, t, !!this.d && this.d.zones.rear >= 3, speed);
   }
 }
 
@@ -972,87 +970,6 @@ export class ImpactPuff {
     pos.needsUpdate = true;
     col.needsUpdate = true;
     if (!alive) this.points.visible = false;
-  }
-}
-
-/** Konfetti aus dem Spalt der Kofferraumklappe: kleine bunte Schnipsel, flattern hoch und wehen nach hinten weg. */
-export class ConfettiTrail {
-  constructor(origin, n = 28) {
-    this.origin = origin;
-    this.n = n;
-    this.life = 1.5;
-    this.age = new Float32Array(n).fill(9);
-    this.p0 = new Float32Array(n * 3);
-    this.vel = new Float32Array(n * 3);
-    this.ph = new Float32Array(n);
-    this.next = 0;
-    this.k = 0;
-    this.rnd = mulberry32(2207);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    const col = new Float32Array(n * 4);
-    const pal = [[1, 0.42, 0.62], [1, 0.84, 0.25], [0.3, 0.86, 1], [0.45, 0.92, 0.45], [0.75, 0.55, 1], [1, 1, 1]];
-    for (let i = 0; i < n; i++) col.set([...pal[i % pal.length], 0], i * 4);
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
-    // kleines Rechteck statt Punkt (Schnipsel)
-    const c = document.createElement('canvas');
-    c.width = c.height = 16;
-    const g = c.getContext('2d');
-    g.fillStyle = '#fff';
-    g.translate(8, 8);
-    g.rotate(0.5);
-    g.fillRect(-6, -3, 12, 6);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.PointsMaterial({ size: 0.13, map: tex, transparent: true, depthWrite: false, sizeAttenuation: true, vertexColors: true, alphaTest: 0.05 });
-    this.points = new THREE.Points(geo, curve(mat));
-    this.points.frustumCulled = false;
-    this.points.visible = false;
-    this.points.renderOrder = 3;
-  }
-
-  /** on: Klappe klemmt; speed (m/s): der Fahrtwind nimmt die Schnipsel nach hinten mit. */
-  update(dt, t, on, speed = 0) {
-    const r = this.rnd;
-    if (on && t >= this.next) {
-      // ein kleines Häufchen auf einmal, dann wieder eine Weile nichts
-      const burst = 3 + Math.floor(r() * 4);
-      for (let b = 0; b < burst; b++) {
-        const i = this.k++ % this.n;
-        this.age[i] = -b * 0.05;
-        this.p0[i * 3] = this.origin.x + (r() - 0.5) * 0.9;
-        this.p0[i * 3 + 1] = this.origin.y;
-        this.p0[i * 3 + 2] = this.origin.z;
-        this.vel[i * 3] = (r() - 0.5) * 0.8;
-        this.vel[i * 3 + 1] = 0.7 + r() * 0.9;
-        this.vel[i * 3 + 2] = 0.4 + r() * 0.5 + Math.min(1, speed / 30) * (1.8 + r() * 1.4);
-        this.ph[i] = r() * 6.28;
-      }
-      this.next = t + 0.7 + r() * 1.6;
-      this.points.visible = true;
-    }
-    if (!this.points.visible) return;
-    const pos = this.points.geometry.attributes.position;
-    const col = this.points.geometry.attributes.color;
-    let alive = false;
-    for (let i = 0; i < this.n; i++) {
-      const a = (this.age[i] += dt);
-      const k = a / this.life;
-      if (a < 0 || k >= 1) {
-        col.setW(i, 0);
-        continue;
-      }
-      alive = true;
-      // steigt kurz, sinkt dann flatternd (Luftwiderstand), weht nach hinten
-      const x = this.p0[i * 3] + this.vel[i * 3] * a + Math.sin(this.ph[i] + a * 9) * 0.06;
-      const y = this.p0[i * 3 + 1] + this.vel[i * 3 + 1] * a - 1.1 * a * a;
-      const z = this.p0[i * 3 + 2] + this.vel[i * 3 + 2] * a;
-      pos.setXYZ(i, x, Math.max(0.05, y), z);
-      col.setW(i, smooth(0, 0.05, a) * (1 - smooth(0.7, 1, k)));
-    }
-    pos.needsUpdate = true;
-    col.needsUpdate = true;
-    if (!alive && !on) this.points.visible = false;
   }
 }
 

@@ -5,7 +5,7 @@
 // vor der Ausfahrt, der Tempomat am Blitzer) und die Grundregel aller Gags: Sie würfeln mit eigenem Zufall – ein
 // Stream verläuft mit ihnen genauso wie ohne sie.
 import { gameSource } from './lib/main-source.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fmtNum, fmtCent } from '../src/util.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SCHOENNBRUN, ABSPANN_REISE, GAGS, SHOP, shopPrice } from '../src/data.js';
@@ -961,6 +961,32 @@ function fakeGame(secs, { gate = true } = {}) {
     .map((f) => [f, readFileSync(new URL('../' + f, import.meta.url), 'utf8')]);
   const calls = srcs.flatMap(([f, t]) => [...t.matchAll(/addConfetti\(/g)].map((m) => f + ':' + t.slice(0, m.index).split('\n').length));
   ok(calls.length === 1 && calls[0].startsWith('src/game/parts/ziel.js'), `Konfetti wird ausgelöst in ${calls.join(', ')}`);
+  // (… und sonst gibt es nirgends Konfetti im Bild: Code-Audit 11 R27-G-Antwort-e, 19.12.2026 – bei klemmender
+  // Kofferraumklappe (Heck Stufe 3) rieselte es aus dem Spalt, auch ohne Kanone, damage-fx.js ConfettiTrail. Im Code
+  // (ohne Kommentare) steht „confetti“ nur in der Scheibe der Kanone, ihrem Klang, ihrem Auslöser und dem Leeren beim
+  // Start; ausgelöst wird es nur über cockpit.addConfetti, und das nur in ziel.js)
+  {
+    const ERLAUBT = ['src/cockpit/cockpit.js', 'src/audio.js', 'src/game/parts/ziel.js', 'src/game/game.js'];
+    const alle = [];
+    const walk = (dir) => {
+      for (const e of readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true })) {
+        if (e.isDirectory()) walk(dir + e.name + '/');
+        else if (e.name.endsWith('.js')) alle.push(dir + e.name);
+      }
+    };
+    walk('src/');
+    const fremd = [];
+    const ausloeser = [];
+    for (const f of alle) {
+      const code = readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n').map((z) => z.replace(/(^|[^:'"`])\/\/.*$/, '$1').replace(/^\s*\*.*$/, ''));
+      code.forEach((z, i) => {
+        if (/confetti/i.test(z) && !ERLAUBT.includes(f)) fremd.push(`${f}:${i + 1}`);
+        if (/\.addConfetti\(/.test(z) && f !== 'src/game/parts/ziel.js') ausloeser.push(`${f}:${i + 1}`);
+      });
+    }
+    ok(alle.length > 50 && !fremd.length, `Konfetti außerhalb der Kanone im Code: ${fremd.join(', ')}`);
+    ok(!ausloeser.length, `Konfetti an der Scheibe ausgelöst in ${ausloeser.join(', ')}`);
+  }
   const reasons = [];
   for (const [konfetti, seed] of [[false, 3], [true, 3], [false, 8]]) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, upgrades: konfetti ? { konfetti: 1 } : {} });
