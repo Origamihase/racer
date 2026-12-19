@@ -132,6 +132,19 @@ function stream(driver, seed, verpassen = false) {
       ok(false, `Keim ${seed}: Abstimmung seit ${fmt(g.t - R.t0)} s nicht ausgerufen und nicht entfallen`);
     }
     if (cur && g.zwischen && g.zwischen.folge) cur.folge = true;
+    // am Brunnen des Zwischenstopps (Halt und Folge) bleibt das Ziel der Runde das Ziel: Navi-Zeile, Pause-Karte und
+    // roter Balken nennen es samt Bieter – nicht „Wohin geht die Reise? Gleich kommt das erste Gebot …“ (Code-Audit 11
+    // R30-W1: zwischen zwischenAn und weiterZumZiel waren target und stopping leer, die Zeile sagte ein erstes Gebot an,
+    // das nie kam)
+    // (geprüft je Zwischenstopp einmal in der Folge, und in jeder Sekunde davor, ob es schon fehlt)
+    if (nv.haupt && cur && !cur.zeile) {
+      const sc = nv.screen();
+      const gut = !!nv.shown && (nv.target || nv.stopping || nv.shown === nv.haupt) && nv.label !== 'noch offen' && !!sc.bidder;
+      if (!gut || (g.zwischen && g.zwischen.folge)) {
+        cur.zeile = true;
+        ok(gut, `Keim ${seed}: während des Zwischenstopps in ${g.zwischen && g.zwischen.t.name} (${g.zwischen && g.zwischen.folge ? 'Folge' : 'unterwegs'}) zeigt die Navi-Zeile „${nv.shown ? nv.label : nv.waitLine}“ ohne das Ziel der Runde ${nv.haupt.name} (${fmt(g.t)} s)`);
+      }
+    }
     if (cur && !cur.weiter && !g.zwischen && nv.target === cur.haupt) {
       cur.weiter = true;
       ok(nv.trip.target === cur.haupt.place && nv.label === cur.haupt.goal && !nv.haupt, `Keim ${seed}: nach dem Zwischenstopp zeigt das Navi „${nv.label}“, die Fahrt plant nach ${places[nv.trip.target] && places[nv.trip.target].name} statt ${cur.haupt.name}`);
