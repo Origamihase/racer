@@ -326,11 +326,12 @@ function wette(seed, verpassen) {
 // Gebaut wird je Fall die Lage im echten Stream; geprüft: Zwischen Beginn und Ergebnis der Abstimmung fällt kein
 // Gebot und steht kein anderes Ziel im Navi, und jede ausgerufene Abstimmung endet mit einem Ergebnis.
 console.log('7. Nichts ändert das Ziel während der Abstimmung:');
-function bereit(g) {
+// (nachDuell: In dieser Runde war ein Bieterduell, und es ist entschieden – g.duel bleibt bis zum Zuschlag; Abschnitt 11)
+function bereit(g, nachDuell = false) {
   const nv = g.navi;
   const A = g.auction;
   if (g.zwVote || g.zwischen || nv.opening || !nv.target || nv.stopping || g.halt || g.tv || g.charging || g.automat || g.funkloch > 0) return false;
-  if (g.zwEtappe === nv.etappe || A.phase !== 'offen' || g.duel || g.bidPlan.kind !== 'step' || nv.crossingLocked || nv.bid < 20) return false;
+  if (g.zwEtappe === nv.etappe || A.phase !== 'offen' || !!g.duel !== nachDuell || g.bidPlan.kind !== 'step' || nv.crossingLocked || nv.bid < 20) return false;
   if (g.eco.sinceArrival < ZWISCHEN.runde || nv.driveSecs() < ZWISCHEN.ab || nv.trip.stop >= 0 || nv.trip.post >= 0) return false;
   if (g.player.battery < ZWISCHEN.akku || g.player.speed < 8) return false;
   const umweg = Math.min(ZWISCHEN.umweg, ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - nv.driveSecs());
@@ -692,6 +693,84 @@ function rundenwette(seed) {
     console.log(`  Keim ${KEIM + k}: Zwischenstopp ${r.ort}, Frist +${fmt(r.mehr)} s → ${r.aus ? r.aus.how : '–'}${r.fehler.length ? ', ' + r.fehler[0] : ''}`);
   }
   ok(gebaut > 0, 'Wette aufs Ziel der Runde: Lage nie gebaut');
+}
+
+// --- 11. Nach einem Bieterduell in derselben Runde ---------------------------------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, G5, R25-G5-Antwort-3: „this.duel blockiert eine Abstimmung nur, solange ein
+// Duell läuft. Ist es entschieden, darf in derselben Runde wieder abgestimmt werden.“ this.duel bleibt nach dem Duell
+// bis zum Zuschlag gesetzt; bis dahin gab es in der offenen Auktion danach keine Abstimmung mehr.)
+// Gebaut im echten Stream: Sobald die Abstimmung beginnen dürfte, setzt der Prüfstand ein Bieterduell an (zwei Gebote:
+// der Herausforderer, dann wer vorn lag – das Ziel ist danach wieder dasselbe), wie economy.js nextBid es plant.
+// Geprüft: Solange das Duell läuft, beginnt keine Abstimmung (gewürfelt mit Math.random 0); danach, mit g.duel noch
+// gesetzt, beginnt sie, sobald sonst alles passt.
+console.log('11. Nach einem Bieterduell in derselben Runde:');
+function nachDuell(seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const r = { gebaut: false, lief: 0, fehler: [] };
+  const tick = g.zwischenTick.bind(g);
+  const sicher = () => {
+    const random = Math.random;
+    Math.random = () => 0;
+    try {
+      tick();
+    } finally {
+      Math.random = random;
+    }
+  };
+  let phase = 0;
+  let ende = 0;
+  g.zwischenTick = () => {
+    if (phase === 0) {
+      if (!bereit(g)) return tick();
+      // (ein Duell mit zwei Geboten, sein erstes fällt jetzt: changeNavi legt g.duel an)
+      g.eco.bids.duel = 1;
+      g.bidPlan = { kind: 'duel', first: true, increment: 10, delay: 0 };
+      g.T.bid = 0;
+      phase = 1;
+      return;
+    }
+    if (phase === 1) {
+      const laeuft = !!g.duel && g.bidPlan.kind === 'duel' && !g.bidPlan.first;
+      if (laeuft) {
+        r.lief++;
+        sicher();
+        if (g.zwVote) {
+          r.fehler.push(`Abstimmung, während das Duell läuft (${g.duel.n} Gebote)`);
+          phase = 3;
+        }
+        return;
+      }
+      if (!g.duel || !r.lief) return tick();
+      phase = 2;
+      ende = g.t;
+    }
+    if (phase === 2) {
+      // (entschieden, g.duel steht noch: Sobald sonst alles passt, beginnt die Abstimmung)
+      if (g.t - ende > 90) phase = 3;
+      if (!bereit(g, true)) return;
+      r.gebaut = true;
+      phase = 3;
+      sicher();
+      if (!g.zwVote) r.fehler.push(`nach dem entschiedenen Duell (${g.duel ? g.duel.n : 0} Gebote) beginnt keine Abstimmung`);
+      return;
+    }
+    return tick();
+  };
+  for (let s = 0; s < 3600 && phase < 3; s++) if (!S.step(1)) break;
+  if (phase === 3 && r.fehler.length && !r.gebaut) r.gebaut = true;
+  return r;
+}
+{
+  let gebaut = 0;
+  for (let k = 0; k < 8 && gebaut < 3; k++) {
+    const r = nachDuell(KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
+    console.log(`  Keim ${KEIM + k}: ${r.lief} Bilder mit laufendem Duell, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, 'nach dem Duell: Lage nie gebaut');
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);

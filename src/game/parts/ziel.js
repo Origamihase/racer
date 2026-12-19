@@ -1746,7 +1746,12 @@ export class ZielPart {
     if (this.zwischen || this.over || !this.running || nv.opening || !nv.target || nv.stopping || this.halt) return;
     if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.zwEtappe === nv.etappe) return;
     const A = this.auction;
-    if (!(A.phase === 'fest' || (A.phase === 'offen' && !this.duel && this.bidPlan.kind !== 'chaos'))) return;
+    // (nicht, solange ein Bieterduell oder BontanaBack läuft: Sein nächstes Gebot steht an, bidPlan, und ist nicht sein
+    // erstes. Entscheidung des Eigentümers 19.12.2026, G5: this.duel blockiert nur, solange das Duell läuft; ist es
+    // entschieden, darf in derselben Runde wieder abgestimmt werden – this.duel bleibt bis zum Zuschlag gesetzt, und
+    // bis dahin gab es nach einem Duell in der offenen Auktion keine Abstimmung mehr. R25-G5-Antwort-3)
+    const duell = (this.bidPlan.kind === 'duel' || this.bidPlan.kind === 'bontana') && !this.bidPlan.first;
+    if (!(A.phase === 'fest' || (A.phase === 'offen' && !duell && this.bidPlan.kind !== 'chaos'))) return;
     // (… und nichts, was das Ziel gleich ändert: ein Glücksrad, das schon dreht, ein ausstehendes Gegengebot auf Siegen.
     // Code-Audit 11 R23-D2, 19.12.2026: Es stellte das Navi mitten in der Abstimmung um, und die endete ohne Ergebnis –
     // nachdem Mini Adam sie ausgerufen und der Chat abgestimmt hatte)
