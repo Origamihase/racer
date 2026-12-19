@@ -116,6 +116,19 @@ export function confirmClick(armed, e, keyUp, now) {
   return !(e && e.isTrusted && e.detail === 0 && !(keyUp > armed));
 }
 
+/**
+ * Gehört ein Klick auf „Kaufen“ noch zur Geste, die eben gekauft hat? (Audit 11, Befund R7-M1, 19.12.2026: Nach dem
+ * Kauf zeichnet der Shop neu, und an derselben Stelle steht der Knopf der nächsten Stufe – der zweite Klick eines
+ * Doppelklicks oder der zweite Tipp eines Doppeltipps kaufte sie gleich mit: Beschleunigungs-Boost für 300 € und
+ * 700 €.) Nicht der zweite Klick eines Doppelklicks (detail > 1) und kein Klick in den ersten KAUF_PAUSE ms nach dem
+ * letzten Kauf (ein Doppeltipp auf Touch hat in Chromium zweimal detail 1). boughtAt: Zeit des letzten Kaufs, now:
+ * jetzt (ms, Zeitbasis von performance.now, auch Event.timeStamp).
+ */
+export const KAUF_PAUSE = 500;
+export function nochKauf(e, boughtAt, now) {
+  return !!(e && e.detail > 1) || now - boughtAt < KAUF_PAUSE;
+}
+
 export class Menus {
   constructor(root, handlers) {
     this.root = el('div', 'screens', root);
@@ -136,6 +149,8 @@ export class Menus {
     window.addEventListener('keydown', (e) => this.onKey(e));
     // wann zuletzt eine Taste losgelassen wurde (confirmClick: erst danach ist Enter ein neuer Tastendruck)
     this.keyUpAt = -Infinity;
+    // wann zuletzt im Shop gekauft wurde (nochKauf)
+    this.boughtAt = -Infinity;
     window.addEventListener('keyup', () => (this.keyUpAt = performance.now()));
     // Vollbild an oder aus (Knopf, Taste F oder Esc): die Knöpfe sagen, was ein Klick jetzt tut. Nur die Vollbild-Knöpfe:
     // das Radio in der Pause trägt fs-btn nur für sein Aussehen und behält seine Aufschrift
@@ -252,8 +267,12 @@ export class Menus {
         this.screens.album.querySelector(`[data-action="albumtab"][data-value="${b.dataset.value}"]`)?.focus({ preventScroll: true });
         break;
       case 'buy': {
+        // (ein Doppelklick oder Doppeltipp kauft einmal, nicht zwei Stufen – nochKauf, Audit 11 R7-M1)
+        const now = e?.timeStamp ?? performance.now();
+        if (nochKauf(e, this.boughtAt, now)) break;
         const id = b.dataset.id;
         if (this.h.buy(id)) {
+          this.boughtAt = now;
           // Liste bleibt, wo sie war: Scrollstand übernehmen, ohne die Einblend-Animation
           const st = this.screens.shop.querySelector('.card')?.scrollTop || 0;
           this.render_shop(this.screens.shop, this.h.dataFor('shop'));

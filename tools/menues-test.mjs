@@ -690,5 +690,50 @@ let credits;
   ok(fragen >= 1, 'Rückfrage: keine gefunden – die Prüfung sieht sie nicht mehr');
 }
 
+// ---------- Ein Doppelklick kauft einmal ----------
+// (Audit 11, Befund R7-M1, 19.12.2026: Nach einem Kauf zeichnet der Shop neu, an derselben Stelle steht der Knopf der
+// nächsten Stufe – der zweite Klick eines Doppelklicks oder der zweite Tipp eines Doppeltipps kaufte sie mit.) Der echte
+// Menus.action('buy') mit den Ereignissen, wie Chromium sie schickt (Probe im Browser: Doppelklick detail 1 und 2,
+// Doppeltipp zweimal detail 1, Enter detail 0 echt, Gamepad unecht), für jeden Artikel mit mehr als einer Stufe und für
+// den ersten der Sammlung: Eine Geste kauft genau eine Stufe, ein eigener Klick danach die nächste. Dazu: Außer
+// action('buy') ruft nichts in src/ui den Kauf, und dort fragt er vorher nochKauf.
+{
+  const { Menus, KAUF_PAUSE } = await import('../src/ui/menus.js');
+  const { SHOP } = await import('../src/data.js');
+  const maus = (n, t) => ({ detail: n, isTrusted: true, timeStamp: t });
+  const tipp = (t) => ({ detail: 1, isTrusted: true, timeStamp: t });
+  const taste = (t) => ({ detail: 0, isTrusted: true, timeStamp: t });
+  const pad = (t) => ({ detail: 0, isTrusted: false, timeStamp: t });
+  const gesten = [
+    ['Doppelklick', [maus(1, 0), maus(2, 90)], 1],
+    ['langsamer Doppelklick', [maus(1, 0), maus(2, 480)], 1],
+    ['Doppeltipp 150 ms', [tipp(0), tipp(150)], 1],
+    ['Doppeltipp 300 ms', [tipp(0), tipp(300)], 1],
+    ['Dreifachklick', [maus(1, 0), maus(2, 90), maus(3, 180)], 1],
+    ['zwei eigene Klicks (1 s)', [maus(1, 0), maus(1, 1000)], 2],
+    ['zwei Tipps (0,7 s)', [tipp(0), tipp(KAUF_PAUSE + 200)], 2],
+    ['Enter zweimal (0,8 s)', [taste(0), taste(800)], 2],
+    ['Gamepad A zweimal (0,6 s)', [pad(0), pad(KAUF_PAUSE + 100)], 2],
+  ];
+  const ids = [...SHOP.filter((x) => !x.sammel && x.prices.length > 1).map((x) => x.id), SHOP.find((x) => x.sammel).id];
+  for (const id of ids) {
+    for (const [name, evs, want] of gesten) {
+      const menus = Object.create(Menus.prototype);
+      let n = 0;
+      menus.h = { buy: () => (n++, true), dataFor: () => ({}) };
+      menus.screens = { shop: { querySelector: () => null } };
+      menus.render_shop = menus.watchScroll = () => {};
+      // (der Kauf gelingt immer; die Seite läuft schon eine Weile: Zeitstempel ab 5 s)
+      for (const e of evs) menus.action('buy', { dataset: { id } }, { ...e, timeStamp: 5000 + e.timeStamp });
+      ok(n === want, `Shop ${id}: ${name} kauft ${n}× statt ${want}×`);
+    }
+  }
+  const ui = readdirSync(fileURLToPath(new URL('../src/ui/', import.meta.url))).filter((f) => f.endsWith('.js'));
+  const calls = ui.flatMap((f) => [...src('src/ui/' + f).matchAll(/\.h\.buy\(/g)].map(() => f));
+  const m = src('src/ui/menus.js');
+  const buyCase = m.slice(m.indexOf("case 'buy': {"), m.indexOf('this.h.buy(', m.indexOf("case 'buy': {")));
+  ok(calls.length === 1 && calls[0] === 'menus.js' && /if \(nochKauf\(e, this\.boughtAt, now\)\) break;/.test(buyCase), `Kauf ohne nochKauf: ${calls.join(', ')}`);
+}
+
 console.log(fails ? `menues-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `menues-test: alles grün (${checks} Prüfungen: Steuerung aus ${rows.length} Zeilen, jede Belegung genannt; Feedback als Link zu GitHub; ${credits})`);
 process.exit(fails ? 1 : 0);
