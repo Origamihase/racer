@@ -154,6 +154,80 @@ ok(grenze.land === 0, `trip.countryAt an der Stelle des Wagens ist in ${grenze.l
 // (gemessen am 19.12.2026: 237 Teile, 40 davon hinter der Grenze bestellt)
 ok(grenze.teile >= 60 && grenze.drueben >= 10, `an den Grenzen nur ${grenze.teile} Teile, ${grenze.drueben} davon hinter der Grenze – der Prüfstand sieht zu wenig`);
 
+// Kurven (Audit 11, Befund A-F2, 19.12.2026): Nicht nur Baustelle und Blitzer-Zone zeigen ein Tempo, auch die
+// Empfehlung unter dem Gefahrzeichen vor engen Autobahnkurven (world/kit/curvesigns.js, 100 bzw. 80 km/h). Sie stand
+// überall als europäischer roter Ring mit „100“/„80“ – in Großbritannien „100“ neben dem „50“ (mph) einer Baustelle.
+// Die Klasse: Jedes Schild mit einer Zahl für das Tempo zeigt sie in Art und Einheit des Lands, in dem es steht. Die
+// Tempo-Schilder der Baustelle und der Blitzer-Zone prüfen die Abschnitte oben (scenery.request('speed')); hier die
+// Kurvenschilder, gelegt wie in main.js (land: trip.countryAt) auf Fahrten mit Kurs aus der Karte, geprüft, wenn der
+// Wagen an ihnen vorbeikommt: Art des Lands, in dem er dann ist (trip.country), Zahl tempoZahl in deren Einheit.
+// SPEED_SCHILDER: alle Arten von Schildern mit Tempo – kommt eine dazu, gehört sie hierher und in diese Liste.
+const SPEED_SCHILDER = ['Baustelle (scenery speed)', 'Blitzer-Zone (scenery speed)', 'Kurvenschild (curvesigns ADVICE)'];
+globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => {} }) }) };
+const { Group } = await import('three');
+const G = await import('../src/map/graph.js');
+const shapes = await import('../src/map/shapes.js');
+const { sectionWater } = await import('../src/map/crossings.js');
+const { Trip, J } = await import('../src/game/trip.js');
+const { Course, MapPlanner } = await import('../src/game/course.js');
+const { curveTable } = await import('../src/curve.js');
+const { CurveSigns, ADVICE } = await import('../src/world/kit/curvesigns.js');
+const { TEMPO_ARTEN } = await import('../src/world/tempo-land.js');
+ok(TEMPO_ARTEN.every((art) => ADVICE.has(art + 100) && ADVICE.has(art + 80)), `curvesigns.js: nicht für jede Art des Lands (${TEMPO_ARTEN.join(', ')}) eine Scheibe 100 und 80`);
+const kurven = { n: 0, arten: {}, falsch: [] };
+/** Fahrt von → nach (Trip und Kurs wie die Welt, Spur wie course-test naviDrive), Kurvenschilder wie in main.js. */
+function kurvenFahrt(von, nach, land = (trip) => (s, path) => trip.countryAt(s, path || undefined)) {
+  const key = places.find((q) => q.name === von).key;
+  const ziel = places.findIndex((q) => q.name === nach);
+  const trip = new Trip({ start: startNode(key), place: startPlace(key) });
+  trip.setTarget(ziel);
+  const course = new Course({ planner: new MapPlanner({ graph: G, shapes, water: sectionWater }) });
+  const signs = new CurveSigns(new Group(), { land: land(trip) });
+  const gelegt = new Map();
+  const vorbei = new Set();
+  const laender = new Set();
+  const choice = new Map();
+  let x = J.L0;
+  for (let k = 0; k < 100000; k++) {
+    const s = trip.s + 4;
+    const sec = trip.section;
+    if (sec.kind === 'ab') {
+      const f = sec.fork;
+      if (f && !f.taken && f.s - s < J.decel - 20) {
+        if (!choice.has(f)) choice.set(f, trip.planFor(f) === 'exit');
+        x = choice.get(f) ? J.L0 : 5.625;
+      } else if (s - sec.s0 > 300) x = 5.625;
+    } else x = J.L0;
+    const p0 = trip.profile(s);
+    x = Math.min(Math.max(x, p0.xmin), p0.xmax);
+    if (trip.update(s, x).some((e) => e.type === 'arrive' && e.place === ziel)) break;
+    laender.add(trip.country);
+    course.fill(trip, s, curveTable, 4 / 36);
+    signs.update(course, s);
+    for (let i = 0; i < signs.n; i++) {
+      const id = `${signs.sAt[i].toFixed(1)}|${signs.x[i].toFixed(1)}`;
+      if (!signs.adv[i] || signs.st[i] !== 1 || vorbei.has(id)) continue;
+      gelegt.set(id, { at: signs.sAt[i], kmh: signs.adv[i], a: ADVICE.get(signs.advKey[i]), path: signs.path[i] });
+    }
+    for (const [id, o] of gelegt) {
+      if (o.at > s) continue;
+      gelegt.delete(id);
+      vorbei.add(id);
+      if (o.path !== trip.cur) continue; // stand auf einem Zweig, den der Wagen nicht nahm
+      kurven.n++;
+      kurven.arten[o.a.art] = (kurven.arten[o.a.art] || 0) + 1;
+      const art = tempoArt(trip.country);
+      if ((o.a.art !== art || o.a.zahl !== tempoZahl(o.kmh, art)) && kurven.falsch.length < 6) kurven.falsch.push(`${von} → ${nach}: Kurvenschild „${o.a.zahl}“ (${o.a.art}) bei ${o.at.toFixed(0)} m steht in ${trip.country} (dort ${art}, ${tempoZahl(o.kmh, art)})`);
+    }
+  }
+  ok(laender.has(places[ziel].cc), `Kurven ${von} → ${nach}: die Fahrt kommt nie nach ${places[ziel].cc} (${[...laender].join(', ')})`);
+}
+// (Großbritannien, USA, Japan; über die Grenzen Schweden–Norwegen, Finnland–Schweden–Norwegen und USA–Kanada)
+for (const [von, nach] of [['London', 'Perth (Schottland)'], ['Chicago', 'Detroit'], ['Tokio', 'Osaka'], ['Stockholm', 'Trondheim'], ['Lappland', 'Trondheim'], ['Portland', 'Vancouver']]) kurvenFahrt(von, nach);
+ok(!kurven.falsch.length, `Tempo-Empfehlungen vor Kurven im Stil eines anderen Lands als dem, in dem sie stehen:\n  ${kurven.falsch.join('\n  ')}`);
+// (gemessen am 19.12.2026: 42 Schilder – eu 4, gb 4, us 12, jp 2, gelb 20)
+ok(kurven.n >= 30 && ['eu', 'gb', 'us', 'jp', 'gelb'].every((a) => kurven.arten[a] >= 2), `Kurvenschilder: nur ${kurven.n} passiert (${JSON.stringify(kurven.arten)}) – der Prüfstand sieht zu wenig`);
+
 // Gegenproben: Die Regel schlägt an, wenn der Bildschirm die Baustelle nicht kennt (wie bis 16.12.2026) oder ihre 80
 // woanders zeigt als zwischen ihren Schildern (hier: von dort, wo der Autopilot bremst, bis zur letzten Bake)
 const gegen = [
@@ -172,5 +246,5 @@ if (fails) {
   process.exit(1);
 }
 console.log(
-  `tempolimit-test: ok (${checks} Prüfungen: in ${gesamt.bilder} Bildern zeigt der Mittelbildschirm das Limit des zuletzt passierten Schilds – ${gesamt.Baustelle} Baustellen, ${gesamt.Blitzer} Blitzer-Zonen, ${gesamt.mph} Schilder in mph; Grenzen: ${grenze.teile} Teile, ${grenze.drueben} hinter der Grenze bestellt; Gegenproben ${angeschlagen.join(', ')})`,
+  `tempolimit-test: ok (${checks} Prüfungen: in ${gesamt.bilder} Bildern zeigt der Mittelbildschirm das Limit des zuletzt passierten Schilds – ${gesamt.Baustelle} Baustellen, ${gesamt.Blitzer} Blitzer-Zonen, ${gesamt.mph} Schilder in mph; Grenzen: ${grenze.teile} Teile, ${grenze.drueben} hinter der Grenze bestellt; Kurvenschilder: ${kurven.n} (${Object.entries(kurven.arten).map(([a, n]) => `${a} ${n}`).join(', ')}); Schilder mit Tempo: ${SPEED_SCHILDER.length}; Gegenproben ${angeschlagen.join(', ')})`,
 );

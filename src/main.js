@@ -279,6 +279,8 @@ const curveSigns = new CurveSigns(scene, {
   },
   // jede neue Bestellung kommt hinten an die Liste
   edge: () => (scenery.requests.length ? scenery.requests[scenery.requests.length - 1].id : ''),
+  // die Tempo-Empfehlung im Stil des Lands, in dem sie steht (Audit 11, Befund A-F2)
+  land: (s, path) => (courseTrip ? courseTrip.countryAt(s, path || undefined) : null),
 });
 const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0 };
 const windshield = new Windshield();

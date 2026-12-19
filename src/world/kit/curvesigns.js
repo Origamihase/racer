@@ -1,16 +1,17 @@
 // Kurvenschilder: Gefahrzeichen (Kurve links/rechts, Doppelkurve) 150 bis 250 m vor engen Autobahnkurven, darunter
-// „100“ oder „80“ für die engsten, rot-weiße Richtungstafeln außen an engen Kurven (auch auf der Landstraße). Im Stil
+// „100“ oder „80“ für die engsten (im Stil des Lands, in dem das Schild steht: world/tempo-land.js), rot-weiße Richtungstafeln außen an engen Kurven (auch auf der Landstraße). Im Stil
 // der Miniaturwelt: weich gerundete Tafeln mit dickem, sanft gewölbtem Rand auf runden Pfosten.
 //
 // Alles steht in der geraden Welt der Simulation am Straßenrand und blickt dem Fahrer entgegen; der Shader biegt es
 // mit der Straße (src/curve.js), so stehen die Tafeln auch in der Kurve quer zur Fahrbahn. Wenige Instanzen-Netze
-// (Tafeln, Ränder, Pfosten) statt vieler Einzelteile: sechs Zeichenaufrufe für alle Schilder.
+// (Tafeln, Ränder, Pfosten) statt vieler Einzelteile: sieben Zeichenaufrufe für alle Schilder.
 import * as THREE from 'three';
 import { schriftTextur } from '../../schrift.js';
 import { W } from '../../curve.js';
 import { ROAD } from '../../textures.js';
 import { MEDIAN_X } from '../road.js';
 import { SIGN_R, ADVISE_R } from '../../game/course.js';
+import { TEMPO_ARTEN, tempoArt, tempoZahl } from '../tempo-land.js';
 import { PAL } from './palette.js';
 
 const CREAM = '#fdfbf5';
@@ -20,13 +21,31 @@ const INK = '#353a42';
 /** Autobahn: rechts hinter der Leitplanke, links im Mittelstreifen (wie die Tempo-Schilder in scenery.js). */
 const AUTOBAHN = { right: ROAD.right + 1.3, left: MEDIAN_X };
 
-// --- Bildatlas: 512 × 768, vier Zellen 256 × 256 für Dreiecke und Scheiben, darunter die Richtungstafel 512 × 256 ---
-const AW = 512;
-const AH = 768;
+// --- Bildatlas: 1024 × 1280; oben zwei Zellen 256 × 256 für die Dreiecke und die Richtungstafel 512 × 256, darunter
+// je Art des Tempo-Schilds (world/tempo-land.js) eine Zelle für die Empfehlung 100 und eine für 80 ---
+const AW = 1024;
+const AH = 1280;
 const TRI = { side: 236, r: 26, cell: 256 }; // Dreieck in Pixeln
 const TRI_M = 1.4; // Seitenlänge in Metern
 const DISC = { r: 116 };
 const DISC_M = 0.86; // Durchmesser
+const BOARD = { w: 200, h: 248, r: 22 }; // Tafel der USA und Kanadas (SPEED LIMIT, MAXIMUM) in Pixeln
+const BOARD_M = 0.72; // Breite
+const TAFEL = new Set(['us', 'ca']);
+/**
+ * Die Scheiben der Tempo-Empfehlung: je Art und Tempo (100, 80 km/h) eine Zelle. Die Zahl steht in der Einheit des
+ * Lands wie auf den Schildern von Baustelle und Blitzer-Zone (tempoZahl: in Großbritannien und den USA 60 bzw. 50 mph).
+ * (Audit 11, Befund A-F2, 19.12.2026: Hier stand überall der europäische rote Ring mit „100“ bzw. „80“ – in
+ * Großbritannien „100“ neben dem „50“ einer Baustelle in mph.)
+ */
+export const ADVICE = new Map();
+TEMPO_ARTEN.forEach((art, a) =>
+  [100, 80].forEach((kmh, j) => {
+    const k = 2 * a + j;
+    ADVICE.set(art + kmh, { art, kmh, zahl: tempoZahl(kmh, art), tafel: TAFEL.has(art), x: (k % 4) * 256, y: 256 + Math.floor(k / 4) * 256 });
+  }),
+);
+if (ADVICE.size > 16) throw new Error('curvesigns: mehr Arten von Tempo-Schildern, als der Bildatlas Zellen hat');
 const CHEV = { w: 496, h: 248, r: 30 };
 const CHEV_M = 1.3; // Breite
 
@@ -124,24 +143,62 @@ function drawWarning(ctx, x0, y0, double) {
   ctx.restore();
 }
 
-/** Tempo-Empfehlung als rundes Schild: roter Ring, Zahl in weicher, fetter Schrift. */
-function drawAdvice(ctx, x0, y0, v) {
+const FONT = '"Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif';
+
+/**
+ * Tempo-Empfehlung a (ein Eintrag von ADVICE) in ihre Zelle, wie die Tempo-Schilder des Lands (textures.js
+ * speedSignTexture) im Stil der Miniaturwelt: roter Ring mit Zahl in weicher, fetter Schrift (gelber Grund in Schweden
+ * und Finnland, „km/h“ unter der Zahl in Irland und Mexiko, blaue Zahl in Japan), in den USA und Kanada die weiße
+ * Tafel „SPEED LIMIT“ bzw. „MAXIMUM … km/h“.
+ */
+function drawAdvice(ctx, a) {
   const c = TRI.cell / 2;
+  const { art, zahl } = a;
   ctx.save();
-  ctx.translate(x0, y0);
+  ctx.translate(a.x, a.y);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const word = (txt, y, px, w) => {
+    ctx.font = `bold ${px}px ${FONT}`;
+    ctx.fillText(txt, c, y, w);
+  };
+  if (a.tafel) {
+    ctx.beginPath();
+    roundedPath(ctx, rectPoints(BOARD.w, BOARD.h, c, c), BOARD.r);
+    ctx.fillStyle = CREAM;
+    ctx.fill();
+    ctx.beginPath();
+    roundedPath(ctx, rectPoints(BOARD.w - 28, BOARD.h - 28, c, c), BOARD.r - 10);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.fillStyle = INK;
+    const w = BOARD.w - 48;
+    if (art === 'us') {
+      word('SPEED', 56, 38, w);
+      word('LIMIT', 96, 38, w);
+      word(String(zahl), 172, 104, w);
+    } else {
+      word('MAXIMUM', 52, 30, w);
+      word(String(zahl), 132, 100, w);
+      word('km/h', 204, 32, w);
+    }
+    ctx.restore();
+    return;
+  }
   ctx.beginPath();
   ctx.arc(c, c, DISC.r, 0, Math.PI * 2);
   ctx.fillStyle = RED;
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(c, c, DISC.r * 0.76, 0, Math.PI * 2);
-  ctx.fillStyle = CREAM;
+  ctx.arc(c, c, DISC.r * (art === 'gb' ? 0.8 : 0.76), 0, Math.PI * 2);
+  ctx.fillStyle = art === 'gelb' ? '#f6c61a' : CREAM;
   ctx.fill();
-  ctx.fillStyle = INK;
-  ctx.font = 'bold 96px "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(String(v), c, c + 6, DISC.r * 1.3);
+  ctx.fillStyle = art === 'jp' ? '#1d3f9e' : INK;
+  if (art === 'kmh') {
+    word(String(zahl), c - 8, 80, DISC.r * 1.2);
+    word('km/h', c + 46, 30, DISC.r);
+  } else word(String(zahl), c + 6, 96, DISC.r * 1.3);
   ctx.restore();
 }
 
@@ -149,7 +206,7 @@ function drawAdvice(ctx, x0, y0, v) {
 function drawChevron(ctx, x0, y0) {
   ctx.save();
   ctx.translate(x0, y0);
-  const cx = AW / 2;
+  const cx = 256;
   const cy = 128;
   ctx.beginPath();
   roundedPath(ctx, rectPoints(CHEV.w, CHEV.h, cx, cy), CHEV.r);
@@ -176,11 +233,13 @@ function atlasTexture() {
   const ctx = c.getContext('2d');
   drawWarning(ctx, 0, 0, false);
   drawWarning(ctx, 256, 0, true);
-  drawAdvice(ctx, 0, 256, 100);
-  drawAdvice(ctx, 256, 256, 80);
-  drawChevron(ctx, 0, 512);
+  drawChevron(ctx, 512, 0);
+  for (const a of ADVICE.values()) drawAdvice(ctx, a);
   // Linksverkehr: nur die Zahlen der Scheiben drehen sich zurück, Kurvenzeichen und Winkel zeigen wie die Kurve
-  const t = schriftTextur(new THREE.CanvasTexture(c), [[0, 256, 256, 256], [256, 256, 256, 256]]);
+  const t = schriftTextur(
+    new THREE.CanvasTexture(c),
+    [...ADVICE.values()].map((a) => [a.x, a.y, 256, 256]),
+  );
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
@@ -191,10 +250,12 @@ const cellUv = (px, py, w, h) => [px / AW, 1 - (py + h) / AH, w / AW, h / AH];
 const FACES = {
   warn: { uv: cellUv(0, 0, 256, 256), w: (TRI.cell / TRI.side) * TRI_M, h: (TRI.cell / TRI.side) * TRI_M },
   warn2: { uv: cellUv(256, 0, 256, 256), w: (TRI.cell / TRI.side) * TRI_M, h: (TRI.cell / TRI.side) * TRI_M },
-  100: { uv: cellUv(0, 256, 256, 256), w: (TRI.cell / (2 * DISC.r)) * DISC_M, h: (TRI.cell / (2 * DISC.r)) * DISC_M },
-  80: { uv: cellUv(256, 256, 256, 256), w: (TRI.cell / (2 * DISC.r)) * DISC_M, h: (TRI.cell / (2 * DISC.r)) * DISC_M },
-  chev: { uv: cellUv(0, 512, 512, 256), w: (AW / CHEV.w) * CHEV_M, h: (256 / CHEV.w) * CHEV_M },
+  chev: { uv: cellUv(512, 0, 512, 256), w: (512 / CHEV.w) * CHEV_M, h: (256 / CHEV.w) * CHEV_M },
 };
+for (const [key, a] of ADVICE) {
+  const m = a.tafel ? (TRI.cell / BOARD.w) * BOARD_M : (TRI.cell / (2 * DISC.r)) * DISC_M;
+  FACES[key] = { uv: cellUv(a.x, a.y, 256, 256), w: m, h: m };
+}
 
 // --- Körper: der Umriss als flache, rundum weich gewölbte Platte (Rand rot, Rückseite grau) -------------------
 const DEPTH = 0.022;
@@ -283,10 +344,12 @@ export class CurveSigns {
   /**
    * parent: Szene oder Gruppe. layout(sec) → {right, left} (siehe profileLayout). busy(s) → true, wo am Rand schon
    * etwas steht (Vorgabe: das Möbelraster der Autobahn; main.js nimmt auch Blitzer und Tempo-Schilder dazu). edge() →
-   * ein Wert, der sich ändert, sobald am Rand etwas dazukommt (dann werden die Schilder neu gelegt).
+   * ein Wert, der sich ändert, sobald am Rand etwas dazukommt (dann werden die Schilder neu gelegt). land(s, path) →
+   * Land (cc) an der Stelle s des Wegs path (trip.countryAt; Vorgabe: keins, die Art 'eu').
    */
-  constructor(parent, { layout = autobahnLayout, busy = gridBusy, edge = () => 0 } = {}) {
+  constructor(parent, { layout = autobahnLayout, busy = gridBusy, edge = () => 0, land = () => null } = {}) {
     this.layout = layout;
+    this.land = land;
     this.busy = busy;
     this.edge = edge;
     this.edgeVer = null;
@@ -315,6 +378,8 @@ export class CurveSigns {
     disc.absarc(0, 0, DISC_M / 2, 0, Math.PI * 2, false);
     const chevPx = CHEV_M / CHEV.w;
     const chev = shapeFrom(rectPoints(CHEV.w, CHEV.h, 0, 0), CHEV.r, chevPx, 0, 0);
+    const boardPx = BOARD_M / BOARD.w;
+    const board = shapeFrom(rectPoints(BOARD.w, BOARD.h, 0, 0), BOARD.r, boardPx, 0, 0);
     const back = 0x8e979f;
 
     const plane = new THREE.PlaneGeometry(1, 1);
@@ -333,6 +398,7 @@ export class CurveSigns {
     this.faces = mk(plane, face, CAP.sign * 2 + CAP.chev, false);
     this.tris = mk(slab(tri, PAL.red, back), body, CAP.sign, true);
     this.discs = mk(slab(disc, PAL.red, back, 16), body, CAP.sign, true); // 32 Ecken: auch ganz nah rund
+    this.boards = mk(slab(board, PAL.frame, back), body, CAP.sign, true); // Tafeln der USA und Kanadas
     this.chevs = mk(slab(chev, PAL.red, back), body, CAP.chev, true);
     this.tall = mk(post(POST_TALL), steel, CAP.sign, true);
     this.low = mk(post(POST_LOW), steel, CAP.chev, true);
@@ -360,7 +426,8 @@ export class CurveSigns {
       this.bpath[j] = path;
     };
     // die gelegten Schilder: Art (0 Richtungstafel, 1 Kurve, 2 Doppelkurve), Stelle, Querlage, eigene Drehung,
-    // gespiegelt, Tempo-Empfehlung, Abschnitt und Weg (für die Scherung), erste Instanz jedes Teils
+    // gespiegelt, Tempo-Empfehlung (km/h) und ihre Scheibe (Schlüssel in ADVICE), Abschnitt und Weg (für die
+    // Scherung), erste Instanz jedes Teils
     this.n = 0;
     this.type = new Uint8Array(MAX);
     this.sAt = new Float64Array(MAX);
@@ -368,11 +435,12 @@ export class CurveSigns {
     this.yaw = new Float64Array(MAX);
     this.flip = new Uint8Array(MAX);
     this.adv = new Uint8Array(MAX);
+    this.advKey = new Array(MAX).fill('');
     this.sec = new Array(MAX).fill(null);
     this.path = new Array(MAX).fill(null);
     this.ia = new Int16Array(MAX); // erste Bildfläche
     this.ib = new Int16Array(MAX); // Tafel (Dreieck oder Richtungstafel)
-    this.ic = new Int16Array(MAX); // Scheibe der Tempo-Empfehlung (−1: keine)
+    this.ic = new Int16Array(MAX); // Scheibe (oder Tafel) der Tempo-Empfehlung (−1: keine)
     this.ip = new Int16Array(MAX); // Pfosten
     // Zustand (0 neu, 1 aufgestellt, 2 versteckt) und Scherung, mit der jedes Schild zuletzt aufgestellt wurde
     this.st = new Uint8Array(MAX);
@@ -442,7 +510,7 @@ export class CurveSigns {
     course.eachBend(this.visit);
     for (const [key, at] of this.spots) if (at < this.lo) this.spots.delete(key);
     this.n = 0;
-    const cnt = { faces: 0, tris: 0, discs: 0, chevs: 0, tall: 0, low: 0 };
+    const cnt = { faces: 0, tris: 0, discs: 0, boards: 0, chevs: 0, tall: 0, low: 0 };
     let covered = -1;
     for (let i = 0; i < this.bn; i++) {
       if (this.b0[i] > this.hi) continue; // nur für die Doppelkurve davor besucht
@@ -485,17 +553,21 @@ export class CurveSigns {
       const sw = this.spot(this.b0[i], 'w', this.b0[i] - ahead);
       if (sw < this.lo) continue;
       const adv = rMin < ADVISE_R[80] ? 80 : rMin < ADVISE_R[100] ? 100 : 0;
+      // im Stil des Lands, in dem das Schild steht (hinter einer Grenze schon das nächste)
+      const key = adv ? tempoArt(this.land(sw, this.bpath[i])) + adv : '';
+      const tafel = adv ? ADVICE.get(key).tafel : false;
       for (const x of [side.right, side.left]) {
         if (cnt.tris >= CAP.sign || this.n >= MAX) break;
         const id = this.add(double ? 2 : 1, sw, x, 0, k > 0, adv, i);
+        this.advKey[id] = key;
         this.ia[id] = cnt.faces;
         cnt.faces += adv ? 2 : 1;
         this.ib[id] = cnt.tris++;
-        this.ic[id] = adv ? cnt.discs++ : -1;
+        this.ic[id] = !adv ? -1 : tafel ? cnt.boards++ : cnt.discs++;
         this.ip[id] = cnt.tall++;
       }
     }
-    for (const key of ['faces', 'tris', 'discs', 'chevs', 'tall', 'low']) {
+    for (const key of ['faces', 'tris', 'discs', 'boards', 'chevs', 'tall', 'low']) {
       const mesh = this[key];
       mesh.count = cnt[key];
       mesh.visible = cnt[key] > 0;
@@ -504,7 +576,7 @@ export class CurveSigns {
     for (let i = 0; i < this.n; i++) {
       const f = this.type[i] === 0 ? 'chev' : this.type[i] === 1 ? 'warn' : 'warn2';
       this.uv(this.ia[i], f, this.flip[i]);
-      if (this.ic[i] >= 0) this.uv(this.ia[i] + 1, this.adv[i], 0);
+      if (this.ic[i] >= 0) this.uv(this.ia[i] + 1, this.advKey[i], 0);
       this.st[i] = 0;
     }
     this.uvT.needsUpdate = true;
@@ -534,6 +606,7 @@ export class CurveSigns {
     this.yaw[i] = yaw;
     this.flip[i] = flip ? 1 : 0;
     this.adv[i] = adv;
+    this.advKey[i] = '';
     this.sec[i] = this.bsec[bend];
     this.path[i] = this.bpath[bend];
     return i;
@@ -551,8 +624,8 @@ export class CurveSigns {
     this.face(this.ia[i], chev ? 'chev' : 'warn', chev ? CHEV_Y : TRI_Y);
     this.put(chev ? this.chevs : this.tris, this.ib[i], 0, chev ? CHEV_Y : TRI_Y, 0);
     if (this.ic[i] >= 0) {
-      this.face(this.ia[i] + 1, this.adv[i], DISC_Y);
-      this.put(this.discs, this.ic[i], 0, DISC_Y, 0);
+      this.face(this.ia[i] + 1, this.advKey[i], DISC_Y);
+      this.put(this.plate(i), this.ic[i], 0, DISC_Y, 0);
     }
     this.put(chev ? this.low : this.tall, this.ip[i], 0, 0, POST_Z);
   }
@@ -565,13 +638,18 @@ export class CurveSigns {
     (chev ? this.chevs : this.tris).setMatrixAt(this.ib[i], this.zero);
     if (this.ic[i] >= 0) {
       this.faces.setMatrixAt(this.ia[i] + 1, this.zero);
-      this.discs.setMatrixAt(this.ic[i], this.zero);
+      this.plate(i).setMatrixAt(this.ic[i], this.zero);
     }
     (chev ? this.low : this.tall).setMatrixAt(this.ip[i], this.zero);
   }
 
+  /** Körper der Tempo-Empfehlung von Schild i: runde Scheibe oder Tafel (USA, Kanada). */
+  plate(i) {
+    return ADVICE.get(this.advKey[i]).tafel ? this.boards : this.discs;
+  }
+
   flush() {
-    for (const mesh of [this.faces, this.tris, this.discs, this.chevs, this.tall, this.low]) mesh.instanceMatrix.needsUpdate = true;
+    for (const mesh of [this.faces, this.tris, this.discs, this.boards, this.chevs, this.tall, this.low]) mesh.instanceMatrix.needsUpdate = true;
   }
 
   /** Teil mit Versatz (x, y, z im Schild) als Instanz j von mesh. */

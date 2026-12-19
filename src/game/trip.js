@@ -691,10 +691,11 @@ export class Trip {
    * auf einem Abschnitt mit Grenze (border) vor borderS das Land davor, dahinter das danach, sonst das Land seines
    * Knotens. Was die Fahrt voraus am Rand bestellt (Baustelle, Blitzer-Zone), sieht aus wie das Land, in dem es steht
    * (Audit 11, Befund R5-A1: bestellt wurde mit dem Land des Wagens – eine Baustelle 1300 m voraus hinter der Grenze
-   * von Singen nach Schaffhausen trug die gelben Linien Deutschlands statt der orangen der Schweiz).
+   * von Singen nach Schaffhausen trug die gelben Linien Deutschlands statt der orangen der Schweiz). path: ein anderer
+   * Weg als der eigene (ein Abzweig voraus, auf dem die Kurvenschilder stehen, world/kit/curvesigns.js).
    */
-  countryAt(s) {
-    const c = this.cur.at(s);
+  countryAt(s, path = this.cur) {
+    const c = path.at(s);
     if (!c) return this.country;
     if (c.borderS !== undefined) return s < c.borderS ? c.borderFrom : c.borderTo;
     const n = c.node >= 0 ? nodes[c.node] : null;
