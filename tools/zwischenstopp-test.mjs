@@ -116,8 +116,10 @@ function stream(driver, seed, verpassen = false) {
     if (V && V !== vorher) rufe.set(V, { t0: g.t });
     vorher = V;
     // (nie ausgerufen, aber noch da: Länger als SYNC_CODE.warten + stale wartet kein Ruf – sonst hängt sie, und mit ihr
-    // ruhen die Gebote für immer; Code-Audit 11 R24-D1, Abschnitt 8)
+    // ruhen die Gebote für immer; Code-Audit 11 R24-D1, Abschnitt 8. Gezählt ab dem Ende einer Szene: Während einer
+    // Szene wartet der Ruf auf ihr Ende – Entscheidung des Eigentümers 19.12.2026, G5, Abschnitt 9)
     const R = V && rufe.get(V);
+    if (R && (g.tv || g.charging || g.automat)) R.t0 = g.t;
     if (R && !R.haengt && V.ende === Infinity && g.t - R.t0 > SYNC_CODE.warten + SYNC_CODE.stale + 2) {
       R.haengt = true;
       ok(false, `Keim ${seed}: Abstimmung seit ${fmt(g.t - R.t0)} s nicht ausgerufen und nicht entfallen`);
@@ -462,7 +464,9 @@ for (const fall of ['rad-dann', 'rad', 'gebot', 'siegen']) {
 // bot noch, kein Glücksrad, kein Zwischenstopp mehr.)
 // Nachgebaut wie speech.js pump: Der Ruf beginnt 4 s nach dem Einreihen – erst fragt die Sprachausgabe den Wortlaut
 // (null: Der Satz entfällt, onDrop), dann onStart. 1 s nach dem Einreihen beginnt die Szene (30 s lang).
-// Geprüft: Der Ruf beginnt nicht in der Szene, und die Abstimmung hängt danach nicht.
+// Geprüft: Der Ruf beginnt nicht in der Szene, und die Abstimmung hängt danach nicht. Seit der Entscheidung des
+// Eigentümers vom 19.12.2026 (G5, R25-G5-Antwort-1: „Die Abstimmung wird nicht verworfen“) auch: Mini Adam ruft sie
+// nach der Szene aus, und sie endet mit einem Ergebnis.
 console.log('8. Eine Szene beginnt, während der Ruf wartet:');
 function szeneImRuf(szene, seed) {
   const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
@@ -474,6 +478,12 @@ function szeneImRuf(szene, seed) {
   const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), szene).get;
   Object.defineProperty(g, szene, { get: () => an || proto.call(g), configurable: true });
   let V = null;
+  const wahl = g.zwischenWahl.bind(g);
+  g.zwischenWahl = () => {
+    const v = g.zwVote;
+    wahl();
+    if (v && v === V) r.ergebnis = g.zwischen && V.opt.some((o) => o.t === g.zwischen.t) ? g.zwischen.t.name : '–';
+  };
   const say = g.speech.say;
   g.speech.say = (text, voice, o) => {
     if (r.gebaut || !text.startsWith('Zwischenstopp!')) return say(text, voice, o);
@@ -493,6 +503,11 @@ function szeneImRuf(szene, seed) {
   if (!r.gebaut) return r;
   S.step(40);
   if (g.zwVote === V && V.ende === Infinity) r.fehler.push(`die Abstimmung hängt (nie ausgerufen, ende Infinity, seit ${fmt(g.t - V.t0)} s)`);
+  // (nach der Szene: ausgerufen, und mit Ergebnis – sie entfällt nicht, R25-G5-Antwort-1)
+  S.step(30);
+  const nach = S.log.say.filter((x) => x.t > r.t + 30.5 && x.text.startsWith('Zwischenstopp!') && x.voice === 'adam');
+  if (nach.length !== 1) r.fehler.push(`nach der Szene ${nach.length}-mal ausgerufen statt einmal`);
+  if (!r.ergebnis || r.ergebnis === '–') r.fehler.push(`nach der Szene kein Ergebnis (${r.ergebnis || 'nie gewertet'})`);
   // (… und auch später nicht: Eine hängende Abstimmung hielt die Gebote bis zum Ende des Streams an)
   S.step(600);
   if (g.zwVote === V && V.ende === Infinity) r.fehler.push(`die Abstimmung hängt noch 10 Minuten später (T.bid ${fmt(g.T.bid, 1)}, ${nv.changes} Gebote)`);
@@ -508,6 +523,103 @@ for (const szene of ['automat', 'charging']) {
     console.log(`  ${szene}, Keim ${KEIM + k}: Ruf bei ${fmt(r.t)} s, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
   }
   ok(gebaut > 0, `${szene}: Lage nie gebaut`);
+}
+
+// --- 9. Eine Szene oder ein Ladestopp während der ausgerufenen Abstimmung ----------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, G5, R25-G5-Antwort-1: „Beginnt der Spieler während der Abstimmung eine
+// Szene – Folge unterwegs, Laden, Kaugummiautomat –, wird die Abstimmung nicht verworfen. Sie wird nach der Szene mit
+// den normalen Prüfungen von zwischenWahl gewertet. Fällt der Zwischenstopp dann weg, erscheint nur ein Hinweis am
+// Rand, etwa ‚Zwischenstopp fällt aus: Ladestopp geht vor‘. Gesprochen wird nichts.“ Bis dahin verwarf zwischenWahl die
+// Abstimmung in einer Szene still, nachdem der Chat abgestimmt hatte, und ein mit L eingeplanter Ladestopp blieb neben
+// dem gewählten Umweg stehen.)
+// Gebaut im echten Stream: Die Abstimmung beginnt, sobald sie darf (wie Abschnitt 7), Mini Adam ruft sie aus; 3 s danach
+// beginnt die Szene (automat bzw. charging wie in Abschnitt 8) und endet 10 s nach dem Ende der Abstimmung – oder der
+// Spieler plant mit L einen Ladestopp (akku.planStop). Geprüft: In der Szene wird nicht gewertet und nichts verworfen,
+// danach gibt es ein Ergebnis; mit Ladestopp keins, der Rand sagt „Zwischenstopp fällt aus: Ladestopp geht vor“, und
+// niemand spricht vom Zwischenstopp.
+console.log('9. Eine Szene oder ein Ladestopp während der Abstimmung:');
+/**
+ * Bis die Abstimmung beginnen darf, dann beginnt sie (gewürfelt mit Math.random 0 wie in Abschnitt 7, im Bild, in dem
+ * zwischenTick sie zuerst erlaubt), und Mini Adam ruft sie aus. Liefert sie, oder null.
+ */
+function abstimmung(S) {
+  const g = S.game;
+  const tick = g.zwischenTick.bind(g);
+  let V = null;
+  g.zwischenTick = () => {
+    if (V || !bereit(g)) return tick();
+    const random = Math.random;
+    Math.random = () => 0;
+    try {
+      tick();
+    } finally {
+      Math.random = random;
+    }
+    V = g.zwVote;
+  };
+  for (let s = 0; s < 3600 && !V; s++) if (!S.step(1)) return null;
+  // (Mini Adam ruft aus, sobald niemand spricht: höchstens SYNC_CODE.warten Sekunden)
+  for (let s = 0; s < 4 * SYNC_CODE.warten && V && g.zwVote === V && V.ende === Infinity; s++) if (!S.step(0.25)) return null;
+  return V && g.zwVote === V && V.ende !== Infinity ? V : null;
+}
+function waehrend(fall, seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const r = { gebaut: false, fehler: [] };
+  let an = false;
+  if (fall !== 'laden') {
+    const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), fall).get;
+    Object.defineProperty(g, fall, { get: () => an || proto.call(g), configurable: true });
+  }
+  const V = abstimmung(S);
+  if (!V) return r;
+  const tRuf = g.t;
+  S.step(3);
+  if (g.zwVote !== V) return r;
+  if (fall === 'laden') {
+    g.akku.planStop();
+    if (nv.trip.stop < 0 && nv.trip.post < 0) return r;
+  } else an = true;
+  r.gebaut = true;
+  r.t = tRuf;
+  const bis = V.ende + 10;
+  while (g.t < bis) {
+    if (!S.step(0.5)) return r;
+    if (fall !== 'laden' && g.zwVote !== V) {
+      r.fehler.push(`in der Szene (${fall}) ${g.zwischen ? 'gewertet' : 'verworfen'}, ${fmt(g.t - V.ende, 1)} s nach dem Ende der Abstimmung`);
+      break;
+    }
+  }
+  an = false;
+  S.step(2);
+  if (g.zwVote === V) r.fehler.push('2 s nach der Szene noch nicht gewertet');
+  const toast = S.log.toast.filter((x) => x.t >= tRuf && /^🛑 Zwischenstopp fällt aus/.test(x.text));
+  if (fall === 'laden') {
+    if (g.zwischen) r.fehler.push(`mit eingeplantem Ladestopp trotzdem Zwischenstopp in ${g.zwischen.t.name}`);
+    const soll = '🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund.laden });
+    if (!toast.some((x) => x.text === soll)) r.fehler.push(`kein Hinweis „${soll}“ am Rand (${toast.map((x) => x.text).join(' | ') || 'keiner'})`);
+    if (nv.trip.stop < 0 && nv.trip.post < 0) r.fehler.push('der Ladestopp ist weg');
+  } else {
+    if (!g.zwischen || !V.opt.some((o) => o.t === g.zwischen.t)) r.fehler.push(`nach der Szene kein Ergebnis (Stimmen ${V.stimmen.join('/')})`);
+    if (toast.length) r.fehler.push(`Hinweis „${toast[0].text}“, obwohl der Zwischenstopp gilt`);
+  }
+  // (gesprochen wird nichts über den Ausfall: nach dem Ruf spricht niemand vom Zwischenstopp, außer OMI nach der Wahl)
+  const omi = g.zwischen ? fillTemplate(ZWISCHEN_TEXT.omi, { ort: g.zwischen.t.name, ziel: V.haupt.name }) : null;
+  const sprach = S.log.say.filter((x) => x.t > tRuf + 0.1 && /Zwischenstopp/i.test(x.text) && x.text !== omi);
+  if (sprach.length) r.fehler.push(`gesprochen: „${sprach[0].text}“`);
+  return r;
+}
+for (const fall of ['automat', 'charging', 'laden']) {
+  let gebaut = 0;
+  for (let k = 0; k < 6 && gebaut < 2; k++) {
+    const r = waehrend(fall, KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `${fall}, Keim ${KEIM + k}: ${f}`);
+    console.log(`  ${fall}, Keim ${KEIM + k}: Ruf bei ${fmt(r.t)} s, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, `${fall}: Lage nie gebaut`);
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);

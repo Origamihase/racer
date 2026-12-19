@@ -1721,7 +1721,26 @@ export class ZielPart {
     const V = this.zwVote;
     if (V) {
       this.T.bid = Math.max(this.T.bid, 1);
-      if (this.t >= V.ende) this.zwischenWahl();
+      // (Entscheidung des Eigentümers 19.12.2026, G5: Eine Szene, die der Spieler beginnt – Folge unterwegs (B), Laden
+      // (L), Kaugummiautomat (K) –, verwirft die Abstimmung nicht. Sie wartet, bis die Szene vorbei ist: Ein Ruf, den
+      // Mini Adam noch nicht gesprochen hat, kommt danach (nachSzene, zwischenRuf mit seinen Prüfungen), eine
+      // ausgerufene Abstimmung wird danach gewertet (zwischenWahl mit ihren Prüfungen). Hängen bleibt sie so nicht:
+      // Jede Szene endet, und danach gilt dasselbe wie ohne Szene – Code-Audit 11 R24-D1, R25-G5-Antwort-1)
+      if (this.tv || this.charging || this.automat) {
+        // (wartet der Ruf schon in der Sprachausgabe, nimmt das Spiel ihn dort heraus: Hinter der Szene verfiele er als
+        // veraltet, oder er käme, und nach der Szene noch einmal)
+        const ruf = V.ende === Infinity ? V.ruf : null;
+        if (ruf) {
+          V.ruf = null;
+          V.nachSzene = true;
+          this.speech.withdraw?.(ruf.text);
+        }
+        return;
+      }
+      if (V.nachSzene) {
+        V.nachSzene = false;
+        this.zwischenRuf(0);
+      } else if (this.t >= V.ende) this.zwischenWahl();
       return;
     }
     if (this.zwischen || this.over || !this.running || nv.opening || !nv.target || nv.stopping || this.halt) return;
@@ -1752,13 +1771,19 @@ export class ZielPart {
 
   /**
    * Mini Adam ruft die Abstimmung aus (seine Stimme, wie den Sync-Code): sobald niemand spricht, höchstens
-   * SYNC_CODE.warten Sekunden gewartet. Fällt der Satz aus (eine Szene, ein anderes Ziel), entfällt die Abstimmung.
+   * SYNC_CODE.warten Sekunden gewartet. Beginnt vorher eine Szene, wartet der Ruf, bis sie vorbei ist (nachSzene,
+   * zwischenTick); fällt er sonst aus (ein anderes Ziel, ein Ladestopp, Funkloch, Halt am Ziel, zu lange gewartet),
+   * entfällt die Abstimmung still – ausgerufen war sie noch nicht.
    */
   zwischenRuf(warten) {
     const V = this.zwVote;
-    if (!V || this.over) return;
+    if (!V || this.over || V.nachSzene) return;
     const trip = this.navi.trip;
-    if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.halt || this.navi.target !== V.haupt || trip.stop >= 0 || trip.post >= 0) {
+    if (this.tv || this.charging || this.automat) {
+      V.nachSzene = true;
+      return;
+    }
+    if (this.funkloch > 0 || this.halt || this.navi.target !== V.haupt || trip.stop >= 0 || trip.post >= 0) {
       this.zwVote = null;
       return;
     }
@@ -1773,20 +1798,29 @@ export class ZielPart {
     this.studio.hush();
     let line = null;
     // (der Ruf wartet in der Sprachausgabe oft hinter einem Satz; beginnt bis dahin eine Szene – Kaugummiautomat, Laden –,
-    // entfällt er und mit ihm die Abstimmung: wortlaut null, dann onDrop. Code-Audit 11 R24-D1, 19.12.2026: onStart
-    // kehrte nur zurück – Mini Adam rief in der Szene aus, niemand stimmte ab, und die Abstimmung blieb mit ende Infinity
-    // stehen: Bis zum Ende des Streams ruhten die Gebote, nur das Bieterfenster bot noch, kein Glücksrad, kein
-    // Zwischenstopp mehr)
-    const frei = () => this.zwVote === V && !this.tv && !this.charging && !this.automat;
+    // entfällt dieser Satz: wortlaut null, dann onDrop. Code-Audit 11 R24-D1, 19.12.2026: onStart kehrte nur zurück –
+    // Mini Adam rief in der Szene aus, niemand stimmte ab, und die Abstimmung blieb mit ende Infinity stehen: Bis zum
+    // Ende des Streams ruhten die Gebote, nur das Bieterfenster bot noch, kein Glücksrad, kein Zwischenstopp mehr. Seit
+    // der Entscheidung des Eigentümers 19.12.2026 (G5, R25-G5-Antwort-1) verwirft die Szene die Abstimmung nicht mehr:
+    // Der Ruf kommt nach ihr, zwischenTick ruft ihn neu; entfällt er ohne Szene – zu lange gewartet (stale) –, entfällt
+    // die Abstimmung wie bisher)
+    // (ruf: dieser Ruf – nur er gilt, solange V.ruf auf ihn zeigt; zwischenTick nimmt ihn zu Beginn einer Szene heraus)
+    const ruf = { text };
+    V.ruf = ruf;
+    const szene = () => this.tv || this.charging || this.automat;
+    const frei = () => this.zwVote === V && V.ruf === ruf && !szene();
+    const nachher = () => {
+      if (this.zwVote !== V || V.ruf !== ruf || V.ende !== Infinity) return;
+      V.ruf = null;
+      if (szene()) V.nachSzene = true;
+      else this.zwVote = null;
+    };
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,
       wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
-        if (!frei()) {
-          if (this.zwVote === V) this.zwVote = null;
-          return;
-        }
+        if (!frei()) return void nachher();
         this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
         line = this.ui.adam(text, d + 0.8);
         this.ui.toast('🗳️ Zwischenstopp? ' + V.opt.map((o, i) => `${i + 1} ${o.t.name}`).join(' · '), 'info', 'zwischen');
@@ -1794,7 +1828,7 @@ export class ZielPart {
       },
       onDrop: () => {
         if (line) line.t = 0;
-        if (this.zwVote === V && V.ende === Infinity) this.zwVote = null;
+        nachher();
       },
     });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
@@ -1832,17 +1866,27 @@ export class ZielPart {
   }
 
   /**
-   * Die Abstimmung ist vorbei: Der Brunnen mit den meisten Stimmen wird Zwischenziel (bei Gleichstand entscheidet die
-   * letzte Nachricht). Lief die Auktion noch, fällt jetzt der Zuschlag fürs Ziel der Runde; das Navi steuert erst den
-   * Brunnen an, OMI sagt beides.
+   * Die Abstimmung ist vorbei (nach einer Szene erst, wenn sie vorbei ist: zwischenTick): Der Brunnen mit den meisten
+   * Stimmen wird Zwischenziel (bei Gleichstand entscheidet die letzte Nachricht). Lief die Auktion noch, fällt jetzt der
+   * Zuschlag fürs Ziel der Runde; das Navi steuert erst den Brunnen an, OMI sagt beides. Fällt der Zwischenstopp aus
+   * – der Wagen hält schon am Ziel, ein anderes Ziel steht im Navi, ein Ladestopp ist geplant –, sagt es nur der Rand.
    */
   zwischenWahl() {
     const V = this.zwVote;
     this.zwVote = null;
     const nv = this.navi;
-    if (!V || this.over || nv.target !== V.haupt || nv.stopping || this.halt || this.tv || this.charging || this.automat) return;
+    if (!V || this.over) return;
     const max = Math.max(...V.stimmen);
-    if (!(max > 0)) return;
+    // (Entscheidung des Eigentümers 19.12.2026, G5: „Zwischenstopp fällt aus: Ladestopp geht vor“ – nur ein Hinweis am
+    // Rand, gesprochen wird nichts. Bis dahin endete die ausgerufene Abstimmung still, nachdem der Chat abgestimmt hatte;
+    // ein Ladestopp, eingeplant mit L, während abgestimmt wurde, blieb neben dem Umweg stehen, den zwischenTick vor einem
+    // Ladestopp nie beginnt. R25-G5-Antwort-1)
+    const trip = nv.trip;
+    const aus = nv.stopping || this.halt || nv.etappe !== this.zwEtappe ? 'ziel' : nv.target !== V.haupt ? 'neu' : trip.stop >= 0 || trip.post >= 0 ? 'laden' : !(max > 0) ? 'still' : null;
+    if (aus) {
+      this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
+      return;
+    }
     const top = V.stimmen.map((k, i) => (k === max ? i : -1)).filter((i) => i >= 0);
     const knapp = top.length > 1;
     const i = knapp && top.includes(V.letzte) ? V.letzte : top[0];

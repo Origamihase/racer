@@ -55,6 +55,10 @@ export const ZWISCHEN_TEXT = {
   omi: 'Zwischenstopp: Brunnen in {ort}. Danach weiter nach {ziel}.',
   weiter: 'Weiter zum Ziel: {ziel}.',
   verpasst: 'Zwischenstopp verpasst. Weiter zum Ziel: {ziel}.',
+  // fällt die ausgerufene Abstimmung aus, sagt es nur der Rand (Entscheidung des Eigentümers 19.12.2026, G5: „etwa
+  // ‚Zwischenstopp fällt aus: Ladestopp geht vor‘. Gesprochen wird nichts.“)
+  aus: 'Zwischenstopp fällt aus: {grund}',
+  grund: { laden: 'Ladestopp geht vor', ziel: 'Ziel schon erreicht', neu: 'neues Navi-Ziel', still: 'keine Stimmen im Chat' },
   da: ['Zwischenstopp! 🛑⛲', 'BrunnenTV unterwegs 😍', 'Der Chat hat gewählt, der Chat bekommt seinen Brunnen'],
 };
 
