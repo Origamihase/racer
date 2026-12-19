@@ -7,6 +7,7 @@ import { CHAT, CREW, CREW_LINES, SPENDEN_ZWECKE, viewerName, viewerNameAt, fillT
 import { clamp, rand, randInt, chance, pick, shuffle, fmtCent, fmtEuro, fmtNum } from '../../util.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { WAVE, chatGap } from '../wave.js';
+import { seiten } from '../../map/linksverkehr.js';
 
 // „5 Cent, wenn du …“: Nur bei einem Teil der Angebote (LAGE_SHARE) achtet der Chat auf die Lage, die übrigen kommen
 // aus dem großen Vorrat – sonst gäbe es fast nur Regen- und Brunnen-Angebote, denn eins von beiden ist fast immer.
@@ -28,8 +29,15 @@ export const QUOTE_DT = 5;
  * lange unter dem Tempo des Navis bleibt (Fortschritt unter slowPace, slowFor Sekunden lang; satisfaction.js) oder
  * eine Runde vertrödelt (Urteil am Ziel unter round), den nennt der Chat so – mit Abstand (cool Sekunden, mit jedem
  * Mal etwas mehr, höchstens das Dreifache), und es kostet die Stimmung ein wenig (mood).
+ * „Trödel Mini Adam“ (der Eigentümer, 19.12.2026, „A + D“): Fährt er rechts rechts Sekunden lang auf der rechten Spur
+ * der Autobahn und trödelt (RECHTS_TROEDELT, dieselben Stichworte wie die „Verkehrsmeldung: Ein Mini Adam fährt
+ * rechts“), ruft der Chat ihn so; nennt der Chat ihn in einem Stream mindestens titel-mal so, trägt der Abspann den
+ * Titel (Game.over.troedel, menus.js).
  */
-export const TROEDEL = { stand: 14, slowPace: 0.7, slowFor: 45, round: 0.8, cool: 75, mood: 0.03 };
+export const TROEDEL = { stand: 14, slowPace: 0.7, slowFor: 45, rechts: 20, round: 0.8, cool: 75, mood: 0.03, titel: 3 };
+// die Stichworte (ereignisse.js FACTS), unter denen er rechts trödelt: auf der Autobahn, auf der rechten Spur, langsam
+// (über Game.fits, nicht FACTS selbst: ereignisse.js holt sich untag von hier)
+const RECHTS_TROEDELT = '[ab rechts troedelt]';
 // so oft greift der Chat zu einem Running Gag (CHAT.meme), wenn einer zum Moment passt
 const MEME_SHARE = 0.18;
 /** Der Satz ohne seine Stichworte: „[ab] Wir sind …“ → „Wir sind …“. */
@@ -110,20 +118,25 @@ export class StreamPart {
     const scene = !!(this.tv || this.charging || this.automat || this.halt || this.navi.stopping || this.world.stopping() || this.funkloch > 0);
     Tr.standT = !scene && this.player.kmh < 3 ? Tr.standT + dt : 0;
     Tr.slowT = !scene && Number.isFinite(d.pace) && d.pace < TROEDEL.slowPace ? Tr.slowT + dt : 0;
+    // (rechts trödeln: nicht hinter einem Langsamen festgehangen – das ist Stau, dazu hat der Chat eigene Sätze)
+    Tr.rechtsT = !scene && !this.offAutobahn && !this.stuck && this.fits(RECHTS_TROEDELT) ? Tr.rechtsT + dt : 0;
     if (Tr.standT > TROEDEL.stand) this.troedeln('steht');
+    else if (Tr.rechtsT > TROEDEL.rechts) this.troedeln('rechts');
     else if (Tr.slowT > TROEDEL.slowFor) this.troedeln('langsam');
   }
 
-  /** Der Chat nennt ihn Trödeladam (why: steht · langsam · runde) – nie öfter als alle TROEDEL.cool Sekunden. */
+  /** Der Chat nennt ihn Trödeladam (why: steht · rechts · langsam · runde) – nie öfter als alle TROEDEL.cool Sekunden. */
   troedeln(why) {
     const Tr = this.troedel;
     Tr.standT = 0;
     Tr.slowT = 0;
+    Tr.rechtsT = 0;
     // (ein Spitzname nutzt sich ab: Mit jedem Mal wartet der Chat etwas länger, bis er ihn wieder ruft)
     if (this.t - Tr.lastT < TROEDEL.cool * Math.min(3, 1 + Tr.n / 2)) return;
     Tr.lastT = this.t;
     Tr.n++;
-    this.chat(this.chatLine(CHAT.troedel[why]));
+    // (rechts: im Linksverkehr rechnet die Simulation seitenverkehrt, der Satz sagt dort „links“ – linksverkehr.js)
+    this.chat(why === 'rechts' ? seiten(this.chatLine(CHAT.troedel.rechts)) : this.chatLine(CHAT.troedel[why]));
     if (chance(0.45)) this.later(rand(1.2, 2.2), () => this.chat(this.chatLine(CHAT.troedel.echo)));
     this.eco.sway(-TROEDEL.mood, 'troedel');
   }
