@@ -149,7 +149,12 @@ export async function speicherVollTouch(browser, seite, { NAV = { waitUntil: 'co
     await messen('karte');
     await page.evaluate(() => __MA.menus.back());
     await page.waitForFunction(() => __MA.menus.current === 'pause', null, { timeout: 30_000 });
-    await page.evaluate(() => __MA.menus.h.action('quit'));
+    // in Spielzeit bis zum Abspann (2,6 s 'ending'): Mit echten Bildern brauchte das auf dem Server (SwiftShader, Orbit
+    // im Abspann) über 120 s, die Probe lief dort ab (PR 269, 19.12.2026)
+    await page.evaluate(() => {
+      __MA.menus.h.action('quit');
+      for (let i = 0; i < 600 && __MA.menus.current !== 'over'; i++) __MA.step(1 / 30, 1 / 30, false);
+    });
     await page.waitForFunction(() => __MA.menus.current === 'over', null, { timeout: 120_000, polling: 250 });
     await messen('over');
     await page.evaluate(() => __MA.menus.h.action('menu'));
