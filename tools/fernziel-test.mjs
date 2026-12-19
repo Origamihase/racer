@@ -77,6 +77,9 @@ FERNZIEL.chance = 1;
     ok(toast && james && zu && omi, `${name}: Ankündigung Rand ${!!toast}, James ${!!james}, Zuschlag ${!!zu}, OMI ${!!omi}`);
     // (nach dem Gedankenstrich klein weiter – Code-Audit 11 R25-M2: „sofort – Das Ziel steht fest“)
     for (const m of S.log.chat) ok(!GROSS_NACH_STRICH.test(m.text), `${name}: Großschreibung nach dem Gedankenstrich: ${m.text}`);
+    // (kein Rennen: Das Fernziel kommt aus einem ruhigen Gebot oder ersetzt das erste eines Chaos, das damit nicht
+    // beginnt – Code-Audit 11 R25-M3: „Das Rennen ist entschieden. Ein Fernziel bekommt den Zuschlag sofort …“)
+    ok(zu && !/Rennen/.test(zu.text), `${name}: Der Fernziel-Zuschlag spricht von einem Rennen: ${zu && zu.text}`);
     const weit = S.log.chat.filter((m) => !m.bot && m.t >= at.t && m.t < at.t + 6).length;
     ok(weit >= 4, `${name}: der Chat feiert nicht (${weit} Zeilen)`);
     const danach = S.log.chat.filter((m) => m.bot === 'james' && / bietet /.test(m.text) && m.t > at.t + 0.5 && g.navi.reached === at.target && m.t < (S.log.toast.find((x) => /Fernziel erreicht/.test(x.text))?.t ?? Infinity));

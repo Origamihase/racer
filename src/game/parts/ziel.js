@@ -703,7 +703,11 @@ export class ZielPart {
     // Rennen erst bevor, kein Gebot davon war zu sehen, und James sagte „Das Rennen ist entschieden“ über keins.
     // Code-Audit 11 R20-D1, 19.12.2026: 10 von 29 Zuschlägen in 8 Streams, alle vor dem ersten Gebot des Rennens)
     const angesetzt = this.eco.cutRace();
-    const race = !plan.first && (angesetzt || ((plan.kind === 'chaos' || plan.kind === 'duel' || plan.kind === 'bontana') && !plan.last));
+    // (ein Fernziel beendet nie ein Rennen: Es kommt nur aus einem ruhigen oder großen Gebot oder als erstes Gebot eines
+    // Chaos, das damit gar nicht erst beginnt – kein „Bieter-Chaos“ am Rand, die übrigen Gebote entfallen. Code-Audit 11
+    // R25-M3, 19.12.2026: Seit dem Ziel-Takt besteht eine Runde fast nur aus Chaos und Zuschlag, und James schrieb bei
+    // praktisch jedem Fernziel „Das Rennen ist entschieden.“)
+    const race = !fern && !plan.first && (angesetzt || ((plan.kind === 'chaos' || plan.kind === 'duel' || plan.kind === 'bontana') && !plan.last));
     this.auction.phase = 'fest';
     this.duel = null;
     this.audio.zuschlag();
