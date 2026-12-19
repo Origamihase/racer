@@ -1188,7 +1188,9 @@ export class ZielPart {
     const KR = mulberry32((Math.imul(tv.n, 2246822519) ^ Math.imul(tv.place + 3, 3266489917)) >>> 0);
     const plain = !besonders && !tv.rubrik && tv.zustand === 'an' && tv.n > 1;
     const regel = fit(KAMERA.mega);
-    if (tv.sprache?.kamera && besonders) tv.kamera = true;
+    // (in Polen nur, wenn sein zweiter Satz wirklich die Regel auf Polnisch ist: In einer Spezial- oder Fanclub-Folge
+    // grüßt er mit deren Satz, und die Kamera blieb ohne Regel bei ihm – Audit 11, Befund R7-N1, 19.12.2026)
+    if (tv.sprache?.kamera && besonders && tv.sprache.gruss.includes(besonders)) tv.kamera = true;
     else if (plain && regel.length && KR() < KAMERA.anteil) {
       tv.kamera = true;
       text = regel[Math.floor(KR() * regel.length)];

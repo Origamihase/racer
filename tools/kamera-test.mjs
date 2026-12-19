@@ -9,7 +9,8 @@ import { Trip } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
 import { TV, tvShots, tvPlan, shotAt, schneide, schnittFolgen, SLOTS, SCHNITT, FINALE_PLAN } from '../src/world/xxl/brunnentv.js';
 import { EROEFFNUNG, KAMERA } from '../src/game/eroeffnung.js';
-import { SPRACHEN } from '../src/game/spezialfolgen.js';
+import { SPRACHEN, SPEZIALE } from '../src/game/spezialfolgen.js';
+import { places } from '../src/map/graph.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 
@@ -262,6 +263,42 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
     const B = bild(r, 'Danzig');
     ok(B.wechsel === 1 && !B.zurueck && B.schnittOk, `Danzig (BrunnenTV Polska): Bildfolge ${B.folge}`);
   } else console.log('  (Danzig nicht unter den Zielen dieses Streams)');
+}
+
+// Jede Sprachversion mit allem, was eine Folge dazu besonders machen kann (Fanclub-Folge, jede Spezialfolge, auch das
+// Jubiläum): Bleibt die Kamera bei Mini Adam (tv.kamera), ist sein zweiter Satz die Regel; sonst schneidet sie nach der
+// Eröffnung. (Audit 11, Befund R7-N1, 19.12.2026: In Polen blieb sie in einer Fanclub- oder Jubiläumsfolge bis 6 s
+// bei ihm, und er sagte keine Regel, sondern den Satz der Fanclub- bzw. Spezialfolge.)
+{
+  const kombis = [null, { fanclub: true }, ...SPEZIALE.map((s) => ({ spezial: s.key }))];
+  let n = 0;
+  for (const sp of SPRACHEN) {
+    const pl = places.findIndex((p) => (sp.orte ?? []).includes(p.key) || sp.cc.includes(p.cc));
+    if (pl < 0) continue;
+    for (const force of kombis) {
+      const S = stream(7, 'an');
+      S.game.forceSpezial = force;
+      const from = S.log.length;
+      S.ruhe();
+      S.game.startBrunnenTV({ place: pl, name: places[pl].name, goal: places[pl].name }, { kind: 'stadt', place: pl, s0: 0, s1: 800, spotS: 480 });
+      const tv = S.game.tv;
+      const vis = [];
+      for (let i = 0; i < 120 * 30 && S.game.tv; i++) {
+        vis.push([S.game.brunnenT(), S.game.tvVisT(), S.game.finaleCam(), tv.schnitt]);
+        S.game.update(DT, ctl, S.camera);
+      }
+      const was = `${places[pl].name} (${sp.name}${force ? ', ' + JSON.stringify(force) : ''})`;
+      n++;
+      if (tv.kamera) ok(KAMERA.mega.includes(tv.gruss[1]) || (tv.sprache && tv.sprache.gruss.includes(tv.gruss[1])), `${was}: Kamera bleibt bei Mini Adam, aber er sagt keine Regel (${tv.gruss.join(' | ')})`);
+      else {
+        const op = S.log.slice(from).find((e) => e.k === 'say' && e.voice === 'adam' && e.text === tv.gruss[0]);
+        ok(op && tv.schnitt <= op.start + KAMERA.kurz + 1e-6, `${was}: ohne Regel bleibt die Kamera bis ${tv.schnitt} s bei Mini Adam (Eröffnung ab ${op?.start} s)`);
+      }
+      const B = bild({ tv, vis }, places[pl].key);
+      ok(B.wechsel === 1 && !B.zurueck, `${was}: Bildfolge ${B.folge}`);
+    }
+  }
+  ok(n >= SPRACHEN.length * kombis.length, `Sprachversionen: nur ${n} Folgen geprüft`);
 }
 
 // Staffelfinale (PR 241: „Mini Adam nur kurz, danach nur der Brunnen – auch im Staffelfinale“, Audit 10 P2): Der Schnitt
