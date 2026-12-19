@@ -877,6 +877,9 @@ for (const wann of ['memes', 'sofort', 'ausgerufen']) {
 // Gebaut im echten Stream: Unmittelbar vor der Wahl steht ein Angebot aufs Ziel der Runde (wie das Spiel es anbietet,
 // WETTEN.ziel.make, seit eben). Geprüft: Mit der Wahl ist es weg (auch vom Rand), die Hupe nimmt es danach nicht mehr
 // an, und ein neues Angebot aufs Navi-Ziel nennt das Ziel und die Dauer von dann (WETTEN.ziel.make im Bild des Angebots).
+// Dazu (Entscheidung des Eigentümers 19.12.2026, R29-G-Antwort-m): Der Chat bleibt beim Verfallen still – keine Zeile
+// aus WETTEN_LINES.feige, er hat den Zwischenstopp selbst gewählt (der Würfel der Wetten steht bei der Wahl auf „sagt
+// etwas“, sonst schwiege er nur jedes zweite Mal).
 console.log('13. Ein Angebot aufs Ziel der Runde bei der Wahl:');
 function angebotBeiWahl(seed) {
   const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
@@ -899,7 +902,16 @@ function angebotBeiWahl(seed) {
       g.wetten.offer = o;
       r.secs = w.secs;
     }
-    wahl();
+    const rnd = g.wetten.rnd;
+    const chat0 = S.log.chat.length;
+    g.wetten.rnd = () => 0;
+    try {
+      wahl();
+    } finally {
+      g.wetten.rnd = rnd;
+    }
+    const feige = S.log.chat.slice(chat0).filter((c) => WETTEN_LINES.feige.includes(c.text));
+    if (o && feige.length) r.fehler.push(`mit der Wahl verfällt das Angebot, und der Chat ruft „${feige[0].text}“ (${feige[0].name})`);
   };
   for (let s = 0; s < 120 && g.zwVote === V; s++) if (!S.step(0.5)) return r;
   if (!o || !g.zwischen) return r;

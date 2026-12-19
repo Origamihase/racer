@@ -212,15 +212,20 @@ export class Wetten {
       b.end += d;
       this.g.ui.wette(this.row());
     }
-    if (o && o.kind === 'ziel' && !o.w.zw && o.w.ort === haupt.name) this.expire();
+    // (still: Den Zwischenstopp hat der Chat selbst gewählt – niemand ruft „Feigling!“ hinterher. Entscheidung des
+    // Eigentümers 19.12.2026, Code-Audit 11 R29-G-Antwort-m)
+    if (o && o.kind === 'ziel' && !o.w.zw && o.w.ort === haupt.name) this.expire(true);
   }
 
-  /** Das Angebot verfällt ungenutzt: Der Chat nimmt es gelassen. */
-  expire() {
+  /**
+   * Das Angebot verfällt ungenutzt: Der Chat nimmt es gelassen (WETTEN_LINES.feige, jedes zweite Mal). still: ohne
+   * Zeile im Chat (der Zwischenstopp, zwischenstopp oben); gewürfelt wird trotzdem, die Folge des Zufalls bleibt gleich.
+   */
+  expire(still = false) {
     const o = this.offer;
     this.offer = null;
     this.g.ui.dropKey('wette');
-    if (this.rnd() < 0.5) this.g.chat(this.pick(WETTEN_LINES.feige), o.name, this.g.stamm.badge(o.name));
+    if (this.rnd() < 0.5 && !still) this.g.chat(this.pick(WETTEN_LINES.feige), o.name, this.g.stamm.badge(o.name));
     this.next = this.g.t + this.between(WETTE.gap[0], WETTE.gap[1]);
   }
 
