@@ -18,6 +18,7 @@ import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
+import { STUDIO } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -93,6 +94,7 @@ function ok(cond, msg) {
     }
   };
   let lagen = 0;
+  const KEINE = STUDIO.keineGebote;
   try {
     for (const art of ['charging', 'automat']) {
       for (const seed of [3, 7]) {
@@ -136,13 +138,17 @@ function ok(cond, msg) {
         const eigen = art === 'charging' ? 'Ladestopp: Ladepark Probe. Ich lade den Akku voll.' : 'Schöner Automat. Automaten-TV?';
         if (art === 'charging') g.say(eigen, 'happy', { scene: true });
         else sp.say(eigen, 'schoennbrun', { scene: true });
+        // (läuft das Bieterfenster in der Szene ab, endet der Stream – „Keine Gebote mehr“ spricht dann auch in ihr,
+        // sonst wartete sie bis zum Abspann vergeblich: studio.announce)
+        g.studio.announce(KEINE);
         lauf(25);
         szene = null;
         lauf(30);
         lagen++;
         const was = `${art}/${seed}`;
         for (const r of log) {
-          if (r.text === eigen) ok(r.starts.length === 1 && r.starts[0].szene, `${was}: der Satz der Szene beginnt nicht in ihr: ${JSON.stringify(r.starts)}`);
+          if (r.text === KEINE) ok(r.starts.length === 1 && r.starts[0].szene && r.ended, `${was}: „Keine Gebote mehr“ spricht nicht in der Szene: ${JSON.stringify(r)}`);
+          else if (r.text === eigen) ok(r.starts.length === 1 && r.starts[0].szene, `${was}: der Satz der Szene beginnt nicht in ihr: ${JSON.stringify(r.starts)}`);
           else ok(!r.starts.some((s) => s.szene && s.t > 0), `${was}: „${r.text.slice(0, 50)}“ beginnt in der Szene (${r.starts.map((s) => s.t.toFixed(1)).join(', ')})`);
         }
         const navi = log.find((r) => r.text.startsWith('Das Naviziel'));
