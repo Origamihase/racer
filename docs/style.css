@@ -974,8 +974,12 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   box-shadow: 0 6px 22px rgba(0,0,0,0.22); }
 .map-head h2 { margin: 0 0 8px; font-size: 22px; }
 .map-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* (ein Zähler, der breiter ist als der Kopf, bricht in seiner Kapsel um: Hochkant lief „0 Folgen · noch 427 Brunnen
+   fehlen“ sonst aus dem Kopf über die Landkarte; Code-Audit 11 R26-B1) */
 .map-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
   background: rgba(255,255,255,0.08); border: 1px solid var(--line); white-space: nowrap; }
+.map-chip > span:last-child { white-space: normal; }
+.map-chip { max-width: 100%; box-sizing: border-box; }
 .map-chip-icon, .mc-icon { font-family: var(--emoji); }
 .menu.row.map-back { margin: 0; flex: none; }
 .map-back .btn { box-shadow: 0 6px 22px rgba(0,0,0,0.22); }
