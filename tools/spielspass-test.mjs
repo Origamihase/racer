@@ -116,12 +116,36 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
 // --- 3. Gedächtnis des Studios ------------------------------------------------------------------------------------------
 {
   ok(STUDIO.memory.erster.includes(startMemory({ stats: { runs: 0 } })), 'erster Stream: kein erster Gruß');
-  const save = { stats: { runs: 6 }, album: { n: 25, list: [{ p: 'Hamburg', t: 5 }, { p: 'Hamburg', t: 5 }] }, best: { reise: 42500, earned: 812.6 } };
+  const save = { stats: { runs: 6 }, album: { n: 25, list: [{ p: 'Hamburg', t: 5 }, { p: 'Hamburg', t: 5 }] }, best: { reise: 42500, earned: 812.6 }, letzterStream: 5 };
   const m = startMemory(save);
   ok(/\b7\b/.test(m) && m.split(/(?<=[.!?])\s/).length >= 2, `Gruß mit Nummer des Streams: ${m}`);
   const facts = [0, 1, 2, 3].map((r) => startMemory({ ...save, stats: { runs: 6 + r } })).join(' ');
   ok(/Hamburg/.test(facts) && /25/.test(facts) && /42,5|42 km/.test(facts) && /812/.test(facts), `Erinnerungen im Wechsel: ${facts}`);
   ok(startMemory(save) === m, 'Gedächtnis würfelt (soll aus den Zahlen folgen)');
+  // die Folgen „vom letzten Mal“ sind die des letzten Streams (save.letzterStream; Audit 11 R5-K1, 19.12.2026): Hatte er
+  // keine, oder kennt der Spielstand ihn nicht (vor dem 19.12.2026), nennt das Studio keine – auch nicht die eines
+  // Streams davor; liegen Folgen eines anderen Streams dahinter (zwei Tabs), zählen nur seine
+  const alle = (sv) => Array.from({ length: 12 }, (_, r) => startMemory({ ...sv, stats: { runs: 6 + r } })).join(' ');
+  const vier = { ...save, album: { n: 25, list: [{ n: 1, p: 'Hamburg', t: 5 }, { n: 2, p: 'Hamburg', t: 5 }, { n: 3, p: 'Hamburg', t: 5 }, { n: 4, p: 'Fulda', t: 5 }] } };
+  ok(!/Fulda|Hamburg/.test(alle({ ...vier, letzterStream: 9 })), `letzter Stream ohne Folge – das Studio nennt die des Streams davor: ${alle({ ...vier, letzterStream: 9 })}`);
+  const ohne = { ...vier };
+  delete ohne.letzterStream;
+  ok(!/Fulda/.test(alle(ohne)) && !/Fulda/.test(alle({ ...vier, letzterStream: null })), `Spielstand ohne letzten Stream – das Studio rät: ${alle(ohne)}`);
+  ok(/4 Folgen, zuletzt in Fulda/.test(alle(vier)), `letzter Stream mit 4 Folgen: ${alle(vier)}`);
+  const zwei = { ...vier, letzterStream: 7, album: { n: 25, list: [{ n: 1, p: 'Hamburg', t: 7 }, { n: 2, p: 'Fulda', t: 5 }] } };
+  ok(/eine Folge, zuletzt in Hamburg/.test(alle(zwei)) && !/Fulda/.test(alle(zwei)), `Folgen eines anderen Streams dahinter: ${alle(zwei)}`);
+  // … und Game.start merkt sich seinen Stream erst nach dem Gruß: Der Gruß nennt den Stream davor
+  {
+    const S = makeStream({ seed: 3, endless: true });
+    const g = S.game;
+    const sv = { upgrades: {}, best: {}, wallet: 0, stats: { runs: 4 }, album: { n: 2, list: [{ n: 1, p: 'Fulda', t: 11 }, { n: 2, p: 'Fulda', t: 11 }] }, letzterStream: 11 };
+    g.start(sv);
+    let memo = null;
+    g.studio.remember = (text) => (memo = text);
+    S.step(45);
+    ok(sv.letzterStream === Math.round(g.streamT) && sv.letzterStream !== 11, `Game.start merkt sich seinen Stream nicht: ${sv.letzterStream} (Beginn ${g.streamT})`);
+    ok(memo && /\b5\b/.test(memo) && /2 Folgen, zuletzt in Fulda|Fulda/.test(memo), `Gruß des Studios beim Start nennt den Stream davor nicht: ${memo}`);
+  }
   const list = [{ p: 'Hamburg' }, { p: 'Hamburg' }, { p: 'Hamburg' }];
   ok(/dreimal|zweimal|3/.test(episodeMemory({ album: { list } }, { n: 7, p: 'Hamburg' }, 'Hamburg') || ''), 'Wiedersehen mit einem Brunnen fehlt');
   ok(/50/.test(episodeMemory({ album: { list: [] } }, { n: 50, p: 'X' }, 'X') || ''), 'runde Folge 50 fehlt');

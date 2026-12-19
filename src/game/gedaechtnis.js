@@ -25,12 +25,18 @@ export function startMemory(save) {
   const nr = (save.stats?.runs || 0) + 1;
   if (nr === 1) return nth(M().erster, 0);
   const parts = [fillTemplate(nth(M().hallo, nr), { nr })];
+  // die Folgen des letzten Streams: die im Album mit seinem Beginn (save.letzterStream, stempelStream). (Audit 11 R5-K1,
+  // 19.12.2026: Vorher galt der letzte Eintrag im Album, egal aus welchem Stream – nach einem Stream ohne Folge hieß es
+  // „Beim letzten Mal gab es 3 Folgen, zuletzt in Fulda“ aus dem Stream davor. Ein Spielstand, der den letzten Stream
+  // nicht kennt (vor dem 19.12.2026), sagt dazu nichts: lieber nichts als etwas Falsches.)
   const list = save.album?.list || [];
-  const last = list[list.length - 1];
+  const t0 = save.letzterStream;
+  const seine = Number.isFinite(t0) ? list.filter((e) => e.t === t0) : [];
+  const last = seine[seine.length - 1];
   const facts = [];
   if (last) {
     const p = placeOf(last.p);
-    const folgen = list.filter((e) => e.t === last.t).length;
+    const folgen = seine.length;
     if (p) facts.push(fillTemplate(nth(M().zuletzt, nr), { ort: p.name, folgen: folgen === 1 ? 'eine Folge' : `${folgen} Folgen` }));
   }
   const n = save.album?.n || 0;
@@ -41,6 +47,14 @@ export function startMemory(save) {
   // zwei Dinge, die sich von Stream zu Stream abwechseln
   for (let i = 0; i < Math.min(2, facts.length); i++) parts.push(facts[(nr + i) % facts.length]);
   return parts.join(' ');
+}
+
+/**
+ * Ein Stream beginnt (Game.start, nach startMemory): Der Spielstand merkt sich seinen Beginn (t, wie album.js addEpisode
+ * ihn an jede seiner Folgen schreibt) – beim nächsten Start ist das der letzte Stream.
+ */
+export function stempelStream(save, t) {
+  save.letzterStream = Math.round(t);
 }
 
 /**

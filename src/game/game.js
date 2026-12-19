@@ -27,7 +27,7 @@ import { Kaugummi } from './kaugummi.js';
 import { Baustelle, BAUSTELLE } from './baustelle.js';
 import { BAU_LEN } from '../world/baustelle-plan.js';
 import { Verkehrsmuster } from './muster.js';
-import { startMemory, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
+import { startMemory, stempelStream, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
 import { Akku } from './akku.js';
 import { Studio } from './studio.js';
 import { Durchsagen, DS } from './durchsagen.js';
@@ -264,6 +264,8 @@ export class Game {
     // das Gedächtnis des Sprachstudios (gedaechtnis.js): nach der Begrüßung erinnert es an frühere Streams, und fällt
     // der Streckenrekord aller Streams, sagt es das einmal
     const memo = startMemory(save);
+    // (… und merkt sich danach diesen Stream als den letzten: Beim nächsten Start nennt es nur dessen Folgen)
+    stempelStream(save, this.streamT);
     this.later(MEMORY_AT, () => this.studio.remember(memo));
     // die Sammlung (data-sammlung.js): Einmal je Stream schreibt jemand etwas zu einem Stück, das schon in der Vitrine
     // steht – stehen Kaktus und Papagei beide darin, unterhalten sie sich

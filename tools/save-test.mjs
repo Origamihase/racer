@@ -158,6 +158,28 @@ for (const [what, raw] of [
     ok(loadSave().jubelOffen === false, `jubelOffen ${JSON.stringify(v)}: geladen ${JSON.stringify(loadSave().jubelOffen)}`);
   }
 }
+// der Beginn des letzten Streams (save.letzterStream, gedaechtnis.js; Audit 11 R5-K1, 19.12.2026): Ältere Stände kennen
+// ihn nicht – unbekannt (null; das Studio nennt dann keine Folgen „vom letzten Mal“); eine Zahl übersteht Laden und
+// Speichern, alles andere heißt: unbekannt. Zwei Tabs: Wer ihn geändert hat, dessen gilt – auch über saveDelta.
+{
+  put(MAIN);
+  ok(loadSave().letzterStream === null, `Stand ohne letzterStream: geladen ${loadSave().letzterStream}`);
+  ok(DEFAULT_SAVE.letzterStream === null && resetSave().letzterStream === null, 'Neuer Spielstand kennt einen letzten Stream');
+  put({ ...MAIN, letzterStream: 1766140000000 });
+  const s = loadSave();
+  ok(s.letzterStream === 1766140000000 && storeSave(s) && loadSave().letzterStream === 1766140000000, 'Der letzte Stream übersteht Laden und Speichern nicht');
+  for (const v of ['1766140000000', true, {}, [5], NaN]) {
+    put({ ...MAIN, letzterStream: v });
+    ok(loadSave().letzterStream === null, `letzterStream ${JSON.stringify(v)}: geladen ${JSON.stringify(loadSave().letzterStream)}`);
+  }
+  const b = { ...structuredClone(DEFAULT_SAVE), letzterStream: 100 };
+  const o = { ...b, letzterStream: 200 };
+  const t = { ...b, wallet: 5 };
+  for (const [m, wie] of [[mergeSave(b, o, t), 'mergeSave'], [applyDelta(saveDelta(b, o), t), 'saveDelta']]) {
+    ok(m.letzterStream === 200 && m.wallet === 5, `${wie}: letzter Stream dieser Seite geht verloren (${m.letzterStream}, ${m.wallet})`);
+  }
+  ok(mergeSave(b, { ...b, wallet: 7 }, { ...b, letzterStream: 300 }).letzterStream === 300, 'mergeSave: letzter Stream von drüben geht verloren');
+}
 // gesperrter Speicher: Standard laden, Speichern meldet false, nichts wirft
 {
   locked = true;

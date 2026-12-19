@@ -36,6 +36,7 @@ import { Tabs, TAB_LOCK } from '../src/main/tabs.js';
 import { speicherFehlt } from '../src/ui/speicherhinweis.js';
 import { loadSave, resetSave, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
 import { STAMM } from '../src/data.js';
+import { stempelStream } from '../src/game/gedaechtnis.js';
 
 // der Stammgast, den jeder Stream zählt (stamm.js: nur Namen aus STAMM bleiben im Spielstand)
 const GAST = STAMM[0].name;
@@ -84,6 +85,9 @@ class Welt {
     this.ausgaben = 0;
     this.besuche = {};
     this.stamm = 0;
+    // der Beginn jedes Streams, den eine Seite seit dem letzten Zurücksetzen begonnen hat (game.start stempelStream):
+    // Der letzte Stream im Spielstand ist einer davon oder unbekannt (Audit 11 R5-K1)
+    this.stempel = new Set();
     this.seq = 0;
     const w = this;
     welt = this;
@@ -361,6 +365,7 @@ class Welt {
     this.ausgaben = 0;
     this.besuche = {};
     this.stamm = 0;
+    this.stempel = new Set();
   }
 
   /** Was gebucht sein muss: jeder Stream einmal, mit den Zahlen vom Ende oder seines letzten Zwischenstands. */
@@ -456,6 +461,10 @@ class Seite {
     const e = st[GAST] || (st[GAST] = { n: 0, m: 0, b: 0, towns: [] });
     e.n++;
     this.stammOffen++;
+    // (game.start merkt sich auch den Beginn des Streams, gedaechtnis.js – eine eigene Zahl je Stream)
+    rec.t = 1_000_000 + this.w.streams.length;
+    stempelStream(this.save, rec.t);
+    this.w.stempel.add(rec.t);
   }
   // main.js buy: mit dem neuesten Guthaben entscheiden (fresh), dann kaufen und schreiben
   kaufen(id, preis) {
@@ -559,6 +568,7 @@ function balanced(w, was) {
   ok(s.stats.runs === e.runs, `${was}: ${s.stats.runs} Streams gezählt statt ${e.runs}`);
   ok(near(s.stats.reiseKm * 1000, e.distance), `${was}: ${(s.stats.reiseKm * 1000).toFixed(1)} Reisemeter statt ${e.distance}`);
   ok(s.stats.naviReached === e.naviReached && s.stats.crashes === e.crashes, `${was}: Ziele/Rempler ${s.stats.naviReached}/${s.stats.crashes} statt ${e.naviReached}/${e.crashes}`);
+  ok(s.letzterStream === null || w.stempel.has(s.letzterStream), `${was}: letzter Stream ${s.letzterStream} – keine Seite hat ihn seit dem Zurücksetzen begonnen`);
   ok(!w.errors.length, `${was}: Fehler ${w.errors.map((x) => x.message).join(' | ')}`);
 }
 
@@ -919,6 +929,27 @@ for (const mode of MODES) {
         await finish(w, `${L}, Kauf gegen Buchung im selben Augenblick`);
       }
     }
+  }
+  // der letzte Stream (save.letzterStream, gedaechtnis.js; Audit 11 R5-K1, 19.12.2026): B schreibt den Beginn seines
+  // Streams (mit dem ersten Zwischenstand) im selben Augenblick, in dem A seinen abrechnet (A kennt ihn noch nicht und
+  // schreibt darüber hinweg) – danach steht der Beginn von B im Spielstand, nicht der von A und nicht keiner, und die
+  // Buchung von A ist auch da
+  {
+    const w = new Welt(mode);
+    const a = await w.open('a');
+    await w.act(a, () => a.start());
+    await w.act(a, () => a.drive(30, 300));
+    await w.act(a, () => a.interim());
+    const b = await w.open('b');
+    await w.idle();
+    await w.act(b, () => b.start());
+    await w.act(b, () => b.interim());
+    await w.act(a, () => a.end(), true);
+    await w.idle();
+    const tB = b.game.rec.t;
+    ok(stored().letzterStream === tB && b.save.letzterStream === tB && a.save.letzterStream === tB && stored().wallet === 30, `${L}: B beginnt, während A abrechnet: letzter Stream ${stored().letzterStream} (A ${a.save.letzterStream}, B ${b.save.letzterStream}) statt ${tB}, ${stored().wallet} € statt 30`);
+    await w.act(b, () => b.end());
+    await finish(w, `${L}, Beginn gegen Buchung im selben Augenblick`);
   }
   // c) ohne Sperren: Zwei Tabs im Titel buchen den Zwischenstand einer verlassenen Seite im selben Augenblick – er zählt
   //    einmal (mit Sperren bekommt die Sperre der Seite immer nur einer)

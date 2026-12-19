@@ -67,6 +67,11 @@ export const DEFAULT_SAVE = {
   // ein Jubiläum von BrunnenTV fiel aus (Brunnen ohne Wasser, Staffelfinale) und kommt in der nächsten Folge
   // (game/parts/spezial.js; Audit 8, Befund S5, 16.12.2026: vorher nur am Spiel, nach dem Neuladen verloren)
   jubelOffen: false,
+  // Beginn des zuletzt begonnenen Streams (ms, Game.streamT; gedaechtnis.js stempelStream) – wie album.js addEpisode ihn
+  // an jede seiner Folgen schreibt: So weiß das Sprachstudio beim nächsten Start, welche Folgen der letzte Stream hatte
+  // (Audit 11 R5-K1, 19.12.2026); null: unbekannt (ein Stand von vorher – das Studio sagt dann nichts dazu). Zwei Tabs:
+  // Hat einer ihn geändert, gilt seiner (mergeSave, wie jedes einfache Feld) – beide Streams sind dann ein letzter.
+  letzterStream: null,
   // Buchführung der Tabs (src/main/tabs.js; Folge zu Audit 9, 17.12.2026): era – die Zeit des Spielstands seit dem
   // letzten Zurücksetzen (resetSave gibt ihm eine neue Kennung; was ein Tab davor geändert hat, trägt er danach nicht
   // mehr nach); gone – die Zeiten, die Zurücksetzen abgelöst hat (die jüngste zuerst, höchstens GONE_MAX): Ein Stand
@@ -213,6 +218,8 @@ export function parseSave(raw) {
       fanclub: cleanFanclub(data.fanclub),
       // (ältere Stände kennen es nicht: kein Jubiläum offen; alles außer true ebenso)
       jubelOffen: data.jubelOffen === true,
+      // (ältere Stände kennen ihn nicht, ebenso alles außer einer Zahl: unbekannt)
+      letzterStream: Number.isFinite(data.letzterStream) ? Math.round(data.letzterStream) : null,
       // (steht keine Buchführung da, schrieb ein Stand des Spiels vor dem 17.12.2026 – oder dessen Zurücksetzen: era und
       // vv null, src/main/tabs.js beginnt dann eine eigene Zeit)
       era: typeof data.era === 'string' ? data.era : null,
