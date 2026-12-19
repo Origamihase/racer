@@ -238,7 +238,11 @@ export class Menus {
     s.classList.remove('hidden');
     this.root.classList.add('active');
     this.root.classList.toggle('dim', name !== 'title' && name !== 'karte');
+    // den ersten Knopf wählen, sobald das Menü zu sehen ist – nicht mehr, wenn bis dahin schon etwas in ihm gewählt ist
+    // oder ein anderes Menü offen ist (Audit 11 R18-P2: Auf einem Rechner, der kaum Bilder zeichnet, kam das Bild erst
+    // nach dem Klick aufs ⓘ und nahm „Schließen“ den Fokus, ebenso „Nein“ der Rückfrage)
     requestAnimationFrame(() => {
+      if (this.current !== name || s.contains(document.activeElement)) return;
       const first = s.querySelector('.btn.primary:not([disabled])') || s.querySelector('.btn:not([disabled])');
       first?.focus({ preventScroll: true });
     });

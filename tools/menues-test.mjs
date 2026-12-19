@@ -1198,6 +1198,107 @@ let credits;
   }
 }
 
+// ---------- Das Bild nach dem Öffnen kommt erst nach der ersten Wahl ----------
+// (Audit 11 R18-P2, 19.12.2026: show wählt den ersten Knopf im nächsten Bild – requestAnimationFrame. Auf dem Server der
+// CI, SwiftShader, kam dieses Bild erst nach dem Klick aufs ⓘ und nahm „Schließen“ den Fokus; ebenso „Nein“ der
+// Rückfrage und jeder Knopf, den Pfeil, Tab oder Klick vor dem Bild gewählt hatten. Kam vor dem Bild schon ein anderes
+// Menü, wählte es einen Knopf im verborgenen.) Das echte Menü im Seiten-DOM, die Bilder in einer Warteschlange: In
+// jedem Menü, mit und ohne Rückfrage und Erklärung hinter dem ⓘ, wählt vor dem Bild etwas einen Knopf (der Ablauf des
+// Menüs oder jeder Knopf der Reihe nach) – nach dem Bild hat er den Fokus noch. Ohne Wahl hat danach der Hauptknopf den
+// Fokus; nach zwei Menüs vor einem Bild einer des zweiten.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  const bilder = [];
+  globalThis.requestAnimationFrame = (f) => bilder.push(f);
+  globalThis.cancelAnimationFrame = () => {};
+  const bild = () => {
+    for (const f of bilder.splice(0)) f(0);
+  };
+  fd.Knoten.prototype.addEventListener = () => {};
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => 4e9 }, configurable: true, writable: true });
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const g = makeStream({ seed: 4 }).game;
+    const save = structuredClone(DEFAULT_SAVE);
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, controls: null })[n] ?? null;
+    const m = new Menus(body, { action: () => {}, buy: () => true, setting: () => {}, resetSave: () => {}, dataFor: daten, radioLabel: () => '📻 Radio', grafikWeg: () => null });
+    const sh = await import('../src/ui/speicherhinweis.js');
+    const kennung = (b) => (b ? ['action', 'key', 'value', 'id'].map((k) => b.dataset?.[k] ?? '').join('|') + ' „' + String(b.textContent || '').slice(0, 20) + '“' : 'nichts');
+    const faelle = [['title'], ['shop'], ['controls'], ['settings'], ['about'], ['pause'], ['pause', 'quit'], ['pause', 'restart']];
+    let n = 0;
+    for (const speicher of [false, true])
+    for (const [menu, was] of faelle) {
+      const s = m.screens[menu];
+      // der Ablauf des Menüs selbst: Rückfrage („Nein“), Erklärung hinter dem ⓘ („Schließen“)
+      if (was || speicher) {
+        m.hide();
+        globalThis.document.activeElement = null;
+        sh.speicherHinweis(speicher);
+        m.show(menu, daten(menu));
+        if (was) m.frage(was);
+        if (speicher) m.speicherInfo(true);
+        const vor = globalThis.document.activeElement;
+        bild();
+        n++;
+        ok(vor && s.contains(vor) && globalThis.document.activeElement === vor, `${menu}${was ? ', Rückfrage ' + was : ''}${speicher ? ', Erklärung hinter dem ⓘ' : ''}: vor dem ersten Bild auf ${kennung(vor)}, danach auf ${kennung(globalThis.document.activeElement)}`);
+      }
+      // jeder Knopf, gewählt vor dem ersten Bild (Pfeil, Tab, Klick)
+      for (let i = 0; ; i++) {
+        m.hide();
+        globalThis.document.activeElement = null;
+        sh.speicherHinweis(speicher);
+        m.show(menu, daten(menu));
+        if (was) m.frage(was);
+        const b = fd.all(s).filter((x) => x.classList?.contains('btn') && !x.disabled)[i];
+        if (!b) break;
+        b.focus();
+        bild();
+        n++;
+        ok(globalThis.document.activeElement === b, `${menu}${was ? ', Rückfrage ' + was : ''}${speicher ? ', Speicher voll' : ''}: vor dem ersten Bild ${kennung(b)} gewählt, danach ${kennung(globalThis.document.activeElement)}`);
+      }
+      // ohne Wahl: der Hauptknopf (oder der erste)
+      m.hide();
+      globalThis.document.activeElement = null;
+      sh.speicherHinweis(speicher);
+      m.show(menu, daten(menu));
+      bild();
+      const haupt = fd.all(s).find((x) => x.classList?.contains('btn') && x.classList.contains('primary') && !x.disabled) || fd.all(s).find((x) => x.classList?.contains('btn') && !x.disabled);
+      ok(globalThis.document.activeElement === haupt, `${menu}${speicher ? ', Speicher voll' : ''}: ohne Wahl nach dem ersten Bild auf ${kennung(globalThis.document.activeElement)} statt ${kennung(haupt)}`);
+    }
+    sh.speicherHinweis(false);
+    ok(n > 100, `erstes Bild nach der Wahl: nur ${n} Fälle`);
+    // zwei Menüs vor einem Bild (Pause, gleich darauf die Karte aus ihr): gewählt wird im zweiten
+    m.hide();
+    globalThis.document.activeElement = null;
+    m.show('pause', g);
+    m.push('settings', daten('settings'));
+    const gewaehlt = [];
+    const fokus = fd.Knoten.prototype.focus;
+    fd.Knoten.prototype.focus = function () {
+      gewaehlt.push(this);
+      fokus.call(this);
+    };
+    bild();
+    fd.Knoten.prototype.focus = fokus;
+    const versteckt = gewaehlt.filter((x) => m.screens.pause.contains(x));
+    ok(m.screens.settings.contains(globalThis.document.activeElement) && !versteckt.length, `Pause und gleich darauf Einstellungen vor einem Bild: Fokus auf ${kennung(globalThis.document.activeElement)}, ${versteckt.length}-mal einen Knopf der verborgenen Pause gewählt`);
+    m.hide();
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
 // ---------- Speichern scheitert: in jedem Menü die Zeile mit ⓘ, in der Fahrt auf Touch kurz als Hinweis ----------
 // (Code-Audit 11, Runde 2, Befund V2: Die Zeile „Spielstand wird nicht gespeichert“ stand fest unten rechts am Rand – auf
 // Handy und Tablet über den Pedalen, OMIs Untertiteln und dem untersten Knopf der Pause. Der Eigentümer, 19.12.2026:
