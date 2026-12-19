@@ -520,10 +520,16 @@ export class Game {
     // höchstens SYNC_CODE.warten Sekunden; bis 19.12.2026 fiel sein Ruf mit Vorrang gleich hinter das Ende einer
     // Durchsage, gefunden vom Prüfstand testlauf6)
     const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
-    if (laut && warten < SYNC_CODE.warten) {
+    // (bremst der Wagen am Brunnen zum Halt, wartet er ebenso – gleich beginnt dort die Folge: Sein Ruf ginge in ihren
+    // Anfang über, und der Chat schriebe die Zahl mitten in die Folge; danach entfällt er wie in jeder Szene. Rollt der
+    // Wagen am Brunnen vorbei, ruft er. Wie Studio, Durchsagen und Aktionen; Code-Audit 11 R21-D1, 19.12.2026: in zwei
+    // von vier simulierten Streams rief er 3 s vor „Willkommen bei BrunnenTV“, alle Antworten kamen in der Folge)
+    const halt = !!(this.halt || this.navi.stopping);
+    if ((laut || halt) && warten < SYNC_CODE.warten) {
       this.later(1, () => this.syncRuf(warten + 1));
       return;
     }
+    if (halt) return;
     const code = syncCode(this.sync.codes);
     const text = fillTemplate(SYNC_CODE.say, { code });
     let line = null;
