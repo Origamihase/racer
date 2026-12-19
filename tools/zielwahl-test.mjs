@@ -13,8 +13,8 @@
 // 5. Album: Wer in früheren Streams schon an einem Brunnen BrunnenTV gemacht hat, kommt im nächsten Stream seltener
 //    wieder dorthin (der Chat weiß es; das Album im Spielstand).
 // 6. Akku: Kein Stream bleibt mit leerem Akku liegen, auch wenn die Etappen lang werden.
-// 7. Übersee (seit 17.12.2026): Ein kleiner Teil der Gebote fliegt (navi.js ETAPPEN flug), und nicht jeder Stream
-//    fliegt (dass ein Flug wirklich fliegt, prüft ueberfahrten-test). Entfernungen misst der Prüfstand wie die Bieter (navi.js bidKm: Straße und
+// 7. Übersee (seit 17.12.2026): Ein kleiner Teil der Gebote fliegt (navi.js ETAPPEN flug), und manche Streams fliegen
+//    wirklich – nicht keiner und nicht jeder. Entfernungen misst der Prüfstand wie die Bieter (navi.js bidKm: Straße und
 //    ein Viertel jeder Fähre, ohne Flüge); die Grenzen 2. bis 4. gelten für die Gebote ohne Flug.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
@@ -43,12 +43,11 @@ const GRENZEN = {
   weit: 0.06, // höchstens so viele über TAKT.max (nur, wo kaum ein Ort im Takt liegt)
   zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
   album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne (das 0,57- bis 0,73-fache)
-  // Gebote mit Flug ab Etappe 1, Streams mit Flug. Seit dem Ziel-Takt (19.12.2026) bietet ein Flug-Bieter nur, wenn ein
-  // Ort hinter einem Flug in 10 bis 20 Minuten erreichbar ist (navi.js d.flug): auf main am 19.12.2026 1,7 % der Gebote
-  // und 1 von 40 Streams, mit leicht verschobenem Zufall (veraltet-test, PR 277) 0,7 % und keiner. Die alten Grenzen
-  // (mindestens 1 % und 2 % der Streams) standen damit mitten in der Streuung; geprüft wird, dass es Flug-Gebote gibt
-  // und sie selten bleiben – ob einer wirklich fliegt, hängt bei 40 Streams am Zufall.
-  flug: { gebote: [0.003, 0.12], streams: [0, 0.5] },
+  // Gebote mit Flug ab Etappe 1, Streams mit Flug, nachgelegte Streams. Seit dem Ziel-Takt (19.12.2026) bietet ein
+  // Flug-Bieter nur, wenn ein Ort hinter einem Flug in 10 bis 20 Minuten erreichbar ist (navi.js d.flug): auf main am
+  // 19.12.2026 1,7 % der Gebote, mit leicht verschobenem Zufall (veraltet-test, PR 277) 0,7 % – die alte Untergrenze
+  // von 1 % stand mitten in der Streuung. Geprüft wird, dass es Flug-Gebote gibt und sie selten bleiben.
+  flug: { gebote: [0.003, 0.12], streams: [0.02, 0.5], nach: 60 },
 };
 let fails = 0;
 const ok = (cond, msg) => {
@@ -159,7 +158,17 @@ ok(zurueck / zaehl <= GRENZEN.zurueck, `Der Stream pendelt: ${zurueck} von ${zae
 const flugG = alle.filter((b) => b.flug).length / alle.length;
 const flugS = runs.filter((r) => r.flog).length / runs.length;
 ok(flugG >= GRENZEN.flug.gebote[0] && flugG <= GRENZEN.flug.gebote[1], `Gebote mit Flug ${fmt(100 * flugG, 1)} % (erlaubt ${100 * GRENZEN.flug.gebote[0]}–${100 * GRENZEN.flug.gebote[1]} %)`);
-ok(flugS >= GRENZEN.flug.streams[0] && flugS <= GRENZEN.flug.streams[1], `Streams mit Flug ${fmt(100 * flugS)} % (erlaubt ${100 * GRENZEN.flug.streams[0]}–${100 * GRENZEN.flug.streams[1]} %)`);
+ok(flugS <= GRENZEN.flug.streams[1], `Streams mit Flug ${fmt(100 * flugS)} % (höchstens ${100 * GRENZEN.flug.streams[1]} %)`);
+// „nicht keiner“: Geflogen wird in ein bis drei von 40 Streams (gemessen 0 bis 2 je nach Zufall, 19.12.2026). Bei so
+// wenigen ist „keiner“ kein Befund, sondern Pech (P ≈ 0,2 bei einem Mittel von 1,5 – jede Änderung am Zufall irgendwo
+// machte den Stand rot, zuletzt der Zwischenstopp). Darum: Flog keiner, kommen bis zu GRENZEN.flug.nach weitere Streams
+// dazu, bis einer fliegt; erst wenn auch dort keiner fliegt, fliegt das Spiel wirklich nicht mehr.
+let nach = 0;
+if (flugS < GRENZEN.flug.streams[0]) {
+  let flog = false;
+  for (; nach < GRENZEN.flug.nach && !flog; nach++) flog = stream(fahrer[nach % 4], KEIM + N + nach).flog;
+  ok(flog, `Streams mit Flug: keiner von ${N + nach} (erwartet einer in etwa 25)`);
+}
 
 // 1./6. Wiederholung und Akku
 const doppelt = runs.reduce((s, r) => s + r.legs.length - new Set(r.legs.map((l) => l.place)).size, 0);
@@ -201,6 +210,6 @@ console.log(`  Etappen (Median Fahrzeit im Tempo des Navis vom vorigen Ziel / Da
 console.log(`  Runden zügig und mittel: Median ${fmt(minR, 1)} min, 90 % ${fmt(q(flott.map((l) => l.min), 0.9), 1)} min, längste ${fmt(Math.max(...flott.map((l) => l.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer: Median ${fmt(q(legs.map((l) => l.min), 0.5), 1)} min, längste ${fmt(Math.max(...legs.map((l) => l.min)), 1)} min`);
 console.log(`  Gebote ab Etappe 1: ${bids.length}, über ${TAKT.max} s ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.secs), 0.5))} s (10 % ${fmt(q(bids.map((b) => b.secs), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.secs), 0.9))})`);
 console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Gebote auf frühere Orte mit Album ${fmt((100 * gMit) / AN, 1)} %, ohne ${fmt((100 * gOhne) / AN, 1)} %, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
-console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 mit Flug, ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen`);
+console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 mit Flug, ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen${nach ? ` (nachgelegt: ${nach} Streams bis zum ersten Flug)` : ''}`);
 console.log(fails ? `${fails} Fehler` : 'alles in Ordnung');
 process.exit(fails ? 1 : 0);

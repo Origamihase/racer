@@ -213,6 +213,7 @@ export class WorldNavi {
     this.albumOrte = new Set(album && album.orte && typeof album.orte === 'object' ? Object.keys(album.orte) : []);
     if (album && !album.orte && Array.isArray(album.list)) for (const e of album.list) if (e && e.p) this.albumOrte.add(e.p);
     this.fernN = 0; // Fernziele in diesem Stream
+    this.haupt = null; // während eines Zwischenstopps (zwischenstopp.js): das eigentliche Ziel, zu dem es danach weitergeht
     this.bid = 0;
     // Ein Cent mehr (game/memes.js CENT_MEHR): derselbe Bieter bot für dasselbe Ziel noch einmal einen Cent mehr. Er
     // zählt zum Gebot (gebot), die Zehner der Auktion bleiben Zehner; das nächste Gebot legt auf bid auf
@@ -469,6 +470,43 @@ export class WorldNavi {
     const g = trip.guidance();
     this.wende = !!(g.then && g.then.wende);
     return target;
+  }
+
+  /**
+   * Zwischenstopp (zwischenstopp.js, ziel.js zwischenWahl): Das Navi steuert den Brunnen t an, ohne Gebot; das Ziel
+   * der Runde merkt es sich (haupt) und steuert es danach wieder an (weiterZumZiel).
+   */
+  zwischenZiel(t) {
+    this.haupt = this.target;
+    this.zielSetzen(t);
+  }
+
+  /** Nach dem Zwischenstopp (oder wenn er verpasst ist): wieder zum Ziel der Runde. Liefert es (oder null). */
+  weiterZumZiel() {
+    const t = this.haupt;
+    this.haupt = null;
+    if (t) this.zielSetzen(t);
+    return t;
+  }
+
+  /** Der Wagen steht am Brunnen des Zwischenstopps: besucht, aber die Runde läuft weiter (keine neue Etappe). */
+  zwischenAn() {
+    const t = this.stopping;
+    this.stopping = null;
+    this.been.add(t.place);
+    if (!this.region.includes(t.place)) this.region.push(t.place);
+    this.listKey = '';
+    return t;
+  }
+
+  zielSetzen(t) {
+    this.target = t;
+    this.arrived = false;
+    this.reached = null;
+    this.missed = false;
+    this.trip.setTarget(t.place, this.opening);
+    const g = this.trip.guidance();
+    this.wende = !!(g.then && g.then.wende);
   }
 
   /**

@@ -176,7 +176,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     const arrivals = [];
     // (25 Minuten: seit dem Ziel-Takt vom 19.12.2026 dauert die erste Runde im Schnitt 7 Minuten, jede weitere 10 bis 20)
     for (let t = 0; t < 1500 && sim.step(1); t++) {
-      if (game.tv && !tv) arrivals.push({ t: game.t, name: game.tv.name });
+      // (eine Folge unterwegs, etwa am Brunnen eines Zwischenstopps, ist keine Ankunft am Ziel der Runde)
+      if (game.tv && !tv && !game.tv.way) arrivals.push({ t: game.t, name: game.tv.name });
       tv = game.tv;
       if (sim.trip.section.kind === 'ab') abSeit = true;
       if (raus()) sum.raus++;
@@ -1234,6 +1235,11 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Stimme bis dorthin; ersetzt: ihr laufender Satz endete für die Richtigstellung, zurueck: hinter EXIT_CALL.fix endete er
   const N = { gesagt: 0, gebote: 0, gedreht: 0, korrigiert: 0, spaet: 0, besetzt: 0, ersetzt: 0, zurueck: 0 };
   const falsch = [];
+  // (hier ohne Zwischenstopp, game/zwischenstopp.js: Der Stand setzt die Gebote selbst an die Gabelungen, und eine
+  // Abstimmung legte das Ziel vorher fest; den Zwischenstopp prüft tools/zwischenstopp-test.mjs)
+  const { ZWISCHEN } = await import('../src/game/zwischenstopp.js');
+  const zwChance = ZWISCHEN.chance;
+  ZWISCHEN.chance = 0;
   const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now };
   const clock = { t: 1e6, timers: [], id: 0 };
   const tick = (ms) => {
@@ -1379,6 +1385,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     Object.assign(globalThis, { setTimeout: saved.setTimeout, clearTimeout: saved.clearTimeout });
     Date.now = saved.now;
     performance.now = saved.perf;
+    ZWISCHEN.chance = zwChance;
   }
   ok(!falsch.length, `Ausfahrt-Ansage: ${falsch.length}× sagt OMI an einer Gabelung, was die Route nicht tut:\n    ${falsch.slice(0, 8).join('\n    ')}`);
   // (zu wenig Stoff, oder die Ausnahmen nehmen überhand: Dann prüft der Stand nicht mehr, wofür er da ist)

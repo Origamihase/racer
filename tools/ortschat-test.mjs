@@ -79,10 +79,11 @@ const orteGesehen = new Set();
 // Prüfung merkte, wenn sie ganz fehlten (Code-Audit 9, Befund WT12, 16.12.2026). Der dritte Stream beginnt deshalb in
 // Bocholt an der Grenze: Das Navi-Ziel liegt bald in den Niederlanden (eine Zeile auf dem Weg dorthin), dann fährt
 // der Wagen dort (Zeilen im Land). Fährt er mit einem anderen Keim nicht mehr hinüber, braucht er einen neuen (seit dem
-// Ziel-Takt vom 19.12.2026: von 30 Keimen fahren 8 in 15 Minuten hinüber, Keim 3 am längsten). Seit das Sprachstudio
-// einen Grund nur nennt, solange er stimmt (19.12.2026, veraltet-test), zieht es den Zufall anders: Keim 3 bleibt
-// diesseits. Zwei Keime, die beide hinüberfahren (1 und 10, von Keim 1 bis 12 schafften es 4), zählen zusammen, damit
-// eine kleine Verschiebung des Zufalls die Prüfung nicht gleich leer laufen lässt.
+// Ziel-Takt vom 19.12.2026: von 30 Keimen fahren 8 in 15 Minuten hinüber, Keim 3 am längsten; seit dem Zwischenstopp,
+// 19.12.2026, Keim 13: einer der Keime 1 bis 16 mit Zeilen dort und auf dem Weg, und mit einer Abstimmung). Seit das
+// Sprachstudio einen Grund nur nennt, solange er stimmt (19.12.2026, veraltet-test), zieht es den Zufall anders, und
+// Keim 13 bleibt diesseits. Darum zwei Keime, die beide hinüberfahren (1 und 10; von 1 bis 16 schaffen es 4), und ihre
+// Zeilen zählen zusammen: Eine kleine Verschiebung des Zufalls lässt die Prüfung so nicht gleich leer laufen.
 const bocholt = places.findIndex((p) => p.key === 'Bocholt');
 const land = { hier: 0, weg: 0, zeilen: 0 };
 for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], [1, 15, bocholt], [10, 15, bocholt]]) {
