@@ -569,6 +569,60 @@ try {
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log('✓ zwei Tabs ohne Fehler der Seite');
 
+  // Ein anderer Tab schreibt den Spielstand, dieser steht im Titel (Audit 11 R11-S1, 19.12.2026): Der Titel blieb beim
+  // alten Stand, bis etwas ihn neu aufbaute – Guthaben 40 € zu tief, „Start Fulda“, und „Losfahren“ begann dort, wo der
+  // andere Tab den nächsten Start gezogen hatte (Darmstadt). Hier schreibt der erste Tab (wie ein Tab, dessen Stream
+  // eben zu Ende ging) Guthaben, einen Besuch und den nächsten Startort; der neue Tab im Titel zeigt beides und beginnt
+  // seinen Stream dort. Ein Schreibvorgang, der nur den Zwischenstand ändert (ein Stream läuft drüben), baut den Titel
+  // nicht neu auf (sonst verlöre das Menü alle paar Sekunden den Fokus).
+  schritt = 'Titel nach dem Schreibvorgang eines anderen Tabs';
+  const pageTitel = await page.context().newPage();
+  pageTitel.on('pageerror', (e) => fehler.push(`Seitenfehler (Titel-Tab): ${e.message}`));
+  await pageTitel.bringToFront();
+  await pageTitel.goto(seite, NAV);
+  await pageTitel.waitForFunction(() => window.__MA && __MA.state === 'title' && __MA.menus.current === 'title', null, { timeout: 240_000, polling: 500 });
+  await pageTitel.evaluate(() => __MA.tips?.stop?.());
+  // (der Zwischenstand des geschlossenen 2. Tabs ist dann gebucht: Danach ändert sich das Guthaben nur noch hier)
+  await pageTitel.waitForFunction(() => !__MA.save.pending, null, { timeout: 30_000, polling: 250 }).catch(() => {});
+  await pageTitel.waitForTimeout(1000);
+  const titelText = () => pageTitel.evaluate(() => document.querySelector('.screen-title .title-stats').textContent);
+  const zuvor = await pageTitel.evaluate(() => ({ wallet: __MA.save.wallet, start: __MA.save.startNext }));
+  const ziel = zuvor.start === 'Hanau' ? 'Erlensee' : 'Hanau';
+  const sollTitel = Math.round((zuvor.wallet + 40) * 100) / 100;
+  // (ein Schreibvorgang, der nichts Gezeigtes ändert – wie der Zwischenstand eines Streams drüben: kein neuer Aufbau, das
+  // alte Element der Zeile bleibt)
+  await pageTitel.evaluate(() => (document.querySelector('.screen-title .title-stats').dataset.alt = '1'));
+  const stempel = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
+    s.letzterStream = Date.now();
+    localStorage.setItem('mini-adam-tesla-navi-v1', JSON.stringify(s));
+    return s.letzterStream;
+  });
+  await pageTitel.waitForFunction((t) => __MA.save.letzterStream === t, stempel, { timeout: 20_000, polling: 250 }).catch(() => {});
+  pruefe(await pageTitel.evaluate(() => document.querySelector('.screen-title .title-stats').dataset.alt === '1'), 'ein Schreibvorgang ohne gezeigte Änderung baut den Titel neu auf');
+  await page.evaluate(([ziel]) => {
+    const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
+    s.wallet = Math.round((s.wallet + 40) * 100) / 100;
+    s.visits = { ...s.visits, [ziel]: 1 };
+    s.startNext = ziel;
+    localStorage.setItem('mini-adam-tesla-navi-v1', JSON.stringify(s));
+  }, [ziel]);
+  const geld = sollTitel.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  await pageTitel.waitForFunction(([g, z]) => {
+    const t = document.querySelector('.screen-title .title-stats').textContent;
+    return t.includes(g) && t.includes('Start ' + z);
+  }, [geld, ziel], { timeout: 20_000, polling: 250 }).catch(() => {});
+  const t3 = await titelText();
+  pruefe(t3.includes(geld) && t3.includes('Start ' + ziel), `der Titel zeigt nach dem Schreibvorgang des anderen Tabs den alten Stand: „${t3}“ statt ${geld} € und Start ${ziel}`);
+  await pageTitel.click('.screen-title [data-action="start"]');
+  await pageTitel.waitForFunction(() => __MA.state === 'charge' || __MA.state === 'drive', null, { timeout: 60_000, polling: 250 });
+  const begonnen = await pageTitel.evaluate(() => __MA.save.start);
+  pruefe(begonnen === ziel, `der Titel nannte Start ${ziel}, der Stream beginnt in ${begonnen}`);
+  await pageTitel.close();
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log(`✓ Titel nach dem Schreibvorgang eines anderen Tabs: ${geld} €, Start ${ziel}, der Stream beginnt dort`);
+
+
   // Grafik ohne Farbpuffer in Gleitkomma (Audit 9, Befund BR6, 16.12.2026): Fehlen EXT_color_buffer_float und
   // EXT_color_buffer_half_float, zeichnen die Render-Ziele der Bilder in 8 Bit, Fangboden und Umgebungsbild bleiben aus
   // (src/farbpuffer.js). Vorher blieb jedes Ziel in halben Gleitkommazahlen unvollständig: Cockpit und HUD standen, die
