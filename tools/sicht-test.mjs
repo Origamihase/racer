@@ -173,6 +173,18 @@ check(all.includes(browser.match(/const BREIT = '([^']+)';/)[1]), 'die Sprachdur
   check(seen > 200, `Elsa am Rand: ${seen} Stellungen geprüft`);
 }
 
+// Der Browser-Teil legt das HUD auf das Fenster, bevor er liest, wie es liegt (Code-Audit 11 R3-W2): Gleich nach einem
+// Wechsel der Fenstergröße (setViewportSize in Browser- und Welt-Probe) kam resize oft noch nicht an, und die freie
+// Sicht galt für das vorige Format – in der CI stand „So steuerst du“ 1280 × 720 so „in der freien Sicht“ von 360 × 740.
+{
+  const src = readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8');
+  // (ohne Kommentare: Gelesen wird im Code)
+  const lauf = src.slice(src.indexOf('window.__sichtCheck = () => {')).replace(/^\s*\/\/.*$/gm, '');
+  const layout = lauf.indexOf('ui.layout()');
+  const leser = [...lauf.matchAll(/hud-narrow|hint-oben|ui\.hud\.class(Name|List)/g)].map((m) => m.index);
+  check(lauf.length < src.length && layout > 0 && leser.length > 0 && leser.every((i) => i > layout), 'sicht-check.js: __sichtCheck liest die Lage des HUD (hud-narrow …), bevor es ui.layout() ruft');
+}
+
 if (fails) {
   console.error(`sicht-test: ${fails} FEHLER`);
   process.exit(1);

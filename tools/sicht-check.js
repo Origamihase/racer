@@ -52,6 +52,10 @@
     const H = innerHeight;
     const drone = document.body.classList.contains('drone');
     const touch = matchMedia('(pointer: coarse)').matches;
+    // (erst das HUD auf dieses Fenster legen, dann lesen, ob der Streifen unter den Feldern steht: Gleich nach
+    // setViewportSize hat die Seite ihr resize oft noch nicht bekommen, und hud-narrow war noch die des vorigen Formats –
+    // in der CI stand 1280 × 720 so mit der freien Sicht von 360 × 740 da; Code-Audit 11 R3-W2)
+    ui.layout();
     const narrow = ui.hud.classList.contains('hud-narrow');
     const free = S.freeView(W, H, { touch, narrow });
     const parts = drone ? { 'der eigene Wagen': S.droneCar(W, H) } : (({ mirror, screen }) => ({ Innenspiegel: mirror, Mittelbildschirm: screen }))(S.cockpitParts(W, H));
