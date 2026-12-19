@@ -1,4 +1,4 @@
-// Prüfstand der Takt-Leiter (economy.js bids.level): Nach ihr richtet sich die Ruhe bis zum nächsten Gebot. Sie steigt
+// Prüfstand der Takt-Leiter und des geplanten Gebots nach dem Zuschlag (economy.js bids.level, Game.bidPlan): Nach ihr richtet sich die Ruhe bis zum nächsten Gebot. Sie steigt
 // um die Stufe jedes Gebots, das fällt (nextBid: „das zuletzt geplante Gebot steht inzwischen“), und um die kleinste
 // Stufe beim Siegen-Gebot (extraBid); jede Runde beginnt bei 0 (newRound). Ein geplantes Gebot, das nie fällt, hebt sie
 // nicht.
@@ -13,7 +13,10 @@
 // (tools/stream-sim.mjs, 30 bis 60 Minuten, Live-Memes an: Glücksrad) und je Stream an drei Stellen, an denen ein geplantes Gebot fällt oder
 // entfällt: Zuschlag, dann rollt der Wagen am Brunnen vorbei (die Welt gibt den Halt auf); ein Rennen endet
 // (rennenEndet, wie an der Überfahrt); das Glücksrad setzt ein Ziel (wheelTarget).
+// 2. Ein Rennen, das der Zuschlag beendet, kommt nicht wieder, wenn der Wagen danach am Brunnen vorbeirollt (R22-D2).
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { CHAT } from '../src/data.js';
+import { untag } from '../src/game/game.js';
 
 let fails = 0;
 let checks = 0;
@@ -125,5 +128,69 @@ for (const seed of [1, 2, 3]) {
   radN += rad;
   console.log(`  Keim ${seed}: ${b.n} Pläne, ${b.gefallen} Gebote in ${Math.round(g.t / 60)} min; Zuschlag+vorbei ${vorbei}, Rennen endet ${rennen}, Glücksrad ${g.memes.raeder || 0}+${rad}`);
 }
-console.log(`taktleiter-test: ${checks} Prüfungen, ${fails} Fehler (Zuschlag+vorbei ${vorbeiN}, Rennen endet ${rennenN}, Glücksrad ${radN})`);
+console.log(`1. Takt-Leiter: Zuschlag+vorbei ${vorbeiN}, Rennen endet ${rennenN}, Glücksrad ${radN}`);
+
+// --- 2. Ein Rennen, das der Zuschlag beendet, kommt nach dem Vorbeirollen nicht wieder (Code-Audit 11 R22-D2) ---------
+// Der Zuschlag beendet ein laufendes oder angesetztes Rennen (eco.cutRace, James: „Das Rennen ist entschieden.“). Rollte
+// der Wagen danach am Brunnen vorbei (tickHalt), fiel das schon geplante nächste Gebot des Rennens doch: ein einzelnes
+// Gebot des Duells, und der Chat schrieb „Duell verloren?“ (CHAT.bidDuelEnd), oder BontanaBack stieg zu einem Auftritt
+// aus einem Gebot ein. Je Art (Duell und BontanaBack laufend und angesetzt, Chaos laufend; laufend: zwei echte Gebote mit
+// changeNavi) der echte Zuschlag, dann der Halt am Brunnen (onTrip 'arrive') und die Welt gibt ihn auf: Das nächste
+// Gebot ist keins des beendeten Rennens, und der Chat schreibt kein Ende eines Duells.
+{
+  const ende = new Set([...CHAT.bidDuelEnd, ...CHAT.bontanaEnde, ...CHAT.bontanaKonter].map(untag));
+  let lagen = 0;
+  for (const [art, laeuft, seed] of [['duel', true, 1], ['duel', false, 2], ['bontana', true, 3], ['bontana', false, 4], ['chaos', true, 5]]) {
+    const W = `${art} ${laeuft ? 'läuft' : 'angesetzt'}`;
+    const S = makeStream({ seed, driver: DRIVERS.zuegig, endless: true });
+    const g = S.game;
+    const nv = g.navi;
+    for (let k = 0; k < 4000 && S.step(0.5); k++) if (g.t > 200 && g.auction.phase === 'offen' && !g.roundNew && nv.target && !nv.stopping && !g.tv && !nv.crossingLocked) break;
+    if (!(g.auction.phase === 'offen' && nv.target && !nv.stopping)) {
+      ok(false, `${W}: keine offene Runde`);
+      continue;
+    }
+    nv.opening = false;
+    const B = g.eco.bids;
+    B.chaos = B.duel = B.bontana = 0;
+    if (art === 'duel') B.duel = 5;
+    else if (art === 'chaos') B.chaos = 6;
+    else B.bontana = 4;
+    g.bidPlan = { kind: art, first: art !== 'chaos' || B.n === 0, delay: 3, increment: 10 };
+    if (laeuft) {
+      for (let i = 0; i < 2; i++) {
+        g.T.bid = 0;
+        g.changeNavi(false);
+      }
+    }
+    // (was der Chat zu den beiden Geboten schreibt, kommt binnen Sekunden; das nächste Gebot ruht so lange)
+    for (let k = 0; k < 8; k++) {
+      g.T.bid = Math.max(g.T.bid, 99);
+      S.step(0.5);
+    }
+    const geplant = g.bidPlan;
+    ok(geplant.kind === art && (laeuft ? !geplant.first : geplant.first), `${W}: Lage nicht gestellt (${geplant.kind}${geplant.first ? ', erstes' : ''})`);
+    if (g.auction.phase === 'offen') g.zuschlag();
+    // der Halt am Brunnen, und die Welt gibt ihn auf (arrival nicht pending: world.stopping() ist falsch)
+    g.onTrip({ type: 'arrive', place: nv.target.place, sec: S.trip.section });
+    ok(!!g.halt && !!nv.stopping, `${W}: kein Halt am Brunnen`);
+    const c0 = S.log.chat.length;
+    const n0 = g.stats.naviChanges;
+    const plan = g.bidPlan;
+    g.tickHalt();
+    ok(g.auction.phase === 'offen' && !g.halt, `${W}: Die Welt gab den Halt auf, aber die Auktion ist nicht wieder offen`);
+    const weiter = g.bidPlan === geplant || (['chaos', 'duel', 'bontana'].includes(g.bidPlan.kind) && !g.bidPlan.first);
+    ok(!weiter, `${W}: Nach dem Vorbeirollen ist das nächste Gebot eins des Rennens, das der Zuschlag beendet hat (${g.bidPlan.kind}${g.bidPlan.first ? ', erstes' : ''}${plan === geplant ? ', geplant vor dem Zuschlag' : ''})`);
+    for (let k = 0; k < 24 && S.step(0.5); k++);
+    const neu = S.log.chat.slice(c0);
+    const echo = neu.filter((c) => ende.has(untag(c.text)));
+    ok(g.stats.naviChanges > n0, `${W}: kein Gebot nach dem Vorbeirollen`);
+    ok(echo.length === 0, `${W}: Nach dem Vorbeirollen schreibt der Chat noch zum Ende des Rennens: ${echo.map((c) => c.text).join(' · ')}`);
+    lagen++;
+  }
+  ok(lagen === 5, `2. nur ${lagen} von 5 Lagen`);
+  console.log(`2. Rennen, die der Zuschlag beendet, nach dem Vorbeirollen: ${lagen} Lagen`);
+}
+
+console.log(`taktleiter-test: ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);

@@ -854,6 +854,13 @@ export class ZielPart {
     if (this.world.stopping()) return;
     this.halt = null;
     this.navi.miss();
+    // (fiel vorher der Zuschlag, endete dort ein Rennen – eco.cutRace, „Das Rennen ist entschieden“ –, und das schon
+    // geplante nächste Gebot gehörte zu ihm: Es entfällt mit ihm, das nächste plant sich neu. Code-Audit 11 R22-D2,
+    // 19.12.2026: Bis dahin fiel es nach dem Vorbeirollen doch – ein einzelnes Gebot des Duells, und der Chat schrieb
+    // „Duell verloren?“ über ein Rennen, das James eben für entschieden erklärt hatte)
+    if (this.auction.phase === 'fest' && ['chaos', 'duel', 'bontana'].includes(this.bidPlan.kind)) {
+      this.bidPlan = this.eco.nextBid({ bid: this.navi.bid, opening: this.navi.opening, entfaellt: true });
+    }
     this.auction.phase = 'offen';
     this.T.bid = rand(1.5, 3);
     this.burst(CHAT.brunnenVorbei, 3, 2.5);
