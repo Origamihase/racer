@@ -480,10 +480,16 @@ try {
   const nach = await page.evaluate(() => ({ disk: JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')), mem: __MA.save.startNext }));
   pruefe(!frei && nach.disk.pending && nach.disk.startNext === nach.mem, `Speicher wieder frei: Hinweis ${JSON.stringify(frei)}, im Speicher Zwischenstand ${!!nach.disk.pending}, Startort ${nach.disk.startNext} statt ${nach.mem} (vorher ${platte})`);
   console.log('✓ Speicher voll: Hinweis am Rand, nach dem Freiräumen schreibt der nächste Zwischenstand alles nach');
+  // (der Wagen stand dabei ohne Strom; auf der Software-Grafik der CI läuft die Spielzeit in Echtzeit viel langsamer als
+  // die Uhr, und aus dem Stand kam er in 30 s nicht weit genug – darum mit gehaltener Taste im Takt der Spielzeit)
   const c = await lies();
   await page.keyboard.down('ArrowUp');
-  await faehrt(c.km + 3, 'nach dem Neuladen fährt der Wagen nicht');
+  const gefahren = await page.evaluate((km) => {
+    for (let i = 0; i < 120 && __MA.game.odometer <= km; i++) __MA.step(1, 1 / 30, false);
+    return { km: __MA.game.odometer, kmh: __MA.game.player.speed * 3.6, state: __MA.state, running: __MA.game.running };
+  }, c.km + 3);
   await page.keyboard.up('ArrowUp');
+  pruefe(gefahren.km > c.km + 3, `nach dem Neuladen fährt der Wagen nicht: ${JSON.stringify({ vorher: c, nachher: gefahren })}`);
 
   // zwei Tabs (Audit 3, Befund 7): Ein zweiter Tab bucht den laufenden Stream des ersten nicht; startet er selbst einen,
   // endet der im ersten Tab und ist genau einmal gebucht
