@@ -403,6 +403,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 @media (pointer: coarse) {
   .hud:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 }
+/* hochkant auch mit Tastatur (ui.js hint-oben): Die Karte „So steuerst du“ lag dort beim ersten Start auf dem Kärtchen
+   (Code-Audit 11, R6-L3) */
+.hud.hint-oben:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 
 /* Blitzerfoto: unten rechts in der Ecke, unter dem Mittelbildschirm des Cockpits. Die Unterzeile richtet ihre
    Schriftgröße nach der Breite des Fotos selbst (cqw), damit sie bei jeder Fensterbreite ganz auf dem Rand steht */
