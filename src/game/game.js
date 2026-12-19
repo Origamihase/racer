@@ -1309,18 +1309,25 @@ export class Game {
     return (this.clock - 18 * 60) * 60;
   }
 
+  /**
+   * Das Tempolimit, das hier gilt (km/h wie der Tacho, auch wo die Schilder mph zeigen), oder null: in der Blitzer-Zone
+   * 120, in der Baustelle 80, sonst das der Straße (Ort 50, Rampe 80, Landstraße 100).
+   * (Audit 8, Befund N3, 16.12.2026: Die Baustelle stellt ihr eigenes Schild auf, BAUSTELLE.limit Meter vor der
+   * Verengung, und 20 m hinter ihrem Ende das Ende-Schild (baustelle.js maybeStart) – der Bildschirm zeigte dazwischen
+   * nur das Limit der Straße, auf der Autobahn also keins. Jetzt gilt die 80 genau zwischen ihren beiden Schildern.)
+   */
+  limitHier() {
+    const p = this.player;
+    const Z = this.bau.zone;
+    const bau = !!Z && p.s > Z.s0 - BAUSTELLE.limit && p.s < Z.s0 + BAU_LEN + 20;
+    return this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
+  }
+
   /** Daten für den Mittelbildschirm. */
   screenState() {
     const p = this.player;
     const W = this.weather;
-    // das Tempolimit, das hier gilt: in der Blitzer-Zone 120, in der Baustelle 80, sonst das der Straße (Ort 50, Rampe 80,
-    // Landstraße 100) – in km/h wie der Tacho, auch wo die Schilder mph zeigen
-    // (Audit 8, Befund N3, 16.12.2026: Die Baustelle stellt ihr eigenes Schild auf, BAUSTELLE.limit Meter vor der
-    // Verengung, und 20 m hinter ihrem Ende das Ende-Schild (baustelle.js maybeStart) – der Bildschirm zeigte dazwischen
-    // nur das Limit der Straße, auf der Autobahn also keins. Jetzt gilt die 80 genau zwischen ihren beiden Schildern.)
-    const Z = this.bau.zone;
-    const bau = !!Z && p.s > Z.s0 - BAUSTELLE.limit && p.s < Z.s0 + BAU_LEN + 20;
-    const limit = this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
+    const limit = this.limitHier();
     return {
       dark: W.level > 0.45,
       battery: p.battery,

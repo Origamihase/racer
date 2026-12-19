@@ -47,6 +47,16 @@ const POLICE_TEXTS = ['POLIZEI GIFHORN', 'GUTE FAHRT, ADAM!', 'GIFHORN GRÜSST',
 const ELSA_VIEW = (16 * Math.PI) / 180;
 /** Halbe Spurbreite der Autobahn (trip.js AB_LANES, 3,75 m): so weit links der rechten Spur gilt nichtrechts. */
 const SPUR_HALB = 1.875;
+/**
+ * Wann Mini Adam trödelt (Stichwort troedelt; der Eigentümer, 19.12.2026, zur Verkehrsmeldung „Ein Mini Adam fährt
+ * rechts. Die linke Spur kostet eine Spende.“: „Ich würde bei dem Satz erwarten, dass Mini Adam wirklich auf der rechten
+ * Spur fährt und trödelt.“): Er rollt (ab min km/h – darunter steht oder kriecht er, das ist Stau, nicht Trödeln) und
+ * fährt langsamer als kmh und als anteil des Limits, das hier gilt (Game.limitHier). 100 km/h liegt klar unter dem, was
+ * Autos auf der rechten Spur einer Autobahn fahren (110 bis 130; die Lkw fahren 80 bis 90, und der Chat murrt schon
+ * unter 125, economy.js PACE.slowBelow); wo ein Limit das Tempo drückt (Baustelle 80, Blitzer-Zone 120, 70 mph in
+ * Großbritannien), trödelt nur, wer deutlich darunter bleibt (Baustelle: unter 64 km/h).
+ */
+export const TROEDELT = { min: 30, kmh: 100, anteil: 0.8 };
 const elsaTmp = new Vector3();
 /**
  * Elefantenrennen (zwei Lkw nebeneinander): bestellt wird es frühestens first, dann alle every Meter Straße (bei Tempo
@@ -61,6 +71,12 @@ const BLITZER_END = 1300;
  */
 export const ROADSIDE = { after: 100, retry: 400 };
 export const ELEFANT = { first: [6000, 9000], every: [9000, 14000], room: 1500, cool: 240 };
+/** Die rechteste befahrbare Spur unserer Richtung (Mitte, m), ohne Ein- und Ausfädelstreifen. */
+function rechteSpur(p) {
+  let r = -Infinity;
+  for (const x of p.lanes) if (x !== p.limits.extraLane && x > r) r = x;
+  return r;
+}
 /**
  * Was ein Satz über den Moment behauptet, muss stimmen (der Eigentümer: „Wir sind auf der Autobahn und streamen in
  * Full HD“ kam mitten im Ort). Ein Satz in data.js kann mit Stichworten beginnen, „[ab] Wir sind …“, eine Durchsage
@@ -114,7 +130,7 @@ export const FACTS = {
   // Streams) · mau schlechte Laune im Chat · nichtrechts nicht auf der rechten Spur · links die linke Spur ist frei (kein Stichwort für den Radarwarner: mit und
   // ohne ihn verläuft der Stream gleich, radar-test) · zum Moment, DS.moment Sekunden lang: geblitzt, rempler
   // (gerempelt), folge (eine Folge BrunnenTV ist eben vorbei), geladen (eben geladen, mit Popcorn), spende (eine große
-  // Spende)
+  // Spende) · rechts, troedelt (siehe unten)
   // (Audit 9, Befund DA1, 16.12.2026: Das Stichwort fragte nach 'conn', der Verbindungsfahrbahn am Autobahnkreuz –
   // die [land]-Zeilen und Landstraßen-Durchsagen kamen dort und auf keiner Landstraße. Die Landstraße heißt in trip.js
   // 'land'.)
@@ -126,11 +142,17 @@ export const FACTS = {
   // befahrbaren Spur unserer Richtung, ohne Ein- und Ausfädelstreifen). Audit 11 R3: „Der alte Mini Adam würde jetzt
   // schön rechts fahren.“ kam auch, wenn er brav rechts fuhr – „Der alte Mini Adam würde …“ darf nie behaupten, dass er
   // etwas nicht tut, was er gerade tut (Eigentümer, 01.12.2026).
-  nichtrechts: (g) => {
-    const p = g.player;
-    let r = -Infinity;
-    for (const x of p.lanes) if (x !== p.limits.extraLane && x > r) r = x;
-    return p.x < r - SPUR_HALB;
+  nichtrechts: (g) => g.player.x < rechteSpur(g.player) - SPUR_HALB,
+  // rechts: der Wagen fährt auf der rechten Spur (nicht mehr als eine halbe Spur neben der rechtesten befahrbaren Spur
+  // unserer Richtung; auf dem Ein- oder Ausfädelstreifen nicht) · troedelt: er rollt langsam (TROEDELT). Im Linksverkehr
+  // rechnet die Simulation seitenverkehrt: Ihre rechte Spur ist die linke im Bild, und der Satz sagt dort „links“
+  // (linksverkehr.js seiten) – das Stichwort gilt in beiden Ländern unverändert. (Der Eigentümer, 19.12.2026, siehe
+  // TROEDELT: „Verkehrsmeldung: Ein Mini Adam fährt rechts …“ kam auch, wenn er links fuhr.)
+  rechts: (g) => Math.abs(g.player.x - rechteSpur(g.player)) <= SPUR_HALB,
+  troedelt: (g) => {
+    const v = g.player.kmh;
+    const lim = g.limitHier();
+    return v >= TROEDELT.min && v < TROEDELT.kmh && !(lim && v >= TROEDELT.anteil * lim);
   },
   geblitzt: (g) => g.ds.just('geblitzt'),
   rempler: (g) => g.ds.just('rempler'),

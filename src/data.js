@@ -1378,7 +1378,8 @@ export const DURCHSAGEN = [
   // … Wetter und Verkehr …
   { voice: 'kassandra', text: 'Der Verkehrsbericht: Der Chat hat das Navi übernommen. Bitte mit allem rechnen.' },
   { voice: 'karla', text: 'Das Wetter: heiter bis Alter, vereinzelt Mittelalter.' },
-  { voice: 'kassandra', text: 'Verkehrsmeldung: Ein Mini Adam fährt rechts. Die linke Spur kostet eine Spende.', when: 'ab' },
+  // (nur, wenn er wirklich rechts fährt und trödelt – der Eigentümer, 19.12.2026; ereignisse.js TROEDELT)
+  { voice: 'kassandra', text: 'Verkehrsmeldung: Ein Mini Adam fährt rechts. Die linke Spur kostet eine Spende.', when: 'ab rechts troedelt' },
   // … Running Gags …
   { voice: 'kassandra', text: 'Liebe Grüße an Elsa! Sie steht bestimmt wieder irgendwo am Rand.' },
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin unterwegs, in Gedanken schon da.' },
