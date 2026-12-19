@@ -594,7 +594,9 @@ export class ZielPart {
     const nv = this.navi;
     if (this.auction.phase !== 'offen' || nv.stopping || t === nv.target || nv.crossingLocked) return;
     nv.overbid(this.player.s, name, 0, t);
-    this.stats.naviChanges++;
+    // (kein Navi-Gebot: stats.naviChanges zählt die Gebote – Abspann „Navi-Gebote · höchstes“, Pause „Navi-Gebote“,
+    // Job „25 Navi-Gebote überstehen“ – wie „Danke an · Navi-Gebote · N Gebote“ darunter. Code-Audit 11 R26-Z1,
+    // 19.12.2026: Das Rad zählte mit, und der Abspann nannte nach jedem Rad ein Gebot mehr als die Liste der Bieter)
     this.ui.toast(`🎡 Glücksrad: ${t.name}`, 'good', 'auktion');
     this.audio.naviAlert();
     this.announceTarget(t, false);
