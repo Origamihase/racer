@@ -22,8 +22,12 @@ import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from
 import { ZUSTAND_TEXTE } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
 
-/** Sätze, die von laufendem Wasser reden: An einem Brunnen, der aus, leer, gefroren oder kaputt ist, fallen sie weg. */
-const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt/i;
+/**
+ * Sätze, die von laufendem Wasser reden: An einem Brunnen, der aus, leer, gefroren oder kaputt ist, fallen sie weg –
+ * auch, wer seine Strahlen und Fontänen rühmt (die zeigt er dann nicht; Audit 11, Befund R7-N2, 19.12.2026: „Bonjour
+ * Genf! Was für ein Strahl!“ am Jet d’eau, der aus war, „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser).
+ */
+const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt|fontän|\bstrahl\b/i;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;

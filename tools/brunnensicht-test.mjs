@@ -34,6 +34,9 @@ const { places } = await import('../src/map/graph.js');
 const { zustandFor, UNSICHTBAR } = await import('../src/game/zustand.js');
 const { folgeTexte, OHNE_BECKEN, BECKEN_WORT } = await import('../src/game/brunnentexte.js');
 const { MASSE } = await import('../src/game/brunnenmasse.js');
+const { ZUSTAND } = await import('../src/game/wertung.js');
+const { ZielPart } = await import('../src/game/parts/ziel.js');
+const { CHAT, SCHOENER_BRUNNEN } = await import('../src/data.js');
 
 let fails = 0;
 let checks = 0;
@@ -249,6 +252,25 @@ for (const p of places) {
       if (m && m[1] === 0) ok(!STRAHL.test(l), `${p.name} (${pass.kind}): „${l}“ – der Brunnen hat keinen Strahl`);
     }
   }
+}
+// In einem Zustand ohne Strahl (aus, leer, gefroren, kaputt: wertung.js ZUSTAND strahlen) rühmt keiner, was dann nicht
+// spritzt: weder Mini Adams eigener Gruß noch der Jubel im Chat, wie ziel.js sie filtert (tvTrocken) – sein Name darf
+// bleiben („Hochstrahlbrunnen, servus!“). (Audit 11, Befund R7-N2, 19.12.2026: „Bonjour Genf! Was für ein Strahl!“
+// am Jet d’eau, der aus war; „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser.)
+{
+  const trocken = (z, list) => ZielPart.prototype.tvTrocken.call({ tv: { zustand: z } }, list);
+  const jubel = [...CHAT.brunnenTV, ...SCHOENER_BRUNNEN.chat.slice(1), ...CHAT.brunnenJubel];
+  let lagen = 0;
+  for (const p of places) {
+    const pass = allPasses().get(p.key);
+    const T = folgeTexte(p);
+    for (const [z, Z] of Object.entries(ZUSTAND)) {
+      if (Z.strahlen || UNSICHTBAR[pass.kind]?.includes(z)) continue;
+      lagen++;
+      for (const l of [...trocken(z, T.mega), ...trocken(z, jubel)]) ok(!STRAHL.test(T.brunnen ? l.replaceAll(T.brunnen, '') : l), `${p.name} (${pass.kind}, ${z}): „${l}“ – der Brunnen zeigt dann keinen Strahl`);
+    }
+  }
+  ok(lagen > places.length * 2, `Zustände ohne Strahl: nur ${lagen} Lagen geprüft`);
 }
 {
   const ziel = readFileSync(new URL('../src/game/parts/ziel.js', import.meta.url), 'utf8');
