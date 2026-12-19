@@ -167,7 +167,14 @@ export class Menus {
     this.keyUpAt = -Infinity;
     // wann zuletzt im Shop gekauft wurde (nochKauf)
     this.boughtAt = -Infinity;
-    window.addEventListener('keyup', () => (this.keyUpAt = performance.now()));
+    // Tasten, die gedrückt wurden, während ein Menü offen war, und noch unten sind (onKey: nur ihre Wiederholungen wirken)
+    this.gedrueckt = new Set();
+    window.addEventListener('keyup', (e) => {
+      this.keyUpAt = performance.now();
+      this.gedrueckt.delete(e.code);
+    });
+    // (Fokus weg: kein keyup mehr – alles los, wie in der Fahrt)
+    window.addEventListener('blur', () => this.gedrueckt.clear());
     // Vollbild an oder aus (Knopf, Taste F oder Esc): die Knöpfe sagen, was ein Klick jetzt tut. Nur die Vollbild-Knöpfe:
     // das Radio in der Pause trägt fs-btn nur für sein Aussehen und behält seine Aufschrift
     onFullscreenChange(() => {
@@ -258,6 +265,8 @@ export class Menus {
     if (this.current) this.screens[this.current].classList.add('hidden');
     this.current = null;
     this.stack = [];
+    // (was in diesem Menü gedrückt wurde und noch gehalten ist, wiederholt sich im nächsten nicht hinein)
+    this.gedrueckt.clear();
     this.root.classList.remove('active', 'dim');
   }
 
@@ -382,7 +391,11 @@ export class Menus {
     // länger gehalten öffnete die Pause, und die erste Wiederholung schloss sie gleich wieder – ein gehaltenes Esc sprang
     // durch mehrere Untermenüs, ein gehaltenes Enter klickte einen Knopf immer wieder)
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.repeat && ONCE_KEYS.has(e.code)) {
+    // Eine Wiederholung wirkt nur, wenn ihre Taste gedrückt wurde, während ein Menü offen war (gedrueckt) – wie in der
+    // Fahrt (input.js). (Audit 11 R9-I2, 19.12.2026: Endete der Stream, während ↑ oder W noch gehalten war, liefen deren
+    // Wiederholungen im Abspann ~30-mal je Sekunde durch die Knöpfe; Enter nach dem Loslassen traf einen beliebigen)
+    if (!e.repeat) this.gedrueckt.add(e.code);
+    else if (ONCE_KEYS.has(e.code) || !this.gedrueckt.has(e.code)) {
       e.preventDefault();
       return;
     }

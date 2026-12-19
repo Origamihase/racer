@@ -445,7 +445,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   const map = Object.create(MapScreen.prototype);
   Object.assign(map, { keys: new Set(), sel: -1, zoomBy: (f) => log.push('Zoom ' + f.toFixed(2)), select: (i) => { map.sel = i; log.push('Ort ' + i); } });
   const m = Object.create(Menus.prototype);
-  Object.assign(m, { current: null, screens: { pause: screen, settings: screen, karte: screen }, mapScreen: map, h: { action: (x) => log.push('Aktion ' + x) }, back: () => log.push('Zurück') });
+  Object.assign(m, { current: null, gedrueckt: new Set(), screens: { pause: screen, settings: screen, karte: screen }, mapScreen: map, h: { action: (x) => log.push('Aktion ' + x) }, back: () => log.push('Zurück') });
   // Wirkungen, die eine Wiederholung nicht haben darf: Aktion, Zurück, Klick (auch der des Browsers: Enter oder Leertaste
   // auf einem gewählten Knopf, solange nicht preventDefault), Ort der Karte ab- oder angewählt
   const once = (e, focused) => [...log.filter((x) => /^(Aktion|Zurück|Klick|Ort)/.test(x)), ...(focused && ['Enter', 'NumpadEnter', 'Space'].includes(e.code) && !e.defaultPrevented ? ['Klick des Browsers'] : [])];
@@ -479,8 +479,34 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(press('settings', key('Escape')).includes('Zurück') && press('settings', key('Backspace')).includes('Zurück'), 'Einstellungen: Esc geht nicht zurück');
   ok(press('karte', key('Escape'), { sel: 3 }).includes('Ort -1'), 'Karte: Esc wählt den Ort nicht ab');
   ok(press('pause', key('Enter')).includes('Klick Weiterfahren'), 'Pause: Enter klickt nicht');
+  // (… sofern die Taste im Menü gedrückt wurde)
+  m.gedrueckt.clear();
+  press('settings', key('ArrowDown'), { focus: btns[0] });
   ok(press('settings', key('ArrowDown', { repeat: true }), { focus: btns[0] }).includes('Fokus Neustart'), 'Menü: gehaltenes ↓ wandert nicht weiter');
+  press('karte', key('Equal'));
+  press('karte', key('ArrowLeft'));
   ok(press('karte', key('Equal', { repeat: true })).some((x) => x.startsWith('Zoom')) && (press('karte', key('ArrowLeft', { repeat: true })), map.keys.has('ArrowLeft')), 'Karte: gehaltenes + oder ← wirkt nicht weiter');
+  // Eine Taste, die schon vor dem Menü unten war (↑ oder W beim Streamende, ein Pfeil, während das Gamepad pausiert),
+  // wirkt mit ihren Wiederholungen dort gar nicht: kein Fokus, keine Aktion, kein Zoom, nichts für den Browser (Audit 11
+  // R9-I2, 19.12.2026: ↑ gehalten beim Streamende – der Fokus kreiste im Abspann durch die Knöpfe)
+  for (const cur of ['pause', 'settings', 'karte']) {
+    for (const code of CODES) {
+      for (const focus of [null, btns[1]]) {
+        m.gedrueckt.clear();
+        const r = key(code, { repeat: true });
+        const did = press(cur, r, { focus, sel: 3 });
+        ok(!did.length && !map.keys.size && r.defaultPrevented, `Menü ${cur}: Wiederholung von ${code}, gedrückt vor dem Menü, wirkt (${did.join(', ') || (map.keys.size ? 'Karte hält ' + [...map.keys] : 'ohne preventDefault')})`);
+      }
+    }
+  }
+  // gedrückt im Menü, das dann zugeht (hide): im nächsten Menü wiederholt sie sich nicht hinein
+  {
+    const hm = Object.create(Menus.prototype);
+    Object.assign(hm, { current: 'pause', gedrueckt: new Set(), screens: { pause: { classList: { add() {} } } }, root: { classList: { remove() {} } }, stack: [] });
+    hm.gedrueckt.add('ArrowDown');
+    hm.hide();
+    ok(!hm.gedrueckt.size, 'Menü zu: gehaltene Tasten wiederholen sich ins nächste Menü');
+  }
   ok(ONCE_KEYS instanceof Set && ['Escape', 'Backspace', 'KeyP', 'Enter', 'Space'].every((c) => ONCE_KEYS.has(c)), 'menus.js: ONCE_KEYS fehlt oder ist unvollständig');
   // Taste F (fullscreen.js): ohne Strg, Alt, ⌘ und ohne Wiederholung
   const keepWin = globalThis.window;
@@ -705,7 +731,7 @@ let credits;
   // confirmClick
   const m = src('src/ui/menus.js');
   ok(/this\.action\(b\.dataset\.action, b, e\);/.test(m), 'Menüs: der Klick gibt sein Ereignis nicht an action weiter');
-  ok(/addEventListener\('keyup', \(\) => \(this\.keyUpAt = performance\.now\(\)\)\);/.test(m), 'Menüs: wann zuletzt eine Taste losgelassen wurde, fehlt (keyUpAt)');
+  ok(/addEventListener\('keyup', \(e\) => \{\n\s*this\.keyUpAt = performance\.now\(\);/.test(m), 'Menüs: wann zuletzt eine Taste losgelassen wurde, fehlt (keyUpAt)');
   const ui = readdirSync(fileURLToPath(new URL('../src/ui/', import.meta.url))).filter((f) => f.endsWith('.js'));
   let fragen = 0;
   for (const f of ui) {
