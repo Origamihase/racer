@@ -205,6 +205,40 @@ ok(cleanAlbum({ n: 2, list: [{ n: 2, p: 'Hanau', neu: true }], seite: 3 }).seite
   ok(valletta >= 0 && folge(frisch) === true && folge(frisch) === false, 'Comeback in Valletta: Gegenprobe ohne Kürzen – die erste Folge dort ist es nicht, oder die zweite auch (der Fall prüft nichts)');
   ok(!s.album.list.some((e) => e.p === places[valletta].key) && episodesByPlace(s.album).get(places[valletta].key) === 1, 'Valletta: seine Folge ist nicht aus der Liste gegangen – der Fall prüft nichts');
   ok(folge(s) === false, `Valletta: Folge ${s.album.n} ist noch einmal das Comeback, obwohl dort schon Folge ${valletta + 1} war`);
+  // Das Gedächtnis des Sprachstudios (gedaechtnis.js episodeMemory) zählt den wievielten Besuch über die ganze Reise
+  // (Audit 11 R2-V1, 19.12.2026: Es zählte die Liste – ein Brunnen, dessen einzige Folge aus ihr ging, hieß beim
+  // nächsten Besuch „neu im Album“)
+  {
+    const { episodeMemory } = await import('../src/game/gedaechtnis.js');
+    const { STUDIO, fillTemplate } = await import('../src/data.js');
+    const i = places.findIndex((p, j) => j >= 20 && j !== valletta && !s.album.list.some((e) => e.p === p.key));
+    const e = addEpisode(s, { place: i, t: T1, clock: 600 });
+    const W = STUDIO.memory.wieder;
+    const soll = fillTemplate(W[e.n % W.length], { k: 2, ort: places[i].name, vorher: 'einmal' });
+    const ist = episodeMemory(s, e, places[i].name);
+    ok(i >= 0 && episodesByPlace(s.album).get(places[i].key) === 2, `Gedächtnis: kein Ort, dessen erste Folge aus der Liste ging (${i}) – der Fall prüft nichts`);
+    ok(ist === soll, `Gedächtnis nach dem Kürzen: ${places[i] && places[i].name}, Folge ${e.n}, zweiter Besuch – „${ist}“ statt „${soll}“`);
+  }
+  // Jede Datei in src/, die die Liste eines Albums liest, steht hier mit Grund; zählt eine neue etwas für die ganze
+  // Reise, gehört sie oben in die Prüfung nach dem Kürzen (Audit 11 R2-V1: das Gedächtnis fehlte dort)
+  {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const LISTE_LESEN = {
+      'save.js': 'cleanAlbum, mergeSave, saveDelta – führen die Liste, die Zusammenfassung zählen sie mit',
+      'ui/album.js': 'zeigt die Folgen der Liste',
+      'game/album.js': 'albumOf, addEpisode – führen die Liste',
+      'game/navi.js': 'reset: nur ohne Zusammenfassung (Prüfstände), oben geprüft',
+      'game/parts/spezial.js': 'die Folge selbst (nach ihrer Nummer), oben geprüft',
+      'game/gedaechtnis.js': 'startMemory: die letzte Folge und ihr Stream; episodeMemory nur ohne Zusammenfassung, oben geprüft',
+      'main/pruefstand.js': 'Prüfschalter __MA (Länge, letzte Folge)',
+    };
+    const src = new URL('../src/', import.meta.url);
+    const leser = readdirSync(src, { recursive: true })
+      .filter((f) => f.endsWith('.js') && /\b(album|a)\??\.list\b/.test(readFileSync(new URL(f, src), 'utf8')))
+      .map((f) => f.split('\\').join('/'));
+    for (const f of leser) ok(f in LISTE_LESEN, `src/${f} liest die Liste des Albums – zählt es etwas für die ganze Reise, muss es die Zusammenfassung lesen (save.js ALBUM_SUMME); dann hier mit Grund eintragen und oben nach dem Kürzen prüfen`);
+    ok(leser.length >= 5, `Nur ${leser.length} Leser der Liste gefunden – die Suche greift nicht`);
+  }
   // Ein Album von vor dem 19.12.2026 (ohne Zusammenfassung) bekommt sie beim Laden aus seiner Liste
   const alt = cleanAlbum({ n: 9, list: [{ n: 8, p: 'Hanau', z: 'aus' }, { n: 9, p: 'Hanau', w: 1 }, { n: 5, p: 'Kassel' }] });
   ok(same(alt.orte, { Kassel: 1, Hanau: 2 }) && same(alt.ziele, { Kassel: 1, Hanau: 1 }) && same(alt.z, { an: 2, aus: 1 }), `Altes Album: Zusammenfassung ${JSON.stringify({ orte: alt.orte, ziele: alt.ziele, z: alt.z })}`);

@@ -48,10 +48,13 @@ export function startMemory(save) {
  * dem wir schon waren (der wievielte Besuch), oder ab und zu ein neuer fürs Album. Sonst null.
  */
 export function episodeMemory(save, entry, ort) {
-  const list = save.album?.list || [];
   const n = entry.n;
   if (GEDAECHTNIS.rund.includes(n)) return fillTemplate(nth(M().rund, n), { n });
-  const k = list.filter((e) => e.p === entry.p).length;
+  // der wievielte Besuch: über die ganze Reise, aus der Zusammenfassung des Albums (save.js ALBUM_SUMME; Audit 11 R2-V1,
+  // Nachtrag zu L1, 19.12.2026 – die Liste behält nur die jüngsten ALBUM_MAX Folgen: Ab Folge 1001 hieß ein früh
+  // besuchter Brunnen wieder „neu im Album“); ein Album ohne Zusammenfassung (nur Prüfstände) zählt seine Liste
+  const orte = save.album?.orte;
+  const k = orte && typeof orte === 'object' && Number.isInteger(orte[entry.p]) ? orte[entry.p] : (save.album?.list || []).filter((e) => e.p === entry.p).length;
   if (k >= 2) return fillTemplate(nth(M().wieder, n), { k, ort, vorher: ZAHL[k - 1] || `${k - 1}-mal` });
   // ein neuer Brunnen: nur bei jeder dritten Folge, sonst redet das Studio nach jeder Folge
   if (n % 3 === 0) return fillTemplate(nth(M().neu, n), { n, ort });
