@@ -297,6 +297,8 @@ function planWalkers(plan, infoOf, wet, seed) {
   const solid = plan.items.filter((it) => !it.walker && !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > 0.1);
   const boxes = solid.map((it) => ({ it, b: aabb(it.fp.thin ?? it.fp) }));
   const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
+  // (die Angaben der Häuser einmal je Art: Der Weg jedes Gehenden fragt sie alle 0,25 m ab, Code-Audit 11 R4-X2)
+  const infoHaus = ((m) => (n) => m.get(n) ?? m.set(n, infoOf(n)).get(n))(new Map());
   for (const it of plan.items) {
     if (!it.walker) continue;
     const kind = it.name.slice(0, it.name.indexOf('_'));
@@ -333,9 +335,12 @@ function planWalkers(plan, infoOf, wet, seed) {
     const fi = infoOf(it.name);
     const di = it.dog ? infoOf(it.dog.name) : null;
     const fp = { cx: x, cz: 0, hw: di ? DOG_AT[0] + di.w / 2 : fi.w / 2, hd: di ? Math.max(fi.d / 2, DOG_AT[2] + di.d / 2) : fi.d / 2, ang: 0, h: fi.h };
+    // (nur die Häuser, vor deren Wand der ganze Weg überhaupt vorbeiführt – sonst prüfte jeder Schritt alle Häuser des
+    // Orts, und der Plan einer Großstadt brauchte gut die Hälfte länger; Code-Audit 11 R4-X2)
+    const nah = vorbauNah(haeuser, { x, z: -(a + b) / 2, fp: { cx: x, cz: -(a + b) / 2, hw: fp.hw, hd: (b - a) / 2 + fp.hd, ang: 0 } }, (b - a) / 2);
     for (let u = a; u <= b; u += 0.25) {
       fp.cz = -u;
-      if (vorbauHaus(haeuser, infoOf, amBoden({ x, y: it.y, z: -u, fp }))) clip(u - 0.25, u + 0.25);
+      if (vorbauHaus(nah, infoHaus, amBoden({ x, y: it.y, z: -u, fp }))) clip(u - 0.25, u + 0.25);
     }
     const ri = () => rnd();
     const cad = WALK_CADENCE[kind] ?? [0.95, 1.15];
@@ -360,7 +365,7 @@ function planWalkers(plan, infoOf, wet, seed) {
           it.dog.fp = footprint(it.dog, infoOf(it.dog.name));
           it.fp = footprint(it, infoOf(it.name));
         };
-        const frei = (t, pad) => !vorbauHaus(haeuser, infoOf, { ...t, fp: { ...t.fp, hw: t.fp.hw + pad, hd: t.fp.hd + pad } });
+        const frei = (t, pad) => !vorbauHaus(haeuser, infoHaus, { ...t, fp: { ...t.fp, hw: t.fp.hw + pad, hd: t.fp.hd + pad } });
         const rand = side > 0 ? STREET.curbR + STREET.strip + 0.95 : STREET.curbL - STREET.strip - 0.95;
         const stellen = [];
         for (const ry of [ry0, ry0 + Math.PI]) for (let xx = x; side * (xx - rand) >= -1e-9; xx -= side * 0.05) stellen.push([xx, ry]);
@@ -385,10 +390,10 @@ function planWalkers(plan, infoOf, wet, seed) {
         const gut = (xx) => {
           it.x = xx;
           it.fp = footprint(it, infoOf(it.name));
-          return !vorbauHaus(haeuser, infoOf, amBoden(it)) && (plan.fountains ?? []).every((f) => !sightBlockers({ items: [it] }, f).length);
+          return !vorbauHaus(haeuser, infoHaus, amBoden(it)) && (plan.fountains ?? []).every((f) => !sightBlockers({ items: [it] }, f).length);
         };
         it.fp = footprint(it, infoOf(it.name));
-        if (vorbauHaus(haeuser, infoOf, amBoden(it))) {
+        if (vorbauHaus(haeuser, infoHaus, amBoden(it))) {
           let xx = x0;
           while (!gut(xx) && side * (xx - side * 0.05 - rand) >= -1e-9) xx -= side * 0.05;
           // passt keine Stelle (zwischen Kübel und Pfosten des Hotels), entfällt er wie Kleinkram ohne Platz
@@ -1677,6 +1682,21 @@ export function vorTiefe(vor, a, b, top) {
  * Litfaßsäule und Telefonzelle), rückt die Hauswand entlang (VOR_RUECK), bis es frei steht und an nichts anderes stößt,
  * sonst entfällt es. Kein Wurf: Der übrige Plan bleibt, wie er war.
  */
+/**
+ * Die Häuser (aus haeuser), die vorbauHaus für irgendein Stück innerhalb der Hülle it.fp ansehen kann: deren Wand
+ * höchstens 6 m davor liegt und die nicht weiter weg sind als 25 m (plus weit: so weit reicht die Hülle von ihrer
+ * Mitte aus über die Stücke hinaus). Für vorbauHaus dasselbe Ergebnis wie mit allen Häusern.
+ */
+export function vorbauNah(haeuser, it, weit = 0) {
+  const [X0, X1, Z0, Z1] = aabb(it.fp);
+  return haeuser.filter((h) => {
+    if (Math.abs(h.z - it.z) > 25 + weit || Math.abs(h.x - it.x) > 25 + weit) return false;
+    const c = Math.cos(h.ry);
+    const s = Math.sin(h.ry);
+    const zs = [X0, X1].flatMap((X) => [Z0, Z1].map((Z) => (X - h.x) * s + (Z - h.z) * c));
+    return Math.max(...zs) >= 0 && Math.min(...zs) <= 6;
+  });
+}
 /** Das Haus (aus haeuser), in dessen Vorbau it mit seinem Grundriss it.fp steht, oder null. */
 export function vorbauHaus(haeuser, infoOf, it) {
   const [X0, X1, Z0, Z1] = aabb(it.fp);
