@@ -109,7 +109,7 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   ok(e1.n >= 2 && e1.m === e1.n && e1.towns[e1.towns.length - 1] === 'Erlensee' && new Set(e1.towns).size === e1.towns.length, `nach Streams: ${JSON.stringify(e1)}`);
   ok(again && again.some((s) => /Erlensee/.test(s.text)), 'Wiedersehen in Erlensee: kein Stammgast freut sich');
   const clean = cleanStamm({ [first[0]]: { n: 3.7, m: -1, b: 'x', towns: ['A', 4, '', 'B'] }, Fremder: { n: 9 } });
-  ok(JSON.stringify(clean) === JSON.stringify({ [first[0]]: { n: 3, m: 0, b: 0, towns: ['A', 'B'] } }), `cleanStamm: ${JSON.stringify(clean)}`);
+  ok(JSON.stringify(clean) === JSON.stringify({ [first[0]]: { n: 3, m: 0, b: 0, towns: ['A', 'B'], brunnen: ['A', 'B'] } }), `cleanStamm: ${JSON.stringify(clean)}`);
   ok(/stamm: cleanStamm\(data\.stamm\)/.test(src('save.js')), 'save.js lädt die Stammgäste nicht');
 }
 

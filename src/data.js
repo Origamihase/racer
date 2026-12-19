@@ -90,15 +90,18 @@ export const STAMM_LINES = {
       'In {last} war es so schön. Heute bitte wieder so ⛲', 'Ich hab das Bild aus {last} als Hintergrund 😄'],
     orte: ['Weißt du noch, {ort}? Da war ich dabei!', 'Ich denk noch oft an {ort} 🥲', '{ort} war mein Lieblingsstream bisher'],
   },
-  // nach einer Folge BrunnenTV: rund ({b}: so viele Folgen hat er gesehen) · wieder ({ort}: dort war er schon mit
-  // Mini Adam) · zaehlt (er zählt mit)
+  // nach einer Folge BrunnenTV: rund ({b}: so viele Folgen hat er gesehen) · rundBrunnen ({brunnenZahl}: so viele
+  // verschiedene Brunnen hat er gesehen, eben einen neuen) · wieder ({ort}: dort war er schon mit Mini Adam) · zaehlt (er
+  // zählt mit, an einem Brunnen, der für ihn neu ist). (Der Eigentümer, 19.12.2026: „wenn die Anzahl von Brunnen genannt
+  // wird, soll auch die Anzahl an Brunnen gezählt werden. Wenn die Anzahl an Folgen genannt wird, soll die Anzahl an
+  // Folgen gezählt werden.“ – eine Zahl vor „Brunnen“ ist immer {brunnenZahl}, brunnenzahl-test.)
   folge: {
-    rund: ['Das war meine {b}. Folge BrunnenTV! 🎉⛲', '{b} Brunnen hab ich jetzt mit dir gesehen. Jubiläum! 🥳',
-      'Folge Nummer {b} für mich. Darauf einen Bananensaft 🍌'],
+    rund: ['Das war meine {b}. Folge BrunnenTV! 🎉⛲', 'Folge Nummer {b} für mich. Darauf einen Bananensaft 🍌'],
+    rundBrunnen: ['{brunnenZahl} Brunnen hab ich jetzt mit dir gesehen. Jubiläum! 🥳'],
     wieder: ['{ort}! Da war ich schon mal mit dir ⛲', 'Wieder in {ort}, ich erkenne den Brunnen 😍', '{ort} kennen wir doch! Schön wie beim letzten Mal',
       'Der Brunnen in {ort} sieht noch genauso schön aus wie damals'],
-    zaehlt: ['Brunnen Nummer {b} für mich ⛲', 'Ich zähle mit: {b} Brunnen 📋', '{b}. Brunnen. Und jeder ist schöner',
-      'Strichliste: Brunnen {b} ✅'],
+    zaehlt: ['Brunnen Nummer {brunnenZahl} für mich ⛲', 'Ich zähle mit: {brunnenZahl} Brunnen 📋', '{brunnenZahl}. Brunnen. Und jeder ist schöner',
+      'Strichliste: Brunnen {brunnenZahl} ✅'],
   },
 };
 
@@ -1229,15 +1232,17 @@ export const STUDIO = {
     erster: ['Unser allererster Stream. Ich bin gespannt, wohin es geht.'],
     zuletzt: ['Beim letzten Mal gab es {folgen}, zuletzt in {ort}.', 'Letztes Mal endete die Reise mit einem Brunnen in {ort}.',
       'Ich denke noch an {ort}, dort war die letzte Folge.'],
-    album: ['Im Album stehen schon {n} Folgen BrunnenTV.', '{n} Brunnen haben wir schon besucht. Jeder einzelne ist im Album.'],
+    // ({n}: Folgen im Album, {brunnenZahl}: verschiedene Brunnen darin – der Eigentümer, 19.12.2026, siehe STAMM_LINES.folge)
+    album: ['Im Album stehen schon {n} Folgen BrunnenTV.', '{brunnenZahl} Brunnen haben wir schon besucht. Jeder einzelne ist im Album.'],
     rekord: ['Unser Streckenrekord liegt bei {km}. Mal sehen, ob heute mehr geht.', 'Rekord bisher: {km}. Der Chat wettet schon.'],
     geld: ['Der beste Stream brachte {geld}. Kein Druck.', 'Rekord-Einnahmen bisher: {geld}. Der Chat ist bereit.'],
-    // nach einer Folge: wieder ({k}: der wievielte Besuch, {ort}) · rund ({n}: eine runde Zahl im Album) · neu ({n})
+    // nach einer Folge: wieder ({k}: der wievielte Besuch, {ort}) · rund ({n}: eine runde Zahl im Album) · neu ({n}: die
+    // Folge, {brunnenZahl}: der wievielte Brunnen im Album)
     wieder: ['Das war schon unser {k}. Besuch in {ort}. Der Brunnen hat uns wiedererkannt.', '{ort}, zum {k}. Mal. Wir sind hier schon Stammgäste.',
       'In {ort} waren wir schon {vorher}. Der Chat erinnert sich auch.'],
     rund: ['Folge {n} im Album. Darauf einen Bananensaft.', 'Das war Folge Nummer {n}. Herr Schönnbrun wäre stolz.',
       '{n} Folgen BrunnenTV. Wir schreiben Geschichte.'],
-    neu: ['Ein neuer Brunnen fürs Album. Nummer {n}.', '{ort} ist neu im Album. Folge {n}.'],
+    neu: ['Ein neuer Brunnen fürs Album. Nummer {brunnenZahl}.', '{ort} ist neu im Album. Folge {n}.'],
     // die Strecke dieses Streams übertrifft den Rekord aller Streams ({km}: der alte Rekord)
     streckenrekord: ['Neuer Streckenrekord! So weit wie heute sind wir noch nie gekommen.', 'Wir haben eben den alten Rekord von {km} geknackt. Der Chat feiert.'],
   },

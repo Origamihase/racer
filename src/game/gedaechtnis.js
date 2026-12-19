@@ -4,7 +4,7 @@
 // nach einer Folge (ein Brunnen, an dem wir schon waren; eine runde Folge im Album) und wenn der Streckenrekord fällt.
 // Reine Logik ohne Zufall: Welcher Satz kommt, folgt aus den Zahlen (so ändert das Gedächtnis nichts am übrigen Stream).
 import { STUDIO, fillTemplate } from '../data.js';
-import { placeOf } from './album.js';
+import { placeOf, albumCounts } from './album.js';
 import { fmtEuro } from '../util.js';
 import { fmtOdo } from '../map/navroute.js';
 
@@ -14,6 +14,17 @@ export const GEDAECHTNIS = { rund: [10, 25, 50, 75, 100, 150, 200, 250, 300, 400
 const M = () => STUDIO.memory;
 /** Satz i einer Liste (zyklisch). */
 const nth = (list, i) => list[((i % list.length) + list.length) % list.length];
+/**
+ * Wie viele verschiedene Brunnen im Album stehen (album.js albumCounts: Orte der Karte mit mindestens einer Folge); ein
+ * Album ohne Zusammenfassung (nur Prüfstände) zählt seine Liste. (Der Eigentümer, 19.12.2026: „wenn die Anzahl von
+ * Brunnen genannt wird, soll auch die Anzahl an Brunnen gezählt werden. Wenn die Anzahl an Folgen genannt wird, soll
+ * die Anzahl an Folgen gezählt werden.“ Vorher nannte „{n} Brunnen haben wir schon besucht“ die Zahl der Folgen: Sechs
+ * Folgen in Fulda waren „6 Brunnen“.)
+ */
+export function brunnenZahl(album) {
+  if (album?.orte && typeof album.orte === 'object') return albumCounts(album).fountains;
+  return new Set((album?.list || []).map((e) => e.p).filter((p) => placeOf(p))).size;
+}
 const ZAHL = ['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal', 'sechsmal', 'siebenmal', 'achtmal', 'neunmal', 'zehnmal'];
 
 /**
@@ -40,7 +51,12 @@ export function startMemory(save) {
     if (p) facts.push(fillTemplate(nth(M().zuletzt, nr), { ort: p.name, folgen: folgen === 1 ? 'eine Folge' : `${folgen} Folgen` }));
   }
   const n = save.album?.n || 0;
-  if (n >= 3) facts.push(fillTemplate(nth(M().album, nr), { n }));
+  if (n >= 3) {
+    // (der Satz mit den Brunnen erst ab drei verschiedenen – sonst der mit den Folgen)
+    const bz = brunnenZahl(save.album);
+    const line = nth(M().album, nr);
+    facts.push(fillTemplate(line.includes('{brunnenZahl}') && bz < 3 ? M().album.find((l) => !l.includes('{brunnenZahl}')) : line, { n, brunnenZahl: bz }));
+  }
   const km = (save.best?.reise || 0) / 1000;
   if (km >= GEDAECHTNIS.rekordKm) facts.push(fillTemplate(nth(M().rekord, nr), { km: fmtOdo(km) }));
   if ((save.best?.earned || 0) >= 50) facts.push(fillTemplate(nth(M().geld, nr), { geld: fmtEuro(Math.floor(save.best.earned)) }));
@@ -71,7 +87,7 @@ export function episodeMemory(save, entry, ort) {
   const k = orte && typeof orte === 'object' && Number.isInteger(orte[entry.p]) ? orte[entry.p] : (save.album?.list || []).filter((e) => e.p === entry.p).length;
   if (k >= 2) return fillTemplate(nth(M().wieder, n), { k, ort, vorher: ZAHL[k - 1] || `${k - 1}-mal` });
   // ein neuer Brunnen: nur bei jeder dritten Folge, sonst redet das Studio nach jeder Folge
-  if (n % 3 === 0) return fillTemplate(nth(M().neu, n), { n, ort });
+  if (n % 3 === 0) return fillTemplate(nth(M().neu, n), { n, ort, brunnenZahl: brunnenZahl(save.album) });
   return null;
 }
 

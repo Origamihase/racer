@@ -57,7 +57,7 @@ export const DEFAULT_SAVE = {
   startNext: null,
   // Startorte, die in dieser Runde schon dran waren (erst wenn alle durch sind, kommt einer wieder)
   startsUsed: [],
-  // Stammzuschauer (game/stamm.js): je Name Streams, Abo-Monate, gemeinsame Folgen und Orte
+  // Stammzuschauer (game/stamm.js): je Name Streams, Abo-Monate, gemeinsame Folgen, Orte und Brunnen
   stamm: {},
   // das Kaugummi-Heft (game/kaugummiheft.js): Ziehungen, Scambetrüge, Runden, Farben je Kammer, Automaten je Ort
   kaugummi: { z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {} },
