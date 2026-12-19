@@ -834,8 +834,13 @@ function resume() {
   input.releaseAll();
 }
 
+// Die Pause gibt es nur in der Fahrt eines laufenden Streams – nicht über einem beendeten: Nach „Stream beenden“ steht
+// die Fahrt bis zum nächsten Bild noch in 'drive' (erst dort geht sie in 'ending'). Rief bis dahin etwas pause() – Tab
+// verborgen, Vollbild vom Browser beendet, Grafik verloren –, stand die Pause über dem beendeten Stream, und „Neustart“
+// daraus buchte ihn nie (startRun: streamOpen ist dann falsch, finishRun kam nicht): Keim 3, 956,30 € weg. (Code-Audit
+// 11 R19-D1, 19.12.2026)
 function pause() {
-  if (state !== 'drive' || paused) return;
+  if (state !== 'drive' || paused || game.over) return;
   paused = true;
   // gehaltene Tasten und Daumen loslassen: nach dem Weiterfahren lenkt nichts von allein
   input.releaseAll();

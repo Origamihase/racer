@@ -377,7 +377,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   // die Pause beim Verlassen durch den Browser (main.js), die Menüs lassen ihm sein Esc
   ok(/onFullscreenChange\(\(\{ on, own \}\) => \{\n  if \(!on && !own\) pause\(\);\n\}\);/.test(mainSource()), 'main.js hält die Fahrt nicht an, wenn der Browser das Vollbild beendet');
   ok(/onKey\(e\) \{\n    if \(!this\.current\) return;\n[^\n]*\n    if \(escapeTaken\(e\)\) return;/.test(src('src/ui/menus.js')), 'Menüs: Esc im Vollbild drückt „Zurück“');
-  ok(/function pause\(\) \{\n  if \(state !== 'drive' \|\| paused\) return;/.test(mainSource()), 'pause() öffnet die Pause zweimal');
+  ok(/function pause\(\) \{\n  if \(state !== 'drive' \|\| paused \|\| game\.over\) return;/.test(mainSource()), 'pause() öffnet die Pause zweimal oder über einem beendeten Stream');
 }
 
 // ---------- Strg, Alt, ⌘ und Tastenwiederholungen ----------
