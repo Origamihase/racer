@@ -367,12 +367,21 @@ export class Kaugummi {
   /** Mini Adam als Herr Schönnbrun am Automaten (AUTOMATEN_TV): gesprochen, am Rand mit Namen, der Chat antwortet. */
   automatenTV() {
     const g = this.g;
-    if (!this.run || this.run.phase === 'ein') return;
+    const R = this.run;
+    if (!R || R.phase === 'ein') return;
     const text = AUTOMATEN_TV.text;
-    const dur = g.speech?.say?.(text, 'schoennbrun', { scene: true }) || 2.4;
-    g.ui.adam(text, dur + 0.8, SCHOENNBRUN.name);
     this.stats.automatenTV = (this.stats.automatenTV || 0) + 1;
-    g.later(dur + 0.6, () => this.say(this.pick(AUTOMATEN_TV.chat)));
+    // Untertitel und Antwort des Chats kommen mit seinem Satz: Redet beim Beginn der Runde noch jemand aus (eine
+    // Durchsage, das Studio), spricht er erst danach (speech.js szene). Ist die Runde bis dahin vorbei, entfällt er.
+    // (Code-Audit 11 R28-S2, 19.12.2026: Untertitel und Antwort kamen beim Einreihen – sprach noch eine Durchsage, war
+    // beides vorbei, bevor er sprach)
+    let line = null;
+    const sagt = (dur) => {
+      line = g.ui.adam(text, dur + 0.8, SCHOENNBRUN.name);
+      g.later(dur + 0.6, () => this.say(this.pick(AUTOMATEN_TV.chat)));
+    };
+    if (!g.speech?.say) return void sagt(2.4);
+    g.speech.say(text, 'schoennbrun', { scene: true, wortlaut: () => (this.run === R ? text : null), onStart: (d) => sagt(d), onDrop: () => line && (line.t = 0) });
   }
 
   /** K in der Runde. */

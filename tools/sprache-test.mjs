@@ -17,6 +17,7 @@ import { EXIT_CALL } from '../src/game/parts/ziel.js';
 import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 let fails = 0;
 let checks = 0;
@@ -155,6 +156,30 @@ function ok(cond, msg) {
     globalThis.clearTimeout = saved.clearTimeout;
   }
   ok(lagen === 4, `Szenen: nur ${lagen} von 4 Lagen gefahren`);
+}
+
+// --- Untertitel mit dem Satz (Code-Audit 11 R28-S2) ----------------------------------------------------------------
+// Wer spricht, zeigt seinen Untertitel, wenn der Satz wirklich beginnt (onStart), nicht beim Einreihen: Wartet er hinter
+// einem anderen, stünde die Zeile sonst vor ihm und wäre weg, wenn er spricht (Herr Schönnbrun am Automaten: „Schöner
+// Automat. Automaten-TV?“ hinter einer Durchsage). Quelltext: Keine Untertitel-Zeile bekommt die Dauer, die say beim
+// Einreihen zurückgibt. Die Lage selbst prüft kaugummi-test (7b).
+{
+  const dir = new URL('../src/', import.meta.url);
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));
+  let saetze = 0;
+  for (const f of files) {
+    const lines = readFileSync(new URL(f, dir), 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      const m = line.match(/(?:const|let)\s+(\w+)\s*=\s*[\w.?]*speech\??\.say\??\.?\(/);
+      if (!m) return;
+      saetze++;
+      const v = m[1];
+      const danach = lines.slice(i + 1, i + 5).join('\n');
+      const re = new RegExp(`ui\\.(adam|megafon|nomi|studio|studioDurchsage|durchsage|naviDurchsage|brunnenAntwort)\\([^;]*\\b${v}\\b`);
+      ok(!re.test(danach), `src/${f}:${i + 1}: Untertitel mit der Dauer aus say (beim Einreihen statt in onStart)`);
+    });
+  }
+  ok(saetze >= 15, `Untertitel: nur ${saetze} Sätze mit Dauer gefunden`);
 }
 
 // --- im Stream -----------------------------------------------------------------------------------------------------

@@ -23,6 +23,7 @@ import { CHEER } from '../src/game/economy.js';
 import { ACTIONS } from '../src/input.js';
 import { TOUCH_BUTTONS } from '../src/ui/touch.js';
 import { mulberry32, makeStream } from './stream-sim.mjs';
+import { Speech } from '../src/speech.js';
 import { installDom, node, all } from './lib/fakedom.mjs';
 
 let fails = 0;
@@ -429,6 +430,75 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   }
   ok(mit >= 2 && mit <= 7, `Automaten-TV in ${mit} von 8 Streams`);
   console.log(`  Automaten-TV in ${mit} von 8 Streams`);
+}
+// --- 7a2. Automaten-TV hinter einem Satz (Code-Audit 11 R28-S2): Spricht beim Beginn der Runde noch eine Durchsage,
+// sagt Herr Schönnbrun seinen Satz danach – Untertitel und Antwort des Chats kommen mit ihm, nicht beim Einreihen.
+// Echte Sprachausgabe auf der Spielzeit.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((x, y) => x.at - y.at || x.id - y.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  let mit = 0;
+  try {
+    for (const seed of [1, 2, 3, 12]) {
+      timers = [];
+      const S = makeStream({ seed });
+      const g = S.game;
+      uhr = g;
+      const sp = new Speech();
+      g.speech = sp;
+      let zeile = null;
+      const adam = g.ui.adam.bind(g.ui);
+      g.ui.adam = (text, dur, name) => (text === AUTOMATEN_TV.text && !zeile && (zeile = { t: g.t, dur }), adam(text, dur, name));
+      let antwort = null;
+      const chat = g.ui.chat.bind(g.ui);
+      g.ui.chat = (m) => (AUTOMATEN_TV.chat.includes(m.text) && antwort === null && (antwort = g.t), chat(m));
+      let start = null;
+      const say = sp.say.bind(sp);
+      sp.say = (text, v, o = {}) => say(text, v, { ...o, onStart: (d, x) => (text === AUTOMATEN_TV.text && start === null && (start = g.t), o.onStart?.(d, x)) });
+      const lauf = (sek) => {
+        for (let i = 0; i < Math.round(sek / S.DT); i++) {
+          S.step(S.DT);
+          drain();
+        }
+      };
+      lauf(20);
+      while (sp.busy || sp.queue.length) lauf(0.5);
+      g.world.hold = () => {};
+      sp.say('Treffen sich zwei Unterhosen. Fragt die eine: Warst du im Urlaub? Du bist so braun.', 'kassandra', { ds: true });
+      lauf(0.5);
+      const { sec, a } = echt.Gifhorn;
+      g.kaugummi.done = new WeakSet();
+      g.kaugummi.start({ a, sec });
+      for (let t = 0; t < 40 && g.automat; t += 0.5) {
+        if (g.automat.phase === 'angebot') g.honk();
+        lauf(0.5);
+      }
+      lauf(5);
+      if (!zeile && start === null) continue;
+      mit++;
+      ok(start !== null && zeile && Math.abs(zeile.t - start) < 0.05, `Saat ${seed}: Automaten-TV – Untertitel ab ${zeile?.t.toFixed(1)} s, gesprochen ab ${start?.toFixed(1)} s`);
+      ok(antwort !== null && start !== null && antwort > start, `Saat ${seed}: Automaten-TV – der Chat antwortet (${antwort?.toFixed(1)} s) vor dem Satz (${start?.toFixed(1)} s)`);
+      sp.stopAll();
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(mit >= 2, `Automaten-TV hinter einem Satz: nur ${mit} von 4 Lagen`);
 }
 // --- 7b. Finden: Tipp vorweg (Chat, Sprachstudio, Rand), Zeichen im Navi und auf der Karte; anhalten muss der Spieler
 // selbst (Besitzer, 14.12.2026: „Am Kaugummi-Automaten soll nicht automatisch gebremst werden.“)
