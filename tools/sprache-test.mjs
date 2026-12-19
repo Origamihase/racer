@@ -265,6 +265,111 @@ function ok(cond, msg) {
   ok(saetze >= 15, `Untertitel: nur ${saetze} Sätze mit Dauer gefunden`);
 }
 
+// --- Herrn Schönnbruns Sätze haben eine Zeile am Rand (R29-Antwort-n) ------------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026 auf Code-Audit 11 R28, Frage 2: „Ein sehr schöner Brunnen.“ beim Hupen an
+// einem Brunnen am Straßenrand bekommt eine Zeile wie seine anderen Sätze, mit dem Satz – bis dahin sprach er ohne.)
+// Quelltext: Jeder Satz mit seiner Stimme (schoennbrun) zeigt in onStart eine Zeile. Im Stream: echtes Spiel, echte
+// Sprachausgabe auf der Spielzeit; ein langer Satz spricht noch, als am Brunnen gehupt wird – die Zeile kommt, wenn er
+// spricht, nicht beim Einreihen.
+{
+  const dir = new URL('../src/', import.meta.url);
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));
+  let seine = 0;
+  for (const f of files) {
+    const code = readFileSync(new URL(f, dir), 'utf8');
+    for (const m of code.matchAll(/speech\??\.say\??\.?\(/g)) {
+      // (der Aufruf bis zu seiner schließenden Klammer)
+      let tiefe = 0;
+      let j = m.index + m[0].length - 1;
+      for (; j < code.length; j++) {
+        if (code[j] === '(') tiefe++;
+        else if (code[j] === ')' && --tiefe === 0) break;
+      }
+      const aufruf = code.slice(m.index, j + 1);
+      if (!/,\s*'schoennbrun'/.test(aufruf)) continue;
+      seine++;
+      // (die Zeile in onStart selbst oder in der Funktion, die onStart ruft und die gleich davor steht: kaugummi.js sagt)
+      const davor = code.slice(Math.max(0, m.index - 600), m.index);
+      ok(/onStart:/.test(aufruf) && (/onStart:[^]*ui\.(adam|megafon)\(/.test(aufruf) || /ui\.(adam|megafon)\(/.test(davor)), `src/${f}:${code.slice(0, m.index).split('\n').length}: Herr Schönnbrun spricht ohne Zeile am Rand (onStart)`);
+    }
+  }
+  ok(seine >= 2, `Herr Schönnbrun: nur ${seine} Sätze mit seiner Stimme gefunden`);
+}
+{
+  const { SCHOENNBRUN } = await import('../src/data.js');
+  const TEXT = 'Ein sehr schöner Brunnen.';
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  let lagen = 0;
+  try {
+    for (const seed of [2, 5, 9]) {
+      timers = [];
+      const sim = makeStream({ driver: DRIVERS.mittel, seed });
+      const g = sim.game;
+      uhr = g;
+      const sp = new Speech();
+      g.speech = sp;
+      const zeilen = [];
+      const adam = g.ui.adam?.bind(g.ui);
+      g.ui.adam = (text, dur, name) => {
+        const z = adam ? adam(text, dur, name) : {};
+        const line = z && typeof z === 'object' ? z : {};
+        zeilen.push({ text, name, t: g.t, line });
+        return line;
+      };
+      let start = null;
+      const say = sp.say.bind(sp);
+      sp.say = (text, v, o = {}) => say(text, v, { ...o, onStart: (d, x) => (text === TEXT && start === null && (start = g.t), o.onStart?.(d, x)) });
+      const lauf = (sek) => {
+        for (let i = 0; i < Math.round(sek / sim.DT); i++) {
+          sim.step(sim.DT);
+          drain();
+        }
+      };
+      // ein Brunnen am Straßenrand, 150 m voraus, schon gesehen (wie updateEvents ihn bestellt; in der Prüffahrt kommt
+      // oft lange keiner, weil eine Ausfahrt davor liegt); es spricht noch ein langer Satz, dann wird gehupt
+      lauf(20);
+      for (let t = 0; t < 600 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping); t++) lauf(1);
+      while (sp.busy || sp.queue.length) lauf(0.2);
+      if (g.offAutobahn) continue;
+      const s0 = g.player.s + 150;
+      g.landmark = { type: 'brunnen', s: s0, seen: true, seenT: g.t, greeted: false, id: g.scenery.request('brunnen', s0) };
+      sp.say('Ein langer Satz des Sprachstudios, der noch eine ganze Weile weiterspricht, bis er endlich fertig ist.', 'sprachstudio', {});
+      lauf(0.2);
+      g.honk();
+      const gehupt = g.t;
+      lauf(0.2);
+      if (!g.landmark?.greeted) continue;
+      lauf(25);
+      const z = zeilen.filter((x) => x.text === TEXT);
+      if (start === null && !z.length) continue;
+      lagen++;
+      ok(start !== null && start > gehupt + 3, `Brunnen am Rand, Keim ${seed}: Der Satz wartete nicht hinter dem langen (gehupt ${gehupt.toFixed(1)} s, gesprochen ab ${start?.toFixed(1)} s)`);
+      ok(z.length === 1 && z[0].name === SCHOENNBRUN.name && start !== null && Math.abs(z[0].t - start) < 0.05,
+        `Brunnen am Rand, Keim ${seed}: Zeile ${z.map((x) => `„${x.text}“ (${x.name}) ab ${x.t.toFixed(1)} s`).join(', ') || 'keine'}, gesprochen ab ${start?.toFixed(1)} s`);
+      sp.stopAll();
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(lagen >= 2, `Brunnen am Rand: nur ${lagen} von 3 Lagen`);
+}
+
 // --- im Stream -----------------------------------------------------------------------------------------------------
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });
 const DT = 1 / 30;
