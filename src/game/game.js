@@ -948,12 +948,18 @@ export class Game {
       for (const q of this.queue) if (q.at <= now) any = true;
       if (any) {
         const due = this.queue.filter((q) => q.at <= now);
-        this.queue = this.queue.filter((q) => q.at > now);
-        // jede kommt dran, auch wenn eine davor wirft – sie sind schon aus der Liste (Audit 9, Befund LF1, 16.12.2026:
-        // Die übrigen dieses Bilds gingen verloren). Den ersten Fehler wirft es danach weiter wie bisher (Fehlerkasten
-        // „Bild“, in den Prüfständen laut), jeden weiteren meldet es selbst.
+        // jede kommt dran, auch wenn eine davor wirft – sie geht aus der Liste, bevor sie läuft (Audit 9, Befund LF1,
+        // 16.12.2026: Die übrigen dieses Bilds gingen verloren). Den ersten Fehler wirft es danach weiter wie bisher
+        // (Fehlerkasten „Bild“, in den Prüfständen laut), jeden weiteren meldet es selbst.
+        // Die übrigen fälligen bleiben bis dahin in der Liste: Endet der Stream in einer davon (endNach), bucht end() das
+        // Geld der übrigen (zahltAus), und hier läuft es nicht noch einmal. (Code-Audit 11 R27-D1, 19.12.2026: Sie
+        // standen schon außerhalb der Liste – eine gewonnene Wette, fällig im selben Bild wie das Ende, kam erst nach
+        // dem Abspann in die Kasse, und der buchte sie nie.)
         let first = null;
         for (const q of due) {
+          const i = this.queue.indexOf(q);
+          if (i < 0) continue;
+          this.queue.splice(i, 1);
           try {
             q.fn();
           } catch (e) {
