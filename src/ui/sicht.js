@@ -77,6 +77,20 @@ export function infoWidth(W, H) {
   return (jobs ? INFO.jobs : INFO.plain) * (W <= 760 ? INFO.small : 1);
 }
 
+// Höhe des Info-Felds (im Browser gemessen): mit Jobliste 241 px (nur bis 760 px Breite unter die Felder gerückt, dort
+// verkleinert), ohne 179 px, bis 760 px Breite verkleinert 136 px
+const INFO_H = { jobs: 241, plain: 179, small: 136 };
+
+/**
+ * Unterkante des Info-Felds. Rückt der obere Streifen unter die Felder, beginnt er unter dem tieferen von Info-Feld und
+ * Chat (ui.js layout) – in niedrigen, schmalen Fenstern ist das das Info-Feld (Code-Audit 11, R8-E2: In 481 × 481
+ * reichte der Streifen 7 px in die freie Sicht, in 640 × 600 mit Jobliste 100 px, dazu das Info-Feld selbst).
+ */
+export function infoBottom(W, H) {
+  const jobs = H > 560 && !portraitNarrow(W, H);
+  return PAD + (jobs ? INFO_H.jobs : W <= 760 ? INFO_H.small : INFO_H.plain);
+}
+
 /** Unter dieser Breite der Mitte rückt der Streifen unter die Felder. */
 export const NARROW_MID = 200;
 
@@ -134,7 +148,7 @@ export function freeView(W, H, { touch = false, narrow = isNarrow(W, H) } = {}) 
   // (oben und unten nie über den Rahmen-Streifen der Ränder: Sie wachsen mit der Höhe, die Streifen der Einblendungen
   // nicht – in 900 × 1200 und 1920 × 1200 ist der Rahmen unten 90 px hoch, in 2560 × 1440 108 px, der Streifen der
   // Untertitel 86 px; Code-Audit 11, R6-L2 und R6-L4)
-  const top = Math.max(narrow ? chatBottom(H) + 10 + STRIP.narrow : strip, edge);
+  const top = Math.max(narrow ? Math.max(chatBottom(H), infoBottom(W, H)) + 10 + STRIP.narrow : strip, edge);
   const bar = !compact ? BAR.normal : touch && W <= SMALL_W ? BAR.small : BAR.compact;
   const bottom = touch && portrait(W, H) ? H - touchTop(W, H) + BAR.lift - BAR.portrait : H - Math.max(bar, edge);
   // auf ganze Pixel nach innen gerundet: Was an einem Streifen endet, berührt das Rechteck nicht

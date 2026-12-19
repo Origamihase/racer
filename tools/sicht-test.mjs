@@ -2,7 +2,7 @@
 // einzige Ausnahme und die drei Sprachdurchsagen des 19.11. Aufruf: node tools/sicht-test.mjs (Teil von „npm test“).
 // Der Browser-Teil (jede Einblendung gegen dasselbe Rechteck gemessen) ist tools/sicht-check.js.
 import { gameSource } from './lib/main-source.mjs';
-import { freeView, isNarrow, isCompact, chatBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W } from '../src/ui/sicht.js';
+import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W } from '../src/ui/sicht.js';
 import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -79,6 +79,28 @@ for (const [name, W, H, touch, narrow] of FORMATS) {
     if (isCompact(W, H)) check(cut <= 0.1, `${tag}: der Streifen oben reicht höchstens in ein Zehntel des Innenspiegels (${Math.round(cut * 100)} %)`);
     else check(cut === 0, `${tag}: der Streifen oben bleibt über dem Innenspiegel (Spiegel ab ${Math.round(mirror.left)} × ${Math.round(mirror.top)})`);
   }
+}
+// Steht der Streifen oben unter den Feldern, beginnt er unter dem tieferen von Info-Feld und Chat (ui.js layout: a.bottom
+// und die Höchsthöhe des Chats) – die freie Sicht darunter, in jedem Format mit und ohne Touch. (Code-Audit 11, R8-E2:
+// Sie rechnete nur mit dem Chat; in niedrigen, schmalen Fenstern liegt das Info-Feld tiefer – 481 × 481: der Streifen
+// 7 px in der freien Sicht, 640 × 600 mit Jobliste 100 px.) Die Browser-Prüfung (__sichtCheck) misst die echten Felder.
+{
+  let n = 0;
+  const falsch = [];
+  // (die Höhe des Streifens unter den Feldern, wo der Chat das tiefere ist: Handy hochkant)
+  const streifen = freeView(390, 844).top - (chatBottom(844) + 10) - 1;
+  for (let W = 320; W <= 1000; W += 7) {
+    for (let H = 320; H <= 1400; H += 9) {
+      for (const touch of [false, true]) {
+        if (!isNarrow(W, H)) continue;
+        n++;
+        const f = freeView(W, H, { touch });
+        if (f.top < Math.max(chatBottom(H), infoBottom(W, H)) + 10 + streifen) falsch.push(`${W} × ${H}${touch ? ' Touch' : ''}: ab ${f.top}`);
+      }
+    }
+  }
+  check(n > 1000 && streifen > 100 && !falsch.length, `schmal: die freie Sicht beginnt unter Info-Feld und Chat (${n} Formate${falsch.length ? '; nicht in ' + falsch.length + ': ' + falsch.slice(0, 4).join(', ') : ''})`);
+  check(infoBottom(481, 481) === 150 && infoBottom(640, 600) === 255 && infoBottom(800, 800) === 193, 'infoBottom: die im Browser gemessenen Unterkanten (481 × 481: 150, 640 × 600 mit Jobliste: 255, 800 × 800: 193)');
 }
 check(!overlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 10, top: 0, right: 20, bottom: 10 }) && overlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 9, top: 9, right: 20, bottom: 20 }), 'overlap(): Berührung zählt nicht, Überschneidung schon');
 check(Object.keys(HOMES).length >= 10, `jede Einblendung hat einen Platz (${Object.keys(HOMES).length} Plätze)`);
