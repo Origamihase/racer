@@ -11,6 +11,9 @@ import { addEpisode, albumOf, suche } from '../album.js';
 import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
 import { TAKT, taktFenster, FERNZIEL } from '../navi.js';
+import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte } from '../zwischenstopp.js';
+import { DS } from '../durchsagen.js';
+import { SYNC_CODE } from '../synccode.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
 import { estimateSpeech, SATZ_PAUSE } from '../../speech.js';
@@ -249,6 +252,8 @@ export class ZielPart {
     const p = this.player;
     const nv = this.navi;
     const A = this.auction;
+    // (ein Zwischenstopp, zwischenstopp.js: Solange abgestimmt wird, ruhen die Gebote)
+    this.zwischenTick();
     // 5 km vor dem Brunnen oder an der Ausfahrt zum Ziel fällt der Zuschlag: Ab da steht das Ziel fest, und bis zur
     // Ankunft ruht die Uhr der Gebote (AUKTION)
     if (A.phase === 'offen' && nv.target) {
@@ -853,6 +858,14 @@ export class ZielPart {
     this.T.bid = Math.max(this.T.bid, TV.pause);
     if (this.world.stopping()) return;
     this.halt = null;
+    // (am Brunnen des Zwischenstopps vorbeigerollt: Es geht gleich weiter zum Ziel, der Zuschlag bleibt)
+    if (this.zwischenHier()) {
+      this.navi.visit(this.navi.stopping.place);
+      this.navi.stopping = null;
+      this.burst(CHAT.brunnenVorbei, 3, 2.5);
+      this.zwischenWeiter(true);
+      return;
+    }
     this.navi.miss();
     // (fiel vorher der Zuschlag, endete dort ein Rennen – eco.cutRace, „Das Rennen ist entschieden“ –, und das schon
     // geplante nächste Gebot gehörte zu ihm: Es entfällt mit ihm, das nächste plant sich neu. Code-Audit 11 R22-D2,
@@ -1000,6 +1013,7 @@ export class ZielPart {
   arriveAtFountain() {
     const sec = this.halt.sec;
     this.halt = null;
+    if (this.zwischenHier()) return void this.zwischenFolge(sec);
     const t = this.navi.arrive();
     this.onArrive({ target: t });
     this.onMood('happy', 0.6);
@@ -1673,8 +1687,172 @@ export class ZielPart {
     this.speech.episode?.(false);
     this.ui.brunnenTV(0);
     this.world.release();
-    // (unterwegs läuft die Runde weiter: kein Bieterfenster)
+    // (unterwegs läuft die Runde weiter: kein Bieterfenster; nach einem Zwischenstopp geht es zum Ziel der Runde)
     if (!way) this.openWindow();
+    else if (this.zwischen && this.zwischen.folge) this.zwischenWeiter(false);
     this.sayHeld();
+  }
+
+  // --- Zwischenstopp (zwischenstopp.js, Spielspaß-Audit G5) ---------------------------------------------------------
+
+  /**
+   * Einmal je Runde: Ist das Ziel noch weit (ZWISCHEN.ab) und läuft die Runde schon eine Weile, würfelt das Spiel, ob
+   * Mini Adam eine Abstimmung über einen Zwischenstopp ausruft – mit zwei oder drei Brunnen auf dem Weg
+   * (zwischenOrte). Nicht in der ersten Runde, nicht in einem Bieterduell oder Bieter-Chaos, nicht vor einer
+   * Überfahrt, nicht in einer Szene. Solange abgestimmt wird, ruhen die Gebote.
+   */
+  zwischenTick() {
+    const nv = this.navi;
+    const V = this.zwVote;
+    if (V) {
+      this.T.bid = Math.max(this.T.bid, 1);
+      if (this.t >= V.ende) this.zwischenWahl();
+      return;
+    }
+    if (this.zwischen || this.over || !this.running || nv.opening || !nv.target || nv.stopping || this.halt) return;
+    if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.zwEtappe === nv.etappe) return;
+    const A = this.auction;
+    if (!(A.phase === 'fest' || (A.phase === 'offen' && !this.duel && this.bidPlan.kind !== 'chaos'))) return;
+    if (nv.crossingLocked || this.eco.sinceArrival < ZWISCHEN.runde || nv.driveSecs() < ZWISCHEN.ab) return;
+    // (kein Umweg mit knappem Akku oder vor einem geplanten Ladestopp: der Halt zum Laden geht vor)
+    if (nv.trip.stop >= 0 || nv.trip.post >= 0 || this.player.battery < ZWISCHEN.akku) return;
+    // (abgestimmt wird unterwegs, nicht im Stehen: Steht der Wagen, hält er oft gerade irgendwo an)
+    if (this.player.speed < 8) return;
+    // (die ganze Runde samt Umweg und Halt bleibt in ZWISCHEN.takt; reicht die Zeit für keinen Umweg, gibt es keinen)
+    const umweg = Math.min(ZWISCHEN.umweg, ZWISCHEN.takt - ZWISCHEN.halt - this.eco.sinceArrival - nv.driveSecs());
+    if (umweg < 30) return;
+    this.zwEtappe = nv.etappe;
+    if (!chance(ZWISCHEN.chance)) return;
+    const opt = zwischenOrte(nv, nv.trip.distances(true), Math.random, nv.albumOrte, umweg);
+    if (opt.length < 2) return;
+    this.zwVote = { opt, haupt: nv.target, stimmen: opt.map(() => 0), letzte: -1, ende: Infinity, t0: this.t };
+    this.zwischenRuf(0);
+  }
+
+  /**
+   * Mini Adam ruft die Abstimmung aus (seine Stimme, wie den Sync-Code): sobald niemand spricht, höchstens
+   * SYNC_CODE.warten Sekunden gewartet. Fällt der Satz aus (eine Szene, ein anderes Ziel), entfällt die Abstimmung.
+   */
+  zwischenRuf(warten) {
+    const V = this.zwVote;
+    if (!V || this.over) return;
+    const trip = this.navi.trip;
+    if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.halt || this.navi.target !== V.haupt || trip.stop >= 0 || trip.post >= 0) {
+      this.zwVote = null;
+      return;
+    }
+    const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
+    if (laut && warten < SYNC_CODE.warten) {
+      this.later(1, () => this.zwischenRuf(warten + 1));
+      return;
+    }
+    const [a, b, c] = V.opt.map((o) => o.t.name);
+    const text = fillTemplate(ZWISCHEN_TEXT.ruf[V.opt.length > 2 ? 1 : 0], { a, b, c });
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
+    this.studio.hush();
+    let line = null;
+    const dur = this.speech.say(text, 'adam', {
+      priority: true,
+      stale: SYNC_CODE.stale,
+      onStart: (d) => {
+        if (this.zwVote !== V || this.tv || this.charging || this.automat) return;
+        this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
+        line = this.ui.adam(text, d + 0.8);
+        this.ui.toast('🗳️ Zwischenstopp? ' + V.opt.map((o, i) => `${i + 1} ${o.t.name}`).join(' · '), 'info', 'zwischen');
+        this.zwischenStimmen(V, d);
+      },
+      onDrop: () => {
+        if (line) line.t = 0;
+        if (this.zwVote === V && V.ende === Infinity) this.zwVote = null;
+      },
+    });
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
+  }
+
+  /**
+   * Der Chat stimmt ab: nach der Verzögerung des Streams (SYNC_CODE.delay) schreiben ZWISCHEN.stimmen verschiedene
+   * Zuschauer je eine Zahl, über ZWISCHEN.abstimmung Sekunden verteilt, nach dem Gewicht der Brunnen (Neues lockt mehr).
+   */
+  zwischenStimmen(V, d) {
+    const n = Math.round(rand(ZWISCHEN.stimmen[0], ZWISCHEN.stimmen[1]));
+    // (ein Liebling je Abstimmung: Der Chat ist sich selten ganz uneinig)
+    const lieb = Math.floor(Math.random() * V.opt.length);
+    const w = V.opt.map((o, i) => o.w * (i === lieb ? 1.8 : 1));
+    const sum = w.reduce((a, b) => a + b, 0);
+    const start = d + SYNC_CODE.delay[0] + rand(0, 1.5);
+    const namen = new Set();
+    for (let k = 0; k < n; k++) {
+      let r = Math.random() * sum;
+      let i = 0;
+      while (i < w.length - 1 && (r -= w[i]) > 0) i++;
+      let name = viewerName();
+      for (let j = 0; j < 6 && namen.has(name); j++) name = viewerName();
+      namen.add(name);
+      const text = pick(ZWISCHEN_TEXT.stimme).replaceAll('{n}', String(i + 1));
+      this.later(start + rand(0, ZWISCHEN.abstimmung), () => {
+        if (this.zwVote !== V) return;
+        V.stimmen[i]++;
+        V.letzte = i;
+        this.chat(text, name);
+      });
+    }
+    this.later(start + ZWISCHEN.abstimmung * 0.5, () => this.zwVote === V && this.chat(this.chatLine(ZWISCHEN_TEXT.chat)));
+    V.ende = this.t + start + ZWISCHEN.abstimmung + 1;
+  }
+
+  /**
+   * Die Abstimmung ist vorbei: Der Brunnen mit den meisten Stimmen wird Zwischenziel (bei Gleichstand entscheidet die
+   * letzte Nachricht). Lief die Auktion noch, fällt jetzt der Zuschlag fürs Ziel der Runde; das Navi steuert erst den
+   * Brunnen an, OMI sagt beides.
+   */
+  zwischenWahl() {
+    const V = this.zwVote;
+    this.zwVote = null;
+    const nv = this.navi;
+    if (!V || this.over || nv.target !== V.haupt || nv.stopping || this.halt || this.tv || this.charging || this.automat) return;
+    const max = Math.max(...V.stimmen);
+    if (!(max > 0)) return;
+    const top = V.stimmen.map((k, i) => (k === max ? i : -1)).filter((i) => i >= 0);
+    const knapp = top.length > 1;
+    const i = knapp && top.includes(V.letzte) ? V.letzte : top[0];
+    const o = V.opt[i];
+    if (this.auction.phase === 'offen') this.zuschlag();
+    this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg: o.umweg };
+    this.stats.zwischen = (this.stats.zwischen || 0) + 1;
+    nv.zwischenZiel(o.t);
+    this.ui.toast('🛑 ' + fillTemplate(knapp ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.ergebnis, { ort: o.t.name, n: max }), 'good', 'zwischen');
+    this.later(0.6, () => this.say(fillTemplate(ZWISCHEN_TEXT.omi, { ort: o.t.name, ziel: V.haupt.name }), 'happy', { navi: true }));
+    this.ui.naviNews();
+  }
+
+  /** Hält der Wagen gerade am Brunnen des Zwischenstopps (statt am Ziel)? */
+  zwischenHier() {
+    const s = this.navi.stopping;
+    return !!(this.zwischen && s && s.place === this.zwischen.t.place);
+  }
+
+  /** Am Brunnen des Zwischenstopps: Ortsspenden, dann eine Folge BrunnenTV; die Runde läuft weiter (way). */
+  zwischenFolge(sec) {
+    const z = this.zwischen;
+    const t = this.navi.zwischenAn();
+    z.folge = true;
+    this.onMood('happy', 0.6);
+    this.audio.jingle();
+    this.ui.naviNews();
+    this.burst(ZWISCHEN_TEXT.da, 2, 2.5);
+    this.eco.zwischenGifts(ZWISCHEN.gifts).forEach((v, i) => this.later(1.8 + i * 1.1 + rand(0, 0.6), () => {
+      const name = viewerName();
+      this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: `Ortsspende von ${name}: ${fmtCent(v)}` });
+    }));
+    this.startBrunnenTV(t, sec, { way: true });
+  }
+
+  /** Nach der Folge am Zwischenstopp (oder daran vorbei): weiter zum Ziel der Runde, OMI sagt es. */
+  zwischenWeiter(verpasst) {
+    this.zwischen = null;
+    const t = this.navi.weiterZumZiel();
+    if (!t) return;
+    this.later(verpasst ? 1.5 : 0.4, () => this.say(fillTemplate(verpasst ? ZWISCHEN_TEXT.verpasst : ZWISCHEN_TEXT.weiter, { ziel: t.name }), 'happy', { navi: true }));
+    this.ui.naviNews();
   }
 }

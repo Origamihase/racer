@@ -358,6 +358,11 @@ export class Game {
     this.sammel = null;
     this.duel = null;
     this.fern = null; // das Fernziel dieses Streams, solange es angesteuert wird (ziel.js fernziel)
+    // Zwischenstopp (zwischenstopp.js): die laufende Abstimmung, der gewählte Brunnen, und in welcher Etappe zuletzt
+    // gewürfelt wurde (einmal je Runde)
+    this.zwVote = null;
+    this.zwischen = null;
+    this.zwEtappe = -1;
     // für den Abspann: die größte Spende, wer wie viel gespendet und geboten hat (Summe und Anzahl je Name), wer wie
     // viele Abos verschenkt hat, wer neu VIP geworden ist und wer mit wie vielen Leuten geraidet hat
     this.fans = { gifts: {}, vips: [], donors: {}, bids: {}, raids: {} };
