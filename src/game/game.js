@@ -20,6 +20,7 @@ import { WaveRule, WAVE, chatGap } from './wave.js';
 import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
+import { DiscordFans } from './discordfans.js';
 import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
 import { Linksfahrt } from './linksfahrt.js';
@@ -143,6 +144,8 @@ export class Game {
     this.memes = new Memes(this);
     // die Stammzuschauer mit Gedächtnis (stamm.js): eigener Zufall, ihr Gedächtnis steht im Spielstand (save.stamm)
     this.stamm = new Stammgaeste(this);
+    // die Discord-Fans (discordfans.js): echte Leute aus dem SkylineTV-Discord, eigener Zufall
+    this.discord = new DiscordFans(this);
     this.wetten = new Wetten(this);
     // „Der Boden ist Lava“ (lava.js): mit eigenem Zufall
     this.lava = new Lava(this);
@@ -273,6 +276,7 @@ export class Game {
     // Klammern: Audit 9, Befund N3, 16.12.2026 – ohne sie galt ^ 0x5a17 nur der Uhr, und mit stammSeed würfelten die
     // Stammgäste dieselbe Folge wie die Gags; im Spiel bleibt der Keim derselbe)
     this.stamm.reset((this.stammSeed ?? this.streamT) ^ 0x5a17);
+    this.discord.reset((this.stammSeed ?? this.streamT) ^ 0xd15c);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
     this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);

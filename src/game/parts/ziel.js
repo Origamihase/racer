@@ -547,6 +547,8 @@ export class ZielPart {
     this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
     this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
     this.later(0.8, () => this.burst(CHAT.zuschlag, 2, 2.5));
+    // (aus dem Discord: „des spiel istgut“ – „und macht süchtig xd“, discordfans.js)
+    this.discord?.moment('zuschlag', 2.5);
     this.announceTarget(t);
   }
 

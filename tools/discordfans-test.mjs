@@ -1,0 +1,147 @@
+// Prüft die Discord-Fans (src/data-discord.js, src/game/discordfans.js): node tools/discordfans-test.mjs
+// - Wer da ist: je Stream DISCORD_CFG.come von ihnen, nur Namen aus den Listen, je Saat dieselben, über viele Streams alle.
+// - Was sie sagen: ihr Herz (wer ein Herz gab) und ihre Antwort aus dem Discord, wörtlich, einmal je Stream und nur in
+//   ihrem Moment (schnell erst nach DISCORD_CFG.fuer Sekunden über DISCORD_CFG.kmh; folge erst, wenn die Folge vorbei
+//   ist); moonshiner1949 antwortet auf Selinach1999_ wie im Discord, nie allein.
+// - Was sie geben (gibt): nur wer da ist, jeder von ihnen irgendwann, so stehen sie im Abspann.
+// - Eigener Zufall: Nichts davon zieht aus Math.random; im Spiel nimmt eine Spende, ein Abo oder ein VIP den Namen erst
+//   nach dem gewürfelten (stream.js), so bleibt der übrige Stream gleich.
+import { readFileSync } from 'node:fs';
+import { DISCORD_HERZEN, DISCORD_ANTWORTEN, DISCORD_CFG } from '../src/data-discord.js';
+import { DiscordFans } from '../src/game/discordfans.js';
+
+let failed = 0;
+let checks = 0;
+const ok = (cond, msg) => {
+  checks++;
+  if (!cond) {
+    failed++;
+    console.error('✗ ' + msg);
+  }
+};
+
+// ihre Worte, wie sie im Discord stehen (Bildschirmfotos des Eigentümers, 19.12.2026)
+const WOERTLICH = {
+  Der_miese_Friese: 'Über 120 km/h fahren und mal NICHT trödeln 😄',
+  Jonny: 'ich liebe es 😄 so geil gemacht',
+  'marionm-g': 'Wie genial! Richtig witzig 😄',
+  Selinach1999_: 'des spiel istgut',
+  moonshiner1949: 'und macht süchtig xd',
+};
+const alleAntworten = DISCORD_ANTWORTEN.flatMap((a) => (a.antwort ? [a, a.antwort] : [a]));
+for (const [name, text] of Object.entries(WOERTLICH)) {
+  const a = alleAntworten.find((x) => x.name === name);
+  ok(a && a.text.includes(text), `${name}: nicht wörtlich (${a && a.text})`);
+}
+ok(DISCORD_HERZEN.length === 11 && new Set(DISCORD_HERZEN).size === 11, `elf Herzen: ${DISCORD_HERZEN}`);
+const ALLE = new Set([...DISCORD_HERZEN, ...alleAntworten.map((a) => a.name)]);
+
+function spiel() {
+  const g = { t: 0, tv: null, charging: null, player: { kmh: 0 }, queue: [], said: [] };
+  g.later = (at, fn) => g.queue.push({ at: g.t + at, fn });
+  g.chat = (text, name) => g.said.push({ t: g.t, text, name });
+  g.tick = (dt) => {
+    g.t += dt;
+    g.fans.update(dt);
+    const due = g.queue.filter((q) => q.at <= g.t);
+    g.queue = g.queue.filter((q) => q.at > g.t);
+    for (const q of due.sort((a, b) => a.at - b.at)) q.fn();
+  };
+  g.fans = new DiscordFans(g);
+  return g;
+}
+
+// Math.random gesperrt: Die Fans würfeln nur mit ihrem eigenen Zufall
+const echt = Math.random;
+Math.random = () => {
+  throw new Error('Math.random');
+};
+const gesehen = new Set();
+const gegeben = new Set();
+let antworten = 0;
+try {
+  for (let seed = 1; seed <= 300; seed++) {
+    const g = spiel();
+    g.fans.reset(seed);
+    const here = g.fans.here.map((f) => f.name);
+    ok(here.length >= DISCORD_CFG.come[0] && here.length <= DISCORD_CFG.come[1] && new Set(here).size === here.length, `Saat ${seed}: ${here}`);
+    ok(here.every((n) => ALLE.has(n) && n !== 'moonshiner1949'), `Saat ${seed}: unbekannter Name ${here}`);
+    here.forEach((n) => gesehen.add(n));
+    const h2 = spiel();
+    h2.fans.reset(seed);
+    ok(h2.fans.here.map((f) => f.name).join() === here.join(), `Saat ${seed}: nicht dieselben`);
+    // ein Stream: erst langsam, dann eine Folge, dann schnell, eine Durchsage, ein Zuschlag – jeder Moment zweimal
+    for (let i = 0; i < 600; i++) g.tick(0.5);
+    ok(!g.said.some((s) => s.text !== '❤'), `Saat ${seed}: Antwort ohne ihren Moment: ${g.said.map((s) => s.text)}`);
+    g.player.kmh = 140;
+    g.tv = {};
+    for (let i = 0; i < 20; i++) g.tick(0.5);
+    ok(!g.said.some((s) => s.text !== '❤'), `Saat ${seed}: schnell in der Folge oder Folge noch nicht vorbei`);
+    g.tv = null;
+    g.player.kmh = 100;
+    for (let i = 0; i < 20; i++) g.tick(0.5);
+    g.player.kmh = 140;
+    for (let i = 0; i < 6; i++) g.tick(0.5);
+    for (let k = 0; k < 2; k++) {
+      g.fans.moment('durchsage', 3);
+      g.fans.moment('zuschlag', 2.5);
+      g.tv = {};
+      g.tick(0.5);
+      g.tv = null;
+      for (let i = 0; i < 60; i++) g.tick(0.5);
+    }
+    for (let i = 0; i < 1000; i++) g.tick(1);
+    const herzen = g.said.filter((s) => s.text === '❤').map((s) => s.name);
+    const sollHerz = here.filter((n) => DISCORD_HERZEN.includes(n));
+    ok(herzen.length === sollHerz.length && sollHerz.every((n) => herzen.includes(n)), `Saat ${seed}: Herzen ${herzen} statt ${sollHerz}`);
+    const texte = g.said.filter((s) => s.text !== '❤');
+    for (const a of DISCORD_ANTWORTEN) {
+      const n = texte.filter((s) => s.name === a.name).length;
+      ok(n === (here.includes(a.name) ? 1 : 0), `Saat ${seed}: ${a.name} schrieb ${n}-mal`);
+      if (a.antwort) {
+        const m = texte.filter((s) => s.name === a.antwort.name);
+        const vor = texte.find((s) => s.name === a.name);
+        ok(m.length === (vor ? 1 : 0) && (!vor || m[0].t > vor.t), `Saat ${seed}: ${a.antwort.name} ohne oder vor ${a.name}`);
+      }
+    }
+    antworten += texte.length;
+    for (const s of texte) ok(Object.entries(WOERTLICH).some(([n, t]) => n === s.name && s.text.includes(t)), `Saat ${seed}: ${s.name}: ${s.text}`);
+    // was sie geben
+    const geber = [];
+    for (let i = 0; i < 80; i++) for (const art of ['spende', 'sub', 'gift', 'vip']) {
+      const n = g.fans.gibt(art);
+      if (n) geber.push(n);
+    }
+    ok(geber.every((n) => here.includes(n)), `Saat ${seed}: Fremde geben: ${geber}`);
+    ok(here.every((n) => geber.includes(n)), `Saat ${seed}: nicht jeder gab etwas (${here} / ${[...new Set(geber)]})`);
+    geber.forEach((n) => gegeben.add(n));
+  }
+  // schnell zählt nur am Stück: kurz über, kurz unter, nie lang genug
+  const g = spiel();
+  for (let seed = 1; !g.fans.here.some((f) => f.name === 'Der_miese_Friese'); seed++) g.fans.reset(seed);
+  for (let i = 0; i < 400; i++) {
+    g.player.kmh = i % 6 < 5 ? 140 : 90;
+    g.tick(0.5);
+  }
+  ok(!g.said.some((s) => s.name === 'Der_miese_Friese'), 'Der_miese_Friese schreibt schon bei kurzen Spitzen');
+  g.player.kmh = 140;
+  for (let i = 0; i < 20; i++) g.tick(0.5);
+  ok(g.said.some((s) => s.name === 'Der_miese_Friese'), 'Der_miese_Friese schreibt nicht bei langem Tempo über 125');
+  ok(g.fans.gibt('nichts') === null, 'unbekannte Art gibt einen Namen');
+} finally {
+  Math.random = echt;
+}
+ok([...ALLE].filter((n) => n !== 'moonshiner1949').every((n) => gesehen.has(n)), `in 300 Streams nie da: ${[...ALLE].filter((n) => !gesehen.has(n))}`);
+ok([...gesehen].every((n) => gegeben.has(n)), 'nicht jeder gab je etwas');
+
+// im Spiel: der gewürfelte Name zuerst, dann erst die Fans (sonst verschiebt sich der Zufall des Streams)
+const stream = readFileSync(new URL('../src/game/parts/stream.js', import.meta.url), 'utf8');
+ok(/const name = viewerName\(\);\s*return g\.stamm\.donor\(\) \|\| g\.discord\?\.gibt\('spende'\) \|\| name;/.test(stream), 'Spende: Name nicht zuerst gewürfelt');
+ok(/const roll = viewerName\(\);\s*const name = this\.discord\?\.gibt\('vip'\) \|\| roll;/.test(stream), 'VIP: Name nicht zuerst gewürfelt');
+ok(/let name = viewerName\(\);[\s\S]{0,900}this\.discord\?\.gibt\(gift \? 'gift' : 'sub'\)/.test(stream), 'Abo: Name nicht zuerst gewürfelt');
+
+console.log(`Discord-Fans: ${gesehen.size} von ${ALLE.size - 1} kamen (moonshiner1949 nur als Antwort), ${antworten} Antworten in 300 Streams, ${checks} Prüfungen`);
+if (failed) {
+  console.error(`${failed} von ${checks} Prüfungen fehlgeschlagen`);
+  process.exit(1);
+}

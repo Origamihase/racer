@@ -43,10 +43,13 @@ const MEME_SHARE = 0.18;
 /** Der Satz ohne seine Stichworte: „[ab] Wir sind …“ → „Wir sind …“. */
 export const untag = (line) => (line.charCodeAt(0) === 91 ? line.slice(line.indexOf(']') + 2) : line);
 
-/** Name für eine Spende des Streams: gewürfelt wie immer, außer ein Stammgast gibt sie (Game.stamm.donor). */
+/**
+ * Name für eine Spende des Streams: gewürfelt wie immer, außer ein Stammgast gibt sie (Game.stamm.donor) oder einer der
+ * Discord-Fans (Game.discord.gibt, discordfans.js).
+ */
 function pickName(g) {
   const name = viewerName();
-  return g.stamm.donor() || name;
+  return g.stamm.donor() || g.discord?.gibt('spende') || name;
 }
 
 export class StreamPart {
@@ -192,6 +195,10 @@ export class StreamPart {
           e.months = regular.months;
         }
         const gift = e.kind === 'gift';
+        // ein neues oder verschenktes Abo kommt gern von einem der Discord-Fans (discordfans.js; eine Verlängerung nicht:
+        // seit wann sie abonniert haben, weiß das Spiel nicht)
+        const fan = e.kind === 'resub' ? null : this.discord?.gibt(gift ? 'gift' : 'sub');
+        if (fan) name = fan;
         const tier = e.tier > 1 ? ` (Stufe ${e.tier})` : '';
         // (ein Stammgast im ersten Stream hat einen Monat: Audit 11 R4-Q1, „schon 1 Monate dabei“)
         const monate = e.months === 1 ? 'einen Monat' : `${e.months} Monate`;
@@ -207,7 +214,9 @@ export class StreamPart {
         break;
       }
       case 'vip': {
-        const name = viewerName();
+        // (der Name wird trotzdem gewürfelt, damit der Zufall gleich bleibt; ein Discord-Fan wird gern VIP)
+        const roll = viewerName();
+        const name = this.discord?.gibt('vip') || roll;
         this.bot('james', e.amount > 7.99 ? `Neuer VIP im Live-Bereich: ${name} – und legt freiwillig ${fmtCent(e.amount)} hin! 👑`
           : `Neuer VIP im Live-Bereich: ${name} (${fmtCent(e.amount)} im Monat) 👑`);
         this.earn(e.amount, 'VIP-Abos');
@@ -324,6 +333,8 @@ export class StreamPart {
   updateCrew(dt) {
     const T = this.crewT;
     if (this.funkloch > 0) return;
+    // die Discord-Fans (discordfans.js): ihre Antworten, wenn sie passen
+    this.discord?.update(dt);
     const M = (r) => rand(r[0], r[1]) * 60;
     for (const k in T) T[k] -= dt;
     if (T.raid <= 0) {
