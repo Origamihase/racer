@@ -1461,8 +1461,15 @@ export class Trip {
       const pi = T && isFinite(T.km[st]) ? T.place[st] : -1;
       // (nicht der Ort, in dem der Wagen gerade fährt: Seine Säule liegt am Weg oder schon hinter ihm, und der Weg „zu
       // ihm“ führte aus dem Ort hinaus und irgendwo im Kreis wieder herein – länger, als der Abstecher rechnet; der
-      // Prüfstand zielwahl, Keim 515, fuhr so nach der Folge in Schweinfurt leer)
-      const here = this.section && this.section.kind === 'stadt' ? this.section.place : -1;
+      // Prüfstand zielwahl, Keim 515, fuhr so nach der Folge in Schweinfurt leer) – und auch nicht auf dem Zubringer
+      // aus ihm heraus (Abschnitt 'zub' mit back): Der Weg dorthin kehrt am Knoten nicht um, wer aus dem Ort einer
+      // Säule kommt, fährt dort zum Ziel weiter (leave2), und erst irgendwo dahinter wieder zurück – oder nie: Lag
+      // hinter dem Knoten eine Überfahrt, gab es drüben keinen Weg über Straßen zurück, der Abstecher blieb eingeplant,
+      // kein anderer Ladeplatz wurde mehr genannt („keine Ladesäule auf dem Weg“), und das Navi führte ziellos weiter,
+      // bis der Akku leer war (Rüttel-Probe vom 19.12.2026, Issue 236: zielwahl, Verschiebung 3, Keim 501, Arona auf
+      // Teneriffa)
+      const sec = this.section;
+      const here = sec && (sec.kind === 'stadt' || (sec.kind === 'zub' && sec.back)) ? (sec.place ?? -1) : -1;
       if (pi >= 0 && pi !== here && !found.some((r) => r.post === pi)) {
         const r = this.detourPost(pi);
         if (isFinite(r.km)) found.push({ park: -1, post: pi, name: postName(pi), node: places[pi].node, m: r.m, realM: r.realM, km: r.km, planned: false, fork: null, abstecher: true });
