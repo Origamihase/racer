@@ -150,7 +150,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 {
   ok(fountainIn({ name: 'Würzburg', goal: 'Marktbrunnen, Würzburg' }) === 'Marktbrunnen in Würzburg', 'fountainIn: Brunnen in Ort');
   ok(fountainIn({ name: 'Hanau', goal: 'Brunnen in Hanau' }) === 'Brunnen in Hanau', 'fountainIn: ohne eigenen Namen');
-  const sum = { bids: 0, late: 0, zuschlag: 0, cut: 0, arrivals: 0, announced: 0 };
+  const sum = { bids: 0, late: 0, zuschlag: 0, cut: 0, arrivals: 0, announced: 0, raus: 0, nachAusfahrt: 0 };
   // die Navi-Durchsage, die zum Zuschlag z („🔨 Zuschlag: Bieter · Betrag · Ort“) gehört
   const naviAnsage = (z, ort) => {
     const [wer, betrag] = (z ? z.text.slice('🔨 Zuschlag: '.length) : ' · ').split(' · ');
@@ -162,19 +162,35 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     const nv = game.navi;
     const bids = [];
     const overbid = nv.overbid.bind(nv);
+    // Die Ausfahrt zum Ziel (der Eigentümer am 19.12.2026: „Wenn die Autobahnabfahrt, passend zum Ziel abgefahren
+    // wurde, soll das Ziel nicht mehr überboten werden“): Die Probe merkt selbst, ob der Wagen seit dem letzten Gebot auf
+    // der Autobahn war und sie verlassen hat, ohne dass der Weg zum Ziel noch eine kennt – dann darf kein Gebot kommen.
+    let abSeit = false;
+    const raus = () => {
+      const T = sim.trip;
+      if (!abSeit || !nv.target || T.section.kind === 'ab') return false;
+      const P = T.plan();
+      return P.done && !P.legs.some((L) => L.s1 > T.s && L.sec.kind === 'ab');
+    };
     nv.overbid = (s, bidder, inc, target) => {
       const km = nv.target ? nv.km : Infinity;
-      bids.push({ t: game.t, km, phase: game.auction.phase, bidder, target });
+      bids.push({ t: game.t, km, phase: game.auction.phase, bidder, target, raus: raus() });
+      abSeit = sim.trip.section.kind === 'ab';
       return overbid(s, bidder, inc, target);
     };
     let tv = null;
     const arrivals = [];
-    for (let t = 0; t < 900 && sim.step(1); t++) {
+    // (25 Minuten: seit dem Ziel-Takt vom 19.12.2026 dauert die erste Runde im Schnitt 7 Minuten, jede weitere 10 bis 20)
+    for (let t = 0; t < 1500 && sim.step(1); t++) {
       if (game.tv && !tv) arrivals.push({ t: game.t, name: game.tv.name });
       tv = game.tv;
+      if (sim.trip.section.kind === 'ab') abSeit = true;
+      if (raus()) sum.raus++;
     }
     sum.bids += bids.length;
     for (const b of bids) {
+      ok(!b.raus, `${drv} ${seed}: Gebot um ${b.t.toFixed(0)} s, nachdem der Wagen die Ausfahrt zum Ziel genommen hatte`);
+      if (b.raus) sum.nachAusfahrt++;
       if (!(b.km > AUKTION.lock) || b.phase !== 'offen') sum.late++;
       ok(b.km > AUKTION.lock && b.phase === 'offen', `${drv} ${seed}: Gebot bei ${b.km.toFixed(1)} km (${b.phase}) um ${b.t.toFixed(0)} s – nach dem Zuschlag`);
     }
@@ -186,6 +202,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     ok(james.length === bids.length, `${drv} ${seed}: ${bids.length} Gebote, aber ${james.length} im Chat`);
     for (const z of zs) ok(/^🔨 Zuschlag: .+ · [\d.]+\s€ · .+$/.test(z.text) && z.at.target, `${drv} ${seed}: Zuschlag ohne Gewinner, Betrag oder Ziel: ${z.text}`);
     sum.cut += log.chat.filter((c) => c.text.includes('Das Rennen ist entschieden')).length;
+    sum.ausfahrt = (sum.ausfahrt || 0) + log.chat.filter((c) => c.text.includes('Die Ausfahrt ist genommen')).length;
     // jede Ankunft: Vorher fiel der Zuschlag, und OMI hat genau dieses Ziel als neues Ziel angesagt
     for (const a of arrivals) {
       sum.arrivals++;
@@ -199,8 +216,9 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
       ok(ok2, `${drv} ${seed}: Ankunft in ${a.name} nach „${z ? z.text : '–'}“, aber OMI sagte zuletzt „${said ? said.text : '–'}“`);
     }
   }
-  ok(sum.zuschlag >= 6 && sum.arrivals >= 4, `Auktion zu wenig geprüft: ${sum.zuschlag} Zuschläge, ${sum.arrivals} Ankünfte`);
-  console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät) · ${sum.zuschlag} Zuschläge (${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
+  ok(sum.zuschlag >= 6 && sum.arrivals >= 4 && sum.raus >= 60, `Auktion zu wenig geprüft: ${sum.zuschlag} Zuschläge, ${sum.arrivals} Ankünfte, ${sum.raus} s hinter der Ausfahrt zum Ziel`);
+  ok(sum.ausfahrt >= 1, `Nur ${sum.ausfahrt} Zuschläge an der Ausfahrt`);
+  console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät), ${sum.nachAusfahrt} nach der Ausfahrt zum Ziel (${sum.raus} s dahinter beobachtet) · ${sum.zuschlag} Zuschläge (${sum.ausfahrt} an der Ausfahrt, ${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
 }
 
 // --- Bieterduell endet beim Ziel, das schon angesagt war ------------------------------------------------------------
@@ -487,9 +505,13 @@ function folgenMitschreiben(game, log, seed, episodes) {
 {
   const T = DATA.CHAT.troedel;
   const why = new Map();
-  for (const k of ['steht', 'langsam', 'runde']) for (const line of T[k]) why.set(line, k);
+  for (const k of ['steht', 'langsam', 'runde', 'rechts']) for (const line of T[k]) why.set(untag(line), k);
   ok(Object.values(T).every((pool) => pool.length >= 5) && [...why.keys()].every((l) => /trödel/i.test(l)), 'Trödeladam: zu wenige Sätze, oder einer ohne den Namen');
-  const sum = { troedler: 0, zuegig: 0, steht: 0, langsam: 0, runde: 0, echo: 0, mins: 0 };
+  // „Trödel Mini Adam“ (der Eigentümer, 19.12.2026, „A + D“): der Name steht in jedem Anlass, die Sätze für die rechte
+  // Spur tragen alle ihre Stichworte
+  ok(['steht', 'langsam', 'runde', 'rechts', 'echo'].every((k) => T[k].some((l) => l.includes('Trödel Mini Adam'))), 'Trödel Mini Adam fehlt in einem Anlass');
+  ok(T.rechts.every((l) => l.startsWith('[ab rechts troedelt] ')), 'Ein Satz zu „Trödel Mini Adam rechts“ ohne seine Stichworte');
+  const sum = { troedler: 0, zuegig: 0, steht: 0, langsam: 0, rechts: 0, runde: 0, echo: 0, mins: 0 };
   // (Startwerte: Wer die Länge der BrunnenTV-Folge oder die Listen ändert, aus denen das Spiel würfelt, verschiebt, wann
   // der Trödler steht und wohin er fährt – mit Folgen von 12 s rief der Chat bei Startwert 3 nur einmal: Ein Funkloch
   // setzte die Standzeit 0,2 s vor dem Ruf zurück, und kein Ziel danach war langsam genug; seitdem Startwert 5)
@@ -526,6 +548,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
         if (k === 'steht') ok(c.at.kmh < 3 && !c.at.tv && !c.at.stopping, `Seed ${seed}: „${c.text}“ bei ${c.at.kmh.toFixed(0)} km/h${c.at.tv ? ' in der Folge' : ''}`);
         if (k === 'langsam') ok(c.at.target && !c.at.tv && !c.at.stopping, `Seed ${seed}: „${c.text}“ ohne Fahrt zum Ziel`);
         if (k === 'runde') ok(arrivals.some((a) => c.t - a > 0 && c.t - a < 8), `Seed ${seed}: „${c.text}“ ohne Ankunft kurz davor (${c.t.toFixed(0)} s)`);
+        if (k === 'rechts') ok(['ab', 'rechts', 'troedelt'].every((f) => c.at.facts.includes(f)) && !c.at.stuck, `Seed ${seed}: „${c.text}“, aber er fährt nicht rechts und trödelt (${c.at.facts.join(' ')})`);
       }
     }
   }
@@ -546,8 +569,43 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(!!call && call.at.kmh < 3 && !call.at.tv && !call.at.stopping && call.t - t0 >= TROEDEL.stand, `Trödeladam: Der stehende Wagen hört ihn nicht (${call ? call.t - t0 : 'nie'})`);
     if (call) sum.steht++;
   }
+  // „Trödel Mini Adam“ rechts (TROEDEL.rechts): Er rollt auf der Autobahn ganz rechts mit 80 km/h – nach gut
+  // TROEDEL.rechts Sekunden ruft ihn der Chat so; in der Mitte bei 80 und rechts bei 130 nicht. Und der Abspann trägt
+  // den Titel, sobald ihn der Chat TROEDEL.titel-mal beim Trödeln erwischt hat
+  {
+    // (x: Spur von rechts gezählt, 0 = die rechteste befahrbare; erst fährt der Bot bis auf die Autobahn)
+    const fahre = (spur, kmh, secs) => {
+      const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
+      const { game, log } = sim;
+      for (let t = 0; t < 900 && (game.offAutobahn || game.roadKind() !== 'ab' || game.tv || game.halt); t += 0.5) sim.step(0.5);
+      const p = game.player;
+      const t0 = game.t;
+      let auf = 0;
+      for (let t = 0; t < secs; t += 1 / 30) {
+        const lanes = p.lanes.filter((x) => x !== p.limits.extraLane).sort((a, b) => b - a);
+        p.x = lanes[Math.min(spur, lanes.length - 1)];
+        p.speed = kmh / 3.6;
+        sim.step(1 / 30);
+        if (!game.offAutobahn && game.roadKind() === 'ab') auf += 1 / 30;
+      }
+      return { game, t0, auf, calls: log.chat.filter((c) => c.t > t0 && why.get(c.text) === 'rechts') };
+    };
+    const r = fahre(0, 80, 40);
+    ok(r.auf > 39 && r.calls.length === 1 && r.calls[0].t - r.t0 >= TROEDEL.rechts - 0.5, `Trödel Mini Adam rechts mit 80 km/h: ${r.calls.length} Rufe (${r.auf.toFixed(0)} s auf der Autobahn)`);
+    ok(fahre(1, 80, 40).calls.length === 0, 'Trödel Mini Adam rechts, obwohl er eine Spur weiter links fährt');
+    ok(fahre(0, 130, 40).calls.length === 0, 'Trödel Mini Adam rechts, obwohl er 130 km/h fährt');
+    const abspann = (n) => {
+      const g = makeStream({ driver: DRIVERS.mittel, seed: 7 }).game;
+      g.troedel.n = n;
+      g.end('ende');
+      return g.over && g.over.troedel;
+    };
+    const ohne = abspann(TROEDEL.titel - 1);
+    const mit = abspann(TROEDEL.titel);
+    ok(ohne && !ohne.titel && mit && mit.titel && mit.n === TROEDEL.titel, `Abspann-Titel Trödel Mini Adam: ${JSON.stringify(ohne)} / ${JSON.stringify(mit)}`);
+  }
   ok(sum.troedler >= 5, `Trödeladam: Der Trödler hört ihn in drei Streams zu 15 min nur ${sum.troedler}×`);
-  ok(sum.steht > 0 && sum.langsam > 0, `Trödeladam: zu wenig Anlässe geprüft (steht ${sum.steht}, langsam ${sum.langsam})`);
+  ok(sum.steht > 0 && sum.langsam + sum.rechts > 0, `Trödeladam: zu wenig Anlässe geprüft (steht ${sum.steht}, langsam ${sum.langsam}, rechts ${sum.rechts})`);
   // eine vertrödelte Runde (Urteil am Ziel unter TROEDEL.round): Der Chat sagt es kurz nach der Ankunft, in der Folge
   {
     const sim = makeStream({ driver: DRIVERS.mittel, seed: 4, endless: true });
@@ -566,7 +624,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(t0 > 0 && r.length === 1 && r[0].at.tv && r[0].t - t0 > 2.8 && r[0].t - t0 < 4.2, `Vertrödelte Runde: ${r.length} Sätze nach der Ankunft um ${t0.toFixed(0)} s`);
     sum.runde += r.length;
   }
-  console.log(`  Trödeladam: der Trödler ${sum.troedler}× in ${sum.mins.toFixed(0)} min (steht ${sum.steht}, langsam ${sum.langsam}, Runde ${sum.runde}; ${sum.echo} Echos aus dem Chat), der zügige Fahrer ${sum.zuegig}×`);
+  console.log(`  Trödeladam: der Trödler ${sum.troedler}× in ${sum.mins.toFixed(0)} min (steht ${sum.steht}, langsam ${sum.langsam}, rechts ${sum.rechts}, Runde ${sum.runde}; ${sum.echo} Echos aus dem Chat), der zügige Fahrer ${sum.zuegig}×`);
 }
 
 // --- Ansagen stimmen: Stichworte für Behauptungen über den Moment --------------------------------------------------

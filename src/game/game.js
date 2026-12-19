@@ -20,6 +20,7 @@ import { WaveRule, WAVE, chatGap } from './wave.js';
 import { StreamGags } from './gags.js';
 import { Memes } from './memes.js';
 import { Stammgaeste } from './stamm.js';
+import { DiscordFans } from './discordfans.js';
 import { Wetten } from './wetten.js';
 import { Lava } from './lava.js';
 import { Linksfahrt } from './linksfahrt.js';
@@ -34,7 +35,7 @@ import { Durchsagen, DS } from './durchsagen.js';
 import { SpurWetterPart } from './parts/spur-wetter.js';
 import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
 import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
-import { StreamPart, LAGE_SHARE, QUOTE_DT, untag } from './parts/stream.js';
+import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
 import { reportError } from '../ui/errorbox.js';
@@ -143,6 +144,8 @@ export class Game {
     this.memes = new Memes(this);
     // die Stammzuschauer mit Gedächtnis (stamm.js): eigener Zufall, ihr Gedächtnis steht im Spielstand (save.stamm)
     this.stamm = new Stammgaeste(this);
+    // die Discord-Fans (discordfans.js): echte Leute aus dem SkylineTV-Discord, eigener Zufall
+    this.discord = new DiscordFans(this);
     this.wetten = new Wetten(this);
     // „Der Boden ist Lava“ (lava.js): mit eigenem Zufall
     this.lava = new Lava(this);
@@ -267,12 +270,14 @@ export class Game {
     this.heyOmiN = 0;
     // die SkylineTV-Hymne am Ortsschild (ziel.js hymneAmZiel): an welchen Zielorten schon gewürfelt
     this.hymneOrte = new Set();
+    this.verenaHerz = false; // das Live-Herz (stream.js updateCrew, src/verena.js) hat in diesem Stream geschrieben
     this.herzMuenchen = false; // das Münchner Herz (ziel.js announceTarget) hat in diesem Stream geschrieben
     this.heizung = { temp: false, sitz: false, beifahrer: false };
     // (Prüfstände setzen stammSeed, damit jeder Lauf gleich ist; im Spiel würfeln die Stammgäste je Stream neu. Die
     // Klammern: Audit 9, Befund N3, 16.12.2026 – ohne sie galt ^ 0x5a17 nur der Uhr, und mit stammSeed würfelten die
     // Stammgäste dieselbe Folge wie die Gags; im Spiel bleibt der Keim derselbe)
     this.stamm.reset((this.stammSeed ?? this.streamT) ^ 0x5a17);
+    this.discord.reset((this.stammSeed ?? this.streamT) ^ 0xd15c);
     // Spontan-Wetten (wetten.js): ebenso mit eigenem Zufall
     this.wetten.reset((this.stammSeed ?? this.streamT) ^ 0x3e77);
     this.lava.reset((this.stammSeed ?? this.streamT) ^ 0x1a7a);
@@ -346,6 +351,7 @@ export class Game {
     this.dsHold = 0; // bis dahin hält eine Durchsage außer der Reihe die Lücke vor dem Sprachstudio frei (extraDurchsage)
     this.sammel = null;
     this.duel = null;
+    this.fern = null; // das Fernziel dieses Streams, solange es angesteuert wird (ziel.js fernziel)
     // für den Abspann: die größte Spende, wer wie viel gespendet und geboten hat (Summe und Anzahl je Name), wer wie
     // viele Abos verschenkt hat, wer neu VIP geworden ist und wer mit wie vielen Leuten geraidet hat
     this.fans = { gifts: {}, vips: [], donors: {}, bids: {}, raids: {} };
@@ -414,8 +420,9 @@ export class Game {
     // wie dort maxHits), schalten es ab
     this.verhaftbar = true;
     this.shoulderWarned = false;
-    // Trödeladam (TROEDEL): Sekunden im Stand und unter dem Tempo des Navis, wann der Chat ihn zuletzt so nannte
-    this.troedel = { standT: 0, slowT: 0, lastT: -99, n: 0 };
+    // Trödeladam (TROEDEL): Sekunden im Stand, unter dem Tempo des Navis und rechts trödelnd, wann der Chat ihn zuletzt so
+    // nannte und wie oft (n, für den Titel im Abspann)
+    this.troedel = { standT: 0, slowT: 0, rechtsT: 0, lastT: -99, n: 0 };
     this.lastHugo = 0;
 
     this.scenery.reset();
@@ -1221,6 +1228,8 @@ export class Game {
       memes: this.memes.report(),
       // … und die Kaugummiautomaten (kaugummi.js report: Runden, Ziehungen, Scambetrug, Ausgaben)
       kaugummi: this.kaugummi.report(),
+      // wie oft der Chat ihn Trödeladam / Trödel Mini Adam rief; ab TROEDEL.titel trägt der Abspann den Titel
+      troedel: { n: this.troedel.n, titel: this.troedel.n >= TROEDEL.titel },
       beruf: berufFor(km),
       clock: fmtClock(this.clock),
     };

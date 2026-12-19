@@ -34,6 +34,16 @@ function closeLoop(g, m, nn) {
   return g;
 }
 
+/**
+ * Scrollräder auf den Speichen (Testfahrt 19.12.2026: „Elemente im Cockpit flimmern leicht“, die beiden Scrollräder).
+ * Die Rolle war Klavierlack mit 18 Riffeln auf nur 36 Ecken rundherum: Jede Riffel bestand aus einer Kante nach außen
+ * und einer nach innen, die Flächen dazwischen standen im Zickzack, und jede warf den Himmel als eigenen hellen
+ * Glanzpunkt zurück. Wackelte der Kopf beim Fahren um einen Bildpunkt, sprangen diese Punkte von Riffel zu Riffel –
+ * die Rolle glitzerte. Jetzt ist sie mattes Gummi (wie beim Vorbild), jede Riffel eine flache, weiche Welle aus vier Ecken,
+ * und der Satinring ist rund (10 statt 6 Ecken im Querschnitt), damit sein Glanz nicht von Facette zu Facette springt.
+ */
+export const SCROLLRAD = { riffeln: 18, ecken: 72, tiefe: 0.02, ringEcken: 10 };
+
 /** Querschnitt des Kranzes: weich gerundet, zum Fahrer etwas dicker. */
 function rimSection(seg) {
   const { tr, td } = WHEEL;
@@ -101,7 +111,7 @@ export function buildWheelParts(L) {
       trim.push(v3(s * (0.046 + t * (R - 0.046)), -0.011 - 0.006 * t * t - (0.0215 - 0.006 * t) + 0.0016, 0.0062 - 0.01 * t + 0.004));
     }
     L.satin.push(prep(sweep(trim, () => ring(0.0016, 0.0018, 8), { up: v3(0, 0, 1) }), PAL.satin));
-    // Scrollrad in einer runden Mulde: Mulde (dunkel), Rad mit Riffeln (Klavierlack), Ring in Satin
+    // Scrollrad in einer runden Mulde: Mulde (dunkel), Rad mit Riffeln (mattes Gummi, SCROLLRAD), Ring in Satin
     const cx = s * 0.093;
     const cy = -0.0122;
     // Vorderfläche der Speiche an dieser Stelle (Mittellinie + Dicke) plus etwas Luft, damit Mulde und Ring
@@ -109,20 +119,20 @@ export function buildWheelParts(L) {
     const cz = 0.006 - 0.01 * ((0.093 - 0.046) / (R - 0.042)) + 0.0085 + 0.0012;
     const well = lathe([[0, 0], [0.0102, 0], [0.0112, 0.0014, 0.0008], [0.0122, 0.0016]], 28);
     L.gloss.push(prep(place(well, cx, cy, cz - 0.0018, Math.PI / 2), PAL.deep));
-    const ringG = new THREE.TorusGeometry(0.0115, 0.0011, 6, 32);
+    const ringG = new THREE.TorusGeometry(0.0115, 0.0011, SCROLLRAD.ringEcken, 40);
     L.satin.push(prep(place(ringG, cx, cy, cz), PAL.satin));
-    // Rolle mit waagerechter Achse, die nur ein Stück aus der Mulde schaut; Riffeln rundherum
-    const roll = lathe([[0, -0.0036], [0.0066, -0.0036, 0.0012], [0.0074, 0, 0.002], [0.0066, 0.0036, 0.0012], [0, 0.0036]], 36, 2);
+    // Rolle mit waagerechter Achse, die nur ein Stück aus der Mulde schaut; Riffeln rundherum als weiche Wellen
+    const roll = lathe([[0, -0.0036], [0.0066, -0.0036, 0.0012], [0.0074, 0, 0.002], [0.0066, 0.0036, 0.0012], [0, 0.0036]], SCROLLRAD.ecken, 2);
     const pos = roll.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
-      const k = 1 + 0.07 * Math.max(0, Math.cos(Math.atan2(x, z) * 18)) * Math.min(1, Math.hypot(x, z) / 0.0066);
+      const k = 1 + SCROLLRAD.tiefe * (1 + Math.cos(Math.atan2(x, z) * SCROLLRAD.riffeln)) * Math.min(1, Math.hypot(x, z) / 0.0066);
       pos.setX(i, x * k);
       pos.setZ(i, z * k);
     }
     roll.computeVertexNormals();
-    L.gloss.push(prep(place(roll, cx, cy, cz - 0.0042, 0, 0, Math.PI / 2), PAL.gloss));
+    L.soft.push(prep(place(roll, cx, cy, cz - 0.0042, 0, 0, Math.PI / 2), PAL.gloss));
   }
   // untere Speiche
   {

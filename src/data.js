@@ -501,12 +501,12 @@ export const GAGS = {
       'Mitleidskauf, wie im Stream 😂', 'Lokal einkaufen, Herr Adam 👏'],
   },
   // „Mysteryboxen“: Ein Zuschauer schenkt eine (James nennt ihn im Chat); am Rand oben wackelt sie, dann springt sie
-  // auf (inhalt: [Art, Text] – kurz wie jeder Hinweis am Rand; sound bimmelt, konfetti regnet im Wagen, den witz
+  // auf (inhalt: [Art, Text] – kurz wie jeder Hinweis am Rand; sound bimmelt (Konfetti nicht mehr: SAMMELAKTIONEN), den witz
   // erzählt der Schenker danach im Chat), der Chat fiebert mit (chat) und freut sich (danach)
   mystery: {
     james: '🎁 {name} schenkt Mini Adam eine Mysterybox!',
     inhalt: [['sticker', 'Sticker »Brunnenfreund« ✨'], ['sticker', 'Sticker »Herr Schönnbrun« 🎩'], ['sound', 'Chat-Sound »Bimmel hurra« 🔔'],
-      ['witz', 'ein Brunnenwitz 😄'], ['konfetti', 'Konfetti für den Tesla 🎉'],
+      ['witz', 'ein Brunnenwitz 😄'],
       ['ding', 'ein Kühlschrankmagnet mit Brunnen 🧲'], ['ding', 'eine Rolle Pfefferminz 🍬'], ['ding', 'ein 0-Euro-Schein 💶'],
       ['ding', 'ein Gutschein für einmal Wischen 🌧️']],
     chat: ['MYSTERYBOX! 🎁', 'Was ist drin?? 👀', 'Aufmachen, aufmachen! 🎁', 'Mysterybox-Unboxing live 😂'],
@@ -559,9 +559,11 @@ export const BRUNNEN_DEBATTE = {
   ],
 };
 
-// Sammelaktionen: Der Chat legt zusammen, bis das Ziel erreicht ist – dann passiert es
+// Sammelaktionen: Der Chat legt zusammen, bis das Ziel erreicht ist – dann passiert es. (Ohne „Konfetti-Regen im
+// Tesla“ seit 19.12.2026, der Eigentümer: „Konfetti wird aktuell sehr random und ohne ersichtlichen Grund eingesetzt.
+// Auch, wenn gar keine Konfetti-Kanone gekauft wurde.“ – Konfetti gibt es nur noch aus der gekauften Kanone an jedem
+// erreichten Navi-Ziel, wie der Shop sagt; ebenso fiel es aus der Mysterybox und beim Zuschauerrekord weg.)
 export const SAMMELAKTIONEN = [
-  { id: 'konfetti', name: 'Konfetti-Regen im Tesla' },
   { id: 'hupen', name: 'Hupkonzert' },
   { id: 'kofferraum', name: 'Kofferraum-Party' },
   { id: 'frosch', name: 'Frosch-Alarm' },
@@ -723,18 +725,30 @@ export const CHAT = {
     '„Ich vertusche seit drei Stunden, dass ich keine Ahnung von Autos habe“ 😂', 'Quittung? Betriebsausgabe! 🧾'],
   heil: ['Keine Kratzer, keine Rechnung ✨', 'Sauber gefahren!', 'Die Werkstatt hat heute frei 😎',
     'Ohne eine Schramme 👏', 'Diesmal ganz ohne „Ich hab nichts gemacht!“ 😇'],
-  // Trödeladam (game.js TROEDEL): wenn er lange steht, lange langsam ist oder eine Runde vertrödelt hat – freundlich
-  // geneckt, je Anlass eigene Sätze, dazu manchmal ein Echo aus dem Chat
+  // Trödeladam (game.js TROEDEL): wenn er lange steht, lange langsam ist, rechts auf der Autobahn trödelt oder eine
+  // Runde vertrödelt hat – freundlich geneckt, je Anlass eigene Sätze, dazu manchmal ein Echo aus dem Chat. Der
+  // Spitzname ist echt: Adam selbst, „Die Community nennt mich Trödeladam“ (https://youtu.be/CP-taJM775s?t=926), dazu
+  // das Fan-Lied „Trödel-Adam“ (https://clips.twitch.tv/KathishUnsightlyLlamaFeelsBadMan-VYArhMC7cfRnYCbO). Für den
+  // Plüschmann heißt er auch „Trödel Mini Adam“ (der Eigentümer, 19.12.2026: „A + D“).
   troedel: {
-    steht: ['Trödeladam! 🐌', 'Trödeladam, der Brunnen läuft nicht weg … wir aber auch nicht 😅', 'Steht der Wagen, oder ruckelt mein Stream? Ach so, Trödeladam 😅',
+    // rechts: auf der rechten Spur der Autobahn, langsam (Stichworte ab rechts troedelt, ereignisse.js; jeder Satz
+    // trägt sie, wie jede Zeile, die behauptet, wie er fährt). Der Eigentümer, 19.12.2026: „Ich würde bei dem Satz
+    // erwarten, dass Mini Adam wirklich auf der rechten Spur fährt und trödelt. ‚Trödel Mini Adam‘ soll übrigens auch
+    // ins Spiel“. Im Linksverkehr tauscht seiten() die Seiten (stream.js troedeln).
+    rechts: ['[ab rechts troedelt] Trödel Mini Adam auf der rechten Spur 🐌', '[ab rechts troedelt] Rechts ist richtig. Aber so langsam, Trödel Mini Adam? 🐢',
+      '[ab rechts troedelt] Rechtsfahrgebot erfüllt, Tempo vergessen: Trödel Mini Adam 😂', '[ab rechts troedelt] Trödel Mini Adam fährt rechts und genießt die Aussicht 📸',
+      '[ab rechts troedelt] Die Community nennt ihn nicht umsonst Trödel Mini Adam 🐌', '[ab rechts troedelt] Trödel Mini Adam rechts, und alle ziehen vorbei 🐌',
+      '[ab rechts troedelt] Trödel Mini Adam, das Fan-Lied schreibt sich gerade von selbst 🎵'],
+    steht: ['Trödeladam! 🐌', 'Trödel Mini Adam! 🐌', 'Trödeladam, der Brunnen läuft nicht weg … wir aber auch nicht 😅', 'Steht der Wagen, oder ruckelt mein Stream? Ach so, Trödeladam 😅',
       'Trödeladam macht Pause. Schon wieder 😂', 'Hallo? Trödeladam? Die Straße wartet!', 'Trödeladam parkt wie ein Profi 🅿️',
       'Ich hol mir schnell Pommes, Trödeladam steht ja eh 🍟'],
-    langsam: ['TRÖDELADAM 🐌', 'Trödeladam, das Navi schläft gleich ein 😴', 'Sogar die Schnecken überholen uns, Trödeladam 🐌',
+    langsam: ['TRÖDELADAM 🐌', 'TRÖDEL MINI ADAM 🐌', 'Trödel Mini Adam, das Navi rechnet schon neu 😴', 'Trödeladam, das Navi schläft gleich ein 😴', 'Sogar die Schnecken überholen uns, Trödeladam 🐌',
       'Trödeladam auf Sightseeing-Tour 📸', 'Gas ist rechts, Trödeladam 😂', 'Gemütlich, Trödeladam, sehr gemütlich 🐢',
       'Das Navi hat die Ankunftszeit gerade nach hinten geschoben, Trödeladam'],
     runde: ['Trödeladam ist angekommen. Endlich 😂', 'Rekord im Trödeln, Trödeladam 🏆🐌', 'Da ist er ja, unser Trödeladam ⛲',
-      'Für die Runde gibt es den Trödelpokal 🐌', 'Trödeladam hat den Brunnen gefunden. Irgendwann.'],
-    echo: ['🐌🐌🐌', 'Trödeladam 😂', 'Hahaha Trödeladam', 'Trödeladam, der neue Spitzname?', '#Trödeladam', 'Trödeladam forever 🐌'],
+      'Für die Runde gibt es den Trödelpokal 🐌', 'Trödeladam hat den Brunnen gefunden. Irgendwann.', 'Trödel Mini Adam ist auch schon da 😂'],
+    echo: ['🐌🐌🐌', 'Trödeladam 😂', 'Hahaha Trödeladam', 'Trödeladam, der neue Spitzname?', '#Trödeladam', 'Trödeladam forever 🐌',
+      'Trödel Mini Adam 😂', '#TrödelMiniAdam'],
   },
   // am Ziel vorbeigefahren (kommt mit der Karte und ihren echten Ausfahrten)
   missedTarget: ['Die Ausfahrt war DA 😭', 'Vorbei … so nah dran', 'Das Navi weint leise', 'Nächste Ausfahrt dann, ja?',
@@ -1275,7 +1289,8 @@ export const STUDIO = {
         'Beim Funkloch haben alle F geschrieben, das wirkt noch nach.'],
       verpasst: ['Dem verpassten Ziel trauern sie noch nach.', 'Die Ausfahrt von eben lässt sie nicht los.'],
       strafe: ['Das Verwarngeld fanden sie nicht so lustig.', 'Die Polizei Gifhorn war ihnen einmal zu oft zu Besuch.'],
-      troedel: ['Im Chat heißt er gerade Trödeladam.', 'Der Chat hat einen neuen Spitznamen verteilt: Trödeladam.', 'Trödeladam, sagen sie. Liebevoll, aber deutlich.'],
+      troedel: ['Im Chat heißt er gerade Trödeladam.', 'Der Chat hat einen neuen Spitznamen verteilt: Trödeladam.', 'Trödeladam, sagen sie. Liebevoll, aber deutlich.',
+        'Im Chat heißt er gerade Trödel Mini Adam.'],
     },
   },
   // Kassensturz zwischendurch ({summe}) …
@@ -1868,6 +1883,9 @@ export const SPEICHER_ERKLAERUNG = {
  *   einmal je Stream herzMuenchen, herzAfter Sekunden nach der Navi-Durchsage. Wer es weiß, versteht es: Verena erzählt
  *   auf ihrem Twitch-Kanal von „unserem Date, was gar kein Date war“ in einer Münchner Hotellobby
  *   (https://www.twitch.tv/videos/2906839726 ab 1:10:44); Kennenlernen und erster Kuss dürfen ins Spiel (Besitzer, 02.12.).
+ * - Das Live-Herz (der Besitzer, 19.12.2026): Ist Verena gerade selbst auf Twitch live (https://www.twitch.tv/verena,
+ *   gefragt nur in ruhigen Momenten, src/verena.js), schreibt ein Zuschauer einmal je Stream verenaLive (Wortlaut vom
+ *   Besitzer, 19.12.), frühestens verenaAb Sekunden nach dem Start; der rote Punkt ist Twitchs Live-Zeichen.
  */
 export const CREW = {
   knolli: 'König Knolli',
@@ -1879,6 +1897,7 @@ export const CREW = {
   back: ['IceBonbon', 'Muyinnchen'], backAfter: 1.6,
   heart: '❤', heartEvery: [7, 14],
   herzMuenchen: 'Hotellobby? ❤', herzAfter: 7,
+  verenaLive: '🔴 Oh, Verena ist gerade live ❤', verenaAb: 90,
 };
 export const CREW_LINES = {
   raid: 'Raid! {name} kommt mit {n} Leuten vorbei. Willkommen!',

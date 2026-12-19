@@ -110,7 +110,7 @@ function episodes(sim, n, secs = 2400) {
   let tv = null;
   for (let t = 0; t < secs && out.length < n; t += 0.5) {
     sim.step(0.5);
-    if (sim.game.tv && !tv) tv = { t0: sim.game.tv.t0, t1: Infinity, rubrik: sim.game.tv.rubrik, frage: null };
+    if (sim.game.tv && !tv) tv = { t0: sim.game.tv.t0, t1: Infinity, rubrik: sim.game.tv.rubrik, frage: null, finale: !!sim.game.tv.finale };
     if (sim.game.tv && tv) {
       tv.frage = sim.game.tv.frage || tv.frage;
       tv.reporter = sim.game.tv.reporter || tv.reporter;
@@ -133,6 +133,10 @@ function episodes(sim, n, secs = 2400) {
     const eps = episodes(sim, force ? 2 : 4);
     ok(eps.length >= 2, `Seed ${seed}: nur ${eps.length} Folgen`);
     for (const e of eps) {
+      // (das Staffelfinale am Schönen Brunnen hat seine eigene Folge: Herr Schönnbrun erzählt und fragt „Ist das ein
+      // schöner Brunnen?“, die Zeit der Folge steht dabei still – finale.js, geprüft in brunnen-, journey- und
+      // spezialfolgen-test. Seit dem Ziel-Takt vom 19.12.2026 erreicht Keim 11 Nürnberg in dieser Probe.)
+      if (e.finale) continue;
       const inside = (t) => t >= e.t0 && t <= e.t1 + 0.01;
       const at = (x) => x.t - e.t0;
       const says = log.say.filter((x) => inside(x.t));
@@ -205,6 +209,10 @@ function episodes(sim, n, secs = 2400) {
       if (game.weather.active) rain.push(game.t);
     }
     for (const e of eps) {
+      // (das Staffelfinale am Schönen Brunnen hat seine eigene Folge: Herr Schönnbrun erzählt und fragt „Ist das ein
+      // schöner Brunnen?“, die Zeit der Folge steht dabei still – finale.js, geprüft in brunnen-, journey- und
+      // spezialfolgen-test. Seit dem Ziel-Takt vom 19.12.2026 erreicht Keim 11 Nürnberg in dieser Probe.)
+      if (e.finale) continue;
       const inside = (t) => t >= e.t0 && t <= e.t1 + 0.01;
       const at = (x) => x.t - e.t0;
       const says = log.say.filter((x) => inside(x.t));

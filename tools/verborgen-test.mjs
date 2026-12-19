@@ -33,6 +33,9 @@ const endHere = /\n    endHere: \(\) => \{\n([\s\S]*?)\n    \},/.exec(main);
 const resumeFn = /\nfunction resume\(\) \{\n([\s\S]*?)\n\}/.exec(main);
 ok(endHere && resumeFn, 'main.js: Haken endHere oder function resume() nicht gefunden – Muster anpassen');
 
+// (pause() fragt seit PR 270 im ruhigen Moment nach, ob Verena live ist – src/verena.js; hier ohne Netz: nichts)
+globalThis.verenaPruefen = () => {};
+
 /** Den Hörer aus main.js mit den Teilen in scope ausführen (pause wie in main.js, paused und state aus scope). */
 const lauf = (scope) => {
   // (with: paused und state liest der Hörer wie in main.js aus dem Modul, hier aus scope)
@@ -144,7 +147,7 @@ if (hoerer && pauseFn) {
       const scope = {
         document: { hidden: true }, state, paused: false, audio, radio, speech,
         input: { releaseAll() {} }, menus: { show() {} }, game: {},
-        leaveShot() {}, storeInterim() {},
+        leaveShot() {}, storeInterim() {}, verenaPruefen() {},
       };
       engine.hidden = true;
       lauf(scope);
@@ -203,7 +206,7 @@ if (hoerer && pauseFn) {
       const scope = {
         document: { hidden: true }, state, paused: false, audio, radio, speech, game, ctxLost: false,
         input: { releaseAll() {}, endFrame() {} }, menus: { show() {}, hide() {} },
-        leaveShot() {}, storeInterim() {}, bookRun() {}, grafikHinweis() {},
+        leaveShot() {}, storeInterim() {}, bookRun() {}, grafikHinweis() {}, verenaPruefen() {},
       };
       scope.resume = new Function('scope', `with (scope) { ${resumeFn[1]} }`).bind(null, scope);
       engine.hidden = true;

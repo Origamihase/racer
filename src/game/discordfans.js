@@ -1,0 +1,91 @@
+// Die Discord-Fans (data-discord.js): echte Leute aus dem SkylineTV-Discord, die auf die Bitte des Eigentümers um
+// Feedback ein Herz gegeben oder geantwortet haben. In jedem Stream schauen ein paar von ihnen vorbei: Wer ein Herz gab,
+// schickt sein Herz in den Chat; wer geantwortet hat, schreibt seine Antwort, sobald sie passt – einmal je Stream.
+//
+// Dazu kommt manche Spende, manches Abo und mancher neue VIP des Streams von ihnen (gibt): So stehen sie im Abspann.
+//
+// Eigener Zufall (je Stream neu gesät wie die Stammgäste): Sie ziehen nie aus Math.random, der Stream verläuft sonst
+// genauso wie ohne sie.
+import { DISCORD_HERZEN, DISCORD_ANTWORTEN, DISCORD_CFG } from '../data-discord.js';
+import { folge } from '../zufall.js';
+
+export class DiscordFans {
+  /** g: das Spiel (Game): Spielzeit, später, Chat, Tempo, Folge BrunnenTV. */
+  constructor(g) {
+    this.g = g;
+    this.rnd = folge(1);
+    this.here = [];
+    this.offen = [];
+  }
+
+  /** Neuer Stream: wer heute vorbeischaut, und wann die Herzen kommen. */
+  reset(seed) {
+    const g = this.g;
+    this.rnd = folge(seed >>> 0);
+    // (wer ein Herz gab und auch geantwortet hat, kommt nur einmal in den Topf)
+    const antworter = new Set(DISCORD_ANTWORTEN.map((a) => a.name));
+    const pool = [...DISCORD_ANTWORTEN.map((a) => ({ name: a.name, a })), ...DISCORD_HERZEN.filter((n) => !antworter.has(n)).map((name) => ({ name }))];
+    // (immer gleich viele Würfe, wie viele auch kommen: So verschiebt die Rüttel-Probe ihre Folge sicher, zufall-test)
+    const n = Math.min(pool.length, this.int(DISCORD_CFG.come[0], DISCORD_CFG.come[1]));
+    const max = Math.min(pool.length, DISCORD_CFG.come[1]);
+    const zug = [];
+    for (let i = 0; i < max; i++) zug.push({ ...pool.splice(Math.floor(this.rnd() * pool.length), 1)[0], herzT: this.between(DISCORD_CFG.herz[0], DISCORD_CFG.herz[1]) });
+    this.here = zug.slice(0, n);
+    // die Antworten warten auf ihren Moment; die Herzen kommen irgendwann im Stream (wer ein Herz gab, auch der mit Antwort)
+    this.offen = this.here.filter((f) => f.a).map((f) => f.a);
+    for (const f of this.here) if (DISCORD_HERZEN.includes(f.name)) g.later(f.herzT, () => g.chat('❤', f.name));
+    this.schnellT = 0;
+    this.warTv = false;
+    this.gegeben = new Set();
+  }
+
+  /**
+   * Eine Spende, ein Abo (sub), ein verschenktes Abo (gift) oder ein neuer VIP (vip) des Streams: von einem der
+   * Discord-Fans? Dann sein Name (wer noch nichts gegeben hat, eher), sonst null (es bleibt beim gewürfelten).
+   */
+  gibt(art) {
+    if (!this.here.length || this.rnd() >= (DISCORD_CFG.gibt[art] || 0)) return null;
+    const w = this.here.map((f) => (this.gegeben.has(f.name) ? 1 : DISCORD_CFG.neu));
+    let r = this.rnd() * w.reduce((a, b) => a + b, 0);
+    let i = 0;
+    while (i < w.length - 1 && (r -= w[i]) > 0) i++;
+    const name = this.here[i].name;
+    this.gegeben.add(name);
+    return name;
+  }
+
+  /** Die Antwort, die auf diesen Moment wartet (und dann nicht mehr), oder null. */
+  nimm(wann) {
+    const i = this.offen.findIndex((a) => a.wann === wann);
+    return i < 0 ? null : this.offen.splice(i, 1)[0];
+  }
+
+  /** Ein Moment ist da: Wartet eine Antwort darauf, kommt sie kurz danach (extra: so viel später, Sekunden). */
+  moment(wann, extra = 0) {
+    const a = this.nimm(wann);
+    if (!a) return;
+    const g = this.g;
+    const at = extra + this.between(DISCORD_CFG.nach[0], DISCORD_CFG.nach[1]);
+    g.later(at, () => g.chat(a.text, a.name));
+    if (a.antwort) g.later(at + this.between(DISCORD_CFG.antwort[0], DISCORD_CFG.antwort[1]), () => g.chat(a.antwort.text, a.antwort.name));
+  }
+
+  /** Jedes Bild der Reise: Fährt der Wagen schnell genug, eine Weile lang? Ist eben eine Folge BrunnenTV zu Ende? */
+  update(dt) {
+    const g = this.g;
+    if (this.warTv && !g.tv) this.moment('folge');
+    this.warTv = !!g.tv;
+    if (!this.offen.length) return;
+    const schnell = !g.tv && !g.charging && (g.player?.kmh || 0) > DISCORD_CFG.kmh;
+    this.schnellT = schnell ? this.schnellT + dt : 0;
+    if (this.schnellT >= DISCORD_CFG.fuer) this.moment('schnell');
+  }
+
+  between(a, b) {
+    return a + (b - a) * this.rnd();
+  }
+
+  int(a, b) {
+    return a + Math.floor(this.rnd() * (b - a + 1));
+  }
+}
