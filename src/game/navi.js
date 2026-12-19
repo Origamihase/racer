@@ -168,6 +168,21 @@ function luft(a, b) {
 // zwei Minuten; pool von 16 auf 40, damit genug Orte bis neun Minuten durchgerechnet werden)
 export const OPENING = { from: 180, secs: 420, min: 2, pool: 40 };
 
+/**
+ * Fernziele, die Ausnahme vom Ziel-Takt. Der Eigentümer, 19.12.2026: „Um weite abgelegene Ziele erreichen zu können,
+ * darf es Ausnahmen geben. Diese Ausnahmen sind mit hohen Geboten verbunden und werden besonders gefeiert und
+ * angekündigt. Sehr weit entfernte Ziele soll es erst ab 30 besuchten Brunnen geben können und sehr selten bleiben.“ –
+ * „30 besuchten Brunnen an verschiedenen Standorten“ (gezählt im Album über alle Streams, seine Wahl am selben Tag) –
+ * „Bereits weit entfernte Brunnen, die bereits besucht wurden, soll es noch seltener als Ziel geben“.
+ * brunnen: so viele Orte mit einer Folge im Album (und in diesem Stream) braucht es; secs: so weit (Sekunden Fahrt
+ * laut Karte, bidSecs) liegt ein Fernziel, ohne Flug; chance: so oft wird ein gewöhnliches Gebot (nicht in der ersten
+ * Runde, nicht in Chaos, Duell oder BontanaBacks Auftritt) zum Fernziel, höchstens max-mal je Stream; gebot: so hoch
+ * ist es mindestens (das Archiv: Kapstadt kostete 2017 im Chat 350 €, data-chat.js zehnerGross); besucht: Gewicht
+ * eines Orts, dessen Brunnen schon im Album steht. Ein Fernziel bekommt sofort den Zuschlag (Game.zuschlag): Das hohe
+ * Gebot kauft die ganze Fahrt, niemand überbietet es mehr.
+ */
+export const FERNZIEL = { brunnen: 30, secs: [1500, 3600], chance: 0.06, max: 1, gebot: [250, 300, 350, 400, 500], besucht: 0.1 };
+
 export class WorldNavi {
   /**
    * @param {{trip: () => object}} world die Fahrt (trip.js). Sie wird bei jedem Zugriff neu erfragt: jede
@@ -194,6 +209,10 @@ export class WorldNavi {
     const summe = album && album.ziele && typeof album.ziele === 'object';
     this.earlier = summe ? episodesByPlace(album, { ziele: true }) : new Map();
     if (!summe && album && Array.isArray(album.list)) for (const e of album.list) if (e && e.p && !e.w) this.earlier.set(e.p, (this.earlier.get(e.p) || 0) + 1);
+    // die Orte mit einer Folge im Album, ob am Ziel oder unterwegs (für die Fernziele, FERNZIEL brunnen)
+    this.albumOrte = new Set(album && album.orte && typeof album.orte === 'object' ? Object.keys(album.orte) : []);
+    if (album && !album.orte && Array.isArray(album.list)) for (const e of album.list) if (e && e.p) this.albumOrte.add(e.p);
+    this.fernN = 0; // Fernziele in diesem Stream
     this.bid = 0;
     // Ein Cent mehr (game/memes.js CENT_MEHR): derselbe Bieter bot für dasselbe Ziel noch einmal einen Cent mehr. Er
     // zählt zum Gebot (gebot), die Zehner der Auktion bleiben Zehner; das nächste Gebot legt auf bid auf
@@ -320,6 +339,61 @@ export class WorldNavi {
       if (w > 0) list.push(t);
     }
     return list;
+  }
+
+  /**
+   * Darf jetzt ein Fernziel kommen (FERNZIEL)? Nicht in der ersten Runde, höchstens max-mal je Stream, und erst, wenn
+   * an brunnen verschiedenen Orten eine Folge im Album steht – die Ziele dieses Streams zählen mit.
+   */
+  fernFrei() {
+    const F = FERNZIEL;
+    if (this.opening || this.fernN >= F.max) return false;
+    let n = this.albumOrte.size;
+    for (const i of this.been) if (i !== this.trip.home && !this.albumOrte.has(places[i].key)) n++;
+    return n >= F.brunnen;
+  }
+
+  /**
+   * Ein Fernziel (FERNZIEL): ein Ort ohne Flug, secs weit entfernt (Karte, dann von der Fahrt selbst nachgerechnet),
+   * nicht in diesem Stream besucht, gewichtet nach Bekanntheit und Neuheit – einer, dessen Brunnen schon im Album
+   * steht, mit besucht. rnd: der Zufall (Math.random). null, wenn keiner passt.
+   */
+  fernZiel(rnd = Math.random) {
+    const F = FERNZIEL;
+    const trip = this.trip;
+    const D = trip.distances(false);
+    let f0 = Infinity;
+    const pool = [];
+    for (const t of this.targets) {
+      if (t === this.target || this.been.has(t.place) || t.place === trip.home) continue;
+      const to = D.toPlace(t.place);
+      if (!to || !isFinite(to.cost)) continue;
+      f0 = Math.min(f0, to.flights);
+      pool.push({ t, to });
+    }
+    let sum = 0;
+    const rows = [];
+    for (const { t, to } of pool) {
+      if (to.flights !== f0 || bidKm(to) < ETAPPEN.minKm) continue;
+      const secs = bidSecs(to);
+      if (!(secs >= F.secs[0] && secs <= F.secs[1])) continue;
+      const w = (1 + Math.log2(places[t.place].n)) * this.novelty(t.place) * (this.albumOrte.has(places[t.place].key) ? F.besucht : 1);
+      if (!(w > 0)) continue;
+      sum += w;
+      rows.push({ t, w });
+    }
+    // (die Karte schätzt die Fahrzeit nur: höchstens ein paar Kandidaten rechnet die Fahrt selbst nach)
+    for (let k = 0; k < 6 && rows.length; k++) {
+      let r = rnd() * sum;
+      let i = 0;
+      while (i < rows.length - 1 && r >= rows[i].w) r -= rows[i++].w;
+      const { t, w } = rows[i];
+      const secs = trip.whatIf(t.place).secs;
+      if (secs >= F.secs[0] * 0.9 && secs <= F.secs[1] * 1.25) return { t, secs };
+      rows.splice(i, 1);
+      sum -= w;
+    }
+    return null;
   }
 
   /**

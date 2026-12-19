@@ -10,7 +10,7 @@ import { TV, SCHNITT } from '../../world/xxl/brunnentv.js';
 import { addEpisode, albumOf, suche } from '../album.js';
 import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
-import { TAKT, taktFenster } from '../navi.js';
+import { TAKT, taktFenster, FERNZIEL } from '../navi.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
 import { estimateSpeech } from '../../speech.js';
@@ -80,6 +80,12 @@ export const TOWN_HOLD = 75;
  * lange vor den 5 km. Führt der Weg ohne Autobahn zum Ziel (Landstraße), bleibt es bei den 5 km.
  */
 export const AUKTION = { lock: 5, window: 25, warn: 10 };
+/**
+ * Fernziel (navi.js FERNZIEL): Der Chat feiert es mit seinen Sprüchen über weite Ziele aus dem Archiv (alle Zeilen der
+ * Töpfe mit dem Stichwort [weit], data-chat.js), OMI sagt nach der Navi-Durchsage, wie weit es ist ({ort}, {min}).
+ */
+const FERN_CHAT = [...new Set(Object.values(CHAT).filter(Array.isArray).flat().filter((l) => typeof l === 'string' && l.startsWith('[weit]')))];
+const FERN_DURCHSAGE = 'Fernziel: {ort}. Bis dorthin sind es etwa {min} Minuten. Wir gehen auf große Fahrt.';
 /**
  * BrunnenTV unterwegs (Game.wayOffer): Steht der Wagen in einem Ort auf dem Weg neben der Insel seines Brunnens –
  * höchstens before Meter vor bis after Meter hinter dem Halt, wo er am Ziel hält, auf seiner Spur (lane Meter
@@ -344,7 +350,12 @@ export class ZielPart {
     }
     let bidder = viewerName();
     let target;
-    if (plan.kind === 'duel' || plan.kind === 'bontana') {
+    // ganz selten ein Fernziel (navi.js FERNZIEL): ein hohes Gebot weit über den Takt hinaus, gleich mit Zuschlag
+    const fern = (plan.kind === 'step' || plan.kind === 'big' || (chaos && plan.first)) && this.auction.phase === 'offen' && !nv.crossingLocked && nv.fernFrei() && chance(FERNZIEL.chance) ? nv.fernZiel() : null;
+    if (fern) {
+      target = fern.t;
+      plan.increment = Math.max(plan.increment, pick(FERNZIEL.gebot) - nv.bid);
+    } else if (plan.kind === 'duel' || plan.kind === 'bontana') {
       // Bieterduell: Zwei schaukeln sich hoch, jeder mit seinem Ziel – der Herausforderer und wer gerade vorn lag
       // (BontanaBacks Auftritt läuft genauso, nur ist er der Herausforderer)
       if (plan.first || !this.duel) {
@@ -372,6 +383,10 @@ export class ZielPart {
     const next = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening });
     this.bidPlan = next;
     this.T.bid = next.delay;
+    if (fern) {
+      this.fernziel(t, bidder, fern.secs);
+      return;
+    }
 
     // Was der Chat dazu sagt
     if (chaos) {
@@ -415,6 +430,27 @@ export class ZielPart {
         this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
       }
     }
+  }
+
+  /**
+   * Ein Fernziel ist geboten (navi.js FERNZIEL): Es wird besonders angekündigt und gefeiert – Fanfare und Zuschlag
+   * gleich (das hohe Gebot kauft die ganze Fahrt), groß am Rand, James, der Chat mit seinen Sprüchen über weite Ziele
+   * aus dem Archiv, und nach der Navi-Durchsage sagt OMI, wie weit es ist. Gefeiert wird auch die Ankunft (onArrive).
+   */
+  fernziel(t, bidder, secs) {
+    const nv = this.navi;
+    nv.fernN++;
+    const min = Math.round(secs / 60);
+    this.fern = { t, bidder, bid: nv.bid, t0: this.t, min };
+    this.eco.cheer('bidBig');
+    this.ui.toast(`🌍 Fernziel! ${bidder} bietet ${fmtEuro(nv.bid)} für ${t.name} · etwa ${min} Minuten Fahrt`, 'good', 'fern');
+    this.bot('james', `🌍 FERNZIEL! ${bidder} bietet ${fmtEuro(nv.bid)} für ${t.name}. Das ist kein Gebot, das ist eine Reise!`);
+    this.audio.naviAlert();
+    this.burst(FERN_CHAT, 4, 4);
+    this.later(2.2, () => this.burst(CHAT.zehnerGross, 2, 2.5));
+    this.zuschlag(false, true);
+    this.say(fillTemplate(FERN_DURCHSAGE, { ort: t.name, min }), 'happy', { navi: true });
+    this.onMood('curious', 1);
   }
 
   /**
@@ -585,7 +621,7 @@ export class ZielPart {
     return true;
   }
 
-  zuschlag(abfahrt = false) {
+  zuschlag(abfahrt = false, fern = false) {
     const nv = this.navi;
     const t = nv.target;
     const plan = this.bidPlan;
@@ -595,8 +631,9 @@ export class ZielPart {
     this.audio.zuschlag();
     const who = nv.bidder;
     const zu = fmtEuro(nv.gebot, nv.cent ? 2 : 0);
-    this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
-    this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + (abfahrt ? ' Die Ausfahrt ist genommen –' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
+    // (beim Fernziel steht der große Hinweis schon am Rand: fernziel)
+    if (!fern) this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
+    this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + (abfahrt ? ' Die Ausfahrt ist genommen –' : '') + (fern ? ' Ein Fernziel bekommt den Zuschlag sofort –' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
     this.later(0.8, () => this.burst(CHAT.zuschlag, 2, 2.5));
     this.announceTarget(t);
   }
@@ -618,7 +655,10 @@ export class ZielPart {
     this.burst(CHAT.ortReached, 4, 3);
     // Fürs Ankommen selbst gibt es nichts – aber der Chat feiert es mit einem Schwung Ortsspenden (Siegen: doppelt)
     const round = this.eco.round;
-    const gifts = this.eco.arrive({ double: t.special === 'siegen' });
+    // (ein Fernziel, navi.js FERNZIEL: doppelte Ortsspenden wie in Siegen, Konfetti, und James dankt dem Bieter)
+    const fern = this.fern && this.fern.t === t ? this.fern : null;
+    if (fern) this.fernAngekommen(fern);
+    const gifts = this.eco.arrive({ double: t.special === 'siegen' || !!fern });
     // Die Runde wird abgerechnet – ihre Einnahmen (samt dieser Ortsspenden) und die Werkstatt-Rechnung; der Chat urteilt
     // über die ganze Runde (satisfaction.js arrive) und sagt es, wenn es deutlich war
     this.settleRound(round, gifts);
@@ -676,6 +716,18 @@ export class ZielPart {
       default:
         break;
     }
+  }
+
+  /** Angekommen am Fernziel (fernziel): Es wird gefeiert. */
+  fernAngekommen(fern) {
+    this.fern = null;
+    const min = Math.max(1, Math.round((this.t - fern.t0) / 60));
+    this.ui.toast(`🌍 Fernziel erreicht: ${fern.t.name} nach ${min} Minuten · doppelte Ortsspenden`, 'good', 'fern');
+    this.later(0.6, () => this.bot('james', `🌍 Fernziel erreicht: ${fern.t.name}! Danke an ${fern.bidder} für ${fmtEuro(fern.bid)}. Heute gibt es doppelte Ortsspenden!`));
+    this.cockpit.addConfetti(120);
+    this.audio.confetti();
+    this.later(1, () => this.chat('KONFETTI! 🎉'));
+    this.burst(CHAT.ortReached, 3, 4);
   }
 
   /**

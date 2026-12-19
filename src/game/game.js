@@ -346,6 +346,7 @@ export class Game {
     this.dsHold = 0; // bis dahin hält eine Durchsage außer der Reihe die Lücke vor dem Sprachstudio frei (extraDurchsage)
     this.sammel = null;
     this.duel = null;
+    this.fern = null; // das Fernziel dieses Streams, solange es angesteuert wird (ziel.js fernziel)
     // für den Abspann: die größte Spende, wer wie viel gespendet und geboten hat (Summe und Anzahl je Name), wer wie
     // viele Abos verschenkt hat, wer neu VIP geworden ist und wer mit wie vielen Leuten geraidet hat
     this.fans = { gifts: {}, vips: [], donors: {}, bids: {}, raids: {} };
