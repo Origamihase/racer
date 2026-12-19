@@ -1,0 +1,130 @@
+// Text der Menüs im Browser (Code-Audit 11, Runde 26, R26-B1/B2): Steht jeder Text des offenen Menüs ganz auf seiner
+// Fläche, und liegt kein schwebendes Schild darauf? Gefunden mit der Schrift der CI (DejaVu Sans): In der großen Karte
+// lief hochkant (360 und 390 px breit) der Zähler „0 Folgen · noch 427 Brunnen fehlen“ aus dem Kopf über die Landkarte,
+// im Titel lag quer (844 × 390) „Start Erlensee“ unter dem Schild „Beta“. Keine der Proben maß Text gegen seine Fläche.
+// tools/lib/speicherzeile.mjs ruft das in jedem Menü und Format, das sie besucht (Browser-Probe, Schritt „Speicher voll
+// auf Touch“).
+
+/**
+ * In der Seite: Liste der Befunde (leer = gut) für das offene Menü.
+ * - Fläche: Jeder Kasten mit eigenem Grund (Hintergrund, Rand) und jede Textzeile liegt waagrecht im nächsten Vorfahren
+ *   mit eigenem Grund (bis zum ersten, der abschneidet oder rollt – was dort hinausragt, schneidet er ab oder rollt er).
+ * - Schilder: Kein Text liegt unter einem Kasten, der frei über dem Menü schwebt (absolut oder fest gesetzt, mit eigenem
+ *   Grund: „Beta“, Vollbild in der Ecke, Knöpfe der Karte).
+ */
+export function menuTextMessen() {
+  const scr = document.querySelector('.screens.active .screen:not(.hidden)');
+  if (!scr) return [];
+  for (const a of scr.getAnimations({ subtree: true })) {
+    try {
+      if (a.effect && a.effect.getComputedTiming().endTime < Infinity) a.finish();
+    } catch (e) {
+      /* läuft schon nicht mehr */
+    }
+  }
+  const menu = scr.className.replace(/.*screen-(\w+).*/, '$1');
+  const shown = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0.05;
+  const grund = (cs) => cs.backgroundImage !== 'none' || !/^(transparent|rgba\(.*,\s*0\))$/.test(cs.backgroundColor) || parseFloat(cs.borderLeftWidth) > 0;
+  const fmt = (b) => [b.left, b.top, b.right, b.bottom].map(Math.round).join(',');
+  const name = (e) => `${e.tagName.toLowerCase()}.${String(e.className).trim().split(/\s+/)[0] || ''} „${(e.textContent || '').trim().slice(0, 40)}“`;
+  const flaeche = (e) => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') return null;
+      if (grund(cs)) return p;
+    }
+    return null;
+  };
+  const probleme = [];
+  const aussen = (r, b) => r.left < b.left - 1 || r.right > b.right + 1;
+  // Textzeilen
+  const zeilen = [];
+  const tw = document.createTreeWalker(scr, NodeFilter.SHOW_TEXT);
+  for (let n; (n = tw.nextNode()); ) {
+    const e = n.parentElement;
+    if (!n.nodeValue.trim() || !e || !shown(e)) continue;
+    const rg = document.createRange();
+    rg.selectNodeContents(n);
+    for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1) zeilen.push({ e, r });
+  }
+  for (const { e, r } of zeilen) {
+    const p = flaeche({ parentElement: e });
+    if (p && aussen(r, p.getBoundingClientRect())) probleme.push(`${menu}: Text ${name(e)} ${fmt(r)} ragt aus ${name(p)} ${fmt(p.getBoundingClientRect())}`);
+  }
+  // Kästen mit eigenem Grund
+  for (const e of scr.querySelectorAll('*')) {
+    if (e.tagName === 'CANVAS' || !shown(e) || !grund(getComputedStyle(e))) continue;
+    const p = flaeche(e);
+    const r = e.getBoundingClientRect();
+    if (p && r.width > 1 && aussen(r, p.getBoundingClientRect())) probleme.push(`${menu}: ${name(e)} ${fmt(r)} ragt aus ${name(p)} ${fmt(p.getBoundingClientRect())}`);
+  }
+  // schwebende Schilder über Text
+  const schilder = [...scr.querySelectorAll('*')].filter((e) => shown(e) && ['absolute', 'fixed'].includes(getComputedStyle(e).position) && grund(getComputedStyle(e)));
+  for (const s of schilder) {
+    const b = s.getBoundingClientRect();
+    for (const { e, r } of zeilen) {
+      // (große Überschriften nicht: Ihr Zeilenkasten reicht weit über die Buchstaben, „Mini Adam“ im Titel liegt hochkant
+      // mit dem Kasten unter dem Vollbild-Knopf, die Buchstaben nicht – das bleibt dem Auge)
+      if (s.contains(e) || e.contains(s) || parseFloat(getComputedStyle(e).fontSize) > 24) continue;
+      // (das Band der Buchstaben, ohne Zeilenabstand darüber und darunter)
+      const ix = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+      const iy = Math.min(r.bottom - r.height * 0.2, b.bottom) - Math.max(r.top + r.height * 0.3, b.top);
+      if (ix > 1 && iy > 1) probleme.push(`${menu}: ${name(s)} ${fmt(b)} liegt auf dem Text ${name(e)} ${fmt(r)}`);
+    }
+  }
+  return [...new Set(probleme)];
+}
+
+/** Die Menüs, die menuTextProbe öffnet (aus dem Titel), und die Formate: Handys hoch und quer, Tablet quer, Desktop. */
+export const MENUS = ['title', 'karte', 'shop', 'about', 'settings', 'controls', 'album'];
+export const FORMATE = [[360, 640], [390, 844], [667, 375], [844, 390], [1024, 768], [1366, 768]];
+
+/**
+ * Browser-Probe: jedes Menü aus MENUS in jedem Format aus FORMATE, mit Touch (die Steuerung zeigt dann die Spalte der
+ * Touch-Knöpfe, der Titel steht wie auf dem Handy); Ergebnis: Liste der Befunde (leer = gut) und was gemessen wurde.
+ */
+export async function menuTextProbe(browser, seite, { NAV = { waitUntil: 'commit', timeout: 90_000 }, fehler = [] } = {}) {
+  const befunde = [];
+  const gemessen = [];
+  const ctx = await browser.newContext({ viewport: { width: FORMATE[0][0], height: FORMATE[0][1] }, isMobile: true, hasTouch: true });
+  try {
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => fehler.push(`Seitenfehler (Text der Menüs): ${e.message}`));
+    await page.goto(seite, NAV);
+    await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+    for (const m of MENUS) {
+      if (m !== 'title') await page.evaluate((m) => __MA.menus.action(m, null), m);
+      await page.waitForFunction((m) => __MA.menus.current === m, m, { timeout: 30_000 });
+      for (const [w, h] of FORMATE) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForTimeout(300);
+        const p = await page.evaluate(menuTextMessen);
+        gemessen.push(`${m} ${w} × ${h}`);
+        for (const x of p) befunde.push(`${w} × ${h} ${x}`);
+      }
+      if (m !== 'title') await page.evaluate(() => __MA.menus.back());
+      await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 30_000 });
+    }
+  } finally {
+    await ctx.close();
+  }
+  return { befunde, gemessen };
+}
+
+// für sich: node tools/lib/menutext.mjs
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { chromium } = await import('playwright');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath, pathToFileURL } = await import('node:url');
+  const seite = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs', 'index.html')).href + '?debug';
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const fehler = [];
+  try {
+    const r = await menuTextProbe(browser, seite, { fehler });
+    for (const b of [...r.befunde, ...fehler]) console.log('✗ ' + b);
+    if (!r.befunde.length && !fehler.length) console.log(`✓ Text der Menüs: ${r.gemessen.length} Menüs und Formate, jeder Text auf seiner Fläche, kein Schild darauf`);
+    process.exitCode = r.befunde.length || fehler.length ? 1 : 0;
+  } finally {
+    await browser.close();
+  }
+}

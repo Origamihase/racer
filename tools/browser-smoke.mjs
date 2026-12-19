@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './lib/konsole.mjs';
 import { speicherFuellen, zeileMessen, speicherVollTouch } from './lib/speicherzeile.mjs';
+import { menuTextProbe } from './lib/menutext.mjs';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -806,6 +807,15 @@ try {
   pruefe(!sv.befunde.length, sv.befunde.join(' · '));
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log('✓ Speicher voll auf Touch: in der Fahrt ein Hinweis oben (einmal je Stream), keine Zeile über den Pedalen; in Pause, Karte, Abspann und Titel die Zeile mit ⓘ, hoch- und querkant frei, die Erklärung öffnet und schließt');
+
+  // Text der Menüs (Code-Audit 11, Runde 26, R26-B1 bis B4): Mit der Schrift der CI lief hochkant der Zähler der Brunnen
+  // aus dem Kopf der Karte, quer lag „Beta“ auf der Zeile des Titels, die Kappe „Ladestopp einplanen“ der Steuerung war
+  // schmaler als ihr Text und ein Regler der Einstellungen ragte aus seiner Zeile (tools/lib/menutext.mjs)
+  schritt = 'Text der Menüs';
+  const mt = await menuTextProbe(browser, seite, { NAV, fehler });
+  pruefe(!mt.befunde.length, mt.befunde.join(' · '));
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log(`✓ Text der Menüs: ${mt.gemessen.length} Menüs und Formate, jeder Text auf seiner Fläche, kein Schild darauf`);
 
   // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
   // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im

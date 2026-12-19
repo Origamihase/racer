@@ -925,7 +925,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .set-row .btn { min-width: 76px; text-align: center; font-size: 15px; padding: 8px 12px; }
 .set-row .btn.on { background: rgba(53, 200, 106, 0.35); border-color: rgba(53, 200, 106, 0.7); }
 .seg { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.range { width: 200px; accent-color: var(--blue); }
+/* (min-width: 0: Chromium gibt einem Regler 129 px Mindestbreite, in 360 px ragte er neben „Lenkempfindlichkeit“ aus
+   seiner Zeile; Code-Audit 11 R26-B4) */
+.range { width: 200px; min-width: 0; accent-color: var(--blue); }
 .note { font-size: 13px; color: var(--sub) !important; }
 .set-head { margin: 10px 0 -2px; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; }
 .set-note { margin: -6px 0 2px; padding: 0 12px; font-size: 12.5px; line-height: 1.35; color: var(--sub); }
