@@ -447,6 +447,30 @@ export class NaviScreen {
     // die Ansicht, in der der Überblick nach einem neuen Ziel stehen bleibt (für den Kartenzeichner, drawTilted aim)
     this.aimTv = new TiltView(new View(), new Persp());
     this.tilt = undefined; // schräge Sicht möglich (WebGL)? Beim ersten Bild geprüft
+    this.budget = 3; // ms je Bild für die nächsten Kartenausschnitte (mindestens ein Stück)
+    this.prev = new Map(); // Lage der Namen vom letzten Bild
+    this.tags = []; // Rechtecke der Ausfahrt-Knöpfe auf der Karte (die Namen weichen ihnen aus)
+    this.top = LINE.y + LINE.h + 4; // bis hierher (Bildzeile) reicht die Ansage (mit dem Hinweis auf eine neue Route)
+    this.neueFahrt(null);
+    this.t = 0;
+    this.stats = { ms: 0, n: 0, total: 0, max: 0 };
+    this.lineBlend = new LineBlend(); // die Linie der Straße voraus, weit vorn weich (roadahead.js LINE_BLEND)
+    this.hazeS = NaN; // Weg-Stelle, ab der der Schleier über dem Ende des bekannten Wegs deckt (HAZE)
+    this.hazeAt = null; // [Fahrt, Weg-Stelle] im letzten Bild
+    this.haze = null; // der Schleier am Wegende in diesem Bild (drawHaze, für die Marken: hazeAlpha)
+    this.farAhead = NaN; // bis hierhin (m voraus) blendet ein, was die Szene am fernen Rand aufnimmt (FAR_RATE)
+    this.sceneAhead = NaN; // so weit reicht die Szene (closeScene ahead)
+  }
+
+  /**
+   * Was der NaviScreen sich je Fahrt merkt, beginnt mit jeder Fahrt neu: Der NaviScreen lebt so lange wie das Cockpit,
+   * jede Fahrt bringt ein neues NavModel (main/fahrt.js xxlStart). m: das NavModel der Fahrt (draw, drawBottom).
+   * (Audit 8, Befund K4, 16.12.2026: Streifen und Minute der Ankunft. Code-Audit 11 R25-S1, 19.12.2026: ebenso der
+   * Überblick – endete der letzte des vorigen Streams weniger als OVERVIEW.pause Sekunden vor „Neustart“, bekam das
+   * erste Ziel des neuen Streams keinen, und Maßstab, Drehung und Lage des Autos liefen aus dem alten weiter.)
+   */
+  neueFahrt(m) {
+    this.fahrt = m; // das NavModel, dem alles hier gehört
     this.logQ = Math.log(0.6); // Maßstab der Nahansicht: Bildpunkte je Meter der Fahrt (am Auto)
     this.logK = this.logQ - Math.log(0.019); // … und der Karte: Bildpunkte je Kartenkilometer
     this.ovFrom = 0; // Maßstab der Karte, als der Überblick begann
@@ -459,24 +483,11 @@ export class NaviScreen {
     this.ovFits = true; // passt die ganze neue Route in den Überblick (sonst zeigt er, so viel von ihr geht)
     this.phiOff = 0; // Drehung der Karte gegen die Fahrtrichtung (Bogenmaß), im Überblick zum Ziel hin
     this.kmPerM0 = 0; // Stauchung der letzten Straße (Kartenkilometer je Meter der Fahrt)
-    this.budget = 3; // ms je Bild für die nächsten Kartenausschnitte (mindestens ein Stück)
     this.closeW = 1; // 0 = Karte, 1 = Nahansicht (dazwischen blenden beide über)
     this.closeOn = true;
     this.ov = null; // Überblick nach einem neuen Ziel: 'out' (hinaus), 'back' (auf der Karte zurück), null (Nahansicht)
-    this.prev = new Map(); // Lage der Namen vom letzten Bild
-    this.tags = []; // Rechtecke der Ausfahrt-Knöpfe auf der Karte (die Namen weichen ihnen aus)
-    this.top = LINE.y + LINE.h + 4; // bis hierher (Bildzeile) reicht die Ansage (mit dem Hinweis auf eine neue Route)
     this.progress = { target: -1, km: 0 }; // Kilometer zum Ziel, als es kam (Streifen unten)
     this.arrival = { target: -1, min: 0 }; // die angezeigte Minute der Ankunft (arrivalMinute)
-    this.fahrt = null; // das NavModel, dem progress und arrival gehören (drawBottom)
-    this.t = 0;
-    this.stats = { ms: 0, n: 0, total: 0, max: 0 };
-    this.lineBlend = new LineBlend(); // die Linie der Straße voraus, weit vorn weich (roadahead.js LINE_BLEND)
-    this.hazeS = NaN; // Weg-Stelle, ab der der Schleier über dem Ende des bekannten Wegs deckt (HAZE)
-    this.hazeAt = null; // [Fahrt, Weg-Stelle] im letzten Bild
-    this.haze = null; // der Schleier am Wegende in diesem Bild (drawHaze, für die Marken: hazeAlpha)
-    this.farAhead = NaN; // bis hierhin (m voraus) blendet ein, was die Szene am fernen Rand aufnimmt (FAR_RATE)
-    this.sceneAhead = NaN; // so weit reicht die Szene (closeScene ahead)
   }
 
   /**
@@ -615,6 +626,7 @@ export class NaviScreen {
     const t0 = performance.now();
     const nav = st.nav;
     const m = nav.model;
+    if (this.fahrt !== m) this.neueFahrt(m);
     const dt = clamp(step, 0, 0.5);
     this.t += dt;
     this.dt = dt;
@@ -2412,15 +2424,10 @@ export class NaviScreen {
     const trip = m.trip;
     const mid = cy + bh / 2;
     ctx.textBaseline = 'middle';
-    // Streifen und Minute der Ankunft gehören der Fahrt: Der NaviScreen lebt so lange wie das Cockpit, jede Fahrt bringt
-    // ein neues NavModel (main/fahrt.js xxlStart). (Audit 8, Befund K4, 16.12.2026: beide hingen nur an der Nummer des
-    // Ziels – eine neue Fahrt zum Ort des letzten Ziels begann mit dem Streifen der vorigen, teilgefüllt, und mit ihrer
-    // Minute der Ankunft.)
-    if (this.fahrt !== m) {
-      this.fahrt = m;
-      this.progress = { target: -1, km: 0 };
-      this.arrival = { target: -1, min: 0 };
-    }
+    // Streifen und Minute der Ankunft gehören der Fahrt (neueFahrt; draw ruft es schon vorher, hier für sich allein).
+    // (Audit 8, Befund K4, 16.12.2026: beide hingen nur an der Nummer des Ziels – eine neue Fahrt zum Ort des letzten
+    // Ziels begann mit dem Streifen der vorigen, teilgefüllt, und mit ihrer Minute der Ankunft.)
+    if (this.fahrt !== m) this.neueFahrt(m);
     if (trip.target < 0 || !m.route) {
       // derselbe Kilometerzähler wie HUD und Pause-Karte
       const odo = 'Gefahren: ' + fmtOdo(trip.km);
