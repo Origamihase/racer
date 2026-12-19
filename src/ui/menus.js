@@ -694,7 +694,9 @@ export class Menus {
     // Schönnbrun“ im Abspann bleibt (Regel des Besitzers)
     if (st.brunnenTV && !o.route) line('BrunnenTV-Folgen', fmtNum(st.brunnenTV));
     line('Navi-Gebote · höchstes', fmtNum(st.naviChanges) + ' · ' + fmtEuro(st.topBid));
-    line('Spenden · Abos · neue VIPs', fmtNum(st.donations) + ' · ' + fmtNum(st.subs) + ' · ' + fmtNum(st.vips));
+    // (st.donations zählt jede Art, die Game.donate bucht – wie „Unterstützt“ unter „Danke an“; „Spenden“ heißt in der
+    // Abrechnung nur die Chat-Spenden. Der Eigentümer, 19.12.2026: „kannst du gerne machen“, abspann.js)
+    line('Unterstützt · Abos · neue VIPs', fmtNum(st.donations) + ' · ' + fmtNum(st.subs) + ' · ' + fmtNum(st.vips));
     line('Haarscharf überholt', fmtNum(st.nearMisses));
     line('Rempler', fmtNum(st.crashes));
     line('Höchstgeschwindigkeit', fmtNum(Math.round(st.maxSpeedKmh)) + ' km/h');

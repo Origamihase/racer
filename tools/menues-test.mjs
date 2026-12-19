@@ -17,7 +17,7 @@ import { TIPS, ORDER } from '../src/ui/first-tips.js';
 import { hintRows } from '../src/ui/drive-hint.js';
 import { FEEDBACK } from '../src/ui/menus.js';
 import { thanksGroups } from '../src/ui/abspann.js';
-import { fmtBetrag } from '../src/data.js';
+import { fmtBetrag, INCOME } from '../src/data.js';
 import { fmtNum } from '../src/util.js';
 import { fmtOdo } from '../src/map/navroute.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
@@ -635,11 +635,30 @@ let credits;
   ok(!('top' in F), 'keine eigene Zeile „Größte Spende“ mehr (Besitzer, 25.11.)');
   const sum = (m) => [...m.values()].reduce((a, e) => a + e.sum, 0);
   ok(byId.spenden.sub.endsWith(fmtBetrag(Math.round(sum(want.spenden) * 100) / 100)), `Spenden: Summe ${byId.spenden.sub}`);
+  // Ein Wort, eine Bedeutung (der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 1: „kannst du gerne
+  // machen“): Heißt eine Gruppe unter „Danke an“ oder ein Teil einer Zeile der Statistik wie eine Zeile der Abrechnung
+  // (INCOME), zählt sie dasselbe wie diese Zeile. „Spenden“ ist in der Abrechnung nur der Chat; die Gruppe des Geldes
+  // zählt jede Art, die Game.donate bucht (im simulierten Stream auch Sprachdurchsagen u. a.), ebenso st.donations.
+  const zeilen = new Set(Object.keys(INCOME));
+  const geld = (k) => Math.round((g.breakdown[k] || 0) * 100) / 100;
+  ok(Math.round(sum(want.spenden) * 100) / 100 !== geld('Spenden'), `Danke an: Im simulierten Stream gab es nur Chat-Spenden (${geld('Spenden')}) – der Vergleich prüft nichts`);
+  for (const grp of groups) {
+    if (!zeilen.has(grp.title)) continue;
+    ok(grp.sub.endsWith(fmtBetrag(geld(grp.title))), `Danke an: „${grp.title}“ heißt wie die Zeile der Abrechnung, zählt aber anderes (${grp.sub}, Abrechnung ${fmtBetrag(geld(grp.title))})`);
+  }
   // der Abspann zeigt jede Gruppe ganz (kein „und N weitere“), danach als Letztes die Zeile des Gedenkens
   const m = src('src/ui/menus.js');
   const over = m.slice(m.indexOf('  render_over('), m.indexOf('\n  }\n', m.indexOf('  render_over(')));
   ok(/for \(const g of groups\)/.test(over) && /for \(const x of g\.names\)/.test(over) && !/weitere/.test(over), 'Abspann: nicht alle Namen');
   ok(/el\('p', 'gedenken', card, GEDENKEN\);\s*$/.test(over), 'Abspann: das Gedenken steht nicht am Ende');
+  const statistik = [...over.matchAll(/line\('([^']+)', ([^;]+)\);/g)];
+  const spendenZeile = statistik.find((x) => /st\.donations/.test(x[2]));
+  ok(spendenZeile, 'Statistik: keine Zeile mit st.donations');
+  if (spendenZeile) {
+    const teile = spendenZeile[1].split(' · ');
+    const wort = teile[spendenZeile[2].split(' · ').findIndex((x) => /st\.donations/.test(x))] ?? teile[0];
+    ok(!zeilen.has(wort), `Statistik: „${wort}“ (st.donations, jede Art von Game.donate) heißt wie eine Zeile der Abrechnung`);
+  }
   credits = `Danke an aus ${fmtNum(g.t / 60)} min Stream: ${groups.map((x) => `${x.title} ${x.names.length}`).join(', ')}`;
 }
 
