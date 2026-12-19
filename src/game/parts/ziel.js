@@ -1,7 +1,7 @@
 // Teil der Regie einer Fahrt (Game, game.js): Navi-Ziel: Ausfahrten, die Auktion ums Ziel, Ankunft, Halt am Brunnen,
 // Rechnung und BrunnenTV.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
-import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
+import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, fmtBetrag, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
 import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus } from '../../util.js';
 import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
@@ -1046,7 +1046,11 @@ export class ZielPart {
     // Teile mit Klasse bleiben beisammen, umbrochen wird nur an den Trennern ohne Klasse (auf dem Handy hochkant) – und
     // nie vor einem „·“ (geschütztes Leerzeichen davor); die Schäden stehen in einer eigenen Zeile (schaden)
     const dot = '\u00a0· ';
-    const parts = [[`🧾 Runde ${b.n}`, 'runde'], [dot], [`Einnahmen +${fmtEuro(b.income)}`, 'plus']];
+    // (die Einnahmen auf den Cent, mit Cent nur, wo es welche gibt – geschrieben wie „höchstes“ im Abspann und die
+    // Summen unter „Danke an“, fmtBetrag: „+347 €“, „+347,50 €“. Entscheidung des Eigentümers 19.12.2026 auf Code-Audit 11
+    // R26, Frage 2 – R27-G-Antwort-g; bis dahin auf den Euro gerundet, „+347 €“ für 346,66 €)
+    const income = Math.round(b.income * 100) / 100;
+    const parts = [[`🧾 Runde ${b.n}`, 'runde'], [dot], [`Einnahmen +${fmtBetrag(income)}`, 'plus']];
     if (!paid) parts.push([dot], ['keine Schäden ✨', 'plus']);
     else parts.push([' '], [`Schäden −${fmtEuro(paid)} (${damageCount(b.hits, b.marks, b.front)})`, 'minus schaden']);
     // der Ladestrom der Runde (schon beim Laden gebucht, payCharge) in einer eigenen Zeile darunter

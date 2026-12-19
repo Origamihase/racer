@@ -26,7 +26,7 @@ import { Economy, BONTANA } from '../src/game/economy.js';
 import { Satisfaction, ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { clamp, fmtNum } from '../src/util.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
-import { CHAT, REPARATUR, CREW, CREW_LINES, ABSPANN_CREW, ABSPANN_REISE, GEDENKEN } from '../src/data.js';
+import { CHAT, REPARATUR, CREW, CREW_LINES, ABSPANN_CREW, ABSPANN_REISE, GEDENKEN, fmtBetrag } from '../src/data.js';
 
 const STREAMS = Number(process.argv[2]) || 4;
 const MINUTES = Number(process.argv[3]) || 30;
@@ -350,7 +350,7 @@ console.log('Werkstatt-Rechnung (Reise):');
     ok(b1.n === 1 && b1.hits === 2 && b1.marks === 4 && b1.amount === 2 * R.bump + 4 * R.mark && b1.paid === b1.amount && g.player.damage.scratches.left === 3, `Runde 1: ${JSON.stringify(b1)}`);
     // mit Tausenderpunkt wie am Rand und bei James (1.200 €)
     const r1 = fmtNum(2 * R.bump + 4 * R.mark).replace('.', '\\.');
-    ok(new RegExp(`^🧾 Runde 1\\s· Einnahmen \\+[\\d.]+\\s€ Schäden −${r1}\\s€ \\(2 Rempler · 4 Kratzer\\)$`).test(b1.toast.text) && b1.toast.key === 'rechnung', `Runde 1 am Rand: ${b1.toast.text}`);
+    ok(new RegExp(`^🧾 Runde 1\\s· Einnahmen \\+[\\d.]+(,\\d\\d)?\\s€ Schäden −${r1}\\s€ \\(2 Rempler · 4 Kratzer\\)$`).test(b1.toast.text) && b1.toast.key === 'rechnung', `Runde 1 am Rand: ${b1.toast.text}`);
     // die Schäden in ihrer eigenen Zeile (rot, display: block in style.css)
     const dmg = b1.toast.parts[b1.toast.parts.length - 1];
     ok(dmg[1] === 'minus schaden' && /\.toast > \.schaden \{ display: block; \}/.test(readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8')), `Runde 1: Schäden nicht in eigener Zeile (${JSON.stringify(dmg)})`);
@@ -410,6 +410,19 @@ console.log('Werkstatt-Rechnung (Reise):');
   const all = [...runs.values()].flat().flatMap((r) => r.bills);
   ok(all.length > 0 && all.every((b) => b.amount === R.bump * b.hits + R.mark * b.marks && Math.abs(b.paid - b.amount) < 1e-9), 'Rechnungen der Streams oben passen nicht zu ihren Schäden');
   console.log(`  Streams oben: ${all.length} Rechnungen, davon ${all.filter((b) => b.amount).length} mit Schäden (ohne Verkehr), Kratzspuren ${all.reduce((a, b) => a + b.marks, 0)}`);
+  // die Einnahmen in der Zeile der Runde: auf den Cent, mit Cent nur, wo es welche gibt – geschrieben wie „höchstes“ im
+  // Abspann (fmtBetrag: „+347 €“, „+347,50 €“). Entscheidung des Eigentümers 19.12.2026 auf Code-Audit 11 R26, Frage 2
+  // (R27-G-Antwort-g); bis dahin auf den Euro gerundet: „Einnahmen +347 €“ für 346,66 €
+  const zeilen = [...run.bills, ...all];
+  let mitCent = 0;
+  for (const b of zeilen) {
+    const c = Math.round(b.income * 100);
+    if (c % 100) mitCent++;
+    const soll = `Einnahmen +${fmtBetrag(c / 100)}`;
+    ok(b.toast.parts.some(([t]) => t === soll), `Runde ${b.n}: „${b.toast.text}“ bei Einnahmen von ${b.income} € – erwartet „${soll}“`);
+  }
+  ok(mitCent > 0, `Einnahmen mit Cent in ${mitCent} von ${zeilen.length} Rechnungen (der Fall prüft nichts)`);
+  console.log(`  Zeile der Runde: Einnahmen in ${zeilen.length} Rechnungen auf den Cent, ${mitCent} davon mit Cent`);
 }
 
 // --- Maßstab der Kasse ---------------------------------------------------------------------------------------------
