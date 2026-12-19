@@ -413,6 +413,15 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .photo-cap { font-weight: 800; margin-top: 6px; font-size: clamp(12.5px, 0.95vw, 14px); line-height: 1.25; white-space: nowrap; }
 .photo-sub { font-size: clamp(9.5px, 6cqw, 12px); line-height: 1.25; color: #555; white-space: nowrap; }
 @keyframes photoin { from { transform: translateX(120%) rotate(12deg); } }
+/* schmale Fenster (W ≤ 480, sicht.js isCompact) auch mit Tastatur: unten rechts lag es in der freien Sicht (360 × 740:
+   bis 300 px nach links und 557 px hinauf). Dort steht es wie auf Touch hochkant oben rechts auf dem Chat-Feld, kompakt
+   (Code-Audit 11 R5-K2; die Touch-Regeln darunter gelten weiter) */
+@media (max-width: 480px) {
+  .photo { top: 14px; right: 14px; bottom: auto; width: min(220px, 40vw); padding: 6px 6px 8px; z-index: 6; }
+  .photo-cap, .photo-sub { white-space: normal; }
+  .photo-cap { font-size: 13px; margin-top: 4px; }
+  .photo-sub { display: none; }
+}
 /* Touch: oben rechts auf dem Chat-Feld – dort liegt es nie unter den Knöpfen oder auf dem eigenen Auto */
 @media (pointer: coarse) {
   .photo { top: 14px; right: 14px; bottom: auto; width: min(220px, 42vw); z-index: 6; }
@@ -477,6 +486,14 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .rahmen.corner-only .strip-top, .rahmen.corner-only .strip-left, .rahmen.corner-only .strip-right { display: none; }
 .rahmen.corner-only .strip-bottom { left: auto; width: 17vmin; height: 16vmin; font-size: 13vmin; right: 4vmin; bottom: 22vh; background: none; }
 .rahmen-kuerbis .strip-bottom span:not(:first-child) { display: none; }
+/* schmale Fenster (W ≤ 480) auch mit Tastatur: 17vmin groß, 22 % der Höhe über dem Rand lag der Kürbis in der freien
+   Sicht. Dort steht er wie auf Touch hochkant klein im Rand unten rechts (ohne Knöpfe: --touch-top 8 px), Untertitel
+   und Rahmen-Hinweis links daneben (Code-Audit 11 R5-K2; die Touch-Regeln darunter gelten weiter) */
+@media (max-width: 480px) {
+  :root { --pk: min(13vmin, 88px, calc(7.5vh - 8px)); }
+  .rahmen.corner-only .strip-bottom { width: var(--pk); height: var(--pk); font-size: calc(var(--pk) * 0.78); right: 12px; bottom: calc(var(--touch-top) + 4px); }
+  .hud:has(.rahmen-kuerbis) .bottom-strip, .rahmen-kuerbis .rahmen-caption { right: calc(var(--pk) + 20px); max-width: calc(100vw - var(--pk) - 48px); }
+}
 /* Touch: der Kürbis steht kleiner rechts über den Knöpfen (--touch-top) – nie darunter, nie auf dem eigenen Auto,
    im Cockpit neben dem Mittelbildschirm */
 @media (pointer: coarse) {

@@ -189,8 +189,9 @@
     ui.funkloch(false);
     ui.photo('data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs=', 137, '14:32');
     ui.photos.pop();
-    // (Touch und niedrige Fenster: auf dem Chat-Feld und, in der Drohnenansicht, auch auf dem Kärtchen darunter)
-    measure('Blitzerfoto', [['Blitzerfoto', S.HOMES.foto, ui.photoEl, { on: touch || H <= 560 ? ['Chat', 'Tacho und Karte'] : [] }]]);
+    // (Touch, niedrige und schmale Fenster: auf dem Chat-Feld und, in der Drohnenansicht, auch auf dem Kärtchen darunter;
+    // schmal bis 480 px auch mit Tastatur – Code-Audit 11 R5-K2)
+    measure('Blitzerfoto', [['Blitzerfoto', S.HOMES.foto, ui.photoEl, { on: touch || H <= 560 || W <= 480 ? ['Chat', 'Tacho und Karte'] : [] }]]);
     clear();
 
     // 5) Rahmen: Hinweis und Streifen an den Rändern; die gekauften Abdeckungen mit Untertitel darüber
