@@ -156,7 +156,15 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     const [wer, betrag] = (z ? z.text.slice('🔨 Zuschlag: '.length) : ' · ').split(' · ');
     return DATA.fillTemplate(DATA.BOARD.neuesZiel, { wer, betrag, ort });
   };
-  for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4]]) {
+  // Vier Streams; kam darin kein Zuschlag an der Ausfahrt (abfahrtGenommen), laufen weitere, höchstens bis Keim 12, bis
+  // einer kommt – alle Prüfungen gelten für jeden Stream. (Code-Audit 11, R22-A2, 19.12.2026: Ob der Zuschlag an der
+  // Ausfahrt fällt oder vorher nach der Zeit oder 5 km vor dem Ziel, hängt am Zufall des Streams: In den Keimen 1–12
+  // kam er unter RUETTEL 0 bis 3 in 4, 7, 5 und 8 Streams, unter RUETTEL=2 in keinem der ersten vier – die Untergrenze
+  // „mindestens einer“ auf die vier war rot ohne Fehler im Spiel.)
+  const laeufe = [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4]];
+  const mehr = [['zuegig', 5], ['zuegig', 6], ['mittel', 7], ['mittel', 8], ['zuegig', 9], ['mittel', 10], ['zuegig', 11], ['mittel', 12]];
+  for (let k = 0; k < laeufe.length; k++) {
+    const [drv, seed] = laeufe[k];
     const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true });
     const { game, log } = sim;
     const nv = game.navi;
@@ -203,6 +211,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     for (const z of zs) ok(/^🔨 Zuschlag: .+ · [\d.]+\s€ · .+$/.test(z.text) && z.at.target, `${drv} ${seed}: Zuschlag ohne Gewinner, Betrag oder Ziel: ${z.text}`);
     sum.cut += log.chat.filter((c) => c.text.includes('Das Rennen ist entschieden')).length;
     sum.ausfahrt = (sum.ausfahrt || 0) + log.chat.filter((c) => c.text.includes('Die Ausfahrt ist genommen')).length;
+    if (k === laeufe.length - 1 && !sum.ausfahrt && mehr.length) laeufe.push(mehr.shift());
     // jede Ankunft: Vorher fiel der Zuschlag, und OMI hat genau dieses Ziel als neues Ziel angesagt
     for (const a of arrivals) {
       sum.arrivals++;
@@ -217,8 +226,8 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     }
   }
   ok(sum.zuschlag >= 6 && sum.arrivals >= 4 && sum.raus >= 60, `Auktion zu wenig geprüft: ${sum.zuschlag} Zuschläge, ${sum.arrivals} Ankünfte, ${sum.raus} s hinter der Ausfahrt zum Ziel`);
-  ok(sum.ausfahrt >= 1, `Nur ${sum.ausfahrt} Zuschläge an der Ausfahrt`);
-  console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät), ${sum.nachAusfahrt} nach der Ausfahrt zum Ziel (${sum.raus} s dahinter beobachtet) · ${sum.zuschlag} Zuschläge (${sum.ausfahrt} an der Ausfahrt, ${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
+  ok(sum.ausfahrt >= 1, `Nur ${sum.ausfahrt} Zuschläge an der Ausfahrt in ${laeufe.length} Streams`);
+  console.log(`  Auktion: ${laeufe.length} Streams, ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät), ${sum.nachAusfahrt} nach der Ausfahrt zum Ziel (${sum.raus} s dahinter beobachtet) · ${sum.zuschlag} Zuschläge (${sum.ausfahrt} an der Ausfahrt, ${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
 }
 
 // --- Bieterduell endet beim Ziel, das schon angesagt war ------------------------------------------------------------
