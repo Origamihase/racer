@@ -583,6 +583,11 @@ const menus = new Menus(app, {
     else if (a === 'quit') {
       paused = false;
       menus.hide();
+      // wie resume: Eine Taste, die vor dem Klick noch nicht abgeholt war (Esc, mit dem eben die Erklärung hinter dem ⓘ
+      // zuging), wirkt danach nicht mehr – sonst öffnete sie im ersten Schritt die Pause wieder, und der Abspann kam
+      // nie (die Fahrt hält in der Pause an, bevor sie game.over sieht; Browser-Probe auf dem Server, PR 269)
+      input.endFrame();
+      input.releaseAll();
       game.end('quit');
     } else if (a === 'menu') toTitle();
     else if (a === 'radio') {
@@ -1183,7 +1188,8 @@ function step(dt, { render = true, t } = {}) {
         cockpitOn = view === 'cockpit';
         break;
       }
-      if (input.take('pause')) {
+      // (ist der Stream schon zu Ende, geht es in den Abspann, nicht in die Pause)
+      if (!game.over && input.take('pause')) {
         pause();
         break;
       }

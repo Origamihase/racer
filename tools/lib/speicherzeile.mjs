@@ -163,7 +163,11 @@ export async function speicherVollTouch(browser, seite, { NAV = { waitUntil: 'co
     // in Spielzeit bis zum Abspann (2,6 s 'ending'): Mit echten Bildern brauchte das auf dem Server (SwiftShader, Orbit
     // im Abspann) über 120 s, die Probe lief dort ab (PR 269, 19.12.2026)
     const ende = await page.evaluate(() => {
-      const vor = { state: __MA.state, menu: __MA.menus.current, paused: __MA.paused };
+      const vor = { state: __MA.state, menu: __MA.menus.current };
+      // ein Esc, das noch kein Bild abgeholt hat (eben schloss es die Erklärung hinter dem ⓘ): Auf dem Server kommt
+      // zwischen Tipp und Klick oft kein Bild – das Esc öffnete dann nach „Stream beenden“ die Pause wieder, der
+      // Abspann kam nie (PR 269). Hier immer so, nicht nur, wenn der Server langsam ist.
+      __MA.input.pressed.add('pause');
       __MA.menus.h.action('quit');
       let n = 0;
       for (; n < 600 && __MA.menus.current !== 'over'; n++) __MA.step(1 / 30, 1 / 30, false);
