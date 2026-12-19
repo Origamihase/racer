@@ -313,6 +313,8 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     m.rad = null;
     m.radT = 0;
     g.T.bid = 0;
+    // (ohne Sperre auch keine, die eben erst fiel: crossWas, siehe (6))
+    g.crossWas = false;
     frei(nv, () => m.updateRad());
     ok(!!m.rad, `${W}: Gegenprobe – das Glücksrad dreht auch ohne Sperre nicht (der Fall prüft nichts)`);
     // (3) Glücksrad-Gewinn: Das Rad steht, während die Überfahrt feststeht – es dreht aus, ohne etwas zu ändern
@@ -360,6 +362,31 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
       g.T.bid = 0;
       frei(nv, () => g.updateNavi(0));
       ok(g.stats.naviChanges > n0, `${W}: Gegenprobe – ohne Sperre davor kommt das anstehende Gebot auch nicht (der Fall prüft nichts)`);
+      // (6) … und für das Glücksrad, den anderen Weg zu einem neuen Ziel (Audit 11 R13-U1, 19.12.2026): Wurde es in der
+      // Sperre fällig, drehte es gleich am Übergang los (im selben Bild, die Memes laufen vor updateNavi) und setzte noch
+      // auf dem Ankunftsterminal ein Ziel zurück über die Überfahrt. Gegenprobe: ohne Sperre davor dreht es sofort.
+      const rad = () => {
+        m.rad = null;
+        m.radT = 0; // fällig
+        nv.bid = Math.max(nv.bid, RAD.minBid);
+        g.bidPlan = { ...g.bidPlan, kind: 'step' };
+        g.T.bid = Math.min(g.T.bid, 30);
+      };
+      m.live = true;
+      rad();
+      g.updateNavi(0); // die Sperre steht fest
+      rad();
+      frei(nv, () => m.updateRad()); // die Sperre ist eben gefallen, die Memes laufen vor updateNavi
+      const imBild = !!m.rad;
+      frei(nv, () => g.updateNavi(0)); // … dann updateNavi: die frische Pause
+      if (!imBild) frei(nv, () => m.updateRad()); // das nächste Bild
+      ok(!m.rad, `${W}: Drüben dreht das Glücksrad sofort (${imBild ? 'im Bild, in dem die Sperre fällt' : 'im Bild danach'}), vor der frischen Pause`);
+      g.crossWas = false;
+      rad();
+      frei(nv, () => m.updateRad());
+      ok(!!m.rad, `${W}: Gegenprobe – ohne Sperre davor dreht das fällige Glücksrad auch nicht (der Fall prüft nichts)`);
+      m.rad = null;
+      m.live = false;
     }
     wege++;
   }

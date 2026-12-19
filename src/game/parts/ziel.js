@@ -284,7 +284,13 @@ export class ZielPart {
     // Sekunde nach dem Übergang, noch auf dem Ankunftsterminal, und führte bei einem Inselziel – Helgoland, Sylt,
     // Kapstadt – gleich wieder zurück, bevor der Wagen den Brunnen erreichte. Code-Audit 10, Entscheidung des
     // Eigentümers 18.12.2026: „Erst nach frischer Pause“)
-    if (this.crossWas && !nv.crossingLocked && A.phase === 'offen') this.T.bid = Math.max(this.T.bid, this.bidPlan.delay);
+    // Dieselbe Pause gilt für das Glücksrad, den anderen Weg zu einem neuen Ziel (memes.js updateRad): Wurde es in der
+    // Sperre fällig, drehte es gleich am Übergang los und setzte vier Sekunden später, noch auf dem Ankunftsterminal,
+    // ein Ziel zurück über die Überfahrt (Audit 11 R13-U1, 19.12.2026: Folkestone → Krakau, Birx, Mellieha)
+    if (this.crossWas && !nv.crossingLocked && A.phase === 'offen') {
+      this.T.bid = Math.max(this.T.bid, this.bidPlan.delay);
+      this.memes.radT = Math.max(this.memes.radT, this.t + this.T.bid);
+    }
     this.crossWas = !!nv.crossingLocked;
     if (this.T.bid <= 0) {
       const plan = this.bidPlan;
