@@ -1881,6 +1881,38 @@ for (const locks of ['halten', null]) {
   ok(aufrufe.length >= 1 && aufrufe.every((a) => /resetSave\(save\)$/.test(a)), `Zurücksetzen ohne den Stand davor: ${aufrufe.join(', ') || 'kein Aufruf gefunden'}`);
 }
 
+// 5. Was diese Seite zeigt, nachdem ein anderer Tab geschrieben hat (main.js nachAnderemTab): Jedes Menü, das das
+// Guthaben aus dem Spielstand zeigt (Titel, Shop, Abspann), wird in jedem Zustand neu gezeichnet, in dem es offen sein
+// kann – den Shop öffnet jedes Menü mit einem Knopf zu ihm (menus.js render_…). (Audit 11 R11-S1: Titel; R14-Z2: Shop
+// und Abspann blieben im Abspann beim alten Stand, „0,00 €“ im Shop bei 77 € im Speicher.) Die Funktion läuft echt,
+// mit Attrappen für das übrige main.js; in der Fahrt zeichnet sie nichts und zieht keinen Startort.
+{
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const menusSrc = readFileSync(new URL('../src/ui/menus.js', import.meta.url), 'utf8');
+  const m = main.match(/\nfunction nachAnderemTab\(vorher\) \{\n([\s\S]*?)\n\}\n/);
+  ok(!!m, 'main.js: nachAnderemTab nicht gefunden');
+  const shopVon = [...menusSrc.matchAll(/\n {2}render_(\w+)\(\w+, \w+\) \{([\s\S]*?)\n {2}\}\n/g)].filter((r) => /button\([^)]*'shop'\)/.test(r[2])).map((r) => r[1]);
+  ok(shopVon.includes('title') && shopVon.includes('over'), `menus.js: der Shop öffnet sich aus ${shopVon.join(', ') || 'keinem Menü'} (Prüfung leer?)`);
+  // der Zustand von main.js, in dem ein Menü der obersten Ebene steht
+  const zustandVon = { title: 'title', over: 'over', pause: 'drive' };
+  const offen = [{ name: 'title', state: 'title' }, { name: 'over', state: 'over' }, ...shopVon.map((v) => ({ name: 'shop', state: zustandVon[v] }))];
+  const lauf = (state, calls, gezeigt) => {
+    const fn = new Function('vorher', 'state', 'save', 'upcomingStart', 'tabs', 'xxlStart', 'gezeigt', 'applyCosmetics', 'menus', 'box', m[1].replace(/\bstartId\b/g, 'box.startId'));
+    fn('alt', state, { startNext: 'X' }, () => (calls.push('start'), 'Y'), { write: () => calls.push('write') }, () => calls.push('xxlStart'), gezeigt, () => calls.push('kosmetik'), { refresh: (n) => calls.push('refresh ' + n) }, { startId: 'X' });
+  };
+  for (const { name, state } of m ? offen : []) {
+    const calls = [];
+    lauf(state, calls, () => 'neu');
+    ok(calls.includes('refresh ' + name), `nachAnderemTab: ${name} ist im Zustand ${state} offen und zeigt nach dem Schreibvorgang eines anderen Tabs den alten Stand (${calls.join(', ')})`);
+  }
+  // in der Fahrt (Pause offen): nichts neu, kein Startort, keine Ausstattung mitten im Stream
+  if (m) {
+    const calls = [];
+    lauf('drive', calls, () => 'neu');
+    ok(calls.length === 0, `nachAnderemTab in der Fahrt: ${calls.join(', ')}`);
+  }
+}
+
 console.log(`Tabs: ${checks} Prüfungen`);
 if (fails) {
   console.error(`${fails} Fehler`);

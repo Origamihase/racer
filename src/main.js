@@ -1681,23 +1681,27 @@ const gezeigt = () => JSON.stringify(GEZEIGT.map((k) => save[k]));
  * Ein anderer Tab hat den Spielstand geschrieben, und dieser hat ihn neu gelesen (main/tabs.js sync): Steht hier der
  * Titel, beginnt der nächste Stream dort, wo der Spielstand jetzt sagt – der andere Tab hat den Startort vielleicht neu
  * gezogen (sein Stream ist zu Ende) oder geleert (sein Stream läuft: Dann zieht dieser Tab einen und schreibt ihn) –, und
- * der Wagen steht in dessen Ladepark. Titel und Shop zeigen den neuen Stand. (Audit 11 R11-S1, 19.12.2026: Beides blieb
+ * der Wagen steht in dessen Ladepark. Titel, Shop und Abspann zeigen den neuen Stand. (Audit 11 R11-S1, 19.12.2026: Beides blieb
  * beim alten Stand, bis etwas den Titel neu aufbaute – „Start Fulda“ und 100 €, „Losfahren“ begann in Darmstadt, im
  * Speicher standen 140 €.) Neu gezeichnet wird nur, wenn sich etwas Gezeigtes geändert hat: Ein laufender Stream im
  * anderen Tab schreibt alle paar Sekunden seinen Zwischenstand, und ein neuer Aufbau nähme dem Menü den Fokus.
  */
 function nachAnderemTab(vorher) {
-  if (state !== 'title') return;
-  const zuvor = save.startNext;
-  const k = upcomingStart(save);
-  if (save.startNext !== zuvor) tabs.write();
-  if (k !== startId) {
-    startId = k;
-    xxlStart(true);
+  // (der Shop ist auch aus dem Abspann offen, und der Abspann zeigt das Guthaben: Audit 11 R14-Z2, 19.12.2026 – dort
+  // blieb beides beim alten Stand, „0,00 €“ im Shop bei 77 € im Speicher)
+  if (state !== 'title' && state !== 'over') return;
+  if (state === 'title') {
+    const zuvor = save.startNext;
+    const k = upcomingStart(save);
+    if (save.startNext !== zuvor) tabs.write();
+    if (k !== startId) {
+      startId = k;
+      xxlStart(true);
+    }
   }
   if (gezeigt() === vorher) return;
   applyCosmetics();
-  for (const name of ['title', 'shop']) menus.refresh(name);
+  for (const name of ['title', 'shop', 'over']) menus.refresh(name);
 }
 
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */
