@@ -317,6 +317,12 @@ passt:
 - **Regeln je Lauf, Häufigkeiten über viele.** Was immer gelten muss (keine Durchsage in BrunnenTV hinein), gilt in
   jedem Stream. Was nur meistens gilt (wie oft, wie lange, wie viele), zählt über viele Streams mit eigenen Keimen,
   mit Abstand zur Grenze. Die Grenze steht mit dem gemessenen Bereich im Kommentar.
+- **Eine Wirkung in derselben Lage vergleichen.** Soll eine Stellschraube etwas verschieben, die Gewichte in jeder
+  echten Lage einmal mit und einmal ohne sie rechnen (ohne zu würfeln, danach alles zurückgestellt), statt die
+  gewürfelten Ergebnisse zweier Gruppen zu vergleichen. `zielwahl`, Steigerung (Code-Audit 11): Die erreichten Ziele
+  der Etappen 4–6 lagen über acht Läufe (main und Audit-Zweig, Rüttel 0 bis 3) beim 0,945- bis 1,061-fachen der
+  Etappen 1–2, ganz ohne wachsende Wunschzeit beim 1,038-fachen – die Grenze 1,05 maß nur Glück. Die Gewichte der
+  Bieter in derselben Lage, Etappe 4–6 gegen Etappe 1: 1,056 bis 1,060, ohne wachsende Wunschzeit 1,000.
 - **Messen, was das Spiel tut, nicht was nebenbei passiert.** Etwa die Raid-Uhr ohne Funklöcher (geld), nicht die
   Uhrzeit des Streams.
 
