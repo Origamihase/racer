@@ -762,6 +762,26 @@ let credits;
       ok(zustand ? n && n.textContent === GRAFIK_WEG[zustand] : !n, `Pause, Grafik ${zustand}: Hinweis ${n ? `„${n.textContent}“` : 'fehlt'}`);
     }
     ok(/neu laden/.test(GRAFIK_WEG.neu) && /grafikWeg: \(\) => \(ctxLost \?/.test(src('src/main.js')), 'main.js gibt dem Pausenmenü den Zustand der Grafik nicht (grafikWeg)');
+    // Hinweise zu den Knöpfen (role=status) stehen in der Knopfzeile am Kartenende: Die klebt am unteren Rand der Karte
+    // (style.css), was davor steht, lag auf dem Handy unter ihr oder unterhalb der Karte. (Audit 11 R12-D1, 19.12.2026:
+    // Die Rückfrage „Stream wirklich beenden?“ und der Grafik-Hinweis waren in 360 × 740 bis 844 × 390 nicht zu sehen,
+    // solange niemand herunterscrollte – nur „Nein“ und „Ja, Stream beenden“. Gemessen im Browser mit der CI-Schrift.)
+    for (const zustand of [null, 'warten', 'neu']) {
+      for (const rueckfrage of [null, { was: 'quit', armed: 0 }, { was: 'restart', armed: 0 }]) {
+        const menus = Object.assign(Object.create(Menus.prototype), { h: { grafikWeg: () => zustand }, rueckfrage });
+        const s = node('div');
+        menus.render_pause(s, g);
+        const card = all(s).find((x) => x.classList.contains('pause-card'));
+        const ende = card && card.kids[card.kids.length - 1];
+        const klebt = !!ende && ende.classList.contains('menu') && ende.classList.contains('row');
+        const status = all(card).filter((x) => x.attrs?.role === 'status');
+        const draussen = status.filter((x) => !klebt || !all(ende).includes(x)).map((x) => `„${x.textContent.slice(0, 40)}“`);
+        ok(klebt && (zustand || rueckfrage ? status.length : true) && !draussen.length, `Pause, Grafik ${zustand}, Rückfrage ${rueckfrage ? rueckfrage.was : 'aus'}: Hinweis vor der klebenden Knopfzeile (auf dem Handy verdeckt): ${klebt ? draussen.join(', ') : 'die Karte endet nicht mit der Knopfzeile'}`);
+      }
+    }
+    // (die CSS-Regeln der beiden Hinweise gelten in der Knopfzeile)
+    const css = src('docs/style.css');
+    ok(['grafik-note', 'pause-frage'].every((c) => css.includes(`.pause-card > .menu.row > .${c} {`) && !css.includes(`.pause-card > .${c} {`)), 'style.css: Regeln für .grafik-note/.pause-frage gelten nicht in der Knopfzeile der Pause');
   }
   // ohne Route (kein Abspann der Reise) steht die Zahl der Folgen in der Statistik
   ok(renderAbspann(over).rows.some((r) => r[0] === 'BrunnenTV-Folgen' && r[1] === '2'), 'Abspann ohne Route: Statistikzeile „BrunnenTV-Folgen“ fehlt');

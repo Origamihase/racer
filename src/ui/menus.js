@@ -737,22 +737,25 @@ export class Menus {
     const jobs = el('div', 'job-list', card);
     el('h3', '', jobs, 'You had 5 Jobs');
     for (const j of g.jobs) jobRow(jobs, j);
+    // Die Hinweise zu den Knöpfen stehen in der Knopfzeile am Kartenende, über den Knöpfen: Sie klebt am unteren Rand der
+    // Karte (style.css), was davor steht, lag auf dem Handy unter ihr oder unterhalb der Karte, solange niemand
+    // herunterscrollt. (Audit 11 R12-D1, 19.12.2026: Wer „Stream beenden“ antippte, sah in 360 × 740 bis 844 × 390 nur
+    // „Nein“ und „Ja, Stream beenden“, nicht die Frage; ebenso fehlte der Hinweis, warum „Weiterfahren“ nicht geht.)
+    const menu = el('div', 'menu row', card);
     // ohne Grafik-Kontext geht „Weiterfahren“ nicht (main.js resume): sagen, warum, und was hilft (Audit 11, Befund B5)
     const grafik = this.h?.grafikWeg?.();
     if (grafik) {
-      const note = el('p', 'refund-note grafik-note', card, GRAFIK_WEG[grafik]);
+      const note = el('p', 'refund-note grafik-note', menu, GRAFIK_WEG[grafik]);
       note.setAttribute('role', 'status');
     }
     if (this.rueckfrage) {
-      // die Rückfrage vor dem Ende oder Neustart des Streams (frage): statt der Knopfzeile
+      // die Rückfrage vor dem Ende oder Neustart des Streams (frage): statt der Knöpfe, in derselben Knopfzeile (R12-D1)
       const { was, armed } = this.rueckfrage;
-      el('p', 'pause-frage', card, RUECKFRAGE[was].frage).setAttribute('role', 'status');
-      const frage = el('div', 'menu row', card);
-      button(frage, '✖ Nein', was + 'nein', 'primary');
-      button(frage, RUECKFRAGE[was].ja, was + 'ja', 'danger').dataset.armed = String(armed);
+      el('p', 'pause-frage', menu, RUECKFRAGE[was].frage).setAttribute('role', 'status');
+      button(menu, '✖ Nein', was + 'nein', 'primary');
+      button(menu, RUECKFRAGE[was].ja, was + 'ja', 'danger').dataset.armed = String(armed);
       return;
     }
-    const menu = el('div', 'menu row', card);
     button(menu, '▶ Weiterfahren', 'resume', 'primary');
     button(menu, '↻ Neustart', 'restart');
     button(menu, '🗺️ Karte', 'karte');
