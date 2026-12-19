@@ -55,9 +55,19 @@ const summe = chatZeilen.length + ortZeilen.length + landZeilen.length;
 // --- im Stream: am rechten Ort, jede einmal, mit Pausen ----------------------------------------------------------------
 const wer = new Map([...ortZeilen, ...landZeilen].map((z) => [untag(z.l), z]));
 const keyOf = (i) => (i >= 0 && places[i] ? places[i].key : '');
-function lauf(seed, mins, ort = -1) {
+function lauf(seed, mins, ort = -1, ausland = false) {
   const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, ...(ort >= 0 ? { start: places[ort].node, place: ort } : {}) });
   const g = sim.game;
+  // ausland: Der Chat bietet nur auf Ziele außerhalb Deutschlands, solange es eins zur Wahl gibt (die Wahl selbst, der
+  // Takt und die Fahrt bleiben die des Spiels)
+  if (ausland) {
+    const alle = g.bidTargets.bind(g);
+    g.bidTargets = () => {
+      const l = alle();
+      const a = l.filter((t) => places[t.place].cc !== 'DE');
+      return a.length ? a : l;
+    };
+  }
   const echt = g.ortChat;
   const rec = [];
   g.ortChat = function () {
@@ -76,14 +86,18 @@ let gezeigt = 0;
 let drinN = 0;
 const orteGesehen = new Set();
 // Die Streams ab Erlensee bleiben in Deutschland, mit deutschen Zielen: Die Zeilen der Länder liefen nie, und keine
-// Prüfung merkte, wenn sie ganz fehlten (Code-Audit 9, Befund WT12, 16.12.2026). Der dritte Stream beginnt deshalb in
-// Bocholt an der Grenze: Das Navi-Ziel liegt bald in den Niederlanden (eine Zeile auf dem Weg dorthin), dann fährt
-// der Wagen dort (Zeilen im Land). Fährt er mit einem anderen Keim nicht mehr hinüber, braucht er einen neuen (seit dem
-// Ziel-Takt vom 19.12.2026: von 30 Keimen fahren 8 in 15 Minuten hinüber, Keim 3 am längsten).
+// Prüfung merkte, wenn sie ganz fehlten (Code-Audit 9, Befund WT12, 16.12.2026). Weitere Streams beginnen deshalb in
+// Bocholt an der Grenze, und der Chat bietet dort nur auf Ziele im Ausland: Das Navi-Ziel liegt gleich in den
+// Niederlanden (Zeilen auf dem Weg dorthin), nach gut zwei Minuten fährt der Wagen dort (Zeilen im Land). Gezählt
+// werden nur die Zeilen dieser Streams. Bis Code-Audit 11 R21-T2 (19.12.2026) war es ein Stream mit einem
+// ausgesuchten Keim und freier Zielwahl: Keim 3 fuhr gar nicht mehr hinüber (von zwölf Keimen sechs), und die
+// Untergrenze war nur grün, solange die Streams ab Erlensee zufällig Länderzeilen brachten. Mit Zielen im Ausland
+// fahren alle hinüber; eine Zeile auf dem Weg kommt in den gut zwei Minuten bis zur Grenze nur mit 9 von 12 Keimen
+// (vorher hat der Chat das Ziel selbst dran, danach Pause) – darum bis zu sechs Keime, bis beides kam.
 const bocholt = places.findIndex((p) => p.key === 'Bocholt');
-const land = { hier: 0, weg: 0, zeilen: 0 };
-for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], [3, 15, bocholt]]) {
-  const { sim, rec } = lauf(seed, mins, ort);
+const land = { hier: 0, weg: 0, zeilen: 0, keime: [] };
+function pruefe(seed, mins, ort, ausland) {
+  const { sim, rec } = lauf(seed, mins, ort, ausland);
   const chat = sim.log.chat;
   if (ort < 0) gezeigt += rec.length;
   else land.zeilen += rec.length;
@@ -100,8 +114,8 @@ for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], [3, 15, bocholt]]) {
       if (r.here === z.key && ort < 0) drinN++;
     } else {
       ok(r.land === z.key || r.zielLand === z.key, `Land ${z.key} weder hier noch Ziel: ${r.line}`);
-      if (r.land === z.key) land.hier++;
-      else land.weg++;
+      if (ort >= 0 && r.land === z.key) land.hier++;
+      else if (ort >= 0) land.weg++;
     }
     ok(chat.filter((m) => m.text === r.line).length === 1, `nicht genau einmal im Chat: ${r.line}`);
   }
@@ -109,6 +123,12 @@ for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], [3, 15, bocholt]]) {
   // Mini Adam schreibt nicht in den Chat (Besitzer, 08.12.2026)
   ok(!chat.some((m) => m.name === 'Mini Adam' || m.badge === 'STREAMER'), 'Mini Adam schreibt in den Chat');
   if (seed === 3 && ort < 0) for (const r of rec.slice(0, 4)) console.log(`  ${Math.round(r.t)} s ${r.here ? 'in ' + r.here + ', ' : ''}Ziel ${r.ziel || '–'} → ${wer.get(r.line)?.key}: „${r.line}“`);
+}
+pruefe(3, 45, -1, false);
+pruefe(8, 45, -1, false);
+for (let seed = 1; seed <= 6 && !(land.hier >= 1 && land.weg >= 1); seed++) {
+  pruefe(seed, 15, bocholt, true);
+  land.keime.push(seed);
 }
 ok(gezeigt >= 8, `in zwei Streams nur ${gezeigt} Zeilen aus dem Ortsgedächtnis`);
 ok(drinN >= 2, `nur ${drinN} Zeilen in einem Ort selbst`);
@@ -126,6 +146,6 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
   ok(a.sim.log.chat.length === sb.log.chat.length, 'mit Ortsgedächtnis schreibt der Chat mehr oder weniger Zeilen');
 }
 
-console.log(`  Ortsgedächtnis: ${gezeigt} Zeilen in zwei Streams à 45 min (${drinN} im Ort selbst; ${orteGesehen.size} Orte und Länder), jede zur rechten Zeit und einmal · ab Bocholt in 15 min ${land.zeilen} Zeilen, aus dem Land ${land.hier}× dort und ${land.weg}× auf dem Weg dorthin`);
+console.log(`  Ortsgedächtnis: ${gezeigt} Zeilen in zwei Streams à 45 min (${drinN} im Ort selbst; ${orteGesehen.size} Orte und Länder), jede zur rechten Zeit und einmal · ab Bocholt (Keim ${land.keime.join(', ')}, je 15 min, Ziele im Ausland) ${land.zeilen} Zeilen, aus dem Land ${land.hier}× dort und ${land.weg}× auf dem Weg dorthin`);
 console.log(`ortschat-test: ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);
