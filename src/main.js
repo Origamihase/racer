@@ -592,10 +592,8 @@ const menus = new Menus(app, {
       input.releaseAll();
       game.end('quit');
     } else if (a === 'menu') toTitle();
-    else if (a === 'radio') {
-      radioCycle();
-      if (b) b.textContent = radioButtonLabel();
-    } else if (a === 'stadtpolizei' && q) {
+    else if (a === 'radio') radioCycle();
+    else if (a === 'stadtpolizei' && q) {
       // Abspann nach der Verhaftung: Die Stadtpolizei antwortet (eine Antwort zur Zeit, die neue ersetzt die alte)
       speech.stopAll();
       speech.say(q.antwort, 'stadtpolizei', { priority: true });
@@ -1836,15 +1834,18 @@ function radioButtonLabel() {
   return '📻 ' + (radio.station ? radio.station.name : 'Radio aus');
 }
 radio.onChange = (r) => {
+  // der Knopf in der Pause sagt bei jedem Wechsel den Sender, der jetzt läuft – ob Klick, Taste R oder das Ende eines
+  // Lieds geschaltet hat (Code-Audit 11 R29-E1, 19.12.2026: Mit R in der Pause blieb „📻 Radio aus“ stehen, während
+  // JAM FM lief; nur der Klick auf den Knopf und das Ende eines Lieds schrieben ihn neu)
+  for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
   if (r.status === 'kein Empfang') ui.toast(`📻 ${r.station.name}: kein Empfang`, 'warn', 'radio');
-  // ein Lied ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es, und der Chat hört mit
+  // ein Lied ist zu Ende: Das Radio ist aus, der Knopf in der Pause sagt es (oben), und der Chat hört mit
   // – oder das nächste Lied ist dran (nach Bananensaft Boost Push Don’t Blush): erst die Abschlussansage, dann seine
   // Ansage, dann das Lied (der Eigentümer, 16.12.2026); in der Pause beginnt es gleich (radio.cueNext)
   if (r.justEnded) {
     const song = r.endedSong;
     const next = r.station;
     ui.toast(`📻 ${song.name} ist zu Ende · ${next ? next.name : 'Radio aus'}`, 'info', 'radio');
-    for (const b of document.querySelectorAll('.radio-btn')) b.textContent = radioButtonLabel();
     const tuned = r.tuned;
     // (jede Ansage gehört zu diesem einen Umschalten, tuned: Schaltet Mini Adam während der Abschlussansage weiter,
     // kommt danach keine Ansage des nächsten Liedes mehr – Game.onRadio, abspannAnsage; Audit 10, Befund S1)
