@@ -88,7 +88,7 @@ const player = { s: 0 };
 const trip = { section: { kind: 'ab' }, country: 'DE', cur: { sections: [{ s0: 0, s1: 1e9, kind: 'ab' }] }, planFor: () => 'stay' };
 const g = {
   player, scenery: sc, traffic: { work: null, passive: false }, left: { open: false }, tv: null, blitzer: null, navi: null, landmark: null,
-  world: { trip: () => trip }, S: { blitzer: 0, landmark: 0, elefant: 0 }, say() {}, later() {}, burst() {},
+  world: { trip: () => trip }, S: { blitzer: 0, landmark: 0, elefant: 0 }, say() {}, sayFrisch: () => true, later() {}, burst() {},
 };
 const bau = new Baustelle(g);
 bau.reset(7);

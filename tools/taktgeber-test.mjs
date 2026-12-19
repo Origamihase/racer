@@ -1,0 +1,133 @@
+// Prüfstand der Taktgeber (Spielspaß-Audit G2, der Eigentümer am 19.12.2026): „Funklöcher soll es maximal 3x pro
+// Stunde geben. 13 Regenschauer ist viel, ich denke an maximal 5 pro Stunde. 60 Vereinssprüche pro Stunde sind
+// verrückt. Mach maximal 2 pro Stunde.“ – „so oft soll keine Ansage wiederholt werden“ – und der Sync-Code statt
+// Claudias „Zahl im Chat“ (game/synccode.js): „Mini Adam sagt: "Partypeople, Gebt mir eine 3482." Der Chat schreibt
+// nach 7-13 Sekunden: 3482“, am Anfang des Streams und nach Funklöchern, „Manche Chatter trollen und schreiben eine
+// andere oder ähnliche Nummer“.
+//   node tools/taktgeber-test.mjs
+// Geprüft wird (simulierte Streams zu 60 Minuten, tools/stream-sim.mjs, drei Fahrertypen):
+// 1. Höchstens 3 Funklöcher, 5 Regenschauer und 2 Vereins-Momente je Stunde; Claudia fragt nie mehr nach einer Zahl.
+// 2. Kein Satz von OMI oder dem Sprachstudio öfter als fünfmal je Stunde (ANSAGE.sperre), außer den Sätzen, die zu
+//    jeder Folge gehören („Schöner Brunnen!“, „Willkommen bei BrunnenTV!“) und Ansagen mit wechselnden Zahlen.
+// 3. Sync-Code: zu Beginn und nach jedem Funkloch; Mini Adam spricht ihn (nach dem Funkloch, zu Beginn mit seinem Gruß),
+//    7 bis 13 Sekunden danach schreiben viele verschiedene Zuschauer dieselbe Zahl, dazu 1 bis 3 Trolle.
+// 4. Die Zahlen: vierstellig, vorn keine Null, nie viermal dieselbe Ziffer, keine doppelt im Stream, oft mit einer Drei;
+//    Trolle schreiben eine ähnliche oder andere Zahl, nie den Code.
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { SYNC_CODE, syncCode, trollCode } from '../src/game/synccode.js';
+import { ANSAGE } from '../src/game/studio.js';
+import { GAGS, SCHOENER_BRUNNEN, PARTYPEOPLE } from '../src/data.js';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    console.log('  ✗ ' + msg);
+  }
+};
+const MIN = 60;
+// Sätze, die zu jeder Folge gehören (BrunnenTV: „Schöner Brunnen!“ in jeder, der Eigentümer 27.11.2026)
+const FOLGE = new Set([SCHOENER_BRUNNEN.say, 'Willkommen bei BrunnenTV!']);
+
+// --- 4. Die Zahlen ---------------------------------------------------------------------------------------------------
+console.log('4. Zahlen des Sync-Codes:');
+{
+  const used = [];
+  let drei = 0;
+  for (let i = 0; i < 2000; i++) {
+    const c = syncCode(used.slice(-20));
+    ok(/^[1-9]\d{3}$/.test(c) && !/^(\d)\1{3}$/.test(c), `Code ${c}`);
+    ok(!used.slice(-20).includes(c), `Code ${c} doppelt`);
+    used.push(c);
+    if (c.includes('3')) drei++;
+    const tr = trollCode(c, used[used.length - 2] || null);
+    ok(tr !== c && /^\d{3,5}$/.test(tr), `Troll ${tr} zu ${c}`);
+  }
+  ok(drei / 2000 > 0.5 && drei / 2000 < 0.95, `Codes mit einer Drei: ${((100 * drei) / 2000).toFixed(0)} %`);
+  console.log(`  2000 Codes, ${((100 * drei) / 2000).toFixed(0)} % mit einer Drei, etwa ${used.slice(0, 6).join(', ')}`);
+}
+
+// --- 1. bis 3. im Stream ---------------------------------------------------------------------------------------------
+console.log('1.–3. Streams:');
+const rows = [];
+for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4], ['gemuetlich', 5], ['troedler', 6]]) {
+  const S = makeStream({ driver: DRIVERS[drv], seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const name = `${drv} ${seed}`;
+  const fl = [];
+  let rain = 0;
+  let wasRain = false;
+  let wasFl = false;
+  for (let t = 0; t < MIN * 60; t++) {
+    S.step(1);
+    if (g.funkloch > 0 && !wasFl) fl.push({ t: g.t, end: null });
+    if (g.funkloch <= 0 && wasFl) fl[fl.length - 1].end = g.t;
+    wasFl = g.funkloch > 0;
+    if (g.weather.active && !wasRain) rain++;
+    wasRain = g.weather.active;
+  }
+  const L = S.log;
+  // 1. Grenzen je Stunde
+  ok(fl.length <= 3, `${name}: ${fl.length} Funklöcher`);
+  ok(rain <= 5, `${name}: ${rain} Regenschauer`);
+  const V = GAGS.verein;
+  const verein = L.chat.filter((m) => m.gag && (m.text === V.gruendung || V.beitreten.includes(m.text)));
+  ok(verein.length <= 2, `${name}: ${verein.length} Vereins-Momente`);
+  ok(!L.chat.some((m) => /Zahl im Chat|Kanalpunkte-Aktion/.test(m.text)), `${name}: Claudia fragt nach einer Zahl`);
+  // 2. kein Satz öfter als fünfmal je Stunde (OMI und Sprachstudio; Satz für Satz)
+  const n = new Map();
+  for (const x of L.say) {
+    if (!(x.voice === 'board' || x.voice.startsWith('sprachstudio')) || /\d/.test(x.text)) continue;
+    for (const s of x.voice === 'board' ? [x.text] : x.text.split(/(?<=[.!?])\s+/)) if (!FOLGE.has(s)) n.set(s, (n.get(s) || 0) + 1);
+  }
+  const oft = [...n.entries()].filter(([, k]) => k > Math.floor(3600 / ANSAGE.sperre));
+  ok(oft.length === 0, `${name}: zu oft: ${oft.map(([s, k]) => `${k}× „${s}“`).join(', ')}`);
+  // 3. Sync-Code: zu Beginn und nach jedem Funkloch, das nicht in eine Szene führte
+  const codes = g.sync.codes;
+  ok(codes.length >= 1 && codes.length <= 1 + fl.length, `${name}: ${codes.length} Codes zu ${fl.length} Funklöchern`);
+  const adam = L.say.filter((x) => x.voice === 'adam' && /^Gebt mir eine \d{4}\.$/.test(x.text));
+  ok(adam.length === codes.length - 1, `${name}: Mini Adam ruft ${adam.length} Codes nach Funklöchern aus, ${codes.length - 1} erwartet`);
+  for (const a of adam) {
+    const f = fl.filter((x) => x.end !== null && x.end <= a.t).pop();
+    ok(f && a.t - f.end >= SYNC_CODE.nachFunkloch - 1.1 && a.t - f.end <= SYNC_CODE.nachFunkloch + SYNC_CODE.stale, `${name}: Code um ${a.t.toFixed(0)} s, Funkloch endete ${f ? f.end.toFixed(0) : '–'} s`);
+  }
+  codes.forEach((code, i) => {
+    const mine = L.chat.filter((m) => m.text === code);
+    const names = new Set(mine.map((m) => m.name));
+    const ruf = i === 0 ? null : adam[i - 1];
+    const t0 = i === 0 ? 0 : ruf ? ruf.t : -1;
+    const first = mine.length ? mine[0].t : Infinity;
+    // (ein Ruf in den letzten Sekunden: Die Antworten kämen erst nach dem Ende der Messung)
+    if (t0 > MIN * 60 - SYNC_CODE.delay[1] - SYNC_CODE.spread - 4) return;
+    ok(mine.length >= SYNC_CODE.chatter[0] && names.size === mine.length && mine.every((m) => !m.bot), `${name}: Code ${code}: ${mine.length} Zeilen von ${names.size} Zuschauern`);
+    // (nach seinem Satz: der Satz selbst dauert, im Prüfstand Länge/14 s, dann der Delay des Streams)
+    if (i > 0) ok(first - t0 >= SYNC_CODE.delay[0] && first - t0 <= SYNC_CODE.delay[1] + 4, `${name}: Code ${code}: erste Antwort ${(first - t0).toFixed(1)} s nach dem Ruf`);
+    const plan = i === codes.length - 1 ? g.sync.plan : null;
+    if (plan) ok(plan.antworten.filter((x) => x.troll).length >= SYNC_CODE.trolle[0] && plan.antworten.filter((x) => x.troll).every((x) => x.text !== code), `${name}: Trolle beim Code ${code}`);
+  });
+  ok(!L.chat.some((m) => m.name === 'Mini Adam'), `${name}: Mini Adam schreibt in den Chat`);
+  rows.push(`${name}: ${fl.length} Funklöcher, ${rain} Schauer, ${verein.length} Vereins-Momente, Codes ${codes.join('/')}, häufigster Satz ${Math.max(0, ...n.values())}×`);
+}
+console.log('  ' + rows.join('\n  '));
+
+// --- 3. Im Spiel: der Code mit dem Gruß --------------------------------------------------------------------------------
+console.log('3. Sync-Code mit „Partypeople!“:');
+{
+  const S = makeStream({ driver: DRIVERS.mittel, seed: 7 });
+  const g = S.game;
+  // (wie main.js streamStart: Der Satz kommt von syncStart, sein Beginn meldet greet)
+  const text = g.syncStart();
+  const code = text.match(/(\d{4})\.$/)?.[1];
+  ok(new RegExp(`^${PARTYPEOPLE.say} Gebt mir eine \\d{4}\\.$`).test(text) && code, `Gruß: ${text}`);
+  const t0 = g.t;
+  g.greet(2);
+  S.step(25);
+  const mine = S.log.chat.filter((m) => m.text === code);
+  ok(mine.length >= SYNC_CODE.chatter[0] && mine[0].t - t0 >= 2 + SYNC_CODE.delay[0] - 0.01 && mine[0].t - t0 <= 2 + SYNC_CODE.delay[1] + 0.3, `nach dem Gruß: ${mine.length} Antworten, erste nach ${mine.length ? (mine[0].t - t0).toFixed(1) : '–'} s`);
+  console.log(`  „${text}“ → ${mine.length} Zuschauer schreiben ${code}, der erste nach ${mine.length ? (mine[0].t - t0).toFixed(1) : '–'} s`);
+}
+
+console.log(fails ? `taktgeber-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `taktgeber-test: alle ${checks} Prüfungen bestanden`);
+process.exit(fails ? 1 : 0);

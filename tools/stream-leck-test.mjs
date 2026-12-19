@@ -401,7 +401,9 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
       let spricht = 0;
       let gewartet = 0;
       const laut = new Map();
-      for (let i = 0; i < 1800 * 10; i++) {
+      // (45 statt 30 Minuten seit dem 19.12.2026: Seit sich keine Ansage mehr so oft wiederholt, studio.js ANSAGE, wird
+      // weniger gesprochen, und in 30 Minuten warteten nur 3 Sätze)
+      for (let i = 0; i < 2700 * 10; i++) {
         S.step(0.1);
         jetzt = g.t * 1000;
         for (;;) {

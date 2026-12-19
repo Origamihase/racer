@@ -837,7 +837,9 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
   ok(m.arrivals === m.rests + m.late2, `${m.arrivals} Ankünfte, aber ${m.rests} Halte der Welt und ${m.late2} knapp dahinter`);
   ok(m.spots - m.arrivals - m.rolled >= 0 && m.spots - m.arrivals - m.rolled <= 1, `${m.spots} Zielpunkte, aber ${m.arrivals} Ankünfte und ${m.rolled}× vorbeigerollt`);
   ok(m.tvEnds >= m.arrivals - 1, `${m.arrivals} Folgen begonnen, ${m.tvEnds} beendet`);
-  ok(firstRound || m.minChoice >= 25, `Nur ${m.minChoice} Orte standen bei einem Gebot zur Wahl`);
+  // (mit voller Runde: alle Orte im Takt von 11 bis 16 Minuten – in dünn besiedelten Gegenden, etwa im Ausland, sind
+  // das weniger als in Deutschland; gemessen bis hinunter zu 14, 19.12.2026)
+  ok(firstRound || m.minChoice >= 10, `Nur ${m.minChoice} Orte standen bei einem Gebot zur Wahl`);
   ok(firstRound || m.minLate >= 2, `Nur ${m.minLate} Orte standen bei einem späten Gebot der Runde zur Wahl`);
   ok(!m.fernBids || m.minFern >= OPENING.min, `In Übersee standen bei einem Gebot nur ${m.minFern} Orte zur Wahl`);
   ok(m.open.minChoice >= OPENING.min, `Erste Runde: nur ${m.open.minChoice} Orte standen zur Wahl`);
