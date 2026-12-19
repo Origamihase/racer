@@ -318,9 +318,16 @@ export class Speech {
    * Was beim Beginn der Szene in der Warteschlange wartete, sprach in sie hinein – OMI „Ladestopp eingeplant: Ladesäule
    * in Alsfeld, in 0,2 Kilometern.“ an der Säule, die Navi-Durchsage zwischen Stecker und Popcorn, Megafon-Wünsche;
    * Game.say hielt nur zurück, was erst in der Szene kam, und R25-M1 nur Mini Adams Rufe.)
+   * Was in der Szene wartet, verfällt, sobald seine Frist um ist (Game.szeneTon kommt in jedem Bild), nicht erst, wenn
+   * wieder jemand spricht oder die Szene endet: Sein onDrop gibt etwa ein Lied im Autoradio frei, das auf seine Ansage
+   * wartet (studio.radio, Frist 8 s). (Code-Audit 11 R29-D1, 19.12.2026: In einer Runde am Automaten ohne Herrn
+   * Schönnbrun spricht niemand – die Ansage verfiel erst an ihrem Ende, und das Lied schwieg bis dahin.)
    */
   szene(on) {
-    if (!!on === this.inSzene) return;
+    if (!!on === this.inSzene) {
+      if (on && this.queue.length) this.prune();
+      return;
+    }
     this.inSzene = !!on;
     if (!on) {
       this.prune();

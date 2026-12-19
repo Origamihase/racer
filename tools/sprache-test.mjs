@@ -164,6 +164,83 @@ function ok(cond, msg) {
   ok(lagen === 4, `Szenen: nur ${lagen} von 4 Lagen gefahren`);
 }
 
+// --- Frist in einer Szene (Code-Audit 11 R29-D1) -------------------------------------------------------------------
+// Was beim Beginn eines Ladestopps oder einer Runde am Automaten wartet, verfällt in ihr, sobald seine Frist um ist –
+// nicht erst, wenn wieder jemand spricht oder die Szene endet: sein onDrop gibt etwa ein Lied im Autoradio frei, das auf
+// seine Ansage wartet (Game.onRadio, studio.radio). Echtes Spiel und echte Sprachausgabe auf der Spielzeit; die Szene
+// steht über die Getter des Spiels, 40 s lang ohne eigenen Satz (am Automaten ohne Herrn Schönnbrun).
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  let lagen = 0;
+  try {
+    for (const art of ['charging', 'automat']) {
+      for (const seed of [3, 7]) {
+        timers = [];
+        const sim = makeStream({ driver: DRIVERS.mittel, seed });
+        const g = sim.game;
+        uhr = g;
+        const sp = new Speech();
+        g.speech = sp;
+        let szene = null;
+        const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), art).get;
+        Object.defineProperty(g, art, { get: () => szene || proto.call(g), configurable: true });
+        const lauf = (sek) => {
+          for (let i = 0; i < Math.round(sek / sim.DT); i++) {
+            sim.step(sim.DT);
+            drain();
+          }
+        };
+        lauf(30);
+        while (sp.busy || sp.queue.length) lauf(0.5);
+        // ein langer Satz spricht; dahinter warten Sätze mit verschiedenen Fristen und die Ansage eines Liedes
+        const saetze = [];
+        const warte = (text, voice, o) => {
+          const s = { text, at: g.t, stale: sp.staleOf({ opts: o }), weg: null };
+          saetze.push(s);
+          sp.say(text, voice, { ...o, onDrop: () => (s.weg = g.t) });
+        };
+        sp.say('Ein langer Satz des Sprachstudios, der noch eine ganze Weile weiterspricht, bis er endlich fertig ist.', 'sprachstudio', {});
+        warte('Das Studio wartet.', 'sprachstudioM', {});
+        warte('OMI wartet mit Vorrang.', 'board', { priority: true });
+        warte('Ein Megafon-Wunsch wartet.', 'adam', { stale: 30 });
+        let lied = null;
+        const an = g.t;
+        g.onRadio('bananensaft', () => lied === null && (lied = g.t), { ansage: true });
+        lauf(1.5);
+        szene = { probe: true };
+        lauf(40);
+        szene = null;
+        lauf(5);
+        lagen++;
+        const was = `${art}/${seed}`;
+        // (höchstens ein Bild zu spät, wie ohne Szene)
+        for (const s of saetze) ok(s.weg !== null && s.weg <= s.at + s.stale + 2 * sim.DT, `${was}: „${s.text}“ (Frist ${s.stale} s) verfällt erst nach ${s.weg === null ? '–' : (s.weg - s.at).toFixed(1)} s`);
+        ok(lied !== null && lied - an <= 0.6 + 8 + 2 * sim.DT + 0.1, `${was}: Das Lied wartet ${lied === null ? '–' : (lied - an).toFixed(1)} s auf seine Ansage (Frist 8 s)`);
+        sp.stopAll();
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(lagen === 4, `Frist in Szenen: nur ${lagen} von 4 Lagen gefahren`);
+}
+
 // --- Untertitel mit dem Satz (Code-Audit 11 R28-S2) ----------------------------------------------------------------
 // Wer spricht, zeigt seinen Untertitel, wenn der Satz wirklich beginnt (onStart), nicht beim Einreihen: Wartet er hinter
 // einem anderen, stünde die Zeile sonst vor ihm und wäre weg, wenn er spricht (Herr Schönnbrun am Automaten: „Schöner
