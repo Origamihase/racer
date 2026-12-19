@@ -415,6 +415,8 @@ export class EreignissePart {
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
     // (eine Durchsage, auf die der Chat mit Adams Antwort von damals reagiert: Meister Pünktlich hat Frau Eber getroffen)
     if (d.adam) this.memes?.durchsageAntwort?.(d.adam, dur);
+    // (marionm-g aus dem Discord findet eine Durchsage genial, einmal je Stream: discordfans.js)
+    else this.discord?.moment('durchsage', dur);
   }
 
   /**
