@@ -695,6 +695,39 @@ try {
   }
   zeit(`Handy: ${touch.length} Touch-Knöpfe angetippt`);
 
+  // Zwei Finger auf dem Fahrbild dürfen die Seite nicht zoomen (Audit 11, R6-H2, 19.12.2026: bis 5-fach, Pedale und
+  // Lenkfläche lagen danach außerhalb des Bilds). Was beim Fahren eine Berührung annimmt (Raster über das ganze Bild),
+  // hat touch-action: none; dazu einmal wirklich zwei Finger auf der Bildmitte auseinander.
+  schritt = 'Handy: zwei Finger auf dem Bild';
+  const zoombar = await page.evaluate(() => {
+    const frei = new Set();
+    for (let y = 4; y < innerHeight; y += 12) {
+      for (let x = 4; x < innerWidth; x += 12) {
+        const e = document.elementFromPoint(x, y);
+        if (!e) continue;
+        let none = false;
+        for (let n = e; n && !none; n = n.parentElement) none = getComputedStyle(n).touchAction === 'none';
+        // (✕ auf „So steuerst du“: ein kleiner Knopf, zwei Finger passen nicht darauf)
+        if (!none && !e.closest('.hint-close')) frei.add(e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + String(e.className).split(' ').join('.'));
+      }
+    }
+    return [...frei];
+  });
+  pruefe(!zoombar.length, `beim Fahren nehmen Berührungen an, ohne touch-action: none: ${zoombar.join(', ')}`);
+  {
+    const cdpZ = await page.context().newCDPSession(page);
+    const { w, h } = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    const f = (i) => [{ x: w / 2 - 20 - i * 10, y: h * 0.4, id: 1 }, { x: w / 2 + 20 + i * 10, y: h * 0.4, id: 2 }];
+    await cdpZ.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: f(0) });
+    for (let i = 1; i <= 15; i++) await cdpZ.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: f(i) });
+    await cdpZ.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await ruhe();
+    const zoom = await page.evaluate(() => visualViewport.scale);
+    pruefe(zoom === 1, `zwei Finger auf dem Bild zoomen die Seite (${zoom.toFixed(2)}-fach)`);
+    await cdpZ.detach();
+  }
+  zeit('Handy: zwei Finger auf dem Bild zoomen nicht');
+
   // Hochkant, und der Finger bleibt wie bei einem Menschen ein paar Bilder auf ⏸ (bei page.tap öffnet die stehende
   // Spielschleife die Pause erst nach dem Loslassen). Am 08.12.2026 lag im Pausenmenü hochkant „Karte“ genau unter ⏸;
   // der Klick, den der Browser nach dem Loslassen nachschickt, traf sie, und jedes ⏸ öffnete die Karte (gefunden von

@@ -18,7 +18,10 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0c0f; }
 body { font-family: var(--font); color: var(--text); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #app { position: fixed; inset: 0; }
-#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* das Fahrbild nimmt beim Fahren jede Berührung neben den Touch-Knöpfen an: Zwei Finger darauf zoomen nicht die Seite
+   (Audit 11, R6-H2, 19.12.2026: bis 5-fach, Pedale und Lenkfläche lagen danach außerhalb des Bilds). Die Menüs liegen
+   darüber und behalten das Zoomen */
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .hidden { display: none !important; }
 
 /* --- Ladebildschirm ------------------------------------------------------- */
