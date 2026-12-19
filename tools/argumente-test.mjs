@@ -31,6 +31,12 @@ ok(lint(`export function g() { const f = (a) => a; return f(1, 2); }`).length ==
 ok(lint(`const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps; export const x = near(1, 1.01, 0.05);`).length === 0, 'Regel meldet einen Parameter mit Vorgabe');
 ok(lint(`const f = (...xs) => xs.length; export const x = f(1, 2, 3);`).length === 0, 'Regel meldet einen Rest-Parameter');
 ok(lint(`function f() { return arguments.length; } export const x = f(1, 2);`).length === 0, 'Regel meldet eine Funktion mit arguments');
+// (jede Art, arguments zu lesen – Code-Audit 11 R3-W1: Der benannte Funktionsausdruck und die Vorgabe eines Parameters
+// wurden gemeldet; eine innere function hat ihr eigenes arguments, ein innerer Pfeil das der äußeren)
+ok(lint(`const f = function g(a) { return arguments.length + a; }; export const x = f(1, 2);`).length === 0, 'Regel meldet einen benannten Funktionsausdruck mit arguments');
+ok(lint(`function f(a = arguments[1]) { return a; } export const x = f(undefined, 2);`).length === 0, 'Regel meldet eine Funktion, die arguments in der Vorgabe eines Parameters liest');
+ok(lint(`function f(a) { const g = () => arguments.length; return g() + a; } export const x = f(1, 2);`).length === 0, 'Regel meldet eine Funktion, deren innerer Pfeil arguments liest');
+ok(lint(`function f(a) { function g() { return arguments.length; } return g() + a; } export const x = f(1, 2);`).length === 1, 'Regel übersieht eine Funktion, in der nur eine innere function ihr eigenes arguments liest');
 ok(lint(`const f = (a) => a; const xs = [1, 2]; export const x = f(...xs);`).length === 0, 'Regel meldet einen Aufruf mit Spread');
 ok(lint(`let f = (a) => a; f = (a, b) => a + b; export const x = f(1, 2);`).length === 0, 'Regel meldet eine Variable, die später eine andere Funktion hält');
 ok(lint(`const o = { f: (a) => a }; export const x = o.f(1, 2);`).length === 0, 'Regel meldet eine Methode (die prüft sie nicht)');

@@ -18,11 +18,15 @@ function fnOf(variable) {
   return null;
 }
 
+// (der innerste Scope der Funktion: Ein benannter Funktionsausdruck, `const f = function g() {…}`, hat davor noch einen
+// für seinen Namen, ohne `arguments`; und in der Vorgabe eines Parameters, `function f(a = arguments[1])`, lässt
+// eslint-scope `arguments` unaufgelöst durchgehen – beide meldete die Regel, Code-Audit 11 R3-W1)
 function usesArguments(fn, sourceCode) {
   if (fn.type === 'ArrowFunctionExpression') return false;
-  const scope = sourceCode.scopeManager.acquire(fn);
-  const a = scope && scope.set.get('arguments');
-  return !!(a && a.references.length);
+  const scope = sourceCode.scopeManager.acquire(fn, true);
+  if (!scope) return false;
+  const a = scope.set.get('arguments');
+  return !!(a && a.references.length) || scope.through.some((r) => r.identifier.name === 'arguments');
 }
 
 export default {
