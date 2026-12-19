@@ -374,6 +374,56 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
     ok((je.studio?.n || 0) >= 10 && (je.nomi?.n || 0) >= 10 && (je.durchsage?.n || 0) >= 10, `Prüfstand: zu wenige Zeilen (${JSON.stringify(Object.fromEntries(Object.entries(je).map(([k, e]) => [k, e.n])))})`);
     for (const [k, e] of Object.entries(je)) ok(!e.laut.length, `Das Radio bleibt laut, während ${k} spricht: ${e.laut.length} von ${e.n} Zeilen, etwa „${e.laut[0]}“`);
   }
+  // … auch mit der echten Warteschlange der Sprachausgabe (Audit 11 R5-U1: voiceUntil und studio.until schätzen ab dem
+  // Einreihen; wartete ein Satz hinter einem anderen, war sein Rest laut – in 30 min 12 Sätze, bis zu 3,3 s): die Uhr
+  // der Sprachausgabe ist die Spielzeit, in jedem Bild, in dem außerhalb einer Folge jemand spricht, ist das Radio leiser
+  {
+    const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
+    const { Speech } = await import('../src/speech.js');
+    const saved = { st: globalThis.setTimeout, ct: globalThis.clearTimeout, perf: performance.now };
+    const uhren = [];
+    let jetzt = 0;
+    globalThis.setTimeout = (f, ms = 0) => {
+      const u = { at: jetzt + ms, f };
+      uhren.push(u);
+      return u;
+    };
+    globalThis.clearTimeout = (u) => {
+      const i = uhren.indexOf(u);
+      if (i >= 0) uhren.splice(i, 1);
+    };
+    performance.now = () => jetzt;
+    try {
+      const S = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+      const g = S.game;
+      const sp = new Speech();
+      g.speech = sp;
+      let spricht = 0;
+      let gewartet = 0;
+      const laut = new Map();
+      for (let i = 0; i < 1800 * 10; i++) {
+        S.step(0.1);
+        jetzt = g.t * 1000;
+        for (;;) {
+          uhren.sort((a, b) => a.at - b.at);
+          if (!uhren.length || uhren[0].at > jetzt) break;
+          uhren.shift().f();
+        }
+        const c = sp.current;
+        if (!c || g.tv) continue;
+        spricht++;
+        if (c.start - c.at > 1000 && !c.gezaehlt) gewartet += c.gezaehlt = 1;
+        if (!g.radioDuck) laut.set(c, (laut.get(c) || 0) + 0.1);
+      }
+      ok(spricht > 3000 && gewartet >= 5, `Prüfstand: zu wenig gesprochen oder kein Satz hat gewartet (${spricht} Bilder, ${gewartet} gewartet)`);
+      const L = [...laut].map(([c, s]) => `${c.voiceKey} „${c.text.slice(0, 40)}“ (wartete ${((c.start - c.at) / 1000).toFixed(1)} s, ${s.toFixed(1)} s laut)`);
+      ok(!L.length, `Das Radio ist laut, während ein Satz spricht, der gewartet hat: ${L.length} Sätze, etwa ${L.slice(0, 3).join(' | ')}`);
+    } finally {
+      globalThis.setTimeout = saved.st;
+      globalThis.clearTimeout = saved.ct;
+      performance.now = saved.perf;
+    }
+  }
   if (fails === vorher) console.log('  Autoradio: leiser, wenn OMI, Studio, Durchsagen oder Megafon im Stream sprechen; nach jedem Ende (auch in der Folge) und im Titel wieder laut');
 }
 

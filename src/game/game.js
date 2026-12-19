@@ -170,9 +170,12 @@ export class Game {
    * Abschiedssatz OMIs hielt game.t < voiceUntil für immer wahr, und das Radio blieb im Abspann und im Titel leise)
    * (Audit 11 R4-Q4: Das Sprachstudio setzt für seine Sätze nur studio.until, nicht voiceUntil – unter Stimmungsansage,
    * Gruß, Dank, Lob, Tipp und „Keine Gebote“ blieb das Radio laut.)
+   * (Audit 11 R5-U1: voiceUntil und studio.until schätzen das Ende ab dem Einreihen; wartete ein Satz hinter einem
+   * anderen – OMI hinter dem Studio, die Ausfahrt hinter dem Wischer –, war sein Rest wieder laut. Darum auch, solange
+   * die Sprachausgabe wirklich spricht: speech.busy.)
    */
   get radioDuck() {
-    return this.running && (this.t < this.voiceUntil || this.t < this.studio.until || !!this.tv);
+    return this.running && (this.t < this.voiceUntil || this.t < this.studio.until || !!this.speech.busy || !!this.tv);
   }
 
   // ------------------------------------------------------------------------
