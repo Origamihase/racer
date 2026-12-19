@@ -568,21 +568,44 @@ export class StreamPart {
   /**
    * Mini Adam ruft das Format aus (gnnqAqx1kZc 2:50: „Schaffe ich diese fünf Aufgaben innerhalb von 90 Minuten,
    * Leute?“ – im Spiel gilt der Stream: der Eigentümer, 19.12.2026, „Die 5 Jobs sollen innerhalb des selben Streams
-   * erledigt werden“): Die Kanalpunkte-Wette öffnet, und der Chat setzt – meist gegen ihn.
+   * erledigt werden“): Mit seinem Satz öffnet die Kanalpunkte-Wette, und der Chat setzt – meist gegen ihn.
+   * (Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R25, Frage 3 – R27-G-Antwort-d: Die Wette öffnet erst
+   * mit Mini Adams Satz, in adamRufs onStart. Entfällt der Satz – eine Szene, ein Funkloch, zu lange gewartet –, ruft
+   * er ihn nach, sobald es wieder ruhig ist, bis er gesprochen ist; vorher steht kein „🎲 x %“ am Rand. Bis dahin
+   * öffnete fiveRuf die Wette vor dem Satz, und entfiel er, stand sie ohne Ausruf am Rand, nachgeholt wurde nichts.)
+   * F.ruf: der Ausruf, der gerade auf seinen Satz wartet (nur er gilt; ein neuer Stream setzt ihn zurück).
    */
   fiveRuf() {
     const F = this.five;
-    if (this.over || F.over || F.offen) return;
+    if (this.over || F.over || F.offen || F.ruf) return;
+    // (in einer Szene oder im Funkloch wartet der Ausruf, bis sie vorbei ist)
+    if (this.tv || this.charging || this.automat || this.funkloch > 0) {
+      this.later(1, () => this.fiveRuf());
+      return;
+    }
+    const ruf = {};
+    F.ruf = ruf;
     const rnd = F.rnd;
-    F.offen = true;
-    F.ja = FIVE_JOBS.ja[0] + rnd() * (FIVE_JOBS.ja[1] - FIVE_JOBS.ja[0]);
-    this.adamRuf(FIVE_JOBS_TEXT.ruf, (d) => {
-      this.ui.toast(FIVE_JOBS_TEXT.wette, 'info', 'five');
-      // nach dem Delay des Streams setzt der Chat (je ein Zuschauer, zwei dagegen, einer dafür)
-      const lines = [...shuffle(FIVE_JOBS_TEXT.gegen, rnd).slice(0, 2), FIVE_JOBS_TEXT.fuer[Math.floor(rnd() * FIVE_JOBS_TEXT.fuer.length)]];
-      lines.forEach((l, i) => this.later(d + SYNC_CODE.delay[0] + i * (1.5 + rnd() * 2), () => this.chat(l)));
-    });
-    this.ui.jobs(this.jobs, this.fiveStand());
+    this.adamRuf(
+      FIVE_JOBS_TEXT.ruf,
+      (d) => {
+        if (F.ruf !== ruf) return;
+        F.ruf = null;
+        F.offen = true;
+        F.ja = FIVE_JOBS.ja[0] + rnd() * (FIVE_JOBS.ja[1] - FIVE_JOBS.ja[0]);
+        this.ui.toast(FIVE_JOBS_TEXT.wette, 'info', 'five');
+        // nach dem Delay des Streams setzt der Chat (je ein Zuschauer, zwei dagegen, einer dafür)
+        const lines = [...shuffle(FIVE_JOBS_TEXT.gegen, rnd).slice(0, 2), FIVE_JOBS_TEXT.fuer[Math.floor(rnd() * FIVE_JOBS_TEXT.fuer.length)]];
+        lines.forEach((l, i) => this.later(d + SYNC_CODE.delay[0] + i * (1.5 + rnd() * 2), () => this.chat(l)));
+        this.ui.jobs(this.jobs, this.fiveStand());
+      },
+      0,
+      () => {
+        if (F.ruf !== ruf) return;
+        F.ruf = null;
+        this.later(1, () => this.fiveRuf());
+      },
+    );
   }
 
   /**
@@ -634,16 +657,18 @@ export class StreamPart {
   /**
    * Mini Adam sagt etwas (seine Stimme, Untertitel wie sein Gruß): sobald niemand spricht, höchstens SYNC_CODE.warten
    * Sekunden gewartet (wie der Sync-Code, Game.syncRuf). In einer Szene (Folge, Ladestopp, Automat) entfällt der Satz.
-   * dann(d): wenn er zu sprechen beginnt (d: Dauer).
+   * dann(d): wenn er zu sprechen beginnt (d: Dauer). weg(): wenn er nicht zu sprechen beginnt – Szene, Funkloch, zu
+   * lange gewartet, Stream vorbei (fiveRuf ruft ihn dann nach, R27-G-Antwort-d).
    */
-  adamRuf(text, dann = null, warten = 0) {
-    if (this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return;
+  adamRuf(text, dann = null, warten = 0, weg = null) {
+    if (this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return void (weg && weg());
     const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
     if (laut && warten < SYNC_CODE.warten) {
-      this.later(1, () => this.adamRuf(text, dann, warten + 1));
+      this.later(1, () => this.adamRuf(text, dann, warten + 1, weg));
       return;
     }
     let line = null;
+    let begonnen = false;
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
     // (beginnt eine Szene, während der Satz in der Sprachausgabe wartet, entfällt er dort: wortlaut null – wie
@@ -654,12 +679,17 @@ export class StreamPart {
       stale: SYNC_CODE.stale,
       wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
-        if (!frei()) return;
+        if (!frei()) return void (weg && weg());
+        begonnen = true;
         this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
         line = this.ui.adam(text, d + 0.8);
         if (dann) dann(d);
       },
-      onDrop: () => line && (line.t = 0),
+      onDrop: () => {
+        if (line) line.t = 0;
+        // (nur, wenn er gar nicht erst zu sprechen begann: Bricht ihn eine Folge ab, war er schon zu hören)
+        if (!begonnen && weg) weg();
+      },
     });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
   }

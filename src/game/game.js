@@ -406,7 +406,7 @@ export class Game {
     this.allJobsPaid = false;
     // (eigener Zufall für Wette und Chat des Formats: Der übrige Stream bleibt derselbe)
     const fiveSeed = ((this.stammSeed ?? this.streamT) ^ 0x5f10b6) >>> 0;
-    Object.assign(this.five, { offen: false, ja: 0, over: false, missT: -Infinity, missN: 0, zaehlt: 0, meckern: false });
+    Object.assign(this.five, { offen: false, ruf: null, ja: 0, over: false, missT: -Infinity, missN: 0, zaehlt: 0, meckern: false });
     this.five.rnd = folge(fiveSeed);
 
     // Linke Spur (dur: so lange bleibt sie nach einer Freischaltung offen · freq: Faktor für die Pause danach – so
