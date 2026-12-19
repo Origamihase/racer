@@ -63,7 +63,8 @@ export const FOG_Y = [118, 170];
  * Verlängert die Fahrt den Weg, weicht er mit reveal Metern je Sekunde zurück und gibt die neue Straße frei; kommt das
  * Ende näher, folgt er sofort.
  */
-export const HAZE = { len: 250, reveal: 240 };
+// free: so viele len bleibt das Auto mindestens diesseits des Verlaufs (drawHaze; Audit 11, R4-Y1).
+export const HAZE = { len: 250, reveal: 240, free: 1.2 };
 /**
  * Was die Szene an ihrem fernen Rand aufnimmt, blendet dort ein (roadahead.js FAR_IN); den Rand dafür zieht das Navi
  * beim Zoomen (an Ausfahrten, in Orten) höchstens FAR_RATE Meter je Sekunde nach. Sonst blendete mit dem Zoom in einem
@@ -845,7 +846,28 @@ export class NaviScreen {
     if (!(l > 1e-6)) return;
     tx /= l;
     tz /= l;
-    const hz = { px: A[0] * q, pz: A[1] * q, tx, tz, len: HAZE.len * q };
+    // Das Auto bleibt frei (Audit 10, N4; Audit 11, R4-Y1): Läuft der Weg an seinem Ende zurück zum Auto (Kehre,
+    // Wende im Ort, nach einem Gebotswechsel), läge es samt dem nahen Weg jenseits der Geraden quer zur Straße – der
+    // Schleier deckte die ganze Nahansicht in der Farbe des Lands, und mit der Richtung am Ende, die sich dort von Bild
+    // zu Bild dreht, deckte er Marken 500 m voraus mal ganz, mal gar nicht. Dann dreht die Gerade nur so weit zur Sehne
+    // Auto → Ende, dass das Auto HAZE.free · HAZE.len diesseits des Verlaufs liegt (bei nahem Ende 90 % des Abstands);
+    // zeigt die Straße genau auf das Auto, ganz auf die Sehne – stetig, ohne Sprung. Sonst bleibt sie quer zur Straße.
+    // (Die Linie jenseits des Endes läuft dann gerade auf das Auto zu; ihr Stück vor der Geraden bleibt im Dunst.)
+    const ra = Math.hypot(A[0], A[1]);
+    let turned = false;
+    if (ra > 1e-6) {
+      const pc = Math.atan2(A[1], A[0]);
+      const beta = Math.acos(Math.min(HAZE.free * HAZE.len, 0.9 * ra) / ra);
+      let w = Math.atan2(tz, tx) - pc;
+      w = Math.atan2(Math.sin(w), Math.cos(w));
+      if (Math.abs(w) > beta) {
+        const th = pc + Math.sign(w) * beta * ((Math.PI - Math.abs(w)) / (Math.PI - beta));
+        tx = Math.cos(th);
+        tz = Math.sin(th);
+        turned = true;
+      }
+    }
+    const hz = { px: A[0] * q, pz: A[1] * q, tx, tz, len: HAZE.len * q, turned };
     const at = (u) => {
       const o = this.cam.project(hz.px + tx * u, hz.pz + tz * u, [0, 0, 0]);
       return o[2] > 0 && Number.isFinite(o[0]) && Number.isFinite(o[1]) ? o : null;
