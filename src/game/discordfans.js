@@ -9,6 +9,9 @@
 import { DISCORD_HERZEN, DISCORD_ANTWORTEN, DISCORD_CFG } from '../data-discord.js';
 import { folge } from '../zufall.js';
 
+/** Was jeder nur einmal je Stream gibt (gibt): ein eigenes Abo und den VIP-Status. */
+const EINMAL = ['sub', 'vip'];
+
 export class DiscordFans {
   /** g: das Spiel (Game): Spielzeit, später, Chat, Tempo, Folge BrunnenTV. */
   constructor(g) {
@@ -37,6 +40,8 @@ export class DiscordFans {
     this.schnellT = 0;
     this.warTv = false;
     this.gegeben = new Set();
+    // wer in diesem Stream schon ein Abo abgeschlossen hat oder neu VIP wurde (EINMAL)
+    this.einmal = { sub: new Set(), vip: new Set() };
   }
 
   /**
@@ -45,12 +50,21 @@ export class DiscordFans {
    */
   gibt(art) {
     if (!this.here.length || this.rnd() >= (DISCORD_CFG.gibt[art] || 0)) return null;
-    const w = this.here.map((f) => (this.gegeben.has(f.name) ? 1 : DISCORD_CFG.neu));
-    let r = this.rnd() * w.reduce((a, b) => a + b, 0);
+    // (ein Abo abschließen und neu VIP werden kann jeder nur einmal je Stream – Spenden und verschenkte Abos so oft er
+    // will. Code-Audit 11 R20-D2, 19.12.2026: Bei gut 60 neuen VIPs je Stunde wurde derselbe Fan bis zu 9-mal „Neuer
+    // VIP im Live-Bereich“)
+    // (der Wurf für die Wahl kommt immer, auch wenn keiner mehr in Frage kommt: So bleibt die Folge der Fans dieselbe)
+    const wurf = this.rnd();
+    const schon = EINMAL.includes(art) ? this.einmal[art] : null;
+    const wer = schon ? this.here.filter((f) => !schon.has(f.name)) : this.here;
+    if (!wer.length) return null;
+    const w = wer.map((f) => (this.gegeben.has(f.name) ? 1 : DISCORD_CFG.neu));
+    let r = wurf * w.reduce((a, b) => a + b, 0);
     let i = 0;
     while (i < w.length - 1 && (r -= w[i]) > 0) i++;
-    const name = this.here[i].name;
+    const name = wer[i].name;
     this.gegeben.add(name);
+    schon?.add(name);
     return name;
   }
 

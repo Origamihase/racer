@@ -68,7 +68,10 @@ export const CHEER = {
   challenge: [0.015, 20, 'job'], // Job erledigt
   megafon: [0.008, 10, 'spass'],
   mitleid: [0.04, 15, 'spass'], // Mitleidskauf in einem kleinen Laden (game/gags.js)
-  baustelle: [0.05, 40, 'manoever'], // durch die Baustelle, ohne eine Bake zu streifen (game/baustelle.js)
+  // durch die Baustelle, ohne eine Bake zu streifen (game/baustelle.js). (Audit 11 R13-C2, 19.12.2026: Der Anlass war
+  // 'manoever' – danach sagte das Sprachstudio „So knapp überholt, das lieben sie.“, obwohl niemand überholt wurde. Ohne
+  // Kratzer durch die Gasse ist eine saubere Fahrt.)
+  baustelle: [0.05, 40, 'sauber'],
   wetteGewonnen: [0.04, 40, 'spass'], // eine Spontan-Wette gewonnen (game/wetten.js)
   kaugummi: [0.03, 25, 'spass'], // eine Runde am Kaugummiautomaten (game/kaugummi.js)
   scambetrug: [0.01, 10, 'spass'], // Münze weg, nichts kam: Der Chat liebt den Scambetrug
@@ -552,22 +555,27 @@ export class Economy {
    * findet sich jemand, der noch einen drauflegt (jeder zahlt sein ganzes Gebot, zurück gibt es nichts). Ab und zu
    * schaukeln sich zwei im Duell hoch, ganz selten setzt jemand mit einem großen Gebot ein Zeichen; danach ist
    * erst einmal Ruhe.
-   * @param {{bid:number, drive?:number, opening?:boolean}} state aktueller Preis in Euro; drive: Sekunden Fahrt bis
+   * @param {{bid:number, drive?:number, opening?:boolean, entfaellt?:boolean}} state aktueller Preis in Euro; drive: Sekunden Fahrt bis
    *   zum neuen Ziel, wie das Navi sie kennt. Liegt das Ziel Minuten entfernt, wächst die Ruhe mit der Fahrzeit
    *   (stretch, siehe CALM_DRIVE) – wer
    *   zügig fährt, kommt so oft an, bevor wieder jemand überbietet, aber nie sicher. opening: die erste Runde des
    *   Streams läuft noch – dann richtet sich die Ruhe allein nach der Fahrzeit (OPENING_CALM, OPENING_AGAIN), und
    *   ein Duell beginnt nicht.
    *   increment ist ein Vielfaches von 10 €; die Ruhe rechnet mit der Takt-Leiter der Runde (bids.level) statt mit dem
-   *   Preis in Euro.
+   *   Preis in Euro. entfaellt: Das zuletzt geplante Gebot fiel nicht, dieser Plan ersetzt es (ein Rennen endet an der
+   *   Überfahrt, ziel.js rennenEndet; das Glücksrad setzt ein Ziel ohne Gebot, wheelTarget) – die Takt-Leiter steigt
+   *   dann nicht um seine Stufe.
    * @returns {{increment:number, delay:number, kind:'chaos'|'step'|'duel'|'big'|'bontana', first?:boolean, last?:boolean,
    *   stretch?:number}} first: erstes Gebot einer Runde, eines Duells bzw. BontanaBacks Auftritt · last: sein letztes
    *   Gebot · stretch: um diesen Faktor ist die Ruhe gestreckt
    */
-  nextBid({ bid = 0, drive = 0, opening = false } = {}) {
+  nextBid({ bid = 0, drive = 0, opening = false, entfaellt = false } = {}) {
     const B = this.bids;
-    // das zuletzt geplante Gebot steht inzwischen: Die Takt-Leiter steigt um seine Stufe
-    B.level = cent(B.level + B.next);
+    // das zuletzt geplante Gebot steht inzwischen: Die Takt-Leiter steigt um seine Stufe – nicht, wenn es entfällt
+    // (Code-Audit 11 R22-D1, 19.12.2026: Bis dahin setzte cutRace die Stufe auf 0, auch beim Zuschlag; rollte der Wagen
+    // danach am Brunnen vorbei, fiel das geplante Gebot doch, ohne dass die Leiter stieg. Und das Glücksrad hob sie um
+    // ein Gebot, das nie fiel)
+    if (!entfaellt) B.level = cent(B.level + B.next);
     const act = clamp(Math.sqrt(this.activity()), 0.75, 1.4);
     const plan = { increment: 0, delay: 0, kind: 'step' };
     let step = STEP;
@@ -673,9 +681,9 @@ export class Economy {
   }
 
   /**
-   * Zuschlag (Game.zuschlag, fünf Kilometer vor dem Brunnen): Ein laufendes Bieterrennen – Chaos, Duell,
-   * BontanaBack – endet hier, der Rest seiner Gebote entfällt; danach ist Ruhe wie nach einem großen Gebot. Gibt
-   * zurück, ob noch Gebote des Rennens ausstanden.
+   * Zuschlag (Game.zuschlag, fünf Kilometer vor dem Brunnen) oder Überfahrt (Game.rennenEndet): Ein laufendes
+   * Bieterrennen – Chaos, Duell, BontanaBack – endet hier, der Rest seiner Gebote entfällt; danach ist Ruhe wie nach
+   * einem großen Gebot. Gibt zurück, ob noch Gebote des Rennens ausstanden.
    */
   cutRace() {
     const B = this.bids;
@@ -684,6 +692,8 @@ export class Economy {
     B.duel = 0;
     B.bontana = 0;
     B.quiet = true;
+    // (das schon geplante nächste Gebot bleibt geplant, B.next mit ihm: Beim Zuschlag fällt es noch, wenn der Wagen am
+    // Brunnen vorbeirollt (tickHalt); an der Überfahrt plant rennenEndet neu, mit nextBid({ entfaellt: true }))
     return open;
   }
 

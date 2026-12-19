@@ -11,9 +11,10 @@
 //   node tools/twitchfunde-test.mjs
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { CENT_MEHR, POKAL, MEME_CHAT } from '../src/data-memes.js';
-import { DURCHSAGEN } from '../src/data.js';
+import { DURCHSAGEN, fmtBetrag } from '../src/data.js';
 import { CENT_RULE } from '../src/game/memes.js';
 import { alleTexte } from './lib/quelltexte.mjs';
+import { installHud } from './lib/fakedom.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -44,8 +45,25 @@ const ok = (c, msg) => {
 }
 
 // --- ein Stream mit dem Cent mehr -----------------------------------------------------------------------------------
+// Das führende Gebot steht an drei Stellen zugleich: in der Zeile oben im HUD, im roten Balken des Mittelbildschirms
+// (navi.screen) und im Hinweis der Auktion. Nach dem Cent mehr nennen alle drei denselben Betrag mit Cent (Audit 11
+// R15-H1: die HUD-Zeile zeigte „Gebot 1.250 €“, Bildschirm und Hinweis „1.250,01 €“). Geprüft am echten HUD.
+installHud();
+const { UI } = await import('../src/ui/ui.js');
+const { renderAbspann } = await import('./lib/abspann.mjs');
 const cents = [];
-for (const seed of [3, 11, 29]) {
+const jetzt = [];
+let overStub = null;
+const gebotsZeilen = [];
+// (Seeds 3, 11, 29 – und, solange in keinem davon der Cent mehr im Augenblick des Cents das höchste Gebot war, weitere
+// bis Seed 60: Die Prüfung unten braucht einen solchen Stream. Code-Audit 11 R26-D1, 19.12.2026: Seit dem Merge von main
+// 6077d0c laufen die Streams anders, in keinem der drei war er es mehr – „kein Stream, in dem der Cent mehr das höchste
+// Gebot war“, der Prüfstand rot; in 30 Seeds ist er es in 11)
+const hoechsterCent = () => jetzt.some((j) => j.cent === j.hoechstes);
+const seeds = [3, 11, 29];
+for (let k = 30; k <= 60; k++) seeds.push(k);
+for (const seed of seeds) {
+  if (seed > 29 && hoechsterCent()) break;
   const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
   const g = sim.game;
   const nv = g.navi;
@@ -60,11 +78,43 @@ for (const seed of [3, 11, 29]) {
   };
   let booked = 0;
   const earn = g.earn.bind(g);
+  const hud = new UI(document.createElement('div'));
+  const auktion = [];
+  const toast = g.ui.toast;
+  g.ui.toast = (text, kind, key, ...rest) => {
+    if (key === 'auktion') auktion.push(text);
+    return toast(text, kind, key, ...rest);
+  };
+  let hoechstes = 0;
   g.earn = (amount, label, o) => {
-    if (label === 'Navi-Gebote' && Math.round(amount * 100) % 1000 === 1) booked += amount;
-    return earn(amount, label, o);
+    if (label === 'Navi-Gebote') hoechstes = Math.max(hoechstes, amount);
+    const cent = label === 'Navi-Gebote' && Math.round(amount * 100) % 1000 === 1;
+    if (cent) booked += amount;
+    const r = earn(amount, label, o);
+    if (cent) {
+      // (gleich nach dem Buchen, noch im Cent mehr: Ziel und Bieter stehen, das Gebot hat seinen Cent; sein Hinweis
+      // der Auktion ist der nächste)
+      hud.lastHud = 0;
+      hud.update(0, g);
+      gebotsZeilen.push({ seed, hud: hud.naviBid.textContent, screen: nv.screen().bid, bidder: nv.bidder, auktion: ((n) => () => auktion[n])(auktion.length) });
+    }
+    if (cent) {
+      // „Navi-Gebote · höchstes“ im Abspann zählt den Cent mit (Eigentümer, 19.12.2026, auf Audit 11 R15, Frage 2: „Ja,
+      // mit Cent“): Endete der Stream jetzt, und war der Cent mehr das höchste Gebot, stünde dort „90,01 €“ wie in der
+      // Liste der Bieter. Gerendert wird der echte Abspann aus game.over eines Abbilds dieses Augenblicks.
+      jetzt.push({ seed, cent: amount, stats: { ...g.stats }, hoechstes });
+    }
+    return r;
   };
   sim.step(CENT_RULE.after + 1800);
+  // … und am Ende des Streams: höchstes = das höchste gebuchte Gebot, geschrieben wie die Summen der Bieter
+  g.end('quit');
+  overStub = g.over;
+  {
+    const zeile = renderAbspann(g.over).rows.find((r) => r[0] === 'Navi-Gebote · höchstes');
+    const wert = zeile && zeile[1].split(' · ')[1];
+    ok(wert === fmtBetrag(hoechstes), `Seed ${seed}: Abspann „Navi-Gebote · höchstes“ ${wert}, höchstes gebuchtes Gebot ${fmtBetrag(hoechstes)}`);
+  }
   const chat = sim.log.chat;
   const james = chat.filter((m) => m.bot === 'james' && /bietet \d[\d.]*,01\u00a0€/.test(m.text));
   if (!g.memes.centDone) {
@@ -95,6 +145,20 @@ for (const seed of [3, 11, 29]) {
   cents.push(`Seed ${seed} nach ${Math.round(j.t)} s: „${j.text}“ → ${staunt.map((m) => '„' + m.text + '“').join(', ')}`);
 }
 ok(cents.length >= 1, 'in keinem Stream kam der Cent mehr');
+ok(gebotsZeilen.length >= 1, 'kein Cent mehr am echten HUD geprüft');
+// Im Augenblick des Cents ist er das höchste Gebot, wenn vorher keines darüber lag: Dann steht er so in der Statistik
+// (stats.topBid zählte nur navi.bid, die Zehner der Auktion: „höchstes 90 €“ über „90,01 €“ in der Bieterliste)
+ok(hoechsterCent(), 'kein Stream, in dem der Cent mehr das höchste Gebot war');
+for (const j of jetzt) {
+  ok(j.stats.topBid === j.hoechstes, `Seed ${j.seed}: stats.topBid ${j.stats.topBid} nach dem Cent mehr, höchstes gebuchtes Gebot ${j.hoechstes}`);
+  const zeile = renderAbspann({ ...overStub, stats: j.stats }).rows.find((r) => r[0] === 'Navi-Gebote · höchstes');
+  ok(zeile && zeile[1].endsWith(' · ' + fmtBetrag(j.hoechstes)) && (j.cent !== j.hoechstes || /,01\u00a0€$/.test(zeile[1])), `Seed ${j.seed}: Abspann „${zeile && zeile[1]}“ nach dem Cent mehr zu ${fmtBetrag(j.cent)}`);
+}
+for (const z of gebotsZeilen) {
+  ok(/,01\u00a0€$/.test(z.screen), `Seed ${z.seed}: Der Mittelbildschirm nennt das Gebot ohne Cent (${z.screen})`);
+  ok(z.hud.endsWith(`Gebot ${z.screen} von ${z.bidder}`), `Seed ${z.seed}: HUD-Zeile „${z.hud}“, Mittelbildschirm „${z.screen}“`);
+  ok((z.auktion() || '').includes(z.screen), `Seed ${z.seed}: Hinweis der Auktion „${z.auktion()}“, Mittelbildschirm „${z.screen}“`);
+}
 for (const c of cents) console.log('  ' + c);
 
 // --- der Pokal im Abspann: für König Knolli, wenn er geraidet hat, sonst für niemanden ----------------------------------

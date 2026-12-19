@@ -17,6 +17,7 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { FIVE_JOBS, FIVE_JOBS_TEXT, AKTIV_JOBS, waehleJobs } from '../src/game/fivejobs.js';
 import { JOB_TEMPLATES } from '../src/data.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
+import { readFileSync } from 'node:fs';
 
 let fails = 0;
 let checks = 0;
@@ -167,6 +168,76 @@ console.log('5. Missbilligung:');
   g2.player.collide = () => true;
   g2.onCrash(crash);
   ok(S2.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.missbilligung), 'Ein Rempler bringt keine Missbilligung');
+}
+
+// --- 6. Eine Szene beginnt, während Mini Adams Ruf wartet ------------------------------------------------------------
+// (Code-Audit 11 R25-M1, 19.12.2026: adamRuf und der Sync-Code nach dem Funkloch (Game.syncRuf) kehrten in onStart nur
+// zurück, wenn bis dahin eine Szene begonnen hatte – der Satz lief trotzdem: Mini Adam rief „Five Jobs!“ oder „Gebt mir
+// eine …“ in den Kaugummiautomaten oder den Ladestopp, ohne Untertitel, und niemand im Chat antwortete. Dieselbe Klasse
+// wie R24-D1 beim Zwischenstopp-Ruf: Der Satz trägt wortlaut, speech.js fragt ihn unmittelbar vor dem Sprechen.)
+console.log('6. Szene, während Mini Adams Ruf wartet:');
+{
+  /** Der Ruf (rufe: löst ihn aus, passt: erkennt seinen Satz) wartet 4 s in der Sprachausgabe; 1 s nach dem Einreihen beginnt die Szene. */
+  const szeneImRuf = (szene, seed, rufe, passt) => {
+    const { S, g } = lauf(seed);
+    S.step(FIVE_JOBS.ruf - 10);
+    let an = false;
+    const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), szene).get;
+    Object.defineProperty(g, szene, { get: () => an || proto.call(g), configurable: true });
+    const r = { gebaut: false, fehler: [] };
+    const say = g.speech.say;
+    g.speech.say = (text, voice, o) => {
+      if (r.gebaut || voice !== 'adam' || !passt(text)) return say(text, voice, o);
+      r.gebaut = true;
+      g.later(1, () => (an = true));
+      g.later(31, () => (an = false));
+      g.later(4, () => {
+        if (o.wortlaut && !o.wortlaut()) return void (o.onDrop && o.onDrop());
+        if (an) r.fehler.push(`Mini Adam spricht mitten in der Szene (${szene}): „${text}“`);
+        o.onStart && o.onStart(Math.max(1.2, text.length / 14));
+      });
+      return Math.max(1.2, text.length / 14);
+    };
+    rufe(g);
+    for (let s = 0; s < 60 && !r.gebaut; s++) S.step(1);
+    S.step(10);
+    return r;
+  };
+  const rufe = {
+    'Five Jobs': [(g) => g.fiveRuf(), (t) => t === FIVE_JOBS_TEXT.ruf],
+    'Das zählt': [(g) => g.adamRuf(FIVE_JOBS_TEXT.zaehlt), (t) => t === FIVE_JOBS_TEXT.zaehlt],
+    'Sync-Code': [(g) => g.syncRuf(), (t) => /^Gebt mir eine \d{4}\.$/.test(t)],
+  };
+  for (const [name, [rufen, passt]] of Object.entries(rufe)) {
+    for (const szene of ['automat', 'charging']) {
+      const r = szeneImRuf(szene, 7, rufen, passt);
+      ok(r.gebaut, `${name}, ${szene}: Lage nie gebaut`);
+      for (const f of r.fehler) ok(false, `${name}: ${f}`);
+    }
+  }
+  // die Klasse: Jeder Satz der Sprachausgabe, dessen onStart in einer Szene abbricht, fragt vorher den Wortlaut – sonst
+  // spricht er in der Szene, nur ohne Untertitel und ohne das, was auf ihn folgt
+  let geprueft = 0;
+  for (const datei of ['game.js', 'parts/stream.js', 'parts/ziel.js', 'parts/ereignisse.js', 'parts/spur-wetter.js', 'parts/spezial.js']) {
+    const src = readFileSync(new URL(`../src/game/${datei}`, import.meta.url), 'utf8');
+    for (let i = src.indexOf('speech.say('); i >= 0; i = src.indexOf('speech.say(', i + 1)) {
+      let tiefe = 0;
+      let k = i + 'speech.say'.length;
+      for (; k < src.length; k++) {
+        if (src[k] === '(') tiefe++;
+        else if (src[k] === ')' && --tiefe === 0) break;
+      }
+      const ruf = src.slice(i, k);
+      const onStart = ruf.indexOf('onStart');
+      if (onStart < 0) continue;
+      const szene = /(this|g)\.automat|!frei\(\)/.test(ruf.slice(onStart)) && /return/.test(ruf.slice(onStart));
+      if (!szene) continue;
+      geprueft++;
+      ok(/wortlaut:/.test(ruf), `${datei}:${src.slice(0, i).split('\n').length}: onStart bricht in einer Szene ab, aber der Satz fragt keinen Wortlaut`);
+    }
+  }
+  ok(geprueft >= 3, `Nur ${geprueft} Sätze mit Szenen-Abbruch gefunden (syncRuf, adamRuf, zwischenRuf)`);
+  console.log(`  Five Jobs, Das zählt, Sync-Code je mit Automat und Ladestopp; ${geprueft} Sätze mit Szenen-Abbruch im Quelltext geprüft`);
 }
 
 console.log(fails ? `fivejobs-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `fivejobs-test: alle ${checks} Prüfungen bestanden`);

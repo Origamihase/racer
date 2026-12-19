@@ -464,7 +464,7 @@ export class Memes {
     this.say(this.pick(WALTE.gefunden));
     const name = this.name();
     const amount = Math.round(this.between(...WALTE_RULE.reward));
-    g.later(1.2, () => g.donate(name, amount, 'Walte gefunden', { line: fillTemplate(WALTE.james, { name, betrag: fmtCent(amount) }) }));
+    g.laterGeld(1.2, amount, () => g.donate(name, amount, 'Walte gefunden', { line: fillTemplate(WALTE.james, { name, betrag: fmtCent(amount) }) }));
   }
 
   /** Ein Ladestopp beginnt (akku.js): Pizzaautomat (defekt), Wischwasser nachfüllen, Physalis am Obststand. */
@@ -576,10 +576,15 @@ export class Memes {
     }
     if (!this.live || g.t < this.radT) return;
     const nv = g.navi;
-    if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || this.scene()) return;
+    // (g.crossWas: Die Sperre einer Überfahrt fiel eben erst – ziel.js updateNavi läuft nach den Memes und setzt dann
+    // auch dem Glücksrad die frische Pause drüben, Audit 11 R13-U1)
+    if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas || this.scene()) return;
     // (nicht mitten in einem Rennen: Chaos, Duell, BontanaBack)
     // (auch nicht, wenn gleich ein festes Gegengebot kommt: Siegen hält das nächste Gebot mit T.bid = 99 an)
     if (g.duel || ['chaos', 'duel', 'bontana'].includes(g.bidPlan?.kind) || g.T.bid > 90) return;
+    // (auch nicht, während der Chat über einen Zwischenstopp abstimmt: Das Ziel der Runde bleibt, bis er gewählt hat –
+    // ziel.js zwischenTick, Code-Audit 11 R23-D2)
+    if (g.zwVote) return;
     if (nv.driveSecs() < RAD.drive) return;
     const pool = g.bidTargets().filter((t) => t !== nv.target);
     if (pool.length < 3) return;

@@ -385,7 +385,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   // die Pause beim Verlassen durch den Browser (main.js), die Menüs lassen ihm sein Esc
   ok(/onFullscreenChange\(\(\{ on, own \}\) => \{\n  if \(!on && !own\) pause\(\);\n\}\);/.test(mainSource()), 'main.js hält die Fahrt nicht an, wenn der Browser das Vollbild beendet');
   ok(/onKey\(e\) \{\n    if \(!this\.current\) return;\n[^\n]*\n    if \(escapeTaken\(e\)\) return;/.test(src('src/ui/menus.js')), 'Menüs: Esc im Vollbild drückt „Zurück“');
-  ok(/function pause\(\) \{\n  if \(state !== 'drive' \|\| paused\) return;/.test(mainSource()), 'pause() öffnet die Pause zweimal');
+  ok(/function pause\(\) \{\n  if \(state !== 'drive' \|\| paused \|\| game\.over\) return;/.test(mainSource()), 'pause() öffnet die Pause zweimal oder über einem beendeten Stream');
 }
 
 // ---------- Strg, Alt, ⌘ und Tastenwiederholungen ----------
@@ -678,7 +678,7 @@ let credits;
   ok(!/Gesicht oben im Chat/.test(src('src/ui/menus.js')), 'Tipp nennt das Gesicht oben im Chat, das es nicht mehr gibt');
   // M oder C in den Einstellungen: Der Fokus bleibt auf genau dem Knopf einer Auswahl, nicht auf dem ersten der Reihe
   const asked = [];
-  const screen = { contains: () => true, querySelector: (q) => (asked.push(q), q === '.card' ? null : { focus() {} }) };
+  const screen = { contains: () => true, querySelector: (q) => (asked.push(q), q === '.card' ? null : { focus() {} }), querySelectorAll: (q) => (asked.push(q), [{ focus() {} }]) };
   const keep = globalThis.document;
   globalThis.document = { activeElement: { dataset: { key: 'kurve', value: 'stark' } } };
   Menus.prototype.refresh.call({ current: 'settings', screens: { settings: screen }, data: {}, h: {}, render_settings() {}, watchScroll() {} }, 'settings');
@@ -770,6 +770,26 @@ let credits;
       ok(zustand ? n && n.textContent === GRAFIK_WEG[zustand] : !n, `Pause, Grafik ${zustand}: Hinweis ${n ? `„${n.textContent}“` : 'fehlt'}`);
     }
     ok(/neu laden/.test(GRAFIK_WEG.neu) && /grafikWeg: \(\) => \(ctxLost \?/.test(src('src/main.js')), 'main.js gibt dem Pausenmenü den Zustand der Grafik nicht (grafikWeg)');
+    // Hinweise zu den Knöpfen (role=status) stehen in der Knopfzeile am Kartenende: Die klebt am unteren Rand der Karte
+    // (style.css), was davor steht, lag auf dem Handy unter ihr oder unterhalb der Karte. (Audit 11 R12-D1, 19.12.2026:
+    // Die Rückfrage „Stream wirklich beenden?“ und der Grafik-Hinweis waren in 360 × 740 bis 844 × 390 nicht zu sehen,
+    // solange niemand herunterscrollte – nur „Nein“ und „Ja, Stream beenden“. Gemessen im Browser mit der CI-Schrift.)
+    for (const zustand of [null, 'warten', 'neu']) {
+      for (const rueckfrage of [null, { was: 'quit', armed: 0 }, { was: 'restart', armed: 0 }]) {
+        const menus = Object.assign(Object.create(Menus.prototype), { h: { grafikWeg: () => zustand }, rueckfrage });
+        const s = node('div');
+        menus.render_pause(s, g);
+        const card = all(s).find((x) => x.classList.contains('pause-card'));
+        const ende = card && card.kids[card.kids.length - 1];
+        const klebt = !!ende && ende.classList.contains('menu') && ende.classList.contains('row');
+        const status = all(card).filter((x) => x.attrs?.role === 'status');
+        const draussen = status.filter((x) => !klebt || !all(ende).includes(x)).map((x) => `„${x.textContent.slice(0, 40)}“`);
+        ok(klebt && (zustand || rueckfrage ? status.length : true) && !draussen.length, `Pause, Grafik ${zustand}, Rückfrage ${rueckfrage ? rueckfrage.was : 'aus'}: Hinweis vor der klebenden Knopfzeile (auf dem Handy verdeckt): ${klebt ? draussen.join(', ') : 'die Karte endet nicht mit der Knopfzeile'}`);
+      }
+    }
+    // (die CSS-Regeln der beiden Hinweise gelten in der Knopfzeile)
+    const css = src('docs/style.css');
+    ok(['grafik-note', 'pause-frage'].every((c) => css.includes(`.pause-card > .menu.row > .${c} {`) && !css.includes(`.pause-card > .${c} {`)), 'style.css: Regeln für .grafik-note/.pause-frage gelten nicht in der Knopfzeile der Pause');
   }
   // ohne Route (kein Abspann der Reise) steht die Zahl der Folgen in der Statistik
   ok(renderAbspann(over).rows.some((r) => r[0] === 'BrunnenTV-Folgen' && r[1] === '2'), 'Abspann ohne Route: Statistikzeile „BrunnenTV-Folgen“ fehlt');
@@ -946,11 +966,13 @@ let credits;
   }
 }
 
-// ---------- „Stream beenden“ fragt nach ----------
+// ---------- „Stream beenden“ und „Neustart“ fragen nach ----------
 // (Der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 2: „Ja, bitte. Mir ist das selbst einmal unabsichtlich
-// passiert“ – „⏹ Stream beenden“ in der Pause beendete beim ersten Klick, auch mitten in einer Folge.) Das echte Menü im
-// Seiten-DOM wie oben: Maus, Doppelklick, Doppeltipp, Tastatur (Enter mit und ohne Loslassen, Esc), Gamepad (A, B) –
-// erst „Ja, Stream beenden“ mit einem eigenen Klick beendet, genau einmal; „Nein“ hat den Fokus und führt zurück.
+// passiert“ – „⏹ Stream beenden“ in der Pause beendete beim ersten Klick, auch mitten in einer Folge; zu „↻ Neustart“,
+// der den laufenden Stream genauso abbricht: „ja, bitte“.) Das echte Menü im Seiten-DOM wie oben, für jeden Knopf der
+// Pause, der den Stream beendet: Maus, Doppelklick, Doppeltipp, Tastatur (Enter mit und ohne Loslassen, Esc), Gamepad
+// (A, B) – erst das Ja mit einem eigenen Klick wirkt, genau einmal; „Nein“ hat den Fokus und führt zurück. „Nochmal
+// fahren“ im Abspann fragt nicht (der Stream ist schon zu Ende).
 {
   const fd = await import('./lib/fakedom.mjs');
   const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
@@ -987,76 +1009,448 @@ let credits;
       tat.length = 0;
       jetzt += 5000;
     };
-    const frage = () => !!knopf('quitja') && !!knopf('quitnein') && !knopf('quit');
-    // Maus: der erste Klick fragt, „Nein“ hat den Fokus
-    neu();
-    klick('quit', 1);
-    ok(!tat.length && frage(), `Pause: „Stream beenden“ beendet ohne Rückfrage (${tat.join(', ')})`);
-    ok(globalThis.document.activeElement === knopf('quitnein'), `Rückfrage: Fokus auf ${globalThis.document.activeElement?.dataset?.action} statt „Nein“`);
-    ok(/Stream wirklich beenden\?/.test(fd.all(m.screens.pause).map((n) => n.own).join(' ')), 'Rückfrage: die Frage steht nicht da');
-    // Doppelklick, Dreifachklick und Doppeltipp auf „Stream beenden“: Der zweite Klick trifft „Ja“ – nichts geschieht
-    for (const [name, folge] of [['Doppelklick', [[2, 90]]], ['Dreifachklick', [[2, 90], [3, 180]]], ['Doppeltipp', [[1, 150]]], ['Doppeltipp 0,6 s', [[1, 600]]]]) {
+    const RUECKFRAGEN = [
+      ['quit', 'Stream beenden', 'Ja, Stream beenden', /Stream wirklich beenden\? Danach kommt der Abspann\./],
+      ['restart', 'Neustart', 'Ja, neu starten', /Stream wirklich neu starten\?/],
+    ];
+    for (const [start, wort, jaWort, frageText] of RUECKFRAGEN) {
+      const ja = start + 'ja';
+      const nein = start + 'nein';
+      // (die Frage steht statt der Knopfzeile: auch der andere Knopf, der den Stream beendet, ist weg)
+      const frage = () => !!knopf(ja) && !!knopf(nein) && !knopf('quit') && !knopf('restart');
+      // Maus: der erste Klick fragt, „Nein“ hat den Fokus
       neu();
-      klick('quit', 1);
-      const t0 = jetzt;
-      for (const [d, dt] of folge) {
-        jetzt = t0 + dt;
-        klick('quitja', d);
+      klick(start, 1);
+      ok(!tat.length && frage(), `Pause: „${wort}“ beendet ohne Rückfrage (${tat.join(', ')})`);
+      ok(globalThis.document.activeElement === knopf(nein), `Rückfrage: Fokus auf ${globalThis.document.activeElement?.dataset?.action} statt „Nein“`);
+      ok(frageText.test(fd.all(m.screens.pause).map((n) => n.own).join(' ')), 'Rückfrage: die Frage steht nicht da');
+      // Doppelklick, Dreifachklick und Doppeltipp auf den Knopf: Der zweite Klick trifft „Ja“ – nichts geschieht
+      for (const [name, folge] of [['Doppelklick', [[2, 90]]], ['Dreifachklick', [[2, 90], [3, 180]]], ['Doppeltipp', [[1, 150]]], ['Doppeltipp 0,6 s', [[1, 600]]]]) {
+        neu();
+        klick(start, 1);
+        const t0 = jetzt;
+        for (const [d, dt] of folge) {
+          jetzt = t0 + dt;
+          klick(ja, d);
+        }
+        ok(!tat.length && frage(), `${name} auf „${wort}“ beendet den Stream (${tat.join(', ')})`);
       }
-      ok(!tat.length && frage(), `${name} auf „Stream beenden“ beendet den Stream (${tat.join(', ')})`);
-    }
-    // ein eigener Klick auf „Ja“ nach 1 s beendet, genau einmal
-    neu();
-    klick('quit', 1);
-    jetzt += 1000;
-    klick('quitja', 1);
-    ok(tat.join() === 'quit', `Maus: „Ja, Stream beenden“ nach 1 s: ${tat.join(', ') || 'nichts'}`);
-    // Tastatur: Enter klickt (detail 0, echt) – gehalten nie, losgelassen und neu gedrückt ja; Esc nimmt die Frage zurück
-    neu();
-    m.keyUpAt = jetzt - 500;
-    klick('quit', 0);
-    jetzt += 1200;
-    klick('quitja', 0);
-    ok(!tat.length && frage(), `Tastatur: gehaltenes Enter bestätigt (${tat.join(', ')})`);
-    m.keyUpAt = jetzt - 300;
-    klick('quitja', 0);
-    ok(tat.join() === 'quit', `Tastatur: Enter losgelassen und neu gedrückt bestätigt nicht (${tat.join(', ') || 'nichts'})`);
-    for (const code of ['Escape', 'Backspace', 'KeyP']) {
+      // ein eigener Klick auf „Ja“ nach 1 s wirkt, genau einmal
       neu();
-      klick('quit', 1);
-      taste(code);
-      ok(!tat.length && m.current === 'pause' && knopf('quit') && !knopf('quitja') && globalThis.document.activeElement === knopf('quit'), `Tastatur: ${code} in der Rückfrage – ${tat.join(', ') || 'nichts'}, Menü ${m.current}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
+      klick(start, 1);
+      jetzt += 1000;
+      klick(ja, 1);
+      ok(tat.join() === start, `Maus: „${jaWort}“ nach 1 s: ${tat.join(', ') || 'nichts'}`);
+      // Tastatur: Enter klickt (detail 0, echt) – gehalten nie, losgelassen und neu gedrückt ja; Esc nimmt die Frage zurück
+      neu();
+      m.keyUpAt = jetzt - 500;
+      klick(start, 0);
+      jetzt += 1200;
+      klick(ja, 0);
+      ok(!tat.length && frage(), `Tastatur: gehaltenes Enter bestätigt (${tat.join(', ')})`);
+      m.keyUpAt = jetzt - 300;
+      klick(ja, 0);
+      ok(tat.join() === start, `Tastatur: Enter losgelassen und neu gedrückt bestätigt nicht (${tat.join(', ') || 'nichts'})`);
+      for (const code of ['Escape', 'Backspace', 'KeyP']) {
+        neu();
+        klick(start, 1);
+        taste(code);
+        ok(!tat.length && m.current === 'pause' && knopf(start) && !knopf(ja) && globalThis.document.activeElement === knopf(start), `Tastatur: ${code} in der Rückfrage – ${tat.join(', ') || 'nichts'}, Menü ${m.current}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
+      }
+      // „Nein“ führt zurück zur Knopfzeile, der Fokus auf dem Knopf, der gefragt hat
+      neu();
+      klick(start, 1);
+      jetzt += 1000;
+      klick(nein, 1);
+      ok(!tat.length && knopf(start) && !knopf(ja) && globalThis.document.activeElement === knopf(start), `„Nein“: ${tat.join(', ') || 'nichts'}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
+      // Gamepad: A klickt unecht – zweimal schnell nicht, nach 1 s ja; B nimmt die Frage zurück, die Pause bleibt
+      neu();
+      klick(start, 0, false);
+      jetzt += 200;
+      klick(ja, 0, false);
+      ok(!tat.length && frage(), `Gamepad: A zweimal schnell beendet (${tat.join(', ')})`);
+      m.pad(0, false, true);
+      ok(!tat.length && knopf(start) && !knopf(ja), `Gamepad: B in der Rückfrage – ${tat.join(', ') || 'nichts'}`);
+      klick(start, 0, false);
+      jetzt += 1000;
+      klick(ja, 0, false);
+      ok(tat.join() === start, `Gamepad: A nach 1 s auf „Ja“: ${tat.join(', ') || 'nichts'}`);
+      // eine neue Pause beginnt ohne die Frage
+      neu();
+      klick(start, 1);
+      neu();
+      ok(knopf(start) && !knopf(ja), 'Neue Pause: die Rückfrage steht noch da');
     }
-    // „Nein“ führt zurück zur Knopfzeile, der Fokus auf „Stream beenden“
-    neu();
-    klick('quit', 1);
-    jetzt += 1000;
-    klick('quitnein', 1);
-    ok(!tat.length && knopf('quit') && !knopf('quitja') && globalThis.document.activeElement === knopf('quit'), `„Nein“: ${tat.join(', ') || 'nichts'}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
-    // Gamepad: A klickt unecht – zweimal schnell nicht, nach 1 s ja; B nimmt die Frage zurück, die Pause bleibt
-    neu();
-    klick('quit', 0, false);
-    jetzt += 200;
-    klick('quitja', 0, false);
-    ok(!tat.length && frage(), `Gamepad: A zweimal schnell beendet (${tat.join(', ')})`);
-    m.pad(0, false, true);
-    ok(!tat.length && knopf('quit') && !knopf('quitja'), `Gamepad: B in der Rückfrage – ${tat.join(', ') || 'nichts'}`);
-    klick('quit', 0, false);
-    jetzt += 1000;
-    klick('quitja', 0, false);
-    ok(tat.join() === 'quit', `Gamepad: A nach 1 s auf „Ja“: ${tat.join(', ') || 'nichts'}`);
-    // eine neue Pause beginnt ohne die Frage
-    neu();
-    klick('quit', 1);
-    neu();
-    ok(knopf('quit') && !knopf('quitja'), 'Neue Pause: die Rückfrage steht noch da');
     // die Klick-Probe im Browser wartet so lange wie confirmClick (sie lädt die Konstante nicht)
-    const { CONFIRM_PAUSE } = await import('../src/ui/menus.js');
-    ok(src('tools/klick-probe.mjs').includes(`const CONFIRM_PAUSE = ${CONFIRM_PAUSE};`) && /beendenMitRueckfrage\(/.test(src('tools/klick-probe.mjs')), 'klick-probe: „Stream beenden“ ohne Rückfrage oder mit anderer CONFIRM_PAUSE');
+    const { CONFIRM_PAUSE, RUECKFRAGE } = await import('../src/ui/menus.js');
+    const probe = src('tools/klick-probe.mjs');
+    ok(probe.includes(`const CONFIRM_PAUSE = ${CONFIRM_PAUSE};`) && RUECKFRAGEN.every(([a]) => probe.includes(`mitRueckfrage('${a}'`)), 'klick-probe: „Stream beenden“ oder „Neustart“ ohne Rückfrage oder mit anderer CONFIRM_PAUSE');
+    ok(Object.keys(RUECKFRAGE || {}).sort().join() === RUECKFRAGEN.map(([a]) => a).sort().join(), `Rückfragen in menus.js (${Object.keys(RUECKFRAGE || {}).join(', ')}) und im Test verschieden`);
+    // kein Werkzeug klickt einen Knopf der Pause, der fragt, ohne die Frage zu beantworten (nur mitRueckfrage)
+    for (const f of readdirSync(fileURLToPath(new URL('.', import.meta.url))).filter((n) => n.endsWith('.mjs'))) {
+      const roh = RUECKFRAGEN.map(([a]) => a).filter((a) => src('tools/' + f).includes('.screen-pause [data-action="' + a + '"]'));
+      ok(!roh.length, `tools/${f} klickt ${roh.join(', ')} in der Pause ohne die Rückfrage`);
+    }
+    // „Nochmal fahren“ im Abspann (auch restart) startet ohne Frage: Der Stream ist schon zu Ende
+    const ende = makeStream({ seed: 5 }).game;
+    ende.end('quit');
+    m.hide();
+    m.show('over', { ...ende.over, route: null, quote: null, wallet: 0, best: 0, newRecord: false, photos: [] });
+    tat.length = 0;
+    jetzt += 5000;
+    const nochmal = fd.all(m.screens.over).find((n) => n.dataset?.action === 'restart');
+    if (nochmal) klickHoerer({ target: { closest: () => nochmal }, detail: 1, isTrusted: true, timeStamp: jetzt });
+    ok(nochmal && tat.join() === 'restart' && !fd.all(m.screens.over).some((n) => /ja$|nein$/.test(n.dataset?.action || '')), `Abspann: „Nochmal fahren“ – ${tat.join(', ') || 'nichts'}`);
+    m.show('pause', g);
+    tat.length = 0;
     // ohne Frage wirkt Esc in der Pause wie immer (Weiterfahren)
     taste('Escape');
     ok(tat.join() === 'resume', `Esc in der Pause ohne Rückfrage: ${tat.join(', ') || 'nichts'}`);
   } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
+// ---------- Neu zeichnen behält den Fokus ----------
+// (Audit 11 R13-D1, 19.12.2026: Ging die Grafik in der Pause verloren oder kam sie wieder, zeichnete main.js grafikHinweis
+// die Pause neu (refresh) – der Fokus war fort, auch von „Nein“ der Rückfrage, und Gamepad A klickte den ersten Knopf: den
+// Feedback-Link nach GitHub.) Das echte Menü im Seiten-DOM: In jedem Menü, das refresh neu zeichnet, und in der Pause mit
+// und ohne Rückfrage, mit und ohne Hinweis zur Grafik, hat nach refresh jeder vorher gewählte Knopf wieder den Fokus
+// (dieselbe Aktion, Taste, Wahl, derselbe Artikel); ohne Wahl klickt Gamepad A wie Enter den Hauptknopf, nie einen Link.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, click: fd.Knoten.prototype.click, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  fd.Knoten.prototype.addEventListener = () => {};
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  const geklickt = [];
+  fd.Knoten.prototype.click = function () {
+    geklickt.push(this);
+  };
+  let jetzt = 4e9;
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => jetzt }, configurable: true, writable: true });
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const g = makeStream({ seed: 4 }).game;
+    const save = structuredClone(DEFAULT_SAVE);
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, controls: null })[n] ?? null;
+    let grafik = null;
+    const m = new Menus(body, { action: () => {}, buy: () => true, setting: () => {}, resetSave: () => {}, dataFor: daten, radioLabel: () => '📻 Radio', grafikWeg: () => grafik });
+    const sh = await import('../src/ui/speicherhinweis.js');
+    const kennung = (b) => ['action', 'key', 'value', 'id'].map((k) => b.dataset?.[k] ?? '').join('|');
+    // (tragen zwei Knöpfe dasselbe – „ⓘ“ und „✕ Schließen“ der Erklärung, beide speicherinfo –, zählt auch, der wievielte
+    // es ist: Audit 11 R14-D1, 19.12.2026, der Fokus sprang bei offener Erklärung vom einen zum anderen)
+    const name = (b, s) => (b ? kennung(b) + '#' + fd.all(s).filter((x) => x.classList?.contains('btn') && kennung(x) === kennung(b)).indexOf(b) : 'nichts');
+    // die Menüs, die refresh von außen neu zeichnet (main.js), und die Pause in jedem Zustand
+    const faelle = [['title'], ['shop'], ['controls'], ['settings'], ['pause'], ['pause', 'quit'], ['pause', 'restart']];
+    let n = 0;
+    let zwei = 0;
+    // (… auch, wenn Speichern scheitert und die Erklärung hinter dem ⓘ offen ist)
+    for (const speicher of [false, true])
+    for (const [menu, was] of faelle) {
+      for (const [vor, nach] of [[null, null], [null, 'warten'], ['warten', 'neu'], ['neu', null]]) {
+        m.hide();
+        grafik = vor;
+        sh.speicherHinweis(speicher);
+        m.show(menu, daten(menu));
+        if (was) m.frage(was);
+        if (speicher) m.speicherInfo(true);
+        const s = m.screens[menu];
+        if (speicher) zwei += fd.all(s).filter((x) => x.dataset?.action === 'speicherinfo').length === 2 ? 1 : 0;
+        const knoepfe = () => fd.all(s).filter((x) => x.classList?.contains('btn') && !x.disabled);
+        // (refresh zeichnet neu: jeden Knopf im frischen Bild suchen)
+        for (let i = 0; i < knoepfe().length; i++) {
+          const b = knoepfe()[i];
+          const war = name(b, s);
+          b.focus();
+          grafik = nach;
+          m.refresh(menu);
+          grafik = vor;
+          n++;
+          ok(name(globalThis.document.activeElement, s) === war && s.contains(globalThis.document.activeElement), `${menu}${was ? ' (Rückfrage ' + was + ')' : ''}${speicher ? ', Erklärung hinter dem ⓘ offen' : ''}, Grafik ${vor} → ${nach}: Fokus auf „${war}“, nach refresh auf ${name(globalThis.document.activeElement, s)}`);
+        }
+      }
+    }
+    sh.speicherHinweis(false);
+    ok(n > 120 && zwei >= 28, `refresh: nur ${n} Knöpfe geprüft, ${zwei}-mal ⓘ und „Schließen“ zugleich`);
+    // ohne Wahl: Gamepad A wie Enter
+    for (const [menu, was] of faelle) {
+      m.hide();
+      m.show(menu, daten(menu));
+      if (was) m.frage(was);
+      globalThis.document.activeElement = null;
+      geklickt.length = 0;
+      m.pad(0, true, false);
+      const b = geklickt[0];
+      const haupt = fd.all(m.screens[menu]).find((x) => x.classList?.contains('btn') && x.classList.contains('primary') && !x.disabled);
+      ok(b && b.tag !== 'a' && (!haupt || b === haupt), `${menu}${was ? ' (Rückfrage ' + was + ')' : ''}: Gamepad A ohne Wahl klickt ${b ? `<${b.tag}> „${name(b, m.screens[menu])}“` : 'nichts'} statt des Hauptknopfs ${haupt ? name(haupt, m.screens[menu]) : '–'}`);
+    }
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    if (keep.click) fd.Knoten.prototype.click = keep.click;
+    else delete fd.Knoten.prototype.click;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
+// ---------- Das Bild nach dem Öffnen kommt erst nach der ersten Wahl ----------
+// (Audit 11 R18-P2, 19.12.2026: show wählt den ersten Knopf im nächsten Bild – requestAnimationFrame. Auf dem Server der
+// CI, SwiftShader, kam dieses Bild erst nach dem Klick aufs ⓘ und nahm „Schließen“ den Fokus; ebenso „Nein“ der
+// Rückfrage und jeder Knopf, den Pfeil, Tab oder Klick vor dem Bild gewählt hatten. Kam vor dem Bild schon ein anderes
+// Menü, wählte es einen Knopf im verborgenen.) Das echte Menü im Seiten-DOM, die Bilder in einer Warteschlange: In
+// jedem Menü, mit und ohne Rückfrage und Erklärung hinter dem ⓘ, wählt vor dem Bild etwas einen Knopf (der Ablauf des
+// Menüs oder jeder Knopf der Reihe nach) – nach dem Bild hat er den Fokus noch. Ohne Wahl hat danach der Hauptknopf den
+// Fokus; nach zwei Menüs vor einem Bild einer des zweiten.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  const bilder = [];
+  globalThis.requestAnimationFrame = (f) => bilder.push(f);
+  globalThis.cancelAnimationFrame = () => {};
+  const bild = () => {
+    for (const f of bilder.splice(0)) f(0);
+  };
+  fd.Knoten.prototype.addEventListener = () => {};
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => 4e9 }, configurable: true, writable: true });
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const g = makeStream({ seed: 4 }).game;
+    const save = structuredClone(DEFAULT_SAVE);
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, controls: null })[n] ?? null;
+    const m = new Menus(body, { action: () => {}, buy: () => true, setting: () => {}, resetSave: () => {}, dataFor: daten, radioLabel: () => '📻 Radio', grafikWeg: () => null });
+    const sh = await import('../src/ui/speicherhinweis.js');
+    const kennung = (b) => (b ? ['action', 'key', 'value', 'id'].map((k) => b.dataset?.[k] ?? '').join('|') + ' „' + String(b.textContent || '').slice(0, 20) + '“' : 'nichts');
+    const faelle = [['title'], ['shop'], ['controls'], ['settings'], ['about'], ['pause'], ['pause', 'quit'], ['pause', 'restart']];
+    let n = 0;
+    for (const speicher of [false, true])
+    for (const [menu, was] of faelle) {
+      const s = m.screens[menu];
+      // der Ablauf des Menüs selbst: Rückfrage („Nein“), Erklärung hinter dem ⓘ („Schließen“)
+      if (was || speicher) {
+        m.hide();
+        globalThis.document.activeElement = null;
+        sh.speicherHinweis(speicher);
+        m.show(menu, daten(menu));
+        if (was) m.frage(was);
+        if (speicher) m.speicherInfo(true);
+        const vor = globalThis.document.activeElement;
+        bild();
+        n++;
+        ok(vor && s.contains(vor) && globalThis.document.activeElement === vor, `${menu}${was ? ', Rückfrage ' + was : ''}${speicher ? ', Erklärung hinter dem ⓘ' : ''}: vor dem ersten Bild auf ${kennung(vor)}, danach auf ${kennung(globalThis.document.activeElement)}`);
+      }
+      // jeder Knopf, gewählt vor dem ersten Bild (Pfeil, Tab, Klick)
+      for (let i = 0; ; i++) {
+        m.hide();
+        globalThis.document.activeElement = null;
+        sh.speicherHinweis(speicher);
+        m.show(menu, daten(menu));
+        if (was) m.frage(was);
+        const b = fd.all(s).filter((x) => x.classList?.contains('btn') && !x.disabled)[i];
+        if (!b) break;
+        b.focus();
+        bild();
+        n++;
+        ok(globalThis.document.activeElement === b, `${menu}${was ? ', Rückfrage ' + was : ''}${speicher ? ', Speicher voll' : ''}: vor dem ersten Bild ${kennung(b)} gewählt, danach ${kennung(globalThis.document.activeElement)}`);
+      }
+      // ohne Wahl: der Hauptknopf (oder der erste)
+      m.hide();
+      globalThis.document.activeElement = null;
+      sh.speicherHinweis(speicher);
+      m.show(menu, daten(menu));
+      bild();
+      const haupt = fd.all(s).find((x) => x.classList?.contains('btn') && x.classList.contains('primary') && !x.disabled) || fd.all(s).find((x) => x.classList?.contains('btn') && !x.disabled);
+      ok(globalThis.document.activeElement === haupt, `${menu}${speicher ? ', Speicher voll' : ''}: ohne Wahl nach dem ersten Bild auf ${kennung(globalThis.document.activeElement)} statt ${kennung(haupt)}`);
+    }
+    sh.speicherHinweis(false);
+    ok(n > 100, `erstes Bild nach der Wahl: nur ${n} Fälle`);
+    // zwei Menüs vor einem Bild (Pause, gleich darauf die Karte aus ihr): gewählt wird im zweiten
+    m.hide();
+    globalThis.document.activeElement = null;
+    m.show('pause', g);
+    m.push('settings', daten('settings'));
+    const gewaehlt = [];
+    const fokus = fd.Knoten.prototype.focus;
+    fd.Knoten.prototype.focus = function () {
+      gewaehlt.push(this);
+      fokus.call(this);
+    };
+    bild();
+    fd.Knoten.prototype.focus = fokus;
+    const versteckt = gewaehlt.filter((x) => m.screens.pause.contains(x));
+    ok(m.screens.settings.contains(globalThis.document.activeElement) && !versteckt.length, `Pause und gleich darauf Einstellungen vor einem Bild: Fokus auf ${kennung(globalThis.document.activeElement)}, ${versteckt.length}-mal einen Knopf der verborgenen Pause gewählt`);
+    m.hide();
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
+// ---------- Speichern scheitert: in jedem Menü die Zeile mit ⓘ, in der Fahrt auf Touch kurz als Hinweis ----------
+// (Code-Audit 11, Runde 2, Befund V2: Die Zeile „Spielstand wird nicht gespeichert“ stand fest unten rechts am Rand – auf
+// Handy und Tablet über den Pedalen, OMIs Untertiteln und dem untersten Knopf der Pause. Der Eigentümer, 19.12.2026:
+// „Menüs fest, Fahrt kurz als Toast“ und „Stelle in den Menüs auch ein kleines Infosymbol hinter der Meldung. Wenn man
+// darauf klickt, soll dieser Fehler erklärt werden.“) Das echte Menü im Seiten-DOM: In jedem Menü steht die Zeile in der
+// Karte (in der Knopfzeile am Kartenende, im Titel über den Knöpfen), das ⓘ ist ein Knopf der Reihe (Pfeile, Enter,
+// Gamepad), öffnet die Erklärung und Esc, B oder „Schließen“ schließt sie – das Menü bleibt; ein Doppelklick aufs ⓘ öffnet
+// nicht und schließt gleich wieder. Geht Speichern wieder, ist die Zeile im offenen Menü fort. Außerhalb der Menüs: am
+// Desktop die Zeile am Rand, auf Touch nicht – dort höchstens ein Hinweis je Stream (speicherToast). Die Lage im Browser,
+// in Hoch- und Querformaten mit Touch, prüft tools/browser-smoke.mjs, Schritt „Speicher voll“.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  let klickHoerer = null;
+  fd.Knoten.prototype.addEventListener = function (t, f) {
+    if (t === 'click' && this.className === 'screens') klickHoerer = f;
+  };
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  let jetzt = 3e9;
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => jetzt }, configurable: true, writable: true });
+  const sh = await import('../src/ui/speicherhinweis.js');
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const { SPIELSTAND_NICHT_GESPEICHERT, SPIELSTAND_NICHT_GESPEICHERT_KURZ, SPEICHER_ERKLAERUNG } = await import('../src/data.js');
+    // (der Hinweis oben ist nicht länger als der längste, den die Prüfung der freien Sicht im Browser misst)
+    const laengster = /der längste Hinweis des Spiels[^\n]*\n\s*clear\(\);\n\s*ui\.toast\('([^']+)'/.exec(src('tools/sicht-check.js'))[1];
+    ok(typeof SPIELSTAND_NICHT_GESPEICHERT_KURZ === 'string' && [...SPIELSTAND_NICHT_GESPEICHERT_KURZ].length <= [...laengster].length, `Touch: Der Hinweis „${SPIELSTAND_NICHT_GESPEICHERT_KURZ}“ ist länger als der längste, den tools/sicht-check.js misst („${laengster}“)`);
+    ok(typeof sh.speicherToast === 'function' && typeof sh.speicherAnzeige === 'function' && typeof sh.speicherZeile === 'function', 'speicherhinweis.js: kein speicherToast, speicherAnzeige oder speicherZeile – die Zeile steht überall fest unten rechts');
+    const g = makeStream({ seed: 4 }).game;
+    const save = structuredClone(DEFAULT_SAVE);
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, album: { save, pics: {}, tab: 'folgen' } })[n] ?? null;
+    const tat = [];
+    const m = new Menus(body, { action: (a) => tat.push(a), buy: () => true, setting: () => {}, resetSave: () => {}, dataFor: daten, radioLabel: () => '📻 Radio' });
+    const scr = () => m.screens[m.current];
+    const zeile = () => fd.all(scr()).find((n) => n.className === 'speicher-zeile') || null;
+    const info = () => fd.all(scr()).find((n) => n.dataset?.action === 'speicherinfo' && /speicher-info/.test(n.className)) || null;
+    const erklaerung = () => fd.all(m.root).filter((n) => n.className === 'speicher-erklaerung');
+    const zu = () => fd.all(scr()).find((n) => /speicher-zu/.test(n.className)) || null;
+    const fokus = () => globalThis.document.activeElement;
+    const klick = (b, detail = 1, isTrusted = true) => b && klickHoerer({ target: { closest: () => b }, detail, isTrusted, timeStamp: (jetzt += 2000) });
+    const taste = (code) => m.onKey({ code, repeat: false, target: fokus() || {}, preventDefault() {} });
+    const ecke = () => fd.all(body).some((n) => n.className === 'speicher-hinweis');
+    // (das Gamepad klickt mit element.click(): unecht, detail 0)
+    fd.Knoten.prototype.click = function () {
+      klick(this, 0, false);
+    };
+    sh.speicherHinweis(false);
+    sh.speicherAnzeige?.({ touch: false });
+    m.show('pause', g);
+    ok(!zeile(), 'Speichern gelingt: trotzdem eine Zeile im Menü');
+    sh.speicherHinweis(true);
+    // (das offene Menü bekommt die Zeile gleich, ohne neu gezeichnet zu werden)
+    ok(!!zeile() && !!info(), 'Speichern scheitert, während die Pause offen ist: keine Zeile mit ⓘ in der Pause');
+    for (const name of ['title', 'pause', 'shop', 'settings', 'controls', 'about', 'album']) {
+      m.hide();
+      m.show(name, daten(name));
+      const z = zeile();
+      const card = fd.all(scr()).find((n) => /(^| )(card|title-card)( |$)/.test(n.className));
+      const ende = card && card.lastElementChild;
+      const knoepfeAb = card ? card.children.findIndex((n) => n.className === 'menu') : -1;
+      const wo = !z ? 'keine' : name === 'title' ? (knoepfeAb > 0 && card.children[knoepfeAb - 1] === z ? 'über den Knöpfen' : 'falsch') : ende && /menu row/.test(ende.className) && ende.children[0] === z ? 'Knopfzeile' : 'falsch';
+      ok(wo === (name === 'title' ? 'über den Knöpfen' : 'Knopfzeile'), `${name}: Zeile „Spielstand wird nicht gespeichert“ – ${wo} (im Titel über den Knöpfen, sonst oben in der Knopfzeile am Kartenende, die stehen bleibt)`);
+      ok(!z || (z.textContent.includes(SPIELSTAND_NICHT_GESPEICHERT) && /(^| )btn( |$)/.test(info()?.className || '')), `${name}: Text oder ⓘ (ein Knopf der Reihe, Klasse btn) fehlt`);
+      // mit den Pfeiltasten erreichbar (in der Reihe der Knöpfe, wie onKey sie liest)
+      let erreicht = false;
+      for (let i = 0; i < 80 && !erreicht; i++) {
+        taste('ArrowDown');
+        erreicht = fokus() === info();
+      }
+      ok(erreicht, `${name}: das ⓘ ist mit den Pfeiltasten nicht zu erreichen`);
+      // Enter klickt den gewählten Knopf (der Browser: detail 0), die Erklärung öffnet sich im Menü, der Fokus auf „Schließen“
+      tat.length = 0;
+      if (erreicht) klick(fokus(), 0);
+      ok(erklaerung().length === 1 && fokus() === zu() && m.current === name && !tat.length, `${name}: ⓘ öffnet die Erklärung nicht (${erklaerung().length}, Fokus ${fokus()?.className}, ${m.current}, ${tat.join()})`);
+      const text = erklaerung()[0]?.textContent || '';
+      ok(!!SPEICHER_ERKLAERUNG && SPEICHER_ERKLAERUNG.absaetze.every(([f, t]) => text.includes(f) && text.includes(t)), `${name}: Die Erklärung sagt nicht alles`);
+      taste('Escape');
+      ok(!erklaerung().length && m.current === name && fokus() === info() && !tat.length, `${name}: Esc schließt die Erklärung nicht oder schließt das Menü (${erklaerung().length}, ${m.current}, ${tat.join()})`);
+    }
+    // Gamepad: A öffnet, B schließt – die Pause bleibt
+    m.hide();
+    m.show('pause', g);
+    info()?.focus();
+    tat.length = 0;
+    m.pad(0, true, false);
+    ok(erklaerung().length === 1, 'Gamepad: A auf dem ⓘ öffnet die Erklärung nicht');
+    m.pad(0, false, true);
+    ok(!erklaerung().length && m.current === 'pause' && !tat.length, `Gamepad: B schließt die Erklärung nicht oder schließt die Pause (${tat.join()})`);
+    // „Schließen“ mit der Maus; ein Doppelklick aufs ⓘ öffnet (der zweite Klick schließt nicht gleich wieder)
+    klick(info(), 1);
+    klick(zu(), 1);
+    ok(!erklaerung().length && fokus() === info(), '„Schließen“ schließt die Erklärung nicht');
+    klick(info(), 1);
+    klick(info(), 2);
+    ok(erklaerung().length === 1, 'Doppelklick aufs ⓘ: Die Erklärung ist gleich wieder zu');
+    // ein Doppeltipp (Chromium: zweimal detail 1, 150 ms auseinander) ebenso; ein eigener Tipp danach schließt
+    klick(zu(), 1);
+    const tipp = (b, dt) => b && klickHoerer({ target: { closest: () => b }, detail: 1, isTrusted: true, timeStamp: (jetzt += dt) });
+    tipp(info(), 2000);
+    tipp(info(), 150);
+    ok(erklaerung().length === 1, 'Doppeltipp aufs ⓘ: Die Erklärung ist gleich wieder zu');
+    tipp(info(), 2000);
+    ok(!erklaerung().length, 'ein eigener Tipp aufs ⓘ schließt die Erklärung nicht');
+    tipp(info(), 2000);
+    // ein anderes Menü beginnt ohne Erklärung
+    m.action('settings', null);
+    ok(!erklaerung().length && !!zeile(), `Einstellungen aus der Pause: Erklärung ${erklaerung().length}, Zeile ${!!zeile()}`);
+    m.back();
+    // Speichern gelingt wieder: Zeile und Erklärung sind im offenen Menü gleich fort
+    klick(info(), 1);
+    sh.speicherHinweis(false);
+    ok(!zeile() && !erklaerung().length, 'Speichern gelingt wieder: Zeile oder Erklärung bleiben im offenen Menü');
+    // außerhalb der Menüs: am Desktop die Zeile am Rand, auf Touch nicht – dort der Hinweis, höchstens einmal je Stream
+    sh.speicherHinweis(true);
+    ok(ecke(), 'Desktop: keine Zeile am Rand');
+    sh.speicherAnzeige?.({ touch: true });
+    ok(!ecke(), 'Touch: Die Zeile steht am Rand, über den Pedalen');
+    const toasts = [];
+    const t = (x) => toasts.push(x);
+    sh.speicherToast?.(1, t);
+    sh.speicherToast?.(1, t);
+    sh.speicherHinweis(false);
+    sh.speicherHinweis(true);
+    sh.speicherToast?.(1, t);
+    ok(toasts.length === 1 && toasts[0] === SPIELSTAND_NICHT_GESPEICHERT_KURZ, `Touch: ${toasts.length} Hinweise in einem Stream (einer: wenn Speichern beim Fahren zu scheitern beginnt)`);
+    sh.speicherToast?.(2, t);
+    ok(toasts.length === 2, 'Touch: Scheitert Speichern noch, kommt im neuen Stream kein Hinweis');
+    sh.speicherHinweis(false);
+    sh.speicherToast?.(3, t);
+    ok(toasts.length === 2, 'Touch: ein Hinweis, obwohl Speichern gelingt');
+    // main.js ruft ihn nur auf Touch, in der Fahrt, ohne Pause und Menü; style.css blendet die Zeile am Rand in den Menüs aus
+    ok(/if \(IS_TOUCH && state === 'drive' && !paused && !menus\.open\) speicherToast\(tabs\.since,/.test(mainSource()), 'main.js: speicherToast nicht nur auf Touch in der Fahrt (oder nicht je Stream: tabs.since)');
+    ok(/body:has\(\.screens\.active\) \.speicher-hinweis \{ display: none; \}/.test(src('docs/style.css')), 'style.css: Die Zeile am Rand steht auch in den Menüs (im Titel auf „Beta“)');
+  } finally {
+    sh.speicherHinweis?.(false);
+    sh.speicherAnzeige?.({ touch: false, menu: null });
+    delete fd.Knoten.prototype.click;
     fd.Knoten.prototype.addEventListener = keep.ael;
     if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
     else delete fd.Knoten.prototype.focus;

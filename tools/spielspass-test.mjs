@@ -549,5 +549,24 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
 }
 
 ok(CHAT.nearMissSerie && CHAT.nearMissSerie.length >= 4, 'Chat zur Serie');
+
+// Der Wischer von Hand (Audit 11 R13-C3, 19.12.2026): Er zuckt auch auf trockener Scheibe (windshield.js manual) – der
+// Chat sagt dann nichts vom Regen („Die winken dem Regen nur zu 👋“ kam bei Sonne); im Regen darf er es.
+{
+  const sim = makeStream({ seed: 7 });
+  const g = sim.game;
+  sim.step(5);
+  g.windshield.manual = () => 'twitch';
+  const zeilen = (level) => {
+    g.weather.level = level;
+    const vor = sim.log.chat.length;
+    for (let i = 0; i < 400; i++) g.manualWiper();
+    return sim.log.chat.slice(vor).map((c) => c.text);
+  };
+  const trocken = zeilen(0);
+  const nass = zeilen(0.8);
+  ok(trocken.length > 50 && !trocken.some((t) => /regen/i.test(t)), `Wischer von Hand, trocken: ${trocken.length} Zeilen, Regen in „${trocken.find((t) => /regen/i.test(t))}“`);
+  ok(nass.some((t) => /regen/i.test(t)) && !nass.some((t) => t.startsWith('[')), `Wischer von Hand im Regen (Gegenprobe): keine Zeile vom Regen, oder eine zeigt ihr Stichwort`);
+}
 console.log(`spielspass-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

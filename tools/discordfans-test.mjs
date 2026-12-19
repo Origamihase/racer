@@ -59,6 +59,7 @@ Math.random = () => {
 const gesehen = new Set();
 const gegeben = new Set();
 let antworten = 0;
+const einmal = { sub: 0, vip: 0 };
 try {
   for (let seed = 1; seed <= 300; seed++) {
     const g = spiel();
@@ -108,10 +109,16 @@ try {
     for (const s of texte) ok(Object.entries(WOERTLICH).some(([n, t]) => n === s.name && s.text.includes(t)), `Saat ${seed}: ${s.name}: ${s.text}`);
     // was sie geben
     const geber = [];
+    const je = { spende: [], sub: [], gift: [], vip: [] };
     for (let i = 0; i < 80; i++) for (const art of ['spende', 'sub', 'gift', 'vip']) {
       const n = g.fans.gibt(art);
       if (n) geber.push(n);
+      if (n) je[art].push(n);
     }
+    // ein eigenes Abo und neu VIP: jeder höchstens einmal je Stream (Code-Audit 11 R20-D2)
+    for (const art of ['sub', 'vip']) ok(new Set(je[art]).size === je[art].length, `Saat ${seed}: ${art} doppelt: ${je[art].filter((n, i) => je[art].indexOf(n) !== i)}`);
+    einmal.sub += je.sub.length;
+    einmal.vip += je.vip.length;
     ok(geber.every((n) => here.includes(n)), `Saat ${seed}: Fremde geben: ${geber}`);
     ok(here.every((n) => geber.includes(n)), `Saat ${seed}: nicht jeder gab etwas (${here} / ${[...new Set(geber)]})`);
     geber.forEach((n) => gegeben.add(n));
@@ -128,6 +135,27 @@ try {
   for (let i = 0; i < 20; i++) g.tick(0.5);
   ok(g.said.some((s) => s.name === 'Der_miese_Friese'), 'Der_miese_Friese schreibt nicht bei langem Tempo über 125');
   ok(g.fans.gibt('nichts') === null, 'unbekannte Art gibt einen Namen');
+  // gibt würfelt immer gleich oft – einmal, ob ein Fan gibt, und gibt einer, einmal wer –, auch wenn für Abo oder VIP
+  // keiner mehr in Frage kommt: Sonst verschöbe sich die Folge der Fans (ihre Momente, ihre Herzen) mit jedem Abo
+  const z = spiel();
+  z.fans.reset(7);
+  const echtRnd = z.fans.rnd;
+  let wuerfe = 0;
+  z.fans.rnd = () => (wuerfe++, echtRnd());
+  for (let i = 0; i < 200; i++) for (const art of ['sub', 'vip', 'spende']) {
+    const vor = wuerfe;
+    z.fans.gibt(art);
+    ok(wuerfe - vor >= 1 && wuerfe - vor <= 2, `gibt(${art}): ${wuerfe - vor} Würfe`);
+  }
+  const fertig = z.fans.here.every((f) => z.fans.einmal?.vip?.has(f.name));
+  const vor = wuerfe;
+  let ja = 0;
+  for (let i = 0; i < 50; i++) {
+    const w0 = wuerfe;
+    z.fans.gibt('vip');
+    if (wuerfe - w0 === 2) ja++;
+  }
+  ok(fertig && ja > 0 && wuerfe - vor === 50 + ja, `gibt('vip'), alle schon VIP: ${wuerfe - vor} Würfe in 50 Aufrufen, ${ja}-mal hätte einer gegeben`);
 } finally {
   Math.random = echt;
 }
@@ -139,6 +167,27 @@ const stream = readFileSync(new URL('../src/game/parts/stream.js', import.meta.u
 ok(/const name = viewerName\(\);\s*return g\.stamm\.donor\(\) \|\| g\.discord\?\.gibt\('spende'\) \|\| name;/.test(stream), 'Spende: Name nicht zuerst gewürfelt');
 ok(/const roll = viewerName\(\);\s*const name = this\.discord\?\.gibt\('vip'\) \|\| roll;/.test(stream), 'VIP: Name nicht zuerst gewürfelt');
 ok(/let name = viewerName\(\);[\s\S]{0,900}this\.discord\?\.gibt\(gift \? 'gift' : 'sub'\)/.test(stream), 'Abo: Name nicht zuerst gewürfelt');
+
+// … und im simulierten Stream mit der echten Kasse (gut 60 neue VIPs je Stunde): Kein Discord-Fan schließt zweimal ein
+// Abo ab oder wird zweimal neu VIP (Code-Audit 11 R20-D2, 19.12.2026: derselbe Fan bis zu 9-mal „Neuer VIP im
+// Live-Bereich“ je Stream). Gezählt wird, was James schreibt.
+const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
+const imStream = { vip: 0, sub: 0 };
+for (const seed of [1, 2, 3]) {
+  const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
+  for (let t = 0; t < 1800 && sim.step(1); t++);
+  const namen = (re) => sim.log.chat.filter((c) => c.name === 'James' || c.bot).map((c) => re.exec(c.text)?.[1]).filter((n) => n && ALLE.has(n));
+  const vip = namen(/^Neuer VIP im Live-Bereich: (.+?)(?: – | \()/);
+  const sub = namen(/^(.+) hat ein Abo abgeschlossen/);
+  imStream.vip += vip.length;
+  imStream.sub += sub.length;
+  for (const [art, l] of [['neu VIP', vip], ['Abo abgeschlossen', sub]]) {
+    const doppelt = [...new Set(l.filter((n, i) => l.indexOf(n) !== i))];
+    ok(!doppelt.length, `Stream ${seed}: ${art} mehrfach: ${doppelt.map((n) => `${n} ${l.filter((x) => x === n).length}×`).join(', ')}`);
+  }
+}
+ok(imStream.vip >= 10 && imStream.sub >= 1, `im Stream zu wenig geprüft: ${imStream.vip} Fans neu VIP, ${imStream.sub} Abos von Fans`);
+console.log(`Ein Abo und VIP je Fan höchstens einmal je Stream: ${einmal.sub} Abos und ${einmal.vip} VIPs in 300 Streams, im simulierten Stream (3 × 30 min) ${imStream.vip} Fans neu VIP, ${imStream.sub} Abos von Fans`);
 
 console.log(`Discord-Fans: ${gesehen.size} von ${ALLE.size - 1} kamen (moonshiner1949 nur als Antwort), ${antworten} Antworten in 300 Streams, ${checks} Prüfungen`);
 if (failed) {

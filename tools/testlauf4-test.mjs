@@ -580,7 +580,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
         chargeRun: { hello: false, said: false, waveT: -1, id: 1, greetT: Infinity },
         speech: { say: (text, voice, opts) => (q.push({ text, voice, opts, dur: estimateSpeech(text, VOICES[voice].rate) * slow }), log.push({ t: env.stateT, what: 'queue', text, prio: !!opts.priority }), 1) },
         ui: { studio: (text) => log.push({ t: env.stateT, what: 'studio', text }), adam: (text) => log.push({ t: env.stateT, what: 'adam', text }) },
-        game: { t: 0, studio: { voice: () => 'sprachstudio' }, syncStart: () => 'Partypeople! Gebt mir eine 3482.', greet: () => log.push({ t: env.stateT, what: 'greet' }), waves: { ask: () => log.push({ t: env.stateT, what: 'wave-scene' }) }, waveAt: () => log.push({ t: env.stateT, what: 'wave-drive' }) },
+        game: { t: 0, studio: { voice: () => 'sprachstudio' }, syncStart: () => 'Partypeople! Gebt mir eine 3482.', greet: (d, still = 0) => log.push({ t: env.stateT, what: 'greet', d, still, inScene: env.state === 'charge' }), waves: { ask: () => log.push({ t: env.stateT, what: 'wave-scene' }) }, waveAt: () => log.push({ t: env.stateT, what: 'wave-drive' }) },
       };
       const streamStart = new Function('env', `with (env) { ${fn[0]}; return streamStart; }`)(env);
       const tick = new Function('t', 'S', 'run', 'streamStart', scene[0]);
@@ -604,12 +604,14 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
         pump(t);
       }
       env.state = 'drive';
+      // (ab hier läuft die Spielzeit: In der Szene steht sie still)
+      const driveT = t;
       toDrive(env.chargeRun, streamStart, env.game);
       for (const t1 = t + 6; t < t1; t += 1 / 30) {
         env.stateT = env.simT = env.worldT = t;
         pump(t);
       }
-      return { log, run: env.chargeRun, at: (what) => log.filter((x) => x.what === what) };
+      return { log, run: env.chargeRun, driveT, at: (what) => log.filter((x) => x.what === what) };
     };
     const cases = { 'ganze Szene': flow(Infinity, 1.35), 'ganze Szene, Stimmen wie geschätzt': flow(Infinity, 1), 'Prüfstand beendet vor „Wir sind live.“': flow(0.35, 1.35), 'Prüfstand beendet mitten in „Wir sind live.“': flow(SCENE.live + 0.4, 1.35) };
     for (const [name, r] of Object.entries(cases)) {
@@ -620,6 +622,13 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
       ok(queued.length === 2 && queued[0].text === CHARGE_LINES.live && queued[1].text === 'Partypeople! Gebt mir eine 3482.' && queued.every((x) => x.prio), `${name}: Warteschlange ${JSON.stringify(queued)}`);
       ok(r.at('studio').length === 1 && r.at('adam').length === 1 && r.at('greet').length === 1, `${name}: ${r.log.map((x) => x.what).join(', ')}`);
       ok(st && ad && gr && st.t < ad.t && near(gr.t, ad.t, 1e-9), `${name}: live ${st && st.t.toFixed(2)} s, Gruß ${ad && ad.t.toFixed(2)} s, Chat grüßt ${gr && gr.t.toFixed(2)} s`);
+      // der Sync-Code: Der Chat schreibt ihn nach dem Delay des Streams ab dem Ende seines Satzes zurück (Game.greet → syncChat
+      // mit after = d − still, auf der Spielzeit) – auch wenn sie in der Szene noch stillsteht (Code-Audit 11 R21-D2: bis
+      // dahin zählte der Delay erst ab dem Losfahren)
+      if (gr) {
+        const uhr = gr.inScene ? r.driveT : gr.t;
+        ok(near(uhr + gr.d - gr.still, gr.t + gr.d, 1 / 30 + 1e-6), `${name}: Sync-Code, Antworten ab ${(uhr + gr.d - gr.still).toFixed(2)} s + Delay statt ${(gr.t + gr.d).toFixed(2)} s + Delay (Satz ab ${gr.t.toFixed(2)} s, ${gr.d.toFixed(2)} s lang; Spielzeit läuft ab ${uhr.toFixed(2)} s)`);
+      }
       // nichts vom Gruß vor der Meldung: kein Untertitel, kein Winken, kein Gruß des Chats
       ok(r.log.filter((x) => x.what !== 'queue' && x.t < st.t).length === 0, `${name}: vor „Wir sind live.“ ${JSON.stringify(r.log.filter((x) => x.what !== 'queue' && x.t < st.t))}`);
       // er winkt genau, wenn er grüßt: in der Szene draußen (und fertig vor dem Schnitt ins Cockpit), sonst in der Facecam

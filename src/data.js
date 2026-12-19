@@ -841,7 +841,9 @@ export const CHAT = {
   wiper: ['Der Wischer zuckt wieder 😂', 'Der Wischer wischt nicht, der winkt nur', 'Software-Update wann?',
     'Das ist kein Bug, das ist ein Feature', 'Wischer-Firmware 0.1 Beta', 'Mach doch einfach manuell!', 'Der Wischer ist schüchtern',
     'Er will ja, er kann nur nicht 😂', 'Der hängt schon wieder mitten im Bild', 'Gleich schafft er es. Bestimmt.',
-    'Die Wischer stehen stramm 🫡', 'Die winken dem Regen nur zu 👋'],
+    // (Audit 11 R13-C3, 19.12.2026: der Wischer zuckt auch von Hand auf trockener Scheibe – „Die winken dem Regen nur
+    // zu“ nur, wenn es regnet)
+    'Die Wischer stehen stramm 🫡', '[regen] Die winken dem Regen nur zu 👋'],
   // der Chat zählt mit: {n} = so oft hat der Wischer auf dieser Fahrt gezuckt, {w} = so oft wirklich gewischt
   wiperCount: ['Zucker Nr. {n} 😂', 'Das war Zucken Nummer {n}, ich führe Liste', '{n}× gezuckt, {w}× gewischt. Läuft.',
     'Wischer-Zähler steht bei {n} 📈', 'Zucken Nr. {n}. Bei 100 gibt es einen Bananensaft 🍌'],
@@ -1462,7 +1464,9 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab' },
   { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
   { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
-  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land' },
+  // (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“ – spaet gilt von
+  // 20 Uhr bis zum Ende der Nacht um 5 Uhr; das Bild bleibt hell, es gibt keine Nacht in der Welt)
+  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land spaet' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
   { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet rekord' },
@@ -1884,12 +1888,38 @@ export const MEGAFON_ERSTATTET = (euro) => `📢 Das Megafon gehört jetzt zur A
  * Der Spielstand ließ sich nicht lesen (save.js saveRescued): Das Spiel beginnt neu, die Kopie liegt im Browser unter
  * key – oder ließ sich nicht sichern (key null, Speicher voll; Audit 11, Befund B6).
  */
-/** Speichern scheitert (src/ui/speicherhinweis.js; Audit 11, Befund B1): Die Zeile steht unten rechts am Rand. */
-export const SPIELSTAND_NICHT_GESPEICHERT = '⚠️ Spielstand wird nicht gespeichert – der Speicher des Browsers ist voll oder gesperrt.';
 export const SPIELSTAND_GESICHERT = (key) =>
   key
     ? `⚠️ Dein Spielstand ließ sich nicht lesen. Das Spiel beginnt neu, eine Kopie des alten liegt im Browser unter „${key}“.`
     : '⚠️ Dein Spielstand ließ sich nicht lesen. Das Spiel beginnt neu – eine Kopie ließ sich nicht sichern, der Speicher des Browsers ist voll.';
+/**
+ * Speichern scheitert (src/ui/speicherhinweis.js; Audit 11, Befund B1): In den Menüs eine Zeile mit ⓘ dahinter, am
+ * Desktop in der Fahrt unten rechts am Rand, auf Handy und Tablet in der Fahrt kurz als Hinweis oben (der Eigentümer,
+ * 19.12.2026: „Menüs fest, Fahrt kurz als Toast“).
+ */
+export const SPIELSTAND_NICHT_GESPEICHERT = '⚠️ Spielstand wird nicht gespeichert – der Speicher des Browsers ist voll oder gesperrt.';
+/**
+ * Derselbe Satz kurz, für den Hinweis oben in der Fahrt auf Touch: nicht länger als der längste Hinweis, den die Prüfung
+ * der freien Sicht misst (tools/sicht-check.js „der längste Hinweis des Spiels“; tools/menues-test.mjs prüft es) – so
+ * bleibt er oben im Streifen, auch auf kleinen Handys.
+ */
+export const SPIELSTAND_NICHT_GESPEICHERT_KURZ = '⚠️ Spielstand wird nicht gespeichert – Speicher voll/gesperrt';
+/**
+ * Was das ⓘ hinter der Zeile erklärt (der Eigentümer, 19.12.2026: „Stelle in den Menüs auch ein kleines Infosymbol
+ * hinter der Meldung. Wenn man darauf klickt, soll dieser Fehler erklärt werden.“). Jeder Satz hält sich an den Code:
+ * localStorage nimmt den Spielstand nicht (save.js storeSave – vorher weichen die Bilder des Albums); src/main/tabs.js
+ * store versucht es bei jedem Schreibvorgang wieder, interim während der Fahrt alle 15 s Spielzeit (main.js
+ * INTERIM_EVERY) und beim Verbergen und Verlassen der Seite, und schreibt dann alles nach, was die Seite seither
+ * geändert hat. Die Website-Daten einer Herkunft löscht der Browser nur alle zusammen – darum die Warnung im letzten Satz.
+ */
+export const SPEICHER_ERKLAERUNG = {
+  titel: 'Warum wird nicht gespeichert?',
+  absaetze: [
+    ['Was ist passiert?', 'Der Browser nimmt keinen Spielstand an: Sein Speicher für origamihase.github.io ist voll (alle Seiten unter dieser Adresse teilen ihn) oder gesperrt, etwa in manchen privaten Fenstern oder wenn Website-Daten blockiert sind.'],
+    ['Was heißt das?', 'Was seit dem letzten Speichern dazukam, gibt es nur in diesem Tab – nach Neuladen oder Schließen wäre es fort. Das Spiel versucht es weiter (beim Fahren alle 15 Sekunden, sonst bei jeder Änderung und beim Verlassen der Seite) und speichert alles nach, sobald es klappt; dann verschwindet diese Zeile.'],
+    ['Was hilft?', 'Den Tab offen lassen. Website-Daten für diese Seite erlauben; statt eines privaten Fensters künftig ein normales nehmen. Ist der Speicher voll: Daten anderer Seiten unter origamihase.github.io auf diesen Seiten löschen. Wer in den Einstellungen des Browsers die Website-Daten von origamihase.github.io löscht, löscht auch diesen Spielstand.'],
+  ],
+};
 
 // Abspann-Crew
 /**
