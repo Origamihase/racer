@@ -366,6 +366,19 @@ export class ZielPart {
   }
 
   /**
+   * Läuft ein Bieterduell oder BontanaBacks Auftritt? Sein nächstes Gebot steht an (bidPlan) und ist nicht sein erstes.
+   * Game.duel sagt das nicht: Es bleibt nach dem Duell bis zum Zuschlag gesetzt. Nur ein laufendes Duell sperrt die
+   * Zwischenstopp-Abstimmung (zwischenTick) und das Glücksrad (memes.js updateRad); ist es entschieden, darf in
+   * derselben Runde wieder abgestimmt werden und das Rad wieder drehen. Entscheidungen des Eigentümers 19.12.2026: G5 für
+   * die Abstimmung (Code-Audit 11 R25-G5-Antwort-3), dieselbe Regel fürs Glücksrad (R27-G-Antwort-a; bis dahin drehte
+   * nach einem entschiedenen Duell bis zum Zuschlag kein Rad mehr).
+   */
+  duellLaeuft() {
+    const p = this.bidPlan;
+    return (p.kind === 'duel' || p.kind === 'bontana') && !p.first;
+  }
+
+  /**
    * Ein Rennen endet an der Überfahrt (updateNavi, sobald sie feststeht): Der Rest seiner Gebote entfällt wie beim
    * Zuschlag (eco.cutRace), die beiden Ziele des Duells sind vergessen, und das nächste Gebot plant sich neu wie nach
    * dem Ende eines Rennens – drüben kommt es erst nach dieser Pause (die frische Pause in updateNavi). Wer vorn lag,
@@ -1763,8 +1776,8 @@ export class ZielPart {
     // erstes. Entscheidung des Eigentümers 19.12.2026, G5: this.duel blockiert nur, solange das Duell läuft; ist es
     // entschieden, darf in derselben Runde wieder abgestimmt werden – this.duel bleibt bis zum Zuschlag gesetzt, und
     // bis dahin gab es nach einem Duell in der offenen Auktion keine Abstimmung mehr. R25-G5-Antwort-3)
-    const duell = (this.bidPlan.kind === 'duel' || this.bidPlan.kind === 'bontana') && !this.bidPlan.first;
-    if (!(A.phase === 'fest' || (A.phase === 'offen' && !duell && this.bidPlan.kind !== 'chaos'))) return;
+    // (dieselbe Regel gilt für das Glücksrad: duellLaeuft)
+    if (!(A.phase === 'fest' || (A.phase === 'offen' && !this.duellLaeuft() && this.bidPlan.kind !== 'chaos'))) return;
     // (… und nichts, was das Ziel gleich ändert: ein Glücksrad, das schon dreht, ein ausstehendes Gegengebot auf Siegen.
     // Code-Audit 11 R23-D2, 19.12.2026: Es stellte das Navi mitten in der Abstimmung um, und die endete ohne Ergebnis –
     // nachdem Mini Adam sie ausgerufen und der Chat abgestimmt hatte)
