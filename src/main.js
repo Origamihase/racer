@@ -988,6 +988,17 @@ window.addEventListener('resize', onResize);
 onResize();
 
 /**
+ * Kamera im Cockpit während der Fahrt: Kopf am Fahrwerk, Blick in die Kurve (lookAhead), Kopfruck (jolt). Die Pause
+ * stellt sie genauso (mit speed 0 und dt 0: ohne Zittern, der Kopf bleibt, wo er war), sonst springt der Blick.
+ */
+function cockpitBlick(p, speed, dt) {
+  cockpit.placeCamera(camera, carMatrix, simT, speed, chassis, dt, p.yaw * CHASSIS.gaze);
+  camera.rotateOnWorldAxis(UP_AXIS, lookAhead.yaw * 0.5);
+  camera.rotateOnAxis(RIGHT_AXIS, lookAhead.pitch * 0.45);
+  jolt.apply(camera, carMatrix);
+}
+
+/**
  * Qualität „Auto“ (autoquality.js): Wird das Bild zu langsam (unter 45 Bildern je Sekunde), spart das Spiel zuerst, wo
  * man es kaum sieht – die Welt im Rückspiegel nur jedes zweite, dann jedes dritte Bild (AUTO_MIRROR) und das
  * Seitenfenster der Facecam gemalt statt gefilmt (sideOn) –, und erst danach an der Schärfe des ganzen Bilds
@@ -1149,7 +1160,10 @@ function step(dt, { render = true, t } = {}) {
           break;
         }
         updateCarMatrix();
-        if (view === 'cockpit') cockpit.placeCamera(camera, carMatrix, simT, 0, 0, 0);
+        // der Blick wie im letzten Bild der Fahrt (Kurve, Neigung, Kopfruck), nur ohne das Zittern des Tempos – der
+        // Kopf atmet weiter. (Audit 11 R11-K1: Mit dem bloßen Kopf ohne Blick in die Kurve drehte und kippte das Bild
+        // beim Öffnen der Pause bis 4,5°, auf der Landstraße mitsamt Cockpit, und beim Weiterfahren wieder zurück.)
+        if (view === 'cockpit') cockpitBlick(p, 0, 0);
         cockpitOn = view === 'cockpit';
         break;
       }
@@ -1321,10 +1335,7 @@ function step(dt, { render = true, t } = {}) {
       updateLookAhead(dt, p);
       jolt.update(dt);
       if (view === 'cockpit') {
-        cockpit.placeCamera(camera, carMatrix, simT, p.speed, chassis, dt, p.yaw * CHASSIS.gaze);
-        camera.rotateOnWorldAxis(UP_AXIS, lookAhead.yaw * 0.5);
-        camera.rotateOnAxis(RIGHT_AXIS, lookAhead.pitch * 0.45);
-        jolt.apply(camera, carMatrix);
+        cockpitBlick(p, p.speed, dt);
         setFov(58 + speedFov(p.kmh, dt));
         cockpitOn = true;
       } else placeDrone(dt, 'follow');
