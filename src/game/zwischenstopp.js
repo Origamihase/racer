@@ -14,9 +14,10 @@ import { places, routeTo, excursion, stateOfNode } from '../map/graph.js';
 
 /**
  * ab: so viele Sekunden Fahrt (im Tempo des Navis, trip.reach) müssen zum Ziel noch vor dem Wagen liegen · runde: so
- * lange läuft die Runde mindestens (eco.sinceArrival), bevor abgestimmt wird – erst wird geboten · chance: so oft gibt es
- * in einer Runde, in der es passt, eine Abstimmung (einmal je Runde gewürfelt) · anteil: wo auf dem Weg der Brunnen
- * liegt (Anteil der Fahrzeit bis dorthin) · umweg: höchstens so viele Sekunden länger als der direkte Weg (Karte) ·
+ * lange läuft die Runde mindestens (eco.sinceArrival), bevor abgestimmt wird – erst wird geboten (mit 40 s legte die
+ * Abstimmung das Ziel so früh fest, dass die späten Etappen kürzer wurden als die frühen, tools/zielwahl-test.mjs) ·
+ * chance: so oft gibt es in einer Runde, in der es passt, eine Abstimmung (einmal je Runde gewürfelt) · anteil: wo auf
+ * dem Weg der Brunnen liegt (Anteil der Fahrzeit bis dorthin) · umweg: höchstens so viele Sekunden länger als der direkte Weg (Karte) ·
  * optionen: so viele Brunnen stehen zur Wahl (mindestens zwei, sonst keine Abstimmung) · abstimmung: so lange schreibt
  * der Chat seine Zahlen, nachdem Mini Adam zu Ende gesprochen hat · stimmen: so viele Zuschauer stimmen ab · album: so
  * viel Gewicht hat ein Brunnen, der schon im Album steht (Neues gewinnt öfter) · gifts: so viele Ortsspenden gibt es
@@ -27,7 +28,7 @@ import { places, routeTo, excursion, stateOfNode } from '../map/graph.js';
  */
 export const ZWISCHEN = {
   ab: 540,
-  runde: 40,
+  runde: 150,
   chance: 0.7,
   anteil: [0.3, 0.65],
   umweg: 240,
