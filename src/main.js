@@ -1599,15 +1599,20 @@ function leaveShot() {
 }
 document.addEventListener('visibilitychange', () => {
   // im Hintergrund läuft requestAnimationFrame nicht, also den Ton direkt anhalten
+  // (die Sprachausgabe in jedem Zustand, nicht nur über pause – das gilt nur in der Fahrt: Audit 11 R10-T1, 19.12.2026.
+  // In Startszene, Abspann und Titel sprach sie im Hintergrund weiter, und das Ende einer Liedansage im Abspann ließ das
+  // Lied im verborgenen Tab losspielen, radio.release. Zurück im Tab spricht sie weiter, außer das Spiel steht in der Pause.)
   if (document.hidden) {
     pause();
     audio.suspend();
     radio.hold(true);
+    speech.pause(true);
     leaveShot();
     storeInterim();
   } else {
     audio.resume();
     radio.hold(false);
+    if (!paused) speech.pause(false);
   }
 });
 // (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen; persisted: Sie geht vielleicht
