@@ -602,17 +602,26 @@ export class ZielPart {
   /**
    * Das Glücksrad hat gewählt (memes.js): Wer gespendet hat, setzt das Ziel t – ohne Gebot (das führende bleibt, wie es
    * ist), aber mit allem, was zu einem neuen Ziel gehört: Navi-Durchsage, Hinweis zum Ort, „Bitte wenden“.
+   * Das führende Gebot bleibt mit seinem Bieter und Betrag (samt einem Cent mehr): Navi-Zeile, Mittelbildschirm und der
+   * Zuschlag nennen danach den letzten echten Bieter, nicht den Spender des Rads – der hat nie geboten. Die Durchsage
+   * des Rads nennt den Spender ohne Betrag (er hat das Ziel umgestellt). Entscheidung des Eigentümers 19.12.2026 auf
+   * Code-Audit 11 R26, Frage 1, „der letzte echte Bieter mit seinem Betrag“ (R27-G-Antwort-f; bis dahin hieß es danach
+   * „Gebot 110 € von <Spender>“, „🔨 Zuschlag: <Spender> · 110 €“, „Zuschlag für <Spender>: 110 €!“). Ein Rad ohne
+   * echten Bieter gibt es nicht: Es dreht nur in der offenen Auktion mit mindestens RAD.minBid, und offen wird sie nur
+   * mit einem Gebot (changeNavi; nach dem Vorbeirollen läuft dieselbe Runde weiter, tickHalt).
    */
   wheelTarget(name, t) {
     const nv = this.navi;
     if (this.auction.phase !== 'offen' || nv.stopping || t === nv.target || nv.crossingLocked) return;
-    nv.overbid(this.player.s, name, 0, t);
+    const { bidder, cent } = nv;
+    nv.overbid(this.player.s, bidder, 0, t);
+    nv.cent = cent;
     // (kein Navi-Gebot: stats.naviChanges zählt die Gebote – Abspann „Navi-Gebote · höchstes“, Pause „Navi-Gebote“,
     // Job „25 Navi-Gebote überstehen“ – wie „Danke an · Navi-Gebote · N Gebote“ darunter. Code-Audit 11 R26-Z1,
     // 19.12.2026: Das Rad zählte mit, und der Abspann nannte nach jedem Rad ein Gebot mehr als die Liste der Bieter)
     this.ui.toast(`🎡 Glücksrad: ${t.name}`, 'good', 'auktion');
     this.audio.naviAlert();
-    this.announceTarget(t, false);
+    this.announceTarget(t, false, name);
     this.onMood('curious', 1);
     if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
     if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
@@ -676,17 +685,21 @@ export class ZielPart {
    * (Entscheidung des Eigentümers 19.12.2026: „Ja, mit neuem Bieter und Betrag“; bis dahin merkte sich said nur das
    * Ziel, und die letzte Durchsage nannte den alten Bieter und Betrag. Audit 11 R12, Frage F1).
    */
-  announceTarget(t, betrag = true) {
+  announceTarget(t, betrag = true, rad = '') {
     const nv = this.navi;
     const s = this.auction.said;
     if (s && s.t === t && s.wer === nv.bidder && s.gebot === nv.gebot) return;
     // (gesagt: OMI spricht die Durchsage schon – erst dann warnt sie für dieses Ziel noch einmal früh, akku.js
     // journeyBattery, Code-Audit 11 R18-D1)
+    // (said merkt sich das führende Gebot, auch nach dem Glücksrad: Der Zuschlag darauf sagt das Ziel nicht noch einmal
+    // an – mit dem letzten echten Bieter und seinem Betrag für ein Ziel, das er nie geboten hat. R27-G-Antwort-f)
     const said = (this.auction.said = { t, wer: nv.bidder, gebot: nv.gebot, gesagt: false });
     this.naviSaidT = this.t;
-    // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false)
-    const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
-    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true, gesagt: () => (said.gesagt = true) });
+    // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false: Umgestellt hat
+    // es sein Spender, rad)
+    const wer = rad || nv.bidder;
+    const text = !wer ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
+    this.say(fillTemplate(text, { wer, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true, gesagt: () => (said.gesagt = true) });
     this.ui.naviNews();
     // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
     if (t.name === 'München' && !this.herzMuenchen) {
