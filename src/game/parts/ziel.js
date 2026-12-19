@@ -612,10 +612,14 @@ export class ZielPart {
    * bietet für sein eigenes Ziel noch einmal, einen Cent mehr. Das Gebot wird bezahlt wie jedes andere, James meldet
    * es, die Navi-Durchsage kommt ein zweites Mal mit demselben Ziel, der Chat staunt, das Sprachstudio liest Adams
    * Worte vor. Nur, wenn sich seitdem nichts geändert hat (dasselbe Ziel, derselbe Bieter, die Auktion offen).
+   * In einer Folge BrunnenTV entfällt er, ebenso während einer Zwischenstopp-Abstimmung (zwVote): „Solange abgestimmt
+   * wird, ruhen die Gebote“ (Entscheidung des Eigentümers 19.12.2026, G5, auf Code-Audit 11 R24, Frage 1 –
+   * R26-G5-Antwort-4; bis dahin bot derselbe Bieter mitten in der Abstimmung einen Cent mehr, mit James' Gebotszeile,
+   * Kasse und einer zweiten Navi-Durchsage). Er kommt nicht nach: einmal je Stream, und dieser ist verbraucht.
    */
   centMehr(bidder, t) {
     const nv = this.navi;
-    if (this.auction.phase !== 'offen' || nv.stopping || nv.target !== t || nv.bidder !== bidder || nv.cent || this.tv) return false;
+    if (this.auction.phase !== 'offen' || nv.stopping || nv.target !== t || nv.bidder !== bidder || nv.cent || this.tv || this.zwVote) return false;
     nv.cent = 0.01;
     const b = nv.gebot;
     nv.changes++;

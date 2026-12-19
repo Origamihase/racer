@@ -59,6 +59,13 @@ function stream(driver, seed, verpassen = false) {
     if (cur) ok(false, `Keim ${seed}: Gebot während des Zwischenstopps (${a[3] && a[3].name}, ${fmt(g.t)} s)`);
     return overbid(...a);
   };
+  // (… und kein Geld für ein Gebot, auf welchem Weg auch immer – der Cent mehr geht nicht über overbid; ab Beginn der
+  // Abstimmung: R26-G5-Antwort-4, Abschnitt 12)
+  const earn = g.earn.bind(g);
+  g.earn = (amount, label, o) => {
+    if ((cur || g.zwVote) && label === 'Navi-Gebote') ok(false, `Keim ${seed}: ${fmt(amount, 2)} € Navi-Gebot ${g.zwVote ? 'während der Abstimmung' : 'während des Zwischenstopps'} (${fmt(g.t)} s)`);
+    return earn(amount, label, o);
+  };
   // die Wahl: was zur Wahl stand und wie gezählt wurde
   const wahl = g.zwischenWahl.bind(g);
   g.zwischenWahl = () => {
@@ -771,6 +778,79 @@ function nachDuell(seed) {
     console.log(`  Keim ${KEIM + k}: ${r.lief} Bilder mit laufendem Duell, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
   }
   ok(gebaut > 0, 'nach dem Duell: Lage nie gebaut');
+}
+
+// --- 12. Der Cent mehr während der Abstimmung ------------------------------------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, G5, auf Code-Audit 11 R24, Frage 1 – R26-G5-Antwort-4: Der Cent mehr
+// entfällt während einer Zwischenstopp-Abstimmung wie in einer Folge BrunnenTV, „Solange abgestimmt wird, ruhen die
+// Gebote“. Er kommt 9 bis 13 s nach einem ruhigen Gebot – memes.js bid, CENT_RULE –, und prüfte die Abstimmung nicht:
+// Derselbe Bieter bot mitten in ihr einen Cent mehr, mit James' Gebotszeile, Kasse und einer zweiten Navi-Durchsage.)
+// Gebaut im echten Stream: Im Bild, in dem die Abstimmung beginnt, plant memes.js den Cent mehr wie nach einem ruhigen
+// Gebot (centStream erzwungen); er fällt in die Abstimmung (memes). Dazu fällig 1 s nach ihrem Beginn, vor Mini Adams
+// Ruf (sofort), und 1 s nach dem Ruf (ausgerufen). Geprüft: kein Gebot (keine Kasse „Navi-Gebote“, kein Cent im Navi, keine Gebotszeile von James, kein Staunen
+// des Chats), die Abstimmung endet mit Ergebnis.
+console.log('12. Der Cent mehr während der Abstimmung:');
+function centImVote(seed, wann) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const r = { gebaut: false, fehler: [] };
+  const cm = g.centMehr.bind(g);
+  g.centMehr = (b, t) => {
+    const v = g.zwVote;
+    const ja = cm(b, t);
+    if (v && !r.faellig) r.faellig = { t: g.t, ausgerufen: v.ende !== Infinity };
+    if (v && ja) r.fehler.push(`Cent mehr von ${b} → ${t.name} während der Abstimmung (${v.ende !== Infinity ? 'ausgerufen' : 'vor dem Ruf'})`);
+    return ja;
+  };
+  const earn = g.earn.bind(g);
+  g.earn = (amount, label, o) => {
+    if (g.zwVote && label === 'Navi-Gebote') r.fehler.push(`Kasse „Navi-Gebote“ ${fmt(amount, 2)} € während der Abstimmung`);
+    return earn(amount, label, o);
+  };
+  const staunen = g.memes.centMehr.bind(g.memes);
+  g.memes.centMehr = (t) => {
+    if (g.zwVote) r.fehler.push('der Chat staunt über den Cent mehr während der Abstimmung');
+    return staunen(t);
+  };
+  const plane = (gg) => {
+    r.changes = nv.changes;
+    gg.memes.centStream = true;
+    gg.memes.centDone = false;
+    // (wie changeNavi nach einem ruhigen Gebot: memes.bid prüft Spielzeit, Ruhe und Fahrzeit selbst)
+    gg.memes.bid(nv.bidder, nv.target, 60);
+    r.geplant = gg.memes.centDone;
+  };
+  // (sofort: fällig 1 s nach Beginn der Abstimmung, vor Mini Adams Ruf; ausgerufen: 1 s nach dem Ruf – memes.bid wartet
+  // sonst 9 bis 13 s, und der Ruf kommt meist vorher)
+  const gleich = (gg) => gg.later(1, () => gg.centMehr(nv.bidder, nv.target));
+  const V = abstimmung(S, wann === 'ausgerufen' ? null : (gg) => (plane(gg), r.geplant && wann === 'sofort' && gleich(gg)));
+  if (!V) return r;
+  if (wann === 'ausgerufen') {
+    plane(g);
+    if (r.geplant) gleich(g);
+  }
+  if (!r.geplant) return r;
+  for (let s = 0; s < 200 && g.zwVote === V; s++) if (!S.step(0.5)) return r;
+  if (!r.faellig) return r;
+  r.gebaut = true;
+  if (nv.changes !== r.changes) r.fehler.push(`das Navi zählt ${nv.changes - r.changes} Gebote während der Abstimmung`);
+  if (nv.cent) r.fehler.push(`das Navi zeigt den Cent mehr (${nv.gebotText})`);
+  const james = S.log.chat.find((c) => c.t >= V.t0 && /bietet [\d.]+,01\s€/.test(c.text));
+  if (james) r.fehler.push(`James meldet den Cent mehr: „${james.text}“`);
+  if (!g.zwischen || !V.opt.some((o) => o.t === g.zwischen.t)) r.fehler.push(`kein Ergebnis (Stimmen ${V.stimmen.join('/')})`);
+  return r;
+}
+for (const wann of ['memes', 'sofort', 'ausgerufen']) {
+  let gebaut = 0;
+  for (let k = 0; k < 8 && gebaut < 2; k++) {
+    const r = centImVote(KEIM + k, wann);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `${wann}, Keim ${KEIM + k}: ${f}`);
+    console.log(`  ${wann}, Keim ${KEIM + k}: fällig bei ${fmt(r.faellig.t)} s (${r.faellig.ausgerufen ? 'ausgerufen' : 'vor dem Ruf'}), ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, `Cent mehr ${wann}: Lage nie gebaut`);
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);
