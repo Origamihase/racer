@@ -68,10 +68,11 @@ for (const seed of [3, 11, 29]) {
     // (Game.quote.tv: jede Folge, sobald sie beginnt – vor den Stammgästen und der Szene)
     const tvVorher = g.quote.tv.length;
     const chatVorher = sim.log.chat.length;
-    // bis nach zwei Folgen BrunnenTV (höchstens 20 Minuten Fahrt)
+    // bis nach zwei Folgen BrunnenTV (höchstens 30 Minuten Fahrt: seit dem Ziel-Takt vom 19.12.2026 dauert die erste
+    // Runde bis 9 Minuten und jede weitere bis 20)
     let fertig = false;
     try {
-      for (let i = 0; i < 1200 && !fertig; i++) {
+      for (let i = 0; i < 1800 && !fertig; i++) {
         if (!sim.step(1)) break;
         fertig = g.quote.tv.length >= tvVorher + 2 && !g.tv;
       }

@@ -501,12 +501,12 @@ export const GAGS = {
       'Mitleidskauf, wie im Stream 😂', 'Lokal einkaufen, Herr Adam 👏'],
   },
   // „Mysteryboxen“: Ein Zuschauer schenkt eine (James nennt ihn im Chat); am Rand oben wackelt sie, dann springt sie
-  // auf (inhalt: [Art, Text] – kurz wie jeder Hinweis am Rand; sound bimmelt, konfetti regnet im Wagen, den witz
+  // auf (inhalt: [Art, Text] – kurz wie jeder Hinweis am Rand; sound bimmelt (Konfetti nicht mehr: SAMMELAKTIONEN), den witz
   // erzählt der Schenker danach im Chat), der Chat fiebert mit (chat) und freut sich (danach)
   mystery: {
     james: '🎁 {name} schenkt Mini Adam eine Mysterybox!',
     inhalt: [['sticker', 'Sticker »Brunnenfreund« ✨'], ['sticker', 'Sticker »Herr Schönnbrun« 🎩'], ['sound', 'Chat-Sound »Bimmel hurra« 🔔'],
-      ['witz', 'ein Brunnenwitz 😄'], ['konfetti', 'Konfetti für den Tesla 🎉'],
+      ['witz', 'ein Brunnenwitz 😄'],
       ['ding', 'ein Kühlschrankmagnet mit Brunnen 🧲'], ['ding', 'eine Rolle Pfefferminz 🍬'], ['ding', 'ein 0-Euro-Schein 💶'],
       ['ding', 'ein Gutschein für einmal Wischen 🌧️']],
     chat: ['MYSTERYBOX! 🎁', 'Was ist drin?? 👀', 'Aufmachen, aufmachen! 🎁', 'Mysterybox-Unboxing live 😂'],
@@ -559,9 +559,11 @@ export const BRUNNEN_DEBATTE = {
   ],
 };
 
-// Sammelaktionen: Der Chat legt zusammen, bis das Ziel erreicht ist – dann passiert es
+// Sammelaktionen: Der Chat legt zusammen, bis das Ziel erreicht ist – dann passiert es. (Ohne „Konfetti-Regen im
+// Tesla“ seit 19.12.2026, der Eigentümer: „Konfetti wird aktuell sehr random und ohne ersichtlichen Grund eingesetzt.
+// Auch, wenn gar keine Konfetti-Kanone gekauft wurde.“ – Konfetti gibt es nur noch aus der gekauften Kanone an jedem
+// erreichten Navi-Ziel, wie der Shop sagt; ebenso fiel es aus der Mysterybox und beim Zuschauerrekord weg.)
 export const SAMMELAKTIONEN = [
-  { id: 'konfetti', name: 'Konfetti-Regen im Tesla' },
   { id: 'hupen', name: 'Hupkonzert' },
   { id: 'kofferraum', name: 'Kofferraum-Party' },
   { id: 'frosch', name: 'Frosch-Alarm' },

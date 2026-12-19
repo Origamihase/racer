@@ -39,7 +39,7 @@ import { places, nodes, nodeTitle, deEdge, deRoad, stateOfNode, OFF_KM, townLen,
 import { Trip, J, PROFILES } from '../src/game/trip.js';
 import { MapDemo } from './mapdemo.mjs';
 import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.js';
-import { OPENING } from '../src/game/navi.js';
+import { OPENING, TAKT } from '../src/game/navi.js';
 import { INSIDER_ORTE, JOB_TEMPLATES, SCHOENER_BRUNNEN, AKKU_TEMPO } from '../src/data.js';
 import { NavModel, BOARD_M, NEAR_M, fmtRoad, fmtKm } from '../src/map/navroute.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
@@ -469,7 +469,7 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
   const m = {
     bids: 0, bidSum: 0, earnN: 0, earnSum: 0, chaos: 0, calm: 0, late: 0, snatched: 0, spots: 0, rolled: 0, arrivals: 0, rests: 0, late2: 0, tvEnds: 0, calls: 0, duels: 0,
     lockFork: 0, lockNode: 0, wrong: 0, wende: 0, first1: 0, firstN: 0, firstWait: [], maxGap: 0, maxTv: 0, minTv: Infinity, passed: 0,
-    bands: [0, 0, 0, 0], legs: [], navi: { checks: 0, exit: 0, far: 0, farKept: 0, arrive: 0, stop: 0, wende: 0, transit: 0 }, reroutes: 0, standing: 0, ratio: 0, stand: [], flipped: 0, minChoice: Infinity, minFern: Infinity, fernBids: 0, transits: {},
+    bands: [0, 0, 0, 0], legs: [], navi: { checks: 0, exit: 0, far: 0, farKept: 0, arrive: 0, stop: 0, wende: 0, transit: 0 }, reroutes: 0, standing: 0, ratio: 0, stand: [], flipped: 0, minChoice: Infinity, minLate: Infinity, minFern: Infinity, fernBids: 0, transits: {},
     // Ladeparks: Halte und Ladestopps; beim Lader dazu Warnungen, eingeplante Stopps, kleinster Akku und Ladestand danach
     charges: 0, posts: 0, warns: 0, planned: 0, minBattery: 100, full: 0, parkKm: [],
     // Akku: Sekunden und verbrauchte Prozent im ganzen Stream, auf der offenen Autobahn und im Stand (siehe AKKU_BOUNDS)
@@ -559,7 +559,13 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
       if (fern) {
         m.fernBids++;
         m.minFern = Math.min(m.minFern, game.bidTargets().length);
-      } else m.minChoice = Math.min(m.minChoice, game.bidTargets().length);
+      } else {
+        // (seit dem Ziel-Takt vom 19.12.2026 nur Orte, die in die Zeit passen, die der Runde bleibt: mit vollem Fenster in
+        // dünn besiedelten Gegenden knapp 40, sonst 70 bis über 100 Orte, am Ende der Runde ein paar nahe – 19.12.2026)
+        const n = game.bidTargets().length;
+        if (game.navi.budget >= TAKT.max) m.minChoice = Math.min(m.minChoice, n);
+        else m.minLate = Math.min(m.minLate, n);
+      }
       m.bands[km < 30 ? 0 : km <= 250 ? 1 : km <= 500 ? 2 : 3]++;
     }
     if (zone === 'fork') m.lockFork++;
@@ -831,7 +837,8 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
   ok(m.arrivals === m.rests + m.late2, `${m.arrivals} Ankünfte, aber ${m.rests} Halte der Welt und ${m.late2} knapp dahinter`);
   ok(m.spots - m.arrivals - m.rolled >= 0 && m.spots - m.arrivals - m.rolled <= 1, `${m.spots} Zielpunkte, aber ${m.arrivals} Ankünfte und ${m.rolled}× vorbeigerollt`);
   ok(m.tvEnds >= m.arrivals - 1, `${m.arrivals} Folgen begonnen, ${m.tvEnds} beendet`);
-  ok(firstRound || m.minChoice >= 100, `Nur ${m.minChoice} Orte standen bei einem Gebot zur Wahl`);
+  ok(firstRound || m.minChoice >= 25, `Nur ${m.minChoice} Orte standen bei einem Gebot zur Wahl`);
+  ok(firstRound || m.minLate >= 2, `Nur ${m.minLate} Orte standen bei einem späten Gebot der Runde zur Wahl`);
   ok(!m.fernBids || m.minFern >= OPENING.min, `In Übersee standen bei einem Gebot nur ${m.minFern} Orte zur Wahl`);
   ok(m.open.minChoice >= OPENING.min, `Erste Runde: nur ${m.open.minChoice} Orte standen zur Wahl`);
   ok(nv.opening === !m.open.end, `Erste Runde ${m.open.end ? 'vorbei (' + m.open.end + ')' : 'offen'}, das Navi sagt ${nv.opening ? 'offen' : 'vorbei'}`);
@@ -945,7 +952,7 @@ for (const { driver, m } of rows) {
       ` · erstes Gebot nach der Folge ${fmt([...m.firstWait].sort((a, b) => a - b)[m.firstWait.length >> 1] ?? NaN)} s (Median), höchstens ${fmt(Math.max(0, ...m.firstWait))} s` +
       `\n    Fahrzeit zum Ziel: ~30 km ${legs(18, 45)} · ~100 km ${legs(75, 130)} · ~250 km ${legs(190, 320)}` +
       `\n    Ziele nach Entfernung: <30 km ${fmt((100 * m.bands[0]) / tot, 0)} % · bis 250 km ${fmt((100 * m.bands[1]) / tot, 0)} % · bis 500 km ${fmt((100 * m.bands[2]) / tot, 0)} % · weiter ${fmt((100 * m.bands[3]) / tot, 0)} %` +
-      ` · zur Wahl standen stets ≥ ${m.minChoice} Orte${m.fernBids ? ` (in Übersee ${m.fernBids} Gebote, ≥ ${m.minFern} Orte)` : ''}${Object.keys(m.transits).length ? ' · Überfahrten ' + Object.entries(m.transits).map(([k, v]) => `${v}× ${k}`).join(', ') : ''} · in Sperrzonen geboten: ${m.lockFork} vor Gabelungen, ${m.lockNode} vor Knoten · an der Gabelung anders als angesagt ${m.wrong}× (${m.flipped}× kippte ein Gebot den Plan kurz davor) · Einnahmen ${fmt(m.money / h / 60, 2)} €/min` +
+      ` · zur Wahl standen stets ≥ ${m.minChoice} Orte (spät in der Runde ≥ ${m.minLate})${m.fernBids ? ` (in Übersee ${m.fernBids} Gebote, ≥ ${m.minFern} Orte)` : ''}${Object.keys(m.transits).length ? ' · Überfahrten ' + Object.entries(m.transits).map(([k, v]) => `${v}× ${k}`).join(', ') : ''} · in Sperrzonen geboten: ${m.lockFork} vor Gabelungen, ${m.lockNode} vor Knoten · an der Gabelung anders als angesagt ${m.wrong}× (${m.flipped}× kippte ein Gebot den Plan kurz davor) · Einnahmen ${fmt(m.money / h / 60, 2)} €/min` +
       ` · Auftrag „${DIST_JOB.text}“ nach ${fmt(m.job.travel, 0)} s` +
       `\n    ${akkuLine(m.akku)}` +
       `\n    Navi und Welt: ${m.navi.checks} Ansagen geprüft (${m.navi.exit} Ausfahrten, ${m.navi.far} hinter dem Horizont, ${m.navi.farKept} davon eingelöst, ${m.navi.arrive} Ziel voraus, ${m.navi.transit} Überfahrt voraus, ${m.navi.wende}× „dann wenden“), ${m.reroutes} Neuberechnungen` +
@@ -1045,12 +1052,15 @@ function atNaviPace(seed, lo, hi) {
 // p90: höchstens ein Zehntel der Streams braucht länger) lassen dem Zufall von 60 Streams Luft und gelten ab
 // OPENINGS = 60; wer an OPENING, OPENING_CALM oder den Pausen des Chaos dreht, sieht hier, was es mit den ersten
 // Minuten macht.
+// Seit dem Ziel-Takt (19.12.2026, der Eigentümer: das erste Ziel „durchschnittlich in 7min“) liegt das erste Ziel 4 bis
+// 8 Minuten entfernt statt höchstens 4,5, und die Runde hat höchstens TAKT.erste Sekunden: Die Zeiten bis zum Halt sind
+// darum länger, die Streams hier zwölf statt zehn Minuten.
 const OPEN_BOUNDS = {
-  'zügig': { kept: [90, 100], episode: 95, median: 240, p90: 420 },
-  mittel: { kept: [85, 100], episode: 90, median: 270, p90: 540 },
-  'gemütlich': { kept: [65, 100], episode: 82, median: 320, p90: Infinity },
+  'zügig': { kept: [90, 100], episode: 95, median: 480, p90: 600 },
+  mittel: { kept: [85, 100], episode: 90, median: 510, p90: 660 },
+  'gemütlich': { kept: [65, 100], episode: 82, median: 560, p90: Infinity },
 };
-const OPEN_MIN = 10 / 60; // Stunden: zehn Minuten je Stream
+const OPEN_MIN = 12 / 60; // Stunden: zwölf Minuten je Stream
 if (OPENINGS > 0) {
   const tOpen = Date.now();
   const drawn = new Map(); // Ort → {bids, stand, reached} über alle Fahrer
@@ -1061,7 +1071,7 @@ if (OPENINGS > 0) {
     for (let r = 0; r < OPENINGS; r++) runs.push(stream(driver, OPEN_MIN, 20000 + 1000 * k + r, true).open);
     const share = (f) => (100 * runs.filter(f).length) / runs.length;
     const times = runs.filter((o) => o.end === 'folge').map((o) => o.endT).sort((a, b) => a - b);
-    // Median und neuntes Dezil über alle Streams: einer ohne Halt in zehn Minuten zählt als „später“
+    // Median und neuntes Dezil über alle Streams: einer ohne Halt in OPEN_MIN zählt als „später“
     const q = (p) => {
       const i = Math.ceil(p * runs.length) - 1;
       return i < times.length ? times[i] : Infinity;
@@ -1077,15 +1087,15 @@ if (OPENINGS > 0) {
     const calm = runs.reduce((n, o) => n + o.calm / o.drive, 0) / runs.length;
     const kept = share((o) => o.kept);
     const episode = share((o) => o.end === 'folge');
-    const sec = (x) => (isFinite(x) ? fmt(x, 0) + ' s' : 'über 600 s');
+    const sec = (x) => (isFinite(x) ? fmt(x, 0) + ' s' : 'über ' + fmt(OPEN_MIN * 3600, 0) + ' s');
     // die Gebote nach dem Chaos: wie weit (Sekunden im Tempo des Navis vom Wagen aus) liegen ihre Ziele?
     const again = runs.flatMap((o) => o.bids.filter((b) => b.again).map((b) => b.secs)).sort((a, b) => a - b);
     const againLine = again.length
       ? `, ihre Ziele ${fmt(again[Math.floor(again.length / 2)], 0)} s (Median) bis ${fmt(again[again.length - 1], 0)} s entfernt, ${fmt((100 * again.filter((s) => s > OPENING.secs + 1).length) / again.length, 0)} % weiter als ${OPENING.secs} s`
       : '';
     console.log(
-      `Erste Runde, ${driver.name} (${driver.cruise} km/h), ${runs.length} Streams zu 10 min: am Brunnen des stehenden Ziels, bevor ein Gebot es änderte, ${fmt(kept, 0)} %` +
-        ` · erste Runde endet mit einer Folge ${fmt(episode, 0)} % (vorbeigerollt ${fmt(share((o) => o.end === 'vorbei'), 0)} %, kein Halt in 10 min ${fmt(share((o) => !o.end), 0)} %)` +
+      `Erste Runde, ${driver.name} (${driver.cruise} km/h), ${runs.length} Streams zu ${fmt(OPEN_MIN * 60, 0)} min: am Brunnen des stehenden Ziels, bevor ein Gebot es änderte, ${fmt(kept, 0)} %` +
+        ` · erste Runde endet mit einer Folge ${fmt(episode, 0)} % (vorbeigerollt ${fmt(share((o) => o.end === 'vorbei'), 0)} %, kein Halt in ${fmt(OPEN_MIN * 60, 0)} min ${fmt(share((o) => !o.end), 0)} %)` +
         ` · der Wagen steht nach ${sec(q(0.5))} (Median), ${sec(q(0.9))} (9. Dezil), frühestens ${sec(times[0])}` +
         ` · Bieter-Chaos ${fmt(chaos)} Gebote, das Ziel steht nach ${fmt(standT, 0)} s, Ruhe im Mittel ${fmt(calm, 2)} × Fahrzeit · Gebote nach dem Chaos ${fmt(runs.reduce((n, o) => n + o.changed, 0) / runs.length, 2)} je Stream${againLine}`,
     );

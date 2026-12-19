@@ -144,8 +144,9 @@ ok(stat.bridges >= 20, `zu wenig Brücken am Start geprüft (${stat.bridges})`);
 console.log('3. Ein Stream aus jedem Startort:');
 {
   // (gemessen über acht Gegenproben, Rüttel 0 bis 7: Mittel 5,9 bis 6,1 min, über 20 min 3 bis 7 Orte, über
-  // 25 min 0 bis 2, spätestens 36,1 min)
-  const GRENZE = { mittel: 7.5, spaet: [20, 0.04], sehrSpaet: [25, 0.02], hart: 50 };
+  // 25 min 0 bis 2, spätestens 36,1 min. Seit dem Ziel-Takt vom 19.12.2026 soll das erste Ziel „durchschnittlich in
+  // 7min“ erreicht sein, sagt der Eigentümer: Mittel höchstens 8 min)
+  const GRENZE = { mittel: 8, spaet: [20, 0.04], sehrSpaet: [25, 0.02], hart: 50 };
   let sum = 0;
   let worst = { t: 0, name: '' };
   const times = [];

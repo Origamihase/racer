@@ -89,7 +89,6 @@ export class StreamPart {
       this.onMood('proud', 1);
       this.burst(CHAT.record, 4, 2.5);
       this.ui.toast('🏆 Neuer Zuschauerrekord!', 'good');
-      if (this.up.konfetti) this.cockpit.addConfetti(30);
     }
   }
 
@@ -271,10 +270,6 @@ export class StreamPart {
     this.eco.cheer('funny');
     this.burst(CHAT.sammelDone, 3, 2.5);
     switch (S.id) {
-      case 'konfetti':
-        this.cockpit.addConfetti(30);
-        this.audio.confetti();
-        break;
       case 'hupen':
         // (Mini Adams eigene Hupe, ferngesteuert: Der Rand sagt, wer da hupt)
         this.ui.toast('📯 Hupkonzert vom Chat: Mini Adams Hupe dreimal', 'info', 'hupe');

@@ -5,9 +5,10 @@
 // Simulierte Streams (tools/stream-sim.mjs: das echte Spiel auf der echten Karte, mit echtem Akku und Ladestopps), vier
 // Fahrertypen. Geprüft wird:
 // 1. Kein Gebot nennt einen Ort, an dessen Brunnen der Wagen in diesem Stream schon stand, oder den Startort.
-// 2. Steigerung: Die ersten beiden Etappen nach der ersten Runde sind kurz (schneller Erfolg), ab der vierten sind sie
-//    deutlich länger – gemessen an der Strecke, die das Ziel vom vorigen entfernt lag, und an der Dauer der Runde.
-// 3. Mischung: Ein Teil der Gebote will nah (kurzer Weg zum nächsten Brunnen), ein Teil weit, kaum eins sehr weit.
+// 2. Ziel-Takt (seit 19.12.2026, navi.js TAKT; der Eigentümer: „Über 20min sollte eine Fahrt zum nächsten Ziel nicht
+//    dauern - außer man verfahrt sich :)“): Die Runden nach der ersten dauern beim zügigen und mittleren Fahrer
+//    10 bis 20 Minuten, kaum eine länger; und sie werden mit dem Stream etwas länger (die Wunschzeit wächst).
+// 3. Mischung: Die Gebote streuen über den Takt (nah und weiter), kaum eins liegt außerhalb.
 // 4. Weiterziehen: Selten liegt ein erreichtes Ziel im Umkreis eines früheren Ziels dieses Streams (oder des Startorts).
 // 5. Album: Wer in früheren Streams schon an einem Brunnen BrunnenTV gemacht hat, kommt im nächsten Stream seltener
 //    wieder dorthin (der Chat weiß es; das Album im Spielstand).
@@ -17,7 +18,7 @@
 //    ein Viertel jeder Fähre, ohne Flüge); die Grenzen 2. bis 4. gelten für die Gebote ohne Flug.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
-import { ETAPPEN, etappeKm, bidKm } from '../src/game/navi.js';
+import { ETAPPEN, TAKT, etappeKm, etappeSecs, bidKm, bidSecs } from '../src/game/navi.js';
 
 // (40 statt 24 Streams seit 06.12.2026: Mit 24 schwankte der Median der späten Etappen je nach Fahrweise um die Grenze
 // von 100 km – 97 bei Keim 500, 109 und 122 bei 600 und 700; mit 40 liegt er stabil darüber)
@@ -31,15 +32,15 @@ const LOG = process.argv[4] === 'log';
 // lagen im Median zwischen 95 und 150 km – die meisten sind Etappe 4 mit Wunsch 96 km, also stand die alte Grenze von
 // 100 km mitten in der Streuung, und eine fremde Änderung am Zufall (PR #168) machte den Prüfstand rot.
 const GRENZEN = {
-  frueh: { km: 60, min: 13 }, // Median der Etappen 1–2: höchstens so lang (gemessen 40–44 km, 9,3–11,3 min)
-  spaet: { km: 80, faktor: 1.8 }, // Median der Etappen 4–6: mindestens so lang und so viel länger als 1–2 (95–150 km, 2,4- bis 3,7-fach)
-  kurz: [0.12, 0.45], // Anteil der Gebote ab Etappe 1 unter 45 km (28–33 %)
-  weit: 0.06, // höchstens so viele über 400 km (0,3–1,2 %)
+  runde: [10, 17], // Median der Runden ab Etappe 1 (zügig und mittel) in Minuten (gemessen 19.12.2026: 14,6)
+  lang: 0.05, // höchstens so viele dieser Runden über 20 Minuten (gemessen 0 bis 3 %)
+  steigt: 1.05, // Median der Fahrzeit (Sekunden im Tempo des Navis, vom vorigen Ziel) der Etappen 4–6 mindestens so viel mal 1–2
+  streuung: 180, // Abstand zwischen dem 10. und 90. Perzentil der Fahrzeit der Gebote ab Etappe 1 in s (gemessen 385)
+  weit: 0.06, // höchstens so viele über TAKT.max (nur, wo kaum ein Ort im Takt liegt)
   zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
   album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne (das 0,57- bis 0,73-fache)
-  flug: { gebote: [0.02, 0.12], streams: [0.05, 0.5] }, // Gebote mit Flug ab Etappe 1 (6,3 %), Streams mit Flug (8 von 40)
+  flug: { gebote: [0.01, 0.12], streams: [0.02, 0.5] }, // Gebote mit Flug ab Etappe 1, Streams mit Flug
 };
-
 let fails = 0;
 const ok = (cond, msg) => {
   if (cond) return;
@@ -72,7 +73,7 @@ function stream(driver, seed, album = null) {
   const overbid = nv.overbid.bind(nv);
   nv.overbid = (s, bidder, inc, target) => {
     const to = sim.trip.distances().toPlace(target.place);
-    out.bids.push({ km: bidKm(to), flug: to.flights > 0, etappe: nv.etappe, place: target.place });
+    out.bids.push({ km: bidKm(to), secs: bidSecs(to), flug: to.flights > 0, etappe: nv.etappe, place: target.place });
     ok(!been.has(target.place), `Keim ${seed}: Gebot auf ${target.name}, dort stand der Wagen schon (oder der Stream begann dort)`);
     return overbid(s, bidder, inc, target);
   };
@@ -89,7 +90,7 @@ function stream(driver, seed, album = null) {
       if (!(e.n > 0) || !nv.reached) continue;
       const place = nv.reached.place;
       if (been.has(place) && place !== sim.trip.home) continue;
-      out.legs.push({ place, etappe: out.legs.length, km: D ? bidKm(D.toPlace(place)) : NaN, min: (g.t - t0) / 60 });
+      out.legs.push({ place, etappe: out.legs.length, km: D ? bidKm(D.toPlace(place)) : NaN, secs: D ? bidSecs(D.toPlace(place)) : NaN, min: (g.t - t0) / 60, fahrer: driver.name });
       if (D && D.toPlace(place).flights > 0) out.flog = true;
       been.add(place);
       D = sim.trip.distances();
@@ -108,25 +109,26 @@ for (let n = 0; n < N; n++) {
   if (LOG) console.log(`Keim ${KEIM + n} ${fahrer[n % 4].name}: ` + r.legs.map((l) => `${places[l.place].name} ${fmt(l.km)} km ${fmt(l.min, 1)} min`).join(' → '));
 }
 
-// 2. Steigerung
+// 2. Ziel-Takt
 const legs = runs.flatMap((r) => r.legs.filter((l) => l.etappe >= 1));
 const by = (a, b) => legs.filter((l) => l.etappe >= a && l.etappe <= b);
-const frueh = by(1, 2);
-const spaet = by(4, 6);
-const kmF = q(frueh.map((l) => l.km), 0.5);
-const kmS = q(spaet.map((l) => l.km), 0.5);
-const minF = q(frueh.map((l) => l.min), 0.5);
-ok(kmF <= GRENZEN.frueh.km, `Die ersten Etappen sind zu lang: Median ${fmt(kmF)} km (erlaubt ${GRENZEN.frueh.km})`);
-ok(minF <= GRENZEN.frueh.min, `Die ersten Etappen dauern zu lange: Median ${fmt(minF, 1)} min (erlaubt ${GRENZEN.frueh.min})`);
-ok(kmS >= GRENZEN.spaet.km && kmS >= GRENZEN.spaet.faktor * kmF, `Keine Steigerung: Etappen 4–6 im Median ${fmt(kmS)} km, Etappen 1–2 ${fmt(kmF)} km`);
+const flott = legs.filter((l) => l.fahrer === DRIVERS.zuegig.name || l.fahrer === DRIVERS.mittel.name);
+const minR = q(flott.map((l) => l.min), 0.5);
+const lang = flott.filter((l) => l.min > 20).length / flott.length;
+ok(minR >= GRENZEN.runde[0] && minR <= GRENZEN.runde[1], `Runden (zügig, mittel) im Median ${fmt(minR, 1)} min (erlaubt ${GRENZEN.runde[0]}–${GRENZEN.runde[1]})`);
+ok(lang <= GRENZEN.lang, `${fmt(100 * lang)} % der Runden (zügig, mittel) über 20 Minuten (erlaubt ${100 * GRENZEN.lang} %)`);
+const secsF = q(by(1, 2).map((l) => l.secs), 0.5);
+const secsS = q(by(4, 6).map((l) => l.secs), 0.5);
+ok(secsS >= GRENZEN.steigt * secsF, `Keine Steigerung: Etappen 4–6 im Median ${fmt(secsS)} s Fahrt, Etappen 1–2 ${fmt(secsF)} s`);
 
 // 3. Mischung der Gebote (ab Etappe 1; die erste Runde bietet nur auf nahe Orte, OPENING) – ohne die Flüge (7.)
 const alle = runs.flatMap((r) => r.bids.filter((b) => b.etappe >= 1));
 const bids = alle.filter((b) => !b.flug);
-const kurz = bids.filter((b) => b.km < ETAPPEN.kurzKm[1]).length / bids.length;
-const weit = bids.filter((b) => b.km > 400).length / bids.length;
-ok(kurz >= GRENZEN.kurz[0] && kurz <= GRENZEN.kurz[1], `Anteil naher Gebote ${fmt(100 * kurz)} % (erlaubt ${100 * GRENZEN.kurz[0]}–${100 * GRENZEN.kurz[1]} %)`);
-ok(weit <= GRENZEN.weit, `Zu viele sehr weite Gebote: ${fmt(100 * weit)} % über 400 km`);
+// (das Fenster rückt mit der Runde näher – TAKT round –, darum streuen die Gebote auch unter TAKT.min)
+const streuung = q(bids.map((b) => b.secs), 0.9) - q(bids.map((b) => b.secs), 0.1);
+const weit = bids.filter((b) => b.secs > TAKT.max).length / bids.length;
+ok(streuung >= GRENZEN.streuung, `Die Gebote streuen kaum: 10. bis 90. Perzentil ${fmt(streuung)} s (mindestens ${GRENZEN.streuung} s)`);
+ok(weit <= GRENZEN.weit, `Zu viele Gebote außerhalb des Takts: ${fmt(100 * weit)} % über ${TAKT.max} s`);
 
 // 4. Weiterziehen
 let zurueck = 0;
@@ -183,12 +185,12 @@ const ank = runs.reduce((s, r) => s + r.legs.length, 0);
 const zeile = [];
 for (let k = 1; k <= 8; k++) {
   const a = by(k, k);
-  if (a.length >= 3) zeile.push(`${k}: ${fmt(q(a.map((l) => l.km), 0.5))} km/${fmt(q(a.map((l) => l.min), 0.5), 1)} min (${a.length}×, Wunsch ${fmt(etappeKm(k))} km)`);
+  if (a.length >= 3) zeile.push(`${k}: ${fmt(q(a.map((l) => l.secs), 0.5))} s/${fmt(q(a.map((l) => l.min), 0.5), 1)} min (${a.length}×, Wunsch ${fmt(etappeSecs(k))} s)`);
 }
 console.log(`Zielwahl: ${N} Streams zu ${MIN} min in ${fmt((Date.now() - t0) / 1000)} s · ${ank} Ankünfte (${fmt(ank / N / (MIN / 60), 1)}/h), ${doppelt} doppelt`);
-console.log(`  Etappen (Median Kartenkilometer vom vorigen Ziel / Dauer der Runde): ${zeile.join(' · ')}`);
-console.log(`  Etappen 1–2: ${fmt(kmF)} km, ${fmt(minF, 1)} min · Etappen 4–6: ${fmt(kmS)} km, ${fmt(q(spaet.map((l) => l.min), 0.5), 1)} min`);
-console.log(`  Gebote ab Etappe 1: ${bids.length}, unter ${ETAPPEN.kurzKm[1]} km ${fmt(100 * kurz)} %, über 400 km ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.km), 0.5))} km (10 % ${fmt(q(bids.map((b) => b.km), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.km), 0.9))})`);
+console.log(`  Etappen (Median Fahrzeit im Tempo des Navis vom vorigen Ziel / Dauer der Runde): ${zeile.join(' · ')}`);
+console.log(`  Runden zügig und mittel: Median ${fmt(minR, 1)} min, 90 % ${fmt(q(flott.map((l) => l.min), 0.9), 1)} min, längste ${fmt(Math.max(...flott.map((l) => l.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer: Median ${fmt(q(legs.map((l) => l.min), 0.5), 1)} min, längste ${fmt(Math.max(...legs.map((l) => l.min)), 1)} min`);
+console.log(`  Gebote ab Etappe 1: ${bids.length}, über ${TAKT.max} s ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.secs), 0.5))} s (10 % ${fmt(q(bids.map((b) => b.secs), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.secs), 0.9))})`);
 console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Gebote auf frühere Orte mit Album ${fmt((100 * gMit) / AN, 1)} %, ohne ${fmt((100 * gOhne) / AN, 1)} %, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);
 console.log(`  Übersee: ${fmt(100 * flugG, 1)} % der Gebote ab Etappe 1 mit Flug, ${runs.filter((r) => r.flog).length} von ${runs.length} Streams flogen`);
 console.log(fails ? `${fails} Fehler` : 'alles in Ordnung');

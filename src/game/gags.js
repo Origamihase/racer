@@ -512,7 +512,6 @@ export class StreamGags {
       open = true;
       g.audio.pling();
       if (b.kind === 'sound') this.later(0.35, () => g.audio.pling());
-      if (b.kind === 'konfetti') g.cockpit.addConfetti?.(30);
     });
     // der Witz selbst: vom Schenker, gleich nach dem Auspacken; dann sagt der Chat etwas dazu
     if (b.kind === 'witz') {

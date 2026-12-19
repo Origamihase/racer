@@ -42,8 +42,12 @@ es mit <kbd>F</kbd> oder dem Knopf „Vollbild“ (auf dem iPhone über Teilen �
   froh, und die nächste Freischaltung kommt etwas schneller. Sonst gilt das Rechtsfahrgebot.
 - **„Das Navi-Ziel wurde geändert.“** Die Zuschauer überbieten sich in Zehnern, bis in die Hunderte (und selten
   treibt BontanaBack eine Runde in die Tausender), das Navi plant die Route über echte Straßen neu – Ausfahrt,
-  Landstraße, Ortsdurchfahrt. Jedes Gebot landet in der Stream-Kasse, zurück gibt es nichts. Wer am Brunnen steht,
-  bevor wieder jemand überbietet, wird mit Ortsspenden gefeiert – danach beginnt die nächste Runde wieder bei 10 €.
+  Landstraße, Ortsdurchfahrt. Jedes Gebot landet in der Stream-Kasse, zurück gibt es nichts. Geboten wird nur auf Orte,
+  die in die Zeit der Runde passen: Das erste Ziel liegt ein paar Minuten entfernt, jedes weitere 10 bis 20 Minuten.
+  Sobald Mini Adam die Ausfahrt zum Ziel genommen hat (oder 5 km davor), fällt der Zuschlag, und das Ziel steht fest.
+  Die Ausnahme sind Fernziele: Ab 30 Brunnen-Orten im Album bietet ganz selten jemand 250 € und mehr für einen Ort 25
+  bis 60 Minuten entfernt – mit sofortigem Zuschlag, großer Ansage und doppelten Ortsspenden bei der Ankunft.
+  Am Brunnen gibt es Ortsspenden – danach beginnt die nächste Runde wieder bei 10 €.
   Je zügiger es von Ziel zu Ziel geht, desto zufriedener ist der Chat (das Gesicht oben im Chat).
 - **Das Sprachstudio** (🎧) sagt Mini Adam etwa einmal pro Minute ins Ohr, wie der Chat gerade drauf ist,
   und bei einer richtig großen Spende ruft es „Alter!“. Eine Anzeige für die Chat-Stimmung gibt es mit
