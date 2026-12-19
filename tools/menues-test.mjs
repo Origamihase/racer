@@ -510,6 +510,37 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   m.gedrueckt.clear();
   press('settings', key('ArrowDown'), { focus: btns[0] });
   ok(press('settings', key('ArrowDown', { repeat: true }), { focus: btns[0] }).includes('Fokus Neustart'), 'Menü: gehaltenes ↓ wandert nicht weiter');
+  // Richtungstasten und Gamepad wählen den Nachbarn rundherum; ohne Wahl (Klick daneben, das erste Bild noch nicht da)
+  // ↓ den ersten und ↑ den letzten Knopf (Code-Audit 11 R29-E2, 19.12.2026: ↑ ohne Wahl rechnete vom Index −1 aus und
+  // wählte den vorletzten – im Titel „Feedback“ statt „Vollbild“, in den Einstellungen „Spielstand zurücksetzen“ statt
+  // „← Zurück“). Jede Lage, jede Taste der Richtung, auch das Gamepad (pad), und nachbar für 1 bis 4 Knöpfe.
+  {
+    const namen = btns.map((b) => b.name);
+    for (const fokus of [null, ...btns]) {
+      const i = btns.indexOf(fokus);
+      for (const [code, d] of [['ArrowDown', 1], ['KeyS', 1], ['ArrowRight', 1], ['KeyD', 1], ['ArrowUp', -1], ['KeyW', -1], ['ArrowLeft', -1], ['KeyA', -1]]) {
+        m.gedrueckt.clear();
+        const soll = 'Fokus ' + (i < 0 ? namen[d > 0 ? 0 : namen.length - 1] : namen[(i + d + namen.length) % namen.length]);
+        const ist = press('settings', key(code), { focus: fokus }).find((x) => x.startsWith('Fokus')) || 'nichts';
+        ok(ist === soll, `Menü, gewählt ${fokus ? fokus.name : 'nichts'}: ${code} ergibt ${ist}, erwartet ${soll}`);
+      }
+      for (const d of [1, -1]) {
+        log.length = 0;
+        m.current = 'settings';
+        globalThis.document.activeElement = fokus;
+        m.pad(d, false, false);
+        const soll = 'Fokus ' + (i < 0 ? namen[d > 0 ? 0 : namen.length - 1] : namen[(i + d + namen.length) % namen.length]);
+        const ist = log.find((x) => x.startsWith('Fokus')) || 'nichts';
+        ok(ist === soll, `Gamepad, gewählt ${fokus ? fokus.name : 'nichts'}: ${d > 0 ? '↓' : '↑'} ergibt ${ist}, erwartet ${soll}`);
+      }
+    }
+    const { nachbar } = await import('../src/ui/menus.js');
+    for (let n = 1; n <= 4; n++) {
+      const l = Array.from({ length: n }, (_, k) => k);
+      ok(nachbar(l, -1, 1) === 0 && nachbar(l, -1, -1) === n - 1 && l.every((k) => nachbar(l, k, 1) === (k + 1) % n && nachbar(l, k, -1) === (k + n - 1) % n), `nachbar mit ${n} Knöpfen rechnet falsch`);
+    }
+    ok(nachbar([], -1, 1) === undefined && nachbar([], 0, -1) === undefined, 'nachbar ohne Knöpfe');
+  }
   press('karte', key('Equal'));
   press('karte', key('ArrowLeft'));
   ok(press('karte', key('Equal', { repeat: true })).some((x) => x.startsWith('Zoom')) && (press('karte', key('ArrowLeft', { repeat: true })), map.keys.has('ArrowLeft')), 'Karte: gehaltenes + oder ← wirkt nicht weiter');

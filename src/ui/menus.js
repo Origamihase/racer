@@ -52,6 +52,19 @@ export function stepRange(r, side) {
   }
 }
 
+/**
+ * Der Knopf (oder Regler) vor (dir -1) oder nach (dir 1) dem gewählten, rundherum; ist keiner gewählt (idx -1, etwa nach
+ * einem Klick daneben), ↓ der erste und ↑ der letzte. (Code-Audit 11 R29-E2, 19.12.2026: Ohne Wahl rechnete ↑ vom Index
+ * −1 aus und wählte den vorletzten – im Titel „Feedback“ statt „Vollbild“, in den Einstellungen „Spielstand
+ * zurücksetzen“ statt „← Zurück“; ebenso am Gamepad.)
+ */
+export function nachbar(btns, idx, dir) {
+  const n = btns.length;
+  if (!n) return undefined;
+  if (idx < 0) return dir > 0 ? btns[0] : btns[n - 1];
+  return btns[(((idx + dir) % n) + n) % n];
+}
+
 /** Tasten der Menüs, die je Druck einmal wirken (onKey): Ihre Wiederholungen beim Halten zählen nicht. */
 export const ONCE_KEYS = new Set(['Escape', 'Backspace', 'KeyP', 'Enter', 'NumpadEnter', 'Space']);
 
@@ -592,7 +605,7 @@ export class Menus {
         return;
       }
       e.preventDefault();
-      btns[(idx + 1 + btns.length) % btns.length]?.focus();
+      nachbar(btns, idx, 1)?.focus();
     } else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft' || e.code === 'KeyW' || e.code === 'KeyA') {
       if (e.target.type === 'range' && (e.code === 'ArrowLeft' || e.code === 'KeyA')) {
         if (e.code === 'KeyA') {
@@ -602,7 +615,7 @@ export class Menus {
         return;
       }
       e.preventDefault();
-      btns[(idx - 1 + btns.length) % btns.length]?.focus();
+      nachbar(btns, idx, -1)?.focus();
     } else if (e.code === 'Escape' || e.code === 'Backspace' || (e.code === 'KeyP' && this.current === 'pause')) {
       e.preventDefault();
       if (this.speicherOffen) this.speicherInfo(false);
@@ -634,7 +647,7 @@ export class Menus {
     const s = this.screens[this.current];
     const btns = [...s.querySelectorAll('.btn:not([disabled]), input[type=range]')];
     const idx = btns.indexOf(document.activeElement);
-    if (dir) btns[(idx + dir + btns.length) % btns.length]?.focus();
+    if (dir) nachbar(btns, idx, dir)?.focus();
     const r = document.activeElement;
     if (side && r && r.type === 'range' && btns.includes(r)) stepRange(r, side);
     // (ohne Wahl wie Enter der Hauptknopf, sonst der erste Knopf, nie ein Regler – in der Pause ist der erste Knopf der
