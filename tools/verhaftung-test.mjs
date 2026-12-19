@@ -8,8 +8,16 @@
 //   node tools/verhaftung-test.mjs
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { abspannFahrt, ABSPANN_STOP } from '../src/game/game.js';
+import { Group } from 'three';
+import { abspannFahrt, ABSPANN_STOP, gegenRempler } from '../src/game/game.js';
 import { Player } from '../src/game/player.js';
+import { Gegenverkehr, twoWay, oncomingX } from '../src/world/xxl/gegenverkehr.js';
+import { curveTable } from '../src/curve.js';
+import { Trip, PROFILES } from '../src/game/trip.js';
+import { findPlace } from '../src/map/graph.js';
+import { autoTarget } from '../src/world/xxl/plan.js';
+import { CAR_TYPES } from '../src/models/vehicles.js';
+import { mulberry32 } from '../src/util.js';
 import { CHAT, VERHAFTET, STADTPOLIZEI, VOICES, DURCHSAGEN, BUSSGELD, REPARATUR } from '../src/data.js';
 import { buehne, LANE, KMH } from './lib/verkehrslabor.mjs';
 
@@ -191,6 +199,82 @@ const crash = (g, behavior) => {
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const ende = main.slice(main.indexOf("case 'ending':"), main.indexOf('default:', main.indexOf("case 'ending':")));
   ok(/abspannFahrt\(dt, simT, p, traffic, /.test(ende) && !/traffic\.update\(/.test(ende) && !/p\.update\(/.test(ende), 'main.js: Der Abspann fährt nicht mit abspannFahrt (sonst prüft die Lage oben nicht das Spiel)');
+}
+
+// --- Abspann auf der Landstraße (Audit 11, R9-V1): Der Tesla rollt nicht durch den Gegenverkehr -------------------
+// Die Rempler des Gegenverkehrs abseits der Autobahn verwarf main/fahrt.js außerhalb der Fahrt. Endete der Stream,
+// während der Tesla in der Gegenspur rollte (Streamabbruch beim Überholen, der letzte Rempler seitlich an einem
+// Entgegenkommenden), fuhr er mit der halben Bremse des Abspanns in den nächsten hinein und blieb darin stecken. Echter
+// Gegenverkehr auf einer echten Landstraße, echter Wagen mit ABSPANN_STOP, die Rempler wie im Spiel über gegenRempler
+// (zaehlt false); Gegenprobe: die Rempler verworfen wie bis dahin – dort muss er drinstecken.
+{
+  const make = (kind) => ({ group: new Group(), length: CAR_TYPES[kind].L, width: CAR_TYPES[kind].half * 2 + 0.12 });
+  const alt = Math.random;
+  Math.random = mulberry32(21);
+  const trip = new Trip({ rng: Math.random });
+  trip.setTarget(findPlace('Fulda'));
+  const G0 = new Gegenverkehr(null, { rnd: mulberry32(5), make });
+  const P = { s: trip.s, x: trip.x, speed: 0 };
+  let da = false;
+  for (let i = 0; i < 30 * 60 * 30 && !da; i++) {
+    const prof = trip.profile();
+    P.speed = prof.limit > 0 ? prof.limit / 3.6 : 130 / 3.6;
+    P.s += P.speed / 30;
+    P.x = autoTarget(trip);
+    trip.update(P.s, P.x);
+    da = twoWay(trip.section) === 'land' && G0.clearPath(trip.cur, P.s, P.s + 420);
+  }
+  Math.random = alt;
+  ok(da, 'Abspann auf der Landstraße: keine Landstraße mit 420 m Gegenspur gefunden');
+  if (da) {
+    curveTable.flat();
+    const sec = trip.section;
+    const Q = PROFILES[sec.profile];
+    const dt = 1 / 60;
+    const verworfen = () => {};
+    // eine Lage: Tesla mit vP km/h in der Gegenspur (Abspann), ein Entgegenkommender mit vO km/h weit voraus
+    const lage = (vP, vO, rempler) => {
+      const D = new Gegenverkehr(null, { rnd: mulberry32(9), make });
+      const p = new Player();
+      p.reset({});
+      p.configure({ cruise: false, laneAssist: 'aus', curveAssist: 'aus' });
+      p.lawful = false;
+      p.setLimits({ left: Q.xmin, right: Q.xmax, shoulder: 99, lanes: Q.lanes.map((q) => q.x), vmax: Infinity, back: -1e9 });
+      p.s = p.sFar = P.s + 20;
+      p.x = oncomingX(sec);
+      p.speed = vP * KMH;
+      const c = D.spawn(trip.cur, p.s + 120, sec);
+      c.speed = vO * KMH;
+      c.sPrev = c.s;
+      const punkte = p.damage.hits;
+      let drin = 0;
+      let beruehrt = 0;
+      let t = 0;
+      for (let i = 0; i < 10 / dt; i++) {
+        t += dt;
+        p.update(dt, ABSPANN_STOP, { wet: 0 });
+        const ev = D.update(dt, trip, p, trip.shears(), t);
+        beruehrt += ev.filter((e) => e.type === 'crash').length;
+        // (verworfen: wie main/fahrt.js bis R9-V1 außerhalb der Fahrt)
+        if (rempler !== verworfen) gegenRempler({ onCrash: () => ok(false, 'Abspann auf der Landstraße: ein Rempler zählt (Game.onCrash)') }, p, ev, false);
+        const lat = (c.w + p.w) / 2 - Math.abs(c.x - p.x);
+        if (D.cars.includes(c) && lat > 0.08) drin = Math.max(drin, (c.len + p.len) / 2 - Math.abs(c.s - p.s));
+      }
+      return { drin, beruehrt, delle: p.damage.hits - punkte };
+    };
+    const lagen = [[80, 80], [100, 90], [70, 95], [120, 70]];
+    const mit = lagen.map(([a, b]) => lage(a, b, gegenRempler));
+    const ohne = lagen.map(([a, b]) => lage(a, b, verworfen));
+    const schlimmst = (L) => Math.max(...L.map((r) => r.drin));
+    console.log(`  Abspann auf der Landstraße: der Tesla steckt höchstens ${schlimmst(mit).toFixed(2)} m im Entgegenkommenden (Rempler verworfen wie bis R9-V1: ${schlimmst(ohne).toFixed(2)} m)`);
+    ok(mit.every((r) => r.drin <= 0.05), `Abspann auf der Landstraße: Der Tesla rollt bis zu ${schlimmst(mit).toFixed(2)} m in den Gegenverkehr (${mit.map((r, i) => (r.drin > 0.05 ? lagen[i].join('/') + ' km/h' : '')).filter(Boolean).join('; ')})`);
+    ok(mit.every((r) => r.delle === 0), 'Abspann auf der Landstraße: Berührungen kosten Karosserie-Punkte');
+    ok(mit.filter((r) => r.beruehrt > 0).length >= 2, 'Abspann auf der Landstraße: in weniger als zwei Lagen eine Berührung – die Lage prüft nichts');
+    ok(schlimmst(ohne) > 1, `Gegenprobe Abspann auf der Landstraße: Mit verworfenen Remplern steckt der Tesla nur ${schlimmst(ohne).toFixed(2)} m im Entgegenkommenden – die Lage prüft nichts`);
+    // im Spiel: xxlStep gibt jeden Rempler des Gegenverkehrs an gegenRempler, gezählt nur in der Fahrt
+    const fahrt = readFileSync(new URL('../src/main/fahrt.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
+    ok(/const gev = m\.gegen\.update\([^;]*\);\s*gegenRempler\(game, p, gev, m\.state === 'drive' && game\.running\);/.test(fahrt) && (fahrt.match(/m\.gegen\.update\(/g) || []).length === 1 && (fahrt.match(/\bgev\b/g) || []).length === 2, 'main/fahrt.js: Die Rempler des Gegenverkehrs gehen nicht in jedem Zustand über gegenRempler (sonst fährt der Tesla im Abspann durch ihn hindurch)');
+  }
 }
 
 // --- die Texte ------------------------------------------------------------------------------------------------------

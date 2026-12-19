@@ -12,6 +12,7 @@ import { stopReset } from '../scenes/stop.js';
 import { tvStop } from '../scenes/tv.js';
 import { kgRun, kgStop } from '../scenes/kaugummi.js';
 import { m } from '../scenes/context.js';
+import { gegenRempler } from '../game/game.js';
 
 export const xxlLimits = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, posted: 0, slack: 0, laneDrift: 0, closing: 0 };
 let xxlTrafficFrame = null;
@@ -117,9 +118,10 @@ export function xxlStep(p, w, dt) {
   if (sh) pickups.applyShear(sh, p.s);
   pickups.group.visible = traffic.group.visible;
   game.offAutobahn = !v || v.role !== 'cur';
-  // Gegenverkehr abseits der Autobahn: Ein Rempler zählt nur im Spiel (wer in die Gegenspur gerät, Game.onCrash)
+  // Gegenverkehr abseits der Autobahn: Ein Rempler zählt nur im Spiel (wer in die Gegenspur gerät, Game.onCrash), im
+  // Abspann trennt er nur (gegenRempler – sonst rollte der Tesla durch den Entgegenkommenden, Audit 11, R9-V1)
   const gev = m.gegen.update(dt, xxl.trip, p, xxl.shear, worldT);
-  if (m.state === 'drive' && game.running) for (const e of gev) if (e.type === 'crash') game.onCrash(e);
+  gegenRempler(game, p, gev, m.state === 'drive' && game.running);
 }
 /**
  * Autopilot zum Prüfen (?debug, __MA.xxl.auto): folgt dem Navi, hält Spur und Tempo, lenkt in den Kurven mit. Ohne

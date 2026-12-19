@@ -86,6 +86,22 @@ export function abspannFahrt(dt, t, p, traffic, wet) {
   for (const e of traffic.update(dt, t, p, { difficulty: 0.2, leftOpen: false, rain: wet })) if (e.type === 'crash') p.collide(e, false);
 }
 
+/**
+ * Rempler des Gegenverkehrs abseits der Autobahn (world/xxl/gegenverkehr.js, ein Bild; main/fahrt.js xxlStep): In der
+ * Fahrt zählen sie (zaehlt: Game.onCrash), sonst – im Abspann – trennt sie Player.collide wie abspannFahrt den Verkehr
+ * der Autobahn, ohne Karosserie-Punkt. (Audit 11, R9-V1, 19.12.2026: Außerhalb der Fahrt wurden sie verworfen; endete
+ * der Stream, während der Tesla in der Gegenspur rollte – Streamabbruch beim Überholen, der letzte Rempler seitlich an
+ * einem Entgegenkommenden –, fuhr er mit der halben Bremse des Abspanns 4,4 m in den nächsten hinein und blieb dort
+ * stecken, vor der Orbit-Kamera.)
+ */
+export function gegenRempler(game, p, events, zaehlt) {
+  for (const e of events) {
+    if (e.type !== 'crash') continue;
+    if (zaehlt) game.onCrash(e);
+    else p.collide(e, false);
+  }
+}
+
 export class Game {
   /**
    * @param {object} ctx traffic, scenery, windshield, cockpit, audio, speech, ui, fx, pickups;
