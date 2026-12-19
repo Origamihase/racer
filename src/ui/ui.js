@@ -498,6 +498,10 @@ export class UI {
       }
       if (r.querySelector('.boxes')) bottom = Math.max(bottom, 15 * vh + 8);
     }
+    // (rechts endet sie, wo die Spalte endet, die die freie Sicht ihr lässt – 14 px + facecamWidth: Schiebt ein
+    // Rahmen-Streifen sie nach innen, wird sie schmaler. Vorher rückte sie mit voller Breite nach rechts, in 1366 × 768
+    // unter Rosen-, Lego- oder Briefmarken-Rahmen 26 bis 40 px in die freie Sicht; Code-Audit 11, R24-S1)
+    w = Math.min(w, 14 + w - left);
     // Touch-Knöpfe in der linken Spalte (Tablet quer): darüber
     for (const b of document.querySelectorAll('.touch button')) {
       const r = b.getBoundingClientRect();

@@ -357,23 +357,32 @@ console.log('style.css und sicht.js: dieselben Grenzen');
   const hud = new UI(document.createElement('div'));
   const drin = [];
   let gestellt = 0;
-  for (const touch of [false, true]) {
-    ws.touch = touch;
-    for (let W = 320; W <= 2600; W += 20) {
-      for (let H = 300; H <= 1600; H += 20) {
-        window.innerWidth = W;
-        window.innerHeight = H;
-        const fc = hud.facecamTarget();
-        if (!fc) continue;
-        gestellt++;
-        const f = freeView(W, H, { touch });
-        if (overlap({ left: fc.x, top: fc.y, right: fc.x + fc.w, bottom: fc.y + fc.h }, f) && drin.length < 4) drin.push(`${W} × ${H}${touch ? ' Touch' : ''}: x ${Math.round(fc.x)}–${Math.round(fc.x + fc.w)}, y ${Math.round(fc.y)}–${Math.round(fc.y + fc.h)}, freie Sicht ab x ${f.left} bis y ${f.bottom}`);
+  // ohne Rahmen und mit jedem Rahmen, der sie verschiebt (Streifen links, Briefmarkenrand, Pappkartons): Unter einem
+  // Rosenrahmen rückte sie mit voller Breite nach rechts, in 1366 × 768 bis x 368, die freie Sicht begann bei 329
+  // (Code-Audit 11, R24-S1)
+  const rahmenArten = [null, ...RAHMEN.filter((r) => r.id !== 'kuerbis')];
+  for (const r of rahmenArten) {
+    for (const old of hud.rahmenList) old.el.remove();
+    hud.rahmenList.length = 0;
+    if (r) hud.rahmen(r, 'Prüfstand');
+    for (const touch of [false, true]) {
+      ws.touch = touch;
+      for (let W = 320; W <= 2600; W += 20) {
+        for (let H = 300; H <= 1600; H += 20) {
+          window.innerWidth = W;
+          window.innerHeight = H;
+          const fc = hud.facecamTarget();
+          if (!fc) continue;
+          gestellt++;
+          const f = freeView(W, H, { touch });
+          if (overlap({ left: fc.x, top: fc.y, right: fc.x + fc.w, bottom: fc.y + fc.h }, f) && drin.length < 4) drin.push(`${W} × ${H}${touch ? ' Touch' : ''}${r ? ' ' + r.id : ''}: x ${Math.round(fc.x)}–${Math.round(fc.x + fc.w)}, y ${Math.round(fc.y)}–${Math.round(fc.y + fc.h)}, freie Sicht ab x ${f.left} bis y ${f.bottom}`);
+        }
       }
     }
   }
   delete globalThis.matchMedia;
-  check(gestellt > 1000, `ui.js stellt die Facecam in ${gestellt} Formaten`);
-  check(!drin.length, `die Facecam liegt in keinem Format in der freien Sicht${drin.length ? ' – ' + drin.join('; ') : ''}`);
+  check(gestellt > 1000 * rahmenArten.length, `ui.js stellt die Facecam in ${gestellt} Formaten (ohne und mit ${rahmenArten.length - 1} Rahmen)`);
+  check(!drin.length, `die Facecam liegt in keinem Format in der freien Sicht, auch unter keinem Rahmen${drin.length ? ' – ' + drin.join('; ') : ''}`);
 }
 
 if (fails) {
