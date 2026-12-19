@@ -688,16 +688,19 @@ try {
       await pH.setViewportSize({ width: w, height: h });
       const r = await pH.evaluate(() => {
         __MA.step(1 / 30);
-        return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start');
+        // (dazu der Hinweis auf den Käufer eines Rahmens, allein und mit Untertitel: In 360 × 740 mit Tastatur war er
+        // 28 px breit, eine Säule aus Buchstaben durchs ganze Bild, der Untertitel lag darauf; Code-Audit 11 R4-X1)
+        return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.was.startsWith('Rahmen-Hinweis') || x.szene === 'Rahmen und Durchsage');
       });
-      pruefe(r.length >= 2, `${w} × ${h}: „erster Start“ nicht gemessen`);
+      pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${w} × ${h}: „erster Start“ nicht gemessen`);
+      pruefe(r.filter((x) => x.was.startsWith('Rahmen-Hinweis')).length >= 6, `${w} × ${h}: Rahmen-Hinweis nicht gemessen`);
       for (const x of r.filter((y) => !y.ok)) karte.push(`${w} × ${h}${touch ? ' Touch' : ''}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
     }
     await ctxH.close();
   }
   pruefe(!karte.length, karte.join(' · '));
   pruefe(!fehler.length, `${fehler.length} Fehler`);
-  console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß');
+  console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß, der Rahmen-Hinweis nicht in der freien Sicht und unter keinem Untertitel');
 
   // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
   // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im

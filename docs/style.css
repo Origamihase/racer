@@ -447,6 +447,14 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .rahmen-caption { position: absolute; bottom: calc(7.5vh + 6px); right: calc(7.5vh + 10px); max-width: calc(min(310px, 22vw, 50vh) + 4px - 7.5vh); background: rgba(0,0,0,0.7); border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 700;
   overflow-wrap: anywhere; z-index: 2; }
 .hud:has(> .photo:not(.hidden)) .rahmen-caption { visibility: hidden; }
+/* schmale Fenster (W ≤ 480, sicht.js isCompact) auch mit Tastatur: Die Spalte des Chats ist dort kaum breiter als der
+   Rahmen-Streifen, der Hinweis war 28 px breit, brach nach jedem Buchstaben um und reichte als Säule durchs ganze Bild;
+   der Untertitel lag darauf (Code-Audit 11 R4-X1). Wie auf Touch: unten in der Mitte, und er wartet, solange dort
+   jemand spricht (die Touch-Regeln darunter gelten weiter) */
+@media (max-width: 480px) {
+  .rahmen-caption { left: 0; right: 0; bottom: 10px; margin-inline: auto; width: fit-content; max-width: calc(100vw - 2 * 28px); text-align: center; background: rgba(0,0,0,0.82); }
+  .hud:has(.bottom-strip > :not(.hidden)) .rahmen-caption { visibility: hidden; }
+}
 /* Touch: rechts unten liegen die Knöpfe – der Hinweis steht unten in der Mitte zwischen den Knopfgruppen (hochkant
    über ihnen) und wartet, solange dort jemand spricht */
 @media (pointer: coarse) {
