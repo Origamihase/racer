@@ -828,7 +828,9 @@ export const CHAT = {
   wiper: ['Der Wischer zuckt wieder 😂', 'Der Wischer wischt nicht, der winkt nur', 'Software-Update wann?',
     'Das ist kein Bug, das ist ein Feature', 'Wischer-Firmware 0.1 Beta', 'Mach doch einfach manuell!', 'Der Wischer ist schüchtern',
     'Er will ja, er kann nur nicht 😂', 'Der hängt schon wieder mitten im Bild', 'Gleich schafft er es. Bestimmt.',
-    'Die Wischer stehen stramm 🫡', 'Die winken dem Regen nur zu 👋'],
+    // (Audit 11 R13-C3, 19.12.2026: der Wischer zuckt auch von Hand auf trockener Scheibe – „Die winken dem Regen nur
+    // zu“ nur, wenn es regnet)
+    'Die Wischer stehen stramm 🫡', '[regen] Die winken dem Regen nur zu 👋'],
   // der Chat zählt mit: {n} = so oft hat der Wischer auf dieser Fahrt gezuckt, {w} = so oft wirklich gewischt
   wiperCount: ['Zucker Nr. {n} 😂', 'Das war Zucken Nummer {n}, ich führe Liste', '{n}× gezuckt, {w}× gewischt. Läuft.',
     'Wischer-Zähler steht bei {n} 📈', 'Zucken Nr. {n}. Bei 100 gibt es einen Bananensaft 🍌'],
