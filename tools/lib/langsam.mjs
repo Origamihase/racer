@@ -15,12 +15,43 @@ import { chromium, webkit } from 'playwright';
 const RAF = Number(process.env.LANGSAM_RAF ?? 1200);
 const CPU = Number(process.env.LANGSAM_CPU ?? 1);
 
+/**
+ * Init-Skript der Seite: Jedes requestAnimationFrame kommt frühestens nach ms Millisekunden. Was es an window
+ * ersetzt, ersetzt es mit seinem Gegenstück (requestAnimationFrame mit cancelAnimationFrame) – die Seite soll nur
+ * seltener Bilder bekommen, sonst nichts anders sehen (tools/langsam-test.mjs).
+ */
+export function bremseBilder(ms) {
+  // (mit eigener Nummer je Bestellung, und cancelAnimationFrame sagt sie ab – Zeitgeber oder schon bestelltes Bild:
+  // Bis Code-Audit 11 R19 gab requestAnimationFrame die Nummer des Zeitgebers zurück, cancelAnimationFrame lief damit
+  // ins Leere, und ein abgesagtes Bild kam doch – die Schleife der Karte, mapscreen.js stop, lief nach dem Schließen
+  // weiter, mit jedem Öffnen eine mehr)
+  const raf = window.requestAnimationFrame.bind(window);
+  const caf = window.cancelAnimationFrame.bind(window);
+  const offen = new Map();
+  let nr = 0;
+  window.requestAnimationFrame = (f) => {
+    const id = ++nr;
+    const b = { bild: 0 };
+    b.zeit = setTimeout(() => {
+      b.bild = raf((t) => {
+        offen.delete(id);
+        f(t);
+      });
+    }, ms);
+    offen.set(id, b);
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => {
+    const b = offen.get(id);
+    if (!b) return;
+    offen.delete(id);
+    clearTimeout(b.zeit);
+    if (b.bild) caf(b.bild);
+  };
+}
+
 function bremse(ctx, cdp) {
-  if (RAF > 0)
-    ctx.addInitScript((ms) => {
-      const raf = window.requestAnimationFrame.bind(window);
-      window.requestAnimationFrame = (f) => setTimeout(() => raf(f), ms);
-    }, RAF);
+  if (RAF > 0) ctx.addInitScript(bremseBilder, RAF);
   if (cdp && CPU > 1)
     ctx.on('page', (p) =>
       ctx
