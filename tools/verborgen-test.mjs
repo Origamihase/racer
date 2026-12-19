@@ -26,6 +26,10 @@ const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 const hoerer = /document\.addEventListener\('visibilitychange', \(\) => \{\n([\s\S]*?)\n\}\);/.exec(main);
 const pauseFn = /\nfunction pause\(\) \{\n([\s\S]*?)\n\}/.exec(main);
 ok(hoerer && pauseFn, 'main.js: Hörer visibilitychange oder function pause() nicht gefunden – Muster anpassen');
+// (R11-D1: das Ende des Streams, wenn ein anderer Tab einen beginnt – main/tabs.js sync, im verborgenen Tab)
+const endHere = /\n    endHere: \(\) => \{\n([\s\S]*?)\n    \},/.exec(main);
+const resumeFn = /\nfunction resume\(\) \{\n([\s\S]*?)\n\}/.exec(main);
+ok(endHere && resumeFn, 'main.js: Haken endHere oder function resume() nicht gefunden – Muster anpassen');
 
 /** Den Hörer aus main.js mit den Teilen in scope ausführen (pause wie in main.js, paused und state aus scope). */
 const lauf = (scope) => {
@@ -160,6 +164,55 @@ if (hoerer && pauseFn) {
       ok(!el.paused && radio.status !== 'ansage', `${state}: Nach der Ansage beginnt das Lied nicht (Radio ${radio.status})`);
       speech.stopAll();
       timers = [];
+    }
+    // Im verborgenen Tab endet der Stream, weil in einem anderen einer beginnt (main/tabs.js sync → endHere: Game.end gibt
+    // mit speech.stopAll und radioFrei das Lied frei, das auf seine Ansage wartete). Es spielt erst nach der Rückkehr.
+    // (Audit 11 R11-D1, 19.12.2026: Bananensaft Boost spielte im verborgenen Tab, über dem Stream im anderen.)
+    for (const state of ['charge', 'drive']) {
+      if (!endHere || !resumeFn) break;
+      const log = [];
+      const engine = { hidden: false, getVoices: () => [{ name: 'Anna', lang: 'de-DE' }], speak(u) {
+        if (this.hidden) log.push(`spricht im Hintergrund „${u.text}“`);
+      }, cancel() {}, pause() {}, resume() {} };
+      globalThis.window = { speechSynthesis: engine };
+      const speech = new Speech();
+      const el = { src: '', paused: true, muted: false, volume: 1, currentTime: 0, addEventListener() {}, removeAttribute() {}, load() {},
+        play() {
+          if (engine.hidden) log.push(`Radio spielt im Hintergrund (${this.src})`);
+          this.paused = false;
+          return Promise.resolve();
+        },
+        pause() {
+          this.paused = true;
+        } };
+      const radio = new Radio(() => el);
+      radio.tune(RADIO.stations.findIndex((s) => s.id === 'bananensaft'), { cue: true });
+      const tuned = radio.tuned;
+      let radioDone = () => radio.release(tuned);
+      speech.say('Bananensaft Boost, von Origamihase.', 'sprachstudio', { priority: true, onEnd: () => radio.release(tuned), onDrop: () => radio.release(tuned) });
+      const audio = new Audio(() => null);
+      audio.ctx = { state: 'running', suspend: () => Promise.resolve(), resume: () => Promise.resolve() };
+      const game = { over: null, end(reason) {
+        this.over = { reason };
+        speech.stopAll();
+        radioDone?.();
+        radioDone = null;
+      } };
+      const scope = {
+        document: { hidden: true }, state, paused: false, audio, radio, speech, game, ctxLost: false,
+        input: { releaseAll() {}, endFrame() {} }, menus: { show() {}, hide() {} },
+        leaveShot() {}, storeInterim() {}, bookRun() {}, grafikHinweis() {},
+      };
+      scope.resume = new Function('scope', `with (scope) { ${resumeFn[1]} }`).bind(null, scope);
+      engine.hidden = true;
+      lauf(scope);
+      new Function('scope', `with (scope) { ${endHere[1]} }`)(scope);
+      ok(game.over?.reason === 'tab' && !log.length && el.paused, `${state}, Streamende aus einem anderen Tab: im Hintergrund – ${log.join('; ') || (el.paused ? '' : 'Radio läuft')}`);
+      engine.hidden = false;
+      scope.document.hidden = false;
+      lauf(scope);
+      ok(!el.paused, `${state}, Streamende aus einem anderen Tab: Nach der Rückkehr spielt das freigegebene Lied nicht`);
+      speech.stopAll();
     }
     // Gegenprobe: ein Hörer, der die Sprachausgabe nur über pause anhält (der Stand vor R10-T1), fällt im Abspann auf
     {

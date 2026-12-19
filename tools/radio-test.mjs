@@ -379,6 +379,32 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   }
 }
 
+// Im Hintergrund (hold(true)) startet kein Weg das Gerät; mit der Rückkehr (hold(false)) spielt, was dran ist. (Audit 11
+// R11-D1, 19.12.2026: Begann in einem anderen Tab ein Stream, endete der verborgene, und Game.end gab das Lied frei, das
+// auf seine Ansage wartete – Bananensaft Boost spielte im verborgenen Tab.) Alle Wege, die play() oder el.play() rufen.
+{
+  const song = RADIO.stations.findIndex((s) => s.song);
+  const wege = [
+    ['Freigabe nach der Ansage', () => song, (r) => r.release(), (r, el) => el.src === RADIO.stations[song].urls[0]],
+    ['Ansage entfällt nach RADIO.cueMax', () => song, (r) => r.update(RADIO.cueMax + 1, { sound: true }), (r, el) => el.src === RADIO.stations[song].urls[0]],
+    ['nächste Adresse nach einem Fehler', () => 0, (r, el) => el.emit('error'), (r) => r.url === 1],
+    ['Umschalten', () => 0, (r) => r.cycle(), (r) => r.index === 1],
+    ['nächstes Lied nach dem Ende', () => song, (r, el) => ((r.cueNext = false), el.emit('ended')), (r) => r.index === song + 1],
+  ];
+  for (const [name, start, weg, danach] of wege) {
+    let el = null;
+    const r = new Radio(() => (el = fakeAudio()));
+    r.tune(start(), { cue: name.includes('Ansage') });
+    if (!name.includes('Ansage')) el.emit('playing');
+    r.hold(true);
+    const n = el.played.length;
+    weg(r, el);
+    ok(el.paused && el.played.length === n, `${name}: Das Radio spielt im Hintergrund los (${el.played.slice(n).join(', ')})`);
+    r.hold(false);
+    ok(!el.paused && el.played.length > n && danach(r, el), `${name}: Nach der Rückkehr spielt es nicht (${r.status}, ${el.src})`);
+  }
+}
+
 // im Stream: der Chat hört mit (nicht bei jedem schnellen Weiterschalten)
 {
   const S = makeStream({ driver: DRIVERS.mittel, seed: 2, endless: true });
