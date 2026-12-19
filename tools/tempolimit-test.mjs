@@ -95,6 +95,65 @@ for (const [start, seed, driver] of [['Erlensee', 3, DRIVERS.mittel], ['Erlensee
 // Autobahn lange ohne Ausfahrt ist –, 25 bis 35 Schilder in mph)
 ok(gesamt.Baustelle >= 8 && gesamt.Blitzer >= 6 && gesamt.mph >= 10, `nur ${gesamt.Baustelle} Baustellen, ${gesamt.Blitzer} Blitzer-Zonen und ${gesamt.mph} Schilder in mph durchfahren – der Prüfstand sieht zu wenig`);
 
+// Grenzen (Audit 11, Befund R5-A1, 19.12.2026): Baustelle und Blitzer-Zone bestellen ihre Teile bis 2,1 km voraus – liegt
+// dazwischen eine Landesgrenze, stand alles im Stil des Lands, in dem der Wagen beim Bestellen war (Singen → Schaffhausen:
+// die Baustelle in der Schweiz mit deutschen gelben Linien; Kopenhagen → Malmö: das Ende der 120 in Schweden ohne den
+// gelben Grund). Die Klasse: Jedes Teil, das nach Land aussieht (Tempo-Schild, Warnschild, Baken, Markierung), sieht aus
+// wie das Land, in dem der Wagen ist, wenn er dort vorbeikommt (trip.country). Fahrten über Grenzen, an denen sich
+// Schilder oder Baustellen unterscheiden, Baustellen und Blitzer so oft die Straße sie lässt; gezählt wird, wie viele
+// Teile hinter der Grenze stehen, die vor ihr bestellt wurden (sonst sähe der Prüfstand die Klasse nicht).
+const { tempoArt } = await import('../src/world/tempo-land.js');
+const { bauStilName, bauGeraet, bauSchildArt } = await import('../src/world/baustelle-plan.js');
+const { places } = await import('../src/map/graph.js');
+const STIL = {
+  speed: (d, cc) => d.art === tempoArt(cc),
+  bauLeit: (d, cc) => d.stil === bauStilName(cc),
+  baken: (d, cc) => (d.geraet || 'bake') === bauGeraet(cc),
+  bauSchild: (d, cc) => d.schild === bauSchildArt(cc),
+};
+const grenze = { teile: 0, drueben: 0, falsch: [], land: 0 };
+for (const [von, nach, seed] of [['Singen (Hohentwiel)', 'Zürich', 3], ['Kopenhagen', 'Malmö', 3], ['Dresden', 'Prag', 5], ['Passau', 'Wien', 4], ['Görlitz', 'Krakau', 6]]) {
+  const key = places.find((q) => q.name === von).key;
+  const ziel = places.find((q) => q.name === nach);
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, start: startNode(key), place: startPlace(key) });
+  const g = S.game;
+  const p = g.player;
+  const T = S.trip;
+  const offen = [];
+  const request = g.scenery.request;
+  g.scenery.request = (type, s, data) => {
+    if (STIL[type]) offen.push({ type, s, data, hier: T.country });
+    return request(type, s, data);
+  };
+  const laender = new Set([T.country]);
+  // (das Ziel steht fest: jedes Gebot des Chats wird gleich wieder überboten)
+  g.navi.overbid(p.s, 'Prüfstand', 10, { place: ziel.i, name: ziel.name });
+  for (let i = 0; i < 30 * 60 * 25 && !g.over && !g.navi.arrived; i++) {
+    if (g.navi.target?.place !== ziel.i) g.navi.overbid(p.s, 'Prüfstand', 10, { place: ziel.i, name: ziel.name });
+    if (!g.bau.zone && !g.blitzer) {
+      g.bau.next = Math.min(g.bau.next, p.s);
+      g.S.blitzer = Math.min(g.S.blitzer, p.s);
+    }
+    S.step(S.DT);
+    laender.add(T.country);
+    if (T.countryAt(T.s) !== T.country) grenze.land++;
+    if (g.offAutobahn) offen.length = 0;
+    for (let k = offen.length - 1; k >= 0; k--) {
+      const o = offen[k];
+      if (o.s > p.s) continue;
+      offen.splice(k, 1);
+      grenze.teile++;
+      if (o.hier !== T.country) grenze.drueben++;
+      if (!STIL[o.type](o.data, T.country) && grenze.falsch.length < 6) grenze.falsch.push(`${von} → ${nach}: ${o.type} bei ${o.s.toFixed(0)} m (bestellt in ${o.hier}) steht in ${T.country}: ${JSON.stringify(o.data)}`);
+    }
+  }
+  ok(laender.has(ziel.cc), `${von} → ${nach}: die Fahrt kommt nie nach ${ziel.cc} (${[...laender].join(', ')}) – der Prüfstand sieht keine Grenze`);
+}
+ok(!grenze.falsch.length, `Teile der Baustelle oder Blitzer-Zone im Stil eines anderen Lands als dem, in dem sie stehen:\n  ${grenze.falsch.join('\n  ')}`);
+ok(grenze.land === 0, `trip.countryAt an der Stelle des Wagens ist in ${grenze.land} Bildern nicht trip.country`);
+// (gemessen am 19.12.2026: 237 Teile, 40 davon hinter der Grenze bestellt)
+ok(grenze.teile >= 60 && grenze.drueben >= 10, `an den Grenzen nur ${grenze.teile} Teile, ${grenze.drueben} davon hinter der Grenze – der Prüfstand sieht zu wenig`);
+
 // Gegenproben: Die Regel schlägt an, wenn der Bildschirm die Baustelle nicht kennt (wie bis 16.12.2026) oder ihre 80
 // woanders zeigt als zwischen ihren Schildern (hier: von dort, wo der Autopilot bremst, bis zur letzten Bake)
 const gegen = [
@@ -113,5 +172,5 @@ if (fails) {
   process.exit(1);
 }
 console.log(
-  `tempolimit-test: ok (${checks} Prüfungen: in ${gesamt.bilder} Bildern zeigt der Mittelbildschirm das Limit des zuletzt passierten Schilds – ${gesamt.Baustelle} Baustellen, ${gesamt.Blitzer} Blitzer-Zonen, ${gesamt.mph} Schilder in mph; Gegenproben ${angeschlagen.join(', ')})`,
+  `tempolimit-test: ok (${checks} Prüfungen: in ${gesamt.bilder} Bildern zeigt der Mittelbildschirm das Limit des zuletzt passierten Schilds – ${gesamt.Baustelle} Baustellen, ${gesamt.Blitzer} Blitzer-Zonen, ${gesamt.mph} Schilder in mph; Grenzen: ${grenze.teile} Teile, ${grenze.drueben} hinter der Grenze bestellt; Gegenproben ${angeschlagen.join(', ')})`,
 );

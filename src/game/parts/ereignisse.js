@@ -678,13 +678,15 @@ export class EreignissePart {
     if (!this.blitzer && p.s > this.S.blitzer && !this.offAutobahn && this.notBlocked('blitzer', BLITZER_END + ROADSIDE.after)) {
       const s = p.s;
       this.blitzer = { limitS: s + 520, camS: s + 1120, endS: s + BLITZER_END, announced: false, checked: false };
-      // (die Schilder wie im Land der Autobahn: world/tempo-land.js; gemessen wird weiter in km/h)
+      // (die Schilder wie im Land der Autobahn, in dem sie stehen – die Grenze kann dazwischen liegen, trip.countryAt:
+      // world/tempo-land.js; gemessen wird weiter in km/h)
       const tr = this.world.trip ? this.world.trip() : null;
-      const art = tempoArt((tr && tr.country) || 'DE');
+      const art = (at) => tempoArt((tr && (tr.countryAt ? tr.countryAt(at) : tr.country)) || 'DE');
+      const a0 = art(this.blitzer.limitS);
       this.blitzer.ids = [
-        this.scenery.request('speed', this.blitzer.limitS, { limit: tempoZahl(120, art), art }),
+        this.scenery.request('speed', this.blitzer.limitS, { limit: tempoZahl(120, a0), art: a0 }),
         this.scenery.request('blitzer', this.blitzer.camS),
-        this.scenery.request('speed', this.blitzer.endS, { limit: 'ende', art }),
+        this.scenery.request('speed', this.blitzer.endS, { limit: 'ende', art: art(this.blitzer.endS) }),
       ];
     }
     // Kann die Welt ein Teil davon nicht aufstellen (es fiele auf eine Rampe oder hinter das Ende der Autobahn), gibt

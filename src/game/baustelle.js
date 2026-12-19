@@ -136,7 +136,8 @@ export class Baustelle {
     const trip = g.world.trip();
     const s0 = p.s + BAUSTELLE.ahead;
     const lm = g.landmark;
-    const cc = trip.country || 'DE';
+    // (jedes Teil wie das Land, in dem es steht – die Grenze kann zwischen Wagen und Baustelle liegen, trip.countryAt)
+    const ccAt = (s) => (trip.countryAt ? trip.countryAt(s) : trip.country) || 'DE';
     const ok = trip.section.kind === 'ab' && !g.left?.open && g.traffic.passive !== true && !g.tv && !g.blitzer && !(g.navi && g.navi.stopping) &&
       !forkBetween(trip, s0 - BAUSTELLE.room, s0 + BAU_LEN + 60, p.s) && (!lm || lm.s < s0 - BAUSTELLE.sign - 200 || lm.s > s0 + BAU_LEN + 200);
     if (!ok) {
@@ -148,7 +149,7 @@ export class Baustelle {
     // Gebiet – den Keil an einer Gabelung, eine Tafel am Rand, eine Anschlussstelle, die Aue einer Brücke –, baute die
     // Szenerie sie still nicht: Etwa jede fünfte Tafel fehlte, der Spieler fuhr ohne Warnschild, ohne 80 oder ohne
     // Ende-Schild in die Gasse)
-    const plan = this.bestellungen(s0, cc);
+    const plan = this.bestellungen(s0, ccAt);
     if (plan.some(([type, s]) => g.scenery.wouldBlock?.(type, s) === true)) {
       this.next = p.s + BAUSTELLE.shift;
       return;
@@ -157,8 +158,8 @@ export class Baustelle {
     this.zone = { s0, touches: 0, entered: false, done: false, t0: 0, work: { s0 } };
     this.stats.built++;
     g.traffic.work = this.zone.work;
-    this.zone.stil = bauStilName(cc);
-    this.zone.geraet = bauGeraet(cc);
+    this.zone.stil = bauStilName(ccAt(s0));
+    this.zone.geraet = bauGeraet(ccAt(s0));
     for (const [type, s, data] of plan) g.scenery.request(type, s, data);
     // Blitzer, Brunnen, Elsa und Elefanten kommen erst dahinter
     const S = g.S;
@@ -171,23 +172,24 @@ export class Baustelle {
 
   /**
    * Was eine Baustelle ab s0 bei der Szenerie bestellt, in dieser Reihenfolge: [[Art, Stelle, Daten], …] – Warnschild,
-   * Tempo 80, je 100 m Baken und Markierung, Ende-Schild. Markierung, Leitgeräte und Warnschild wie im Land cc der
-   * Autobahn (world/baustelle-plan.js), die Tempo-Schilder auch (world/tempo-land.js).
+   * Tempo 80, je 100 m Baken und Markierung, Ende-Schild. Markierung, Leitgeräte und Warnschild wie im Land der
+   * Autobahn (world/baustelle-plan.js), die Tempo-Schilder auch (world/tempo-land.js) – jedes Teil wie das Land, in dem
+   * es steht: ccAt(s) (trip.countryAt; ein Ländercode gilt für alle Teile).
    */
-  bestellungen(s0, cc) {
+  bestellungen(s0, ccAt) {
+    const land = typeof ccAt === 'function' ? ccAt : () => ccAt;
     const phase = gelbPhase(s0);
-    const stil = bauStilName(cc);
-    const geraet = bauGeraet(cc);
-    const art = tempoArt(cc);
-    const out = [
-      ['bauSchild', s0 - BAUSTELLE.sign, { schild: bauSchildArt(cc) }],
-      ['speed', s0 - BAUSTELLE.limit, { limit: tempoZahl(BAUSTELLE.zone, art), art }],
-    ];
+    const tempo = (s, limit, bau = false) => {
+      const art = tempoArt(land(s));
+      return ['speed', s, { limit: limit === 'ende' ? limit : tempoZahl(limit, art), art, ...(bau ? { bau } : {}) }];
+    };
+    const out = [['bauSchild', s0 - BAUSTELLE.sign, { schild: bauSchildArt(land(s0 - BAUSTELLE.sign)) }], tempo(s0 - BAUSTELLE.limit, BAUSTELLE.zone)];
     for (let k = 0; k * 100 < BAU_LEN; k++) {
-      out.push(['baken', s0 + k * 100, { k, geraet }]);
-      out.push(['bauLeit', s0 + k * 100, { k, phase, stil }]);
+      const s = s0 + k * 100;
+      out.push(['baken', s, { k, geraet: bauGeraet(land(s)) }]);
+      out.push(['bauLeit', s, { k, phase, stil: bauStilName(land(s)) }]);
     }
-    out.push(['speed', s0 + BAU_LEN + 20, { limit: 'ende', art, bau: true }]);
+    out.push(tempo(s0 + BAU_LEN + 20, 'ende', true));
     return out;
   }
 
