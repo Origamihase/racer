@@ -312,6 +312,8 @@ try {
   await page.evaluate(() => __MA.pause());
   const p1 = await lies();
   await page.waitForTimeout(1500);
+  // (und wenigstens zwei Bilder der Spielschleife: Auf dem Server kam in 1,5 s oft keins, dann sagte der Vergleich nichts)
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const p2 = await lies();
   pruefe(p2.km === p1.km, `Wagen fährt in der Pause weiter: ${p1.km.toFixed(1)} → ${p2.km.toFixed(1)} m`);
   await page.evaluate(() => __MA.resume());
