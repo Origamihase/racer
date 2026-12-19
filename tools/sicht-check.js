@@ -190,8 +190,8 @@
     ui.photo('data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs=', 137, '14:32');
     ui.photos.pop();
     // (Touch, niedrige und schmale Fenster: auf dem Chat-Feld und, in der Drohnenansicht, auch auf dem Kärtchen darunter;
-    // schmal bis 480 px auch mit Tastatur – Code-Audit 11 R5-K2)
-    measure('Blitzerfoto', [['Blitzerfoto', S.HOMES.foto, ui.photoEl, { on: touch || H <= 560 || W <= 480 ? ['Chat', 'Tacho und Karte'] : [] }]]);
+    // schmal bis 480 px und hochkant bis 900 px auch mit Tastatur – Code-Audit 11 R5-K2, R6-L2)
+    measure('Blitzerfoto', [['Blitzerfoto', S.HOMES.foto, ui.photoEl, { on: touch || H <= 560 || W <= 480 || S.portraitNarrow(W, H) ? ['Chat', 'Tacho und Karte'] : [] }]]);
     clear();
 
     // 5) Rahmen: Hinweis und Streifen an den Rändern; die gekauften Abdeckungen mit Untertitel darüber
@@ -207,9 +207,9 @@
         ui.durchsage('Fräulein Kassandra', LONG.durchsage, 9, 'Bananensaftkönig');
         // (in Fenstern unter 1240 px Breite macht die Facecam dem Untertitel Platz, solange ein Rahmen sie nach
         // innen schiebt – dort darf er an ihrer Stelle stehen)
-        // (auf Touch und in schmalen Fenstern bis 480 px wartet der Hinweis unten in der Mitte, solange dort jemand
-        // spricht: style.css, Code-Audit 11 R4-X1)
-        measure('Rahmen und Durchsage', [['Rahmen-Hinweis ' + id, S.HOMES.rahmen, $('.rahmen-caption', ui.rahmenEl), { optional: touch || W <= 480 }], ['Untertitel durchsage', S.HOMES.untertitel, ui.subEl, { on: W < 1240 ? ['Facecam'] : [] }]]);
+        // (auf Touch, in schmalen Fenstern bis 480 px und hochkant bis 900 px wartet der Hinweis unten in der Mitte,
+        // solange dort jemand spricht: style.css, Code-Audit 11 R4-X1, R6-L2)
+        measure('Rahmen und Durchsage', [['Rahmen-Hinweis ' + id, S.HOMES.rahmen, $('.rahmen-caption', ui.rahmenEl), { optional: touch || W <= 480 || S.portraitNarrow(W, H) }], ['Untertitel durchsage', S.HOMES.untertitel, ui.subEl, { on: W < 1240 ? ['Facecam'] : [] }]]);
       }
       if (cover) {
         ui.nomi('Akku schwach. Bitte bald laden.', 4);

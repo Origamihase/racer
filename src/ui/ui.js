@@ -458,7 +458,8 @@ export class UI {
   facecamTarget() {
     const W = window.innerWidth;
     const H = window.innerHeight;
-    if (COARSE.matches && (H > W || H <= 500)) return null;
+    // (hochkant bis PORTRAIT_W auch mit Tastatur keine: wie auf Touch hochkant, sicht.js facecamWidth – Code-Audit 11 R6-L2)
+    if ((COARSE.matches && (H > W || H <= 500)) || portraitNarrow(W, H)) return null;
     const vh = H / 100;
     let w = Math.min(W * 0.22, H * 0.5, 440);
     let left = 14;

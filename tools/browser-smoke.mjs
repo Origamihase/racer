@@ -668,8 +668,10 @@ try {
   schritt = 'So steuerst du: Karte, Navi-Zeile und Gruß';
   const sichtCheck = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'sicht-check.js'), 'utf8');
   const karte = [];
-  // (mit Tastatur auch 390 × 844: Blitzerfoto und Kürbis-Rahmen lagen in schmalen Fenstern in der freien Sicht, R5-K2)
-  for (const [touch, formate] of [[true, [[390, 844], [844, 390]]], [false, [[360, 740], [390, 844], [1280, 720], [1024, 600], [667, 375]]]]) {
+  // (mit Tastatur auch 390 × 844: Blitzerfoto und Kürbis-Rahmen lagen in schmalen Fenstern in der freien Sicht, R5-K2;
+  // und hochkant über 480 px, 481 × 854 ohne und 768 × 1024 mit Platz für eine Facecam: Dort lagen Untertitel,
+  // Blitzerfoto, Rahmen-Hinweis und Kürbis in der freien Sicht, der Rahmen-Hinweis als Säule aus Buchstaben – R6-L2)
+  for (const [touch, formate] of [[true, [[390, 844], [844, 390]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
     const ctxH = await browser.newContext({ viewport: { width: formate[0][0], height: formate[0][1] }, ...(touch ? { isMobile: true, hasTouch: true } : {}) });
     const pH = await ctxH.newPage();
     pH.on('pageerror', (e) => fehler.push(`Seitenfehler (So steuerst du): ${e.message}`));
@@ -695,12 +697,14 @@ try {
           // (dazu der Hinweis auf den Käufer eines Rahmens, allein und mit Untertitel: In 360 × 740 mit Tastatur war er
           // 28 px breit, eine Säule aus Buchstaben durchs ganze Bild, der Untertitel lag darauf; Code-Audit 11 R4-X1 –
           // und Blitzerfoto und Kürbis-Rahmen: In 360 × 740 und 390 × 844 mit Tastatur lagen beide unten rechts in der
-          // freien Sicht; Code-Audit 11 R5-K2)
-          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.was.startsWith('Rahmen-Hinweis') || x.szene === 'Rahmen und Durchsage' || x.szene === 'Blitzerfoto' || x.szene === 'Rahmen kuerbis' || x.szene === 'Tacho und Karte');
+          // freien Sicht; Code-Audit 11 R5-K2 – und die Untertitel und alle Rahmen: hochkant über 480 px lagen sie in
+          // der freien Sicht; R6-L2)
+          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte');
         }, view);
         const wo = `${w} × ${h}${touch ? ' Touch' : ''}${view === 'drone' ? ' Drohne' : ''}`;
         pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
         pruefe(r.filter((x) => x.was.startsWith('Rahmen-Hinweis')).length >= 6, `${wo}: Rahmen-Hinweis nicht gemessen`);
+        pruefe(r.filter((x) => x.szene.startsWith('Untertitel')).length >= 5, `${wo}: Untertitel nicht gemessen`);
         pruefe(r.some((x) => x.was === 'Blitzerfoto' && x.kasten) && r.some((x) => x.was === 'Rahmen kuerbis strip-bottom'), `${wo}: Blitzerfoto oder Kürbis-Rahmen nicht gemessen`);
         pruefe(view !== 'drone' || r.some((x) => x.was === 'Tacho und Karte' && x.kasten), `${wo}: Tacho und Karte nicht gemessen`);
         for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
@@ -711,7 +715,7 @@ try {
   }
   pruefe(!karte.length, karte.join(' · '));
   pruefe(!fehler.length, `${fehler.length} Fehler`);
-  console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß (hochkant auch in der Drohne nicht auf Tacho und Karte), der Rahmen-Hinweis nicht in der freien Sicht und unter keinem Untertitel, Blitzerfoto und Kürbis nicht in der freien Sicht');
+  console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß (hochkant auch in der Drohne nicht auf Tacho und Karte), Untertitel, Rahmen-Hinweis, Blitzerfoto und Kürbis nicht in der freien Sicht und der Hinweis unter keinem Untertitel');
 
   // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
   // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im

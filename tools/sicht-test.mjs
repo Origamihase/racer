@@ -2,7 +2,7 @@
 // einzige Ausnahme und die drei Sprachdurchsagen des 19.11. Aufruf: node tools/sicht-test.mjs (Teil von „npm test“).
 // Der Browser-Teil (jede Einblendung gegen dasselbe Rechteck gemessen) ist tools/sicht-check.js.
 import { gameSource } from './lib/main-source.mjs';
-import { freeView, isNarrow, isCompact, chatBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID } from '../src/ui/sicht.js';
+import { freeView, isNarrow, isCompact, chatBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W } from '../src/ui/sicht.js';
 import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
 import { readFileSync } from 'node:fs';
@@ -28,6 +28,11 @@ const FORMATS = [
   ['Tablet hochkant', 820, 1180, true, true],
   ['Tablet hochkant', 834, 1194, true, true],
   ['Tablet hochkant', 1024, 1366, true, false],
+  // Fenster hochkant mit Tastatur über 480 px (Code-Audit 11, R6-L2): dieselben Plätze wie Touch hochkant
+  ['Fenster hochkant', 481, 854, false, true],
+  ['Fenster hochkant', 768, 1024, false, true],
+  ['Fenster hochkant', 900, 1200, false, true],
+  ['Fenster quadratisch', 800, 800, false, true],
 ];
 
 console.log('Freie Sicht: Rechteck, Streifen und Instrumente je Format');
@@ -37,12 +42,21 @@ for (const [name, W, H, touch, narrow] of FORMATS) {
   console.log(`  ${tag}: frei ${px(f)} (${Math.round((100 * f.top) / H)} % bis ${Math.round((100 * f.bottom) / H)} % der Höhe), Streifen oben ${f.top} px, unten ${H - f.bottom} px`);
   check(isNarrow(W, H) === narrow, `${tag}: Streifen ${narrow ? 'unter' : 'zwischen'} den Feldern`);
   check(f.right - f.left >= 0.3 * W && f.bottom - f.top >= H / 3, `${tag}: die freie Sicht ist mindestens 30 % breit und ein Drittel hoch`);
-  if (!touch) check(f.top <= 0.2 * H && f.bottom >= 0.88 * H - 0.5, `${tag}: frei von höchstens 20 % bis mindestens 88 % der Höhe`);
+  // (schmal beginnt sie unter den Feldern, darum dort nur unten)
+  if (!touch) check((narrow || f.top <= 0.2 * H) && f.bottom >= 0.88 * H - 0.5, `${tag}: frei ${narrow ? '' : 'von höchstens 20 % '}bis mindestens 88 % der Höhe`);
   if (W / H > 1.7 && !touch) check(f.top <= 0.162 * H, `${tag}: auf 16:9 und breiter beginnt die freie Sicht bei höchstens 16 %`);
   if (!narrow) {
     check(f.left >= 14 + infoWidth(W, H) && f.right <= W - 14 - chatWidth(W, H), `${tag}: Info-Feld und Chat liegen neben der freien Sicht`);
     check(stripWidth(W, H) >= NARROW_MID, `${tag}: der Streifen oben ist mindestens ${NARROW_MID} px breit (${Math.round(stripWidth(W, H))} px)`);
-  } else check(f.top >= chatBottom(H), `${tag}: die freie Sicht beginnt unter dem Chat`);
+  } else {
+    check(f.top >= chatBottom(H), `${tag}: die freie Sicht beginnt unter dem Chat`);
+    // schmal reicht sie bis an die Rahmen-Streifen der Ränder (7,5 % der Höhe), nicht darüber – auch unten: In hohen
+    // Fenstern ist der Streifen höher als der der Untertitel (900 × 1200: 90 px; Code-Audit 11, R6-L2)
+    const rand = 0.075 * H;
+    check(f.left >= rand && f.right <= W - rand && f.top >= rand && f.bottom <= H - rand, `${tag}: die freie Sicht lässt die Rahmen-Streifen der Ränder frei (${Math.round(rand)} px)`);
+  }
+  // hochkant bis PORTRAIT_W keine Facecam, wie auf Touch hochkant (ui.js facecamTarget; Code-Audit 11, R6-L2)
+  if (portraitNarrow(W, H)) check(facecamWidth(W, H) === 0, `${tag}: hochkant keine Facecam`);
   // Drohne: Der eigene Wagen liegt in der freien Sicht. Auf dem Handy ist dafür kein Platz: Quer reicht der Wagen bis
   // 92 % der Höhe, hochkant stehen darunter gleich die Knöpfe – dort liegt sein unterster Rand (Stoßstange, Schatten)
   // im Streifen unten, wenn ein Untertitel drei Zeilen braucht. Mehr als ein Drittel des Wagens darf es nie sein.
@@ -183,6 +197,52 @@ check(all.includes(browser.match(/const BREIT = '([^']+)';/)[1]), 'die Sprachdur
   const layout = lauf.indexOf('ui.layout()');
   const leser = [...lauf.matchAll(/hud-narrow|hint-oben|ui\.hud\.class(Name|List)/g)].map((m) => m.index);
   check(lauf.length < src.length && layout > 0 && leser.length > 0 && leser.every((i) => i > layout), 'sicht-check.js: __sichtCheck liest die Lage des HUD (hud-narrow …), bevor es ui.layout() ruft');
+}
+
+// style.css und sicht.js rechnen mit denselben Grenzen (Code-Audit 11, R6-L2): Die Regeln, die mit Tastatur in schmalen
+// Fenstern Untertitel, Blitzerfoto, Rahmen-Hinweis und Kürbis an die Plätze von Touch hochkant legen, gelten genau dort,
+// wo sicht.js die freie Sicht bis an die Ränder rechnet (W ≤ 480 oder portraitNarrow). Bis Runde 6 galten sie nur bis
+// 480 px; hochkant darüber (481 × 854 bis 900 × 1200) lagen 11 bis 16 Einblendungen je Format in der freien Sicht.
+console.log('style.css und sicht.js: dieselben Grenzen');
+{
+  const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  /** Gilt die Media-Query q in einem Fenster W × H mit Maus und Tastatur? (nur die Formen, die style.css nutzt) */
+  const gilt = (q, W, H) =>
+    q.split(',').some((teil) =>
+      [...teil.matchAll(/\(([a-z-]+):\s*([^)]+)\)/g)].every(([, k, v]) => {
+        const n = parseFloat(v);
+        if (k === 'max-width') return W <= n;
+        if (k === 'min-width') return W >= n;
+        if (k === 'max-height') return H <= n;
+        if (k === 'min-height') return H >= n;
+        if (k === 'orientation') return (H >= W) === (v.trim() === 'portrait');
+        if (k === 'pointer') return v.trim() === 'fine';
+        if (k === 'max-aspect-ratio') return W / H <= eval(v);
+        if (k === 'min-aspect-ratio') return W / H >= eval(v);
+        throw new Error('sicht-test: unbekannte Media-Query ' + k);
+      }),
+    );
+  const bloecke = [];
+  for (let i = css.indexOf('@media'); i >= 0; i = css.indexOf('@media', i + 1)) {
+    const auf = css.indexOf('{', i);
+    let tiefe = 1;
+    let j = auf + 1;
+    for (; j < css.length && tiefe; j++) tiefe += css[j] === '{' ? 1 : css[j] === '}' ? -1 : 0;
+    bloecke.push({ q: css.slice(i + 6, auf).trim(), body: css.slice(auf + 1, j - 1) });
+  }
+  const PLATZ = /\.photo\b|\.rahmen-caption|\.bottom-strip|\.strip-bottom/;
+  const schmal = bloecke.filter((b) => PLATZ.test(b.body) && /\(max-width: 480px\)/.test(b.q) && !/height|pointer/.test(b.q));
+  check(schmal.length >= 4, `style.css: ${schmal.length} Blöcke legen Untertitel, Foto, Rahmen-Hinweis und Kürbis in schmalen Fenstern um`);
+  const falsch = [];
+  for (const b of schmal) {
+    for (let W = 300; W <= 1300; W += 20) {
+      for (let H = 300; H <= 1500; H += 25) {
+        const soll = W <= 480 || portraitNarrow(W, H);
+        if (gilt(b.q, W, H) !== soll && falsch.length < 4) falsch.push(`@media ${b.q} in ${W} × ${H}: ${soll ? 'gilt nicht' : 'gilt'}`);
+      }
+    }
+  }
+  check(!falsch.length, `style.css: diese Blöcke gelten genau, wo sicht.js schmal rechnet (W ≤ 480 oder hochkant bis ${PORTRAIT_W} px)${falsch.length ? ' – ' + falsch.join('; ') : ''}`);
 }
 
 if (fails) {

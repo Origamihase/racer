@@ -26,7 +26,7 @@ export const HOMES = {
   kamera: 'Streifen unten: Schildchen der Kamera, solange dort niemand spricht',
   funkloch: 'im Chat-Feld (ohne Chat: als Hinweis im Streifen oben)',
   steuerung: 'Ecke unten links, wo sonst die Facecam steht (Touch und hochkant: auf dem Chat-Feld, der Streifen oben rückt darunter)',
-  foto: 'Ecke unten rechts unter dem Mittelbildschirm (Touch und schmale Fenster bis 480 px: auf dem Chat-Feld)',
+  foto: 'Ecke unten rechts unter dem Mittelbildschirm (Touch, schmale Fenster bis 480 px und hochkant bis 900 px: auf dem Chat-Feld)',
   rahmen: 'Rand unten rechts: wer den Rahmen gekauft hat',
   tacho: 'nur Drohnenansicht, rechte Spalte unter dem Chat (hochkant: über dem Chat): Tacho des Mittelbildschirms',
   karte: 'nur Drohnenansicht, neben oder unter dem Tacho: Navi-Karte des Mittelbildschirms (Route, Ausfahrt, Ziel)',
@@ -53,8 +53,11 @@ const BAR = { normal: 86, compact: 73, small: 83, portrait: 66, lift: 4 };
 /** Kompakte Maße: niedrige Fenster (Handy quer) und schmale (Handy hochkant) – wie die Media-Queries in style.css. */
 export const isCompact = (W, H) => H <= 560 || W <= 480;
 
+/** Hochformat wie in style.css (orientation: portrait): auch ein quadratisches Fenster. */
+export const portrait = (W, H) => H >= W;
+
 /** Breite des Chat-Felds (style.css .chat). */
-export const chatWidth = (W, H) => (W <= 760 && H > W ? 0.42 * W : Math.min(310, 0.3 * W));
+export const chatWidth = (W, H) => (W <= 760 && portrait(W, H) ? 0.42 * W : Math.min(310, 0.3 * W));
 
 /** Unterkante des Chat-Felds bei voller Höhe (style.css .chat: max-height). */
 export const chatBottom = (H) => Math.max(98, 0.23 * H);
@@ -66,7 +69,7 @@ export const chatBottom = (H) => Math.max(98, 0.23 * H);
  * wüchse.
  */
 export const PORTRAIT_W = 900;
-export const portraitNarrow = (W, H) => H > W && W <= PORTRAIT_W;
+export const portraitNarrow = (W, H) => portrait(W, H) && W <= PORTRAIT_W;
 
 /** Breite des Info-Felds, wie es höchstens wird. */
 export function infoWidth(W, H) {
@@ -77,8 +80,12 @@ export function infoWidth(W, H) {
 /** Unter dieser Breite der Mitte rückt der Streifen unter die Felder. */
 export const NARROW_MID = 200;
 
-/** Breite der Facecam unten links (ui.js facecamTarget); auf kleinen Formaten gibt es sie nicht. */
-export const facecamWidth = (W, H) => (isCompact(W, H) ? 0 : Math.min(0.22 * W, 0.5 * H, 440));
+/**
+ * Breite der Facecam unten links (ui.js facecamTarget); auf kleinen Formaten gibt es sie nicht, hochkant bis PORTRAIT_W
+ * auch mit Tastatur nicht (wie auf Touch hochkant: Dort reicht die freie Sicht bis an die Ränder, und der Streifen
+ * unten ist so breit wie das Fenster – Code-Audit 11, R6-L2).
+ */
+export const facecamWidth = (W, H) => (isCompact(W, H) || portraitNarrow(W, H) ? 0 : Math.min(0.22 * W, 0.5 * H, 440));
 
 /** Platz zwischen Info-Feld und Chat für den oberen Streifen (mit den Höchstmaßen der Felder). */
 export const stripWidth = (W, H) => W - 4 * PAD - infoWidth(W, H) - chatWidth(W, H);
@@ -117,7 +124,9 @@ export function freeView(W, H, { touch = false, narrow = isNarrow(W, H) } = {}) 
   const strip = compact ? (W <= SMALL_W ? STRIP.small : STRIP.compact) : stripWidth(W, H) >= WIDE_MID ? STRIP.wide : STRIP.normal;
   const top = narrow ? chatBottom(H) + 10 + STRIP.narrow : strip;
   const bar = !compact ? BAR.normal : touch && W <= SMALL_W ? BAR.small : BAR.compact;
-  const bottom = touch && H > W ? H - touchTop(W, H) + BAR.lift - BAR.portrait : H - bar;
+  // (schmal auch unten nicht über den Rahmen-Streifen: In hohen Fenstern ist er höher als der Streifen der Untertitel,
+  // in 900 × 1200 90 px – Code-Audit 11, R6-L2)
+  const bottom = touch && portrait(W, H) ? H - touchTop(W, H) + BAR.lift - BAR.portrait : H - (narrow ? Math.max(bar, edge) : bar);
   // auf ganze Pixel nach innen gerundet: Was an einem Streifen endet, berührt das Rechteck nicht
   return { left: Math.ceil(left), top: Math.ceil(top), right: Math.floor(right), bottom: Math.floor(bottom) };
 }

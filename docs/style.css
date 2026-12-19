@@ -203,9 +203,12 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
    wäre er dann zu schmal für einen langen Satz: dort macht ihm die Facecam so lange Platz, ui.js facecamTarget). */
 .bottom-strip { position: absolute; left: 0; right: 0; bottom: 10px; margin-inline: auto; width: fit-content; max-width: min(820px, calc(100vw - 2 * (min(22vw, 50vh, 440px) + 28px)));
   display: flex; align-items: flex-end; justify-content: center; gap: 8px; z-index: 4; }
-/* schmale Fenster (W ≤ 480, sicht.js isCompact): Dort steht keine Facecam (facecamWidth 0), ihre Spalten brauchen nicht
-   frei zu bleiben – sonst bricht schon OMIs Gruß dreizeilig um und reicht in die freie Sicht (Code-Audit 11, W3) */
-@media (max-width: 480px) { .bottom-strip { max-width: min(820px, calc(100vw - 2 * 28px)); } }
+/* schmale Fenster (W ≤ 480, sicht.js isCompact) und hochkant bis 900 px (sicht.js portraitNarrow; dort reicht die freie
+   Sicht bis an die Rahmen-Streifen der Ränder): Dort steht keine Facecam (facecamWidth 0; hochkant ab 764 px macht sie
+   dem Streifen Platz, solange er auf ihr liegt: ui.js facecamTarget), ihre Spalten brauchen nicht frei zu bleiben –
+   sonst bricht schon OMIs Gruß dreizeilig um und reicht in die freie Sicht (Code-Audit 11, W3; R6-L2: in 481 × 854 mit
+   Tastatur fünf Zeilen hoch) */
+@media (max-width: 480px), (max-width: 900px) and (orientation: portrait) { .bottom-strip { max-width: min(820px, calc(100vw - 2 * 28px)); } }
 @media (min-width: 1240px) and (min-height: 561px) {
   .hud:has(.rahmen:not(.corner-only) .strip-left, .stamp-frame) .bottom-strip { max-width: min(820px, calc(100vw - 2 * (min(22vw, 50vh, 440px) + 7.5vh + 38px))); }
 }
@@ -416,10 +419,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .photo-cap { font-weight: 800; margin-top: 6px; font-size: clamp(12.5px, 0.95vw, 14px); line-height: 1.25; white-space: nowrap; }
 .photo-sub { font-size: clamp(9.5px, 6cqw, 12px); line-height: 1.25; color: #555; white-space: nowrap; }
 @keyframes photoin { from { transform: translateX(120%) rotate(12deg); } }
-/* schmale Fenster (W ≤ 480, sicht.js isCompact) auch mit Tastatur: unten rechts lag es in der freien Sicht (360 × 740:
-   bis 300 px nach links und 557 px hinauf). Dort steht es wie auf Touch hochkant oben rechts auf dem Chat-Feld, kompakt
-   (Code-Audit 11 R5-K2; die Touch-Regeln darunter gelten weiter) */
-@media (max-width: 480px) {
+/* schmale Fenster (W ≤ 480, sicht.js isCompact) und hochkant bis 900 px (portraitNarrow) auch mit Tastatur: unten
+   rechts lag es in der freien Sicht (360 × 740: bis 300 px nach links und 557 px hinauf). Dort steht es wie auf Touch
+   hochkant oben rechts auf dem Chat-Feld, kompakt (Code-Audit 11 R5-K2, R6-L2; die Touch-Regeln darunter gelten weiter) */
+@media (max-width: 480px), (max-width: 900px) and (orientation: portrait) {
   .photo { top: 14px; right: 14px; bottom: auto; width: min(220px, 40vw); padding: 6px 6px 8px; z-index: 6; }
   .photo-cap, .photo-sub { white-space: normal; }
   .photo-cap { font-size: 13px; margin-top: 4px; }
@@ -461,9 +464,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .hud:has(> .photo:not(.hidden)) .rahmen-caption { visibility: hidden; }
 /* schmale Fenster (W ≤ 480, sicht.js isCompact) auch mit Tastatur: Die Spalte des Chats ist dort kaum breiter als der
    Rahmen-Streifen, der Hinweis war 28 px breit, brach nach jedem Buchstaben um und reichte als Säule durchs ganze Bild;
-   der Untertitel lag darauf (Code-Audit 11 R4-X1). Wie auf Touch: unten in der Mitte, und er wartet, solange dort
-   jemand spricht (die Touch-Regeln darunter gelten weiter) */
-@media (max-width: 480px) {
+   der Untertitel lag darauf (Code-Audit 11 R4-X1; hochkant bis 900 px ebenso, eine Säule 46 bis 96 px breit: R6-L2). Wie
+   auf Touch: unten in der Mitte, und er wartet, solange dort jemand spricht (die Touch-Regeln darunter gelten weiter) */
+@media (max-width: 480px), (max-width: 900px) and (orientation: portrait) {
   .rahmen-caption { left: 0; right: 0; bottom: 10px; margin-inline: auto; width: fit-content; max-width: calc(100vw - 2 * 28px); text-align: center; background: rgba(0,0,0,0.82); }
   .hud:has(.bottom-strip > :not(.hidden)) .rahmen-caption { visibility: hidden; }
 }
@@ -489,10 +492,11 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .rahmen.corner-only .strip-top, .rahmen.corner-only .strip-left, .rahmen.corner-only .strip-right { display: none; }
 .rahmen.corner-only .strip-bottom { left: auto; width: 17vmin; height: 16vmin; font-size: 13vmin; right: 4vmin; bottom: 22vh; background: none; }
 .rahmen-kuerbis .strip-bottom span:not(:first-child) { display: none; }
-/* schmale Fenster (W ≤ 480) auch mit Tastatur: 17vmin groß, 22 % der Höhe über dem Rand lag der Kürbis in der freien
-   Sicht. Dort steht er wie auf Touch hochkant klein im Rand unten rechts (ohne Knöpfe: --touch-top 8 px), Untertitel
-   und Rahmen-Hinweis links daneben (Code-Audit 11 R5-K2; die Touch-Regeln darunter gelten weiter) */
-@media (max-width: 480px) {
+/* schmale Fenster (W ≤ 480) und hochkant bis 900 px auch mit Tastatur: 17vmin groß, 22 % der Höhe über dem Rand lag
+   der Kürbis in der freien Sicht. Dort steht er wie auf Touch hochkant klein im Rand unten rechts (ohne Knöpfe:
+   --touch-top 8 px), Untertitel und Rahmen-Hinweis links daneben (Code-Audit 11 R5-K2, R6-L2; die Touch-Regeln darunter
+   gelten weiter) */
+@media (max-width: 480px), (max-width: 900px) and (orientation: portrait) {
   :root { --pk: min(13vmin, 88px, calc(7.5vh - 8px)); }
   .rahmen.corner-only .strip-bottom { width: var(--pk); height: var(--pk); font-size: calc(var(--pk) * 0.78); right: 12px; bottom: calc(var(--touch-top) + 4px); }
   .hud:has(.rahmen-kuerbis) .bottom-strip, .rahmen-kuerbis .rahmen-caption { right: calc(var(--pk) + 20px); max-width: calc(100vw - var(--pk) - 48px); }
