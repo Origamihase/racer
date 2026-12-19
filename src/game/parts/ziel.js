@@ -2,7 +2,7 @@
 // Rechnung und BrunnenTV.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
-import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto } from '../../util.js';
+import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus } from '../../util.js';
 import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
@@ -788,7 +788,7 @@ export class ZielPart {
     this.tally.kwh = (this.tally.kwh || 0) + kwh;
     if (!this.over) this.ui.money(-euro, 'Ladestrom');
     if (quiet) return { kwh, euro };
-    const left = this.money < 0 ? ` – die Stream-Kasse steht jetzt bei ${fmtKonto(this.money)}.` : ' – auf die Stream-Rechnung.';
+    const left = kontoMinus(this.money) ? ` – die Stream-Kasse steht jetzt bei ${fmtKonto(this.money)}.` : ' – auf die Stream-Rechnung.';
     const where = name ? ` (${name})` : '';
     // im Ausland in der Währung der Säule und umgerechnet: „71,3 kWh × 0,72 CHF/kWh = 51,30 CHF ≈ 55,16 €“
     const sum = price.cur === 'EUR' ? fmtCent(euro) : `${fmtWaehrung(kwh * price.local, price.cur)} ≈ ${fmtCent(euro)}`;
@@ -820,7 +820,7 @@ export class ZielPart {
       return;
     }
     const what = damageCount(b.hits, b.marks, b.front).replace(/ · ([^·]*)$/, ' und $1').replaceAll(' · ', ', ');
-    const left = this.money < 0 ? ` – die Stream-Kasse steht jetzt bei −${fmtCent(-this.money)}.` : ' – bezahlt aus der Stream-Kasse.';
+    const left = kontoMinus(this.money) ? ` – die Stream-Kasse steht jetzt bei ${fmtKonto(this.money)}.` : ' – bezahlt aus der Stream-Kasse.';
     this.bot('james', `Werkstatt-Rechnung für Runde ${b.n}: ${fmtEuro(paid)} für ${what}` + left);
     this.later(1.2, () => this.chat(this.chatLine(CHAT.reparatur)));
   }

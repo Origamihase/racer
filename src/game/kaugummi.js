@@ -23,7 +23,7 @@
 // Eigener Zufall (mulberry32, je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
 import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES, SCHOENNBRUN } from '../data.js';
-import { mulberry32, fmtEuro, fmtCent } from '../util.js';
+import { mulberry32, fmtEuro, fmtCent, kontoStand } from '../util.js';
 import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
@@ -303,7 +303,7 @@ export class Kaugummi {
     this.tipped.add(o.sec);
     // ohne Kleingeld für die billigste Wette hier kein Tipp (die Runde ginge ohnehin nicht los)
     const billig = Math.min(...this.wettenFor(o.a).map((w) => Kaugummi.kosten(w)));
-    if (!canBuy((g.save?.wallet || 0) + g.money, billig)) return;
+    if (!canBuy(kontoStand(g.save?.wallet, g.money), billig)) return;
     const m = Math.max(50, Math.round(o.d / 10) * 10);
     g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m }), 'info', 'kaugummi');
     const name = viewerNameAt(this.n++);
@@ -319,7 +319,7 @@ export class Kaugummi {
     const cost = Kaugummi.kosten(w);
     // im Minus (gespeichertes Guthaben samt Kasse dieses Streams) bleibt er zu; im Plus reicht es vielleicht nicht für
     // die Wette – dann sagt der Rand nur „Kein Kleingeld“, nicht „Im Minus“ (das wäre falsch)
-    const konto = (g.save?.wallet || 0) + g.money;
+    const konto = kontoStand(g.save?.wallet, g.money);
     if (!canBuy(konto, cost)) {
       this.done.add(sec);
       g.ui.dropKey('kaugummi');

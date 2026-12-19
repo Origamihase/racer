@@ -225,10 +225,40 @@ const NB = ' ';
   // HUD: das Guthaben, gespeichert und Kasse dieses Streams zusammen, mit fmtKonto und der Klasse minus; die Regeln dazu
   // stehen im Stylesheet
   const ui = src('src/ui/ui.js');
-  ok(/const konto = g\.save\.wallet \+ g\.money;\s+const money = fmtKonto\(konto\);[\s\S]{0,200}this\.moneyRow\.classList\.toggle\('minus', kontoMinus\(konto\)\)/.test(ui), 'HUD: Guthaben nicht gespeichert + Kasse, ohne fmtKonto oder ohne Klasse minus');
+  ok(/const konto = kontoStand\(g\.save\.wallet, g\.money\);\s+const money = fmtKonto\(konto\);[\s\S]{0,200}this\.moneyRow\.classList\.toggle\('minus', kontoMinus\(konto\)\)/.test(ui), 'HUD: Guthaben nicht gespeichert + Kasse, ohne fmtKonto oder ohne Klasse minus');
   ok(/state === 'drive' \|\| state === 'charge' \? game : null/.test(src('src/main.js')), 'HUD: rechnet nach dem Ende des Streams weiter (Kasse doppelt im Guthaben)');
   const css = src('docs/style.css');
   for (const rule of ['.stat-val.minus', '.title-stats .minus', '.wallet.minus', '.over-money .konto.minus', '.sum .v.minus']) ok(css.includes(rule), `style.css: Regel ${rule} fehlt`);
+}
+
+// --- 1f. Konto auf den Cent (Audit 11 R10-G1) -------------------------------------------------------------------------
+// Die Kasse eines Streams ist eine Summe von Gleitkommazahlen (1 + 2 + 13,37 € sind 16,369999…): Was im Stream nach dem
+// Konto entscheidet oder es nennt, nimmt es auf den Cent, wie das HUD es zeigt (kontoStand, kontoMinus) – sonst hieß es bei
+// „0,00 €“ im HUD am Automaten „Im Minus“ und bei James „−0,00 €“.
+{
+  const { kontoStand } = await import('../src/util.js');
+  const krumm = 1 + 2 + 13.37; // 16,369999999999997
+  const ks = typeof kontoStand === 'function' ? kontoStand(-16.37, krumm) : 'fehlt';
+  ok(-16.37 + krumm < 0 && ks === 0 && kontoStand(undefined, 2.5) === 2.5, `kontoStand(−16,37 €, 1 + 2 + 13,37 €): ${ks}`);
+  // die ganze Art im Quelltext: keine Summe aus Guthaben und Kasse ohne kontoStand, kein Minus der Kasse ohne kontoMinus
+  const files = ['src/ui/ui.js', 'src/ui/menus.js', 'src/game/game.js', 'src/game/kaugummi.js', 'src/game/gags.js', 'src/game/memes.js', 'src/game/studio.js', 'src/game/wetten.js', 'src/game/lava.js', 'src/game/akku.js', ...['ziel', 'stream', 'ereignisse', 'spur-wetter', 'spezial'].map((f) => `src/game/parts/${f}.js`)];
+  for (const f of files) {
+    const t = src(f);
+    const roh = t.match(/wallet(\s*\|\|\s*0\))?\s*\+\s*(g|this|game)\.money\b|\b(g|this|game)\.money\s*<\s*(0\b|amount\b)/g) || [];
+    ok(!roh.length, `${f}: Konto ungerundet verglichen oder summiert: ${roh.join(' | ')}`);
+  }
+  // James nach der Werkstatt-Rechnung, wenn die Kasse damit genau auf null steht: kein „−0,00 €“
+  const S = makeStream({ seed: 5, endless: true });
+  const g = S.game;
+  S.step(2);
+  const bills = [];
+  g.bot = (who, text) => bills.push(text);
+  g.money = REPARATUR.bump - 1e-12; // (der Rest einer langen Summe von Spenden)
+  const b = { n: 1, income: 0, hits: 1, marks: 0, front: 0, extra: 0, laden: 0, kwh: 0 };
+  g.billDue = b;
+  g.payBill(b);
+  const james = bills.find((x) => /Werkstatt-Rechnung/.test(x)) || '';
+  ok(g.money < 0 && /bezahlt aus der Stream-Kasse\.$/.test(james) && !/−0,00/.test(james), `Werkstatt bei Kasse 0,00 €: ${james}`);
 }
 
 // --- 1e. Die alten Kappungen sind fort -----------------------------------------------------------------------------

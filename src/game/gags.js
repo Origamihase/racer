@@ -6,7 +6,7 @@
 // Chats) und rührt Geld und Stimmung nur an, wo die Welt mitspielt (Schranke, Laden). So verläuft ein Stream mit den
 // Gags genauso wie ohne sie – die Prüfstände mit festem Zufall (journey-, geld-, ansagen-test) bleiben, wie sie sind.
 import { BOTS, SCHOENNBRUN, GAGS, viewerNameAt, fillTemplate, canBuy } from '../data.js';
-import { fmtCent, fmtNum } from '../util.js';
+import { fmtCent, fmtNum, kontoStand } from '../util.js';
 import { folge } from '../zufall.js';
 import { schrankeOf } from '../world/xxl/schranke.js';
 import { places } from '../map/graph.js';
@@ -435,7 +435,7 @@ export class StreamGags {
     M.next = g.t + MITLEID.gap;
     // bezahlt wird aus der Kasse des Streams; im Minus kauft Mini Adam nichts (data.js canBuy: das gespeicherte Guthaben
     // samt der Kasse dieses Streams, wie es die Abrechnung buchen würde)
-    if (g.money < amount || !canBuy((g.save?.wallet || 0) + g.money, amount)) return;
+    if (kontoStand(0, g.money) < amount || !canBuy(kontoStand(g.save?.wallet, g.money), amount)) return;
     // bezahlt aus der Kasse des Streams: eine Zeile der Abrechnung (bei den Abzügen), die Stimmung steigt
     g.money -= amount;
     g.breakdown['Mitleidskäufe'] = (g.breakdown['Mitleidskäufe'] || 0) - amount;
