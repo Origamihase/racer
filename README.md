@@ -79,8 +79,12 @@ es mit <kbd>F</kbd> oder dem Knopf „Vollbild“ (auf dem iPhone über Teilen �
   (Rosen, Cocktails, Pappkartons …), Funklöcher, Polizei Gifhorn, Blitzer mit Polaroid,
   Brunnen und die blaue Plüsch-Elsa mit Krönchen und Schärpe am Straßenrand, Bananensaft und Koriander – und ab und zu ein lächerliches
   „5 Cent, wenn du …“-Angebot, auf das Mini Adam natürlich nie eingeht (der Chat legt höchstens 2 Cent drauf).
-- **You had 5 Jobs:** Pro Fahrt fünf kleine Aufgaben. Für jede verspricht ein Zuschauer eine Spende
-  („Wenn du 200 km/h fährst, spende ich 20 €!“), für alle fünf legt noch jemand ordentlich drauf.
+- **You had 5 Jobs:** Wie im echten Format ruft Mini Adam kurz nach dem Start „Five Jobs!“ aus: fünf Aufgaben, alle
+  im selben Stream. Drei davon muss man angehen (sauber durch eine Baustelle, die Lava
+  überleben, am Kaugummiautomaten ziehen, eine Folge BrunnenTV unterwegs, dem Drängler Platz machen …). Für jeden Job
+  verspricht ein Zuschauer eine Spende, für alle fünf legt noch jemand ordentlich drauf – endet der Stream vorher, ist
+  gescheitert, was offen ist. Der Chat wettet Kanalpunkte, meist gegen Mini Adam (der Stand steht am Rand, das
+  Ergebnis im Abspann), und jeder Rempler bringt eine schriftliche Missbilligung.
 - **Shop:** Mit den Stream-Einnahmen rüstest du den Tesla auf: Beschleunigung, Tempo-Freischaltung,
   Akku-Puffer, Stream-Technik, Sportreifen, Sportfahrwerk, Sportbremsen, Plüsch-Polster, Wischer-Firmware (Beta),
   Radarwarner, Satelliten-Schüssel, Linke-Spur-Sammelaktion, Wackel-Elsa, Warnweste und Konfetti-Kanone. Blitzer

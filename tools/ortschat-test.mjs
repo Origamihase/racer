@@ -78,12 +78,12 @@ const orteGesehen = new Set();
 // Die Streams ab Erlensee bleiben in Deutschland, mit deutschen Zielen: Die Zeilen der Länder liefen nie, und keine
 // Prüfung merkte, wenn sie ganz fehlten (Code-Audit 9, Befund WT12, 16.12.2026). Der dritte Stream beginnt deshalb in
 // Bocholt an der Grenze: Das Navi-Ziel liegt bald in den Niederlanden (eine Zeile auf dem Weg dorthin), dann fährt
-// der Wagen dort (Zeilen im Land). Fährt er mit einem anderen Keim nicht mehr hinüber, braucht er einen neuen (seit dem
-// Ziel-Takt vom 19.12.2026: von 30 Keimen fahren 8 in 15 Minuten hinüber, Keim 3 am längsten; seit dem Zwischenstopp,
-// 19.12.2026, Keim 13: einer der Keime 1 bis 16 mit Zeilen dort und auf dem Weg, und mit einer Abstimmung).
+// der Wagen dort (Zeilen im Land). Gezählt über zehn Streams zu 15 Minuten (Keime 1 bis 10): Ob ein einzelner Stream
+// hinüberfährt, hängt am Zufall der Gebote, und jede neue Stelle im Spiel verschob ihn (bis 19.12.2026 ein Keim, der
+// dreimal neu gesucht werden musste: Ziel-Takt, Zwischenstopp, Five Jobs; gemessen 19.12.2026: 12× dort, 2× auf dem Weg).
 const bocholt = places.findIndex((p) => p.key === 'Bocholt');
 const land = { hier: 0, weg: 0, zeilen: 0 };
-for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], [13, 15, bocholt]]) {
+for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => [k, 15, bocholt])]) {
   const { sim, rec } = lauf(seed, mins, ort);
   const chat = sim.log.chat;
   if (ort < 0) gezeigt += rec.length;
@@ -127,6 +127,6 @@ ok(land.hier >= 1 && land.weg >= 1, `Zeilen der Länder ab Bocholt: ${land.hier}
   ok(a.sim.log.chat.length === sb.log.chat.length, 'mit Ortsgedächtnis schreibt der Chat mehr oder weniger Zeilen');
 }
 
-console.log(`  Ortsgedächtnis: ${gezeigt} Zeilen in zwei Streams à 45 min (${drinN} im Ort selbst; ${orteGesehen.size} Orte und Länder), jede zur rechten Zeit und einmal · ab Bocholt in 15 min ${land.zeilen} Zeilen, aus dem Land ${land.hier}× dort und ${land.weg}× auf dem Weg dorthin`);
+console.log(`  Ortsgedächtnis: ${gezeigt} Zeilen in zwei Streams à 45 min (${drinN} im Ort selbst; ${orteGesehen.size} Orte und Länder), jede zur rechten Zeit und einmal · ab Bocholt in zehn Streams à 15 min ${land.zeilen} Zeilen, aus dem Land ${land.hier}× dort und ${land.weg}× auf dem Weg dorthin`);
 console.log(`ortschat-test: ${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);
