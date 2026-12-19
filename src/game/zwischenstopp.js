@@ -47,7 +47,7 @@ export const ZWISCHEN_TEXT = {
   // (wer abstimmt, schreibt nur die Zahl – manchmal mit Nachdruck)
   stimme: ['{n}', '{n}', '{n}', '{n}', '{n}!', '{n} {n} {n}', '{n}!!!'],
   // nach dem Ruf, vor dem Ergebnis (Belege: ul7OBS7nqoM 1:37:42, der Chat ist sich nicht einig)
-  chat: ['Zwischenstopp? Sehr gut 👍', 'Endlich BrunnenTV unterwegs', 'Der Chat ist sich wieder nicht einig 😂', 'Kanalpunkte haben das verfälscht'],
+  chat: ['Zwischenstopp? Sehr gut 👍', 'Endlich BrunnenTV unterwegs', 'Der Chat ist sich wieder nicht einig 😂'],
   // knapp: Gleichstand, die letzte Nachricht entscheidet (ul7OBS7nqoM 1:37:42)
   knapp: 'Gleichstand im Chat! Die letzte Nachricht entscheidet: {ort}.',
   ergebnis: 'Der Chat hat gewählt: {ort} mit {n} Stimmen.',
