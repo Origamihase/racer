@@ -642,11 +642,15 @@ export class StreamPart {
     let line = null;
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
+    // (beginnt eine Szene, während der Satz in der Sprachausgabe wartet, entfällt er dort: wortlaut null – wie
+    // Game.syncRuf, Code-Audit 11 R25-M1)
+    const frei = () => !this.tv && !this.charging && !this.automat;
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,
+      wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
-        if (this.tv || this.charging || this.automat) return;
+        if (!frei()) return;
         this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
         line = this.ui.adam(text, d + 0.8);
         if (dann) dann(d);

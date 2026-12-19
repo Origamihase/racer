@@ -559,11 +559,16 @@ export class Game {
     // (wie jede Stimme: Das Sprachstudio fängt nichts Neues an, eine Sprachdurchsage wartet, das Radio wird leise)
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
+    // (wartet der Ruf in der Sprachausgabe hinter einem Satz, und bis dahin beginnt eine Szene – Kaugummiautomat,
+    // Laden –, entfällt er: wortlaut null. Code-Audit 11 R25-M1, 19.12.2026: onStart kehrte nur zurück, der Satz lief
+    // trotzdem – Mini Adam rief den Code ohne Untertitel in die Szene, und niemand schrieb ihn zurück; wie R24-D1)
+    const frei = () => !this.tv && !this.charging && !this.automat;
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,
+      wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
-        if (this.tv || this.charging || this.automat) return;
+        if (!frei()) return;
         this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
         line = this.ui.adam(text, d + 0.8);
         this.syncChat(code, d);
