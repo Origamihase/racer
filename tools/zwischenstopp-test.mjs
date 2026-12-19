@@ -635,11 +635,13 @@ for (const fall of ['automat', 'charging', 'laden']) {
 // (Entscheidung des Eigentümers 19.12.2026, G5, R25-G5-Antwort-2: „Eine Wette aufs Rundenziel, angenommen vor der
 // Abstimmung, platzt nicht, wenn der Zwischenstopp gewählt wird; ihre Frist verlängert sich um den Umweg plus
 // ZWISCHEN.halt.“ Bis dahin platzte sie mit „neues Navi-Ziel“, sobald der Brunnen des Zwischenstopps im Navi stand.)
+// Seit der Entscheidung des Eigentümers 19.12.2026 (auf Code-Audit 11 R26, Frage 1 – R27-G-Antwort-h) wächst die Frist
+// nur um den Umweg: Während des Halts am Brunnen und der Folge steht die Uhr der Wette ohnehin, der Halt zählte doppelt.
 // Gebaut im echten Stream: Im Bild, in dem die Abstimmung beginnt, gilt eine Wette aufs Ziel der Runde (wie das Spiel
 // sie anbietet, WETTEN.ziel.make, angenommen mit der Hupe; ok() verlangt den Zuschlag, die Abstimmung kommt meist
-// davor – hier zählt, was mit der Wette geschieht). Geprüft: Mit der Wahl wächst die Frist um den Umweg (in der Uhr
-// des Spiels: clockSecs je driveSecs) plus ZWISCHEN.halt, die Wette platzt nicht, und sie wird am Ziel der Runde
-// entschieden (gewonnen oder auf Zeit verloren).
+// davor – hier zählt, was mit der Wette geschieht). Geprüft: Mit der Wahl wächst die Frist genau um den Umweg (in der
+// Uhr des Spiels: clockSecs je driveSecs), die Uhr der Wette steht, solange der Wagen am Brunnen hält und die Folge
+// läuft, die Wette platzt nicht, und sie wird am Ziel der Runde entschieden (gewonnen oder auf Zeit verloren).
 console.log('10. Wette aufs Ziel der Runde bei einem Zwischenstopp:');
 function rundenwette(seed) {
   const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
@@ -666,7 +668,7 @@ function rundenwette(seed) {
     wahl();
     if (v !== V || !g.zwischen) return;
     const o = V.opt.find((x) => x.t === g.zwischen.t);
-    soll = Math.max(0, o.umweg) * vorher.uhr + ZWISCHEN.halt;
+    soll = Math.max(0, o.umweg) * vorher.uhr;
     r.mehr = b.end - vorher.end;
     r.ort = o.t.name;
   };
@@ -681,8 +683,22 @@ function rundenwette(seed) {
   if (!g.zwischen) return r;
   r.gebaut = true;
   r.t = g.t;
-  if (!(Math.abs(r.mehr - soll) < 0.5)) r.fehler.push(`Frist um ${fmt(r.mehr)} s gewachsen statt um ${fmt(soll)} s (Umweg nach ${r.ort} plus ZWISCHEN.halt)`);
-  for (let s = 0; s < 1500 && !aus; s++) if (!S.step(1)) break;
+  if (!(Math.abs(r.mehr - soll) < 0.5)) r.fehler.push(`Frist um ${fmt(r.mehr)} s gewachsen statt um ${fmt(soll)} s (Umweg nach ${r.ort}, ohne Halt)`);
+  // (am Brunnen des Zwischenstopps – Halt und Folge – steht die Uhr der Wette: Darum bekommt sie den Halt nicht dazu)
+  r.halt = 0;
+  for (let s = 0; s < 1500 && !aus; s++) {
+    const steht = g.wetten.bet === b && (g.zwischenHier() || !!g.tv);
+    const lief = g.wetten.now(b) - b.t0;
+    if (!S.step(1)) break;
+    if (steht && g.wetten.bet === b && (g.zwischenHier() || !!g.tv)) {
+      r.halt++;
+      const mehr = g.wetten.now(b) - b.t0 - lief;
+      if (mehr > 0.05 && !r.lief) {
+        r.lief = true;
+        r.fehler.push(`die Uhr der Wette läuft am Brunnen des Zwischenstopps (${fmt(mehr, 2)} s in 1 s, ${g.tv ? 'Folge' : 'Halt'})`);
+      }
+    }
+  }
   r.aus = aus;
   if (!aus) r.fehler.push('die Wette wurde nie entschieden');
   else if (aus.how === 'void') r.fehler.push(`die Wette ist geplatzt (${fmt(aus.t - r.t)} s nach der Wahl, Zwischenstopp ${aus.zw || '–'})`);
@@ -697,7 +713,7 @@ function rundenwette(seed) {
     if (!r.gebaut) continue;
     gebaut++;
     for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
-    console.log(`  Keim ${KEIM + k}: Zwischenstopp ${r.ort}, Frist +${fmt(r.mehr)} s → ${r.aus ? r.aus.how : '–'}${r.fehler.length ? ', ' + r.fehler[0] : ''}`);
+    console.log(`  Keim ${KEIM + k}: Zwischenstopp ${r.ort}, Frist +${fmt(r.mehr)} s, ${r.halt} s am Brunnen → ${r.aus ? r.aus.how : '–'}${r.fehler.length ? ', ' + r.fehler[0] : ''}`);
   }
   ok(gebaut > 0, 'Wette aufs Ziel der Runde: Lage nie gebaut');
 }

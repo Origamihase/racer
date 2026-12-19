@@ -90,7 +90,7 @@ export const WETTEN = {
     // (das Ziel ändert sich nach dem Zuschlag nicht mehr – sollte es doch, platzt die Wette, und niemand zahlt; nach dem
     // Zwischenstopp steht das Ziel der Runde wieder im Navi, entschieden ist die Wette dann schon. Eine Wette aufs Ziel
     // der Runde platzt nicht, wenn ein Zwischenstopp davor gewählt ist – Entscheidung des Eigentümers 19.12.2026, G5:
-    // Ihre Frist wächst um den Umweg und den Halt, Wetten.zwischenstopp; Code-Audit 11 R25-G5-Antwort-2)
+    // Ihre Frist wächst um den Umweg, Wetten.zwischenstopp; Code-Audit 11 R25-G5-Antwort-2, R27-G-Antwort-h)
     void: (g, w) => !(w.zw && (w.zw.folge || w.zw.vorbei)) && !!g.navi.target && g.navi.target.name !== w.ort && !(g.zwischen && g.zwischen.haupt.name === w.ort),
     show: (g, w) => (g.clock * 60 - w.t0) / w.secs,
   },
@@ -192,22 +192,22 @@ export class Wetten {
 
   /**
    * Ein Zwischenstopp ist gewählt (ziel.js zwischenWahl): Eine Wette aufs Ziel der Runde (haupt), angenommen vor der
-   * Wahl, läuft weiter, ihre Frist wächst um den Umweg (umweg, Fahrsekunden des Navis) und den Halt (halt, Sekunden) –
-   * in ihrer Zeit: in der Uhr des Spiels (w.uhr) der Umweg im Maß uhr (Sekunden der Uhr je Fahrsekunde auf dem Weg),
-   * der Halt wie im Stand (dort läuft die Uhr wie die Spielzeit, game.js travelStep). Entscheidung des
-   * Eigentümers 19.12.2026 (G5): „Die Wette platzt nicht; ihre Frist verlängert sich um den Umweg plus ZWISCHEN.halt.“
-   * Bis dahin platzte sie mit „neues Navi-Ziel“ (Code-Audit 11 R23-Durchsicht, Frage 2; R25-G5-Antwort-2).
+   * Wahl, läuft weiter, ihre Frist wächst um den Umweg (umweg, Fahrsekunden des Navis) – in ihrer Zeit: in der Uhr des
+   * Spiels (w.uhr) im Maß uhr (Sekunden der Uhr je Fahrsekunde auf dem Weg). Entscheidung des Eigentümers 19.12.2026
+   * (G5): „Die Wette platzt nicht“ (bis dahin platzte sie mit „neues Navi-Ziel“; Code-Audit 11 R23-Durchsicht, Frage 2;
+   * R25-G5-Antwort-2). Den Halt am Brunnen bekommt sie nicht dazu: Solange der Wagen dort hält und die Folge läuft,
+   * steht ihre Uhr ohnehin (update: WETTEN.ziel.halt, g.tv). Entscheidung des Eigentümers 19.12.2026 (auf Code-Audit 11
+   * R26, Frage 1; R27-G-Antwort-h) – bis dahin wuchs die Frist auch um ZWISCHEN.halt, der Halt zählte doppelt.
    * Ein Angebot darauf, das noch steht (nicht angenommen), verfällt mit der Wahl (expire, wie ein Angebot, das niemand
    * annimmt); danach bietet der Chat wie sonst ein neues an, mit der Dauer von dann. Entscheidung des Eigentümers
    * 19.12.2026 (auf Code-Audit 11 R25, Frage 2; R27-G-Antwort-b): Die Verlängerung gilt nur angenommenen Wetten – bis
    * dahin wuchs auch die Frist des Angebots, sein Text nannte weiter die alte Dauer („in 5 Minuten“).
    */
-  zwischenstopp(haupt, umweg, halt, uhr) {
+  zwischenstopp(haupt, umweg, uhr) {
     const b = this.bet;
     const o = this.offer;
-    const mehr = (w) => umweg * (w.uhr ? uhr : 1) + halt;
     if (b && b.kind === 'ziel' && !b.zw && b.ort === haupt.name) {
-      const d = mehr(b);
+      const d = umweg * (b.uhr ? uhr : 1);
       b.secs += d;
       b.end += d;
       this.g.ui.wette(this.row());
