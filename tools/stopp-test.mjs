@@ -216,7 +216,7 @@ const DT = 1 / 30;
  * Parks und wird dort abgesagt, der Fahrer hält sich ohne Plan rechts hinein. Gibt den Zustand nach dem Stopp und nach
  * der Weiterfahrt.
  */
-function stream(skip, plan = true) {
+function stream(skip, plan = true, bat = 80) {
   Math.random = mulberry32(11);
   const trip = new Trip({ rng: Math.random });
   const arrival = new Arrival();
@@ -238,11 +238,12 @@ function stream(skip, plan = true) {
   p.x = trip.x;
   p.speed = 40 / 3.6;
   p.battery = 80;
+  let low = bat >= 80;
   let chatter = false;
   const lim = { left: 0, right: 0, shoulder: 0, lanes: null, extraLane: null, vmax: Infinity, decel: 0, slack: 0, closing: 0 };
   p.lawful = true; // ein braver Fahrer: auch sein Pedal hält die Tempolimits (Player.lawful)
   const ctl = { steer: 0, throttle: 0, brake: 0, kappa: 0, grade: 0, horn: false, wiper: false, megafon: false };
-  const out = { charged: null, after: null, wende: 0, wrong: 0, sugar: false, events: [], nomi: [] };
+  const out = { charged: null, after: null, wende: 0, wrong: 0, sugar: false, events: [], nomi: [], warnHalt: [] };
   let planned = false;
   let halt = null;
   let leftPark = false;
@@ -260,6 +261,11 @@ function stream(skip, plan = true) {
       ok(planned, 'Ladestopp lässt sich nicht einplanen');
     }
     const sec = trip.section;
+    // (knapp: im Park, vor seinem Haltepunkt, fällt der Akku unter die Warnschwelle)
+    if (!low && sec.kind === 'park' && trip.stop >= 0) {
+      low = true;
+      p.battery = bat;
+    }
     if (!plan && trip.stop >= 0 && sec.kind === 'ab' && sec.fork && parkAt(sec.fork.node) === trip.stop) game.akku.planStop();
     limitsFor(trip, lim, arrival.stop(trip));
     p.setLimits(lim);
@@ -277,6 +283,8 @@ function stream(skip, plan = true) {
     ctl.brake = p.speed > v + 3 ? 0.4 : 0;
     const was = !!game.charging;
     if (game.charging && skip !== null && game.akku.sceneT() >= skip) game.akku.skip();
+    const warns = game.akku.warns;
+    const bay = !!(arrival.pending && arrival.pending.park >= 0);
     // Geplauder mitten im Stopp (der Fehlalarm des Wischers) und etwas Wichtiges: OMI sagt dort nur ihren Satz
     if (game.charging && !chatter && game.akku.sceneT() >= 0.3) {
       chatter = true;
@@ -285,6 +293,8 @@ function stream(skip, plan = true) {
     }
     game.offAutobahn = trip.section.kind !== 'ab';
     game.update(DT, ctl, camera);
+    // (R16-A1: keine neue Akku-Warnung samt Angebot, während der Wagen in die Bucht rollt, an der er gleich lädt)
+    if (bay && game.akku.warns > warns) out.warnHalt.push(`${Math.round(p.battery)} %`);
     if (was && !game.charging) {
       out.charged = { battery: p.battery, charges: game.stats.parkCharges, bananas: game.stats.bananas, held: !!arrival.held, sugarDue: game.akku.sugarDue, stop: trip.stop, t: +(game.t - halt.t).toFixed(2) };
     }
@@ -316,7 +326,8 @@ function stream(skip, plan = true) {
   return out;
 }
 
-const runs = [['ganz', null], ['früh übersprungen', 0.5], ['spät übersprungen', 14], ['ohne Plan', null, false]].map(([name, skip, plan]) => [name, stream(skip, plan)]);
+// (knapp: mit 20 % Akku im Park – unter der Warnschwelle; an der Bucht warnte OMI bis 19.12.2026 neu, Audit 11 R16-A1)
+const runs = [['ganz', null], ['früh übersprungen', 0.5], ['spät übersprungen', 14], ['ohne Plan', null, false], ['knapp', null, true, 20]].map(([name, skip, plan, bat]) => [name, stream(skip, plan, bat)]);
 const [, full] = runs[0];
 ok(full.halt && full.charged, 'Der Lader kommt nicht in den Park oder wird nicht fertig');
 if (full.halt && full.charged) {
@@ -328,6 +339,7 @@ for (const [name, r] of runs) {
   ok(c && c.battery === 100 && c.charges === 1 && c.bananas === 1 && !c.held && c.sugarDue && c.stop < 0, `${name}: Zustand nach dem Stopp ${JSON.stringify(c)}`);
   ok(r.after && r.after.same && r.after.sugar > 5.8, `${name}: nicht auf derselben Autobahn geradeaus weiter oder ohne Zuckerschub ${JSON.stringify(r.after)}`);
   ok(r.wende === 0 && r.wrong === 0, `${name}: ${r.wende}× „wenden“, ${r.wrong} falsche Abzweige nach dem Stopp`);
+  ok(r.warnHalt.length === 0, `${name}: OMI warnt beim Einparken in die Bucht neu und bietet einen anderen Ladestopp an (Akku ${r.warnHalt.join(', ')})`);
   // im Stopp genau ein Satz OMIs (ihrer, wenn er vor dem Überspringen lag), das Wichtige danach, das Geplauder nie
   const during = r.nomi.filter((e) => e.during).map((e) => e.text);
   const own = r.halt ? fillTemplate(REISE_AKKU.start, { park: PARKS[r.halt.sec.park].name }) : '';
@@ -338,7 +350,8 @@ for (const [name, r] of runs) {
 // --- 3b. An der Ladesäule eines Orts ----------------------------------------------------------------------------------
 // Ein Stream ab Erlensee mit dem Ziel Hanau und 9,5 % Akku: Der nächste Ladeplatz auf dem Weg ist die Ladesäule in Hanau
 // (in Hanau hinter dem Brunnenplatz, map/parks.js postAt); OMI und die Akku-Karte nennen sie mit Entfernung, Taste L
-// plant sie ein (und keinen Park). Für die Fahrt dorthin bekommt der Akku 40 %; hinter der Ausfahrt zeigt das Navi den
+// plant sie ein (und keinen Park). Für die Fahrt dorthin bekommt der Akku 20 % (unter der Warnschwelle: am Halt der Säule
+// warnt OMI nicht neu, R16-A1); hinter der Ausfahrt zeigt das Navi den
 // Halt mit ihrem Namen. Der Wagen hält erst am Brunnen (Ankunft am Ziel), dann in der Spur beim Halt der Säule und lädt
 // im selben Stopp wie im Park (stünde sie vor dem Brunnen, umgekehrt) – ohne „wenden“ und ohne falschen Abzweig.
 function postStream() {
@@ -348,7 +361,7 @@ function postStream() {
   arrival.hold = true;
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
   let ids = 0;
-  const out = { said: [], first: null, card: null, planned: null, guide: null, ins: null, halt: null, scene: null, charged: null, rest: null, wende: 0, wrong: 0 };
+  const out = { said: [], first: null, card: null, planned: null, guide: null, ins: null, halt: null, scene: null, charged: null, rest: null, wende: 0, wrong: 0, warnHalt: [] };
   const game = new Game({
     uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
@@ -376,7 +389,7 @@ function postStream() {
       out.card = game.akku.card();
       game.akku.planStop();
       out.planned = { stop: trip.stop, post: trip.post };
-      p.battery = 40;
+      p.battery = 20;
     }
     // die erste Ansage des Halts (hinter der Ausfahrt)
     if (out.planned && !out.guide && trip.post >= 0) {
@@ -403,7 +416,10 @@ function postStream() {
     ctl.brake = p.speed > v + 3 ? 0.4 : 0;
     const was = !!game.charging;
     game.offAutobahn = trip.section.kind !== 'ab';
+    const warns = game.akku.warns;
+    const halt = !!(arrival.pending && arrival.pending.post >= 0);
     game.update(DT, ctl, camera);
+    if (halt && game.akku.warns > warns) out.warnHalt.push(`${Math.round(p.battery)} %`);
     if (was && !game.charging) out.charged = { battery: p.battery, charges: game.stats.parkCharges, bananas: game.stats.bananas, post: trip.post, stop: trip.stop, t: +(game.t - out.halt.t).toFixed(2) };
     const evs = trip.update(p.s, p.x);
     for (const ev of evs) {
@@ -447,6 +463,7 @@ let postRun;
   ok(R.charged && R.charged.battery === 100 && R.charged.charges === 1 && R.charged.bananas === 1 && R.charged.post < 0 && R.charged.stop < 0 && R.scene && near(R.charged.t, R.scene.end, 0.05), `Ladesäule: nach dem Stopp ${JSON.stringify(R.charged)}`);
   const during = R.said.filter((e) => e.during).map((e) => e.text);
   ok(during.length === 1 && during[0] === fillTemplate(REISE_AKKU.start, { park: name }), `Ladesäule: OMI im Stopp ${during.join(' | ') || '–'}`);
+  ok(R.warnHalt.length === 0, `Ladesäule: OMI warnt beim Halt an der Säule neu und bietet einen anderen Ladestopp an (Akku ${R.warnHalt.join(', ')})`);
   ok(R.rest && R.rest.place === R.town && R.rest.u > R.rest.spot && R.wende === 0 && R.wrong === 0, `Ladesäule: danach am Brunnen ${JSON.stringify(R.rest)}, ${R.wende}× „wenden“, ${R.wrong} falsche Abzweige`);
   postRun = R;
 }

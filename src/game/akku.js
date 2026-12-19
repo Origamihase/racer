@@ -188,7 +188,13 @@ export class Akku {
     // kollidiert. Es wurde beides gleichzeitig angesagt. BrunnenTV sollte Vorrang haben und das Angebot zum Ladestopp
     // sollte sich hinten einreihen“): Hält der Wagen auf den Brunnen des Ziels zu, läuft eine Folge oder steht er am
     // Kaugummiautomaten, wartet die Warnung samt Angebot – sie kommt ganz, sobald die Szene vorbei ist
-    if (this.g.halt || this.g.tv || this.g.automat) return;
+    // Ebenso, solange die Welt den Wagen zu einem Halt bremst (world.stopping: am Brunnen oder an der Säule bzw. in der
+    // Bucht, an der er gleich lädt): Am Haltepunkt des Parks oder der Säule ist der geplante Stopp schon erledigt
+    // (trip.js update 'park'/'post'), geladen wird aber erst, wenn der Wagen steht. Bis 19.12.2026 warnte OMI in diesen
+    // Sekunden neu und bot einen anderen Ladeplatz an („Akku 20 Prozent. Nächster Ladestopp: … Einplanen?“, am Rand
+    // „Ladestopp einplanen: Taste L“), während der Wagen in die Bucht rollte (Audit 11, R16-A1). Rollt er vorbei,
+    // endet der Halt, und die Warnung kommt dann.
+    if (this.g.halt || this.g.tv || this.g.automat || (this.g.world.stopping && this.g.world.stopping())) return;
     const lvl = p.battery < A.warn[1] ? 3 : p.battery < A.warn[0] ? 2 : 0;
     if (lvl && lvl <= this.warned) return;
     if (!lvl && (this.warned || p.battery > A.early)) return;
