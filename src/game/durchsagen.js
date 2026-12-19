@@ -32,6 +32,8 @@ export const SLOTS = { city: [], ort: ['ort'], gleich: ['gleich'], ziel: ['ziel'
 /** Alle Durchsagen des Stapels: die Regen-Durchsagen tragen ihr Stichwort mit. */
 export const ALL = [...DURCHSAGEN, ...DURCHSAGEN_REGEN.map((d) => ({ ...d, when: d.when ? d.when + ' regen' : 'regen' }))];
 const keysOf = (d) => (d.when ? d.when.split(' ') : []);
+/** Ein Name, der seinen Artikel schon mitbringt. */
+export const ARTIKEL = /^(der|die|das|den|dem|des) /i;
 
 export class Durchsagen {
   /** g: das Spiel (Game: t, world, gags, navi). */
@@ -138,7 +140,10 @@ export class Durchsagen {
     const t = g.navi.target;
     if (t) {
       v.ziel = t.name;
-      v.brunnen = String(t.goal || t.name).split(',')[0];
+      // (ein Name mit eigenem Artikel – „Der Ursprung“, „Der Schöne Brunnen“ – passt nicht hinter den der Durchsage: „auf
+      // den Der Ursprung“, Audit 11 R4-Q3; dort heißt er „Brunnen“ wie in brunnentexte.js fuelle ohne Namen)
+      const b = String(t.goal || t.name).split(',')[0];
+      v.brunnen = ARTIKEL.test(b) ? 'Brunnen' : b;
     }
     if (this.spender) v.spender = this.spender;
     return v;
