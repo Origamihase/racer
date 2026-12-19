@@ -666,7 +666,8 @@ let stream12;
   const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8');
   const uiSrc = readFileSync(new URL('../src/ui/ui.js', import.meta.url), 'utf8');
   ok(/const droneHudOn = state === 'drive' && view === 'drone' && !cockpitOn && !stopRun\.on && !tvRun\.on && !kgRun\.on;/.test(main) && main.includes('ui.droneHud.show(droneHudOn);') && main.includes('cockpit.screen.hudOut = ui.droneHud.on;') && main.includes('cockpit.screen.onDraw = (c, navi) => ui.droneHud.copy(c, navi);'), 'main.js schaltet das Kärtchen nur in der Drohnenansicht ein');
-  ok(main.includes('cockpit.screen.live || cockpit.screen.hudOut ? cockpit.screen.kmh : null'), 'HUD-Tempo und Tacho des Kärtchens aus demselben Bild');
+  // (die Zahl bestimmt ui.js hudTacho; im Ausklang nach dem Stream das Tempo des Wagens: tools/ausklang-test.mjs)
+  ok(main.includes('hudTacho(state, cockpit.screen, p.kmh)') && uiSrc.includes('screen.live || screen.hudOut ? screen.kmh : null'), 'HUD-Tempo und Tacho des Kärtchens aus demselben Bild');
   ok(/\.drone-hud \{ position: absolute; display: none;/.test(css) && css.includes('body.drone .drone-hud.on { display: flex; }') && (css.match(/drone-hud[^{]*\{[^}]*display: flex/g) || []).every((r) => r.startsWith('drone-hud.on') || r.includes('body.drone')), 'style.css: nur mit body.drone zu sehen');
   ok(uiSrc.includes('this.droneHud.place(droneHud(W, window.innerHeight, { touch: COARSE.matches, narrow }), window.devicePixelRatio || 1);'), 'ui.js legt das Kärtchen nach sicht.js');
   ok(!!S.HOMES.tacho && !!S.HOMES.karte, 'Plätze in HOMES');

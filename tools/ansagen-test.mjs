@@ -6,7 +6,7 @@
 //   tools/stream-sim.mjs).
 // - Auktion: Gebote ändern das Ziel nur bis AUKTION.lock Navi-Kilometer vor dem Brunnen, dann fällt der Zuschlag (am
 //   Rand, mit Gewinner und Betrag); jedes Gebot steht im Chat und am Rand, jedes neue Ziel, sobald es steht, sagt OMI
-//   mit Brunnen und Ort an.
+//   mit Brunnen und Ort an – mit Bieter und Betrag, auch wenn ein Bieterduell beim schon angesagten Ziel endet.
 // - Streamende: Nach jeder Folge öffnet ein Bieterfenster; ob jemand bietet, hängt an der Stimmung, und bietet niemand,
 //   ist der Stream vorbei (Abspann 'stream').
 // - Zuschauer: Während der Fahrt zeigt das HUD nur die Zahl am 👁 (kein Gesicht, kein Balken, keine Kurve, keine
@@ -27,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
-import { MOOD_START, Economy } from '../src/game/economy.js';
+import { MOOD_START, Economy, CHEER } from '../src/game/economy.js';
 import { AUKTION, QUOTE_DT, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
 import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
@@ -37,6 +37,7 @@ import { makeStream, DRIVERS, mulberry32 } from './stream-sim.mjs';
 import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
 import { seitenTausch } from '../src/map/linksverkehr.js';
+import { fmtEuro } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -150,6 +151,11 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(fountainIn({ name: 'Würzburg', goal: 'Marktbrunnen, Würzburg' }) === 'Marktbrunnen in Würzburg', 'fountainIn: Brunnen in Ort');
   ok(fountainIn({ name: 'Hanau', goal: 'Brunnen in Hanau' }) === 'Brunnen in Hanau', 'fountainIn: ohne eigenen Namen');
   const sum = { bids: 0, late: 0, zuschlag: 0, cut: 0, arrivals: 0, announced: 0, raus: 0, nachAusfahrt: 0 };
+  // die Navi-Durchsage, die zum Zuschlag z („🔨 Zuschlag: Bieter · Betrag · Ort“) gehört
+  const naviAnsage = (z, ort) => {
+    const [wer, betrag] = (z ? z.text.slice('🔨 Zuschlag: '.length) : ' · ').split(' · ');
+    return DATA.fillTemplate(DATA.BOARD.neuesZiel, { wer, betrag, ort });
+  };
   for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4]]) {
     const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true });
     const { game, log } = sim;
@@ -203,14 +209,64 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
       const z = zs.filter((x) => x.t < a.t).pop();
       ok(z && z.text.endsWith(' · ' + a.name), `${drv} ${seed}: Ankunft in ${a.name} um ${a.t.toFixed(0)} s ohne Zuschlag dafür`);
       const said = log.speak.filter((x) => x.who === 'navi' && x.t < a.t && x.text.startsWith('Das Naviziel wurde vo')).pop();
-      const ok2 = said && said.text.endsWith(' Das neue Ziel lautet ' + a.name + '.') && said.label === 'Navi-Durchsage';
+      // … mit dem, der den Zuschlag bekam, und seinem Gebot – auch wenn ein Rennen bei dem Ziel endete, das schon
+      // angesagt war (Entscheidung des Eigentümers 19.12.2026: „Ja, mit neuem Bieter und Betrag“)
+      const ok2 = said && said.text === naviAnsage(z, a.name) && said.label === 'Navi-Durchsage';
       if (ok2) sum.announced++;
-      ok(ok2, `${drv} ${seed}: Ankunft in ${a.name}, aber OMI sagte zuletzt „${said ? said.text : '–'}“`);
+      ok(ok2, `${drv} ${seed}: Ankunft in ${a.name} nach „${z ? z.text : '–'}“, aber OMI sagte zuletzt „${said ? said.text : '–'}“`);
     }
   }
   ok(sum.zuschlag >= 6 && sum.arrivals >= 4 && sum.raus >= 60, `Auktion zu wenig geprüft: ${sum.zuschlag} Zuschläge, ${sum.arrivals} Ankünfte, ${sum.raus} s hinter der Ausfahrt zum Ziel`);
   ok(sum.ausfahrt >= 1, `Nur ${sum.ausfahrt} Zuschläge an der Ausfahrt`);
   console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät), ${sum.nachAusfahrt} nach der Ausfahrt zum Ziel (${sum.raus} s dahinter beobachtet) · ${sum.zuschlag} Zuschläge (${sum.ausfahrt} an der Ausfahrt, ${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
+}
+
+// --- Bieterduell endet beim Ziel, das schon angesagt war ------------------------------------------------------------
+// Fordert jemand den, der vorn liegt, zum Duell heraus und behält der am Ende sein Ziel, hat das Ziel einen neuen
+// Betrag (oder, wenn Mini Adam vorn lag, einen neuen Bieter): OMI sagt es noch einmal an, genau einmal, mit dem
+// Gewinner und seinem Gebot, auch nicht ein zweites Mal beim Zuschlag (Entscheidung des Eigentümers 19.12.2026, „Ja,
+// mit neuem Bieter und Betrag“; Audit 11 R12, Frage F1: bis dahin blieb die Durchsage mit dem alten Betrag die letzte).
+// Gespielt mit dem echten changeNavi: ein Duell mit 2 bis 7 Geboten – bei gerader Zahl hat der Halter das letzte.
+{
+  let tried = 0;
+  const done = [];
+  for (let seed = 1; seed <= 12 && done.length < 6; seed++) {
+    const n = 2 + (seed % 6);
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
+    const { game, log } = sim;
+    const nv = game.navi;
+    // bis das erste Ziel angesagt ist und der Wagen frei fährt (kein Zuschlag, keine Szene, keine Überfahrt)
+    const ansagen = () => log.speak.filter((x) => x.who === 'navi' && x.text.startsWith('Das Naviziel wurde vo'));
+    const angesagt = () => ansagen().pop()?.text.endsWith(' Das neue Ziel lautet ' + nv.target.name + '.');
+    const ready = () => game.auction.phase === 'offen' && nv.target && !nv.stopping && !nv.crossingLocked && !game.tv && !game.charging && nv.km > AUKTION.lock + 3 && game.t > game.naviSaidT + 8 && angesagt();
+    for (let t = 0; t < 300 && !ready(); t++) sim.step(1);
+    if (!ready()) continue;
+    tried++;
+    const held = nv.target;
+    const vorher = ansagen().length;
+    // das Duell: erst der Herausforderer, dann der Halter, im Wechsel; danach ein ruhiges Gebot (Pause über 6 s)
+    game.bidPlan = { kind: 'duel', first: true, increment: 20, delay: 0 };
+    game.eco.bids.duel = n - 1;
+    game.eco.bids.chaos = 0;
+    game.eco.bids.bontana = 0;
+    for (let i = 0; i < n; i++) game.changeNavi(false);
+    ok(game.bidPlan.delay > 6, `Duell (Seed ${seed}): nach dem letzten Gebot keine Ruhe (${game.bidPlan.delay.toFixed(1)} s)`);
+    game.T.bid = 999;
+    const t0 = game.t;
+    sim.step(10);
+    const wer = nv.bidder;
+    const soll = DATA.fillTemplate(DATA.BOARD.neuesZiel, { wer, betrag: fmtEuro(nv.gebot), ort: nv.target.name });
+    const neu = ansagen().slice(vorher);
+    ok(neu.length === 1 && neu[0].text === soll && neu[0].t >= t0, `Duell (Seed ${seed}, ${n} Gebote, ${nv.target === held ? 'Halter behält ' : 'Herausforderer holt '}${nv.target.name}): OMI sagte ${neu.length}-mal an (${neu.map((x) => '„' + x.text + '“').join(', ') || '–'}), erwartet „${soll}“`);
+    // der Zuschlag gleich danach: dieselbe Durchsage nicht noch einmal
+    const bisher = ansagen().length;
+    game.zuschlag();
+    sim.step(6);
+    ok(ansagen().length === bisher, `Duell (Seed ${seed}): Der Zuschlag sagte dasselbe Ziel noch einmal an`);
+    done.push(`${n} Gebote, ${nv.target === held ? 'Halter' : 'Herausforderer'} ${wer} ${fmtEuro(nv.gebot)}`);
+  }
+  ok(tried >= 6 && done.some((d) => d.includes('Halter')) && done.some((d) => d.includes('Herausforderer')), `Duell beim angesagten Ziel zu wenig geprüft: ${tried} Streams (${done.join(' · ')})`);
+  console.log(`  Duell beim angesagten Ziel: ${done.length} Duelle, jedes Ende mit der Durchsage von Gewinner und Betrag, keine doppelt (${done.join(' · ')})`);
 }
 
 // --- Bieterfenster und Streamende --------------------------------------------------------------------------------
@@ -745,6 +801,14 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
   // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
   for (const l of STUDIO.short.flat()) ok(!/gähn|schläf|schlaf|langweil|ungeduld/i.test(l), `Einstieg vor dem Grund passt nicht zu jedem Anlass: ${l}`);
+  // Der Anlass sagt, was geschah (Audit 11 R13-C2, 19.12.2026: Nach einer sauberen Baustelle sagte das Sprachstudio
+  // „So knapp überholt, das lieben sie.“ – die Baustelle trug den Anlass der Überholmanöver): Die Sätze zu manoever
+  // reden vom Überholen, also tragen ihn nur Ereignisse, bei denen jemand überholt wurde; und in den Streams unten
+  // (ohne Verkehr, es überholt niemand) nennt das Studio nie Überholmanöver.
+  const UEBERHOLT = new Set(['nearMiss', 'overtake', 'nearMissSerie']);
+  ok(STUDIO.why.up.manoever.every((l) => /überhol/i.test(l)), 'Anlass manoever: Die Sätze reden nicht mehr (nur) vom Überholen – die Prüfung neu fassen');
+  for (const [k, c] of Object.entries(CHEER)) ok(c[2] !== 'manoever' || UEBERHOLT.has(k), `Ereignis ${k} trägt den Anlass manoever („${STUDIO.why.up.manoever[1]}“), aber niemand wurde überholt`);
+  const manoever = new Set(STUDIO.why.up.manoever);
   const nah = new Set(STUDIO.why.up.nah);
   const stau = new Set(STUDIO.why.down.stau);
   const lane = new Set([...CHAT.leftLaneTease, ...CHAT.leftLaneDonor]);
@@ -778,6 +842,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       if (parts.length || jam.length) sum.studio++;
       ok(!parts.length || x.at.target, `${drv} ${seed}: Sprachstudio „${x.text}“ ohne Ziel im Navi`);
       ok(!jam.length || x.at.stuck, `${drv} ${seed}: Sprachstudio „${x.text}“, aber niemand vor uns`);
+      ok(![...manoever].some((l) => x.text.endsWith(l)), `${drv} ${seed}: Sprachstudio „${x.text}“, aber ohne Verkehr überholt niemand`);
     }
     ok(!log.chat.some((c) => lane.has(c.text) && c.at.kind !== 'ab'), `${drv} ${seed}: Der Chat will die linke Spur abseits der Autobahn`);
   }

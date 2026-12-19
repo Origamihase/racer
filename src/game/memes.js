@@ -575,7 +575,9 @@ export class Memes {
     }
     if (!this.live || g.t < this.radT) return;
     const nv = g.navi;
-    if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || this.scene()) return;
+    // (g.crossWas: Die Sperre einer Überfahrt fiel eben erst – ziel.js updateNavi läuft nach den Memes und setzt dann
+    // auch dem Glücksrad die frische Pause drüben, Audit 11 R13-U1)
+    if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas || this.scene()) return;
     // (nicht mitten in einem Rennen: Chaos, Duell, BontanaBack)
     // (auch nicht, wenn gleich ein festes Gegengebot kommt: Siegen hält das nächste Gebot mit T.bid = 99 an)
     if (g.duel || ['chaos', 'duel', 'bontana'].includes(g.bidPlan?.kind) || g.T.bid > 90) return;

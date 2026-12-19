@@ -302,7 +302,13 @@ export class ZielPart {
     // Sekunde nach dem Übergang, noch auf dem Ankunftsterminal, und führte bei einem Inselziel – Helgoland, Sylt,
     // Kapstadt – gleich wieder zurück, bevor der Wagen den Brunnen erreichte. Code-Audit 10, Entscheidung des
     // Eigentümers 18.12.2026: „Erst nach frischer Pause“)
-    if (this.crossWas && !nv.crossingLocked && A.phase === 'offen') this.T.bid = Math.max(this.T.bid, this.bidPlan.delay);
+    // Dieselbe Pause gilt für das Glücksrad, den anderen Weg zu einem neuen Ziel (memes.js updateRad): Wurde es in der
+    // Sperre fällig, drehte es gleich am Übergang los und setzte vier Sekunden später, noch auf dem Ankunftsterminal,
+    // ein Ziel zurück über die Überfahrt (Audit 11 R13-U1, 19.12.2026: Folkestone → Krakau, Birx, Mellieha)
+    if (this.crossWas && !nv.crossingLocked && A.phase === 'offen') {
+      this.T.bid = Math.max(this.T.bid, this.bidPlan.delay);
+      this.memes.radT = Math.max(this.memes.radT, this.t + this.T.bid);
+    }
     this.crossWas = !!nv.crossingLocked;
     if (this.T.bid <= 0) {
       const plan = this.bidPlan;
@@ -314,7 +320,7 @@ export class ZielPart {
         // Kasse bekommt den Zehner, und das Gegengebot liegt darüber.
         nv.overbid(p.s, n, this.eco.extraBid(), siegen);
         this.stats.naviChanges++;
-        this.stats.topBid = Math.max(this.stats.topBid, nv.bid);
+        this.stats.topBid = Math.max(this.stats.topBid, nv.gebot);
         this.earn(nv.bid, 'Navi-Gebote', { silent: true });
         this.thank('bids', n, nv.bid);
         this.bot('james', `${n} bietet ${fmtEuro(nv.bid)} – neues Ziel: Siegen`);
@@ -325,7 +331,14 @@ export class ZielPart {
         // (Hält der Wagen in der Zwischenzeit am Brunnen von Siegen, gehört das nächste Gebot zur neuen Runde)
         // (… es sei denn, in der Zwischenzeit fiel der Zuschlag: Dann setzt sich Siegen durch)
         // (… oder steht inzwischen eine Überfahrt fest – siehe oben)
-        this.later(2.2, () => (this.roundNew || this.navi.stopping || this.auction.phase !== 'offen' || this.navi.crossingLocked ? null : this.changeNavi(true)));
+        // (… und hat Mini Adam inzwischen eine Folge unterwegs begonnen (Taste B), wartet das Gegengebot, bis sie vorbei
+        // ist: Solange sie läuft, kommt kein Gebot, siehe oben. Audit 11 R12-B1, 19.12.2026: Es kam mitten in die Folge)
+        const gegen = () => {
+          if (this.roundNew || this.navi.stopping || this.auction.phase !== 'offen' || this.navi.crossingLocked) return;
+          if (this.tv) this.later(0.5, gegen);
+          else this.changeNavi(true);
+        };
+        this.later(2.2, gegen);
       } else this.changeNavi(false);
     }
   }
@@ -371,7 +384,7 @@ export class ZielPart {
     const snatched = nv.inTown;
     const t = nv.overbid(p.s, bidder, plan.increment, target || this.pickBidTarget());
     this.stats.naviChanges++;
-    this.stats.topBid = Math.max(this.stats.topBid, nv.bid);
+    this.stats.topBid = Math.max(this.stats.topBid, nv.gebot);
     this.earn(nv.bid, 'Navi-Gebote');
     this.thank('bids', bidder, nv.bid);
     // (echte Orte heißen überall wie auf ihrer Ortstafel, auch wenn es eilt) – jedes Gebot im Chat und am Rand
@@ -559,6 +572,10 @@ export class ZielPart {
     const b = nv.gebot;
     nv.changes++;
     this.stats.naviChanges++;
+    // Das höchste Gebot des Streams (Statistik im Abspann) zählt den Cent mit: War der Cent mehr das höchste, steht dort
+    // „90,01 €“ wie in der Liste der Bieter darunter. (Der Eigentümer, 19.12.2026, auf Audit 11 R15, Frage 2: „Ja, mit
+    // Cent“)
+    this.stats.topBid = Math.max(this.stats.topBid, b);
     this.earn(b, 'Navi-Gebote');
     this.thank('bids', bidder, b);
     this.bot('james', `${bidder} bietet ${fmtEuro(b, 2)} – neues Ziel: ${t.name}`);
@@ -573,7 +590,7 @@ export class ZielPart {
   /** Das Gebot am Rand (oben, als Hinweis der Auktion – ein neues ersetzt das alte): wer vorn liegt, wie viel, wohin. */
   bidChip(bidder, t) {
     const nv = this.navi;
-    this.ui.toast(`🔨 ${bidder} bietet ${fmtEuro(nv.gebot, nv.cent ? 2 : 0)} → ${t.name}`, 'info', 'auktion');
+    this.ui.toast(`🔨 ${bidder} bietet ${nv.gebotText} → ${t.name}`, 'info', 'auktion');
   }
 
   /**
@@ -585,15 +602,23 @@ export class ZielPart {
    * zeigt das Ziel hervorgehoben.
    * Was das Navi sonst dazu sagt – die Zeile zum Ort, „Bitte wenden“ –, steht als Hinweis mit dem Schlüssel 'navi'
    * darunter: immer nur einer, und er geht mit dem Ziel, zu dem er gehört.
+   * Dieselbe Durchsage kommt nicht zweimal (das letzte Gebot eines Rennens und der Zuschlag darauf): auction.said merkt
+   * sich Ziel, Bieter und Betrag. Endet ein Rennen beim Ziel, das schon angesagt war, aber mit anderem Bieter oder
+   * Betrag, sagt OMI es noch einmal an – mit dem Gewinner und seinem Gebot, im selben Wortlaut wie beim Cent mehr
+   * (Entscheidung des Eigentümers 19.12.2026: „Ja, mit neuem Bieter und Betrag“; bis dahin merkte sich said nur das
+   * Ziel, und die letzte Durchsage nannte den alten Bieter und Betrag. Audit 11 R12, Frage F1).
    */
   announceTarget(t, betrag = true) {
-    if (this.auction.said === t) return;
-    this.auction.said = t;
-    this.naviSaidT = this.t;
     const nv = this.navi;
+    const s = this.auction.said;
+    if (s && s.t === t && s.wer === nv.bidder && s.gebot === nv.gebot) return;
+    // (gesagt: OMI spricht die Durchsage schon – erst dann warnt sie für dieses Ziel noch einmal früh, akku.js
+    // journeyBattery, Code-Audit 11 R18-D1)
+    const said = (this.auction.said = { t, wer: nv.bidder, gebot: nv.gebot, gesagt: false });
+    this.naviSaidT = this.t;
     // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false)
     const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
-    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true });
+    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true, gesagt: () => (said.gesagt = true) });
     this.ui.naviNews();
     // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
     if (t.name === 'München' && !this.herzMuenchen) {
@@ -630,7 +655,7 @@ export class ZielPart {
     this.duel = null;
     this.audio.zuschlag();
     const who = nv.bidder;
-    const zu = fmtEuro(nv.gebot, nv.cent ? 2 : 0);
+    const zu = nv.gebotText;
     // (beim Fernziel steht der große Hinweis schon am Rand: fernziel)
     if (!fern) this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
     this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + (abfahrt ? ' Die Ausfahrt ist genommen –' : '') + (fern ? ' Ein Fernziel bekommt den Zuschlag sofort –' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);

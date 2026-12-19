@@ -227,6 +227,15 @@ export class Knoten {
     for (const c of cs) this.appendChild(typeof c === 'string' ? new Knoten('#text', c) : c);
   }
 
+  /** c vor ref einhängen (ref null: ans Ende) – Menus.speicherPlatz setzt die Zeile so zwischen die Teile einer Karte. */
+  insertBefore(c, ref) {
+    if (!ref) return this.appendChild(c);
+    c.remove();
+    c.parentNode = this;
+    this.kids.splice(this.kids.indexOf(ref), 0, c);
+    return c;
+  }
+
   remove() {
     const p = this.parentNode;
     if (!p) return;

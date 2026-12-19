@@ -3,7 +3,10 @@
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
 import { FIGUR, ECHT, FAKT, ART, STOFF, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { FIG_NAMES, REAL, allPasses, passOf } from '../src/world/kit/brunnenpass.js';
+import { FIG_NAMES, REAL, STONES, allPasses, passOf } from '../src/world/kit/brunnenpass.js';
+import * as BRUNNENTEXTE from '../src/game/brunnentexte.js';
+import * as RUBRIKEN from '../src/game/rubriken.js';
+import * as SPEZIALFOLGEN from '../src/game/spezialfolgen.js';
 import { SPECIAL } from '../src/world/kit/layout.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES } from '../src/data.js';
@@ -58,6 +61,35 @@ for (const p of places) {
   for (const l of mega) kinds.set(l, (kinds.get(l) ?? 0) + 1);
 }
 ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
+
+// Der Stein im Satz (Audit 11 R13-C1, 19.12.2026: OMI sagte „Dieser Brunnen ist aus Gelber Sandstein“, das Interview
+// „Aus Roter Sandstein.“ – der Stein stand immer groß und im Nominativ): Jeder Satz mit {stein} (Folge, Rubriken,
+// Spezialfolgen), gefüllt mit jedem Stein und Werkstoff – nach „aus“ steht er im Dativ („aus gelbem Sandstein“), und
+// ein Stein, dessen Name klein beginnt („roter Sandstein“, „rosa Granit“), steht nur am Satzanfang groß.
+{
+  const saetze = new Set();
+  const sammle = (o, tiefe = 0) => {
+    if (typeof o === 'string') {
+      if (o.includes('{stein}')) saetze.add(o);
+    } else if (o && typeof o === 'object' && tiefe < 6) for (const v of Object.values(o)) sammle(v, tiefe + 1);
+  };
+  sammle([BRUNNENTEXTE, RUBRIKEN, SPEZIALFOLGEN].map((m) => ({ ...m })));
+  ok(saetze.size >= 5, `Sätze mit {stein}: nur ${saetze.size} gefunden`);
+  const steine = [...new Set([...Object.values(STONES).map((s) => s.name), ...Object.values(STOFF)])];
+  const fehler = (l, s) => {
+    if (/\b[Aa]us [a-zäöüß]{2,}er [A-ZÄÖÜ]/.test(l)) return 'nach „aus“ nicht im Dativ';
+    const gross = s[0].toUpperCase() + s.slice(1);
+    if (gross === s) return '';
+    for (let i = l.indexOf(gross); i >= 0; i = l.indexOf(gross, i + 1)) if (!/(^|[.!?:„]\s*)$/.test(l.slice(0, i))) return 'mitten im Satz groß';
+    return '';
+  };
+  // (Gegenprobe: so sah es vorher aus)
+  ok(fehler('Dieser Brunnen ist aus Gelber Sandstein.', 'gelber Sandstein') && fehler('Außen Roter Sandstein, innen weich.', 'roter Sandstein') && !fehler('Aus rotem Sandstein.', 'roter Sandstein'), 'Gegenprobe: Die Prüfung des Steins im Satz erkennt die alten Fehler nicht');
+  for (const l of saetze) for (const s of steine) {
+    const f = fuelle(l, { stoff: s, brunnen: 'Brunnen', ort: 'Fulda' }, 3);
+    ok(!fehler(f, s), `Stein im Satz ${fehler(f, s)}: „${f}“`);
+  }
+}
 console.log(`Brunnentexte: ${Object.keys(FIGUR).length} Figuren, ${Object.keys(ECHT).length} berühmte Brunnen; an jedem der ${places.length} Orte mindestens ${minOwn} eigene Grüße (${minAt}), ${kinds.size} verschiedene Grüße insgesamt, ${withFakt} Orte mit Wissen für den Chat`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
 process.exit(fails ? 1 : 0);

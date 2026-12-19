@@ -37,6 +37,7 @@ import { Speech } from './speech.js';
 import { Input, stepTimes, menuPadState } from './input.js';
 import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
+import { speicherAnzeige, speicherToast } from './ui/speicherhinweis.js';
 import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
@@ -49,7 +50,7 @@ import { CHASSIS } from './game/chassis.js';
 import { Fahrbahn } from './game/fahrbahn.js';
 import { bridgesOf } from './world/xxl/bridges.js';
 import { Pickups } from './game/pickups.js';
-import { UI } from './ui/ui.js';
+import { UI, hudTacho } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
 import { loadKeyLayout } from './ui/controls.js';
@@ -88,6 +89,9 @@ const QUALITY = {
 };
 const DEBUG = /[?&]debug/.test(location.search);
 const save = loadSave();
+// Scheitert Speichern, sagt es auf Handy und Tablet außerhalb der Menüs ein kurzer Hinweis oben statt der Zeile unten
+// rechts, wo dort die Pedale liegen (src/ui/speicherhinweis.js; schon vor dem ersten Schreibvorgang gleich hier)
+speicherAnzeige({ touch: IS_TOUCH });
 // dieser Tab: Zwei Tabs teilen sich den Spielstand, und eine Seite kann mitten im Stream enden (main/tabs.js; die
 // Rückrufe laufen erst nach dem Start, dann gibt es Spiel und Menüs)
 const tabs = new Tabs(save, {
@@ -580,6 +584,11 @@ const menus = new Menus(app, {
     else if (a === 'quit') {
       paused = false;
       menus.hide();
+      // wie resume: Eine Taste, die vor dem Klick noch nicht abgeholt war (Esc, mit dem eben die Erklärung hinter dem ⓘ
+      // zuging), wirkt danach nicht mehr – sonst öffnete sie im ersten Schritt die Pause wieder, und der Abspann kam
+      // nie (die Fahrt hält in der Pause an, bevor sie game.over sieht; Browser-Probe auf dem Server, PR 269)
+      input.endFrame();
+      input.releaseAll();
       game.end('quit');
     } else if (a === 'menu') toTitle();
     else if (a === 'radio') {
@@ -605,7 +614,7 @@ const menus = new Menus(app, {
     // BrunnenTV-Album: Folgen aus dem Spielstand, Bilder unter ihrem eigenen Schlüssel (frisch gelesen)
     if (name === 'album') return { save, pics: loadPictures(), tab: 'folgen' };
     // Guthaben frisch, falls im Shop aus dem Abspann heraus eingekauft wurde
-    if (name === 'over') return lastOver ? { ...lastOver, wallet: save.wallet, pics: loadPictures() } : data;
+    if (name === 'over') return lastOver ? overDaten() : data;
     return data;
   },
   buy: (id) => {
@@ -830,8 +839,13 @@ function resume() {
   input.releaseAll();
 }
 
+// Die Pause gibt es nur in der Fahrt eines laufenden Streams – nicht über einem beendeten: Nach „Stream beenden“ steht
+// die Fahrt bis zum nächsten Bild noch in 'drive' (erst dort geht sie in 'ending'). Rief bis dahin etwas pause() – Tab
+// verborgen, Vollbild vom Browser beendet, Grafik verloren –, stand die Pause über dem beendeten Stream, und „Neustart“
+// daraus buchte ihn nie (startRun: streamOpen ist dann falsch, finishRun kam nicht): Keim 3, 956,30 € weg. (Code-Audit
+// 11 R19-D1, 19.12.2026)
 function pause() {
-  if (state !== 'drive' || paused) return;
+  if (state !== 'drive' || paused || game.over) return;
   paused = true;
   // gehaltene Tasten und Daumen loslassen: nach dem Weiterfahren lenkt nichts von allein
   input.releaseAll();
@@ -857,6 +871,16 @@ function finishRun() {
   // Abspann
   const route = { ...o.route, line: thinLine(xxlNav.trail, 3000), home: xxl.trip.home };
   lastOver = { ...o, route, newRecord, best: save.best.reise, wallet: save.wallet, photos: ui.photos.slice() };
+}
+
+/**
+ * Was der Abspann zeigt: der Stream aus finishRun, das Guthaben und die Bilder frisch aus dem Speicher – beim Öffnen
+ * nach dem Vorlauf ('ending') wie bei jedem Neuzeichnen (dataFor). (Audit 11 R15-D1, 19.12.2026: Das Öffnen nahm das
+ * Guthaben von finishRun; kaufte ein anderer Tab in den 2,6 s des Vorlaufs ein, stand im Abspann „Guthaben · jetzt
+ * 500,00 €“ bei 200 € im Speicher – nachAnderemTab zeichnet erst im Abspann neu.)
+ */
+function overDaten() {
+  return { ...lastOver, wallet: save.wallet, pics: loadPictures() };
 }
 
 // --- Kameras (main/kameras.js) ------------------------------------------------------------
@@ -1175,7 +1199,8 @@ function step(dt, { render = true, t } = {}) {
         cockpitOn = view === 'cockpit';
         break;
       }
-      if (input.take('pause')) {
+      // (ist der Stream schon zu Ende, geht es in den Abspann, nicht in die Pause)
+      if (!game.over && input.take('pause')) {
         pause();
         break;
       }
@@ -1228,11 +1253,14 @@ function step(dt, { render = true, t } = {}) {
         } else placeDrone(dt, 'follow');
         break;
       }
-      if (game.automat) {
+      // (auch, solange nur noch die Szene läuft: Endet der Stream von außen – „Stream beenden“, ein anderer Tab –, ist
+      // die Runde im Spiel schon fort, Kaugummi.cutShort; erst kgTick räumt dann die Szene ab. Audit 11 R14-Z1: Der Zweig
+      // fragte nur game.automat – Mini Adam blieb im Abspann am Automaten stehen, der Wagen rollte ohne ihn davon)
+      if (game.automat || kgRun.on) {
         // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; K zieht
         // schneller (am Gamepad auch der Knopf für BrunnenTV), die Hupe nimmt die Wette an. Kamera und Figur stellt
         // kgPlace nach der Welt
-        if (!kgRun.on) kgBegin(game.automat);
+        if (!kgRun.on && game.automat) kgBegin(game.automat);
         KG_CTL.device = input.lastDevice;
         KG_CTL.horn = input.take('horn');
         KG_CTL.kaugummi = input.take('kaugummi') || input.take('brunnen');
@@ -1375,7 +1403,7 @@ function step(dt, { render = true, t } = {}) {
       if (state === 'ending' && stateT > 2.6) {
         state = 'over';
         ui.show(false);
-        menus.show('over', { ...lastOver, pics: loadPictures() });
+        menus.show('over', overDaten());
       }
       break;
     }
@@ -1549,12 +1577,16 @@ function step(dt, { render = true, t } = {}) {
 
   if (DEBUG && window.__MA && window.__MA.camHook) window.__MA.camHook(camera, carMatrix);
   document.body.classList.toggle('playing', state === 'drive' && !paused);
+  // Speichern scheitert, auf Touch: kurz oben als Hinweis, sobald gefahren wird – höchstens einmal je Stream (seine
+  // Kennung tabs.since; src/ui/speicherhinweis.js speicherToast). Im Menü steht die Zeile.
+  if (IS_TOUCH && state === 'drive' && !paused && !menus.open) speicherToast(tabs.since, (text) => ui.toast(text, 'warn', 'speicher'));
   document.body.classList.toggle('drone', view === 'drone');
   // Facecam-Rahmen vor dem Rendern setzen, damit Bild und Rahmen im selben Bild an derselben Stelle sind
   setFacecamBox(ui.placeFacecam(paused ? 0 : dt, state === 'drive' && cockpitOn));
   if (render) renderFrame((shownInside = cockpitOn));
   // in der Pause bleiben Banner, Geld-Anzeigen und Funkloch stehen
-  ui.update(paused ? 0 : dt, state === 'drive' || state === 'charge' ? game : null, cockpit.screen.live || cockpit.screen.hudOut ? cockpit.screen.kmh : null);
+  // (der Tacho läuft im Ausklang nach dem Stream weiter, bis der Wagen steht: hudTacho)
+  ui.update(paused ? 0 : dt, state === 'drive' || state === 'charge' ? game : null, hudTacho(state, cockpit.screen, p.kmh));
   input.endFrame();
 }
 
@@ -1677,23 +1709,27 @@ const gezeigt = () => JSON.stringify(GEZEIGT.map((k) => save[k]));
  * Ein anderer Tab hat den Spielstand geschrieben, und dieser hat ihn neu gelesen (main/tabs.js sync): Steht hier der
  * Titel, beginnt der nächste Stream dort, wo der Spielstand jetzt sagt – der andere Tab hat den Startort vielleicht neu
  * gezogen (sein Stream ist zu Ende) oder geleert (sein Stream läuft: Dann zieht dieser Tab einen und schreibt ihn) –, und
- * der Wagen steht in dessen Ladepark. Titel und Shop zeigen den neuen Stand. (Audit 11 R11-S1, 19.12.2026: Beides blieb
+ * der Wagen steht in dessen Ladepark. Titel, Shop und Abspann zeigen den neuen Stand. (Audit 11 R11-S1, 19.12.2026: Beides blieb
  * beim alten Stand, bis etwas den Titel neu aufbaute – „Start Fulda“ und 100 €, „Losfahren“ begann in Darmstadt, im
  * Speicher standen 140 €.) Neu gezeichnet wird nur, wenn sich etwas Gezeigtes geändert hat: Ein laufender Stream im
  * anderen Tab schreibt alle paar Sekunden seinen Zwischenstand, und ein neuer Aufbau nähme dem Menü den Fokus.
  */
 function nachAnderemTab(vorher) {
-  if (state !== 'title') return;
-  const zuvor = save.startNext;
-  const k = upcomingStart(save);
-  if (save.startNext !== zuvor) tabs.write();
-  if (k !== startId) {
-    startId = k;
-    xxlStart(true);
+  // (der Shop ist auch aus dem Abspann offen, und der Abspann zeigt das Guthaben: Audit 11 R14-Z2, 19.12.2026 – dort
+  // blieb beides beim alten Stand, „0,00 €“ im Shop bei 77 € im Speicher)
+  if (state !== 'title' && state !== 'over') return;
+  if (state === 'title') {
+    const zuvor = save.startNext;
+    const k = upcomingStart(save);
+    if (save.startNext !== zuvor) tabs.write();
+    if (k !== startId) {
+      startId = k;
+      xxlStart(true);
+    }
   }
   if (gezeigt() === vorher) return;
   applyCosmetics();
-  for (const name of ['title', 'shop']) menus.refresh(name);
+  for (const name of ['title', 'shop', 'over']) menus.refresh(name);
 }
 
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */

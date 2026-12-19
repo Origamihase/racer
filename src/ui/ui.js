@@ -72,6 +72,21 @@ function fitStrip(strip) {
   while (strip.childElementCount > n) strip.lastElementChild.remove();
 }
 
+/**
+ * Die Zahl des Tachos im HUD für ui.update (main.js), oder null. Während der Fahrt (drive, charge): die Zahl des
+ * Mittelbildschirms, solange er zeichnet (Cockpit oder Kärtchen der Drohne: im selben Bild dieselbe Zahl), sonst null –
+ * dann rechnet das HUD sie aus dem Spiel. Im Ausklang nach dem Stream-Ende ('ending', 2,6 s bis zum Abspann) bleibt das
+ * HUD sichtbar, bekommt aber kein Spiel mehr; der Tacho zeigt dort das echte Tempo des ausrollenden Wagens, bis er steht.
+ * (Der Eigentümer, 19.12.2026, auf Audit 11 R15, Frage 1: „Ja, Tempo läuft weiter“ – „In den 2,6 s Ausrollen vor dem
+ * Abspann zeigt der Tacho das echte Tempo, bis der Wagen steht.“ Es stand vorher beim Tempo des letzten Fahrbilds:
+ * „124 km/h“, während der Wagen mit 57, dann 6 km/h ausrollte.) Uhr, Zuschauer, Kasse und Kilometer bleiben beim Stand
+ * am Ende des Streams stehen: Der Stream ist aus, die Kasse ist schon ins Guthaben gebucht.
+ */
+export function hudTacho(state, screen, kmh) {
+  if (state === 'drive' || state === 'charge') return screen.live || screen.hudOut ? screen.kmh : null;
+  return state === 'ending' ? tachoKmh(kmh) : null;
+}
+
 export class UI {
   constructor(root) {
     this.root = root;
@@ -1041,7 +1056,10 @@ export class UI {
     this.speedEl.textContent = kmh + ' km/h';
   }
 
-  /** g: das laufende Spiel (sonst null); tacho: die Zahl, die der Mittelbildschirm gerade zeigt (null: er zeichnet nicht). */
+  /**
+   * g: das laufende Spiel (sonst null); tacho: die Zahl des Tachos, wie sie main.js mit hudTacho bestimmt (null: das HUD
+   * rechnet sie selbst aus g, oder sie bleibt stehen).
+   */
   update(dt, g, tacho = null) {
     // Zeitgesteuerte Elemente
     this.tickNotices(dt);
@@ -1075,8 +1093,9 @@ export class UI {
       const uhr = fmtClock(g.clock) + '\u202fUhr';
       if (uhr !== this.timeText) this.timeEl.textContent = this.timeText = uhr;
     }
-    // Tempo: Zeichnet der Mittelbildschirm (tacho = seine Zahl), wechselt es im selben Bild wie dort
-    if (g && tacho !== null) this.showKmh(tacho);
+    // Tempo: Zeichnet der Mittelbildschirm (tacho = seine Zahl), wechselt es im selben Bild wie dort; im Ausklang nach
+    // dem Stream (ohne g) ist tacho das Tempo des ausrollenden Wagens (hudTacho)
+    if (tacho !== null) this.showKmh(tacho);
     // Zahlen nur 10× pro Sekunde
     this.lastHud -= dt;
     if (this.lastHud > 0 || !g) {
@@ -1149,8 +1168,9 @@ export class UI {
     const t = nv.shown;
     if (t) {
       target = pin + (t.goal ?? t.name);
-      // (geboten wird in Zehnern: ganze Euro, „Gebot 1.250 € von …“)
-      bid = `Gebot ${fmtEuro(nv.bid)} von ${nv.bidder}`;
+      // (geboten wird in Zehnern: ganze Euro, „Gebot 1.250 € von …“; nach einem Cent mehr mit Cent wie auf dem
+      // Mittelbildschirm: navi.gebotText)
+      bid = `Gebot ${nv.gebotText} von ${nv.bidder}`;
       // (das Ziel ist ein Brunnen, „Marktbrunnen, Würzburg“; wo das nicht passt, steht nur der Ort da – mit seinem
       // ganzen Namen: „Frankfurt“ ist nicht „Frankfurt (Oder)“)
       [km, short] = [nv.distance, pin + t.name];

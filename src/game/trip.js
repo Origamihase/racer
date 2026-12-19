@@ -1101,12 +1101,13 @@ export class Trip {
         dry.policy = pol;
         goal = !pol;
       }
-      // die Ladesäule im Ort eines Abstechers (setPost): ebenso, ohne Ziel endet der Weg an ihrem Halt
+      // die Ladesäule im Ort eines Abstechers (setPost): ebenso, ohne Ziel endet der Weg an ihrem Halt (auch im Schatten
+      // von detourPost, der dahinter den Weg zum Ziel kennt, then, aber kein Ziel hat: Er fragt nach der Säule)
       let end = goal ? c.spotS : c.s1;
       if (pol && pol.post >= 0 && c.kind === 'stadt' && c.place === pol.post && c.postS !== undefined && !c.postDone && c.postS > this.s && !goal) {
         pol = pol.then;
         dry.policy = pol;
-        if (!pol) {
+        if (!pol || this.target < 0) {
           goal = true;
           end = c.postS;
         }
@@ -1461,7 +1462,8 @@ export class Trip {
       const pi = T && isFinite(T.km[st]) ? T.place[st] : -1;
       // (nicht der Ort, in dem der Wagen gerade fährt: Seine Säule liegt am Weg oder schon hinter ihm, und der Weg „zu
       // ihm“ führte aus dem Ort hinaus und irgendwo im Kreis wieder herein – länger, als der Abstecher rechnet; der
-      // Prüfstand zielwahl, Keim 515, fuhr so nach der Folge in Schweinfurt leer)
+      // Prüfstand zielwahl, Keim 515, fuhr so nach der Folge in Schweinfurt leer. Auf dem Zubringer aus ihm heraus gilt
+      // er wieder: Den Weg zurück rechnet detourPost so, wie setPost ihn plant – Arona, Rüttel-1 und R16-D1)
       const here = this.section && this.section.kind === 'stadt' ? this.section.place : -1;
       if (pi >= 0 && pi !== here && !found.some((r) => r.post === pi)) {
         const r = this.detourPost(pi);
@@ -1488,7 +1490,14 @@ export class Trip {
   }
   /**
    * Der Weg zur Ladesäule des Orts place als Abstecher (setPost mit abstecher, gerechnet auf einem Schatten wie detour):
-   * reach bis zu ihrem Halt.
+   * reach bis zu ihrem Halt. Hinter der Säule gilt der Weg zum Ziel (then) wie nach setPost – er zählt schon davor: Wer
+   * aus dem Ort der Säule kommt, fährt am Knoten zum Ziel weiter (leave2, „wir kommen gerade von dort“) und erst von
+   * dort wieder zurück. Mit then: null rechnete der Abstecher am Knoten einen anderen Weg als den, den die Fahrt dann
+   * fuhr (Ahlen: angeboten 123 km, eingeplant 60 km) – oder einen, den es nicht gab: Rüttel-Probe vom 19.12.2026
+   * (Issue 236, Rüttel-1), aus Arona heraus 18 km, eingeplant flog die Fahrt zum Ziel nach Frankfurt, und von dort führt
+   * keine Straße zurück. Rüttel-1 nahm dafür jeden Ort auf seinem Zubringer hinaus aus; Taste L nannte dann auch dort,
+   * wo der Weg zurück kurz ist, nicht mehr die nächste Säule (Code-Audit 11 R16-D1: Osnabrück 17,5 km, stattdessen
+   * Ladepark Münster 49 km).
    */
   detourPost(place) {
     const t = this.shadow();
@@ -1497,7 +1506,8 @@ export class Trip {
     t.stop = -1;
     t.post = place;
     t.postRoute = postRoute(place);
-    t.policy = { ...t.postRoute, then: null };
+    // (restsAhead fragt nur ohne geplanten Stopp: Der Weg zum Ziel ist policy selbst, wie setPost ihn als then nimmt)
+    t.policy = { ...t.postRoute, then: this.policy };
     t.planned = null;
     return t.reach();
   }

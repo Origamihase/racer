@@ -21,6 +21,7 @@ import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, h
 import { controlRows, keysOf, padOf, keyName } from './controls.js';
 import { thanksGroups } from './abspann.js';
 import { FIRST_START, startName } from '../game/starts.js';
+import { speicherFehlt, speicherZeile, speicherErklaerung, speicherAnzeige } from './speicherhinweis.js';
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -58,6 +59,16 @@ export const ONCE_KEYS = new Set(['Escape', 'Backspace', 'KeyP', 'Enter', 'Numpa
 export const GRAFIK_WEG = {
   warten: 'Die Grafik wurde zurückgesetzt – einen Moment, gleich geht es weiter.',
   neu: 'Die Grafik kommt nicht wieder. Bitte die Seite neu laden – der Stream ist gesichert und wird gebucht.',
+};
+/**
+ * Die Rückfragen der Pause vor allem, was den laufenden Stream beendet (Menus.frage): die Frage und die Aufschrift des
+ * Ja. „Stream beenden“ (der Eigentümer, 19.12.2026: „Ja, bitte. Mir ist das selbst einmal unabsichtlich passiert“) und
+ * „Neustart“ (der Eigentümer, 19.12.2026, auf die Frage, ob er genauso nachfragen soll: „ja, bitte“). Das Ja heißt
+ * `<Aktion>ja`, das Nein `<Aktion>nein`.
+ */
+export const RUECKFRAGE = {
+  quit: { frage: 'Stream wirklich beenden? Danach kommt der Abspann.', ja: '⏹ Ja, Stream beenden' },
+  restart: { frage: 'Stream wirklich neu starten? Dieser Stream endet ohne Abspann, ein neuer beginnt.', ja: '↻ Ja, neu starten' },
 };
 /** Feedback geht über GitHub: ein neues Issue im Repository des Spiels. Das Spiel selbst sendet nichts. */
 export const FEEDBACK = { url: 'https://github.com/Origamihase/racer/issues/new', hint: 'GitHub · neuer Tab · das Spiel sendet nichts' };
@@ -166,7 +177,19 @@ export class Menus {
     for (const name of ['title', 'pause', 'over', 'shop', 'about', 'controls', 'settings', 'karte', 'album']) {
       const s = el('section', 'screen screen-' + name + ' hidden', this.root);
       this.screens[name] = s;
+      // Scheitert Speichern, steht in jedem Menü die Zeile dazu (speicherPlatz) – nach jedem Zeichnen, auf welchem Weg
+      // auch immer es kommt (show, refresh, Kauf, Einstellung, Reiter des Albums …)
+      const render = this['render_' + name];
+      this['render_' + name] = (sec, d) => {
+        render.call(this, sec, d);
+        this.speicherPlatz(name, sec);
+      };
     }
+    // die Erklärung hinter dem ⓘ der Zeile steht gerade da (speicherinfo); ändert sich, ob Speichern scheitert, setzt
+    // das offene Menü die Zeile neu
+    this.speicherOffen = false;
+    this.speicherKlick = -Infinity;
+    speicherAnzeige({ menu: () => this.speicherNeu() });
     this.root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-action]');
       if (!b || b.disabled) return;
@@ -202,8 +225,10 @@ export class Menus {
 
   show(name, data) {
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
-    // (eine Pause beginnt ohne die Rückfrage „Stream wirklich beenden?“, frageQuit)
-    if (name === 'pause') this.quitFrage = null;
+    // (eine Pause beginnt ohne Rückfrage – „Stream wirklich beenden?“, „… neu starten?“, frage)
+    if (name === 'pause') this.rueckfrage = null;
+    // (ein anderes Menü beginnt ohne die Erklärung hinter dem ⓘ)
+    if (this.current !== name) this.speicherOffen = false;
     if (this.current && this.current !== name) this.screens[this.current].classList.add('hidden');
     this.current = name;
     this.data = data;
@@ -213,7 +238,11 @@ export class Menus {
     s.classList.remove('hidden');
     this.root.classList.add('active');
     this.root.classList.toggle('dim', name !== 'title' && name !== 'karte');
+    // den ersten Knopf wählen, sobald das Menü zu sehen ist – nicht mehr, wenn bis dahin schon etwas in ihm gewählt ist
+    // oder ein anderes Menü offen ist (Audit 11 R18-P2: Auf einem Rechner, der kaum Bilder zeichnet, kam das Bild erst
+    // nach dem Klick aufs ⓘ und nahm „Schließen“ den Fokus, ebenso „Nein“ der Rückfrage)
     requestAnimationFrame(() => {
+      if (this.current !== name || s.contains(document.activeElement)) return;
       const first = s.querySelector('.btn.primary:not([disabled])') || s.querySelector('.btn:not([disabled])');
       first?.focus({ preventScroll: true });
     });
@@ -236,9 +265,15 @@ export class Menus {
     if (this.current !== name) return;
     const s = this.screens[name];
     const a = document.activeElement;
-    // (die Knöpfe einer Auswahl tragen beide: dann genau dieser, nicht der erste der Reihe)
+    // (die Knöpfe einer Auswahl tragen beide: dann genau dieser, nicht der erste der Reihe; sonst der Knopf mit derselben
+    // Aktion, im Shop auch demselben Artikel, oder der Feedback-Link (ohne Aktion). Audit 11 R13-D1, 19.12.2026: Ging die
+    // Grafik in der Pause verloren oder kam sie wieder (main.js grafikHinweis), war der Fokus fort, auch von „Nein“ der
+    // Rückfrage, und Gamepad A öffnete den Feedback-Link)
     const d = a && s.contains(a) && a.dataset;
-    const sel = d && (d.key || d.value) ? (d.key ? `[data-key="${d.key}"]` : '') + (d.value ? `[data-value="${d.value}"]` : '') : null;
+    const sel = d && (d.key || d.value) ? (d.key ? `[data-key="${d.key}"]` : '') + (d.value ? `[data-value="${d.value}"]` : '') : d && d.action ? `[data-action="${d.action}"]` + (d.id ? `[data-id="${d.id}"]` : '') : d && a.classList.contains('feedback') ? '.btn.feedback' : null;
+    // (tragen mehrere Knöpfe dasselbe – „ⓘ“ und „✕ Schließen“ der Erklärung öffnen und schließen beide mit
+    // speicherinfo –, dann der wievielte von ihnen; Audit 11 R14-D1, 19.12.2026: der Fokus sprang vom einen zum anderen)
+    const nr = sel ? Math.max(0, [...s.querySelectorAll(sel)].indexOf(a)) : 0;
     const st = s.querySelector('.card')?.scrollTop || 0;
     this['render_' + name](s, this.h.dataFor ? this.h.dataFor(name, this.data) : this.data);
     const card = s.querySelector('.card');
@@ -247,7 +282,10 @@ export class Menus {
       card.scrollTop = st;
     }
     this.watchScroll(s);
-    if (sel) s.querySelector(sel)?.focus({ preventScroll: true });
+    if (sel) {
+      const alle = s.querySelectorAll(sel);
+      (alle[nr] || alle[0])?.focus({ preventScroll: true });
+    }
   }
 
   /**
@@ -278,7 +316,8 @@ export class Menus {
 
   hide() {
     if (this.current === 'karte') this.mapScreen.stop();
-    this.quitFrage = null;
+    this.rueckfrage = null;
+    this.speicherOffen = false;
     if (this.current) this.screens[this.current].classList.add('hidden');
     this.current = null;
     this.stack = [];
@@ -351,18 +390,23 @@ export class Menus {
         this.screens.settings.querySelector(`[data-value="${b.dataset.value}"]`)?.focus({ preventScroll: true });
         break;
       case 'quit':
-        // „Stream beenden“ fragt nach, wie „Spielstand zurücksetzen“ (frageQuit)
-        this.frageQuit(true);
+      case 'restart':
+        // „Stream beenden“ und „Neustart“ in der Pause fragen nach, wie „Spielstand zurücksetzen“ (frage). „Nochmal
+        // fahren“ im Abspann (auch restart) fragt nicht: Der Stream ist schon zu Ende, es geht nichts verloren.
+        if (this.current === 'pause') this.frage(a);
+        else this.h.action?.(a, b);
         break;
       case 'quitnein':
-        this.frageQuit(false);
+      case 'restartnein':
+        this.frage(null);
         break;
       case 'quitja':
+      case 'restartja':
         // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder Doppeltipps, gehaltenem
         // Enter oder zweimal A am Gamepad – confirmClick, wie beim Zurücksetzen)
         if (!confirmClick(Number(b.dataset.armed), e, this.keyUpAt, performance.now())) break;
-        this.quitFrage = null;
-        this.h.action?.('quit', b);
+        this.rueckfrage = null;
+        this.h.action?.(a.slice(0, -2), b);
         break;
       case 'reset':
         if (b.dataset.confirm === '1') {
@@ -381,6 +425,18 @@ export class Menus {
       case 'vollbild':
         toggleFullscreen();
         break;
+      case 'speicherinfo': {
+        // ⓘ hinter „Spielstand wird nicht gespeichert“ öffnet die Erklärung, ✕ Schließen (oder noch einmal ⓘ) schließt
+        // sie. Der zweite Klick eines Doppelklicks oder Doppeltipps schließt sie nicht gleich wieder (ein Doppeltipp hat
+        // in Chromium zweimal detail 1: auch keiner in den ersten KAUF_PAUSE ms nach dem letzten – wie nochKauf)
+        const now = e?.timeStamp ?? performance.now();
+        if (e && e.detail >= 1) {
+          if (e.detail > 1 || now - this.speicherKlick < KAUF_PAUSE) break;
+          this.speicherKlick = now;
+        }
+        this.speicherInfo(!this.speicherOffen);
+        break;
+      }
       case 'stadtpolizei': {
         // Abspann nach der Verhaftung: die Frage wandert ins Gespräch, die Antwort darunter; main.js spricht sie
         const i = Number(b.dataset.value);
@@ -412,19 +468,86 @@ export class Menus {
   }
 
   /**
-   * „Stream beenden“ in der Pause fragt nach (der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 2: „Ja,
-   * bitte. Mir ist das selbst einmal unabsichtlich passiert“ – vorher endete der Stream beim ersten Klick, auch mitten in
-   * einer Folge). on: Die Knopfzeile der Pause wird zur Frage „Stream wirklich beenden?“ mit „Nein“ (hat den Fokus) und
-   * „Ja, Stream beenden“; das Ja bestätigt nur ein eigener Klick (confirmClick, die Zeit der Frage in data-armed – wie
-   * beim Zurücksetzen des Spielstands). off: zurück zur Knopfzeile, der Fokus auf „Stream beenden“. Esc, Rücktaste, P
-   * und B am Gamepad nehmen die Frage zurück (die Pause bleibt).
+   * „Stream beenden“ und „Neustart“ in der Pause fragen nach (der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2,
+   * Frage 2: „Ja, bitte. Mir ist das selbst einmal unabsichtlich passiert“, und zum Neustart: „ja, bitte“ – vorher
+   * endete der Stream beim ersten Klick, auch mitten in einer Folge). was ('quit', 'restart', RUECKFRAGE): Die Knopfzeile
+   * der Pause wird zur Frage („Stream wirklich beenden?“ / „… neu starten?“) mit „Nein“ (hat den Fokus) und dem Ja; das
+   * Ja bestätigt nur ein eigener Klick (confirmClick, die Zeit der Frage in data-armed – wie beim Zurücksetzen des
+   * Spielstands). null: zurück zur Knopfzeile, der Fokus auf dem Knopf, der gefragt hat. Esc, Rücktaste, P und B am
+   * Gamepad nehmen die Frage zurück (die Pause bleibt).
    */
-  frageQuit(on) {
+  frage(was) {
     if (this.current !== 'pause') return;
-    this.quitFrage = on ? { armed: performance.now() } : null;
+    const vorher = this.rueckfrage?.was;
+    this.rueckfrage = was ? { was, armed: performance.now() } : null;
     this.refresh('pause');
-    const a = on ? 'quitnein' : 'quit';
+    const a = was ? was + 'nein' : vorher;
     [...this.screens.pause.querySelectorAll('.btn')].find((b) => b.dataset.action === a)?.focus({ preventScroll: true });
+  }
+
+  /**
+   * Scheitert Speichern (src/ui/speicherhinweis.js), steht in jedem Menü die Zeile „Spielstand wird nicht gespeichert“
+   * mit dem ⓘ dahinter (der Eigentümer, 19.12.2026: „Menüs fest, Fahrt kurz als Toast“; Code-Audit 11, Runde 2, Befund
+   * V2: unten rechts am Rand lag sie auf Handy und Tablet über dem untersten Knopf der Pause). Sie steht in der Karte
+   * selbst, so liegt sie auf nichts: im Titel über den Knöpfen; im Abspann über seiner Knopfzeile; auf der Karte unter
+   * den Chips; sonst in der Knopfzeile am Kartenende, die beim Scrollen stehen bleibt, über den Knöpfen. Die Erklärung
+   * (speicherOffen) steht direkt dahinter, bei der Knopfzeile am Kartenende direkt darüber. Ohne Fehler: nichts.
+   */
+  speicherPlatz(name, s) {
+    // (auch aus den übrigen Menüs: Die Erklärung gibt es nur einmal, ihre Kennung auch)
+    for (const e of this.root.querySelectorAll('.speicher-erklaerung')) e.remove();
+    for (const e of s.querySelectorAll('.speicher-zeile')) e.remove();
+    if (!speicherFehlt()) {
+      this.speicherOffen = false;
+      return;
+    }
+    const zeile = speicherZeile(this.speicherOffen);
+    const box = this.speicherOffen ? speicherErklaerung() : null;
+    const card = s.querySelector('.card') || s.querySelector('.title-card');
+    const last = card && card.lastElementChild;
+    const ende = last && last.classList.contains('menu') && last.classList.contains('row') ? last : null;
+    // (vor ref, im selben Elternteil; ref null: ans Ende von parent)
+    const vor = (parent, ref, ...els) => els.forEach((x) => x && parent.insertBefore(x, ref));
+    const head = name === 'karte' && s.querySelector('.map-head');
+    const titel = name === 'title' && card && card.querySelector('.menu');
+    const over = name === 'over' && card && card.querySelector('.over-menu');
+    if (head) vor(head, null, zeile, box);
+    else if (titel) {
+      // (über den Knöpfen: Unter den Zahlen lag sie auf Handys quer, 844 × 390, unter dem Bildrand, ganz oben hochkant
+      // unter dem Knopf „Vollbild“ – wie den übrigen Hinweisen des Titels macht ihr der Tastenhinweis unten Platz)
+      vor(card, titel, zeile, box);
+      s.classList.add('has-note');
+    } else if (over) vor(card, over, zeile, box);
+    else if (ende) {
+      vor(ende, ende.firstElementChild, zeile);
+      vor(card, ende, box);
+    } else if (card) vor(card, null, zeile, box);
+  }
+
+  /** Speichern gelingt wieder oder scheitert neu (speicherhinweis.js): die Zeile im offenen Menü neu setzen. */
+  speicherNeu() {
+    if (!this.current) return;
+    const s = this.screens[this.current];
+    const a = document.activeElement;
+    const war = !!a && [...s.querySelectorAll('.speicher-zeile, .speicher-erklaerung')].some((x) => x.contains(a));
+    // (der Titel ganz neu: Ob sein Tastenhinweis am unteren Rand einem Hinweis Platz macht, weiß render_title)
+    if (this.current === 'title') this.refresh('title');
+    else this.speicherPlatz(this.current, s);
+    if (war) (s.querySelector('.speicher-info') || s.querySelector('.btn.primary:not([disabled])') || s.querySelector('.btn:not([disabled])'))?.focus({ preventScroll: true });
+  }
+
+  /** Die Erklärung hinter dem ⓘ öffnen (offen) oder schließen; der Fokus geht auf „Schließen“ bzw. zurück aufs ⓘ. */
+  speicherInfo(offen) {
+    if (!this.current) return;
+    this.speicherOffen = !!offen && speicherFehlt();
+    const s = this.screens[this.current];
+    this.speicherPlatz(this.current, s);
+    const box = s.querySelector('.speicher-erklaerung');
+    // (zu: zurück aufs ⓘ, die Karte rollt dorthin, wenn es nicht mehr zu sehen ist)
+    (box ? box.querySelector('.speicher-zu') : s.querySelector('.speicher-info'))?.focus({ preventScroll: !!box });
+    // (oben an die Erklärung, wo „Schließen“ steht; über der Knopfzeile am Kartenende ist sie auf dem Handy höher als der
+    // Platz)
+    if (box) box.scrollIntoView?.({ block: 'start' });
   }
 
   onKey(e) {
@@ -444,6 +567,12 @@ export class Menus {
     if (!e.repeat) this.gedrueckt.add(e.code);
     else if (ONCE_KEYS.has(e.code) || !this.gedrueckt.has(e.code)) {
       e.preventDefault();
+      return;
+    }
+    // (Esc schließt zuerst die Erklärung hinter dem ⓘ, auch auf der Karte, die Esc sonst selbst nimmt)
+    if (this.speicherOffen && (e.code === 'Escape' || e.code === 'Backspace')) {
+      e.preventDefault();
+      this.speicherInfo(false);
       return;
     }
     if (this.current === 'karte' && this.mapScreen.onKey(e)) return;
@@ -476,7 +605,8 @@ export class Menus {
       btns[(idx - 1 + btns.length) % btns.length]?.focus();
     } else if (e.code === 'Escape' || e.code === 'Backspace' || (e.code === 'KeyP' && this.current === 'pause')) {
       e.preventDefault();
-      if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      if (this.speicherOffen) this.speicherInfo(false);
+      else if (this.current === 'pause' && this.rueckfrage) this.frage(null);
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     } else if (e.code === 'Enter' || e.code === 'Space') {
@@ -507,10 +637,12 @@ export class Menus {
     if (dir) btns[(idx + dir + btns.length) % btns.length]?.focus();
     const r = document.activeElement;
     if (side && r && r.type === 'range' && btns.includes(r)) stepRange(r, side);
-    // (ohne Wahl der erste Knopf, nie ein Regler)
-    if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn:not([disabled])'))?.click();
+    // (ohne Wahl wie Enter der Hauptknopf, sonst der erste Knopf, nie ein Regler – in der Pause ist der erste Knopf der
+    // Feedback-Link nach GitHub, Audit 11 R13-D1)
+    if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn.primary:not([disabled])') || s.querySelector('.btn:not([disabled])'))?.click();
     if (cancel) {
-      if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      if (this.speicherOffen) this.speicherInfo(false);
+      else if (this.current === 'pause' && this.rueckfrage) this.frage(null);
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     }
@@ -619,21 +751,25 @@ export class Menus {
     const jobs = el('div', 'job-list', card);
     el('h3', '', jobs, 'You had 5 Jobs');
     for (const j of g.jobs) jobRow(jobs, j);
+    // Die Hinweise zu den Knöpfen stehen in der Knopfzeile am Kartenende, über den Knöpfen: Sie klebt am unteren Rand der
+    // Karte (style.css), was davor steht, lag auf dem Handy unter ihr oder unterhalb der Karte, solange niemand
+    // herunterscrollt. (Audit 11 R12-D1, 19.12.2026: Wer „Stream beenden“ antippte, sah in 360 × 740 bis 844 × 390 nur
+    // „Nein“ und „Ja, Stream beenden“, nicht die Frage; ebenso fehlte der Hinweis, warum „Weiterfahren“ nicht geht.)
+    const menu = el('div', 'menu row', card);
     // ohne Grafik-Kontext geht „Weiterfahren“ nicht (main.js resume): sagen, warum, und was hilft (Audit 11, Befund B5)
     const grafik = this.h?.grafikWeg?.();
     if (grafik) {
-      const note = el('p', 'refund-note grafik-note', card, GRAFIK_WEG[grafik]);
+      const note = el('p', 'refund-note grafik-note', menu, GRAFIK_WEG[grafik]);
       note.setAttribute('role', 'status');
     }
-    if (this.quitFrage) {
-      // die Rückfrage vor dem Ende des Streams (frageQuit): statt der Knopfzeile
-      el('p', 'quit-frage', card, 'Stream wirklich beenden? Danach kommt der Abspann.').setAttribute('role', 'status');
-      const frage = el('div', 'menu row', card);
-      button(frage, '✖ Nein', 'quitnein', 'primary');
-      button(frage, '⏹ Ja, Stream beenden', 'quitja', 'danger').dataset.armed = String(this.quitFrage.armed);
+    if (this.rueckfrage) {
+      // die Rückfrage vor dem Ende oder Neustart des Streams (frage): statt der Knöpfe, in derselben Knopfzeile (R12-D1)
+      const { was, armed } = this.rueckfrage;
+      el('p', 'pause-frage', menu, RUECKFRAGE[was].frage).setAttribute('role', 'status');
+      button(menu, '✖ Nein', was + 'nein', 'primary');
+      button(menu, RUECKFRAGE[was].ja, was + 'ja', 'danger').dataset.armed = String(armed);
       return;
     }
-    const menu = el('div', 'menu row', card);
     button(menu, '▶ Weiterfahren', 'resume', 'primary');
     button(menu, '↻ Neustart', 'restart');
     button(menu, '🗺️ Karte', 'karte');
@@ -736,7 +872,9 @@ export class Menus {
     // der Entscheidung des Besitzers vom 25.11.: keine Zahl doppelt); die Zeile „BrunnenTV · X Folgen mit Herrn
     // Schönnbrun“ im Abspann bleibt (Regel des Besitzers)
     if (st.brunnenTV && !o.route) line('BrunnenTV-Folgen', fmtNum(st.brunnenTV));
-    line('Navi-Gebote · höchstes', fmtNum(st.naviChanges) + ' · ' + fmtEuro(st.topBid));
+    // („höchstes“ mit dem Cent mehr, wenn er das höchste Gebot war – geschrieben wie die Summen der Bieter unter „Danke
+    // an“, fmtBetrag: „90 €“, „90,01 €“. Der Eigentümer, 19.12.2026: „Ja, mit Cent“)
+    line('Navi-Gebote · höchstes', fmtNum(st.naviChanges) + ' · ' + fmtBetrag(st.topBid));
     // (st.donations zählt jede Art, die Game.donate bucht – wie „Unterstützt“ unter „Danke an“; „Spenden“ heißt in der
     // Abrechnung nur die Chat-Spenden. Der Eigentümer, 19.12.2026: „kannst du gerne machen“, abspann.js)
     line('Unterstützt · Abos · neue VIPs', fmtNum(st.donations) + ' · ' + fmtNum(st.subs) + ' · ' + fmtNum(st.vips));

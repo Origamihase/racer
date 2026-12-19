@@ -45,7 +45,7 @@ const main = ohneKommentare(src('main.js'));
   // der Zweig der Pause im Zustand drive: das Cockpit über cockpitBlick, keine eigene Lage des Kopfs
   const a = main.indexOf("case 'drive': {");
   const pz = main.indexOf('if (paused) {', a);
-  const ende = main.indexOf("if (input.take('pause'))", pz);
+  const ende = main.indexOf("input.take('pause')", pz);
   const pause = a >= 0 && pz > a && ende > pz ? main.slice(pz, ende) : '';
   ok(pause.length > 0, "main.js: Zweig der Pause in case 'drive' nicht gefunden");
   ok(/if \(view === 'cockpit'\) cockpitBlick\(p, 0, 0\);/.test(pause), 'main.js: Die Pause stellt das Cockpit nicht über cockpitBlick(p, 0, 0)');
