@@ -202,11 +202,11 @@ export const PI = {
 /**
  * Das Sitcom-Lachen (Podcast: Adam lacht meist nach innen; seine Idee: Schreibt der Chat LOL, spielt ihm eine KI ein
  * Lachen vom Band ins Ohr). Der Chat lacht in einem Schwall (lol), man hört kurz das Lachen vom Band (audio.js
- * sitcomLaugh), und das Sprachstudio sagt es an (studio).
+ * sitcomLaugh), und das Sprachstudio sagt es an (studio; jeden Satz höchstens alle ANSAGE.sperre Sekunden, Studio.fresh).
  */
 export const LOL = {
   lol: ['LOL', 'LOL 😂', 'lol', 'LOOOL', 'LOL!!!', '😂😂😂', 'lol 😂'],
-  studio: ['Der Chat lacht.', 'Kurze Meldung: Der Chat lacht gerade sehr.', 'Ich lese viele LOL. Der Chat lacht.'],
+  studio: ['Der Chat lacht.', 'Kurze Meldung: Der Chat lacht gerade sehr.', 'Ich lese viele LOL.'],
 };
 
 /**

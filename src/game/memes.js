@@ -349,8 +349,9 @@ export class Memes {
       g.later(i * this.between(0.18, 0.4), () => this.say(text, name));
     }
     g.later(0.9, () => g.audio.sitcomLaugh?.());
-    const said = this.pick(LOL.studio);
-    if (this.live) g.studio.remember(said, 15);
+    // (jeder Satz höchstens alle ANSAGE.sperre Sekunden: Lacht der Chat öfter, lacht er ohne Meldung)
+    const said = this.live ? g.studio.fresh(LOL.studio, 'lol') : null;
+    if (said) g.studio.remember(said, 15);
   }
 
   // --- Anlässe aus dem Spiel ----------------------------------------------------------------------------------------
