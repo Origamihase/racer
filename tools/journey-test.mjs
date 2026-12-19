@@ -37,6 +37,7 @@ import { PRUEF_UHR } from './lib/pruefuhr.mjs';
 import { PerspectiveCamera } from 'three';
 import { places, nodes, nodeTitle, deEdge, deRoad, stateOfNode, OFF_KM, townLen, spotIn } from '../src/map/graph.js';
 import { Trip, J, PROFILES } from '../src/game/trip.js';
+import { ZWISCHEN } from '../src/game/zwischenstopp.js';
 import { MapDemo } from './mapdemo.mjs';
 import { Game, TOWN_HOLD, AUKTION, EXIT_CALL, exitLine } from '../src/game/game.js';
 import { OPENING, TAKT } from '../src/game/navi.js';
@@ -436,6 +437,9 @@ function stream(driver, hours, seed, firstRound = false, mehr = null) {
   const tvCards = [];
   // Mini Adams Ruf „Schöner Brunnen!“ (Game.brunnenCall): wann ihn die Sprachausgabe sprach
   const calls = [];
+  // (ohne Zwischenstopp, game/zwischenstopp.js: Dieser Stand misst die Runden, deren Ziel allein die Gebote setzen –
+  // jede Ankunft eine Runde; den Zwischenstopp samt Navi-Anzeige prüft tools/zwischenstopp-test.mjs)
+  ZWISCHEN.chance = 0;
   const game = new Game({
     uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
