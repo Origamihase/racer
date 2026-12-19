@@ -31,6 +31,17 @@ export function zeileMessen(erklaerung = false) {
   const probleme = [];
   if (!scr) return { menu: null, probleme: ['kein Menü offen'] };
   const menu = scr.className.replace(/.*screen-(\w+).*/, '$1');
+  // Menüs fahren ein (Titel: titlein, 0,8 s aus 30 px links; Karten: cardin) – gemessen wird, wo sie stehen bleiben,
+  // wie tools/sicht-check.js settle. Auf dem Server (SwiftShader) zeichnete die Seite in den 400 ms nach dem Wechsel kein
+  // Bild, titlein stand noch am Anfang, und die Zeile im Titel lag bei −7 px: „Zeile -7,185,327,248 nicht ganz im
+  // Fenster 390 × 844“ (CI-Lauf 50485851080, 19.12.2026; Code-Audit 11 R16-D2). Endlose Animationen bleiben, wie sie sind.
+  for (const a of scr.getAnimations({ subtree: true })) {
+    try {
+      if (a.effect && a.effect.getComputedTiming().endTime < Infinity) a.finish();
+    } catch (e) {
+      /* läuft schon nicht mehr */
+    }
+  }
   const shown = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const ecke = document.querySelector('.speicher-hinweis');
   if (ecke && shown(ecke)) probleme.push('die Zeile am Rand steht auch im Menü');
@@ -161,7 +172,13 @@ export async function speicherVollTouch(browser, seite, { NAV = { waitUntil: 'co
     gemessen.push(`Ende ${JSON.stringify(ende)}`);
     if (ende.menu !== 'over') throw new Error(`nach „Stream beenden“ und ${ende.n} Schritten kein Abspann: ${JSON.stringify(ende)}`);
     await messen('over');
-    await page.evaluate(() => __MA.menus.h.action('menu'));
+    // (auch gleich nach dem Wechsel, ehe die Seite ein Bild zeichnet: so stand es auf dem Server, hochkant, R16-D2 – hier
+    // wie dort)
+    await page.setViewportSize({ width: formate[0][0], height: formate[0][1] });
+    await page.waitForTimeout(400);
+    const gleich = await page.evaluate(`(() => { __MA.menus.h.action('menu'); return (${zeileMessen})(false); })()`);
+    gemessen.push(`title gleich nach dem Wechsel: ${gleich.menu}`);
+    for (const p of gleich.probleme) befunde.push(`title gleich nach dem Wechsel: ${p}`);
     await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 60_000, polling: 250 }).catch(async (e) => {
       throw new Error(`Hauptmenü aus dem Abspann: ${e.message} ${JSON.stringify(await page.evaluate(() => ({ state: __MA.state, menu: __MA.menus.current })))}`);
     });
