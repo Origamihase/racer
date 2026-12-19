@@ -429,8 +429,8 @@ export class Game {
     this.crossWas = false; // stand im letzten Bild eine Überfahrt fest (updateNavi: frische Pause drüben)
     // Auktion (AUKTION): offen – Gebote ändern das Ziel · fest – Zuschlag erteilt, bis zur Ankunft ändert sich nichts
     // · folge – am Brunnen · fenster – nach der Folge, bis zum ersten Gebot oder bis until · aus – niemand hat
-    // geboten, der Stream endet; said: was OMI zuletzt angesagt hat – Ziel, Bieter und Betrag ({ t, wer, gebot },
-    // ziel.js announceTarget)
+    // geboten, der Stream endet; said: was OMI zuletzt angesagt hat – Ziel, Bieter und Betrag, und ob die Durchsage
+    // schon begonnen hat ({ t, wer, gebot, gesagt }, ziel.js announceTarget)
     this.auction = { phase: 'offen', said: null, until: 0, warned: false };
     this.traffic.reset();
     this.traffic.populate(0, p.speed);

@@ -214,9 +214,14 @@ export class Akku {
     // dabei höchstens einmal je Ladung (named): Springt das Ziel hin und her, kommt kein Satz doppelt. Neu ist ein Ziel,
     // sobald OMI es angesagt hat (auction.said): Die Ziele mitten in einem Bieterrennen sagt sie nicht an, für sie warnt
     // sie auch nicht – sonst kamen zwei Warnungen in fünf Sekunden, mit einem Platz am Weg zu einem Ziel, das schon
-    // wieder überboten war.
+    // wieder überboten war. Angesagt heißt: Die Durchsage hat begonnen (said.gesagt), die Warnung reiht sich dahinter
+    // ein. (Code-Audit 11 R18-D1: Mit „steht in said“ – gesetzt, sobald die Durchsage bestellt ist – kam die Warnung
+    // nach dem Gong und vor der Durchsage, die erst 1,3 s nach ihm in die Warteschlange geht und dort als Satz ohne Frist
+    // hinter jedem wichtigen steht: Keim 2020 „Akku 40 Prozent. Ladepark Bispingen in 74 Kilometern …“, dann „Das neue
+    // Ziel lautet Hannover.“ – bei 2 von 3 zweiten Warnungen.)
     const ziel = this.g.navi.target;
-    const nochmal = !lvl && this.warned === 1 && !!ziel && ziel !== this.earlyTarget && this.g.auction.said?.t === ziel;
+    const said = this.g.auction.said;
+    const nochmal = !lvl && this.warned === 1 && !!ziel && ziel !== this.earlyTarget && said?.t === ziel && !!said.gesagt;
     if (!lvl && (p.battery > A.early || (this.warned && !nochmal))) return;
     const rests = trip.restsAhead(lvl ? 2 : A.look, fits);
     const r = rests[0];

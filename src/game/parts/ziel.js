@@ -539,11 +539,13 @@ export class ZielPart {
     const nv = this.navi;
     const s = this.auction.said;
     if (s && s.t === t && s.wer === nv.bidder && s.gebot === nv.gebot) return;
-    this.auction.said = { t, wer: nv.bidder, gebot: nv.gebot };
+    // (gesagt: OMI spricht die Durchsage schon – erst dann warnt sie für dieses Ziel noch einmal früh, akku.js
+    // journeyBattery, Code-Audit 11 R18-D1)
+    const said = (this.auction.said = { t, wer: nv.bidder, gebot: nv.gebot, gesagt: false });
     this.naviSaidT = this.t;
     // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false)
     const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
-    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true });
+    this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true, gesagt: () => (said.gesagt = true) });
     this.ui.naviNews();
     // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
     if (t.name === 'München' && !this.herzMuenchen) {

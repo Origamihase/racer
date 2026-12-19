@@ -1083,10 +1083,11 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     // (gesprochen; Angebot und Chat bei onStart sind hier nicht gefragt)
     lines.push(text);
   };
-  // ein Schritt: Ziel (angesagt oder nicht), die Halte voraus; was OMI sagt
+  // ein Schritt: Ziel (angesagt oder nicht; 'bestellt': die Durchsage steht in said, hat aber noch nicht begonnen), die
+  // Halte voraus; was OMI sagt
   const schritt = (ziel, liste, angesagt = true) => {
     g.navi.target = ziel;
-    g.auction.said = ziel && angesagt ? { t: ziel, wer: 'x', gebot: 10 } : null;
+    g.auction.said = ziel && angesagt ? { t: ziel, wer: 'x', gebot: 10, gesagt: angesagt !== 'bestellt' } : null;
     rests = [...liste, weit];
     lines = [];
     g.t += 1;
@@ -1104,6 +1105,8 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   fall('dieselbe Lage eine Sekunde später', schritt(null, [platz.hannover]), null);
   g.player.battery = 36;
   fall('neues Ziel mitten im Bieterrennen (nicht angesagt)', schritt(ziele.Torfhaus, [platz.braunschweig], false), null);
+  // (die Durchsage ist bestellt, Gong, aber sie spricht noch nicht: Die Warnung käme vor ihr – Code-Audit 11 R18-D1)
+  fall('neues Ziel Torfhaus, Durchsage noch nicht begonnen', schritt(ziele.Torfhaus, [platz.braunschweig], 'bestellt'), null);
   fall('neues Ziel Torfhaus angesagt, Braunschweig der letzte', schritt(ziele.Torfhaus, [platz.braunschweig]), platz.braunschweig);
   fall('Torfhaus, eine Sekunde später', schritt(ziele.Torfhaus, [platz.braunschweig]), null);
   fall('Ziel springt zurück, Hannover wieder der letzte', schritt(ziele.Braunschweig, [platz.hannover]), null);
@@ -1153,12 +1156,29 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     if (!abgelehnt && g.akku.warned === 1) abgelehnt = true;
     else plan();
   };
+  // jede frühe Warnung „noch einmal“ für ein neues Ziel: Die letzte Navi-Durchsage davor nennt dieses Ziel (die Warnung
+  // reiht sich hinter die Durchsage ein; das Protokoll des Simulators steht in der Reihenfolge der Warteschlange).
+  // Code-Audit 11 R18-D1: 2 von 3 kamen nach dem Gong vor der Durchsage.
+  const jb = g.akku.journeyBattery.bind(g.akku);
+  const nochmal = [];
+  g.akku.journeyBattery = () => {
+    const [w0, e0, war, n0] = [g.akku.warns, g.akku.earlyTarget, g.akku.warned, sim.log.say.length];
+    jb();
+    if (g.akku.warns > w0 && war === 1 && g.akku.earlyTarget !== e0) nochmal.push({ t: g.t, ziel: g.navi.target, n0 });
+  };
   let leer = 0;
   for (let s = 0; s < 75 * 60 && sim.step(1); s++) if (sim.p.battery <= 0.5 && !g.charging) leer++;
   const frueh = sim.log.say.filter((x) => /liegt noch in Reichweite/.test(x.text));
   ok(!leer, `Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${leer} s ohne Strom`);
+  const durchsage = /Das neue Ziel lautet/;
+  const vorDurchsage = nochmal.filter((f) => {
+    const w = sim.log.say.findIndex((x, i) => i >= f.n0 && /liegt noch in Reichweite/.test(x.text));
+    const d = sim.log.say.slice(0, w).findLast((x) => durchsage.test(x.text));
+    return w < 0 || !d || !d.text.endsWith(' ' + f.ziel.name + '.');
+  });
+  ok(nochmal.length >= 2 && !vorDurchsage.length, `Keim 2020: ${vorDurchsage.length} von ${nochmal.length} frühen Warnungen für ein neues Ziel vor dessen Navi-Durchsage (${vorDurchsage.map((f) => f.ziel.name + ' bei ' + f.t.toFixed(0) + ' s').join(', ')})`);
   ok(frueh.length > g.stats.parkCharges + 1, `Keim 2020: nur ${frueh.length} frühe Warnungen bei ${g.stats.parkCharges} Ladungen`);
-  console.log(`Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${leer} s ohne Strom, ${g.stats.parkCharges} Ladungen, ${frueh.length} frühe Warnungen`);
+  console.log(`Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${leer} s ohne Strom, ${g.stats.parkCharges} Ladungen, ${frueh.length} frühe Warnungen, davon ${nochmal.length} für ein neues Ziel, alle nach dessen Navi-Durchsage`);
 }
 // --- Touch-Knopf „Ladestopp einplanen“ im Park -----------------------------------------------------------------------
 // Im Ladepark an der Autobahn hält der Wagen ohnehin an der Säule: kein Knopf. Im Ladepark eines Rasthofs an der
