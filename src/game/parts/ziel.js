@@ -10,6 +10,7 @@ import { TV, SCHNITT } from '../../world/xxl/brunnentv.js';
 import { addEpisode, albumOf, suche } from '../album.js';
 import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
+import { TAKT, taktFenster } from '../navi.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
 import { estimateSpeech } from '../../speech.js';
@@ -72,6 +73,11 @@ export const TOWN_HOLD = 75;
  * öffnet ein Bieterfenster von window Sekunden (Game.openWindow): Ob und wie schnell jemand bietet, hängt an der
  * Stimmung (economy.js windowBid); bietet niemand, ist der Stream vorbei (Game.streamOver). warn: so viele Sekunden
  * vor dem Ende des Fensters meldet sich der Chat.
+ * Dazu die Ausfahrt (der Eigentümer am 19.12.2026, Gate 1 des Spielspaß-Audits, G4: „Das Ziel ist, dass das Ziel auch
+ * erreicht werden kann.“ – „Wenn die Autobahnabfahrt, passend zum Ziel abgefahren wurde, soll das Ziel nicht mehr
+ * überboten werden“): Ist der Wagen seit dem letzten Gebot auf der Autobahn gefahren und hat er sie an der Ausfahrt
+ * verlassen, nach der die Route zum Ziel keine Autobahn mehr kennt, fällt der Zuschlag dort (abfahrtGenommen) – meist
+ * lange vor den 5 km. Führt der Weg ohne Autobahn zum Ziel (Landstraße), bleibt es bei den 5 km.
  */
 export const AUKTION = { lock: 5, window: 25, warn: 10 };
 /**
@@ -237,8 +243,14 @@ export class ZielPart {
     const p = this.player;
     const nv = this.navi;
     const A = this.auction;
-    // 5 km vor dem Brunnen fällt der Zuschlag: Ab da steht das Ziel fest, und bis zur Ankunft ruht die Uhr der Gebote
-    if (A.phase === 'offen' && nv.target && nv.km <= AUKTION.lock) this.zuschlag();
+    // 5 km vor dem Brunnen oder an der Ausfahrt zum Ziel fällt der Zuschlag: Ab da steht das Ziel fest, und bis zur
+    // Ankunft ruht die Uhr der Gebote (AUKTION)
+    if (A.phase === 'offen' && nv.target) {
+      const sec = this.world.trip ? this.world.trip().section : null;
+      if (sec && sec.kind === 'ab') A.abFor = nv.target;
+      if (nv.km <= AUKTION.lock || this.taktRest() < TAKT.schluss) this.zuschlag();
+      else if (this.abfahrtGenommen()) this.zuschlag(true);
+    }
     // (eine Folge unterwegs ändert die Runde nicht: Solange sie läuft, kommt kein Gebot, und ein offenes Bieterfenster
     // wartet, bis sie vorbei ist)
     if (this.tv && this.tv.way) {
@@ -410,7 +422,14 @@ export class ZielPart {
    * Karte, die die Fahrt von hier über Straßen erreicht – gewichtet nach Bekanntheit, Entfernung und Neuheit
    * (WorldNavi.candidates).
    */
+  /** So viele Sekunden bleiben der Runde noch bis zum nächsten Brunnen (navi.js TAKT: round, in der ersten Runde erste). */
+  taktRest() {
+    return (this.navi.opening ? TAKT.erste : TAKT.round) - this.eco.sinceArrival;
+  }
+
   bidTargets() {
+    // (wie viel Zeit der Runde bleibt: seit der letzten Ankunft, am Anfang seit dem Start – navi.js TAKT round)
+    this.navi.budget = this.taktRest();
     return this.navi.candidates();
   }
 
@@ -420,7 +439,25 @@ export class ZielPart {
    */
   pickBidTarget() {
     const nv = this.navi;
-    return this.eco.pickTarget(this.bidTargets(), nv.target) ?? nv.targets.find((t) => t !== nv.target && t.place !== nv.trip.home);
+    let list = this.bidTargets();
+    // Im Takt (navi.js TAKT): Die Karte schätzt die Fahrzeit nur (ohne den Weg aus dem Ort, ein Wenden, den Ladestopp);
+    // ob das Ziel wirklich in die Zeit passt, die der Runde bleibt, rechnet die Fahrt selbst nach (trip.whatIf). Passt
+    // es nicht (mit TAKT.reserve Sekunden Luft für Ladestopp und Ortsdurchfahrten), wählt der Chat ein anderes, höchstens
+    // TAKT.pruef Mal; sonst das nächste der geprüften.
+    if (!nv.opening && list.length) {
+      const hi = taktFenster(nv.budget).hi - TAKT.reserve;
+      let best = null;
+      for (let i = 0; i < TAKT.pruef && list.length; i++) {
+        const t = this.eco.pickTarget(list, nv.target);
+        if (!t) break;
+        const secs = nv.trip.whatIf(t.place).secs;
+        if (secs <= hi) return t;
+        if (isFinite(secs) && (!best || secs < best.secs)) best = { t, secs };
+        list = list.filter((x) => x !== t);
+      }
+      if (best) return best.t;
+    }
+    return this.eco.pickTarget(list, nv.target) ?? nv.targets.find((t) => t !== nv.target && t.place !== nv.trip.home);
   }
 
   /**
@@ -534,7 +571,21 @@ export class ZielPart {
    * Rennen (Chaos, Duell, BontanaBack) endet hier, der Rest seiner Gebote entfällt. Kurze Fanfare, oben am Rand der
    * Gewinner mit Betrag, James und der Chat feiern ihn; stand das Ziel noch nicht angesagt, sagt OMI es jetzt.
    */
-  zuschlag() {
+  /**
+   * Hat der Wagen die Ausfahrt zum Ziel genommen (AUKTION)? Er war seit dem Gebot auf diesem Ziel auf der Autobahn
+   * (auction.abFor), ist jetzt nicht mehr auf ihr, und der geplante Weg bis zum Brunnen führt nicht mehr auf eine.
+   */
+  abfahrtGenommen() {
+    const nv = this.navi;
+    const trip = this.world.trip ? this.world.trip() : null;
+    if (!trip || this.auction.abFor !== nv.target || !trip.section || trip.section.kind === 'ab') return false;
+    const P = trip.plan();
+    if (!P.done) return false;
+    for (const L of P.legs) if (L.s1 > trip.s && L.sec.kind === 'ab') return false;
+    return true;
+  }
+
+  zuschlag(abfahrt = false) {
     const nv = this.navi;
     const t = nv.target;
     const plan = this.bidPlan;
@@ -545,7 +596,7 @@ export class ZielPart {
     const who = nv.bidder;
     const zu = fmtEuro(nv.gebot, nv.cent ? 2 : 0);
     this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
-    this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
+    this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + (abfahrt ? ' Die Ausfahrt ist genommen –' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
     this.later(0.8, () => this.burst(CHAT.zuschlag, 2, 2.5));
     this.announceTarget(t);
   }

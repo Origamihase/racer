@@ -149,26 +149,42 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 {
   ok(fountainIn({ name: 'Würzburg', goal: 'Marktbrunnen, Würzburg' }) === 'Marktbrunnen in Würzburg', 'fountainIn: Brunnen in Ort');
   ok(fountainIn({ name: 'Hanau', goal: 'Brunnen in Hanau' }) === 'Brunnen in Hanau', 'fountainIn: ohne eigenen Namen');
-  const sum = { bids: 0, late: 0, zuschlag: 0, cut: 0, arrivals: 0, announced: 0 };
+  const sum = { bids: 0, late: 0, zuschlag: 0, cut: 0, arrivals: 0, announced: 0, raus: 0, nachAusfahrt: 0 };
   for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4]]) {
     const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true });
     const { game, log } = sim;
     const nv = game.navi;
     const bids = [];
     const overbid = nv.overbid.bind(nv);
+    // Die Ausfahrt zum Ziel (der Eigentümer am 19.12.2026: „Wenn die Autobahnabfahrt, passend zum Ziel abgefahren
+    // wurde, soll das Ziel nicht mehr überboten werden“): Die Probe merkt selbst, ob der Wagen seit dem letzten Gebot auf
+    // der Autobahn war und sie verlassen hat, ohne dass der Weg zum Ziel noch eine kennt – dann darf kein Gebot kommen.
+    let abSeit = false;
+    const raus = () => {
+      const T = sim.trip;
+      if (!abSeit || !nv.target || T.section.kind === 'ab') return false;
+      const P = T.plan();
+      return P.done && !P.legs.some((L) => L.s1 > T.s && L.sec.kind === 'ab');
+    };
     nv.overbid = (s, bidder, inc, target) => {
       const km = nv.target ? nv.km : Infinity;
-      bids.push({ t: game.t, km, phase: game.auction.phase, bidder, target });
+      bids.push({ t: game.t, km, phase: game.auction.phase, bidder, target, raus: raus() });
+      abSeit = sim.trip.section.kind === 'ab';
       return overbid(s, bidder, inc, target);
     };
     let tv = null;
     const arrivals = [];
-    for (let t = 0; t < 900 && sim.step(1); t++) {
+    // (25 Minuten: seit dem Ziel-Takt vom 19.12.2026 dauert die erste Runde im Schnitt 7 Minuten, jede weitere 10 bis 20)
+    for (let t = 0; t < 1500 && sim.step(1); t++) {
       if (game.tv && !tv) arrivals.push({ t: game.t, name: game.tv.name });
       tv = game.tv;
+      if (sim.trip.section.kind === 'ab') abSeit = true;
+      if (raus()) sum.raus++;
     }
     sum.bids += bids.length;
     for (const b of bids) {
+      ok(!b.raus, `${drv} ${seed}: Gebot um ${b.t.toFixed(0)} s, nachdem der Wagen die Ausfahrt zum Ziel genommen hatte`);
+      if (b.raus) sum.nachAusfahrt++;
       if (!(b.km > AUKTION.lock) || b.phase !== 'offen') sum.late++;
       ok(b.km > AUKTION.lock && b.phase === 'offen', `${drv} ${seed}: Gebot bei ${b.km.toFixed(1)} km (${b.phase}) um ${b.t.toFixed(0)} s – nach dem Zuschlag`);
     }
@@ -180,6 +196,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     ok(james.length === bids.length, `${drv} ${seed}: ${bids.length} Gebote, aber ${james.length} im Chat`);
     for (const z of zs) ok(/^🔨 Zuschlag: .+ · [\d.]+\s€ · .+$/.test(z.text) && z.at.target, `${drv} ${seed}: Zuschlag ohne Gewinner, Betrag oder Ziel: ${z.text}`);
     sum.cut += log.chat.filter((c) => c.text.includes('Das Rennen ist entschieden')).length;
+    sum.ausfahrt = (sum.ausfahrt || 0) + log.chat.filter((c) => c.text.includes('Die Ausfahrt ist genommen')).length;
     // jede Ankunft: Vorher fiel der Zuschlag, und OMI hat genau dieses Ziel als neues Ziel angesagt
     for (const a of arrivals) {
       sum.arrivals++;
@@ -191,8 +208,9 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
       ok(ok2, `${drv} ${seed}: Ankunft in ${a.name}, aber OMI sagte zuletzt „${said ? said.text : '–'}“`);
     }
   }
-  ok(sum.zuschlag >= 6 && sum.arrivals >= 4, `Auktion zu wenig geprüft: ${sum.zuschlag} Zuschläge, ${sum.arrivals} Ankünfte`);
-  console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät) · ${sum.zuschlag} Zuschläge (${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
+  ok(sum.zuschlag >= 6 && sum.arrivals >= 4 && sum.raus >= 60, `Auktion zu wenig geprüft: ${sum.zuschlag} Zuschläge, ${sum.arrivals} Ankünfte, ${sum.raus} s hinter der Ausfahrt zum Ziel`);
+  ok(sum.ausfahrt >= 1, `Nur ${sum.ausfahrt} Zuschläge an der Ausfahrt`);
+  console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät), ${sum.nachAusfahrt} nach der Ausfahrt zum Ziel (${sum.raus} s dahinter beobachtet) · ${sum.zuschlag} Zuschläge (${sum.ausfahrt} an der Ausfahrt, ${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
 }
 
 // --- Bieterfenster und Streamende --------------------------------------------------------------------------------

@@ -15,15 +15,14 @@ import { episodesByPlace } from './album.js';
  * auch nahe Städte gut, da der Spieler einen schnellen Erfolg erhält. Finde den Sweetspot.“ – „Vielleicht ist eine
  * Steigerung der Entfernung eine gute Idee, da damit auch der Schwierigkeitsgrad wächst.“).
  *
- * - Etappe: Nach der ersten Runde (OPENING, nur nahe Orte) wächst mit jeder Ankunft die Entfernung, auf die der Chat
- *   bietet – die Etappe k (k = 1 nach der ersten Ankunft) zielt auf start · grow^(k − 1) Kartenkilometer über Straßen,
- *   höchstens max: 35, 49, 69, 96, 134, 188, dann 250 km. Erst schnelle Erfolge, später lange Fahrten mit
- *   Ladestopp (ein voller Akku reicht gut 20 Minuten Stream, data.js AKKU_TEMPO) – so wächst der Schwierigkeitsgrad.
- *   Die Gebote verteilen sich um diese Entfernung (log-normal, Streuung sigma; pull gleicht aus, dass es weiter weg
- *   mehr Orte gibt, sonst läge fast jedes Ziel am fernen Rand). Dazu zwei Arten Bieter, die es in jedem Chat gibt:
- *   mix.kurz will schnell den nächsten Brunnen (kurzKm von hier; in der ersten Etappe gut jedes fünfte Gebot, mit
- *   jeder Etappe weniger: etappeMix), mix.fern will den Stream lang machen (fernX mal die Etappe). Die Anteile gelten für die Gebote, egal wie viele Orte in jedem Bereich liegen (je Bereich normiert);
- *   gibt es in einem keinen Ort, teilen sich die anderen seinen Anteil. Näher als minKm bietet niemand.
+ * - Etappe: Nach der ersten Runde (OPENING, nur nahe Orte) bietet der Chat im Ziel-Takt (TAKT, seit 19.12.2026): nur
+ *   auf Orte, die im Tempo des Navis 10 bis gut 17 Minuten entfernt sind, und mit jeder Ankunft etwas weiter (die
+ *   Wunschzeit wächst von 11 auf 16 Minuten) – so wächst der Schwierigkeitsgrad, aber keine Fahrt zu einem Ziel dauert
+ *   mehr als 20 Minuten. Die Gebote verteilen sich um die Wunschzeit (log-normal, Streuung sigma; pull gleicht aus,
+ *   dass es weiter weg mehr Orte gibt). Dazu zwei Arten Bieter, die es in jedem Chat gibt: MIX.kurz will schnell den
+ *   nächsten Brunnen (die nächsten Orte im Takt), MIX.fern will den Stream lang machen (das obere Ende des Takts). Die
+ *   Anteile gelten für die Gebote, egal wie viele Orte in jedem Bereich liegen (je Bereich normiert); gibt es in einem
+ *   keinen Ort, teilen sich die anderen seinen Anteil. Näher als minKm Kartenkilometer bietet niemand.
  * - Bekanntheit: Streams im Community-Wiki (places[].n), gedämpft als 1 + log2(n) – Frankfurt am Main 8, Kassel 4,6,
  *   die allermeisten Orte 1. Ungedämpft ginge fast jedes Gebot nach Frankfurt, Köln und Hamburg.
  * - Neuheit – der Chat weiß, wo der Stream schon war: Ein Ort, an dessen Brunnen der Wagen in diesem Stream stand (auch
@@ -43,7 +42,7 @@ import { episodesByPlace } from './album.js';
  *   die einen Flug mehr brauchen als die nächsten (von Europa aus Übersee, Madeira und Teneriffa; aus den USA zurück
  *   nach Europa), bietet eine vierte Art Bieter: flug.share der Gebote ab der Etappe flug.ab, in Übersee (der Startort
  *   liegt hinter einem Flug) flug.heim ab jeder Etappe – jeder solche Ort gleich nach Bekanntheit und Neuheit, sofern
- *   der Weg dorthin (zum Flughafen und vom Flughafen zum Ort, gezählt wie oben) höchstens fernX mal die Etappe lang ist.
+ *   der Weg dorthin (zum Flughafen und vom Flughafen zum Ort, gezählt wie oben) im Takt liegt (TAKT).
  *   Wo kein Ort ohne Flug zu erreichen ist (Kapstadt, Funchal, Jerewan, Santo Domingo Este, São Vicente), sind schon die
  *   nächsten Orte die Flüge heim: Dort gibt es diese Art nicht. Solange eine Überfahrt schon feststeht (der Wagen ist
  *   auf dem Weg zu ihrem Terminal), ruhen die Gebote (crossingLocked).
@@ -51,8 +50,7 @@ import { episodesByPlace } from './album.js';
  * Grenzen dort); die Regeln der Überfahrten prüft tools/ueberfahrten-test.mjs.
  */
 export const ETAPPEN = {
-  start: 35, grow: 1.4, max: 250, sigma: 0.38, pull: 2,
-  mix: { kurz: [0.22, 0.75, 0.04], fern: 0.08 }, kurzKm: [15, 45], fernX: 1.8,
+  start: 35, grow: 1.4, max: 250,
   minKm: 12,
   passed: 0.5,
   neuland: { km: [20, 40], part: 0.6, factor: 0.1 },
@@ -61,47 +59,86 @@ export const ETAPPEN = {
   flug: { ab: 2, share: 0.05, heim: 0.35 },
 };
 
+/**
+ * Der Ziel-Takt (Spielspaß-Audit G1; der Eigentümer am 19.12.2026 zu Gate 1: „Zehn bis 20 Minuten.“ – „Das erste Ziel
+ * kann auch schneller erreicht werden.“ – „Über 20min sollte eine Fahrt zum nächsten Ziel nicht dauern - außer man
+ * verfahrt sich :)“). Nach der ersten Runde (OPENING, im Schnitt sieben Minuten) bietet der Chat nur auf Orte, die im
+ * Tempo des Navis (graph.js PACE, wie trip.reach; bidSecs) zwischen min und max Sekunden entfernt sind – max bleibt
+ * unter 20 Minuten, weil die Folge, das Bieterfenster und ein Ladestopp unterwegs auch Zeit brauchen. Die Wunschzeit
+ * der Etappe k wächst von start mit grow je Ankunft bis wish (der Schwierigkeitsgrad wächst weiter, wie am 29.11.2026
+ * gewünscht, nur in Minuten statt in Kilometern); die Gebote streuen um sie (log-normal, sigma; pull gleicht aus, dass
+ * es weiter weg mehr Orte gibt). Die Bieter, die schnell den nächsten Brunnen wollen (MIX.kurz), nehmen die Orte bis
+ * kurz Sekunden über dem unteren Rand, die den Stream lang machen wollen (MIX.fern), die ab fern mal dem oberen.
+ * Vorher (bis 18.12.2026) zählten Kartenkilometer, die Etappe wuchs auf 250 km, und jedes zwölfte Gebot wollte noch
+ * 1,8-mal so weit: gemessen Fahrten bis 31 und 63 Minuten zu einem Ziel, bis 50 Minuten zwischen zwei Folgen. Liegt
+ * kaum ein Ort im Fenster (eine Insel, ein ferner Startort), bieten die Bieter auch auf die rand Orte, die ihm am
+ * nächsten liegen. Fähren zählen wie in bidKm mit ueber ihrer Kartenkilometer, in Sekunden der Autobahn (seaSecs je km).
+ * Gemessen am 19.12.2026 (8 Streams zu 60 Minuten, zügig, mittel, gemütlich, mit Ladestopps): Runden im Median gut
+ * 13 Minuten, die kürzeste knapp 10, die längste gut 20; erste Folge nach 3,7 bis 8,6 Minuten, im Mittel 6,5.
+ */
+export const TAKT = { min: 660, max: 960, start: 720, grow: 1.06, wish: 900, sigma: 0.22, pull: 2, kurz: 150, fern: 0.85, rand: 3, seaSecs: 1.04, round: 990, erste: 540, schluss: 240, pruef: 6, reserve: 120, vorlauf: 100 };
+// Die Runde (round, schluss): Von einer Ankunft (oder dem Start) bis zum nächsten Brunnen sollen höchstens round
+// Sekunden vergehen. Jedes Gebot nennt darum nur Orte, die in der Zeit, die der Runde noch bleibt (WorldNavi.budget),
+// im Tempo des Navis erreichbar sind; das Fenster rückt mit der Runde näher (lo … hi). Bleiben weniger als schluss
+// Sekunden, fällt der Zuschlag (Game.updateNavi) – ein Überbieten in letzter Minute ginge sich nicht mehr aus. Ohne
+// dieses Budget begann jedes Gebot die Uhr von vorn: gemessen 19.12.2026 bis 40 Minuten zwischen zwei Folgen.
+
+/** Wunschzeit der Etappe k (k ≥ 1: nach der k-ten Ankunft) in Sekunden Fahrt im Tempo des Navis. */
+export function etappeSecs(k) {
+  return Math.min(TAKT.wish, TAKT.start * Math.pow(TAKT.grow, Math.max(0, k - 1)));
+}
+
+/**
+ * Fahrzeit zu einem Ort für die Bieter (Sekunden im Tempo des Navis, Fähren wie in bidKm): to = routeFrom(…).toPlace(Ort).
+ * Die Karte rechnet ab dem Knoten des Abschnitts, auf dem der Wagen ist; die Fahrt selbst (trip.whatIf: der Rest des
+ * Abschnitts, der Weg aus dem Ort, Rampen) braucht im Median gut 100 s mehr (gemessen 19.12.2026 an 1279 Geboten:
+ * 43 bis 221 s, das 1,1- bis 1,4-fache) – das legt TAKT.vorlauf dazu.
+ */
+export function bidSecs(to) {
+  return to.secs + TAKT.vorlauf + ETAPPEN.ueber * TAKT.seaSecs * Math.max(0, to.boden - to.drive);
+}
+
 /** Entfernung eines Orts für die Bieter (siehe ETAPPEN ueber): to = graph.js routeFrom(…).toPlace(Ort). */
 export function bidKm(to) {
   return to.drive + ETAPPEN.ueber * (to.boden - to.drive);
 }
 
-/** Wunschentfernung der Etappe k (k ≥ 1: nach der k-ten Ankunft) in Kartenkilometern. */
+/** Entfernung der Etappe k in Kartenkilometern – nur noch für den Umkreis des Neulands (ETAPPEN neuland). */
 export function etappeKm(k) {
   const E = ETAPPEN;
   return Math.min(E.max, E.start * Math.pow(E.grow, Math.max(0, k - 1)));
 }
 
 /**
- * Anteile der vier Arten Bieter in der Etappe k: kurz = [Anteil in Etappe 1, Faktor je weitere Etappe, mindestens],
- * fern fest, flug (Übersee, siehe ETAPPEN) ab der Etappe flug.ab – heim: der Wagen steht in Übersee, dann ab jeder
- * Etappe flug.heim –, der Rest bietet um die Wunschentfernung der Etappe.
+ * Anteile der vier Arten Bieter in der Etappe k: kurz und fern fest, flug (Übersee, siehe ETAPPEN) ab der Etappe
+ * flug.ab – heim: der Wagen steht in Übersee, dann ab jeder Etappe flug.heim –, der Rest bietet um die Wunschzeit.
  */
+export const MIX = { kurz: 0.2, fern: 0.1 };
 export function etappeMix(k, heim = false) {
-  const M = ETAPPEN.mix;
   const F = ETAPPEN.flug;
-  const kurz = Math.max(M.kurz[2], M.kurz[0] * Math.pow(M.kurz[1], Math.max(0, k - 1)));
   const flug = heim ? F.heim : k >= F.ab ? F.share : 0;
-  return { etappe: 1 - kurz - M.fern - flug, kurz, fern: M.fern, flug };
+  return { etappe: 1 - MIX.kurz - MIX.fern - flug, kurz: MIX.kurz, fern: MIX.fern, flug };
 }
 
 /**
- * Gewicht der Entfernung km (Kartenkilometer auf Straßen) um die Wunschentfernung L, getrennt nach den drei Arten
- * Bieter, die nach der Entfernung bieten (siehe ETAPPEN): { etappe, kurz, fern, flug: 0 }, je 0 … 1. Unter minKm (und
- * ohne Weg) überall 0.
+ * Gewicht der Fahrzeit secs (bidSecs) um die Wunschzeit L, getrennt nach den drei Arten Bieter, die nach der Fahrzeit
+ * bieten (siehe TAKT): { etappe, kurz, fern, flug: 0 }, je 0 … 1. Außerhalb des Fensters lo … hi (taktFenster) überall 0.
  */
-export function distanceWeights(km, L, out = { etappe: 0, kurz: 0, fern: 0, flug: 0 }) {
-  const E = ETAPPEN;
+export function distanceWeights(secs, L, out = { etappe: 0, kurz: 0, fern: 0, flug: 0 }, lo = TAKT.min, hi = TAKT.max) {
+  const T = TAKT;
   out.etappe = out.kurz = out.fern = out.flug = 0;
-  if (!(km >= E.minKm) || !isFinite(km)) return out;
-  const bell = (c) => {
-    const x = Math.log(km / c) / E.sigma;
-    return Math.exp(-0.5 * x * x) / Math.pow(km / c, E.pull);
-  };
-  out.etappe = bell(L);
-  out.kurz = km >= E.kurzKm[0] && km <= E.kurzKm[1] ? 1 : 0;
-  out.fern = bell(L * E.fernX);
+  if (!(secs >= lo && secs <= hi)) return out;
+  const x = Math.log(secs / L) / T.sigma;
+  out.etappe = Math.exp(-0.5 * x * x) / Math.pow(secs / L, T.pull);
+  out.kurz = secs <= lo + T.kurz ? 1 : 0;
+  out.fern = secs >= T.fern * hi ? 1 : 0;
   return out;
+}
+
+/** Das Fenster der Gebote (Sekunden im Tempo des Navis), wenn der Runde noch budget Sekunden bleiben (TAKT round). */
+export function taktFenster(budget = TAKT.round) {
+  const hi = Math.min(TAKT.max, budget);
+  return { lo: Math.min(TAKT.min, 0.55 * hi), hi };
 }
 
 /** Entfernung zweier Orte der Karte in Luftlinie (km). */
@@ -114,12 +151,10 @@ function luft(a, b) {
 /**
  * Die erste Runde eines Streams – vom Start bis zum ersten Halt an einem Brunnen (oder dem ersten Vorbeirollen): Wer
  * neu ist, soll in seinen ersten Minuten erleben, worum es geht. Darum nennen die Gebote dort nur Orte in der Nähe:
- * höchstens secs Sekunden Fahrt im Tempo des Navis, von dort, wo der Wagen gerade ist (trip.whatIf – vom Start in
- * Erlensee sind das Hanau 2:22, Bad Vilbel 2:45, Frankfurt am Main 3:54, Eschborn 3:58 und Offenbach am Main 4:21);
- * nur wenn weniger als min Orte so nah liegen, die min nächsten (zwei: neben dem aktuellen Ziel, auf das nie geboten
- * wird, bleibt so immer ein anderer Ort). Das gilt für jedes Gebot der Runde, auch für eins, das ein stehendes Ziel
- * wieder wegnimmt (tools/journey-test.mjs, 300 erste Runden je Fahrer: mit min 4 lagen 33 bis 47 % dieser Ziele
- * weiter als secs entfernt, bis 363 s, mit min 2 sind es 24 bis 32 %, bis 345 s).
+ * from bis secs Sekunden Fahrt im Tempo des Navis, von dort, wo der Wagen gerade ist (trip.whatIf); nur wenn weniger
+ * als min Orte in diesem Band liegen, die min, die ihm am nächsten liegen (zwei: neben dem aktuellen Ziel, auf das nie
+ * geboten wird, bleibt so immer ein anderer Ort). Das gilt für jedes Gebot der Runde, auch für eins, das ein stehendes
+ * Ziel wieder wegnimmt.
  * Unter ihnen entscheiden Bekanntheit und Neuheit wie sonst; die Entfernung zählt
  * nicht weiter, auch minKm nicht (sonst fiele Hanau heraus). Nie zur Wahl stehen der Ort, in dem die Fahrt begonnen
  * hat (ein Gebot auf Erlensee wäre von Erlensee aus eine Schleife von 16 km), und Orte, zu denen das Navi erst
@@ -128,7 +163,10 @@ function luft(a, b) {
  * durchgerechnet. Wie lange das Ziel danach stehen bleibt, regelt economy.js (OPENING_CALM); im Zielort selbst wartet
  * das nächste Gebot, bis der Wagen am Brunnen steht oder vorbeigerollt ist (Game.updateNavi).
  */
-export const OPENING = { secs: 270, min: 2, pool: 16 };
+// (Ziel-Takt, der Eigentümer am 19.12.2026: „Das erste Ziel kann auch schneller erreicht werden.“ – „durchschnittlich
+// in 7min“: seitdem nur Orte from bis secs Sekunden entfernt, vorher alle bis 270 s – das erste Ziel lag nach gut
+// zwei Minuten; pool von 16 auf 40, damit genug Orte bis neun Minuten durchgerechnet werden)
+export const OPENING = { from: 180, secs: 420, min: 2, pool: 40 };
 
 export class WorldNavi {
   /**
@@ -178,6 +216,8 @@ export class WorldNavi {
     this.listKey = '';
     // die erste Runde des Streams läuft noch (siehe OPENING): bis zum ersten Halt am Brunnen oder Vorbeirollen
     this.opening = true;
+    // so viele Sekunden bleiben der Runde noch (TAKT round; Game.bidTargets setzt es vor jeder Wahl)
+    this.budget = TAKT.round;
   }
 
   get trip() {
@@ -200,7 +240,8 @@ export class WorldNavi {
     }
     // (in der ersten Runde hängt die Wahl auch daran, wo der Wagen gerade ist – was er noch ohne Wenden erreicht:
     // dort je Gebot frisch, das kostet etwa eine Millisekunde)
-    const key = trip.state() + ':' + trip.version + ':' + this.etappe + (this.opening ? ':' + trip.s.toFixed(0) : '');
+    const fenster = taktFenster(this.budget);
+    const key = trip.state() + ':' + trip.version + ':' + this.etappe + ':' + Math.round(fenster.hi / 30) + (this.opening ? ':' + trip.s.toFixed(0) : '');
     if (key === this.listKey) return this.list;
     this.listKey = key;
     const list = (this.list = []);
@@ -211,7 +252,7 @@ export class WorldNavi {
     // Überfahrt in den ersten Minuten eines Streams – overbid plant dann ebenso nur über Straßen)
     let near = this.opening ? this.nearby(trip, trip.distances(true), ahead) : null;
     if (near && near.size < OPENING.min) near = null;
-    const L = etappeKm(this.etappe);
+    const L = etappeSecs(this.etappe);
     const D = near ? null : trip.distances(this.opening);
     // Wie viele Flüge braucht der nächste Ort mindestens (von Europa aus keinen, von Teneriffa aus einen)? Wer mehr
     // braucht, gehört den Bietern für Übersee (siehe ETAPPEN flug). In Übersee ist der Wagen, wenn zum Startort nur ein
@@ -234,25 +275,38 @@ export class WorldNavi {
     const rows = [];
     const sum = { etappe: 0, kurz: 0, fern: 0, flug: 0 };
     const mix = etappeMix(this.etappe, heim);
+    const outside = [];
     for (const { t, own, to } of r) {
       if (near) {
         if (near.has(t.place)) rows.push({ t, own, d: null });
         continue;
       }
       let d;
-      const km = bidKm(to);
-      if (to.flights === f0) d = distanceWeights(km, L, {});
+      // (näher als minKm Kartenkilometer bietet niemand, auch wenn der Weg dorthin lang dauert)
+      const secs = bidKm(to) >= ETAPPEN.minKm ? bidSecs(to) : NaN;
+      if (to.flights === f0) d = distanceWeights(secs, L, {}, fenster.lo, fenster.hi);
       else {
         // Übersee: ein Flug mehr, und am Boden höchstens so weit, wie die fernen Bieter wollen – nur, wo die nächsten
         // Orte ohne Flug zu erreichen sind (f0 = 0). Wo jeder Ort einen Flug braucht (Kapstadt, Funchal, Jerewan …),
         // sind die nächsten schon die Flüge heim; „ein Flug mehr“ führte von dort nur weiter nach Übersee, über
         // Frankfurt nach Los Angeles oder Tokio (Durchsicht DA4, L5) – ihr Anteil geht an die übrigen Bieter
         d = distanceWeights(Infinity, L, {});
-        d.flug = mix.flug > 0 && f0 === 0 && to.flights === 1 && km <= ETAPPEN.fernX * L ? 1 : 0;
+        d.flug = mix.flug > 0 && f0 === 0 && to.flights === 1 && secs >= fenster.lo && secs <= fenster.hi ? 1 : 0;
       }
-      if (!(d.etappe > 0 || d.kurz > 0 || d.fern > 0 || d.flug > 0)) continue;
+      if (!(d.etappe > 0 || d.kurz > 0 || d.fern > 0 || d.flug > 0)) {
+        // (wie weit außerhalb des Takts, für den Fall, dass kein Ort in ihm liegt – siehe TAKT rand)
+        if (to.flights === f0 && isFinite(secs)) outside.push({ t, own, off: secs < fenster.lo ? fenster.lo - secs : secs - fenster.hi });
+        continue;
+      }
       for (const k in sum) sum[k] += d[k] * own;
       rows.push({ t, own, d });
+    }
+    // Kaum ein Ort im Takt (eine Insel, ein ferner Startort wie Anaheim: dort liegen nur Los Angeles und seine
+    // Nachbarn nah, alles andere weit über 20 Minuten): dazu die Orte, die ihm am nächsten liegen, bis TAKT.rand außer
+    // dem aktuellen Ziel zur Wahl stehen
+    if (!near && rows.filter((x) => x.t !== this.target).length < 2) {
+      const fehlt = TAKT.rand - rows.filter((x) => x.t !== this.target).length;
+      for (const o of outside.sort((a, b) => a.off - b.off).slice(0, fehlt)) rows.push({ t: o.t, own: o.own, d: null });
     }
     let share = 0;
     for (const k in sum) if (sum[k] > 0) share += mix[k];
@@ -309,10 +363,13 @@ export class WorldNavi {
       const r = trip.whatIf(pool[i].place, true);
       if (isFinite(r.secs) && !r.wende) rows.push({ place: pool[i].place, secs: r.secs });
     }
-    rows.sort((a, b) => a.secs - b.secs);
+    // (im Band from … secs; liegen dort weniger als min Orte, die min, die ihm am nächsten liegen)
+    const top = Math.min(O.secs, this.budget);
+    const off = (r) => (r.secs < O.from ? O.from - r.secs : Math.max(0, r.secs - top));
+    rows.sort((a, b) => off(a) - off(b) || a.secs - b.secs);
     const near = new Map();
     rows.forEach((r, i) => {
-      if (r.secs <= O.secs || i < O.min) near.set(r.place, r.secs);
+      if (off(r) === 0 || i < O.min) near.set(r.place, r.secs);
     });
     return near;
   }
