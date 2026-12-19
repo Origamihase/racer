@@ -1532,6 +1532,8 @@ export class Game {
       heizung: this.heizung,
       damage: p.damage,
       lowBattery: this.akku.card(),
+      // die Konfetti-Kiste der Kofferraum-Kamera (screen.js drawTrunkCam) gibt es nur mit gekaufter Konfetti-Kanone
+      konfetti: !!this.up?.konfetti,
     };
   }
 }
