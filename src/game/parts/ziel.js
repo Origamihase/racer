@@ -1185,6 +1185,9 @@ export class ZielPart {
     if (besonders) {
       text = besonders;
       tv.reporter = false;
+      // (die Frage „Was ist das für ein Brunnen?“ ist dann nicht gestellt: Der Chat antwortet nicht darauf – Audit 11,
+      // Befund R7-N3, 19.12.2026)
+      tv.fragte = false;
     }
     // Die Kamera gehört nur auf den Brunnen (eroeffnung.js KAMERA): Manchmal bleibt sie zu lange bei Mini Adam, dann
     // ist sein zweiter Satz die Regel (in Polen immer: BrunnenTV Polska); sonst schneidet sie nach der Eröffnung

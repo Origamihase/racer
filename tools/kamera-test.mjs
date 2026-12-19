@@ -8,7 +8,7 @@ import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
 import { TV, tvShots, tvPlan, shotAt, schneide, schnittFolgen, SLOTS, SCHNITT, FINALE_PLAN } from '../src/world/xxl/brunnentv.js';
-import { EROEFFNUNG, KAMERA } from '../src/game/eroeffnung.js';
+import { EROEFFNUNG, KAMERA, FRAGE, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
 import { SPRACHEN, SPEZIALE } from '../src/game/spezialfolgen.js';
 import { places } from '../src/map/graph.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
@@ -272,7 +272,8 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
 {
   const kombis = [null, { fanclub: true }, ...SPEZIALE.map((s) => ({ spezial: s.key }))];
   let n = 0;
-  for (const sp of SPRACHEN) {
+  // (dazu ein Ort ohne Sprachversion: Fulda)
+  for (const sp of [...SPRACHEN, { name: 'ohne Sprachversion', cc: [], orte: ['Fulda'] }]) {
     const pl = places.findIndex((p) => (sp.orte ?? []).includes(p.key) || sp.cc.includes(p.cc));
     if (pl < 0) continue;
     for (const force of kombis) {
@@ -296,9 +297,13 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
       }
       const B = bild({ tv, vis }, places[pl].key);
       ok(B.wechsel === 1 && !B.zurueck, `${was}: Bildfolge ${B.folge}`);
+      // der Chat antwortet auf „Was ist das für ein Brunnen?“ nur, wenn Mini Adam das gefragt hat (Audit 11, R7-N3: Der
+      // Satz einer Spezial-, Fanclub- oder Sprachversion ersetzte die Frage, tv.fragte blieb stehen)
+      const antwort = S.log.slice(from).some((e) => e.k === 'chat' && ANTWORT_CHAT.includes(e.text));
+      ok(Boolean(tv.fragte) === FRAGE.includes(tv.gruss[1]) && (!antwort || FRAGE.includes(tv.gruss[1])), `${was}: Chat antwortet auf eine Frage, die nicht gestellt ist (${tv.gruss.join(' | ')})`);
     }
   }
-  ok(n >= SPRACHEN.length * kombis.length, `Sprachversionen: nur ${n} Folgen geprüft`);
+  ok(n >= (SPRACHEN.length + 1) * kombis.length, `Sprachversionen: nur ${n} Folgen geprüft`);
 }
 
 // Staffelfinale (PR 241: „Mini Adam nur kurz, danach nur der Brunnen – auch im Staffelfinale“, Audit 10 P2): Der Schnitt
