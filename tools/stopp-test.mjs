@@ -574,15 +574,18 @@ function abstecherStream() {
   console.log(`  Abstecher: ${name} (${R.first ? R.first.km.toFixed(1) : '–'} km, am Weg erst ${R.onRoute ? `${R.onRoute.name} ${R.onRoute.km.toFixed(1)} km` : '–'}), geladen, weiter nach München (${R.after ? R.after.km.toFixed(0) : '–'} km)`);
 }
 
-// --- 3d. Kein Abstecher zurück in den Ort, aus dem der Wagen gerade fährt --------------------------------------------
-// Wer aus dem Ort einer Säule kommt, fährt am Knoten zum Ziel weiter (trip.js leave2) – ein Abstecher zur Säule dieses
-// Orts, angeboten auf dem Zubringer aus ihm heraus, kehrt dort also nicht um. Bis 19.12.2026 bot restsAhead ihn
-// trotzdem an (ausgenommen war nur der Ort selbst, Abschnitt 'stadt'): Rüttel-Probe, zielwahl, Verschiebung 3, Keim 501
-// – nach BrunnenTV in Arona (Teneriffa) bot der Chat auf Worms, der Abstecher zur Säule in Arona wurde eingeplant, der
-// Weg flog nach Frankfurt, von dort führt keine Straße nach Arona: Der Abstecher blieb, OMI nannte keinen Ladeplatz
-// mehr, und der Wagen fuhr auf der A3 nach Osten leer. Geprüft wird (1) genau diese Lage und (2) jeder Startort auf
-// seinem Zubringer hinaus (Ziel Worms): Keiner bietet seinen eigenen Ort als Abstecher an, und jeder angebotene
-// Abstecher liegt nach dem Einplanen auf dem Weg, so weit wie angeboten.
+// --- 3d. Abstecher zurück in den Ort, aus dem der Wagen gerade fährt -------------------------------------------------
+// Wer aus dem Ort einer Säule kommt, fährt am Knoten zum Ziel weiter (trip.js leave2) und erst von dort zurück. Bis
+// 19.12.2026 rechnete der Abstecher (detourPost) ohne den Weg zum Ziel dahinter und nannte am Knoten einen anderen Weg:
+// Rüttel-Probe, zielwahl, Verschiebung 3, Keim 501 – nach BrunnenTV in Arona (Teneriffa) bot der Chat auf Worms, der
+// Abstecher zur Säule in Arona (18 km) wurde eingeplant, der Weg flog nach Frankfurt, von dort führt keine Straße nach
+// Arona: Der Abstecher blieb, OMI nannte keinen Ladeplatz mehr, und der Wagen fuhr auf der A3 nach Osten leer
+// (Rüttel-1). Rüttel-1 nahm jeden Ort auf seinem Zubringer hinaus aus – auch, wo der Weg zurück kurz ist: Taste L
+// nannte aus Osnabrück heraus den Ladepark Münster in 49 km statt der Säule in Osnabrück in 17,5 km (Code-Audit 11
+// R16-D1). Geprüft wird (1) genau die Lage in Arona (dort kein Abstecher zurück) und (2) jeder Startort auf seinem
+// Zubringer hinaus (Ziel Worms): Jeder angebotene Abstecher liegt nach dem Einplanen auf dem Weg, so weit wie angeboten;
+// der in den eigenen Ort wird gefahren auch erreicht, nach so viel Straße wie angeboten – und angeboten wird er, wo der
+// Weg zurück kurz ist (Osnabrück).
 {
   /** Fährt die Fahrt (ohne Spiel, wie der Fahrer der Prüfstände: ab, wo der Plan abfährt) bis until() gilt. */
   const fahre = (trip, until) => {
@@ -598,47 +601,71 @@ function abstecherStream() {
       ev.push(...trip.update(trip.s + 10, x));
     }
   };
-  /** Was Taste L anbietet (restsAhead mit alle) und ob jeder Abstecher davon eingeplant auf dem Weg liegt. */
-  const abstecher = (trip) => {
+  /**
+   * Was Taste L anbietet (restsAhead mit alle) und ob jeder Abstecher davon eingeplant auf dem Weg liegt; der in den
+   * eigenen Ort (weg) wird dazu auf einer gleichen Fahrt (neu()) eingeplant und gefahren.
+   */
+  const abstecher = (trip, neu) => {
     const sec = trip.section;
     const weg = sec.kind === 'zub' && sec.back ? sec.place : -1;
     const out = { weg, heim: [], fehlt: [] };
     for (const r of trip.restsAhead(4, () => true, POST.near, true)) {
       if (!r.abstecher) continue;
-      if (r.post === weg) out.heim.push(`${r.name} ${r.km.toFixed(1)} km`);
       const t = trip.shadow();
       t.planned = null;
       t.setPost(r.post, true);
       const q = t.restsAhead(8).find((x) => x.planned);
       if (!q || q.post !== r.post || Math.abs(q.km - r.km) > 1) out.fehlt.push(`${r.name}: angeboten ${r.km.toFixed(1)} km, eingeplant ${q ? `${q.name} ${q.km.toFixed(1)} km` : 'nicht auf dem Weg'}`);
+      if (r.post !== weg) continue;
+      out.heim.push(`${r.name} ${r.km.toFixed(1)} km`);
+      const u = neu();
+      u.setPost(r.post, true);
+      const s0 = u.s;
+      let an = null;
+      fahre(u, () => {
+        const c = u.section;
+        if (c.kind === 'stadt' && c.place === weg && c.postS !== undefined && u.s >= c.postS) an = u.s - s0;
+        return an !== null || u.s - s0 > 400000;
+      });
+      if (an === null || Math.abs(an - r.m) > 50) out.fehlt.push(`${r.name}: angeboten ${(r.m / 1000).toFixed(2)} km Straße, gefahren ${an === null ? 'nie erreicht' : `${(an / 1000).toFixed(2)} km`}`);
     }
     return out;
   };
   const worms = findPlace('Worms');
-  Math.random = mulberry32(11);
-  const trip = new Trip({ rng: Math.random });
-  trip.setTarget(findPlace('Arona'));
-  fahre(trip, (ev) => ev.some((e) => e.type === 'arrive'));
-  trip.setTarget(worms);
-  fahre(trip, () => trip.section.kind !== 'stadt');
-  const A = abstecher(trip);
+  const arona = () => {
+    Math.random = mulberry32(11);
+    const t = new Trip({ rng: Math.random });
+    t.setTarget(findPlace('Arona'));
+    fahre(t, (ev) => ev.some((e) => e.type === 'arrive'));
+    t.setTarget(worms);
+    fahre(t, () => t.section.kind !== 'stadt');
+    return t;
+  };
+  const trip = arona();
+  const A = abstecher(trip, arona);
   ok(A.weg === findPlace('Arona') && !A.heim.length && !A.fehlt.length, `Abstecher aus Arona heraus (Ziel Worms): ${trip.section.kind} ${A.weg >= 0 ? places[A.weg].name : '–'}, Säule des Orts angeboten: ${A.heim.join(', ') || '–'}; ${A.fehlt.join('; ') || 'alle auf dem Weg'}`);
   let n = 0;
   const heim = [];
   const fehlt = [];
+  const osnabrueck = findPlace('Osnabrück');
+  let osna = '';
   for (const p of places) {
     if (!startbar(p.i)) continue;
-    const t = new Trip({ rng: mulberry32(p.i), start: p.node, place: p.i });
-    t.setTarget(p.i === worms ? findPlace('Mainz') : worms);
-    fahre(t, () => t.section.kind !== 'stadt');
-    const B = abstecher(t);
+    const neu = () => {
+      const t = new Trip({ rng: mulberry32(p.i), start: p.node, place: p.i });
+      t.setTarget(p.i === worms ? findPlace('Mainz') : worms);
+      fahre(t, () => t.section.kind !== 'stadt');
+      return t;
+    };
+    const B = abstecher(neu(), neu);
     n++;
     heim.push(...B.heim.map((x) => `${p.name}: ${x}`));
     fehlt.push(...B.fehlt.map((x) => `${p.name}: ${x}`));
+    if (p.i === osnabrueck) osna = B.heim.join(', ');
   }
-  ok(n > 300 && !heim.length, `Abstecher zum eigenen Ort auf dem Zubringer hinaus: ${heim.length} von ${n} Startorten (${heim.slice(0, 4).join('; ')})`);
-  ok(!fehlt.length, `Abstecher, die eingeplant nicht so auf dem Weg liegen wie angeboten: ${fehlt.length} (${fehlt.slice(0, 4).join('; ')})`);
-  console.log(`  Abstecher aus dem Ort heraus: Arona → Worms ${A.heim.length ? 'mit' : 'ohne'} Abstecher zurück, von ${n} Startorten ${heim.length} mit Abstecher in den eigenen Ort, ${fehlt.length} angebotene eingeplant nicht so auf dem Weg`);
+  ok(n > 300 && !fehlt.length, `Abstecher, die eingeplant oder gefahren nicht so auf dem Weg liegen wie angeboten: ${fehlt.length} von ${n} Startorten (${fehlt.slice(0, 4).join('; ')})`);
+  ok(/Osnabrück/.test(osna) && heim.length > n / 5, `Abstecher zurück in den eigenen Ort, wo der Weg zurück kurz ist: Osnabrück ${osna || 'nicht angeboten'}, ${heim.length} von ${n} Startorten`);
+  console.log(`  Abstecher aus dem Ort heraus: Arona → Worms ${A.heim.length ? 'mit' : 'ohne'} Abstecher zurück, von ${n} Startorten ${heim.length} mit Abstecher in den eigenen Ort (Osnabrück ${osna}), ${fehlt.length} angebotene eingeplant oder gefahren nicht so auf dem Weg`);
 }
 
 // --- 4. Akku leer -----------------------------------------------------------------------------------------------------
