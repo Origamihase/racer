@@ -1042,6 +1042,124 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   }
   console.log(`Frühe Akku-Warnung bei 60 %: ${said.length} von ${cases.length} Lagen („${said[0] || '–'}“), Säulen bis ${A.past} km hinter dem Park zählen nicht`);
 }
+// --- Frühe Akku-Warnung noch einmal bei einem neuen Ziel ------------------------------------------------------------
+// Eigentümer, 19.12.2026, auf Audit 11 R16, Frage F1 („Ja, bei neuem letztem Ladeplatz“): Ist mit einem neuen Ziel ein
+// anderer Ladeplatz der letzte in Reichweite, warnt OMI noch einmal, auch wenn sie schon gewarnt hat. Bis dahin kam die
+// frühe Warnung nur einmal je Ladung (Keim 2020, Start Dassow: früh bei 63 % ohne Ziel, nach dem neuen Ziel Torfhaus
+// war der Ladepark Braunschweig bei 36 % der letzte in Reichweite – keine Warnung, Akku leer 300 m vor der Bucht).
+// Mit dem echten Game und einer Fahrt, die genau diese Halte nennt: noch einmal nur für ein angesagtes neues Ziel
+// (nicht mitten im Bieterrennen), nur für einen Platz in Reichweite, der der letzte ist und noch nicht genannt war (das
+// Ziel springt hin und her: kein Satz doppelt), nicht während BrunnenTV und nicht, während die Welt zum Halt bremst; eine
+// nie gesprochene Warnung kommt wieder; nach dem Laden (über early + 5 %) gilt jeder Platz wieder als neu.
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const A = REISE_AKKU;
+  const rest = (name, km, m, extra = {}) => ({ name, km, m, realM: 300, park: -1, post: 1, planned: false, ...extra });
+  const weit = rest('Ladepark Fernweh', 300, 9e6, { park: 9, post: -1 });
+  const platz = {
+    hannover: rest('Ladesäule in Hannover', 0.5, 500, { post: 11 }),
+    braunschweig: rest('Ladepark Braunschweig', 40, 2500, { park: 12, post: -1 }),
+    seesen: rest('Ladepark Seesen', 60, 3000, { park: 13, post: -1 }),
+    goslar: rest('Ladesäule in Goslar', 50, 2800, { post: 14 }),
+    zuweit: rest('Ladepark Zuweit', 90, 9e6, { park: 15, post: -1 }),
+    halle: rest('Ladepark Halle', 30, 2000, { park: 16, post: -1 }),
+    halle2: rest('Ladepark Weiterhin', 30 + A.past + 5, 2600, { park: 17, post: -1 }),
+  };
+  const sim = makeStream({ seed: 2 });
+  const g = sim.game;
+  let rests = [];
+  const trip = { scale: 1, km: 0, stop: -1, post: -1, version: 0, restsAhead: (n) => rests.slice(0, n), pastTarget: () => null };
+  g.world.trip = () => trip;
+  g.world.stopping = () => false;
+  g.halt = false;
+  g.tv = null;
+  g.akku.warned = 0;
+  g.player.battery = 63;
+  const ziele = Object.fromEntries(['Braunschweig', 'Torfhaus', 'Magdeburg', 'Goslar', 'Halle', 'Wernigerode', 'Harz', 'Celle'].map((n) => [n, { name: n }]));
+  let lines = [];
+  let fallen = false;
+  g.say = (text, mood, o) => {
+    if (fallen) return o?.onDrop?.();
+    // (gesprochen; Angebot und Chat bei onStart sind hier nicht gefragt)
+    lines.push(text);
+  };
+  // ein Schritt: Ziel (angesagt oder nicht), die Halte voraus; was OMI sagt
+  const schritt = (ziel, liste, angesagt = true) => {
+    g.navi.target = ziel;
+    g.auction.said = ziel && angesagt ? { t: ziel, wer: 'x', gebot: 10 } : null;
+    rests = [...liste, weit];
+    lines = [];
+    g.t += 1;
+    g.akku.meter.next = 0;
+    g.akku.journeyBattery();
+    return lines.join(' | ');
+  };
+  const nennt = (line, r) => line === fillTemplate(A.last, { pct: Math.round(g.player.battery), park: r.name, km: r.km < 10 ? String(r.km).replace('.', ',') + ' Kilometern' : r.km + ' Kilometern' });
+  const L = [];
+  const fall = (was, line, soll) => {
+    L.push(`${was}: ${line || '–'}`);
+    ok(soll ? nennt(line, soll) : !line, `Frühe Warnung noch einmal – ${was}: ${line ? `„${line}“` : 'keine'}${soll ? `, erwartet ${soll.name}` : ''}`);
+  };
+  fall('ohne Ziel, Hannover der letzte', schritt(null, [platz.hannover]), platz.hannover);
+  fall('dieselbe Lage eine Sekunde später', schritt(null, [platz.hannover]), null);
+  g.player.battery = 36;
+  fall('neues Ziel mitten im Bieterrennen (nicht angesagt)', schritt(ziele.Torfhaus, [platz.braunschweig], false), null);
+  fall('neues Ziel Torfhaus angesagt, Braunschweig der letzte', schritt(ziele.Torfhaus, [platz.braunschweig]), platz.braunschweig);
+  fall('Torfhaus, eine Sekunde später', schritt(ziele.Torfhaus, [platz.braunschweig]), null);
+  fall('Ziel springt zurück, Hannover wieder der letzte', schritt(ziele.Braunschweig, [platz.hannover]), null);
+  fall('und wieder Torfhaus', schritt(ziele.Torfhaus, [platz.braunschweig]), null);
+  fall('neues Ziel, derselbe letzte Platz', schritt(ziele.Celle, [platz.braunschweig]), null);
+  // BrunnenTV, Kaugummiautomat und der Halt am Brunnen oder an der Säule halten sie zurück; danach kommt sie
+  g.tv = { n: 1 };
+  fall('neues Ziel Magdeburg während BrunnenTV', schritt(ziele.Magdeburg, [platz.seesen]), null);
+  g.tv = null;
+  g.world.stopping = () => true;
+  fall('… während die Welt zum Halt bremst', schritt(ziele.Magdeburg, [platz.seesen]), null);
+  g.world.stopping = () => false;
+  fall('… danach', schritt(ziele.Magdeburg, [platz.seesen]), platz.seesen);
+  fall('neues Ziel, der nächste Platz außer Reichweite', schritt(ziele.Wernigerode, [platz.zuweit]), null);
+  fall('neues Ziel, dahinter noch einer in Reichweite (nicht der letzte)', schritt(ziele.Halle, [platz.halle, platz.halle2]), null);
+  // nie gesprochen (die Warnung verfiel in der Warteschlange): Sie kommt wieder
+  fallen = true;
+  fall('neues Ziel Goslar, die Warnung verfällt', schritt(ziele.Goslar, [platz.goslar]), null);
+  fallen = false;
+  fall('… und kommt wieder', schritt(ziele.Goslar, [platz.goslar]), platz.goslar);
+  // geladen (über early + 5 %), dann wieder darunter: jeder Platz ist wieder neu
+  g.player.battery = A.early + 6;
+  schritt(ziele.Goslar, [platz.goslar]);
+  g.player.battery = 60;
+  fall('nach dem Laden, Ziel Harz, Hannover der letzte', schritt(ziele.Harz, [platz.hannover]), platz.hannover);
+  console.log(`Frühe Akku-Warnung bei neuem Ziel:\n  ${L.join('\n  ')}`);
+}
+// … und im simulierten Stream (Keim 2020, Start Dassow wie in Runde 16, Fahrer mittel, der Akku echt): Der Fahrer lehnt
+// je Ladung die erste frühe Warnung ab und nimmt jede weitere an (wie der Stream-Simulator: Taste L bei jeder neuen
+// Warnung). Ohne die zweite Warnung lief der Akku leer (19 s ohne Strom, der Stream endete); mit ihr nicht.
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const { startList, startNode, startPlace } = await import('../src/game/starts.js');
+  const starts = startList();
+  const k = starts[(2020 * 7919) % starts.length];
+  ok(k === 'Dassow', `Keim 2020: Startort ${k} statt Dassow (Reihenfolge der Startorte geändert?)`);
+  const sim = makeStream({ seed: 2020, endless: true, charge: true, start: startNode(k), place: startPlace(k) });
+  const g = sim.game;
+  const plan = g.akku.planStop.bind(g.akku);
+  let abgelehnt = false;
+  let ladung = 0;
+  g.akku.planStop = () => {
+    if (g.stats.parkCharges !== ladung) {
+      ladung = g.stats.parkCharges;
+      abgelehnt = false;
+    }
+    if (!abgelehnt && g.akku.warned === 1) abgelehnt = true;
+    else plan();
+  };
+  let leer = 0;
+  for (let s = 0; s < 75 * 60 && sim.step(1); s++) if (sim.p.battery <= 0.5 && !g.charging) leer++;
+  const frueh = sim.log.say.filter((x) => /liegt noch in Reichweite/.test(x.text));
+  ok(!leer, `Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${leer} s ohne Strom`);
+  ok(frueh.length > g.stats.parkCharges + 1, `Keim 2020: nur ${frueh.length} frühe Warnungen bei ${g.stats.parkCharges} Ladungen`);
+  console.log(`Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${leer} s ohne Strom, ${g.stats.parkCharges} Ladungen, ${frueh.length} frühe Warnungen`);
+}
 // --- Touch-Knopf „Ladestopp einplanen“ im Park -----------------------------------------------------------------------
 // Im Ladepark an der Autobahn hält der Wagen ohnehin an der Säule: kein Knopf. Im Ladepark eines Rasthofs an der
 // Landstraße (trip.js addLand, inline) hält er nur mit geplantem Stopp – ohne Plan fährt er vorbei, der Knopf bleibt
@@ -1252,7 +1370,7 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   const { Akku } = await import('../src/game/akku.js');
   const player = { s: 0, battery: 90, capacity: 75 };
   const trip = { scale: 3, km: 0, restsAhead: () => [], pastTarget: () => null };
-  const g = { t: 0, player, world: { trip: () => trip }, say() {}, chat() {}, ui: { toast() {} }, touchUI: false };
+  const g = { t: 0, player, world: { trip: () => trip }, say() {}, chat() {}, ui: { toast() {} }, touchUI: false, navi: { target: null }, auction: { said: null } };
   const ak = new Akku(g);
   const DRIVE = 0.01 / 30; // Prozent je Meter beim Fahren (30 m/s, 0,01 %/s)
   for (let i = 0; i < 3 * 600; i++) {
