@@ -22,7 +22,7 @@
 //
 // Eigener Zufall (mulberry32, je Stream neu gesät): Wer nie an einem Automaten hält, hat denselben Stream wie ohne ihn.
 // Reine Logik ohne Grafik (läuft unter Node, tools/kaugummi-test.mjs); die Szene dazu baut scenes/kaugummi.js.
-import { viewerNameAt, fillTemplate, canBuy, WETTEN_LINES, SCHOENNBRUN } from '../data.js';
+import { viewerNameAt, fillTemplate, canBuy, shopLocked, WETTEN_LINES, SCHOENNBRUN } from '../data.js';
 import { mulberry32, fmtEuro, fmtCent } from '../util.js';
 import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
@@ -96,6 +96,8 @@ export const KG_TEXT = {
   hier: '🍬 Kaugummiautomat: Taste K',
   hierTouch: '🍬 Kaugummiautomat: Knopf unten',
   zu: '🍬 Kein Kleingeld: Im Minus bleibt der Kaugummiautomat zu',
+  // im Plus, aber zu wenig für die Wette: derselbe Satz ohne den Teil über das Minus (Audit 11 R8-C1, M3 aus Runde 7)
+  kleingeld: '🍬 Kein Kleingeld',
   // der Tipp vorweg: am Rand, im Chat und vom Sprachstudio vorgelesen ({name}: wer ihn schreibt)
   vorn: '🍬 Kaugummiautomat in {m} m rechts · daneben anhalten, dann K',
   vornTouch: '🍬 Kaugummiautomat in {m} m rechts · daneben anhalten, dann Knopf',
@@ -315,11 +317,13 @@ export class Kaugummi {
     const list = this.wettenFor(a);
     const w = list[Math.floor(this.rnd() * list.length)];
     const cost = Kaugummi.kosten(w);
-    // im Minus (gespeichertes Guthaben samt Kasse dieses Streams) bleibt er zu
-    if (!canBuy((g.save?.wallet || 0) + g.money, cost)) {
+    // im Minus (gespeichertes Guthaben samt Kasse dieses Streams) bleibt er zu; im Plus reicht es vielleicht nicht für
+    // die Wette – dann sagt der Rand nur „Kein Kleingeld“, nicht „Im Minus“ (das wäre falsch)
+    const konto = (g.save?.wallet || 0) + g.money;
+    if (!canBuy(konto, cost)) {
       this.done.add(sec);
       g.ui.dropKey('kaugummi');
-      g.ui.toast(KG_TEXT.zu, 'bad', 'kaugummi');
+      g.ui.toast(shopLocked(konto) ? KG_TEXT.zu : KG_TEXT.kleingeld, 'bad', 'kaugummi');
       return true;
     }
     this.lastNr = w.nr;
