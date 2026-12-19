@@ -6,7 +6,8 @@
 // 1. Kein NaN im Zustand: Jede Zahl im Spiel (Geld, Kasse, Fahrer, Akku, Wetter, Gags … bis vier Ebenen tief) ist eine
 //    Zahl. Ein NaN wandert sonst still weiter, bis es als „NaN €“ im Abspann steht.
 // 2. Kein kaputter Text: Chat, Hinweise, OMI, Durchsagen und Stimme zeigen nie „undefined“, „NaN“, „[object“, einen
-//    stehen gebliebenen Platzhalter ({name}, ${…}) oder gar nichts (Audit 2: fillTemplate; Audit 3: Live-Memes).
+//    stehen gebliebenen Platzhalter ({name}, ${…}), eine 1 vor einer Mehrzahl („1 Monate“, Audit 11 R4-Q1) oder gar
+//    nichts (Audit 2: fillTemplate; Audit 3: Live-Memes).
 // 3. Nichts hängt: Die Fahrt kommt voran, solange nicht BrunnenTV, Laden oder ein Trödler sie anhält; steht der Wagen
 //    länger als fünf Minuten ohne solchen Grund, ist das ein Softlock.
 // 4. Nichts wächst ohne Ende: Listen, Maps und Sets im Zustand des Spiels sind am Ende nicht viel länger als nach
@@ -84,6 +85,9 @@ function scan(root, depth, visit) {
 const KAPUTT = /\bundefined\b|\bNaN\b|\[object |\{[a-zA-Z_]+\}|\$\{/;
 // „null“ ist ein deutsches Wort („null Zucker“, „null Punkte“): nur als nackter Wert verdächtig
 const NACKT_NULL = /(^|[:=] )null($|[ .!,])/;
+// Zahl und Wort passen nicht zusammen: eine 1 vor einer Mehrzahl (Audit 11 R4-Q1: „schon 1 Monate dabei! 🎉“ – eine
+// Vorlage mit {n} vor einem Wort in der Mehrzahl, und das Spiel setzt doch einmal 1 ein)
+const EINS_MEHRZAHL = /(^|[^\d.,])1 (Monate|Wochen|Tage|Stunden|Minuten|Sekunden|Folgen|Baken|Mitglieder|Leute|Leuten|Orte|Orten|Spenden|Gebote|Abos|Fahrzeuge|Punkte|Karosserie-Punkte|Streams|Kaugummis|Durchsagen|Ladestopps|Wetten)\b/;
 
 // Gegenprobe: Die Regeln schlagen an, wenn man ihnen den Fehler vorlegt (sonst prüfte ein Tippfehler hier nichts)
 {
@@ -92,7 +96,8 @@ const NACKT_NULL = /(^|[:=] )null($|[ .!,])/;
   scan(probe, 4, (p, art, v) => gefunden.push(`${p}:${art}:${v}`));
   ok(gefunden.includes('geld.stand:num:NaN') && gefunden.includes('liste:size:7') && gefunden.includes('tief.a.b.c:num:1'), `Gegenprobe: scan findet NaN, Listenlänge oder tiefe Felder nicht (${gefunden.join(' ')})`);
   for (const kaputt of ['Hallo undefined!', '12 NaN €', 'Ziel: [object Object]', 'Danke, {name}!', 'Noch ${km} km']) ok(KAPUTT.test(kaputt), `Gegenprobe: „${kaputt}“ gilt nicht als kaputter Text`);
-  for (const gut of ['Null Zucker, voller Geschmack', 'Schöner Brunnen!', '12,50 € von Knolli']) ok(!KAPUTT.test(gut) && !NACKT_NULL.test(gut), `Gegenprobe: „${gut}“ gilt als kaputter Text`);
+  for (const kaputt of ['NaviNadine verlängert das Abo – schon 1 Monate dabei! 🎉', '1 Baken umarmt 😂']) ok(EINS_MEHRZAHL.test(kaputt), `Gegenprobe: „${kaputt}“ gilt nicht als kaputter Text`);
+  for (const gut of ['Null Zucker, voller Geschmack', 'Schöner Brunnen!', '12,50 € von Knolli', 'schon 11 Monate dabei', 'noch 21 Minuten', '1 Bake umarmt']) ok(!KAPUTT.test(gut) && !NACKT_NULL.test(gut) && !EINS_MEHRZAHL.test(gut), `Gegenprobe: „${gut}“ gilt als kaputter Text`);
 }
 
 const fahrer = [DRIVERS.mittel, DRIVERS.zuegig, DRIVERS.gemuetlich, DRIVERS.troedler];
@@ -145,7 +150,7 @@ for (let n = 0; n < N; n++) {
         const t = L[gelesen[k]].text;
         zeilen++;
         ok(typeof t === 'string' && t.trim().length > 0, `${wer}: leerer Text in ${k} (Minute ${(sek / 60).toFixed(1)}): ${JSON.stringify(L[gelesen[k]]).slice(0, 160)}`);
-        if (typeof t === 'string') ok(!KAPUTT.test(t) && !NACKT_NULL.test(t), `${wer}: kaputter Text in ${k}: „${t.slice(0, 140)}“`);
+        if (typeof t === 'string') ok(!KAPUTT.test(t) && !NACKT_NULL.test(t) && !EINS_MEHRZAHL.test(t), `${wer}: kaputter Text in ${k}: „${t.slice(0, 140)}“`);
       }
     }
     // 3. Softlock

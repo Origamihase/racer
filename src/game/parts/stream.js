@@ -180,8 +180,10 @@ export class StreamPart {
         }
         const gift = e.kind === 'gift';
         const tier = e.tier > 1 ? ` (Stufe ${e.tier})` : '';
+        // (ein Stammgast im ersten Stream hat einen Monat: Audit 11 R4-Q1, „schon 1 Monate dabei“)
+        const monate = e.months === 1 ? 'einen Monat' : `${e.months} Monate`;
         this.bot('james', gift ? `${name} verschenkt ${e.count === 1 ? 'ein Abo' : e.count + ' Abos'} an den Chat! 🎁`
-          : e.kind === 'resub' ? `${name} verlängert das Abo${tier} – schon ${e.months} Monate dabei! 🎉`
+          : e.kind === 'resub' ? `${name} verlängert das Abo${tier} – schon ${monate} dabei! 🎉`
             : `${name} hat ein Abo abgeschlossen${tier}! 🎉`);
         this.earn(e.amount, 'Abos');
         this.audio.coin();
