@@ -997,6 +997,74 @@ function langeSzene(seed) {
   ok(gebaut > 0, 'lange Szene: Lage nie gebaut');
 }
 
+// --- 15. Der Ruf wartet auf eine lange Szene, danach reicht die Zeit für keinen Umweg mehr -------------------------
+// (Code-Audit 11 R28-D1, 19.12.2026: Abschnitt 14 prüft die Wahl nach einer Szene (R27-G-Antwort-i). Wartete aber schon
+// der Ruf auf die Szene – sie beginnt, während er in der Sprachausgabe hinter einem Satz steht, wie in Abschnitt 8 –,
+// rief Mini Adam die Abstimmung nach ihr aus, obwohl keiner der Umwege mehr in ZWISCHEN.takt passte: Der Chat stimmte
+// ab, und eine halbe Minute später fiel sie mit „keine Zeit mehr“ aus – das stand schon beim Ruf fest.)
+// Gebaut im echten Stream wie Abschnitt 8 (der Ruf beginnt 4 s nach dem Einreihen, 1 s danach beginnt ein Ladestopp,
+// 30 s lang), dazu dauert er 8 Minuten (eco.sinceArrival + 480 s wie in Abschnitt 14). Geprüft: Nach der Szene ruft
+// Mini Adam nicht aus, kein „🗳️ Zwischenstopp?“, keine Stimmen, kein Zwischenstopp, das Ziel der Runde bleibt, und die
+// Abstimmung entfällt still wie jede, die nicht ausgerufen war (kein „fällt aus“ am Rand). Reicht die Zeit nach der
+// Szene, ruft er weiter aus und sie endet mit Ergebnis: Abschnitt 8.
+console.log('15. Der Ruf wartet auf eine lange Szene, danach reicht die Zeit nicht mehr:');
+function rufLangeSzene(seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const r = { gebaut: false, fehler: [] };
+  let an = false;
+  const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+  Object.defineProperty(g, 'charging', { get: () => an || proto.call(g), configurable: true });
+  let V = null;
+  const say = g.speech.say;
+  g.speech.say = (text, voice, o) => {
+    if (V || !text.startsWith('Zwischenstopp!')) return say(text, voice, o);
+    V = g.zwVote;
+    r.t = g.t;
+    g.later(1, () => {
+      an = true;
+      g.eco.sinceArrival += 480;
+    });
+    g.later(31, () => (an = false));
+    g.later(4, () => {
+      if (o.wortlaut && !o.wortlaut()) return void (o.onDrop && o.onDrop());
+      o.onStart(Math.max(1.2, text.length / 14));
+    });
+    return Math.max(1.2, text.length / 14);
+  };
+  for (let s = 0; s < 3600 && !V; s++) if (!S.step(1)) return r;
+  if (!V) return r;
+  S.step(30.5);
+  r.rest = ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - nv.driveSecs();
+  if (!(r.rest < Math.min(...V.opt.map((o) => Math.max(0, o.umweg))))) return r;
+  r.gebaut = true;
+  S.step(60);
+  const nach = r.t + 30.5;
+  const rufe = S.log.say.filter((x) => x.t > nach && x.voice === 'adam' && x.text.startsWith('Zwischenstopp!'));
+  if (rufe.length) r.fehler.push(`Mini Adam ruft nach der Szene aus, obwohl die Runde nur noch ${fmt(r.rest)} s für Umweg und Halt hat`);
+  if (S.log.toast.some((x) => x.t > nach && x.text.startsWith('🗳️ Zwischenstopp?'))) r.fehler.push('„🗳️ Zwischenstopp?“ am Rand nach der Szene');
+  const stimmen = S.log.chat.filter((c) => c.t > nach && STIMME.test(c.text)).length;
+  if (stimmen) r.fehler.push(`${stimmen} Stimmen im Chat nach der Szene`);
+  if (g.zwVote === V) r.fehler.push('die Abstimmung steht noch');
+  if (g.zwischen) r.fehler.push(`Zwischenstopp in ${g.zwischen.t.name}`);
+  if (nv.target !== V.haupt) r.fehler.push(`im Navi steht ${nv.target ? nv.target.name : '–'} statt des Ziels der Runde ${V.haupt.name}`);
+  const aus = S.log.toast.filter((x) => x.t > nach && /^🛑 Zwischenstopp fällt aus/.test(x.text));
+  if (aus.length) r.fehler.push(`„${aus[0].text}“ am Rand für eine Abstimmung, die nie ausgerufen war`);
+  return r;
+}
+{
+  let gebaut = 0;
+  for (let k = 0; k < 6 && gebaut < 2; k++) {
+    const r = rufLangeSzene(KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
+    console.log(`  Keim ${KEIM + k}: Ruf bei ${fmt(r.t)} s, nach der Szene ${fmt(r.rest)} s für Umweg und Halt, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, 'Ruf vor einer langen Szene: Lage nie gebaut');
+}
+
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);
 console.log(fails ? `zwischenstopp-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `zwischenstopp-test: alle ${checks} Prüfungen bestanden`);
 process.exit(fails ? 1 : 0);

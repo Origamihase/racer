@@ -1808,7 +1808,7 @@ export class ZielPart {
     // (abgestimmt wird unterwegs, nicht im Stehen: Steht der Wagen, hält er oft gerade irgendwo an)
     if (this.player.speed < 8) return;
     // (die ganze Runde samt Umweg und Halt bleibt in ZWISCHEN.takt; reicht die Zeit für keinen Umweg, gibt es keinen)
-    const umweg = Math.min(ZWISCHEN.umweg, ZWISCHEN.takt - ZWISCHEN.halt - this.eco.sinceArrival - nv.driveSecs());
+    const umweg = Math.min(ZWISCHEN.umweg, this.zwischenRest());
     if (umweg < 30) return;
     this.zwEtappe = nv.etappe;
     if (!chance(ZWISCHEN.chance)) return;
@@ -1823,8 +1823,9 @@ export class ZielPart {
   /**
    * Mini Adam ruft die Abstimmung aus (seine Stimme, wie den Sync-Code): sobald niemand spricht, höchstens
    * SYNC_CODE.warten Sekunden gewartet. Beginnt vorher eine Szene, wartet der Ruf, bis sie vorbei ist (nachSzene,
-   * zwischenTick); fällt er sonst aus (ein anderes Ziel, ein Ladestopp, Funkloch, Halt am Ziel, zu lange gewartet),
-   * entfällt die Abstimmung still – ausgerufen war sie noch nicht.
+   * zwischenTick); fällt er sonst aus (ein anderes Ziel, ein Ladestopp, Funkloch, Halt am Ziel, zu lange gewartet,
+   * nach einer Szene keine Zeit mehr für einen der Umwege), entfällt die Abstimmung still – ausgerufen war sie noch
+   * nicht.
    */
   zwischenRuf(warten) {
     const V = this.zwVote;
@@ -1835,6 +1836,15 @@ export class ZielPart {
       return;
     }
     if (this.funkloch > 0 || this.halt || this.navi.target !== V.haupt || trip.stop >= 0 || trip.post >= 0) {
+      this.zwVote = null;
+      return;
+    }
+    // (hat der Ruf eine Szene abgewartet – etwa einen Ladestopp von ein paar Minuten – und passt danach keiner der Umwege
+    // mehr in ZWISCHEN.takt, fiele die Abstimmung, was der Chat auch wählt, mit „keine Zeit mehr“ aus (zwischenWahl,
+    // R27-G-Antwort-i): Sie entfällt still, ausgerufen war sie noch nicht – wie zwischenTick keine beginnt, wenn die Zeit
+    // für keinen Umweg reicht. Code-Audit 11 R28-D1, 19.12.2026: Mini Adam rief sie nach der Szene aus, der Chat stimmte
+    // ab, und eine halbe Minute später fiel sie aus)
+    if (V.szene && V.opt.every((o) => Math.max(0, o.umweg) > this.zwischenRest())) {
       this.zwVote = null;
       return;
     }
@@ -1943,7 +1953,7 @@ export class ZielPart {
     // vielleicht nicht mehr in ZWISCHEN.takt, so wie zwischenTick es zu Beginn verlangt hat: Dann fällt er aus.
     // Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R26, Frage 2 – R27-G-Antwort-i; bis dahin konnte die
     // Runde so über 20 Minuten dauern)
-    if (!aus && V.szene && Math.max(0, o.umweg) > ZWISCHEN.takt - ZWISCHEN.halt - this.eco.sinceArrival - nv.driveSecs()) aus = 'zeit';
+    if (!aus && V.szene && Math.max(0, o.umweg) > this.zwischenRest()) aus = 'zeit';
     if (aus) {
       this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
       return;
@@ -1963,6 +1973,15 @@ export class ZielPart {
     this.ui.toast('🛑 ' + fillTemplate(knapp ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.ergebnis, { ort: o.t.name, n: max }), 'good', 'zwischen');
     this.later(0.6, () => this.say(fillTemplate(ZWISCHEN_TEXT.omi, { ort: o.t.name, ziel: V.haupt.name }), 'happy', { navi: true }));
     this.ui.naviNews();
+  }
+
+  /**
+   * So viele Sekunden bleiben der Runde noch für den Umweg eines Zwischenstopps: ZWISCHEN.takt ohne den Halt, die Zeit
+   * seit der Ankunft und die Fahrt zum Ziel. Dieselbe Rechnung beim Beginn (zwischenTick), beim Ruf nach einer Szene
+   * (zwischenRuf) und bei der Wahl nach einer Szene (zwischenWahl).
+   */
+  zwischenRest() {
+    return ZWISCHEN.takt - ZWISCHEN.halt - this.eco.sinceArrival - this.navi.driveSecs();
   }
 
   /** Hält der Wagen gerade am Brunnen des Zwischenstopps (statt am Ziel)? */
