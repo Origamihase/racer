@@ -369,7 +369,11 @@ export class ZielPart {
    * Ein Rennen endet an der Überfahrt (updateNavi, sobald sie feststeht): Der Rest seiner Gebote entfällt wie beim
    * Zuschlag (eco.cutRace), die beiden Ziele des Duells sind vergessen, und das nächste Gebot plant sich neu wie nach
    * dem Ende eines Rennens – drüben kommt es erst nach dieser Pause (die frische Pause in updateNavi). Wer vorn lag,
-   * behält sein Ziel; angesagt wird es wie jedes Ziel spätestens beim Zuschlag (announceTarget).
+   * behält sein Ziel, und OMI sagt es gleich an wie am Ende jedes Rennens, mit Gewinner und Betrag (announceTarget:
+   * dieselbe Navi-Durchsage, dieselbe Warteschlange; der Zuschlag später sagt sie nicht noch einmal, und war genau
+   * dieses Ziel mit Bieter und Betrag schon angesagt, kommt sie wie beim Duell nicht doppelt). Entscheidung des
+   * Eigentümers 19.12.2026, „OMI sagt Gewinner und Betrag“: „Wie am Ende eines Duells nennt OMI an der Überfahrt, wer
+   * das Rennen mit welchem Betrag gewonnen hat.“ (Bis dahin endete das Rennen still, Audit 11 Antwort-12.)
    * Entscheidung des Eigentümers 19.12.2026, „Ja, drüben neu anfangen“: „Ein Duell oder Bieter-Chaos endet an der
    * Überfahrt; drüben beginnt die nächste Runde erst nach der gewohnten frischen Pause.“ Vorher ruhte das Rennen nur:
    * Drüben ging es nach seiner Pause von 1,3 bis 5,5 s weiter, noch auf dem Ankunftsterminal, und im Duell stellte das
@@ -383,6 +387,7 @@ export class ZielPart {
     // (das geplante Gebot des Rennens entfällt: Die Takt-Leiter steigt nicht um seine Stufe)
     this.bidPlan = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening, entfaellt: true });
     this.T.bid = Math.max(this.T.bid, this.bidPlan.delay);
+    if (nv.target) this.announceTarget(nv.target);
   }
 
   /**
@@ -637,7 +642,8 @@ export class ZielPart {
   }
 
   /**
-   * Ein neues Ziel steht (das letzte Gebot eines Rennens, ein einzelnes ruhiges Gebot oder der Zuschlag): die
+   * Ein neues Ziel steht (das letzte Gebot eines Rennens, ein Rennen endet an der Überfahrt – rennenEndet –, ein
+   * einzelnes ruhiges Gebot oder der Zuschlag): die
    * Navi-Durchsage – Gong, OMI sagt, wer das Ziel geändert hat, für wie viel und wohin („Das Naviziel wurde von
    * Dachs umgestellt für 40 €. Das neue Ziel lautet Würzburg.“), großer Untertitel unten (Besitzer, 26.11.2026: „muss auf jeden Fall abgespielt werden und wenn
    * die Durchsage kommt, ist es ein großes Ding“; sie ersetzt „Ferngesteuert von“ im Navi). Sie geht nie verloren: in

@@ -27,7 +27,8 @@ import { NavModel } from '../src/map/navroute.js';
 import { abblende, FADE } from '../src/world/spiegel.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { RAD } from '../src/game/memes.js';
-import { CHAT } from '../src/data.js';
+import { CHAT, BOARD, fillTemplate } from '../src/data.js';
+import { fmtEuro } from '../src/util.js';
 import { untag } from '../src/game/game.js';
 
 let fails = 0;
@@ -421,6 +422,7 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
   };
   const RENNEN = ['chaos', 'duel', 'bontana'];
   let lagen = 0;
+  let zuschlaege = 0;
   for (const [von, nach, seed, art] of [['Erlensee', 'London', 1, 'duel'], ['Bremerhaven', 'Helgoland', 5, 'chaos'], ['Erlensee', 'New York City', 3, 'bontana'], ['Büsum', 'Sylt', 2, 'duel']]) {
     const S = makeStream({ seed, driver: DRIVERS.zuegig, endless: true, start: G.places[name(von)].node, place: name(von) });
     const g = S.game;
@@ -462,14 +464,24 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     if (!lief) continue;
     const ziel = nv.target;
     const vorn = nv.bidder;
+    // (die Navi-Durchsagen: Im Rennen kam noch keine – seine Gebote kommen zu schnell –, am Ende genau eine)
+    const ansagen = () => S.log.speak.filter((x) => x.who === 'navi' && x.text.startsWith('Das Naviziel wurde vo'));
+    const nAnsagen = ansagen().length;
+    const jamesN = S.log.chat.length;
     // das erste Bild mit Sperre (die Takt-Leiter steigt nicht um das geplante Gebot, das nun entfällt: eco.cutRace)
     const stufe = B.level;
+    const tEnde = g.t;
     g.updateNavi(0);
     ok(B.level === stufe, `${W}: Die Takt-Leiter steigt um ein Gebot des Rennens, das nie fiel (${stufe} → ${B.level})`);
     // (nextBid darf drüben ein neues Rennen ansetzen – dann mit first, es beginnt erst nach der Pause)
     const rest = B.chaos + B.duel + B.bontana;
     ok((rest === 0 || g.bidPlan.first) && !g.duel && !(RENNEN.includes(g.bidPlan.kind) && !g.bidPlan.first), `${W}: Das Rennen endet nicht, als die Überfahrt feststeht (noch ${rest} Gebote, Duell ${!!g.duel}, nächstes ${g.bidPlan.kind}${g.bidPlan.first ? ' (erstes)' : ''})`);
     ok(nv.target === ziel && nv.bidder === vorn, `${W}: Wer vorn lag, verliert das Ziel (${nv.bidder} · ${nv.target && nv.target.name}, vorher ${vorn} · ${ziel.name})`);
+    // … und OMI sagt an, wer das Rennen mit welchem Betrag gewonnen hat, wie am Ende eines Duells (Entscheidung des
+    // Eigentümers 19.12.2026, „OMI sagt Gewinner und Betrag“; Audit 11 Antwort-12: bis dahin endete es still, angesagt
+    // erst beim Zuschlag): dieselbe Navi-Durchsage mit Gewinner und Betrag, genau einmal, noch vor dem Übergang – auch
+    // nicht ein zweites Mal beim Zuschlag drüben, und James nennt dort kein Rennen mehr (R20-D1: es ist schon vorbei)
+    const soll = fillTemplate(BOARD.neuesZiel, { wer: vorn, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: ziel.name });
     // hinüber: bis die Sperre drüben fällt, dann die frische Pause lang, mindestens FRUEH Sekunden (so lange dauerte
     // die Pause eines Rennens höchstens: Duell 5,5 s, Chaos 4,8 s; in R13-U-F1 kam das nächste Gebot nach 2 s), höchstens
     // eine Minute – danach kann der Wagen schon am Ziel sein, und eine neue Runde beginnt
@@ -505,11 +517,31 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     const zeilen = new Set([...CHAT.bidDuel, ...CHAT.bidDuelEnd, ...CHAT.zehnerChaos, ...CHAT.bontana, ...CHAT.bontanaKonter, ...CHAT.bontanaEnde].map(untag));
     const echo = neu.filter((c) => zeilen.has(untag(c.text)));
     ok(echo.length === 0, `${W}: Drüben schreibt der Chat noch zum Rennen (${echo.map((c) => c.text).join(' · ')})`);
+    {
+      // (bis zum Ende der frischen Pause drüben: danach darf ein neues Gebot kommen, mit seiner eigenen Durchsage)
+      const durch = ansagen().slice(nAnsagen).filter((x) => x.t < faellt + fenster);
+      const vorUebergang = durch.filter((x) => x.t >= tEnde && x.t < faellt);
+      ok(durch.length === 1 && vorUebergang.length === 1 && durch[0].text === soll, `${W}: Das Rennen endet an der Überfahrt, OMI sagte ${durch.length}-mal an (${durch.map((x) => `nach ${(x.t - tEnde).toFixed(1)} s „${x.text}“`).join(', ') || '–'}; Sperre fällt nach ${(faellt - tEnde).toFixed(1)} s), erwartet einmal davor „${soll}“`);
+      // der Zuschlag drüben (ohne Gebot seitdem: dasselbe Ziel, derselbe Gewinner und Betrag)
+      if (g.stats.naviChanges === n0) {
+        const bisher = ansagen().length;
+        const c1 = S.log.chat.length;
+        g.zuschlag();
+        for (let k = 0; k < 24; k++) S.step(0.25);
+        const zu = S.log.chat.slice(c1).filter((c) => c.bot === 'james' && /^Zuschlag für /.test(c.text));
+        ok(ansagen().length === bisher, `${W}: Der Zuschlag drüben sagte dasselbe Ziel noch einmal an (${ansagen().slice(bisher).map((x) => x.text).join(' · ')})`);
+        ok(zu.length === 1 && !zu[0].text.includes('Das Rennen ist entschieden'), `${W}: Zuschlag drüben: ${zu.map((c) => c.text).join(' · ') || 'kein Zuschlag'} (das Rennen endete schon an der Überfahrt)`);
+        zuschlaege++;
+      }
+      const james = S.log.chat.slice(jamesN).filter((c) => c.bot === 'james' && c.text.includes('Das Rennen ist entschieden'));
+      ok(james.length === 0, `${W}: James sagt noch „Das Rennen ist entschieden“ (${james.map((c) => c.text).join(' · ')})`);
+    }
     lagen++;
     if (lagen === 1) console.log(`  4c. ${W}: Sperre fällt bei ${faellt.toFixed(1)} s (${drueben}), frische Pause ${pause.toFixed(1)} s`);
   }
   ok(lagen === 4, `4c. nur ${lagen} von 4 Lagen geprüft`);
-  console.log(`4c. Rennen enden an der Überfahrt: ${lagen} Lagen`);
+  ok(zuschlaege >= 3, `4c. nur ${zuschlaege} Zuschläge drüben geprüft`);
+  console.log(`4c. Rennen enden an der Überfahrt: ${lagen} Lagen, jedes Ende mit der Durchsage von Gewinner und Betrag, ${zuschlaege} Zuschläge drüben ohne zweite`);
 }
 
 // --- 5. Heimflüge ------------------------------------------------------------------------------------------------------
