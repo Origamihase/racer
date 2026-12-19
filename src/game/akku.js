@@ -294,8 +294,10 @@ export class Akku {
     if (!this.g.running || this.charging || this.g.tv || this.g.automat) return false;
     if (this.hint) return true;
     const trip = this.g.world.trip();
-    // im Park selbst nicht: dort hält der Wagen ohnehin an der Säule
-    if (trip.section && trip.section.kind === 'park') return false;
+    // im Park selbst nicht: dort hält der Wagen ohnehin an der Säule – außer im Ladepark eines Rasthofs an der
+    // Landstraße (trip.js addLand, inline): Dort hält er nur mit geplantem Stopp (Audit 11, R16-A2: der Knopf verschwand
+    // dort, obwohl der Wagen ohne Plan vorbeifährt)
+    if (trip.section && trip.section.kind === 'park' && !trip.section.inline) return false;
     return trip.stop < 0 && trip.post < 0 && (this.g.player.battery <= 50 || this.warned > 0);
   }
 

@@ -1040,6 +1040,31 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   }
   console.log(`Frühe Akku-Warnung bei 60 %: ${said.length} von ${cases.length} Lagen („${said[0] || '–'}“), Säulen bis ${A.past} km hinter dem Park zählen nicht`);
 }
+// --- Touch-Knopf „Ladestopp einplanen“ im Park -----------------------------------------------------------------------
+// Im Ladepark an der Autobahn hält der Wagen ohnehin an der Säule: kein Knopf. Im Ladepark eines Rasthofs an der
+// Landstraße (trip.js addLand, inline) hält er nur mit geplantem Stopp – ohne Plan fährt er vorbei, der Knopf bleibt
+// (Audit 11, R16-A2: er verschwand dort für die Länge des Parks). Geprüft an jeder Art Abschnitt, in der die Fahrt sein
+// kann, mit und ohne inline: Der Knopf fehlt genau dort, wo der Wagen ohne Plan hält.
+{
+  const { makeStream } = await import('./stream-sim.mjs');
+  const sim = makeStream({ seed: 3 });
+  const g = sim.game;
+  const real = sim.trip;
+  const falsch = [];
+  for (const kind of ['ab', 'ramp', 'conn', 'auf', 'zub', 'land', 'stadt', 'park', 'term']) {
+    for (const inline of [false, true]) {
+      const sec = { kind, inline, park: kind === 'park' ? 3 : -1, place: -1 };
+      g.world.trip = () => ({ section: sec, stop: -1, post: -1 });
+      g.player.battery = 40;
+      // hält der Wagen hier ohne Plan? (plan.js Arrival.stop: in jedem Park, außer dem eines Rasthofs ohne Plan)
+      const haelt = kind === 'park' && !inline;
+      if (g.akku.stopOffer() === haelt) falsch.push(`${kind}${inline ? ' (inline)' : ''}: Knopf ${haelt ? 'da' : 'fehlt'}`);
+    }
+  }
+  g.world.trip = () => real;
+  ok(!falsch.length, `Touch-Knopf „Ladestopp einplanen“ mit 40 % ohne Plan: ${falsch.join(', ')}`);
+}
+
 // --- BrunnenTV hat Vorrang vor dem Angebot „Ladestopp einplanen“ ----------------------------------------------------
 // Besitzer, 16.12.2026: „Das Angebot einen Ladestopp einzuplanen ist gerade mit BrunnenTV kollidiert. Es wurde beides
 // gleichzeitig angesagt. BrunnenTV sollte Vorrang haben und das Angebot zum Ladestopp sollte sich hinten einreihen“.
