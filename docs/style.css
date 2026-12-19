@@ -1268,6 +1268,30 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .speicher-hinweis { position: fixed; right: 12px; bottom: 12px; z-index: 200; max-width: min(340px, calc(100vw - 24px));
   background: rgba(60, 40, 6, 0.92); color: #fff3d6; border: 1px solid #f0a020; border-radius: 10px;
   padding: 6px 10px; font: 12px/1.35 system-ui, sans-serif; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+/* In den Menüs steht sie in der Karte (menus.js speicherPlatz), die Ecke bleibt frei: Dort stehen im Titel „Beta“, auf
+   Handy und Tablet der unterste Knopf der Pause (Code-Audit 11, Runde 2, Befund V2; der Eigentümer, 19.12.2026: „Menüs
+   fest, Fahrt kurz als Toast“). Auf Touch hängt speicherhinweis.js sie gar nicht erst ein. */
+body:has(.screens.active) .speicher-hinweis { display: none; }
+.speicher-zeile { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 4px 4px 4px 10px; max-width: min(560px, calc(100vw - 56px));
+  background: rgba(60, 40, 6, 0.92); color: #fff3d6; border: 1px solid #f0a020; border-radius: 10px;
+  font-size: 13px; font-weight: 600; line-height: 1.35; text-shadow: none; }
+.speicher-text { flex: 1 1 auto; min-width: 0; }
+/* das ⓘ: klein und rund, aber ein Knopf wie die übrigen (Fokusrahmen, Pfeile, Enter, Gamepad) */
+.screen .speicher-zeile > .btn.speicher-info { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; text-align: center;
+  font-size: 19px; line-height: 1; color: #ffe39a; border-color: rgba(240, 160, 32, 0.8); background: rgba(255, 255, 255, 0.08); }
+/* in der Knopfzeile am Kartenende: eine eigene Reihe über den Knöpfen */
+.menu.row > .speicher-zeile { flex: 1 0 100%; margin: 0; max-width: none; }
+.speicher-erklaerung { margin: 10px 0 0; padding: 12px 14px; max-width: min(620px, calc(100vw - 56px)); border-radius: 12px;
+  background: rgba(24, 19, 10, 0.96); border: 1px solid rgba(240, 160, 32, 0.7); color: #f1ece2;
+  font-size: 14px; font-weight: 500; line-height: 1.45; text-shadow: none; }
+.speicher-kopf { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 8px; }
+.speicher-erklaerung h3 { margin: 0; font-size: 15px; color: #ffe39a; letter-spacing: 0; text-transform: none; }
+.speicher-erklaerung p { margin: 0 0 8px; }
+.speicher-erklaerung p:last-child { margin-bottom: 0; }
+.speicher-erklaerung b { color: #ffe39a; }
+.screen .speicher-kopf > .btn.speicher-zu { padding: 6px 12px; font-size: 14px; }
+/* über der Knopfzeile am Kartenende: über die ganze Breite der Karte */
+.card > .speicher-erklaerung { max-width: none; margin-bottom: 0; }
 
 /* --- Sammlung im Shop (Vitrine, data-sammlung.js) ---------------------------- */
 .vitrine-head { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }

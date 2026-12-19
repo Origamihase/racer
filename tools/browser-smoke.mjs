@@ -6,7 +6,8 @@
 //   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
 //   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
 //   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
-//   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand – ohne Web Audio (fehlt oder wirft)
+//   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand (auf Touch in der Fahrt kurz oben, in den
+//   Menüs als Zeile mit ⓘ in der Karte, auf nichts) – ohne Web Audio (fehlt oder wirft)
 //   startet der Stream still – „So steuerst du“ liegt in keinem Format auf Navi-Zeile oder Gruß – läuft game.js gar
 //   nicht (der Browser versteht es nicht), sagt es das Ladebild – ein verdeckter Tab lädt bis zum Titel.
 //
@@ -18,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './lib/konsole.mjs';
+import { speicherFuellen, zeileMessen, speicherVollTouch } from './lib/speicherzeile.mjs';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -446,20 +448,8 @@ try {
   // steht ein Hinweis am Rand (src/ui/speicherhinweis.js, nicht mitten im Bild), bis ein Schreibvorgang wieder
   // durchkommt, und der bringt mit, was vorher nicht hineinkam. Der Speicher wird hier vor dem nächsten Stream gefüllt.
   schritt = 'Speicher voll';
-  await page.evaluate(() => {
-    // (die Bilder des Albums weichen beim Speichern zuerst: Hier gibt es keine, so scheitert der Spielstand selbst)
-    localStorage.removeItem('mini-adam-tesla-navi-v1-bilder');
-    let chunk = 'x'.repeat(1 << 20);
-    let n = 0;
-    while (chunk.length > 16) {
-      try {
-        localStorage.setItem('smoke-fremd-' + n, chunk);
-        n++;
-      } catch (e) {
-        chunk = chunk.slice(chunk.length / 2);
-      }
-    }
-  });
+  // (die Bilder des Albums weichen beim Speichern zuerst: Hier gibt es keine, so scheitert der Spielstand selbst)
+  await page.evaluate(speicherFuellen);
   // ein neuer Stream (auch für die zwei Tabs)
   await page.evaluate(() => {
     __MA.tips?.stop?.();
@@ -482,6 +472,24 @@ try {
   pruefe(voll && /nicht gespeichert/.test(voll.text), `Speicher voll: kein Hinweis (${JSON.stringify(voll)})`);
   // (am Rand: unten rechts, ganz außerhalb des mittleren Drittels des Bilds)
   pruefe(voll && voll.rechts < 40 && voll.unten < 40 && voll.links > voll.b / 3 && voll.oben > (voll.h * 2) / 3, `Speicher voll: Der Hinweis steht nicht am Rand (${JSON.stringify(voll)})`);
+  // in der Pause: nicht am Rand, sondern als Zeile in der Karte, mit ⓘ, das die Erklärung öffnet; Esc schließt sie, die
+  // Pause bleibt (Code-Audit 11, Runde 2, Befund V2; der Eigentümer, 19.12.2026: „Menüs fest, Fahrt kurz als Toast“ und
+  // „Stelle in den Menüs auch ein kleines Infosymbol hinter der Meldung“; tools/lib/speicherzeile.mjs)
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => __MA.menus.current === 'pause', null, { timeout: 10_000 });
+  await page.waitForTimeout(400);
+  const imMenu = await page.evaluate(zeileMessen, false);
+  pruefe(!imMenu.probleme.length, `Speicher voll, Pause: ${imMenu.probleme.join(' · ')}`);
+  await page.click('.screen-pause .speicher-info');
+  await page.waitForTimeout(300);
+  const erklaert = await page.evaluate(zeileMessen, true);
+  pruefe(!erklaert.probleme.length, `Speicher voll, Pause, ⓘ: ${erklaert.probleme.join(' · ')}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  const zu = await page.evaluate(() => ({ menu: __MA.menus.current, offen: !!document.querySelector('.speicher-erklaerung') }));
+  pruefe(zu.menu === 'pause' && !zu.offen, `Speicher voll, Pause: Esc schließt die Erklärung nicht (${JSON.stringify(zu)})`);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => __MA.menus.current === null && __MA.state === 'drive', null, { timeout: 10_000 });
   await page.evaluate(() => {
     for (const k of Object.keys(localStorage)) if (k.startsWith('smoke-fremd-')) localStorage.removeItem(k);
     // (der nächste Zwischenstand: 15 s Spielzeit)
@@ -490,7 +498,7 @@ try {
   const frei = await hinweis();
   const nach = await page.evaluate(() => ({ disk: JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')), mem: __MA.save.startNext }));
   pruefe(!frei && nach.disk.pending && nach.disk.startNext === nach.mem, `Speicher wieder frei: Hinweis ${JSON.stringify(frei)}, im Speicher Zwischenstand ${!!nach.disk.pending}, Startort ${nach.disk.startNext} statt ${nach.mem} (vorher ${platte})`);
-  console.log('✓ Speicher voll: Hinweis am Rand, nach dem Freiräumen schreibt der nächste Zwischenstand alles nach');
+  console.log('✓ Speicher voll: Hinweis am Rand, in der Pause als Zeile mit ⓘ und Erklärung, nach dem Freiräumen schreibt der nächste Zwischenstand alles nach');
   // (der Wagen stand dabei ohne Strom; auf der Software-Grafik der CI läuft die Spielzeit in Echtzeit viel langsamer als
   // die Uhr, und aus dem Stand kam er in 30 s nicht weit genug – darum mit gehaltener Taste im Takt der Spielzeit)
   const c = await lies();
@@ -776,6 +784,15 @@ try {
   pruefe(!karte.length, karte.join(' · '));
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß (hochkant auch in der Drohne nicht auf Tacho und Karte), Untertitel, Rahmen-Hinweis, Blitzerfoto und Kürbis nicht in der freien Sicht und der Hinweis unter keinem Untertitel');
+
+  // Speicher voll auf Handy und Tablet (Code-Audit 11, Runde 2, Befund V2): Die Zeile am Rand lag dort über den Pedalen,
+  // OMIs Untertiteln und dem untersten Knopf der Pause. Jetzt in der Fahrt ein Hinweis oben, höchstens einer je Stream;
+  // in Pause, Karte, Abspann und Titel die Zeile mit ⓘ in der Karte, hochkant und quer frei (tools/lib/speicherzeile.mjs)
+  schritt = 'Speicher voll auf Touch';
+  const sv = await speicherVollTouch(browser, seite, { NAV, fehler });
+  pruefe(!sv.befunde.length, sv.befunde.join(' · '));
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ Speicher voll auf Touch: in der Fahrt ein Hinweis oben (einmal je Stream), keine Zeile über den Pedalen; in Pause, Karte, Abspann und Titel die Zeile mit ⓘ, hoch- und querkant frei, die Erklärung öffnet und schließt');
 
   // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
   // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im

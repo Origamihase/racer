@@ -21,6 +21,7 @@ import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, h
 import { controlRows, keysOf, padOf, keyName } from './controls.js';
 import { thanksGroups } from './abspann.js';
 import { FIRST_START, startName } from '../game/starts.js';
+import { speicherFehlt, speicherZeile, speicherErklaerung, speicherAnzeige } from './speicherhinweis.js';
 
 function el(tag, cls, parent, text) {
   const e = document.createElement(tag);
@@ -166,7 +167,19 @@ export class Menus {
     for (const name of ['title', 'pause', 'over', 'shop', 'about', 'controls', 'settings', 'karte', 'album']) {
       const s = el('section', 'screen screen-' + name + ' hidden', this.root);
       this.screens[name] = s;
+      // Scheitert Speichern, steht in jedem Menü die Zeile dazu (speicherPlatz) – nach jedem Zeichnen, auf welchem Weg
+      // auch immer es kommt (show, refresh, Kauf, Einstellung, Reiter des Albums …)
+      const render = this['render_' + name];
+      this['render_' + name] = (sec, d) => {
+        render.call(this, sec, d);
+        this.speicherPlatz(name, sec);
+      };
     }
+    // die Erklärung hinter dem ⓘ der Zeile steht gerade da (speicherinfo); ändert sich, ob Speichern scheitert, setzt
+    // das offene Menü die Zeile neu
+    this.speicherOffen = false;
+    this.speicherKlick = -Infinity;
+    speicherAnzeige({ menu: () => this.speicherNeu() });
     this.root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-action]');
       if (!b || b.disabled) return;
@@ -204,6 +217,8 @@ export class Menus {
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
     // (eine Pause beginnt ohne die Rückfrage „Stream wirklich beenden?“, frageQuit)
     if (name === 'pause') this.quitFrage = null;
+    // (ein anderes Menü beginnt ohne die Erklärung hinter dem ⓘ)
+    if (this.current !== name) this.speicherOffen = false;
     if (this.current && this.current !== name) this.screens[this.current].classList.add('hidden');
     this.current = name;
     this.data = data;
@@ -279,6 +294,7 @@ export class Menus {
   hide() {
     if (this.current === 'karte') this.mapScreen.stop();
     this.quitFrage = null;
+    this.speicherOffen = false;
     if (this.current) this.screens[this.current].classList.add('hidden');
     this.current = null;
     this.stack = [];
@@ -381,6 +397,18 @@ export class Menus {
       case 'vollbild':
         toggleFullscreen();
         break;
+      case 'speicherinfo': {
+        // ⓘ hinter „Spielstand wird nicht gespeichert“ öffnet die Erklärung, ✕ Schließen (oder noch einmal ⓘ) schließt
+        // sie. Der zweite Klick eines Doppelklicks oder Doppeltipps schließt sie nicht gleich wieder (ein Doppeltipp hat
+        // in Chromium zweimal detail 1: auch keiner in den ersten KAUF_PAUSE ms nach dem letzten – wie nochKauf)
+        const now = e?.timeStamp ?? performance.now();
+        if (e && e.detail >= 1) {
+          if (e.detail > 1 || now - this.speicherKlick < KAUF_PAUSE) break;
+          this.speicherKlick = now;
+        }
+        this.speicherInfo(!this.speicherOffen);
+        break;
+      }
       case 'stadtpolizei': {
         // Abspann nach der Verhaftung: die Frage wandert ins Gespräch, die Antwort darunter; main.js spricht sie
         const i = Number(b.dataset.value);
@@ -427,6 +455,71 @@ export class Menus {
     [...this.screens.pause.querySelectorAll('.btn')].find((b) => b.dataset.action === a)?.focus({ preventScroll: true });
   }
 
+  /**
+   * Scheitert Speichern (src/ui/speicherhinweis.js), steht in jedem Menü die Zeile „Spielstand wird nicht gespeichert“
+   * mit dem ⓘ dahinter (der Eigentümer, 19.12.2026: „Menüs fest, Fahrt kurz als Toast“; Code-Audit 11, Runde 2, Befund
+   * V2: unten rechts am Rand lag sie auf Handy und Tablet über dem untersten Knopf der Pause). Sie steht in der Karte
+   * selbst, so liegt sie auf nichts: im Titel über den Knöpfen; im Abspann über seiner Knopfzeile; auf der Karte unter
+   * den Chips; sonst in der Knopfzeile am Kartenende, die beim Scrollen stehen bleibt, über den Knöpfen. Die Erklärung
+   * (speicherOffen) steht direkt dahinter, bei der Knopfzeile am Kartenende direkt darüber. Ohne Fehler: nichts.
+   */
+  speicherPlatz(name, s) {
+    // (auch aus den übrigen Menüs: Die Erklärung gibt es nur einmal, ihre Kennung auch)
+    for (const e of this.root.querySelectorAll('.speicher-erklaerung')) e.remove();
+    for (const e of s.querySelectorAll('.speicher-zeile')) e.remove();
+    if (!speicherFehlt()) {
+      this.speicherOffen = false;
+      return;
+    }
+    const zeile = speicherZeile(this.speicherOffen);
+    const box = this.speicherOffen ? speicherErklaerung() : null;
+    const card = s.querySelector('.card') || s.querySelector('.title-card');
+    const last = card && card.lastElementChild;
+    const ende = last && last.classList.contains('menu') && last.classList.contains('row') ? last : null;
+    // (vor ref, im selben Elternteil; ref null: ans Ende von parent)
+    const vor = (parent, ref, ...els) => els.forEach((x) => x && parent.insertBefore(x, ref));
+    const head = name === 'karte' && s.querySelector('.map-head');
+    const titel = name === 'title' && card && card.querySelector('.menu');
+    const over = name === 'over' && card && card.querySelector('.over-menu');
+    if (head) vor(head, null, zeile, box);
+    else if (titel) {
+      // (über den Knöpfen: Unter den Zahlen lag sie auf Handys quer, 844 × 390, unter dem Bildrand, ganz oben hochkant
+      // unter dem Knopf „Vollbild“ – wie den übrigen Hinweisen des Titels macht ihr der Tastenhinweis unten Platz)
+      vor(card, titel, zeile, box);
+      s.classList.add('has-note');
+    } else if (over) vor(card, over, zeile, box);
+    else if (ende) {
+      vor(ende, ende.firstElementChild, zeile);
+      vor(card, ende, box);
+    } else if (card) vor(card, null, zeile, box);
+  }
+
+  /** Speichern gelingt wieder oder scheitert neu (speicherhinweis.js): die Zeile im offenen Menü neu setzen. */
+  speicherNeu() {
+    if (!this.current) return;
+    const s = this.screens[this.current];
+    const a = document.activeElement;
+    const war = !!a && [...s.querySelectorAll('.speicher-zeile, .speicher-erklaerung')].some((x) => x.contains(a));
+    // (der Titel ganz neu: Ob sein Tastenhinweis am unteren Rand einem Hinweis Platz macht, weiß render_title)
+    if (this.current === 'title') this.refresh('title');
+    else this.speicherPlatz(this.current, s);
+    if (war) (s.querySelector('.speicher-info') || s.querySelector('.btn.primary:not([disabled])') || s.querySelector('.btn:not([disabled])'))?.focus({ preventScroll: true });
+  }
+
+  /** Die Erklärung hinter dem ⓘ öffnen (offen) oder schließen; der Fokus geht auf „Schließen“ bzw. zurück aufs ⓘ. */
+  speicherInfo(offen) {
+    if (!this.current) return;
+    this.speicherOffen = !!offen && speicherFehlt();
+    const s = this.screens[this.current];
+    this.speicherPlatz(this.current, s);
+    const box = s.querySelector('.speicher-erklaerung');
+    // (zu: zurück aufs ⓘ, die Karte rollt dorthin, wenn es nicht mehr zu sehen ist)
+    (box ? box.querySelector('.speicher-zu') : s.querySelector('.speicher-info'))?.focus({ preventScroll: !!box });
+    // (oben an die Erklärung, wo „Schließen“ steht; über der Knopfzeile am Kartenende ist sie auf dem Handy höher als der
+    // Platz)
+    if (box) box.scrollIntoView?.({ block: 'start' });
+  }
+
   onKey(e) {
     if (!this.current) return;
     // Esc im Vollbild beendet nur das Vollbild (der Browser), nicht auch noch die Pause oder ein Untermenü
@@ -444,6 +537,12 @@ export class Menus {
     if (!e.repeat) this.gedrueckt.add(e.code);
     else if (ONCE_KEYS.has(e.code) || !this.gedrueckt.has(e.code)) {
       e.preventDefault();
+      return;
+    }
+    // (Esc schließt zuerst die Erklärung hinter dem ⓘ, auch auf der Karte, die Esc sonst selbst nimmt)
+    if (this.speicherOffen && (e.code === 'Escape' || e.code === 'Backspace')) {
+      e.preventDefault();
+      this.speicherInfo(false);
       return;
     }
     if (this.current === 'karte' && this.mapScreen.onKey(e)) return;
@@ -476,7 +575,8 @@ export class Menus {
       btns[(idx - 1 + btns.length) % btns.length]?.focus();
     } else if (e.code === 'Escape' || e.code === 'Backspace' || (e.code === 'KeyP' && this.current === 'pause')) {
       e.preventDefault();
-      if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      if (this.speicherOffen) this.speicherInfo(false);
+      else if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     } else if (e.code === 'Enter' || e.code === 'Space') {
@@ -510,7 +610,8 @@ export class Menus {
     // (ohne Wahl der erste Knopf, nie ein Regler)
     if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn:not([disabled])'))?.click();
     if (cancel) {
-      if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      if (this.speicherOffen) this.speicherInfo(false);
+      else if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     }

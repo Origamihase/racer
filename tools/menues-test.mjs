@@ -1057,5 +1057,157 @@ let credits;
   }
 }
 
+// ---------- Speichern scheitert: in jedem Menü die Zeile mit ⓘ, in der Fahrt auf Touch kurz als Hinweis ----------
+// (Code-Audit 11, Runde 2, Befund V2: Die Zeile „Spielstand wird nicht gespeichert“ stand fest unten rechts am Rand – auf
+// Handy und Tablet über den Pedalen, OMIs Untertiteln und dem untersten Knopf der Pause. Der Eigentümer, 19.12.2026:
+// „Menüs fest, Fahrt kurz als Toast“ und „Stelle in den Menüs auch ein kleines Infosymbol hinter der Meldung. Wenn man
+// darauf klickt, soll dieser Fehler erklärt werden.“) Das echte Menü im Seiten-DOM: In jedem Menü steht die Zeile in der
+// Karte (in der Knopfzeile am Kartenende, im Titel über den Knöpfen), das ⓘ ist ein Knopf der Reihe (Pfeile, Enter,
+// Gamepad), öffnet die Erklärung und Esc, B oder „Schließen“ schließt sie – das Menü bleibt; ein Doppelklick aufs ⓘ öffnet
+// nicht und schließt gleich wieder. Geht Speichern wieder, ist die Zeile im offenen Menü fort. Außerhalb der Menüs: am
+// Desktop die Zeile am Rand, auf Touch nicht – dort höchstens ein Hinweis je Stream (speicherToast). Die Lage im Browser,
+// in Hoch- und Querformaten mit Touch, prüft tools/browser-smoke.mjs, Schritt „Speicher voll“.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  let klickHoerer = null;
+  fd.Knoten.prototype.addEventListener = function (t, f) {
+    if (t === 'click' && this.className === 'screens') klickHoerer = f;
+  };
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  let jetzt = 3e9;
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => jetzt }, configurable: true, writable: true });
+  const sh = await import('../src/ui/speicherhinweis.js');
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const { SPIELSTAND_NICHT_GESPEICHERT, SPIELSTAND_NICHT_GESPEICHERT_KURZ, SPEICHER_ERKLAERUNG } = await import('../src/data.js');
+    // (der Hinweis oben ist nicht länger als der längste, den die Prüfung der freien Sicht im Browser misst)
+    const laengster = /der längste Hinweis des Spiels[^\n]*\n\s*clear\(\);\n\s*ui\.toast\('([^']+)'/.exec(src('tools/sicht-check.js'))[1];
+    ok(typeof SPIELSTAND_NICHT_GESPEICHERT_KURZ === 'string' && [...SPIELSTAND_NICHT_GESPEICHERT_KURZ].length <= [...laengster].length, `Touch: Der Hinweis „${SPIELSTAND_NICHT_GESPEICHERT_KURZ}“ ist länger als der längste, den tools/sicht-check.js misst („${laengster}“)`);
+    ok(typeof sh.speicherToast === 'function' && typeof sh.speicherAnzeige === 'function' && typeof sh.speicherZeile === 'function', 'speicherhinweis.js: kein speicherToast, speicherAnzeige oder speicherZeile – die Zeile steht überall fest unten rechts');
+    const g = makeStream({ seed: 4 }).game;
+    const save = structuredClone(DEFAULT_SAVE);
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, album: { save, pics: {}, tab: 'folgen' } })[n] ?? null;
+    const tat = [];
+    const m = new Menus(body, { action: (a) => tat.push(a), buy: () => true, setting: () => {}, resetSave: () => {}, dataFor: daten, radioLabel: () => '📻 Radio' });
+    const scr = () => m.screens[m.current];
+    const zeile = () => fd.all(scr()).find((n) => n.className === 'speicher-zeile') || null;
+    const info = () => fd.all(scr()).find((n) => n.dataset?.action === 'speicherinfo' && /speicher-info/.test(n.className)) || null;
+    const erklaerung = () => fd.all(m.root).filter((n) => n.className === 'speicher-erklaerung');
+    const zu = () => fd.all(scr()).find((n) => /speicher-zu/.test(n.className)) || null;
+    const fokus = () => globalThis.document.activeElement;
+    const klick = (b, detail = 1, isTrusted = true) => b && klickHoerer({ target: { closest: () => b }, detail, isTrusted, timeStamp: (jetzt += 2000) });
+    const taste = (code) => m.onKey({ code, repeat: false, target: fokus() || {}, preventDefault() {} });
+    const ecke = () => fd.all(body).some((n) => n.className === 'speicher-hinweis');
+    // (das Gamepad klickt mit element.click(): unecht, detail 0)
+    fd.Knoten.prototype.click = function () {
+      klick(this, 0, false);
+    };
+    sh.speicherHinweis(false);
+    sh.speicherAnzeige?.({ touch: false });
+    m.show('pause', g);
+    ok(!zeile(), 'Speichern gelingt: trotzdem eine Zeile im Menü');
+    sh.speicherHinweis(true);
+    // (das offene Menü bekommt die Zeile gleich, ohne neu gezeichnet zu werden)
+    ok(!!zeile() && !!info(), 'Speichern scheitert, während die Pause offen ist: keine Zeile mit ⓘ in der Pause');
+    for (const name of ['title', 'pause', 'shop', 'settings', 'controls', 'about', 'album']) {
+      m.hide();
+      m.show(name, daten(name));
+      const z = zeile();
+      const card = fd.all(scr()).find((n) => /(^| )(card|title-card)( |$)/.test(n.className));
+      const ende = card && card.lastElementChild;
+      const knoepfeAb = card ? card.children.findIndex((n) => n.className === 'menu') : -1;
+      const wo = !z ? 'keine' : name === 'title' ? (knoepfeAb > 0 && card.children[knoepfeAb - 1] === z ? 'über den Knöpfen' : 'falsch') : ende && /menu row/.test(ende.className) && ende.children[0] === z ? 'Knopfzeile' : 'falsch';
+      ok(wo === (name === 'title' ? 'über den Knöpfen' : 'Knopfzeile'), `${name}: Zeile „Spielstand wird nicht gespeichert“ – ${wo} (im Titel über den Knöpfen, sonst oben in der Knopfzeile am Kartenende, die stehen bleibt)`);
+      ok(!z || (z.textContent.includes(SPIELSTAND_NICHT_GESPEICHERT) && /(^| )btn( |$)/.test(info()?.className || '')), `${name}: Text oder ⓘ (ein Knopf der Reihe, Klasse btn) fehlt`);
+      // mit den Pfeiltasten erreichbar (in der Reihe der Knöpfe, wie onKey sie liest)
+      let erreicht = false;
+      for (let i = 0; i < 80 && !erreicht; i++) {
+        taste('ArrowDown');
+        erreicht = fokus() === info();
+      }
+      ok(erreicht, `${name}: das ⓘ ist mit den Pfeiltasten nicht zu erreichen`);
+      // Enter klickt den gewählten Knopf (der Browser: detail 0), die Erklärung öffnet sich im Menü, der Fokus auf „Schließen“
+      tat.length = 0;
+      if (erreicht) klick(fokus(), 0);
+      ok(erklaerung().length === 1 && fokus() === zu() && m.current === name && !tat.length, `${name}: ⓘ öffnet die Erklärung nicht (${erklaerung().length}, Fokus ${fokus()?.className}, ${m.current}, ${tat.join()})`);
+      const text = erklaerung()[0]?.textContent || '';
+      ok(!!SPEICHER_ERKLAERUNG && SPEICHER_ERKLAERUNG.absaetze.every(([f, t]) => text.includes(f) && text.includes(t)), `${name}: Die Erklärung sagt nicht alles`);
+      taste('Escape');
+      ok(!erklaerung().length && m.current === name && fokus() === info() && !tat.length, `${name}: Esc schließt die Erklärung nicht oder schließt das Menü (${erklaerung().length}, ${m.current}, ${tat.join()})`);
+    }
+    // Gamepad: A öffnet, B schließt – die Pause bleibt
+    m.hide();
+    m.show('pause', g);
+    info()?.focus();
+    tat.length = 0;
+    m.pad(0, true, false);
+    ok(erklaerung().length === 1, 'Gamepad: A auf dem ⓘ öffnet die Erklärung nicht');
+    m.pad(0, false, true);
+    ok(!erklaerung().length && m.current === 'pause' && !tat.length, `Gamepad: B schließt die Erklärung nicht oder schließt die Pause (${tat.join()})`);
+    // „Schließen“ mit der Maus; ein Doppelklick aufs ⓘ öffnet (der zweite Klick schließt nicht gleich wieder)
+    klick(info(), 1);
+    klick(zu(), 1);
+    ok(!erklaerung().length && fokus() === info(), '„Schließen“ schließt die Erklärung nicht');
+    klick(info(), 1);
+    klick(info(), 2);
+    ok(erklaerung().length === 1, 'Doppelklick aufs ⓘ: Die Erklärung ist gleich wieder zu');
+    // ein Doppeltipp (Chromium: zweimal detail 1, 150 ms auseinander) ebenso; ein eigener Tipp danach schließt
+    klick(zu(), 1);
+    const tipp = (b, dt) => b && klickHoerer({ target: { closest: () => b }, detail: 1, isTrusted: true, timeStamp: (jetzt += dt) });
+    tipp(info(), 2000);
+    tipp(info(), 150);
+    ok(erklaerung().length === 1, 'Doppeltipp aufs ⓘ: Die Erklärung ist gleich wieder zu');
+    tipp(info(), 2000);
+    ok(!erklaerung().length, 'ein eigener Tipp aufs ⓘ schließt die Erklärung nicht');
+    tipp(info(), 2000);
+    // ein anderes Menü beginnt ohne Erklärung
+    m.action('settings', null);
+    ok(!erklaerung().length && !!zeile(), `Einstellungen aus der Pause: Erklärung ${erklaerung().length}, Zeile ${!!zeile()}`);
+    m.back();
+    // Speichern gelingt wieder: Zeile und Erklärung sind im offenen Menü gleich fort
+    klick(info(), 1);
+    sh.speicherHinweis(false);
+    ok(!zeile() && !erklaerung().length, 'Speichern gelingt wieder: Zeile oder Erklärung bleiben im offenen Menü');
+    // außerhalb der Menüs: am Desktop die Zeile am Rand, auf Touch nicht – dort der Hinweis, höchstens einmal je Stream
+    sh.speicherHinweis(true);
+    ok(ecke(), 'Desktop: keine Zeile am Rand');
+    sh.speicherAnzeige?.({ touch: true });
+    ok(!ecke(), 'Touch: Die Zeile steht am Rand, über den Pedalen');
+    const toasts = [];
+    const t = (x) => toasts.push(x);
+    sh.speicherToast?.(1, t);
+    sh.speicherToast?.(1, t);
+    sh.speicherHinweis(false);
+    sh.speicherHinweis(true);
+    sh.speicherToast?.(1, t);
+    ok(toasts.length === 1 && toasts[0] === SPIELSTAND_NICHT_GESPEICHERT_KURZ, `Touch: ${toasts.length} Hinweise in einem Stream (einer: wenn Speichern beim Fahren zu scheitern beginnt)`);
+    sh.speicherToast?.(2, t);
+    ok(toasts.length === 2, 'Touch: Scheitert Speichern noch, kommt im neuen Stream kein Hinweis');
+    sh.speicherHinweis(false);
+    sh.speicherToast?.(3, t);
+    ok(toasts.length === 2, 'Touch: ein Hinweis, obwohl Speichern gelingt');
+    // main.js ruft ihn nur auf Touch, in der Fahrt, ohne Pause und Menü; style.css blendet die Zeile am Rand in den Menüs aus
+    ok(/if \(IS_TOUCH && state === 'drive' && !paused && !menus\.open\) speicherToast\(tabs\.since,/.test(mainSource()), 'main.js: speicherToast nicht nur auf Touch in der Fahrt (oder nicht je Stream: tabs.since)');
+    ok(/body:has\(\.screens\.active\) \.speicher-hinweis \{ display: none; \}/.test(src('docs/style.css')), 'style.css: Die Zeile am Rand steht auch in den Menüs (im Titel auf „Beta“)');
+  } finally {
+    sh.speicherHinweis?.(false);
+    sh.speicherAnzeige?.({ touch: false, menu: null });
+    delete fd.Knoten.prototype.click;
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
 console.log(fails ? `menues-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `menues-test: alles grün (${checks} Prüfungen: Steuerung aus ${rows.length} Zeilen, jede Belegung genannt; Feedback als Link zu GitHub; ${credits})`);
 process.exit(fails ? 1 : 0);
