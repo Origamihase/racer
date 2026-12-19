@@ -370,7 +370,8 @@ export class ZielPart {
     const nv = this.navi;
     this.eco.cutRace();
     this.duel = null;
-    this.bidPlan = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening });
+    // (das geplante Gebot des Rennens entfällt: Die Takt-Leiter steigt nicht um seine Stufe)
+    this.bidPlan = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening, entfaellt: true });
     this.T.bid = Math.max(this.T.bid, this.bidPlan.delay);
   }
 
@@ -585,8 +586,9 @@ export class ZielPart {
     this.onMood('curious', 1);
     if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
     if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
-    // die nächste Bieterrunde plant sich neu: mit der Fahrzeit zum neuen Ziel
-    this.bidPlan = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening });
+    // die nächste Bieterrunde plant sich neu: mit der Fahrzeit zum neuen Ziel (das geplante Gebot entfällt, es fiel nie:
+    // Die Takt-Leiter steigt nicht um seine Stufe – Code-Audit 11 R22-D1)
+    this.bidPlan = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening, entfaellt: true });
     this.T.bid = this.bidPlan.delay;
   }
 
