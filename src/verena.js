@@ -10,7 +10,7 @@
 // Fahrt), höchstens alle VERENA.every Millisekunden, nur bei sichtbarer Seite und nie in Prüfständen (Playwright:
 // navigator.webdriver). Ein Fehler, eine Zeitüberschreitung oder eine unklare Antwort heißt „nicht live“ – leise, ohne
 // Meldung. Zeiten sind Zeitspannen (performance.now, keine Wanduhr). Die Antwort gilt VERENA.gilt Millisekunden; der
-// Hinweis selbst steht in data.js (CREW.verenaLive) und kommt über die Herz-Zuschauerin (game/parts/stream.js).
+// Hinweis selbst steht in data.js (CREW.verenaLive) und kommt von einem Zuschauer (game/parts/stream.js).
 // Der einzige Weg des Spiels ins Netz (tools/menues-test.mjs): ein GET ohne Cookies, ohne Herkunft, ohne Inhalt.
 export const VERENA = {
   kanal: 'verena',

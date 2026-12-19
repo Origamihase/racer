@@ -1,5 +1,5 @@
 // Prüfstand Das Live-Herz (Besitzer, 19.12.2026): Ist Verena gerade auf Twitch live (src/verena.js, decapi.me), schreibt
-// die Herz-Zuschauerin einmal je Stream „🔴❤“ – frühestens CREW.verenaAb Sekunden nach dem Start, nie zweimal, nie wenn
+// ein Zuschauer einmal je Stream „🔴 Oh, Verena ist gerade live ❤“ – frühestens CREW.verenaAb Sekunden nach dem Start, nie zweimal, nie wenn
 // Verena nicht live ist oder die Antwort zu alt ist. Gefragt wird nie im Prüfstand und nie während der Fahrt.
 // node tools/verena-test.mjs
 import { readFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ for (const [text, live] of [
 
 ok(VERENA.url === 'https://decapi.me/twitch/uptime/verena', `Adresse ${VERENA.url}`);
 ok(VERENA.every >= 5 * 60 * 1000, 'zu oft gefragt');
-ok(CREW.verenaLive === '🔴❤', `Live-Herz: ${CREW.verenaLive}`);
+ok(CREW.verenaLive === '🔴 Oh, Verena ist gerade live ❤', `Live-Herz: ${CREW.verenaLive}`);
 ok(readFileSync(new URL('../src/data.js', import.meta.url), 'utf8').includes('https://www.twitch.tv/verena'), 'Quelle (Verenas Kanal) fehlt');
 // gefragt wird nur in ruhigen Momenten: Titel, Pause, Startszene – nie im Bildtakt
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
@@ -46,14 +46,14 @@ for (const seed of [1, 2]) {
   sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
   sim.step(240);
   ok(live(sim).length === 0, `Saat ${seed}: Live-Herz aus einer alten Antwort`);
-  // live: genau einmal, nach verenaAb, von der Herz-Zuschauerin
+  // live: genau einmal, nach verenaAb, von einem Zuschauer (nicht der Herz-Zuschauerin)
   verenaSetzen(true);
   sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
   sim.step(CREW.verenaAb - 5);
   ok(live(sim).length === 0, `Saat ${seed}: Live-Herz vor ${CREW.verenaAb} s`);
   sim.step(600);
   const h = live(sim);
-  ok(h.length === 1 && h[0].name === CREW.heart, `Saat ${seed}: ${h.length}-mal „${CREW.verenaLive}“ (Name ${h[0]?.name})`);
+  ok(h.length === 1 && h[0].name !== CREW.heart, `Saat ${seed}: ${h.length}-mal „${CREW.verenaLive}“ (Name ${h[0]?.name})`);
   ok(verenaLive(), 'Stand verloren');
 }
 verenaSetzen(false);

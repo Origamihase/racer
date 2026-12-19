@@ -354,10 +354,9 @@ export class StreamPart {
       T.heart = M(CREW.heartEvery);
       this.chat('❤', CREW.heart);
     } else if (!this.verenaHerz && this.t >= CREW.verenaAb && verenaLive()) {
-      // das Live-Herz: Verena ist gerade selbst live (data.js CREW, src/verena.js) – einmal je Stream, statt eines Herzens
+      // das Live-Herz: Verena ist gerade selbst live (data.js CREW, src/verena.js) – ein Zuschauer merkt es, einmal je Stream
       this.verenaHerz = true;
-      T.heart = M(CREW.heartEvery);
-      this.chat(CREW.verenaLive, CREW.heart);
+      this.chat(CREW.verenaLive);
     }
   }
 
