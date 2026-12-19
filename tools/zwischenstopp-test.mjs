@@ -1047,6 +1047,9 @@ function rufLangeSzene(seed) {
   };
   for (let s = 0; s < 3600 && !V; s++) if (!S.step(1)) return r;
   if (!V) return r;
+  // (das Glücksrad ruht hier: Entfällt die Abstimmung, darf es in der ruhigen Pause drehen, die es bis dahin abwartete
+  // – R30-G-Antwort-p –, und sein Ziel ist dann ein neues, nicht das einer Abstimmung)
+  g.memes.radT = Infinity;
   S.step(30.5);
   r.rest = ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - nv.driveSecs();
   if (!(r.rest < Math.min(...V.opt.map((o) => Math.max(0, o.umweg))))) return r;

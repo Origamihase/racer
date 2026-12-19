@@ -179,8 +179,20 @@ const ok = (c, msg) => {
 // verteidigt das Ziel des Rads. Dazu im echten Stream gebaut: das Siegen-Gegengebot steht aus – kein Rad.
 {
   const { RAD } = await import('../src/game/memes.js');
-  const n = { rad: 0, lang: 0, rennen: 0, auftakt: 0, siegen: 0 };
+  const { ZWISCHEN } = await import('../src/game/zwischenstopp.js');
+  const n = { rad: 0, lang: 0, rennen: 0, auftakt: 0, siegen: 0, zwWarten: 0, zwDanach: 0 };
   const zeilen = [];
+  // (Kann in dieser Runde noch eine Zwischenstopp-Abstimmung kommen? Die Bedingungen von ziel.js zwischenTick, die nicht
+  // vorübergehen – hier eigens nachgerechnet. In einer ruhigen Pause wartet das Rad darauf: Entscheidung des
+  // Eigentümers 19.12.2026, Code-Audit 11 R30-G-Antwort-p; mit j allein fielen die Zwischenstopps auf 0,5 je Stunde)
+  // (ruhig: mehr als so viele Sekunden bis zum nächsten Gebot, RAD.ruhig)
+  const RUHIG = 90;
+  ok(RAD.ruhig === RUHIG, `Glücksrad: RAD.ruhig ist ${RAD.ruhig}, nicht ${RUHIG} s`);
+  const zwKommt = (g) => {
+    const nv = g.navi;
+    if (!nv.target || nv.opening || g.zwischen || g.zwEtappe === nv.etappe || nv.driveSecs() < ZWISCHEN.ab) return false;
+    return Math.min(ZWISCHEN.umweg, ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - nv.driveSecs()) >= 30;
+  };
   for (let seed = 40; seed < 48; seed++) {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
     const g = sim.game;
@@ -188,10 +200,34 @@ const ok = (c, msg) => {
     const rad = m.updateRad.bind(m);
     let cur = null;
     let siegenGebaut = false;
+    let zwGebaut = false;
     m.updateRad = () => {
       const vorher = !!m.rad;
       const P = g.bidPlan;
       const tb = g.T.bid;
+      // (einmal je Stream gebaut: Das Rad wäre fällig und dürfte drehen, aber die Pause ist ruhig und in der Runde kann
+      // noch eine Zwischenstopp-Abstimmung kommen – kein Rad; ist sie gewürfelt, dreht es)
+      if (!vorher && !zwGebaut && !g.siegenGegen && !g.rennenLaeuft() && g.T.bid > RUHIG && zwKommt(g) && g.auction.phase === 'offen'
+        && g.navi.bid >= RAD.minBid && !g.navi.stopping && !g.navi.crossingLocked && !g.crossWas && !m.scene() && !g.zwVote && g.navi.driveSecs() >= RAD.drive
+        && g.bidTargets().filter((t) => t !== g.navi.target).length >= 3) {
+        zwGebaut = true;
+        const radT = m.radT;
+        const et = g.zwEtappe;
+        m.radT = 0;
+        rad();
+        n.zwWarten++;
+        if (m.rad) {
+          ok(false, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht in einer ruhigen Pause (${g.T.bid.toFixed(0)} s bis zum Gebot), obwohl noch eine Zwischenstopp-Abstimmung kommen kann`);
+          m.rad = null;
+        }
+        g.zwEtappe = g.navi.etappe;
+        rad();
+        if (m.rad) n.zwDanach++;
+        else ok(false, `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht in der ruhigen Pause auch nicht, nachdem der Zwischenstopp der Runde gewürfelt ist`);
+        m.rad = null;
+        g.zwEtappe = et;
+        m.radT = radT;
+      }
       // (einmal je Stream gebaut: Das Rad wäre fällig und dürfte drehen, aber das Gegengebot auf Siegen steht aus)
       if (!vorher && !siegenGebaut && g.t > 300 && !g.siegenGegen && P.kind === 'step' && g.auction.phase === 'offen' && g.navi.bid >= RAD.minBid
         && !g.navi.stopping && !g.navi.crossingLocked && !g.crossWas && !m.scene() && !g.zwVote && g.navi.driveSecs() >= RAD.drive) {
@@ -217,6 +253,7 @@ const ok = (c, msg) => {
         cur = { t: g.t, plan: P, rennen: !!P.first && P.kind !== 'step' && P.kind !== 'big', bieter: g.navi.bidder };
         ok(!g.siegenGegen && !g.rennenLaeuft(), `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht im laufenden Rennen (${P.kind}) oder vor dem Gegengebot auf Siegen`);
         if (tb > 90) n.lang++;
+        ok(!(tb > RUHIG && zwKommt(g)), `Glücksrad (Keim ${seed}, ${g.t.toFixed(0)} s): dreht in einer ruhigen Pause (${tb.toFixed(0)} s bis zum Gebot), obwohl in der Runde noch eine Zwischenstopp-Abstimmung kommen kann`);
         if (cur.rennen) n.rennen++;
       }
       if (vorher && !m.rad && cur) {
@@ -252,7 +289,8 @@ const ok = (c, msg) => {
   ok(n.rennen > 0, 'Glücksrad: Keins drehte vor einem geplanten Rennen');
   ok(n.auftakt > 0, 'Glücksrad: Kein geplantes Rennen begann nach dem Rad (der Fall prüft nichts)');
   ok(n.siegen > 0, 'Glücksrad: Lage „Gegengebot auf Siegen steht aus“ nie gebaut');
-  console.log(`  Glücksrad in langer Pause und vor Rennen: ${n.rad} Räder in 8 × 30 min, ${n.lang} in langer Pause, ${n.rennen} vor einem Rennen (${zeilen.join(' · ')}), Siegen-Gegengebot ${n.siegen}× gebaut`);
+  ok(n.zwWarten > 0 && n.zwDanach > 0, `Glücksrad: Lage „ruhige Pause, Zwischenstopp kann noch kommen“ ${n.zwWarten}× gebaut, danach ${n.zwDanach}× gedreht`);
+  console.log(`  Glücksrad in langer Pause und vor Rennen: ${n.rad} Räder in 8 × 30 min, ${n.lang} in langer Pause, ${n.rennen} vor einem Rennen (${zeilen.join(' · ')}), Siegen-Gegengebot ${n.siegen}× gebaut, ruhige Pause vor dem Zwischenstopp ${n.zwWarten}× gebaut`);
 }
 
 // --- Lange Streams mit allen Live-Memes ----------------------------------------------------------------------------

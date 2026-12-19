@@ -30,9 +30,11 @@ export const MEMES = {
  * Glücksrad (GLUECKSRAD): frühestens first Sekunden nach Streambeginn, danach alle every; nur während einer offenen
  * Runde mit einem Gebot von mindestens minBid Euro und einem Ziel, das noch mindestens drive Sekunden entfernt ist.
  * Gespendet wird share × Gebot (mindestens die Hälfte, wie im Live-Bereich). Das Rad läuft über slots Orte, steps
- * Schritte lang, jeder Schritt etwas langsamer (step0 … step1 Sekunden).
+ * Schritte lang, jeder Schritt etwas langsamer (step0 … step1 Sekunden). In einer ruhigen Pause – das nächste Gebot
+ * kommt erst in mehr als ruhig Sekunden – wartet es, solange in der Runde noch eine Zwischenstopp-Abstimmung kommen
+ * kann (ziel.js zwischenOffen).
  */
-export const RAD = { first: 420, every: [600, 1080], minBid: 20, drive: 90, share: [0.5, 0.8], slots: 6, steps: 14, step0: 0.09, step1: 0.42 };
+export const RAD = { first: 420, every: [600, 1080], minBid: 20, drive: 90, share: [0.5, 0.8], slots: 6, steps: 14, step0: 0.09, step1: 0.42, ruhig: 90 };
 
 /**
  * Wo ist Walte? (WALTE): in einer Folge mit der Wahrscheinlichkeit chance; der Chat fragt nach ask Sekunden, der
@@ -592,6 +594,12 @@ export class Memes {
     // (auch nicht, während der Chat über einen Zwischenstopp abstimmt: Das Ziel der Runde bleibt, bis er gewählt hat –
     // ziel.js zwischenTick, Code-Audit 11 R23-D2)
     if (g.zwVote) return;
+    // (… und in einer ruhigen Pause nicht, solange in dieser Runde noch eine Zwischenstopp-Abstimmung kommen kann – das
+    // Ziel des Rads bleibt bis zur Ankunft und ließ oft keinen Platz mehr für einen Umweg. Erst wenn der Zwischenstopp
+    // gewürfelt ist oder nicht mehr kommen kann, dreht es auch dort, wie G-Antwort-j es will. Entscheidung des
+    // Eigentümers 19.12.2026, Code-Audit 11 R30-G-Antwort-p: „das Rad in ruhigen Pausen seltener drehen lassen“; mit j
+    // allein fielen die Zwischenstopps von 1,0 auf 0,5 je Stunde, tools/zwischenstopp-test.mjs)
+    if (g.T.bid > RAD.ruhig && g.zwischenOffen()) return;
     if (nv.driveSecs() < RAD.drive) return;
     const pool = g.bidTargets().filter((t) => t !== nv.target);
     if (pool.length < 3) return;

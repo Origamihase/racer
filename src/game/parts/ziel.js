@@ -2009,6 +2009,18 @@ export class ZielPart {
     return ZWISCHEN.takt - ZWISCHEN.halt - this.eco.sinceArrival - this.navi.driveSecs();
   }
 
+  /**
+   * Kann in dieser Runde noch eine Zwischenstopp-Abstimmung kommen? Nicht in der ersten Runde, nicht, wenn sie schon
+   * gewürfelt ist (zwEtappe) oder ein Zwischenstopp läuft, nicht, wenn das Ziel schon näher ist als ZWISCHEN.ab oder die
+   * Zeit der Runde für keinen Umweg mehr reicht – beides wird nur knapper (die Bedingungen von zwischenTick, die nicht
+   * vorübergehen). Das Glücksrad wartet in einer ruhigen Pause darauf (memes.js updateRad, R30-G-Antwort-p).
+   */
+  zwischenOffen() {
+    const nv = this.navi;
+    if (!nv.target || nv.opening || this.zwischen || this.zwEtappe === nv.etappe) return false;
+    return nv.driveSecs() >= ZWISCHEN.ab && Math.min(ZWISCHEN.umweg, this.zwischenRest()) >= 30;
+  }
+
   /** Hält der Wagen gerade am Brunnen des Zwischenstopps (statt am Ziel)? */
   zwischenHier() {
     const s = this.navi.stopping;
