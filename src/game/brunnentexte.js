@@ -708,11 +708,24 @@ export function folgeTexte(at) {
 export const OHNE_BECKEN = new Set(['fountainWell']);
 export const BECKEN_WORT = /becken|schale/i;
 
+/**
+ * Der Stein s ({stein}) in seinem Satz: Am Satzanfang (auch nach „:“ oder „„“) groß, mitten im Satz wie er heißt; nach
+ * „aus“ im Dativ – „aus gelbem Sandstein“, „Aus rotem Sandstein.“. (Audit 11 R13-C1, 19.12.2026: Der Stein wurde immer
+ * groß und im Nominativ eingesetzt – OMI sagte „Dieser Brunnen ist aus Gelber Sandstein“, die Übersetzung im Interview
+ * „Aus Roter Sandstein.“ und „Außen Gelber Sandstein, …“, an 81 Brunnen der Karte.)
+ */
+function steinIn(text, s) {
+  return text.replace(/(\b[Aa]us )?\{stein\}/g, (_, aus, at) => {
+    // (ein kleingeschriebenes Eigenschaftswort vor dem Stein: „gelber Sandstein“ → „gelbem Sandstein“)
+    if (aus) return aus + s.replace(/^([a-zäöüß]+)er (?=[A-ZÄÖÜ])/, '$1em ');
+    return /(^|[.!?:„]\s*)$/.test(text.slice(0, at)) ? s[0].toUpperCase() + s.slice(1) : s;
+  });
+}
+
 /** Füllt die Platzhalter eines Satzes der Folge. */
 export function fuelle(text, T, n = 1) {
-  return text
+  return steinIn(text, T.stoff ?? T.stein ?? 'Stein')
     .replaceAll('{brunnen}', T.brunnen ?? 'Brunnen')
     .replaceAll('{ort}', T.ort ?? '')
-    .replaceAll('{stein}', ((s) => s[0].toUpperCase() + s.slice(1))(T.stoff ?? T.stein ?? 'Stein'))
     .replaceAll('{n}', String(n));
 }
