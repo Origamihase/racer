@@ -670,7 +670,7 @@ let credits;
   ok(!/Gesicht oben im Chat/.test(src('src/ui/menus.js')), 'Tipp nennt das Gesicht oben im Chat, das es nicht mehr gibt');
   // M oder C in den Einstellungen: Der Fokus bleibt auf genau dem Knopf einer Auswahl, nicht auf dem ersten der Reihe
   const asked = [];
-  const screen = { contains: () => true, querySelector: (q) => (asked.push(q), q === '.card' ? null : { focus() {} }) };
+  const screen = { contains: () => true, querySelector: (q) => (asked.push(q), q === '.card' ? null : { focus() {} }), querySelectorAll: (q) => (asked.push(q), [{ focus() {} }]) };
   const keep = globalThis.document;
   globalThis.document = { activeElement: { dataset: { key: 'kurve', value: 'stark' } } };
   Menus.prototype.refresh.call({ current: 'settings', screens: { settings: screen }, data: {}, h: {}, render_settings() {}, watchScroll() {} }, 'settings');
@@ -1138,32 +1138,43 @@ let credits;
     const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, controls: null })[n] ?? null;
     let grafik = null;
     const m = new Menus(body, { action: () => {}, buy: () => true, setting: () => {}, resetSave: () => {}, dataFor: daten, radioLabel: () => '📻 Radio', grafikWeg: () => grafik });
-    const name = (b) => (b ? ['action', 'key', 'value', 'id'].map((k) => b.dataset?.[k] ?? '').join('|') : 'nichts');
+    const sh = await import('../src/ui/speicherhinweis.js');
+    const kennung = (b) => ['action', 'key', 'value', 'id'].map((k) => b.dataset?.[k] ?? '').join('|');
+    // (tragen zwei Knöpfe dasselbe – „ⓘ“ und „✕ Schließen“ der Erklärung, beide speicherinfo –, zählt auch, der wievielte
+    // es ist: Audit 11 R14-D1, 19.12.2026, der Fokus sprang bei offener Erklärung vom einen zum anderen)
+    const name = (b, s) => (b ? kennung(b) + '#' + fd.all(s).filter((x) => x.classList?.contains('btn') && kennung(x) === kennung(b)).indexOf(b) : 'nichts');
     // die Menüs, die refresh von außen neu zeichnet (main.js), und die Pause in jedem Zustand
     const faelle = [['title'], ['shop'], ['controls'], ['settings'], ['pause'], ['pause', 'quit'], ['pause', 'restart']];
     let n = 0;
+    let zwei = 0;
+    // (… auch, wenn Speichern scheitert und die Erklärung hinter dem ⓘ offen ist)
+    for (const speicher of [false, true])
     for (const [menu, was] of faelle) {
       for (const [vor, nach] of [[null, null], [null, 'warten'], ['warten', 'neu'], ['neu', null]]) {
         m.hide();
         grafik = vor;
+        sh.speicherHinweis(speicher);
         m.show(menu, daten(menu));
         if (was) m.frage(was);
+        if (speicher) m.speicherInfo(true);
         const s = m.screens[menu];
+        if (speicher) zwei += fd.all(s).filter((x) => x.dataset?.action === 'speicherinfo').length === 2 ? 1 : 0;
         const knoepfe = () => fd.all(s).filter((x) => x.classList?.contains('btn') && !x.disabled);
         // (refresh zeichnet neu: jeden Knopf im frischen Bild suchen)
         for (let i = 0; i < knoepfe().length; i++) {
           const b = knoepfe()[i];
-          const war = name(b);
+          const war = name(b, s);
           b.focus();
           grafik = nach;
           m.refresh(menu);
           grafik = vor;
           n++;
-          ok(name(globalThis.document.activeElement) === war && s.contains(globalThis.document.activeElement), `${menu}${was ? ' (Rückfrage ' + was + ')' : ''}, Grafik ${vor} → ${nach}: Fokus auf „${war}“, nach refresh auf ${name(globalThis.document.activeElement)}`);
+          ok(name(globalThis.document.activeElement, s) === war && s.contains(globalThis.document.activeElement), `${menu}${was ? ' (Rückfrage ' + was + ')' : ''}${speicher ? ', Erklärung hinter dem ⓘ offen' : ''}, Grafik ${vor} → ${nach}: Fokus auf „${war}“, nach refresh auf ${name(globalThis.document.activeElement, s)}`);
         }
       }
     }
-    ok(n > 60, `refresh: nur ${n} Knöpfe geprüft`);
+    sh.speicherHinweis(false);
+    ok(n > 120 && zwei >= 28, `refresh: nur ${n} Knöpfe geprüft, ${zwei}-mal ⓘ und „Schließen“ zugleich`);
     // ohne Wahl: Gamepad A wie Enter
     for (const [menu, was] of faelle) {
       m.hide();
@@ -1174,7 +1185,7 @@ let credits;
       m.pad(0, true, false);
       const b = geklickt[0];
       const haupt = fd.all(m.screens[menu]).find((x) => x.classList?.contains('btn') && x.classList.contains('primary') && !x.disabled);
-      ok(b && b.tag !== 'a' && (!haupt || b === haupt), `${menu}${was ? ' (Rückfrage ' + was + ')' : ''}: Gamepad A ohne Wahl klickt ${b ? `<${b.tag}> „${name(b)}“` : 'nichts'} statt des Hauptknopfs ${haupt ? name(haupt) : '–'}`);
+      ok(b && b.tag !== 'a' && (!haupt || b === haupt), `${menu}${was ? ' (Rückfrage ' + was + ')' : ''}: Gamepad A ohne Wahl klickt ${b ? `<${b.tag}> „${name(b, m.screens[menu])}“` : 'nichts'} statt des Hauptknopfs ${haupt ? name(haupt, m.screens[menu]) : '–'}`);
     }
   } finally {
     fd.Knoten.prototype.addEventListener = keep.ael;

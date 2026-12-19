@@ -267,6 +267,9 @@ export class Menus {
     // Rückfrage, und Gamepad A öffnete den Feedback-Link)
     const d = a && s.contains(a) && a.dataset;
     const sel = d && (d.key || d.value) ? (d.key ? `[data-key="${d.key}"]` : '') + (d.value ? `[data-value="${d.value}"]` : '') : d && d.action ? `[data-action="${d.action}"]` + (d.id ? `[data-id="${d.id}"]` : '') : d && a.classList.contains('feedback') ? '.btn.feedback' : null;
+    // (tragen mehrere Knöpfe dasselbe – „ⓘ“ und „✕ Schließen“ der Erklärung öffnen und schließen beide mit
+    // speicherinfo –, dann der wievielte von ihnen; Audit 11 R14-D1, 19.12.2026: der Fokus sprang vom einen zum anderen)
+    const nr = sel ? Math.max(0, [...s.querySelectorAll(sel)].indexOf(a)) : 0;
     const st = s.querySelector('.card')?.scrollTop || 0;
     this['render_' + name](s, this.h.dataFor ? this.h.dataFor(name, this.data) : this.data);
     const card = s.querySelector('.card');
@@ -275,7 +278,10 @@ export class Menus {
       card.scrollTop = st;
     }
     this.watchScroll(s);
-    if (sel) s.querySelector(sel)?.focus({ preventScroll: true });
+    if (sel) {
+      const alle = s.querySelectorAll(sel);
+      (alle[nr] || alle[0])?.focus({ preventScroll: true });
+    }
   }
 
   /**
