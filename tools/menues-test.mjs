@@ -9,7 +9,7 @@ import { mainSource } from './lib/main-source.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input, menuPadState } from '../src/input.js';
+import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input, menuPadState, GLOBAL_KEYS } from '../src/input.js';
 import { TOUCH_BUTTONS, TOUCH_LABELS } from '../src/ui/touch.js';
 import { FULLSCREEN_KEY } from '../src/ui/fullscreen.js';
 import { controlRows, keyName, padName, touchOf, touchNowOf, deviceKey } from '../src/ui/controls.js';
@@ -437,6 +437,25 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
     const a = ACTIONS[code];
     if (['left', 'right', 'gas', 'brake', 'horn'].includes(a)) ok(r2.defaultPrevented, `Fahrt: Wiederholung von ${code} scrollt`);
   }
+  // an einem gewählten Regler (die einzigen Eingabefelder des Spiels): Ton, Chat und Radio wirken wie überall, alles
+  // andere behält der Regler (keine Spielaktion, nichts gehalten, kein preventDefault) – in einem Textfeld wirkt nichts
+  // (Audit 11 R9-I4, 19.12.2026: M, C und R taten mit gewähltem Regler nichts). Die Tasten, die überall wirken, nimmt
+  // main.js vor der Weiche der Zustände
+  {
+    const vorWeiche = mainSource().slice(mainSource().indexOf('  input.poll(t);'), mainSource().indexOf('  switch (state) {'));
+    const ueberall = new Set([...vorWeiche.matchAll(/input\.take\('(\w+)'\)/g)].map((x) => x[1]));
+    ok(ueberall.size === GLOBAL_KEYS.size && [...GLOBAL_KEYS].every((x) => ueberall.has(x)), `input.js GLOBAL_KEYS (${[...GLOBAL_KEYS]}) passt nicht zu den Tasten vor der Weiche in main.js (${[...ueberall]})`);
+    for (const code of CODES) {
+      for (const type of ['range', 'text']) {
+        const input = new Input();
+        const e = key(code, { target: { tagName: 'INPUT', type } });
+        input.onKey(e, true);
+        const soll = type === 'range' && GLOBAL_KEYS.has(ACTIONS[code]);
+        const ist = input.pressed.has(ACTIONS[code]);
+        ok(ist === soll && (input.keys.size > 0) === soll && !e.defaultPrevented && !input.sk.edges.length, `Regler (${type}): ${code} ${ist ? 'löst ' + ACTIONS[code] + ' aus' : 'wirkt nicht'}${e.defaultPrevented ? ', preventDefault' : ''}${input.sk.edges.length ? ', lenkt' : ''}`);
+      }
+    }
+  }
   // in den Menüs (menus.js) samt großer Karte (mapscreen.js): Pause, Einstellungen und Karte mit gewähltem Ort
   const log = [];
   const btn = (name) => ({ tagName: 'BUTTON', name, focus() { globalThis.document.activeElement = this; log.push('Fokus ' + name); }, click() { log.push('Klick ' + name); } });
@@ -637,6 +656,18 @@ let credits;
   globalThis.document = { activeElement: { dataset: { key: 'kurve', value: 'stark' } } };
   Menus.prototype.refresh.call({ current: 'settings', screens: { settings: screen }, data: {}, h: {}, render_settings() {}, watchScroll() {} }, 'settings');
   ok(asked.includes('[data-key="kurve"][data-value="stark"]'), `Fokus nach refresh: ${asked.join(' ')}`);
+  // … und auf genau dem Regler: Jeder Regler der Einstellungen trägt seinen Schlüssel, und der erste Knoten mit diesem
+  // Schlüssel ist er selbst (Audit 11 R9-I4: Die Lautstärke-Regler hatten keinen – nach M, C oder R war der Fokus fort)
+  {
+    const { node, all } = await import('./lib/fakedom.mjs');
+    globalThis.document = { createElement: node, fullscreenEnabled: false };
+    const set = node('div');
+    Menus.prototype.render_settings.call(Object.assign(Object.create(Menus.prototype), { h: { setting() {} } }), set, { sound: true, speech: true, chat: true, facecam: true, quality: 'auto', volume: 0.8, radioVolume: 0.5, speechVolume: 1, effectsVolume: 1, speechSupported: true });
+    const knoten = all(set);
+    const regler = knoten.filter((n) => n.tag === 'input' && n.type === 'range');
+    ok(regler.length >= 5, `Einstellungen: nur ${regler.length} Regler gefunden`);
+    for (const r of regler) ok(r.dataset.key && knoten.find((n) => n.dataset.key === r.dataset.key) === r, `Einstellungen: Regler ${r.dataset.key || '(ohne Schlüssel)'} ist nach refresh nicht wiederzufinden`);
+  }
   globalThis.document = keep;
   // derselbe Bildschirm zweimal beobachtet (Hinweise der Höhendaten auf und zu): ein Zuhörer, nicht zwei
   const RO = globalThis.ResizeObserver;

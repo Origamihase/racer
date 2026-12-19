@@ -1028,6 +1028,9 @@ export class Menus {
       range.max = '1';
       range.step = '0.05';
       range.value = String(value);
+      // (der Schlüssel, wie am Regler der Lenkempfindlichkeit: refresh – nach M, C oder R – wählt ihn danach wieder;
+      // ohne ihn war der Fokus nach dem Neuzeichnen fort, Audit 11 R9-I4)
+      range.dataset.key = key;
       range.addEventListener('input', () => this.h.setting(key, parseFloat(range.value)));
     };
     slider('volume', 'Lautstärke (gesamt)', d.volume);
