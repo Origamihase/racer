@@ -910,6 +910,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .c-in { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; }
 .ckey { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 7px; white-space: nowrap;
   font: 700 13.5px/1 var(--font); color: #20242c; background: linear-gradient(#fbfcfd, #dfe3ea); box-shadow: 0 2px 0 #9ca3b0; }
+/* lange Touch-Beschriftungen („🔌 Ladestopp einplanen“) brechen in ihrer Kappe um, statt aus ihr zu ragen – in jeder
+   Breite: Auch in vier Spalten ist die Spalte schmaler als die Kappe (844 × 390: Stecker und „n“ standen links und rechts
+   neben ihr; Code-Audit 11 R26-B3). Dieselbe Regel stand bis dahin nur für schmale Fenster (max-width: 760px). */
+.ckey { height: auto; min-height: 24px; padding-block: 4px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
 .c-or { font-size: 12px; color: var(--sub); }
 .c-say { font-size: 13.5px; }
 .c-none { color: var(--sub); }
@@ -1039,8 +1043,6 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .crow.head { display: none; }
   .c-act { grid-column: 1 / -1; }
   .c-in::before { content: attr(data-dev); flex-basis: 100%; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sub); }
-  /* lange Touch-Beschriftungen („🔌 Ladestopp einplanen“) brechen in ihrer Kappe um, statt aus der Spalte zu ragen */
-  .ckey { height: auto; min-height: 24px; padding-block: 4px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
 }
 /* hochkant ist der Blick auf die Straße klein: die Jobs stehen dann im Pausenmenü, und der Chat ist breiter (quer
    bliebe mit einem so breiten Chat kein Platz für den Streifen zwischen den Feldern) */
