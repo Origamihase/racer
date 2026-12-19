@@ -58,6 +58,7 @@ import { loadLandscape } from './map/landscape.js';
 import { upcomingStart, useStart, chooseStart } from './game/starts.js';
 import { setRoadAhead, setTownLayout, setBridgeReach, setBandReach, setWorks, setEpisodeDone } from './map/roadahead.js';
 import { recordVisit } from './ui/mapscreen.js';
+import { verenaPruefen } from './verena.js';
 import { albumBadges } from './ui/album.js';
 import { thinLine } from './ui/routemap.js';
 import { clamp } from './util.js';
@@ -745,6 +746,8 @@ function toTitle() {
   applyCosmetics();
   menus.hide();
   menus.show('title', save);
+  // ruhiger Moment: ist Verena gerade live? (src/verena.js, im Hintergrund, höchstens alle 10 Minuten)
+  verenaPruefen();
 }
 
 /** Läuft gerade ein Stream (Fahrt oder Startszene), der noch nicht abgerechnet ist? */
@@ -805,6 +808,8 @@ function startRun() {
   Object.assign(chargeRun, { hello: false, said: false, waveT: -1, greetT: Infinity });
   chargeRun.id++;
   state = 'charge';
+  // (die Startszene steht noch still – ruhig genug für die Frage, ob Verena live ist: src/verena.js)
+  verenaPruefen();
   if (!chargeBegin()) toDrive();
   // die Taste, die „Losfahren“ ausgelöst hat, zählt im ersten Bild am Steuer nicht mehr
   input.endFrame();
@@ -832,6 +837,7 @@ function pause() {
   input.releaseAll();
   speech.pause(true);
   menus.show('pause', game);
+  verenaPruefen();
 }
 
 /** Den beendeten Stream o buchen (einmal: o.booked merkt es sich). Ergebnis: { newRecord }. */
@@ -1706,6 +1712,7 @@ function boot() {
   performance.mark('ma:compiled');
   state = 'title';
   menus.show('title', save);
+  verenaPruefen();
   loadingEl.classList.add('done');
   setTimeout(() => loadingEl.remove(), 800);
   requestAnimationFrame((t) => {

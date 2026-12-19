@@ -142,7 +142,7 @@ if (hoerer && pauseFn) {
       const scope = {
         document: { hidden: true }, state, paused: false, audio, radio, speech,
         input: { releaseAll() {} }, menus: { show() {} }, game: {},
-        leaveShot() {}, storeInterim() {},
+        leaveShot() {}, storeInterim() {}, verenaPruefen() {},
       };
       engine.hidden = true;
       lauf(scope);
@@ -201,7 +201,7 @@ if (hoerer && pauseFn) {
       const scope = {
         document: { hidden: true }, state, paused: false, audio, radio, speech, game, ctxLost: false,
         input: { releaseAll() {}, endFrame() {} }, menus: { show() {}, hide() {} },
-        leaveShot() {}, storeInterim() {}, bookRun() {}, grafikHinweis() {},
+        leaveShot() {}, storeInterim() {}, bookRun() {}, grafikHinweis() {}, verenaPruefen() {},
       };
       scope.resume = new Function('scope', `with (scope) { ${resumeFn[1]} }`).bind(null, scope);
       engine.hidden = true;
