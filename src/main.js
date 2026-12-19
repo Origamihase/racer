@@ -1226,11 +1226,14 @@ function step(dt, { render = true, t } = {}) {
         } else placeDrone(dt, 'follow');
         break;
       }
-      if (game.automat) {
+      // (auch, solange nur noch die Szene läuft: Endet der Stream von außen – „Stream beenden“, ein anderer Tab –, ist
+      // die Runde im Spiel schon fort, Kaugummi.cutShort; erst kgTick räumt dann die Szene ab. Audit 11 R14-Z1: Der Zweig
+      // fragte nur game.automat – Mini Adam blieb im Abspann am Automaten stehen, der Wagen rollte ohne ihn davon)
+      if (game.automat || kgRun.on) {
         // Kaugummiautomat (game/kaugummi.js, scenes/kaugummi.js): Der Wagen steht, Mini Adam ist draußen; K zieht
         // schneller (am Gamepad auch der Knopf für BrunnenTV), die Hupe nimmt die Wette an. Kamera und Figur stellt
         // kgPlace nach der Welt
-        if (!kgRun.on) kgBegin(game.automat);
+        if (!kgRun.on && game.automat) kgBegin(game.automat);
         KG_CTL.device = input.lastDevice;
         KG_CTL.horn = input.take('horn');
         KG_CTL.kaugummi = input.take('kaugummi') || input.take('brunnen');

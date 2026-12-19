@@ -141,6 +141,26 @@ for (const title of [false, true]) {
   fails = vorher + (gefunden ? 0 : 1);
 }
 
+// Stream endet von außen: Endet der Stream mitten in einer Szene („Stream beenden“, ein anderer Tab beginnt einen Stream – Game.end,
+// nicht in game.update), hat das Spiel seinen Teil schon beendet (game.automat, game.charging, game.tv), die Szene aber
+// noch nicht: Erst ihr Tick (stopTick, tvTick, kgTick) räumt sie ab, und den ruft main.js in ihrem Zweig der Fahrt.
+// Öffnet sich der Zweig nur mit dem Zustand des Spiels, läuft er dann nie mehr, und die Szene bleibt im Abspann stehen
+// (Code-Audit 11 R14-Z1: Der Zweig des Kaugummiautomaten fragte nur game.automat – Mini Adam blieb nach „Stream
+// beenden“ am Automaten, der Wagen rollte im Abspann ohne ihn davon). Darum: Jeder Zweig, der einen Szenen-Tick ruft,
+// öffnet sich (auch) mit dem Lauf-Objekt der Szene.
+{
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  for (const [run, tick] of [['stopRun', 'stopTick'], ['tvRun', 'tvTick'], ['kgRun', 'kgTick']]) {
+    const at = main.indexOf(`        ${tick}();`);
+    ok(at > 0, `main.js: ${tick}() steht nicht im Zweig der Fahrt`);
+    if (at < 0) continue;
+    // der Kopf des Zweigs: das letzte „if (“ eine Ebene höher davor
+    const kopf = main.slice(0, at).match(/\n {6}if \(([^\n]*)\) \{\n(?![\s\S]*\n {6}if \()/);
+    ok(kopf && kopf[1].includes(`${run}.on`), `main.js: Der Zweig mit ${tick}() öffnet sich mit „${kopf ? kopf[1] : '?'}“, nicht mit ${run}.on – endet der Stream von außen, bleibt die Szene im Abspann stehen`);
+  }
+}
+
 const felder = Object.entries(RUNS).map(([n, r]) => `${n} ${Object.keys(r).length - Object.keys(BLEIBT[n]).length} von ${Object.keys(r).length}`).join(', ');
 console.log(fails ? `szenen-neustart-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `szenen-neustart-test: alles gut (${checks} Prüfungen; nach Neustart und Titel wie nach dem Laden: ${felder} Feldern)`);
 process.exit(fails ? 1 : 0);
