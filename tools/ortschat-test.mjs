@@ -79,10 +79,11 @@ const orteGesehen = new Set();
 // Prüfung merkte, wenn sie ganz fehlten (Code-Audit 9, Befund WT12, 16.12.2026). Der dritte Stream beginnt deshalb in
 // Bocholt an der Grenze: Das Navi-Ziel liegt bald in den Niederlanden (eine Zeile auf dem Weg dorthin), dann fährt
 // der Wagen dort (Zeilen im Land). Fährt er mit einem anderen Keim nicht mehr hinüber, braucht er einen neuen (seit dem
-// Ziel-Takt vom 19.12.2026: von 30 Keimen fahren 8 in 15 Minuten hinüber, Keim 3 am längsten).
+// Ziel-Takt vom 19.12.2026: von 30 Keimen fahren 8 in 15 Minuten hinüber, Keim 3 am längsten; seit dem Zwischenstopp,
+// 19.12.2026, Keim 13: einer der Keime 1 bis 16 mit Zeilen dort und auf dem Weg, und mit einer Abstimmung).
 const bocholt = places.findIndex((p) => p.key === 'Bocholt');
 const land = { hier: 0, weg: 0, zeilen: 0 };
-for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], [3, 15, bocholt]]) {
+for (const [seed, mins, ort] of [[3, 45, -1], [8, 45, -1], [13, 15, bocholt]]) {
   const { sim, rec } = lauf(seed, mins, ort);
   const chat = sim.log.chat;
   if (ort < 0) gezeigt += rec.length;

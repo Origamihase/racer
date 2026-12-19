@@ -722,6 +722,18 @@ export class Economy {
   }
 
   /**
+   * Am Brunnen des Zwischenstopps (zwischenstopp.js): Ortsspenden wie am Ziel, aber weniger (höchstens max) – und die
+   * Runde läuft weiter (kein newRound).
+   */
+  zwischenGifts(max = 5) {
+    this.cheer('arrive');
+    const n = clamp(Math.round(1.5 + 3 * this.#mood + this.rand(-0.6, 0.6)), 2, max);
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(this.donationAmount(0.04));
+    return out;
+  }
+
+  /**
    * BrunnenTV unterwegs (Game.wayEpisode): Der Chat freut sich wie über einen angehupten Brunnen, und zwei Zuschauer
    * spenden je eine Kleinigkeit (wie nach einem schönen Moment) – weniger als die Ortsspenden am Ziel; die Runde läuft
    * weiter.

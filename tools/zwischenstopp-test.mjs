@@ -1,0 +1,238 @@
+// Prüfstand des Zwischenstopps (Spielspaß-Audit G5, game/zwischenstopp.js): Auf dem Weg zu einem weiten Ziel ruft Mini
+// Adam „Zwischenstopp! Eins in den Chat für …, zwei für …“, der Chat stimmt mit Zahlen ab, der Brunnen mit den meisten
+// Stimmen wird angefahren (eine Folge BrunnenTV unterwegs, ein paar Ortsspenden), danach geht es weiter zum Ziel der
+// Runde. Belege im Kopf von game/zwischenstopp.js.
+//   node tools/zwischenstopp-test.mjs [Streams (8)] [Minuten je Stream (60)]
+// Geprüft wird (simulierte Streams, tools/stream-sim.mjs, vier Fahrertypen):
+// 1. Wie oft: im Schnitt einer bis drei Zwischenstopps je Stunde, kein Stream mit mehr als vier, jede Abstimmung endet
+//    mit einem Ergebnis (oder fällt ganz aus, bevor Mini Adam sie ausruft).
+// 2. Die Wahl: zwei oder drei Brunnen auf dem Weg (nicht besucht, nicht das Ziel, kein Rasthof), verschieden weit, mit
+//    höchstens ZWISCHEN.umweg Sekunden Umweg. Mini Adam ruft sie mit seiner Stimme aus und schreibt nie in den Chat.
+// 3. Die Stimmen: frühestens mit dem Delay des Streams (SYNC_CODE.delay) nach dem Ruf, jeder Zuschauer einmal, nur die
+//    Zahlen der Brunnen; es gewinnt der Brunnen mit den meisten Stimmen (bei Gleichstand die letzte Nachricht).
+// 4. Die Runde: Nach der Wahl nennt das Navi den Brunnen des Zwischenstopps und plant dorthin, danach wieder das Ziel
+//    der Runde. Während der Abstimmung und bis zur Ankunft am Ziel bietet niemand; nach der Folge am Zwischenstopp (im
+//    Album als Folge unterwegs) sagt OMI „Weiter zum Ziel“, und das Ziel der Runde wird erreicht. Die Runde samt
+//    Zwischenstopp dauert beim zügigen und mittleren Fahrer höchstens 20 Minuten (der Eigentümer am 19.12.2026: „Über
+//    20min sollte eine Fahrt zum nächsten Ziel nicht dauern - außer man verfahrt sich :)“), kaum eine länger.
+// 5. Verpasst: Rollt der Wagen am Brunnen des Zwischenstopps vorbei, sagt OMI es, und es geht weiter zum Ziel.
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { ZWISCHEN, ZWISCHEN_TEXT } from '../src/game/zwischenstopp.js';
+import { SYNC_CODE } from '../src/game/synccode.js';
+import { fillTemplate } from '../src/data.js';
+import { places } from '../src/map/graph.js';
+
+const N = Number(process.argv[2]) || 8;
+const MIN = Number(process.argv[3]) || 60;
+const KEIM = Number(process.env.KEIM) || 700;
+// Grenzen (gemessen 19.12.2026: 1,6 je Stunde, längste Runde mit Zwischenstopp zügig/mittel 17,9 min)
+const GRENZEN = { proStunde: [0.7, 3], proStream: 4, lang: 0.15 };
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 25) console.log('  ✗ ' + msg);
+  }
+};
+const fmt = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '–');
+const STIMME = /^([1-3])(!*| \1 \1)$/;
+
+function stream(driver, seed, verpassen = false) {
+  const S = makeStream({ driver, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const out = { stops: [], votes: 0, ohne: 0, runden: [], verpasst: 0, fahrer: driver.name };
+  let cur = null; // die laufende Abstimmung bzw. der Zwischenstopp bis zur Ankunft am Ziel
+  let rundeT0 = 0;
+  let mitZw = false;
+  // Gebote während der Abstimmung und bis zur Ankunft am Ziel
+  const overbid = nv.overbid.bind(nv);
+  nv.overbid = (...a) => {
+    if (cur) ok(false, `Keim ${seed}: Gebot während des Zwischenstopps (${a[3] && a[3].name}, ${fmt(g.t)} s)`);
+    return overbid(...a);
+  };
+  // die Wahl: was zur Wahl stand und wie gezählt wurde
+  const wahl = g.zwischenWahl.bind(g);
+  g.zwischenWahl = () => {
+    const V = g.zwVote;
+    wahl();
+    if (!V) return;
+    out.votes++;
+    if (!g.zwischen) {
+      out.ohne++;
+      ok(false, `Keim ${seed}: Abstimmung ohne Ergebnis (${fmt(g.t)} s, Stimmen ${V.stimmen.join('/')})`);
+      return;
+    }
+    const max = Math.max(...V.stimmen);
+    const top = V.stimmen.map((k, i) => (k === max ? i : -1)).filter((i) => i >= 0);
+    const soll = top.length > 1 && top.includes(V.letzte) ? V.letzte : top[0];
+    ok(g.zwischen.t === V.opt[soll].t, `Keim ${seed}: gewählt ${g.zwischen.t.name}, die meisten Stimmen hatte ${V.opt[soll].t.name} (${V.stimmen.join('/')})`);
+    // das Navi nennt sofort den Brunnen des Zwischenstopps, die Fahrt plant dorthin
+    const z = g.zwischen.t;
+    ok(nv.target === z && nv.trip.target === z.place && nv.label === z.goal && /^[\d.,]+ (km|m)$/.test(nv.distance), `Keim ${seed}: nach der Wahl zeigt das Navi „${nv.label} · ${nv.distance}“ statt ${z.goal}`);
+    ok(nv.haupt === V.haupt && g.auction.phase === 'fest', `Keim ${seed}: nach der Wahl ist das Ziel der Runde nicht gemerkt oder nicht fest (${g.auction.phase})`);
+    cur = { V, t: g.t, ort: z, haupt: V.haupt, folge: false, weiter: false };
+    out.stops.push(cur);
+  };
+  // Ankunft am Ziel der Runde
+  const arrive = g.onArrive.bind(g);
+  g.onArrive = (e) => {
+    if (cur) {
+      ok(e.target === cur.haupt, `Keim ${seed}: angekommen in ${e.target && e.target.name}, Ziel der Runde war ${cur.haupt.name}`);
+      ok(cur.weiter, `Keim ${seed}: in ${cur.haupt.name} angekommen, ohne dass es nach dem Zwischenstopp weiterging`);
+      cur.an = g.t;
+      cur = null;
+    }
+    out.runden.push({ min: (g.t - rundeT0) / 60, zw: mitZw });
+    rundeT0 = g.t;
+    mitZw = false;
+    return arrive(e);
+  };
+  if (verpassen) {
+    const stopping = g.world.stopping;
+    g.world.stopping = () => {
+      if (g.zwischenHier()) {
+        g.world.release();
+        out.verpasst++;
+        return false;
+      }
+      return stopping();
+    };
+  }
+  // alle Abstimmungen, auch die, die vor dem Ruf ausfallen
+  const rufe = new Map();
+  let vorher = null;
+  for (let s = 0; s < MIN * 60; s++) {
+    if (!S.step(1)) break;
+    const V = g.zwVote;
+    if (V && V !== vorher) rufe.set(V, { t0: g.t });
+    vorher = V;
+    if (cur && g.zwischen && g.zwischen.folge) cur.folge = true;
+    if (cur && !cur.weiter && !g.zwischen && nv.target === cur.haupt) {
+      cur.weiter = true;
+      ok(nv.trip.target === cur.haupt.place && nv.label === cur.haupt.goal && !nv.haupt, `Keim ${seed}: nach dem Zwischenstopp zeigt das Navi „${nv.label}“, die Fahrt plant nach ${places[nv.trip.target] && places[nv.trip.target].name} statt ${cur.haupt.name}`);
+      mitZw = true;
+    }
+  }
+  out.log = S.log;
+  out.g = g;
+  out.rufe = rufe;
+  out.offen = cur;
+  return out;
+}
+
+const fahrer = [DRIVERS.mittel, DRIVERS.zuegig, DRIVERS.gemuetlich, DRIVERS.troedler];
+const t0 = Date.now();
+const runs = [];
+for (let n = 0; n < N; n++) runs.push({ seed: KEIM + n, ...stream(fahrer[n % 4], KEIM + n) });
+
+// --- 1. Wie oft ------------------------------------------------------------------------------------------------------
+console.log('1. Wie oft:');
+const alle = runs.reduce((s, r) => s + r.stops.length, 0);
+const proStunde = alle / N / (MIN / 60);
+ok(proStunde >= GRENZEN.proStunde[0] && proStunde <= GRENZEN.proStunde[1], `${fmt(proStunde, 1)} Zwischenstopps je Stunde (erlaubt ${GRENZEN.proStunde.join(' bis ')})`);
+for (const r of runs) ok(r.stops.length <= GRENZEN.proStream, `Keim ${r.seed}: ${r.stops.length} Zwischenstopps in einem Stream`);
+console.log(`  ${alle} Zwischenstopps in ${N} Streams zu ${MIN} min (${fmt(proStunde, 1)}/h), je Stream ${runs.map((r) => r.stops.length).join(', ')}`);
+
+// --- 2. und 3. Die Wahl und die Stimmen ----------------------------------------------------------------------------
+console.log('2./3. Wahl und Stimmen:');
+let stimmen = 0;
+for (const r of runs) {
+  ok(!r.log.chat.some((c) => /mini adam/i.test(c.name || '')), `Keim ${r.seed}: Mini Adam schreibt im Chat`);
+  for (const z of r.stops) {
+    const { V } = z;
+    ok(V.opt.length >= 2 && V.opt.length <= ZWISCHEN.optionen, `Keim ${r.seed}: ${V.opt.length} Brunnen zur Wahl`);
+    const namen = V.opt.map((o) => o.t.name);
+    const ruf = fillTemplate(ZWISCHEN_TEXT.ruf[V.opt.length > 2 ? 1 : 0], { a: namen[0], b: namen[1], c: namen[2] });
+    const said = r.log.say.find((x) => x.text === ruf && x.t >= V.t0 - 1);
+    ok(said && said.voice === 'adam', `Keim ${r.seed}: Ruf „${ruf}“ nicht mit Mini Adams Stimme`);
+    for (let i = 0; i < V.opt.length; i++) {
+      const o = V.opt[i];
+      const p = o.t.place;
+      ok(!/\(Rasthof\)/.test(places[p].name), `Keim ${r.seed}: Rasthof ${places[p].name} zur Wahl`);
+      ok(p !== V.haupt.place, `Keim ${r.seed}: das Ziel selbst zur Wahl`);
+      ok(o.umweg <= ZWISCHEN.umweg + 0.5, `Keim ${r.seed}: ${o.t.name} mit ${fmt(o.umweg)} s Umweg`);
+      ok(o.anteil >= ZWISCHEN.anteil[0] && o.anteil <= ZWISCHEN.anteil[1], `Keim ${r.seed}: ${o.t.name} bei ${fmt(100 * o.anteil)} % des Wegs`);
+      if (i) ok(o.anteil - V.opt[i - 1].anteil >= 0.04 - 1e-9, `Keim ${r.seed}: ${o.t.name} und ${V.opt[i - 1].t.name} liegen fast gleich weit`);
+    }
+    // die Stimmen: Zahlen im Chat zwischen Ruf und Ergebnis
+    if (!said) continue;
+    const st = r.log.chat.filter((c) => c.t >= said.t && c.t <= z.t + 0.5 && STIMME.test(c.text));
+    stimmen += st.length;
+    ok(st.length >= ZWISCHEN.stimmen[0] - 1, `Keim ${r.seed}: nur ${st.length} Stimmen`);
+    const wer = new Set(st.map((c) => c.name));
+    ok(wer.size >= st.length - 1, `Keim ${r.seed}: ${st.length} Stimmen von ${wer.size} Zuschauern`);
+    ok(st.every((c) => Number(c.text[0]) <= V.opt.length), `Keim ${r.seed}: Stimme für eine Zahl, die nicht zur Wahl stand`);
+    // (der Ruf dauert im Prüfstand Textlänge/14 Sekunden, danach der Delay des Streams)
+    const frueh = said.t + Math.max(1.2, ruf.length / 14) + SYNC_CODE.delay[0] - 0.5;
+    ok(st.every((c) => c.t >= frueh), `Keim ${r.seed}: Stimme schon ${fmt(Math.min(...st.map((c) => c.t)) - said.t, 1)} s nach dem Ruf`);
+    const n = V.stimmen.reduce((a, b) => a + b, 0);
+    ok(n === st.length, `Keim ${r.seed}: ${n} Stimmen gezählt, ${st.length} im Chat`);
+  }
+  // Abstimmungen ohne Ergebnis: nur, wenn sie ausfielen, bevor Mini Adam sie ausrief
+  for (const [V] of r.rufe) {
+    if (r.stops.some((z) => z.V === V)) continue;
+    const namen = V.opt.map((o) => o.t.name);
+    const ruf = fillTemplate(ZWISCHEN_TEXT.ruf[V.opt.length > 2 ? 1 : 0], { a: namen[0], b: namen[1], c: namen[2] });
+    const said = r.log.say.find((x) => x.text === ruf && x.t >= V.t0 - 1);
+    const ende = r.g.t >= MIN * 60 - ZWISCHEN.abstimmung - 30;
+    ok(!said || ende, `Keim ${r.seed}: Mini Adam rief die Abstimmung bei ${fmt(said && said.t)} s aus, ein Ergebnis kam nie`);
+  }
+}
+console.log(`  ${stimmen} Stimmen, ${runs.reduce((s, r) => s + r.rufe.size, 0)} Abstimmungen begonnen, ${alle} mit Ergebnis`);
+
+// --- 4. Die Runde ----------------------------------------------------------------------------------------------------
+console.log('4. Die Runde:');
+let folgen = 0;
+for (const r of runs) {
+  for (const z of r.stops) {
+    if (z === r.offen && r.g.t - z.t < 25 * 60) continue; // (der Stream endete, bevor das Ziel erreicht war)
+    ok(z.folge, `Keim ${r.seed}: keine Folge am Zwischenstopp ${z.ort.name}`);
+    ok(z.weiter, `Keim ${r.seed}: nach ${z.ort.name} ging es nicht weiter zu ${z.haupt.name}`);
+    ok(z.an > 0, `Keim ${r.seed}: Ziel ${z.haupt.name} nach dem Zwischenstopp in ${z.ort.name} nie erreicht`);
+    const tv = r.log.tv.find((e) => e.t >= z.t && e.name === z.ort.name);
+    ok(!!tv, `Keim ${r.seed}: BrunnenTV in ${z.ort.name} fehlt`);
+    if (tv) folgen++;
+    const weiter = fillTemplate(ZWISCHEN_TEXT.weiter, { ziel: z.haupt.name });
+    ok(r.log.say.some((x) => x.t >= z.t && x.text === weiter), `Keim ${r.seed}: OMI sagt nicht „${weiter}“`);
+  }
+  const album = (r.g.save.album && r.g.save.album.list) || [];
+  ok(album.length > 0 || !r.stops.length, `Keim ${r.seed}: Album leer`);
+  for (const z of r.stops) {
+    if (!z.folge) continue;
+    const key = places[z.ort.place].key;
+    ok(album.some((e) => e.p === key && e.w === 1), `Keim ${r.seed}: ${z.ort.name} nicht als Folge unterwegs im Album`);
+  }
+}
+const flott = runs.filter((r) => r.fahrer === DRIVERS.zuegig.name || r.fahrer === DRIVERS.mittel.name).flatMap((r) => r.runden.slice(1).filter((x) => x.zw));
+const lang = flott.filter((x) => x.min > 20).length / Math.max(1, flott.length);
+ok(lang <= GRENZEN.lang, `${fmt(100 * lang)} % der Runden mit Zwischenstopp (zügig, mittel) über 20 Minuten`);
+const alleZw = runs.flatMap((r) => r.runden.slice(1).filter((x) => x.zw));
+console.log(
+  `  ${folgen} Folgen am Zwischenstopp · Runden mit Zwischenstopp zügig/mittel: ${flott.length}, längste ${fmt(Math.max(...flott.map((x) => x.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer längste ${fmt(Math.max(...alleZw.map((x) => x.min)), 1)} min`,
+);
+
+// --- 5. Verpasst -----------------------------------------------------------------------------------------------------
+console.log('5. Verpasst:');
+{
+  let verpasst = 0;
+  for (let k = 0; k < 4 && !verpasst; k++) {
+    const r = stream(DRIVERS.mittel, KEIM + 100 + k, true);
+    if (!r.verpasst) continue;
+    verpasst++;
+    const z = r.stops[0];
+    const text = fillTemplate(ZWISCHEN_TEXT.verpasst, { ziel: z.haupt.name });
+    ok(r.log.say.some((x) => x.t >= z.t && x.text === text), `verpasst: OMI sagt nicht „${text}“`);
+    ok(!r.log.tv.some((e) => e.t >= z.t && e.name === z.ort.name), `verpasst: trotzdem BrunnenTV in ${z.ort.name}`);
+    ok(z.weiter && (z.an > 0 || z === r.offen), `verpasst: ${z.haupt.name} danach nicht angesteuert oder nicht erreicht`);
+    console.log(`  Keim ${KEIM + 100 + k}: an ${z.ort.name} vorbei, weiter nach ${z.haupt.name}`);
+  }
+  ok(verpasst > 0, 'kein Stream mit Zwischenstopp für den Fall „verpasst“');
+}
+
+console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);
+console.log(fails ? `zwischenstopp-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `zwischenstopp-test: alle ${checks} Prüfungen bestanden`);
+process.exit(fails ? 1 : 0);
