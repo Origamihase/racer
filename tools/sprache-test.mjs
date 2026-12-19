@@ -691,13 +691,63 @@ function ok(cond, msg) {
         else ok(rec && rec.starts.length === 1, `Keim ${seed}: „Regen erkannt“ nach der Szene fehlt, obwohl es regnet`);
         gefahren.push(`Regen ${vorbei ? 'vorbei' : 'weiter'} ${seed}`);
       }
+      // 6. Ein Satz, der schon beim Sagen nicht mehr gilt, entfällt vor Gong und Miene (Code-Audit 11 R30-D1): zwei
+      // Navi-Durchsagen warten eine Szene ab, das Ziel der ersten ist in ihr überboten – nach der Szene genau ein
+      // Navi-Gong, und nur die zweite spricht. (Bis dahin prüfte erst die Sprachausgabe nach dem Gong: Keim 905 im
+      // Prüffahrer, Gebot auf Augsburg, Ladestopp, das Glücksrad stellte auf Karlsruhe – ein Gong ohne Satz.) Dazu jeder
+      // Weg durch Game.say: navi oder nicht, wortlaut null – kein Gong, keine Glocke, keine Miene, onDrop genau einmal.
+      S = stream(seed);
+      if (S && S.g.navi.target && S.g.auction.phase === 'offen') {
+        const { g } = S;
+        const nv = g.navi;
+        g.T.bid = 999;
+        let szene = null;
+        const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+        Object.defineProperty(g, 'charging', { get: () => szene || proto.call(g), configurable: true });
+        let gongs = 0;
+        let toene = 0;
+        let mienen = 0;
+        g.audio.naviGong = () => (gongs++, toene++);
+        g.audio.nomiChime = () => toene++;
+        const setMood = g.cockpit.nomi.setMood?.bind(g.cockpit.nomi);
+        g.cockpit.nomi.setMood = (...a) => (mienen++, setMood?.(...a));
+        const t = nv.target;
+        const anders = g.bidTargets().find((x) => x !== t);
+        szene = { probe: true };
+        g.auction.said = null;
+        g.announceTarget(t);
+        nv.overbid(g.player.s, 'Prüfstand', 10, anders);
+        g.announceTarget(anders);
+        S.lauf(2);
+        const gehalten = g.heldSay.filter((h) => h[2]).length;
+        szene = null;
+        const n = S.log.length;
+        gongs = 0;
+        g.sayHeld();
+        S.lauf(12);
+        const navi = neu(S, n).filter((r) => r.text.startsWith('Das Naviziel wurde'));
+        ok(gehalten === 2, `Keim ${seed}: ${gehalten} statt 2 Navi-Durchsagen warteten die Szene ab`);
+        ok(gongs === 1 && navi.length === 1 && navi[0].text.includes(anders.name) && navi[0].starts.length === 1, `Keim ${seed}: nach der Szene ${gongs} Navi-Gong(s) für ${navi.length} Navi-Durchsage(n) (${navi.map((r) => '„' + r.text + '“').join(', ')}), erwartet einer für ${anders.name}`);
+        for (const navi2 of [true, false]) {
+          toene = 0;
+          mienen = 0;
+          let weg = 0;
+          const m = S.log.length;
+          g.say('Prüfstand: gilt nicht mehr.', 'happy', { navi: navi2, wortlaut: () => null, onDrop: () => weg++ });
+          const sofort = [toene, mienen];
+          S.lauf(3);
+          const gesagt = neu(S, m).filter((r) => r.text === 'Prüfstand: gilt nicht mehr.').length;
+          ok(sofort[0] === 0 && sofort[1] === 0 && weg === 1 && !gesagt, `Keim ${seed}: Game.say (navi ${navi2}) mit wortlaut null: ${sofort[0]} Gong/Glocke, ${sofort[1]} Miene, onDrop ${weg}×, ${gesagt}× in der Sprachausgabe`);
+        }
+        gefahren.push(`Gong ohne Satz ${seed}`);
+      } else ok(false, `Keim ${seed}: Lage „Gong ohne Satz“ nicht gebaut`);
     }
   } finally {
     performance.now = saved.perf;
     globalThis.setTimeout = saved.setTimeout;
     globalThis.clearTimeout = saved.clearTimeout;
   }
-  ok(gefahren.length >= 14, `Ansagen nach einer Unterbrechung: nur ${gefahren.length} Lagen (${gefahren.join(' · ')})`);
+  ok(gefahren.length >= 16, `Ansagen nach einer Unterbrechung: nur ${gefahren.length} Lagen (${gefahren.join(' · ')})`);
   console.log(`  Ansagen nach einer Unterbrechung: ${gefahren.join(' · ')}`);
   void REISE_AKKU;
   void fillTemplate;

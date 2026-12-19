@@ -40,7 +40,7 @@ import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
-import { reportError } from '../ui/errorbox.js';
+import { reportError, rufe } from '../ui/errorbox.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
@@ -778,6 +778,15 @@ export class Game {
     const halten = () => !scene && this.running && (this.charging || this.tv || this.automat);
     if (halten()) {
       if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
+      return;
+    }
+    // Gilt der Satz schon jetzt nicht mehr (wortlaut null – meist einer, der eine Szene abgewartet hat, sayHeld: die
+    // Navi-Durchsage zu einem Ziel, das inzwischen überboten ist, die Akku-Warnung nach dem Laden), entfällt er hier,
+    // vor Gong und Miene, wie er in speech.js pump entfiele (onDrop). Code-Audit 11 R30-D1, 19.12.2026: Seit
+    // R29-Antwort-13 prüfte erst die Sprachausgabe nach dem Gong – nach einem Ladestopp kam der große Navi-Gong, und
+    // kein Satz folgte (Keim 905: Gebot auf Augsburg, Ladestopp, das Glücksrad stellte auf Karlsruhe)
+    if (wortlaut && !rufe(wortlaut, 'Sprache')) {
+      rufe(onDrop, 'Sprache');
       return;
     }
     if (navi) this.audio.naviGong();
