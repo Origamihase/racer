@@ -25,15 +25,15 @@ export class DiscordFans {
     // (wer ein Herz gab und auch geantwortet hat, kommt nur einmal in den Topf)
     const antworter = new Set(DISCORD_ANTWORTEN.map((a) => a.name));
     const pool = [...DISCORD_ANTWORTEN.map((a) => ({ name: a.name, a })), ...DISCORD_HERZEN.filter((n) => !antworter.has(n)).map((name) => ({ name }))];
+    // (immer gleich viele Würfe, wie viele auch kommen: So verschiebt die Rüttel-Probe ihre Folge sicher, zufall-test)
     const n = Math.min(pool.length, this.int(DISCORD_CFG.come[0], DISCORD_CFG.come[1]));
-    this.here = [];
-    while (this.here.length < n) this.here.push(pool.splice(Math.floor(this.rnd() * pool.length), 1)[0]);
+    const max = Math.min(pool.length, DISCORD_CFG.come[1]);
+    const zug = [];
+    for (let i = 0; i < max; i++) zug.push({ ...pool.splice(Math.floor(this.rnd() * pool.length), 1)[0], herzT: this.between(DISCORD_CFG.herz[0], DISCORD_CFG.herz[1]) });
+    this.here = zug.slice(0, n);
     // die Antworten warten auf ihren Moment; die Herzen kommen irgendwann im Stream (wer ein Herz gab, auch der mit Antwort)
     this.offen = this.here.filter((f) => f.a).map((f) => f.a);
-    for (const f of this.here) {
-      if (f.a && !DISCORD_HERZEN.includes(f.name)) continue;
-      g.later(this.between(DISCORD_CFG.herz[0], DISCORD_CFG.herz[1]), () => g.chat('❤', f.name));
-    }
+    for (const f of this.here) if (DISCORD_HERZEN.includes(f.name)) g.later(f.herzT, () => g.chat('❤', f.name));
     this.schnellT = 0;
     this.warTv = false;
     this.gegeben = new Set();
