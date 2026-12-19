@@ -21,7 +21,7 @@ import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte } from '../src/game/zwischenstopp
 import { SYNC_CODE } from '../src/game/synccode.js';
 import { fillTemplate } from '../src/data.js';
 import { places } from '../src/map/graph.js';
-import { WETTEN } from '../src/game/wetten.js';
+import { WETTEN, WETTE } from '../src/game/wetten.js';
 import { WETTEN_LINES } from '../src/data.js';
 
 const N = Number(process.argv[2]) || 8;
@@ -851,6 +851,78 @@ for (const wann of ['memes', 'sofort', 'ausgerufen']) {
     console.log(`  ${wann}, Keim ${KEIM + k}: fällig bei ${fmt(r.faellig.t)} s (${r.faellig.ausgerufen ? 'ausgerufen' : 'vor dem Ruf'}), ${r.fehler.length ? r.fehler[0] : 'gut'}`);
   }
   ok(gebaut > 0, `Cent mehr ${wann}: Lage nie gebaut`);
+}
+
+// --- 13. Ein Angebot aufs Ziel der Runde, das bei der Wahl noch steht --------------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R25, Frage 2 – R27-G-Antwort-b: „Ein noch nicht
+// angenommenes Angebot einer Wette aufs Ziel der Runde verfällt mit der Wahl des Zwischenstopps. Danach darf das
+// Wettsystem wie üblich ein neues anbieten, mit der dann richtigen Dauer. Die Verlängerung gilt nur angenommenen
+// Wetten.“ Bis dahin wuchs auch die Frist des Angebots, sein Text nannte weiter die alte Dauer.)
+// Gebaut im echten Stream: Unmittelbar vor der Wahl steht ein Angebot aufs Ziel der Runde (wie das Spiel es anbietet,
+// WETTEN.ziel.make, seit eben). Geprüft: Mit der Wahl ist es weg (auch vom Rand), die Hupe nimmt es danach nicht mehr
+// an, und ein neues Angebot aufs Navi-Ziel nennt das Ziel und die Dauer von dann (WETTEN.ziel.make im Bild des Angebots).
+console.log('13. Ein Angebot aufs Ziel der Runde bei der Wahl:');
+function angebotBeiWahl(seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const r = { gebaut: false, fehler: [] };
+  const V = abstimmung(S);
+  if (!V) return r;
+  let o = null;
+  let weg = 0;
+  const dropKey = g.ui.dropKey;
+  g.ui.dropKey = (key) => {
+    if (key === 'wette' && o) weg++;
+    return dropKey && dropKey(key);
+  };
+  const wahl = g.zwischenWahl.bind(g);
+  g.zwischenWahl = () => {
+    if (g.zwVote === V && !g.wetten.bet) {
+      const w = WETTEN.ziel.make(g, Math.random);
+      o = { kind: 'ziel', w, name: 'Prüfstand', text: fillTemplate(WETTEN_LINES.text.ziel, w), until: g.t + WETTE.offer };
+      g.wetten.offer = o;
+      r.secs = w.secs;
+    }
+    wahl();
+  };
+  for (let s = 0; s < 120 && g.zwVote === V; s++) if (!S.step(0.5)) return r;
+  if (!o || !g.zwischen) return r;
+  r.gebaut = true;
+  r.ort = g.zwischen.t.name;
+  if (g.wetten.offer === o) r.fehler.push(`das Angebot steht nach der Wahl noch (Frist ${fmt(o.w.secs)} s, vorher ${fmt(r.secs)} s): „${o.text}“`);
+  if (!weg) r.fehler.push('das Angebot steht nach der Wahl noch am Rand');
+  if (g.wetten.horn() && g.wetten.bet && g.wetten.bet.text === o.text) r.fehler.push('die Hupe nimmt das alte Angebot nach der Wahl noch an');
+  // (danach bietet der Chat wie üblich neu an: mit Ziel und Dauer von dann)
+  const make = WETTEN.ziel.make;
+  let neu = null;
+  WETTEN.ziel.make = (gg, rnd) => {
+    const w = make(gg, rnd);
+    if (!neu) neu = { w, ziel: gg.navi.target && gg.navi.target.name, clock: gg.navi.clockSecs() };
+    return w;
+  };
+  try {
+    for (let s = 0; s < 900 && !neu && !g.wetten.bet; s++) if (!S.step(1)) break;
+  } finally {
+    WETTEN.ziel.make = make;
+  }
+  if (neu) {
+    r.neu = neu;
+    if (neu.w.ort !== neu.ziel) r.fehler.push(`neues Angebot nennt ${neu.w.ort}, im Navi steht ${neu.ziel}`);
+    if (!(neu.w.secs >= neu.clock && neu.w.secs <= neu.clock * 1.16 + 30)) r.fehler.push(`neues Angebot mit ${fmt(neu.w.secs)} s Frist bei ${fmt(neu.clock)} s Fahrt in der Uhr des Spiels`);
+    if (g.wetten.offer && g.wetten.offer.w === neu.w && g.wetten.offer.text !== fillTemplate(WETTEN_LINES.text.ziel, neu.w)) r.fehler.push('Text und Frist des neuen Angebots passen nicht');
+  }
+  return r;
+}
+{
+  let gebaut = 0;
+  for (let k = 0; k < 8 && gebaut < 3; k++) {
+    const r = angebotBeiWahl(KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
+    console.log(`  Keim ${KEIM + k}: Zwischenstopp ${r.ort}, Angebot ${fmt(r.secs)} s${r.neu ? `, neues Angebot nach ${r.neu.w.ort} (${fmt(r.neu.w.secs)} s)` : ''}, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, 'Angebot bei der Wahl: Lage nie gebaut');
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);

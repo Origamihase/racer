@@ -194,10 +194,13 @@ export class Wetten {
    * Ein Zwischenstopp ist gewählt (ziel.js zwischenWahl): Eine Wette aufs Ziel der Runde (haupt), angenommen vor der
    * Wahl, läuft weiter, ihre Frist wächst um den Umweg (umweg, Fahrsekunden des Navis) und den Halt (halt, Sekunden) –
    * in ihrer Zeit: in der Uhr des Spiels (w.uhr) der Umweg im Maß uhr (Sekunden der Uhr je Fahrsekunde auf dem Weg),
-   * der Halt wie im Stand (dort läuft die Uhr wie die Spielzeit, game.js travelStep). Ebenso ein Angebot darauf, das
-   * noch steht (angenommen gilt es mit derselben Frist). Entscheidung des
+   * der Halt wie im Stand (dort läuft die Uhr wie die Spielzeit, game.js travelStep). Entscheidung des
    * Eigentümers 19.12.2026 (G5): „Die Wette platzt nicht; ihre Frist verlängert sich um den Umweg plus ZWISCHEN.halt.“
    * Bis dahin platzte sie mit „neues Navi-Ziel“ (Code-Audit 11 R23-Durchsicht, Frage 2; R25-G5-Antwort-2).
+   * Ein Angebot darauf, das noch steht (nicht angenommen), verfällt mit der Wahl (expire, wie ein Angebot, das niemand
+   * annimmt); danach bietet der Chat wie sonst ein neues an, mit der Dauer von dann. Entscheidung des Eigentümers
+   * 19.12.2026 (auf Code-Audit 11 R25, Frage 2; R27-G-Antwort-b): Die Verlängerung gilt nur angenommenen Wetten – bis
+   * dahin wuchs auch die Frist des Angebots, sein Text nannte weiter die alte Dauer („in 5 Minuten“).
    */
   zwischenstopp(haupt, umweg, halt, uhr) {
     const b = this.bet;
@@ -209,7 +212,7 @@ export class Wetten {
       b.end += d;
       this.g.ui.wette(this.row());
     }
-    if (o && o.kind === 'ziel' && !o.w.zw && o.w.ort === haupt.name) o.w = { ...o.w, secs: o.w.secs + mehr(o.w) };
+    if (o && o.kind === 'ziel' && !o.w.zw && o.w.ort === haupt.name) this.expire();
   }
 
   /** Das Angebot verfällt ungenutzt: Der Chat nimmt es gelassen. */
