@@ -488,14 +488,15 @@ export class Game {
 
   /**
    * main.js: Mini Adams „Partypeople! Gebt mir eine …“ beginnt (nach „Wir sind live.“, dur: wie lange er spricht) – der
-   * Chat grüßt zurück, und nach dem Delay des Streams kommt der Sync-Code (syncStart).
+   * Chat grüßt zurück, und nach dem Delay des Streams kommt der Sync-Code (syncStart). still: so viele Sekunden steht die
+   * Spielzeit von jetzt an noch still (der Rest der Startszene, scenes/start.js) – der Delay zählt ab seinem Satz.
    */
-  greet(dur = 2) {
+  greet(dur = 2, still = 0) {
     this.helloSaid = true;
     this.helloHeld.forEach((line, i) => this.later(0.6 + 0.6 * i, () => this.chat(line)));
     this.helloHeld.length = 0;
     if (this.sync?.start) {
-      this.syncChat(this.sync.start, dur);
+      this.syncChat(this.sync.start, dur - still);
       this.sync.start = null;
     }
   }

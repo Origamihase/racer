@@ -160,7 +160,10 @@ export function streamStart() {
       if (!now()) return;
       run.said = true;
       m.ui.adam(text, d + 0.8);
-      m.game.greet(d);
+      // (in der Startszene steht die Spielzeit still, bis sie endet – sie läuft immer ganz, SCENE.end –, der Delay des
+      // Streams, nach dem der Chat den Sync-Code zurückschreibt, zählt aber ab seinem Satz: still. Code-Audit 11 R21-D2,
+      // 19.12.2026: bis dahin kam die erste Antwort gut 5 s zu spät, 12 bis 19 statt 7 bis 13 Sekunden nach seinem Satz)
+      m.game.greet(d, m.state === 'charge' ? Math.max(0, SCENE.end - m.stateT) : 0);
       if (m.state === 'charge' && m.stateT < SCENE.inside - SCENE.wave) {
         run.waveT = m.stateT;
         m.game.waves.ask('intro', m.game.t);
