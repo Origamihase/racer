@@ -50,7 +50,7 @@ import { CHASSIS } from './game/chassis.js';
 import { Fahrbahn } from './game/fahrbahn.js';
 import { bridgesOf } from './world/xxl/bridges.js';
 import { Pickups } from './game/pickups.js';
-import { UI } from './ui/ui.js';
+import { UI, hudTacho } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
 import { loadKeyLayout } from './ui/controls.js';
@@ -1574,7 +1574,8 @@ function step(dt, { render = true, t } = {}) {
   setFacecamBox(ui.placeFacecam(paused ? 0 : dt, state === 'drive' && cockpitOn));
   if (render) renderFrame((shownInside = cockpitOn));
   // in der Pause bleiben Banner, Geld-Anzeigen und Funkloch stehen
-  ui.update(paused ? 0 : dt, state === 'drive' || state === 'charge' ? game : null, cockpit.screen.live || cockpit.screen.hudOut ? cockpit.screen.kmh : null);
+  // (der Tacho läuft im Ausklang nach dem Stream weiter, bis der Wagen steht: hudTacho)
+  ui.update(paused ? 0 : dt, state === 'drive' || state === 'charge' ? game : null, hudTacho(state, cockpit.screen, p.kmh));
   input.endFrame();
 }
 
