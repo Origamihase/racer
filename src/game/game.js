@@ -1113,7 +1113,8 @@ export class Game {
     // Standstreifen
     if (p.shoulderTime > 1.2 && !this.shoulderWarned) {
       this.shoulderWarned = true;
-      this.say(BOARD.shoulder, 'worried');
+      // (nur, solange der Wagen noch auf dem Standstreifen ist: wortlaut, R29-Antwort-13)
+      this.say(BOARD.shoulder, 'worried', { wortlaut: () => (p.shoulderTime > 0 ? BOARD.shoulder : null) });
       this.burst(CHAT.shoulder, 2, 1.5);
     }
     if (p.shoulderTime > 4.5) {

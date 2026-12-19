@@ -522,7 +522,16 @@ export class ZielPart {
     this.burst(FERN_CHAT, 4, 4);
     this.later(2.2, () => this.burst(CHAT.zehnerGross, 2, 2.5));
     this.zuschlag(false, true);
-    this.say(fillTemplate(FERN_DURCHSAGE, { ort: t.name, min }), 'happy', { navi: true });
+    // (lautet, wie es ist, wenn OMI spricht – nach einer Folge, die sie abbrach, mit den Minuten von dann, im Verhältnis
+    // der Fahrzeit des Navis; steht ein anderes Ziel im Navi, entfällt sie. R29-Antwort-13, Game.say wortlaut)
+    const d0 = nv.driveSecs();
+    const wortlaut = () => {
+      if (nv.target !== t || this.fern?.t !== t) return null;
+      const d = nv.driveSecs();
+      const m = d0 > 0 && Number.isFinite(d0) && Number.isFinite(d) ? Math.max(1, Math.round((secs * d) / d0 / 60)) : min;
+      return fillTemplate(FERN_DURCHSAGE, { ort: t.name, min: m });
+    };
+    this.say(fillTemplate(FERN_DURCHSAGE, { ort: t.name, min }), 'happy', { navi: true, wortlaut });
     this.onMood('curious', 1);
   }
 
@@ -706,7 +715,13 @@ export class ZielPart {
     // es sein Spender, rad)
     const wer = rad || nv.bidder;
     const text = !wer ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
-    this.say(fillTemplate(text, { wer, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true, gesagt: () => (said.gesagt = true) });
+    // (sie gilt, solange dieses Ziel im Navi steht und sie die letzte Durchsage dazu ist – nach einer Folge, die sie
+    // abbrach, oder einer Szene, in der sie wartete, entfällt sie sonst: Ein neues Ziel oder ein neuer Bieter hat seine
+    // eigene. Regel des Eigentümers 19.12.2026, „Es ist wichtig, dass die Ansagen zur aktuellen Situation passen“,
+    // Code-Audit 11 R29-Antwort-13; bis dahin kam nach der Folge die Durchsage eines Ziels, das längst überboten war)
+    const satz = fillTemplate(text, { wer, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name });
+    const wortlaut = () => (nv.target === t && this.auction.said === said ? satz : null);
+    this.say(satz, 'happy', { navi: true, wortlaut, gesagt: () => (said.gesagt = true) });
     this.ui.naviNews();
     // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht
     if (t.name === 'München' && !this.herzMuenchen) {
@@ -1978,7 +1993,10 @@ export class ZielPart {
     this.stats.zwischen = (this.stats.zwischen || 0) + 1;
     nv.zwischenZiel(o.t);
     this.ui.toast('🛑 ' + fillTemplate(knapp ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.ergebnis, { ort: o.t.name, n: max }), 'good', 'zwischen');
-    this.later(0.6, () => this.say(fillTemplate(ZWISCHEN_TEXT.omi, { ort: o.t.name, ziel: V.haupt.name }), 'happy', { navi: true }));
+    // (gilt, solange dieser Zwischenstopp vor dem Wagen liegt – R29-Antwort-13)
+    const zw = this.zwischen;
+    const omi = fillTemplate(ZWISCHEN_TEXT.omi, { ort: o.t.name, ziel: V.haupt.name });
+    this.later(0.6, () => this.say(omi, 'happy', { navi: true, wortlaut: () => (this.zwischen === zw && !zw.folge && nv.target === o.t ? omi : null) }));
     this.ui.naviNews();
   }
 
@@ -2018,7 +2036,9 @@ export class ZielPart {
     this.zwischen = null;
     const t = this.navi.weiterZumZiel();
     if (!t) return;
-    this.later(verpasst ? 1.5 : 0.4, () => this.say(fillTemplate(verpasst ? ZWISCHEN_TEXT.verpasst : ZWISCHEN_TEXT.weiter, { ziel: t.name }), 'happy', { navi: true }));
+    // (gilt, solange dieses Ziel im Navi steht – R29-Antwort-13)
+    const text = fillTemplate(verpasst ? ZWISCHEN_TEXT.verpasst : ZWISCHEN_TEXT.weiter, { ziel: t.name });
+    this.later(verpasst ? 1.5 : 0.4, () => this.say(text, 'happy', { navi: true, wortlaut: () => (this.navi.target === t && !this.zwischen ? text : null) }));
     this.ui.naviNews();
   }
 }

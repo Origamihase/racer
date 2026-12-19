@@ -370,6 +370,240 @@ function ok(cond, msg) {
   ok(lagen >= 2, `Brunnen am Rand: nur ${lagen} von 3 Lagen`);
 }
 
+// --- Ansagen nach einer Unterbrechung passen zur Lage von dann (R29-Antwort-13) ----------------------------------------
+// (Regel des Eigentümers 19.12.2026, „Es ist wichtig, dass die Ansagen zur aktuellen Situation passen“, auf Code-Audit 11
+// R28, Frage 1: Bricht eine Folge BrunnenTV einen wichtigen Satz OMIs ab und kommt er danach noch einmal
+// (speech.js cutForEpisode), oder wartet er eine Szene ab (Game.say heldSay), lautet er wie dann – „Ladestopp
+// eingeplant: … in 1,2 Kilometern“ mit der Entfernung von dann –, und passt er gar nicht mehr, entfällt er. Bis dahin
+// kam er mit den Zahlen von vorher.) Weg dafür: wortlaut (Game.say → speech.js pump, bei jedem Beginn).
+// Quelltext: Jeder Satz OMIs, der nach einer Unterbrechung wiederkommen kann (wichtig, ohne eigene Frist, nicht der
+// Szene), und jeder Satz der Sprachausgabe mit Vorrang ohne Frist oder mit Frist ∞ trägt wortlaut – außer Sätzen, die
+// immer stimmen (FEST, mit Grund).
+{
+  const FEST = new Map([
+    ["'Akku leer. Die Stream-Technik verabschiedet sich.'", 'Streamende: danach keine Folge'],
+    ["'Bitte einen Werkstatttermin vereinbaren.'", 'Streamende'],
+    ["'Gute Nacht, Chat!'", 'Streamende'],
+    ['VERHAFTET.omi', 'Streamende'],
+    ['VERHAFTET.durchsage', 'Streamende'],
+    ['ABBRUCH.omi', 'Streamabbruch: Ende'],
+    ['v.omi', 'Hey OMI: die Heizung ist an, bleibt wahr'],
+    ['text.replace(/_/g', 'Studio'],
+    ['CHARGE_LINES.live', 'Startszene'],
+    ['CHARGE_LINES.greet', 'Startszene: Gruß vor dem Stream'],
+    ['q.antwort', 'Abspann: Antwort der Stadtpolizei'],
+    ['text', 'Game.sayFrisch/studio.announce: reichen weiter bzw. „Keine Gebote mehr“, stimmt bis zum Ende'],
+  ]);
+  const dir = new URL('../src/', import.meta.url);
+  const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));
+  let geprueft = 0;
+  const aufrufe = (code, re) =>
+    [...code.matchAll(re)].map((m) => {
+      let tiefe = 0;
+      let j = m.index + m[0].length - 1;
+      for (; j < code.length; j++) {
+        if (code[j] === '(') tiefe++;
+        else if (code[j] === ')' && --tiefe === 0) break;
+      }
+      return { at: m.index, text: code.slice(m.index + m[0].length, j) };
+    });
+  for (const f of files) {
+    const code = readFileSync(new URL(f, dir), 'utf8');
+    const zeile = (at) => code.slice(0, at).split('\n').length;
+    const omi = f === 'game/game.js' || f.startsWith('game/parts/') ? /\bthis\.(say|sayFrisch)\(/g : /\b(?:this\.g|g|game)\.say\(/g;
+    const sprache = /speech\??\.say\??\.?\(/g;
+    for (const [art, re] of [['omi', omi], ['sprache', sprache]]) {
+      if (art === 'omi' && !/^game\//.test(f)) continue;
+      for (const a of aufrufe(code, re)) {
+        const erstes = (/^'[^']*'/.exec(a.text.trim())?.[0] ?? a.text.split(/,\s*(?![^(]*\))/)[0]).trim();
+        if (art === 'omi') {
+          if (/priority:\s*false|scene:\s*true/.test(a.text) || (f === 'game/game.js' && /^text, mood, (opts|\{ navi)/.test(a.text))) continue;
+        } else {
+          const vorrang = /priority:\s*(true|priority)/.test(a.text);
+          const frist = /stale:\s*([^,}]+)/.exec(a.text)?.[1]?.trim();
+          if (/episode:\s*true/.test(a.text) || !(frist === 'Infinity' || (vorrang && !frist))) continue;
+        }
+        geprueft++;
+        if (/\bwortlaut\b/.test(a.text) || FEST.has(erstes)) continue;
+        ok(false, `src/${f}:${zeile(a.at)}: „${erstes}“ kann nach einer Folge oder Szene wiederkommen und lautet dann wie vorher (kein wortlaut)`);
+      }
+    }
+  }
+  ok(geprueft >= 15, `Ansagen nach einer Unterbrechung: nur ${geprueft} Sätze geprüft`);
+}
+{
+  const { REISE_AKKU, BOARD, fillTemplate } = await import('../src/data.js');
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  const gefahren = [];
+  // Ein Stream bis zur freien Fahrt auf der Autobahn, echte Sprachausgabe; jeder Satz mit seinen Beginnen (gesprochener
+  // Wortlaut) und ob er entfiel
+  const stream = (seed) => {
+    timers = [];
+    const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true });
+    const g = sim.game;
+    uhr = g;
+    const sp = new Speech();
+    g.speech = sp;
+    const log = [];
+    const say = sp.say.bind(sp);
+    sp.say = (text, voice, o = {}) => {
+      const rec = { text, starts: [], weg: false };
+      log.push(rec);
+      return say(text, voice, { ...o, onStart: (d, x) => (rec.starts.push({ t: g.t, text: x, pct: Math.round(g.player.battery) }), o.onStart?.(d, x)), onDrop: () => ((rec.weg = true), o.onDrop?.()) });
+    };
+    const lauf = (sek) => {
+      for (let i = 0; i < Math.round(sek / sim.DT); i++) {
+        sim.step(sim.DT);
+        drain();
+      }
+    };
+    lauf(20);
+    for (let t = 0; t < 900 && (g.offAutobahn || g.tv || g.charging || g.automat || g.navi.stopping || g.halt || sp.busy || sp.queue.length); t++) lauf(1);
+    return g.offAutobahn || g.tv || g.charging ? null : { sim, g, sp, log, lauf };
+  };
+  // der Satz beginnt, gleich darauf beginnt eine Folge (sie bricht ihn ab), während ihr ändert sich die Lage (aendern),
+  // dann endet sie
+  const folge = (S, rec, aendern, dauer = 45) => {
+    for (let i = 0; i < 300 && !rec.starts.length; i++) S.lauf(0.1);
+    if (!rec.starts.length) return false;
+    S.lauf(0.3);
+    S.sp.episode(true);
+    aendern();
+    S.lauf(dauer);
+    S.sp.episode(false);
+    S.lauf(15);
+    return true;
+  };
+  const neu = (S, n) => S.log.slice(n);
+  // (Game.say reiht erst nach dem Gong ein: warten, bis der Satz in der Sprachausgabe steht)
+  const warte = (S, n, pred, sek = 6) => {
+    let rec = neu(S, n).find(pred);
+    for (let i = 0; i < sek * 5 && !rec; i++) {
+      S.lauf(0.2);
+      rec = neu(S, n).find(pred);
+    }
+    return rec;
+  };
+  const km = (text) => Number((/in ([\d,]+) Kilometern?/.exec(text)?.[1] ?? 'NaN').replace(',', '.'));
+  try {
+    for (const seed of [4, 6]) {
+      // 1. „Ladestopp eingeplant: … in X Kilometern.“ – nach der Folge mit den Kilometern von dann
+      let S = stream(seed);
+      if (S) {
+        const n = S.log.length;
+        S.g.akku.planStop();
+        const rec = warte(S, n, (r) => r.text.startsWith('Ladestopp eingeplant: '));
+        if (rec && folge(S, rec, () => {})) {
+          const [a, b] = rec.starts;
+          ok(rec.starts.length === 2 && km(b.text) < km(a.text) - 0.3, `Keim ${seed}: „Ladestopp eingeplant“ nach der Folge: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          gefahren.push(`Ladestopp km ${seed}: ${a && km(a.text)} → ${b && km(b.text)}`);
+        } else ok(false, `Keim ${seed}: Lage „Ladestopp eingeplant“ nicht gebaut`);
+      }
+      // 2. … und entfällt, wenn der Stopp während der Folge gestrichen wurde
+      S = stream(seed);
+      if (S) {
+        const n = S.log.length;
+        S.g.akku.planStop();
+        const rec = warte(S, n, (r) => r.text.startsWith('Ladestopp eingeplant: '));
+        const trip = S.g.world.trip();
+        if (rec && folge(S, rec, () => (trip.setStop(-1), trip.setPost(-1)))) {
+          ok(rec.starts.length === 1 && rec.weg, `Keim ${seed}: „Ladestopp eingeplant“ kommt nach der Folge, obwohl der Stopp gestrichen ist: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          gefahren.push(`Ladestopp gestrichen ${seed}`);
+        } else ok(false, `Keim ${seed}: Lage „Ladestopp gestrichen“ nicht gebaut`);
+      }
+      // 3. Die Navi-Durchsage zu einem Ziel, das während der Folge überboten wurde, entfällt; bleibt es, kommt sie ganz
+      for (const ueberboten of [true, false]) {
+        S = stream(seed);
+        if (!S) continue;
+        const { g } = S;
+        const nv = g.navi;
+        if (!nv.target || g.auction.phase !== 'offen') continue;
+        g.T.bid = 999;
+        const t = nv.target;
+        g.auction.said = null;
+        const n = S.log.length;
+        g.announceTarget(t);
+        const rec2 = warte(S, n, (r) => r.text.startsWith('Das Naviziel wurde'));
+        const anders = g.bidTargets().find((x) => x !== t);
+        if (rec2 && anders && folge(S, rec2, () => ueberboten && nv.overbid(g.player.s, 'Prüfstand', 10, anders))) {
+          if (ueberboten) ok(rec2.starts.length === 1 && rec2.weg, `Keim ${seed}: Navi-Durchsage für ${t.name} kommt nach der Folge, obwohl ${anders.name} im Navi steht`);
+          else ok(rec2.starts.length === 2 && rec2.starts[1].text === rec2.text, `Keim ${seed}: Navi-Durchsage nach der Folge (Ziel unverändert): ${rec2.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          gefahren.push(`Navi ${ueberboten ? 'überboten' : 'gleich'} ${seed}`);
+        } else ok(false, `Keim ${seed}: Lage Navi-Durchsage (${ueberboten}) nicht gebaut`);
+      }
+      // 4. Akku-Warnung: nach der Folge mit den Prozent von dann; geladen, entfällt sie
+      for (const geladen of [false, true]) {
+        S = stream(seed);
+        if (!S) continue;
+        const { g } = S;
+        const p = g.player;
+        const n = S.log.length;
+        // (der Prüffahrer plant den Stopp nicht ein: Sonst passte „Einplanen?“ nicht mehr, und die Warnung entfiele)
+        g.akku.planStop = () => {};
+        p.battery = 22;
+        g.akku.warned = 0;
+        let rec = null;
+        for (let i = 0; i < 100 && !rec; i++) {
+          S.lauf(0.2);
+          p.battery = Math.min(p.battery, 22);
+          rec = neu(S, n).find((r) => r.text.startsWith('Akku '));
+        }
+        if (rec && folge(S, rec, () => (p.battery = geladen ? 90 : 18), 20)) {
+          if (geladen) ok(rec.starts.length === 1 && rec.weg, `Keim ${seed}: Akku-Warnung kommt nach der Folge bei ${Math.round(p.battery)} %: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          else ok(rec.starts.length === 2 && rec.starts[1].text.startsWith(`Akku ${rec.starts[1].pct} Prozent`) && rec.starts[1].pct < rec.starts[0].pct && km(rec.starts[1].text) < km(rec.starts[0].text), `Keim ${seed}: Akku-Warnung nach der Folge: ${rec.starts.map((x) => '„' + x.text + '“').join(' → ')}`);
+          gefahren.push(`Akku ${geladen ? 'geladen' : '18 %'} ${seed}`);
+        } else ok(false, `Keim ${seed}: Lage Akku-Warnung (${geladen}) nicht gebaut: ${neu(S, n).map((r) => r.text.slice(0, 40)).join(' | ')} warned ${g.akku.warned} Akku ${p.battery.toFixed(1)}`);
+      }
+      // 5. heldSay: „Regen erkannt“ wartet eine Szene ab – hört der Regen in ihr auf, entfällt der Satz
+      for (const vorbei of [true, false]) {
+        S = stream(seed);
+        if (!S) continue;
+        const { g } = S;
+        let szene = null;
+        const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+        Object.defineProperty(g, 'charging', { get: () => szene || proto.call(g), configurable: true });
+        szene = { probe: true };
+        const W = g.weather;
+        Object.assign(W, { active: true, level: 0.2, target: 0.6, announced: false, dur: 60, front: 0 });
+        S.lauf(2);
+        const gehalten = g.heldSay.some((h) => h[0] === BOARD.rain);
+        if (vorbei) Object.assign(W, { active: false, target: 0 });
+        szene = null;
+        const n = S.log.length;
+        g.sayHeld();
+        S.lauf(12);
+        const rec = neu(S, n).find((r) => r.text === BOARD.rain);
+        ok(gehalten, `Keim ${seed}: „Regen erkannt“ wartete nicht auf das Ende der Szene`);
+        if (vorbei) ok(!rec || !rec.starts.length, `Keim ${seed}: „Regen erkannt“ nach der Szene, obwohl es nicht mehr regnet`);
+        else ok(rec && rec.starts.length === 1, `Keim ${seed}: „Regen erkannt“ nach der Szene fehlt, obwohl es regnet`);
+        gefahren.push(`Regen ${vorbei ? 'vorbei' : 'weiter'} ${seed}`);
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(gefahren.length >= 14, `Ansagen nach einer Unterbrechung: nur ${gefahren.length} Lagen (${gefahren.join(' · ')})`);
+  console.log(`  Ansagen nach einer Unterbrechung: ${gefahren.join(' · ')}`);
+  void REISE_AKKU;
+  void fillTemplate;
+}
+
 // --- im Stream -----------------------------------------------------------------------------------------------------
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });
 const DT = 1 / 30;
