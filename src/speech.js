@@ -86,6 +86,8 @@ export class Speech {
     this.deferred = false;
     // eine Folge BrunnenTV läuft (episode): nur ihre Sätze sprechen, alles andere wartet
     this.inEpisode = false;
+    // eine andere Szene läuft (Ladestopp, Kaugummiautomat: szene): nur ihre Sätze (opts.scene) beginnen
+    this.inSzene = false;
     this.politeTimer = null;
     // freigegeben (unlock, iPhone): true, oder seit wann (jetzt) der leere Satz unterwegs ist, oder null
     this.frei = null;
@@ -190,7 +192,7 @@ export class Speech {
   }
 
   /**
-   * Text sprechen. opts: { episode, priority, stale, wortlaut, ersetzt, onStart, onEnd, onDrop }
+   * Text sprechen. opts: { episode, scene, priority, stale, wortlaut, ersetzt, onStart, onEnd, onDrop }
    * Gibt die geschätzte Dauer zurück, 0, wenn der Satz gar nicht erst in die Warteschlange kommt (QUEUE_MAX). Untertitel
    * zeigt der Aufrufer mit onStart(dur, text) (dann spricht der Satz wirklich) und nimmt sie mit onDrop wieder weg: Der
    * Satz wird nie oder nicht zu Ende gesprochen (verfallen, beim Beginn einer Folge abgebrochen, stopAll).
@@ -199,7 +201,8 @@ export class Speech {
    * Einreihen. ersetzt: (laufender Satz) => wahr, wenn dieser Satz ihn berichtigt – dann endet er gleich (onDrop): Eine
    * Richtigstellung fällt nur dem Satz ins Wort, der nicht mehr stimmt (Audit 9, N2, 16.12.2026).
    * Niemand fällt einem anderen ins Wort: Ein neuer Satz wartet, bis der laufende fertig ist – nur eine Folge BrunnenTV
-   * beginnt sofort (episode(true), höflich), ihre Sätze (episode) kommen vor allen anderen und der Reihe nach.
+   * beginnt sofort (episode(true), höflich), ihre Sätze (episode) kommen vor allen anderen und der Reihe nach. scene: der
+   * Satz gehört zur laufenden Szene (Ladestopp, Automat) und darf in ihr beginnen (szene).
    * priority: gehört zu einem Ereignis (OMI, die Navi-Durchsage, Mini Adams Megafon) – vor alle ohne Vorrang, unter sich
    * nach ihrer Frist (stale): wer am wenigsten Zeit hat, zuerst. stale: so viele Sekunden darf er warten, sonst verfällt er (STALE; Infinity: kommt immer).
    * (Bis 09.12.2026 brach jeder Satz OMIs den laufenden ab – eine gekaufte Durchsage, das Sprachstudio, eine Ausfahrt –
@@ -214,7 +217,8 @@ export class Speech {
     const rank = (q) => (q.opts.episode ? 0 : q.opts.priority ? 1 : 2);
     const r = rank(item);
     this.prune();
-    if (r === 2 && this.queue.filter((q) => rank(q) === 2).length >= QUEUE_MAX) return 0;
+    // (der Satz einer Szene kommt immer in die Schlange: Was vor ihm wartet, beginnt in ihr ohnehin nicht, szene)
+    if (r === 2 && !opts.scene && this.queue.filter((q) => rank(q) === 2).length >= QUEUE_MAX) return 0;
     // hinter alle, die schon warten und höheren Rang haben; unter denen mit Vorrang kommt zuerst, wer am wenigsten Zeit
     // hat (die Ausfahrt in 750 Metern vor der Akku-Warnung, die Navi-Durchsage, die immer kommt, zuletzt), bei gleicher
     // Frist und ohne Vorrang der Reihe nach
@@ -307,6 +311,24 @@ export class Speech {
   }
 
   /**
+   * Eine Szene außer BrunnenTV läuft (on: Ladestopp, Kaugummiautomat – Game.szeneTon) oder ist vorbei. Solange sie
+   * läuft, beginnt nur ein Satz, der zu ihr gehört (opts.scene: OMIs „Ladestopp: …“, Herr Schönnbrun am Automaten); was
+   * gerade spricht, redet aus (anders als bei einer Folge, episode), alles andere wartet dahinter und verfällt nach
+   * seiner Frist (STALE) – was immer kommen muss (die Navi-Durchsage), kommt danach. (Code-Audit 11 R28-S1, 19.12.2026:
+   * Was beim Beginn der Szene in der Warteschlange wartete, sprach in sie hinein – OMI „Ladestopp eingeplant: Ladesäule
+   * in Alsfeld, in 0,2 Kilometern.“ an der Säule, die Navi-Durchsage zwischen Stecker und Popcorn, Megafon-Wünsche;
+   * Game.say hielt nur zurück, was erst in der Szene kam, und R25-M1 nur Mini Adams Rufe.)
+   */
+  szene(on) {
+    if (!!on === this.inSzene) return;
+    this.inSzene = !!on;
+    if (!on) {
+      this.prune();
+      this.pump();
+    }
+  }
+
+  /**
    * Die Folge beginnt mitten in Satz c: Er endet. Muss er immer kommen (stale Infinity, die Navi-Durchsage) oder ist er
    * wichtig, ohne nur jetzt zu gelten (priority ohne eigenes stale: eine Akku-Warnung OMIs), kommt er nach der Folge
    * noch einmal ganz, vor allen anderen – wie das, was OMI in einer Szene sagen wollte (Game.sayHeld). Was nur jetzt
@@ -358,7 +380,10 @@ export class Speech {
     // was zu lange gewartet hat, verfällt jetzt (prune), statt verspätet zu kommen
     this.prune();
     if (!this.queue.length || (this.inEpisode && !this.queue[0].opts.episode)) return;
-    const item = this.queue.shift();
+    // (in einer anderen Szene beginnt nur ein Satz von ihr, auch wenn andere vor ihm warten: szene)
+    const i = this.inSzene && !this.inEpisode ? this.queue.findIndex((q) => q.opts.scene) : 0;
+    if (i < 0) return;
+    const item = this.queue.splice(i, 1)[0];
     const v = VOICES[item.voiceKey] || VOICES.board;
     // (ein Satz mit opts.wortlaut steht erst jetzt fest; gilt er nicht mehr, entfällt er, und der nächste ist dran)
     if (item.opts.wortlaut) {
@@ -460,6 +485,7 @@ export class Speech {
     this.queue = [];
     for (const q of gone) rufe(q.opts.onDrop, 'Sprache');
     this.inEpisode = false;
+    this.inSzene = false;
     clearTimeout(this.politeTimer);
     this.politeTimer = null;
     // Neustart oder Ende aus der Pause: cancel() hebt die Pause der Sprachausgabe nicht auf, sonst bliebe sie stumm

@@ -345,6 +345,8 @@ export class Kaugummi {
     };
     this.stats.runden++;
     const R = this.run;
+    // (ab jetzt beginnt in der Sprachausgabe nur, was zur Runde gehört: Game.szeneTon)
+    g.szeneTon?.();
     g.onMood?.('happy', 0.4);
     // der Chat freut sich; an einem der echten Automaten weiß er, wo er ist; einmal je Stream fällt ihm der Karton auf
     g.later(0.6, () => this.say(this.pick(KG_TEXT.los)));
@@ -367,7 +369,7 @@ export class Kaugummi {
     const g = this.g;
     if (!this.run || this.run.phase === 'ein') return;
     const text = AUTOMATEN_TV.text;
-    const dur = g.speech?.say?.(text, 'schoennbrun', {}) || 2.4;
+    const dur = g.speech?.say?.(text, 'schoennbrun', { scene: true }) || 2.4;
     g.ui.adam(text, dur + 0.8, SCHOENNBRUN.name);
     this.stats.automatenTV = (this.stats.automatenTV || 0) + 1;
     g.later(dur + 0.6, () => this.say(this.pick(AUTOMATEN_TV.chat)));
@@ -570,6 +572,7 @@ export class Kaugummi {
     const g = this.g;
     this.run = null;
     g.world.release();
+    g.szeneTon?.();
     // was OMI während der Runde sagen wollte, sagt sie jetzt
     g.sayHeld?.();
     // eine Spontan-Wette, die während der Runde ruhte, steht wieder in der Jobliste

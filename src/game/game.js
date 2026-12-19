@@ -794,6 +794,8 @@ export class Game {
       const dur = this.speech.say(text, 'board', {
         priority: priority || vorn,
         episode: scene && !!this.tv,
+        // (ihr Satz im Ladestopp gehört zur Szene: Er darf dort beginnen, anderes wartet – speech.js szene)
+        ...(scene ? { scene: true } : {}),
         ...(navi ? { stale: Infinity } : stale !== undefined ? { stale } : {}),
         ...(wortlaut ? { wortlaut } : {}),
         ...(ersetzt ? { ersetzt } : {}),
@@ -830,6 +832,15 @@ export class Game {
     this.omiGesagt.set(text, this.t);
     this.say(text, mood, opts);
     return true;
+  }
+
+  /**
+   * Sagt der Sprachausgabe, ob gerade eine Szene außer BrunnenTV läuft (Ladestopp, Kaugummiautomat; die Folge hat
+   * speech.episode): Dann beginnt dort nur ein Satz der Szene, was schon wartete, kommt danach oder verfällt (speech.js
+   * szene; Code-Audit 11 R28-S1). In jedem Bild (update) und gleich beim Beginn und Ende einer Szene.
+   */
+  szeneTon() {
+    this.speech.szene?.(!!(this.charging || this.automat));
   }
 
   /** Nach einer Szene: was OMI darin Wichtiges sagen wollte (say hielt es zurück), der Reihe nach. */
@@ -936,6 +947,8 @@ export class Game {
   update(dt, ctl, camera) {
     if (!this.running) return;
     this.t += dt;
+    // (ob ein Ladestopp oder der Kaugummiautomat läuft, weiß die Sprachausgabe in jedem Bild: szeneTon)
+    this.szeneTon();
     const p = this.player;
     const st = this.stats;
     const W = this.weather;

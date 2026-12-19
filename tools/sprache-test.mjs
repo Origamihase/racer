@@ -16,6 +16,7 @@ import { Speech, STALE } from '../src/speech.js';
 import { EXIT_CALL } from '../src/game/parts/ziel.js';
 import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
+import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -67,6 +68,93 @@ function ok(cond, msg) {
   sp.cancelCurrent();
   ok(log.join(' | ') === 'D: Eine gekaufte Durchsage spricht. | B weg | C: Akku 20 Prozent.', `wortlaut null: ${log.join(' | ')}`);
   sp.stopAll();
+}
+
+// --- Szenen außer BrunnenTV (Code-Audit 11 R28-S1) ------------------------------------------------------------------
+// Ladestopp und Kaugummiautomat gehören sich allein wie eine Folge: Was beim Beginn der Szene in der Warteschlange wartet
+// (OMI, die Navi-Durchsage, eine gekaufte Durchsage, Mini Adams Megafon, das Studio), beginnt nicht in ihr; nur ihr
+// eigener Satz (OMIs „Ladestopp: …“, Herr Schönnbrun am Automaten) spricht. Was immer kommen muss, kommt danach ganz.
+// Echtes Spiel (stream-sim) und echte Sprachausgabe auf der Spielzeit; die Szene steht über die Getter des Spiels.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  let lagen = 0;
+  try {
+    for (const art of ['charging', 'automat']) {
+      for (const seed of [3, 7]) {
+        timers = [];
+        const sim = makeStream({ driver: DRIVERS.mittel, seed });
+        const g = sim.game;
+        uhr = g;
+        const sp = new Speech();
+        g.speech = sp;
+        // (die Szene: über den Getter des Spiels, wie ein Ladestopp oder eine Runde am Automaten)
+        let szene = null;
+        const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), art).get;
+        Object.defineProperty(g, art, { get: () => szene || proto.call(g), configurable: true });
+        const imSzene = () => !!(g.tv || g.charging || g.automat);
+        const log = [];
+        const say = sp.say.bind(sp);
+        sp.say = (text, voice, o = {}) => {
+          const rec = { text, starts: [], ended: false };
+          log.push(rec);
+          return say(text, voice, { ...o, onStart: (d, x) => (rec.starts.push({ t: g.t, szene: imSzene() }), o.onStart?.(d, x)), onEnd: () => ((rec.ended = true), o.onEnd?.()) });
+        };
+        const lauf = (sek) => {
+          for (let i = 0; i < Math.round(sek / sim.DT); i++) {
+            sim.step(sim.DT);
+            drain();
+          }
+        };
+        lauf(30);
+        // ein langer Satz spricht, dahinter warten: OMI wichtig, die Navi-Durchsage, eine gekaufte Durchsage, das
+        // Megafon, das Studio
+        sp.say('Ein langer Satz des Sprachstudios, der noch eine ganze Weile weiterspricht, bis er endlich fertig ist.', 'sprachstudio', {});
+        g.say('Ladestopp eingeplant: Ladesäule in Alsfeld, in 0,2 Kilometern.', 'happy');
+        g.say('Das Naviziel wurde von Probe umgestellt für 40 €. Das neue Ziel lautet Fulda.', 'happy', { navi: true });
+        sp.say('Eine gekaufte Durchsage wartet.', 'karla', { ds: true });
+        sp.say('Achtung, Achtung! Bitte machen Sie die Spur frei!', 'adam', { priority: true, stale: MEGAFON_STALE });
+        sp.say('Das Studio wartet auch.', 'sprachstudioM', {});
+        lauf(1.5);
+        // die Szene beginnt, ihr eigener Satz kommt kurz danach
+        szene = { probe: true };
+        lauf(1);
+        const eigen = art === 'charging' ? 'Ladestopp: Ladepark Probe. Ich lade den Akku voll.' : 'Schöner Automat. Automaten-TV?';
+        if (art === 'charging') g.say(eigen, 'happy', { scene: true });
+        else sp.say(eigen, 'schoennbrun', { scene: true });
+        lauf(25);
+        szene = null;
+        lauf(30);
+        lagen++;
+        const was = `${art}/${seed}`;
+        for (const r of log) {
+          if (r.text === eigen) ok(r.starts.length === 1 && r.starts[0].szene, `${was}: der Satz der Szene beginnt nicht in ihr: ${JSON.stringify(r.starts)}`);
+          else ok(!r.starts.some((s) => s.szene && s.t > 0), `${was}: „${r.text.slice(0, 50)}“ beginnt in der Szene (${r.starts.map((s) => s.t.toFixed(1)).join(', ')})`);
+        }
+        const navi = log.find((r) => r.text.startsWith('Das Naviziel'));
+        ok(navi && navi.ended && navi.starts.length === 1, `${was}: Die Navi-Durchsage kommt nach der Szene nicht ganz: ${JSON.stringify(navi)}`);
+        sp.stopAll();
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(lagen === 4, `Szenen: nur ${lagen} von 4 Lagen gefahren`);
 }
 
 // --- im Stream -----------------------------------------------------------------------------------------------------
