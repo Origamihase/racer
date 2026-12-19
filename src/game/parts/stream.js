@@ -297,7 +297,10 @@ export class StreamPart {
       case 'abbruch':
         // Streamabbruch (memes.js): Technik kaputt, dunkel, kalt, reicht für heute – liebevoll mit dem Abspann
         this.bot('claudia', ABBRUCH.voll);
-        this.later(2.2, () => this.say(ABBRUCH.omi, 'sleepy'));
+        // (ihr Abschied gehört zur Szene, in der der Stream endet – Ladestopp, Automat, Folge –, wie „Keine Gebote mehr“:
+        // Game.say hielte ihn sonst bis nach der Szene zurück, und die endet vor dem Abspann nicht. Entscheidung des
+        // Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-q)
+        this.later(2.2, () => this.say(ABBRUCH.omi, 'sleepy', { scene: true }));
         this.later(1.5, () => this.burst(CHAT.streamEnde, 3, 2.4));
         // (der Abspann wartet, bis OMI ausgeredet hat: Game.endNach – Audit 8, SZ2, 16.12.2026)
         this.endNach('abbruch', ABBRUCH.omi, 7);

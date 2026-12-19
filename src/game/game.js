@@ -772,7 +772,11 @@ export class Game {
   say(text, mood = 'talk', { priority = true, scene = false, navi = false, vorn = false, stale, wortlaut, ersetzt, gesagt, onStart, onDrop } = {}) {
     // eine Szene (Ladestopp, BrunnenTV) hat genau einen Satz OMIs, ihren eigenen (scene): Zufälliges Geplauder
     // (priority false) entfällt dort, Wichtiges wartet bis zum Ende der Szene (sayHeld)
-    if (!scene && (this.charging || this.tv || this.automat)) {
+    // (… solange der Stream läuft: Nach dem Ende – end, ihr Abschied – endet keine Szene mehr, der Ladestopp läuft in den
+    // Abspann, und der Satz käme nie. Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-q: Endet der
+    // Stream in einem Ladestopp oder wird Mini Adam dort verhaftet, verabschiedet OMI sich wie am Kaugummiautomaten)
+    const halten = () => !scene && this.running && (this.charging || this.tv || this.automat);
+    if (halten()) {
       if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
       return;
     }
@@ -784,7 +788,7 @@ export class Game {
       // (beginnt zwischen Gong und Satz eine Szene, gilt dasselbe wie oben: Wichtiges wartet bis nach ihr, Geplauder
       // entfällt. Bis 08.12.2026 sprach OMI dann in die Folge hinein, etwa „Regen erkannt“ zu „Willkommen bei
       // BrunnenTV“; gefunden von der Gegenprobe der CI-Prüfung)
-      if (!scene && (this.charging || this.tv || this.automat)) {
+      if (halten()) {
         if (priority && !this.heldSay.some((h) => h[0] === text)) this.heldSay.push([text, mood, navi, { onStart, onDrop, wortlaut, ersetzt, gesagt }]);
         return;
       }

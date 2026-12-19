@@ -164,6 +164,105 @@ function ok(cond, msg) {
   ok(lagen === 4, `Szenen: nur ${lagen} von 4 Lagen gefahren`);
 }
 
+// --- Abschied in einer Szene (R30-Antwort-q) ---------------------------------------------------------------------------
+// Endet der Stream in einem Ladestopp, am Kaugummiautomaten oder in einer Folge – das Bieterfenster läuft ab, Mini Adam
+// wird verhaftet, der Akku ist leer, die Karosserie hin, der Chat hat den Stream abgebrochen –, verabschiedet OMI sich
+// trotzdem: Ihr Satz zum Ende kommt ganz. Die Szene endet nicht mehr (der Ladestopp läuft in den Abspann), also darf
+// Game.say ihn nicht bis nach ihr zurückhalten (Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-q:
+// „wie am Kaugummiautomaten“). Der Abbruch sagt seinen Satz vor dem Ende (Game.endNach): Er gehört wie „Keine Gebote
+// mehr“ zur Szene, in der er fällt. Echtes Spiel (stream-sim) mit echtem Ladestopp und echter Folge, der Automat als
+// laufende Runde des Spiels; echte Sprachausgabe auf einer eigenen Uhr, die nach dem Ende weiterläuft.
+{
+  const { VERHAFTET } = await import('../src/data.js');
+  const { ABBRUCH } = await import('../src/data-memes.js');
+  const { automatOf } = await import('../src/world/xxl/kaugummi.js');
+  const SATZ = { stream: 'Gute Nacht, Chat!', akku: 'Akku leer. Die Stream-Technik verabschiedet sich.', werkstatt: 'Bitte einen Werkstatttermin vereinbaren.', verhaftet: VERHAFTET.omi, abbruch: ABBRUCH.omi };
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let jetzt = 0;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => jetzt * 1000;
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  const gefahren = [];
+  try {
+    for (const art of ['charging', 'automat', 'tv']) {
+      for (const reason of ['stream', 'akku', 'werkstatt', 'verhaftet', 'abbruch']) {
+        timers = [];
+        jetzt = 0;
+        const sim = makeStream({ driver: DRIVERS.mittel, seed: 1 + gefahren.length % 3, endless: true, charge: art === 'charging' });
+        const g = sim.game;
+        const sp = new Speech();
+        g.speech = sp;
+        const lauf = (sek) => {
+          for (let i = 0; i < Math.round(sek / sim.DT) && g.running; i++) {
+            sim.step(sim.DT);
+            jetzt = g.t;
+            drain();
+          }
+        };
+        const log = [];
+        const say = sp.say.bind(sp);
+        sp.say = (text, voice, o = {}) => {
+          const rec = { text, start: null, ended: false };
+          log.push(rec);
+          return say(text, voice, { ...o, onStart: (d, x) => ((rec.start = jetzt), o.onStart?.(d, x)), onEnd: () => ((rec.ended = true), o.onEnd?.()) });
+        };
+        // die Szene: ein echter Ladestopp (der Akku wird knapp), eine echte Folge am ersten Ziel, eine Runde am Automaten
+        if (art === 'charging') for (let i = 0; i < 40 * 60 && !g.charging; i++) lauf(1);
+        else if (art === 'tv') for (let i = 0; i < 40 * 60 && !g.tv; i++) lauf(1);
+        else {
+          // (am ersten Automaten des Weges angehalten, wie kaugummi-test 7)
+          for (let i = 0; i < 40 * 60 && !g.automat; i++) {
+            lauf(1);
+            const sec = g.world.trip().cur.sections.find((c) => c.kind === 'stadt' && automatOf(c));
+            if (!sec || i < 30) continue;
+            g.world.hold = () => {};
+            g.money = Math.max(g.money, 100);
+            g.kaugummi.start({ a: automatOf(sec), sec });
+          }
+        }
+        if (!g[art]) continue;
+        lauf(3);
+        const t0 = g.t;
+        if (reason === 'abbruch') {
+          // (die Sammelaktion Streamabbruch wird in der Szene voll: OMIs Satz, dann der Abspann – Game.endNach)
+          g.finishSammel({ id: 'abbruch', name: ABBRUCH.name }, 400);
+          lauf(30);
+        } else g.end(reason);
+        ok(!g.running && g.over && g.over.reason === reason, `Abschied ${art}/${reason}: Der Stream endet nicht (${g.over && g.over.reason})`);
+        // nach dem Ende: Die Spielzeit steht, die Sprachausgabe spricht weiter
+        for (let i = 0; i < 30 * 15; i++) {
+          jetzt += sim.DT;
+          drain();
+        }
+        const r = log.find((x) => x.text === SATZ[reason]);
+        ok(r && r.start !== null && r.ended, `Abschied ${art}/${reason}: OMIs „${SATZ[reason].slice(0, 40)}“ ${!r ? 'nie an die Sprachausgabe' : r.start === null ? 'nie begonnen' : 'nicht zu Ende'} (Szene seit ${(t0 - 3).toFixed(0)} s)`);
+        if (reason === 'verhaftet') {
+          const k = log.find((x) => x.text === VERHAFTET.durchsage);
+          ok(k && k.ended && r && r.start !== null && k.start > r.start, `Abschied ${art}/verhaftet: Fräulein Kassandras Durchsage nicht nach OMIs Satz`);
+        }
+        gefahren.push(`${art}/${reason}`);
+        sp.stopAll();
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(gefahren.length === 15, `Abschied in einer Szene: nur ${gefahren.length} von 15 Lagen gefahren (${gefahren.join(' · ')})`);
+  console.log(`  Abschied in einer Szene: ${gefahren.length} Lagen`);
+}
+
 // --- Frist in einer Szene (Code-Audit 11 R29-D1) -------------------------------------------------------------------
 // Was beim Beginn eines Ladestopps oder einer Runde am Automaten wartet, verfällt in ihr, sobald seine Frist um ist –
 // nicht erst, wenn wieder jemand spricht oder die Szene endet: sein onDrop gibt etwa ein Lied im Autoradio frei, das auf
