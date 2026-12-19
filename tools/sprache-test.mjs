@@ -194,41 +194,53 @@ function ok(cond, msg) {
   };
   const gefahren = [];
   try {
+    let lage = 0;
     for (const art of ['charging', 'automat', 'tv']) {
       for (const reason of ['stream', 'akku', 'werkstatt', 'verhaftet', 'abbruch']) {
-        timers = [];
-        jetzt = 0;
-        const sim = makeStream({ driver: DRIVERS.mittel, seed: 1 + gefahren.length % 3, endless: true, charge: art === 'charging' });
-        const g = sim.game;
-        const sp = new Speech();
-        g.speech = sp;
-        const lauf = (sek) => {
-          for (let i = 0; i < Math.round(sek / sim.DT) && g.running; i++) {
-            sim.step(sim.DT);
-            jetzt = g.t;
-            drain();
+        // (je Lage ein Keim – kommt die Szene mit ihm in 40 min nicht, der nächste: Nach dem gewürfelten Auftakt der
+        // Bieterrunden, economy.js AUFTAKT, führte Keim 2 an keinem Ort mit Kaugummiautomaten vorbei, und drei Lagen am
+        // Automaten fehlten. Code-Audit 11 R31-D1)
+        const keime = [1 + (lage % 3), ...[1, 2, 3, 4, 5, 6].filter((k) => k !== 1 + (lage % 3))];
+        lage++;
+        let sim, g, sp, lauf, log;
+        for (const seed of keime) {
+          timers = [];
+          jetzt = 0;
+          sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: art === 'charging' });
+          g = sim.game;
+          sp = new Speech();
+          g.speech = sp;
+          lauf = (sek) => {
+            for (let i = 0; i < Math.round(sek / sim.DT) && g.running; i++) {
+              sim.step(sim.DT);
+              jetzt = g.t;
+              drain();
+            }
+          };
+          log = [];
+          const say = sp.say.bind(sp);
+          const rec0 = log;
+          sp.say = (text, voice, o = {}) => {
+            const rec = { text, start: null, ended: false };
+            rec0.push(rec);
+            return say(text, voice, { ...o, onStart: (d, x) => ((rec.start = jetzt), o.onStart?.(d, x)), onEnd: () => ((rec.ended = true), o.onEnd?.()) });
+          };
+          // die Szene: ein echter Ladestopp (der Akku wird knapp), eine echte Folge am ersten Ziel, eine Runde am Automaten
+          if (art === 'charging') for (let i = 0; i < 40 * 60 && !g.charging; i++) lauf(1);
+          else if (art === 'tv') for (let i = 0; i < 40 * 60 && !g.tv; i++) lauf(1);
+          else {
+            // (am ersten Automaten des Weges angehalten, wie kaugummi-test 7)
+            for (let i = 0; i < 40 * 60 && !g.automat; i++) {
+              lauf(1);
+              const sec = g.world.trip().cur.sections.find((c) => c.kind === 'stadt' && automatOf(c));
+              if (!sec || i < 30) continue;
+              g.world.hold = () => {};
+              g.money = Math.max(g.money, 100);
+              g.kaugummi.start({ a: automatOf(sec), sec });
+            }
           }
-        };
-        const log = [];
-        const say = sp.say.bind(sp);
-        sp.say = (text, voice, o = {}) => {
-          const rec = { text, start: null, ended: false };
-          log.push(rec);
-          return say(text, voice, { ...o, onStart: (d, x) => ((rec.start = jetzt), o.onStart?.(d, x)), onEnd: () => ((rec.ended = true), o.onEnd?.()) });
-        };
-        // die Szene: ein echter Ladestopp (der Akku wird knapp), eine echte Folge am ersten Ziel, eine Runde am Automaten
-        if (art === 'charging') for (let i = 0; i < 40 * 60 && !g.charging; i++) lauf(1);
-        else if (art === 'tv') for (let i = 0; i < 40 * 60 && !g.tv; i++) lauf(1);
-        else {
-          // (am ersten Automaten des Weges angehalten, wie kaugummi-test 7)
-          for (let i = 0; i < 40 * 60 && !g.automat; i++) {
-            lauf(1);
-            const sec = g.world.trip().cur.sections.find((c) => c.kind === 'stadt' && automatOf(c));
-            if (!sec || i < 30) continue;
-            g.world.hold = () => {};
-            g.money = Math.max(g.money, 100);
-            g.kaugummi.start({ a: automatOf(sec), sec });
-          }
+          if (g[art]) break;
+          sp.stopAll();
         }
         if (!g[art]) continue;
         lauf(3);
