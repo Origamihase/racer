@@ -582,6 +582,9 @@ export class Memes {
     // (nicht mitten in einem Rennen: Chaos, Duell, BontanaBack)
     // (auch nicht, wenn gleich ein festes Gegengebot kommt: Siegen hält das nächste Gebot mit T.bid = 99 an)
     if (g.duel || ['chaos', 'duel', 'bontana'].includes(g.bidPlan?.kind) || g.T.bid > 90) return;
+    // (auch nicht, während der Chat über einen Zwischenstopp abstimmt: Das Ziel der Runde bleibt, bis er gewählt hat –
+    // ziel.js zwischenTick, Code-Audit 11 R23-D2)
+    if (g.zwVote) return;
     if (nv.driveSecs() < RAD.drive) return;
     const pool = g.bidTargets().filter((t) => t !== nv.target);
     if (pool.length < 3) return;

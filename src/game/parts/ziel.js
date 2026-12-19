@@ -336,15 +336,20 @@ export class ZielPart {
         this.chat(pick(['SIEGEN!', 'Siegen? 👀', 'Diesmal Siegen!']));
         // bis das Gegengebot da ist, ruht die Uhr
         this.T.bid = 99;
+        // (solange das Gegengebot aussteht, beginnt keine Abstimmung über einen Zwischenstopp: zwischenTick)
+        this.siegenGegen = true;
         // (Hält der Wagen in der Zwischenzeit am Brunnen von Siegen, gehört das nächste Gebot zur neuen Runde)
         // (… es sei denn, in der Zwischenzeit fiel der Zuschlag: Dann setzt sich Siegen durch)
         // (… oder steht inzwischen eine Überfahrt fest – siehe oben)
         // (… und hat Mini Adam inzwischen eine Folge unterwegs begonnen (Taste B), wartet das Gegengebot, bis sie vorbei
         // ist: Solange sie läuft, kommt kein Gebot, siehe oben. Audit 11 R12-B1, 19.12.2026: Es kam mitten in die Folge)
         const gegen = () => {
-          if (this.roundNew || this.navi.stopping || this.auction.phase !== 'offen' || this.navi.crossingLocked) return;
+          if (this.roundNew || this.navi.stopping || this.auction.phase !== 'offen' || this.navi.crossingLocked) return void (this.siegenGegen = false);
           if (this.tv) this.later(0.5, gegen);
-          else this.changeNavi(true);
+          else {
+            this.siegenGegen = false;
+            this.changeNavi(true);
+          }
         };
         this.later(2.2, gegen);
       } else this.changeNavi(false);
@@ -1717,6 +1722,10 @@ export class ZielPart {
     if (this.tv || this.charging || this.automat || this.funkloch > 0 || this.zwEtappe === nv.etappe) return;
     const A = this.auction;
     if (!(A.phase === 'fest' || (A.phase === 'offen' && !this.duel && this.bidPlan.kind !== 'chaos'))) return;
+    // (… und nichts, was das Ziel gleich ändert: ein Glücksrad, das schon dreht, ein ausstehendes Gegengebot auf Siegen.
+    // Code-Audit 11 R23-D2, 19.12.2026: Es stellte das Navi mitten in der Abstimmung um, und die endete ohne Ergebnis –
+    // nachdem Mini Adam sie ausgerufen und der Chat abgestimmt hatte)
+    if (A.phase === 'offen' && (this.memes.rad || this.siegenGegen)) return;
     if (nv.crossingLocked || this.eco.sinceArrival < ZWISCHEN.runde || nv.driveSecs() < ZWISCHEN.ab) return;
     // (kein Umweg mit knappem Akku oder vor einem geplanten Ladestopp: der Halt zum Laden geht vor)
     if (nv.trip.stop >= 0 || nv.trip.post >= 0 || this.player.battery < ZWISCHEN.akku) return;
@@ -1730,6 +1739,8 @@ export class ZielPart {
     const opt = zwischenOrte(nv, nv.trip.distances(true), Math.random, nv.albumOrte, umweg);
     if (opt.length < 2) return;
     this.zwVote = { opt, haupt: nv.target, stimmen: opt.map(() => 0), letzte: -1, ende: Infinity, t0: this.t };
+    // (die Gebote ruhen ab jetzt – auch eins, das in diesem Bild fällig war: R23-D2)
+    this.T.bid = Math.max(this.T.bid, 1);
     this.zwischenRuf(0);
   }
 

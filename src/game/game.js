@@ -454,6 +454,7 @@ export class Game {
     this.roundNew = false;
     this.townT = 0; // Sekunden im Zielort der ersten Runde (updateNavi)
     this.crossWas = false; // stand im letzten Bild eine Überfahrt fest (updateNavi: frische Pause drüben)
+    this.siegenGegen = false; // ein Gegengebot auf das Siegen-Gebot steht aus (updateNavi; zwischenTick wartet darauf)
     // Auktion (AUKTION): offen – Gebote ändern das Ziel · fest – Zuschlag erteilt, bis zur Ankunft ändert sich nichts
     // · folge – am Brunnen · fenster – nach der Folge, bis zum ersten Gebot oder bis until · aus – niemand hat
     // geboten, der Stream endet; said: was OMI zuletzt angesagt hat – Ziel, Bieter und Betrag, und ob die Durchsage

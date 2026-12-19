@@ -17,7 +17,7 @@
 //    20min sollte eine Fahrt zum nächsten Ziel nicht dauern - außer man verfahrt sich :)“), kaum eine länger.
 // 5. Verpasst: Rollt der Wagen am Brunnen des Zwischenstopps vorbei, sagt OMI es, und es geht weiter zum Ziel.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
-import { ZWISCHEN, ZWISCHEN_TEXT } from '../src/game/zwischenstopp.js';
+import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte } from '../src/game/zwischenstopp.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
 import { fillTemplate } from '../src/data.js';
 import { places } from '../src/map/graph.js';
@@ -301,6 +301,143 @@ function wette(seed, verpassen) {
     }
   }
   ok(n >= 2, `nur ${n} Wetten auf einen Zwischenstopp gestellt`);
+}
+
+// --- 7. Nichts ändert das Ziel während der Abstimmung -------------------------------------------------------------
+// (Code-Audit 11 R23-D2: Ein Glücksrad, das während der Abstimmung fällig wurde oder schon drehte, ein ausstehendes
+// Gegengebot auf Siegen, ein Gebot, das im Bild fällig war, in dem die Abstimmung begann – jedes stellte das Navi um,
+// und die Abstimmung endete ohne Ergebnis, nachdem Mini Adam sie ausgerufen und der Chat abgestimmt hatte.)
+// Gebaut wird je Fall die Lage im echten Stream; geprüft: Zwischen Beginn und Ergebnis der Abstimmung fällt kein
+// Gebot und steht kein anderes Ziel im Navi, und jede ausgerufene Abstimmung endet mit einem Ergebnis.
+console.log('7. Nichts ändert das Ziel während der Abstimmung:');
+function bereit(g) {
+  const nv = g.navi;
+  const A = g.auction;
+  if (g.zwVote || g.zwischen || nv.opening || !nv.target || nv.stopping || g.halt || g.tv || g.charging || g.automat || g.funkloch > 0) return false;
+  if (g.zwEtappe === nv.etappe || A.phase !== 'offen' || g.duel || g.bidPlan.kind !== 'step' || nv.crossingLocked || nv.bid < 20) return false;
+  if (g.eco.sinceArrival < ZWISCHEN.runde || nv.driveSecs() < ZWISCHEN.ab || nv.trip.stop >= 0 || nv.trip.post >= 0) return false;
+  if (g.player.battery < ZWISCHEN.akku || g.player.speed < 8) return false;
+  const umweg = Math.min(ZWISCHEN.umweg, ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - nv.driveSecs());
+  return umweg >= 30 && zwischenOrte(nv, nv.trip.distances(true), Math.random, nv.albumOrte, umweg).length >= 2;
+}
+function stoerung(fall, seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const r = { gebaut: false, votes: 0, fehler: [] };
+  const overbid = nv.overbid.bind(nv);
+  nv.overbid = (...a) => {
+    if (g.zwVote) r.fehler.push(`Gebot während der Abstimmung: ${a[1]} → ${a[3] && a[3].name}`);
+    return overbid(...a);
+  };
+  const wahl = g.zwischenWahl.bind(g);
+  g.zwischenWahl = () => {
+    const v = g.zwVote;
+    wahl();
+    if (!v || v.ende === Infinity) return;
+    r.votes++;
+    if (!g.zwischen) r.fehler.push(`ausgerufen, ohne Ergebnis (Stimmen ${v.stimmen.join('/')}, Ziel ${nv.target && nv.target.name}, Ziel der Runde ${v.haupt.name})`);
+  };
+  const tick = g.zwischenTick.bind(g);
+  const random = Math.random;
+  let siegen = 0;
+  let nachher = null;
+  const navi = g.updateNavi.bind(g);
+  g.updateNavi = (dt) => {
+    try {
+      navi(dt);
+    } finally {
+      if (nachher) nachher();
+      nachher = null;
+    }
+  };
+  // (die Abstimmung beginnt, sobald sie darf: gewürfelt wird sie sonst nur zu ZWISCHEN.chance)
+  const sicher = () => {
+    Math.random = () => 0;
+    try {
+      tick();
+    } finally {
+      Math.random = random;
+    }
+  };
+  g.zwischenTick = () => {
+    if (r.gebaut || !bereit(g)) {
+      if (fall === 'siegen' && siegen && !g.zwVote) {
+        // (in den Bildern nach dem Siegen-Gebot: Die Abstimmung würde jetzt beginnen)
+        sicher();
+        if (g.zwVote || --siegen <= 0) siegen = 0;
+        return;
+      }
+      return tick();
+    }
+    if (fall === 'rad') {
+      // das Glücksrad wird fällig und beginnt zu drehen, bevor die Abstimmung beginnen würde
+      g.T.bid = Math.min(g.T.bid, 30);
+      g.memes.radT = 0;
+      g.memes.updateRad();
+      r.gebaut = !!g.memes.rad;
+      return sicher();
+    }
+    if (fall === 'gebot') {
+      // im Bild, in dem die Abstimmung beginnt, ist das nächste Gebot fällig
+      const keep = g.T.bid;
+      g.T.bid = 0;
+      sicher();
+      r.gebaut = !!g.zwVote;
+      if (!r.gebaut) g.T.bid = keep;
+      return;
+    }
+    if (fall === 'siegen') {
+      // das Siegen-Gebot fällt (das Gegengebot kommt 2,2 s später), in den Bildern danach würde die Abstimmung beginnen.
+      // (Siegen selbst liegt von hier meist weit über den Takt hinaus: Ein Ort zur Wahl, so weit, dass auch zu ihm
+      // abgestimmt werden darf, spielt Siegen – special, wie updateNavi es sucht)
+      const max = ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - ZWISCHEN.umweg;
+      const wahl = g.bidTargets().filter((t) => t !== nv.target && !t.special).map((t) => ({ t, secs: nv.trip.whatIf(t.place).secs }));
+      const s = wahl.filter((x) => x.secs > ZWISCHEN.ab + 30 && x.secs < max).sort((a, b) => a.secs - b.secs)[0]?.t;
+      if (!s) return tick();
+      s.special = 'siegen';
+      g.T.bid = 0;
+      Math.random = () => 0;
+      r.gebaut = true;
+      siegen = 3;
+      nachher = () => {
+        Math.random = random;
+        delete s.special;
+      };
+      return;
+    }
+    if (fall === 'rad-dann') {
+      // die Abstimmung läuft (ausgerufen), dann wird das Glücksrad fällig
+      sicher();
+      if (g.zwVote) {
+        r.gebaut = true;
+        g.T.bid = Math.min(g.T.bid, 30);
+        const v = g.zwVote;
+        const warte = () => {
+          if (g.zwVote !== v) return;
+          if (v.ende === Infinity) return void g.later(0.5, warte);
+          g.memes.radT = 0;
+        };
+        warte();
+      }
+    }
+  };
+  for (let s = 0; s < 1800; s++) {
+    if (!S.step(1)) break;
+    if (r.gebaut && !g.zwVote && !g.memes.rad && !siegen && g.t > 30 && r.votes) break;
+  }
+  return r;
+}
+for (const fall of ['rad-dann', 'rad', 'gebot', 'siegen']) {
+  let gebaut = 0;
+  for (let k = 0; k < 6 && gebaut < 2; k++) {
+    const r = stoerung(fall, KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `${fall}, Keim ${KEIM + k}: ${f}`);
+    console.log(`  ${fall}, Keim ${KEIM + k}: ${r.votes} ausgerufen, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, `${fall}: Lage nie gebaut`);
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);
