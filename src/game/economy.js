@@ -85,7 +85,7 @@ export const CHEER = {
 
 // Stimmung pro Sekunde: zügig fahren (ab 160 km/h, voll ab 210), kriechen (unter 125, voll ab 75),
 // lange hinter jemandem herzuckeln, die freigeschaltete Spur nutzen oder links liegen lassen
-const PACE = { fast: 0.0095, fastFrom: 160, slow: 0.008, slowBelow: 125, stuck: 0.012, stuckAfter: 4 };
+export const PACE = { fast: 0.0095, fastFrom: 160, slow: 0.008, slowBelow: 125, stuck: 0.012, stuckAfter: 4 };
 // Die linke Spur ist eine Spielerei: Eine voll genutzte Minute hebt die Stimmung zusammen mit laneUsed um gut
 // 0,01 – ein Fünftel eines haarscharfen Manövers –, eine verschenkte drückt sie um ebenso wenig.
 const LANE = { use: 0.00012, ignore: 0.0001 };

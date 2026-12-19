@@ -13,7 +13,7 @@ import { Player } from './player.js';
 import { SAMMLUNG, SAMMLUNG_PAAR, SAMMLUNG_CHAT } from '../data-sammlung.js';
 import { damageLine } from './damage.js';
 import { WorldNavi } from './navi.js';
-import { Economy, BONTANA } from './economy.js';
+import { Economy, BONTANA, PACE } from './economy.js';
 import { Satisfaction } from './satisfaction.js';
 import { RouteLog } from './routelog.js';
 import { WaveRule, WAVE, chatGap } from './wave.js';
@@ -64,6 +64,13 @@ export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.
 export const ENDE_NACH = { poll: 0.2, pause: 1.2, max: 30 };
 /** So viele Sekunden nach dem Start erinnert das Sprachstudio an frühere Streams (nach Gruß und ersten Geboten). */
 const MEMORY_AT = 40;
+/**
+ * Ab welchem Tempo (km/h) ein Grund der Stimmung noch stimmt (causeTrue): „langsam“ und „Trödeladam“ nur darunter (wie
+ * economy.js PACE.slowBelow, ab dort gilt Fahren nicht mehr als langsam), „Tempo“ nur ab dem zweiten Wert.
+ */
+export const TEMPO_GRUND = { langsam: PACE.slowBelow, tempo: 100 };
+/** So viele Sekunden braucht der Wagen vom Zielpunkt bis zum Stehen am Brunnen und dem Beginn der Folge (folgeIn). */
+export const FOLGE_ANHALTEN = 3;
 /**
  * Martinshorn (Game.sirenLevel): hinter dem Wagen erst auf behind Metern zu hören – dort ist die Polizei im Spiegel, in
  * der Rückfahrkamera und aus der Drohne zu sehen –, vor ihm bis ahead Meter. Vorher fuhr sie hörbar 170 m hinter ihm,
@@ -117,6 +124,7 @@ export class Game {
    */
   constructor(ctx) {
     Object.assign(this, ctx);
+    this.folgeInFn = () => this.folgeIn();
     this.player = new Player();
     this.navi = new WorldNavi(this.world);
     // Stream-Kasse samt heimlicher Chat-Stimmung, und was sie in jedem Schritt vom Fahren wissen will
@@ -668,9 +676,26 @@ export class Game {
    */
   causeTrue(k) {
     if (k === 'nah') return !!this.navi.target && this.navi.driveSecs() < 120;
+    // was übers Tempo urteilt, stimmt nur, solange er wirklich so fährt: Die Stimmung erinnert sich an langsame Minuten
+    // noch, wenn er längst wieder 200 fährt (der Eigentümer, 19.12.2026: „Bei meiner Testfahrt kamen oft Meldungen, dass
+    // man zu langsam fährt, obwohl wir schon wieder mit 200km/h unterwegs waren.“)
+    if (k === 'langsam' || k === 'troedel') return Math.abs(this.player.kmh) < TEMPO_GRUND.langsam;
+    if (k === 'tempo') return Math.abs(this.player.kmh) >= TEMPO_GRUND.tempo;
     if (k === 'stau') return !!this.stuck;
     if (k === 'funkloch') return this.t - this.funklochT < 90;
     return true;
+  }
+
+  /**
+   * In wie vielen Sekunden beginnt etwa eine Folge BrunnenTV (Infinity: keine in Sicht)? Die Sprachausgabe lässt einen
+   * Satz, der bis dahin nicht fertig wäre, warten (speech.js FOLGE_HALTEN): Am Zielpunkt des Brunnenplatzes (halt) hält
+   * der Wagen gleich, davor rechnet das Navi die Meter bis dorthin (eta) und dazu das Anhalten (FOLGE_ANHALTEN).
+   */
+  folgeIn() {
+    if (!this.running || this.over || this.charging || this.automat) return Infinity;
+    if (this.tv) return 0;
+    if (this.halt || this.navi.stopping) return FOLGE_ANHALTEN;
+    return this.navi.eta(Math.abs(this.player.speed)) + FOLGE_ANHALTEN;
   }
 
   /**
@@ -881,6 +906,8 @@ export class Game {
   update(dt, ctl, camera) {
     if (!this.running) return;
     this.t += dt;
+    // (die Sprachausgabe fragt, ob gleich eine Folge beginnt: folgeIn)
+    if (this.speech && this.speech.folgeIn !== this.folgeInFn) this.speech.folgeIn = this.folgeInFn;
     const p = this.player;
     const st = this.stats;
     const W = this.weather;
