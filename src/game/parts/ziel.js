@@ -302,7 +302,7 @@ export class ZielPart {
         // Kasse bekommt den Zehner, und das Gegengebot liegt darüber.
         nv.overbid(p.s, n, this.eco.extraBid(), siegen);
         this.stats.naviChanges++;
-        this.stats.topBid = Math.max(this.stats.topBid, nv.bid);
+        this.stats.topBid = Math.max(this.stats.topBid, nv.gebot);
         this.earn(nv.bid, 'Navi-Gebote', { silent: true });
         this.thank('bids', n, nv.bid);
         this.bot('james', `${n} bietet ${fmtEuro(nv.bid)} – neues Ziel: Siegen`);
@@ -361,7 +361,7 @@ export class ZielPart {
     const snatched = nv.inTown;
     const t = nv.overbid(p.s, bidder, plan.increment, target || this.pickBidTarget());
     this.stats.naviChanges++;
-    this.stats.topBid = Math.max(this.stats.topBid, nv.bid);
+    this.stats.topBid = Math.max(this.stats.topBid, nv.gebot);
     this.earn(nv.bid, 'Navi-Gebote');
     this.thank('bids', bidder, nv.bid);
     // (echte Orte heißen überall wie auf ihrer Ortstafel, auch wenn es eilt) – jedes Gebot im Chat und am Rand
@@ -499,6 +499,10 @@ export class ZielPart {
     const b = nv.gebot;
     nv.changes++;
     this.stats.naviChanges++;
+    // Das höchste Gebot des Streams (Statistik im Abspann) zählt den Cent mit: War der Cent mehr das höchste, steht dort
+    // „90,01 €“ wie in der Liste der Bieter darunter. (Der Eigentümer, 19.12.2026, auf Audit 11 R15, Frage 2: „Ja, mit
+    // Cent“)
+    this.stats.topBid = Math.max(this.stats.topBid, b);
     this.earn(b, 'Navi-Gebote');
     this.thank('bids', bidder, b);
     this.bot('james', `${bidder} bietet ${fmtEuro(b, 2)} – neues Ziel: ${t.name}`);
