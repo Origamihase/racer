@@ -565,6 +565,8 @@ try {
     gekauft++;
     klicks++;
     gedrueckt.add('buy');
+    // (ein Klick gleich nach einem Kauf gehört zu dessen Geste und kauft nichts: menus.js nochKauf, KAUF_PAUSE)
+    await page.waitForTimeout(550);
   }
   pruefe(gekauft >= 10, `im Shop nur ${gekauft} Teile kaufbar`);
   await durchsuche(); // der Shop mit allem gekauft
