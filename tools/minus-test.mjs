@@ -25,7 +25,9 @@ function ok(cond, msg) {
   console.error('FEHLER: ' + msg);
 }
 const src = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const near = (a, b) => Math.abs(a - b) < 1e-6;
+// (eps: die Zeiten am Guthaben und am Rand dürfen 0,05 s abweichen – Code-Audit 11, R2-T1: ohne den Parameter fiel die
+// Toleranz still weg)
+const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 
 // --- Ersatz für localStorage (wie save-test) ----------------------------------------------------------------------
 const box = new Map();
