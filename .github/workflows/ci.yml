@@ -19,7 +19,8 @@
 #   iPhone, und bedient es dort (bis 08.12.2026 lief jede Prüfung nur in Chromium).
 # Nur wenn auf main alle Jobs außer der Safari-Probe grün sind – Build und Prüfstände, Browser-Probe, Dauerfahrt (mit der
 # Pedal-Probe), Klick-Probe, Welt-Probe und Szenen-Probe (mit der Flimmer-Probe) –, geht genau dieses gebaute docs/ live
-# (Job Pages, `needs`).
+# (Job Pages, `needs`), und nur, wenn sein Commit noch der Kopf von main ist (ein neu gestarteter alter Lauf ersetzt
+# keinen neueren Stand).
 # Dafür muss unter Settings → Pages → Build and deployment die Source auf „GitHub Actions“ stehen.
 name: CI
 
@@ -72,12 +73,29 @@ jobs:
         run: npm test
 
       # (Audit 3, Befund 12: game.js und style.css tragen den Commit, damit kein Browser nach einem Update alt und neu mischt)
+      # In jedem Lauf, auch im Pull Request (Code-Audit 11, Befund D7, 19.12.2026): Lief der Schritt nur auf main, war ein
+      # Pull Request grün, der die Ladezeile in index.html anders schreibt (der sed findet sie nicht, die Probe danach
+      # bricht ab) – rot wurde erst main, und Pages blieb auf dem alten Stand. Er ändert nur die Arbeitskopie;
+      # hochgeladen wird sie nur auf main. tools/ci-test.mjs führt ihn auch auf einer Kopie von docs/index.html aus.
       - name: Versionsmarke für game.js und style.css
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           v="${GITHUB_SHA::7}"
           sed -i "s|s.src = 'game.js';|s.src = 'game.js?v=$v';|; s|href=\"style.css\"|href=\"style.css?v=$v\"|" docs/index.html
           grep -q "game.js?v=$v" docs/index.html && grep -q "style.css?v=$v" docs/index.html
+
+      # (Code-Audit 11, Befund D3, 19.12.2026) Jeder Job, an dem Pages hängt, muss auch Pflicht-Check im Branch-Schutz von
+      # main sein: Die Szenen-Probe war es nicht – ein Pull Request mit roter Szenen-Probe ließ sich mergen, und danach
+      # blieb Pages bei jedem Merge stehen, bis jemand die Szenen reparierte. Im Pull Request rot, auf main nur ein
+      # Hinweis (dort hielte ein roter Schritt selbst Pages auf); ist der Branch-Schutz nicht lesbar, nur ein Hinweis.
+      - name: Pflicht-Checks im Branch-Schutz
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if kontexte=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.protection.required_status_checks.contexts // [] | .[]'); then
+            PFLICHT_KONTEXTE="$kontexte" node tools/pflicht-checks.mjs
+          else
+            echo "::warning::Branch-Schutz von main nicht lesbar – Pflicht-Checks nicht mit ci.yml verglichen"
+          fi
 
       - name: docs/ für GitHub Pages bereitlegen
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -362,6 +380,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      # (contents: read für den Blick auf den Kopf von main)
+      contents: read
       pages: write
       id-token: write
     # nie zwei Veröffentlichungen gleichzeitig; eine wartende wird von der nächsten ersetzt, eine laufende läuft zu Ende
@@ -372,11 +392,29 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
+      # (Code-Audit 11, Befund D4, 19.12.2026) Nur der Kopf von main geht live. Startet jemand einen älteren Lauf von main
+      # neu („Re-run failed jobs“, etwa die Abhilfe unten), nachdem ein neuerer Merge schon veröffentlicht ist, ersetzte
+      # sein Artefakt den neueren Stand – bis zum nächsten Merge, mit passender Versionsmarke, also ohne Hinweis im
+      # Browser. Ist main inzwischen weiter, geht der neuere Stand mit seinem eigenen Lauf live; dieser hier nicht.
+      - name: Noch der Kopf von main?
+        id: kopf
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          kopf=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$kopf" = "$GITHUB_SHA" ]; then
+            echo "neu=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Nicht veröffentlicht: $GITHUB_SHA ist nicht mehr der Kopf von main ($kopf) – ein älterer Stand ersetzt keinen neueren."
+            echo "neu=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # GitHub lehnt eine Veröffentlichung manchmal ab („Deployment failed, try again later.“, 13.12.2026 20:23 UTC): Dann
       # stand main mit allen Prüfungen grün, und die Seite blieb auf dem alten Stand, bis jemand den Lauf neu startete
       # (Code-Audit 6, Befund 8). Ein zweiter Versuch nach einer Minute.
       - name: Veröffentlichen
         id: deploy
+        if: steps.kopf.outputs.neu == 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v5
 
@@ -386,5 +424,5 @@ jobs:
 
       - name: Veröffentlichen, zweiter Versuch
         id: deploy2
-        if: steps.deploy.outcome == 'failure'
+        if: steps.kopf.outputs.neu == 'true' && steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5

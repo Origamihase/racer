@@ -1,5 +1,5 @@
 // Abspann, „Danke an“ (menus.js render_over): alle, die in diesem Stream etwas gegeben haben, nach Art getrennt –
-// Spenden und Navi-Gebote mit der Summe je Name, verschenkte Abos mit ihrer Anzahl, die neuen VIPs und die Raids mit
+// Geld (Unterstützt: jede Art, die Game.donate bucht) und Navi-Gebote mit der Summe je Name, verschenkte Abos mit ihrer Anzahl, die neuen VIPs und die Raids mit
 // den Leuten, die mitkamen. Die Namen sind die des Spiels (ausgedachte Zuschauer und die Parodienamen wie BontanaBack
 // und König Knolli); Game.supporters liefert sie. Ohne DOM: tools/menues-test.mjs prüft an einem simulierten Stream,
 // dass jeder Name mit seiner Summe dasteht.
@@ -24,7 +24,11 @@ export function thanksGroups(F) {
   // gerundet auf den Cent, wie die Summen je Name
   const money = (list) => fmtBetrag(Math.round(total(list, 'sum') * 100) / 100);
   const groups = [
-    { id: 'spenden', title: 'Spenden', sub: `${plural(donors.length, 'Name', 'Namen')} · ${money(donors)}`, names: donors.map((x) => ({ name: x.name, what: fmtBetrag(x.sum) })) },
+    // („Unterstützt“, nicht „Spenden“: Hier zählt jede Art, die Game.donate bucht – Chat-Spenden, Sprachdurchsagen,
+    // Rahmen, Aktionen, Brunnen- und Ortsspenden –, die Zeile „Spenden“ der Abrechnung nur die Chat-Spenden. Der
+    // Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 1 („So lassen, oder im Danke-Block z. B.
+    // „Unterstützt“?“): „kannst du gerne machen“)
+    { id: 'spenden', title: 'Unterstützt', sub: `${plural(donors.length, 'Name', 'Namen')} · ${money(donors)}`, names: donors.map((x) => ({ name: x.name, what: fmtBetrag(x.sum) })) },
     { id: 'gebote', title: 'Navi-Gebote', sub: `${plural(total(bidders, 'n'), 'Gebot', 'Gebote')} · ${money(bidders)}`, names: bidders.map((x) => ({ name: x.name, what: fmtBetrag(x.sum) })) },
     { id: 'abos', title: 'Abos verschenkt', sub: plural(total(gifters, 'count'), 'Abo', 'Abos'), names: gifters.map((x) => ({ name: x.name, what: fmtNum(x.count) })) },
     { id: 'vips', title: 'Neue VIPs', sub: plural(vips.length, 'VIP', 'VIPs'), names: vips.map((name) => ({ name, what: '' })) },

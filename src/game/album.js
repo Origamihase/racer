@@ -11,9 +11,11 @@
 // (zustand.js: aus, leer, gefroren, kaputt, zaun; optional), f: 1 für das Staffelfinale am Schönen Brunnen (optional),
 // v: 1 für das Comeback am definitiven Brunnen in Valletta (spezialfolgen.js VALLETTA; optional) }.
 // Dazu im Album fin = { n, t, u }: Folge, Stream und Uhr der Reise, als Herr Schönnbrun den Schönen Brunnen fand.
+// Die Liste behält die jüngsten ALBUM_MAX Folgen; was für die ganze Reise gilt (Folgen je Ort, je Zustand), zählt die
+// Zusammenfassung orte, ziele, z daneben (save.js ALBUM_SUMME; Audit 11, Befund L1, 19.12.2026).
 import { places } from '../map/graph.js';
 import { goalKind, fountainName, FOUNTAIN_TITLE } from '../world/kit/layout.js';
-import { ALBUM_MAX, cleanAlbum } from '../save.js';
+import { ALBUM_MAX, ALBUM_SUMME, cleanAlbum, countEpisode } from '../save.js';
 
 export { ALBUM_MAX };
 
@@ -26,7 +28,8 @@ export const placeOf = (key) => BY_KEY.get(key) ?? null;
 
 /** Das Album eines Spielstands (ein Spielstand ohne Album bekommt hier ein leeres). */
 export function albumOf(save) {
-  if (!save.album || !Array.isArray(save.album.list) || !Number.isInteger(save.album.n)) save.album = cleanAlbum(save.album);
+  const a = save.album;
+  if (!a || !Array.isArray(a.list) || !Number.isInteger(a.n) || ALBUM_SUMME.some((f) => !a[f] || typeof a[f] !== 'object')) save.album = cleanAlbum(a);
   return save.album;
 }
 
@@ -60,6 +63,8 @@ export function addEpisode(save, { place, t, clock, kinds = [], roll = Math.rand
   }
   a.n = e.n;
   a.list.push(e);
+  // (die Zusammenfassung zählt weiter, auch wenn die Folge über ALBUM_MAX hinaus aus der Liste geht)
+  countEpisode(a, e);
   if (a.list.length > ALBUM_MAX) a.list.splice(0, a.list.length - ALBUM_MAX);
   return e;
 }
@@ -98,16 +103,18 @@ export function fmtStreamDate(t, u = 0) {
  */
 export function suche(album) {
   const z = { an: 0, aus: 0, leer: 0, gefroren: 0, kaputt: 0, zaun: 0 };
-  for (const e of album.list) z[e.z && e.z in z ? e.z : 'an']++;
+  // (über die ganze Reise: die Zusammenfassung, nicht die gekürzte Liste – Audit 11, Befund L1)
+  for (const [k, v] of Object.entries(album.z || {})) z[k in z ? k : 'an'] += v;
   const fin = album.fin && Number.isInteger(album.fin.n) ? album.fin : null;
   return { n: album.n, z, fin, staffel: fin ? 2 : 1 };
 }
 
-/** Folgen je Ortsschlüssel. */
-export function episodesByPlace(album) {
-  const m = new Map();
-  for (const e of album.list) m.set(e.p, (m.get(e.p) || 0) + 1);
-  return m;
+/**
+ * Folgen je Ortsschlüssel über die ganze Reise (die Zusammenfassung orte, auch was über ALBUM_MAX hinaus aus der Liste
+ * ging); ziele: nur die am Navi-Ziel, ohne die unterwegs (navi.js earlier).
+ */
+export function episodesByPlace(album, { ziele = false } = {}) {
+  return new Map(Object.entries((ziele ? album.ziele : album.orte) || {}));
 }
 
 /**

@@ -165,7 +165,7 @@ const lauf = (au, bis, paused, bild = BILD) => {
 
 // --- 1. Wächter: alle Geräusche der Klasse Audio ---------------------------------------------------------------------
 /** keine Geräusche (Regler, Bausteine, die Musik selbst) – und Wololo, ein <audio>-Element (wololo-test) */
-const KEINE = new Set(['constructor', 'suspend', 'resume', 'init', 'level', 'setEnabled', 'update', 'env', 'hornWave', 'clipGeraet', 'unlockClip', 'wololo', 'duckFor', 'stopMusik', 'musik', 'musikTon', 'musikRauschen', 'musikLegen', 'musikTakt', 'musikAus']);
+const KEINE = new Set(['constructor', 'suspend', 'resume', 'init', 'aufbauen', 'level', 'setEnabled', 'update', 'env', 'hornWave', 'clipGeraet', 'unlockClip', 'wololo', 'duckFor', 'stopMusik', 'musik', 'musikTon', 'musikRauschen', 'musikLegen', 'musikTakt', 'musikAus']);
 /** was ein Geräusch zum Aufruf braucht */
 const ARGS = { tick: [2000, 0.02], clip: [3], crash: ['front', 10], squeal: [1], rattle: [2, 20, BILD], thump: [1], tone: [440, 0.5], noiseBurst: [0.5, 0.1], beep: [2000, 0.1, 0.05], gear: ['R'], wiperStutter: [4] };
 const T = 100;

@@ -42,6 +42,8 @@
     megafon: 'Achtung! Hier fährt ein Plüschmann. Bitte nicht streicheln!',
   };
   const BREIT = 'Achtung, Achtung. Der automatische Scheibenwischer befindet sich weiterhin in der Beta-Phase.';
+  // OMIs Gruß beim Losfahren (scenes/start.js CHARGE_LINES.greet), der in den ersten Sekunden neben „So steuerst du“ steht
+  const GRUSS = 'Hallo Mini Adam! Akku voll, gute Fahrt!';
   const TIPP = '🤑 Bieterduell: Bananensaftkönig gegen Satelliten_FFM';
   const RAHMEN = { rosen: 9, pappkarton: 8, haelfte: 3.5, elsa: 6, kuerbis: 8, lego: 8 };
 
@@ -50,6 +52,10 @@
     const H = innerHeight;
     const drone = document.body.classList.contains('drone');
     const touch = matchMedia('(pointer: coarse)').matches;
+    // (erst das HUD auf dieses Fenster legen, dann lesen, ob der Streifen unter den Feldern steht: Gleich nach
+    // setViewportSize hat die Seite ihr resize oft noch nicht bekommen, und hud-narrow war noch die des vorigen Formats –
+    // in der CI stand 1280 × 720 so mit der freien Sicht von 360 × 740 da; Code-Audit 11 R3-W2)
+    ui.layout();
     const narrow = ui.hud.classList.contains('hud-narrow');
     const free = S.freeView(W, H, { touch, narrow });
     const parts = drone ? { 'der eigene Wagen': S.droneCar(W, H) } : (({ mirror, screen }) => ({ Innenspiegel: mirror, Mittelbildschirm: screen }))(S.cockpitParts(W, H));
@@ -102,7 +108,12 @@
       ui.update(0.11, g);
     };
     const hint = shown(ui.hintEl);
-    if (hint) measure('erster Start', [['So steuerst du', S.HOMES.steuerung, ui.hintEl, { on: ['Facecam', 'Chat'] }]]);
+    // (mit dem, was in seinen ersten Sekunden sonst noch steht: Navi-Zeile und OMIs Gruß – Audit 11, Befund B7: hochkant
+    // lag die Karte über der Navi-Zeile, mit Tastatur über dem Untertitel)
+    if (hint) {
+      ui.nomi(GRUSS, 6);
+      measure('erster Start', [['So steuerst du', S.HOMES.steuerung, ui.hintEl, { on: ['Facecam', 'Chat'] }], ['Navi-Zeile', S.HOMES.navi, ui.naviEl], ['Untertitel nomi', S.HOMES.untertitel, ui.subEl]]);
+    }
     ui.hintEl.classList.add('hidden');
 
     // 0) die festen Felder: Info-Feld (mit fünfstelliger Zuschauerzahl, so breit wie es werden kann) und Chat, Tacho und
@@ -178,8 +189,9 @@
     ui.funkloch(false);
     ui.photo('data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs=', 137, '14:32');
     ui.photos.pop();
-    // (Touch und niedrige Fenster: auf dem Chat-Feld und, in der Drohnenansicht, auch auf dem Kärtchen darunter)
-    measure('Blitzerfoto', [['Blitzerfoto', S.HOMES.foto, ui.photoEl, { on: touch || H <= 560 ? ['Chat', 'Tacho und Karte'] : [] }]]);
+    // (Touch, niedrige und schmale Fenster: auf dem Chat-Feld und, in der Drohnenansicht, auch auf dem Kärtchen darunter;
+    // schmal bis 480 px und hochkant bis 900 px auch mit Tastatur – Code-Audit 11 R5-K2, R6-L2)
+    measure('Blitzerfoto', [['Blitzerfoto', S.HOMES.foto, ui.photoEl, { on: touch || H <= 560 || W <= 480 || S.portraitNarrow(W, H) ? ['Chat', 'Tacho und Karte'] : [] }]]);
     clear();
 
     // 5) Rahmen: Hinweis und Streifen an den Rändern; die gekauften Abdeckungen mit Untertitel darüber
@@ -193,9 +205,12 @@
       measure('Rahmen ' + id, list);
       if (id === 'rosen') {
         ui.durchsage('Fräulein Kassandra', LONG.durchsage, 9, 'Bananensaftkönig');
-        // (in Fenstern unter 1240 px Breite macht die Facecam dem Untertitel Platz, solange ein Rahmen sie nach
-        // innen schiebt – dort darf er an ihrer Stelle stehen)
-        measure('Rahmen und Durchsage', [['Rahmen-Hinweis ' + id, S.HOMES.rahmen, $('.rahmen-caption', ui.rahmenEl), { optional: touch }], ['Untertitel durchsage', S.HOMES.untertitel, ui.subEl, { on: W < 1240 ? ['Facecam'] : [] }]]);
+        // (in Fenstern unter 1240 px Breite oder bis 560 px Höhe macht die Facecam dem Untertitel Platz, solange ein
+        // Rahmen sie nach innen schiebt – dort darf er an ihrer Stelle stehen; nur darüber hält style.css ihre Spalte
+        // mit Rahmen frei: @media (min-width: 1240px) and (min-height: 561px), Code-Audit 11 R7-O2)
+        // (auf Touch, in schmalen Fenstern bis 480 px und hochkant bis 900 px wartet der Hinweis unten in der Mitte,
+        // solange dort jemand spricht: style.css, Code-Audit 11 R4-X1, R6-L2)
+        measure('Rahmen und Durchsage', [['Rahmen-Hinweis ' + id, S.HOMES.rahmen, $('.rahmen-caption', ui.rahmenEl), { optional: touch || W <= 480 || S.portraitNarrow(W, H) }], ['Untertitel durchsage', S.HOMES.untertitel, ui.subEl, { on: W < 1240 || H <= 560 ? ['Facecam'] : [] }]]);
       }
       if (cover) {
         ui.nomi('Akku schwach. Bitte bald laden.', 4);

@@ -6,16 +6,18 @@
 //   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
 //   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
 //   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
-//   keinen Stream doppelt – läuft game.js gar nicht (der Browser versteht es nicht), sagt es das Ladebild – ein
-//   verdeckter Tab lädt bis zum Titel.
+//   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand – ohne Web Audio (fehlt oder wirft)
+//   startet der Stream still – „So steuerst du“ liegt in keinem Format auf Navi-Zeile oder Gruß – läuft game.js gar
+//   nicht (der Browser versteht es nicht), sagt es das Ladebild – ein verdeckter Tab lädt bis zum Titel.
 //
 //   npm run smoke                     (braucht Playwright und Chromium: npm ci && npx playwright install chromium)
 //   SMOKE_BILD=probe.png npm run smoke   legt zusätzlich ein Bildschirmfoto ab (der Fahrt, oder dort, wo es hakte)
 import { chromium } from 'playwright';
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { zeigtFehler } from './lib/konsole.mjs';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -30,12 +32,15 @@ const pruefe = (ok, was) => {
 };
 
 let page;
+let kontextWeg = false;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
   page.on('pageerror', (e) => fehler.push(`Seitenfehler: ${e.message}`));
+  // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs; nach dem erzwungenen
+  // Kontextverlust unten ohne die Meldungen, die three.js dann ohne Wirkung schreibt)
   page.on('console', (m) => {
-    if (m.type() === 'error') fehler.push(`Konsole: ${m.text()}`);
+    if (zeigtFehler(m, kontextWeg)) fehler.push(`Konsole: ${m.text()}`);
   });
   // Software-Grafik (SwiftShader) schafft nur wenige Bilder je Sekunde: auf Fortschritt warten statt auf eine feste Zeit.
   const faehrt = async (ab, was) => {
@@ -89,11 +94,21 @@ try {
 
   schritt = 'Shader vorgewärmt';
   // was es sonst erst beim ersten Mal gibt: Rempler (Aufkleber, Wölkchen), offenes Fahrerfenster, Polizei, Regen
-  // auf der Scheibe (Vorpass), die Drohnensicht – je ein paar Bilder; danach kein neues Programm
+  // auf der Scheibe (Vorpass), die Drohnensicht, seit Code-Audit 11 (L2) die Rückfahrkamera (baut sich erst beim
+  // ersten R) – je ein paar Bilder; danach kein neues Programm
   await page.evaluate(() => {
+    __MA.view = 'cockpit';
+    __MA.cockpit.rear.update(0, true, 0);
+    __MA.redraw(true);
     __MA.game.player.damage.hit('front');
     __MA.tesla.setWindow(0.5);
-    __MA.traffic.police(__MA.game.player.s, 'PROBE');
+    // (die Fahrt beginnt im Ladepark, abseits der Autobahn: Dorthin schickt der Verkehr keine Polizei – Audit 11, R9-V2.
+    // Für das Vorwärmen kommt sie trotzdem, wie bis dahin auf die Autobahn, die gerade zu sehen ist)
+    const T = __MA.traffic;
+    const passiv = T.passive;
+    T.passive = false;
+    T.police(__MA.game.player.s, 'PROBE');
+    T.passive = passiv;
     __MA.rain(1);
     for (let i = 0; i < 4; i++) __MA.step(1 / 30);
     __MA.view = 'drone';
@@ -291,6 +306,7 @@ try {
   console.log('✓ Pause hält an, Weiter fährt weiter');
 
   schritt = 'Grafik-Kontext verloren';
+  kontextWeg = true;
   const verloren = await page.evaluate(async () => {
     const ext = __MA.renderer.getContext().getExtension('WEBGL_lose_context');
     if (!ext) return null;
@@ -315,19 +331,31 @@ try {
     } finally {
       CanvasRenderingContext2D.prototype.drawImage = male;
     }
+    // (Audit 11, Befund B5, 18.12.2026) Solange der Kontext fehlt, sagt die Pause, warum „Weiterfahren“ nicht geht, und
+    // kommt er nicht wieder, dass Neuladen hilft – vorher tat der Knopf einfach nichts
+    const note = () => document.querySelector('.grafik-note')?.textContent || '';
+    const hinweis = { gleich: note() };
+    __MA.resume();
+    hinweis.weiter = __MA.menus.current === 'pause' && note();
+    await new Promise((r) => setTimeout(r, 5300));
+    hinweis.lange = note();
     ext.restoreContext();
     await new Promise((r) => setTimeout(r, 500));
-    return { pausiert, verloren: __MA.renderer.getContext().isContextLost(), kopiert, standbild: __MA.album.shot !== standbild };
+    hinweis.danach = note();
+    return { pausiert, verloren: __MA.renderer.getContext().isContextLost(), kopiert, standbild: __MA.album.shot !== standbild, hinweis };
   });
   if (verloren === null) console.log('– WEBGL_lose_context fehlt, Kontextverlust nicht geprüft');
   else {
     pruefe(verloren.pausiert, 'Kontextverlust öffnet die Pause nicht');
     pruefe(!verloren.kopiert && !verloren.standbild, `ohne Grafik-Kontext ${verloren.kopiert} Bild(er) aus der leeren Leinwand kopiert (Blitzerfoto, Standbild der Folge)`);
     pruefe(!verloren.verloren, 'Grafik-Kontext kommt nicht zurück');
+    const h = verloren.hinweis;
+    pruefe(/Grafik wurde zurückgesetzt/.test(h.gleich) && /Grafik wurde zurückgesetzt/.test(h.weiter || ''), `ohne Grafik-Kontext sagt die Pause nicht, warum „Weiterfahren“ nicht geht: ${JSON.stringify(h)}`);
+    pruefe(/neu laden/.test(h.lange) && !h.danach, `Grafik-Kontext bleibt weg: kein Hinweis aufs Neuladen, oder er bleibt danach stehen: ${JSON.stringify(h)}`);
     const k1 = await lies();
     await page.evaluate(() => __MA.resume());
     await faehrt(k1.km, 'nach dem Kontextverlust fährt der Wagen nicht weiter');
-    console.log('✓ Kontextverlust pausiert, nimmt kein Bild aus der leeren Leinwand, danach geht es weiter');
+    console.log('✓ Kontextverlust pausiert, sagt warum (nach 5 s: neu laden), nimmt kein Bild aus der leeren Leinwand, danach geht es weiter');
   }
 
   schritt = 'Seite ohne Fehler';
@@ -413,17 +441,66 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 5000 });
   console.log('✓ Rückfrage beim Zurücksetzen: Doppelklick und gehaltenes Enter löschen nichts');
-  // ein neuer Stream für die zwei Tabs
+  // Speicher voll (Code-Audit 11, Befund B1, 19.12.2026): Nahm localStorage keinen Spielstand mehr (die Herkunft teilt
+  // ihr Kontingent mit anderen Seiten), lief das Spiel still weiter, und nach dem Neuladen war der Stream fort. Jetzt
+  // steht ein Hinweis am Rand (src/ui/speicherhinweis.js, nicht mitten im Bild), bis ein Schreibvorgang wieder
+  // durchkommt, und der bringt mit, was vorher nicht hineinkam. Der Speicher wird hier vor dem nächsten Stream gefüllt.
+  schritt = 'Speicher voll';
+  await page.evaluate(() => {
+    // (die Bilder des Albums weichen beim Speichern zuerst: Hier gibt es keine, so scheitert der Spielstand selbst)
+    localStorage.removeItem('mini-adam-tesla-navi-v1-bilder');
+    let chunk = 'x'.repeat(1 << 20);
+    let n = 0;
+    while (chunk.length > 16) {
+      try {
+        localStorage.setItem('smoke-fremd-' + n, chunk);
+        n++;
+      } catch (e) {
+        chunk = chunk.slice(chunk.length / 2);
+      }
+    }
+  });
+  // ein neuer Stream (auch für die zwei Tabs)
   await page.evaluate(() => {
     __MA.tips?.stop?.();
     __MA.start();
     __MA.skipIntro();
   });
   await page.waitForFunction(() => __MA.state === 'drive' && __MA.game.running, null, { timeout: 30_000 });
+  const hinweis = () =>
+    page.evaluate(() => {
+      const e = document.querySelector('.speicher-hinweis');
+      const r = e && e.getBoundingClientRect();
+      return r && { text: e.textContent, links: r.left, oben: r.top, rechts: innerWidth - r.right, unten: innerHeight - r.bottom, b: innerWidth, h: innerHeight };
+    });
+  // (der erste Zwischenstand gleich nach dem Losfahren macht den Spielstand länger: Er passt nicht mehr hinein)
+  await page.waitForFunction(() => document.querySelector('.speicher-hinweis'), null, { timeout: 20_000 }).catch(async () => {
+    throw new Error(`Speicher voll: kein Hinweis – im Speicher ${JSON.stringify(await page.evaluate(() => ({ pending: !!JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).pending, schluessel: Object.keys(localStorage).length })))}`);
+  });
+  const voll = await hinweis();
+  const platte = await page.evaluate(() => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')).startNext);
+  pruefe(voll && /nicht gespeichert/.test(voll.text), `Speicher voll: kein Hinweis (${JSON.stringify(voll)})`);
+  // (am Rand: unten rechts, ganz außerhalb des mittleren Drittels des Bilds)
+  pruefe(voll && voll.rechts < 40 && voll.unten < 40 && voll.links > voll.b / 3 && voll.oben > (voll.h * 2) / 3, `Speicher voll: Der Hinweis steht nicht am Rand (${JSON.stringify(voll)})`);
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('smoke-fremd-')) localStorage.removeItem(k);
+    // (der nächste Zwischenstand: 15 s Spielzeit)
+    for (let i = 0; i < 600 && document.querySelector('.speicher-hinweis'); i++) __MA.step(1, 1 / 30, false);
+  });
+  const frei = await hinweis();
+  const nach = await page.evaluate(() => ({ disk: JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')), mem: __MA.save.startNext }));
+  pruefe(!frei && nach.disk.pending && nach.disk.startNext === nach.mem, `Speicher wieder frei: Hinweis ${JSON.stringify(frei)}, im Speicher Zwischenstand ${!!nach.disk.pending}, Startort ${nach.disk.startNext} statt ${nach.mem} (vorher ${platte})`);
+  console.log('✓ Speicher voll: Hinweis am Rand, nach dem Freiräumen schreibt der nächste Zwischenstand alles nach');
+  // (der Wagen stand dabei ohne Strom; auf der Software-Grafik der CI läuft die Spielzeit in Echtzeit viel langsamer als
+  // die Uhr, und aus dem Stand kam er in 30 s nicht weit genug – darum mit gehaltener Taste im Takt der Spielzeit)
   const c = await lies();
   await page.keyboard.down('ArrowUp');
-  await faehrt(c.km + 3, 'nach dem Neuladen fährt der Wagen nicht');
+  const gefahren = await page.evaluate((km) => {
+    for (let i = 0; i < 120 && __MA.game.odometer <= km; i++) __MA.step(1, 1 / 30, false);
+    return { km: __MA.game.odometer, kmh: __MA.game.player.speed * 3.6, state: __MA.state, running: __MA.game.running };
+  }, c.km + 3);
   await page.keyboard.up('ArrowUp');
+  pruefe(gefahren.km > c.km + 3, `nach dem Neuladen fährt der Wagen nicht: ${JSON.stringify({ vorher: c, nachher: gefahren })}`);
 
   // zwei Tabs (Audit 3, Befund 7): Ein zweiter Tab bucht den laufenden Stream des ersten nicht; startet er selbst einen,
   // endet der im ersten Tab und ist genau einmal gebucht
@@ -439,7 +516,7 @@ try {
   page2.on('pageerror', (e) => fehler.push(`Seitenfehler (2. Tab): ${e.message}`));
   // (Code-Audit 8, Befund T1: der zweite Tab sammelte keine Konsolenfehler)
   page2.on('console', (m) => {
-    if (m.type() === 'error') fehler.push(`Konsole (2. Tab): ${m.text()}`);
+    if (zeigtFehler(m)) fehler.push(`Konsole (2. Tab): ${m.text()}`);
   });
   // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
   await page2.bringToFront();
@@ -491,6 +568,60 @@ try {
   await page.waitForTimeout(2500);
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log('✓ zwei Tabs ohne Fehler der Seite');
+
+  // Ein anderer Tab schreibt den Spielstand, dieser steht im Titel (Audit 11 R11-S1, 19.12.2026): Der Titel blieb beim
+  // alten Stand, bis etwas ihn neu aufbaute – Guthaben 40 € zu tief, „Start Fulda“, und „Losfahren“ begann dort, wo der
+  // andere Tab den nächsten Start gezogen hatte (Darmstadt). Hier schreibt der erste Tab (wie ein Tab, dessen Stream
+  // eben zu Ende ging) Guthaben, einen Besuch und den nächsten Startort; der neue Tab im Titel zeigt beides und beginnt
+  // seinen Stream dort. Ein Schreibvorgang, der nur den Zwischenstand ändert (ein Stream läuft drüben), baut den Titel
+  // nicht neu auf (sonst verlöre das Menü alle paar Sekunden den Fokus).
+  schritt = 'Titel nach dem Schreibvorgang eines anderen Tabs';
+  const pageTitel = await page.context().newPage();
+  pageTitel.on('pageerror', (e) => fehler.push(`Seitenfehler (Titel-Tab): ${e.message}`));
+  await pageTitel.bringToFront();
+  await pageTitel.goto(seite, NAV);
+  await pageTitel.waitForFunction(() => window.__MA && __MA.state === 'title' && __MA.menus.current === 'title', null, { timeout: 240_000, polling: 500 });
+  await pageTitel.evaluate(() => __MA.tips?.stop?.());
+  // (der Zwischenstand des geschlossenen 2. Tabs ist dann gebucht: Danach ändert sich das Guthaben nur noch hier)
+  await pageTitel.waitForFunction(() => !__MA.save.pending, null, { timeout: 30_000, polling: 250 }).catch(() => {});
+  await pageTitel.waitForTimeout(1000);
+  const titelText = () => pageTitel.evaluate(() => document.querySelector('.screen-title .title-stats').textContent);
+  const zuvor = await pageTitel.evaluate(() => ({ wallet: __MA.save.wallet, start: __MA.save.startNext }));
+  const ziel = zuvor.start === 'Hanau' ? 'Erlensee' : 'Hanau';
+  const sollTitel = Math.round((zuvor.wallet + 40) * 100) / 100;
+  // (ein Schreibvorgang, der nichts Gezeigtes ändert – wie der Zwischenstand eines Streams drüben: kein neuer Aufbau, das
+  // alte Element der Zeile bleibt)
+  await pageTitel.evaluate(() => (document.querySelector('.screen-title .title-stats').dataset.alt = '1'));
+  const stempel = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
+    s.letzterStream = Date.now();
+    localStorage.setItem('mini-adam-tesla-navi-v1', JSON.stringify(s));
+    return s.letzterStream;
+  });
+  await pageTitel.waitForFunction((t) => __MA.save.letzterStream === t, stempel, { timeout: 20_000, polling: 250 }).catch(() => {});
+  pruefe(await pageTitel.evaluate(() => document.querySelector('.screen-title .title-stats').dataset.alt === '1'), 'ein Schreibvorgang ohne gezeigte Änderung baut den Titel neu auf');
+  await page.evaluate(([ziel]) => {
+    const s = JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1'));
+    s.wallet = Math.round((s.wallet + 40) * 100) / 100;
+    s.visits = { ...s.visits, [ziel]: 1 };
+    s.startNext = ziel;
+    localStorage.setItem('mini-adam-tesla-navi-v1', JSON.stringify(s));
+  }, [ziel]);
+  const geld = sollTitel.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  await pageTitel.waitForFunction(([g, z]) => {
+    const t = document.querySelector('.screen-title .title-stats').textContent;
+    return t.includes(g) && t.includes('Start ' + z);
+  }, [geld, ziel], { timeout: 20_000, polling: 250 }).catch(() => {});
+  const t3 = await titelText();
+  pruefe(t3.includes(geld) && t3.includes('Start ' + ziel), `der Titel zeigt nach dem Schreibvorgang des anderen Tabs den alten Stand: „${t3}“ statt ${geld} € und Start ${ziel}`);
+  await pageTitel.click('.screen-title [data-action="start"]');
+  await pageTitel.waitForFunction(() => __MA.state === 'charge' || __MA.state === 'drive', null, { timeout: 60_000, polling: 250 });
+  const begonnen = await pageTitel.evaluate(() => __MA.save.start);
+  pruefe(begonnen === ziel, `der Titel nannte Start ${ziel}, der Stream beginnt in ${begonnen}`);
+  await pageTitel.close();
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log(`✓ Titel nach dem Schreibvorgang eines anderen Tabs: ${geld} €, Start ${ziel}, der Stream beginnt dort`);
+
 
   // Grafik ohne Farbpuffer in Gleitkomma (Audit 9, Befund BR6, 16.12.2026): Fehlen EXT_color_buffer_float und
   // EXT_color_buffer_half_float, zeichnen die Render-Ziele der Bilder in 8 Bit, Fangboden und Umgebungsbild bleiben aus
@@ -558,6 +689,93 @@ try {
   pruefe(!ohne.fang, 'Fangboden an, obwohl seine Tafeln nicht gezeichnet werden können');
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log(`✓ ohne Farbpuffer in Gleitkomma: Bilder in 8 Bit (${ohne.farben} Farbtöne), kein Render-Ziel unvollständig`);
+
+  // Ohne Web Audio (Audit 11, Befund B3, 18.12.2026): Fehlt AudioContext, war das abgefangen; warf der Konstruktor
+  // (älteres Safari bei zu vielen Audio-Kontexten, Erweiterungen, die Web Audio sperren), flog der Fehler aus startRun:
+  // „Losfahren“ tat nichts. Beide Arten in einem eigenen Tab, Klick auf den echten Knopf: Der Stream beginnt, still.
+  schritt = 'Ohne Web Audio';
+  for (const art of ['fehlt', 'wirft']) {
+    const ctxA = await browser.newContext({ viewport: { width: 640, height: 360 } });
+    await ctxA.addInitScript((wirft) => {
+      const weg = wirft
+        ? function () {
+          throw new DOMException('AudioContext nicht verfügbar', 'NotSupportedError');
+        }
+        : undefined;
+      window.AudioContext = weg;
+      window.webkitAudioContext = weg;
+    }, art === 'wirft');
+    const pA = await ctxA.newPage();
+    pA.on('pageerror', (e) => fehler.push(`Seitenfehler (Web Audio ${art}): ${e.message}`));
+    await pA.goto(seite, NAV);
+    await pA.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+    await pA.evaluate(() => __MA.tips?.stop?.());
+    await pA.click('.screen-title button:has-text("Losfahren")');
+    const st = await pA
+      .waitForFunction(() => (__MA.state === 'charge' || __MA.state === 'drive') && __MA.state, null, { timeout: 30_000, polling: 250 })
+      .then((h) => h.jsonValue())
+      .catch(() => pA.evaluate(() => __MA.state));
+    await ctxA.close();
+    pruefe(st === 'charge' || st === 'drive', `Web Audio ${art}: „Losfahren“ startet keinen Stream (Zustand ${st})`);
+  }
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ ohne Web Audio (fehlt oder wirft): „Losfahren“ startet den Stream, still');
+
+  // „So steuerst du“ beim ersten Start (Audit 11, Befund B7, 18.12.2026): Hochkant lag die Karte über der Navi-Zeile
+  // (iPhone 390 × 844) oder wuchs unten links über OMIs Gruß (360 × 740 mit Tastatur), in 667 × 375 lag der Gruß halb
+  // unter ihr. Ein frischer Tab je Eingabeart (die Karte kommt einmal je Gerät), angehalten, dann die Messung der freien
+  // Sicht (tools/sicht-check.js, Szene „erster Start“: Karte, Navi-Zeile, Gruß) in Hoch- und Querformaten.
+  schritt = 'So steuerst du: Karte, Navi-Zeile und Gruß';
+  const sichtCheck = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'sicht-check.js'), 'utf8');
+  const karte = [];
+  // (mit Tastatur auch 390 × 844: Blitzerfoto und Kürbis-Rahmen lagen in schmalen Fenstern in der freien Sicht, R5-K2;
+  // und hochkant über 480 px, 481 × 854 ohne und 768 × 1024 mit Platz für eine Facecam: Dort lagen Untertitel,
+  // Blitzerfoto, Rahmen-Hinweis und Kürbis in der freien Sicht, der Rahmen-Hinweis als Säule aus Buchstaben – R6-L2)
+  for (const [touch, formate] of [[true, [[390, 844], [844, 390]]], [false, [[360, 740], [390, 844], [481, 854], [768, 1024], [1280, 720], [1024, 600], [667, 375]]]]) {
+    const ctxH = await browser.newContext({ viewport: { width: formate[0][0], height: formate[0][1] }, ...(touch ? { isMobile: true, hasTouch: true } : {}) });
+    const pH = await ctxH.newPage();
+    pH.on('pageerror', (e) => fehler.push(`Seitenfehler (So steuerst du): ${e.message}`));
+    await pH.goto(seite, NAV);
+    await pH.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 240_000, polling: 500 });
+    const da = await pH.evaluate(() => {
+      __MA.frozen = true;
+      __MA.tips?.stop?.();
+      __MA.start();
+      __MA.skipIntro();
+      for (let i = 0; i < 300 && __MA.state !== 'drive'; i++) __MA.step(1 / 30);
+      return !__MA.ui.hintEl.classList.contains('hidden');
+    });
+    pruefe(da, `${touch ? 'Touch' : 'Tastatur'}: Die Karte „So steuerst du“ steht beim ersten Start nicht da`);
+    await pH.addScriptTag({ content: sichtCheck });
+    for (const [w, h] of formate) {
+      await pH.setViewportSize({ width: w, height: h });
+      // hochkant auch in der Drohnenansicht: Dort lag die Karte beim ersten Start auf Tacho und Karte (R6-L3)
+      for (const view of h > w ? ['cockpit', 'drone'] : ['cockpit']) {
+        const r = await pH.evaluate((v) => {
+          __MA.view = v;
+          __MA.step(1 / 30);
+          // (dazu der Hinweis auf den Käufer eines Rahmens, allein und mit Untertitel: In 360 × 740 mit Tastatur war er
+          // 28 px breit, eine Säule aus Buchstaben durchs ganze Bild, der Untertitel lag darauf; Code-Audit 11 R4-X1 –
+          // und Blitzerfoto und Kürbis-Rahmen: In 360 × 740 und 390 × 844 mit Tastatur lagen beide unten rechts in der
+          // freien Sicht; Code-Audit 11 R5-K2 – und die Untertitel und alle Rahmen: hochkant über 480 px lagen sie in
+          // der freien Sicht; R6-L2)
+          return window.__sichtCheck().rows.filter((x) => x.szene === 'erster Start' || x.szene.startsWith('Untertitel') || x.szene.startsWith('Rahmen') || x.szene === 'Blitzerfoto' || x.szene === 'Tacho und Karte');
+        }, view);
+        const wo = `${w} × ${h}${touch ? ' Touch' : ''}${view === 'drone' ? ' Drohne' : ''}`;
+        pruefe(r.filter((x) => x.szene === 'erster Start').length >= 2, `${wo}: „erster Start“ nicht gemessen`);
+        pruefe(r.filter((x) => x.was.startsWith('Rahmen-Hinweis')).length >= 6, `${wo}: Rahmen-Hinweis nicht gemessen`);
+        pruefe(r.filter((x) => x.szene.startsWith('Untertitel')).length >= 5, `${wo}: Untertitel nicht gemessen`);
+        pruefe(r.some((x) => x.was === 'Blitzerfoto' && x.kasten) && r.some((x) => x.was === 'Rahmen kuerbis strip-bottom'), `${wo}: Blitzerfoto oder Kürbis-Rahmen nicht gemessen`);
+        pruefe(view !== 'drone' || r.some((x) => x.was === 'Tacho und Karte' && x.kasten), `${wo}: Tacho und Karte nicht gemessen`);
+        for (const x of r.filter((y) => !y.ok)) karte.push(`${wo}: ${x.was} bei ${x.kasten}${x.frei === false ? ' in der freien Sicht' : ''}${x.andere.length ? ' über ' + x.andere.join(', ') : ''}`);
+      }
+    }
+    await pH.evaluate(() => (__MA.view = 'cockpit'));
+    await ctxH.close();
+  }
+  pruefe(!karte.length, karte.join(' · '));
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß (hochkant auch in der Drohne nicht auf Tacho und Karte), Untertitel, Rahmen-Hinweis, Blitzerfoto und Kürbis nicht in der freien Sicht und der Hinweis unter keinem Untertitel');
 
   // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
   // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im

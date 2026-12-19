@@ -5,7 +5,7 @@
 // Der Ruf „Schöner Brunnen!“ bleibt in jeder Folge, wie er ist.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { viewerNameAt } from '../../data.js';
-import { albumOf } from '../album.js';
+import { albumOf, episodesByPlace } from '../album.js';
 import { mulberry32, fmtNum, shuffle } from '../../util.js';
 import { places } from '../../map/graph.js';
 import { TV } from '../../world/xxl/brunnentv.js';
@@ -25,7 +25,10 @@ export class SpezialPart {
     const fc = fanclubOf(this.save);
     // (die Folge steht schon im Album: die erste an diesem Ort, wenn dort sonst keine steht)
     const album = albumOf(this.save);
-    const erste = !!p && !album.list.some((e) => e.p === p.key && e.n !== tv.n);
+    // (über die ganze Reise: die Zusammenfassung zählt diese Folge schon mit; Audit 11, Befund L1 – die Liste behält nur
+    // die jüngsten ALBUM_MAX, und das Comeback in Valletta käme sonst ein zweites Mal)
+    const schon = (episodesByPlace(album).get(p ? p.key : '') || 0) - (album.list.some((e) => e.n === tv.n) ? 1 : 0);
+    const erste = !!p && schon <= 0;
     const b = besonderesFor(tv.n, p, R, {
       last: this.tvLastBesonderes,
       rubrik: tv.rubrik,

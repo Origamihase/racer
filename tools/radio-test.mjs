@@ -344,6 +344,67 @@ ok(ACTIONS.KeyR === 'radio', 'Taste R schaltet das Radio nicht');
   ok(r.status === 'kein Empfang' && el.played.length === RADIO.stations[0].urls.length, `Gegenprobe: Ein echter Fehler zählt nicht (${r.status}, ${el.played.length} Adressen)`);
 }
 
+// Jeder Versuch, einen Sender oder ein Lied zu starten, hat seine vollen RADIO.wait Sekunden – auch nach langem Empfang.
+// (Audit 11 R10-T2, 19.12.2026: Beim Wiedereinstieg nach dem Hintergrund, hold(false), lief die Uhr since seit dem
+// Umschalten weiter; nach mehr als RADIO.wait Sekunden Empfang sprang der Sender im ersten Bild auf die nächste Adresse,
+// nach der dritten Rückkehr in den Tab hieß es „kein Empfang“.) Alle Wege, die play() aufrufen: Umschalten, nächste
+// Adresse, Rückkehr aus dem Hintergrund, Freigabe nach der Ansage, das nächste Lied nach dem Ende.
+{
+  const song = RADIO.stations.findIndex((s) => s.song);
+  const wege = [
+    ['Rückkehr aus dem Hintergrund (Sender)', 0, (r) => (r.hold(true), r.hold(false))],
+    ['Rückkehr aus dem Hintergrund (Lied)', song, (r) => (r.hold(true), r.hold(false))],
+    ['Weiterschalten', 0, (r) => r.cycle()],
+    ['nächste Adresse nach einem Fehler', 0, (r) => r.failed()],
+    ['Lied nach seiner Ansage', 0, (r) => (r.tune(song, { cue: true }), r.release())],
+    ['nächstes Lied nach dem Ende', song, (r, el) => ((r.cueNext = false), el.emit('ended'))],
+  ];
+  for (const [name, start, weg] of wege) {
+    let el = null;
+    const r = new Radio(() => (el = fakeAudio()));
+    // (play() wartet wie ein Strom, der noch anläuft)
+    r.geraet();
+    el.play = function () {
+      this.paused = false;
+      this.played.push(this.src);
+      return new Promise(() => {});
+    };
+    r.tune(start);
+    el.emit('playing');
+    for (let i = 0; i < 30 * (RADIO.wait + 20); i++) r.update(1 / 30, { sound: true });
+    weg(r, el);
+    const vorher = { index: r.index, url: r.url, src: el.src };
+    r.update(1 / 60, { sound: true });
+    ok(r.status !== 'kein Empfang' && r.index === vorher.index && r.url === vorher.url && el.src === vorher.src, `${name}: Nach langem Empfang gilt der neue Versuch im ersten Bild als gescheitert (${r.status}, Adresse ${vorher.url} → ${r.url})`);
+  }
+}
+
+// Im Hintergrund (hold(true)) startet kein Weg das Gerät; mit der Rückkehr (hold(false)) spielt, was dran ist. (Audit 11
+// R11-D1, 19.12.2026: Begann in einem anderen Tab ein Stream, endete der verborgene, und Game.end gab das Lied frei, das
+// auf seine Ansage wartete – Bananensaft Boost spielte im verborgenen Tab.) Alle Wege, die play() oder el.play() rufen.
+{
+  const song = RADIO.stations.findIndex((s) => s.song);
+  const wege = [
+    ['Freigabe nach der Ansage', () => song, (r) => r.release(), (r, el) => el.src === RADIO.stations[song].urls[0]],
+    ['Ansage entfällt nach RADIO.cueMax', () => song, (r) => r.update(RADIO.cueMax + 1, { sound: true }), (r, el) => el.src === RADIO.stations[song].urls[0]],
+    ['nächste Adresse nach einem Fehler', () => 0, (r, el) => el.emit('error'), (r) => r.url === 1],
+    ['Umschalten', () => 0, (r) => r.cycle(), (r) => r.index === 1],
+    ['nächstes Lied nach dem Ende', () => song, (r, el) => ((r.cueNext = false), el.emit('ended')), (r) => r.index === song + 1],
+  ];
+  for (const [name, start, weg, danach] of wege) {
+    let el = null;
+    const r = new Radio(() => (el = fakeAudio()));
+    r.tune(start(), { cue: name.includes('Ansage') });
+    if (!name.includes('Ansage')) el.emit('playing');
+    r.hold(true);
+    const n = el.played.length;
+    weg(r, el);
+    ok(el.paused && el.played.length === n, `${name}: Das Radio spielt im Hintergrund los (${el.played.slice(n).join(', ')})`);
+    r.hold(false);
+    ok(!el.paused && el.played.length > n && danach(r, el), `${name}: Nach der Rückkehr spielt es nicht (${r.status}, ${el.src})`);
+  }
+}
+
 // im Stream: der Chat hört mit (nicht bei jedem schnellen Weiterschalten)
 {
   const S = makeStream({ driver: DRIVERS.mittel, seed: 2, endless: true });

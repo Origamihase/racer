@@ -90,15 +90,18 @@ export const STAMM_LINES = {
       'In {last} war es so schön. Heute bitte wieder so ⛲', 'Ich hab das Bild aus {last} als Hintergrund 😄'],
     orte: ['Weißt du noch, {ort}? Da war ich dabei!', 'Ich denk noch oft an {ort} 🥲', '{ort} war mein Lieblingsstream bisher'],
   },
-  // nach einer Folge BrunnenTV: rund ({b}: so viele Folgen hat er gesehen) · wieder ({ort}: dort war er schon mit
-  // Mini Adam) · zaehlt (er zählt mit)
+  // nach einer Folge BrunnenTV: rund ({b}: so viele Folgen hat er gesehen) · rundBrunnen ({brunnenZahl}: so viele
+  // verschiedene Brunnen hat er gesehen, eben einen neuen) · wieder ({ort}: dort war er schon mit Mini Adam) · zaehlt (er
+  // zählt mit, an einem Brunnen, der für ihn neu ist). (Der Eigentümer, 19.12.2026: „wenn die Anzahl von Brunnen genannt
+  // wird, soll auch die Anzahl an Brunnen gezählt werden. Wenn die Anzahl an Folgen genannt wird, soll die Anzahl an
+  // Folgen gezählt werden.“ – eine Zahl vor „Brunnen“ ist immer {brunnenZahl}, brunnenzahl-test.)
   folge: {
-    rund: ['Das war meine {b}. Folge BrunnenTV! 🎉⛲', '{b} Brunnen hab ich jetzt mit dir gesehen. Jubiläum! 🥳',
-      'Folge Nummer {b} für mich. Darauf einen Bananensaft 🍌'],
+    rund: ['Das war meine {b}. Folge BrunnenTV! 🎉⛲', 'Folge Nummer {b} für mich. Darauf einen Bananensaft 🍌'],
+    rundBrunnen: ['{brunnenZahl} Brunnen hab ich jetzt mit dir gesehen. Jubiläum! 🥳'],
     wieder: ['{ort}! Da war ich schon mal mit dir ⛲', 'Wieder in {ort}, ich erkenne den Brunnen 😍', '{ort} kennen wir doch! Schön wie beim letzten Mal',
       'Der Brunnen in {ort} sieht noch genauso schön aus wie damals'],
-    zaehlt: ['Brunnen Nummer {b} für mich ⛲', 'Ich zähle mit: {b} Brunnen 📋', '{b}. Brunnen. Und jeder ist schöner',
-      'Strichliste: Brunnen {b} ✅'],
+    zaehlt: ['Brunnen Nummer {brunnenZahl} für mich ⛲', 'Ich zähle mit: {brunnenZahl} Brunnen 📋', '{brunnenZahl}. Brunnen. Und jeder ist schöner',
+      'Strichliste: Brunnen {brunnenZahl} ✅'],
   },
 };
 
@@ -178,7 +181,8 @@ export const BAUSTELLE_LINES = {
   touch: ['Bake! 🚧😬', 'Die Bake hat gewackelt 😂', 'Zack! Chat, wir stellen das gleich wieder auf 🚧', 'Bauarbeiter sind sauer 👷', 'Ups, das war eng'],
   clean: ['Sauber durch! 👏', 'Keine Bake berührt 🫡', 'Wie auf Schienen 🚆', 'Präzise! 🎯', 'Baustellen-Profi 👷‍♂️'],
   cleanFast: ['Und das mit Tempo! 🔥', 'Sauber UND schnell 😱', 'Baustellen-Rennfahrer 🏁', 'Keine Bake, volles Tempo 👏'],
-  messy: ['{n} Baken umarmt 😂', 'Die Baustelle hat Spuren hinterlassen: {n} Mal Kratz 🚧', 'Nächstes Mal ohne Baken-Kuscheln 😅',
+  // ({baken}: „1 Bake“ oder „3 Baken“ – Audit 11 R4-Q2: „1 Baken umarmt“; {n}: die Zahl)
+  messy: ['{baken} umarmt 😂', 'Die Baustelle hat Spuren hinterlassen: {n} Mal Kratz 🚧', 'Nächstes Mal ohne Baken-Kuscheln 😅',
     'Die Bauarbeiter schicken eine Rechnung 👷📄'],
 };
 
@@ -202,7 +206,9 @@ export const WETTEN_LINES = {
     'Das kostet mich was, aber das war es wert 🤑'],
   zahlt: ['{name} verliert die Wette und zahlt {betrag}: »{text}« geschafft!', 'Wettschulden sind Ehrenschulden: {name} zahlt {betrag} für »{text}«'],
   gewonnen: ['Hab ich doch gesagt 😎', 'Knapp daneben ist auch vorbei 😏', 'Mein Geld bleibt bei mir 🤑', 'Nächstes Mal vielleicht 😄'],
-  trost: ['Trotzdem stark gefahren 💪', 'Egal, Hauptsache Brunnen ⛲', 'Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben 😅', 'Die nächste Wette gewinnst du'],
+  // (Audit 11 R4: ohne „Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben“ – das ist Adams Satz, im
+  // Chat nur als Zitat (data-chat.js); bei dieser Wette setzt ein Zuschauer Euro, keine Kanalpunkte)
+  trost: ['Trotzdem stark gefahren 💪', 'Egal, Hauptsache Brunnen ⛲', 'Die nächste Wette gewinnst du'],
   geplatzt: ['Neues Ziel? Dann ist die Wette geplatzt 🤷', 'Das Navi hat meine Wette gerettet 😅', 'Wette ungültig, das Navi war schuld'],
 };
 
@@ -1226,15 +1232,17 @@ export const STUDIO = {
     erster: ['Unser allererster Stream. Ich bin gespannt, wohin es geht.'],
     zuletzt: ['Beim letzten Mal gab es {folgen}, zuletzt in {ort}.', 'Letztes Mal endete die Reise mit einem Brunnen in {ort}.',
       'Ich denke noch an {ort}, dort war die letzte Folge.'],
-    album: ['Im Album stehen schon {n} Folgen BrunnenTV.', '{n} Brunnen haben wir schon besucht. Jeder einzelne ist im Album.'],
+    // ({n}: Folgen im Album, {brunnenZahl}: verschiedene Brunnen darin – der Eigentümer, 19.12.2026, siehe STAMM_LINES.folge)
+    album: ['Im Album stehen schon {n} Folgen BrunnenTV.', '{brunnenZahl} Brunnen haben wir schon besucht. Jeder einzelne ist im Album.'],
     rekord: ['Unser Streckenrekord liegt bei {km}. Mal sehen, ob heute mehr geht.', 'Rekord bisher: {km}. Der Chat wettet schon.'],
     geld: ['Der beste Stream brachte {geld}. Kein Druck.', 'Rekord-Einnahmen bisher: {geld}. Der Chat ist bereit.'],
-    // nach einer Folge: wieder ({k}: der wievielte Besuch, {ort}) · rund ({n}: eine runde Zahl im Album) · neu ({n})
+    // nach einer Folge: wieder ({k}: der wievielte Besuch, {ort}) · rund ({n}: eine runde Zahl im Album) · neu ({n}: die
+    // Folge, {brunnenZahl}: der wievielte Brunnen im Album)
     wieder: ['Das war schon unser {k}. Besuch in {ort}. Der Brunnen hat uns wiedererkannt.', '{ort}, zum {k}. Mal. Wir sind hier schon Stammgäste.',
       'In {ort} waren wir schon {vorher}. Der Chat erinnert sich auch.'],
     rund: ['Folge {n} im Album. Darauf einen Bananensaft.', 'Das war Folge Nummer {n}. Herr Schönnbrun wäre stolz.',
       '{n} Folgen BrunnenTV. Wir schreiben Geschichte.'],
-    neu: ['Ein neuer Brunnen fürs Album. Nummer {n}.', '{ort} ist neu im Album. Folge {n}.'],
+    neu: ['Ein neuer Brunnen fürs Album. Nummer {brunnenZahl}.', '{ort} ist neu im Album. Folge {n}.'],
     // die Strecke dieses Streams übertrifft den Rekord aller Streams ({km}: der alte Rekord)
     streckenrekord: ['Neuer Streckenrekord! So weit wie heute sind wir noch nie gekommen.', 'Wir haben eben den alten Rekord von {km} geknackt. Der Chat feiert.'],
   },
@@ -1370,7 +1378,8 @@ export const DURCHSAGEN = [
   // … Wetter und Verkehr …
   { voice: 'kassandra', text: 'Der Verkehrsbericht: Der Chat hat das Navi übernommen. Bitte mit allem rechnen.' },
   { voice: 'karla', text: 'Das Wetter: heiter bis Alter, vereinzelt Mittelalter.' },
-  { voice: 'kassandra', text: 'Verkehrsmeldung: Ein Mini Adam fährt rechts. Die linke Spur kostet eine Spende.', when: 'ab' },
+  // (nur, wenn er wirklich rechts fährt und trödelt – der Eigentümer, 19.12.2026; ereignisse.js TROEDELT)
+  { voice: 'kassandra', text: 'Verkehrsmeldung: Ein Mini Adam fährt rechts. Die linke Spur kostet eine Spende.', when: 'ab rechts troedelt' },
   // … Running Gags …
   { voice: 'kassandra', text: 'Liebe Grüße an Elsa! Sie steht bestimmt wieder irgendwo am Rand.' },
   { voice: 'weronika', text: 'Hier spricht Meister Pünktlich. Ich bin unterwegs, in Gedanken schon da.' },
@@ -1444,7 +1453,8 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Tra-ley-la! Tra-ley-la! Ich sage es extra falsch.' },
   // „Der alte Mini Adam würde …“ (Eigentümer, 28.11.2026: auch so eine Durchsage aus dem Stream). Nach der Folge: Schöner Brunnen
   // sagt Mini Adam ja (Pflicht in jeder Folge); die Zeile spielt auf die Kritik „kein valider Brunnen“ an (Wiki BrunnenTV).
-  { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab' },
+  // (nur, wenn er gerade nicht rechts fährt: Audit 11 R3, Eigentümer 01.12.2026)
+  { voice: 'william', text: 'Der alte Mini Adam würde jetzt schön rechts fahren.', when: 'ab nichtrechts' },
   { voice: 'karla', text: 'Popcorn reicht nicht. Der alte Mini Adam würde noch zweimal den Pizzaautomaten versuchen.', when: 'geladen' },
   { voice: 'weronika', text: 'Der alte Mini Adam würde jetzt nachprüfen, ob das ein valider Brunnen war.', when: 'folge' },
   { voice: 'kevin', text: 'Der alte Mini Adam würde Siegen sofort überbieten lassen.' },
@@ -1773,6 +1783,15 @@ export const SHOP = [
 ];
 
 export const UPGRADE_LIMITS = Object.fromEntries(SHOP.map((s) => [s.id, s.prices.length]));
+/**
+ * Die gekauften Stufen, wie das Spiel sie anwendet: je Artikel höchstens seine letzte (Audit 11 R7-M2, 19.12.2026).
+ * Kaufen zwei Tabs dieselbe letzte Stufe, bevor einer vom anderen weiß, steht eine mehr im Spielstand (tools/PRUEFEN.md,
+ * Grenze der Zeile „Ein Tab schreibt über einen Stand, den er noch nicht kennt“) – die Tabellen der Wirkungen enden bei
+ * der letzten: Die Wischer-Firmware fiel auf „wischt nie“ zurück, die linke Spur ging fast ohne Pause wieder auf.
+ * Andere Schlüssel (das erstattete Megafon, ein neuerer Stand des Spiels) bleiben, wie sie sind.
+ */
+export const upgradeStufen = (up) =>
+  Object.fromEntries(Object.entries(up || {}).map(([id, l]) => [id, id in UPGRADE_LIMITS ? Math.min(l, UPGRADE_LIMITS[id]) : l]));
 /** Preis eines Shop-Artikels auf Stufe lvl – mit Rabattcode (it.code: „Code ADAM −10 %“) auf den Cent gerundet. */
 export function shopPrice(it, lvl) {
   const p = it.prices[lvl];
@@ -1794,8 +1813,16 @@ export const STREAM_GEBUCHT = (km, euro, minus) =>
     ? `📼 Letzter Stream ohne Abspann gebucht: ${km}, −${euro} vom Guthaben.`
     : `📼 Letzter Stream ohne Abspann gebucht: ${km}, +${euro} im Guthaben.`;
 export const MEGAFON_ERSTATTET = (euro) => `📢 Das Megafon gehört jetzt zur Ausstattung – deine ${euro} sind zurück im Guthaben.`;
-/** Der Spielstand ließ sich nicht lesen (save.js saveRescued): Das Spiel beginnt neu, die Kopie liegt im Browser. */
-export const SPIELSTAND_GESICHERT = '⚠️ Dein Spielstand ließ sich nicht lesen. Das Spiel beginnt neu, eine Kopie des alten liegt im Browser unter „mini-adam-tesla-navi-v1-kaputt“.';
+/**
+ * Der Spielstand ließ sich nicht lesen (save.js saveRescued): Das Spiel beginnt neu, die Kopie liegt im Browser unter
+ * key – oder ließ sich nicht sichern (key null, Speicher voll; Audit 11, Befund B6).
+ */
+/** Speichern scheitert (src/ui/speicherhinweis.js; Audit 11, Befund B1): Die Zeile steht unten rechts am Rand. */
+export const SPIELSTAND_NICHT_GESPEICHERT = '⚠️ Spielstand wird nicht gespeichert – der Speicher des Browsers ist voll oder gesperrt.';
+export const SPIELSTAND_GESICHERT = (key) =>
+  key
+    ? `⚠️ Dein Spielstand ließ sich nicht lesen. Das Spiel beginnt neu, eine Kopie des alten liegt im Browser unter „${key}“.`
+    : '⚠️ Dein Spielstand ließ sich nicht lesen. Das Spiel beginnt neu – eine Kopie ließ sich nicht sichern, der Speicher des Browsers ist voll.';
 
 // Abspann-Crew
 /**

@@ -89,6 +89,7 @@ export class Radio {
     this.justEnded = false; // true nur im onChange, das das Ende eines Lieds meldet
     this.cueNext = false; // true: das nächste Lied nach einem Lied wartet auf seine Ansage (im laufenden Stream, main.js)
     this.tuned = 0; // zählt jedes Umschalten (tune): release(tuned) gilt nur für das Lied, dessen Ansage es war
+    this.held = false; // die Seite ist im Hintergrund (hold): Kein Weg startet das Gerät, hold(false) steigt ein
   }
 
   /** Der Sender, der läuft (oder null). */
@@ -165,14 +166,27 @@ export class Radio {
     try {
       this.el.currentTime = 0;
     } catch {}
+    // (im Hintergrund beginnt das Lied erst mit der Rückkehr, hold(false))
+    if (this.held) {
+      this.el.pause?.();
+      this.onChange?.(this);
+      return;
+    }
     const n = this.attempt;
     const p = this.el.play?.();
     if (p && p.catch) p.catch((e) => unterbrochen(e) || this.failed(n));
     this.onChange?.(this);
   }
 
-  /** Seite im Hintergrund (on) oder wieder da: anhalten, danach wieder live einsteigen. */
+  /**
+   * Seite im Hintergrund (on) oder wieder da: anhalten, danach wieder live einsteigen. Solange sie im Hintergrund ist
+   * (held), startet kein Weg das Gerät – weder die Freigabe nach der Ansage (release) noch die nächste Adresse nach
+   * einem Fehler oder ein Umschalten (play). (Audit 11 R11-D1, 19.12.2026: Begann in einem anderen Tab ein Stream,
+   * endete der verborgene – Game.end gibt das Lied frei, das auf seine Ansage wartete, radioFrei –, und Bananensaft
+   * Boost spielte im verborgenen Tab los, über dem Stream im anderen.)
+   */
   hold(on) {
+    this.held = !!on;
     if (this.index < 0 || !this.el) return;
     if (on) this.el.pause?.();
     else if (this.status === 'kein Empfang' || this.status === 'ansage') return;
@@ -246,15 +260,28 @@ export class Radio {
     ).finally(() => (this.freiOffen = false));
   }
 
+  /**
+   * Die Adresse this.url des Senders starten: Jeder Versuch hat seine vollen RADIO.wait Sekunden (since). (Audit 11
+   * R10-T2, 19.12.2026: Beim Wiedereinstieg nach dem Hintergrund, hold, lief since seit dem Umschalten weiter – nach
+   * mehr als RADIO.wait Sekunden Empfang galt der Sender im ersten Bild als „sucht zu lange“, sprang auf die nächste
+   * Adresse und nach der dritten Rückkehr in den Tab auf „kein Empfang“.)
+   */
   play() {
     const S = this.station;
     if (!S) return;
     this.geraet();
     this.status = 'sucht';
+    this.since = 0;
     this.el.muted = this.stumm;
     this.el.volume = this.level = 0;
     this.el.src = S.urls[this.url];
     const n = ++this.attempt;
+    // (im Hintergrund nur die Adresse: Gestartet wird mit der Rückkehr, hold(false))
+    if (this.held) {
+      this.playing = null;
+      this.el.pause?.();
+      return;
+    }
     const p = (this.playing = this.el.play?.());
     if (p && p.catch) p.catch((e) => unterbrochen(e) || this.failed(n));
   }

@@ -686,6 +686,21 @@ export class Trip {
   get section() {
     return this.cur.at(this.s);
   }
+  /**
+   * Das Land an der Stelle s des eigenen Wegs (voraus, soweit er gebaut ist): wie country, wenn der Wagen dort ist –
+   * auf einem Abschnitt mit Grenze (border) vor borderS das Land davor, dahinter das danach, sonst das Land seines
+   * Knotens. Was die Fahrt voraus am Rand bestellt (Baustelle, Blitzer-Zone), sieht aus wie das Land, in dem es steht
+   * (Audit 11, Befund R5-A1: bestellt wurde mit dem Land des Wagens – eine Baustelle 1300 m voraus hinter der Grenze
+   * von Singen nach Schaffhausen trug die gelben Linien Deutschlands statt der orangen der Schweiz). path: ein anderer
+   * Weg als der eigene (ein Abzweig voraus, auf dem die Kurvenschilder stehen, world/kit/curvesigns.js).
+   */
+  countryAt(s, path = this.cur) {
+    const c = path.at(s);
+    if (!c) return this.country;
+    if (c.borderS !== undefined) return s < c.borderS ? c.borderFrom : c.borderTo;
+    const n = c.node >= 0 ? nodes[c.node] : null;
+    return (n && n.cc) || this.country;
+  }
 
   /**
    * Einmal pro Bild: Spielerposition melden. Liefert die Ereignisse dieses Schritts.

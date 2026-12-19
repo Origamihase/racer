@@ -1,0 +1,113 @@
+// Prüfstand der Touch-Bedienung (npm test): die echten TouchControls (src/ui/touch.js) und die Knöpfe am Rand, wie
+// main.js sie baut (TOUCH_BUTTONS über Input.bindTouch), auf einem kleinen DOM mit Ereignissen, die zu den Eltern
+// aufsteigen. Reines Node, ohne Browser.
+//
+//   node tools/touch-test.mjs [--verbose]
+import { installHud, Knoten, all } from './lib/fakedom.mjs';
+import { Input } from '../src/input.js';
+import { TouchControls, TOUCH_BUTTONS } from '../src/ui/touch.js';
+
+const VERBOSE = process.argv.includes('--verbose');
+let checks = 0;
+let fails = 0;
+function check(name, ok, detail = '') {
+  checks++;
+  if (!ok) fails++;
+  if (!ok || VERBOSE) console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ' – ' + detail : ''}`);
+}
+const section = (t) => console.log('\n' + t);
+
+// --- DOM mit Ereignissen: addEventListener merkt sich die Hörer, fire() ruft sie am Ziel und an jedem Vorfahren ----
+const P = Knoten.prototype;
+P.addEventListener = function (type, fn) {
+  (this.ls ||= {})[type] ||= [];
+  this.ls[type].push(fn);
+};
+P.insertBefore = function (c, ref) {
+  this.appendChild(c);
+  if (ref) {
+    this.kids.splice(this.kids.indexOf(c), 1);
+    this.kids.splice(this.kids.indexOf(ref), 0, c);
+  }
+  return c;
+};
+P.setPointerCapture = P.releasePointerCapture = () => {};
+function fire(target, type, props = {}) {
+  const e = { type, target, timeStamp: 0, clientX: 0, clientY: 0, pointerId: 1, cancelable: true, defaultPrevented: false, ...props };
+  e.preventDefault = () => (e.defaultPrevented = true);
+  for (let n = target; n; n = n.parentNode) for (const fn of n.ls?.[type] || []) fn(e);
+  return e;
+}
+const body = installHud({ width: 667, height: 375 });
+document.addEventListener = () => {};
+
+/** Eine Bedienung wie in main.js: .touch mit den Knöpfen am Rand, dann TouchControls. */
+function build() {
+  const input = new Input();
+  const root = document.createElement('div');
+  root.className = 'touch';
+  for (const t of TOUCH_BUTTONS) {
+    const b = document.createElement('button');
+    b.className = t.cls;
+    b.textContent = t.label;
+    root.appendChild(b);
+    input.bindTouch(b, t.action);
+  }
+  body.appendChild(root);
+  const tc = new TouchControls(root, input);
+  return { input, root, tc };
+}
+
+// --- 1. Kein click nach dem Loslassen (Audit 11, R6-H1) -----------------------------------------------------------
+// Der click, den der Browser nach dem Loslassen an die Stelle des Fingers schickt, trifft, was jetzt dort liegt – nach
+// dem Ende des Streams etwa „Hauptmenü“ oder „Nochmal“ im Abspann. preventDefault auf touchend verhindert ihn: Das muss
+// für jedes Element der Touch-Bedienung gelten, in beiden Bedienungen (Wischen und Tasten).
+section('1. touchend auf jedem Element der Touch-Bedienung ohne nachgeschickten click');
+for (const mode of ['wischen', 'tasten']) {
+  const { root, tc } = build();
+  tc.configure({ touchMode: mode, cruise: false });
+  const els = all(root).filter((n) => n.tag !== '#text');
+  let n = 0;
+  for (const el of els) {
+    const e = fire(el, 'touchend');
+    n++;
+    check(`${mode}: touchend auf ${el.tag}.${el.className.split(' ').join('.')} verhindert den click`, e.defaultPrevented);
+  }
+  check(`${mode}: Pedale, Lenkknöpfe, Lenkfläche und Knöpfe am Rand geprüft`, n >= TOUCH_BUTTONS.length + 6, `${n} Elemente`);
+}
+
+// --- 2. Ein Knopf ist erst los, wenn der letzte Finger sich hebt (Audit 11, R6-H3) ----------------------------------
+// Zwei Finger auf demselben Pedal oder Lenkknopf: Hebt sich der erste, drückt der zweite weiter. Jede Art des Hebens
+// (pointerup, pointercancel, lostpointercapture – die kommt nach pointerup noch einmal für denselben Finger), und
+// nach dem Zurücksetzen (Pause, Drehen) hält kein Finger von vorher den Knopf.
+section('2. Zwei Finger auf einem Knopf');
+{
+  const { input, tc } = build();
+  tc.configure({ touchMode: 'tasten', cruise: false });
+  const held = (k) => (k === 'left' ? input.sk.dir === -1 : k === 'right' ? input.sk.dir === 1 : input.touch[k]);
+  const btn = { left: tc.left, right: tc.right, gas: tc.gas, brake: tc.brake };
+  for (const [k, b] of Object.entries(btn)) {
+    for (const lift of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      fire(b, 'pointerdown', { pointerId: 11 });
+      fire(b, 'pointerdown', { pointerId: 12 });
+      fire(b, lift, { pointerId: 11 });
+      if (lift === 'pointerup') fire(b, 'lostpointercapture', { pointerId: 11 });
+      check(`${k}: erster von zwei Fingern hebt sich (${lift}) – noch gedrückt`, held(k) && b.classList.contains('down'));
+      fire(b, lift, { pointerId: 12 });
+      check(`${k}: auch der zweite hebt sich (${lift}) – los`, !held(k) && !b.classList.contains('down'));
+    }
+    // Zurücksetzen mit einem Finger auf dem Knopf, danach drückt ein neuer: Das Heben des alten lässt ihn nicht los,
+    // das des neuen schon
+    fire(b, 'pointerdown', { pointerId: 21 });
+    tc.reset();
+    check(`${k}: Zurücksetzen lässt los`, !held(k));
+    fire(b, 'pointerdown', { pointerId: 22 });
+    fire(b, 'pointerup', { pointerId: 21 });
+    check(`${k}: Finger von vor dem Zurücksetzen hebt sich – der neue drückt weiter`, held(k));
+    fire(b, 'pointerup', { pointerId: 22 });
+    check(`${k}: neuer Finger hebt sich – los`, !held(k));
+  }
+}
+
+console.log(`\n${checks} Prüfungen, ${fails} Fehler`);
+process.exit(fails ? 1 : 0);

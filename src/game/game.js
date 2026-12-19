@@ -5,7 +5,7 @@
 // und hängen ihre Methoden an Game an (attachParts, unten). Der Akku ist eine eigene Klasse (akku.js, this.akku).
 import {
   CHAT, BOTS, BOARD, JOB_TEMPLATES, REPARATUR, CREW, INCOME, viewerName, fillTemplate, alterReaction, berufFor, fmtBetrag, PARTYPEOPLE,
-  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET,
+  frontalCost, damageCost, BUSSGELD, RADIO_LINES, RADIO_ANSAGE, CHAT_CITIES, VERHAFTET, upgradeStufen,
 } from '../data.js';
 import { clamp, rand, chance, pick, shuffle, fmtCent, fmtEuro, fmtClock } from '../util.js';
 import { zufallKeim, folge } from '../zufall.js';
@@ -27,7 +27,7 @@ import { Kaugummi } from './kaugummi.js';
 import { Baustelle, BAUSTELLE } from './baustelle.js';
 import { BAU_LEN } from '../world/baustelle-plan.js';
 import { Verkehrsmuster } from './muster.js';
-import { startMemory, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
+import { startMemory, stempelStream, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
 import { Akku } from './akku.js';
 import { Studio } from './studio.js';
 import { Durchsagen, DS } from './durchsagen.js';
@@ -84,6 +84,22 @@ export const ABSPANN_STOP = { steer: 0, throttle: 0, brake: 0.5, horn: false, wi
 export function abspannFahrt(dt, t, p, traffic, wet) {
   p.update(dt, ABSPANN_STOP, { wet });
   for (const e of traffic.update(dt, t, p, { difficulty: 0.2, leftOpen: false, rain: wet })) if (e.type === 'crash') p.collide(e, false);
+}
+
+/**
+ * Rempler des Gegenverkehrs abseits der Autobahn (world/xxl/gegenverkehr.js, ein Bild; main/fahrt.js xxlStep): In der
+ * Fahrt zählen sie (zaehlt: Game.onCrash), sonst – im Abspann – trennt sie Player.collide wie abspannFahrt den Verkehr
+ * der Autobahn, ohne Karosserie-Punkt. (Audit 11, R9-V1, 19.12.2026: Außerhalb der Fahrt wurden sie verworfen; endete
+ * der Stream, während der Tesla in der Gegenspur rollte – Streamabbruch beim Überholen, der letzte Rempler seitlich an
+ * einem Entgegenkommenden –, fuhr er mit der halben Bremse des Abspanns 4,4 m in den nächsten hinein und blieb dort
+ * stecken, vor der Orbit-Kamera.)
+ */
+export function gegenRempler(game, p, events, zaehlt) {
+  for (const e of events) {
+    if (e.type !== 'crash') continue;
+    if (zaehlt) game.onCrash(e);
+    else p.collide(e, false);
+  }
 }
 
 export class Game {
@@ -168,9 +184,14 @@ export class Game {
    * Leiser mit dem Autoradio (main.js radio.update, RADIO.duck): solange OMI oder das Sprachstudio sprechen oder
    * BrunnenTV läuft – nur im laufenden Stream. (Audit 8, Befund S3, 16.12.2026: Nach dem Ende steht die Spielzeit; der
    * Abschiedssatz OMIs hielt game.t < voiceUntil für immer wahr, und das Radio blieb im Abspann und im Titel leise)
+   * (Audit 11 R4-Q4: Das Sprachstudio setzt für seine Sätze nur studio.until, nicht voiceUntil – unter Stimmungsansage,
+   * Gruß, Dank, Lob, Tipp und „Keine Gebote“ blieb das Radio laut.)
+   * (Audit 11 R5-U1: voiceUntil und studio.until schätzen das Ende ab dem Einreihen; wartete ein Satz hinter einem
+   * anderen – OMI hinter dem Studio, die Ausfahrt hinter dem Wischer –, war sein Rest wieder laut. Darum auch, solange
+   * die Sprachausgabe wirklich spricht: speech.busy.)
    */
   get radioDuck() {
-    return this.running && (this.t < this.voiceUntil || !!this.tv);
+    return this.running && (this.t < this.voiceUntil || this.t < this.studio.until || !!this.speech.busy || !!this.tv);
   }
 
   // ------------------------------------------------------------------------
@@ -179,7 +200,8 @@ export class Game {
     // weiter (main.js startRun), die Ansage aber endet mit dem alten
     this.radioFrei();
     this.save = save;
-    const up = save.upgrades || {};
+    // (je Artikel höchstens die letzte Stufe, data.js upgradeStufen)
+    const up = upgradeStufen(save.upgrades);
     this.up = up;
     const p = this.player;
     p.reset(up);
@@ -262,6 +284,8 @@ export class Game {
     // das Gedächtnis des Sprachstudios (gedaechtnis.js): nach der Begrüßung erinnert es an frühere Streams, und fällt
     // der Streckenrekord aller Streams, sagt es das einmal
     const memo = startMemory(save);
+    // (… und merkt sich danach diesen Stream als den letzten: Beim nächsten Start nennt es nur dessen Folgen)
+    stempelStream(save, this.streamT);
     this.later(MEMORY_AT, () => this.studio.remember(memo));
     // die Sammlung (data-sammlung.js): Einmal je Stream schreibt jemand etwas zu einem Stück, das schon in der Vitrine
     // steht – stehen Kaktus und Papagei beide darin, unterhalten sie sich
@@ -1285,18 +1309,25 @@ export class Game {
     return (this.clock - 18 * 60) * 60;
   }
 
+  /**
+   * Das Tempolimit, das hier gilt (km/h wie der Tacho, auch wo die Schilder mph zeigen), oder null: in der Blitzer-Zone
+   * 120, in der Baustelle 80, sonst das der Straße (Ort 50, Rampe 80, Landstraße 100).
+   * (Audit 8, Befund N3, 16.12.2026: Die Baustelle stellt ihr eigenes Schild auf, BAUSTELLE.limit Meter vor der
+   * Verengung, und 20 m hinter ihrem Ende das Ende-Schild (baustelle.js maybeStart) – der Bildschirm zeigte dazwischen
+   * nur das Limit der Straße, auf der Autobahn also keins. Jetzt gilt die 80 genau zwischen ihren beiden Schildern.)
+   */
+  limitHier() {
+    const p = this.player;
+    const Z = this.bau.zone;
+    const bau = !!Z && p.s > Z.s0 - BAUSTELLE.limit && p.s < Z.s0 + BAU_LEN + 20;
+    return this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
+  }
+
   /** Daten für den Mittelbildschirm. */
   screenState() {
     const p = this.player;
     const W = this.weather;
-    // das Tempolimit, das hier gilt: in der Blitzer-Zone 120, in der Baustelle 80, sonst das der Straße (Ort 50, Rampe 80,
-    // Landstraße 100) – in km/h wie der Tacho, auch wo die Schilder mph zeigen
-    // (Audit 8, Befund N3, 16.12.2026: Die Baustelle stellt ihr eigenes Schild auf, BAUSTELLE.limit Meter vor der
-    // Verengung, und 20 m hinter ihrem Ende das Ende-Schild (baustelle.js maybeStart) – der Bildschirm zeigte dazwischen
-    // nur das Limit der Straße, auf der Autobahn also keins. Jetzt gilt die 80 genau zwischen ihren beiden Schildern.)
-    const Z = this.bau.zone;
-    const bau = !!Z && p.s > Z.s0 - BAUSTELLE.limit && p.s < Z.s0 + BAU_LEN + 20;
-    const limit = this.blitzer && p.s > this.blitzer.limitS && p.s < this.blitzer.endS ? 120 : bau ? BAUSTELLE.zone : p.limits.posted || null;
+    const limit = this.limitHier();
     return {
       dark: W.level > 0.45,
       battery: p.battery,

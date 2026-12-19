@@ -33,8 +33,10 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mulberry32 } from '../src/util.js';
 import { Tabs, TAB_LOCK } from '../src/main/tabs.js';
-import { loadSave, resetSave, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN } from '../src/save.js';
+import { speicherFehlt } from '../src/ui/speicherhinweis.js';
+import { loadSave, resetSave, SAVE_KEY, PENDING_LIVE_MS, DEFAULT_SAVE, VV_SPAN, countEpisode } from '../src/save.js';
 import { STAMM } from '../src/data.js';
+import { stempelStream } from '../src/game/gedaechtnis.js';
 
 // der Stammgast, den jeder Stream zählt (stamm.js: nur Namen aus STAMM bleiben im Spielstand)
 const GAST = STAMM[0].name;
@@ -83,6 +85,9 @@ class Welt {
     this.ausgaben = 0;
     this.besuche = {};
     this.stamm = 0;
+    // der Beginn jedes Streams, den eine Seite seit dem letzten Zurücksetzen begonnen hat (game.start stempelStream):
+    // Der letzte Stream im Spielstand ist einer davon oder unbekannt (Audit 11 R5-K1)
+    this.stempel = new Set();
     this.seq = 0;
     const w = this;
     welt = this;
@@ -360,6 +365,7 @@ class Welt {
     this.ausgaben = 0;
     this.besuche = {};
     this.stamm = 0;
+    this.stempel = new Set();
   }
 
   /** Was gebucht sein muss: jeder Stream einmal, mit den Zahlen vom Ende oder seines letzten Zwischenstands. */
@@ -455,6 +461,10 @@ class Seite {
     const e = st[GAST] || (st[GAST] = { n: 0, m: 0, b: 0, towns: [] });
     e.n++;
     this.stammOffen++;
+    // (game.start merkt sich auch den Beginn des Streams, gedaechtnis.js – eine eigene Zahl je Stream)
+    rec.t = 1_000_000 + this.w.streams.length;
+    stempelStream(this.save, rec.t);
+    this.w.stempel.add(rec.t);
   }
   // main.js buy: mit dem neuesten Guthaben entscheiden (fresh), dann kaufen und schreiben
   kaufen(id, preis) {
@@ -493,6 +503,8 @@ class Seite {
     const a = this.save.album;
     a.n++;
     a.list.push({ n: a.n, p: ort });
+    // (wie album.js addEpisode: die Zusammenfassung der ganzen Reise zählt mit – Audit 11, Befund L1)
+    countEpisode(a, a.list.at(-1));
     this.tabs.write();
   }
   drive(money, distance, rnd = Math.random) {
@@ -556,6 +568,7 @@ function balanced(w, was) {
   ok(s.stats.runs === e.runs, `${was}: ${s.stats.runs} Streams gezählt statt ${e.runs}`);
   ok(near(s.stats.reiseKm * 1000, e.distance), `${was}: ${(s.stats.reiseKm * 1000).toFixed(1)} Reisemeter statt ${e.distance}`);
   ok(s.stats.naviReached === e.naviReached && s.stats.crashes === e.crashes, `${was}: Ziele/Rempler ${s.stats.naviReached}/${s.stats.crashes} statt ${e.naviReached}/${e.crashes}`);
+  ok(s.letzterStream === null || w.stempel.has(s.letzterStream), `${was}: letzter Stream ${s.letzterStream} – keine Seite hat ihn seit dem Zurücksetzen begonnen`);
   ok(!w.errors.length, `${was}: Fehler ${w.errors.map((x) => x.message).join(' | ')}`);
 }
 
@@ -916,6 +929,27 @@ for (const mode of MODES) {
         await finish(w, `${L}, Kauf gegen Buchung im selben Augenblick`);
       }
     }
+  }
+  // der letzte Stream (save.letzterStream, gedaechtnis.js; Audit 11 R5-K1, 19.12.2026): B schreibt den Beginn seines
+  // Streams (mit dem ersten Zwischenstand) im selben Augenblick, in dem A seinen abrechnet (A kennt ihn noch nicht und
+  // schreibt darüber hinweg) – danach steht der Beginn von B im Spielstand, nicht der von A und nicht keiner, und die
+  // Buchung von A ist auch da
+  {
+    const w = new Welt(mode);
+    const a = await w.open('a');
+    await w.act(a, () => a.start());
+    await w.act(a, () => a.drive(30, 300));
+    await w.act(a, () => a.interim());
+    const b = await w.open('b');
+    await w.idle();
+    await w.act(b, () => b.start());
+    await w.act(b, () => b.interim());
+    await w.act(a, () => a.end(), true);
+    await w.idle();
+    const tB = b.game.rec.t;
+    ok(stored().letzterStream === tB && b.save.letzterStream === tB && a.save.letzterStream === tB && stored().wallet === 30, `${L}: B beginnt, während A abrechnet: letzter Stream ${stored().letzterStream} (A ${a.save.letzterStream}, B ${b.save.letzterStream}) statt ${tB}, ${stored().wallet} € statt 30`);
+    await w.act(b, () => b.end());
+    await finish(w, `${L}, Beginn gegen Buchung im selben Augenblick`);
   }
   // c) ohne Sperren: Zwei Tabs im Titel buchen den Zwischenstand einer verlassenen Seite im selben Augenblick – er zählt
   //    einmal (mit Sperren bekommt die Sperre der Seite immer nur einer)
@@ -1401,7 +1435,10 @@ for (const mode of MODES) {
   // ohne offenen Stream zu oder wird eingefroren: Beim Verlassen schreibt sie ihn. (Vorher schrieb sie ohne Stream nur,
   // was dem Stand im Speicher fehlte, seit ein anderer darüber geschrieben hatte – nicht, was nie hineinkam. Gegenstück:
   // mit offenem Stream.)
-  for (const [weg, stream] of [['zu', false], ['eingefroren', false], ['zu, Stream offen', true]]) {
+  // (Audit 11, Befund B1, 19.12.2026: Solange Speichern scheitert, steht der Hinweis am Rand – speicherhinweis.js –, und
+  // er geht, sobald ein Schreibvorgang wieder durchkommt; der bringt mit, was vorher nicht in den Speicher kam. Vorher
+  // lief alles still weiter. Variante „nächster Schreibvorgang“: die Seite bleibt offen und schreibt etwas Neues.)
+  for (const [weg, stream] of [['zu', false], ['eingefroren', false], ['zu, Stream offen', true], ['nächster Schreibvorgang', false], ['nächster Zwischenstand', true]]) {
     const was = `${L}: Speicher voll, dann wieder frei, dann ${weg}`;
     const w = new Welt(mode);
     const setItem = globalThis.localStorage.setItem;
@@ -1415,8 +1452,14 @@ for (const mode of MODES) {
     a.voll = true;
     await w.act(a, () => a.besuchen('Hanau'));
     ok(!stored().visits.Hanau && a.tabs.log.some((d) => d.n === undefined), `${was}: Der Besuch kam doch in den Speicher – der Fall prüft nichts`);
+    ok(a.tabs.failed === true && speicherFehlt() === true && a.save.visits.Hanau === 1, `${was}: Speichern scheitert still (failed ${a.tabs.failed}, Hinweis ${speicherFehlt()}, Besuch im Spielstand der Seite ${a.save.visits.Hanau})`);
     a.voll = false;
-    if (weg === 'eingefroren') {
+    if (weg === 'nächster Schreibvorgang' || weg === 'nächster Zwischenstand') {
+      if (weg === 'nächster Schreibvorgang') await w.act(a, () => a.besuchen('Fulda'));
+      else await w.act(a, () => a.interim());
+      ok(stored().visits.Hanau === 1 && (weg !== 'nächster Schreibvorgang' || stored().visits.Fulda === 1) && a.tabs.failed === false && speicherFehlt() === false, `${was}: ${JSON.stringify(stored().visits)}, failed ${a.tabs.failed}, Hinweis ${speicherFehlt()} – der Besuch aus der vollen Zeit fehlt oder der Hinweis bleibt`);
+      await w.close(a);
+    } else if (weg === 'eingefroren') {
       await w.freeze(a);
       w.kill(a);
     } else await w.close(a);
@@ -1626,7 +1669,7 @@ for (const mode of MODES) {
             const era = q.save.era;
             const nr = q.save.album.n + 1;
             q.folge(q.name);
-            items.push({ era, kind: 'folge', v: nr });
+            items.push({ era, kind: 'folge', v: nr, ort: q.name });
           },
         ];
       }
@@ -1714,7 +1757,7 @@ for (const mode of MODES) {
     await w.open('zuletzt');
     await w.idle(rnd);
     const s = stored();
-    const soll = { wallet: 0, visits: {}, upgrades: {}, album: 0 };
+    const soll = { wallet: 0, visits: {}, upgrades: {}, album: 0, orte: {} };
     const nummern = new Set();
     for (const it of items.filter((x) => x.era === s.era)) {
       if (it.kind === 'geld') soll.wallet += it.v;
@@ -1723,13 +1766,18 @@ for (const mode of MODES) {
         soll.upgrades[it.v.id] = (soll.upgrades[it.v.id] || 0) + 1;
       }
       if (it.kind === 'besuch') soll.visits[it.v] = (soll.visits[it.v] || 0) + 1;
-      if (it.kind === 'folge') nummern.add(it.v);
+      if (it.kind === 'folge') {
+        nummern.add(it.v);
+        // (die Zusammenfassung des Albums zählt jede Folge, die eine Seite aufnahm, genau einmal – auch die beiden, die
+        // dieselbe Nummer bekamen und von denen die Liste eine behält: Audit 11, Befund L1)
+        soll.orte[it.ort] = (soll.orte[it.ort] || 0) + 1;
+      }
     }
     soll.wallet = Math.round(soll.wallet * 100) / 100;
     soll.album = nummern.size;
     const sortiert = (o) => JSON.stringify(Object.entries(o).filter(([, v]) => v).sort());
-    const ist = { wallet: s.wallet, visits: s.visits, upgrades: s.upgrades, album: s.album.list.length };
-    const recht = (streams || near(ist.wallet, soll.wallet)) && sortiert(ist.visits) === sortiert(soll.visits) && sortiert(ist.upgrades) === sortiert(soll.upgrades) && ist.album === soll.album;
+    const ist = { wallet: s.wallet, visits: s.visits, upgrades: s.upgrades, album: s.album.list.length, orte: s.album.orte };
+    const recht = (streams || near(ist.wallet, soll.wallet)) && sortiert(ist.visits) === sortiert(soll.visits) && sortiert(ist.upgrades) === sortiert(soll.upgrades) && ist.album === soll.album && sortiert(ist.orte) === sortiert(soll.orte) && sortiert(s.album.ziele) === sortiert(soll.orte) && sortiert(s.album.z) === sortiert(nummern.size || Object.keys(soll.orte).length ? { an: Object.values(soll.orte).reduce((x, y) => x + y, 0) } : {});
     const was = `${label(mode)}, Zufallsablauf mit Zurücksetzen ${seed} (bis ${tabs} Tabs${streams ? ', mit Streams' : ''}${w.lag ? ', Ereignisse verspätet' : ''})`;
     ok(recht, `${was}: Im Speicher ${JSON.stringify(ist)} statt ${JSON.stringify(soll)}`);
     ok(!w.errors.length, `${was}: Fehler ${w.errors.map((x) => x.message).join(' | ')}`);

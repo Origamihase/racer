@@ -2186,6 +2186,8 @@ export class Traffic {
   /** Megafon-Durchsage: Autos vor dem Spieler machen Platz. */
   megafon(player) {
     let n = 0;
+    // (nur der Verkehr der Autobahn, auf der Mini Adam fährt – siehe police)
+    if (this.passive && !this.rampe) return n;
     const R = this.hin;
     R.cars = this.cars;
     const P = (R.P = this.lage(player));
@@ -2299,6 +2301,13 @@ export class Traffic {
 
   /** Polizei Gifhorn kommt von hinten auf der Überholspur. */
   police(sPlayer, text, vPlayer = 0) {
+    // Nur auf der Autobahn, auf der Mini Adam fährt (auf der Rampe an ihrem Ende noch: rampe). Audit 11, R9-V2,
+    // 19.12.2026: Die Sammelaktion „Ehrenrunde der Polizei Gifhorn“ endet auch auf der Landstraße, im Ort oder im
+    // Ladepark – dann kam die Polizei auf den passiven Verkehr einer Autobahn, die gerade niemand sieht: 14 s Martinshorn
+    // aus einem unsichtbaren Streifenwagen, und der Chat schrieb über sie (Testfahrt 11.12.2026: „Ich höre oft eine
+    // Polizeisirene, aber sehe keine Polizei“). Ebenso das Megafon: Es schickte Wagen dieser Autobahn zur Seite, und der
+    // Rand meldete sie („2 Fahrzeuge machen Platz“).
+    if (this.passive && !this.rampe) return null;
     this.policeText = text;
     // einzige Rücksicht auf die freigeschaltete Spur: Dort säße sie Mini Adam sonst im Nacken
     const lane = this.leftOpen ? 1 : 0;

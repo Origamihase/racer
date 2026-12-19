@@ -6,6 +6,7 @@ import { fmtEuro } from '../util.js';
 import { places, stateOfNode } from '../map/graph.js';
 import { fmtRoad, fmtDistance } from '../map/navroute.js';
 import { goalName } from '../world/kit/layout.js';
+import { episodesByPlace } from './album.js';
 
 /**
  * Wohin ein Bieter will: Gewicht eines Orts = Etappe × Bekanntheit × Neuheit (der Eigentümer am 29.11.2026:
@@ -146,12 +147,15 @@ export class WorldNavi {
   }
 
   /**
-   * Neuer Stream. album: die Folgen früherer Streams (save.album.list, Einträge mit p = Ortsschlüssel) – der Chat weiß,
-   * wo Mini Adam schon BrunnenTV gemacht hat (siehe ETAPPEN frueher).
+   * Neuer Stream. album: das Album früherer Streams (save.album) – der Chat weiß, wo Mini Adam schon BrunnenTV am
+   * Navi-Ziel gemacht hat (siehe ETAPPEN frueher), über die ganze Reise (album.js episodesByPlace; Audit 11, Befund L1:
+   * vorher aus der Liste, die nur die jüngsten ALBUM_MAX Folgen behält).
    */
   reset(album = null) {
-    this.earlier = new Map();
-    if (album && Array.isArray(album.list)) for (const e of album.list) if (e && e.p && !e.w) this.earlier.set(e.p, (this.earlier.get(e.p) || 0) + 1);
+    // (ein Album ohne Zusammenfassung – nur in Prüfständen, der Spielstand hat sie seit dem Laden – zählt seine Liste)
+    const summe = album && album.ziele && typeof album.ziele === 'object';
+    this.earlier = summe ? episodesByPlace(album, { ziele: true }) : new Map();
+    if (!summe && album && Array.isArray(album.list)) for (const e of album.list) if (e && e.p && !e.w) this.earlier.set(e.p, (this.earlier.get(e.p) || 0) + 1);
     this.bid = 0;
     // Ein Cent mehr (game/memes.js CENT_MEHR): derselbe Bieter bot für dasselbe Ziel noch einmal einen Cent mehr. Er
     // zählt zum Gebot (gebot), die Zehner der Auktion bleiben Zehner; das nächste Gebot legt auf bid auf

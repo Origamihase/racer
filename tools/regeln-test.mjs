@@ -115,6 +115,39 @@ for (const r of REGELN) {
 const BEISPIELE = ['Malte grüßt', 'NOMI sagt', 'das Plüschtier', 'Frau Leber sagt', 'der Zukunftsadam', 'Herzinfarkt-TV', 'Herr Maaßen', 'bei eBay', 'Turbo-Tina sagt', 'Dagegen zahlen', 'Größte Spende', 'Hallo undefined!'];
 REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausser({ text: BEISPIELE[i] })), `Regel „${r.name}“ erkennt ihr eigenes Beispiel nicht`));
 
+// Mini Adam schreibt nie im Chat (Eigentümer 08.12.2026): Adams eigene Sätze kommen nur als Zitat in „…“ vor. Audit 11
+// R4: Ein Zuschauer schrieb „Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben“ ohne Anführungszeichen
+// – Adams Satz aus data-chat.js, als spräche er selbst. Gesucht wird jede Zeichenkette, die außerhalb von „…“ in der
+// Ich-Form spricht und mindestens 80 % der Wörter (ab vier Buchstaben) eines Zitats aus „…“ enthält (Zitate mit
+// mindestens fünf solchen Wörtern). Was so sprechen darf, steht mit Grund in ICH_DARF.
+{
+  const ICH_DARF = {
+    'Mach mich billiger, ich koste acht Euro! 🌵': 'das Sammelstück spricht selbst (data-sammlung.js)',
+    'BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.': 'OMI spricht (brunnentexte.js ECHT_SAETZE.omi)',
+  };
+  const woerter = (x) => x.toLowerCase().replace(/[^a-zäöüß ]/g, ' ').split(/\s+/).filter((w) => w.length >= 4);
+  const ich = /\b(ich|mir|mich|mein\w*)\b/i;
+  const sprech = texte.filter((t) => /^src\/(data[\w-]*\.js$|game\/)/.test(t.datei));
+  const zitate = [];
+  for (const t of sprech) for (const m of t.text.matchAll(/„([^“]+)“/g)) {
+    const w = [...new Set(woerter(m[1]))];
+    if (w.length >= 5) zitate.push({ w, q: m[1], wo: `${t.datei}:${t.zeile}` });
+  }
+  const ungequotet = (text) => {
+    const aussen = text.replace(/„[^“]*“/g, ' ').replace(/»[^«]*«/g, ' ');
+    if (!ich.test(aussen) || /^Zitat:/.test(text)) return null;
+    const da = new Set(woerter(aussen));
+    return zitate.find((z) => z.w.filter((w) => da.has(w)).length >= 0.8 * z.w.length) || null;
+  };
+  ok(zitate.length > 300, `nur ${zitate.length} Zitate in „…“ gefunden: liest die Prüfung noch richtig?`);
+  const treffer = sprech.filter((t) => !ICH_DARF[t.text]).map((t) => [t, ungequotet(t.text)]).filter(([, z]) => z);
+  ok(!treffer.length, `Mini Adam schreibt nie im Chat – seine Sätze nur in „…“ (Eigentümer 08.12.):\n${treffer.slice(0, 12).map(([t, z]) => `    ${t.datei}:${t.zeile}  „${t.text.slice(0, 100)}“  ← Zitat ${z.wo} „${z.q.slice(0, 60)}“`).join('\n')}`);
+  for (const x of Object.keys(ICH_DARF)) ok(sprech.some((t) => t.text === x), `ICH_DARF: „${x}“ gibt es nicht mehr – Ausnahme streichen`);
+  // Gegenprobe: die Zeile aus R4 schlägt an, dasselbe als Zitat nicht
+  ok(ungequotet('Es tut mir so leid für alle, die ihre Kanalpunkte drauf gesetzt haben 😅'), 'Gegenprobe: Adams Satz ohne „…“ fällt nicht auf');
+  ok(!ungequotet('Adam: „Die Leute, die ihre Kanalpunkte da drauf gesetzt haben, es tut mir so leid.“'), 'Gegenprobe: Adams Satz als Zitat fällt auf');
+}
+
 // Sperrklinke der Palette (Paket P10 des Umbaus zu „Stylized 3D“, plan/STIL.md): Der Anteil der Farbwerte im Quelltext
 // von Welt, Modellen und Cockpit, die der Palette NICHT folgen (tools/lib/farbinventur.mjs), darf nicht wachsen. Eine
 // neue Farbe kommt aus src/world/kit/palette.js (PAL.…); wer eine eigene braucht (ein echtes Wahrzeichen, ein Schild),

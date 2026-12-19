@@ -2,7 +2,7 @@
 // Rechnung und BrunnenTV.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, CREW, BOARD, HYMNE, VOICES, REISE_AKKU, damageCost, damageCount, ladeKosten, viewerName, viewerNameAt, fillTemplate, BRUNNEN_MEGAFON, BRUNNEN_NOMI, BRUNNEN_DEBATTE, SCHOENER_BRUNNEN, SCHOENNBRUN, STUDIO } from '../../data.js';
-import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto } from '../../util.js';
+import { rand, chance, pick, mulberry32, fmtCent, fmtEuro, fmtNum, fmtKwh, fmtKonto, kontoMinus } from '../../util.js';
 import { damageLine } from '../damage.js';
 import { BONTANA } from '../economy.js';
 import { ZUFRIEDEN } from '../satisfaction.js';
@@ -22,8 +22,12 @@ import { EROEFFNUNG, FRAGE, FRAGE_ANTEIL, ANTWORT_CHAT, KAMERA, RUF_FRUEH } from
 import { ZUSTAND_TEXTE } from '../zustand.js';
 import { FINALE, FINALE_AT, ERZAEHLUNG, FINALE_GRUSS, FINALE_CHAT, FINALE_LACHEN, LACHEN_NACH, FINALE_OMI, isFinale, sucheZeile, visT } from '../finale.js';
 
-/** Sätze, die von laufendem Wasser reden: An einem Brunnen, der aus, leer, gefroren oder kaputt ist, fallen sie weg. */
-const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt/i;
+/**
+ * Sätze, die von laufendem Wasser reden: An einem Brunnen, der aus, leer, gefroren oder kaputt ist, fallen sie weg –
+ * auch, wer seine Strahlen und Fontänen rühmt (die zeigt er dann nicht; Audit 11, Befund R7-N2, 19.12.2026: „Bonjour
+ * Genf! Was für ein Strahl!“ am Jet d’eau, der aus war, „Fontänen aus dem Boden!“ an Bodendüsen ohne Wasser).
+ */
+const NASS = /plätscher|💦|Wasser läuft|spritz|geglänzt|fontän|\bstrahl\b/i;
 
 /** Kratzer von der Leitplanke bisher: jede Schramme (damage.js scraped; gezeichnet sind höchstens drei je Seite). */
 export const scratchMarks = (damage) => damage.scraped || 0;
@@ -784,7 +788,7 @@ export class ZielPart {
     this.tally.kwh = (this.tally.kwh || 0) + kwh;
     if (!this.over) this.ui.money(-euro, 'Ladestrom');
     if (quiet) return { kwh, euro };
-    const left = this.money < 0 ? ` – die Stream-Kasse steht jetzt bei ${fmtKonto(this.money)}.` : ' – auf die Stream-Rechnung.';
+    const left = kontoMinus(this.money) ? ` – die Stream-Kasse steht jetzt bei ${fmtKonto(this.money)}.` : ' – auf die Stream-Rechnung.';
     const where = name ? ` (${name})` : '';
     // im Ausland in der Währung der Säule und umgerechnet: „71,3 kWh × 0,72 CHF/kWh = 51,30 CHF ≈ 55,16 €“
     const sum = price.cur === 'EUR' ? fmtCent(euro) : `${fmtWaehrung(kwh * price.local, price.cur)} ≈ ${fmtCent(euro)}`;
@@ -816,7 +820,7 @@ export class ZielPart {
       return;
     }
     const what = damageCount(b.hits, b.marks, b.front).replace(/ · ([^·]*)$/, ' und $1').replaceAll(' · ', ', ');
-    const left = this.money < 0 ? ` – die Stream-Kasse steht jetzt bei −${fmtCent(-this.money)}.` : ' – bezahlt aus der Stream-Kasse.';
+    const left = kontoMinus(this.money) ? ` – die Stream-Kasse steht jetzt bei ${fmtKonto(this.money)}.` : ' – bezahlt aus der Stream-Kasse.';
     this.bot('james', `Werkstatt-Rechnung für Runde ${b.n}: ${fmtEuro(paid)} für ${what}` + left);
     this.later(1.2, () => this.chat(this.chatLine(CHAT.reparatur)));
   }
@@ -1181,6 +1185,9 @@ export class ZielPart {
     if (besonders) {
       text = besonders;
       tv.reporter = false;
+      // (die Frage „Was ist das für ein Brunnen?“ ist dann nicht gestellt: Der Chat antwortet nicht darauf – Audit 11,
+      // Befund R7-N3, 19.12.2026)
+      tv.fragte = false;
     }
     // Die Kamera gehört nur auf den Brunnen (eroeffnung.js KAMERA): Manchmal bleibt sie zu lange bei Mini Adam, dann
     // ist sein zweiter Satz die Regel (in Polen immer: BrunnenTV Polska); sonst schneidet sie nach der Eröffnung
@@ -1188,7 +1195,9 @@ export class ZielPart {
     const KR = mulberry32((Math.imul(tv.n, 2246822519) ^ Math.imul(tv.place + 3, 3266489917)) >>> 0);
     const plain = !besonders && !tv.rubrik && tv.zustand === 'an' && tv.n > 1;
     const regel = fit(KAMERA.mega);
-    if (tv.sprache?.kamera && besonders) tv.kamera = true;
+    // (in Polen nur, wenn sein zweiter Satz wirklich die Regel auf Polnisch ist: In einer Spezial- oder Fanclub-Folge
+    // grüßt er mit deren Satz, und die Kamera blieb ohne Regel bei ihm – Audit 11, Befund R7-N1, 19.12.2026)
+    if (tv.sprache?.kamera && besonders && tv.sprache.gruss.includes(besonders)) tv.kamera = true;
     else if (plain && regel.length && KR() < KAMERA.anteil) {
       tv.kamera = true;
       text = regel[Math.floor(KR() * regel.length)];

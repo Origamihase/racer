@@ -21,6 +21,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const KEY = 'mini-adam-tesla-navi-v1';
 const box = new Map();
 let locked = false;
+// voll: setItem wirft für jeden Schlüssel, der damit mehr Platz bräuchte (QuotaExceededError)
+let full = false;
 globalThis.localStorage = {
   getItem: (k) => {
     if (locked) throw new Error('gesperrt');
@@ -28,6 +30,7 @@ globalThis.localStorage = {
   },
   setItem: (k, v) => {
     if (locked) throw new Error('gesperrt');
+    if (full && String(v).length > (box.has(k) ? box.get(k).length : 0)) throw new Error('QuotaExceededError');
     box.set(k, String(v));
   },
   removeItem: (k) => {
@@ -35,7 +38,7 @@ globalThis.localStorage = {
     box.delete(k);
   },
 };
-const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon, GONE_MAX } = await import('../src/save.js');
+const { DEFAULT_SAVE, loadSave, storeSave, resetSave, settleStream, settlePending, saveRescued, BROKEN_KEY, BROKEN_KEY_NEU, livePending, PENDING_LIVE_MS, SETTLED_MAX, mergeSave, sameSave, saveDelta, applyDelta, cleanVv, parseSave, PIC_KEY, MEGAFON_PRICE, refundMegafon, GONE_MAX } = await import('../src/save.js');
 const put = (v) => box.set(KEY, typeof v === 'string' ? v : JSON.stringify(v));
 /** Felder der klassischen Autobahn, die kein geladener Stand mehr trägt (save.js RETIRED). */
 const RETIRED = { top: ['mode', 'seenIntro'], best: ['distance'], stats: ['totalKm', 'leftLaneEuro'] };
@@ -87,7 +90,9 @@ const AUSBAU = {
   put(AUSBAU);
   const s = loadSave();
   whole(s, 'Stand des Zweigs');
-  ok(s.wallet === 137.42 && same(s.upgrades, MAIN.upgrades) && same(s.album, ALBUM) && s.megafonRefund === 450, 'Stand des Zweigs: Guthaben, Käufe, Album oder die Erstattung gingen verloren');
+  ok(s.wallet === 137.42 && same(s.upgrades, MAIN.upgrades) && same({ n: s.album.n, list: s.album.list }, ALBUM) && s.megafonRefund === 450, 'Stand des Zweigs: Guthaben, Käufe, Album oder die Erstattung gingen verloren');
+  // (ein Album von vor dem 19.12.2026 bekommt seine Zusammenfassung aus der Liste: Audit 11, Befund L1)
+  ok(same(s.album.orte, { Hanau: 1, Würzburg: 1 }) && same(s.album.ziele, s.album.orte) && same(s.album.z, { an: 2 }), `Stand des Zweigs: Zusammenfassung des Albums ${JSON.stringify({ orte: s.album.orte, ziele: s.album.ziele, z: s.album.z })}`);
   ok(s.best.reise === 187400 && s.best.earned === 96.3 && s.best.viewers === 1804 && s.stats.reiseKm === 412.6 && s.stats.runs === 14 && same(s.visits, AUSBAU.visits) && s.settings.facecam === false && s.settings.volume === 0.35, 'Stand des Zweigs: Rekorde, Kilometer, Orte oder Einstellungen gingen verloren');
   ok(storeSave(s) && same(loadSave(), s), 'Gespeichert und geladen ist nicht mehr derselbe Stand');
   ok(retired(JSON.parse(box.get(KEY))).length === 0, 'Stand des Zweigs: Nach dem Speichern stehen die klassischen Felder noch im Speicher');
@@ -152,6 +157,28 @@ for (const [what, raw] of [
     put({ ...MAIN, jubelOffen: v });
     ok(loadSave().jubelOffen === false, `jubelOffen ${JSON.stringify(v)}: geladen ${JSON.stringify(loadSave().jubelOffen)}`);
   }
+}
+// der Beginn des letzten Streams (save.letzterStream, gedaechtnis.js; Audit 11 R5-K1, 19.12.2026): Ältere Stände kennen
+// ihn nicht – unbekannt (null; das Studio nennt dann keine Folgen „vom letzten Mal“); eine Zahl übersteht Laden und
+// Speichern, alles andere heißt: unbekannt. Zwei Tabs: Wer ihn geändert hat, dessen gilt – auch über saveDelta.
+{
+  put(MAIN);
+  ok(loadSave().letzterStream === null, `Stand ohne letzterStream: geladen ${loadSave().letzterStream}`);
+  ok(DEFAULT_SAVE.letzterStream === null && resetSave().letzterStream === null, 'Neuer Spielstand kennt einen letzten Stream');
+  put({ ...MAIN, letzterStream: 1766140000000 });
+  const s = loadSave();
+  ok(s.letzterStream === 1766140000000 && storeSave(s) && loadSave().letzterStream === 1766140000000, 'Der letzte Stream übersteht Laden und Speichern nicht');
+  for (const v of ['1766140000000', true, {}, [5], NaN]) {
+    put({ ...MAIN, letzterStream: v });
+    ok(loadSave().letzterStream === null, `letzterStream ${JSON.stringify(v)}: geladen ${JSON.stringify(loadSave().letzterStream)}`);
+  }
+  const b = { ...structuredClone(DEFAULT_SAVE), letzterStream: 100 };
+  const o = { ...b, letzterStream: 200 };
+  const t = { ...b, wallet: 5 };
+  for (const [m, wie] of [[mergeSave(b, o, t), 'mergeSave'], [applyDelta(saveDelta(b, o), t), 'saveDelta']]) {
+    ok(m.letzterStream === 200 && m.wallet === 5, `${wie}: letzter Stream dieser Seite geht verloren (${m.letzterStream}, ${m.wallet})`);
+  }
+  ok(mergeSave(b, { ...b, wallet: 7 }, { ...b, letzterStream: 300 }).letzterStream === 300, 'mergeSave: letzter Stream von drüben geht verloren');
 }
 // gesperrter Speicher: Standard laden, Speichern meldet false, nichts wirft
 {
@@ -329,6 +356,7 @@ for (const [what, raw] of [
 // --- Kartendaten: die Hinweise der Höhenquellen gegen die Karte ---------------------------------------------------------
 const { nodes } = await import('../src/map/graph.js');
 const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
+const { startMemory } = await import('../src/game/gedaechtnis.js');
 {
   const cc = new Set(nodes.map((n) => n.cc));
   const north = Math.max(...nodes.map((n) => n.lat));
@@ -369,6 +397,43 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   ok(box.get(BROKEN_KEY) === '42', 'Spielstand, der kein Objekt ist: nicht gesichert');
   box.delete(BROKEN_KEY);
   box.delete(KEY);
+}
+// Zweiter unlesbarer Spielstand (Audit 11, Befund B6, 19.12.2026): Der Titel nannte immer BROKEN_KEY, dort lag aber nur
+// die erste Kopie, und der neue unlesbare Stand wurde gleich überschrieben. Jetzt liegt jeder unlesbare Stand danach im
+// Speicher – die erste Kopie unter BROKEN_KEY, die jüngste unter BROKEN_KEY_NEU –, der Titel nennt den Schlüssel, unter
+// dem die Kopie dieser Sitzung liegt, und ist der Speicher zu voll für eine Kopie, sagt er das.
+{
+  const { SPIELSTAND_GESICHERT } = await import('../src/data.js');
+  box.clear();
+  const texte = ['{"wallet": 111, "li', '{"wallet": 222, "li', '[3]'];
+  const keys = [];
+  for (const t of texte) {
+    put(t);
+    const s = loadSave();
+    keys.push(saveRescued() && saveRescued().key);
+    ok(s.wallet === 0 && saveRescued() && box.get(saveRescued().key) === t, `Unlesbarer Stand ${t}: Die Kopie liegt nicht unter dem Schlüssel, den der Titel nennt (${JSON.stringify(saveRescued())})`);
+    ok(SPIELSTAND_GESICHERT(saveRescued().key).includes(`„${saveRescued().key}“`), `Unlesbarer Stand ${t}: Der Titel nennt nicht den Schlüssel der Kopie`);
+    // (wie main.js gleich nach dem Laden: der neue Stand überschreibt den unlesbaren)
+    ok(storeSave(s), 'Speichern nach einem unlesbaren Stand schlägt fehl');
+    // derselbe Text noch einmal geladen (die Seite lädt neu, bevor sie speichern konnte): keine neue Kopie
+    put(t);
+    loadSave();
+    ok(saveRescued().key === keys.at(-1), `Unlesbarer Stand ${t} zweimal geladen: Kopie unter ${saveRescued().key} statt ${keys.at(-1)}`);
+    storeSave(s);
+  }
+  ok(same(keys, [BROKEN_KEY, BROKEN_KEY_NEU, BROKEN_KEY_NEU]) && box.get(BROKEN_KEY) === texte[0] && box.get(BROKEN_KEY_NEU) === texte[2], `Drei unlesbare Stände nacheinander: ${JSON.stringify({ keys, erste: box.get(BROKEN_KEY), neu: box.get(BROKEN_KEY_NEU) })} – die erste und die jüngste Kopie bleiben`);
+  // Speicher voll: erst weichen Bilder des Albums, dann die Wahrheit im Titel
+  box.clear();
+  put('{"wallet": 333, "li');
+  box.set(PIC_KEY, JSON.stringify({ 1: 'data:image/webp;base64,' + 'A'.repeat(100), 2: 'data:image/webp;base64,' + 'B'.repeat(100) }));
+  full = true;
+  const pics0 = box.get(PIC_KEY).length;
+  loadSave();
+  // (der Speicher nimmt hier nichts, was Platz braucht: Bilder weichen, die Kopie geht trotzdem nicht hinein)
+  ok(saveRescued() && saveRescued().key === null && !box.has(BROKEN_KEY) && (!box.has(PIC_KEY) || box.get(PIC_KEY).length < pics0), `Speicher voll: ${JSON.stringify({ rescued: saveRescued(), bilder: box.has(PIC_KEY) })}`);
+  ok(/nicht sichern/.test(SPIELSTAND_GESICHERT(null)) && !/liegt im Browser/.test(SPIELSTAND_GESICHERT(null)), `Speicher voll: Der Titel sagt ${SPIELSTAND_GESICHERT(null)}`);
+  full = false;
+  box.clear();
 }
 
 // --- Zwei Tabs schreiben zugleich: Änderungen je Tab, Buchführung, Zusammenführen (Folge zu Audit 9, 17.12.2026) -----
@@ -422,8 +487,32 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   const r = mergeSave(ur, hier, zwei);
   ok(r.wallet === 100 - 40 + MEGAFON_PRICE && !('megafon' in r.upgrades), `Megafon zweimal erstattet: ${r.wallet} €, ${JSON.stringify(r.upgrades)}`);
 
+  // die Zusammenfassung des Albums (Audit 11, Befund L1): Zähler wie die Besuche, auch wenn die Liste gekürzt ist – je
+  // Seite eine neue Folge in Hanau, wo die Liste nur noch eine von fünf kennt; über saveDelta und applyDelta wie in tabs.js
+  {
+    const { addEpisode } = await import('../src/game/album.js');
+    const { places } = await import('../src/map/graph.js');
+    const hanau = places.findIndex((p) => p.key === 'Hanau');
+    const b0 = parseSave(JSON.stringify({ ...DEFAULT_SAVE, album: { n: 50, list: [{ n: 50, p: 'Hanau', k: 'a', t: 1, u: 1 }], orte: { Hanau: 5, Fulda: 2 }, ziele: { Hanau: 4, Fulda: 2 }, z: { an: 6, aus: 1 } } }));
+    const o = parseSave(JSON.stringify(b0));
+    const t = parseSave(JSON.stringify(b0));
+    addEpisode(o, { place: hanau, t: 2, clock: 1, zustand: 'aus' });
+    addEpisode(t, { place: hanau, t: 3, clock: 1, way: true });
+    const want = { orte: { Hanau: 7, Fulda: 2 }, ziele: { Hanau: 5, Fulda: 2 }, z: { an: 7, aus: 2 } };
+    const sum = (a) => ({ orte: a.orte, ziele: a.ziele, z: a.z });
+    const sortiert = (x) => JSON.stringify(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).sort())])));
+    const m1 = mergeSave(b0, o, t);
+    const m2 = applyDelta(saveDelta(b0, o), t);
+    ok(sortiert(sum(m1.album)) === sortiert(want) && sortiert(sum(m2.album)) === sortiert(want), `Zusammenfassung des Albums zusammengeführt: ${JSON.stringify(sum(m1.album))} / über saveDelta ${JSON.stringify(sum(m2.album))} statt ${JSON.stringify(want)}`);
+    // (eine Änderung ohne neue Folge – die Erklärung bei der Folge in Valletta – zählt nichts dazu)
+    const v = parseSave(JSON.stringify(b0));
+    v.album.list[0].v = 1;
+    const m3 = applyDelta(saveDelta(b0, v), t);
+    ok(sortiert(sum(m3.album)) === sortiert(sum(t.album)) && m3.album.list.find((e) => e.n === 50).v === 1, `Erklärung bei einer Folge ändert die Zusammenfassung: ${JSON.stringify(sum(m3.album))}`);
+  }
+
   // derselbe Stream auf beiden Seiten gebucht: einmal, mit dem vollständigeren Stand
-  const zs = (money, distance, at, extra = {}) => ({ money, distance, peakViewers: 9, naviReached: 1, crashes: 0, tab: 'a', since: 50, at, ...extra });
+  const zs =(money, distance, at, extra = {}) => ({ money, distance, peakViewers: 9, naviReached: 1, crashes: 0, tab: 'a', since: 50, at, ...extra });
   const basis = kopie();
   // a) hier rechnet sein Tab den Stream ab (fertig), drüben bucht ein anderer Tab im selben Augenblick dessen Zwischenstand
   const fertig = JSON.parse(JSON.stringify(basis));
@@ -584,6 +673,69 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   ok(same(cleanVv({ a: [1, 2], b: [0, 1], c: 'x', d: [2.5, 1], e: [3, -1], '': [1, 1] }), { a: [1, 2] }) && cleanVv([1]) === null && cleanVv(null) === null, 'cleanVv lässt Unbrauchbares stehen');
   ok(parseSave('{"wallet":') === null && parseSave('7') === null, 'parseSave liest Unlesbares');
   box.clear();
+}
+
+// Falsche Typen in Zählern und Rekorden (Audit 11, Befund B2, 19.12.2026): „5“ Streams + 1 wurde „51“, und der Text
+// blieb im Spielstand. Für die ganze Art: jede Zahl im Standard-Spielstand (außer den Einstellungen, die SETTING_OK
+// prüft) und je ein Besuch und ein Kauf, mit Text, null, negativ, true, Objekt, Liste – nach parseSave, einem Stream
+// (settleStream), Speichern und Laden steht dort eine endliche Zahl, ≥ 0 außer dem Guthaben. Ein Text, der eine Zahl
+// ist („5“), gilt als diese Zahl (von Hand geändert: nichts geht verloren).
+{
+  const pfade = [];
+  const walk = (o, pre) => {
+    for (const [k, v] of Object.entries(o)) {
+      if (pre.length === 0 && k === 'settings') continue;
+      if (typeof v === 'number') pfade.push([...pre, k]);
+      else if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, [...pre, k]);
+    }
+  };
+  walk(DEFAULT_SAVE, []);
+  pfade.push(['visits', 'Hanau'], ['upgrades', 'radar']);
+  ok(pfade.length >= 12 && pfade.some((p) => p.join('.') === 'stats.runs'), `Zahlen des Standard-Spielstands: ${pfade.map((p) => p.join('.'))}`);
+  const lies = (s, p) => p.reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), s);
+  const setze = (s, p, v) => {
+    let o = s;
+    for (const k of p.slice(0, -1)) o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {};
+    o[p[p.length - 1]] = v;
+  };
+  const schlecht = [];
+  for (const p of pfade) {
+    // (2,5 und „2.5“: Ein Zähler ist eine ganze Zahl – Audit 11 R11-S2, 19.12.2026: Stufe 1,5 im Shop „undefined“, 2,5
+    // Streams ließen das Sprachstudio beim Start werfen)
+    for (const v of ['viel', '5', '', null, -3, true, {}, [2], 'Infinity', 2.5, '2.5']) {
+      const roh = structuredClone(DEFAULT_SAVE);
+      roh.stats.runs = 4;
+      roh.visits.Kassel = 1;
+      setze(roh, p, v);
+      const s = parseSave(JSON.stringify(roh));
+      if (!s) {
+        schlecht.push(`${p.join('.')}=${JSON.stringify(v)}: nicht lesbar`);
+        continue;
+      }
+      settleStream(s, { money: 10, distance: 12000, peakViewers: 500, naviReached: 1, crashes: 1, tab: 't', since: 1 });
+      const nach = parseSave(JSON.stringify(s));
+      const x = lies(nach, p);
+      const def = lies(DEFAULT_SAVE, p);
+      const gut = (p[0] === 'visits' || p[0] === 'upgrades') && def === undefined ? x === undefined || (Number.isFinite(x) && x >= 0) : Number.isFinite(x) && (p[0] === 'wallet' || x >= 0);
+      if (!gut) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} → ${JSON.stringify(x)}`);
+      // (Zähler: Streams, Ziele, Rempler, Besuche, Kaufstufen, Folgen, Kaugummi-Heft, Fanclub, Schreibvorgänge)
+      const zaehlt = ['stats.runs', 'stats.naviReached', 'stats.crashes', 'album.n', 'n'].includes(p.join('.')) || ['visits', 'upgrades', 'kaugummi', 'fanclub'].includes(p[0]);
+      if (zaehlt && x !== undefined && !Number.isInteger(x)) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} → ${JSON.stringify(x)} (keine ganze Zahl)`);
+      try {
+        startMemory(nach);
+      } catch (e) {
+        schlecht.push(`${p.join('.')}=${JSON.stringify(v)}: das Sprachstudio wirft beim Start (${e.message})`);
+      }
+      // (ein Text mit einer Zahl gilt als die Zahl: „5“ bleibt 5, und ein Stream zählt dazu)
+      if (v === '5' && p.join('.') === 'stats.runs' && nach.stats.runs !== 6) schlecht.push(`stats.runs „5“ + 1 Stream = ${JSON.stringify(nach.stats.runs)}`);
+      if (v === '5' && p.join('.') === 'visits.Hanau' && nach.visits.Hanau !== 5) schlecht.push(`visits.Hanau „5“ → ${JSON.stringify(nach.visits.Hanau)}`);
+      if (nach.stats.runs !== (p.join('.') === 'stats.runs' ? (v === '5' ? 6 : v === 2.5 || v === '2.5' ? 3 : 1) : 5) || nach.visits.Kassel !== 1) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} reißt Nachbarn mit: runs ${JSON.stringify(nach.stats.runs)}, Kassel ${JSON.stringify(nach.visits.Kassel)}`);
+    }
+  }
+  ok(!schlecht.length, `Falsche Typen in Zählern und Rekorden bleiben stehen (${schlecht.length}): ${schlecht.slice(0, 200).join('; ')}`);
+  // (gültige Zahlen und unbekannte Felder bleiben, wie sie sind)
+  const gut = parseSave(JSON.stringify({ ...DEFAULT_SAVE, stats: { runs: 7, reiseKm: 12.5, naviReached: 3, crashes: 0, tanken: 4 }, best: { earned: 96.3, viewers: 1804, reise: 48211.5, etappe: 303.2 }, visits: { Hanau: 2 }, upgrades: { radar: 1 } }));
+  ok(gut.stats.runs === 7 && gut.stats.reiseKm === 12.5 && gut.stats.tanken === 4 && gut.best.etappe === 303.2 && gut.best.reise === 48211.5 && gut.visits.Hanau === 2 && gut.upgrades.radar === 1, `Gültige Zähler und Rekorde gehen verloren: ${JSON.stringify({ stats: gut.stats, best: gut.best })}`);
 }
 
 console.log(`Spielstand: ${checks} Prüfungen`);

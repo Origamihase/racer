@@ -16,6 +16,7 @@ import { PNG } from 'pngjs';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { zeigtFehler } from './konsole.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 export const DOCS = join(HIER, '..', '..', 'docs');
@@ -103,8 +104,9 @@ export async function oeffne(opt = {}) {
   const page = await (await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 1 })).newPage();
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(`Seitenfehler: ${e.message}`));
+  // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs)
   page.on('console', (m) => {
-    if (m.type() === 'error') fehler.push(`Konsole: ${m.text()}`);
+    if (zeigtFehler(m)) fehler.push(`Konsole: ${m.text()}`);
   });
   await page.addInitScript(vorab, [keim, datum]);
   // SPIEL_QUERY: weitere Schalter der Seite, etwa für einen Prototyp hinter ?debug

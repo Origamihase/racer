@@ -36,6 +36,7 @@ import { cockpitParts, HOMES } from '../src/ui/sicht.js';
 import { makeStream, DRIVERS, mulberry32 } from './stream-sim.mjs';
 import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
+import { seitenTausch } from '../src/map/linksverkehr.js';
 
 let fails = 0;
 let checks = 0;
@@ -558,6 +559,94 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(when.every((k) => k in FACTS), `Durchsage mit unbekanntem when: ${d.text}`);
     for (const [re, key] of RULES) if (re.test(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
     ok(!/Ich biete|Neues Ziel/.test(d.text), `Durchsage gibt ein Gebot vor, das es nicht gibt: ${d.text}`);
+  }
+  // „Der alte Mini Adam würde …“ behauptet, dass er es jetzt nicht tut (Eigentümer, 01.12.2026: nie etwas, das er im
+  // Spiel tut). Audit 11 R3: „… würde jetzt schön rechts fahren.“ kam auch auf der rechten Spur. Jede solche Zeile
+  // braucht ein Stichwort, das den Gegensatz wahr macht, oder hier den Grund, warum er immer stimmt.
+  const IMMER = {
+    'Der alte Mini Adam würde Siegen sofort überbieten lassen.': 'Mini Adam lässt im Spiel nie selbst überbieten',
+    'Der alte Mini Adam würde sich die ganze Bürstenliste bis zum Ende anhören.': 'die Bürstenfrau sagt ihre Liste im Spiel nie auf',
+    'Der alte Mini Adam würde jetzt ein Fischbrötchen kaufen. Vorher fragt er nach dem Preis.': 'Mini Adam kauft im Spiel nie ein Fischbrötchen',
+  };
+  const GEGENSATZ = [[/rechts fahren/, 'nichtrechts']];
+  for (const d of DURCHSAGEN.filter((x) => /alte Mini Adam würde/.test(x.text))) {
+    audited++;
+    const when = d.when ? d.when.split(' ') : [];
+    ok(when.length || IMMER[d.text], `„${d.text}“ ohne Stichwort für den Gegensatz`);
+    for (const [re, key] of GEGENSATZ) if (re.test(d.text)) ok(when.includes(key), `„${d.text}“ kommt auch, wenn er es gerade tut (ohne ${key})`);
+  }
+  // … und das Stichwort am echten Wagen: auf jeder der vier Spuren der Autobahn, in einer Baustelle mit gesperrten
+  // rechten Spuren und neben einem Einfädelstreifen (der zählt nicht als rechte Spur)
+  {
+    const g = makeStream({ driver: DRIVERS.mittel, seed: 1 }).game;
+    const p = g.player;
+    const at = (x) => ((p.x = x), FACTS.nichtrechts(g));
+    p.setLimits({ lanes: null, extraLane: null, left: -7.8, right: 10 });
+    const vier = [-5.625, -1.875, 1.875, 5.625].map(at);
+    ok(vier.join() === 'true,true,true,false', `nichtrechts auf den Spuren links … rechts: ${vier.join(', ')}`);
+    p.setLimits({ lanes: [{ x: -5.625, dir: 1 }, { x: -1.875, dir: 1 }, { x: 1.875, dir: 1, closed: true }, { x: 5.625, dir: 1, closed: true }] });
+    ok(!at(-1.875) && at(-5.625), `nichtrechts in der Baustelle (rechts gesperrt): ${at(-1.875)}, ${at(-5.625)}`);
+    p.setLimits({ lanes: null, extraLane: 9.0 });
+    ok(!at(5.625) && at(1.875), `nichtrechts neben dem Einfädelstreifen: ${at(5.625)}, ${at(1.875)}`);
+    p.setLimits({ extraLane: null });
+  }
+  // Was eine Zeile als Tatsache über seine Fahrt sagt, braucht das Stichwort, das es wahr macht (der Eigentümer,
+  // 19.12.2026, zur „Verkehrsmeldung: Ein Mini Adam fährt rechts. Die linke Spur kostet eine Spende.“: „Ich würde bei dem
+  // Satz erwarten, dass Mini Adam wirklich auf der rechten Spur fährt und trödelt.“ – sie kam auch, wenn er links fuhr).
+  // Alle Texte aus data.js samt Chat: Durchsagen mit when, Zeilen mit [Stichworten].
+  {
+    const BEHAUPTET = [[/\bMini Adam fährt rechts\b|\bfährst (du )?rechts\b/, ['ab', 'rechts', 'troedelt']]];
+    const zeilen = [];
+    const sammle = (v) => {
+      if (typeof v === 'string') zeilen.push({ text: untag(v), when: v.startsWith('[') ? v.slice(1, v.indexOf(']')).split(' ') : [] });
+      else if (Array.isArray(v)) v.forEach(sammle);
+      else if (v && typeof v === 'object') {
+        if (typeof v.text === 'string' && 'voice' in v) zeilen.push({ text: v.text, when: v.when ? v.when.split(' ') : [] });
+        else Object.values(v).forEach(sammle);
+      }
+    };
+    Object.values(DATA).forEach(sammle);
+    let behauptet = 0;
+    for (const z of zeilen) {
+      for (const [re, keys] of BEHAUPTET) {
+        if (!re.test(z.text)) continue;
+        behauptet++;
+        ok(keys.every((k) => z.when.includes(k)), `„${z.text}“ behauptet etwas über seine Fahrt ohne ${keys.filter((k) => !z.when.includes(k)).join(', ')}`);
+      }
+    }
+    ok(behauptet >= 1, 'Keine Zeile behauptet „Mini Adam fährt rechts“ – sucht der Prüfstand noch?');
+    // … und die Stichworte am echten Wagen: rechts nur auf der rechtesten befahrbaren Spur (nicht auf dem
+    // Einfädelstreifen), troedelt nur rollend unter TROEDELT.kmh und deutlich unter dem Limit, das hier gilt
+    const g = makeStream({ driver: DRIVERS.mittel, seed: 1 }).game;
+    const p = g.player;
+    const rechts = (x) => ((p.x = x), !!FACTS.rechts?.(g));
+    p.setLimits({ lanes: null, extraLane: null, left: -7.8, right: 10 });
+    const vier = [-5.625, -1.875, 1.875, 5.625].map(rechts);
+    ok(vier.join() === 'false,false,false,true', `rechts auf den Spuren links … rechts: ${vier.join(', ')}`);
+    p.setLimits({ lanes: [{ x: -5.625, dir: 1 }, { x: -1.875, dir: 1 }, { x: 1.875, dir: 1, closed: true }, { x: 5.625, dir: 1, closed: true }] });
+    ok(rechts(-1.875) && !rechts(-5.625), `rechts in der Baustelle (rechts gesperrt): ${rechts(-1.875)}, ${rechts(-5.625)}`);
+    p.setLimits({ lanes: null, extraLane: 9.0 });
+    ok(rechts(5.625) && !rechts(9.0), `rechts neben dem Einfädelstreifen: ${rechts(5.625)}, auf ihm ${rechts(9.0)}`);
+    p.setLimits({ extraLane: null });
+    const { TROEDELT } = await import('../src/game/parts/ereignisse.js');
+    const echt = g.limitHier;
+    const troedelt = (kmh, limit = null) => ((p.speed = kmh / 3.6), (g.limitHier = () => limit), !!FACTS.troedelt?.(g));
+    const frei = [10, 29, 30, 60, 99, 100, 130].map((v) => troedelt(v));
+    ok(TROEDELT && frei.join() === 'false,false,true,true,true,false,false', `troedelt ohne Limit bei 10, 29, 30, 60, 99, 100, 130 km/h: ${frei.join(', ')}`);
+    const bau = [50, 63, 64, 80].map((v) => troedelt(v, 80));
+    ok(bau.join() === 'true,true,false,false', `troedelt in der Baustelle (80) bei 50, 63, 64, 80 km/h: ${bau.join(', ')}`);
+    g.limitHier = echt;
+    // die Verkehrsmeldung selbst: nur rechts und trödelnd (in beiden Fahrseiten dasselbe Stichwort; im Linksverkehr tauscht
+    // linksverkehr.js seiten die Wörter: „fährt links. Die rechte Spur …“)
+    const vm = DURCHSAGEN.find((d) => /Verkehrsmeldung: Ein Mini Adam fährt rechts/.test(d.text));
+    // (der Stream beginnt im Ort: die Straße unter dem Wagen hier als Autobahn)
+    g.roadKind = () => 'ab';
+    g.offAutobahn = false;
+    const passt = (x, kmh) => ((p.x = x), (p.speed = kmh / 3.6), g.dsFits(vm));
+    p.setLimits({ lanes: null, extraLane: null, left: -7.8, right: 10 });
+    const lage = [[5.625, 80], [1.875, 80], [-5.625, 80], [5.625, 130], [5.625, 10]].map(([x, v]) => passt(x, v));
+    ok(vm && lage.join() === 'true,false,false,false,false', `Verkehrsmeldung „fährt rechts“ rechts 80, Mitte 80, links 80, rechts 130, rechts 10 km/h: ${lage.join(', ')}`);
+    ok(seitenTausch(vm.text).includes('fährt links. Die rechte Spur'), `Verkehrsmeldung im Linksverkehr: ${seitenTausch(vm.text)}`);
   }
   ok(!CHAT.crash.some((l) => /ist unterwegs/.test(l)), 'Nach dem Rempler kündigt der Chat die Polizei an, die nie kommt');
   // Stichworte nur in Vorräten, die über chatLine/fresh laufen (sonst stünde „[ab]“ im Chat)

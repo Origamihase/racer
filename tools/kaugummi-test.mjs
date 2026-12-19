@@ -324,6 +324,26 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   ok(M.kg.press() && !M.kg.on, 'Spenden, die das Minus nicht ausgleichen: weiter zu');
   const P = host({ wallet: 0, money: 4 });
   ok(P.kg.press() && P.kg.on, 'mit Spenden in der Kasse geht es');
+  // Der Satz am Rand passt zum Konto (Audit 11 R8-C1, M3 aus Runde 7): „Im Minus …“ nur, wenn Guthaben samt Kasse im
+  // Minus stehen; im Plus, aber unter den Kosten der gewürfelten Wette, nur „Kein Kleingeld“. Jede Wette, jede Lage.
+  for (const w of KG_WETTEN) {
+    const cost = Kaugummi.kosten(w);
+    // (1 + 2 + 13,37 € sind 16,369999…: das Konto auf den Cent, wie es das HUD zeigt – Audit 11 R10-G1)
+    const krumm = 1 + 2 + 13.37;
+    for (const [wallet, money] of [[-3, 0], [-0.01, 0], [-30, 25], [0, 0], [0, cost / 2], [cost - 0.1, 0], [2, cost - 2.01], [-16.37, krumm], [-16.37, krumm + 0.1]]) {
+      const H = runde(w.nr, { wallet, money });
+      const konto = Math.round((wallet + money) * 100) / 100;
+      if (konto >= cost) continue;
+      ok(H.kg.press() === true && !H.kg.on && H.log.hold === 0 && H.g.money === money, `Wette ${w.nr}, Konto ${konto}: zu, nichts gebucht`);
+      const t = H.log.toast.filter((x) => x.key === 'kaugummi').map((x) => x.text);
+      const minus = t.some((x) => /Minus/.test(x));
+      ok(t.length === 1 && t[0].startsWith('🍬 Kein Kleingeld'), `Wette ${w.nr}, Konto ${konto}: Rand ${JSON.stringify(t)}`);
+      ok(minus === konto < 0, `Wette ${w.nr}, Konto ${konto} (Kosten ${cost}): Rand sagt ${JSON.stringify(t)}`);
+    }
+    // genau die Kosten im HUD, die Summe aber knapp darunter: Die Runde geht los
+    const E = runde(w.nr, { wallet: Math.round((cost - 16.37) * 100) / 100, money: krumm });
+    ok(E.kg.press() && E.kg.on, `Wette ${w.nr}: Konto genau ${cost} € (ungerundet ${E.g.save.wallet + krumm}), die Runde geht nicht los`);
+  }
 }
 
 // --- 6. Heft und Zufall ----------------------------------------------------------------------------------------------------

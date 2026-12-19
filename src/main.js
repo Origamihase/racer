@@ -34,7 +34,7 @@ import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
-import { Input, stepTimes } from './input.js';
+import { Input, stepTimes, menuPadState } from './input.js';
 import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
@@ -66,7 +66,7 @@ import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, 
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
 import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
 import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
-import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, setFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
+import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
 import { restartTips, tipsTick } from './main/tipps.js';
 import { initBild, ALBUM_PIC, requestPhoto, setFacecamBox, renderFrame, takeAlbumShot } from './main/bild.js';
@@ -163,12 +163,35 @@ if (!farbpufferPruefen(renderer)) console.warn('Mini Adam: Grafik ohne EXT_color
 // 16.12.2026: pause() wirkt nur in der Fahrt – ging der Kontext in der Startszene verloren, übergab sie an den Spieler,
 // und der Wagen fuhr ohne Bild los; „Weiter“ gab die Fahrt auch frei, solange der Kontext fehlte. Jetzt merkt sich
 // ctxLost den Verlust: toDrive hält dann sofort an, resume wartet auf webglcontextrestored)
+// (Audit 11, Befund B5, 18.12.2026: Gab der Browser den Kontext nie zurück – Chrome sperrt WebGL für die Seite nach
+// wiederholten Abstürzen der Grafik –, stand das Pausenmenü da, „Weiterfahren“ tat nichts, und nichts sagte, warum.
+// Jetzt sagt das Pausenmenü, dass die Grafik zurückgesetzt wurde, und nach GRAFIK_WARTEN ms ohne Rückkehr, dass
+// Neuladen hilft – der Zwischenstand ist dann frisch gespeichert, Neuladen bucht den Stream.)
+const GRAFIK_WARTEN = 5000;
 let ctxLost = false;
+let ctxAlt = false;
+let ctxTimer = 0;
+const grafikHinweis = () => {
+  if (menus.current === 'pause') menus.refresh('pause');
+};
 renderer.domElement.addEventListener('webglcontextlost', () => {
   ctxLost = true;
+  ctxAlt = false;
+  clearTimeout(ctxTimer);
+  ctxTimer = setTimeout(() => {
+    ctxAlt = true;
+    storeInterim();
+    grafikHinweis();
+  }, GRAFIK_WARTEN);
   pause();
+  grafikHinweis();
 });
-renderer.domElement.addEventListener('webglcontextrestored', () => (ctxLost = false));
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  ctxLost = false;
+  ctxAlt = false;
+  clearTimeout(ctxTimer);
+  grafikHinweis();
+});
 setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
 
 // --- Welt ----------------------------------------------------------------------
@@ -256,6 +279,8 @@ const curveSigns = new CurveSigns(scene, {
   },
   // jede neue Bestellung kommt hinten an die Liste
   edge: () => (scenery.requests.length ? scenery.requests[scenery.requests.length - 1].id : ''),
+  // die Tempo-Empfehlung im Stil des Lands, in dem sie steht (Audit 11, Befund A-F2)
+  land: (s, path) => (courseTrip ? courseTrip.countryAt(s, path || undefined) : null),
 });
 const skyView = { mapX: 0, mapZ: 0, hillY: 0, y: 0, kappa: 0, xref: 0 };
 const windshield = new Windshield();
@@ -567,6 +592,8 @@ const menus = new Menus(app, {
   },
   back: () => {},
   radioLabel: () => radioButtonLabel(),
+  // ohne Grafik-Kontext: 'warten' (eben verloren), 'neu' (kommt seit GRAFIK_WARTEN nicht wieder), sonst null
+  grafikWeg: () => (ctxLost ? (ctxAlt ? 'neu' : 'warten') : null),
   dataFor: (name, data) => {
     if (name === 'shop' && save.megafonNote) tabs.write(() => (shopRefund = megafonNoteSeen(save)));
     if (name === 'shop') return { wallet: save.wallet, upgrades: save.upgrades, refund: shopRefund };
@@ -771,6 +798,9 @@ function startRun() {
   cockpit.shake = 0;
   chassis.reset();
   fahrbahn.reset();
+  // Kameras und Kopfruck wie nach dem Laden (Audit 11 R11-K3)
+  resetKameras();
+  jolt.reset();
   // jede Fahrt beginnt mit der Startszene im Ladepark des Startorts (ohne Ladepark gleich am Steuer)
   Object.assign(chargeRun, { hello: false, said: false, waveT: -1, greetT: Infinity });
   chargeRun.id++;
@@ -782,8 +812,11 @@ function startRun() {
 }
 
 function resume() {
-  // (ohne Grafik-Kontext bleibt die Pause, bis er wieder da ist: ctxLost)
-  if (ctxLost) return;
+  // (ohne Grafik-Kontext bleibt die Pause, bis er wieder da ist: ctxLost; das Pausenmenü sagt, warum – grafikWeg)
+  if (ctxLost) {
+    grafikHinweis();
+    return;
+  }
   paused = false;
   menus.hide();
   speech.pause(false);
@@ -949,13 +982,23 @@ function onResize() {
   drawSize();
   worldRT.setSize(size.x, size.y);
   U.uTexel.value.set(1 / size.x, 1 / size.y);
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+  fitFov();
   cockpit.setAspect(camera.aspect);
   rain.setPixelScale(size.y);
 }
 window.addEventListener('resize', onResize);
 onResize();
+
+/**
+ * Kamera im Cockpit während der Fahrt: Kopf am Fahrwerk, Blick in die Kurve (lookAhead), Kopfruck (jolt). Die Pause
+ * stellt sie genauso (mit speed 0 und dt 0: ohne Zittern, der Kopf bleibt, wo er war), sonst springt der Blick.
+ */
+function cockpitBlick(p, speed, dt) {
+  cockpit.placeCamera(camera, carMatrix, simT, speed, chassis, dt, p.yaw * CHASSIS.gaze);
+  camera.rotateOnWorldAxis(UP_AXIS, lookAhead.yaw * 0.5);
+  camera.rotateOnAxis(RIGHT_AXIS, lookAhead.pitch * 0.45);
+  jolt.apply(camera, carMatrix);
+}
 
 /**
  * Qualität „Auto“ (autoquality.js): Wird das Bild zu langsam (unter 45 Bildern je Sekunde), spart das Spiel zuerst, wo
@@ -996,30 +1039,22 @@ const menuPad = { prev: {} };
 /** Gamepad im Menü. Die Kanten werden in jedem Bild verfolgt, ausgelöst wird nur bei offenem Menü
  * (sonst schließt der Start-Knopf, der gerade pausiert hat, das Pausenmenü im nächsten Bild wieder). */
 function pollMenuPad(active) {
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  for (const pd of pads) {
-    if (!pd) continue;
-    const b = (i) => !!pd.buttons[i]?.pressed;
-    const ax = pd.axes[0] || 0;
-    const ay = pd.axes[1] || 0;
-    // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
-    const now = { up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, left: b(14) || ax < -0.6, right: b(15) || ax > 0.6, a: b(0), b: b(1), start: b(9) };
-    const edge = (k) => now[k] && !menuPad.prev[k];
-    let dir = 0;
-    if (edge('up')) dir = -1;
-    if (edge('down')) dir = 1;
-    let side = 0;
-    if (edge('left')) side = -1;
-    if (edge('right')) side = 1;
-    if (active && (dir || side || edge('a') || edge('b') || edge('start'))) {
-      menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'), side);
-    }
-    // der rechte Stick scrollt lange Karten (der Abspann dankt jedem mit Namen)
-    const ry = pd.axes[3] || 0;
-    if (active && Math.abs(ry) > 0.25) menus.scroll(Math.sign(ry) * (Math.abs(ry) - 0.25) * 24);
-    menuPad.prev = now;
-    return;
+  // (alle verbundenen Pads zusammen, wie in der Fahrt – input.js menuPadState, Audit 11 R9-I1)
+  const now = menuPadState(navigator.getGamepads ? navigator.getGamepads() : []);
+  // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
+  const edge = (k) => now[k] && !menuPad.prev[k];
+  let dir = 0;
+  if (edge('up')) dir = -1;
+  if (edge('down')) dir = 1;
+  let side = 0;
+  if (edge('left')) side = -1;
+  if (edge('right')) side = 1;
+  if (active && (dir || side || edge('a') || edge('b') || edge('start'))) {
+    menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'), side);
   }
+  // der rechte Stick scrollt lange Karten (der Abspann dankt jedem mit Namen)
+  if (active && Math.abs(now.ry) > 0.25) menus.scroll(Math.sign(now.ry) * (Math.abs(now.ry) - 0.25) * 24);
+  menuPad.prev = now;
 }
 
 let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
@@ -1127,7 +1162,10 @@ function step(dt, { render = true, t } = {}) {
           break;
         }
         updateCarMatrix();
-        if (view === 'cockpit') cockpit.placeCamera(camera, carMatrix, simT, 0, 0, 0);
+        // der Blick wie im letzten Bild der Fahrt (Kurve, Neigung, Kopfruck), nur ohne das Zittern des Tempos – der
+        // Kopf atmet weiter. (Audit 11 R11-K1: Mit dem bloßen Kopf ohne Blick in die Kurve drehte und kippte das Bild
+        // beim Öffnen der Pause bis 4,5°, auf der Landstraße mitsamt Cockpit, und beim Weiterfahren wieder zurück.)
+        if (view === 'cockpit') cockpitBlick(p, 0, 0);
         cockpitOn = view === 'cockpit';
         break;
       }
@@ -1168,6 +1206,9 @@ function step(dt, { render = true, t } = {}) {
         // der Tempomat hält danach nichts von selbst: erst wieder, was der Spieler mit Strom erreicht (player.js cruiseSet)
         p.cruiseSet = null;
         game.update(dt, STOP_CTL, camera);
+        // (die Folge beginnt oft erst nach dem Bild der Fahrt, mit dem Halt der Welt: Der Knopf „Ladestopp einplanen“
+        // stünde sonst die ganze Folge da, und ein Tipp täte nichts – Audit 11 R8-C2)
+        if (stopBtn) stopBtn.classList.toggle('show', game.akku.stopOffer());
         // Wo ist Walte? Hupen, wenn er im Bild ist (die Hupe selbst bleibt in der Folge stumm)
         if (input.take('horn')) tvHorn();
         tvTick();
@@ -1194,6 +1235,7 @@ function step(dt, { render = true, t } = {}) {
         game.update(dt, KG_CTL, camera);
         kgTick();
         kgBtn.classList.toggle('show', !!game.automat);
+        if (stopBtn) stopBtn.classList.toggle('show', game.akku.stopOffer());
         if (game.automat) break;
         // vorbei: ab dem nächsten Bild fährt der Spieler, die Kamera ist schon seine
         updateCarMatrix();
@@ -1295,13 +1337,14 @@ function step(dt, { render = true, t } = {}) {
       updateLookAhead(dt, p);
       jolt.update(dt);
       if (view === 'cockpit') {
-        cockpit.placeCamera(camera, carMatrix, simT, p.speed, chassis, dt, p.yaw * CHASSIS.gaze);
-        camera.rotateOnWorldAxis(UP_AXIS, lookAhead.yaw * 0.5);
-        camera.rotateOnAxis(RIGHT_AXIS, lookAhead.pitch * 0.45);
-        jolt.apply(camera, carMatrix);
+        cockpitBlick(p, p.speed, dt);
         setFov(58 + speedFov(p.kmh, dt));
         cockpitOn = true;
-      } else placeDrone(dt, 'follow');
+      } else {
+        // das Tempo-Gefühl folgt dem Tempo auch in der Drohne: Zurück im Cockpit stimmt der Bildwinkel gleich (R11-K3)
+        speedFov(p.kmh, dt);
+        placeDrone(dt, 'follow');
+      }
       if (game.over) {
         state = 'ending';
         stateT = 0;
@@ -1541,44 +1584,111 @@ function idleScreen() {
 // auf dem iPhone blieben OMI, Sprachstudio und BrunnenTV stumm, Wololo und das Radio per Taste R ebenso.) Mehrere Arten,
 // weil WebKit nicht jede als Geste zählt (ein Finger oft erst beim Loslassen: touchend, click); was frei ist, tut nichts
 // mehr. (capture: vor jedem Hörer, der das Ereignis anhält)
+// Jede Freigabe für sich: Wirft eine (ein Browser, dessen Web Audio wirft), bekommen die anderen ihre Geste trotzdem, und
+// der Fehler landet danach im Fehlerkasten (Audit 11, Befund B3).
 const geste = () => {
-  audio.init();
-  speech.unlock();
-  radio.unlock();
-  audio.unlockClip();
+  for (const frei of [() => audio.init(), () => speech.unlock(), () => radio.unlock(), () => audio.unlockClip()]) {
+    try {
+      frei();
+    } catch (e) {
+      setTimeout(() => {
+        throw e;
+      });
+    }
+  }
 };
 for (const art of ['pointerdown', 'keydown', 'touchend', 'click']) window.addEventListener(art, geste, { capture: true, passive: true });
+/**
+ * Die Seite wird verborgen, eingefroren oder verlassen, während eine Folge BrunnenTV läuft, die ihr Standbild noch nicht
+ * hat (es kommt erst zur Sekunde ALBUM_PIC.t): jetzt eins, gleich gespeichert (Code-Audit 11, Befund B4, 19.12.2026).
+ * Die Folge steht schon im Album (tv.js) – nach Neuladen, Schließen oder Verwerfen der Seite in diesen gut acht
+ * Sekunden stand sie für immer ohne Bild darin. (Wie „Neustart“ und „Stream beenden“, Audit 8 UT-6; picDone bleibt:
+ * Läuft die Folge weiter, ersetzt das Standbild zur Sekunde ALBUM_PIC.t dieses.)
+ */
+function leaveShot() {
+  // (ein Fehler beim Zeichnen – die Bildschleife fängt ihn ebenso ab – darf den Zwischenstand danach nicht aufhalten:
+  // Audit 11 R2-V3, 19.12.2026 – sonst flog er aus pagehide, und der Stream seit dem letzten Zwischenstand war fort)
+  try {
+    if (tvRun.on && !tvRun.picDone) takeAlbumShot(tvRun, { sofort: true });
+  } catch (e) {
+    reportError(e, 'Standbild');
+  }
+}
 document.addEventListener('visibilitychange', () => {
   // im Hintergrund läuft requestAnimationFrame nicht, also den Ton direkt anhalten
+  // (die Sprachausgabe in jedem Zustand, nicht nur über pause – das gilt nur in der Fahrt: Audit 11 R10-T1, 19.12.2026.
+  // In Startszene, Abspann und Titel sprach sie im Hintergrund weiter, und das Ende einer Liedansage im Abspann ließ das
+  // Lied im verborgenen Tab losspielen, radio.release. Zurück im Tab spricht sie weiter, außer das Spiel steht in der Pause.)
   if (document.hidden) {
     pause();
     audio.suspend();
     radio.hold(true);
+    speech.pause(true);
+    leaveShot();
     storeInterim();
   } else {
     audio.resume();
     radio.hold(false);
+    if (!paused) speech.pause(false);
   }
 });
 // (pagehide kommt auch dort, wo die Seite ohne visibilitychange endet, etwa beim Neuladen; persisted: Sie geht vielleicht
 // nur in den bfcache und kommt zurück – dann meldet sie sich nicht ab. Ein nachgestelltes Ereignis der Prüfstände hat
 // kein persisted und schreibt nur den Zwischenstand)
-window.addEventListener('pagehide', (e) => storeInterim(e.persisted === false));
+window.addEventListener('pagehide', (e) => {
+  leaveShot();
+  storeInterim(e.persisted === false);
+});
 // der Browser friert die verborgene Seite ein (Chromium, Page Lifecycle): Danach läuft hier nichts mehr, vielleicht wird
 // sie verworfen – was dem Spielstand im Speicher noch fehlt, jetzt schreiben (main/tabs.js interim; Durchsicht der Folge
 // zu Audit 9, 17.12.2026)
-document.addEventListener('freeze', () => storeInterim());
+document.addEventListener('freeze', () => {
+  leaveShot();
+  storeInterim();
+});
 // Zwei Tabs (Audit 3, Befund 7): Schreibt ein anderer Tab den Spielstand, liest dieser ihn neu – sonst schriebe er beim
 // nächsten Speichern ein altes Guthaben zurück. Startet dort ein Stream, während hier einer offen ist, endet dieser
 // (main/tabs.js sync)
 window.addEventListener('storage', (e) => {
   if (e.key !== SAVE_KEY || !e.newValue) return;
+  const vorher = gezeigt();
   tabs.sync();
+  nachAnderemTab(vorher);
 });
 // aus dem bfcache zurück (Zurück-Taste): Ereignisse anderer Tabs kamen dort nicht an
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted) tabs.restore();
+  if (!e.persisted) return;
+  const vorher = gezeigt();
+  tabs.restore();
+  nachAnderemTab(vorher);
 });
+
+/** Was Titel und Shop aus dem Spielstand zeigen (nachAnderemTab: Hat ein anderer Tab daran etwas geändert?). */
+const GEZEIGT = ['wallet', 'best', 'stats', 'visits', 'upgrades', 'startNext', 'megafonNote', 'streamNote'];
+const gezeigt = () => JSON.stringify(GEZEIGT.map((k) => save[k]));
+
+/**
+ * Ein anderer Tab hat den Spielstand geschrieben, und dieser hat ihn neu gelesen (main/tabs.js sync): Steht hier der
+ * Titel, beginnt der nächste Stream dort, wo der Spielstand jetzt sagt – der andere Tab hat den Startort vielleicht neu
+ * gezogen (sein Stream ist zu Ende) oder geleert (sein Stream läuft: Dann zieht dieser Tab einen und schreibt ihn) –, und
+ * der Wagen steht in dessen Ladepark. Titel und Shop zeigen den neuen Stand. (Audit 11 R11-S1, 19.12.2026: Beides blieb
+ * beim alten Stand, bis etwas den Titel neu aufbaute – „Start Fulda“ und 100 €, „Losfahren“ begann in Darmstadt, im
+ * Speicher standen 140 €.) Neu gezeichnet wird nur, wenn sich etwas Gezeigtes geändert hat: Ein laufender Stream im
+ * anderen Tab schreibt alle paar Sekunden seinen Zwischenstand, und ein neuer Aufbau nähme dem Menü den Fokus.
+ */
+function nachAnderemTab(vorher) {
+  if (state !== 'title') return;
+  const zuvor = save.startNext;
+  const k = upcomingStart(save);
+  if (save.startNext !== zuvor) tabs.write();
+  if (k !== startId) {
+    startId = k;
+    xxlStart(true);
+  }
+  if (gezeigt() === vorher) return;
+  applyCosmetics();
+  for (const name of ['title', 'shop']) menus.refresh(name);
+}
 
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */
 function boot() {

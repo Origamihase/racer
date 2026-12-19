@@ -19,9 +19,21 @@
 //   oder `cancelled()` in seiner Bedingung, außer den Ausnahmen mit Grund (NACH_ROT);
 // - ein Vergleichsstand (git fetch) ist ein fester Commit, kein Zweig: Der Bilderbogen holte main mit github.base_ref,
 //   bei „Re-run“ Stunden später also ein anderes main als die Basis des geprüften Merge-Commits (Befund WT6).
+// - (Code-Audit 11, Befund D6) Schreibrechte des Tokens nur auf Ebene eines Jobs, nie für den ganzen Workflow, und ein
+//   Job mit Schreibrecht führt keinen fremden Code aus (npm ci, npm run, node tools/…): Die Rüttel-Probe gab allen Jobs
+//   `issues: write`, auch dem, der `npm ci` und alle Prüfstände laufen lässt.
+// - (Befund D4) Pages vergleicht vor der Veröffentlichung GITHUB_SHA mit dem Kopf von main.
+// - (Befund D7) Die Versionsmarke läuft in jedem Lauf, auch im Pull Request, und ihr Schritt setzt auf einer Kopie von
+//   docs/index.html beide Marken (game.js?v=, style.css?v=): Ein Pull Request, der die Ladezeile anders schrieb, war grün,
+//   und erst main wurde rot.
+// - (Befund D3) Ein Schritt in einem Job, an dem Pages hängt, vergleicht in jedem Pull Request den Branch-Schutz von main
+//   mit `needs` von Pages (tools/pflicht-checks.mjs); seine Rechnung wird hier offline geprüft.
 // Jede Regel hat am Ende eine Gegenprobe: dieselbe Änderung am echten ci.yml im Speicher muss anschlagen.
 // node tools/ci-test.mjs
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { fehlendePflicht } from './pflicht-checks.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,7 +46,8 @@ function ok(cond, msg) {
   console.error('✗ ' + msg);
 }
 
-const ORDNER = join(dirname(fileURLToPath(import.meta.url)), '..', '.github', 'workflows');
+const TOOLS_DIR = dirname(fileURLToPath(import.meta.url));
+const ORDNER = join(TOOLS_DIR, '..', '.github', 'workflows');
 
 // continue-on-error mit Grund: [Datei, Job, id oder Name des Schritts (null: der Job selbst), Grund]
 const WEITER = [
@@ -62,6 +75,7 @@ function lesen(text) {
   let inJobs = false;
   let inSteps = false;
   let inNeeds = false;
+  let inRechte = false;
   let cur = null;
   let runBlock = false;
   for (const zeile of text.split('\n')) {
@@ -69,31 +83,39 @@ function lesen(text) {
     const ein = zeile.search(/\S/);
     if (ein === 0) {
       inJobs = /^jobs:\s*$/.test(zeile);
-      inSteps = inNeeds = false;
+      inSteps = inNeeds = inRechte = false;
       cur = null;
       continue;
     }
     if (inJobs && ein === 2) {
-      job = { name: zeile.trim().replace(/:$/, ''), if: '', needs: [], weiter: '', steps: [] };
+      job = { name: zeile.trim().replace(/:$/, ''), if: '', needs: [], weiter: '', rechte: '', steps: [] };
       jobs.push(job);
-      inSteps = inNeeds = false;
+      inSteps = inNeeds = inRechte = false;
       cur = null;
       continue;
     }
     if (inJobs && ein === 4) {
       inSteps = /^steps:\s*$/.test(zeile.trim());
-      inNeeds = false;
+      inNeeds = inRechte = false;
       cur = null;
       const m = /^([\w-]+):\s*(.*)$/.exec(zeile.trim());
       if (m && job) {
         const [, key, wert] = m;
         if (key === 'if') job.if = wert;
+        else if (key === 'permissions') {
+          job.rechte = wert;
+          inRechte = wert === '';
+        }
         else if (key === 'continue-on-error') job.weiter = wert;
         else if (key === 'needs') {
           job.needs = wert.replace(/[[\]]/g, '').split(',').map((s) => s.trim()).filter(Boolean);
           inNeeds = wert === '';
         }
       }
+      continue;
+    }
+    if (inRechte && ein === 6) {
+      job.rechte += ' ' + zeile.trim();
       continue;
     }
     if (inNeeds && ein === 6 && zeile.trimStart().startsWith('- ')) {
@@ -176,7 +198,14 @@ function pruefe(dateien) {
     }
   }
   for (const [datei, jobs] of Object.entries(jobsJe)) {
+    // Schreibrechte: nicht für den ganzen Workflow, und kein Job mit Schreibrecht führt fremden Code aus (Befund D6)
+    const oben = /^permissions:[ \t]*(.*)\n((?:[ \t]+.*\n|[ \t]*#.*\n)*)/m.exec(dateien[datei]);
+    if (oben && /write/.test(oben[1] + oben[2].replace(/#.*$/gm, ''))) fehler.push(`${datei}: \`permissions\` des ganzen Workflows mit Schreibrecht (${(oben[1] + oben[2]).replace(/\s+/g, ' ').trim()}) – jedes Recht zum Schreiben nur im Job, der es braucht`);
     for (const j of jobs) {
+      if (/write/.test(j.rechte)) {
+        const fremd = j.steps.filter((x) => PRUEFT.test(x.run));
+        if (fremd.length) fehler.push(`${datei}, Job ${j.name}: Token mit Schreibrecht (${j.rechte.trim()}) und Schritte, die fremden Code ausführen (${fremd.map((x) => x.name || x.run.split('\n')[0]).join(', ')}) – Schreibrecht in einen eigenen Job`);
+      }
       if (j.weiter && j.weiter !== 'false' && !WEITER.some(([d, n, w]) => d === datei && n === j.name && w === null)) {
         fehler.push(`${datei}, Job ${j.name}: \`continue-on-error: ${j.weiter}\` am Job – ein roter Job zählt so als grün (für Pages und die Pflicht-Checks)`);
       }
@@ -192,6 +221,19 @@ function pruefe(dateien) {
   for (const p of pages) {
     const fehlt = ci.filter((j) => j !== p && !FREIWILLIG.some(([n]) => n === j.name) && !p.needs.includes(j.name)).map((j) => j.name);
     if (fehlt.length) fehler.push(`ci.yml, Job ${p.name}: veröffentlicht, ohne auf ${fehlt.join(', ')} zu warten (needs: [${p.needs.join(', ')}]) – Pages ginge auch mit roter Prüfung live`);
+  }
+  // (Code-Audit 11, Befund D4) nur der Kopf von main geht live: Vor der ersten Veröffentlichung vergleicht ein Schritt
+  // GITHUB_SHA mit dem Kopf von main, und jede Veröffentlichung hängt an seinem Ergebnis – sonst ersetzte ein neu
+  // gestarteter alter Lauf den neueren Stand auf Pages
+  for (const p of pages) {
+    const erste = p.steps.findIndex((s) => /^actions\/deploy-pages@/.test(s.uses));
+    const kopf = p.steps.slice(0, erste).find((s) => s.id && /\bGITHUB_SHA\b/.test(s.run) && /commits\/main\b|ls-remote[^\n]*refs\/heads\/main/.test(s.run));
+    if (!kopf) fehler.push(`ci.yml, Job ${p.name}: kein Schritt (mit id) vor der Veröffentlichung, der GITHUB_SHA mit dem Kopf von main vergleicht – ein neu gestarteter alter Lauf ersetzte den neueren Stand auf Pages`);
+    else {
+      for (const s of p.steps.filter((x) => /^actions\/deploy-pages@/.test(x.uses))) {
+        if (!s.if.includes(`steps.${kopf.id}.outputs.`)) fehler.push(`ci.yml, Job ${p.name}, Schritt „${s.name || s.id}“: veröffentlicht, ohne auf das Ergebnis von „${kopf.name || kopf.id}“ (Kopf von main) zu schauen (\`if: ${s.if}\`)`);
+      }
+    }
   }
   for (const [n] of FREIWILLIG) if (!ci.some((j) => j.name === n)) fehler.push(`ci.yml: der freiwillige Job ${n} (FREIWILLIG) existiert nicht mehr – Liste nachführen`);
   // die Ausnahme selbst: auf den ersten Versuch folgt ein zweiter, der rot werden darf
@@ -231,6 +273,8 @@ const GEGEN = [
   ['`continue-on-error: true` am Job der Klick-Probe', (t) => t.replace(/^(  klick:\n(?:    .*\n)*?    timeout-minutes: \d+\n)/m, '$1    continue-on-error: true\n'), /Job klick: `continue-on-error: true` am Job/],
   ['`|| true` hinter einer Prüfung mit Pipe', (t) => t.replace(/(npm run welt -- --facecam \| tee facecam\.log)/, '$1 || true'), /schluckt den Fehler/],
   ['`set +e` vor den Prüfständen', (t) => t.replace(/^(\s*)run: npm test\s*$/m, '$1run: |\n$1  set +e\n$1  npm test'), /set \+e/],
+  ['Pages ohne den Blick auf den Kopf von main', (t) => t.replace(/^\s*kopf=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/commits\/main" --jq \.sha\)\s*\n/m, ''), /GITHUB_SHA mit dem Kopf von main/],
+  ['zweiter Versuch der Veröffentlichung ohne Bedingung auf den Kopf von main', (t) => t.replace("if: steps.kopf.outputs.neu == 'true' && steps.deploy.outcome == 'failure'", "if: steps.deploy.outcome == 'failure'"), /ohne auf das Ergebnis von/],
   ['Bilderbogen gegen main von jetzt', (t) => t.replace(/^(\s*)git fetch --depth=1 origin "\$basis"\s*$/m, '$1git fetch --depth=1 origin "${{ github.base_ref }}"'), /holt einen Zweig/],
 ];
 for (const [was, aendern, erwartet] of GEGEN) {
@@ -240,6 +284,75 @@ for (const [was, aendern, erwartet] of GEGEN) {
     continue;
   }
   const r = pruefe({ ...echt, 'ci.yml': t });
+  ok(r.fehler.some((f) => erwartet.test(f)), `Gegenprobe „${was}“ schlägt nicht an (${r.fehler.length} Meldungen: ${r.fehler.join(' | ').slice(0, 300)})`);
+}
+
+// --- Versionsmarke: in jedem Lauf, und sie findet ihre Zeilen in docs/index.html (Code-Audit 11, Befund D7) ------------
+const marke = alle.find((s) => s.datei === 'ci.yml' && /game\.js\?v=/.test(s.run));
+ok(!!marke, 'ci.yml: kein Schritt, der die Versionsmarke (game.js?v=) setzt');
+/** Führt den Schritt der Versionsmarke auf einer Kopie von index.html aus: { code, html, aus }. */
+function markeSetzen(run, html) {
+  const dir = mkdtempSync(join(tmpdir(), 'versionsmarke-'));
+  try {
+    mkdirSync(join(dir, 'docs'));
+    writeFileSync(join(dir, 'docs', 'index.html'), html);
+    // (ohne `shell:` läuft ein Schritt mit `bash -e`)
+    const r = spawnSync('bash', ['-e', '-c', run], { cwd: dir, env: { ...process.env, GITHUB_SHA: '2323412abcdef0123456789' }, encoding: 'utf8' });
+    return { code: r.status, html: readFileSync(join(dir, 'docs', 'index.html'), 'utf8'), aus: (r.stdout + r.stderr).trim() };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+if (marke) {
+  ok(!/pull_request|refs\/heads\/main/.test(marke.if), `ci.yml, Schritt „${marke.name}“: läuft nur auf main (\`if: ${marke.if}\`) – ein Pull Request, dessen Ladezeile der sed nicht findet, bliebe grün, und erst main würde rot`);
+  const index = readFileSync(join(ORDNER, '..', '..', 'docs', 'index.html'), 'utf8');
+  const r = markeSetzen(marke.run, index);
+  ok(r.code === 0 && r.html.includes('game.js?v=2323412') && r.html.includes('style.css?v=2323412'), `Versionsmarke auf docs/index.html: Exit ${r.code}, game.js?v= ${r.html.includes('game.js?v=2323412') ? 'gesetzt' : 'FEHLT'}, style.css?v= ${r.html.includes('style.css?v=2323412') ? 'gesetzt' : 'FEHLT'} – findet der sed die Ladezeilen in index.html noch? ${r.aus}`);
+  // Gegenproben: eine anders geschriebene Ladezeile, und der Schritt wieder nur auf main
+  const anders = index.replace("s.src = 'game.js';", 's.src = "game.js";');
+  ok(anders !== index && markeSetzen(marke.run, anders).code !== 0, 'Gegenprobe: Ladezeile s.src = "game.js"; in index.html – der Schritt der Versionsmarke bricht nicht ab');
+  const nurMain = pruefe({ ...echt, 'ci.yml': echt['ci.yml'].replace(/(- name: Versionsmarke[^\n]*\n)/, "$1        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'\n") });
+  const m2 = nurMain.alle.find((s) => s.datei === 'ci.yml' && /game\.js\?v=/.test(s.run));
+  ok(!!m2 && /pull_request/.test(m2.if), 'Gegenprobe: die Bedingung „nur auf main“ am Schritt der Versionsmarke wird nicht gelesen');
+}
+
+// --- Pflicht-Checks: Pages hängt nur an Jobs, die auch der Branch-Schutz verlangt (Code-Audit 11, Befund D3) ----------
+{
+  const ci = jobsJe['ci.yml'] || [];
+  const pagesJob = ci.find((j) => j.steps.some((s) => /^actions\/deploy-pages@/.test(s.uses)));
+  const schritt = alle.find((s) => s.datei === 'ci.yml' && /node tools\/pflicht-checks\.mjs/.test(s.run));
+  ok(!!schritt, 'ci.yml: kein Schritt vergleicht den Branch-Schutz mit needs von Pages (node tools/pflicht-checks.mjs)');
+  if (schritt) {
+    ok(!!pagesJob && pagesJob.needs.includes(schritt.job), `ci.yml: der Schritt „${schritt.name}“ steht im Job ${schritt.job}, an dem Pages nicht hängt`);
+    ok(!/pull_request/.test(schritt.if), `ci.yml, Schritt „${schritt.name}“: läuft nicht im Pull Request (\`if: ${schritt.if}\`) – dort soll er rot werden`);
+    ok(/protection\.required_status_checks\.contexts/.test(schritt.run), `ci.yml, Schritt „${schritt.name}“: liest die Pflicht-Checks nicht aus dem Branch-Schutz`);
+  }
+  // die Rechnung: der Branch-Schutz vom 18.12.2026 (ohne Szenen-Probe) und derselbe mit ihr
+  const SCHUTZ_1812 = ['Build und Prüfstände', 'Browser-Probe', 'Dauerfahrt', 'Klick-Probe', 'Welt-Probe'];
+  const fehlt = fehlendePflicht(echt['ci.yml'], SCHUTZ_1812);
+  ok(JSON.stringify(fehlt) === JSON.stringify(['Szenen-Probe']), `pflicht-checks: mit dem Branch-Schutz vom 18.12.2026 fehlt [${fehlt.join(', ')}], erwartet [Szenen-Probe]`);
+  ok(fehlendePflicht(echt['ci.yml'], [...SCHUTZ_1812, 'Szenen-Probe']).length === 0, 'pflicht-checks: mit der Szenen-Probe fehlt trotzdem etwas');
+  // und als Programm: im Pull Request Exit 1, auf main Exit 0 mit Hinweis
+  const lauf = (ereignis, kontexte) => spawnSync(process.execPath, [join(TOOLS_DIR, 'pflicht-checks.mjs')], { env: { ...process.env, GITHUB_EVENT_NAME: ereignis, PFLICHT_KONTEXTE: kontexte.join('\n') }, encoding: 'utf8' });
+  const pr = lauf('pull_request', SCHUTZ_1812);
+  ok(pr.status === 1 && /::error::.*Szenen-Probe/.test(pr.stdout), `pflicht-checks im Pull Request ohne Szenen-Probe: Exit ${pr.status}, ${pr.stdout.trim().slice(0, 120)}`);
+  const push = lauf('push', SCHUTZ_1812);
+  ok(push.status === 0 && /::warning::/.test(push.stdout), `pflicht-checks auf main ohne Szenen-Probe: Exit ${push.status} (erwartet 0 mit Hinweis), ${push.stdout.trim().slice(0, 120)}`);
+  ok(lauf('pull_request', [...SCHUTZ_1812, 'Szenen-Probe']).status === 0, 'pflicht-checks im Pull Request mit allen Pflicht-Checks: nicht Exit 0');
+}
+
+// (Gegenproben an anderen Workflows: [Datei, was, Änderung, erwartete Meldung])
+const GEGEN_ANDERE = [
+  ['ruettel.yml', '`issues: write` wieder für den ganzen Workflow', (t) => t.replace(/^(permissions:\n  contents: read\n)/m, '$1  issues: write\n'), /permissions` des ganzen Workflows mit Schreibrecht/],
+  ['ruettel.yml', '`issues: write` am Job, der `npm ci` laufen lässt', (t) => t.replace(/^(    timeout-minutes: 30\n)/m, '$1    permissions:\n      issues: write\n'), /Job ruetteln: Token mit Schreibrecht/],
+];
+for (const [datei, was, aendern, erwartet] of GEGEN_ANDERE) {
+  const t = aendern(echt[datei] || '');
+  if (t === echt[datei]) {
+    ok(false, `Gegenprobe „${was}“: Stelle in ${datei} nicht gefunden – Gegenprobe anpassen`);
+    continue;
+  }
+  const r = pruefe({ ...echt, [datei]: t });
   ok(r.fehler.some((f) => erwartet.test(f)), `Gegenprobe „${was}“ schlägt nicht an (${r.fehler.length} Meldungen: ${r.fehler.join(' | ').slice(0, 300)})`);
 }
 
@@ -282,5 +395,5 @@ ok(/const NAV = \{ waitUntil: 'commit'/.test(smoke), 'browser-smoke: NAV wartet 
 ok(ladenOhneFrist(smoke.replace('await page.reload(NAV);', 'await page.reload();')).length === 1, 'Gegenprobe: page.reload() ohne Angaben fällt nicht auf');
 ok(ladenOhneFrist("await p.goto(pathToFileURL(join(x, 'i.html')).href);").length === 1, 'Gegenprobe: goto mit Klammern im Argument fällt nicht auf');
 
-console.log(`ci-test: ${checks - fails}/${checks} Prüfungen bestanden (${alle.length} Schritte, ${GEGEN.length} Gegenproben)`);
+console.log(`ci-test: ${checks - fails}/${checks} Prüfungen bestanden (${alle.length} Schritte, ${GEGEN.length + GEGEN_ANDERE.length} Gegenproben)`);
 if (fails) process.exit(1);

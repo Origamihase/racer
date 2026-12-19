@@ -37,9 +37,10 @@ export const DEFAULT_SAVE = {
   megafonRefund: 0,
   // so viele erstattete Euro sagt der Titel noch an, bis zum ersten Besuch im Shop (megafonNoteSeen); 0: nichts
   megafonNote: 0,
-  // BrunnenTV-Album der Reise (src/game/album.js): n = Nummer der letzten Folge, list = die Folgen; die Bilder dazu
-  // stehen unter eigenem Schlüssel (storePicture)
-  album: { n: 0, list: [] },
+  // BrunnenTV-Album der Reise (src/game/album.js): n = Nummer der letzten Folge, list = die Folgen (die jüngsten
+  // ALBUM_MAX), orte, ziele und z = was die ganze Reise zählt (ALBUM_SUMME); die Bilder dazu stehen unter eigenem
+  // Schlüssel (storePicture)
+  album: { n: 0, list: [], orte: {}, ziele: {}, z: {} },
   // der laufende Stream, wie die Abrechnung ihn zuletzt gebucht hätte (interimStream, alle paar Sekunden und beim
   // Verlassen der Seite): Endet die Seite mitten im Stream (Tab zu, Absturz, Handy-Akku), bucht ihn der nächste Start
   // (settlePending); null: kein Stream offen
@@ -56,7 +57,7 @@ export const DEFAULT_SAVE = {
   startNext: null,
   // Startorte, die in dieser Runde schon dran waren (erst wenn alle durch sind, kommt einer wieder)
   startsUsed: [],
-  // Stammzuschauer (game/stamm.js): je Name Streams, Abo-Monate, gemeinsame Folgen und Orte
+  // Stammzuschauer (game/stamm.js): je Name Streams, Abo-Monate, gemeinsame Folgen, Orte und Brunnen
   stamm: {},
   // das Kaugummi-Heft (game/kaugummiheft.js): Ziehungen, Scambetrüge, Runden, Farben je Kammer, Automaten je Ort
   kaugummi: { z: 0, s: 0, r: 0, w: 0, d: 0, f: {}, o: {} },
@@ -66,6 +67,11 @@ export const DEFAULT_SAVE = {
   // ein Jubiläum von BrunnenTV fiel aus (Brunnen ohne Wasser, Staffelfinale) und kommt in der nächsten Folge
   // (game/parts/spezial.js; Audit 8, Befund S5, 16.12.2026: vorher nur am Spiel, nach dem Neuladen verloren)
   jubelOffen: false,
+  // Beginn des zuletzt begonnenen Streams (ms, Game.streamT; gedaechtnis.js stempelStream) – wie album.js addEpisode ihn
+  // an jede seiner Folgen schreibt: So weiß das Sprachstudio beim nächsten Start, welche Folgen der letzte Stream hatte
+  // (Audit 11 R5-K1, 19.12.2026); null: unbekannt (ein Stand von vorher – das Studio sagt dann nichts dazu). Zwei Tabs:
+  // Hat einer ihn geändert, gilt seiner (mergeSave, wie jedes einfache Feld) – beide Streams sind dann ein letzter.
+  letzterStream: null,
   // Buchführung der Tabs (src/main/tabs.js; Folge zu Audit 9, 17.12.2026): era – die Zeit des Spielstands seit dem
   // letzten Zurücksetzen (resetSave gibt ihm eine neue Kennung; was ein Tab davor geändert hat, trägt er danach nicht
   // mehr nach); gone – die Zeiten, die Zurücksetzen abgelöst hat (die jüngste zuerst, höchstens GONE_MAX): Ein Stand
@@ -80,6 +86,32 @@ export const DEFAULT_SAVE = {
 
 /** Ein gespeicherter Teil-Spielstand (best, stats, …) – oder nichts, wenn dort etwas anderes steht als ein Objekt. */
 const part = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+
+/**
+ * Zähler und Rekorde aus dem Speicher (Audit 11, Befund B2, 19.12.2026): Vorher wurden stats, best, visits und upgrades
+ * nur als Objekt übernommen – stand dort ein Text (von Hand geändert, ein fremdes Werkzeug), verkettete der nächste
+ * Stream statt zu addieren („5“ Streams + 1 = „51“), und der Text blieb im Spielstand. Jetzt gilt nur eine endliche
+ * Zahl ≥ 0; ein Text, der eine ist („5“), als diese Zahl (nichts geht verloren), bei Zählern true als 1. Sonst gilt
+ * bei den bekannten Feldern (def) der Standard; ein anderer Schlüssel fällt weg, wenn alle Werte Zähler sind (counters:
+ * Besuche, Käufe), sonst bleibt er, wie er ist (ein neuerer Stand des Spiels hat ihn geschrieben).
+ */
+// (Zähler sind ganze Zahlen – Audit 11 R11-S2, 19.12.2026: Eine Stufe 1,5 stand im Shop als „undefined“ und ließ sich
+// nicht kaufen, 2,5 Streams ließen das Sprachstudio beim Start werfen, und kein Stream begann. ganz: so abgerundet.)
+const zahl = (v, stufe = false, ganz = false) => {
+  const x = typeof v === 'string' && v.trim() !== '' ? Number(v) : stufe && v === true ? 1 : v;
+  return Number.isFinite(x) && x >= 0 ? (ganz ? Math.floor(x) : x) : null;
+};
+/** Die Zähler in stats (ganze Zahlen; reiseKm nicht). */
+const GANZ = new Set(['runs', 'naviReached', 'crashes']);
+function cleanZahlen(raw, def, counters = false) {
+  const out = { ...def };
+  for (const [k, v] of Object.entries(part(raw))) {
+    const x = zahl(v, counters, counters || (def === DEFAULT_SAVE.stats && GANZ.has(k)));
+    if (x !== null) out[k] = x;
+    else if (!(k in def) && !counters) out[k] = v;
+  }
+  return out;
+}
 
 /**
  * Felder aus der Zeit der klassischen Autobahn, die niemand mehr liest: der gewählte Modus, ob der Kameraschwenk
@@ -115,17 +147,35 @@ export function cleanSettings(raw) {
  * Ein Spielstand, der sich nicht lesen ließ (Audit 4, Befund 7): Früher begann das Spiel dann leer, und das nächste
  * Speichern überschrieb den alten für immer. Jetzt liegt sein Text vorher unter BROKEN_KEY, und der Titel sagt es
  * in dieser Sitzung (saveRescued). Eine ältere Kopie dort wird nicht überschrieben: Die erste ist die wertvollste.
+ * Jeder weitere unlesbare Stand kommt unter BROKEN_KEY_NEU (der jüngste ersetzt dort den vorigen), und der Titel nennt
+ * den Schlüssel, unter dem die Kopie wirklich liegt (Audit 11, Befund B6, 19.12.2026: Er nannte immer BROKEN_KEY, wo
+ * nur die erste Kopie lag, und der zweite unlesbare Stand wurde gleich überschrieben). Nimmt der Speicher die Kopie
+ * nicht (voll), weichen erst Bilder des Albums wie in storeSave; nimmt er sie dann noch nicht, sagt der Titel genau das.
  */
 export const BROKEN_KEY = KEY + '-kaputt';
-let rescued = false;
-/** Wurde beim Laden in dieser Sitzung ein unlesbarer Spielstand gesichert? */
+export const BROKEN_KEY_NEU = KEY + '-kaputt-2';
+/** null: In dieser Sitzung war kein Spielstand unlesbar; sonst { key }: dort liegt seine Kopie (null: keine, Speicher voll). */
+let rescued = null;
+/** Wurde beim Laden in dieser Sitzung ein unlesbarer Spielstand gefunden, und wo liegt seine Kopie? (siehe rescued) */
 export const saveRescued = () => rescued;
-function rescue(raw) {
+const lies = (key) => {
   try {
-    if (!localStorage.getItem(BROKEN_KEY)) localStorage.setItem(BROKEN_KEY, raw);
-    rescued = true;
+    return localStorage.getItem(key);
   } catch (e) {
-    /* kein Platz: dann bleibt es wie früher */
+    return null;
+  }
+};
+function rescue(raw) {
+  // (schon gesichert – dieselbe Seite lädt ihn noch einmal, oder sie konnte seither nicht speichern)
+  for (const key of [BROKEN_KEY, BROKEN_KEY_NEU]) if (lies(key) === raw) return (rescued = { key });
+  const key = lies(BROKEN_KEY) === null ? BROKEN_KEY : BROKEN_KEY_NEU;
+  for (let tries = 0; ; tries++) {
+    try {
+      localStorage.setItem(key, raw);
+      return (rescued = { key });
+    } catch (e) {
+      if (tries > 3 || !trimPictures()) return (rescued = { key: null });
+    }
   }
 }
 
@@ -153,11 +203,13 @@ export function parseSave(raw) {
       // (das Guthaben wird addiert, auch eins im Minus: Steht dort keine Zahl, begänne die Kasse lieber bei null als bei
       // „12,5“ + 3)
       wallet: Number.isFinite(data.wallet) ? data.wallet : DEFAULT_SAVE.wallet,
-      best: { ...DEFAULT_SAVE.best, ...part(data.best) },
-      stats: { ...DEFAULT_SAVE.stats, ...part(data.stats) },
+      best: cleanZahlen(data.best, DEFAULT_SAVE.best),
+      stats: cleanZahlen(data.stats, DEFAULT_SAVE.stats),
       settings: cleanSettings(data.settings),
-      upgrades: { ...part(data.upgrades) },
-      visits: { ...part(data.visits) },
+      upgrades: cleanZahlen(data.upgrades, {}, true),
+      visits: cleanZahlen(data.visits, {}, true),
+      megafonRefund: zahl(data.megafonRefund) ?? DEFAULT_SAVE.megafonRefund,
+      megafonNote: zahl(data.megafonNote) ?? DEFAULT_SAVE.megafonNote,
       album: cleanAlbum(data.album),
       pending: cleanStream(data.pending),
       settled: cleanSettled(data.settled),
@@ -170,6 +222,8 @@ export function parseSave(raw) {
       fanclub: cleanFanclub(data.fanclub),
       // (ältere Stände kennen es nicht: kein Jubiläum offen; alles außer true ebenso)
       jubelOffen: data.jubelOffen === true,
+      // (ältere Stände kennen ihn nicht, ebenso alles außer einer Zahl: unbekannt)
+      letzterStream: Number.isFinite(data.letzterStream) ? Math.round(data.letzterStream) : null,
       // (steht keine Buchführung da, schrieb ein Stand des Spiels vor dem 17.12.2026 – oder dessen Zurücksetzen: era und
       // vv null, src/main/tabs.js beginnt dann eine eigene Zeit)
       era: typeof data.era === 'string' ? data.era : null,
@@ -403,8 +457,30 @@ export const ALBUM_MAX = 1000;
 const validEntry = (e) => !!e && typeof e === 'object' && Number.isInteger(e.n) && e.n > 0 && typeof e.p === 'string' && e.p.length > 0;
 
 /**
+ * Was das Album über die ganze Reise zählt, auch über ALBUM_MAX hinaus (Audit 11, Befund L1, 19.12.2026): orte – Folgen
+ * je Ortsschlüssel; ziele – davon die am Navi-Ziel (ohne w, für die Bieter: navi.js earlier); z – Folgen je Zustand des
+ * Brunnens (an, aus, leer, gefroren, kaputt, zaun; Herrn Schönnbruns Suche). Vorher las alles, was für die ganze Reise
+ * gilt, nur die Liste, und ab Folge 1001 fielen früh besuchte Brunnen wieder aus der Zählung: „noch 180 Brunnen fehlen“
+ * nach „alle Brunnen besucht 🎉“, die Bieter hielten sie für neu, Herrn Schönnbruns Bilanz verlor die alten Zustände.
+ * addEpisode zählt mit (countEpisode); ein Album ohne (vor dem 19.12.2026) bekommt sie beim Laden aus seiner Liste
+ * (cleanAlbum) – was dort schon gekürzt war, kennt keiner mehr. Zwei Tabs führen sie zusammen wie die Besuche (mergeSave).
+ */
+export const ALBUM_SUMME = ['orte', 'ziele', 'z'];
+const zustandOf = (e) => (typeof e.z === 'string' && e.z ? e.z : 'an');
+
+/** Eine neue Folge e in der Zusammenfassung des Albums a zählen (album.js addEpisode). */
+export function countEpisode(a, e) {
+  const plus = (f, k) => (a[f][k] = (a[f][k] || 0) + 1);
+  plus('orte', e.p);
+  if (!e.w) plus('ziele', e.p);
+  plus('z', zustandOf(e));
+}
+
+/**
  * Gespeichertes Album aufräumen: nur gültige Einträge, nach Folge geordnet, jede Folge einmal, höchstens ALBUM_MAX;
- * n ist mindestens die höchste Folge der Liste. Felder, die dieser Stand nicht kennt, bleiben erhalten.
+ * n ist mindestens die höchste Folge der Liste; die Zusammenfassung (ALBUM_SUMME) nur ganze Zahlen > 0 und je Schlüssel
+ * mindestens, was die Liste zählt (fehlt sie, kommt sie so aus der Liste). Felder, die dieser Stand nicht kennt, bleiben
+ * erhalten.
  */
 export function cleanAlbum(raw) {
   const a = part(raw);
@@ -415,7 +491,16 @@ export function cleanAlbum(raw) {
     .filter((e) => !seen.has(e.n) && seen.add(e.n))
     .slice(-ALBUM_MAX);
   const top = list.length ? list[list.length - 1].n : 0;
-  return { ...a, n: Number.isInteger(a.n) && a.n >= top ? a.n : top, list };
+  const aus = { orte: {}, ziele: {}, z: {} };
+  for (const e of list) countEpisode(aus, e);
+  const summe = {};
+  for (const f of ALBUM_SUMME) {
+    const s = {};
+    for (const [k, v] of Object.entries(part(a[f]))) if (Number.isInteger(v) && v > 0) s[k] = v;
+    for (const [k, v] of Object.entries(aus[f])) if (!(s[k] >= v)) s[k] = v;
+    summe[f] = s;
+  }
+  return { ...a, n: Number.isInteger(a.n) && a.n >= top ? a.n : top, list, ...summe };
 }
 
 // Bilder der Folgen (Standbilder der Brunnen-Kamera als data:-Adresse) unter eigenem Schlüssel: Der Spielstand wird
@@ -668,7 +753,14 @@ export function mergeSave(base, ours, theirs) {
       const list = a.list.map((e) => mein.get(e.n) || e);
       for (const [n, e] of mein) if (!a.list.some((x) => x.n === n)) list.push(e);
       const fin = gleich(o.fin, b.fin) ? {} : { fin: kopie(o.fin) };
-      out.album = cleanAlbum({ ...a, ...fin, n: Math.max(a.n, o.n), list });
+      // (die Zusammenfassung der ganzen Reise als Zähler, wie die Besuche – aus den Teilen, wie sie dastehen: Eine
+      // Änderung, saveDelta, trägt nur die geänderten Schlüssel, und aus deren Liste neu gezählt käme anderes heraus)
+      const summe = {};
+      for (const f of ALBUM_SUMME) {
+        const v = zaehler(part(B.album)[f], part(ours.album)[f], a[f]);
+        summe[f] = isObj(v) ? v : a[f];
+      }
+      out.album = cleanAlbum({ ...a, ...fin, ...summe, n: Math.max(a.n, o.n), list });
     } else if (k === 'settled') settledMerge(B, ours, theirs, out);
     else if (ours[k] === undefined) delete out[k];
     else out[k] = kopie(ours[k]);
@@ -715,6 +807,16 @@ export function saveDelta(prev, cur) {
       const fin = !gleich(pa.fin, ca.fin);
       P[k] = { n: pa.n, list: neu.filter((e) => vorher.has(e.n)).map((e) => kopie(vorher.get(e.n))), ...(fin && pa.fin !== undefined ? { fin: kopie(pa.fin) } : {}) };
       C[k] = { n: ca.n, list: neu.map(kopie), ...(fin && ca.fin !== undefined ? { fin: kopie(ca.fin) } : {}) };
+      // (von der Zusammenfassung nur die geänderten Schlüssel, wie bei den Zählern)
+      for (const f of ALBUM_SUMME) {
+        const pp = (P[k][f] = {});
+        const cc = (C[k][f] = {});
+        for (const t of new Set([...Object.keys(pa[f]), ...Object.keys(ca[f])])) {
+          if (pa[f][t] === ca[f][t]) continue;
+          if (pa[f][t] !== undefined) pp[t] = pa[f][t];
+          if (ca[f][t] !== undefined) cc[t] = ca[f][t];
+        }
+      }
     } else {
       if (p !== undefined) P[k] = kopie(p);
       if (c !== undefined) C[k] = kopie(c);

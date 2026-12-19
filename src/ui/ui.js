@@ -1,13 +1,13 @@
 // Das Stream-Overlay über dem Spiel: LIVE-Anzeige, Zuschauer, Strecke, Guthaben, Akku, Karosserie-Punkte, Chat mit
 // Bots, die Streifen oben (Navi, Hinweise) und unten (Untertitel, BrunnenTV), Rahmen und Blitzerfotos. Wo was wohnt
 // und welches Rechteck dabei frei bleibt, steht in sicht.js: Über der Bildmitte liegt nichts, solange gefahren wird.
-import { fmtNum, fmtCent, fmtEuro, fmtClock, clamp, tachoKmh, fmtKonto, kontoMinus } from '../util.js';
-import { seiten } from '../map/linksverkehr.js';
+import { fmtNum, fmtCent, fmtEuro, fmtClock, clamp, tachoKmh, fmtKonto, kontoMinus, kontoStand } from '../util.js';
+import { seiten, SPIEGEL } from '../map/linksverkehr.js';
 import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
-import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView } from './sicht.js';
+import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, facecamWidth, FC_MIN_W } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { zufall } from '../zufall.js';
@@ -30,9 +30,8 @@ const RAHMEN_EMOJI = {
 };
 
 const COARSE = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : { matches: false };
-// Facecam: Eckradius wie in style.css (.facecam), kleinste sinnvolle Breite, Seitenverhältnis 16 : 9
+// Facecam: Eckradius wie in style.css (.facecam); kleinste sinnvolle Breite: sicht.js FC_MIN_W; Seitenverhältnis 16 : 9
 const FC_RADIUS = 12;
-const FC_MIN_W = 168;
 
 // Hinweise im oberen Streifen: einer nach dem anderen. Was der Spieler beachten muss (Art 'bad' und 'warn'), kommt
 // vor Tipps und Grüßen und löst einen Tipp ab, sobald der kurz zu lesen war. Wartet etwas, bleibt der gezeigte nur
@@ -270,13 +269,37 @@ export class UI {
     const st = this.hud.style;
     st.setProperty('--left', Math.round(left) + 'px');
     st.setProperty('--mid', Math.round(mid) + 'px');
-    st.setProperty('--top', Math.round(top) + 'px');
+    this.stripTop0 = Math.round(top);
     this.hud.classList.toggle('hud-narrow', narrow);
+    // hochkant liegt „So steuerst du“ auch mit Tastatur auf dem Chat-Feld (wie auf Touch-Geräten): unten links ist dort
+    // kein Platz, die Karte wuchs über den Untertitel (Audit 11, Befund B7)
+    this.hud.classList.toggle('hint-oben', portraitNarrow(W, window.innerHeight));
+    this.placeStrip();
     this.droneHud.place(droneHud(W, window.innerHeight, { touch: COARSE.matches, narrow }), window.devicePixelRatio || 1);
     // ragt der Mittelbildschirm rechts aus dem Bild? (sicht.js cockpitParts; Handy hochkant) – dann die Akku-Kopie
     this.hud.classList.toggle('screen-cut', cockpitParts(W, window.innerHeight).screen.right > W);
     this.naviMax = Math.min(760, mid);
     this.fitStrips(true);
+  }
+
+  /** Liegt „So steuerst du“ (oder ein Tipp) gerade oben auf dem Chat-Feld? */
+  hintOben() {
+    return !this.hintEl.classList.contains('hidden') && (COARSE.matches || this.hud.classList.contains('hint-oben'));
+  }
+
+  /**
+   * Der obere Streifen (--top): steht er unter den Feldern (hud-narrow) und liegt dort die Karte „So steuerst du“ auf
+   * dem Chat-Feld, rückt er unter die Karte, solange sie steht – sie deckte sonst die Navi-Zeile zu (Audit 11, Befund
+   * B7: iPhone hochkant las man nur „Wohin geht“). Ergebnis: ob sich --top geändert hat.
+   */
+  placeStrip() {
+    let top = this.stripTop0 ?? 14;
+    const hint = this.hintEl;
+    if (this.hud.classList.contains('hud-narrow') && this.hintOben() && hint.offsetHeight) top = Math.max(top, Math.round(hint.offsetTop + hint.offsetHeight + 10));
+    const v = top + 'px';
+    if (this.hud.style.getPropertyValue('--top') === v) return false;
+    this.hud.style.setProperty('--top', v);
+    return true;
   }
 
   /**
@@ -309,7 +332,35 @@ export class UI {
         box.classList.add(c);
       }
     };
-    if (force || keyTop !== this.fitTopKey) {
+    // „So steuerst du“ unten links (der Facecam-Platz): Ist das Info-Feld darüber zu hoch, fällt erst die Unterzeile
+    // weg, dann die Überschrift. Liegt sie auf dem Chat-Feld (Touch, hochkant) und der Streifen oben steht unter den
+    // Feldern, rückt er unter die Karte (placeStrip); ebenso, bis die Navi-Zeile darunter über der freien Sicht bleibt
+    // (Audit 11, Befund B7). Danach den Streifen neu messen.
+    let hintMoved = false;
+    let subMoved = false;
+    if (force || keyHint !== this.fitHintKey) {
+      this.fitHintKey = keyHint;
+      const oben = this.hintOben();
+      const unter = oben && this.hud.classList.contains('hud-narrow');
+      stufen(hint, () => {
+        if (!hint.offsetHeight) return false;
+        if (unter) return hint.offsetTop + hint.offsetHeight + 10 + this.naviEl.offsetHeight + 4 > frei().top;
+        if (oben) return false;
+        const info = this.infoEl.getBoundingClientRect();
+        return hint.offsetLeft < info.right && hint.offsetTop < info.bottom + 6;
+      });
+      hintMoved = this.placeStrip();
+      // unten links: Der Untertitel bleibt neben der Karte (in niedrigen Fenstern ist sie breiter als der Platz der
+      // Facecam, den der Streifen unten frei lässt – 667 × 375 lag OMIs Gruß halb unter ihr; Audit 11, Befund B7)
+      const alt = bottom.style.maxWidth;
+      bottom.style.maxWidth = '';
+      if (!oben && hint.offsetHeight && typeof getComputedStyle === 'function') {
+        const max = W - 2 * (hint.offsetLeft + hint.offsetWidth + 10);
+        if (max < (parseFloat(getComputedStyle(bottom).maxWidth) || W)) bottom.style.maxWidth = Math.max(0, Math.round(max)) + 'px';
+      }
+      subMoved = bottom.style.maxWidth !== alt;
+    }
+    if (force || hintMoved || keyTop !== this.fitTopKey) {
       this.fitTopKey = keyTop;
       stufen(top, () => {
         const y = top.getBoundingClientRect().top;
@@ -318,20 +369,10 @@ export class UI {
         return unten > frei().top;
       });
     }
-    if (force || keySub !== this.fitSubKey) {
+    if (force || subMoved || keySub !== this.fitSubKey) {
       this.fitSubKey = keySub;
       const szene = bottom.classList.contains('tv') || this.hud.classList.contains('subs');
       stufen(this.subEl, () => !szene && this.subEl.offsetHeight > 0 && bottom.getBoundingClientRect().top + this.subEl.offsetTop < frei().bottom);
-    }
-    // „So steuerst du“ unten links (der Facecam-Platz): Ist das Info-Feld darüber zu hoch, fällt erst die Unterzeile
-    // weg, dann die Überschrift (auf Touch-Geräten liegt die Karte auf dem Chat, dort passt sie immer)
-    if (force || keyHint !== this.fitHintKey) {
-      this.fitHintKey = keyHint;
-      stufen(hint, () => {
-        if (!hint.offsetHeight) return false;
-        const info = this.infoEl.getBoundingClientRect();
-        return hint.offsetLeft < info.right && hint.offsetTop < info.bottom + 6;
-      });
     }
   }
 
@@ -357,8 +398,12 @@ export class UI {
     const on = !!ins && ins.turn !== 'none';
     this.turnEl.classList.toggle('on', on);
     if (!on) return;
-    if (this.turnKind !== ins.turn) {
-      this.turnKind = ins.turn;
+    // neu gemalt bei neuer Art der Ansage – und beim Wechsel der Fahrseite: drawTurnIcon spiegelt Ausfahrt und
+    // Einfädeln im Linksverkehr (Audit 11 R8-J1: hinter dem Eurotunnel fädelte der Pfeil „Auffahrt M20“ noch von
+    // rechts ein, weil die Ansage schon vor dem Kippen der Welt merge war)
+    const kind = ins.turn + (SPIEGEL.on ? '|links' : '');
+    if (this.turnKind !== kind) {
+      this.turnKind = kind;
       const c = this.turnIcon.getContext('2d');
       c.clearRect(0, 0, 56, 56);
       c.fillStyle = '#2f6fe4';
@@ -416,9 +461,14 @@ export class UI {
   facecamTarget() {
     const W = window.innerWidth;
     const H = window.innerHeight;
-    if (COARSE.matches && (H > W || H <= 500)) return null;
+    // wo es sie gibt und wie breit sie höchstens ist, rechnet sicht.js facecamWidth – dieselbe Zahl, mit der die freie
+    // Sicht ihre Spalte frei hält (Code-Audit 11 R7-O2: niedrige, breite Fenster mit Tastatur zeigten sie, die freie
+    // Sicht rechnete ohne sie). Keine auf Touch hochkant und quer bis 500 px, hochkant bis PORTRAIT_W auch mit Tastatur
+    // (R6-L2); hochkant wie style.css (orientation: portrait), auch ein quadratisches Fenster (R7-O1: Touch 1024 × 1024
+    // legte Knöpfe und den breiten Untertitel hochkant, die Facecam aber wie quer – unter jedem Satz)
+    let w = facecamWidth(W, H, COARSE.matches);
+    if (!w) return null;
     const vh = H / 100;
-    let w = Math.min(W * 0.22, H * 0.5, 440);
     let left = 14;
     let bottom = 14;
     const covered = this.leftCovered(); // für ein paar Sekunden
@@ -1049,7 +1099,7 @@ export class UI {
     // Guthaben: das gespeicherte aus den Streams davor (save.wallet) und die Kasse dieses Streams zusammen, so viel hätte
     // Mini Adam, endete der Stream jetzt (am Ende bucht main.js die Kasse ins gespeicherte; dann zeigt das HUD nichts
     // mehr an). Schäden, Bußgelder und Ladestrom können es ins Minus bringen: dann mit Minuszeichen in der Farbe der Abzüge
-    const konto = g.save.wallet + g.money;
+    const konto = kontoStand(g.save.wallet, g.money);
     const money = fmtKonto(konto);
     if (money !== this.moneyRow.textContent) {
       this.moneyRow.textContent = money;

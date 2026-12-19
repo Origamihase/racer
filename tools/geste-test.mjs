@@ -171,5 +171,108 @@ for (const [was, bau, frei, spielt] of [
   ok(!log.some((l) => l[0] === 'pause') && !el.paused, `${was}: Die Freigabe hält an, was gerade spielt (${JSON.stringify(log)})`);
 }
 
+// --- 3. Ein Browser, dessen Web Audio wirft ----------------------------------------------------------------------------
+// (Audit 11, Befund B3, 18.12.2026: Fehlte AudioContext, lief alles; warf der Konstruktor, flog der Fehler aus startRun –
+// „Losfahren“ tat nichts – und aus jeder Geste, so dass Sprache, Radio und Wololo nie frei wurden.) Ob der Konstruktor
+// fehlt, wirft oder erst der Aufbau des Graphen wirft: init wirft nicht, das Spiel bleibt still, kein zweiter Kontext je
+// Geste, und jede Methode von Audio läuft danach ohne Fehler. In main.js geste bekommt jede Freigabe ihre Geste, auch
+// wenn eine davor wirft.
+{
+  const saved = globalThis.window;
+  // (Bausteine, die nur hinter ready gerufen werden: aufbauen aus init, env aus tone/noiseBurst, hornWave aus horn,
+  // musikLegen aus musik/musikTakt)
+  const INNEN = ['aufbauen', 'env', 'hornWave', 'musikLegen'];
+  const ARGS = { update: [1 / 60, { speed: 20, throttle: 0.5, rain: 0.5, sirenLevel: 0.5 }], musik: [[[0, () => {}]]], beep: [880, 0.1, 0.3], duckFor: [1, 0.5] };
+  const lagen = [
+    ['Konstruktor fehlt', () => ({})],
+    ['Konstruktor wirft', (z) => ({ AudioContext: function () {
+      z.n++;
+      throw new Error('AudioContext nicht verfügbar');
+    } })],
+    ['Aufbau wirft', (z) => ({ AudioContext: class {
+      constructor() {
+        z.n++;
+        this.state = 'running';
+        this.currentTime = 0;
+        this.sampleRate = 48000;
+      }
+      createGain() {
+        return { gain: { value: 0, setTargetAtTime() {} }, connect: (x) => x };
+      }
+      createDynamicsCompressor() {
+        throw new Error('nicht unterstützt');
+      }
+      close() {
+        z.zu++;
+        return Promise.resolve();
+      }
+    } })],
+  ];
+  for (const [name, fenster] of lagen) {
+    const z = { n: 0, zu: 0 };
+    globalThis.window = fenster(z);
+    const keep = console.warn;
+    console.warn = () => {};
+    try {
+      const au = Object.assign(new Audio(() => geraet([])), { volume: 1, effects: 1 });
+      let fehler = null;
+      try {
+        for (let i = 0; i < 3; i++) au.init();
+      } catch (e) {
+        fehler = e;
+      }
+      ok(!fehler, `Web Audio, ${name}: init wirft (${fehler && fehler.message})`);
+      ok(!au.ready && !au.ctx && z.n <= 1, `Web Audio, ${name}: ready ${au.ready}, Kontext ${!!au.ctx}, ${z.n} Konstruktor-Aufrufe in drei Gesten`);
+      if (name === 'Aufbau wirft') ok(z.zu === 1, `Web Audio, ${name}: der halbe Kontext wird nicht geschlossen (${z.zu})`);
+      const wirft = [];
+      for (const k of Object.getOwnPropertyNames(Audio.prototype)) {
+        const d = Object.getOwnPropertyDescriptor(Audio.prototype, k);
+        if (k === 'constructor' || INNEN.includes(k) || typeof d.value !== 'function') continue;
+        try {
+          au[k](...(ARGS[k] || []));
+        } catch (e) {
+          wirft.push(`${k}: ${e.message}`);
+        }
+      }
+      ok(!wirft.length, `Web Audio, ${name}: ohne Ton werfen ${wirft.join(' · ')}`);
+    } finally {
+      console.warn = keep;
+      globalThis.window = saved;
+    }
+  }
+  // main.js geste: wirft audio.init, bekommen Sprache, Radio und Wololo ihre Geste trotzdem, der Fehler kommt danach
+  const main = readFileSync(join(SRC, 'main.js'), 'utf8');
+  const m = /const geste = \(\) => \{([\s\S]*?)\n\};/.exec(main);
+  const gerufen = [];
+  const spaeter = [];
+  const stub = (wer, wirft) => () => {
+    gerufen.push(wer);
+    if (wirft) throw new Error(wer + ' wirft');
+  };
+  for (const wirft of ['audio.init', 'speech.unlock', 'radio.unlock']) {
+    gerufen.length = 0;
+    spaeter.length = 0;
+    const audio = { init: stub('audio.init', wirft === 'audio.init'), unlockClip: stub('audio.unlockClip') };
+    const speech = { unlock: stub('speech.unlock', wirft === 'speech.unlock') };
+    const radio = { unlock: stub('radio.unlock', wirft === 'radio.unlock') };
+    let fehler = null;
+    try {
+      new Function('audio', 'speech', 'radio', 'setTimeout', m[1])(audio, speech, radio, (f) => spaeter.push(f));
+    } catch (e) {
+      fehler = e;
+    }
+    ok(!fehler && gerufen.length === 4, `main.js geste, ${wirft} wirft: ${fehler ? 'die Geste wirft' : ''} gerufen ${gerufen.join(', ')}`);
+    let gemeldet = false;
+    for (const f of spaeter) {
+      try {
+        f();
+      } catch (e) {
+        gemeldet ||= e.message === wirft + ' wirft';
+      }
+    }
+    ok(gemeldet, `main.js geste, ${wirft} wirft: der Fehler kommt nicht in den Fehlerkasten`);
+  }
+}
+
 console.log(fails ? `geste-test: ${fails} Fehler (${checks} Prüfungen)` : `geste-test: alles gut (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

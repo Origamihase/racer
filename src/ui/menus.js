@@ -16,6 +16,7 @@ import { places } from '../map/graph.js';
 import { goalKind, fountainName } from '../world/kit/layout.js';
 import { drawQuote } from './quotechart.js';
 import { MAP_SOURCES, TERRAIN_NOTICES } from '../map/credits.js';
+import { LIBRARIES, MEDIA } from './nachweise.js';
 import { canFullscreen, fullscreenLabel, toggleFullscreen, onFullscreenChange, homeScreenHint, escapeTaken, FULLSCREEN_KEY } from './fullscreen.js';
 import { controlRows, keysOf, padOf, keyName } from './controls.js';
 import { thanksGroups } from './abspann.js';
@@ -36,9 +37,28 @@ function button(parent, text, action, cls = '') {
   return b;
 }
 
+/**
+ * Einen Regler um einen Schritt verstellen (side 1: rechts, -1: links), mit den Ereignissen input und change wie bei
+ * einer Taste des Browsers: Gamepad (Menus.pad) und D/A (Menus.onKey).
+ */
+export function stepRange(r, side) {
+  const was = r.value;
+  if (side > 0) r.stepUp();
+  else r.stepDown();
+  if (r.value !== was) {
+    r.dispatchEvent(new Event('input', { bubbles: true }));
+    r.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+}
+
 /** Tasten der Menüs, die je Druck einmal wirken (onKey): Ihre Wiederholungen beim Halten zählen nicht. */
 export const ONCE_KEYS = new Set(['Escape', 'Backspace', 'KeyP', 'Enter', 'NumpadEnter', 'Space']);
 
+/** Was das Pausenmenü ohne Grafik-Kontext sagt (main.js grafikWeg: eben verloren / kommt nicht wieder). */
+export const GRAFIK_WEG = {
+  warten: 'Die Grafik wurde zurückgesetzt – einen Moment, gleich geht es weiter.',
+  neu: 'Die Grafik kommt nicht wieder. Bitte die Seite neu laden – der Stream ist gesichert und wird gebucht.',
+};
 /** Feedback geht über GitHub: ein neues Issue im Repository des Spiels. Das Spiel selbst sendet nichts. */
 export const FEEDBACK = { url: 'https://github.com/Origamihase/racer/issues/new', hint: 'GitHub · neuer Tab · das Spiel sendet nichts' };
 
@@ -110,6 +130,32 @@ export function confirmClick(armed, e, keyUp, now) {
   return !(e && e.isTrusted && e.detail === 0 && !(keyUp > armed));
 }
 
+/**
+ * Gehört ein Klick auf „Kaufen“ noch zur Geste, die eben gekauft hat? (Audit 11, Befund R7-M1, 19.12.2026: Nach dem
+ * Kauf zeichnet der Shop neu, und an derselben Stelle steht der Knopf der nächsten Stufe – der zweite Klick eines
+ * Doppelklicks oder der zweite Tipp eines Doppeltipps kaufte sie gleich mit: Beschleunigungs-Boost für 300 € und
+ * 700 €.) Nicht der zweite Klick eines Doppelklicks (detail > 1) und kein Klick in den ersten KAUF_PAUSE ms nach dem
+ * letzten Kauf (ein Doppeltipp auf Touch hat in Chromium zweimal detail 1). boughtAt: Zeit des letzten Kaufs, now:
+ * jetzt (ms, Zeitbasis von performance.now, auch Event.timeStamp).
+ */
+export const KAUF_PAUSE = 500;
+export function nochKauf(e, boughtAt, now) {
+  return !!(e && e.detail > 1) || now - boughtAt < KAUF_PAUSE;
+}
+
+/**
+ * Trifft der zweite (dritte …) Klick eines Doppelklicks oder Doppeltipps einen anderen Knopf als der, der zuletzt
+ * geklickt hat? Dann hat der erste Klick das Menü unter dem Zeiger neu gezeichnet (ein anderer Bildschirm, Zurück), und
+ * der Klick gehört zu dessen Geste – er löst nichts aus. (Audit 11, Befund R8-E1, 19.12.2026: Ein Doppelklick auf
+ * „← Zurück“ im Folgen-Album schloss die Pause gleich mit – der zweite Klick traf „▶ Weiterfahren“ –, aus dem Titel
+ * öffnete er „Über das Spiel“.) Ein Doppelklick auf einen Knopf, der stehen bleibt (Radio), wirkt weiter zweimal; die
+ * Tastatur (detail 0) und das Gamepad (unecht, detail 0) klicken einzeln. e: das click-Ereignis, b: sein Knopf, last:
+ * der Knopf des letzten Klicks, der etwas ausgelöst hat.
+ */
+export function folgeKlick(e, b, last) {
+  return !!(e && e.detail > 1) && b !== last;
+}
+
 export class Menus {
   constructor(root, handlers) {
     this.root = el('div', 'screens', root);
@@ -124,13 +170,25 @@ export class Menus {
     this.root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-action]');
       if (!b || b.disabled) return;
+      // (nicht der zweite Klick eines Doppelklicks auf einen Knopf, den der erste erst unter den Zeiger gebracht hat)
+      if (folgeKlick(e, b, this.geklickt)) return;
+      this.geklickt = b;
       this.h.click?.();
       this.action(b.dataset.action, b, e);
     });
     window.addEventListener('keydown', (e) => this.onKey(e));
     // wann zuletzt eine Taste losgelassen wurde (confirmClick: erst danach ist Enter ein neuer Tastendruck)
     this.keyUpAt = -Infinity;
-    window.addEventListener('keyup', () => (this.keyUpAt = performance.now()));
+    // wann zuletzt im Shop gekauft wurde (nochKauf)
+    this.boughtAt = -Infinity;
+    // Tasten, die gedrückt wurden, während ein Menü offen war, und noch unten sind (onKey: nur ihre Wiederholungen wirken)
+    this.gedrueckt = new Set();
+    window.addEventListener('keyup', (e) => {
+      this.keyUpAt = performance.now();
+      this.gedrueckt.delete(e.code);
+    });
+    // (Fokus weg: kein keyup mehr – alles los, wie in der Fahrt)
+    window.addEventListener('blur', () => this.gedrueckt.clear());
     // Vollbild an oder aus (Knopf, Taste F oder Esc): die Knöpfe sagen, was ein Klick jetzt tut. Nur die Vollbild-Knöpfe:
     // das Radio in der Pause trägt fs-btn nur für sein Aussehen und behält seine Aufschrift
     onFullscreenChange(() => {
@@ -144,6 +202,8 @@ export class Menus {
 
   show(name, data) {
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
+    // (eine Pause beginnt ohne die Rückfrage „Stream wirklich beenden?“, frageQuit)
+    if (name === 'pause') this.quitFrage = null;
     if (this.current && this.current !== name) this.screens[this.current].classList.add('hidden');
     this.current = name;
     this.data = data;
@@ -218,9 +278,12 @@ export class Menus {
 
   hide() {
     if (this.current === 'karte') this.mapScreen.stop();
+    this.quitFrage = null;
     if (this.current) this.screens[this.current].classList.add('hidden');
     this.current = null;
     this.stack = [];
+    // (was in diesem Menü gedrückt wurde und noch gehalten ist, wiederholt sich im nächsten nicht hinein)
+    this.gedrueckt.clear();
     this.root.classList.remove('active', 'dim');
   }
 
@@ -246,8 +309,12 @@ export class Menus {
         this.screens.album.querySelector(`[data-action="albumtab"][data-value="${b.dataset.value}"]`)?.focus({ preventScroll: true });
         break;
       case 'buy': {
+        // (ein Doppelklick oder Doppeltipp kauft einmal, nicht zwei Stufen – nochKauf, Audit 11 R7-M1)
+        const now = e?.timeStamp ?? performance.now();
+        if (nochKauf(e, this.boughtAt, now)) break;
         const id = b.dataset.id;
         if (this.h.buy(id)) {
+          this.boughtAt = now;
           // Liste bleibt, wo sie war: Scrollstand übernehmen, ohne die Einblend-Animation
           const st = this.screens.shop.querySelector('.card')?.scrollTop || 0;
           this.render_shop(this.screens.shop, this.h.dataFor('shop'));
@@ -283,6 +350,20 @@ export class Menus {
         this.watchScroll(this.screens.settings);
         this.screens.settings.querySelector(`[data-value="${b.dataset.value}"]`)?.focus({ preventScroll: true });
         break;
+      case 'quit':
+        // „Stream beenden“ fragt nach, wie „Spielstand zurücksetzen“ (frageQuit)
+        this.frageQuit(true);
+        break;
+      case 'quitnein':
+        this.frageQuit(false);
+        break;
+      case 'quitja':
+        // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder Doppeltipps, gehaltenem
+        // Enter oder zweimal A am Gamepad – confirmClick, wie beim Zurücksetzen)
+        if (!confirmClick(Number(b.dataset.armed), e, this.keyUpAt, performance.now())) break;
+        this.quitFrage = null;
+        this.h.action?.('quit', b);
+        break;
       case 'reset':
         if (b.dataset.confirm === '1') {
           // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder gehaltenem Enter)
@@ -315,11 +396,12 @@ export class Menus {
         break;
       }
       case 'credits': {
-        // „Über das Spiel“: die Hinweise der Höhendaten auf- und zuklappen (der Knopf bleibt, wo er ist)
-        const box = this.screens.about.querySelector('.credit-notices');
+        // „Über das Spiel“: die Hinweise der Höhendaten oder einen Lizenztext auf- und zuklappen (der Knopf bleibt, wo er
+        // ist; was er aufklappt, steht direkt hinter ihm)
+        const box = b.nextElementSibling;
         const open = !box.classList.toggle('hidden');
         b.setAttribute('aria-expanded', String(open));
-        b.textContent = (open ? '▾' : '▸') + ' Hinweise der Höhendaten';
+        b.textContent = (open ? '▾' : '▸') + b.textContent.slice(1);
         this.watchScroll(this.screens.about);
         if (open) box.scrollIntoView({ block: 'nearest' });
         break;
@@ -327,6 +409,22 @@ export class Menus {
       default:
         this.h.action?.(a, b);
     }
+  }
+
+  /**
+   * „Stream beenden“ in der Pause fragt nach (der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 2: „Ja,
+   * bitte. Mir ist das selbst einmal unabsichtlich passiert“ – vorher endete der Stream beim ersten Klick, auch mitten in
+   * einer Folge). on: Die Knopfzeile der Pause wird zur Frage „Stream wirklich beenden?“ mit „Nein“ (hat den Fokus) und
+   * „Ja, Stream beenden“; das Ja bestätigt nur ein eigener Klick (confirmClick, die Zeit der Frage in data-armed – wie
+   * beim Zurücksetzen des Spielstands). off: zurück zur Knopfzeile, der Fokus auf „Stream beenden“. Esc, Rücktaste, P
+   * und B am Gamepad nehmen die Frage zurück (die Pause bleibt).
+   */
+  frageQuit(on) {
+    if (this.current !== 'pause') return;
+    this.quitFrage = on ? { armed: performance.now() } : null;
+    this.refresh('pause');
+    const a = on ? 'quitnein' : 'quit';
+    [...this.screens.pause.querySelectorAll('.btn')].find((b) => b.dataset.action === a)?.focus({ preventScroll: true });
   }
 
   onKey(e) {
@@ -340,7 +438,11 @@ export class Menus {
     // länger gehalten öffnete die Pause, und die erste Wiederholung schloss sie gleich wieder – ein gehaltenes Esc sprang
     // durch mehrere Untermenüs, ein gehaltenes Enter klickte einen Knopf immer wieder)
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.repeat && ONCE_KEYS.has(e.code)) {
+    // Eine Wiederholung wirkt nur, wenn ihre Taste gedrückt wurde, während ein Menü offen war (gedrueckt) – wie in der
+    // Fahrt (input.js). (Audit 11 R9-I2, 19.12.2026: Endete der Stream, während ↑ oder W noch gehalten war, liefen deren
+    // Wiederholungen im Abspann ~30-mal je Sekunde durch die Knöpfe; Enter nach dem Loslassen traf einen beliebigen)
+    if (!e.repeat) this.gedrueckt.add(e.code);
+    else if (ONCE_KEYS.has(e.code) || !this.gedrueckt.has(e.code)) {
       e.preventDefault();
       return;
     }
@@ -352,16 +454,30 @@ export class Menus {
     const btns = [...s.querySelectorAll('.btn:not([disabled]), input[type=range], a.link')];
     const idx = btns.indexOf(document.activeElement);
     if (e.code === 'ArrowDown' || e.code === 'ArrowRight' || e.code === 'KeyS' || e.code === 'KeyD') {
-      if (e.target.type === 'range' && (e.code === 'ArrowRight' || e.code === 'KeyD')) return;
+      if (e.target.type === 'range' && (e.code === 'ArrowRight' || e.code === 'KeyD')) {
+        // → verstellt der Browser; D wie → (der Browser kennt D am Regler nicht – Audit 11 R9-I3: D und A taten dort nichts)
+        if (e.code === 'KeyD') {
+          e.preventDefault();
+          stepRange(e.target, 1);
+        }
+        return;
+      }
       e.preventDefault();
       btns[(idx + 1 + btns.length) % btns.length]?.focus();
     } else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft' || e.code === 'KeyW' || e.code === 'KeyA') {
-      if (e.target.type === 'range' && (e.code === 'ArrowLeft' || e.code === 'KeyA')) return;
+      if (e.target.type === 'range' && (e.code === 'ArrowLeft' || e.code === 'KeyA')) {
+        if (e.code === 'KeyA') {
+          e.preventDefault();
+          stepRange(e.target, -1);
+        }
+        return;
+      }
       e.preventDefault();
       btns[(idx - 1 + btns.length) % btns.length]?.focus();
     } else if (e.code === 'Escape' || e.code === 'Backspace' || (e.code === 'KeyP' && this.current === 'pause')) {
       e.preventDefault();
-      if (this.current === 'pause') this.h.action('resume');
+      if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     } else if (e.code === 'Enter' || e.code === 'Space') {
       if (document.activeElement && btns.includes(document.activeElement)) {
@@ -390,19 +506,12 @@ export class Menus {
     const idx = btns.indexOf(document.activeElement);
     if (dir) btns[(idx + dir + btns.length) % btns.length]?.focus();
     const r = document.activeElement;
-    if (side && r && r.type === 'range' && btns.includes(r)) {
-      const was = r.value;
-      if (side > 0) r.stepUp();
-      else r.stepDown();
-      if (r.value !== was) {
-        r.dispatchEvent(new Event('input', { bubbles: true }));
-        r.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
+    if (side && r && r.type === 'range' && btns.includes(r)) stepRange(r, side);
     // (ohne Wahl der erste Knopf, nie ein Regler)
     if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn:not([disabled])'))?.click();
     if (cancel) {
-      if (this.current === 'pause') this.h.action('resume');
+      if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     }
   }
@@ -450,7 +559,7 @@ export class Menus {
     // mit einem Hinweis wird die Karte höher: Der Tastenhinweis am unteren Rand macht ihr Platz (style.css)
     // der gespeicherte Spielstand war unlesbar: Er ist gesichert, das Spiel beginnt neu (save.js, Audit 4, Befund 7)
     const kaputt = saveRescued();
-    if (kaputt) el('p', 'refund-note', card, SPIELSTAND_GESICHERT);
+    if (kaputt) el('p', 'refund-note', card, SPIELSTAND_GESICHERT(kaputt.key));
     s.classList.toggle('has-note', !!(d.megafonNote || sn || kaputt));
     // ein langer Startort (Frankfurt am Main, Bad Homburg vor der Höhe) bricht die Zeile um: Dann stünde die zweite auf
     // dem Tastenhinweis am unteren Rand, der macht ihr Platz wie einem Hinweis
@@ -510,6 +619,20 @@ export class Menus {
     const jobs = el('div', 'job-list', card);
     el('h3', '', jobs, 'You had 5 Jobs');
     for (const j of g.jobs) jobRow(jobs, j);
+    // ohne Grafik-Kontext geht „Weiterfahren“ nicht (main.js resume): sagen, warum, und was hilft (Audit 11, Befund B5)
+    const grafik = this.h?.grafikWeg?.();
+    if (grafik) {
+      const note = el('p', 'refund-note grafik-note', card, GRAFIK_WEG[grafik]);
+      note.setAttribute('role', 'status');
+    }
+    if (this.quitFrage) {
+      // die Rückfrage vor dem Ende des Streams (frageQuit): statt der Knopfzeile
+      el('p', 'quit-frage', card, 'Stream wirklich beenden? Danach kommt der Abspann.').setAttribute('role', 'status');
+      const frage = el('div', 'menu row', card);
+      button(frage, '✖ Nein', 'quitnein', 'primary');
+      button(frage, '⏹ Ja, Stream beenden', 'quitja', 'danger').dataset.armed = String(this.quitFrage.armed);
+      return;
+    }
     const menu = el('div', 'menu row', card);
     button(menu, '▶ Weiterfahren', 'resume', 'primary');
     button(menu, '↻ Neustart', 'restart');
@@ -609,9 +732,14 @@ export class Menus {
       el('span', '', row, v);
     };
     line('Navi-Ziele erreicht', fmtNum(st.naviReached));
-    if (st.brunnenTV) line('BrunnenTV-Folgen', fmtNum(st.brunnenTV));
+    // die Zahl der Folgen steht mit der Route des Tages schon groß in deren Kachel (Audit 11 R2, wie die Einnahmen nach
+    // der Entscheidung des Besitzers vom 25.11.: keine Zahl doppelt); die Zeile „BrunnenTV · X Folgen mit Herrn
+    // Schönnbrun“ im Abspann bleibt (Regel des Besitzers)
+    if (st.brunnenTV && !o.route) line('BrunnenTV-Folgen', fmtNum(st.brunnenTV));
     line('Navi-Gebote · höchstes', fmtNum(st.naviChanges) + ' · ' + fmtEuro(st.topBid));
-    line('Spenden · Abos · neue VIPs', fmtNum(st.donations) + ' · ' + fmtNum(st.subs) + ' · ' + fmtNum(st.vips));
+    // (st.donations zählt jede Art, die Game.donate bucht – wie „Unterstützt“ unter „Danke an“; „Spenden“ heißt in der
+    // Abrechnung nur die Chat-Spenden. Der Eigentümer, 19.12.2026: „kannst du gerne machen“, abspann.js)
+    line('Unterstützt · Abos · neue VIPs', fmtNum(st.donations) + ' · ' + fmtNum(st.subs) + ' · ' + fmtNum(st.vips));
     line('Haarscharf überholt', fmtNum(st.nearMisses));
     line('Rempler', fmtNum(st.crashes));
     line('Höchstgeschwindigkeit', fmtNum(Math.round(st.maxSpeedKmh)) + ' km/h');
@@ -688,8 +816,8 @@ export class Menus {
 
   /**
    * Abspann der Reise: die Karte mit dem gefahrenen Weg, Start, Folgen und Ladestopps (src/ui/routemap.js), daneben
-   * Kilometer, Brunnen, Folgen, Ladestopps und Einnahmen. Gezeichnet wird, sobald die Karte ihre Größe hat, und neu,
-   * wenn sie sich ändert (Handy gedreht).
+   * die Zahl der Folgen und der Ladestopps (Strecke und Einnahmen stehen groß oben). Gezeichnet wird, sobald die Karte
+   * ihre Größe hat, und neu, wenn sie sich ändert (Handy gedreht).
    */
   routeBlock(card, o) {
     const R = o.route;
@@ -722,8 +850,8 @@ export class Menus {
     };
     // Besitzer, 25.11.: Die Einnahmen stehen schon groß oben auf der Karte, eine zweite Kachel dafür entfällt. „Brunnen
     // besucht“ und „BrunnenTV-Folgen“ zeigten fast immer dieselbe Zahl (jede Folge spielt an einem Brunnen) – eine Kachel;
-    // nur wenn ein Brunnen zwei Folgen bekam, sagt sie, an wie vielen Brunnen es waren
-    item('🛣️', fmtOdo(R.km), 'gefahren');
+    // nur wenn ein Brunnen zwei Folgen bekam, sagt sie, an wie vielen Brunnen es waren. Ebenso die Strecke (Audit 11 R2):
+    // R.km ist der Kilometerzähler, der schon groß oben steht – keine Kachel „gefahren“
     const folgen = tv.length === 1 ? 'BrunnenTV-Folge' : 'BrunnenTV-Folgen';
     item('📺', fmtNum(tv.length), towns < tv.length ? `${folgen} an ${fmtNum(towns)} Brunnen` : folgen);
     item('🔌', fmtNum(stops), stops === 1 ? 'Ladestopp' : 'Ladestopps');
@@ -826,8 +954,11 @@ export class Menus {
       vitrine = el('div', 'shop-grid vitrine', card);
     }
     for (const it of [...items, ...sammel]) {
-      const lvl = d.upgrades[it.id] || 0;
       const max = UPGRADE_LIMITS[it.id];
+      // (höchstens die letzte Stufe: Kaufen zwei Tabs sie zugleich, steht eine mehr im Spielstand – tools/PRUEFEN.md,
+      // Grenze der Zeile „Ein Tab schreibt über einen Stand, den er noch nicht kennt“; die Texte der Stufen enden bei
+      // max, darüber stand „Höchstgeschwindigkeit undefined km/h“ – Audit 11 R7-M2)
+      const lvl = Math.min(d.upgrades[it.id] || 0, max);
       const c = el('div', 'shop-item' + (it.sammel ? ' sammel' : '') + (lvl >= max ? ' maxed' : ''), it.sammel ? vitrine : grid);
       if (it.sammel) {
         const pic = el('canvas', 'sammel-bild', c);
@@ -942,6 +1073,9 @@ export class Menus {
       range.max = '1';
       range.step = '0.05';
       range.value = String(value);
+      // (der Schlüssel, wie am Regler der Lenkempfindlichkeit: refresh – nach M, C oder R – wählt ihn danach wieder;
+      // ohne ihn war der Fokus nach dem Neuzeichnen fort, Audit 11 R9-I4)
+      range.dataset.key = key;
       range.addEventListener('input', () => this.h.setting(key, parseFloat(range.value)));
     };
     slider('volume', 'Lautstärke (gesamt)', d.volume);
@@ -985,7 +1119,9 @@ export class Menus {
     p('Jedes Navi-Ziel ist der Hauptbrunnen eines echten Orts, und jedes Gebot legt mindestens einen Zehner drauf. Steht Mini Adam am Brunnen, bevor wieder jemand überbietet, kurbelt er das Fenster herunter und macht mit dem Megafon BrunnenTV aus dem Auto – jede Folge kommt ins Album. Geladen wird in den Ladeparks an den Ausfahrten.');
     p('Fast alle Witze stammen aus dem SkylineTV LIVE Wiki, den Videos des Kanals und dem Podcast: die freigeschaltete linke Spur, das Navi-Bieten, BrunnenTV mit Herrn Schönnbrun, Elsa, die Polizei Gifhorn, Meister Pünktlich (kommt gleich), Walte, die Farbe der Bank, Rahmen aus dem Live-Bereich, Sprachdurchsagen von Fräulein Kassandra und Brüll-William, das Sprachstudio in Mini Adams Ohr, Bananensaft statt Koriander, „You had 5 Jobs“ und die erlogenen Berufsbezeichnungen im Abspann.');
     p('Geld gibt es wie im echten Stream nur vom Publikum: Spenden, Ortsspenden, Abos, VIPs und Navi-Gebote. Wie der Chat gerade gelaunt ist, steht nirgends – das Sprachstudio sagt es Mini Adam ins Ohr.');
-    p('OMI ist der Boardcomputer auf dem Armaturenbrett. Alle Grafiken, Geräusche und Stimmen entstehen direkt im Browser – ohne Bilder- oder Tondateien.');
+    // (Code-Audit 11, Befund D2: hier stand „… ohne Bilder- oder Tondateien“, ausgeliefert werden aber MP3-Dateien;
+    // welche, sagt die Liste MEDIA unter „Musik und Töne“, die tools/auslieferung-test.mjs gegen docs/ prüft)
+    p('OMI ist der Boardcomputer auf dem Armaturenbrett. Alle Grafiken, die Stimmen und die meisten Geräusche entstehen direkt im Browser, ohne Bilddateien; welche Tondateien dazukommen, steht unten unter „Musik und Töne“.');
     const ext = (parent, text, href) => {
       const a = el('a', 'link', parent, text);
       a.href = href;
@@ -1014,6 +1150,23 @@ export class Menus {
     const notices = el('ul', 'credit-notices hidden', credits);
     notices.lang = 'en';
     for (const n of TERRAIN_NOTICES) el('li', '', notices, n.text);
+    // Ton- und Bilddateien in docs/ und von wem sie sind (src/ui/nachweise.js; Code-Audit 11, D2)
+    const media = el('div', 'credits', card);
+    el('h3', '', media, 'Musik und Töne');
+    for (const m of MEDIA) el('p', '', media, `${m.what}: ${m.by}`);
+    // Programmbibliotheken im Spiel, mit Copyright und Lizenztext im Wortlaut (src/ui/nachweise.js; Code-Audit 11, D1)
+    const libs = el('div', 'credits', card);
+    el('h3', '', libs, 'Programmbibliotheken');
+    for (const l of LIBRARIES) {
+      const row = el('p', '', libs);
+      ext(row, l.name, l.url);
+      row.append(` (${l.by}), ${l.license}`);
+      const lic = button(libs, `▸ Lizenztext von ${l.name}`, 'credits', 'credit-more');
+      lic.setAttribute('aria-expanded', 'false');
+      const text = el('div', 'credit-notices hidden', libs);
+      text.lang = 'en';
+      for (const t of l.licenseText) el('p', '', text, t);
+    }
     const mem = el('div', 'tribute', card);
     el('span', 'heart', mem, '🖤');
     el('span', '', mem, 'In Erinnerung an Adam Wolke – danke für die Live-Eskalationen.');

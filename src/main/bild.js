@@ -340,8 +340,7 @@ function encodePicture(canvas, type, q) {
   return new Promise((done) => {
     try {
       if (!canvas.toBlob) {
-        const url = canvas.toDataURL(type, q);
-        done(url.startsWith('data:' + type) ? url : null);
+        done(encodeNow(canvas, type, q));
         return;
       }
       canvas.toBlob((blob) => {
@@ -357,6 +356,16 @@ function encodePicture(canvas, type, q) {
   });
 }
 
+/** Leinwand als data:-URL, sofort (toDataURL hält das Bild auf, solange es kodiert): Klappt es nicht, null. */
+function encodeNow(canvas, type, q) {
+  try {
+    const url = canvas.toDataURL(type, q);
+    return url.startsWith('data:' + type) ? url : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 /**
  * Standbild einer BrunnenTV-Folge fürs Album: reihum nach der Nummer der Folge von vorn, dreiviertel (die Brunnen-Kamera
  * der Folge mit Wagen und Mini Adam am Fenster), tief oder vom Auto aus (brunnentv.js stillShot) zur Sekunde
@@ -364,7 +373,7 @@ function encodePicture(canvas, type, q) {
  * Abblenden; als WebP (sonst JPEG) unter eigenem Schlüssel gespeichert (save.js storePicture). Passt es nicht, zeigt
  * das Album für diese Folge eine gezeichnete Karte.
  */
-export function takeAlbumShot(r) {
+export function takeAlbumShot(r, { sofort = false } = {}) {
   const { renderer, camera, U } = m;
   // Ohne Grafik-Kontext (verloren, main.js pausiert dann) zeichnet renderWorld nichts, kopiert würde die leere Leinwand:
   // dann kein Standbild, das Album zeigt für die Folge die gezeichnete Karte. (Audit 9, Befund ZS7, 16.12.2026: Nach dem
@@ -393,6 +402,19 @@ export function takeAlbumShot(r) {
   ctx.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height, 0, 0, P.w, P.h);
   const shot = { n: r.tv.n, pose: pose.kind, chars: 0, type: null, stored: null, ms: Math.round(performance.now() - t0) };
   albumLast = shot;
+  // sofort: Die Seite endet jetzt (main.js leaveShot) – nichts Späteres läuft mehr, also gleich kodiert und gespeichert
+  if (sofort) {
+    let url = null;
+    for (const q of P.q) {
+      url = encodeNow(albumCanvas, 'image/webp', q) || encodeNow(albumCanvas, 'image/jpeg', q);
+      if (!url || url.length <= PIC_MAX) break;
+    }
+    if (url && url.length > PIC_MAX) url = null;
+    shot.chars = url ? url.length : 0;
+    shot.type = url ? url.slice(5, url.indexOf(';')) : null;
+    shot.stored = !!url && storePicture(shot.n, url);
+    return;
+  }
   // kodiert wird abseits des Bildes (Audit 3, Befund 13), gespeichert, sobald der Browser Luft hat (alle Bilder lesen
   // und schreiben kostet ein paar ms); bis dahin stored null
   (async () => {

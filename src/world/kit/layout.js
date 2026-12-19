@@ -280,6 +280,10 @@ export function footprint(it, info) {
  * des Orts bleibt, wie er war.
  */
 const WALK_MIN = 4;
+// bis zu dieser Höhe über dem Hausfuß zählt der Vorbau am Boden (citycore.js VOR.h[0], info.vor.h): Stufe, Kübel, Auslage
+const VOR_UNTEN = 1.75;
+/** Eine Figur, wie sie der Vorbau eines Hauses sieht: nur bis VOR_UNTEN hoch (unter Markise und Vordach steht sie frei). */
+const amBoden = (t) => ({ ...t, fp: { ...t.fp, h: Math.min(t.fp.h, VOR_UNTEN - t.y) } });
 /**
  * Wo der Hund neben seinem Menschen ('gassi') sitzt oder trabt, in Figur-Koordinaten (rechts vorn); people.js zeichnet
  * die Leine bis dorthin. Bleibt ein Gehender mit Hund stehen, setzt planWalkers den Hund genau dorthin.
@@ -293,6 +297,8 @@ function planWalkers(plan, infoOf, wet, seed) {
   const solid = plan.items.filter((it) => !it.walker && !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > 0.1);
   const boxes = solid.map((it) => ({ it, b: aabb(it.fp.thin ?? it.fp) }));
   const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
+  // (die Angaben der Häuser einmal je Art: Der Weg jedes Gehenden fragt sie alle 0,25 m ab, Code-Audit 11 R4-X2)
+  const infoHaus = ((m) => (n) => m.get(n) ?? m.set(n, infoOf(n)).get(n))(new Map());
   for (const it of plan.items) {
     if (!it.walker) continue;
     const kind = it.name.slice(0, it.name.indexOf('_'));
@@ -321,6 +327,21 @@ function planWalkers(plan, infoOf, wet, seed) {
       clip(-bx[3] - 0.45, -bx[2] + 0.45);
     }
     for (const w of wet) if (w.side === side) clip(w.u0 - 1, w.u1 + 1);
+    // Was ein Haus vor seiner Wand hat (info.vor: Stufe, Treppe, Auslage, Kübel, Pfosten des Vordachs), ist ein
+    // Hindernis wie eine Bank: Die Gehenden liefen hindurch, ihr Hund an der Wandseite erst recht (Audit 11 R3-G1: in
+    // 328 von 5.745 Wegen mehr als 10 cm tief, meist durch Kübel und Pfosten vor dem Hotel und die Auslagen der Läden).
+    // Geprüft alle 0,25 m mit einem Kasten um Figur und Hund (der Hund wechselt mit der Richtung die Seite: DOG_AT),
+    // nur am Boden: Unter Markise und Vordach (Profil info.vor.hoch) gehen sie hindurch.
+    const fi = infoOf(it.name);
+    const di = it.dog ? infoOf(it.dog.name) : null;
+    const fp = { cx: x, cz: 0, hw: di ? DOG_AT[0] + di.w / 2 : fi.w / 2, hd: di ? Math.max(fi.d / 2, DOG_AT[2] + di.d / 2) : fi.d / 2, ang: 0, h: fi.h };
+    // (nur die Häuser, vor deren Wand der ganze Weg überhaupt vorbeiführt – sonst prüfte jeder Schritt alle Häuser des
+    // Orts, und der Plan einer Großstadt brauchte gut die Hälfte länger; Code-Audit 11 R4-X2)
+    const nah = vorbauNah(haeuser, { x, z: -(a + b) / 2, fp: { cx: x, cz: -(a + b) / 2, hw: fp.hw, hd: (b - a) / 2 + fp.hd, ang: 0 } }, (b - a) / 2);
+    for (let u = a; u <= b; u += 0.25) {
+      fp.cz = -u;
+      if (vorbauHaus(nah, infoHaus, amBoden({ x, y: it.y, z: -u, fp }))) clip(u - 0.25, u + 0.25);
+    }
     const ri = () => rnd();
     const cad = WALK_CADENCE[kind] ?? [0.95, 1.15];
     const p = { cadence: cad[0] + ri() * (cad[1] - cad[0]), pause: 1.2 + ri() * 2, spin: ri() < 0.5 ? -1 : 1, off: ri() * 600 };
@@ -332,8 +353,7 @@ function planWalkers(plan, infoOf, wet, seed) {
       // Sitzt der Hund so in dem, was ein Haus vor seiner Wand hat (Auslage von Kiosk und Café, Stufe, Treppe; Audit 10
       // W2), rücken beide in 5-cm-Schritten zur Straße, höchstens bis an den Rand der Spur mit Hund (d0); reicht das
       // nicht (Hotel, Kino), dreht sich die Figur um, und der Hund sitzt auf ihrer Straßenseite. Lieber eine Stelle, an
-      // der auch die Figur frei steht. (Der Hund mit 3 cm Luft: Das Profil info.vor ist auf 10 cm gerastert.) Passt
-      // keine Stelle, bleibt es bei der ersten (wie vorher).
+      // der auch die Figur frei steht. (Der Hund mit 3 cm Luft: Das Profil info.vor ist auf 10 cm gerastert.)
       if (it.dog) {
         const ry0 = it.ry ?? 0;
         const setze = (xx, ry) => {
@@ -345,15 +365,43 @@ function planWalkers(plan, infoOf, wet, seed) {
           it.dog.fp = footprint(it.dog, infoOf(it.dog.name));
           it.fp = footprint(it, infoOf(it.name));
         };
-        const frei = (t, pad) => !vorbauHaus(haeuser, infoOf, { ...t, fp: { ...t.fp, hw: t.fp.hw + pad, hd: t.fp.hd + pad } });
+        const frei = (t, pad) => !vorbauHaus(haeuser, infoHaus, { ...t, fp: { ...t.fp, hw: t.fp.hw + pad, hd: t.fp.hd + pad } });
         const rand = side > 0 ? STREET.curbR + STREET.strip + 0.95 : STREET.curbL - STREET.strip - 0.95;
         const stellen = [];
         for (const ry of [ry0, ry0 + Math.PI]) for (let xx = x; side * (xx - rand) >= -1e-9; xx -= side * 0.05) stellen.push([xx, ry]);
         // (und nie in eine Sichtlinie zum Brunnen, die Abschnitt 6 von planTown freigeräumt hat)
         const sicht = () => (plan.fountains ?? []).every((f) => !sightBlockers({ items: [it, it.dog] }, f).length);
         const gut = (q) => (setze(...q), frei(it.dog, 0.03) && sicht());
-        const st = stellen.find((q) => gut(q) && frei(it, 0)) ?? stellen.find(gut) ?? [x, ry0];
+        // (die Figur nur am Boden: unter Markise und Vordach steht sie frei; passt keine Stelle für beide, entfallen
+        // beide wie Kleinkram ohne Platz – vorher stand dann die Figur im Kübel oder auf der Treppe, Audit 11 R3-G1)
+        const st = stellen.find((q) => gut(q) && frei(amBoden(it), 0));
+        if (!st) {
+          out.add(it);
+          out.add(it.dog);
+          continue;
+        }
         setze(...st);
+      } else {
+        // ohne Hund ebenso (Audit 11 R3-G1): Wer stehen bleibt, weil Kübel, Stufe oder Auslage vor ihm liegen, steht
+        // oft selbst darin – er rückt in 5-cm-Schritten zur Straße, höchstens bis an den Rand seiner Spur (planTown:
+        // STREET.strip + 0,8 m), und nie in eine Sichtlinie zum Brunnen.
+        const rand = side > 0 ? STREET.curbR + STREET.strip + 0.8 : STREET.curbL - STREET.strip - 0.8;
+        const x0 = it.x;
+        const gut = (xx) => {
+          it.x = xx;
+          it.fp = footprint(it, infoOf(it.name));
+          return !vorbauHaus(haeuser, infoHaus, amBoden(it)) && (plan.fountains ?? []).every((f) => !sightBlockers({ items: [it] }, f).length);
+        };
+        it.fp = footprint(it, infoOf(it.name));
+        if (vorbauHaus(haeuser, infoHaus, amBoden(it))) {
+          let xx = x0;
+          while (!gut(xx) && side * (xx - side * 0.05 - rand) >= -1e-9) xx -= side * 0.05;
+          // passt keine Stelle (zwischen Kübel und Pfosten des Hotels), entfällt er wie Kleinkram ohne Platz
+          if (!gut(xx)) {
+            out.add(it);
+            continue;
+          }
+        }
       }
       it.fp = footprint(it, infoOf(it.name));
       delete it.walker;
@@ -1634,6 +1682,21 @@ export function vorTiefe(vor, a, b, top) {
  * Litfaßsäule und Telefonzelle), rückt die Hauswand entlang (VOR_RUECK), bis es frei steht und an nichts anderes stößt,
  * sonst entfällt es. Kein Wurf: Der übrige Plan bleibt, wie er war.
  */
+/**
+ * Die Häuser (aus haeuser), die vorbauHaus für irgendein Stück innerhalb der Hülle it.fp ansehen kann: deren Wand
+ * höchstens 6 m davor liegt und die nicht weiter weg sind als 25 m (plus weit: so weit reicht die Hülle von ihrer
+ * Mitte aus über die Stücke hinaus). Für vorbauHaus dasselbe Ergebnis wie mit allen Häusern.
+ */
+export function vorbauNah(haeuser, it, weit = 0) {
+  const [X0, X1, Z0, Z1] = aabb(it.fp);
+  return haeuser.filter((h) => {
+    if (Math.abs(h.z - it.z) > 25 + weit || Math.abs(h.x - it.x) > 25 + weit) return false;
+    const c = Math.cos(h.ry);
+    const s = Math.sin(h.ry);
+    const zs = [X0, X1].flatMap((X) => [Z0, Z1].map((Z) => (X - h.x) * s + (Z - h.z) * c));
+    return Math.max(...zs) >= 0 && Math.min(...zs) <= 6;
+  });
+}
 /** Das Haus (aus haeuser), in dessen Vorbau it mit seinem Grundriss it.fp steht, oder null. */
 export function vorbauHaus(haeuser, infoOf, it) {
   const [X0, X1, Z0, Z1] = aabb(it.fp);
@@ -1656,10 +1719,13 @@ export function vorbauHaus(haeuser, infoOf, it) {
 function vorbauRaeumen(plan, infoOf) {
   const haeuser = plan.items.filter((it) => infoOf(it.name).vor);
   const fest = plan.items.filter((it) => !/^(pavement|plaza|lawn)/.test(it.name) && it.fp && it.fp.h > STREET.top + 0.05);
-  const imVorbau = (it) => vorbauHaus(haeuser, infoOf, it);
+  const imVorbau = (it) => vorbauHaus(haeuser, infoOf, infoOf(it.name).kind === 'person' ? amBoden(it) : it);
   const weg = new Set();
   for (const it of plan.items) {
-    if (!VOR_KLEIN.has(it.name) || it.walker) continue;
+    // (und wer dort steht: Passanten, Fans, Polizei – sie standen im Kübel vor dem Hotel und in den Auslagen, Audit 11
+    // R3-G1; Gehende regelt planWalkers, Sitzende rücken mit ihrer Bank)
+    const fig = infoOf(it.name);
+    if (!(VOR_KLEIN.has(it.name) || (fig.kind === 'person' && !fig.sit)) || it.walker) continue;
     const h = imVorbau(it);
     if (!h) continue;
     // wer darauf sitzt (Oma auf der Bank an der Brunneninsel, Audit 10 W1: sie blieb in der Luft sitzen, wo die Bank

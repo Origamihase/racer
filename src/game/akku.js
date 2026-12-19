@@ -280,10 +280,12 @@ export class Akku {
 
   /**
    * Soll der Touch-Knopf zu sehen sein? Neben einer Ladesäule oder Bucht als „Jetzt laden“ (chargeHint), sonst als
-   * „Ladestopp einplanen“ (kein Stopp geplant, Akku halb leer oder Warnung).
+   * „Ladestopp einplanen“ (kein Stopp geplant, Akku halb leer oder Warnung). Nicht in einer Folge BrunnenTV und nicht am
+   * Kaugummiautomaten: Dort nimmt das Spiel keine Taste L an (main.js STOP_CTL, KG_CTL), der Knopf täte nichts, und das
+   * Angebot reiht sich hinter BrunnenTV ein (journeyBattery). (Audit 11 R8-C2: Der Knopf stand die ganze Folge da.)
    */
   stopOffer() {
-    if (!this.g.running || this.charging) return false;
+    if (!this.g.running || this.charging || this.g.tv || this.g.automat) return false;
     if (this.hint) return true;
     const trip = this.g.world.trip();
     // im Park selbst nicht: dort hält der Wagen ohnehin an der Säule

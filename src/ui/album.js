@@ -89,7 +89,11 @@ export function sucheLines(album, save) {
   const km = Math.round((save && save.stats && save.stats.reiseKm) || 0);
   const z = S.z;
   const teile = [[z.an, 'an'], [z.aus, 'aus'], [z.leer, 'leer'], [z.kaputt, 'kaputt'], [z.zaun, 'mit Zaun'], [z.gefroren, 'zugefroren']].filter(([v]) => v > 0).map(([v, t]) => `${fmtNum(v)} ${t}`);
-  const weg = `${fmtNum(km)} km gereist, ${S.n === 1 ? 'einen Brunnen' : fmtNum(S.n) + ' Brunnen'} gesehen` + (teile.length ? `: ${teile.join(', ')}.` : '.');
+  // wie viele Brunnen: verschiedene (albumCounts), nicht Folgen; die Zustände zählen je Folge – sind es mehr Folgen als
+  // Brunnen, steht ihre Zahl davor (der Eigentümer, 19.12.2026: „wenn die Anzahl von Brunnen genannt wird, soll auch die
+  // Anzahl an Brunnen gezählt werden. Wenn die Anzahl an Folgen genannt wird, soll die Anzahl an Folgen gezählt werden.“)
+  const b = albumCounts(album).fountains;
+  const weg = `${fmtNum(km)} km gereist, ${b === 1 ? 'einen Brunnen' : fmtNum(b) + ' Brunnen'} gesehen` + (S.n > b ? `, in ${folgen(S.n)}` : '') + (teile.length ? `: ${teile.join(', ')}.` : '.');
   const fund = S.fin
     ? `Den schönen Brunnen hat er gefunden: am ${fmtStreamDate(S.fin.t, S.fin.u)} in Nürnberg, Folge ${fmtNum(S.fin.n)}. Staffel 1 ist vorbei, jetzt läuft Staffel 2.`
     : 'Den schönen Brunnen, der ihn verzaubert, sucht er noch.';

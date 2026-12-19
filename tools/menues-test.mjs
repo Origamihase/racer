@@ -9,7 +9,7 @@ import { mainSource } from './lib/main-source.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input } from '../src/input.js';
+import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input, menuPadState, GLOBAL_KEYS } from '../src/input.js';
 import { TOUCH_BUTTONS, TOUCH_LABELS } from '../src/ui/touch.js';
 import { FULLSCREEN_KEY } from '../src/ui/fullscreen.js';
 import { controlRows, keyName, padName, touchOf, touchNowOf, deviceKey } from '../src/ui/controls.js';
@@ -17,8 +17,9 @@ import { TIPS, ORDER } from '../src/ui/first-tips.js';
 import { hintRows } from '../src/ui/drive-hint.js';
 import { FEEDBACK } from '../src/ui/menus.js';
 import { thanksGroups } from '../src/ui/abspann.js';
-import { fmtBetrag } from '../src/data.js';
+import { fmtBetrag, INCOME } from '../src/data.js';
 import { fmtNum } from '../src/util.js';
+import { fmtOdo } from '../src/map/navroute.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 
 let fails = 0;
@@ -162,6 +163,33 @@ for (const device of ['keyboard', 'gamepad']) {
   input.poll(t + 16);
   ok(input.steer === 0, 'Steuerkreuz losgelassen: lenkt weiter');
   delete globalThis.navigator.getGamepads;
+}
+// Gamepad im Menü: jedes verbundene Pad zählt, wie in der Fahrt (Audit 11 R9-I1, 19.12.2026: pollMenuPad las nur das
+// erste Pad der Liste – mit einem zweiten Pad oder einem Gerät, das sich als Gamepad meldet, auf Platz 0 kam das Pad
+// nicht durch Titel und Pause). Jede Taste des Menüs am zweiten von drei Pads (das erste ruht, das dritte ist getrennt)
+{
+  const mk = (index, connected = true) => ({ index, connected, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) });
+  const FELD = { up: [12, 1, -0.9], down: [13, 1, 0.9], left: [14, 0, -0.9], right: [15, 0, 0.9], a: [0], b: [1], start: [9] };
+  for (const [k, [knopf, achse, wert]] of Object.entries(FELD)) {
+    for (const weg of ['knopf', 'stick']) {
+      if (weg === 'stick' && achse === undefined) continue;
+      const pads = [mk(0), mk(1), mk(2, false)];
+      if (weg === 'knopf') pads[1].buttons[knopf].pressed = true;
+      else pads[1].axes[achse] = wert;
+      const st = menuPadState(pads);
+      ok(st[k] && Object.keys(FELD).every((j) => j === k || !st[j]), `Menü-Gamepad: ${k} (${weg}) am zweiten Pad ergibt ${JSON.stringify(st)}`);
+      // das getrennte Pad zählt nicht
+      const tot = [mk(0), mk(1, false)];
+      if (weg === 'knopf') tot[1].buttons[knopf].pressed = true;
+      else tot[1].axes[achse] = wert;
+      ok(!menuPadState(tot)[k], `Menü-Gamepad: ${k} (${weg}) eines getrennten Pads zählt`);
+    }
+  }
+  const pads = [mk(0), null, mk(2)];
+  pads[0].axes[3] = 0.3;
+  pads[2].axes[3] = -0.8;
+  ok(menuPadState(pads).ry === -0.8 && menuPadState([]).ry === 0, 'Menü-Gamepad: der rechte Stick des zweiten Pads scrollt nicht');
+  ok(/const now = menuPadState\(navigator\.getGamepads \? navigator\.getGamepads\(\) : \[\]\);/.test(mainSource()) && !/function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0].includes('for ('), 'main.js pollMenuPad: liest die Pads nicht über menuPadState');
 }
 // Back schaltet die Tipps der ersten Minuten ab wie Enter (main.js: take('confirm')); die Übersicht, „So steuerst du“
 // und der Tipp in der Steuerung nennen den Knopf
@@ -409,6 +437,25 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
     const a = ACTIONS[code];
     if (['left', 'right', 'gas', 'brake', 'horn'].includes(a)) ok(r2.defaultPrevented, `Fahrt: Wiederholung von ${code} scrollt`);
   }
+  // an einem gewählten Regler (die einzigen Eingabefelder des Spiels): Ton, Chat und Radio wirken wie überall, alles
+  // andere behält der Regler (keine Spielaktion, nichts gehalten, kein preventDefault) – in einem Textfeld wirkt nichts
+  // (Audit 11 R9-I4, 19.12.2026: M, C und R taten mit gewähltem Regler nichts). Die Tasten, die überall wirken, nimmt
+  // main.js vor der Weiche der Zustände
+  {
+    const vorWeiche = mainSource().slice(mainSource().indexOf('  input.poll(t);'), mainSource().indexOf('  switch (state) {'));
+    const ueberall = new Set([...vorWeiche.matchAll(/input\.take\('(\w+)'\)/g)].map((x) => x[1]));
+    ok(ueberall.size === GLOBAL_KEYS.size && [...GLOBAL_KEYS].every((x) => ueberall.has(x)), `input.js GLOBAL_KEYS (${[...GLOBAL_KEYS]}) passt nicht zu den Tasten vor der Weiche in main.js (${[...ueberall]})`);
+    for (const code of CODES) {
+      for (const type of ['range', 'text']) {
+        const input = new Input();
+        const e = key(code, { target: { tagName: 'INPUT', type } });
+        input.onKey(e, true);
+        const soll = type === 'range' && GLOBAL_KEYS.has(ACTIONS[code]);
+        const ist = input.pressed.has(ACTIONS[code]);
+        ok(ist === soll && (input.keys.size > 0) === soll && !e.defaultPrevented && !input.sk.edges.length, `Regler (${type}): ${code} ${ist ? 'löst ' + ACTIONS[code] + ' aus' : 'wirkt nicht'}${e.defaultPrevented ? ', preventDefault' : ''}${input.sk.edges.length ? ', lenkt' : ''}`);
+      }
+    }
+  }
   // in den Menüs (menus.js) samt großer Karte (mapscreen.js): Pause, Einstellungen und Karte mit gewähltem Ort
   const log = [];
   const btn = (name) => ({ tagName: 'BUTTON', name, focus() { globalThis.document.activeElement = this; log.push('Fokus ' + name); }, click() { log.push('Klick ' + name); } });
@@ -417,7 +464,7 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   const map = Object.create(MapScreen.prototype);
   Object.assign(map, { keys: new Set(), sel: -1, zoomBy: (f) => log.push('Zoom ' + f.toFixed(2)), select: (i) => { map.sel = i; log.push('Ort ' + i); } });
   const m = Object.create(Menus.prototype);
-  Object.assign(m, { current: null, screens: { pause: screen, settings: screen, karte: screen }, mapScreen: map, h: { action: (x) => log.push('Aktion ' + x) }, back: () => log.push('Zurück') });
+  Object.assign(m, { current: null, gedrueckt: new Set(), screens: { pause: screen, settings: screen, karte: screen }, mapScreen: map, h: { action: (x) => log.push('Aktion ' + x) }, back: () => log.push('Zurück') });
   // Wirkungen, die eine Wiederholung nicht haben darf: Aktion, Zurück, Klick (auch der des Browsers: Enter oder Leertaste
   // auf einem gewählten Knopf, solange nicht preventDefault), Ort der Karte ab- oder angewählt
   const once = (e, focused) => [...log.filter((x) => /^(Aktion|Zurück|Klick|Ort)/.test(x)), ...(focused && ['Enter', 'NumpadEnter', 'Space'].includes(e.code) && !e.defaultPrevented ? ['Klick des Browsers'] : [])];
@@ -451,8 +498,49 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   ok(press('settings', key('Escape')).includes('Zurück') && press('settings', key('Backspace')).includes('Zurück'), 'Einstellungen: Esc geht nicht zurück');
   ok(press('karte', key('Escape'), { sel: 3 }).includes('Ort -1'), 'Karte: Esc wählt den Ort nicht ab');
   ok(press('pause', key('Enter')).includes('Klick Weiterfahren'), 'Pause: Enter klickt nicht');
+  // (… sofern die Taste im Menü gedrückt wurde)
+  m.gedrueckt.clear();
+  press('settings', key('ArrowDown'), { focus: btns[0] });
   ok(press('settings', key('ArrowDown', { repeat: true }), { focus: btns[0] }).includes('Fokus Neustart'), 'Menü: gehaltenes ↓ wandert nicht weiter');
+  press('karte', key('Equal'));
+  press('karte', key('ArrowLeft'));
   ok(press('karte', key('Equal', { repeat: true })).some((x) => x.startsWith('Zoom')) && (press('karte', key('ArrowLeft', { repeat: true })), map.keys.has('ArrowLeft')), 'Karte: gehaltenes + oder ← wirkt nicht weiter');
+  // Eine Taste, die schon vor dem Menü unten war (↑ oder W beim Streamende, ein Pfeil, während das Gamepad pausiert),
+  // wirkt mit ihren Wiederholungen dort gar nicht: kein Fokus, keine Aktion, kein Zoom, nichts für den Browser (Audit 11
+  // R9-I2, 19.12.2026: ↑ gehalten beim Streamende – der Fokus kreiste im Abspann durch die Knöpfe)
+  for (const cur of ['pause', 'settings', 'karte']) {
+    for (const code of CODES) {
+      for (const focus of [null, btns[1]]) {
+        m.gedrueckt.clear();
+        const r = key(code, { repeat: true });
+        const did = press(cur, r, { focus, sel: 3 });
+        ok(!did.length && !map.keys.size && r.defaultPrevented, `Menü ${cur}: Wiederholung von ${code}, gedrückt vor dem Menü, wirkt (${did.join(', ') || (map.keys.size ? 'Karte hält ' + [...map.keys] : 'ohne preventDefault')})`);
+      }
+    }
+  }
+  // Am gewählten Regler (Lautstärken, Lenkempfindlichkeit) tut jede Taste der Richtung etwas: ↑ ↓ W S wählen den Knopf
+  // davor oder danach, ← → verstellt der Browser, D und A verstellen ihn wie → und ← (Audit 11 R9-I3, 19.12.2026: D und
+  // A gab onKey dem Browser, der am Regler nichts mit ihnen anfängt – die Tasten waren dort tot)
+  {
+    const range = { tagName: 'INPUT', type: 'range', value: '0.5', name: 'Regler', focus() { globalThis.document.activeElement = this; log.push('Fokus Regler'); }, stepUp() { this.value = String(+this.value + 0.05); }, stepDown() { this.value = String(+this.value - 0.05); }, dispatchEvent(ev) { log.push('Ereignis ' + ev.type); } };
+    for (const [code, want] of [['ArrowUp', 'Fokus'], ['KeyW', 'Fokus'], ['ArrowDown', 'Fokus'], ['KeyS', 'Fokus'], ['ArrowLeft', 'Browser'], ['ArrowRight', 'Browser'], ['KeyA', -1], ['KeyD', 1]]) {
+      range.value = '0.5';
+      m.gedrueckt.clear();
+      const e = key(code);
+      const did = press('settings', e, { focus: range });
+      const step = Math.round((+range.value - 0.5) / 0.05);
+      const ist = did.some((x) => x.startsWith('Fokus')) ? 'Fokus' : step && did.includes('Ereignis input') && did.includes('Ereignis change') && e.defaultPrevented ? step : !e.defaultPrevented && !did.length ? 'Browser' : did.join(', ') || 'nichts';
+      ok(ist === want, `Regler: ${code} ergibt ${ist}, erwartet ${want}`);
+    }
+  }
+  // gedrückt im Menü, das dann zugeht (hide): im nächsten Menü wiederholt sie sich nicht hinein
+  {
+    const hm = Object.create(Menus.prototype);
+    Object.assign(hm, { current: 'pause', gedrueckt: new Set(), screens: { pause: { classList: { add() {} } } }, root: { classList: { remove() {} } }, stack: [] });
+    hm.gedrueckt.add('ArrowDown');
+    hm.hide();
+    ok(!hm.gedrueckt.size, 'Menü zu: gehaltene Tasten wiederholen sich ins nächste Menü');
+  }
   ok(ONCE_KEYS instanceof Set && ['Escape', 'Backspace', 'KeyP', 'Enter', 'Space'].every((c) => ONCE_KEYS.has(c)), 'menus.js: ONCE_KEYS fehlt oder ist unvollständig');
   // Taste F (fullscreen.js): ohne Strg, Alt, ⌘ und ohne Wiederholung
   const keepWin = globalThis.window;
@@ -547,11 +635,30 @@ let credits;
   ok(!('top' in F), 'keine eigene Zeile „Größte Spende“ mehr (Besitzer, 25.11.)');
   const sum = (m) => [...m.values()].reduce((a, e) => a + e.sum, 0);
   ok(byId.spenden.sub.endsWith(fmtBetrag(Math.round(sum(want.spenden) * 100) / 100)), `Spenden: Summe ${byId.spenden.sub}`);
+  // Ein Wort, eine Bedeutung (der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 1: „kannst du gerne
+  // machen“): Heißt eine Gruppe unter „Danke an“ oder ein Teil einer Zeile der Statistik wie eine Zeile der Abrechnung
+  // (INCOME), zählt sie dasselbe wie diese Zeile. „Spenden“ ist in der Abrechnung nur der Chat; die Gruppe des Geldes
+  // zählt jede Art, die Game.donate bucht (im simulierten Stream auch Sprachdurchsagen u. a.), ebenso st.donations.
+  const zeilen = new Set(Object.keys(INCOME));
+  const geld = (k) => Math.round((g.breakdown[k] || 0) * 100) / 100;
+  ok(Math.round(sum(want.spenden) * 100) / 100 !== geld('Spenden'), `Danke an: Im simulierten Stream gab es nur Chat-Spenden (${geld('Spenden')}) – der Vergleich prüft nichts`);
+  for (const grp of groups) {
+    if (!zeilen.has(grp.title)) continue;
+    ok(grp.sub.endsWith(fmtBetrag(geld(grp.title))), `Danke an: „${grp.title}“ heißt wie die Zeile der Abrechnung, zählt aber anderes (${grp.sub}, Abrechnung ${fmtBetrag(geld(grp.title))})`);
+  }
   // der Abspann zeigt jede Gruppe ganz (kein „und N weitere“), danach als Letztes die Zeile des Gedenkens
   const m = src('src/ui/menus.js');
   const over = m.slice(m.indexOf('  render_over('), m.indexOf('\n  }\n', m.indexOf('  render_over(')));
   ok(/for \(const g of groups\)/.test(over) && /for \(const x of g\.names\)/.test(over) && !/weitere/.test(over), 'Abspann: nicht alle Namen');
   ok(/el\('p', 'gedenken', card, GEDENKEN\);\s*$/.test(over), 'Abspann: das Gedenken steht nicht am Ende');
+  const statistik = [...over.matchAll(/line\('([^']+)', ([^;]+)\);/g)];
+  const spendenZeile = statistik.find((x) => /st\.donations/.test(x[2]));
+  ok(spendenZeile, 'Statistik: keine Zeile mit st.donations');
+  if (spendenZeile) {
+    const teile = spendenZeile[1].split(' · ');
+    const wort = teile[spendenZeile[2].split(' · ').findIndex((x) => /st\.donations/.test(x))] ?? teile[0];
+    ok(!zeilen.has(wort), `Statistik: „${wort}“ (st.donations, jede Art von Game.donate) heißt wie eine Zeile der Abrechnung`);
+  }
   credits = `Danke an aus ${fmtNum(g.t / 60)} min Stream: ${groups.map((x) => `${x.title} ${x.names.length}`).join(', ')}`;
 }
 
@@ -568,6 +675,18 @@ let credits;
   globalThis.document = { activeElement: { dataset: { key: 'kurve', value: 'stark' } } };
   Menus.prototype.refresh.call({ current: 'settings', screens: { settings: screen }, data: {}, h: {}, render_settings() {}, watchScroll() {} }, 'settings');
   ok(asked.includes('[data-key="kurve"][data-value="stark"]'), `Fokus nach refresh: ${asked.join(' ')}`);
+  // … und auf genau dem Regler: Jeder Regler der Einstellungen trägt seinen Schlüssel, und der erste Knoten mit diesem
+  // Schlüssel ist er selbst (Audit 11 R9-I4: Die Lautstärke-Regler hatten keinen – nach M, C oder R war der Fokus fort)
+  {
+    const { node, all } = await import('./lib/fakedom.mjs');
+    globalThis.document = { createElement: node, fullscreenEnabled: false };
+    const set = node('div');
+    Menus.prototype.render_settings.call(Object.assign(Object.create(Menus.prototype), { h: { setting() {} } }), set, { sound: true, speech: true, chat: true, facecam: true, quality: 'auto', volume: 0.8, radioVolume: 0.5, speechVolume: 1, effectsVolume: 1, speechSupported: true });
+    const knoten = all(set);
+    const regler = knoten.filter((n) => n.tag === 'input' && n.type === 'range');
+    ok(regler.length >= 5, `Einstellungen: nur ${regler.length} Regler gefunden`);
+    for (const r of regler) ok(r.dataset.key && knoten.find((n) => n.dataset.key === r.dataset.key) === r, `Einstellungen: Regler ${r.dataset.key || '(ohne Schlüssel)'} ist nach refresh nicht wiederzufinden`);
+  }
   globalThis.document = keep;
   // derselbe Bildschirm zweimal beobachtet (Hinweise der Höhendaten auf und zu): ein Zuhörer, nicht zwei
   const RO = globalThis.ResizeObserver;
@@ -599,8 +718,55 @@ let credits;
   const route = m.slice(m.indexOf('  routeBlock(card, o) {'), m.indexOf('const draw = () =>', m.indexOf('  routeBlock(card, o) {')));
   ok(!/'eingenommen'/.test(route), 'Rundenbilanz: keine zweite Kachel „eingenommen“');
   ok(!/Brunnen besucht/.test(route), 'Rundenbilanz: keine Kachel „Brunnen besucht“ neben den BrunnenTV-Folgen');
-  ok((route.match(/item\(/g) || []).length === 3, 'Rundenbilanz: drei Kacheln (gefahren, Folgen, Ladestopps)');
+  ok((route.match(/item\(/g) || []).length === 2, 'Rundenbilanz: zwei Kacheln (Folgen, Ladestopps)');
   ok(/over-money[\s\S]{0,120}signedCent\(o\.money\)/.test(m), 'Rundenbilanz: die Einnahmen stehen groß oben');
+}
+// … und am gezeigten Abspann (Audit 11 R2: die Strecke stand groß oben und als Kachel „gefahren“, die Zahl der Folgen in
+// der Kachel und in der Statistik): Keine Zahl steht zweimal – die Strecke genau einmal, keine Statistikzeile heißt wie
+// eine Kachel. Die Zeile „BrunnenTV · X Folgen mit Herrn Schönnbrun“ des Abspanns bleibt (Regel des Besitzers).
+{
+  const keep = globalThis.document;
+  const keepRO = globalThis.ResizeObserver;
+  globalThis.document = undefined;
+  globalThis.ResizeObserver = undefined;
+  const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
+  const over = await overAus({ seed: 5, secs: 90 });
+  // eine Reise mit zwei Folgen an zwei Brunnen und einem Ladestopp
+  over.stats.brunnenTV = 2;
+  const route = structuredClone(over.route);
+  route.marks.push({ type: 'brunnen', km: 1, place: 0 }, { type: 'brunnen', km: 2, place: 1 }, { type: 'laden', km: 3 });
+  route.home = 0;
+  const a = renderAbspann(over, { route });
+  const blatt = a.nodes.filter((n) => !n.kids.some((k) => k.tag !== '#text')).map((n) => n.textContent.trim()).filter(Boolean);
+  const km = fmtOdo(route.km);
+  const kmMal = blatt.filter((t) => t === km).length;
+  ok(kmMal === 1, `Abspann: die Strecke ${km} steht ${kmMal}-mal da (groß oben genügt)`);
+  const kacheln = a.nodes.filter((n) => n.className === 'rt-k').map((n) => n.textContent);
+  const grund = (t) => t.replace(/\s*\(.*$/, '').replace(/ an .*$/, '').replace(/(n|s)$/, '').toLowerCase();
+  const doppelt = a.rows.filter((r) => kacheln.some((k) => grund(k) === grund(r[0])));
+  ok(kacheln.length === 2 && !doppelt.length, `Abspann: Statistik wiederholt Kacheln (${kacheln.join(', ')}): ${doppelt.map((r) => r.join(' ')).join(' | ')}`);
+  const tvZahl = a.nodes.filter((n) => n.className === 'rt-v' || n.className === 'num').map((n) => n.textContent).filter((t) => t === '2').length;
+  ok(tvZahl === 1, `Abspann: die Zahl der Folgen steht ${tvZahl}-mal als Kachel oder Großzahl`);
+  ok(/BrunnenTV2 Folgen mit Herrn Schönnbrun/.test(a.text), 'Abspann: die Zeile „2 Folgen mit Herrn Schönnbrun“ fehlt');
+  // Pause ohne Grafik-Kontext (Audit 11, B5): Sie sagt, warum „Weiterfahren“ nicht geht, nach GRAFIK_WARTEN, dass
+  // Neuladen hilft; mit Kontext steht nichts davon da (die Browser-Probe prüft es am echten Kontextverlust)
+  {
+    const { Menus, GRAFIK_WEG } = await import('../src/ui/menus.js');
+    const { node, all } = await import('./lib/fakedom.mjs');
+    const g = makeStream({ seed: 4 }).game;
+    for (const zustand of [null, 'warten', 'neu']) {
+      const menus = Object.assign(Object.create(Menus.prototype), { h: { grafikWeg: () => zustand } });
+      const s = node('div');
+      menus.render_pause(s, g);
+      const n = all(s).find((x) => x.classList.contains('grafik-note'));
+      ok(zustand ? n && n.textContent === GRAFIK_WEG[zustand] : !n, `Pause, Grafik ${zustand}: Hinweis ${n ? `„${n.textContent}“` : 'fehlt'}`);
+    }
+    ok(/neu laden/.test(GRAFIK_WEG.neu) && /grafikWeg: \(\) => \(ctxLost \?/.test(src('src/main.js')), 'main.js gibt dem Pausenmenü den Zustand der Grafik nicht (grafikWeg)');
+  }
+  // ohne Route (kein Abspann der Reise) steht die Zahl der Folgen in der Statistik
+  ok(renderAbspann(over).rows.some((r) => r[0] === 'BrunnenTV-Folgen' && r[1] === '2'), 'Abspann ohne Route: Statistikzeile „BrunnenTV-Folgen“ fehlt');
+  globalThis.document = keep;
+  globalThis.ResizeObserver = keepRO;
 }
 
 // ---------- Rückfrage vor dem Löschen ----------
@@ -630,7 +796,7 @@ let credits;
   // confirmClick
   const m = src('src/ui/menus.js');
   ok(/this\.action\(b\.dataset\.action, b, e\);/.test(m), 'Menüs: der Klick gibt sein Ereignis nicht an action weiter');
-  ok(/addEventListener\('keyup', \(\) => \(this\.keyUpAt = performance\.now\(\)\)\);/.test(m), 'Menüs: wann zuletzt eine Taste losgelassen wurde, fehlt (keyUpAt)');
+  ok(/addEventListener\('keyup', \(e\) => \{\n\s*this\.keyUpAt = performance\.now\(\);/.test(m), 'Menüs: wann zuletzt eine Taste losgelassen wurde, fehlt (keyUpAt)');
   const ui = readdirSync(fileURLToPath(new URL('../src/ui/', import.meta.url))).filter((f) => f.endsWith('.js'));
   let fragen = 0;
   for (const f of ui) {
@@ -640,6 +806,255 @@ let credits;
     ok(!n || (c.match(/confirmClick\(Number\(b\.dataset\.armed\), e, this\.keyUpAt, performance\.now\(\)\)/g) || []).length >= n, `src/ui/${f}: eine Rückfrage ohne confirmClick (${n})`);
   }
   ok(fragen >= 1, 'Rückfrage: keine gefunden – die Prüfung sieht sie nicht mehr');
+}
+
+// ---------- Ein Doppelklick kauft einmal ----------
+// (Audit 11, Befund R7-M1, 19.12.2026: Nach einem Kauf zeichnet der Shop neu, an derselben Stelle steht der Knopf der
+// nächsten Stufe – der zweite Klick eines Doppelklicks oder der zweite Tipp eines Doppeltipps kaufte sie mit.) Der echte
+// Menus.action('buy') mit den Ereignissen, wie Chromium sie schickt (Probe im Browser: Doppelklick detail 1 und 2,
+// Doppeltipp zweimal detail 1, Enter detail 0 echt, Gamepad unecht), für jeden Artikel mit mehr als einer Stufe und für
+// den ersten der Sammlung: Eine Geste kauft genau eine Stufe, ein eigener Klick danach die nächste. Dazu: Außer
+// action('buy') ruft nichts in src/ui den Kauf, und dort fragt er vorher nochKauf.
+{
+  const { Menus, KAUF_PAUSE } = await import('../src/ui/menus.js');
+  const { SHOP } = await import('../src/data.js');
+  const maus = (n, t) => ({ detail: n, isTrusted: true, timeStamp: t });
+  const tipp = (t) => ({ detail: 1, isTrusted: true, timeStamp: t });
+  const taste = (t) => ({ detail: 0, isTrusted: true, timeStamp: t });
+  const pad = (t) => ({ detail: 0, isTrusted: false, timeStamp: t });
+  const gesten = [
+    ['Doppelklick', [maus(1, 0), maus(2, 90)], 1],
+    ['langsamer Doppelklick', [maus(1, 0), maus(2, 480)], 1],
+    ['Doppeltipp 150 ms', [tipp(0), tipp(150)], 1],
+    ['Doppeltipp 300 ms', [tipp(0), tipp(300)], 1],
+    ['Dreifachklick', [maus(1, 0), maus(2, 90), maus(3, 180)], 1],
+    ['zwei eigene Klicks (1 s)', [maus(1, 0), maus(1, 1000)], 2],
+    ['zwei Tipps (0,7 s)', [tipp(0), tipp(KAUF_PAUSE + 200)], 2],
+    ['Enter zweimal (0,8 s)', [taste(0), taste(800)], 2],
+    ['Gamepad A zweimal (0,6 s)', [pad(0), pad(KAUF_PAUSE + 100)], 2],
+  ];
+  const ids = [...SHOP.filter((x) => !x.sammel && x.prices.length > 1).map((x) => x.id), SHOP.find((x) => x.sammel).id];
+  for (const id of ids) {
+    for (const [name, evs, want] of gesten) {
+      const menus = Object.create(Menus.prototype);
+      let n = 0;
+      menus.h = { buy: () => (n++, true), dataFor: () => ({}) };
+      menus.screens = { shop: { querySelector: () => null } };
+      menus.render_shop = menus.watchScroll = () => {};
+      // (der Kauf gelingt immer; die Seite läuft schon eine Weile: Zeitstempel ab 5 s)
+      for (const e of evs) menus.action('buy', { dataset: { id } }, { ...e, timeStamp: 5000 + e.timeStamp });
+      ok(n === want, `Shop ${id}: ${name} kauft ${n}× statt ${want}×`);
+    }
+  }
+  const ui = readdirSync(fileURLToPath(new URL('../src/ui/', import.meta.url))).filter((f) => f.endsWith('.js'));
+  const calls = ui.flatMap((f) => [...src('src/ui/' + f).matchAll(/\.h\.buy\(/g)].map(() => f));
+  const m = src('src/ui/menus.js');
+  const buyCase = m.slice(m.indexOf("case 'buy': {"), m.indexOf('this.h.buy(', m.indexOf("case 'buy': {")));
+  ok(calls.length === 1 && calls[0] === 'menus.js' && /if \(nochKauf\(e, this\.boughtAt, now\)\) break;/.test(buyCase), `Kauf ohne nochKauf: ${calls.join(', ')}`);
+}
+
+// ---------- Ein Doppelklick wechselt den Bildschirm einmal ----------
+// (Audit 11, Befund R8-E1, 19.12.2026: Der erste Klick eines Doppelklicks wechselt den Bildschirm, der zweite trifft den
+// Knopf, der jetzt unter dem Zeiger liegt – „← Zurück“ im Folgen-Album schloss die Pause gleich mit, „▶ Weiterfahren“.)
+// Das echte Menü (new Menus, sein Klick-Hörer) im Seiten-DOM: Aus Titel und Pause jeder Knopf, der ein Untermenü öffnet,
+// mit einem Klick; danach der zweite und dritte Klick des Doppelklicks (detail 2, 3, echt wie in Chromium – auch ein
+// Doppeltipp, mit echten Zeitstempeln vermessen) auf jedem Knopf des neuen Bildschirms: Nichts darf geschehen. Ebenso
+// zurück mit „← Zurück“ und dann jeder Knopf des alten. Ein eigener Klick danach, Enter (detail 0) und ein Doppelklick
+// auf einen Knopf, der stehen bleibt (Radio), wirken weiter.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  let klickHoerer = null;
+  fd.Knoten.prototype.addEventListener = function (t, f) {
+    if (t === 'click' && this.className === 'screens') klickHoerer = f;
+  };
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const g = makeStream({ seed: 4 }).game;
+    const save = structuredClone(DEFAULT_SAVE);
+    const tat = [];
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, album: { save, pics: {}, tab: 'folgen' } })[n] ?? null;
+    const h = {
+      action: (a) => tat.push(a), buy: (id) => (tat.push('buy ' + id), true), setting: (k) => tat.push('setting ' + k), resetSave: () => tat.push('reset'),
+      dataFor: daten, radioLabel: () => '📻 Radio',
+    };
+    const m = new Menus(body, h);
+    ok(typeof klickHoerer === 'function', 'Menus: kein Klick-Hörer am Menü');
+    let t = 10_000;
+    // (wirkt ein Klick, der nichts tun darf, kann er hier Bildschirme öffnen, die ohne Browser nicht gehen: die Karte)
+    const klick = (b, detail) => {
+      try {
+        klickHoerer({ target: { closest: () => b }, detail, isTrusted: true, timeStamp: (t += 120) });
+      } catch (err) {
+        tat.push(`${b.dataset.action} (${err.message})`);
+      }
+    };
+    const knoepfe = (s) => fd.all(m.screens[s]).filter((n) => n.dataset?.action && !n.disabled);
+    const UNTER = ['shop', 'settings', 'controls', 'about', 'album'];
+    let gezaehlt = 0;
+    for (const start of ['title', 'pause']) {
+      m.show(start, daten(start));
+      for (const ziel of knoepfe(start).map((b) => b.dataset.action).filter((a) => UNTER.includes(a))) {
+        m.hide();
+        m.show(start, daten(start));
+        tat.length = 0;
+        t += 2000;
+        klick(knoepfe(start).find((b) => b.dataset.action === ziel), 1);
+        ok(m.current === ziel, `${start} → ${ziel}: Bildschirm ${m.current}`);
+        for (const b of knoepfe(ziel)) for (const d of [2, 3]) klick(b, d), gezaehlt++;
+        ok(m.current === ziel && !tat.length, `${start} → ${ziel}, Doppelklick: Der zweite Klick wirkt im neuen Bildschirm (${tat.join(', ')}; jetzt ${m.current})`);
+        tat.length = 0;
+        t += 2000;
+        klick(knoepfe(ziel).find((b) => b.dataset.action === 'back'), 1);
+        ok(m.current === start, `${ziel} → Zurück: Bildschirm ${m.current} statt ${start}`);
+        for (const b of knoepfe(start)) for (const d of [2, 3]) klick(b, d), gezaehlt++;
+        ok(m.current === start && !tat.length, `${ziel} → Zurück nach ${start}, Doppelklick: Der zweite Klick wirkt (${tat.join(', ')}; jetzt ${m.current})`);
+        // ein eigener Klick danach und Enter wirken
+        const erster = knoepfe(start).find((b) => !UNTER.includes(b.dataset.action) && b.dataset.action !== 'karte');
+        t += 2000;
+        klick(erster, 0);
+        t += 2000;
+        klick(erster, 1);
+        ok(tat.length === 2 && tat.every((a) => a === erster.dataset.action), `${start}: Enter und ein eigener Klick auf ${erster.dataset.action} wirken ${tat.length}× (${tat.join(', ')})`);
+      }
+    }
+    ok(gezaehlt > 200, `Doppelklick-Prüfung: nur ${gezaehlt} Klicks`);
+    // ein Knopf, der stehen bleibt: Ein Doppelklick aufs Radio schaltet zweimal weiter
+    m.hide();
+    m.show('pause', g);
+    tat.length = 0;
+    const radio = knoepfe('pause').find((b) => b.dataset.action === 'radio');
+    klick(radio, 1);
+    klick(radio, 2);
+    ok(tat.join() === 'radio,radio', `Pause: Doppelklick aufs Radio wirkt ${tat.length}× (${tat.join(', ')})`);
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
+// ---------- „Stream beenden“ fragt nach ----------
+// (Der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 2: „Ja, bitte. Mir ist das selbst einmal unabsichtlich
+// passiert“ – „⏹ Stream beenden“ in der Pause beendete beim ersten Klick, auch mitten in einer Folge.) Das echte Menü im
+// Seiten-DOM wie oben: Maus, Doppelklick, Doppeltipp, Tastatur (Enter mit und ohne Loslassen, Esc), Gamepad (A, B) –
+// erst „Ja, Stream beenden“ mit einem eigenen Klick beendet, genau einmal; „Nein“ hat den Fokus und führt zurück.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  let klickHoerer = null;
+  fd.Knoten.prototype.addEventListener = function (t, f) {
+    if (t === 'click' && this.className === 'screens') klickHoerer = f;
+  };
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  // die Uhr der Menüs (performance.now: Zeit der Frage, confirmClick) – lange nach dem Vollbild oben (fullscreen.js
+  // ESC_GRACE: sonst gehörte Esc noch dem Browser)
+  let jetzt = 2e9;
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => jetzt }, configurable: true, writable: true });
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const g = makeStream({ seed: 4 }).game;
+    const tat = [];
+    const m = new Menus(body, { action: (a) => tat.push(a), dataFor: (n) => (n === 'pause' ? g : null), radioLabel: () => '📻 Radio' });
+    const knopf = (a) => fd.all(m.screens.pause).find((n) => n.dataset?.action === a && !n.disabled) || null;
+    const klick = (a, detail, isTrusted = true) => {
+      const b = knopf(a);
+      if (b) klickHoerer({ target: { closest: () => b }, detail, isTrusted, timeStamp: jetzt });
+      return !!b;
+    };
+    const taste = (code) => m.onKey({ code, repeat: false, target: {}, preventDefault() {} });
+    const neu = () => {
+      m.hide();
+      m.show('pause', g);
+      tat.length = 0;
+      jetzt += 5000;
+    };
+    const frage = () => !!knopf('quitja') && !!knopf('quitnein') && !knopf('quit');
+    // Maus: der erste Klick fragt, „Nein“ hat den Fokus
+    neu();
+    klick('quit', 1);
+    ok(!tat.length && frage(), `Pause: „Stream beenden“ beendet ohne Rückfrage (${tat.join(', ')})`);
+    ok(globalThis.document.activeElement === knopf('quitnein'), `Rückfrage: Fokus auf ${globalThis.document.activeElement?.dataset?.action} statt „Nein“`);
+    ok(/Stream wirklich beenden\?/.test(fd.all(m.screens.pause).map((n) => n.own).join(' ')), 'Rückfrage: die Frage steht nicht da');
+    // Doppelklick, Dreifachklick und Doppeltipp auf „Stream beenden“: Der zweite Klick trifft „Ja“ – nichts geschieht
+    for (const [name, folge] of [['Doppelklick', [[2, 90]]], ['Dreifachklick', [[2, 90], [3, 180]]], ['Doppeltipp', [[1, 150]]], ['Doppeltipp 0,6 s', [[1, 600]]]]) {
+      neu();
+      klick('quit', 1);
+      const t0 = jetzt;
+      for (const [d, dt] of folge) {
+        jetzt = t0 + dt;
+        klick('quitja', d);
+      }
+      ok(!tat.length && frage(), `${name} auf „Stream beenden“ beendet den Stream (${tat.join(', ')})`);
+    }
+    // ein eigener Klick auf „Ja“ nach 1 s beendet, genau einmal
+    neu();
+    klick('quit', 1);
+    jetzt += 1000;
+    klick('quitja', 1);
+    ok(tat.join() === 'quit', `Maus: „Ja, Stream beenden“ nach 1 s: ${tat.join(', ') || 'nichts'}`);
+    // Tastatur: Enter klickt (detail 0, echt) – gehalten nie, losgelassen und neu gedrückt ja; Esc nimmt die Frage zurück
+    neu();
+    m.keyUpAt = jetzt - 500;
+    klick('quit', 0);
+    jetzt += 1200;
+    klick('quitja', 0);
+    ok(!tat.length && frage(), `Tastatur: gehaltenes Enter bestätigt (${tat.join(', ')})`);
+    m.keyUpAt = jetzt - 300;
+    klick('quitja', 0);
+    ok(tat.join() === 'quit', `Tastatur: Enter losgelassen und neu gedrückt bestätigt nicht (${tat.join(', ') || 'nichts'})`);
+    for (const code of ['Escape', 'Backspace', 'KeyP']) {
+      neu();
+      klick('quit', 1);
+      taste(code);
+      ok(!tat.length && m.current === 'pause' && knopf('quit') && !knopf('quitja') && globalThis.document.activeElement === knopf('quit'), `Tastatur: ${code} in der Rückfrage – ${tat.join(', ') || 'nichts'}, Menü ${m.current}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
+    }
+    // „Nein“ führt zurück zur Knopfzeile, der Fokus auf „Stream beenden“
+    neu();
+    klick('quit', 1);
+    jetzt += 1000;
+    klick('quitnein', 1);
+    ok(!tat.length && knopf('quit') && !knopf('quitja') && globalThis.document.activeElement === knopf('quit'), `„Nein“: ${tat.join(', ') || 'nichts'}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
+    // Gamepad: A klickt unecht – zweimal schnell nicht, nach 1 s ja; B nimmt die Frage zurück, die Pause bleibt
+    neu();
+    klick('quit', 0, false);
+    jetzt += 200;
+    klick('quitja', 0, false);
+    ok(!tat.length && frage(), `Gamepad: A zweimal schnell beendet (${tat.join(', ')})`);
+    m.pad(0, false, true);
+    ok(!tat.length && knopf('quit') && !knopf('quitja'), `Gamepad: B in der Rückfrage – ${tat.join(', ') || 'nichts'}`);
+    klick('quit', 0, false);
+    jetzt += 1000;
+    klick('quitja', 0, false);
+    ok(tat.join() === 'quit', `Gamepad: A nach 1 s auf „Ja“: ${tat.join(', ') || 'nichts'}`);
+    // eine neue Pause beginnt ohne die Frage
+    neu();
+    klick('quit', 1);
+    neu();
+    ok(knopf('quit') && !knopf('quitja'), 'Neue Pause: die Rückfrage steht noch da');
+    // die Klick-Probe im Browser wartet so lange wie confirmClick (sie lädt die Konstante nicht)
+    const { CONFIRM_PAUSE } = await import('../src/ui/menus.js');
+    ok(src('tools/klick-probe.mjs').includes(`const CONFIRM_PAUSE = ${CONFIRM_PAUSE};`) && /beendenMitRueckfrage\(/.test(src('tools/klick-probe.mjs')), 'klick-probe: „Stream beenden“ ohne Rückfrage oder mit anderer CONFIRM_PAUSE');
+    // ohne Frage wirkt Esc in der Pause wie immer (Weiterfahren)
+    taste('Escape');
+    ok(tat.join() === 'resume', `Esc in der Pause ohne Rückfrage: ${tat.join(', ') || 'nichts'}`);
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
 }
 
 console.log(fails ? `menues-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `menues-test: alles grün (${checks} Prüfungen: Steuerung aus ${rows.length} Zeilen, jede Belegung genannt; Feedback als Link zu GitHub; ${credits})`);

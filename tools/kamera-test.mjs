@@ -8,8 +8,9 @@ import { PerspectiveCamera } from 'three';
 import { Trip } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
 import { TV, tvShots, tvPlan, shotAt, schneide, schnittFolgen, SLOTS, SCHNITT, FINALE_PLAN } from '../src/world/xxl/brunnentv.js';
-import { EROEFFNUNG, KAMERA } from '../src/game/eroeffnung.js';
-import { SPRACHEN } from '../src/game/spezialfolgen.js';
+import { EROEFFNUNG, KAMERA, FRAGE, ANTWORT_CHAT } from '../src/game/eroeffnung.js';
+import { SPRACHEN, SPEZIALE } from '../src/game/spezialfolgen.js';
+import { places } from '../src/map/graph.js';
 import { SCHOENER_BRUNNEN, VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
 
@@ -51,7 +52,8 @@ const polska = SPRACHEN.find((s) => s.key === 'polska');
 ok(polska && polska.kamera && polska.cc.includes('PL'), 'BrunnenTV Polska fehlt');
 
 const DT = 1 / 30;
-function stream(seed, zustand, save = { upgrades: {}, best: {} }) {
+// langsam: So viel länger als geschätzt spricht die Stimme wirklich (1: genau wie estimateSpeech; Audit 11, F1)
+function stream(seed, zustand, save = { upgrades: {}, best: {} }, langsam = 1) {
   Math.random = mulberry32(seed);
   const trip = new Trip({ rng: Math.random });
   const log = [];
@@ -82,7 +84,7 @@ function stream(seed, zustand, save = { upgrades: {}, best: {} }) {
         if (!o?.episode) go();
         else {
           const start = Math.max(game.t, frei);
-          frei = start + d;
+          frei = start + d * langsam;
           if (start <= game.t) go();
           else game.later(start - game.t, go);
         }
@@ -220,6 +222,36 @@ const mitte = zaehl.schnitt[Math.floor(zaehl.schnitt.length / 2)] ?? 0;
 ok(mitte >= SCHNITT[0] && mitte <= TV.line + KAMERA.kurz + 0.3, `Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild`);
 ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen`);
 
+// Die echte Stimme spricht länger als geschätzt (Audit 11, Befund F1, 18.12.2026): Die Regel beginnt dann erst nach
+// SCHNITT[1] − KAMERA.nach, und nur das min in ziel.js (die Regel zieht den Schnitt nur vor) hält den Schnitt bei
+// SCHNITT[1] – ohne es setzte die Regel ihn hinter 6,4 s, das Bild war schon beim Brunnen und spränge zurück auf Mini
+// Adam. Mit 1,6-mal so langsamer Eröffnung und erzwungenem Kamera-Gag; die Lage muss mindestens einmal vorkommen.
+{
+  const anteil0 = KAMERA.anteil;
+  KAMERA.anteil = 1;
+  let spaet = 0;
+  try {
+    const S = stream(5, 'an', undefined, 1.6);
+    const orte = ['Fulda', 'Hanau', 'Gießen', 'Marburg', 'Kassel', 'Göttingen'].filter((n) => S.game.navi.targets.find((t) => t.name === n));
+    for (let i = 0; i < 12; i++) {
+      const name = orte[i % orte.length];
+      const r = folge(S, name);
+      const tv = r.tv;
+      if (!tv.kamera || tv.fin) continue;
+      const regel = r.log.find((e) => e.k === 'say' && e.voice === 'adam' && e.text === tv.gruss[1]);
+      if (!regel || regel.start + KAMERA.nach <= SCHNITT[1]) continue;
+      spaet++;
+      const B = bild(r, name);
+      ok(tv.schnitt <= SCHNITT[1] + 1e-9, `${name} (langsame Stimme, Regel ab ${regel.start} s): Schnitt bei ${tv.schnitt} hinter SCHNITT[1] ${SCHNITT[1]}`);
+      ok(B.wechsel === 1 && !B.zurueck, `${name} (langsame Stimme, Regel ab ${regel.start} s): Bildfolge ${B.folge}`);
+    }
+  } finally {
+    KAMERA.anteil = anteil0;
+  }
+  ok(spaet >= 1, `langsame Stimme: keine Folge, deren Regel erst nach ${(SCHNITT[1] - KAMERA.nach).toFixed(2)} s beginnt – die Lage fehlt`);
+  zaehl.spaet = spaet;
+}
+
 // BrunnenTV Polska: in Danzig sagt er die Regel auf Polnisch, und die Kamera schneidet mitten darin
 {
   const S = stream(3, 'an');
@@ -231,6 +263,47 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
     const B = bild(r, 'Danzig');
     ok(B.wechsel === 1 && !B.zurueck && B.schnittOk, `Danzig (BrunnenTV Polska): Bildfolge ${B.folge}`);
   } else console.log('  (Danzig nicht unter den Zielen dieses Streams)');
+}
+
+// Jede Sprachversion mit allem, was eine Folge dazu besonders machen kann (Fanclub-Folge, jede Spezialfolge, auch das
+// Jubiläum): Bleibt die Kamera bei Mini Adam (tv.kamera), ist sein zweiter Satz die Regel; sonst schneidet sie nach der
+// Eröffnung. (Audit 11, Befund R7-N1, 19.12.2026: In Polen blieb sie in einer Fanclub- oder Jubiläumsfolge bis 6 s
+// bei ihm, und er sagte keine Regel, sondern den Satz der Fanclub- bzw. Spezialfolge.)
+{
+  const kombis = [null, { fanclub: true }, ...SPEZIALE.map((s) => ({ spezial: s.key }))];
+  let n = 0;
+  // (dazu ein Ort ohne Sprachversion: Fulda)
+  for (const sp of [...SPRACHEN, { name: 'ohne Sprachversion', cc: [], orte: ['Fulda'] }]) {
+    const pl = places.findIndex((p) => (sp.orte ?? []).includes(p.key) || sp.cc.includes(p.cc));
+    if (pl < 0) continue;
+    for (const force of kombis) {
+      const S = stream(7, 'an');
+      S.game.forceSpezial = force;
+      const from = S.log.length;
+      S.ruhe();
+      S.game.startBrunnenTV({ place: pl, name: places[pl].name, goal: places[pl].name }, { kind: 'stadt', place: pl, s0: 0, s1: 800, spotS: 480 });
+      const tv = S.game.tv;
+      const vis = [];
+      for (let i = 0; i < 120 * 30 && S.game.tv; i++) {
+        vis.push([S.game.brunnenT(), S.game.tvVisT(), S.game.finaleCam(), tv.schnitt]);
+        S.game.update(DT, ctl, S.camera);
+      }
+      const was = `${places[pl].name} (${sp.name}${force ? ', ' + JSON.stringify(force) : ''})`;
+      n++;
+      if (tv.kamera) ok(KAMERA.mega.includes(tv.gruss[1]) || (tv.sprache && tv.sprache.gruss.includes(tv.gruss[1])), `${was}: Kamera bleibt bei Mini Adam, aber er sagt keine Regel (${tv.gruss.join(' | ')})`);
+      else {
+        const op = S.log.slice(from).find((e) => e.k === 'say' && e.voice === 'adam' && e.text === tv.gruss[0]);
+        ok(op && tv.schnitt <= op.start + KAMERA.kurz + 1e-6, `${was}: ohne Regel bleibt die Kamera bis ${tv.schnitt} s bei Mini Adam (Eröffnung ab ${op?.start} s)`);
+      }
+      const B = bild({ tv, vis }, places[pl].key);
+      ok(B.wechsel === 1 && !B.zurueck, `${was}: Bildfolge ${B.folge}`);
+      // der Chat antwortet auf „Was ist das für ein Brunnen?“ nur, wenn Mini Adam das gefragt hat (Audit 11, R7-N3: Der
+      // Satz einer Spezial-, Fanclub- oder Sprachversion ersetzte die Frage, tv.fragte blieb stehen)
+      const antwort = S.log.slice(from).some((e) => e.k === 'chat' && ANTWORT_CHAT.includes(e.text));
+      ok(Boolean(tv.fragte) === FRAGE.includes(tv.gruss[1]) && (!antwort || FRAGE.includes(tv.gruss[1])), `${was}: Chat antwortet auf eine Frage, die nicht gestellt ist (${tv.gruss.join(' | ')})`);
+    }
+  }
+  ok(n >= (SPRACHEN.length + 1) * kombis.length, `Sprachversionen: nur ${n} Folgen geprüft`);
 }
 
 // Staffelfinale (PR 241: „Mini Adam nur kurz, danach nur der Brunnen – auch im Staffelfinale“, Audit 10 P2): Der Schnitt
@@ -246,5 +319,5 @@ ok(zaehl.folgen >= 200 && zaehl.regel >= 1 && anteil < 0.04, `Kamera-Gag in ${za
   ok(/if \(fin\) r\.plan = \{ \.\.\.FINALE_PLAN \}/.test(tvSrc), 'scenes/tv.js: Staffelfinale nicht mit FINALE_PLAN');
 }
 
-console.log(`kamera: ${checks - fails}/${checks} Prüfungen ok · Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen · Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild (längstens ${(zaehl.schnitt.at(-1) ?? 0).toFixed(2)} s)`);
+console.log(`kamera: ${checks - fails}/${checks} Prüfungen ok · Kamera-Gag in ${zaehl.regel} von ${zaehl.folgen} Folgen (dazu ${zaehl.spaet} mit langsamer Stimme) · Mini Adam im Mittel ${mitte.toFixed(2)} s im Bild (längstens ${(zaehl.schnitt.at(-1) ?? 0).toFixed(2)} s)`);
 if (fails) process.exit(1);

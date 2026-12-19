@@ -1,4 +1,5 @@
-// Tempo-Schilder am Rand der Autobahn (Baustelle, Blitzer-Zone) so, wie sie im Land der Autobahn aussehen.
+// Tempo-Schilder am Rand der Autobahn (Baustelle, Blitzer-Zone, Tempo vor engen Kurven) so, wie sie im Land der
+// Autobahn aussehen.
 // Die Spielregeln rechnen weiter in km/h; nur das Schild zeigt die Zahl in der Einheit des Landes.
 //   'eu'   roter Ring, schwarze Zahl, weißer Grund; Ende: weißer Kreis mit grauen Schrägstreifen (DE, AT, CH, FR …)
 //   'gelb' wie 'eu' auf gelbem Grund (Schweden, Finnland)
@@ -9,6 +10,8 @@
 //   'jp'   roter Ring, blaue Zahl
 const LAND_TEMPO = { SE: 'gelb', FI: 'gelb', IE: 'kmh', MX: 'kmh', GB: 'gb', US: 'us', CA: 'ca', JP: 'jp' };
 const MPH = new Set(['gb', 'us']);
+/** Alle Arten (die Kurvenschilder malen für jede ihre Scheiben vorab, world/kit/curvesigns.js). */
+export const TEMPO_ARTEN = ['eu', ...new Set(Object.values(LAND_TEMPO))];
 
 /** Art des Tempo-Schilds im Land cc. */
 export function tempoArt(cc) {

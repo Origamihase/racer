@@ -8,6 +8,7 @@
 // „Ladesäule in …“, Taste L plant sie ein, der Wagen hält dort und lädt im selben Stopp, dann geht es weiter zum Brunnen.
 // Aufruf: node tools/stopp-test.mjs
 import { PRUEF_UHR } from './lib/pruefuhr.mjs';
+import { readFileSync } from 'node:fs';
 import { PerspectiveCamera } from 'three';
 import { CHARGE, DOCK, STOP, SCENE, ROLL_T, dockHalt, dockPath, rollPose, stopEnd, stopPlan, chargeOf, kerbAt } from '../src/world/xxl/charge.js';
 import { PARK, PARKS, POST, parkAt, postName } from '../src/map/parks.js';
@@ -965,7 +966,12 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
     for (const q of g.queue.splice(0)) q.fn();
     const during = seen();
     ok(during.every((v, i) => v === before[i]) && !g.heldSay.length && !g.queue.length, `${what}: OMIs Akku-Warnung samt Angebot kam mitten hinein (Sätze, Angebote, Chat ${before} → ${during})`);
+    // der Touch-Knopf „Ladestopp einplanen“ (stopOffer) nur, wo das Spiel die Taste L annimmt: im Halt am Brunnen ja
+    // (planStop), in der Folge und am Automaten nicht – dort gibt main.js dem Spiel STOP_CTL bzw. KG_CTL ohne L (Audit 11
+    // R8-C2: der Knopf stand die ganze Folge da, ein Tipp tat nichts)
+    ok(g.akku.stopOffer() === (what === 'Halt am Brunnen'), `${what}: Knopf „Ladestopp einplanen“ ${g.akku.stopOffer() ? 'zu sehen' : 'fehlt'} (Akku 22 %, kein Stopp geplant)`);
     unset();
+    ok(g.akku.stopOffer(), `${what}: danach fehlt der Knopf „Ladestopp einplanen“ (Akku 22 %)`);
     g.akku.meter.next = 0;
     const said0 = sim.log.say.length;
     const off0 = offers();
@@ -1055,6 +1061,25 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   g.t += 1;
   for (const q of g.queue.splice(0)) q.fn();
   ok(held === 1, `Satz aus der Folge: onStart nach der Folge ${held}×`);
+  // … und statisch: Folge, Ladestopp und Automat geben dem Spiel in main.js STOP_CTL bzw. KG_CTL, und darin drückt
+  // niemand L – stopOffer darf dort also keinen Knopf zeigen (wer eine Szene mit eigener Steuerung dazubaut, sieht es hier)
+  {
+    const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+    const stopSrc = readFileSync(new URL('../src/scenes/stop.js', import.meta.url), 'utf8');
+    ok(/export const STOP_CTL = \{[^}]*ladestopp: false/.test(stopSrc), 'STOP_CTL: ladestopp ist nicht false');
+    ok(/const KG_CTL = \{ \.\.\.STOP_CTL, kaugummi: false \}/.test(main), 'KG_CTL: nicht mehr STOP_CTL ohne L');
+    ok(!/(STOP|KG)_CTL\.ladestopp\s*=/.test(main), 'main.js setzt L in STOP_CTL oder KG_CTL');
+    const szenen = [...main.matchAll(/game\.update\(dt, (\w+), camera\)/g)].map((x) => x[1]);
+    ok(szenen.join() === 'STOP_CTL,STOP_CTL,KG_CTL,ctl', `game.update in main.js mit ${szenen.join()} (neue Szene? stopOffer prüfen)`);
+    // … und der Knopf folgt stopOffer in jedem Zweig, in dem eine Szene beginnen kann, ohne dass die Fahrt ihn noch
+    // stellt (die Folge am Ziel beginnt mit dem Halt der Welt, nach dem Bild der Fahrt): Folge, Automat, Fahrt; den
+    // Ladestopp nimmt stopBegin selbst vom Schirm
+    const zweig = (a, b) => main.slice(main.indexOf(a), main.indexOf(b, main.indexOf(a)));
+    const knopf = "stopBtn.classList.toggle('show', game.akku.stopOffer())";
+    ok(zweig('if (tvRun.on) {\n        // BrunnenTV:', 'tvTick();').includes(knopf), 'Folge BrunnenTV: main.js stellt den Knopf „Ladestopp einplanen“ nicht');
+    ok(zweig('if (game.automat) {', 'if (game.automat) break;').includes(knopf), 'Kaugummiautomat: main.js stellt den Knopf „Ladestopp einplanen“ nicht');
+    ok(/m\.stopBtn\.classList\.remove\('show'\)/.test(stopSrc), 'Ladestopp: stopBegin nimmt den Knopf nicht vom Schirm');
+  }
   console.log('BrunnenTV vor dem Ladestopp-Angebot: keine Warnung im Halt am Brunnen und in der Folge, danach ganz; das Angebot kommt und geht mit OMIs Satz');
 }
 // --- Schnittstelle des Akkus ------------------------------------------------------------------------------------------

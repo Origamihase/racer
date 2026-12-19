@@ -57,6 +57,13 @@ export const fmtCent = (v) => nf(2, 2).format(v) + '\u00a0€';
  */
 export const kontoMinus = (v) => v <= -0.005;
 export const fmtKonto = (v) => (kontoMinus(v) ? '−' : '') + fmtCent(Math.abs(v) < 0.005 ? 0 : Math.abs(v));
+/**
+ * Guthaben wallet samt Kasse kasse des laufenden Streams, auf den Cent: so steht es im HUD, und danach richtet sich,
+ * was im Stream Geld ausgibt (Kaugummiautomat, Mitleidskauf). (Audit 11 R10-G1, 19.12.2026: Ungerundet trug die Kasse
+ * den Rest der Gleitkommazahlen – 1 + 2 + 13,37 € sind 16,369999… –, und bei „0,00 €“ im HUD hieß es am Automaten „Im
+ * Minus“, bei genau dem Preis der Wette „Kein Kleingeld“.)
+ */
+export const kontoStand = (wallet, kasse) => Math.round(((wallet || 0) + kasse) * 100) / 100;
 /** Geladene Energie: „71,3 kWh“ (eine Nachkommastelle, geschütztes Leerzeichen). */
 export const fmtKwh = (v) => nf(1, 1).format(v) + '\u00a0kWh';
 

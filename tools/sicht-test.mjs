@@ -2,10 +2,10 @@
 // einzige Ausnahme und die drei Sprachdurchsagen des 19.11. Aufruf: node tools/sicht-test.mjs (Teil von „npm test“).
 // Der Browser-Teil (jede Einblendung gegen dasselbe Rechteck gemessen) ist tools/sicht-check.js.
 import { gameSource } from './lib/main-source.mjs';
-import { freeView, isNarrow, isCompact, chatBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID } from '../src/ui/sicht.js';
+import { freeView, isNarrow, isCompact, chatBottom, infoBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W } from '../src/ui/sicht.js';
 import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 let fails = 0;
 const check = (ok, text) => {
@@ -20,6 +20,10 @@ const FORMATS = [
   ['Desktop 16:9', 1920, 1080, false, false],
   ['Desktop 4:3', 1024, 768, false, false],
   ['Desktop 21:9', 2560, 1080, false, false],
+  // hohe Fenster: Die Rahmen-Streifen sind höher als der Streifen der Untertitel (Code-Audit 11, R6-L4)
+  ['Desktop 16:10', 1920, 1200, false, false],
+  ['Desktop 16:9 groß', 2560, 1440, false, false],
+  ['Desktop 4:3 hoch', 1600, 1200, false, false],
   ['Handy quer', 844, 390, true, false],
   ['Handy quer', 667, 375, true, false],
   ['Handy hochkant', 390, 844, true, true],
@@ -28,6 +32,11 @@ const FORMATS = [
   ['Tablet hochkant', 820, 1180, true, true],
   ['Tablet hochkant', 834, 1194, true, true],
   ['Tablet hochkant', 1024, 1366, true, false],
+  // Fenster hochkant mit Tastatur über 480 px (Code-Audit 11, R6-L2): dieselben Plätze wie Touch hochkant
+  ['Fenster hochkant', 481, 854, false, true],
+  ['Fenster hochkant', 768, 1024, false, true],
+  ['Fenster hochkant', 900, 1200, false, true],
+  ['Fenster quadratisch', 800, 800, false, true],
 ];
 
 console.log('Freie Sicht: Rechteck, Streifen und Instrumente je Format');
@@ -37,12 +46,20 @@ for (const [name, W, H, touch, narrow] of FORMATS) {
   console.log(`  ${tag}: frei ${px(f)} (${Math.round((100 * f.top) / H)} % bis ${Math.round((100 * f.bottom) / H)} % der Höhe), Streifen oben ${f.top} px, unten ${H - f.bottom} px`);
   check(isNarrow(W, H) === narrow, `${tag}: Streifen ${narrow ? 'unter' : 'zwischen'} den Feldern`);
   check(f.right - f.left >= 0.3 * W && f.bottom - f.top >= H / 3, `${tag}: die freie Sicht ist mindestens 30 % breit und ein Drittel hoch`);
-  if (!touch) check(f.top <= 0.2 * H && f.bottom >= 0.88 * H - 0.5, `${tag}: frei von höchstens 20 % bis mindestens 88 % der Höhe`);
+  // (schmal beginnt sie unter den Feldern, darum dort nur unten)
+  if (!touch) check((narrow || f.top <= 0.2 * H) && f.bottom >= 0.88 * H - 0.5, `${tag}: frei ${narrow ? '' : 'von höchstens 20 % '}bis mindestens 88 % der Höhe`);
   if (W / H > 1.7 && !touch) check(f.top <= 0.162 * H, `${tag}: auf 16:9 und breiter beginnt die freie Sicht bei höchstens 16 %`);
   if (!narrow) {
     check(f.left >= 14 + infoWidth(W, H) && f.right <= W - 14 - chatWidth(W, H), `${tag}: Info-Feld und Chat liegen neben der freien Sicht`);
     check(stripWidth(W, H) >= NARROW_MID, `${tag}: der Streifen oben ist mindestens ${NARROW_MID} px breit (${Math.round(stripWidth(W, H))} px)`);
   } else check(f.top >= chatBottom(H), `${tag}: die freie Sicht beginnt unter dem Chat`);
+  // sie reicht höchstens bis an die Rahmen-Streifen der Ränder (7,5 % der Höhe), nicht darüber – auch oben und unten:
+  // In hohen Fenstern ist der Streifen höher als der der Untertitel (900 × 1200 und 1920 × 1200: 90 px, 2560 × 1440:
+  // 108 px; Code-Audit 11, R6-L2 und R6-L4)
+  const rand = 0.075 * H;
+  check(f.left >= rand && f.right <= W - rand && f.top >= rand && f.bottom <= H - rand, `${tag}: die freie Sicht lässt die Rahmen-Streifen der Ränder frei (${Math.round(rand)} px)`);
+  // hochkant bis PORTRAIT_W keine Facecam, wie auf Touch hochkant (ui.js facecamTarget; Code-Audit 11, R6-L2)
+  if (portraitNarrow(W, H)) check(facecamWidth(W, H) === 0, `${tag}: hochkant keine Facecam`);
   // Drohne: Der eigene Wagen liegt in der freien Sicht. Auf dem Handy ist dafür kein Platz: Quer reicht der Wagen bis
   // 92 % der Höhe, hochkant stehen darunter gleich die Knöpfe – dort liegt sein unterster Rand (Stoßstange, Schatten)
   // im Streifen unten, wenn ein Untertitel drei Zeilen braucht. Mehr als ein Drittel des Wagens darf es nie sein.
@@ -62,6 +79,28 @@ for (const [name, W, H, touch, narrow] of FORMATS) {
     if (isCompact(W, H)) check(cut <= 0.1, `${tag}: der Streifen oben reicht höchstens in ein Zehntel des Innenspiegels (${Math.round(cut * 100)} %)`);
     else check(cut === 0, `${tag}: der Streifen oben bleibt über dem Innenspiegel (Spiegel ab ${Math.round(mirror.left)} × ${Math.round(mirror.top)})`);
   }
+}
+// Steht der Streifen oben unter den Feldern, beginnt er unter dem tieferen von Info-Feld und Chat (ui.js layout: a.bottom
+// und die Höchsthöhe des Chats) – die freie Sicht darunter, in jedem Format mit und ohne Touch. (Code-Audit 11, R8-E2:
+// Sie rechnete nur mit dem Chat; in niedrigen, schmalen Fenstern liegt das Info-Feld tiefer – 481 × 481: der Streifen
+// 7 px in der freien Sicht, 640 × 600 mit Jobliste 100 px.) Die Browser-Prüfung (__sichtCheck) misst die echten Felder.
+{
+  let n = 0;
+  const falsch = [];
+  // (die Höhe des Streifens unter den Feldern, wo der Chat das tiefere ist: Handy hochkant)
+  const streifen = freeView(390, 844).top - (chatBottom(844) + 10) - 1;
+  for (let W = 320; W <= 1000; W += 7) {
+    for (let H = 320; H <= 1400; H += 9) {
+      for (const touch of [false, true]) {
+        if (!isNarrow(W, H)) continue;
+        n++;
+        const f = freeView(W, H, { touch });
+        if (f.top < Math.max(chatBottom(H), infoBottom(W, H)) + 10 + streifen) falsch.push(`${W} × ${H}${touch ? ' Touch' : ''}: ab ${f.top}`);
+      }
+    }
+  }
+  check(n > 1000 && streifen > 100 && !falsch.length, `schmal: die freie Sicht beginnt unter Info-Feld und Chat (${n} Formate${falsch.length ? '; nicht in ' + falsch.length + ': ' + falsch.slice(0, 4).join(', ') : ''})`);
+  check(infoBottom(481, 481) === 150 && infoBottom(640, 600) === 255 && infoBottom(800, 800) === 193, 'infoBottom: die im Browser gemessenen Unterkanten (481 × 481: 150, 640 × 600 mit Jobliste: 255, 800 × 800: 193)');
 }
 check(!overlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 10, top: 0, right: 20, bottom: 10 }) && overlap({ left: 0, top: 0, right: 10, bottom: 10 }, { left: 9, top: 9, right: 20, bottom: 20 }), 'overlap(): Berührung zählt nicht, Überschneidung schon');
 check(Object.keys(HOMES).length >= 10, `jede Einblendung hat einen Platz (${Object.keys(HOMES).length} Plätze)`);
@@ -171,6 +210,170 @@ check(all.includes(browser.match(/const BREIT = '([^']+)';/)[1]), 'die Sprachdur
     check(!at.length, `Spur ${lane + 1}: Elsa am Rand frei von der Action-Cam` + (at.length ? ` – verdeckt in ${at[0]} bis ${at[at.length - 1]} m Abstand` : ''));
   }
   check(seen > 200, `Elsa am Rand: ${seen} Stellungen geprüft`);
+}
+
+// Der Browser-Teil legt das HUD auf das Fenster, bevor er liest, wie es liegt (Code-Audit 11 R3-W2): Gleich nach einem
+// Wechsel der Fenstergröße (setViewportSize in Browser- und Welt-Probe) kam resize oft noch nicht an, und die freie
+// Sicht galt für das vorige Format – in der CI stand „So steuerst du“ 1280 × 720 so „in der freien Sicht“ von 360 × 740.
+{
+  const src = readFileSync(new URL('./sicht-check.js', import.meta.url), 'utf8');
+  // (ohne Kommentare: Gelesen wird im Code)
+  const lauf = src.slice(src.indexOf('window.__sichtCheck = () => {')).replace(/^\s*\/\/.*$/gm, '');
+  const layout = lauf.indexOf('ui.layout()');
+  const leser = [...lauf.matchAll(/hud-narrow|hint-oben|ui\.hud\.class(Name|List)/g)].map((m) => m.index);
+  check(lauf.length < src.length && layout > 0 && leser.length > 0 && leser.every((i) => i > layout), 'sicht-check.js: __sichtCheck liest die Lage des HUD (hud-narrow …), bevor es ui.layout() ruft');
+}
+
+// style.css und sicht.js rechnen mit denselben Grenzen (Code-Audit 11, R6-L2): Die Regeln, die mit Tastatur in schmalen
+// Fenstern Untertitel, Blitzerfoto, Rahmen-Hinweis und Kürbis an die Plätze von Touch hochkant legen, gelten genau dort,
+// wo sicht.js die freie Sicht bis an die Ränder rechnet (W ≤ 480 oder portraitNarrow). Bis Runde 6 galten sie nur bis
+// 480 px; hochkant darüber (481 × 854 bis 900 × 1200) lagen 11 bis 16 Einblendungen je Format in der freien Sicht.
+console.log('style.css und sicht.js: dieselben Grenzen');
+{
+  const css = readFileSync(new URL('../docs/style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  /** Gilt die Media-Query q in einem Fenster W × H mit Maus und Tastatur? (nur die Formen, die style.css nutzt) */
+  const gilt = (q, W, H) =>
+    q.split(',').some((teil) =>
+      [...teil.matchAll(/\(([a-z-]+):\s*([^)]+)\)/g)].every(([, k, v]) => {
+        const n = parseFloat(v);
+        if (k === 'max-width') return W <= n;
+        if (k === 'min-width') return W >= n;
+        if (k === 'max-height') return H <= n;
+        if (k === 'min-height') return H >= n;
+        if (k === 'orientation') return (H >= W) === (v.trim() === 'portrait');
+        if (k === 'pointer') return v.trim() === 'fine';
+        if (k === 'max-aspect-ratio') return W / H <= eval(v);
+        if (k === 'min-aspect-ratio') return W / H >= eval(v);
+        throw new Error('sicht-test: unbekannte Media-Query ' + k);
+      }),
+    );
+  const bloecke = [];
+  for (let i = css.indexOf('@media'); i >= 0; i = css.indexOf('@media', i + 1)) {
+    const auf = css.indexOf('{', i);
+    let tiefe = 1;
+    let j = auf + 1;
+    for (; j < css.length && tiefe; j++) tiefe += css[j] === '{' ? 1 : css[j] === '}' ? -1 : 0;
+    bloecke.push({ q: css.slice(i + 6, auf).trim(), body: css.slice(auf + 1, j - 1) });
+  }
+  const PLATZ = /\.photo\b|\.rahmen-caption|\.bottom-strip|\.strip-bottom/;
+  const schmal = bloecke.filter((b) => PLATZ.test(b.body) && /\(max-width: 480px\)/.test(b.q) && !/height|pointer/.test(b.q));
+  check(schmal.length >= 4, `style.css: ${schmal.length} Blöcke legen Untertitel, Foto, Rahmen-Hinweis und Kürbis in schmalen Fenstern um`);
+  const falsch = [];
+  for (const b of schmal) {
+    for (let W = 300; W <= 1300; W += 20) {
+      for (let H = 300; H <= 1500; H += 25) {
+        const soll = W <= 480 || portraitNarrow(W, H);
+        if (gilt(b.q, W, H) !== soll && falsch.length < 4) falsch.push(`@media ${b.q} in ${W} × ${H}: ${soll ? 'gilt nicht' : 'gilt'}`);
+      }
+    }
+  }
+  check(!falsch.length, `style.css: diese Blöcke gelten genau, wo sicht.js schmal rechnet (W ≤ 480 oder hochkant bis ${PORTRAIT_W} px)${falsch.length ? ' – ' + falsch.join('; ') : ''}`);
+
+  // Das Info-Feld endet in jedem Format vor dem Chat: Breite nach den Regeln für .hud-info in style.css (CSS: die
+  // Mindestbreite schlägt die Höchstbreite, das Feld wird also höchstens max(min-width, max-width) breit), mal seiner
+  // Verkleinerung (transform: scale), gegen den linken Rand des Chats (chatWidth wie style.css .chat). (Code-Audit 11,
+  // R9-D1: Hochkant bis 760 px schlug min-width 210 px die Höchstbreite, die das Feld vor dem Chat enden lässt – unter
+  // 356 px Breite lag es auf dem Chat: 344 × 882 7 px, 320 × 568 21 px.)
+  const regeln = [];
+  const sammle = (text, q) => {
+    for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (m[1].split(',').some((s) => s.trim() === '.hud-info')) regeln.push({ q, body: m[2] });
+  };
+  // (in der Reihenfolge der Datei: Regeln außerhalb und innerhalb der Media-Blöcke)
+  let rest = css;
+  for (const b of bloecke) {
+    const at = rest.indexOf('@media ' + b.q);
+    sammle(rest.slice(0, at), null);
+    sammle(b.body, b.q);
+    rest = rest.slice(at + 6 + b.q.length + b.body.length);
+  }
+  sammle(rest, null);
+  const laenge = (v, W, H) => {
+    v = v.trim();
+    if (v === 'none') return Infinity;
+    if (v === 'auto' || v === '0') return 0;
+    const js = v.replace(/calc\(/g, '(').replace(/\bmin\(/g, 'Math.min(').replace(/\bmax\(/g, 'Math.max(')
+      .replace(/([\d.]+)vw/g, `($1 * ${W} / 100)`).replace(/([\d.]+)vh/g, `($1 * ${H} / 100)`).replace(/([\d.]+)px/g, '$1');
+    if (!/^[\d\s.+\-*/(),Mathminax]+$/.test(js)) throw new Error('sicht-test: unbekannte Länge ' + v);
+    return Function('return ' + js)();
+  };
+  const ueber = [];
+  let n = 0;
+  // (ab 320 px Breite wie die übrigen Raster hier; quer darunter – 306 × 300 – ist kein Gerät)
+  for (let W = 320; W <= 1300; W += 2) {
+    for (let H = 300; H <= 1500; H += 25) {
+      const d = {};
+      for (const r of regeln) {
+        if (r.q && !gilt(r.q, W, H)) continue;
+        for (const [, k, v] of r.body.matchAll(/(min-width|max-width|transform)\s*:\s*([^;]+)/g)) d[k] = v;
+      }
+      const scale = d.transform ? parseFloat(/scale\(([\d.]+)\)/.exec(d.transform)?.[1] ?? '1') : 1;
+      const breit = Math.max(laenge(d['min-width'] || '0', W, H), laenge(d['max-width'] || 'none', W, H));
+      const rechts = 14 + scale * breit;
+      const chatLinks = W - 14 - chatWidth(W, H);
+      n++;
+      if (rechts > chatLinks + 0.01 && ueber.length < 4) ueber.push(`${W} × ${H}: bis ${rechts.toFixed(1)}, Chat ab ${chatLinks.toFixed(1)}`);
+    }
+  }
+  check(regeln.length >= 3 && n > 10000 && !ueber.length, `style.css: das Info-Feld (${regeln.length} Regeln) endet in ${n} Formaten vor dem Chat${ueber.length ? ' – nicht in ' + ueber.join('; ') : ''}`);
+}
+
+// Hochkant ist, was style.css (orientation: portrait) hochkant nennt: auch ein quadratisches Fenster (H ≥ W). Wer im
+// Code Höhe und Breite vergleicht, darf das Quadrat nicht anders zählen (sicht.js portrait) – Touch 1024 × 1024 legte
+// Knöpfe und Untertitel hochkant, die Facecam (ui.js facecamTarget, H > W) aber wie quer (Code-Audit 11, R7-O1; die
+// Klasse von R6-L2: 800 × 800 in sicht.js quer, in style.css hochkant)
+{
+  console.log('Hochkant überall wie style.css');
+  const HW = '(?:window\\.)?(?:H|h|innerHeight|height)';
+  const WW = '(?:window\\.)?(?:W|w|innerWidth|width)';
+  // H > W und W < H lassen das Quadrat aus dem Hochformat, W >= H und H <= W zählen es zum Querformat
+  const quer = new RegExp(`\\b${HW}\\s*>(?!=)\\s*${WW}\\b|\\b${WW}\\s*<(?!=)\\s*${HW}\\b|\\b${WW}\\s*>=\\s*${HW}\\b|\\b${HW}\\s*<=\\s*${WW}\\b`);
+  const treffer = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const f = dir + '/' + e.name;
+      if (e.isDirectory()) walk(f);
+      else if (f.endsWith('.js')) readFileSync(f, 'utf8').split('\n').forEach((z, i) => quer.test(z) && treffer.push(`${f.slice(f.indexOf('src/'))}:${i + 1}`));
+    }
+  };
+  walk(new URL('../src', import.meta.url).pathname);
+  check(!treffer.length, `kein Vergleich von Höhe und Breite, der das quadratische Fenster anders zählt als style.css${treffer.length ? ' – ' + treffer.join(', ') : ''}`);
+}
+
+// Die Facecam, wie das echte HUD sie stellt (ui.js facecamTarget), liegt in keinem Format in der freien Sicht: Ihre
+// Spalte hält freeView nur frei, wo facecamWidth sie kennt (Code-Audit 11, R7-O2: 1280 × 540 mit Tastatur stand sie
+// bei x 14–284, y 374–526, die freie Sicht begann bei x 248 und endete bei y 467 – sicht.js rechnete niedrige Fenster
+// ohne Facecam)
+{
+  console.log('Facecam des HUD gegen die freie Sicht');
+  const { installHud } = await import('./lib/fakedom.mjs');
+  const ws = { touch: false };
+  installHud();
+  globalThis.matchMedia = () => ({
+    get matches() {
+      return ws.touch;
+    },
+  });
+  const { UI } = await import('../src/ui/ui.js');
+  const hud = new UI(document.createElement('div'));
+  const drin = [];
+  let gestellt = 0;
+  for (const touch of [false, true]) {
+    ws.touch = touch;
+    for (let W = 320; W <= 2600; W += 20) {
+      for (let H = 300; H <= 1600; H += 20) {
+        window.innerWidth = W;
+        window.innerHeight = H;
+        const fc = hud.facecamTarget();
+        if (!fc) continue;
+        gestellt++;
+        const f = freeView(W, H, { touch });
+        if (overlap({ left: fc.x, top: fc.y, right: fc.x + fc.w, bottom: fc.y + fc.h }, f) && drin.length < 4) drin.push(`${W} × ${H}${touch ? ' Touch' : ''}: x ${Math.round(fc.x)}–${Math.round(fc.x + fc.w)}, y ${Math.round(fc.y)}–${Math.round(fc.y + fc.h)}, freie Sicht ab x ${f.left} bis y ${f.bottom}`);
+      }
+    }
+  }
+  delete globalThis.matchMedia;
+  check(gestellt > 1000, `ui.js stellt die Facecam in ${gestellt} Formaten`);
+  check(!drin.length, `die Facecam liegt in keinem Format in der freien Sicht${drin.length ? ' – ' + drin.join('; ') : ''}`);
 }
 
 if (fails) {

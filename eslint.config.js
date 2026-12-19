@@ -3,6 +3,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import keineFeldMethode from './tools/eslint/keine-feld-methode.js';
+import zuVieleArgumente from './tools/eslint/zu-viele-argumente.js';
 
 export default [
   { ignores: ['docs/**', 'node_modules/**', 'tools/_*.mjs', 'tools/map/cache/**'] },
@@ -17,11 +18,13 @@ export default [
       'no-constant-condition': ['error', { checkLoops: false }],
     },
   },
-  // eigene Regeln (tools/eslint/): ein Feld überdeckt keine Methode gleichen Namens (Audit 5, Befund 2: Titelkarte 07.12.2026)
+  // eigene Regeln (tools/eslint/): ein Feld überdeckt keine Methode gleichen Namens (Audit 5, Befund 2: Titelkarte 07.12.2026);
+  // kein Aufruf gibt einer Funktion derselben Datei mehr Werte, als sie nimmt (Code-Audit 11, R2-T1: die Toleranz in
+  // minus-test fiel still weg)
   {
     files: ['src/**', 'tools/**'],
-    plugins: { racer: { rules: { 'keine-feld-methode': keineFeldMethode } } },
-    rules: { 'racer/keine-feld-methode': 'error' },
+    plugins: { racer: { rules: { 'keine-feld-methode': keineFeldMethode, 'zu-viele-argumente': zuVieleArgumente } } },
+    rules: { 'racer/keine-feld-methode': 'error', 'racer/zu-viele-argumente': 'error' },
   },
   // im Spiel keine Ausgaben in die Konsole (Audit 4, Befund 4: eine vergessene Debug-Zeile console.error ging mit auf
   // main, und Browser- und Welt-Probe werten jede Fehlermeldung der Konsole als Fehler); Warnungen bleiben erlaubt

@@ -20,6 +20,54 @@ const REAR_LOW = { rate: 15, far: 200 };
 // Hilfslinien: Spurweite (Mitte der Linien, m), so weit nach hinten (m), Krümmung je Lenkradstellung (1/m), Marken (m)
 const GUIDE = { half: 0.82, len: 6.5, k: 0.17, marks: [[1, '#ff5a4c'], [2.5, '#ffc542'], [4.5, '#4fd18b']] };
 
+/**
+ * Die Materialien der beiden Flächen: das Bild der Welt mit den Tonwerten der Welt wie der Innenspiegel
+ * (fx/tonwerte.js), die Hilfslinien ohne. Für build und für das Muster zum Vorwärmen (rearMuster) – so gleichen sich
+ * ihre Programme.
+ */
+export function rearMats(bild, linien, maske) {
+  return {
+    picture: mitWeltTonwert(new THREE.MeshBasicMaterial({ map: bild, alphaMap: maske, transparent: true, depthWrite: false })),
+    overlay: new THREE.MeshBasicMaterial({ map: linien, alphaMap: maske, transparent: true, depthWrite: false, toneMapped: false }),
+  };
+}
+
+/**
+ * Ein unsichtbar kleines Muster der beiden Flächen für warmPrograms (main/aufwaermen.js). (Audit 11, Befund L2,
+ * 18.12.2026: Die Rückfahrkamera baut sich erst beim ersten R – ihre zwei Programme entstanden darum beim ersten
+ * Einparken in die Ladebucht, ein Ruckler genau dort.) Texturen von derselben Art wie in build (Render-Ziel in bildTyp,
+ * Leinwand in sRGB, Maske), nur 2 × 2 groß; die Rückfahrkamera selbst bleibt faul gebaut. Ergebnis: { group, mats,
+ * frei } – frei gibt Texturen und Form frei, die Materialien bleiben (mats behalten): Gibt man sie frei, gibt three.js
+ * mit ihnen die Programme frei.
+ */
+export function rearMuster() {
+  const rt = new THREE.WebGLRenderTarget(2, 2, { type: bildTyp() });
+  const leinwand = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 2;
+    return new THREE.CanvasTexture(c);
+  };
+  const linien = leinwand();
+  linien.colorSpace = THREE.SRGBColorSpace;
+  const maske = leinwand();
+  const mats = rearMats(rt.texture, linien, maske);
+  const geo = new THREE.PlaneGeometry(0.001, 0.001);
+  const group = new THREE.Group();
+  for (const mat of [mats.picture, mats.overlay]) {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.position.set(0, -50, 0);
+    group.add(mesh);
+  }
+  const frei = () => {
+    rt.dispose();
+    linien.dispose();
+    maske.dispose();
+    geo.dispose();
+  };
+  return { group, mats, frei };
+}
+
 export class RearCam {
   constructor() {
     this.on = false;
@@ -85,8 +133,9 @@ export class RearCam {
     const x = ((R.x + R.w / 2) / SCREEN_PX[0] - 0.5) * pw;
     const y = (0.5 - (R.y + R.h / 2) / SCREEN_PX[1]) * ph;
     // das Bild der Welt bekommt die Tonwerte der Welt wie der Innenspiegel (fx/tonwerte.js), die Linien keine
-    this.picture = new THREE.Mesh(geo, mitWeltTonwert(new THREE.MeshBasicMaterial({ map: this.rt.texture, alphaMap: this.mask, transparent: true, depthWrite: false })));
-    this.overlay = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ map: this.lines, alphaMap: this.mask, transparent: true, depthWrite: false, toneMapped: false }));
+    const mats = rearMats(this.rt.texture, this.lines, this.mask);
+    this.picture = new THREE.Mesh(geo, mats.picture);
+    this.overlay = new THREE.Mesh(lineGeo, mats.overlay);
     this.picture.position.set(x, y, z);
     this.overlay.position.set(x, y, z + 0.0004);
     this.picture.renderOrder = 1;

@@ -62,6 +62,13 @@ export class TouchControls {
       this.bindPedal(b, k);
     }
     this.bindZone();
+    // Nach dem Loslassen schickt der Browser einen click an die Stelle des Fingers – hat sich dort inzwischen ein Menü
+    // geöffnet, träfe er dessen Knopf (Input.bindTouch, ⏸ → „Karte“ vom 08.12.2026). Für alles in .touch, auch die
+    // Pedale, Lenkknöpfe und die Lenkfläche: (Audit 11, R6-H1, 19.12.2026: Wer beim Ende des Streams die Bremse oder
+    // einen Lenkknopf hielt, tippte beim Loslassen im Abspann „Hauptmenü“, „Nochmal“ oder „Shop“ an)
+    // (nur wo er sich verhindern lässt: Nach einem Zug ist touchend nicht abbrechbar – dann kommt auch kein click –, und
+    // Chromium meldet den Versuch als Fehler in der Konsole)
+    root.addEventListener('touchend', (e) => e.cancelable && e.preventDefault(), { passive: false });
     const reset = () => this.reset();
     window.addEventListener('blur', reset);
     window.addEventListener('orientationchange', reset);
@@ -94,6 +101,7 @@ export class TouchControls {
       this.input.touchSteer('touch-r', 1, false);
     }
     for (const b of [this.left, this.right, this.brake, this.gas]) b.classList.remove('down');
+    for (const held of this.held.values()) held.clear();
   }
 
   radius() {
@@ -155,8 +163,25 @@ export class TouchControls {
     this.knob.style.transform = `translate(${d.ox + dx}px, ${d.oy}px)`;
   }
 
+  /**
+   * Die Finger auf einem Lenkknopf oder Pedal (Zeiger-Nummern): Er ist los, wenn der letzte sich hebt – nicht schon der
+   * erste von zweien (Audit 11, R6-H3, 19.12.2026). reset() leert sie, damit kein verlorener Finger ihn hält.
+   */
+  holding(b) {
+    const held = new Set();
+    (this.held ||= new Map()).set(b, held);
+    return held;
+  }
+
+  /** Ein Finger hebt sich (pointerup, pointercancel, lostpointercapture): true, wenn der Knopf damit los ist. */
+  lifted(held, id) {
+    if (!held.delete(id)) return false;
+    return held.size === 0;
+  }
+
   bindKey(b, dir) {
     const id = dir < 0 ? 'touch-l' : 'touch-r';
+    const held = this.holding(b);
     const on = (e) => {
       e.preventDefault();
       try {
@@ -164,11 +189,13 @@ export class TouchControls {
       } catch (err) {
         /* egal */
       }
+      held.add(e.pointerId);
       b.classList.add('down');
       this.input.touchSteer(id, dir, true, eventTime(e));
     };
     const off = (e) => {
       e.preventDefault();
+      if (!this.lifted(held, e.pointerId)) return;
       b.classList.remove('down');
       this.input.touchSteer(id, dir, false, eventTime(e));
     };
@@ -179,6 +206,7 @@ export class TouchControls {
   }
 
   bindPedal(b, key) {
+    const held = this.holding(b);
     const on = (e) => {
       e.preventDefault();
       try {
@@ -186,12 +214,14 @@ export class TouchControls {
       } catch (err) {
         /* egal */
       }
+      held.add(e.pointerId);
       b.classList.add('down');
       this.input.lastDevice = 'touch';
       this.input.touch[key] = true;
     };
     const off = (e) => {
       e.preventDefault();
+      if (!this.lifted(held, e.pointerId)) return;
       b.classList.remove('down');
       this.input.touch[key] = false;
     };

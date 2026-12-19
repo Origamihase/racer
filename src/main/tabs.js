@@ -59,6 +59,7 @@
 // Folge BrunnenTV beendete sonst den Stream mitten in game.update).
 import { loadSave, savedText, parseSave, storeSave, settleStream, settlePending, livePending, sameSave, samePending, saveDelta, applyDelta, DEFAULT_SAVE, VV_SPAN } from '../save.js';
 import { reportError } from '../ui/errorbox.js';
+import { speicherHinweis } from '../ui/speicherhinweis.js';
 
 /** Name der Sperre eines Tabs (Web Locks gelten wie der Spielstand je Herkunft der Seite). */
 export const TAB_LOCK = 'mini-adam-tab-';
@@ -145,6 +146,8 @@ export class Tabs {
     this.owe = false;
     this.ownOwe = false;
     this.backing = false;
+    // der letzte Schreibvorgang dieser Seite scheiterte (store; der Hinweis am Rand steht)
+    this.failed = false;
     this.spread = [...this.tab].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % TAB_SPREAD;
     this.hold();
   }
@@ -195,6 +198,12 @@ export class Tabs {
     if (this.k > 0 && (n > n0 || !e || e[0] < this.k)) vv[this.tab] = [this.k, n];
     for (const t of Object.keys(vv)) if (n - vv[t][1] > VV_SPAN) delete vv[t];
     const json = storeSave(save, { vv, n });
+    // Speichern scheitert (Speicher voll oder gesperrt; Audit 11, Befund B1, 19.12.2026): Vorher still – jetzt steht es
+    // am Rand, bis ein Schreibvorgang wieder durchkommt. Der Spielstand dieser Seite bleibt, wie er ist; ihre Änderungen
+    // (log, n noch offen) schreibt der nächste Versuch mit – jeder Schreibvorgang, jeder Zwischenstand, und beim
+    // Verbergen und Verlassen der Seite (interim).
+    this.failed = !json;
+    speicherHinweis(this.failed);
     if (!json) return false;
     for (const d of this.log) if (d.n === undefined) d.n = n;
     this.text = json;

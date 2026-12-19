@@ -21,13 +21,15 @@
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { zeigtFehler } from './lib/konsole.mjs';
 
 // --docs <Ordner>: ein anderes gebautes Spiel prüfen (etwa den Stand vor einer Korrektur, siehe tools/PRUEFEN.md)
 const da = process.argv.indexOf('--docs');
 const docs = da > 0 ? resolve(process.argv[da + 1]) : join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
 // Knöpfe, die den Zustand des Spiels wechseln: nicht in der Suche, sondern einzeln im Ablauf unten geklickt
-const ZUSTAND = new Set(['start', 'restart', 'resume', 'quit', 'menu']);
+// („Stream beenden“ fragt nach – quitnein, quitja –, der Eigentümer, 19.12.2026: beendenMitRueckfrage unten)
+const ZUSTAND = new Set(['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'menu']);
 // Links nach draußen (GitHub) öffnen nichts im Spiel
 const NICHT = new Set(['feedback']);
 // „Zurück“ drückt die Suche selbst, wenn sie ein Untermenü verlässt
@@ -47,6 +49,8 @@ const pruefe = (ok, was) => {
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 let page;
+// der Grafik-Kontext ging schon einmal verloren (Schritt UT-1): three.js schreibt danach Meldungen ohne Wirkung
+let kontextWeg = false;
 
 async function oeffne(opts = { viewport: { width: 800, height: 500 } }, init = null) {
   if (page) await page.context().close();
@@ -54,8 +58,9 @@ async function oeffne(opts = { viewport: { width: 800, height: 500 } }, init = n
   if (init) await kontext.addInitScript(init);
   page = await kontext.newPage();
   page.on('pageerror', (e) => fehler.push(`${schritt}: Seitenfehler ${e.message} ${(e.stack || '').split('\n')[1]?.trim() || ''}`));
+  // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs)
   page.on('console', (m) => {
-    if (m.type() === 'error' && !NETZ.test(m.text())) fehler.push(`${schritt}: Konsole ${m.text()}`);
+    if (zeigtFehler(m, kontextWeg) && !NETZ.test(m.text())) fehler.push(`${schritt}: Konsole ${m.text()}`);
   });
   page.on('dialog', (d) => d.dismiss());
   // (nur bis die Seite steht: Auf „load“ wartete Playwright höchstens 30 s, in der CI zu kurz – Code-Audit 10, P3)
@@ -201,6 +206,27 @@ const klick = async (sel, was) => {
   if (a) gedrueckt.add(a);
   await ruhe();
 };
+/**
+ * „Stream beenden“ in der Pause fragt nach (menus.js frageQuit): Der Klick zeigt die Frage, der Stream läuft weiter;
+ * mit nein erst „Nein“ (zurück zur Knopfzeile) und noch einmal „Stream beenden“. Dann „Ja, Stream beenden“ – nach
+ * CONFIRM_PAUSE, früher zählt der Klick nicht (confirmClick).
+ */
+const CONFIRM_PAUSE = 800; // wie src/ui/menus.js CONFIRM_PAUSE (die Probe lädt keine Module des Spiels)
+async function beendenMitRueckfrage(nein) {
+  // (der Klick zeichnet die Knopfzeile neu: klick liest die Aktion danach nicht mehr am Knopf ab)
+  gedrueckt.add('quit');
+  await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+  pruefe((await wo()).menu === 'pause' && !!(await page.$('.screen-pause [data-action="quitja"]')), '„Stream beenden“ fragt nicht nach');
+  if (nein) {
+    gedrueckt.add('quitnein');
+    await klick('.screen-pause [data-action="quitnein"]', 'Pause: Stream beenden – Nein');
+    pruefe((await wo()).menu === 'pause' && !!(await page.$('.screen-pause [data-action="quit"]')), '„Nein“ führt nicht zur Pause zurück');
+    await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+  }
+  await page.waitForTimeout(CONFIRM_PAUSE + 100);
+  gedrueckt.add('quitja');
+  await klick('.screen-pause [data-action="quitja"]', 'Pause: Ja, Stream beenden');
+}
 const warteAuf = (fn, arg, was, timeout = 120_000) =>
   page.waitForFunction(fn, arg, { timeout, polling: 250 }).catch(async () => {
     throw new Error(`${was} (Zustand ${JSON.stringify(await wo())})`);
@@ -240,7 +266,12 @@ async function bisFahrt(was) {
  * früherer nicht hält; am Ende nennt die Probe jeden, der nicht hält.
  *   UT-2  Das Autoradio gehört zum Wagen: im Titel mit R eingeschaltet, läuft es nach „Losfahren“ weiter (Besitzer, 17.12.2026).
  *   UT-6  Neustart aus der Pause in den ersten Sekunden einer Folge BrunnenTV: Das Album bekommt ihr Standbild.
- *   UT-5  Das Gamepad wählt in den Einstellungen einen Regler (↓) und verstellt ihn (← → am Steuerkreuz und am Stick).
+ *   B4    (Code-Audit 11) Die Seite wird in den ersten Sekunden einer Folge verborgen, eingefroren oder verlassen (F5,
+ *         Tab zu): Das Standbild ist gleich gespeichert (vorher stand die Folge danach für immer ohne Bild im Album).
+ *   R2-V3 (Code-Audit 11, Runde 2) Scheitert dabei das Standbild (Fehler beim Zeichnen), schreibt die Seite ihren
+ *         Zwischenstand trotzdem (vorher flog der Fehler aus pagehide, und der Stream seit dem letzten Zwischenstand war fort).
+ *   UT-5  Das Gamepad wählt in den Einstellungen einen Regler (↓) und verstellt ihn (← → am Steuerkreuz und am Stick);
+ *         seit Audit 11 R9-I1 als zweites Pad (auf Platz 0 ruht eines).
  *   UT-4  Ändert sich die Punktdichte (Zoom, anderer Bildschirm), zeichnet das Spiel so scharf wie frisch geladen.
  *   UT-1  Grafik-Kontext verloren in der Startszene: Die Fahrt beginnt angehalten, „Weiter“ wartet auf den Kontext.
  *   UT-7  Wirft der Mittelbildschirm, steht der Fehler im Fehlerkasten (einmal, danach gezählt).
@@ -334,16 +365,75 @@ async function zustaende() {
   await taste('Escape');
   const inFolge = await page.evaluate(() => ({ menu: __MA.menus.current, t: __MA.tv.t, pic: __MA.tvLauf.picDone }));
   pruefe(inFolge.menu === 'pause' && inFolge.t < 8 && !inFolge.pic, `Pause in den ersten Sekunden der Folge: ${JSON.stringify(inFolge)}`);
+  // B4 (Code-Audit 11, 19.12.2026): Die Seite endet jetzt – je Ereignis, mit dem sie das tun kann, ist das Standbild
+  // danach gespeichert, ohne dass die Seite weiterläuft (nachgestellte Ereignisse: pagehide ohne persisted schreibt nur
+  // den Zwischenstand, die Seite bleibt)
+  for (const [art, ziel] of [['pagehide', 'window'], ['freeze', 'document']]) {
+    const weg = await page.evaluate(([art, ziel]) => {
+      localStorage.removeItem('mini-adam-tesla-navi-v1-bilder');
+      (ziel === 'window' ? window : document).dispatchEvent(new Event(art));
+      window.__KP_WEG = __MA.album.shot;
+      return { shot: __MA.album.shot?.n ?? null, stored: __MA.album.shot?.stored ?? null, pics: __MA.album.pics };
+    }, [art, ziel]);
+    befund(weg.shot === folge.n && weg.stored === true && weg.pics === 1, `B4: ${art} in Folge ${folge.n} (bei ${inFolge.t} s): kein Standbild gespeichert (${JSON.stringify(weg)})`);
+  }
+  // R2-V3 (Code-Audit 11, Runde 2): Scheitert das Standbild (ein Fehler beim Zeichnen, den die Bildschleife sonst in den
+  // Fehlerkasten legt), schreibt die Seite beim Verbergen, Einfrieren und Verlassen trotzdem ihren Zwischenstand
+  const vorV3 = fehler.length;
+  for (const [art, ziel] of [['pagehide', 'window'], ['freeze', 'document'], ['visibilitychange', 'document']]) {
+    const zw = await page.evaluate(([art, ziel]) => {
+      const at = () => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1') || '{}').pending?.at ?? null;
+      const vor = at();
+      const r = __MA.renderer;
+      const echt = r.render;
+      r.render = () => {
+        throw new Error('Klick-Probe: Zeichenfehler');
+      };
+      // (verborgen: document.hidden kurz wahr, danach wieder sichtbar gemeldet – Ton und Radio laufen weiter)
+      if (art === 'visibilitychange') Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      const start = Date.now();
+      while (Date.now() === start);
+      let wurf = null;
+      try {
+        (ziel === 'window' ? window : document).dispatchEvent(new Event(art));
+      } catch (e) {
+        wurf = String(e);
+      }
+      r.render = echt;
+      const nach = at();
+      if (art === 'visibilitychange') {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+      }
+      return { vor, nach, wurf, pic: __MA.tvLauf.picDone, on: __MA.tv.on };
+    }, [art, ziel]);
+    befund(zw.on && !zw.pic && zw.nach !== null && zw.nach !== zw.vor, `R2-V3: ${art} in Folge ${folge.n}, Standbild scheitert: kein neuer Zwischenstand (${JSON.stringify(zw)})`);
+  }
+  // (der gewollte Fehler steht im Fehlerkasten – „Standbild“ – und einmal in der Konsole; danach den Kasten ausblenden,
+  // er läge sonst über den Knöpfen der nächsten Schritte)
+  const kastenV3 = await page.evaluate(() => [...document.querySelectorAll('.errbox-row')].map((r) => r.textContent).join(' | '));
+  const gewolltV3 = fehler.splice(vorV3).filter((f) => {
+    if (/Klick-Probe: Zeichenfehler/.test(f)) return true;
+    fehler.push(f);
+    return false;
+  });
+  befund(/Standbild: Klick-Probe: Zeichenfehler/.test(kastenV3) && gewolltV3.length === 1, `R2-V3: Das gescheiterte Standbild steht nicht im Fehlerkasten (Kasten „${kastenV3}“, ${gewolltV3.length}× in der Konsole)`);
+  await page.evaluate(() => document.querySelector('.errbox-close')?.click());
   await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-6): Neustart in der Folge');
-  const nachNeustart = await page.evaluate(() => __MA.album.shot?.n ?? null);
+  // (ein eigenes Standbild des Neustarts, nicht das von eben)
+  const nachNeustart = await page.evaluate(() => (__MA.album.shot && __MA.album.shot !== window.__KP_WEG ? __MA.album.shot.n : null));
   befund(nachNeustart === folge.n, `UT-6: Neustart in Folge ${folge.n} (bei ${inFolge.t} s): Das Album bekommt kein Standbild (zuletzt Folge ${nachNeustart})`);
   await bisFahrt('Zustände: Nach dem Neustart in der Folge beginnt keine Fahrt');
 
   // UT-5: Gamepad in den Einstellungen der Pause
   schritt = 'Zustände (UT-5): Gamepad';
   await page.evaluate(() => {
-    window.__KP_PAD = { id: 'Klick-Probe', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
-    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [window.__KP_PAD] });
+    // (das Pad steckt auf Platz 1, auf Platz 0 ruht ein zweites: Die Menüs hören auf jedes Pad wie die Fahrt –
+    // Audit 11 R9-I1, vorher nur auf das erste)
+    const pad = (index) => ({ id: 'Klick-Probe ' + index, index, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) });
+    window.__KP_PAD = pad(1);
+    const ruht = pad(0);
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [ruht, window.__KP_PAD] });
   });
   // drücken und loslassen: Knopf i, oder der linke Stick (Achse 0) bis x
   const pad = async (i, x = 0) => {
@@ -407,6 +497,7 @@ async function zustaende() {
   await pause('Zustände (UT-1): Esc');
   await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-1): Neustart');
   pruefe((await wo()).state === 'charge', `Nach dem Neustart keine Startszene (${JSON.stringify(await wo())})`);
+  kontextWeg = true;
   await page.evaluate(() => {
     window.__KP_GL = __MA.renderer.getContext().getExtension('WEBGL_lose_context');
     window.__KP_GL.loseContext();
@@ -459,7 +550,7 @@ async function zustaende() {
 
   schritt = 'Zustände';
   for (const o of offen) console.error(`  ✗ ${o}`);
-  pruefe(!offen.length, `${offen.length} von 7 Zuständen halten nicht (oben)`);
+  pruefe(!offen.length, `${offen.length} von 9 Zuständen halten nicht (oben)`);
 }
 // (KLICK_AB=zustand: nur die Zustände, dann ist die Probe fertig)
 const NUR_ZUSTAENDE = new Error('nur die Zustände');
@@ -501,6 +592,8 @@ try {
     gekauft++;
     klicks++;
     gedrueckt.add('buy');
+    // (ein Klick gleich nach einem Kauf gehört zu dessen Geste und kauft nichts: menus.js nochKauf, KAUF_PAUSE)
+    await page.waitForTimeout(550);
   }
   pruefe(gekauft >= 10, `im Shop nur ${gekauft} Teile kaufbar`);
   await durchsuche(); // der Shop mit allem gekauft
@@ -588,7 +681,7 @@ try {
   schritt = 'Fahrt: P';
   await taste('KeyP');
   pruefe((await wo()).menu === 'pause', 'Taste P öffnet die Pause nicht');
-  await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+  await beendenMitRueckfrage(true);
   for (let i = 0; i < 400 && (await wo()).menu !== 'over'; i++) await fahre(15);
   pruefe((await wo()).menu === 'over', 'nach „Stream beenden“ kein Abspann');
   await durchsuche();
@@ -600,7 +693,7 @@ try {
   await klick('.screen-pause [data-action="restart"]', 'Pause: Neustart');
   await bisFahrt('„Neustart“ in der Pause startet keine Fahrt');
   await pause('dritte Fahrt: Esc');
-  await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+  await beendenMitRueckfrage(false);
   for (let i = 0; i < 400 && (await wo()).menu !== 'over'; i++) await fahre(15);
   await klick('.screen-over [data-action="restart"]', 'Abspann: Nochmal fahren');
   await bisFahrt('„Nochmal fahren“ im Abspann startet keine Fahrt');
@@ -630,6 +723,39 @@ try {
     if ((await wo()).menu === 'pause') await klick('.screen-pause [data-action="resume"]', 'Handy: Weiter');
   }
   zeit(`Handy: ${touch.length} Touch-Knöpfe angetippt`);
+
+  // Zwei Finger auf dem Fahrbild dürfen die Seite nicht zoomen (Audit 11, R6-H2, 19.12.2026: bis 5-fach, Pedale und
+  // Lenkfläche lagen danach außerhalb des Bilds). Was beim Fahren eine Berührung annimmt (Raster über das ganze Bild),
+  // hat touch-action: none; dazu einmal wirklich zwei Finger auf der Bildmitte auseinander.
+  schritt = 'Handy: zwei Finger auf dem Bild';
+  const zoombar = await page.evaluate(() => {
+    const frei = new Set();
+    for (let y = 4; y < innerHeight; y += 12) {
+      for (let x = 4; x < innerWidth; x += 12) {
+        const e = document.elementFromPoint(x, y);
+        if (!e) continue;
+        let none = false;
+        for (let n = e; n && !none; n = n.parentElement) none = getComputedStyle(n).touchAction === 'none';
+        // (✕ auf „So steuerst du“: ein kleiner Knopf, zwei Finger passen nicht darauf)
+        if (!none && !e.closest('.hint-close')) frei.add(e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + String(e.className).split(' ').join('.'));
+      }
+    }
+    return [...frei];
+  });
+  pruefe(!zoombar.length, `beim Fahren nehmen Berührungen an, ohne touch-action: none: ${zoombar.join(', ')}`);
+  {
+    const cdpZ = await page.context().newCDPSession(page);
+    const { w, h } = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    const f = (i) => [{ x: w / 2 - 20 - i * 10, y: h * 0.4, id: 1 }, { x: w / 2 + 20 + i * 10, y: h * 0.4, id: 2 }];
+    await cdpZ.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: f(0) });
+    for (let i = 1; i <= 15; i++) await cdpZ.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: f(i) });
+    await cdpZ.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await ruhe();
+    const zoom = await page.evaluate(() => visualViewport.scale);
+    pruefe(zoom === 1, `zwei Finger auf dem Bild zoomen die Seite (${zoom.toFixed(2)}-fach)`);
+    await cdpZ.detach();
+  }
+  zeit('Handy: zwei Finger auf dem Bild zoomen nicht');
 
   // Hochkant, und der Finger bleibt wie bei einem Menschen ein paar Bilder auf ⏸ (bei page.tap öffnet die stehende
   // Spielschleife die Pause erst nach dem Loslassen). Am 08.12.2026 lag im Pausenmenü hochkant „Karte“ genau unter ⏸;
@@ -663,7 +789,7 @@ try {
   await zustaende();
   zeit('Zustände (Audit 8, 9): Radio, Standbild, Gamepad-Regler, Punktdichte, Kontextverlust, Fehlerkasten, Ton in der Geste');
 
-  if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
+  if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
   pruefe(!fehler.length, `${fehler.length} Fehler der Seite`);
   console.log(`\nKlick-Probe grün: ${klicks} Klicks, Tipps und Tasten in ${menues.size} Menüs, ${gedrueckt.size} verschiedene Knöpfe`);
 } catch (e) {

@@ -234,6 +234,29 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
   D.moment('spende', 'Akkuhesse');
   const v = D.vars();
   ok(v.ziel === 'Dreieich' && v.brunnen === 'Bärenbrunnen' && v.gleich === 'Langen' && v.spender === 'Akkuhesse' && !!v.city && v.ort === undefined, `Platzhalter ${JSON.stringify(v)}`);
+  // jede Durchsage mit jedem Ziel der Karte (Zielname wie im Navi): kein Platzhalter bleibt, kein doppelter Artikel
+  // (Audit 11 R4-Q3: „Grüße an den Der Schöne Brunnen in Nürnberg!“ – der Name bringt seinen Artikel mit)
+  {
+    const { fillTemplate } = await import('../src/data.js');
+    const { places } = await import('../src/map/graph.js');
+    const { goalName } = await import('../src/world/kit/layout.js');
+    const DOPPELT = /\b(der|die|das|den|dem|des|ein|einen|einem|eines) (der|die|das|den|dem|des)\b/i;
+    ok(DOPPELT.test('Grüße an den Der Schöne Brunnen') && !DOPPELT.test('Grüße an den Marktbrunnen'), 'Gegenprobe: doppelter Artikel wird nicht erkannt');
+    const falsch = new Set();
+    let n = 0;
+    for (const p of places) {
+      g.navi.target = { name: p.name, goal: goalName(p) };
+      g.gags.nextTown = () => ({ name: p.name });
+      const w = D.vars();
+      for (const d of ALL) {
+        const text = fillTemplate(d.text, w);
+        n++;
+        if (DOPPELT.test(text) || /\{\w+\}|undefined/.test(text)) falsch.add(text);
+      }
+    }
+    ok(n > 10000 && !falsch.size, `Durchsagen mit Zielen der Karte: ${[...falsch].slice(0, 4).join(' · ')}`);
+    g.navi.target = { name: 'Dreieich', goal: 'Bärenbrunnen, Dreieich' };
+  }
   // im Stream (20 Minuten, Simulator): öfter als vorher (29 je 20 min), im Schnitt alle 25 bis 45 s beim Fahren, nie
   // in einer Szene, nie Stimme an Stimme, viele Stimmen, keine doppelt.
   // Sechs Streams, je Fahrertyp zwei Startwerte. Was immer gelten muss (keine doppelt, Stille davor und danach, der

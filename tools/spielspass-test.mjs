@@ -109,19 +109,43 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   ok(e1.n >= 2 && e1.m === e1.n && e1.towns[e1.towns.length - 1] === 'Erlensee' && new Set(e1.towns).size === e1.towns.length, `nach Streams: ${JSON.stringify(e1)}`);
   ok(again && again.some((s) => /Erlensee/.test(s.text)), 'Wiedersehen in Erlensee: kein Stammgast freut sich');
   const clean = cleanStamm({ [first[0]]: { n: 3.7, m: -1, b: 'x', towns: ['A', 4, '', 'B'] }, Fremder: { n: 9 } });
-  ok(JSON.stringify(clean) === JSON.stringify({ [first[0]]: { n: 3, m: 0, b: 0, towns: ['A', 'B'] } }), `cleanStamm: ${JSON.stringify(clean)}`);
+  ok(JSON.stringify(clean) === JSON.stringify({ [first[0]]: { n: 3, m: 0, b: 0, towns: ['A', 'B'], brunnen: ['A', 'B'] } }), `cleanStamm: ${JSON.stringify(clean)}`);
   ok(/stamm: cleanStamm\(data\.stamm\)/.test(src('save.js')), 'save.js lädt die Stammgäste nicht');
 }
 
 // --- 3. Gedächtnis des Studios ------------------------------------------------------------------------------------------
 {
   ok(STUDIO.memory.erster.includes(startMemory({ stats: { runs: 0 } })), 'erster Stream: kein erster Gruß');
-  const save = { stats: { runs: 6 }, album: { n: 25, list: [{ p: 'Hamburg', t: 5 }, { p: 'Hamburg', t: 5 }] }, best: { reise: 42500, earned: 812.6 } };
+  const save = { stats: { runs: 6 }, album: { n: 25, list: [{ p: 'Hamburg', t: 5 }, { p: 'Hamburg', t: 5 }] }, best: { reise: 42500, earned: 812.6 }, letzterStream: 5 };
   const m = startMemory(save);
   ok(/\b7\b/.test(m) && m.split(/(?<=[.!?])\s/).length >= 2, `Gruß mit Nummer des Streams: ${m}`);
   const facts = [0, 1, 2, 3].map((r) => startMemory({ ...save, stats: { runs: 6 + r } })).join(' ');
   ok(/Hamburg/.test(facts) && /25/.test(facts) && /42,5|42 km/.test(facts) && /812/.test(facts), `Erinnerungen im Wechsel: ${facts}`);
   ok(startMemory(save) === m, 'Gedächtnis würfelt (soll aus den Zahlen folgen)');
+  // die Folgen „vom letzten Mal“ sind die des letzten Streams (save.letzterStream; Audit 11 R5-K1, 19.12.2026): Hatte er
+  // keine, oder kennt der Spielstand ihn nicht (vor dem 19.12.2026), nennt das Studio keine – auch nicht die eines
+  // Streams davor; liegen Folgen eines anderen Streams dahinter (zwei Tabs), zählen nur seine
+  const alle = (sv) => Array.from({ length: 12 }, (_, r) => startMemory({ ...sv, stats: { runs: 6 + r } })).join(' ');
+  const vier = { ...save, album: { n: 25, list: [{ n: 1, p: 'Hamburg', t: 5 }, { n: 2, p: 'Hamburg', t: 5 }, { n: 3, p: 'Hamburg', t: 5 }, { n: 4, p: 'Fulda', t: 5 }] } };
+  ok(!/Fulda|Hamburg/.test(alle({ ...vier, letzterStream: 9 })), `letzter Stream ohne Folge – das Studio nennt die des Streams davor: ${alle({ ...vier, letzterStream: 9 })}`);
+  const ohne = { ...vier };
+  delete ohne.letzterStream;
+  ok(!/Fulda/.test(alle(ohne)) && !/Fulda/.test(alle({ ...vier, letzterStream: null })), `Spielstand ohne letzten Stream – das Studio rät: ${alle(ohne)}`);
+  ok(/4 Folgen, zuletzt in Fulda/.test(alle(vier)), `letzter Stream mit 4 Folgen: ${alle(vier)}`);
+  const zwei = { ...vier, letzterStream: 7, album: { n: 25, list: [{ n: 1, p: 'Hamburg', t: 7 }, { n: 2, p: 'Fulda', t: 5 }] } };
+  ok(/eine Folge, zuletzt in Hamburg/.test(alle(zwei)) && !/Fulda/.test(alle(zwei)), `Folgen eines anderen Streams dahinter: ${alle(zwei)}`);
+  // … und Game.start merkt sich seinen Stream erst nach dem Gruß: Der Gruß nennt den Stream davor
+  {
+    const S = makeStream({ seed: 3, endless: true });
+    const g = S.game;
+    const sv = { upgrades: {}, best: {}, wallet: 0, stats: { runs: 4 }, album: { n: 2, list: [{ n: 1, p: 'Fulda', t: 11 }, { n: 2, p: 'Fulda', t: 11 }] }, letzterStream: 11 };
+    g.start(sv);
+    let memo = null;
+    g.studio.remember = (text) => (memo = text);
+    S.step(45);
+    ok(sv.letzterStream === Math.round(g.streamT) && sv.letzterStream !== 11, `Game.start merkt sich seinen Stream nicht: ${sv.letzterStream} (Beginn ${g.streamT})`);
+    ok(memo && /\b5\b/.test(memo) && /2 Folgen, zuletzt in Fulda|Fulda/.test(memo), `Gruß des Studios beim Start nennt den Stream davor nicht: ${memo}`);
+  }
   const list = [{ p: 'Hamburg' }, { p: 'Hamburg' }, { p: 'Hamburg' }];
   ok(/dreimal|zweimal|3/.test(episodeMemory({ album: { list } }, { n: 7, p: 'Hamburg' }, 'Hamburg') || ''), 'Wiedersehen mit einem Brunnen fehlt');
   ok(/50/.test(episodeMemory({ album: { list: [] } }, { n: 50, p: 'X' }, 'X') || ''), 'runde Folge 50 fehlt');
@@ -343,6 +367,17 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   for (let t = 0; t < 2400 && !h.over && !h.bau.stats.touched; t += 0.5) R.step(0.5);
   ok(h.bau.stats.touched >= 1 && R.log.toast.some((x) => x.key === 'baustelle' && /gestreift/.test(x.text)), `Baken streifen zählt nicht: ${JSON.stringify(h.bau.stats)}`);
   ok(h.player.damage.scraped > 0, 'Bake gestreift ohne Kratzer');
+  // Zahl und Wort (Audit 11 R4-Q2: „1 Baken umarmt 😂“): je eine und drei gestreifte Baken, jede Zeile des Chats dazu
+  for (const n of [1, 3]) {
+    for (let i = 0; i < BAUSTELLE_LINES.messy.length * 3; i++) {
+      h.bau.zone = { s0: 0, touches: n, entered: true, done: false, t0: h.t - 30, work: { s0: 0 } };
+      const vorher = R.log.chat.length;
+      h.bau.finish();
+      for (const x of R.log.chat.slice(vorher)) ok(!/\{|\b1 Baken\b|\b3 Bake\b/.test(x.text), `Baustelle mit ${n} Bake(n): „${x.text}“`);
+    }
+    const t = R.log.toast.filter((x) => x.key === 'baustelle').at(-1);
+    ok(t && t.text.includes(n === 1 ? '1 Bake gestreift' : '3 Baken gestreift'), `Hinweis bei ${n} Bake(n): ${t && t.text}`);
+  }
 }
 
 // --- 5b. und 6. Echter Verkehr (ohne Grafik, Leinwand als Attrappe) ---------------------------------------------------------

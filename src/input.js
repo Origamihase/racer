@@ -20,6 +20,8 @@ export const PAD_DRIVE = { stick: 0, gas: [7, 12], brake: [6, 13], left: 14, rig
 const STEER_DIR = { left: -1, right: 1 };
 // Fahrtasten: Browser soll damit weder scrollen noch Kurzbefehle auslösen
 const DRIVE_KEYS = new Set(['left', 'right', 'gas', 'brake', 'horn']);
+// Tasten, die überall wirken, auch in jedem Menü (main.js step: Ton, Chat, Radio) – auch an einem gewählten Regler
+export const GLOBAL_KEYS = new Set(['mute', 'chat', 'radio']);
 
 /**
  * Lenktasten ohne DOM (auch für die Tests unter Node): gehaltene Tasten in der Reihenfolge des Drückens, die
@@ -100,6 +102,33 @@ export function stickCurve(a, dead = 0.12, gamma = 1.6) {
   return Math.sign(a) * Math.pow(Math.min(1, (m - dead) / (1 - dead)), gamma);
 }
 
+/**
+ * Gamepad im Menü (main.js pollMenuPad): der Stand aller verbundenen Pads zusammen – Steuerkreuz oder linker Stick für
+ * ↑ ↓ ← →, A, B, Start und der rechte Stick (ry, der stärkste Ausschlag) zum Scrollen. Wie in der Fahrt (Input.poll)
+ * zählt jedes Pad. (Audit 11 R9-I1: Die Menüs lasen nur das erste Pad der Liste – mit einem zweiten Pad oder einem
+ * Gerät, das sich als Gamepad meldet, auf Platz 0 startete A im Titel nichts, und aus der Pause, die Start in der Fahrt
+ * geöffnet hatte, kam das Pad nicht mehr heraus)
+ */
+export function menuPadState(pads) {
+  const st = { up: false, down: false, left: false, right: false, a: false, b: false, start: false, ry: 0 };
+  for (const pd of pads || []) {
+    if (!pd || !pd.connected) continue;
+    const b = (i) => !!pd.buttons[i]?.pressed;
+    const ax = pd.axes[0] || 0;
+    const ay = pd.axes[1] || 0;
+    st.up ||= b(12) || ay < -0.6;
+    st.down ||= b(13) || ay > 0.6;
+    st.left ||= b(14) || ax < -0.6;
+    st.right ||= b(15) || ax > 0.6;
+    st.a ||= b(0);
+    st.b ||= b(1);
+    st.start ||= b(9);
+    const ry = pd.axes[3] || 0;
+    if (Math.abs(ry) > Math.abs(st.ry)) st.ry = ry;
+  }
+  return st;
+}
+
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /**
@@ -151,7 +180,9 @@ export class Input {
 
   onKey(e, down) {
     const a = ACTIONS[e.code];
-    if (down && e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    // Eingabefelder behalten ihre Tasten. Die einzigen des Spiels sind Regler (Lautstärken, Lenkempfindlichkeit): Dort
+    // wirken M, C und R wie überall (Audit 11 R9-I4: Mit gewähltem Regler taten sie nichts, an jedem Knopf daneben schon)
+    if (down && e.target && /input|textarea|select/i.test(e.target.tagName) && !(e.target.type === 'range' && GLOBAL_KEYS.has(a))) return;
     // Esc im Vollbild beendet es (der Browser): keine Pause, kein Überspringen (ui/fullscreen.js)
     if (down && escapeTaken(e)) return;
     const t = eventTime(e);

@@ -21,6 +21,9 @@
 //    e. Die Bildzeichen am Straßenrand (Brunnen, Ladesäule, Automat) kommen und gehen ebenso weich wie ihr Punkt: je
 //       Marke die Deckkraft ihres Zeichens (navi.pois) von Bild zu Bild, hinter dem Auto und ohne Platz (Audit 10, N2).
 //    f. Am eben erreichten Ziel steht kein Brunnenzeichen, solange die Ankunft läuft (Audit 10, N1).
+//    g. Der Schleier am Wegende reicht nie an das Auto, auch wo der Weg an seinem Ende zurückläuft (Audit 10, N4).
+//       Den Gebotswechsel Fahne → Brunnen fährt er 500, 700 und 1000 m vor dem Ziel (dort lag das Ende nach dem
+//       Umplanen in einer Kehre, und der Schleier deckte Marken 500 m voraus von Bild zu Bild mal ganz, mal nicht).
 //    Dazu muss jede Art des Einblendens wirklich vorkommen (die nächste Autobahn, Anlagen hinter dem Auto, Ränder).
 //    Das Spiel ist angeschlossen wie in main.js (Audit 10, N3): die Baustelle (setWorks, eingerichtet und abgebaut nach
 //    den Regeln von game/baustelle.js) und die Folgen BrunnenTV (setEpisodeDone). Jede Fahrt zum Ziel rollt bis zum
@@ -31,7 +34,7 @@ const G = await import('../src/map/graph.js');
 const { places, findPlace } = G;
 const { Trip, J } = await import('../src/game/trip.js');
 const { NavModel } = await import('../src/map/navroute.js');
-const { NaviScreen, FOG_Y } = await import('../src/map/navview.js');
+const { NaviScreen, FOG_Y, HAZE } = await import('../src/map/navview.js');
 const { Warp } = await import('../src/map/warp.js');
 const { Course, MapPlanner } = await import('../src/game/course.js');
 const shapes = await import('../src/map/shapes.js');
@@ -147,7 +150,7 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   const ids = new WeakMap();
   let nid = 0;
   const idOf = (o) => (ids.has(o) ? ids.get(o) : (ids.set(o, ++nid), nid));
-  const newRes = () => ({ arrive: 0, swaps: 0, picks: 0, ways: 0, halts: 0, works: 0, bau: 0, frames: 0, items: 0, pops: [], jumps: [], worstPx: 0, hazeFrames: 0, unhazed: [], strands: 0, ends: 0, badEnds: [], ahead: 0, behind: 0, edge: 0, zoom: 0 });
+  const newRes = () => ({ arrive: 0, swaps: 0, picks: 0, ways: 0, halts: 0, works: 0, bau: 0, frames: 0, items: 0, pops: [], jumps: [], worstPx: 0, hazeFrames: 0, unhazed: [], hazed: 0, turned: 0, near: 0, carHazed: [], strands: 0, ends: 0, badEnds: [], ahead: 0, behind: 0, edge: 0, zoom: 0 });
   const P = [0, 0];
   const o = [0, 0, 0];
 
@@ -438,7 +441,20 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
       const known = line.end ?? Infinity;
       if (known < navi.gz1 / q) {
         res.hazeFrames++;
-        for (const b of ls.values()) if (b.X === 0 && b.S - trip.s > known + 1 && b.vis > 0.02) fail(res.unhazed, `die Linie ${Math.round(b.S - trip.s)} m voraus liegt jenseits des bekannten Wegs (${Math.round(known)} m) frei (zu sehen ${b.vis.toFixed(2)})`);
+        // (läuft der Weg am Ende zurück zum Auto, dreht der Schleier so, dass das Auto frei bleibt: Die Linie jenseits
+        // läuft dann auf das Auto zu, ihr Stück diesseits darf im Dunst schwach zu sehen sein)
+        const turned = navi.haze && navi.haze.turned;
+        if (turned) res.turned++;
+        for (const b of ls.values()) if (b.X === 0 && b.S - trip.s > known + 1 && b.vis > (turned ? 0.1 : 0.02)) fail(res.unhazed, `die Linie ${Math.round(b.S - trip.s)} m voraus liegt jenseits des bekannten Wegs (${Math.round(known)} m) frei (zu sehen ${b.vis.toFixed(2)})`);
+      }
+      // g. der Schleier am Wegende reicht nie an das Auto (Audit 10, N4; Audit 11, R4-Y1: lief der Weg am Ende zurück,
+      // deckte er die ganze Nahansicht)
+      if (navi.haze) {
+        res.hazed++;
+        // (das Ende liegt näher am Auto, als der Verlauf lang ist: der Verlauf ist kürzer, Audit 11 R5-U2)
+        if (navi.haze.len < HAZE.len * q - 1e-6) res.near++;
+        const a = navi.hazeAlpha(0, 0);
+        if (a > 0) fail(res.carHazed, `der Schleier am Wegende (${Math.round(navi.hazeS - trip.s)} m voraus) deckt das Auto (${a.toFixed(2)})`);
       }
       // d. Querstraßen der Anlagen mit weichen Enden; dazu: welche Arten des Einblendens zu sehen waren
       for (const it of C.roads) {
@@ -472,8 +488,16 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   // eine Folge unterwegs (in Langen), danach geht ihr Brunnen; Gebote wechseln das Ziel, solange es in der Nahansicht
   // liegt: Fahne → Brunnen und Brunnen → Fahne
   drive('Darmstadt', 'Dreieich', 6500, Infinity, res, { way: true });
-  drive('Mainz', 'Wiesbaden', 15000, Infinity, res, { swap: { dist: 500, to: 'Frankfurt am Main' } });
+  for (const dist of [500, 700, 1000]) drive('Mainz', 'Wiesbaden', 15000, Infinity, res, { swap: { dist, to: 'Frankfurt am Main' } });
   drive('Hanau', 'Wetzlar', 0, 4500, res, { pick: true });
+  // g. auch wo der Weg in einer Schleife dicht neben dem Auto zurückläuft und der Schleier nach einer Verlängerung dort
+  // entlangweicht (Audit 11 R5-U2: Abfahrt Darmstadt → Dreieich, das Ende bis 78 m neben dem Auto – der Verlauf war
+  // länger als der Abstand, der Schleier deckte das Auto bis 0,78). Nur g: Die Prüfung c misst die Linie X = 0 jenseits
+  // des Endes, hier liegt dort keine gezeichnete Straße (die eigene endet am Ende des bekannten Wegs), die Linie läuft
+  // aber geradeaus auf das Auto zu.
+  const schleife = newRes();
+  drive('Darmstadt', 'Dreieich', 3050, 3300, schleife);
+  ok(!schleife.carHazed.length && schleife.hazed > 300 && schleife.near > 10, `Nahansicht in der Schleife: Schleier am Wegende (${schleife.hazed} Bilder, ${schleife.near} mit kürzerem Verlauf): ` + schleife.carHazed.join(' | '));
   // Gegenprobe: Ohne den Schleier am Wegende (wie vor dem 17.12.2026) liegt die Linie jenseits des bekannten Wegs frei und
   // springt, wenn die Fahrt ihn verlängert – das muss der Prüfstand merken. Und die Vergleiche selbst schlagen an.
   const g = newRes();
@@ -492,9 +516,10 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   ok(!res.jumps.length, 'Nahansicht: ' + res.jumps.join(' | '));
   ok(!res.unhazed.length, 'Nahansicht: ' + res.unhazed.join(' | '));
   ok(!res.badEnds.length, 'Nahansicht: ' + res.badEnds.join(' | '));
+  ok(!res.carHazed.length && res.hazed > 3000 && res.turned > 30, `Nahansicht: Schleier am Wegende (${res.hazed} Bilder, ${res.turned} davon gedreht): ` + res.carHazed.join(' | '));
   ok(res.swaps > 0 && res.picks > 0 && res.ways > 0 && res.arrive > 200 && res.halts > 300 && res.works > 1 && res.bau > 300, 'Nahansicht: Gebotswechsel, Halte für Folgen oder Baustelle nicht gefahren ' + JSON.stringify({ ankunft: res.arrive, wechsel: res.swaps, aufOrt: res.picks, unterwegs: res.ways, halt: res.halts, baustellen: res.works, bauZuSehen: res.bau }));
   ok(res.frames > 12000 && res.hazeFrames > 300 && res.strands > 500 && res.ahead > 30 && res.behind > 30 && res.edge > 300, 'Nahansicht: zu wenig geprüft ' + JSON.stringify({ ...res, pops: res.pops.length, jumps: res.jumps.length, unhazed: res.unhazed.length, badEnds: res.badEnds.length }));
-  console.log(`  Nahansicht: ${res.frames} Bilder, je Bild ${(res.items / Math.max(res.frames, 1)).toFixed(1)} Gegenstände; Linie höchstens ${res.worstPx.toFixed(2)} Bildpunkte je Bild; ${res.hazeFrames} Bilder mit Schleier am Wegende; ${res.ends} Querstränge mit weichen Enden; sichtbar beim Einblenden: nächste Autobahn ${res.ahead}, hinter dem Auto ${res.behind}, sonst ${res.edge} Bilder; ${res.zoom} Bilder mit schnellem Zoom; ${res.arrive} Bilder Ankunft bis zur Folge, ${res.halts} im Stand, ${res.swaps + res.picks} Gebotswechsel, ${res.ways} Folge unterwegs, ${res.works} Baustellen (${res.bau} Bilder zu sehen)`);
+  console.log(`  Nahansicht: ${res.frames} Bilder, je Bild ${(res.items / Math.max(res.frames, 1)).toFixed(1)} Gegenstände; Linie höchstens ${res.worstPx.toFixed(2)} Bildpunkte je Bild; ${res.hazeFrames} Bilder mit Schleier am Wegende (${res.hazed} mit Schleier im Bild, ${res.turned} davon zum Auto gedreht); ${res.ends} Querstränge mit weichen Enden; sichtbar beim Einblenden: nächste Autobahn ${res.ahead}, hinter dem Auto ${res.behind}, sonst ${res.edge} Bilder; ${res.zoom} Bilder mit schnellem Zoom; ${res.arrive} Bilder Ankunft bis zur Folge, ${res.halts} im Stand, ${res.swaps + res.picks} Gebotswechsel, ${res.ways} Folge unterwegs, ${res.works} Baustellen (${res.bau} Bilder zu sehen)`);
 }
 
 console.log(`${checks} Prüfungen, ${fails} Fehler`);

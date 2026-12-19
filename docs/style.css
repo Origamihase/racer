@@ -18,7 +18,10 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0c0f; }
 body { font-family: var(--font); color: var(--text); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 #app { position: fixed; inset: 0; }
-#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* das Fahrbild nimmt beim Fahren jede Berührung neben den Touch-Knöpfen an: Zwei Finger darauf zoomen nicht die Seite
+   (Audit 11, R6-H2, 19.12.2026: bis 5-fach, Pedale und Lenkfläche lagen danach außerhalb des Bilds). Die Menüs liegen
+   darüber und behalten das Zoomen */
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .hidden { display: none !important; }
 
 /* --- Ladebildschirm ------------------------------------------------------- */
@@ -203,6 +206,12 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
    wäre er dann zu schmal für einen langen Satz: dort macht ihm die Facecam so lange Platz, ui.js facecamTarget). */
 .bottom-strip { position: absolute; left: 0; right: 0; bottom: 10px; margin-inline: auto; width: fit-content; max-width: min(820px, calc(100vw - 2 * (min(22vw, 50vh, 440px) + 28px)));
   display: flex; align-items: flex-end; justify-content: center; gap: 8px; z-index: 4; }
+/* schmale Fenster (W ≤ 480, sicht.js isCompact) und hochkant bis 900 px (sicht.js portraitNarrow; dort reicht die freie
+   Sicht bis an die Rahmen-Streifen der Ränder): Dort steht keine Facecam (facecamWidth 0; hochkant ab 764 px macht sie
+   dem Streifen Platz, solange er auf ihr liegt: ui.js facecamTarget), ihre Spalten brauchen nicht frei zu bleiben –
+   sonst bricht schon OMIs Gruß dreizeilig um und reicht in die freie Sicht (Code-Audit 11, W3; R6-L2: in 481 × 854 mit
+   Tastatur fünf Zeilen hoch) */
+@media (max-width: 480px), (max-width: 900px) and (orientation: portrait) { .bottom-strip { max-width: min(820px, calc(100vw - 2 * 28px)); } }
 @media (min-width: 1240px) and (min-height: 561px) {
   .hud:has(.rahmen:not(.corner-only) .strip-left, .stamp-frame) .bottom-strip { max-width: min(820px, calc(100vw - 2 * (min(22vw, 50vh, 440px) + 7.5vh + 38px))); }
 }
@@ -214,6 +223,10 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
 .sub-bar.eng .sub-words { font-size: 0.9em; }
 .sub-bar.enger { padding-block: 4px; }
 .sub-bar.enger .sub-words { font-size: 0.8em; }
+/* hochkant bis 900 px (sicht.js schmal, aber nicht kompakt): Reicht auch die kleinste Stufe nicht, fällt wie im
+   kompakten Format die Kopfzeile weg (wer spricht, zeigt das Zeichen; der Spender steht im Chat) – in der Schrift der CI
+   (DejaVu Sans) reichte die längste Sprachdurchsage in 481 × 854 sonst 15 px in die freie Sicht (Code-Audit 11, R8) */
+@media (max-width: 900px) and (orientation: portrait) { .sub-bar.enger .sub-label { display: none; } }
 .sub-sign { display: none; flex: none; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; font-size: 19px; line-height: 1; }
 .sub-nomi > .nomi-eyes, .sub-studio > .studio-icon, .sub-durchsage > .durchsage-icon, .sub-megafon > .megafon-icon, .sub-adam > .adam-icon, .sub-navi > .navi-icon, .sub-quelle > .quelle-icon { display: inline-flex; }
 .quelle-icon { background: radial-gradient(circle at 35% 30%, #2f8fd6, #06233d 70%); }
@@ -333,6 +346,10 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
   /* die Karte liegt auf dem Chat: Ein kurzer Tipp deckt ihn nicht ganz, darum tritt er so lange zurück */
   .hud:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
 }
+/* hochkant auch mit Tastatur auf dem Chat-Feld (ui.js layout: hint-oben; Audit 11, Befund B7 – unten links wuchs die
+   schmale Karte über den Untertitel); der Streifen oben rückt so lange unter die Karte (ui.js placeStrip) */
+.hud.hint-oben > .hint-card { left: auto; bottom: auto; top: 14px; right: 14px; width: min(310px, 30vw); max-width: none; z-index: 6; background: rgb(18, 19, 23); }
+.hud.hint-oben:has(> .hint-card:not(.hidden)) > .chat { visibility: hidden; }
 @media (max-width: 480px), (max-height: 500px) {
   .hint-card { padding: 6px 11px 8px; }
   .hint-title { font-size: 14px; }
@@ -396,6 +413,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 @media (pointer: coarse) {
   .hud:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 }
+/* hochkant auch mit Tastatur (ui.js hint-oben): Die Karte „So steuerst du“ lag dort beim ersten Start auf dem Kärtchen
+   (Code-Audit 11, R6-L3) */
+.hud.hint-oben:has(> .hint-card:not(.hidden)) > .drone-hud { visibility: hidden; }
 
 /* Blitzerfoto: unten rechts in der Ecke, unter dem Mittelbildschirm des Cockpits. Die Unterzeile richtet ihre
    Schriftgröße nach der Breite des Fotos selbst (cqw), damit sie bei jeder Fensterbreite ganz auf dem Rand steht */
@@ -406,6 +426,15 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .photo-cap { font-weight: 800; margin-top: 6px; font-size: clamp(12.5px, 0.95vw, 14px); line-height: 1.25; white-space: nowrap; }
 .photo-sub { font-size: clamp(9.5px, 6cqw, 12px); line-height: 1.25; color: #555; white-space: nowrap; }
 @keyframes photoin { from { transform: translateX(120%) rotate(12deg); } }
+/* schmale Fenster (W ≤ 480, sicht.js isCompact) und hochkant bis 900 px (portraitNarrow) auch mit Tastatur: unten
+   rechts lag es in der freien Sicht (360 × 740: bis 300 px nach links und 557 px hinauf). Dort steht es wie auf Touch
+   hochkant oben rechts auf dem Chat-Feld, kompakt (Code-Audit 11 R5-K2, R6-L2; die Touch-Regeln darunter gelten weiter) */
+@media (max-width: 480px), (max-width: 900px) and (orientation: portrait) {
+  .photo { top: 14px; right: 14px; bottom: auto; width: min(220px, 40vw); padding: 6px 6px 8px; z-index: 6; }
+  .photo-cap, .photo-sub { white-space: normal; }
+  .photo-cap { font-size: 13px; margin-top: 4px; }
+  .photo-sub { display: none; }
+}
 /* Touch: oben rechts auf dem Chat-Feld – dort liegt es nie unter den Knöpfen oder auf dem eigenen Auto */
 @media (pointer: coarse) {
   .photo { top: 14px; right: 14px; bottom: auto; width: min(220px, 42vw); z-index: 6; }
@@ -440,6 +469,14 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .rahmen-caption { position: absolute; bottom: calc(7.5vh + 6px); right: calc(7.5vh + 10px); max-width: calc(min(310px, 22vw, 50vh) + 4px - 7.5vh); background: rgba(0,0,0,0.7); border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 700;
   overflow-wrap: anywhere; z-index: 2; }
 .hud:has(> .photo:not(.hidden)) .rahmen-caption { visibility: hidden; }
+/* schmale Fenster (W ≤ 480, sicht.js isCompact) auch mit Tastatur: Die Spalte des Chats ist dort kaum breiter als der
+   Rahmen-Streifen, der Hinweis war 28 px breit, brach nach jedem Buchstaben um und reichte als Säule durchs ganze Bild;
+   der Untertitel lag darauf (Code-Audit 11 R4-X1; hochkant bis 900 px ebenso, eine Säule 46 bis 96 px breit: R6-L2). Wie
+   auf Touch: unten in der Mitte, und er wartet, solange dort jemand spricht (die Touch-Regeln darunter gelten weiter) */
+@media (max-width: 480px), (max-width: 900px) and (orientation: portrait) {
+  .rahmen-caption { left: 0; right: 0; bottom: 10px; margin-inline: auto; width: fit-content; max-width: calc(100vw - 2 * 28px); text-align: center; background: rgba(0,0,0,0.82); }
+  .hud:has(.bottom-strip > :not(.hidden)) .rahmen-caption { visibility: hidden; }
+}
 /* Touch: rechts unten liegen die Knöpfe – der Hinweis steht unten in der Mitte zwischen den Knopfgruppen (hochkant
    über ihnen) und wartet, solange dort jemand spricht */
 @media (pointer: coarse) {
@@ -462,6 +499,15 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .rahmen.corner-only .strip-top, .rahmen.corner-only .strip-left, .rahmen.corner-only .strip-right { display: none; }
 .rahmen.corner-only .strip-bottom { left: auto; width: 17vmin; height: 16vmin; font-size: 13vmin; right: 4vmin; bottom: 22vh; background: none; }
 .rahmen-kuerbis .strip-bottom span:not(:first-child) { display: none; }
+/* schmale Fenster (W ≤ 480) und hochkant bis 900 px auch mit Tastatur: 17vmin groß, 22 % der Höhe über dem Rand lag
+   der Kürbis in der freien Sicht. Dort steht er wie auf Touch hochkant klein im Rand unten rechts (ohne Knöpfe:
+   --touch-top 8 px), Untertitel und Rahmen-Hinweis links daneben (Code-Audit 11 R5-K2, R6-L2; die Touch-Regeln darunter
+   gelten weiter) */
+@media (max-width: 480px), (max-width: 900px) and (orientation: portrait) {
+  :root { --pk: min(13vmin, 88px, calc(7.5vh - 8px)); }
+  .rahmen.corner-only .strip-bottom { width: var(--pk); height: var(--pk); font-size: calc(var(--pk) * 0.78); right: 12px; bottom: calc(var(--touch-top) + 4px); }
+  .hud:has(.rahmen-kuerbis) .bottom-strip, .rahmen-kuerbis .rahmen-caption { right: calc(var(--pk) + 20px); max-width: calc(100vw - var(--pk) - 48px); }
+}
 /* Touch: der Kürbis steht kleiner rechts über den Knöpfen (--touch-top) – nie darunter, nie auf dem eigenen Auto,
    im Cockpit neben dem Mittelbildschirm */
 @media (pointer: coarse) {
@@ -688,6 +734,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* einmal nach der Erstattung des gekauften Megafons (save.js refundMegafon): eine freundliche Zeile auf dem Titel und im Shop */
 .refund-note { margin: 12px 0 0; max-width: min(520px, calc(100vw - 56px)); color: #ffe39a; font-size: 14px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
 .shop-card > .refund-note { margin: 0 0 14px; max-width: none; font-size: 15px; text-shadow: none; }
+/* ohne Grafik-Kontext: über den Knöpfen der Pause, warum „Weiterfahren“ nicht geht (Audit 11, B5) */
+.pause-card > .grafik-note { margin: 12px 0 4px; max-width: none; font-size: 15px; text-shadow: none; }
+/* „Stream wirklich beenden?“ (menus.js frageQuit) über den beiden Knöpfen der Rückfrage */
+.pause-card > .quit-frage { margin: 12px 0 4px; color: #ffe39a; font-size: 15px; font-weight: 600; line-height: 1.35; }
 /* der Shop im Minus: der Grund in der Farbe der Abzüge, über den gesperrten Artikeln */
 .shop-lock { margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; color: #ff8a80; background: rgba(255, 90, 79, 0.12); border: 1px solid rgba(255, 90, 79, 0.45); font-size: 15px; font-weight: 700; line-height: 1.35; }
 
@@ -979,10 +1029,13 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (max-width: 760px) and (orientation: portrait) {
   .jobs-mini, .wette-mini.on { display: none; }
   .chat { width: 42vw; }
-  .hint-card, .hint-card.tip { width: 42vw; }
+  .hint-card, .hint-card.tip, .hud.hint-oben > .hint-card { width: 42vw; }
   /* das Info-Feld endet vor dem Chat: Wird eine seiner Zeilen dafür zu lang (vierstellige Zuschauerzahl, Tempomat
-     bei dreistelligem Tempo), bricht sie um, statt unter den Chat zu wachsen */
-  .hud-info { max-width: calc((58vw - 42px) / 0.85); }
+     bei dreistelligem Tempo), bricht sie um, statt unter den Chat zu wachsen. Die Mindestbreite (210 px) schlägt die
+     Höchstbreite: unter 360 px Fensterbreite gibt sie nach, bis das Feld 2 px vor dem Chat endet – sonst lag es dort auf
+     dem Chat, Blitzerfoto, Funkloch und „So steuerst du“ auf ihm (344 × 882, Galaxy Fold außen: 7 px; 320 × 568: 21 px;
+     Code-Audit 11, R9-D1). Ab 360 px bleibt es, wie es war. */
+  .hud-info { max-width: calc((58vw - 42px) / 0.85); min-width: min(210px, calc((58vw - 30px) / 0.85)); }
   .live-row, .stat { flex-wrap: wrap; row-gap: 2px; }
 }
 /* Tablets hochkant (bis 900 px breit, sicht.js PORTRAIT_W): Der Streifen steht wie auf dem Handy unter den Feldern,
@@ -1193,8 +1246,8 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 @media (max-width: 760px) {
   .route-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .route-map-wrap { height: 230px; }
+  /* zwei Kacheln (Folgen, Ladestopps; Audit 11 R2) nebeneinander */
   .route-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .route-totals .rt:last-child { grid-column: 1 / -1; }
 }
 /* Handy quer: so niedrig, dass Karte und Zeichenerklärung unter der Überschrift ganz ins Bild passen */
 @media (max-height: 500px) {
@@ -1210,6 +1263,11 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .errbox-row { padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.12); margin-top: 4px; word-break: break-word; }
 .errbox-count { color: #ffb3b8; }
 .errbox-at { font-family: ui-monospace, monospace; color: #ffb3b8; font-size: 11px; }
+
+/* Speichern scheitert (src/ui/speicherhinweis.js): unten rechts am Rand, über allem, nicht mitten im Bild */
+.speicher-hinweis { position: fixed; right: 12px; bottom: 12px; z-index: 200; max-width: min(340px, calc(100vw - 24px));
+  background: rgba(60, 40, 6, 0.92); color: #fff3d6; border: 1px solid #f0a020; border-radius: 10px;
+  padding: 6px 10px; font: 12px/1.35 system-ui, sans-serif; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
 
 /* --- Sammlung im Shop (Vitrine, data-sammlung.js) ---------------------------- */
 .vitrine-head { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
