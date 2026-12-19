@@ -21,7 +21,8 @@ import { DURCHSAGEN } from '../src/data.js';
 import { LINKSFAHRT } from '../src/game/linksfahrt.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { FACTS } from '../src/game/parts/ereignisse.js';
-import { installDom } from './lib/fakedom.mjs';
+import { installDom, installHud } from './lib/fakedom.mjs';
+import { NavModel } from '../src/map/navroute.js';
 
 let fails = 0;
 let checks = 0;
@@ -494,6 +495,65 @@ await loadLandscape();
   const setzt = main.split(/\nfunction /).filter((fn) => fn.includes('tesla.root.scale.x ='));
   ok(setzt.length > 0 && setzt.every((fn) => /\.player\.spiegel = on\b/.test(fn)), 'main.js: wo der eigene Wagen zurückgespiegelt wird (tesla.root.scale.x), bekommt der Player kein spiegel');
   console.log(`  Seiten am eigenen Wagen: ${faelle.length} Fälle (Leitplanke, seitlicher Rempler, Bake je Seite, beide Richtungen) gegen die Bildseite, ${stellen} Stellen in src/ nehmen die Seite am Wagen`);
+}
+
+// --- Pfeile, die über Bilder stehen bleiben, nach dem Wechsel der Fahrseite ------------------------------------------
+// (Audit 11 R8-J1: Die HUD-Zeile (ui.js setTurn) malte ihren Pfeil nur bei neuer Art der Ansage neu. Hinter dem
+// Eurotunnel war die Ansage schon vor dem Kippen der Welt „Auffahrt M20“ (merge) – der Pfeil fädelte im Linksverkehr
+// weiter von rechts ein.) Geprüft am echten HUD, im Takt von main.js (0,25 s) und mit SPIEGEL wie spiegelTick, auf
+// Fahrten über den Ärmelkanal in beiden Richtungen: Jeder Pfeil mit Seite (Ausfahrt, Einfädeln) zeigt die Seite der Welt.
+{
+  installHud();
+  const { UI } = await import('../src/ui/ui.js');
+  const ui = new UI(document.createElement('div'));
+  // die Zeichenfläche des Pfeils merkt sich, ob ihr letzter Pfeil gespiegelt gemalt wurde (drawTurnIcon: scale(−s, s))
+  const icon = { mirror: null };
+  const rec = new Proxy({}, {
+    get: (t, k) => (k in t ? t[k] : k === 'scale' ? (sx, sy) => (icon.mirror ??= sx < 0 && sy > 0) : k === 'clearRect' ? () => (icon.mirror = null) : k === 'measureText' ? () => ({ width: 0 }) : () => {}),
+    set: (t, k, v) => ((t[k] = v), true),
+  });
+  ui.turnIcon.getContext = () => rec;
+  const pos = (n) => G.places.findIndex((p) => p.name === n);
+  let takte = 0;
+  let wechsel = 0;
+  for (const [von, nach] of [['Erlensee', 'London'], ['London', 'Paris']]) {
+    const trip = new Trip({ start: G.places[pos(von)].node, place: pos(von) });
+    trip.setTarget(pos(nach), false);
+    const nav = new NavModel(trip);
+    let x = J.L0;
+    let t = 0;
+    let falsch = null;
+    let seite = secLinks(trip.section);
+    for (let k = 0; k < 200000 && trip.target >= 0; k++) {
+      const s = trip.s + 5;
+      t += 5 / 25;
+      const sec = trip.section;
+      if (sec.kind === 'ab') {
+        const f = sec.fork;
+        if (f && !f.taken && f.s - s < J.decel - 20) x = f.forced || trip.planFor(f) === 'exit' ? J.L0 : 5.625;
+        else if (s - sec.s0 > J.accel) x = 5.625;
+      } else x = J.L0;
+      const p0 = trip.profile(s);
+      trip.update(s, Math.min(Math.max(x, p0.xmin), p0.xmax));
+      SPIEGEL.on = secLinks(trip.section);
+      if (SPIEGEL.on !== seite) {
+        seite = SPIEGEL.on;
+        wechsel++;
+      }
+      if (t < 0.25) continue;
+      t = 0;
+      const ins = nav.instruction();
+      ui.setTurn(ins);
+      if (ins.turn !== 'exit' && ins.turn !== 'merge') continue;
+      takte++;
+      if (icon.mirror !== SPIEGEL.on && !falsch) falsch = `${ins.turn} „${ins.head}“ bei s = ${Math.round(trip.s)}: Pfeil ${icon.mirror ? 'gespiegelt' : 'rechtsverkehrt'}, Welt ${SPIEGEL.on ? 'links' : 'rechts'}`;
+    }
+    ok(trip.target < 0, `HUD-Pfeil: ${von} → ${nach} nicht angekommen`);
+    ok(!falsch, `HUD-Pfeil ${von} → ${nach}: ${falsch}`);
+  }
+  SPIEGEL.on = false;
+  ok(wechsel >= 2 && takte > 100, `HUD-Pfeil: nur ${wechsel} Seitenwechsel, ${takte} Takte mit Pfeil gefahren`);
+  console.log(`  HUD-Pfeil: ${takte} Takte mit Ausfahrt oder Einfädeln über den Ärmelkanal, ${wechsel} Seitenwechsel`);
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

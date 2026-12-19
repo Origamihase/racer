@@ -2,7 +2,7 @@
 // Bots, die Streifen oben (Navi, Hinweise) und unten (Untertitel, BrunnenTV), Rahmen und Blitzerfotos. Wo was wohnt
 // und welches Rechteck dabei frei bleibt, steht in sicht.js: Über der Bildmitte liegt nichts, solange gefahren wird.
 import { fmtNum, fmtCent, fmtEuro, fmtClock, clamp, tachoKmh, fmtKonto, kontoMinus } from '../util.js';
-import { seiten } from '../map/linksverkehr.js';
+import { seiten, SPIEGEL } from '../map/linksverkehr.js';
 import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { drawTurnIcon } from '../map/symbols.js';
@@ -398,8 +398,12 @@ export class UI {
     const on = !!ins && ins.turn !== 'none';
     this.turnEl.classList.toggle('on', on);
     if (!on) return;
-    if (this.turnKind !== ins.turn) {
-      this.turnKind = ins.turn;
+    // neu gemalt bei neuer Art der Ansage – und beim Wechsel der Fahrseite: drawTurnIcon spiegelt Ausfahrt und
+    // Einfädeln im Linksverkehr (Audit 11 R8-J1: hinter dem Eurotunnel fädelte der Pfeil „Auffahrt M20“ noch von
+    // rechts ein, weil die Ansage schon vor dem Kippen der Welt merge war)
+    const kind = ins.turn + (SPIEGEL.on ? '|links' : '');
+    if (this.turnKind !== kind) {
+      this.turnKind = kind;
       const c = this.turnIcon.getContext('2d');
       c.clearRect(0, 0, 56, 56);
       c.fillStyle = '#2f6fe4';
