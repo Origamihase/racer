@@ -22,11 +22,13 @@ import { STREET, isModellstadt } from '../world/kit/layout.js';
 export const GATE = { first: 45, gap: 240, play: 0.75, look: 600, room: 30, near: 170, ahead: 5, pay: 0.8, open: 1.2, keep: 40 };
 
 /**
- * Der Verein (GAGS.verein): gegründet found Sekunden nach Streambeginn, danach tritt alle join Sekunden jemand bei –
- * bei guter Stimmung (Economy.level 0 … 4) öfter; echo: so oft lästert der Chat danach. In einer Szene (Folge,
- * Ladestopp) wartet der nächste Beitritt wait Sekunden.
+ * Der Verein (GAGS.verein): gegründet found Sekunden nach Streambeginn, danach tritt alle join Sekunden jemand bei. In
+ * einer Szene (Folge, Ladestopp) wartet der nächste Beitritt wait Sekunden. Der Eigentümer, 19.12.2026: „60
+ * Vereinssprüche pro Stunde sind verrückt. Mach maximal 2 pro Stunde.“ – bis dahin trat alle 35 bis 90 Sekunden jemand
+ * bei (bei guter Stimmung öfter), und der Chat lästerte dazu; jetzt sind es höchstens zwei Vereins-Momente je Stunde
+ * (Gründung oder Beitritt: „!beitreten“ und James' Willkommen), ohne Lästerei.
  */
-export const VEREIN = { found: [70, 110], join: [35, 90], echo: 0.3, wait: 4 };
+export const VEREIN = { found: [70, 110], join: [1800, 2100], wait: 4 };
 
 /**
  * „Nur mit Code ADAM“ (GAGS.code): Der Chat erinnert erstmals nach first, dann alle every Sekunden an den Code (in
@@ -259,25 +261,19 @@ export class StreamGags {
       return;
     }
     const G = GAGS.verein;
-    // bessere Stimmung, schnellere Beitritte: bei bester Laune gut die Hälfte der Wartezeit
-    const gap = () => this.between(...VEREIN.join) * (1 - 0.11 * Math.min(4, Math.max(0, g.eco?.level ?? 0)));
+    V.due = g.t + this.between(...VEREIN.join);
     if (!V.founded) {
       V.founded = true;
       this.james(G.gruendung);
-      V.due = g.t + gap() * 0.5;
       return;
     }
-    V.due = g.t + gap();
-    const name = this.name();
-    if (V.members.includes(name)) return;
+    let name = this.name();
+    for (let i = 0; i < 4 && V.members.includes(name); i++) name = this.name();
     this.say(this.pick(G.beitreten), name);
     const hello = this.pick(G.willkommen);
-    const echo = this.chance(VEREIN.echo) ? this.pick(G.echo) : null;
-    const echoName = this.name();
     this.later(this.between(1.1, 1.8), () => {
-      V.members.push(name);
+      if (!V.members.includes(name)) V.members.push(name);
       this.james(fillTemplate(hello, { name }));
-      if (echo) this.later(this.between(1.2, 2.4), () => this.say(echo, echoName));
     });
   }
 

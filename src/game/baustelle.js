@@ -166,7 +166,8 @@ export class Baustelle {
     S.blitzer = Math.max(S.blitzer, s0 + BAU_LEN + 200);
     S.landmark = Math.max(S.landmark, s0 + BAU_LEN + 250 - 1500);
     S.elefant = Math.max(S.elefant, s0 + BAU_LEN + 200);
-    g.say(BAUSTELLE_LINES.omi, 'worried', { priority: false });
+    // (OMI sagt es höchstens alle zwölf Minuten, studio.js ANSAGE; dazwischen warnt der Rand, und das Schild steht wie immer)
+    if (!g.sayFrisch(BAUSTELLE_LINES.omi, 'worried', { priority: false })) g.ui.toast('🚧 Baustelle in 1 km · linke Spuren gesperrt', 'warn', 'baustelle');
     g.later(2.5, () => g.burst(BAUSTELLE_LINES.chatSign, 2, 2.5));
   }
 

@@ -52,7 +52,10 @@ es mit <kbd>F</kbd> oder dem Knopf „Vollbild“ (auf dem iPhone über Teilen �
 - **Das Sprachstudio** (🎧) sagt Mini Adam etwa einmal pro Minute ins Ohr, wie der Chat gerade drauf ist,
   und bei einer richtig großen Spende ruft es „Alter!“. Eine Anzeige für die Chat-Stimmung gibt es mit
   Absicht nicht – man muss hinhören und den Chat lesen.
-- **Regen für Könner:** Wer lange sauber fährt, bekommt Regen. Der automatische Scheibenwischer will
+- **Sync-Code:** Gleich nach „Partypeople!“ und nach jedem Funkloch (höchstens drei je Stunde) sagt Mini Adam
+  „Gebt mir eine 3482.“ – mit dem Delay des Streams schreiben viele Zuschauer die Zahl zurück, ein paar Trolle eine
+  andere. Damit ließ sich früher die Aufnahme mit dem Chat abgleichen.
+- **Regen für Könner:** Wer lange sauber fährt, bekommt Regen (höchstens fünf Schauer je Stunde). Der automatische Scheibenwischer will
   anspringen, zuckt aber nur über die Scheibe (Beta!). Mit <kbd>E</kbd> darf man selbst wischen,
   was auch nicht immer klappt. Der Chat liebt es trotzdem.
 - **Akku und Blech:** Die Stream-Technik im Kofferraum zieht Strom. Geladen wird in den Ladeparks an den

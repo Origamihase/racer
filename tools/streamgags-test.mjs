@@ -266,7 +266,7 @@ function fakeGame(secs, { gate = true } = {}) {
   for (const seed of [4, 9]) {
     const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
     const { game, log } = sim;
-    sim.step(1800);
+    sim.step(7200);
     const james = log.chat.filter((m) => m.bot === 'james' && m.gag);
     const found = james.filter((m) => m.text === G.gruendung);
     ok(found.length === 1 && found[0].t >= VEREIN.found[0] && found[0].t <= VEREIN.found[1] + 15, `Seed ${seed}: Gründung ${found.map((m) => m.t.toFixed(0)).join(', ')}`);
@@ -275,13 +275,20 @@ function fakeGame(secs, { gate = true } = {}) {
     const welcome = G.willkommen.map((w) => new RegExp('^' + w.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('{name}', '(.+)') + '$'));
     const hellos = james.filter((m) => welcome.some((re) => re.test(m.text)) && m.t < game.t - 0.1);
     const members = game.gags.report().verein.members;
-    ok(asks.length >= 12 && hellos.length === asks.length && members.length >= asks.length && members.length <= asks.length + 1, `Seed ${seed}: ${asks.length} Anträge, ${hellos.length} Begrüßungen, ${members.length} Mitglieder in 30 min`);
+    ok(asks.length >= 2 && hellos.length === asks.length && members.length >= asks.length && members.length <= asks.length + 1, `Seed ${seed}: ${asks.length} Anträge, ${hellos.length} Begrüßungen, ${members.length} Mitglieder in 2 h`);
+    // höchstens zwei Vereins-Momente (Gründung oder Beitritt) in jeder Stunde (der Eigentümer, 19.12.2026: „Mach maximal
+    // 2 pro Stunde.“), und kein Lästern mehr dazu
+    const momente = [...found, ...asks].map((m) => m.t).sort((a, b) => a - b);
+    const dicht = momente.filter((t, i) => i >= 2 && t - momente[i - 2] < 3600);
+    ok(dicht.length === 0, `Seed ${seed}: drei Vereins-Momente in einer Stunde: ${momente.map((t) => t.toFixed(0)).join(', ')} s`);
+    const verein = log.chat.filter((m) => m.gag && (G.beitreten.includes(m.text) || /Verein|Brunnenfreund/.test(m.text)));
+    ok(verein.length <= 2 * momente.length, `Seed ${seed}: ${verein.length} Vereinszeilen zu ${momente.length} Momenten`);
     ok(new Set(members).size === members.length, `Seed ${seed}: ein Mitglied doppelt`);
     asks.forEach((a, i) => {
       const h = hellos[i];
       ok(h && h.t - a.t >= 1.1 - 1e-9 && h.t - a.t <= 1.8 + 0.05 && h.text.includes(a.name) && members[i] === a.name, `Seed ${seed}: Antrag von ${a.name} um ${a.t.toFixed(0)} s, Begrüßung ${h && h.text}`);
       ok(!/\d/.test(h ? h.text.replace(a.name, '') : ''), `Seed ${seed}: James nennt eine Zahl: ${h && h.text}`);
-      if (i) ok(a.t - asks[i - 1].t >= VEREIN.join[0] * (1 - 0.44) - 0.1, `Seed ${seed}: Beitritte nach ${(a.t - asks[i - 1].t).toFixed(1)} s`);
+      if (i) ok(a.t - asks[i - 1].t >= VEREIN.join[0] - 0.1, `Seed ${seed}: Beitritte nach ${(a.t - asks[i - 1].t).toFixed(1)} s`);
     });
     ok(asks.every((a) => !a.at.tv && !a.at.charging), `Seed ${seed}: Beitritt mitten in einer Szene`);
     // weder Abrechnung noch Abspann nennen den Verein (Eigentümer, 23./24.11.2026: komplett raus)
@@ -292,13 +299,13 @@ function fakeGame(secs, { gate = true } = {}) {
   {
     // am Abspann eines Streams mit gegründetem Verein geprüft (Audit 3, Befund 10)
     const { renderAbspann, overAus } = await import('./lib/abspann.mjs');
-    const over = await overAus({ secs: 240 });
+    const over = await overAus({ secs: 2300 });
     const text = renderAbspann(over).text;
     ok(over.gags.verein && over.gags.verein.members.length && !text.includes(over.gags.verein.name) && !/Verein/.test(text), 'Abrechnung oder Abspann nennen den Verein (Eigentümer, 24.11.2026: komplett raus)');
   }
   ok(/gags: this\.gags\.report\(\)/.test(gameSource()), 'game.js: Game.end gibt den Gags nichts mit');
   ok(thanksGroups({}).length === 0 && !thanksGroups({ verein: null }).some((x) => x.id === 'verein'), 'Abspann: Verein ohne Gründung');
-  console.log(`  Verein „${G.name}“: ${joins} Beitritte in 2 × 30 min, James begrüßt jeden ohne Zahl, Abrechnung und Abspann nennen ihn nicht`);
+  console.log(`  Verein „${G.name}“: ${joins} Beitritte in 2 × 2 h (höchstens zwei Vereins-Momente je Stunde), James begrüßt jeden ohne Zahl, Abrechnung und Abspann nennen ihn nicht`);
 }
 
 // --- 4. Nur mit Code ADAM: die Plüschbrause im Shop und im Chat -----------------------------------------------------

@@ -30,11 +30,12 @@ import { BAU_LEN } from '../world/baustelle-plan.js';
 import { Verkehrsmuster } from './muster.js';
 import { startMemory, stempelStream, rekordMemory, GEDAECHTNIS } from './gedaechtnis.js';
 import { Akku } from './akku.js';
-import { Studio } from './studio.js';
+import { Studio, ANSAGE } from './studio.js';
 import { Durchsagen, DS } from './durchsagen.js';
 import { SpurWetterPart } from './parts/spur-wetter.js';
 import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
-import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
+import { EreignissePart, ELEFANT, FACTS, FUNKLOCH } from './parts/ereignisse.js';
+import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
@@ -396,8 +397,8 @@ export class Game {
     // (die beiden Uhren des Sprachstudios laufen bei ihm, studio.js countdown; gewürfelt werden sie hier zwischen den
     // anderen, damit der Zufall des Streams derselbe bleibt)
     const { studio, greet, ...T } = {
-      bid: 0, durchsage: rand(28, 40), rahmen: rand(70, 100), funkloch: rand(110, 170), frog: rand(240, 360),
-      trunk: rand(120, 200), numbers: rand(80, 130), police: rand(200, 300), wiperChat: 0, sammel: rand(75, 110),
+      bid: 0, durchsage: rand(28, 40), rahmen: rand(70, 100), funkloch: rand(FUNKLOCH.first[0], FUNKLOCH.first[1]), frog: rand(240, 360),
+      trunk: rand(120, 200), police: rand(200, 300), wiperChat: 0, sammel: rand(75, 110),
       studio: rand(26, 34), greet: rand(100, 170), cent5: rand(100, 160),
     };
     this.T = T;
@@ -458,6 +459,12 @@ export class Game {
     this.helloSaid = !this.greetFirst;
     this.helloHeld = [];
     shuffle(PARTYPEOPLE.chat).slice(0, 4).forEach((line, i) => this.later(0.6 + i * 0.6 + rand(0, 0.3), () => this.helloChat(line)));
+    // gleich nach „Partypeople!“ der Sync-Code (synccode.js): Im Spiel ruft Mini Adam ihn mit seinem Gruß aus (main.js
+    // streamStart, syncStart), in den Prüfständen ohne Gruß kommen nur die Antworten des Chats
+    this.sync = { codes: [], plan: null, start: null };
+    // wann OMI welchen oft fälligen Satz zuletzt sagte (sayFrisch)
+    this.omiGesagt = new Map();
+    if (!this.greetFirst) this.later(1, () => this.syncChat(syncCode(this.sync.codes), 1.5));
     this.later(3.4, () => this.chat('Wohin fahren wir heute?'));
     // das erste Ziel sucht der Chat erst aus
     this.later(3.2, () => this.bot('james', 'Die Gebote sind eröffnet: Wohin soll die Reise gehen? Ab 10 € seid ihr dabei.'));
@@ -478,11 +485,70 @@ export class Game {
     else this.helloHeld.push(line);
   }
 
-  /** main.js: Mini Adams „Partypeople!“ beginnt (nach „Wir sind live.“) – der Chat grüßt zurück. */
-  greet() {
+  /**
+   * main.js: Mini Adams „Partypeople! Gebt mir eine …“ beginnt (nach „Wir sind live.“, dur: wie lange er spricht) – der
+   * Chat grüßt zurück, und nach dem Delay des Streams kommt der Sync-Code (syncStart).
+   */
+  greet(dur = 2) {
     this.helloSaid = true;
     this.helloHeld.forEach((line, i) => this.later(0.6 + 0.6 * i, () => this.chat(line)));
     this.helloHeld.length = 0;
+    if (this.sync?.start) {
+      this.syncChat(this.sync.start, dur);
+      this.sync.start = null;
+    }
+  }
+
+  /**
+   * Was Mini Adam zu Beginn des Streams sagt (main.js streamStart): „Partypeople!“ und gleich danach der Sync-Code (der
+   * Eigentümer, 19.12.2026: „Partypeople, Gebt mir eine 3482.“) – die Zahl würfelt das Spiel, damit der Chat sie kennt.
+   */
+  syncStart() {
+    const code = syncCode(this.sync.codes);
+    this.sync.start = code;
+    return `${PARTYPEOPLE.say} ${fillTemplate(SYNC_CODE.say, { code })}`;
+  }
+
+  /**
+   * Nach einem Funkloch ruft Mini Adam den Sync-Code aus (seine Stimme, Untertitel wie sein Gruß), und der Chat
+   * antwortet mit dem Delay des Streams. In einer Szene (Folge, Ladestopp, Automat) entfällt er: Dort spricht nur sie.
+   */
+  syncRuf(warten = 0) {
+    if (this.tv || this.charging || this.automat || this.funkloch > 0) return;
+    // (spricht gerade jemand, hält eine Sprachdurchsage die Lücke frei oder klingt eine nach – DS.quiet –, wartet er, bis Ruhe ist,
+    // höchstens SYNC_CODE.warten Sekunden; bis 19.12.2026 fiel sein Ruf mit Vorrang gleich hinter das Ende einer
+    // Durchsage, gefunden vom Prüfstand testlauf6)
+    const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
+    if (laut && warten < SYNC_CODE.warten) {
+      this.later(1, () => this.syncRuf(warten + 1));
+      return;
+    }
+    const code = syncCode(this.sync.codes);
+    const text = fillTemplate(SYNC_CODE.say, { code });
+    let line = null;
+    // (wie jede Stimme: Das Sprachstudio fängt nichts Neues an, eine Sprachdurchsage wartet, das Radio wird leise)
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
+    this.studio.hush();
+    const dur = this.speech.say(text, 'adam', {
+      priority: true,
+      stale: SYNC_CODE.stale,
+      onStart: (d) => {
+        if (this.tv || this.charging || this.automat) return;
+        this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
+        line = this.ui.adam(text, d + 0.8);
+        this.syncChat(code, d);
+      },
+      onDrop: () => line && (line.t = 0),
+    });
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
+  }
+
+  /** Der Chat schreibt den Code zurück (synccode.js syncAntwort); after: bis Mini Adam die Zahl ausgesprochen hat. */
+  syncChat(code, after) {
+    const S = this.sync;
+    const prev = S.codes.length ? S.codes[S.codes.length - 1] : null;
+    S.codes.push(code);
+    S.plan = { t: this.t, code, after, antworten: syncAntwort(this, code, after, prev) };
   }
 
   /** Titelbildschirm: Der Wagen steht am Supercharger (die Welt stellt ihn hin), kein Stream-Trubel. */
@@ -681,6 +747,18 @@ export class Game {
     // (die Navi-Durchsage beginnt nach ihrem Gong)
     if (this.running) this.later(navi ? 1.3 : 0.35, go);
     else go();
+  }
+
+  /**
+   * OMI sagt einen Satz, der oft käme, höchstens alle ANSAGE.sperre Sekunden (studio.js ANSAGE: „so oft soll keine
+   * Ansage wiederholt werden“). Gibt zurück, ob sie ihn sagt; sonst sagt der Aufrufer es leiser (Gong, Rand).
+   */
+  sayFrisch(text, mood, opts) {
+    const t = this.omiGesagt.get(text);
+    if (t !== undefined && this.t - t < ANSAGE.sperre) return false;
+    this.omiGesagt.set(text, this.t);
+    this.say(text, mood, opts);
+    return true;
   }
 
   /** Nach einer Szene: was OMI darin Wichtiges sagen wollte (say hielt es zurück), der Reihe nach. */

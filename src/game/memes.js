@@ -354,7 +354,7 @@ export class Memes {
   }
 
   // --- Anlässe aus dem Spiel ----------------------------------------------------------------------------------------
-  /** Die Kanalpunkte-Aktion „eine Zahl im Chat“ (ereignisse.js): Manchmal schreibt einer Pi. */
+  /** Der Sync-Code (synccode.js): Manchmal schreibt einer statt der Zahl Pi. */
   numbers(delay) {
     if (!this.active || !this.chance(MEMES.pi)) return;
     const name = this.name();

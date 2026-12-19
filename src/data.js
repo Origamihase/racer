@@ -1,6 +1,6 @@
 // Alle Texte, Insider und Spieldaten an einem Ort.
 // Quellen der Insider: SkylineTV LIVE Wiki (siehe INSIDER.md im Repo).
-import { pick, randInt, chance, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
+import { pick, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 import { nickZu, NICK_TEILE } from './data-nicks.js';
 import { CHAT_MEHR } from './data-chat.js';
@@ -438,7 +438,8 @@ export const GAGS = {
     betrag: [0.5, 1, 1.5, 2],
   },
   // „Mini Adam gründet einen Verein“: James ruft ihn aus, Zuschauer treten bei (beitreten), James begrüßt sie
-  // ({name}; die Zahl der Mitglieder steht erst in der Abrechnung, die Namen im Abspann), der Chat lästert (echo)
+  // ({name}; die Zahl der Mitglieder steht erst in der Abrechnung, die Namen im Abspann) – höchstens zweimal je Stunde
+  // (game/gags.js VEREIN)
   verein: {
     name: 'Brunnenfreunde Mini Adam e. V.',
     gruendung: '📝 Mini Adam gründet einen Verein: die Brunnenfreunde Mini Adam e. V.! Wer mitmachen will, schreibt !beitreten',
@@ -446,8 +447,6 @@ export const GAGS = {
       'Bin dabei, Vereinsheim ist der Tesla 😂 !beitreten', '!beitreten – wo ist der Aufnahmeantrag?'],
     willkommen: ['Willkommen bei den Brunnenfreunden, {name}! 🎉', 'Neues Mitglied: {name}. Der Mitgliedsausweis ist unterwegs 🪪',
       '{name} ist jetzt Brunnenfreund. Willkommen im Verein! ⛲'],
-    echo: ['Vereinsmeier 😂', 'Satzung wann? 📜', 'Erster Vereinsausflug: zum Brunnen ⛲', 'Jahresbeitrag: ein Bananensaft 🍌',
-      'Ehrenmitglied: Herr Schönnbrun 🎩', 'Wann ist die Mitgliederversammlung? 😂'],
   },
   // „… nur mit Code ADAM“ aus dem Stream: die ausgedachte, zuckerfreie Brause Plüschbrause (kein Markenname); der Chat erinnert an den Code (chat), manchmal
   // antwortet jemand (antwort); im Shop gibt es die Kiste mit Code ADAM 10 % günstiger (SHOP brause, shopPrice)
@@ -964,24 +963,12 @@ export const CHAT = {
   // … und wer geboten hat, bleibt stur
   fuenfCentStur: ['Mein Angebot steht übrigens noch 👀', 'Okay, das Angebot gilt bis Sendeschluss.', 'Ich warte. Ich hab Zeit. Die 5 Cent liegen bereit 💰',
     'Na gut, dann eben nicht. Aber ich frag wieder 😤'],
-  zahl: () => {
-    const n = chance(0.75) ? threeNumber() : String(randInt(10, 9999));
-    return n;
-  },
 };
 // Dazu die Zeilen aus dem Wissensarchiv (data-chat.js, je Topf angehängt; die Quellen stehen dort beschrieben)
 for (const [topf, zeilen] of Object.entries(CHAT_MEHR)) {
   if (!Array.isArray(CHAT[topf])) throw new Error(`data-chat.js: Topf ${topf} gibt es in CHAT nicht`);
   CHAT[topf].push(...zeilen);
 }
-function threeNumber() {
-  const len = randInt(2, 4);
-  let s = '';
-  for (let i = 0; i < len; i++) s += chance(0.62) ? '3' : String(randInt(0, 9));
-  if (!s.includes('3')) s = '3' + s.slice(1);
-  return s;
-}
-
 export function fillTemplate(text, vars = {}) {
   return text.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : pick(CHAT_CITIES)));
 }

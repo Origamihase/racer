@@ -580,7 +580,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
         chargeRun: { hello: false, said: false, waveT: -1, id: 1, greetT: Infinity },
         speech: { say: (text, voice, opts) => (q.push({ text, voice, opts, dur: estimateSpeech(text, VOICES[voice].rate) * slow }), log.push({ t: env.stateT, what: 'queue', text, prio: !!opts.priority }), 1) },
         ui: { studio: (text) => log.push({ t: env.stateT, what: 'studio', text }), adam: (text) => log.push({ t: env.stateT, what: 'adam', text }) },
-        game: { t: 0, studio: { voice: () => 'sprachstudio' }, greet: () => log.push({ t: env.stateT, what: 'greet' }), waves: { ask: () => log.push({ t: env.stateT, what: 'wave-scene' }) }, waveAt: () => log.push({ t: env.stateT, what: 'wave-drive' }) },
+        game: { t: 0, studio: { voice: () => 'sprachstudio' }, syncStart: () => 'Partypeople! Gebt mir eine 3482.', greet: () => log.push({ t: env.stateT, what: 'greet' }), waves: { ask: () => log.push({ t: env.stateT, what: 'wave-scene' }) }, waveAt: () => log.push({ t: env.stateT, what: 'wave-drive' }) },
       };
       const streamStart = new Function('env', `with (env) { ${fn[0]}; return streamStart; }`)(env);
       const tick = new Function('t', 'S', 'run', 'streamStart', scene[0]);
@@ -617,7 +617,7 @@ console.log('5. Intro: erst Wir sind live, dann Partypeople beim Winken:');
       const [ad] = r.at('adam');
       const [gr] = r.at('greet');
       const queued = r.at('queue');
-      ok(queued.length === 2 && queued[0].text === CHARGE_LINES.live && queued[1].text === 'Partypeople!' && queued.every((x) => x.prio), `${name}: Warteschlange ${JSON.stringify(queued)}`);
+      ok(queued.length === 2 && queued[0].text === CHARGE_LINES.live && queued[1].text === 'Partypeople! Gebt mir eine 3482.' && queued.every((x) => x.prio), `${name}: Warteschlange ${JSON.stringify(queued)}`);
       ok(r.at('studio').length === 1 && r.at('adam').length === 1 && r.at('greet').length === 1, `${name}: ${r.log.map((x) => x.what).join(', ')}`);
       ok(st && ad && gr && st.t < ad.t && near(gr.t, ad.t, 1e-9), `${name}: live ${st && st.t.toFixed(2)} s, Gruß ${ad && ad.t.toFixed(2)} s, Chat grüßt ${gr && gr.t.toFixed(2)} s`);
       // nichts vom Gruß vor der Meldung: kein Untertitel, kein Winken, kein Gruß des Chats
