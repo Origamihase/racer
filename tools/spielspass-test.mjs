@@ -68,7 +68,9 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const said = L.log.speak.filter((x) => x.who === 'studio' && x.t >= t3).map((x) => x.text);
     const ja = said.some((t) => lob.some((r) => r.test(t)));
     // (andere Stimmen: OMI, Navi, Durchsagen, auch das Studio selbst, etwa mit dem Lob des zweiten Manövers kurz davor)
-    const andere = L.log.speak.filter((x) => x.t >= t3 - 8 && x.t <= t3 + PRAISE.wait && !lob.some((r) => r.test(x.text)));
+    // (auch Mini Adam selbst: Sync-Code, „Five Jobs!“, Zwischenstopp – seine Stimme läuft über speech.say, nicht über
+    // die Untertitel der anderen)
+    const andere = [...L.log.speak, ...L.log.say.filter((x) => x.voice === 'adam')].filter((x) => x.t >= t3 - 8 && x.t <= t3 + PRAISE.wait && !lob.some((r) => r.test(x.text)));
     ok(ja || andere.length, `Saat ${seed}: Das Studio lobt die Serie nicht, obwohl niemand sonst spricht (${said.join(' | ')})`);
     if (ja) gelobt++;
   }
