@@ -1198,6 +1198,9 @@ function step(dt, { render = true, t } = {}) {
         // der Tempomat hält danach nichts von selbst: erst wieder, was der Spieler mit Strom erreicht (player.js cruiseSet)
         p.cruiseSet = null;
         game.update(dt, STOP_CTL, camera);
+        // (die Folge beginnt oft erst nach dem Bild der Fahrt, mit dem Halt der Welt: Der Knopf „Ladestopp einplanen“
+        // stünde sonst die ganze Folge da, und ein Tipp täte nichts – Audit 11 R8-C2)
+        if (stopBtn) stopBtn.classList.toggle('show', game.akku.stopOffer());
         // Wo ist Walte? Hupen, wenn er im Bild ist (die Hupe selbst bleibt in der Folge stumm)
         if (input.take('horn')) tvHorn();
         tvTick();
@@ -1224,6 +1227,7 @@ function step(dt, { render = true, t } = {}) {
         game.update(dt, KG_CTL, camera);
         kgTick();
         kgBtn.classList.toggle('show', !!game.automat);
+        if (stopBtn) stopBtn.classList.toggle('show', game.akku.stopOffer());
         if (game.automat) break;
         // vorbei: ab dem nächsten Bild fährt der Spieler, die Kamera ist schon seine
         updateCarMatrix();
