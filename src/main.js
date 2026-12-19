@@ -1591,7 +1591,13 @@ for (const art of ['pointerdown', 'keydown', 'touchend', 'click']) window.addEve
  * Läuft die Folge weiter, ersetzt das Standbild zur Sekunde ALBUM_PIC.t dieses.)
  */
 function leaveShot() {
-  if (tvRun.on && !tvRun.picDone) takeAlbumShot(tvRun, { sofort: true });
+  // (ein Fehler beim Zeichnen – die Bildschleife fängt ihn ebenso ab – darf den Zwischenstand danach nicht aufhalten:
+  // Audit 11 R2-V3, 19.12.2026 – sonst flog er aus pagehide, und der Stream seit dem letzten Zwischenstand war fort)
+  try {
+    if (tvRun.on && !tvRun.picDone) takeAlbumShot(tvRun, { sofort: true });
+  } catch (e) {
+    reportError(e, 'Standbild');
+  }
 }
 document.addEventListener('visibilitychange', () => {
   // im Hintergrund läuft requestAnimationFrame nicht, also den Ton direkt anhalten

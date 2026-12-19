@@ -242,6 +242,8 @@ async function bisFahrt(was) {
  *   UT-6  Neustart aus der Pause in den ersten Sekunden einer Folge BrunnenTV: Das Album bekommt ihr Standbild.
  *   B4    (Code-Audit 11) Die Seite wird in den ersten Sekunden einer Folge verborgen, eingefroren oder verlassen (F5,
  *         Tab zu): Das Standbild ist gleich gespeichert (vorher stand die Folge danach für immer ohne Bild im Album).
+ *   R2-V3 (Code-Audit 11, Runde 2) Scheitert dabei das Standbild (Fehler beim Zeichnen), schreibt die Seite ihren
+ *         Zwischenstand trotzdem (vorher flog der Fehler aus pagehide, und der Stream seit dem letzten Zwischenstand war fort).
  *   UT-5  Das Gamepad wählt in den Einstellungen einen Regler (↓) und verstellt ihn (← → am Steuerkreuz und am Stick).
  *   UT-4  Ändert sich die Punktdichte (Zoom, anderer Bildschirm), zeichnet das Spiel so scharf wie frisch geladen.
  *   UT-1  Grafik-Kontext verloren in der Startszene: Die Fahrt beginnt angehalten, „Weiter“ wartet auf den Kontext.
@@ -348,6 +350,48 @@ async function zustaende() {
     }, [art, ziel]);
     befund(weg.shot === folge.n && weg.stored === true && weg.pics === 1, `B4: ${art} in Folge ${folge.n} (bei ${inFolge.t} s): kein Standbild gespeichert (${JSON.stringify(weg)})`);
   }
+  // R2-V3 (Code-Audit 11, Runde 2): Scheitert das Standbild (ein Fehler beim Zeichnen, den die Bildschleife sonst in den
+  // Fehlerkasten legt), schreibt die Seite beim Verbergen, Einfrieren und Verlassen trotzdem ihren Zwischenstand
+  const vorV3 = fehler.length;
+  for (const [art, ziel] of [['pagehide', 'window'], ['freeze', 'document'], ['visibilitychange', 'document']]) {
+    const zw = await page.evaluate(([art, ziel]) => {
+      const at = () => JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1') || '{}').pending?.at ?? null;
+      const vor = at();
+      const r = __MA.renderer;
+      const echt = r.render;
+      r.render = () => {
+        throw new Error('Klick-Probe: Zeichenfehler');
+      };
+      // (verborgen: document.hidden kurz wahr, danach wieder sichtbar gemeldet – Ton und Radio laufen weiter)
+      if (art === 'visibilitychange') Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      const start = Date.now();
+      while (Date.now() === start);
+      let wurf = null;
+      try {
+        (ziel === 'window' ? window : document).dispatchEvent(new Event(art));
+      } catch (e) {
+        wurf = String(e);
+      }
+      r.render = echt;
+      const nach = at();
+      if (art === 'visibilitychange') {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+      }
+      return { vor, nach, wurf, pic: __MA.tvLauf.picDone, on: __MA.tv.on };
+    }, [art, ziel]);
+    befund(zw.on && !zw.pic && zw.nach !== null && zw.nach !== zw.vor, `R2-V3: ${art} in Folge ${folge.n}, Standbild scheitert: kein neuer Zwischenstand (${JSON.stringify(zw)})`);
+  }
+  // (der gewollte Fehler steht im Fehlerkasten – „Standbild“ – und einmal in der Konsole; danach den Kasten ausblenden,
+  // er läge sonst über den Knöpfen der nächsten Schritte)
+  const kastenV3 = await page.evaluate(() => [...document.querySelectorAll('.errbox-row')].map((r) => r.textContent).join(' | '));
+  const gewolltV3 = fehler.splice(vorV3).filter((f) => {
+    if (/Klick-Probe: Zeichenfehler/.test(f)) return true;
+    fehler.push(f);
+    return false;
+  });
+  befund(/Standbild: Klick-Probe: Zeichenfehler/.test(kastenV3) && gewolltV3.length === 1, `R2-V3: Das gescheiterte Standbild steht nicht im Fehlerkasten (Kasten „${kastenV3}“, ${gewolltV3.length}× in der Konsole)`);
+  await page.evaluate(() => document.querySelector('.errbox-close')?.click());
   await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-6): Neustart in der Folge');
   // (ein eigenes Standbild des Neustarts, nicht das von eben)
   const nachNeustart = await page.evaluate(() => (__MA.album.shot && __MA.album.shot !== window.__KP_WEG ? __MA.album.shot.n : null));
@@ -474,7 +518,7 @@ async function zustaende() {
 
   schritt = 'Zustände';
   for (const o of offen) console.error(`  ✗ ${o}`);
-  pruefe(!offen.length, `${offen.length} von 8 Zuständen halten nicht (oben)`);
+  pruefe(!offen.length, `${offen.length} von 9 Zuständen halten nicht (oben)`);
 }
 // (KLICK_AB=zustand: nur die Zustände, dann ist die Probe fertig)
 const NUR_ZUSTAENDE = new Error('nur die Zustände');
