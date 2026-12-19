@@ -68,7 +68,10 @@ export const CHEER = {
   challenge: [0.015, 20, 'job'], // Job erledigt
   megafon: [0.008, 10, 'spass'],
   mitleid: [0.04, 15, 'spass'], // Mitleidskauf in einem kleinen Laden (game/gags.js)
-  baustelle: [0.05, 40, 'manoever'], // durch die Baustelle, ohne eine Bake zu streifen (game/baustelle.js)
+  // durch die Baustelle, ohne eine Bake zu streifen (game/baustelle.js). (Audit 11 R13-C2, 19.12.2026: Der Anlass war
+  // 'manoever' – danach sagte das Sprachstudio „So knapp überholt, das lieben sie.“, obwohl niemand überholt wurde. Ohne
+  // Kratzer durch die Gasse ist eine saubere Fahrt.)
+  baustelle: [0.05, 40, 'sauber'],
   wetteGewonnen: [0.04, 40, 'spass'], // eine Spontan-Wette gewonnen (game/wetten.js)
   kaugummi: [0.03, 25, 'spass'], // eine Runde am Kaugummiautomaten (game/kaugummi.js)
   scambetrug: [0.01, 10, 'spass'], // Münze weg, nichts kam: Der Chat liebt den Scambetrug
@@ -151,6 +154,12 @@ const BIG_BIDS = [[10, 100], [15, 150], [20, 150], [25, 200], [33.33, 250], [50,
  * Takt-Leiter steigt je Gebot um Euro / ladder: Danach ist es so lange still wie nach einem großen Gebot. Er kommt nur
  * zu einem gut gelaunten Chat (Stimmung ab mood).
  */
+// Der Auftakt einer Runde ab der zweiten (newRound): Meist bricht nach der Ankunft das Bieter-Chaos los, in einem Teil
+// der Runden (anders) bietet stattdessen erst einer den Zehner, und nach nah Sekunden folgt ein Bieterduell, BontanaBack
+// (mit seinen Grenzen BONTANA) oder ein großes Gebot (gross: dessen Anteil) – sonst kam nach Runde 1 fast nur noch Chaos (Audit 11 R25, 19.12.2026: je
+// Stunde 0–0,3 Duelle, 0–0,8 BontanaBack, kein großes Gebot; der Zuschlag an der Ausfahrt fällt vor dem nächsten
+// ruhigen Gebot).
+export const AUFTAKT = { anders: 0.3, gross: 0.2, nah: [10, 25] };
 export const BONTANA = {
   name: 'BontanaBack',
   from: 3, chance: 0.35, max: 2, bids: [3, 5], five: 0.4, gap: [3, 5], mood: 0.6,
@@ -528,8 +537,10 @@ export class Economy {
   newRound(first = false) {
     this.round = first ? 1 : this.round + 1;
     // (gut gelaunt bieten nach einer Ankunft mehr mit, verstimmt nur wenige: bei Stimmung 0,8 etwa 7, bei 0,3 etwa 4)
-    const chaos = first ? this.int(7, 11) : Math.max(1, Math.round(this.int(5, 9) * clamp(this.#mood + 0.25, 0.4, 1.2)));
-    this.bids = { n: 0, chaos, duel: 0, calm: 0, quiet: false, level: 0, next: 0, bontana: 0, bontanaK: 0 };
+    // (ab der zweiten Runde beginnt ein Teil ohne Chaos: AUFTAKT)
+    const auftakt = !first && this.chance(AUFTAKT.anders);
+    const chaos = auftakt ? 0 : first ? this.int(7, 11) : Math.max(1, Math.round(this.int(5, 9) * clamp(this.#mood + 0.25, 0.4, 1.2)));
+    this.bids = { n: 0, chaos, duel: 0, calm: 0, quiet: false, level: 0, next: 0, bontana: 0, bontanaK: 0, auftakt };
   }
 
   /** Das kleinste Gebot und der kleinste Schritt: 10 €. */
@@ -552,22 +563,27 @@ export class Economy {
    * findet sich jemand, der noch einen drauflegt (jeder zahlt sein ganzes Gebot, zurück gibt es nichts). Ab und zu
    * schaukeln sich zwei im Duell hoch, ganz selten setzt jemand mit einem großen Gebot ein Zeichen; danach ist
    * erst einmal Ruhe.
-   * @param {{bid:number, drive?:number, opening?:boolean}} state aktueller Preis in Euro; drive: Sekunden Fahrt bis
+   * @param {{bid:number, drive?:number, opening?:boolean, entfaellt?:boolean}} state aktueller Preis in Euro; drive: Sekunden Fahrt bis
    *   zum neuen Ziel, wie das Navi sie kennt. Liegt das Ziel Minuten entfernt, wächst die Ruhe mit der Fahrzeit
    *   (stretch, siehe CALM_DRIVE) – wer
    *   zügig fährt, kommt so oft an, bevor wieder jemand überbietet, aber nie sicher. opening: die erste Runde des
    *   Streams läuft noch – dann richtet sich die Ruhe allein nach der Fahrzeit (OPENING_CALM, OPENING_AGAIN), und
    *   ein Duell beginnt nicht.
    *   increment ist ein Vielfaches von 10 €; die Ruhe rechnet mit der Takt-Leiter der Runde (bids.level) statt mit dem
-   *   Preis in Euro.
+   *   Preis in Euro. entfaellt: Das zuletzt geplante Gebot fiel nicht, dieser Plan ersetzt es (ein Rennen endet an der
+   *   Überfahrt, ziel.js rennenEndet; das Glücksrad setzt ein Ziel ohne Gebot, wheelTarget) – die Takt-Leiter steigt
+   *   dann nicht um seine Stufe.
    * @returns {{increment:number, delay:number, kind:'chaos'|'step'|'duel'|'big'|'bontana', first?:boolean, last?:boolean,
    *   stretch?:number}} first: erstes Gebot einer Runde, eines Duells bzw. BontanaBacks Auftritt · last: sein letztes
    *   Gebot · stretch: um diesen Faktor ist die Ruhe gestreckt
    */
-  nextBid({ bid = 0, drive = 0, opening = false } = {}) {
+  nextBid({ bid = 0, drive = 0, opening = false, entfaellt = false } = {}) {
     const B = this.bids;
-    // das zuletzt geplante Gebot steht inzwischen: Die Takt-Leiter steigt um seine Stufe
-    B.level = cent(B.level + B.next);
+    // das zuletzt geplante Gebot steht inzwischen: Die Takt-Leiter steigt um seine Stufe – nicht, wenn es entfällt
+    // (Code-Audit 11 R22-D1, 19.12.2026: Bis dahin setzte cutRace die Stufe auf 0, auch beim Zuschlag; rollte der Wagen
+    // danach am Brunnen vorbei, fiel das geplante Gebot doch, ohne dass die Leiter stieg. Und das Glücksrad hob sie um
+    // ein Gebot, das nie fiel)
+    if (!entfaellt) B.level = cent(B.level + B.next);
     const act = clamp(Math.sqrt(this.activity()), 0.75, 1.4);
     const plan = { increment: 0, delay: 0, kind: 'step' };
     let step = STEP;
@@ -592,9 +608,13 @@ export class Economy {
       plan.delay = this.rand(2.6, 5.5);
       B.duel--;
       if (B.duel === 0) B.quiet = true;
+    } else if (B.auftakt && B.n === 0) {
+      // der Auftakt ohne Chaos: Auch diese Runde beginnt beim Zehner (STEP), das Besondere kommt gleich danach
+      plan.delay = this.rand(6, 9);
     } else {
       const r = this.rnd();
       const m = this.#mood;
+      const auftakt = B.auftakt;
       let quiet = false;
       if (this.#bontanaRoll(opening)) {
         plan.kind = 'bontana';
@@ -602,11 +622,11 @@ export class Economy {
         step = this.#bontanaStep(bid, 0, false);
         B.bontana = this.chance(BONTANA.five) ? BONTANA.bids[1] - 1 : BONTANA.bids[0] - 1;
         B.bontanaK = 1;
-      } else if (r < 0.04 + 0.07 * m) {
+      } else if (auftakt ? this.chance(AUFTAKT.gross) : r < 0.04 + 0.07 * m) {
         plan.kind = 'big';
         step = this.pick(BIG_BIDS);
         quiet = true;
-      } else if (!opening && r < 0.25 + 0.21 * m) {
+      } else if (!opening && (auftakt || r < 0.25 + 0.21 * m)) {
         // (kein Duell in der ersten Runde: Seine zwei Ziele stehen fest, während der Wagen weiterfährt – eines davon
         // läge bald hinter ihm, und dort zählen nur nahe Orte)
         plan.kind = 'duel';
@@ -622,8 +642,14 @@ export class Economy {
         plan.stretch = Math.pow(drive / CALM_DRIVE, CALM_GROW);
         plan.delay = Math.min(plan.delay * plan.stretch, Math.max(plan.delay, CALM_MAX * drive));
       }
+      // (das Besondere des Auftakts kommt gleich nach dem Zehner, nicht erst nach der Ruhe)
+      if (auftakt) {
+        plan.delay = this.rand(AUFTAKT.nah[0], AUFTAKT.nah[1]);
+        delete plan.stretch;
+      }
       B.quiet = quiet;
       B.calm++;
+      B.auftakt = false;
     }
     plan.increment = step[1];
     B.next = step[0];
@@ -673,9 +699,9 @@ export class Economy {
   }
 
   /**
-   * Zuschlag (Game.zuschlag, fünf Kilometer vor dem Brunnen): Ein laufendes Bieterrennen – Chaos, Duell,
-   * BontanaBack – endet hier, der Rest seiner Gebote entfällt; danach ist Ruhe wie nach einem großen Gebot. Gibt
-   * zurück, ob noch Gebote des Rennens ausstanden.
+   * Zuschlag (Game.zuschlag, fünf Kilometer vor dem Brunnen) oder Überfahrt (Game.rennenEndet): Ein laufendes
+   * Bieterrennen – Chaos, Duell, BontanaBack – endet hier, der Rest seiner Gebote entfällt; danach ist Ruhe wie nach
+   * einem großen Gebot. Gibt zurück, ob noch Gebote des Rennens ausstanden.
    */
   cutRace() {
     const B = this.bids;
@@ -684,6 +710,8 @@ export class Economy {
     B.duel = 0;
     B.bontana = 0;
     B.quiet = true;
+    // (das schon geplante nächste Gebot bleibt geplant, B.next mit ihm: Beim Zuschlag fällt es noch, wenn der Wagen am
+    // Brunnen vorbeirollt (tickHalt); an der Überfahrt plant rennenEndet neu, mit nextBid({ entfaellt: true }))
     return open;
   }
 

@@ -7,7 +7,8 @@
 // 1. Kein Gebot nennt einen Ort, an dessen Brunnen der Wagen in diesem Stream schon stand, oder den Startort.
 // 2. Ziel-Takt (seit 19.12.2026, navi.js TAKT; der Eigentümer: „Über 20min sollte eine Fahrt zum nächsten Ziel nicht
 //    dauern - außer man verfahrt sich :)“): Die Runden nach der ersten dauern beim zügigen und mittleren Fahrer
-//    10 bis 20 Minuten, kaum eine länger; und sie werden mit dem Stream etwas länger (die Wunschzeit wächst).
+//    10 bis 20 Minuten, kaum eine länger; und der Chat will mit dem Stream weiter (die Wunschzeit wächst: in derselben
+//    Lage später weiter als in der Etappe 1), ohne dass die erreichten Ziele kürzer werden.
 // 3. Mischung: Die Gebote streuen über den Takt (nah und weiter), kaum eins liegt außerhalb.
 // 4. Weiterziehen: Selten liegt ein erreichtes Ziel im Umkreis eines früheren Ziels dieses Streams (oder des Startorts).
 // 5. Album: Wer in früheren Streams schon an einem Brunnen BrunnenTV gemacht hat, kommt im nächsten Stream seltener
@@ -18,7 +19,7 @@
 //    ein Viertel jeder Fähre, ohne Flüge); die Grenzen 2. bis 4. gelten für die Gebote ohne Flug.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
-import { ETAPPEN, TAKT, etappeKm, etappeSecs, bidKm, bidSecs } from '../src/game/navi.js';
+import { ETAPPEN, TAKT, etappeKm, etappeSecs, bidKm, bidSecs, taktFenster } from '../src/game/navi.js';
 
 // (40 statt 24 Streams seit 06.12.2026: Mit 24 schwankte der Median der späten Etappen je nach Fahrweise um die Grenze
 // von 100 km – 97 bei Keim 500, 109 und 122 bei 600 und 700; mit 40 liegt er stabil darüber)
@@ -34,13 +35,15 @@ const LOG = process.argv[4] === 'log';
 const GRENZEN = {
   runde: [10, 17], // Median der Runden ab Etappe 1 (zügig und mittel) in Minuten (gemessen 19.12.2026: 14,6)
   lang: 0.05, // höchstens so viele dieser Runden über 20 Minuten (gemessen 0 bis 3 %)
-  // Median der Fahrzeit (Sekunden im Tempo des Navis, vom vorigen Ziel) der Etappen 4–6 mindestens so viel mal 1–2. Seit
-  // dem Ziel-Takt (19.12.2026, 10 bis 20 Minuten je Ziel) wächst die Wunschzeit nur noch innerhalb des Takts, und die
-  // Mediane liegen nah beieinander (gemessen 1,03 bis 1,08 je nach Zufall der übrigen Ereignisse, in der CI am
-  // 19.12.2026 auch 0,995): Die späten Etappen dürfen nicht merklich kürzer werden. PR 277 (veraltet-test) verschiebt
-  // nur den Zufall und maß 0,927 bis 0,95 bei den Keimen 500, 600 und 700 – auch mit seinen beiden Änderungen am
-  // Verhalten abgeschaltet (0,927 und 0,936), also Streuung, kein Effekt; main liegt bei 700 ebenfalls nah an 0,95.
-  steigt: 0.9,
+  // Steigerung (Audit 11, Befund Steigerung): Bis dahin musste der Median der Fahrzeit der erreichten Ziele der Etappen
+  // 4–6 das 1,05-fache der Etappen 1–2 sein. Die Wunschzeit wächst um ein Fünftel, die Gewichte der Bieter im Fenster
+  // des Takts (taktFenster) aber nur um knapp 6 %, nach der Nachrechnung der Runde (TAKT reserve) um knapp 3 %: Über
+  // acht Läufe (main 75dfd7d und Audit-Zweig edab3d8, Rüttel 0 bis 3) lag das Verhältnis der erreichten Ziele zwischen
+  // 0,945 und 1,061, je Lauf ±0,02 bis ±0,04 (Bootstrap über die Streams) – die Grenze stand mitten in der Streuung,
+  // auf main fiel der Prüfstand unter Rüttel 1, 2 und 3 durch (der Ziel-Takt vom 19.12.2026 senkte die Grenze darum auf
+  // 0,95; die CI maß dort auch 0,995). Seitdem zweierlei:
+  steigt: 1.03, // Median über alle Gebote der Etappen 4–6: mittlere Fahrzeit nach den Gewichten der Bieter in genau dieser Lage, geteilt durch dieselbe mit der Wunschzeit der Etappe 1 (steigerung; gemessen 1,057, ohne Steigerung 1,000)
+  kuerzer: 0.85, // die erreichten Ziele: Median der Etappen 4–6 mindestens so viel mal 1–2 (gemessen 0,945 bis 1,061, siehe oben)
   streuung: 180, // Abstand zwischen dem 10. und 90. Perzentil der Fahrzeit der Gebote ab Etappe 1 in s (gemessen 385)
   weit: 0.06, // höchstens so viele über TAKT.max (nur, wo kaum ein Ort im Takt liegt)
   zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
@@ -71,6 +74,48 @@ const fmt = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') :
 const umkreis = (k) => Math.min(ETAPPEN.neuland.km[1], Math.max(ETAPPEN.neuland.km[0], ETAPPEN.neuland.part * etappeKm(k)));
 
 /**
+ * Steigerung in der Lage selbst (2.): Wohin will der Chat jetzt, in der Etappe des Streams, und wohin in genau
+ * derselben Lage (Ort, Weg, Budget der Runde, besuchte Orte) mit der Wunschzeit der Etappe 1? Liefert das Verhältnis
+ * der mittleren Fahrzeit (bidSecs, nach den Gewichten von candidates; ohne die Bieter für Übersee), ohne und mit der
+ * Grenze, mit der pickBidTarget nachrechnet. Ein Verhältnis je Gebot statt der Fahrzeit der Gebote selbst: Ohne den
+ * Wurf, welcher Ort es wird, streut es kaum (Median 1,056 bis 1,060 über acht Läufe). Würfelt nicht und ändert den
+ * Stream nicht: Liste, Schlüssel und Gewichte von candidates werden danach zurückgestellt (neu gerechnet statt
+ * zurückgestellt, verliefen die Streams anders – die Liste hält ihren Stand zwischen zwei Rechnungen).
+ */
+function steigerung(nv) {
+  const D = nv.trip.distances();
+  const cap = taktFenster(nv.budget).hi - TAKT.reserve;
+  const mittel = (etappe) => {
+    nv.etappe = etappe;
+    let w = 0;
+    let ws = 0;
+    let wk = 0;
+    let wsk = 0;
+    for (const t of nv.candidates()) {
+      const to = D.toPlace(t.place);
+      if (to.flights > 0) continue;
+      const x = bidSecs(to);
+      w += t.weight;
+      ws += t.weight * x;
+      if (x <= cap) {
+        wk += t.weight;
+        wsk += t.weight * x;
+      }
+    }
+    return [ws / w, wsk / wk];
+  };
+  const e = nv.etappe;
+  const vorher = { list: nv.list, key: nv.listKey, w: nv.targets.map((t) => t.weight) };
+  const a = mittel(e);
+  const b = mittel(1);
+  nv.etappe = e;
+  nv.list = vorher.list;
+  nv.listKey = vorher.key;
+  nv.targets.forEach((t, i) => (t.weight = vorher.w[i]));
+  return [a[0] / b[0], a[1] / b[1]];
+}
+
+/**
  * Ein Stream: Liefert die erreichten Ziele (Ortsindex, Etappe, Kartenkilometer vom vorigen Ziel, Minuten der Runde)
  * und die Gebote (Kartenkilometer von dort, wo der Wagen gerade war).
  */
@@ -79,11 +124,12 @@ function stream(driver, seed, album = null) {
   const g = sim.game;
   const nv = g.navi;
   const been = new Set([sim.trip.home]);
-  const out = { legs: [], bids: [], empty: 0, home: sim.trip.home, flog: false };
+  const out = { legs: [], bids: [], wunsch: [], empty: 0, home: sim.trip.home, flog: false };
   const overbid = nv.overbid.bind(nv);
   nv.overbid = (s, bidder, inc, target) => {
     const to = sim.trip.distances().toPlace(target.place);
     out.bids.push({ km: bidKm(to), secs: bidSecs(to), flug: to.flights > 0, etappe: nv.etappe, place: target.place });
+    if (!nv.opening && nv.etappe >= 4 && nv.etappe <= 6) out.wunsch.push(steigerung(nv));
     ok(!been.has(target.place), `Keim ${seed}: Gebot auf ${target.name}, dort stand der Wagen schon (oder der Stream begann dort)`);
     return overbid(s, bidder, inc, target);
   };
@@ -129,7 +175,9 @@ ok(minR >= GRENZEN.runde[0] && minR <= GRENZEN.runde[1], `Runden (zügig, mittel
 ok(lang <= GRENZEN.lang, `${fmt(100 * lang)} % der Runden (zügig, mittel) über 20 Minuten (erlaubt ${100 * GRENZEN.lang} %)`);
 const secsF = q(by(1, 2).map((l) => l.secs), 0.5);
 const secsS = q(by(4, 6).map((l) => l.secs), 0.5);
-ok(secsS >= GRENZEN.steigt * secsF, `Keine Steigerung: Etappen 4–6 im Median ${fmt(secsS)} s Fahrt, Etappen 1–2 ${fmt(secsF)} s`);
+ok(secsS >= GRENZEN.kuerzer * secsF, `Die Ziele werden kürzer: Etappen 4–6 im Median ${fmt(secsS)} s Fahrt, Etappen 1–2 ${fmt(secsF)} s`);
+const wunsch = [0, 1].map((i) => q(runs.flatMap((r) => r.wunsch.map((x) => x[i])).filter(Number.isFinite), 0.5));
+ok(wunsch[0] >= GRENZEN.steigt, `Keine Steigerung: In derselben Lage will der Chat in den Etappen 4–6 im Median nur das ${fmt(wunsch[0], 3)}-fache der Fahrzeit der Etappe 1`);
 
 // 3. Mischung der Gebote (ab Etappe 1; die erste Runde bietet nur auf nahe Orte, OPENING) – ohne die Flüge (7.)
 const alle = runs.flatMap((r) => r.bids.filter((b) => b.etappe >= 1));
@@ -209,6 +257,7 @@ for (let k = 1; k <= 8; k++) {
 }
 console.log(`Zielwahl: ${N} Streams zu ${MIN} min in ${fmt((Date.now() - t0) / 1000)} s · ${ank} Ankünfte (${fmt(ank / N / (MIN / 60), 1)}/h), ${doppelt} doppelt`);
 console.log(`  Etappen (Median Fahrzeit im Tempo des Navis vom vorigen Ziel / Dauer der Runde): ${zeile.join(' · ')}`);
+console.log(`  Steigerung: in derselben Lage will der Chat in den Etappen 4–6 im Median das ${fmt(wunsch[0], 3)}-fache der Fahrzeit der Etappe 1 (nach dem Fenster der Runde ${fmt(wunsch[1], 3)}), erreicht Etappen 4–6 zu 1–2 ${fmt(secsS / secsF, 3)}`);
 console.log(`  Runden zügig und mittel: Median ${fmt(minR, 1)} min, 90 % ${fmt(q(flott.map((l) => l.min), 0.9), 1)} min, längste ${fmt(Math.max(...flott.map((l) => l.min)), 1)} min, über 20 min ${fmt(100 * lang)} % · alle Fahrer: Median ${fmt(q(legs.map((l) => l.min), 0.5), 1)} min, längste ${fmt(Math.max(...legs.map((l) => l.min)), 1)} min`);
 console.log(`  Gebote ab Etappe 1: ${bids.length}, über ${TAKT.max} s ${fmt(100 * weit, 1)} %, Median ${fmt(q(bids.map((b) => b.secs), 0.5))} s (10 % ${fmt(q(bids.map((b) => b.secs), 0.1))}, 90 % ${fmt(q(bids.map((b) => b.secs), 0.9))})`);
 console.log(`  Weiterziehen: ${zurueck} von ${zaehl} Zielen im Umkreis eines früheren (${fmt((100 * zurueck) / zaehl)} %) · Album: ${AN} Streams nach je drei früheren, Gebote auf frühere Orte mit Album ${fmt((100 * gMit) / AN, 1)} %, ohne ${fmt((100 * gOhne) / AN, 1)} %, Wiederkehr mit Album ${mit}, ohne ${ohne} (von ${ziele} Zielen) · Akku leer: ${leer} s`);

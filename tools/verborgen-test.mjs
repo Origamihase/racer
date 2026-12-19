@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { Speech } from '../src/speech.js';
 import { Radio, RADIO } from '../src/radio.js';
 import { Audio } from '../src/audio.js';
+import { mainSource } from './lib/main-source.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -23,6 +24,7 @@ const ok = (cond, msg) => {
 };
 
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+const mainSourceText = mainSource();
 const hoerer = /document\.addEventListener\('visibilitychange', \(\) => \{\n([\s\S]*?)\n\}\);/.exec(main);
 const pauseFn = /\nfunction pause\(\) \{\n([\s\S]*?)\n\}/.exec(main);
 ok(hoerer && pauseFn, 'main.js: Hörer visibilitychange oder function pause() nicht gefunden – Muster anpassen');
@@ -30,6 +32,9 @@ ok(hoerer && pauseFn, 'main.js: Hörer visibilitychange oder function pause() ni
 const endHere = /\n    endHere: \(\) => \{\n([\s\S]*?)\n    \},/.exec(main);
 const resumeFn = /\nfunction resume\(\) \{\n([\s\S]*?)\n\}/.exec(main);
 ok(endHere && resumeFn, 'main.js: Haken endHere oder function resume() nicht gefunden – Muster anpassen');
+
+// (pause() fragt seit PR 270 im ruhigen Moment nach, ob Verena live ist – src/verena.js; hier ohne Netz: nichts)
+globalThis.verenaPruefen = () => {};
 
 /** Den Hörer aus main.js mit den Teilen in scope ausführen (pause wie in main.js, paused und state aus scope). */
 const lauf = (scope) => {
@@ -213,6 +218,24 @@ if (hoerer && pauseFn) {
       lauf(scope);
       ok(!el.paused, `${state}, Streamende aus einem anderen Tab: Nach der Rückkehr spielt das freigegebene Lied nicht`);
       speech.stopAll();
+    }
+    // Die Pause öffnet nur in der Fahrt eines laufenden Streams: nicht über einem beendeten. Nach „Stream beenden“ steht
+    // die Fahrt bis zum nächsten Bild noch in 'drive'; ein pause() dazwischen (dieser Hörer, Vollbild-Ende,
+    // Kontextverlust – alle über function pause, die einzige Stelle, die die Pause öffnet) stellte die Pause über den
+    // beendeten Stream, und „Neustart“ daraus buchte ihn nie (Code-Audit 11 R19-D1, 19.12.2026: Keim 3, 956,30 € weg).
+    {
+      ok((mainSourceText.match(/menus\.show\('pause'/g) || []).length === 1 && (mainSourceText.match(/\bpaused = true/g) || []).length === 1, "main.js: Die Pause öffnet nicht mehr nur in function pause – Prüfung anpassen");
+      for (const state of ZUSTAENDE) {
+        for (const over of [null, { reason: 'quit' }]) {
+          for (const paused of [false, true]) {
+            let gezeigt = 0;
+            const scope = { state, paused, game: { over }, input: { releaseAll() {} }, speech: { pause() {} }, menus: { show: (n) => n === 'pause' && gezeigt++ } };
+            new Function('scope', `with (scope) { ${pauseFn[1]} }`)(scope);
+            const soll = state === 'drive' && !over && !paused;
+            ok(gezeigt === (soll ? 1 : 0) && scope.paused === (soll || paused), `pause() in ${state}${over ? ', Stream beendet' : ''}${paused ? ', schon in der Pause' : ''}: ${gezeigt}-mal geöffnet, paused ${scope.paused} (soll ${soll ? 'öffnen' : 'nichts tun'})`);
+          }
+        }
+      }
     }
     // Gegenprobe: ein Hörer, der die Sprachausgabe nur über pause anhält (der Stand vor R10-T1), fällt im Abspann auf
     {

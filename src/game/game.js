@@ -56,6 +56,11 @@ export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
  */
 /** So viele Sekunden darf Mini Adams Megafon (Taste H) warten, bis ein laufender Satz fertig ist; danach entfällt es. */
 export const MEGAFON_STALE = 5;
+/**
+ * So viele Sekunden nach ihrem Gong beginnt OMIs Satz (Game.say): omi ihr Satz, navi die Navi-Durchsage. Früher kann
+ * auch eine Richtigstellung der Ausfahrt (ziel.js exitFix) nicht beginnen.
+ */
+export const GONG = { omi: 0.35, navi: 1.3 };
 export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
 /**
  * Ein Stream, der von selbst endet (Game.endNach), wartet auf seinen Abschiedssatz: alle poll Sekunden nachsehen, ob er
@@ -325,7 +330,10 @@ export class Game {
     // Einschaltquote (QUOTE_DT): Zuschauer je Schritt mit ihrer Sendezeit (a) und die Folgen mit ihrer Sendezeit, für
     // die Kurve im Abspann. (Audit 9, Befund ZA2/ZT5, 16.12.2026: Die Kurve lief in Spielsekunden – im selben Abspann
     // „Sendezeit 8 h 50 min“, die Achse darüber endete bei „1:15 h“. Die Sendezeit ist die Reiseuhr, airtime.)
-    this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0 };
+    // (max: die höchste Zahl seit dem letzten Wert – jeder Wert ist die Spitze seines Schritts, so trifft die Kurve die
+    // Zuschauer-Spitze der Statistik daneben. Code-Audit 11 R26-Z2, 19.12.2026: Ein Wert je Schritt verfehlte sie, und der
+    // Abspann nannte an der Kurve „Spitze 29.439“, in der Statistik „Zuschauer-Spitze 29.617“)
+    this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0, max: 0 };
     this.recordShown = false;
     this.lastHorn = -99;
     // die haarscharfen Manöver der letzten MANOEUVRE.window Sekunden (Spielzeit), für die Serie
@@ -457,9 +465,11 @@ export class Game {
     this.roundNew = false;
     this.townT = 0; // Sekunden im Zielort der ersten Runde (updateNavi)
     this.crossWas = false; // stand im letzten Bild eine Überfahrt fest (updateNavi: frische Pause drüben)
+    this.siegenGegen = false; // ein Gegengebot auf das Siegen-Gebot steht aus (updateNavi; zwischenTick wartet darauf)
     // Auktion (AUKTION): offen – Gebote ändern das Ziel · fest – Zuschlag erteilt, bis zur Ankunft ändert sich nichts
     // · folge – am Brunnen · fenster – nach der Folge, bis zum ersten Gebot oder bis until · aus – niemand hat
-    // geboten, der Stream endet; said: das Ziel, das OMI zuletzt angesagt hat
+    // geboten, der Stream endet; said: was OMI zuletzt angesagt hat – Ziel, Bieter und Betrag, und ob die Durchsage
+    // schon begonnen hat ({ t, wer, gebot, gesagt }, ziel.js announceTarget)
     this.auction = { phase: 'offen', said: null, until: 0, warned: false };
     this.traffic.reset();
     this.traffic.populate(0, p.speed);
@@ -511,14 +521,15 @@ export class Game {
 
   /**
    * main.js: Mini Adams „Partypeople! Gebt mir eine …“ beginnt (nach „Wir sind live.“, dur: wie lange er spricht) – der
-   * Chat grüßt zurück, und nach dem Delay des Streams kommt der Sync-Code (syncStart).
+   * Chat grüßt zurück, und nach dem Delay des Streams kommt der Sync-Code (syncStart). still: so viele Sekunden steht die
+   * Spielzeit von jetzt an noch still (der Rest der Startszene, scenes/start.js) – der Delay zählt ab seinem Satz.
    */
-  greet(dur = 2) {
+  greet(dur = 2, still = 0) {
     this.helloSaid = true;
     this.helloHeld.forEach((line, i) => this.later(0.6 + 0.6 * i, () => this.chat(line)));
     this.helloHeld.length = 0;
     if (this.sync?.start) {
-      this.syncChat(this.sync.start, dur);
+      this.syncChat(this.sync.start, dur - still);
       this.sync.start = null;
     }
   }
@@ -543,21 +554,32 @@ export class Game {
     // höchstens SYNC_CODE.warten Sekunden; bis 19.12.2026 fiel sein Ruf mit Vorrang gleich hinter das Ende einer
     // Durchsage, gefunden vom Prüfstand testlauf6)
     const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
-    if (laut && warten < SYNC_CODE.warten) {
+    // (bremst der Wagen am Brunnen zum Halt, wartet er ebenso – gleich beginnt dort die Folge: Sein Ruf ginge in ihren
+    // Anfang über, und der Chat schriebe die Zahl mitten in die Folge; danach entfällt er wie in jeder Szene. Rollt der
+    // Wagen am Brunnen vorbei, ruft er. Wie Studio, Durchsagen und Aktionen; Code-Audit 11 R21-D1, 19.12.2026: in zwei
+    // von vier simulierten Streams rief er 3 s vor „Willkommen bei BrunnenTV“, alle Antworten kamen in der Folge)
+    const halt = !!(this.halt || this.navi.stopping);
+    if ((laut || halt) && warten < SYNC_CODE.warten) {
       this.later(1, () => this.syncRuf(warten + 1));
       return;
     }
+    if (halt) return;
     const code = syncCode(this.sync.codes);
     const text = fillTemplate(SYNC_CODE.say, { code });
     let line = null;
     // (wie jede Stimme: Das Sprachstudio fängt nichts Neues an, eine Sprachdurchsage wartet, das Radio wird leise)
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
+    // (wartet der Ruf in der Sprachausgabe hinter einem Satz, und bis dahin beginnt eine Szene – Kaugummiautomat,
+    // Laden –, entfällt er: wortlaut null. Code-Audit 11 R25-M1, 19.12.2026: onStart kehrte nur zurück, der Satz lief
+    // trotzdem – Mini Adam rief den Code ohne Untertitel in die Szene, und niemand schrieb ihn zurück; wie R24-D1)
+    const frei = () => !this.tv && !this.charging && !this.automat;
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,
+      wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
-        if (this.tv || this.charging || this.automat) return;
+        if (!frei()) return;
         this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
         line = this.ui.adam(text, d + 0.8);
         this.syncChat(code, d);
@@ -605,6 +627,39 @@ export class Game {
   // --- Hilfen --------------------------------------------------------------
   later(delay, fn) {
     this.queue.push({ at: this.t + delay, fn });
+  }
+
+  /**
+   * Geld, das schon feststeht (euro), kommt mit seiner Zeile etwas später – die Ortsspenden der Runde, eine gewonnene
+   * Wette, ein gehaltenes Versprechen: Endet der Stream vorher, bucht end() es noch (zahltAus), und der Zwischenstand
+   * (interim) zählt es mit. (Code-Audit 11 R26-Z3, 19.12.2026: Nach end() läuft die Warteschlange nicht mehr – die
+   * Rundenzeile hatte „Einnahmen +3.034 €“ samt Ortsspenden gezeigt, der Rand „Wette gewonnen! … zahlt 10 €“, der
+   * Abspann buchte sie nie.)
+   */
+  laterGeld(delay, euro, fn) {
+    this.queue.push({ at: this.t + delay, fn, geld: euro });
+  }
+
+  /** Was laterGeld noch zahlen wird (Euro). */
+  get geldOffen() {
+    let sum = 0;
+    for (const q of this.queue) if (q.geld > 0) sum += q.geld;
+    return sum;
+  }
+
+  /** Das Geld der Warteschlange jetzt buchen (end): jede Zahlung kommt dran, auch wenn eine davor wirft. */
+  zahltAus() {
+    for (let k = 0; k < 4 && this.queue.some((q) => q.geld > 0); k++) {
+      const due = this.queue.filter((q) => q.geld > 0);
+      this.queue = this.queue.filter((q) => !(q.geld > 0));
+      for (const q of due) {
+        try {
+          q.fn();
+        } catch (e) {
+          reportError(e, 'Bild');
+        }
+      }
+    }
   }
 
   chat(text, name = viewerName(), opts = {}) {
@@ -786,7 +841,7 @@ export class Game {
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
     // (die Navi-Durchsage beginnt nach ihrem Gong)
-    if (this.running) this.later(navi ? 1.3 : 0.35, go);
+    if (this.running) this.later(navi ? GONG.navi : GONG.omi, go);
     else go();
   }
 
@@ -895,7 +950,7 @@ export class Game {
    */
   thrill(kind, what) {
     const v = this.eco.thrill(kind);
-    if (v) this.later(rand(0.9, 2), () => this.donate(viewerName(), v, what));
+    if (v) this.laterGeld(rand(0.9, 2), v, () => this.donate(viewerName(), v, what));
   }
 
   // ------------------------------------------------------------------------
@@ -1328,6 +1383,8 @@ export class Game {
     this.akku.cutShort();
     // mitten am Kaugummiautomaten: Bezahlt ist, was gezogen ist
     this.kaugummi.cutShort();
+    // Geld, das schon feststeht und nur auf seine Zeile wartet (laterGeld), kommt noch in die Kasse
+    this.zahltAus();
     const km = p.s / 1000; // der Beruf des Tages richtet sich nach den Metern der Straße (keine Zahl auf dem Schirm)
     this.over = {
       reason,
@@ -1336,7 +1393,7 @@ export class Game {
       route: this.route.finish(this.odometer),
       air: this.airtime,
       // die Einschaltquote des Streams (Kurve im Abspann)
-      quote: { dt: this.quote.dt, v: [...this.quote.v, Math.round(this.viewers)], a: [...this.quote.a, Math.round(this.airtime)], tv: this.quote.tv.slice(), t: this.airtime },
+      quote: { dt: this.quote.dt, v: [...this.quote.v, Math.round(Math.max(this.quote.max, this.viewers))], a: [...this.quote.a, Math.round(this.airtime)], tv: this.quote.tv.slice(), t: this.airtime },
       // (mit Vorzeichen: Die Schäden können mehr kosten, als der Stream eingebracht hat)
       money: Math.round(this.money * 100) / 100,
       breakdown: { ...this.breakdown },
@@ -1385,7 +1442,8 @@ export class Game {
     // der Strom eines laufenden Ladestopps (end bucht ihn so, Akku.cutShort)
     open += this.akku.openCharge();
     return {
-      money: Math.round((this.money - open) * 100) / 100,
+      // (… und dazu das Geld, das schon feststeht und end noch bucht: laterGeld)
+      money: Math.round((this.money - open + this.geldOffen) * 100) / 100,
       distance: this.odometer,
       peakViewers: Math.round(this.peakViewers),
       naviReached: this.stats.naviReached,

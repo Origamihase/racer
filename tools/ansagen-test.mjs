@@ -6,7 +6,7 @@
 //   tools/stream-sim.mjs).
 // - Auktion: Gebote ändern das Ziel nur bis AUKTION.lock Navi-Kilometer vor dem Brunnen, dann fällt der Zuschlag (am
 //   Rand, mit Gewinner und Betrag); jedes Gebot steht im Chat und am Rand, jedes neue Ziel, sobald es steht, sagt OMI
-//   mit Brunnen und Ort an.
+//   mit Brunnen und Ort an – mit Bieter und Betrag, auch wenn ein Bieterduell beim schon angesagten Ziel endet.
 // - Streamende: Nach jeder Folge öffnet ein Bieterfenster; ob jemand bietet, hängt an der Stimmung, und bietet niemand,
 //   ist der Stream vorbei (Abspann 'stream').
 // - Zuschauer: Während der Fahrt zeigt das HUD nur die Zahl am 👁 (kein Gesicht, kein Balken, keine Kurve, keine
@@ -27,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
-import { MOOD_START, Economy } from '../src/game/economy.js';
+import { MOOD_START, Economy, CHEER } from '../src/game/economy.js';
 import { AUKTION, QUOTE_DT, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
 import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
@@ -37,6 +37,7 @@ import { makeStream, DRIVERS, mulberry32 } from './stream-sim.mjs';
 import { STUDIO_HOST } from '../src/game/studio.js';
 import { checkHost } from './lib/host.mjs';
 import { seitenTausch } from '../src/map/linksverkehr.js';
+import { fmtEuro } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -150,7 +151,20 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   ok(fountainIn({ name: 'Würzburg', goal: 'Marktbrunnen, Würzburg' }) === 'Marktbrunnen in Würzburg', 'fountainIn: Brunnen in Ort');
   ok(fountainIn({ name: 'Hanau', goal: 'Brunnen in Hanau' }) === 'Brunnen in Hanau', 'fountainIn: ohne eigenen Namen');
   const sum = { bids: 0, late: 0, zuschlag: 0, cut: 0, arrivals: 0, announced: 0, raus: 0, nachAusfahrt: 0 };
-  for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4]]) {
+  // die Navi-Durchsage, die zum Zuschlag z („🔨 Zuschlag: Bieter · Betrag · Ort“) gehört
+  const naviAnsage = (z, ort) => {
+    const [wer, betrag] = (z ? z.text.slice('🔨 Zuschlag: '.length) : ' · ').split(' · ');
+    return DATA.fillTemplate(DATA.BOARD.neuesZiel, { wer, betrag, ort });
+  };
+  // Vier Streams; kam darin kein Zuschlag an der Ausfahrt (abfahrtGenommen), laufen weitere, höchstens bis Keim 12, bis
+  // einer kommt – alle Prüfungen gelten für jeden Stream. (Code-Audit 11, R22-A2, 19.12.2026: Ob der Zuschlag an der
+  // Ausfahrt fällt oder vorher nach der Zeit oder 5 km vor dem Ziel, hängt am Zufall des Streams: In den Keimen 1–12
+  // kam er unter RUETTEL 0 bis 3 in 4, 7, 5 und 8 Streams, unter RUETTEL=2 in keinem der ersten vier – die Untergrenze
+  // „mindestens einer“ auf die vier war rot ohne Fehler im Spiel.)
+  const laeufe = [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4]];
+  const mehr = [['zuegig', 5], ['zuegig', 6], ['mittel', 7], ['mittel', 8], ['zuegig', 9], ['mittel', 10], ['zuegig', 11], ['mittel', 12]];
+  for (let k = 0; k < laeufe.length; k++) {
+    const [drv, seed] = laeufe[k];
     const sim = makeStream({ driver: DRIVERS[drv], seed, endless: true });
     const { game, log } = sim;
     const nv = game.navi;
@@ -198,20 +212,141 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     for (const z of zs) ok(/^🔨 Zuschlag: .+ · [\d.]+\s€ · .+$/.test(z.text) && z.at.target, `${drv} ${seed}: Zuschlag ohne Gewinner, Betrag oder Ziel: ${z.text}`);
     sum.cut += log.chat.filter((c) => c.text.includes('Das Rennen ist entschieden')).length;
     sum.ausfahrt = (sum.ausfahrt || 0) + log.chat.filter((c) => c.text.includes('Die Ausfahrt ist genommen')).length;
+    // (nach dem Gedankenstrich geht der Satz klein weiter – Code-Audit 11 R25-M2: „Die Ausfahrt ist genommen – Das Ziel
+    // steht fest“; dieselbe Regel im fernziel-test für „Ein Fernziel bekommt den Zuschlag sofort – …“)
+    for (const c of log.chat) ok(!/\s–\s(Das|Der|Die|Den|Dem|Ein|Eine|Es|Er|Wir|Ich)\s/.test(c.text), `${drv} ${seed}: Großschreibung nach dem Gedankenstrich: ${c.text}`);
+    if (k === laeufe.length - 1 && !sum.ausfahrt && mehr.length) laeufe.push(mehr.shift());
     // jede Ankunft: Vorher fiel der Zuschlag, und OMI hat genau dieses Ziel als neues Ziel angesagt
     for (const a of arrivals) {
       sum.arrivals++;
       const z = zs.filter((x) => x.t < a.t).pop();
       ok(z && z.text.endsWith(' · ' + a.name), `${drv} ${seed}: Ankunft in ${a.name} um ${a.t.toFixed(0)} s ohne Zuschlag dafür`);
       const said = log.speak.filter((x) => x.who === 'navi' && x.t < a.t && x.text.startsWith('Das Naviziel wurde vo')).pop();
-      const ok2 = said && said.text.endsWith(' Das neue Ziel lautet ' + a.name + '.') && said.label === 'Navi-Durchsage';
+      // … mit dem, der den Zuschlag bekam, und seinem Gebot – auch wenn ein Rennen bei dem Ziel endete, das schon
+      // angesagt war (Entscheidung des Eigentümers 19.12.2026: „Ja, mit neuem Bieter und Betrag“)
+      const ok2 = said && said.text === naviAnsage(z, a.name) && said.label === 'Navi-Durchsage';
       if (ok2) sum.announced++;
-      ok(ok2, `${drv} ${seed}: Ankunft in ${a.name}, aber OMI sagte zuletzt „${said ? said.text : '–'}“`);
+      ok(ok2, `${drv} ${seed}: Ankunft in ${a.name} nach „${z ? z.text : '–'}“, aber OMI sagte zuletzt „${said ? said.text : '–'}“`);
     }
   }
   ok(sum.zuschlag >= 6 && sum.arrivals >= 4 && sum.raus >= 60, `Auktion zu wenig geprüft: ${sum.zuschlag} Zuschläge, ${sum.arrivals} Ankünfte, ${sum.raus} s hinter der Ausfahrt zum Ziel`);
-  ok(sum.ausfahrt >= 1, `Nur ${sum.ausfahrt} Zuschläge an der Ausfahrt`);
-  console.log(`  Auktion: ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät), ${sum.nachAusfahrt} nach der Ausfahrt zum Ziel (${sum.raus} s dahinter beobachtet) · ${sum.zuschlag} Zuschläge (${sum.ausfahrt} an der Ausfahrt, ${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
+  ok(sum.ausfahrt >= 1, `Nur ${sum.ausfahrt} Zuschläge an der Ausfahrt in ${laeufe.length} Streams`);
+  console.log(`  Auktion: ${laeufe.length} Streams, ${sum.bids} Gebote, alle mehr als ${AUKTION.lock} km vor dem Ziel (${sum.late} zu spät), ${sum.nachAusfahrt} nach der Ausfahrt zum Ziel (${sum.raus} s dahinter beobachtet) · ${sum.zuschlag} Zuschläge (${sum.ausfahrt} an der Ausfahrt, ${sum.cut} beendeten ein Rennen) · ${sum.arrivals} Ankünfte, ${sum.announced} mit der Navi-Durchsage „Das Naviziel wurde von … umgestellt für … Das neue Ziel lautet <Ort>.“`);
+}
+
+// --- Bieterduell endet beim Ziel, das schon angesagt war ------------------------------------------------------------
+// Fordert jemand den, der vorn liegt, zum Duell heraus und behält der am Ende sein Ziel, hat das Ziel einen neuen
+// Betrag (oder, wenn Mini Adam vorn lag, einen neuen Bieter): OMI sagt es noch einmal an, genau einmal, mit dem
+// Gewinner und seinem Gebot, auch nicht ein zweites Mal beim Zuschlag (Entscheidung des Eigentümers 19.12.2026, „Ja,
+// mit neuem Bieter und Betrag“; Audit 11 R12, Frage F1: bis dahin blieb die Durchsage mit dem alten Betrag die letzte).
+// Gespielt mit dem echten changeNavi: ein Duell mit 2 bis 7 Geboten – bei gerader Zahl hat der Halter das letzte.
+{
+  let tried = 0;
+  const done = [];
+  for (let seed = 1; seed <= 12 && done.length < 6; seed++) {
+    const n = 2 + (seed % 6);
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
+    const { game, log } = sim;
+    const nv = game.navi;
+    // bis das erste Ziel angesagt ist und der Wagen frei fährt (kein Zuschlag, keine Szene, keine Überfahrt)
+    const ansagen = () => log.speak.filter((x) => x.who === 'navi' && x.text.startsWith('Das Naviziel wurde vo'));
+    const angesagt = () => ansagen().pop()?.text.endsWith(' Das neue Ziel lautet ' + nv.target.name + '.');
+    const ready = () => game.auction.phase === 'offen' && nv.target && !nv.stopping && !nv.crossingLocked && !game.tv && !game.charging && nv.km > AUKTION.lock + 3 && game.t > game.naviSaidT + 8 && angesagt();
+    for (let t = 0; t < 300 && !ready(); t++) sim.step(1);
+    if (!ready()) continue;
+    tried++;
+    const held = nv.target;
+    const vorher = ansagen().length;
+    // das Duell: erst der Herausforderer, dann der Halter, im Wechsel; danach ein ruhiges Gebot (Pause über 6 s)
+    game.bidPlan = { kind: 'duel', first: true, increment: 20, delay: 0 };
+    game.eco.bids.duel = n - 1;
+    game.eco.bids.chaos = 0;
+    game.eco.bids.bontana = 0;
+    for (let i = 0; i < n; i++) game.changeNavi(false);
+    ok(game.bidPlan.delay > 6, `Duell (Seed ${seed}): nach dem letzten Gebot keine Ruhe (${game.bidPlan.delay.toFixed(1)} s)`);
+    game.T.bid = 999;
+    const t0 = game.t;
+    sim.step(10);
+    const wer = nv.bidder;
+    const soll = DATA.fillTemplate(DATA.BOARD.neuesZiel, { wer, betrag: fmtEuro(nv.gebot), ort: nv.target.name });
+    const neu = ansagen().slice(vorher);
+    ok(neu.length === 1 && neu[0].text === soll && neu[0].t >= t0, `Duell (Seed ${seed}, ${n} Gebote, ${nv.target === held ? 'Halter behält ' : 'Herausforderer holt '}${nv.target.name}): OMI sagte ${neu.length}-mal an (${neu.map((x) => '„' + x.text + '“').join(', ') || '–'}), erwartet „${soll}“`);
+    // der Zuschlag gleich danach: dieselbe Durchsage nicht noch einmal
+    const bisher = ansagen().length;
+    game.zuschlag();
+    sim.step(6);
+    ok(ansagen().length === bisher, `Duell (Seed ${seed}): Der Zuschlag sagte dasselbe Ziel noch einmal an`);
+    done.push(`${n} Gebote, ${nv.target === held ? 'Halter' : 'Herausforderer'} ${wer} ${fmtEuro(nv.gebot)}`);
+  }
+  ok(tried >= 6 && done.some((d) => d.includes('Halter')) && done.some((d) => d.includes('Herausforderer')), `Duell beim angesagten Ziel zu wenig geprüft: ${tried} Streams (${done.join(' · ')})`);
+  console.log(`  Duell beim angesagten Ziel: ${done.length} Duelle, jedes Ende mit der Durchsage von Gewinner und Betrag, keine doppelt (${done.join(' · ')})`);
+}
+
+// --- „Das Rennen ist entschieden“ nur über ein Rennen, das schon lief -----------------------------------------------
+// Der Zuschlag beendet ein laufendes Rennen (Chaos, Duell, BontanaBack), und James sagt es. bidPlan ist das nächste
+// Gebot: Steht ein Rennen erst bevor (first), war noch kein Gebot davon zu sehen – dann kein Wort von einem Rennen
+// (Code-Audit 11 R20-D1, 19.12.2026: 10 von 29 Zuschlägen in 8 Streams sagten es, alle vor dem ersten Gebot des
+// Rennens; seit dem Ziel-Takt fällt der Zuschlag oft lange nach dem letzten Gebot, auch beim Fernziel gleich nach ihm).
+// Jede Art Rennen, bevorstehend und laufend, mit dem echten changeNavi und zuschlag; dazu jeder Zuschlag im Stream.
+{
+  const rennen = (g, n0) => g.log.chat.slice(n0).some((c) => /^Zuschlag für /.test(c.text) && c.text.includes('Das Rennen ist entschieden'));
+  const faelle = [];
+  for (const kind of ['duel', 'bontana', 'chaos']) {
+    for (const lief of [false, true]) {
+      const sim = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
+      const { game } = sim;
+      const nv = game.navi;
+      for (let t = 0; t < 300 && !(game.auction.phase === 'offen' && nv.target && !nv.crossingLocked && nv.km > AUKTION.lock + 3); t++) sim.step(1);
+      game.eco.bids.duel = game.eco.bids.bontana = game.eco.bids.chaos = 0;
+      // das erste Gebot des Rennens steht bevor (so plant es nextBid: first, die übrigen in eco.bids)
+      game.bidPlan = { kind, first: true, increment: 20, delay: 0 };
+      game.eco.bids[kind] = 3;
+      // … und fällt (lief): danach plant nextBid sein zweites
+      if (lief) game.changeNavi(false);
+      const n0 = sim.log.chat.length;
+      game.zuschlag();
+      const r = rennen(sim, n0);
+      faelle.push(`${kind} ${lief ? 'läuft' : 'bevor'}: ${r ? 'Rennen' : '–'}`);
+      ok(r === lief, `Zuschlag, ${kind} ${lief ? 'nach seinem ersten Gebot' : 'vor seinem ersten Gebot'}: James ${r ? 'sagt' : 'sagt nicht'} „Das Rennen ist entschieden“`);
+    }
+  }
+  // Im Stream: jeder Zuschlag, wie er fällt – und in jedem Stream einer, den die Prüfung selbst auslöst, sobald der
+  // Stream (nextBid) zum ersten Mal ein Rennen ansetzt, dessen erstes Gebot noch nicht fiel. Wie oft der Zuschlag von
+  // selbst in diesen Moment fällt, hängt am Zufall: nach dem Zusammenführen mit main (Taktgeber G2, 19.12.2026) in
+  // diesen vier Streams 2 von 12 Zuschlägen, unter RUETTEL=1 bis 3 6, 4 und 4 – die Untergrenze 3 darauf schlug nach
+  // einer unbeteiligten Änderung an (Code-Audit 11 R21-T1).
+  // Der ausgelöste Fall dagegen kommt in jedem Stream, der ein Rennen ansetzt, mit dem echten Plan von nextBid samt
+  // den Geboten in eco.bids, die cutRace mitzählt.
+  const RENNEN = ['duel', 'bontana', 'chaos'];
+  let n = 0;
+  let bevor = 0;
+  const ausgeloest = [];
+  for (const seed of [1, 2, 7, 8]) {
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
+    const g = sim.game;
+    const z = g.zuschlag.bind(g);
+    g.zuschlag = (...a) => {
+      const first = !!g.bidPlan.first && RENNEN.includes(g.bidPlan.kind);
+      const n0 = sim.log.chat.length;
+      z(...a);
+      n++;
+      if (first) bevor++;
+      if (first) ok(!rennen(sim, n0), `Keim ${seed}, ${g.t.toFixed(0)} s: Zuschlag vor dem ersten Gebot eines ${g.bidPlan.kind}, aber James sagt „Das Rennen ist entschieden“`);
+    };
+    let selbst = '';
+    // (30 Minuten jeden Zuschlag; hat der Stream bis dahin kein Rennen angesetzt, fährt er weiter, bis er eins ansetzt –
+    // unter RUETTEL=3 Keim 2)
+    for (let t = 0; (t < 1800 || (!selbst && t < 3600)) && sim.step(1); t++) {
+      if (selbst || g.auction.phase !== 'offen' || !g.navi.target || !g.bidPlan.first || !RENNEN.includes(g.bidPlan.kind)) continue;
+      selbst = `Keim ${seed} ${g.bidPlan.kind} nach ${Math.round(g.t)} s`;
+      const vor = bevor;
+      g.zuschlag();
+      ok(bevor === vor + 1, `Keim ${seed}: der ausgelöste Zuschlag zählt nicht als Zuschlag vor dem ersten Gebot`);
+    }
+    if (selbst) ausgeloest.push(selbst);
+  }
+  ok(ausgeloest.length === 4, `Rennen vor dem Zuschlag zu wenig geprüft: nur ${ausgeloest.length} von 4 Streams setzten in einer Stunde ein Rennen an (${ausgeloest.join(' · ')})`);
+  console.log(`  „Das Rennen ist entschieden“: ${faelle.join(' · ')}; im Stream ${bevor} von ${n} Zuschlägen vor dem ersten Gebot eines Rennens geprüft, davon ausgelöst: ${ausgeloest.join(' · ')}`);
 }
 
 // --- Bieterfenster und Streamende --------------------------------------------------------------------------------
@@ -586,6 +721,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/Wann sind wir da|bald da|noch an\?|kommt bestimmt ein Brunnen/, 'ziel'],
     // (der Streckenrekord von 14 Stunden 36 Minuten Sendezeit liegt noch vor uns; Audit 9, Befund ZA1)
     [/Rekord von (14|vierzehn) Stunden|vierzehn Stunden und sechsunddreißig/, 'rekord'],
+    // (dunkel oder spät ist es erst abends: der Eigentümer, 19.12.2026, „Nur abends“ – „Auf der Landstraße ist es so
+    // dunkel. Bitte jetzt keine Laternen-Superkraft!“ kam auf jeder Landstraße, auch um 18 Uhr Reiseuhr)
+    [/\b(so|ganz|alles|schon) dunkel\b|\bwird [^.!?]{0,20}dunkel\b|\b[Ee]s ist (schon )?spät\b/i, 'spaet'],
   ];
   // geprüft und für wahr befunden, obwohl ein Wort passt: Fragen und Witze, die nichts über den Moment behaupten
   const FREE = new Set([
@@ -618,6 +756,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(when.every((k) => k in FACTS), `Durchsage mit unbekanntem when: ${d.text}`);
     for (const [re, key] of RULES) if (re.test(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
     ok(!/Ich biete|Neues Ziel/.test(d.text), `Durchsage gibt ein Gebot vor, das es nicht gibt: ${d.text}`);
+  }
+  // … und spaet an der Reiseuhr (game.clock, Start 18 Uhr): Die dunkle Landstraße kommt ab 20 Uhr bis zum Ende der Nacht
+  // um 5 Uhr, vorher nicht (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“)
+  {
+    const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;
+    const dunkel = DURCHSAGEN.find((d) => /Landstraße ist es so dunkel/.test(d.text));
+    g.roadKind = () => 'land';
+    const um = (h, m) => ((g.clock = h * 60 + m), g.dsFits(dunkel));
+    const uhr = [[18, 0], [19, 59], [20, 0], [23, 30], [24 + 4, 59], [24 + 5, 0]].map(([h, m]) => um(h, m));
+    ok(dunkel && uhr.join() === 'false,false,true,true,true,false', `„Landstraße so dunkel“ um 18:00, 19:59, 20:00, 23:30, 4:59, 5:00 Reiseuhr: ${uhr.join(', ')} (erwartet nur ab 20 Uhr bis 5 Uhr)`);
+    g.roadKind = () => 'ab';
+    ok(!um(21, 0), '„Landstraße so dunkel“ um 21 Uhr auf der Autobahn');
   }
   // „Der alte Mini Adam würde …“ behauptet, dass er es jetzt nicht tut (Eigentümer, 01.12.2026: nie etwas, das er im
   // Spiel tut). Audit 11 R3: „… würde jetzt schön rechts fahren.“ kam auch auf der rechten Spur. Jede solche Zeile
@@ -746,6 +896,14 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
   // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
   for (const l of STUDIO.short.flat()) ok(!/gähn|schläf|schlaf|langweil|ungeduld/i.test(l), `Einstieg vor dem Grund passt nicht zu jedem Anlass: ${l}`);
+  // Der Anlass sagt, was geschah (Audit 11 R13-C2, 19.12.2026: Nach einer sauberen Baustelle sagte das Sprachstudio
+  // „So knapp überholt, das lieben sie.“ – die Baustelle trug den Anlass der Überholmanöver): Die Sätze zu manoever
+  // reden vom Überholen, also tragen ihn nur Ereignisse, bei denen jemand überholt wurde; und in den Streams unten
+  // (ohne Verkehr, es überholt niemand) nennt das Studio nie Überholmanöver.
+  const UEBERHOLT = new Set(['nearMiss', 'overtake', 'nearMissSerie']);
+  ok(STUDIO.why.up.manoever.every((l) => /überhol/i.test(l)), 'Anlass manoever: Die Sätze reden nicht mehr (nur) vom Überholen – die Prüfung neu fassen');
+  for (const [k, c] of Object.entries(CHEER)) ok(c[2] !== 'manoever' || UEBERHOLT.has(k), `Ereignis ${k} trägt den Anlass manoever („${STUDIO.why.up.manoever[1]}“), aber niemand wurde überholt`);
+  const manoever = new Set(STUDIO.why.up.manoever);
   const nah = new Set(STUDIO.why.up.nah);
   const stau = new Set(STUDIO.why.down.stau);
   const lane = new Set([...CHAT.leftLaneTease, ...CHAT.leftLaneDonor]);
@@ -779,6 +937,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       if (parts.length || jam.length) sum.studio++;
       ok(!parts.length || x.at.target, `${drv} ${seed}: Sprachstudio „${x.text}“ ohne Ziel im Navi`);
       ok(!jam.length || x.at.stuck, `${drv} ${seed}: Sprachstudio „${x.text}“, aber niemand vor uns`);
+      ok(![...manoever].some((l) => x.text.endsWith(l)), `${drv} ${seed}: Sprachstudio „${x.text}“, aber ohne Verkehr überholt niemand`);
     }
     ok(!log.chat.some((c) => lane.has(c.text) && c.at.kind !== 'ab'), `${drv} ${seed}: Der Chat will die linke Spur abseits der Autobahn`);
   }
@@ -1216,9 +1375,14 @@ function folgenMitschreiben(game, log, seed, episodes) {
 // hinter EXIT_CALL.fix, kann OMI nichts mehr richtigstellen. Seitdem über 18 Saaten und genauer:)
 // - Jede Ansage OMIs beginnt mit dem Plan, den die Route in diesem Moment dort hat (Wortlaut beim Beginn).
 // - An jeder Gabelung, über die der Wagen fährt, passt das Letzte, was OMI über sie gesagt hat (begonnen und nicht
-//   zurückgenommen), zum Plan der Route dort – außer die Route drehte sich zuletzt erst hinter EXIT_CALL.fix (keine
-//   Richtigstellung endet mehr vor der Gabelung), oder beim Drehen sprach eine andere Stimme, bis der Wagen dort war
-//   (niemand fällt einem anderen ins Wort).
+//   zurückgenommen), zum Plan der Route dort – außer keine Richtigstellung konnte mehr vor EXIT_CALL.fix beginnen
+//   (exitWording: danach entfällt sie): Die Route drehte sich zuletzt so spät, dass der Wagen nach OMIs Gong (GONG.omi,
+//   game.js say) schon hinter EXIT_CALL.fix war (spaet), oder beim Drehen sprach eine andere Stimme, und nach ihrem
+//   Satz und der Pause danach (SATZ_PAUSE, speech.js; niemand fällt einem anderen ins Wort) war er es (besetzt).
+//   (Code-Audit 11, R22-A1, 19.12.2026: Bis dahin galt nur die Drehung hinter EXIT_CALL.fix selbst als zu spät, und die
+//   andere Stimme musste bis dorthin sprechen. Unter RUETTEL=1 drehte die Route bei Bad Orb 258 m davor – 0,35 s Gong
+//   später war der Wagen bei 244 m –, unter RUETTEL=2 endete das Sprachstudio vor Schlüchtern bei 256 m, die Pause
+//   danach endete bei 248 m. Beides ist die Regel des Spiels, die Prüfung war rot.)
 // - Hinter EXIT_CALL.fix spricht OMI keinen Satz zu der Gabelung weiter, der nicht mehr stimmt, und keiner steht mehr
 //   im Untertitel.
 {
@@ -1226,13 +1390,17 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const { J } = await import('../src/game/trip.js');
   const { routeTo } = await import('../src/map/graph.js');
   const { EXIT_CALL } = await import('../src/game/parts/ziel.js');
+  const { GONG } = await import('../src/game/game.js');
+  const { SATZ_PAUSE } = await import('../src/speech.js');
   ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
   const T = DATA.BOARD.exit;
   const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
   const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
   // gesagt: Gabelungen mit einem Satz OMIs, gedreht: davon drehte die Route dort einmal gegen ihn, korrigiert: und sie
-  // sagte es; spaet: die Route drehte sich zuletzt hinter EXIT_CALL.fix, besetzt: beim Drehen sprach eine andere
-  // Stimme bis dorthin; ersetzt: ihr laufender Satz endete für die Richtigstellung, zurueck: hinter EXIT_CALL.fix endete er
+  // sagte es; spaet: die Route drehte sich zuletzt so spät, dass nach dem Gong keine Richtigstellung mehr vor
+  // EXIT_CALL.fix beginnen konnte, besetzt: beim Drehen sprach eine andere Stimme, und nach ihrem Satz und der Pause
+  // danach konnte keine mehr beginnen; ersetzt: ihr laufender Satz endete für die Richtigstellung, zurueck: hinter
+  // EXIT_CALL.fix endete er
   const N = { gesagt: 0, gebote: 0, gedreht: 0, korrigiert: 0, spaet: 0, besetzt: 0, ersetzt: 0, zurueck: 0 };
   const falsch = [];
   // (hier ohne Zwischenstopp, game/zwischenstopp.js: Der Stand setzt die Gebote selbst an die Gabelungen, und eine
@@ -1320,24 +1488,32 @@ function folgenMitschreiben(game, log, seed, episodes) {
           if (s.plan === e.planned) {
             if (d) N.korrigiert++;
           } else if (w && w.dist < EXIT_CALL.fix) N.spaet++;
-          else if (w && w.andere && w.bisFix) N.besetzt++;
-          else falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.d.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'} (gedreht ${w ? w.dist.toFixed(0) + ' m davor' + (w.andere ? ', da sprach ' + w.andere : '') : 'nie'})`);
+          // (frueh null: Der Wagen war an der Gabelung, bevor eine Richtigstellung beginnen konnte)
+          else if (w && (!w.frueh || w.frueh.dist < EXIT_CALL.fix)) N[w.frueh?.wegen ?? (w.andere ? 'besetzt' : 'spaet')]++;
+          else falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.d.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'} (gedreht ${w ? w.dist.toFixed(0) + ' m davor' + (w.andere ? ', da sprach ' + w.andere : '') + ', eine Richtigstellung konnte ' + w.frueh.dist.toFixed(0) + ' m davor beginnen' : 'nie'})`);
         }
         return onTrip0(e);
       };
       for (let i = 0; i < 1500 * 30 && !g.over; i++) {
         // wie sich der Plan an der nächsten Gabelung dreht: wann, wo, und ob gerade eine andere Stimme spricht (keine
-        // Ansage OMIs dazu) – bis der Wagen bei EXIT_CALL.fix ist (bisFix)?
+        // Ansage OMIs dazu); wo der Wagen ist, wenn eine Richtigstellung frühestens beginnen kann (frueh): GONG.omi nach
+        // der Drehung, und spricht eine andere Stimme, SATZ_PAUSE nach ihrem Satz (ende) – je ein Schritt früher, so
+        // genau sieht die Prüfung den Moment der Drehung und des Satzendes
         const nx0 = trip.nextExit();
         if (nx0) {
           const W = drehungen.get(nx0.fork) || [];
           let w = W.at(-1);
           if (!w || w.plan !== nx0.plan) {
             const cur = sp.current;
-            w = { plan: nx0.plan, dist: nx0.dist, cur, andere: cur && !ANSAGE.test(cur.text) ? cur.voiceKey : null, bisFix: false };
+            w = { plan: nx0.plan, dist: nx0.dist, t: g.t, cur, andere: cur && !ANSAGE.test(cur.text) ? cur.voiceKey : null, ende: null, frueh: null };
             drehungen.set(nx0.fork, [...W, w]);
           }
-          if (w.andere && w.cur === sp.current && nx0.dist < EXIT_CALL.fix) w.bisFix = true;
+          if (w.andere && w.ende === null && sp.current !== w.cur) w.ende = g.t;
+          if (!w.frueh) {
+            const gong = w.t + GONG.omi;
+            const frei = !w.andere ? -Infinity : w.ende === null ? Infinity : w.ende + SATZ_PAUSE;
+            if (g.t >= Math.max(gong, frei) - S.DT) w.frueh = { dist: nx0.dist, wegen: frei > gong ? 'besetzt' : 'spaet' };
+          }
           // hinter EXIT_CALL.fix: kein Satz OMIs zu dieser Gabelung, der nicht mehr stimmt, spricht weiter oder steht noch
           // im Untertitel (ein Schritt Spielraum: exitFix nimmt ihn im nächsten zurück)
           if (nx0.dist < EXIT_CALL.fix && (nx0.plan === 'exit' || nx0.plan === 'stay')) {
@@ -1391,7 +1567,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // (zu wenig Stoff, oder die Ausnahmen nehmen überhand: Dann prüft der Stand nicht mehr, wofür er da ist)
   ok(N.gesagt >= 120 && N.gebote >= 100 && N.gedreht >= 100 && N.korrigiert >= 90 && N.spaet >= 1 && N.ersetzt >= 1 && N.zurueck >= 1, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);
   ok(N.spaet + N.besetzt <= 0.15 * N.gedreht, `Ausfahrt-Ansage: An ${N.spaet + N.besetzt} von ${N.gedreht} gedrehten Gabelungen ging keine Richtigstellung mehr (${JSON.stringify(N)})`);
-  if (fails === vorher) console.log(`  Ausfahrt-Ansage: 18 Saaten, ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan (${N.ersetzt}× endete ihr Satz dafür früher); ${N.spaet}× drehte sie sich erst hinter ${EXIT_CALL.fix} m (${N.zurueck}× nahm OMI ihren Satz dort zurück), ${N.besetzt}× sprach beim Drehen eine andere Stimme bis dorthin`);
+  if (fails === vorher) console.log(`  Ausfahrt-Ansage: 18 Saaten, ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan (${N.ersetzt}× endete ihr Satz dafür früher); ${N.spaet}× drehte sie sich so spät, dass nach dem Gong keine Richtigstellung mehr vor ${EXIT_CALL.fix} m beginnen konnte (${N.zurueck}× nahm OMI ihren Satz dort zurück), ${N.besetzt}× sprach beim Drehen eine andere Stimme, bis keine mehr beginnen konnte`);
 }
 
 console.log(`ansagen-test: ${checks} Prüfungen, ${fails} Fehler`);

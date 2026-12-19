@@ -86,6 +86,7 @@ export class SpurWetterPart {
     // läuft wie immer)
     if (!this.sayFrisch(BOARD.leftLane, 'happy')) this.ui.toast('🟢 Linke Spur freigeschaltet', 'good', 'spur');
     this.audio.chime();
+    // (der Betrag steht erst mit der Zahlung fest – kein laterGeld, Game.laterGeld)
     this.later(0.2, () => this.donate(L.donor, this.eco.laneDonation(), 'Linke Spur freischalten', { label: 'Aktionen' }));
     this.burst(CHAT.leftLane, 3, 3);
     this.dsMoment('links');
@@ -185,7 +186,7 @@ export class SpurWetterPart {
         this.T.wiperChat = 14;
         // ab dem fünften Zucken zählt der Chat auch mal mit
         const n = this.stats.twitches;
-        this.chat(n >= 5 && chance(0.4) ? fillTemplate(pick(CHAT.wiperCount), { n, w: this.stats.wipes }) : pick(CHAT.wiper));
+        this.chat(n >= 5 && chance(0.4) ? fillTemplate(pick(CHAT.wiperCount), { n, w: this.stats.wipes }) : this.chatLine(CHAT.wiper));
       }
     } else if (type === 'phantom') {
       // Fehlalarm bei trockener Scheibe
@@ -218,7 +219,8 @@ export class SpurWetterPart {
     else if (r === 'twitch') {
       this.ui.toast('🌧️ Der Wischer zuckt nur …', 'info');
       this.onMood('wiper', 1);
-      if (chance(0.4)) this.chat(pick(CHAT.wiper));
+      // (chatLine: von Hand zuckt er auch auf trockener Scheibe – Zeilen mit Stichwort nur, wenn es stimmt; R13-C3)
+      if (chance(0.4)) this.chat(this.chatLine(CHAT.wiper));
     }
   }
 }

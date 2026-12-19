@@ -165,6 +165,10 @@ export function makeStream({ driver = DRIVERS.mittel, seed = 1, upgrades = {}, t
       for (let k = 0; k < evs.length; k++) game.onTrip(evs[k]);
       const rest = arrival.update(trip, evs, p.speed);
       if (rest) game.onTrip(rest);
+      // (nach dem Schritt gilt der Abschnitt, auf dem der Wagen jetzt ist – sonst hinkt das Flag beim Wechsel auf die
+      // Autobahn einen Schritt nach, und wer nach dem Schritt fragt, hört „nicht auf der Autobahn“: ansagen-test,
+      // Stichwort der Straße, 1382 s ab Bacharach)
+      game.offAutobahn = trip.section.kind !== 'ab';
       if (!charge) p.battery = 100;
     }
     return !game.over;

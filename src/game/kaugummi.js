@@ -518,7 +518,7 @@ export class Kaugummi {
       this.say(this.pick(WETTEN_LINES.verloren), R.name);
       g.eco.cheer('wetteGewonnen');
       const text = R.w.kurz || R.w.frage;
-      g.later(1.2, () => g.donate(R.name, R.stake, '', { label: 'Wetten', line: fillTemplate(this.pick(WETTEN_LINES.zahlt), { name: R.name, betrag: fmtEuro(R.stake), text }) }));
+      g.laterGeld(1.2, R.stake, () => g.donate(R.name, R.stake, '', { label: 'Wetten', line: fillTemplate(this.pick(WETTEN_LINES.zahlt), { name: R.name, betrag: fmtEuro(R.stake), text }) }));
     } else if (R.accepted) {
       g.ui.toast(`🎲 Wette verloren: ${R.w.kurz || R.w.frage}`, 'info', 'kaugummiWette');
       this.say(this.pick(WETTEN_LINES.gewonnen), R.name);

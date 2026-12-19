@@ -67,6 +67,11 @@ export const QUEUE_MAX = 3;
  * (Sekunden) hält ein Satz höchstens an (hält der Wagen am Ziel und bleibt doch nicht am Brunnen stehen).
  */
 export const FOLGE_HALTEN = { vorlauf: 3, max: 30 };
+/**
+ * So viele Sekunden Pause liegen zwischen dem Ende eines Satzes und dem Beginn des nächsten (pump nach done; in einer
+ * Folge BrunnenTV keine). Wer einen Satz hinter einem anderen einplant, rechnet sie mit (ziel.js exitZuSpaet).
+ */
+export const SATZ_PAUSE = 0.25;
 /** Tonhöhe der Studio-Stimmen, wenn das Gerät für eine von beiden keine passende Stimme hat: deutlich höher und tiefer. */
 export const STUDIO_PITCH = { f: 1.0, m: 0.7 };
 
@@ -421,7 +426,7 @@ export class Speech {
       rufe(item.opts.onEnd, 'Sprache');
       // eine kleine Pause zwischen zwei Sätzen – in einer Folge kommt ihr nächster Satz gleich (der Ruf, wenn der Gruß
       // etwas länger brauchte als geschätzt)
-      setTimeout(() => this.pump(), this.queue[0]?.opts.episode ? 0 : 250);
+      setTimeout(() => this.pump(), this.queue[0]?.opts.episode ? 0 : SATZ_PAUSE * 1000);
     };
     if (this.supported && this.enabled && this.voices.length) {
       try {

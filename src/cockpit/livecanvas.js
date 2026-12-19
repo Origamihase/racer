@@ -94,6 +94,20 @@ export class LiveCanvas {
   }
 }
 
+/**
+ * Beim Laden (main/aufwaermen.js): das Programm des Kopier-Rechtecks vorab übersetzen, mit einem gebundenen Render-Ziel
+ * wie beim Kopieren. Es entstand sonst erst im ersten Bild des Titels (jede Leinwand ist anfangs neu) – nach dem Ende
+ * des Aufwärmens; auf einem langsamen Rechner, der bis dahin noch kein Bild gezeichnet hatte, zählte die
+ * Browser-Probe es als „erst in der Fahrt übersetzt“ (Audit 11, Runde 18).
+ */
+export function warmLiveCanvases(renderer, target) {
+  copyPass();
+  const vorher = renderer.getRenderTarget();
+  renderer.setRenderTarget(target);
+  renderer.compile(copyScene, copyCam);
+  renderer.setRenderTarget(vorher);
+}
+
 /** Vor dem ersten Durchgang eines Bilds: alle Leinwände mit neuem Inhalt auf die Grafikkarte bringen. */
 export function flushLiveCanvases(renderer) {
   if (watched !== renderer.domElement) {

@@ -41,12 +41,13 @@ const NOWHERE = { m: Infinity, realM: 0 };
 /**
  * Was der Akku vom Spiel liest oder aufruft (und sonst nichts): der Wagen, die Welt mit der Reise, die Spielzeit, ob und
  * welche Szene läuft, OMI, Chat, Rand oben, Töne, Ökonomie, Statistik, die Hooks der Ladeszene und der Route, ob der
- * Wagen auf der Autobahn ist (Zuckerschub) und die Kasse für den Ladestrom (payCharge). Geschrieben wird nur in player
+ * Wagen auf der Autobahn ist (Zuckerschub), die Kasse für den Ladestrom (payCharge) und das Navi-Ziel samt der
+ * letzten Ansage der Auktion (navi, auction: frühe Warnung bei einem neuen Ziel noch einmal). Geschrieben wird nur in player
  * (Akku, empty, sugar) und stats. Nach dem Kontostand fragt der Akku nie: Laden geht immer, auch tief im Minus.
  */
 export const AKKU_HOST = [
   'player', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'ui', 'audio', 'eco', 'stats',
-  'say', 'sayHeld', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat',
+  'say', 'sayHeld', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'navi', 'auction',
 ];
 
 export class Akku {
@@ -69,6 +70,10 @@ export class Akku {
     this.meter = meterAkku();
     this.warned = 0;
     this.warns = 0;
+    // die Ladeplätze, die OMIs frühe Warnung seit dem letzten Laden genannt hat, und das Navi-Ziel (navi.target) ihrer
+    // letzten (journeyBattery: früh noch einmal bei einem neuen Ziel)
+    this.named = new Set();
+    this.earlyTarget = null;
     this.hadPlan = false;
     this.low = { lvl: 0, t: 0 };
     this.hint = false;
@@ -150,7 +155,10 @@ export class Akku {
       const [q] = trip.restsAhead(1, fits);
       a.park = q ? { name: q.name, at: trip.km + q.km, planned: q.planned } : null;
     }
-    if (p.battery > A.early + 5) this.warned = 0;
+    if (p.battery > A.early + 5) {
+      this.warned = 0;
+      this.named.clear();
+    }
     // ein geplanter Stopp ist ohne Laden entfallen (neues Ziel, dessen Weg nicht an der Säule vorbeiführt, oder an der
     // Ausfahrt des Parks vorbei): OMI sieht neu nach und nennt, was jetzt in Reichweite liegt
     let planned = trip.stop >= 0 || trip.post >= 0;
@@ -188,10 +196,33 @@ export class Akku {
     // kollidiert. Es wurde beides gleichzeitig angesagt. BrunnenTV sollte Vorrang haben und das Angebot zum Ladestopp
     // sollte sich hinten einreihen“): Hält der Wagen auf den Brunnen des Ziels zu, läuft eine Folge oder steht er am
     // Kaugummiautomaten, wartet die Warnung samt Angebot – sie kommt ganz, sobald die Szene vorbei ist
-    if (this.g.halt || this.g.tv || this.g.automat) return;
+    // Ebenso, solange die Welt den Wagen zu einem Halt bremst (world.stopping: am Brunnen oder an der Säule bzw. in der
+    // Bucht, an der er gleich lädt): Am Haltepunkt des Parks oder der Säule ist der geplante Stopp schon erledigt
+    // (trip.js update 'park'/'post'), geladen wird aber erst, wenn der Wagen steht. Bis 19.12.2026 warnte OMI in diesen
+    // Sekunden neu und bot einen anderen Ladeplatz an („Akku 20 Prozent. Nächster Ladestopp: … Einplanen?“, am Rand
+    // „Ladestopp einplanen: Taste L“), während der Wagen in die Bucht rollte (Audit 11, R16-A1). Rollt er vorbei,
+    // endet der Halt, und die Warnung kommt dann.
+    if (this.g.halt || this.g.tv || this.g.automat || (this.g.world.stopping && this.g.world.stopping())) return;
     const lvl = p.battery < A.warn[1] ? 3 : p.battery < A.warn[0] ? 2 : 0;
     if (lvl && lvl <= this.warned) return;
-    if (!lvl && (this.warned || p.battery > A.early)) return;
+    // Früh warnt sie einmal je Ladung – und noch einmal, wenn mit einem neuen Ziel ein anderer Ladeplatz der letzte in
+    // Reichweite ist, auch wenn sie schon gewarnt hat (Eigentümer, 19.12.2026, auf Audit 11 R16, Frage F1: „Ja, bei neuem
+    // letztem Ladeplatz“ – „Ist mit einem neuen Ziel ein anderer Ladeplatz der letzte in Reichweite, warnt OMI noch
+    // einmal, auch wenn sie schon gewarnt hat.“ Bis dahin kam nach einer abgelehnten frühen Warnung keine mehr bis 25 %:
+    // Keim 2020, Start Dassow, früh gewarnt bei 63 % ohne Ziel, nach dem neuen Ziel Torfhaus war der Ladepark
+    // Braunschweig bei 36 % der letzte in Reichweite, der Akku war 300 m vor der Bucht leer). Jeden Platz nennt sie
+    // dabei höchstens einmal je Ladung (named): Springt das Ziel hin und her, kommt kein Satz doppelt. Neu ist ein Ziel,
+    // sobald OMI es angesagt hat (auction.said): Die Ziele mitten in einem Bieterrennen sagt sie nicht an, für sie warnt
+    // sie auch nicht – sonst kamen zwei Warnungen in fünf Sekunden, mit einem Platz am Weg zu einem Ziel, das schon
+    // wieder überboten war. Angesagt heißt: Die Durchsage hat begonnen (said.gesagt), die Warnung reiht sich dahinter
+    // ein. (Code-Audit 11 R18-D1: Mit „steht in said“ – gesetzt, sobald die Durchsage bestellt ist – kam die Warnung
+    // nach dem Gong und vor der Durchsage, die erst 1,3 s nach ihm in die Warteschlange geht und dort als Satz ohne Frist
+    // hinter jedem wichtigen steht: Keim 2020 „Akku 40 Prozent. Ladepark Bispingen in 74 Kilometern …“, dann „Das neue
+    // Ziel lautet Hannover.“ – bei 2 von 3 zweiten Warnungen.)
+    const ziel = this.g.navi.target;
+    const said = this.g.auction.said;
+    const nochmal = !lvl && this.warned === 1 && !!ziel && ziel !== this.earlyTarget && said?.t === ziel && !!said.gesagt;
+    if (!lvl && (p.battery > A.early || (this.warned && !nochmal))) return;
     const rests = trip.restsAhead(lvl ? 2 : A.look, fits);
     const r = rests[0];
     // früh nur, wenn r der letzte Halt in Reichweite ist: Hinter ihm liegt keiner in Reichweite, der die Fahrt verlängert
@@ -201,9 +232,18 @@ export class Akku {
     const open = rests.length >= A.look && Math.max(...rests.map((q) => q.km)) < r.km + A.past;
     const beyond = () => open || rests.some((q) => q.km >= r.km + A.past && fits(q)) || fits(trip.pastTarget() ?? NOWHERE);
     if (!lvl && (!r || r.planned || (fits(r) && beyond()))) return;
+    // (noch einmal nur für einen Platz in Reichweite, der noch nicht genannt war)
+    const platz = r ? (r.post >= 0 ? 'post:' + r.post : 'park:' + r.park) : null;
+    if (nochmal && (!fits(r) || this.named.has(platz))) return;
     const vorher = this.warned;
     const stufe = (this.warned = lvl || 1);
     this.warns++;
+    const frueh = !lvl && platz && !this.named.has(platz);
+    const zielVorher = this.earlyTarget;
+    if (!lvl) {
+      if (frueh) this.named.add(platz);
+      this.earlyTarget = ziel;
+    }
     const vars = { pct: Math.round(p.battery), park: r ? r.name : '', km: r ? kmWords(r.km) : '' };
     const text = !r ? A.none : r.planned ? A.planned : lvl === 3 ? A.veryLow : lvl || !fits(r) ? A.low : A.last;
     // das Angebot am Rand und der Chat kommen mit OMIs Satz, nicht schon, wenn er sich anstellt: Beginnt eine Folge
@@ -224,6 +264,11 @@ export class Akku {
         // kam bis zur nächsten Stufe weder Satz noch Angebot noch Chat (Audit 10, Befund S2, 18.12.2026). Ein Satz, den
         // eine Folge mittendrin abbricht, kommt nach ihr von selbst wieder (speech.js cutForEpisode).
         if (!chatted && this.warned === stufe) this.warned = vorher;
+        // (… samt dem Platz und dem Ziel, die sie früh nennen sollte)
+        if (!chatted && !lvl) {
+          if (frueh) this.named.delete(platz);
+          this.earlyTarget = zielVorher;
+        }
       },
     });
   }
@@ -288,8 +333,17 @@ export class Akku {
     if (!this.g.running || this.charging || this.g.tv || this.g.automat) return false;
     if (this.hint) return true;
     const trip = this.g.world.trip();
-    // im Park selbst nicht: dort hält der Wagen ohnehin an der Säule
-    if (trip.section && trip.section.kind === 'park') return false;
+    // im Park selbst nicht: dort hält der Wagen ohnehin an der Säule – außer im Ladepark eines Rasthofs an der
+    // Landstraße (trip.js addLand, inline): Dort hält er nur mit geplantem Stopp (Audit 11, R16-A2: der Knopf verschwand
+    // dort, obwohl der Wagen ohne Plan vorbeifährt)
+    if (trip.section && trip.section.kind === 'park' && !trip.section.inline) return false;
+    // … und nicht, solange die Welt den Wagen an die Säule oder in die Bucht bremst, an der er gleich lädt (world.stopping
+    // ohne Halt am Brunnen; dort nimmt das Spiel L und der Knopf bleibt, R8-C2): Am Haltepunkt ist der geplante Stopp schon
+    // erledigt (trip.js update 'post'/'park'), stop und post sind −1 – der Knopf bot bis 19.12.2026 an der Ortssäule und
+    // im Rasthof-Park mit Plan „Ladestopp einplanen“ an; kam der Wagen schneller als rund 41 km/h an den Haltepunkt (Taste
+    // L lädt dann nicht hier, chargeSpot), plante ein Tipp einen anderen Stopp („Ladestopp eingeplant: …“), und das Laden
+    // strich ihn gleich wieder (Code-Audit 11 R17-D1, wie die Warnung in journeyBattery, R16-A1)
+    if (!this.g.halt && this.g.world.stopping && this.g.world.stopping()) return false;
     return trip.stop < 0 && trip.post < 0 && (this.g.player.battery <= 50 || this.warned > 0);
   }
 
@@ -455,6 +509,7 @@ export class Akku {
     this.g.stats.parkCharges++;
     this.meter = meterAkku();
     this.warned = 0;
+    this.named.clear();
     this.dropped = -1;
     // voll geladen, und der Strom kommt auf die Rechnung (Besitzer, 25.11.2026) – ohne Blick auf den Kontostand; am Rand
     // ein Hinweis für beides

@@ -6,7 +6,8 @@
 //   ohne Schatten hält keine Schattenkarte – ein verlorener Grafik-Kontext pausiert, nach der Wiederherstellung geht
 //   es weiter, und solange er fehlt, wird kein Bild aus der leeren Leinwand genommen – auf einer Grafik ohne
 //   Farbpuffer in Gleitkomma ist die Welt zu sehen – neu geladen mitten im Stream, ist er gebucht – zwei Tabs buchen
-//   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand – ohne Web Audio (fehlt oder wirft)
+//   keinen Stream doppelt – ist der Speicher voll, steht ein Hinweis am Rand (auf Touch in der Fahrt kurz oben, in den
+//   Menüs als Zeile mit ⓘ in der Karte, auf nichts) – ohne Web Audio (fehlt oder wirft)
 //   startet der Stream still – „So steuerst du“ liegt in keinem Format auf Navi-Zeile oder Gruß – läuft game.js gar
 //   nicht (der Browser versteht es nicht), sagt es das Ladebild – ein verdeckter Tab lädt bis zum Titel.
 //
@@ -18,6 +19,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { zeigtFehler } from './lib/konsole.mjs';
+import { speicherFuellen, zeileMessen, speicherVollTouch } from './lib/speicherzeile.mjs';
+import { menuTextProbe } from './lib/menutext.mjs';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -61,6 +64,12 @@ try {
       const st = document.querySelector('.load-status');
       if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
     });
+    // die Shader-Programme genau am Ende des Aufwärmens (Marke ma:compiled in main.js boot), vor dem ersten Bild
+    const mark = performance.mark.bind(performance);
+    performance.mark = (n, ...a) => {
+      if (n === 'ma:compiled' && window.__MA) window.__programmeGeladen = __MA.renderer.info.programs.map((p) => p.cacheKey);
+      return mark(n, ...a);
+    };
   });
   await page.goto(seite, NAV);
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 });
@@ -68,9 +77,14 @@ try {
   const ladeFehler = await page.evaluate(() => window.__ladeFehler);
   pruefe(!ladeFehler, `Das Ladebild meldete beim Laden einen Fehler: ${ladeFehler}`);
   console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  // Shader-Programme nach dem Laden (boot übersetzt sie vorab; später darf keins mehr mitten in der Fahrt entstehen)
+  // Shader-Programme nach dem Laden (boot übersetzt sie vorab; später darf keins mehr mitten in der Fahrt entstehen). Der
+  // Stand von genau dem Ende des Aufwärmens, nicht von jetzt: Hier hat der Titel meist schon Bilder gezeichnet, auf dem
+  // Server oft noch keins – was erst das erste Bild übersetzte (das Kopier-Rechteck der Leinwände), zählte dann nur
+  // dort als „erst in der Fahrt übersetzt“ (Audit 11, Runde 18). So zählt es hier wie dort.
   const programme = () => page.evaluate(() => __MA.renderer.info.programs.map((p) => p.cacheKey));
-  const geladen = new Set(await programme());
+  const beimLaden = await page.evaluate(() => window.__programmeGeladen);
+  pruefe(Array.isArray(beimLaden) && beimLaden.length > 0, 'Prüfung: kein Stand der Shader-Programme am Ende des Aufwärmens (Marke ma:compiled)');
+  const geladen = new Set(beimLaden);
 
   schritt = 'Fahrt starten';
   await page.evaluate(() => {
@@ -299,6 +313,8 @@ try {
   await page.evaluate(() => __MA.pause());
   const p1 = await lies();
   await page.waitForTimeout(1500);
+  // (und wenigstens zwei Bilder der Spielschleife: Auf dem Server kam in 1,5 s oft keins, dann sagte der Vergleich nichts)
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const p2 = await lies();
   pruefe(p2.km === p1.km, `Wagen fährt in der Pause weiter: ${p1.km.toFixed(1)} → ${p2.km.toFixed(1)} m`);
   await page.evaluate(() => __MA.resume());
@@ -446,20 +462,8 @@ try {
   // steht ein Hinweis am Rand (src/ui/speicherhinweis.js, nicht mitten im Bild), bis ein Schreibvorgang wieder
   // durchkommt, und der bringt mit, was vorher nicht hineinkam. Der Speicher wird hier vor dem nächsten Stream gefüllt.
   schritt = 'Speicher voll';
-  await page.evaluate(() => {
-    // (die Bilder des Albums weichen beim Speichern zuerst: Hier gibt es keine, so scheitert der Spielstand selbst)
-    localStorage.removeItem('mini-adam-tesla-navi-v1-bilder');
-    let chunk = 'x'.repeat(1 << 20);
-    let n = 0;
-    while (chunk.length > 16) {
-      try {
-        localStorage.setItem('smoke-fremd-' + n, chunk);
-        n++;
-      } catch (e) {
-        chunk = chunk.slice(chunk.length / 2);
-      }
-    }
-  });
+  // (die Bilder des Albums weichen beim Speichern zuerst: Hier gibt es keine, so scheitert der Spielstand selbst)
+  await page.evaluate(speicherFuellen);
   // ein neuer Stream (auch für die zwei Tabs)
   await page.evaluate(() => {
     __MA.tips?.stop?.();
@@ -482,6 +486,24 @@ try {
   pruefe(voll && /nicht gespeichert/.test(voll.text), `Speicher voll: kein Hinweis (${JSON.stringify(voll)})`);
   // (am Rand: unten rechts, ganz außerhalb des mittleren Drittels des Bilds)
   pruefe(voll && voll.rechts < 40 && voll.unten < 40 && voll.links > voll.b / 3 && voll.oben > (voll.h * 2) / 3, `Speicher voll: Der Hinweis steht nicht am Rand (${JSON.stringify(voll)})`);
+  // in der Pause: nicht am Rand, sondern als Zeile in der Karte, mit ⓘ, das die Erklärung öffnet; Esc schließt sie, die
+  // Pause bleibt (Code-Audit 11, Runde 2, Befund V2; der Eigentümer, 19.12.2026: „Menüs fest, Fahrt kurz als Toast“ und
+  // „Stelle in den Menüs auch ein kleines Infosymbol hinter der Meldung“; tools/lib/speicherzeile.mjs)
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => __MA.menus.current === 'pause', null, { timeout: 10_000 });
+  await page.waitForTimeout(400);
+  const imMenu = await page.evaluate(zeileMessen, false);
+  pruefe(!imMenu.probleme.length, `Speicher voll, Pause: ${imMenu.probleme.join(' · ')}`);
+  await page.click('.screen-pause .speicher-info');
+  await page.waitForTimeout(300);
+  const erklaert = await page.evaluate(zeileMessen, true);
+  pruefe(!erklaert.probleme.length, `Speicher voll, Pause, ⓘ: ${erklaert.probleme.join(' · ')}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  const zu = await page.evaluate(() => ({ menu: __MA.menus.current, offen: !!document.querySelector('.speicher-erklaerung') }));
+  pruefe(zu.menu === 'pause' && !zu.offen, `Speicher voll, Pause: Esc schließt die Erklärung nicht (${JSON.stringify(zu)})`);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => __MA.menus.current === null && __MA.state === 'drive', null, { timeout: 10_000 });
   await page.evaluate(() => {
     for (const k of Object.keys(localStorage)) if (k.startsWith('smoke-fremd-')) localStorage.removeItem(k);
     // (der nächste Zwischenstand: 15 s Spielzeit)
@@ -490,7 +512,7 @@ try {
   const frei = await hinweis();
   const nach = await page.evaluate(() => ({ disk: JSON.parse(localStorage.getItem('mini-adam-tesla-navi-v1')), mem: __MA.save.startNext }));
   pruefe(!frei && nach.disk.pending && nach.disk.startNext === nach.mem, `Speicher wieder frei: Hinweis ${JSON.stringify(frei)}, im Speicher Zwischenstand ${!!nach.disk.pending}, Startort ${nach.disk.startNext} statt ${nach.mem} (vorher ${platte})`);
-  console.log('✓ Speicher voll: Hinweis am Rand, nach dem Freiräumen schreibt der nächste Zwischenstand alles nach');
+  console.log('✓ Speicher voll: Hinweis am Rand, in der Pause als Zeile mit ⓘ und Erklärung, nach dem Freiräumen schreibt der nächste Zwischenstand alles nach');
   // (der Wagen stand dabei ohne Strom; auf der Software-Grafik der CI läuft die Spielzeit in Echtzeit viel langsamer als
   // die Uhr, und aus dem Stand kam er in 30 s nicht weit genug – darum mit gehaltener Taste im Takt der Spielzeit)
   const c = await lies();
@@ -776,6 +798,24 @@ try {
   pruefe(!karte.length, karte.join(' · '));
   pruefe(!fehler.length, `${fehler.length} Fehler`);
   console.log('✓ „So steuerst du“ liegt in Hoch- und Querformat weder auf der Navi-Zeile noch auf OMIs Gruß (hochkant auch in der Drohne nicht auf Tacho und Karte), Untertitel, Rahmen-Hinweis, Blitzerfoto und Kürbis nicht in der freien Sicht und der Hinweis unter keinem Untertitel');
+
+  // Speicher voll auf Handy und Tablet (Code-Audit 11, Runde 2, Befund V2): Die Zeile am Rand lag dort über den Pedalen,
+  // OMIs Untertiteln und dem untersten Knopf der Pause. Jetzt in der Fahrt ein Hinweis oben, höchstens einer je Stream;
+  // in Pause, Karte, Abspann und Titel die Zeile mit ⓘ in der Karte, hochkant und quer frei (tools/lib/speicherzeile.mjs)
+  schritt = 'Speicher voll auf Touch';
+  const sv = await speicherVollTouch(browser, seite, { NAV, fehler });
+  pruefe(!sv.befunde.length, sv.befunde.join(' · '));
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log('✓ Speicher voll auf Touch: in der Fahrt ein Hinweis oben (einmal je Stream), keine Zeile über den Pedalen; in Pause, Karte, Abspann und Titel die Zeile mit ⓘ, hoch- und querkant frei, die Erklärung öffnet und schließt');
+
+  // Text der Menüs (Code-Audit 11, Runde 26, R26-B1 bis B4): Mit der Schrift der CI lief hochkant der Zähler der Brunnen
+  // aus dem Kopf der Karte, quer lag „Beta“ auf der Zeile des Titels, die Kappe „Ladestopp einplanen“ der Steuerung war
+  // schmaler als ihr Text und ein Regler der Einstellungen ragte aus seiner Zeile (tools/lib/menutext.mjs)
+  schritt = 'Text der Menüs';
+  const mt = await menuTextProbe(browser, seite, { NAV, fehler });
+  pruefe(!mt.befunde.length, mt.befunde.join(' · '));
+  pruefe(!fehler.length, `${fehler.length} Fehler`);
+  console.log(`✓ Text der Menüs: ${mt.gemessen.length} Menüs und Formate, jeder Text auf seiner Fläche, kein Schild darauf`);
 
   // Versteht ein Browser eine Stelle in game.js nicht, verwirft er das ganze Skript, auch den Fehlerkasten darin
   // (Audit 9, Befund LF5, 16.12.2026: Safari bis 16.3 kannte die static-Blöcke von three.js und einen Rückblick im

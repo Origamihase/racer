@@ -9,6 +9,7 @@ import { buildSchranke } from '../world/xxl/schranke.js';
 import { makeRegenbogen } from '../world/xxl/regenbogen.js';
 import { postScene } from './bild.js';
 import { rearMuster } from '../cockpit/rearcam.js';
+import { warmLiveCanvases } from '../cockpit/livecanvas.js';
 import { m } from '../scenes/context.js';
 
 export function warmPrograms() {
@@ -90,6 +91,8 @@ export function warmPrograms() {
     xxl.fang.warm(renderer);
     renderer.setRenderTarget(m.worldRT);
     renderer.compile(scene, camera);
+    // das Rechteck, das Mittelbildschirm und OMI vor jedem Bild in ihre Texturen kopiert (cockpit/livecanvas.js)
+    warmLiveCanvases(renderer, m.worldRT);
     // einmal die Schattenkarte der Sonne mit allen Mustern und dem Wagen zeichnen: compile übersetzt nur die Programme
     // der Materialien, die Tiefen-Programme der Schattenwerfer entstehen erst beim Zeichnen der Karte (Audit 4,
     // Befund 5 – Mini Adams Arme, sein Schnurrbart, die Kurvenschilder kamen sonst erst unterwegs dazu)

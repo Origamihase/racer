@@ -710,6 +710,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .menu.row { flex-direction: row; flex-wrap: wrap; max-width: none; margin-top: 18px; }
 /* (die Zahlen dürfen breiter werden als die Karte: In der Reise sind es vier, und sie bleiben in einer Zeile, wo Platz ist) */
 .title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - 56px)); }
+/* quer reicht die Zeile sonst bis in die Ecke unten rechts, und auf niedrigen Handys liegt dort „Beta“ (.title-beta)
+   auf ihr („Start Erlensee“ in 844 × 390, „0 von 427 Orten“ in 667 × 375; Code-Audit 11 R26-B2): rechts Platz für das
+   Schild lassen */
+@media (orientation: landscape) { .title-stats { max-width: min(760px, calc(100vw - clamp(20px, 6vw, 110px) - 100px)); } }
 .title-hint { position: absolute; bottom: 18px; left: clamp(20px, 6vw, 110px); color: var(--sub); font-size: 13px; }
 /* steht im Titel ein Hinweis (Erstattung, gebuchter Stream), wird die Karte höher: Der Tastenhinweis macht Platz */
 .screen-title.has-note .title-hint { display: none; }
@@ -743,10 +747,11 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 /* einmal nach der Erstattung des gekauften Megafons (save.js refundMegafon): eine freundliche Zeile auf dem Titel und im Shop */
 .refund-note { margin: 12px 0 0; max-width: min(520px, calc(100vw - 56px)); color: #ffe39a; font-size: 14px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
 .shop-card > .refund-note { margin: 0 0 14px; max-width: none; font-size: 15px; text-shadow: none; }
-/* ohne Grafik-Kontext: über den Knöpfen der Pause, warum „Weiterfahren“ nicht geht (Audit 11, B5) */
-.pause-card > .grafik-note { margin: 12px 0 4px; max-width: none; font-size: 15px; text-shadow: none; }
-/* „Stream wirklich beenden?“ (menus.js frageQuit) über den beiden Knöpfen der Rückfrage */
-.pause-card > .quit-frage { margin: 12px 0 4px; color: #ffe39a; font-size: 15px; font-weight: 600; line-height: 1.35; }
+/* ohne Grafik-Kontext: über den Knöpfen der Pause, warum „Weiterfahren“ nicht geht (Audit 11, B5) – und „Stream wirklich
+   beenden?“ / „… neu starten?“ (menus.js frage) über den beiden Knöpfen der Rückfrage: als eigene Reihe in der Knopfzeile
+   am Kartenende, die am unteren Rand klebt (davor lagen sie auf dem Handy unter ihr oder unterhalb der Karte, Audit 11 R12-D1) */
+.pause-card > .menu.row > .grafik-note { flex: 1 0 100%; margin: 4px 0 0; max-width: none; font-size: 15px; text-shadow: none; }
+.pause-card > .menu.row > .pause-frage { flex: 1 0 100%; margin: 4px 0 0; color: #ffe39a; font-size: 15px; font-weight: 600; line-height: 1.35; }
 /* der Shop im Minus: der Grund in der Farbe der Abzüge, über den gesperrten Artikeln */
 .shop-lock { margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; color: #ff8a80; background: rgba(255, 90, 79, 0.12); border: 1px solid rgba(255, 90, 79, 0.45); font-size: 15px; font-weight: 700; line-height: 1.35; }
 
@@ -905,6 +910,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .c-in { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; }
 .ckey { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 7px; white-space: nowrap;
   font: 700 13.5px/1 var(--font); color: #20242c; background: linear-gradient(#fbfcfd, #dfe3ea); box-shadow: 0 2px 0 #9ca3b0; }
+/* lange Touch-Beschriftungen („🔌 Ladestopp einplanen“) brechen in ihrer Kappe um, statt aus ihr zu ragen – in jeder
+   Breite: Auch in vier Spalten ist die Spalte schmaler als die Kappe (844 × 390: Stecker und „n“ standen links und rechts
+   neben ihr; Code-Audit 11 R26-B3). Dieselbe Regel stand bis dahin nur für schmale Fenster (max-width: 760px). */
+.ckey { height: auto; min-height: 24px; padding-block: 4px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
 .c-or { font-size: 12px; color: var(--sub); }
 .c-say { font-size: 13.5px; }
 .c-none { color: var(--sub); }
@@ -916,7 +925,9 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .set-row .btn { min-width: 76px; text-align: center; font-size: 15px; padding: 8px 12px; }
 .set-row .btn.on { background: rgba(53, 200, 106, 0.35); border-color: rgba(53, 200, 106, 0.7); }
 .seg { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.range { width: 200px; accent-color: var(--blue); }
+/* (min-width: 0: Chromium gibt einem Regler 129 px Mindestbreite, in 360 px ragte er neben „Lenkempfindlichkeit“ aus
+   seiner Zeile; Code-Audit 11 R26-B4) */
+.range { width: 200px; min-width: 0; accent-color: var(--blue); }
 .note { font-size: 13px; color: var(--sub) !important; }
 .set-head { margin: 10px 0 -2px; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; }
 .set-note { margin: -6px 0 2px; padding: 0 12px; font-size: 12.5px; line-height: 1.35; color: var(--sub); }
@@ -973,8 +984,12 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   box-shadow: 0 6px 22px rgba(0,0,0,0.22); }
 .map-head h2 { margin: 0 0 8px; font-size: 22px; }
 .map-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* (ein Zähler, der breiter ist als der Kopf, bricht in seiner Kapsel um: Hochkant lief „0 Folgen · noch 427 Brunnen
+   fehlen“ sonst aus dem Kopf über die Landkarte; Code-Audit 11 R26-B1) */
 .map-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
   background: rgba(255,255,255,0.08); border: 1px solid var(--line); white-space: nowrap; }
+.map-chip > span:last-child { white-space: normal; }
+.map-chip { max-width: 100%; box-sizing: border-box; }
 .map-chip-icon, .mc-icon { font-family: var(--emoji); }
 .menu.row.map-back { margin: 0; flex: none; }
 .map-back .btn { box-shadow: 0 6px 22px rgba(0,0,0,0.22); }
@@ -1030,8 +1045,6 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .crow.head { display: none; }
   .c-act { grid-column: 1 / -1; }
   .c-in::before { content: attr(data-dev); flex-basis: 100%; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sub); }
-  /* lange Touch-Beschriftungen („🔌 Ladestopp einplanen“) brechen in ihrer Kappe um, statt aus der Spalte zu ragen */
-  .ckey { height: auto; min-height: 24px; padding-block: 4px; max-width: 100%; white-space: normal; text-align: center; line-height: 1.2; }
 }
 /* hochkant ist der Blick auf die Straße klein: die Jobs stehen dann im Pausenmenü, und der Chat ist breiter (quer
    bliebe mit einem so breiten Chat kein Platz für den Streifen zwischen den Feldern) */
@@ -1277,6 +1290,30 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
 .speicher-hinweis { position: fixed; right: 12px; bottom: 12px; z-index: 200; max-width: min(340px, calc(100vw - 24px));
   background: rgba(60, 40, 6, 0.92); color: #fff3d6; border: 1px solid #f0a020; border-radius: 10px;
   padding: 6px 10px; font: 12px/1.35 system-ui, sans-serif; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+/* In den Menüs steht sie in der Karte (menus.js speicherPlatz), die Ecke bleibt frei: Dort stehen im Titel „Beta“, auf
+   Handy und Tablet der unterste Knopf der Pause (Code-Audit 11, Runde 2, Befund V2; der Eigentümer, 19.12.2026: „Menüs
+   fest, Fahrt kurz als Toast“). Auf Touch hängt speicherhinweis.js sie gar nicht erst ein. */
+body:has(.screens.active) .speicher-hinweis { display: none; }
+.speicher-zeile { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 4px 4px 4px 10px; max-width: min(560px, calc(100vw - 56px));
+  background: rgba(60, 40, 6, 0.92); color: #fff3d6; border: 1px solid #f0a020; border-radius: 10px;
+  font-size: 13px; font-weight: 600; line-height: 1.35; text-shadow: none; }
+.speicher-text { flex: 1 1 auto; min-width: 0; }
+/* das ⓘ: klein und rund, aber ein Knopf wie die übrigen (Fokusrahmen, Pfeile, Enter, Gamepad) */
+.screen .speicher-zeile > .btn.speicher-info { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; text-align: center;
+  font-size: 19px; line-height: 1; color: #ffe39a; border-color: rgba(240, 160, 32, 0.8); background: rgba(255, 255, 255, 0.08); }
+/* in der Knopfzeile am Kartenende: eine eigene Reihe über den Knöpfen */
+.menu.row > .speicher-zeile { flex: 1 0 100%; margin: 0; max-width: none; }
+.speicher-erklaerung { margin: 10px 0 0; padding: 12px 14px; max-width: min(620px, calc(100vw - 56px)); border-radius: 12px;
+  background: rgba(24, 19, 10, 0.96); border: 1px solid rgba(240, 160, 32, 0.7); color: #f1ece2;
+  font-size: 14px; font-weight: 500; line-height: 1.45; text-shadow: none; }
+.speicher-kopf { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 8px; }
+.speicher-erklaerung h3 { margin: 0; font-size: 15px; color: #ffe39a; letter-spacing: 0; text-transform: none; }
+.speicher-erklaerung p { margin: 0 0 8px; }
+.speicher-erklaerung p:last-child { margin-bottom: 0; }
+.speicher-erklaerung b { color: #ffe39a; }
+.screen .speicher-kopf > .btn.speicher-zu { padding: 6px 12px; font-size: 14px; }
+/* über der Knopfzeile am Kartenende: über die ganze Breite der Karte */
+.card > .speicher-erklaerung { max-width: none; margin-bottom: 0; }
 
 /* --- Sammlung im Shop (Vitrine, data-sammlung.js) ---------------------------- */
 .vitrine-head { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }

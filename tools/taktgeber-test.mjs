@@ -17,6 +17,8 @@
 //    Wissensarchiv.“): Das Sprachstudio schweigt höchstens einmal je Stunde, weil jeder Satz eines Topfs eben erst dran
 //    war; die Töpfe, die am häufigsten gebraucht werden, haben ihre Mindestgröße, und jede ihrer neuen Zeilen trägt im
 //    Quelltext ihren Beleg (Video-Kennung); denselben Anlass nennt es höchstens alle ANSAGE.grund Sekunden.
+// 6. Der Sync-Code nach einem Funkloch kommt nie in eine Szene und nicht, während der Wagen am Brunnen zum Halt bremst
+//    (Code-Audit 11 R21-D1): Dort wartet Mini Adam, beginnt die Folge, entfällt er.
 import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SYNC_CODE, syncCode, trollCode } from '../src/game/synccode.js';
@@ -102,6 +104,8 @@ for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel
   ok(codes.length >= 1 && codes.length <= 1 + fl.length, `${name}: ${codes.length} Codes zu ${fl.length} Funklöchern`);
   const adam = L.say.filter((x) => x.voice === 'adam' && /^Gebt mir eine \d{4}\.$/.test(x.text));
   ok(adam.length === codes.length - 1, `${name}: Mini Adam ruft ${adam.length} Codes nach Funklöchern aus, ${codes.length - 1} erwartet`);
+  // (nie in eine Szene und nicht, während der Wagen am Brunnen zum Halt bremst: 6.)
+  for (const a of adam) ok(!a.at.tv && !a.at.charging && !a.at.stopping, `${name}: Code um ${a.t.toFixed(0)} s in einer Szene oder beim Halt am Brunnen (${JSON.stringify({ tv: a.at.tv, charging: a.at.charging, stopping: a.at.stopping })})`);
   for (const a of adam) {
     const f = fl.filter((x) => x.end !== null && x.end <= a.t).pop();
     ok(f && a.t - f.end >= SYNC_CODE.nachFunkloch - 1.1 && a.t - f.end <= SYNC_CODE.nachFunkloch + SYNC_CODE.warten + SYNC_CODE.stale, `${name}: Code um ${a.t.toFixed(0)} s, Funkloch endete ${f ? f.end.toFixed(0) : '–'} s`);
@@ -165,6 +169,56 @@ console.log('3. Sync-Code mit „Partypeople!“:');
   const mine = S.log.chat.filter((m) => m.text === code);
   ok(mine.length >= SYNC_CODE.chatter[0] && mine[0].t - t0 >= 2 + SYNC_CODE.delay[0] - 0.01 && mine[0].t - t0 <= 2 + SYNC_CODE.delay[1] + 0.3, `nach dem Gruß: ${mine.length} Antworten, erste nach ${mine.length ? (mine[0].t - t0).toFixed(1) : '–'} s`);
   console.log(`  „${text}“ → ${mine.length} Zuschauer schreiben ${code}, der erste nach ${mine.length ? (mine[0].t - t0).toFixed(1) : '–'} s`);
+}
+
+// --- 6. Kein Ruf beim Halt am Brunnen (Code-Audit 11 R21-D1, 19.12.2026) ---------------------------------------------
+// Bremst der Wagen am Brunnen zum Halt, beginnt gleich die Folge: Wie Studio, Durchsagen und Aktionen wartet Mini Adam
+// dann mit dem Sync-Code, und beginnt die Folge, entfällt er. Bis dahin rief er in zwei von vier Streams 3 s vor
+// „Willkommen bei BrunnenTV“, und alle Antworten des Chats kamen mitten in der Folge.
+console.log('6. Sync-Code nicht beim Halt am Brunnen:');
+{
+  const rufe = (S, n0) => S.log.say.slice(n0).filter((x) => x.voice === 'adam' && /^Gebt mir eine \d{4}\.$/.test(x.text));
+  // (a) im Stream: Funkloch vorbei, während der Wagen zum Halt bremst – kein Ruf, auch nicht in der Folge danach
+  let faelle = 0;
+  for (const seed of [1, 2, 3, 4]) {
+    const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true });
+    const g = S.game;
+    for (let t = 0; t < 3600 && !g.navi.stopping; t += 0.5) S.step(0.5);
+    if (!g.navi.stopping) continue;
+    const n0 = S.log.say.length;
+    g.syncRuf();
+    let folge = false;
+    for (let i = 0; i < 2 * (SYNC_CODE.warten + 10); i++) {
+      S.step(0.5);
+      folge ||= !!g.tv;
+    }
+    if (folge) faelle++;
+    const r = rufe(S, n0);
+    ok(r.length === 0, `Keim ${seed}: Mini Adam ruft „${r[0]?.text}“ um ${r[0]?.t.toFixed(1)} s (Halt am Brunnen ${r[0]?.at.stopping}, Folge ${r[0]?.at.tv})`);
+  }
+  ok(faelle >= 3, `nur ${faelle} von 4 Streams mit Halt am Brunnen und Folge danach (der Fall prüft nichts)`);
+  // (b) Halt ohne Folge (am Brunnen vorbeigerollt): Er wartet und ruft danach; dauert der Halt länger als
+  // SYNC_CODE.warten, entfällt er. Gegenprobe: ohne Halt ruft er.
+  const lage = (haltS, nachS) => {
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 7 });
+    const g = S.game;
+    S.step(40);
+    g.halt = haltS > 0 ? { sec: null } : null;
+    const n0 = S.log.say.length;
+    g.syncRuf();
+    S.step(haltS);
+    const imHalt = rufe(S, n0).length;
+    g.halt = null;
+    S.step(nachS);
+    return { imHalt, danach: rufe(S, n0).length - imHalt };
+  };
+  const kurz = lage(5, SYNC_CODE.warten + 2);
+  ok(kurz.imHalt === 0 && kurz.danach === 1, `Halt 5 s, dann vorbei: ${kurz.imHalt} Rufe im Halt, ${kurz.danach} danach (erwartet 0 und 1)`);
+  const lang = lage(SYNC_CODE.warten + 3, 10);
+  ok(lang.imHalt === 0 && lang.danach === 0, `Halt länger als ${SYNC_CODE.warten} s: ${lang.imHalt} Rufe im Halt, ${lang.danach} danach (erwartet keinen)`);
+  const ohne = lage(0, SYNC_CODE.warten + 2);
+  ok(ohne.imHalt + ohne.danach === 1, `Gegenprobe ohne Halt: ${ohne.imHalt + ohne.danach} Rufe (der Fall prüft nichts)`);
+  console.log(`  ${faelle} Streams mit Halt am Brunnen und Folge: kein Ruf · Halt 5 s: ${kurz.imHalt}/${kurz.danach} · Halt ${SYNC_CODE.warten + 3} s: ${lang.imHalt}/${lang.danach} · ohne Halt: ${ohne.imHalt + ohne.danach}`);
 }
 
 console.log(fails ? `taktgeber-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `taktgeber-test: alle ${checks} Prüfungen bestanden`);

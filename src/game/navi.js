@@ -614,6 +614,16 @@ export class WorldNavi {
     return Math.round((this.bid + this.cent) * 100) / 100;
   }
 
+  /**
+   * Das führende Gebot in Worten, wie es überall steht – HUD-Zeile, roter Balken des Mittelbildschirms, Hinweis der
+   * Auktion, Zuschlag: ganze Euro, nach einem Cent mehr mit Cent („1.250,01 €“). (Audit 11 R15-H1, 19.12.2026: Die
+   * HUD-Zeile rechnete mit bid allein und zeigte „Gebot 1.250 €“, während Mittelbildschirm und Toast „1.250,01 €“
+   * nannten.)
+   */
+  get gebotText() {
+    return fmtEuro(this.gebot, this.cent ? 2 : 0);
+  }
+
   /** Das Navi-Ziel in Worten (Pause-Karte): der Brunnen und sein Ort. */
   get label() {
     const t = this.shown;
@@ -639,7 +649,7 @@ export class WorldNavi {
   screen() {
     const S = this.screenOut;
     S.bidder = this.shown ? this.bidder : '';
-    S.bid = this.shown ? fmtEuro(this.gebot, this.cent ? 2 : 0) : '';
+    S.bid = this.shown ? this.gebotText : '';
     // (das Navi selbst meldet „Ziel erreicht“ schon am Zielpunkt, wie jedes Navi – darum gilt das Kärtchen ab dort)
     const r = this.stopping || this.reached;
     S.bar = r ? (this.window > 0 ? `📡 Neue Runde: noch ${this.window} s für Gebote` : '📡 Neue Runde: Gebote ab 10 €') : this.missed ? '📡 Der Chat bietet weiter …' : '📡 Der Chat bietet: Gebote ab 10 €';

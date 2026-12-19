@@ -25,8 +25,8 @@ const STRAIGHT_KAPPA = 1 / 20000;
 const STRAIGHT_RUN = 400;
 // Wie flott der Chat schreibt, je nach Stufe der heimlichen Chat-Stimmung (0 im Keller … 4 bester Laune)
 const CHAT_PACE = [1.3, 1.12, 1, 0.92, 0.85];
-// Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die Zuschauerzahl, mit der
-// Sendezeit dazu (Reiseuhr, Game.airtime – die Achse der Kurve)
+// Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die höchste Zuschauerzahl seither,
+// mit der Sendezeit dazu (Reiseuhr, Game.airtime – die Achse der Kurve)
 export const QUOTE_DT = 5;
 /**
  * „Trödeladam“ (der Eigentümer, 20.11.2026): Wer lange steht (stand Sekunden, ohne Szene und ohne Halt am Ziel),
@@ -81,8 +81,11 @@ export class StreamPart {
     this.viewers = this.eco.viewers;
     this.peakViewers = Math.max(this.peakViewers, this.viewers);
     this.stats.maxViewers = this.peakViewers;
+    this.quote.max = Math.max(this.quote.max, this.viewers);
     if (this.t >= this.quote.next) {
-      this.quote.v.push(Math.round(this.viewers));
+      // (die Spitze des Schritts, Game.start quote.max – Code-Audit 11 R26-Z2)
+      this.quote.v.push(Math.round(this.quote.max));
+      this.quote.max = 0;
       this.quote.a.push(Math.round(this.airtime));
       this.quote.next += QUOTE_DT;
     }
@@ -245,7 +248,7 @@ export class StreamPart {
       case 'clean':
         // eine volle Minute ohne Kratzer: Das fällt auch dem Chat auf
         if (chance(0.5)) this.chat(this.chatLine(CHAT.clean));
-        if (e.amount) this.later(rand(0.9, 2), () => this.donate(viewerName(), e.amount, 'sauberes Fahren'));
+        if (e.amount) this.laterGeld(rand(0.9, 2), e.amount, () => this.donate(viewerName(), e.amount, 'sauberes Fahren'));
         break;
       case 'level':
         // die Stimmung ist deutlich umgeschlagen: Das Sprachstudio sagt es bald an (frühestens eine halbe Minute nach
@@ -525,7 +528,7 @@ export class StreamPart {
           this.chat(pick(CHAT.fiveJobs));
           // Geld gibt es, weil jemand genau das versprochen hat – und Wort hält
           this.eco.cheer('challenge');
-          this.later(1, () => this.donate(j.pledger, j.pledge, '', { label: 'Challenges', line: `${j.pledger} hält Wort: ${fmtCent(j.pledge)} für »${j.text}«` }));
+          this.laterGeld(1, j.pledge, () => this.donate(j.pledger, j.pledge, '', { label: 'Challenges', line: `${j.pledger} hält Wort: ${fmtCent(j.pledge)} für »${j.text}«` }));
           this.fiveJobDone(j);
         }
       }
@@ -538,10 +541,11 @@ export class StreamPart {
       // Kam der letzte Job mit einer Ankunft (Navi-Ziel, Ladepark), gehört das Banner erst dem Ziel – die Feier für alle
       // fünf folgt, wenn es durch ist, statt es gleich wieder zu verdrängen
       const wait = last && (last.stat === 'naviReached' || last.stat === 'parkCharges') ? 3.6 : 0;
-      this.later(wait, () => {
+      // (die Feier trägt das Versprechen für alle fünf: Endet der Stream vorher, bucht end() beides, laterGeld)
+      this.laterGeld(wait, A.pledge, () => {
         this.bot('victoria', 'You had 5 Jobs – und alle erledigt! 🏆');
         this.onMood('proud', 1);
-        this.later(2.4, () => this.donate(A.pledger, A.pledge, '', { label: 'Challenges', line: `${A.pledger} hatte ${fmtBetrag(A.pledge)} auf alle fünf Jobs gesetzt – und zahlt mit Freuden!` }));
+        this.laterGeld(2.4, A.pledge, () => this.donate(A.pledger, A.pledge, '', { label: 'Challenges', line: `${A.pledger} hatte ${fmtBetrag(A.pledge)} auf alle fünf Jobs gesetzt – und zahlt mit Freuden!` }));
         this.audio.record();
         this.ui.jobDone();
         // die Kanalpunkte-Wette: Ja gewinnt, und Mini Adam bedankt sich (0V_p1Y-0-hQ 27:24)
@@ -642,11 +646,15 @@ export class StreamPart {
     let line = null;
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
+    // (beginnt eine Szene, während der Satz in der Sprachausgabe wartet, entfällt er dort: wortlaut null – wie
+    // Game.syncRuf, Code-Audit 11 R25-M1)
+    const frei = () => !this.tv && !this.charging && !this.automat;
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,
+      wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
-        if (this.tv || this.charging || this.automat) return;
+        if (!frei()) return;
         this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
         line = this.ui.adam(text, d + 0.8);
         if (dann) dann(d);

@@ -243,6 +243,7 @@ export class StreamGags {
     }
     const name = this.name();
     const amount = this.pick(S.betrag);
+    // (gezahlt wird, wenn die Schranke öffnet – endet der Stream davor, zahlt niemand: kein laterGeld, Game.laterGeld)
     this.later(GATE.pay, () => {
       gt.openAt = g.t;
       this.gatesPaid++;

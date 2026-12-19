@@ -60,6 +60,10 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
   page.on('console', (m) => m.type() === 'error' && !HARMLOS.test(m.text()) && fehler.push(`Konsole: ${m.text()}`));
   page.on('crash', () => fehler.push('die Seite ist abgestürzt'));
   const wo = () => page.evaluate(() => ({ state: __MA.state, menu: __MA.menus.current, paused: __MA.menus.current === 'pause' }));
+  // bis die Seite das nächste Bild gezeichnet hat: Die Fahrt nimmt ⏸, Esc und jeden Touch-Knopf erst im nächsten Bild an
+  // (zwei, damit das Bild der Spielschleife sicher dabei ist). Auf dem Server zeichnet WebKit in Software oft keins
+  // zwischen zwei Aktionen – eine feste Wartezeit sagt dort nichts (Audit 11, Runde 18)
+  const bild = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   // (für die Meldung, wenn etwas hakt: was das Bild gerade zeigt und warum)
   const lage = () =>
     page
@@ -140,7 +144,9 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
       versuche++;
       if (handy) await page.tap('.t-pause').catch(() => {});
       else await page.keyboard.press('Escape');
-      await page.waitForFunction(() => __MA.menus.current, null, { timeout: 2_000, polling: 250 }).catch(() => {});
+      // (erst das Bild, das den Druck abholt: Ohne Bild in 2,4 s drückte die Probe noch einmal, und das schloss die Pause
+      // wieder, die das späte Bild eben geöffnet hatte; danach etwas Zeit für eine Szene, die die Pause noch nicht annimmt)
+      await bild();
       await page.waitForTimeout(400);
       const { menu } = await wo();
       pruefe(!menu || menu === 'pause', `${handy ? '⏸' : 'Esc'} öffnet „${menu}“ statt der Pause`);
@@ -164,9 +170,21 @@ for (const name of wahl.length ? wahl : Object.keys(LAEUFE)) {
       pruefe(knoepfe.length >= 5, `nur ${knoepfe.length} Touch-Knöpfe sichtbar`);
       for (const t of knoepfe) {
         schritt = `Touch-Knopf ${t.k}`;
+        // (der Knopf liegt oben, wo getippt wird: Kam das Bild mit der Pause von ⏸ erst nach dem nächsten Tipp, traf der
+        // die Pause oder das Bild statt des Pedals)
+        const oben = await page.evaluate(([x, y, k]) => {
+          const e = document.elementFromPoint(x, y);
+          const b = e && e.closest('.t-small, .tc-pedal');
+          return b && k.split(' ').every((c) => b.classList.contains(c)) ? true : e ? `${e.tagName.toLowerCase()}.${e.className}` : 'nichts';
+        }, [t.x, t.y, t.k]);
+        pruefe(oben === true, `dort liegt ${oben} (${JSON.stringify(await wo())})`);
         await page.touchscreen.tap(t.x, t.y);
-        await page.waitForTimeout(300);
-        if ((await wo()).paused) await page.tap('.screen-pause [data-action="resume"]');
+        await bild();
+        if ((await wo()).paused) {
+          await page.tap('.screen-pause [data-action="resume"]');
+          // (die Touch-Knöpfe kommen mit dem nächsten Bild zurück, body.playing)
+          await page.waitForFunction(() => __MA.menus.current === null && document.body.classList.contains('playing'), null, { timeout: 30_000, polling: 250 });
+        }
       }
       ok(`${knoepfe.length} Touch-Knöpfe angetippt`);
     }

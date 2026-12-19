@@ -17,7 +17,7 @@ import { buildChargeRig } from './chargerig.js';
 import { SCHRANKE, schrankeOf, buildSchranke } from './schranke.js';
 import { camerasOf } from './blitzer.js';
 import { automatOf, automatFrei } from './kaugummi.js';
-import { TOWN_SIGN_X } from './signplan.js';
+import { TOWN_SIGN_IN, TOWN_SIGN_X } from './signplan.js';
 import { PARKS, PARK } from '../../map/parks.js';
 import { ladePreis } from '../../map/ladepreis.js';
 import { riverOfSec, riverAt } from '../../map/rivers.js';
@@ -77,6 +77,11 @@ export function townPlan(K, sec, budget = Infinity) {
   const poles = camerasOf(sec).map((c) => ({ u: c.u, x: c.x }));
   // die Tafel der Ladesäule, wenn sie hinter dem Brunnenplatz im Ort steht (parks.js postAt, signplan.js)
   if (sec.postAt && sec.postAt.after) poles.push({ u: sec.postAt.u - sec.postAt.sign, x: TOWN_SIGN_X });
+  // Ortstafel und Ortsende (signplan.js, TOWN_SIGN_IN hinter dem Anfang bzw. vor dem Ende): Die Autos im Streifen
+  // parkten bis 2 m vor dem Ortsende, die Tafel stand in jedem fünften Ort im Dach eines Autos oder unter einer Krone
+  // (Code-Audit 11, Runde 12, R12-W1)
+  if (!sec.start) poles.push({ u: TOWN_SIGN_IN, x: TOWN_SIGN_X });
+  poles.push({ u: sec.s1 - sec.s0 - TOWN_SIGN_IN, x: TOWN_SIGN_X });
   // der Kaugummiautomat (kaugummi.js): sein Pfosten, der Platz davor, auf dem Mini Adam steht, und der Gehweg, von dem
   // aus die Kameras der Ziehung schauen
   const kg = automatOf(sec);

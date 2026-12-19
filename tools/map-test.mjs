@@ -1832,6 +1832,45 @@ ok(realRoad.join(' / ') === '1,2 km / 1,1 km / 1000 m / 1000 m / 2,6 km', 'Echte
     zeile(frisch, b, 120, 126);
     ok(zeile(alt, b, 60, 126).join(' | ') === zeile(frisch, b, 60, 126).join(' | '), 'Zeile des Navis: die nächste Fahrt füllt den Streifen anders als auf einem neuen NaviScreen');
   }
+  // Ebenso der Überblick nach einem neuen Ziel und alles, was die Karte im Bild sonst je Fahrt mitführt (Maßstab,
+  // Drehung, Lage des Autos): Ein NaviScreen, der schon eine Fahrt gezeigt hat, zeigt die nächste Bild für Bild wie ein
+  // neuer – auch nach „Neustart“ kurz nach einem Überblick oder mitten in einem. (Code-Audit 11 R25-S1, 19.12.2026: Der
+  // Überblick hing an ovEndT des vorigen Streams; endete er weniger als OVERVIEW.pause Sekunden vor dem Neustart, bekam
+  // das erste Ziel des neuen Streams keinen – im Browser kam der erste Überblick erst 14 s später, mit dem nächsten Ziel.)
+  {
+    const lauf = (navi, zielBei, bis) => {
+      const trip = new Trip({});
+      const nav = new NavModel(trip);
+      const st = { dark: false, nav: { model: nav, bidder: '', bid: '', clockMin: 600, visible: true, visited: {} } };
+      const spur = [];
+      for (let i = 0; i < 4000; i++) {
+        if (i === zielBei) trip.setTarget(findPlace('Kassel'));
+        const sec = trip.section;
+        const s = trip.s + (sec.kind === 'ab' ? 36 : 15) / 15;
+        const x = sec.kind === 'ab' ? 5.625 : J.L0;
+        const p0 = trip.profile(s);
+        trip.update(s, Math.min(Math.max(x, p0.xmin), p0.xmax));
+        nav.update(1 / 15);
+        navi.draw(ctxOf({ width: 1024, height: 640 }), 0, 0, W, H, st, 1 / 15);
+        spur.push([navi.ov, navi.logK.toFixed(3), navi.carY.toFixed(3), navi.phiOff.toFixed(3), navi.closeW.toFixed(3)].join(' '));
+        if (bis(navi, i)) break;
+      }
+      return spur;
+    };
+    const frisch = lauf(new NaviScreen(), 20, (n, i) => i >= 260);
+    ok(frisch.some((z) => z.startsWith('out ')) && frisch.some((z) => z.startsWith('back ')), 'Überblick der nächsten Fahrt: Prüfstand – auf einem neuen NaviScreen kein Überblick');
+    for (const [wann, bis] of [['kurz nach dem Überblick', (n, i, alt) => alt && n.ov === null], ['mitten im Überblick', (n) => n.ov === 'out' && n.t - n.ovStart > 2]]) {
+      const alt = new NaviScreen();
+      let war = false;
+      lauf(alt, 5, (n, i) => {
+        war = war || n.ov === 'back';
+        return bis(n, i, war);
+      });
+      const zweite = lauf(alt, 20, (n, i) => i >= 260);
+      const k = zweite.findIndex((z, i) => z !== frisch[i]);
+      ok(k < 0, `Überblick der nächsten Fahrt (${wann}): Bild ${k} anders als auf einem neuen NaviScreen (ov logK carY phiOff closeW): ${zweite[k]} statt ${frisch[k]}`);
+    }
+  }
   globalThis.OffscreenCanvas = keep.O;
   globalThis.Path2D = keep.P;
   Warp.create = keep.create;

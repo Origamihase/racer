@@ -71,18 +71,27 @@ export const WETTEN = {
       const echt = Math.ceil((g.navi.driveSecs() * luft) / 30);
       const min = Math.floor(halbe / 2);
       const dauer = (halbe % 2 ? (min ? `${min}½` : '½') : `${min}`) + (halbe === 2 ? ' Minute' : ' Minuten');
-      return { ort: g.navi.target.name, dauer, secs: halbe * 30, uhr: true, stake: Math.min(20, 5 + 5 * Math.floor(echt / 4)), reached: g.stats.naviReached };
+      // (zw: Das Ziel ist der Brunnen eines Zwischenstopps, ziel.js zwischenWahl – dort zählt das Navi keine Ankunft)
+      const z = g.zwischen && g.navi.target === g.zwischen.t ? g.zwischen : null;
+      return { ort: g.navi.target.name, dauer, secs: halbe * 30, uhr: true, stake: Math.min(20, 5 + 5 * Math.floor(echt / 4)), reached: g.stats.naviReached, zw: z };
     },
     // gewonnen, wenn er neben dem Brunnen steht: Dann zählt das Navi die Ankunft (naviReached). Rollt er vorbei
     // (navi.miss), ist das Ziel verpasst und die Wette verloren. Zwischen Zielpunkt und Halt ruht ihre Frist (halt): Den
     // Ort hat er rechtzeitig erreicht, entschieden wird am Brunnen (Audit 8, Befund SZ1, 16.12.2026: Gewonnen war sie
     // schon am Zielpunkt, sobald das Navi zum Halt übergab – so geschrieben, als die Welt den Wagen am Brunnen noch
     // selbst anhielt; seit Code-Audit 7 hält der Spieler selbst, und wer vorbeirollte, gewann die Wette trotzdem)
-    done: (g, w) => g.stats.naviReached > w.reached,
-    lost: (g) => g.navi.missed,
+    // Am Brunnen eines Zwischenstopps (zw) entscheidet dasselbe: Steht er dort, beginnt die Folge (folge, gewonnen);
+    // rollt er vorbei, geht es weiter zum Ziel der Runde (vorbei, verloren). Code-Audit 11 R23-D1, 19.12.2026: Dort zählt
+    // das Navi keine Ankunft, und danach steht wieder das Ziel der Runde im Navi – die Wette „platzte“ immer, auch wer
+    // rechtzeitig am Brunnen stand
+    done: (g, w) => g.stats.naviReached > w.reached || !!(w.zw && w.zw.folge),
+    lost: (g, w) => g.navi.missed || !!(w.zw && w.zw.vorbei),
     halt: (g) => !!g.navi.stopping,
-    // (das Ziel ändert sich nach dem Zuschlag nicht mehr – sollte es doch, platzt die Wette, und niemand zahlt)
-    void: (g, w) => !!g.navi.target && g.navi.target.name !== w.ort,
+    // (das Ziel ändert sich nach dem Zuschlag nicht mehr – sollte es doch, platzt die Wette, und niemand zahlt; nach dem
+    // Zwischenstopp steht das Ziel der Runde wieder im Navi, entschieden ist die Wette dann schon. Eine Wette aufs Ziel
+    // der Runde platzt nicht, wenn ein Zwischenstopp davor gewählt ist – Entscheidung des Eigentümers 19.12.2026, G5:
+    // Ihre Frist wächst um den Umweg und den Halt, Wetten.zwischenstopp; Code-Audit 11 R25-G5-Antwort-2)
+    void: (g, w) => !(w.zw && (w.zw.folge || w.zw.vorbei)) && !!g.navi.target && g.navi.target.name !== w.ort && !(g.zwischen && g.zwischen.haupt.name === w.ort),
     show: (g, w) => (g.clock * 60 - w.t0) / w.secs,
   },
 };
@@ -100,6 +109,8 @@ export class Wetten {
     this.rnd = folge(seed >>> 0);
     this.offer = null; // { kind, name, text, stake, until, note }
     this.bet = null; // die laufende Wette
+    // (die zuletzt gezeigte Zeile: Sonst stand nach einem Neustart die Wette des alten Streams noch da – stream-leck-test)
+    this.shown = null;
     this.n = Math.floor(this.rnd() * 1000);
     this.next = this.between(WETTE.first[0], WETTE.first[1]);
     this.stats = { offered: 0, taken: 0, won: 0, lost: 0, void: 0 };
@@ -181,6 +192,28 @@ export class Wetten {
     return true;
   }
 
+  /**
+   * Ein Zwischenstopp ist gewählt (ziel.js zwischenWahl): Eine Wette aufs Ziel der Runde (haupt), angenommen vor der
+   * Wahl, läuft weiter, ihre Frist wächst um den Umweg (umweg, Fahrsekunden des Navis) und den Halt (halt, Sekunden) –
+   * in ihrer Zeit: in der Uhr des Spiels (w.uhr) der Umweg im Maß uhr (Sekunden der Uhr je Fahrsekunde auf dem Weg),
+   * der Halt wie im Stand (dort läuft die Uhr wie die Spielzeit, game.js travelStep). Ebenso ein Angebot darauf, das
+   * noch steht (angenommen gilt es mit derselben Frist). Entscheidung des
+   * Eigentümers 19.12.2026 (G5): „Die Wette platzt nicht; ihre Frist verlängert sich um den Umweg plus ZWISCHEN.halt.“
+   * Bis dahin platzte sie mit „neues Navi-Ziel“ (Code-Audit 11 R23-Durchsicht, Frage 2; R25-G5-Antwort-2).
+   */
+  zwischenstopp(haupt, umweg, halt, uhr) {
+    const b = this.bet;
+    const o = this.offer;
+    const mehr = (w) => umweg * (w.uhr ? uhr : 1) + halt;
+    if (b && b.kind === 'ziel' && !b.zw && b.ort === haupt.name) {
+      const d = mehr(b);
+      b.secs += d;
+      b.end += d;
+      this.g.ui.wette(this.row());
+    }
+    if (o && o.kind === 'ziel' && !o.w.zw && o.w.ort === haupt.name) o.w = { ...o.w, secs: o.w.secs + mehr(o.w) };
+  }
+
   /** Das Angebot verfällt ungenutzt: Der Chat nimmt es gelassen. */
   expire() {
     const o = this.offer;
@@ -235,7 +268,7 @@ export class Wetten {
       g.chat(this.pick(WETTEN_LINES.verloren), b.name, badge);
       g.eco.cheer('wetteGewonnen');
       g.onMood('proud', 1);
-      g.later(1.2, () => g.donate(b.name, b.stake, '', { label: 'Wetten', line: fillTemplate(this.pick(WETTEN_LINES.zahlt), { name: b.name, betrag: fmtEuro(b.stake), text: b.text }) }));
+      g.laterGeld(1.2, b.stake, () => g.donate(b.name, b.stake, '', { label: 'Wetten', line: fillTemplate(this.pick(WETTEN_LINES.zahlt), { name: b.name, betrag: fmtEuro(b.stake), text: b.text }) }));
       g.studio.praise('wette', { name: b.name });
       return;
     }
