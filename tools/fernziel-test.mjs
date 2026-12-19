@@ -25,6 +25,8 @@ const ok = (c, msg) => {
 };
 const albumOf = (n, skip = new Set()) => places.filter((p) => !skip.has(p.key)).slice(0, n).map((p) => ({ p: p.key }));
 const CHANCE = FERNZIEL.chance;
+/** Ein Satz, der nach dem Gedankenstrich mit großem Artikel oder Pronomen weitergeht („genommen – Das Ziel steht fest“). */
+const GROSS_NACH_STRICH = /\s–\s(Das|Der|Die|Den|Dem|Ein|Eine|Es|Er|Wir|Ich)\s/;
 
 // --- 1. + 2. Freischaltung, Ankündigung, Zuschlag, Ankunft -----------------------------------------------------------
 console.log('1./2. Freischaltung und Feier:');
@@ -73,6 +75,8 @@ FERNZIEL.chance = 1;
     const zu = S.log.chat.find((m) => m.bot === 'james' && /Ein Fernziel bekommt den Zuschlag sofort/.test(m.text));
     const omi = S.log.say.find((x) => x.voice === 'board' && x.text.startsWith('Fernziel: ' + at.target.name));
     ok(toast && james && zu && omi, `${name}: Ankündigung Rand ${!!toast}, James ${!!james}, Zuschlag ${!!zu}, OMI ${!!omi}`);
+    // (nach dem Gedankenstrich klein weiter – Code-Audit 11 R25-M2: „sofort – Das Ziel steht fest“)
+    for (const m of S.log.chat) ok(!GROSS_NACH_STRICH.test(m.text), `${name}: Großschreibung nach dem Gedankenstrich: ${m.text}`);
     const weit = S.log.chat.filter((m) => !m.bot && m.t >= at.t && m.t < at.t + 6).length;
     ok(weit >= 4, `${name}: der Chat feiert nicht (${weit} Zeilen)`);
     const danach = S.log.chat.filter((m) => m.bot === 'james' && / bietet /.test(m.text) && m.t > at.t + 0.5 && g.navi.reached === at.target && m.t < (S.log.toast.find((x) => /Fernziel erreicht/.test(x.text))?.t ?? Infinity));

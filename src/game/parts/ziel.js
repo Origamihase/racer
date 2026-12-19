@@ -711,7 +711,10 @@ export class ZielPart {
     const zu = nv.gebotText;
     // (beim Fernziel steht der große Hinweis schon am Rand: fernziel)
     if (!fern) this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
-    this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + (abfahrt ? ' Die Ausfahrt ist genommen –' : '') + (fern ? ' Ein Fernziel bekommt den Zuschlag sofort –' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
+    // (nach dem Gedankenstrich geht der Satz klein weiter: „Die Ausfahrt ist genommen – das Ziel steht fest“; Code-Audit
+    // 11 R25-M2, 19.12.2026: dort stand „– Das Ziel“)
+    const strich = abfahrt || fern;
+    this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + (abfahrt ? ' Die Ausfahrt ist genommen –' : '') + (fern ? ' Ein Fernziel bekommt den Zuschlag sofort –' : '') + ` ${strich ? 'das' : 'Das'} Ziel steht fest: ${t.goal || t.name}.`);
     this.later(0.8, () => this.burst(CHAT.zuschlag, 2, 2.5));
     // (aus dem Discord: „des spiel istgut“ – „und macht süchtig xd“, discordfans.js)
     this.discord?.moment('zuschlag', 2.5);

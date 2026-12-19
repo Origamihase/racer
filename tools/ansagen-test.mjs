@@ -212,6 +212,9 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     for (const z of zs) ok(/^🔨 Zuschlag: .+ · [\d.]+\s€ · .+$/.test(z.text) && z.at.target, `${drv} ${seed}: Zuschlag ohne Gewinner, Betrag oder Ziel: ${z.text}`);
     sum.cut += log.chat.filter((c) => c.text.includes('Das Rennen ist entschieden')).length;
     sum.ausfahrt = (sum.ausfahrt || 0) + log.chat.filter((c) => c.text.includes('Die Ausfahrt ist genommen')).length;
+    // (nach dem Gedankenstrich geht der Satz klein weiter – Code-Audit 11 R25-M2: „Die Ausfahrt ist genommen – Das Ziel
+    // steht fest“; dieselbe Regel im fernziel-test für „Ein Fernziel bekommt den Zuschlag sofort – …“)
+    for (const c of log.chat) ok(!/\s–\s(Das|Der|Die|Den|Dem|Ein|Eine|Es|Er|Wir|Ich)\s/.test(c.text), `${drv} ${seed}: Großschreibung nach dem Gedankenstrich: ${c.text}`);
     if (k === laeufe.length - 1 && !sum.ausfahrt && mehr.length) laeufe.push(mehr.shift());
     // jede Ankunft: Vorher fiel der Zuschlag, und OMI hat genau dieses Ziel als neues Ziel angesagt
     for (const a of arrivals) {
