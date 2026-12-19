@@ -268,6 +268,53 @@ console.log('style.css und sicht.js: dieselben Grenzen');
     }
   }
   check(!falsch.length, `style.css: diese Blöcke gelten genau, wo sicht.js schmal rechnet (W ≤ 480 oder hochkant bis ${PORTRAIT_W} px)${falsch.length ? ' – ' + falsch.join('; ') : ''}`);
+
+  // Das Info-Feld endet in jedem Format vor dem Chat: Breite nach den Regeln für .hud-info in style.css (CSS: die
+  // Mindestbreite schlägt die Höchstbreite, das Feld wird also höchstens max(min-width, max-width) breit), mal seiner
+  // Verkleinerung (transform: scale), gegen den linken Rand des Chats (chatWidth wie style.css .chat). (Code-Audit 11,
+  // R9-D1: Hochkant bis 760 px schlug min-width 210 px die Höchstbreite, die das Feld vor dem Chat enden lässt – unter
+  // 356 px Breite lag es auf dem Chat: 344 × 882 7 px, 320 × 568 21 px.)
+  const regeln = [];
+  const sammle = (text, q) => {
+    for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (m[1].split(',').some((s) => s.trim() === '.hud-info')) regeln.push({ q, body: m[2] });
+  };
+  // (in der Reihenfolge der Datei: Regeln außerhalb und innerhalb der Media-Blöcke)
+  let rest = css;
+  for (const b of bloecke) {
+    const at = rest.indexOf('@media ' + b.q);
+    sammle(rest.slice(0, at), null);
+    sammle(b.body, b.q);
+    rest = rest.slice(at + 6 + b.q.length + b.body.length);
+  }
+  sammle(rest, null);
+  const laenge = (v, W, H) => {
+    v = v.trim();
+    if (v === 'none') return Infinity;
+    if (v === 'auto' || v === '0') return 0;
+    const js = v.replace(/calc\(/g, '(').replace(/\bmin\(/g, 'Math.min(').replace(/\bmax\(/g, 'Math.max(')
+      .replace(/([\d.]+)vw/g, `($1 * ${W} / 100)`).replace(/([\d.]+)vh/g, `($1 * ${H} / 100)`).replace(/([\d.]+)px/g, '$1');
+    if (!/^[\d\s.+\-*/(),Mathminax]+$/.test(js)) throw new Error('sicht-test: unbekannte Länge ' + v);
+    return Function('return ' + js)();
+  };
+  const ueber = [];
+  let n = 0;
+  // (ab 320 px Breite wie die übrigen Raster hier; quer darunter – 306 × 300 – ist kein Gerät)
+  for (let W = 320; W <= 1300; W += 2) {
+    for (let H = 300; H <= 1500; H += 25) {
+      const d = {};
+      for (const r of regeln) {
+        if (r.q && !gilt(r.q, W, H)) continue;
+        for (const [, k, v] of r.body.matchAll(/(min-width|max-width|transform)\s*:\s*([^;]+)/g)) d[k] = v;
+      }
+      const scale = d.transform ? parseFloat(/scale\(([\d.]+)\)/.exec(d.transform)?.[1] ?? '1') : 1;
+      const breit = Math.max(laenge(d['min-width'] || '0', W, H), laenge(d['max-width'] || 'none', W, H));
+      const rechts = 14 + scale * breit;
+      const chatLinks = W - 14 - chatWidth(W, H);
+      n++;
+      if (rechts > chatLinks + 0.01 && ueber.length < 4) ueber.push(`${W} × ${H}: bis ${rechts.toFixed(1)}, Chat ab ${chatLinks.toFixed(1)}`);
+    }
+  }
+  check(regeln.length >= 3 && n > 10000 && !ueber.length, `style.css: das Info-Feld (${regeln.length} Regeln) endet in ${n} Formaten vor dem Chat${ueber.length ? ' – nicht in ' + ueber.join('; ') : ''}`);
 }
 
 // Hochkant ist, was style.css (orientation: portrait) hochkant nennt: auch ein quadratisches Fenster (H ≥ W). Wer im

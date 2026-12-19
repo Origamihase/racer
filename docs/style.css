@@ -1029,8 +1029,11 @@ body.drone .navi-turn.on, .hud-narrow .navi-turn.on { display: flex; }
   .chat { width: 42vw; }
   .hint-card, .hint-card.tip, .hud.hint-oben > .hint-card { width: 42vw; }
   /* das Info-Feld endet vor dem Chat: Wird eine seiner Zeilen dafür zu lang (vierstellige Zuschauerzahl, Tempomat
-     bei dreistelligem Tempo), bricht sie um, statt unter den Chat zu wachsen */
-  .hud-info { max-width: calc((58vw - 42px) / 0.85); }
+     bei dreistelligem Tempo), bricht sie um, statt unter den Chat zu wachsen. Die Mindestbreite (210 px) schlägt die
+     Höchstbreite: unter 360 px Fensterbreite gibt sie nach, bis das Feld 2 px vor dem Chat endet – sonst lag es dort auf
+     dem Chat, Blitzerfoto, Funkloch und „So steuerst du“ auf ihm (344 × 882, Galaxy Fold außen: 7 px; 320 × 568: 21 px;
+     Code-Audit 11, R9-D1). Ab 360 px bleibt es, wie es war. */
+  .hud-info { max-width: calc((58vw - 42px) / 0.85); min-width: min(210px, calc((58vw - 30px) / 0.85)); }
   .live-row, .stat { flex-wrap: wrap; row-gap: 2px; }
 }
 /* Tablets hochkant (bis 900 px breit, sicht.js PORTRAIT_W): Der Streifen steht wie auf dem Handy unter den Feldern,
