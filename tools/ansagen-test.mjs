@@ -297,24 +297,43 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
       ok(r === lief, `Zuschlag, ${kind} ${lief ? 'nach seinem ersten Gebot' : 'vor seinem ersten Gebot'}: James ${r ? 'sagt' : 'sagt nicht'} „Das Rennen ist entschieden“`);
     }
   }
+  // Im Stream: jeder Zuschlag, wie er fällt – und in jedem Stream einer, den die Prüfung selbst auslöst, sobald der
+  // Stream (nextBid) zum ersten Mal ein Rennen ansetzt, dessen erstes Gebot noch nicht fiel. Wie oft der Zuschlag von
+  // selbst in diesen Moment fällt, hängt am Zufall: nach dem Zusammenführen mit main (Taktgeber G2, 19.12.2026) in
+  // diesen vier Streams 2 von 12 Zuschlägen, unter RUETTEL=1 bis 3 6, 4 und 4 – die Untergrenze 3 darauf schlug nach
+  // einer unbeteiligten Änderung an (Code-Audit 11 R21-T1).
+  // Der ausgelöste Fall dagegen kommt in jedem Stream, der ein Rennen ansetzt, mit dem echten Plan von nextBid samt
+  // den Geboten in eco.bids, die cutRace mitzählt.
+  const RENNEN = ['duel', 'bontana', 'chaos'];
   let n = 0;
   let bevor = 0;
+  const ausgeloest = [];
   for (const seed of [1, 2, 7, 8]) {
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
     const g = sim.game;
     const z = g.zuschlag.bind(g);
     g.zuschlag = (...a) => {
-      const first = !!g.bidPlan.first && ['duel', 'bontana', 'chaos'].includes(g.bidPlan.kind);
+      const first = !!g.bidPlan.first && RENNEN.includes(g.bidPlan.kind);
       const n0 = sim.log.chat.length;
       z(...a);
       n++;
       if (first) bevor++;
       if (first) ok(!rennen(sim, n0), `Keim ${seed}, ${g.t.toFixed(0)} s: Zuschlag vor dem ersten Gebot eines ${g.bidPlan.kind}, aber James sagt „Das Rennen ist entschieden“`);
     };
-    for (let t = 0; t < 1800 && sim.step(1); t++);
+    let selbst = '';
+    // (30 Minuten jeden Zuschlag; hat der Stream bis dahin kein Rennen angesetzt, fährt er weiter, bis er eins ansetzt –
+    // unter RUETTEL=3 Keim 2)
+    for (let t = 0; (t < 1800 || (!selbst && t < 3600)) && sim.step(1); t++) {
+      if (selbst || g.auction.phase !== 'offen' || !g.navi.target || !g.bidPlan.first || !RENNEN.includes(g.bidPlan.kind)) continue;
+      selbst = `Keim ${seed} ${g.bidPlan.kind} nach ${Math.round(g.t)} s`;
+      const vor = bevor;
+      g.zuschlag();
+      ok(bevor === vor + 1, `Keim ${seed}: der ausgelöste Zuschlag zählt nicht als Zuschlag vor dem ersten Gebot`);
+    }
+    if (selbst) ausgeloest.push(selbst);
   }
-  ok(bevor >= 3, `Rennen vor dem Zuschlag zu wenig geprüft: ${bevor} von ${n} Zuschlägen vor dem ersten Gebot eines Rennens`);
-  console.log(`  „Das Rennen ist entschieden“: ${faelle.join(' · ')}; im Stream ${bevor} von ${n} Zuschlägen vor dem ersten Gebot eines Rennens geprüft`);
+  ok(ausgeloest.length === 4, `Rennen vor dem Zuschlag zu wenig geprüft: nur ${ausgeloest.length} von 4 Streams setzten in einer Stunde ein Rennen an (${ausgeloest.join(' · ')})`);
+  console.log(`  „Das Rennen ist entschieden“: ${faelle.join(' · ')}; im Stream ${bevor} von ${n} Zuschlägen vor dem ersten Gebot eines Rennens geprüft, davon ausgelöst: ${ausgeloest.join(' · ')}`);
 }
 
 // --- Bieterfenster und Streamende --------------------------------------------------------------------------------
