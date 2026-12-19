@@ -511,10 +511,10 @@ export class Game {
    */
   syncRuf(warten = 0) {
     if (this.tv || this.charging || this.automat || this.funkloch > 0) return;
-    // (spricht gerade jemand, steht eine Sprachdurchsage an oder klingt eine nach – DS.quiet –, wartet er, bis Ruhe ist,
+    // (spricht gerade jemand, hält eine Sprachdurchsage die Lücke frei oder klingt eine nach – DS.quiet –, wartet er, bis Ruhe ist,
     // höchstens SYNC_CODE.warten Sekunden; bis 19.12.2026 fiel sein Ruf mit Vorrang gleich hinter das Ende einer
     // Durchsage, gefunden vom Prüfstand testlauf6)
-    const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.ds.pending || this.speech.busy || this.speech.queue.length;
+    const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
     if (laut && warten < SYNC_CODE.warten) {
       this.later(1, () => this.syncRuf(warten + 1));
       return;
