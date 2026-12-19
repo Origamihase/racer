@@ -109,6 +109,8 @@ export class Wetten {
     this.rnd = folge(seed >>> 0);
     this.offer = null; // { kind, name, text, stake, until, note }
     this.bet = null; // die laufende Wette
+    // (die zuletzt gezeigte Zeile: Sonst stand nach einem Neustart die Wette des alten Streams noch da – stream-leck-test)
+    this.shown = null;
     this.n = Math.floor(this.rnd() * 1000);
     this.next = this.between(WETTE.first[0], WETTE.first[1]);
     this.stats = { offered: 0, taken: 0, won: 0, lost: 0, void: 0 };

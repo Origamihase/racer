@@ -815,6 +815,9 @@ function centImVote(seed, wann) {
   };
   const plane = (gg) => {
     r.changes = nv.changes;
+    // (ein Cent mehr vor der Abstimmung steht zu Recht im Navi: Keim 702 kam mit gewürfeltem Rundenauftakt, economy.js
+    // AUFTAKT, mit 80,01 € in die Abstimmung – geprüft wird, ob er während ihr dazukam)
+    r.gebot0 = nv.gebotText;
     gg.memes.centStream = true;
     gg.memes.centDone = false;
     // (wie changeNavi nach einem ruhigen Gebot: memes.bid prüft Spielzeit, Ruhe und Fahrzeit selbst)
@@ -835,7 +838,7 @@ function centImVote(seed, wann) {
   if (!r.faellig) return r;
   r.gebaut = true;
   if (nv.changes !== r.changes) r.fehler.push(`das Navi zählt ${nv.changes - r.changes} Gebote während der Abstimmung`);
-  if (nv.cent) r.fehler.push(`das Navi zeigt den Cent mehr (${nv.gebotText})`);
+  if (nv.cent && nv.gebotText !== r.gebot0) r.fehler.push(`das Navi zeigt den Cent mehr (${nv.gebotText}, vor der Abstimmung ${r.gebot0})`);
   const james = S.log.chat.find((c) => c.t >= V.t0 && /bietet [\d.]+,01\s€/.test(c.text));
   if (james) r.fehler.push(`James meldet den Cent mehr: „${james.text}“`);
   if (!g.zwischen || !V.opt.some((o) => o.t === g.zwischen.t)) r.fehler.push(`kein Ergebnis (Stimmen ${V.stimmen.join('/')})`);

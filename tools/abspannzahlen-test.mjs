@@ -27,8 +27,13 @@ const STREAMS = [
   { seed: 249, driver: DRIVERS.zuegig, secs: 2400 },
   { seed: 323, driver: DRIVERS.mittel, secs: 2400 },
 ];
+// (ein Glücksrad kommt in gut jedem zweiten Stream zu 40 min – mit drei festen Keimen hing die Zahl am Verlauf: Nach dem
+// gewürfelten Auftakt der Bieterrunden, economy.js AUFTAKT, kam nur eins. Bis es zwei sind, laufen weitere Streams mit,
+// höchstens sechs)
+for (let i = 0; i < 6; i++) STREAMS.push({ seed: 401 + 74 * i, driver: [DRIVERS.mittel, DRIVERS.zuegig, DRIVERS.gemuetlich][i % 3], secs: 2400, extra: true });
 const runs = [];
 for (const S of STREAMS) {
+  if (S.extra && runs.reduce((n, R) => n + R.g.memes.raeder, 0) >= 2) break;
   const sim = makeStream({ driver: S.driver, seed: S.seed, live: true, endless: true });
   sim.step(S.secs);
   // die Pause kurz vor dem Ende: was sie zählt
