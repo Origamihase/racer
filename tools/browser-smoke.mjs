@@ -102,7 +102,13 @@ try {
     __MA.redraw(true);
     __MA.game.player.damage.hit('front');
     __MA.tesla.setWindow(0.5);
-    __MA.traffic.police(__MA.game.player.s, 'PROBE');
+    // (die Fahrt beginnt im Ladepark, abseits der Autobahn: Dorthin schickt der Verkehr keine Polizei – Audit 11, R9-V2.
+    // Für das Vorwärmen kommt sie trotzdem, wie bis dahin auf die Autobahn, die gerade zu sehen ist)
+    const T = __MA.traffic;
+    const passiv = T.passive;
+    T.passive = false;
+    T.police(__MA.game.player.s, 'PROBE');
+    T.passive = passiv;
     __MA.rain(1);
     for (let i = 0; i < 4; i++) __MA.step(1 / 30);
     __MA.view = 'drone';

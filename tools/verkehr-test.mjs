@@ -224,6 +224,37 @@ const real = {};
   }
 }
 
+// --- Polizei und Megafon nur auf der Autobahn, auf der Mini Adam fährt (Audit 11, R9-V2, 19.12.2026) ---------------
+// Fährt er woanders (passive: Landstraße, Ort, Ladepark, Ausfahrt), ist der Verkehr der Autobahn nicht seiner: Die
+// Sammelaktion „Ehrenrunde der Polizei Gifhorn“ (endet überall) schickte die Polizei auf diesen Verkehr – 14 s
+// Martinshorn aus einem Streifenwagen, den niemand sah –, das Megafon schickte dessen Wagen zur Seite und meldete sie.
+// Auf der Rampe am Ende der Autobahn (rampe) ist er noch ihr Verkehr. Am Stand davor: 2 Fehler.
+{
+  const { Traffic } = await import('../src/world/traffic.js');
+  const lage = (passive, rampe) => {
+    const tr = new Traffic({ add() {} });
+    tr.reset();
+    const P = { s: 1000, x: -1.875, speed: 30, v: 30, len: 4.7, w: 1.9 };
+    tr.update(1 / 30, 10, P, { difficulty: 0, leftOpen: false, rain: 0 });
+    // ein Wagen 60 m vor ihm auf seiner Spur (Spur 1), daneben frei: Den schickt das Megafon zur Seite
+    for (const c of tr.cars) tr.releaseVehicle(c.v);
+    tr.cars = [];
+    tr.spawn(P.s + 60, 1, { kind: 'kompakt', speed: 25 });
+    tr.passive = passive;
+    tr.rampe = rampe;
+    const n = tr.megafon(P);
+    const cop = tr.police(P.s, 'X', P.speed);
+    return { n, cop: !!cop, wechsel: tr.cars.some((c) => c.change && c.behavior !== 'polizei') };
+  };
+  const auf = lage(false, false);
+  const ende = lage(true, true);
+  const weg = lage(true, false);
+  ok(auf.cop && auf.n === 1 && auf.wechsel, `Prüfstand: Auf seiner Autobahn kommt die Polizei nicht (${auf.cop}) oder das Megafon räumt nicht (${auf.n})`);
+  ok(ende.cop, 'Polizei kommt nicht, während Mini Adam auf der Rampe am Ende der Autobahn fährt (dort ist es noch sein Verkehr)');
+  ok(!weg.cop, 'Polizei kommt auf eine Autobahn, auf der Mini Adam nicht fährt (Martinshorn ohne Streifenwagen)');
+  ok(weg.n === 0 && !weg.wechsel, `Megafon schickt ${weg.n} Wagen einer Autobahn zur Seite, auf der Mini Adam nicht fährt`);
+}
+
 // --- Baustelle: kein Fahrzeug entsteht auf einer gesperrten Spur (Audit 8, Befund W2, 16.12.2026) --------------------
 // Jeder Weg, auf dem der Verkehr Fahrzeuge einsetzt (Füllen, Nachschub voraus und von hinten, Elefantenrennen, Kolonne,
 // Drängler, Schwertransport, Polizei), läuft über spawn: Dort eingehängt, zählt jeder Einsatz an einer Stelle, die die
