@@ -37,8 +37,10 @@ const GRENZEN = {
   // Median der Fahrzeit (Sekunden im Tempo des Navis, vom vorigen Ziel) der Etappen 4–6 mindestens so viel mal 1–2. Seit
   // dem Ziel-Takt (19.12.2026, 10 bis 20 Minuten je Ziel) wächst die Wunschzeit nur noch innerhalb des Takts, und die
   // Mediane liegen nah beieinander (gemessen 1,03 bis 1,08 je nach Zufall der übrigen Ereignisse, in der CI am
-  // 19.12.2026 auch 0,995): Die späten Etappen dürfen nicht merklich kürzer werden
-  steigt: 0.95,
+  // 19.12.2026 auch 0,995): Die späten Etappen dürfen nicht merklich kürzer werden. PR 277 (veraltet-test) verschiebt
+  // nur den Zufall und maß 0,927 bis 0,95 bei den Keimen 500, 600 und 700 – auch mit seinen beiden Änderungen am
+  // Verhalten abgeschaltet (0,927 und 0,936), also Streuung, kein Effekt; main liegt bei 700 ebenfalls nah an 0,95.
+  steigt: 0.9,
   streuung: 180, // Abstand zwischen dem 10. und 90. Perzentil der Fahrzeit der Gebote ab Etappe 1 in s (gemessen 385)
   weit: 0.06, // höchstens so viele über TAKT.max (nur, wo kaum ein Ort im Takt liegt)
   zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
