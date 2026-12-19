@@ -294,6 +294,9 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
       g.T.bid = Math.max(g.T.bid, 99);
       g.auction.abFor = null;
       g.eco.sinceArrival = 0;
+      // (fiel der Zuschlag doch – an einer Ausfahrt, die ein früheres Gebot ansteuerte –, öffnet der Prüfstand die
+      // Auktion wieder: Geprüft wird die Sperre der Überfahrt, nicht die Auktion; CI 19.12.2026, Erlensee, Keim 3)
+      if (g.auction.phase === 'fest') g.auction.phase = 'offen';
       if (nv.crossingLocked && S.trip.section.kind === 'zub' && g.auction.phase === 'offen' && !nv.stopping) break;
     }
     if (!(nv.crossingLocked && S.trip.section.kind === 'zub')) {
