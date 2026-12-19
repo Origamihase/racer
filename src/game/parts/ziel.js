@@ -525,12 +525,18 @@ export class ZielPart {
    * zeigt das Ziel hervorgehoben.
    * Was das Navi sonst dazu sagt – die Zeile zum Ort, „Bitte wenden“ –, steht als Hinweis mit dem Schlüssel 'navi'
    * darunter: immer nur einer, und er geht mit dem Ziel, zu dem er gehört.
+   * Dieselbe Durchsage kommt nicht zweimal (das letzte Gebot eines Rennens und der Zuschlag darauf): auction.said merkt
+   * sich Ziel, Bieter und Betrag. Endet ein Rennen beim Ziel, das schon angesagt war, aber mit anderem Bieter oder
+   * Betrag, sagt OMI es noch einmal an – mit dem Gewinner und seinem Gebot, im selben Wortlaut wie beim Cent mehr
+   * (Entscheidung des Eigentümers 19.12.2026: „Ja, mit neuem Bieter und Betrag“; bis dahin merkte sich said nur das
+   * Ziel, und die letzte Durchsage nannte den alten Bieter und Betrag. Audit 11 R12, Frage F1).
    */
   announceTarget(t, betrag = true) {
-    if (this.auction.said === t) return;
-    this.auction.said = t;
-    this.naviSaidT = this.t;
     const nv = this.navi;
+    const s = this.auction.said;
+    if (s && s.t === t && s.wer === nv.bidder && s.gebot === nv.gebot) return;
+    this.auction.said = { t, wer: nv.bidder, gebot: nv.gebot };
+    this.naviSaidT = this.t;
     // (der echte Wortlaut von 2024 mit Betrag; das Glücksrad setzt ein Ziel ohne Gebot, betrag = false)
     const text = !nv.bidder ? BOARD.neuesZielChat : betrag && nv.bid > 0 ? BOARD.neuesZiel : BOARD.neuesZielOhneBetrag;
     this.say(fillTemplate(text, { wer: nv.bidder, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name }), 'happy', { navi: true });
