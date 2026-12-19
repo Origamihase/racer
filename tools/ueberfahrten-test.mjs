@@ -27,6 +27,8 @@ import { NavModel } from '../src/map/navroute.js';
 import { abblende, FADE } from '../src/world/spiegel.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { RAD } from '../src/game/memes.js';
+import { CHAT } from '../src/data.js';
+import { untag } from '../src/game/game.js';
 
 let fails = 0;
 let checks = 0;
@@ -398,6 +400,116 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     wege++;
   }
   console.log(`4b. Glücksrad und Gegengebot in der Sperre: ${wege} Lagen`);
+}
+
+// --- 4c. Ein Rennen endet an der Überfahrt (Entscheidung des Eigentümers 19.12.2026, „Ja, drüben neu anfangen“) ------
+// „Ein Duell oder Bieter-Chaos endet an der Überfahrt; drüben beginnt die nächste Runde erst nach der gewohnten frischen
+// Pause.“ Vorher ruhte das Rennen nur: Drüben ging es nach 1,3 bis 5,5 s weiter, noch auf dem Ankunftsterminal, und im
+// Duell stellte der Herausforderer das Navi zurück über die Überfahrt (Audit 11 R13-U-F1). Je Art des Rennens und der
+// Überfahrt: Kurz vor dem Terminal (die Sperre steht fest) fallen zwei echte Gebote des Rennens (changeNavi, die Sperre
+// dafür überdeckt) – das Rennen läuft. Im ersten Bild mit Sperre endet es: kein Rest seiner Gebote, kein Duell, das
+// nächste Gebot ist keins des Rennens. Dann fährt der Wagen hinüber: kein Gebot in der Sperre, drüben keins vor der
+// frischen Pause und keine Zeile des Rennens im Chat. Gegenprobe: ohne Sperre läuft das Rennen weiter.
+{
+  const frei = (nv, f) => {
+    Object.defineProperty(nv, 'crossingLocked', { value: false, configurable: true });
+    try {
+      return f();
+    } finally {
+      delete nv.crossingLocked;
+    }
+  };
+  const RENNEN = ['chaos', 'duel', 'bontana'];
+  let lagen = 0;
+  for (const [von, nach, seed, art] of [['Erlensee', 'London', 1, 'duel'], ['Bremerhaven', 'Helgoland', 5, 'chaos'], ['Erlensee', 'New York City', 3, 'bontana'], ['Büsum', 'Sylt', 2, 'duel']]) {
+    const S = makeStream({ seed, driver: DRIVERS.zuegig, endless: true, start: G.places[name(von)].node, place: name(von) });
+    const g = S.game;
+    const nv = g.navi;
+    const offen = () => {
+      // (ohne Zuschlag: geprüft wird die Überfahrt, nicht die Auktion – wie 4b)
+      g.auction.abFor = null;
+      g.eco.sinceArrival = 0;
+      if (g.auction.phase === 'fest') g.auction.phase = 'offen';
+    };
+    nv.opening = false;
+    nv.overbid(S.trip.s, 'Prüfstand', 10, nv.targets[name(nach)]);
+    const W = `${art} vor ${von} → ${nach}`;
+    for (let k = 0; k < 6000 && S.step(0.5); k++) {
+      g.T.bid = Math.max(g.T.bid, 99);
+      offen();
+      if (nv.crossingLocked && S.trip.section.kind === 'zub' && g.auction.phase === 'offen' && !nv.stopping) break;
+    }
+    if (!(nv.crossingLocked && S.trip.section.kind === 'zub')) {
+      ok(false, `${W}: nie auf dem Zubringer zum Terminal`);
+      continue;
+    }
+    // das Rennen beginnt und läuft (zwei Gebote; die Sperre ist dafür überdeckt, crossWas danach falsch: Das nächste
+    // Bild mit Sperre ist das erste)
+    const B = g.eco.bids;
+    B.chaos = B.duel = B.bontana = 0;
+    if (art === 'duel') B.duel = 5;
+    else if (art === 'chaos') B.chaos = 6;
+    else B.bontana = 4;
+    g.bidPlan = { kind: art, first: true, delay: 3, increment: 10 };
+    const vorher = g.stats.naviChanges;
+    for (let i = 0; i < 2; i++) {
+      g.T.bid = 0;
+      g.crossWas = false;
+      frei(nv, () => g.updateNavi(0));
+    }
+    const lief = g.stats.naviChanges - vorher === 2 && g.bidPlan.kind === art && !g.bidPlan.first && (art === 'chaos' || !!g.duel);
+    ok(lief, `${W}: Gegenprobe – ohne Sperre läuft das Rennen nicht weiter (${g.stats.naviChanges - vorher} Gebote, nächstes ${g.bidPlan.kind}${g.bidPlan.first ? ' (erstes)' : ''}, Duell ${!!g.duel})`);
+    if (!lief) continue;
+    const ziel = nv.target;
+    const vorn = nv.bidder;
+    // das erste Bild mit Sperre (die Takt-Leiter steigt nicht um das geplante Gebot, das nun entfällt: eco.cutRace)
+    const stufe = B.level;
+    g.updateNavi(0);
+    ok(B.level === stufe, `${W}: Die Takt-Leiter steigt um ein Gebot des Rennens, das nie fiel (${stufe} → ${B.level})`);
+    // (nextBid darf drüben ein neues Rennen ansetzen – dann mit first, es beginnt erst nach der Pause)
+    const rest = B.chaos + B.duel + B.bontana;
+    ok((rest === 0 || g.bidPlan.first) && !g.duel && !(RENNEN.includes(g.bidPlan.kind) && !g.bidPlan.first), `${W}: Das Rennen endet nicht, als die Überfahrt feststeht (noch ${rest} Gebote, Duell ${!!g.duel}, nächstes ${g.bidPlan.kind}${g.bidPlan.first ? ' (erstes)' : ''})`);
+    ok(nv.target === ziel && nv.bidder === vorn, `${W}: Wer vorn lag, verliert das Ziel (${nv.bidder} · ${nv.target && nv.target.name}, vorher ${vorn} · ${ziel.name})`);
+    // hinüber: bis die Sperre drüben fällt, dann die frische Pause lang, mindestens FRUEH Sekunden (so lange dauerte
+    // die Pause eines Rennens höchstens: Duell 5,5 s, Chaos 4,8 s; in R13-U-F1 kam das nächste Gebot nach 2 s), höchstens
+    // eine Minute – danach kann der Wagen schon am Ziel sein, und eine neue Runde beginnt
+    const FRUEH = 6;
+    const n0 = g.stats.naviChanges;
+    const c0 = S.log.chat.length;
+    let faellt = null;
+    let pause = 0;
+    let fenster = 0;
+    let weiter = '';
+    let inSperre = 0;
+    for (let k = 0; k < 4000 && S.step(0.25); k++) {
+      offen();
+      if (faellt === null) {
+        inSperre = g.stats.naviChanges - n0;
+        if (!nv.crossingLocked) {
+          faellt = g.t;
+          pause = g.T.bid;
+          fenster = Math.max(FRUEH, Math.min(pause - 0.25, 60));
+          if ((RENNEN.includes(g.bidPlan.kind) && !g.bidPlan.first) || g.duel) weiter = `${g.bidPlan.kind}, Duell ${!!g.duel}, in ${pause.toFixed(1)} s`;
+        }
+      } else if (g.t >= faellt + fenster + 0.5) break;
+    }
+    ok(faellt !== null, `${W}: Die Sperre fällt drüben nie`);
+    if (faellt === null) continue;
+    const drueben = S.trip.section.kind;
+    ok(inSperre === 0, `${W}: ${inSperre} Gebote, während die Überfahrt feststand`);
+    ok(!weiter, `${W}: Drüben geht das Rennen weiter (nächstes Gebot ${weiter})`);
+    // (in der frischen Pause kein Gebot; danach darf eins kommen – auch ein Rennen, das drüben neu beginnt)
+    const neu = S.log.chat.slice(c0).filter((c) => c.t >= faellt && c.t < faellt + fenster);
+    const imPause = neu.filter((c) => c.bot === 'james' && / bietet /.test(c.text));
+    ok(imPause.length === 0, `${W}: Gebot drüben vor der frischen Pause von ${pause.toFixed(1)} s (${imPause.map((c) => `nach ${(c.t - faellt).toFixed(1)} s: ${c.text}`).join(' · ')})`);
+    const zeilen = new Set([...CHAT.bidDuel, ...CHAT.bidDuelEnd, ...CHAT.zehnerChaos, ...CHAT.bontana, ...CHAT.bontanaKonter, ...CHAT.bontanaEnde].map(untag));
+    const echo = neu.filter((c) => zeilen.has(untag(c.text)));
+    ok(echo.length === 0, `${W}: Drüben schreibt der Chat noch zum Rennen (${echo.map((c) => c.text).join(' · ')})`);
+    lagen++;
+    if (lagen === 1) console.log(`  4c. ${W}: Sperre fällt bei ${faellt.toFixed(1)} s (${drueben}), frische Pause ${pause.toFixed(1)} s`);
+  }
+  ok(lagen === 4, `4c. nur ${lagen} von 4 Lagen geprüft`);
+  console.log(`4c. Rennen enden an der Überfahrt: ${lagen} Lagen`);
 }
 
 // --- 5. Heimflüge ------------------------------------------------------------------------------------------------------

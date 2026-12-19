@@ -297,6 +297,9 @@ export class ZielPart {
     // 14.291 km über New York City). Nicht im Bieterfenster: Dort steht der Wagen nach der Folge oft noch am Brunnen –
     // auf einer Insel ohne Straße gleich vor dem Anleger –, und ohne Gebot endete der Stream; ein Ziel von der Insel
     // aus führt ohnehin über eine Überfahrt)
+    // (… und läuft dabei ein Rennen – Bieterduell, Bieter-Chaos, BontanaBacks Auftritt –, endet es an der Überfahrt:
+    // rennenEndet. Drüben beginnt das nächste Gebot dann erst nach der frischen Pause, gleich unten)
+    if (A.phase === 'offen' && nv.crossingLocked && this.rennenLaeuft()) this.rennenEndet();
     if (A.phase === 'offen' && nv.crossingLocked) this.T.bid = Math.max(this.T.bid, 1);
     // (… und drüben angekommen, beginnt die Pause bis zum nächsten Gebot frisch: Das aufgestaute Gebot kam sonst eine
     // Sekunde nach dem Übergang, noch auf dem Ankunftsterminal, und führte bei einem Inselziel – Helgoland, Sylt,
@@ -341,6 +344,34 @@ export class ZielPart {
         this.later(2.2, gegen);
       } else this.changeNavi(false);
     }
+  }
+
+  /**
+   * Läuft ein Rennen (Bieterduell, Bieter-Chaos, BontanaBacks Auftritt)? Sein erstes Gebot fiel schon, und das nächste
+   * geplante gehört noch dazu (bidPlan; mit first steht das Rennen erst bevor, wie beim Zuschlag, R20-D1).
+   */
+  rennenLaeuft() {
+    const p = this.bidPlan;
+    return !p.first && (p.kind === 'chaos' || p.kind === 'duel' || p.kind === 'bontana');
+  }
+
+  /**
+   * Ein Rennen endet an der Überfahrt (updateNavi, sobald sie feststeht): Der Rest seiner Gebote entfällt wie beim
+   * Zuschlag (eco.cutRace), die beiden Ziele des Duells sind vergessen, und das nächste Gebot plant sich neu wie nach
+   * dem Ende eines Rennens – drüben kommt es erst nach dieser Pause (die frische Pause in updateNavi). Wer vorn lag,
+   * behält sein Ziel; angesagt wird es wie jedes Ziel spätestens beim Zuschlag (announceTarget).
+   * Entscheidung des Eigentümers 19.12.2026, „Ja, drüben neu anfangen“: „Ein Duell oder Bieter-Chaos endet an der
+   * Überfahrt; drüben beginnt die nächste Runde erst nach der gewohnten frischen Pause.“ Vorher ruhte das Rennen nur:
+   * Drüben ging es nach seiner Pause von 1,3 bis 5,5 s weiter, noch auf dem Ankunftsterminal, und im Duell stellte das
+   * Gebot des Herausforderers das Navi auf sein Ziel diesseits, zurück über die Überfahrt (Audit 11 R13-U-F1: Erlensee →
+   * London, drüben Brüssel, London, Brüssel binnen 5 s).
+   */
+  rennenEndet() {
+    const nv = this.navi;
+    this.eco.cutRace();
+    this.duel = null;
+    this.bidPlan = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening });
+    this.T.bid = Math.max(this.T.bid, this.bidPlan.delay);
   }
 
   /**

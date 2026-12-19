@@ -676,9 +676,9 @@ export class Economy {
   }
 
   /**
-   * Zuschlag (Game.zuschlag, fünf Kilometer vor dem Brunnen): Ein laufendes Bieterrennen – Chaos, Duell,
-   * BontanaBack – endet hier, der Rest seiner Gebote entfällt; danach ist Ruhe wie nach einem großen Gebot. Gibt
-   * zurück, ob noch Gebote des Rennens ausstanden.
+   * Zuschlag (Game.zuschlag, fünf Kilometer vor dem Brunnen) oder Überfahrt (Game.rennenEndet): Ein laufendes
+   * Bieterrennen – Chaos, Duell, BontanaBack – endet hier, der Rest seiner Gebote entfällt; danach ist Ruhe wie nach
+   * einem großen Gebot. Gibt zurück, ob noch Gebote des Rennens ausstanden.
    */
   cutRace() {
     const B = this.bids;
@@ -687,6 +687,9 @@ export class Economy {
     B.duel = 0;
     B.bontana = 0;
     B.quiet = true;
+    // (auch das schon geplante nächste Gebot des Rennens entfällt: Die Takt-Leiter steigt nicht um seine Stufe, wenn
+    // nextBid danach neu plant – nach dem Zuschlag erst mit der neuen Runde, nach einer Überfahrt gleich)
+    B.next = 0;
     return open;
   }
 
