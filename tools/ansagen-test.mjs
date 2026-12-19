@@ -27,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import * as DATA from '../src/data.js';
 import { ZUFRIEDEN } from '../src/game/satisfaction.js';
 import { SPORT } from '../src/game/rubriken.js';
-import { MOOD_START, Economy } from '../src/game/economy.js';
+import { MOOD_START, Economy, CHEER } from '../src/game/economy.js';
 import { AUKTION, QUOTE_DT, TROEDEL, FACTS, REKORD_AIR, untag, fountainIn } from '../src/game/game.js';
 import { drawQuote } from '../src/ui/quotechart.js';
 import { Speech } from '../src/speech.js';
@@ -687,6 +687,14 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // Der kurze Einstieg vor dem Grund passt zu jedem Grund: kein Gähnen oder Schlafen vor „Die Rempler haben sie
   // erschreckt.“ (Michael, 16.12.2026: „Wieso gähnt der Chat, wenn die Rempler sie erschrecken?“)
   for (const l of STUDIO.short.flat()) ok(!/gähn|schläf|schlaf|langweil|ungeduld/i.test(l), `Einstieg vor dem Grund passt nicht zu jedem Anlass: ${l}`);
+  // Der Anlass sagt, was geschah (Audit 11 R13-C2, 19.12.2026: Nach einer sauberen Baustelle sagte das Sprachstudio
+  // „So knapp überholt, das lieben sie.“ – die Baustelle trug den Anlass der Überholmanöver): Die Sätze zu manoever
+  // reden vom Überholen, also tragen ihn nur Ereignisse, bei denen jemand überholt wurde; und in den Streams unten
+  // (ohne Verkehr, es überholt niemand) nennt das Studio nie Überholmanöver.
+  const UEBERHOLT = new Set(['nearMiss', 'overtake', 'nearMissSerie']);
+  ok(STUDIO.why.up.manoever.every((l) => /überhol/i.test(l)), 'Anlass manoever: Die Sätze reden nicht mehr (nur) vom Überholen – die Prüfung neu fassen');
+  for (const [k, c] of Object.entries(CHEER)) ok(c[2] !== 'manoever' || UEBERHOLT.has(k), `Ereignis ${k} trägt den Anlass manoever („${STUDIO.why.up.manoever[1]}“), aber niemand wurde überholt`);
+  const manoever = new Set(STUDIO.why.up.manoever);
   const nah = new Set(STUDIO.why.up.nah);
   const stau = new Set(STUDIO.why.down.stau);
   const lane = new Set([...CHAT.leftLaneTease, ...CHAT.leftLaneDonor]);
@@ -720,6 +728,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
       if (parts.length || jam.length) sum.studio++;
       ok(!parts.length || x.at.target, `${drv} ${seed}: Sprachstudio „${x.text}“ ohne Ziel im Navi`);
       ok(!jam.length || x.at.stuck, `${drv} ${seed}: Sprachstudio „${x.text}“, aber niemand vor uns`);
+      ok(![...manoever].some((l) => x.text.endsWith(l)), `${drv} ${seed}: Sprachstudio „${x.text}“, aber ohne Verkehr überholt niemand`);
     }
     ok(!log.chat.some((c) => lane.has(c.text) && c.at.kind !== 'ab'), `${drv} ${seed}: Der Chat will die linke Spur abseits der Autobahn`);
   }

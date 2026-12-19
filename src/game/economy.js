@@ -68,7 +68,10 @@ export const CHEER = {
   challenge: [0.015, 20, 'job'], // Job erledigt
   megafon: [0.008, 10, 'spass'],
   mitleid: [0.04, 15, 'spass'], // Mitleidskauf in einem kleinen Laden (game/gags.js)
-  baustelle: [0.05, 40, 'manoever'], // durch die Baustelle, ohne eine Bake zu streifen (game/baustelle.js)
+  // durch die Baustelle, ohne eine Bake zu streifen (game/baustelle.js). (Audit 11 R13-C2, 19.12.2026: Der Anlass war
+  // 'manoever' – danach sagte das Sprachstudio „So knapp überholt, das lieben sie.“, obwohl niemand überholt wurde. Ohne
+  // Kratzer durch die Gasse ist eine saubere Fahrt.)
+  baustelle: [0.05, 40, 'sauber'],
   wetteGewonnen: [0.04, 40, 'spass'], // eine Spontan-Wette gewonnen (game/wetten.js)
   kaugummi: [0.03, 25, 'spass'], // eine Runde am Kaugummiautomaten (game/kaugummi.js)
   scambetrug: [0.01, 10, 'spass'], // Münze weg, nichts kam: Der Chat liebt den Scambetrug
