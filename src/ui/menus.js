@@ -129,6 +129,19 @@ export function nochKauf(e, boughtAt, now) {
   return !!(e && e.detail > 1) || now - boughtAt < KAUF_PAUSE;
 }
 
+/**
+ * Trifft der zweite (dritte …) Klick eines Doppelklicks oder Doppeltipps einen anderen Knopf als der, der zuletzt
+ * geklickt hat? Dann hat der erste Klick das Menü unter dem Zeiger neu gezeichnet (ein anderer Bildschirm, Zurück), und
+ * der Klick gehört zu dessen Geste – er löst nichts aus. (Audit 11, Befund R8-E1, 19.12.2026: Ein Doppelklick auf
+ * „← Zurück“ im Folgen-Album schloss die Pause gleich mit – der zweite Klick traf „▶ Weiterfahren“ –, aus dem Titel
+ * öffnete er „Über das Spiel“.) Ein Doppelklick auf einen Knopf, der stehen bleibt (Radio), wirkt weiter zweimal; die
+ * Tastatur (detail 0) und das Gamepad (unecht, detail 0) klicken einzeln. e: das click-Ereignis, b: sein Knopf, last:
+ * der Knopf des letzten Klicks, der etwas ausgelöst hat.
+ */
+export function folgeKlick(e, b, last) {
+  return !!(e && e.detail > 1) && b !== last;
+}
+
 export class Menus {
   constructor(root, handlers) {
     this.root = el('div', 'screens', root);
@@ -143,6 +156,9 @@ export class Menus {
     this.root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-action]');
       if (!b || b.disabled) return;
+      // (nicht der zweite Klick eines Doppelklicks auf einen Knopf, den der erste erst unter den Zeiger gebracht hat)
+      if (folgeKlick(e, b, this.geklickt)) return;
+      this.geklickt = b;
       this.h.click?.();
       this.action(b.dataset.action, b, e);
     });

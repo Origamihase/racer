@@ -735,5 +735,90 @@ let credits;
   ok(calls.length === 1 && calls[0] === 'menus.js' && /if \(nochKauf\(e, this\.boughtAt, now\)\) break;/.test(buyCase), `Kauf ohne nochKauf: ${calls.join(', ')}`);
 }
 
+// ---------- Ein Doppelklick wechselt den Bildschirm einmal ----------
+// (Audit 11, Befund R8-E1, 19.12.2026: Der erste Klick eines Doppelklicks wechselt den Bildschirm, der zweite trifft den
+// Knopf, der jetzt unter dem Zeiger liegt – „← Zurück“ im Folgen-Album schloss die Pause gleich mit, „▶ Weiterfahren“.)
+// Das echte Menü (new Menus, sein Klick-Hörer) im Seiten-DOM: Aus Titel und Pause jeder Knopf, der ein Untermenü öffnet,
+// mit einem Klick; danach der zweite und dritte Klick des Doppelklicks (detail 2, 3, echt wie in Chromium – auch ein
+// Doppeltipp, mit echten Zeitstempeln vermessen) auf jedem Knopf des neuen Bildschirms: Nichts darf geschehen. Ebenso
+// zurück mit „← Zurück“ und dann jeder Knopf des alten. Ein eigener Klick danach, Enter (detail 0) und ein Doppelklick
+// auf einen Knopf, der stehen bleibt (Radio), wirken weiter.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  let klickHoerer = null;
+  fd.Knoten.prototype.addEventListener = function (t, f) {
+    if (t === 'click' && this.className === 'screens') klickHoerer = f;
+  };
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const g = makeStream({ seed: 4 }).game;
+    const save = structuredClone(DEFAULT_SAVE);
+    const tat = [];
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, album: { save, pics: {}, tab: 'folgen' } })[n] ?? null;
+    const h = {
+      action: (a) => tat.push(a), buy: (id) => (tat.push('buy ' + id), true), setting: (k) => tat.push('setting ' + k), resetSave: () => tat.push('reset'),
+      dataFor: daten, radioLabel: () => '📻 Radio',
+    };
+    const m = new Menus(body, h);
+    ok(typeof klickHoerer === 'function', 'Menus: kein Klick-Hörer am Menü');
+    let t = 10_000;
+    // (wirkt ein Klick, der nichts tun darf, kann er hier Bildschirme öffnen, die ohne Browser nicht gehen: die Karte)
+    const klick = (b, detail) => {
+      try {
+        klickHoerer({ target: { closest: () => b }, detail, isTrusted: true, timeStamp: (t += 120) });
+      } catch (err) {
+        tat.push(`${b.dataset.action} (${err.message})`);
+      }
+    };
+    const knoepfe = (s) => fd.all(m.screens[s]).filter((n) => n.dataset?.action && !n.disabled);
+    const UNTER = ['shop', 'settings', 'controls', 'about', 'album'];
+    let gezaehlt = 0;
+    for (const start of ['title', 'pause']) {
+      m.show(start, daten(start));
+      for (const ziel of knoepfe(start).map((b) => b.dataset.action).filter((a) => UNTER.includes(a))) {
+        m.hide();
+        m.show(start, daten(start));
+        tat.length = 0;
+        t += 2000;
+        klick(knoepfe(start).find((b) => b.dataset.action === ziel), 1);
+        ok(m.current === ziel, `${start} → ${ziel}: Bildschirm ${m.current}`);
+        for (const b of knoepfe(ziel)) for (const d of [2, 3]) klick(b, d), gezaehlt++;
+        ok(m.current === ziel && !tat.length, `${start} → ${ziel}, Doppelklick: Der zweite Klick wirkt im neuen Bildschirm (${tat.join(', ')}; jetzt ${m.current})`);
+        tat.length = 0;
+        t += 2000;
+        klick(knoepfe(ziel).find((b) => b.dataset.action === 'back'), 1);
+        ok(m.current === start, `${ziel} → Zurück: Bildschirm ${m.current} statt ${start}`);
+        for (const b of knoepfe(start)) for (const d of [2, 3]) klick(b, d), gezaehlt++;
+        ok(m.current === start && !tat.length, `${ziel} → Zurück nach ${start}, Doppelklick: Der zweite Klick wirkt (${tat.join(', ')}; jetzt ${m.current})`);
+        // ein eigener Klick danach und Enter wirken
+        const erster = knoepfe(start).find((b) => !UNTER.includes(b.dataset.action) && b.dataset.action !== 'karte');
+        t += 2000;
+        klick(erster, 0);
+        t += 2000;
+        klick(erster, 1);
+        ok(tat.length === 2 && tat.every((a) => a === erster.dataset.action), `${start}: Enter und ein eigener Klick auf ${erster.dataset.action} wirken ${tat.length}× (${tat.join(', ')})`);
+      }
+    }
+    ok(gezaehlt > 200, `Doppelklick-Prüfung: nur ${gezaehlt} Klicks`);
+    // ein Knopf, der stehen bleibt: Ein Doppelklick aufs Radio schaltet zweimal weiter
+    m.hide();
+    m.show('pause', g);
+    tat.length = 0;
+    const radio = knoepfe('pause').find((b) => b.dataset.action === 'radio');
+    klick(radio, 1);
+    klick(radio, 2);
+    ok(tat.join() === 'radio,radio', `Pause: Doppelklick aufs Radio wirkt ${tat.length}× (${tat.join(', ')})`);
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
 console.log(fails ? `menues-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `menues-test: alles grün (${checks} Prüfungen: Steuerung aus ${rows.length} Zeilen, jede Belegung genannt; Feedback als Link zu GitHub; ${credits})`);
 process.exit(fails ? 1 : 0);
