@@ -203,6 +203,9 @@ body { font-family: var(--font); color: var(--text); user-select: none; -webkit-
    wäre er dann zu schmal für einen langen Satz: dort macht ihm die Facecam so lange Platz, ui.js facecamTarget). */
 .bottom-strip { position: absolute; left: 0; right: 0; bottom: 10px; margin-inline: auto; width: fit-content; max-width: min(820px, calc(100vw - 2 * (min(22vw, 50vh, 440px) + 28px)));
   display: flex; align-items: flex-end; justify-content: center; gap: 8px; z-index: 4; }
+/* schmale Fenster (W ≤ 480, sicht.js isCompact): Dort steht keine Facecam (facecamWidth 0), ihre Spalten brauchen nicht
+   frei zu bleiben – sonst bricht schon OMIs Gruß dreizeilig um und reicht in die freie Sicht (Code-Audit 11, W3) */
+@media (max-width: 480px) { .bottom-strip { max-width: min(820px, calc(100vw - 2 * 28px)); } }
 @media (min-width: 1240px) and (min-height: 561px) {
   .hud:has(.rahmen:not(.corner-only) .strip-left, .stamp-frame) .bottom-strip { max-width: min(820px, calc(100vw - 2 * (min(22vw, 50vh, 440px) + 7.5vh + 38px))); }
 }
