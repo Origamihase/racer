@@ -55,7 +55,15 @@ const cents = [];
 const jetzt = [];
 let overStub = null;
 const gebotsZeilen = [];
-for (const seed of [3, 11, 29]) {
+// (Seeds 3, 11, 29 – und, solange in keinem davon der Cent mehr im Augenblick des Cents das höchste Gebot war, weitere
+// bis Seed 60: Die Prüfung unten braucht einen solchen Stream. Code-Audit 11 R26-D1, 19.12.2026: Seit dem Merge von main
+// 6077d0c laufen die Streams anders, in keinem der drei war er es mehr – „kein Stream, in dem der Cent mehr das höchste
+// Gebot war“, der Prüfstand rot; in 30 Seeds ist er es in 11)
+const hoechsterCent = () => jetzt.some((j) => j.cent === j.hoechstes);
+const seeds = [3, 11, 29];
+for (let k = 30; k <= 60; k++) seeds.push(k);
+for (const seed of seeds) {
+  if (seed > 29 && hoechsterCent()) break;
   const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
   const g = sim.game;
   const nv = g.navi;
@@ -140,7 +148,7 @@ ok(cents.length >= 1, 'in keinem Stream kam der Cent mehr');
 ok(gebotsZeilen.length >= 1, 'kein Cent mehr am echten HUD geprüft');
 // Im Augenblick des Cents ist er das höchste Gebot, wenn vorher keines darüber lag: Dann steht er so in der Statistik
 // (stats.topBid zählte nur navi.bid, die Zehner der Auktion: „höchstes 90 €“ über „90,01 €“ in der Bieterliste)
-ok(jetzt.some((j) => j.cent === j.hoechstes), 'kein Stream, in dem der Cent mehr das höchste Gebot war');
+ok(hoechsterCent(), 'kein Stream, in dem der Cent mehr das höchste Gebot war');
 for (const j of jetzt) {
   ok(j.stats.topBid === j.hoechstes, `Seed ${j.seed}: stats.topBid ${j.stats.topBid} nach dem Cent mehr, höchstes gebuchtes Gebot ${j.hoechstes}`);
   const zeile = renderAbspann({ ...overStub, stats: j.stats }).rows.find((r) => r[0] === 'Navi-Gebote · höchstes');
