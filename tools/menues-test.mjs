@@ -9,7 +9,7 @@ import { mainSource } from './lib/main-source.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input } from '../src/input.js';
+import { ACTIONS, PAD_BUTTONS, PAD_DRIVE, Input, menuPadState } from '../src/input.js';
 import { TOUCH_BUTTONS, TOUCH_LABELS } from '../src/ui/touch.js';
 import { FULLSCREEN_KEY } from '../src/ui/fullscreen.js';
 import { controlRows, keyName, padName, touchOf, touchNowOf, deviceKey } from '../src/ui/controls.js';
@@ -163,6 +163,33 @@ for (const device of ['keyboard', 'gamepad']) {
   input.poll(t + 16);
   ok(input.steer === 0, 'Steuerkreuz losgelassen: lenkt weiter');
   delete globalThis.navigator.getGamepads;
+}
+// Gamepad im Menü: jedes verbundene Pad zählt, wie in der Fahrt (Audit 11 R9-I1, 19.12.2026: pollMenuPad las nur das
+// erste Pad der Liste – mit einem zweiten Pad oder einem Gerät, das sich als Gamepad meldet, auf Platz 0 kam das Pad
+// nicht durch Titel und Pause). Jede Taste des Menüs am zweiten von drei Pads (das erste ruht, das dritte ist getrennt)
+{
+  const mk = (index, connected = true) => ({ index, connected, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) });
+  const FELD = { up: [12, 1, -0.9], down: [13, 1, 0.9], left: [14, 0, -0.9], right: [15, 0, 0.9], a: [0], b: [1], start: [9] };
+  for (const [k, [knopf, achse, wert]] of Object.entries(FELD)) {
+    for (const weg of ['knopf', 'stick']) {
+      if (weg === 'stick' && achse === undefined) continue;
+      const pads = [mk(0), mk(1), mk(2, false)];
+      if (weg === 'knopf') pads[1].buttons[knopf].pressed = true;
+      else pads[1].axes[achse] = wert;
+      const st = menuPadState(pads);
+      ok(st[k] && Object.keys(FELD).every((j) => j === k || !st[j]), `Menü-Gamepad: ${k} (${weg}) am zweiten Pad ergibt ${JSON.stringify(st)}`);
+      // das getrennte Pad zählt nicht
+      const tot = [mk(0), mk(1, false)];
+      if (weg === 'knopf') tot[1].buttons[knopf].pressed = true;
+      else tot[1].axes[achse] = wert;
+      ok(!menuPadState(tot)[k], `Menü-Gamepad: ${k} (${weg}) eines getrennten Pads zählt`);
+    }
+  }
+  const pads = [mk(0), null, mk(2)];
+  pads[0].axes[3] = 0.3;
+  pads[2].axes[3] = -0.8;
+  ok(menuPadState(pads).ry === -0.8 && menuPadState([]).ry === 0, 'Menü-Gamepad: der rechte Stick des zweiten Pads scrollt nicht');
+  ok(/const now = menuPadState\(navigator\.getGamepads \? navigator\.getGamepads\(\) : \[\]\);/.test(mainSource()) && !/function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0].includes('for ('), 'main.js pollMenuPad: liest die Pads nicht über menuPadState');
 }
 // Back schaltet die Tipps der ersten Minuten ab wie Enter (main.js: take('confirm')); die Übersicht, „So steuerst du“
 // und der Tipp in der Steuerung nennen den Knopf

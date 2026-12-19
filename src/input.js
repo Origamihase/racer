@@ -100,6 +100,33 @@ export function stickCurve(a, dead = 0.12, gamma = 1.6) {
   return Math.sign(a) * Math.pow(Math.min(1, (m - dead) / (1 - dead)), gamma);
 }
 
+/**
+ * Gamepad im Menü (main.js pollMenuPad): der Stand aller verbundenen Pads zusammen – Steuerkreuz oder linker Stick für
+ * ↑ ↓ ← →, A, B, Start und der rechte Stick (ry, der stärkste Ausschlag) zum Scrollen. Wie in der Fahrt (Input.poll)
+ * zählt jedes Pad. (Audit 11 R9-I1: Die Menüs lasen nur das erste Pad der Liste – mit einem zweiten Pad oder einem
+ * Gerät, das sich als Gamepad meldet, auf Platz 0 startete A im Titel nichts, und aus der Pause, die Start in der Fahrt
+ * geöffnet hatte, kam das Pad nicht mehr heraus)
+ */
+export function menuPadState(pads) {
+  const st = { up: false, down: false, left: false, right: false, a: false, b: false, start: false, ry: 0 };
+  for (const pd of pads || []) {
+    if (!pd || !pd.connected) continue;
+    const b = (i) => !!pd.buttons[i]?.pressed;
+    const ax = pd.axes[0] || 0;
+    const ay = pd.axes[1] || 0;
+    st.up ||= b(12) || ay < -0.6;
+    st.down ||= b(13) || ay > 0.6;
+    st.left ||= b(14) || ax < -0.6;
+    st.right ||= b(15) || ax > 0.6;
+    st.a ||= b(0);
+    st.b ||= b(1);
+    st.start ||= b(9);
+    const ry = pd.axes[3] || 0;
+    if (Math.abs(ry) > Math.abs(st.ry)) st.ry = ry;
+  }
+  return st;
+}
+
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /**

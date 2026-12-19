@@ -248,7 +248,8 @@ async function bisFahrt(was) {
  *         Tab zu): Das Standbild ist gleich gespeichert (vorher stand die Folge danach für immer ohne Bild im Album).
  *   R2-V3 (Code-Audit 11, Runde 2) Scheitert dabei das Standbild (Fehler beim Zeichnen), schreibt die Seite ihren
  *         Zwischenstand trotzdem (vorher flog der Fehler aus pagehide, und der Stream seit dem letzten Zwischenstand war fort).
- *   UT-5  Das Gamepad wählt in den Einstellungen einen Regler (↓) und verstellt ihn (← → am Steuerkreuz und am Stick).
+ *   UT-5  Das Gamepad wählt in den Einstellungen einen Regler (↓) und verstellt ihn (← → am Steuerkreuz und am Stick);
+ *         seit Audit 11 R9-I1 als zweites Pad (auf Platz 0 ruht eines).
  *   UT-4  Ändert sich die Punktdichte (Zoom, anderer Bildschirm), zeichnet das Spiel so scharf wie frisch geladen.
  *   UT-1  Grafik-Kontext verloren in der Startszene: Die Fahrt beginnt angehalten, „Weiter“ wartet auf den Kontext.
  *   UT-7  Wirft der Mittelbildschirm, steht der Fehler im Fehlerkasten (einmal, danach gezählt).
@@ -405,8 +406,12 @@ async function zustaende() {
   // UT-5: Gamepad in den Einstellungen der Pause
   schritt = 'Zustände (UT-5): Gamepad';
   await page.evaluate(() => {
-    window.__KP_PAD = { id: 'Klick-Probe', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
-    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [window.__KP_PAD] });
+    // (das Pad steckt auf Platz 1, auf Platz 0 ruht ein zweites: Die Menüs hören auf jedes Pad wie die Fahrt –
+    // Audit 11 R9-I1, vorher nur auf das erste)
+    const pad = (index) => ({ id: 'Klick-Probe ' + index, index, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) });
+    window.__KP_PAD = pad(1);
+    const ruht = pad(0);
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [ruht, window.__KP_PAD] });
   });
   // drücken und loslassen: Knopf i, oder der linke Stick (Achse 0) bis x
   const pad = async (i, x = 0) => {

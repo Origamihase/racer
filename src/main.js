@@ -34,7 +34,7 @@ import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
-import { Input, stepTimes } from './input.js';
+import { Input, stepTimes, menuPadState } from './input.js';
 import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
@@ -1026,30 +1026,22 @@ const menuPad = { prev: {} };
 /** Gamepad im Menü. Die Kanten werden in jedem Bild verfolgt, ausgelöst wird nur bei offenem Menü
  * (sonst schließt der Start-Knopf, der gerade pausiert hat, das Pausenmenü im nächsten Bild wieder). */
 function pollMenuPad(active) {
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  for (const pd of pads) {
-    if (!pd) continue;
-    const b = (i) => !!pd.buttons[i]?.pressed;
-    const ax = pd.axes[0] || 0;
-    const ay = pd.axes[1] || 0;
-    // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
-    const now = { up: b(12) || ay < -0.6, down: b(13) || ay > 0.6, left: b(14) || ax < -0.6, right: b(15) || ax > 0.6, a: b(0), b: b(1), start: b(9) };
-    const edge = (k) => now[k] && !menuPad.prev[k];
-    let dir = 0;
-    if (edge('up')) dir = -1;
-    if (edge('down')) dir = 1;
-    let side = 0;
-    if (edge('left')) side = -1;
-    if (edge('right')) side = 1;
-    if (active && (dir || side || edge('a') || edge('b') || edge('start'))) {
-      menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'), side);
-    }
-    // der rechte Stick scrollt lange Karten (der Abspann dankt jedem mit Namen)
-    const ry = pd.axes[3] || 0;
-    if (active && Math.abs(ry) > 0.25) menus.scroll(Math.sign(ry) * (Math.abs(ry) - 0.25) * 24);
-    menuPad.prev = now;
-    return;
+  // (alle verbundenen Pads zusammen, wie in der Fahrt – input.js menuPadState, Audit 11 R9-I1)
+  const now = menuPadState(navigator.getGamepads ? navigator.getGamepads() : []);
+  // (← →: Steuerkreuz oder linker Stick, je Druck ein Schritt am gewählten Regler – Audit 8, Befund UT-5, 16.12.2026)
+  const edge = (k) => now[k] && !menuPad.prev[k];
+  let dir = 0;
+  if (edge('up')) dir = -1;
+  if (edge('down')) dir = 1;
+  let side = 0;
+  if (edge('left')) side = -1;
+  if (edge('right')) side = 1;
+  if (active && (dir || side || edge('a') || edge('b') || edge('start'))) {
+    menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'), side);
   }
+  // der rechte Stick scrollt lange Karten (der Abspann dankt jedem mit Namen)
+  if (active && Math.abs(now.ry) > 0.25) menus.scroll(Math.sign(now.ry) * (Math.abs(now.ry) - 0.25) * 24);
+  menuPad.prev = now;
 }
 
 let drawn = false; // das Bild davor hat die Welt gezeichnet (nicht nur die große Karte)
