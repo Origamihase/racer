@@ -88,8 +88,10 @@ export const WETTEN = {
     lost: (g, w) => g.navi.missed || !!(w.zw && w.zw.vorbei),
     halt: (g) => !!g.navi.stopping,
     // (das Ziel ändert sich nach dem Zuschlag nicht mehr – sollte es doch, platzt die Wette, und niemand zahlt; nach dem
-    // Zwischenstopp steht das Ziel der Runde wieder im Navi, entschieden ist die Wette dann schon)
-    void: (g, w) => !(w.zw && (w.zw.folge || w.zw.vorbei)) && !!g.navi.target && g.navi.target.name !== w.ort,
+    // Zwischenstopp steht das Ziel der Runde wieder im Navi, entschieden ist die Wette dann schon. Eine Wette aufs Ziel
+    // der Runde platzt nicht, wenn ein Zwischenstopp davor gewählt ist – Entscheidung des Eigentümers 19.12.2026, G5:
+    // Ihre Frist wächst um den Umweg und den Halt, Wetten.zwischenstopp; Code-Audit 11 R25-G5-Antwort-2)
+    void: (g, w) => !(w.zw && (w.zw.folge || w.zw.vorbei)) && !!g.navi.target && g.navi.target.name !== w.ort && !(g.zwischen && g.zwischen.haupt.name === w.ort),
     show: (g, w) => (g.clock * 60 - w.t0) / w.secs,
   },
 };
@@ -186,6 +188,28 @@ export class Wetten {
     g.audio.chime();
     g.ui.wette(this.row());
     return true;
+  }
+
+  /**
+   * Ein Zwischenstopp ist gewählt (ziel.js zwischenWahl): Eine Wette aufs Ziel der Runde (haupt), angenommen vor der
+   * Wahl, läuft weiter, ihre Frist wächst um den Umweg (umweg, Fahrsekunden des Navis) und den Halt (halt, Sekunden) –
+   * in ihrer Zeit: in der Uhr des Spiels (w.uhr) der Umweg im Maß uhr (Sekunden der Uhr je Fahrsekunde auf dem Weg),
+   * der Halt wie im Stand (dort läuft die Uhr wie die Spielzeit, game.js travelStep). Ebenso ein Angebot darauf, das
+   * noch steht (angenommen gilt es mit derselben Frist). Entscheidung des
+   * Eigentümers 19.12.2026 (G5): „Die Wette platzt nicht; ihre Frist verlängert sich um den Umweg plus ZWISCHEN.halt.“
+   * Bis dahin platzte sie mit „neues Navi-Ziel“ (Code-Audit 11 R23-Durchsicht, Frage 2; R25-G5-Antwort-2).
+   */
+  zwischenstopp(haupt, umweg, halt, uhr) {
+    const b = this.bet;
+    const o = this.offer;
+    const mehr = (w) => umweg * (w.uhr ? uhr : 1) + halt;
+    if (b && b.kind === 'ziel' && !b.zw && b.ort === haupt.name) {
+      const d = mehr(b);
+      b.secs += d;
+      b.end += d;
+      this.g.ui.wette(this.row());
+    }
+    if (o && o.kind === 'ziel' && !o.w.zw && o.w.ort === haupt.name) o.w = { ...o.w, secs: o.w.secs + mehr(o.w) };
   }
 
   /** Das Angebot verfällt ungenutzt: Der Chat nimmt es gelassen. */

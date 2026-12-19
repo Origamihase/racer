@@ -1892,6 +1892,12 @@ export class ZielPart {
     const i = knapp && top.includes(V.letzte) ? V.letzte : top[0];
     const o = V.opt[i];
     if (this.auction.phase === 'offen') this.zuschlag();
+    // (eine Wette aufs Ziel der Runde läuft weiter, ihre Frist wächst um Umweg und Halt – Entscheidung des Eigentümers
+    // 19.12.2026, G5, R25-G5-Antwort-2. Der Umweg ist in Fahrsekunden des Navis gerechnet, zwischenOrte; eine Wette in
+    // der Uhr des Spiels bekommt ihn im Maß der Uhr auf dem Weg zum Ziel, clockSecs je driveSecs, den Halt wie im Stand)
+    const fahrt = nv.driveSecs();
+    const uhr = fahrt > 0 && Number.isFinite(fahrt) ? nv.clockSecs() / fahrt : 1;
+    this.wetten.zwischenstopp(V.haupt, Math.max(0, o.umweg), ZWISCHEN.halt, uhr);
     this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg: o.umweg };
     this.stats.zwischen = (this.stats.zwischen || 0) + 1;
     nv.zwischenZiel(o.t);

@@ -542,12 +542,13 @@ console.log('9. Eine Szene oder ein Ladestopp während der Abstimmung:');
  * Bis die Abstimmung beginnen darf, dann beginnt sie (gewürfelt mit Math.random 0 wie in Abschnitt 7, im Bild, in dem
  * zwischenTick sie zuerst erlaubt), und Mini Adam ruft sie aus. Liefert sie, oder null.
  */
-function abstimmung(S) {
+function abstimmung(S, vorher = null) {
   const g = S.game;
   const tick = g.zwischenTick.bind(g);
   let V = null;
   g.zwischenTick = () => {
     if (V || !bereit(g)) return tick();
+    if (vorher) vorher(g);
     const random = Math.random;
     Math.random = () => 0;
     try {
@@ -620,6 +621,77 @@ for (const fall of ['automat', 'charging', 'laden']) {
     console.log(`  ${fall}, Keim ${KEIM + k}: Ruf bei ${fmt(r.t)} s, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
   }
   ok(gebaut > 0, `${fall}: Lage nie gebaut`);
+}
+
+// --- 10. Die Wette aufs Ziel der Runde bei einem Zwischenstopp ------------------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, G5, R25-G5-Antwort-2: „Eine Wette aufs Rundenziel, angenommen vor der
+// Abstimmung, platzt nicht, wenn der Zwischenstopp gewählt wird; ihre Frist verlängert sich um den Umweg plus
+// ZWISCHEN.halt.“ Bis dahin platzte sie mit „neues Navi-Ziel“, sobald der Brunnen des Zwischenstopps im Navi stand.)
+// Gebaut im echten Stream: Im Bild, in dem die Abstimmung beginnt, gilt eine Wette aufs Ziel der Runde (wie das Spiel
+// sie anbietet, WETTEN.ziel.make, angenommen mit der Hupe; ok() verlangt den Zuschlag, die Abstimmung kommt meist
+// davor – hier zählt, was mit der Wette geschieht). Geprüft: Mit der Wahl wächst die Frist um den Umweg (in der Uhr
+// des Spiels: clockSecs je driveSecs) plus ZWISCHEN.halt, die Wette platzt nicht, und sie wird am Ziel der Runde
+// entschieden (gewonnen oder auf Zeit verloren).
+console.log('10. Wette aufs Ziel der Runde bei einem Zwischenstopp:');
+function rundenwette(seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const r = { gebaut: false, fehler: [] };
+  let b = null;
+  const V = abstimmung(S, () => {
+    g.wetten.bet = null;
+    const w = WETTEN.ziel.make(g, Math.random);
+    g.wetten.offer = { kind: 'ziel', w, name: 'Prüfstand', text: fillTemplate(WETTEN_LINES.text.ziel, w), until: g.t + 30 };
+    if (g.wetten.horn()) b = g.wetten.bet;
+  });
+  if (!V || !b || g.wetten.bet !== b) return r;
+  let soll = null;
+  let vorher = null;
+  const wahl = g.zwischenWahl.bind(g);
+  g.zwischenWahl = () => {
+    const v = g.zwVote;
+    if (v === V) {
+      const fahrt = nv.driveSecs();
+      vorher = { end: b.end, uhr: nv.clockSecs() / fahrt };
+    }
+    wahl();
+    if (v !== V || !g.zwischen) return;
+    const o = V.opt.find((x) => x.t === g.zwischen.t);
+    soll = Math.max(0, o.umweg) * vorher.uhr + ZWISCHEN.halt;
+    r.mehr = b.end - vorher.end;
+    r.ort = o.t.name;
+  };
+  let aus = null;
+  const reached = g.stats.naviReached;
+  const finish = g.wetten.finish.bind(g.wetten);
+  g.wetten.finish = (how) => {
+    if (g.wetten.bet === b && !aus) aus = { how, t: g.t, at: nv.reached && nv.reached.name, n: g.stats.naviReached - reached, spaet: g.wetten.now(b) > b.end, zw: g.zwischen && g.zwischen.t.name };
+    return finish(how);
+  };
+  for (let s = 0; s < 120 && g.zwVote === V; s++) if (!S.step(0.5)) return r;
+  if (!g.zwischen) return r;
+  r.gebaut = true;
+  r.t = g.t;
+  if (!(Math.abs(r.mehr - soll) < 0.5)) r.fehler.push(`Frist um ${fmt(r.mehr)} s gewachsen statt um ${fmt(soll)} s (Umweg nach ${r.ort} plus ZWISCHEN.halt)`);
+  for (let s = 0; s < 1500 && !aus; s++) if (!S.step(1)) break;
+  r.aus = aus;
+  if (!aus) r.fehler.push('die Wette wurde nie entschieden');
+  else if (aus.how === 'void') r.fehler.push(`die Wette ist geplatzt (${fmt(aus.t - r.t)} s nach der Wahl, Zwischenstopp ${aus.zw || '–'})`);
+  else if (aus.how === 'won' && (aus.n !== 1 || aus.at !== V.haupt.name)) r.fehler.push(`gewonnen, aber nicht am Ziel der Runde ${V.haupt.name} (${aus.at})`);
+  else if (aus.how === 'lost' && !aus.spaet && !nv.missed) r.fehler.push(`verloren, obwohl die Frist nicht um war und das Ziel nicht verpasst (${aus.zw || '–'})`);
+  return r;
+}
+{
+  let gebaut = 0;
+  for (let k = 0; k < 8 && gebaut < 3; k++) {
+    const r = rundenwette(KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
+    console.log(`  Keim ${KEIM + k}: Zwischenstopp ${r.ort}, Frist +${fmt(r.mehr)} s → ${r.aus ? r.aus.how : '–'}${r.fehler.length ? ', ' + r.fehler[0] : ''}`);
+  }
+  ok(gebaut > 0, 'Wette aufs Ziel der Runde: Lage nie gebaut');
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);

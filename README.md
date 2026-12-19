@@ -54,6 +54,7 @@ es mit <kbd>F</kbd> oder dem Knopf „Vollbild“ (auf dem iPhone über Teilen �
   Solange abgestimmt und angefahren wird, bietet niemand; die ganze Runde bleibt unter 20 Minuten. Eine Folge
   unterwegs, Laden oder der Kaugummiautomat während der Abstimmung verschiebt nur ihr Ergebnis; fällt der
   Zwischenstopp danach aus (etwa weil ein Ladestopp eingeplant ist), sagt es der Rand.
+  Eine Wette aufs Ziel der Runde läuft über den Zwischenstopp weiter; ihre Frist wächst um Umweg und Halt.
   Je zügiger es von Ziel zu Ziel geht, desto zufriedener ist der Chat (das Gesicht oben im Chat).
 - **Das Sprachstudio** (🎧) sagt Mini Adam etwa einmal pro Minute ins Ohr, wie der Chat gerade drauf ist,
   und bei einer richtig großen Spende ruft es „Alter!“. Eine Anzeige für die Chat-Stimmung gibt es mit
