@@ -122,6 +122,74 @@ for (const p of places) {
     }
   }
 }
+// Wer auf dem Gehweg steht oder geht, steht und geht nicht im Vorbau (Audit 11 R3-G1: Gehende liefen in 328 von
+// 5.745 Wegen mehr als 10 cm tief durch Kübel und Pfosten vor dem Hotel und durch die Auslagen der Läden, ihr Hund an
+// der Wandseite erst recht, und 28 Passanten standen darin). Die Gehenden auf ihrem ganzen Weg (a … b, alle 0,2 m, in
+// beiden Richtungen: Der Hund trabt an der Leine rechts vorn, DOG_AT, und wechselt mit der Richtung die Seite), jede
+// stehende Figur und jeder Hund an ihrem Platz. Gemessen wie der Kleinkram an den Dreiecken der Häuser, bis 1,75 m über
+// dem Hausfuß (unter Markise und Vordach gehen sie hindurch). Gegenproben: Ohne das Ausweichen (opts.vorbau false)
+// stehen wieder Passanten im Vorbau, und ein Gehender 1,2 m vor einem Hotel fällt auf.
+const { DOG_AT } = await import('../src/world/kit/layout.js');
+const FIG_TOP = 1.75;
+const figurFehler = [];
+let figurVorher = 0;
+let gehende = 0;
+let stehende = 0;
+const amBoden = (x, z, w, d, ang, y, h) => ({ x, z, y, fp: { cx: x, cz: z, hw: w / 2, hd: d / 2, ang, h: Math.min(h, FIG_TOP - y) } });
+/** Steckt ein Gehender (plan.walkers) oder sein Hund irgendwo auf seinem Weg im Vorbau? Liefert eine Zeile oder null. */
+function wegFehler(w, haeuser) {
+  const fi = city.info(w.kind + '_walk');
+  const di = city.info('dog');
+  for (let u = w.a; u <= w.b + 1e-6; u += 0.2) {
+    for (const ry of [0, Math.PI]) {
+      let h = steckt(amBoden(w.x, -u, fi.w, fi.d, ry, w.y, fi.h), haeuser);
+      if (h) return `${w.kind} (geht x ${w.x.toFixed(2)}) bei u ${u.toFixed(1)} im Vorbau von ${h}`;
+      if (!w.dogCol) continue;
+      const dx = w.x + DOG_AT[0] * Math.cos(ry) + DOG_AT[2] * Math.sin(ry);
+      const dz = -u - DOG_AT[0] * Math.sin(ry) + DOG_AT[2] * Math.cos(ry);
+      h = steckt(amBoden(dx, dz, di.w, di.d, ry, w.y, di.h), haeuser);
+      if (h) return `Hund von ${w.kind} (geht x ${w.x.toFixed(2)}) bei u ${u.toFixed(1)} im Vorbau von ${h}`;
+    }
+  }
+  return null;
+}
+for (const p of places) {
+  const sec = { kind: 'stadt', place: p.i, s0: 5000, s1: 5000 + townLen(p.pop), spotS: 5000 + Math.round(townLen(p.pop) * 0.6), frame: 7 };
+  for (const aus of [false, true]) {
+    const plan = townPlan({ ...city, planTown: (pl, o) => city.planTown(pl, aus ? { ...o, vorbau: false } : o) }, sec);
+    const haeuser = plan.items.filter((it) => HAUS.has(city.info(it.name).kind));
+    for (const o of plan.items) {
+      const inf = city.info(o.name);
+      if ((inf.kind !== 'person' && inf.kind !== 'animal') || inf.sit) continue;
+      const h = steckt(amBoden(o.x, o.z, inf.w, inf.d, o.ry ?? 0, o.y, inf.h), haeuser);
+      if (aus) {
+        if (h) figurVorher++;
+        continue;
+      }
+      stehende++;
+      if (h) figurFehler.push(`${p.name}: ${o.name} bei u ${(-o.z).toFixed(1)} steht im Vorbau von ${h}`);
+    }
+    if (aus) continue;
+    for (const w of plan.walkers ?? []) {
+      gehende++;
+      const f = wegFehler(w, haeuser);
+      if (f) figurFehler.push(`${p.name}: ${f}`);
+    }
+    // Gegenprobe zu den Gehenden: einer, der 1,2 m vor dem ersten Hotel vorbeigeht (Kübel und Pfosten des Vordachs)
+    const ho = gehende && !figurFehler.gegen && haeuser.find((h) => h.name === 'hotel');
+    if (ho) {
+      figurFehler.gegen = true;
+      const x = ho.x + Math.sin(ho.ry) * 1.2;
+      if (!wegFehler({ kind: 'mann', x, y: plan.walkers[0]?.y ?? 0.12, a: -ho.z - 5, b: -ho.z + 5, dogCol: 0 }, haeuser)) figurFehler.push('Gegenprobe: ein Gehender 1,2 m vor dem Hotel fällt nicht auf – die Prüfung greift nicht');
+    }
+  }
+}
+if (!figurFehler.gegen) figurFehler.push('Gegenprobe: kein Hotel gefunden');
+if (figurFehler.length) console.error(`✗ ${figurFehler.length} Figuren im Vorbau eines Hauses:\n  ` + figurFehler.slice(0, 30).join('\n  '));
+if (gehende < 4000 || stehende < 5000) console.error(`✗ nur ${gehende} Gehende und ${stehende} Stehende gefunden – die Prüfung greift nicht`);
+if (figurVorher < 5) console.error(`✗ Gegenprobe: ohne Ausweichen nur ${figurVorher} Stehende im Vorbau – die Prüfung greift nicht`);
+console.log(`Figuren auf dem Gehweg: ${gehende} Gehende (ganzer Weg, mit Hund), ${stehende} Stehende und Hunde, ${figurFehler.length} im Vorbau (Stehende ohne Ausweichen: ${figurVorher})`);
+
 // Gegenprobe zu den Sitzenden: die Bank unter einer Sitzenden 0,5 m die Wand entlang gerückt, sie selbst nicht
 {
   const p = places[0];
@@ -141,4 +209,4 @@ if (fehler.length) console.error(`✗ ${fehler.length} Stück Kleinkram stecken 
 // Gegenprobe: ohne Ausweichen findet die Prüfung die alten Fälle (sonst prüfte sie nichts)
 if (vorher < 50) console.error(`✗ Gegenprobe: ohne Ausweichen nur ${vorher} Fälle gefunden – die Prüfung greift nicht`);
 console.log(`Kleinkram am Gehweg: ${gezaehlt} Stück in ${places.length} Orten, ${fehler.length} im Vorbau (ohne Ausweichen: ${vorher})`);
-process.exit(fehler.length || vorher < 50 || sitzfehler.length || sitzende < 400 ? 1 : 0);
+process.exit(fehler.length || vorher < 50 || sitzfehler.length || sitzende < 400 || figurFehler.length || gehende < 4000 || stehende < 5000 || figurVorher < 5 ? 1 : 0);
