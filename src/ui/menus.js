@@ -37,6 +37,20 @@ function button(parent, text, action, cls = '') {
   return b;
 }
 
+/**
+ * Einen Regler um einen Schritt verstellen (side 1: rechts, -1: links), mit den Ereignissen input und change wie bei
+ * einer Taste des Browsers: Gamepad (Menus.pad) und D/A (Menus.onKey).
+ */
+export function stepRange(r, side) {
+  const was = r.value;
+  if (side > 0) r.stepUp();
+  else r.stepDown();
+  if (r.value !== was) {
+    r.dispatchEvent(new Event('input', { bubbles: true }));
+    r.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+}
+
 /** Tasten der Menüs, die je Druck einmal wirken (onKey): Ihre Wiederholungen beim Halten zählen nicht. */
 export const ONCE_KEYS = new Set(['Escape', 'Backspace', 'KeyP', 'Enter', 'NumpadEnter', 'Space']);
 
@@ -407,11 +421,24 @@ export class Menus {
     const btns = [...s.querySelectorAll('.btn:not([disabled]), input[type=range], a.link')];
     const idx = btns.indexOf(document.activeElement);
     if (e.code === 'ArrowDown' || e.code === 'ArrowRight' || e.code === 'KeyS' || e.code === 'KeyD') {
-      if (e.target.type === 'range' && (e.code === 'ArrowRight' || e.code === 'KeyD')) return;
+      if (e.target.type === 'range' && (e.code === 'ArrowRight' || e.code === 'KeyD')) {
+        // → verstellt der Browser; D wie → (der Browser kennt D am Regler nicht – Audit 11 R9-I3: D und A taten dort nichts)
+        if (e.code === 'KeyD') {
+          e.preventDefault();
+          stepRange(e.target, 1);
+        }
+        return;
+      }
       e.preventDefault();
       btns[(idx + 1 + btns.length) % btns.length]?.focus();
     } else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft' || e.code === 'KeyW' || e.code === 'KeyA') {
-      if (e.target.type === 'range' && (e.code === 'ArrowLeft' || e.code === 'KeyA')) return;
+      if (e.target.type === 'range' && (e.code === 'ArrowLeft' || e.code === 'KeyA')) {
+        if (e.code === 'KeyA') {
+          e.preventDefault();
+          stepRange(e.target, -1);
+        }
+        return;
+      }
       e.preventDefault();
       btns[(idx - 1 + btns.length) % btns.length]?.focus();
     } else if (e.code === 'Escape' || e.code === 'Backspace' || (e.code === 'KeyP' && this.current === 'pause')) {
@@ -445,15 +472,7 @@ export class Menus {
     const idx = btns.indexOf(document.activeElement);
     if (dir) btns[(idx + dir + btns.length) % btns.length]?.focus();
     const r = document.activeElement;
-    if (side && r && r.type === 'range' && btns.includes(r)) {
-      const was = r.value;
-      if (side > 0) r.stepUp();
-      else r.stepDown();
-      if (r.value !== was) {
-        r.dispatchEvent(new Event('input', { bubbles: true }));
-        r.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
+    if (side && r && r.type === 'range' && btns.includes(r)) stepRange(r, side);
     // (ohne Wahl der erste Knopf, nie ein Regler)
     if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn:not([disabled])'))?.click();
     if (cancel) {

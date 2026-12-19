@@ -499,6 +499,21 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
       }
     }
   }
+  // Am gewählten Regler (Lautstärken, Lenkempfindlichkeit) tut jede Taste der Richtung etwas: ↑ ↓ W S wählen den Knopf
+  // davor oder danach, ← → verstellt der Browser, D und A verstellen ihn wie → und ← (Audit 11 R9-I3, 19.12.2026: D und
+  // A gab onKey dem Browser, der am Regler nichts mit ihnen anfängt – die Tasten waren dort tot)
+  {
+    const range = { tagName: 'INPUT', type: 'range', value: '0.5', name: 'Regler', focus() { globalThis.document.activeElement = this; log.push('Fokus Regler'); }, stepUp() { this.value = String(+this.value + 0.05); }, stepDown() { this.value = String(+this.value - 0.05); }, dispatchEvent(ev) { log.push('Ereignis ' + ev.type); } };
+    for (const [code, want] of [['ArrowUp', 'Fokus'], ['KeyW', 'Fokus'], ['ArrowDown', 'Fokus'], ['KeyS', 'Fokus'], ['ArrowLeft', 'Browser'], ['ArrowRight', 'Browser'], ['KeyA', -1], ['KeyD', 1]]) {
+      range.value = '0.5';
+      m.gedrueckt.clear();
+      const e = key(code);
+      const did = press('settings', e, { focus: range });
+      const step = Math.round((+range.value - 0.5) / 0.05);
+      const ist = did.some((x) => x.startsWith('Fokus')) ? 'Fokus' : step && did.includes('Ereignis input') && did.includes('Ereignis change') && e.defaultPrevented ? step : !e.defaultPrevented && !did.length ? 'Browser' : did.join(', ') || 'nichts';
+      ok(ist === want, `Regler: ${code} ergibt ${ist}, erwartet ${want}`);
+    }
+  }
   // gedrückt im Menü, das dann zugeht (hide): im nächsten Menü wiederholt sie sich nicht hinein
   {
     const hm = Object.create(Menus.prototype);

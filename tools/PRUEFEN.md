@@ -224,7 +224,7 @@ erreicht (ein Knopf, der erst unter einer Bedingung erscheint, wie „Nächsten 
 Orten), bekommt im selben Pull Request einen eigenen Schritt in `tools/klick-probe.mjs`. Knöpfe, die den Zustand
 wechseln (Losfahren, Weiter, Neu starten, Hauptmenü, Stream beenden), drückt der Ablauf der Probe einzeln; ein neuer
 solcher Knopf kommt in `ZUSTAND` und in den Ablauf. Ein Regler muss auch mit dem Gamepad gehen (↓ wählt, ← → verstellt): Die Klick-Probe prüft es im Schritt
-„Zustände“ an einem Regler der Einstellungen (Code-Audit 8, UT-5). Eine Rückfrage fragt `confirmClick` (`menues-test`
+„Zustände“ an einem Regler der Einstellungen (Code-Audit 8, UT-5). An der Tastatur verstellen ihn ← → und A D, ↑ ↓ W S wählen weiter: `menues-test` prüft jede dieser Tasten am Regler (Code-Audit 11, R9-I3: D und A taten dort nichts). Eine Rückfrage fragt `confirmClick` (`menues-test`
 meldet jede, die es nicht tut; Code-Audit 9, ZS8); ein neuer `keydown`-Hörer kommt in die Prüfung von Strg, Alt, ⌘ und
 Wiederholungen in `menues-test` (BR1); Tasten werden über `keyName` oder `keysOf` beschriftet, nie fest im Text (BR7).
 
