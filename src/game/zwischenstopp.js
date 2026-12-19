@@ -58,7 +58,9 @@ export const ZWISCHEN_TEXT = {
   // fällt die ausgerufene Abstimmung aus, sagt es nur der Rand (Entscheidung des Eigentümers 19.12.2026, G5: „etwa
   // ‚Zwischenstopp fällt aus: Ladestopp geht vor‘. Gesprochen wird nichts.“)
   aus: 'Zwischenstopp fällt aus: {grund}',
-  grund: { laden: 'Ladestopp geht vor', ziel: 'Ziel schon erreicht', neu: 'neues Navi-Ziel', still: 'keine Stimmen im Chat' },
+  // (zeit: Nach einer Szene passt der Umweg nicht mehr in ZWISCHEN.takt – Entscheidung des Eigentümers 19.12.2026,
+  // R27-G-Antwort-i, ziel.js zwischenWahl)
+  grund: { laden: 'Ladestopp geht vor', ziel: 'Ziel schon erreicht', neu: 'neues Navi-Ziel', still: 'keine Stimmen im Chat', zeit: 'keine Zeit mehr' },
   da: ['Zwischenstopp! 🛑⛲', 'BrunnenTV unterwegs 😍', 'Der Chat hat gewählt, der Chat bekommt seinen Brunnen'],
 };
 

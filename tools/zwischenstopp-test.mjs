@@ -941,6 +941,62 @@ function angebotBeiWahl(seed) {
   ok(gebaut > 0, 'Angebot bei der Wahl: Lage nie gebaut');
 }
 
+// --- 14. Nach einer langen Szene passt der Umweg nicht mehr in die Runde --------------------------------------------
+// (Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R26, Frage 2 – R27-G-Antwort-i: „Hat die Abstimmung eine
+// lange Szene abgewartet (etwa Laden), prüft zwischenWahl danach, ob der Umweg noch in ZWISCHEN.takt passt; sonst fällt
+// der Zwischenstopp aus, mit dem Hinweis ‚🛑 Zwischenstopp fällt aus: …‘.“ Bis dahin prüfte das nur zwischenTick zu
+// Beginn: Nach einem Ladestopp von ein paar Minuten kam der Umweg trotzdem, und die Runde dauerte über 20 Minuten.)
+// Gebaut im echten Stream: Mini Adam ruft die Abstimmung aus, 3 s danach beginnt ein Ladestopp (charging wie in
+// Abschnitt 9) bis 10 s nach ihrem Ende; er dauert 8 Minuten (im Prüfstand rückt eco.sinceArrival um 480 s vor, der
+// Wagen steht in der Zeit). Geprüft: Danach gilt kein Zwischenstopp, das Ziel der Runde bleibt im Navi, der Rand sagt
+// „Zwischenstopp fällt aus: keine Zeit mehr“, und niemand spricht davon. (Eine kurze Szene, nach der die Zeit reicht,
+// endet mit Ergebnis: Abschnitt 9.)
+console.log('14. Nach einer langen Szene passt der Umweg nicht mehr:');
+function langeSzene(seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const r = { gebaut: false, fehler: [] };
+  let an = false;
+  const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+  Object.defineProperty(g, 'charging', { get: () => an || proto.call(g), configurable: true });
+  const V = abstimmung(S);
+  if (!V) return r;
+  const tRuf = g.t;
+  S.step(3);
+  if (g.zwVote !== V) return r;
+  an = true;
+  g.eco.sinceArrival += 480;
+  while (g.t < V.ende + 10) if (!S.step(0.5)) return r;
+  const rest = ZWISCHEN.takt - ZWISCHEN.halt - g.eco.sinceArrival - nv.driveSecs();
+  if (!(rest < Math.min(...V.opt.map((o) => Math.max(0, o.umweg))))) return r;
+  an = false;
+  S.step(2);
+  r.gebaut = true;
+  r.t = tRuf;
+  r.rest = rest;
+  if (g.zwVote === V) r.fehler.push('2 s nach der Szene noch nicht gewertet');
+  if (g.zwischen) r.fehler.push(`Zwischenstopp in ${g.zwischen.t.name}, obwohl die Runde nur noch ${fmt(rest)} s für Umweg und Halt hat`);
+  if (nv.target !== V.haupt) r.fehler.push(`im Navi steht ${nv.target ? nv.target.name : '–'} statt des Ziels der Runde ${V.haupt.name}`);
+  const soll = '🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund.zeit });
+  const toast = S.log.toast.filter((x) => x.t >= tRuf && /^🛑 Zwischenstopp fällt aus/.test(x.text));
+  if (!toast.some((x) => x.text === soll)) r.fehler.push(`kein Hinweis „${soll}“ am Rand (${toast.map((x) => x.text).join(' | ') || 'keiner'})`);
+  const sprach = S.log.say.filter((x) => x.t > tRuf + 0.1 && /Zwischenstopp/i.test(x.text));
+  if (sprach.length) r.fehler.push(`gesprochen: „${sprach[0].text}“`);
+  return r;
+}
+{
+  let gebaut = 0;
+  for (let k = 0; k < 6 && gebaut < 2; k++) {
+    const r = langeSzene(KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
+    console.log(`  Keim ${KEIM + k}: Ruf bei ${fmt(r.t)} s, danach ${fmt(r.rest)} s für Umweg und Halt, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, 'lange Szene: Lage nie gebaut');
+}
+
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);
 console.log(fails ? `zwischenstopp-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `zwischenstopp-test: alle ${checks} Prüfungen bestanden`);
 process.exit(fails ? 1 : 0);

@@ -1770,6 +1770,9 @@ export class ZielPart {
       // ausgerufene Abstimmung wird danach gewertet (zwischenWahl mit ihren Prüfungen). Hängen bleibt sie so nicht:
       // Jede Szene endet, und danach gilt dasselbe wie ohne Szene – Code-Audit 11 R24-D1, R25-G5-Antwort-1)
       if (this.tv || this.charging || this.automat) {
+        // (szene: Die Abstimmung hat auf eine Szene gewartet – zwischenWahl prüft dann, ob der Umweg noch in die Runde
+        // passt, R27-G-Antwort-i)
+        V.szene = true;
         // (wartet der Ruf schon in der Sprachausgabe, nimmt das Spiel ihn dort heraus: Hinter der Szene verfiele er als
         // veraltet, oder er käme, und nach der Szene noch einmal)
         const ruf = V.ende === Infinity ? V.ruf : null;
@@ -1917,7 +1920,8 @@ export class ZielPart {
    * Die Abstimmung ist vorbei (nach einer Szene erst, wenn sie vorbei ist: zwischenTick): Der Brunnen mit den meisten
    * Stimmen wird Zwischenziel (bei Gleichstand entscheidet die letzte Nachricht). Lief die Auktion noch, fällt jetzt der
    * Zuschlag fürs Ziel der Runde; das Navi steuert erst den Brunnen an, OMI sagt beides. Fällt der Zwischenstopp aus
-   * – der Wagen hält schon am Ziel, ein anderes Ziel steht im Navi, ein Ladestopp ist geplant –, sagt es nur der Rand.
+   * – der Wagen hält schon am Ziel, ein anderes Ziel steht im Navi, ein Ladestopp ist geplant, nach einer Szene passt der
+   * Umweg nicht mehr in die Runde –, sagt es nur der Rand.
    */
   zwischenWahl() {
     const V = this.zwVote;
@@ -1930,15 +1934,20 @@ export class ZielPart {
     // ein Ladestopp, eingeplant mit L, während abgestimmt wurde, blieb neben dem Umweg stehen, den zwischenTick vor einem
     // Ladestopp nie beginnt. R25-G5-Antwort-1)
     const trip = nv.trip;
-    const aus = nv.stopping || this.halt || nv.etappe !== this.zwEtappe ? 'ziel' : nv.target !== V.haupt ? 'neu' : trip.stop >= 0 || trip.post >= 0 ? 'laden' : !(max > 0) ? 'still' : null;
-    if (aus) {
-      this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
-      return;
-    }
+    let aus = nv.stopping || this.halt || nv.etappe !== this.zwEtappe ? 'ziel' : nv.target !== V.haupt ? 'neu' : trip.stop >= 0 || trip.post >= 0 ? 'laden' : !(max > 0) ? 'still' : null;
     const top = V.stimmen.map((k, i) => (k === max ? i : -1)).filter((i) => i >= 0);
     const knapp = top.length > 1;
     const i = knapp && top.includes(V.letzte) ? V.letzte : top[0];
     const o = V.opt[i];
+    // (hat die Abstimmung eine Szene abgewartet – etwa einen Ladestopp von ein paar Minuten –, passt der Umweg samt Halt
+    // vielleicht nicht mehr in ZWISCHEN.takt, so wie zwischenTick es zu Beginn verlangt hat: Dann fällt er aus.
+    // Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R26, Frage 2 – R27-G-Antwort-i; bis dahin konnte die
+    // Runde so über 20 Minuten dauern)
+    if (!aus && V.szene && Math.max(0, o.umweg) > ZWISCHEN.takt - ZWISCHEN.halt - this.eco.sinceArrival - nv.driveSecs()) aus = 'zeit';
+    if (aus) {
+      this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
+      return;
+    }
     if (this.auction.phase === 'offen') this.zuschlag();
     // (eine Wette aufs Ziel der Runde läuft weiter, ihre Frist wächst um den Umweg – Entscheidung des Eigentümers
     // 19.12.2026, G5, R25-G5-Antwort-2. Der Umweg ist in Fahrsekunden des Navis gerechnet, zwischenOrte; eine Wette in
