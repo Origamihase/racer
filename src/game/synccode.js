@@ -20,9 +20,10 @@ import { viewerName } from '../data.js';
  * Eigentümer: „nach 7-13 Sekunden“); chatter: so viele verschiedene Zuschauer schreiben die Zahl, über spread Sekunden
  * verteilt; trolle: so viele schreiben eine ähnliche oder andere Zahl; nachFunkloch: so viele Sekunden nach dem Ende
  * eines Funklochs ruft er ihn aus (das Studio meldet zuerst, dass die Verbindung wieder steht); stale: so lange darf sein
- * Satz in der Warteschlange der Sprachausgabe warten.
+ * Satz in der Warteschlange der Sprachausgabe warten; warten: so lange wartet er davor, bis niemand spricht und keine
+ * Sprachdurchsage ansteht (Game.syncRuf).
  */
-export const SYNC_CODE = { say: 'Gebt mir eine {code}.', delay: [7, 13], chatter: [8, 14], spread: 5, trolle: [1, 3], nachFunkloch: 2.5, stale: 20 };
+export const SYNC_CODE = { say: 'Gebt mir eine {code}.', delay: [7, 13], chatter: [8, 14], spread: 5, trolle: [1, 3], nachFunkloch: 2.5, warten: 30, stale: 20 };
 
 /**
  * Eine Zahl, „mehr oder weniger Zufall“, wie Menschen sie wählen: vierstellig, vorn nie eine Null, gern eine Drei

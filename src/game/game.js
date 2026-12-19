@@ -509,8 +509,16 @@ export class Game {
    * Nach einem Funkloch ruft Mini Adam den Sync-Code aus (seine Stimme, Untertitel wie sein Gruß), und der Chat
    * antwortet mit dem Delay des Streams. In einer Szene (Folge, Ladestopp, Automat) entfällt er: Dort spricht nur sie.
    */
-  syncRuf() {
+  syncRuf(warten = 0) {
     if (this.tv || this.charging || this.automat || this.funkloch > 0) return;
+    // (spricht gerade jemand, steht eine Sprachdurchsage an oder klingt eine nach – DS.quiet –, wartet er, bis Ruhe ist,
+    // höchstens SYNC_CODE.warten Sekunden; bis 19.12.2026 fiel sein Ruf mit Vorrang gleich hinter das Ende einer
+    // Durchsage, gefunden vom Prüfstand testlauf6)
+    const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.ds.pending || this.speech.busy || this.speech.queue.length;
+    if (laut && warten < SYNC_CODE.warten) {
+      this.later(1, () => this.syncRuf(warten + 1));
+      return;
+    }
     const code = syncCode(this.sync.codes);
     const text = fillTemplate(SYNC_CODE.say, { code });
     let line = null;

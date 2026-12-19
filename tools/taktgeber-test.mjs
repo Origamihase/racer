@@ -91,7 +91,7 @@ for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel
   ok(adam.length === codes.length - 1, `${name}: Mini Adam ruft ${adam.length} Codes nach Funklöchern aus, ${codes.length - 1} erwartet`);
   for (const a of adam) {
     const f = fl.filter((x) => x.end !== null && x.end <= a.t).pop();
-    ok(f && a.t - f.end >= SYNC_CODE.nachFunkloch - 1.1 && a.t - f.end <= SYNC_CODE.nachFunkloch + SYNC_CODE.stale, `${name}: Code um ${a.t.toFixed(0)} s, Funkloch endete ${f ? f.end.toFixed(0) : '–'} s`);
+    ok(f && a.t - f.end >= SYNC_CODE.nachFunkloch - 1.1 && a.t - f.end <= SYNC_CODE.nachFunkloch + SYNC_CODE.warten + SYNC_CODE.stale, `${name}: Code um ${a.t.toFixed(0)} s, Funkloch endete ${f ? f.end.toFixed(0) : '–'} s`);
   }
   codes.forEach((code, i) => {
     const mine = L.chat.filter((m) => m.text === code);
