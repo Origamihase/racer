@@ -710,6 +710,10 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .menu.row { flex-direction: row; flex-wrap: wrap; max-width: none; margin-top: 18px; }
 /* (die Zahlen dürfen breiter werden als die Karte: In der Reise sind es vier, und sie bleiben in einer Zeile, wo Platz ist) */
 .title-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; color: #e1e4ea; font-size: 15px; font-weight: 600; width: max-content; max-width: min(760px, calc(100vw - 56px)); }
+/* quer reicht die Zeile sonst bis in die Ecke unten rechts, und auf niedrigen Handys liegt dort „Beta“ (.title-beta)
+   auf ihr („Start Erlensee“ in 844 × 390, „0 von 427 Orten“ in 667 × 375; Code-Audit 11 R26-B2): rechts Platz für das
+   Schild lassen */
+@media (orientation: landscape) { .title-stats { max-width: min(760px, calc(100vw - clamp(20px, 6vw, 110px) - 100px)); } }
 .title-hint { position: absolute; bottom: 18px; left: clamp(20px, 6vw, 110px); color: var(--sub); font-size: 13px; }
 /* steht im Titel ein Hinweis (Erstattung, gebuchter Stream), wird die Karte höher: Der Tastenhinweis macht Platz */
 .screen-title.has-note .title-hint { display: none; }
