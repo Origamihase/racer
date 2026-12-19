@@ -20,6 +20,10 @@ const FORMATS = [
   ['Desktop 16:9', 1920, 1080, false, false],
   ['Desktop 4:3', 1024, 768, false, false],
   ['Desktop 21:9', 2560, 1080, false, false],
+  // hohe Fenster: Die Rahmen-Streifen sind höher als der Streifen der Untertitel (Code-Audit 11, R6-L4)
+  ['Desktop 16:10', 1920, 1200, false, false],
+  ['Desktop 16:9 groß', 2560, 1440, false, false],
+  ['Desktop 4:3 hoch', 1600, 1200, false, false],
   ['Handy quer', 844, 390, true, false],
   ['Handy quer', 667, 375, true, false],
   ['Handy hochkant', 390, 844, true, true],
@@ -48,13 +52,12 @@ for (const [name, W, H, touch, narrow] of FORMATS) {
   if (!narrow) {
     check(f.left >= 14 + infoWidth(W, H) && f.right <= W - 14 - chatWidth(W, H), `${tag}: Info-Feld und Chat liegen neben der freien Sicht`);
     check(stripWidth(W, H) >= NARROW_MID, `${tag}: der Streifen oben ist mindestens ${NARROW_MID} px breit (${Math.round(stripWidth(W, H))} px)`);
-  } else {
-    check(f.top >= chatBottom(H), `${tag}: die freie Sicht beginnt unter dem Chat`);
-    // schmal reicht sie bis an die Rahmen-Streifen der Ränder (7,5 % der Höhe), nicht darüber – auch unten: In hohen
-    // Fenstern ist der Streifen höher als der der Untertitel (900 × 1200: 90 px; Code-Audit 11, R6-L2)
-    const rand = 0.075 * H;
-    check(f.left >= rand && f.right <= W - rand && f.top >= rand && f.bottom <= H - rand, `${tag}: die freie Sicht lässt die Rahmen-Streifen der Ränder frei (${Math.round(rand)} px)`);
-  }
+  } else check(f.top >= chatBottom(H), `${tag}: die freie Sicht beginnt unter dem Chat`);
+  // sie reicht höchstens bis an die Rahmen-Streifen der Ränder (7,5 % der Höhe), nicht darüber – auch oben und unten:
+  // In hohen Fenstern ist der Streifen höher als der der Untertitel (900 × 1200 und 1920 × 1200: 90 px, 2560 × 1440:
+  // 108 px; Code-Audit 11, R6-L2 und R6-L4)
+  const rand = 0.075 * H;
+  check(f.left >= rand && f.right <= W - rand && f.top >= rand && f.bottom <= H - rand, `${tag}: die freie Sicht lässt die Rahmen-Streifen der Ränder frei (${Math.round(rand)} px)`);
   // hochkant bis PORTRAIT_W keine Facecam, wie auf Touch hochkant (ui.js facecamTarget; Code-Audit 11, R6-L2)
   if (portraitNarrow(W, H)) check(facecamWidth(W, H) === 0, `${tag}: hochkant keine Facecam`);
   // Drohne: Der eigene Wagen liegt in der freien Sicht. Auf dem Handy ist dafür kein Platz: Quer reicht der Wagen bis

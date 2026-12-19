@@ -122,11 +122,12 @@ export function freeView(W, H, { touch = false, narrow = isNarrow(W, H) } = {}) 
   const left = narrow ? edge : PAD + Math.max(infoWidth(W, H), facecamWidth(W, H)) + PAD;
   const right = narrow ? W - edge : W - PAD - chatWidth(W, H) - PAD;
   const strip = compact ? (W <= SMALL_W ? STRIP.small : STRIP.compact) : stripWidth(W, H) >= WIDE_MID ? STRIP.wide : STRIP.normal;
-  const top = narrow ? chatBottom(H) + 10 + STRIP.narrow : strip;
+  // (oben und unten nie über den Rahmen-Streifen der Ränder: Sie wachsen mit der Höhe, die Streifen der Einblendungen
+  // nicht – in 900 × 1200 und 1920 × 1200 ist der Rahmen unten 90 px hoch, in 2560 × 1440 108 px, der Streifen der
+  // Untertitel 86 px; Code-Audit 11, R6-L2 und R6-L4)
+  const top = Math.max(narrow ? chatBottom(H) + 10 + STRIP.narrow : strip, edge);
   const bar = !compact ? BAR.normal : touch && W <= SMALL_W ? BAR.small : BAR.compact;
-  // (schmal auch unten nicht über den Rahmen-Streifen: In hohen Fenstern ist er höher als der Streifen der Untertitel,
-  // in 900 × 1200 90 px – Code-Audit 11, R6-L2)
-  const bottom = touch && portrait(W, H) ? H - touchTop(W, H) + BAR.lift - BAR.portrait : H - (narrow ? Math.max(bar, edge) : bar);
+  const bottom = touch && portrait(W, H) ? H - touchTop(W, H) + BAR.lift - BAR.portrait : H - Math.max(bar, edge);
   // auf ganze Pixel nach innen gerundet: Was an einem Streifen endet, berührt das Rechteck nicht
   return { left: Math.ceil(left), top: Math.ceil(top), right: Math.floor(right), bottom: Math.floor(bottom) };
 }
