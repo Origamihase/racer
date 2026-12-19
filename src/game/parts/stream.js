@@ -8,6 +8,7 @@ import { clamp, rand, randInt, chance, pick, shuffle, fmtCent, fmtEuro, fmtNum }
 import { ZUFRIEDEN } from '../satisfaction.js';
 import { WAVE, chatGap } from '../wave.js';
 import { seiten } from '../../map/linksverkehr.js';
+import { verenaLive } from '../../verena.js';
 
 // „5 Cent, wenn du …“: Nur bei einem Teil der Angebote (LAGE_SHARE) achtet der Chat auf die Lage, die übrigen kommen
 // aus dem großen Vorrat – sonst gäbe es fast nur Regen- und Brunnen-Angebote, denn eins von beiden ist fast immer.
@@ -363,6 +364,10 @@ export class StreamPart {
     if (T.heart <= 0) {
       T.heart = M(CREW.heartEvery);
       this.chat('❤', CREW.heart);
+    } else if (!this.verenaHerz && this.t >= CREW.verenaAb && verenaLive()) {
+      // das Live-Herz: Verena ist gerade selbst live (data.js CREW, src/verena.js) – ein Zuschauer merkt es, einmal je Stream
+      this.verenaHerz = true;
+      this.chat(CREW.verenaLive);
     }
   }
 

@@ -314,8 +314,16 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
   const net = /\bfetch\(|sendBeacon|XMLHttpRequest|WebSocket|EventSource|window\.open\(|navigator\.share/;
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(join(d, f.name)) : f.name.endsWith('.js') ? [join(d, f.name)] : []));
   const files = walk(fileURLToPath(new URL('../src', import.meta.url)));
-  const talk = files.filter((f) => net.test(readFileSync(f, 'utf8')));
+  // Einzige Ausnahme (Besitzer, 19.12.2026): src/verena.js fragt in ruhigen Momenten, ob Verena auf Twitch live ist –
+  // ein GET an eine feste Adresse, ohne Cookies, ohne Herkunft, ohne Inhalt. Es geht nichts vom Spieler hinaus.
+  const VERENA_JS = join('src', 'verena.js');
+  const talk = files.filter((f) => net.test(readFileSync(f, 'utf8')) && !f.endsWith(VERENA_JS));
   ok(files.length > 50 && !talk.length, `das Spiel spricht mit dem Netz: ${talk.join(', ')}`);
+  const v = src('src/verena.js');
+  const rufe = [...v.matchAll(/\bfetch\(([^)]*)\)/g)].map((x) => x[1]);
+  ok(rufe.length === 1 && /^VERENA\.url, \{ cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ab\?\.signal \}$/.test(rufe[0]),
+    `verena.js: Weg ins Netz nur als GET an VERENA.url ohne Cookies und Herkunft (${rufe.join(' · ')})`);
+  ok(!/sendBeacon|XMLHttpRequest|WebSocket|EventSource|window\.open\(|navigator\.share|method:|body:/.test(v), 'verena.js: sendet mehr als eine Frage');
 }
 
 // ---------- Vollbild und Esc ----------
