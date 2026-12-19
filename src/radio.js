@@ -246,11 +246,18 @@ export class Radio {
     ).finally(() => (this.freiOffen = false));
   }
 
+  /**
+   * Die Adresse this.url des Senders starten: Jeder Versuch hat seine vollen RADIO.wait Sekunden (since). (Audit 11
+   * R10-T2, 19.12.2026: Beim Wiedereinstieg nach dem Hintergrund, hold, lief since seit dem Umschalten weiter – nach
+   * mehr als RADIO.wait Sekunden Empfang galt der Sender im ersten Bild als „sucht zu lange“, sprang auf die nächste
+   * Adresse und nach der dritten Rückkehr in den Tab auf „kein Empfang“.)
+   */
   play() {
     const S = this.station;
     if (!S) return;
     this.geraet();
     this.status = 'sucht';
+    this.since = 0;
     this.el.muted = this.stumm;
     this.el.volume = this.level = 0;
     this.el.src = S.urls[this.url];
