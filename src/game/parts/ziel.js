@@ -860,6 +860,8 @@ export class ZielPart {
     this.halt = null;
     // (am Brunnen des Zwischenstopps vorbeigerollt: Es geht gleich weiter zum Ziel, der Zuschlag bleibt)
     if (this.zwischenHier()) {
+      // (vorbei: Eine Wette auf diesen Brunnen ist verloren, wetten.js WETTEN.ziel)
+      this.zwischen.vorbei = true;
       this.navi.visit(this.navi.stopping.place);
       this.navi.stopping = null;
       this.burst(CHAT.brunnenVorbei, 3, 2.5);

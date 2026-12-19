@@ -71,18 +71,25 @@ export const WETTEN = {
       const echt = Math.ceil((g.navi.driveSecs() * luft) / 30);
       const min = Math.floor(halbe / 2);
       const dauer = (halbe % 2 ? (min ? `${min}½` : '½') : `${min}`) + (halbe === 2 ? ' Minute' : ' Minuten');
-      return { ort: g.navi.target.name, dauer, secs: halbe * 30, uhr: true, stake: Math.min(20, 5 + 5 * Math.floor(echt / 4)), reached: g.stats.naviReached };
+      // (zw: Das Ziel ist der Brunnen eines Zwischenstopps, ziel.js zwischenWahl – dort zählt das Navi keine Ankunft)
+      const z = g.zwischen && g.navi.target === g.zwischen.t ? g.zwischen : null;
+      return { ort: g.navi.target.name, dauer, secs: halbe * 30, uhr: true, stake: Math.min(20, 5 + 5 * Math.floor(echt / 4)), reached: g.stats.naviReached, zw: z };
     },
     // gewonnen, wenn er neben dem Brunnen steht: Dann zählt das Navi die Ankunft (naviReached). Rollt er vorbei
     // (navi.miss), ist das Ziel verpasst und die Wette verloren. Zwischen Zielpunkt und Halt ruht ihre Frist (halt): Den
     // Ort hat er rechtzeitig erreicht, entschieden wird am Brunnen (Audit 8, Befund SZ1, 16.12.2026: Gewonnen war sie
     // schon am Zielpunkt, sobald das Navi zum Halt übergab – so geschrieben, als die Welt den Wagen am Brunnen noch
     // selbst anhielt; seit Code-Audit 7 hält der Spieler selbst, und wer vorbeirollte, gewann die Wette trotzdem)
-    done: (g, w) => g.stats.naviReached > w.reached,
-    lost: (g) => g.navi.missed,
+    // Am Brunnen eines Zwischenstopps (zw) entscheidet dasselbe: Steht er dort, beginnt die Folge (folge, gewonnen);
+    // rollt er vorbei, geht es weiter zum Ziel der Runde (vorbei, verloren). Code-Audit 11 R23-D1, 19.12.2026: Dort zählt
+    // das Navi keine Ankunft, und danach steht wieder das Ziel der Runde im Navi – die Wette „platzte“ immer, auch wer
+    // rechtzeitig am Brunnen stand
+    done: (g, w) => g.stats.naviReached > w.reached || !!(w.zw && w.zw.folge),
+    lost: (g, w) => g.navi.missed || !!(w.zw && w.zw.vorbei),
     halt: (g) => !!g.navi.stopping,
-    // (das Ziel ändert sich nach dem Zuschlag nicht mehr – sollte es doch, platzt die Wette, und niemand zahlt)
-    void: (g, w) => !!g.navi.target && g.navi.target.name !== w.ort,
+    // (das Ziel ändert sich nach dem Zuschlag nicht mehr – sollte es doch, platzt die Wette, und niemand zahlt; nach dem
+    // Zwischenstopp steht das Ziel der Runde wieder im Navi, entschieden ist die Wette dann schon)
+    void: (g, w) => !(w.zw && (w.zw.folge || w.zw.vorbei)) && !!g.navi.target && g.navi.target.name !== w.ort,
     show: (g, w) => (g.clock * 60 - w.t0) / w.secs,
   },
 };

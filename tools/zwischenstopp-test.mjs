@@ -21,6 +21,8 @@ import { ZWISCHEN, ZWISCHEN_TEXT } from '../src/game/zwischenstopp.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
 import { fillTemplate } from '../src/data.js';
 import { places } from '../src/map/graph.js';
+import { WETTEN } from '../src/game/wetten.js';
+import { WETTEN_LINES } from '../src/data.js';
 
 const N = Number(process.argv[2]) || 8;
 const MIN = Number(process.argv[3]) || 60;
@@ -243,6 +245,62 @@ console.log('5. Verpasst:');
     console.log(`  Keim ${KEIM + 100 + k}: an ${z.ort.name} vorbei, weiter nach ${z.haupt.name}`);
   }
   ok(verpasst > 0, 'kein Stream mit Zwischenstopp für den Fall „verpasst“');
+}
+
+// --- 6. Die Wette aufs Navi-Ziel ---------------------------------------------------------------------------------------
+// (Code-Audit 11 R23-D1: Steht der Brunnen des Zwischenstopps im Navi, bietet der Chat die Wette aufs Ziel an – „Schaffst
+// du es in … nach …?“. Dort zählt das Navi keine Ankunft, und danach steht wieder das Ziel der Runde im Navi: Die Wette
+// platzte immer, auch wer rechtzeitig am Brunnen stand. Jetzt gewinnt der Halt am Brunnen sie, Vorbeirollen verliert.)
+console.log('6. Wette aufs Ziel am Zwischenstopp:');
+function wette(seed, verpassen) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  let gesetzt = null;
+  let aus = null;
+  let vorbei = false;
+  if (verpassen) {
+    const stopping = g.world.stopping;
+    g.world.stopping = () => {
+      if (g.zwischenHier()) {
+        g.world.release();
+        vorbei = true;
+        return false;
+      }
+      return stopping();
+    };
+  }
+  const finish = g.wetten.finish.bind(g.wetten);
+  g.wetten.finish = (how) => {
+    if (gesetzt && !aus) aus = { how, t: g.t };
+    return finish(how);
+  };
+  for (let s = 0; s < 3600 && !aus; s++) {
+    if (!S.step(1)) break;
+    // die Lage: unterwegs zum Brunnen des Zwischenstopps, das Angebot passt (WETTEN.ziel.ok) – angeboten wie in
+    // Wetten.update, angenommen mit der Hupe
+    if (gesetzt || !g.zwischen || g.zwischen.folge || nv.target !== g.zwischen.t || !WETTEN.ziel.ok(g)) continue;
+    if (g.wetten.bet) g.wetten.bet = null;
+    const w = WETTEN.ziel.make(g, Math.random);
+    g.wetten.offer = { kind: 'ziel', w, name: 'Prüfstand', text: fillTemplate(WETTEN_LINES.text.ziel, w), until: g.t + 30 };
+    ok(g.wetten.horn(), `Keim ${seed}: Wette auf ${w.ort} nicht angenommen`);
+    gesetzt = { ort: w.ort, t: g.t };
+  }
+  return { gesetzt, aus, vorbei };
+}
+{
+  let n = 0;
+  for (let k = 0; k < 6 && n < 4; k++) {
+    for (const verpassen of [false, true]) {
+      const r = wette(KEIM + k, verpassen);
+      if (!r.gesetzt || (verpassen && !r.vorbei)) continue;
+      n++;
+      const soll = verpassen ? 'lost' : 'won';
+      ok(r.aus && r.aus.how === soll, `Keim ${KEIM + k}: Wette auf den Zwischenstopp ${r.gesetzt.ort} ${verpassen ? 'vorbeigerollt' : 'mit Halt'}: ${r.aus ? r.aus.how : 'nie entschieden'} statt ${soll}`);
+      console.log(`  Keim ${KEIM + k}: ${r.gesetzt.ort} ${verpassen ? 'vorbei' : 'Halt'} → ${r.aus ? r.aus.how : '–'}`);
+    }
+  }
+  ok(n >= 2, `nur ${n} Wetten auf einen Zwischenstopp gestellt`);
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);
