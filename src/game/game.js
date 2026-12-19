@@ -322,7 +322,10 @@ export class Game {
     // Einschaltquote (QUOTE_DT): Zuschauer je Schritt mit ihrer Sendezeit (a) und die Folgen mit ihrer Sendezeit, für
     // die Kurve im Abspann. (Audit 9, Befund ZA2/ZT5, 16.12.2026: Die Kurve lief in Spielsekunden – im selben Abspann
     // „Sendezeit 8 h 50 min“, die Achse darüber endete bei „1:15 h“. Die Sendezeit ist die Reiseuhr, airtime.)
-    this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0 };
+    // (max: die höchste Zahl seit dem letzten Wert – jeder Wert ist die Spitze seines Schritts, so trifft die Kurve die
+    // Zuschauer-Spitze der Statistik daneben. Code-Audit 11 R26-Z2, 19.12.2026: Ein Wert je Schritt verfehlte sie, und der
+    // Abspann nannte an der Kurve „Spitze 29.439“, in der Statistik „Zuschauer-Spitze 29.617“)
+    this.quote = { dt: QUOTE_DT, v: [], a: [], tv: [], next: 0, max: 0 };
     this.recordShown = false;
     this.lastHorn = -99;
     // die haarscharfen Manöver der letzten MANOEUVRE.window Sekunden (Spielzeit), für die Serie
@@ -1328,7 +1331,7 @@ export class Game {
       route: this.route.finish(this.odometer),
       air: this.airtime,
       // die Einschaltquote des Streams (Kurve im Abspann)
-      quote: { dt: this.quote.dt, v: [...this.quote.v, Math.round(this.viewers)], a: [...this.quote.a, Math.round(this.airtime)], tv: this.quote.tv.slice(), t: this.airtime },
+      quote: { dt: this.quote.dt, v: [...this.quote.v, Math.round(Math.max(this.quote.max, this.viewers))], a: [...this.quote.a, Math.round(this.airtime)], tv: this.quote.tv.slice(), t: this.airtime },
       // (mit Vorzeichen: Die Schäden können mehr kosten, als der Stream eingebracht hat)
       money: Math.round(this.money * 100) / 100,
       breakdown: { ...this.breakdown },

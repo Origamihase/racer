@@ -25,8 +25,8 @@ const STRAIGHT_KAPPA = 1 / 20000;
 const STRAIGHT_RUN = 400;
 // Wie flott der Chat schreibt, je nach Stufe der heimlichen Chat-Stimmung (0 im Keller … 4 bester Laune)
 const CHAT_PACE = [1.3, 1.12, 1, 0.92, 0.85];
-// Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die Zuschauerzahl, mit der
-// Sendezeit dazu (Reiseuhr, Game.airtime – die Achse der Kurve)
+// Einschaltquote für den Abspann (menus.js, ui/quotechart.js): alle QUOTE_DT Sekunden die höchste Zuschauerzahl seither,
+// mit der Sendezeit dazu (Reiseuhr, Game.airtime – die Achse der Kurve)
 export const QUOTE_DT = 5;
 /**
  * „Trödeladam“ (der Eigentümer, 20.11.2026): Wer lange steht (stand Sekunden, ohne Szene und ohne Halt am Ziel),
@@ -81,8 +81,11 @@ export class StreamPart {
     this.viewers = this.eco.viewers;
     this.peakViewers = Math.max(this.peakViewers, this.viewers);
     this.stats.maxViewers = this.peakViewers;
+    this.quote.max = Math.max(this.quote.max, this.viewers);
     if (this.t >= this.quote.next) {
-      this.quote.v.push(Math.round(this.viewers));
+      // (die Spitze des Schritts, Game.start quote.max – Code-Audit 11 R26-Z2)
+      this.quote.v.push(Math.round(this.quote.max));
+      this.quote.max = 0;
       this.quote.a.push(Math.round(this.airtime));
       this.quote.next += QUOTE_DT;
     }

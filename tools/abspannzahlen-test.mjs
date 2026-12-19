@@ -8,6 +8,7 @@ import { node, all } from './lib/fakedom.mjs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { thanksGroups } from '../src/ui/abspann.js';
 import { fmtNum } from '../src/util.js';
+import { drawQuote } from '../src/ui/quotechart.js';
 
 let fails = 0;
 let checks = 0;
@@ -60,6 +61,39 @@ for (const S of STREAMS) {
   // (ohne Glücksrad prüfte der Abschnitt nichts, was die Liste nicht ohnehin zählt)
   ok(raeder >= 2, `Glücksräder in den Streams: ${raeder} (zu wenige für die Prüfung)`);
   console.log(`1. Navi-Gebote: ${runs.map((R) => `Keim ${R.seed} ${R.o.stats.naviChanges} Gebote, ${R.g.memes.raeder} Glücksrad`).join(' · ')}`);
+}
+
+// --- 2. Zuschauer-Spitze: Statistik und Kurve der Einschaltquote nennen dieselbe ---------------------------------------
+// (Code-Audit 11 R26-Z2, 19.12.2026: Die Kurve nahm alle 5 s die Zahl dieses Augenblicks und verfehlte die Spitze, die
+// dazwischen lag – „Spitze 29.439“ an der Kurve, „Zuschauer-Spitze 29.617“ in der Statistik daneben)
+{
+  // die Kurve, gezeichnet wie im Abspann: eine Leinwand, die ihre Aufrufe mitschreibt
+  globalThis.Path2D ??= class {
+    moveTo() {}
+    lineTo() {}
+    closePath() {}
+  };
+  const spitze = (q) => {
+    const calls = [];
+    const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 60 }) : k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : (...a) => calls.push([k, ...a])), set: (t, k, v) => ((t[k] = v), true) });
+    drawQuote({ getContext: () => ctx }, q, 640, 170, 1);
+    const c = calls.find((x) => x[0] === 'fillText' && /^Spitze /.test(x[1]));
+    return c ? c[1].slice('Spitze '.length) : null;
+  };
+  // dazu Streams, die kurz nach einem Raid (der Sprung der Zuschauer) oder mitten im Anstieg nach einer Folge enden
+  const kurz = [];
+  for (const seed of [37, 63, 76]) {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed, live: true, endless: true });
+    sim.step(900 + seed);
+    sim.game.end('quit');
+    kurz.push({ seed, o: sim.game.over });
+  }
+  for (const R of [...runs, ...kurz]) {
+    const row = renderAbspann(R.o).rows.find(([k]) => k === 'Zuschauer-Spitze');
+    const kurve = spitze(R.o.quote);
+    ok(row && kurve === row[1], `Keim ${R.seed}: Statistik „Zuschauer-Spitze ${row && row[1]}“, an der Kurve „Spitze ${kurve}“`);
+  }
+  console.log(`2. Zuschauer-Spitze: ${[...runs, ...kurz].map((R) => `Keim ${R.seed} ${fmtNum(R.o.peakViewers)}`).join(' · ')}`);
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);
