@@ -7,7 +7,7 @@ import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
-import { NARROW_MID, infoWidth, overlap, cockpitParts, portrait, portraitNarrow, droneHud, freeView } from './sicht.js';
+import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView, facecamWidth, FC_MIN_W } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { zufall } from '../zufall.js';
@@ -30,9 +30,8 @@ const RAHMEN_EMOJI = {
 };
 
 const COARSE = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : { matches: false };
-// Facecam: Eckradius wie in style.css (.facecam), kleinste sinnvolle Breite, Seitenverhältnis 16 : 9
+// Facecam: Eckradius wie in style.css (.facecam); kleinste sinnvolle Breite: sicht.js FC_MIN_W; Seitenverhältnis 16 : 9
 const FC_RADIUS = 12;
-const FC_MIN_W = 168;
 
 // Hinweise im oberen Streifen: einer nach dem anderen. Was der Spieler beachten muss (Art 'bad' und 'warn'), kommt
 // vor Tipps und Grüßen und löst einen Tipp ab, sobald der kurz zu lesen war. Wartet etwas, bleibt der gezeigte nur
@@ -458,12 +457,14 @@ export class UI {
   facecamTarget() {
     const W = window.innerWidth;
     const H = window.innerHeight;
-    // (hochkant bis PORTRAIT_W auch mit Tastatur keine: wie auf Touch hochkant, sicht.js facecamWidth – Code-Audit 11 R6-L2)
-    // (hochkant wie style.css (orientation: portrait), auch ein quadratisches Fenster: Touch 1024 × 1024 legte die
-    // Knöpfe und den breiten Untertitel hochkant, die Facecam aber wie quer – unter jedem Satz; Code-Audit 11 R7-O1)
-    if ((COARSE.matches && (portrait(W, H) || H <= 500)) || portraitNarrow(W, H)) return null;
+    // wo es sie gibt und wie breit sie höchstens ist, rechnet sicht.js facecamWidth – dieselbe Zahl, mit der die freie
+    // Sicht ihre Spalte frei hält (Code-Audit 11 R7-O2: niedrige, breite Fenster mit Tastatur zeigten sie, die freie
+    // Sicht rechnete ohne sie). Keine auf Touch hochkant und quer bis 500 px, hochkant bis PORTRAIT_W auch mit Tastatur
+    // (R6-L2); hochkant wie style.css (orientation: portrait), auch ein quadratisches Fenster (R7-O1: Touch 1024 × 1024
+    // legte Knöpfe und den breiten Untertitel hochkant, die Facecam aber wie quer – unter jedem Satz)
+    let w = facecamWidth(W, H, COARSE.matches);
+    if (!w) return null;
     const vh = H / 100;
-    let w = Math.min(W * 0.22, H * 0.5, 440);
     let left = 14;
     let bottom = 14;
     const covered = this.leftCovered(); // für ein paar Sekunden

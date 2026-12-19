@@ -270,6 +270,43 @@ console.log('style.css und sicht.js: dieselben Grenzen');
   check(!treffer.length, `kein Vergleich von Höhe und Breite, der das quadratische Fenster anders zählt als style.css${treffer.length ? ' – ' + treffer.join(', ') : ''}`);
 }
 
+// Die Facecam, wie das echte HUD sie stellt (ui.js facecamTarget), liegt in keinem Format in der freien Sicht: Ihre
+// Spalte hält freeView nur frei, wo facecamWidth sie kennt (Code-Audit 11, R7-O2: 1280 × 540 mit Tastatur stand sie
+// bei x 14–284, y 374–526, die freie Sicht begann bei x 248 und endete bei y 467 – sicht.js rechnete niedrige Fenster
+// ohne Facecam)
+{
+  console.log('Facecam des HUD gegen die freie Sicht');
+  const { installHud } = await import('./lib/fakedom.mjs');
+  const ws = { touch: false };
+  installHud();
+  globalThis.matchMedia = () => ({
+    get matches() {
+      return ws.touch;
+    },
+  });
+  const { UI } = await import('../src/ui/ui.js');
+  const hud = new UI(document.createElement('div'));
+  const drin = [];
+  let gestellt = 0;
+  for (const touch of [false, true]) {
+    ws.touch = touch;
+    for (let W = 320; W <= 2600; W += 20) {
+      for (let H = 300; H <= 1600; H += 20) {
+        window.innerWidth = W;
+        window.innerHeight = H;
+        const fc = hud.facecamTarget();
+        if (!fc) continue;
+        gestellt++;
+        const f = freeView(W, H, { touch });
+        if (overlap({ left: fc.x, top: fc.y, right: fc.x + fc.w, bottom: fc.y + fc.h }, f) && drin.length < 4) drin.push(`${W} × ${H}${touch ? ' Touch' : ''}: x ${Math.round(fc.x)}–${Math.round(fc.x + fc.w)}, y ${Math.round(fc.y)}–${Math.round(fc.y + fc.h)}, freie Sicht ab x ${f.left} bis y ${f.bottom}`);
+      }
+    }
+  }
+  delete globalThis.matchMedia;
+  check(gestellt > 1000, `ui.js stellt die Facecam in ${gestellt} Formaten`);
+  check(!drin.length, `die Facecam liegt in keinem Format in der freien Sicht${drin.length ? ' – ' + drin.join('; ') : ''}`);
+}
+
 if (fails) {
   console.error(`sicht-test: ${fails} FEHLER`);
   process.exit(1);

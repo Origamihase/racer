@@ -80,12 +80,21 @@ export function infoWidth(W, H) {
 /** Unter dieser Breite der Mitte rückt der Streifen unter die Felder. */
 export const NARROW_MID = 200;
 
+/** Schmaler als diese Breite gibt es keine Facecam (ui.js facecamTarget). */
+export const FC_MIN_W = 168;
+
 /**
- * Breite der Facecam unten links (ui.js facecamTarget); auf kleinen Formaten gibt es sie nicht, hochkant bis PORTRAIT_W
- * auch mit Tastatur nicht (wie auf Touch hochkant: Dort reicht die freie Sicht bis an die Ränder, und der Streifen
- * unten ist so breit wie das Fenster – Code-Audit 11, R6-L2).
+ * Breite der Facecam unten links, wie ui.js facecamTarget sie höchstens stellt (0: keine). Keine auf kleinen Formaten
+ * (schmaler als FC_MIN_W), auf Touch hochkant und quer bis 500 px Höhe, hochkant bis PORTRAIT_W auch mit Tastatur nicht
+ * (wie auf Touch hochkant: Dort reicht die freie Sicht bis an die Ränder, und der Streifen unten ist so breit wie das
+ * Fenster – Code-Audit 11, R6-L2). Niedrige, breite Fenster mit Tastatur (1280 × 540) haben sie: Dort rechnete die
+ * freie Sicht ohne sie und begann 36 px links von ihrem rechten Rand (Code-Audit 11, R7-O2).
  */
-export const facecamWidth = (W, H) => (isCompact(W, H) || portraitNarrow(W, H) ? 0 : Math.min(0.22 * W, 0.5 * H, 440));
+export function facecamWidth(W, H, touch = false) {
+  if (portraitNarrow(W, H) || (touch && (portrait(W, H) || H <= 500))) return 0;
+  const w = Math.min(0.22 * W, 0.5 * H, 440);
+  return w < FC_MIN_W ? 0 : w;
+}
 
 /** Platz zwischen Info-Feld und Chat für den oberen Streifen (mit den Höchstmaßen der Felder). */
 export const stripWidth = (W, H) => W - 4 * PAD - infoWidth(W, H) - chatWidth(W, H);
@@ -119,7 +128,7 @@ export function touchTop(W, H) {
 export function freeView(W, H, { touch = false, narrow = isNarrow(W, H) } = {}) {
   const compact = isCompact(W, H);
   const edge = Math.ceil(0.075 * H) + 4;
-  const left = narrow ? edge : PAD + Math.max(infoWidth(W, H), facecamWidth(W, H)) + PAD;
+  const left = narrow ? edge : PAD + Math.max(infoWidth(W, H), facecamWidth(W, H, touch)) + PAD;
   const right = narrow ? W - edge : W - PAD - chatWidth(W, H) - PAD;
   const strip = compact ? (W <= SMALL_W ? STRIP.small : STRIP.compact) : stripWidth(W, H) >= WIDE_MID ? STRIP.wide : STRIP.normal;
   // (oben und unten nie über den Rahmen-Streifen der Ränder: Sie wachsen mit der Höhe, die Streifen der Einblendungen

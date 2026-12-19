@@ -205,11 +205,12 @@
       measure('Rahmen ' + id, list);
       if (id === 'rosen') {
         ui.durchsage('Fräulein Kassandra', LONG.durchsage, 9, 'Bananensaftkönig');
-        // (in Fenstern unter 1240 px Breite macht die Facecam dem Untertitel Platz, solange ein Rahmen sie nach
-        // innen schiebt – dort darf er an ihrer Stelle stehen)
+        // (in Fenstern unter 1240 px Breite oder bis 560 px Höhe macht die Facecam dem Untertitel Platz, solange ein
+        // Rahmen sie nach innen schiebt – dort darf er an ihrer Stelle stehen; nur darüber hält style.css ihre Spalte
+        // mit Rahmen frei: @media (min-width: 1240px) and (min-height: 561px), Code-Audit 11 R7-O2)
         // (auf Touch, in schmalen Fenstern bis 480 px und hochkant bis 900 px wartet der Hinweis unten in der Mitte,
         // solange dort jemand spricht: style.css, Code-Audit 11 R4-X1, R6-L2)
-        measure('Rahmen und Durchsage', [['Rahmen-Hinweis ' + id, S.HOMES.rahmen, $('.rahmen-caption', ui.rahmenEl), { optional: touch || W <= 480 || S.portraitNarrow(W, H) }], ['Untertitel durchsage', S.HOMES.untertitel, ui.subEl, { on: W < 1240 ? ['Facecam'] : [] }]]);
+        measure('Rahmen und Durchsage', [['Rahmen-Hinweis ' + id, S.HOMES.rahmen, $('.rahmen-caption', ui.rahmenEl), { optional: touch || W <= 480 || S.portraitNarrow(W, H) }], ['Untertitel durchsage', S.HOMES.untertitel, ui.subEl, { on: W < 1240 || H <= 560 ? ['Facecam'] : [] }]]);
       }
       if (cover) {
         ui.nomi('Akku schwach. Bitte bald laden.', 4);
