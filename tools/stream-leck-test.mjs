@@ -532,7 +532,6 @@ const RESET_FREI = [
   ['WorldNavi.list', 'Zwischenspeicher der Gebotsziele: WorldNavi.reset leert listKey, candidates() rechnet die Liste vor dem ersten Lesen neu (wie in BLEIBT)'],
   ['Player.mayR', 'Player.update schreibt es am Anfang jedes Bilds aus env.reverse, bevor reverseStep es liest (wie in BLEIBT)'],
   ['SteerControl.cancelT', 'Zeit des letzten Abbruch-Tipps, gelesen nur zusammen mit lc.back und gleich pressT; reset setzt lc = null und pressT = −1e9'],
-  ['Wetten.shown', 'die zuletzt gezeigte Zeile der Wette: watch() liest sie nur bei laufender Wette, accept() schreibt sie (row) beim Annehmen davor'],
   ['Trip', 'die Fahrt baut die Welt je Stream neu (world/xxl/world.js reset: new Trip)'],
 ];
 const SRC_GAME = new URL('../src/game/', import.meta.url);

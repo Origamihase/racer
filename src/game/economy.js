@@ -154,6 +154,12 @@ const BIG_BIDS = [[10, 100], [15, 150], [20, 150], [25, 200], [33.33, 250], [50,
  * Takt-Leiter steigt je Gebot um Euro / ladder: Danach ist es so lange still wie nach einem großen Gebot. Er kommt nur
  * zu einem gut gelaunten Chat (Stimmung ab mood).
  */
+// Der Auftakt einer Runde ab der zweiten (newRound): Meist bricht nach der Ankunft das Bieter-Chaos los, in einem Teil
+// der Runden (anders) bietet stattdessen erst einer den Zehner, und nach nah Sekunden folgt ein Bieterduell, BontanaBack
+// (mit seinen Grenzen BONTANA) oder ein großes Gebot (gross: dessen Anteil) – sonst kam nach Runde 1 fast nur noch Chaos (Audit 11 R25, 19.12.2026: je
+// Stunde 0–0,3 Duelle, 0–0,8 BontanaBack, kein großes Gebot; der Zuschlag an der Ausfahrt fällt vor dem nächsten
+// ruhigen Gebot).
+export const AUFTAKT = { anders: 0.3, gross: 0.2, nah: [10, 25] };
 export const BONTANA = {
   name: 'BontanaBack',
   from: 3, chance: 0.35, max: 2, bids: [3, 5], five: 0.4, gap: [3, 5], mood: 0.6,
@@ -531,8 +537,10 @@ export class Economy {
   newRound(first = false) {
     this.round = first ? 1 : this.round + 1;
     // (gut gelaunt bieten nach einer Ankunft mehr mit, verstimmt nur wenige: bei Stimmung 0,8 etwa 7, bei 0,3 etwa 4)
-    const chaos = first ? this.int(7, 11) : Math.max(1, Math.round(this.int(5, 9) * clamp(this.#mood + 0.25, 0.4, 1.2)));
-    this.bids = { n: 0, chaos, duel: 0, calm: 0, quiet: false, level: 0, next: 0, bontana: 0, bontanaK: 0 };
+    // (ab der zweiten Runde beginnt ein Teil ohne Chaos: AUFTAKT)
+    const auftakt = !first && this.chance(AUFTAKT.anders);
+    const chaos = auftakt ? 0 : first ? this.int(7, 11) : Math.max(1, Math.round(this.int(5, 9) * clamp(this.#mood + 0.25, 0.4, 1.2)));
+    this.bids = { n: 0, chaos, duel: 0, calm: 0, quiet: false, level: 0, next: 0, bontana: 0, bontanaK: 0, auftakt };
   }
 
   /** Das kleinste Gebot und der kleinste Schritt: 10 €. */
@@ -600,9 +608,13 @@ export class Economy {
       plan.delay = this.rand(2.6, 5.5);
       B.duel--;
       if (B.duel === 0) B.quiet = true;
+    } else if (B.auftakt && B.n === 0) {
+      // der Auftakt ohne Chaos: Auch diese Runde beginnt beim Zehner (STEP), das Besondere kommt gleich danach
+      plan.delay = this.rand(6, 9);
     } else {
       const r = this.rnd();
       const m = this.#mood;
+      const auftakt = B.auftakt;
       let quiet = false;
       if (this.#bontanaRoll(opening)) {
         plan.kind = 'bontana';
@@ -610,11 +622,11 @@ export class Economy {
         step = this.#bontanaStep(bid, 0, false);
         B.bontana = this.chance(BONTANA.five) ? BONTANA.bids[1] - 1 : BONTANA.bids[0] - 1;
         B.bontanaK = 1;
-      } else if (r < 0.04 + 0.07 * m) {
+      } else if (auftakt ? this.chance(AUFTAKT.gross) : r < 0.04 + 0.07 * m) {
         plan.kind = 'big';
         step = this.pick(BIG_BIDS);
         quiet = true;
-      } else if (!opening && r < 0.25 + 0.21 * m) {
+      } else if (!opening && (auftakt || r < 0.25 + 0.21 * m)) {
         // (kein Duell in der ersten Runde: Seine zwei Ziele stehen fest, während der Wagen weiterfährt – eines davon
         // läge bald hinter ihm, und dort zählen nur nahe Orte)
         plan.kind = 'duel';
@@ -630,8 +642,14 @@ export class Economy {
         plan.stretch = Math.pow(drive / CALM_DRIVE, CALM_GROW);
         plan.delay = Math.min(plan.delay * plan.stretch, Math.max(plan.delay, CALM_MAX * drive));
       }
+      // (das Besondere des Auftakts kommt gleich nach dem Zehner, nicht erst nach der Ruhe)
+      if (auftakt) {
+        plan.delay = this.rand(AUFTAKT.nah[0], AUFTAKT.nah[1]);
+        delete plan.stretch;
+      }
       B.quiet = quiet;
       B.calm++;
+      B.auftakt = false;
     }
     plan.increment = step[1];
     B.next = step[0];
