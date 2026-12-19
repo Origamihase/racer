@@ -42,7 +42,7 @@ for (const seed of [1, 2]) {
   sim.step(240);
   ok(live(sim).length === 0, `Saat ${seed}: Live-Herz, obwohl Verena nicht live ist`);
   // live, aber die Antwort ist zu alt: nie
-  verenaSetzen(true, Date.now() - VERENA.gilt - 1000);
+  verenaSetzen(true, performance.now() - VERENA.gilt - 1000);
   sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
   sim.step(240);
   ok(live(sim).length === 0, `Saat ${seed}: Live-Herz aus einer alten Antwort`);

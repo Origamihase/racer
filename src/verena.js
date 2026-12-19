@@ -9,8 +9,9 @@
 // Gefragt wird nur in ruhigen Momenten (main.js: Titelbild, Pausenmenü, Startszene am Ladepark – nie während der
 // Fahrt), höchstens alle VERENA.every Millisekunden, nur bei sichtbarer Seite und nie in Prüfständen (Playwright:
 // navigator.webdriver). Ein Fehler, eine Zeitüberschreitung oder eine unklare Antwort heißt „nicht live“ – leise, ohne
-// Meldung. Die Antwort gilt VERENA.gilt Millisekunden; der Hinweis selbst steht in data.js (CREW.verenaLive) und kommt
-// über die Herz-Zuschauerin (game/parts/stream.js).
+// Meldung. Zeiten sind Zeitspannen (performance.now, keine Wanduhr). Die Antwort gilt VERENA.gilt Millisekunden; der
+// Hinweis selbst steht in data.js (CREW.verenaLive) und kommt über die Herz-Zuschauerin (game/parts/stream.js).
+// Der einzige Weg des Spiels ins Netz (tools/menues-test.mjs): ein GET ohne Cookies, ohne Herkunft, ohne Inhalt.
 export const VERENA = {
   kanal: 'verena',
   url: 'https://decapi.me/twitch/uptime/verena',
@@ -38,7 +39,7 @@ function darfFragen(now) {
 }
 
 /** In einem ruhigen Moment aufrufen: fragt (höchstens alle VERENA.every) im Hintergrund nach. Kehrt sofort zurück. */
-export function verenaPruefen(now = Date.now()) {
+export function verenaPruefen(now = performance.now()) {
   if (!darfFragen(now)) return;
   stand.laeuft = true;
   stand.gefragt = now;
@@ -48,11 +49,11 @@ export function verenaPruefen(now = Date.now()) {
     .then((r) => (r.ok ? r.text() : ''))
     .then((text) => {
       stand.live = liveAusAntwort(text);
-      stand.at = Date.now();
+      stand.at = performance.now();
     })
     .catch(() => {
       stand.live = false;
-      stand.at = Date.now();
+      stand.at = performance.now();
     })
     .finally(() => {
       clearTimeout(uhr);
@@ -61,12 +62,12 @@ export function verenaPruefen(now = Date.now()) {
 }
 
 /** War Verena bei der letzten Frage live, und ist die Antwort noch frisch? */
-export function verenaLive(now = Date.now()) {
+export function verenaLive(now = performance.now()) {
   return stand.live && now - stand.at < VERENA.gilt;
 }
 
 /** Nur für Prüfstände: den Stand von außen setzen. */
-export function verenaSetzen(live, at = Date.now()) {
+export function verenaSetzen(live, at = performance.now()) {
   stand.live = !!live;
   stand.at = at;
 }
