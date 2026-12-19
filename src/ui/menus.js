@@ -641,9 +641,18 @@ export class Menus {
    * (-1, 1) verstellt einen gewählten Regler um einen Schritt wie ← → (mit dem Ereignis input, wie die Tastatur).
    * (Audit 8, Befund UT-5, 16.12.2026: Die Regler – Lautstärken, Lenkempfindlichkeit – ließen sich mit dem Gamepad
    * weder wählen noch verstellen)
+   * start: der Start-Knopf. In der Pause wie B (weiterfahren; eine offene Rückfrage nimmt er zurück), in ihren
+   * Untermenüs (Karte, Folgen, Steuerung, Einstellungen) gleich weiterfahren, sonst – Titel, Abspann und ihre Untermenüs –
+   * wie A. Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-r (bis dahin wirkte Start in den
+   * Untermenüs der Pause wie A und klickte den gewählten Knopf – in den Einstellungen etwa „Geräusche An/Aus“).
    */
-  pad(dir, confirm, cancel, side = 0) {
+  pad(dir, confirm, cancel, side = 0, start = false) {
     if (!this.current) return;
+    if (start) {
+      if (this.current === 'pause') cancel = true;
+      else if (this.stack.some((x) => x.name === 'pause')) return void this.h.action('resume');
+      else confirm = true;
+    }
     const s = this.screens[this.current];
     const btns = [...s.querySelectorAll('.btn:not([disabled]), input[type=range]')];
     const idx = btns.indexOf(document.activeElement);

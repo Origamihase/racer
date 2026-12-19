@@ -1079,7 +1079,8 @@ function pollMenuPad(active) {
   if (edge('left')) side = -1;
   if (edge('right')) side = 1;
   if (active && (dir || side || edge('a') || edge('b') || edge('start'))) {
-    menus.pad(dir, edge('a') || (edge('start') && menus.current !== 'pause'), edge('b') || (edge('start') && menus.current === 'pause'), side);
+    // (Start: in der Pause und ihren Untermenüs weiterfahren, sonst wie A – menus.js pad, R30-Antwort-r)
+    menus.pad(dir, edge('a'), edge('b'), side, edge('start'));
   }
   // der rechte Stick scrollt lange Karten (der Abspann dankt jedem mit Namen)
   if (active && Math.abs(now.ry) > 0.25) menus.scroll(Math.sign(now.ry) * (Math.abs(now.ry) - 0.25) * 24);

@@ -1018,6 +1018,111 @@ let credits;
   }
 }
 
+// ---------- Start am Gamepad: in der Pause und ihren Untermenüs weiterfahren ----------
+// (Entscheidung des Eigentümers 19.12.2026, Code-Audit 11 R30-Antwort-r: Start in einem Untermenü der Pause –
+// Karte, Folgen, Steuerung, Einstellungen – fährt gleich weiter wie Start in der Pause selbst. Bis dahin wirkte er dort
+// wie A und klickte den gewählten Knopf, in den Einstellungen etwa „Geräusche An/Aus“.) Das echte Menü im Seiten-DOM:
+// Aus der Pause jedes Untermenü mit seinem Knopf geöffnet, jeder seiner Knöpfe gewählt (und keiner), dann Start: nur
+// „Weiterfahren“, nichts geklickt. In der Pause selbst wie B (eine offene Rückfrage nimmt er zurück); im Titel, im
+// Abspann und in ihren Untermenüs wie A. main.js reicht den Start-Knopf so an die Menüs.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, click: fd.Knoten.prototype.click, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  let klickHoerer = null;
+  fd.Knoten.prototype.addEventListener = function (t, f) {
+    if (t === 'click' && this.className === 'screens') klickHoerer = f;
+  };
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  // (ein Klick des Gamepads – A – geht wie im Browser an den Klick-Hörer des Menüs, unecht)
+  let jetzt = 2e9;
+  fd.Knoten.prototype.click = function () {
+    klickHoerer?.({ target: { closest: () => this }, detail: 0, isTrusted: false, timeStamp: jetzt });
+  };
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => jetzt }, configurable: true, writable: true });
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const sim = makeStream({ seed: 4 });
+    const g = sim.game;
+    sim.step(5);
+    const save = structuredClone(DEFAULT_SAVE);
+    const tat = [];
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, over: g.over, album: { save, pics: {}, tab: 'folgen' } })[n] ?? null;
+    const m = new Menus(body, {
+      action: (a) => tat.push(a), buy: (id) => (tat.push('buy ' + id), true), setting: (k) => tat.push('setting ' + k), resetSave: () => tat.push('reset'),
+      dataFor: daten, radioLabel: () => '📻 Radio',
+    });
+    // (die Karte braucht eine Zeichenfläche: Hier bleibt ihr Bildschirm leer)
+    m.mapScreen = { mount: () => {}, stop: () => {}, onKey: () => false };
+    const knoepfe = (s) => fd.all(m.screens[s]).filter((n) => (n.dataset?.action || n.type === 'range') && !n.disabled);
+    const oeffne = (von, ziel) => {
+      m.hide();
+      m.show(von, daten(von));
+      jetzt += 5000;
+      const b = knoepfe(von).find((x) => x.dataset.action === ziel);
+      if (b) klickHoerer({ target: { closest: () => b }, detail: 1, isTrusted: true, timeStamp: jetzt });
+      jetzt += 5000;
+      tat.length = 0;
+      return m.current === ziel;
+    };
+    const PAUSE_UNTER = ['karte', 'album', 'controls', 'settings'];
+    let n = 0;
+    for (const ziel of PAUSE_UNTER) {
+      ok(oeffne('pause', ziel), `Pause → ${ziel}: Bildschirm ${m.current}`);
+      const wahl = [null, ...knoepfe(ziel)];
+      for (let i = 0; i < wahl.length; i++) {
+        oeffne('pause', ziel);
+        const b = wahl[i] && knoepfe(ziel)[i - 1];
+        globalThis.document.activeElement = b || null;
+        m.pad(0, false, false, 0, true);
+        n++;
+        ok(tat.join() === 'resume', `Pause → ${ziel}, gewählt ${b ? b.dataset.action || b.type : 'nichts'}: Start wirkt ${tat.join(', ') || 'nichts'} statt Weiterfahren (Menü ${m.current})`);
+      }
+    }
+    ok(n >= 12, `Start in den Untermenüs der Pause: nur ${n} Lagen`);
+    console.log(`  Start in den Untermenüs der Pause: ${n} Lagen (${PAUSE_UNTER.join(', ')}, jeder Knopf gewählt und keiner)`);
+    // in der Pause selbst wie B: weiterfahren, eine offene Rückfrage zurücknehmen
+    m.hide();
+    m.show('pause', g);
+    tat.length = 0;
+    m.pad(0, false, false, 0, true);
+    ok(tat.join() === 'resume', `Pause: Start wirkt ${tat.join(', ') || 'nichts'} statt Weiterfahren`);
+    m.frage('quit');
+    tat.length = 0;
+    m.pad(0, false, false, 0, true);
+    ok(!tat.length && m.current === 'pause' && !m.rueckfrage, `Pause mit Rückfrage: Start wirkt ${tat.join(', ') || 'nichts'}, Rückfrage ${m.rueckfrage}`);
+    // im Titel und seinen Untermenüs wie A: Der gewählte Knopf wirkt (die Einstellungen: der erste Schalter)
+    ok(oeffne('title', 'settings'), `Titel → Einstellungen: Bildschirm ${m.current}`);
+    const schalter = knoepfe('settings').find((x) => x.dataset.action === 'toggle');
+    globalThis.document.activeElement = schalter;
+    m.pad(0, false, false, 0, true);
+    ok(schalter && tat.length === 1 && tat[0].startsWith('setting ') && m.current === 'settings', `Titel → Einstellungen: Start auf einem Schalter wirkt ${tat.join(', ') || 'nichts'} statt wie A`);
+    m.hide();
+    m.show('title', save);
+    tat.length = 0;
+    globalThis.document.activeElement = null;
+    m.pad(0, false, false, 0, true);
+    ok(tat.join() === 'start', `Titel: Start ohne Wahl wirkt ${tat.join(', ') || 'nichts'} statt „Losfahren“`);
+    // main.js: Start geht als eigener Knopf an die Menüs, nicht als A oder B
+    const poll = /function pollMenuPad[^]*?\n}\n/.exec(mainSource())?.[0] || '';
+    ok(/menus\.pad\(dir, edge\('a'\), edge\('b'\), side, edge\('start'\)\)/.test(poll), 'main.js pollMenuPad: reicht Start nicht als eigenen Knopf an menus.pad');
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    if (keep.click) fd.Knoten.prototype.click = keep.click;
+    else delete fd.Knoten.prototype.click;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
 // ---------- „Stream beenden“ und „Neustart“ fragen nach ----------
 // (Der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 2: „Ja, bitte. Mir ist das selbst einmal unabsichtlich
 // passiert“ – „⏹ Stream beenden“ in der Pause beendete beim ersten Klick, auch mitten in einer Folge; zu „↻ Neustart“,
