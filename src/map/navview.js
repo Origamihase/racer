@@ -855,7 +855,12 @@ export class NaviScreen {
     // (Die Linie jenseits des Endes läuft dann gerade auf das Auto zu; ihr Stück vor der Geraden bleibt im Dunst.)
     const ra = Math.hypot(A[0], A[1]);
     let turned = false;
+    // (liegt das Ende näher am Auto, als der Verlauf lang ist – der Weg läuft in einer Schleife neben dem Auto zurück, und
+    // der Schleier weicht dort nach einer Verlängerung entlang –, wird der Verlauf kürzer: Sonst läge das Auto mit 90 %
+    // des Abstands mitten im Verlauf, in der Abfahrt von Darmstadt nach Dreieich bis 0,78 gedeckt; Audit 11 R5-U2)
+    let len = HAZE.len;
     if (ra > 1e-6) {
+      len = Math.min(HAZE.len, (0.9 * ra) / HAZE.free);
       const pc = Math.atan2(A[1], A[0]);
       const beta = Math.acos(Math.min(HAZE.free * HAZE.len, 0.9 * ra) / ra);
       let w = Math.atan2(tz, tx) - pc;
@@ -867,7 +872,7 @@ export class NaviScreen {
         turned = true;
       }
     }
-    const hz = { px: A[0] * q, pz: A[1] * q, tx, tz, len: HAZE.len * q, turned };
+    const hz = { px: A[0] * q, pz: A[1] * q, tx, tz, len: len * q, turned };
     const at = (u) => {
       const o = this.cam.project(hz.px + tx * u, hz.pz + tz * u, [0, 0, 0]);
       return o[2] > 0 && Number.isFinite(o[0]) && Number.isFinite(o[1]) ? o : null;

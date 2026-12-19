@@ -34,7 +34,7 @@ const G = await import('../src/map/graph.js');
 const { places, findPlace } = G;
 const { Trip, J } = await import('../src/game/trip.js');
 const { NavModel } = await import('../src/map/navroute.js');
-const { NaviScreen, FOG_Y } = await import('../src/map/navview.js');
+const { NaviScreen, FOG_Y, HAZE } = await import('../src/map/navview.js');
 const { Warp } = await import('../src/map/warp.js');
 const { Course, MapPlanner } = await import('../src/game/course.js');
 const shapes = await import('../src/map/shapes.js');
@@ -150,7 +150,7 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   const ids = new WeakMap();
   let nid = 0;
   const idOf = (o) => (ids.has(o) ? ids.get(o) : (ids.set(o, ++nid), nid));
-  const newRes = () => ({ arrive: 0, swaps: 0, picks: 0, ways: 0, halts: 0, works: 0, bau: 0, frames: 0, items: 0, pops: [], jumps: [], worstPx: 0, hazeFrames: 0, unhazed: [], hazed: 0, turned: 0, carHazed: [], strands: 0, ends: 0, badEnds: [], ahead: 0, behind: 0, edge: 0, zoom: 0 });
+  const newRes = () => ({ arrive: 0, swaps: 0, picks: 0, ways: 0, halts: 0, works: 0, bau: 0, frames: 0, items: 0, pops: [], jumps: [], worstPx: 0, hazeFrames: 0, unhazed: [], hazed: 0, turned: 0, near: 0, carHazed: [], strands: 0, ends: 0, badEnds: [], ahead: 0, behind: 0, edge: 0, zoom: 0 });
   const P = [0, 0];
   const o = [0, 0, 0];
 
@@ -451,6 +451,8 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
       // deckte er die ganze Nahansicht)
       if (navi.haze) {
         res.hazed++;
+        // (das Ende liegt näher am Auto, als der Verlauf lang ist: der Verlauf ist kürzer, Audit 11 R5-U2)
+        if (navi.haze.len < HAZE.len * q - 1e-6) res.near++;
         const a = navi.hazeAlpha(0, 0);
         if (a > 0) fail(res.carHazed, `der Schleier am Wegende (${Math.round(navi.hazeS - trip.s)} m voraus) deckt das Auto (${a.toFixed(2)})`);
       }
@@ -488,6 +490,14 @@ const sm = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   drive('Darmstadt', 'Dreieich', 6500, Infinity, res, { way: true });
   for (const dist of [500, 700, 1000]) drive('Mainz', 'Wiesbaden', 15000, Infinity, res, { swap: { dist, to: 'Frankfurt am Main' } });
   drive('Hanau', 'Wetzlar', 0, 4500, res, { pick: true });
+  // g. auch wo der Weg in einer Schleife dicht neben dem Auto zurückläuft und der Schleier nach einer Verlängerung dort
+  // entlangweicht (Audit 11 R5-U2: Abfahrt Darmstadt → Dreieich, das Ende bis 78 m neben dem Auto – der Verlauf war
+  // länger als der Abstand, der Schleier deckte das Auto bis 0,78). Nur g: Die Prüfung c misst die Linie X = 0 jenseits
+  // des Endes, hier liegt dort keine gezeichnete Straße (die eigene endet am Ende des bekannten Wegs), die Linie läuft
+  // aber geradeaus auf das Auto zu.
+  const schleife = newRes();
+  drive('Darmstadt', 'Dreieich', 3050, 3300, schleife);
+  ok(!schleife.carHazed.length && schleife.hazed > 300 && schleife.near > 10, `Nahansicht in der Schleife: Schleier am Wegende (${schleife.hazed} Bilder, ${schleife.near} mit kürzerem Verlauf): ` + schleife.carHazed.join(' | '));
   // Gegenprobe: Ohne den Schleier am Wegende (wie vor dem 17.12.2026) liegt die Linie jenseits des bekannten Wegs frei und
   // springt, wenn die Fahrt ihn verlängert – das muss der Prüfstand merken. Und die Vergleiche selbst schlagen an.
   const g = newRes();
