@@ -1913,6 +1913,26 @@ for (const locks of ['halten', null]) {
   }
 }
 
+// 6. Ein Menü öffnet main.js mit denselben Daten, mit denen es neu gezeichnet wird (dataFor: refresh, Zurück aus einem
+// Untermenü). Sonst zeigt es beim Öffnen einen alten Stand, den erst das nächste Neuzeichnen richtet – nachAnderemTab
+// zeichnet aber nur, wenn sich danach noch etwas ändert. (Audit 11 R15-D1: Der Abspann öffnete nach dem Vorlauf mit dem
+// Guthaben von finishRun; kaufte ein anderer Tab in diesen 2,6 s ein, stand „Guthaben · jetzt 500,00 €“ bei 200 € im
+// Speicher.) Jeder Aufruf menus.show('<Menü>', <Daten>) in main.js: Gibt dataFor für dieses Menü etwas zurück, sind die
+// Daten genau das (derselbe Ausdruck).
+{
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const df = main.match(/\n {2}dataFor: \(name, data\) => \{\n([\s\S]*?)\n {2}\},\n/);
+  ok(!!df, 'main.js: dataFor nicht gefunden');
+  const liefert = new Map([...(df ? df[1] : '').matchAll(/if \(name === '(\w+)'\) return (.+);/g)].map((x) => [x[1], x[2]]));
+  const aufrufe = [...main.matchAll(/menus\.show\('(\w+)', (.+)\);/g)];
+  ok(liefert.size >= 4 && aufrufe.length >= 3, `Prüfung leer? dataFor für ${[...liefert.keys()].join(', ')}, ${aufrufe.length} Aufrufe von menus.show`);
+  for (const [, name, daten] of aufrufe) {
+    if (!liefert.has(name)) continue;
+    const soll = liefert.get(name);
+    ok(soll === daten || soll.split(/[?:]/).map((x) => x.trim()).includes(daten), `main.js öffnet ${name} mit „${daten}“, dataFor zeichnet es mit „${soll}“ neu – beim Öffnen ein anderer Stand als nach dem Neuzeichnen`);
+  }
+}
+
 console.log(`Tabs: ${checks} Prüfungen`);
 if (fails) {
   console.error(`${fails} Fehler`);

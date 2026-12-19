@@ -608,7 +608,7 @@ const menus = new Menus(app, {
     // BrunnenTV-Album: Folgen aus dem Spielstand, Bilder unter ihrem eigenen Schlüssel (frisch gelesen)
     if (name === 'album') return { save, pics: loadPictures(), tab: 'folgen' };
     // Guthaben frisch, falls im Shop aus dem Abspann heraus eingekauft wurde
-    if (name === 'over') return lastOver ? { ...lastOver, wallet: save.wallet, pics: loadPictures() } : data;
+    if (name === 'over') return lastOver ? overDaten() : data;
     return data;
   },
   buy: (id) => {
@@ -855,6 +855,16 @@ function finishRun() {
   // Abspann
   const route = { ...o.route, line: thinLine(xxlNav.trail, 3000), home: xxl.trip.home };
   lastOver = { ...o, route, newRecord, best: save.best.reise, wallet: save.wallet, photos: ui.photos.slice() };
+}
+
+/**
+ * Was der Abspann zeigt: der Stream aus finishRun, das Guthaben und die Bilder frisch aus dem Speicher – beim Öffnen
+ * nach dem Vorlauf ('ending') wie bei jedem Neuzeichnen (dataFor). (Audit 11 R15-D1, 19.12.2026: Das Öffnen nahm das
+ * Guthaben von finishRun; kaufte ein anderer Tab in den 2,6 s des Vorlaufs ein, stand im Abspann „Guthaben · jetzt
+ * 500,00 €“ bei 200 € im Speicher – nachAnderemTab zeichnet erst im Abspann neu.)
+ */
+function overDaten() {
+  return { ...lastOver, wallet: save.wallet, pics: loadPictures() };
 }
 
 // --- Kameras (main/kameras.js) ------------------------------------------------------------
@@ -1376,7 +1386,7 @@ function step(dt, { render = true, t } = {}) {
       if (state === 'ending' && stateT > 2.6) {
         state = 'over';
         ui.show(false);
-        menus.show('over', { ...lastOver, pics: loadPictures() });
+        menus.show('over', overDaten());
       }
       break;
     }
