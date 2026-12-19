@@ -5,7 +5,7 @@ import { gameSource } from './lib/main-source.mjs';
 import { freeView, isNarrow, isCompact, chatBottom, chatWidth, infoWidth, stripWidth, cockpitParts, droneCar, overlap, COVERS, HOMES, NARROW_MID, portraitNarrow, facecamWidth, PORTRAIT_W } from '../src/ui/sicht.js';
 import { BOARD, STUDIO, MEGAFON_WUENSCHE, BRUNNEN_MEGAFON, BRUNNEN_NOMI, DURCHSAGEN, DURCHSAGEN_REGEN, RAHMEN, RAHMEN_GAP } from '../src/data.js';
 import { DAMAGE_LINES } from '../src/game/damage.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 let fails = 0;
 const check = (ok, text) => {
@@ -246,6 +246,28 @@ console.log('style.css und sicht.js: dieselben Grenzen');
     }
   }
   check(!falsch.length, `style.css: diese Blöcke gelten genau, wo sicht.js schmal rechnet (W ≤ 480 oder hochkant bis ${PORTRAIT_W} px)${falsch.length ? ' – ' + falsch.join('; ') : ''}`);
+}
+
+// Hochkant ist, was style.css (orientation: portrait) hochkant nennt: auch ein quadratisches Fenster (H ≥ W). Wer im
+// Code Höhe und Breite vergleicht, darf das Quadrat nicht anders zählen (sicht.js portrait) – Touch 1024 × 1024 legte
+// Knöpfe und Untertitel hochkant, die Facecam (ui.js facecamTarget, H > W) aber wie quer (Code-Audit 11, R7-O1; die
+// Klasse von R6-L2: 800 × 800 in sicht.js quer, in style.css hochkant)
+{
+  console.log('Hochkant überall wie style.css');
+  const HW = '(?:window\\.)?(?:H|h|innerHeight|height)';
+  const WW = '(?:window\\.)?(?:W|w|innerWidth|width)';
+  // H > W und W < H lassen das Quadrat aus dem Hochformat, W >= H und H <= W zählen es zum Querformat
+  const quer = new RegExp(`\\b${HW}\\s*>(?!=)\\s*${WW}\\b|\\b${WW}\\s*<(?!=)\\s*${HW}\\b|\\b${WW}\\s*>=\\s*${HW}\\b|\\b${HW}\\s*<=\\s*${WW}\\b`);
+  const treffer = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const f = dir + '/' + e.name;
+      if (e.isDirectory()) walk(f);
+      else if (f.endsWith('.js')) readFileSync(f, 'utf8').split('\n').forEach((z, i) => quer.test(z) && treffer.push(`${f.slice(f.indexOf('src/'))}:${i + 1}`));
+    }
+  };
+  walk(new URL('../src', import.meta.url).pathname);
+  check(!treffer.length, `kein Vergleich von Höhe und Breite, der das quadratische Fenster anders zählt als style.css${treffer.length ? ' – ' + treffer.join(', ') : ''}`);
 }
 
 if (fails) {

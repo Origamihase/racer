@@ -7,7 +7,7 @@ import { nameColor, nameBreak, BOTS, SCHOENNBRUN } from '../data.js';
 import { DamageBadge, CruiseBadge } from './drive-hud.js';
 import { drawTurnIcon } from '../map/symbols.js';
 import { fmtOdo, fmtKm } from '../map/navroute.js';
-import { NARROW_MID, infoWidth, overlap, cockpitParts, portraitNarrow, droneHud, freeView } from './sicht.js';
+import { NARROW_MID, infoWidth, overlap, cockpitParts, portrait, portraitNarrow, droneHud, freeView } from './sicht.js';
 import { DroneHud } from './drone-hud.js';
 import { schoennbrunBadge } from './schoennbrun.js';
 import { zufall } from '../zufall.js';
@@ -459,7 +459,9 @@ export class UI {
     const W = window.innerWidth;
     const H = window.innerHeight;
     // (hochkant bis PORTRAIT_W auch mit Tastatur keine: wie auf Touch hochkant, sicht.js facecamWidth – Code-Audit 11 R6-L2)
-    if ((COARSE.matches && (H > W || H <= 500)) || portraitNarrow(W, H)) return null;
+    // (hochkant wie style.css (orientation: portrait), auch ein quadratisches Fenster: Touch 1024 × 1024 legte die
+    // Knöpfe und den breiten Untertitel hochkant, die Facecam aber wie quer – unter jedem Satz; Code-Audit 11 R7-O1)
+    if ((COARSE.matches && (portrait(W, H) || H <= 500)) || portraitNarrow(W, H)) return null;
     const vh = H / 100;
     let w = Math.min(W * 0.22, H * 0.5, 440);
     let left = 14;
