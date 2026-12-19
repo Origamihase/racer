@@ -937,20 +937,39 @@ export class UI {
     this.damageEl.parentNode.classList.add('shake');
   }
 
-  jobs(list) {
+  /**
+   * Die Jobliste am Rand. stand (fivejobs.js, StreamPart fiveStand): wette (Mini Adam hat das Format ausgerufen),
+   * Kanalpunkte auf „Ja“ in Prozent, over (entschieden: alle geschafft oder der Stream ist vorbei), alle.
+   */
+  jobs(list, stand = null) {
     this.jobsEl.textContent = '';
     const all = list.length > 0 && list.every((j) => j.done);
-    el('span', 'jobs-title' + (all ? ' all' : ''), this.jobsEl, all ? '🏆 Alle 5 Jobs erledigt!' : 'You had 5 Jobs');
+    const kopf = el('div', 'jobs-kopf', this.jobsEl);
+    el('span', 'jobs-title' + (all ? ' all' : ''), kopf, all ? '🏆 Alle 5 Jobs erledigt!' : 'You had 5 Jobs');
+    this.jobsUhrEl = el('span', 'jobs-uhr', kopf);
+    this.jobsUhr(stand);
     for (const j of list) {
       const fresh = j.done && this.jobFresh && this.jobFresh.text === j.text;
-      const r = el('div', 'job' + (j.done ? ' done' : '') + (fresh ? ' fresh' : ''), this.jobsEl);
-      el('span', 'job-box', r, j.done ? '✔' : '');
+      const r = el('div', 'job' + (j.done ? ' done' : j.failed ? ' failed' : '') + (fresh ? ' fresh' : ''), this.jobsEl);
+      el('span', 'job-box', r, j.done ? '✔' : j.failed ? '✗' : '');
       el('span', 'job-text', r, j.text);
       if (!j.done && j.progress > 0) {
         const b = el('span', 'job-bar', r);
         el('span', 'job-fill', b).style.width = Math.round(j.progress * 100) + '%';
       }
     }
+  }
+
+  /**
+   * Die Kanalpunkte-Wette im Kopf der Jobliste, in derselben Zeile wie die Überschrift (stand wie bei jobs; ohne ihn
+   * oder vor Mini Adams Ausruf bleibt sie leer): „🎲 38 %“ – der Anteil der Kanalpunkte, die auf „Ja“ stehen; ist sie
+   * entschieden, „🎲 Ja“ (alle fünf geschafft) oder „🎲 Nein“. Eine Uhr gibt es nicht: Die Frist ist der Stream.
+   */
+  jobsUhr(stand) {
+    if (!this.jobsUhrEl) return;
+    const wette = !stand || !stand.wette ? '' : !stand.over ? `🎲 ${stand.ja} %` : stand.alle ? '🎲 Ja' : '🎲 Nein';
+    this.jobsUhrEl.textContent = wette;
+    this.jobsUhrEl.title = wette ? `Kanalpunkte-Wette: Schafft Mini Adam alle 5 Jobs in diesem Stream? ${stand.ja} % auf „Ja“` : '';
   }
 
   /** Die laufende Spontan-Wette (row: { text, progress 0..1, left: Sekunden oder null }) oder keine (null). */

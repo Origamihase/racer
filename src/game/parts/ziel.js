@@ -1044,6 +1044,8 @@ export class ZielPart {
     const zustand = (sec && this.world.zustand?.(sec)) || 'an';
     const finale = isFinale(albumOf(this.save), places[t.place]?.key);
     const entry = addEpisode(this.save, { place: t.place, t: this.streamT, clock: this.clock, kinds, way, zustand, finale });
+    // (Folgen unterwegs zählen für den Job „Eine Folge BrunnenTV unterwegs“, fivejobs.js)
+    if (way) this.stats.unterwegs = (this.stats.unterwegs || 0) + 1;
     const n = entry.n;
     // was diese Folge über ihren Brunnen weiß (brunnentexte.js: Figur, Stein, echter Brunnen, Steckbrief)
     // (mit eigenem Zufall je Folge, aus Folgennummer und Ort: was die Folge über ihren Brunnen sagt, ändert nichts an

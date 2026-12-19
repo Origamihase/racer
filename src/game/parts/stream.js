@@ -9,6 +9,9 @@ import { ZUFRIEDEN } from '../satisfaction.js';
 import { WAVE, chatGap } from '../wave.js';
 import { seiten } from '../../map/linksverkehr.js';
 import { verenaLive } from '../../verena.js';
+import { FIVE_JOBS, FIVE_JOBS_TEXT } from '../fivejobs.js';
+import { DS } from '../durchsagen.js';
+import { SYNC_CODE } from '../synccode.js';
 
 // „5 Cent, wenn du …“: Nur bei einem Teil der Angebote (LAGE_SHARE) achtet der Chat auf die Lage, die übrigen kommen
 // aus dem großen Vorrat – sonst gäbe es fast nur Regen- und Brunnen-Angebote, denn eins von beiden ist fast immer.
@@ -495,36 +498,42 @@ export class StreamPart {
     return null;
   }
 
-  // --- Jobs ---------------------------------------------------------------------------
+  // --- Jobs („You had 5 Jobs“ als echtes Format, fivejobs.js) ---------------------------------------------------
   updateJobs() {
     const st = this.stats;
+    const F = this.five;
     let changed = false;
     let last = null;
-    for (const j of this.jobs) {
-      if (j.done) continue;
-      const v = st[j.stat] || 0;
-      const prog = clamp(v / j.goal, 0, 1);
-      // erst neu zeichnen, wenn sich der Balken sichtbar bewegt (sonst summieren sich kleine Schritte nie)
-      if (Math.abs(prog - j.progress) > 0.01) {
-        j.progress = prog;
-        changed = true;
-      }
-      if (v >= j.goal - 0.5) {
-        j.done = true;
-        j.progress = 1;
-        changed = true;
-        last = j;
-        this.ui.jobDone(j.text);
-        this.audio.chime();
-        this.chat(pick(CHAT.fiveJobs));
-        // Geld gibt es, weil jemand genau das versprochen hat – und Wort hält
-        this.eco.cheer('challenge');
-        this.later(1, () => this.donate(j.pledger, j.pledge, '', { label: 'Challenges', line: `${j.pledger} hält Wort: ${fmtCent(j.pledge)} für »${j.text}«` }));
+    // (nach dem Stream zählt nichts mehr: Die übrigen Jobs sind gescheitert)
+    if (!F.over) {
+      for (const j of this.jobs) {
+        if (j.done || j.failed) continue;
+        const v = j.wert ? j.wert(this) || 0 : st[j.stat] || 0;
+        const prog = clamp(v / j.goal, 0, 1);
+        // erst neu zeichnen, wenn sich der Balken sichtbar bewegt (sonst summieren sich kleine Schritte nie)
+        if (Math.abs(prog - j.progress) > 0.01) {
+          j.progress = prog;
+          changed = true;
+        }
+        if (v >= j.goal - 0.5) {
+          j.done = true;
+          j.progress = 1;
+          changed = true;
+          last = j;
+          this.ui.jobDone(j.text);
+          this.audio.chime();
+          this.chat(pick(CHAT.fiveJobs));
+          // Geld gibt es, weil jemand genau das versprochen hat – und Wort hält
+          this.eco.cheer('challenge');
+          this.later(1, () => this.donate(j.pledger, j.pledge, '', { label: 'Challenges', line: `${j.pledger} hält Wort: ${fmtCent(j.pledge)} für »${j.text}«` }));
+          this.fiveJobDone(j);
+        }
       }
     }
-    if (changed) this.ui.jobs(this.jobs);
-    if (!this.allJobsPaid && this.jobs.every((j) => j.done)) {
+    if (changed) this.ui.jobs(this.jobs, this.fiveStand());
+    if (!this.allJobsPaid && !F.over && this.jobs.every((j) => j.done)) {
       this.allJobsPaid = true;
+      F.over = true;
       const A = this.allJobs;
       // Kam der letzte Job mit einer Ankunft (Navi-Ziel, Ladepark), gehört das Banner erst dem Ziel – die Feier für alle
       // fünf folgt, wenn es durch ist, statt es gleich wieder zu verdrängen
@@ -535,7 +544,115 @@ export class StreamPart {
         this.later(2.4, () => this.donate(A.pledger, A.pledge, '', { label: 'Challenges', line: `${A.pledger} hatte ${fmtBetrag(A.pledge)} auf alle fünf Jobs gesetzt – und zahlt mit Freuden!` }));
         this.audio.record();
         this.ui.jobDone();
+        // die Kanalpunkte-Wette: Ja gewinnt, und Mini Adam bedankt sich (0V_p1Y-0-hQ 27:24)
+        this.ui.toast(FIVE_JOBS_TEXT.jaGewinnt, 'good', 'five');
+        this.later(4, () => this.adamRuf(FIVE_JOBS_TEXT.geschafft));
+        this.ui.jobs(this.jobs, this.fiveStand());
       });
     }
+  }
+
+  /**
+   * Stand des Formats für die Jobliste am Rand: ob die Kanalpunkte-Wette läuft (wette: nach Mini Adams Ausruf), wie
+   * viel Prozent auf „Ja“ stehen, ob sie entschieden ist (over) und ob alle fünf geschafft sind (alle: „Ja“ gewinnt).
+   */
+  fiveStand() {
+    const F = this.five;
+    return { wette: F.offen, ja: Math.round(F.ja), over: F.over, alle: this.jobs.every((j) => j.done) };
+  }
+
+  /**
+   * Mini Adam ruft das Format aus (gnnqAqx1kZc 2:50: „Schaffe ich diese fünf Aufgaben innerhalb von 90 Minuten,
+   * Leute?“ – im Spiel gilt der Stream: der Eigentümer, 19.12.2026, „Die 5 Jobs sollen innerhalb des selben Streams
+   * erledigt werden“): Die Kanalpunkte-Wette öffnet, und der Chat setzt – meist gegen ihn.
+   */
+  fiveRuf() {
+    const F = this.five;
+    if (this.over || F.over || F.offen) return;
+    const rnd = F.rnd;
+    F.offen = true;
+    F.ja = FIVE_JOBS.ja[0] + rnd() * (FIVE_JOBS.ja[1] - FIVE_JOBS.ja[0]);
+    this.adamRuf(FIVE_JOBS_TEXT.ruf, (d) => {
+      this.ui.toast(FIVE_JOBS_TEXT.wette, 'info', 'five');
+      // nach dem Delay des Streams setzt der Chat (je ein Zuschauer, zwei dagegen, einer dafür)
+      const lines = [...shuffle(FIVE_JOBS_TEXT.gegen, rnd).slice(0, 2), FIVE_JOBS_TEXT.fuer[Math.floor(rnd() * FIVE_JOBS_TEXT.fuer.length)]];
+      lines.forEach((l, i) => this.later(d + SYNC_CODE.delay[0] + i * (1.5 + rnd() * 2), () => this.chat(l)));
+    });
+    this.ui.jobs(this.jobs, this.fiveStand());
+  }
+
+  /**
+   * Ein Job ist geschafft: Die Kanalpunkte rücken Richtung „Ja“, und höchstens zweimal je Stream fragt der Chat, ob es
+   * gilt – „Das zählt!“ (gnnqAqx1kZc 4:36–5:09).
+   */
+  fiveJobDone() {
+    const F = this.five;
+    if (!F.offen) return;
+    const rnd = F.rnd;
+    F.ja = Math.min(95, F.ja + FIVE_JOBS.jaJob[0] + rnd() * (FIVE_JOBS.jaJob[1] - FIVE_JOBS.jaJob[0]));
+    this.ui.jobsUhr(this.fiveStand());
+    if (F.zaehlt < 2 && rnd() < 0.5) {
+      F.zaehlt++;
+      this.later(2, () => this.chat(FIVE_JOBS_TEXT.gilt[Math.floor(rnd() * FIVE_JOBS_TEXT.gilt.length)]));
+      this.later(4, () => this.adamRuf(FIVE_JOBS_TEXT.zaehlt));
+    }
+  }
+
+  /**
+   * Der Stream endet (Game.end): Was offen ist, ist gescheitert, und die Kanalpunkte gehen an „Nein“ – das steht im
+   * Abspann. Gesprochen wird nichts mehr (der Abschied gehört dem Stream).
+   */
+  fiveEnde() {
+    const F = this.five;
+    if (F.over) return;
+    F.over = true;
+    for (const j of this.jobs) if (!j.done) j.failed = true;
+  }
+
+  /**
+   * Ein Rempler, solange die Jobs laufen: eine schriftliche Missbilligung am Rand (nDh92KoOLdU 1:18:48), höchstens alle
+   * FIVE_JOBS.missbilligung Sekunden. Nach der zweiten meckert der Chat, und Mini Adam weiß, wer da meckert
+   * (gnnqAqx1kZc 4:10–4:19) – einmal je Stream.
+   */
+  fiveMissbilligung() {
+    const F = this.five;
+    if (!F || F.over || !F.offen || this.t - F.missT < FIVE_JOBS.missbilligung) return;
+    F.missT = this.t;
+    F.missN++;
+    this.ui.toast(FIVE_JOBS_TEXT.missbilligung, 'bad', 'missbilligung');
+    if (F.missN === 2 && !F.meckern) {
+      F.meckern = true;
+      this.later(2, () => this.chat(FIVE_JOBS_TEXT.gegen[2]));
+      this.later(5, () => this.adamRuf(FIVE_JOBS_TEXT.meckern));
+    }
+  }
+
+  /**
+   * Mini Adam sagt etwas (seine Stimme, Untertitel wie sein Gruß): sobald niemand spricht, höchstens SYNC_CODE.warten
+   * Sekunden gewartet (wie der Sync-Code, Game.syncRuf). In einer Szene (Folge, Ladestopp, Automat) entfällt der Satz.
+   * dann(d): wenn er zu sprechen beginnt (d: Dauer).
+   */
+  adamRuf(text, dann = null, warten = 0) {
+    if (this.over || this.tv || this.charging || this.automat || this.funkloch > 0) return;
+    const laut = this.t < this.voiceUntil || this.t < this.studio.until || this.t < (this.dsHold || 0) || this.speech.busy || this.speech.queue.length;
+    if (laut && warten < SYNC_CODE.warten) {
+      this.later(1, () => this.adamRuf(text, dann, warten + 1));
+      return;
+    }
+    let line = null;
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
+    this.studio.hush();
+    const dur = this.speech.say(text, 'adam', {
+      priority: true,
+      stale: SYNC_CODE.stale,
+      onStart: (d) => {
+        if (this.tv || this.charging || this.automat) return;
+        this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
+        line = this.ui.adam(text, d + 0.8);
+        if (dann) dann(d);
+      },
+      onDrop: () => line && (line.t = 0),
+    });
+    this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + DS.quiet);
   }
 }
