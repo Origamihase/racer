@@ -62,6 +62,13 @@ export class TouchControls {
       this.bindPedal(b, k);
     }
     this.bindZone();
+    // Nach dem Loslassen schickt der Browser einen click an die Stelle des Fingers – hat sich dort inzwischen ein Menü
+    // geöffnet, träfe er dessen Knopf (Input.bindTouch, ⏸ → „Karte“ vom 08.12.2026). Für alles in .touch, auch die
+    // Pedale, Lenkknöpfe und die Lenkfläche: (Audit 11, R6-H1, 19.12.2026: Wer beim Ende des Streams die Bremse oder
+    // einen Lenkknopf hielt, tippte beim Loslassen im Abspann „Hauptmenü“, „Nochmal“ oder „Shop“ an)
+    // (nur wo er sich verhindern lässt: Nach einem Zug ist touchend nicht abbrechbar – dann kommt auch kein click –, und
+    // Chromium meldet den Versuch als Fehler in der Konsole)
+    root.addEventListener('touchend', (e) => e.cancelable && e.preventDefault(), { passive: false });
     const reset = () => this.reset();
     window.addEventListener('blur', reset);
     window.addEventListener('orientationchange', reset);
