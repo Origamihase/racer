@@ -1143,43 +1143,56 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
   const starts = startList();
   const k = starts[(2020 * 7919) % starts.length];
   ok(k === 'Dassow', `Keim 2020: Startort ${k} statt Dassow (Reihenfolge der Startorte geändert?)`);
-  const sim = makeStream({ seed: 2020, endless: true, charge: true, start: startNode(k), place: startPlace(k) });
-  const g = sim.game;
-  const plan = g.akku.planStop.bind(g.akku);
-  let abgelehnt = false;
-  let ladung = 0;
-  g.akku.planStop = () => {
-    if (g.stats.parkCharges !== ladung) {
-      ladung = g.stats.parkCharges;
-      abgelehnt = false;
-    }
-    if (!abgelehnt && g.akku.warned === 1) abgelehnt = true;
-    else plan();
+  // ein Stream ab Dassow (Keim seed): wie oft der Akku leer war und welche frühen Warnungen „noch einmal“ für ein neues
+  // Ziel kamen – und welche davon vor der Navi-Durchsage ihres Ziels
+  const lauf = (seed) => {
+    const sim = makeStream({ seed, endless: true, charge: true, start: startNode(k), place: startPlace(k) });
+    const g = sim.game;
+    const plan = g.akku.planStop.bind(g.akku);
+    let abgelehnt = false;
+    let ladung = 0;
+    g.akku.planStop = () => {
+      if (g.stats.parkCharges !== ladung) {
+        ladung = g.stats.parkCharges;
+        abgelehnt = false;
+      }
+      if (!abgelehnt && g.akku.warned === 1) abgelehnt = true;
+      else plan();
+    };
+    // jede frühe Warnung „noch einmal“ für ein neues Ziel: Die letzte Navi-Durchsage davor nennt dieses Ziel (die Warnung
+    // reiht sich hinter die Durchsage ein; das Protokoll des Simulators steht in der Reihenfolge der Warteschlange).
+    // Code-Audit 11 R18-D1: 2 von 3 kamen nach dem Gong vor der Durchsage.
+    const jb = g.akku.journeyBattery.bind(g.akku);
+    const nochmal = [];
+    g.akku.journeyBattery = () => {
+      const [w0, e0, war, n0] = [g.akku.warns, g.akku.earlyTarget, g.akku.warned, sim.log.say.length];
+      jb();
+      if (g.akku.warns > w0 && war === 1 && g.akku.earlyTarget !== e0) nochmal.push({ t: g.t, ziel: g.navi.target, n0 });
+    };
+    let leer = 0;
+    for (let s = 0; s < 75 * 60 && sim.step(1); s++) if (sim.p.battery <= 0.5 && !g.charging) leer++;
+    const frueh = sim.log.say.filter((x) => /liegt noch in Reichweite/.test(x.text));
+    const durchsage = /Das neue Ziel lautet/;
+    const vorDurchsage = nochmal.filter((f) => {
+      const w = sim.log.say.findIndex((x, i) => i >= f.n0 && /liegt noch in Reichweite/.test(x.text));
+      const d = sim.log.say.slice(0, w).findLast((x) => durchsage.test(x.text));
+      return w < 0 || !d || !d.text.endsWith(' ' + f.ziel.name + '.');
+    });
+    return { seed, leer, nochmal, vorDurchsage, frueh, ladungen: g.stats.parkCharges };
   };
-  // jede frühe Warnung „noch einmal“ für ein neues Ziel: Die letzte Navi-Durchsage davor nennt dieses Ziel (die Warnung
-  // reiht sich hinter die Durchsage ein; das Protokoll des Simulators steht in der Reihenfolge der Warteschlange).
-  // Code-Audit 11 R18-D1: 2 von 3 kamen nach dem Gong vor der Durchsage.
-  const jb = g.akku.journeyBattery.bind(g.akku);
-  const nochmal = [];
-  g.akku.journeyBattery = () => {
-    const [w0, e0, war, n0] = [g.akku.warns, g.akku.earlyTarget, g.akku.warned, sim.log.say.length];
-    jb();
-    if (g.akku.warns > w0 && war === 1 && g.akku.earlyTarget !== e0) nochmal.push({ t: g.t, ziel: g.navi.target, n0 });
-  };
-  let leer = 0;
-  for (let s = 0; s < 75 * 60 && sim.step(1); s++) if (sim.p.battery <= 0.5 && !g.charging) leer++;
-  const frueh = sim.log.say.filter((x) => /liegt noch in Reichweite/.test(x.text));
-  ok(!leer, `Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${leer} s ohne Strom`);
-  const durchsage = /Das neue Ziel lautet/;
-  const vorDurchsage = nochmal.filter((f) => {
-    const w = sim.log.say.findIndex((x, i) => i >= f.n0 && /liegt noch in Reichweite/.test(x.text));
-    const d = sim.log.say.slice(0, w).findLast((x) => durchsage.test(x.text));
-    return w < 0 || !d || !d.text.endsWith(' ' + f.ziel.name + '.');
-  });
-  ok(nochmal.length >= 2 && !vorDurchsage.length, `Keim 2020: ${vorDurchsage.length} von ${nochmal.length} frühen Warnungen für ein neues Ziel vor dessen Navi-Durchsage (${vorDurchsage.map((f) => f.ziel.name + ' bei ' + f.t.toFixed(0) + ' s').join(', ')})`);
+  const L0 = lauf(2020);
+  ok(!L0.leer, `Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${L0.leer} s ohne Strom`);
+  // (wie viele Warnungen „noch einmal“ für ein neues Ziel kommen, hängt am Verlauf des Streams – nach dem gewürfelten
+  // Auftakt der Bieterrunden, economy.js AUFTAKT, kam mit Keim 2020 nur eine: Bis es zwei sind, laufen weitere Keime ab
+  // Dassow mit, höchstens sechs)
+  const laeufe = [L0];
+  for (let i = 1; i <= 6 && laeufe.reduce((n, L) => n + L.nochmal.length, 0) < 2; i++) laeufe.push(lauf(2020 + i));
+  const alle = laeufe.flatMap((L) => L.vorDurchsage.map((f) => `Keim ${L.seed}: ${f.ziel.name} bei ${f.t.toFixed(0)} s`));
+  const zahl = laeufe.reduce((n, L) => n + L.nochmal.length, 0);
+  ok(zahl >= 2 && !alle.length, `Keim 2020${laeufe.length > 1 ? ` bis ${2020 + laeufe.length - 1}` : ''}: ${alle.length} von ${zahl} frühen Warnungen für ein neues Ziel vor dessen Navi-Durchsage (${alle.join(', ')})`);
   // (die Zahl der frühen Warnungen je Ladung hängt am Verlauf des Streams – nach PR 270, Ziel-Takt, 5 bei 4 Ladungen;
-  // dass es die zweiten gibt, prüft nochmal.length oben)
-  console.log(`Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${leer} s ohne Strom, ${g.stats.parkCharges} Ladungen, ${frueh.length} frühe Warnungen, davon ${nochmal.length} für ein neues Ziel, alle nach dessen Navi-Durchsage`);
+  // dass es die zweiten gibt, prüft zahl oben)
+  console.log(`Keim 2020 (${k}), erste frühe Warnung je Ladung abgelehnt: ${L0.leer} s ohne Strom, ${L0.ladungen} Ladungen, ${L0.frueh.length} frühe Warnungen, davon ${L0.nochmal.length} für ein neues Ziel${laeufe.length > 1 ? ` (mit ${laeufe.length - 1} weiteren Keimen ${zahl})` : ''}, alle nach dessen Navi-Durchsage`);
 }
 // --- Touch-Knopf „Ladestopp einplanen“ im Park -----------------------------------------------------------------------
 // Im Ladepark an der Autobahn hält der Wagen ohnehin an der Säule: kein Knopf. Im Ladepark eines Rasthofs an der

@@ -321,7 +321,8 @@ export class ZielPart {
     if (this.T.bid <= 0) {
       const plan = this.bidPlan;
       const siegen = this.bidTargets().find((x) => x.special === 'siegen');
-      if (plan.kind === 'step' && siegen && nv.target !== siegen && chance(0.16)) {
+      // (nicht als erstes Gebot einer Runde: Die beginnt beim Zehner, auch wenn sie ohne Chaos beginnt, economy.js AUFTAKT)
+      if (plan.kind === 'step' && !this.roundNew && siegen && nv.target !== siegen && chance(0.16)) {
         // Siegen wird geboten … und sofort überboten
         const n = viewerName();
         // Das Siegen-Gebot zählt wirklich: Das Navi stellt kurz auf Siegen um (Navi und James sagen dasselbe), die
