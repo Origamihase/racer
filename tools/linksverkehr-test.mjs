@@ -419,7 +419,7 @@ await loadLandscape();
         const g = {
           player: p, gags: { fail: noop }, stats: { crashes: 0, cleanDistance: 0 }, tally: { hits: 0, front: 0, extra: 0 }, eco: { cheer: noop },
           audio: { crash: noop }, fx: { shake: (v, z) => (log.ruck = z) }, onMood: noop, cockpit: { nomi: { setMood: noop } }, ui: { damage: noop, toast: noop },
-          later: (dt, f) => f(), say: (t) => (log.satz = t), chat: noop, burst: noop, dsMoment: noop, end: noop, waveAt: noop,
+          later: (dt, f) => f(), say: (t) => (log.satz = t), chat: noop, burst: noop, dsMoment: noop, end: noop, waveAt: noop, fiveMissbilligung: noop,
         };
         const ev = { type: 'crash', car: { s: p.s, speed: p.speed, len: 4.5, w: 1.9 }, dx: seite * 1.5, ds: 0, lonOverlap: 4, latOverlap: 0.4 };
         const zufall = Math.random;

@@ -124,6 +124,7 @@ REGELN.forEach((r, i) => ok(r.muster.test(BEISPIELE[i]) && !(r.ausser && r.ausse
   const ICH_DARF = {
     'Mach mich billiger, ich koste acht Euro! 🌵': 'das Sammelstück spricht selbst (data-sammlung.js)',
     'BrunnenTV ist immer ausgerichtet auf authentische Berichterstattung. Ich auch.': 'OMI spricht (brunnentexte.js ECHT_SAETZE.omi)',
+    'Es sind nur die Leute am Meckern, die gegen mich gewettet haben.': 'Mini Adam spricht mit seiner Stimme (fivejobs.js FIVE_JOBS_TEXT.meckern, Stimme adam), nicht im Chat',
   };
   const woerter = (x) => x.toLowerCase().replace(/[^a-zäöüß ]/g, ' ').split(/\s+/).filter((w) => w.length >= 4);
   const ich = /\b(ich|mir|mich|mein\w*)\b/i;

@@ -36,6 +36,7 @@ import { SpurWetterPart } from './parts/spur-wetter.js';
 import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
 import { EreignissePart, ELEFANT, FACTS, FUNKLOCH } from './parts/ereignisse.js';
 import { SYNC_CODE, syncCode, syncAntwort } from './synccode.js';
+import { waehleJobs, FIVE_JOBS } from './fivejobs.js';
 import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
@@ -158,6 +159,8 @@ export class Game {
     this.onKaugummi = () => {};
     this.bau = new Baustelle(this);
     this.muster = new Verkehrsmuster(this);
+    // „You had 5 Jobs“ (fivejobs.js): Frist, Kanalpunkte-Wette, eigener Zufall (rnd, je Stream neu gesät in start)
+    this.five = { rnd: Math.random };
     // die Sprachdurchsagen der Zuschauer: Stapel, Momente und eigener Zufall je Stream (durchsagen.js)
     this.ds = new Durchsagen(this);
     // Akku und Ladestopps (akku.js): eigener Zustand, liest vom Spiel nur AKKU_HOST
@@ -365,7 +368,7 @@ export class Game {
       leftLaneTime: 0, naviReached: 0, nearMisses: 0, maxSpeedKmh: 0, bananas: 0, cleanDistance: 0, naviChanges: 0,
       maxViewers: 0, distance: 0, blitzerClean: 0, rainDistance: 0, crashes: 0, koriander: 0, fines: 0,
       wipes: 0, twitches: 0, photos: 0, donations: 0, subs: 0, vips: 0, topBid: 0, overtakes: 0, brunnenTV: 0,
-      stopsPlanned: 0, parkCharges: 0,
+      stopsPlanned: 0, parkCharges: 0, unterwegs: 0,
     };
     // laufende BrunnenTV-Folge am Navi-Ziel (oder unterwegs, tv.way) oder null; wayDone: Ortsdurchfahrten (Abschnitte),
     // in denen es schon eine Folge unterwegs gab
@@ -386,11 +389,17 @@ export class Game {
     this.zielTipp = null;
     this.zielStand = 0;
     this.zielNoteT = 0;
-    // Für jeden der fünf Jobs hat jemand im Chat eine Spende versprochen – und einer für alle zusammen
+    // Für jeden der fünf Jobs hat jemand im Chat eine Spende versprochen – und einer für alle zusammen. Drei der fünf
+    // muss Mini Adam angehen (fivejobs.js AKTIV_JOBS), alle im selben Stream; der Chat wettet Kanalpunkte
     const pledges = this.eco.pledges(5);
-    this.jobs = shuffle(JOB_TEMPLATES).slice(0, 5).map((j, i) => ({ ...j, done: false, progress: 0, pledger: viewerName(), pledge: pledges.list[i] }));
+    const wahl = waehleJobs(JOB_TEMPLATES, ((this.stammSeed ?? this.streamT) ^ 0x5f10b5) >>> 0);
+    this.jobs = wahl.map((j, i) => ({ ...j, done: false, failed: false, progress: 0, pledger: viewerName(), pledge: pledges.list[i] }));
     this.allJobs = { pledger: viewerName(), pledge: pledges.all };
     this.allJobsPaid = false;
+    // (eigener Zufall für Wette und Chat des Formats: Der übrige Stream bleibt derselbe)
+    const fiveSeed = ((this.stammSeed ?? this.streamT) ^ 0x5f10b6) >>> 0;
+    Object.assign(this.five, { offen: false, ja: 0, over: false, missT: -Infinity, missN: 0, zaehlt: 0, meckern: false });
+    this.five.rnd = folge(fiveSeed);
 
     // Linke Spur (dur: so lange bleibt sie nach einer Freischaltung offen · freq: Faktor für die Pause danach – so
     // gewählt, dass sie mit dem Shop-Artikel länger offen ist und trotzdem etwas öfter freigeschaltet wird)
@@ -457,7 +466,7 @@ export class Game {
     this.cockpit.setElsa(!!up.elsa);
     this.cockpit.setRadar(this.hasRadar);
     this.ui.reset?.();
-    this.ui.jobs(this.jobs);
+    this.ui.jobs(this.jobs, this.fiveStand());
     this.bot('hugo', 'Der Stream läuft! Viel Spaß beim Zuschauen.');
     // Mini Adam sagt nach „Wir sind live.“ „Partypeople!“ (main.js streamStart): Der Chat grüßt zurück – nie vor seinem
     // Gruß (greetFirst: main.js meldet ihn mit greet; wer vorher dran wäre, wartet in helloHeld)
@@ -473,13 +482,15 @@ export class Game {
     this.later(3.4, () => this.chat('Wohin fahren wir heute?'));
     // das erste Ziel sucht der Chat erst aus
     this.later(3.2, () => this.bot('james', 'Die Gebote sind eröffnet: Wohin soll die Reise gehen? Ab 10 € seid ihr dabei.'));
-    // die Challenges des Abends: Wer was verspricht, steht im Chat
+    // die Challenges des Abends: Wer was verspricht, steht im Chat; Mini Adam ruft „Five Jobs“ aus, die Frist beginnt
+    // (fivejobs.js, StreamPart fiveRuf)
     this.jobs.forEach((j, i) => this.later(10 + i * 11 + rand(0, 5), () => {
-      if (!j.done) this.chat(fillTemplate(pick(CHAT.pledge), { wenn: j.wenn, betrag: fmtBetrag(j.pledge) }), j.pledger);
+      if (!j.done && !j.failed) this.chat(fillTemplate(pick(CHAT.pledge), { wenn: j.wenn, betrag: fmtBetrag(j.pledge) }), j.pledger);
     }));
     this.later(68, () => {
-      if (!this.allJobsPaid) this.chat(`Und wenn du alle fünf Jobs schaffst, lege ich ${fmtBetrag(this.allJobs.pledge)} drauf! 🏆`, this.allJobs.pledger);
+      if (!this.allJobsPaid && !this.five.over) this.chat(`Und wenn du alle fünf Jobs schaffst, lege ich ${fmtBetrag(this.allJobs.pledge)} drauf! 🏆`, this.allJobs.pledger);
     });
+    this.later(FIVE_JOBS.ruf, () => this.fiveRuf());
     // der Stapel der Sprachdurchsagen mit eigenem Zufall (gesät aus dem des Streams: in den Prüfständen wiederholbar)
     this.ds.reset(Math.floor(Math.random() * 4294967296));
   }
@@ -1163,6 +1174,8 @@ export class Game {
     this.gags.fail('rempler');
     this.stats.crashes++;
     this.tally.hits++;
+    // (solange die Jobs laufen: eine schriftliche Missbilligung am Rand, fivejobs.js)
+    this.fiveMissbilligung();
     // frontal in den Gegenverkehr: teurer, je schneller beide aufeinander zu fuhren (Rechnung bei der Ankunft)
     const front = !!(e.car.oncoming && e.headOn);
     if (front) {
@@ -1272,6 +1285,8 @@ export class Game {
   end(reason) {
     if (this.over) return;
     this.running = false;
+    // Five Jobs: Mit dem Stream endet die Frist – was offen ist, ist gescheitert
+    this.fiveEnde();
     const p = this.player;
     // was noch offen ist, geht nicht verloren: die Rechnung, die gerade unterwegs war, und die Schäden der laufenden
     // Runde (auch der letzte Rempler vor der Werkstatt) stehen mit in der Abrechnung
@@ -1300,7 +1315,8 @@ export class Game {
       breakdown: { ...this.breakdown },
       damage: { ...this.damageBill },
       laden: { ...this.ladeBill },
-      jobs: this.jobs.map((j) => ({ text: j.text, done: j.done, pledge: j.pledge, pledger: j.pledger })),
+      jobs: this.jobs.map((j) => ({ text: j.text, done: j.done, failed: !!j.failed, pledge: j.pledge, pledger: j.pledger })),
+      fiveJobs: { wette: this.five.offen, alle: this.jobs.every((j) => j.done), ja: Math.round(this.five.ja), missbilligungen: this.five.missN },
       fans: this.supporters(),
       stats: { ...this.stats },
       peakViewers: Math.round(this.peakViewers),

@@ -108,8 +108,8 @@ function breakdownRows(breakdown) {
 
 /** Eine Zeile der „You had 5 Jobs“-Liste, mit dem Betrag, den jemand im Chat dafür versprochen hat. */
 function jobRow(parent, j) {
-  const r = el('div', 'job' + (j.done ? ' done' : ''), parent);
-  el('span', 'job-box', r, j.done ? '✔' : '');
+  const r = el('div', 'job' + (j.done ? ' done' : j.failed ? ' failed' : ''), parent);
+  el('span', 'job-box', r, j.done ? '✔' : j.failed ? '✗' : '');
   el('span', 'job-text', r, j.text);
   if (j.pledge) el('span', 'job-pledge', r, fmtBetrag(j.pledge));
   return r;
@@ -723,6 +723,9 @@ export class Menus {
     }
     el('h3', '', left, 'You had 5 Jobs');
     for (const j of o.jobs) jobRow(left, j);
+    // die Kanalpunkte-Wette, sofern Mini Adam das Format ausgerufen hat (fivejobs.js): „Ja“ nur mit allen fünf
+    const fj = o.fiveJobs;
+    if (fj && fj.wette) el('div', 'jobs-wette' + (fj.alle ? ' ja' : ''), left, `🎲 Kanalpunkte-Wette: ${fj.alle ? 'Ja' : 'Nein'} gewinnt`);
     const right = el('div', 'over-col', cols);
     el('h3', '', right, 'Statistik');
     const st = o.stats;

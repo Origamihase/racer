@@ -1,0 +1,173 @@
+// Prüfstand von „You had 5 Jobs“ als echtem Format (Spielspaß-Audit G7, game/fivejobs.js): fünf Jobs, drei davon zum
+// Angehen, alle im selben Stream (der Eigentümer, 19.12.2026), Kanalpunkte-Wette des Chats, schriftliche
+// Missbilligung für Rempler. Belege im Kopf von game/fivejobs.js.
+//   node tools/fivejobs-test.mjs
+// Geprüft wird:
+// 1. Die Wahl: immer fünf verschiedene, genau FIVE_JOBS.aktiv aus AKTIV_JOBS, je Keim dieselben; jeder aktive Job
+//    liest im echten Spiel eine Zahl.
+// 2. Der Ausruf: Mini Adam (seine Stimme, nie im Chat) ruft das Format kurz nach dem Start aus; die Kanalpunkte-Wette
+//    steht am Rand (Anteil auf „Ja“), der Chat setzt nach dem Delay des Streams. Keine Uhr, keine Zeitansage.
+// 3. Der Stream endet: Offene Jobs sind gescheitert und werden es auch danach nicht mehr (kein Geld für sie, keins für
+//    alle fünf), der Abspann hält „Nein“ fest; gesprochen wird dabei nichts.
+// 4. Alle fünf im Stream: Victoria, die Spende für alle fünf, „Ja gewinnt“, Mini Adams Dank an die Kanalpunkte; das
+//    Stream-Ende ändert daran nichts mehr.
+// 5. Missbilligung: je Rempler am Rand, höchstens alle FIVE_JOBS.missbilligung Sekunden, nach der zweiten meckert der
+//    Chat einmal, und Mini Adam antwortet; vor dem Ausruf und nach dem Stream keine.
+import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { FIVE_JOBS, FIVE_JOBS_TEXT, AKTIV_JOBS, waehleJobs } from '../src/game/fivejobs.js';
+import { JOB_TEMPLATES } from '../src/data.js';
+import { SYNC_CODE } from '../src/game/synccode.js';
+
+let fails = 0;
+let checks = 0;
+const ok = (c, msg) => {
+  checks++;
+  if (!c) {
+    fails++;
+    if (fails <= 25) console.log('  ✗ ' + msg);
+  }
+};
+const AKTIV = new Set(AKTIV_JOBS.map((j) => j.id));
+
+// --- 1. Die Wahl ------------------------------------------------------------------------------------------------------
+console.log('1. Die Wahl:');
+{
+  const haeufig = {};
+  for (let seed = 0; seed < 600; seed++) {
+    const w = waehleJobs(JOB_TEMPLATES, seed * 7919);
+    const ids = w.map((j) => j.id);
+    ok(w.length === 5 && new Set(ids).size === 5, `Keim ${seed}: ${ids.join(', ')}`);
+    ok(ids.filter((i) => AKTIV.has(i)).length === FIVE_JOBS.aktiv, `Keim ${seed}: ${ids.filter((i) => AKTIV.has(i)).length} aktive Jobs`);
+    ok(JSON.stringify(waehleJobs(JOB_TEMPLATES, seed * 7919).map((j) => j.id)) === JSON.stringify(ids), `Keim ${seed}: nicht wiederholbar`);
+    for (const i of ids) haeufig[i] = (haeufig[i] || 0) + 1;
+  }
+  for (const j of [...AKTIV_JOBS, ...JOB_TEMPLATES]) ok(haeufig[j.id] > 0, `${j.id} kommt nie vor`);
+  const S = makeStream({ driver: DRIVERS.mittel, seed: 1 });
+  for (const j of AKTIV_JOBS) ok(Number.isFinite(j.wert(S.game)), `${j.id}: wert liest keine Zahl (${j.wert(S.game)})`);
+  for (const j of [...AKTIV_JOBS, ...JOB_TEMPLATES]) ok(j.text.length <= 48, `${j.id}: Zeile zu lang für die Jobliste (${j.text.length} Zeichen)`);
+  console.log(`  600 Keime, je ${FIVE_JOBS.aktiv} aktive Jobs; Häufigkeit ${Object.entries(haeufig).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+}
+
+/** Ein Stream mit Mitschrift: Wette am Rand, Spenden, Bots. */
+function lauf(seed, driver = DRIVERS.mittel) {
+  const S = makeStream({ driver, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const uhr = [];
+  g.ui.jobsUhr = (s) => uhr.push({ t: g.t, ...s });
+  const spenden = [];
+  const donate = g.donate.bind(g);
+  g.donate = (name, v, msg, o = {}) => {
+    spenden.push({ t: g.t, name, v, label: o.label, line: o.line || '' });
+    return donate(name, v, msg, o);
+  };
+  return { S, g, uhr, spenden };
+}
+const adam = (S, text) => S.log.say.filter((x) => x.voice === 'adam' && x.text === text);
+
+// --- 2. und 3. Ein ganzer Stream bis zum Ende ------------------------------------------------------------------------
+console.log('2.–3. Ausruf, Stream-Ende:');
+{
+  const { S, g, uhr, spenden } = lauf(3);
+  S.step(FIVE_JOBS.ruf - 5);
+  ok(!g.five.offen && !uhr.some((u) => u.wette), 'Die Wette läuft schon vor dem Ausruf');
+  S.step(45);
+  const ruf = adam(S, FIVE_JOBS_TEXT.ruf);
+  ok(ruf.length === 1 && ruf[0].t <= FIVE_JOBS.ruf + SYNC_CODE.warten + 1, `Ausruf: ${ruf.length}× (${ruf[0] && ruf[0].t.toFixed(0)} s)`);
+  ok(/in diesem Stream/.test(FIVE_JOBS_TEXT.ruf) && /in diesem Stream/.test(FIVE_JOBS_TEXT.wette), 'Ausruf oder Wette nennen nicht den Stream als Frist');
+  ok(g.five.offen && !g.five.over, `Nach dem Ausruf: offen ${g.five.offen}, over ${g.five.over}`);
+  ok(S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.wette), 'Die Kanalpunkte-Wette steht nicht am Rand');
+  const setzt = S.log.chat.filter((c) => [...FIVE_JOBS_TEXT.gegen, ...FIVE_JOBS_TEXT.fuer].includes(c.text));
+  ok(setzt.length === 3 && new Set(setzt.map((c) => c.name)).size === 3, `Der Chat setzt ${setzt.length}× (${setzt.map((c) => c.name).join(', ')})`);
+  ok(ruf[0] && setzt.every((c) => c.t >= ruf[0].t + SYNC_CODE.delay[0]), 'Der Chat setzt vor dem Delay des Streams');
+  ok(g.five.ja >= FIVE_JOBS.ja[0] && g.five.ja <= FIVE_JOBS.ja[1] + 1e-9, `Kanalpunkte am Anfang ${g.five.ja.toFixed(1)} % Ja`);
+  const st = g.fiveStand();
+  ok(st.wette && !st.over && st.ja === Math.round(g.five.ja) && !('left' in st), `Stand am Rand: ${JSON.stringify(st)}`);
+  // eine Stunde Stream: keine Uhr, keine Zeitansage, kein Ende des Formats
+  S.step(3600);
+  ok(!g.five.over || g.jobs.every((j) => j.done), 'Das Format endet von selbst, obwohl der Stream läuft');
+  ok(!S.log.chat.some((c) => c.bot === 'hugo' && /Five Jobs|Jobs/.test(c.text)), 'Hugo sagt eine Zeit für Five Jobs an');
+  ok(!S.log.say.some((x) => x.voice === 'adam' && /Minuten/.test(x.text) && /Five Jobs|Jobs/.test(x.text)), 'Mini Adam nennt eine Frist in Minuten');
+  ok(!g.jobs.some((j) => j.failed), 'Ein Job ist gescheitert, obwohl der Stream läuft');
+  const offen = g.jobs.filter((j) => !j.done);
+  ok(offen.length > 0, 'Der Fahrer ohne Umwege hat alle fünf geschafft (prüft das Stream-Ende nicht)');
+  const geschafft = 5 - offen.length;
+  // 3. der Stream endet
+  const sagt = S.log.say.length;
+  g.end('akku');
+  ok(g.five.over && offen.every((j) => j.failed) && g.jobs.filter((j) => j.done).length === geschafft, 'Offene Jobs sind nach dem Stream nicht gescheitert');
+  const F = g.over && g.over.fiveJobs;
+  ok(F && F.wette && !F.alle, `Abspann: ${JSON.stringify(F)}`);
+  ok(g.over.jobs.filter((j) => j.failed).length === offen.length, 'Der Abspann zeigt die gescheiterten Jobs nicht');
+  ok(!S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), '„Ja gewinnt“ ohne alle fünf');
+  // nach dem Stream wird nichts mehr geschafft
+  g.stats.distance = 1e9;
+  g.stats.naviChanges = 1e9;
+  g.stats.maxSpeedKmh = 999;
+  g.bau.stats.clean = 99;
+  g.updateJobs();
+  ok(g.jobs.every((j) => j.done !== j.failed) && g.jobs.filter((j) => j.done).length === geschafft, 'Nach dem Stream wurde ein Job noch erledigt');
+  ok(!S.log.say.slice(sagt).some((x) => x.voice === 'adam'), 'Mini Adam spricht beim Stream-Ende über Five Jobs');
+  const challenges = spenden.filter((x) => x.label === 'Challenges');
+  ok(challenges.length === geschafft, `${challenges.length} Spenden für Jobs, ${geschafft} geschafft (keine für alle fünf)`);
+  ok(!S.log.chat.some((c) => c.name === 'Mini Adam' || c.badge === 'STREAMER'), 'Mini Adam schreibt in den Chat');
+  console.log(`  Ausruf bei ${ruf[0] && ruf[0].t.toFixed(0)} s, ${geschafft} von 5 in einer Stunde (${g.jobs.map((j) => j.id).join(', ')}), Kanalpunkte zuletzt ${Math.round(g.five.ja)} % Ja`);
+}
+
+// --- 4. Alle fünf im Stream ------------------------------------------------------------------------------------------
+console.log('4. Alle fünf:');
+{
+  const { S, g, uhr, spenden } = lauf(4);
+  S.step(200);
+  for (const j of g.jobs) j.wert = () => j.goal;
+  S.step(30);
+  ok(g.jobs.every((j) => j.done) && g.five.over, 'Nicht alle fünf erledigt');
+  ok(S.log.chat.some((c) => c.bot === 'victoria'), 'Victoria jubelt nicht');
+  ok(spenden.filter((x) => x.label === 'Challenges').length === 6, `${spenden.filter((x) => x.label === 'Challenges').length} Spenden (5 Jobs + alle fünf)`);
+  ok(S.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.jaGewinnt), 'Die Wette ging nicht an „Ja“');
+  ok(adam(S, FIVE_JOBS_TEXT.geschafft).length === 1, 'Mini Adam dankt nicht für die Kanalpunkte');
+  ok(g.five.ja > 60, `Kanalpunkte nach fünf Jobs nur ${Math.round(g.five.ja)} % Ja`);
+  const u = g.fiveStand();
+  ok(u.wette && u.over && u.alle && uhr.length > 0, `Rand nach allen fünf: ${JSON.stringify(u)}`);
+  S.step(600);
+  g.end('akku');
+  ok(g.jobs.every((j) => j.done && !j.failed) && g.over.fiveJobs.alle, `Stream-Ende nach allen fünf: ${JSON.stringify(g.over.fiveJobs)}`);
+}
+
+// --- 5. Missbilligung ------------------------------------------------------------------------------------------------
+console.log('5. Missbilligung:');
+{
+  const { S, g } = lauf(5);
+  const zaehl0 = () => S.log.toast.filter((x) => x.text === FIVE_JOBS_TEXT.missbilligung).length;
+  S.step(5);
+  g.fiveMissbilligung();
+  ok(zaehl0() === 0, 'Missbilligung vor dem Ausruf');
+  S.step(FIVE_JOBS.ruf + 35);
+  const zaehl = () => S.log.toast.filter((x) => x.text === FIVE_JOBS_TEXT.missbilligung).length;
+  g.fiveMissbilligung();
+  g.fiveMissbilligung();
+  ok(zaehl() === 1, `${zaehl()} Missbilligungen für zwei Rempler in derselben Sekunde`);
+  S.step(FIVE_JOBS.missbilligung + 1);
+  g.fiveMissbilligung();
+  ok(zaehl() === 2, `${zaehl()} Missbilligungen nach ${FIVE_JOBS.missbilligung} s`);
+  S.step(40);
+  ok(adam(S, FIVE_JOBS_TEXT.meckern).length === 1, 'Nach der zweiten Missbilligung antwortet Mini Adam nicht dem Chat');
+  S.step(FIVE_JOBS.missbilligung + 1);
+  g.fiveMissbilligung();
+  S.step(40);
+  ok(adam(S, FIVE_JOBS_TEXT.meckern).length === 1, 'Mini Adam antwortet dem Chat mehr als einmal');
+  g.fiveEnde();
+  S.step(FIVE_JOBS.missbilligung + 1);
+  const vor = zaehl();
+  g.fiveMissbilligung();
+  ok(zaehl() === vor, 'Missbilligung nach dem Stream');
+  // ein echter Rempler zählt auch (Game.onCrash)
+  const { S: S2, g: g2 } = lauf(6);
+  S2.step(FIVE_JOBS.ruf + 40);
+  const crash = { car: { oncoming: false }, headOn: false, closing: 3 };
+  g2.player.collide = () => true;
+  g2.onCrash(crash);
+  ok(S2.log.toast.some((x) => x.text === FIVE_JOBS_TEXT.missbilligung), 'Ein Rempler bringt keine Missbilligung');
+}
+
+console.log(fails ? `fivejobs-test: ${fails} von ${checks} Prüfungen FEHLGESCHLAGEN` : `fivejobs-test: alle ${checks} Prüfungen bestanden`);
+process.exit(fails ? 1 : 0);
