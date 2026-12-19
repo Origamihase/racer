@@ -513,7 +513,7 @@ export class ZielPart {
   /** Das Gebot am Rand (oben, als Hinweis der Auktion – ein neues ersetzt das alte): wer vorn liegt, wie viel, wohin. */
   bidChip(bidder, t) {
     const nv = this.navi;
-    this.ui.toast(`🔨 ${bidder} bietet ${fmtEuro(nv.gebot, nv.cent ? 2 : 0)} → ${t.name}`, 'info', 'auktion');
+    this.ui.toast(`🔨 ${bidder} bietet ${nv.gebotText} → ${t.name}`, 'info', 'auktion');
   }
 
   /**
@@ -562,7 +562,7 @@ export class ZielPart {
     this.duel = null;
     this.audio.zuschlag();
     const who = nv.bidder;
-    const zu = fmtEuro(nv.gebot, nv.cent ? 2 : 0);
+    const zu = nv.gebotText;
     this.ui.toast(`🔨 Zuschlag: ${who} · ${zu} · ${t.name}`, 'good', 'auktion');
     this.bot('james', `Zuschlag für ${who}: ${zu}!` + (race ? ' Das Rennen ist entschieden.' : '') + ` Das Ziel steht fest: ${t.goal || t.name}.`);
     this.later(0.8, () => this.burst(CHAT.zuschlag, 2, 2.5));

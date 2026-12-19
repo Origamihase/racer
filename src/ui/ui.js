@@ -1149,8 +1149,9 @@ export class UI {
     const t = nv.shown;
     if (t) {
       target = pin + (t.goal ?? t.name);
-      // (geboten wird in Zehnern: ganze Euro, „Gebot 1.250 € von …“)
-      bid = `Gebot ${fmtEuro(nv.bid)} von ${nv.bidder}`;
+      // (geboten wird in Zehnern: ganze Euro, „Gebot 1.250 € von …“; nach einem Cent mehr mit Cent wie auf dem
+      // Mittelbildschirm: navi.gebotText)
+      bid = `Gebot ${nv.gebotText} von ${nv.bidder}`;
       // (das Ziel ist ein Brunnen, „Marktbrunnen, Würzburg“; wo das nicht passt, steht nur der Ort da – mit seinem
       // ganzen Namen: „Frankfurt“ ist nicht „Frankfurt (Oder)“)
       [km, short] = [nv.distance, pin + t.name];

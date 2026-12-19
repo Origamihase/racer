@@ -14,6 +14,7 @@ import { CENT_MEHR, POKAL, MEME_CHAT } from '../src/data-memes.js';
 import { DURCHSAGEN } from '../src/data.js';
 import { CENT_RULE } from '../src/game/memes.js';
 import { alleTexte } from './lib/quelltexte.mjs';
+import { installHud } from './lib/fakedom.mjs';
 
 let fails = 0;
 let checks = 0;
@@ -44,7 +45,13 @@ const ok = (c, msg) => {
 }
 
 // --- ein Stream mit dem Cent mehr -----------------------------------------------------------------------------------
+// Das führende Gebot steht an drei Stellen zugleich: in der Zeile oben im HUD, im roten Balken des Mittelbildschirms
+// (navi.screen) und im Hinweis der Auktion. Nach dem Cent mehr nennen alle drei denselben Betrag mit Cent (Audit 11
+// R15-H1: die HUD-Zeile zeigte „Gebot 1.250 €“, Bildschirm und Hinweis „1.250,01 €“). Geprüft am echten HUD.
+installHud();
+const { UI } = await import('../src/ui/ui.js');
 const cents = [];
+const gebotsZeilen = [];
 for (const seed of [3, 11, 29]) {
   const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true, live: true });
   const g = sim.game;
@@ -60,9 +67,25 @@ for (const seed of [3, 11, 29]) {
   };
   let booked = 0;
   const earn = g.earn.bind(g);
+  const hud = new UI(document.createElement('div'));
+  const auktion = [];
+  const toast = g.ui.toast;
+  g.ui.toast = (text, kind, key, ...rest) => {
+    if (key === 'auktion') auktion.push(text);
+    return toast(text, kind, key, ...rest);
+  };
   g.earn = (amount, label, o) => {
-    if (label === 'Navi-Gebote' && Math.round(amount * 100) % 1000 === 1) booked += amount;
-    return earn(amount, label, o);
+    const cent = label === 'Navi-Gebote' && Math.round(amount * 100) % 1000 === 1;
+    if (cent) booked += amount;
+    const r = earn(amount, label, o);
+    if (cent) {
+      // (gleich nach dem Buchen, noch im Cent mehr: Ziel und Bieter stehen, das Gebot hat seinen Cent; sein Hinweis
+      // der Auktion ist der nächste)
+      hud.lastHud = 0;
+      hud.update(0, g);
+      gebotsZeilen.push({ seed, hud: hud.naviBid.textContent, screen: nv.screen().bid, bidder: nv.bidder, auktion: ((n) => () => auktion[n])(auktion.length) });
+    }
+    return r;
   };
   sim.step(CENT_RULE.after + 1800);
   const chat = sim.log.chat;
@@ -95,6 +118,12 @@ for (const seed of [3, 11, 29]) {
   cents.push(`Seed ${seed} nach ${Math.round(j.t)} s: „${j.text}“ → ${staunt.map((m) => '„' + m.text + '“').join(', ')}`);
 }
 ok(cents.length >= 1, 'in keinem Stream kam der Cent mehr');
+ok(gebotsZeilen.length >= 1, 'kein Cent mehr am echten HUD geprüft');
+for (const z of gebotsZeilen) {
+  ok(/,01\u00a0€$/.test(z.screen), `Seed ${z.seed}: Der Mittelbildschirm nennt das Gebot ohne Cent (${z.screen})`);
+  ok(z.hud.endsWith(`Gebot ${z.screen} von ${z.bidder}`), `Seed ${z.seed}: HUD-Zeile „${z.hud}“, Mittelbildschirm „${z.screen}“`);
+  ok((z.auktion() || '').includes(z.screen), `Seed ${z.seed}: Hinweis der Auktion „${z.auktion()}“, Mittelbildschirm „${z.screen}“`);
+}
 for (const c of cents) console.log('  ' + c);
 
 // --- der Pokal im Abspann: für König Knolli, wenn er geraidet hat, sonst für niemanden ----------------------------------
