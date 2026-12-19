@@ -1853,6 +1853,9 @@ export const SPIELSTAND_GESICHERT = (key) =>
  *   einmal je Stream herzMuenchen, herzAfter Sekunden nach der Navi-Durchsage. Wer es weiß, versteht es: Verena erzählt
  *   auf ihrem Twitch-Kanal von „unserem Date, was gar kein Date war“ in einer Münchner Hotellobby
  *   (https://www.twitch.tv/videos/2906839726 ab 1:10:44); Kennenlernen und erster Kuss dürfen ins Spiel (Besitzer, 02.12.).
+ * - Das Live-Herz (der Besitzer, 19.12.2026): Ist Verena gerade selbst auf Twitch live (https://www.twitch.tv/verena,
+ *   gefragt nur in ruhigen Momenten, src/verena.js), schreibt die Herz-Zuschauerin einmal je Stream verenaLive, frühestens
+ *   verenaAb Sekunden nach dem Start: der rote Punkt ist Twitchs Live-Zeichen. Wer es weiß, versteht es.
  */
 export const CREW = {
   knolli: 'König Knolli',
@@ -1864,6 +1867,7 @@ export const CREW = {
   back: ['IceBonbon', 'Muyinnchen'], backAfter: 1.6,
   heart: '❤', heartEvery: [7, 14],
   herzMuenchen: 'Hotellobby? ❤', herzAfter: 7,
+  verenaLive: '🔴❤', verenaAb: 90,
 };
 export const CREW_LINES = {
   raid: 'Raid! {name} kommt mit {n} Leuten vorbei. Willkommen!',
