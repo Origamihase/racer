@@ -723,18 +723,30 @@ export const CHAT = {
     '„Ich vertusche seit drei Stunden, dass ich keine Ahnung von Autos habe“ 😂', 'Quittung? Betriebsausgabe! 🧾'],
   heil: ['Keine Kratzer, keine Rechnung ✨', 'Sauber gefahren!', 'Die Werkstatt hat heute frei 😎',
     'Ohne eine Schramme 👏', 'Diesmal ganz ohne „Ich hab nichts gemacht!“ 😇'],
-  // Trödeladam (game.js TROEDEL): wenn er lange steht, lange langsam ist oder eine Runde vertrödelt hat – freundlich
-  // geneckt, je Anlass eigene Sätze, dazu manchmal ein Echo aus dem Chat
+  // Trödeladam (game.js TROEDEL): wenn er lange steht, lange langsam ist, rechts auf der Autobahn trödelt oder eine
+  // Runde vertrödelt hat – freundlich geneckt, je Anlass eigene Sätze, dazu manchmal ein Echo aus dem Chat. Der
+  // Spitzname ist echt: Adam selbst, „Die Community nennt mich Trödeladam“ (https://youtu.be/CP-taJM775s?t=926), dazu
+  // das Fan-Lied „Trödel-Adam“ (https://clips.twitch.tv/KathishUnsightlyLlamaFeelsBadMan-VYArhMC7cfRnYCbO). Für den
+  // Plüschmann heißt er auch „Trödel Mini Adam“ (der Eigentümer, 19.12.2026: „A + D“).
   troedel: {
-    steht: ['Trödeladam! 🐌', 'Trödeladam, der Brunnen läuft nicht weg … wir aber auch nicht 😅', 'Steht der Wagen, oder ruckelt mein Stream? Ach so, Trödeladam 😅',
+    // rechts: auf der rechten Spur der Autobahn, langsam (Stichworte ab rechts troedelt, ereignisse.js; jeder Satz
+    // trägt sie, wie jede Zeile, die behauptet, wie er fährt). Der Eigentümer, 19.12.2026: „Ich würde bei dem Satz
+    // erwarten, dass Mini Adam wirklich auf der rechten Spur fährt und trödelt. ‚Trödel Mini Adam‘ soll übrigens auch
+    // ins Spiel“. Im Linksverkehr tauscht seiten() die Seiten (stream.js troedeln).
+    rechts: ['[ab rechts troedelt] Trödel Mini Adam auf der rechten Spur 🐌', '[ab rechts troedelt] Rechts ist richtig. Aber so langsam, Trödel Mini Adam? 🐢',
+      '[ab rechts troedelt] Rechtsfahrgebot erfüllt, Tempo vergessen: Trödel Mini Adam 😂', '[ab rechts troedelt] Trödel Mini Adam fährt rechts und genießt die Aussicht 📸',
+      '[ab rechts troedelt] Die Community nennt ihn nicht umsonst Trödel Mini Adam 🐌', '[ab rechts troedelt] Trödel Mini Adam rechts, und alle ziehen vorbei 🐌',
+      '[ab rechts troedelt] Trödel Mini Adam, das Fan-Lied schreibt sich gerade von selbst 🎵'],
+    steht: ['Trödeladam! 🐌', 'Trödel Mini Adam! 🐌', 'Trödeladam, der Brunnen läuft nicht weg … wir aber auch nicht 😅', 'Steht der Wagen, oder ruckelt mein Stream? Ach so, Trödeladam 😅',
       'Trödeladam macht Pause. Schon wieder 😂', 'Hallo? Trödeladam? Die Straße wartet!', 'Trödeladam parkt wie ein Profi 🅿️',
       'Ich hol mir schnell Pommes, Trödeladam steht ja eh 🍟'],
-    langsam: ['TRÖDELADAM 🐌', 'Trödeladam, das Navi schläft gleich ein 😴', 'Sogar die Schnecken überholen uns, Trödeladam 🐌',
+    langsam: ['TRÖDELADAM 🐌', 'TRÖDEL MINI ADAM 🐌', 'Trödel Mini Adam, das Navi rechnet schon neu 😴', 'Trödeladam, das Navi schläft gleich ein 😴', 'Sogar die Schnecken überholen uns, Trödeladam 🐌',
       'Trödeladam auf Sightseeing-Tour 📸', 'Gas ist rechts, Trödeladam 😂', 'Gemütlich, Trödeladam, sehr gemütlich 🐢',
       'Das Navi hat die Ankunftszeit gerade nach hinten geschoben, Trödeladam'],
     runde: ['Trödeladam ist angekommen. Endlich 😂', 'Rekord im Trödeln, Trödeladam 🏆🐌', 'Da ist er ja, unser Trödeladam ⛲',
-      'Für die Runde gibt es den Trödelpokal 🐌', 'Trödeladam hat den Brunnen gefunden. Irgendwann.'],
-    echo: ['🐌🐌🐌', 'Trödeladam 😂', 'Hahaha Trödeladam', 'Trödeladam, der neue Spitzname?', '#Trödeladam', 'Trödeladam forever 🐌'],
+      'Für die Runde gibt es den Trödelpokal 🐌', 'Trödeladam hat den Brunnen gefunden. Irgendwann.', 'Trödel Mini Adam ist auch schon da 😂'],
+    echo: ['🐌🐌🐌', 'Trödeladam 😂', 'Hahaha Trödeladam', 'Trödeladam, der neue Spitzname?', '#Trödeladam', 'Trödeladam forever 🐌',
+      'Trödel Mini Adam 😂', '#TrödelMiniAdam'],
   },
   // am Ziel vorbeigefahren (kommt mit der Karte und ihren echten Ausfahrten)
   missedTarget: ['Die Ausfahrt war DA 😭', 'Vorbei … so nah dran', 'Das Navi weint leise', 'Nächste Ausfahrt dann, ja?',
@@ -1273,7 +1285,8 @@ export const STUDIO = {
         'Beim Funkloch haben alle F geschrieben, das wirkt noch nach.'],
       verpasst: ['Dem verpassten Ziel trauern sie noch nach.', 'Die Ausfahrt von eben lässt sie nicht los.'],
       strafe: ['Das Verwarngeld fanden sie nicht so lustig.', 'Die Polizei Gifhorn war ihnen einmal zu oft zu Besuch.'],
-      troedel: ['Im Chat heißt er gerade Trödeladam.', 'Der Chat hat einen neuen Spitznamen verteilt: Trödeladam.', 'Trödeladam, sagen sie. Liebevoll, aber deutlich.'],
+      troedel: ['Im Chat heißt er gerade Trödeladam.', 'Der Chat hat einen neuen Spitznamen verteilt: Trödeladam.', 'Trödeladam, sagen sie. Liebevoll, aber deutlich.',
+        'Im Chat heißt er gerade Trödel Mini Adam.'],
     },
   },
   // Kassensturz zwischendurch ({summe}) …

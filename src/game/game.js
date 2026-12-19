@@ -34,7 +34,7 @@ import { Durchsagen, DS } from './durchsagen.js';
 import { SpurWetterPart } from './parts/spur-wetter.js';
 import { ZielPart, scratchMarks, WAY } from './parts/ziel.js';
 import { EreignissePart, ELEFANT, FACTS } from './parts/ereignisse.js';
-import { StreamPart, LAGE_SHARE, QUOTE_DT, untag } from './parts/stream.js';
+import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
 import { reportError } from '../ui/errorbox.js';
@@ -414,8 +414,9 @@ export class Game {
     // wie dort maxHits), schalten es ab
     this.verhaftbar = true;
     this.shoulderWarned = false;
-    // Trödeladam (TROEDEL): Sekunden im Stand und unter dem Tempo des Navis, wann der Chat ihn zuletzt so nannte
-    this.troedel = { standT: 0, slowT: 0, lastT: -99, n: 0 };
+    // Trödeladam (TROEDEL): Sekunden im Stand, unter dem Tempo des Navis und rechts trödelnd, wann der Chat ihn zuletzt so
+    // nannte und wie oft (n, für den Titel im Abspann)
+    this.troedel = { standT: 0, slowT: 0, rechtsT: 0, lastT: -99, n: 0 };
     this.lastHugo = 0;
 
     this.scenery.reset();
@@ -1220,6 +1221,8 @@ export class Game {
       memes: this.memes.report(),
       // … und die Kaugummiautomaten (kaugummi.js report: Runden, Ziehungen, Scambetrug, Ausgaben)
       kaugummi: this.kaugummi.report(),
+      // wie oft der Chat ihn Trödeladam / Trödel Mini Adam rief; ab TROEDEL.titel trägt der Abspann den Titel
+      troedel: { n: this.troedel.n, titel: this.troedel.n >= TROEDEL.titel },
       beruf: berufFor(km),
       clock: fmtClock(this.clock),
     };

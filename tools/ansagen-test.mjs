@@ -431,9 +431,13 @@ function folgenMitschreiben(game, log, seed, episodes) {
 {
   const T = DATA.CHAT.troedel;
   const why = new Map();
-  for (const k of ['steht', 'langsam', 'runde']) for (const line of T[k]) why.set(line, k);
+  for (const k of ['steht', 'langsam', 'runde', 'rechts']) for (const line of T[k]) why.set(untag(line), k);
   ok(Object.values(T).every((pool) => pool.length >= 5) && [...why.keys()].every((l) => /trödel/i.test(l)), 'Trödeladam: zu wenige Sätze, oder einer ohne den Namen');
-  const sum = { troedler: 0, zuegig: 0, steht: 0, langsam: 0, runde: 0, echo: 0, mins: 0 };
+  // „Trödel Mini Adam“ (der Eigentümer, 19.12.2026, „A + D“): der Name steht in jedem Anlass, die Sätze für die rechte
+  // Spur tragen alle ihre Stichworte
+  ok(['steht', 'langsam', 'runde', 'rechts', 'echo'].every((k) => T[k].some((l) => l.includes('Trödel Mini Adam'))), 'Trödel Mini Adam fehlt in einem Anlass');
+  ok(T.rechts.every((l) => l.startsWith('[ab rechts troedelt] ')), 'Ein Satz zu „Trödel Mini Adam rechts“ ohne seine Stichworte');
+  const sum = { troedler: 0, zuegig: 0, steht: 0, langsam: 0, rechts: 0, runde: 0, echo: 0, mins: 0 };
   // (Startwerte: Wer die Länge der BrunnenTV-Folge oder die Listen ändert, aus denen das Spiel würfelt, verschiebt, wann
   // der Trödler steht und wohin er fährt – mit Folgen von 12 s rief der Chat bei Startwert 3 nur einmal: Ein Funkloch
   // setzte die Standzeit 0,2 s vor dem Ruf zurück, und kein Ziel danach war langsam genug; seitdem Startwert 5)
@@ -470,6 +474,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
         if (k === 'steht') ok(c.at.kmh < 3 && !c.at.tv && !c.at.stopping, `Seed ${seed}: „${c.text}“ bei ${c.at.kmh.toFixed(0)} km/h${c.at.tv ? ' in der Folge' : ''}`);
         if (k === 'langsam') ok(c.at.target && !c.at.tv && !c.at.stopping, `Seed ${seed}: „${c.text}“ ohne Fahrt zum Ziel`);
         if (k === 'runde') ok(arrivals.some((a) => c.t - a > 0 && c.t - a < 8), `Seed ${seed}: „${c.text}“ ohne Ankunft kurz davor (${c.t.toFixed(0)} s)`);
+        if (k === 'rechts') ok(['ab', 'rechts', 'troedelt'].every((f) => c.at.facts.includes(f)) && !c.at.stuck, `Seed ${seed}: „${c.text}“, aber er fährt nicht rechts und trödelt (${c.at.facts.join(' ')})`);
       }
     }
   }
@@ -490,8 +495,43 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(!!call && call.at.kmh < 3 && !call.at.tv && !call.at.stopping && call.t - t0 >= TROEDEL.stand, `Trödeladam: Der stehende Wagen hört ihn nicht (${call ? call.t - t0 : 'nie'})`);
     if (call) sum.steht++;
   }
+  // „Trödel Mini Adam“ rechts (TROEDEL.rechts): Er rollt auf der Autobahn ganz rechts mit 80 km/h – nach gut
+  // TROEDEL.rechts Sekunden ruft ihn der Chat so; in der Mitte bei 80 und rechts bei 130 nicht. Und der Abspann trägt
+  // den Titel, sobald ihn der Chat TROEDEL.titel-mal beim Trödeln erwischt hat
+  {
+    // (x: Spur von rechts gezählt, 0 = die rechteste befahrbare; erst fährt der Bot bis auf die Autobahn)
+    const fahre = (spur, kmh, secs) => {
+      const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
+      const { game, log } = sim;
+      for (let t = 0; t < 900 && (game.offAutobahn || game.roadKind() !== 'ab' || game.tv || game.halt); t += 0.5) sim.step(0.5);
+      const p = game.player;
+      const t0 = game.t;
+      let auf = 0;
+      for (let t = 0; t < secs; t += 1 / 30) {
+        const lanes = p.lanes.filter((x) => x !== p.limits.extraLane).sort((a, b) => b - a);
+        p.x = lanes[Math.min(spur, lanes.length - 1)];
+        p.speed = kmh / 3.6;
+        sim.step(1 / 30);
+        if (!game.offAutobahn && game.roadKind() === 'ab') auf += 1 / 30;
+      }
+      return { game, t0, auf, calls: log.chat.filter((c) => c.t > t0 && why.get(c.text) === 'rechts') };
+    };
+    const r = fahre(0, 80, 40);
+    ok(r.auf > 39 && r.calls.length === 1 && r.calls[0].t - r.t0 >= TROEDEL.rechts - 0.5, `Trödel Mini Adam rechts mit 80 km/h: ${r.calls.length} Rufe (${r.auf.toFixed(0)} s auf der Autobahn)`);
+    ok(fahre(1, 80, 40).calls.length === 0, 'Trödel Mini Adam rechts, obwohl er eine Spur weiter links fährt');
+    ok(fahre(0, 130, 40).calls.length === 0, 'Trödel Mini Adam rechts, obwohl er 130 km/h fährt');
+    const abspann = (n) => {
+      const g = makeStream({ driver: DRIVERS.mittel, seed: 7 }).game;
+      g.troedel.n = n;
+      g.end('ende');
+      return g.over && g.over.troedel;
+    };
+    const ohne = abspann(TROEDEL.titel - 1);
+    const mit = abspann(TROEDEL.titel);
+    ok(ohne && !ohne.titel && mit && mit.titel && mit.n === TROEDEL.titel, `Abspann-Titel Trödel Mini Adam: ${JSON.stringify(ohne)} / ${JSON.stringify(mit)}`);
+  }
   ok(sum.troedler >= 5, `Trödeladam: Der Trödler hört ihn in drei Streams zu 15 min nur ${sum.troedler}×`);
-  ok(sum.steht > 0 && sum.langsam > 0, `Trödeladam: zu wenig Anlässe geprüft (steht ${sum.steht}, langsam ${sum.langsam})`);
+  ok(sum.steht > 0 && sum.langsam + sum.rechts > 0, `Trödeladam: zu wenig Anlässe geprüft (steht ${sum.steht}, langsam ${sum.langsam}, rechts ${sum.rechts})`);
   // eine vertrödelte Runde (Urteil am Ziel unter TROEDEL.round): Der Chat sagt es kurz nach der Ankunft, in der Folge
   {
     const sim = makeStream({ driver: DRIVERS.mittel, seed: 4, endless: true });
@@ -510,7 +550,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(t0 > 0 && r.length === 1 && r[0].at.tv && r[0].t - t0 > 2.8 && r[0].t - t0 < 4.2, `Vertrödelte Runde: ${r.length} Sätze nach der Ankunft um ${t0.toFixed(0)} s`);
     sum.runde += r.length;
   }
-  console.log(`  Trödeladam: der Trödler ${sum.troedler}× in ${sum.mins.toFixed(0)} min (steht ${sum.steht}, langsam ${sum.langsam}, Runde ${sum.runde}; ${sum.echo} Echos aus dem Chat), der zügige Fahrer ${sum.zuegig}×`);
+  console.log(`  Trödeladam: der Trödler ${sum.troedler}× in ${sum.mins.toFixed(0)} min (steht ${sum.steht}, langsam ${sum.langsam}, rechts ${sum.rechts}, Runde ${sum.runde}; ${sum.echo} Echos aus dem Chat), der zügige Fahrer ${sum.zuegig}×`);
 }
 
 // --- Ansagen stimmen: Stichworte für Behauptungen über den Moment --------------------------------------------------

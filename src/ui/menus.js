@@ -783,6 +783,9 @@ export class Menus {
     for (const [k, v, wide] of ABSPANN_REISE) if (st.brunnenTV || !v.includes('{folgen}')) credit(crew, k, [fillTemplate(v, { folgen })], wide === 'wide');
     // Trier, 2021 zweimal verfehlt (game/memes.js): Kam Mini Adam diesmal an, steht es hier
     if (o.memes?.trier) credit(crew, 'Trier', ['endlich erreicht 🍷'], true);
+    // „Trödel Mini Adam“ (der Eigentümer, 19.12.2026): Rief ihn der Chat in diesem Stream oft genug so (game.js
+    // TROEDEL.titel), trägt er den Titel – wie Adam, den die Community Trödeladam nennt
+    if (o.troedel?.titel) credit(crew, 'Titel des Tages', [`Trödel Mini Adam · ${fmtNum(o.troedel.n)}-mal vom Chat beim Trödeln erwischt 🐌`], true);
     // der Pokal (data-memes.js POKAL; Adam prämierte 2026 Gäste, die es live in seinen Stream geschafft hatten): für
     // jeden, der in diesem Stream geraidet hat
     for (const gast of o.fans?.raids || []) credit(crew, POKAL.titel, [fillTemplate(POKAL.text, { name: gast.name })], true);
