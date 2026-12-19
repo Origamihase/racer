@@ -63,6 +63,12 @@ try {
       const st = document.querySelector('.load-status');
       if (st) new MutationObserver(() => st.dataset.fehler && (window.__ladeFehler = st.textContent)).observe(st, { attributes: true, childList: true });
     });
+    // die Shader-Programme genau am Ende des Aufwärmens (Marke ma:compiled in main.js boot), vor dem ersten Bild
+    const mark = performance.mark.bind(performance);
+    performance.mark = (n, ...a) => {
+      if (n === 'ma:compiled' && window.__MA) window.__programmeGeladen = __MA.renderer.info.programs.map((p) => p.cacheKey);
+      return mark(n, ...a);
+    };
   });
   await page.goto(seite, NAV);
   await page.waitForFunction(() => window.__MA && __MA.state === 'title', null, { timeout: 120_000, polling: 500 });
@@ -70,9 +76,14 @@ try {
   const ladeFehler = await page.evaluate(() => window.__ladeFehler);
   pruefe(!ladeFehler, `Das Ladebild meldete beim Laden einen Fehler: ${ladeFehler}`);
   console.log(`✓ Titelbild nach ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  // Shader-Programme nach dem Laden (boot übersetzt sie vorab; später darf keins mehr mitten in der Fahrt entstehen)
+  // Shader-Programme nach dem Laden (boot übersetzt sie vorab; später darf keins mehr mitten in der Fahrt entstehen). Der
+  // Stand von genau dem Ende des Aufwärmens, nicht von jetzt: Hier hat der Titel meist schon Bilder gezeichnet, auf dem
+  // Server oft noch keins – was erst das erste Bild übersetzte (das Kopier-Rechteck der Leinwände), zählte dann nur
+  // dort als „erst in der Fahrt übersetzt“ (Audit 11, Runde 18). So zählt es hier wie dort.
   const programme = () => page.evaluate(() => __MA.renderer.info.programs.map((p) => p.cacheKey));
-  const geladen = new Set(await programme());
+  const beimLaden = await page.evaluate(() => window.__programmeGeladen);
+  pruefe(Array.isArray(beimLaden) && beimLaden.length > 0, 'Prüfung: kein Stand der Shader-Programme am Ende des Aufwärmens (Marke ma:compiled)');
+  const geladen = new Set(beimLaden);
 
   schritt = 'Fahrt starten';
   await page.evaluate(() => {
