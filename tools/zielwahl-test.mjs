@@ -13,8 +13,8 @@
 // 5. Album: Wer in früheren Streams schon an einem Brunnen BrunnenTV gemacht hat, kommt im nächsten Stream seltener
 //    wieder dorthin (der Chat weiß es; das Album im Spielstand).
 // 6. Akku: Kein Stream bleibt mit leerem Akku liegen, auch wenn die Etappen lang werden.
-// 7. Übersee (seit 17.12.2026): Ein kleiner Teil der Gebote fliegt (navi.js ETAPPEN flug), und manche Streams fliegen
-//    wirklich – nicht keiner und nicht jeder. Entfernungen misst der Prüfstand wie die Bieter (navi.js bidKm: Straße und
+// 7. Übersee (seit 17.12.2026): Ein kleiner Teil der Gebote fliegt (navi.js ETAPPEN flug), und nicht jeder Stream
+//    fliegt (dass ein Flug wirklich fliegt, prüft ueberfahrten-test). Entfernungen misst der Prüfstand wie die Bieter (navi.js bidKm: Straße und
 //    ein Viertel jeder Fähre, ohne Flüge); die Grenzen 2. bis 4. gelten für die Gebote ohne Flug.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
@@ -43,7 +43,12 @@ const GRENZEN = {
   weit: 0.06, // höchstens so viele über TAKT.max (nur, wo kaum ein Ort im Takt liegt)
   zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
   album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne (das 0,57- bis 0,73-fache)
-  flug: { gebote: [0.01, 0.12], streams: [0.02, 0.5] }, // Gebote mit Flug ab Etappe 1, Streams mit Flug
+  // Gebote mit Flug ab Etappe 1, Streams mit Flug. Seit dem Ziel-Takt (19.12.2026) bietet ein Flug-Bieter nur, wenn ein
+  // Ort hinter einem Flug in 10 bis 20 Minuten erreichbar ist (navi.js d.flug): auf main am 19.12.2026 1,7 % der Gebote
+  // und 1 von 40 Streams, mit leicht verschobenem Zufall (veraltet-test, PR 277) 0,7 % und keiner. Die alten Grenzen
+  // (mindestens 1 % und 2 % der Streams) standen damit mitten in der Streuung; geprüft wird, dass es Flug-Gebote gibt
+  // und sie selten bleiben – ob einer wirklich fliegt, hängt bei 40 Streams am Zufall.
+  flug: { gebote: [0.003, 0.12], streams: [0, 0.5] },
 };
 let fails = 0;
 const ok = (cond, msg) => {
