@@ -282,13 +282,20 @@ function wette(seed, verpassen) {
     if (gesetzt && !aus) aus = { how, t: g.t };
     return finish(how);
   };
-  for (let s = 0; s < 3600 && !aus; s++) {
+  // (gebaut wird die Lage in der ersten Stunde; steht die Wette, fährt der Stream weiter, bis sie entschieden ist –
+  // Code-Audit 11 R25-Z1: Keim 700 setzte sie nach dem Merge von main 6077d0c bei 3126 s, und die Schleife endete bei
+  // 3600 s, bevor der Wagen Lampertheim erreichte: „nie entschieden“)
+  for (let s = 0; !aus && (gesetzt ? g.t < gesetzt.t + 1500 : s < 3600); s++) {
     if (!S.step(1)) break;
     // die Lage: unterwegs zum Brunnen des Zwischenstopps, das Angebot passt (WETTEN.ziel.ok) – angeboten wie in
     // Wetten.update, angenommen mit der Hupe
     if (gesetzt || !g.zwischen || g.zwischen.folge || nv.target !== g.zwischen.t || !WETTEN.ziel.ok(g)) continue;
     if (g.wetten.bet) g.wetten.bet = null;
     const w = WETTEN.ziel.make(g, Math.random);
+    // (die Frist dreifach: Geprüft wird, was am Brunnen entscheidet, nicht das Tempo des Fahrers. Mit der echten Frist
+    // verlor Keim 703 die Wette auf Fulda ehrlich – 50 s mit 80 km/h durch eine Baustelle, die Uhr lief 2400 statt der
+    // geschätzten 2010 s, die Frist war 2250 s; R25-Z1)
+    w.secs *= 3;
     g.wetten.offer = { kind: 'ziel', w, name: 'Prüfstand', text: fillTemplate(WETTEN_LINES.text.ziel, w), until: g.t + 30 };
     ok(g.wetten.horn(), `Keim ${seed}: Wette auf ${w.ort} nicht angenommen`);
     gesetzt = { ort: w.ort, t: g.t };
