@@ -66,7 +66,7 @@ import { chargeRun, chargeBegin, chargeTitle, chargeStep, streamStart, liveOff, 
 import { STOP_CTL, STOP_FADE, stopRun, stopPose, stopTick, stopPlace, hookStop } from './scenes/stop.js';
 import { tvRun, tvTick, tvPlace, tvHorn, hookTv } from './scenes/tv.js';
 import { kgRun, kgBegin, kgTick, kgPlace } from './scenes/kaugummi.js';
-import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, setFov, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
+import { carMatrix, carPos, carQuat, carEuler, ONE, tmpV, tmpV2, drone, chassis, lookAhead, UP_AXIS, RIGHT_AXIS, updateCarMatrix, updateLookAhead, speedFov, resetKameras, setFov, fitFov, createOrbit, placeDrone, lerpKeys, placeScene } from './main/kameras.js';
 import { adamDo, adamMood, waveAtWalkers, adamFrame } from './main/mimik.js';
 import { restartTips, tipsTick } from './main/tipps.js';
 import { initBild, ALBUM_PIC, requestPhoto, setFacecamBox, renderFrame, takeAlbumShot } from './main/bild.js';
@@ -798,6 +798,9 @@ function startRun() {
   cockpit.shake = 0;
   chassis.reset();
   fahrbahn.reset();
+  // Kameras und Kopfruck wie nach dem Laden (Audit 11 R11-K3)
+  resetKameras();
+  jolt.reset();
   // jede Fahrt beginnt mit der Startszene im Ladepark des Startorts (ohne Ladepark gleich am Steuer)
   Object.assign(chargeRun, { hello: false, said: false, waveT: -1, greetT: Infinity });
   chargeRun.id++;
@@ -1337,7 +1340,11 @@ function step(dt, { render = true, t } = {}) {
         cockpitBlick(p, p.speed, dt);
         setFov(58 + speedFov(p.kmh, dt));
         cockpitOn = true;
-      } else placeDrone(dt, 'follow');
+      } else {
+        // das Tempo-Gefühl folgt dem Tempo auch in der Drohne: Zurück im Cockpit stimmt der Bildwinkel gleich (R11-K3)
+        speedFov(p.kmh, dt);
+        placeDrone(dt, 'follow');
+      }
       if (game.over) {
         state = 'ending';
         stateT = 0;

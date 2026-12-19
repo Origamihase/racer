@@ -75,6 +75,19 @@ export function speedFov(kmh, dt) {
   return fovAdd;
 }
 
+/**
+ * Neuer Stream (main.js startRun): Blick in die Kurve, Tempo-Gefühl und Drohne wie nach dem Laden der Seite.
+ * (Audit 11 R11-K3: Sie blieben vom alten Stream – nach „Neustart“ bei 220 km/h begann die Fahrt mit 63° statt 58°
+ * Bildwinkel, der erst in vier Sekunden zurückging, und in einer Kurve mit gedrehtem Blick.) Was nicht zum Stream
+ * gehört, bleibt: orbitCam/orbit (einmal gebaut, ihr Zustand beginnt mit drone.init neu), fovWant (das Fenster).
+ */
+export function resetKameras() {
+  fovAdd = 0;
+  lookAhead.yaw = 0;
+  lookAhead.pitch = 0;
+  drone.init = false;
+}
+
 // der zuletzt verlangte Bildwinkel (setFov): Ein neues Fensterformat passt ihn neu ein (fitFov), auch in der Pause, in
 // der niemand setFov ruft
 let fovWant = null;

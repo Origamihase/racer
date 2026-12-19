@@ -7,6 +7,9 @@
 // 2. Fenstergröße (R11-K2): Ein neues Format passt den zuletzt verlangten Bildwinkel neu ein (kameras.js fitFov), wie
 //    setFov ihn für dieses Format gäbe – auch in der Pause, in der niemand setFov ruft. Das Seitenverhältnis der
 //    Hauptkamera setzt nur kameras.js.
+// 3. Neuer Stream (R11-K3): Was kameras.js zwischen den Bildern hält (Tempo-Gefühl, Blick in die Kurve, Drohne), steht
+//    nach startRun wie nach dem Laden der Seite (resetKameras, dazu jolt.reset); jede neue Variable auf oberster Ebene
+//    von kameras.js gehört dorthin oder mit Grund in BLEIBT_KAMERA. Das Tempo-Gefühl folgt dem Tempo auch in der Drohne.
 //
 //   node tools/blick-test.mjs
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -99,6 +102,40 @@ const main = ohneKommentare(src('main.js'));
     const z = ohneKommentare(src(f)).split('\n').filter((l) => /(^|[^.\w])(m\.)?camera\.(aspect|fov)\s*=(?!=)/.test(l));
     ok(z.length === 0, `${f}: setzt Seitenverhältnis oder Bildwinkel der Hauptkamera an kameras.js vorbei: ${z.map((l) => l.trim()).join(' | ')}`);
   }
+}
+
+// --- 3. Neuer Stream: Kamera-Zustand wie nach dem Laden -------------------------------------------------------------
+{
+  const camera = new PerspectiveCamera(58, 16 / 9, 0.25, 3200);
+  setSceneContext({ camera, tempoFeel: true });
+  ok(typeof kameras.resetKameras === 'function', 'kameras.js: keine Funktion resetKameras (neuer Stream)');
+  const frisch = { fov: kameras.speedFov(0, 0), yaw: kameras.lookAhead.yaw, pitch: kameras.lookAhead.pitch, init: kameras.drone.init };
+  for (let i = 0; i < 300; i++) kameras.speedFov(230, 1 / 30);
+  kameras.lookAhead.yaw = 0.21;
+  kameras.lookAhead.pitch = -0.04;
+  kameras.drone.init = true;
+  ok(kameras.speedFov(230, 0) > 5, 'Prüfstand: Das Tempo-Gefühl weitet den Blick bei 230 km/h nicht (Vorbereitung)');
+  if (kameras.resetKameras) kameras.resetKameras();
+  const nach = { fov: kameras.speedFov(0, 0), yaw: kameras.lookAhead.yaw, pitch: kameras.lookAhead.pitch, init: kameras.drone.init };
+  ok(JSON.stringify(nach) === JSON.stringify(frisch), `Nach resetKameras ${JSON.stringify(nach)} statt wie nach dem Laden ${JSON.stringify(frisch)}`);
+  // jede Variable auf oberster Ebene von kameras.js (let) und jeder Zustand in einem Objekt (lookAhead, drone) wird in
+  // resetKameras gesetzt – oder hat einen Grund, zu bleiben
+  const BLEIBT_KAMERA = {
+    orbitCam: 'einmal gebaut (createOrbit), sein Zustand orbit beginnt mit drone.init = false neu',
+    orbit: 'wie orbitCam',
+    fovWant: 'gehört zum Fenster (fitFov), nicht zum Stream; setFov setzt ihn in jedem Bild neu',
+  };
+  const ks = ohneKommentare(src('main/kameras.js'));
+  const reset = (ks.match(/\nexport function resetKameras\(\) \{([\s\S]*?)\n\}/) || ['', ''])[1];
+  const lets = [...ks.matchAll(/^let (\w+)/gm)].map((x) => x[1]);
+  ok(lets.length >= 3, `nur ${lets.length} Variablen auf oberster Ebene von kameras.js gefunden`);
+  for (const v of lets) ok(v in BLEIBT_KAMERA || new RegExp(`\\n {2}${v} = `).test(reset), `kameras.js: ${v} bleibt vom alten Stream (nicht in resetKameras, kein Grund in BLEIBT_KAMERA)`);
+  for (const k of ['lookAhead.yaw', 'lookAhead.pitch', 'drone.init']) ok(reset.includes(`\n  ${k} = `), `kameras.js: resetKameras setzt ${k} nicht`);
+  const start = main.match(/\nfunction startRun\(\) \{([\s\S]*?)\n\}/);
+  ok(!!start && /\n {2}resetKameras\(\);/.test(start[1]) && /\n {2}jolt\.reset\(\);/.test(start[1]) && /\n {2}chassis\.reset\(\);/.test(start[1]), 'main.js: startRun setzt Kameras, Kopfruck oder Fahrwerk nicht zurück');
+  // das Tempo-Gefühl läuft in jedem Bild der Fahrt, auch in der Drohne
+  const drohne = main.match(/\} else \{\s*(?:\/\/[^\n]*\s*)*speedFov\(p\.kmh, dt\);\s*placeDrone\(dt, 'follow'\);\s*\}\s*if \(game\.over\)/);
+  ok(!!drohne, "main.js: In der Drohne läuft das Tempo-Gefühl nicht mit (else { speedFov(p.kmh, dt); placeDrone(dt, 'follow'); } vor if (game.over))");
 }
 
 console.log(`blick: ${checks - fails}/${checks} Prüfungen ok`);
