@@ -28,7 +28,8 @@ const da = process.argv.indexOf('--docs');
 const docs = da > 0 ? resolve(process.argv[da + 1]) : join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
 // Knöpfe, die den Zustand des Spiels wechseln: nicht in der Suche, sondern einzeln im Ablauf unten geklickt
-const ZUSTAND = new Set(['start', 'restart', 'resume', 'quit', 'menu']);
+// („Stream beenden“ fragt nach – quitnein, quitja –, der Eigentümer, 19.12.2026: beendenMitRueckfrage unten)
+const ZUSTAND = new Set(['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'menu']);
 // Links nach draußen (GitHub) öffnen nichts im Spiel
 const NICHT = new Set(['feedback']);
 // „Zurück“ drückt die Suche selbst, wenn sie ein Untermenü verlässt
@@ -205,6 +206,27 @@ const klick = async (sel, was) => {
   if (a) gedrueckt.add(a);
   await ruhe();
 };
+/**
+ * „Stream beenden“ in der Pause fragt nach (menus.js frageQuit): Der Klick zeigt die Frage, der Stream läuft weiter;
+ * mit nein erst „Nein“ (zurück zur Knopfzeile) und noch einmal „Stream beenden“. Dann „Ja, Stream beenden“ – nach
+ * CONFIRM_PAUSE, früher zählt der Klick nicht (confirmClick).
+ */
+const CONFIRM_PAUSE = 800; // wie src/ui/menus.js CONFIRM_PAUSE (die Probe lädt keine Module des Spiels)
+async function beendenMitRueckfrage(nein) {
+  // (der Klick zeichnet die Knopfzeile neu: klick liest die Aktion danach nicht mehr am Knopf ab)
+  gedrueckt.add('quit');
+  await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+  pruefe((await wo()).menu === 'pause' && !!(await page.$('.screen-pause [data-action="quitja"]')), '„Stream beenden“ fragt nicht nach');
+  if (nein) {
+    gedrueckt.add('quitnein');
+    await klick('.screen-pause [data-action="quitnein"]', 'Pause: Stream beenden – Nein');
+    pruefe((await wo()).menu === 'pause' && !!(await page.$('.screen-pause [data-action="quit"]')), '„Nein“ führt nicht zur Pause zurück');
+    await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+  }
+  await page.waitForTimeout(CONFIRM_PAUSE + 100);
+  gedrueckt.add('quitja');
+  await klick('.screen-pause [data-action="quitja"]', 'Pause: Ja, Stream beenden');
+}
 const warteAuf = (fn, arg, was, timeout = 120_000) =>
   page.waitForFunction(fn, arg, { timeout, polling: 250 }).catch(async () => {
     throw new Error(`${was} (Zustand ${JSON.stringify(await wo())})`);
@@ -659,7 +681,7 @@ try {
   schritt = 'Fahrt: P';
   await taste('KeyP');
   pruefe((await wo()).menu === 'pause', 'Taste P öffnet die Pause nicht');
-  await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+  await beendenMitRueckfrage(true);
   for (let i = 0; i < 400 && (await wo()).menu !== 'over'; i++) await fahre(15);
   pruefe((await wo()).menu === 'over', 'nach „Stream beenden“ kein Abspann');
   await durchsuche();
@@ -671,7 +693,7 @@ try {
   await klick('.screen-pause [data-action="restart"]', 'Pause: Neustart');
   await bisFahrt('„Neustart“ in der Pause startet keine Fahrt');
   await pause('dritte Fahrt: Esc');
-  await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+  await beendenMitRueckfrage(false);
   for (let i = 0; i < 400 && (await wo()).menu !== 'over'; i++) await fahre(15);
   await klick('.screen-over [data-action="restart"]', 'Abspann: Nochmal fahren');
   await bisFahrt('„Nochmal fahren“ im Abspann startet keine Fahrt');
@@ -767,7 +789,7 @@ try {
   await zustaende();
   zeit('Zustände (Audit 8, 9): Radio, Standbild, Gamepad-Regler, Punktdichte, Kontextverlust, Fehlerkasten, Ton in der Geste');
 
-  if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
+  if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
   pruefe(!fehler.length, `${fehler.length} Fehler der Seite`);
   console.log(`\nKlick-Probe grün: ${klicks} Klicks, Tipps und Tasten in ${menues.size} Menüs, ${gedrueckt.size} verschiedene Knöpfe`);
 } catch (e) {

@@ -202,6 +202,8 @@ export class Menus {
 
   show(name, data) {
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
+    // (eine Pause beginnt ohne die Rückfrage „Stream wirklich beenden?“, frageQuit)
+    if (name === 'pause') this.quitFrage = null;
     if (this.current && this.current !== name) this.screens[this.current].classList.add('hidden');
     this.current = name;
     this.data = data;
@@ -276,6 +278,7 @@ export class Menus {
 
   hide() {
     if (this.current === 'karte') this.mapScreen.stop();
+    this.quitFrage = null;
     if (this.current) this.screens[this.current].classList.add('hidden');
     this.current = null;
     this.stack = [];
@@ -347,6 +350,20 @@ export class Menus {
         this.watchScroll(this.screens.settings);
         this.screens.settings.querySelector(`[data-value="${b.dataset.value}"]`)?.focus({ preventScroll: true });
         break;
+      case 'quit':
+        // „Stream beenden“ fragt nach, wie „Spielstand zurücksetzen“ (frageQuit)
+        this.frageQuit(true);
+        break;
+      case 'quitnein':
+        this.frageQuit(false);
+        break;
+      case 'quitja':
+        // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder Doppeltipps, gehaltenem
+        // Enter oder zweimal A am Gamepad – confirmClick, wie beim Zurücksetzen)
+        if (!confirmClick(Number(b.dataset.armed), e, this.keyUpAt, performance.now())) break;
+        this.quitFrage = null;
+        this.h.action?.('quit', b);
+        break;
       case 'reset':
         if (b.dataset.confirm === '1') {
           // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder gehaltenem Enter)
@@ -392,6 +409,22 @@ export class Menus {
       default:
         this.h.action?.(a, b);
     }
+  }
+
+  /**
+   * „Stream beenden“ in der Pause fragt nach (der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 2: „Ja,
+   * bitte. Mir ist das selbst einmal unabsichtlich passiert“ – vorher endete der Stream beim ersten Klick, auch mitten in
+   * einer Folge). on: Die Knopfzeile der Pause wird zur Frage „Stream wirklich beenden?“ mit „Nein“ (hat den Fokus) und
+   * „Ja, Stream beenden“; das Ja bestätigt nur ein eigener Klick (confirmClick, die Zeit der Frage in data-armed – wie
+   * beim Zurücksetzen des Spielstands). off: zurück zur Knopfzeile, der Fokus auf „Stream beenden“. Esc, Rücktaste, P
+   * und B am Gamepad nehmen die Frage zurück (die Pause bleibt).
+   */
+  frageQuit(on) {
+    if (this.current !== 'pause') return;
+    this.quitFrage = on ? { armed: performance.now() } : null;
+    this.refresh('pause');
+    const a = on ? 'quitnein' : 'quit';
+    [...this.screens.pause.querySelectorAll('.btn')].find((b) => b.dataset.action === a)?.focus({ preventScroll: true });
   }
 
   onKey(e) {
@@ -443,7 +476,8 @@ export class Menus {
       btns[(idx - 1 + btns.length) % btns.length]?.focus();
     } else if (e.code === 'Escape' || e.code === 'Backspace' || (e.code === 'KeyP' && this.current === 'pause')) {
       e.preventDefault();
-      if (this.current === 'pause') this.h.action('resume');
+      if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     } else if (e.code === 'Enter' || e.code === 'Space') {
       if (document.activeElement && btns.includes(document.activeElement)) {
@@ -476,7 +510,8 @@ export class Menus {
     // (ohne Wahl der erste Knopf, nie ein Regler)
     if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn:not([disabled])'))?.click();
     if (cancel) {
-      if (this.current === 'pause') this.h.action('resume');
+      if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     }
   }
@@ -589,6 +624,14 @@ export class Menus {
     if (grafik) {
       const note = el('p', 'refund-note grafik-note', card, GRAFIK_WEG[grafik]);
       note.setAttribute('role', 'status');
+    }
+    if (this.quitFrage) {
+      // die Rückfrage vor dem Ende des Streams (frageQuit): statt der Knopfzeile
+      el('p', 'quit-frage', card, 'Stream wirklich beenden? Danach kommt der Abspann.').setAttribute('role', 'status');
+      const frage = el('div', 'menu row', card);
+      button(frage, '✖ Nein', 'quitnein', 'primary');
+      button(frage, '⏹ Ja, Stream beenden', 'quitja', 'danger').dataset.armed = String(this.quitFrage.armed);
+      return;
     }
     const menu = el('div', 'menu row', card);
     button(menu, '▶ Weiterfahren', 'resume', 'primary');
