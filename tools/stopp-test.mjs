@@ -361,7 +361,7 @@ function postStream() {
   arrival.hold = true;
   const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 3000);
   let ids = 0;
-  const out = { said: [], first: null, card: null, planned: null, guide: null, ins: null, halt: null, scene: null, charged: null, rest: null, wende: 0, wrong: 0, warnHalt: [] };
+  const out = { said: [], first: null, card: null, planned: null, guide: null, ins: null, halt: null, scene: null, charged: null, rest: null, wende: 0, wrong: 0, warnHalt: [], knopfHalt: [] };
   const game = new Game({
     uhr: PRUEF_UHR,
     traffic: loose({ cars: NONE, update: () => NONE, nearby: () => NONE, police: () => null, megafon: () => 0 }),
@@ -420,6 +420,7 @@ function postStream() {
     const halt = !!(arrival.pending && arrival.pending.post >= 0);
     game.update(DT, ctl, camera);
     if (halt && game.akku.warns > warns) out.warnHalt.push(`${Math.round(p.battery)} %`);
+    if (halt && game.akku.stopOffer() && !game.akku.hint) out.knopfHalt.push(`${(p.speed * 3.6).toFixed(0)} km/h`);
     if (was && !game.charging) out.charged = { battery: p.battery, charges: game.stats.parkCharges, bananas: game.stats.bananas, post: trip.post, stop: trip.stop, t: +(game.t - out.halt.t).toFixed(2) };
     const evs = trip.update(p.s, p.x);
     for (const ev of evs) {
@@ -464,6 +465,7 @@ let postRun;
   const during = R.said.filter((e) => e.during).map((e) => e.text);
   ok(during.length === 1 && during[0] === fillTemplate(REISE_AKKU.start, { park: name }), `Ladesäule: OMI im Stopp ${during.join(' | ') || '–'}`);
   ok(R.warnHalt.length === 0, `Ladesäule: OMI warnt beim Halt an der Säule neu und bietet einen anderen Ladestopp an (Akku ${R.warnHalt.join(', ')})`);
+  ok(R.knopfHalt.length === 0, `Ladesäule: Touch-Knopf „Ladestopp einplanen“ beim Halt an der Säule (${R.knopfHalt.length} Bilder, ${R.knopfHalt[0]} … ${R.knopfHalt.at(-1)})`);
   ok(R.rest && R.rest.place === R.town && R.rest.u > R.rest.spot && R.wende === 0 && R.wrong === 0, `Ladesäule: danach am Brunnen ${JSON.stringify(R.rest)}, ${R.wende}× „wenden“, ${R.wrong} falsche Abzweige`);
   postRun = R;
 }
@@ -1061,6 +1063,25 @@ console.log(`Popcorn: ${fly.ok} von ${fly.n} Körnern springen aus der Tür der 
       if (g.akku.stopOffer() === haelt) falsch.push(`${kind}${inline ? ' (inline)' : ''}: Knopf ${haelt ? 'da' : 'fehlt'}`);
     }
   }
+  // … und in keinem Abschnitt, solange die Welt den Wagen an die Säule oder in die Bucht bremst, an der er gleich lädt
+  // (world.stopping ohne Halt am Brunnen): Der geplante Stopp ist dort schon erledigt, ein Tipp plante einen neuen, den das
+  // Laden gleich wieder strich (Code-Audit 11 R17-D1). Am Brunnen (halt) bleibt er: Dort nimmt das Spiel L (R8-C2).
+  const stopping = g.world.stopping;
+  for (const kind of ['ab', 'ramp', 'conn', 'auf', 'zub', 'land', 'stadt', 'park', 'term']) {
+    for (const inline of [false, true]) {
+      for (const halt of [null, { sec: null }]) {
+        const sec = { kind, inline, park: kind === 'park' ? 3 : -1, place: -1 };
+        g.world.trip = () => ({ section: sec, stop: -1, post: -1 });
+        g.world.stopping = () => true;
+        g.halt = halt;
+        g.player.battery = 40;
+        const da = !!halt && !(kind === 'park' && !inline);
+        if (g.akku.stopOffer() !== da) falsch.push(`${kind}${inline ? ' (inline)' : ''}, Halt ${halt ? 'am Brunnen' : 'an Säule oder Bucht'}: Knopf ${da ? 'fehlt' : 'da'}`);
+      }
+    }
+  }
+  g.halt = null;
+  g.world.stopping = stopping;
   g.world.trip = () => real;
   ok(!falsch.length, `Touch-Knopf „Ladestopp einplanen“ mit 40 % ohne Plan: ${falsch.join(', ')}`);
 }

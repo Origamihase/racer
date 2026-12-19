@@ -298,6 +298,13 @@ export class Akku {
     // Landstraße (trip.js addLand, inline): Dort hält er nur mit geplantem Stopp (Audit 11, R16-A2: der Knopf verschwand
     // dort, obwohl der Wagen ohne Plan vorbeifährt)
     if (trip.section && trip.section.kind === 'park' && !trip.section.inline) return false;
+    // … und nicht, solange die Welt den Wagen an die Säule oder in die Bucht bremst, an der er gleich lädt (world.stopping
+    // ohne Halt am Brunnen; dort nimmt das Spiel L und der Knopf bleibt, R8-C2): Am Haltepunkt ist der geplante Stopp schon
+    // erledigt (trip.js update 'post'/'park'), stop und post sind −1 – der Knopf bot bis 19.12.2026 an der Ortssäule und
+    // im Rasthof-Park mit Plan „Ladestopp einplanen“ an; kam der Wagen schneller als rund 41 km/h an den Haltepunkt (Taste
+    // L lädt dann nicht hier, chargeSpot), plante ein Tipp einen anderen Stopp („Ladestopp eingeplant: …“), und das Laden
+    // strich ihn gleich wieder (Code-Audit 11 R17-D1, wie die Warnung in journeyBattery, R16-A1)
+    if (!this.g.halt && this.g.world.stopping && this.g.world.stopping()) return false;
     return trip.stop < 0 && trip.post < 0 && (this.g.player.battery <= 50 || this.warned > 0);
   }
 
