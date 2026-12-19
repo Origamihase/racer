@@ -343,6 +343,17 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
   for (let t = 0; t < 2400 && !h.over && !h.bau.stats.touched; t += 0.5) R.step(0.5);
   ok(h.bau.stats.touched >= 1 && R.log.toast.some((x) => x.key === 'baustelle' && /gestreift/.test(x.text)), `Baken streifen zählt nicht: ${JSON.stringify(h.bau.stats)}`);
   ok(h.player.damage.scraped > 0, 'Bake gestreift ohne Kratzer');
+  // Zahl und Wort (Audit 11 R4-Q2: „1 Baken umarmt 😂“): je eine und drei gestreifte Baken, jede Zeile des Chats dazu
+  for (const n of [1, 3]) {
+    for (let i = 0; i < BAUSTELLE_LINES.messy.length * 3; i++) {
+      h.bau.zone = { s0: 0, touches: n, entered: true, done: false, t0: h.t - 30, work: { s0: 0 } };
+      const vorher = R.log.chat.length;
+      h.bau.finish();
+      for (const x of R.log.chat.slice(vorher)) ok(!/\{|\b1 Baken\b|\b3 Bake\b/.test(x.text), `Baustelle mit ${n} Bake(n): „${x.text}“`);
+    }
+    const t = R.log.toast.filter((x) => x.key === 'baustelle').at(-1);
+    ok(t && t.text.includes(n === 1 ? '1 Bake gestreift' : '3 Baken gestreift'), `Hinweis bei ${n} Bake(n): ${t && t.text}`);
+  }
 }
 
 // --- 5b. und 6. Echter Verkehr (ohne Grafik, Leinwand als Attrappe) ---------------------------------------------------------

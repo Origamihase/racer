@@ -178,7 +178,8 @@ export const BAUSTELLE_LINES = {
   touch: ['Bake! 🚧😬', 'Die Bake hat gewackelt 😂', 'Zack! Chat, wir stellen das gleich wieder auf 🚧', 'Bauarbeiter sind sauer 👷', 'Ups, das war eng'],
   clean: ['Sauber durch! 👏', 'Keine Bake berührt 🫡', 'Wie auf Schienen 🚆', 'Präzise! 🎯', 'Baustellen-Profi 👷‍♂️'],
   cleanFast: ['Und das mit Tempo! 🔥', 'Sauber UND schnell 😱', 'Baustellen-Rennfahrer 🏁', 'Keine Bake, volles Tempo 👏'],
-  messy: ['{n} Baken umarmt 😂', 'Die Baustelle hat Spuren hinterlassen: {n} Mal Kratz 🚧', 'Nächstes Mal ohne Baken-Kuscheln 😅',
+  // ({baken}: „1 Bake“ oder „3 Baken“ – Audit 11 R4-Q2: „1 Baken umarmt“; {n}: die Zahl)
+  messy: ['{baken} umarmt 😂', 'Die Baustelle hat Spuren hinterlassen: {n} Mal Kratz 🚧', 'Nächstes Mal ohne Baken-Kuscheln 😅',
     'Die Bauarbeiter schicken eine Rechnung 👷📄'],
 };
 

@@ -4,7 +4,7 @@
 // und einmal nach links hinüber und zurück (world/baustelle-plan.js). Die Baken sind die Grenze des Wagens: Wer sie
 // streift (oder sich von der Verengung schieben lässt), schrammt wie an der Leitplanke, und der Chat lacht. Wer ohne
 // eine einzige Berührung durchkommt, wird gefeiert – das Sprachstudio lobt, und manchmal spendet jemand.
-import { BAUSTELLE_LINES } from '../data.js';
+import { BAUSTELLE_LINES, fillTemplate } from '../data.js';
 import { tempoArt, tempoZahl } from '../world/tempo-land.js';
 import { BAU_LEN, bauGasse, bauShift, bauShiftRate, gelbPhase, bauStilName, bauGeraet, bauSchildArt } from '../world/baustelle-plan.js';
 import { folge } from '../zufall.js';
@@ -256,7 +256,8 @@ export class Baustelle {
     }
     this.stats.touched++;
     const n = Z.touches;
-    g.ui.toast(`🚧 Baustelle geschafft · ${n} ${n === 1 ? 'Bake' : 'Baken'} gestreift`, 'info', 'baustelle');
-    g.chat(g.chatLine(BAUSTELLE_LINES.messy).replace('{n}', String(n)));
+    const baken = `${n} ${n === 1 ? 'Bake' : 'Baken'}`;
+    g.ui.toast(`🚧 Baustelle geschafft · ${baken} gestreift`, 'info', 'baustelle');
+    g.chat(fillTemplate(g.chatLine(BAUSTELLE_LINES.messy), { n, baken }));
   }
 }
