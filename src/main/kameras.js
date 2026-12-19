@@ -75,12 +75,27 @@ export function speedFov(kmh, dt) {
   return fovAdd;
 }
 
+// der zuletzt verlangte Bildwinkel (setFov): Ein neues Fensterformat passt ihn neu ein (fitFov), auch in der Pause, in
+// der niemand setFov ruft
+let fovWant = null;
 export function setFov(vfovCockpit) {
+  fovWant = vfovCockpit;
   const aspect = window.innerWidth / window.innerHeight;
   const minH = THREE.MathUtils.degToRad(86);
   const v = Math.max(THREE.MathUtils.degToRad(vfovCockpit), 2 * Math.atan(Math.tan(minH / 2) / aspect));
   m.camera.fov = clamp(THREE.MathUtils.radToDeg(v), 50, 78);
   m.camera.aspect = aspect;
+  m.camera.updateProjectionMatrix();
+}
+
+/**
+ * Neues Fensterformat (main.js onResize): den zuletzt verlangten Bildwinkel neu einpassen. (Audit 11 R11-K2: Nur das
+ * Seitenverhältnis kam neu, der Bildwinkel blieb der des alten Formats – in der Pause, auch in Ladestopp, BrunnenTV und
+ * am Automaten, zeigte das Handy nach dem Drehen hochkant nur einen schmalen Ausschnitt, ohne Mittelbildschirm.)
+ */
+export function fitFov() {
+  if (fovWant !== null) return setFov(fovWant);
+  m.camera.aspect = window.innerWidth / window.innerHeight;
   m.camera.updateProjectionMatrix();
 }
 
