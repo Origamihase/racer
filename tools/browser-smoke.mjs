@@ -17,6 +17,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { zeigtFehler } from './lib/konsole.mjs';
 
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
@@ -31,12 +32,15 @@ const pruefe = (ok, was) => {
 };
 
 let page;
+let kontextWeg = false;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
   page.on('pageerror', (e) => fehler.push(`Seitenfehler: ${e.message}`));
+  // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs; nach dem erzwungenen
+  // Kontextverlust unten ohne die Meldungen, die three.js dann ohne Wirkung schreibt)
   page.on('console', (m) => {
-    if (m.type() === 'error') fehler.push(`Konsole: ${m.text()}`);
+    if (zeigtFehler(m, kontextWeg)) fehler.push(`Konsole: ${m.text()}`);
   });
   // Software-Grafik (SwiftShader) schafft nur wenige Bilder je Sekunde: auf Fortschritt warten statt auf eine feste Zeit.
   const faehrt = async (ab, was) => {
@@ -296,6 +300,7 @@ try {
   console.log('✓ Pause hält an, Weiter fährt weiter');
 
   schritt = 'Grafik-Kontext verloren';
+  kontextWeg = true;
   const verloren = await page.evaluate(async () => {
     const ext = __MA.renderer.getContext().getExtension('WEBGL_lose_context');
     if (!ext) return null;
@@ -505,7 +510,7 @@ try {
   page2.on('pageerror', (e) => fehler.push(`Seitenfehler (2. Tab): ${e.message}`));
   // (Code-Audit 8, Befund T1: der zweite Tab sammelte keine Konsolenfehler)
   page2.on('console', (m) => {
-    if (m.type() === 'error') fehler.push(`Konsole (2. Tab): ${m.text()}`);
+    if (zeigtFehler(m)) fehler.push(`Konsole (2. Tab): ${m.text()}`);
   });
   // nach vorn, wie ein Tab, den man gerade öffnet: Hinten bremst Chromium Zeitgeber und Bilder
   await page2.bringToFront();

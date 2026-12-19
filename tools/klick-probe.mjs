@@ -21,6 +21,7 @@
 import { chromium } from 'playwright';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { zeigtFehler } from './lib/konsole.mjs';
 
 // --docs <Ordner>: ein anderes gebautes Spiel prüfen (etwa den Stand vor einer Korrektur, siehe tools/PRUEFEN.md)
 const da = process.argv.indexOf('--docs');
@@ -47,6 +48,8 @@ const pruefe = (ok, was) => {
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 let page;
+// der Grafik-Kontext ging schon einmal verloren (Schritt UT-1): three.js schreibt danach Meldungen ohne Wirkung
+let kontextWeg = false;
 
 async function oeffne(opts = { viewport: { width: 800, height: 500 } }, init = null) {
   if (page) await page.context().close();
@@ -54,8 +57,9 @@ async function oeffne(opts = { viewport: { width: 800, height: 500 } }, init = n
   if (init) await kontext.addInitScript(init);
   page = await kontext.newPage();
   page.on('pageerror', (e) => fehler.push(`${schritt}: Seitenfehler ${e.message} ${(e.stack || '').split('\n')[1]?.trim() || ''}`));
+  // (auch Warnungen der Grafik: WebGL und three.js melden ihre Fehler so – lib/konsole.mjs)
   page.on('console', (m) => {
-    if (m.type() === 'error' && !NETZ.test(m.text())) fehler.push(`${schritt}: Konsole ${m.text()}`);
+    if (zeigtFehler(m, kontextWeg) && !NETZ.test(m.text())) fehler.push(`${schritt}: Konsole ${m.text()}`);
   });
   page.on('dialog', (d) => d.dismiss());
   // (nur bis die Seite steht: Auf „load“ wartete Playwright höchstens 30 s, in der CI zu kurz – Code-Audit 10, P3)
@@ -466,6 +470,7 @@ async function zustaende() {
   await pause('Zustände (UT-1): Esc');
   await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-1): Neustart');
   pruefe((await wo()).state === 'charge', `Nach dem Neustart keine Startszene (${JSON.stringify(await wo())})`);
+  kontextWeg = true;
   await page.evaluate(() => {
     window.__KP_GL = __MA.renderer.getContext().getExtension('WEBGL_lose_context');
     window.__KP_GL.loseContext();
