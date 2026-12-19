@@ -16,9 +16,9 @@ import { episodesByPlace } from './album.js';
  * Steigerung der Entfernung eine gute Idee, da damit auch der Schwierigkeitsgrad wächst.“).
  *
  * - Etappe: Nach der ersten Runde (OPENING, nur nahe Orte) bietet der Chat im Ziel-Takt (TAKT, seit 19.12.2026): nur
- *   auf Orte, die im Tempo des Navis 10 bis gut 17 Minuten entfernt sind, und mit jeder Ankunft etwas weiter (die
- *   Wunschzeit wächst von 11 auf 16 Minuten) – so wächst der Schwierigkeitsgrad, aber keine Fahrt zu einem Ziel dauert
- *   mehr als 20 Minuten. Die Gebote verteilen sich um die Wunschzeit (log-normal, Streuung sigma; pull gleicht aus,
+ *   auf Orte, die im Tempo des Navis 11 bis 16 Minuten entfernt sind (später in der Runde näher), und mit jeder
+ *   Ankunft etwas weiter (die Wunschzeit wächst von 12 auf 15 Minuten) – so wächst der Schwierigkeitsgrad, aber keine
+ *   Fahrt zu einem Ziel dauert mehr als 20 Minuten. Die Gebote verteilen sich um die Wunschzeit (log-normal, Streuung sigma; pull gleicht aus,
  *   dass es weiter weg mehr Orte gibt). Dazu zwei Arten Bieter, die es in jedem Chat gibt: MIX.kurz will schnell den
  *   nächsten Brunnen (die nächsten Orte im Takt), MIX.fern will den Stream lang machen (das obere Ende des Takts). Die
  *   Anteile gelten für die Gebote, egal wie viele Orte in jedem Bereich liegen (je Bereich normiert); gibt es in einem
