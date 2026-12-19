@@ -115,6 +115,13 @@ function stream(driver, seed, verpassen = false) {
     const V = g.zwVote;
     if (V && V !== vorher) rufe.set(V, { t0: g.t });
     vorher = V;
+    // (nie ausgerufen, aber noch da: Länger als SYNC_CODE.warten + stale wartet kein Ruf – sonst hängt sie, und mit ihr
+    // ruhen die Gebote für immer; Code-Audit 11 R24-D1, Abschnitt 8)
+    const R = V && rufe.get(V);
+    if (R && !R.haengt && V.ende === Infinity && g.t - R.t0 > SYNC_CODE.warten + SYNC_CODE.stale + 2) {
+      R.haengt = true;
+      ok(false, `Keim ${seed}: Abstimmung seit ${fmt(g.t - R.t0)} s nicht ausgerufen und nicht entfallen`);
+    }
     if (cur && g.zwischen && g.zwischen.folge) cur.folge = true;
     if (cur && !cur.weiter && !g.zwischen && nv.target === cur.haupt) {
       cur.weiter = true;
@@ -438,6 +445,62 @@ for (const fall of ['rad-dann', 'rad', 'gebot', 'siegen']) {
     console.log(`  ${fall}, Keim ${KEIM + k}: ${r.votes} ausgerufen, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
   }
   ok(gebaut > 0, `${fall}: Lage nie gebaut`);
+}
+
+// --- 8. Eine Szene beginnt, während der Ruf wartet -------------------------------------------------------------------
+// (Code-Audit 11 R24-D1: Mini Adams Ruf wartet in der Sprachausgabe oft hinter einem Satz – zwischenRuf reiht ihn nach
+// SYNC_CODE.warten Sekunden ein, und er wartet bis zu SYNC_CODE.stale. Begann in dieser Zeit eine Szene – Taste K am
+// Kaugummiautomaten, ein Ladestopp –, kehrte onStart nur zurück: Mini Adam rief in der Szene aus, niemand stimmte ab,
+// und die Abstimmung blieb mit ende Infinity stehen – bis zum Ende des Streams ruhten die Gebote, nur das Bieterfenster
+// bot noch, kein Glücksrad, kein Zwischenstopp mehr.)
+// Nachgebaut wie speech.js pump: Der Ruf beginnt 4 s nach dem Einreihen – erst fragt die Sprachausgabe den Wortlaut
+// (null: Der Satz entfällt, onDrop), dann onStart. 1 s nach dem Einreihen beginnt die Szene (30 s lang).
+// Geprüft: Der Ruf beginnt nicht in der Szene, und die Abstimmung hängt danach nicht.
+console.log('8. Eine Szene beginnt, während der Ruf wartet:');
+function szeneImRuf(szene, seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const r = { gebaut: false, fehler: [] };
+  let an = false;
+  // (die Szene, wie das Spiel sie sieht: game.js automat bzw. charging, je ein Getter auf kaugummi.run bzw. akku.charging)
+  const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), szene).get;
+  Object.defineProperty(g, szene, { get: () => an || proto.call(g), configurable: true });
+  let V = null;
+  const say = g.speech.say;
+  g.speech.say = (text, voice, o) => {
+    if (r.gebaut || !text.startsWith('Zwischenstopp!')) return say(text, voice, o);
+    r.gebaut = true;
+    V = g.zwVote;
+    r.t = g.t;
+    g.later(1, () => (an = true));
+    g.later(31, () => (an = false));
+    g.later(4, () => {
+      if (o.wortlaut && !o.wortlaut()) return void (o.onDrop && o.onDrop());
+      if (an) r.fehler.push(`Mini Adam ruft mitten in der Szene (${szene}) aus`);
+      o.onStart(Math.max(1.2, text.length / 14));
+    });
+    return Math.max(1.2, text.length / 14);
+  };
+  for (let s = 0; s < 3600 && !r.gebaut; s++) if (!S.step(1)) break;
+  if (!r.gebaut) return r;
+  S.step(40);
+  if (g.zwVote === V && V.ende === Infinity) r.fehler.push(`die Abstimmung hängt (nie ausgerufen, ende Infinity, seit ${fmt(g.t - V.t0)} s)`);
+  // (… und auch später nicht: Eine hängende Abstimmung hielt die Gebote bis zum Ende des Streams an)
+  S.step(600);
+  if (g.zwVote === V && V.ende === Infinity) r.fehler.push(`die Abstimmung hängt noch 10 Minuten später (T.bid ${fmt(g.T.bid, 1)}, ${nv.changes} Gebote)`);
+  return r;
+}
+for (const szene of ['automat', 'charging']) {
+  let gebaut = 0;
+  for (let k = 0; k < 4 && gebaut < 2; k++) {
+    const r = szeneImRuf(szene, KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `${szene}, Keim ${KEIM + k}: ${f}`);
+    console.log(`  ${szene}, Keim ${KEIM + k}: Ruf bei ${fmt(r.t)} s, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, `${szene}: Lage nie gebaut`);
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);

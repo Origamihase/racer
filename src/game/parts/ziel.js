@@ -1772,11 +1772,21 @@ export class ZielPart {
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
     let line = null;
+    // (der Ruf wartet in der Sprachausgabe oft hinter einem Satz; beginnt bis dahin eine Szene – Kaugummiautomat, Laden –,
+    // entfällt er und mit ihm die Abstimmung: wortlaut null, dann onDrop. Code-Audit 11 R24-D1, 19.12.2026: onStart
+    // kehrte nur zurück – Mini Adam rief in der Szene aus, niemand stimmte ab, und die Abstimmung blieb mit ende Infinity
+    // stehen: Bis zum Ende des Streams ruhten die Gebote, nur das Bieterfenster bot noch, kein Glücksrad, kein
+    // Zwischenstopp mehr)
+    const frei = () => this.zwVote === V && !this.tv && !this.charging && !this.automat;
     const dur = this.speech.say(text, 'adam', {
       priority: true,
       stale: SYNC_CODE.stale,
+      wortlaut: () => (frei() ? text : null),
       onStart: (d) => {
-        if (this.zwVote !== V || this.tv || this.charging || this.automat) return;
+        if (!frei()) {
+          if (this.zwVote === V) this.zwVote = null;
+          return;
+        }
         this.voiceUntil = Math.max(this.voiceUntil, this.t + d + DS.quiet);
         line = this.ui.adam(text, d + 0.8);
         this.ui.toast('🗳️ Zwischenstopp? ' + V.opt.map((o, i) => `${i + 1} ${o.t.name}`).join(' · '), 'info', 'zwischen');
