@@ -655,7 +655,8 @@ export class ZielPart {
     this.burst(CHAT.ortReached, 4, 3);
     // Fürs Ankommen selbst gibt es nichts – aber der Chat feiert es mit einem Schwung Ortsspenden (Siegen: doppelt)
     const round = this.eco.round;
-    // (ein Fernziel, navi.js FERNZIEL: doppelte Ortsspenden wie in Siegen, Konfetti, und James dankt dem Bieter)
+    // (ein Fernziel, navi.js FERNZIEL: doppelte Ortsspenden wie in Siegen, und James dankt dem Bieter – Konfetti gibt es
+    // wie an jedem Ziel nur mit der gekauften Kanone, gleich unten)
     const fern = this.fern && this.fern.t === t ? this.fern : null;
     if (fern) this.fernAngekommen(fern);
     const gifts = this.eco.arrive({ double: t.special === 'siegen' || !!fern });
@@ -724,9 +725,6 @@ export class ZielPart {
     const min = Math.max(1, Math.round((this.t - fern.t0) / 60));
     this.ui.toast(`🌍 Fernziel erreicht: ${fern.t.name} nach ${min} Minuten · doppelte Ortsspenden`, 'good', 'fern');
     this.later(0.6, () => this.bot('james', `🌍 Fernziel erreicht: ${fern.t.name}! Danke an ${fern.bidder} für ${fmtEuro(fern.bid)}. Heute gibt es doppelte Ortsspenden!`));
-    this.cockpit.addConfetti(120);
-    this.audio.confetti();
-    this.later(1, () => this.chat('KONFETTI! 🎉'));
     this.burst(CHAT.ortReached, 3, 4);
   }
 

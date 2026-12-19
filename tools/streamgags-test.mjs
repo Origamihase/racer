@@ -610,7 +610,7 @@ function fakeGame(secs, { gate = true } = {}) {
   const css = read('docs/style.css');
   ok(/\.toast > \.mystery-box \{[^}]*animation: mystery-shake [^}]*mystery-pop [^}]*1\.6s/.test(css) && /\.toast > \.mystery-what \{[^}]*animation: mystery-in [^}]*1\.6s both/.test(css) && /@keyframes mystery-shake/.test(css), 'style.css: die Mysterybox wackelt nicht oder springt zur falschen Zeit auf');
   ok(MYSTERY.shake === 1.6 && MYSTERY.show > MYSTERY.shake + 3, 'Mysterybox: zu kurz zu sehen');
-  ok(M.inhalt.length >= 6 && M.inhalt.every(([k]) => ['sticker', 'sound', 'witz', 'konfetti', 'ding'].includes(k)), 'Mysterybox: Inhalt unbekannt');
+  ok(M.inhalt.length >= 6 && M.inhalt.every(([k]) => ['sticker', 'sound', 'witz', 'ding'].includes(k)), 'Mysterybox: Inhalt unbekannt');
   // kurz wie jeder Hinweis am Rand
   const longest = M.inhalt.map(([, w]) => `🎁 Mysterybox: ${w}`).sort((a, b) => chars(b) - chars(a))[0];
   ok(chars(longest) <= chars(LONGEST_NOTICE), `Mysterybox: „${longest}“ ist länger als der längste Hinweis „${LONGEST_NOTICE}“`);
@@ -943,6 +943,30 @@ function fakeGame(secs, { gate = true } = {}) {
   ok(ck.confettiNext === (next + 30) % 400, `Konfetti: Ring steht bei ${ck.confettiNext} statt ${(next + 30) % 400}`);
   Cockpit.prototype.clearConfetti.call(ck);
   ok(mesh.count === 0 && ck.confettiNext === 0, 'Konfetti: Leeren setzt den Ring nicht zurück');
+}
+
+// --- Konfetti nur aus der gekauften Kanone, an erreichten Navi-Zielen ------------------------------------------------
+// (der Eigentümer, 19.12.2026: „Konfetti wird aktuell sehr random und ohne ersichtlichen Grund eingesetzt. Auch, wenn gar
+// keine Konfetti-Kanone gekauft wurde.“ – vorher regnete es auch aus der Mysterybox, nach der Sammelaktion
+// „Konfetti-Regen im Tesla“ und beim Zuschauerrekord)
+{
+  const srcs = ['src/game/game.js', ...['ziel', 'stream', 'ereignisse', 'spur-wetter', 'spezial'].map((n) => `src/game/parts/${n}.js`), 'src/game/gags.js', 'src/game/memes.js', 'src/main.js']
+    .map((f) => [f, readFileSync(new URL('../' + f, import.meta.url), 'utf8')]);
+  const calls = srcs.flatMap(([f, t]) => [...t.matchAll(/addConfetti\(/g)].map((m) => f + ':' + t.slice(0, m.index).split('\n').length));
+  ok(calls.length === 1 && calls[0].startsWith('src/game/parts/ziel.js'), `Konfetti wird ausgelöst in ${calls.join(', ')}`);
+  const reasons = [];
+  for (const [konfetti, seed] of [[false, 3], [true, 3], [false, 8]]) {
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true, upgrades: konfetti ? { konfetti: 1 } : {} });
+    const { game } = sim;
+    const shots = [];
+    game.cockpit.addConfetti = () => shots.push({ t: game.t, arrive: game.navi.arrived && game.navi.reached });
+    sim.step(1500);
+    const arrivals = game.stats.naviReached;
+    if (!konfetti) ok(shots.length === 0, `Keim ${seed}: ${shots.length}× Konfetti ohne Kanone`);
+    else ok(shots.length === arrivals && arrivals > 0 && shots.every((x) => x.arrive), `Keim ${seed}: ${shots.length}× Konfetti mit Kanone bei ${arrivals} Ankünften`);
+    reasons.push(`${konfetti ? 'mit' : 'ohne'} Kanone: ${shots.length}× bei ${arrivals} Zielen`);
+  }
+  console.log(`  Konfetti nur aus der Kanone am Ziel: ${reasons.join(' · ')}`);
 }
 
 // --- 10d. OMI zeichnet nur, wenn man sie sieht und sich etwas ändert --------------------------------------------------
