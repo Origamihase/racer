@@ -162,6 +162,12 @@ const crash = (g, behavior) => {
     if (!hit) return null;
     pol.halt = true;
     let drin = 0;
+    // (Audit 11, Befund F2: Im Abspann zählt keine Berührung als Rempler – p.collide(e, false). Zählte sie, bekäme der
+    // Tesla nach dem Stream Dellen; die Lage maß nur, wie tief er steckt. Gezählt: Berührungen und Karosserie-Punkte)
+    const punkte = p.damage.hits;
+    let beruehrt = 0;
+    const collide = p.collide.bind(p);
+    p.collide = (e, zaehlt) => (beruehrt++, collide(e, zaehlt));
     for (let i = 0; i < 60 * 20; i++) {
       t += dt;
       schritt(dt, t, p, st.tr, wet);
@@ -169,15 +175,18 @@ const crash = (g, behavior) => {
       const lat = (pol.w + p.w) / 2 - Math.abs(pol.x - p.x);
       if (lat > 0.08) drin = Math.max(drin, lon);
     }
-    return { drin, vorn: pol.s > p.s };
+    return { drin, vorn: pol.s > p.s, beruehrt, delle: p.damage.hits - punkte };
   };
   const lagen = [[100, 0], [140, 0], [180, 0], [100, 0.5], [140, 0.5], [180, 0.5], [100, 1], [140, 1], [160, 1], [180, 1]];
   const mit = lagen.map(([v, w]) => abspann(abspannFahrt, v, w));
   const ohne = lagen.map(([v, w]) => abspann(ohneTrennen, v, w));
   const schlimmst = (L) => Math.max(...L.filter(Boolean).map((r) => r.drin));
-  console.log(`  Abspann nach der Verhaftung: der Tesla steckt höchstens ${schlimmst(mit).toFixed(2)} m im Streifenwagen (Abspann wie bisher: ${schlimmst(ohne).toFixed(2)} m)`);
+  console.log(`  Abspann nach der Verhaftung: der Tesla steckt höchstens ${schlimmst(mit).toFixed(2)} m im Streifenwagen (Abspann wie bisher: ${schlimmst(ohne).toFixed(2)} m), ${mit.reduce((a, r) => a + (r ? r.beruehrt : 0), 0)} Berührungen ohne Karosserie-Punkt`);
   ok(mit.every(Boolean), 'Abspann: In einer Lage kam der Rempler mit der Polizei gar nicht zustande');
   ok(mit.every((r) => r && r.drin <= 0.05 && r.vorn), `Abspann nach der Verhaftung: Der Tesla rollt bis zu ${schlimmst(mit).toFixed(2)} m in den Streifenwagen (${mit.map((r, i) => r && r.drin > 0.05 ? lagen[i].join(' km/h, Nässe ') : '').filter(Boolean).join('; ')})`);
+  ok(mit.every((r) => !r || r.delle === 0), `Abspann nach der Verhaftung: Berührungen kosten Karosserie-Punkte (${mit.map((r, i) => r && r.delle ? `${lagen[i].join(' km/h, Nässe ')}: ${r.delle}` : '').filter(Boolean).join('; ')})`);
+  const beruehrt = mit.reduce((a, r) => a + (r ? r.beruehrt : 0), 0);
+  ok(beruehrt >= 3, `Abspann nach der Verhaftung: nur ${beruehrt} Berührungen in allen Lagen – ob sie zählen, prüft die Lage dann nicht`);
   ok(schlimmst(ohne) > 1, `Gegenprobe Abspann: Ohne das Trennen rollt der Tesla nicht in den Streifenwagen (${schlimmst(ohne).toFixed(2)} m) – die Lage prüft nichts`);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   const ende = main.slice(main.indexOf("case 'ending':"), main.indexOf('default:', main.indexOf("case 'ending':")));
