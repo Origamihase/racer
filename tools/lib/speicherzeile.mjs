@@ -151,14 +151,20 @@ export async function speicherVollTouch(browser, seite, { NAV = { waitUntil: 'co
     await page.waitForFunction(() => __MA.menus.current === 'pause', null, { timeout: 30_000 });
     // in Spielzeit bis zum Abspann (2,6 s 'ending'): Mit echten Bildern brauchte das auf dem Server (SwiftShader, Orbit
     // im Abspann) über 120 s, die Probe lief dort ab (PR 269, 19.12.2026)
-    await page.evaluate(() => {
+    const ende = await page.evaluate(() => {
+      const vor = { state: __MA.state, menu: __MA.menus.current, paused: __MA.paused };
       __MA.menus.h.action('quit');
-      for (let i = 0; i < 600 && __MA.menus.current !== 'over'; i++) __MA.step(1 / 30, 1 / 30, false);
+      let n = 0;
+      for (; n < 600 && __MA.menus.current !== 'over'; n++) __MA.step(1 / 30, 1 / 30, false);
+      return { vor, n, state: __MA.state, menu: __MA.menus.current, over: __MA.game.over && __MA.game.over.reason };
     });
-    await page.waitForFunction(() => __MA.menus.current === 'over', null, { timeout: 120_000, polling: 250 });
+    gemessen.push(`Ende ${JSON.stringify(ende)}`);
+    if (ende.menu !== 'over') throw new Error(`nach „Stream beenden“ und ${ende.n} Schritten kein Abspann: ${JSON.stringify(ende)}`);
     await messen('over');
     await page.evaluate(() => __MA.menus.h.action('menu'));
-    await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 60_000, polling: 250 });
+    await page.waitForFunction(() => __MA.menus.current === 'title', null, { timeout: 60_000, polling: 250 }).catch(async (e) => {
+      throw new Error(`Hauptmenü aus dem Abspann: ${e.message} ${JSON.stringify(await page.evaluate(() => ({ state: __MA.state, menu: __MA.menus.current })))}`);
+    });
     await messen('title');
   } finally {
     await ctx.close();
