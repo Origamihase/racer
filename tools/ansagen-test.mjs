@@ -269,6 +269,54 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   console.log(`  Duell beim angesagten Ziel: ${done.length} Duelle, jedes Ende mit der Durchsage von Gewinner und Betrag, keine doppelt (${done.join(' · ')})`);
 }
 
+// --- „Das Rennen ist entschieden“ nur über ein Rennen, das schon lief -----------------------------------------------
+// Der Zuschlag beendet ein laufendes Rennen (Chaos, Duell, BontanaBack), und James sagt es. bidPlan ist das nächste
+// Gebot: Steht ein Rennen erst bevor (first), war noch kein Gebot davon zu sehen – dann kein Wort von einem Rennen
+// (Code-Audit 11 R20-D1, 19.12.2026: 10 von 29 Zuschlägen in 8 Streams sagten es, alle vor dem ersten Gebot des
+// Rennens; seit dem Ziel-Takt fällt der Zuschlag oft lange nach dem letzten Gebot, auch beim Fernziel gleich nach ihm).
+// Jede Art Rennen, bevorstehend und laufend, mit dem echten changeNavi und zuschlag; dazu jeder Zuschlag im Stream.
+{
+  const rennen = (g, n0) => g.log.chat.slice(n0).some((c) => /^Zuschlag für /.test(c.text) && c.text.includes('Das Rennen ist entschieden'));
+  const faelle = [];
+  for (const kind of ['duel', 'bontana', 'chaos']) {
+    for (const lief of [false, true]) {
+      const sim = makeStream({ driver: DRIVERS.zuegig, seed: 5, endless: true });
+      const { game } = sim;
+      const nv = game.navi;
+      for (let t = 0; t < 300 && !(game.auction.phase === 'offen' && nv.target && !nv.crossingLocked && nv.km > AUKTION.lock + 3); t++) sim.step(1);
+      game.eco.bids.duel = game.eco.bids.bontana = game.eco.bids.chaos = 0;
+      // das erste Gebot des Rennens steht bevor (so plant es nextBid: first, die übrigen in eco.bids)
+      game.bidPlan = { kind, first: true, increment: 20, delay: 0 };
+      game.eco.bids[kind] = 3;
+      // … und fällt (lief): danach plant nextBid sein zweites
+      if (lief) game.changeNavi(false);
+      const n0 = sim.log.chat.length;
+      game.zuschlag();
+      const r = rennen(sim, n0);
+      faelle.push(`${kind} ${lief ? 'läuft' : 'bevor'}: ${r ? 'Rennen' : '–'}`);
+      ok(r === lief, `Zuschlag, ${kind} ${lief ? 'nach seinem ersten Gebot' : 'vor seinem ersten Gebot'}: James ${r ? 'sagt' : 'sagt nicht'} „Das Rennen ist entschieden“`);
+    }
+  }
+  let n = 0;
+  let bevor = 0;
+  for (const seed of [1, 2, 7, 8]) {
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
+    const g = sim.game;
+    const z = g.zuschlag.bind(g);
+    g.zuschlag = (...a) => {
+      const first = !!g.bidPlan.first && ['duel', 'bontana', 'chaos'].includes(g.bidPlan.kind);
+      const n0 = sim.log.chat.length;
+      z(...a);
+      n++;
+      if (first) bevor++;
+      if (first) ok(!rennen(sim, n0), `Keim ${seed}, ${g.t.toFixed(0)} s: Zuschlag vor dem ersten Gebot eines ${g.bidPlan.kind}, aber James sagt „Das Rennen ist entschieden“`);
+    };
+    for (let t = 0; t < 1800 && sim.step(1); t++);
+  }
+  ok(bevor >= 3, `Rennen vor dem Zuschlag zu wenig geprüft: ${bevor} von ${n} Zuschlägen vor dem ersten Gebot eines Rennens`);
+  console.log(`  „Das Rennen ist entschieden“: ${faelle.join(' · ')}; im Stream ${bevor} von ${n} Zuschlägen vor dem ersten Gebot eines Rennens geprüft`);
+}
+
 // --- Bieterfenster und Streamende --------------------------------------------------------------------------------
 {
   const pct = (x) => (100 * x).toFixed(0) + ' %';

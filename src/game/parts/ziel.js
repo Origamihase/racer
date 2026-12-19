@@ -650,7 +650,11 @@ export class ZielPart {
     const nv = this.navi;
     const t = nv.target;
     const plan = this.bidPlan;
-    const race = this.eco.cutRace() || ((plan.kind === 'chaos' || plan.kind === 'duel' || plan.kind === 'bontana') && !plan.last);
+    // (ein Rennen läuft nur, wenn sein erstes Gebot schon fiel: bidPlan ist das nächste Gebot – mit first steht das
+    // Rennen erst bevor, kein Gebot davon war zu sehen, und James sagte „Das Rennen ist entschieden“ über keins.
+    // Code-Audit 11 R20-D1, 19.12.2026: 10 von 29 Zuschlägen in 8 Streams, alle vor dem ersten Gebot des Rennens)
+    const angesetzt = this.eco.cutRace();
+    const race = !plan.first && (angesetzt || ((plan.kind === 'chaos' || plan.kind === 'duel' || plan.kind === 'bontana') && !plan.last));
     this.auction.phase = 'fest';
     this.duel = null;
     this.audio.zuschlag();
