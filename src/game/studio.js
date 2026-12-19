@@ -30,10 +30,12 @@ export const PRAISE = { wait: 10, gap: 45, memory: 60, pause: 4 };
  * (Game.sayFrisch: „Die linke Fahrspur ist freigeschaltet.“). Ist kein Satz frisch, schweigt die Stimme lieber. Der
  * Eigentümer, 19.12.2026: „so oft soll keine Ansage wiederholt werden“ – gemessen waren bis dahin dieselben Einstiege
  * der Stimmungsansage je zwölfmal und die freigeschaltete Spur sechzehnmal je Stunde; „Wenn es so viele Wiederholungen
- * gibt, brauchen wir mehr Material aus dem Wissensarchiv.“ (die Töpfe, die dafür zu klein sind, nennt der Prüfstand
- * ansagen-test).
+ * gibt, brauchen wir mehr Material aus dem Wissensarchiv.“ Die zu kleinen Töpfe sind seitdem mit belegten Sätzen
+ * gefüllt (data.js STUDIO, „// belegt“). Denselben Anlass (why: „Das Tempo gefällt ihnen.“) nennt es höchstens alle
+ * grund Sekunden – sonst sagt es nur, wie der Chat drauf ist; gemessen kam das Tempo vorher 17- bis 27-mal je Stunde
+ * (Prüfstand taktgeber-test, Punkt 5).
  */
-export const ANSAGE = { sperre: 720 };
+export const ANSAGE = { sperre: 720, grund: 300 };
 
 /** So lange (Sekunden) darf ein Tipp aus dem Chat hinter anderen Stimmen warten, dann ist er veraltet (tipp). */
 const TIPP_STALE = 6;
@@ -60,6 +62,8 @@ export class Studio {
     this.moodT = -99;
     this.trend = null;
     this.why = null;
+    // wann jeder Anlass zuletzt genannt wurde (ANSAGE.grund)
+    this.whyT = new Map();
     this.extra = null;
     this.extraT = -99;
     this.greet = null;
@@ -196,7 +200,8 @@ export class Studio {
       // das, was die Stimmung gerade dorthin gebracht hat.
       const lv = g.eco.level;
       const dir = lv > 2 ? 'up' : lv < 2 ? 'down' : this.trend;
-      const why = dir && chance(0.75) ? g.eco.why(dir, this.why, (k) => g.causeTrue(k)) : null;
+      const frisch = (k) => !(g.t - (this.whyT.get(dir + k) ?? -Infinity) < ANSAGE.grund);
+      const why = dir && chance(0.75) ? g.eco.why(dir, this.why, (k) => g.causeTrue(k) && frisch(k)) : null;
       if (lv === 2 && this.trend) text = this.fresh(STUDIO.turn[this.trend], 'turn' + this.trend);
       else text = why ? this.fresh(STUDIO.short[lv], 'short' + lv) : this.fresh(STUDIO.levels[lv], 'level' + lv);
       this.trend = null;
@@ -208,6 +213,7 @@ export class Studio {
       if (grund) {
         text += ' ' + grund;
         this.why = why;
+        this.whyT.set(dir + why, g.t);
       }
     } else if (cheer) {
       const c = this.cheer;

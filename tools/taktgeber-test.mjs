@@ -13,10 +13,15 @@
 //    7 bis 13 Sekunden danach schreiben viele verschiedene Zuschauer dieselbe Zahl, dazu 1 bis 3 Trolle.
 // 4. Die Zahlen: vierstellig, vorn keine Null, nie viermal dieselbe Ziffer, keine doppelt im Stream, oft mit einer Drei;
 //    Trolle schreiben eine ähnliche oder andere Zahl, nie den Code.
+// 5. Genug Material (der Eigentümer: „Wenn es so viele Wiederholungen gibt, brauchen wir mehr Material aus dem
+//    Wissensarchiv.“): Das Sprachstudio schweigt höchstens einmal je Stunde, weil jeder Satz eines Topfs eben erst dran
+//    war; die Töpfe, die am häufigsten gebraucht werden, haben ihre Mindestgröße, und jede ihrer neuen Zeilen trägt im
+//    Quelltext ihren Beleg (Video-Kennung); denselben Anlass nennt es höchstens alle ANSAGE.grund Sekunden.
+import { readFileSync } from 'node:fs';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { SYNC_CODE, syncCode, trollCode } from '../src/game/synccode.js';
-import { ANSAGE } from '../src/game/studio.js';
-import { GAGS, SCHOENER_BRUNNEN, PARTYPEOPLE } from '../src/data.js';
+import { ANSAGE, Studio } from '../src/game/studio.js';
+import { GAGS, SCHOENER_BRUNNEN, PARTYPEOPLE, STUDIO } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -49,13 +54,21 @@ console.log('4. Zahlen des Sync-Codes:');
   console.log(`  2000 Codes, ${((100 * drei) / 2000).toFixed(0)} % mit einer Drei, etwa ${used.slice(0, 6).join(', ')}`);
 }
 
-// --- 1. bis 3. im Stream ---------------------------------------------------------------------------------------------
-console.log('1.–3. Streams:');
+// --- 1. bis 3. im Stream (und 5.: wann das Studio mangels Material schweigt) -------------------------------------------
+console.log('1.–3. und 5. Streams:');
 const rows = [];
+let still = 0;
+const freshOrig = Studio.prototype.fresh;
+Studio.prototype.fresh = function (list, key) {
+  const r = freshOrig.call(this, list, key);
+  if (r === null) still++;
+  return r;
+};
 for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel', 4], ['gemuetlich', 5], ['troedler', 6]]) {
   const S = makeStream({ driver: DRIVERS[drv], seed, endless: true, charge: true, live: true });
   const g = S.game;
   const name = `${drv} ${seed}`;
+  still = 0;
   const fl = [];
   let rain = 0;
   let wasRain = false;
@@ -108,9 +121,34 @@ for (const [drv, seed] of [['zuegig', 1], ['zuegig', 2], ['mittel', 3], ['mittel
     if (plan) ok(plan.antworten.filter((x) => x.troll).length >= SYNC_CODE.trolle[0] && plan.antworten.filter((x) => x.troll).every((x) => x.text !== code), `${name}: Trolle beim Code ${code}`);
   });
   ok(!L.chat.some((m) => m.name === 'Mini Adam'), `${name}: Mini Adam schreibt in den Chat`);
-  rows.push(`${name}: ${fl.length} Funklöcher, ${rain} Schauer, ${verein.length} Vereins-Momente, Codes ${codes.join('/')}, häufigster Satz ${Math.max(0, ...n.values())}×`);
+  // 5. Schweigen mangels Material, und derselbe Anlass mit Abstand (am Beispiel Tempo, dem häufigsten)
+  ok(still <= 1, `${name}: Das Sprachstudio schwieg ${still}-mal, weil ein Topf erschöpft war`);
+  const tempo = L.say.filter((x) => x.voice.startsWith('sprachstudio') && STUDIO.why.up.tempo.some((w) => x.text.endsWith(w)));
+  tempo.forEach((x, i) => i && ok(x.t - tempo[i - 1].t >= ANSAGE.grund - 1, `${name}: Tempo als Anlass nach ${(x.t - tempo[i - 1].t).toFixed(0)} s schon wieder`));
+  rows.push(`${name}: ${fl.length} Funklöcher, ${rain} Schauer, ${verein.length} Vereins-Momente, Codes ${codes.join('/')}, häufigster Satz ${Math.max(0, ...n.values())}×, Studio schwieg ${still}×, Tempo ${tempo.length}× als Anlass`);
 }
+Studio.prototype.fresh = freshOrig;
 console.log('  ' + rows.join('\n  '));
+
+// --- 5. Mindestgrößen und Belege ----------------------------------------------------------------------------------------
+console.log('5. Töpfe des Sprachstudios:');
+{
+  const groesse = [
+    ['short (je Stufe außer der Mitte)', Math.min(...[0, 1, 3, 4].map((i) => STUDIO.short[i].length)), 6],
+    ['Anlass Tempo', STUDIO.why.up.tempo.length, 8],
+    ['Anlass langsam', STUDIO.why.down.langsam.length, 8],
+    ['Gruß', STUDIO.greet.length, 8],
+    ['Dank', STUDIO.thanks.length, 10],
+  ];
+  for (const [was, n, min] of groesse) ok(n >= min, `${was}: ${n} Sätze, mindestens ${min}`);
+  // jede Zeile unter einem „// belegt:“ steht hinter einem Kommentar mit mindestens einer YouTube-Kennung
+  const src = readFileSync(new URL('../src/data.js', import.meta.url), 'utf8');
+  const block = src.slice(src.indexOf('export const STUDIO'), src.indexOf('export const DURCHSAGEN'));
+  const belege = [...block.matchAll(/\/\/ belegt(?=[: ])[^\n]*(?:\n\s*\/\/[^\n]*)*/g)].map((m) => m[0]);
+  ok(belege.length >= 6, `nur ${belege.length} Beleg-Kommentare im Sprachstudio`);
+  for (const b of belege) ok(/[\w-]{11} \(/.test(b), `Beleg ohne Video-Kennung: ${b.slice(0, 80)}`);
+  console.log(`  ${groesse.map(([w, n]) => `${w} ${n}`).join(', ')}; ${belege.length} Beleg-Kommentare`);
+}
 
 // --- 3. Im Spiel: der Code mit dem Gruß --------------------------------------------------------------------------------
 console.log('3. Sync-Code mit „Partypeople!“:');
