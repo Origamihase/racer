@@ -307,7 +307,14 @@ export class ZielPart {
         // (Hält der Wagen in der Zwischenzeit am Brunnen von Siegen, gehört das nächste Gebot zur neuen Runde)
         // (… es sei denn, in der Zwischenzeit fiel der Zuschlag: Dann setzt sich Siegen durch)
         // (… oder steht inzwischen eine Überfahrt fest – siehe oben)
-        this.later(2.2, () => (this.roundNew || this.navi.stopping || this.auction.phase !== 'offen' || this.navi.crossingLocked ? null : this.changeNavi(true)));
+        // (… und hat Mini Adam inzwischen eine Folge unterwegs begonnen (Taste B), wartet das Gegengebot, bis sie vorbei
+        // ist: Solange sie läuft, kommt kein Gebot, siehe oben. Audit 11 R12-B1, 19.12.2026: Es kam mitten in die Folge)
+        const gegen = () => {
+          if (this.roundNew || this.navi.stopping || this.auction.phase !== 'offen' || this.navi.crossingLocked) return;
+          if (this.tv) this.later(0.5, gegen);
+          else this.changeNavi(true);
+        };
+        this.later(2.2, gegen);
       } else this.changeNavi(false);
     }
   }

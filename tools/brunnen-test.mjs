@@ -554,6 +554,32 @@ const way = { offers: 0, place: '', gifts: [], arrive: 0, wayMean: 0 };
   const hint = log.filter((e) => e.k === 'toast' && e.key === 'brunnenHier');
   way.offers = hint.length;
   ok(game.wayHint && hint.length === 1 && hint[0].text.includes('Taste B'), `unterwegs: Hinweis ${hint.length}× (${hint.map((e) => e.text).join(' | ')}), wayHint ${game.wayHint}`);
+  // Siegen wird geboten, und gleich darauf beginnt die Folge unterwegs (Taste B): Das Gegengebot, 2,2 s nach Siegen
+  // geplant (ziel.js updateNavi), wartet, bis sie vorbei ist – in der Folge kommt auf keinem Weg ein Gebot (Audit 11
+  // R12-B1, 19.12.2026: Das Gegengebot kam mitten in die Folge; jeder Aufruf von overbid während der Folge fällt auf)
+  const siegen = nv.targets.find((t) => t.special === 'siegen');
+  {
+    const bt = game.bidTargets;
+    const rnd = Math.random;
+    game.bidTargets = () => [...bt.call(game), siegen];
+    Math.random = () => 0;
+    game.T.bid = 0;
+    game.bidPlan = { ...game.bidPlan, kind: 'step' };
+    game.crossWas = false;
+    try {
+      game.updateNavi(0);
+    } finally {
+      game.bidTargets = bt;
+      Math.random = rnd;
+    }
+  }
+  ok(nv.target === siegen && game.auction.phase === 'offen', `unterwegs: Gegenprobe – Siegen wird nicht geboten (${nv.target ? nv.target.name : '–'}, ${game.auction.phase})`);
+  const inTv = [];
+  const overbid = nv.overbid.bind(nv);
+  nv.overbid = (s, bidder, inc, t) => {
+    if (game.tv) inTv.push(`${t ? t.name : '–'} um ${game.t.toFixed(1)} s`);
+    return overbid(s, bidder, inc, t);
+  };
   const phase = game.auction.phase;
   const goal = nv.target;
   const n0 = albumOf(game.save).n;
@@ -590,6 +616,11 @@ const way = { offers: 0, place: '', gifts: [], arrive: 0, wayMean: 0 };
   // danach: weiterfahren; an diesem Brunnen kein zweites Mal
   for (let i = 0; i < 10; i++) game.update(DT, ctl, camera);
   ok(!game.wayOffer() && !game.wayHint && log.filter((e) => e.k === 'toast' && e.key === 'brunnenHier').length === 1, 'unterwegs: zweites Angebot am selben Brunnen');
+  ok(!inTv.length, `unterwegs: Gebot während der Folge (${inTv.join(', ')})`);
+  // … und nach der Folge kommt das Gegengebot doch (Siegen wird überboten, wie immer)
+  for (let i = 0; i < 3 * 30 && nv.target === siegen; i++) game.update(DT, ctl, camera);
+  ok(nv.target && nv.target !== siegen, `unterwegs: Nach der Folge kein Gegengebot auf Siegen (Ziel ${nv.target ? nv.target.name : '–'})`);
+  nv.overbid = overbid;
   ctl.brunnen = true;
   game.update(DT, ctl, camera);
   ok(!game.tv && albumOf(game.save).n === n0 + 1, 'unterwegs: Taste B ohne Angebot startet eine Folge');
