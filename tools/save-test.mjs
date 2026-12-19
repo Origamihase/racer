@@ -356,6 +356,7 @@ for (const [what, raw] of [
 // --- Kartendaten: die Hinweise der Höhenquellen gegen die Karte ---------------------------------------------------------
 const { nodes } = await import('../src/map/graph.js');
 const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
+const { startMemory } = await import('../src/game/gedaechtnis.js');
 {
   const cc = new Set(nodes.map((n) => n.cc));
   const north = Math.max(...nodes.map((n) => n.lat));
@@ -699,7 +700,9 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
   };
   const schlecht = [];
   for (const p of pfade) {
-    for (const v of ['viel', '5', '', null, -3, true, {}, [2], 'Infinity']) {
+    // (2,5 und „2.5“: Ein Zähler ist eine ganze Zahl – Audit 11 R11-S2, 19.12.2026: Stufe 1,5 im Shop „undefined“, 2,5
+    // Streams ließen das Sprachstudio beim Start werfen)
+    for (const v of ['viel', '5', '', null, -3, true, {}, [2], 'Infinity', 2.5, '2.5']) {
       const roh = structuredClone(DEFAULT_SAVE);
       roh.stats.runs = 4;
       roh.visits.Kassel = 1;
@@ -715,10 +718,18 @@ const { MAP_SOURCES, TERRAIN_NOTICES } = await import('../src/map/credits.js');
       const def = lies(DEFAULT_SAVE, p);
       const gut = (p[0] === 'visits' || p[0] === 'upgrades') && def === undefined ? x === undefined || (Number.isFinite(x) && x >= 0) : Number.isFinite(x) && (p[0] === 'wallet' || x >= 0);
       if (!gut) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} → ${JSON.stringify(x)}`);
+      // (Zähler: Streams, Ziele, Rempler, Besuche, Kaufstufen, Folgen, Kaugummi-Heft, Fanclub, Schreibvorgänge)
+      const zaehlt = ['stats.runs', 'stats.naviReached', 'stats.crashes', 'album.n', 'n'].includes(p.join('.')) || ['visits', 'upgrades', 'kaugummi', 'fanclub'].includes(p[0]);
+      if (zaehlt && x !== undefined && !Number.isInteger(x)) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} → ${JSON.stringify(x)} (keine ganze Zahl)`);
+      try {
+        startMemory(nach);
+      } catch (e) {
+        schlecht.push(`${p.join('.')}=${JSON.stringify(v)}: das Sprachstudio wirft beim Start (${e.message})`);
+      }
       // (ein Text mit einer Zahl gilt als die Zahl: „5“ bleibt 5, und ein Stream zählt dazu)
       if (v === '5' && p.join('.') === 'stats.runs' && nach.stats.runs !== 6) schlecht.push(`stats.runs „5“ + 1 Stream = ${JSON.stringify(nach.stats.runs)}`);
       if (v === '5' && p.join('.') === 'visits.Hanau' && nach.visits.Hanau !== 5) schlecht.push(`visits.Hanau „5“ → ${JSON.stringify(nach.visits.Hanau)}`);
-      if (nach.stats.runs !== (p.join('.') === 'stats.runs' ? (v === '5' ? 6 : 1) : 5) || nach.visits.Kassel !== 1) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} reißt Nachbarn mit: runs ${JSON.stringify(nach.stats.runs)}, Kassel ${JSON.stringify(nach.visits.Kassel)}`);
+      if (nach.stats.runs !== (p.join('.') === 'stats.runs' ? (v === '5' ? 6 : v === 2.5 || v === '2.5' ? 3 : 1) : 5) || nach.visits.Kassel !== 1) schlecht.push(`${p.join('.')}=${JSON.stringify(v)} reißt Nachbarn mit: runs ${JSON.stringify(nach.stats.runs)}, Kassel ${JSON.stringify(nach.visits.Kassel)}`);
     }
   }
   ok(!schlecht.length, `Falsche Typen in Zählern und Rekorden bleiben stehen (${schlecht.length}): ${schlecht.slice(0, 200).join('; ')}`);

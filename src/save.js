@@ -95,14 +95,18 @@ const part = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
  * bei den bekannten Feldern (def) der Standard; ein anderer Schlüssel fällt weg, wenn alle Werte Zähler sind (counters:
  * Besuche, Käufe), sonst bleibt er, wie er ist (ein neuerer Stand des Spiels hat ihn geschrieben).
  */
-const zahl = (v, stufe = false) => {
+// (Zähler sind ganze Zahlen – Audit 11 R11-S2, 19.12.2026: Eine Stufe 1,5 stand im Shop als „undefined“ und ließ sich
+// nicht kaufen, 2,5 Streams ließen das Sprachstudio beim Start werfen, und kein Stream begann. ganz: so abgerundet.)
+const zahl = (v, stufe = false, ganz = false) => {
   const x = typeof v === 'string' && v.trim() !== '' ? Number(v) : stufe && v === true ? 1 : v;
-  return Number.isFinite(x) && x >= 0 ? x : null;
+  return Number.isFinite(x) && x >= 0 ? (ganz ? Math.floor(x) : x) : null;
 };
+/** Die Zähler in stats (ganze Zahlen; reiseKm nicht). */
+const GANZ = new Set(['runs', 'naviReached', 'crashes']);
 function cleanZahlen(raw, def, counters = false) {
   const out = { ...def };
   for (const [k, v] of Object.entries(part(raw))) {
-    const x = zahl(v, counters);
+    const x = zahl(v, counters, counters || (def === DEFAULT_SAVE.stats && GANZ.has(k)));
     if (x !== null) out[k] = x;
     else if (!(k in def) && !counters) out[k] = v;
   }
