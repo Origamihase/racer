@@ -625,8 +625,15 @@ export class ZielPart {
     this.onMood('curious', 1);
     if (t.note) this.ui.toast('📍 ' + t.note, 'info', 'navi');
     if (nv.wende) this.later(3.5, () => nv.target === t && this.ui.toast('↩️ Navi: „Bitte wenden“ – über die nächste Ausfahrt', 'warn', 'navi'));
-    // die nächste Bieterrunde plant sich neu: mit der Fahrzeit zum neuen Ziel (das geplante Gebot entfällt, es fiel nie:
-    // Die Takt-Leiter steigt nicht um seine Stufe – Code-Audit 11 R22-D1)
+    // Ein Rennen, das erst bevorsteht (bidPlan.first: Bieterduell, BontanaBacks Auftritt, Bieter-Chaos), bleibt geplant
+    // und beginnt nach dem Rad, wenn seine Pause um ist (updateRad hielt sie mindestens bis zum Stehen an) – mit seinem
+    // Auftakt, und wer vorn lag, verteidigt das Ziel des Rads. Entscheidung des Eigentümers 19.12.2026, Code-Audit 11
+    // R29-G-Antwort-j („beginnt danach, entfällt nicht“). Ein neuer Plan ließe es ohne Auftakt weiterlaufen: economy.js
+    // hat seine Gebote schon gezählt (bids.duel, bids.bontana), und ein alter g.duel stellte die Bieter.
+    const plan = this.bidPlan;
+    if (plan.first && (plan.kind === 'duel' || plan.kind === 'bontana' || plan.kind === 'chaos')) return;
+    // sonst plant sich die nächste Bieterrunde neu: mit der Fahrzeit zum neuen Ziel (das geplante Gebot entfällt, es fiel
+    // nie: Die Takt-Leiter steigt nicht um seine Stufe – Code-Audit 11 R22-D1)
     this.bidPlan = this.eco.nextBid({ bid: nv.bid, drive: nv.driveSecs(), opening: nv.opening, entfaellt: true });
     this.T.bid = this.bidPlan.delay;
   }

@@ -579,15 +579,16 @@ export class Memes {
     // (g.crossWas: Die Sperre einer Überfahrt fiel eben erst – ziel.js updateNavi läuft nach den Memes und setzt dann
     // auch dem Glücksrad die frische Pause drüben, Audit 11 R13-U1)
     if (g.auction.phase !== 'offen' || !nv.target || nv.stopping || nv.bid < RAD.minBid || nv.crossingLocked || g.crossWas || this.scene()) return;
-    // (nicht mitten in einem Rennen: Bieter-Chaos; ein Bieterduell oder BontanaBack nur, solange es läuft – g.duel
-    // bleibt nach dem Duell bis zum Zuschlag gesetzt, ist es entschieden, darf das Rad in derselben Runde wieder drehen:
-    // dieselbe Regel wie für die Zwischenstopp-Abstimmung, ziel.js duellLaeuft. Entscheidung des Eigentümers 19.12.2026,
-    // Code-Audit 11 R27-G-Antwort-a)
-    // (… und nicht, wenn ein Rennen gleich beginnt, bidPlan.first: wheelTarget plant das nächste Gebot neu, und sein
-    // Auftakt – „Bieterduell: A gegen B“, BontanaBacks Einstieg – fiele weg, der Rest liefe ohne ihn)
-    // (auch nicht, wenn gleich ein festes Gegengebot kommt: Siegen hält das nächste Gebot mit T.bid = 99 an)
-    const plan = g.bidPlan;
-    if (g.duellLaeuft() || plan.kind === 'chaos' || (plan.first && (plan.kind === 'duel' || plan.kind === 'bontana')) || g.T.bid > 90) return;
+    // (nicht mitten in einem Rennen, ziel.js rennenLaeuft: Bieter-Chaos; ein Bieterduell oder BontanaBack nur, solange es
+    // läuft – g.duel bleibt nach dem Duell bis zum Zuschlag gesetzt, ist es entschieden, darf das Rad in derselben Runde
+    // wieder drehen: für Duelle dieselbe Regel wie für die Zwischenstopp-Abstimmung, ziel.js duellLaeuft. Entscheidung
+    // des Eigentümers 19.12.2026, Code-Audit 11 R27-G-Antwort-a)
+    // (Ein Rennen, das erst bevorsteht – bidPlan.first –, hält das Rad nicht auf: Es beginnt nach dem Rad, wheelTarget
+    // lässt es stehen. Eine lange Pause bis zum nächsten Gebot auch nicht. Entscheidung des Eigentümers 19.12.2026,
+    // Code-Audit 11 R29-G-Antwort-j; bis dahin hielten beide das Rad auf – seit dem Ziel-Takt fast immer, T.bid > 90 –
+    // und in einer halben Stunde drehte kein Rad)
+    // (nicht, solange das feste Gegengebot auf Siegen aussteht: ziel.js updateNavi, siegenGegen)
+    if (g.rennenLaeuft() || g.siegenGegen) return;
     // (auch nicht, während der Chat über einen Zwischenstopp abstimmt: Das Ziel der Runde bleibt, bis er gewählt hat –
     // ziel.js zwischenTick, Code-Audit 11 R23-D2)
     if (g.zwVote) return;
