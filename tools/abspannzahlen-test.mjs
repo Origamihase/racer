@@ -9,6 +9,7 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { thanksGroups } from '../src/ui/abspann.js';
 import { fmtNum } from '../src/util.js';
 import { drawQuote } from '../src/ui/quotechart.js';
+import { readFileSync, readdirSync } from 'node:fs';
 
 let fails = 0;
 let checks = 0;
@@ -94,6 +95,87 @@ for (const S of STREAMS) {
     ok(row && kurve === row[1], `Keim ${R.seed}: Statistik „Zuschauer-Spitze ${row && row[1]}“, an der Kurve „Spitze ${kurve}“`);
   }
   console.log(`2. Zuschauer-Spitze: ${[...runs, ...kurz].map((R) => `Keim ${R.seed} ${fmtNum(R.o.peakViewers)}`).join(' · ')}`);
+}
+
+// --- 3. Geld, das schon feststeht, bucht auch ein Stream, der gleich danach endet ---------------------------------------
+// (Code-Audit 11 R26-Z3, 19.12.2026: Nach end() läuft die Warteschlange des Spiels nicht mehr. Die Rundenzeile am Ziel
+// nannte „Einnahmen +3.034 €“ samt der Ortsspenden, die in den Sekunden danach kommen – „Stream beenden“ in der Folge,
+// und der Abspann buchte rund 130 € davon nie; ebenso „🎲 Wette gewonnen! … zahlt 10 €“, „Keine Lava! … legt 25 € drauf“,
+// ein erledigter Job mit dem Betrag daneben. Jetzt steht solches Geld als laterGeld in der Warteschlange: end() bucht
+// es, der Zwischenstand (interim, für Neustart und Neuladen) zählt es mit.)
+{
+  // a) Klasse im Quelltext: Jede Spende, die später kommt (later … donate), ist laterGeld – außer, ihr Betrag steht
+  //    erst mit der Zahlung fest oder sie hängt an etwas, das erst noch geschehen muss (dann steht der Grund dabei)
+  const AUSNAHMEN = [/laneDonation\(\)/, /gt\.openAt = g\.t/];
+  const dateien = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(new URL(dir, import.meta.url), { withFileTypes: true })) {
+      if (e.isDirectory()) walk(dir + e.name + '/');
+      else if (e.name.endsWith('.js')) dateien.push(dir + e.name);
+    }
+  };
+  walk('../src/game/');
+  let spaeter = 0;
+  for (const f of dateien) {
+    const text = readFileSync(new URL(f, import.meta.url), 'utf8');
+    for (const m of text.matchAll(/\.later\(/g)) {
+      // das Argument bis zur schließenden Klammer
+      let tiefe = 1;
+      let i = m.index + m[0].length;
+      for (; i < text.length && tiefe > 0; i++) tiefe += text[i] === '(' ? 1 : text[i] === ')' ? -1 : 0;
+      const arg = text.slice(m.index, i);
+      if (!/\bdonate\(/.test(arg)) continue;
+      spaeter++;
+      const zeile = text.slice(0, m.index).split('\n').length;
+      ok(AUSNAHMEN.some((r) => r.test(arg)), `${f.slice(3)}:${zeile}: Spende über later statt laterGeld – endet der Stream vorher, bucht sie niemand`);
+    }
+  }
+  ok(spaeter === AUSNAHMEN.length, `${spaeter} Spenden über later, erwartet die ${AUSNAHMEN.length} Ausnahmen`);
+
+  // b) Ankunft am Ziel: die Rundenzeile, eine Sekunde später „Stream beenden“ (und vorher der Zwischenstand)
+  let geprueft = 0;
+  for (const seed of [1, 2, 4]) {
+    const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
+    const g = sim.game;
+    const gifts = [];
+    const arrive = g.eco.arrive.bind(g.eco);
+    g.eco.arrive = (o) => {
+      const out = arrive(o);
+      gifts.push(...out);
+      return out;
+    };
+    const rechnung = () => sim.log.toast.find((x) => x.key === 'rechnung');
+    while (!rechnung() && g.t < 1800 && sim.step(0.1));
+    if (!rechnung()) continue;
+    sim.step(1);
+    // (was von den Ortsspenden beim Ende noch aussteht)
+    const offen = gifts.reduce((a, v) => a + v, 0) - (g.breakdown.Ortsspenden || 0);
+    const zw = g.interim();
+    g.end('quit');
+    const o = g.over;
+    const soll = Math.round(gifts.reduce((a, v) => a + v, 0) * 100);
+    const gebucht = Math.round((o.breakdown.Ortsspenden || 0) * 100);
+    if (offen > 0.005) geprueft++;
+    ok(gebucht === soll, `Keim ${seed}: Ortsspenden der Ankunft ${soll / 100} €, im Abspann ${gebucht / 100} € („${rechnung().text}“, beim Ende standen ${offen.toFixed(2)} € aus)`);
+    ok(Math.round(zw.money * 100) === Math.round(o.money * 100), `Keim ${seed}: Zwischenstand ${zw.money} €, Abspann ${o.money} €`);
+    ok(!g.queue.some((q) => q.geld > 0), `Keim ${seed}: Nach dem Ende steht noch Geld in der Warteschlange`);
+  }
+  ok(geprueft >= 2, `Nur ${geprueft} Streams endeten, während Ortsspenden ausstanden (der Fall prüft nichts)`);
+
+  // c) eine gewonnene Spontan-Wette, gleich danach „Stream beenden“
+  {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+    const g = sim.game;
+    sim.step(60);
+    g.wetten.bet = { kind: 'haarscharf', name: 'Prüfstand', stake: 10, text: '2× haarscharf überholen' };
+    g.wetten.finish('won');
+    const zw = g.interim();
+    g.end('quit');
+    const toast = sim.log.toast.find((x) => /Wette gewonnen! Prüfstand zahlt/.test(x.text));
+    ok(toast && g.over.breakdown.Wetten === 10, `Wette: „${toast && toast.text}“, im Abspann unter Wetten ${g.over.breakdown.Wetten ?? 0} €`);
+    ok(Math.round(zw.money * 100) === Math.round(g.over.money * 100), `Wette: Zwischenstand ${zw.money} €, Abspann ${g.over.money} €`);
+  }
+  console.log(`3. Geld nach dem Ende: ${dateien.length} Dateien, ${spaeter} Spenden über later (Ausnahmen mit Grund); ${geprueft} Streams endeten mit ausstehenden Ortsspenden`);
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

@@ -621,6 +621,39 @@ export class Game {
     this.queue.push({ at: this.t + delay, fn });
   }
 
+  /**
+   * Geld, das schon feststeht (euro), kommt mit seiner Zeile etwas später – die Ortsspenden der Runde, eine gewonnene
+   * Wette, ein gehaltenes Versprechen: Endet der Stream vorher, bucht end() es noch (zahltAus), und der Zwischenstand
+   * (interim) zählt es mit. (Code-Audit 11 R26-Z3, 19.12.2026: Nach end() läuft die Warteschlange nicht mehr – die
+   * Rundenzeile hatte „Einnahmen +3.034 €“ samt Ortsspenden gezeigt, der Rand „Wette gewonnen! … zahlt 10 €“, der
+   * Abspann buchte sie nie.)
+   */
+  laterGeld(delay, euro, fn) {
+    this.queue.push({ at: this.t + delay, fn, geld: euro });
+  }
+
+  /** Was laterGeld noch zahlen wird (Euro). */
+  get geldOffen() {
+    let sum = 0;
+    for (const q of this.queue) if (q.geld > 0) sum += q.geld;
+    return sum;
+  }
+
+  /** Das Geld der Warteschlange jetzt buchen (end): jede Zahlung kommt dran, auch wenn eine davor wirft. */
+  zahltAus() {
+    for (let k = 0; k < 4 && this.queue.some((q) => q.geld > 0); k++) {
+      const due = this.queue.filter((q) => q.geld > 0);
+      this.queue = this.queue.filter((q) => !(q.geld > 0));
+      for (const q of due) {
+        try {
+          q.fn();
+        } catch (e) {
+          reportError(e, 'Bild');
+        }
+      }
+    }
+  }
+
   chat(text, name = viewerName(), opts = {}) {
     if (!text) return; // (kein Satz des Vorrats passte gerade: chatLine)
     // Mitglieder des 1. FC Brunnen-Fanclubs tragen ihr Abzeichen (parts/spezial.js)
@@ -892,7 +925,7 @@ export class Game {
    */
   thrill(kind, what) {
     const v = this.eco.thrill(kind);
-    if (v) this.later(rand(0.9, 2), () => this.donate(viewerName(), v, what));
+    if (v) this.laterGeld(rand(0.9, 2), v, () => this.donate(viewerName(), v, what));
   }
 
   // ------------------------------------------------------------------------
@@ -1323,6 +1356,8 @@ export class Game {
     this.akku.cutShort();
     // mitten am Kaugummiautomaten: Bezahlt ist, was gezogen ist
     this.kaugummi.cutShort();
+    // Geld, das schon feststeht und nur auf seine Zeile wartet (laterGeld), kommt noch in die Kasse
+    this.zahltAus();
     const km = p.s / 1000; // der Beruf des Tages richtet sich nach den Metern der Straße (keine Zahl auf dem Schirm)
     this.over = {
       reason,
@@ -1380,7 +1415,8 @@ export class Game {
     // der Strom eines laufenden Ladestopps (end bucht ihn so, Akku.cutShort)
     open += this.akku.openCharge();
     return {
-      money: Math.round((this.money - open) * 100) / 100,
+      // (… und dazu das Geld, das schon feststeht und end noch bucht: laterGeld)
+      money: Math.round((this.money - open + this.geldOffen) * 100) / 100,
       distance: this.odometer,
       peakViewers: Math.round(this.peakViewers),
       naviReached: this.stats.naviReached,

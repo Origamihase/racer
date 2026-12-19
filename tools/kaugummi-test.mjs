@@ -124,6 +124,7 @@ function host({ name = 'Borken (Hessen)', wallet = 0, money = 10, seed = 7 } = {
     },
     chat: (text, who) => log.chat.push({ text, who }),
     later: (d, fn) => timers.push([g.t + d, fn]),
+    laterGeld: (d, euro, fn) => timers.push([g.t + d, fn]),
     donate: (who, v, what, o) => log.donate.push({ who, v, o }),
     eco: { cheer: (k) => log.cheer.push(k) },
     hornKey: () => 'Leertaste',

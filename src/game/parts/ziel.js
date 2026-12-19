@@ -765,7 +765,7 @@ export class ZielPart {
     else if (dz <= -3 && zv < ZUFRIEDEN.happy) this.later(2.6, () => this.chat(this.chatLine(CHAT.schneller)));
     // bis hier steht die letzte Ortsspende spätestens im Chat (ein „5 Cent“-Angebot zum Ziel kommt erst danach)
     this.cent5.arrivedT = this.t + 2.4 + (gifts.length - 1) * 1.1;
-    gifts.forEach((v, i) => this.later(1.8 + i * 1.1 + rand(0, 0.6), () => {
+    gifts.forEach((v, i) => this.laterGeld(1.8 + i * 1.1 + rand(0, 0.6), v, () => {
       // kurz gehalten, es kommen ja mehrere hintereinander: „Ortsspende von …: 5,00 €“
       const name = viewerName();
       this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: `Ortsspende von ${name}: ${fmtCent(v)}` });
@@ -1145,7 +1145,7 @@ export class ZielPart {
     this.onMood('happy', 0.4);
     this.startBrunnenTV({ place: o.place, name: p.name, goal: goalName(p) }, o.sec, { way: true });
     const gifts = this.eco.wayGifts();
-    gifts.forEach((v, i) => this.later(TV.chat + 1.6 + i * 1.3, () => {
+    gifts.forEach((v, i) => this.laterGeld(TV.chat + 1.6 + i * 1.3, v, () => {
       const name = viewerName();
       this.donate(name, v, 'Brunnenspende', { label: 'Brunnenspenden', line: `Brunnenspende von ${name}: ${fmtCent(v)}` });
     }));
@@ -1939,7 +1939,7 @@ export class ZielPart {
     this.audio.jingle();
     this.ui.naviNews();
     this.burst(ZWISCHEN_TEXT.da, 2, 2.5);
-    this.eco.zwischenGifts(ZWISCHEN.gifts).forEach((v, i) => this.later(1.8 + i * 1.1 + rand(0, 0.6), () => {
+    this.eco.zwischenGifts(ZWISCHEN.gifts).forEach((v, i) => this.laterGeld(1.8 + i * 1.1 + rand(0, 0.6), v, () => {
       const name = viewerName();
       this.donate(name, v, 'Ortsspende', { label: 'Ortsspenden', line: `Ortsspende von ${name}: ${fmtCent(v)}` });
     }));

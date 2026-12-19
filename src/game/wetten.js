@@ -266,7 +266,7 @@ export class Wetten {
       g.chat(this.pick(WETTEN_LINES.verloren), b.name, badge);
       g.eco.cheer('wetteGewonnen');
       g.onMood('proud', 1);
-      g.later(1.2, () => g.donate(b.name, b.stake, '', { label: 'Wetten', line: fillTemplate(this.pick(WETTEN_LINES.zahlt), { name: b.name, betrag: fmtEuro(b.stake), text: b.text }) }));
+      g.laterGeld(1.2, b.stake, () => g.donate(b.name, b.stake, '', { label: 'Wetten', line: fillTemplate(this.pick(WETTEN_LINES.zahlt), { name: b.name, betrag: fmtEuro(b.stake), text: b.text }) }));
       g.studio.praise('wette', { name: b.name });
       return;
     }

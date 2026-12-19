@@ -248,7 +248,7 @@ export class StreamPart {
       case 'clean':
         // eine volle Minute ohne Kratzer: Das fällt auch dem Chat auf
         if (chance(0.5)) this.chat(this.chatLine(CHAT.clean));
-        if (e.amount) this.later(rand(0.9, 2), () => this.donate(viewerName(), e.amount, 'sauberes Fahren'));
+        if (e.amount) this.laterGeld(rand(0.9, 2), e.amount, () => this.donate(viewerName(), e.amount, 'sauberes Fahren'));
         break;
       case 'level':
         // die Stimmung ist deutlich umgeschlagen: Das Sprachstudio sagt es bald an (frühestens eine halbe Minute nach
@@ -528,7 +528,7 @@ export class StreamPart {
           this.chat(pick(CHAT.fiveJobs));
           // Geld gibt es, weil jemand genau das versprochen hat – und Wort hält
           this.eco.cheer('challenge');
-          this.later(1, () => this.donate(j.pledger, j.pledge, '', { label: 'Challenges', line: `${j.pledger} hält Wort: ${fmtCent(j.pledge)} für »${j.text}«` }));
+          this.laterGeld(1, j.pledge, () => this.donate(j.pledger, j.pledge, '', { label: 'Challenges', line: `${j.pledger} hält Wort: ${fmtCent(j.pledge)} für »${j.text}«` }));
           this.fiveJobDone(j);
         }
       }
@@ -541,10 +541,11 @@ export class StreamPart {
       // Kam der letzte Job mit einer Ankunft (Navi-Ziel, Ladepark), gehört das Banner erst dem Ziel – die Feier für alle
       // fünf folgt, wenn es durch ist, statt es gleich wieder zu verdrängen
       const wait = last && (last.stat === 'naviReached' || last.stat === 'parkCharges') ? 3.6 : 0;
-      this.later(wait, () => {
+      // (die Feier trägt das Versprechen für alle fünf: Endet der Stream vorher, bucht end() beides, laterGeld)
+      this.laterGeld(wait, A.pledge, () => {
         this.bot('victoria', 'You had 5 Jobs – und alle erledigt! 🏆');
         this.onMood('proud', 1);
-        this.later(2.4, () => this.donate(A.pledger, A.pledge, '', { label: 'Challenges', line: `${A.pledger} hatte ${fmtBetrag(A.pledge)} auf alle fünf Jobs gesetzt – und zahlt mit Freuden!` }));
+        this.laterGeld(2.4, A.pledge, () => this.donate(A.pledger, A.pledge, '', { label: 'Challenges', line: `${A.pledger} hatte ${fmtBetrag(A.pledge)} auf alle fünf Jobs gesetzt – und zahlt mit Freuden!` }));
         this.audio.record();
         this.ui.jobDone();
         // die Kanalpunkte-Wette: Ja gewinnt, und Mini Adam bedankt sich (0V_p1Y-0-hQ 27:24)

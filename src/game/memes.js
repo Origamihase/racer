@@ -464,7 +464,7 @@ export class Memes {
     this.say(this.pick(WALTE.gefunden));
     const name = this.name();
     const amount = Math.round(this.between(...WALTE_RULE.reward));
-    g.later(1.2, () => g.donate(name, amount, 'Walte gefunden', { line: fillTemplate(WALTE.james, { name, betrag: fmtCent(amount) }) }));
+    g.laterGeld(1.2, amount, () => g.donate(name, amount, 'Walte gefunden', { line: fillTemplate(WALTE.james, { name, betrag: fmtCent(amount) }) }));
   }
 
   /** Ein Ladestopp beginnt (akku.js): Pizzaautomat (defekt), Wischwasser nachfüllen, Physalis am Obststand. */

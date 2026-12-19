@@ -201,7 +201,7 @@ export class Lava {
       g.burst(LAVA_TEXTE.geschafft, 3, 2);
       g.eco.cheer('funny');
       g.onMood('proud', 1);
-      g.later(1.2, () => g.donate(L.name, bonus, '', { label: 'Aktionen', line: `${L.name} hat ${fmtEuro(bonus)} gespendet: ${LAVA_TEXTE.jubel}!` }));
+      g.laterGeld(1.2, bonus, () => g.donate(L.name, bonus, '', { label: 'Aktionen', line: `${L.name} hat ${fmtEuro(bonus)} gespendet: ${LAVA_TEXTE.jubel}!` }));
     } else {
       this.stats.lost++;
       g.ui.toast('🌋 Lava! Mini Adam war nicht auf der Brücke', 'info', 'lava');

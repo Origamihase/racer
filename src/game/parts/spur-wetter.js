@@ -86,6 +86,7 @@ export class SpurWetterPart {
     // läuft wie immer)
     if (!this.sayFrisch(BOARD.leftLane, 'happy')) this.ui.toast('🟢 Linke Spur freigeschaltet', 'good', 'spur');
     this.audio.chime();
+    // (der Betrag steht erst mit der Zahlung fest – kein laterGeld, Game.laterGeld)
     this.later(0.2, () => this.donate(L.donor, this.eco.laneDonation(), 'Linke Spur freischalten', { label: 'Aktionen' }));
     this.burst(CHAT.leftLane, 3, 3);
     this.dsMoment('links');
