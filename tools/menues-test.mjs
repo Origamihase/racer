@@ -246,6 +246,27 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
       ok(r.length > 0 && r.every((x) => chips(x.keys).includes(ctl.keyName(c))), `${name}: Übersicht „${r.map((x) => x.text).join(', ')}“ nennt ${c} nicht als „${ctl.keyName(c)}“ (${r.map((x) => x.keys.join(' | ')).join(' / ')})`);
       ok(ctl.deviceKey(a, 'keyboard') === ctl.keysOf(a)[0], `${name}: Tipp zu ${a} nennt „${ctl.deviceKey(a, 'keyboard')}“`);
     }
+    // „So steuerst du“ mit Tastatur (drive-hint.js hintRows): jede Tastenkappe ist der Name einer Taste, die die Aktion
+    // ihrer Zeile auslöst, in dieser Belegung (Code-Audit 11 R29-E3, 19.12.2026: dort standen die US-Namen fest – auf
+    // AZERTY „A D“ und „W“, während der Titel „ZQSD“ sagte)
+    {
+      const { hintRows } = await import('../src/ui/drive-hint.js');
+      const AKTION = { lenken: ['left', 'right'], Strom: ['gas'], Bremse: ['brake'], Kamera: ['camera'], Pause: ['pause'], Hupe: ['horn'] };
+      let kappen = 0;
+      for (const ds of [{ tipLane: false }, { tipLane: true }]) {
+        for (const [k, text, , ...more] of hintRows('keyboard', ds)) {
+          for (const [kk, tt] of [[k, text], ...more]) {
+            const akt = AKTION[tt];
+            const namen = new Set(Object.keys(ACTIONS).filter((c) => akt?.includes(ACTIONS[c])).map(ctl.keyName));
+            for (const kap of kk.filter((x) => x !== '/' && x !== 'oder')) {
+              kappen++;
+              ok(akt && namen.has(kap), `${name}: „So steuerst du“, Zeile „${tt}“: Taste „${kap}“ löst ${akt ? akt.join('/') : 'nichts Bekanntes'} nicht aus (dort: ${[...namen].join(' ')})`);
+            }
+          }
+        }
+      }
+      ok(kappen >= 20, `„So steuerst du“: nur ${kappen} Tastenkappen geprüft`);
+    }
     const hinweis = titelHinweis();
     // (vier Buchstaben am Stück wie „WASD“, sonst mit Abstand: „, A O E“)
     const vier = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map((c) => L[c].toUpperCase());
