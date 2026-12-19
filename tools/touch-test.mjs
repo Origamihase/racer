@@ -76,5 +76,38 @@ for (const mode of ['wischen', 'tasten']) {
   check(`${mode}: Pedale, Lenkknöpfe, Lenkfläche und Knöpfe am Rand geprüft`, n >= TOUCH_BUTTONS.length + 6, `${n} Elemente`);
 }
 
+// --- 2. Ein Knopf ist erst los, wenn der letzte Finger sich hebt (Audit 11, R6-H3) ----------------------------------
+// Zwei Finger auf demselben Pedal oder Lenkknopf: Hebt sich der erste, drückt der zweite weiter. Jede Art des Hebens
+// (pointerup, pointercancel, lostpointercapture – die kommt nach pointerup noch einmal für denselben Finger), und
+// nach dem Zurücksetzen (Pause, Drehen) hält kein Finger von vorher den Knopf.
+section('2. Zwei Finger auf einem Knopf');
+{
+  const { input, tc } = build();
+  tc.configure({ touchMode: 'tasten', cruise: false });
+  const held = (k) => (k === 'left' ? input.sk.dir === -1 : k === 'right' ? input.sk.dir === 1 : input.touch[k]);
+  const btn = { left: tc.left, right: tc.right, gas: tc.gas, brake: tc.brake };
+  for (const [k, b] of Object.entries(btn)) {
+    for (const lift of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      fire(b, 'pointerdown', { pointerId: 11 });
+      fire(b, 'pointerdown', { pointerId: 12 });
+      fire(b, lift, { pointerId: 11 });
+      if (lift === 'pointerup') fire(b, 'lostpointercapture', { pointerId: 11 });
+      check(`${k}: erster von zwei Fingern hebt sich (${lift}) – noch gedrückt`, held(k) && b.classList.contains('down'));
+      fire(b, lift, { pointerId: 12 });
+      check(`${k}: auch der zweite hebt sich (${lift}) – los`, !held(k) && !b.classList.contains('down'));
+    }
+    // Zurücksetzen mit einem Finger auf dem Knopf, danach drückt ein neuer: Das Heben des alten lässt ihn nicht los,
+    // das des neuen schon
+    fire(b, 'pointerdown', { pointerId: 21 });
+    tc.reset();
+    check(`${k}: Zurücksetzen lässt los`, !held(k));
+    fire(b, 'pointerdown', { pointerId: 22 });
+    fire(b, 'pointerup', { pointerId: 21 });
+    check(`${k}: Finger von vor dem Zurücksetzen hebt sich – der neue drückt weiter`, held(k));
+    fire(b, 'pointerup', { pointerId: 22 });
+    check(`${k}: neuer Finger hebt sich – los`, !held(k));
+  }
+}
+
 console.log(`\n${checks} Prüfungen, ${fails} Fehler`);
 process.exit(fails ? 1 : 0);
