@@ -24,6 +24,19 @@ export const STUDIO_HOST = [
  */
 export const PRAISE = { wait: 10, gap: 45, memory: 60, pause: 4 };
 
+/**
+ * Derselbe Satz kommt höchstens alle sperre Sekunden (fünfmal je Stunde): beim Sprachstudio jeder Satz seiner Töpfe
+ * (fresh; ein Dank oder Gruß mit Namen kommt trotzdem, mit der Vorlage, die am längsten her ist), bei OMI die Sätze, die oft kämen
+ * (Game.sayFrisch: „Die linke Fahrspur ist freigeschaltet.“). Ist kein Satz frisch, schweigt die Stimme lieber. Der
+ * Eigentümer, 19.12.2026: „so oft soll keine Ansage wiederholt werden“ – gemessen waren bis dahin dieselben Einstiege
+ * der Stimmungsansage je zwölfmal und die freigeschaltete Spur sechzehnmal je Stunde; „Wenn es so viele Wiederholungen
+ * gibt, brauchen wir mehr Material aus dem Wissensarchiv.“ Die zu kleinen Töpfe sind seitdem mit belegten Sätzen
+ * gefüllt (data.js STUDIO, „// belegt“). Denselben Anlass (why: „Das Tempo gefällt ihnen.“) nennt es höchstens alle
+ * grund Sekunden – sonst sagt es nur, wie der Chat drauf ist; gemessen kam das Tempo vorher 17- bis 27-mal je Stunde
+ * (Prüfstand taktgeber-test, Punkt 5).
+ */
+export const ANSAGE = { sperre: 720, grund: 300 };
+
 /** So lange (Sekunden) darf ein Tipp aus dem Chat hinter anderen Stimmen warten, dann ist er veraltet (tipp). */
 const TIPP_STALE = 6;
 
@@ -49,11 +62,15 @@ export class Studio {
     this.moodT = -99;
     this.trend = null;
     this.why = null;
+    // wann jeder Anlass zuletzt genannt wurde (ANSAGE.grund)
+    this.whyT = new Map();
     this.extra = null;
     this.extraT = -99;
     this.greet = null;
     this.mark = 500;
     this.used = {};
+    // wann jeder feste Satz zuletzt dran war (fresh, ANSAGE)
+    this.gesagt = new Map();
     this.voices = 0;
     this.until = 0;
     // ein gelungenes Manöver, das es gleich lobt (praise), und wann es zuletzt eins gelobt hat
@@ -183,20 +200,27 @@ export class Studio {
       // das, was die Stimmung gerade dorthin gebracht hat.
       const lv = g.eco.level;
       const dir = lv > 2 ? 'up' : lv < 2 ? 'down' : this.trend;
-      const why = dir && chance(0.75) ? g.eco.why(dir, this.why, (k) => g.causeTrue(k)) : null;
+      const frisch = (k) => !(g.t - (this.whyT.get(dir + k) ?? -Infinity) < ANSAGE.grund);
+      const why = dir && chance(0.75) ? g.eco.why(dir, this.why, (k) => g.causeTrue(k) && frisch(k)) : null;
       if (lv === 2 && this.trend) text = this.fresh(STUDIO.turn[this.trend], 'turn' + this.trend);
       else text = why ? this.fresh(STUDIO.short[lv], 'short' + lv) : this.fresh(STUDIO.levels[lv], 'level' + lv);
-      if (why) {
-        text += ' ' + this.fresh(STUDIO.why[dir][why], dir + why);
-        this.why = why;
-      }
       this.trend = null;
       this.moodT = g.t;
       this.due = rand(52, 72);
+      // (war jeder Satz dieser Stufe eben erst dran, schweigt es diesmal: ANSAGE)
+      if (text === null) return;
+      const grund = why ? this.fresh(STUDIO.why[dir][why], dir + why) : null;
+      if (grund) {
+        text += ' ' + grund;
+        this.why = why;
+        this.whyT.set(dir + why, g.t);
+      }
     } else if (cheer) {
       const c = this.cheer;
-      text = c.text || fillTemplate(this.fresh(c.pool, 'praise' + c.kind), c.vars);
+      const satz = c.text || this.fresh(c.pool, 'praise' + c.kind);
       this.cheer = null;
+      if (satz === null) return;
+      text = c.text || fillTemplate(satz, c.vars);
       this.cheerT = g.t;
       // (die Stimmungsansage wartet danach einen Moment, damit nicht Satz an Satz kommt)
       this.due = Math.max(this.due, 10);
@@ -300,11 +324,23 @@ export class Studio {
   /** Ein Satz aus der Liste, aber keiner der beiden zuletzt gesagten (key: je Liste ein Gedächtnis). */
   fresh(list, key) {
     const used = this.used[key] || (this.used[key] = []);
-    // (nur Sätze, die gerade stimmen: FACTS – und davon einer, der nicht eben erst dran war)
+    // (nur Sätze, die gerade stimmen: FACTS – und davon einer, der nicht eben erst dran war; jeder höchstens alle
+    // ANSAGE.sperre Sekunden. Ist keiner so lange her: ein fester Satz ohne Namen oder Betrag gar nicht – null, das Studio
+    // schweigt lieber –, einer mit Namen (Dank, Gruß: Den Anlass gibt es wirklich) der, der am längsten her ist)
+    const t = this.g.t;
+    const when = (n) => this.gesagt.get(list[n]) ?? -Infinity;
     const fit = list.map((_, n) => n).filter((n) => this.g.fits(list[n]));
-    const i = pick(fit.filter((n) => !used.includes(n))) ?? pick(fit);
+    const frisch = fit.filter((n) => !(t - when(n) < ANSAGE.sperre));
+    let i;
+    if (frisch.length) i = pick(frisch.filter((n) => !used.includes(n))) ?? pick(frisch);
+    else {
+      const vorlage = fit.filter((n) => list[n].includes('{'));
+      if (!vorlage.length) return null;
+      i = vorlage.reduce((a, b) => (when(b) < when(a) ? b : a));
+    }
     used.push(i);
     if (used.length > Math.min(2, list.length - 1)) used.shift();
+    this.gesagt.set(list[i], t);
     return untag(list[i]);
   }
 }

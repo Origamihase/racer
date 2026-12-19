@@ -1,6 +1,5 @@
 // Startszene der Reise am Supercharger: Stecker, Ausparken, Kamera, „Wir sind live.“ – aus main.js gelöst. Was sie vom
 // Spiel braucht (Wagen, Kamera, Spielzustand, Ton), holt sie über den Szenen-Kontext m (scenes/context.js).
-import { PARTYPEOPLE } from '../data.js';
 import { ROLL_T, SCENE, groundAt, rollPose } from '../world/xxl/charge.js';
 import * as THREE from 'three';
 import { clamp, smoothstep } from '../util.js';
@@ -138,7 +137,8 @@ export function chargeStep(dt) {
 
 /**
  * Der Beginn jedes Streams, genau einmal (chargeRun.hello; in der Startszene bei SCENE.live, sonst beim Losfahren):
- * Zuerst meldet das Sprachstudio „Wir sind live.“, dann ruft Mini Adam „Partypeople!“ (data.js PARTYPEOPLE) und winkt
+ * Zuerst meldet das Sprachstudio „Wir sind live.“, dann ruft Mini Adam „Partypeople!“ (data.js PARTYPEOPLE, gleich
+ * gefolgt vom Sync-Code: game.js syncStart, game/synccode.js) und winkt
  * dabei, dann grüßt der Chat zurück (Game.greet) und OMI wünscht gute Fahrt (Besitzer, 21.11.2026: „Es sollte zuerst
  * ‚Wir sind live‘ und danach ‚Partypeople‘ kommen. Ohne Stream macht ein Gruß keinen Sinn.“). Beide Sätze stehen in
  * der Warteschlange der Sprachausgabe (mit Vorrang, in dieser Reihenfolge): Sein Gruß beginnt erst, wenn das Studio
@@ -151,7 +151,8 @@ export function streamStart() {
   const id = run.id;
   const now = () => id === run.id;
   m.speech.say(CHARGE_LINES.live, m.game.studio.voice(), { priority: true, stale: Infinity, onStart: (d) => now() && m.ui.studio(CHARGE_LINES.live, d + 0.8) });
-  const text = PARTYPEOPLE.say;
+  // (gleich nach „Partypeople!“ der Sync-Code, game.js syncStart: „Partypeople! Gebt mir eine 3482.“)
+  const text = m.game.syncStart();
   m.speech.say(text, 'adam', {
     priority: true,
     stale: Infinity,
@@ -159,7 +160,7 @@ export function streamStart() {
       if (!now()) return;
       run.said = true;
       m.ui.adam(text, d + 0.8);
-      m.game.greet();
+      m.game.greet(d);
       if (m.state === 'charge' && m.stateT < SCENE.inside - SCENE.wave) {
         run.waveT = m.stateT;
         m.game.waves.ask('intro', m.game.t);

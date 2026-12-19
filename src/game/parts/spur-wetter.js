@@ -3,6 +3,12 @@
 import { CHAT, BOARD, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
 import { clamp, rand, chance, pick, damp } from '../../util.js';
 
+/**
+ * So lange (Sekunden) bleibt es nach einem Schauer trocken, bevor der nächste aufzieht (der erste kommt bald nach dem
+ * Start, game.js). Der Eigentümer, 19.12.2026: „13 Regenschauer ist viel, ich denke an maximal 5 pro Stunde.“ – mit
+ * Vorlauf und Schauer liegen so mindestens 12 Minuten zwischen zwei Anfängen (bis dahin 3 bis 5 Minuten).
+ */
+export const REGEN = { trocken: [700, 950] };
 
 export class SpurWetterPart {
   // --- Linke Spur ------------------------------------------------------------
@@ -76,7 +82,9 @@ export class SpurWetterPart {
     L.teased = 0;
     L.donor = viewerName();
     this.eco.laneOpened();
-    this.say(BOARD.leftLane, 'happy');
+    // (OMI sagt es höchstens alle zwölf Minuten, studio.js ANSAGE; dazwischen meldet es der Rand, und der Balken oben
+    // läuft wie immer)
+    if (!this.sayFrisch(BOARD.leftLane, 'happy')) this.ui.toast('🟢 Linke Spur freigeschaltet', 'good', 'spur');
     this.audio.chime();
     this.later(0.2, () => this.donate(L.donor, this.eco.laneDonation(), 'Linke Spur freischalten', { label: 'Aktionen' }));
     this.burst(CHAT.leftLane, 3, 3);
@@ -95,7 +103,7 @@ export class SpurWetterPart {
   }
 
   // --- Wetter ------------------------------------------------------------------
-  // Regen kommt als Schauer: gut 30 bis 75 s, dazwischen mehrere Minuten trocken. Der erste erst nach einem
+  // Regen kommt als Schauer: gut 30 bis 75 s, dazwischen mindestens elf Minuten trocken (REGEN). Der erste erst nach einem
   // trockenen Start und nur, wenn eine Weile kein Rempler war (geschickte Spieler bekommen ihn eher). Alles
   // läuft nach Fahrzeit, nicht nach Strecke. Vor dem Schauer zieht der Himmel ein paar Sekunden lang zu
   // (front, sky), danach klart er langsam wieder auf.
@@ -125,7 +133,7 @@ export class SpurWetterPart {
       if (W.dur <= 0) {
         W.active = false;
         W.target = 0;
-        W.cool = rand(170, 290);
+        W.cool = rand(REGEN.trocken[0], REGEN.trocken[1]);
         // (wann der Schauer endete: Danach zeigt BrunnenTV öfter einen Regenbogen, wertung.js)
         W.endT = this.t;
         this.later(8, () => this.chat(pick(['Endlich trocken ☀️', 'Regen vorbei!', 'Der Wischer hat sich erholt'])));

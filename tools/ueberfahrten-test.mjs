@@ -288,8 +288,15 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     const W = `${von} → ${nach}`;
     // bis auf den Zubringer zum Terminal (die Sperre steht fest, wohin das Ziel auch wechselte), das Ziel bleibt
     let k = 0;
+    // (ohne Zuschlag auf dem Weg dorthin: Seit 19.12.2026 fällt er an der Ausfahrt zum Ziel und am Ende der Runde,
+    // ziel.js AUKTION und navi.js TAKT – der Weg zum Terminal beginnt mit einer Ausfahrt, und die Auktion stünde fest)
     for (; k < 6000 && S.step(0.5); k++) {
       g.T.bid = Math.max(g.T.bid, 99);
+      g.auction.abFor = null;
+      g.eco.sinceArrival = 0;
+      // (fiel der Zuschlag doch – an einer Ausfahrt, die ein früheres Gebot ansteuerte –, öffnet der Prüfstand die
+      // Auktion wieder: Geprüft wird die Sperre der Überfahrt, nicht die Auktion; CI 19.12.2026, Erlensee, Keim 3)
+      if (g.auction.phase === 'fest') g.auction.phase = 'offen';
       if (nv.crossingLocked && S.trip.section.kind === 'zub' && g.auction.phase === 'offen' && !nv.stopping) break;
     }
     if (!(nv.crossingLocked && S.trip.section.kind === 'zub')) {

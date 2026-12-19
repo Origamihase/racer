@@ -40,7 +40,8 @@ const GRENZEN = {
   // des Takts (taktFenster) aber nur um knapp 6 %, nach der Nachrechnung der Runde (TAKT reserve) um knapp 3 %: Über
   // acht Läufe (main 75dfd7d und Audit-Zweig edab3d8, Rüttel 0 bis 3) lag das Verhältnis der erreichten Ziele zwischen
   // 0,945 und 1,061, je Lauf ±0,02 bis ±0,04 (Bootstrap über die Streams) – die Grenze stand mitten in der Streuung,
-  // auf main fiel der Prüfstand unter Rüttel 1, 2 und 3 durch. Seitdem zweierlei:
+  // auf main fiel der Prüfstand unter Rüttel 1, 2 und 3 durch (der Ziel-Takt vom 19.12.2026 senkte die Grenze darum auf
+  // 0,95; die CI maß dort auch 0,995). Seitdem zweierlei:
   steigt: 1.03, // Median über alle Gebote der Etappen 4–6: mittlere Fahrzeit nach den Gewichten der Bieter in genau dieser Lage, geteilt durch dieselbe mit der Wunschzeit der Etappe 1 (steigerung; gemessen 1,057, ohne Steigerung 1,000)
   kuerzer: 0.85, // die erreichten Ziele: Median der Etappen 4–6 mindestens so viel mal 1–2 (gemessen 0,945 bis 1,061, siehe oben)
   streuung: 180, // Abstand zwischen dem 10. und 90. Perzentil der Fahrzeit der Gebote ab Etappe 1 in s (gemessen 385)

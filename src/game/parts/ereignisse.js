@@ -2,7 +2,7 @@
 // Funkloch, Elefantenrennen.
 // Die Methoden stehen hier, gehören aber zu Game – game.js hängt sie an (attachParts); this ist das Spiel.
 import { CHAT, BOARD, RAHMEN, RAHMEN_GAP, VOICES, CREW, CREW_LINES, AKTIONEN, HEY_OMI, HYMNE, MEGAFON_WUENSCHE, SAMMELAKTIONEN, BUSSGELD, viewerName, fillTemplate } from '../../data.js';
-import { clamp, rand, randInt, chance, pick, fmtEuro, fmtClock, fmtNum } from '../../util.js';
+import { clamp, rand, chance, pick, fmtEuro, fmtClock, fmtNum } from '../../util.js';
 import { Vector3 } from 'three';
 import { elephantPair } from '../../world/traffic.js';
 import { EYE } from '../../cockpit/cockpit.js';
@@ -15,6 +15,14 @@ import { places } from '../../map/graph.js';
 import { secLinks, seiten } from '../../map/linksverkehr.js';
 import { ORT_CHAT, LAND_CHAT } from '../../data-orte-chat.js';
 import { untag } from './stream.js';
+import { SYNC_CODE } from '../synccode.js';
+
+/**
+ * Funklöcher: das erste nach first Sekunden, danach je gap Sekunden (mit Starlink bleibt das Bild stabil, der Takt ist
+ * derselbe). Der Eigentümer, 19.12.2026: „Funklöcher soll es maximal 3x pro Stunde geben.“ (bis dahin alle 2 bis 3,7
+ * Minuten, gemessen etwa 21 je Stunde). Nach jedem ruft Mini Adam den Sync-Code aus (synccode.js).
+ */
+export const FUNKLOCH = { first: [420, 900], gap: [1200, 1500] };
 
 /** Wer bei „Hey OMI“ die Bitte vorliest: die erwachsenen Stimmen der Sprachdurchsagen (VOICES). */
 const HEY_OMI_STIMMEN = ['kassandra', 'weronika', 'karla', 'william'];
@@ -584,11 +592,14 @@ export class EreignissePart {
         // und aus dem Chat meldet sich jemand, den man kennt (CREW.back)
         const who = pick(CREW.back);
         this.later(1.2 + CREW.backAfter, () => this.chat(pick(CREW_LINES.back), who, this.crewBadge(who)));
+        // und Mini Adam ruft den Sync-Code aus: Die Aufnahme muss wieder zum Chat passen (synccode.js)
+        this.later(SYNC_CODE.nachFunkloch, () => this.syncRuf());
       }
     }
-    // (nie mitten in einer Szene – Folge, Ladestopp, Halt am Brunnen: Das Funkloch wartet, bis sie vorbei ist)
+    // (nie mitten in einer Szene – Folge, Ladestopp, Halt am Brunnen: Das Funkloch wartet, bis sie vorbei ist; höchstens
+    // dreimal je Stunde, FUNKLOCH)
     if (T.funkloch <= 0 && p.s > 1500 && !this.tv && !this.charging && !this.automat && !this.halt && !this.navi.stopping) {
-      T.funkloch = rand(120, 220);
+      T.funkloch = rand(FUNKLOCH.gap[0], FUNKLOCH.gap[1]);
       if (!this.up.starlink) {
         this.funkloch = rand(2.2, 3.2);
         this.funklochT = this.t;
@@ -617,8 +628,10 @@ export class EreignissePart {
     }
 
     // Aktion aus dem Live-Bereich: Kofferraum öffnen, hupen lassen, Wololo oder ein Wunsch fürs Megafon
-    // (Aktionen warten, bis die Szene vorbei ist: Der Megafon-Wunsch soll nicht in die Folge platzen)
-    if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat) {
+    // (Aktionen warten, bis die Szene vorbei ist: Der Megafon-Wunsch soll nicht in die Folge platzen – auch nicht, während
+    // der Wagen am Brunnen zum Halt bremst: Gleich beginnt die Folge, und Wololo spielte in sie hinein, gefunden mit Saat
+    // 4242 des Wololo-Prüfstands, 19.12.2026)
+    if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat && !this.halt && !this.navi.stopping) {
       T.trunk = rand(140, 220);
       // („Hey OMI“ hat drei Bitten, jede einmal im Stream: Danach bittet niemand mehr; und keine, solange eine gekaufte
       // Durchsage noch wartet – zwei bezahlte in derselben Lücke, und eine verfällt ungehört)
@@ -671,20 +684,6 @@ export class EreignissePart {
       const goal = this.eco.startSammel();
       this.bot('claudia', `Sammelaktion gestartet: »${this.sammel.name}« – Ziel: ${fmtEuro(goal)}. Jeder Beitrag zählt!`);
       this.burst(CHAT.sammel, 2, 3);
-    }
-
-    // Zahlen im Chat
-    if (T.numbers <= 0) {
-      T.numbers = rand(90, 150);
-      this.eco.cheer('funny');
-      this.bot('claudia', 'Kanalpunkte-Aktion: Mini Adam möchte eine Zahl im Chat sehen!');
-      const nums = [];
-      for (let i = 0; i < randInt(6, 9); i++) nums.push(CHAT.zahl());
-      nums.forEach((n, i) => this.later(0.6 + i * rand(0.2, 0.45), () => this.chat(n)));
-      const dupe = nums.find((n, i) => nums.indexOf(n) !== i);
-      if (dupe) this.later(4.5, () => this.chat(`Synchron mit ${dupe}! 🤝`));
-      // … und manchmal schreibt einer Pi (memes.js)
-      this.memes.numbers(0.9 + nums.length * 0.35);
     }
 
     // Polizei Gifhorn einfach mal so

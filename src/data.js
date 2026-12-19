@@ -1,6 +1,6 @@
 // Alle Texte, Insider und Spieldaten an einem Ort.
 // Quellen der Insider: SkylineTV LIVE Wiki (siehe INSIDER.md im Repo).
-import { pick, randInt, chance, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
+import { pick, fmtEuro, fmtCent, fmtKwh, fmtNum } from './util.js';
 import { SAMMLUNG, SAMMLUNG_TEXT, sammlerwert } from './data-sammlung.js';
 import { nickZu, NICK_TEILE } from './data-nicks.js';
 import { CHAT_MEHR } from './data-chat.js';
@@ -438,7 +438,8 @@ export const GAGS = {
     betrag: [0.5, 1, 1.5, 2],
   },
   // „Mini Adam gründet einen Verein“: James ruft ihn aus, Zuschauer treten bei (beitreten), James begrüßt sie
-  // ({name}; die Zahl der Mitglieder steht erst in der Abrechnung, die Namen im Abspann), der Chat lästert (echo)
+  // ({name}; die Zahl der Mitglieder steht erst in der Abrechnung, die Namen im Abspann) – höchstens zweimal je Stunde
+  // (game/gags.js VEREIN)
   verein: {
     name: 'Brunnenfreunde Mini Adam e. V.',
     gruendung: '📝 Mini Adam gründet einen Verein: die Brunnenfreunde Mini Adam e. V.! Wer mitmachen will, schreibt !beitreten',
@@ -446,8 +447,6 @@ export const GAGS = {
       'Bin dabei, Vereinsheim ist der Tesla 😂 !beitreten', '!beitreten – wo ist der Aufnahmeantrag?'],
     willkommen: ['Willkommen bei den Brunnenfreunden, {name}! 🎉', 'Neues Mitglied: {name}. Der Mitgliedsausweis ist unterwegs 🪪',
       '{name} ist jetzt Brunnenfreund. Willkommen im Verein! ⛲'],
-    echo: ['Vereinsmeier 😂', 'Satzung wann? 📜', 'Erster Vereinsausflug: zum Brunnen ⛲', 'Jahresbeitrag: ein Bananensaft 🍌',
-      'Ehrenmitglied: Herr Schönnbrun 🎩', 'Wann ist die Mitgliederversammlung? 😂'],
   },
   // „… nur mit Code ADAM“ aus dem Stream: die ausgedachte, zuckerfreie Brause Plüschbrause (kein Markenname); der Chat erinnert an den Code (chat), manchmal
   // antwortet jemand (antwort); im Shop gibt es die Kiste mit Code ADAM 10 % günstiger (SHOP brause, shopPrice)
@@ -966,24 +965,12 @@ export const CHAT = {
   // … und wer geboten hat, bleibt stur
   fuenfCentStur: ['Mein Angebot steht übrigens noch 👀', 'Okay, das Angebot gilt bis Sendeschluss.', 'Ich warte. Ich hab Zeit. Die 5 Cent liegen bereit 💰',
     'Na gut, dann eben nicht. Aber ich frag wieder 😤'],
-  zahl: () => {
-    const n = chance(0.75) ? threeNumber() : String(randInt(10, 9999));
-    return n;
-  },
 };
 // Dazu die Zeilen aus dem Wissensarchiv (data-chat.js, je Topf angehängt; die Quellen stehen dort beschrieben)
 for (const [topf, zeilen] of Object.entries(CHAT_MEHR)) {
   if (!Array.isArray(CHAT[topf])) throw new Error(`data-chat.js: Topf ${topf} gibt es in CHAT nicht`);
   CHAT[topf].push(...zeilen);
 }
-function threeNumber() {
-  const len = randInt(2, 4);
-  let s = '';
-  for (let i = 0; i < len; i++) s += chance(0.62) ? '3' : String(randInt(0, 9));
-  if (!s.includes('3')) s = '3' + s.slice(1);
-  return s;
-}
-
 export function fillTemplate(text, vars = {}) {
   return text.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : pick(CHAT_CITIES)));
 }
@@ -1184,14 +1171,40 @@ export const STUDIO = {
     ],
   ],
   // kurzer Einstieg je Stufe, wenn gleich der Anlass folgt
+  // (Die Töpfe ab „// belegt“ füllte der Besitzer-Wunsch vom 19.12.2026: „Wenn es so viele Wiederholungen gibt, brauchen
+  // wir mehr Material aus dem Wissensarchiv.“ Jede Zeile dort steht so oder fast so in einem Stream; Video und Minute
+  // stehen daneben. Das echte Sprachstudio fasste den Chat genau so zusammen – YouTube TaCnWAZNG8k „Wieso weiß ich immer
+  // was im Chat geht? Über das Sprachstudio“, 0:24: „ein allgemeines Update wie: Chat feiert diese Aktion“.)
   short: [
-    ['Kurz zur Lage: Der Chat ist geknickt.', 'Im Chat hängen gerade die Mundwinkel.', 'Der Chat ist ziemlich bedient.'],
+    ['Kurz zur Lage: Der Chat ist geknickt.', 'Im Chat hängen gerade die Mundwinkel.', 'Der Chat ist ziemlich bedient.',
+      // belegt: EDj1s8gKIN8 (Ravensburg 25.05.2017) 41:33 „der Chat ist enttäuscht“ · iuLY_5R3ZRc (Bochum 23.11.2017)
+      // 14:04 „der Chat ist entrüstet“ · UOBSMzpMcIM (Saarbrücken 31.01.2017) 3:47:10 „oh, der Chat ist sauer“
+      'Der Chat ist enttäuscht.', 'Kurz zur Lage: Der Chat ist entrüstet.', 'Oh, der Chat ist sauer.'],
     // (nur Sätze, die zu jedem Anlass passen: Hinter dem Einstieg steht der Grund, und vor „Die Rempler haben sie
     // erschreckt.“ gähnte der Chat bis 16.12.2026 auch mal – Gähnen gehört zum Grund „langsam“, nicht hierher)
-    ['Der Chat wird unruhig.', 'Der Chat ist etwas unruhig.', 'Im Chat wird gerade viel gemurrt.'],
+    ['Der Chat wird unruhig.', 'Der Chat ist etwas unruhig.', 'Im Chat wird gerade viel gemurrt.',
+      // belegt: AMnB8bdbpdM (Hamburg 03.02.2017) 3:40:46 „Der Chat ist sich da nicht ganz einig.“ · R3Z_xuWR_9w
+      // (Bielefeld 15.02.2018) 3:42:49 „Der Chat ist immer anderer Meinung als ich.“ · TaCnWAZNG8k 0:31 „Chat ist mit
+      // sich selbst beschäftigt“
+      'Der Chat ist sich nicht ganz einig.', 'Der Chat ist mal wieder anderer Meinung als du.',
+      'Chat-Update: Der Chat ist mit sich selbst beschäftigt.'],
     ['Der Chat ist zufrieden.', 'Alles ruhig im Chat.', 'Kurz zur Lage: Der Chat ist gemütlich dabei.'],
-    ['Im Chat ist gute Stimmung.', 'Der Chat ist prima gelaunt.', 'Kurz zur Lage: Der Chat hat richtig Spaß.'],
-    ['Der Chat ist bester Laune.', 'Live-Eskalation im Chat!', 'Im Chat ist Party.'],
+    ['Im Chat ist gute Stimmung.', 'Der Chat ist prima gelaunt.', 'Kurz zur Lage: Der Chat hat richtig Spaß.',
+      // belegt: TaCnWAZNG8k 0:31 „Chat feiert diese Aktion“ · 15dMc9rcCLo (Nürnberg 01.02.2018) 4:32 „Der Chat feiert
+      // es.“ und 2:03:01 „Der Chat ist amüsiert gewesen.“ · b2M-VPNCCEk (Konstanz 18.05.2017) 2:46 „der Chat findet dich
+      // auf jeden Fall sympathisch“ · EX5z_mABKS4 (Augsburg 04.05.2017) 29:50 „dann ist der Chat immer besonders gut
+      // drauf“ · ul7OBS7nqoM (Dortmund 26.01.2017) 1:42:24 „der Chat und ich, wir sind ABF, allerbeste Freunde“
+      'Chat-Update: Der Chat feiert diese Aktion.', 'Der Chat feiert es.', 'Der Chat ist amüsiert.',
+      'Der Chat findet dich auf jeden Fall sympathisch.', 'Der Chat ist gerade besonders gut drauf.',
+      'Du und der Chat, ihr seid gerade ABF. Allerbeste Freunde.'],
+    ['Der Chat ist bester Laune.', 'Live-Eskalation im Chat!', 'Im Chat ist Party.',
+      // belegt: XuR-yL3Ily0 (Malta 07.06.2018) 3:09:47 „Der Chat rastet verständlicherweise aus.“ · 8L9Rw61VUUk (Graz
+      // 14.09.2017) 3:38:44 „Der Herz-Counter rastet aus.“ · UOBSMzpMcIM 3:47:51 „der Chat ist auf einem ähnlichen
+      // Eskalationsniveau wie wir hier“ · jn-wmgW15JA (Berchtesgaden 26.10.2017) 1:25 „volle Eskalation auch heute im
+      // Chat“ · WXz9liC7OtA (Comic Con Freiburg 2022) 4:24 „der ganze Chat geht ab“ · hVvaesQ4uh0 (Augsburg 02.11.2017)
+      // 58:08 „der Chat ist immer begeistert“
+      'Der Chat rastet verständlicherweise aus.', 'Der Herz-Counter rastet aus.', 'Der Chat ist auf Eskalationsniveau.',
+      'Volle Eskalation heute im Chat.', 'Der ganze Chat geht ab.', 'Wie immer: Der Chat ist begeistert.'],
   ],
   // die Stimmung ist gerade in die Mitte zurückgekommen: von unten (up) oder von oben (down)
   turn: {
@@ -1266,7 +1279,16 @@ export const STUDIO = {
   why: {
     up: {
       manoever: ['Die Überholmanöver kommen bestens an.', 'So knapp überholt, das lieben sie.', 'Jedes Überholen wird mitgezählt.'],
-      tempo: ['Das Tempo gefällt ihnen.', 'Sie mögen es, wenn der Tacho arbeitet.', 'So flott waren sie lange nicht unterwegs.'],
+      tempo: ['Das Tempo gefällt ihnen.', 'Sie mögen es, wenn der Tacho arbeitet.', 'So flott waren sie lange nicht unterwegs.',
+        // belegt (ab 160 km/h oder wenn es gut zum Ziel vorangeht): __8IG2GAO64 (Chiemsee 19.07.2018) 1:21 „die ziehen
+        // schon an mir vorbei, ich muss Vollgas geben“ · nhZaoI9wXOE (Weihnachtsmarkt 2025) 11:05 „Mit jeden 2 € einfach
+        // ein km/h schneller“ · Zjg-oUWHAnQ (Motorshow Essen 2022) 9:08: Der Tesla klingt beim Beschleunigen „wie früher
+        // der ICE“ · okAdoKcjzRI (Stormchasing USA 2024) 1:02: Ein Tornado sei „gar nicht so schnell, der muss ja erst
+        // die ganzen Kühe aufsaugen“ · fhzGip52w0A (Rennsimulator 2023) 5:45 „ich will meinen Autopiloten!“ ·
+        // XuR-yL3Ily0 (Malta 07.06.2018) 59:23 „das dauert jetzt halt auch, das ist einfach so, Leute“
+        'Jetzt zieht keiner mehr an uns vorbei. Das feiern sie.', 'Einer schlägt vor: Mit jeden zwei Euro einfach ein km/h schneller.',
+        'Sie sagen, das klingt wie früher der ICE.', 'So entkommen wir sogar einem Tornado, schreiben sie. Der muss ja erst die ganzen Kühe aufsaugen.',
+        'Heute will keiner den Autopiloten, schreiben sie.', 'Es geht richtig voran. Sonst heißt es ja immer: Das dauert jetzt halt.'],
       ziel: ['Die Ankunft wird noch gefeiert.', 'Ein erreichtes Ziel vergessen sie nicht so schnell.'],
       nah: ['Das Ziel ist ganz nah, alle sind gespannt.', 'Gleich sind wir da, der Chat zählt schon mit.', 'Kurz vor dem Ziel, da fiebern alle mit.'],
       gruss: ['Der Gruß mit der Hupe kam gut an.', 'So ein Hupgruß geht ihnen ans Herz.'],
@@ -1282,7 +1304,15 @@ export const STUDIO = {
     },
     down: {
       blech: ['Die machen sich Sorgen um den Lack.', 'Die Rempler haben sie erschreckt.', 'Sie wünschen sich etwas mehr Abstand zu den anderen.'],
-      langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.'],
+      langsam: ['Sie gähnen und wollen Tempo.', 'Jemand fragt, ob die Handbremse noch angezogen ist.', 'Ein bisschen mehr Strom, wünschen sie sich.',
+        // belegt: wJGwctgE_lU (Social Eating 2017) 1:29:08: Der Chat schreibt alle 30 Sekunden „jetzt eskalier mal“ ·
+        // GRBA3CXbrhk (Koblenz 31.05.2018) 2:12:50 „fahren die mit Blaulicht 20 km/h zum Einsatz?“ · coOu_iPZ6xQ (Sülze
+        // 16.08.2018) 13:45 „der Stein soll an einem Schneckenrennen teilnehmen – der Stein wird gewinnen“ · yrzjiFv1ucU
+        // (Elend 28.12.2017) 10:30: die Dampflok „mit ihren 2 km/h“ · XuR-yL3Ily0 (Malta) 4:02:09 „Vorhin hat jemand
+        // geschrieben: langweiligster Stream ever“ und 59:18 „ich würde dir empfehlen, dass du die Zusammenfassung anguckst“
+        'Alle dreißig Sekunden schreibt einer: Jetzt eskalier mal.', 'Sie fragen, ob wir mit Blaulicht zwanzig fahren.',
+        'Ein Stein würde gegen uns das Schneckenrennen gewinnen, schreiben sie.', 'Die Dampflok im Harz wäre auch nicht langsamer, sagen sie.',
+        'Einer schreibt schon: langweiligster Stream ever.', 'Die Ersten empfehlen schon die Zusammenfassung.'],
       stau: ['Die wollen, dass du überholst.', 'Das Kennzeichen vor uns kennen sie inzwischen auswendig.', 'Der Vordermann hat im Chat schon einen Spitznamen.'],
       spur: ['Die wollen die linke Spur sehen.', 'Die freigeschaltete Spur blieb leer, das wurmt sie.', 'Wer die linke Spur spendet, will sie auch sehen.'],
       funkloch: ['Das Funkloch hat Nerven gekostet.', 'Sie hatten kurz kein Bild und sehr viele Fragen.',
@@ -1306,6 +1336,16 @@ export const STUDIO = {
     'Neu im Chat: {name}. Hallo und viel Spaß bei der Fahrt!',
     '{name} ist zum ersten Mal dabei. Willkommen im Tesla!',
     'Grüße an {name}, frisch im Chat eingetroffen.',
+    // belegt: Adams „Grüße gehen raus“, z. B. AMnB8bdbpdM (Hamburg 03.02.2017) 2:15:32 „Grüße gehen raus an alle, die ich
+    // lieb habe“, GXPLNB7VssQ (FIBO 2024) 17:45 „Grüße gehen raus an den Chat“ · f1jqNVUH5Co (Potsdam 22.03.2018)
+    // 3:37:33 „Grüße gehen raus – aber wir grüßen doch niemanden mehr“ · b2M-VPNCCEk (Konstanz 18.05.2017) 2:46 „der
+    // Chat findet dich auf jeden Fall sympathisch“ · jn-wmgW15JA (Berchtesgaden 26.10.2017) 4:30:34 „Wir sind eine
+    // Gemeinschaft.“ · Adams Gruß „Hallo Partypeople“ (Anfang fast jedes Videos, z. B. -3HImjquuss, Beschreibung)
+    'Grüße gehen raus an {name}, neu im Chat.',
+    'Grüße gehen raus an {name}. Wir grüßen zwar niemanden mehr, aber Neue sind die Ausnahme.',
+    '{name} ist neu im Chat, und der Chat findet {name} auf jeden Fall sympathisch.',
+    'Willkommen, {name}. Hier sind wir eine Gemeinschaft.',
+    'Neu dabei: {name}. Hier sagt man übrigens: Hallo Partypeople!',
   ],
   // … ein Dank für eine große Spende ({name}, {betrag}) …
   thanks: [
@@ -1315,6 +1355,18 @@ export const STUDIO = {
     'Danke an {name} für {betrag}. Ein echter Ehrenmensch!',
     '{betrag} von {name} sind gerade eingegangen. Herzlichen Dank!',
     '{name} schickt {betrag} in die Stream-Kasse. Das Sprachstudio sagt danke!',
+    // belegt: Adams Dank, z. B. 8L9Rw61VUUk (Graz 14.09.2017) 1:57:10 „vielen lieben Dank für die 50 Euro“ ·
+    // 9gUbPeF9DaI (Osthessen 05.10.2017) 16:48 „echt knorke, vielen Dank für die 12,50 Euro“ · AFPJAWJTuzs (Jadebusen
+    // 07.09.2017) 2:21:22 „Ich versuche ja immer recht kompakte Huldigungen bei Spenden auszusprechen.“ · elqhzjupvdU
+    // (San Hejmo 2023) 17:25 „du bist wirklich ein edler Unterstützer, der ganze Chat feiert dich“ · 6d8w-vcrk18
+    // (Wolfsburg 21.06.2018) 2:37:53 „vielen, vielen, vielen Dank“ · -o6f2Zr1xNM (Lüneburg 17.08.2017) 3:20:22 „ich kriege
+    // die Spenden gar nicht mit“
+    '{name}, vielen lieben Dank für die {betrag}.',
+    'Echt knorke, {name}. Vielen Dank für die {betrag}.',
+    'Eine kompakte Huldigung für {name}: Danke für {betrag}!',
+    '{name}, du bist wirklich ein edler Unterstützer. Der ganze Chat feiert dich für {betrag}.',
+    '{betrag} von {name}. Vielen, vielen, vielen Dank!',
+    'Ich komme mit dem Vorlesen kaum hinterher: {betrag} von {name}. Danke!',
   ],
   // … und ab 100 € das „Alter!“: Das sagt das Sprachstudio sofort, sobald niemand anderes spricht
   alter: [
