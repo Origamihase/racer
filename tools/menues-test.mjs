@@ -1107,6 +1107,86 @@ let credits;
   }
 }
 
+// ---------- Neu zeichnen behält den Fokus ----------
+// (Audit 11 R13-D1, 19.12.2026: Ging die Grafik in der Pause verloren oder kam sie wieder, zeichnete main.js grafikHinweis
+// die Pause neu (refresh) – der Fokus war fort, auch von „Nein“ der Rückfrage, und Gamepad A klickte den ersten Knopf: den
+// Feedback-Link nach GitHub.) Das echte Menü im Seiten-DOM: In jedem Menü, das refresh neu zeichnet, und in der Pause mit
+// und ohne Rückfrage, mit und ohne Hinweis zur Grafik, hat nach refresh jeder vorher gewählte Knopf wieder den Fokus
+// (dieselbe Aktion, Taste, Wahl, derselbe Artikel); ohne Wahl klickt Gamepad A wie Enter den Hauptknopf, nie einen Link.
+{
+  const fd = await import('./lib/fakedom.mjs');
+  const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, click: fd.Knoten.prototype.click, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  const body = fd.installHud();
+  globalThis.document.addEventListener = () => {};
+  globalThis.requestAnimationFrame = () => 0;
+  globalThis.cancelAnimationFrame = () => {};
+  fd.Knoten.prototype.addEventListener = () => {};
+  fd.Knoten.prototype.focus = function () {
+    globalThis.document.activeElement = this;
+  };
+  const geklickt = [];
+  fd.Knoten.prototype.click = function () {
+    geklickt.push(this);
+  };
+  let jetzt = 4e9;
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => jetzt }, configurable: true, writable: true });
+  try {
+    const { Menus } = await import('../src/ui/menus.js');
+    const { DEFAULT_SAVE } = await import('../src/save.js');
+    const g = makeStream({ seed: 4 }).game;
+    const save = structuredClone(DEFAULT_SAVE);
+    const daten = (n) => ({ shop: { wallet: 5000, upgrades: {} }, settings: { ...save.settings, speechSupported: true }, title: save, pause: g, controls: null })[n] ?? null;
+    let grafik = null;
+    const m = new Menus(body, { action: () => {}, buy: () => true, setting: () => {}, resetSave: () => {}, dataFor: daten, radioLabel: () => '📻 Radio', grafikWeg: () => grafik });
+    const name = (b) => (b ? ['action', 'key', 'value', 'id'].map((k) => b.dataset?.[k] ?? '').join('|') : 'nichts');
+    // die Menüs, die refresh von außen neu zeichnet (main.js), und die Pause in jedem Zustand
+    const faelle = [['title'], ['shop'], ['controls'], ['settings'], ['pause'], ['pause', 'quit'], ['pause', 'restart']];
+    let n = 0;
+    for (const [menu, was] of faelle) {
+      for (const [vor, nach] of [[null, null], [null, 'warten'], ['warten', 'neu'], ['neu', null]]) {
+        m.hide();
+        grafik = vor;
+        m.show(menu, daten(menu));
+        if (was) m.frage(was);
+        const s = m.screens[menu];
+        const knoepfe = () => fd.all(s).filter((x) => x.classList?.contains('btn') && !x.disabled);
+        // (refresh zeichnet neu: jeden Knopf im frischen Bild suchen)
+        for (let i = 0; i < knoepfe().length; i++) {
+          const b = knoepfe()[i];
+          const war = name(b);
+          b.focus();
+          grafik = nach;
+          m.refresh(menu);
+          grafik = vor;
+          n++;
+          ok(name(globalThis.document.activeElement) === war && s.contains(globalThis.document.activeElement), `${menu}${was ? ' (Rückfrage ' + was + ')' : ''}, Grafik ${vor} → ${nach}: Fokus auf „${war}“, nach refresh auf ${name(globalThis.document.activeElement)}`);
+        }
+      }
+    }
+    ok(n > 60, `refresh: nur ${n} Knöpfe geprüft`);
+    // ohne Wahl: Gamepad A wie Enter
+    for (const [menu, was] of faelle) {
+      m.hide();
+      m.show(menu, daten(menu));
+      if (was) m.frage(was);
+      globalThis.document.activeElement = null;
+      geklickt.length = 0;
+      m.pad(0, true, false);
+      const b = geklickt[0];
+      const haupt = fd.all(m.screens[menu]).find((x) => x.classList?.contains('btn') && x.classList.contains('primary') && !x.disabled);
+      ok(b && b.tag !== 'a' && (!haupt || b === haupt), `${menu}${was ? ' (Rückfrage ' + was + ')' : ''}: Gamepad A ohne Wahl klickt ${b ? `<${b.tag}> „${name(b)}“` : 'nichts'} statt des Hauptknopfs ${haupt ? name(haupt) : '–'}`);
+    }
+  } finally {
+    fd.Knoten.prototype.addEventListener = keep.ael;
+    if (keep.focus) fd.Knoten.prototype.focus = keep.focus;
+    else delete fd.Knoten.prototype.focus;
+    if (keep.click) fd.Knoten.prototype.click = keep.click;
+    else delete fd.Knoten.prototype.click;
+    Object.defineProperty(globalThis, 'performance', keep.perf);
+    Object.assign(globalThis, { document: keep.document, window: keep.window, ResizeObserver: keep.RO, requestAnimationFrame: keep.raf, cancelAnimationFrame: keep.caf, getComputedStyle: keep.gcs });
+  }
+}
+
 // ---------- Speichern scheitert: in jedem Menü die Zeile mit ⓘ, in der Fahrt auf Touch kurz als Hinweis ----------
 // (Code-Audit 11, Runde 2, Befund V2: Die Zeile „Spielstand wird nicht gespeichert“ stand fest unten rechts am Rand – auf
 // Handy und Tablet über den Pedalen, OMIs Untertiteln und dem untersten Knopf der Pause. Der Eigentümer, 19.12.2026:

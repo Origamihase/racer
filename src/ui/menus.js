@@ -261,9 +261,12 @@ export class Menus {
     if (this.current !== name) return;
     const s = this.screens[name];
     const a = document.activeElement;
-    // (die Knöpfe einer Auswahl tragen beide: dann genau dieser, nicht der erste der Reihe)
+    // (die Knöpfe einer Auswahl tragen beide: dann genau dieser, nicht der erste der Reihe; sonst der Knopf mit derselben
+    // Aktion, im Shop auch demselben Artikel, oder der Feedback-Link (ohne Aktion). Audit 11 R13-D1, 19.12.2026: Ging die
+    // Grafik in der Pause verloren oder kam sie wieder (main.js grafikHinweis), war der Fokus fort, auch von „Nein“ der
+    // Rückfrage, und Gamepad A öffnete den Feedback-Link)
     const d = a && s.contains(a) && a.dataset;
-    const sel = d && (d.key || d.value) ? (d.key ? `[data-key="${d.key}"]` : '') + (d.value ? `[data-value="${d.value}"]` : '') : null;
+    const sel = d && (d.key || d.value) ? (d.key ? `[data-key="${d.key}"]` : '') + (d.value ? `[data-value="${d.value}"]` : '') : d && d.action ? `[data-action="${d.action}"]` + (d.id ? `[data-id="${d.id}"]` : '') : d && a.classList.contains('feedback') ? '.btn.feedback' : null;
     const st = s.querySelector('.card')?.scrollTop || 0;
     this['render_' + name](s, this.h.dataFor ? this.h.dataFor(name, this.data) : this.data);
     const card = s.querySelector('.card');
@@ -624,8 +627,9 @@ export class Menus {
     if (dir) btns[(idx + dir + btns.length) % btns.length]?.focus();
     const r = document.activeElement;
     if (side && r && r.type === 'range' && btns.includes(r)) stepRange(r, side);
-    // (ohne Wahl der erste Knopf, nie ein Regler)
-    if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn:not([disabled])'))?.click();
+    // (ohne Wahl wie Enter der Hauptknopf, sonst der erste Knopf, nie ein Regler – in der Pause ist der erste Knopf der
+    // Feedback-Link nach GitHub, Audit 11 R13-D1)
+    if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn.primary:not([disabled])') || s.querySelector('.btn:not([disabled])'))?.click();
     if (cancel) {
       if (this.speicherOffen) this.speicherInfo(false);
       else if (this.current === 'pause' && this.rueckfrage) this.frage(null);
