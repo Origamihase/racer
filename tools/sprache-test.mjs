@@ -753,6 +753,41 @@ function ok(cond, msg) {
   void fillTemplate;
 }
 
+// --- Ein Satz mit wortlaut gilt, wenn er gesagt wird (Code-Audit 11 R30-D2) ----------------------------------------
+// (wortlaut lässt einen Satz entfallen, der nicht mehr passt – nicht einen, der eben erst entstand. Bis R30-D2 fand die
+// Prüfung von „Ladestopp eingeplant“ (akku.js planStop) einen Stopp hinter dem Ziel nicht – L im Zielort, der nächste Park
+// liegt dahinter –, und der Satz entfiel schon beim Einplanen: L plante, OMI schwieg. Keim 1105 in San Francisco,
+// „Ladepark Suisun“.) Prüffahrer: Jeder Satz mit wortlaut, den Game.say außerhalb einer Szene neu bekommt (nicht der
+// Rest einer Szene, sayHeld), gilt in diesem Augenblick.
+{
+  let geprueft = 0;
+  let eingeplant = 0;
+  for (const [seed, sek] of [[1105, 2480], [1100, 900], [1102, 900]]) {
+    const drv = Object.values(DRIVERS)[(seed - 1100) % 4];
+    const sim = makeStream({ driver: drv, seed, endless: true, charge: true, live: true });
+    const g = sim.game;
+    // (derselbe wortlaut kommt nach einer Szene noch einmal durch Game.say, sayHeld – auch wenn die Szene erst zwischen
+    // Gong und Satz begann: geprüft wird nur sein erstes Mal, und nur außerhalb einer Szene)
+    const gesehen = new WeakSet();
+    const say = g.say.bind(g);
+    g.say = (text, mood, o = {}) => {
+      const w = o.wortlaut;
+      const neu = w && !gesehen.has(w);
+      if (w) gesehen.add(w);
+      if (neu && (o.scene || !(g.charging || g.tv || g.automat))) {
+        geprueft++;
+        if (text.startsWith('Ladestopp eingeplant')) eingeplant++;
+        const jetzt = w();
+        ok(!!jetzt, `Keim ${seed} ${g.t.toFixed(1)} s: „${text}“ entfällt schon, während er gesagt wird (wortlaut null)`);
+      }
+      return say(text, mood, o);
+    };
+    for (let i = 0; i < sek / sim.DT; i++) sim.step(sim.DT);
+  }
+  ok(geprueft >= 50 && eingeplant >= 3, `Sätze mit wortlaut beim Sagen: nur ${geprueft} geprüft, ${eingeplant}× „Ladestopp eingeplant“`);
+  console.log(`  Sätze mit wortlaut beim Sagen: ${geprueft} geprüft, davon ${eingeplant}× „Ladestopp eingeplant“`);
+}
+
 // --- im Stream -----------------------------------------------------------------------------------------------------
 const { sum, saetze } = messen({ min: 15, laeufe: [['mittel', 11], ['zuegig', 14], ['gemuetlich', 12], ['troedler', 13]] });
 const DT = 1 / 30;

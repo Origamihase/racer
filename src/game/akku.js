@@ -420,11 +420,17 @@ export class Akku {
     this.g.stats.stopsPlanned++;
     // (lautet, wie es ist, wenn OMI spricht: die Kilometer von dann; ist der Stopp inzwischen erreicht, gestrichen oder
     // ein anderer eingeplant, entfällt der Satz – R29-Antwort-13, wie bei der Warnung oben)
+    // (Ob er noch gilt, sagt der Plan der Fahrt – trip.stop/post –, nicht nextRest: Liegt der Stopp hinter dem Ziel –
+    // L im Zielort, der nächste Park liegt dahinter –, kennt nextRest ihn erst nach der Ankunft und fand nichts, und der
+    // Satz entfiel schon beim Einplanen: L plante, OMI schwieg. Dann bleiben die Kilometer vom Einplanen. Code-Audit 11
+    // R30-D2, 19.12.2026, Prüffahrer Keim 1105 in San Francisco: „Ladestopp eingeplant: Ladepark Suisun …“ kam nie)
+    const satz = fillTemplate(A.set, { park: r.name, km: kmWords(r.km) });
     const wortlaut = () => {
-      const q = !this.charging && trip.nextRest();
-      return q && q.planned && q.park === r.park && q.post === r.post ? fillTemplate(A.set, { park: q.name, km: kmWords(q.km) }) : null;
+      if (this.charging || trip.stop !== r.park || trip.post !== r.post) return null;
+      const q = trip.nextRest();
+      return q && q.planned && q.park === r.park && q.post === r.post ? fillTemplate(A.set, { park: q.name, km: kmWords(q.km) }) : satz;
     };
-    this.g.say(fillTemplate(A.set, { park: r.name, km: kmWords(r.km) }), 'happy', { wortlaut });
+    this.g.say(satz, 'happy', { wortlaut });
   }
 
   /**
