@@ -315,14 +315,15 @@ let crash;
   T.setStop(PARKS.findIndex((p) => p.name === 'Ladepark Aschaffenburg'));
   const park = T.stop;
   ok(park >= 0 && nv.opening && !nv.target, `Ausgangslage: Park ${park}, erste Runde ${nv.opening}, Ziel ${nv.target && nv.target.name}`);
-  // die Auswahl der ersten Runde findet hier keinen Ort ohne Wenden (das war der Absturz) …
+  // die Auswahl der ersten Runde rechnet höchstens OPENING.pool Routen (früher fand sie hier keinen Ort ohne Wenden, das
+  // war der Absturz; seit dem Ziel-Takt vom 19.12.2026 schaut sie 40 Orte weit und findet manchmal zwei) …
   const ahead = T.cur.sections.filter((c) => c.kind === 'stadt' && !c.spotDone && c.s1 > T.s).map((c) => c.place);
   let runs = 0;
   const whatIf = T.whatIf;
   T.whatIf = (...a) => (runs++, whatIf.apply(T, a));
   const near = nv.nearby(T, T.distances(true), ahead);
-  ok(near.size < OPENING.min && runs <= OPENING.pool, `erste Runde mit Park hinter dem Wagen: ${near.size} Orte, ${runs} Routen gerechnet`);
-  // … dann steht zur Wahl, was nach der Entfernung passt, ohne jede Route der Karte zu rechnen
+  ok(runs <= OPENING.pool, `erste Runde mit Park hinter dem Wagen: ${near.size} Orte, ${runs} Routen gerechnet`);
+  // … und es steht immer etwas zur Wahl, ohne jede Route der Karte zu rechnen
   runs = 0;
   nv.listKey = '';
   const list = nv.candidates();

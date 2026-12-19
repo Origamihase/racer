@@ -240,14 +240,16 @@ const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')
     const frist = []; // Restzeit der Wette in jedem Schritt zwischen Zielpunkt und Halt (bzw. Vorbeirollen)
     for (let i = 0; i < 9000 && !g.over && (decided < 0 || g.t < decided + 3); i++) {
       S.step(0.1);
-      // die Lage bauen: Liegt das Ziel 2 bis 8 Minuten voraus, fällt hier der Zuschlag, und die Wette darauf kommt
+      // die Lage bauen: Liegt das Ziel 2 bis 5 Minuten voraus, fällt hier der Zuschlag, und die Wette darauf kommt
       // gleich … (Rüttel-Probe, 17.12.2026: Die Probe wartete auf den Zuschlag des Spiels fünf Kilometer vor dem
       // Brunnen. Mit dem Zufall um 3 verschoben blieben dort nur 56 s Fahrzeit – zu kurz für die Wette aufs Ziel,
       // WETTEN.ziel.ok –, das erzwungene Angebot wurde „sauber“, und eine Wette aufs Ziel kam nie. Wann der Zuschlag
       // fällt, prüft diese Probe nicht; sie prüft, wie die Wette am Brunnen ausgeht.)
       if (!forced && g.auction.phase === 'offen' && g.navi.target && !g.navi.stopping && !g.wetten.offer && !g.wetten.bet) {
         const s = g.navi.driveSecs();
-        if (s > 120 && s < 480) {
+        // (bis 5 Minuten: Seit dem Ziel-Takt vom 19.12.2026 liegt das erste Ziel 4 bis 8 Minuten entfernt, und der
+        // mittlere Fahrer braucht dafür ein paar Prozent länger als das Navi – so lange, wie die Luft der Wette reicht)
+        if (s > 120 && s < 300) {
           g.zuschlag();
           g.wetten.next = g.t;
           forced = true;
