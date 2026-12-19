@@ -1362,9 +1362,14 @@ function folgenMitschreiben(game, log, seed, episodes) {
 // hinter EXIT_CALL.fix, kann OMI nichts mehr richtigstellen. Seitdem über 18 Saaten und genauer:)
 // - Jede Ansage OMIs beginnt mit dem Plan, den die Route in diesem Moment dort hat (Wortlaut beim Beginn).
 // - An jeder Gabelung, über die der Wagen fährt, passt das Letzte, was OMI über sie gesagt hat (begonnen und nicht
-//   zurückgenommen), zum Plan der Route dort – außer die Route drehte sich zuletzt erst hinter EXIT_CALL.fix (keine
-//   Richtigstellung endet mehr vor der Gabelung), oder beim Drehen sprach eine andere Stimme, bis der Wagen dort war
-//   (niemand fällt einem anderen ins Wort).
+//   zurückgenommen), zum Plan der Route dort – außer keine Richtigstellung konnte mehr vor EXIT_CALL.fix beginnen
+//   (exitWording: danach entfällt sie): Die Route drehte sich zuletzt so spät, dass der Wagen nach OMIs Gong (GONG.omi,
+//   game.js say) schon hinter EXIT_CALL.fix war (spaet), oder beim Drehen sprach eine andere Stimme, und nach ihrem
+//   Satz und der Pause danach (SATZ_PAUSE, speech.js; niemand fällt einem anderen ins Wort) war er es (besetzt).
+//   (Code-Audit 11, R22-A1, 19.12.2026: Bis dahin galt nur die Drehung hinter EXIT_CALL.fix selbst als zu spät, und die
+//   andere Stimme musste bis dorthin sprechen. Unter RUETTEL=1 drehte die Route bei Bad Orb 258 m davor – 0,35 s Gong
+//   später war der Wagen bei 244 m –, unter RUETTEL=2 endete das Sprachstudio vor Schlüchtern bei 256 m, die Pause
+//   danach endete bei 248 m. Beides ist die Regel des Spiels, die Prüfung war rot.)
 // - Hinter EXIT_CALL.fix spricht OMI keinen Satz zu der Gabelung weiter, der nicht mehr stimmt, und keiner steht mehr
 //   im Untertitel.
 {
@@ -1372,13 +1377,17 @@ function folgenMitschreiben(game, log, seed, episodes) {
   const { J } = await import('../src/game/trip.js');
   const { routeTo } = await import('../src/map/graph.js');
   const { EXIT_CALL } = await import('../src/game/parts/ziel.js');
+  const { GONG } = await import('../src/game/game.js');
+  const { SATZ_PAUSE } = await import('../src/speech.js');
   ok(EXIT_CALL.fix === J.decel && EXIT_CALL.fix < J.lock && EXIT_CALL.late > J.lock, `Ausfahrt-Ansage: EXIT_CALL.fix ${EXIT_CALL.fix} m ist nicht der Beginn des Verzögerungsstreifens (J.decel ${J.decel}) vor J.lock ${J.lock}`);
   const T = DATA.BOARD.exit;
   const planIn = (text) => (text.includes(T.take) ? 'exit' : text.includes(T.stay.split('{')[0]) ? 'stay' : null);
   const ANSAGE = /^(Nächste Ausfahrt|Als Nächstes): /;
   // gesagt: Gabelungen mit einem Satz OMIs, gedreht: davon drehte die Route dort einmal gegen ihn, korrigiert: und sie
-  // sagte es; spaet: die Route drehte sich zuletzt hinter EXIT_CALL.fix, besetzt: beim Drehen sprach eine andere
-  // Stimme bis dorthin; ersetzt: ihr laufender Satz endete für die Richtigstellung, zurueck: hinter EXIT_CALL.fix endete er
+  // sagte es; spaet: die Route drehte sich zuletzt so spät, dass nach dem Gong keine Richtigstellung mehr vor
+  // EXIT_CALL.fix beginnen konnte, besetzt: beim Drehen sprach eine andere Stimme, und nach ihrem Satz und der Pause
+  // danach konnte keine mehr beginnen; ersetzt: ihr laufender Satz endete für die Richtigstellung, zurueck: hinter
+  // EXIT_CALL.fix endete er
   const N = { gesagt: 0, gebote: 0, gedreht: 0, korrigiert: 0, spaet: 0, besetzt: 0, ersetzt: 0, zurueck: 0 };
   const falsch = [];
   const saved = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout, now: Date.now, perf: performance.now };
@@ -1461,24 +1470,32 @@ function folgenMitschreiben(game, log, seed, episodes) {
           if (s.plan === e.planned) {
             if (d) N.korrigiert++;
           } else if (w && w.dist < EXIT_CALL.fix) N.spaet++;
-          else if (w && w.andere && w.bisFix) N.besetzt++;
-          else falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.d.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'} (gedreht ${w ? w.dist.toFixed(0) + ' m davor' + (w.andere ? ', da sprach ' + w.andere : '') : 'nie'})`);
+          // (frueh null: Der Wagen war an der Gabelung, bevor eine Richtigstellung beginnen konnte)
+          else if (w && (!w.frueh || w.frueh.dist < EXIT_CALL.fix)) N[w.frueh?.wegen ?? (w.andere ? 'besetzt' : 'spaet')]++;
+          else falsch.push(`Saat ${seed}, ${s.title}: OMI zuletzt „${s.text}“ (${s.d.toFixed(0)} m davor), die Route ${e.planned === 'exit' ? 'fährt ab' : 'bleibt'} (gedreht ${w ? w.dist.toFixed(0) + ' m davor' + (w.andere ? ', da sprach ' + w.andere : '') + ', eine Richtigstellung konnte ' + w.frueh.dist.toFixed(0) + ' m davor beginnen' : 'nie'})`);
         }
         return onTrip0(e);
       };
       for (let i = 0; i < 1500 * 30 && !g.over; i++) {
         // wie sich der Plan an der nächsten Gabelung dreht: wann, wo, und ob gerade eine andere Stimme spricht (keine
-        // Ansage OMIs dazu) – bis der Wagen bei EXIT_CALL.fix ist (bisFix)?
+        // Ansage OMIs dazu); wo der Wagen ist, wenn eine Richtigstellung frühestens beginnen kann (frueh): GONG.omi nach
+        // der Drehung, und spricht eine andere Stimme, SATZ_PAUSE nach ihrem Satz (ende) – je ein Schritt früher, so
+        // genau sieht die Prüfung den Moment der Drehung und des Satzendes
         const nx0 = trip.nextExit();
         if (nx0) {
           const W = drehungen.get(nx0.fork) || [];
           let w = W.at(-1);
           if (!w || w.plan !== nx0.plan) {
             const cur = sp.current;
-            w = { plan: nx0.plan, dist: nx0.dist, cur, andere: cur && !ANSAGE.test(cur.text) ? cur.voiceKey : null, bisFix: false };
+            w = { plan: nx0.plan, dist: nx0.dist, t: g.t, cur, andere: cur && !ANSAGE.test(cur.text) ? cur.voiceKey : null, ende: null, frueh: null };
             drehungen.set(nx0.fork, [...W, w]);
           }
-          if (w.andere && w.cur === sp.current && nx0.dist < EXIT_CALL.fix) w.bisFix = true;
+          if (w.andere && w.ende === null && sp.current !== w.cur) w.ende = g.t;
+          if (!w.frueh) {
+            const gong = w.t + GONG.omi;
+            const frei = !w.andere ? -Infinity : w.ende === null ? Infinity : w.ende + SATZ_PAUSE;
+            if (g.t >= Math.max(gong, frei) - S.DT) w.frueh = { dist: nx0.dist, wegen: frei > gong ? 'besetzt' : 'spaet' };
+          }
           // hinter EXIT_CALL.fix: kein Satz OMIs zu dieser Gabelung, der nicht mehr stimmt, spricht weiter oder steht noch
           // im Untertitel (ein Schritt Spielraum: exitFix nimmt ihn im nächsten zurück)
           if (nx0.dist < EXIT_CALL.fix && (nx0.plan === 'exit' || nx0.plan === 'stay')) {
@@ -1531,7 +1548,7 @@ function folgenMitschreiben(game, log, seed, episodes) {
   // (zu wenig Stoff, oder die Ausnahmen nehmen überhand: Dann prüft der Stand nicht mehr, wofür er da ist)
   ok(N.gesagt >= 120 && N.gebote >= 100 && N.gedreht >= 100 && N.korrigiert >= 90 && N.spaet >= 1 && N.ersetzt >= 1 && N.zurueck >= 1, `Ausfahrt-Ansage: Prüfstand prüft zu wenig (${JSON.stringify(N)})`);
   ok(N.spaet + N.besetzt <= 0.15 * N.gedreht, `Ausfahrt-Ansage: An ${N.spaet + N.besetzt} von ${N.gedreht} gedrehten Gabelungen ging keine Richtigstellung mehr (${JSON.stringify(N)})`);
-  if (fails === vorher) console.log(`  Ausfahrt-Ansage: 18 Saaten, ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan (${N.ersetzt}× endete ihr Satz dafür früher); ${N.spaet}× drehte sie sich erst hinter ${EXIT_CALL.fix} m (${N.zurueck}× nahm OMI ihren Satz dort zurück), ${N.besetzt}× sprach beim Drehen eine andere Stimme bis dorthin`);
+  if (fails === vorher) console.log(`  Ausfahrt-Ansage: 18 Saaten, ${N.gesagt} angesagte Gabelungen, ${N.gebote} Gebote dazwischen, ${N.gedreht}× drehte die Route, ${N.korrigiert}× sagte OMI den neuen Plan (${N.ersetzt}× endete ihr Satz dafür früher); ${N.spaet}× drehte sie sich so spät, dass nach dem Gong keine Richtigstellung mehr vor ${EXIT_CALL.fix} m beginnen konnte (${N.zurueck}× nahm OMI ihren Satz dort zurück), ${N.besetzt}× sprach beim Drehen eine andere Stimme, bis keine mehr beginnen konnte`);
 }
 
 console.log(`ansagen-test: ${checks} Prüfungen, ${fails} Fehler`);

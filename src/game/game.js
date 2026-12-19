@@ -55,6 +55,11 @@ export { QUOTE_DT, TROEDEL, untag } from './parts/stream.js';
  */
 /** So viele Sekunden darf Mini Adams Megafon (Taste H) warten, bis ein laufender Satz fertig ist; danach entfällt es. */
 export const MEGAFON_STALE = 5;
+/**
+ * So viele Sekunden nach ihrem Gong beginnt OMIs Satz (Game.say): omi ihr Satz, navi die Navi-Durchsage. Früher kann
+ * auch eine Richtigstellung der Ausfahrt (ziel.js exitFix) nicht beginnen.
+ */
+export const GONG = { omi: 0.35, navi: 1.3 };
 export const MANOEUVRE = { window: 25, serie: 3, rumble: [0.45, 110], second: 0.35, praiseKmh: 220 };
 /**
  * Ein Stream, der von selbst endet (Game.endNach), wartet auf seinen Abschiedssatz: alle poll Sekunden nachsehen, ob er
@@ -753,7 +758,7 @@ export class Game {
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
     this.studio.hush();
     // (die Navi-Durchsage beginnt nach ihrem Gong)
-    if (this.running) this.later(navi ? 1.3 : 0.35, go);
+    if (this.running) this.later(navi ? GONG.navi : GONG.omi, go);
     else go();
   }
 

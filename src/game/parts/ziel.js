@@ -13,7 +13,7 @@ import { places } from '../../map/graph.js';
 import { TAKT, taktFenster, FERNZIEL } from '../navi.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
 import { goalName } from '../../world/kit/layout.js';
-import { estimateSpeech } from '../../speech.js';
+import { estimateSpeech, SATZ_PAUSE } from '../../speech.js';
 import { TROEDEL } from './stream.js';
 import { folgeTexte, fuelle, ANTEIL, FAKT } from '../brunnentexte.js';
 import { MEGAFON_AUSLAND } from '../../data-memes.js';
@@ -204,7 +204,7 @@ export class ZielPart {
   exitZuSpaet(a) {
     const nx = this.world.trip().nextExit();
     if (!nx || nx.fork !== a.fork) return false;
-    return a.t0 + a.dur * SPEECH_SLACK + 0.25 - this.t >= (nx.dist - EXIT_CALL.fix) / Math.max(this.player.speed, 1);
+    return a.t0 + a.dur * SPEECH_SLACK + SATZ_PAUSE - this.t >= (nx.dist - EXIT_CALL.fix) / Math.max(this.player.speed, 1);
   }
 
   /**
