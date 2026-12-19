@@ -1464,7 +1464,9 @@ export const DURCHSAGEN = [
   { voice: 'william', text: 'Mini Adam, auf der Autobahn schön rechts bleiben. Die Polizei Gifhorn schaut zu!', when: 'ab' },
   { voice: 'karla', text: 'Da vorn steht vielleicht ein Ü-Wagen. Hupen, dann bist du im Fernsehen!', when: 'ab' },
   { voice: 'weronika', text: 'Mini Adam, auf der Landstraße bitte die SIM-Karten zählen. Fünfzehn sind Pflicht.', when: 'land' },
-  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land' },
+  // (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“ – spaet gilt von
+  // 20 Uhr bis zum Ende der Nacht um 5 Uhr; das Bild bleibt hell, es gibt keine Nacht in der Welt)
+  { voice: 'weronika', text: 'Auf der Landstraße ist es so dunkel. Bitte jetzt keine Laternen-Superkraft!', when: 'land spaet' },
   { voice: 'kevin', text: 'Mini Adam, du bist mitten in {ort}! Gibt es hier die richtige Currywurstbude?', when: 'ort' },
   { voice: 'kassandra', text: 'Die Gemeinde {ort} begrüßt Mini Adam herzlich. Bitte an den Parkschein denken.', when: 'ort' },
   { voice: 'weronika', text: 'Es ist schon spät. Aber bis zum Rekord von vierzehn Stunden ist noch Zeit.', when: 'spaet rekord' },

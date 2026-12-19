@@ -689,6 +689,9 @@ function folgenMitschreiben(game, log, seed, episodes) {
     [/Wann sind wir da|bald da|noch an\?|kommt bestimmt ein Brunnen/, 'ziel'],
     // (der Streckenrekord von 14 Stunden 36 Minuten Sendezeit liegt noch vor uns; Audit 9, Befund ZA1)
     [/Rekord von (14|vierzehn) Stunden|vierzehn Stunden und sechsunddreißig/, 'rekord'],
+    // (dunkel oder spät ist es erst abends: der Eigentümer, 19.12.2026, „Nur abends“ – „Auf der Landstraße ist es so
+    // dunkel. Bitte jetzt keine Laternen-Superkraft!“ kam auf jeder Landstraße, auch um 18 Uhr Reiseuhr)
+    [/\b(so|ganz|alles|schon) dunkel\b|\bwird [^.!?]{0,20}dunkel\b|\b[Ee]s ist (schon )?spät\b/i, 'spaet'],
   ];
   // geprüft und für wahr befunden, obwohl ein Wort passt: Fragen und Witze, die nichts über den Moment behaupten
   const FREE = new Set([
@@ -721,6 +724,18 @@ function folgenMitschreiben(game, log, seed, episodes) {
     ok(when.every((k) => k in FACTS), `Durchsage mit unbekanntem when: ${d.text}`);
     for (const [re, key] of RULES) if (re.test(d.text)) ok(when.includes(key), `Durchsage „${d.text}“ behauptet etwas (${key}) ohne when`);
     ok(!/Ich biete|Neues Ziel/.test(d.text), `Durchsage gibt ein Gebot vor, das es nicht gibt: ${d.text}`);
+  }
+  // … und spaet an der Reiseuhr (game.clock, Start 18 Uhr): Die dunkle Landstraße kommt ab 20 Uhr bis zum Ende der Nacht
+  // um 5 Uhr, vorher nicht (Eigentümer, 19.12.2026, „Nur abends“: „Sie kommt auf der Landstraße erst ab 20 Uhr Reiseuhr“)
+  {
+    const g = makeStream({ driver: DRIVERS.mittel, seed: 3 }).game;
+    const dunkel = DURCHSAGEN.find((d) => /Landstraße ist es so dunkel/.test(d.text));
+    g.roadKind = () => 'land';
+    const um = (h, m) => ((g.clock = h * 60 + m), g.dsFits(dunkel));
+    const uhr = [[18, 0], [19, 59], [20, 0], [23, 30], [24 + 4, 59], [24 + 5, 0]].map(([h, m]) => um(h, m));
+    ok(dunkel && uhr.join() === 'false,false,true,true,true,false', `„Landstraße so dunkel“ um 18:00, 19:59, 20:00, 23:30, 4:59, 5:00 Reiseuhr: ${uhr.join(', ')} (erwartet nur ab 20 Uhr bis 5 Uhr)`);
+    g.roadKind = () => 'ab';
+    ok(!um(21, 0), '„Landstraße so dunkel“ um 21 Uhr auf der Autobahn');
   }
   // „Der alte Mini Adam würde …“ behauptet, dass er es jetzt nicht tut (Eigentümer, 01.12.2026: nie etwas, das er im
   // Spiel tut). Audit 11 R3: „… würde jetzt schön rechts fahren.“ kam auch auf der rechten Spur. Jede solche Zeile
