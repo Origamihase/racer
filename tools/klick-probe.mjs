@@ -28,8 +28,9 @@ const da = process.argv.indexOf('--docs');
 const docs = da > 0 ? resolve(process.argv[da + 1]) : join(dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 const seite = pathToFileURL(join(docs, 'index.html')).href + '?debug';
 // Knöpfe, die den Zustand des Spiels wechseln: nicht in der Suche, sondern einzeln im Ablauf unten geklickt
-// („Stream beenden“ fragt nach – quitnein, quitja –, der Eigentümer, 19.12.2026: beendenMitRueckfrage unten)
-const ZUSTAND = new Set(['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'menu']);
+// („Stream beenden“ und „Neustart“ in der Pause fragen nach – quitnein, quitja, restartnein, restartja –, der Eigentümer,
+// 19.12.2026: mitRueckfrage unten)
+const ZUSTAND = new Set(['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'restartnein', 'restartja', 'menu']);
 // Links nach draußen (GitHub) öffnen nichts im Spiel
 const NICHT = new Set(['feedback']);
 // „Zurück“ drückt die Suche selbst, wenn sie ein Untermenü verlässt
@@ -207,25 +208,26 @@ const klick = async (sel, was) => {
   await ruhe();
 };
 /**
- * „Stream beenden“ in der Pause fragt nach (menus.js frageQuit): Der Klick zeigt die Frage, der Stream läuft weiter;
- * mit nein erst „Nein“ (zurück zur Knopfzeile) und noch einmal „Stream beenden“. Dann „Ja, Stream beenden“ – nach
- * CONFIRM_PAUSE, früher zählt der Klick nicht (confirmClick).
+ * „Stream beenden“ (was 'quit') und „Neustart“ ('restart') in der Pause fragen nach (menus.js frage): Der Klick zeigt
+ * die Frage, der Stream läuft weiter; mit nein erst „Nein“ (zurück zur Knopfzeile) und noch einmal der Knopf. Dann das
+ * Ja – nach CONFIRM_PAUSE, früher zählt der Klick nicht (confirmClick). wozu: für die Meldungen.
  */
 const CONFIRM_PAUSE = 800; // wie src/ui/menus.js CONFIRM_PAUSE (die Probe lädt keine Module des Spiels)
-async function beendenMitRueckfrage(nein) {
+async function mitRueckfrage(was, nein, wozu) {
+  const knopf = (a) => `.screen-pause [data-action="${a}"]`;
   // (der Klick zeichnet die Knopfzeile neu: klick liest die Aktion danach nicht mehr am Knopf ab)
-  gedrueckt.add('quit');
-  await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
-  pruefe((await wo()).menu === 'pause' && !!(await page.$('.screen-pause [data-action="quitja"]')), '„Stream beenden“ fragt nicht nach');
+  gedrueckt.add(was);
+  await klick(knopf(was), wozu);
+  pruefe((await wo()).menu === 'pause' && !!(await page.$(knopf(was + 'ja'))), `${wozu}: fragt nicht nach`);
   if (nein) {
-    gedrueckt.add('quitnein');
-    await klick('.screen-pause [data-action="quitnein"]', 'Pause: Stream beenden – Nein');
-    pruefe((await wo()).menu === 'pause' && !!(await page.$('.screen-pause [data-action="quit"]')), '„Nein“ führt nicht zur Pause zurück');
-    await klick('.screen-pause [data-action="quit"]', 'Pause: Stream beenden');
+    gedrueckt.add(was + 'nein');
+    await klick(knopf(was + 'nein'), `${wozu} – Nein`);
+    pruefe((await wo()).menu === 'pause' && !!(await page.$(knopf(was))), `${wozu}: „Nein“ führt nicht zur Pause zurück`);
+    await klick(knopf(was), wozu);
   }
   await page.waitForTimeout(CONFIRM_PAUSE + 100);
-  gedrueckt.add('quitja');
-  await klick('.screen-pause [data-action="quitja"]', 'Pause: Ja, Stream beenden');
+  gedrueckt.add(was + 'ja');
+  await klick(knopf(was + 'ja'), `${wozu} – Ja`);
 }
 const warteAuf = (fn, arg, was, timeout = 120_000) =>
   page.waitForFunction(fn, arg, { timeout, polling: 250 }).catch(async () => {
@@ -419,7 +421,7 @@ async function zustaende() {
   });
   befund(/Standbild: Klick-Probe: Zeichenfehler/.test(kastenV3) && gewolltV3.length === 1, `R2-V3: Das gescheiterte Standbild steht nicht im Fehlerkasten (Kasten „${kastenV3}“, ${gewolltV3.length}× in der Konsole)`);
   await page.evaluate(() => document.querySelector('.errbox-close')?.click());
-  await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-6): Neustart in der Folge');
+  await mitRueckfrage('restart', false, 'Zustände (UT-6): Neustart in der Folge');
   // (ein eigenes Standbild des Neustarts, nicht das von eben)
   const nachNeustart = await page.evaluate(() => (__MA.album.shot && __MA.album.shot !== window.__KP_WEG ? __MA.album.shot.n : null));
   befund(nachNeustart === folge.n, `UT-6: Neustart in Folge ${folge.n} (bei ${inFolge.t} s): Das Album bekommt kein Standbild (zuletzt Folge ${nachNeustart})`);
@@ -495,7 +497,7 @@ async function zustaende() {
   // UT-1: Neustart, in der Startszene geht der Grafik-Kontext verloren
   schritt = 'Zustände (UT-1): Kontextverlust in der Startszene';
   await pause('Zustände (UT-1): Esc');
-  await klick('.screen-pause [data-action="restart"]', 'Zustände (UT-1): Neustart');
+  await mitRueckfrage('restart', false, 'Zustände (UT-1): Neustart');
   pruefe((await wo()).state === 'charge', `Nach dem Neustart keine Startszene (${JSON.stringify(await wo())})`);
   kontextWeg = true;
   await page.evaluate(() => {
@@ -681,7 +683,7 @@ try {
   schritt = 'Fahrt: P';
   await taste('KeyP');
   pruefe((await wo()).menu === 'pause', 'Taste P öffnet die Pause nicht');
-  await beendenMitRueckfrage(true);
+  await mitRueckfrage('quit', true, 'Pause: Stream beenden');
   for (let i = 0; i < 400 && (await wo()).menu !== 'over'; i++) await fahre(15);
   pruefe((await wo()).menu === 'over', 'nach „Stream beenden“ kein Abspann');
   await durchsuche();
@@ -690,10 +692,10 @@ try {
   await klick('.screen-title [data-action="start"]', 'Titel: noch einmal Losfahren');
   await bisFahrt('die zweite Fahrt beginnt nicht');
   await pause('zweite Fahrt: Esc');
-  await klick('.screen-pause [data-action="restart"]', 'Pause: Neustart');
+  await mitRueckfrage('restart', true, 'Pause: Neustart');
   await bisFahrt('„Neustart“ in der Pause startet keine Fahrt');
   await pause('dritte Fahrt: Esc');
-  await beendenMitRueckfrage(false);
+  await mitRueckfrage('quit', false, 'Pause: Stream beenden');
   for (let i = 0; i < 400 && (await wo()).menu !== 'over'; i++) await fahre(15);
   await klick('.screen-over [data-action="restart"]', 'Abspann: Nochmal fahren');
   await bisFahrt('„Nochmal fahren“ im Abspann startet keine Fahrt');
@@ -789,7 +791,7 @@ try {
   await zustaende();
   zeit('Zustände (Audit 8, 9): Radio, Standbild, Gamepad-Regler, Punktdichte, Kontextverlust, Fehlerkasten, Ton in der Geste');
 
-  if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
+  if (!ab) for (const a of ['start', 'restart', 'resume', 'quit', 'quitnein', 'quitja', 'restartnein', 'restartja', 'menu', 'buy', 'back', 'karte', 'shop', 'settings', 'startort']) pruefe(gedrueckt.has(a), `Knopf „${a}“ wurde nie gedrückt`);
   pruefe(!fehler.length, `${fehler.length} Fehler der Seite`);
   console.log(`\nKlick-Probe grün: ${klicks} Klicks, Tipps und Tasten in ${menues.size} Menüs, ${gedrueckt.size} verschiedene Knöpfe`);
 } catch (e) {

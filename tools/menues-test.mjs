@@ -938,11 +938,13 @@ let credits;
   }
 }
 
-// ---------- „Stream beenden“ fragt nach ----------
+// ---------- „Stream beenden“ und „Neustart“ fragen nach ----------
 // (Der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 2: „Ja, bitte. Mir ist das selbst einmal unabsichtlich
-// passiert“ – „⏹ Stream beenden“ in der Pause beendete beim ersten Klick, auch mitten in einer Folge.) Das echte Menü im
-// Seiten-DOM wie oben: Maus, Doppelklick, Doppeltipp, Tastatur (Enter mit und ohne Loslassen, Esc), Gamepad (A, B) –
-// erst „Ja, Stream beenden“ mit einem eigenen Klick beendet, genau einmal; „Nein“ hat den Fokus und führt zurück.
+// passiert“ – „⏹ Stream beenden“ in der Pause beendete beim ersten Klick, auch mitten in einer Folge; zu „↻ Neustart“,
+// der den laufenden Stream genauso abbricht: „ja, bitte“.) Das echte Menü im Seiten-DOM wie oben, für jeden Knopf der
+// Pause, der den Stream beendet: Maus, Doppelklick, Doppeltipp, Tastatur (Enter mit und ohne Loslassen, Esc), Gamepad
+// (A, B) – erst das Ja mit einem eigenen Klick wirkt, genau einmal; „Nein“ hat den Fokus und führt zurück. „Nochmal
+// fahren“ im Abspann fragt nicht (der Stream ist schon zu Ende).
 {
   const fd = await import('./lib/fakedom.mjs');
   const keep = { document: globalThis.document, window: globalThis.window, RO: globalThis.ResizeObserver, raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, gcs: globalThis.getComputedStyle, ael: fd.Knoten.prototype.addEventListener, focus: fd.Knoten.prototype.focus, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
@@ -979,72 +981,100 @@ let credits;
       tat.length = 0;
       jetzt += 5000;
     };
-    const frage = () => !!knopf('quitja') && !!knopf('quitnein') && !knopf('quit');
-    // Maus: der erste Klick fragt, „Nein“ hat den Fokus
-    neu();
-    klick('quit', 1);
-    ok(!tat.length && frage(), `Pause: „Stream beenden“ beendet ohne Rückfrage (${tat.join(', ')})`);
-    ok(globalThis.document.activeElement === knopf('quitnein'), `Rückfrage: Fokus auf ${globalThis.document.activeElement?.dataset?.action} statt „Nein“`);
-    ok(/Stream wirklich beenden\?/.test(fd.all(m.screens.pause).map((n) => n.own).join(' ')), 'Rückfrage: die Frage steht nicht da');
-    // Doppelklick, Dreifachklick und Doppeltipp auf „Stream beenden“: Der zweite Klick trifft „Ja“ – nichts geschieht
-    for (const [name, folge] of [['Doppelklick', [[2, 90]]], ['Dreifachklick', [[2, 90], [3, 180]]], ['Doppeltipp', [[1, 150]]], ['Doppeltipp 0,6 s', [[1, 600]]]]) {
+    const RUECKFRAGEN = [
+      ['quit', 'Stream beenden', 'Ja, Stream beenden', /Stream wirklich beenden\? Danach kommt der Abspann\./],
+      ['restart', 'Neustart', 'Ja, neu starten', /Stream wirklich neu starten\?/],
+    ];
+    for (const [start, wort, jaWort, frageText] of RUECKFRAGEN) {
+      const ja = start + 'ja';
+      const nein = start + 'nein';
+      // (die Frage steht statt der Knopfzeile: auch der andere Knopf, der den Stream beendet, ist weg)
+      const frage = () => !!knopf(ja) && !!knopf(nein) && !knopf('quit') && !knopf('restart');
+      // Maus: der erste Klick fragt, „Nein“ hat den Fokus
       neu();
-      klick('quit', 1);
-      const t0 = jetzt;
-      for (const [d, dt] of folge) {
-        jetzt = t0 + dt;
-        klick('quitja', d);
+      klick(start, 1);
+      ok(!tat.length && frage(), `Pause: „${wort}“ beendet ohne Rückfrage (${tat.join(', ')})`);
+      ok(globalThis.document.activeElement === knopf(nein), `Rückfrage: Fokus auf ${globalThis.document.activeElement?.dataset?.action} statt „Nein“`);
+      ok(frageText.test(fd.all(m.screens.pause).map((n) => n.own).join(' ')), 'Rückfrage: die Frage steht nicht da');
+      // Doppelklick, Dreifachklick und Doppeltipp auf den Knopf: Der zweite Klick trifft „Ja“ – nichts geschieht
+      for (const [name, folge] of [['Doppelklick', [[2, 90]]], ['Dreifachklick', [[2, 90], [3, 180]]], ['Doppeltipp', [[1, 150]]], ['Doppeltipp 0,6 s', [[1, 600]]]]) {
+        neu();
+        klick(start, 1);
+        const t0 = jetzt;
+        for (const [d, dt] of folge) {
+          jetzt = t0 + dt;
+          klick(ja, d);
+        }
+        ok(!tat.length && frage(), `${name} auf „${wort}“ beendet den Stream (${tat.join(', ')})`);
       }
-      ok(!tat.length && frage(), `${name} auf „Stream beenden“ beendet den Stream (${tat.join(', ')})`);
-    }
-    // ein eigener Klick auf „Ja“ nach 1 s beendet, genau einmal
-    neu();
-    klick('quit', 1);
-    jetzt += 1000;
-    klick('quitja', 1);
-    ok(tat.join() === 'quit', `Maus: „Ja, Stream beenden“ nach 1 s: ${tat.join(', ') || 'nichts'}`);
-    // Tastatur: Enter klickt (detail 0, echt) – gehalten nie, losgelassen und neu gedrückt ja; Esc nimmt die Frage zurück
-    neu();
-    m.keyUpAt = jetzt - 500;
-    klick('quit', 0);
-    jetzt += 1200;
-    klick('quitja', 0);
-    ok(!tat.length && frage(), `Tastatur: gehaltenes Enter bestätigt (${tat.join(', ')})`);
-    m.keyUpAt = jetzt - 300;
-    klick('quitja', 0);
-    ok(tat.join() === 'quit', `Tastatur: Enter losgelassen und neu gedrückt bestätigt nicht (${tat.join(', ') || 'nichts'})`);
-    for (const code of ['Escape', 'Backspace', 'KeyP']) {
+      // ein eigener Klick auf „Ja“ nach 1 s wirkt, genau einmal
       neu();
-      klick('quit', 1);
-      taste(code);
-      ok(!tat.length && m.current === 'pause' && knopf('quit') && !knopf('quitja') && globalThis.document.activeElement === knopf('quit'), `Tastatur: ${code} in der Rückfrage – ${tat.join(', ') || 'nichts'}, Menü ${m.current}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
+      klick(start, 1);
+      jetzt += 1000;
+      klick(ja, 1);
+      ok(tat.join() === start, `Maus: „${jaWort}“ nach 1 s: ${tat.join(', ') || 'nichts'}`);
+      // Tastatur: Enter klickt (detail 0, echt) – gehalten nie, losgelassen und neu gedrückt ja; Esc nimmt die Frage zurück
+      neu();
+      m.keyUpAt = jetzt - 500;
+      klick(start, 0);
+      jetzt += 1200;
+      klick(ja, 0);
+      ok(!tat.length && frage(), `Tastatur: gehaltenes Enter bestätigt (${tat.join(', ')})`);
+      m.keyUpAt = jetzt - 300;
+      klick(ja, 0);
+      ok(tat.join() === start, `Tastatur: Enter losgelassen und neu gedrückt bestätigt nicht (${tat.join(', ') || 'nichts'})`);
+      for (const code of ['Escape', 'Backspace', 'KeyP']) {
+        neu();
+        klick(start, 1);
+        taste(code);
+        ok(!tat.length && m.current === 'pause' && knopf(start) && !knopf(ja) && globalThis.document.activeElement === knopf(start), `Tastatur: ${code} in der Rückfrage – ${tat.join(', ') || 'nichts'}, Menü ${m.current}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
+      }
+      // „Nein“ führt zurück zur Knopfzeile, der Fokus auf dem Knopf, der gefragt hat
+      neu();
+      klick(start, 1);
+      jetzt += 1000;
+      klick(nein, 1);
+      ok(!tat.length && knopf(start) && !knopf(ja) && globalThis.document.activeElement === knopf(start), `„Nein“: ${tat.join(', ') || 'nichts'}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
+      // Gamepad: A klickt unecht – zweimal schnell nicht, nach 1 s ja; B nimmt die Frage zurück, die Pause bleibt
+      neu();
+      klick(start, 0, false);
+      jetzt += 200;
+      klick(ja, 0, false);
+      ok(!tat.length && frage(), `Gamepad: A zweimal schnell beendet (${tat.join(', ')})`);
+      m.pad(0, false, true);
+      ok(!tat.length && knopf(start) && !knopf(ja), `Gamepad: B in der Rückfrage – ${tat.join(', ') || 'nichts'}`);
+      klick(start, 0, false);
+      jetzt += 1000;
+      klick(ja, 0, false);
+      ok(tat.join() === start, `Gamepad: A nach 1 s auf „Ja“: ${tat.join(', ') || 'nichts'}`);
+      // eine neue Pause beginnt ohne die Frage
+      neu();
+      klick(start, 1);
+      neu();
+      ok(knopf(start) && !knopf(ja), 'Neue Pause: die Rückfrage steht noch da');
     }
-    // „Nein“ führt zurück zur Knopfzeile, der Fokus auf „Stream beenden“
-    neu();
-    klick('quit', 1);
-    jetzt += 1000;
-    klick('quitnein', 1);
-    ok(!tat.length && knopf('quit') && !knopf('quitja') && globalThis.document.activeElement === knopf('quit'), `„Nein“: ${tat.join(', ') || 'nichts'}, Fokus ${globalThis.document.activeElement?.dataset?.action}`);
-    // Gamepad: A klickt unecht – zweimal schnell nicht, nach 1 s ja; B nimmt die Frage zurück, die Pause bleibt
-    neu();
-    klick('quit', 0, false);
-    jetzt += 200;
-    klick('quitja', 0, false);
-    ok(!tat.length && frage(), `Gamepad: A zweimal schnell beendet (${tat.join(', ')})`);
-    m.pad(0, false, true);
-    ok(!tat.length && knopf('quit') && !knopf('quitja'), `Gamepad: B in der Rückfrage – ${tat.join(', ') || 'nichts'}`);
-    klick('quit', 0, false);
-    jetzt += 1000;
-    klick('quitja', 0, false);
-    ok(tat.join() === 'quit', `Gamepad: A nach 1 s auf „Ja“: ${tat.join(', ') || 'nichts'}`);
-    // eine neue Pause beginnt ohne die Frage
-    neu();
-    klick('quit', 1);
-    neu();
-    ok(knopf('quit') && !knopf('quitja'), 'Neue Pause: die Rückfrage steht noch da');
     // die Klick-Probe im Browser wartet so lange wie confirmClick (sie lädt die Konstante nicht)
-    const { CONFIRM_PAUSE } = await import('../src/ui/menus.js');
-    ok(src('tools/klick-probe.mjs').includes(`const CONFIRM_PAUSE = ${CONFIRM_PAUSE};`) && /beendenMitRueckfrage\(/.test(src('tools/klick-probe.mjs')), 'klick-probe: „Stream beenden“ ohne Rückfrage oder mit anderer CONFIRM_PAUSE');
+    const { CONFIRM_PAUSE, RUECKFRAGE } = await import('../src/ui/menus.js');
+    const probe = src('tools/klick-probe.mjs');
+    ok(probe.includes(`const CONFIRM_PAUSE = ${CONFIRM_PAUSE};`) && RUECKFRAGEN.every(([a]) => probe.includes(`mitRueckfrage('${a}'`)), 'klick-probe: „Stream beenden“ oder „Neustart“ ohne Rückfrage oder mit anderer CONFIRM_PAUSE');
+    ok(Object.keys(RUECKFRAGE || {}).sort().join() === RUECKFRAGEN.map(([a]) => a).sort().join(), `Rückfragen in menus.js (${Object.keys(RUECKFRAGE || {}).join(', ')}) und im Test verschieden`);
+    // kein Werkzeug klickt einen Knopf der Pause, der fragt, ohne die Frage zu beantworten (nur mitRueckfrage)
+    for (const f of readdirSync(fileURLToPath(new URL('.', import.meta.url))).filter((n) => n.endsWith('.mjs'))) {
+      const roh = RUECKFRAGEN.map(([a]) => a).filter((a) => src('tools/' + f).includes('.screen-pause [data-action="' + a + '"]'));
+      ok(!roh.length, `tools/${f} klickt ${roh.join(', ')} in der Pause ohne die Rückfrage`);
+    }
+    // „Nochmal fahren“ im Abspann (auch restart) startet ohne Frage: Der Stream ist schon zu Ende
+    const ende = makeStream({ seed: 5 }).game;
+    ende.end('quit');
+    m.hide();
+    m.show('over', { ...ende.over, route: null, quote: null, wallet: 0, best: 0, newRecord: false, photos: [] });
+    tat.length = 0;
+    jetzt += 5000;
+    const nochmal = fd.all(m.screens.over).find((n) => n.dataset?.action === 'restart');
+    if (nochmal) klickHoerer({ target: { closest: () => nochmal }, detail: 1, isTrusted: true, timeStamp: jetzt });
+    ok(nochmal && tat.join() === 'restart' && !fd.all(m.screens.over).some((n) => /ja$|nein$/.test(n.dataset?.action || '')), `Abspann: „Nochmal fahren“ – ${tat.join(', ') || 'nichts'}`);
+    m.show('pause', g);
+    tat.length = 0;
     // ohne Frage wirkt Esc in der Pause wie immer (Weiterfahren)
     taste('Escape');
     ok(tat.join() === 'resume', `Esc in der Pause ohne Rückfrage: ${tat.join(', ') || 'nichts'}`);

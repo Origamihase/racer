@@ -60,6 +60,16 @@ export const GRAFIK_WEG = {
   warten: 'Die Grafik wurde zurückgesetzt – einen Moment, gleich geht es weiter.',
   neu: 'Die Grafik kommt nicht wieder. Bitte die Seite neu laden – der Stream ist gesichert und wird gebucht.',
 };
+/**
+ * Die Rückfragen der Pause vor allem, was den laufenden Stream beendet (Menus.frage): die Frage und die Aufschrift des
+ * Ja. „Stream beenden“ (der Eigentümer, 19.12.2026: „Ja, bitte. Mir ist das selbst einmal unabsichtlich passiert“) und
+ * „Neustart“ (der Eigentümer, 19.12.2026, auf die Frage, ob er genauso nachfragen soll: „ja, bitte“). Das Ja heißt
+ * `<Aktion>ja`, das Nein `<Aktion>nein`.
+ */
+export const RUECKFRAGE = {
+  quit: { frage: 'Stream wirklich beenden? Danach kommt der Abspann.', ja: '⏹ Ja, Stream beenden' },
+  restart: { frage: 'Stream wirklich neu starten? Dieser Stream endet ohne Abspann, ein neuer beginnt.', ja: '↻ Ja, neu starten' },
+};
 /** Feedback geht über GitHub: ein neues Issue im Repository des Spiels. Das Spiel selbst sendet nichts. */
 export const FEEDBACK = { url: 'https://github.com/Origamihase/racer/issues/new', hint: 'GitHub · neuer Tab · das Spiel sendet nichts' };
 
@@ -215,8 +225,8 @@ export class Menus {
 
   show(name, data) {
     if (this.current === 'karte' && name !== 'karte') this.mapScreen.stop();
-    // (eine Pause beginnt ohne die Rückfrage „Stream wirklich beenden?“, frageQuit)
-    if (name === 'pause') this.quitFrage = null;
+    // (eine Pause beginnt ohne Rückfrage – „Stream wirklich beenden?“, „… neu starten?“, frage)
+    if (name === 'pause') this.rueckfrage = null;
     // (ein anderes Menü beginnt ohne die Erklärung hinter dem ⓘ)
     if (this.current !== name) this.speicherOffen = false;
     if (this.current && this.current !== name) this.screens[this.current].classList.add('hidden');
@@ -293,7 +303,7 @@ export class Menus {
 
   hide() {
     if (this.current === 'karte') this.mapScreen.stop();
-    this.quitFrage = null;
+    this.rueckfrage = null;
     this.speicherOffen = false;
     if (this.current) this.screens[this.current].classList.add('hidden');
     this.current = null;
@@ -367,18 +377,23 @@ export class Menus {
         this.screens.settings.querySelector(`[data-value="${b.dataset.value}"]`)?.focus({ preventScroll: true });
         break;
       case 'quit':
-        // „Stream beenden“ fragt nach, wie „Spielstand zurücksetzen“ (frageQuit)
-        this.frageQuit(true);
+      case 'restart':
+        // „Stream beenden“ und „Neustart“ in der Pause fragen nach, wie „Spielstand zurücksetzen“ (frage). „Nochmal
+        // fahren“ im Abspann (auch restart) fragt nicht: Der Stream ist schon zu Ende, es geht nichts verloren.
+        if (this.current === 'pause') this.frage(a);
+        else this.h.action?.(a, b);
         break;
       case 'quitnein':
-        this.frageQuit(false);
+      case 'restartnein':
+        this.frage(null);
         break;
       case 'quitja':
+      case 'restartja':
         // (bestätigt nur mit einem eigenen Klick, nicht mit dem zweiten eines Doppelklicks oder Doppeltipps, gehaltenem
         // Enter oder zweimal A am Gamepad – confirmClick, wie beim Zurücksetzen)
         if (!confirmClick(Number(b.dataset.armed), e, this.keyUpAt, performance.now())) break;
-        this.quitFrage = null;
-        this.h.action?.('quit', b);
+        this.rueckfrage = null;
+        this.h.action?.(a.slice(0, -2), b);
         break;
       case 'reset':
         if (b.dataset.confirm === '1') {
@@ -440,18 +455,20 @@ export class Menus {
   }
 
   /**
-   * „Stream beenden“ in der Pause fragt nach (der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2, Frage 2: „Ja,
-   * bitte. Mir ist das selbst einmal unabsichtlich passiert“ – vorher endete der Stream beim ersten Klick, auch mitten in
-   * einer Folge). on: Die Knopfzeile der Pause wird zur Frage „Stream wirklich beenden?“ mit „Nein“ (hat den Fokus) und
-   * „Ja, Stream beenden“; das Ja bestätigt nur ein eigener Klick (confirmClick, die Zeit der Frage in data-armed – wie
-   * beim Zurücksetzen des Spielstands). off: zurück zur Knopfzeile, der Fokus auf „Stream beenden“. Esc, Rücktaste, P
-   * und B am Gamepad nehmen die Frage zurück (die Pause bleibt).
+   * „Stream beenden“ und „Neustart“ in der Pause fragen nach (der Eigentümer, 19.12.2026, auf Code-Audit 11, Runde 2,
+   * Frage 2: „Ja, bitte. Mir ist das selbst einmal unabsichtlich passiert“, und zum Neustart: „ja, bitte“ – vorher
+   * endete der Stream beim ersten Klick, auch mitten in einer Folge). was ('quit', 'restart', RUECKFRAGE): Die Knopfzeile
+   * der Pause wird zur Frage („Stream wirklich beenden?“ / „… neu starten?“) mit „Nein“ (hat den Fokus) und dem Ja; das
+   * Ja bestätigt nur ein eigener Klick (confirmClick, die Zeit der Frage in data-armed – wie beim Zurücksetzen des
+   * Spielstands). null: zurück zur Knopfzeile, der Fokus auf dem Knopf, der gefragt hat. Esc, Rücktaste, P und B am
+   * Gamepad nehmen die Frage zurück (die Pause bleibt).
    */
-  frageQuit(on) {
+  frage(was) {
     if (this.current !== 'pause') return;
-    this.quitFrage = on ? { armed: performance.now() } : null;
+    const vorher = this.rueckfrage?.was;
+    this.rueckfrage = was ? { was, armed: performance.now() } : null;
     this.refresh('pause');
-    const a = on ? 'quitnein' : 'quit';
+    const a = was ? was + 'nein' : vorher;
     [...this.screens.pause.querySelectorAll('.btn')].find((b) => b.dataset.action === a)?.focus({ preventScroll: true });
   }
 
@@ -576,7 +593,7 @@ export class Menus {
     } else if (e.code === 'Escape' || e.code === 'Backspace' || (e.code === 'KeyP' && this.current === 'pause')) {
       e.preventDefault();
       if (this.speicherOffen) this.speicherInfo(false);
-      else if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      else if (this.current === 'pause' && this.rueckfrage) this.frage(null);
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     } else if (e.code === 'Enter' || e.code === 'Space') {
@@ -611,7 +628,7 @@ export class Menus {
     if (confirm) (document.activeElement && btns.includes(document.activeElement) ? document.activeElement : s.querySelector('.btn:not([disabled])'))?.click();
     if (cancel) {
       if (this.speicherOffen) this.speicherInfo(false);
-      else if (this.current === 'pause' && this.quitFrage) this.frageQuit(false);
+      else if (this.current === 'pause' && this.rueckfrage) this.frage(null);
       else if (this.current === 'pause') this.h.action('resume');
       else if (this.current !== 'title' && this.current !== 'over') this.back();
     }
@@ -726,12 +743,13 @@ export class Menus {
       const note = el('p', 'refund-note grafik-note', card, GRAFIK_WEG[grafik]);
       note.setAttribute('role', 'status');
     }
-    if (this.quitFrage) {
-      // die Rückfrage vor dem Ende des Streams (frageQuit): statt der Knopfzeile
-      el('p', 'quit-frage', card, 'Stream wirklich beenden? Danach kommt der Abspann.').setAttribute('role', 'status');
+    if (this.rueckfrage) {
+      // die Rückfrage vor dem Ende oder Neustart des Streams (frage): statt der Knopfzeile
+      const { was, armed } = this.rueckfrage;
+      el('p', 'pause-frage', card, RUECKFRAGE[was].frage).setAttribute('role', 'status');
       const frage = el('div', 'menu row', card);
-      button(frage, '✖ Nein', 'quitnein', 'primary');
-      button(frage, '⏹ Ja, Stream beenden', 'quitja', 'danger').dataset.armed = String(this.quitFrage.armed);
+      button(frage, '✖ Nein', was + 'nein', 'primary');
+      button(frage, RUECKFRAGE[was].ja, was + 'ja', 'danger').dataset.armed = String(armed);
       return;
     }
     const menu = el('div', 'menu row', card);

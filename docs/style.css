@@ -736,8 +736,8 @@ body.drone .hud:has(> .drone-hud.on.over-chat) > .chat { top: var(--dh-chat-top)
 .shop-card > .refund-note { margin: 0 0 14px; max-width: none; font-size: 15px; text-shadow: none; }
 /* ohne Grafik-Kontext: über den Knöpfen der Pause, warum „Weiterfahren“ nicht geht (Audit 11, B5) */
 .pause-card > .grafik-note { margin: 12px 0 4px; max-width: none; font-size: 15px; text-shadow: none; }
-/* „Stream wirklich beenden?“ (menus.js frageQuit) über den beiden Knöpfen der Rückfrage */
-.pause-card > .quit-frage { margin: 12px 0 4px; color: #ffe39a; font-size: 15px; font-weight: 600; line-height: 1.35; }
+/* „Stream wirklich beenden?“ / „… neu starten?“ (menus.js frage) über den beiden Knöpfen der Rückfrage */
+.pause-card > .pause-frage { margin: 12px 0 4px; color: #ffe39a; font-size: 15px; font-weight: 600; line-height: 1.35; }
 /* der Shop im Minus: der Grund in der Farbe der Abzüge, über den gesperrten Artikeln */
 .shop-lock { margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; color: #ff8a80; background: rgba(255, 90, 79, 0.12); border: 1px solid rgba(255, 90, 79, 0.45); font-size: 15px; font-weight: 700; line-height: 1.35; }
 
