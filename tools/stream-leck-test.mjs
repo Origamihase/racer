@@ -345,7 +345,36 @@ console.log(`  ausgenommen (BLEIBT): ${BLEIBT.map(([p]) => p).join(', ')}`);
     ok(!abspann && !g.radioDuck, `Ende „${grund}“: Das Radio bleibt leiser – im Abspann ${abspann}, im Titel ${g.radioDuck} (t ${g.t.toFixed(1)}, voiceUntil ${g.voiceUntil.toFixed(1)}, Folge ${!!g.tv})`);
     if (grund === 'folge') ok(imStream && !g.tv && !g.halt && !g.charging, `Titel nach dem Ende in der Folge: Szene steht noch (Folge ${!!g.tv}, Halt ${!!g.halt}, Laden ${!!g.charging})`);
   }
-  if (fails === vorher) console.log('  Autoradio: leiser, wenn OMI im Stream spricht; nach jedem Ende (auch in der Folge) und im Titel wieder laut');
+  // jede Stimme im Stream (Audit 11 R4-Q4: unter dem Sprachstudio blieb das Radio laut – radioDuck kannte nur
+  // voiceUntil, das Studio setzt studio.until): jede Anzeige, die in ui.js eine Untertitel-Zeile liefert, in der Mitte
+  // ihrer Zeile – das Radio ist leiser
+  {
+    const { makeStream, DRIVERS } = await import('./stream-sim.mjs');
+    const ui = readFileSync(new URL('../src/ui/ui.js', import.meta.url), 'utf8');
+    const namen = [...ui.matchAll(/^ {2}(\w+)\([^)]*\) \{\n(?:.*\n){0,3}? {4}return this\.speak\(/gm)].map((m) => m[1]);
+    ok(namen.includes('studio') && namen.includes('nomi') && namen.includes('durchsage'), `ui.js: Anzeigen mit Zeile nicht gefunden (${namen})`);
+    const S = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true });
+    const g = S.game;
+    const je = {};
+    for (const k of namen) {
+      const f = g.ui[k];
+      g.ui[k] = (...a) => {
+        const line = f.apply(g.ui, a);
+        const dur = a.find((x) => typeof x === 'number') || 1;
+        const text = a.find((x) => typeof x === 'string' && x.length > 12) || '';
+        g.later(dur / 2, () => {
+          const e = (je[k] ??= { n: 0, laut: [] });
+          e.n++;
+          if (!g.radioDuck) e.laut.push(text.slice(0, 60));
+        });
+        return line;
+      };
+    }
+    S.step(1800);
+    ok((je.studio?.n || 0) >= 10 && (je.nomi?.n || 0) >= 10 && (je.durchsage?.n || 0) >= 10, `Prüfstand: zu wenige Zeilen (${JSON.stringify(Object.fromEntries(Object.entries(je).map(([k, e]) => [k, e.n])))})`);
+    for (const [k, e] of Object.entries(je)) ok(!e.laut.length, `Das Radio bleibt laut, während ${k} spricht: ${e.laut.length} von ${e.n} Zeilen, etwa „${e.laut[0]}“`);
+  }
+  if (fails === vorher) console.log('  Autoradio: leiser, wenn OMI, Studio, Durchsagen oder Megafon im Stream sprechen; nach jedem Ende (auch in der Folge) und im Titel wieder laut');
 }
 
 // --- 5. Das HUD nach dem Ende mitten in einer Folge -----------------------------------------------------------------

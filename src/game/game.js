@@ -168,9 +168,11 @@ export class Game {
    * Leiser mit dem Autoradio (main.js radio.update, RADIO.duck): solange OMI oder das Sprachstudio sprechen oder
    * BrunnenTV läuft – nur im laufenden Stream. (Audit 8, Befund S3, 16.12.2026: Nach dem Ende steht die Spielzeit; der
    * Abschiedssatz OMIs hielt game.t < voiceUntil für immer wahr, und das Radio blieb im Abspann und im Titel leise)
+   * (Audit 11 R4-Q4: Das Sprachstudio setzt für seine Sätze nur studio.until, nicht voiceUntil – unter Stimmungsansage,
+   * Gruß, Dank, Lob, Tipp und „Keine Gebote“ blieb das Radio laut.)
    */
   get radioDuck() {
-    return this.running && (this.t < this.voiceUntil || !!this.tv);
+    return this.running && (this.t < this.voiceUntil || this.t < this.studio.until || !!this.tv);
   }
 
   // ------------------------------------------------------------------------
