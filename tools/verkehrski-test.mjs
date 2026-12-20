@@ -942,6 +942,28 @@ if (!TEIL || TEIL === 3) {
     const C = lage(Gegenverkehr, [[300, 95]], gangC, 24);
     zeige(`Lage C (ein Neuer trifft auf den Zurücksetzenden): steht nach ${f1(C.stand)} s, kommt ihm bis auf ${f1(C.enge)} m nahe, danach ${f1(C.nach, 2)} m bewegt`);
     ok(C.rempler === 0 && C.stand !== null && C.nach < 0.05 && C.enge > 2.5, `Ein Entgegenkommender trifft auf den zurücksetzenden Spieler: ${C.stand === null ? 'hält nie an' : `hält nach ${f1(C.stand)} s`}, bis auf ${f1(C.enge)} m heran, danach ${f1(C.nach, 2)} m bewegt, ${C.rempler} Rempler`);
+    // Lage F (Audit 11, R36-V2): Der Spieler setzt zurück und lenkt dabei in die Gegenspur, 14 m vor einem, der mit
+    // 80 km/h kommt – der kann nicht mehr halten, es ist ein Frontal-Rempler. Seine Annäherung (closing, nach der die
+    // Werkstatt rechnet und ab RECOIL.hard zwei Punkte nimmt) ist die des anderen: Wer zurücksetzt, kommt ihm nicht
+    // entgegen. Der Spieler wie im Spiel (Player): speed der Betrag, v längs mit Richtung. Am Stand davor zählte der
+    // Rückwärtsgang mit (closing um 4,2 m/s zu groß).
+    {
+      const D = new Gegenverkehr(null, { rnd: mulberry32(9), make: mitBlinker });
+      const p = { s: s0, x: eigen.x, speed: VR, v: -VR, len: 4.69, w: 1.85 };
+      const c = D.spawn(trip.cur, s0 + 19, sec);
+      c.pace = 1;
+      c.speed = 80 * KMH;
+      let front = null;
+      for (let t = 0; t < 3 && !front; t += DT) {
+        p.s -= VR * DT;
+        p.x = t < 0.1 ? eigen.x : xo;
+        const vor = c.speed;
+        front = bild(D, p, t).find((e) => e.type === 'crash' && e.headOn) || null;
+        if (front) front.soll = Math.max(vor, c.speed);
+      }
+      zeige(`Lage F (zurück in die Gegenspur, frontal): Annäherung ${front ? f1(front.closing * 3.6) : '–'} km/h, der andere fuhr ${front ? f1(front.soll * 3.6) : '–'} km/h`);
+      ok(front && front.closing <= front.soll + 0.01 && front.closing >= front.soll - 6 * DT - 0.01, `Frontal-Rempler beim Zurücksetzen: Annäherung ${front ? f1(front.closing * 3.6) : 'kein Frontal-Rempler'} km/h, der Entgegenkommende fuhr ${front ? f1(front.soll * 3.6) : '–'} km/h (der Rückwärtsgang kommt ihm nicht entgegen)`);
+    }
     const C0 = lage(OhneWarten, [[300, 95]], gangC, 24);
     // (ohne das Warten hängt er ihm mit dessen Tempo an der Stoßstange: Er kommt nie zum Stehen)
     ok(C0.stand === null && Math.abs(C0.tempo[C0.tempo.length - 1] - VR) < 0.3, `Gegenprobe Lage C: Ohne das Warten hängt er dem Zurücksetzenden nicht an der Stoßstange (${C0.stand === null ? 'hält nie' : `hält nach ${f1(C0.stand)} s`}, am Ende ${f1(C0.tempo[C0.tempo.length - 1], 2)} m/s) – die Lage oben prüft nichts`);

@@ -347,7 +347,10 @@ export class Gegenverkehr {
         // von vorn: Ein Bild zuvor war er noch voraus und lag der Länge nach nicht über dem Wagen
         const before = c.sPrev - sPrev;
         const headOn = before > 0 && half - before <= 0.05;
-        const closing = Math.max(0, player.speed) + c.speed;
+        // (wer zurücksetzt, kommt ihm nicht entgegen: zählt das Tempo längs mit Richtung, Player.v – speed ist im Spiel
+        // der Betrag. Audit 11, R36-V2, 20.12.2026: Bis dahin zählte der Rückwärtsgang als Annäherung, die Werkstatt
+        // rechnete den Frontal-Rempler um bis zu 15 km/h zu teuer, und ab 75 km/h des anderen kostete er zwei Punkte)
+        const closing = Math.max(0, player.v ?? player.speed) + c.speed;
         const proxy = { s: c.s, speed: -c.speed, len: c.len, w: c.w, x: c.x, behavior: 'normal', oncoming: true };
         // der Entgegenkommende steht danach still (stop) und wartet mit Warnblinker, bis der Spieler aus seiner Spur
         // ist (warte, GEGEN.warten)
