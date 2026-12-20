@@ -97,6 +97,21 @@ console.log(`  ${sum.bought} gewollt, ${sum.started} gekauft und gesprochen, ${s
   g.lava.update();
   ok(!g.lava.on, 'Countdown läuft in BrunnenTV weiter');
   g.tv = null;
+  // … auch der Kaugummiautomat – dessen Runde gehört ab da die Zeile am Rand (kaugummi.js start zeichnet sie gleich).
+  // Code-Audit 11 R46-W4, 20.12.2026: Der Abbruch leerte die Zeile im nächsten Bild; die Runde zeichnet sie erst mit dem
+  // Ziehen wieder – die Kanalpunkte der Automatenwette fehlten, solange ihr Angebot stand.
+  g.lava.start('Testzuschauer');
+  const zeilen = [];
+  const wette = g.ui.wette;
+  g.ui.wette = (row) => (zeilen.push(row), wette && wette.call(g.ui, row));
+  const run = g.kaugummi.run;
+  g.kaugummi.run = { phase: 'aus', fake: true };
+  g.ui.wette({ text: '🍬 Automatenwette (Kanalpunkte: 40 % Ja)', progress: 0, left: null });
+  g.lava.update();
+  ok(!g.lava.on, 'Countdown läuft am Kaugummiautomaten weiter');
+  ok(zeilen.length && zeilen[zeilen.length - 1] && /🍬/.test(zeilen[zeilen.length - 1].text), `Lava-Abbruch am Automaten: Zeile am Rand ${JSON.stringify(zeilen[zeilen.length - 1])}`);
+  g.kaugummi.run = run;
+  g.ui.wette = wette;
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

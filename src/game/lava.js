@@ -188,7 +188,10 @@ export class Lava {
     const L = this.on;
     if (g.tv || g.charging || g.automat) {
       this.on = null;
-      this.row();
+      // (am Kaugummiautomaten gehört die Zeile ab jetzt seiner Runde, kaugummi.js start hat sie schon gezeichnet. Code-
+      // Audit 11 R46-W4, 20.12.2026: Der Abbruch leerte sie, bis die Runde mit dem Ziehen wieder zeichnete)
+      if (g.automat) this.shown = null;
+      else this.row();
       return;
     }
     if (g.t < L.end) return this.row();
