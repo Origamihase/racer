@@ -80,9 +80,11 @@ export const REAL = {
   Rom: { name: 'Trevi-Brunnen', kinds: ['fountainDolphin'], fig: 'neptun', stone: 'travertin', mat: 'stein' },
 };
 
-// Was der Ort ist (Steckbrief-Zeile, Name) → Figuren mit Gewicht
-const RULES = [
-  [/Zeche|Bergbau|Bergmann|Bergstadt|\bErz|Kohle|Silber|Kupfer|Revier|Schacht|Saline|Salz/, { bergmann: 6, schmied: 1.5, zahnrad: 1 }],
+// Was der Ort ist (Steckbrief-Zeile, Name) → Figuren mit Gewicht. Ein Wortteil gilt nicht, wo er etwas anderes meint:
+// der Erzbischof (Narbonne) ist kein Erz, Kupferdächer und Kupfertürme (Stockholm, Kopenhagen) sind kein Kupferbergbau
+// (Audit 11 R44-O2; tools/brunnentexte-test.mjs prüft die Wörter aller Steckbriefe gegen FALSCHE_FREUNDE)
+export const RULES = [
+  [/Zeche|Bergbau|Bergmann|Bergstadt|\bErz(?!bisch)|Kohle|Silber|Kupfer(?!dach|dächer|türm)|Revier|Schacht|Saline|Salz/, { bergmann: 6, schmied: 1.5, zahnrad: 1 }],
   [/Wein|Winzer|Reben|Riesling|Sekt/, { winzer: 6, engel: 1 }],
   [/Hanse|Kogge/, { kogge: 6, anker: 2 }],
   [/Hafen|Schiff|Werft|Küste|Meer|Ostsee|Nordsee|Insel|Strand|Leuchtturm/, { anker: 3, fischer: 2.5, kogge: 1.5, fisch: 1.5, neptun: 1 }],
@@ -121,7 +123,8 @@ const ABROAD = {
   kolonial: { fisch: 1, anker: 1, engel: 1, globus: 0.8 },
   altstadt: { loewe: 1, adler: 1, ritter: 0.8, madonna: 0.8, kaiser: 0.6 },
 };
-const NOT_ABROAD = new Set(['bergmann', 'heinzel', 'rotkaeppchen', 'narr', 'storch', 'gelehrter']);
+/** Figuren, die im Ausland nur stehen, wenn der Steckbrief sie nennt. */
+export const NOT_ABROAD = new Set(['bergmann', 'heinzel', 'rotkaeppchen', 'narr', 'storch', 'gelehrter']);
 
 // Steine nach den Fassadenfarben des Orts (Paletten aus steckbrief.js WALLS) und nach der Bauweise
 const WALL_STONE = [

@@ -3,11 +3,11 @@
 // zur Figur, und kein Platzhalter bleibt stehen. Jede Figur des Brunnenpasses und jeder berühmte Brunnen hat Sätze.
 import { places } from '../src/map/graph.js';
 import { FIGUR, ECHT, FAKT, ART, STOFF, folgeTexte, fuelle } from '../src/game/brunnentexte.js';
-import { FIG_NAMES, REAL, STONES, allPasses, passOf } from '../src/world/kit/brunnenpass.js';
+import { FIG_NAMES, REAL, STONES, RULES, NOT_ABROAD, allPasses, passOf } from '../src/world/kit/brunnenpass.js';
 import * as BRUNNENTEXTE from '../src/game/brunnentexte.js';
 import * as RUBRIKEN from '../src/game/rubriken.js';
 import * as SPEZIALFOLGEN from '../src/game/spezialfolgen.js';
-import { SPECIAL } from '../src/world/kit/layout.js';
+import { SPECIAL, profileOf } from '../src/world/kit/layout.js';
 import { TV } from '../src/world/xxl/brunnentv.js';
 import { VOICES } from '../src/data.js';
 import { estimateSpeech } from '../src/speech.js';
@@ -89,6 +89,27 @@ ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
     const f = fuelle(l, { stoff: s, brunnen: 'Brunnen', ort: 'Fulda' }, 3);
     ok(!fehler(f, s), `Stein im Satz ${fehler(f, s)}: „${f}“`);
   }
+}
+// Die Figur folgt dem, was der Steckbrief über den Ort sagt (brunnenpass.js RULES): Ein Wortteil zählt nicht, wo das
+// Wort etwas anderes meint (Audit 11 R44-O2: Narbonne bekam für seinen „Erzbischofspalast“ einen Bergmannsbrunnen mit
+// „Glück auf!“ – im Ausland, wo der Bergmann sonst nie steht). Jedes Wort jedes Steckbriefs, das eine Regel trifft,
+// wird gegen die bekannten falschen Freunde geprüft, und jede deutsche Figur im Ausland (NOT_ABROAD) braucht ein Wort,
+// das keiner ist.
+const FALSCHE_FREUNDE = [/^Erzbisch/, /^Kupfer(dach|dächer|türm)/];
+const wortBei = (t, i) => t.slice(t.lastIndexOf(' ', i) + 1).split(/[\s,.:;]/)[0];
+const treffer = (t, figur) => {
+  const out = [];
+  for (const [re, figs] of RULES) {
+    if (figur && !figs[figur]) continue;
+    for (const m of t.matchAll(new RegExp(re.source, 'g'))) out.push(wortBei(t, m.index));
+  }
+  return out;
+};
+for (const p of places) {
+  const t = profileOf(p).note;
+  for (const w of treffer(t)) ok(!FALSCHE_FREUNDE.some((re) => re.test(w)), `${p.name}: „${w}“ zählt als Hinweis für eine Brunnenfigur`);
+  const fig = passOf(p).fig;
+  if (p.cc !== 'DE' && NOT_ABROAD.has(fig)) ok(treffer(t, fig).some((w) => !FALSCHE_FREUNDE.some((re) => re.test(w))), `${p.name}: ${fig} im Ausland ohne Grund im Steckbrief („${t}“)`);
 }
 console.log(`Brunnentexte: ${Object.keys(FIGUR).length} Figuren, ${Object.keys(ECHT).length} berühmte Brunnen; an jedem der ${places.length} Orte mindestens ${minOwn} eigene Grüße (${minAt}), ${kinds.size} verschiedene Grüße insgesamt, ${withFakt} Orte mit Wissen für den Chat`);
 console.log(fails ? `${fails} Fehler (${checks} Prüfungen)` : `✓ ${checks} Prüfungen`);
