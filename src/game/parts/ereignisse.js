@@ -131,6 +131,9 @@ export const FACTS = {
   folge2: (g) => !!g.tv && g.tv.n >= 2,
   wende: (g) => !!g.navi.wende,
   siegen: (g) => !!g.navi.target && g.navi.target.special === 'siegen',
+  // (nichtsiegen: Siegen steht nicht im Navi – „Da kann noch jemand Siegen bieten“ hieße sonst mit Siegen als Ziel „Bis
+  // Siegen ist es noch weit. Da kann noch jemand Siegen bieten.“, Code-Audit 11 R53-T1, 20.12.2026)
+  nichtsiegen: (g) => !(g.navi.target && g.navi.target.special === 'siegen'),
   gifhorn: (g) => !!g.navi.target && g.navi.target.special === 'gifhorn',
   akku: (g) => g.player.battery < 25,
   party: (g) => g.eco.level >= 4,

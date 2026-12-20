@@ -1515,7 +1515,7 @@ export const DURCHSAGEN = [
   { voice: 'weronika', text: 'Mini Adam, ich freue mich so auf den {brunnen}. Ist er wirklich so schön?', when: 'ziel' },
   { voice: 'karla', text: 'Grüße an den {brunnen} in {ziel}! Wir kommen bald vorbei.', when: 'ziel' },
   { voice: 'kassandra', text: 'Das Navi meldet: Der {brunnen} ist ganz nah. Herr Schönnbrun bittet um Haltung.', when: 'nah' },
-  { voice: 'weronika', text: 'Bis {ziel} ist es noch weit. Da kann noch jemand Siegen bieten.', when: 'weit' },
+  { voice: 'weronika', text: 'Bis {ziel} ist es noch weit. Da kann noch jemand Siegen bieten.', when: 'weit nichtsiegen' },
   { voice: 'william', text: 'Die linke Spur ist frei! Aber bitte trotzdem schön vorsichtig, Mini Adam!', when: 'links' },
   { voice: 'kevin', text: 'Linke Spur frei, Chat dabei, Mini Adam fährt wie ein Profi!', when: 'links ab' },
   // … und die Memes aus Wiki, Medien und Podcast (data-memes.js): Rollstuhl-Holger wartet in Hamburg (der Witz ist das
