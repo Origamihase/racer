@@ -23,6 +23,8 @@ import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { FACTS } from '../src/game/parts/ereignisse.js';
 import { installDom, installHud } from './lib/fakedom.mjs';
 import { NavModel } from '../src/map/navroute.js';
+import * as WAVE_JS from '../src/game/wave.js';
+import { STREET } from '../src/world/kit/layout.js';
 
 let fails = 0;
 let checks = 0;
@@ -630,6 +632,37 @@ await loadLandscape();
   SPIEGEL.on = false;
   globalThis.window = alt.window;
   globalThis.SpeechSynthesisUtterance = alt.U;
+}
+
+// --- 9. Mini Adam winkt aus seinem Fenster dem Menschen am Gehweg davor ------------------------------------------
+// (Code-Audit 11 R49-L1, 20.12.2026) Der Gruß „gehsteig“ (game/wave.js) suchte den Menschen immer auf der linken Seite
+// der Simulation, und Mini Adam schaute und winkte zum Fenster. Im Linksverkehr ist die Simulation seitenverkehrt und
+// wird gespiegelt gezeichnet, der eigene Wagen aber zurückgespiegelt (main.js setSpiegel): Das Fenster ist im Bild links,
+// der Mensch stand im Bild rechts – er winkte zum leeren Gehweg. Geprüft je Fahrseite mit einem Menschen auf jedem
+// Gehweg: Wem er winkt, der steht im Bild auf der Seite seines Fensters; dazu die Verdrahtung in main/mimik.js.
+console.log('9. Gruß zum Gehweg vor dem Fenster:');
+{
+  const u = 100;
+  const at = (name, x, d) => ({ name, x, y: 0, z: -(u + d), ry: x < STREET.lane ? Math.PI / 2 : -Math.PI / 2 });
+  const links = at('frau_wave', STREET.curbL - STREET.strip - 1, 15);
+  const rechts = at('mann_wave', STREET.curbR + STREET.strip + 1, 15);
+  // Fahrerfenster am Wagen (models/tesla.js, Wagenkoordinaten: x < 0 links); der Wagen trägt scale.x wie setSpiegel, das
+  // Bild spiegelt die Welt (world/spiegel.js) – Bildseite = Seite in der Simulation × (spiegel ? −1 : 1)
+  const FENSTER_X = -0.75;
+  const { WaveRule, walkerToWave, WAVE } = WAVE_JS;
+  // (ohne winkSeite: die eine Seite WAVE.side für beide Fahrseiten, wie bis R49-L1)
+  const winkSeite = WAVE_JS.winkSeite || (() => WAVE.side);
+  for (const spiegel of [false, true]) {
+    const bild = (simSeite) => simSeite * (spiegel ? -1 : 1);
+    const fenster = Math.sign(bild(FENSTER_X * (spiegel ? -1 : 1)));
+    const who = walkerToWave(new WaveRule(), 1000, 3, [links, rechts], u, 'A', winkSeite(spiegel));
+    ok(!!who, `${spiegel ? 'Linksverkehr' : 'Rechtsverkehr'}: winkt niemandem`);
+    if (who) ok(bild(who.side) === fenster, `${spiegel ? 'Linksverkehr' : 'Rechtsverkehr'}: winkt ${who.name} im Bild ${bild(who.side) < 0 ? 'links' : 'rechts'}, sein Fenster ist ${fenster < 0 ? 'links' : 'rechts'}`);
+  }
+  const mimik = readFileSync(new URL('../src/main/mimik.js', import.meta.url), 'utf8');
+  const call = (mimik.match(/walkerToWave\(([^;]*)\)/) || [])[1] || '';
+  ok(/winkSeite\(SPIEGEL\.on\)/.test(call), `main/mimik.js: walkerToWave ohne die Seite der Fahrt (winkSeite(SPIEGEL.on)): ${call}`);
+  ok(/waveAt\('gehsteig', \{ look: 'window'/.test(mimik), 'main/mimik.js: Gruß zum Gehweg schaut nicht zum Fenster');
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

@@ -3,7 +3,8 @@
 // nicht: er „redet“ in kurzen Stücken mit dem Chat (Mund im Silbentakt, Blick in die Kamera) und hört zu, solange OMI
 // oder eine Sprachdurchsage spricht. Figuren, Spiel, Welt, Sprache und Uhr kommen über den Kontext m
 // (scenes/context.js).
-import { walkerToWave } from '../game/wave.js';
+import { walkerToWave, winkSeite } from '../game/wave.js';
+import { SPIEGEL } from '../map/linksverkehr.js';
 import { clamp } from '../util.js';
 import { m } from '../scenes/context.js';
 
@@ -94,8 +95,9 @@ export function waveAtWalkers(dt, p) {
   const sec = xxl.trip.section;
   if (!sec || sec.kind !== 'stadt') return;
   const town = xxl.town(sec);
-  const who = town && town.plan ? walkerToWave(game.waves, game.t, p.speed, town.plan.items, p.s - sec.s0, sec) : null;
-  if (who) game.waveAt('gehsteig', { look: who.side > 0 ? 'side' : 'window', passage: sec });
+  // (im Linksverkehr liegt der Gehweg vor seinem Fenster in der Simulation rechts: winkSeite, R49-L1)
+  const who = town && town.plan ? walkerToWave(game.waves, game.t, p.speed, town.plan.items, p.s - sec.s0, sec, winkSeite(SPIEGEL.on)) : null;
+  if (who) game.waveAt('gehsteig', { look: 'window', passage: sec });
 }
 
 /** Pro Bild: Sprechen, Zuhören und Müdigkeit (leerer Akku) zu den Animationswerten o dazurechnen. */

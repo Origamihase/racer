@@ -52,14 +52,22 @@ export const chatGap = (n) => WAVE.chat[0] + (WAVE.chat[1] - WAVE.chat[0]) * ((n
 const PERSON = /^(mann|frau2?|opa|oma|kind|radler|gassi|markt|musik|polizei|fan2?)_/;
 
 /**
+ * Die Seite der Simulation, auf der der Gehweg vor seinem Fenster liegt. Linksverkehr (world/spiegel.js): Die Simulation
+ * ist seitenverkehrt und wird gespiegelt gezeichnet, der eigene Wagen aber zurückgespiegelt – sein Fenster ist im Bild
+ * weiter links, in der Simulation also rechts. (Code-Audit 11 R49-L1, 20.12.2026: Er winkte dort aus seinem Fenster
+ * zum leeren Gehweg, und der Mensch, dem er galt, stand im Bild auf der anderen Straßenseite.)
+ */
+export const winkSeite = (spiegel) => (spiegel ? -WAVE.side : WAVE.side);
+
+/**
  * Steht auf dem Gehweg eines Orts jemand gleich vor dem Wagen, dem er winken würde? items: der Lageplan des Orts
  * (layout.js planTown: x quer wie die Straße, z = −(s − s0), ry: Blickrichtung), u: Ort des Wagens im Ort (s − s0).
  * Gehweg: zwischen Bordstein und Häuserflucht (STREET.curbR … curbR + pave rechts, curbL − pave … curbL links), nicht
- * der Platz, nicht der Brunnen; nur auf der Seite WAVE.side, höchstens WAVE.kerb hinter der Bordsteinkante und mit
- * dem Gesicht zur Straße (wer den Gehweg entlanggeht, schaut nicht her).
+ * der Platz, nicht der Brunnen; nur auf der Seite seite (WAVE.side, im Linksverkehr winkSeite), höchstens WAVE.kerb
+ * hinter der Bordsteinkante und mit dem Gesicht zur Straße (wer den Gehweg entlanggeht, schaut nicht her).
  * Ergebnis: der nächste solche Mensch { name, x, z, side: +1 rechts, −1 links } oder null.
  */
-export function pedestrianAhead(items, u, near = WAVE.near) {
+export function pedestrianAhead(items, u, near = WAVE.near, seite = WAVE.side) {
   let best = null;
   let bd = Infinity;
   const R0 = STREET.curbR;
@@ -71,7 +79,7 @@ export function pedestrianAhead(items, u, near = WAVE.near) {
     const d = -it.z - u;
     if (d < near[0] || d > near[1] || d >= bd) continue;
     const side = it.x >= R0 - 0.3 && it.x <= R1 + 0.3 ? 1 : it.x >= L0 - 0.3 && it.x <= L1 + 0.3 ? -1 : 0;
-    if (side !== WAVE.side) continue;
+    if (side !== seite) continue;
     // Abstand zur Bordsteinkante und Blick zur Fahrbahn (Blickrichtung (sin ry, cos ry); die Straße liegt bei −side)
     if ((side > 0 ? it.x - R0 : L1 - it.x) > WAVE.kerb || -side * Math.sin(it.ry || 0) < WAVE.face) continue;
     bd = d;
@@ -84,11 +92,11 @@ export function pedestrianAhead(items, u, near = WAVE.near) {
  * Anlass „gehsteig“: Wem winkt er jetzt zu? rule: die WaveRule des Spiels, t: Spielzeit, v: Tempo (m/s), items und u
  * wie bei pedestrianAhead, passage: die Ortsdurchfahrt (main.js: der Abschnitt der Fahrt). Ergebnis: der Mensch (dann
  * winken: rule.ask('gehsteig', t, passage)) oder null – zu schnell, in dieser Durchfahrt schon gewinkt, zu kurz nach
- * dem letzten Gruß oder niemand, dem er winken würde.
+ * dem letzten Gruß oder niemand, dem er winken würde. seite: der Gehweg vor seinem Fenster (winkSeite).
  */
-export function walkerToWave(rule, t, v, items, u, passage = null) {
+export function walkerToWave(rule, t, v, items, u, passage = null, seite = WAVE.side) {
   if (v > WAVE.slow || !rule.may('gehsteig', t, passage)) return null;
-  return pedestrianAhead(items, u);
+  return pedestrianAhead(items, u, WAVE.near, seite);
 }
 
 /** Die Regel: merkt sich, wann er zuletzt gewinkt hat, und sagt zu jedem Anlass, ob (und wie stark) er jetzt winkt. */
