@@ -194,8 +194,10 @@ export class StreamPart {
         break;
       case 'sub': {
         let name = viewerName();
-        // eine Verlängerung kommt gern von einem Stammgast, mit seinen echten Monaten (stamm.js)
-        const regular = e.kind === 'resub' ? this.stamm.resub() : null;
+        // eine Verlängerung kommt gern von einem Stammgast, mit seinen echten Monaten (stamm.js) – nur, wenn er in diesem
+        // Stream noch kein Abo verlängert hat (gewürfelt wird trotzdem, damit der Zufall gleich bleibt; einmalig unten)
+        let regular = e.kind === 'resub' ? this.stamm.resub() : null;
+        if (regular && this.fans.abos.includes(regular.name)) regular = null;
         if (regular) {
           name = regular.name;
           e.months = regular.months;
@@ -205,15 +207,17 @@ export class StreamPart {
         // seit wann sie abonniert haben, weiß das Spiel nicht)
         const fan = e.kind === 'resub' ? null : this.discord?.gibt(gift ? 'gift' : 'sub');
         if (fan) name = fan;
-        // (ein eigenes Abo schließt jeder höchstens einmal je Stream ab – auch ein gewürfelter Name: einmalig)
-        if (e.kind === 'new') name = this.einmalig(name, this.fans.abos);
+        // (ein eigenes Abo schließt jeder höchstens einmal je Stream ab oder verlängert es – auch ein gewürfelter Name:
+        // einmalig. Code-Audit 11 R48-D1, 20.12.2026: Ein Stammgast verlängerte bis zu achtmal in 40 Minuten, „ElsaEdith
+        // verlängert das Abo – schon 5 Monate dabei!“, und wer eben „ein Abo abgeschlossen“ hatte, verlängerte es später)
+        if (!gift) name = this.einmalig(name, this.fans.abos);
         const tier = e.tier > 1 ? ` (Stufe ${e.tier})` : '';
         // (ein Stammgast im ersten Stream hat einen Monat: Audit 11 R4-Q1, „schon 1 Monate dabei“)
         const monate = e.months === 1 ? 'einen Monat' : `${e.months} Monate`;
         this.bot('james', gift ? `${name} verschenkt ${e.count === 1 ? 'ein Abo' : e.count + ' Abos'} an den Chat! 🎁`
           : e.kind === 'resub' ? `${name} verlängert das Abo${tier} – schon ${monate} dabei! 🎉`
             : `${name} hat ein Abo abgeschlossen${tier}! 🎉`);
-        if (e.kind === 'new') this.fans.abos.push(name);
+        if (!gift) this.fans.abos.push(name);
         this.earn(e.amount, 'Abos');
         this.audio.coin();
         this.stats.subs += gift ? e.count : 1;

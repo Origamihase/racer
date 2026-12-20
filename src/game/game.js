@@ -378,7 +378,7 @@ export class Game {
     this.zwEtappe = -1;
     // für den Abspann: die größte Spende, wer wie viel gespendet und geboten hat (Summe und Anzahl je Name), wer wie
     // viele Abos verschenkt hat, wer neu VIP geworden ist und wer mit wie vielen Leuten geraidet hat (abos: wer ein
-    // eigenes Abo abgeschlossen hat – das tut jeder nur einmal je Stream, stream.js einmalig)
+    // eigenes Abo abgeschlossen oder verlängert hat – das tut jeder nur einmal je Stream, stream.js einmalig)
     this.fans = { gifts: {}, vips: [], abos: [], donors: {}, bids: {}, raids: {} };
     this.stats = {
       leftLaneTime: 0, naviReached: 0, nearMisses: 0, maxSpeedKmh: 0, bananas: 0, cleanDistance: 0, naviChanges: 0,
