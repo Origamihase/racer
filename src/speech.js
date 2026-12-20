@@ -653,7 +653,10 @@ export class Speech {
     this.politeTimer = null;
     // Neustart oder Ende aus der Pause: cancel() hebt die Pause der Sprachausgabe nicht auf, sonst bliebe sie stumm
     if (this.paused) this.pause(false);
-    this.cancelCurrent();
+    // (… ebenso ein Satz, dessen Gong gerade klingt: Er hat noch nicht gesprochen. Code-Audit 11 R35-D2, 20.12.2026: Er
+    // endete ohne onDrop, und sein Aufrufer hielt ihn für gesagt – OMIs Akku-Warnung, akku.js warned, kam nach „Sprache
+    // aus“ bis zur nächsten Stufe nicht wieder)
+    this.cancelCurrent(!!this.current?.imGong);
   }
 
   /**
