@@ -82,23 +82,28 @@ export const REAL = {
 
 // Was der Ort ist (Steckbrief-Zeile, Name) → Figuren mit Gewicht. Ein Wortteil gilt nicht, wo er etwas anderes meint:
 // der Erzbischof (Narbonne) ist kein Erz, Kupferdächer und Kupfertürme (Stockholm, Kopenhagen) sind kein Kupferbergbau
-// (Audit 11 R44-O2; tools/brunnentexte-test.mjs prüft die Wörter aller Steckbriefe gegen FALSCHE_FREUNDE)
+// (Audit 11 R44-O2; tools/brunnentexte-test.mjs prüft die Wörter aller Steckbriefe gegen FALSCHE_FREUNDE). Ebenso sind
+// Glasbauten, Glastürme und Glaserker (Eschborn, Vancouver, Houston, Bilbao) Bauweise, keine Glashütte, der Autohof
+// (Geiselwind) ist keine Autoindustrie, Burg Stahleck (Bacharach) kein Stahlwerk, die Waldenser (Walldorf) kein Wald,
+// die Main Street (Bay Lake) nicht der Main, die Art-déco-Türme (Detroit) keine Stadtbefestigung, „südlich von Bergen“
+// (Halhjem) sind keine Berge und die „Königin der Hanse“ (Lübeck) keine Königin (Code-Audit 11 R45-D1, 20.12.2026:
+// Eschborn bekam einen Zahnradbrunnen, Vancouver und Geiselwind einen Schmied, Walldorf den Bären, Halhjem den Hirsch)
 export const RULES = [
   [/Zeche|Bergbau|Bergmann|Bergstadt|\bErz(?!bisch)|Kohle|Silber|Kupfer(?!dach|dächer|türm)|Revier|Schacht|Saline|Salz/, { bergmann: 6, schmied: 1.5, zahnrad: 1 }],
   [/Wein|Winzer|Reben|Riesling|Sekt/, { winzer: 6, engel: 1 }],
   [/Hanse|Kogge/, { kogge: 6, anker: 2 }],
   [/Hafen|Schiff|Werft|Küste|Meer|Ostsee|Nordsee|Insel|Strand|Leuchtturm/, { anker: 3, fischer: 2.5, kogge: 1.5, fisch: 1.5, neptun: 1 }],
-  [/Fluss|Ufer|Fähre|\bMain\b|Rhein|Donau|Elbe|Mosel|Lahn|Neckar|Weser|Fulda|Kinzig|Saale|Ruhr|Isar|\bInn\b|Havel|Spree|Oder|\bSee\b/, { fischer: 1.6, waescherin: 1.4, fisch: 1.2, neptun: 0.6 }],
-  [/Burg|Ritter|Festung|Stadtmauer|Wehr|Türme|Tore|Zitadelle/, { ritter: 3, loewe: 1, adler: 1 }],
+  [/Fluss|Ufer|Fähre|\bMain\b(?! Street)|Rhein|Donau|Elbe|Mosel|Lahn|Neckar|Weser|Fulda|Kinzig|Saale|Ruhr|Isar|\bInn\b|Havel|Spree|Oder|\bSee\b/, { fischer: 1.6, waescherin: 1.4, fisch: 1.2, neptun: 0.6 }],
+  [/Burg|Ritter|Festung|Stadtmauer|Wehr|(?<!Art-déco-)Türme|Tore|Zitadelle/, { ritter: 3, loewe: 1, adler: 1 }],
   [/Kloster|Abtei|\bDom\b|Bischof|Stift|Wallfahrt|Mönch|Bonifatius|Kirche|Kathedrale/, { moench: 3, madonna: 2.5, engel: 1.5 }],
-  [/Kaiser|König|Pfalz|Residenz|Schloss|Fürst|Herzog|Graf|Krönung/, { kaiser: 3, krone: 2, loewe: 1.5, adler: 1.5, pferd: 1 }],
+  [/Kaiser|König(?!in der)|Pfalz|Residenz|Schloss|Fürst|Herzog|Graf|Krönung/, { kaiser: 3, krone: 2, loewe: 1.5, adler: 1.5, pferd: 1 }],
   [/Reichsstadt|Rathaus|Gericht|Recht/, { justitia: 2.5, adler: 1 }],
   [/Universit|Gelehrt|Hochschule|Studenten/, { gelehrter: 5, globus: 1.5 }],
   [/\bKur|Heilbad|Therm|Quelle|Sole|Bäder|\bBad\b/, { nymphe: 4, engel: 1 }],
   [/Markt|Handel|Messe|Kaufleute|Händler|Krämer/, { marktfrau: 2.5, justitia: 1, globus: 1 }],
-  [/Industrie|Fabrik|Stahl|Textil|\bGlas|Porzellan|\bAuto|\bWerke?\b|Hütte|Chemie|Weber/, { zahnrad: 3, schmied: 2.5 }],
+  [/Industrie|Fabrik|Stahl(?!eck)|Textil|\bGlas(?!bau|türm|erker)|Porzellan|\bAuto(?!hof|bahn)|\bWerke?\b|Hütte|Chemie|Weber/, { zahnrad: 3, schmied: 2.5 }],
   [/Bauern|Dorf|Obst|Felder|Börde|Landwirtschaft|Höfe|Acker|Weiden|Wiesen|\bHof\b/, { bauer: 2, hahn: 2, ochse: 1.2, gans: 1.2, storch: 1 }],
-  [/Wald|Spessart|Vogelsberg|Rhön|Harz|Gebirge|Taunus|Odenwald|Eifel|Hunsrück|Schwarzwald|Alpen|Berge|Jagd/, { hirsch: 3, baer: 1.5 }],
+  [/Wald(?!enser)|Spessart|Vogelsberg|Rhön|Harz|Gebirge|Taunus|Odenwald|Eifel|Hunsrück|Schwarzwald|Alpen|(?<!von )Berge|Jagd/, { hirsch: 3, baer: 1.5 }],
   [/Grimm|Märchen|Rotkäppchen|Schwalm|Dornröschen/, { rotkaeppchen: 6 }],
   [/Fasnacht|Fastnacht|Karneval|Narr|Eulenspiegel/, { narr: 5 }],
   [/Storch/, { storch: 5 }],

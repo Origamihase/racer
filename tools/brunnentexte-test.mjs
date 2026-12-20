@@ -95,7 +95,47 @@ ok(FAKT.chance > 0 && FAKT.chance < 1, 'Anteil der Ortszeilen');
 // „Glück auf!“ – im Ausland, wo der Bergmann sonst nie steht). Jedes Wort jedes Steckbriefs, das eine Regel trifft,
 // wird gegen die bekannten falschen Freunde geprüft, und jede deutsche Figur im Ausland (NOT_ABROAD) braucht ein Wort,
 // das keiner ist.
-const FALSCHE_FREUNDE = [/^Erzbisch/, /^Kupfer(dach|dächer|türm)/];
+const FALSCHE_FREUNDE = [
+  /^Erzbisch/, /^Kupfer(dach|dächer|türm)/,
+  // (Code-Audit 11 R45-D1: Glas als Bauweise, der Autohof, Burg Stahleck, die Waldenser, Hochhäuser)
+  /^Glas(bau|türm|erker)/, /^Autohof/, /^Stahleck/, /^Waldenser/, /^Art-déco-Türme/,
+];
+// … und Wendungen, deren Wort anderswo stimmt (die Berge, der Main, der König), hier aber nicht: Keine Regel trifft das
+// Wort in ihnen (R45-D1)
+const FALSCHE_STELLEN = [['südlich von Bergen', 'Bergen'], ['Main Street', 'Main'], ['Königin der Hanse', 'Königin']];
+for (const [st, w] of FALSCHE_STELLEN) {
+  for (const [re] of RULES) for (const m of st.matchAll(new RegExp(re.source, 'g'))) ok(m.index !== st.indexOf(w), `„${w}“ in „${st}“ zählt als Hinweis für eine Brunnenfigur`);
+}
+// Jedes Wort, das heute eine Regel trifft, ist von Hand angesehen (Code-Audit 11 R45-D1): Ein neues – aus einem neuen
+// oder geänderten Steckbrief, oder weil eine Regel ein Wort dazubekommt – fällt hier auf und will angesehen werden.
+// Ist es ein falscher Freund, gehört es in FALSCHE_FREUNDE und die Regel nimmt es aus; sonst hierher.
+const GEPRUEFT = new Set([
+  '(Oder)', 'Alpen', 'Alpenstadt', 'Autos', 'Autostadt', 'Bäder', 'Bäderarchitektur', 'Balthasar-Schloss',
+  'Bauernhöfe', 'Bauernhöfen', 'Bergbaudorf', 'Bergbaumuseum', 'Bergbaustadt', 'Berge', 'Bergen', 'Bergstadt',
+  'Börde', 'Brüder-Grimm-Stadt', 'Burg', 'Burgenstadt', 'Burgplatz', 'Burgruine', 'Burgstadt', 'Chemiestadt',
+  'Chemiestandort', 'Dom', 'Dom-', 'Donau', 'Dorf', 'Eifeldorf', 'Elbe', 'Erzgebirgsvorland-Dorf',
+  'Fachwerk-Marktplatz', 'Fastnacht', 'Festung', 'Festungsstadt', 'Fluss', 'Flusskieseln', 'Fulda', 'Fuldaer',
+  'Fürstbischöfliche', 'Fürsten', 'Glasbläser', 'Goitzsche-See', 'Hafen', 'Hafen-', 'Hafenort', 'Hafenstadt',
+  'Hanse', 'Hansestadt', 'Harz', 'Harzdorf', 'Harzrand', 'Havel', 'Heilbad', 'Höfe', 'Höfen', 'Hunsrückdorf',
+  'Hunsrückstadt', 'Industrieort', 'Industriestadt', 'Inn-Salzach-Häuser', 'Inseln', 'Inselstädtchen', 'Jagdschloss',
+  'Kaiser-Wilhelm-Brücke', 'Kaiserburg', 'Kaiserdom', 'Kaiserlicher', 'Kaiserpfalz', 'Kaiserstadt', 'Karneval',
+  'Kathedrale', 'Kinzigtal', 'Kirchen', 'Kloster', 'Klosterstadt', 'Königswinkel', 'Krämerbrücke', 'Kurbad',
+  'Kurhaus', 'Kurort', 'Kurpark', 'Kurstadt', 'Lahn', 'Lahn-Dill-Bergland', 'Lahneck', 'Lahnmündung', 'Leuchtturm',
+  'Main', 'Markt', 'Marktgemeinde', 'Markthal', 'Marktkirche', 'Marktplatz', 'Mas-Höfen', 'Meer', 'Messestadt',
+  'Mosel', 'Moselstädtchen', 'Neckar', 'Nordseebad', 'Nordseeheilbad', 'Obstwiesen', 'Odenwalddorf', 'Oderstadt',
+  'Ostseebad', 'Pader-Quellen', 'Quellen-', 'Rathaus', 'Rathausfassade', 'Reichsstadt', 'Renaissance-Rathaus',
+  'Residenz', 'Residenzschloss', 'Residenzstadt', 'Revier', 'Rhein', 'Rheinebene-Gemeinde', 'Rheinfels', 'Rheingau',
+  'Rheinisches', 'Rheinkieselpflaster', 'Rheinknie', 'Rheinstadt', 'Rheinstädtchen', 'Rheinufer', 'Rhön', 'Rhöndorf',
+  'Rhönstädtchen', 'Ruhrgebiet', 'Ruhrgebietsstadt', 'Ruhrmetropole', 'Salinen', 'Salzstadt', 'Schloss',
+  'Schlossgarten', 'Schlosspark', 'Schlossplatz', 'Schlossruine', 'Schlossstadt', 'Schönenberg-Wallfahrtskirche',
+  'Schwarzwald', 'Schwarzwalds', 'See', 'Sekt-', 'Sole-', 'Soleheilbad', 'Spessart', 'Spessart-Kurstadt',
+  'Spessart-Therme', 'Spreewaldrand', 'Stadtmauer', 'Stadtmauertürmen', 'Stahlwerk', 'Stiftsruine', 'Strand',
+  'Strandhäusern', 'Strandkörben', 'Strandpromenade', 'Taunus', 'Textilstadt', 'Thermalort', 'Tore', 'Türme',
+  'Türmen', 'Uferpromenade', 'Universitäts-', 'Universitätsstadt', 'Vogelsberg', 'VW-Werk', 'Wald', 'Waldeck',
+  'Waldecker', 'Waldgemeinde', 'Wallfahrt', 'Wallfahrtskirche', 'Wallfahrtsstadt', 'Wein-', 'Weinbau', 'Weinberge',
+  'Weinbergen', 'Weinhändlervillen', 'Weinort', 'Weinstädtchen', 'Weinterrassen', 'Weserbergland', 'Weserdeich',
+  'Weserrenaissance', 'Weserstadt', 'Zeche', 'Zechensiedlungen', 'Zechenstadt', 'Zitadelle',
+]);
 const wortBei = (t, i) => t.slice(t.lastIndexOf(' ', i) + 1).split(/[\s,.:;]/)[0];
 const treffer = (t, figur) => {
   const out = [];
@@ -107,7 +147,10 @@ const treffer = (t, figur) => {
 };
 for (const p of places) {
   const t = profileOf(p).note;
-  for (const w of treffer(t)) ok(!FALSCHE_FREUNDE.some((re) => re.test(w)), `${p.name}: „${w}“ zählt als Hinweis für eine Brunnenfigur`);
+  for (const w of treffer(t)) {
+    ok(!FALSCHE_FREUNDE.some((re) => re.test(w)), `${p.name}: „${w}“ zählt als Hinweis für eine Brunnenfigur`);
+    ok(GEPRUEFT.has(w), `${p.name}: „${w}“ trifft eine Regel der Brunnenfigur und ist nicht angesehen (GEPRUEFT oder FALSCHE_FREUNDE)`);
+  }
   const fig = passOf(p).fig;
   if (p.cc !== 'DE' && NOT_ABROAD.has(fig)) ok(treffer(t, fig).some((w) => !FALSCHE_FREUNDE.some((re) => re.test(w))), `${p.name}: ${fig} im Ausland ohne Grund im Steckbrief („${t}“)`);
 }
