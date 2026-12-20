@@ -102,6 +102,8 @@ export class Baustelle {
       if (!Z.entered && u > 0) {
         Z.entered = true;
         Z.t0 = g.t;
+        // (die Rempler bis hierher: Ein Rempler in der Gasse ist auch eine Berührung, finish)
+        Z.hits = g.stats.crashes;
         g.burst(BAUSTELLE_LINES.chatStart, 2, 2);
       }
       const half = p.w / 2 + BAUSTELLE.pad;
@@ -155,7 +157,7 @@ export class Baustelle {
       return;
     }
     this.next = s0 + BAU_LEN + BAUSTELLE.every[0] + this.rnd() * (BAUSTELLE.every[1] - BAUSTELLE.every[0]);
-    this.zone = { s0, touches: 0, entered: false, done: false, t0: 0, work: { s0 } };
+    this.zone = { s0, touches: 0, entered: false, done: false, t0: 0, hits: 0, work: { s0 } };
     this.stats.built++;
     g.traffic.work = this.zone.work;
     this.zone.stil = bauStilName(ccAt(s0));
@@ -248,7 +250,11 @@ export class Baustelle {
     const secs = Math.max(1, g.t - Z.t0);
     const kmh = Math.round(((BAU_LEN / secs) * 3.6));
     Z.kmh = kmh;
-    if (!Z.touches) {
+    // ein Rempler mit einem Wagen in der Gasse (Game.onCrash) ist auch eine Berührung: keine Feier „ohne Kratzer“, kein
+    // Job „Eine Baustelle ohne Berührung“ (fivejobs.js). Code-Audit 11 R46-W1, 20.12.2026: Gezählt wurden nur die Baken –
+    // wer in der Gasse auffuhr, bekam die Missbilligung für den Rempler und gleich danach „Baustelle ohne Kratzer!“
+    const rempler = g.stats.crashes !== Z.hits;
+    if (!Z.touches && !rempler) {
       this.stats.clean++;
       g.ui.toast(`🚧 Baustelle ohne Kratzer! (${kmh} km/h im Schnitt)`, 'good', 'baustelle');
       g.burst(kmh >= 100 ? BAUSTELLE_LINES.cleanFast : BAUSTELLE_LINES.clean, 3, 2.5);
@@ -259,6 +265,11 @@ export class Baustelle {
     }
     this.stats.touched++;
     const n = Z.touches;
+    if (!n) {
+      // (nur der Rempler: Die Baken hat er nicht gestreift, und über den Rempler hat der Chat schon geschrieben)
+      g.ui.toast('🚧 Baustelle geschafft', 'info', 'baustelle');
+      return;
+    }
     const baken = `${n} ${n === 1 ? 'Bake' : 'Baken'}`;
     g.ui.toast(`🚧 Baustelle geschafft · ${baken} gestreift`, 'info', 'baustelle');
     g.chat(fillTemplate(g.chatLine(BAUSTELLE_LINES.messy), { n, baken }));
