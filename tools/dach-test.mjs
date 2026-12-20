@@ -15,6 +15,11 @@
 //     auf 1, und eine Fahrt ohne Dach (Landstraße, Autobahn ohne Brücke) bleibt überall bei 0.
 //  5. Scheibe: unter dem Dach kommen im Schauer keine neuen Tropfen, die vorhandenen trocknen ab, die Wischer laufen
 //     weiter nach dem Wetter; draußen regnet es wie vorher (Gegenprobe).
+//  6. Trocken unter großen Dächern (Entscheidung des Eigentümers 20.12.2026: „Ja, unter großen Dächern trocken“): Unter
+//     Abfertigungsdach, Autodeck, Frachthalle, Verladedach und Röhre jeder Überfahrt nehmen Asphalt und Markierung im
+//     Regen ihre trockenen Werte, davor, dahinter und unter Brücken (Anschlussstellen) bleiben sie nass; der Shader
+//     bekommt die Kästen und die Werte, die road.js wetAsphalt bei Nässe 0 gibt; unter dem Dach spritzt hinter einem
+//     Auto keine Gischt, unter der Brücke schon.
 //   node tools/dach-test.mjs
 import { installDom } from './lib/fakedom.mjs';
 
@@ -212,6 +217,7 @@ const zahl2 = { unter: 0, frei: 0, bruecken: 0 };
 
 // --- 3. Brücken der Anschlussstellen (aus dem Plan; anschluss-test prüft den Plan selbst) ------------------------
 const zahl3 = { anlagen: 0 };
+const anschlussPlaene = [];
 {
   const { anschlussOf } = await import('../src/world/xxl/anschlussplan.js');
   const { Trip } = await import('../src/game/trip.js');
@@ -225,6 +231,7 @@ const zahl3 = { anlagen: 0 };
         if (!a || a.seen) continue;
         a.seen = true;
         zahl3.anlagen++;
+        anschlussPlaene.push(a);
         const D = new Daecher();
         D.collect({ anschluesse: [a], lo: a.sc - 100, hi: a.sc + 100 });
         const b = anschlussBox(a);
@@ -318,7 +325,95 @@ const zahl3 = { anlagen: 0 };
   ok(neu > 30 && ws.drops.length > 30, `nach dem Dach nur ${neu} neue, ${ws.drops.length} Tropfen`);
 }
 
-console.log(`dach-test: Terminals und Ladepark ${zahl1.unter} gedeckte und ${zahl1.frei} freie Punkte, ${zahl2.bruecken} Überführungen (${zahl2.unter}/${zahl2.frei}), ${zahl3.anlagen} Anschlussstellen, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+// --- 6. Trocken unter großen Dächern -------------------------------------------------------------------------------
+const zahl6 = { richtungen: 0 };
+{
+  const { RoadMaterials, trockenAnteil } = await import('../src/world/xxl/roadkit.js');
+  const { ASPHALT, wetAsphalt } = await import('../src/world/road.js');
+  const { Rain } = await import('../src/fx/rain.js');
+  const { TROCKEN_MAX, TROCKEN_SICHT } = await import('../src/world/dach.js');
+  // (Leinwand als Attrappe wie in stil-test: die Texturen werden gebaut, aber nicht gemalt)
+  const bild = (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+  const leinwand = new Proxy({}, { get: (t, k) => (k === 'measureText' ? (x) => ({ width: String(x).length * 10 }) : k === 'getImageData' ? (x, y, w, h) => bild(w, h) : k === 'createImageData' ? (w, h) => bild(w, h) : k.startsWith?.('create') ? () => ({ addColorStop() {} }) : k in t ? t[k] : () => {}), set: (t, k, v) => ((t[k] = v), true) });
+  const ce = document.createElement;
+  document.createElement = (tag) => (tag === 'canvas' ? { width: 0, height: 0, getContext: () => leinwand, style: {} } : ce.call(document, tag));
+  const mats = new RoadMaterials();
+  document.createElement = ce;
+  mats.setWet(1);
+  const nassAsphalt = mats.asphalt.roughness;
+  // die trockenen Werte: wie road.js wetAsphalt bei Nässe 0 (Rauheit, Farbe und Spiegelung relativ zu nass)
+  const tr = { roughness: 0, envMapIntensity: 0, color: new THREE.Color() };
+  wetAsphalt(tr, 0);
+  const u = mats.asphalt.userData.trocken.value;
+  ok(Math.abs(u.x - tr.roughness) < 1e-6 && Math.abs(u.y * mats.asphalt.color.r - tr.color.r) < 1e-6 && Math.abs(u.z * mats.asphalt.envMapIntensity - tr.envMapIntensity) < 1e-6, `trockene Werte des Asphalts ${u.toArray()} statt Rauheit ${tr.roughness}, Farbe ${tr.color.r}, Spiegelung ${tr.envMapIntensity}`);
+  ok(nassAsphalt < ASPHALT.roughness - 0.3, `nasser Asphalt nicht glatter (${nassAsphalt})`);
+  // der Shader: Kästen und trockene Werte kommen an, Rauheit, Farbe und Spiegelung werden gemischt (three.js-Bausteine da)
+  for (const [name, m] of [['Asphalt', mats.asphalt], ['Asphalt darunter', mats.asphaltUnder], ['Markierung', mats.mark], ['Markierung 2', mats.mark2]]) {
+    const lib = THREE.ShaderLib.standard;
+    const sh = { uniforms: THREE.UniformsUtils.clone(lib.uniforms), vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader };
+    m.onBeforeCompile(sh, null);
+    ok(sh.uniforms.uTrocken === mats.trockenU.uTrocken && sh.uniforms.uDry && sh.uniforms.uDry.value === m.userData.trocken.value, `${name}: Uniforms uTrocken/uDry fehlen im Shader`);
+    ok(/vTrocken = vec2\(-trockenW\.z, trockenW\.x\)/.test(sh.vertexShader), `${name}: Vertex-Shader ohne Lage vTrocken`);
+    ok(sh.fragmentShader.includes('roughnessFactor = mix(roughnessFactor, uDry.x, trockenK)') && sh.fragmentShader.includes('diffuseColor.rgb *= mix(1.0, uDry.y, trockenK)'), `${name}: Fragment-Shader mischt Rauheit bzw. Farbe nicht`);
+    ok((sh.fragmentShader.match(/envMapIntensity \* trockenEnv;/g) || []).length === 3 && !sh.fragmentShader.includes('#include <envmap_physical_pars_fragment>'), `${name}: Spiegelung nicht gemischt (three.js-Baustein envmap_physical_pars_fragment geändert?)`);
+    ok(m.customProgramCacheKey() !== 'curved-world' && /trocken/.test(m.customProgramCacheKey()), `${name}: Programm teilt sich den Schlüssel mit ungepatchten Materialien (${m.customProgramCacheKey()})`);
+  }
+  const rain = new Rain(new THREE.Scene(), 50);
+  const gischt = (D, s, sAuto, x) => {
+    rain.sprayData.length = 0;
+    rain.update(1 / 30, 0, { speed: 25, s, camX: 0, intensity: 1, roofs: D });
+    const auto = {};
+    for (let i = 0; i < 30; i++) rain.emit(x, s - sAuto, 1.9, 25, 1, 1 / 30, auto);
+    return rain.sprayData.length;
+  };
+  for (let de = 0; de < edges.length * 2; de++) {
+    const kind = deKind(de);
+    if (kind !== 'faehre' && kind !== 'zug' && kind !== 'flug') continue;
+    zahl6.richtungen++;
+    const art = terminalArt(kind, deRoad(de).label);
+    const ab = { kind: 'term', de, transit: kind, arrival: false, s0: 1000, s1: 1000 + J.term };
+    const an = { kind: 'term', de, transit: kind, arrival: true, s0: ab.s1, s1: ab.s1 + J.termOut };
+    const secs = [{ kind: 'land', s0: 0, s1: 1000 }, ab, an, { kind: 'land', s0: an.s1, s1: an.s1 + 1000 }];
+    const where = `${deRoad(de).label} ${de} (${art})`;
+    const D = new Daecher();
+    // der Wagen vor dem Terminal: alle Dächer beider Hälften liegen in der Sicht und kommen in den Shader
+    const s = 950;
+    D.trocken(secs, s - TROCKEN_SICHT.hinter, s + TROCKEN_SICHT.voraus);
+    const alle = [...terminalBoxes(ab), ...terminalBoxes(an)];
+    ok(D.nDry === alle.length && D.nDry <= TROCKEN_MAX, `${where}: ${D.nDry} trockene Dächer statt ${alle.length}`);
+    mats.setTrocken(D, s);
+    const B = mats.trockenU.uTrocken.value;
+    const anteil = (sw, x) => trockenAnteil(B, sw - s, x);
+    for (const x of [5, 9, 12]) {
+      ok(anteil(ab.s0 + 52, x) === 1, `${where}: unter dem Abfertigungsdach (x ${x}) nass`);
+      ok(anteil(ab.s1 - 10, x) === 1 && anteil(an.s0 + 10, x) === 1, `${where}: im Fahrzeug bzw. in der Halle am Übergang (x ${x}) nass`);
+      ok(anteil(ab.s0 + 30, x) === 0 && anteil(ab.s0 + 70, x) === 0, `${where}: vor bzw. hinter dem Abfertigungsdach (x ${x}) trocken`);
+      ok(anteil(950, x) === 0 && anteil(an.s1 + 50, x) === 0, `${where}: auf der Landstraße vor bzw. hinter dem Terminal (x ${x}) trocken`);
+    }
+    // dieselben Stellen wie trockenCover (der Gischt)
+    ok(D.trockenCover(ab.s1 - 10, 9) === 1 && D.trockenCover(ab.s0 + 30, 9) === 0, `${where}: trockenCover passt nicht zum Shader`);
+    // Gischt: im Fahrzeug keine, auf der Landstraße davor schon
+    if (zahl6.richtungen <= 8) {
+      ok(gischt(D, ab.s1 - 20, ab.s1 - 10, 9) === 0, `${where}: Gischt hinter einem Auto im Fahrzeug`);
+      ok(gischt(D, 940, 950, 9) > 0, `${where}: Gegenprobe – keine Gischt hinter einem Auto auf der Landstraße`);
+    }
+  }
+  ok(zahl6.richtungen >= 60, `nur ${zahl6.richtungen} Richtungen von Überfahrten`);
+  // unter Brücken bleibt die Fahrbahn nass, mit Gischt (sie regnen nicht, trocken sind sie nicht)
+  for (const a of anschlussPlaene) {
+    const D = new Daecher();
+    D.collect({ anschluesse: [a], lo: a.sc - 100, hi: a.sc + 100 });
+    D.trocken([], a.sc - TROCKEN_SICHT.hinter, a.sc + TROCKEN_SICHT.voraus);
+    mats.setTrocken(D, a.sc - 20);
+    ok(D.cover(a.sc, 9) === 1 && D.nDry === 0 && trockenAnteil(mats.trockenU.uTrocken.value, 20, 9) === 0, `Anschluss ${a.key}: unter der Brücke trocken`);
+    ok(gischt(D, a.sc - 20, a.sc, 9) > 0, `Anschluss ${a.key}: unter der Brücke keine Gischt`);
+  }
+  // ohne Dächer: überall nass
+  mats.setTrocken(null, 0);
+  ok(trockenAnteil(mats.trockenU.uTrocken.value, 0, 9) === 0, 'ohne Dächer trocken');
+}
+
+console.log(`dach-test: Terminals und Ladepark ${zahl1.unter} gedeckte und ${zahl1.frei} freie Punkte, ${zahl2.bruecken} Überführungen (${zahl2.unter}/${zahl2.frei}), ${zahl3.anlagen} Anschlussstellen, trocken unter Dächern ${zahl6.richtungen} Richtungen, in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 if (fails) {
   console.error(`dach-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);

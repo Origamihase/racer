@@ -32,7 +32,7 @@ import { Facecam } from './cockpit/facecam.js';
 import { AutoViews, AUTO_MIRROR } from './autoquality.js';
 import { Windshield, createCompositeMaterial } from './fx/windshield.js';
 import { Rain } from './fx/rain.js';
-import { Daecher } from './world/dach.js';
+import { Daecher, TROCKEN_SICHT } from './world/dach.js';
 import { Audio } from './audio.js';
 import { Speech } from './speech.js';
 import { Input, stepTimes, menuPadState } from './input.js';
@@ -1509,6 +1509,10 @@ function step(dt, { render = true, t } = {}) {
     Q.lo = s - 30;
     Q.hi = s + 70;
     daecher.collect(Q);
+    // (unter den großen Dächern der Terminals bleibt die Fahrbahn trocken, unter Brücken nicht: world/dach.js trocken,
+    // Entscheidung des Eigentümers 20.12.2026)
+    daecher.trocken(Q.sections, s - TROCKEN_SICHT.hinter, s + TROCKEN_SICHT.voraus);
+    xxl.mats.setTrocken(daecher, s);
     // (beim Ladestopp steht der Wagen der Szene rückwärts in der Bucht unter dem Ladedach: dessen Lage im Park zählt)
     const amPark = stopRun.on && stopRun.town && stopRun.town.sec;
     dachCover = daecher.cover(amPark ? stopRun.town.sec.s0 + stopRun.q.u : s, amPark ? stopRun.q.x : p.x);

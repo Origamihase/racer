@@ -154,6 +154,8 @@ export class Rain {
     };
     scene.add(this.spray);
     this.intensity = 0;
+    this.roofs = null; // die Dächer des letzten Bilds (update) und der Wagen dort: unter großen Dächern keine Gischt
+    this.s = 0;
   }
 
   setPixelScale(h) {
@@ -165,7 +167,9 @@ export class Rain {
    * (Lkw mehr), dt: Zeitschritt, src: Objekt, das den Rest zwischen zwei Bildern aufhebt (das Fahrzeug).
    */
   emit(x, z, width, speed, amount = 1, dt = 1 / 60, src = null) {
-    if (this.intensity < 0.15) {
+    // (unter einem großen Dach – Terminal, world/dach.js trocken – ist die Fahrbahn trocken: keine Gischt; unter
+    // Brücken bleibt sie. Entscheidung des Eigentümers 20.12.2026. z: Heck in Metern hinter dem Wagen bei this.s)
+    if (this.intensity < 0.15 || (this.roofs && this.roofs.trockenCover(this.s - z, x) > 0.5)) {
       if (src) src.sprayAcc = 0;
       return;
     }
@@ -200,6 +204,8 @@ export class Rain {
    */
   update(dt, t, { speed, s, camX, intensity, roofs = null }) {
     this.intensity = intensity;
+    this.roofs = roofs;
+    this.s = s;
     const u = this.uniforms;
     const R = u.uRoof.value;
     const RY = u.uRoofY.value;
