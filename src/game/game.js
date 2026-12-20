@@ -42,6 +42,7 @@ import { StreamPart, LAGE_SHARE, QUOTE_DT, TROEDEL, untag } from './parts/stream
 import { SpezialPart } from './parts/spezial.js';
 import { aussenTemp } from './zustand.js';
 import { reportError, rufe } from '../ui/errorbox.js';
+import { hinweisTaste } from '../ui/controls.js';
 // (Konstanten der Teile, wie bisher auch über game.js erreichbar)
 export { AKKU_CARD, akkuLevel } from './akku.js';
 export { fountainIn, EXIT_CALL, exitLine, TOWN_HOLD, AUKTION, WAY } from './parts/ziel.js';
@@ -1118,7 +1119,7 @@ export class Game {
     const offer = !!this.wayOffer();
     if (offer && (!this.wayHint || this.t - this.wayNoteT >= WAY.remind)) {
       this.wayNoteT = this.t;
-      this.ui.toast(this.touchUI ? '⛲ BrunnenTV hier: Knopf unten' : '⛲ BrunnenTV hier: Taste B', 'info', 'brunnenHier');
+      this.ui.toast('⛲ BrunnenTV hier: ' + (this.touchUI ? 'Knopf unten' : hinweisTaste('brunnen', this.device)), 'info', 'brunnenHier');
     } else if (!offer && this.wayHint) this.ui.dropKey('brunnenHier');
     this.wayHint = offer;
     // Laden ohne Plan: neben einer Ladesäule oder Bucht bietet es der Rand oben an (Taste L, Knopf „Jetzt laden“)

@@ -27,6 +27,7 @@ import { mulberry32, fmtEuro, fmtCent, kontoStand } from '../util.js';
 import { folge } from '../zufall.js';
 import { places } from '../map/graph.js';
 import { heftOf, cleanHeft } from './kaugummiheft.js';
+import { hinweisTaste } from '../ui/controls.js';
 import { automatOf, nebenAutomat, KAMMER, FARBE, automatenOrte, AUTOMAT } from '../world/xxl/kaugummi.js';
 
 /**
@@ -93,13 +94,14 @@ export const EINSATZ = [[0.3, 15], [0.5, 10], [1.01, 5]];
 
 /** Was Chat, Sprachstudio und Rand dazu sagen – jede Zeile mit Bezug zu einem echten Kaugummi-Stream des Wikis. */
 export const KG_TEXT = {
-  hier: '🍬 Kaugummiautomat: Taste K',
+  // ({taste}: „Taste K“, am Gamepad „Knopf RB“; {k}: nur „K“ bzw. „RB“ – controls.js hinweisTaste, Code-Audit 11 R40-E1)
+  hier: '🍬 Kaugummiautomat: {taste}',
   hierTouch: '🍬 Kaugummiautomat: Knopf unten',
   zu: '🍬 Kein Kleingeld: Im Minus bleibt der Kaugummiautomat zu',
   // im Plus, aber zu wenig für die Wette: derselbe Satz ohne den Teil über das Minus (Audit 11 R8-C1, M3 aus Runde 7)
   kleingeld: '🍬 Kein Kleingeld',
   // der Tipp vorweg: am Rand, im Chat und vom Sprachstudio vorgelesen ({name}: wer ihn schreibt)
-  vorn: '🍬 Kaugummiautomat in {m} m rechts · daneben anhalten, dann K',
+  vorn: '🍬 Kaugummiautomat in {m} m rechts · daneben anhalten, dann {k}',
   vornTouch: '🍬 Kaugummiautomat in {m} m rechts · daneben anhalten, dann Knopf',
   tipp: [
     'Da vorne rechts hängt ein Kaugummiautomat! 🍬',
@@ -305,7 +307,7 @@ export class Kaugummi {
     const billig = Math.min(...this.wettenFor(o.a).map((w) => Kaugummi.kosten(w)));
     if (!canBuy(kontoStand(g.save?.wallet, g.money), billig)) return;
     const m = Math.max(50, Math.round(o.d / 10) * 10);
-    g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m }), 'info', 'kaugummi');
+    g.ui.toast(fillTemplate(g.touchUI ? KG_TEXT.vornTouch : KG_TEXT.vorn, { m, k: hinweisTaste('kaugummi', g.device, true) }), 'info', 'kaugummi');
     const name = viewerNameAt(this.n++);
     const echt = o.a.echt && KG_TEXT.tippEcht[o.a.echt];
     this.say(echt || this.pick(KG_TEXT.tipp), name);
@@ -433,7 +435,7 @@ export class Kaugummi {
     } else if (p === 'ziehen') {
       g.ui.dropKey('kaugummiWette');
       // im Geschicklichkeitsspiel: sagen, was zu tun ist (ohne K zieht Mini Adam zu gemächlich)
-      if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : 'K'} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette');
+      if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : hinweisTaste('kaugummi', g.device, true)} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette');
       g.ui.wette(this.row());
     }
   }
@@ -602,7 +604,7 @@ export class Kaugummi {
     const o = !!this.offer();
     if (o && (!this.hint || g.t - this.hintT >= KG.remind)) {
       this.hintT = g.t;
-      g.ui.toast(g.touchUI ? KG_TEXT.hierTouch : KG_TEXT.hier, 'info', 'kaugummi');
+      g.ui.toast(g.touchUI ? KG_TEXT.hierTouch : fillTemplate(KG_TEXT.hier, { taste: hinweisTaste('kaugummi', g.device) }), 'info', 'kaugummi');
     } else if (!o && this.hint) g.ui.dropKey('kaugummi');
     this.hint = o;
   }

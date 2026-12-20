@@ -72,6 +72,21 @@ export function deviceKey(action, device) {
   return (device === 'gamepad' ? padOf(action) : keysOf(action))[0] ?? null;
 }
 
+// am Gamepad hat der Kaugummiautomat keinen eigenen Knopf: Dort zieht der Knopf für BrunnenTV (game.js update)
+const PAD_WIE = { kaugummi: 'brunnen' };
+
+/**
+ * Wie ein Hinweis am Rand die Taste einer Aktion nennt, passend zum Gerät, mit dem gerade gespielt wird (Game.device):
+ * am Gamepad „Knopf RB“, sonst „Taste K“ mit dem Zeichen der Belegung des Systems (keyName); kappe: nur „RB“ bzw. „K“.
+ * (Code-Audit 11 R40-E1, 20.12.2026: „⛲ BrunnenTV hier: Taste B“, „🔌 Ladesäule: Jetzt laden mit Taste L“ und
+ * „🍬 Kaugummiautomat: Taste K“ standen fest da, auch am Gamepad – dessen Knopf B schaltet die Kamera um)
+ */
+export function hinweisTaste(action, device, kappe = false) {
+  const pad = device === 'gamepad';
+  const k = pad ? (padOf(action)[0] ?? padOf(PAD_WIE[action])[0]) : keysOf(action)[0];
+  return kappe ? k : (pad ? 'Knopf ' : 'Taste ') + k;
+}
+
 /**
  * Die Zeilen der Übersicht: { id, text, keys, pad, touch, note } – keys/pad/touch sind Listen gleichwertiger
  * Belegungen (leer: auf diesem Gerät nicht belegt), note eine kurze Erklärung darunter. id ist die Aktion aus den
@@ -95,7 +110,7 @@ export function controlRows() {
     one('megafon', 'Megafon', 'Eine Durchsage – wer vor dir fährt, macht Platz.'),
     one('brunnen', 'BrunnenTV unterwegs', 'Neben einem Brunnen anhalten, den das Navi zeigt – dann geht es los.'),
     // am Gamepad zieht der Knopf für BrunnenTV, wo kein Brunnen ist (game.js update)
-    { ...one('kaugummi', 'Kaugummiautomat', 'Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann K. In der Runde schneller ziehen; Hupen nimmt die Wette an.'), pad: padOf('brunnen') },
+    { ...one('kaugummi', 'Kaugummiautomat', `Kündigt der Chat einen an (🍬 im Navi): daneben selbst anhalten, dann ${keysOf('kaugummi')[0]}. In der Runde schneller ziehen; Hupen nimmt die Wette an.`), pad: padOf(PAD_WIE.kaugummi) },
     { ...one('ladestopp', 'Laden', 'Neben einer Ladesäule oder Bucht: gleich hier laden. Sonst den nächsten Ladestopp einplanen – das Navi führt hin, danach weiter zum Ziel.'), touch: [touchOf('ladestopp'), touchNowOf('ladestopp')] },
     one('camera', 'Kamera: Cockpit oder Drohne'),
     one('wiper', 'Scheibenwischer von Hand'),
