@@ -522,7 +522,7 @@ console.log('Die Leute des Streams (Reise):');
   const all = [...runs.values()].flat();
   const min = (r) => r.game.t / 60;
   const by = (r, f) => r.chat.filter(f);
-  const n = { raid: 0, knolli: 0, mod: 0, discord: 0, heart: 0, back: 0, funkloch: 0, minutes: 0 };
+  const n = { raid: 0, knolli: 0, dank: 0, mod: 0, discord: 0, heart: 0, back: 0, funkloch: 0, minutes: 0 };
   for (const [i, r] of all.entries()) {
     const where = `Stream ${i}`;
     n.minutes += min(r);
@@ -542,6 +542,13 @@ console.log('Die Leute des Streams (Reise):');
       if (min(r) - x.t / 60 > CREW.knolliEvery[1] + 0.5) ok(later.length >= 1, `${where}: König Knolli jubelt nach dem Raid nicht`);
       for (const m of later) ok(/(jubelt mit|hat) \d+,00\s€/.test(m.text), `${where}: Knolli-Spende „${m.text}“`);
     }
+    // (niemand von den Leuten des Streams nennt sich selbst: Der Dank an König Knolli kommt nie von ihm. Code-Audit 11
+    // R40-C1, 20.12.2026: Nach seinem Jubel schrieb er in jedem vierten Fall selbst „Danke, König Knolli! 👑“,
+    // „Der König hat gesprochen 👑“ oder „Knolli ❤“)
+    const leute = [CREW.knolli, ...CREW.mods, ...CREW.discord, ...CREW.back];
+    const selbst = by(r, (m) => !m.bot && leute.includes(m.name) && (m.text.includes(m.name) || (m.name === CREW.knolli && CREW_LINES.danke.includes(m.text))));
+    ok(!selbst.length, `${where}: ${selbst.length}× nennt sich einer selbst, etwa ${selbst[0]?.name}: „${selbst[0]?.text}“`);
+    n.dank += by(r, (m) => CREW_LINES.danke.includes(m.text)).length;
     const mods = by(r, (m) => CREW_LINES.mod.includes(m.text));
     n.mod += mods.length;
     ok(mods.every((m) => m.badge === 'MOD' && CREW.mods.includes(m.name)), `${where}: Mod-Zeile ohne Abzeichen oder von Unbekannt`);
@@ -567,7 +574,8 @@ console.log('Die Leute des Streams (Reise):');
   }
   const per = (k) => fmt((60 * n[k]) / n.minutes, 1);
   ok(n.funkloch >= 3, `nur ${n.funkloch} Funklöcher geprüft`);
-  console.log(`  ${all.length} Streams, ${fmt(n.minutes / 60, 1)} h: je Stunde Raids ${per('raid')}, Knolli danach ${per('knolli')}, Mod-Zeilen ${per('mod')}, Discord ${per('discord')}, Herzen ${per('heart')} · nach ${n.funkloch} Funklöchern ${n.back}× „läuft wieder“`);
+  ok(n.dank >= 3, `nur ${n.dank}× Dank an König Knolli geprüft`);
+  console.log(`  ${all.length} Streams, ${fmt(n.minutes / 60, 1)} h: je Stunde Raids ${per('raid')}, Knolli danach ${per('knolli')} (Dank an ihn ${n.dank}×, nie von ihm selbst), Mod-Zeilen ${per('mod')}, Discord ${per('discord')}, Herzen ${per('heart')} · nach ${n.funkloch} Funklöchern ${n.back}× „läuft wieder“`);
   // der Abspann der Reise: die Leute mit ihren Berufen, und am Ende die Zeile des Gedenkens im Wortlaut
   const names = ABSPANN_REISE.map(([, v]) => v).join(' | ');
   const want = ['Elti und IceBonbon', 'Arno Nühm', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'Wils und DomZe', 'König Knolli'];
