@@ -697,6 +697,49 @@ function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, dev
   renderAlbum(leer, { save: {}, tab: 'kaugummi' });
   ok(leer.textContent.includes('Noch leer'), 'leeres Heft: Hinweis, wo es Automaten gibt');
 }
+// --- 9. Was die Runde am Rand oben sagt, steht dort auch (Code-Audit 11 R50-K2, 20.12.2026: Nahm die Hupe die Wette an,
+// stellte `horn` „🤝 Wette gilt: …“ an den Rand, und gleich danach nahm `phase('ziehen')` alles mit dem Schlüssel
+// 'kaugummiWette' weg – auch diese Bestätigung; sie stand kein einziges Bild). Mit dem echten HUD (ui.js toast, dropKey,
+// tickNotices), jede Wette, mit und ohne Hupe, ohne K: Jeder Hinweis der Runde steht mindestens eine Sekunde, außer ein
+// neuerer der Runde mit demselben Schlüssel löst ihn ab (im Geschicklichkeitsspiel „Schnell! …“) oder er wartete aufs
+// Angebot (das Angebot selbst endet mit dem Ziehen).
+{
+  const { installHud } = await import('./lib/fakedom.mjs');
+  installHud();
+  const { UI } = await import('../src/ui/ui.js');
+  for (const w of KG_WETTEN) {
+    for (const hupe of [false, true]) {
+      const H = runde(w.nr, { money: 50 });
+      const hud = new UI(document.createElement('div'));
+      const posted = [];
+      H.g.ui.toast = (text, kind, key) => {
+        const n = hud.toast(text, kind, key);
+        posted.push({ n, text, key, at: H.g.t, shown: null, gone: null, nach: null });
+        return n;
+      };
+      H.g.ui.dropKey = (key) => hud.dropKey(key);
+      H.kg.press();
+      const tick = () => {
+        hud.tickNotices(1 / 30);
+        for (const p of posted) {
+          if (p.shown === null && hud.notice === p.n) p.shown = H.g.t;
+          if (p.gone === null && p.n.gone) p.gone = H.g.t;
+        }
+      };
+      for (let i = 0; i < 90 * 30 && (H.kg.on || posted.some((p) => p.gone === null)); i++) {
+        if (hupe && H.kg.run && H.kg.run.phase === 'angebot' && H.g.t - H.kg.run.phaseT > 1) H.kg.horn();
+        H.step(1 / 30);
+        tick();
+      }
+      for (const p of posted) {
+        const abgeloest = posted.some((q, j) => j > posted.indexOf(p) && q.key === p.key && q.at <= (p.gone ?? Infinity));
+        const angebot = p.text.startsWith('🎲 ') && p.text.includes('Annehmen');
+        const stand = p.shown === null ? 0 : (p.gone ?? H.g.t) - p.shown;
+        ok(stand >= 1 - 1e-6 || abgeloest || angebot, `Wette ${w.nr}${hupe ? ' mit Hupe' : ''}: „${p.text.slice(0, 60)}“ stand ${stand.toFixed(2)} s am Rand`);
+      }
+    }
+  }
+}
 // alle Texte haben Bezug: Datum oder Ort der echten Streams stehen dabei
 ok(KG_TEXT.echt.gifhorn.some((t) => t.includes('06.02.2022')) && KG_TEXT.echt.dillich.some((t) => /Sieben/.test(t)), 'Chat kennt die echten Automaten');
 ok(KG_WETTEN.length === 6 && KG_WETTEN.every((w, i) => w.nr === i + 1), 'die sechs Wetten vom 24.03.2022');

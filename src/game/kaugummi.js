@@ -437,7 +437,9 @@ export class Kaugummi {
       if (n && typeof n === 'object') n.t = n.hold = KG.angebot;
       this.say(fillTemplate(this.pick(KG_TEXT.angebot), { frage: w.frage, betrag: fmtEuro(R.stake) }), R.name);
     } else if (p === 'ziehen') {
-      g.ui.dropKey('kaugummiWette');
+      // (das Angebot geht weg; hat die Hupe es angenommen, hat horn es schon durch „🤝 Wette gilt“ ersetzt – das bleibt
+      // stehen. Code-Audit 11 R50-K2, 20.12.2026: Hier ging auch die Bestätigung weg, sie stand kein einziges Bild.)
+      if (!R.accepted) g.ui.dropKey('kaugummiWette');
       // im Geschicklichkeitsspiel: sagen, was zu tun ist (ohne K zieht Mini Adam zu gemächlich)
       if (R.w.mash) g.ui.toast(`🍬 Schnell! Jedes ${g.touchUI ? 'Tippen auf den Knopf' : hinweisTaste('kaugummi', g.device, true)} eine Ziehung · ${R.w.kurz}`, 'info', 'kaugummiWette');
       g.ui.wette(this.row());
