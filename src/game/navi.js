@@ -510,6 +510,20 @@ export class WorldNavi {
   }
 
   /**
+   * Will das Navi jetzt wenden? Die Ansage nennt als Nächstes eine Ausfahrt, hinter der die Route dieselbe Straße
+   * zurückfährt (wie wende beim Gebot, aber vom Stand jetzt). wende gilt für den Hinweis „Bitte wenden“ gleich nach dem
+   * Gebot; für das Stichwort [wende] der Chatzeilen (ereignisse.js FACTS) zählt dieser Stand. (Code-Audit 11 R55-X1,
+   * 20.12.2026: Das Stichwort fragte wende – nach der Wende über Würzburg blieb es bis zur Ankunft in Aschaffenburg
+   * wahr, 72 Reisekilometer lang, und der Chat fragte „Navi will wenden?“, während das Navi geradeaus führte.)
+   */
+  wendetNoch() {
+    const trip = this.target ? this.trip : null;
+    if (!trip) return false;
+    const g = trip.guidance();
+    return g.type === 'exit' && !!(g.then && g.then.wende);
+  }
+
+  /**
    * Die Fahrt meldet den Zielpunkt am Brunnenplatz: Der Wagen bremst jetzt zum Halt am Brunnen (stopping). Angekommen
    * ist er erst, wenn er dort steht (arrive) – rollt er vorbei, war es keine Ankunft (miss).
    */
