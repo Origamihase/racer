@@ -722,7 +722,11 @@ export class ZielPart {
     // eigene. Regel des Eigentümers 19.12.2026, „Es ist wichtig, dass die Ansagen zur aktuellen Situation passen“,
     // Code-Audit 11 R29-Antwort-13; bis dahin kam nach der Folge die Durchsage eines Ziels, das längst überboten war)
     const satz = fillTemplate(text, { wer, betrag: fmtEuro(nv.gebot, nv.gebot % 1 ? 2 : 0), ort: t.name });
-    const wortlaut = () => (nv.target === t && this.auction.said === said ? satz : null);
+    // (steuert das Navi erst einen Zwischenstopp an, bleibt t das Ziel der Runde, nv.haupt: Die Durchsage gilt weiter –
+    // OMI sagt beides, das Ziel der Runde und den Zwischenstopp. Entscheidung des Eigentümers 20.12.2026, Code-Audit 11
+    // R32-Antwort-t: zwischenWahl ruft zuschlag und gleich danach zwischenZiel, und die eben bestellte Durchsage
+    // entfiel, weil jetzt der Zwischenstopp im Navi stand)
+    const wortlaut = () => ((nv.target === t || nv.haupt === t) && this.auction.said === said ? satz : null);
     this.say(satz, 'happy', { navi: true, wortlaut, gesagt: () => (said.gesagt = true) });
     this.ui.naviNews();
     // das Münchner Herz (data.js CREW): einmal je Stream, wenn München im Navi steht

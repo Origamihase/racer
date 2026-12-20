@@ -17,6 +17,7 @@
 //    20min sollte eine Fahrt zum nächsten Ziel nicht dauern - außer man verfahrt sich :)“), kaum eine länger.
 // 5. Verpasst: Rollt der Wagen am Brunnen des Zwischenstopps vorbei, sagt OMI es, und es geht weiter zum Ziel.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
+import { Speech } from '../src/speech.js';
 import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte } from '../src/game/zwischenstopp.js';
 import { SYNC_CODE } from '../src/game/synccode.js';
 import { fillTemplate } from '../src/data.js';
@@ -1094,6 +1095,97 @@ function rufLangeSzene(seed) {
     console.log(`  Keim ${KEIM + k}: Ruf bei ${fmt(r.t)} s, nach der Szene ${fmt(r.rest)} s für Umweg und Halt, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
   }
   ok(gebaut > 0, 'Ruf vor einer langen Szene: Lage nie gebaut');
+}
+
+// --- 16. Der Zuschlag fällt bei der Wahl: OMI sagt beides ---------------------------------------------------------------
+// (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-t, auf R30-durchsicht Frage 2: zwischenWahl ruft
+// zuschlag und gleich danach zwischenZiel. Stand das Ziel der Runde noch nicht angesagt, bestellt der Zuschlag die
+// Navi-Durchsage – seit R29-Antwort-13 entfiel sie aber, weil jetzt der Zwischenstopp im Navi stand. OMI sagt beides.)
+// Gebaut im echten Stream mit echter Sprachausgabe auf der Spielzeit: Die Abstimmung beginnt, sobald sie darf (wie
+// Abschnitt 7), Mini Adam ruft sie aus; bei der Wahl ist das Ziel der Runde noch nicht angesagt (auction.said null).
+// Geprüft: OMI spricht die Navi-Durchsage zum Ziel der Runde und danach die Zwischenstopp-Ansage.
+console.log('16. Der Zuschlag fällt bei der Wahl:');
+function zuschlagBeiWahl(seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const nv = g.navi;
+  const r = { gebaut: false, fehler: [] };
+  const V = abstimmung(S);
+  if (!V) return r;
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => g.t * 1000;
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  try {
+    for (const m of ['nomi', 'naviDurchsage', 'studio', 'studioDurchsage', 'megafon', 'durchsage', 'adam']) {
+      const f = g.ui[m];
+      g.ui[m] = (...a) => (f(...a), { t: 1 });
+    }
+    const sp = new Speech();
+    g.speech = sp;
+    const gesagt = [];
+    const weg = [];
+    const say = sp.say.bind(sp);
+    sp.say = (text, voice, o = {}) => say(text, voice, { ...o, onStart: (d, x = text) => (gesagt.push({ t: g.t, text: x }), o.onStart?.(d, x)), onDrop: () => (weg.push(text), o.onDrop?.()) });
+    const wahl = g.zwischenWahl.bind(g);
+    let haupt = null;
+    g.zwischenWahl = () => {
+      if (g.zwVote === V && nv.target === V.haupt) {
+        // (die Auktion läuft noch, das Ziel der Runde ist noch nicht angesagt)
+        g.auction.phase = 'offen';
+        g.auction.said = null;
+        haupt = V.haupt;
+      }
+      wahl();
+    };
+    for (let i = 0; i < 120 * 30 && g.zwVote === V; i++) {
+      if (!S.step(1 / 30)) break;
+      drain();
+    }
+    if (!haupt || !g.zwischen) return r;
+    r.gebaut = true;
+    r.ort = g.zwischen.t.name;
+    r.haupt = haupt.name;
+    const t0 = g.t;
+    for (let i = 0; i < 60 * 30; i++) {
+      if (!S.step(1 / 30)) break;
+      drain();
+    }
+    const ziel = gesagt.find((x) => x.t >= t0 - 1 && x.text.startsWith('Das Naviziel') && x.text.includes(haupt.name));
+    const zw = fillTemplate(ZWISCHEN_TEXT.omi, { ort: r.ort, ziel: haupt.name });
+    const stopp = gesagt.find((x) => x.t >= t0 - 1 && x.text === zw);
+    if (!ziel) r.fehler.push(`OMI sagt das Ziel der Runde ${haupt.name} nicht an (entfallen: ${weg.filter((x) => x.startsWith('Das Naviziel')).join(' | ') || '–'})`);
+    if (!stopp) r.fehler.push(`OMI sagt den Zwischenstopp nicht an: „${zw}“`);
+    if (ziel && stopp && !(ziel.t < stopp.t)) r.fehler.push('der Zwischenstopp kommt vor dem Ziel der Runde');
+    r.gesagt = gesagt.filter((x) => x.t >= t0 - 1).map((x) => `${x.t.toFixed(1)} ${x.text.slice(0, 50)}`);
+    sp.stopAll();
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  return r;
+}
+{
+  let gebaut = 0;
+  for (let k = 0; k < 6 && gebaut < 2; k++) {
+    const r = zuschlagBeiWahl(KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
+    console.log(`  Keim ${KEIM + k}: Zwischenstopp ${r.ort}, Ziel der Runde ${r.haupt}, ${r.fehler.length ? r.fehler[0] : 'OMI sagt beides'}`);
+  }
+  ok(gebaut > 0, 'Zuschlag bei der Wahl: Lage nie gebaut');
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);
