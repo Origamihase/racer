@@ -158,8 +158,11 @@ export class Speech {
       // (Kevin, das Sprachdurchsagenkind: eine andere Stimme als seine Nachbarn, wo das Gerät eine hat; den Rest
       // machen Höhe und Tempo, VOICES)
       kevin: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
-      // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt
-      stadtpolizei: [/Conrad/i, /Killian/i, /Markus/i, /Stefan/i, /Florian/i, /Yannick/i, /Google Deutsch/i],
+      // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt –
+      // zuerst die bekannten, dann jede, die MALE kennt. (Code-Audit 11 R43-D1, 20.12.2026: Die Liste kannte nur sechs
+      // Namen; auf ChromeOS, Android, mit Martin am Mac oder Michael/Karsten unter Windows sprach die Stadtpolizei mit
+      // einer Frauenstimme, obwohl neben BrunnenTV eine Männerstimme frei war.)
+      stadtpolizei: [/Conrad/i, /Killian/i, /Markus/i, /Stefan/i, /Florian/i, /Yannick/i, ...MALE, /Google Deutsch/i],
     }[key] || [];
     for (const free of tiers) {
       for (const re of pref) {

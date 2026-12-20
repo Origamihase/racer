@@ -512,6 +512,9 @@ let stream12;
     'macOS (Anna, Helena, Martin, Petra)': ['Anna', 'Helena', 'Martin', 'Petra'],
     'Windows Österreich': ['Microsoft Hedda - German (Germany)', 'Microsoft Katja - German (Germany)', 'Microsoft Michael - German (Austria)'],
     'ChromeOS': ['Chrome OS Deutsch 1', 'Chrome OS Deutsch 2', 'Chrome OS Deutsch 3', 'Chrome OS Deutsch 4'],
+    // (Code-Audit 11 R43-D1: zwei Männerstimmen neben Frauen – die Stadtpolizei nimmt die zweite)
+    'macOS (Anna, Helena, Markus, Martin)': ['Anna', 'Helena', 'Markus', 'Martin'],
+    'Windows Deutschland, Österreich, Schweiz': ['Microsoft Hedda - German (Germany)', 'Microsoft Katja - German (Germany)', 'Microsoft Stefan - German (Germany)', 'Microsoft Michael - German (Austria)', 'Microsoft Karsten - German (Switzerland)'],
     'nur Frauenstimmen': ['Anna', 'Petra', 'Helena'],
     'eine Stimme': ['Anna'],
   };
@@ -541,6 +544,16 @@ let stream12;
       if (sp.pickVoice('board').name === name) sp.voices = ['Google Deutsch', 'Markus', 'Yannick', name].map(de1);
       const st = sp.studioVoices();
       if (st.f.name !== name || st.m.name !== 'Yannick') falsch.push(`${name}: Studio-Frau ${st.f.name}, Studio-Mann ${st.m.name}`);
+    }
+    // die Stadtpolizei spricht mit einer Männerstimme, wo neben BrunnenTV eine frei ist (VOICES.stadtpolizei, speech.js;
+    // Code-Audit 11 R43-D1: Ihre Liste kannte nur sechs Namen – mit Martin, Michael, Karsten, Jan, Jonas, Viktor, den
+    // Männerstimmen von ChromeOS und Android sprach sie mit einer Frauenstimme). BrunnenTV nimmt Conrad (DEEP_MALE vorn).
+    const conrad = STIMMEN.m.find((n) => /Conrad/.test(n));
+    for (const name of STIMMEN.m.filter((n) => n !== conrad)) {
+      const sp = new Speech();
+      sp.voices = ['Anna', 'Helena', conrad, 'Petra', name].map(de1);
+      const v = sp.pickVoice('stadtpolizei');
+      if (v.name !== name) falsch.push(`${name}: Die Stadtpolizei spricht mit ${v.name}, BrunnenTV mit ${sp.pickVoice('adam').name}`);
     }
     ok(!falsch.length, `Stimmen falsch erkannt (Männer- oder Frauenstimme):\n    ${falsch.join('\n    ')}`);
   }
@@ -574,6 +587,7 @@ let stream12;
     if (names.length >= 4) ok(new Set([omi, adam, f, m]).size === 4, `${dev}: OMI ${omi.name}, Mini Adam ${adam.name}, Studio ${f.name} / ${m.name}`);
     ok(!male(f) || sp.voices.every(male), `${dev}: Studio-Frau ist ${f.name}`);
     if (males.length) ok(male(m) && pm === VOICES.sprachstudioM.pitch, `${dev}: Studio-Mann ist ${m.name} (${pm})`);
+    if (males.length) ok(male(sp.pickVoice('stadtpolizei')), `${dev}: Die Stadtpolizei spricht mit ${sp.pickVoice('stadtpolizei').name}, frei wäre ${males.map((v) => v.name).join(', ')}`);
     rows.push(`${dev}: OMI ${omi.name.replace(/Microsoft | Online \(Natural\) - German \(Germany\)| - German \(Germany\)/g, '')}, Mini Adam ${adam.name.replace(/Microsoft | Online \(Natural\) - German \(Germany\)| - German \(Germany\)/g, '')}, Studio ${[f, m].map((v, i) => v.name.replace(/Microsoft | Online \(Natural\) - German \(Germany\)| - German \(Germany\)/g, '') + ' ' + [pf, pm][i]).join(' / ')}`);
   }
   // im Stream: die Sätze des Studios wechseln Frau und Mann ab, der Untertitel bleibt „Sprachstudio“
