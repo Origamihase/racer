@@ -1570,7 +1570,10 @@ export class Trip {
     if (!t) return null;
     const kind = deKind(t.de);
     if (kind === 'ab' || kind === 'land') return { type: kind, road: deRoad(t.de).label, towards: deTowards(t.de).name, wende: via >= 0 && t.de === deRev(via) };
-    return { type: kind, to: deTo(t.de) };
+    // (de wie in afterExit: Das Navi nennt die Überfahrt mit dem Namen ihrer Verbindung, navroute.js transitName. Code-Audit
+    // 11 R41-W1: Ohne de hieß der Eurotunnel vor der Ausfahrt Calais „dann Autozug nach Folkestone“, Tafeln und die
+    // Ansage am Terminal sagten „Eurotunnel“)
+    return { type: kind, to: deTo(t.de), de: t.de };
   }
 
   // --- Ergänzung der Engine (Paket G): shears() ohne neue Objekte je Bild ------------------------------------------
