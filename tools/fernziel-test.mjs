@@ -7,12 +7,15 @@
 // Geprüft wird (simulierte Streams, tools/stream-sim.mjs; für 1. bis 3. wird jedes zulässige Gebot zum Fernziel):
 // 1. Mit 29 Brunnen-Orten im Album gibt es keins, mit 30 genau eins je Stream – nie in der ersten Runde.
 // 2. Es ist teuer (FERNZIEL.gebot), liegt weit (25 bis 60 Minuten), hat sofort den Zuschlag und wird nicht mehr
-//    überboten; Rand, James, Chat und OMI kündigen es an, und die Ankunft wird gefeiert (doppelte Ortsspenden).
+//    überboten; Rand, James, Chat und OMI kündigen es an (Rand und OMI mit der Ankunft auf der Reiseuhr wie das Navi),
+//    und die Ankunft wird gefeiert (doppelte Ortsspenden).
 // 3. Ein Fernziel, dessen Brunnen schon im Album steht, wird deutlich seltener gewählt.
 // 4. Ohne Zwang ist es selten: höchstens eins je Stream, in vielen Streams keins.
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { places } from '../src/map/graph.js';
 import { FERNZIEL, bidSecs } from '../src/game/navi.js';
+import { fernAnkunft } from '../src/game/parts/ziel.js';
+import { fmtClock } from '../src/util.js';
 
 let fails = 0;
 let checks = 0;
@@ -59,7 +62,7 @@ FERNZIEL.chance = 1;
     for (let t = 0; t < 4800; t++) {
       S.step(1);
       if (erste === null && !g.navi.opening) erste = g.t;
-      if (!at && g.navi.fernN) at = { t: g.t, phase: g.auction.phase, target: g.navi.target, bid: g.navi.bid, secs: g.navi.trip.whatIf(g.navi.target.place).secs, to: bidSecs(g.navi.trip.distances(false).toPlace(g.navi.target.place)) };
+      if (!at && g.navi.fernN) at = { t: g.t, karte: fernAnkunft(g.clock, g.navi.clockSecs()), phase: g.auction.phase, target: g.navi.target, bid: g.navi.bid, secs: g.navi.trip.whatIf(g.navi.target.place).secs, to: bidSecs(g.navi.trip.distances(false).toPlace(g.navi.target.place)) };
       if (at && g.navi.reached === at.target) arr ??= g.t;
       if (arr !== null && g.t > arr + 25) break;
     }
@@ -75,6 +78,16 @@ FERNZIEL.chance = 1;
     const zu = S.log.chat.find((m) => m.bot === 'james' && /Ein Fernziel bekommt den Zuschlag sofort/.test(m.text));
     const omi = S.log.say.find((x) => x.voice === 'board' && x.text.startsWith('Fernziel: ' + at.target.name));
     ok(toast && james && zu && omi, `${name}: Ankündigung Rand ${!!toast}, James ${!!james}, Zuschlag ${!!zu}, OMI ${!!omi}`);
+    // Rand und OMI nennen die Ankunft auf der Reiseuhr, dieselbe Minute wie das Kärtchen des Navis (navview.js
+    // drawBottom: Uhr plus Reisezeit des Rests, abgerundet) – nicht Minuten echter Fahrt (Entscheidung des Eigentümers
+    // 20.12.2026 zu Code-Audit 11 R35, Frage 1: „Ankunft auf der Reiseuhr“). Gemessen am Ende der Sekunde des Gebots:
+    // Die Reiseuhr läuft schneller, die Ankunft steht – eine Minute Spiel für die Rundung.
+    const uhr = (m) => m.slice(0, 2) * 60 + +m.slice(3);
+    const nah = (m) => Math.min(Math.abs(m - at.karte), 1440 - Math.abs(m - at.karte)) <= 1;
+    const rand = toast && /· Ankunft (\d\d:\d\d)$/.exec(toast.text);
+    const gesagt = omi && /^Fernziel: .+\. Ankunft gegen (\d{1,2}):(\d\d) Uhr\. /.exec(omi.text);
+    ok(rand && nah(uhr(rand[1])), `${name}: Rand „${toast && toast.text}“, das Navi zeigt Ankunft ${fmtClock(at.karte)}`);
+    ok(gesagt && nah(gesagt[1] * 60 + +gesagt[2]) && !/Minuten/.test(omi.text), `${name}: OMI „${omi && omi.text}“, das Navi zeigt Ankunft ${fmtClock(at.karte)}`);
     // (nach dem Gedankenstrich klein weiter – Code-Audit 11 R25-M2: „sofort – Das Ziel steht fest“)
     for (const m of S.log.chat) ok(!GROSS_NACH_STRICH.test(m.text), `${name}: Großschreibung nach dem Gedankenstrich: ${m.text}`);
     // (kein Rennen: Das Fernziel kommt aus einem ruhigen Gebot oder ersetzt das erste eines Chaos, das damit nicht
@@ -87,7 +100,7 @@ FERNZIEL.chance = 1;
     const angekommen = S.log.toast.find((x) => /^🌍 Fernziel erreicht/.test(x.text));
     const spenden = S.log.chat.filter((m) => angekommen && m.bot === 'james' && /^Ortsspende von/.test(m.text) && m.t >= angekommen.t && m.t < angekommen.t + 20).length;
     ok(angekommen && spenden >= 2, `${name}: Ankunft ${!!angekommen}, ${spenden} Ortsspenden`);
-    lines.push(`${name}: ${at.target.name} für ${at.bid} € nach ${(at.t / 60).toFixed(0)} min, ${(at.secs / 60).toFixed(0)} min Fahrt${angekommen ? `, erreicht nach ${((angekommen.t - at.t) / 60).toFixed(0)} min` : ''}`);
+    lines.push(`${name}: ${at.target.name} für ${at.bid} € nach ${(at.t / 60).toFixed(0)} min, ${(at.secs / 60).toFixed(0)} min Fahrt, Navi Ankunft ${fmtClock(at.karte)}, ${toast ? toast.text.replace(/^.* · /, 'Rand ') : '–'}, OMI ${gesagt ? gesagt[1] + ':' + gesagt[2] : '–'}${angekommen ? `, erreicht nach ${((angekommen.t - at.t) / 60).toFixed(0)} min` : ''}`);
   }
   console.log('  ' + lines.join('\n  '));
 }
