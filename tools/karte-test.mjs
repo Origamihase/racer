@@ -72,6 +72,8 @@ ok(JSON.stringify(stand()) === JSON.stringify(aus), 'Karte: ein zweites stop() w
 // ruft den Wähler mit dem Ortsnamen, ein Tipp ins Leere schließt.
 const { places } = await import('../src/map/graph.js');
 const { startName: startNameVon } = await import('../src/game/starts.js');
+const { visitLine } = await import('../src/ui/mapscreen.js');
+const { fmtOdo } = await import('../src/map/navroute.js');
 const { PLACE_BY_INDEX, THEMES } = await import('../src/map/mapview.js');
 // nur die Zeichen über der Karte (Herzen, Auswahl): die Kacheln brauchen Path2D, das es ohne Browser nicht gibt
 const marken = (k) => k.drawMarks(ctx2d(), k.viewNow(), THEMES.light);
@@ -244,6 +246,14 @@ const weg = { orte: 0, ueber: 0, zahlen: 0, flug: 0 };
   ok(zeilen().includes('Hier startet der nächste Stream'), `Karte: Erlensee nach dem Wechsel ohne „Hier startet …“ (${zeilen().join(' | ')})`);
   const hanau = places.findIndex((p) => p.key === 'Hanau');
   ok(k.visited.includes(hanau), 'Karte: der neue Besuch (Hanau) fehlt nach dem neuen Stand');
+  // die Zahlen oben mit dem neuen Stand: drei besuchte Orte, die Kilometer aus dem anderen Tab (Code-Audit 11 R39-D1,
+  // 20.12.2026: Die Herzen kamen neu, oben stand bis zum Schließen „2 von … Orten“ und „0 km gefahren“)
+  const chipText = () => all(k.root).filter((n) => n.className === 'map-chip').map((n) => n.kids[1].textContent);
+  ok(chipText()[0] === visitLine(save.visits) && chipText()[0].startsWith('3 '), `Karte: besuchte Orte oben nach dem neuen Stand „${chipText()[0]}“ statt „${visitLine(save.visits)}“`);
+  save.stats.reiseKm = 1234;
+  k.stand({ save, home: 'Erlensee', pick });
+  ok(chipText()[2] === fmtOdo(1234) + ' gefahren', `Karte: Kilometer oben nach dem neuen Stand „${chipText()[2]}“ statt „${fmtOdo(1234)} gefahren“`);
+  ok(chipText().length === all(k.root).filter((n) => n.className === 'map-chips')[0].kids.length && all(k.root).filter((n) => n.className === 'map-chips').length === 1, 'Karte: Zahlen oben nach dem neuen Stand doppelt');
   k.stop();
   // menus.js: refresh('karte') hängt nicht neu ein, sondern gibt der offenen Karte den neuen Stand
   const { Menus } = await import('../src/ui/menus.js');

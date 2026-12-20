@@ -164,8 +164,7 @@ export class MapScreen {
     this.fly = null;
     this.zoom = null;
     this.lastTap = null;
-    const sum = visitSummary(this.save.visits);
-    this.visited = sum.idx;
+    this.visited = visitSummary(this.save.visits).idx;
     s.textContent = '';
     this.root = s;
     this.canvas = el('canvas', 'map-canvas', s);
@@ -173,17 +172,8 @@ export class MapScreen {
     const top = el('div', 'map-top', s);
     const head = el('div', 'map-head', top);
     el('h2', '', head, '🗺️ Karte');
-    const chips = el('div', 'map-chips', head);
-    const chip = (icon, text) => {
-      const c = el('span', 'map-chip', chips);
-      el('span', 'map-chip-icon', c, icon);
-      el('span', '', c, text);
-    };
-    chip('❤️', visitLine(this.save.visits));
-    chip('🌍', sum.countries === 1 ? '1 Land' : `${fmtNum(sum.countries)} Länder`);
-    // aus der Pause die Kilometer dieser Fahrt (wie Pause-Karte und Abspann), sonst alle Fahrten
-    chip('🛣️', fmtOdo(d.odo != null ? d.odo / 1000 : this.save.stats.reiseKm || 0) + ' gefahren');
-    for (const t of badgeTotals()) chip(t.icon, t.text);
+    this.chipsEl = el('div', 'map-chips', head);
+    this.chips(d);
     const back = el('div', 'menu row map-back', top);
     const bb = el('button', 'btn primary', back, '← Zurück');
     bb.type = 'button';
@@ -211,6 +201,27 @@ export class MapScreen {
   }
 
   /**
+   * Die Zahlen oben: besuchte Orte, Länder, gefahrene Kilometer und die Abzeichen der Sammlungen (d wie bei mount).
+   * (Code-Audit 11 R39-D1, 20.12.2026: Ein eigener Schritt, damit auch stand sie neu schreibt – nach dem neuen Stand
+   * aus einem anderen Tab zeigte die Karte die neuen Herzen, oben aber noch „3 von 427 Orten“ und die alten Kilometer.)
+   */
+  chips(d) {
+    const chips = this.chipsEl;
+    chips.textContent = '';
+    const sum = visitSummary(this.save.visits);
+    const chip = (icon, text) => {
+      const c = el('span', 'map-chip', chips);
+      el('span', 'map-chip-icon', c, icon);
+      el('span', '', c, text);
+    };
+    chip('❤️', visitLine(this.save.visits));
+    chip('🌍', sum.countries === 1 ? '1 Land' : `${fmtNum(sum.countries)} Länder`);
+    // aus der Pause die Kilometer dieser Fahrt (wie Pause-Karte und Abspann), sonst alle Fahrten
+    chip('🛣️', fmtOdo(d.odo != null ? d.odo / 1000 : this.save.stats.reiseKm || 0) + ' gefahren');
+    for (const t of badgeTotals()) chip(t.icon, t.text);
+  }
+
+  /**
    * Der Spielstand wurde neu gelesen, während die Karte offen ist (menus.js refresh – main.js nachAnderemTab: ein anderer
    * Tab hat geschrieben): Startort, Navi des Titels (der Wagen steht jetzt vielleicht in einem anderen Ladepark) und
    * Besuche an Ort und Stelle übernehmen; Zoom, Ausschnitt und die gewählte Ortskarte bleiben, die zeigt den neuen Stand.
@@ -225,6 +236,8 @@ export class MapScreen {
     this.pickStart = d.pick || null;
     this.homeTrip = null;
     this.visited = visitSummary(this.save.visits).idx;
+    // (… und die Zahlen oben: besuchte Orte, Länder, Kilometer – Code-Audit 11 R39-D1)
+    this.chips(d);
     this.need = true;
     if (this.sel >= 0) this.select(this.sel);
   }
