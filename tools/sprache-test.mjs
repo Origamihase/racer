@@ -18,7 +18,7 @@ import { RADAR } from '../src/game/parts/ereignisse.js';
 import { MEGAFON_STALE } from '../src/game/game.js';
 import { makeStream, DRIVERS } from './stream-sim.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
-import { STUDIO } from '../src/data.js';
+import { STUDIO, AKTIONEN, MEGAFON_WUENSCHE } from '../src/data.js';
 
 let fails = 0;
 let checks = 0;
@@ -918,6 +918,173 @@ function ok(cond, msg) {
   console.log(`  Ansagen nach einer Unterbrechung: ${gefahren.join(' · ')}`);
   void REISE_AKKU;
   void fillTemplate;
+}
+
+// --- Der Zweiklang des Sprachstudios kommt mit seinem Satz (Code-Audit 11 R42-T2) -----------------------------------
+// Wie OMIs Gong (R32-Antwort-s): Der Zweiklang klingt erst, wenn der Satz des Studios dran ist und gilt – nicht beim
+// Einreihen hinter einer Durchsage, und nie für einen Satz, der dort verfällt (Liedansage, Frist 8 s). Echte
+// Sprachausgabe, echtes Studio (studio.radio, announce), falsche Uhr. Dazu im Quelltext: Kein anderer Ort in src/ spielt
+// den Zweiklang (659,25 + 523,25 Hz) an der Warteschlange vorbei, auch der Abspann (main.js abspannAnsage) nicht.
+{
+  const { Studio } = await import('../src/game/studio.js');
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let now = 0;
+  let timers = [];
+  let tid = 0;
+  performance.now = () => now;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: now + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const bis = (ms) => {
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > ms) break;
+      const x = timers.shift();
+      now = Math.max(now, x.at);
+      x.fn();
+    }
+    now = ms;
+  };
+  try {
+    for (const [was, lang, sag] of [
+      ['Liedansage hinter einer langen Durchsage (verfällt)', true, (st, log) => st.radio('Jetzt kommt Bananensaft Boost.', () => log.push(`fertig ${now}`))],
+      ['Liedansage hinter einer kurzen Durchsage', false, (st, log) => st.radio('Jetzt kommt Bananensaft Boost.', () => log.push(`fertig ${now}`))],
+      ['„Keine Gebote“ hinter einer Durchsage', false, (st) => st.announce('Keine Gebote mehr.')],
+    ]) {
+      const sp = new Speech();
+      const log = [];
+      const g = { t: 0, money: 0, voiceUntil: 0, funkloch: 0, tv: null, charging: null, automat: null, speech: sp,
+        audio: { tone: (f) => log.push(`ton ${f} ${now} ${sp.current ? sp.current.voiceKey : '-'}`) },
+        ui: { studio: () => (log.push(`an ${now}`), {}), studioDurchsage: () => (log.push(`an ${now}`), {}) } };
+      const st = new Studio(g);
+      const text = lang ? 'Liebe Zuschauer, bitte beachten Sie: Der Fahrer dieses Fahrzeugs wird gebeten, sich umgehend an der Information zu melden. Vielen Dank.' : 'Eine kurze Durchsage.';
+      const d = sp.say(text, 'kassandra');
+      const s0 = now;
+      bis(s0 + 1000);
+      sag(st, log);
+      bis(s0 + 30000);
+      const toene = log.filter((x) => x.startsWith('ton '));
+      const an = log.filter((x) => x.startsWith('an '));
+      ok(!toene.some((x) => x.endsWith(' kassandra')), `${was}: Zweiklang mitten in der Durchsage (${log.join(' | ')}, Durchsage bis ${Math.round(s0 + d * 1000)} ms)`);
+      if (lang) ok(!toene.length && !an.length && log.some((x) => x.startsWith('fertig')), `${was}: ${log.join(' | ')}`);
+      else ok(toene.length === 2 && an.length === 1 && toene.every((x) => Number(x.split(' ')[2]) === Number(an[0].split(' ')[1])), `${was}: Zweiklang nicht genau beim Satz (${log.join(' | ')})`);
+      sp.stopAll();
+    }
+    // ohne andere Stimme: Zweiklang und Satz zugleich, wie bisher
+    const sp = new Speech();
+    const log = [];
+    const st = new Studio({ t: 0, money: 0, voiceUntil: 0, funkloch: 0, tv: null, charging: null, automat: null, speech: sp, audio: { tone: (f) => log.push(`ton ${now}`) }, ui: { studio: () => (log.push(`an ${now}`), {}) } });
+    st.radio('Jetzt kommt Bananensaft Boost.');
+    bis(now + 10000);
+    ok(/^ton (\d+) \| ton \1 \| an \1$/.test(log.join(' | ')), `Liedansage ohne andere Stimme: ${log.join(' | ')}`);
+    sp.stopAll();
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  // Quelltext: Der Zweiklang steht nur in studio.js zweiklang; wer ihn braucht, gibt ihn dem Satz (gong: zweiklang(…))
+  const wo = [];
+  const lies = (d) => readdirSync(new URL(`../src/${d}`, import.meta.url), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? lies(`${d}${e.name}/`) : e.name.endsWith('.js') ? [`${d}${e.name}`] : []));
+  for (const f of lies('')) {
+    const zeilen = readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').split('\n');
+    zeilen.forEach((z, i) => /tone\??\.?\(\s*(659\.25|523\.25)\s*,\s*0\.(16|24)\b/.test(z) && wo.push(`${f}:${i + 1}`));
+  }
+  ok(wo.length === 2 && wo.every((x) => x.startsWith('game/studio.js')), `Zweiklang des Studios außerhalb von studio.js zweiklang: ${wo.join(', ')}`);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  ok(/speech\.say\(text, 'sprachstudio', \{[^}]*gong: zweiklang\(/.test(main), 'main.js abspannAnsage: Die Liedansage im Abspann trägt den Zweiklang nicht als gong');
+  console.log('  Zweiklang des Studios: erst mit seinem Satz – hinter einer Durchsage nicht, für eine verfallene Liedansage nie');
+}
+
+// --- Das Megafon des Megafon-Wunschs klingt mit seinem Satz (Code-Audit 11 R43-D3) ---------------------------------
+// Der Wunsch aus dem Live-Bereich (AKTIONEN megafon) ruft Mini Adam durchs Megafon: Das Megafon (audio.megafon) gehört zu
+// seinem Satz wie OMIs Gong. Es klang beim Einreihen – mitten in einen Satz des Studios oder OMIs, und kurz vor einer
+// Folge gekauft gut 25 s vor dem Wunsch, der hinter der Folge wartete, oder ganz ohne ihn. Echtes Spiel (stream-sim) und
+// echte Sprachausgabe auf der Spielzeit; der Chat kauft auf dem echten Weg (updateEvents, Wurf auf den Megafon-Wunsch):
+// hinter einem langen Satz des Studios und kurz vor einer Folge. Jedes Megafon außerhalb einer Folge klingt, wenn sein
+// Wunsch beginnt, und dann spricht niemand sonst.
+{
+  const saved = { perf: performance.now, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
+  let uhr = null;
+  let timers = [];
+  let tid = 0;
+  const nowMs = () => (uhr ? uhr.t * 1000 : 0);
+  performance.now = nowMs;
+  globalThis.setTimeout = (fn, ms = 0) => (timers.push({ id: ++tid, at: nowMs() + Math.max(0, ms), fn }), tid);
+  globalThis.clearTimeout = (id) => (timers = timers.filter((x) => x.id !== id));
+  const drain = () => {
+    for (let k = 0; k < 100; k++) {
+      timers.sort((a, b) => a.at - b.at || a.id - b.id);
+      if (!timers.length || timers[0].at > nowMs()) return;
+      timers.shift().fn();
+    }
+  };
+  const gezaehlt = { hinter: 0, folge: 0 };
+  let versucht = 0;
+  try {
+    for (const lage of ['hinter', 'folge']) {
+      for (const seed of lage === 'hinter' ? [3, 7, 11, 4242] : [3, 7, 11, 4242, 12, 1]) {
+        timers = [];
+        const sim = makeStream({ driver: DRIVERS.mittel, seed, endless: true });
+        const g = sim.game;
+        uhr = g;
+        const sp = new Speech();
+        g.speech = sp;
+        const wuensche = [];
+        const say = sp.say.bind(sp);
+        sp.say = (text, voice, o = {}) => {
+          if (!MEGAFON_WUENSCHE.includes(text)) return say(text, voice, o);
+          const r = { t0: g.t, starts: [], drops: [] };
+          wuensche.push(r);
+          return say(text, voice, { ...o, onStart: (d, x) => (r.starts.push(g.t), o.onStart?.(d, x)), onDrop: () => (r.drops.push(g.t), o.onDrop?.()) });
+        };
+        const toene = [];
+        const audio = g.audio;
+        g.audio = new Proxy(audio, { get: (t, k) => (k === 'megafon' ? () => toene.push({ t: g.t, tv: !!g.tv, wer: sp.current ? sp.current.text : null }) : t[k]) });
+        let kauf = null;
+        for (let i = 0; i < (30 * 60) / sim.DT && !g.over; i++) {
+          let zufall = null;
+          const frei = g.t > 60 && g.player.s > 2500 && !g.tv && !g.charging && !g.automat && !g.halt && !g.navi.stopping;
+          const passt = lage === 'hinter' ? !sp.current && !sp.queue.length && g.folgeIn() > 60 : g.navi.target && g.folgeIn() < 7;
+          if (!kauf && frei && passt) {
+            kauf = g.t;
+            if (lage === 'hinter') sp.say('Ein langer Satz des Sprachstudios, der noch eine ganze Weile weiterspricht, bis er endlich fertig ist.', 'sprachstudio', {});
+            g.T.trunk = 0;
+            const erlaubt = AKTIONEN.filter((x) => (!x.needs || g.up[x.needs]) && (x.id !== 'heyomi' || g.heyOmiKaufbar()));
+            const k = erlaubt.findIndex((x) => x.id === 'megafon');
+            zufall = Math.random;
+            if (k >= 0) Math.random = () => (k + 0.5) / erlaubt.length;
+          }
+          sim.step(sim.DT);
+          if (zufall) Math.random = zufall;
+          drain();
+          if (kauf !== null && g.t > kauf + 90) break;
+        }
+        const was = `${lage}/${seed}`;
+        const w = wuensche.filter((r) => r.t0 >= (kauf ?? Infinity));
+        if (kauf !== null && w.length) gezaehlt[lage]++;
+        // (R43-D4: Wer kurz vor der Folge den Wunsch kauft, hört ihn – sonst kauft dort niemand den Megafon-Wunsch;
+        // er verfiel hinter der Folge bezahlt und ungehört)
+        if (lage === 'folge' && kauf !== null) {
+          versucht++;
+          const dank = sim.log.chat.some((m) => /»Megafon-Wunsch«/.test(m.text) && m.t >= kauf && m.t < kauf + 0.1);
+          if (dank) ok(w.some((r) => r.starts.length), `${was}: Megafon-Wunsch kurz vor der Folge gekauft (${kauf.toFixed(1)} s), nie zu hören (${w.map((r) => (r.drops.length ? 'entfallen ' + r.drops[0].toFixed(1) : '–')).join(', ')})`);
+        }
+        for (const ton of toene.filter((x) => !x.tv)) {
+          const r = wuensche.find((q) => q.starts.some((t) => Math.abs(t - ton.t) < 1e-6));
+          ok(r && (ton.wer === null || MEGAFON_WUENSCHE.includes(ton.wer)), `${was}: Megafon bei ${ton.t.toFixed(1)} s ${r ? '' : 'ohne Beginn eines Wunschs '}${ton.wer && !MEGAFON_WUENSCHE.includes(ton.wer) ? '– es spricht gerade „' + ton.wer.slice(0, 40) + '“' : ''} (Wünsche: ${wuensche.map((q) => `${q.t0.toFixed(1)} → ${q.starts.map((t) => t.toFixed(1)).join(',') || (q.drops.length ? 'entfallen' : '–')}`).join('; ')})`);
+        }
+        for (const r of w) ok(r.starts.length <= toene.filter((x) => !x.tv && r.starts.includes(x.t)).length, `${was}: Wunsch ab ${r.starts.map((t) => t.toFixed(1)).join(',')} ohne sein Megafon`);
+        sp.stopAll();
+      }
+    }
+  } finally {
+    performance.now = saved.perf;
+    globalThis.setTimeout = saved.setTimeout;
+    globalThis.clearTimeout = saved.clearTimeout;
+  }
+  ok(gezaehlt.hinter >= 3, `Megafon-Wunsch hinter einem Satz des Studios nur ${gezaehlt.hinter}× gekauft`);
+  ok(versucht >= 6, `kurz vor einer Folge nur ${versucht}× gewürfelt`);
+  console.log(`  Megafon-Wunsch: das Megafon mit dem Satz (${gezaehlt.hinter}× hinter dem Studio, ${gezaehlt.folge}× kurz vor einer Folge gekauft)`);
 }
 
 // --- Ein Satz mit wortlaut gilt, wenn er gesagt wird (Code-Audit 11 R30-D2) ----------------------------------------

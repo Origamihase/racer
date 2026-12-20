@@ -694,6 +694,25 @@ ok(![...RADIO_ANSAGE.pushdontblush, ...RADIO_ANSAGE.pushdontblushEnde, ...RADIO_
   ok(/const live = game\.running && !paused/.test(m) && /radio\.cycle\(\{ cue: live \|\| abspann \}\)/.test(m) && /\{ ansage: live, tuned \}/.test(m), 'in der Pause wartet das Lied auf die Ansage');
   ok(/input\.take\('radio'\)\) radioCycle\(\)/.test(m) && /a === 'radio'/.test(m) && /radio\.update\(dt/.test(m) && /st\.radio = radio\.label/.test(m), 'Radio nicht verdrahtet');
   ok(/st\.radio/.test(readFileSync(new URL('../src/cockpit/screen.js', import.meta.url), 'utf8')), 'Mittelbildschirm zeigt das Radio nicht');
+  // Leiser, solange jemand spricht – im Stream (Game.radioDuck) und im Abspann: dort solange die Sprachausgabe spricht
+  // (die Antwort der Stadtpolizei nach einer Verhaftung, eine Liedansage, auch nach einem verborgenen Tab) und kurz nach
+  // einer Liedansage. (Code-Audit 11 R41-Z2, 20.12.2026: Im Abspann galt nur eine Frist auf der Wanduhr ab dem Einreihen
+  // der Liedansage – unter der Stadtpolizei blieb das Radio laut.) Die echten Funktionen aus main.js, mit gestellter Lage.
+  ok(/radio\.update\(dt, \{[^}]*duck: radioLeise\(\),/.test(m), 'radio.update bekommt duck nicht aus radioLeise()');
+  const fn = (name) => /\nfunction (\w+)\(\) \{\n[\s\S]*?\n\}/g.exec(m.slice(m.indexOf('\nfunction ' + name + '(')))?.[0] || '';
+  const quelle = fn('imAbspann') + fn('radioLeise');
+  ok(quelle.includes('function imAbspann') && quelle.includes('function radioLeise'), 'imAbspann oder radioLeise in main.js nicht gefunden');
+  const alt = fn('imAbspann') + 'function radioLeise() { return game.radioDuck || (imAbspann() && performance.now() < abspannBis); }';
+  const leise = (lage, q = quelle.includes('function radioLeise') ? quelle : alt) => new Function('scope', `with (scope) { ${q}; return radioLeise(); }`)(lage);
+  const lage = (o) => ({ game: { running: false, radioDuck: false }, state: 'over', speech: { busy: false }, abspannBis: 0, performance: { now: () => 5000 }, ...o });
+  ok(leise(lage({ speech: { busy: true } })), 'Abspann: Das Radio bleibt laut, während die Stadtpolizei antwortet (die Sprachausgabe spricht)');
+  ok(leise(lage({ state: 'ending', speech: { busy: true } })), 'Abspann (ausrollen): Das Radio bleibt laut, während jemand spricht');
+  ok(leise(lage({ abspannBis: 5500 })), 'Abspann: Das Radio wird kurz nach der Liedansage nicht mehr leise');
+  ok(!leise(lage({ abspannBis: 4000 })), 'Abspann: Das Radio bleibt leise, obwohl niemand spricht');
+  ok(!leise(lage({ state: 'title', speech: { busy: true } })), 'Titel: Das Radio wird leise (nur Stream und Abspann)');
+  ok(leise(lage({ game: { running: true, radioDuck: true }, state: 'drive' })) && !leise(lage({ game: { running: true, radioDuck: false }, state: 'drive', speech: { busy: true } })), 'Im Stream gilt Game.radioDuck');
+  // Gegenprobe: die Regel bis R41-Z2 (nur die Frist der Liedansage) fällt bei der Stadtpolizei auf
+  ok(!leise(lage({ speech: { busy: true } }), alt), 'Gegenprobe: Die alte Regel macht das Radio unter der Stadtpolizei leise – die Prüfung sieht nichts');
 }
 
 // Der Knopf „📻 …“ in der Pause sagt den Sender, der läuft – nach jedem Wechsel, gleich von wo (Code-Audit 11 R29-E1,

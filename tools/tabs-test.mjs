@@ -1881,6 +1881,13 @@ for (const locks of ['halten', null]) {
   ok(aufrufe.length >= 1 && aufrufe.every((a) => /resetSave\(save\)$/.test(a)), `Zurücksetzen ohne den Stand davor: ${aufrufe.join(', ') || 'kein Aufruf gefunden'}`);
 }
 
+// main.js titelStart echt (für die Abschnitte 5 und 5b): steht der Titel, der Startort nach dem Spielstand und der Wagen
+// dort (Attrappen für upcomingStart, tabs und xxlStart; box.startId statt der Variablen startId)
+const titelStartQuelle = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').match(/\nfunction titelStart\(\) \{\n([\s\S]*?)\n\}\n/);
+ok(!!titelStartQuelle, 'main.js: titelStart nicht gefunden');
+const titelStartVon = (state, save, upcomingStart, tabs, xxlStart, box) =>
+  new Function('state', 'save', 'upcomingStart', 'tabs', 'xxlStart', 'box', titelStartQuelle ? titelStartQuelle[1].replace(/\bstartId\b/g, 'box.startId') : '').bind(null, state, save, upcomingStart, tabs, xxlStart, box);
+
 // 5. Was diese Seite zeigt, nachdem ein anderer Tab geschrieben hat (main.js nachAnderemTab): Jedes Menü, das das
 // Guthaben aus dem Spielstand zeigt (Titel, Shop, Abspann), wird in jedem Zustand neu gezeichnet, in dem es offen sein
 // kann – den Shop öffnet jedes Menü mit einem Knopf zu ihm (menus.js render_…). (Audit 11 R11-S1: Titel; R14-Z2: Shop
@@ -1895,10 +1902,18 @@ for (const locks of ['halten', null]) {
   ok(shopVon.includes('title') && shopVon.includes('over'), `menus.js: der Shop öffnet sich aus ${shopVon.join(', ') || 'keinem Menü'} (Prüfung leer?)`);
   // der Zustand von main.js, in dem ein Menü der obersten Ebene steht
   const zustandVon = { title: 'title', over: 'over', pause: 'drive' };
-  const offen = [{ name: 'title', state: 'title' }, { name: 'over', state: 'over' }, ...shopVon.map((v) => ({ name: 'shop', state: zustandVon[v] }))];
+  // (… und die große Karte, die der Titel öffnet: Sie nennt den Startort des nächsten Streams, „Hier startet der nächste
+  // Stream“, und zeigt dort den Wagen – Code-Audit 11 R38-D2, 20.12.2026: bis zum Schließen der alte Ort; menus.js gibt
+  // ihr den neuen Stand an Ort und Stelle, MapScreen.stand, karte-test)
+  const karteVon = [...menusSrc.matchAll(/\n {2}render_(\w+)\(\w+, \w+\) \{([\s\S]*?)\n {2}\}\n/g)].filter((r) => /button\([^)]*'karte'\)/.test(r[2])).map((r) => r[1]);
+  ok(karteVon.includes('title'), `menus.js: die Karte öffnet sich aus ${karteVon.join(', ') || 'keinem Menü'} (Prüfung leer?)`);
+  const offen = [{ name: 'title', state: 'title' }, { name: 'over', state: 'over' }, ...shopVon.map((v) => ({ name: 'shop', state: zustandVon[v] })), ...karteVon.filter((v) => zustandVon[v] !== 'drive').map((v) => ({ name: 'karte', state: zustandVon[v] }))];
   const lauf = (state, calls, gezeigt) => {
-    const fn = new Function('vorher', 'state', 'save', 'upcomingStart', 'tabs', 'xxlStart', 'gezeigt', 'applyCosmetics', 'menus', 'box', m[1].replace(/\bstartId\b/g, 'box.startId'));
-    fn('alt', state, { startNext: 'X' }, () => (calls.push('start'), 'Y'), { write: () => calls.push('write') }, () => calls.push('xxlStart'), gezeigt, () => calls.push('kosmetik'), { refresh: (n) => calls.push('refresh ' + n) }, { startId: 'X' });
+    const box = { startId: 'X' };
+    const save = { startNext: 'X' };
+    const titelStart = titelStartVon(state, save, () => (calls.push('start'), 'Y'), { write: () => calls.push('write') }, () => calls.push('xxlStart'), box);
+    const fn = new Function('vorher', 'state', 'save', 'titelStart', 'gezeigt', 'applyCosmetics', 'menus', 'box', m[1].replace(/\bstartId\b/g, 'box.startId'));
+    fn('alt', state, save, titelStart, gezeigt, () => calls.push('kosmetik'), { refresh: (n) => calls.push('refresh ' + n) }, box);
   };
   for (const { name, state } of m ? offen : []) {
     const calls = [];
@@ -1910,6 +1925,30 @@ for (const locks of ['halten', null]) {
     const calls = [];
     lauf('drive', calls, () => 'neu');
     ok(calls.length === 0, `nachAnderemTab in der Fahrt: ${calls.join(', ')}`);
+  }
+}
+
+// 5b. „Spielstand zurücksetzen“ (main.js, Haken resetSave der Menüs) ersetzt den Spielstand dieser Seite wie das
+// Schreiben eines anderen Tabs: Steht der Titel, gilt danach der Startort des neuen Spielstands, und der Wagen steht dort
+// (titelStart). (Code-Audit 11 R36-M1, 20.12.2026: Nach dem Zurücksetzen sagte der Titel „Start Erlensee“, der Wagen
+// stand weiter im Ladepark von Fulda, die Karte nannte Fulda „Hier startet der nächste Stream“, „Losfahren“ begann in
+// Erlensee.) Der Haken läuft echt, mit Attrappen; in der Fahrt (Zurücksetzen aus der Pause) zieht er keinen Startort.
+{
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const r = main.match(/\n {2}resetSave: \(\) => \{\n([\s\S]*?)\n {2}\},\n/);
+  ok(!!r, 'main.js: der Haken resetSave nicht gefunden');
+  for (const state of ['title', 'drive']) {
+    const calls = [];
+    const box = { startId: 'Fulda' };
+    const save = { startNext: 'Fulda', wallet: 5, settings: {} };
+    // (der neue Spielstand nennt keinen Startort: upcomingStart zieht Erlensee, den ersten)
+    const upcomingStart = (s) => (s.startNext ||= 'Erlensee');
+    const tabs = { write: (f) => (calls.push('write'), f?.()) };
+    const titelStart = titelStartVon(state, save, upcomingStart, tabs, () => calls.push('xxlStart ' + box.startId), box);
+    const fn = new Function('save', 'tabs', 'resetSave', 'titelStart', 'applyCosmetics', 'applySettings', 'shopRefund', 'settings', r ? r[1] : '');
+    fn(save, tabs, () => ({ startNext: null, wallet: 0, settings: {} }), titelStart, () => calls.push('kosmetik'), () => calls.push('einstellungen'), 0, save.settings);
+    if (state === 'title') ok(box.startId === 'Erlensee' && calls.includes('xxlStart Erlensee') && save.startNext === 'Erlensee', `Zurücksetzen im Titel: Der Wagen steht in ${box.startId}, der Spielstand nennt ${save.startNext} (${calls.join(', ')})`);
+    else ok(box.startId === 'Fulda' && !calls.some((c) => c.startsWith('xxlStart')), `Zurücksetzen aus der Pause: Startort gezogen, Welt neu (${calls.join(', ')})`);
   }
 }
 

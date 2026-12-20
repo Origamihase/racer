@@ -21,6 +21,23 @@
     return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   };
   const fmt = (r) => [r.left, r.top, r.right, r.bottom].map(Math.round).join(',');
+  // Schrift, die seitlich aus dem Kasten ihrer Einblendung ragt (was ein Teil darin absichtlich abschneidet, zählt
+  // nicht): In 667 × 375 mit Touch stand „mit Herrn Schönnbrun“ rechts neben der Bauchbinde von BrunnenTV, dort fehlte
+  // eine Stelle zum Umbrechen (Code-Audit 11 R38-R1). Gibt den ersten solchen Text zurück, sonst null.
+  const ragt = (e) => {
+    const r = e.getBoundingClientRect();
+    const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let n; (n = tw.nextNode()); ) {
+      if (!n.nodeValue.trim() || !shown(n.parentElement)) continue;
+      let clip = false;
+      for (let p = n.parentElement; p && p !== e; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') clip = true;
+      if (clip) continue;
+      const rg = document.createRange();
+      rg.selectNodeContents(n);
+      for (const q of rg.getClientRects()) if (q.width > 1 && (q.left < r.left - 1 || q.right > r.right + 1)) return n.nodeValue.trim().slice(0, 30);
+    }
+    return null;
+  };
   // Animationen ans Ende (Einfliegen, Aufploppen), endlose bleiben stehen: gemessen wird die Ruhelage
   const settle = () => {
     for (const a of document.getAnimations()) {
@@ -84,7 +101,7 @@
       ui.layout();
       settle();
       const fix = fixed();
-      const live = list.filter(([, , e]) => shown(e)).map(([was, platz, e, o = {}]) => ({ was, platz, r: box(e), o }));
+      const live = list.filter(([, , e]) => shown(e)).map(([was, platz, e, o = {}]) => ({ was, platz, e, r: box(e), o }));
       for (const x of live) {
         const frei = !S.overlap(x.r, free);
         const andere = [];
@@ -93,6 +110,8 @@
           for (const [name, r] of Object.entries(fix)) if (name !== x.was && !(x.o.on || []).includes(name) && S.overlap(x.r, r)) andere.push(name);
           for (const y of live) if (y !== x && !under(y.o) && S.overlap(x.r, y.r)) andere.push(y.was);
         }
+        const raus = ragt(x.e);
+        if (raus) andere.push(`Schrift „${raus}“ ragt aus dem Kasten`);
         const instrumente = Object.entries(parts).filter(([, r]) => S.overlap(x.r, r)).map(([n]) => n);
         const ok = (frei || !!x.o.cover || !!x.o.stand) && !andere.length && x.r.left >= -0.5 && x.r.top >= -0.5 && x.r.right <= W + 0.5 && x.r.bottom <= H + 0.5;
         if (!ok && !x.o.cover) fehler++;

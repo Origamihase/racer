@@ -8,6 +8,7 @@ import { ladePreis } from '../map/ladepreis.js';
 import { WAY } from './parts/ziel.js';
 import { POST } from '../map/parks.js';
 import { BRAKE_PLAN } from '../world/xxl/plan.js';
+import { hinweisTaste } from '../ui/controls.js';
 
 /** Entfernung für OMIs Ansage: „39 Kilometern“, unter 10 km mit einer Nachkommastelle („4,5 Kilometern“). */
 function kmWords(km) {
@@ -46,7 +47,7 @@ const NOWHERE = { m: Infinity, realM: 0 };
  * (Akku, empty, sugar) und stats. Nach dem Kontostand fragt der Akku nie: Laden geht immer, auch tief im Minus.
  */
 export const AKKU_HOST = [
-  'player', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'ui', 'audio', 'eco', 'stats',
+  'player', 'world', 't', 'running', 'over', 'tv', 'halt', 'offAutobahn', 'up', 'touchUI', 'device', 'ui', 'audio', 'eco', 'stats',
   'say', 'sayHeld', 'szeneTon', 'chat', 'burst', 'thrill', 'routeMark', 'onCharge', 'payCharge', 'memes', 'automat', 'navi', 'auction',
 ];
 
@@ -98,7 +99,7 @@ export class Akku {
     const here = !!this.chargeOffer();
     if (here && (!this.hint || g.t - this.hintT >= WAY.remind)) {
       this.hintT = g.t;
-      g.ui.toast(g.touchUI ? '🔌 Ladesäule: Knopf „Jetzt laden“' : '🔌 Ladesäule: Jetzt laden mit Taste L', 'info', 'ladenHier');
+      g.ui.toast(g.touchUI ? '🔌 Ladesäule: Knopf „Jetzt laden“' : '🔌 Ladesäule: Jetzt laden mit ' + hinweisTaste('ladestopp', g.device), 'info', 'ladenHier');
     } else if (!here && this.hint) g.ui.dropKey('ladenHier');
     this.hint = here;
   }
@@ -267,7 +268,7 @@ export class Akku {
     this.g.say(text, 'worried', {
       wortlaut,
       onStart: () => {
-        if (offer) this.g.ui.toast(this.g.touchUI ? '🔌 Ladestopp einplanen: Knopf unten' : '🔌 Ladestopp einplanen: Taste L', 'info', 'ladestopp');
+        if (offer) this.g.ui.toast('🔌 Ladestopp einplanen: ' + (this.g.touchUI ? 'Knopf unten' : hinweisTaste('ladestopp', this.g.device)), 'info', 'ladestopp');
         if (!chatted) this.g.chat(chat);
         chatted = true;
       },

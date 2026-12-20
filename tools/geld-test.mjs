@@ -303,13 +303,37 @@ console.log('BontanaBack (Reise):');
       const edge = r.toasts.filter((m) => m.key === 'bontana' && m.t >= t0 - 0.01 && m.t <= t1 + 0.01);
       const own = r.chat.some((m) => m.name === BONTANA.name && m.t >= t0 && m.t <= t1 + 3);
       const said = r.chat.some((m) => m.name === BONTANA.name && CHAT.bontanaSchluss.includes(m.text) && m.t >= t1 && m.t <= t1 + 2);
-      const wild = r.chat.filter((m) => m.t >= t0 && m.t <= t1 + 4 && (CHAT.bontana.includes(m.text) || CHAT.bontanaEnde.includes(m.text))).length;
+      const wild = r.chat.filter((m) => m.t >= t0 && m.t <= t1 + 4 && [...CHAT.bontana, ...CHAT.bontanaEnde].some((l) => l === m.text || (l[0] === '[' && l.slice(l.indexOf(']') + 2) === m.text))).length;
       const james = r.chat.filter((m) => m.name === 'James' && m.t >= t0 - 0.01 && m.t <= t1 + 0.01 && m.text.includes(' bietet ')).length;
       ok(edge.length === 2 && /steigt ein/.test(edge[0].text) && /ESKALIERT: [\d.]+\s€ für /.test(edge[1].text) && own && said && wild >= 3 && james >= x.length, `${where}: Eskalation zeigt Rand ${edge.map((m) => m.text).join(' | ')}, er selbst ${own}, Schlusswort ${said}, Chat ${wild} Zeilen, James ${james}`);
       shown++;
     }
   }
   ok(complete >= 3, `Spiel: nur ${complete} vollständige Eskalationen geprüft`);
+  // der Wochentag: Was der Chat über den heutigen Tag sagt, stimmt (Stichworte donnerstag/keindonnerstag, FACTS). Code-Audit
+  // 11 R40-C3, 20.12.2026: „Und das ist nicht mal Donnerstag 😂“ (CHAT.bontanaEnde) kam auch donnerstags. Jede Zeile des
+  // Chats mit „Donnerstag“ trägt ein Stichwort zum Wochentag – außer denen, die nicht sagen, welcher Tag heute ist.
+  {
+    const OHNE_TAG = ['[nah] Gleich BrunnenTV, wie früher am Donnerstag ⛲', '[start] Pünktlich? Adam sagte selbst: „immer donnerstags mit einer Stunde Verspätung“ 😅', 'Nächsten Donnerstag 18 Uhr, pünktlich wie immer. Also so ungefähr 😂'];
+    const zeilen = new Set();
+    const sammle = (o) => (Array.isArray(o) ? o.forEach(sammle) : o && typeof o === 'object' ? Object.values(o).forEach(sammle) : typeof o === 'string' && zeilen.add(o));
+    sammle(CHAT);
+    const tag = (l) => (l[0] === '[' ? l.slice(1, l.indexOf(']')).split(' ') : []);
+    const ohne = [...zeilen].filter((l) => /donnerstag/i.test(l) && !OHNE_TAG.includes(l) && !tag(l).some((k) => k === 'donnerstag' || k === 'keindonnerstag'));
+    ok(!ohne.length, `Wochentag: ${ohne.length} Zeilen mit „Donnerstag“ ohne Stichwort, etwa „${ohne[0]}“`);
+    // … und gezogen wie im Spiel (chatLine): am Samstag der Prüfuhr kommt die Zeile vor, an einem Donnerstag nie
+    const g = journey(DRIVERS[0], 0.05, 77).game;
+    const nichtMal = CHAT.bontanaEnde.filter((l) => /nicht mal Donnerstag/.test(l)).map((l) => (l[0] === '[' ? l.slice(l.indexOf(']') + 2) : l));
+    const zieh = (t) => {
+      g.streamT = t;
+      let n = 0;
+      for (let k = 0; k < 400; k++) if (nichtMal.includes(g.chatLine(CHAT.bontanaEnde))) n++;
+      return n;
+    };
+    const sa = zieh(PRUEF_UHR());
+    const don = zieh(Date.UTC(2026, 10, 19, 18, 0, 0));
+    ok(nichtMal.length === 1 && sa > 0 && don === 0, `Wochentag: „Und das ist nicht mal Donnerstag“ am Samstag ${sa}×, am Donnerstag ${don}× von 400`);
+  }
   console.log(`  im Spiel: ${count} Auftritte in ${streams.length + long} Streams (die von oben und ${long} × 90 min zügig), ${complete} vollständig, ${shown} mit Rand, Chat und James · Endstand ${tops.join(', ')} €`);
 }
 
@@ -522,7 +546,7 @@ console.log('Die Leute des Streams (Reise):');
   const all = [...runs.values()].flat();
   const min = (r) => r.game.t / 60;
   const by = (r, f) => r.chat.filter(f);
-  const n = { raid: 0, knolli: 0, mod: 0, discord: 0, heart: 0, back: 0, funkloch: 0, minutes: 0 };
+  const n = { raid: 0, knolli: 0, dank: 0, mod: 0, discord: 0, heart: 0, back: 0, funkloch: 0, minutes: 0 };
   for (const [i, r] of all.entries()) {
     const where = `Stream ${i}`;
     n.minutes += min(r);
@@ -542,6 +566,13 @@ console.log('Die Leute des Streams (Reise):');
       if (min(r) - x.t / 60 > CREW.knolliEvery[1] + 0.5) ok(later.length >= 1, `${where}: König Knolli jubelt nach dem Raid nicht`);
       for (const m of later) ok(/(jubelt mit|hat) \d+,00\s€/.test(m.text), `${where}: Knolli-Spende „${m.text}“`);
     }
+    // (niemand von den Leuten des Streams nennt sich selbst: Der Dank an König Knolli kommt nie von ihm. Code-Audit 11
+    // R40-C1, 20.12.2026: Nach seinem Jubel schrieb er in jedem vierten Fall selbst „Danke, König Knolli! 👑“,
+    // „Der König hat gesprochen 👑“ oder „Knolli ❤“)
+    const leute = [CREW.knolli, ...CREW.mods, ...CREW.discord, ...CREW.back];
+    const selbst = by(r, (m) => !m.bot && leute.includes(m.name) && (m.text.includes(m.name) || (m.name === CREW.knolli && CREW_LINES.danke.includes(m.text))));
+    ok(!selbst.length, `${where}: ${selbst.length}× nennt sich einer selbst, etwa ${selbst[0]?.name}: „${selbst[0]?.text}“`);
+    n.dank += by(r, (m) => CREW_LINES.danke.includes(m.text)).length;
     const mods = by(r, (m) => CREW_LINES.mod.includes(m.text));
     n.mod += mods.length;
     ok(mods.every((m) => m.badge === 'MOD' && CREW.mods.includes(m.name)), `${where}: Mod-Zeile ohne Abzeichen oder von Unbekannt`);
@@ -567,7 +598,38 @@ console.log('Die Leute des Streams (Reise):');
   }
   const per = (k) => fmt((60 * n[k]) / n.minutes, 1);
   ok(n.funkloch >= 3, `nur ${n.funkloch} Funklöcher geprüft`);
-  console.log(`  ${all.length} Streams, ${fmt(n.minutes / 60, 1)} h: je Stunde Raids ${per('raid')}, Knolli danach ${per('knolli')}, Mod-Zeilen ${per('mod')}, Discord ${per('discord')}, Herzen ${per('heart')} · nach ${n.funkloch} Funklöchern ${n.back}× „läuft wieder“`);
+  ok(n.dank >= 3, `nur ${n.dank}× Dank an König Knolli geprüft`);
+  console.log(`  ${all.length} Streams, ${fmt(n.minutes / 60, 1)} h: je Stunde Raids ${per('raid')}, Knolli danach ${per('knolli')} (Dank an ihn ${n.dank}×, nie von ihm selbst), Mod-Zeilen ${per('mod')}, Discord ${per('discord')}, Herzen ${per('heart')} · nach ${n.funkloch} Funklöchern ${n.back}× „läuft wieder“`);
+  // der Zuschauerrekord: Was der Chat dabei über die Zahl von heute sagt, stimmt (Stichworte ueber…/unter…, FACTS).
+  // Code-Audit 11 R41-D1, 20.12.2026: Der erste Rekord kommt bei 600 bis 1.000 Zuschauern (best ist mindestens 500),
+  // jeder spätere erst über der Spitze eines Raids (rund 50.000) – „… 6.500 Zuschauer gerade“. Heute mehr! 🚀“ kam beim
+  // ersten, „Gamescom Tag 2 hatte 16.174 live. Knacken wir das? 👀“ bei jedem späteren. Jede Zeile, die eine Zahl ab
+  // 1.000 mit heute vergleicht, trägt das Stichwort mit genau dieser Zahl, und gezogen wie im Spiel stimmt der Vergleich.
+  {
+    const ZAHL = /\d{1,3}(?:\.\d{3})+/;
+    const zahl = (l) => Number(l.match(ZAHL)[0].replace(/\./g, ''));
+    const tag = (l) => (l[0] === '[' ? l.slice(1, l.indexOf(']')).split(' ') : []);
+    const ohneTag = (l) => (l[0] === '[' ? l.slice(l.indexOf(']') + 2) : l);
+    // („Heute mehr“: heute mehr als damals; „Knacken wir das?“, „Da geht noch was“: heute noch weniger)
+    const mehr = (l) => /heute mehr|mehr als/i.test(l);
+    const vergleich = CHAT.record.filter((l) => ZAHL.test(l) && /heute|knacken|geht noch|und jetzt/i.test(l));
+    const ohne = vergleich.filter((l) => !tag(l).includes((mehr(l) ? 'ueber' : 'unter') + zahl(l)));
+    ok(vergleich.length >= 3 && !ohne.length, `Rekord: ${ohne.length} von ${vergleich.length} Zeilen vergleichen die Zahl von heute ohne Stichwort, etwa „${ohne[0]}“`);
+    const g = journey(DRIVERS[0], 0.05, 78).game;
+    const falsch = [];
+    let gezogen = 0;
+    for (const v of [700, 1000, 6000, 7000, 20000, 52000]) {
+      g.viewers = v;
+      for (let k = 0; k < 400; k++) {
+        const text = g.chatLine(CHAT.record);
+        const l = vergleich.find((x) => ohneTag(x) === text);
+        if (!l) continue;
+        gezogen++;
+        if (mehr(l) ? !(v > zahl(l)) : !(v < zahl(l))) falsch.push(`${fmtNum(v)}: „${text}“`);
+      }
+    }
+    ok(gezogen >= 20 && !falsch.length, `Rekord: ${falsch.length} von ${gezogen} gezogenen Vergleichen stimmen nicht, etwa bei ${falsch[0]}`);
+  }
   // der Abspann der Reise: die Leute mit ihren Berufen, und am Ende die Zeile des Gedenkens im Wortlaut
   const names = ABSPANN_REISE.map(([, v]) => v).join(' | ');
   const want = ['Elti und IceBonbon', 'Arno Nühm', 'Wils, Walte, AchPünktchen, Delta34st, Eismann077, Cptbalu1991, Kieskauer und Muyinnchen', 'Wils und DomZe', 'König Knolli'];

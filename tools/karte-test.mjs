@@ -71,6 +71,9 @@ ok(JSON.stringify(stand()) === JSON.stringify(aus), 'Karte: ein zweites stop() w
 // erschien nie. Geprüft aus dem Titel und aus der Pause: Tipp auf Fulda öffnet seine Karte, die Marken darüber zeichnen ohne Fehler, der Knopf
 // ruft den Wähler mit dem Ortsnamen, ein Tipp ins Leere schließt.
 const { places } = await import('../src/map/graph.js');
+const { startName: startNameVon } = await import('../src/game/starts.js');
+const { visitLine } = await import('../src/ui/mapscreen.js');
+const { fmtOdo } = await import('../src/map/navroute.js');
 const { PLACE_BY_INDEX, THEMES } = await import('../src/map/mapview.js');
 // nur die Zeichen über der Karte (Herzen, Auswahl): die Kacheln brauchen Path2D, das es ohne Browser nicht gibt
 const marken = (k) => k.drawMarks(ctx2d(), k.viewNow(), THEMES.light);
@@ -207,11 +210,139 @@ const weg = { orte: 0, ueber: 0, zahlen: 0, flug: 0 };
   k.mount(lauscht(node('section')), { save: structuredClone(DEFAULT_SAVE), nav: { trip } });
   vergleiche('Pause, unterwegs nach Würzburg', k, -1, (i) => (trip.setTarget(i, false), { km: trip.reach().km, ueber: trip.ueberfahrten() }), 'von hier');
   k.stop();
+  // … und kurz vor dem Navi-Ziel, noch nicht im Ort (Rampe, Zubringer): die Zahl des Navis, nicht „Du bist hier“ (Code-Audit
+  // 11 R41-W2: Unter 1 km hieß es dort schon „Du bist hier“, auf der Rampe der Ausfahrt Hanau neben „1000 m“ im Navi)
+  {
+    const t = new Trip({ start: startNode('Erlensee'), place: startPlace('Erlensee') });
+    const hanau = name('Hanau');
+    t.setTarget(hanau, false);
+    let vx = J.L0;
+    const falsch = [];
+    let n = 0;
+    const kk = new MapScreen();
+    kk.mount(lauscht(node('section')), { save: structuredClone(DEFAULT_SAVE), nav: { trip: t } });
+    while (t.target === hanau && t.s < 40000) {
+      const s = t.s + 5;
+      const sec = t.section;
+      if (sec.kind === 'ab') {
+        const f = sec.fork;
+        if (f && !f.taken && f.s - s < J.decel - 20) vx = f.forced || t.planFor(f) === 'exit' ? J.L0 : 5.625;
+        else if (s - sec.s0 > J.accel) vx = 5.625;
+      } else vx = J.L0;
+      const p0 = t.profile(s);
+      t.update(s, Math.min(Math.max(vx, p0.xmin), p0.xmax));
+      const c = t.section;
+      if (t.target !== hanau || (c.kind === 'stadt' && c.place === hanau) || t.reach().km > 2 || Math.round(t.s) % 50 > 4) continue;
+      n++;
+      const ist = zeile(kk, hanau);
+      const s2 = `${fmtKm(t.reach().km)} Straßenweg von hier`;
+      if (ist !== s2) falsch.push(`${c.kind} bei ${Math.round(t.s)} m: „${ist}“ statt „${s2}“`);
+    }
+    kk.stop();
+    ok(n >= 10 && !falsch.length, `Weg kurz vor dem Ziel Hanau (${n} Stellen): ${falsch.slice(0, 4).join('; ')}`);
+  }
   ok(weg.ueber >= 20 && weg.flug >= 10 && weg.zahlen >= 60, `Weg: Prüfstand ohne Überfahrten, ohne Flüge oder ohne Orte (${JSON.stringify(weg)})`);
+}
+
+// Ein anderer Tab ändert den Startort, während die Karte über dem Titel offen ist (main.js nachAnderemTab → menus.js
+// refresh('karte') → MapScreen.stand): Die Karte übernimmt Startort, Navi und Besuche an Ort und Stelle – Zoom und
+// Ausschnitt bleiben, die offene Ortskarte nennt den neuen Startort. (Code-Audit 11 R38-D2, 20.12.2026: Bis zum Schließen
+// stand beim alten Ort „Hier startet der nächste Stream“, der Weg „ab <alter Ort>“.)
+{
+  const save = structuredClone(DEFAULT_SAVE);
+  save.visits = { Fulda: 2, Erlensee: 1 };
+  const erlensee = places.findIndex((p) => p.key === 'Erlensee');
+  const pick = () => null;
+  const k = new MapScreen();
+  k.mount(lauscht(node('section')), { save, home: 'Fulda', pick });
+  k.w = 800;
+  k.h = 600;
+  k.ps = 1;
+  k.x = 123;
+  k.y = 456;
+  k.scale = 77;
+  const zeilen = () => all(k.card).filter((n) => /^mc-row\b/.test(n.className)).map((n) => n.kids[1].textContent);
+  k.select(fulda);
+  ok(zeilen().includes('Hier startet der nächste Stream'), `Karte: Fulda als Startort ohne „Hier startet …“ (${zeilen().join(' | ')})`);
+  // der andere Tab schreibt: Startort Erlensee, Hanau besucht (Spielstand an Ort und Stelle neu gelesen, tabs.js reload)
+  save.visits.Hanau = 1;
+  const ok2 = typeof k.stand === 'function';
+  ok(ok2, 'Karte: MapScreen.stand fehlt – ein neuer Stand des Spielstands käme nur mit einem neuen Einhängen (Zoom zurück)');
+  if (ok2) k.stand({ save, home: 'Erlensee', pick });
+  ok(k.x === 123 && k.y === 456 && k.scale === 77, `Karte: neuer Stand setzt den Ausschnitt zurück (${k.x}, ${k.y}, ${k.scale})`);
+  ok(k.sel === fulda && !zeilen().includes('Hier startet der nächste Stream'), `Karte: Ortskarte von Fulda nennt nach dem Wechsel noch „Hier startet …“ (${zeilen().join(' | ')})`);
+  ok(all(k.card).some((n) => n.tag === 'button' && n.className.includes('mc-pick')), 'Karte: Fulda ist nach dem Wechsel kein wählbarer Startort');
+  ok(zeilen().some((z) => z.endsWith('ab ' + startNameVon('Erlensee'))), `Karte: Weg nach Fulda nicht ab Erlensee (${zeilen().join(' | ')})`);
+  k.select(erlensee);
+  ok(zeilen().includes('Hier startet der nächste Stream'), `Karte: Erlensee nach dem Wechsel ohne „Hier startet …“ (${zeilen().join(' | ')})`);
+  const hanau = places.findIndex((p) => p.key === 'Hanau');
+  ok(k.visited.includes(hanau), 'Karte: der neue Besuch (Hanau) fehlt nach dem neuen Stand');
+  // die Zahlen oben mit dem neuen Stand: drei besuchte Orte, die Kilometer aus dem anderen Tab (Code-Audit 11 R39-D1,
+  // 20.12.2026: Die Herzen kamen neu, oben stand bis zum Schließen „2 von … Orten“ und „0 km gefahren“)
+  const chipText = () => all(k.root).filter((n) => n.className === 'map-chip').map((n) => n.kids[1].textContent);
+  ok(chipText()[0] === visitLine(save.visits) && chipText()[0].startsWith('3 '), `Karte: besuchte Orte oben nach dem neuen Stand „${chipText()[0]}“ statt „${visitLine(save.visits)}“`);
+  save.stats.reiseKm = 1234;
+  k.stand({ save, home: 'Erlensee', pick });
+  ok(chipText()[2] === fmtOdo(1234) + ' gefahren', `Karte: Kilometer oben nach dem neuen Stand „${chipText()[2]}“ statt „${fmtOdo(1234)} gefahren“`);
+  // der Ausschnitt bleibt auch mit offener Ortskarte, deren Ort aus dem Bild geschoben ist: kein Flug zu ihm (Code-Audit
+  // 11 R39-D2, 20.12.2026: stand rief select, und das ließ die Karte nach dem nächsten Bild zum Ort fliegen – mit jedem
+  // Schreiben des anderen Tabs, etwa bei jeder Ankunft seines Streams)
+  {
+    const rafAlt = globalThis.requestAnimationFrame;
+    const bilder = [];
+    globalThis.requestAnimationFrame = (f) => (bilder.push(f), 1);
+    k.root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 600 });
+    k.card.getBoundingClientRect = () => ({ left: 14, top: 300, width: 320, height: 286 });
+    k.fly = null;
+    k.stand({ save, home: 'Erlensee', pick });
+    for (const f of bilder.splice(0)) f(0);
+    globalThis.requestAnimationFrame = rafAlt;
+    ok(!k.fly && k.x === 123 && k.y === 456 && k.scale === 77 && k.sel === erlensee, `Karte: neuer Stand mit offener Ortskarte fliegt zum Ort (${JSON.stringify(k.fly && { x: k.fly.x, y: k.fly.y, s: k.fly.s })})`);
+  }
+  ok(chipText().length === all(k.root).filter((n) => n.className === 'map-chips')[0].kids.length && all(k.root).filter((n) => n.className === 'map-chips').length === 1, 'Karte: Zahlen oben nach dem neuen Stand doppelt');
+  k.stop();
+  // der Fokus auf einem Knopf der Ortskarte bleibt dort (Code-Audit 11 R39-D3, 20.12.2026: stand schreibt die
+  // Ortskarte neu, und der Fokus auf „Nächsten Stream hier starten“ oder × stand danach nirgends – Enter tat nichts)
+  {
+    const mk = document.createElement;
+    document.createElement = (tag) => {
+      const n = mk(tag);
+      const ap = n.appendChild;
+      n.appendChild = (c) => ((c.parentNode = n), ap(c));
+      n.focus = () => (document.activeElement = n);
+      n.querySelector = (sel) => all(n).find((x) => x !== n && x.classList.contains(sel.slice(1))) || null;
+      return n;
+    };
+    const f = new MapScreen();
+    f.mount(lauscht(node('section')), { save, home: 'Erlensee', pick });
+    Object.assign(f, { w: 800, h: 600, ps: 1 });
+    f.select(fulda);
+    const knopf = (cls) => all(f.card).find((n) => n.className.split(' ').includes(cls));
+    knopf('mc-pick').focus();
+    f.stand({ save, home: 'Erlensee', pick });
+    ok(document.activeElement === knopf('mc-pick'), 'Karte: nach dem neuen Stand steht der Fokus nicht mehr auf „Nächsten Stream hier starten“');
+    knopf('map-card-x').focus();
+    f.stand({ save, home: 'Erlensee', pick });
+    ok(document.activeElement === knopf('map-card-x'), 'Karte: nach dem neuen Stand steht der Fokus nicht mehr auf ×');
+    // Fulda wird im anderen Tab Startort: Den Startknopf gibt es nicht mehr, der Fokus geht auf ×
+    knopf('mc-pick').focus();
+    f.stand({ save, home: 'Fulda', pick });
+    ok(!knopf('mc-pick') && document.activeElement === knopf('map-card-x'), 'Karte: Startknopf weg, der Fokus steht nicht auf ×');
+    f.stop();
+    document.activeElement = null;
+    document.createElement = mk;
+  }
+  // menus.js: refresh('karte') hängt nicht neu ein, sondern gibt der offenen Karte den neuen Stand
+  const { Menus } = await import('../src/ui/menus.js');
+  const D = { save, home: 'Erlensee', pick };
+  const got = [];
+  let eingehaengt = 0;
+  Menus.prototype.refresh.call({ current: 'karte', screens: { karte: node('section') }, data: null, h: { dataFor: () => D }, mapScreen: { stand: (d) => got.push(d) }, render_karte: () => eingehaengt++, watchScroll: () => {} }, 'karte');
+  ok(got.length === 1 && got[0] === D && eingehaengt === 0, `menus.refresh('karte'): ${got.length}× stand, ${eingehaengt}× neu eingehängt (Zoom zurück)`);
 }
 
 if (fails) {
   console.error(`karte-test: ${fails} von ${checks} Prüfungen fehlgeschlagen`);
   process.exit(1);
 }
-console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause; Weg wie im Navi an ${weg.orte} Ortskarten, ${weg.ueber} mit Überfahrt, ${weg.flug} davon mit Flug)`);
+console.log(`karte-test: ok (${checks} Prüfungen: einhängen ${JSON.stringify(eins)}, zweimal eingehängt gleich, ausgehängt nichts übrig, Antippen aus Titel und Pause; neuer Startort an Ort und Stelle; Weg wie im Navi an ${weg.orte} Ortskarten, ${weg.ueber} mit Überfahrt, ${weg.flug} davon mit Flug)`);

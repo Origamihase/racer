@@ -24,11 +24,18 @@ import { fillTemplate } from '../src/data.js';
 import { places } from '../src/map/graph.js';
 import { WETTEN, WETTE } from '../src/game/wetten.js';
 import { WETTEN_LINES } from '../src/data.js';
+import { installHud } from './lib/fakedom.mjs';
+
+// (das echte HUD für die Navi-Zeile, Abschnitt 4: ui.js mit einer Attrappe des DOM)
+installHud();
+const { UI } = await import('../src/ui/ui.js');
 
 const N = Number(process.argv[2]) || 8;
 const MIN = Number(process.argv[3]) || 60;
 const KEIM = Number(process.env.KEIM) || 700;
-// Grenzen (gemessen 19.12.2026: 1,6 je Stunde, längste Runde mit Zwischenstopp zügig/mittel 17,9 min)
+// Grenzen (gemessen 19.12.2026: 1,6 je Stunde, längste Runde mit Zwischenstopp zügig/mittel 17,9 min; 20.12.2026 nach
+// R39-Z1 0,9 je Stunde, mit ZWISCHEN.chance 1 – Code-Audit 11 R40-D1 – 1,3 je Stunde, längste Runde 17,6 min. Über 64
+// Streams, Keime 700–763: vor R39-Z1 0,95/h, danach 0,83/h, mit chance 1 1,22/h – die 1,6/h waren der Zufall der acht Keime)
 // (nach: Mit wenigen Streams hängen Rate und Anteil langer Runden am Keim – 19.12.2026 nach G7: 0,6/h und eine von
 // vier Runden bei 20,0 min, mit 24 Streams 0,8/h und 7 %. Fällt eins aus den Grenzen, legt der Prüfstand bis zu so
 // viele Streams nach, bevor er urteilt.)
@@ -129,8 +136,23 @@ function stream(driver, seed, verpassen = false) {
   // alle Abstimmungen, auch die, die vor dem Ruf ausfallen
   const rufe = new Map();
   let vorher = null;
+  // die Navi-Zeile des echten HUD (ui.js): „📍 Neues Ziel: …“ steht nur für das Ziel, das das Navi gerade ansteuert –
+  // nicht am Brunnen des Zwischenstopps für das Ziel der Runde (Code-Audit 11 R35-N1: dort hieß es mit der Ankunft am
+  // Brunnen 3,6 s lang „📍 Neues Ziel: <Ziel der Runde>“, während die Folge begann). Jeder Weg, der naviNews ruft
+  // (Gebot, Zuschlag, Glücksrad, Wahl, Ankunft am Brunnen, weiter zum Ziel, verpasst), läuft hier durch.
+  const hud = new UI(document.createElement('div'));
+  g.ui.naviNews = () => hud.naviNews();
+  out.neuesZiel = 0;
   for (let s = 0; s < MIN * 60; s++) {
     if (!S.step(1)) break;
+    hud.update(1, g);
+    const zeile = hud.naviTarget.textContent;
+    if (zeile.startsWith('📍 Neues Ziel: ')) {
+      out.neuesZiel++;
+      const t = nv.target;
+      const name = zeile.slice('📍 Neues Ziel: '.length);
+      ok(!!t && (name === t.goal || name === t.name), `Keim ${seed}: Navi-Zeile „${zeile}“, das Navi steuert ${t ? t.goal : 'kein Ziel'} an${g.zwischen && g.zwischen.folge ? ' (Folge am Zwischenstopp in ' + g.zwischen.t.name + ')' : ''} (${fmt(g.t)} s)`);
+    }
     const V = g.zwVote;
     if (V && V !== vorher) rufe.set(V, { t0: g.t });
     vorher = V;
@@ -151,10 +173,13 @@ function stream(driver, seed, verpassen = false) {
     // (geprüft je Zwischenstopp einmal in der Folge, und in jeder Sekunde davor, ob es schon fehlt)
     if (nv.haupt && cur && !cur.zeile) {
       const sc = nv.screen();
-      const gut = !!nv.shown && (nv.target || nv.stopping || nv.shown === nv.haupt) && nv.label !== 'noch offen' && !!sc.bidder;
+      // (… und das Kärtchen unten auf dem Mittelbildschirm, das ohne Ziel der Fahrt sc.wait zeigt, navview.js drawBottom:
+      // nicht „⏳ Gleich kommt das erste Gebot …“ – Code-Audit 11 R35-N2)
+      const karte = nv.trip.target >= 0 || sc.wait === '⛲ ' + nv.haupt.goal || (!!nv.stopping && sc.wait === '⛲ Ziel erreicht: ' + nv.stopping.goal);
+      const gut = !!nv.shown && (nv.target || nv.stopping || nv.shown === nv.haupt) && nv.label !== 'noch offen' && !!sc.bidder && karte;
       if (!gut || (g.zwischen && g.zwischen.folge)) {
         cur.zeile = true;
-        ok(gut, `Keim ${seed}: während des Zwischenstopps in ${g.zwischen && g.zwischen.t.name} (${g.zwischen && g.zwischen.folge ? 'Folge' : 'unterwegs'}) zeigt die Navi-Zeile „${nv.shown ? nv.label : nv.waitLine}“ ohne das Ziel der Runde ${nv.haupt.name} (${fmt(g.t)} s)`);
+        ok(gut, `Keim ${seed}: während des Zwischenstopps in ${g.zwischen && g.zwischen.t.name} (${g.zwischen && g.zwischen.folge ? 'Folge' : 'unterwegs'}) zeigt die Navi-Zeile „${nv.shown ? nv.label : nv.waitLine}“${karte ? '' : `, das Kärtchen „${sc.wait}“`} ohne das Ziel der Runde ${nv.haupt.name} (${fmt(g.t)} s)`);
       }
     }
     if (cur && !cur.weiter && !g.zwischen && nv.target === cur.haupt) {
@@ -195,6 +220,9 @@ console.log(`  ${alle} Zwischenstopps in ${runs.length} Streams zu ${MIN} min ($
 // --- 2. und 3. Die Wahl und die Stimmen ----------------------------------------------------------------------------
 console.log('2./3. Wahl und Stimmen:');
 let stimmen = 0;
+let uneinig = 0;
+// (die Zeilen des Chats während der Abstimmung, die sagen, dass er sich nicht einig ist – ohne ihre Stichworte)
+const UNEINIG = ZWISCHEN_TEXT.chat.filter((l) => /nicht einig/.test(l)).map((l) => (l[0] === '[' ? l.slice(l.indexOf(']') + 2) : l));
 for (const r of runs) {
   ok(!r.log.chat.some((c) => /mini adam/i.test(c.name || '')), `Keim ${r.seed}: Mini Adam schreibt im Chat`);
   for (const z of r.stops) {
@@ -226,6 +254,14 @@ for (const r of runs) {
     ok(st.every((c) => c.t >= frueh), `Keim ${r.seed}: Stimme schon ${fmt(Math.min(...st.map((c) => c.t)) - said.t, 1)} s nach dem Ruf`);
     const n = V.stimmen.reduce((a, b) => a + b, 0);
     ok(n === st.length, `Keim ${r.seed}: ${n} Stimmen gezählt, ${st.length} im Chat`);
+    // „Der Chat ist sich wieder nicht einig“ nur, wenn im Chat schon für zwei Brunnen gestimmt wurde (Code-Audit 11
+    // R40-C2, 20.12.2026: Die Zeile kam auch, wenn bis dahin alle dieselbe Zahl geschrieben hatten – „2“, „2!“, „2 2 2“)
+    for (const c of r.log.chat.filter((x) => x.t >= said.t && x.t <= z.t + 0.5 && UNEINIG.includes(x.text))) {
+      const i = r.log.chat.indexOf(c);
+      const zahlen = new Set(st.filter((x) => r.log.chat.indexOf(x) < i).map((x) => x.text[0]));
+      uneinig++;
+      ok(zahlen.size >= 2, `Keim ${r.seed}: „${c.text}“ bei ${fmt(c.t)} s, bis dahin nur Stimmen für ${[...zahlen].join(', ') || 'niemanden'}`);
+    }
   }
   // Abstimmungen ohne Ergebnis: nur, wenn sie ausfielen, bevor Mini Adam sie ausrief
   for (const [V] of r.rufe) {
@@ -237,7 +273,22 @@ for (const r of runs) {
     ok(!said || ende, `Keim ${r.seed}: Mini Adam rief die Abstimmung bei ${fmt(said && said.t)} s aus, ein Ergebnis kam nie`);
   }
 }
-console.log(`  ${stimmen} Stimmen, ${runs.reduce((s, r) => s + r.rufe.size, 0)} Abstimmungen begonnen, ${alle} mit Ergebnis`);
+ok(UNEINIG.length >= 1, 'keine Zeile „nicht einig“ in ZWISCHEN_TEXT.chat – sucht die Prüfung noch richtig?');
+// (… und gezielt, weil die Streams oben nur wenige Abstimmungen haben: die Zeile zur Halbzeit, wie ziel.js
+// zwischenStimmen sie zieht, je 300-mal bei einstimmigem Stand – nie „nicht einig“ – und bei zwei Brunnen mit Stimmen)
+{
+  const g = makeStream({ driver: DRIVERS.mittel, seed: 5, endless: true }).game;
+  const halbzeit = (stimmen) => {
+    g.zwVote = { opt: stimmen.map(() => ({})), stimmen, letzte: -1, ende: Infinity, t0: g.t };
+    let n = 0;
+    for (let k = 0; k < 300; k++) if (UNEINIG.includes(g.chatLine(ZWISCHEN_TEXT.chat))) n++;
+    g.zwVote = null;
+    return n;
+  };
+  for (const st of [[5, 0], [0, 4], [0, 0, 6], [0, 0]]) ok(!halbzeit(st), `Halbzeit bei ${st.join('/')} Stimmen: „${UNEINIG[0]}“`);
+  ok(halbzeit([4, 2]) > 0 && halbzeit([1, 0, 3]) > 0, `Gegenprobe: bei 4/2 und 1/0/3 Stimmen nie „${UNEINIG[0]}“`);
+}
+console.log(`  ${stimmen} Stimmen, ${runs.reduce((s, r) => s + r.rufe.size, 0)} Abstimmungen begonnen, ${alle} mit Ergebnis; „nicht einig“ ${uneinig}× gegen die Stimmen davor geprüft`);
 
 // --- 4. Die Runde ----------------------------------------------------------------------------------------------------
 console.log('4. Die Runde:');
@@ -266,7 +317,10 @@ for (const r of runs) {
 // Fahrt vom Brunnen zum Ziel der Runde, weniger der Fahrt zum Ziel der Runde vor der Wahl – im Tempo des Navis, ohne
 // geplanten Ladestopp; UMWEG_LUFT für die Rampen am Brunnen, die die Karte nicht kennt, gemessen +11 bis +35 s.
 // Code-Audit 11 R33-Z1: Keim 721 hatte eben an der Ladesäule in Fulda geladen, Kirchheim stand mit 136 s Umweg zur
-// Wahl, gefahren waren es 372 s – die Karte rechnete ab dem Knoten des Orts in jede Richtung, die Fahrt nicht)
+// Wahl, gefahren waren es 372 s – die Karte rechnete ab dem Knoten des Orts in jede Richtung, die Fahrt nicht.
+// Code-Audit 11 R39-Z1: Keim 704 (mittel, seit R36-V1 den Verkehr anders würfelt) verließ einen Ladepark bei Bamberg,
+// Coburg stand mit 184 s Umweg zur Wahl; 18 s nach dem Ruf legte die Fahrt am Knoten hinter dem Zubringer die
+// Weiterfahrt zum Ziel fest, gefahren waren es 523 s – der Umweg galt beim Ruf, nicht bei der Wahl)
 const UMWEG_LUFT = 60;
 let umwegMax = -Infinity;
 for (const r of runs) {
@@ -278,6 +332,10 @@ for (const r of runs) {
   }
 }
 console.log(`  Umweg: gefahren höchstens ${fmt(umwegMax)} s mehr als zur Wahl genannt`);
+// (die Prüfung der Navi-Zeile oben, R35-N1, hat auch etwas gesehen: Sekunden mit „📍 Neues Ziel: …“)
+const neu = runs.reduce((n, r) => n + r.neuesZiel, 0);
+ok(neu > 0, 'Navi-Zeile: nie „📍 Neues Ziel: …“ gesehen – die Prüfung liest das HUD nicht');
+console.log(`  Navi-Zeile: ${neu} Sekunden „📍 Neues Ziel: …“ gegen das Ziel des Navis geprüft`);
 const flott = flotte();
 const lang = langAnteil();
 ok(lang <= GRENZEN.lang, `${fmt(100 * lang)} % der Runden mit Zwischenstopp (zügig, mittel) über 20 Minuten`);
@@ -1218,6 +1276,82 @@ function zuschlagBeiWahl(seed) {
     console.log(`  Keim ${KEIM + k}: Zwischenstopp ${r.ort}, Ziel der Runde ${r.haupt}, ${r.fehler.length ? r.fehler[0] : 'OMI sagt beides'}`);
   }
   ok(gebaut > 0, 'Zuschlag bei der Wahl: Lage nie gebaut');
+}
+
+// --- 17. Nach einer Szene passt einer der Umwege nicht mehr, die anderen schon ---------------------------------------
+// (Code-Audit 11 R40-D2, 20.12.2026: Abschnitt 15 prüft den Ruf nach einer Szene, wenn keiner der Umwege mehr in die Zeit
+// der Runde passt (R28-D1). Passte nur einer nicht mehr, stand er trotzdem zur Wahl – Keim 700: Der Runde blieben 154 s,
+// Darmstadt mit 164 s Umweg neben Langen und Pfungstadt (136 s). Gewann er, fiel der Zwischenstopp nach der Abstimmung
+// mit „keine Zeit mehr“ aus; das stand schon beim Ruf fest. Seit R39-Z1 nimmt zwischenRuf einzelne Brunnen heraus,
+// deren Umweg nicht mehr passt – bis dahin nur einen, dessen Umweg gewachsen war.)
+// Gebaut wie Abschnitt 15 (der Ruf wartet in der Sprachausgabe, 1 s danach beginnt ein Ladestopp, 30 s), die Szene
+// dauert so lange, dass danach der größte Umweg nicht mehr passt, der nächstkleinere schon (Mitte zwischen beiden). Der
+// Chat wählt den größten Umweg, der ausgerufen wird. Geprüft: Ausgerufen wird nur, was noch in die Zeit der Runde passt,
+// und die Abstimmung endet mit einem Zwischenstopp (oder entfällt still, bleiben keine zwei).
+console.log('17. Nach einer Szene passt einer der Umwege nicht mehr:');
+function einerPasstNicht(seed) {
+  const S = makeStream({ driver: DRIVERS.mittel, seed, endless: true, charge: true, live: true });
+  const g = S.game;
+  const r = { gebaut: false, fehler: [] };
+  let an = false;
+  const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(g), 'charging').get;
+  Object.defineProperty(g, 'charging', { get: () => an || proto.call(g), configurable: true });
+  let V = null;
+  const say = g.speech.say;
+  g.speech.say = (text, voice, o) => {
+    if (!text.startsWith('Zwischenstopp!')) return say(text, voice, o);
+    if (V) {
+      // der Ruf nach der Szene: Was zur Wahl steht, passt in die Zeit der Runde
+      r.ruf = text;
+      for (const x of g.zwVote.opt) if (Math.max(0, x.umweg) > g.zwischenRest()) r.fehler.push(`${x.t.name} steht mit ${fmt(x.umweg)} s Umweg zur Wahl, der Runde bleiben ${fmt(g.zwischenRest())} s`);
+      return say(text, voice, o);
+    }
+    V = g.zwVote;
+    r.t = g.t;
+    const um = V.opt.map((x) => Math.max(0, x.umweg)).sort((a, b) => b - a);
+    if (um[0] - um[1] < 10) return Math.max(1.2, text.length / 14); // (kein Abstand: hier nicht zu bauen)
+    r.gebaut = true;
+    g.later(1, () => {
+      an = true;
+      g.eco.sinceArrival += Math.max(0, g.zwischenRest() - (um[0] + um[1]) / 2);
+    });
+    g.later(31, () => (an = false));
+    g.later(4, () => {
+      if (o.wortlaut && !o.wortlaut()) return void (o.onDrop && o.onDrop());
+      o.onStart(Math.max(1.2, text.length / 14));
+    });
+    return Math.max(1.2, text.length / 14);
+  };
+  const wahl = g.zwischenWahl.bind(g);
+  g.zwischenWahl = () => {
+    const v = g.zwVote;
+    if (v && v === V) {
+      let i = 0;
+      v.opt.forEach((x, k) => x.umweg > v.opt[i].umweg && (i = k));
+      v.stimmen = v.opt.map((x, k) => (k === i ? 9 : 1));
+    }
+    wahl();
+  };
+  for (let s = 0; s < 3600 && !V; s++) if (!S.step(1)) return r;
+  if (!r.gebaut) return r;
+  g.memes.radT = Infinity;
+  S.step(100);
+  const aus = S.log.toast.filter((x) => x.t > r.t + 30.5 && /^🛑 Zwischenstopp fällt aus/.test(x.text));
+  if (aus.length) r.fehler.push(`„${aus[0].text}“ nach der Abstimmung`);
+  if (r.ruf && !g.zwischen && !aus.length) r.fehler.push('ausgerufen, aber kein Zwischenstopp');
+  r.ergebnis = g.zwischen ? g.zwischen.t.name : '–';
+  return r;
+}
+{
+  let gebaut = 0;
+  for (let k = 0; k < 8 && gebaut < 2; k++) {
+    const r = einerPasstNicht(KEIM + k);
+    if (!r.gebaut) continue;
+    gebaut++;
+    for (const f of r.fehler) ok(false, `Keim ${KEIM + k}: ${f}`);
+    console.log(`  Keim ${KEIM + k}: ${r.ruf ? r.ruf.replace(/^Zwischenstopp! /, '') : 'entfällt still'} → ${r.ergebnis}, ${r.fehler.length ? r.fehler[0] : 'gut'}`);
+  }
+  ok(gebaut > 0, 'einer passt nicht mehr: Lage nie gebaut');
 }
 
 console.log(`  (${fmt((Date.now() - t0) / 1000)} s)`);

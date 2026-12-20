@@ -11,7 +11,7 @@ import { addEpisode, albumOf, suche } from '../album.js';
 import { episodeMemory } from '../gedaechtnis.js';
 import { places } from '../../map/graph.js';
 import { TAKT, taktFenster, FERNZIEL } from '../navi.js';
-import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte } from '../zwischenstopp.js';
+import { ZWISCHEN, ZWISCHEN_TEXT, zwischenOrte, zwischenMehr, zwischenFrei } from '../zwischenstopp.js';
 import { DS } from '../durchsagen.js';
 import { SYNC_CODE } from '../synccode.js';
 import { fmtWaehrung } from '../../map/ladepreis.js';
@@ -1367,8 +1367,12 @@ export class ZielPart {
       }],
       [TV.call, () => {
         this.brunnenCall();
-        // hat Mini Adam gefragt, was das für ein Brunnen ist, antwortet der Chat mit seinem Ruf (eroeffnung.js)
-        if (tv.fragte) this.later(1.8, () => this.chat(ANTWORT_CHAT[Math.floor(tv.rng() * ANTWORT_CHAT.length)], viewerNameAt(Math.floor(tv.rng() * 9973))));
+        // hat Mini Adam gefragt, was das für ein Brunnen ist, antwortet der Chat mit seinem Ruf (eroeffnung.js) – an einem
+        // Brunnen, der nicht an ist, ohne Wasser (tvTrocken; Code-Audit 11 R37-B2: „Ein schöner! 💦“ am zugefrorenen)
+        if (tv.fragte) {
+          const antwort = this.tvTrocken(ANTWORT_CHAT);
+          this.later(1.8, () => this.chat(antwort[Math.floor(tv.rng() * antwort.length)], viewerNameAt(Math.floor(tv.rng() * 9973))));
+        }
       }],
       // die Karte der Wertung am Rand (Note und Stufe erscheinen mit dem Fazit)
       [TV.karte, () => this.ui.wertung?.(tv.wertung, TV.fazit - TV.karte)],
@@ -1881,6 +1885,30 @@ export class ZielPart {
       this.later(1, () => this.zwischenRuf(warten + 1));
       return;
     }
+    // (hat die Fahrt, während der Ruf wartete, eine Weiterfahrt festgelegt, die von einem der Brunnen wegführt, ist sein
+    // Umweg jetzt länger, und passt er nicht mehr (wie bei zwischenTick: ZWISCHEN.umweg und die Zeit der Runde) – oder
+    // legt sie die bis zur Wahl fest (zwischenFrei) –, steht der Brunnen nicht zur Wahl; bleibt keine Wahl, entfällt die
+    // Abstimmung still, ausgerufen war sie noch nicht. Code-Audit 11 R39-Z1)
+    // (ebenso ein Brunnen, dessen Umweg nach einer Szene nicht mehr in die Zeit der Runde passt – dieselbe Prüfung wie in
+    // zwischenWahl: Gewönne er, fiele der Zwischenstopp nach der Abstimmung mit „keine Zeit mehr“ aus. Code-Audit 11
+    // R40-D2: Keim 700, nach einer Szene blieben der Runde 154 s, Darmstadt mit 164 s Umweg stand neben Langen und
+    // Pfungstadt (136 s) zur Wahl; die R28-D1-Prüfung oben griff nur, wenn keiner mehr passte)
+    const rest = Math.min(ZWISCHEN.umweg, this.zwischenRest());
+    const zumZiel = trip.whatIf(V.haupt.place, true);
+    const opt = V.opt.filter((o) => {
+      if (V.szene && Math.max(0, o.umweg) > this.zwischenRest()) return false;
+      const zum = trip.whatIf(o.t.place, true);
+      const mehr = zum.secs - zumZiel.secs - o.abstand;
+      return !(mehr > 1 && o.umweg + mehr > rest) && zwischenFrei(this.navi, zumZiel, zum);
+    });
+    if (opt.length < 2) {
+      this.zwVote = null;
+      return;
+    }
+    if (opt.length < V.opt.length) {
+      V.opt = opt;
+      V.stimmen = opt.map(() => 0);
+    }
     const [a, b, c] = V.opt.map((o) => o.t.name);
     const text = fillTemplate(ZWISCHEN_TEXT.ruf[V.opt.length > 2 ? 1 : 0], { a, b, c });
     this.voiceUntil = Math.max(this.voiceUntil, this.t + 1.2);
@@ -1982,6 +2010,12 @@ export class ZielPart {
     // Entscheidung des Eigentümers 19.12.2026, auf Code-Audit 11 R26, Frage 2 – R27-G-Antwort-i; bis dahin konnte die
     // Runde so über 20 Minuten dauern)
     if (!aus && V.szene && Math.max(0, o.umweg) > this.zwischenRest()) aus = 'zeit';
+    // (der Umweg, wie die Fahrt jetzt steht: Hat sie seit dem Ruf doch eine Weiterfahrt festgelegt, die vom Brunnen
+    // wegführt, ist er länger – dann gilt der längere, für die Zeit der Runde wie für die Frist der Wette; passt er nicht
+    // mehr, wie beim Ruf, fällt der Zwischenstopp aus. Code-Audit 11 R39-Z1)
+    const mehr = aus ? 0 : zwischenMehr(nv, V.haupt, o);
+    const umweg = aus ? 0 : o.umweg + mehr;
+    if (!aus && mehr > 1 && umweg > Math.min(ZWISCHEN.umweg, this.zwischenRest())) aus = 'zeit';
     if (aus) {
       this.ui.toast('🛑 ' + fillTemplate(ZWISCHEN_TEXT.aus, { grund: ZWISCHEN_TEXT.grund[aus] }), 'info', 'zwischen');
       return;
@@ -1994,8 +2028,8 @@ export class ZielPart {
     // angenommen hat, verfällt – R27-G-Antwort-b)
     const fahrt = nv.driveSecs();
     const uhr = fahrt > 0 && Number.isFinite(fahrt) ? nv.clockSecs() / fahrt : 1;
-    this.wetten.zwischenstopp(V.haupt, Math.max(0, o.umweg), uhr);
-    this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg: o.umweg };
+    this.wetten.zwischenstopp(V.haupt, Math.max(0, umweg), uhr);
+    this.zwischen = { t: o.t, haupt: V.haupt, folge: false, t0: this.t, umweg };
     this.stats.zwischen = (this.stats.zwischen || 0) + 1;
     nv.zwischenZiel(o.t);
     this.ui.toast('🛑 ' + fillTemplate(knapp ? ZWISCHEN_TEXT.knapp : ZWISCHEN_TEXT.ergebnis, { ort: o.t.name, n: max }), 'good', 'zwischen');

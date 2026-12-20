@@ -44,6 +44,23 @@ export const PRAISE = { wait: 10, gap: 45, memory: 60, pause: 4 };
  */
 export const ANSAGE = { sperre: 720, grund: 300 };
 
+/**
+ * Der Gong des Sprachstudios: ein leiser Zweiklang, damit man hört, dass jetzt nicht OMI spricht. Er gehört zum Satz
+ * (speech.js opts.gong, sec 0: der Satz beginnt mit ihm) und klingt erst, wenn der Satz dran ist und gilt – wie OMIs Gong
+ * (Entscheidung des Eigentümers 20.12.2026, Code-Audit 11 R32-Antwort-s). (Code-Audit 11 R42-T2, 20.12.2026: Er klang
+ * beim Einreihen – mit R während einer Sprachdurchsage oder eines Satzes von OMI mitten in deren Satz, und verfiel die
+ * Liedansage dahinter nach 8 s, blieb er ein Gong ohne Satz.) Auch der Abspann (main.js abspannAnsage) nimmt ihn.
+ * audio: die Töne (das Studio gibt g.audio – das Spiel selbst reicht es nicht weiter, STUDIO_HOST; Code-Audit 11 R43-D2:
+ * zweiklang(g) ließ ansagen-test durchfallen).
+ */
+export const zweiklang = (audio) => ({
+  sec: 0,
+  ton: () => {
+    audio.tone?.(659.25, 0.16, 'sine', 0.05);
+    audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
+  },
+});
+
 /** So lange (Sekunden) darf ein Tipp aus dem Chat hinter anderen Stimmen warten, dann ist er veraltet (tipp). */
 const TIPP_STALE = 6;
 
@@ -249,16 +266,13 @@ export class Studio {
       } else if (x.kind === 'thanks') text = fillTemplate(this.fresh(STUDIO.thanks, 'thanks'), { name: x.name, betrag: fmtCent(x.amount) });
       else text = fillTemplate(this.fresh(STUDIO.total, 'total'), { summe: fmtEuro(Math.floor(g.money)) });
     }
-    // ein leiser Zweiklang, damit man hört, dass jetzt nicht OMI spricht
-    g.audio.tone(659.25, 0.16, 'sine', 0.05);
-    g.audio.tone(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
     const said = text.replace(/_/g, ' ');
     // (wartet der Satz und fährt Mini Adam inzwischen wieder 200, sagt niemand mehr „Sie gähnen und wollen Tempo“:
     // wortlaut prüft den Grund, wenn der Satz dran ist – der Eigentümer, 19.12.2026: „Solche Meldungen sollen in der
     // Warteschlange verfallen, wenn sie nicht mehr gültig sind.“)
     const wortlaut = grundWhy ? () => (g.causeTrue(grundWhy) ? said : null) : undefined;
-    const dur = g.speech.say(said, this.voice(), { ...(wortlaut ? { wortlaut } : {}), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    const dur = g.speech.say(said, this.voice(), { ...(wortlaut ? { wortlaut } : {}), gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
   }
@@ -270,12 +284,10 @@ export class Studio {
    */
   announce(text) {
     const g = this.g;
-    g.audio.tone(659.25, 0.16, 'sine', 0.05);
-    g.audio.tone(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
     // (scene: Sie spricht auch in einem Ladestopp oder am Automaten – lief das Bieterfenster dort ab, endet mit dem
     // Stream auch die Szene, und sie wartete sonst bis zum Abspann vergeblich, speech.js szene, Code-Audit 11 R28-S1)
-    const dur = g.speech.say(text, this.voice(), { priority: true, stale: Infinity, scene: true, onStart: (d) => (line = g.ui.studioDurchsage(text, d + 1.5)), onDrop: () => line && (line.t = 0) });
+    const dur = g.speech.say(text, this.voice(), { priority: true, stale: Infinity, scene: true, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studioDurchsage(text, d + 1.5)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     return dur;
@@ -296,10 +308,8 @@ export class Studio {
     // und nie vor etwas, das das Studio ohnehin gleich sagen will (Stimmung, Lob, Gruß, Dank): Der Tipp schiebt nichts
     // auf, er passt nur in eine Lücke
     if (this.due < 10 || this.cheer || this.greet || this.extra) return 0;
-    g.audio.tone?.(659.25, 0.16, 'sine', 0.05);
-    g.audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
-    const dur = g.speech.say(text.replace(/_/g, ' '), this.voice(), { stale: TIPP_STALE, onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    const dur = g.speech.say(text.replace(/_/g, ' '), this.voice(), { stale: TIPP_STALE, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
     return dur;
@@ -314,8 +324,6 @@ export class Studio {
   radio(text, done = null) {
     const g = this.g;
     if (g.funkloch > 0 || g.tv || g.charging || g.automat) return 0;
-    g.audio.tone?.(659.25, 0.16, 'sine', 0.05);
-    g.audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
     let fertig = false;
     const end = () => {
@@ -323,7 +331,7 @@ export class Studio {
       fertig = true;
       done?.();
     };
-    const dur = g.speech.say(text, this.voice(), { priority: true, stale: 8, onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => (line && (line.t = 0), end()), onEnd: end });
+    const dur = g.speech.say(text, this.voice(), { priority: true, stale: 8, gong: zweiklang(g.audio), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => (line && (line.t = 0), end()), onEnd: end });
     if (!dur) return 0;
     this.last = g.t;
     this.until = g.t + dur + 0.8;

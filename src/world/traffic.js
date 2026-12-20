@@ -2210,16 +2210,10 @@ export class Traffic {
     return n;
   }
 
-  /** Elefantenrennen: zwei Lkw nebeneinander auf den rechten Spuren. */
+  /** Elefantenrennen: zwei Lkw nebeneinander auf den rechten Spuren (null: Dort fährt gerade ein anderes Muster, clearAt). */
   elefantenrennen(sPlayer) {
     const s = sPlayer + 420;
-    for (const c of this.cars) {
-      if (c.s > s - 60 && c.s < s + 60 && c.lane >= 2) {
-        this.releaseVehicle(c.v);
-        c.s = -1e9;
-      }
-    }
-    this.cars = this.cars.filter((c) => c.s > -1e8);
+    if (!this.clearAt(s, [2, 3, 4])) return null;
     const a = this.spawn(s, 3, { kind: 'lkw', speed: 84 * KMH, behavior: 'elefant' });
     const b = this.spawn(s + 6, 2, { kind: 'lkw', speed: 84.6 * KMH, behavior: 'elefant' });
     // nach 26 s Spielzeit (die Pause und Szenen halten sie an) fahren beide wieder wie alle (update)
@@ -2232,21 +2226,24 @@ export class Traffic {
    * ein Schwertransport mit Begleitfahrzeug. Wie beim Elefantenrennen räumen sie sich ihren Platz voraus frei und
    * fahren nach until Sekunden wieder wie alle (Wohnmobile, Drängler) – der Schwertransport bleibt, bis er hinter dem
    * Spieler verschwindet.
+   * Geräumt wird nur gewöhnlicher Verkehr: Fährt dort ein Wagen mit einer Rolle (ein anderes Muster, die Polizei),
+   * räumt clearAt nichts und liefert false, und das Muster kommt diesmal nicht (die Aufrufer versuchen es später). (Audit
+   * 11, R36-V1, 20.12.2026: Bis dahin räumte jedes Muster ab, was dort fuhr – das Elefantenrennen den Schwertransport
+   * samt Begleitfahrzeug oder Wohnmobile einer Kolonne, die Kolonne einen der beiden Elefanten, 400 bis 500 m vor Mini
+   * Adam im Bild, und vom reisenden Brunnen, über den der Chat gerade schrieb, blieb nichts zum Anhupen.)
    */
   clearAt(s, lanes, span = 60) {
-    for (const c of this.cars) {
-      if (c.s > s - span && c.s < s + span && lanes.includes(c.lane)) {
-        this.releaseVehicle(c.v);
-        c.s = -1e9;
-      }
-    }
-    this.cars = this.cars.filter((c) => c.s > -1e8);
+    const weg = this.cars.filter((c) => c.s > s - span && c.s < s + span && lanes.includes(c.lane));
+    if (weg.some((c) => c.behavior !== 'normal')) return false;
+    for (const c of weg) this.releaseVehicle(c.v);
+    if (weg.length) this.cars = this.cars.filter((c) => !weg.includes(c));
+    return true;
   }
 
-  /** Urlaubszeit: n Wohnmobile hintereinander auf der rechten Spur, gemütlich und ohne zu überholen. */
+  /** Urlaubszeit: n Wohnmobile hintereinander auf der rechten Spur, gemütlich und ohne zu überholen (null: clearAt). */
   kolonne(sPlayer, n = 4) {
     const s = sPlayer + 480;
-    this.clearAt(s + n * 14, [3], n * 16 + 60);
+    if (!this.clearAt(s + n * 14, [3], n * 16 + 60)) return null;
     const out = [];
     for (let i = 0; i < n; i++) {
       const c = this.spawn(s + i * 28, 3, { kind: 'wohnmobil', speed: (92 + i * 0.4) * KMH, behavior: 'kolonne' });
@@ -2288,10 +2285,10 @@ export class Traffic {
     if (!same && ds > 0 && ds < 80) c.free = true;
   }
 
-  /** Schwertransport: ein Brunnen auf dem Tieflader, rechts mit 60 km/h, dahinter sein Begleitfahrzeug mit Warnlicht. */
+  /** Schwertransport: ein Brunnen auf dem Tieflader, rechts mit 60 km/h, dahinter sein Begleitfahrzeug mit Warnlicht (null: clearAt). */
   schwertransport(sPlayer) {
     const s = sPlayer + 650;
-    this.clearAt(s, [2, 3], 90);
+    if (!this.clearAt(s, [2, 3], 90)) return null;
     const a = this.spawn(s, 3, { kind: 'schwer', speed: 60 * KMH, behavior: 'schwer' });
     const b = this.spawn(s - 30, 3, { kind: 'begleit', speed: 60 * KMH, behavior: 'begleit' });
     a.v0 = 60 * KMH;

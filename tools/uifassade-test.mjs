@@ -44,6 +44,55 @@ else {
 }
 if (gerufen.size < 15) fehler.push(`nur ${gerufen.size} UI-Methoden gefunden – sucht das Muster noch richtig?`);
 
+/** Parameter einer Liste, nur auf oberster Ebene getrennt (ein zerlegtes Objekt { a, b } ist einer). */
+export const parameter = (liste) => {
+  const out = [];
+  let tiefe = 0;
+  let cur = '';
+  for (const c of liste) {
+    if ('([{'.includes(c)) tiefe++;
+    else if (')]}'.includes(c)) tiefe--;
+    if (c === ',' && tiefe === 0) {
+      out.push(cur.trim());
+      cur = '';
+    } else cur += c;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+};
+
+/**
+ * Weiterleitungen der Fassade, die weniger Werte weiterreichen, als die Anzeige in src/ui/ui.js annimmt: [Schlüssel,
+ * weitergereicht, angenommen]. (Code-Audit 11 R37-B1, 20.12.2026: brunnenTV: (n, name, rubrik) => ui.brunnenTV(n, name,
+ * rubrik) ließ das Logo der Sprachversion fallen – die Bauchbinde sagte nie „FountainTV“; die Attrappen der Prüfstände
+ * nehmen jedes Argument an, so fiel es nur im echten Spiel auf.)
+ */
+export const zuKurz = (mainText, uiText) => {
+  const start = mainText.indexOf('const uiFacade = {');
+  if (start < 0) return [];
+  const körper = mainText.slice(start, mainText.indexOf('\n};', start));
+  const out = [];
+  for (const m of körper.matchAll(/^\s{2}([A-Za-z_$][\w$]*):\s*\(([^)]*)\)\s*=>\s*ui\.([A-Za-z_$][\w$]*)\((.*)\),?\s*$/gm)) {
+    const sig = new RegExp('^  ' + m[3].replace(/\$/g, '\\$') + '\\(([^\\n]*)\\)\\s*\\{', 'm').exec(uiText);
+    if (!sig) continue;
+    const will = parameter(sig[1]).length;
+    const gibt = parameter(m[4]).length;
+    if (gibt < will) out.push([m[1], gibt, will]);
+  }
+  return out;
+};
+const uiText = readFileSync(join(SRC, 'ui', 'ui.js'), 'utf8');
+for (const [k, gibt, will] of zuKurz(readFileSync(join(SRC, 'main.js'), 'utf8'), uiText)) {
+  fehler.push(`uiFacade.${k} reicht ${gibt} Werte weiter, ui.${k} in src/ui/ui.js nimmt ${will} – der Rest geht verloren`);
+}
+// (Gegenprobe: die alte Weiterleitung der Bauchbinde fällt auf, eine vollständige nicht)
+{
+  const ui = '  brunnenTV(n, name = \'\', rubrik = \'\', logo = \'\') {\n  chat({ name, text, bot }) {\n';
+  const alt = zuKurz('const uiFacade = {\n  brunnenTV: (n, name, rubrik) => ui.brunnenTV(n, name, rubrik),\n  chat: (m) => ui.chat(m),\n};', ui);
+  const neu = zuKurz('const uiFacade = {\n  brunnenTV: (n, name, rubrik, logo) => ui.brunnenTV(n, name, rubrik, logo),\n};', ui);
+  if (!(alt.length === 1 && alt[0][0] === 'brunnenTV' && !neu.length)) fehler.push('Gegenprobe: die verkürzte Weiterleitung fiel nicht auf');
+}
+
 // Gegenprobe: eine gerufene Methode, die der Fassade fehlt, fällt auf
 const probeAufrufe = aufrufe('g.ui.studio(a); this.ui.studioDurchsage?.(b, c);');
 const probeFassade = fassade('const uiFacade = {\n  studio: (t, d) => ui.studio(t, d),\n};');

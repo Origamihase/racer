@@ -644,6 +644,7 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
     trip.setTarget(name(nach), false);
     const nav = new NavModel(trip);
     let angesagt = 0;
+    let dann = 0;
     let falsch = '';
     let schwarz = 0;
     let fern = 0;
@@ -681,9 +682,15 @@ const zubringer = (t) => t.cur.sections.find((c) => c.kind === 'zub' && c.transi
         angesagt++;
         if (ins.head !== head) falsch = ins.head;
       }
+      // (auch „dann …“ vor der Ausfahrt und auf dem Weg zum Terminal nennt sie so: Code-Audit 11 R41-W1, dort stand vor
+      // Calais „dann Autozug nach Folkestone“ – trip.afterExitAt gab die Kante nicht mit)
+      if (/^dann (Fähre|Autozug|Eurotunnel|Luftfracht) nach /.test(ins.sub)) {
+        dann++;
+        if (ins.sub !== 'dann ' + head) falsch = ins.sub;
+      }
       return false;
     });
-    ok(angesagt >= 10 && !falsch, `${von} → ${nach}: ${angesagt}× „${head}“ angesagt${falsch ? `, auch „${falsch}“` : ''}`);
+    ok(angesagt >= 10 && dann >= 5 && !falsch, `${von} → ${nach}: ${angesagt}× „${head}“ angesagt, ${dann}× „dann …“${falsch ? `, auch „${falsch}“` : ''}`);
     const karte = `${KARTE[head]} – gleich geht es weiter`;
     ok(karten.size === 1 && karten.has(karte), `${von} → ${nach}: das Kärtchen des Navis in der Überfahrt sagt ${[...karten].map((x) => '„' + x + '“').join(', ') || 'nichts'} statt „${karte}“`);
     ok(schwarz > 0.9 && fern === 0, `${von} → ${nach}: Abblende am Übergang höchstens ${schwarz.toFixed(2)}, fern davon ${fern.toFixed(2)}`);

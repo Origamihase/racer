@@ -311,11 +311,94 @@ ok(/\(am Gamepad \$\{padOf\('confirm'\)\[0\]\}\) oder ✕ schaltet sie ab/.test(
     for (const f of readdirSync(new URL('../' + dir, import.meta.url)).filter((x) => x.endsWith('.js'))) {
       const code = src(dir + f).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((z) => z.replace(/(^|[^:'"`\\])\/\/.*$/, '$1'));
       code.forEach((z, i) => {
-        for (const m of z.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)) if (/\bWASD\b|(^|[\s·(„])[A-Z](?:: | = )/.test(m[2])) fest.push(`${dir}${f}:${i + 1} „${m[2].slice(0, 70)}“`);
+        // (auch „Taste L“ und „dann K“ in Hinweisen am Rand: Code-Audit 11 R40-E1 – sie gehören zu controls.js hinweisTaste;
+        // und „V Kamera“ im kurzen Tipp beim Losfahren, R40-E2 – drive-hint.js kurzTipp)
+        for (const m of z.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)) if (/\bWASD\b|(^|[\s·(„])[A-Z](?:: | = )|\b(?:Taste|dann|Jedes) [A-Z](?![\p{L}\d])|(^|[\s·(„])[A-Z] (?:lenken|Strom|Bremse|Kamera|Pause|Hupe|Chat|Ton|Radio|Megafon|BrunnenTV|Laden)\b/u.test(m[2])) fest.push(`${dir}${f}:${i + 1} „${m[2].slice(0, 70)}“`);
       });
     }
   }
   ok(fest.length === 0, `Taste fest im Text (statt keyName/keysOf): ${fest.join(' · ')}`);
+}
+
+// ---------- Hinweise am Rand nennen die Taste des Geräts (Code-Audit 11 R40-E1, 20.12.2026) ----------
+// „⛲ BrunnenTV hier: Taste B“, „🔌 Ladesäule: Jetzt laden mit Taste L“ und „🔌 Ladestopp einplanen: Taste L“ standen
+// fest da – auch am Gamepad (dessen B schaltet die Kamera um; BrunnenTV ist RB, Laden LB) und auf Dvorak (dort heißen die
+// Tasten X und N). Am echten Spiel (stream-sim): Jeder dieser Hinweise nennt mit „Taste …“ bzw. am Gamepad „Knopf …“
+// eine, die am Gerät des Spielers die Aktion auslöst. (Die Hinweise am Kaugummiautomaten prüft kaugummi-test 7c.)
+{
+  const { setKeyLayout } = await import('../src/ui/controls.js');
+  const DVORAK = { KeyB: 'x', KeyL: 'n', KeyK: 't' };
+  const namen = (action, device) =>
+    device === 'gamepad'
+      ? Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === action).map((i) => 'Knopf ' + padName(+i))
+      : Object.keys(ACTIONS).filter((c) => ACTIONS[c] === action).map((c) => 'Taste ' + keyName(c));
+  let n = 0;
+  for (const [lay, L] of [['US', null], ['Dvorak', DVORAK]]) {
+    setKeyLayout(L && new Map(Object.entries(L)));
+    for (const device of [undefined, 'keyboard', 'gamepad']) {
+      const wo = `${lay}, ${device || 'ohne Gerät'}`;
+      const sim = makeStream({ seed: 3 });
+      sim.step(2);
+      const g = sim.game;
+      g.device = device;
+      // neben einem Brunnen auf dem Weg und einer Ladesäule (Game.wayOffer, Akku.chargeOffer)
+      g.wayOffer = () => ({});
+      g.akku.chargeOffer = () => true;
+      sim.log.toast.length = 0;
+      sim.step(0.2);
+      // OMIs Akku-Warnung mit dem Angebot „Ladestopp einplanen“ (wie stopp-test: Akku 22 %, ein Park voraus)
+      const park = { name: 'Ladepark Testhausen', km: 12, m: 2000, realM: 300, park: 1, post: -1, planned: false };
+      const trip = { scale: 1, km: 0, stop: -1, post: -1, version: 0, restsAhead: (k) => [park].slice(0, k), pastTarget: () => null };
+      g.world.trip = () => trip;
+      g.player.battery = 22;
+      g.akku.warned = 0;
+      g.akku.meter.next = 0;
+      g.akku.journeyBattery();
+      g.t += 1;
+      for (const q of g.queue.splice(0)) q.fn();
+      for (const [key, action, vor] of [['brunnenHier', 'brunnen', '⛲ BrunnenTV hier: '], ['ladenHier', 'ladestopp', '🔌 Ladesäule: Jetzt laden mit '], ['ladestopp', 'ladestopp', '🔌 Ladestopp einplanen: ']]) {
+        const t = sim.log.toast.find((x) => x.key === key);
+        const soll = namen(action, device).map((k) => vor + k);
+        n++;
+        ok(t && soll.includes(t.text), `${wo}: Hinweis „${t ? t.text : '–'}“ (erwartet ${soll.join(' oder ')})`);
+      }
+    }
+  }
+  setKeyLayout(null);
+  ok(n === 18, `Hinweise am Rand: nur ${n} geprüft`);
+}
+
+// ---------- Der kurze Tipp beim Losfahren nennt die Tasten des Geräts (Code-Audit 11 R40-E2, 20.12.2026) ----------
+// Nach dem ersten Start zeigt main.js toDrive statt „So steuerst du“ einen kurzen Tipp; dort stand „V Kamera“ fest – am
+// Gamepad schaltet B die Kamera, auf Dvorak heißt die Taste K. Jede Kappe des Tipps löst am Gerät aus, was daneben steht.
+{
+  const { kurzTipp } = await import('../src/ui/drive-hint.js');
+  const { setKeyLayout } = await import('../src/ui/controls.js');
+  const AZ = { KeyV: 'v', KeyW: 'z', KeyA: 'q' };
+  const DV = { KeyV: 'k', KeyW: ',', KeyA: 'a' };
+  const AKT = { lenken: ['left', 'right'], Strom: ['gas'], Bremse: ['brake'], Kamera: ['camera'] };
+  const padKappen = (a) => [...Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === a), ...Object.entries(PAD_DRIVE).filter(([k]) => k === a).flatMap(([, v]) => [].concat(v))].map((i) => padName(+i).replace(/^✚ /, ''));
+  let geprueft = 0;
+  for (const [lay, L] of [['US', null], ['AZERTY', AZ], ['Dvorak', DV]]) {
+    setKeyLayout(L && new Map(Object.entries(L)));
+    for (const device of ['keyboard', 'gamepad']) {
+      const t = typeof kurzTipp === 'function' ? kurzTipp(device) : '';
+      const teile = t.replace(/^Tipp: /, '').split(' · ');
+      ok(teile.length === 4, `${lay}, ${device}: kurzer Tipp „${t}“`);
+      for (const teil of teile) {
+        const w = teil.split(' ');
+        const wort = w.pop();
+        const namen = new Set(AKT[wort]?.flatMap((a) => (device === 'gamepad' ? padKappen(a) : Object.keys(ACTIONS).filter((c) => ACTIONS[c] === a).map(keyName))));
+        for (const kap of w) {
+          geprueft++;
+          ok(namen.has(kap), `${lay}, ${device}: kurzer Tipp „${teil}“ – ${kap} löst ${wort} nicht aus (dort: ${[...namen].join(' ')})`);
+        }
+      }
+    }
+  }
+  setKeyLayout(null);
+  ok(geprueft >= 24, `kurzer Tipp: nur ${geprueft} Kappen geprüft`);
+  ok(/kurzTipp\(input\.lastDevice\)/.test(src('src/main.js')), 'main.js toDrive: der kurze Tipp kommt nicht aus kurzTipp(input.lastDevice)');
 }
 
 // ---------- Feedback ----------

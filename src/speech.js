@@ -16,10 +16,17 @@ export function estimateSpeech(text, rate = 1) {
 /**
  * Mini Adam (BrunnenTV): die tiefste deutsche Männerstimme, die das Gerät hat – zuerst die bekannten tiefen
  * (Edge/Windows, macOS), dann jede, die sich männlich nennt; sonst die erste deutsche (tief gestimmt, VOICES).
+ * (Code-Audit 11 R42-T1, 20.12.2026: Martin – die Männerstimme von iPhone, iPad und Mac neben Anna und Helena –, die
+ * Windows-Stimmen aus Österreich und der Schweiz (Michael, Karsten, Edge: Jan) und die Männerstimmen von ChromeOS und
+ * Android (Deutsch 3 und 4, de-de-x-deb/-deg) fehlten: Auf einem iPhone mit Anna, Helena und Martin sprach BrunnenTV
+ * mit Helena, und Martin war die Studio-Frau. Herkunft der Namen und ihres Geschlechts: Stimmenliste von Readium Speech,
+ * json/de.json – tools/testlauf3-test.mjs STIMMEN.)
  */
+/** Männerstimmen, die nicht in DEEP_MALE vorn stehen (iPhone/Mac, Windows AT/CH, ChromeOS, Android): R42-T1. */
+const WEITERE_MAENNER = [/Martin/i, /\bMichael\b/i, /Karsten/i, /\bJan\b/i, /Chrome OS Deutsch [34]\b/i, /de-de-x-de[bg]-/i];
 const DEEP_MALE = [
   /Conrad/i, /Stefan/i, /Markus/i, /Christoph/i, /Bernd/i, /Ralf/i, /Klaus/i, /Killian/i, /Florian/i, /Yannick/i, /Viktor/i,
-  /Kasper/i, /Jonas/i, /\bmale\b/i, /männlich/i,
+  /Kasper/i, /Jonas/i, ...WEITERE_MAENNER, /\bmale\b/i, /männlich/i,
 ];
 
 /**
@@ -28,7 +35,7 @@ const DEEP_MALE = [
  * (Edge/Windows, macOS, Android, Chrome), dann jede, die sich so nennt.
  */
 const FEMALE = [/Katja/i, /Amala/i, /Seraphina/i, /Petra/i, /Marlene/i, /Vicki/i, /Hedda/i, /Helena/i, /Anna/i, /Google Deutsch/i, /\bfemale\b/i, /weiblich/i];
-const MALE = [/Killian/i, /Florian/i, /Conrad/i, /Stefan/i, /Markus/i, /Yannick/i, /Bernd/i, /Ralf/i, /Klaus/i, /Christoph/i, /Viktor/i, /Kasper/i, /Jonas/i, /\bmale\b/i, /männlich/i];
+const MALE = [/Killian/i, /Florian/i, /Conrad/i, /Stefan/i, /Markus/i, /Yannick/i, /Bernd/i, /Ralf/i, /Klaus/i, /Christoph/i, /Viktor/i, /Kasper/i, /Jonas/i, ...WEITERE_MAENNER, /\bmale\b/i, /männlich/i];
 const isMale = (v) => MALE.some((re) => re.test(v.name));
 /** Wer mit der Stimme von BrunnenTV spricht (VOICES): Mini Adam, sein Ruf „Schöner Brunnen!“, Herr Schönnbrun. */
 export const BRUNNENTV = new Set(['adam', 'brunnen', 'schoennbrun']);
@@ -151,8 +158,11 @@ export class Speech {
       // (Kevin, das Sprachdurchsagenkind: eine andere Stimme als seine Nachbarn, wo das Gerät eine hat; den Rest
       // machen Höhe und Tempo, VOICES)
       kevin: [/Petra/i, /Marlene/i, /Vicki/i, /Katja/i, /Google Deutsch/i],
-      // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt
-      stadtpolizei: [/Conrad/i, /Killian/i, /Markus/i, /Stefan/i, /Florian/i, /Yannick/i, /Google Deutsch/i],
+      // die Stadtpolizei im Abspann nach der Verhaftung (data.js STADTPOLIZEI): eine Männerstimme, wo es eine gibt –
+      // zuerst die bekannten, dann jede, die MALE kennt. (Code-Audit 11 R43-D1, 20.12.2026: Die Liste kannte nur sechs
+      // Namen; auf ChromeOS, Android, mit Martin am Mac oder Michael/Karsten unter Windows sprach die Stadtpolizei mit
+      // einer Frauenstimme, obwohl neben BrunnenTV eine Männerstimme frei war.)
+      stadtpolizei: [/Conrad/i, /Killian/i, /Markus/i, /Stefan/i, /Florian/i, /Yannick/i, ...MALE, /Google Deutsch/i],
     }[key] || [];
     for (const free of tiers) {
       for (const re of pref) {
@@ -332,14 +342,7 @@ export class Speech {
         this.nachGong(c);
         return;
       }
-      const left = (c.start ?? jetzt()) + c.dur * 1000 - jetzt();
-      if (left > EPISODE.polite * 1000) this.cutForEpisode(c);
-      else {
-        this.politeTimer = setTimeout(() => {
-          this.politeTimer = null;
-          if (this.current === c) this.cutForEpisode(c);
-        }, Math.max(0, left));
-      }
+      this.hoeflich(c);
       return;
     }
     for (const q of this.queue) {
@@ -349,6 +352,27 @@ export class Speech {
     }
     this.prune();
     this.pump();
+  }
+
+  /**
+   * In einer Folge spricht noch Satz c, der nicht zu ihr gehört (episode): Bleiben ihm mehr als EPISODE.polite Sekunden,
+   * endet er jetzt, sonst darf er ausreden – und endet spätestens dann (politeTimer). In der Pause steht diese Uhr wie
+   * sein Sicherheitsnetz (pause entscheidet nach „Weiter“ neu, aus start, das die Pause verschiebt). (Code-Audit 11
+   * R35-D3, 20.12.2026: Der politeTimer lief in der Pause weiter und brach den angehaltenen Satz in ihr ab – eine
+   * Navi-Durchsage, die ohne Pause 0,3 s später fertig gewesen wäre, kam nach der Folge noch einmal ganz.)
+   */
+  hoeflich(c) {
+    clearTimeout(this.politeTimer);
+    this.politeTimer = null;
+    const now = this.paused ? this.pausedAt : jetzt();
+    const left = (c.start ?? now) + c.dur * 1000 - now;
+    if (left > EPISODE.polite * 1000) this.cutForEpisode(c);
+    else if (!this.paused) {
+      this.politeTimer = setTimeout(() => {
+        this.politeTimer = null;
+        if (this.current === c) this.cutForEpisode(c);
+      }, Math.max(0, left));
+    }
   }
 
   /**
@@ -653,7 +677,10 @@ export class Speech {
     this.politeTimer = null;
     // Neustart oder Ende aus der Pause: cancel() hebt die Pause der Sprachausgabe nicht auf, sonst bliebe sie stumm
     if (this.paused) this.pause(false);
-    this.cancelCurrent();
+    // (… ebenso ein Satz, dessen Gong gerade klingt: Er hat noch nicht gesprochen. Code-Audit 11 R35-D2, 20.12.2026: Er
+    // endete ohne onDrop, und sein Aufrufer hielt ihn für gesagt – OMIs Akku-Warnung, akku.js warned, kam nach „Sprache
+    // aus“ bis zur nächsten Stufe nicht wieder)
+    this.cancelCurrent(!!this.current?.imGong);
   }
 
   /**
@@ -688,6 +715,11 @@ export class Speech {
       if (p) c.left = Math.max(0, c.due - jetzt()) / 1000;
       else this.arm(c, c.done, c.left ?? 0);
     }
+    // (ein Satz, der in einer Folge noch ausreden darf: Seine Frist steht in der Pause still, hoeflich)
+    if (p) {
+      clearTimeout(this.politeTimer);
+      this.politeTimer = null;
+    } else if (this.inEpisode && c && !c.opts.episode && !c.imGong) this.hoeflich(c);
     if (!p) this.pump();
     if (!this.supported) return;
     try {

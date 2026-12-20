@@ -15,6 +15,8 @@ import { Trip, J } from '../src/game/trip.js';
 import { Game } from '../src/game/game.js';
 import { limitsFor, Arrival, AUTO } from '../src/world/xxl/plan.js';
 import { AKTIONEN, HEY_OMI, CHAT, VOICES } from '../src/data.js';
+import { HYMNE_VOR_FOLGE } from '../src/game/parts/ereignisse.js';
+import { DS } from '../src/game/durchsagen.js';
 
 let fails = 0;
 let checks = 0;
@@ -67,9 +69,11 @@ const loose = (base = {}) => new Proxy(base, { get: (t, k) => (k in t ? t[k] : n
  * Eine Fahrt über minutes Minuten mit dem Autopiloten der Prüfstände. speech: was die Sprachausgabe tut (Standard:
  * jeder Satz spricht sofort 2,5 s lang und endet ohne Meldung, wie im Prüfstand Wololo). kauf: Spielsekunden, zu denen
  * ein Zuschauer „Hey OMI“ kauft (außerhalb einer Szene), zusätzlich zu den Käufen des Chats – für Fälle, die eine Bitte
- * brauchen, statt auf einen Keim zu hoffen, bei dem der Chat sie kauft (CI-Prüfung vom 08.12.2026).
+ * brauchen, statt auf einen Keim zu hoffen, bei dem der Chat sie kauft (CI-Prüfung vom 08.12.2026). hook(game): vor
+ * jedem Bild; gibt es true zurück, würfelt das Spiel in diesem Bild mit dem höchsten Wurf (die Aktion des Chats ist dann
+ * die letzte, die gerade geht).
  */
-function drive(seed, minutes, speechFor = null, kauf = []) {
+function drive(seed, minutes, speechFor = null, kauf = [], hook = null) {
   const offen = [...kauf];
   Math.random = mulberry32(seed);
   const trip = new Trip({ rng: Math.random });
@@ -136,7 +140,10 @@ function drive(seed, minutes, speechFor = null, kauf = []) {
       game.heyOmi('Prüfstand');
     }
     const before = { ...game.heizung };
+    const zufall = Math.random;
+    if (hook && hook(game)) Math.random = () => 0.9999;
     game.update(DT, ctl, camera);
+    Math.random = zufall;
     for (const k of Object.keys(game.heizung)) if (game.heizung[k] && !before[k]) heat.push({ t: game.t, k });
     p.battery = 100;
     if (game.over) break;
@@ -248,6 +255,53 @@ const BITTEN = HEY_OMI.map((v) => v.bitte);
   ok(r.said.some((s) => BITTEN.includes(s.text)), 'verdrängt: keine Bitte');
   ok(!r.said.some((s) => s.voice === 'board' && HEY_OMI.some((v) => v.omi === s.text && v.omi !== 'Kein Problem.')), 'OMI antwortet auf eine verdrängte Bitte');
   ok(!r.game.heizung.temp && !r.game.heizung.sitz && !r.game.heizung.beifahrer, 'verdrängte Bitte heizt trotzdem');
+}
+
+// --- Kurz vor einer Folge kauft niemand „Hey OMI“ (Code-Audit 11 R42-S1) -------------------------------------------------
+// Die Bitte spricht nicht kurz vor dem Brunnen und nie in die Folge – beginnt die, entfällt sie. Zwölf Sekunden vor der
+// Folge gekauft, war sie bezahlt, die Bitte des Streams verbraucht und nie zu hören. Hier kauft der Chat auf dem echten
+// Weg (Aktion des Live-Bereichs, updateEvents) einmal kurz vor der Folge und einmal weit davor: Wer für »Hey OMI« dankt,
+// muss die Bitte danach hören.
+{
+  let weit = 0;
+  const geprueft = { nah: 0, ziel: 0, weit: 0 };
+  // (ziel: knapp vor der Sperre am Ziel, aber noch mehr als HYMNE_VOR_FOLGE vor der Folge – selten, die Navi-Zeit bis zur
+  // Folge kennt das Spiel meist erst auf dem letzten Stück; gezählt, nicht verlangt)
+  for (const seed of [11, 4242, 90001, 7, 5, 99]) {
+    for (const lage of ['nah', 'ziel', 'weit']) {
+      const K = { t: null, n0: 0, fi: 0, ds: 0 };
+      const passt = (g) =>
+        lage === 'nah'
+          ? g.folgeIn() < 12
+          : lage === 'ziel'
+            ? g.folgeIn() >= HYMNE_VOR_FOLGE && g.navi.driveSecs() < DS.goal + 8
+            : g.folgeIn() === Infinity && g.navi.driveSecs() > 120 && !g.ds.pending && !g.ds.extra && g.t - g.said.t > 30;
+      const hook = (g) => {
+        if (K.t !== null || g.t < 60 || g.player.s < 2500 || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || !g.navi.target) return false;
+        if (!passt(g)) return false;
+        K.t = g.t;
+        K.n0 = g.heyOmiN;
+        K.fi = g.folgeIn();
+        K.ds = g.navi.driveSecs();
+        g.T.trunk = 0;
+        return true;
+      };
+      const { chat, said, game } = drive(seed, 12, null, [], hook);
+      if (K.t === null) continue;
+      geprueft[lage]++;
+      const dank = chat.some((m) => m.name === 'James' && /»Hey OMI«/.test(m.text) && m.t >= K.t && m.t < K.t + 0.1);
+      const bitte = said.some((s) => s.text === HEY_OMI[K.n0].bitte && s.t >= K.t);
+      if (lage !== 'weit') {
+        ok(!dank || bitte, `Saat ${seed}: »Hey OMI« gekauft (Folge in ${K.fi.toFixed(1)} s, Fahrzeit zum Ziel ${K.ds.toFixed(1)} s), die Bitte nie zu hören (Bitte des Streams verbraucht: ${game.heyOmiN > K.n0})`);
+      } else if (dank) {
+        weit++;
+        ok(bitte, `Saat ${seed}: »Hey OMI« weit vor der Folge gekauft, die Bitte nie zu hören`);
+      }
+    }
+  }
+  console.log(`  geprüft: ${geprueft.nah}× kurz vor der Folge, ${geprueft.ziel}× knapp vor der Sperre am Ziel, ${geprueft.weit}× weit davor (${weit}× gekauft)`);
+  ok(geprueft.nah >= 4, `nur ${geprueft.nah} Käufe kurz vor einer Folge geprüft`);
+  ok(weit >= 3, `nur ${weit}× »Hey OMI« weit vor einer Folge gekauft (der Prüfstand kauft sie nicht mehr)`);
 }
 
 console.log(`heyomi-test: ${fails ? fails + ' Fehler' : 'alles gut'} (${checks} Prüfungen)`);

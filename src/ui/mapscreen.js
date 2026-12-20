@@ -116,7 +116,9 @@ const UEBER_TEXT = { Fähre: 'mit der Fähre', Autozug: 'mit dem Autozug', Eurot
  * „7.162 km ab Erlensee, per Luftfracht“ (jede Art einmal, der Reihe nach).
  */
 export function wegText(w, ab) {
-  if (w.km < 1) return 'Du bist hier';
+  // (nur im Ort selbst, MapScreen.weg: km 0. Code-Audit 11 R41-W2: Mit „unter 1 km“ stand beim Navi-Ziel schon auf der
+  // Rampe der Ausfahrt „Du bist hier“, das Navi sagte „1000 m“)
+  if (w.km === 0) return 'Du bist hier';
   if (!Number.isFinite(w.km)) return `Kein Weg ${ab}`;
   if (!w.ueber.length) return `${fmtKm(w.km)} Straßenweg ${ab}`;
   const arten = [...new Set(w.ueber.map((sec) => deRoad(sec.de).label))];
@@ -164,8 +166,7 @@ export class MapScreen {
     this.fly = null;
     this.zoom = null;
     this.lastTap = null;
-    const sum = visitSummary(this.save.visits);
-    this.visited = sum.idx;
+    this.visited = visitSummary(this.save.visits).idx;
     s.textContent = '';
     this.root = s;
     this.canvas = el('canvas', 'map-canvas', s);
@@ -173,17 +174,8 @@ export class MapScreen {
     const top = el('div', 'map-top', s);
     const head = el('div', 'map-head', top);
     el('h2', '', head, '🗺️ Karte');
-    const chips = el('div', 'map-chips', head);
-    const chip = (icon, text) => {
-      const c = el('span', 'map-chip', chips);
-      el('span', 'map-chip-icon', c, icon);
-      el('span', '', c, text);
-    };
-    chip('❤️', visitLine(this.save.visits));
-    chip('🌍', sum.countries === 1 ? '1 Land' : `${fmtNum(sum.countries)} Länder`);
-    // aus der Pause die Kilometer dieser Fahrt (wie Pause-Karte und Abspann), sonst alle Fahrten
-    chip('🛣️', fmtOdo(d.odo != null ? d.odo / 1000 : this.save.stats.reiseKm || 0) + ' gefahren');
-    for (const t of badgeTotals()) chip(t.icon, t.text);
+    this.chipsEl = el('div', 'map-chips', head);
+    this.chips(d);
     const back = el('div', 'menu row map-back', top);
     const bb = el('button', 'btn primary', back, '← Zurück');
     bb.type = 'button';
@@ -208,6 +200,55 @@ export class MapScreen {
     this.sel = -1;
     this.badgeV = badgesVersion();
     this.raf = requestAnimationFrame(this.frame);
+  }
+
+  /**
+   * Die Zahlen oben: besuchte Orte, Länder, gefahrene Kilometer und die Abzeichen der Sammlungen (d wie bei mount).
+   * (Code-Audit 11 R39-D1, 20.12.2026: Ein eigener Schritt, damit auch stand sie neu schreibt – nach dem neuen Stand
+   * aus einem anderen Tab zeigte die Karte die neuen Herzen, oben aber noch „3 von 427 Orten“ und die alten Kilometer.)
+   */
+  chips(d) {
+    const chips = this.chipsEl;
+    chips.textContent = '';
+    const sum = visitSummary(this.save.visits);
+    const chip = (icon, text) => {
+      const c = el('span', 'map-chip', chips);
+      el('span', 'map-chip-icon', c, icon);
+      el('span', '', c, text);
+    };
+    chip('❤️', visitLine(this.save.visits));
+    chip('🌍', sum.countries === 1 ? '1 Land' : `${fmtNum(sum.countries)} Länder`);
+    // aus der Pause die Kilometer dieser Fahrt (wie Pause-Karte und Abspann), sonst alle Fahrten
+    chip('🛣️', fmtOdo(d.odo != null ? d.odo / 1000 : this.save.stats.reiseKm || 0) + ' gefahren');
+    for (const t of badgeTotals()) chip(t.icon, t.text);
+  }
+
+  /**
+   * Der Spielstand wurde neu gelesen, während die Karte offen ist (menus.js refresh – main.js nachAnderemTab: ein anderer
+   * Tab hat geschrieben): Startort, Navi des Titels (der Wagen steht jetzt vielleicht in einem anderen Ladepark) und
+   * Besuche an Ort und Stelle übernehmen; Zoom, Ausschnitt und die gewählte Ortskarte bleiben, die zeigt den neuen Stand.
+   * d wie bei mount. (Code-Audit 11 R38-D2, 20.12.2026: Änderte ein anderer Tab den Startort, nannte die offene Karte im
+   * Titel bis zum Schließen den alten Ort „Hier startet der nächste Stream“, Auto und Weg „ab …“ standen dort.)
+   */
+  stand(d) {
+    if (!this.root) return;
+    if (d.save) this.save = d.save;
+    this.nav = d.nav || null;
+    this.start = d.home || HOME;
+    this.pickStart = d.pick || null;
+    this.homeTrip = null;
+    this.visited = visitSummary(this.save.visits).idx;
+    // (… und die Zahlen oben: besuchte Orte, Länder, Kilometer – Code-Audit 11 R39-D1)
+    this.chips(d);
+    this.need = true;
+    // (ruhig: Ist der Ort der offenen Ortskarte aus dem Bild geschoben, flog die Karte sonst mit jedem Schreiben des
+    // anderen Tabs zu ihm zurück – Code-Audit 11 R39-D2)
+    // (der Fokus bleibt auf dem Knopf der Ortskarte, auf dem er stand – „Nächsten Stream hier starten“ oder ×; gibt es
+    // den Startknopf nicht mehr, auf × –, sonst stünde er nach dem neuen Inhalt nirgends: Code-Audit 11 R39-D3)
+    const a = typeof document !== 'undefined' ? document.activeElement : null;
+    const fokus = a && a.parentNode === this.card ? (a.classList.contains('mc-pick') ? '.mc-pick' : '.map-card-x') : null;
+    if (this.sel >= 0) this.select(this.sel, true);
+    if (fokus) (this.card.querySelector(fokus) || this.card.querySelector('.map-card-x'))?.focus({ preventScroll: true });
   }
 
   /**
@@ -455,11 +496,15 @@ export class MapScreen {
   }
 
   // --- Ortskarte ---------------------------------------------------------------------------
-  select(i) {
+  /**
+   * Ortskarte von Ort i zeigen (-1: keine). ruhig: nur ihren Inhalt neu schreiben (stand, ein neuer Spielstand) – die
+   * Karte fliegt dann nicht zum Ort, und die Auswahl pulsiert nicht noch einmal.
+   */
+  select(i, ruhig = false) {
     // nur ein gültiger Ortsindex oder -1 (keine Auswahl): sonst zeichnete jedes Bild die Auswahl an einem Ort ohne Lage
     if (!Number.isInteger(i) || !places[i]) i = -1;
+    if (!ruhig || i !== this.sel) this.selT = 0;
     this.sel = i;
-    this.selT = 0;
     this.need = true;
     const card = this.card;
     card.textContent = '';
@@ -506,7 +551,9 @@ export class MapScreen {
         });
       }
     }
-    // Ort nicht unter der Karte verstecken
+    // Ort nicht unter der Karte verstecken (nicht beim neuen Stand aus einem anderen Tab: Dort bleibt der Ausschnitt, den
+    // der Spieler gewählt hat – Code-Audit 11 R39-D2)
+    if (ruhig) return;
     requestAnimationFrame(() => {
       const r = card.getBoundingClientRect();
       const R = this.root.getBoundingClientRect();

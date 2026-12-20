@@ -20,7 +20,8 @@ import { Arrival } from '../src/world/xxl/plan.js';
 import { cleanHeft, heftOf } from '../src/game/kaugummiheft.js';
 import { FINES } from '../src/data.js';
 import { CHEER } from '../src/game/economy.js';
-import { ACTIONS } from '../src/input.js';
+import { ACTIONS, PAD_BUTTONS } from '../src/input.js';
+import { keyName, padName, setKeyLayout } from '../src/ui/controls.js';
 import { TOUCH_BUTTONS } from '../src/ui/touch.js';
 import { mulberry32, makeStream } from './stream-sim.mjs';
 import { Speech } from '../src/speech.js';
@@ -108,12 +109,12 @@ for (const name of ['Gifhorn', 'Alsfeld', 'Borken (Hessen)']) {
 
 // --- 2. Ein Spiel ohne Grafik für die Runde -----------------------------------------------------------------------------
 /** Ein kleiner Gastgeber: nur, was Kaugummi braucht; alles, was am Rand und im Chat ankommt, steht in log. */
-function host({ name = 'Borken (Hessen)', wallet = 0, money = 10, seed = 7 } = {}) {
+function host({ name = 'Borken (Hessen)', wallet = 0, money = 10, seed = 7, device } = {}) {
   const { sec, a } = echt[name];
   const log = { toast: [], chat: [], money: [], donate: [], cheer: [], wette: [], hold: 0, release: 0 };
   const timers = [];
   const g = {
-    running: true, over: null, tv: null, charging: null, halt: null, funkloch: 0, navi: { stopping: false }, touchUI: false,
+    running: true, over: null, tv: null, charging: null, halt: null, funkloch: 0, navi: { stopping: false }, touchUI: false, device,
     t: 0, money, breakdown: {}, save: { wallet }, player: { x: 9, speed: 0 },
     world: {
       trip: () => ({ section: sec, s: a.s + AUTOMAT.stop.at }), stopping: () => false,
@@ -155,7 +156,7 @@ function runde(nr, opts = {}) {
 {
   const H = host();
   H.step(0.2);
-  ok(H.log.toast.some((x) => x.key === 'kaugummi' && x.text === KG_TEXT.hier), 'daneben stehend: Hinweis am Rand (Taste K)');
+  ok(H.log.toast.some((x) => x.key === 'kaugummi' && x.text === '🍬 Kaugummiautomat: Taste K'), 'daneben stehend: Hinweis am Rand (Taste K)');
   H.g.player.speed = 5;
   ok(!H.kg.offer(), 'fahrend: kein Angebot');
   H.g.player.speed = 0;
@@ -397,6 +398,44 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
   ok(g.over.kaugummi && g.over.kaugummi.runden === 1, `Abspann: ${JSON.stringify(g.over.kaugummi)}`);
   ok(/kaugummi: input\.take\('kaugummi'\)/.test(src('main.js')), 'main.js reicht Taste K ans Spiel');
 }
+// --- 7c. Die Hinweise am Rand nennen die Taste des Geräts (Code-Audit 11 R40-E1, 20.12.2026: „🍬 Kaugummiautomat:
+// Taste K“, „daneben anhalten, dann K“ und „Jedes K eine Ziehung“ standen fest da – auch am Gamepad, das kein K hat
+// (dort zieht RB, der Knopf für BrunnenTV, game.js update), und auf Dvorak, wo die Taste K „T“ heißt).
+// Jeder Hinweis, der eine Taste nennt, nennt eine, die am Gerät des Spielers die Runde startet bzw. zieht.
+{
+  const DVORAK = { KeyK: 't', KeyB: 'x', KeyL: 'n' };
+  const kappen = (device) =>
+    device === 'gamepad'
+      ? Object.keys(PAD_BUTTONS).filter((i) => PAD_BUTTONS[i] === 'kaugummi' || PAD_BUTTONS[i] === 'brunnen').map((i) => padName(+i))
+      : Object.keys(ACTIONS).filter((c) => ACTIONS[c] === 'kaugummi').map(keyName);
+  for (const [lay, L] of [['US', null], ['Dvorak', DVORAK]]) {
+    setKeyLayout(L && new Map(Object.entries(L)));
+    for (const device of [undefined, 'keyboard', 'gamepad']) {
+      const wo = `${lay}, ${device || 'ohne Gerät'}`;
+      const namen = kappen(device);
+      const wort = device === 'gamepad' ? 'Knopf' : 'Taste';
+      // daneben stehend
+      const H = host({ device });
+      H.step(0.2);
+      const hier = H.log.toast.find((x) => x.key === 'kaugummi');
+      ok(hier && namen.some((k) => hier.text === `🍬 Kaugummiautomat: ${wort} ${k}`), `${wo}: Hinweis daneben „${hier && hier.text}“ (erwartet ${wort} ${namen.join('/')})`);
+      // der Tipp vorweg
+      const A = anfahrt({ device });
+      A.fahr(8.5);
+      const vorn = A.log.toast.find((x) => x.key === 'kaugummi' && /daneben anhalten/.test(x.text));
+      ok(vorn && namen.some((k) => vorn.text.endsWith(`daneben anhalten, dann ${k}`)), `${wo}: Tipp vorweg „${vorn && vorn.text}“ (erwartet … dann ${namen.join('/')})`);
+      // das Geschicklichkeitsspiel
+      const O = runde(5, { name: 'Gifhorn', money: 50, device });
+      O.kg.press();
+      O.step(KG.aus + 0.2);
+      O.kg.horn();
+      O.step(1);
+      const mash = O.log.toast.find((x) => /Schnell! Jedes /.test(x.text));
+      ok(mash && namen.some((k) => mash.text.includes(`Jedes ${k} eine Ziehung`)), `${wo}: Geschicklichkeitsspiel „${mash && mash.text}“ (erwartet Jedes ${namen.join('/')})`);
+    }
+  }
+  setKeyLayout(null);
+}
 // --- 7a. Automaten-TV (Graz 14.09.2017): bei der ersten Runde manchmal, in Herrn Schönnbruns Stimme, nie zweimal --------
 {
   ok(AUTOMATEN_TV.text === 'Schöner Automat. Automaten-TV?', 'Automaten-TV nicht im Wortlaut aus Graz');
@@ -503,8 +542,8 @@ const STILL = { bisMuenze: 5.5, luecke: 0.3, runde: 30 };
 // --- 7b. Finden: Tipp vorweg (Chat, Sprachstudio, Rand), Zeichen im Navi und auf der Karte; anhalten muss der Spieler
 // selbst (Besitzer, 14.12.2026: „Am Kaugummi-Automaten soll nicht automatisch gebremst werden.“)
 /** Ein Wagen fährt mit v m/s auf den Automaten zu (Start d0 Meter vor seinem Halt); bremst nur, wenn bremse(t, trip). */
-function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0 } = {}) {
-  const H = host({ name, wallet });
+function anfahrt({ name = 'Borken (Hessen)', d0 = 260, v = 13.9, wallet = 0, device } = {}) {
+  const H = host({ name, wallet, device });
   const { g, a, sec } = H;
   const stopS = a.s + AUTOMAT.stop.at;
   const trip = { section: sec, s: stopS - d0, cur: { sections: [sec] } };

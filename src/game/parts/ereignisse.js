@@ -75,7 +75,8 @@ const elsaTmp = new Vector3();
 /**
  * Elefantenrennen (zwei Lkw nebeneinander): bestellt wird es frühestens first, dann alle every Meter Straße (bei Tempo
  * 130 gut vier bis sechs Minuten), nur mit room Metern Autobahn ohne Ausfahrt voraus; OMI sagt es höchstens alle
- * cool Sekunden an, und nur, wenn es wirklich vor dem Wagen fährt (traffic.js elephantPair).
+ * cool Sekunden an, und nur, wenn es wirklich vor dem Wagen fährt (traffic.js elephantPair). Fährt an seinem Platz
+ * gerade ein anderes Muster (traffic.js clearAt), kommt es retry Meter später.
  */
 /** Blitzer: Zonenende so weit hinter der Bestellung. */
 const BLITZER_END = 1300;
@@ -84,7 +85,7 @@ const BLITZER_END = 1300;
  * Meter später noch einmal versucht.
  */
 export const ROADSIDE = { after: 100, retry: 400 };
-export const ELEFANT = { first: [6000, 9000], every: [9000, 14000], room: 1500, cool: 240 };
+export const ELEFANT = { first: [6000, 9000], every: [9000, 14000], room: 1500, cool: 240, retry: 500 };
 /** Die rechteste befahrbare Spur unserer Richtung (Mitte, m), ohne Ein- und Ausfädelstreifen. */
 function rechteSpur(p) {
   let r = -Infinity;
@@ -123,6 +124,10 @@ export const FACTS = {
   steht: (g) => g.player.kmh < 3 && !g.tv && !g.charging && !g.automat,
   laden: (g) => !!g.charging,
   tv: (g) => !!g.tv,
+  // amziel: die Folge läuft am erreichten Navi-Ziel – nicht unterwegs (Taste B) und nicht am Brunnen des Zwischenstopps
+  // (beide way: Die Runde läuft weiter, das Ziel steht noch im Navi). (Code-Audit 11 R38-D1, 20.12.2026: „Brunnen
+  // gesichtet, Ziel erreicht, alles richtig gemacht“ kam in rund jeder fünften Folge unterwegs.)
+  amziel: (g) => !!g.tv && !g.tv.way,
   folge2: (g) => !!g.tv && g.tv.n >= 2,
   wende: (g) => !!g.navi.wende,
   siegen: (g) => !!g.navi.target && g.navi.target.special === 'siegen',
@@ -133,6 +138,8 @@ export const FACTS = {
   durchsage: (g) => g.t - g.said.t < 20,
   kassandra: (g) => g.t - g.said.t < 20 && g.said.voice === 'kassandra',
   donnerstag: (g) => new Date(g.streamT ?? Date.now()).getDay() === 4,
+  // (keindonnerstag: an jedem anderen Tag – „Und das ist nicht mal Donnerstag“, Code-Audit 11 R40-C3)
+  keindonnerstag: (g) => new Date(g.streamT ?? Date.now()).getDay() !== 4,
   // … und für die Running Gags (gags.js): gleich ein Ort liegt kurz voraus auf dem Weg (der Geo-Tracker nennt ihn) ·
   // glotz die Zuschauerzahl steht (kein Funkloch; das Glotzometer nennt sie) · faehrt der Wagen rollt (die Paketsuche)
   gleich: (g) => !!g.gags.nextTown(),
@@ -206,6 +213,16 @@ export const FACTS = {
   // Sattelitenschüssel hoffentlich dicht hält macht nur Sinn, wenn die Sattelitenschüssel schon gekauft wurde.“)
   starlink: (g) => !!g.up?.starlink,
   konfetti: (g) => !!g.up?.konfetti,
+  // … und für den Chat der Zwischenstopp-Abstimmung (zwischenstopp.js ZWISCHEN_TEXT.chat): uneinig – im Chat hat schon
+  // für mindestens zwei Brunnen jemand gestimmt (Code-Audit 11 R40-C2)
+  uneinig: (g) => !!g.zwVote && g.zwVote.stimmen.filter((k) => k > 0).length >= 2,
+  // … und für den Jubel über den Zuschauerrekord (CHAT.record), der die Zahl von heute mit einer früheren vergleicht:
+  // „Heute mehr!“ als 6.500 nur darüber, „Knacken wir das?“ (16.174, Gamescom) und „Da geht noch was“ (30.995, Rastatt)
+  // nur darunter. (Code-Audit 11 R41-D1, 20.12.2026: Der erste Rekord kommt bei 600 bis 1.000 Zuschauern, jeder spätere
+  // erst über der Spitze eines Raids, rund 50.000 – beide Male stimmte eine der Zeilen nicht)
+  ueber6500: (g) => g.viewers > 6500,
+  unter16174: (g) => g.viewers < 16174,
+  unter30995: (g) => g.viewers < 30995,
 };
 /**
  * Das Ortsgedächtnis des Chats (EreignissePart.ortChat): Ist der Chat gerade dran, erinnert er sich mit dem Anteil
@@ -287,7 +304,9 @@ export class EreignissePart {
       // Tempo und Uhrzeit im Moment des Blitzes festhalten (danach wird meist gebremst)
       const kmh = Math.round(p.kmh);
       const clock = fmtClock(this.clock);
-      this.later(0.6, () => {
+      // (das Bußgeld steht mit dem Blitz fest: Endet der Stream in den 0,6 s – aus der Pause, mit dem letzten Rempler –,
+      // bucht end() es noch, und der Zwischenstand zählt es mit, Game.laterGeld; Code-Audit 11 R37-G1)
+      this.laterGeld(0.6, -BUSSGELD.blitzer, () => {
         this.fine(BUSSGELD.blitzer, 'Bußgeld');
         this.ui.photo(kmh, clock, limit);
       });
@@ -511,6 +530,20 @@ export class EreignissePart {
   }
 
   /**
+   * Darf ein Zuschauer jetzt „Hey OMI“ kaufen (AKTIONEN heyomi)? Die drei Bitten kommen je einmal im Stream, danach
+   * bittet niemand mehr; keine, solange eine gekaufte Durchsage noch wartet (zwei bezahlte in derselben Lücke, und eine
+   * verfällt ungehört) – und keine kurz vor einer Folge BrunnenTV: Die Bitte spricht wie jede Durchsage nicht kurz vor
+   * dem Brunnen (dsQuiet, DS.goal) und nie in die Folge, beginnt die, entfällt sie (extraDurchsage). Wie die Hymne
+   * bekommt sie mindestens HYMNE_VOR_FOLGE Sekunden dafür. (Code-Audit 11 R42-S1, 20.12.2026: Zwölf Sekunden vor der
+   * Folge gekauft, dankte James für »Hey OMI«, die Bitte des Streams war verbraucht – und sie war nie zu hören.)
+   */
+  heyOmiKaufbar() {
+    if (this.heyOmiN >= HEY_OMI.length || this.ds.pending || this.ds.extra) return false;
+    if (this.folgeIn() < HYMNE_VOR_FOLGE) return false;
+    return !this.navi.target || this.navi.driveSecs() >= DS.goal + HYMNE_VOR_FOLGE;
+  }
+
+  /**
    * „Hey OMI“ (AKTIONEN heyomi, HEY_OMI; Besitzer, 08.12.2026): Eine Sprachdurchsage bittet OMI um Wärme, und OMI hört
    * aufs Wort wie Nomi im NIO 2024. Die Bitte ist eine Durchsage außer der Reihe (extraDurchsage), OMI antwortet, sobald
    * sie verklungen ist (nie mitten hinein; verdrängt, gar nicht), und danach ist es auf dem Mittelbildschirm warm
@@ -650,9 +683,10 @@ export class EreignissePart {
     // 4242 des Wololo-Prüfstands, 19.12.2026)
     if (T.trunk <= 0 && p.s > 2000 && !this.tv && !this.charging && !this.automat && !this.halt && !this.navi.stopping) {
       T.trunk = rand(140, 220);
-      // („Hey OMI“ hat drei Bitten, jede einmal im Stream: Danach bittet niemand mehr; und keine, solange eine gekaufte
-      // Durchsage noch wartet – zwei bezahlte in derselben Lücke, und eine verfällt ungehört)
-      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || (this.heyOmiN < HEY_OMI.length && !this.ds.pending && !this.ds.extra))));
+      // („Hey OMI“ nur, wenn die Bitte noch sprechen kann: heyOmiKaufbar. Der Megafon-Wunsch ebenso nicht kurz vor einer
+      // Folge – wie die Hymne mindestens HYMNE_VOR_FOLGE Sekunden davor: Er spricht nie in sie, wartet hinter ihr und
+      // verfiel dort nach seiner Frist bezahlt und ungehört. Code-Audit 11 R43-D4, 20.12.2026)
+      const a = pick(AKTIONEN.filter((x) => (!x.needs || this.up[x.needs]) && (x.id !== 'heyomi' || this.heyOmiKaufbar()) && (x.id !== 'megafon' || this.folgeIn() >= HYMNE_VOR_FOLGE)));
       const name = viewerName();
       this.donate(name, a.price, a.name, { label: 'Aktionen' });
       this.eco.cheer('funny');
@@ -682,11 +716,14 @@ export class EreignissePart {
         this.later(Math.max(1, this.said.end + DS.quiet - this.t), () => {
           // hat inzwischen eine Szene begonnen (Folge, Ladestopp), entfällt er: Dort spricht nur die Szene
           if (this.tv || this.charging || this.automat) return;
-          this.audio.megafon();
           // Mini Adam ruft den Wunsch durchs Megafon – mit seiner Stimme
           let line = null;
-          // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt)
-          const dur = this.speech.say(text, 'adam', { stale: 30, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
+          // (gekauft: Er wartet länger als das Übliche, STALE.sonst, bevor er verfällt. Das Megafon klingt mit dem Satz,
+          // wenn er dran ist – opts.gong, wie OMIs Gong und der Zweiklang des Studios. Code-Audit 11 R43-D3, 20.12.2026:
+          // Es klang beim Einreihen, mitten in einen Satz von OMI oder dem Studio, und kurz vor einer Folge gekauft gut
+          // 25 s vor dem Wunsch, der hinter der Folge wartete – oder ganz ohne ihn, wenn er dort verfiel.)
+          const gong = { sec: 0, ton: () => this.audio.megafon() };
+          const dur = this.speech.say(text, 'adam', { stale: 30, gong, onStart: (dd) => (line = this.ui.megafon(text, dd + 1, name)), onDrop: () => line && (line.t = 0) });
           if (!dur) return;
           this.voiceUntil = Math.max(this.voiceUntil, this.t + dur + 0.6);
         });
@@ -763,7 +800,8 @@ export class EreignissePart {
     const ab = !this.offAutobahn && this.world.trip().section.kind === 'ab' && (!nx || nx.dist > ELEFANT.room);
     if (ab && p.s > this.S.elefant) {
       this.S.elefant = p.s + rand(ELEFANT.every[0], ELEFANT.every[1]);
-      this.traffic.elefantenrennen(p.s);
+      // (fährt dort gerade ein anderes Muster, kommen sie etwas später: traffic.js clearAt, Audit 11, R36-V1)
+      if (!this.traffic.elefantenrennen(p.s)) this.S.elefant = p.s + ELEFANT.retry;
     }
     if (ab && this.t >= this.elefantT && elephantPair(this.traffic.cars, p.s)) {
       this.elefantT = this.t + ELEFANT.cool;

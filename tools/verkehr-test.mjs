@@ -352,6 +352,51 @@ const bauWege = {};
   Object.assign(bauWege, { wege: Object.keys(wege).length, ohne });
 }
 
+// --- Ein Muster räumt kein anderes ab (Audit 11, R36-V1, 20.12.2026) ------------------------------------------------
+// Elefantenrennen, Kolonne und Schwertransport räumen sich ihren Platz voraus frei (clearAt). Bis dahin räumten sie
+// alles ab, was dort fuhr: das Elefantenrennen den Schwertransport samt Begleitfahrzeug (im Labor 460 m vor Mini Adam),
+// Wohnmobile einer Kolonne, die Kolonne einen der beiden Elefanten. Hier steht in der Mitte jedes Platzes, den eines
+// räumt, auf jeder seiner Spuren ein Wagen jeder Rolle – er bleibt, und das Muster kommt nicht (null); ein gewöhnlicher
+// Wagen dort wird abgeräumt, und das Muster kommt (Gegenprobe). Dazu statisch: Abgeräumt wird nur in reset, update
+// und clearAt – ein neuer Weg, Wagen wegzunehmen, fällt auf. Am Stand davor: 31 Fehler.
+const raeumt = { lagen: 0 };
+{
+  const { Traffic, KMH } = await import('../src/world/traffic.js');
+  const PLATZ = { elefantenrennen: [420, [2, 3]], kolonne: [536, [3]], schwertransport: [650, [2, 3]] };
+  const ROLLEN = [['schwer', 'schwer'], ['begleit', 'begleit'], ['wohnmobil', 'kolonne'], ['lkw', 'elefant'], ['polizei', 'polizei'], ['sport', 'draengler']];
+  const lage = (name, lane, kind, behavior) => {
+    const tr = new Traffic({ add() {} });
+    tr.reset();
+    const P = { s: 5000, x: -1.875, speed: 30, v: 30, len: 4.7, w: 1.9 };
+    tr.passive = true; // (kein Nachschub im ersten Bild: auf der Straße steht nur, was die Lage stellt)
+    tr.update(1 / 30, 10, P, { difficulty: 0, leftOpen: false, rain: 0 });
+    tr.passive = false;
+    const c = tr.spawn(P.s + PLATZ[name][0], lane, { kind, speed: 80 * KMH, behavior });
+    const neu = tr[name](P.s);
+    return { bleibt: tr.cars.includes(c), neu: Array.isArray(neu) };
+  };
+  for (const name of Object.keys(PLATZ)) {
+    for (const lane of PLATZ[name][1]) {
+      for (const [kind, behavior] of ROLLEN) {
+        raeumt.lagen++;
+        const r = lage(name, lane, kind, behavior);
+        ok(r.bleibt && !r.neu, `${name} räumt ${behavior} auf Spur ${lane} ${PLATZ[name][0]} m voraus ab (bleibt: ${r.bleibt}, Muster kommt: ${r.neu})`);
+      }
+      const g = lage(name, lane, 'kompakt', 'normal');
+      ok(!g.bleibt && g.neu, `Gegenprobe: ${name} räumt einen gewöhnlichen Wagen auf Spur ${lane} nicht ab (bleibt: ${g.bleibt}) oder kommt nicht (${g.neu})`);
+    }
+  }
+  let methode = '';
+  const nehmen = new Set();
+  for (const z of readFileSync(new URL('../src/world/traffic.js', import.meta.url), 'utf8').split('\n')) {
+    const m = /^ {2}([a-zA-Z_]\w*)\(.*\) \{$/.exec(z);
+    if (m) methode = m[1];
+    if (/this\.releaseVehicle\(/.test(z)) nehmen.add(methode);
+  }
+  const fremd = [...nehmen].filter((m) => !['reset', 'update', 'clearAt'].includes(m));
+  ok(!fremd.length && nehmen.has('clearAt'), `Traffic nimmt Wagen weg, ohne über clearAt zu gehen: ${fremd.join(', ') || '(clearAt fehlt)'}`);
+}
+
 // --- Auftauchen und Ausfahrt (zweites Audit M4, M5) -----------------------------------------------------------------
 // Neue Autos wachsen in APPEAR Sekunden aus der Straße, statt aus dem Nichts aufzutauchen; der erste Verkehr einer
 // Autobahn (populate) steht gleich ganz da. Ist der Spieler schon auf der Ausfahrt (passive), bremst niemand mehr vor
@@ -556,6 +601,6 @@ const ende = {};
   }
 }
 
-console.log(`Verkehr: Rücklicht ${LIGHTS.tail.join(' … ')}, Bremslicht ${LIGHTS.brake}; Bremslicht in der Kolonne ${J.flips} Wechsel in 20 s (${(J.lit * 100).toFixed(0)} % an); Elefantenrennen nur echt (${ELEPHANTS.near}–${ELEPHANTS.far} m voraus, höchstens ${ELEPHANTS.side} m versetzt), alle ${ELEFANT.every.map((m) => m / 1000).join('–')} km bestellt, Ansage höchstens alle ${ELEFANT.cool} s, Ende nach Spielzeit (${real.mid} → ${real.end}), Polizei nie vor dem Beginn der Autobahn; ${bauWege.wege} Wege, Fahrzeuge einzusetzen, keiner auf einer Spur, die eine Baustelle sperrt; Ende der Autobahn: in 16 Keimen mit Verkehr auf der Rampe (60 km/h: ${ende[60]}, 50 km/h: ${ende[50]}) fährt niemand durch den Spieler; ein Wagen dicht hinter ihm bleibt hinter ihm (ohne rampe fährt er in ${ende.ohne} von 4 Keimen durch ihn), Auffahren auf einen Lkw rempelt in ${ende.crash} von 4`);
+console.log(`Verkehr: Rücklicht ${LIGHTS.tail.join(' … ')}, Bremslicht ${LIGHTS.brake}; Bremslicht in der Kolonne ${J.flips} Wechsel in 20 s (${(J.lit * 100).toFixed(0)} % an); Elefantenrennen nur echt (${ELEPHANTS.near}–${ELEPHANTS.far} m voraus, höchstens ${ELEPHANTS.side} m versetzt), alle ${ELEFANT.every.map((m) => m / 1000).join('–')} km bestellt, Ansage höchstens alle ${ELEFANT.cool} s, Ende nach Spielzeit (${real.mid} → ${real.end}), Polizei nie vor dem Beginn der Autobahn; kein Muster räumt ein anderes ab (${raeumt.lagen} Lagen); ${bauWege.wege} Wege, Fahrzeuge einzusetzen, keiner auf einer Spur, die eine Baustelle sperrt; Ende der Autobahn: in 16 Keimen mit Verkehr auf der Rampe (60 km/h: ${ende[60]}, 50 km/h: ${ende[50]}) fährt niemand durch den Spieler; ein Wagen dicht hinter ihm bleibt hinter ihm (ohne rampe fährt er in ${ende.ohne} von 4 Keimen durch ihn), Auffahren auf einen Lkw rempelt in ${ende.crash} von 4`);
 console.log(fails ? `${fails} FEHLER (${checks} Prüfungen)` : `verkehr-test: alles grün (${checks} Prüfungen)`);
 process.exit(fails ? 1 : 0);

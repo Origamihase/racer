@@ -354,7 +354,15 @@ export class StreamPart {
         const v = randInt(CREW.cheer[0], CREW.cheer[1]);
         this.donate(name, v, '', { line: fillTemplate(CREW_LINES.cheer, { name, betrag: fmtCent(v) }) });
       } else this.donate(name, randInt(CREW.gift[0], CREW.gift[1]), '');
-      this.later(1.4, () => this.chat(pick(chance(0.5) ? CREW_LINES.knolliJubel : CREW_LINES.danke), chance(0.5) ? name : viewerName()));
+      this.later(1.4, () => {
+        const jubel = chance(0.5);
+        const line = pick(jubel ? CREW_LINES.knolliJubel : CREW_LINES.danke);
+        // (seinen Jubel schreibt er oft selbst, den Dank an ihn nie – der kommt dann von einem Zuschauer, dessen Name der
+        // Zufall des Chats würfelt: So zieht das übrige Spiel so viel aus Math.random wie bisher. Code-Audit 11 R40-C1,
+        // 20.12.2026: In jedem vierten Fall schrieb König Knolli selbst „Danke, König Knolli! 👑“)
+        const er = chance(0.5);
+        this.chat(line, er && jubel ? name : er ? viewerNameAt(Math.floor(this.chatRnd() * 9973)) : viewerName());
+      });
     }
     if (T.mod <= 0) {
       T.mod = M(CREW.modEvery);

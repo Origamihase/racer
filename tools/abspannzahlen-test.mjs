@@ -112,6 +112,8 @@ for (const S of STREAMS) {
   // a) Klasse im Quelltext: Jede Spende, die später kommt (later … donate), ist laterGeld – außer, ihr Betrag steht
   //    erst mit der Zahlung fest oder sie hängt an etwas, das erst noch geschehen muss (dann steht der Grund dabei)
   const AUSNAHMEN = [/laneDonation\(\)/, /gt\.openAt = g\.t/];
+  const ABZUG_AUSNAHMEN = [/KNOELLCHEN\.toast/];
+  let abzuege = 0;
   const dateien = [];
   const walk = (dir) => {
     for (const e of readdirSync(new URL(dir, import.meta.url), { withFileTypes: true })) {
@@ -129,13 +131,20 @@ for (const S of STREAMS) {
       let i = m.index + m[0].length;
       for (; i < text.length && tiefe > 0; i++) tiefe += text[i] === '(' ? 1 : text[i] === ')' ? -1 : 0;
       const arg = text.slice(m.index, i);
+      const zeile = text.slice(0, m.index).split('\n').length;
+      // (ebenso ein Abzug, den das Bild schon gezeigt hat – Code-Audit 11 R37-G1: das Bußgeld nach dem Blitz; die eine
+      // Ausnahme: das Knöllchen, dessen Hinweis am Rand erst mit dem Abzug kommt)
+      if (/\bfine\(/.test(arg)) {
+        abzuege++;
+        ok(ABZUG_AUSNAHMEN.some((r) => r.test(arg)), `${f.slice(3)}:${zeile}: Abzug über later statt laterGeld – endet der Stream vorher, bucht ihn niemand`);
+      }
       if (!/\bdonate\(/.test(arg)) continue;
       spaeter++;
-      const zeile = text.slice(0, m.index).split('\n').length;
       ok(AUSNAHMEN.some((r) => r.test(arg)), `${f.slice(3)}:${zeile}: Spende über later statt laterGeld – endet der Stream vorher, bucht sie niemand`);
     }
   }
   ok(spaeter === AUSNAHMEN.length, `${spaeter} Spenden über later, erwartet die ${AUSNAHMEN.length} Ausnahmen`);
+  ok(abzuege === ABZUG_AUSNAHMEN.length, `${abzuege} Abzüge über later, erwartet die ${ABZUG_AUSNAHMEN.length} Ausnahme`);
 
   // b) Ankunft am Ziel: die Rundenzeile, eine Sekunde später „Stream beenden“ (und vorher der Zwischenstand)
   let geprueft = 0;
@@ -163,7 +172,7 @@ for (const S of STREAMS) {
     if (offen > 0.005) geprueft++;
     ok(gebucht === soll, `Keim ${seed}: Ortsspenden der Ankunft ${soll / 100} €, im Abspann ${gebucht / 100} € („${rechnung().text}“, beim Ende standen ${offen.toFixed(2)} € aus)`);
     ok(Math.round(zw.money * 100) === Math.round(o.money * 100), `Keim ${seed}: Zwischenstand ${zw.money} €, Abspann ${o.money} €`);
-    ok(!g.queue.some((q) => q.geld > 0), `Keim ${seed}: Nach dem Ende steht noch Geld in der Warteschlange`);
+    ok(!g.queue.some((q) => q.geld), `Keim ${seed}: Nach dem Ende steht noch Geld in der Warteschlange`);
   }
   ok(geprueft >= 2, `Nur ${geprueft} Streams endeten, während Ortsspenden ausstanden (der Fall prüft nichts)`);
 
@@ -202,7 +211,25 @@ for (const S of STREAMS) {
     ok(Math.round(o.money * 100) === Math.round(g.money * 100), `Ende im selben Bild (${reason}): Abspann ${o.money} €, Kasse danach ${Math.round(g.money * 100) / 100} €`);
     ok(Math.round(zw.money * 100) === Math.round(o.money * 100), `Ende im selben Bild (${reason}): Zwischenstand ${zw.money} €, Abspann ${o.money} €`);
   }
-  console.log(`3. Geld nach dem Ende: ${dateien.length} Dateien, ${spaeter} Spenden über later (Ausnahmen mit Grund); ${geprueft} Streams endeten mit ausstehenden Ortsspenden; Ende und Zahlung im selben Bild`);
+  // e) geblitzt, gleich danach endet der Stream – aus der Pause („Stream beenden“) oder mit dem letzten Rempler (Code-Audit
+  //    11 R37-G1, 20.12.2026: Das Bußgeld kam 0,6 s nach dem Blitz über later, und der Abspann buchte es nie)
+  for (const [reason, nach] of [['quit', 0], ['quit', 0.3], ['werkstatt', 0.5]]) {
+    const sim = makeStream({ driver: DRIVERS.mittel, seed: 7, endless: true });
+    const g = sim.game;
+    sim.step(60);
+    const vorher = Math.round(g.money * 100);
+    g.passCamera(true, () => {}, 120);
+    if (nach) sim.step(nach);
+    const zw = g.interim();
+    g.end(reason);
+    const o = g.over;
+    const k = `Blitz, ${nach} s danach Ende (${reason})`;
+    ok(o.stats.photos === 1 && o.breakdown['Bußgeld'] === -100, `${k}: ${o.stats.photos} Blitz, im Abspann unter Bußgeld ${o.breakdown['Bußgeld'] ?? 0} €`);
+    ok(Math.round(o.money * 100) === vorher - 10000, `${k}: Abspann ${o.money} €, vor dem Blitz ${vorher / 100} €`);
+    ok(Math.round(zw.money * 100) === Math.round(o.money * 100), `${k}: Zwischenstand ${zw.money} €, Abspann ${o.money} €`);
+    ok(!g.queue.some((q) => q.geld), `${k}: Nach dem Ende steht noch Geld in der Warteschlange`);
+  }
+  console.log(`3. Geld nach dem Ende: ${dateien.length} Dateien, ${spaeter} Spenden und ${abzuege} Abzug über later (Ausnahmen mit Grund); ${geprueft} Streams endeten mit ausstehenden Ortsspenden; Ende und Zahlung im selben Bild`);
 }
 
 console.log(`${checks - fails}/${checks} Prüfungen bestanden`);

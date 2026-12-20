@@ -39,7 +39,7 @@ import { Input, stepTimes, menuPadState } from './input.js';
 import { TouchControls, TOUCH_BUTTONS } from './ui/touch.js';
 import { driveSettings, playerOptions, IS_TOUCH } from './ui/drive-settings.js';
 import { speicherAnzeige, speicherToast } from './ui/speicherhinweis.js';
-import { showDriveHint, driveHintTick } from './ui/drive-hint.js';
+import { showDriveHint, driveHintTick, kurzTipp } from './ui/drive-hint.js';
 import { Jolt } from './fx/jolt.js';
 import { TeslaDamage } from './models/damage-fx.js';
 import { CabinDamage } from './cockpit/damage-cabin.js';
@@ -51,6 +51,7 @@ import { CHASSIS } from './game/chassis.js';
 import { Fahrbahn } from './game/fahrbahn.js';
 import { bridgesOf } from './world/xxl/bridges.js';
 import { Pickups } from './game/pickups.js';
+import { zweiklang } from './game/studio.js';
 import { UI, hudTacho } from './ui/ui.js';
 import { Menus } from './ui/menus.js';
 import { bindFullscreenKey, onFullscreenChange } from './ui/fullscreen.js';
@@ -254,12 +255,16 @@ const cabinDamage = new CabinDamage(cockpit, tesla.damageHooks);
 // Facecam (unten links in der Cockpit-Ansicht): eigenes kleines Studio mit eigenem Mini Adam am gleichen Lenkrad
 const facecam = new Facecam();
 facecam.setWheel(tesla.adam.wheel.m, tesla.adam.wheel.r);
+// Cockpit und Facecam nehmen das Umgebungsbild des Himmels, vom ersten Bild an und nach jedem Wetterwechsel – beide über
+// denselben Weg. (Code-Audit 11 R43-L1, 20.12.2026: Anfangs bekam es nur das Cockpit; die Facecam erst beim ersten
+// Wetterwechsel, sky.updateEnv. Bis dahin fehlte ihrem Mini Adam das Himmelslicht auf Augen und Plüsch, und dann
+// übersetzte three.js mitten in der Fahrt fünf Programme neu – ein Ruckler, den das Aufwärmen verhindern soll.)
 // (ohne Farbpuffer in Gleitkomma gibt es kein Umgebungsbild: world/sky.js updateEnv)
-cockpit.scene.environment = sky.envTarget ? sky.envTarget.texture : null;
 sky.onEnv = (tex) => {
   cockpit.scene.environment = tex;
   facecam.scene.environment = tex;
 };
+sky.onEnv(sky.envTarget ? sky.envTarget.texture : null);
 // Verlauf der Straße: Die Welt entwirft ihn aus der Karte (MapPlanner) für die Abschnitte ihrer Fahrt (courseTrip =
 // xxl.trip, siehe xxlStart): Autobahn, Landstraße und Ortszufahrt biegen und steigen, wie die Karte sie zeigt; rund um
 // Ausfahrten, Einfädelpunkte und Enden bleibt es gerade.
@@ -483,7 +488,9 @@ const uiFacade = {
   jobDone: (text) => ui.jobDone(text),
   wette: (row) => ui.wette(row),
   photo: (kmh, clock, limit) => requestPhoto({ kmh, clock, limit }),
-  brunnenTV: (n, name, rubrik) => ui.brunnenTV(n, name, rubrik),
+  // (logo: der Name der Sendung in einer Sprachversion, „FountainTV“ – Code-Audit 11 R37-B1: Die Fassade reichte ihn
+  // nicht weiter, die Bauchbinde sagte in den USA, England, Irland und Kanada immer „BrunnenTV“)
+  brunnenTV: (n, name, rubrik, logo) => ui.brunnenTV(n, name, rubrik, logo),
   brunnenAntwort: (t, d, l) => ui.brunnenAntwort(t, d, l),
   wertung: (w, t) => ui.wertung(w, t),
 };
@@ -664,6 +671,8 @@ const menus = new Menus(app, {
       Object.assign(save, fresh);
     });
     settings = save.settings;
+    // (im Titel: der Startort des neuen Spielstands, der Wagen in dessen Ladepark – titelStart, R36-M1)
+    titelStart();
     applyCosmetics();
     applySettings();
   },
@@ -700,7 +709,12 @@ function applySettings(key) {
   audio.setEnabled(settings.sound);
   speech.enabled = settings.speech;
   speech.volume = settings.speechVolume * settings.volume;
-  if (!settings.speech) speech.stopAll();
+  // (nur, wenn die Sprachausgabe gerade ausgeschaltet wird – oder alle Einstellungen gelten, key fehlt –, nicht bei jeder
+  // anderen Einstellung, solange sie aus ist: Ohne Stimme läuft die Warteschlange mit Untertiteln weiter, speech.js.
+  // Code-Audit 11 R35-D1, 20.12.2026: Mit Sprache aus warf die Taste C (Chat) oder M (Ton) in der Fahrt, und jeder
+  // Regler in der Pause, die ganze Warteschlange weg – die Navi-Durchsage, die immer kommt, OMIs Akku-Warnung samt
+  // Angebot – und mitten in einer Folge BrunnenTV galt die Sprachausgabe als frei)
+  if (!settings.speech && (!key || key === 'speech')) speech.stopAll();
   ui.setChat(settings.chat);
   ui.setFacecam(settings.facecam !== false);
   if (!key || key === 'quality') {
@@ -909,7 +923,7 @@ function toDrive() {
   restartTips();
   // beim ersten Start auf diesem Gerät „So steuerst du“, danach der kurze Tipp
   if (!showDriveHint(ui, input.lastDevice, driveSettings(settings))) {
-    ui.toast(matchMedia('(pointer: coarse)').matches ? 'Tipp: ◀ ▶ lenken · Strom und Bremse rechts · 🎥 Kamera' : 'Tipp: ← → lenken · ↑ Strom · ↓ Bremse · V Kamera', 'info');
+    ui.toast(matchMedia('(pointer: coarse)').matches ? 'Tipp: ◀ ▶ lenken · Strom und Bremse rechts · 🎥 Kamera' : kurzTipp(input.lastDevice), 'info');
   }
   // ging der Grafik-Kontext in der Startszene verloren, fährt der Spieler nicht ohne Bild los (ctxLost)
   if (ctxLost) pause();
@@ -1568,7 +1582,7 @@ function step(dt, { render = true, t } = {}) {
   // ohne Ton stumm; in der Pause spielt es weiter, ein Lied, das noch vor der Pause auf seine Ansage wartete, wartet
   // mit ihr: radio.js update – eins, das in der Pause gewählt wird, beginnt gleich: radioCycle)
   radio.cueNext = (game.running && !paused) || imAbspann();
-  radio.update(dt, { sound: settings.sound, duck: game.radioDuck || (imAbspann() && performance.now() < abspannBis), gain: settings.radioVolume * settings.volume, paused: frozen });
+  radio.update(dt, { sound: settings.sound, duck: radioLeise(), gain: settings.radioVolume * settings.volume, paused: frozen });
   audio.update(dt, {
     // (unter einem Dach trommelt kein Regen auf den Wagen)
     speed: p.speed, throttle: p.throttle, rain: w * (1 - dachCover), sirenLevel: game.sirenLevel || 0, inCabin: cockpitOn, paused: frozen || state === 'over',
@@ -1743,18 +1757,29 @@ function nachAnderemTab(vorher) {
   // (der Shop ist auch aus dem Abspann offen, und der Abspann zeigt das Guthaben: Audit 11 R14-Z2, 19.12.2026 – dort
   // blieb beides beim alten Stand, „0,00 €“ im Shop bei 77 € im Speicher)
   if (state !== 'title' && state !== 'over') return;
-  if (state === 'title') {
-    const zuvor = save.startNext;
-    const k = upcomingStart(save);
-    if (save.startNext !== zuvor) tabs.write();
-    if (k !== startId) {
-      startId = k;
-      xxlStart(true);
-    }
-  }
+  titelStart();
   if (gezeigt() === vorher) return;
   applyCosmetics();
-  for (const name of ['title', 'shop', 'over']) menus.refresh(name);
+  // (… und die große Karte, offen über dem Titel oder dem Abspann: Startort, Wagen und Besuche – Code-Audit 11 R38-D2)
+  for (const name of ['title', 'shop', 'over', 'karte']) menus.refresh(name);
+}
+
+/**
+ * Steht der Titel, beginnt der nächste Stream dort, wo der Spielstand jetzt sagt (zieht einen, wenn er keinen nennt, und
+ * schreibt nur dann), und der Wagen steht in dessen Ladepark – nach jedem Ersetzen des Spielstands: ein anderer Tab hat
+ * ihn geschrieben (nachAnderemTab) oder „Spielstand zurücksetzen“ hier. (Code-Audit 11 R36-M1, 20.12.2026: Nach dem
+ * Zurücksetzen im Titel sagte er „Start Erlensee“, der Wagen stand weiter im Ladepark des alten Startorts, die Karte
+ * nannte diesen „Hier startet der nächste Stream“ – „Losfahren“ begann in Erlensee.)
+ */
+function titelStart() {
+  if (state !== 'title') return;
+  const zuvor = save.startNext;
+  const k = upcomingStart(save);
+  if (save.startNext !== zuvor) tabs.write();
+  if (k !== startId) {
+    startId = k;
+    xxlStart(true);
+  }
 }
 
 /** Start: Welt der Titelfahrt, Shader, Titel (die Marken ma:… messen die Ladezeit). */
@@ -1827,6 +1852,16 @@ function imAbspann() {
 }
 let abspannText = null;
 let abspannBis = 0;
+/**
+ * Leiser mit dem Autoradio (radio.update duck): im Stream Game.radioDuck; im Abspann, solange die Sprachausgabe spricht
+ * – die Liedansage, die Antwort der Stadtpolizei nach einer Verhaftung –, und kurz nach einer Liedansage (abspannBis),
+ * wie im Stream (Audit 11 R5-U1: speech.busy). (Code-Audit 11 R41-Z2, 20.12.2026: Im Abspann galt nur abspannBis, eine
+ * Frist auf der Wanduhr ab dem Einreihen einer Liedansage: Die Antwort der Stadtpolizei lief über das Radio in voller
+ * Lautstärke.)
+ */
+function radioLeise() {
+  return game.radioDuck || (imAbspann() && (!!speech.busy || performance.now() < abspannBis));
+}
 function abspannAnsage(id, done = null, tuned = radio.tuned) {
   // (aus einem älteren Umschalten – done der Abschlussansage, die das Weiterschalten gerade zurückzieht: nichts mehr
   // ansagen, Game.onRadio)
@@ -1839,8 +1874,6 @@ function abspannAnsage(id, done = null, tuned = radio.tuned) {
   if (!list) return void done?.();
   setTimeout(() => {
     if (!imAbspann() || radio.tuned !== tuned) return void done?.();
-    audio.tone?.(659.25, 0.16, 'sine', 0.05);
-    audio.tone?.(523.25, 0.24, 'sine', 0.05, 0.13);
     const text = list[Math.floor(Math.random() * list.length)];
     let fertig = false;
     const end = () => {
@@ -1848,7 +1881,7 @@ function abspannAnsage(id, done = null, tuned = radio.tuned) {
       fertig = true;
       done?.();
     };
-    const dur = speech.say(text, 'sprachstudio', { priority: true, stale: 8, onDrop: end, onEnd: end });
+    const dur = speech.say(text, 'sprachstudio', { priority: true, stale: 8, gong: zweiklang(audio), onDrop: end, onEnd: end });
     if (!dur) return void end();
     abspannText = text;
     abspannBis = performance.now() + (dur + 0.8) * 1000;

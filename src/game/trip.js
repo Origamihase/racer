@@ -1234,6 +1234,7 @@ export class Trip {
    * ihren Wegen ändert sich nichts.
    * Für die Wahl naher Ziele (WorldNavi.candidates): Nur so zählt mit, was schon festliegt – etwa der Weg aus dem
    * Startort, den die Routensuche über die Karte (distances) nicht kennt.
+   * legs: die Abschnitte dieses Wegs (wie plan().legs), etwa um zu sehen, wo er sich vom geplanten trennt.
    */
   whatIf(place, road = false) {
     // (die Route zu einem Ort hängt nur an der Karte: gemerkt, weil dieselben nahen Orte immer wieder gefragt werden)
@@ -1252,6 +1253,7 @@ export class Trip {
     const r = t.reach();
     r.wende = false;
     const legs = t.plan().legs;
+    r.legs = legs;
     r.ueber = t.ueberfahrten();
     for (let i = 0; i < legs.length && !r.wende; i++) {
       const f = legs[i].fork;
@@ -1265,6 +1267,22 @@ export class Trip {
       }
     }
     return r;
+  }
+  /**
+   * Die Stelle auf dem geplanten Weg (Meter auf dem Band), an der der Wagen nach secs Sekunden Fahrt im Tempo des
+   * Navis ist (wie reach die Sekunden zählt); ohne Plan so weit wie er reicht.
+   */
+  voraus(secs) {
+    let s = this.s;
+    for (const L of this.plan().legs) {
+      if (L.s1 <= s) continue;
+      const a = Math.max(L.s0, s);
+      const t = (L.s1 - a) / L.pace;
+      if (t >= secs) return a + secs * L.pace;
+      secs -= t;
+      s = L.s1;
+    }
+    return s;
   }
   /**
    * Die Überfahrten auf dem geplanten Weg vor dem Wagen (wie reach sie zählt): ihre Ankunftsterminals, der Reihe nach –
@@ -1552,7 +1570,10 @@ export class Trip {
     if (!t) return null;
     const kind = deKind(t.de);
     if (kind === 'ab' || kind === 'land') return { type: kind, road: deRoad(t.de).label, towards: deTowards(t.de).name, wende: via >= 0 && t.de === deRev(via) };
-    return { type: kind, to: deTo(t.de) };
+    // (de wie in afterExit: Das Navi nennt die Überfahrt mit dem Namen ihrer Verbindung, navroute.js transitName. Code-Audit
+    // 11 R41-W1: Ohne de hieß der Eurotunnel vor der Ausfahrt Calais „dann Autozug nach Folkestone“, Tafeln und die
+    // Ansage am Terminal sagten „Eurotunnel“)
+    return { type: kind, to: deTo(t.de), de: t.de };
   }
 
   // --- Ergänzung der Engine (Paket G): shears() ohne neue Objekte je Bild ------------------------------------------

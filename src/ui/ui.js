@@ -201,6 +201,10 @@ export class UI {
     const logo = el('div', 'brunnentv-logo', tv);
     // (der Name der Sendung: in einer Sprachversion ihr eigener, „FountainTV“ – game/spezialfolgen.js)
     this.tvLogo = el('span', '', logo, 'BrunnenTV');
+    // (ein Leerzeichen zwischen beiden: Auf kleinen Handys quer bricht „mit Herrn Schönnbrun“ dort in die zweite Zeile
+    // um, style.css .brunnentv-logo. Ohne lag zwischen den beiden Teilen keine Stelle zum Umbrechen, und in 667 × 375
+    // und 640 × 360 mit Touch ragte der Schriftzug rechts aus der Bauchbinde – Code-Audit 11 R38-R1)
+    logo.append(' ');
     el('span', 'brunnentv-host', logo, SCHOENNBRUN.host);
     const line = el('div', 'brunnentv-line', tv);
     this.tvEpisode = el('span', 'brunnentv-episode', line, '');
@@ -1219,13 +1223,16 @@ export class UI {
     // Ein neues Ziel und die Ankunft sagt sie selbst an (naviNews) – so hängt die Nachricht nie hinter dem Navi her.
     const nv = g.navi;
     const news = this.newsT > 0;
-    const pin = news ? '📍 Neues Ziel: ' : '📍 ';
+    const t = nv.shown;
+    // („Neues Ziel“ nur für das Ziel, das das Navi gerade ansteuert: Am Brunnen eines Zwischenstopps nennt die Zeile das
+    // Ziel der Runde, haupt – das ist nicht neu. Code-Audit 11 R35-N1: Seit R30-W1 hieß es dort mit der Ankunft am
+    // Brunnen 3,6 s lang „📍 Neues Ziel: <Ziel der Runde>“, während die Folge begann.)
+    const pin = news && t === nv.target ? '📍 Neues Ziel: ' : '📍 ';
     let target;
     let short = '';
     let km = '';
     let bid;
     let join = '\u00a0· ';
-    const t = nv.shown;
     if (t) {
       target = pin + (t.goal ?? t.name);
       // (geboten wird in Zehnern: ganze Euro, „Gebot 1.250 € von …“; nach einem Cent mehr mit Cent wie auf dem

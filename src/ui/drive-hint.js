@@ -43,6 +43,16 @@ export function hintRows(device, ds) {
   ];
 }
 
+/**
+ * Der kurze Tipp beim Losfahren, wenn „So steuerst du“ schon einmal zu sehen war (main.js toDrive), mit Tastatur oder
+ * Gamepad: die Pfeile (am Gamepad das Steuerkreuz, PAD_DRIVE) und die Kamera-Taste des Geräts mit dem Zeichen der
+ * Belegung. (Code-Audit 11 R40-E2, 20.12.2026: Dort stand „V Kamera“ fest – am Gamepad ist es B, auf Dvorak K)
+ */
+export function kurzTipp(device) {
+  const k = keyName;
+  return `Tipp: ${k('ArrowLeft')} ${k('ArrowRight')} lenken · ${k('ArrowUp')} Strom · ${k('ArrowDown')} Bremse · ${deviceKey('camera', device === 'gamepad' ? 'gamepad' : 'keyboard')} Kamera`;
+}
+
 function keys(parent, list) {
   for (const k of list) {
     if (k === '/' || k === 'oder') el('span', 'hint-or', parent, k === '/' ? '/' : 'oder');
