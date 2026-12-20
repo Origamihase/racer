@@ -321,7 +321,10 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
   let n = 0;
   let bevor = 0;
   const ausgeloest = [];
-  for (const seed of [1, 2, 7, 8]) {
+  // (setzt ein Stream auch in einer Stunde kein Rennen an, kommt der nächste Keim dazu, bis vier es taten: Ob einer es
+  // tut, hängt am Zufall der Gebote – mit PR 277 blieb Keim 7 ohne)
+  for (const seed of [1, 2, 7, 8, 3, 4, 5, 6, 9, 10]) {
+    if (ausgeloest.length >= 4) break;
     const sim = makeStream({ driver: DRIVERS.zuegig, seed, endless: true });
     const g = sim.game;
     const z = g.zuschlag.bind(g);
@@ -345,7 +348,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
     }
     if (selbst) ausgeloest.push(selbst);
   }
-  ok(ausgeloest.length === 4, `Rennen vor dem Zuschlag zu wenig geprüft: nur ${ausgeloest.length} von 4 Streams setzten in einer Stunde ein Rennen an (${ausgeloest.join(' · ')})`);
+  ok(ausgeloest.length === 4, `Rennen vor dem Zuschlag zu wenig geprüft: nur ${ausgeloest.length} Streams (von 10 Keimen) setzten in einer Stunde ein Rennen an (${ausgeloest.join(' · ')})`);
   console.log(`  „Das Rennen ist entschieden“: ${faelle.join(' · ')}; im Stream ${bevor} von ${n} Zuschlägen vor dem ersten Gebot eines Rennens geprüft, davon ausgelöst: ${ausgeloest.join(' · ')}`);
 }
 

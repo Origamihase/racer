@@ -48,7 +48,11 @@ const GRENZEN = {
   weit: 0.06, // höchstens so viele über TAKT.max (nur, wo kaum ein Ort im Takt liegt)
   zurueck: 0.14, // Anteil der Ankünfte im Umkreis eines früheren Ziels, nicht des letzten (6–10 %)
   album: 0.85, // Anteil der Gebote auf Album-Orte mit Album höchstens so viel wie ohne (das 0,57- bis 0,73-fache)
-  flug: { gebote: [0.01, 0.12], streams: [0.02, 0.5], nach: 60 }, // Gebote mit Flug ab Etappe 1, Streams mit Flug, nachgelegte Streams
+  // Gebote mit Flug ab Etappe 1, Streams mit Flug, nachgelegte Streams. Seit dem Ziel-Takt (19.12.2026) bietet ein
+  // Flug-Bieter nur, wenn ein Ort hinter einem Flug in 10 bis 20 Minuten erreichbar ist (navi.js d.flug): auf main am
+  // 19.12.2026 1,7 % der Gebote, mit leicht verschobenem Zufall (veraltet-test, PR 277) 0,7 % – die alte Untergrenze
+  // von 1 % stand mitten in der Streuung. Geprüft wird, dass es Flug-Gebote gibt und sie selten bleiben.
+  flug: { gebote: [0.003, 0.12], streams: [0.02, 0.5], nach: 60 },
 };
 let fails = 0;
 const ok = (cond, msg) => {

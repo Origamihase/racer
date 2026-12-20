@@ -9,13 +9,20 @@ import { untag } from './parts/stream.js';
 /**
  * Was das Studio vom Spiel liest oder aufruft (und sonst nichts): Spielzeit und Kasse, den Chat (für den Hallo-Satz
  * des Neuen), die Ökonomie (Stufe und Anlass) samt Game.causeTrue, ob ein Satz gerade stimmt (Game.fits), ob ein
- * Funkloch oder eine Szene läuft, ob der Wagen am Brunnen zum Halt bremst (halt, navi), bis wann OMI spricht (und bis
+ * Funkloch oder eine Szene läuft, ob der Wagen am Brunnen zum Halt bremst (halt, navi) oder bald eine Folge beginnt
+ * (folgeIn), bis wann OMI spricht (und bis
  * wann eine Durchsage die Lücke freihält), die Sprachausgabe, Töne und den Untertitel.
  */
 export const STUDIO_HOST = [
   't', 'money', 'chat', 'chatLine', 'eco', 'causeTrue', 'fits', 'funkloch', 'tv', 'charging', 'voiceUntil', 'speech',
-  'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi',
+  'audio', 'ui', 'automat', 'dsHold', 'halt', 'navi', 'folgeIn',
 ];
+
+/**
+ * Beginnt in weniger als so vielen Sekunden eine Folge BrunnenTV (Game.folgeIn), fängt das Studio keinen Satz mehr an:
+ * Er käme nicht mehr zu Ende, bevor Mini Adam „Willkommen bei BrunnenTV“ sagt (Satz plus speech.js FOLGE_HALTEN).
+ */
+export const STUDIO_VOR_FOLGE = 12;
 
 /**
  * Lob für ein Manöver (praise): so lange wartet es auf eine Lücke (wait), so viele Sekunden liegen zwischen zwei Loben
@@ -194,7 +201,12 @@ export class Studio {
     // Halt bremst: Gleich beginnt die Folge und schnitte den Satz ab – gefunden von der Gegenprobe der CI-Prüfung vom
     // 08.12.2026, ein Gruß setzte ein Bild vor „Willkommen bei BrunnenTV“ ein)
     if (g.funkloch > 0 || g.tv || g.charging || g.automat || g.halt || g.navi.stopping || g.t < g.voiceUntil + 0.6 || g.t < this.until || g.t < (g.dsHold || 0) || g.speech.busy || g.speech.queue.length) return;
+    // (gleich beginnt eine Folge, ein neuer Satz käme nicht mehr zu Ende: Das Studio hebt ihn sich auf, speech.js
+    // FOLGE_HALTEN)
+    if (g.folgeIn?.() < STUDIO_VOR_FOLGE) return;
     let text;
+    // der Grund, den der Satz nennt (why): Er muss noch stimmen, wenn der Satz dran ist – sonst entfällt er
+    let grundWhy = null;
     if (mood) {
       // Woran es liegt, sagt es gern dazu: bei guter Laune das Schöne, bei schlechter den Kummer – und in der Mitte
       // das, was die Stimmung gerade dorthin gebracht hat.
@@ -212,6 +224,7 @@ export class Studio {
       const grund = why ? this.fresh(STUDIO.why[dir][why], dir + why) : null;
       if (grund) {
         text += ' ' + grund;
+        grundWhy = why;
         this.why = why;
         this.whyT.set(dir + why, g.t);
       }
@@ -240,7 +253,12 @@ export class Studio {
     g.audio.tone(659.25, 0.16, 'sine', 0.05);
     g.audio.tone(523.25, 0.24, 'sine', 0.05, 0.13);
     let line = null;
-    const dur = g.speech.say(text.replace(/_/g, ' '), this.voice(), { onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
+    const said = text.replace(/_/g, ' ');
+    // (wartet der Satz und fährt Mini Adam inzwischen wieder 200, sagt niemand mehr „Sie gähnen und wollen Tempo“:
+    // wortlaut prüft den Grund, wenn der Satz dran ist – der Eigentümer, 19.12.2026: „Solche Meldungen sollen in der
+    // Warteschlange verfallen, wenn sie nicht mehr gültig sind.“)
+    const wortlaut = grundWhy ? () => (g.causeTrue(grundWhy) ? said : null) : undefined;
+    const dur = g.speech.say(said, this.voice(), { ...(wortlaut ? { wortlaut } : {}), onStart: (d) => (line = g.ui.studio(text, d + 0.8)), onDrop: () => line && (line.t = 0) });
     this.last = g.t;
     this.until = g.t + dur + 0.8;
   }
